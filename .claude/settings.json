@@ -9,6 +9,7 @@
       "Bash(git show:*)",
       "Bash(git add:*)",
       "Bash(git commit:*)",
+      "Bash(git push -u origin checkpoint/*)", "Bash(python tools/twin_retry.py:*)",
       "Edit(build/scratch/**)",
       "Write(build/scratch/**)",
       "Edit(include/**)",
@@ -23,7 +24,7 @@
       "Write(Grand-Prix-4/**)",
       "Edit(input/**)",
       "Write(input/**)",
-      "Bash(git push:*)",
+      "Bash(git push origin main*)", "Bash(git push --force*)", "Bash(git push -f*)",
       "Bash(git reset:*)",
       "Bash(git clean:*)",
       "Bash(rm -rf:*)"
