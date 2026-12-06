@@ -15,6 +15,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import uuid
 from pathlib import Path
 
@@ -31,6 +32,37 @@ LFLAGS = ["/nologo", "/DLL", "/NOENTRY", "/NODEFAULTLIB", "/FIXED", f"/BASE:{DLL
 
 class ToolchainError(RuntimeError):
     pass
+
+
+IS_WINDOWS = sys.platform == "win32"
+# Linux: the real MSVC under Wine, installed with https://github.com/mstorsjo/msvc-wine
+# (vsdownload.py + install.sh). Its bin/x86 wrappers run cl/link through Wine and rewrite
+# absolute Unix paths in arguments (/I, /Fo, /OUT:, ...) into z: paths themselves.
+MSVC_WINE_DEFAULT = Path.home() / "opt" / "msvc"
+
+
+def _msvc_wine_bin() -> Path:
+    root = Path(os.environ.get("GP4RE_MSVC_WINE") or MSVC_WINE_DEFAULT).expanduser()
+    bindir = root / "bin" / "x86"
+    if not (bindir / "cl").exists() or not (bindir / "link").exists():
+        raise ToolchainError(f"msvc-wine toolchain not found at {root} (install it with msvc-wine's "
+                             "vsdownload.py + install.sh, or set GP4RE_MSVC_WINE to its --dest; "
+                             "see docs/WORKLOAD.md section 7)")
+    if not (shutil.which("wine64") or shutil.which("wine")):
+        raise ToolchainError("wine not found on PATH (msvc-wine needs wine64 or wine)")
+    return bindir
+
+
+def toolpath(p: Path | str) -> str:
+    """A path as cl/link should see it where the msvc-wine wrappers cannot rewrite it:
+    inside response files and after '@'. Unix / is Wine's z: drive."""
+    return str(p) if IS_WINDOWS else "z:" + Path(p).resolve().as_posix()
+
+
+def toolchain_desc() -> str:
+    if IS_WINDOWS:
+        return "cl/link via vcvars32 " + ("ok" if msvc_env().get("INCLUDE") else "?")
+    return f"cl/link via msvc-wine {msvc_env()['GP4RE_MSVC_BIN']}"
 
 
 def _vcvars() -> Path:
@@ -50,6 +82,13 @@ def _vcvars() -> Path:
 
 
 def msvc_env() -> dict[str, str]:
+    if not IS_WINDOWS:
+        bindir = _msvc_wine_bin()
+        env = dict(os.environ)
+        env["PATH"] = f"{bindir}{os.pathsep}{env.get('PATH', '')}"
+        env.setdefault("WINEDEBUG", "-all")
+        env["GP4RE_MSVC_BIN"] = str(bindir)
+        return env
     cache = state_dir() / "msvc_env.json"
     if cache.exists():
         return json.loads(cache.read_text())
@@ -71,7 +110,7 @@ def _run(cmd: list[str], env: dict, cwd: Path) -> tuple[int, str]:
     path = env.get("PATH") or env.get("Path") or ""
     exe = shutil.which(cmd[0], path=path)
     if not exe:
-        raise ToolchainError(f"{cmd[0]} not found on the vcvars32 PATH")
+        raise ToolchainError(f"{cmd[0]} not found on the toolchain PATH")
     p = subprocess.run([exe, *cmd[1:]], env=env, cwd=cwd, capture_output=True, text=True, errors="replace")
     return p.returncode, (p.stdout + p.stderr).strip()
 
@@ -129,9 +168,10 @@ def build_recon(files: list[Path] | None = None, root: Path = REPO, out_dir: Pat
     # Objects go through a response file: hundreds of paths exceed the 32,767-character
     # Windows command line (WinError 206). Unique name: concurrent links share bdir.
     rsp = bdir / f"{out_name}.{uuid.uuid4().hex}.rsp"
-    rsp.write_text("\n".join(f'"{o}"' for o in objs) + "\n", encoding="utf-8")
+    rsp.write_text("\n".join(f'"{toolpath(o)}"' for o in objs) + "\n", encoding="utf-8")
     try:
-        rc, out = _run(["link", *LFLAGS, f"/OUT:{dll}", f"/MAP:{bdir / (out_name + '.map')}", f"@{rsp}"], env, root)
+        rc, out = _run(["link", *LFLAGS, f"/OUT:{dll}", f"/MAP:{bdir / (out_name + '.map')}",
+                        f"@{toolpath(rsp)}"], env, root)
     finally:
         rsp.unlink(missing_ok=True)
     if rc != 0:

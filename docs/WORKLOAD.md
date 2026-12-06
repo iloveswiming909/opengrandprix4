@@ -97,8 +97,9 @@ as it is.
 - **Compiler:** install the real MSVC x86 toolchain under Wine with
   [msvc-wine](https://github.com/mstorsjo/msvc-wine), then add a Linux branch to
   `msvc_env()` that puts msvc-wine's `bin/x86` wrappers on `PATH` instead of calling
-  `vcvars32.bat`. Check it with `python -m gp4re verify 0x00401d80` and then a sample per
-  region before trusting any accept. Not yet done or tested.
+  `vcvars32.bat`. Done (2026-12-06): `gp4re/msvc.py` finds the install via
+  `GP4RE_MSVC_WINE` or `~/opt/msvc`; `verify 0x00401d80` and a sample of 8 accepted
+  functions across R1/R2/R3/R5 pass. Setup steps and caveats: `firstrequest.md`.
 - **In-game checks (T2, captures, M3):** run the game copy under Wine with the hook DLL
   loaded through `WINEDLLOVERRIDES="dinput8=n,b"`. Untested; Direct3D 8 under Wine is the
   likely trouble spot.
