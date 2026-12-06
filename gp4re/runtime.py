@@ -111,9 +111,9 @@ def build_hook() -> Path:
         raise SystemExit(f"hook build failed ({len(errors)} files), first: {errors[0]}")
     dll = out / "dinput8.dll"
     rsp = out / "link.rsp"
-    rsp.write_text("\n".join(f'"{o}"' for o, _ in results) + "\n", encoding="utf-8")
+    rsp.write_text("\n".join(f'"{msvc.toolpath(o)}"' for o, _ in results) + "\n", encoding="utf-8")
     rc, log = msvc._run(["link", "/nologo", "/DLL", f"/DEF:{REPO / 'hook' / 'src' / 'dinput8.def'}",
-                         "/OPT:NOREF", "/SAFESEH:NO", f"/OUT:{dll}", f"@{rsp}", "kernel32.lib", "user32.lib"], env, REPO)
+                         "/OPT:NOREF", "/SAFESEH:NO", f"/OUT:{dll}", f"@{msvc.toolpath(rsp)}", "kernel32.lib", "user32.lib"], env, REPO)
     if rc:
         raise SystemExit(f"hook link failed:\n{log[-3000:]}")
     print(f"built {dll}: {len(files)} sources")

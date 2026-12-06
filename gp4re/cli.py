@@ -96,8 +96,8 @@ def cmd_doctor(a):
     for m in ("pefile", "capstone", "unicorn"):
         chk(f"python module {m}", lambda m=m: importlib.import_module(m).__name__)
     chk("GP4.exe", lambda: str(find_exe()))
-    from .msvc import msvc_env
-    chk("MSVC x86 toolchain", lambda: "cl/link via vcvars32 " + ("ok" if msvc_env().get("INCLUDE") else "?"))
+    from .msvc import toolchain_desc
+    chk("MSVC x86 toolchain", toolchain_desc)
     con = dbm.connect()
     chk("analysis", lambda: f"{con.execute('SELECT COUNT(*) FROM functions').fetchone()[0]} functions"
         if con.execute("SELECT COUNT(*) FROM functions").fetchone()[0] else (_ for _ in ()).throw(
