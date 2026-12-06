@@ -33,20 +33,51 @@ When runtime traces exist (`gp4re runtime coverage-import race`), prefer the
 goal of functions that actually execute in a race (`race-markN`).
 `python -m gp4re goal set <name>` makes `work claim` draw only from it.
 
-## 2. Bands (launch parameters)
+## 2. Twins first (no model)
+
+Before launching any worker on a goal, and again after each checkpoint:
+
+    python tools/twin_retry.py            # dry run: candidates, skips, warnings
+    python tools/twin_retry.py --try      # claim as `twin`, try, accept passes, release the rest
+
+It copies an accepted twin's source (identical modulo addresses), rewrites the
+addresses and lets the verifier decide. What does not pass is released back to
+`todo` for the bands below. Read its final JSON line like a worker's.
+
+## 3. Bands and escalation (launch parameters)
+
+Every function starts at the cheapest tier that could pass it and moves up one
+tier only after failing its cap; the context packet carries the earlier
+attempts, so the next tier starts from the last failure. Pick the model with the
+Agent tool's `model` parameter (it overrides the agent definition's default).
 
 | Band | FILTERS | Model | N | COUNT | CAP |
 |---|---|---|---|---|---|
-| head  | `--max-size 48` | sonnet | 20 | 4 | 5 |
+| triage | `--max-size 48` (library/compiler shapes, probes) | haiku | 20 | 4 | 3 |
+| head  | `--max-size 48` | haiku on trial, else sonnet | 20 | 4 | 3 (haiku) / 5 (sonnet) |
 | main  | `--min-size 49 --max-size 400 --track c` | sonnet | 10 | 2 | 8 |
 | asm   | `--min-size 49 --max-size 400 --track asm` | sonnet | 8 | 1 | 8 |
-| big   | `--min-size 401` | opus | 4 | 1 | 10 |
+| big   | `--min-size 401`, and escalations from main/asm | opus | 4 | 1 | 10 |
+| layout | deferrals that need inputs (`prompts/layout.md`) | opus | 2-3 | - | - |
 | retry | `--addr <ADDR>` after you removed a blocker | sonnet/opus | 1 | 1 | 8 |
+
+Haiku trial: run 40 head-band functions on haiku and 40 on sonnet. Keep haiku
+for the band only if its tokens per accepted function are lower; otherwise the
+head band stays on sonnet. Repeat the comparison at every few checkpoints.
+
+Escalation: a function that fails its cap on haiku is requeued for sonnet, one
+that fails on sonnet goes to the big band on opus, and one that fails there is
+deferred for the layout authors or for you.
 
 Start every new goal with a smoke test: one head worker with N=4; read its
 summary and fix anything systemic before scaling up.
 
-## 3. Swarm
+Token rules: workers are Agent-tool sub-agents, never headless `claude -p`;
+read only JSON summaries and `work sweep`, never worker transcripts; change
+`prompts/worker.md` and `.claude/agents/` only at checkpoints, so a wave shares
+one prompt prefix.
+
+## 4. Swarm
 
 - Launch workers with the Agent tool: `subagent_type: gp4-worker`, `model` per
   band, `run_in_background: true`, all of a wave's first workers in ONE message.
@@ -58,7 +89,7 @@ summary and fix anything systemic before scaling up.
 - Workers run in this checkout, not worktrees: claims keep them apart, each
   writes only `build/scratch/`, and `work accept` integrates into `src/`.
 
-## 4. Checkpoint (every ~40 finished workers, or when a band drains)
+## 5. Checkpoint (every ~40 finished workers, or when a band drains)
 
 1. `python -m gp4re work sweep --hours 6`: accepts/defers per agent, deferral
    reasons, aggregated `needs`.
@@ -69,8 +100,8 @@ summary and fix anything systemic before scaling up.
    - a name conflict: `python -m gp4re names conflicts`, decide from evidence,
      `python -m gp4re work name <addr> <Name> --evidence "<why>" --force`.
    - library / compiler shapes workers reported: `python -m gp4re work exclude <addr|start-end> --why "<what>" --kind <crt|d3dx|compiler|...>`.
-   - byte-identical twins of an accepted function: one retry worker per family
-     with the accepted source as the template.
+   - byte-identical twins of an accepted function: `python tools/twin_retry.py --try`
+     first; one retry worker per family only for what it could not pass.
 3. Audit 1 in 20 new accepts: read the source next to `work show`; reject
    register transliteration, invented names, re-implemented callees:
    `python -m gp4re work requeue <addr> --priority 2` and note why in the next
@@ -80,8 +111,14 @@ summary and fix anything systemic before scaling up.
    batch's header/layout changes; requeue any that broke.
 6. `python -m gp4re export`, then `python tools/readme_status.py` (README status from the ledger); if `GP4RE_AUTOCOMMIT=1`:
    `git add src include specs progress prompts && git commit -m "checkpoint: <goal> <n> accepted"`.
+7. Record tokens per accepted function for each band (from the session's usage
+   report) in the checkpoint notes. Move a band down a model tier when the cheaper
+   model costs less per accept, and back up when it does not.
+8. Push the checkpoint to its own branch and open a pull request into `main`;
+   never push to `main` and never force-push:
+   `git switch -c checkpoint/<goal>-<nn> && git push -u origin checkpoint/<goal>-<nn>`.
 
-## 5. In-game milestones (optional; the only steps that run the real game)
+## 6. In-game milestones (optional; the only steps that run the real game)
 
 Track these in progress/ and ask the user when one is due:
 
@@ -97,7 +134,7 @@ Track these in progress/ and ask the user when one is due:
 - **M4 libgp4sim**: once the core goal's closure is accepted, extract it into a
   standalone library (see docs/STRATEGY.md, "Endgame").
 
-## 6. Stop
+## 7. Stop
 
 Stop when the active goal's queue is empty and no deferral is actionable, the
 user's budget is reached, or `state/STOP` exists. Before stopping: final sweep,
