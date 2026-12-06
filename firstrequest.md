@@ -3,6 +3,9 @@
 Date: 2026-12-06. Machine: Linux Mint 22.3, 4 cores, about 3 GB RAM, 206 GB free disk.
 Branch: `linux/msvc-wine`. Starting point: `main` at `fea8e57`, working tree clean.
 
+> Update: the ledger was later seeded from `progress/ledger.txt` (open items 1 and 2 are
+> done) and regress was run in part. See `docs/SESSION-2026-12-06-linux.md`.
+
 This records what was run in the first session after the repository was moved to the
 Linux laptop (see `docs/WORKLOAD.md` section 7), what each step found, and what is
 still open.
