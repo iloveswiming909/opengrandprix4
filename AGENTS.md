@@ -46,6 +46,12 @@ in-game hook), then the rest.
 - **Worker** (`.claude/agents/gp4-worker.md`, protocol `prompts/worker.md`):
   claim -> show -> write `build/scratch/<addr>/vK.cpp` -> `try && accept` | `defer`.
   Fenced by `tools/hooks/guard.py` to `build/scratch/`.
+- **Twin script** (`tools/twin_retry.py`, run by the lead): tries an accepted twin's
+  source, addresses rewritten, before any model is spent on a function.
+- **Model tiers** (fork, `docs/WORKLOAD.md`): twin script, then haiku, sonnet, opus;
+  a function moves up one tier only after failing its cap. The lead runs on opus and
+  reads only JSON summaries and sweeps. Checkpoints go to `checkpoint/*` branches and
+  reach `main` through pull requests.
 
 ## The loop
 

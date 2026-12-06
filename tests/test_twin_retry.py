@@ -1,0 +1,126 @@
+"""tools/twin_retry.py: address mapping between twins and source rewriting (no GP4.exe needed)."""
+import importlib.util
+import struct
+import unittest
+from pathlib import Path
+
+from capstone import CS_ARCH_X86, CS_MODE_32, Cs
+
+ROOT = Path(__file__).resolve().parent.parent
+spec = importlib.util.spec_from_file_location("twin_retry", ROOT / "tools" / "twin_retry.py")
+tr = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(tr)
+
+
+class FakeBinary:
+    """Sparse image from 0x400000 to 0xc00000; unset bytes read as 0xcc."""
+
+    def __init__(self):
+        self.mem: dict[int, int] = {}
+
+    def put(self, va: int, data: bytes):
+        for i, b in enumerate(data):
+            self.mem[va + i] = b
+
+    def read(self, va: int, n: int) -> bytes:
+        return bytes(self.mem.get(va + i, 0xCC) for i in range(n))
+
+    def in_image(self, va: int) -> bool:
+        return 0x400000 <= va < 0xC00000
+
+
+def body(at: int, callee: int, glob: int, imm: int = 7) -> bytes:
+    """call callee; mov eax,[glob]; add eax, imm8; jz +0 (rel8 to the ret); ret"""
+    call = b"\xe8" + struct.pack("<i", callee - (at + 5))
+    mov = b"\xa1" + struct.pack("<I", glob)
+    add = bytes([0x83, 0xC0, imm])
+    jz = b"\x74\x00"
+    return call + mov + add + jz + b"\xc3"
+
+
+class TwinMapTest(unittest.TestCase):
+    def setUp(self):
+        self.b = FakeBinary()
+        self.md = Cs(CS_ARCH_X86, CS_MODE_32)
+
+    def test_maps_callee_global_self_and_internal_jump(self):
+        t, g = 0x401000, 0x51E000
+        self.b.put(t, body(t, 0x402000, 0x600000))
+        self.b.put(g, body(g, 0x520000, 0x610000))
+        m = tr.address_map(self.b, self.md, t, g, len(body(t, 0, 0)))
+        self.assertEqual(m[t], g)
+        self.assertEqual(m[0x402000], 0x520000)
+        self.assertEqual(m[0x600000], 0x610000)
+        self.assertEqual(m[t + 15], g + 15)        # the jz target inside the body
+
+    def test_refuses_non_address_difference(self):
+        t, g = 0x401000, 0x51E000
+        self.b.put(t, body(t, 0x402000, 0x600000, imm=7))
+        self.b.put(g, body(g, 0x520000, 0x610000, imm=8))
+        with self.assertRaises(tr.TwinError):
+            tr.address_map(self.b, self.md, t, g, len(body(t, 0, 0)))
+
+    def test_refuses_different_internal_jump(self):
+        t, g = 0x401000, 0x51E000
+        tb = b"\x74\x01\x90\xc3"          # jz to the ret
+        gb = b"\x74\x00\x90\xc3"          # jz to the nop
+        self.b.put(t, tb)
+        self.b.put(g, gb)
+        with self.assertRaises(tr.TwinError):
+            tr.address_map(self.b, self.md, t, g, len(tb))
+
+    def test_refuses_ambiguous_map(self):
+        # the twin reads one global twice; the target reads two different ones
+        t, g = 0x401000, 0x51E000
+        tb = b"\xa1" + struct.pack("<I", 0x600000) + b"\xa1" + struct.pack("<I", 0x600000) + b"\xc3"
+        gb = b"\xa1" + struct.pack("<I", 0x610000) + b"\xa1" + struct.pack("<I", 0x610004) + b"\xc3"
+        self.b.put(t, tb)
+        self.b.put(g, gb)
+        with self.assertRaises(tr.TwinError):
+            tr.address_map(self.b, self.md, t, g, len(tb))
+
+
+SRC = """#include <gp4/gp4.h>
+
+// Calls 0x00402000 and reads [0x00600000]. FUNCTION: GP4 0x00401000
+void __cdecl FUN_00401000(gp4::Regs* r) {
+    gp4::cdecl_<0x00402000, int>();
+    r->eax = GP4_GLOBAL(uint32_t, 0x00600000) + 0x7;
+}
+GP4_IMPL(0x00401000, FUN_00401000, "regs() -> (eax)")
+"""
+
+
+class RewriteTest(unittest.TestCase):
+    AMAP = {0x401000: 0x51E000, 0x402000: 0x520000, 0x600000: 0x610000}
+
+    def test_rewrites_addresses_and_identifier(self):
+        out, warns = tr.rewrite_source(SRC, self.AMAP, 0x401000, 0x51E000)
+        self.assertIn("GP4_IMPL(0x0051e000, FUN_0051e000,", out)
+        self.assertIn("cdecl_<0x00520000, int>", out)
+        self.assertIn("GP4_GLOBAL(uint32_t, 0x00610000)", out)
+        self.assertIn("+ 0x7;", out)                 # small constants untouched
+        self.assertNotIn("00401000", out)
+        self.assertEqual(warns, [])
+
+    def test_named_twin_becomes_fun(self):
+        src = SRC.replace("FUN_00401000", "Orient_ComputeAngleSinCos")
+        out, warns = tr.rewrite_source(src, self.AMAP, 0x401000, 0x51E000)
+        self.assertIn("void __cdecl FUN_0051e000(", out)
+        self.assertNotIn("Orient_ComputeAngleSinCos", out)
+        self.assertTrue(any("names need evidence" in w for w in warns))
+
+    def test_layout_warning(self):
+        src = SRC.replace('"regs() -> (eax)"', '"regs() -> (eax); globals=layout=rec_00600000"')
+        _, warns = tr.rewrite_source(src, self.AMAP, 0x401000, 0x51E000)
+        self.assertTrue(any("layout" in w for w in warns))
+
+    def test_claimed_parses_claim_json(self):
+        ok = '{"agent": "twin", "empty": false, "claimed": [{"addr": "0x0051e000"}]}'
+        self.assertTrue(tr.claimed(ok, 0x51E000))
+        self.assertFalse(tr.claimed('{"agent": "twin", "empty": true}', 0x51E000))
+        self.assertFalse(tr.claimed(ok, 0x51E004))
+
+
+if __name__ == "__main__":
+    unittest.main()

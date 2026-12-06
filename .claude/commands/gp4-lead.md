@@ -9,5 +9,5 @@ playbook describes, starting at section 0 (Preflight).
 Arguments (optional): goal to work on = `$1` (default: the playbook's order),
 maximum concurrent workers = `$2` (default 12).
 
-Keep going wave after wave until a stop condition in section 6 is met. Report
+Keep going wave after wave until a stop condition in section 7 is met. Report
 briefly after each checkpoint.
