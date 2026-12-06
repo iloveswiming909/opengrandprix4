@@ -37,7 +37,7 @@ promise for GP4.
 5. **Defer** with blocker and needs. Layout authors act on the most-requested needs, then
    requeue to sonnet.
 
-All of it runs from one Claude Code session on the machine that has the game and MSVC:
+All of it runs from one Claude Code session on the machine that has the game and MSVC (the owner's Linux Mint laptop, see section 7):
 `/gp4-lead` launches the workers as sub-agents and picks each one's model with the Agent
 tool's `model` parameter. No separate chats are needed.
 
@@ -69,7 +69,7 @@ tool's `model` parameter. No separate chats are needed.
 | Phase | Work | Done when |
 |---|---|---|
 | 0 | Settle direction with upstream (PR policy, visibility, sharing the ledger) | direction chosen |
-| 1 | Pipeline on the owner's Windows machine: `analyze`, `tools/fix_switches.py`, `tools/add_starts.py`, `doctor`, `verify` a sample per region, seed a local ledger from `progress/ledger.txt` | sample verifies |
+| 1 | Pipeline on the owner's Linux Mint laptop (section 7): `analyze`, `tools/fix_switches.py`, `tools/add_starts.py`, `doctor`, `verify` a sample per region, seed a local ledger from `progress/ledger.txt` | sample verifies |
 | 2 | Simulation: the 21 open sim functions; own capture sessions (`[snapshot_sites]`, `gp4re capture import`); T2 for the 306 accepted-runtime functions; M3 hooks-off vs hooks-on race diff | M3 diff empty |
 | 3 | R3 game logic (433 to do, 70 deferred; layout `script_all_00835846` first) and R5 (756 to do, library triage first) | queues drained |
 | 4 | R2 renderer: fix the `0x4fe2e0` row extent and the ~30 false starts, then 1,236 to do | queue drained |
@@ -86,3 +86,21 @@ stays as its regression check.
 - MicroProse plans a Steam rerelease (Geoff Crammond Racing 4). Its executable will not be
   the pinned build, which the tools refuse.
 - Undefined x87 and flag bits match Unicorn 2.1.4; the in-game checks (T2) are the real proof.
+
+## 7. Running on Linux
+
+The pipeline is Python except for one step: `gp4re/msvc.py` finds the compiler through
+Visual Studio's `vcvars32.bat` and `cmd`, which only exist on Windows. Everything else
+(`analyze`, the ledger, the Unicorn oracle, `tools/twin_retry.py` dry runs) runs on Linux
+as it is.
+
+- **Compiler:** install the real MSVC x86 toolchain under Wine with
+  [msvc-wine](https://github.com/mstorsjo/msvc-wine), then add a Linux branch to
+  `msvc_env()` that puts msvc-wine's `bin/x86` wrappers on `PATH` instead of calling
+  `vcvars32.bat`. Check it with `python -m gp4re verify 0x00401d80` and then a sample per
+  region before trusting any accept. Not yet done or tested.
+- **In-game checks (T2, captures, M3):** run the game copy under Wine with the hook DLL
+  loaded through `WINEDLLOVERRIDES="dinput8=n,b"`. Untested; Direct3D 8 under Wine is the
+  likely trouble spot.
+- **Workers:** a laptop cannot run upstream's 8 to 16 parallel workers, since each try
+  compiles and emulates. Start with 2 to 4 and raise it while the machine keeps up.
