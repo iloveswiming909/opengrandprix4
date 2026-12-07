@@ -1,0 +1,10 @@
+{
+  "_evidence": "Voice object read by 0x005aaf70 (11 callers): word +0x54 is the channel (0xffff = none -> al 0; else 0..7 indexes the sound object's tables), byte +0x56 state (==1 -> query the sound object, result returned from +0x56), byte +0x3b selects slot +0x2c (==1) or +0x78, pointer +0x1c the sound object (sound_005f9eb8). Callers write +0x48 (0x005ab2b0) and +0x57 (0x005ab360). Accepted 0x005ab2b0 and 0x005ab360 use the inline form of this layout.",
+  "size": 256,
+  "fields": [
+    {"off": "0x1c", "type": "ptr", "size": 656, "fill": "layout=sound_005f9eb8"},
+    {"off": "0x3b", "type": "u8", "values": [0, 1]},
+    {"off": "0x54", "type": "u16", "values": ["0xffff", 0, 1, 7]},
+    {"off": "0x56", "type": "u8", "values": [0, 1, 2]}
+  ]
+}

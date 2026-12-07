@@ -1,0 +1,8 @@
+{
+  "_evidence": "Channel allocator at sound+4, read by 0x005b2190 (called from 0x005b3a50): dword table +0xc indexed by the channel word, compared with 1 and cleared; byte table +0x10 at the same index set to 0xff. 8 entries cover channel words 0..7; values 0/1 take both outcomes. (Inline form: 4:ptr[0x20]:{0xc:ptr[0x20]:u32{=0,1}, 0x10:ptr[0x20]:bytes}; check that a layout ptr field accepts a value-set fill like u32{=0,1}, else use a small layout.)",
+  "size": 32,
+  "fields": [
+    {"off": "0xc", "type": "ptr", "size": 32, "fill": "u32{=0,1}"},
+    {"off": "0x10", "type": "ptr", "size": 32, "fill": "bytes"}
+  ]
+}

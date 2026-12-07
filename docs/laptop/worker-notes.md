@@ -49,9 +49,9 @@ to it, follow both.
 - **Jumps through vtable slot +8** (`0x005d27a0`: `mov eax,[ecx]; jmp [eax+8]`): give each
   record's vptr a table whose slot +8 is the stub `0x005cb680`.
 
-- **Offset-0 pointer fields:** in a `ptr[N]:{...}` fill, write a pointer field at offset 0 as
-  `{0*4/4:nptr[..]...}`. The plain `{0:ptr[..]}` form never produced a non-null pointer.
-- **Vtable stub arity must match** the slot's `ret n` (e.g. `0x005a82a0` for `ret 8`, not
+- **Vtable stub arity must match** the slot's `ret n`; check how many arguments the caller pushes
+  before the virtual call. A no-argument stub on a `ret 4` slot unbalances the stack, and the
+  original then "faults at the vtable block's own address" (0x005ab2b0, solved by L02) (e.g. `0x005a82a0` for `ret 8`, not
   `0x00448f80`, which is `ret 0x14`).
 - **Wrappers over todo callees:** give the callee's short path in the layout, so only the
   wrapper's blocks need coverage (`{0x11c:ptr[..]:{0x1c:u32{=0}}}` for 0x005d8d90/0x005d8d60).
@@ -81,6 +81,46 @@ to it, follow both.
   the callee's short path runs (0x005b4e90: state `{=0,1,2}` instead of `0xb`).
 - **`al` loaded from a stack argument plus a thiscall tail** (0x005ceeb0, 0x005c9c70): regs
   routines with `eax` and `ecx` as inputs.
+
+- **Is eax really an input?** Check the `lea`/`mov` before the callee: 0x005ca540 sets
+  `eax = index+1` itself, so eax is not an input there.
+- **regs wrapper ending in a compiled callee's `add esp`** fails on AF/PF. If the only caller
+  reloads ecx and ignores eax/flags, write `thiscall -> u32` with a local Regs and return `c.eax`.
+- **Two `call_regs` to literal addresses in if/else** can be folded into one call by the compiler,
+  which fails the shape gate as missing callees. Put each in a `static` noinline helper.
+- **D3D-heavy callees** (0x005cd720, 0x005bc880, 0x005bc300/4a0): `globals=layout=d3ddev_00b2e808;
+  comfail=off`, `0*4/4:nptr[16]:com=IDirect3DVertexBuffer8`, `0x38:ptr[16]:com=IDirect3DVertexBuffer8`,
+  small `i32[0..3]` arguments, and sub-object state `0x44:u32{=1,2}` (avoids the oversized Lock).
+
+- **Installed R5 layouts** (`specs/layouts/`, use `ptr[..]:layout=<name>` or
+  `globals=layout=<name>`): `voice_005aaf70` (voice objects whose +0x1c sound object has the real
+  vptr 0x005f9eb8; for the callers of 0x005aaf70), `sound_005f9eb8`, `dsbtab_005adbd0`,
+  `chan_005b2190`, `gadgets_00b3d52c` (globals: UI gadget table, vptr 0x005fa138),
+  `gadget_005ce930`, `holder_005c2010` (holders at 0x00b35afc).
+- **Prefer real vtables** from `.rdata` (the constructor's `mov [ecx], 0x5f....`) to stubs: the
+  original methods then run with the right arity.
+
+- **Return-value stubs for voice sound-object slots:** `0x005a82b0` returns 1 (`ret 4`),
+  `0x005a8270` returns 0 (`ret 4`), `0x005a82a0` returns 1 (`ret 8`). Use an inline vtable of these
+  when a path needs a slot to return 1: the real slot +0x2c of vptr 0x005f9eb8 always returns 0
+  (0x005ab270).
+- **Callee leaving eax untouched on its short path** (0x005cd6f0): `call_regs_stdcall` with
+  `c.eax` preset, return `c.eax` (0x005d7fb0, 0x005d9080).
+- **List at 0x00b36aa4:** its items index 0x00b35afc inside 0x005b6c00. Keep +0x648 clear and
+  the item in {0,1,2} (0x005b6e80/0x005b6eb0).
+- **Flags from a loop's last writer:** in 0x005cee70 it is `dec edi` after `add esi,4`. Compute
+  `add32`, then `dec32`, keeping CF.
+
+- **Stdcall index callees** 0x5b7830/0x5b7870 take the index as their first stack argument. The
+  cdecl wrappers (0x5b4c60/0x5b4c90) pass five arguments; where callers read more than `al`, use
+  `regs(eax:u32, arg0..arg4)` with `call_regs_stdcall`.
+- **Stub slots that leave eax untouched** make the return value the vptr: preset `c.eax` to the
+  vptr in `call_regs_stdcall` (0x5c7af0).
+- **COM fills can fault on non-COM slots:** for the object at +0x1d0 in 0x5adba0, slot +0x44 needs
+  stub `0x0046b3c0` (`ret 4`); `com=IDirectSound*` fills faulted there.
+- **Pinned fields leave branches untested:** say so in the source comment and in your JSON
+  `needs` as "strengthen", e.g. `voice_005aaf70` with `0x3b:u8{=0}`, because the original faults
+  at 0x5a9d58 when it is 1.
 
 ## Calls
 
