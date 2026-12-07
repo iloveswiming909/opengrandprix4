@@ -382,8 +382,8 @@ def callsite_problem(cm: CodeMap, ini: Path, windows: list[int] = (), con: sqlit
     return None
 
 
-def coverage_import(prefix: str) -> None:
-    log = runtime_dir() / "coverage.log"
+def coverage_import(prefix: str, log: Path | None = None) -> None:
+    log = Path(log) if log else runtime_dir() / "coverage.log"
     con = dbm.connect()
     known = {r[0] for r in con.execute("SELECT addr FROM functions")}
     mark, seen = 0, {}
@@ -428,4 +428,4 @@ def main(a) -> None:
         p.unlink(missing_ok=True)
         print("removed", p)
     elif a.action == "coverage-import":
-        coverage_import(a.arg or "trace")
+        coverage_import(a.arg or "trace", os.environ.get("GP4RE_COVERAGE_LOG"))
