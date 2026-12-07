@@ -230,3 +230,124 @@ four. The other 80 restored starts may have the same gap.
 4. `0x0040a115` and `0x0043da95`: find out why pf differs through `call_regs` under 19.52.
 5. Make `twin_retry.py` skip targets that already have a source; verify `0x005b1ab0`'s
    upstream source.
+
+---
+
+# Follow-up on the Windows PC (2026-12-07, branch `windows/followup`)
+
+Machine: Ryzen 5 2600 (6 cores), 16 GB RAM, Windows 11, native MSVC **19.44.35230** (VS 2022
+Build Tools, toolset 14.44) against **19.52** under Wine on the laptop. `state/gp4re.sqlite` was
+copied from the laptop. Run the tools with `.venv/Scripts/python.exe` (the system Python has no
+capstone/unicorn).
+
+**PR #3 never reached `main`.** It was merged into `linux/msvc-wine` after PR #2 had already
+taken that branch into `main`, so `main` lacked the negated-immediate shape fix, the 31 twin
+sources the ledger lists as accepted, and the follow-up section above. This branch merges
+`origin/linux/msvc-wine` (one conflict in `gp4re/shape.py`, both helpers kept).
+
+## 1. Setup: ok
+
+- `doctor`: all required checks ok (MSVC via vcvars32, analysis 12,735 functions).
+- `status`: 5,699 accepted, 307 accepted-runtime, 119 deferred, 2,353 todo; 32.57%. As expected.
+- `verify 0x00401d80`: PASS (tier A, 200/200, 2 s).
+- Two per region, all PASS: R1 `0x0043190d` `0x00437888`, R2 `0x0044c030` `0x004523d0`,
+  R3 `0x0052dca3` `0x0053413f`, R5 `0x005aaed0` `0x005d9290`.
+
+## 2. Parity-flag failures
+
+- **Regress runs the original code of `0x00409cf2`** when `0x0040a115`'s reconstruction calls it:
+  the call is `gp4::call_regs(0x00409cf2, ...)`, and the emulator has no redirection from an
+  original address to the reconstructed DLL (the whole-set DLL is only used to find the function
+  under test). So `0x00409cf2`'s reconstruction cannot be the cause of `0x0040a115`'s `pf`.
+- `ebx`/`ecx` widened to full u32 (scratch copies `build/scratch/00409cf2/wide.cpp`,
+  `build/scratch/00409c44/wide.cpp`, specs only): **both PASS**, 200/200 and 2,000/2,000.
+  `0x00409cf2` covers every non-exempt block and branch; `0x00409c44` misses block `0x409cc7`
+  in both its accepted and widened specs. Nothing requeued.
+- `0x0040a115` (todo since the laptop requeued it) and `0x0043da95` both **PASS** a standalone
+  verify here, and `0x0043da95` passes in regress too. Both fail under 19.52, so the `pf`
+  difference is the compiler, not the reconstructions' logic. `0x0040a115`'s accepted source
+  could be accepted again (lead decision; the ledger was not touched).
+
+## 3. Tail edges into the restored starts
+
+`tools/add_tail_edges.py` (new) re-explores each function whose extent covers one of the 81
+starts `tools/add_starts.py` restored, with those starts known, and inserts the `tail` edges that
+land on them: **53 edges into 40 starts** (backup
+`state/backups/gp4re.20261207-135045.before-tail-edges.sqlite`, each edge logged as a
+`tail_edge` event, a second run finds none). `add_starts.py` now does the same for new starts.
+Extents are unchanged; the four callers of `0x45ef30` still end at `0x45ef37`.
+
+The four named functions now **PASS** (tier A): `0x00446b20` `0x00448120` `0x00449060`
+`0x00449400`. All 19 accepted callers that gained an edge were re-verified:
+
+| Result | Functions |
+|---|---|
+| PASS (15) | the four above, `0x0044e120` `0x0044e7d0` `0x0045a760` `0x0045ad00` `0x0045d9c0` `0x005111fc` (runtime) `0x00540035` `0x005b4fa0` `0x005b5010` `0x005c3a80` `0x005d4410` |
+| **newly failing** (1) | `0x0054defe`: missing callee `0x0054e011` |
+| failed before, still failing (3) | `0x0053832b`: was extra `0x538421`, now also missing `0x538432`. `0x005b5530`, `0x005c2a10`: the new edge removed their extra `0x5d9290`; the missing `0x5ae990` is older and unrelated |
+
+`0x0054defe` and `0x0053832b` both branch (`jge 0x54e011`, `jmp 0x538432`) into an error-report
+block, `pushal; mov esi, <message>; call 0x0054e232; popal`, that is its own start. Their
+reconstructions inline that block instead of calling the start, which rule 6 forbids; the gate
+was blind to it before. Lead decision: requeue them, or rewrite them to call
+`0x0054e011`/`0x00538432`. The ledger was not touched.
+
+## 4. Shape audit: base-register accesses
+
+`shape.original_base_refs` walks the original in address order and records `mov reg, IMM`
+followed by `[reg + disp]` as `IMM -> {IMM + disp}` (the base lasts until the register or a part
+of it is written; eax/ecx/edx do not survive a call). The audit then treats a reconstruction
+global equal to (within FOLD of) any `IMM + disp` as matched, and counts the base `IMM` as
+matched when the reconstruction names one of its derived addresses. A reconstruction that
+keeps the base register is not affected. Tests: 4 new cases in `tests/test_gate_soundness.py`
+(found until overwritten; folded access is not extra; base kept still passes; an unrelated far
+global is still extra).
+
+`0x004200a7`: the original's derived set includes all six laptop extras (`0x63899c` ..
+`0x638b3c`). It **PASSES** here (tier A, J = 1.0), but it also passed before the change: 19.44
+keeps `ebx` as a base, and only 19.52 folds the accesses. So the fix is for the laptop's
+compiler and could not be confirmed end to end on this one.
+
+## 5. `0x005b1ab0`
+
+Upstream's source (from checkpoint `d71cbd4`, not in the snapshot, so seeded `todo`) **PASSES**:
+tier A, 200/200, full coverage. Ready to accept; the ledger was not touched.
+
+## 6. Regress: stopped by low memory after 32 of 4,145
+
+Planned: the 4,103 accepted functions above `0x00449410` plus the 42 laptop failures still
+accepted (`0x0040a115` is todo, see section 2), with `--jobs 6`, through a driver around
+`verify.regress` that writes one JSON line per function (`build/regress-win/results.jsonl`).
+Claude Code stopped it because the PC ran critically low on memory: only **32 results**, 22 from
+the laptop list and 10 above `0x00449410`. It was not restarted. With 16 GB and 6 processes this
+was not expected; memory per worker has not been measured.
+
+- **Above `0x00449410`: 10 of 10 pass** (`0x0044a4f0` .. `0x0044d280`).
+- **Laptop failures: 12 of 22 pass now**, 10 still fail. No ledger state was changed.
+
+| Group | Functions |
+|---|---|
+| replay | 0 (no spec declares `replay=`) |
+| compiler: passed on 19.52 vs failed on 19.44 | none |
+| compiler: failed on 19.52, pass on 19.44 | `0x0040a115` `0x0043da95` (`pf`); `0x004200a7` (folded globals; the audit fix covers it on 19.52 too) |
+| fixed by this branch's audit/edge changes | `0x0040b0da` (negated imm, PR #3), `0x00449060` `0x00449400` (tail edges; `0x00446b20` `0x00448120` pass a verify) |
+| laptop failure now passes, not explained | `0x0041970f` (was a 300 s timeout) `0x00428481` `0x0042a354` `0x0042cd1e` `0x0042e191` `0x00430aef` `0x0043c7d2` (were coverage) |
+| coverage (insufficient target-body coverage) | `0x0040ce15` `0x0040ce6e` `0x004346f5` `0x004362cd` `0x0043e253` `0x0043fc0c` (0 of 8 cases valid: original faults or times out), `0x0040dd18` (1,500/1,500 valid), `0x00435b61` (153/246 valid) |
+| timeout | `0x0041df3f` (300 s wall clock again, 133/133 passed until then) |
+| other | `0x0041d645`: 3 of 200 cases invalid for the original (2 faults, 1 timeout) |
+
+The time limits are wall clock and the PC was low on memory, so the timeouts here, and the
+timeout-invalid cases inside the coverage group, are no stronger evidence than the laptop's.
+20 laptop failures were not reached: `0x00408478` `0x004084e4` `0x0040b0ac` `0x0040b0c3`
+`0x0040dfb8` `0x0040f943` `0x00410a65` `0x00418138` `0x00422642` `0x004247fa` `0x00424d65`
+`0x0042506e` `0x0042e6fc` `0x0042ff39` `0x0043052f` `0x004307a9` `0x00442988` `0x004424ef`
+`0x00446b20` `0x00448120` (the last two pass a standalone verify).
+
+## Next steps
+
+1. Re-run regress with fewer jobs (`--jobs 2` or 3) and watch memory; the driver appends, so
+   skip the addresses already in `results.jsonl`.
+2. Lead: re-accept `0x0040a115` and accept `0x005b1ab0`; decide on `0x0054defe` and `0x0053832b`
+   (inlined error-report blocks).
+3. `0x005b5530`, `0x005c2a10`: missing callee `0x5ae990`, older than this session.
+4. When 19.52 is used again, re-verify `0x004200a7` to confirm the base-register rule there.
