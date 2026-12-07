@@ -131,18 +131,32 @@ prototype a byte-comparison tool in `tools/t3/` (not in `gp4re/`).
 Claim, accept, exclude or name outside R5; edit the files in the right-hand column above; run
 `gp4re export`; push to `main` or force-push; write inside `Grand-Prix-4/`; wait on the desktop.
 
-## Status (laptop, updated 2026-12-07)
+## Status (laptop, updated 2026-12-07, after session 2)
 
 - [x] **L0** baseline on the desktop ledger; goal `r5` set.
 - [x] **L1** triage: R5 todo is all game code; 3 compiler thunks excluded, no library code found.
-- [x] **L2** twins: 1 of 17 R5 candidates accepted; the rest need fitting specs (left to workers).
-- [~] **L3** waves: 33 accepted in session 1. Haiku/Sonnet trial done: Sonnet 5.4K tokens per
-  accept against Haiku's 11.2K, so the head band runs on Sonnet. One worker only (lowest free
-  memory 588 MB). 161 functions of 48 bytes or less are still to do, then 49-400 bytes.
-- [~] **L4** 6 names recorded; no layouts yet (deferrals 0x5b4700, 0x5a8600 are the first candidates).
-- [~] **L5** object-boundary map v1 (`tools/t3/objects.py`, `docs/t3/objects.md`); Rich
-  attribution and MASM vs `__asm` still open.
+- [x] **L2** twins: 1 of 17 R5 candidates accepted; the rest needed fitting specs (workers have
+  since accepted several).
+- [~] **L3** waves: 200 accepted over two sessions (33 + 167). R5 is now 808 accepted, 35
+  deferred, 507 todo.
+  - The head band (48 bytes or less) is done; 6 hard cases remain.
+  - The 49-100 band is under way: 38 of 44 accepted, 78 left.
+  - Still to do: 101-400 bytes (328) and over 400 bytes (95, Opus).
+  - Sonnet only (owner decision), 2 workers (about 1 GB stays free), about 10K worker tokens per
+    accept.
+  - Workers read `docs/laptop/worker-notes.md` after `prompts/worker.md`.
+- [~] **L4** 7 R5 layouts in `specs/layouts/`, 8 names in `docs/laptop/names-r5.txt`, 3 missing
+  starts registered (0x5da790, 0x5b6bd0, 0x5b7920). Next layouts: the font manager 0x00b2ec28,
+  the resource cache 0x00b2e5b0, the voice manager (vtable 0x5f9c4c).
+- [~] **L5** object-boundary map v2 (vtable spans, `tools/t3/boundaries.py`) and tool attribution
+  (`docs/t3/attribution.md`: R1/R3 are MASM or naked asm, not inline `__asm`). Open: counting
+  the MASM objects in R1/R3.
 
-Found: 14 R5 functions have an extent that stops at a start the seed excluded (see
-`docs/laptop/REQUESTS.md`); they stay deferred until the desktop decides how to re-extend them.
-Session notes: `docs/laptop/SESSION-2026-12-07.md`.
+Found:
+- 16 R5 functions have an extent cut short at a start the seed excluded; they wait on the
+  desktop (`docs/laptop/REQUESTS.md`).
+- 6 more wait on oracle or COM changes (stack-dependent flags and `ecx`, `IKsPropertySet`,
+  vertex-buffer length, one coverage exemption).
+- The guard hook blocks the layout author from `specs/layouts/`; the lead installs its drafts.
+
+Session notes: `docs/laptop/SESSION-2026-12-07.md`, `docs/laptop/SESSION-2026-12-07-2.md`.
