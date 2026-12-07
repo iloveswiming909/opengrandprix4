@@ -1,0 +1,13 @@
+{
+  "_evidence": "See gadgets_00b3d52c.json: one UI gadget record (vptr 0x005fa138, holder index +0x2c, type +0x30, event-9 flags +0x3c/+0x40/+0x44, state +0x4c kept inside the 13-entry handler table at +0x9c).",
+  "size": 512,
+  "fields": [
+    {"off": 0, "type": "u32", "values": ["0x5fa138"]},
+    {"off": "0x2c", "type": "i32", "values": [0, 1]},
+    {"off": "0x30", "type": "i32", "values": [0, 3, 4]},
+    {"off": "0x3c", "type": "i32", "values": [0, 1]},
+    {"off": "0x40", "type": "i32", "values": [0, 1]},
+    {"off": "0x44", "type": "i32", "values": [0, 1]},
+    {"off": "0x4c", "type": "i32", "values": [0, 1, 5, 6]}
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "_evidence": "UI gadget table 0x00b3d52c (index = low word of the id, 4 entries) and holder table 0x00b35afc (index = gadget +0x2c, 0..1), read by 0x005b6b40 -> 0x005c2060/0x005c2010 (holder +0x1c = current gadget, nullable) and the type-3 helpers 0x005bf820/0x005bf8f0/0x005bfba0. Gadget vptr 0x005fa138 (label class, ctor 0x005bd350); its slot +0x60 is 0x005ce930, the base-class method of vtable 0x005fa6b0 (ret 0x10): events 5/6 set state +0x4c; handler table +0x9c+state*4 zero, +0xdc zero. +0x30 type (3 runs the +0x14c/+0x170/+0x174 list helpers; zero = empty lists); +0x3c/+0x40/+0x44 only matter for event 9. Inline form accepted for 0x005b4eb0.",
+  "globals": [
+    {"addr": "0x00b3d52c", "type": "ptr", "size": 512, "fill": "layout=gadget_005ce930", "count": 4, "stride": 4},
+    {"addr": "0x00b35afc", "type": "ptr", "size": 64, "fill": "layout=holder_005c2010", "count": 2, "stride": 4}
+  ]
+}

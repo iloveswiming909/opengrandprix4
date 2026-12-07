@@ -1,0 +1,7 @@
+{
+  "_evidence": "Gadget holder (0x00b35afc entries): +0x1c is the current gadget or null (0x005c2010 tests it, calls its slot +0x60 and clears it; 0x005c2060 stores the new gadget there).",
+  "size": 64,
+  "fields": [
+    {"off": "0x1c", "type": "ptr", "size": 512, "fill": "layout=gadget_005ce930", "nullable": true}
+  ]
+}

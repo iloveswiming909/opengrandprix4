@@ -1,0 +1,12 @@
+{
+  "_evidence": "The sound object at voice+0x1c (voice class of 0x005aaf70; its ctor body at 0x005aa1a0 stores a ctor argument at +0x1c and calls that object's slot +0xbc). Built by 0x005b2b70: base ctor 0x005a7f80 (vtable 0x005f9a40), then vptr 0x005f9eb8 (0x005b2b70 is the only caller of 0x005a7f80, so this is the only derived class). 0x005aaf70 calls slots +0x2c (0x005a8270: xor al,al; ret 4), +0x78 (0x005b3cd0 -> slot +0x130 = 0x005adbd0, GetStatus on +0x25c[ch]) and +0x80 (0x005b3a50: +0x260/+0x25c buffer tables, flag bytes [+0x2c][ch], lock byte +0x3c via slots +0xc 0x005a85a0 / +0x14 0x005a85d0, channel object +4 via 0x005b2190); 0x005ab360 calls slot +0x28 (0x005b41c0: slot +0x78, then Stop). Flag bytes are zero: a flag of 1 makes 0x005b3a50 free [+0x1c][ch] through 0x004d4710 (a game heap block, which no generated pointer is). Lock byte 0/1 (1: 3000-iteration spin, returns 5). All three slots are ret 4: the stub 0x005cb680 (plain ret) used by earlier attempts unbalanced the stack (pop esi took the pushed channel, ret jumped to the voice buffer = the 0x2000a000 fault).",
+  "size": 656,
+  "fields": [
+    {"off": 0, "type": "u32", "values": ["0x5f9eb8"]},
+    {"off": 4, "type": "ptr", "size": 32, "fill": "layout=chan_005b2190"},
+    {"off": "0x2c", "type": "ptr", "size": 32, "fill": "zero"},
+    {"off": "0x3c", "type": "u8", "values": [0, 1]},
+    {"off": "0x25c", "type": "ptr", "size": 32, "fill": "layout=dsbtab_005adbd0"},
+    {"off": "0x260", "type": "ptr", "size": 32, "fill": "layout=dsbtab_005adbd0"}
+  ]
+}
