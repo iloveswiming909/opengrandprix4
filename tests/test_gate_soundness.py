@@ -70,5 +70,58 @@ class GateSoundnessTests(unittest.TestCase):
         self.assertFalse(verify.skip_problems(self.con, self.rec.addr, None))
 
 
+class BaseRegisterRefTests(unittest.TestCase):
+    """`mov reg, IMM` then `[reg + disp]` in the original reaches IMM + disp (0x004200a7 under 19.52)."""
+    # mov ebx, 0x402000 / add [ebx+0x900], eax / mov ebx, eax / add [ebx+0x10], eax /
+    # mov ecx, 0x402000 / call 0x401000 / mov eax, [ecx+0x20] / ret
+    CODE = (b"\xbb\x00\x20\x40\x00" + b"\x01\x83\x00\x09\x00\x00" + b"\x89\xc3" + b"\x01\x43\x10"
+            + b"\xb9\x00\x20\x40\x00" + b"\xe8" + struct.pack("<i", 0x401000 - (0x401000 + 21 + 5))
+            + b"\x8b\x41\x20" + b"\xc3")
+
+    def setUp(self):
+        image = bytearray(0x4000)
+        image[0x1000:0x1000 + len(self.CODE)] = self.CODE
+        sections = [Section(".text", 0x401000, 0x1000, 0x1000, 0x60000020, 0, True),
+                    Section(".data", 0x402000, 0x2000, 0x2000, 0xC0000040, 0, True)]
+        self.gp4 = Binary(Path("synthetic.exe"), b"", 0x400000, 0x401000, image, sections)
+        self.con = sqlite3.connect(":memory:")
+        self.con.row_factory = sqlite3.Row
+        self.con.executescript("""
+            CREATE TABLE functions(addr INTEGER, n_insn INTEGER, x87 INTEGER, n_cond INTEGER, kind TEXT DEFAULT 'game');
+            CREATE TABLE edges(src INTEGER, dst INTEGER);
+            CREATE TABLE func_imports(addr INTEGER, import TEXT);
+            CREATE TABLE func_globals(addr INTEGER, gaddr INTEGER);
+            CREATE TABLE strings(gaddr INTEGER, text TEXT);
+            INSERT INTO functions VALUES (4198400, 8, 0, 0, 'game');
+            INSERT INTO func_globals VALUES (4198400, 4202496);
+        """)
+        self.rec = Impl(0x401000, 0x10001000, "FUN_00401000", "cdecl() -> void")
+
+    def tearDown(self):
+        self.con.close()
+
+    def audit(self, recon_globals):
+        facts = {"callees": set(), "imports": set(), "globals": set(recon_globals), "strings": set(),
+                 "x87": 0, "n_cond": 0}
+        with patch.object(shape, "recon_facts", return_value=facts):
+            return shape.audit(self.con, self.gp4, None, self.rec, [self.rec])
+
+    def test_base_plus_disp_is_found_until_the_base_is_overwritten(self):
+        # [ebx+0x10] after `mov ebx, eax` and [ecx+0x20] after a call are not the table any more
+        self.assertEqual(shape.original_base_refs(self.gp4, 0x401000, {0x401000}), {0x402000: {0x402900}})
+
+    def test_folded_access_is_not_an_extra_global(self):
+        a = self.audit({0x402900})
+        self.assertEqual((a["tier"], a["extra_globals"], a["missing_globals"]), ("A", [], []))
+
+    def test_base_register_kept_still_passes(self):
+        self.assertEqual(self.audit({0x402000})["tier"], "A")
+
+    def test_unrelated_far_global_is_still_extra(self):
+        a = self.audit({0x402900, 0x403800})
+        self.assertEqual(a["extra_globals"], ["0x403800"])
+        self.assertNotEqual(a["tier"], "A")
+
+
 if __name__ == "__main__":
     unittest.main()

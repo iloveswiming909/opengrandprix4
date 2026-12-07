@@ -95,6 +95,55 @@ def original_code_refs(gp4: Binary, addr: int, starts: set[int]) -> set[int]:
     return refs
 
 
+_SUBREG = {r: full for full, subs in {
+    "eax": ("ax", "al", "ah"), "ebx": ("bx", "bl", "bh"), "ecx": ("cx", "cl", "ch"), "edx": ("dx", "dl", "dh"),
+    "esi": ("si",), "edi": ("di",), "ebp": ("bp",), "esp": ("sp",)}.items() for r in subs + (full,)}
+# first operand only read, never written
+_NO_WRITE = {"cmp", "test", "push", "bt"}
+
+
+def original_base_refs(gp4: Binary, addr: int, starts: set[int]) -> dict[int, set[int]]:
+    """Addresses the ORIGINAL reaches as `mov reg, IMM` and then `[reg + disp]` (a global table walked
+    through a base register: `mov ebx, 0x6380d8` ... `add [ebx + 0x8c4], eax`). The analysis records
+    only IMM; a compiler that folds the base into each access (MSVC 19.52 emits `[0x63899c]`) shows
+    IMM + disp on the reconstruction side, which is the same object, not an extra global.
+    Returns {IMM: {IMM + disp, ...}}.
+
+    Instructions are walked in address order; a base lasts until its register (or a part of it) is
+    written, and eax/ecx/edx do not survive a call."""
+    a = Analyzer(gp4, log=lambda *x: None)
+    a.starts = set(starts) - {addr}
+    text = gp4.section(".text")
+
+    def data(v: int) -> bool:
+        return gp4.in_image(v) and v > gp4.base + 0x1000 and not text.contains(v)
+    bases: dict[str, int] = {}
+    refs: dict[int, set[int]] = {}
+    for _, ins in sorted(a.explore(addr).insns.items()):
+        ops = split_operands(ins.ops)
+        for o in ops:
+            m = _MEM.search(o)
+            if m:
+                base, index, _, disp = parse_mem(m.group(1))
+                if base in bases and index is None and data(bases[base] + disp):
+                    refs.setdefault(bases[base], set()).add(bases[base] + disp)
+        if ins.mn == "call":
+            for r in ("eax", "ecx", "edx"):
+                bases.pop(r, None)
+            continue
+        dst = _SUBREG.get(ops[0]) if ops and not _MEM.search(ops[0]) else None
+        if dst is None or ins.mn in _NO_WRITE:
+            continue
+        v = _int(ops[1]) if ins.mn == "mov" and len(ops) == 2 and ops[0] == dst else None
+        if v is not None and data(v):
+            bases[dst] = v
+        else:
+            bases.pop(dst, None)
+            if ins.mn == "xchg" and len(ops) == 2 and ops[1] in _SUBREG:
+                bases.pop(_SUBREG[ops[1]], None)
+    return refs
+
+
 def _exempt(addr: int, key: str) -> set[int]:
     """specs/shape_exempt.json, lead-proven and with evidence per entry:
     'globals' - reads only for flags every path then overwrites (both branches identical);
@@ -144,8 +193,14 @@ def audit(con, gp4: Binary, dll: Binary, rec: Impl, registry: list[Impl]) -> dic
 
     def near(x, ys):
         return any(0 <= x - y < FOLD or 0 <= y - x < FOLD for y in ys)
-    o_unmatched = {g for g in o_globals_nostr if not near(g, r["globals"])}
-    r_unmatched = {g for g in r["globals"] if not near(g, o_globals_nostr)}
+    # base-register accesses the original makes (`mov ebx, IMM` ... `[ebx + disp]`) count as its
+    # references when the reconstruction names IMM + disp directly: such a global is not extra, and the
+    # base IMM is matched by any of them. They never count against a reconstruction that keeps the base.
+    based = original_base_refs(gp4, addr, starts) if gp4 is not None else {}
+    o_based = set().union(*based.values()) if based else set()
+    o_unmatched = {g for g in o_globals_nostr
+                   if not near(g, r["globals"]) and not any(d in r["globals"] for d in based.get(g, ()))}
+    r_unmatched = {g for g in r["globals"] if not near(g, o_globals_nostr) and not near(g, o_based)}
     matched = len(o_globals_nostr) - len(o_unmatched)
     denom = matched + len(o_unmatched) + len(r_unmatched)
     jac = matched / denom if denom else 1.0
