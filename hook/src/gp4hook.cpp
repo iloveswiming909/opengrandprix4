@@ -136,7 +136,56 @@ void write_jmp(uint32_t from, uint32_t to) {
 
 // regs adapter lives in adapter.cpp (shared with tests/native)
 
+// ------------------------------------------------------------------ flight recorder
+// [trace] ring=1: every hook entry goes through a trampoline that records (original address, esp,
+// caller, thread, tick) in a ring of 4096 entries in gp4hook.ring, a file mapping: Windows keeps
+// the pages even when the process is killed without running any handler (fail-fast, stack
+// overflow), so the last calls before a silent death survive. tools/hook_ring.py reads it.
+struct RingEntry { uint32_t addr, esp, ret, tid; };
+struct Ring { uint32_t magic, count, cap, pid; RingEntry e[4096]; };
+Ring* g_ring = nullptr;
+
+extern "C" void __cdecl ring_enter(uint32_t addr, uint32_t esp) {
+    uint32_t i = (uint32_t)InterlockedIncrement((volatile LONG*)&g_ring->count) - 1;
+    RingEntry& r = g_ring->e[i % 4096];
+    r.addr = addr; r.esp = esp; r.ret = *(const uint32_t*)esp; r.tid = GetCurrentThreadId();
+}
+
+uint8_t* g_tramps = nullptr;
+size_t g_tramp_used = 0;
+
+// pushfd; pushad; lea eax,[esp+0x24]; push eax; push addr; call ring_enter; add esp,8; popad; popfd; jmp target
+uint32_t make_ring_tramp(uint32_t addr, uint32_t target) {
+    if (!g_tramps) g_tramps = (uint8_t*)VirtualAlloc(nullptr, 1 << 20, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+    uint8_t* t = g_tramps + g_tramp_used;
+    uint8_t* p = t;
+    *p++ = 0x9C; *p++ = 0x60;                                   // pushfd; pushad
+    *p++ = 0x8D; *p++ = 0x44; *p++ = 0x24; *p++ = 0x24;         // lea eax, [esp+0x24] (the caller's esp)
+    *p++ = 0x50;                                                // push eax
+    *p++ = 0x68; memcpy(p, &addr, 4); p += 4;                   // push addr
+    *p++ = 0xE8; int32_t rel = (int32_t)((uint32_t)&ring_enter - ((uint32_t)p + 4)); memcpy(p, &rel, 4); p += 4;
+    *p++ = 0x83; *p++ = 0xC4; *p++ = 0x08;                      // add esp, 8
+    *p++ = 0x61; *p++ = 0x9D;                                   // popad; popfd
+    *p++ = 0xE9; rel = (int32_t)(target - ((uint32_t)p + 4)); memcpy(p, &rel, 4); p += 4;
+    g_tramp_used += 32;
+    return (uint32_t)t;
+}
+
+bool open_ring() {
+    if (GetPrivateProfileIntA("trace", "ring", 0, ini_path().c_str()) != 1) return false;
+    std::string path = std::string(g_dir) + "\\gp4hook.ring";
+    HANDLE f = CreateFileA(path.c_str(), GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ, nullptr, CREATE_ALWAYS, 0, nullptr);
+    if (f == INVALID_HANDLE_VALUE) { logf("trace: cannot create gp4hook.ring\n"); return false; }
+    HANDLE m = CreateFileMappingA(f, nullptr, PAGE_READWRITE, 0, sizeof(Ring), nullptr);
+    g_ring = m ? (Ring*)MapViewOfFile(m, FILE_MAP_WRITE, 0, 0, sizeof(Ring)) : nullptr;
+    if (!g_ring) { logf("trace: cannot map gp4hook.ring\n"); return false; }
+    g_ring->magic = 0x474E4952; g_ring->cap = 4096; g_ring->pid = GetCurrentProcessId(); g_ring->count = 0;
+    logf("trace: flight recorder on (gp4hook.ring, 4096 entries)\n");
+    return true;
+}
+
 void install_hooks() {
+    bool ring = open_ring();
     std::unordered_map<uint32_t, const gp4::ImplRecord*> reg;
     for (const gp4::ImplRecord* r = &gp4_impl_begin; r < &gp4_impl_end; ++r)
         if (r->addr && r->impl) reg[r->addr] = r;
@@ -148,6 +197,7 @@ void install_hooks() {
         if (it == reg.end()) { logf("hook %08x: no reconstruction compiled in\n", addr); continue; }
         const gp4::ImplRecord* r = it->second;
         uint32_t target = strncmp(r->spec, "regs", 4) == 0 ? make_regs_thunk(*r) : (uint32_t)r->impl;
+        if (ring) target = make_ring_tramp(addr, target);
         write_jmp(addr, target);
         ++n;
         logf("hook %08x -> %s [%s]\n", addr, r->name, r->spec);
