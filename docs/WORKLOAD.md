@@ -105,3 +105,10 @@ as it is.
   likely trouble spot.
 - **Workers:** a laptop cannot run upstream's 8 to 16 parallel workers, since each try
   compiles and emulates. Start with 2 to 4 and raise it while the machine keeps up.
+
+## 8. Two machines
+
+From 2026-12-07 the laptop runs its own Claude Code session on region R5 and T3 groundwork, from
+`docs/LAPTOP-TASKS.md`; the desktop keeps everything else (`docs/HANDOFF.md`, "Two machines, two
+regions"). Both sessions draw on the same Claude plan usage limits, so the cheap tiers matter
+twice as much.
