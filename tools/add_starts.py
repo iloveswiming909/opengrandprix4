@@ -78,10 +78,12 @@ def main() -> None:
             con.execute("INSERT INTO events(ts, addr, agent, event, detail) VALUES(?,?,?,?,?)",
                         (now, r["addr"], "lead", "add_start", json.dumps({"why": a.why})))
     # callers that jump into a new start absorbed it as a chunk: give them their tail edges
-    from add_tail_edges import find_tail_edges, insert_tail_edges   # noqa: E402 (same folder)
+    from add_tail_edges import find_stale, find_tail_edges, insert_tail_edges, remove_stale  # noqa: E402
     tails = find_tail_edges(con, new, b)
     insert_tail_edges(con, tails, a.why)
-    print(f"tail edges into the new starts: {len(tails)}")
+    stale, globs = find_stale(con, new, b)
+    remove_stale(con, stale, globs, a.why)
+    print(f"tail edges into the new starts: {len(tails)}; stale edges/globals removed: {len(stale)}/{len(globs)}")
     with open(ROOT / "build" / "missing_starts.txt", "a") as fh:
         for r, _ in rows:
             fh.write(f"{r['addr']:#010x} added ({a.why})\n")

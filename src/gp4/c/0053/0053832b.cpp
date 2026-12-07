@@ -6,12 +6,13 @@
 // [0x829c50] is 0xff, dirty byte [0x829c51], file mode [0x829c68]; the flush is 0x0053859e).
 // A count above [0x829c4c], an offset or end above 0x3b5380 or an overflowing end fails: the empty
 // report routine 0x0054e232 runs with esi = 0x538421 and CF is set (other flags of the failing
-// compare). With a valid cache, a request outside the cached range, past the cache end, or (edx = -1
-// and a file mode set) leaving less than 0x1c200 bytes of room flushes it: with mode 0 the routine
-// returns CF set; otherwise 0x0053859e writes [0x829c54]..[0x829c58] from the cache, the cache is
-// invalidated and edx = 0, and a failed flush fails as above. Then a new cache range starts at edi
-// (unless still valid), its end is raised to edi + ecx, the bytes are copied to [0x829c44] + (edi -
-// [0x829c54]) by `rep movsb`, the dirty byte is set and CF is cleared (other flags of the final add).
+// compare); that exit is the tail call to 0x00538432. With a valid cache, a request outside the
+// cached range, past the cache end, or (edx = -1 and a file mode set) leaving less than 0x1c200
+// bytes of room flushes it: with mode 0 the routine returns CF set; otherwise 0x0053859e writes
+// [0x829c54]..[0x829c58] from the cache, the cache is invalidated and edx = 0, and a failed flush
+// fails as above. Then a new cache range starts at edi (unless still valid), its end is raised to
+// edi + ecx, the bytes are copied to [0x829c44] + (edi - [0x829c54]) by `rep movsb`, the dirty byte
+// is set and CF is cleared (other flags of the final add).
 // FUNCTION: GP4 0x0053832b
 void __cdecl FUN_0053832b(gp4::Regs* r) {
     const uint32_t count = r->ecx;
@@ -82,15 +83,16 @@ void __cdecl FUN_0053832b(gp4::Regs* r) {
     }
 
     if (fail) {
+        // jmp 0x00538432: the shared failure exit (report through 0x0054e232, every register
+        // back, CF set) is its own function, reached here as a tail call
         gp4::Regs c = *r;
         c.eax = eax;
         c.edx = edx;
-        c.esi = 0x00538421u;
         c.eflags = gp4::flags::merge(r->eflags, arith);
-        gp4::call_regs(0x0054e232, c);
-        r->eax = eax;
-        r->edx = edx;
-        r->eflags = gp4::flags::merge(r->eflags, c.eflags | gp4::flags::CF);
+        gp4::call_regs(0x00538432, c);
+        r->eax = c.eax;
+        r->edx = c.edx;
+        r->eflags = c.eflags;
         return;
     }
 
