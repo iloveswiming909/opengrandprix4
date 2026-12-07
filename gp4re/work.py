@@ -302,8 +302,9 @@ def try_candidate(con, addr: int, file: str, agent: str, cap: int, record: bool 
     replay = verify._REPLAY_OVERRIDE             # the CLI's --replay sessions, recorded with the attempt
     fp = verify.fingerprint(cand, replay=replay)  # taken before the run: what this verdict is about
     res = verify.run(addr, candidate=cand, agent=agent)
-    # lint (annotation/spec syntax) and build failures are mechanical: they do not use up the cap
-    counted = not any(g["gate"] in ("lint", "build") and g["status"] == "fail" for g in res["gates"])
+    # lint (annotation/spec syntax), build and spec-parse failures are mechanical: they do not use
+    # up the cap (prompts/worker.md promises spec slips are free; the laptop saw them counted)
+    counted = not any(g["gate"] in ("lint", "build", "spec") and g["status"] == "fail" for g in res["gates"])
     res["why"] = _why(res)
     if record:
         n_prev = con.execute("SELECT COUNT(*) FROM attempts WHERE addr=? AND verdict!='build-failed'", (addr,)).fetchone()[0]
