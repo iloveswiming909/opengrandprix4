@@ -80,6 +80,21 @@ No ledger state was changed because of regress.
 7. Ask upstream for its ledger's replay records (`best` field) and `build/captures/`.
 8. First wave per `docs/WORKLOAD.md`: Haiku trial (40) against Sonnet (40), 4 workers on the PC.
 
+## Two machines, two regions (from 2026-12-07)
+
+The laptop now works on its own, prompted by a separate chat, from `docs/LAPTOP-TASKS.md`. It
+owns region **R5 (`R5-cpp-mixed`, `0x005a4000`-`0x005da800`)** and read-only T3 groundwork
+(`tools/t3/`, `docs/t3/`). The desktop owns R1, R2, R3, every in-game step, `gp4re/`, shared
+headers, runtime, specs, prompts and `progress/`.
+
+- The desktop never claims, accepts, excludes or names in R5, and never edits `docs/laptop/`,
+  `docs/t3/`, `tools/t3/`, `tools/laptop_*.py` or `docs/LAPTOP-TASKS.md`.
+- The laptop records needs for shared code in `docs/laptop/REQUESTS.md` instead of making the
+  change; the desktop may act on them but nothing waits on it.
+- The two ledgers were synced once (desktop to laptop) at the split and are not synced again.
+  `gp4re export` stays a desktop-only step and must not run before the owner reconciles them.
+- Laptop branches are `checkpoint/laptop-*`; desktop branches keep their own names.
+
 ## Road to a matching decompilation (T3)
 
 1. Target: per-function byte matches first, then a whole-exe relink. No relocations, so every
