@@ -175,6 +175,64 @@ LONG CALLBACK on_exception(EXCEPTION_POINTERS* e) {
     return EXCEPTION_CONTINUE_EXECUTION;
 }
 
+// ------------------------------------------------------------------ fault log
+// First-chance faults (access violation, illegal instruction, divide, stack overflow, x87/SSE
+// traps) are logged with registers and a stack scan before the game's own handlers see them, so a
+// crash leaves its address behind. Return addresses into GP4's .text or this DLL are listed;
+// build/hook/dinput8.map maps DLL addresses to reconstructions.
+extern volatile unsigned long g_tick;   // telemetry tick, defined below
+volatile LONG g_faults = 0;
+uint32_t g_self_lo = 0, g_self_hi = 0;
+
+static bool code_addr(uint32_t v) {
+    return (v >= 0x00401000u && v < 0x005f0000u) || (v >= g_self_lo && v < g_self_hi);
+}
+
+LONG CALLBACK on_fault(EXCEPTION_POINTERS* e) {
+    DWORD c = e->ExceptionRecord->ExceptionCode;
+    switch (c) {
+    case EXCEPTION_ACCESS_VIOLATION: case EXCEPTION_ILLEGAL_INSTRUCTION: case EXCEPTION_PRIV_INSTRUCTION:
+    case EXCEPTION_INT_DIVIDE_BY_ZERO: case EXCEPTION_INT_OVERFLOW: case EXCEPTION_STACK_OVERFLOW:
+    case EXCEPTION_FLT_DIVIDE_BY_ZERO: case EXCEPTION_FLT_INVALID_OPERATION: case EXCEPTION_FLT_OVERFLOW:
+    case EXCEPTION_FLT_UNDERFLOW: case EXCEPTION_FLT_STACK_CHECK: case EXCEPTION_FLT_INEXACT_RESULT:
+    case EXCEPTION_FLT_DENORMAL_OPERAND: case 0xC0000409: case EXCEPTION_IN_PAGE_ERROR:
+        break;
+    default:
+        return EXCEPTION_CONTINUE_SEARCH;
+    }
+    LONG n = InterlockedIncrement(&g_faults);
+    if (n > 20) return EXCEPTION_CONTINUE_SEARCH;
+    const CONTEXT* x = e->ContextRecord;
+    const EXCEPTION_RECORD* r = e->ExceptionRecord;
+    logf("FAULT n=%ld code=%08lx eip=%08lx tid=%lu tick=%lu info=%08lx,%08lx eax=%08lx ebx=%08lx ecx=%08lx "
+         "edx=%08lx esi=%08lx edi=%08lx ebp=%08lx esp=%08lx\n", n, c, x->Eip, GetCurrentThreadId(), g_tick,
+         r->NumberParameters > 0 ? (unsigned long)r->ExceptionInformation[0] : 0ul,
+         r->NumberParameters > 1 ? (unsigned long)r->ExceptionInformation[1] : 0ul,
+         x->Eax, x->Ebx, x->Ecx, x->Edx, x->Esi, x->Edi, x->Ebp, x->Esp);
+    char buf[512]; int k = 0, found = 0;
+    const uint32_t* sp = (const uint32_t*)x->Esp;
+    for (int i = 0; i < 4096 && found < 32; ++i) {
+        uint32_t v;
+        if (IsBadReadPtr(sp + i, 4)) break;
+        v = sp[i];
+        if (code_addr(v)) { k += _snprintf_s(buf + k, sizeof buf - k, _TRUNCATE, " %08x", v); ++found; }
+    }
+    buf[k] = 0;
+    logf("FAULT n=%ld stack%s\n", n, buf);
+    return EXCEPTION_CONTINUE_SEARCH;
+}
+
+void install_fault_log() {
+    HMODULE self = nullptr;
+    GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                       (LPCSTR)&install_fault_log, &self);
+    const IMAGE_NT_HEADERS* nt = (const IMAGE_NT_HEADERS*)((const uint8_t*)self + ((const IMAGE_DOS_HEADER*)self)->e_lfanew);
+    g_self_lo = (uint32_t)(uintptr_t)self;
+    g_self_hi = g_self_lo + nt->OptionalHeader.SizeOfImage;
+    AddVectoredExceptionHandler(0, on_fault);   // last: coverage and stxt-guard traps are handled first
+    logf("fault log: on (dll %08lx-%08lx)\n", (unsigned long)g_self_lo, (unsigned long)g_self_hi);
+}
+
 void install_coverage() {
     if (GetPrivateProfileIntA("coverage", "enabled", 0, ini_path().c_str()) != 1) return;
     std::string list = std::string(g_dir) + "\\coverage_funcs.txt";
@@ -511,6 +569,10 @@ void attach() {
     m0::main_tid = GetCurrentThreadId();
     QueryPerformanceFrequency(&g_qpf);
     QueryPerformanceCounter(&g_qpc0);
+    {   // keep the previous launch's log: a crash report must survive the next launch
+        std::string cur = std::string(g_dir) + "\\gp4hook.log", old = std::string(g_dir) + "\\gp4hook.prev.log";
+        MoveFileExA(cur.c_str(), old.c_str(), MOVEFILE_REPLACE_EXISTING);
+    }
     g_log = fopen((std::string(g_dir) + "\\gp4hook.log").c_str(), "w");
     char exe[MAX_PATH] = "";
     GetModuleFileNameA(nullptr, exe, MAX_PATH);
@@ -536,6 +598,7 @@ void attach() {
     if (ini_u32("measure", "stxt_guard", 0) == 1) m0::arm_stxt_guard();
     InitializeCriticalSection(&g_cov_lock);
     if (g_gp4) install_hooks();                // reconstructions target GP4 addresses only
+    install_fault_log();
     install_coverage();
     install_telemetry();
     if (g_tel && snap::install(g_dir, ini_path().c_str(), logf)) {
@@ -554,7 +617,14 @@ void attach() {
 // breakpoint or guard hit could still log: stop logging first. Other threads are
 // already gone; one may have died holding the coverage lock, so it is only tried.
 void detach() {
-    logf("detach ticks=%lu marks=%ld ms=%lu\n", g_tick, g_mark, GetTickCount());
+    logf("detach ticks=%lu marks=%ld faults=%ld ms=%lu\n", g_tick, g_mark, g_faults, GetTickCount());
+    {   // who is exiting: the stack of the thread running DLL_PROCESS_DETACH (ExitProcess's caller)
+        void* fr[48]; USHORT nf = CaptureStackBackTrace(0, 48, fr, nullptr);
+        char buf[600]; int k = 0;
+        for (USHORT i = 0; i < nf; ++i) k += _snprintf_s(buf + k, sizeof buf - k, _TRUNCATE, " %08lx", (unsigned long)(uintptr_t)fr[i]);
+        buf[k] = 0;
+        logf("detach stack tid=%lu%s\n", GetCurrentThreadId(), buf);
+    }
     g_snap_on = 0;
     for (const Site& s : g_sites) logf("snapshot-site %08x -> %08x hits=%u taken=%u\n", s.site, s.target, s.hits, s.taken);
     snap::shutdown();
