@@ -5,3 +5,5 @@
 0x005cc460, Font_Create, strings "Font Created!" banner, "Failed To Open Font File - %s" (MessageBoxA)
 0x005cc2e0, Font_Release, string "Font_Released!" banner after releasing the font's resources
 0x005b96c0, Fonts_EnumerateAvailable, FindFirstFileA/FindNextFileA over "Fonts\" + "*.gpf"; string "Got available fonts list!"
+0x005d41b0, MenuVideoItem_OpenVideo, thiscall; calls BinkVideo_Open (0x5da020) on its embedded video object at this+0xe0 with fields +0x28,+0x64..+0x74,+0x2bc; class name inferred from that
+0x005d4240, MenuVideoItem_Update, thiscall; calls BinkVideo_UpdateFrame (0x5da240) on this+0xe0, then on a new frame dispatches by the id at this+0x238; class name inferred

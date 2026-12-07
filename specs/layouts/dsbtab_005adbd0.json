@@ -1,0 +1,7 @@
+{
+  "_evidence": "Per-channel IDirectSoundBuffer table of the sound object (vtable 0x005f9eb8), at +0x25c and +0x260: indexed by the channel word (and eax,0xffff) in 0x005adbd0 (vtable slot +0x130: null -> status 0, else GetStatus = COM slot +0x24), 0x005b3a50 (slot +0x80: Release loop on +0x260 entries, Stop = COM slot +0x48 on +0x25c) and 0x005b41c0 (slot +0x28: Stop). Entries are null or a modelled DirectSound buffer; 8 entries cover channel words 0..7.",
+  "size": 32,
+  "fields": [
+    {"off": 0, "type": "ptr", "size": 16, "fill": "com=IDirectSoundBuffer", "nullable": true, "count": 8, "stride": 4}
+  ]
+}
