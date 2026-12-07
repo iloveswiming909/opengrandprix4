@@ -61,5 +61,14 @@ R1-R6 was changed.
 - Count the R1/R3 MASM objects: the boundary map has nothing to work with in R1 (no filler,
   no literals). Candidates are changes in data-reference clusters (each MASM file's `.data` is
   contiguous), as R5's literal order showed for C++.
-- The 34 R3 functions with an `ebp` frame: compiled C (one of the C++ objects), or asm that sets
-  up a frame by hand? Listing them is the next step.
+- ~~The 34 R3 functions with an `ebp` frame~~ (done, session 2): they are **MASM `PROC`s with
+  parameters**, which MASM assembles with `push ebp; mov ebp, esp` ... `leave; ret n`:
+  - 0x51c214 is exactly `push ebp; mov ebp, esp; leave; ret 4`, an empty one-argument PROC that
+    no compiler emits.
+  - 11 of the 34 follow the frame with `pushad` (0x5105ad, 0x5105ec, 0x510700, 0x510711,
+    0x510abf, 0x510b48, 0x510b64, 0x5374d0, 0x541da3, 0x546690, 0x5466af). Others save scratch
+    registers by hand (`push eax; push ebx; push edx`, 0x546293), which VC6 does not do for
+    eax/edx.
+  - Only one allocates locals (0x55ebbd, `sub esp, 0x10`).
+
+  This strengthens reading 1: R3's frames are MASM's, not the C compiler's.
