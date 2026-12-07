@@ -50,6 +50,7 @@ KEPT_SECTIONS = {
               "clock=i32@0x66d814", "step=i32@0x63b830", "stepper=i32@0x7ad8b8", "dtms=i32@0x679b10",
               "dtfrac=u16@0x679b54", "net=u8@0x7ab020", "linkmode=u8@0x7aafd4", "cwnorm=u16@0x6f29a6",
               "car0x=i32@0x66fef0", "car0z=i32@0x66fef4"],
+    "trace": ["; ring=1: flight recorder of hook entries in gp4hook.ring (tools/hook_ring.py)", "ring=0"],
     "marks": ["; virtual key that writes a phase mark (0x78 = F9)", "key=0x78"],
     "measure": ["; probes in gp4hook.log / gp4hook_vm.log; stxt_guard traps any touch of the stxt sections",
                 "integrity=1", "vmmap=1", "threads=1", "stxt_guard=1"],
@@ -317,6 +318,17 @@ def write_ini(rt: Path, only_runtime: bool, coverage: bool, hooks_on: bool = Tru
         listed += 1
         if hooks_on:
             hooked.add(r["addr"])
+    # ecx / edx the original provably never writes: the hook restores them after a C-convention
+    # reconstruction (gp4re/preserve.py; a caller of 0x44d290 reuses ecx across two calls)
+    from .preserve import preserved
+    from .verify import gp4_binary
+    gb = gp4_binary()
+    ends = {r[0]: r[1] for r in con.execute("SELECT addr, end_addr FROM functions")}
+    lines += ["", "[preserve]"]
+    for a in windows:
+        keep = preserved(gb.read, a, ends.get(a, a + 1))
+        if keep:
+            lines.append(f"0x{a:08x}={','.join(sorted(keep))}")
     lines += ["", "[coverage]", f"enabled={1 if coverage else 0}", ""]
     ini = rt / "gp4hook.ini"
     old = _ini_sections(ini.read_text(errors="replace")) if ini.exists() else {}

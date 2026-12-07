@@ -171,6 +171,63 @@ uint32_t make_ring_tramp(uint32_t addr, uint32_t target) {
     return (uint32_t)t;
 }
 
+// ------------------------------------------------------------------ ecx / edx preservation
+// [preserve] 0x<addr>=ecx,edx: the original never writes these (gp4re/preserve.py), and GP4 has
+// callers that rely on it (0x0044d8b8 reuses ecx across two calls to 0x44d290). A C-convention
+// reconstruction may clobber them, so its entry goes through a trampoline that records the
+// caller's return address and ecx / edx on a per-thread stack and substitutes preserve_post as the
+// return address; preserve_post puts the values back (after any `ret n`) and returns to the caller.
+struct PreserveFrame { uint32_t ret, ecx, edx, mask; };
+const unsigned kPreserveDepth = 4096;
+__declspec(thread) PreserveFrame t_pres[kPreserveDepth];
+__declspec(thread) unsigned t_pres_depth = 0;
+extern "C" void preserve_post();
+
+// frame: [0..7] pushad (edi esi ebp esp ebx edx ecx eax), [8] eflags, [9] the caller's return address
+extern "C" void __cdecl preserve_pre(uint32_t mask, uint32_t* frame) {
+    if (t_pres_depth >= kPreserveDepth) return;          // too deep: run unwrapped
+    t_pres[t_pres_depth++] = {frame[9], frame[6], frame[5], mask};
+    frame[9] = (uint32_t)&preserve_post;
+}
+
+// frame: [0..7] pushad, [8] eflags, [9] the slot that becomes the caller's return address
+extern "C" void __cdecl preserve_back(uint32_t* frame) {
+    const PreserveFrame& p = t_pres[--t_pres_depth];
+    if (p.mask & 1) frame[6] = p.ecx;
+    if (p.mask & 2) frame[5] = p.edx;
+    frame[9] = p.ret;
+}
+
+extern "C" __declspec(naked) void preserve_post() {
+    __asm {
+        push 0                      // becomes the caller's return address
+        pushfd
+        pushad
+        push esp
+        call preserve_back
+        add esp, 4
+        popad
+        popfd
+        ret
+    }
+}
+
+// pushfd; pushad; push esp; push mask; call preserve_pre; add esp,8; popad; popfd; jmp target
+uint32_t make_preserve_tramp(uint32_t mask, uint32_t target) {
+    if (!g_tramps) g_tramps = (uint8_t*)VirtualAlloc(nullptr, 1 << 20, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+    uint8_t* t = g_tramps + g_tramp_used;
+    uint8_t* p = t;
+    *p++ = 0x9C; *p++ = 0x60;                                   // pushfd; pushad
+    *p++ = 0x54;                                                // push esp
+    *p++ = 0x68; memcpy(p, &mask, 4); p += 4;                   // push mask
+    *p++ = 0xE8; int32_t rel = (int32_t)((uint32_t)&preserve_pre - ((uint32_t)p + 4)); memcpy(p, &rel, 4); p += 4;
+    *p++ = 0x83; *p++ = 0xC4; *p++ = 0x08;                      // add esp, 8
+    *p++ = 0x61; *p++ = 0x9D;                                   // popad; popfd
+    *p++ = 0xE9; rel = (int32_t)(target - ((uint32_t)p + 4)); memcpy(p, &rel, 4); p += 4;
+    g_tramp_used += 32;
+    return (uint32_t)t;
+}
+
 bool open_ring() {
     if (GetPrivateProfileIntA("trace", "ring", 0, ini_path().c_str()) != 1) return false;
     std::string path = std::string(g_dir) + "\\gp4hook.ring";
@@ -189,20 +246,29 @@ void install_hooks() {
     std::unordered_map<uint32_t, const gp4::ImplRecord*> reg;
     for (const gp4::ImplRecord* r = &gp4_impl_begin; r < &gp4_impl_end; ++r)
         if (r->addr && r->impl) reg[r->addr] = r;
-    int n = 0, off = 0;
+    std::unordered_map<uint32_t, uint32_t> keep;            // [preserve]: bit 0 ecx, bit 1 edx
+    for (auto& kv : ini_section("preserve")) {
+        uint32_t m = (strstr(kv.second.c_str(), "ecx") ? 1u : 0u) | (strstr(kv.second.c_str(), "edx") ? 2u : 0u);
+        if (m) keep[strtoul(kv.first.c_str(), nullptr, 16)] = m;
+    }
+    int n = 0, off = 0, kept = 0;
     for (auto& kv : ini_section("hooks")) {
         uint32_t addr = strtoul(kv.first.c_str(), nullptr, 16);
         if (atoi(kv.second.c_str()) != 1) { ++off; continue; }
         auto it = reg.find(addr);
         if (it == reg.end()) { logf("hook %08x: no reconstruction compiled in\n", addr); continue; }
         const gp4::ImplRecord* r = it->second;
-        uint32_t target = strncmp(r->spec, "regs", 4) == 0 ? make_regs_thunk(*r) : (uint32_t)r->impl;
+        bool regs = strncmp(r->spec, "regs", 4) == 0;
+        uint32_t target = regs ? make_regs_thunk(*r) : (uint32_t)r->impl;
+        auto kp = keep.find(addr);
+        if (!regs && kp != keep.end()) { target = make_preserve_tramp(kp->second, target); ++kept; }
         if (ring) target = make_ring_tramp(addr, target);
         write_jmp(addr, target);
         ++n;
         logf("hook %08x -> %s [%s]\n", addr, r->name, r->spec);
     }
-    logf("%d hooks installed, %d listed off (%u reconstructions compiled in)\n", n, off, (unsigned)reg.size());
+    logf("%d hooks installed, %d listed off (%u reconstructions compiled in), %d keep ecx/edx\n", n, off,
+         (unsigned)reg.size(), kept);
 }
 
 // ------------------------------------------------------------------ coverage
