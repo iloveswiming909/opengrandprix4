@@ -292,8 +292,11 @@ def write_ini(rt: Path, only_runtime: bool, coverage: bool, hooks_on: bool = Tru
     rows = con.execute(f"SELECT l.addr, f.size, l.state FROM ledger l JOIN functions f ON f.addr=l.addr "
                        f"WHERE l.state IN ({','.join('?' * len(states))}) ORDER BY l.addr", states).fetchall()
     cov_starts = [r["addr"] for r in con.execute(
-        "SELECT addr FROM functions WHERE kind='game' AND source IN "
-        "('entry','call','data-ptr','imm-ptr','sweep-call') AND size >= 1 ORDER BY addr")] if coverage else []
+        # excluded rows are left out: they include false starts inside data or padding (0x00504753,
+        # a 'data-ptr' start in a byte table, crashed the game ~10 s in when armed)
+        "SELECT f.addr FROM functions f JOIN ledger l USING(addr) WHERE f.kind='game' AND f.source IN "
+        "('entry','call','data-ptr','imm-ptr','sweep-call') AND f.size >= 1 AND l.state != 'excluded' "
+        "ORDER BY f.addr")] if coverage else []
     cm.add_candidates([r["addr"] for r in rows] + cov_starts)
     lines = ["; written by gp4re runtime install - edit 1/0 to toggle a reconstruction", "[hooks]"]
     listed, hooked, unsafe = 0, set(), []
