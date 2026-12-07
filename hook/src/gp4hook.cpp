@@ -184,11 +184,17 @@ void install_coverage() {
     if (!g_cov) { fclose(f); logf("coverage: cannot open coverage.log\n"); return; }
     fprintf(g_cov, "--- session start %lu ---\n", GetTickCount());
     AddVectoredExceptionHandler(1, on_exception);
-    char line[64];
+    char line[512];
     uint8_t cc = 0xCC;
+    bool cont = false;              // inside the rest of a line longer than the buffer
     while (fgets(line, sizeof line, f)) {
+        bool skip = cont;
+        cont = strchr(line, '\n') == nullptr && !feof(f);
+        // only a whole line that starts with 0x is an address: fragments of long '; ...' notes
+        // were once parsed as 0xa, 0xca, ... and the read of such an address killed the process
+        if (skip || line[0] != '0' || (line[1] != 'x' && line[1] != 'X')) continue;
         uint32_t a = strtoul(line, nullptr, 16);
-        if (!a) continue;
+        if (a < 0x00401000u || a >= 0x005f0000u) continue;   // GP4.exe .text only
         g_bp[a] = *(uint8_t*)a;
         write_code(a, &cc, 1);
     }

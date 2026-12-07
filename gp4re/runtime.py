@@ -339,9 +339,10 @@ def write_ini(rt: Path, only_runtime: bool, coverage: bool, hooks_on: bool = Tru
                 unarmed.append((a, why))
             else:
                 armed.append(a)
-        (rt / "coverage_funcs.txt").write_text(
-            "".join(f"0x{a:08x}\n" for a in armed)
-            + "".join(f"; 0x{a:08x} not armed: {why}\n" for a, why in unarmed))
+        # addresses only: the hook reads this file line by line (an earlier version mixed in long
+        # '; ... not armed' notes, whose fragments it parsed as addresses and crashed on)
+        (rt / "coverage_funcs.txt").write_text("".join(f"0x{a:08x}\n" for a in armed))
+        (rt / "coverage_unarmed.txt").write_text("".join(f"0x{a:08x} not armed: {why}\n" for a, why in unarmed))
     con.close()
     return {"hooks": len(hooked), "listed": listed, "coverage": coverage, "unsafe_hooks": unsafe,
             "unarmed": unarmed, "callsite_problem": site_problem, "decoded": cm.n_insn, "alt": cm.n_alt}
