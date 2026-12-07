@@ -87,3 +87,37 @@ switches (full list in the `--json` report).
   edges.
 - Map the 228 + 95 + 96 candidates to an object count per region and compare it with the Rich
   header's object counts (C 175, C++ 263 across builds, MASM 40).
+
+## Session 2: vtable cross-check (`tools/t3/boundaries.py`)
+
+68 vtables (runs of 2+ `.rdata` dwords pointing at function starts). Each vtable's **own**
+methods (those in no other vtable) give the code span of its class. In R5 these 11 spans
+ascend in the same order as their vtables in `.rdata`, so vtable order follows link order too:
+
+| vtable | own-method span | bytes |
+|---|---|---|
+| 0x5f9a04 | 0x5a7370-0x5a9d50 | 10,720 |
+| 0x5f9c00 | 0x5aa470-0x5ac720 | 8,880 |
+| 0x5f9c80 (DirectSound engine) | 0x5ac880-0x5ae9b0 | 8,496 |
+| 0x5f9e28 (mixer) | 0x5aec10-0x5b44a0 | 22,672 |
+| 0x5fa138 | 0x5bd450-0x5c0100 | 11,440 |
+| 0x5fa228 | 0x5c4f90-0x5c7830 | 10,400 |
+| 0x5fa2f8 | 0x5c91e0-0x5cbe60 | 11,392 |
+| 0x5fa6b0 | 0x5ce180-0x5ced80 | 3,072 |
+| 0x5fa754 | 0x5d2220-0x5d2630 | 1,040 |
+| 0x5fa7d4 | 0x5d2960-0x5d5570 | 11,280 |
+| 0x5fa958 | 0x5d5960-0x5d9260 | 14,592 |
+
+Each span is roughly one class's object, so R5's object edges lie in the gaps between spans.
+Checked against this, R5's earlier candidates hold up poorly:
+
+- `0xCC` gaps after adjustor thunks (0x5ab4c0, 0x5ab660, 0x5ab7b0, 0x5ac540, 0x5b2b70) fall
+  **inside** class spans. They mark the COMDAT thunks' own padding, not object edges.
+- 7 of 11 literal-order drops fall inside a span, 6 of them inside the mixer class
+  (0x5afd40-0x5b05f0). One object can use several literal pools, so literal order only works
+  between large clusters.
+- 7 of 9 zero-filler candidates fall inside spans (most are jump-table or data tails).
+
+In R2, by contrast, 53 of 57 literal candidates are consistent with the vtable spans. Inheritance
+blurs spans (shared default handlers like 0x5ae990 appear in 6 vtables), so a span can also hold
+inline methods of other classes; treat each span as a lower bound on its object.

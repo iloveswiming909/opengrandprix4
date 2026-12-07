@@ -1,0 +1,17 @@
+#include <gp4/gp4.h>
+
+#pragma pack(push, 1)
+struct Unknown_005d35a0 { uint8_t Unknown00[0x7c4]; uint32_t Value7c4; };
+#pragma pack(pop)
+
+// Stores +0x7c4 at the output slot when nonzero and advances it, then calls 0x005ce2f0 with the pointer.
+// FUNCTION: GP4 0x005d35a0
+int32_t __fastcall FUN_005d35a0(Unknown_005d35a0* self, void* /*edx*/, uint32_t* out) {
+    uint32_t v = self->Value7c4;
+    if (v != 0) {
+        *out = v;
+        out = out + 1;
+    }
+    return gp4::thiscall_<0x005ce2f0, int32_t>(self, out);
+}
+GP4_IMPL(0x005d35a0, FUN_005d35a0, "thiscall(ptr[0x800]:{0xd0*4/4:nptr[0x20]:{0xc:nptr[0x80]:{0x8:nptr[0x80]:{0x8:u32{=0}, 0x10:u32{0xe,0xf,0x10,0x13,0x14,0x1d,0x1e}, 0x18:u32{=0,0x1234}, 0x50:u32{=0,0x2345}, 0x64:u32{=0,0x3456}, 0x74:u32{=0,0x4567}}, 0x10:u32{0xe,0xf,0x10,0x13,0x14,0x1d,0x1e}, 0x18:u32{=0,0x1234}, 0x50:u32{=0,0x2345}, 0x64:u32{=0,0x3456}, 0x74:u32{=0,0x4567}}}, 0x7c4:u32{=0,0x77}}, ptr[0x200]:bytes) -> u32")
