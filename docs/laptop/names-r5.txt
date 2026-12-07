@@ -1,0 +1,7 @@
+# R5 names recorded on the laptop (address, name, evidence). Ledger: work name ... --evidence (provisional).
+0x005ae270, CAAudioDriverDX8EAX_GetEAXAvailablity, its own debug string "CAAudioDriverDX8EAX::GetEAXAvailablity - pEAXListener not cr..." when [this+0x284] is NULL; else queries the EAX listener via vtable +0x14
+0x005da020, BinkVideo_Open, imports BinkOpen and BinkSetVolume; strings "BINK ERROR: Failed to open bink file!", "Videos\", ":\MenuData\PC\Gp2001\Videos\"
+0x005da240, BinkVideo_UpdateFrame, imports BinkWait, BinkDoFrame, BinkCopyToBuffer, BinkNextFrame, BinkGoto, BinkService; string "BINK ERROR: Failed to lock texture for bink video!"
+0x005cc460, Font_Create, strings "Font Created!" banner, "Failed To Open Font File - %s" (MessageBoxA)
+0x005cc2e0, Font_Release, string "Font_Released!" banner after releasing the font's resources
+0x005b96c0, Fonts_EnumerateAvailable, FindFirstFileA/FindNextFileA over "Fonts\" + "*.gpf"; string "Got available fonts list!"
