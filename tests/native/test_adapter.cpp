@@ -121,19 +121,52 @@ static __declspec(naked) void stdcall_probe() {
     }
 }
 
-// "original" with stack arguments: eax = eax + a0 - a1, ecx = &a0 (the argument's address), `ret 8`.
+// "original" with stack arguments: eax = eax + a0 - a1, ecx = a0 ^ 0x5a5a, `ret 8`.
 __declspec(naked) void orig_args() {
     __asm {
         add eax, [esp+4]
         sub eax, [esp+8]
-        lea ecx, [esp+4]
+        mov ecx, [esp+4]
+        xor ecx, 0x5a5a
         ret 8
     }
 }
 
+// Uses a 2 KB frame: the adapter's Regs block and return path must not lie where it grows
+// (the first regs_adapter_args put them there, and GP4 died at "Drive").
 void __cdecl recon_args(gp4::Regs* r, int32_t a0, int32_t a1) {
+    uint8_t frame[2048];
+    for (int i = 0; i < 2048; ++i) frame[i] = (uint8_t)(i * 7 + a0);
+    uint32_t sum = 0;
+    for (int i = 0; i < 2048; i += 97) sum += frame[i];
     r->eax = r->eax + (uint32_t)a0 - (uint32_t)a1;
-    r->ecx = (uint32_t)(uintptr_t)&a0;   // the arguments must stay at the caller's addresses
+    r->ecx = (uint32_t)a0 ^ 0x5a5au;
+    r->edx = sum;                         // keeps the frame alive (edx is not compared)
+}
+
+// cdecl-style regs routine (pop=0) that overwrites its argument slot, which the caller still owns.
+__declspec(naked) void orig_slot() {
+    __asm {
+        mov [esp+4], eax
+        ret
+    }
+}
+
+void __cdecl recon_slot(gp4::Regs* r, int32_t a0) {
+    *(volatile int32_t*)&a0 = (int32_t)r->eax;   // test code: the write must reach the caller's slot
+}
+
+// Pushes a0, calls target (pop=0: the caller pops), returns the slot as the callee left it.
+uint32_t call_slot(uint32_t target, uint32_t x, uint32_t a0) {
+    uint32_t slot;
+    __asm {
+        push a0
+        mov eax, x
+        call target
+        pop eax
+        mov slot, eax
+    }
+    return slot;
 }
 
 // Calls target with eax = x and two pushed arguments; returns eax, ecx relative to the pushed a0,
@@ -169,7 +202,7 @@ ArgsOut call_args(uint32_t target, uint32_t x, uint32_t a0, uint32_t a1) {
         pop esi
         pop ebx
     }
-    o.eax = e; o.ecx_off = c - (s0 - 8); o.esp_delta = s1 - s0;
+    o.eax = e; o.ecx_off = c; o.esp_delta = s1 - s0;
     o.ebx = vb; o.esi = vsi; o.edi = vdi; o.ebp = vbp - vbp0;
     return o;
 }
@@ -237,11 +270,17 @@ int main() {
         ArgsOut a = call_args((uint32_t)&orig_args, x, 0x12d0u, 3u);
         ArgsOut b = call_args(args_thunk, x, 0x12d0u, 3u);
         CHECK(a.eax == b.eax, "args eax x=%08x: %08x vs %08x", x, a.eax, b.eax);
-        CHECK(a.ecx_off == b.ecx_off, "args address x=%08x: %d vs %d", x, (int)a.ecx_off, (int)b.ecx_off);
+        CHECK(a.ecx_off == b.ecx_off, "args ecx x=%08x: %d vs %d", x, (int)a.ecx_off, (int)b.ecx_off);
         CHECK(a.esp_delta == 0 && b.esp_delta == 0, "args stack x=%08x: %d / %d", x, (int)a.esp_delta, (int)b.esp_delta);
         CHECK(b.ebx == 0x0b0b0b0bu && b.esi == 0x05050505u && b.edi == 0x0d0d0d0du && b.ebp == 0u && a.ebp == 0u,
               "args preserved registers x=%08x: ebx %08x esi %08x edi %08x ebp moved %d", x, b.ebx, b.esi, b.edi, (int)b.ebp);
     }
-    printf(failures ? "%d FAILURES\n" : "ALL PASS (%d)\n", failures ? failures : 100);
+    gp4::ImplRecord slot_rec = {0, (const void*)&recon_slot, "recon_slot", "regs(eax:u32, arg0:i32) -> ()"};
+    uint32_t slot_thunk = make_regs_thunk(slot_rec);
+    for (uint32_t x : probe_x) {
+        uint32_t a = call_slot((uint32_t)&orig_slot, x, 0x1111u), b = call_slot(slot_thunk, x, 0x1111u);
+        CHECK(a == x && b == x, "argument slot write-back x=%08x: %08x / %08x", x, a, b);
+    }
+    printf(failures ? "%d FAILURES\n" : "ALL PASS (%d)\n", failures ? failures : 103);
     return failures ? 1 : 0;
 }

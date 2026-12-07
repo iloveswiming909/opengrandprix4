@@ -16,6 +16,7 @@ struct HookInfo {
     int32_t st_out;
     int32_t pop;        // bytes of stack arguments the original pops (`ret pop`); regs_adapter_args only
     uint32_t addr;      // the original's address (for g_adapter_trace)
+    int32_t slots;      // argument dwords (regs_adapter_args): 1 per argN, 2 for 64-bit types
 };
 
 // entry: [esp] = HookInfo*, [esp+4] = caller's return address; machine state = original inputs
@@ -84,14 +85,16 @@ __declspec(naked) void regs_adapter() {
 }
 
 // For routines with stack arguments ("regs(..., arg0:...) -> (...); pop=N"). The reconstruction is
-// `void __cdecl impl(gp4::Regs*, arg0, ...)` and, as in the emulator gate (gp4re/emu.py), its
-// arguments stay at the caller's addresses: the Regs* goes into the slot of the caller's return
-// address, which is kept aside, and the call's own return address lands in the HookInfo* slot. On
-// the way out the return address is put back `pop` bytes higher, so the caller sees `ret pop`.
+// `void __cdecl impl(gp4::Regs*, arg0, ...)`. Its own frame grows below the call, so the Regs block
+// cannot sit there: the `slots` argument dwords are copied below the Regs block, impl is called on
+// the copy, and the copy is written back afterwards (a callee may change its argument slots, which
+// a caller that does not pop them can read). On the way out the return address is put back `pop`
+// bytes higher, so the caller sees `ret pop`.
+// (An earlier version left the arguments in place and put Regs* in the return-address slot: impl's
+// frame then grew over the Regs block and the saved return address, and the game died at "Drive".)
 // entry: [esp] = HookInfo*, [esp+4] = caller's return address, [esp+8] = arg0 ...
-// frame (ebx = esp after the lea): +0x000 Regs, +0x110 saved return address, +0x114 HookInfo* /
-// final esp, +0x118 HookInfo* slot (then impl's return address), +0x11C return-address slot (then
-// Regs*), +0x120 arg0 ...
+// frame (ebx = esp after the lea): +0x000 Regs, +0x110 scratch, +0x114 HookInfo* / final esp,
+// +0x118 HookInfo* slot, +0x11C caller's return address, +0x120 arg0 ...
 __declspec(naked) void regs_adapter_args() {
     __asm {
         lea esp, [esp-0x118]
@@ -134,14 +137,30 @@ __declspec(naked) void regs_adapter_args() {
         add esp, 8
         mov eax, [esp+0x114]
     no_trace:
-        mov ecx, [esp+0x11C]         // caller's return address aside
-        mov [esp+0x110], ecx
-        mov [esp+0x11C], esp         // Regs* where it was: arg0.. stay at their addresses
-        mov ebx, esp                 // callee-saved across the cdecl call
-        lea esp, [esp+0x11C]
-        call dword ptr [eax]         // return address -> the HookInfo* slot
+        mov ebx, esp                 // frame base; callee-saved across the cdecl call
+        mov ecx, [eax+20]            // slots: argument dwords
+    l_arg:                           // push arg[slots-1] .. arg[0] below the Regs block
+        test ecx, ecx
+        jz d_arg
+        dec ecx
+        push dword ptr [ebx+0x120+ecx*4]
+        jmp l_arg
+    d_arg:
+        push ebx                     // Regs*
+        call dword ptr [eax]
+        mov eax, [ebx+0x114]         // HookInfo*
+        mov ecx, [eax+20]
+    l_back:                          // write the (possibly changed) argument slots back
+        test ecx, ecx
+        jz d_back
+        dec ecx
+        mov edx, [esp+4+ecx*4]
+        mov [ebx+0x120+ecx*4], edx
+        jmp l_back
+    d_back:
         mov esp, ebx
-        mov eax, [esp+0x114]         // HookInfo*
+        mov ecx, [esp+0x11C]         // caller's return address
+        mov [esp+0x110], ecx
         mov ecx, [eax+8]             // st_out
     l_out:
         test ecx, ecx
@@ -190,13 +209,18 @@ uint32_t make_regs_thunk(const gp4::ImplRecord& r) {
     for (const char* p = arrow; p && *p && *p != ';'; ++p)
         if (p[0] == 's' && p[1] == 't' && p[2] >= '0' && p[2] <= '7') ++st_out;
     if (!g_thunks) g_thunks = (uint8_t*)VirtualAlloc(nullptr, 1 << 20, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
-    // stack arguments ("arg0:" before the arrow) or "pop=N": the argument-preserving adapter
+    // stack arguments ("argN:TYPE" before the arrow) or "pop=N": the argument-copying adapter
     bool args = false;
+    int32_t slots = 0;
     for (const char* p = spec; p && *p && p < arrow; ++p)
-        if (p[0] == 'a' && p[1] == 'r' && p[2] == 'g' && p[3] >= '0' && p[3] <= '9' && (p == spec || p[-1] == ' ' || p[-1] == '(')) args = true;
+        if (p[0] == 'a' && p[1] == 'r' && p[2] == 'g' && p[3] >= '0' && p[3] <= '9' && (p == spec || p[-1] == ' ' || p[-1] == '(')) {
+            args = true;
+            const char* ty = strchr(p, ':');
+            slots += (ty && (strncmp(ty + 1, "f64", 3) == 0 || strncmp(ty + 1, "i64", 3) == 0 || strncmp(ty + 1, "u64", 3) == 0)) ? 2 : 1;
+        }
     const char* pp = strstr(spec, "pop=");
     int32_t pop = pp ? (int32_t)strtol(pp + 4, nullptr, 0) : 0;
-    HookInfo* info = new HookInfo{r.impl, st_in, st_out, pop, r.addr};
+    HookInfo* info = new HookInfo{r.impl, st_in, st_out, pop, r.addr, slots};
     void (*adapter)() = (args || pop) ? regs_adapter_args : regs_adapter;
     uint8_t* t = g_thunks + g_thunk_used;
     t[0] = 0x68;                                   // push imm32 (HookInfo*)
