@@ -49,6 +49,39 @@ to it, follow both.
 - **Jumps through vtable slot +8** (`0x005d27a0`: `mov eax,[ecx]; jmp [eax+8]`): give each
   record's vptr a table whose slot +8 is the stub `0x005cb680`.
 
+- **Offset-0 pointer fields:** in a `ptr[N]:{...}` fill, write a pointer field at offset 0 as
+  `{0*4/4:nptr[..]...}`. The plain `{0:ptr[..]}` form never produced a non-null pointer.
+- **Vtable stub arity must match** the slot's `ret n` (e.g. `0x005a82a0` for `ret 8`, not
+  `0x00448f80`, which is `ret 0x14`).
+- **Wrappers over todo callees:** give the callee's short path in the layout, so only the
+  wrapper's blocks need coverage (`{0x11c:ptr[..]:{0x1c:u32{=0}}}` for 0x005d8d90/0x005d8d60).
+- **regs routine calling a stdcall target** while keeping eax/edx: `gp4::call_regs_stdcall`
+  (0x005c09f0).
+- **CRT fread wrappers (0x005dc5a9):** they need a FILE-like record per handle, e.g.
+  `gfields={0x00b476f8*8/4:ptr[0x60]:{0:ptr[0x40]:bytes, 4:i32{=0,2,8}, 8:ptr[0x40]:bytes,
+  0xc:u32{=0x1,0x9}, 0x10:i32{=0,1,2}, 0x18:i32{=0x1000}, 0x20:nptr[0x20]:bytes}};
+  emu=skip:win32 EnterCriticalSection+LeaveCriticalSection`.
+- **D3D device global:** `globals=layout=d3ddev_00b2e808; comfail=off` lets 0x005cd4d0 run.
+
+- **`call_regs_stdcall` argument order:** `args[0]` is the value pushed last, i.e. the FIRST
+  stack argument (0x005b4af0 v2 had it reversed).
+- **Callee that may leave `eax` untouched** (0x005cd180): call it with `gp4::call_regs_stdcall`
+  and return `c.eax`. `thiscall_<..., int32_t>` returned the adapter's address there.
+- **cdecl 2-argument wrappers around a stdcall callee whose callers read eax:**
+  `regs(eax:u32, arg0:i32, arg1:i32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); pop=0`. One file
+  served 0x005b4af0/4b10/4b30/4b50/4b70 with only the callee address and node type changed.
+- **Tail jump whose only caller ignores eax/flags** (0x005c3e90 into 0x5cd4d0): a plain
+  `thiscall -> i32` with a `__fastcall` function pointer for the vtable slot passes where the
+  regs version fails on flags.
+
+- **Scalar deleting destructors over todo bodies** (0x005a83c0-style): stub-vtable specs pass;
+  object pointer `nptr[0x10]:{0:ptr[0x40]:{0:u32{=0x0046b3c0}}}`, count u16 at +0x36 and pointer
+  array at +0x18.
+- **Callee that may reach a large body:** restrict the table object's state in gfields so only
+  the callee's short path runs (0x005b4e90: state `{=0,1,2}` instead of `0xb`).
+- **`al` loaded from a stack argument plus a thiscall tail** (0x005ceeb0, 0x005c9c70): regs
+  routines with `eax` and `ecx` as inputs.
+
 ## Calls
 
 - Tail jumps to accepted starts are `gp4::thiscall_<addr, R>(...)` (or `call_regs` when the
