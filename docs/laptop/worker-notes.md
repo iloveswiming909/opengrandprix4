@@ -122,6 +122,18 @@ to it, follow both.
   `needs` as "strengthen", e.g. `voice_005aaf70` with `0x3b:u8{=0}`, because the original faults
   at 0x5a9d58 when it is 1.
 
+- **cdecl forwarders that repush stack arguments to a thiscall callee** (0x005b4670):
+  `regs(eax:u32, arg0..argN) -> (eax); pop=0` with `call_regs_stdcall`, and f32 arguments typed
+  `f32[-1000..1000]` for the callee.
+- **Vertex-buffer Lock larger than 32 bytes** makes the original fault: the COM model's buffers
+  are 32 or 64 bytes, and Lock fails even with `comfail=off` (0x005da4d0 is deferred on this).
+- **Sound object vptr 0x005f9a10:** slot 8 returns an element of the pointer array at object+8.
+  Fill it with `nptr` entries carrying the sound fields, `0x7d:u8{=0,1}` and
+  `0xa8:nptr[0x40]:bytes` (0x005b1cb0).
+- **Destructors with SEH prologues** (0x005cb970, 0x005cb460) pass as plain `void` thiscall.
+- **Stream globals:** the 0x005cae10 stream gfields carry over to 0x005cb8f0/0x005cb350
+  (accepted-runtime through the critical-section skip).
+
 ## Calls
 
 - Tail jumps to accepted starts are `gp4::thiscall_<addr, R>(...)` (or `call_regs` when the
