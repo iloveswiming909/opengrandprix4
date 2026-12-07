@@ -7,12 +7,15 @@
 #include <stdlib.h>
 #include "adapter.h"
 
+void (__cdecl* g_adapter_trace)(uint32_t addr, const uint32_t* frame) = nullptr;
+
 namespace {
 struct HookInfo {
     const void* impl;   // void __cdecl impl(gp4::Regs*[, arg0, ...])
     int32_t st_in;
     int32_t st_out;
     int32_t pop;        // bytes of stack arguments the original pops (`ret pop`); regs_adapter_args only
+    uint32_t addr;      // the original's address (for g_adapter_trace)
 };
 
 // entry: [esp] = HookInfo*, [esp+4] = caller's return address; machine state = original inputs
@@ -121,6 +124,16 @@ __declspec(naked) void regs_adapter_args() {
         mov [esp+0x60], ecx
         mov ecx, [eax+8]
         mov [esp+0x64], ecx
+        mov ecx, g_adapter_trace     // optional trace (hook DLL): frame as laid out above
+        test ecx, ecx
+        jz no_trace
+        mov edx, esp
+        push edx
+        push dword ptr [eax+16]
+        call ecx
+        add esp, 8
+        mov eax, [esp+0x114]
+    no_trace:
         mov ecx, [esp+0x11C]         // caller's return address aside
         mov [esp+0x110], ecx
         mov [esp+0x11C], esp         // Regs* where it was: arg0.. stay at their addresses
@@ -183,7 +196,7 @@ uint32_t make_regs_thunk(const gp4::ImplRecord& r) {
         if (p[0] == 'a' && p[1] == 'r' && p[2] == 'g' && p[3] >= '0' && p[3] <= '9' && (p == spec || p[-1] == ' ' || p[-1] == '(')) args = true;
     const char* pp = strstr(spec, "pop=");
     int32_t pop = pp ? (int32_t)strtol(pp + 4, nullptr, 0) : 0;
-    HookInfo* info = new HookInfo{r.impl, st_in, st_out, pop};
+    HookInfo* info = new HookInfo{r.impl, st_in, st_out, pop, r.addr};
     void (*adapter)() = (args || pop) ? regs_adapter_args : regs_adapter;
     uint8_t* t = g_thunks + g_thunk_used;
     t[0] = 0x68;                                   // push imm32 (HookInfo*)

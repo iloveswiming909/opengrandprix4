@@ -231,7 +231,20 @@ LONG CALLBACK on_fault(EXCEPTION_POINTERS* e) {
     return EXCEPTION_CONTINUE_SEARCH;
 }
 
+// First calls of every stack-argument regs hook (regs_adapter_args): caller, esp, arguments.
+volatile LONG g_args_calls = 0;
+void __cdecl trace_args(uint32_t addr, const uint32_t* frame) {
+    LONG n = InterlockedIncrement(&g_args_calls);
+    if (n <= 64)
+        logf("args-hook n=%ld %08x from %08x esp=%08x args %08x %08x %08x tid=%lu\n", n, addr, frame[0x11C / 4],
+             (uint32_t)(uintptr_t)(frame + 0x11C / 4), frame[0x120 / 4], frame[0x124 / 4], frame[0x128 / 4],
+             GetCurrentThreadId());
+}
+
 void install_fault_log() {
+    ULONG guarantee = 0x10000;                  // room for on_fault after a stack overflow (this thread)
+    SetThreadStackGuarantee(&guarantee);
+    g_adapter_trace = trace_args;
     HMODULE self = nullptr;
     GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
                        (LPCSTR)&install_fault_log, &self);
