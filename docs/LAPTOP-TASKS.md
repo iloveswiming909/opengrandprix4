@@ -130,3 +130,19 @@ prototype a byte-comparison tool in `tools/t3/` (not in `gp4re/`).
 
 Claim, accept, exclude or name outside R5; edit the files in the right-hand column above; run
 `gp4re export`; push to `main` or force-push; write inside `Grand-Prix-4/`; wait on the desktop.
+
+## Status (laptop, updated 2026-12-07)
+
+- [x] **L0** baseline on the desktop ledger; goal `r5` set.
+- [x] **L1** triage: R5 todo is all game code; 3 compiler thunks excluded, no library code found.
+- [x] **L2** twins: 1 of 17 R5 candidates accepted; the rest need fitting specs (left to workers).
+- [~] **L3** waves: 33 accepted in session 1. Haiku/Sonnet trial done: Sonnet 5.4K tokens per
+  accept against Haiku's 11.2K, so the head band runs on Sonnet. One worker only (lowest free
+  memory 588 MB). 161 functions of 48 bytes or less are still to do, then 49-400 bytes.
+- [~] **L4** 6 names recorded; no layouts yet (deferrals 0x5b4700, 0x5a8600 are the first candidates).
+- [~] **L5** object-boundary map v1 (`tools/t3/objects.py`, `docs/t3/objects.md`); Rich
+  attribution and MASM vs `__asm` still open.
+
+Found: 14 R5 functions have an extent that stops at a start the seed excluded (see
+`docs/laptop/REQUESTS.md`); they stay deferred until the desktop decides how to re-extend them.
+Session notes: `docs/laptop/SESSION-2026-12-07.md`.
