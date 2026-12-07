@@ -314,18 +314,28 @@ def _regress_one(addr: int) -> tuple[int, dict]:
     except Exception as e:   # one broken function must not stop the sweep
         return addr, {"addr": f"0x{addr:08x}", "overall": "error", "failed": ["error"], "gates": [],
                       "why": f"{type(e).__name__}: {e}"}
+    finally:
+        # emu.Machine and its Unicorn instance reference each other (bound-method hooks), so each
+        # function's machine - every mapped region plus its pristine copies - is freed only by the
+        # cyclic collector. Without this a worker grew ~60 MB per function to 1.3 GB between
+        # collections (docs/HANDOFF.md, "Regress memory").
+        import gc
+        gc.collect()
 
 
-def regress(addrs: list[int], cases: int | None, jobs: int):
+def regress(addrs: list[int], cases: int | None, jobs: int, maxtasks: int | None = None,
+            chunksize: int = 4):
     """Yield (addr, result) for each accepted function: the whole set is built and linked once,
-    then the gates run in a process pool."""
+    then the gates run in a process pool. `maxtasks`: replace each worker process after that many
+    functions (multiprocessing's maxtasksperchild), which returns whatever it has accumulated."""
     import multiprocessing
     b = msvc.build_recon(files=msvc.sources(REPO), out_dir=build_dir() / "regress")
     if b["status"] != "pass":
         raise RuntimeError(f"whole-set build failed: {b.get('file')}: {b.get('log', '')[-1500:]}")
     with multiprocessing.get_context("spawn").Pool(jobs, initializer=_regress_init,
-                                                   initargs=(b["dll"], cases)) as pool:
-        yield from pool.imap_unordered(_regress_one, addrs, chunksize=4)
+                                                   initargs=(b["dll"], cases),
+                                                   maxtasksperchild=maxtasks) as pool:
+        yield from pool.imap_unordered(_regress_one, addrs, chunksize=chunksize)
 
 
 def _summary(addr: int, gates: list[dict]) -> dict:

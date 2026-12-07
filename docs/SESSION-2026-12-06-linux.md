@@ -351,3 +351,95 @@ timeout-invalid cases inside the coverage group, are no stronger evidence than t
    (inlined error-report blocks).
 3. `0x005b5530`, `0x005c2a10`: missing callee `0x5ae990`, older than this session.
 4. When 19.52 is used again, re-verify `0x004200a7` to confirm the base-register rule there.
+
+---
+
+# Follow-up 2 on the Windows PC (2026-12-07, branch `windows/regress-and-decisions`)
+
+From `origin/main` at `98afb84` (PR #5 in: `shape.py` has both the negated-immediate and the
+base-register helpers), with `docs/handoff` (PR #6) merged in. `doctor` ok; `status` matched
+(5,699 / 307 / 119 / 2,353). MSVC 19.44 is now the reference toolchain.
+
+## 1. Regress memory: a reference cycle, fixed
+
+`tools/regress_batch.py` at `--jobs 1` on the first 50 accepted functions above `0x0044d280`,
+RSS logged after each function:
+
+| | worker RSS min / mean / max | parent | time | verdicts |
+|---|---|---|---|---|
+| before | 334 / 868 / 1,337 MB, sawtooth (+~60 MB per function, dropping at each cyclic GC) | 38 MB | 58 s | 49 pass, 1 pending |
+| after `gc.collect()` per function | 85 / 89 / 100 MB, flat | 38 MB | 57 s | identical |
+
+Cause: `emu.Machine` hands its bound methods to Unicorn as hooks, so machine and Unicorn
+reference each other and each function's address space (and pristine copies) waits for the cyclic
+collector. Fix in `verify._regress_one` (`finally: gc.collect()`), plus `maxtasks`/`chunksize` on
+`verify.regress`. Details: `docs/HANDOFF.md`, "Regress memory".
+
+## 2. Regress: finished above `0x00449410`
+
+`--jobs 4`, the 20 unreached laptop failures first, then everything above `0x0044d280`: 4,063
+functions in 3 h 15 min, no memory trouble (peaks noted in HANDOFF). The 80 failures were re-run
+once against the analysis fixes below and a fresh whole-set build (the first run's DLL predated
+the `0x0053832b` re-accept); the later result counts.
+
+**Totals on the PC (4,144 accepted functions): 3,816 pass, 290 pass pending the in-game check,
+38 fail.** 1,274 of the passes rest partly on unvaried game data. 41 of the first run's 80
+failures were analysis gaps fixed in section 3.4. No ledger state was changed because of regress.
+
+| Group | n | Functions |
+|---|---|---|
+| replay | 0 | no spec declares `replay=` |
+| compiler | 0 confirmed | nothing passes on one compiler and fails on the other among functions run on both; `0x0053240a` (pf 1 vs 0 at eax=2) looks like `0x0040a115`'s pattern but fails on 19.44, so it is not only 19.52 |
+| coverage | 14 | `0x004084e4` `0x0040ce15` `0x0040ce6e` `0x0040dd18` `0x0040f943` `0x00424d65` `0x0042e6fc` `0x004346f5` `0x00435b61` `0x004362cd` `0x0043e253` `0x0043fc0c` `0x00523060` `0x0055176b` |
+| timeout (300 s wall clock) | 3 | `0x00408478` `0x0041df3f` `0x00422642` |
+| other: inconclusive, invalid cases for the original | 3 | `0x0040dfb8` (5 faults) `0x00418138` (3 faults, 44 timeouts) `0x0041d645` (2 faults, 1 timeout) |
+| other: emu mismatch | 2 | `0x0053240a` (pf); `0x00510bf3` (the original faults at `0x00494377` on 8 probe cases the emu skip does not explain: input domain) |
+| other: shape, missing fall-through callee | 9 | `0x0051001e`->`0x510026` `0x00510028`->`0x510030` `0x00530022`->`0x530032` `0x00530162`->`0x5301d8` `0x005301e8`->`0x5301f2` (+`0x52fe95`) `0x00535239`->`0x535246` `0x005368f2`->`0x536911` `0x00540235`->`0x54025c` `0x005ab750`->`0x5ab766` (+`0x5ac770`) |
+| other: shape, global Jaccard below 0.6 | 6 | `0x0051f27f` `0x00522c52` `0x00522c96` `0x00530dda` `0x005486f7` `0x005520a0` (globals the reconstruction does not name) |
+| other: emu skipped, shape tier B | 1 | `0x004b4c40` (`timeBeginPeriod`; extra global `0x5f0388`) |
+
+None of the 38 has an edge or global added or removed today. Of the 22 laptop failures re-run
+earlier plus the 20 reached today, 18 still fail (the coverage, timeout and inconclusive rows
+above), all in R1.
+
+## 3. Lead decisions
+
+Backup first: `state/backups/gp4re.20261207-145059.before-lead-decisions.sqlite` (and one per
+analysis change). Each change is logged as a `lead_decision` event with its note.
+
+1. **`0x0040a115` re-accepted** with its existing source: verify PASS (tier A, 200/200) on 19.44.
+2. **`0x005b1ab0` accepted** (upstream's source): verify PASS (tier A, 200/200, full coverage).
+3. **`0x0053832b` rewritten and accepted**: the failure path now tail-calls `0x00538432` through
+   `gp4::call_regs` instead of inlining its report block. Tier A, 200/200 (after 3.4 removed the
+   `call 0x54e232` edge it had inherited from `0x538432`'s code).
+   **`0x0054defe` requeued** (todo, priority 2, note in `why`): the original reaches `0x54e011` by
+   `pushfd; pushal; jge 0x54e011`, and that block ends `popal; popal; popfd; ret`, popping its
+   caller's frame and return address. Through `call_regs` it would pop the runtime's own frame, so
+   the rewrite cannot be done with today's runtime.
+4. **`0x5ae990` in `0x005b5530` / `0x005c2a10` was an analysis gap.** Both are
+   `mov ecx, IMM; jmp 0x5d9290` thunks that had absorbed restored start `0x5d9290` (`jmp 0x5ae990`)
+   and kept its tail edge. Both PASS (tier T) after the fix. Fixes, all in `tools/add_tail_edges.py`:
+   - stale cleanup: call/tail edges, globals and imports a caller's own body no longer reaches are
+     removed (21 edges and 15 globals for the 81 earlier restores);
+   - callers that absorbed a start *below* their own address (`0x0045fb00` and 8 more jump back to
+     `0x45ef30`; `0x004cb820` to `0x4cadd0`): 10 more tail edges, 10 stale globals;
+   - **42 more missing starts**: call targets of accepted upstream sources that are not starts here
+     (`0x00512311` is used by 7 of the `0x005123xx` case handlers, `0x005019c0`'s 5,103 bytes sat
+     inside `0x005019b0`, `0x0046b840`/`0x0046b8e0` inside `0x0046b480`/`0x0046b490`, ...). Missed
+     yesterday because `progress/ledger.txt` has no todo rows. Added with `tools/add_starts.py`
+     (which now also runs the tail-edge and stale cleanup): 57 tail edges in, 396 stale edges and
+     1,352 stale globals/imports out, over 49 callers. List: `build/missing_call_targets.txt`.
+   Every accepted caller each step touched was re-verified: 14 + 10 + 50, all PASS except
+   `0x0054defe` (requeued above).
+
+## 4. Names and goal
+
+- The 61 names in `progress/symbols.txt` are restored with `work name` (6 confirmed with
+  `--force`, 55 provisional), evidence "restored from checkpoint d71cbd4"; the table now matches
+  the snapshot exactly.
+- `race-mark0` is **not** restored: its membership came from an in-game coverage import that is
+  not in the repo, and an active goal with no members makes every claim empty.
+
+Ledger after: 5,700 accepted, 307 accepted-runtime, 119 deferred, 2,394 todo (42 new starts),
+4,257 excluded; 32.31% (the new starts' bytes are still also counted in their absorbing callers'
+sizes, since extents were not rewritten).
