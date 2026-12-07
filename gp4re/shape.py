@@ -21,6 +21,34 @@ _ARITH = {"add", "sub", "adc", "sbb", "cmp", "test", "imul", "mul", "idiv", "div
           "shl", "shr", "sar", "rol", "ror"}
 
 
+# `x -= ADDR` may be compiled as `add x, -ADDR` (MSVC 19.52 does this where the original has
+# `sub x, ADDR`), and `x += ADDR` as `sub x, -ADDR`: the immediate is then the 32-bit negation
+# of the address. Both sides of the audit count such an immediate as a reference to ADDR.
+_NEG_IMM = ("add", "sub")
+
+
+def negated_address(gp4: Binary, mn: str, v: int | None) -> int | None:
+    """The original-image data address whose 32-bit negation is the immediate `v` of an add/sub,
+    or None. Only addresses the audit would count as globals qualify: in the image, past the
+    headers, outside .text (a negated code address is not a reference shape compilers produce)."""
+    if mn not in _NEG_IMM or v is None:
+        return None
+    n = (-v) & 0xFFFFFFFF
+    if n == (v & 0xFFFFFFFF) or not gp4.in_image(n) or n <= gp4.base + 0x1000:
+        return None
+    text = gp4.section(".text")
+    if text is not None and text.contains(n):
+        return None
+    return n
+
+
+def _imm_operand(ops: list[str]) -> int | None:
+    """The immediate of a two-operand instruction (`add dword ptr [esi + 0x1c], 0xff76bdc4`)."""
+    if len(ops) != 2 or _MEM.search(ops[1]):
+        return None
+    return _int(ops[1])
+
+
 def recon_facts(dll: Binary, gp4: Binary, rec: Impl, registry: list[Impl], starts: set[int] | None = None) -> dict:
     by_impl = {r.impl: r.addr for r in registry}
     a = Analyzer(dll, log=lambda *x: None)
@@ -46,7 +74,11 @@ def recon_facts(dll: Binary, gp4: Binary, rec: Impl, registry: list[Impl], start
             x87 += ins.mn.startswith("f")
             n_cond += ins.mn.startswith("j") and ins.mn != "jmp"
             prev_imm = None
-            for o in split_operands(ins.ops):
+            ops = split_operands(ins.ops)
+            neg = negated_address(gp4, ins.mn, _imm_operand(ops))
+            if neg is not None:
+                globals_.add(neg)
+            for o in ops:
                 m = _MEM.search(o)
                 vals = []
                 if m:
@@ -95,6 +127,69 @@ def original_code_refs(gp4: Binary, addr: int, starts: set[int]) -> set[int]:
     return refs
 
 
+_SUBREG = {r: full for full, subs in {
+    "eax": ("ax", "al", "ah"), "ebx": ("bx", "bl", "bh"), "ecx": ("cx", "cl", "ch"), "edx": ("dx", "dl", "dh"),
+    "esi": ("si",), "edi": ("di",), "ebp": ("bp",), "esp": ("sp",)}.items() for r in subs + (full,)}
+# first operand only read, never written
+_NO_WRITE = {"cmp", "test", "push", "bt"}
+
+
+def original_base_refs(gp4: Binary, addr: int, starts: set[int]) -> dict[int, set[int]]:
+    """Addresses the ORIGINAL reaches as `mov reg, IMM` and then `[reg + disp]` (a global table walked
+    through a base register: `mov ebx, 0x6380d8` ... `add [ebx + 0x8c4], eax`). The analysis records
+    only IMM; a compiler that folds the base into each access (MSVC 19.52 emits `[0x63899c]`) shows
+    IMM + disp on the reconstruction side, which is the same object, not an extra global.
+    Returns {IMM: {IMM + disp, ...}}.
+
+    Instructions are walked in address order; a base lasts until its register (or a part of it) is
+    written, and eax/ecx/edx do not survive a call."""
+    a = Analyzer(gp4, log=lambda *x: None)
+    a.starts = set(starts) - {addr}
+    text = gp4.section(".text")
+
+    def data(v: int) -> bool:
+        return gp4.in_image(v) and v > gp4.base + 0x1000 and not text.contains(v)
+    bases: dict[str, int] = {}
+    refs: dict[int, set[int]] = {}
+    for _, ins in sorted(a.explore(addr).insns.items()):
+        ops = split_operands(ins.ops)
+        for o in ops:
+            m = _MEM.search(o)
+            if m:
+                base, index, _, disp = parse_mem(m.group(1))
+                if base in bases and index is None and data(bases[base] + disp):
+                    refs.setdefault(bases[base], set()).add(bases[base] + disp)
+        if ins.mn == "call":
+            for r in ("eax", "ecx", "edx"):
+                bases.pop(r, None)
+            continue
+        dst = _SUBREG.get(ops[0]) if ops and not _MEM.search(ops[0]) else None
+        if dst is None or ins.mn in _NO_WRITE:
+            continue
+        v = _int(ops[1]) if ins.mn == "mov" and len(ops) == 2 and ops[0] == dst else None
+        if v is not None and data(v):
+            bases[dst] = v
+        else:
+            bases.pop(dst, None)
+            if ins.mn == "xchg" and len(ops) == 2 and ops[1] in _SUBREG:
+                bases.pop(_SUBREG[ops[1]], None)
+    return refs
+
+
+def original_negated_refs(gp4: Binary, addr: int, starts: set[int]) -> set[int]:
+    """Data addresses the ORIGINAL references through a negated add/sub immediate (see
+    negated_address). The analysis records only plain addresses, so the audit adds these to the
+    original's globals: the same rule then holds on both sides."""
+    a = Analyzer(gp4, log=lambda *x: None)
+    a.starts = set(starts) - {addr}
+    refs = set()
+    for ins in a.explore(addr).insns.values():
+        n = negated_address(gp4, ins.mn, _imm_operand(split_operands(ins.ops)))
+        if n is not None:
+            refs.add(n)
+    return refs
+
+
 def _exempt(addr: int, key: str) -> set[int]:
     """specs/shape_exempt.json, lead-proven and with evidence per entry:
     'globals' - reads only for flags every path then overwrites (both branches identical);
@@ -125,11 +220,13 @@ def audit(con, gp4: Binary, dll: Binary, rec: Impl, registry: list[Impl]) -> dic
     o_callees -= _exempt(addr, "callees")   # lead-proven calls on dead paths (specs/shape_exempt.json)
     o_imports = {r[0] for r in con.execute("SELECT import FROM func_imports WHERE addr=?", (addr,))}
     o_globals = {r[0] for r in con.execute("SELECT gaddr FROM func_globals WHERE addr=?", (addr,))}
+    starts = {row[0] for row in con.execute("SELECT addr FROM functions WHERE kind!='data'")}
+    if gp4 is not None:
+        o_globals |= original_negated_refs(gp4, addr, starts)
     o_globals -= _dead_reads(addr)   # lead-proven reads whose value can never matter (specs/shape_exempt.json)
     o_strings = {r[0]: r[1] for r in con.execute(
         "SELECT g.gaddr, s.text FROM func_globals g JOIN strings s ON s.gaddr=g.gaddr WHERE g.addr=?", (addr,))}
-    # excluded data rows (strings, tables decoded as code) are data references, not callees
-    starts = {row[0] for row in con.execute("SELECT addr FROM functions WHERE kind!='data'")}
+    # excluded data rows (strings, tables decoded as code) are data references, not callees (starts)
     r = recon_facts(dll, gp4, rec, registry, starts)
     # a string global is satisfied either by referencing GP4's copy or an identical literal
     o_globals_nostr = {g for g in o_globals if g not in o_strings or o_strings[g] not in r["strings"]}
@@ -144,8 +241,14 @@ def audit(con, gp4: Binary, dll: Binary, rec: Impl, registry: list[Impl]) -> dic
 
     def near(x, ys):
         return any(0 <= x - y < FOLD or 0 <= y - x < FOLD for y in ys)
-    o_unmatched = {g for g in o_globals_nostr if not near(g, r["globals"])}
-    r_unmatched = {g for g in r["globals"] if not near(g, o_globals_nostr)}
+    # base-register accesses the original makes (`mov ebx, IMM` ... `[ebx + disp]`) count as its
+    # references when the reconstruction names IMM + disp directly: such a global is not extra, and the
+    # base IMM is matched by any of them. They never count against a reconstruction that keeps the base.
+    based = original_base_refs(gp4, addr, starts) if gp4 is not None else {}
+    o_based = set().union(*based.values()) if based else set()
+    o_unmatched = {g for g in o_globals_nostr
+                   if not near(g, r["globals"]) and not any(d in r["globals"] for d in based.get(g, ()))}
+    r_unmatched = {g for g in r["globals"] if not near(g, o_globals_nostr) and not near(g, o_based)}
     matched = len(o_globals_nostr) - len(o_unmatched)
     denom = matched + len(o_unmatched) + len(r_unmatched)
     jac = matched / denom if denom else 1.0

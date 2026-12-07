@@ -9,6 +9,7 @@ new starts), summarised exactly like `gp4re analyze` does, and inserted into `fu
 already exist, that are not executable code, or that are not instruction boundaries of their
 own exploration are refused. Rerunning `gp4re analyze` rebuilds the analysis tables and drops
 these rows (the ledger rows stay); record the starts in `build/missing_starts.txt` as well.
+Tail edges from existing callers into the new starts are added too (tools/add_tail_edges.py).
 """
 import argparse
 import json
@@ -76,6 +77,11 @@ def main() -> None:
                         "VALUES(?,?,?,0,0,NULL,?)", (r["addr"], "todo", track_for(r), now))
             con.execute("INSERT INTO events(ts, addr, agent, event, detail) VALUES(?,?,?,?,?)",
                         (now, r["addr"], "lead", "add_start", json.dumps({"why": a.why})))
+    # callers that jump into a new start absorbed it as a chunk: give them their tail edges
+    from add_tail_edges import find_tail_edges, insert_tail_edges   # noqa: E402 (same folder)
+    tails = find_tail_edges(con, new, b)
+    insert_tail_edges(con, tails, a.why)
+    print(f"tail edges into the new starts: {len(tails)}")
     with open(ROOT / "build" / "missing_starts.txt", "a") as fh:
         for r, _ in rows:
             fh.write(f"{r['addr']:#010x} added ({a.why})\n")
