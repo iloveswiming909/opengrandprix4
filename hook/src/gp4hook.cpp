@@ -219,6 +219,15 @@ LONG CALLBACK on_fault(EXCEPTION_POINTERS* e) {
     }
     buf[k] = 0;
     logf("FAULT n=%ld stack%s\n", n, buf);
+    for (int row = 0; row < 16; ++row) {        // raw words from esp: frames, saved registers, arguments
+        k = 0;
+        for (int i = row * 8; i < row * 8 + 8; ++i) {
+            if (IsBadReadPtr(sp + i, 4)) break;
+            k += _snprintf_s(buf + k, sizeof buf - k, _TRUNCATE, " %08x", sp[i]);
+        }
+        buf[k] = 0;
+        logf("FAULT n=%ld esp+%03x%s\n", n, row * 32, buf);
+    }
     return EXCEPTION_CONTINUE_SEARCH;
 }
 
