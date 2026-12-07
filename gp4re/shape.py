@@ -21,6 +21,34 @@ _ARITH = {"add", "sub", "adc", "sbb", "cmp", "test", "imul", "mul", "idiv", "div
           "shl", "shr", "sar", "rol", "ror"}
 
 
+# `x -= ADDR` may be compiled as `add x, -ADDR` (MSVC 19.52 does this where the original has
+# `sub x, ADDR`), and `x += ADDR` as `sub x, -ADDR`: the immediate is then the 32-bit negation
+# of the address. Both sides of the audit count such an immediate as a reference to ADDR.
+_NEG_IMM = ("add", "sub")
+
+
+def negated_address(gp4: Binary, mn: str, v: int | None) -> int | None:
+    """The original-image data address whose 32-bit negation is the immediate `v` of an add/sub,
+    or None. Only addresses the audit would count as globals qualify: in the image, past the
+    headers, outside .text (a negated code address is not a reference shape compilers produce)."""
+    if mn not in _NEG_IMM or v is None:
+        return None
+    n = (-v) & 0xFFFFFFFF
+    if n == (v & 0xFFFFFFFF) or not gp4.in_image(n) or n <= gp4.base + 0x1000:
+        return None
+    text = gp4.section(".text")
+    if text is not None and text.contains(n):
+        return None
+    return n
+
+
+def _imm_operand(ops: list[str]) -> int | None:
+    """The immediate of a two-operand instruction (`add dword ptr [esi + 0x1c], 0xff76bdc4`)."""
+    if len(ops) != 2 or _MEM.search(ops[1]):
+        return None
+    return _int(ops[1])
+
+
 def recon_facts(dll: Binary, gp4: Binary, rec: Impl, registry: list[Impl], starts: set[int] | None = None) -> dict:
     by_impl = {r.impl: r.addr for r in registry}
     a = Analyzer(dll, log=lambda *x: None)
@@ -46,7 +74,11 @@ def recon_facts(dll: Binary, gp4: Binary, rec: Impl, registry: list[Impl], start
             x87 += ins.mn.startswith("f")
             n_cond += ins.mn.startswith("j") and ins.mn != "jmp"
             prev_imm = None
-            for o in split_operands(ins.ops):
+            ops = split_operands(ins.ops)
+            neg = negated_address(gp4, ins.mn, _imm_operand(ops))
+            if neg is not None:
+                globals_.add(neg)
+            for o in ops:
                 m = _MEM.search(o)
                 vals = []
                 if m:
@@ -144,6 +176,20 @@ def original_base_refs(gp4: Binary, addr: int, starts: set[int]) -> dict[int, se
     return refs
 
 
+def original_negated_refs(gp4: Binary, addr: int, starts: set[int]) -> set[int]:
+    """Data addresses the ORIGINAL references through a negated add/sub immediate (see
+    negated_address). The analysis records only plain addresses, so the audit adds these to the
+    original's globals: the same rule then holds on both sides."""
+    a = Analyzer(gp4, log=lambda *x: None)
+    a.starts = set(starts) - {addr}
+    refs = set()
+    for ins in a.explore(addr).insns.values():
+        n = negated_address(gp4, ins.mn, _imm_operand(split_operands(ins.ops)))
+        if n is not None:
+            refs.add(n)
+    return refs
+
+
 def _exempt(addr: int, key: str) -> set[int]:
     """specs/shape_exempt.json, lead-proven and with evidence per entry:
     'globals' - reads only for flags every path then overwrites (both branches identical);
@@ -174,11 +220,13 @@ def audit(con, gp4: Binary, dll: Binary, rec: Impl, registry: list[Impl]) -> dic
     o_callees -= _exempt(addr, "callees")   # lead-proven calls on dead paths (specs/shape_exempt.json)
     o_imports = {r[0] for r in con.execute("SELECT import FROM func_imports WHERE addr=?", (addr,))}
     o_globals = {r[0] for r in con.execute("SELECT gaddr FROM func_globals WHERE addr=?", (addr,))}
+    starts = {row[0] for row in con.execute("SELECT addr FROM functions WHERE kind!='data'")}
+    if gp4 is not None:
+        o_globals |= original_negated_refs(gp4, addr, starts)
     o_globals -= _dead_reads(addr)   # lead-proven reads whose value can never matter (specs/shape_exempt.json)
     o_strings = {r[0]: r[1] for r in con.execute(
         "SELECT g.gaddr, s.text FROM func_globals g JOIN strings s ON s.gaddr=g.gaddr WHERE g.addr=?", (addr,))}
-    # excluded data rows (strings, tables decoded as code) are data references, not callees
-    starts = {row[0] for row in con.execute("SELECT addr FROM functions WHERE kind!='data'")}
+    # excluded data rows (strings, tables decoded as code) are data references, not callees (starts)
     r = recon_facts(dll, gp4, rec, registry, starts)
     # a string global is satisfied either by referencing GP4's copy or an identical literal
     o_globals_nostr = {g for g in o_globals if g not in o_strings or o_strings[g] not in r["strings"]}

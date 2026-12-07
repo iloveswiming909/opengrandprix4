@@ -259,13 +259,24 @@ def cmd_exclude(a, include=False):
 
 
 def cmd_requeue(a):
+    """deferred/claimed/orphaned -> todo; also accepted/accepted-runtime, which the lead playbook
+    requeues after an audit rejects an accept or regress breaks one. The accepted source stays in
+    src/ (the set keeps linking) until a new accept replaces it. --note is kept in `why` and in
+    the event log, so the next worker sees why the function is back."""
     con = dbm.connect()
     with dbm.tx(con):
         n = 0
         for s in a.addrs:
-            n += con.execute("UPDATE ledger SET state='todo', owner=NULL, priority=?, attempts=0, updated=? "
-                             "WHERE addr=? AND state IN ('deferred','claimed','orphaned')",
-                             (a.priority, time.time(), parse_addr(s))).rowcount
+            addr = parse_addr(s)
+            row = con.execute("SELECT state FROM ledger WHERE addr=?", (addr,)).fetchone()
+            k = con.execute("UPDATE ledger SET state='todo', owner=NULL, lease_until=NULL, priority=?, attempts=0, "
+                            "why=COALESCE(?, why), updated=? WHERE addr=? AND state IN "
+                            "('deferred','claimed','orphaned','accepted','accepted-runtime')",
+                            (a.priority, a.note, time.time(), addr)).rowcount
+            if k:
+                dbm.log_event(con, addr, work.agent_id(a), "requeue",
+                              {"from": row["state"], "priority": a.priority, "note": a.note})
+            n += k
     print(f"requeued {n}")
 
 
@@ -449,8 +460,10 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--kind"); s.set_defaults(fn=cmd_exclude)
     s = w.add_parser("include", help="(lead) addr or start-end"); s.add_argument("target")
     s.set_defaults(fn=lambda a: cmd_exclude(a, include=True))
-    s = w.add_parser("requeue", help="(lead) deferred -> todo"); s.add_argument("addrs", nargs="+")
-    s.add_argument("--priority", type=int, default=1); s.set_defaults(fn=cmd_requeue)
+    s = w.add_parser("requeue", help="(lead) deferred/accepted -> todo"); s.add_argument("addrs", nargs="+")
+    s.add_argument("--priority", type=int, default=1)
+    s.add_argument("--note", help="why it is back in the queue (kept in the ledger's why)")
+    s.set_defaults(fn=cmd_requeue)
     s = w.add_parser("sweep", help="(lead) batch report"); s.add_argument("--hours", type=float, default=6)
     s.set_defaults(fn=cmd_sweep)
 
