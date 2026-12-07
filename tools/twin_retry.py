@@ -131,6 +131,20 @@ def gp4re(*args: str) -> str:
     return r.stdout + r.stderr
 
 
+def existing_source(addr: int, root: Path = ROOT) -> Path | None:
+    """An accepted-style source already in src/ for this address (either track), if any.
+
+    Such a file can exist while the ledger says todo (a source upstream added after its last
+    ledger export); the twin's copy must never replace it.
+    """
+    name = f"{addr:08x}.cpp"
+    for track in ("asm", "c"):
+        p = root / "src" / "gp4" / track / name[:4] / name
+        if p.exists():
+            return p
+    return None
+
+
 def claimed(out: str, addr: int) -> bool:
     """True when `work claim --addr` printed a JSON line that claims exactly this address."""
     for line in out.splitlines():
@@ -191,6 +205,12 @@ def main() -> int:
         if a.limit is not None and n >= a.limit:
             break
         tag = f"{target:#010x} <- twin {twin:#010x}"
+        have = existing_source(target)
+        if have is not None:
+            why = f"already has a source ({have.relative_to(ROOT)}); verify that instead"
+            print(f"{tag}: SKIP {why}", flush=True)
+            summary["skipped"].append({"addr": f"{target:#010x}", "why": why})
+            continue
         try:
             amap = address_map(binary, md, twin, target, size)
             src, warns = rewrite_source((ROOT / src_rel).read_text(), amap, twin, target)

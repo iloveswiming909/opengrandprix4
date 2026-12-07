@@ -122,5 +122,21 @@ class RewriteTest(unittest.TestCase):
         self.assertFalse(tr.claimed(ok, 0x51E004))
 
 
+class ExistingSourceTest(unittest.TestCase):
+    def test_finds_either_track(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            self.assertIsNone(tr.existing_source(0x5AA470, root))
+            p = root / "src" / "gp4" / "c" / "005a" / "005aa470.cpp"
+            p.parent.mkdir(parents=True)
+            p.write_text("// upstream source")
+            self.assertEqual(tr.existing_source(0x5AA470, root), p)
+            q = root / "src" / "gp4" / "asm" / "0040" / "00401000.cpp"
+            q.parent.mkdir(parents=True)
+            q.write_text("// asm track")
+            self.assertEqual(tr.existing_source(0x401000, root), q)
+
+
 if __name__ == "__main__":
     unittest.main()
