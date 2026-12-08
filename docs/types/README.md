@@ -18,7 +18,7 @@ field is "confirmed" when an accepted method of the class declares or accesses i
 | `SlotTable` | `SlotTable.h` | 0x10 (`push 0x10; call 0x446a40` before derived ctors) | vtable 0x005f9a10, ctor 0x005a7ab0 | 5/0/0 | 10 / 12 slots + ctor, dtor |
 | `VoiceSlotTable` | `VoiceSlotTable.h` | 0x10 (same allocations) | vtable 0x005f9c4c, ctor 0x005ac700; name probable | 1/0/0 (base) | slot 11 overrides; 0x005ac740 is a thunk |
 | `FontManager` + `FontNode` | `FontManager.h` | 0x10 (ctor zeroes 4 dwords; next global 0x00b2ec38); node 0x21518 | instance 0x00b2ec28; "Fonts\\", ".gpf" | 5/0/1 | 3 / 6 |
-| `SoundEngine` (3 classes, 1 object) | `SoundEngine.h` | 0x290 (`push 0x290` before ctor 0x005ac7a0 in 0x004d5140) | vtables 0x005f9a40 → 0x005f9eb8 → 0x005f9c80; ctors 0x005a7f80, 0x005b2b70, 0x005ac7a0; names probable | 29/0/5 + 1 partial | 90 / 105 slots accepted |
+| `CAAudioDriverDX8EAX` (3 classes, 1 object) | `CAAudioDriverDX8EAX.h` | 0x290 (`push 0x290` before ctor 0x005ac7a0 in 0x004d5140) | vtables 0x005f9a40 → 0x005f9eb8 → 0x005f9c80; ctors 0x005a7f80, 0x005b2b70, 0x005ac7a0; name from the string "CAAudioDriverDX8EAX::GetEAXAvailablity" (bases unnamed) | 29/0/5 + 1 partial | 90 / 105 slots accepted |
 | `ResourceCache` + `ResourceRecord` | `ResourceCache.h` | 0x218 (getters' `ptr[0x218]`; next global 0x00b2e7c8); record 0x2c | instance 0x00b2e5b0; name provisional | 8/1/0 + 1 partial | 5 / 10 |
 
 Findings on the way. `docs/t3/vtables.json` merges neighbouring vtables: its "0x005f9a04"
@@ -91,7 +91,7 @@ Proposals only; `specs/` is not edited from the laptop.
 
 | specs/layouts file | Replaced by | Note |
 |---|---|---|
-| `sndeng_005ac7a0.json`, `sound_005f9eb8.json` | `SoundEngine.h` | the same 0x290-byte object seen from two classes; the header has 35 named fields, against the specs' 17 and 6 |
+| `sndeng_005ac7a0.json`, `sound_005f9eb8.json` | `CAAudioDriverDX8EAX.h` | the same 0x290-byte object seen from two classes; the header has 35 named fields, against the specs' 17 and 6 |
 | `oc_005b4480.json` | `SlotTable.h` (layout) | the 16-byte sound-system member with vtable 0x005fa094 is a SlotTable subclass; the spec's random +4/+8/+0xc would become count/capacity/values/tags |
 
 No layout file exists yet for the FontManager, ResourceCache or VoiceSlotTable objects. Their

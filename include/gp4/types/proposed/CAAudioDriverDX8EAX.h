@@ -1,14 +1,18 @@
-// SoundEngine: proposed shared type (laptop draft, not yet compiled; see docs/types/README.md).
+// CAAudioDriverDX8EAX: proposed shared type (laptop draft, not yet compiled; see docs/types/README.md).
 // GP4's DirectSound engine object: three classes, one object. Only the most derived class is
 // ever created.
-//   SoundEngineBase  vtable 0x005f9a40  ctor 0x005a7f80 (todo; only caller 0x005b2b70)  dtor 0x005a83c0 (todo)
-//   SoundEngine3D    vtable 0x005f9eb8  ctor 0x005b2b70 (todo; only caller 0x005ac7a0)  dtor 0x005b2cd0 (todo)
-//   SoundEngine      vtable 0x005f9c80  ctor 0x005ac7a0 (todo; callers 0x004d5140, 0x005b18c0)  dtor 0x005ac8a0 (todo)
+//   (base)           vtable 0x005f9a40  ctor 0x005a7f80 (todo; only caller 0x005b2b70)  dtor 0x005a83c0 (todo)
+//   (middle)         vtable 0x005f9eb8  ctor 0x005b2b70 (todo; only caller 0x005ac7a0)  dtor 0x005b2cd0 (todo)
+//   CAAudioDriverDX8EAX vtable 0x005f9c80  ctor 0x005ac7a0 (todo; callers 0x004d5140, 0x005b18c0)  dtor 0x005ac8a0 (todo)
 // Each constructor runs its base constructor and then stores its own vtable at +0.
-// Names: probable. The DirectSound use is confirmed (IDirectSound3DListener at +0x1d0 and
-// IDirectSoundBuffer8 / IDirectSound3DBuffer per channel at +0x25c / +0x260). The split into
-// "base / 3D / engine" follows the vtables, and the middle class is the first to touch the
-// DirectSound fields. specs/layouts/sndeng_005ac7a0.json calls it "GP4's DirectSound engine object".
+// Name: confirmed for the most derived class. Slot 31 of vtable 0x005f9c80 (0x005ac930) calls
+// 0x005ae270, whose own debug string is "CAAudioDriverDX8EAX::GetEAXAvailablity - pEAXListener not
+// created!" (0x009ecf70). It prints that string when [this+0x284] is null, so +0x284 is
+// pEAXListener. The two base classes have no name string; the strings table holds
+// "CAAudioDriverDX8EAX" and "GPAudio" as the audio class names, so the bases are left unnamed.
+// The DirectSound use is confirmed (IDirectSound3DListener at +0x1d0, IDirectSoundBuffer8 /
+// IDirectSound3DBuffer per channel at +0x25c / +0x260). specs/layouts/sndeng_005ac7a0.json calls
+// it "GP4's DirectSound engine object".
 // Evidence: tools/laptop_class_scan.py V0x005f9a40 / V0x005f9eb8 / V0x005f9c80 --vtable ...
 // (build/types/classes/). "confirmed" means an accepted method in one of the three vtables
 // declares or accesses the field with this width. "provisional" means only an emulator layout
@@ -125,8 +129,8 @@
 //   102 +0x198 0x005ae180 accepted 9c80 Sends the 4-byte argument to the property set object at +0x284 (IKsPrope
 //   103 +0x19c 0x005ae1e0 accepted 9c80 IKsPropertySet (dsound.h): QueryInterface, AddRef, Release, Get, Set (+0
 //   104 +0x1a0 0x005ae240 accepted 9c80 Returns true (1) in eax and pops one stack argument: `mov eax, 1; ret 4`
-#ifndef GP4_TYPES_PROPOSED_SOUNDENGINE_H
-#define GP4_TYPES_PROPOSED_SOUNDENGINE_H
+#ifndef GP4_TYPES_PROPOSED_CAAUDIODRIVERDX8EAX_H
+#define GP4_TYPES_PROPOSED_CAAUDIODRIVERDX8EAX_H
 
 #include <stddef.h>
 #include <stdint.h>
@@ -137,7 +141,7 @@ struct IDirectSound3DBuffer;
 
 #pragma pack(push, 1)
 // SIZE 0x290
-struct SoundEngine {
+struct CAAudioDriverDX8EAX {
     const uint32_t* vtable;  // 0x000 confirmed: 0x005a8360 (decl), 0x005a8390 (decl), 0x005a84a0 (decl), 0x005a87d0 (decl) +16 | 0x005f9a40 / 0x005f9eb8 / 0x005f9c80, stored by the three constructors in turn
     void* unk_004;  // 0x004 provisional | specs: sound_005f9eb8 (ptr, channel object via 0x005b2190) and sndeng_005ac7a0 (u32)
     uint32_t unk_008;  // 0x008 provisional | specs: sndeng_005ac7a0 (u32)
@@ -184,48 +188,48 @@ struct SoundEngine {
     uint8_t pad_275[0x3];  // unknown
     void* unk_278;  // 0x278 provisional | specs: sndeng_005ac7a0 (ptr)
     uint8_t pad_27c[0x8];  // unknown
-    void* propertySet;  // 0x284 confirmed: 0x005ae180 (decl) | per-file PropertySet284 (a property-set interface; type not recovered)
+    void* eaxListener;  // 0x284 confirmed: 0x005ae180 (decl) | pEAXListener: the null check in 0x005ae270 (string above); per-file PropertySet284 (an EAX property-set interface; type not recovered)
     uint8_t unk_288;  // 0x288 confirmed: 0x005ae180 (decl)
     uint8_t flag_289;  // 0x289 confirmed: 0x005ae180 (decl)
     uint8_t pad_28a[0x6];  // unknown
 };
 #pragma pack(pop)
 
-static_assert(offsetof(SoundEngine, vtable) == 0x0, "SoundEngine::vtable");
-static_assert(offsetof(SoundEngine, unk_004) == 0x4, "SoundEngine::unk_004");
-static_assert(offsetof(SoundEngine, unk_008) == 0x8, "SoundEngine::unk_008");
-static_assert(offsetof(SoundEngine, link_00c) == 0xc, "SoundEngine::link_00c");
-static_assert(offsetof(SoundEngine, unk_010) == 0x10, "SoundEngine::unk_010");
-static_assert(offsetof(SoundEngine, table_014) == 0x14, "SoundEngine::table_014");
-static_assert(offsetof(SoundEngine, entries_018) == 0x18, "SoundEngine::entries_018");
-static_assert(offsetof(SoundEngine, channelFlags) == 0x2c, "SoundEngine::channelFlags");
-static_assert(offsetof(SoundEngine, channelCount) == 0x36, "SoundEngine::channelCount");
-static_assert(offsetof(SoundEngine, flag_03b) == 0x3b, "SoundEngine::flag_03b");
-static_assert(offsetof(SoundEngine, busy) == 0x3c, "SoundEngine::busy");
-static_assert(offsetof(SoundEngine, flag_03d) == 0x3d, "SoundEngine::flag_03d");
-static_assert(offsetof(SoundEngine, state_040) == 0x40, "SoundEngine::state_040");
-static_assert(offsetof(SoundEngine, unk_044) == 0x44, "SoundEngine::unk_044");
-static_assert(offsetof(SoundEngine, unk_048) == 0x48, "SoundEngine::unk_048");
-static_assert(offsetof(SoundEngine, mode_04c) == 0x4c, "SoundEngine::mode_04c");
-static_assert(offsetof(SoundEngine, table_050) == 0x50, "SoundEngine::table_050");
-static_assert(offsetof(SoundEngine, table_058) == 0x58, "SoundEngine::table_058");
-static_assert(offsetof(SoundEngine, table_05c) == 0x5c, "SoundEngine::table_05c");
-static_assert(offsetof(SoundEngine, active_071) == 0x71, "SoundEngine::active_071");
-static_assert(offsetof(SoundEngine, next_072) == 0x72, "SoundEngine::next_072");
-static_assert(offsetof(SoundEngine, unk_0f4) == 0xf4, "SoundEngine::unk_0f4");
-static_assert(offsetof(SoundEngine, block_130) == 0x130, "SoundEngine::block_130");
-static_assert(offsetof(SoundEngine, byteTable) == 0x190, "SoundEngine::byteTable");
-static_assert(offsetof(SoundEngine, unk_1a4) == 0x1a4, "SoundEngine::unk_1a4");
-static_assert(offsetof(SoundEngine, object_1cc) == 0x1cc, "SoundEngine::object_1cc");
-static_assert(offsetof(SoundEngine, listener) == 0x1d0, "SoundEngine::listener");
-static_assert(offsetof(SoundEngine, buffers) == 0x25c, "SoundEngine::buffers");
-static_assert(offsetof(SoundEngine, buffers3d) == 0x260, "SoundEngine::buffers3d");
-static_assert(offsetof(SoundEngine, unk_264) == 0x264, "SoundEngine::unk_264");
-static_assert(offsetof(SoundEngine, flag_274) == 0x274, "SoundEngine::flag_274");
-static_assert(offsetof(SoundEngine, unk_278) == 0x278, "SoundEngine::unk_278");
-static_assert(offsetof(SoundEngine, propertySet) == 0x284, "SoundEngine::propertySet");
-static_assert(offsetof(SoundEngine, unk_288) == 0x288, "SoundEngine::unk_288");
-static_assert(offsetof(SoundEngine, flag_289) == 0x289, "SoundEngine::flag_289");
-static_assert(sizeof(SoundEngine) == 0x290, "sizeof SoundEngine");
+static_assert(offsetof(CAAudioDriverDX8EAX, vtable) == 0x0, "CAAudioDriverDX8EAX::vtable");
+static_assert(offsetof(CAAudioDriverDX8EAX, unk_004) == 0x4, "CAAudioDriverDX8EAX::unk_004");
+static_assert(offsetof(CAAudioDriverDX8EAX, unk_008) == 0x8, "CAAudioDriverDX8EAX::unk_008");
+static_assert(offsetof(CAAudioDriverDX8EAX, link_00c) == 0xc, "CAAudioDriverDX8EAX::link_00c");
+static_assert(offsetof(CAAudioDriverDX8EAX, unk_010) == 0x10, "CAAudioDriverDX8EAX::unk_010");
+static_assert(offsetof(CAAudioDriverDX8EAX, table_014) == 0x14, "CAAudioDriverDX8EAX::table_014");
+static_assert(offsetof(CAAudioDriverDX8EAX, entries_018) == 0x18, "CAAudioDriverDX8EAX::entries_018");
+static_assert(offsetof(CAAudioDriverDX8EAX, channelFlags) == 0x2c, "CAAudioDriverDX8EAX::channelFlags");
+static_assert(offsetof(CAAudioDriverDX8EAX, channelCount) == 0x36, "CAAudioDriverDX8EAX::channelCount");
+static_assert(offsetof(CAAudioDriverDX8EAX, flag_03b) == 0x3b, "CAAudioDriverDX8EAX::flag_03b");
+static_assert(offsetof(CAAudioDriverDX8EAX, busy) == 0x3c, "CAAudioDriverDX8EAX::busy");
+static_assert(offsetof(CAAudioDriverDX8EAX, flag_03d) == 0x3d, "CAAudioDriverDX8EAX::flag_03d");
+static_assert(offsetof(CAAudioDriverDX8EAX, state_040) == 0x40, "CAAudioDriverDX8EAX::state_040");
+static_assert(offsetof(CAAudioDriverDX8EAX, unk_044) == 0x44, "CAAudioDriverDX8EAX::unk_044");
+static_assert(offsetof(CAAudioDriverDX8EAX, unk_048) == 0x48, "CAAudioDriverDX8EAX::unk_048");
+static_assert(offsetof(CAAudioDriverDX8EAX, mode_04c) == 0x4c, "CAAudioDriverDX8EAX::mode_04c");
+static_assert(offsetof(CAAudioDriverDX8EAX, table_050) == 0x50, "CAAudioDriverDX8EAX::table_050");
+static_assert(offsetof(CAAudioDriverDX8EAX, table_058) == 0x58, "CAAudioDriverDX8EAX::table_058");
+static_assert(offsetof(CAAudioDriverDX8EAX, table_05c) == 0x5c, "CAAudioDriverDX8EAX::table_05c");
+static_assert(offsetof(CAAudioDriverDX8EAX, active_071) == 0x71, "CAAudioDriverDX8EAX::active_071");
+static_assert(offsetof(CAAudioDriverDX8EAX, next_072) == 0x72, "CAAudioDriverDX8EAX::next_072");
+static_assert(offsetof(CAAudioDriverDX8EAX, unk_0f4) == 0xf4, "CAAudioDriverDX8EAX::unk_0f4");
+static_assert(offsetof(CAAudioDriverDX8EAX, block_130) == 0x130, "CAAudioDriverDX8EAX::block_130");
+static_assert(offsetof(CAAudioDriverDX8EAX, byteTable) == 0x190, "CAAudioDriverDX8EAX::byteTable");
+static_assert(offsetof(CAAudioDriverDX8EAX, unk_1a4) == 0x1a4, "CAAudioDriverDX8EAX::unk_1a4");
+static_assert(offsetof(CAAudioDriverDX8EAX, object_1cc) == 0x1cc, "CAAudioDriverDX8EAX::object_1cc");
+static_assert(offsetof(CAAudioDriverDX8EAX, listener) == 0x1d0, "CAAudioDriverDX8EAX::listener");
+static_assert(offsetof(CAAudioDriverDX8EAX, buffers) == 0x25c, "CAAudioDriverDX8EAX::buffers");
+static_assert(offsetof(CAAudioDriverDX8EAX, buffers3d) == 0x260, "CAAudioDriverDX8EAX::buffers3d");
+static_assert(offsetof(CAAudioDriverDX8EAX, unk_264) == 0x264, "CAAudioDriverDX8EAX::unk_264");
+static_assert(offsetof(CAAudioDriverDX8EAX, flag_274) == 0x274, "CAAudioDriverDX8EAX::flag_274");
+static_assert(offsetof(CAAudioDriverDX8EAX, unk_278) == 0x278, "CAAudioDriverDX8EAX::unk_278");
+static_assert(offsetof(CAAudioDriverDX8EAX, eaxListener) == 0x284, "CAAudioDriverDX8EAX::eaxListener");
+static_assert(offsetof(CAAudioDriverDX8EAX, unk_288) == 0x288, "CAAudioDriverDX8EAX::unk_288");
+static_assert(offsetof(CAAudioDriverDX8EAX, flag_289) == 0x289, "CAAudioDriverDX8EAX::flag_289");
+static_assert(sizeof(CAAudioDriverDX8EAX) == 0x290, "sizeof CAAudioDriverDX8EAX");
 
-#endif  // GP4_TYPES_PROPOSED_SOUNDENGINE_H
+#endif  // GP4_TYPES_PROPOSED_CAAUDIODRIVERDX8EAX_H

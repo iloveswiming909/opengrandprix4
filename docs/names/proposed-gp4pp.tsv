@@ -1,0 +1,68 @@
+address	name	kind	evidence	confidence
+0x0044d290	DeviceQueueRenderState	function	GP4PP Patches/SteeringWheels.cpp:171 (`DWORD DeviceQueueRenderState`), used by its patch code; ledger function start (accepted)	high
+0x0044d3b0	DeviceGetRenderState	function	GP4PP Patches/SteeringWheels.cpp:170 (`DWORD DeviceGetRenderState`), used by its patch code; ledger function start (accepted)	high
+0x0044d440	DeviceFlushState	function	GP4PP Patches/SteeringWheels.cpp:150 (`DWORD DeviceFlushState`), used by its patch code; ledger function start (accepted); ledger already names it D3DStateCache_Flush	existing
+0x0044f4f0	SetTextureBasePath	function	GP4PP Patches/SteeringWheels.cpp:156 (`DWORD SetTextureBasePath`), used by its patch code; ledger function start (todo)	high
+0x0044f5c0	BackupTextureBasePath	function	GP4PP Patches/SteeringWheels.cpp:155 (`DWORD BackupTextureBasePath`), used by its patch code; ledger function start (accepted)	high
+0x0044f5e0	RestoreTextureBasePath	function	GP4PP Patches/SteeringWheels.cpp:157 (`DWORD RestoreTextureBasePath`), used by its patch code; ledger function start (accepted-runtime)	high
+0x00450710	GetTextureIndex	function	GP4PP Patches/SteeringWheels.cpp:154 (`DWORD GetTextureIndex`), used by its patch code; ledger function start (todo)	high
+0x00450cb0	AllocateMesh	function	GP4PP Patches/SteeringWheels.cpp:158 (`DWORD AllocateMesh`), used by its patch code; ledger function start (todo)	high
+0x00450e90	RemoveMesh	function	GP4PP Patches/SteeringWheels.cpp:159 (`DWORD RemoveMesh`), used by its patch code; ledger function start (todo)	high
+0x004569d0	LoadGP4MeshFile	function	GP4PP Patches/SteeringWheels.cpp:160 (`DWORD LoadGP4MeshFile`), used by its patch code; ledger function start (todo)	high
+0x00457200	GetObjectIndexByName	function	GP4PP Patches/CockpitVisor.cpp:32, Patches/SteeringWheels.cpp:162 (`DWORD GetObjectIndexByName`), used by its patch code; ledger function start (accepted)	high
+0x00457260	ApplyShaderToObject	function	GP4PP Patches/CockpitVisor.cpp:34, Patches/SteeringWheels.cpp:164 (`DWORD ApplyShaderToObject`), used by its patch code; ledger function start (todo)	high
+0x00457660	SetObjectVisible	function	GP4PP Patches/SteeringWheels.cpp:163 (`DWORD SetObjectVisible`), used by its patch code; ledger function start (todo)	high
+0x00457810	PrepareMesh	function	GP4PP Patches/SteeringWheels.cpp:161 (`DWORD PrepareMesh`), used by its patch code; ledger function start (todo)	high
+0x004578c0	MeshSetTransform	function	GP4PP Patches/SteeringWheels.cpp:167 (`DWORD MeshSetTransform`), used by its patch code; ledger function start (todo)	high
+0x00457e70	MeshUpdateTransforms	function	GP4PP Patches/SteeringWheels.cpp:168 (`DWORD MeshUpdateTransforms`), used by its patch code; ledger function start (todo)	high
+0x00459290	UnkMaterialFunction	function	GP4PP Patches/Assets.cpp:96 (`DWORD UnkMaterialFunction`), used by its patch code; ledger function start (todo)	medium
+0x0045ee70	GetShader	function	GP4PP Patches/CockpitVisor.cpp:33, Patches/SteeringWheels.cpp:165 (`DWORD GetShader`), used by its patch code; ledger function start (accepted)	high
+0x0046af40	AssetFileExists	function	GP4PP Patches/Assets.cpp:91, Patches/SteeringWheels.cpp:166 (`DWORD AssetFileExists`), used by its patch code; ledger function start (todo)	high
+0x0046f540	CockpitDestructor	function	GP4PP Patches/SteeringWheels.cpp:153 (`DWORD CockpitDestructor`), used by its patch code; ledger function start (todo)	high
+0x0046f850	CockpitLoadMesh	function	GP4PP Patches/SteeringWheels.cpp:151 (`DWORD CockpitLoadMesh`), used by its patch code; ledger function start (todo)	high
+0x0046fdc0	CockpitSetMeshTransforms	function	GP4PP Patches/SteeringWheels.cpp:169 (`DWORD CockpitSetMeshTransforms`), used by its patch code; ledger function start (todo)	high
+0x00470910	CockpitUpdate	function	GP4PP Patches/SteeringWheels.cpp:152 (`DWORD CockpitUpdate`), used by its patch code; ledger function start (todo)	high
+0x00485080	SetCockpitMirrorShaderParameters	function	GP4PP Patches/CockpitVisor.cpp:35 (`DWORD SetCockpitMirrorShaderParameters`), used by its patch code; ledger function start (todo)	high
+0x00486f60	LoadCarRelatedMesh	function	GP4PP Patches/Assets.cpp:93 (`DWORD LoadCarRelatedMesh`), used by its patch code; ledger function start (todo)	high
+0x0048b2c0	InitCarSteeringWheels	function	GP4PP Patches/SteeringWheels.cpp:148 (`DWORD InitCarSteeringWheels`), used by its patch code; ledger function start (todo)	high
+0x0048b390	RenderCarSteeringWheels	function	GP4PP Patches/SteeringWheels.cpp:149 (`DWORD RenderCarSteeringWheels`), used by its patch code; ledger function start (todo)	high
+0x00510778	isTrackWetFunc	function	GP4PP Patches/RearLight.cpp:30 (`DWORD isTrackWetFunc`), used by its patch code; ledger function start (accepted)	high
+0x005372de	LoadTweakerFunc	function	GP4PP Utils/Tweaker.h:125 (`DWORD LoadTweakerFunc`), used by its patch code; ledger function start (accepted); ledger already names it Log_Open	existing
+0x005db088	ReplaceWildCards	function	GP4PP Patches/Assets.cpp:90 (`DWORD ReplaceWildCards`), used by its patch code; ledger function start (excluded)	high
+0x005f09a8	stWheelMaxDistance	global	GP4PP Patches/SteeringWheels.cpp:133 (`DWORD stWheelMaxDistance`); .rdata data, referred to by 2 function(s) in the ledger	high
+0x005f09d4	shadowMapCoverage	global	GP4PP Patches/General.cpp:29 (`DWORD shadowMapCoverage`); .rdata data, referred to by 1 function(s) in the ledger	high
+0x0063ee08	gp4Extension	global	GP4PP Patches/Assets.cpp:80 (`DWORD gp4Extension`); .data data, referred to by 2 function(s) in the ledger	high
+0x006412f8	cockpitObjectNames	global	GP4PP Patches/SteeringWheels.cpp:125 (`DWORD cockpitObjectNames`); .data data, referred to by 1 function(s) in the ledger	high
+0x006418b8	cockpitWheelTilt	global	GP4PP Patches/SteeringWheels.cpp:134 (`DWORD cockpitWheelTilt`); .data data, referred to by 1 function(s) in the ledger	high
+0x00643ba8	arrTeamNames	global	GP4PP Patches/SteeringWheels.cpp:116 (`DWORD arrTeamNames`); .data data, referred to by 2 function(s) in the ledger	high
+0x00644390	meshFileNamesTable	global	GP4PP Patches/Assets.cpp:54 (`DWORD meshFileNamesTable`); .data data, referred to by 1 function(s) in the ledger	high
+0x006449f0	stWheelTeamOffsets	global	GP4PP Patches/SteeringWheels.cpp:130 (`DWORD stWheelTeamOffsets`); .data data, referred to by 1 function(s) in the ledger	high
+0x00644bbc	stWheelTextureIndex	global	GP4PP Patches/SteeringWheels.cpp:123 (`DWORD stWheelTextureIndex`); .data data, referred to by 3 function(s) in the ledger	high
+0x00644bf4	stWheelZ	global	GP4PP Patches/SteeringWheels.cpp:132 (`DWORD stWheelZ`); .data data, referred to by 1 function(s) in the ledger	high
+0x00644bf8	stWheelY	global	GP4PP Patches/SteeringWheels.cpp:131 (`DWORD stWheelY`); .data data, referred to by 1 function(s) in the ledger	high
+0x00644ee4	carsFolder	global	GP4PP Patches/Assets.cpp:79, Patches/SteeringWheels.cpp:121 (`DWORD carsFolder`); .data data, referred to by 1 function(s) in the ledger	high
+0x00644ef8	stWheelTextureBasePath	global	GP4PP Patches/SteeringWheels.cpp:122 (`DWORD stWheelTextureBasePath`); .data data, referred to by 3 function(s) in the ledger	high
+0x00645950	currentView	global	GP4PP Patches/SteeringWheels.cpp:119 (`DWORD currentView`); .data data, referred to by 50 function(s) in the ledger	high
+0x0066d814	raceClock	global	GP4PP Patches/SteeringWheels.cpp:136 (`DWORD raceClock`); .data data, referred to by 144 function(s) in the ledger	high
+0x0066d820	playerDynamicData	global	GP4PP Patches/SteeringWheels.cpp:139 (`DWORD playerDynamicData`); .data data, referred to by 59 function(s) in the ledger	high
+0x0066d828	driverStatusData	global	GP4PP Patches/SteeringWheels.cpp:140 (`DWORD driverStatusData`); .data data, referred to by 24 function(s) in the ledger	high
+0x0066d8ec	numBestLapOrder	global	GP4PP Patches/SteeringWheels.cpp:143 (`DWORD numBestLapOrder`); .data data, referred to by 19 function(s) in the ledger	high
+0x0066fef0	carDynamicDataArray	global	GP4PP Patches/SteeringWheels.cpp:135 (`DWORD carDynamicDataArray`); .data data, referred to by 107 function(s) in the ledger	high
+0x00675958	bestLapOrder	global	GP4PP Patches/SteeringWheels.cpp:142 (`DWORD bestLapOrder`); .data data, referred to by 32 function(s) in the ledger	high
+0x007aafd4	driverStatusEnabled	global	GP4PP Patches/SteeringWheels.cpp:141 (`DWORD driverStatusEnabled`); .data data, referred to by 56 function(s) in the ledger	high
+0x007ad894	trackIndex	global	GP4PP Patches/Assets.cpp:78 (`DWORD trackIndex`); .data data, referred to by 107 function(s) in the ledger	high
+0x007ad8ac	metricUnits	global	GP4PP Patches/SteeringWheels.cpp:138 (`DWORD metricUnits`); .data data, referred to by 15 function(s) in the ledger	high
+0x007c2b24	quickLapsCarTeams	global	GP4PP Patches/SteeringWheels.cpp:118 (`DWORD quickLapsCarTeams`); .data data, referred to by 7 function(s) in the ledger	high
+0x007c2e75	quickLapsMode	global	GP4PP Patches/SteeringWheels.cpp:117 (`DWORD quickLapsMode`); .data data, referred to by 47 function(s) in the ledger	high
+0x007c2ea9	sessionType	global	GP4PP Patches/SteeringWheels.cpp:137 (`DWORD sessionType`); .data data, referred to by 132 function(s) in the ledger	high
+0x00a4ca10	d3dMatrixAddr_0xbc	global	GP4PP Patches/General.cpp:38 (`DWORD d3dMatrixAddr_0xbc`); .data data, referred to by 1 function(s) in the ledger	medium
+0x00a4ca50	d3dMatrixAddr_0xb8	global	GP4PP Patches/General.cpp:37 (`DWORD d3dMatrixAddr_0xb8`); .data data, referred to by 1 function(s) in the ledger	medium
+0x00a4d5a0	d3dMatrixAddr_0xc0	global	GP4PP Patches/General.cpp:39 (`DWORD d3dMatrixAddr_0xc0`); .data data, referred to by 1 function(s) in the ledger	medium
+0x00a4d5ec	cockpitMesh	global	GP4PP Patches/CockpitVisor.cpp:29 (`DWORD cockpitMesh`); .data data, referred to by 6 function(s) in the ledger	high
+0x00a4d684	ptrCockpitWheels	global	GP4PP Patches/General.cpp:41 (`DWORD ptrCockpitWheels`); .data data, referred to by 4 function(s) in the ledger	medium
+0x00a4d698	stWheelVertexBuffer	global	GP4PP Patches/SteeringWheels.cpp:124 (`DWORD stWheelVertexBuffer`); .data data, referred to by 3 function(s) in the ledger	high
+0x00a4d6a0	stWheelCarsDrawn	global	GP4PP Patches/SteeringWheels.cpp:144 (`DWORD stWheelCarsDrawn`); .data data, referred to by 1 function(s) in the ledger	high
+0x00a4f55c	lodManagerPointer	global	GP4PP Patches/SteeringWheels.cpp:129 (`DWORD lodManagerPointer`); .data data, referred to by 9 function(s) in the ledger	high
+0x00a4fcc8	cockpitPointer	global	GP4PP Patches/SteeringWheels.cpp:128 (`DWORD cockpitPointer`); .data data, referred to by 14 function(s) in the ledger	high
+0x00a5110c	viewCameraCar	global	GP4PP Patches/SteeringWheels.cpp:120 (`DWORD viewCameraCar`); .data data, referred to by 10 function(s) in the ledger	high
+0x00a51fd8	arrCars	global	GP4PP Patches/SteeringWheels.cpp:115 (`DWORD arrCars`); .data data, referred to by 29 function(s) in the ledger	high
