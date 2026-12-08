@@ -100,7 +100,7 @@ and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
   Then GP4PP's flag enums, and tying the R1 `record`/`rec`/`body` bases to the car.
 - [ ] **L2** bulk names.
 - [ ] **L3** function-boundary evidence.
-- [ ] **L4** readability audit (`docs/types/field-usage.tsv` already holds the raw counts).
+- [ ] **L4** readability audit (`python tools/laptop_field_usage.py` regenerates the raw counts in `build/types/field-usage.tsv`).
 
 ## Reporting
 

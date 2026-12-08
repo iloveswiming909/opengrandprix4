@@ -10,7 +10,7 @@ natural x86 alignment otherwise) and check it against
   * every `static_assert(offsetof(T, m) == X, ...)`,
   * `static_assert(sizeof(T) == X, ...)` and the `// SIZE 0x...` annotation.
 
-It also requires a status word (confirmed / partial / provisional) on every named member and an
+It also requires a status word (confirmed / probable / partial / provisional) on every named member and an
 offsetof assert for every named member. Exit status 1 on any mismatch.
 
     python tools/laptop_check_layout.py [header.h ...]
@@ -26,7 +26,7 @@ SIZES = {"int8_t": 1, "uint8_t": 1, "char": 1, "bool": 1, "int16_t": 2, "uint16_
          "wchar_t": 2, "int32_t": 4, "uint32_t": 4, "float": 4, "int": 4, "unsigned": 4,
          "double": 8, "int64_t": 8, "uint64_t": 8}
 MEMBER = re.compile(r"^\s*(?:const\s+)?([A-Za-z_][\w:]*)\s*(\*?)\s*([A-Za-z_]\w*)\s*((?:\[[^\]]+\])*)\s*;\s*(?://\s*(.*))?$")
-STATUS = re.compile(r"\b(confirmed|partial|provisional)\b")
+STATUS = re.compile(r"\b(confirmed|probable|partial|provisional)\b")
 
 
 def num(s: str) -> int:
@@ -86,7 +86,7 @@ def check(path: pathlib.Path, known: dict[str, tuple[int, int]]):
                     elif int(cm.group(1), 16) != off:
                         errs.append(f"{path.name}:{i + 1}: {mname} comment says {cm.group(1)}, computed 0x{off:x}")
                     if not STATUS.search(comment or ""):
-                        errs.append(f"{path.name}:{i + 1}: {mname} has no status (confirmed/partial/provisional)")
+                        errs.append(f"{path.name}:{i + 1}: {mname} has no status (confirmed/probable/partial/provisional)")
                 off += tsz * cnt
             elif lines[i].strip() and not lines[i].strip().startswith("//"):
                 errs.append(f"{path.name}:{i + 1}: cannot parse member: {lines[i].strip()}")

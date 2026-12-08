@@ -7,18 +7,24 @@ TrackSector for this exact GP4.exe build; that layout is credited to René 'SDI'
 (default ~/ref/GP4PP); nothing from it is copied verbatim beyond field names, offsets and the
 short notes, each credited in the generated header.
 
-Evidence comes from docs/types/field-usage.tsv (tools/laptop_field_usage.py). A row counts for
+Evidence comes from build/types/field-usage.tsv (tools/laptop_field_usage.py). A row counts for
 the type when its group (see laptop_field_usage.group_key) is one of --group, or when it is a
 member declaration of a per-file struct whose name matches --struct-re.
 
 Per GP4PP field:
-  confirmed    accepted code accesses that offset with the field's width
+  confirmed    accepted code accesses that offset with the field's width through a base whose
+               origin is traced: a g: group (car array 0x0066fef0, car pointer 0x00679d30, the
+               sector pointer globals), --origin-re (car+0x1c / +0x1b8), or a register base that
+               docs/types/traced-bases.tsv (tools/laptop_trace_bases.py) traces through a caller
+  probable     the same, but every such base is only named car/seg/segment by its worker
   partial      accepted code accesses only part of it (narrower, or at an interior offset);
                kept with the GP4PP type and listed in conflicts.md
   provisional  named by GP4PP, not yet seen in accepted code
   (pad)        GP4PP placeholder (field_0x...) not seen in accepted code -> pad_<off>
 A placeholder that accepted code reads with its exact width becomes `unk_<off>` (confirmed).
 Accesses that cross a GP4PP field boundary are conflicts.
+Owner rulings (renames, retyped fields, notes, excluded functions) come from
+docs/types/rulings.json and are applied before the evidence is matched.
 
   python tools/laptop_gen_gp4pp_type.py CarDynamicData --group g:0x0066fef0 \
       --group name:R1:car --group name:R3:car --group g:0x00679d30 \
@@ -38,6 +44,39 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import laptop_field_usage as fu  # noqa: E402
+
+RULINGS = ROOT / "docs/types/rulings.json"
+TRACED = ROOT / "docs/types/traced-bases.tsv"
+REG = re.compile(r"\b(e[abcd]x|e[sd]i|ebp)\b")
+
+
+def load_traced():
+    if not TRACED.exists():
+        return set()
+    with open(TRACED, newline="") as fh:
+        return {(r["func"], r["reg"]) for r in csv.DictReader(fh, delimiter="\t") if r["status"] == "traced"}
+
+
+def apply_rulings(fields, rul):
+    """Retype / rename / annotate GP4PP fields in place (see docs/types/rulings.json)."""
+    for off_s, (ctype, note) in rul.get("retype", {}).items():
+        off, s = int(off_s, 16), BASIC[ctype]
+        i = next(k for k, f in enumerate(fields) if f["off"] == off)
+        f = fields[i]
+        end = f["off"] + f["size"]
+        while i + 1 < len(fields) and fields[i + 1]["off"] < off + s:
+            end = fields[i + 1]["off"] + fields[i + 1]["size"]
+            del fields[i + 1]
+        f.update(type=ctype, arr="", size=s, ruling=note)
+        if end > off + s:
+            fields.insert(i + 1, {"off": off + s, "type": "uint8_t", "name": f"field_0x{off + s:x}", "arr": "",
+                                  "note": "", "size": end - off - s})
+    for off_s, (name, note) in rul.get("rename", {}).items():
+        f = next(f for f in fields if f["off"] == int(off_s, 16))
+        f.update(name=name, renamed=note)
+    for off_s, note in rul.get("note", {}).items():
+        f = next(f for f in fields if f["off"] == int(off_s, 16))
+        f["ruling"] = (f.get("ruling", "") + "; " if f.get("ruling") else "") + note
 
 BASIC = {"int8_t": 1, "uint8_t": 1, "char": 1, "int16_t": 2, "uint16_t": 2, "int32_t": 4,
          "uint32_t": 4, "float": 4, "double": 8, "int64_t": 8, "uint64_t": 8}
@@ -75,8 +114,9 @@ DISP = re.compile(r"GP4_(?:GLOBAL|ARRAY)\([^()]*\)\)*\s*([+-])\s*(0x[0-9a-fA-F]+
 
 
 def load_evidence(groups: set[str], struct_re: re.Pattern | None, origin_re: re.Pattern | None = None,
-                  stride: int | None = None):
+                  stride: int | None = None, exclude: set[str] = frozenset()):
     acc, decl = [], []
+    traced = load_traced()
     with open(fu.OUT, newline="") as fh:
         for r in csv.DictReader(fh, delimiter="\t"):
             if r["rw"] == "decl":
@@ -85,7 +125,13 @@ def load_evidence(groups: set[str], struct_re: re.Pattern | None, origin_re: re.
                 continue
             if r["base"] in ("GLOBAL", "ARRAY"):
                 continue
-            if fu.group_key(r) in groups or (origin_re and origin_re.search(r["base_origin"])):
+            if r["addr"] in exclude:
+                continue
+            by_origin = bool(origin_re and origin_re.search(r["base_origin"]))
+            if fu.group_key(r) in groups or by_origin:
+                m = REG.search(r["base_origin"])
+                r["traced"] = (fu.group_key(r).startswith("g:") or by_origin
+                               or bool(m and (r["addr"], m.group(1)) in traced))
                 try:
                     r["o"] = int(r["offset"], 16)
                 except ValueError:
@@ -146,8 +192,11 @@ def main():
 
     name = a.name or a.struct
     fields, size = parse_gp4pp(a.gp4pp, a.struct)
+    rul = json.loads(RULINGS.read_text()).get(name, {}) if RULINGS.exists() else {}
+    apply_rulings(fields, rul)
     acc, decl = load_evidence(set(a.group), re.compile(a.struct_re) if a.struct_re else None,
-                              re.compile(a.origin_re) if a.origin_re else None, a.stride)
+                              re.compile(a.origin_re) if a.origin_re else None, a.stride,
+                              set(rul.get("exclude_funcs", [])))
     starts = [f["off"] for f in fields]
 
     per = collections.defaultdict(list)
@@ -197,20 +246,25 @@ def main():
         if fname in used:
             fname = f"{fname}_{f['off']:03x}"
         used.add(fname)
-        if exact and not other:
-            status = "confirmed"
-        elif exact or other:
-            status = "partial" if not exact else "confirmed"
+        traced_exact = [r for r in exact if r["traced"]]
+        if exact:
+            status = "confirmed" if traced_exact else "probable"
+        elif other:
+            status = "partial"
+        else:
+            status = "provisional"
+        if other:
             for r in other:
                 if not any(c[2] is r for c in conflicts):
                     conflicts.append(("narrower" if r["w"] and r["w"] < f["size"] else "width", f, r))
-        else:
-            status = "provisional"
         counts[status] += 1
         parts = [f"0x{f['off']:03x} {status}"]
-        if exact:
-            ev, _ = fmt_ev(exact)
+        if traced_exact:
+            ev, _ = fmt_ev(traced_exact)
             parts.append(ev)
+        elif exact:
+            ev, _ = fmt_ev(exact)
+            parts.append(f"base only named by its worker: {ev}")
         if other:
             ev, _ = fmt_ev(other)
             widths = sorted({f"{r['ctype']}@+0x{r['o'] - f['off']:x}" for r in other})
@@ -218,6 +272,10 @@ def main():
         src = "GP4PP" if not placeholder else "GP4PP placeholder"
         if f["note"]:
             src += f" ({f['note']})"
+        if f.get("renamed"):
+            src = f"renamed (owner ruling 2026-12-08): {f['renamed']}"
+        if f.get("ruling"):
+            src += f"; {f['ruling']}"
         if tnote:
             src += f"; {tnote}"
         if decl_by.get(f["off"]):
@@ -231,12 +289,16 @@ def main():
     guard = f"GP4_TYPES_PROPOSED_{name.upper()}_H"
     hdr = [f"// {name}: proposed shared type (laptop draft, not yet compiled; see docs/types/README.md).",
            CREDIT.rstrip("\n"),
-           "// Evidence: docs/types/field-usage.tsv (tools/laptop_field_usage.py). Status per field:",
-           "//   confirmed   = accessed with this width in accepted code (function addresses, r/w/rw/a)",
+           "// Evidence: build/types/field-usage.tsv (tools/laptop_field_usage.py). Status per field:",
+           "//   confirmed   = accessed with this width in accepted code, through a base whose origin is traced",
+           "//                 (array/pointer global, car+0x1c/+0x1b8, or a caller: docs/types/traced-bases.tsv)",
+           "//   probable    = accessed with this width, but only through bases the worker named car/seg/segment",
            "//   partial     = only part of the field is accessed in accepted code (see conflicts.md)",
            "//   provisional = GP4PP only",
            f"// Evidence groups: {', '.join(a.group)}" + (f"; per-file structs /{a.struct_re}/" if a.struct_re else "")
            + (f"; base origins /{a.origin_re}/" if a.origin_re else ""),
+           "// Owner rulings: docs/types/rulings.json" + (f"; not evidence: {', '.join(rul['exclude_funcs'])}"
+                                                       if rul.get("exclude_funcs") else ""),
            f"// Generated by tools/laptop_gen_gp4pp_type.py; checked by tools/laptop_check_layout.py.",
            f"#ifndef {guard}", f"#define {guard}", "", "#include <stddef.h>", "#include <stdint.h>", ""]
     for fw in a.forward:

@@ -5,18 +5,28 @@ header proves its layout (every named field has a `static_assert(offsetof(...))`
 assert). Until then, `tools/laptop_check_layout.py` recomputes every offset from the field types and
 `pad_` sizes and checks them against the comments and asserts.
 
-| Type | Header | Size | Confirmed | Partial | Provisional | Pad runs from GP4PP placeholders | Accepted functions that would switch | Open conflicts |
-|---|---|---|---|---|---|---|---|---|
-| `CarDynamicData` | `include/gp4/types/proposed/CarDynamicData.h` | 0x41c (stride confirmed) | 206 | 11 | 69 | 105 fields | 259 (e.g. 0x00402db6, 0x004035c3, 0x00408359, 0x00444419) | 18 straddles, 119 narrower reads, 1 name (0x58) |
-| `TrackSector` | `include/gp4/types/proposed/TrackSector.h` | 0x160 (stride confirmed) | 36 | 2 | 44 | 113 fields | 64 (e.g. 0x00402db6, 0x00405e6e, 0x00405efa, 0x004094e3) | 15 narrower reads, pitFlags width |
+| Type | Header | Size | Confirmed | Probable | Partial | Provisional | GP4PP placeholders left as padding | Accepted functions that would switch | Open conflicts |
+|---|---|---|---|---|---|---|---|---|---|
+| `CarDynamicData` | `include/gp4/types/proposed/CarDynamicData.h` | 0x41c (stride confirmed) | 187 | 26 | 4 | 69 | 88 fields | 259 (e.g. 0x00402db6, 0x004035c3, 0x00408359, 0x00444419) | 0x9c width (unruled); 0x70 snapshot noted; 119 narrower reads |
+| `TrackSector` | `include/gp4/types/proposed/TrackSector.h` | 0x160 (stride confirmed) | 27 | 8 | 2 | 44 | 115 fields | 62 (e.g. 0x00402db6, 0x00405e6e, 0x00405efa, 0x004094e3) | 15 narrower reads |
+
+The owner's rulings of 2026-12-08 (0x58 rename, widened straddles, pitFlags, the evidence rule)
+are in `rulings.json` and the generator applies them. Before the rulings the counts were 206/11/69
+and 36/2/44: the evidence rule moved 26 + 8 fields from confirmed to probable. Widening absorbed 17
+single-byte GP4PP placeholders, so the CarDynamicData field count changed too.
 
 The full numbers and samples are in `summary.json`. The conflicts are in `conflicts.md`: a
-generated table per type, plus hand-checked notes. None of them is settled here.
+generated table per type, plus hand-checked notes ("Settled by the owner" and "Still open").
 
 ## Status words
 
-- **confirmed**: accepted code accesses the offset with the field's width, through a base that is
-  the object (the function addresses are listed, with r/w/rw/a).
+- **confirmed**: accepted code accesses the offset with the field's width, through a base whose
+  origin is traced: the car array 0x0066fef0, the car pointer 0x00679d30, car+0x1c or +0x1b8,
+  the sector pointer globals 0x00866ec0..0x00866f08, or a register that a caller loads from one
+  of these (`traced-bases.tsv`, by `tools/laptop_trace_bases.py`). The function addresses are
+  listed, with r/w/rw/a.
+- **probable**: accessed with the field's width, but only through bases that the accepting worker
+  named `car`/`seg`/`segment`, with the origin not traced.
 - **partial**: accepted code reaches only part of the field (a narrower or interior access).
   It is listed in `conflicts.md`.
 - **provisional**: named by a community source (GP4PP) and not yet seen in accepted code.
@@ -35,13 +45,16 @@ generated table per type, plus hand-checked notes. None of them is settled here.
 
 | Tool | Output |
 |---|---|
-| `tools/laptop_field_usage.py --groups` | `field-usage.tsv` (38,901 rows over 6,208 accepted files) and `field-usage-groups.tsv`; `docs/t3/vtables.json` (cached vtable scan) |
+| `tools/laptop_field_usage.py --groups` | `build/types/field-usage.tsv` (gitignored; 38,901 rows over 6,208 accepted files) and the committed `field-usage-groups.tsv`; `docs/t3/vtables.json` (cached vtable scan) |
+| `tools/laptop_trace_bases.py` | `traced-bases.tsv`: for each register-passed `car`/`seg`/`segment` base, the caller chain that loads it from a traced origin, or where the walk stopped (CarDynamicData: 85 of 119 traced; sectors: 8 of 19). It reads GP4.exe and the frozen ledger copy (call edges, extents) read-only. |
 | `tools/laptop_gen_gp4pp_type.py` | a header from a GP4PP struct plus the evidence; rewrites its own section of `conflicts.md` and `summary.json` |
 | `tools/laptop_check_layout.py` | offset, pad, assert and status check for every proposed header |
 
-Regenerate (the commands used for the current headers):
+Regenerate (the commands used for the current headers; the first one rebuilds the gitignored
+`build/types/field-usage.tsv` that the others read):
 
     python tools/laptop_field_usage.py --groups
+    python tools/laptop_trace_bases.py
     python tools/laptop_gen_gp4pp_type.py CarDynamicData --stride 0x41c --group g:0x0066fef0 \
       --group name:R1:car --group name:R3:car --group g:0x00679d30 \
       --struct-re 'Unknown_0066fef0|_Car$' --forward TrackSector \
