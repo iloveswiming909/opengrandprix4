@@ -22,7 +22,7 @@ failure.
 | 49 to 400 bytes, C and asm tracks | handoff | sonnet | Thief3 main band 72-81% at about 71-105K |
 | Over 400 bytes, and escalations | handoff | opus | Thief3 opus big band 67-83% at about 97-205K |
 | Input layouts for deferred functions (`prompts/layout.md`) | handoff acting for the lead | opus | upstream layout authors L01/L02 turned 43 of 49 deferrals into accepts |
-| Goals, names, audits, regress, export, commit, push, T3 integration | lead | opus | needs write access to `include/`, `specs/`, `prompts/` and git |
+| Goals, names, audits, regress, export, commit, push | lead | opus | needs write access to `include/`, `specs/`, `prompts/` and git |
 
 The Thief3 figures come from [docs/RESEARCH.md](RESEARCH.md); they are a guide, not a
 promise for GP4.
@@ -73,7 +73,7 @@ tool's `model` parameter. No separate chats are needed.
 | 2 | Simulation: the 21 open sim functions; own capture sessions (`[snapshot_sites]`, `gp4re capture import`); T2 for the 306 accepted-runtime functions; M3 hooks-off vs hooks-on race diff | M3 diff empty |
 | 3 | R3 game logic (433 to do, 70 deferred; layout `script_all_00835846` first) and R5 (756 to do, library triage first) | queues drained |
 | 4 | R2 renderer: fix the `0x4fe2e0` row extent and the ~30 false starts, then 1,236 to do | queue drained |
-| 5 | Byte-exact (T3): compiled C/C++ with the owner's own VC6 SP5 + Processor Pack (Rich header build 9044) in `toolchain/msvc6`, scored with reccmp-style annotations; the hand-written assembly as MASM 6.13 source with assembled bytes compared; link order from the source-file boundaries | per-function byte match |
+| 5 | Dropped: byte matching (T3) is not a goal (owner decision, 2026-12-08). The standalone build and the M3 whole-game check replace it (`docs/OPTIMISATION-PLAN.md`) | - |
 | 6 | Names and structs, `libgp4sim`, the `gp4lift` port (`docs/LIFT_DESIGN.md`) | standalone build |
 
 Phase 5 runs beside phases 2 to 4 and starts from each behavioural file; the emu gate
@@ -108,7 +108,7 @@ as it is.
 
 ## 8. Two machines
 
-From 2026-12-07 the laptop runs its own Claude Code session on region R5 and T3 groundwork, from
+From 2026-12-07 the laptop ran its own Claude Code session on region R5 and T3 groundwork (superseded on 2026-12-08 by `docs/OPTIMISATION-PLAN.md`: the desktop computes, the laptop writes proposals), from
 `docs/LAPTOP-TASKS.md`; the desktop keeps everything else (`docs/HANDOFF.md`, "Two machines, two
 regions"). Both sessions draw on the same Claude plan usage limits, so the cheap tiers matter
 twice as much.
