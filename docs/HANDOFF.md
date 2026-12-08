@@ -8,7 +8,7 @@ Branch `windows/regress-and-decisions` (PR into `main`). Ledger: 5,700 accepted,
 accepted-runtime, 119 deferred, 2,394 to do; 32.31% of game code bytes on this fork's analysis
 (12,777 functions; the 42 starts added today raised the denominator, see below). The 61 names are
 back (6 confirmed, 55 provisional). No active goal (see "Behavioural work"). Everything accepted
-is verified on behaviour (T1, some T2). Nothing is byte-matched (T3).
+is verified on behaviour (T1, some T2). Byte matching is not a goal (owner decision, 2026-12-08).
 
 **MSVC 19.44 on the Windows PC is the reference toolchain.**
 
@@ -99,36 +99,20 @@ and worker wave, in every region including R5. The laptop runs no workers; it wr
 - `gp4re export` is unfrozen once R5 is in the single ledger and the missing-starts question in
   "Behavioural work" item 5 is settled.
 
-**Pending owner decision:** the plan drops byte matching (T3) from the goal. Until the owner
-confirms, leave the T3 sections of `AGENTS.md`, `docs/STRATEGY.md` and this file as they are.
+**Goal (owner decision, 2026-12-08):** behaviourally exact, readable source that builds a
+standalone GP4 with a modern compiler. Byte matching (T3) is dropped. Behaviour is proven per
+function in the emulator (T1, T1r) and for the whole game by the M3 telemetry race (same AI race on
+the original and the rebuild). Accepted sources keep their `// FUNCTION:` annotations, so a
+matching pass stays possible later, but nobody plans for it.
 
-## Road to a matching decompilation (T3)
+## Road to the finished goal
 
-1. Target: per-function byte matches first, then a whole-exe relink. No relocations, so every
-   absolute address must match exactly.
-2. Toolchains (Rich header, `docs/STRATEGY.md`): VC6 C++ builds 8047, 8168, 8569, 8966; VC6 SP5 +
-   Processor Pack build 9044 (193 objects); MASM 6.13 (39) and 6.14 (1); pre-release VC7 build
-   9178 (85, probably D3DX, excluded). Expect more than one VC6 service pack; map objects to
-   builds. The owner supplies licensed copies into `toolchain/msvc6` (`config/project.toml`).
-3. Flags: compile 5-10 small accepted C functions from R5/R2 with candidate options (`/O2` or
-   `/Ox`, `/G5` or `/G6`, `/Oy`, `/Gs`) until bytes match; record per region.
-4. Byte gate: `gp4re match <addr>` - compile with VC6, take the function's bytes from the COFF
-   object, resolve calls and absolute references against GP4.exe, report % match; runs after
-   the emu gate, which stays as regression check. Sources already carry reccmp-style
-   `// FUNCTION: GP4 0x...` annotations, so reccmp (github.com/isledecomp/reccmp) may be adapted.
-5. Matching workers: new protocol starting from the accepted behavioural source (statement
-   order, types, temporaries); cheap model tiers plus a random-permutation script for the last
-   few instructions.
-6. Asm track (R1 core, much of R3): register-level C++ cannot byte-match. Only 39 MASM objects
-   exist for ~3,000 asm-track functions, so many may be inline `__asm` in VC6 C files. Settle
-   which before choosing MASM files or inline asm.
-7. Files and link order: recover object boundaries (region fingerprints, padding, string
-   pools), assign functions to source files, link with linker 6.0 in the original order.
-8. Data: `GP4_GLOBAL(addr)` globals become real definitions at their original addresses in
-   `.data`/`.rdata` (overlaps the definition of done's extracted data tables).
-
-Owner decisions pending: per-function matching only or full relink; obtaining licensed VC6
-(with Processor Pack) and MASM 6.13.
+The phases are in `docs/OPTIMISATION-PLAN.md` ("Roadmap"): plumbing and the single ledger (0),
+function boundaries (1), verification on captured game states (2), class-by-class shared types
+and names at accept time (3), caller-liveness outputs and the M3 whole-game check (4), the
+standalone build linking every `src/gp4/**` file with extracted data tables (5), and the
+readability pass over older accepts (6). Each phase ends with its acceptance check, a checkpoint
+PR and tokens per accept in the session note.
 
 ## Never
 

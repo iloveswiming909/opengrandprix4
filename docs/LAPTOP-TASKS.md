@@ -79,9 +79,9 @@ use `Unknown_<addr>` structs, `FUN_` names and raw `GP4_GLOBAL` addresses, and w
 structs describe the same type (same base, matching offsets), grouped into clusters that one
 shared type from L1 would replace. This becomes the work list for the plan's phase 6.
 
-**L5. T3 research: on hold.** The plan drops byte matching from the goal; the owner has not yet
-confirmed that. Do not extend `docs/t3/` or `tools/t3/` for byte matching until this file says
-otherwise. `tools/t3/boundaries.py` stays in use for L3.
+**L5. T3 research: dropped.** The owner confirmed on 2026-12-08 that the goal is behavioural,
+not byte matching. Do not extend `docs/t3/` or `tools/t3/` for byte matching. `tools/t3/boundaries.py`
+and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
 
 ## Reporting
 
