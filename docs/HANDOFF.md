@@ -80,20 +80,27 @@ No ledger state was changed because of regress.
 7. Ask upstream for its ledger's replay records (`best` field) and `build/captures/`.
 8. First wave per `docs/WORKLOAD.md`: Haiku trial (40) against Sonnet (40), 4 workers on the PC.
 
-## Two machines, two regions (from 2026-12-07)
+## Two machines: desktop computes, laptop judges (from 2026-12-08)
 
-The laptop now works on its own, prompted by a separate chat, from `docs/LAPTOP-TASKS.md`. It
-owns region **R5 (`R5-cpp-mixed`, `0x005a4000`-`0x005da800`)** and read-only T3 groundwork
-(`tools/t3/`, `docs/t3/`). The desktop owns R1, R2, R3, every in-game step, `gp4re/`, shared
-headers, runtime, specs, prompts and `progress/`.
+`docs/OPTIMISATION-PLAN.md` (owner's plan, 2026-12-08) replaces the R5 region fence of
+2026-12-07. The desktop holds the single ledger and does every build, try, regress, in-game step
+and worker wave, in every region including R5. The laptop runs no workers; it writes proposals
+(shared types in `include/gp4/types/proposed/`, names in `docs/names/`, boundary evidence in
+`docs/t3/`, audits in `docs/types/`) from `docs/LAPTOP-TASKS.md`, by pull request.
 
-- The desktop never claims, accepts, excludes or names in R5, and never edits `docs/laptop/`,
-  `docs/t3/`, `tools/t3/`, `tools/laptop_*.py` or `docs/LAPTOP-TASKS.md`.
-- The laptop records needs for shared code in `docs/laptop/REQUESTS.md` instead of making the
-  change; the desktop may act on them but nothing waits on it.
-- The two ledgers were synced once (desktop to laptop) at the split and are not synced again.
-  `gp4re export` stays a desktop-only step and must not run before the owner reconciles them.
-- Laptop branches are `checkpoint/laptop-*`; desktop branches keep their own names.
+- The desktop never edits the laptop's paths (`include/gp4/types/proposed/`, `docs/names/`,
+  `docs/types/`, `docs/laptop/`, `docs/t3/`, `tools/t3/`, `tools/laptop_*.py`,
+  `docs/LAPTOP-TASKS.md`). It adopts proposals by copying or importing them into its own paths at
+  a checkpoint.
+- R5 comes home: the laptop's last ledger state arrives as `docs/laptop/r5-ledger.jsonl` (task
+  L0). Import it if present; otherwise rebuild R5 from `src/`. Laptop accepts were verified only
+  on MSVC 19.52, so regress them on 19.44 before trusting them.
+- `docs/laptop/REQUESTS.md` lists what the laptop needs from shared code.
+- `gp4re export` is unfrozen once R5 is in the single ledger and the missing-starts question in
+  "Behavioural work" item 5 is settled.
+
+**Pending owner decision:** the plan drops byte matching (T3) from the goal. Until the owner
+confirms, leave the T3 sections of `AGENTS.md`, `docs/STRATEGY.md` and this file as they are.
 
 ## Road to a matching decompilation (T3)
 
