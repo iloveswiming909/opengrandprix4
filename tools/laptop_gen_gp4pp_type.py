@@ -1,0 +1,297 @@
+#!/usr/bin/env python3
+"""Draft a proposed type header from a GP4PP struct plus accepted-code evidence (read-only inputs).
+
+GP4PP (github.com/Oggo87/GP4PP, MIT) ships `Utils/CarDynamicData.h` with CarDynamicData and
+TrackSector for this exact GP4.exe build; that layout is credited to René 'SDI' Smit and Paulo
+'Prblanco' Blanco, with modifications by Diego 'Öggo' Noriega. The clone lives outside the repo
+(default ~/ref/GP4PP); nothing from it is copied verbatim beyond field names, offsets and the
+short notes, each credited in the generated header.
+
+Evidence comes from docs/types/field-usage.tsv (tools/laptop_field_usage.py). A row counts for
+the type when its group (see laptop_field_usage.group_key) is one of --group, or when it is a
+member declaration of a per-file struct whose name matches --struct-re.
+
+Per GP4PP field:
+  confirmed    accepted code accesses that offset with the field's width
+  partial      accepted code accesses only part of it (narrower, or at an interior offset);
+               kept with the GP4PP type and listed in conflicts.md
+  provisional  named by GP4PP, not yet seen in accepted code
+  (pad)        GP4PP placeholder (field_0x...) not seen in accepted code -> pad_<off>
+A placeholder that accepted code reads with its exact width becomes `unk_<off>` (confirmed).
+Accesses that cross a GP4PP field boundary are conflicts.
+
+  python tools/laptop_gen_gp4pp_type.py CarDynamicData --group g:0x0066fef0 \
+      --group name:R1:car --group name:R3:car --group g:0x00679d30 \
+      --struct-re 'Unknown_0066fef0|_Car$' --stride-evidence '0x00408359 (record += 0x41c over 0x0066fef0)'
+"""
+from __future__ import annotations
+
+import argparse
+import bisect
+import collections
+import csv
+import json
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import laptop_field_usage as fu  # noqa: E402
+
+BASIC = {"int8_t": 1, "uint8_t": 1, "char": 1, "int16_t": 2, "uint16_t": 2, "int32_t": 4,
+         "uint32_t": 4, "float": 4, "double": 8, "int64_t": 8, "uint64_t": 8}
+UINT = {1: "uint8_t", 2: "uint16_t", 4: "uint32_t", 8: "uint64_t"}
+PLACEHOLDER = re.compile(r"^field_0x[0-9A-Fa-f]+$")
+CREDIT = ("// Layout lead: GP4PP Utils/CarDynamicData.h (github.com/Oggo87/GP4PP, MIT), derived from\n"
+          "// original work by René 'SDI' Smit, with contributions by Paulo 'Prblanco' Blanco and\n"
+          "// modifications by Diego 'Öggo' Noriega. Field names marked GP4PP are theirs.\n")
+
+
+def parse_gp4pp(path: pathlib.Path, struct: str):
+    t = path.read_text(encoding="latin-1")
+    i = t.index(f"struct {struct}\n")
+    j = t.index("};", i)
+    rows = []
+    for line in t[i:j].splitlines():
+        m = re.match(r"\s*/\* (0x[0-9A-Fa-f]+) \*/\s*(.+?)\s+([A-Za-z_]\w*)(\[[^\]]*\])?\s*;\s*(?://\s*(.*))?$", line)
+        if m:
+            rows.append({"off": int(m.group(1), 16), "type": " ".join(m.group(2).split()),
+                         "name": m.group(3), "arr": m.group(4) or "", "note": (m.group(5) or "").strip()})
+    size = int(re.search(rf"sizeof\({struct}\)\s*==\s*(0x[0-9A-Fa-f]+)", t).group(1), 16)
+    for a, b in zip(rows, rows[1:] + [{"off": size}]):
+        a["size"] = b["off"] - a["off"]
+    return rows, size
+
+
+def ctype_size(ctype: str):
+    c = ctype.replace("const ", "").replace("volatile ", "").strip()
+    if c.endswith("*"):
+        return 4
+    return BASIC.get(c) or fu.TYPE_SIZE.get(c)
+
+
+DISP = re.compile(r"GP4_(?:GLOBAL|ARRAY)\([^()]*\)\)*\s*([+-])\s*(0x[0-9a-fA-F]+|\d+)u?\)*$")
+
+
+def load_evidence(groups: set[str], struct_re: re.Pattern | None, origin_re: re.Pattern | None = None,
+                  stride: int | None = None):
+    acc, decl = [], []
+    with open(fu.OUT, newline="") as fh:
+        for r in csv.DictReader(fh, delimiter="\t"):
+            if r["rw"] == "decl":
+                if struct_re and struct_re.search(r["struct"]) and r["offset"] != "?":
+                    decl.append(r)
+                continue
+            if r["base"] in ("GLOBAL", "ARRAY"):
+                continue
+            if fu.group_key(r) in groups or (origin_re and origin_re.search(r["base_origin"])):
+                try:
+                    r["o"] = int(r["offset"], 16)
+                except ValueError:
+                    continue
+                # base = global +/- K: the field offset is off +/- K; rows of record-array groups
+                # (g:...) are folded modulo the record stride (neighbouring records).
+                m = DISP.search(r["base_origin"])
+                if m:
+                    r["o"] += int(m.group(2), 0) * (1 if m.group(1) == "+" else -1)
+                if stride and fu.group_key(r).startswith("g:"):
+                    r["o"] %= stride
+                r["w"] = ctype_size(r["ctype"])
+                acc.append(r)
+    return acc, decl
+
+
+def fmt_ev(rows, limit=3):
+    by = collections.OrderedDict()
+    for r in sorted(rows, key=lambda r: r["addr"]):
+        by.setdefault(r["addr"], set()).add(r["rw"])
+    items = [f"{a} ({''.join(sorted(v))})" for a, v in by.items()]
+    more = f" +{len(items) - limit}" if len(items) > limit else ""
+    return ", ".join(items[:limit]) + more, len(items)
+
+
+def c_decl(f):
+    """(ctype, name suffix, comment type note) for a GP4PP field."""
+    t, n, size = f["type"], f["size"], f["size"]
+    if f["arr"]:
+        cnt = fu.eval_int(f["arr"][1:-1]) or 1
+        base = t if t in BASIC else UINT.get(size // cnt, "uint8_t")
+        return base, f["arr"], ("" if t in BASIC else f"GP4PP type {t}")
+    if t.startswith("struct ") and t.endswith("*"):
+        return t[len("struct "):], "", ""
+    if t.endswith("*"):
+        return t, "", ""
+    if t in BASIC and BASIC[t] == size:
+        return t, "", ""
+    if size in UINT:
+        return UINT[size], "", f"GP4PP type {t}"
+    return "uint8_t", f"[0x{size:x}]", f"GP4PP type {t} (layout not imported)"
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("struct")
+    ap.add_argument("--gp4pp", type=pathlib.Path, default=pathlib.Path.home() / "ref/GP4PP/Utils/CarDynamicData.h")
+    ap.add_argument("--group", action="append", default=[])
+    ap.add_argument("--struct-re")
+    ap.add_argument("--stride", type=lambda x: int(x, 0), help="fold g: group offsets modulo this record size")
+    ap.add_argument("--origin-re", help="also count rows whose base_origin matches (e.g. car+0x1c)")
+    ap.add_argument("--name", help="output type name (default: the GP4PP name)")
+    ap.add_argument("--stride-evidence", default="", help="evidence for the size (array stride etc.)")
+    ap.add_argument("--vtable", default="")
+    ap.add_argument("--forward", action="append", default=[], help="types to forward-declare")
+    ap.add_argument("--summary", type=pathlib.Path, default=ROOT / "docs/types/summary.json")
+    a = ap.parse_args()
+
+    name = a.name or a.struct
+    fields, size = parse_gp4pp(a.gp4pp, a.struct)
+    acc, decl = load_evidence(set(a.group), re.compile(a.struct_re) if a.struct_re else None,
+                              re.compile(a.origin_re) if a.origin_re else None, a.stride)
+    starts = [f["off"] for f in fields]
+
+    per = collections.defaultdict(list)
+    conflicts = []
+    beyond = []
+    for r in acc:
+        if r["o"] >= size:
+            beyond.append(r)
+            continue
+        i = bisect.bisect_right(starts, r["o"]) - 1
+        f = fields[i]
+        per[i].append(r)
+        if r["w"] and r["o"] + r["w"] > f["off"] + f["size"]:
+            conflicts.append(("straddle", f, r))
+    decl_by = collections.defaultdict(list)
+    for d in decl:
+        decl_by[int(d["offset"], 16)].append(d)
+
+    out, asserts = [], []
+    counts = collections.Counter()
+    pad_start = None
+
+    def flush_pad(upto):
+        nonlocal pad_start
+        if pad_start is not None:
+            out.append(f"    uint8_t pad_{pad_start:03x}[0x{upto - pad_start:x}];  // unknown")
+            pad_start = None
+
+    used = set()
+    for i, f in enumerate(fields):
+        rows = per.get(i, [])
+        exact = [r for r in rows if r["o"] == f["off"] and r["w"] == f["size"] // (fu.eval_int(f["arr"][1:-1]) or 1 if f["arr"] else 1)]
+        if f["arr"]:  # arrays: any element access at element width is exact
+            cnt = fu.eval_int(f["arr"][1:-1]) or 1
+            ew = f["size"] // cnt
+            exact = [r for r in rows if (r["o"] - f["off"]) % ew == 0 and r["w"] == ew]
+        other = [r for r in rows if r not in exact]
+        placeholder = bool(PLACEHOLDER.match(f["name"]))
+        if not rows and placeholder:
+            if pad_start is None:
+                pad_start = f["off"]
+            counts["pad"] += 1
+            continue
+        flush_pad(f["off"])
+        ctype, suffix, tnote = c_decl(f)
+        fname = f"unk_{f['off']:03x}" if placeholder else f["name"]
+        if fname in used:
+            fname = f"{fname}_{f['off']:03x}"
+        used.add(fname)
+        if exact and not other:
+            status = "confirmed"
+        elif exact or other:
+            status = "partial" if not exact else "confirmed"
+            for r in other:
+                if not any(c[2] is r for c in conflicts):
+                    conflicts.append(("narrower" if r["w"] and r["w"] < f["size"] else "width", f, r))
+        else:
+            status = "provisional"
+        counts[status] += 1
+        parts = [f"0x{f['off']:03x} {status}"]
+        if exact:
+            ev, _ = fmt_ev(exact)
+            parts.append(ev)
+        if other:
+            ev, _ = fmt_ev(other)
+            widths = sorted({f"{r['ctype']}@+0x{r['o'] - f['off']:x}" for r in other})
+            parts.append(f"also as {', '.join(widths[:3])}: {ev}")
+        src = "GP4PP" if not placeholder else "GP4PP placeholder"
+        if f["note"]:
+            src += f" ({f['note']})"
+        if tnote:
+            src += f"; {tnote}"
+        if decl_by.get(f["off"]):
+            ds = decl_by[f["off"]]
+            src += f"; per-file {ds[0]['struct']}.{ds[0]['base']} in {len({d['addr'] for d in ds})} file(s)"
+        out.append(f"    {ctype} {fname}{suffix};  // {': '.join(parts[:1])}: " + " | ".join(parts[1:] + [src])
+                   if len(parts) > 1 else f"    {ctype} {fname}{suffix};  // {parts[0]} | {src}")
+        asserts.append(f'static_assert(offsetof({name}, {fname}) == 0x{f["off"]:x}, "{name}::{fname}");')
+    flush_pad(size)
+
+    guard = f"GP4_TYPES_PROPOSED_{name.upper()}_H"
+    hdr = [f"// {name}: proposed shared type (laptop draft, not yet compiled; see docs/types/README.md).",
+           CREDIT.rstrip("\n"),
+           "// Evidence: docs/types/field-usage.tsv (tools/laptop_field_usage.py). Status per field:",
+           "//   confirmed   = accessed with this width in accepted code (function addresses, r/w/rw/a)",
+           "//   partial     = only part of the field is accessed in accepted code (see conflicts.md)",
+           "//   provisional = GP4PP only",
+           f"// Evidence groups: {', '.join(a.group)}" + (f"; per-file structs /{a.struct_re}/" if a.struct_re else "")
+           + (f"; base origins /{a.origin_re}/" if a.origin_re else ""),
+           f"// Generated by tools/laptop_gen_gp4pp_type.py; checked by tools/laptop_check_layout.py.",
+           f"#ifndef {guard}", f"#define {guard}", "", "#include <stddef.h>", "#include <stdint.h>", ""]
+    for fw in a.forward:
+        hdr.append(f"struct {fw};")
+    if a.forward:
+        hdr.append("")
+    hdr.append("#pragma pack(push, 1)")
+    hdr.append(f"// SIZE 0x{size:x}" + (f"  (array stride: {a.stride_evidence})" if a.stride_evidence else "  (GP4PP static_assert)"))
+    if a.vtable:
+        hdr.append(f"// VTABLE: GP4 {a.vtable}")
+    hdr.append(f"struct {name} {{")
+    text = "\n".join(hdr + out + ["};", "#pragma pack(pop)", ""] + asserts +
+                     [f'static_assert(sizeof({name}) == 0x{size:x}, "sizeof {name}");', "", f"#endif  // {guard}", ""])
+    path = ROOT / "include/gp4/types/proposed" / f"{name}.h"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
+
+    # conflicts section
+    cpath = ROOT / "docs/types/conflicts.md"
+    ctext = cpath.read_text() if cpath.exists() else "# Type conflicts (open)\n\nGenerated sections are rewritten by tools/laptop_gen_gp4pp_type.py; hand-written sections stay.\n"
+    sec = [f"<!-- BEGIN {name} (generated) -->", f"## {name}: accepted code vs GP4PP widths", ""]
+    kinds = collections.Counter(k for k, _, _ in conflicts)
+    sec.append(f"{len(conflicts)} accesses: " + ", ".join(f"{k} {n}" for k, n in sorted(kinds.items()))
+               + f"; {len(beyond)} accesses beyond 0x{size:x} on the same bases (other objects or a larger record).")
+    sec.append("")
+    sec.append("| kind | GP4PP field | accepted access | functions |")
+    sec.append("|---|---|---|---|")
+    grouped = collections.defaultdict(list)
+    for k, f, r in conflicts:
+        grouped[(k, f["off"], f["name"], f"{r['ctype']} @0x{r['o']:x}")].append(r)
+    order = {"straddle": 0, "width": 1, "narrower": 2}
+    for (k, off, fname, accd), rs in sorted(grouped.items(), key=lambda kv: (order.get(kv[0][0], 9), kv[0][1])):
+        ev, _ = fmt_ev(rs, 4)
+        fobj = fields[starts.index(off)]
+        sec.append(f"| {k} | 0x{off:03x} {fobj['type']} {fname} ({fobj['size']} B) | {accd} | {ev} |")
+    if beyond:
+        sec.append("")
+        b = collections.Counter(f"0x{r['o']:x}" for r in beyond)
+        sec.append("Beyond the record: " + ", ".join(f"{o} x{n}" for o, n in sorted(b.items(), key=lambda kv: int(kv[0], 16))[:20]))
+    sec.append(f"<!-- END {name} (generated) -->")
+    block = "\n".join(sec)
+    pat = re.compile(rf"<!-- BEGIN {re.escape(name)} \(generated\) -->.*?<!-- END {re.escape(name)} \(generated\) -->", re.S)
+    ctext = pat.sub(block, ctext) if pat.search(ctext) else ctext.rstrip("\n") + "\n\n" + block + "\n"
+    cpath.write_text(ctext)
+
+    # summary for the README
+    summ = json.loads(a.summary.read_text()) if a.summary.exists() else {}
+    funcs = sorted({r["addr"] for r in acc if r["o"] < size} | {d["addr"] for d in decl})
+    summ[name] = {"header": str(path.relative_to(ROOT)), "size": f"0x{size:x}", "fields": dict(counts),
+                  "conflicts": dict(kinds), "beyond": len(beyond), "functions": len(funcs),
+                  "sample": funcs[:8], "groups": a.group, "struct_re": a.struct_re, "origin_re": a.origin_re}
+    a.summary.write_text(json.dumps(summ, indent=1, sort_keys=True) + "\n")
+    print(f"{path.relative_to(ROOT)}: {dict(counts)}; conflicts {dict(kinds)}; beyond {len(beyond)}; "
+          f"{len(funcs)} functions")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

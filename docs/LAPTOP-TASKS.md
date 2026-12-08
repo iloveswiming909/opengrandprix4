@@ -83,6 +83,25 @@ shared type from L1 would replace. This becomes the work list for the plan's pha
 not byte matching. Do not extend `docs/t3/` or `tools/t3/` for byte matching. `tools/t3/boundaries.py`
 and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
 
+## Status (laptop, updated 2026-12-08)
+
+- [x] **L0** done 2026-12-08, PR #15. The baseline is method (a), the backup
+  `state/backups/gp4re.20261207-191516.split-baseline.sqlite`: the desktop copy, taken before
+  session 1's first write at 19:26:36, cross-checked against events and attempts. The export has
+  255 rows (`docs/laptop/r5-ledger.jsonl`). The ledger is frozen: sha256
+  `fde2dcaf177f25d8103063eeaaaab0e5a5a1d8713ef79d7b74aa07fffe00ff40`, read-only copy at
+  `state/backups/gp4re.20261208-laptop-frozen.sqlite`. The MSVC/Wine toolchain is retired but not
+  removed (about 5.5 GB: `~/opt/msvc` 4.2 GB, `~/.wine` 1.3 GB).
+- [~] **L1** shared types: `CarDynamicData` (206 confirmed, 11 partial, 69 provisional) and
+  `TrackSector` (36 confirmed, 2 partial, 44 provisional) in `include/gp4/types/proposed/`, from
+  GP4PP and checked against accepted code (`docs/types/README.md`, `docs/types/conflicts.md`).
+  Next: the R5 classes, starting with the font manager 0x00b2ec28, the resource cache 0x00b2e5b0
+  and the voice manager (vtable 0x5f9c4c). The vtable scan is cached in `docs/t3/vtables.json`.
+  Then GP4PP's flag enums, and tying the R1 `record`/`rec`/`body` bases to the car.
+- [ ] **L2** bulk names.
+- [ ] **L3** function-boundary evidence.
+- [ ] **L4** readability audit (`docs/types/field-usage.tsv` already holds the raw counts).
+
 ## Reporting
 
 - One file per session, `docs/laptop/SESSION-<date>.md`: what ran, what was produced, counts,

@@ -1,0 +1,76 @@
+{
+ "CarDynamicData": {
+  "beyond": 0,
+  "conflicts": {
+   "narrower": 119,
+   "straddle": 18
+  },
+  "fields": {
+   "confirmed": 206,
+   "pad": 105,
+   "partial": 11,
+   "provisional": 69
+  },
+  "functions": 259,
+  "groups": [
+   "g:0x0066fef0",
+   "name:R1:car",
+   "name:R3:car",
+   "g:0x00679d30"
+  ],
+  "header": "include/gp4/types/proposed/CarDynamicData.h",
+  "origin_re": null,
+  "sample": [
+   "0x00402db6",
+   "0x004035c3",
+   "0x004035f7",
+   "0x0040362e",
+   "0x00404f99",
+   "0x004054e6",
+   "0x00405893",
+   "0x00405e6e"
+  ],
+  "size": "0x41c",
+  "struct_re": "Unknown_0066fef0|_Car$"
+ },
+ "TrackSector": {
+  "beyond": 6,
+  "conflicts": {
+   "narrower": 15
+  },
+  "fields": {
+   "confirmed": 36,
+   "pad": 113,
+   "partial": 2,
+   "provisional": 44
+  },
+  "functions": 64,
+  "groups": [
+   "g:0x00866ec0",
+   "g:0x00866ecc",
+   "g:0x00866ed0",
+   "g:0x00866ed4",
+   "g:0x00866ef0",
+   "g:0x00866ef8",
+   "g:0x00866f00",
+   "g:0x00866f04",
+   "g:0x00866f08",
+   "name:R1:seg",
+   "name:R1:segment"
+  ],
+  "header": "include/gp4/types/proposed/TrackSector.h",
+  "origin_re": "^GP4_FIELD\\((uint8_t\\*|uint32_t),(car|rec|record),0x(1c|1b8)\\)",
+  "sample": [
+   "0x00402db6",
+   "0x00405e6e",
+   "0x00405efa",
+   "0x004094e3",
+   "0x0040b060",
+   "0x0040c204",
+   "0x0040c6b6",
+   "0x0040cdc3"
+  ],
+  "size": "0x160",
+  "struct_re": "Segment|Sector"
+ }
+}
