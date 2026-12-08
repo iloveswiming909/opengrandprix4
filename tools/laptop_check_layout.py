@@ -25,7 +25,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 SIZES = {"int8_t": 1, "uint8_t": 1, "char": 1, "bool": 1, "int16_t": 2, "uint16_t": 2,
          "wchar_t": 2, "int32_t": 4, "uint32_t": 4, "float": 4, "int": 4, "unsigned": 4,
          "double": 8, "int64_t": 8, "uint64_t": 8}
-MEMBER = re.compile(r"^\s*(?:const\s+)?([A-Za-z_][\w:]*)\s*(\*?)\s*([A-Za-z_]\w*)\s*((?:\[[^\]]+\])*)\s*;\s*(?://\s*(.*))?$")
+MEMBER = re.compile(r"^\s*(?:const\s+)?([A-Za-z_][\w:]*)\s*(\**)\s*([A-Za-z_]\w*)\s*((?:\[[^\]]+\])*)\s*;\s*(?://\s*(.*))?$")
 STATUS = re.compile(r"\b(confirmed|probable|partial|provisional)\b")
 
 
