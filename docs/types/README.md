@@ -10,6 +10,22 @@ assert). Until then, `tools/laptop_check_layout.py` recomputes every offset from
 | `CarDynamicData` | `include/gp4/types/proposed/CarDynamicData.h` | 0x41c (stride confirmed) | 187 | 26 | 4 | 69 | 88 fields | 259 (e.g. 0x00402db6, 0x004035c3, 0x00408359, 0x00444419) | 0x9c width (unruled); 0x70 snapshot noted; 119 narrower reads |
 | `TrackSector` | `include/gp4/types/proposed/TrackSector.h` | 0x160 (stride confirmed) | 27 | 8 | 2 | 44 | 115 fields | 62 (e.g. 0x00402db6, 0x00405e6e, 0x00405efa, 0x004094e3) | 15 narrower reads |
 
+R5 classes (hand-written from `tools/laptop_class_scan.py`; the status words are the same, and a
+field is "confirmed" when an accepted method of the class declares or accesses it with that width):
+
+| Class | Header | Size (evidence) | Ties | Fields c/p/prov | Methods (accepted / all) |
+|---|---|---|---|---|---|
+| `SlotTable` | `SlotTable.h` | 0x10 (`push 0x10; call 0x446a40` before derived ctors) | vtable 0x005f9a10, ctor 0x005a7ab0 | 5/0/0 | 10 / 12 slots + ctor, dtor |
+| `VoiceSlotTable` | `VoiceSlotTable.h` | 0x10 (same allocations) | vtable 0x005f9c4c, ctor 0x005ac700; name probable | 1/0/0 (base) | slot 11 overrides; 0x005ac740 is a thunk |
+| `FontManager` + `FontNode` | `FontManager.h` | 0x10 (ctor zeroes 4 dwords; next global 0x00b2ec38); node 0x21518 | instance 0x00b2ec28; "Fonts\\", ".gpf" | 5/0/1 | 3 / 6 |
+| `ResourceCache` + `ResourceRecord` | `ResourceCache.h` | 0x218 (getters' `ptr[0x218]`; next global 0x00b2e7c8); record 0x2c | instance 0x00b2e5b0; name provisional | 8/1/0 + 1 partial | 5 / 10 |
+
+Findings on the way. `docs/t3/vtables.json` merges neighbouring vtables: its "0x005f9a04"
+entry runs on through 0x005f9a10 and later tables. `laptop_class_scan.py` stops a table at the next
+address that code refers to. Both static instances are set up by thunks whose accepted comments
+say "atexit destructor": 0x005b5350 and 0x005b4f60 run the field-clearing constructors, so they
+are the static initializers. The real atexit destructors are 0x005b5370 and 0x005b4f80.
+
 The owner's rulings of 2026-12-08 (0x58 rename, widened straddles, pitFlags, the evidence rule)
 are in `rulings.json` and the generator applies them. Before the rulings the counts were 206/11/69
 and 36/2/44: the evidence rule moved 26 + 8 fields from confirmed to probable. Widening absorbed 17
@@ -70,13 +86,19 @@ Regenerate (the commands used for the current headers; the first one rebuilds th
 
 ## Superseded layouts
 
-None yet. The R5 class headers come next (see `docs/LAPTOP-TASKS.md`). When one replaces a
-`specs/layouts/` file, it will be listed here.
+Proposals only; `specs/` is not edited from the laptop.
+
+| specs/layouts file | Replaced by | Note |
+|---|---|---|
+| `oc_005b4480.json` | `SlotTable.h` (layout) | the 16-byte sound-system member with vtable 0x005fa094 is a SlotTable subclass; the spec's random +4/+8/+0xc would become count/capacity/values/tags |
+
+No layout file exists yet for the FontManager, ResourceCache or VoiceSlotTable objects. Their
+methods use inline `ptr[...]` specs in `GP4_IMPL`.
 
 ## Not done yet
 
-- The R5 classes behind the vtables (`docs/t3/vtables.json`, `docs/t3/boundaries-r5.json`): the
-  font manager 0x00b2ec28, the resource cache 0x00b2e5b0, the voice manager (vtable 0x5f9c4c).
+- More R5 classes: the vtables with the most accepted methods (0x005fa2f8, 0x005f9e28,
+  0x005f9c80, 0x005fa958), after splitting `vtables.json`'s merged entries.
 - GP4PP's flag types (`CarPartsFlags`, `SegPitFlags`, ...) are reduced to plain integers with the
   GP4PP type named in the comment. Bit-level enums are a follow-up.
 - The R1 groups `record`, `rec`, `body`, `self` and `other` match GP4PP's car widths at 63 to 88%.
