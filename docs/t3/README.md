@@ -212,3 +212,8 @@ exclude-compiler; game before library within each.
 | exclude-compiler | 151 proved | 88 proved |
 | **total** | **839** | **149** |
 
+**Possible misdecoding (session 9, A2).** 0x004679e7 and 0x00495a66 end in `FF 5E C3` (a far
+`call [esi-0x3d]`; `C3` is `ret`). The bytes are unreachable filler: nothing targets them, and both
+next starts have their own entries. Their `register-second-entry` rows (settled by phase 1, so not
+open) stay `weak`, with the evidence: `misdecode-candidates.md`.
+
