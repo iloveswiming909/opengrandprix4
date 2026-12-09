@@ -74,6 +74,7 @@ HEADERS = {
     "Class_005fa544.h": ("Class_005fa544", ["V0x005fa544"]),
     "Class_005fa5b8.h": ("Class_005fa5b8", ["V0x005fa5b8"]),
     "Class_005fa62c.h": ("Class_005fa62c", ["V0x005fa62c"]),
+    "Class_005fa6b0.h": ("Class_005fa6b0", ["V0x005fa6b0"]),
 }
 # nested struct -> (parent class struct, parent field offset its base is loaded from)
 NESTED = {
@@ -90,11 +91,11 @@ USE = re.compile(r"\((?!decl)[^)]*\b(r|w|a|rw|rr|ww|rrw|rww|rrww|wa|ra)\b")
 
 def size_of(ctype: str, stars: str = "", arr: str = ""):
     ctype = ctype.replace("const ", "").strip()
-    if ctype.endswith("*"):
-        ctype, stars = ctype.rstrip("*").strip(), stars + "*"
-    m = re.fullmatch(r"(.+?)\s*((?:\[[^\]]+\])+)", ctype)
+    m = re.fullmatch(r"(.+?)\s*((?:\[[^\]]+\])+)", ctype)  # array suffix first: `void*[4]` (session 10)
     if m:
         ctype, arr = m.group(1).strip(), m.group(2) + arr
+    if ctype.endswith("*"):
+        ctype, stars = ctype.rstrip("*").strip(), stars + "*"
     s = 4 if stars else SIZES.get(ctype)
     for n in re.findall(r"\[([^\]]+)\]", arr):
         try:
