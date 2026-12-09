@@ -28,9 +28,9 @@ the user's `GP4.exe` on 2026-10-02; hypotheses are marked as such.
 | 0 / 1 / 6 / 12 / 25 | - | - | unmarked objects, imports, resources, alias objects, import libs |
 
 Linker 6.0. The one thing that matters operationally: **the game was built with
-VC6-era compilers plus hand-written assembly**, so byte-matching needs the
-user's own VC6 toolchain (track T3, optional), while semantic equivalence works
-today with any modern MSVC.
+VC6-era compilers plus hand-written assembly**, so byte matching would need the
+original VC6 toolchain; it is not a goal (owner decision, 2026-12-08). Behavioural
+equivalence works with any modern MSVC.
 
 ### Region map (fingerprints + evidence)
 
@@ -73,9 +73,8 @@ So equivalence is defined behaviourally, per function:
   reconstructions use the same instructions (`include/gp4/x87.h`) and the
   oracle pins the FPU control word.
 - **c track**: normal C/C++ with the original calling convention, same oracle,
-  plus the shape audit. If the user later supplies VC6, the same sources can be
-  pushed toward byte matching (T3) with reccmp-style annotations already in place
-  (`// FUNCTION: GP4 0x...`).
+  plus the shape audit. Sources keep reccmp-style annotations
+  (`// FUNCTION: GP4 0x...`), but byte matching is not planned.
 
 ## 3. Oracles (what makes autonomy safe)
 

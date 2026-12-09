@@ -4,16 +4,23 @@ Read this first, then `AGENTS.md`, `docs/WORKLOAD.md` and `docs/SESSION-2026-12-
 
 ## State
 
-Branch `windows/regress-and-decisions` (PR into `main`). Ledger: 5,700 accepted, 307
-accepted-runtime, 119 deferred, 2,394 to do; 32.31% of game code bytes on this fork's analysis
-(12,777 functions; the 42 starts added today raised the denominator, see below). The 61 names are
-back (6 confirmed, 55 provisional). No active goal (see "Behavioural work"). Everything accepted
-is verified on behaviour (T1, some T2). Byte matching is not a goal (owner decision, 2026-12-08).
+Branch `desktop/phase0` (PR into `main`, after PR #19 which landed the stranded 2026-12-07 desktop
+session). **Single ledger on the desktop** (2026-12-09): accepted 5,913, accepted-runtime 317,
+deferred 158, excluded 4,261, todo 2,133; 32.796% of game code bytes. R5 is in it: the laptop's
+L0 export (`docs/laptop/r5-ledger.jsonl`, 255 rows) was imported with `tools/import_ledger_jsonl.py`
+(251 rows changed, 5 new starts, 0 skipped; one `ledger_import` event each), and its 201 accepts
+give the same verdicts on MSVC 19.44 as on 19.52. The R5 fence is cleared (`meta fence` empty; the
+mechanism and `tests/test_fence.py` stay). Active goal **`race`** = race-mark0..3, R5 back in it
+(4,463 functions; the 859 removed members re-added from their `goal_remove` events with
+`tools/goal_restore.py`). 69 names (6 confirmed). Everything accepted is verified on behaviour
+(T1, some T2). Byte matching is not a goal (owner decision, 2026-12-08).
 
 **MSVC 19.44 on the Windows PC is the reference toolchain.**
 
 | Date | PR | What landed |
 |---|---|---|
+| 12-09 | phase 0 | fence cleared, R5 goals restored, laptop R5 ledger imported and regressed; worker core (8 KB) + `prompts/modules/`; `cand.cpp` archived by `work try`; per-function dependency fingerprint and `regress --changed`; Haiku and T3 placeholders removed |
+| 12-09 | #19 | the stranded 2026-12-07 desktop session: in-game T2 hook fixes, t1r1/t1r2 captures, smoke-test wave (23 accepts), laptop request answers |
 | 12-07 | this | regress memory fix; resumable `tools/regress_batch.py`; regress of everything above `0x00449410`; 42 missing starts and the absorbed-code cleanup; lead decisions; names |
 | 12-07 | #6 | this file |
 | 12-07 | #5 | Windows PC set up (MSVC 19.44); `tools/add_tail_edges.py`; shape audit counts base-register accesses; the parity-flag failures are MSVC 19.52 |
@@ -69,16 +76,16 @@ No ledger state was changed because of regress.
 3. **Starts upstream had that are still missing.** `progress/ledger.txt` lists no todo rows, so
    both restores worked from accepted/deferred/excluded only. Today's 42 came from call targets in
    accepted sources. Ask upstream for its function list, or export starts into the snapshot.
-4. The active goal `race-mark0` cannot be restored: its members came from an in-game coverage
-   import (milestone M2) that is not in the repo, and setting a goal with no members makes every
-   `work claim` return nothing. Re-run M2 (`GP4RE_COVERAGE=1 ... runtime coverage-import race`)
-   or ask upstream for its `goals` table.
+4. Done 2026-12-07/09: M2 was re-run on the desktop (`race-mark0..3`), and the active goal is
+   `race`, their union, 4,463 functions with R5 back in it.
 5. Do not run `gp4re export` blindly: `progress/ledger.txt` still holds upstream's snapshot, and an
    export from this analysis would drop its 201 excluded rows for starts this fork lacks (the
    only local record of them). Export only after the missing starts are settled.
 6. Check the self-referencing tables (`0x546838`, `0x54d7ac`) before applying `tools/fix_switches.py`.
 7. Ask upstream for its ledger's replay records (`best` field) and `build/captures/`.
-8. First wave per `docs/WORKLOAD.md`: Haiku trial (40) against Sonnet (40), 4 workers on the PC.
+8. Done 2026-12-07: the Haiku trial ran (`docs/SESSION-2026-12-07-desktop.md`, section 5), and
+   with the laptop's trial it ruled Haiku out. The next wave is Sonnet/Opus per `docs/WORKLOAD.md`,
+   only when the owner says so.
 
 ## Two machines: desktop computes, laptop judges (from 2026-12-08)
 
@@ -92,9 +99,9 @@ and worker wave, in every region including R5. The laptop runs no workers; it wr
   `docs/types/`, `docs/laptop/`, `docs/t3/`, `tools/t3/`, `tools/laptop_*.py`,
   `docs/LAPTOP-TASKS.md`). It adopts proposals by copying or importing them into its own paths at
   a checkpoint.
-- R5 comes home: the laptop's last ledger state arrives as `docs/laptop/r5-ledger.jsonl` (task
-  L0). Import it if present; otherwise rebuild R5 from `src/`. Laptop accepts were verified only
-  on MSVC 19.52, so regress them on 19.44 before trusting them.
+- R5 came home on 2026-12-09: `docs/laptop/r5-ledger.jsonl` (task L0) was imported into the single
+  ledger, and its 201 accepts were regressed on 19.44 with no verdict different
+  (`build/regress-win/r5-laptop.jsonl`).
 - `docs/laptop/REQUESTS.md` lists what the laptop needs from shared code.
 - `gp4re export` is unfrozen once R5 is in the single ledger and the missing-starts question in
   "Behavioural work" item 5 is settled.
@@ -113,6 +120,33 @@ and names at accept time (3), caller-liveness outputs and the M3 whole-game chec
 standalone build linking every `src/gp4/**` file with extracted data tables (5), and the
 readability pass over older accepts (6). Each phase ends with its acceptance check, a checkpoint
 PR and tokens per accept in the session note.
+
+## Known gaps (recorded 2026-12-09, not fixed yet)
+
+1. **The emu gate does not compare ecx/edx for C conventions.** It checks only ebx/esi/edi/ebp,
+   but some callers rely on ecx/edx the original never writes (`0x0044d8b8` sets ecx once and
+   calls `0x44d290` twice). In game, `gp4re/preserve.py` proves per function which of ecx/edx no
+   reachable instruction writes and the hook restores them after the reconstruction (465 hooks,
+   `[preserve]` in `gp4hook.ini`). The emulator does not check this. The fix is the plan's
+   caller-liveness work (phase 4, C6): compare what some caller reads.
+2. **`FUN_00531f9c` has not been tried in game since the adapter fixes.** It was switched off as
+   a suspect for the "OK" crash, which turned out to be the adapter bug; every other accepted hook
+   ran (T2 with 5,746 of 5,747 hooks). Its caller `0x00513be7` is deferred on it.
+3. **The telemetry tap at `0x0040f960` sits inside the hooked `FUN_0040f943`** (Sim_Tick). With
+   hooks on, the reconstruction runs instead and the tap never fires, so telemetry records nothing.
+   This blocks M3 (the hooks-off vs hooks-on telemetry race) until the tap moves, e.g. to the
+   call site of `0x0040f943` or into the hook's own wrapper.
+4. **GP4 needs a mounted CD drive.** Any drive of type CD-ROM: `0x004d17c0` looks for
+   `sound\PC\tk1.st1` on drives D: onward; without one the game says it "needs to be run from a
+   CD drive" and exits. Every in-game step (coverage, T2, captures, M3) needs it.
+5. **Capture settings and the heap the snapshots miss.** t1r1: `[snapshot] first=3 every=200
+   max=20 heap=1` plus one `[snapshot_sites]` site per function (870 MB). t1r2: `session=t1r2
+   first=600 every=150 max=60 heap_every=600`, 10 sites (381 MB). Both left handled faults in the
+   hook's own snapshot writer (eip `0x66897620`). Replays still go invalid on unmapped reads near
+   `0x0df7xxxx` (eip `0x0050d02a`): one large heap block is not in the snapshots (`0x004362cd`
+   invalid on all 940 replays; `0x00435b61` 45 of 954 valid). Next capture: heap regions on the
+   step snapshots (`heap_every=` lower, `max` lowered for size) and `heap=` = `max` on the sites.
+   Once-per-session functions need captures across several sessions.
 
 ## Never
 

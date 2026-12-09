@@ -78,6 +78,9 @@ def cmd_status(a):
     print("ledger:", ", ".join(f"{k}={v}" for k, v in sorted(s["by_state"].items())))
     for t, c in s["by_track"].items():
         print(f"  track {t}: " + ", ".join(f"{k}={v}" for k, v in sorted(c.items())))
+    for g, c in s["by_region"].items():
+        print(f"  region {g}: " + ", ".join(f"{k}={v}" for k, v in sorted(c.items())))
+    print(f"fenced regions: {', '.join(s['fence']) or 'none (single ledger)'}")
     print(f"names: {s['names']}  open name conflicts: {s['name_conflicts']}")
 
 
@@ -132,9 +135,10 @@ def cmd_claim(a):
                                    "track": r["track"], "style": r["style"],
                                    "scratch": f"build/scratch/{r['addr']:08x}/"} for r in rows]}))
     if a.context:
+        seen = set()
         for x in got:
             print()
-            print(work.packet(con, x))
+            print(work.packet(con, x, seen=seen))
 
 
 def cmd_show(a):
@@ -150,7 +154,7 @@ def cmd_try(a):
     _p(res, True) if a.json else print(work.render_verdict(res))
     ok = res.get("overall") in ("pass", "pass-pending-runtime")
     if ok and a.accept:          # commit this verified pass directly: no second verification
-        acc = work.commit(con, addr, work._cand_path(addr, a.file), res, work.agent_id(a))
+        acc = work.commit(con, addr, work._cand_path(addr, res.get("file") or a.file), res, work.agent_id(a))
         if acc["accepted"]:
             print(f"ACCEPTED {acc['addr']} -> {acc['dest']} ({acc['state']})")
         else:
@@ -319,7 +323,9 @@ def cmd_goal(a):
         print(f"goal {a.name}: +{work.goal_import(con, a.name, Path(a.arg))} functions from {a.arg}")
     elif a.action == "fence":
         with dbm.tx(con):
+            old = dbm.meta_get(con, "fence")
             dbm.meta_set(con, "fence", a.name or None)
+            dbm.log_event(con, None, work.agent_id(a), "fence", {"old": old, "new": a.name or None})
         print("fenced regions:", work.fenced_regions(con) or "none")
     elif a.action == "region":
         with dbm.tx(con):
@@ -366,8 +372,9 @@ def cmd_verify(a):
 
 
 def cmd_regress(a):
-    """Re-run every gate on every accepted function; report any that no longer pass. The whole
-    set is built once; the gates run in --jobs processes."""
+    """Re-run every gate on every accepted function (or, with --changed, on those whose dependency
+    fingerprint changed); report any that no longer pass. The whole set is built once; the gates run
+    in --jobs processes. Each verdict's fingerprint is recorded (regress_fp; never ledger state)."""
     import os
     from . import verify
     con = dbm.connect()
@@ -377,8 +384,15 @@ def cmd_regress(a):
         wanted = {int(x, 16) for x in a.addr}
         rows = [r for r in rows if r["addr"] in wanted]
     jobs = a.jobs or max(1, (os.cpu_count() or 4) - 2)
+    run, fps = verify.regress_changed(con, [r["addr"] for r in rows])
+    if a.changed:   # incremental: only functions whose dependency fingerprint changed (nightly: full)
+        print(f"regress --changed: {len(run)} of {len(rows)} accepted functions changed since their last regress")
+        rows = [r for r in rows if r["addr"] in set(run)]
+        if not rows:
+            sys.exit(0)
     broken, weak = [], []
     for addr, res in verify.regress([r["addr"] for r in rows], a.cases, jobs):
+        verify.record_regress(con, addr, fps.get(addr, ""), res["overall"])
         ok = res["overall"] in ("pass", "pass-pending-runtime")
         print(f"{hx(addr)} {dbm.name_of(con, addr)}: {res['overall']}", flush=True)
         if not ok:
@@ -492,7 +506,10 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("regress", help="re-verify every accepted function")
     s.add_argument("--cases", type=int, default=100)
     s.add_argument("--jobs", type=int, help="worker processes (default: CPUs - 2)")
-    s.add_argument("--addr", nargs="*", help="only these accepted functions (hex)"); s.set_defaults(fn=cmd_regress)
+    s.add_argument("--addr", nargs="*", help="only these accepted functions (hex)")
+    s.add_argument("--changed", action="store_true",
+                   help="only functions whose dependency fingerprint changed since their last regress")
+    s.set_defaults(fn=cmd_regress)
     s = sub.add_parser("fpucw", help="(lead) set the oracle's x87 control word"); s.add_argument("value")
     s.set_defaults(fn=cmd_fpucw)
     s = sub.add_parser("ghidra", help="(lead) optional Ghidra pseudocode export/import")

@@ -117,14 +117,11 @@ def main() -> None:
         why = check_path(raw, cwd, project)
         if why:
             deny(why)
-        # a candidate version is never overwritten: `work try` records each vN.cpp by its hash, and
-        # the laptop saw workers Write over an existing v1/v2 three times (docs/laptop/REQUESTS.md)
+        # workers write build/scratch/<addr>/cand.cpp; `work try` archives each try as the next vN.cpp
+        # itself (docs/OPTIMISATION-PLAN.md: the laptop saw workers overwrite v1/v2 three times)
         p = Path(os.path.expanduser(raw.replace("\\", "/")))
-        p = (p if p.is_absolute() else cwd / p).resolve()
-        if tool == "Write" and p.exists() and re.fullmatch(r"v\d+\.cpp", p.name):
-            nxt = 1 + max([int(m.group(1)) for f in p.parent.glob("v*.cpp")
-                           for m in [re.fullmatch(r"v(\d+)\.cpp", f.name)] if m] or [0])
-            deny(f"{raw} already exists: write the next version (v{nxt}.cpp) instead of overwriting")
+        if re.fullmatch(r"v\d+\.cpp", p.name):
+            deny(f"{raw}: write build/scratch/<addr>/cand.cpp; `work try` numbers and archives versions itself")
         return
     if tool == "Bash":
         cmd = data.get("command", "")

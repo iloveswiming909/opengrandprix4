@@ -86,9 +86,10 @@ refuses any other `GP4.exe` unless given `--allow-other-exe`.
 ### Matching policy
 
 This is a **behavioural** decompilation, not a byte-matching one. The simulation core is
-hand-written assembly with no compiler output to match, and Visual C++ 6 is not freely
-available, so equivalence is defined per function by differential emulation: bit-exact on
-generated inputs. See [Verifying a function](#verifying-a-function) and
+hand-written assembly with no compiler output to match, and the goal is behaviourally exact,
+readable source that builds a standalone GP4 with a modern compiler (owner decision, 2026-12-08),
+so equivalence is defined per function by differential emulation: bit-exact on generated inputs
+and on game states captured in the running game. See [Verifying a function](#verifying-a-function) and
 [docs/STRATEGY.md](docs/STRATEGY.md) section 3 for what that does and does not prove.
 
 ## How the game is built
@@ -351,8 +352,6 @@ The original tools are listed under [How the game is built](#how-the-game-is-bui
   ```bash
   python -m gp4re ghidra export
   ```
-- **Visual C++ 6** (optional, future): a placeholder for byte matching (T3) is reserved
-  in `config/project.toml` (`[compiler.msvc6]`); nothing uses it yet.
 
 ## Quick start
 
@@ -427,7 +426,6 @@ set out in [docs/STRATEGY.md](docs/STRATEGY.md) section 3 (Acceptance hardening)
 | T0 | build + shape audit | it compiles and touches what the original touches |
 | T1 | differential emulation ([gp4re/emu.py](gp4re/emu.py), Unicorn) | same outputs and memory effects on generated inputs |
 | T2 | in-game hooks ([hook/](hook/)) | the game still runs identically with the reconstruction swapped in |
-| T3 | byte matching with your own Visual C++ 6 (optional, not implemented) | identical machine code |
 
 | State | Meaning |
 |---|---|
@@ -438,8 +436,7 @@ set out in [docs/STRATEGY.md](docs/STRATEGY.md) section 3 (Acceptance hardening)
 | `excluded` | library, compiler or data code; not reconstructed |
 
 Each file carries a reccmp-style `// FUNCTION: GP4 0x...` annotation. Byte matching is
-not a goal. For the compiled-C functions it could be added later if someone supplies
-Visual C++ 6 (T3); it cannot apply to the hand-written assembly core.
+not a goal (dropped 2026-12-08; see [docs/OPTIMISATION-PLAN.md](docs/OPTIMISATION-PLAN.md)).
 
 Calls to functions not yet reconstructed go to their original addresses, so every
 reconstruction runs against the real binary from the start. An example from the core,
