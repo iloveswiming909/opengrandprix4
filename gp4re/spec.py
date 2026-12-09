@@ -129,7 +129,7 @@ def _type(tok: str) -> ArgType:
         m = re.fullmatch(r"n?ptr\[(0x[0-9a-fA-F]+|\d+)\](?:\+(?:0x[0-9a-fA-F]+|\d+))?(?::(.+))?", tok)
         fill = (m.group(2) or "bytes").strip()
         ranged = re.fullmatch(r"(i8|u8|i16|u16|i32|u32|f32|f64)\[([-+0-9.eExXa-fA-F]+)\.\.([-+0-9.eExXa-fA-F]+)\]", fill)
-        valueset = re.fullmatch(r"(i8|u8|i16|u16|i32|u32)\{=?[-+0-9xXa-fA-F, ]+\}", fill)
+        valueset = re.fullmatch(r"(i8|u8|i16|u16|i32|u32|f32|f64)\{=?[-+0-9.xXa-fA-F, ]+\}", fill)
         if ranged or valueset:   # every element of the buffer drawn from this typed range / value set
             _type(fill)   # validates the range or set against the element type
         elif fill.startswith("{") and fill.endswith("}"):   # inline buffer: nested pointers and typed fields
@@ -158,6 +158,15 @@ def _type(tok: str) -> ArgType:
         if stride < 1 or lo > hi or base + hi * stride > 0xFFFFFFFF:
             raise SpecError("rec[base,stride,lo..hi] needs stride >= 1, lo <= hi and a 32-bit range")
         return ArgType("rec", float(lo), float(hi), base=base, stride=stride)
+    m = re.fullmatch(r"(f32|f64)\{(=?)([-+0-9.eExXa-fA-F, ]+)\}", tok)
+    if m:   # a float drawn mostly ({a,b}) or only ({=a,b}) from a value set
+        try:
+            vals = tuple(float(v.strip()) for v in m.group(3).split(",") if v.strip())
+        except ValueError:
+            raise SpecError(f"value set {tok!r}: elements must be decimal floats")
+        if not vals or not all(math.isfinite(v) for v in vals):
+            raise SpecError(f"value set {tok!r} must be nonempty and finite")
+        return ArgType(m.group(1), choices=vals, exclusive=bool(m.group(2)))
     m = re.fullmatch(r"(i8|u8|i16|u16|i32|u32)\{(=?)([-+0-9xXa-fA-F, ]+)\}", tok)
     if m:   # an integer drawn mostly ({a,b}) or only ({=a,b}) from a value set
         bits = INT_TYPES[m.group(1)] * 8
@@ -165,6 +174,8 @@ def _type(tok: str) -> ArgType:
         vals = tuple(int(v.strip(), 0) for v in m.group(3).split(",") if v.strip())
         lower = -(1 << (bits - 1)) if signed else 0
         upper = (1 << (bits - int(signed))) - 1
+        if signed:   # i32{0xfffffff0} is -16: a hex literal in two's complement is accepted
+            vals = tuple(v - (1 << bits) if upper < v < (1 << bits) else v for v in vals)
         if not vals or any(v < lower or v > upper for v in vals):
             raise SpecError(f"value set {tok!r} must be nonempty and fit its type")
         return ArgType(m.group(1), choices=vals, exclusive=bool(m.group(2)))

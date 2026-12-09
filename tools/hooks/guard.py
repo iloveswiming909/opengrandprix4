@@ -113,9 +113,15 @@ def main() -> None:
     cwd = Path(ev.get("cwd") or os.getcwd()).resolve()
     project = Path(os.environ.get("CLAUDE_PROJECT_DIR") or cwd).resolve()
     if tool in ("Write", "Edit", "MultiEdit", "NotebookEdit"):
-        why = check_path(data.get("file_path") or data.get("notebook_path") or "", cwd, project)
+        raw = data.get("file_path") or data.get("notebook_path") or ""
+        why = check_path(raw, cwd, project)
         if why:
             deny(why)
+        # workers write build/scratch/<addr>/cand.cpp; `work try` archives each try as the next vN.cpp
+        # itself (docs/OPTIMISATION-PLAN.md: the laptop saw workers overwrite v1/v2 three times)
+        p = Path(os.path.expanduser(raw.replace("\\", "/")))
+        if re.fullmatch(r"v\d+\.cpp", p.name):
+            deny(f"{raw}: write build/scratch/<addr>/cand.cpp; `work try` numbers and archives versions itself")
         return
     if tool == "Bash":
         cmd = data.get("command", "")

@@ -599,6 +599,8 @@ class CaseGen:
     def scalar(self, t: ArgType):
         r = self.rng
         if t.kind in ("f32", "f64"):
+            if getattr(t, "choices", ()) and (getattr(t, "exclusive", False) or r.randrange(4)):
+                return float(r.choice(t.choices))
             if t.lo is not None:
                 return r.uniform(t.lo, t.hi)
             return r.choice([0.0, 1.0, -1.0, 0.5, r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-1000, 1000),

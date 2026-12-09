@@ -50,6 +50,7 @@ KEPT_SECTIONS = {
               "clock=i32@0x66d814", "step=i32@0x63b830", "stepper=i32@0x7ad8b8", "dtms=i32@0x679b10",
               "dtfrac=u16@0x679b54", "net=u8@0x7ab020", "linkmode=u8@0x7aafd4", "cwnorm=u16@0x6f29a6",
               "car0x=i32@0x66fef0", "car0z=i32@0x66fef4"],
+    "trace": ["; ring=1: flight recorder of hook entries in gp4hook.ring (tools/hook_ring.py)", "ring=0"],
     "marks": ["; virtual key that writes a phase mark (0x78 = F9)", "key=0x78"],
     "measure": ["; probes in gp4hook.log / gp4hook_vm.log; stxt_guard traps any touch of the stxt sections",
                 "integrity=1", "vmmap=1", "threads=1", "stxt_guard=1"],
@@ -113,7 +114,7 @@ def build_hook() -> Path:
     rsp = out / "link.rsp"
     rsp.write_text("\n".join(f'"{msvc.toolpath(o)}"' for o, _ in results) + "\n", encoding="utf-8")
     rc, log = msvc._run(["link", "/nologo", "/DLL", f"/DEF:{REPO / 'hook' / 'src' / 'dinput8.def'}",
-                         "/OPT:NOREF", "/SAFESEH:NO", f"/OUT:{dll}", f"@{msvc.toolpath(rsp)}", "kernel32.lib", "user32.lib"], env, REPO)
+                         "/OPT:NOREF", "/SAFESEH:NO", f"/MAP:{out / 'dinput8.map'}", f"/OUT:{dll}", f"@{msvc.toolpath(rsp)}", "kernel32.lib", "user32.lib"], env, REPO)
     if rc:
         raise SystemExit(f"hook link failed:\n{log[-3000:]}")
     print(f"built {dll}: {len(files)} sources")
@@ -292,8 +293,11 @@ def write_ini(rt: Path, only_runtime: bool, coverage: bool, hooks_on: bool = Tru
     rows = con.execute(f"SELECT l.addr, f.size, l.state FROM ledger l JOIN functions f ON f.addr=l.addr "
                        f"WHERE l.state IN ({','.join('?' * len(states))}) ORDER BY l.addr", states).fetchall()
     cov_starts = [r["addr"] for r in con.execute(
-        "SELECT addr FROM functions WHERE kind='game' AND source IN "
-        "('entry','call','data-ptr','imm-ptr','sweep-call') AND size >= 1 ORDER BY addr")] if coverage else []
+        # excluded rows are left out: they include false starts inside data or padding (0x00504753,
+        # a 'data-ptr' start in a byte table, crashed the game ~10 s in when armed)
+        "SELECT f.addr FROM functions f JOIN ledger l USING(addr) WHERE f.kind='game' AND f.source IN "
+        "('entry','call','data-ptr','imm-ptr','sweep-call') AND f.size >= 1 AND l.state != 'excluded' "
+        "ORDER BY f.addr")] if coverage else []
     cm.add_candidates([r["addr"] for r in rows] + cov_starts)
     lines = ["; written by gp4re runtime install - edit 1/0 to toggle a reconstruction", "[hooks]"]
     listed, hooked, unsafe = 0, set(), []
@@ -314,6 +318,17 @@ def write_ini(rt: Path, only_runtime: bool, coverage: bool, hooks_on: bool = Tru
         listed += 1
         if hooks_on:
             hooked.add(r["addr"])
+    # ecx / edx the original provably never writes: the hook restores them after a C-convention
+    # reconstruction (gp4re/preserve.py; a caller of 0x44d290 reuses ecx across two calls)
+    from .preserve import preserved
+    from .verify import gp4_binary
+    gb = gp4_binary()
+    ends = {r[0]: r[1] for r in con.execute("SELECT addr, end_addr FROM functions")}
+    lines += ["", "[preserve]"]
+    for a in windows:
+        keep = preserved(gb.read, a, ends.get(a, a + 1))
+        if keep:
+            lines.append(f"0x{a:08x}={','.join(sorted(keep))}")
     lines += ["", "[coverage]", f"enabled={1 if coverage else 0}", ""]
     ini = rt / "gp4hook.ini"
     old = _ini_sections(ini.read_text(errors="replace")) if ini.exists() else {}
@@ -339,9 +354,10 @@ def write_ini(rt: Path, only_runtime: bool, coverage: bool, hooks_on: bool = Tru
                 unarmed.append((a, why))
             else:
                 armed.append(a)
-        (rt / "coverage_funcs.txt").write_text(
-            "".join(f"0x{a:08x}\n" for a in armed)
-            + "".join(f"; 0x{a:08x} not armed: {why}\n" for a, why in unarmed))
+        # addresses only: the hook reads this file line by line (an earlier version mixed in long
+        # '; ... not armed' notes, whose fragments it parsed as addresses and crashed on)
+        (rt / "coverage_funcs.txt").write_text("".join(f"0x{a:08x}\n" for a in armed))
+        (rt / "coverage_unarmed.txt").write_text("".join(f"0x{a:08x} not armed: {why}\n" for a, why in unarmed))
     con.close()
     return {"hooks": len(hooked), "listed": listed, "coverage": coverage, "unsafe_hooks": unsafe,
             "unarmed": unarmed, "callsite_problem": site_problem, "decoded": cm.n_insn, "alt": cm.n_alt}
@@ -378,8 +394,8 @@ def callsite_problem(cm: CodeMap, ini: Path, windows: list[int] = (), con: sqlit
     return None
 
 
-def coverage_import(prefix: str) -> None:
-    log = runtime_dir() / "coverage.log"
+def coverage_import(prefix: str, log: Path | None = None) -> None:
+    log = Path(log) if log else runtime_dir() / "coverage.log"
     con = dbm.connect()
     known = {r[0] for r in con.execute("SELECT addr FROM functions")}
     mark, seen = 0, {}
@@ -424,4 +440,4 @@ def main(a) -> None:
         p.unlink(missing_ok=True)
         print("removed", p)
     elif a.action == "coverage-import":
-        coverage_import(a.arg or "trace")
+        coverage_import(a.arg or "trace", os.environ.get("GP4RE_COVERAGE_LOG"))

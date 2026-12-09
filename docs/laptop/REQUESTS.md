@@ -14,3 +14,28 @@ on the laptop waits for it.
 - 2026-12-07 | 0x005ae270 (deferred) | COM model for IKsPropertySet (`com=IKsPropertySet` in gp4re/com_dx.py): slot +0x14 QuerySupport (`ret 0x10`) must write `*support` and sometimes return a negative HRESULT. No accepted stub does both, so block 0x5ae2a8 and the `sete`-taken case stay uncovered. v1.cpp passes lint and build. Evidence: worker d01.
 - 2026-12-07 | 0x005da4d0 (deferred) | COM model: the `IDirect3DVertexBuffer8` fill models a 32- or 64-byte buffer, but this function locks 0x60 bytes. Lock fails even with `comfail=off`, and the original then writes through the unset out pointer (42 of 200 cases fault). Needs a fill option for a minimum buffer length, or an exemption for failed-Lock cases. v2.cpp covers 5/5 blocks. Evidence: worker d02.
 - 2026-12-09 | 0x005b5350, 0x005b4f60 (both accepted) | Fix the accepted comments at the next accept pass: they say "atexit destructor", but both are **static initializers: they run the field-clearing constructors** (owner ruling 2026-12-09). Evidence: 0x005b5350 sets up the FontManager instance 0x00b2ec28 and 0x005b4f60 the ResourceCache instance 0x00b2e5b0 through the constructors that zero their fields; the real atexit destructors are 0x005b5370 and 0x005b4f80 (`include/gp4/types/proposed/FontManager.h`, `ResourceCache.h`; `docs/types/README.md`). Proposed names: `FontManager_StaticInit`, `ResourceCache_StaticInit` (`docs/names/proposed-classes.tsv`).
+
+## Desktop answers (2026-12-07, branch `desktop/ingame-and-wave`)
+
+- **Done: spec parser.** `f32{...}`/`f64{...}` value sets, as scalars, typed buffer fills and inline
+  fields (`{0x10:f32{=0.25,4.0}}`); signed sets take two's-complement hex (`i32{=0xfffffff0}` is -16).
+  `tests/test_spec_valuesets.py`.
+- **Done: spec slips are free.** `work try` no longer counts a failed `spec` gate (spec parse error,
+  bad `emu_skip`) as an attempt, like lint and build failures (`gp4re/work.py`).
+- **Done: guard.** `tools/hooks/guard.py` refuses a `Write` to an existing `build/scratch/<addr>/vN.cpp`
+  and names the next free version (Edit is still allowed).
+- **Done: 0x005bb130 exemption.** Block `0x5bb159` and `0x5bb14e:taken` are in
+  `specs/coverage_exempt.json` (disassembly checked: `xor eax,eax` then `mov [eax],edi`; the same
+  rule as the existing `0x5b9d41` entry). Re-run d01's v3 on the laptop and re-check its `edx = 0`.
+- **Open (oracle design, needs the owner's call): stack-dependent PF/AF and `ecx`** after compiled
+  callees (0x005c2450, 0x005a7740, 0x005aaf70). Possible rule: a `regs` spec option that drops named
+  flags / registers from the comparison when the original leaves them derived from `esp`, proven
+  per case by re-running the original with a shifted stack. Not built yet.
+- **Open: COM models** (`IKsPropertySet` QuerySupport for 0x005ae270; a minimum Lock length for
+  `IDirect3DVertexBuffer8`, 0x005da4d0). Not built yet.
+- **Open: fall-through into excluded starts** (14 R5 functions). Written under the 2026-12-07 R5
+  fence; superseded by the 2026-12-08 split (`docs/OPTIMISATION-PLAN.md`): R5 is the desktop's
+  again, and this pattern goes to the phase 1 boundary reconciliation (C4), with the laptop's
+  `docs/t3/boundaries-r5.json` as evidence. The desktop sees the same pattern outside R5: its
+  worker a01 deferred 0x00509ee0 (tail jump into unregistered 0x004cb7a0) and 0x004f9790 (into
+  0x004fce10).

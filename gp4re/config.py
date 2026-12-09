@@ -13,7 +13,6 @@ DEFAULTS = {
                "max_insns": 20_000_000, "min_block_coverage": 0.90, "min_branch_coverage": 0.70,
                "ni_cases": 6, "lazy_pages": 256, "compare_cases": 120},
     "queue": {"lease_hours": 2, "default_cap": 8},
-    "compiler": {"msvc6": {"dir": "toolchain/msvc6"}},
 }
 
 
