@@ -190,7 +190,7 @@
   }
  },
  "open_actions": {
-  "rows": 1005,
+  "rows": 988,
   "by_scope_action_confidence": {
    "game": {
     "register-second-entry": {
@@ -204,7 +204,7 @@
      "strong": 1
     },
     "absorb-start": {
-     "strong": 20
+     "strong": 3
     },
     "mark-noreturn": {
      "proved": 1
@@ -232,6 +232,8 @@
    "grow-extent": 399,
    "register-second-entry": 284
   },
-  "moot_dropped": {}
+  "moot_dropped": {
+   "absorb-start: behaviour already verified as two functions": 17
+  }
  }
 }
