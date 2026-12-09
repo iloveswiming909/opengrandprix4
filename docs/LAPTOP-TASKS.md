@@ -94,7 +94,7 @@ shared type from L1 would replace. This becomes the work list for the plan's pha
 not byte matching. Do not extend `docs/t3/` or `tools/t3/` for byte matching. `tools/t3/boundaries.py`
 and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
 
-## Status (laptop, updated 2026-12-09, session 8)
+## Status (laptop, updated 2026-12-09, session 9)
 
 - [x] **L0** done 2026-12-08, PR #15. The baseline is method (a), the backup
   `state/backups/gp4re.20261207-191516.split-baseline.sqlite`: the desktop copy, taken before
@@ -126,8 +126,14 @@ and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
   `CGP4CarShadowShader.h` (0x64, 1/1 confirmed); the others lack an accepted non-constructor user.
   The 29-slot family is still not started. States now come from `progress/ledger.txt` (PR #33,
   `tools/laptop_freshness.py`, `docs/laptop/freshness.md`: 77 addresses differ from the frozen copy).
+  Session 9 (#38, types-08): the 29-slot family: `Class_005fa374` + six derived headers (27/27
+  confirmed; names are vtable addresses, no string); 13 derived shader headers under the amended
+  rule (constructor counts; 22/22 confirmed); MultiTexture/Null/Visor need none; WheelShader waits.
+  Next: the 31-slot vtables (0x005fa6b0 ...), then the audit's next clusters (step D, not started).
 - [~] **L2** bulk names: `docs/names/proposed-{gp4pp,r5,classes,strings}.tsv` (67 + 8 + 49 + 39
   rows; session 7 added 22 shader class names). Not done yet: the community tool lists, and class names for the vtables still to come.
+  Session 9 (#37): name files are only generated (`tools/laptop_names_common.py` writes `ident`;
+  class decisions in `docs/names/classes.in.tsv`); `proposed-classes.tsv` now 67 rows.
 - [x] **L3** done 2026-12-09, PR #22: `tools/laptop_starts_scan.py`, `docs/t3/{starts-scan,disagreements}.tsv`,
   `fallthrough-14.md`, 201 upstream-only starts listed. The desktop rules.
   Session 6 (PR #25): holders (seh, cxx-eh, vtable, callback, unknown), missing split into
@@ -139,6 +145,8 @@ and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
   desktop's phase 1 (PR #29) already ruled on 937 of those addresses.
   Session 8 (PR #32): internal labels and indirect-call ends (owner answers (3)); the 14 cases now
   match phase 1; `docs/t3/proposed-actions-open.tsv`: 1,005 unsettled actions, 0 moot.
+  Session 9 (#36): moot absorbs dropped (17; start accepted or accepted-runtime): open list 988;
+  0x004679e7 / 0x00495a66 checked byte by byte (`docs/t3/misdecode-candidates.md`, rows weak, request filed).
 - [x] **L4** done 2026-12-09 (session 6, PR `checkpoint/laptop-audit-01`): `tools/laptop_audit.py`,
   `docs/types/audit.md` (counts, ties, clusters, top 20 candidates for the next headers).
   Next: the 29-slot vtable family (L1), then headers for the audit's top clusters.
