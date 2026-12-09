@@ -94,7 +94,7 @@ shared type from L1 would replace. This becomes the work list for the plan's pha
 not byte matching. Do not extend `docs/t3/` or `tools/t3/` for byte matching. `tools/t3/boundaries.py`
 and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
 
-## Status (laptop, updated 2026-12-09, session 7)
+## Status (laptop, updated 2026-12-09, session 7, resumed)
 
 - [x] **L0** done 2026-12-08, PR #15. The baseline is method (a), the backup
   `state/backups/gp4re.20261207-191516.split-baseline.sqlite`: the desktop copy, taken before
@@ -118,16 +118,26 @@ and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
   the tracer. Session notes: `docs/laptop/SESSION-2026-12-08-2.md`.
   Session 6 (PR #24): owner rulings of 2026-12-09 applied: nested-type chains, static-instance
   size (next original global), `Class_DeletingDestructor`; counts unchanged.
-- [~] **L2** bulk names: `docs/names/proposed-{gp4pp,r5,classes,strings}.tsv` (67 + 8 + 26 + 39
-  rows). Not done yet: the community tool lists, and class names for the vtables still to come.
+  Session 7 (PR #31): `CGP4Shader.h` (base of the 18 renderer shader classes, size 0x60, 10/10
+  confirmed) from audit cluster 2; clusters 1 (Rec20/MenuItem) and 3 (Block) are not one type
+  (`docs/types/README.md`). Layout-only ties are no longer evidence (PR #30). Still next: the
+  29-slot vtable family (not started in session 7).
+- [~] **L2** bulk names: `docs/names/proposed-{gp4pp,r5,classes,strings}.tsv` (67 + 8 + 49 + 39
+  rows; session 7 added 22 shader class names). Not done yet: the community tool lists, and class names for the vtables still to come.
 - [x] **L3** done 2026-12-09, PR #22: `tools/laptop_starts_scan.py`, `docs/t3/{starts-scan,disagreements}.tsv`,
   `fallthrough-14.md`, 201 upstream-only starts listed. The desktop rules.
   Session 6 (PR #25): holders (seh, cxx-eh, vtable, callback, unknown), missing split into
   missing-function / orphan-block / missing-undecided, scope column, `noreturn-candidates.tsv`,
   `upstream-only.tsv`.
+  Session 7 (PR #30): owner answers of 2026-12-09 (2) applied (data lookalikes, EH blocks belong to
+  the parent, eh stubs -> compiler, returning callees -> real fall-through) and
+  `docs/t3/proposed-actions.tsv` (1,953 actions; game 1,600, library 353). Nothing applied. The
+  desktop's phase 1 (PR #29) already ruled on 937 of those addresses.
 - [x] **L4** done 2026-12-09 (session 6, PR `checkpoint/laptop-audit-01`): `tools/laptop_audit.py`,
   `docs/types/audit.md` (counts, ties, clusters, top 20 candidates for the next headers).
   Next: the 29-slot vtable family (L1), then headers for the audit's top clusters.
+  Session 7 (PR #30): clusters match a header only through a traced or class tie; layout-only
+  matches are counted as possible adopters (CarDynamicData: 179 files upper bound, 34 tied).
 
 ## Reporting
 
