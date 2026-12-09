@@ -113,9 +113,18 @@ def main() -> None:
     cwd = Path(ev.get("cwd") or os.getcwd()).resolve()
     project = Path(os.environ.get("CLAUDE_PROJECT_DIR") or cwd).resolve()
     if tool in ("Write", "Edit", "MultiEdit", "NotebookEdit"):
-        why = check_path(data.get("file_path") or data.get("notebook_path") or "", cwd, project)
+        raw = data.get("file_path") or data.get("notebook_path") or ""
+        why = check_path(raw, cwd, project)
         if why:
             deny(why)
+        # a candidate version is never overwritten: `work try` records each vN.cpp by its hash, and
+        # the laptop saw workers Write over an existing v1/v2 three times (docs/laptop/REQUESTS.md)
+        p = Path(os.path.expanduser(raw.replace("\\", "/")))
+        p = (p if p.is_absolute() else cwd / p).resolve()
+        if tool == "Write" and p.exists() and re.fullmatch(r"v\d+\.cpp", p.name):
+            nxt = 1 + max([int(m.group(1)) for f in p.parent.glob("v*.cpp")
+                           for m in [re.fullmatch(r"v(\d+)\.cpp", f.name)] if m] or [0])
+            deny(f"{raw} already exists: write the next version (v{nxt}.cpp) instead of overwriting")
         return
     if tool == "Bash":
         cmd = data.get("command", "")

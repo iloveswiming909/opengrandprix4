@@ -43,6 +43,27 @@ def hx(a: int) -> str:
     return f"0x{a:08x}"
 
 
+# ===================================================================== fence
+def fenced_regions(con) -> list[str]:
+    """Region labels (prefixes) this machine must not touch: meta 'fence', comma-separated
+    (`gp4re goal fence R5-cpp-mixed`). Set on the desktop since the two-machine split, where the
+    laptop owns R5; the laptop's copy of the ledger has no fence."""
+    return [x.strip() for x in (dbm.meta_get(con, "fence") or "").split(",") if x.strip()]
+
+
+def fence_problem(con, lo: int, hi: int | None = None) -> str | None:
+    """Why [lo, hi) may not be touched here, or None. Uses the regions table, so it also covers
+    addresses that are not function starts (globals, types)."""
+    fence = fenced_regions(con)
+    if not fence:
+        return None
+    hi = lo + 1 if hi is None else hi
+    for (label,) in con.execute("SELECT label FROM regions WHERE start < ? AND end_addr > ?", (hi, lo)):
+        if any(label.startswith(f) for f in fence):
+            return f"{lo:#010x} is in fenced region {label} (owned by the other machine; meta 'fence')"
+    return None
+
+
 # ===================================================================== claim
 def claim(con, agent: str, count: int = 1, min_size: int | None = None, max_size: int | None = None,
           track: str | None = None, region: str | None = None, goal: str | None = None,
@@ -66,6 +87,8 @@ def claim(con, agent: str, count: int = 1, min_size: int | None = None, max_size
         where.append("(',' || f.tags || ',') LIKE :tag"); p["tag"] = f"%,{tag},%"
     if goal and addr is None:
         where.append("l.addr IN (SELECT addr FROM goals WHERE goal=:goal)"); p["goal"] = goal
+    for k, f in enumerate(fenced_regions(con)):   # applies to --addr claims too
+        where.append(f"COALESCE(f.region, '') NOT LIKE :fence{k}"); p[f"fence{k}"] = f + "%"
     sql = f"""
       SELECT l.addr,
         (SELECT COUNT(*) FROM edges e JOIN ledger c ON c.addr=e.dst
@@ -279,8 +302,9 @@ def try_candidate(con, addr: int, file: str, agent: str, cap: int, record: bool 
     replay = verify._REPLAY_OVERRIDE             # the CLI's --replay sessions, recorded with the attempt
     fp = verify.fingerprint(cand, replay=replay)  # taken before the run: what this verdict is about
     res = verify.run(addr, candidate=cand, agent=agent)
-    # lint (annotation/spec syntax) and build failures are mechanical: they do not use up the cap
-    counted = not any(g["gate"] in ("lint", "build") and g["status"] == "fail" for g in res["gates"])
+    # lint (annotation/spec syntax), build and spec-parse failures are mechanical: they do not use
+    # up the cap (prompts/worker.md promises spec slips are free; the laptop saw them counted)
+    counted = not any(g["gate"] in ("lint", "build", "spec") and g["status"] == "fail" for g in res["gates"])
     res["why"] = _why(res)
     if record:
         n_prev = con.execute("SELECT COUNT(*) FROM attempts WHERE addr=? AND verdict!='build-failed'", (addr,)).fetchone()[0]
@@ -307,6 +331,9 @@ def try_candidate(con, addr: int, file: str, agent: str, cap: int, record: bool 
 def accept(con, addr: int, file: str, agent: str) -> dict:
     """Commit a passing candidate. A passing try of these exact bytes whose fingerprint (gates,
     headers, runtime, specs, config) still matches is reused; anything else is verified again."""
+    fp_ = fence_problem(con, addr)
+    if fp_:
+        return {"accepted": False, "addr": f"0x{addr:08x}", "overall": "refused", "why": fp_}
     cand = _cand_path(addr, file)
     if not cand.exists():
         return {"accepted": False, "overall": "error", "why": f"{file} does not exist"}
@@ -334,6 +361,9 @@ def accept(con, addr: int, file: str, agent: str) -> dict:
 def commit(con, addr: int, cand: Path, res: dict, agent: str) -> dict:
     """Write src/ and the ledger for a verified pass (res: a passing verify.run result, or a reused
     one carrying 'brief'). The whole set must still link with the new source in it."""
+    fp_ = fence_problem(con, addr)
+    if fp_:
+        return {"accepted": False, "addr": f"0x{addr:08x}", "overall": "refused", "gates": [], "why": fp_}
     veto = replay_veto(con, addr, cand, res)
     if veto:
         return {"accepted": False, "addr": f"0x{addr:08x}", "overall": "refused", "gates": [], "why": veto}
@@ -518,6 +548,9 @@ def _propose_name(con, addr, name, typ, agent, evidence, kind="func"):
 
 
 def name(con, addr, nm, typ, agent, evidence, kind, force=False):
+    fp_ = fence_problem(con, addr)
+    if fp_:
+        return f"refused: {fp_}"
     with dbm.tx(con):
         if force:
             con.execute("INSERT OR REPLACE INTO names VALUES(?,?,?,?,?,?,?,?)",

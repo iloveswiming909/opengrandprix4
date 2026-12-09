@@ -240,6 +240,9 @@ def _ranges(spec: str):
 def cmd_exclude(a, include=False):
     con = dbm.connect()
     lo, hi = _ranges(a.target)
+    fp_ = work.fence_problem(con, lo, hi)
+    if fp_:
+        sys.exit(f"refused: {fp_}")
     with dbm.tx(con):
         if include:
             n = con.execute("UPDATE ledger SET state='todo', why=NULL, updated=? WHERE addr>=? AND addr<? "
@@ -301,6 +304,7 @@ def cmd_goal(a):
         for r in con.execute("SELECT goal, COUNT(*) n FROM goals GROUP BY goal"):
             print(f"{r['goal']}: {r['n']} functions")
         print("active:", dbm.meta_get(con, "active_goal"))
+        print("fenced regions:", work.fenced_regions(con) or "none")
     elif a.action == "set":
         with dbm.tx(con):
             dbm.meta_set(con, "active_goal", a.name)
@@ -313,6 +317,10 @@ def cmd_goal(a):
         print(f"goal {a.name}: {work.goal_closure(con, a.name, parse_addr(a.arg), a.depth)} functions")
     elif a.action == "import":
         print(f"goal {a.name}: +{work.goal_import(con, a.name, Path(a.arg))} functions from {a.arg}")
+    elif a.action == "fence":
+        with dbm.tx(con):
+            dbm.meta_set(con, "fence", a.name or None)
+        print("fenced regions:", work.fenced_regions(con) or "none")
     elif a.action == "region":
         with dbm.tx(con):
             n = con.execute("INSERT OR IGNORE INTO goals SELECT ?, addr FROM functions WHERE region LIKE ? "
@@ -470,7 +478,7 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("names", help="(lead) naming pass"); s.add_argument("action", choices=["conflicts", "list"])
     s.set_defaults(fn=cmd_names)
     s = sub.add_parser("goal", help="(lead) scope the queue")
-    s.add_argument("action", choices=["list", "set", "clear", "closure", "import", "region"])
+    s.add_argument("action", choices=["list", "set", "clear", "closure", "import", "region", "fence"])
     s.add_argument("name", nargs="?"); s.add_argument("arg", nargs="?"); s.add_argument("--depth", type=int, default=6)
     s.set_defaults(fn=cmd_goal)
     s = sub.add_parser("asm"); s.add_argument("addr"); s.set_defaults(fn=cmd_asm)
