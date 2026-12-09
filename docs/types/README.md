@@ -12,7 +12,12 @@ assert). Until then, `tools/laptop_check_layout.py` recomputes every offset from
 
 R5 classes (hand-written from `tools/laptop_class_scan.py`; `tools/laptop_class_status.py` re-derives
 their status words. A field is "confirmed" when an accepted method tied to the class (vtable slot,
-constructor, ecx = static instance) uses it with that width; a declaration alone makes it "declared"):
+constructor, ecx = static instance) uses it with that width; a declaration alone makes it "declared".
+Rulings of 2026-12-09: a `GP4_GLOBAL` at static instance + k is tied only if k is below the instance's
+size evidence, the next global the original references (FontManager 0x10, ResourceCache 0x218; the
+ResourceCache scan used to pick up +0x25c and +0x674, which belong to other objects). A nested type's
+field (FontNode, ResourceRecord) is confirmed only with its chain shown: a tied method that loads the
+base from a confirmed parent field (`chain: <method> loads Parent.field`); otherwise probable at most):
 
 | Class | Header | Size (evidence) | Ties | Fields c/p/decl/prov | Methods (accepted / all) |
 |---|---|---|---|---|---|

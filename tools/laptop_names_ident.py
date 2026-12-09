@@ -4,7 +4,10 @@
 `name` stays in the readable `Class::Method` form; `ident` is the ledger and C-symbol form
 `Class_Method`. Plain functions and globals carry the same value in both columns.
 Constructors (`Class::Class`) become `Class_Constructor`, destructors (`Class::~Class`)
-`Class_Destructor` (the ledger has no precedent for either yet). A name already in ledger form
+`Class_Destructor` (the ledger has no precedent for either yet), and the vtable slot that runs
+the destructor body and then frees the object (MSVC's ``Class::`scalar deleting destructor'``,
+e.g. CAAudioDriverDX8EAX slot 6, 0x005ac880) `Class_DeletingDestructor` (owner ruling
+2026-12-09). A name already in ledger form
 whose prefix is a class named elsewhere in these files (`Class::...`) gets its `Class::Method`
 form back in `name`.
 
@@ -29,7 +32,9 @@ def ident(name: str) -> str:
         return name
     cls, _, meth = name.rpartition("::")
     cls_id = cls.replace("::", "_")
-    if meth == cls.rpartition("::")[2]:
+    if "deleting destructor" in meth:
+        meth = "DeletingDestructor"
+    elif meth == cls.rpartition("::")[2]:
         meth = "Constructor"
     elif meth.startswith("~"):
         meth = "Destructor"

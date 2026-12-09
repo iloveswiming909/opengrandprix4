@@ -15,7 +15,7 @@
 // Evidence: tools/laptop_class_scan.py FontManager --instance 0x00b2ec28 (build/types/classes/).
 // Status words (evidence rule of 2026-12-09, re-derived by tools/laptop_class_status.py):
 //   confirmed = used (r/w/a) with this width by an accepted method tied to the class (ecx = 0x00b2ec28, or the static
-//   instance itself; FontNode fields: a node loaded from the font list inside such a method);
+//   instance + k for k < 0x10, the next global 0x00b2ec38 (ruling 2026-12-09); FontNode fields: a node loaded from the font list inside such a method);
 //   probable = used, but the base is neither traced nor tied; declared = declared at this offset
 //   by a per-file struct and never used (a declaration is not a use); partial = used only with
 //   another width; provisional = no accepted use (disassembly, specs/ or community source only).
@@ -39,7 +39,7 @@ struct FontNode {
     uint8_t pad_000[0x2148c];      // unknown (glyph data; not yet read by accepted code)
     IDirect3DTexture8* texture;    // 0x2148c provisional | from 0x005b96d0's GP4_IMPL layout (com=IDirect3DTexture8); released by 0x005cc2e0 (todo)
     uint8_t pad_21490[0x84];       // unknown
-    FontNode* next;                // 0x21514 confirmed: 0x005b96d0 (rw, decl Next21514) | list link
+    FontNode* next;                // 0x21514 confirmed: 0x005b96d0 (rw, decl Next21514); chain: 0x005b96d0 loads FontManager.fonts (0x000, confirmed) | list link
 };
 
 // SIZE 0x10
