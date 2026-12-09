@@ -41,6 +41,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 from gp4re.binary import Binary  # noqa: E402
 from gp4re.paths import find_exe  # noqa: E402
+from laptop_freshness import states_now, exported_src, LABEL_NOW, LABEL_FROZEN  # noqa: E402
 import laptop_field_usage as fu  # noqa: E402
 
 LEDGER = ROOT / "state/backups/gp4re.20261208-laptop-frozen.sqlite"
@@ -56,8 +57,9 @@ class Scan:
         self.funcs = sorted(db.execute("select addr, end_addr from functions"))
         self.starts = [a for a, _ in self.funcs]
         self.ext = dict(self.funcs)
-        self.state = dict(db.execute("select addr, state from ledger"))
-        self.src = dict(db.execute("select addr, src from ledger where src is not null"))
+        # states and sources per progress/ledger.txt; extents, edges and names: frozen ledger, 2026-12-08
+        self.state = states_now(dict(db.execute("select addr, state from ledger")))
+        self.src = {**dict(db.execute("select addr, src from ledger where src is not null")), **exported_src()}
         self.name = dict(db.execute("select addr, name from names"))
         self.callers = collections.defaultdict(set)
         for s, d in db.execute("select src, dst from edges"):
@@ -223,6 +225,7 @@ def main():
         out["outside_instance"] = {k: sorted(set(v)) for k, v in sorted(outside.items())}
     OUTDIR.mkdir(parents=True, exist_ok=True)
     path = OUTDIR / f"{a.name}.json"
+    out["sources"] = {"state": LABEL_NOW, "extents_edges_names": LABEL_FROZEN}
     path.write_text(json.dumps(out, indent=1) + "\n")
     st = collections.Counter((v["state"] or "?") for v in out["methods"].values())
     print(f"{path.relative_to(ROOT)}: {len(methods)} methods ({dict(st)}), {len(slots)} slots, "

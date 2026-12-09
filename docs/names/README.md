@@ -1,5 +1,9 @@
 # Name proposals (laptop, C9)
 
+The ledger states quoted in the `evidence` columns (accepted, todo, ...) are state per progress/ledger.txt @ c4c3b27
+(updated in place in session 8; `tools/laptop_freshness.py`). Function starts, names, strings and globals the
+tools read come from the frozen ledger, 2026-12-08.
+
 These are proposals for the desktop's naming pass. Nothing here is in the ledger: the laptop's
 ledger is frozen. Every row has evidence (AGENTS.md rule 8). Columns: `address  name  ident
 kind  evidence  confidence`.

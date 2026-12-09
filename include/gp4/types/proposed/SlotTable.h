@@ -1,4 +1,6 @@
 // SlotTable: proposed shared type (laptop draft, not yet compiled; see docs/types/README.md).
+// Function states (accepted, todo, ...): state per progress/ledger.txt @ c4c3b27. Extents, callers, allocation
+// sites and vtable slots: frozen ledger, 2026-12-08.
 // A fixed-capacity table of (dword value, 16-bit tag) pairs in two parallel heap arrays, with
 // a used count. R5 base class: vtable 0x005f9a10, constructor 0x005a7ab0, destructor body
 // 0x005a7b40, scalar deleting destructor 0x005a7b20 (slot 11). Derived classes keep the layout

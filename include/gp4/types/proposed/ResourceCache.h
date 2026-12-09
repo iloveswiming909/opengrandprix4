@@ -1,4 +1,6 @@
 // ResourceCache: proposed shared type (laptop draft, not yet compiled; see docs/types/README.md).
+// Function states (accepted, todo, ...): state per progress/ledger.txt @ c4c3b27. Extents, callers, allocation
+// sites and vtable slots: frozen ledger, 2026-12-08.
 // The static instance at 0x00b2e5b0: a linked list of blocks (+4, with a cursor at +8), a
 // 0x200-byte flag table (+0xc), and a 1-based record table (+0x210, stride 0x2c). No vtable.
 //   static init      0x005b4f60 accepted: `mov ecx, 0xb2e5b0; jmp 0x5b7d80` (its comment calls it an

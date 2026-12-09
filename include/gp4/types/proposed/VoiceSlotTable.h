@@ -1,4 +1,6 @@
 // VoiceSlotTable: proposed shared type (laptop draft, not yet compiled; see docs/types/README.md).
+// Function states (accepted, todo, ...): state per progress/ledger.txt @ c4c3b27. Extents, callers, allocation
+// sites and vtable slots: frozen ledger, 2026-12-08.
 // The class behind vtable 0x005f9c4c: a SlotTable (SlotTable.h) whose only override is the
 // destructor. It adds no fields.
 //   constructor          0x005ac700 accepted: runs the SlotTable constructor 0x005a7ab0(capacity),
