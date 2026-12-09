@@ -82,7 +82,7 @@ every touched byte must match, bit-exact by default).
 | T0 | build + shape audit | it compiles and touches what the original touches |
 | T1 | differential emulation (`gp4re/emu.py`) | same outputs and memory effects on generated inputs |
 | T2 | in-game hooks (`hook/`, `gp4re runtime`) | the game still runs identically with the reconstruction swapped in; coverage + telemetry |
-| T3 | (optional) byte matching with the original Visual C++ 6 toolchain, if the user supplies it | identical machine code for compiled C/C++ |
+| T3 | dropped (owner decision, 2026-12-08): byte matching is not a goal; see `docs/OPTIMISATION-PLAN.md` | - |
 
 ## Rules that survive compaction
 

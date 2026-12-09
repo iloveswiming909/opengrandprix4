@@ -1,0 +1,214 @@
+#!/usr/bin/env python3
+"""Collect the evidence for one R5 class (read-only: GP4.exe, the frozen ledger, accepted sources).
+
+Given a static instance (--instance) and/or a vtable (--vtable), it lists:
+
+  * methods: functions called with ecx = the instance (`mov ecx, inst` then `call`/`jmp` within
+    8 instructions, ecx untouched), with the call site; and the vtable's slots (read from the
+    image until a word is not a function start);
+  * constructors: functions that store the vtable (`mov dword ptr [reg], vt`); for each, the
+    `push N; call X` allocation in its callers just before the constructor call (size N);
+  * fields: every GP4_FIELD/struct-member row of build/types/field-usage.tsv in those methods
+    whose base is `this`/`self`/ecx-derived, or a GP4_GLOBAL at instance + k;
+  * the ledger state and name of every function involved.
+
+It prints a short summary and writes the full JSON to build/types/classes/<name>.json, which the
+hand-written header in include/gp4/types/proposed/ cites.
+
+    python tools/laptop_class_scan.py FontManager --instance 0x00b2ec28
+    python tools/laptop_class_scan.py VoiceManager --vtable 0x005f9c4c
+"""
+from __future__ import annotations
+
+import argparse
+import bisect
+import collections
+import csv
+import json
+import pathlib
+import re
+import sqlite3
+import struct
+import sys
+
+import capstone
+from capstone import x86
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tools"))
+from gp4re.binary import Binary  # noqa: E402
+from gp4re.paths import find_exe  # noqa: E402
+import laptop_field_usage as fu  # noqa: E402
+
+LEDGER = ROOT / "state/backups/gp4re.20261208-laptop-frozen.sqlite"
+OUTDIR = ROOT / "build/types/classes"
+SELF = re.compile(r"__(?:fastcall|thiscall)\s+\w+\(\s*(?:const\s+)?(\w+)\s*\*\s*\w+")
+THIS = re.compile(r"\b(this|self|obj|object|ecx|r->ecx|c\.ecx)\b")
+
+
+class Scan:
+    def __init__(self):
+        self.bin = Binary.load(find_exe())
+        db = sqlite3.connect(f"file:{LEDGER}?mode=ro", uri=True)
+        self.funcs = sorted(db.execute("select addr, end_addr from functions"))
+        self.starts = [a for a, _ in self.funcs]
+        self.ext = dict(self.funcs)
+        self.state = dict(db.execute("select addr, state from ledger"))
+        self.src = dict(db.execute("select addr, src from ledger where src is not null"))
+        self.name = dict(db.execute("select addr, name from names"))
+        self.callers = collections.defaultdict(set)
+        for s, d in db.execute("select src, dst from edges"):
+            self.callers[d].add(s)
+        self.md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+        self.md.detail = True
+        self.code = [(s.va, self.bin.read(s.va, min(s.vsize, s.raw_size))) for s in self.bin.code_sections()]
+        self._ins = {}
+
+    def func_of(self, a):
+        i = bisect.bisect_right(self.starts, a) - 1
+        return self.funcs[i][0] if i >= 0 and a < self.funcs[i][1] else None
+
+    def insns(self, f):
+        if f not in self._ins:
+            end = self.ext.get(f, f)
+            self._ins[f] = list(self.md.disasm(self.bin.read(f, max(0, end - f)), f))
+        return self._ins[f]
+
+    def info(self, f):
+        return {"addr": f"0x{f:08x}", "state": self.state.get(f), "name": self.name.get(f),
+                "src": self.src.get(f)}
+
+    def imm_refs(self, value):
+        """(function, instruction index) of every instruction with `value` as an operand."""
+        pat = struct.pack("<I", value)
+        out = set()
+        for base, data in self.code:
+            i = data.find(pat)
+            while i >= 0:
+                f = self.func_of(base + i)
+                if f is not None:
+                    for k, ins in enumerate(self.insns(f)):
+                        if ins.address <= base + i < ins.address + ins.size:
+                            out.add((f, k))
+                            break
+                i = data.find(pat, i + 1)
+        return sorted(out)
+
+    def methods_of_instance(self, inst):
+        out = collections.defaultdict(list)
+        for f, k in self.imm_refs(inst):
+            L = self.insns(f)
+            ins = L[k]
+            if not (ins.mnemonic == "mov" and ins.op_str.startswith("ecx,")):
+                continue
+            for j in range(k + 1, min(k + 9, len(L))):
+                n = L[j]
+                if n.mnemonic in ("call", "jmp") and n.operands[0].type == x86.X86_OP_IMM:
+                    out[n.operands[0].imm].append(f"0x{n.address:08x} in 0x{f:08x}")
+                    break
+                if "ecx" in n.op_str.split(",")[0] or n.mnemonic in ("ret", "call", "jmp"):
+                    break
+        return out
+
+    def vtable_slots(self, vt):
+        slots = []
+        a = vt
+        while True:
+            try:
+                w = self.bin.u32(a)
+            except Exception:  # noqa: BLE001
+                break
+            if w not in self.ext or (a != vt and self.imm_refs(a)):
+                break  # not code, or the start of the next vtable (an address code refers to)
+            slots.append(w)
+            a += 4
+        return slots
+
+    def constructors(self, vt):
+        ctors = {}
+        for f, k in self.imm_refs(vt):
+            ins = self.insns(f)[k]
+            if ins.mnemonic == "mov" and ins.operands[0].type == x86.X86_OP_MEM and ins.operands[0].mem.disp == 0:
+                allocs = []
+                for c in sorted(self.callers.get(f, ())):
+                    L = self.insns(c)
+                    for j, n in enumerate(L):
+                        if n.mnemonic == "call" and n.operands[0].type == x86.X86_OP_IMM and n.operands[0].imm == f:
+                            for b in range(j - 1, max(-1, j - 14), -1):
+                                p = L[b]
+                                if p.mnemonic == "call" and b > 0 and L[b - 1].mnemonic == "push" \
+                                        and L[b - 1].operands[0].type == x86.X86_OP_IMM:
+                                    allocs.append({"caller": f"0x{c:08x}", "site": f"0x{p.address:08x}",
+                                                   "alloc": f"0x{p.operands[0].imm:08x}" if p.operands[0].type == x86.X86_OP_IMM else p.op_str,
+                                                   "size": f"0x{L[b - 1].operands[0].imm:x}"})
+                                    break
+                ctors[f] = {"store": f"0x{ins.address:08x} {ins.mnemonic} {ins.op_str}", "allocs": allocs}
+        return ctors
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("name")
+    ap.add_argument("--instance", type=lambda x: int(x, 0))
+    ap.add_argument("--vtable", type=lambda x: int(x, 0))
+    ap.add_argument("--method", action="append", default=[], type=lambda x: int(x, 0),
+                    help="extra methods known from elsewhere")
+    a = ap.parse_args()
+    s = Scan()
+    out = {"name": a.name, "instance": a.instance and f"0x{a.instance:08x}", "vtable": a.vtable and f"0x{a.vtable:08x}"}
+    methods = collections.defaultdict(list)
+    if a.instance:
+        for m, sites in s.methods_of_instance(a.instance).items():
+            methods[m] += [f"ecx=instance at {x}" for x in sites]
+    slots = []
+    if a.vtable:
+        slots = s.vtable_slots(a.vtable)
+        for i, m in enumerate(slots):
+            methods[m].append(f"vtable slot {i} (+0x{4 * i:x})")
+        out["ctors"] = {f"0x{f:08x}": dict(v, **s.info(f)) for f, v in s.constructors(a.vtable).items()}
+        for f in s.constructors(a.vtable):
+            methods[f].append("stores the vtable")
+    for m in a.method:
+        methods[m].append("given")
+    out["slots"] = [dict(s.info(m), slot=i) for i, m in enumerate(slots)]
+    out["methods"] = {f"0x{m:08x}": dict(s.info(m), why=w) for m, w in sorted(methods.items())}
+
+    want = {f"0x{m:08x}" for m in methods}
+    # the per-file struct each method declares for its `this` (first parameter)
+    self_struct = {}
+    for m in methods:
+        src = s.src.get(m)
+        if src and (ROOT / src).exists():
+            sm = SELF.search((ROOT / src).read_text())
+            if sm:
+                self_struct[f"0x{m:08x}"] = sm.group(1)
+    fields = collections.defaultdict(list)
+    with open(fu.OUT, newline="") as fh:
+        for r in csv.DictReader(fh, delimiter="\t"):
+            if r["rw"] == "decl":
+                if self_struct.get(r["addr"]) == r["struct"] and re.fullmatch(r"0x[0-9a-fA-F]+", r["offset"]) \
+                        and not (re.fullmatch(r"Unknown[0-9A-Fa-f]*", r["base"]) and "[" in r["ctype"]):
+                    fields[int(r["offset"], 16)].append(f"{r['ctype']} decl {r['base']} {r['addr']}")
+                continue
+            off = None
+            if r["addr"] in want and r["base"] not in ("GLOBAL", "ARRAY") and \
+                    (THIS.search(r["base"]) or THIS.search(r["base_origin"])) and re.fullmatch(r"0x[0-9a-fA-F]+", r["offset"]):
+                off = int(r["offset"], 16)
+            elif a.instance and r["base"] == "GLOBAL" and re.fullmatch(r"0x[0-9a-fA-F]+", r["offset"]):
+                g = int(r["offset"], 16)
+                if a.instance <= g < a.instance + 0x1000:
+                    off = g - a.instance
+            if off is not None:
+                fields[off].append(f"{r['ctype']} {r['rw']} {r['addr']}")
+    out["fields"] = {f"0x{o:x}": sorted(set(v)) for o, v in sorted(fields.items())}
+    OUTDIR.mkdir(parents=True, exist_ok=True)
+    path = OUTDIR / f"{a.name}.json"
+    path.write_text(json.dumps(out, indent=1) + "\n")
+    st = collections.Counter((v["state"] or "?") for v in out["methods"].values())
+    print(f"{path.relative_to(ROOT)}: {len(methods)} methods ({dict(st)}), {len(slots)} slots, "
+          f"{len(out.get('ctors', {}))} ctors, {len(fields)} field offsets")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

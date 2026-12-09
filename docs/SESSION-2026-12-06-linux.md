@@ -443,3 +443,169 @@ analysis change). Each change is logged as a `lead_decision` event with its note
 Ledger after: 5,700 accepted, 307 accepted-runtime, 119 deferred, 2,394 todo (42 new starts),
 4,257 excluded; 32.31% (the new starts' bytes are still also counted in their absorbing callers'
 sizes, since extents were not rewritten).
+
+---
+
+# Follow-up 3 on the Windows PC (2026-12-07 evening, recovered 2026-12-09, branch `desktop/m2-recovery`)
+
+The desktop session of 2026-12-07 evening (prompt at 19:14 UTC, last action 23:03 UTC) ran out of
+tokens before its step 6. Its work exists only on this PC: branch `desktop/ingame-and-wave`, never
+pushed (11 commits of its own plus 2 merges of `origin/main`), an uncommitted session doc
+`docs/SESSION-2026-12-07-desktop.md` (sections 1-4), 23 untracked accepted sources, and the
+ledger. This section records what it did, from the repo, the ledger (read-only), the files on disk
+and the session transcript. Nothing was fixed or redone for this record. "Inferred" marks what the
+evidence does not show directly.
+
+## State found (2026-12-09)
+
+- **Git.** Current branch `desktop/ingame-and-wave`, no upstream, no stash. Commits not on any
+  remote: `47e37a4` fence; `3d31bb0` coverage list; `36d043f` no excluded starts; `84c6ac6`
+  `GP4RE_COVERAGE_LOG`; `5dd73f1` fault log; `b6a48f4` stack-argument adapter + `hook_bisect.py`
+  / `hook_map.py`; `6ef63c9` trace + stack guarantee; `83e75ff` flight recorder; `a44cdac` adapter
+  copies the arguments; `f445f0e` ecx/edx preserve; `a3b425e` answers to the laptop requests; merges
+  `0b6bbf4` and `0cc2c05` of `origin/main`. `origin/main` has moved 8 commits since (PRs #14-#16:
+  the optimisation-plan split, the R5 handover export, laptop types 01). Untracked:
+  `docs/SESSION-2026-12-07-desktop.md` and 23 sources under `src/gp4/c/`.
+- **Ledger** (`gp4re status`): accepted 5,723, accepted-runtime 307, deferred 135, excluded 4,257,
+  todo 2,355; 32.345%. Against Follow-up 2's end state: +23 accepted, +16 deferred, -39 todo.
+  `meta`: `fence = R5-cpp-mixed`, `active_goal = race`.
+- **Goals** (`gp4re goal list`): `desk` 8,094; `race` 3,604; `race-mark0` 703; `race-mark1` 2,366;
+  `race-mark2` 197; `race-mark3` 338. Active: **`race`**, not `desk`.
+- **Event log since the last committed `progress/ledger.txt`** (`d71cbd4`, 2026-10-23). The log
+  starts at the 2026-12-06 seed (8,206 `seed` events), so nothing older is in it. 2026-12-06: 32
+  accept, 81 add_start, 1 requeue. 2026-12-07: 27 accept, 18 defer, 42 add_start, 1 requeue, 6
+  lead_decision, 120 tail_edge, 1,794 stale_edge, 1 goal_create, 859 goal_remove. Of 2026-12-07's,
+  this session's (after 18:00 UTC): the 859 `goal_remove`, the `goal_create` of `race`, 31
+  claim/release pairs by `twin`, and 23 accept + 18 defer by workers a01-a05 (step 5). The rest
+  belong to Follow-up 2.
+- **Backups** (`state/backups/`), this session's: `gp4re.20261207-191516.split-baseline.sqlite`
+  (the copy handed to the laptop) and `gp4re.20261207-202726.before-race-r5-removal.sqlite`. None
+  before `goal create race` / `goal set race`, or before the worker wave.
+- **Captures imported:** `build/captures/t1r1` (870 MB, 21:47) and `build/captures/t1r2` (381 MB,
+  22:25). `runtime/GP4/captures/` is empty: the duplicate copies were removed after import.
+- **`runtime/GP4/`** (gitignored): `dinput8.dll` built 21:37 (the hook with every fix above);
+  `gp4hook.ini` (22:08) has all 5,747 `[hooks]` entries **off**, a `[preserve]` section, `[trace]
+  ring=0`, `[snapshot] session=t1r2 first=600 every=150 max=60 heap_every=600` and 10
+  `[snapshot_sites]` for t1r2. Logs kept in `runtime/GP4/testlogs/` (`gp4hook.t2-pass.log`,
+  `gp4hook.t1r1.log`, `gp4hook.t1r2.log`, the bisect and crash runs). `telemetry.csv` has 9,636
+  rows from t1r2 (hooks off, so the tap ran).
+- **`build/regress-win/`:** nothing new. The newest files (`combined.jsonl`, `rerun.*`, 18:29) are
+  Follow-up 2's.
+- Other build output of this session: `build/coverage/` (raw and remapped coverage logs, the
+  all-hooks ini, ring copies), `build/t1r/` and `build/t1r2/` (verify JSONs), `build/hook/`.
+- C: has 8.6 GB free.
+
+## Step by step
+
+### 1. Baseline for the laptop, then fence: done
+
+The split-baseline backup (19:15) exists; the owner confirmed the copy in the session. `47e37a4`
+adds the fence (`gp4re/work.py` `fence_problem`, `tests/test_fence.py`); `meta fence =
+R5-cpp-mixed`. Goal `desk` (R1+R2+R3, 8,094 functions) exists and was set active, but it was
+replaced as active goal by `race` in step 5. `desk` has no `goal_create` event: `goal region`
+does not log one (inferred from the event counts).
+
+### 2. M2 coverage: done
+
+Two hook bugs blocked coverage launches and were fixed (`3d31bb0`, `36d043f`; details in
+`docs/SESSION-2026-12-07-desktop.md` section 2). GP4 needs a mounted CD-ROM drive to start. The
+owner's second play session gave all five F9 marks; raw mark 3 was taken as the menu mark (marks
+1-3 all fell within 13 s of launch), remapped into `build/coverage/race-session2.log`, and imported
+with `GP4RE_COVERAGE_LOG` (`84c6ac6`). 859 R5 members were removed after the backup, one
+`goal_remove` event each. Sizes after removal (functions / to do or deferred at the time):
+race-mark0 703 / 166, race-mark1 2,366 / 648, race-mark2 197 / 11, race-mark3 338 / 107.
+
+### 3. T2 in game: done
+
+With all accepted hooks on, the game died at "Drive", at "OK" and at the fade to loading. All
+three were the hook calling reconstructions differently from the original, not wrong
+reconstructions: regs routines with stack arguments (`b6a48f4`), the adapter frame overlapping
+its own saved state (`a44cdac`), and callers relying on ecx/edx that the original never writes
+(`f445f0e`, `gp4re/preserve.py`, 465 hooks restore them). Diagnosis tools: fault log, map
+lookup, hook bisection, flight recorder (`5dd73f1`, `6ef63c9`, `83e75ff`).
+`testlogs/gp4hook.t2-pass.log`: "5746 hooks installed, 1 listed off ... 465 keep ecx/edx", detach
+`faults=0`. The owner went through menus, Drive, OK, loading, one lap and quit. Limits:
+`FUN_00531f9c` stayed off and was not retried after the fixes; telemetry recorded nothing with
+hooks on, because the tap at `0x0040f960` lies inside the hooked `FUN_0040f943`. So T2 shows
+"plays end to end", not numeric equality. **Gate gap** found: the emulator gate compares only
+ebx/esi/edi/ebp for C conventions, not the ecx/edx that callers rely on. No states were changed.
+
+### 4. Captures for T1r: done, but settled only 4 functions
+
+`t1r1` (hooks off, 3-lap race, 9,972 steps, 910 step snapshots plus one site per function) and
+`t1r2` (heap capture on, 9,636 steps) were recorded and imported. Both logs show handled faults
+in the hook's own snapshot writer (eip `0x66897620`, in the DLL; 21 and 165 lines matching
+"fault") and a clean detach. `gp4re verify --replay` (records nothing):
+- t1r1: `0x0041d645`, `0x0042e6fc`, `0x004346f5` pass 20/20 and `0x00418138` 18/20 (2 invalid);
+  all four were failing before.
+- t1r1+t1r2 on the 11 left: none promoted, **no replay mismatched**. `0x004362cd` is invalid on
+  all 940 replays (most of them unmapped reads around `0x0df7xxxx` at eip `0x0050d02a`, one large
+  heap block the snapshots miss); `0x00435b61` passes 45 of 954, the rest invalid the same way;
+  `0x0055176b` is invalid on all 23 (unmapped reads, 2 `GetAsyncKeyState`); `0x0040f943` passes
+  21 of 23 (2 timeouts) and stays coverage-inconclusive; the 7 once-per-session functions have 2
+  captures each, not enough for body coverage.
+- Not captured: `0x0040dd18` (no direct call site); `0x00424d65` (its site did not run).
+No ledger states changed: these functions were already accepted.
+
+### 5. Smoke-test wave: done, but not as specified, and with ledger changes
+
+`race-mark0` had only 6 head-band (48 bytes or less) functions, so the session created goal
+`race` = race-mark0..3 minus R5 (3,604 functions; `goal_create` event, note "head-band trial
+needs 40 functions; race-mark0 has 6") and **set it active instead of `race-mark0` or `desk`**.
+The user was told of neither change: the session ran out before its report. `tools/twin_retry.py
+--try` first: 31 claimed (31 claim/release events by `twin`, attempts recorded), 0 accepted, 19
+skipped. Then 4 workers (a01, a02 on Haiku with CAP=3; a03, a04 on Sonnet with CAP=5), each with
+N=10, plus a Sonnet refill a05 (N=6, COUNT=3):
+
+| Worker | Model | Handled | Accepted | Deferred | Tokens |
+|---|---|---|---|---|---|
+| a01 | Haiku | 12 | 8 | 4 | 87,918 |
+| a02 | Haiku | 10 | 3 | 7 | 97,251 |
+| a03 | Sonnet | 10 | 9 | 1 | 77,828 |
+| a04 | Sonnet | 4 | 2 | 2 | 56,843 |
+| a05 | Sonnet | 3 | 1 | 2 | 47,836 |
+| **Haiku** | | 22 | 11 (50%) | 11 | 185,169: **~16,800 per accept** |
+| **Sonnet** | | 17 | 12 (71%) | 5 | 182,507: **~15,200 per accept** |
+
+Token counts are the sub-agent totals from the task notifications. Not 20 + 20: a04 stopped
+after one claim of 4, and a05 claimed 3 of its 6 (why a04 stopped is not in the record). The event
+log matches the reports, and the 23 accepted sources are the 23 untracked files. Accepted:
+`0x0045ef00` `0x00450e90` `0x00464b00` `0x004aa8f0` `0x004ad3a0` `0x004c9540` `0x004ca2a0`
+`0x004cacf0` `0x004cb980` `0x004ccdc0` `0x004d3d60` `0x004d87e0` `0x004ddbe0` `0x004fcee0`
+`0x004fcf00` `0x004fcf20` `0x004fcf40` `0x004fcf60` `0x004fcf80` `0x004fcfa0` `0x004fcfc0`
+`0x004fcfe0` `0x00502e90`. Deferred (16): `0x0045ee80` `0x00477950` `0x00495ee0` `0x004f9790`
+`0x004fcec0` `0x004ffc30` `0x00503070` `0x00509c80` `0x00509ee0` `0x0050b5f7` `0x0050b633`
+`0x0050f83d` `0x0050f853` `0x00513be7` `0x0051f849` `0x0052d897`. Most deferrals need a lead
+layout. `0x004fcec0` and `0x004ffc30` share a runtime limit (their cdecl callee reads entry eax,
+which `cdecl_` cannot pass); `0x00513be7` tail-calls `0x531f9c`, the dispatcher kept off in T2.
+
+For the lead to check: a01 deferred `0x004fcee0` and `0x004fcf00` (its reconstruction returned
+`0x005b4b00`, different from the original, because callee `0x5b4bd0` falls into excluded
+`0x5b4bd6`) and accepted both two minutes later; a03 flagged `0x00502e90` as passing on unvaried
+game data. **Not done:** `work sweep`, the 1-in-20 audit, a backup before the wave (no evidence
+of any of the three in the transcript or `state/backups/`).
+
+### 6. Report: partly done
+
+- **Done.** `docs/laptop/REQUESTS.md` answered in `a3b425e` ("Desktop answers"), after merging
+  laptop PRs #10-#13 (`0cc2c05`). Five changes: f32 value sets and negative hex in specs; spec
+  parse errors no longer use up an attempt; the scratch guard refuses to overwrite an existing
+  `vN.cpp`; a coverage exemption for `0x005bb130`; tests in `tests/test_spec_valuesets.py`; the
+  full suite passed. Left open: flags/ecx that depend on the stack address (owner's decision),
+  two DirectX/sound object models (not built), R5 fall-through into excluded starts (laptop's).
+- **Partly done.** `docs/SESSION-2026-12-07-desktop.md` has sections 1-4 but no t1r2 result, wave
+  or requests section, and it is uncommitted.
+- **Not done.** `docs/HANDOFF.md` is unchanged on the branch (no commit touches it). Nothing was
+  pushed and there is no PR.
+
+## Left open by this record
+
+1. Push `desktop/ingame-and-wave` (rebased or merged onto today's `main`), with the session doc
+   and the 23 sources, then open its PR.
+2. Update `docs/HANDOFF.md`: the emu gate gap (ecx/edx for C conventions, regs stack arguments),
+   `FUN_00531f9c` untested, the telemetry tap inside a hooked function, the CD-drive requirement,
+   capture settings and heap gaps.
+3. Decide whether `race` stays the active goal, then run the sweep and audit for the wave's 23
+   accepts (`0x004fcee0`, `0x004fcf00`, `0x00502e90` first).
+4. Reconcile the ledger with the laptop's R5 handover export on `main` (`e608d41`) before the next
+   database copy.
