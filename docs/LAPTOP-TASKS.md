@@ -89,7 +89,11 @@ shared type from L1 would replace. This becomes the work list for the plan's pha
 not byte matching. Do not extend `docs/t3/` or `tools/t3/` for byte matching. `tools/t3/boundaries.py`
 and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
 
-## Status (laptop, updated 2026-12-09, session 6)
+## Status (laptop, updated 2026-12-09, session 7)
+
+- [ ] **Session 7 stopped at the start check** (2026-12-09): the live ledger's hash changed to
+  `698c365f...` because a read command created the empty `regress_fp` table (data identical).
+  Waiting for the owner's choice; see `docs/laptop/SESSION-2026-12-09-3.md`.
 
 - [x] **L0** done 2026-12-08, PR #15. The baseline is method (a), the backup
   `state/backups/gp4re.20261207-191516.split-baseline.sqlite`: the desktop copy, taken before
