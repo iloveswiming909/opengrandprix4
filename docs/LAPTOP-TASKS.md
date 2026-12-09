@@ -36,6 +36,10 @@ it where one piece of work helps hundreds of functions.
 - Git: branches `checkpoint/laptop-<topic>-<nn>`, pull requests into `main`, never push to `main`,
   never force-push. Pull `main` before each branch.
 - Needs for shared code still go in `docs/laptop/REQUESTS.md` (date, address, need, evidence).
+- `docs/laptop/REQUESTS.md` has two parts. The request list above `## Desktop answers` is the
+  laptop's: new requests are added at the end of that list, above the heading. The
+  `## Desktop answers` section at the end of the file is the desktop's: the laptop never edits it
+  or adds anything below it, and the desktop writes nothing above it.
 
 ## Tasks, in order
 
@@ -119,7 +123,7 @@ and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
 
 Write `src/`, `specs/` or `gp4re/`; use the ledger for anything but reads after L0; run workers,
 `/gp4-lead` or `gp4re export`; push to `main` or force-push; write inside `Grand-Prix-4/`; wait on
-the desktop.
+the desktop; edit or append below `## Desktop answers` in `REQUESTS.md`.
 
 ## History
 
