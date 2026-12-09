@@ -154,7 +154,8 @@ def dep_fingerprint(con, addr: int, src: Path, root: Path = REPO, _cache: dict |
     """What one accepted function's regress verdict depends on (phase 0, C7): its source; the
     headers it includes, transitively; the gate version (gp4re gate modules, config, runtime, shared
     spec ranges); the layouts its spec names, transitively; its own entries in the per-address spec
-    files; its analysis rows (extent, edges, imports, globals, jump tables, region); the oracle's
+    files; its analysis rows (extent, edges, imports, globals, jump tables, region, and the starts
+    inside its extent with their kind); the oracle's
     x87 control word; the replay sessions of its accepted verdict. Callees are not inputs:
     reconstructions call each other through original addresses. `regress --changed` re-verifies
     only functions whose fingerprint differs from the one recorded at their last regress."""
@@ -195,7 +196,12 @@ def dep_fingerprint(con, addr: int, src: Path, root: Path = REPO, _cache: dict |
     for name, d in c["specs"].items():
         if key in d:
             h.update(name.encode() + b"\0" + json.dumps(d[key], sort_keys=True).encode())
-    for sql in ("SELECT end_addr, size, kind, region, style, regs_in, flags_in, fpu_in, ret_pop FROM functions WHERE addr=?",
+    for sql in ("SELECT end_addr, size, kind, region, style, regs_in, flags_in, fpu_in, ret_pop, n_insn, invalid, "
+                "indirect_calls, indirect_jumps FROM functions WHERE addr=?",
+                # the starts inside its extent (phase 1): a start added, excluded or absorbed there
+                # changes where the body stops even before tools/reextent.py rewrites the extent
+                "SELECT s.addr, s.kind FROM functions s, functions f WHERE f.addr=? AND s.addr > f.addr "
+                "AND s.addr < f.end_addr ORDER BY s.addr",
                 "SELECT dst, kind FROM edges WHERE src=? ORDER BY dst, kind",
                 "SELECT import FROM func_imports WHERE addr=? ORDER BY import",
                 "SELECT gaddr FROM func_globals WHERE addr=? ORDER BY gaddr",

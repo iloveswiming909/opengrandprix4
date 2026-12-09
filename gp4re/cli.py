@@ -69,7 +69,7 @@ def cmd_analyze(a):
 
 
 def cmd_status(a):
-    con = dbm.connect()
+    con = dbm.connect(readonly=True)
     s = work.status(con)
     if a.json:
         return _p(s, True)
@@ -336,11 +336,11 @@ def cmd_goal(a):
 
 def cmd_asm(a):
     from .verify import gp4_binary
-    print("\n".join(work.listing(dbm.connect(), gp4_binary(), parse_addr(a.addr))))
+    print("\n".join(work.listing(dbm.connect(readonly=True), gp4_binary(), parse_addr(a.addr))))
 
 
 def cmd_xref(a):
-    con = dbm.connect()
+    con = dbm.connect(readonly=True)
     x = parse_addr(a.addr)
     for label, sql in (("called by", "SELECT src AS a FROM edges WHERE dst=?"),
                        ("calls", "SELECT dst AS a FROM edges WHERE src=?"),
@@ -351,7 +351,7 @@ def cmd_xref(a):
 
 
 def cmd_find(a):
-    con = dbm.connect()
+    con = dbm.connect(readonly=True)
     pat = re.compile(a.pattern, re.I)
     for r in con.execute("SELECT s.gaddr, s.text FROM strings s"):
         if pat.search(r["text"]):
@@ -513,7 +513,7 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("fpucw", help="(lead) set the oracle's x87 control word"); s.add_argument("value")
     s.set_defaults(fn=cmd_fpucw)
     s = sub.add_parser("ghidra", help="(lead) optional Ghidra pseudocode export/import")
-    s.add_argument("action", choices=["analyze", "export", "import"]); s.add_argument("--limit", type=int)
+    s.add_argument("action", choices=["analyze", "functions", "export", "import"]); s.add_argument("--limit", type=int)
     s.set_defaults(fn=cmd_ghidra)
     s = sub.add_parser("capture", help="import/inspect in-game capture sessions (T1r replay)")   # [capture-replay patch]
     csub = s.add_subparsers(dest="caction", required=True)

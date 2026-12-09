@@ -1,12 +1,13 @@
-# Handoff (2026-12-07, evening)
+# Handoff (2026-12-09, phase 1)
 
 Read this first, then `AGENTS.md`, `docs/WORKLOAD.md` and `docs/SESSION-2026-12-06-linux.md`.
 
 ## State
 
-Branch `desktop/phase0` (PR into `main`, after PR #19 which landed the stranded 2026-12-07 desktop
-session). **Single ledger on the desktop** (2026-12-09): accepted 5,913, accepted-runtime 317,
-deferred 158, excluded 4,261, todo 2,133; 32.796% of game code bytes. R5 is in it: the laptop's
+Branch `desktop/phase1` (PR into `main`; phase 0 merged as PR #21). **Single ledger on the desktop** (2026-12-09, after phase 1): accepted 5,913, accepted-runtime
+317, deferred 157, excluded 4,270, todo 2,199; 32.143% of game code bytes (the denominator grew with
+the absorbed and newly added code). Ghidra 12.2 runs on the portable JDK 25 in `toolchain/`
+(12.2 refuses JDK 21); every todo function's packet has its pseudocode. R5 is in it: the laptop's
 L0 export (`docs/laptop/r5-ledger.jsonl`, 255 rows) was imported with `tools/import_ledger_jsonl.py`
 (251 rows changed, 5 new starts, 0 skipped; one `ledger_import` event each), and its 201 accepts
 give the same verdicts on MSVC 19.44 as on 19.52. The R5 fence is cleared (`meta fence` empty; the
@@ -19,6 +20,7 @@ mechanism and `tests/test_fence.py` stay). Active goal **`race`** = race-mark0..
 
 | Date | PR | What landed |
 |---|---|---|
+| 12-09 | phase 1 | Ghidra 12.2 as second source (function list + pseudocode in packets); three-source start reconciliation, every disagreement ruled (`docs/boundaries/`); 65 starts added, 14 second entries re-included, 48 false starts absorbed, 23 data rows (13 inline strings); `fix_switches` above 0x513000; fingerprint covers interior starts; export unfrozen; read-only ledger for read commands |
 | 12-09 | phase 0 | fence cleared, R5 goals restored, laptop R5 ledger imported and regressed; worker core (8 KB) + `prompts/modules/`; `cand.cpp` archived by `work try`; per-function dependency fingerprint and `regress --changed`; Haiku and T3 placeholders removed |
 | 12-09 | #19 | the stranded 2026-12-07 desktop session: in-game T2 hook fixes, t1r1/t1r2 captures, smoke-test wave (23 accepts), laptop request answers |
 | 12-07 | this | regress memory fix; resumable `tools/regress_batch.py`; regress of everything above `0x00449410`; 42 missing starts and the absorbed-code cleanup; lead decisions; names |
@@ -66,6 +68,12 @@ No ledger state was changed because of regress.
 
 ## Behavioural work, in order (before any workers)
 
+0. **27 accepted functions fail shape since phase 1** (list: `docs/SESSION-2026-12-09-desktop.md`,
+   phase 1 section 5). Each inlines code that a start added in phase 1 now makes a separate
+   function. Fix each by tail-calling the new start at its original address and `work try
+   --accept`; a lead or twin pass, no model needed for most (13 are the `0x5b45c0` static-initializer
+   family). Owner decisions pending: the nightly Ghidra re-export + full regress as a scheduled
+   task, and Function ID databases for VC6/zlib/libpng/D3DX8 (phase 1 section 7).
 1. The 38 regress failures: 14 coverage, 3 timeouts (the 300 s limit is wall clock), 3 inconclusive
    with invalid cases, 2 emu mismatches (`0x0053240a`: `pf` like `0x0040a115`, but on 19.44), 15
    shape tier C not caused by today's edits (single missing fall-through callees such as
@@ -73,15 +81,20 @@ No ledger state was changed because of regress.
 2. `0x0054defe` (requeued): needs a runtime primitive that pushes the caller's frame (flags +
    pushal image) and jumps, because `0x54e011` pops its caller's frame; or a lead ruling that it
    is a shared epilogue.
-3. **Starts upstream had that are still missing.** `progress/ledger.txt` lists no todo rows, so
-   both restores worked from accepted/deferred/excluded only. Today's 42 came from call targets in
-   accepted sources. Ask upstream for its function list, or export starts into the snapshot.
+3. Done 2026-12-09 (phase 1): starts reconciled from three sources (ledger, Ghidra, the laptop's
+   scan) by `tools/reconcile_starts.py`; every disagreement has a ruling in
+   `docs/boundaries/rulings.tsv`, the applied ones are in `docs/boundaries/applied.tsv`. Rerun:
+   `reconcile_starts.py`, `boundary_rulings.py`, `apply_rulings.py` until nothing is left to apply,
+   then `apply_rulings.py --history`. Upstream's 201 extra excluded starts are kept in
+   `progress/ledger-upstream-d71cbd4.txt`.
 4. Done 2026-12-07/09: M2 was re-run on the desktop (`race-mark0..3`), and the active goal is
    `race`, their union, 4,463 functions with R5 back in it.
-5. Do not run `gp4re export` blindly: `progress/ledger.txt` still holds upstream's snapshot, and an
-   export from this analysis would drop its 201 excluded rows for starts this fork lacks (the
-   only local record of them). Export only after the missing starts are settled.
-6. Check the self-referencing tables (`0x546838`, `0x54d7ac`) before applying `tools/fix_switches.py`.
+5. Done 2026-12-09: export unfrozen; upstream's snapshot kept as `progress/ledger-upstream-d71cbd4.txt`.
+6. Done 2026-12-09: both tables are sound `call [eax]` handler tables jumped over in code;
+   `fix_switches.py` applied with `--lo 0x513000` only. Below that, the two menu-interpreter
+   switches (`0x511810`, `0x512240`) have case bodies shared by accepted-runtime case-label
+   functions; excluding them stretched those functions over the whole switch, so they stay as the
+   shared-tail rulings left them (a later `--closure` run would add 21 more starts there).
 7. Ask upstream for its ledger's replay records (`best` field) and `build/captures/`.
 8. Done 2026-12-07: the Haiku trial ran (`docs/SESSION-2026-12-07-desktop.md`, section 5), and
    with the laptop's trial it ruled Haiku out. The next wave is Sonnet/Opus per `docs/WORKLOAD.md`,
@@ -95,6 +108,8 @@ and worker wave, in every region including R5. The laptop runs no workers; it wr
 (shared types in `include/gp4/types/proposed/`, names in `docs/names/`, boundary evidence in
 `docs/t3/`, audits in `docs/types/`) from `docs/LAPTOP-TASKS.md`, by pull request.
 
+- The desktop answers laptop requests only in the `## Desktop answers` section at the end of
+  `docs/laptop/REQUESTS.md`, and writes nothing above that heading (owner ruling 2026-12-09).
 - The desktop never edits the laptop's paths (`include/gp4/types/proposed/`, `docs/names/`,
   `docs/types/`, `docs/laptop/`, `docs/t3/`, `tools/t3/`, `tools/laptop_*.py`,
   `docs/LAPTOP-TASKS.md`). It adopts proposals by copying or importing them into its own paths at
@@ -103,8 +118,8 @@ and worker wave, in every region including R5. The laptop runs no workers; it wr
   ledger, and its 201 accepts were regressed on 19.44 with no verdict different
   (`build/regress-win/r5-laptop.jsonl`).
 - `docs/laptop/REQUESTS.md` lists what the laptop needs from shared code.
-- `gp4re export` is unfrozen once R5 is in the single ledger and the missing-starts question in
-  "Behavioural work" item 5 is settled.
+- `gp4re export` is unfrozen (2026-12-09, phase 1). `gp4re asm|xref|find|status` open the ledger
+  read-only, so the laptop's reads never change its copy.
 
 **Goal (owner decision, 2026-12-08):** behaviourally exact, readable source that builds a
 standalone GP4 with a modern compiler. Byte matching (T3) is dropped. Behaviour is proven per
