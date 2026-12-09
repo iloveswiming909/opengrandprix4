@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import math
 import sqlite3
+from pathlib import Path
 import time
 from contextlib import contextmanager
 
@@ -65,7 +66,17 @@ TODO, CLAIMED, ACCEPTED, ACCEPTED_RT, DEFERRED, EXCLUDED, ORPHANED = (
 DONE_STATES = (ACCEPTED, ACCEPTED_RT)
 
 
-def connect() -> sqlite3.Connection:
+def connect(readonly: bool = False) -> sqlite3.Connection:
+    """Open the ledger. readonly=True (the read commands asm, xref, find, status) opens it with
+    SQLite's mode=ro and runs neither the schema nor the journal pragmas, so a read can never write
+    to the file (laptop request 2026-12-09: a read once created the new regress_fp table)."""
+    if readonly:
+        con = sqlite3.connect(f"{Path(db_path()).resolve().as_uri()}?mode=ro", uri=True, timeout=60,
+                              isolation_level=None)
+        con.row_factory = sqlite3.Row
+        con.execute("PRAGMA busy_timeout=60000")
+        con.execute("PRAGMA query_only=ON")
+        return con
     con = sqlite3.connect(db_path(), timeout=60, isolation_level=None)
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA journal_mode=WAL")

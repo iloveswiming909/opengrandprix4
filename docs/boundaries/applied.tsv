@@ -1,0 +1,159 @@
+date	addr	change	now	reason
+2026-12-09 16:04	0x00454349	absorb 0x4542f0	excluded/data	false start: reached only by 0x004542f0's fall-through
+2026-12-09 16:04	0x00454843	absorb 0x454800	excluded/data	false start: reached only by 0x00454800's fall-through
+2026-12-09 16:04	0x00454e49	absorb 0x454ab0	excluded/data	false start: reached only by 0x00454ab0's fall-through
+2026-12-09 16:04	0x00455259	absorb 0x455200	excluded/data	false start: reached only by 0x00455200's fall-through
+2026-12-09 16:04	0x0046000d	absorb 0x45fb70	excluded/data	false start: reached only by 0x0045fb70's fall-through
+2026-12-09 16:04	0x004606b4	absorb 0x460190	excluded/data	false start: reached only by 0x00460190's fall-through
+2026-12-09 16:04	0x00465646	absorb 0x465250	excluded/data	false start: reached only by 0x00465250's fall-through
+2026-12-09 16:04	0x00465653	absorb 0x465650	excluded/data	false start: reached only by 0x00465650's fall-through
+2026-12-09 16:04	0x004d0041	absorb 0x4cfc50	excluded/data	false start: reached only by 0x004cfc50's fall-through
+2026-12-09 16:04	0x00539a71	data 0x539a13	excluded/data	inline string "Unknown menu type" that 0x00539a13 jumps over (jmp 0x539a83 at 0x539a6f) and loads with mov esi,0x539a71 at 0x539a84; not code
+2026-12-09 16:04	0x00540740	absorb 0x540711	excluded/data	false start: reached only by 0x00540711's fall-through
+2026-12-09 16:04	0x0054494e	absorb 0x544911	excluded/data	false start: reached only by 0x00544911's fall-through
+2026-12-09 16:04	0x0054524f	data 0x5451f4	excluded/data	mid-instruction inside call 0x546293 at 0x0054524b of 0x005451f4 (straight-line code); only data pointers (scan dptr=3) name it, no call, jump or edge
+2026-12-09 16:04	0x005b0000	absorb 0x5affd0	excluded/data	false start: reached only by 0x005affd0's fall-through
+2026-12-09 16:04	0x005bffa4	absorb 0x5bff30	excluded/data	false start: reached only by 0x005bff30's fall-through
+2026-12-09 16:04	0x005c0059	absorb 0x5c0050	excluded/data	false start: reached only by 0x005c0050's fall-through
+2026-12-09 16:04	0x005c5345	absorb 0x5c5150	excluded/data	false start: reached only by 0x005c5150's fall-through
+2026-12-09 16:04	0x005c736e	absorb 0x5c7350	excluded/data	false start: reached only by 0x005c7350's fall-through
+2026-12-09 16:04	0x005d7061	absorb 0x5d6fe0	excluded/data	false start: reached only by 0x005d6fe0's fall-through
+2026-12-09 16:04	0x0044d6b5	reinclude 0x0044d5e0	todo/game	real second entry: 0x0044d6b5 is also reached from outside the function (scan call=1); ledger edge from 0x0049d001; its own function, 0x0044d5e0 tail-calls it
+2026-12-09 16:04	0x00474cb8	reinclude 0x00474cb0	todo/game	real second entry: 0x00474cb8 is also reached from outside the function (scan call=1); ledger edge from 0x00477943; its own function, 0x00474cb0 tail-calls it
+2026-12-09 16:04	0x00536911	reinclude 0x005368f2	todo/game	real second entry: 0x00536911 is also reached from outside the function (scan call=1); ledger edge from 0x004ac2c8; its own function, 0x005368f2 tail-calls it
+2026-12-09 16:04	0x005ab766	reinclude 0x005ab750	todo/game	real second entry: 0x005ab766 is also reached from outside the function (scan call=1); ledger edge from 0x004d2801; its own function, 0x005ab750 tail-calls it
+2026-12-09 16:04	0x005b4bd6	reinclude 0x005b4bd0	todo/game	real second entry: 0x005b4bd6 is also reached from outside the function (scan call=1); ledger edge from 0x00501294; its own function, 0x005b4bd0 tail-calls it
+2026-12-09 16:04	0x005b4cc6	reinclude 0x005b4cc0	todo/game	real second entry: 0x005b4cc6 is also reached from outside the function (scan call=1); ledger edge from 0x004fd3e2; its own function, 0x005b4cc0 tail-calls it
+2026-12-09 16:04	0x005b4e38	reinclude 0x005b4e30	todo/game	real second entry: 0x005b4e38 is also reached from outside the function (scan call=1); ledger edge from 0x005036e3; its own function, 0x005b4e30 tail-calls it
+2026-12-09 16:04	0x005bd7dd	reinclude 0x005bd760	todo/game	real second entry: 0x005bd7dd is also reached from outside the function (scan call=1); ledger edge from 0x005d60a1; its own function, 0x005bd760 tail-calls it
+2026-12-09 16:04	0x005bdb1c	reinclude 0x005bd9c0	todo/game	real second entry: 0x005bdb1c is also reached from outside the function (scan call=1); ledger edge from 0x005d08e1; its own function, 0x005bd9c0 tail-calls it
+2026-12-09 16:04	0x005cd4be	reinclude 0x005cd420	todo/game	real second entry: 0x005cd46c is also reached from outside the function (scan call=1); ledger edge from 0x005d7d03; its own function, 0x005cd420 tail-calls it
+2026-12-09 16:04	0x005cd50e	reinclude 0x005cd4d0	todo/game	real second entry: 0x005cd50e is also reached from outside the function (scan call=1); ledger edge from 0x005bdfe1; its own function, 0x005cd4d0 tail-calls it
+2026-12-09 16:04	0x005ced5b	reinclude 0x005ced00	todo/game	real second entry: 0x005ced5b is also reached from outside the function (scan call=1); ledger edge from 0x005d2722; its own function, 0x005ced00 tail-calls it
+2026-12-09 16:04	0x005d2da6	reinclude 0x005d2af0	todo/game	real second entry: 0x005d2da6 is also reached from outside the function (scan call=1); ledger edge from 0x005d3591; its own function, 0x005d2af0 tail-calls it
+2026-12-09 16:04	0x004302e7	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x0042ff39, 0x0043021c)
+2026-12-09 16:04	0x00430329	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x0042ff39, 0x0043021c)
+2026-12-09 16:04	0x00430335	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x0042ff39, 0x0043021c)
+2026-12-09 16:04	0x00482570	add-start	todo/game	boundary ruling: tail-called function absorbed as a chunk: only 0x00481bc0 jumps to it, from outside its own run (next start after it 0x00481c30); Ghidra: FUN_00482570
+2026-12-09 16:04	0x004be5c0	add-start	todo/game	boundary ruling: tail-called function absorbed as a chunk: only 0x004bcfc0 jumps to it, from outside its own run (next start after it 0x004bcfd0); Ghidra: FUN_004be5c0
+2026-12-09 16:04	0x004c0590	add-start	todo/game	boundary ruling: tail-called function absorbed as a chunk: only 0x004bd040 jumps to it, from outside its own run (next start after it 0x004bd120); Ghidra: FUN_004c0590
+2026-12-09 16:04	0x004c50e0	add-start	todo/game	boundary ruling: tail-called function absorbed as a chunk: only 0x004bd030 jumps to it, from outside its own run (next start after it 0x004bd040); Ghidra: FUN_004c50e0
+2026-12-09 16:04	0x004d6bf0	add-start	todo/game	boundary ruling: tail-called function absorbed as a chunk: only 0x004cabd0 jumps to it, from outside its own run (next start after it 0x004cabf0); Ghidra: FUN_004d6bf0
+2026-12-09 16:04	0x004d6c60	add-start	todo/game	boundary ruling: tail-called function absorbed as a chunk: only 0x004cabf0 jumps to it, from outside its own run (next start after it 0x004cac10); Ghidra: FUN_004d6c60
+2026-12-09 16:04	0x004d80e0	add-start	todo/game	boundary ruling: tail-called function absorbed as a chunk: only 0x004d70c0 jumps to it, from outside its own run (next start after it 0x004d7290); Ghidra: FUN_004d80e0
+2026-12-09 16:04	0x004f7450	add-start	todo/game	boundary ruling: tail-called function absorbed as a chunk: only 0x004f3780 jumps to it, from outside its own run (next start after it 0x004f3c60); Ghidra: FUN_004f7450
+2026-12-09 16:04	0x004f8590	add-start	todo/game	boundary ruling: tail-called function absorbed as a chunk: only 0x004f3780 jumps to it, from outside its own run (next start after it 0x004f3c60); Ghidra: FUN_004f8590
+2026-12-09 16:04	0x004fae00	add-start	todo/game	boundary ruling: tail-called function absorbed as a chunk: only 0x004ddbd0 jumps to it, from outside its own run (next start after it 0x004ddbe0); Ghidra: FUN_004fae00
+2026-12-09 16:04	0x00509c20	add-start	todo/game	boundary ruling: tail-called function absorbed as a chunk: only 0x00506ad0 jumps to it, from outside its own run (next start after it 0x00506c20); Ghidra: FUN_00509c20
+2026-12-09 16:04	0x00511d2a	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x00511810, 0x005118b5)
+2026-12-09 16:04	0x00511d33	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x00511810, 0x005118b5)
+2026-12-09 16:04	0x00511d75	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x00511810, 0x005118b5)
+2026-12-09 16:04	0x0051245c	add-start	todo/game	boundary ruling: shared tail: jumped from 1 functions (0x0051248c)
+2026-12-09 16:05	0x00512721	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x00512311, 0x00512742)
+2026-12-09 16:05	0x00512735	add-start	todo/game	boundary ruling: shared tail: jumped from 1 functions (0x00512742)
+2026-12-09 16:05	0x0052a544	add-start	todo/game	boundary ruling: shared tail: jumped from 1 functions (0x0052a538)
+2026-12-09 16:05	0x005356b1	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x00535538, 0x00535541)
+2026-12-09 16:05	0x005368c1	add-start	excluded/data	boundary ruling: shared tail: jumped from 2 functions (0x00536823, 0x00536865)
+2026-12-09 16:05	0x005368d5	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x00536898, 0x005368c3)
+2026-12-09 16:05	0x00539942	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x005398c4, 0x00539903)
+2026-12-09 16:05	0x005399a9	add-start	todo/game	boundary ruling: shared tail: jumped from 3 functions (0x00539903, 0x00539924, 0x00539944)
+2026-12-09 16:05	0x00539a21	add-start	excluded/data	boundary ruling: shared tail: jumped from 5 functions (0x00539924, 0x0053998b, 0x005399f3, 0x00539a53)
+2026-12-09 16:05	0x00539a61	add-start	excluded/data	boundary ruling: shared tail: jumped from 6 functions (0x00539924, 0x0053998b, 0x005399f3, 0x00539a13)
+2026-12-09 16:05	0x00539a8f	add-start	todo/game	boundary ruling: shared tail: jumped from 6 functions (0x00539924, 0x0053998b, 0x005399f3, 0x00539a13)
+2026-12-09 16:05	0x00539a9e	add-start	excluded/data	boundary ruling: shared tail: jumped from 5 functions (0x00539924, 0x0053998b, 0x005399f3, 0x00539a53)
+2026-12-09 16:05	0x00539ab9	add-start	todo/game	boundary ruling: shared tail: jumped from 1 functions (0x00539a91)
+2026-12-09 16:05	0x00539acf	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x00539a53, 0x00539aba)
+2026-12-09 16:05	0x00539ae7	add-start	excluded/data	boundary ruling: shared tail: jumped from 5 functions (0x00539924, 0x0053998b, 0x005399f3, 0x00539a53)
+2026-12-09 16:05	0x00539af9	add-start	excluded/data	boundary ruling: shared tail: jumped from 5 functions (0x00539924, 0x0053998b, 0x005399f3, 0x00539a53)
+2026-12-09 16:05	0x00539b07	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x00539a53, 0x00539aba)
+2026-12-09 16:05	0x0053db09	add-start	todo/game	boundary ruling: shared tail: jumped from 1 functions (0x0053daae)
+2026-12-09 16:06	0x0053db4a	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x0053da79, 0x0053daae)
+2026-12-09 16:06	0x0053db51	add-start	todo/game	boundary ruling: shared tail: jumped from 1 functions (0x0053daae)
+2026-12-09 16:06	0x0053dc52	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x0053dbbc, 0x0053dc22)
+2026-12-09 16:06	0x0053dde9	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x0053ddbb, 0x0053de3c)
+2026-12-09 16:06	0x0053de68	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x0053ddbb, 0x0053de3c)
+2026-12-09 16:06	0x0053dea1	add-start	todo/game	boundary ruling: shared tail: jumped from 3 functions (0x0053de3c, 0x0053de6f, 0x0053df05)
+2026-12-09 16:06	0x0053df23	add-start	excluded/data	boundary ruling: shared tail: jumped from 3 functions (0x0053de3c, 0x0053de6f, 0x0053df05)
+2026-12-09 16:06	0x0053df34	add-start	todo/game	boundary ruling: shared tail: jumped from 3 functions (0x0053de3c, 0x0053de6f, 0x0053df05)
+2026-12-09 16:06	0x0053dfe7	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x0053df05, 0x0053df39)
+2026-12-09 16:06	0x005400a5	add-start	excluded/data	boundary ruling: shared tail: jumped from 1 functions (0x00540070)
+2026-12-09 16:06	0x005440b1	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x0054402f, 0x00544144)
+2026-12-09 16:06	0x00544233	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x0054402f, 0x00544144)
+2026-12-09 16:06	0x00544514	add-start	todo/game	boundary ruling: shared tail: jumped from 1 functions (0x00544553)
+2026-12-09 16:06	0x005445dd	add-start	todo/game	boundary ruling: shared tail: jumped from 1 functions (0x00544645)
+2026-12-09 16:06	0x00544d1d	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x00544cdb, 0x00544e45)
+2026-12-09 16:06	0x00544e7b	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x00544cdb, 0x00544e45)
+2026-12-09 16:06	0x005a9e80	add-start	todo/game	boundary ruling: tail-called function absorbed as a chunk: only 0x004d6b60 jumps to it, from outside its own run (next start after it 0x004d6cb0); Ghidra: FUN_005a9e80
+2026-12-09 16:06	0x005b45e0	add-start	todo/game	boundary ruling: tail-called function absorbed as a chunk: only 0x005b45c0 jumps to it, from outside its own run (next start after it 0x005b45d0); Ghidra: FUN_005b45e0
+2026-12-09 16:06	0x005b4f70	add-start	todo/game	boundary ruling: tail-called function absorbed as a chunk: only 0x005b4f50 jumps to it, from outside its own run (next start after it 0x005b4f60); Ghidra: FUN_005b4f70
+2026-12-09 16:07	0x005b4fb0	add-start	todo/game	boundary ruling: tail-called function absorbed as a chunk: only 0x005b4f90 jumps to it, from outside its own run (next start after it 0x005b4fa0); Ghidra: FUN_005b4fb0
+2026-12-09 16:07	0x005b4ff0	add-start	todo/game	boundary ruling: tail-called function absorbed as a chunk: only 0x005b4fd0 jumps to it, from outside its own run (next start after it 0x005b4fe0); Ghidra: FUN_005b4ff0
+2026-12-09 16:07	0x005b52e0	add-start	todo/game	boundary ruling: tail-called function absorbed as a chunk: only 0x005b52c0 jumps to it, from outside its own run (next start after it 0x005b52d0); Ghidra: FUN_005b52e0
+2026-12-09 16:07	0x005b5360	add-start	todo/game	boundary ruling: tail-called function absorbed as a chunk: only 0x005b5340 jumps to it, from outside its own run (next start after it 0x005b5350); Ghidra: FUN_005b5360
+2026-12-09 16:07	0x005b53a0	add-start	todo/game	boundary ruling: tail-called function absorbed as a chunk: only 0x005b5380 jumps to it, from outside its own run (next start after it 0x005b5390); Ghidra: FUN_005b53a0
+2026-12-09 16:07	0x005b53e0	add-start	todo/game	boundary ruling: tail-called function absorbed as a chunk: only 0x005b53c0 jumps to it, from outside its own run (next start after it 0x005b53d0); Ghidra: FUN_005b53e0
+2026-12-09 16:07	0x005b5420	add-start	todo/game	boundary ruling: tail-called function absorbed as a chunk: only 0x005b5400 jumps to it, from outside its own run (next start after it 0x005b5410); Ghidra: FUN_005b5420
+2026-12-09 16:07	0x005b54e0	add-start	todo/game	boundary ruling: tail-called function absorbed as a chunk: only 0x005b54c0 jumps to it, from outside its own run (next start after it 0x005b54d0); Ghidra: FUN_005b54e0
+2026-12-09 16:07	0x005b5520	add-start	todo/game	boundary ruling: tail-called function absorbed as a chunk: only 0x005b5500 jumps to it, from outside its own run (next start after it 0x005b5510); Ghidra: FUN_005b5520
+2026-12-09 16:07	0x005b55e0	add-start	todo/game	boundary ruling: tail-called function absorbed as a chunk: only 0x005b55c0 jumps to it, from outside its own run (next start after it 0x005b55d0); Ghidra: FUN_005b55e0
+2026-12-09 16:07	0x005b9a40	add-start	todo/game	boundary ruling: tail-called function absorbed as a chunk: only 0x005b96c0 jumps to it, from outside its own run (next start after it 0x005b96d0); Ghidra: FUN_005b9a40
+2026-12-09 16:07	0x005c2a00	add-start	todo/game	boundary ruling: tail-called function absorbed as a chunk: only 0x005c29e0 jumps to it, from outside its own run (next start after it 0x005c29f0); Ghidra: FUN_005c2a00
+2026-12-09 16:07	0x005cd090	add-start	todo/game	boundary ruling: tail-called function absorbed as a chunk: only 0x005bb250 jumps to it, from outside its own run (next start after it 0x005bb260); Ghidra: FUN_005cd090
+2026-12-09 16:07	0x005cff00	add-start	todo/game	boundary ruling: tail-called function absorbed as a chunk: only 0x005c0150 jumps to it, from outside its own run (next start after it 0x005c0160); Ghidra: FUN_005cff00
+2026-12-09 16:07	0x005d3190	add-start	todo/game	boundary ruling: tail-called function absorbed as a chunk: only 0x005c1230 jumps to it, from outside its own run (next start after it 0x005c1250); Ghidra: FUN_005d3190
+2026-12-09 16:11	0x00454c44	absorb 0x454ab0	excluded/data	false start: reached only by 0x00454ab0's fall-through
+2026-12-09 16:11	0x00455059	absorb 0x454ab0	excluded/data	false start: reached only by 0x00454ab0's fall-through
+2026-12-09 16:11	0x0045534c	absorb 0x455200	excluded/data	false start: reached only by 0x00455200's fall-through
+2026-12-09 16:11	0x00455441	absorb 0x455200	excluded/data	false start: reached only by 0x00455200's fall-through
+2026-12-09 16:11	0x0046003a	absorb 0x45fb70	excluded/data	false start: reached only by 0x0045fb70's fall-through
+2026-12-09 16:11	0x00460025	absorb 0x45fb70	excluded/data	false start: reached only by 0x0045fb70's fall-through
+2026-12-09 16:11	0x004602a4	absorb 0x460190	excluded/data	false start: reached only by 0x00460190's fall-through
+2026-12-09 16:11	0x00460382	absorb 0x460190	excluded/data	false start: reached only by 0x00460190's fall-through
+2026-12-09 16:11	0x004603f8	absorb 0x460190	excluded/data	false start: reached only by 0x00460190's fall-through
+2026-12-09 16:11	0x004606ba	absorb 0x460190	excluded/data	false start: reached only by 0x00460190's fall-through
+2026-12-09 16:11	0x00465345	absorb 0x465250	excluded/data	false start: reached only by 0x00465250's fall-through
+2026-12-09 16:11	0x004d002c	absorb 0x4cfc50	excluded/data	false start: reached only by 0x004cfc50's fall-through
+2026-12-09 16:11	0x004d017e	absorb 0x4cfc50	excluded/data	false start: reached only by 0x004cfc50's fall-through
+2026-12-09 16:11	0x004d0147	absorb 0x4cfc50	excluded/data	false start: reached only by 0x004cfc50's fall-through
+2026-12-09 16:11	0x004d00f1	absorb 0x4cfc50	excluded/data	false start: reached only by 0x004cfc50's fall-through
+2026-12-09 16:11	0x00536865	data 0x536823	excluded/data	not code: inline string 'bad directory call - unused' (28 bytes with its NUL); the code before it jumps over it
+2026-12-09 16:11	0x00536898	data 0x536865	excluded/data	not code: inline string 'Bad directory call - too big' (29 bytes with its NUL); the code before it jumps over it
+2026-12-09 16:11	0x005368c1	data 0x536898	excluded/data	undo: added this phase, but it lies mid-instruction in a live body
+2026-12-09 16:11	0x00539903	data 0x5398c4	excluded/data	not code: inline string 'Compare strings?' (17 bytes with its NUL); the code before it jumps over it
+2026-12-09 16:11	0x00539924	data 0x539903	excluded/data	not code: inline string 'Unknown menu type' (18 bytes with its NUL); the code before it jumps over it
+2026-12-09 16:11	0x0053998b	data 0x539944	excluded/data	not code: inline string 'Unknown menu type' (18 bytes with its NUL); the code before it jumps over it
+2026-12-09 16:11	0x005399f3	data 0x5399ab	excluded/data	not code: inline string 'Unknown menu type' (18 bytes with its NUL); the code before it jumps over it
+2026-12-09 16:11	0x00539a21	data 0x5399f3	excluded/data	undo: added this phase, but it lies mid-instruction in a live body
+2026-12-09 16:11	0x00539a53	data 0x539a21	excluded/data	not code: inline string 'Write string?' (14 bytes with its NUL); the code before it jumps over it
+2026-12-09 16:11	0x00539a61	data 0x539a53	excluded/data	undo: added this phase, but it lies mid-instruction in a live body
+2026-12-09 16:11	0x00539a9e	data 0x539a91	excluded/data	undo: added this phase, but it lies mid-instruction in a live body
+2026-12-09 16:11	0x00539ae7	data 0x539acf	excluded/data	undo: added this phase, but it lies mid-instruction in a live body
+2026-12-09 16:11	0x00539af9	data 0x539acf	excluded/data	undo: added this phase, but it lies mid-instruction in a live body
+2026-12-09 16:11	0x0053da79	data 0x53d9a6	excluded/data	not code: inline string 'Bad mouse event' (16 bytes with its NUL); the code before it jumps over it
+2026-12-09 16:11	0x0053dc22	data 0x53dbbc	excluded/data	not code: inline string 'Bad default menu event in edx' (30 bytes with its NUL); the code before it jumps over it
+2026-12-09 16:11	0x0053de3c	data 0x53dde9	excluded/data	not code: inline string 'Bad variable type in preserve' (30 bytes with its NUL); the code before it jumps over it
+2026-12-09 16:11	0x0053df05	data 0x53dea1	excluded/data	not code: inline string 'Bad variable type in preserve' (30 bytes with its NUL); the code before it jumps over it
+2026-12-09 16:11	0x0053df23	data 0x53df05	excluded/data	undo: added this phase, but it lies mid-instruction in a live body
+2026-12-09 16:11	0x0053dfbc	data 0x53df39	excluded/data	not code: inline string 'Bad variable type restore' (26 bytes with its NUL); the code before it jumps over it
+2026-12-09 16:11	0x00540070	data 0x540054	excluded/data	not code: inline string 'Master in thrown out of session' (32 bytes with its NUL); the code before it jumps over it
+2026-12-09 16:11	0x005400a5	data 0x540070	excluded/data	undo: added this phase, but it lies mid-instruction in a live body
+2026-12-09 16:11	0x005b001b	absorb 0x5affd0	excluded/data	false start: reached only by 0x005affd0's fall-through
+2026-12-09 16:11	0x005b01a4	absorb 0x5affd0	excluded/data	false start: reached only by 0x005affd0's fall-through
+2026-12-09 16:11	0x005bffa6	absorb 0x5bff30	excluded/data	false start: reached only by 0x005bff30's fall-through
+2026-12-09 16:11	0x005c7372	absorb 0x5c7350	excluded/data	false start: reached only by 0x005c7350's fall-through
+2026-12-09 16:11	0x005cd46c	reinclude 0x005cd420	todo/game	real second entry: 0x005cd46c is also reached from outside the function (scan call=1); ledger edge from 0x005d7d03; its own function, 0x005cd420 tail-calls it
+2026-12-09 16:11	0x0044e08d	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x0044d5e0, 0x0044d6b5)
+2026-12-09 16:11	0x005d2d73	add-start	todo/game	boundary ruling: shared tail: jumped from 1 functions (0x005d2da6)
+2026-12-09 16:11	0x0045534f	absorb 0x455200	excluded/data	false start: reached only by 0x00455200's fall-through
+2026-12-09 16:11	0x00460043	absorb 0x45fb70	excluded/data	false start: reached only by 0x0045fb70's fall-through
+2026-12-09 16:11	0x00460027	absorb 0x45fb70	excluded/data	false start: reached only by 0x0045fb70's fall-through
+2026-12-09 16:11	0x004d06b4	absorb 0x4cfc50	excluded/data	false start: reached only by 0x004cfc50's fall-through
+2026-12-09 16:11	0x005b0037	absorb 0x5affd0	excluded/data	false start: reached only by 0x005affd0's fall-through
+2026-12-09 16:11	0x005cd4ba	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x005cd420, 0x005cd46c)
+2026-12-09 16:11	0x00460045	absorb 0x45fb70	excluded/data	false start: reached only by 0x0045fb70's fall-through
+2026-12-09 16:11	0x005b003a	absorb 0x5affd0	excluded/data	false start: reached only by 0x005affd0's fall-through
+2026-12-09 16:12	0x005b004e	absorb 0x5affd0	excluded/data	false start: reached only by 0x005affd0's fall-through
+2026-12-09 16:12	0x005b004f	absorb 0x5affd0	excluded/data	false start: reached only by 0x005affd0's fall-through
+2026-12-09 16:12	0x005b005a	absorb 0x5affd0	excluded/data	false start: reached only by 0x005affd0's fall-through
+2026-12-09 16:12	0x005b0078	absorb 0x5affd0	excluded/data	false start: reached only by 0x005affd0's fall-through
+2026-12-09 16:13	0x005b00ff	absorb 0x5affd0	excluded/data	false start: reached only by 0x005affd0's fall-through
