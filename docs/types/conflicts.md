@@ -27,11 +27,14 @@ Generated sections are rewritten by tools/laptop_gen_gp4pp_type.py; hand-written
   0x0041cde4 (through 0x00418138, then 0x00435b61). So the "beyond" rows probably come from edi
   being reassigned inside the function, not from a wrong base at entry. It stays excluded.
 
+- **CarDynamicData 0x09c pitLaneState** (2026-12-09): widened to uint16_t like the other
+  straddles (0x0043e26c reads and writes it as uint16_t). Status from the tracer: probable, since
+  0x0043e26c's base is untraced; the byte accesses (0x00405e6e, 0x00405efa, ...) are now narrower reads.
+- **0x258, 0x29c** (2026-12-09): no status by ruling; they stay probable on the evidence.
+
 ## Still open
 
-- **CarDynamicData 0x09c pitLaneState** (GP4PP: 1 byte, CarPitLaneState) is read and written as
-  uint16_t by 0x0043e26c. This case was not in the ruling list.
-- **Narrower reads** (the generated tables): 119 CarDynamicData and 15 TrackSector accesses read
+- **Narrower reads** (the generated tables): 300 CarDynamicData and 38 TrackSector accesses read
   part of a GP4PP field (the high word of a 16.16 value, or the low byte of flags). These are not
   conflicts in layout, so the fields keep the GP4PP width.
 - **R1 groups record/rec/body/self/other** are still not evidence. The tracer handles any register
@@ -40,32 +43,44 @@ Generated sections are rewritten by tools/laptop_gen_gp4pp_type.py; hand-written
 <!-- BEGIN CarDynamicData (generated) -->
 ## CarDynamicData: accepted code vs GP4PP widths
 
-122 accesses: narrower 119, straddle 3; 0 accesses beyond 0x41c on the same bases (other objects or a larger record).
+311 accesses: narrower 300, straddle 11; 0 accesses beyond 0x41c on the same bases (other objects or a larger record).
 
 | kind | GP4PP field | accepted access | functions |
 |---|---|---|---|
+| straddle | 0x000 int32_t posX (4 B) | uint8_t[0x62] @0x0 | 0x0043190d (r) |
 | straddle | 0x070 uint8_t currentLap (1 B) | uint32_t @0x70 | 0x00516792 (r) |
-| straddle | 0x09c CarPitLaneState pitLaneState (1 B) | uint16_t @0x9c | 0x0043e26c (rw) |
+| straddle | 0x1a8 uint8_t field_0x1A8 (1 B) | uint32_t @0x1a8 | 0x00420c87 (rw), 0x00420d3f (rw) |
+| straddle | 0x1f8 uint8_t field_0x1F8 (1 B) | uint32_t @0x1f8 | 0x00428fd3 (w) |
+| straddle | 0x248 uint8_t field_0x248 (1 B) | int16_t @0x248 | 0x00428bea (rw) |
 | narrower | 0x000 int32_t posX (4 B) | uint16_t @0x0 | 0x0052566e (r) |
 | narrower | 0x004 int32_t posY (4 B) | int16_t @0x6 | 0x0052659d (r) |
-| narrower | 0x00c int32_t angleZ (4 B) | uint16_t @0xe | 0x004094e3 (w), 0x0040f6d0 (rw), 0x0041416e (r), 0x0041464c (r) +11 |
+| narrower | 0x00c int32_t angleZ (4 B) | uint16_t @0xe | 0x00402db6 (r), 0x004094e3 (w), 0x0040f6d0 (rw), 0x0041416e (r) +14 |
+| narrower | 0x00c int32_t angleZ (4 B) | int16_t @0xe | 0x004133e8 (r), 0x004136b1 (r), 0x00414aba (r), 0x0042fd08 (r) +1 |
 | narrower | 0x010 int32_t angleX (4 B) | uint16_t @0x12 | 0x004094e3 (w) |
 | narrower | 0x014 int32_t angleY (4 B) | uint16_t @0x16 | 0x004094e3 (w) |
+| narrower | 0x014 int32_t angleY (4 B) | int16_t @0x16 | 0x0043aed0 (r) |
 | narrower | 0x066 uint16_t segNrDist_0x066 (2 B) | int8_t @0x67 | 0x0043b482 (r) |
-| narrower | 0x098 int32_t speed (4 B) | uint16_t @0x9a | 0x00413ea0 (r), 0x0041416e (r), 0x0041464c (r), 0x004147d6 (r) +6 |
-| narrower | 0x098 int32_t speed (4 B) | int16_t @0x9a | 0x0041e500 (r), 0x004205a0 (r), 0x00426b30 (r), 0x00428a53 (r) +7 |
+| narrower | 0x098 int32_t speed (4 B) | int16_t @0x9a | 0x00412d5d (r), 0x004133e8 (r), 0x004136b1 (r), 0x00414aba (r) +21 |
+| narrower | 0x098 int32_t speed (4 B) | uint16_t @0x9a | 0x00413ea0 (r), 0x0041416e (r), 0x0041464c (r), 0x004147d6 (r) +8 |
+| narrower | 0x09c uint16_t pitLaneState (2 B) | uint8_t @0x9c | 0x00405e6e (rw), 0x00405efa (rw), 0x004136b1 (r), 0x004155c7 (r) +23 |
+| narrower | 0x09c uint16_t pitLaneState (2 B) | uint8_t @0x9d | 0x004155c7 (r), 0x004266dc (rw), 0x00428efb (rrw), 0x00428fd3 (rw) |
 | narrower | 0x0a4 int32_t speedX (4 B) | uint16_t @0xa6 | 0x00437a74 (rw) |
 | narrower | 0x0a8 int32_t speedY (4 B) | uint16_t @0xaa | 0x00437a74 (rw) |
 | narrower | 0x0bc uint32_t field_0x0BC (4 B) | uint16_t @0xbc | 0x004266dc (w) |
 | narrower | 0x0bc uint32_t field_0x0BC (4 B) | uint16_t @0xbe | 0x004266dc (w) |
-| narrower | 0x0ca uint16_t field_0x0CA (2 B) | uint8_t @0xca | 0x0041e500 (rw), 0x0042ecbf (rw), 0x0042f16d (rw), 0x00430ddd (r) |
-| narrower | 0x0ca uint16_t field_0x0CA (2 B) | uint8_t @0xcb | 0x00430ddd (rw) |
+| narrower | 0x0c6 uint16_t field_0x0C6 (2 B) | uint8_t @0xc6 | 0x0042dfd2 (r) |
+| narrower | 0x0ca uint16_t field_0x0CA (2 B) | uint8_t @0xca | 0x004136b1 (r), 0x0041e500 (rw), 0x00428fd3 (rw), 0x0042aa47 (rw) +5 |
+| narrower | 0x0ca uint16_t field_0x0CA (2 B) | uint8_t @0xcb | 0x004136b1 (r), 0x00428fd3 (r), 0x0042aa47 (rw), 0x0042d41d (rw) +4 |
 | narrower | 0x148 uint32_t field_0x148 (4 B) | uint16_t @0x148 | 0x0040db6c (rw) |
 | narrower | 0x148 uint32_t field_0x148 (4 B) | uint16_t @0x14a | 0x0040db6c (w) |
 | narrower | 0x14c uint32_t field_0x14C (4 B) | uint16_t @0x14c | 0x0040db6c (rw) |
 | narrower | 0x14c uint32_t field_0x14C (4 B) | uint16_t @0x14e | 0x0040db6c (w) |
-| narrower | 0x21c uint16_t field_0x21C (2 B) | uint8_t @0x21c | 0x0041e500 (rw), 0x00420a21 (r), 0x00420bf9 (rw) |
-| narrower | 0x21c uint16_t field_0x21C (2 B) | uint8_t @0x21d | 0x0042e5bf (r) |
+| narrower | 0x188 WheelsD wheelsD_0x188 (16 B) | uint32_t @0x188 | 0x004414a8 (r) |
+| narrower | 0x188 WheelsD wheelsD_0x188 (16 B) | uint32_t @0x18c | 0x004414a8 (r) |
+| narrower | 0x188 WheelsD wheelsD_0x188 (16 B) | uint32_t @0x190 | 0x004414a8 (r) |
+| narrower | 0x188 WheelsD wheelsD_0x188 (16 B) | uint32_t @0x194 | 0x004414a8 (r) |
+| narrower | 0x21c uint16_t field_0x21C (2 B) | uint8_t @0x21d | 0x004168fd (rrw), 0x0042e5bf (r) |
+| narrower | 0x21c uint16_t field_0x21C (2 B) | uint8_t @0x21c | 0x0041b600 (r), 0x0041e500 (rw), 0x00420a21 (r), 0x00420bf9 (rw) +1 |
 | narrower | 0x2ec WheelsD tyreLoad_0x2EC (16 B) | uint32_t @0x2ec | 0x0041d645 (r), 0x00420a21 (rw) |
 | narrower | 0x2ec WheelsD tyreLoad_0x2EC (16 B) | uint32_t @0x2f0 | 0x00420a21 (rw) |
 | narrower | 0x2ec WheelsD tyreLoad_0x2EC (16 B) | uint32_t @0x2f4 | 0x0041d645 (r), 0x00420a21 (rw) |
@@ -75,15 +90,21 @@ Generated sections are rewritten by tools/laptop_gen_gp4pp_type.py; hand-written
 <!-- BEGIN TrackSector (generated) -->
 ## TrackSector: accepted code vs GP4PP widths
 
-15 accesses: narrower 15; 2 accesses beyond 0x160 on the same bases (other objects or a larger record).
+43 accesses: narrower 38, straddle 5; 4 accesses beyond 0x160 on the same bases (other objects or a larger record).
 
 | kind | GP4PP field | accepted access | functions |
 |---|---|---|---|
+| straddle | 0x000 uint16_t angleZ (2 B) | uint32_t @0x0 | 0x00431ffb (r) |
+| straddle | 0x004 uint16_t posX (2 B) | uint32_t @0x4 | 0x00431ffb (r) |
+| straddle | 0x15c uint8_t field_0x15C (1 B) | uint16_t @0x15c | 0x00440474 (rw) |
+| narrower | 0x008 uint16_t posY (2 B) | uint8_t[1] @0x8 | 0x00431ffb (r) |
 | narrower | 0x01a uint16_t nr (2 B) | uint8_t @0x1b | 0x0043552d (r) |
+| narrower | 0x02c uint32_t flagsTexture (4 B) | uint8_t @0x2c | 0x00402db6 (r) |
 | narrower | 0x02c uint32_t flagsTexture (4 B) | uint16_t @0x2c | 0x00559b91 (a) |
-| narrower | 0x034 uint32_t flags34 (4 B) | uint8_t @0x34 | 0x0055aae1 (rw) |
-| narrower | 0x048 uint16_t pitFlags (2 B) | uint8_t @0x48 | 0x00405e6e (r), 0x00414cc2 (r), 0x00558d9b (r), 0x00559591 (rw) +2 |
+| narrower | 0x034 uint32_t flags34 (4 B) | uint8_t @0x34 | 0x00441e25 (rw), 0x0055aae1 (rw) |
+| narrower | 0x038 uint32_t flags38 (4 B) | uint8_t @0x38 | 0x00441e25 (rw) |
+| narrower | 0x048 uint16_t pitFlags (2 B) | uint8_t @0x48 | 0x00405e6e (r), 0x004136b1 (r), 0x00414cc2 (r), 0x00441e25 (rw) +4 |
 | narrower | 0x0a6 uint16_t field_0x0A6 (2 B) | uint8_t @0xa6 | 0x00559591 (rw) |
 
-Beyond the record: 0x160 x1, 0x162 x1
+Beyond the record: 0x160 x1, 0x162 x3
 <!-- END TrackSector (generated) -->

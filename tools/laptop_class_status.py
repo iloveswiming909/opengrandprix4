@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+"""Re-derive the status words of the hand-written R5 class headers (evidence rule of 2026-12-09).
+
+The class headers in include/gp4/types/proposed/ are written by hand from
+tools/laptop_class_scan.py's JSON (build/types/classes/). This tool rewrites only the
+`// 0x<off> <status>: <evidence>` part of each member comment, keeping the note after " | ":
+
+  confirmed  used (r, w, rw or a) with the member's width by an accepted method tied to the class
+             (a vtable slot, a constructor that stores the vtable, ecx = the static instance) or at
+             static instance + offset. Every method laptop_class_scan.py lists is tied this way.
+  probable   used with the member's width, but not by a tied method (none today for top-level
+             class members; see nested types below)
+  declared   declared at this offset by a tied method's per-file `this` struct, never used
+  partial    only used with another width (kept when the header already says partial)
+  (an array member counts uses of any element at the element width; an embedded struct such as a
+  base-class subobject counts any use at its start)
+  provisional no accepted use or declaration (disassembly, specs/ or community source only)
+
+`partial` and `provisional` members are left as they are. Nested types (a struct that is not the
+class itself, e.g. FontNode or ResourceRecord) have no scan of their own: their bases are loaded
+from a class field inside a tied method, which this tool counts as tied. A nested member keeps
+`confirmed` only when its existing evidence names a use; decl-only evidence becomes `declared`.
+
+    python tools/laptop_class_status.py            # rewrite every class header, print counts
+    python tools/laptop_class_status.py --check    # print what would change, write nothing
+"""
+from __future__ import annotations
+
+import argparse
+import collections
+import json
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+HDR = ROOT / "include" / "gp4" / "types" / "proposed"
+CLS = ROOT / "build" / "types" / "classes"
+
+# header -> (class struct, scan JSONs of its vtables / instance)
+HEADERS = {
+    "SlotTable.h": ("SlotTable", ["HandleTable"]),
+    "VoiceSlotTable.h": ("VoiceSlotTable", ["VoiceManager"]),
+    "FontManager.h": ("FontManager", ["FontManager"]),
+    "ResourceCache.h": ("ResourceCache", ["ResourceCache"]),
+    "CAAudioDriverDX8EAX.h": ("CAAudioDriverDX8EAX", ["V0x005f9a40", "V0x005f9eb8", "V0x005f9c80"]),
+}
+SIZES = {"int8_t": 1, "uint8_t": 1, "char": 1, "bool": 1, "int16_t": 2, "uint16_t": 2, "wchar_t": 2,
+         "int32_t": 4, "uint32_t": 4, "float": 4, "int": 4, "unsigned": 4, "double": 8,
+         "int64_t": 8, "uint64_t": 8}
+MEMBER = re.compile(r"^(\s*(?:const\s+)?([A-Za-z_][\w:]*)\s*(\**)\s*([A-Za-z_]\w*)\s*((?:\[[^\]]+\])*)\s*;\s*//\s*)"
+                    r"(0x[0-9a-fA-F]+)\s+(confirmed|probable|declared|partial|provisional)\b(.*)$")
+USE = re.compile(r"\((?!decl)[^)]*\b(r|w|a|rw|rr|ww|rrw|rww|rrww|wa|ra)\b")
+
+
+def size_of(ctype: str, stars: str = "", arr: str = ""):
+    ctype = ctype.replace("const ", "").strip()
+    if ctype.endswith("*"):
+        ctype, stars = ctype.rstrip("*").strip(), stars + "*"
+    m = re.fullmatch(r"(.+?)\s*((?:\[[^\]]+\])+)", ctype)
+    if m:
+        ctype, arr = m.group(1).strip(), m.group(2) + arr
+    s = 4 if stars else SIZES.get(ctype)
+    for n in re.findall(r"\[([^\]]+)\]", arr):
+        try:
+            s = s * int(eval(n, {"__builtins__": {}}, {})) if s else None  # noqa: S307 - literals
+        except Exception:
+            return None
+    return s
+
+
+def evidence(names):
+    per = collections.defaultdict(lambda: {"use": collections.defaultdict(set), "decl": set(),
+                                           "other": collections.defaultdict(set)})
+    for n in names:
+        d = json.loads((CLS / f"{n}.json").read_text())
+        for off, entries in d["fields"].items():
+            for e in entries:
+                parts = e.rsplit(" ", 2)
+                if len(parts) < 3:
+                    continue
+                if " decl " in f" {e} ":
+                    ctype, _, rest = e.partition(" decl ")
+                    per[int(off, 16)]["decl"].add((rest.split()[-1], ctype.strip()))
+                else:
+                    ctype, rw, addr = parts
+                    per[int(off, 16)]["use"][(addr, ctype)].add(rw)
+    return per
+
+
+def fmt(by_addr, limit=4):
+    items = [f"{a} ({''.join(sorted(v))})" for a, v in sorted(by_addr.items())]
+    return ", ".join(items[:limit]) + (f" +{len(items) - limit}" if len(items) > limit else "")
+
+
+def rewrite(path: pathlib.Path, cls: str, names):
+    ev = evidence(names)
+    lines = path.read_text().splitlines()
+    before, after = collections.Counter(), collections.Counter()
+    struct = None
+    for i, ln in enumerate(lines):
+        sm = re.match(r"\s*struct\s+(\w+)\s*\{", ln)
+        if sm:
+            struct = sm.group(1)
+        m = MEMBER.match(ln)
+        if not m:
+            continue
+        head, ctype, stars, _, arr, off_s, status, rest = m.groups()
+        note = rest.split(" | ", 1)[1] if " | " in rest else ""
+        before[status] += 1
+        new, evs = status, None
+        if status in ("partial", "provisional"):
+            pass
+        elif struct != cls:  # nested type: keep a use, demote decl-only evidence
+            e = rest.split(" | ")[0]
+            if not USE.search(e) and "decl" in e:
+                new, evs = "declared", e.lstrip(": ").strip()
+        else:
+            off, width = int(off_s, 16), size_of(ctype, stars, arr)
+            elem = size_of(ctype, stars)  # element width of an array member
+            n = width // elem if (arr and width and elem) else 1
+            use = collections.defaultdict(set)
+            other = collections.defaultdict(set)
+            decl = set()
+            for k in range(n):
+                e = ev.get(off + k * (elem or 0))
+                if not e:
+                    continue
+                for (addr, ct), rws in e["use"].items():
+                    # an embedded struct (base-class subobject, width unknown) takes any use at its start
+                    ok = elem is None or size_of(ct) in ({elem, width} if arr else {width})
+                    (use if ok else other)[addr] |= rws
+                decl |= {a for a, _ in e["decl"]}
+            decl = sorted(decl)
+            if use:
+                new, evs = "confirmed", fmt(use)
+                if other:
+                    evs += f"; also another width: {fmt(other, 2)}"
+            elif other:
+                new, evs = "partial", f"only another width: {fmt(other)}"
+            elif decl:
+                new, evs = "declared", "decl in " + ", ".join(decl[:4]) + (f" +{len(decl) - 4}" if len(decl) > 4 else "")
+            else:
+                new, evs = "provisional", "no accepted use or declaration"
+        after[new] += 1
+        if evs is not None:
+            lines[i] = f"{head}{off_s} {new}: {evs}" + (f" | {note}" if note else "")
+    return "\n".join(lines) + "\n", before, after
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--check", action="store_true")
+    a = ap.parse_args()
+    for h, (cls, names) in HEADERS.items():
+        p = HDR / h
+        text, b, af = rewrite(p, cls, names)
+        if not a.check:
+            p.write_text(text)
+        print(f"{h}: before {dict(b)} after {dict(af)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -2,17 +2,18 @@
  "CarDynamicData": {
   "beyond": 0,
   "conflicts": {
-   "narrower": 119,
-   "straddle": 3
+   "narrower": 300,
+   "straddle": 11
   },
   "fields": {
-   "confirmed": 187,
-   "pad": 88,
-   "partial": 4,
-   "probable": 26,
-   "provisional": 69
+   "confirmed": 212,
+   "declared": 10,
+   "pad": 67,
+   "partial": 8,
+   "probable": 45,
+   "provisional": 31
   },
-  "functions": 259,
+  "functions": 266,
   "groups": [
    "g:0x0066fef0",
    "name:R1:car",
@@ -35,18 +36,20 @@
   "struct_re": "Unknown_0066fef0|_Car$"
  },
  "TrackSector": {
-  "beyond": 2,
+  "beyond": 4,
   "conflicts": {
-   "narrower": 15
+   "narrower": 38,
+   "straddle": 5
   },
   "fields": {
-   "confirmed": 27,
-   "pad": 115,
-   "partial": 2,
-   "probable": 8,
-   "provisional": 44
+   "confirmed": 35,
+   "declared": 6,
+   "pad": 108,
+   "partial": 4,
+   "probable": 11,
+   "provisional": 32
   },
-  "functions": 62,
+  "functions": 69,
   "groups": [
    "g:0x00866ec0",
    "g:0x00866ecc",
@@ -67,10 +70,10 @@
    "0x00405e6e",
    "0x00405efa",
    "0x004094e3",
+   "0x0040aec5",
    "0x0040b060",
    "0x0040c204",
-   "0x0040c6b6",
-   "0x0040cdc3"
+   "0x0040c6b6"
   ],
   "size": "0x160",
   "struct_re": "Segment|Sector"

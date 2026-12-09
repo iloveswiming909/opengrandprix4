@@ -5,16 +5,20 @@
 // and replace only the destructor: VoiceSlotTable (vtable 0x005f9c4c, VoiceSlotTable.h) and the
 // sound-system member object with vtable 0x005fa094 (ctor 0x005b4480, specs/layouts/oc_005b4480.json).
 // Evidence: tools/laptop_class_scan.py HandleTable --vtable 0x005f9a10 (build/types/classes/).
-// Status per field:
-//   confirmed   = declared or accessed with this width by accepted methods whose `this` is this
-//                 class (a vtable slot or the constructor/destructor named below)
-//   probable    = the same, but only through a base the worker named, with no method tie
+// Status words (evidence rule of 2026-12-09, re-derived by tools/laptop_class_status.py):
+//   confirmed   = used (r/w/a) with this width by accepted methods whose `this` is this class
+//                 (a vtable slot or the constructor/destructor named below)
+//   probable    = used, but only through a base the worker named, with no method tie
+//   declared    = declared at this offset by a per-file struct, never used (not a use)
+//   partial     = used only with another width
 //   provisional = inferred (not seen in accepted code)
+// The other class headers use the same words.
 //
 // Size 0x10: the two derived-class allocations `push 0x10; call 0x00446a40` before the
 // VoiceSlotTable constructor in 0x005ab8d0 and 0x005b2740, and oc_005b4480's 16-byte member.
 //
-// VTABLE: GP4 0x005f9a10 (12 slots; slot = function, ledger state on the frozen copy, role from
+// VTABLE: GP4 0x005f9a10 (12 slots; slot = function, ledger state (frozen laptop ledger,
+// 2026-12-08; goes stale as the desktop accepts functions), role from
 // the accepted source's own description)
 //   0  +0x00 0x005a7d60 accepted  ClearByTag(key): zero every slot whose tag == key; 0 or 0x3ea
 //   1  +0x04 0x005a7d20 accepted  ClearAt(index): zero slot index, --count; 3 when out of range
@@ -39,11 +43,11 @@
 #pragma pack(push, 1)
 // SIZE 0x10
 struct SlotTable {
-    const uint32_t* vtable;  // 0x000 confirmed: 0x005ac700 (w, derived ctor), 0x005a7b40 (w) | stored by the constructor 0x005a7ab0 (0x005f9a10)
-    uint16_t count;          // 0x004 confirmed: 0x005a7b60, 0x005a7bc0, 0x005a7c10, 0x005a7c60 (decl Count04) | used slots; recounted by 0x005a7cf0, cleared by the ctor
-    uint16_t capacity;       // 0x006 confirmed: 0x005a7b60, 0x005a7bc0, 0x005a7c10, 0x005a7d60 (decl Capacity06) | low word of the ctor argument
-    uint32_t* values;        // 0x008 confirmed: 0x005a7d20, 0x005a7d60, 0x005a7f40, 0x005a7b60 (decl Slots08/Values08) | capacity*4 bytes from 0x00446a40; 0 = free slot
-    uint16_t* tags;          // 0x00c confirmed: 0x005a7b60, 0x005a7bc0, 0x005a7c60, 0x005a7e50 (decl Tags0c/Values0C) | capacity*2 bytes from 0x00446a40
+    const uint32_t* vtable;  // 0x000 confirmed: 0x005a7ab0 (w), 0x005a7b40 (w) | stored by the constructor 0x005a7ab0 (0x005f9a10)
+    uint16_t count;          // 0x004 confirmed: 0x005a7ab0 (w), 0x005a7b60 (rw), 0x005a7bc0 (w), 0x005a7c60 (rw) +2 | used slots; recounted by 0x005a7cf0, cleared by the ctor
+    uint16_t capacity;       // 0x006 confirmed: 0x005a7ab0 (rw), 0x005a7b60 (r), 0x005a7bc0 (r), 0x005a7c10 (r) +6 | low word of the ctor argument
+    uint32_t* values;        // 0x008 confirmed: 0x005a7ab0 (w), 0x005a7b40 (r), 0x005a7b60 (rw), 0x005a7bc0 (w) +5 | capacity*4 bytes from 0x00446a40; 0 = free slot
+    uint16_t* tags;          // 0x00c confirmed: 0x005a7ab0 (w), 0x005a7b40 (r), 0x005a7b60 (w), 0x005a7bc0 (w) +7 | capacity*2 bytes from 0x00446a40
 };
 #pragma pack(pop)
 

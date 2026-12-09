@@ -46,6 +46,9 @@ CAR_PTR = 0x00679D30
 SEC_PTRS = range(0x00866EC0, 0x00866F09)
 SEC_FROM_CAR = (0x1C, 0x1B8)
 KIND = {"car": "car", "seg": "sector", "segment": "sector"}
+# uses of members of per-file structs that describe the car / the sector (field-usage kind "member"),
+# the same --struct-re patterns the CarDynamicData / TrackSector generators use
+STRUCT_KIND = [(re.compile(r"Unknown_0066fef0|_Car$"), "car"), (re.compile(r"Segment|Sector"), "sector")]
 REG32 = {"eax", "ebx", "ecx", "edx", "esi", "edi", "ebp"}
 WANT = re.compile(r"\b(e[abcd]x|e[sd]i|ebp)\b")
 
@@ -229,11 +232,16 @@ def wanted():
     out = set()
     with open(fu.OUT, newline="") as fh:
         for r in csv.DictReader(fh, delimiter="\t"):
-            if r["rw"] == "decl" or r["base"] not in KIND or fu.group_key(r).startswith("g:"):
+            if r["rw"] == "decl" or fu.group_key(r).startswith("g:"):
+                continue
+            kind = KIND.get(r["base"])
+            if r.get("kind") == "member":
+                kind = next((k for rx, k in STRUCT_KIND if rx.search(r["struct"])), None)
+            if kind is None:
                 continue
             m = WANT.search(r["base_origin"])
             if m:
-                out.add((int(r["addr"], 16), m.group(1), KIND[r["base"]]))
+                out.add((int(r["addr"], 16), m.group(1), kind))
     return out
 
 

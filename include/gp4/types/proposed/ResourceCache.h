@@ -12,8 +12,12 @@
 // Name: provisional. It is a cache of loaded blocks, and one method uses the ".gph" extension.
 // What it caches is not yet known.
 // Evidence: tools/laptop_class_scan.py ResourceCache --instance 0x00b2e5b0 (build/types/classes/).
-// Status words as in SlotTable.h, plus partial (accepted code uses another width); "confirmed" here means an accepted method called with
-// ecx = 0x00b2e5b0 declares or accesses the field with this width.
+// Status words (evidence rule of 2026-12-09, re-derived by tools/laptop_class_status.py):
+//   confirmed = used (r/w/a) with this width by an accepted method tied to the class (ecx = 0x00b2e5b0, or the static
+//   instance itself; ResourceRecord fields: a record loaded from +0x210 inside such a method);
+//   probable = used, but the base is neither traced nor tied; declared = declared at this offset
+//   by a per-file struct and never used (a declaration is not a use); partial = used only with
+//   another width; provisional = no accepted use (disassembly, specs/ or community source only).
 //
 // Size 0x218: the accepted getters' emulator layout is ptr[0x218], and the next global any
 // function refers to is 0x00b2e7c8 (= 0x00b2e5b0 + 0x218).
@@ -44,11 +48,11 @@ struct ResourceRecord {
 // SIZE 0x218
 struct ResourceCache {
     uint8_t pad_000[0x4];          // unknown (not touched by the constructor)
-    ResourceBlock* blocks;         // 0x004 confirmed: 0x005b7d80 (w, decl Value04) | list head; nodes link at +4 (0x005b7db0, todo)
-    ResourceBlock* cursor;         // 0x008 confirmed: 0x005b7d80 (w, decl Value08) | walk cursor over the list (0x005b7db0, todo)
+    ResourceBlock* blocks;         // 0x004 confirmed: 0x005b7d80 (w) | list head; nodes link at +4 (0x005b7db0, todo)
+    ResourceBlock* cursor;         // 0x008 confirmed: 0x005b7d80 (w) | walk cursor over the list (0x005b7db0, todo)
     uint8_t flags[0x200];          // 0x00c partial: accepted code only clears it as 0x80 dwords (0x005b7d80, decl Block0c) | byte flags, set by `mov byte [ebx+esi+0xc], 1` in 0x005b7db0 (todo)
-    uint32_t unk_20c;              // 0x20c probable: decl Value20c_pad in 0x005b7d80, never accessed
-    ResourceRecord* records;       // 0x210 confirmed: 0x005b8140, 0x005b8180, 0x005b81a0, 0x005b81c0 (r, decl Records210), 0x005b7d80 (w) | 1-based, stride 0x2c
+    uint32_t unk_20c;              // 0x20c declared: decl in 0x005b7d80
+    ResourceRecord* records;       // 0x210 confirmed: 0x005b7d80 (w), 0x005b8140 (r), 0x005b8180 (r), 0x005b81a0 (r) +1 | 1-based, stride 0x2c
     uint8_t pad_214[0x4];          // unknown
 };
 #pragma pack(pop)

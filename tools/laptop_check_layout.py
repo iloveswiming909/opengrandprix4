@@ -10,8 +10,9 @@ natural x86 alignment otherwise) and check it against
   * every `static_assert(offsetof(T, m) == X, ...)`,
   * `static_assert(sizeof(T) == X, ...)` and the `// SIZE 0x...` annotation.
 
-It also requires a status word (confirmed / probable / partial / provisional) on every named member and an
-offsetof assert for every named member. Exit status 1 on any mismatch.
+It also requires a status word (confirmed / probable / partial / provisional / declared) on every named member and an
+offsetof assert for every named member. A `confirmed` member whose evidence is made only of `(decl ...)`
+entries is rejected: a per-file struct declaration is not a use (evidence rule of 2026-12-09). Exit status 1 on any mismatch.
 
     python tools/laptop_check_layout.py [header.h ...]
 """
@@ -26,7 +27,8 @@ SIZES = {"int8_t": 1, "uint8_t": 1, "char": 1, "bool": 1, "int16_t": 2, "uint16_
          "wchar_t": 2, "int32_t": 4, "uint32_t": 4, "float": 4, "int": 4, "unsigned": 4,
          "double": 8, "int64_t": 8, "uint64_t": 8}
 MEMBER = re.compile(r"^\s*(?:const\s+)?([A-Za-z_][\w:]*)\s*(\**)\s*([A-Za-z_]\w*)\s*((?:\[[^\]]+\])*)\s*;\s*(?://\s*(.*))?$")
-STATUS = re.compile(r"\b(confirmed|probable|partial|provisional)\b")
+STATUS = re.compile(r"\b(confirmed|probable|partial|provisional|declared)\b")
+USE = re.compile(r"\((?!decl)[^)]*\b(r|w|a|rw|ww|rr|rrw|rww|rrww|wa|ra)\b")
 
 
 def num(s: str) -> int:
@@ -85,8 +87,13 @@ def check(path: pathlib.Path, known: dict[str, tuple[int, int]]):
                         errs.append(f"{path.name}:{i + 1}: {mname} has no offset comment")
                     elif int(cm.group(1), 16) != off:
                         errs.append(f"{path.name}:{i + 1}: {mname} comment says {cm.group(1)}, computed 0x{off:x}")
-                    if not STATUS.search(comment or ""):
-                        errs.append(f"{path.name}:{i + 1}: {mname} has no status (confirmed/probable/partial/provisional)")
+                    sm = STATUS.search(comment or "")
+                    if not sm:
+                        errs.append(f"{path.name}:{i + 1}: {mname} has no status (confirmed/probable/partial/provisional/declared)")
+                    elif sm.group(1) == "confirmed":
+                        ev = (comment or "")[sm.end():].split(" | ")[0]
+                        if "decl" in ev and not USE.search(ev):
+                            errs.append(f"{path.name}:{i + 1}: {mname} is confirmed on (decl) evidence only")
                 off += tsz * cnt
             elif lines[i].strip() and not lines[i].strip().startswith("//"):
                 errs.append(f"{path.name}:{i + 1}: cannot parse member: {lines[i].strip()}")

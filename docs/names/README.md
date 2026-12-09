@@ -1,8 +1,8 @@
 # Name proposals (laptop, C9)
 
 These are proposals for the desktop's naming pass. Nothing here is in the ledger: the laptop's
-ledger is frozen. Every row has evidence (AGENTS.md rule 8). Columns: `address  name  kind
-evidence  confidence`.
+ledger is frozen. Every row has evidence (AGENTS.md rule 8). Columns: `address  name  ident
+kind  evidence  confidence`.
 
 Confidence words:
 - **high**: direct evidence for this address, such as the function's own debug string, a GP4PP
@@ -26,8 +26,14 @@ function, 0x0046f850. Two GP4PP names differ from the ledger: 0x0044d440 `Device
 (ledger: `D3DStateCache_Flush`) and 0x005372de `LoadTweakerFunc` (ledger: `Log_Open`). 19 GP4PP
 addresses are mid-function patch sites and are left out.
 
-Naming style is left to the desktop. GP4PP's names are kept as written, and class methods use
-`Class::method`. The ledger style so far is `Class_Method`.
+Naming style (owner ruling 2026-12-09): `name` is the readable form, `Class::Method` for class
+methods; `ident` is the ledger and C-symbol form, `Class_Method`. Plain functions and globals carry
+the same value in both columns, and GP4PP's names are kept as written. Constructors and
+destructors have no ledger precedent; `ident` proposes `Class_Constructor` and `Class_Destructor`.
+A name in ledger form whose prefix is a class named in these files (`FontManager_StaticInit`) is
+shown as `FontManager::StaticInit` in `name`. `python tools/laptop_names_ident.py` adds the column;
+run it after `laptop_names_gp4pp.py` and `laptop_names_strings.py`, which write the files
+without it.
 
 Regenerate (read-only: the frozen ledger copy, GP4.exe and ~/ref/GP4PP):
 
