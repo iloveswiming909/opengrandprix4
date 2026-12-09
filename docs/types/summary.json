@@ -3,12 +3,13 @@
   "beyond": 0,
   "conflicts": {
    "narrower": 119,
-   "straddle": 18
+   "straddle": 3
   },
   "fields": {
-   "confirmed": 206,
-   "pad": 105,
-   "partial": 11,
+   "confirmed": 187,
+   "pad": 88,
+   "partial": 4,
+   "probable": 26,
    "provisional": 69
   },
   "functions": 259,
@@ -34,17 +35,18 @@
   "struct_re": "Unknown_0066fef0|_Car$"
  },
  "TrackSector": {
-  "beyond": 6,
+  "beyond": 2,
   "conflicts": {
    "narrower": 15
   },
   "fields": {
-   "confirmed": 36,
-   "pad": 113,
+   "confirmed": 27,
+   "pad": 115,
    "partial": 2,
+   "probable": 8,
    "provisional": 44
   },
-  "functions": 64,
+  "functions": 62,
   "groups": [
    "g:0x00866ec0",
    "g:0x00866ecc",

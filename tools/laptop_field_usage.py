@@ -8,7 +8,7 @@ Scans every accepted reconstruction in src/gp4/{c,asm}/ for
   GP4_ARRAY(type, addr)        -> a global array (base "ARRAY")
   struct Unknown_<x> { ... }   -> a per-file struct (one row per member, offset computed)
 
-and writes docs/types/field-usage.tsv:
+and writes build/types/field-usage.tsv (gitignored):
 
   addr  file  base  base_origin  offset  ctype  rw  struct  vtables  region
 
@@ -43,7 +43,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SRC = ROOT / "src" / "gp4"
 DB = ROOT / "state" / "gp4re.sqlite"
-OUT = ROOT / "docs" / "types" / "field-usage.tsv"
+OUT = ROOT / "build" / "types" / "field-usage.tsv"  # gitignored; regenerate with this tool
 GROUPS = ROOT / "docs" / "types" / "field-usage-groups.tsv"
 VTCACHE = ROOT / "docs" / "t3" / "vtables.json"
 

@@ -83,7 +83,7 @@ shared type from L1 would replace. This becomes the work list for the plan's pha
 not byte matching. Do not extend `docs/t3/` or `tools/t3/` for byte matching. `tools/t3/boundaries.py`
 and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
 
-## Status (laptop, updated 2026-12-08)
+## Status (laptop, updated 2026-12-08, session 4)
 
 - [x] **L0** done 2026-12-08, PR #15. The baseline is method (a), the backup
   `state/backups/gp4re.20261207-191516.split-baseline.sqlite`: the desktop copy, taken before
@@ -92,15 +92,18 @@ and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
   `fde2dcaf177f25d8103063eeaaaab0e5a5a1d8713ef79d7b74aa07fffe00ff40`, read-only copy at
   `state/backups/gp4re.20261208-laptop-frozen.sqlite`. The MSVC/Wine toolchain is retired but not
   removed (about 5.5 GB: `~/opt/msvc` 4.2 GB, `~/.wine` 1.3 GB).
-- [~] **L1** shared types: `CarDynamicData` (206 confirmed, 11 partial, 69 provisional) and
-  `TrackSector` (36 confirmed, 2 partial, 44 provisional) in `include/gp4/types/proposed/`, from
-  GP4PP and checked against accepted code (`docs/types/README.md`, `docs/types/conflicts.md`).
-  Next: the R5 classes, starting with the font manager 0x00b2ec28, the resource cache 0x00b2e5b0
-  and the voice manager (vtable 0x5f9c4c). The vtable scan is cached in `docs/t3/vtables.json`.
-  Then GP4PP's flag enums, and tying the R1 `record`/`rec`/`body` bases to the car.
-- [ ] **L2** bulk names.
-- [ ] **L3** function-boundary evidence.
-- [ ] **L4** readability audit (`docs/types/field-usage.tsv` already holds the raw counts).
+- [~] **L1** shared types. CarDynamicData (187 confirmed, 26 probable, 4 partial, 69 provisional)
+  and TrackSector (27/8/2/44), with the owner's rulings of 2026-12-08 applied
+  (`docs/types/rulings.json`). "Confirmed" needs a traced base (`tools/laptop_trace_bases.py`).
+  R5 classes: SlotTable, VoiceSlotTable, FontManager, ResourceCache and CAAudioDriverDX8EAX
+  (`tools/laptop_class_scan.py`). Next: the seven 29-slot vtables (0x005fa374..0x005fa62c), then
+  the 31-slot ones; GP4PP's flag enums; tying the R1 `record`/`rec`/`body` bases to the car with
+  the tracer. Session notes: `docs/laptop/SESSION-2026-12-08-2.md`.
+- [~] **L2** bulk names: `docs/names/proposed-{gp4pp,r5,classes,strings}.tsv` (67 + 8 + 26 + 39
+  rows). Not done yet: the community tool lists, and class names for the vtables still to come.
+- [ ] **L3** function-boundary evidence (not started).
+- [ ] **L4** readability audit (`python tools/laptop_field_usage.py` regenerates the raw counts in
+  `build/types/field-usage.tsv`).
 
 ## Reporting
 
