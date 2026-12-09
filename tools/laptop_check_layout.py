@@ -14,6 +14,9 @@ It also requires a status word (confirmed / probable / partial / provisional / d
 offsetof assert for every named member. A `confirmed` member whose evidence is made only of `(decl ...)`
 entries is rejected: a per-file struct declaration is not a use (evidence rule of 2026-12-09). Exit status 1 on any mismatch.
 
+Quoted includes (`#include "SlotTable.h"`) are looked up next to the header, then in
+include/gp4/types/proposed/ and include/, and checked first so their structs are known types.
+
     python tools/laptop_check_layout.py [header.h ...]
 """
 from __future__ import annotations
@@ -128,10 +131,43 @@ def check(path: pathlib.Path, known: dict[str, tuple[int, int]]):
     return errs, structs, named, n_off
 
 
+INCLUDE_PATH = [ROOT / "include/gp4/types/proposed", ROOT / "include"]
+INCLUDE = re.compile(r'^\s*#\s*include\s+"([^"]+)"', re.M)
+
+
+def resolve(name: str, here: pathlib.Path) -> pathlib.Path | None:
+    """A quoted include, looked up next to the including file, then on INCLUDE_PATH."""
+    for d in [here.parent] + INCLUDE_PATH:
+        p = d / name
+        if p.exists():
+            return p.resolve()
+    return None
+
+
+def load_includes(path: pathlib.Path, known: dict, seen: set, errs: list) -> None:
+    """Check the headers `path` includes (depth first) so their structs are known types."""
+    for name in INCLUDE.findall(path.read_text()):
+        inc = resolve(name, path)
+        if inc is None:
+            errs.append(f"{path.name}: include \"{name}\" not found on the include path")
+        elif inc not in seen:
+            seen.add(inc)
+            load_includes(inc, known, seen, errs)
+            e, _, _, _ = check(inc, known)
+            errs += [f"(included {inc.name}) {x}" for x in e]
+
+
 def main(argv):
     files = [pathlib.Path(p) for p in argv] or sorted((ROOT / "include/gp4/types/proposed").glob("*.h"))
     known, bad = {}, 0
+    seen = set()  # headers already checked (as an include or as a file)
     for f in files:
+        seen.add(f.resolve())
+        inc_errs = []
+        load_includes(f, known, seen, inc_errs)
+        for e in inc_errs:
+            print("  " + e)
+        bad += bool(inc_errs)
         errs, structs, named, n_off = check(f, known)
         for s, (size, _) in structs.items():
             print(f"{f.name}: struct {s} size 0x{size:x}, {named} named members, {n_off} offsetof asserts: "

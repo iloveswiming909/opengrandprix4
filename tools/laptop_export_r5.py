@@ -3,7 +3,8 @@
 
 The laptop ledger began on 2026-12-07 as a copy of the desktop's ledger; that copy is kept as
 state/backups/gp4re.20261207-191516.split-baseline.sqlite (taken before session 1's first write).
-This script compares the live laptop ledger with it for every function in R5
+This script compares the frozen laptop ledger (state/backups/gp4re.20261208-laptop-frozen.sqlite,
+the ledger as it stood when L0 froze it) with it for every function in R5
 (0x005a4000 <= addr < 0x005da800) and writes docs/laptop/r5-ledger.jsonl, one JSON object per
 differing function, sorted by address, keys in a fixed order:
 
@@ -17,7 +18,8 @@ import edge dropped), the row also carries edges_added / edges_removed ([dst, ki
 imports_added / imports_removed; these keys come last and appear only when non-empty.
 
 Both databases are opened with sqlite3 `?mode=ro` URIs, never through gp4re.db.connect() (which
-runs schema DDL and sets WAL). Nothing is written except the JSONL (and only with --write).
+runs schema DDL and sets WAL). state/gp4re.sqlite is never opened (owner ruling 2026-12-09); --live
+only names the file to compare and defaults to the frozen backup. Nothing is written except the JSONL (and only with --write).
 
 Checks (non-zero exit if any fails): every non-empty `src` exists in git (HEAD), the names in
 docs/laptop/names-r5.txt all appear in the export with the same name, and optional expected totals
@@ -38,7 +40,7 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-LIVE = ROOT / "state" / "gp4re.sqlite"
+LIVE = ROOT / "state" / "backups" / "gp4re.20261208-laptop-frozen.sqlite"  # never state/gp4re.sqlite
 BASELINE = ROOT / "state" / "backups" / "gp4re.20261207-191516.split-baseline.sqlite"
 OUT = ROOT / "docs" / "laptop" / "r5-ledger.jsonl"
 NAMES_TXT = ROOT / "docs" / "laptop" / "names-r5.txt"
@@ -91,6 +93,8 @@ def main() -> int:
                     help="state=N checks on live R5 totals; states may be joined with '+'; "
                          "'new-excluded' counts existing functions excluded since the baseline")
     a = ap.parse_args()
+    if a.live.resolve() == (ROOT / "state" / "gp4re.sqlite").resolve():
+        sys.exit("refused: the laptop never opens state/gp4re.sqlite (LAPTOP-TASKS.md fence)")
 
     live_l, live_n, live_f, live_e, live_i = load(ro(a.live))
     base_l, base_n, base_f, base_e, base_i = load(ro(a.baseline))

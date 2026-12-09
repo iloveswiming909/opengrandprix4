@@ -14,6 +14,9 @@ sources and the committed upstream snapshot progress/ledger.txt. Writes, under d
                            (or the reason no proof exists); nothing is marked noreturn here
   upstream-only.tsv        the starts upstream's snapshot has and this ledger lacks: what each
                            address looks like now
+  proposed-actions.tsv     the one action list for the desktop (session 7): add-start, absorb-start,
+                           grow-extent, merge-eh-block, exclude-compiler, mark-noreturn,
+                           register-second-entry, in apply order, game first; nothing is applied
   starts-scan-summary.json counts (game first, library separately)
 
 Sources of a candidate start (strongest first):
@@ -39,22 +42,25 @@ Holders (session 6): every table/dptr/imm xref is classified by the structure th
   callback  a run or single pointer whose address the code uses (operand or displacement), or an
             immediate pushed, stored to memory, or moved into a register that is then called,
             pushed or stored within six instructions
-  unknown   none of these; `unknown:string` when the dword lies inside ASCII text and
-            `unknown:halfwords` when it sits among 16-bit pairs (hints that it is data that only
-            looks like a code address; the start still stays undecided)
-A start reached only through seh/cxx-eh holders is a **handler block** (absorb into its parent);
-vtable or callback makes it a **real entry**; unknown leaves it **undecided**.
+  unknown   none of these; `unknown:string` when the dword is the tail of an identified
+            NUL-terminated string and `unknown:halfwords` when it is an element of an identified
+            array of 16-bit pairs with a consistent stride (see false_ptr)
+Owner answers of 2026-12-09 (2): a start reached through seh/cxx-eh holders is an **eh block**, a
+piece of its parent's extent; the `__ehhandler` stubs are compiler code (**eh stub**); vtable or
+callback makes it a **real entry**; only unknown:string/unknown:halfwords and no other reference of
+any kind make it a **data lookalike** (false start); any other unknown leaves it **undecided**. A
+fall-through that ends in a call to a callee not proved noreturn runs on into the next start.
 
-Scanned starts in no extent are split: **missing-function** (call, vtable, callback, src or C++ EH
-funclet evidence), **orphan-block** (only tail-jump, jump-table or SEH evidence: the owner of the
-jump or table is the likely truncated extent to grow) and **missing-undecided** (only unknown
-holders). Scope: `library` for R4/R6 and for any non-game ledger kind (compiler, crt, d3dx,
+Scanned starts in no extent are split: **missing-function** (call, vtable, callback or src
+evidence), **eh-stub**, **eh-block** (C++ EH or SEH evidence), **orphan-block** (only tail-jump or
+jump-table evidence: the owner of the jump or table is the likely truncated extent to grow),
+**data-lookalike** and **missing-undecided** (only unknown holders). Scope: `library` for R4/R6 and for any non-game ledger kind (compiler, crt, d3dx,
 libpng, zlib, lib?), else `game`; summaries count game first.
 
 Extents: where a function's end_addr exceeds addr + size, the contiguous extent [addr, addr + size)
 is used. Disassembly runs one ledger extent at a time (all kinds). Deterministic, no model tokens.
 
-    python tools/laptop_starts_scan.py            # about 3 min; peak RSS under 1 GB
+    python tools/laptop_starts_scan.py            # about 65 s; peak RSS about 85 MB
 """
 from __future__ import annotations
 
@@ -82,6 +88,7 @@ KINDS = ["call", "tail", "vtable", "src", "table", "dptr", "imm", "jtab"]
 STRONG = {"call", "tail", "vtable", "src"}
 WEAK = {"table", "dptr", "imm"}
 HOLDERS = ["seh", "cxx-eh", "vtable", "callback", "unknown"]
+LOOKALIKE = {"unknown:string", "unknown:halfwords"}
 NORETURN_IMPORTS = {"ExitProcess", "ExitThread", "_exit", "exit", "abort", "_amsg_exit"}
 FALL14 = [0x005b4bd0, 0x005b4cc0, 0x005b4e30, 0x005c0050, 0x005bd760, 0x005bd9c0, 0x005bff30,
           0x005c5150, 0x005cd420, 0x005cd4d0, 0x005ced00, 0x005d2af0, 0x005d4910, 0x005d6fe0]
@@ -300,17 +307,53 @@ def main():
         return i >= 0 and vt_ranges[i][0] <= a < vt_ranges[i][1]
 
     # ---- other dword tables in .rdata / .data, with their holders --------------------------
+    lookalike_ev = {}  # data site -> the structure that holds the dword (owner answer 2026-12-09 (2))
+
+    def byte(va):
+        try:
+            return pe.__data__[pe.get_offset_from_rva(va - base)]
+        except Exception:
+            return None
+
+    printable = lambda b: b is not None and (32 <= b < 127 or b in (9, 10, 13))  # noqa: E731
+    small_pair = lambda d: d is not None and (d & 0xffff) < 0x100 and (d >> 16) < 0x100  # noqa: E731
+
     def false_ptr(va):
-        """A hint for an unheld data dword: inside ASCII text, or among 16-bit pairs."""
-        w = [u32(va + 4 * j) for j in (-2, -1, 0, 1, 2)]
-        if None in w:
-            return ""
-        pr = lambda x: all(32 <= b < 127 or b == 0 for b in x.to_bytes(4, "little")) and x & 0xff  # noqa: E731
-        if pr(w[2] & 0xffffff | 0x20000000) and (pr(w[1]) and w[1] & 0xff000000 or pr(w[3]) and w[3] >> 24):
-            return ":string"
-        small = lambda x: x and (x & 0xffff) < 0x100 and (x >> 16) < 0x100  # noqa: E731
-        if (w[2] & 0xffff) < 0x100 and sum(1 for x in (w[0], w[1], w[3], w[4]) if small(x)) >= 1:
-            return ":halfwords"
+        """The structure an unheld data dword sits in, if the scan can identify one.
+
+        `:string`: the dword's three low bytes are the tail of a NUL-terminated ASCII string (the
+        high byte of every .text address is 0x00, the terminator) that is at least 4 characters
+        long and is itself preceded by a NUL (the previous string's terminator or padding), or starts
+        on a 4-byte boundary right after a dword that holds a NUL (MSVC aligns strings to 4).
+        `:halfwords`: the dword is a pair of 16-bit values below 0x100, and it is one element of an
+        array of such pairs with a consistent stride (4 to 24 bytes): at least 4 elements, at least
+        3 of them non-zero. Anything else is plain `unknown` (no structure identified)."""
+        b = [byte(va + j) for j in range(4)]
+        if b[3] == 0 and all(printable(x) for x in b[:3]):
+            s = va
+            while printable(byte(s - 1)) and va - s < 512:
+                s -= 1
+            if byte(s - 1) != 0:  # e.g. after the float 1.0f (00 00 80 3f): '?' is printable
+                s2 = (s + 3) & ~3  # strings are 4-aligned: start after a dword that holds a NUL
+                s = s2 if s2 < va and 0 in [byte(s2 - 4 + j) for j in range(4)] else s
+            if va + 3 - s >= 4 and (byte(s - 1) == 0 or (s % 4 == 0 and 0 in [byte(s - 4 + j) for j in range(4)])):
+                txt = bytes(byte(x) for x in range(s, va + 3)).decode("ascii", "replace")
+                txt = txt if len(txt) <= 40 else "..." + txt[-37:]
+                lookalike_ev[va] = f'string 0x{s:08x} "{txt}" (NUL at 0x{va + 3:08x})'
+                return ":string"
+        d = u32(va)
+        if d and small_pair(d):
+            for stride in (4, 8, 12, 16, 20, 24):
+                lo = hi = 0
+                while small_pair(u32(va + (lo - 1) * stride)) and lo > -64:
+                    lo -= 1
+                while small_pair(u32(va + (hi + 1) * stride)) and hi < 64:
+                    hi += 1
+                elems = [u32(va + k * stride) for k in range(lo, hi + 1)]
+                if len(elems) >= 4 and sum(1 for e in elems if e) >= 3:
+                    lookalike_ev[va] = (f"halfword pairs, stride {stride}, {len(elems)} elements "
+                                        f"0x{va + lo * stride:08x}..0x{va + hi * stride:08x}")
+                    return ":halfwords"
         return ""
 
     dref_keys = sorted(dref)
@@ -403,14 +446,32 @@ def main():
         ps |= {eh_parent[a]} if a in eh_parent else set()
         return sorted(p for p in ps if p is not None)
 
+    def is_lookalike(a):
+        """Only unknown:string / unknown:halfwords references, and no other reference of any kind."""
+        k = {x for x, v in ev[a].items() if v}
+        h = holders(a)
+        return bool(h) and set(h) <= LOOKALIKE and k <= {"table", "dptr"}
+
+    def lookalike_str(a):
+        return "; ".join(f"0x{s:08x} in {lookalike_ev[s]}" for k in ("table", "dptr")
+                         for s in sorted(set(ev[a].get(k, []))) if s in lookalike_ev)
+
     def entry_class(a):
-        """real entry | handler block | undecided | none (no xref beyond fall-through)."""
+        """eh stub | real entry | eh block | data lookalike | undecided | none (no xref beyond fall-through).
+
+        Owner answers 2026-12-09 (2): C++ EH and SEH blocks are pieces of the parent's extent, never
+        functions (an unknown dword next to them does not change that); the pushed `__ehhandler`
+        stubs are compiler code."""
+        if a in funcinfo:
+            return "eh stub"
         k = {x for x, v in ev[a].items() if v}
         h = holders(a)
         if STRONG & k or {"vtable", "callback"} & h.keys():
             return "real entry"
-        if {"seh", "cxx-eh"} & h.keys() and not any(x.startswith("unknown") for x in h):
-            return "handler block"
+        if {"seh", "cxx-eh"} & h.keys():
+            return "eh block"
+        if is_lookalike(a):
+            return "data lookalike"
         if h:
             return "undecided"
         return "none"
@@ -419,22 +480,28 @@ def main():
         h = holders(a)
         return ",".join(sorted(h, key=lambda x: (HOLDERS.index(x.split(":")[0]), x)))
 
+    def block_owners(a):
+        own = set()
+        for s in ev[a].get("tail", []):
+            own.add(owner(s))
+        for s in ev[a].get("jtab", []):
+            own.add(jtab_owner.get(s) or owner(s))
+        own.discard(None)
+        return sorted(own)
+
     def missing_kind(a):
         k = {x for x, v in ev[a].items() if v}
         h = holders(a)
+        if a in funcinfo:
+            return "eh-stub", f"compiler: eh stub (FuncInfo 0x{funcinfo[a]:08x})"
         if {"call", "vtable", "src"} & k or "callback" in h or "vtable" in h:
             return "missing-function", ""
-        if "cxx-eh" in h:
-            return "missing-function", "C++ EH funclet of " + ",".join(f"0x{p:08x}" for p in eh_parents(a))
-        if {"tail", "jtab"} & k or "seh" in h:
-            own = set()
-            for s in ev[a].get("tail", []):
-                own.add(owner(s))
-            for s in ev[a].get("jtab", []):
-                own.add(jtab_owner.get(s) or owner(s))
-            own |= set(eh_parents(a)) if "seh" in h else set()
-            own.discard(None)
-            return "orphan-block", "grow " + ",".join(f"0x{o:08x}" for o in sorted(own)[:4])
+        if {"seh", "cxx-eh"} & h.keys():
+            return "eh-block", "of " + ",".join(f"0x{p:08x}" for p in eh_parents(a))
+        if {"tail", "jtab"} & k:
+            return "orphan-block", "grow " + ",".join(f"0x{o:08x}" for o in block_owners(a)[:4])
+        if is_lookalike(a):
+            return "data-lookalike", lookalike_str(a)
         return "missing-undecided", ""
 
     OUT.mkdir(parents=True, exist_ok=True)
@@ -464,7 +531,9 @@ def main():
     rows = []  # kind, addr, related, class, detail, holders, evidence, region, scope, ledger_state
 
     def ev_str(a, kinds=KINDS):
-        return "; ".join(f"{x}: {fmt(ev[a][x])}" for x in kinds if ev[a].get(x))
+        out = "; ".join(f"{x}: {fmt(ev[a][x])}" for x in kinds if ev[a].get(x))
+        st = lookalike_str(a)
+        return out + (f" | structure: {st}" if st else "")
 
     def srcs(a):
         return ",".join(x for x in KINDS if ev[a].get(x))
@@ -475,7 +544,7 @@ def main():
         c = container(a)
         if c is None:
             mk, note = missing_kind(a)
-            rows.append((mk, a, "", mk.replace("missing-", "") if mk != "orphan-block" else "orphan block",
+            rows.append((mk, a, "", mk.replace("missing-", "").replace("-", " "),
                          f"{srcs(a)}" + (f"; {note}" if note else ""), hstr(a), ev_str(a), region(a), scope(a),
                          state.get(a, "")))
         elif STRONG & ev[a].keys():
@@ -496,10 +565,14 @@ def main():
         ec = entry_class(nb)
         if ec == "real entry":
             return "real second entry"
-        if ec == "handler block":
-            return "handler block of " + ",".join(f"0x{p:08x}" for p in eh_parents(nb))
+        if ec == "eh block":
+            return "eh block of " + ",".join(f"0x{p:08x}" for p in eh_parents(nb))
+        if ec == "eh stub":
+            return "eh stub"
         if ec == "undecided":
             return "undecided"
+        if ec == "data lookalike":
+            return "false start (data lookalike)"
         return "false start"
 
     fall = {}
@@ -508,7 +581,7 @@ def main():
         if li and fa in nxt and fe == nxt[fa] and li[1] == fe and li[0] not in TERMINAL:
             nb = nxt[fa]
             if li[0] == "call":
-                cls = "ends in call" + (f" 0x{li[3]:08x}" if li[3] else "")
+                cls = "ends in call" + (f" 0x{li[3]:08x}" if li[3] else " (indirect)")
             else:
                 cls = fall_class(nb)
             fall[fa] = (nb, li[0], cls, li[3] if li[0] == "call" else None)
@@ -531,8 +604,22 @@ def main():
             rows.append(("ledger-only", fa, "", "jtab only", f"kind {kind}; only a jump-table case label",
                          "", ev_str(fa), region(fa), scope(fa), state.get(fa, "")))
 
-    order = {k: i for i, k in enumerate(["missing-function", "orphan-block", "missing-undecided", "inside",
-                                         "fallthrough", "upstream-only", "ledger-only"])}
+    # ---- noreturn proof, then ends-in-call with a callee that can return (owner 2026-12-09 (2)) ----
+    nr_rows, proved_nr = noreturn(md, tbytes, t0, t1, in_text, funcs, startset, fend, iat, con, fall, state, scope)
+    returns_fall = {}  # caller -> (callee, new class)
+    for fa, (nb, mn, cls, tgt) in list(fall.items()):
+        if mn == "call" and tgt and tgt not in proved_nr:
+            new = "extent to grow" if entry_class(nb) in ("none", "data lookalike") else "real second entry"
+            returns_fall[fa] = (tgt, new)
+            fall[fa] = (nb, mn, f"{new} (callee 0x{tgt:08x} can return)", tgt)
+    for i, r in enumerate(rows):
+        if r[0] == "fallthrough" and r[1] in returns_fall:
+            tgt, new = returns_fall[r[1]]
+            rows[i] = r[:3] + (new, r[4] + f"; callee 0x{tgt:08x} not proved noreturn: the call returns") + r[5:]
+
+    order = {k: i for i, k in enumerate(["missing-function", "eh-stub", "eh-block", "orphan-block",
+                                         "data-lookalike", "missing-undecided", "inside", "fallthrough",
+                                         "upstream-only", "ledger-only"])}
     rows.sort(key=lambda r: (order[r[0]], r[1]))
     with open(OUT / "disagreements.tsv", "w", newline="") as fh:
         w = csv.writer(fh, delimiter="\t", lineterminator="\n")
@@ -542,7 +629,6 @@ def main():
             w.writerow([r[0], f"0x{r[1]:08x}"] + list(r[2:]))
 
     # ---- noreturn candidates ------------------------------------------------------------------
-    nr_rows = noreturn(md, tbytes, t0, t1, in_text, funcs, startset, fend, iat, con, fall, state, scope)
     with open(OUT / "noreturn-candidates.tsv", "w", newline="") as fh:
         w = csv.writer(fh, delimiter="\t", lineterminator="\n")
         w.writerow(["group", "callee", "n_fallthrough", "callers", "proof_or_reason", "callee_state", "scope"])
@@ -570,6 +656,103 @@ def main():
         w.writerow(["addr", "upstream_state", "looks_like", "scan_sources", "holders", "entry_class",
                     "covered_by_extent", "region", "scope"])
         w.writerows(up_rows)
+
+    # ---- proposed actions for the desktop (nothing is applied here) ---------------------------------
+    acts = {}  # (action, addr) -> row
+
+    def act(action, a, target, conf, evidence, cmd, sc=None):
+        """sc: scope override. EH funclets and __ehhandler stubs sit in .text$x at the end of the
+        image (R6), but they belong to their parent, so they take the parent's scope."""
+        key = (action, a)
+        if key not in acts:
+            led = f"ledger: {state[a]}/{fkind.get(a)}; " if a in state else ""
+            acts[key] = [action, f"0x{a:08x}", target, sc or scope(a), conf, led + evidence, cmd]
+
+    def strong_ev(a):
+        return bool({"call", "vtable", "src"} & {x for x, v in ev[a].items() if v})
+
+    def absorb_cmd(a, into, why):
+        pre = ("# accepted: `work exclude` leaves accepted rows alone, so the desktop rules on this one first; "
+               if state.get(a, "").startswith("accepted") else "")
+        return (pre + f"python -m gp4re work exclude 0x{a:08x} --kind data --why '{why}' && "
+                f"python tools/reextent.py --apply 0x{into:08x}")
+
+    def chunk_cmd(a, p):
+        return (f"no tool: record 0x{a:08x} as a non-contiguous chunk of 0x{p:08x} (reextent follows control "
+                f"flow and never reaches a funclet; gp4re has no chunk table)")
+
+    for fa, _, kind in funcs:  # ledger starts that are compiler stubs or EH blocks, wherever they sit
+        ec = entry_class(fa)
+        if ec == "eh stub" and kind != "compiler":
+            act("exclude-compiler", fa, "", "proved",
+                f"`mov eax, 0x{funcinfo[fa]:08x}` (FuncInfo, magic 0x19930520) then `jmp`: the __ehhandler stub "
+                f"pushed by 0x{eh_parent[fa]:08x}" if fa in eh_parent else f"FuncInfo 0x{funcinfo[fa]:08x} stub",
+                f"python -m gp4re work exclude 0x{fa:08x} --kind compiler --why 'compiler: eh stub'",
+                scope(eh_parent[fa]) if fa in eh_parent else None)
+        elif ec == "eh block" and eh_parents(fa):
+            p = eh_parents(fa)[0]
+            act("merge-eh-block", fa, f"0x{p:08x}", "strong", f"ledger start held only by {hstr(fa)}; {ev_str(fa)}",
+                chunk_cmd(fa, p), scope(p))
+    for r in nr_rows:
+        if r[0] == "candidate":
+            t = int(r[1], 16)
+            act("mark-noreturn", t, "", "proved", f"{r[4]}; {r[2]} fall-throughs end in a call to it",
+                "no tool: needs a noreturn override for the analyzer (gp4re/analyze.py pass 2), then re-extent")
+    for r in rows:
+        kind, a, rel, cls = r[0], r[1], r[2], r[3]
+        relv = int(rel, 16) if rel else None
+        if kind == "missing-function":
+            act("add-start", a, "", "strong" if strong_ev(a) else "weak", r[6],
+                f"python tools/add_starts.py --why 'L3: {r[4]}' 0x{a:08x}")
+        elif kind == "eh-block":
+            ps = eh_parents(a)
+            if ps:
+                act("merge-eh-block", a, f"0x{ps[0]:08x}", "strong", f"{r[5]}: {r[6]}",
+                    chunk_cmd(a, ps[0]), scope(ps[0]))
+        elif kind == "orphan-block":
+            own = block_owners(a)
+            if own:
+                act("grow-extent", a, ",".join(f"0x{o:08x}" for o in own[:4]),
+                    "strong" if len(own) == 1 else "weak", r[6],
+                    " && ".join(f"python tools/reextent.py --force --apply 0x{o:08x}" for o in own[:4]))
+        elif kind == "inside":
+            if a in startset:
+                if cls == "real entry":
+                    act("register-second-entry", a, rel, "strong" if strong_ev(a) else "weak", r[6],
+                        "no tool: second-entry modelling rule pending (REQUESTS 2026-12-07)")
+                elif cls in ("no xref", "data lookalike"):
+                    act("absorb-start", a, rel, "strong", r[6] or "no xref of any kind",
+                        absorb_cmd(a, relv, f"L3: {cls} inside 0x{relv:08x}"))
+            elif cls == "real entry" and strong_ev(a):
+                act("add-start", a, rel, "strong", r[6],
+                    f"python tools/add_starts.py --why 'L3: entry inside 0x{relv:08x}' 0x{a:08x} && "
+                    f"python tools/reextent.py --force --apply 0x{relv:08x}")
+        elif kind == "fallthrough":
+            nb = relv
+            if cls == "real second entry":
+                act("register-second-entry", nb, f"0x{a:08x}", "strong" if strong_ev(nb) else "weak",
+                    f"{r[4]}; {r[6]}", "no tool: second-entry modelling rule pending (REQUESTS 2026-12-07)")
+            elif cls in ("false start", "false start (data lookalike)"):
+                act("absorb-start", nb, f"0x{a:08x}", "strong", f"{cls}; {r[4]}; {r[6]}",
+                    absorb_cmd(nb, a, f"L3: {cls}, fall-through of 0x{a:08x}"))
+            elif cls == "extent to grow":
+                act("grow-extent", nb, f"0x{a:08x}", "strong", f"{r[4]}; next start: {r[6]}",
+                    absorb_cmd(nb, a, f"L3: fall-through of 0x{a:08x}, callee returns"))
+            elif cls == "eh block" and eh_parents(nb):
+                p = eh_parents(nb)[0]
+                act("merge-eh-block", nb, f"0x{p:08x}", "strong", f"{r[4]}; {r[6]}",
+                    chunk_cmd(nb, p), scope(p))
+    ACT_ORDER = ["exclude-compiler", "mark-noreturn", "add-start", "absorb-start", "merge-eh-block", "grow-extent",
+                 "register-second-entry"]
+    CONF = ["proved", "strong", "weak"]
+    act_rows = sorted(acts.values(), key=lambda x: (x[3] != "game", ACT_ORDER.index(x[0]), CONF.index(x[4]), x[1]))
+    with open(OUT / "proposed-actions.tsv", "w") as fh:  # plain tabs, no CSV quoting: commands paste as is
+        for r in [["action", "addr", "target", "scope", "confidence", "evidence", "command"]] + act_rows:
+            fh.write("\t".join(str(x).replace("\t", " ") for x in r) + "\n")
+    act_cnt = {s: {a: dict(sorted(collections.Counter(x[4] for x in act_rows if x[3] == s and x[0] == a).items()))
+                   for a in ACT_ORDER if any(x[3] == s and x[0] == a for x in act_rows)} for s in ("game", "library")}
+    stubs = {"total": len(funcinfo), "pushed": len(eh_parent), "ledger_starts": sum(1 for f in funcinfo if f in startset),
+             "ledger_compiler": sum(1 for f in funcinfo if fkind.get(f) == "compiler")}
 
     # ---- summary ------------------------------------------------------------------------------------
     def by_scope(rs, key):
@@ -600,17 +783,24 @@ def main():
                           "scope": dict(collections.Counter(r[8] for r in up_rows))},
         "noreturn": dict(collections.Counter(r[0] for r in nr_rows)),
         "ledger_jtab_only": jtab_only, "noncontiguous_extents": n_chunked,
+        "lookalike_sites": dict(collections.Counter(v.split(",")[0].split(" ")[0] for v in lookalike_ev.values())),
+        "eh_stubs": stubs, "proposed_actions": act_cnt,
     }
     (OUT / "starts-scan-summary.json").write_text(json.dumps(summary, indent=1) + "\n")
 
     # ---- the 14 cases ---------------------------------------------------------------------------------
     lines = ["# The 14 fall-through cases of REQUESTS.md (2026-12-07)", "",
-             "Generated by `tools/laptop_starts_scan.py` (deterministic; holder rule of session 6).",
-             "**false start**: the next start has no xref at all beyond the fall-through, so the desktop could",
-             "absorb it. **real second entry**: the next start also has a call, tail jump, vtable slot or",
-             "source call, or a data pointer held by a vtable or callback structure. **handler block**: it is",
-             "reached only through SEH scope-table or C++ EH entries, so it belongs to the named parent.",
-             "**undecided**: only data pointers whose holder is unknown. Recommendations only: the desktop rules.",
+             "Generated by `tools/laptop_starts_scan.py` (deterministic; holder rule of session 6, owner",
+             "answers of 2026-12-09 (2)). **false start**: the next start has no xref at all beyond the",
+             "fall-through, so the desktop could absorb it. **false start (data lookalike)**: its only",
+             "references are dwords inside a structure the scan identified (a NUL-terminated string, or an",
+             "array of 16-bit pairs with a consistent stride), named in the last column. **real second",
+             "entry**: the next start also has a call, tail jump, vtable slot or source call, or a data",
+             "pointer held by a vtable or callback structure. **eh block**: reached only through SEH",
+             "scope-table or C++ EH entries, so it is a piece of the named parent. **extent to grow** /",
+             "**real second entry (callee can return)**: the function ends in a call whose callee is not",
+             "proved noreturn, so it runs on into the next start. **undecided**: only data pointers in no",
+             "identified structure. Recommendations only: the desktop rules.",
              "", "| function | ledger state | next start | state | last insn | class | holders | xrefs of the next start |",
              "|---|---|---|---|---|---|---|---|"]
     for fa in FALL14:
@@ -627,15 +817,15 @@ def main():
                 mn, cls = li[0], f"not a fall-through: ends in `{li[0]}`; next start: {kind2}"
         lines.append(f"| 0x{fa:08x} | {state.get(fa, '')} | 0x{nb:08x} | {state.get(nb, '')} | `{mn}` | **{cls}** | "
                      f"{hstr(nb) or '-'} | {ev_str(nb) or 'none'} |")
-    pat = r"real second entry|false start|ends in call|handler block|undecided"
+    pat = r"real second entry|extent to grow|ends in call \(indirect\)|false start \(data lookalike\)|false start|ends in call|eh block|eh stub|undecided"
     c14 = collections.Counter(re.search(pat, ln).group(0) for ln in lines if ln.startswith("| 0x"))
-    fall_cls = collections.Counter(v[2].split(" 0x")[0] for v in fall.values())
+    fall_cls = collections.Counter(re.split(r" 0x| \(callee", v[2])[0] for v in fall.values())
     lines += ["", f"Of the 14: {dict(c14)}.", "",
               f"Across every `fallthrough` row of `disagreements.tsv` ({len(fall)}): {dict(fall_cls)}; game only: "
               f"{summary['fallthrough']['game']}.", ""]
     (OUT / "fallthrough-14.md").write_text("\n".join(lines))
-    print(json.dumps({k: summary[k] for k in ("kinds", "fallthrough", "holders_found", "seh_scope_tables",
-                                              "cxx_eh_funcinfo", "upstream_only", "noreturn")}, indent=1))
+    print(json.dumps({k: summary[k] for k in ("kinds", "fallthrough", "inside_class", "holders_found", "noreturn",
+                                              "lookalike_sites", "eh_stubs", "proposed_actions")}, indent=1))
     return 0
 
 
@@ -769,7 +959,7 @@ def noreturn(md, tbytes, t0, t1, in_text, funcs, startset, fend, iat, con, fall,
         rows.append(["candidate" if ok else "unproved", f"0x{t:08x}", len(cs), ",".join(f"0x{c:08x}" for c in sorted(cs)),
                      f"0x{t:08x} -> {chain(t)}" if ok else info.get(t, "not a ledger function"), state.get(t, ""),
                      scope(t)])
-    return rows
+    return rows, set(proved)
 
 
 if __name__ == "__main__":

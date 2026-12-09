@@ -15,14 +15,18 @@ include/gp4/types/proposed/. Writes docs/types/audit.md and build/types/audit-cl
      traced  its function has a traced car/sector base (docs/types/traced-bases.tsv) and at least
              half of its fields (3 or more) agree with that header's offsets and widths;
    otherwise `layout` when 6 or more fields and at least 80% of them agree with one header (two
-   of them at offset 0x40 or more) and none conflicts with it (no tie shown), else none.
+   of them at offset 0x40 or more) and none conflicts with it, else none. A layout match is NOT a
+   tie (owner ruling 2026-12-09 (2)): it never gives a cluster its header and never joins groups;
+   it is counted separately and listed as a possible adopter only.
 4. Clusters: structs joined when they share at least 3 (offset, width) fields, agree on at least
    half of the smaller layout, and have no offset declared with two different widths; groups tied
    to two different headers are never merged, and an untied struct joins a group with a header
    only if 3 or more of its fields, and at least half of them, agree with that header and none
    conflicts.
-   Each cluster gets its proposed header (the tie or layout match of its members) or "no shared
-   type yet". The top 20 clusters with no shared type, by file count, are the next headers.
+   Each cluster gets its proposed header (the class or traced tie of its members) or "no shared
+   type yet"; its tied size is the number of files whose struct has that tie (the file count is an
+   upper bound: clusters chain through shared fields). The top 20 clusters with no shared type, by
+   file count, are the next headers.
 
     python tools/laptop_audit.py
 """
@@ -213,7 +217,8 @@ def main():
         for x in range(len(members)):
             for y in range(x + 1, len(members)):
                 pairs[(members[x], members[y])] += 1
-    ghdr = {idx[k]: tie[k][1] for k in keys if tie[k][0] != "none"}  # root -> header of the group
+    TIED = ("class", "traced")  # layout-only matches are not ties
+    ghdr = {idx[k]: tie[k][1] for k in keys if tie[k][0] in TIED}  # root -> header of the group
     for (x, y), n in sorted(pairs.items(), key=lambda kv: (-kv[1], kv[0])):
         if n < 3:
             continue
@@ -239,16 +244,22 @@ def main():
     clusters = []
     for g in groups.values():
         funcs = sorted({k[0] for k in g})
-        ties = collections.Counter(tie[k][1] for k in g if tie[k][0] != "none")
-        kinds = collections.Counter(tie[k][0] for k in g if tie[k][0] != "none")
+        ties = collections.Counter(tie[k][1] for k in g if tie[k][0] in TIED)
+        kinds = collections.Counter(tie[k][0] for k in g if tie[k][0] in TIED)
         prop = ties.most_common(1)[0][0] if ties else ""
+        tied_files = len({k[0] for k in g if tie[k][0] in TIED and tie[k][1] == prop}) if prop else 0
+        tied_regions = collections.Counter(region(int(f, 16)) for f in {k[0] for k in g
+                                           if tie[k][0] in TIED and tie[k][1] == prop})
+        adopt = collections.Counter(tie[k][1] for k in g if tie[k][0] == "layout")
         union = collections.Counter()
         for k in g:
             union.update(lay[k].items())
         common = sorted((o, w) for (o, w), n in union.items() if n * 2 >= len(g))
         span = max((o + w for o, w in union), default=0)
         names = collections.Counter(re.sub(r"^Unknown_[0-9A-Fa-f]+_?", "", k[1]) or "-" for k in g)
-        clusters.append({"files": len(funcs), "structs": len(g), "header": prop,
+        clusters.append({"files": len(funcs), "structs": len(g), "header": prop, "tied_files": tied_files,
+                         "tied_regions": dict(tied_regions),
+                         "adopters": ",".join(f"{h}:{n}" for h, n in adopt.most_common()),
                          "tie": ",".join(f"{t}:{n}" for t, n in sorted(kinds.items())),
                          "regions": dict(collections.Counter(region(int(f, 16)) for f in funcs)),
                          "role_names": ",".join(n for n, _ in names.most_common(3)),
@@ -259,10 +270,11 @@ def main():
     TSV.parent.mkdir(parents=True, exist_ok=True)
     with open(TSV, "w", newline="") as fh:
         w = csv.writer(fh, delimiter="\t", lineterminator="\n")
-        w.writerow(["cluster", "files", "structs", "proposed_header", "tie", "regions", "role_names", "common_fields",
-                    "span", "member_uses", "sample", "layout_common"])
+        w.writerow(["cluster", "files", "tied_files", "structs", "proposed_header", "tie", "possible_adopter",
+                    "regions", "role_names", "common_fields", "span", "member_uses", "sample", "layout_common"])
         for i, c in enumerate(clusters):
-            w.writerow([i, c["files"], c["structs"], c["header"] or "no shared type yet", c["tie"],
+            w.writerow([i, c["files"], c["tied_files"], c["structs"], c["header"] or "no shared type yet", c["tie"],
+                        c["adopters"],
                         ",".join(f"{r}:{n}" for r, n in sorted(c["regions"].items())), c["role_names"],
                         c["common_fields"], f"0x{c['span']:x}", c["uses"], ",".join(c["sample"]),
                         " ".join(f"+0x{o:x}:{w_}" for o, w_ in c["layout"])])
@@ -294,13 +306,14 @@ def main():
     nh = collections.Counter(h for t, h in tie.values() if t != "none")
     L += ["", "## 2. Per-file structs and ties", "",
           f"{len(lay):,} per-file structs with declared fields, in {len({k[0] for k in lay}):,} files. Tied to a",
-          f"proposed header: {ntie['class']} by class, {ntie['traced']} by a traced base, {ntie['layout']} by layout only",
-          f"(no tie shown); {ntie['none']:,} untied. {n_shared} scanned methods are vtable slots shared with",
-          "vtables outside their class family (generic stubs) and give no class tie.", "",
-          "| header | structs (class / traced / layout) |", "|---|---|"]
+          f"proposed header: {ntie['class']} by class, {ntie['traced']} by a traced base. Counted separately, not ties:",
+          f"{ntie['layout']} match a header by layout only (possible adopters; owner ruling 2026-12-09 (2): layout-only",
+          f"ties stay out of the evidence). {ntie['none']:,} match nothing. {n_shared} scanned methods are vtable slots",
+          "shared with vtables outside their class family (generic stubs) and give no class tie.", "",
+          "| header | tied structs (class / traced) | layout only (possible adopters) |", "|---|---|---|"]
     for h in sorted(nh, key=lambda x: -nh[x]):
         c = collections.Counter(t for t, hh in tie.values() if hh == h)
-        L.append(f"| {h} | {nh[h]} ({c['class']} / {c['traced']} / {c['layout']}) |")
+        L.append(f"| {h} | {c['class'] + c['traced']} ({c['class']} / {c['traced']}) | {c['layout']} |")
     with_hdr = [c for c in clusters if c["header"]]
     no_hdr = [c for c in clusters if not c["header"] and c["files"] >= 2]
     single = sum(1 for c in clusters if not c["header"] and c["files"] < 2)
@@ -309,15 +322,19 @@ def main():
           f"and two or more files, {single:,} single-file structs with no match. Full list:",
           "`build/types/audit-clusters.tsv` (regenerated, not committed).", "",
           "### Clusters a proposed header would replace", "",
-          "| files | structs | header | tie | regions | sample |", "|---|---|---|---|---|---|"]
+          "Files: the cluster's size, an upper bound. Tied: files whose struct has a class or traced tie to",
+          "the header (the evidence). Possible adopters: structs in the cluster matching a header by layout only.", "",
+          "| files | tied files (by region) | structs | header | tie | possible adopters | regions | sample |",
+          "|---|---|---|---|---|---|---|---|"]
     for c in with_hdr[:15]:
-        L.append(f"| {c['files']} | {c['structs']} | {c['header']} | {c['tie']} | "
+        L.append(f"| {c['files']} | {c['tied_files']} ({', '.join(f'{r}:{n}' for r, n in sorted(c['tied_regions'].items()))}) "
+                 f"| {c['structs']} | {c['header']} | {c['tie']} | {c['adopters'] or '-'} | "
                  f"{', '.join(f'{r}:{n}' for r, n in sorted(c['regions'].items()))} | {', '.join(c['sample'][:3])} |")
     L += ["", "### Top 20 clusters with no shared type (candidates for the next headers)", "",
-          "| # | files | structs | role names | regions | common fields | span | member uses | sample | common layout (offset:width) |",
-          "|---|---|---|---|---|---|---|---|---|---|"]
+          "| # | files | structs | role names | possible adopters | regions | common fields | span | member uses | sample | common layout (offset:width) |",
+          "|---|---|---|---|---|---|---|---|---|---|---|"]
     for i, c in enumerate(no_hdr[:20], 1):
-        L.append(f"| {i} | {c['files']} | {c['structs']} | {c['role_names']} | "
+        L.append(f"| {i} | {c['files']} | {c['structs']} | {c['role_names']} | {c['adopters'] or '-'} | "
                  f"{', '.join(f'{r}:{n}' for r, n in sorted(c['regions'].items()))} | {c['common_fields']} | "
                  f"0x{c['span']:x} | {c['uses']} | {', '.join(c['sample'][:3])} | "
                  f"{' '.join(f'+0x{o:x}:{w_}' for o, w_ in c['layout'][:8])} |")
@@ -326,7 +343,13 @@ def main():
           "more than 300 structs are ignored as too common, and groups tied to different headers are never merged. Clustering is evidence for a shared type, not proof:",
           "a header still needs a traced or class-tied base for its fields to be confirmed (evidence rule of",
           "2026-12-09). Large clusters can chain through shared fields, so treat their file counts as upper bounds",
-          "(the CarDynamicData cluster includes R5 files that need checking).", ""]
+          "and the tied counts as the evidence.", ""]
+    cdd = next((c for c in clusters if c["header"] == "CarDynamicData"), None)
+    if cdd:
+        L += [f"**CarDynamicData cluster**: {cdd['files']} files (upper bound; session 6 reported 172, which included",
+              f"R5 files), of which **{cdd['tied_files']}** are tied by a traced base or class "
+              f"({', '.join(f'{r}:{n}' for r, n in sorted(cdd['tied_regions'].items()))}); cluster regions: "
+              f"{', '.join(f'{r}:{n}' for r, n in sorted(cdd['regions'].items()))}.", ""]
     OUT.write_text("\n".join(L))
     print(f"{len(files)} files; {len(lay)} structs; ties {dict(ntie)}; {len(clusters)} clusters, "
           f"{len(with_hdr)} with header, {len(no_hdr)} multi-file without; totals {dict(tot)}")

@@ -2,24 +2,29 @@
  "candidates": 11785,
  "kinds": {
   "game": {
+   "data-lookalike": 10,
    "fallthrough": 308,
    "inside": 1407,
    "ledger-only": 1835,
    "missing-function": 1,
-   "missing-undecided": 22,
+   "missing-undecided": 12,
    "orphan-block": 304,
    "upstream-only": 201
   },
   "library": {
+   "data-lookalike": 2,
    "fallthrough": 62,
    "inside": 261,
    "ledger-only": 247,
    "missing-function": 1,
-   "missing-undecided": 3,
+   "missing-undecided": 1,
    "orphan-block": 93
   }
  },
  "per_region": {
+  "data-lookalike|R3": 1,
+  "data-lookalike|R4": 2,
+  "data-lookalike|R5": 9,
   "fallthrough|R1": 1,
   "fallthrough|R2": 177,
   "fallthrough|R3": 26,
@@ -41,9 +46,8 @@
   "missing-function|R5": 1,
   "missing-function|R6": 1,
   "missing-undecided|R2": 4,
-  "missing-undecided|R3": 4,
-  "missing-undecided|R4": 2,
-  "missing-undecided|R5": 14,
+  "missing-undecided|R3": 3,
+  "missing-undecided|R5": 5,
   "missing-undecided|R6": 1,
   "orphan-block|R1": 12,
   "orphan-block|R2": 41,
@@ -56,38 +60,45 @@
  },
  "fallthrough": {
   "game": {
-   "ends in call": 106,
+   "ends in call": 97,
+   "ends in call (indirect)": 4,
+   "extent to grow": 2,
    "false start": 1,
-   "real second entry": 165,
-   "undecided": 36
+   "false start (data lookalike)": 17,
+   "real second entry": 168,
+   "undecided": 19
   },
   "library": {
-   "ends in call": 12,
-   "handler block of": 1,
-   "real second entry": 38,
-   "undecided": 11
+   "eh block of": 1,
+   "ends in call": 1,
+   "ends in call (indirect)": 1,
+   "false start (data lookalike)": 6,
+   "real second entry": 48,
+   "undecided": 5
   }
  },
  "inside_class": {
   "game": {
+   "data lookalike": 193,
    "no xref": 197,
    "real entry": 628,
-   "undecided": 582
+   "undecided": 389
   },
   "library": {
-   "handler block": 6,
+   "data lookalike": 66,
+   "eh block": 6,
    "no xref": 12,
    "real entry": 135,
-   "undecided": 108
+   "undecided": 42
   }
  },
  "holders_found": {
   "data|callback": 193,
   "data|cxx-eh": 548,
   "data|seh": 55,
-  "data|unknown": 2308,
-  "data|unknown:halfwords": 473,
-  "data|unknown:string": 292,
+  "data|unknown": 2366,
+  "data|unknown:halfwords": 409,
+  "data|unknown:string": 298,
   "data|vtable": 10,
   "imm|callback": 584,
   "imm|cxx-eh": 151,
@@ -107,9 +118,10 @@
   },
   "covered": 169,
   "entry_class": {
-   "undecided": 7,
+   "data lookalike": 4,
    "real entry": 2,
-   "none": 192
+   "none": 192,
+   "undecided": 3
   },
   "scope": {
    "game": 201
@@ -120,5 +132,66 @@
   "unproved": 10
  },
  "ledger_jtab_only": 268,
- "noncontiguous_extents": 532
+ "noncontiguous_extents": 532,
+ "lookalike_sites": {
+  "string": 298,
+  "halfword": 409
+ },
+ "eh_stubs": {
+  "total": 240,
+  "pushed": 152,
+  "ledger_starts": 240,
+  "ledger_compiler": 0
+ },
+ "proposed_actions": {
+  "game": {
+   "exclude-compiler": {
+    "proved": 152
+   },
+   "mark-noreturn": {
+    "proved": 2
+   },
+   "add-start": {
+    "strong": 1,
+    "weak": 1
+   },
+   "absorb-start": {
+    "strong": 227
+   },
+   "merge-eh-block": {
+    "strong": 520
+   },
+   "grow-extent": {
+    "strong": 297,
+    "weak": 9
+   },
+   "register-second-entry": {
+    "strong": 363,
+    "weak": 28
+   }
+  },
+  "library": {
+   "exclude-compiler": {
+    "proved": 88
+   },
+   "add-start": {
+    "strong": 1,
+    "weak": 1
+   },
+   "absorb-start": {
+    "strong": 44
+   },
+   "merge-eh-block": {
+    "strong": 9
+   },
+   "grow-extent": {
+    "strong": 84,
+    "weak": 9
+   },
+   "register-second-entry": {
+    "strong": 95,
+    "weak": 22
+   }
+  }
+ }
 }
