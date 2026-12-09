@@ -51,31 +51,31 @@ date	addr	change	now	reason
 2026-12-09 16:04	0x0051245c	add-start	todo/game	boundary ruling: shared tail: jumped from 1 functions (0x0051248c)
 2026-12-09 16:05	0x00512721	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x00512311, 0x00512742)
 2026-12-09 16:05	0x00512735	add-start	todo/game	boundary ruling: shared tail: jumped from 1 functions (0x00512742)
-2026-12-09 16:05	0x0052a544	add-start	todo/game	boundary ruling: shared tail: jumped from 1 functions (0x0052a538)
-2026-12-09 16:05	0x005356b1	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x00535538, 0x00535541)
+2026-12-09 16:05	0x0052a544	add-start	excluded/data	boundary ruling: shared tail: jumped from 1 functions (0x0052a538)
+2026-12-09 16:05	0x005356b1	add-start	excluded/data	boundary ruling: shared tail: jumped from 2 functions (0x00535538, 0x00535541)
 2026-12-09 16:05	0x005368c1	add-start	excluded/data	boundary ruling: shared tail: jumped from 2 functions (0x00536823, 0x00536865)
-2026-12-09 16:05	0x005368d5	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x00536898, 0x005368c3)
-2026-12-09 16:05	0x00539942	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x005398c4, 0x00539903)
-2026-12-09 16:05	0x005399a9	add-start	todo/game	boundary ruling: shared tail: jumped from 3 functions (0x00539903, 0x00539924, 0x00539944)
+2026-12-09 16:05	0x005368d5	add-start	excluded/data	boundary ruling: shared tail: jumped from 2 functions (0x00536898, 0x005368c3)
+2026-12-09 16:05	0x00539942	add-start	excluded/data	boundary ruling: shared tail: jumped from 2 functions (0x005398c4, 0x00539903)
+2026-12-09 16:05	0x005399a9	add-start	excluded/data	boundary ruling: shared tail: jumped from 3 functions (0x00539903, 0x00539924, 0x00539944)
 2026-12-09 16:05	0x00539a21	add-start	excluded/data	boundary ruling: shared tail: jumped from 5 functions (0x00539924, 0x0053998b, 0x005399f3, 0x00539a53)
 2026-12-09 16:05	0x00539a61	add-start	excluded/data	boundary ruling: shared tail: jumped from 6 functions (0x00539924, 0x0053998b, 0x005399f3, 0x00539a13)
-2026-12-09 16:05	0x00539a8f	add-start	todo/game	boundary ruling: shared tail: jumped from 6 functions (0x00539924, 0x0053998b, 0x005399f3, 0x00539a13)
+2026-12-09 16:05	0x00539a8f	add-start	excluded/data	boundary ruling: shared tail: jumped from 6 functions (0x00539924, 0x0053998b, 0x005399f3, 0x00539a13)
 2026-12-09 16:05	0x00539a9e	add-start	excluded/data	boundary ruling: shared tail: jumped from 5 functions (0x00539924, 0x0053998b, 0x005399f3, 0x00539a53)
-2026-12-09 16:05	0x00539ab9	add-start	todo/game	boundary ruling: shared tail: jumped from 1 functions (0x00539a91)
-2026-12-09 16:05	0x00539acf	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x00539a53, 0x00539aba)
+2026-12-09 16:05	0x00539ab9	add-start	excluded/data	boundary ruling: shared tail: jumped from 1 functions (0x00539a91)
+2026-12-09 16:05	0x00539acf	add-start	excluded/data	boundary ruling: shared tail: jumped from 2 functions (0x00539a53, 0x00539aba)
 2026-12-09 16:05	0x00539ae7	add-start	excluded/data	boundary ruling: shared tail: jumped from 5 functions (0x00539924, 0x0053998b, 0x005399f3, 0x00539a53)
 2026-12-09 16:05	0x00539af9	add-start	excluded/data	boundary ruling: shared tail: jumped from 5 functions (0x00539924, 0x0053998b, 0x005399f3, 0x00539a53)
-2026-12-09 16:05	0x00539b07	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x00539a53, 0x00539aba)
-2026-12-09 16:05	0x0053db09	add-start	todo/game	boundary ruling: shared tail: jumped from 1 functions (0x0053daae)
-2026-12-09 16:06	0x0053db4a	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x0053da79, 0x0053daae)
-2026-12-09 16:06	0x0053db51	add-start	todo/game	boundary ruling: shared tail: jumped from 1 functions (0x0053daae)
-2026-12-09 16:06	0x0053dc52	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x0053dbbc, 0x0053dc22)
-2026-12-09 16:06	0x0053dde9	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x0053ddbb, 0x0053de3c)
-2026-12-09 16:06	0x0053de68	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x0053ddbb, 0x0053de3c)
-2026-12-09 16:06	0x0053dea1	add-start	todo/game	boundary ruling: shared tail: jumped from 3 functions (0x0053de3c, 0x0053de6f, 0x0053df05)
+2026-12-09 16:05	0x00539b07	add-start	excluded/data	boundary ruling: shared tail: jumped from 2 functions (0x00539a53, 0x00539aba)
+2026-12-09 16:05	0x0053db09	add-start	excluded/data	boundary ruling: shared tail: jumped from 1 functions (0x0053daae)
+2026-12-09 16:06	0x0053db4a	add-start	excluded/data	boundary ruling: shared tail: jumped from 2 functions (0x0053da79, 0x0053daae)
+2026-12-09 16:06	0x0053db51	add-start	excluded/data	boundary ruling: shared tail: jumped from 1 functions (0x0053daae)
+2026-12-09 16:06	0x0053dc52	add-start	excluded/data	boundary ruling: shared tail: jumped from 2 functions (0x0053dbbc, 0x0053dc22)
+2026-12-09 16:06	0x0053dde9	add-start	excluded/data	boundary ruling: shared tail: jumped from 2 functions (0x0053ddbb, 0x0053de3c)
+2026-12-09 16:06	0x0053de68	add-start	excluded/data	boundary ruling: shared tail: jumped from 2 functions (0x0053ddbb, 0x0053de3c)
+2026-12-09 16:06	0x0053dea1	add-start	excluded/data	boundary ruling: shared tail: jumped from 3 functions (0x0053de3c, 0x0053de6f, 0x0053df05)
 2026-12-09 16:06	0x0053df23	add-start	excluded/data	boundary ruling: shared tail: jumped from 3 functions (0x0053de3c, 0x0053de6f, 0x0053df05)
-2026-12-09 16:06	0x0053df34	add-start	todo/game	boundary ruling: shared tail: jumped from 3 functions (0x0053de3c, 0x0053de6f, 0x0053df05)
-2026-12-09 16:06	0x0053dfe7	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x0053df05, 0x0053df39)
+2026-12-09 16:06	0x0053df34	add-start	excluded/data	boundary ruling: shared tail: jumped from 3 functions (0x0053de3c, 0x0053de6f, 0x0053df05)
+2026-12-09 16:06	0x0053dfe7	add-start	excluded/data	boundary ruling: shared tail: jumped from 2 functions (0x0053df05, 0x0053df39)
 2026-12-09 16:06	0x005400a5	add-start	excluded/data	boundary ruling: shared tail: jumped from 1 functions (0x00540070)
 2026-12-09 16:06	0x005440b1	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x0054402f, 0x00544144)
 2026-12-09 16:06	0x00544233	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x0054402f, 0x00544144)
@@ -157,3 +157,932 @@ date	addr	change	now	reason
 2026-12-09 16:12	0x005b005a	absorb 0x5affd0	excluded/data	false start: reached only by 0x005affd0's fall-through
 2026-12-09 16:12	0x005b0078	absorb 0x5affd0	excluded/data	false start: reached only by 0x005affd0's fall-through
 2026-12-09 16:13	0x005b00ff	absorb 0x5affd0	excluded/data	false start: reached only by 0x005affd0's fall-through
+2026-12-09 20:25	0x005368d5	data 0x5368c3	excluded/data	undo: an added start reached from fewer than two live functions and not a Ghidra function; it goes back into 0x005368c3 (live jumpers 0x005368c3; live ledger edges 0x005368c3; aligned16 False)
+2026-12-09 20:25	0x00539942	data 0x5398c4	excluded/data	undo: an added start reached from fewer than two live functions and not a Ghidra function; it goes back into 0x005398c4 (live jumpers 0x005398c4; live ledger edges 0x005398c4; aligned16 False)
+2026-12-09 20:25	0x005399a9	data 0x539944	excluded/data	undo: an added start reached from fewer than two live functions and not a Ghidra function; it goes back into 0x00539944 (live jumpers 0x00539944; live ledger edges 0x00539944; aligned16 False)
+2026-12-09 20:25	0x00539a8f	data 0x539a13	excluded/data	undo: an added start reached from fewer than two live functions and not a Ghidra function; it goes back into 0x00539a13 (live jumpers 0x00539a13; live ledger edges 0x00539a13; aligned16 False)
+2026-12-09 20:25	0x00539ab9	data 0x539a91	excluded/data	undo: an added start reached from fewer than two live functions and not a Ghidra function; it goes back into 0x00539a91 (live jumpers 0x00539a91; live ledger edges 0x00539a91; aligned16 False)
+2026-12-09 20:25	0x00539acf	data 0x539aba	excluded/data	undo: an added start reached from fewer than two live functions and not a Ghidra function; it goes back into 0x00539aba (live jumpers 0x00539aba; live ledger edges 0x00539aba; aligned16 False)
+2026-12-09 20:25	0x0053db09	data 0x53daae	excluded/data	undo: an added start reached from fewer than two live functions and not a Ghidra function; it goes back into 0x0053daae (live jumpers 0x0053daae; live ledger edges 0x0053daae; aligned16 False)
+2026-12-09 20:25	0x0053dc52	data 0x53dbbc	excluded/data	undo: an added start reached from fewer than two live functions and not a Ghidra function; it goes back into 0x0053dbbc (live jumpers 0x0053dbbc; live ledger edges 0x0053dbbc; aligned16 False)
+2026-12-09 20:25	0x0053dde9	data 0x53ddbb	excluded/data	undo: an added start reached from fewer than two live functions and not a Ghidra function; it goes back into 0x0053ddbb (live jumpers none; live ledger edges 0x0053ddbb; aligned16 False)
+2026-12-09 20:25	0x0053de68	data 0x53dde9	excluded/data	undo: an added start reached from fewer than two live functions and not a Ghidra function; it goes back into 0x0053dde9 (live jumpers 0x0053dde9; live ledger edges 0x0053dde9; aligned16 False)
+2026-12-09 20:25	0x0053dea1	data 0x53de6f	excluded/data	undo: an added start reached from fewer than two live functions and not a Ghidra function; it goes back into 0x0053de6f (live jumpers none; live ledger edges 0x0053de6f; aligned16 False)
+2026-12-09 20:25	0x0053df34	data 0x53dea1	excluded/data	undo: an added start reached from fewer than two live functions and not a Ghidra function; it goes back into 0x0053dea1 (live jumpers 0x0053dea1; live ledger edges 0x0053dea1; aligned16 False)
+2026-12-09 20:25	0x0053dfe7	data 0x53df39	excluded/data	undo: an added start reached from fewer than two live functions and not a Ghidra function; it goes back into 0x0053df39 (live jumpers 0x0053df39; live ledger edges 0x0053df39; aligned16 False)
+2026-12-09 20:25	0x00539b07	data 0x539aba	excluded/data	undo: an added start reached from fewer than two live functions and not a Ghidra function; it goes back into 0x00539aba (live jumpers 0x00539aba; live ledger edges 0x00539aba; aligned16 False)
+2026-12-09 20:25	0x0053db4a	data 0x53daae	excluded/data	undo: an added start reached from fewer than two live functions and not a Ghidra function; it goes back into 0x0053daae (live jumpers 0x0053daae; live ledger edges 0x0053daae; aligned16 False)
+2026-12-09 20:26	0x0053db51	data 0x53daae	excluded/data	undo: an added start reached from fewer than two live functions and not a Ghidra function; it goes back into 0x0053daae (live jumpers 0x0053daae; live ledger edges 0x0053daae; aligned16 False)
+2026-12-09 20:31	0x005ec9e8	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fbd58 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eca2b	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fbda0 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eca88	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fbe00 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ecaa8	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fbe24 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ecaeb	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fbe6c (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ecb0b	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fbe90 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ecb2b	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fbeb4 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ecde7	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fc164 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ece21	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fc198 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ece51	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fc1cc (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ece68	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fc1f0 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ece88	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fc214 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ecec1	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fc240 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ecef1	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fc26c (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ed110	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fc408 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ed2f4	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fc574 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ed31c	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fc5a0 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ed359	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fc5dc (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ed3c0	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fc64c (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ed410	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fc6ac (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ed428	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fc6d0 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ed4d3	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fc7a4 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ed607	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fc8c8 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ed628	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fc8ec (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ed6fb	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fc9cc (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ed71b	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fc9f0 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ed74e	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fca14 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ed77b	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fca38 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ed7bb	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fca80 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ed7db	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fcaa4 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ed8a6	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fcb80 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ed8b8	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fcba4 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ed8d8	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fcbc8 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ed952	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fcc1c (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ed998	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fcc90 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eda20	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fccec (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eda3e	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fcd10 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eda58	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fcd34 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eda78	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fcd58 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005edaa3	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fcd84 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005edab8	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fcda8 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005edb25	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fce04 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005edb38	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fce28 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005edb63	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fce54 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005edb78	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fce78 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005edb98	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fce9c (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005edbb8	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fcec0 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005edc25	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fcf1c (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005edc38	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fcf40 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005edc58	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fcf64 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005edc78	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fcf88 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005edc9b	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fcfac (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005edcc3	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fcfd8 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005edcd8	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fcffc (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005edd0e	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd030 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005edd28	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd054 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005edd69	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd090 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005edd88	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd0b4 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eddc9	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd0f0 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ede0f	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd11c (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ede4e	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd164 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ede6e	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd188 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ede8e	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd1ac (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005edeab	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd1d0 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005edef7	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd214 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005edf38	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd25c (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005edf5b	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd280 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005edf7b	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd2a4 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005edfbb	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd2ec (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee611	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fdc08 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee66a	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fdc5c (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee688	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fdc80 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee6b3	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fdcac (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee6c8	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fdcd0 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee6e8	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fdcf4 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee708	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fdd18 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee728	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fdd3c (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee7fb	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fdde0 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee818	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fde04 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee838	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fde28 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee871	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fde5c (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee89e	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fde90 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee8b8	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fdeb4 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee8e6	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fdee0 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee97f	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fdf64 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee9a3	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fdf90 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee9b8	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fdfb4 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee9db	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fdfd8 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eea38	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe048 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eea7f	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe070 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eeacb	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe0b0 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eeb68	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe150 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eebae	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe1a0 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eebce	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe1c8 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eebeb	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe1f0 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eec08	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe218 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eec28	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe240 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eec48	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe268 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eec6b	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe290 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eec88	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe2b8 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eecb3	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe2e0 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eed18	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe360 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eed46	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe388 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eed5b	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe3b8 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eed86	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe3e0 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eedb4	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe410 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eedd6	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe448 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eee0b	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe4a8 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eee4a	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe4d0 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eee6b	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe508 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eee88	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe530 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eeeb3	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe558 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eef44	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe588 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eef5b	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe608 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eef78	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe630 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eef98	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe658 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eefdc	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe680 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eeffb	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe6c0 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef018	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe6e8 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef071	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe738 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef110	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe770 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef1b0	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe7e0 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef1fb	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe888 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef231	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe8b0 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef261	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe8e8 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef27b	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe920 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef298	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe948 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef2b8	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe970 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef2db	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe998 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef314	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe9c0 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef352	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe9f8 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef36b	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fea38 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef388	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fea60 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef3a8	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fea88 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef3e1	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005feab0 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef453	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005feb18 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef488	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005feb88 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef4a8	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005febb0 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef4f2	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005febd8 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef532	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fec18 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef568	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fec80 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef588	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005feca8 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef5b6	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fecd0 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef5d6	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fed00 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef63c	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fed30 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef6ba	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fed88 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef6e6	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fede8 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef714	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fee18 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef736	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fee50 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef748	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fee80 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef768	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005feea8 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef788	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005feed0 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x00454341	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x004542f0 is todo
+2026-12-09 20:31	0x0045434e	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x004542f0 is todo
+2026-12-09 20:31	0x00454c42	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x00454ab0 is todo
+2026-12-09 20:31	0x00454d49	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x00454ab0 is todo
+2026-12-09 20:31	0x00454d4f	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x00454ab0 is todo
+2026-12-09 20:31	0x00454e41	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x00454ab0 is todo
+2026-12-09 20:31	0x00454e4f	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x00454ab0 is todo
+2026-12-09 20:31	0x00455041	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x00454ab0 is todo
+2026-12-09 20:31	0x00455241	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x00455200 is todo
+2026-12-09 20:31	0x00455255	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x00455200 is todo
+2026-12-09 20:31	0x00455355	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x00455259 is excluded
+2026-12-09 20:31	0x00455641	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x00455441 is excluded
+2026-12-09 20:31	0x00455649	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x00455441 is excluded
+2026-12-09 20:31	0x00460006	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x0045fb70 is todo
+2026-12-09 20:31	0x00460044	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x0046003a is excluded
+2026-12-09 20:31	0x00460049	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x0046003a is excluded
+2026-12-09 20:31	0x00464f53	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x00464ee0 is todo
+2026-12-09 20:31	0x0048201a	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x00481bc0 is todo
+2026-12-09 20:31	0x004a14a3	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x004a0f50 is todo
+2026-12-09 20:31	0x004bd11a	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x004bd030 is todo
+2026-12-09 20:31	0x004bea02	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x004bd040 is todo
+2026-12-09 20:31	0x004d000d	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x004cfc50 is todo
+2026-12-09 20:31	0x004d001b	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x004cfc50 is todo
+2026-12-09 20:31	0x004d0020	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x004cfc50 is todo
+2026-12-09 20:31	0x004d002e	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x004cfc50 is todo
+2026-12-09 20:31	0x004d0035	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x004cfc50 is todo
+2026-12-09 20:31	0x004d0037	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x004cfc50 is todo
+2026-12-09 20:31	0x004d004a	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x004cfc50 is todo
+2026-12-09 20:31	0x004d004c	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x004cfc50 is todo
+2026-12-09 20:31	0x004d4145	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x004d3d80 is todo
+2026-12-09 20:31	0x004d454c	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x004d43b0 is todo
+2026-12-09 20:31	0x004e414d	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x004e4143 is excluded
+2026-12-09 20:31	0x004f3fe8	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x004f3780 is todo
+2026-12-09 20:31	0x004f45c5	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x004f3780 is todo
+2026-12-09 20:31	0x004f4aa6	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x004f3780 is todo
+2026-12-09 20:31	0x004f4e19	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x004f3780 is todo
+2026-12-09 20:31	0x004f55c8	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x004f3780 is todo
+2026-12-09 20:31	0x00500010	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x004fff80 is todo
+2026-12-09 20:31	0x00500012	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x004fff80 is todo
+2026-12-09 20:31	0x00500021	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x004fff80 is todo
+2026-12-09 20:31	0x0050002f	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x004fff80 is todo
+2026-12-09 20:31	0x0052f269	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x0052f22a is todo
+2026-12-09 20:31	0x00530032	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x00530027 is excluded
+2026-12-09 20:31	0x0053003a	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x00530032 is excluded
+2026-12-09 20:31	0x00530047	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x0053003a is excluded
+2026-12-09 20:31	0x0053004d	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x00530047 is excluded
+2026-12-09 20:31	0x00530051	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x0053004d is excluded
+2026-12-09 20:31	0x00530052	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x00530051 is excluded
+2026-12-09 20:31	0x00532e53	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x00532e51 is excluded
+2026-12-09 20:31	0x00535041	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x00534ff0 is todo
+2026-12-09 20:31	0x00535649	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x00535538 is todo
+2026-12-09 20:31	0x005363d9	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x00536096 is todo
+2026-12-09 20:31	0x00538540	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x00538421 is excluded
+2026-12-09 20:31	0x00538a4a	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x005389f3 is excluded
+2026-12-09 20:31	0x0053cc3a	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x0053cbe8 is excluded
+2026-12-09 20:31	0x0053f95c	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x0053f861 is todo
+2026-12-09 20:31	0x00540001	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x00540000 is excluded
+2026-12-09 20:31	0x0054414d	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x0054402f is todo
+2026-12-09 20:31	0x00544345	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x005442e1 is todo
+2026-12-09 20:31	0x00544547	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x0054450f is todo
+2026-12-09 20:31	0x00545055	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x00544fa6 is todo
+2026-12-09 20:31	0x00545349	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x005451f4 is todo
+2026-12-09 20:31	0x0054534f	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x005451f4 is todo
+2026-12-09 20:31	0x00545473	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x0054546f is todo
+2026-12-09 20:31	0x00546904	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x0054689c is excluded
+2026-12-09 20:31	0x00546bed	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x00546b76 is todo
+2026-12-09 20:31	0x0054d35f	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x0054d35d is excluded
+2026-12-09 20:31	0x0054d37f	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x0054d35f is excluded
+2026-12-09 20:31	0x0054d381	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x0054d35f is excluded
+2026-12-09 20:31	0x0054d3f1	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x0054d35f is excluded
+2026-12-09 20:31	0x005b0058	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x005b0000 is excluded
+2026-12-09 20:31	0x005c005a	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x005c0059 is excluded
+2026-12-09 20:31	0x005c005b	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x005c0059 is excluded
+2026-12-09 20:31	0x005c0253	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x005c0150 is todo
+2026-12-09 20:31	0x005c0326	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x005c0150 is todo
+2026-12-09 20:31	0x005c3130	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x005c2b80 is todo
+2026-12-09 20:31	0x005c706d	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x005c7010 is todo
+2026-12-09 20:31	0x005c7365	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x005c7350 is todo
+2026-12-09 20:31	0x005c736f	laptop absorb-start	excluded/data	false start (laptop: ledger: excluded/game); owner 0x005c736e is excluded
+2026-12-09 20:31	0x005ec9e0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00448ea0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eca20	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0044f5f0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eca80	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004522b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecaa0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00452360: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecae0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00455d50: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecb00	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00456190: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecb20	laptop merge-eh-block	excluded/game	EH funclet of 0x00456650: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecd70	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00472100: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecd7e	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00472100: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecd8c	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00472100: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecd9a	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00472100: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecda5	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00472100: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecdb0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00472100: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecdbb	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00472100: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecdc6	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00472100: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecdd1	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00472100: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecddc	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00472100: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ece00	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004726f0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ece0b	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004726f0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ece16	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004726f0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ece30	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004754c0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ece3b	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004754c0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ece46	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004754c0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ece60	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00475cf0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ece80	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00475e20: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecea0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00475f70: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eceab	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00475f70: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eced0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476210: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecedb	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476210: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecf00	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecf0e	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecf16	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecf1e	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecf2c	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecf37	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecf45	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecf4d	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecf58	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecf66	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecf6e	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecf7c	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecf84	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecf92	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecf9a	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecfa2	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecfb0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecfb8	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecfc6	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecfd1	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecfdf	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecfe7	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecfef	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ecffd	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed008	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed016	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed01e	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed02c	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed034	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed03c	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed04a	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed055	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed063	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed06b	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed079	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed081	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed089	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed097	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed0a2	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed0b0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed0b8	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed0c6	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed0ce	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed0d6	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed0e4	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed0ec	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed0fa	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed102	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00476580: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed120	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed12e	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed13c	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed147	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed152	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed15d	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed168	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed173	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed17e	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed189	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed194	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed19f	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed1aa	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed1b5	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed1c0	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed1cb	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed1d6	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed1e1	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed1ec	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed1f7	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed202	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed20d	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed218	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed223	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed22e	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed239	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed244	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed24f	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed25a	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed265	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed270	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed27b	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed286	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed291	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed29c	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed2a7	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed2b2	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed2bd	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed2c8	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed2d3	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed2de	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed2e9	laptop merge-eh-block	excluded/game	EH funclet of 0x004798b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed300	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047a840: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed30e	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047a840: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed330	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047dba0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed338	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047dba0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed343	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047dba0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed351	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047dba0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed390	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047e180: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed398	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047e180: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed3a0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047e180: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed3a8	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047e180: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed3b0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047e180: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed3b8	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047e180: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed3f0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047e740: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed3f8	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047e740: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed400	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047e740: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed408	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047e740: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed420	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047eb10: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed440	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047edb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed448	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047edb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed450	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047edb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed458	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047edb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed463	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047edb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed46e	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047edb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed479	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047edb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed481	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047edb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed489	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047edb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed491	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047edb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed499	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047edb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed4a4	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047edb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed4af	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047edb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed4bd	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047edb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed4c8	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047edb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed4e0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047f430: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed4e8	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047f430: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed4f0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047f430: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed4f8	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047f430: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed500	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047f430: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed508	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047f430: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed510	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047f430: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed518	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047f430: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed520	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047f430: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed52b	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047f430: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed536	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047f430: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed541	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047f430: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed54c	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047f430: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed557	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047f430: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed562	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047f430: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed56d	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047f430: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed578	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047f430: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed583	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047f430: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed58e	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047f430: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed599	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047f430: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed5a4	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047f430: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed5af	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047f430: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed5ba	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047f430: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed5c5	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047f430: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed5d0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047f430: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed5db	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047f430: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed5e6	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047f430: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed5f1	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047f430: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed5fc	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047f430: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed620	laptop merge-eh-block	excluded/compiler	EH funclet of 0x0047fac0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed660	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004820d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed66b	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004820d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed673	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004820d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed67b	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004820d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed683	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004820d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed68b	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004820d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed693	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004820d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed69b	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004820d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed6a3	laptop merge-eh-block	excluded/game	EH funclet of 0x004820d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed6ae	laptop merge-eh-block	excluded/game	EH funclet of 0x004820d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed6b9	laptop merge-eh-block	excluded/game	EH funclet of 0x004820d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed6c4	laptop merge-eh-block	excluded/game	EH funclet of 0x004820d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed6cf	laptop merge-eh-block	excluded/game	EH funclet of 0x004820d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed6da	laptop merge-eh-block	excluded/game	EH funclet of 0x004820d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed6e5	laptop merge-eh-block	excluded/game	EH funclet of 0x004820d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed6f0	laptop merge-eh-block	excluded/game	EH funclet of 0x004820d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed710	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00482460: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed730	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00485c50: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed760	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004871f0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed7b0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00495c30: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed7d0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x00495cb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed7f0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004ac3d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed7fb	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004ac3d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed806	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004ac3d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed811	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004ac3d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed81c	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004ac3d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed827	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004ac3d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed832	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004ac3d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed83d	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004ac3d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed84b	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004ac3d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed856	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004ac3d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed861	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004ac3d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed86c	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004ac3d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed877	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004ac3d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed882	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004ac3d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed88d	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004ac3d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed898	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004ac3d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed8b0	laptop merge-eh-block	excluded/game	EH funclet of 0x004b13b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed8d0	laptop merge-eh-block	excluded/game	EH funclet of 0x004bceb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed8f0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004bd730: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed8fe	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004bd730: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed90c	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004bd730: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed91a	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004bd730: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed928	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004bd730: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed936	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004bd730: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed944	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004bd730: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed960	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004bd7e0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed968	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004bd7e0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed970	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004bd7e0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed978	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004bd7e0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed980	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004bd7e0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed988	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004bd7e0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed990	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004bd7e0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed9b0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004bd7e0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed9be	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004bd7e0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed9cc	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004bd7e0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed9da	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004bd7e0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed9e8	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004bd7e0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ed9f6	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004bd7e0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eda04	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004bd7e0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eda12	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004bd7e0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eda30	laptop merge-eh-block	excluded/game	EH funclet of 0x004c7d70: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eda50	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004c9460: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eda70	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004ca200: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eda90	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004cac70: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eda98	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004cac70: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edab0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004cad20: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edad0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004cc8b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edad8	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004cc8b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edae3	laptop merge-eh-block	excluded/game	EH funclet of 0x004cc8b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edaee	laptop merge-eh-block	excluded/game	EH funclet of 0x004cc8b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edaf9	laptop merge-eh-block	excluded/game	EH funclet of 0x004cc8b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edb04	laptop merge-eh-block	excluded/game	EH funclet of 0x004cc8b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edb0f	laptop merge-eh-block	excluded/game	EH funclet of 0x004cc8b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edb1a	laptop merge-eh-block	excluded/game	EH funclet of 0x004cc8b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edb30	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004ccb50: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edb50	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004cd220: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edb58	laptop merge-eh-block	excluded/game	EH funclet of 0x004cd220: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edb70	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004cd2f0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edb90	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004cd5f0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edbb0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004cd690: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edbd0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004ce340: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edbd8	laptop merge-eh-block	excluded/game	EH funclet of 0x004ce340: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edbe3	laptop merge-eh-block	excluded/game	EH funclet of 0x004ce340: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edbee	laptop merge-eh-block	excluded/game	EH funclet of 0x004ce340: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edbf9	laptop merge-eh-block	excluded/game	EH funclet of 0x004ce340: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edc04	laptop merge-eh-block	excluded/game	EH funclet of 0x004ce340: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edc0f	laptop merge-eh-block	excluded/game	EH funclet of 0x004ce340: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edc1a	laptop merge-eh-block	excluded/game	EH funclet of 0x004ce340: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edc30	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004ce7c0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edc50	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004d1310: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edc70	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004d13d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edc90	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004d2150: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edcb0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004d2330: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edcb8	laptop merge-eh-block	excluded/game	EH funclet of 0x004d2330: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edcd0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004d2470: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edcf0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004d2980: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edcf8	laptop merge-eh-block	excluded/game	EH funclet of 0x004d2980: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edd03	laptop merge-eh-block	excluded/game	EH funclet of 0x004d2980: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edd20	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004d2b80: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edd40	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004d3af0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edd48	laptop merge-eh-block	excluded/game	EH funclet of 0x004d3af0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edd53	laptop merge-eh-block	excluded/game	EH funclet of 0x004d3af0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edd5e	laptop merge-eh-block	excluded/game	EH funclet of 0x004d3af0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edd80	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004d3c50: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edda0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004d4800: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edda8	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004d4800: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eddb3	laptop merge-eh-block	excluded/game	EH funclet of 0x004d4800: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eddbe	laptop merge-eh-block	excluded/game	EH funclet of 0x004d4800: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edde0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004d4990: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edde8	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004d4990: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ede40	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004d5540: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ede60	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004d5d50: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ede80	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004d6030: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edea0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004d6460: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edec0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004d6cb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edecb	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004d6cb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eded6	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004d6cb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edee1	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004d6cb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edeec	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004d6cb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edf30	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004d77e0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edf50	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004d8840: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edf70	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004edc30: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005edfb0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x004f2c20: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee5f0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005a7f80: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee5fb	laptop merge-eh-block	excluded/crt	EH funclet of 0x005a7f80: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee606	laptop merge-eh-block	excluded/crt	EH funclet of 0x005a7f80: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee620	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005aa160: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee628	laptop merge-eh-block	excluded/crt	EH funclet of 0x005aa160: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee633	laptop merge-eh-block	excluded/crt	EH funclet of 0x005aa160: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee63e	laptop merge-eh-block	excluded/crt	EH funclet of 0x005aa160: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee649	laptop merge-eh-block	excluded/crt	EH funclet of 0x005aa160: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee654	laptop merge-eh-block	excluded/crt	EH funclet of 0x005aa160: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee65f	laptop merge-eh-block	excluded/crt	EH funclet of 0x005aa160: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee680	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005aa490: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee6a0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005ab4c0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee6a8	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005ab4c0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee6c0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005ab560: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee6e0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005ab660: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee700	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005ab6f0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee720	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005ab810: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee740	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005ab8d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee74b	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005ab8d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee756	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005ab8d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee761	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005ab8d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee76c	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005ab8d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee777	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005ab8d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee782	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005ab8d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee78d	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005ab8d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee798	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005ab8d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee7a3	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005ab8d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee7ae	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005ab8d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee7b9	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005ab8d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee7c4	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005ab8d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee7cf	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005ab8d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee7da	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005ab8d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee7e5	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005ab8d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee7f0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005ab8d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee810	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005ac7a0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee830	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005ac8a0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee850	laptop merge-eh-block	excluded/crt	EH funclet of 0x005b0f10: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee85b	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005b0f10: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee866	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005b0f10: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee880	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005b18c0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee888	laptop merge-eh-block	excluded/crt	EH funclet of 0x005b18c0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee893	laptop merge-eh-block	excluded/crt	EH funclet of 0x005b18c0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee8b0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005b1990: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee8d0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005b1a10: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee8db	laptop merge-eh-block	excluded/crt	EH funclet of 0x005b1a10: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee8f0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005b2740: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee8fb	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005b2740: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee906	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005b2740: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee911	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005b2740: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee91c	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005b2740: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee927	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005b2740: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee932	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005b2740: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee93d	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005b2740: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee948	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005b2740: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee953	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005b2740: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee95e	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005b2740: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee969	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005b2740: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee974	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005b2740: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee990	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005b2b70: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee998	laptop merge-eh-block	excluded/crt	EH funclet of 0x005b2b70: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee9b0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005b2cd0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ee9d0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005b4200: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eea30	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005b5620: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eea50	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005b57d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eea5b	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005b57d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eea66	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005b57d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eea71	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005b57d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eea90	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005b5a60: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eea9e	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005b5a60: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eeaac	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005b5a60: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eeaba	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005b5a60: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eeb60	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005b6550: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eeba0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005b9740: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eebc0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005b9740: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eebe0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005b9d10: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eec00	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005b9e10: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eec20	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005baf20: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eec40	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005baf70: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eec60	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005bb260: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eec80	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005bb440: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eeca0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005bb4d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eeca8	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005bb4d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eed10	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005bd090: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eed30	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005bd0f0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eed38	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005bd0f0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eed50	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005bd1a0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eed70	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005bd350: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eed78	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005bd350: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eed90	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005bd470: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eed98	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005bd470: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eeda6	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005bd470: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eedc0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005bd540: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eedcb	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005bd540: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eee00	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005bdb20: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eee20	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005beaa0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eee2e	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005beaa0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eee3c	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005beaa0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eee60	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005bff30: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eee80	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c0280: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eeea0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c02d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eeea8	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c02d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eeec0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c0540: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eeecb	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c0540: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eeed6	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c0540: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eeee1	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c0540: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eeeec	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c0540: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eeef7	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c0540: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eef02	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c0540: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eef0d	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c0540: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eef18	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c0540: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eef23	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c0540: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eef2e	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c0540: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eef39	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c0540: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eef50	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c23d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eef70	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c2510: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eef90	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c3d20: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eefb0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c3eb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eefbb	laptop merge-eh-block	excluded/crt	EH funclet of 0x005c3eb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eefc6	laptop merge-eh-block	excluded/crt	EH funclet of 0x005c3eb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eefd1	laptop merge-eh-block	excluded/crt	EH funclet of 0x005c3eb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005eeff0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c4150: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef010	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c43e0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef050	laptop merge-eh-block	excluded/crt	EH funclet of 0x005c4920: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef05b	laptop merge-eh-block	excluded/crt	EH funclet of 0x005c4920: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef066	laptop merge-eh-block	excluded/crt	EH funclet of 0x005c4920: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef080	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c4d50: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef088	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c4d50: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef096	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c4d50: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef0a4	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c4d50: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef0b2	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c4d50: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef0c0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c4d50: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef0ce	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c4d50: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef0dc	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c4d50: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef0ea	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c4d50: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef102	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c4d50: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef120	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c4fb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef128	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c4fb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef136	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c4fb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef144	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c4fb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef152	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c4fb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef160	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c4fb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef16e	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c4fb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef17c	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c4fb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef18a	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c4fb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef1a2	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c4fb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef1f0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c7960: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef210	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c7b30: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef21b	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c7b30: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef226	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c7b30: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef240	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c7d90: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef24b	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c7d90: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef256	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c7d90: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef270	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c7eb0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef290	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c8170: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef2b0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c87a0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef2d0	laptop merge-eh-block	excluded/crt	EH funclet of 0x005c8dc0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef2f0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c9060: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef2f8	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c9060: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef306	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c9060: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef320	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c9200: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef328	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c9200: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef336	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c9200: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef344	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c9200: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef360	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005c9c90: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef380	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005cb460: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef3a0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005cb970: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef3c0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005ce4e0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef3cb	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005ce4e0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef3d6	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005ce4e0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef410	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005cf850: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef41b	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005cf850: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef429	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005cf850: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef437	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005cf850: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef445	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005cf850: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef480	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d2130: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef4a0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d2240: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef4c0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d27f0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef4c8	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d27f0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef4d6	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d27f0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef4e4	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d27f0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef500	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d2980: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef508	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d2980: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef516	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d2980: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef524	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d2980: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef560	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d40b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef580	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d4150: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef5a0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d44f0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef5a8	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d44f0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef5c0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d45d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef5c8	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d45d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef5e0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d5800: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef5e8	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d5800: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef5f6	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d5800: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef604	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d5800: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef612	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d5800: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef620	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d5800: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef62e	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d5800: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef650	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d5980: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef658	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d5980: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef666	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d5980: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef674	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d5980: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef682	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d5980: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef690	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d5980: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef69e	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d5980: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef6ac	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d5980: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef6d0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d7210: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef6d8	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d7210: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef6f0	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d72d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef6f8	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d72d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef706	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d72d0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef720	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d83b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef728	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d83b0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef740	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d84a0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef760	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d8da0: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x005ef780	laptop merge-eh-block	excluded/compiler	EH funclet of 0x005d8e30: recorded as part of its parent; stays excluded
+2026-12-09 20:31	0x0044ad97	laptop register-second-entry	excluded/game	real second entry with a call/vtable/source reference, excluded upstream without a reason: reinclude as todo
+2026-12-09 20:31	0x0044d88e	laptop register-second-entry	excluded/game	real second entry with a call/vtable/source reference, excluded upstream without a reason: reinclude as todo
+2026-12-09 20:31	0x0044d96f	laptop register-second-entry	excluded/game	real second entry with a call/vtable/source reference, excluded upstream without a reason: reinclude as todo
+2026-12-09 20:31	0x004dda7e	laptop register-second-entry	excluded/game	real second entry with a call/vtable/source reference, excluded upstream without a reason: reinclude as todo
+2026-12-09 20:31	0x004ddd2e	laptop register-second-entry	excluded/game	real second entry with a call/vtable/source reference, excluded upstream without a reason: reinclude as todo
+2026-12-09 20:31	0x00500ef9	laptop register-second-entry	excluded/game	real second entry with a call/vtable/source reference, excluded upstream without a reason: reinclude as todo
+2026-12-09 20:31	0x0055cf7b	laptop register-second-entry	excluded/game	real second entry with a call/vtable/source reference, excluded upstream without a reason: reinclude as todo
+2026-12-09 20:31	0x005b4c65	laptop register-second-entry	excluded/game	real second entry with a call/vtable/source reference, excluded upstream without a reason: reinclude as todo
+2026-12-09 20:31	0x005b4dc5	laptop register-second-entry	excluded/game	real second entry with a call/vtable/source reference, excluded upstream without a reason: reinclude as todo
+2026-12-09 20:31	0x005b63ce	laptop register-second-entry	excluded/game	real second entry with a call/vtable/source reference, excluded upstream without a reason: reinclude as todo
+2026-12-09 20:31	0x005b79f6	laptop register-second-entry	excluded/game	real second entry with a call/vtable/source reference, excluded upstream without a reason: reinclude as todo
+2026-12-09 20:31	0x005b7ac6	laptop register-second-entry	excluded/game	real second entry with a call/vtable/source reference, excluded upstream without a reason: reinclude as todo
+2026-12-09 20:31	0x005b7c3a	laptop register-second-entry	excluded/game	real second entry with a call/vtable/source reference, excluded upstream without a reason: reinclude as todo
+2026-12-09 20:31	0x005b7cbd	laptop register-second-entry	excluded/game	real second entry with a call/vtable/source reference, excluded upstream without a reason: reinclude as todo
+2026-12-09 20:31	0x005bae37	laptop register-second-entry	excluded/game	real second entry with a call/vtable/source reference, excluded upstream without a reason: reinclude as todo
+2026-12-09 20:31	0x005bb269	laptop register-second-entry	excluded/game	real second entry with a call/vtable/source reference, excluded upstream without a reason: reinclude as todo
+2026-12-09 20:31	0x005bc225	laptop register-second-entry	excluded/game	real second entry with a call/vtable/source reference, excluded upstream without a reason: reinclude as todo
+2026-12-09 20:31	0x005c1bad	laptop register-second-entry	excluded/game	real second entry with a call/vtable/source reference, excluded upstream without a reason: reinclude as todo
+2026-12-09 20:31	0x005c2959	laptop register-second-entry	excluded/game	real second entry with a call/vtable/source reference, excluded upstream without a reason: reinclude as todo
+2026-12-09 20:31	0x005c29ce	laptop register-second-entry	excluded/game	real second entry with a call/vtable/source reference, excluded upstream without a reason: reinclude as todo
+2026-12-09 20:31	0x005c2a6d	laptop register-second-entry	excluded/game	real second entry with a call/vtable/source reference, excluded upstream without a reason: reinclude as todo
+2026-12-09 20:31	0x005cd597	laptop register-second-entry	excluded/game	real second entry with a call/vtable/source reference, excluded upstream without a reason: reinclude as todo
+2026-12-09 20:31	0x005ce0f7	laptop register-second-entry	excluded/game	real second entry with a call/vtable/source reference, excluded upstream without a reason: reinclude as todo
+2026-12-09 20:31	0x005ce3eb	laptop register-second-entry	excluded/game	real second entry with a call/vtable/source reference, excluded upstream without a reason: reinclude as todo
+2026-12-09 20:31	0x005ce3fe	laptop register-second-entry	excluded/game	real second entry with a call/vtable/source reference, excluded upstream without a reason: reinclude as todo
+2026-12-09 20:31	0x005cf097	laptop register-second-entry	excluded/game	real second entry with a call/vtable/source reference, excluded upstream without a reason: reinclude as todo
+2026-12-09 20:31	0x005d2ad9	laptop register-second-entry	excluded/game	real second entry with a call/vtable/source reference, excluded upstream without a reason: reinclude as todo
+2026-12-09 20:31	0x005d5f3f	laptop register-second-entry	excluded/game	real second entry with a call/vtable/source reference, excluded upstream without a reason: reinclude as todo
+2026-12-09 20:31	0x005d6c77	laptop register-second-entry	excluded/game	real second entry with a call/vtable/source reference, excluded upstream without a reason: reinclude as todo
+2026-12-09 20:31	0x005eca0b	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fbd7c (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eca6c	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fbddc (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ecacb	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fbe48 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ecb4b	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fbed8 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ecb6b	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fbefc (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ecb8b	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fbf20 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ecc66	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fbfcc (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ecc7b	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fbff0 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ecca6	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fc01c (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eccdf	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fc058 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ecd06	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fc084 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ecd1b	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fc0a8 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ecd40	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fc0d4 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ecd58	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fc0f8 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ed378	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fc600 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ed3d8	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fc670 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ed64e	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fc910 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ed79e	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fca5c (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ede2e	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd140 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005edf18	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd238 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005edf9b	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd2c8 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005edfde	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd310 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005edff3	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd334 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee011	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd360 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee02f	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd38c (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee04d	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd3b8 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee06b	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd3e4 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee07f	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd408 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee093	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd42c (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee0b1	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd458 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee0c5	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd47c (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee0d9	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd4a0 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee0ee	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd4c4 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee103	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd4e8 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee121	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd514 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee136	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd538 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee14b	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd55c (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee169	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd588 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee187	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd5b4 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee19b	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd5d8 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee1af	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd5fc (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee1c3	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd620 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee1d7	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd644 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee1f6	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd670 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee212	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd69c (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee227	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd6c0 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee23c	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd6e4 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee250	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd708 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee264	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd72c (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee276	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd750 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee288	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd774 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee292	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd7c4 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee2ba	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd7f8 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee2ce	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd81c (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee2ec	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd848 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee30a	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd874 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee332	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd8a8 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee35a	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd8dc (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee378	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd908 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee396	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd934 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee3be	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd968 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee3d0	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd98c (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee3e4	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd9b0 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee3f8	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fd9d4 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee414	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fda00 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee428	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fda24 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee43a	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fda48 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee5b6	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fdb8c (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee5c8	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fdbb0 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee5dc	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fdbd4 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ee9fb	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fdff8 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eea1b	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe020 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eeb50	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe0f0 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eeb8b	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe178 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eed02	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe310 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005eedf6	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe478 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef03b	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe710 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef1e1	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fe850 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef406	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005feae8 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef46b	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005feb60 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef54b	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fec58 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef79c	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fef78 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef7b0	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fefa0 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef7c4	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005fefe8 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef7d8	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005ff010 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef7ec	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005ff038 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef800	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005ff0a0 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005ef814	laptop exclude-compiler	excluded/compiler	verified: mov eax,0x005ff0c8 (FuncInfo magic 0x19930520); jmp
+2026-12-09 20:31	0x005b2328	add-start	excluded/data	boundary ruling: laptop proposed add-start (called)
+2026-12-09 20:31	0x005b2328	data 0x5b2320	excluded/data	undo: added this phase, but it lies mid-instruction in a live body
+2026-12-09 20:31	0x0044ad8e	add-start	excluded/data	boundary ruling: shared tail: jumped from 2 functions (0x0044ad60, 0x0044ad97)
+2026-12-09 20:31	0x005bae1f	add-start	excluded/data	boundary ruling: shared tail: jumped from 2 functions (0x005badf0, 0x005bae37)
+2026-12-09 20:31	0x005bb331	add-start	excluded/data	boundary ruling: shared tail: jumped from 2 functions (0x005bb260, 0x005bb269)
+2026-12-09 20:31	0x005bb333	add-start	excluded/data	boundary ruling: shared tail: jumped from 2 functions (0x005bb260, 0x005bb269)
+2026-12-09 20:31	0x005c2921	add-start	excluded/data	boundary ruling: shared tail: jumped from 1 functions (0x005c2959)
+2026-12-09 20:31	0x005ce3e1	add-start	excluded/data	boundary ruling: shared tail: jumped from 2 functions (0x005ce320, 0x005ce3fe)
+2026-12-09 20:34	0x0044ad97	revert laptop register-second-entry	excluded/game	excluded in progress/ledger.txt (reason not exported); laptop register-second-entry rejected 2026-12-10: its only call reference 0x00499f4a lies in an excluded misaligned fragment, and the start is mid-instruction in a live function
+2026-12-09 20:34	0x0044d88e	revert laptop register-second-entry	excluded/game	excluded in progress/ledger.txt (reason not exported); laptop register-second-entry rejected 2026-12-10: its only call reference 0x004aed05 lies in an excluded misaligned fragment, and the start is mid-instruction in a live function
+2026-12-09 20:34	0x0044d96f	revert laptop register-second-entry	excluded/game	excluded in progress/ledger.txt (reason not exported); laptop register-second-entry rejected 2026-12-10: its only call reference 0x004a57c3 lies in an excluded misaligned fragment, and the start is mid-instruction in a live function
+2026-12-09 20:34	0x004dda7e	revert laptop register-second-entry	excluded/game	excluded in progress/ledger.txt (reason not exported); laptop register-second-entry rejected 2026-12-10: its only call reference 0x0049f26a lies in an excluded misaligned fragment, and the start is mid-instruction in a live function
+2026-12-09 20:34	0x004ddd2e	revert laptop register-second-entry	excluded/game	excluded in progress/ledger.txt (reason not exported); laptop register-second-entry rejected 2026-12-10: its only call reference 0x004e542a lies in an excluded misaligned fragment, and the start is mid-instruction in a live function
+2026-12-09 20:34	0x00500ef9	revert laptop register-second-entry	excluded/game	excluded in progress/ledger.txt (reason not exported); laptop register-second-entry rejected 2026-12-10: its only call reference 0x005b52b6 lies in an excluded misaligned fragment, and the start is mid-instruction in a live function
+2026-12-09 20:34	0x0055cf7b	revert laptop register-second-entry	excluded/game	excluded in progress/ledger.txt (reason not exported); laptop register-second-entry rejected 2026-12-10: its only call reference 0x0048ec08 lies in an excluded misaligned fragment, and the start is mid-instruction in a live function
+2026-12-09 20:34	0x005b4c65	revert laptop register-second-entry	excluded/game	excluded in progress/ledger.txt (reason not exported); laptop register-second-entry rejected 2026-12-10: its only call reference 0x004fe7c5 lies in an excluded misaligned fragment, and the start is mid-instruction in a live function
+2026-12-09 20:34	0x005b4dc5	revert laptop register-second-entry	excluded/game	excluded in progress/ledger.txt (reason not exported); laptop register-second-entry rejected 2026-12-10: its only call reference 0x00503424 lies in an excluded misaligned fragment, and the start is mid-instruction in a live function
+2026-12-09 20:34	0x005b63ce	revert laptop register-second-entry	excluded/game	excluded in progress/ledger.txt (reason not exported); laptop register-second-entry rejected 2026-12-10: its only call reference 0x00502e06 lies in an excluded misaligned fragment, and the start is mid-instruction in a live function
+2026-12-09 20:34	0x005b79f6	revert laptop register-second-entry	excluded/game	excluded in progress/ledger.txt (reason not exported); laptop register-second-entry rejected 2026-12-10: its only call reference 0x005b4dea lies in an excluded misaligned fragment, and the start is mid-instruction in a live function
+2026-12-09 20:34	0x005b7ac6	revert laptop register-second-entry	excluded/game	excluded in progress/ledger.txt (reason not exported); laptop register-second-entry rejected 2026-12-10: its only call reference 0x005b4e2a lies in an excluded misaligned fragment, and the start is mid-instruction in a live function
+2026-12-09 20:34	0x005b7c3a	revert laptop register-second-entry	excluded/game	excluded in progress/ledger.txt (reason not exported); laptop register-second-entry rejected 2026-12-10: its only call reference 0x005cb655 lies in an excluded misaligned fragment, and the start is mid-instruction in a live function
+2026-12-09 20:34	0x005b7cbd	revert laptop register-second-entry	excluded/game	excluded in progress/ledger.txt (reason not exported); laptop register-second-entry rejected 2026-12-10: its only call reference 0x005cb2e8 lies in an excluded misaligned fragment, and the start is mid-instruction in a live function
+2026-12-09 20:34	0x005bae37	revert laptop register-second-entry	excluded/game	excluded in progress/ledger.txt (reason not exported); laptop register-second-entry rejected 2026-12-10: its only call reference 0x005bafd3 lies in an excluded misaligned fragment, and the start is mid-instruction in a live function
+2026-12-09 20:34	0x005bb269	revert laptop register-second-entry	excluded/game	excluded in progress/ledger.txt (reason not exported); laptop register-second-entry rejected 2026-12-10: its only call reference 0x005d6a96 lies in an excluded misaligned fragment, and the start is mid-instruction in a live function
+2026-12-09 20:34	0x005bc225	revert laptop register-second-entry	excluded/game	excluded in progress/ledger.txt (reason not exported); laptop register-second-entry rejected 2026-12-10: its only call reference 0x005c1ba6 lies in an excluded misaligned fragment, and the start is mid-instruction in a live function
+2026-12-09 20:34	0x005c1bad	revert laptop register-second-entry	excluded/game	excluded in progress/ledger.txt (reason not exported); laptop register-second-entry rejected 2026-12-10: its only call reference 0x005d8e08 lies in an excluded misaligned fragment, and the start is mid-instruction in a live function
+2026-12-09 20:34	0x005c2959	revert laptop register-second-entry	excluded/game	excluded in progress/ledger.txt (reason not exported); laptop register-second-entry rejected 2026-12-10: its only call reference 0x005cbd22 lies in an excluded misaligned fragment, and the start is mid-instruction in a live function
+2026-12-09 20:34	0x005c29ce	revert laptop register-second-entry	excluded/game	excluded in progress/ledger.txt (reason not exported); laptop register-second-entry rejected 2026-12-10: its only call reference 0x005cb223 lies in an excluded misaligned fragment, and the start is mid-instruction in a live function
+2026-12-09 20:34	0x005c2a6d	revert laptop register-second-entry	excluded/game	excluded in progress/ledger.txt (reason not exported); laptop register-second-entry rejected 2026-12-10: its only call reference 0x005d7f52 lies in an excluded misaligned fragment, and the start is mid-instruction in a live function
+2026-12-09 20:34	0x005cd597	revert laptop register-second-entry	excluded/game	excluded in progress/ledger.txt (reason not exported); laptop register-second-entry rejected 2026-12-10: its only call reference 0x005d5548 lies in an excluded misaligned fragment, and the start is mid-instruction in a live function
+2026-12-09 20:34	0x005ce0f7	revert laptop register-second-entry	excluded/game	excluded in progress/ledger.txt (reason not exported); laptop register-second-entry rejected 2026-12-10: its only call reference 0x005be7a5 lies in an excluded misaligned fragment, and the start is mid-instruction in a live function
+2026-12-09 20:34	0x005ce3eb	revert laptop register-second-entry	excluded/game	excluded in progress/ledger.txt (reason not exported); laptop register-second-entry rejected 2026-12-10: its only call reference 0x005bdee4 lies in an excluded misaligned fragment, and the start is mid-instruction in a live function
+2026-12-09 20:34	0x005ce3fe	revert laptop register-second-entry	excluded/game	excluded in progress/ledger.txt (reason not exported); laptop register-second-entry rejected 2026-12-10: its only call reference 0x005d7e07 lies in an excluded misaligned fragment, and the start is mid-instruction in a live function
+2026-12-09 20:34	0x005cf097	revert laptop register-second-entry	excluded/game	excluded in progress/ledger.txt (reason not exported); laptop register-second-entry rejected 2026-12-10: its only call reference 0x005cf707 lies in an excluded misaligned fragment, and the start is mid-instruction in a live function
+2026-12-09 20:34	0x005d2ad9	revert laptop register-second-entry	excluded/game	excluded in progress/ledger.txt (reason not exported); laptop register-second-entry rejected 2026-12-10: its only call reference 0x005d3cd3 lies in an excluded misaligned fragment, and the start is mid-instruction in a live function
+2026-12-09 20:34	0x005d5f3f	revert laptop register-second-entry	excluded/game	excluded in progress/ledger.txt (reason not exported); laptop register-second-entry rejected 2026-12-10: its only call reference 0x005c6348 lies in an excluded misaligned fragment, and the start is mid-instruction in a live function
+2026-12-09 20:34	0x005d6c77	revert laptop register-second-entry	excluded/game	excluded in progress/ledger.txt (reason not exported); laptop register-second-entry rejected 2026-12-10: its only call reference 0x005c61c9 lies in an excluded misaligned fragment, and the start is mid-instruction in a live function
+2026-12-09 20:35	0x0044ad8e	data 0x44ad60	excluded/data	undo: an added start reached from fewer than two live functions and not a Ghidra function; it goes back into 0x0044ad60 (live jumpers none; live ledger edges 0x0044ad60; aligned16 False)
+2026-12-09 20:35	0x005bae1f	data 0x5badf0	excluded/data	undo: an added start reached from fewer than two live functions and not a Ghidra function; it goes back into 0x005badf0 (live jumpers none; live ledger edges 0x005badf0; aligned16 False)
+2026-12-09 20:35	0x005bb331	data 0x5bb260	excluded/data	undo: an added start reached from fewer than two live functions and not a Ghidra function; it goes back into 0x005bb260 (live jumpers 0x005bb260; live ledger edges 0x005bb260; aligned16 False)
+2026-12-09 20:35	0x005c2921	data 0x5c2910	excluded/data	undo: an added start reached from fewer than two live functions and not a Ghidra function; it goes back into 0x005c2910 (live jumpers none; live ledger edges 0x005c2910; aligned16 False)
+2026-12-09 20:35	0x005ce3e1	data 0x5ce320	excluded/data	undo: an added start reached from fewer than two live functions and not a Ghidra function; it goes back into 0x005ce320 (live jumpers none; live ledger edges 0x005ce320; aligned16 False)
+2026-12-09 20:35	0x005bb333	data 0x5bb260	excluded/data	undo: an added start reached from fewer than two live functions and not a Ghidra function; it goes back into 0x005bb260 (live jumpers 0x005bb260; live ledger edges 0x005bb260; aligned16 False)
+2026-12-09 20:41	0x0052a544	data 0x52a36d	excluded/data	undo: a lone `ret` shared by its jumpers is a shared epilogue, not a function (a caller cannot tail-call it and keep its return value)
+2026-12-09 20:41	0x005356b1	data 0x535538	excluded/data	undo: a lone `ret` shared by its jumpers is a shared epilogue, not a function (a caller cannot tail-call it and keep its return value)

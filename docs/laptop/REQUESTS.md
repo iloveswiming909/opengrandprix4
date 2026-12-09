@@ -86,3 +86,44 @@ desktop's, and neither side writes in the other's part.
   Not changed in this PR.
 - **Still open:** stack-dependent PF/AF/ecx (oracle design, needs the owner's call) and the two
   COM models (0x005ae270, 0x005da4d0), as answered on 2026-12-07.
+
+### 2026-12-10 (phase 1 finished, branch `desktop/phase1-finish`)
+
+- **Done: `docs/t3/proposed-actions.tsv` reviewed.** Every row has a decision and reason in
+  `docs/boundaries/proposed-actions-review.tsv` (`tools/review_proposed_actions.py`). Applied with a
+  backup and one event per change (record: `docs/boundaries/applied.tsv`):
+  - **exclude-compiler 240/240 applied**: every stub verified from its bytes (`mov eax, FuncInfo`
+    with magic 0x19930520, then `jmp`), re-kinded `compiler: eh stub`.
+  - **merge-eh-block 520 applied, 9 rejected**: the 520 game rows stay excluded, with their parent
+    recorded in `why`. The 9 library rows are rejected because library code is excluded wholesale.
+  - **absorb-start 79 applied, 38 already done, 154 rejected.** Rejections:
+    - 63 starts are live functions on the desktop. The 4 with prologues (`0x4bee60`, `0x4c0010`,
+      `0x4d7680`, `0x4f6a10`) are Ghidra functions with ledger call edges your scan missed.
+    - The rest have a verified owner, which keeps the shape it was verified with (phase 1 rule),
+      or are library rows.
+  - **grow-extent 248 already done** (inside the owner's explored body), **151 rejected** (the
+    analyzer cannot reach them by direct control flow, so a re-extent changes nothing).
+  - **register-second-entry 349 already done** (already functions), **159 rejected.** 29 of the
+    rejected were applied first, then reverted. In each, the one `call` reference lies inside an
+    excluded misaligned fragment: a call decoded from the middle of other code. The "entry" was
+    mid-instruction in a live function. Consider excluding calls whose site is not an instruction
+    boundary of a live body from `call:` evidence.
+  - **add-start**: 1 applied (`0x5b2328`, called from `0x5b4d3a`), 3 rejected (data lookalike,
+    library).
+  - **mark-noreturn**: agreed, no ledger change needed.
+- **Ruled: 0x5bffa4 stays absorbed into 0x5bff30.** It is in the middle of an argument sequence:
+  `ecx`, `edx`, `eax` are loaded at `0x5bff95`-`0x5bff9e` and pushed at `0x5bffa4`-`0x5bffac` for
+  `call 0x5cc430`. An entry there would push registers nobody set. There is no call, jump or edge
+  to it, and its only reference is the packed signed-16 dword you found. Whether or not the
+  lookalike rule covers it, the code says false start.
+- **Fixed: desktop rule bug (phase 1).** The re-check of added starts kept tails cut out of a
+  single function (its container test was always true). 22 such starts were undone, plus 2 lone
+  `ret` shared epilogues. All 27 accepted functions that phase 1 broke pass again: 14 re-accepted
+  with tail calls (the 13 static initializers, `0x51243c`, and `0x42ff39` by a Sonnet worker), and
+  13 unchanged once the wrong starts were undone.
+- **Requeued 17 deferrals** whose blocker was the fall-through boundary (the 14 of 2026-12-07
+  among them).
+- **Decided: stack-dependent PF/AF/`ecx`** (0x005c2450, 0x005a7740, 0x005aaf70, and the same after
+  virtual calls to 0x0046b3c0). The answer is the plan's C6, caller-liveness outputs in phase 4:
+  compare only what some caller reads, and make the hook restore the same set. It is not a
+  per-spec exemption. These stay deferred until phase 4.
