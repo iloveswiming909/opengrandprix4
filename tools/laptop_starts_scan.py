@@ -741,6 +741,8 @@ def main():
         key = (action, a)
         if key not in acts:
             led = f"ledger: {state[a]}/{fkind.get(a)}; " if a in state else ""
+            if a in MISDECODE:        # owner answer 2026-12-09 (4), A2: weak, with the byte evidence
+                conf, evidence = "weak", evidence + "; " + MISDECODE[a]
             acts[key] = [action, f"0x{a:08x}", target, sc or scope(a), conf, led + evidence, cmd]
 
     def strong_ev(a):
@@ -910,6 +912,16 @@ def main():
     return 0
 
 
+# Second entries whose fall-through ends in `call far [esi-0x3d]` (FF 5E C3; C3 is `ret`): possible
+# misdecoding, checked byte by byte in docs/t3/misdecode-candidates.md (owner answer 2026-12-09 (4)).
+MISDECODE = {
+    0x004679f0: "possible misdecode (docs/t3/misdecode-candidates.md): previous start 0x004679e7 follows a ret "
+                "and has no reference; nothing targets the FF 5E C3 bytes; 0x004679f0 has its own entry (imm 0x00467355)",
+    0x00495a70: "possible misdecode (docs/t3/misdecode-candidates.md): previous start 0x00495a66 follows a ret, "
+                "decodes as sti/dec junk and has no reference; nothing targets the FF 5E C3 bytes; 0x00495a70 has "
+                "its own entry (imm 0x00496e91)",
+}
+
 OPEN_ORDER = ["register-second-entry", "merge-eh-block", "grow-extent", "absorb-start", "add-start", "mark-noreturn",
               "exclude-compiler"]
 
@@ -946,6 +958,9 @@ def open_actions(act_rows, frozen, now):
                 why = f"state changed since the frozen ledger ({fz} -> excluded): desktop excluded it"
             elif act == "register-second-entry" and fz == "excluded":
                 why = f"state changed since the frozen ledger (excluded -> {nw}): desktop re-included it"
+        if why is None and act == "absorb-start" and nw_s in ("accepted", "accepted-runtime"):
+            # owner answer 2026-12-09 (4): phase 1 leaves these alone; the start already verifies
+            why = "behaviour already verified as two functions"
         if why:
             moot[f"{act}: {why.split(' (')[0]}"] += 1
             continue

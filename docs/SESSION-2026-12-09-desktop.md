@@ -315,3 +315,68 @@ Answered in the `## Desktop answers` section of `docs/laptop/REQUESTS.md`:
 
 Not done, by instruction: no scheduled task added (the nightly Ghidra re-export and full regress
 need the owner's yes), no worker wave.
+
+## Phase 1 finished (2026-12-10, branch `desktop/phase1-finish`)
+
+Tokens: the lead's own count is not visible to it. The one Sonnet retry worker used 34k tokens
+for 1 accept (`0x42ff39`, first try). The other 26 needed no model.
+
+### 1. The 27 shape failures: all pass again
+
+| Fix | Functions | How |
+|---|---|---|
+| tail call, lead | `0x5b45c0`, `0x5b4f50`, `0x5b4f90`, `0x5b4fd0`, `0x5b52c0`, `0x5b5340`, `0x5b5380`, `0x5b53c0`, `0x5b5400`, `0x5b54c0`, `0x5b5500`, `0x5b55c0`, `0x5c29e0` | static initializers: `return gp4::cdecl_<NEW, int>()` instead of the inlined atexit; all accepted |
+| tail call, lead | `0x51243c` | `call_regs(0x51245c)` for the fall-through, each tail call in its own noinline helper (MSVC merged two `call_regs` into one computed call); accepted-runtime |
+| tail call, Sonnet worker | `0x42ff39` | the three shared tails `0x4302e7`, `0x430329`, `0x430335` (also entered from `0x43021c`) tail-called; first try, emu 2500/2500 |
+| start undone | `0x5368c3`, `0x5398c4`, `0x539944`, `0x539a13`, `0x539a91`, `0x539aba`, `0x53daae`, `0x53dbbc`, `0x53ddbb`, `0x53de6f`, `0x53df39`, `0x52a538` | the new start was not a function (see below); the accepted source is right again unchanged |
+
+**Rule bug found and fixed.** Phase 1 re-checked added starts with "reached from two live
+functions, or from one other than its container". An added start owns its own bytes, so it had
+no container, and the second test was always true. Tails cut out of a single function were kept:
+`ret`, `pop edx; ret`, loop heads. Now only two distinct live functions count. A lone `ret` shared
+by its jumpers is never a function, because a caller cannot tail-call it and keep its return
+value. 24 starts were undone (22 single-function tails, 2 lone `ret`s).
+
+### 2. The laptop's proposed actions
+
+`tools/review_proposed_actions.py` writes a decision and reason for each of the 1,953 rows to
+`docs/boundaries/proposed-actions-review.tsv`. It applied them with a backup and one event each:
+
+| action | apply | done | reject |
+|---|---|---|---|
+| exclude-compiler | 240 | | |
+| merge-eh-block | 520 | | 9 |
+| absorb-start | 79 | 38 | 154 |
+| grow-extent | | 248 | 151 |
+| register-second-entry | | 349 | 159 |
+| add-start | 1 | | 3 |
+| mark-noreturn | | 2 | |
+
+Notes on the table:
+- **register-second-entry:** 29 rows were applied and then reverted. Their one `call` reference
+  lay inside an excluded misaligned fragment, and the "entry" was mid-instruction in a live
+  function.
+- **exclude-compiler:** all 240 verified from their bytes.
+- **merge-eh-block:** recorded as "parent" in `why`. The state stays excluded.
+- **absorb-start rejects:** live functions (4 of them with prologues are Ghidra functions that have
+  call edges), owners already verified, and library rows.
+- **0x5bffa4:** stays absorbed. It is the middle of an argument push sequence whose registers are
+  loaded just before it, and nothing jumps to it. Evidence is in `docs/laptop/REQUESTS.md`.
+
+The 17 deferrals blocked on the fall-through boundary went back to todo. The reconciliation
+reached a fixed point: 3,502 rows, 0 unruled. `docs/boundaries/applied.tsv` holds 1,087 applied
+changes.
+
+### 4. Tests
+
+`python -m unittest discover -s tests`: 185 OK (1 skipped).
+
+### 3. Re-verify
+
+Every accepted function whose analysis rows changed after phase 1 was regressed, together with
+the 27: 28 functions in all. 27 passed and `0x52a538` failed. Its new start was a lone `ret`;
+once that was undone, `0x52a538` passed. Final result: **all 28 pass, 0 new failures**
+(`build/phase1/reverify2.jsonl`, `reverify3.jsonl`).
+
+The ledger after export: accepted 5,913, accepted-runtime 317, deferred 140, excluded 4,295,
+todo 2,198.

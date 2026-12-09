@@ -1,11 +1,11 @@
-# Handoff (2026-12-09, phase 1)
+# Handoff (2026-12-10, phase 1 finished)
 
 Read this first, then `AGENTS.md`, `docs/WORKLOAD.md` and `docs/SESSION-2026-12-06-linux.md`.
 
 ## State
 
-Branch `desktop/phase1` (PR into `main`; phase 0 merged as PR #21). **Single ledger on the desktop** (2026-12-09, after phase 1): accepted 5,913, accepted-runtime
-317, deferred 157, excluded 4,270, todo 2,199; 32.143% of game code bytes (the denominator grew with
+Branch `desktop/phase1-finish` (PR into `main`; phase 1 merged as PR #29). **Single ledger on the desktop** (2026-12-09, after phase 1): accepted 5,913, accepted-runtime
+317, deferred 140, excluded 4,295, todo 2,198 (2026-12-10); 32.1% of game code bytes (the denominator grew with
 the absorbed and newly added code). Ghidra 12.2 runs on the portable JDK 25 in `toolchain/`
 (12.2 refuses JDK 21); every todo function's packet has its pseudocode. R5 is in it: the laptop's
 L0 export (`docs/laptop/r5-ledger.jsonl`, 255 rows) was imported with `tools/import_ledger_jsonl.py`
@@ -20,6 +20,7 @@ mechanism and `tests/test_fence.py` stay). Active goal **`race`** = race-mark0..
 
 | Date | PR | What landed |
 |---|---|---|
+| 12-10 | phase 1 finish | 27 shape failures fixed; added-start keep rule fixed (24 undone); the laptop's 1,953 proposed actions reviewed (869 applied, 29 of them reverted) in `docs/boundaries/proposed-actions-review.tsv`; 17 boundary deferrals requeued |
 | 12-09 | phase 1 | Ghidra 12.2 as second source (function list + pseudocode in packets); three-source start reconciliation, every disagreement ruled (`docs/boundaries/`); 65 starts added, 14 second entries re-included, 48 false starts absorbed, 23 data rows (13 inline strings); `fix_switches` above 0x513000; fingerprint covers interior starts; export unfrozen; read-only ledger for read commands |
 | 12-09 | phase 0 | fence cleared, R5 goals restored, laptop R5 ledger imported and regressed; worker core (8 KB) + `prompts/modules/`; `cand.cpp` archived by `work try`; per-function dependency fingerprint and `regress --changed`; Haiku and T3 placeholders removed |
 | 12-09 | #19 | the stranded 2026-12-07 desktop session: in-game T2 hook fixes, t1r1/t1r2 captures, smoke-test wave (23 accepts), laptop request answers |
@@ -68,12 +69,11 @@ No ledger state was changed because of regress.
 
 ## Behavioural work, in order (before any workers)
 
-0. **27 accepted functions fail shape since phase 1** (list: `docs/SESSION-2026-12-09-desktop.md`,
-   phase 1 section 5). Each inlines code that a start added in phase 1 now makes a separate
-   function. Fix each by tail-calling the new start at its original address and `work try
-   --accept`; a lead or twin pass, no model needed for most (13 are the `0x5b45c0` static-initializer
-   family). Owner decisions pending: the nightly Ghidra re-export + full regress as a scheduled
-   task, and Function ID databases for VC6/zlib/libpng/D3DX8 (phase 1 section 7).
+0. Done 2026-12-10: the 27 phase 1 shape failures all pass again (14 re-accepted with tail calls,
+   13 fixed by undoing starts a rule bug had kept). Owner decisions still pending: the nightly
+   Ghidra re-export + full regress as a scheduled task, and Function ID databases for
+   VC6/zlib/libpng/D3DX8 (phase 1 section 7). Stack-dependent PF/AF/`ecx` deferrals wait for C6
+   (caller liveness, phase 4): decided, no per-spec exemption.
 1. The 38 regress failures: 14 coverage, 3 timeouts (the 300 s limit is wall clock), 3 inconclusive
    with invalid cases, 2 emu mismatches (`0x0053240a`: `pf` like `0x0040a115`, but on 19.44), 15
    shape tier C not caused by today's edits (single missing fall-through callees such as

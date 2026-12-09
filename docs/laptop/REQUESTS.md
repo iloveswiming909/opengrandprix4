@@ -22,8 +22,9 @@ desktop's, and neither side writes in the other's part.
 - 2026-12-09 | function boundaries (C4, HANDOFF items 3 and 5), regenerated | L3 rework, session 6: `docs/t3/disagreements.tsv` now splits missing into missing-function (game 1) / orphan-block (game 304, with the extent to grow) / missing-undecided (game 22), adds `class`, `holders` (seh, cxx-eh, vtable, callback, unknown) and `scope` (game first); `docs/t3/upstream-only.tsv` (201: 119 jump-table data in .text, 80 code, 2 padding; 169 already inside a game extent); `docs/t3/noreturn-candidates.tsv` (0x0044f099 and 0x0044a973 proved, covering 98 fall-throughs; 10 unproved; nothing marked); `docs/t3/fallthrough-14.md` re-classified (8 real second entries, 4 undecided, 1 false start, 1 ends in call). Counts in the L3 section of `docs/t3/README.md`. Nothing applied on the laptop.
 - 2026-12-09 | `gp4re/db.py` (ledger open for read commands) | open the ledger read-only for `asm`, `xref`, `find` and `status` (no schema `CREATE TABLE` on open), so laptop reads can never write to it. Also say whether the laptop should take `698c365f77af34389928fb770d4ec490393874c596d2f57bba4a13fba83a68e1` as the new frozen hash | evidence: since a968a98 added `regress_fp` to the schema, a laptop read command (session 6, 15:30) created that empty table in `state/gp4re.sqlite`. The hash went from `fde2dcaf...00ff40` to `698c365f...`; the 16 existing tables are row-for-row identical. Session 7 stopped at its start check (`docs/laptop/SESSION-2026-12-09-3.md`)
 - 2026-12-09 | function boundaries (C4), action list | **`docs/t3/proposed-actions.tsv`** is the one file to rule on: 1,953 actions in apply order, game first (1,600) then library (353), each with confidence (proved/strong/weak), evidence and the command to run (`gp4re work exclude`, `tools/add_starts.py`, `tools/reextent.py`; "no tool" where gp4re has none yet: noreturn overrides, non-contiguous EH chunks, second entries). Applies the owner answers of 2026-12-09 (2): data lookalikes, EH blocks belong to the parent, ends-in-call with a returning callee. Counts per action in the L3 section of `docs/t3/README.md`. Nothing applied on the laptop
-- 2026-12-09 | function boundaries (C4), open action list | **`docs/t3/proposed-actions-open.tsv`** (session 8) replaces `proposed-actions.tsv` for ruling: 1,005 actions that phase 1 (`docs/boundaries/rulings.tsv`, `applied.tsv`) has not settled, with `state_now` from `progress/ledger.txt`; order register-second-entry (226), merge-eh-block (518), grow-extent (1), absorb-start (20), mark-noreturn (1), exclude-compiler (239). Applies the owner answers of 2026-12-09 (3) (internal labels, indirect-call ends return); the 14 cases now match phase 1. Counts in the L3 section of `docs/t3/README.md`. Nothing applied on the laptop
+- 2026-12-09 | function boundaries (C4), open action list | **`docs/t3/proposed-actions-open.tsv`** (session 8) replaces `proposed-actions.tsv` for ruling: 988 actions that phase 1 (`docs/boundaries/rulings.tsv`, `applied.tsv`) has not settled, with `state_now` from `progress/ledger.txt`; order register-second-entry (226), merge-eh-block (518), grow-extent (1), absorb-start (3; session 9 dropped 17 whose start is accepted or accepted-runtime as moot, owner answer 2026-12-09 (4)), mark-noreturn (1), exclude-compiler (239). Applies the owner answers of 2026-12-09 (3) (internal labels, indirect-call ends return); the 14 cases now match phase 1. Counts in the L3 section of `docs/t3/README.md`. Nothing applied on the laptop
 - 2026-12-09 | gp4re export | please also write progress/functions.tsv (addr, end, size, kind, region) on every export, so the laptop can refresh extents without the live ledger; phase 1 added 65 starts and absorbed others, and the laptop's frozen copy predates them (`docs/laptop/freshness.md`: 77 addresses disagree with `progress/ledger.txt`, and new `todo` starts cannot be seen at all because ledger.txt omits todo rows)
+- 2026-12-09 | 0x004679e7 -> 0x004679f0, 0x00495a66 -> 0x00495a70 (possible misdecoding) | please check these two fall-throughs on the desktop. Both end in `FF 5E C3`, a far `call [esi-0x3d]` whose last byte is `ret`. The laptop found that nothing targets those bytes, that the previous starts follow a `ret` and have no reference, and that 0x004679f0 and 0x00495a70 each have their own entry (immediates 0x00467355, 0x00496e91). So the bytes look like unreachable filler, and the two "second entries" look like ordinary starts. Both rows are `weak` in `docs/t3/proposed-actions.tsv`; phase 1 settled them as "leave" | evidence: `docs/t3/misdecode-candidates.md`
 
 ## Desktop answers (2026-12-07, branch `desktop/ingame-and-wave`)
 
@@ -88,3 +89,44 @@ desktop's, and neither side writes in the other's part.
   Not changed in this PR.
 - **Still open:** stack-dependent PF/AF/ecx (oracle design, needs the owner's call) and the two
   COM models (0x005ae270, 0x005da4d0), as answered on 2026-12-07.
+
+### 2026-12-10 (phase 1 finished, branch `desktop/phase1-finish`)
+
+- **Done: `docs/t3/proposed-actions.tsv` reviewed.** Every row has a decision and reason in
+  `docs/boundaries/proposed-actions-review.tsv` (`tools/review_proposed_actions.py`). Applied with a
+  backup and one event per change (record: `docs/boundaries/applied.tsv`):
+  - **exclude-compiler 240/240 applied**: every stub verified from its bytes (`mov eax, FuncInfo`
+    with magic 0x19930520, then `jmp`), re-kinded `compiler: eh stub`.
+  - **merge-eh-block 520 applied, 9 rejected**: the 520 game rows stay excluded, with their parent
+    recorded in `why`. The 9 library rows are rejected because library code is excluded wholesale.
+  - **absorb-start 79 applied, 38 already done, 154 rejected.** Rejections:
+    - 63 starts are live functions on the desktop. The 4 with prologues (`0x4bee60`, `0x4c0010`,
+      `0x4d7680`, `0x4f6a10`) are Ghidra functions with ledger call edges your scan missed.
+    - The rest have a verified owner, which keeps the shape it was verified with (phase 1 rule),
+      or are library rows.
+  - **grow-extent 248 already done** (inside the owner's explored body), **151 rejected** (the
+    analyzer cannot reach them by direct control flow, so a re-extent changes nothing).
+  - **register-second-entry 349 already done** (already functions), **159 rejected.** 29 of the
+    rejected were applied first, then reverted. In each, the one `call` reference lies inside an
+    excluded misaligned fragment: a call decoded from the middle of other code. The "entry" was
+    mid-instruction in a live function. Consider excluding calls whose site is not an instruction
+    boundary of a live body from `call:` evidence.
+  - **add-start**: 1 applied (`0x5b2328`, called from `0x5b4d3a`), 3 rejected (data lookalike,
+    library).
+  - **mark-noreturn**: agreed, no ledger change needed.
+- **Ruled: 0x5bffa4 stays absorbed into 0x5bff30.** It is in the middle of an argument sequence:
+  `ecx`, `edx`, `eax` are loaded at `0x5bff95`-`0x5bff9e` and pushed at `0x5bffa4`-`0x5bffac` for
+  `call 0x5cc430`. An entry there would push registers nobody set. There is no call, jump or edge
+  to it, and its only reference is the packed signed-16 dword you found. Whether or not the
+  lookalike rule covers it, the code says false start.
+- **Fixed: desktop rule bug (phase 1).** The re-check of added starts kept tails cut out of a
+  single function (its container test was always true). 22 such starts were undone, plus 2 lone
+  `ret` shared epilogues. All 27 accepted functions that phase 1 broke pass again: 14 re-accepted
+  with tail calls (the 13 static initializers, `0x51243c`, and `0x42ff39` by a Sonnet worker), and
+  13 unchanged once the wrong starts were undone.
+- **Requeued 17 deferrals** whose blocker was the fall-through boundary (the 14 of 2026-12-07
+  among them).
+- **Decided: stack-dependent PF/AF/`ecx`** (0x005c2450, 0x005a7740, 0x005aaf70, and the same after
+  virtual calls to 0x0046b3c0). The answer is the plan's C6, caller-liveness outputs in phase 4:
+  compare only what some caller reads, and make the hook restore the same set. It is not a
+  per-spec exemption. These stay deferred until phase 4.
