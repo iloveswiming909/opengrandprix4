@@ -127,6 +127,112 @@ def fingerprint(cand: Path, root: Path = REPO, replay: str = "") -> str:
     return h.hexdigest()[:16]
 
 
+# gp4re modules that never influence a verdict (CLI, ledger loop, hook install, Ghidra, analysis
+# classification, the hook's ecx/edx proof): editing them does not make every function "changed"
+_NON_GATE = {"cli.py", "work.py", "runtime.py", "ghidra.py", "preserve.py", "classify.py", "__main__.py"}
+# spec files keyed by function address: a function depends only on its own entry
+_PER_ADDR_SPECS = ("coverage_exempt.json", "coverage_obligations.json", "flag_exempt.json", "heavy.json",
+                   "shape_exempt.json")
+_INCLUDE = re.compile(r'#\s*include\s*[<"](gp4/[^>"]+)[>"]')
+_WORD = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+
+
+def _gate_version(root: Path) -> str:
+    h = hashlib.sha1()
+    for p in sorted((root / "gp4re").glob("*.py")) + sorted((root / "config").glob("*.toml")) \
+            + runtime_sources(root):
+        if p.name not in _NON_GATE:
+            h.update(p.relative_to(root).as_posix().encode() + b"\0" + p.read_bytes())
+    for name in ("constants.json", "memory_exempt.json"):   # address ranges: shared by every function
+        f = root / "specs" / name
+        if f.exists():
+            h.update(name.encode() + b"\0" + f.read_bytes())
+    return h.hexdigest()
+
+
+def dep_fingerprint(con, addr: int, src: Path, root: Path = REPO, _cache: dict | None = None) -> str:
+    """What one accepted function's regress verdict depends on (phase 0, C7): its source; the
+    headers it includes, transitively; the gate version (gp4re gate modules, config, runtime, shared
+    spec ranges); the layouts its spec names, transitively; its own entries in the per-address spec
+    files; its analysis rows (extent, edges, imports, globals, jump tables, region); the oracle's
+    x87 control word; the replay sessions of its accepted verdict. Callees are not inputs:
+    reconstructions call each other through original addresses. `regress --changed` re-verifies
+    only functions whose fingerprint differs from the one recorded at their last regress."""
+    c = _cache if _cache is not None else {}
+    if "gate" not in c:
+        c["gate"] = _gate_version(root)
+        c["layouts"] = {p.stem: p for p in (root / "specs" / "layouts").glob("*.json")}
+        c["specs"] = {}
+        for name in _PER_ADDR_SPECS:
+            f = root / "specs" / name
+            c["specs"][name] = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+        c["files"] = {}
+    def read(p: Path) -> bytes:
+        if p not in c["files"]:
+            c["files"][p] = p.read_bytes() if p.exists() else b""
+        return c["files"][p]
+    data = src.read_bytes()
+    h = hashlib.sha1(b"src\0" + data)
+    h.update(b"gate\0" + c["gate"].encode())
+    seen, todo = set(), _INCLUDE.findall(data.decode("utf-8", "replace"))
+    while todo:                                       # headers, transitively
+        inc = todo.pop()
+        if inc in seen:
+            continue
+        seen.add(inc)
+        body = read(root / "include" / inc)
+        h.update(inc.encode() + b"\0" + body)
+        todo += _INCLUDE.findall(body.decode("utf-8", "replace"))
+    lay, todo = set(), [data]
+    while todo:                                       # layouts named by the spec, transitively
+        words = set(_WORD.findall(todo.pop().decode("utf-8", "replace")))
+        for w in sorted(words & c["layouts"].keys() - lay):
+            lay.add(w)
+            body = read(c["layouts"][w])
+            h.update(b"layout\0" + w.encode() + b"\0" + body)
+            todo.append(body)
+    key = f"0x{addr:08x}"
+    for name, d in c["specs"].items():
+        if key in d:
+            h.update(name.encode() + b"\0" + json.dumps(d[key], sort_keys=True).encode())
+    for sql in ("SELECT end_addr, size, kind, region, style, regs_in, flags_in, fpu_in, ret_pop FROM functions WHERE addr=?",
+                "SELECT dst, kind FROM edges WHERE src=? ORDER BY dst, kind",
+                "SELECT import FROM func_imports WHERE addr=? ORDER BY import",
+                "SELECT gaddr FROM func_globals WHERE addr=? ORDER BY gaddr",
+                "SELECT table_addr, n FROM jtables WHERE addr=? ORDER BY table_addr"):
+        h.update(repr([tuple(r) for r in con.execute(sql, (addr,))]).encode())
+    if "fpucw" not in c:
+        c["fpucw"] = str(dbm.meta_get(con, "fpucw"))
+    h.update(b"fpucw\0" + c["fpucw"].encode())
+    for name in (accepted_replay(con, addr) or "").split("+"):
+        if name:
+            d = root / "build" / "captures" / name
+            h.update(b"replay\0" + name.encode() + read(d / "session.json"))
+    return h.hexdigest()[:16]
+
+
+def regress_changed(con, addrs: list[int], root: Path = REPO) -> tuple[list[int], dict[int, str]]:
+    """Of `addrs` (accepted functions), the ones to re-verify: no recorded regress, a recorded
+    verdict that did not pass, or a dependency fingerprint that changed. Returns them and every
+    function's current fingerprint."""
+    cache, fps, out = {}, {}, []
+    rec = {r[0]: (r[1], r[2]) for r in con.execute("SELECT addr, fp, overall FROM regress_fp")}
+    for a in addrs:
+        hits = accepted_source(root, a)
+        fps[a] = dep_fingerprint(con, a, hits[0], root, cache) if len(hits) == 1 else ""
+        old = rec.get(a)
+        if not fps[a] or old is None or old[0] != fps[a] or old[1] not in ("pass", "pass-pending-runtime"):
+            out.append(a)
+    return out, fps
+
+
+def record_regress(con, addr: int, fp: str, overall: str) -> None:
+    """Remember the fingerprint a regress verdict was reached on (not ledger state)."""
+    with dbm.tx(con):
+        con.execute("INSERT OR REPLACE INTO regress_fp(addr, fp, overall, ts) VALUES(?,?,?,?)",
+                    (addr, fp, overall, __import__("time").time()))
+
+
 def code_sha(dll: Binary, impl: int) -> str:
     a = Analyzer(dll, log=lambda *x: None)
     f = a.explore(impl)

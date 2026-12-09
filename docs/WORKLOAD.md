@@ -8,7 +8,7 @@ order of work from here.
 
 ## 1. Roles
 
-The lead does only what needs judgement or write access. Handoff models make every
+The lead does only what needs judgement or write access. Handoff models (Sonnet, then Opus) make every
 attempt, and a function moves one tier up in cost only after failing its cap. The verifier
 judges every tier, so a cheaper model can waste attempts but cannot get wrong code
 accepted. The context packet carries earlier attempts, so each tier starts from the last
@@ -17,8 +17,7 @@ failure.
 | Task | Done by | Model | Evidence or reason |
 |---|---|---|---|
 | Retry functions whose accepted twin is identical modulo addresses | `tools/twin_retry.py` | none | 1,836 game functions have such a twin (README); how many are still to do is shown by the dry run |
-| Library and compiler triage, free `work probe` checks | handoff | haiku | classification only; deferred at once with blocker `library` or `compiler` |
-| Functions of 48 bytes or less | handoff | haiku on trial, else sonnet | Thief3's sonnet head band matched 93-97% at about 20-36K tokens per match |
+| Functions of 48 bytes or less, with library/compiler triage | handoff | sonnet | Thief3's sonnet head band matched 93-97% at about 20-36K tokens per match; the laptop's 100% at 5.4K per accept |
 | 49 to 400 bytes, C and asm tracks | handoff | sonnet | Thief3 main band 72-81% at about 71-105K |
 | Over 400 bytes, and escalations | handoff | opus | Thief3 opus big band 67-83% at about 97-205K |
 | Input layouts for deferred functions (`prompts/layout.md`) | handoff acting for the lead | opus | upstream layout authors L01/L02 turned 43 of 49 deferrals into accepts |
@@ -29,12 +28,16 @@ promise for GP4.
 
 ## 2. Escalation ladder
 
+Haiku is not used. Both trials of 48-byte-or-less functions favoured Sonnet: laptop
+(`docs/laptop/SESSION-2026-12-07.md`) Haiku 11.2K tokens per accept at 60% against Sonnet
+5.4K at 100%; desktop (`docs/SESSION-2026-12-07-desktop.md`, section 5) Haiku ~16.8K per accept
+at 50% against Sonnet ~15.2K at 71%. The owner ruled Haiku out (`docs/OPTIMISATION-PLAN.md`).
+
+
 1. **Twin script**, no tokens: `python tools/twin_retry.py --try`.
-2. **haiku**, cap 3. Trial first: 40 head-band functions on haiku against 40 on sonnet;
-   keep haiku for the band only if its tokens per accepted function are lower.
-3. **sonnet**, upstream's caps: 5 head, 8 main and asm.
-4. **opus**, cap 10.
-5. **Defer** with blocker and needs. Layout authors act on the most-requested needs, then
+2. **sonnet**, upstream's caps: 5 head, 8 main and asm.
+3. **opus**, cap 10.
+4. **Defer** with blocker and needs. Layout authors act on the most-requested needs, then
    requeue to sonnet.
 
 All of it runs from one Claude Code session on the machine that has the game and MSVC (the owner's Linux Mint laptop, see section 7):
@@ -45,8 +48,9 @@ tool's `model` parameter. No separate chats are needed.
 
 - Workers are Agent-tool sub-agents, never headless `claude -p`. Thief3 measured about 12.6K
   tokens to start a sub-agent against about 2M input tokens per match for headless workers.
-- Workers read only `prompts/worker.md` and their context packets.
-- `prompts/worker.md` and `.claude/agents/` change only at checkpoints, so a wave shares one
+- Workers read only their protocol core (`.claude/agents/gp4-worker.md`, 8 KB or less) and their
+  context packets, which append the `prompts/modules/*.md` each function needs.
+- `.claude/agents/` and `prompts/modules/` change only at checkpoints, so a wave shares one
   prompt prefix.
 - Several claims per worker, their attempts in one message.
 - `work probe` before spending attempts on input specs (free, not counted). `REFUSED`
@@ -110,5 +114,4 @@ as it is.
 
 From 2026-12-07 the laptop ran its own Claude Code session on region R5 and T3 groundwork (superseded on 2026-12-08 by `docs/OPTIMISATION-PLAN.md`: the desktop computes, the laptop writes proposals), from
 `docs/LAPTOP-TASKS.md`; the desktop keeps everything else (`docs/HANDOFF.md`, "Two machines, two
-regions"). Both sessions draw on the same Claude plan usage limits, so the cheap tiers matter
-twice as much.
+regions"). Both sessions draw on the same Claude plan usage limits.

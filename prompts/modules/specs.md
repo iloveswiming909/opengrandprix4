@@ -1,0 +1,46 @@
+# Module: spec grammar for pointers, globals and layouts
+
+Added when the function reads globals or takes pointers (this, pointer registers or arguments).
+
+- **Inline buffers (no lead layout needed).** `ptr[N]:{off:type, off*count/stride:type, ...}`;
+  unlisted bytes are zero (start with `*bytes,` for a random background). Fields nest:
+  `thiscall(ptr[0x20]:{8:ptr[0x140]:bytes, 0xc:u32[0..15]}, u32) -> void`, a COM member
+  `{0:nptr[16]:com=IDirectInputDevice8A}`, a GP4 object with its real vtable
+  `{0x17d4:nptr[0x40]:{0:u32{=VTBL}, 4:i32[0..3]}}`, a 20-slot pointer table
+  `{0xc*20/4:nptr[0x100]:bytes}`, a terminating list of 1..3 nodes
+  `{4:nptr[0x48]:{0x44:nptr[0x48]:{0x44:nptr[0x48]:{0x44:u32{=0}}}}}`, a pointer biased into its
+  block (`ptr[0x80]+4:{0:u32[0..3]}`). No `;` inside (it separates options). A field at offset 0
+  that must be non-null: the `{0*4/4:nptr[..]}` form works.
+- **Inline globals.** `gfields={addr:type, addr*count/stride:type, ...}`, same grammar, applied
+  after `globals=` (wins on overlap): `cdecl() -> void; globals=fuzz:i32; gfields={0x00a52048:
+  nptr[0x234]:{0x230:nptr[0x234]:{0x230:u32{=0}}}, 0x00b1c8c8:u32{=0,1}}`. Addresses must lie in
+  GP4's writable data. Only narrow a value where the original faults or callers cannot pass it.
+- `globals=fuzz:i32` varies only globals the code addresses DIRECTLY; for a single 32-bit scalar
+  getter/setter that does not dereference or index it, that is enough. Byte/word fields,
+  mixed-width state and bounded tables need fields or layouts.
+- Value sets: `u32{0x36314c20,...}` draws mostly from the set (FourCC dispatchers),
+  `u32{=a,b}` ONLY from it (indexes, fixed pointers); pointer fills take them too
+  (`ptr[0x40]:u8{0x20,0x22,0x09}`); `f32{=0.25,4.0}`; signed sets take two's-complement hex
+  (`i32{=0xfffffff0}` is -16). One bounded element type for a whole buffer:
+  `ptr[0x310]:i16[-32767..32767]`.
+- `rec[base,stride,lo..hi]`: a register holding a record-aligned address into a fixed array
+  (`esi:rec[0x66fef0,0x41c,0..21]`). `rel[reg,stride,lo..hi]` ties a register to an earlier one
+  (`edi:rec[0x8943a0,0x160,0..11], ebp:rel[edi,0x160,1..12]`).
+- Lead layouts: `; globals=layout=<name>`, combined `layout=<a>+<b>` (later wins on overlap),
+  `fuzz:i32+layout=<a>`; pointer arguments compose too (`esi:ptr[0x420]:layout=rec_a+rec_b`).
+  Lead layouts are needed for aliasing (`alias`, `points_into`, cyclic `self` links: pointer
+  chains of any depth), a global that must sometimes EQUAL a register, and tables shared by many
+  functions. Ask precisely in `needs`: addresses, offsets, widths, ranges, why.
+- Wrappers over todo callees: pin the callee's short path in the fill
+  (`{0x11c:ptr[..]:{0x1c:u32{=0}}}`), so only the wrapper's blocks need coverage. Pinned fields
+  leave branches untested: say so in a source comment and as "strengthen" in `needs`.
+- Memory comparison includes globals, pointer buffers and live caller stack; private callee
+  locals are excluded; stack balance is checked.
+- A run is capped at 4M instructions (`; maxinsn=<n>` for a long legitimate loop) and the emu
+  gate at 300 s (`; wall=<s>`, up to 3600). An unbounded loop on random inputs needs a layout,
+  not a bigger cap.
+- Shape gate tips: MSVC folds `global_a - global_b` into a constant, hiding both globals: compute
+  it in a `static __declspec(noinline)` helper. Fields far from a global array's base compile to
+  absolute addresses that count as extra globals: walk a record pointer (`base + k*stride`).
+- Every generated original case must be valid; block (90%) and branch (70%) coverage are
+  enforced with bounded extra input search; undeclared inputs are checked by varying them.

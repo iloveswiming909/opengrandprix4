@@ -44,7 +44,3 @@ default_cap = 8
 [ghidra]
 # Optional decompiler context for workers (python -m gp4re ghidra analyze / export).
 dir = "toolchain/ghidra_12.1.4_PUBLIC"
-
-[compiler.msvc6]
-# Optional byte-matching track (T3): drop your own Visual C++ 6 toolchain here.
-dir = "toolchain/msvc6"
