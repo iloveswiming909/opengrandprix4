@@ -43,4 +43,4 @@ default_cap = 8
 
 [ghidra]
 # Optional decompiler context for workers (python -m gp4re ghidra analyze / export).
-dir = "toolchain/ghidra_12.1.4_PUBLIC"
+dir = "toolchain/ghidra_12.2_PUBLIC"

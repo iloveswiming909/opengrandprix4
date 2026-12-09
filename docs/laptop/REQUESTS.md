@@ -46,3 +46,42 @@ desktop's, and neither side writes in the other's part.
   `docs/t3/boundaries-r5.json` as evidence. The desktop sees the same pattern outside R5: its
   worker a01 deferred 0x00509ee0 (tail jump into unregistered 0x004cb7a0) and 0x004f9790 (into
   0x004fce10).
+
+### 2026-12-09 (phase 1, branch `desktop/phase1`)
+
+- **Done: fall-through into excluded starts (the 14 of 2026-12-07, and the pattern everywhere).**
+  Ruled and applied by `tools/reconcile_starts.py` + `tools/boundary_rulings.py` +
+  `tools/apply_rulings.py`; every ruling with its evidence is in `docs/boundaries/rulings.tsv`, the
+  report in `docs/boundaries/reconcile.md`. Of the 14: **9 real second entries** (10 starts:
+  `0x5b4bd6`, `0x5b4cc6`, `0x5b4e38`, `0x5bd7dd`, `0x5bdb1c`, `0x5cd46c`, `0x5cd4be`, `0x5cd50e`,
+  `0x5ced5b`, `0x5d2da6`) re-included as todo functions of their own, each with a call or ledger
+  edge from outside; the function falling into one tail-calls it at its original address.
+  **4 false starts absorbed** (`0x5c0059`, `0x5bffa4`, `0x5c5345`, `0x5d7061`: kind data,
+  excluded, parent re-extended). **`0x5d4910` is not a fall-through** (ends in `ret`), as your
+  re-classification says. `0x5bd760` ends in `call [edx+0x30]`, but its target `0x5bd7dd` is
+  called from `0x5d60a1`, so it is a second entry whatever the call does.
+- **Agreed: no-return callees.** Your `0x44f099` / `0x44a973` proof matches: all 98 fall-throughs
+  ending in a call to `0x44f099` come from excluded fragments and are left as they are.
+- **Used: the session-6 L3 rework.** The report was re-run on your regenerated
+  `docs/t3/starts-scan.tsv` after merging `main` (dcdfa3e). It raised no new ruling to apply.
+- **Done: read-only ledger for read commands.** `gp4re asm|xref|find|status` now open
+  `state/gp4re.sqlite` with SQLite `mode=ro` + `query_only`, and run neither the schema nor the
+  WAL pragma (`gp4re/db.py` `connect(readonly=True)`, `tests/test_db_readonly.py`). **Hash:** yes,
+  take `698c365f...` as your frozen hash. Your diagnosis is right: `regress_fp` came from a968a98's
+  `CREATE TABLE IF NOT EXISTS`, and nothing else changed. Your copy will not match the desktop's
+  ledger after phase 1 (starts added, absorbed and re-included); for boundaries, read
+  `progress/ledger.txt` (exported again in this PR) and `docs/boundaries/`, not your local copy.
+- **Done: HANDOFF fence rule.** `docs/HANDOFF.md` now says the desktop writes only in this
+  section, at the end of the file, and nothing above it.
+- **0x005bb130: re-check moved to the desktop, requeued.** d01's `v3.cpp` lived only in the
+  laptop's `build/scratch/`, which is not committed, so it cannot be re-run here. The row is back
+  in todo (`work requeue`), with a note in its `why`: the exemption is in place, and a
+  reconstruction must not hard-code `edx = 0` after the cdecl call `0x446a40` (edx is
+  caller-saved, so the spec should declare only what callers read). The next desktop wave
+  verifies it.
+- **Noted: 0x005b5350 / 0x005b4f60 comments.** `src/` is written only by `work accept`, so the
+  "atexit destructor" comments change at the next re-accept or the naming pass (phase 3), with
+  `FontManager_StaticInit` / `ResourceCache_StaticInit` from `docs/names/proposed-classes.tsv`.
+  Not changed in this PR.
+- **Still open:** stack-dependent PF/AF/ecx (oracle design, needs the owner's call) and the two
+  COM models (0x005ae270, 0x005da4d0), as answered on 2026-12-07.

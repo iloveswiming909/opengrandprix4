@@ -132,3 +132,186 @@ What phase 0 should change: each worker starts with about 16.8 KB of protocol in
 lost to an overwritten scratch file. Measure it in the next wave.
 
 Disk: C: had 7.5 GB free at the end (floor 5 GB). Nothing under `build/captures/` was touched.
+
+## Phase 1 (branch `desktop/phase1`): function boundaries (C4) and Ghidra
+
+Time: about 15:15 to 16:50 (1 h 35 min wall clock, most of it Ghidra analysis, the whole-set
+build of the re-verify and the unit tests). Tokens: the lead session cannot see its own count;
+take it from the owner's usage report. No worker ran, so there are no accepts and no tokens per
+accept. Disk: C: 8.8 GB free at the end (floor 5 GB).
+
+### 1. Ghidra as the second source
+
+- **Deviation:** Ghidra 12.2 (`toolchain/ghidra_12.2_PUBLIC`) refuses JDK 21 ("JDK 25+ could not
+  be found"). The Temurin 21 JDK is installed (winget) but unused. The winget install of Temurin 25
+  hung on a UAC prompt, so the portable Temurin 25 zip is in `toolchain/jdk-25.0.5.1+2` (sha256
+  checked). `gp4re/ghidra.py` picks the newest JDK it finds there or under Eclipse Adoptium.
+- `gp4re ghidra analyze`: auto-analysis took 111 s. New `gp4re ghidra functions`
+  (`tools/ghidra/ExportFunctions.java`) writes Ghidra's own function list:
+  `analysis/ghidra_functions.jsonl`, 8,543 functions with body ranges, thunks, calling convention
+  and Function ID matches. Both exports run `-readOnly`, so the functions `ExportDecomp` creates
+  at gp4re starts are never saved into the project.
+- `gp4re ghidra export` puts the live functions still to reconstruct first. After the boundary
+  changes it decompiled **8,586 functions with 0 failures; all 2,199 todo and 157 deferred
+  functions have pseudocode** (the first run, before the rulings: 2,118 of 2,133 todo; the 15
+  failures were false starts that are now data). `work show 0x5b4bd6` shows it.
+
+### 2. Reconciliation report
+
+`tools/reconcile_starts.py` (deterministic, no tokens) merges the ledger (every non-data start,
+explored again with the Analyzer), Ghidra's list and the laptop's `docs/t3/starts-scan.tsv`. It
+also reads upstream's snapshot. It writes `docs/boundaries/reconcile.{md,tsv}` with counts by
+region and category, and joins the rulings. Its categories differ from the laptop's on purpose:
+here `missing` means Ghidra **and** the scan have it, and scan-only or Ghidra-only starts are
+their own categories. First run, before any ruling: 3,718 rows (fallthrough 612, stale-extent 110,
+inside 259, scan-only 764, ghidra-only 13, missing 53, ledger-only 1,706, upstream-only 201).
+Two categories were added while ruling: `string-start` (a live start whose bytes are an inline
+text string) and `added` (a start this phase added, re-checked on every pass).
+
+### 3. Rulings
+
+`tools/boundary_rulings.py` rules on every row by rule. The rules and their reasons are in its
+docstring; `docs/boundaries/rulings-manual.tsv` holds the 3 manual rulings.
+`tools/apply_rulings.py` applies them: a backup first (`state/backups/gp4re.*.rulings.sqlite`),
+then `add_starts.py` / `reextent.py`, and one event per change. It was run to a fixed point (9
+passes; chains of false starts inside one function are absorbed one per pass).
+`docs/boundaries/applied.tsv` (`apply_rulings.py --history`) is the record of the 158 applied
+changes:
+
+| Change | Count | What |
+|---|---|---|
+| add-start | 73 | 41 shared tails (jumped from two or more live functions), 29 tail-called functions absorbed as chunks (Ghidra function or 16-byte aligned), 2 from pass 2, 1 call-table handler (`0x532ed4`, fix_switches) |
+| data (undo) | 8 | starts added in pass 1 whose only evidence was jumps decoded from inline strings; they lie mid-instruction |
+| data (string) | 13 | todo "functions" that are inline debug strings (`"Bad mouse event"`, `"Unknown menu type"` x3, ...), each jumped over by the code before it |
+| data (manual) | 2 | `0x539a71` (string `"Unknown menu type"`), `0x54524f` (mid-instruction inside `call 0x546293`) |
+| reinclude | 14 | real second entries excluded upstream "reason not exported", each with a call or ledger edge from outside |
+| absorb | 48 | false starts reached only by the fall-through of their parent (kind data, excluded, parent re-extended) |
+
+The laptop's 14: 9 real second entries (10 starts, `0x5cd420` has two), 4 false starts
+absorbed, and `0x5d4910`, which ends in `ret` and is not a fall-through. **`0x5b4bd6`:** a
+second entry, re-included (called from `0x501294`). Final report: 3,580 rows, **0 without a
+ruling**; every remaining row is "leave" with its reason (fall-throughs from excluded
+fragments, including the 98 into the laptop's proved no-return `0x44f099`; jump-table cases;
+internal labels; library code; ledger-only accepted functions; upstream-only rows kept on
+record). Re-run on the laptop's regenerated scan (session 6, after merging `main`): nothing new.
+
+### 4. Jump tables
+
+`0x546838` and `0x54d7ac` are sound: `add eax,TABLE; call [eax]; jmp past` in code, with 5 entries
+each, all executable starts (todo and accepted respectively); the table rows are already excluded.
+`fix_switches.py` was first applied over its whole default range, then **rolled back from its
+backup**. It excluded the case bodies of the menu-interpreter switches `0x511810` / `0x512240`, which
+are shared by accepted-runtime case-label functions, so those functions' bodies stretched over the
+whole switch, and the shared-tail rule wanted the bodies back (`--closure` would add 21 more
+starts). It was re-applied with `--lo 0x513000`: 0 exclusions, case-body edges merged into 85
+parents, 1 handler start.
+
+### 5. Re-verify
+
+A snapshot of every live function's analysis rows was taken before the first change
+(`build/phase1/pre.json`) and compared with the end state: **109 accepted functions changed**
+(94 accepted, 15 accepted-runtime; extent in all of them, plus edges in 27 and jump tables in
+14). All 109 were regressed (`build/phase1/reverify.jsonl`, MSVC 19.44, `--jobs 4`): 70 pass,
+12 pass pending runtime, **27 fail**. Against their last full-regress verdicts
+(`build/regress-win/combined.jsonl`): **27 new failures, 0 fixed**, 82 unchanged.
+
+Every new failure is the shape gate, tier C, and for the same reason: a start this phase added
+now splits the function, and the accepted source inlines the code of what is now a separate
+function. So the new start is a "missing callee", and that code's callees are "extra". Example:
+`0x5b45c0` is `call 0x5b45d0; jmp 0x5b45e0`; its source inlines `0x5b45e0` (the atexit of
+`0x5b45f0`). The fix is mechanical: tail-call the new start at its original address (rule 6),
+then `work try --accept`. No ledger state was changed because of regress.
+
+| addr | state | missing callee (new start) | extra |
+|---|---|---|---|
+| `0x0042ff39` | accepted | 0x4302e7, 0x430329, 0x430335 | 0x42a0fb, 0x42a354, 0x42e322, 0x42ecbf, 0x42f05a |
+| `0x0051243c` | accepted-runtime | 0x51245c | 0x51248c |
+| `0x0052a538` | accepted | 0x52a544 | - |
+| `0x005368c3` | accepted-runtime | 0x5368d5 | - |
+| `0x005398c4` | accepted | 0x539942 | - |
+| `0x00539944` | accepted | 0x5399a9 | - |
+| `0x00539a13` | accepted | 0x539a8f | - |
+| `0x00539a91` | accepted | 0x539ab9 | - |
+| `0x00539aba` | accepted | 0x539acf, 0x539b07 | - |
+| `0x0053daae` | accepted-runtime | 0x53db09, 0x53db4a, 0x53db51 | 0x53dbbc, 0x53dc57 |
+| `0x0053dbbc` | accepted | 0x53dc52 | - |
+| `0x0053ddbb` | accepted | 0x53dde9 | - |
+| `0x0053de6f` | accepted | 0x53dea1 | - |
+| `0x0053df39` | accepted | 0x53dfe7 | - |
+| `0x005b45c0` | accepted | 0x5b45e0 | 0x5b45f0, 0x5daa79 |
+| `0x005b4f50` | accepted | 0x5b4f70 | 0x5b4f80, 0x5daa79 |
+| `0x005b4f90` | accepted | 0x5b4fb0 | 0x5b4fc0, 0x5daa79 |
+| `0x005b4fd0` | accepted | 0x5b4ff0 | 0x5b5000, 0x5daa79 |
+| `0x005b52c0` | accepted | 0x5b52e0 | 0x5b52f0, 0x5daa79 |
+| `0x005b5340` | accepted | 0x5b5360 | 0x5b5370, 0x5daa79 |
+| `0x005b5380` | accepted | 0x5b53a0 | 0x5b53b0, 0x5daa79 |
+| `0x005b53c0` | accepted | 0x5b53e0 | 0x5b53f0, 0x5daa79 |
+| `0x005b5400` | accepted | 0x5b5420 | 0x5b5430, 0x5daa79 |
+| `0x005b54c0` | accepted | 0x5b54e0 | 0x5b54f0, 0x5daa79 |
+| `0x005b5500` | accepted | 0x5b5520 | 0x5b5530, 0x5daa79 |
+| `0x005b55c0` | accepted | 0x5b55e0 | 0x5b55f0, 0x5daa79 |
+| `0x005c29e0` | accepted | 0x5c2a00 | 0x5c2a10, 0x5daa79 |
+
+**Fingerprint.** Extents, edges, imports, globals and jump tables were already in
+`dep_fingerprint` (phase 0). Phase 1 adds the starts inside a function's extent with their kind,
+and the remaining summary columns (n_insn, invalid, indirect calls/jumps). So a start that is
+added, excluded or absorbed inside a function marks it changed even before `reextent.py`
+rewrites its extent. The 109 verdicts are recorded on the new fingerprints.
+
+### 6. Export unfrozen
+
+Upstream's snapshot is kept as `progress/ledger-upstream-d71cbd4.txt` (10,557 rows). Changes in
+`progress/` against it:
+- `ledger.txt`: 10,657 rows; 327 new (243 accepted, 11 accepted-runtime, 44 deferred, 29
+  excluded); 227 gone.
+  - 215 of the gone rows are upstream excluded rows this fork has no start for (the 201
+    upstream-only, ruled "leave", plus the absorbed ones).
+  - The other 12 gone rows are rows now in todo, which export omits: 10 deferred and
+    `0x54defe` requeued in earlier sessions, and `0x5bb130` requeued today.
+  - 3 rows changed state, all in earlier sessions.
+- `report.json`: now has `by_region`; the goal is `race`; accepted bytes went from 547,434 to
+  559,656.
+- `symbols.txt`: 8 provisional names added.
+
+### 7. Library signatures (report only)
+
+Ghidra's bundled Function ID databases (`vs2012`..`vs2019`, `vsOlder`, x86 and x64) matched **46
+functions**. 45 are VC runtime functions in R6 (`__ftol`, `_malloc`, `_strncpy`, `__alldiv`,
+`__setjmp3`, ...), and one is the compiler helper `vector constructor iterator` at `0x55fbba`
+(R3). All 43 of them that are ledger rows are already excluded; 3 are pieces Ghidra split that
+have no ledger row. **Nothing matched zlib, libpng or D3DX8**: Ghidra ships databases only for MSVC
+runtimes, and none for VC6.
+
+Building GP4-specific databases would need:
+- the exact static libraries: VC++ 6.0 `LIBC.LIB`/`LIBCMT.LIB` (GP4 links with linker 6.0) and
+  the DirectX 8 SDK `d3dx8.lib`;
+- zlib and libpng 1.0.5, compiled with VC6 at GP4's flags;
+- each library's objects imported into a Ghidra project and analysed, then `CreateMultipleLibraries`
+  or the Function ID plugin's "Populate FidDb" with `common_symbols_win32.txt`.
+
+The SDK libraries are not redistributable, so the `.fidbf` files would stay local under
+`toolchain/`. No exclusion was changed.
+
+### 8. Laptop requests
+
+Answered in the `## Desktop answers` section of `docs/laptop/REQUESTS.md`:
+- the fall-through 14;
+- the no-return proof;
+- the read-only ledger for `asm|xref|find|status` (`gp4re/db.py`, `tests/test_db_readonly.py`),
+  and an answer to the hash question;
+- the HANDOFF fence rule;
+- `0x5bb130`: requeued, because d01's v3 is not on the desktop;
+- the 2 static-initializer comments, which wait for the next accept.
+
+### 9. Acceptance check
+
+| Check | Result |
+|---|---|
+| Report re-run leaves no row without a ruling | 3,580 rows, 0 unruled (an empty ruling now counts as unruled) |
+| `python -m unittest discover -s tests` | 185 tests OK (1 skipped), on the final tree (including `tests/test_db_readonly.py`) |
+| Every re-verified function reported | 109, section 5 (27 new failures listed) |
+| Export has run | yes, section 6 |
+| A todo packet shows Ghidra pseudocode | `work show 0x5b4bd6`; all 2,199 todo have it |
+
+Not done, by instruction: no scheduled task added (the nightly Ghidra re-export and full regress
+need the owner's yes), no worker wave.

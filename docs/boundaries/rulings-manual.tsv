@@ -1,0 +1,4 @@
+category	addr	related	ruling	reason
+inside	0x00539a53		data 0x00539a13	inline string "Write string?" (57 72 69 74 65...00) that 0x00539a13 jumps over (jmp 0x539a61 at 0x539a51) and loads with mov esi,0x539a53 at 0x539a62; not code
+inside	0x00539a71		data 0x00539a13	inline string "Unknown menu type" that 0x00539a13 jumps over (jmp 0x539a83 at 0x539a6f) and loads with mov esi,0x539a71 at 0x539a84; not code
+inside	0x0054524f		data 0x005451f4	mid-instruction inside call 0x546293 at 0x0054524b of 0x005451f4 (straight-line code); only data pointers (scan dptr=3) name it, no call, jump or edge

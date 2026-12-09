@@ -30,7 +30,12 @@ it where one piece of work helps hundreds of functions.
 | this file | `progress/`, `docs/HANDOFF.md`, `docs/WORKLOAD.md`, `docs/OPTIMISATION-PLAN.md`, `docs/SESSION-*.md` |
 
 - After task L0 the laptop's ledger is frozen: no `work claim`, `try`, `accept`, `defer`, `name`,
-  `requeue`, `exclude`, `goal` or analysis repairs. Read-only queries are fine.
+  `requeue`, `exclude`, `goal` or analysis repairs. Read-only queries are fine, and "read-only"
+  means only two routes: (a) the frozen backup `state/backups/gp4re.20261208-laptop-frozen.sqlite`
+  opened from Python with `?immutable=1` (or `?mode=ro`), or (b) `gp4re asm|xref|find|status` run
+  through `tools/laptop_ro.py`, which works on a throwaway copy of the frozen backup.
+  **`state/gp4re.sqlite` is never opened**, not even for reading: every `gp4re` command runs schema
+  DDL on open (owner ruling 2026-12-09).
 - Never run `gp4re export`, `/gp4-lead` or worker agents.
 - Reading GP4.exe and the repo is fine (Python, capstone, pefile, `gp4re asm`, `gp4re xref`).
 - Git: branches `checkpoint/laptop-<topic>-<nn>`, pull requests into `main`, never push to `main`,
@@ -91,16 +96,17 @@ and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
 
 ## Status (laptop, updated 2026-12-09, session 7)
 
-- [ ] **Session 7 stopped at the start check** (2026-12-09): the live ledger's hash changed to
-  `698c365f...` because a read command created the empty `regress_fp` table (data identical).
-  Waiting for the owner's choice; see `docs/laptop/SESSION-2026-12-09-3.md`.
-
 - [x] **L0** done 2026-12-08, PR #15. The baseline is method (a), the backup
   `state/backups/gp4re.20261207-191516.split-baseline.sqlite`: the desktop copy, taken before
   session 1's first write at 19:26:36, cross-checked against events and attempts. The export has
-  255 rows (`docs/laptop/r5-ledger.jsonl`). The ledger is frozen: sha256
-  `fde2dcaf177f25d8103063eeaaaab0e5a5a1d8713ef79d7b74aa07fffe00ff40`, read-only copy at
-  `state/backups/gp4re.20261208-laptop-frozen.sqlite`. The MSVC/Wine toolchain is retired but not
+  255 rows (`docs/laptop/r5-ledger.jsonl`). Two hashes guard it:
+  the **frozen copy** `state/backups/gp4re.20261208-laptop-frozen.sqlite`, sha256
+  `fde2dcaf177f25d8103063eeaaaab0e5a5a1d8713ef79d7b74aa07fffe00ff40`, is the laptop's only read
+  source (stop if it differs); the **live file** `state/gp4re.sqlite` is the reference, sha256
+  `698c365f77af34389928fb770d4ec490393874c596d2f57bba4a13fba83a68e1`, accepted 2026-12-09
+  (schema-only change: an empty `regress_fp` table created by a laptop read command; data
+  identical, `docs/laptop/SESSION-2026-12-09-3.md`). Check both with `sha256sum` only; the live
+  file is never opened. The MSVC/Wine toolchain is retired but not
   removed (about 5.5 GB: `~/opt/msvc` 4.2 GB, `~/.wine` 1.3 GB).
 - [~] **L1** shared types. 2026-12-09 (PR #20): evidence fix, new status `declared`, counts in
   `docs/laptop/SESSION-2026-12-09.md`. CarDynamicData (187 confirmed, 26 probable, 4 partial, 69 provisional)
@@ -131,7 +137,8 @@ and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
 
 ## Never
 
-Write `src/`, `specs/` or `gp4re/`; use the ledger for anything but reads after L0; run workers,
+Write `src/`, `specs/` or `gp4re/`; use the ledger for anything but reads after L0;
+open `state/gp4re.sqlite`; run workers,
 `/gp4-lead` or `gp4re export`; push to `main` or force-push; write inside `Grand-Prix-4/`; wait on
 the desktop; edit or append below `## Desktop answers` in `REQUESTS.md`.
 
