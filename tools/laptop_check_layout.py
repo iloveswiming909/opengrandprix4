@@ -14,7 +14,7 @@ It also requires a status word (confirmed / probable / partial / provisional / d
 offsetof assert for every named member. A `confirmed` member whose evidence is made only of `(decl ...)`
 entries is rejected: a per-file struct declaration is not a use (evidence rule of 2026-12-09). Exit status 1 on any mismatch.
 
-Quoted includes (`#include "SlotTable.h"`) are looked up next to the header, then in
+A derived struct (`struct X : Base {`) starts at sizeof(Base). Quoted includes (`#include "SlotTable.h"`) are looked up next to the header, then in
 include/gp4/types/proposed/ and include/, and checked first so their structs are known types.
 
     python tools/laptop_check_layout.py [header.h ...]
@@ -50,11 +50,16 @@ def check(path: pathlib.Path, known: dict[str, tuple[int, int]]):
             packed = True
         elif re.match(r"\s*#pragma\s+pack\(\s*pop\s*\)", ln):
             packed = False
-        m = re.match(r"\s*struct\s+(\w+)\s*\{", ln)
+        m = re.match(r"\s*struct\s+(\w+)\s*(?::\s*(?:public\s+)?(\w+)\s*)?\{", ln)
         if not m:
             i += 1
             continue
         name, off, align, members = m.group(1), 0, 1, []
+        if m.group(2):  # single base class: its members come first (owner answer 2026-12-09 (3))
+            if m.group(2) not in known:
+                errs.append(f"{path.name}:{i + 1}: unknown base class {m.group(2)}")
+            else:
+                off, align = known[m.group(2)]
         size_ann = None
         for back in range(i - 1, max(-1, i - 4), -1):
             sm = re.match(r"\s*//\s*SIZE\s+(0x[0-9a-fA-F]+)", lines[back])
