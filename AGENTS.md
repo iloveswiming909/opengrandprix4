@@ -31,9 +31,9 @@ in-game hook), then the rest.
 | `src/gp4/runtime/` | registry bounds, `gp4_call_regs`, freestanding CRT shims | lead |
 | `include/gp4/` | `gp4.h` conventions, `x87.h` bit-exact primitives, `types/` recovered layouts | lead |
 | `specs/layouts/` | emulator input layouts for pointer arguments | lead |
-| `build/scratch/<addr>/vK.cpp` | worker candidates | workers |
+| `build/scratch/<addr>/cand.cpp` | worker candidate (`work try` archives each try as `vN.cpp`) | workers |
 | `hook/` | in-game harness (`dinput8.dll` proxy) | lead |
-| `prompts/worker.md`, `prompts/lead.md` | the two protocols | lead |
+| `.claude/agents/gp4-worker.md` + `prompts/modules/`, `prompts/lead.md` | the worker protocol (core + topic modules), the lead playbook | lead |
 | `progress/` | committed snapshots: `regions.json`, `report.json`, `symbols.txt`, `ledger.txt` | `gp4re export` |
 | `runtime/GP4/` | a COPY of the game for in-game testing | `gp4re runtime` |
 | `docs/` | `STRATEGY.md` (why it is built this way), `RESEARCH.md` (the field, with sources) | humans |
@@ -43,12 +43,13 @@ in-game hook), then the rest.
 - **Lead** (one session, `/gp4-lead`, playbook `prompts/lead.md`): scopes goals,
   launches `gp4-worker` sub-agents in size bands, sweeps, settles names and
   layouts between batches, audits, exports, commits checkpoints.
-- **Worker** (`.claude/agents/gp4-worker.md`, protocol `prompts/worker.md`):
-  claim -> show -> write `build/scratch/<addr>/vK.cpp` -> `try && accept` | `defer`.
+- **Worker** (`.claude/agents/gp4-worker.md`: the protocol core; `work show` appends the
+  `prompts/modules/*.md` a function needs): claim -> show -> write
+  `build/scratch/<addr>/cand.cpp` -> `try --accept` | `defer`.
   Fenced by `tools/hooks/guard.py` to `build/scratch/`.
 - **Twin script** (`tools/twin_retry.py`, run by the lead): tries an accepted twin's
   source, addresses rewritten, before any model is spent on a function.
-- **Model tiers** (fork, `docs/WORKLOAD.md`): twin script, then haiku, sonnet, opus;
+- **Model tiers** (fork, `docs/WORKLOAD.md`): twin script, then sonnet, opus (no Haiku: both trials, `docs/WORKLOAD.md`);
   a function moves up one tier only after failing its cap. The lead runs on opus and
   reads only JSON summaries and sweeps. Checkpoints go to `checkpoint/*` branches and
   reach `main` through pull requests.
@@ -58,8 +59,8 @@ in-game hook), then the rest.
 ```
 python -m gp4re work claim --count 2 --max-size 48 --context   # atomic, leased 2h
 python -m gp4re work show 0x00401d80                           # context packet
-python -m gp4re work probe 0x00401d80 build/scratch/00401d80/v1.cpp        # original only: are the cases valid?
-python -m gp4re work try 0x00401d80 build/scratch/00401d80/v1.cpp --accept  # verify; commit a pass
+python -m gp4re work probe 0x00401d80 build/scratch/00401d80/cand.cpp        # original only: are the cases valid?
+python -m gp4re work try 0x00401d80 build/scratch/00401d80/cand.cpp --accept  # archive as vN.cpp, verify, commit a pass
 python -m gp4re work defer 0x00401da2 "needs body layout" --needs "layout of the edx block"
 ```
 

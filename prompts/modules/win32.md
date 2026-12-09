@@ -1,0 +1,35 @@
+# Module: Win32 imports in the emulator
+
+Added when the function calls Win32 (or Bink) imports.
+
+- Call through `GP4_IAT(fn_type, <slot from the packet>)(args)`; no `<windows.h>`.
+- Modelled (gp4re/stubs.py): GetProcessHeap, HeapAlloc/HeapFree/HeapReAlloc/HeapSize,
+  OutputDebugStringA, GetTickCount, timeGetTime, QueryPerformanceCounter/Frequency, Sleep,
+  GlobalAlloc (fixed)/GlobalFree/GlobalHandle/GlobalMemoryStatus, GetLocalTime/GetSystemTime, a
+  seeded fake file system (CreateFileA, ReadFile, WriteFile, SetFilePointer, GetFileSize,
+  CloseHandle, FindFirstFileA/FindNextFileA/FindClose, DeleteFileA, GetFileAttributesA,
+  CreateDirectoryA, Set/GetCurrentDirectoryA), MapVirtualKeyA, MessageBoxA/MessageBoxExA,
+  PostMessageA, SelectObject/SetTextColor/SetBkColor/GetTextExtentPoint32A, GetKeyNameTextA,
+  LoadCursorA/SetCursor/ShowCursor, GetLogicalDrives/GetDriveTypeA. For these there is no skip:
+  the original's and your call sequence and arguments must match exactly (strings and written
+  file data by content). File handles 0x3000..0x3ffc the run did not open are files a caller
+  opened earlier (seeded size/contents): give handle globals such values.
+- The oracle runs the CRT's `_cfltcvt_init` (0x5da8f7) before every case: sprintf %f/%g/%e work.
+  Callers of the sprintf at 0x005db088 as `(buf, fmt, arg)` take the buffer as a stack argument:
+  `ptr[0x100]:bytes`, not `i32`.
+- Not modelled (PeekMessageA/GetMessageA/DispatchMessageA, others): a case reaching one ends
+  "external". Add `; emu=skip:win32 <Api>` (several: `EndPage+PeekMessageA`; Bink and other
+  decorated imports by their decorated name, e.g. `_BinkGoto@12`). Each must be an import the
+  original's call graph reaches. A skip still compares up to 64 cases: a mismatch or hidden input
+  on a case that never reaches the API FAILS; only cases that stop AT the API are left to the
+  in-game check (accepted-runtime). If the original faults or times out on any probe case, the
+  try fails: fix the input domain. Never pin inputs just to route every case into the API.
+- CRT fread wrappers (0x005dc5a9-style) need a FILE-like record per handle, e.g.
+  `gfields={0x00b476f8*8/4:ptr[0x60]:{0:ptr[0x40]:bytes, 4:i32{=0,2,8}, 8:ptr[0x40]:bytes,
+  0xc:u32{=0x1,0x9}, 0x10:i32{=0,1,2}, 0x18:i32{=0x1000}, 0x20:nptr[0x20]:bytes}};
+  emu=skip:win32 EnterCriticalSection+LeaveCriticalSection`.
+- Front-end (R3) callers of the message box 0x53c8c8 reach full T1 without a skip: gfields
+  `0x00a562e9:u8{=0}` plus a text table (`layout=script_all_00835846`, or
+  `0x00835846*0x400/4:ptr[64]:layout=msgtxt_00536920`) and
+  `0x00b2cefc:u32{=0,1}, 0x00b2cf04:u32{=0,0x1234}` (accepted 0x5356ef, 0x533730).
+- The oracle initialises the CRT onexit table itself: do not put 0xb47e70/0xb47e74 in gfields.

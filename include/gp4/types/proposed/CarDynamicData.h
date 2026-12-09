@@ -7,6 +7,7 @@
 //                 (array/pointer global, car+0x1c/+0x1b8, or a caller: docs/types/traced-bases.tsv)
 //   probable    = accessed with this width, but only through bases the worker named car/seg/segment
 //   partial     = only part of the field is accessed in accepted code (see conflicts.md)
+//   declared    = declared at this offset by a per-file struct in accepted code, never used
 //   provisional = GP4PP only
 // Evidence groups: g:0x0066fef0, name:R1:car, name:R3:car, g:0x00679d30; per-file structs /Unknown_0066fef0|_Car$/
 // Owner rulings: docs/types/rulings.json
@@ -22,25 +23,25 @@ struct TrackSector;
 #pragma pack(push, 1)
 // SIZE 0x41c  (array stride: 0x00408359 and 0x00445267 step the 0x0066fef0 array by 0x41c)
 struct CarDynamicData {
-    int32_t posX;  // 0x000 confirmed: 0x00418afe (r), 0x00418d9a (r), 0x0041cde4 (r) +6 | also as uint16_t@+0x0: 0x0052566e (r) | GP4PP; per-file Unknown_00402db6_Car.Unknown00 in 92 file(s)
-    int32_t posY;  // 0x004 confirmed: 0x00418afe (r), 0x00418d9a (r), 0x0041cde4 (r) +6 | also as int16_t@+0x2: 0x0052659d (r) | GP4PP; per-file Unknown_00424a21_Car.Unknown04 in 4 file(s)
+    int32_t posX;  // 0x000 confirmed: 0x00418afe (r), 0x00418d9a (r), 0x0041cde4 (r) +7 | also as uint16_t@+0x0, uint8_t[0x62]@+0x0: 0x0043190d (r), 0x0052566e (r) | GP4PP; per-file Unknown_00402db6_Car.Unknown00 in 92 file(s)
+    int32_t posY;  // 0x004 confirmed: 0x00418afe (r), 0x00418d9a (r), 0x0041cde4 (r) +7 | also as int16_t@+0x2: 0x0052659d (r) | GP4PP; per-file Unknown_00424a21_Car.Unknown04 in 4 file(s)
     int32_t posZ;  // 0x008 confirmed: 0x004094e3 (w), 0x00418afe (r), 0x00418d9a (r) +2 | GP4PP; per-file Unknown_00424a21_Car.Unknown08 in 4 file(s)
-    int32_t angleZ;  // 0x00c confirmed: 0x004198c7 (w), 0x0041cde4 (r), 0x00424eea (r) +1 | also as uint16_t@+0x2: 0x004094e3 (w), 0x0040f6d0 (rw), 0x0041416e (r) +12 | GP4PP; per-file Unknown_00424a21_Car.Unknown0C in 2 file(s)
+    int32_t angleZ;  // 0x00c confirmed: 0x004198c7 (w), 0x0041cde4 (r), 0x00424eea (r) +1 | also as int16_t@+0x2, uint16_t@+0x2: 0x00402db6 (r), 0x004094e3 (w), 0x0040f6d0 (rw) +20 | GP4PP; per-file Unknown_00424a21_Car.Unknown0C in 2 file(s)
     int32_t angleX;  // 0x010 confirmed: 0x00424eea (r) | also as uint16_t@+0x2: 0x004094e3 (w) | GP4PP; per-file Unknown_00402db6_Car.Unknown10 in 9 file(s)
-    int32_t angleY;  // 0x014 confirmed: 0x00424eea (r) | also as uint16_t@+0x2: 0x004094e3 (w) | GP4PP; per-file Unknown_00424a21_Car.Unknown14 in 1 file(s)
-    uint16_t speedAngleZ;  // 0x018 confirmed: 0x004094e3 (w), 0x0040f6d0 (rw), 0x00418afe (r) +3 | GP4PP; per-file Unknown_00424a21_Car.Unknown18 in 5 file(s)
+    int32_t angleY;  // 0x014 confirmed: 0x00424eea (r) | also as int16_t@+0x2, uint16_t@+0x2: 0x004094e3 (w), 0x0043aed0 (r) | GP4PP; per-file Unknown_00424a21_Car.Unknown14 in 1 file(s)
+    uint16_t speedAngleZ;  // 0x018 confirmed: 0x004094e3 (w), 0x0040f6d0 (rw), 0x00418afe (r) +6 | GP4PP; per-file Unknown_00424a21_Car.Unknown18 in 5 file(s)
     uint8_t pad_01a[0x2];  // unknown
-    TrackSector* pSeg;  // 0x01c confirmed: 0x00405e6e (w), 0x004094e3 (w), 0x0040b186 (rw) +27 | GP4PP; per-file Unknown_00405efa_Car.Segment1C in 17 file(s)
-    uint32_t timeLastSplit1;  // 0x020 confirmed: 0x00516686 (r) | GP4PP; per-file Unknown_00405efa_Car.Unknown20 in 17 file(s)
-    uint32_t timeLastSplit2;  // 0x024 confirmed: 0x005166c5 (r) | GP4PP; per-file Unknown_00408c3e_Car.Unknown24 in 2 file(s)
-    uint32_t timeLast;  // 0x028 confirmed: 0x0040f1d1 (w), 0x005164f1 (r), 0x00516792 (r) | GP4PP; per-file Unknown_00408c3e_Car.Unknown28 in 3 file(s)
-    uint32_t timeBestSplit1;  // 0x02c provisional | GP4PP; per-file Unknown_00408c3e_Car.Unknown2C in 4 file(s)
-    uint32_t timeBestSplit2;  // 0x030 provisional | GP4PP; per-file Unknown_00408c3e_Car.Unknown30 in 4 file(s)
-    uint32_t timeBest;  // 0x034 provisional | GP4PP; per-file Unknown_00408c3e_Car.Unknown34 in 4 file(s)
-    uint32_t timePrevBest;  // 0x038 provisional | GP4PP; per-file Unknown_00408c3e_Car.Unknown38 in 4 file(s)
-    int32_t steer;  // 0x03c confirmed: 0x004193fa (rrww) | GP4PP (after Steering Help); per-file Unknown_0040efa2_Car.Unknown3C in 2 file(s)
-    uint32_t missingCarParts;  // 0x040 confirmed: 0x00414cc2 (r), 0x00424cf5 (r), 0x004349dc (r) +3 | GP4PP; GP4PP type CarPartsFlags; per-file Unknown_00432933_Car.Unknown40 in 3 file(s)
-    uint32_t prevMissingCarParts;  // 0x044 confirmed: 0x004379a0 (r) | GP4PP (CarPartsFlags?); per-file Unknown_00432933_Car.Unknown44 in 2 file(s)
+    TrackSector* pSeg;  // 0x01c confirmed: 0x00405e6e (w), 0x00405efa (w), 0x004094e3 (w) +36 | GP4PP; per-file Unknown_00405efa_Car.Segment1C in 17 file(s)
+    uint32_t timeLastSplit1;  // 0x020 confirmed: 0x00408c3e (w), 0x0040efa2 (r), 0x00516686 (r) | GP4PP; per-file Unknown_00405efa_Car.Unknown20 in 17 file(s)
+    uint32_t timeLastSplit2;  // 0x024 confirmed: 0x00408c3e (w), 0x0040efa2 (r), 0x005166c5 (r) | GP4PP; per-file Unknown_00408c3e_Car.Unknown24 in 2 file(s)
+    uint32_t timeLast;  // 0x028 confirmed: 0x00408c3e (w), 0x0040ecc4 (w), 0x0040efa2 (w) +3 | GP4PP; per-file Unknown_00408c3e_Car.Unknown28 in 3 file(s)
+    uint32_t timeBestSplit1;  // 0x02c confirmed: 0x00408c3e (w), 0x0040ecc4 (w), 0x0040efa2 (w) +1 | GP4PP; per-file Unknown_00408c3e_Car.Unknown2C in 4 file(s)
+    uint32_t timeBestSplit2;  // 0x030 confirmed: 0x00408c3e (w), 0x0040ecc4 (w), 0x0040efa2 (w) +1 | GP4PP; per-file Unknown_00408c3e_Car.Unknown30 in 4 file(s)
+    uint32_t timeBest;  // 0x034 confirmed: 0x00408c3e (w), 0x0040ecc4 (w), 0x0040efa2 (rw) +1 | GP4PP; per-file Unknown_00408c3e_Car.Unknown34 in 4 file(s)
+    uint32_t timePrevBest;  // 0x038 confirmed: 0x0040efa2 (w) | GP4PP; per-file Unknown_00408c3e_Car.Unknown38 in 4 file(s)
+    int32_t steer;  // 0x03c confirmed: 0x004193fa (rrww), 0x00428fd3 (w) | GP4PP (after Steering Help); per-file Unknown_0040efa2_Car.Unknown3C in 2 file(s)
+    uint32_t missingCarParts;  // 0x040 confirmed: 0x00414cc2 (r), 0x00421ca5 (r), 0x00424cf5 (r) +5 | GP4PP; GP4PP type CarPartsFlags; per-file Unknown_00432933_Car.Unknown40 in 3 file(s)
+    uint32_t prevMissingCarParts;  // 0x044 confirmed: 0x00432933 (w), 0x004379a0 (r) | GP4PP (CarPartsFlags?); per-file Unknown_00432933_Car.Unknown44 in 2 file(s)
     uint32_t unk_048;  // 0x048 probable: base only named by its worker: 0x00424462 (r), 0x00424814 (r) | GP4PP placeholder (related to impact of damage); per-file Unknown_00432933_Car.Unknown48 in 1 file(s)
     uint32_t timerLeds;  // 0x04c probable: base only named by its worker: 0x00514584 (w) | GP4PP
     uint32_t timer_0x050;  // 0x050 confirmed: 0x0041e500 (rw) | GP4PP
@@ -49,130 +50,129 @@ struct CarDynamicData {
     uint16_t massCentroidY;  // 0x05a confirmed: 0x004094e3 (w), 0x00444419 (w) | renamed (owner ruling 2026-12-08): mass-model centroid, written by 0x00444419 from 0x0062a068 and by 0x004094e3 (defaults from 0x00601360); GP4PP: extCameraPosZ (GP4PP orders X/Z/Y); no accepted reader through a car base
     uint16_t massCentroidZ;  // 0x05c confirmed: 0x004094e3 (w), 0x00444419 (w) | renamed (owner ruling 2026-12-08): mass-model centroid, written by 0x00444419 from 0x0062a06c and by 0x004094e3 (defaults from 0x00601364); GP4PP: extCameraPosY; no accepted reader through a car base
     uint16_t forceFeedback;  // 0x05e provisional | GP4PP
-    uint16_t fuelLaps;  // 0x060 confirmed: 0x00434e7d (w) | GP4PP (64 (0x40) = 1 lap); per-file Unknown_Car.Word60 in 3 file(s)
-    uint16_t engineRPM;  // 0x062 confirmed: 0x00415b00 (r), 0x00418afe (r), 0x00418d9a (r) +2 | GP4PP; per-file Unknown_00408c3e_Car.Unknown62 in 8 file(s)
+    uint16_t fuelLaps;  // 0x060 confirmed: 0x0040eb6b (r), 0x00434e7d (w) | GP4PP (64 (0x40) = 1 lap); per-file Unknown_Car.Word60 in 3 file(s)
+    uint16_t engineRPM;  // 0x062 confirmed: 0x00408c3e (w), 0x004142bb (r), 0x00415b00 (r) +5 | GP4PP; per-file Unknown_00408c3e_Car.Unknown62 in 8 file(s)
     uint16_t carHeight;  // 0x064 confirmed: 0x00432719 (r) | GP4PP; per-file Unknown_00408c3e_Car.Unknown64 in 5 file(s)
-    uint16_t segNrDist_0x066;  // 0x066 confirmed: 0x004094e3 (rw), 0x0040db6c (r), 0x0041cde4 (r) +4 | also as int8_t@+0x1: 0x0043b482 (r) | GP4PP; per-file Unknown_00402db6_Car.Unknown66 in 4 file(s)
-    uint16_t segNr;  // 0x068 confirmed: 0x004094e3 (w), 0x0040db6c (r), 0x00413ea0 (r) +3 | GP4PP; per-file Unknown_00402db6_Car.Unknown68 in 11 file(s)
+    uint16_t segNrDist_0x066;  // 0x066 confirmed: 0x00402db6 (r), 0x004094e3 (rw), 0x0040db6c (r) +6 | also as int8_t@+0x1: 0x0043b482 (r) | GP4PP; per-file Unknown_00402db6_Car.Unknown66 in 4 file(s)
+    uint16_t segNr;  // 0x068 confirmed: 0x004094e3 (w), 0x0040db6c (r), 0x00413ea0 (r) +5 | GP4PP; per-file Unknown_00402db6_Car.Unknown68 in 11 file(s)
     uint16_t steerRaw;  // 0x06a probable: base only named by its worker: 0x00444b59 (w) | GP4PP; per-file Unknown_0066fef0.Unknown6A in 7 file(s)
     uint8_t brakeRaw;  // 0x06c provisional | GP4PP
-    uint8_t clutchRaw;  // 0x06d probable: base only named by its worker: 0x00424462 (r) | GP4PP; per-file Unknown_Car.Value6d in 1 file(s)
+    uint8_t clutchRaw;  // 0x06d confirmed: 0x00443629 (r) | GP4PP; per-file Unknown_Car.Value6d in 1 file(s)
     uint8_t throttleRaw;  // 0x06e probable: base only named by its worker: 0x00424462 (rw) | GP4PP; per-file Unknown_Car.Unknown6e in 1 file(s)
-    uint8_t digitalControl;  // 0x06f confirmed: 0x0041416e (rrw), 0x0041464c (rrw), 0x004147d6 (rrw) +3 | GP4PP; GP4PP type CarDigitalControlFlags; per-file Unknown_00408c3e_Car.Unknown6F in 6 file(s)
-    uint8_t currentLap;  // 0x070 confirmed: 0x00424d65 (r), 0x0043b482 (r) | also as uint32_t@+0x0: 0x00516792 (r) | GP4PP; 0x00516792 reads 0x70..0x73 as one dword: a 4-byte snapshot of currentLap, flags_0x71, currentGear and teamIndex into 0x00a69880 (with timeLast into 0x00a6987c); every other access is per byte, so it stays uint8_t (owner ruling 2026-12-08); per-file Unknown_00408c3e_Car.Unknown70 in 12 file(s)
-    uint8_t flags_0x71;  // 0x071 confirmed: 0x00405f9e (r), 0x0041464c (rrw), 0x00414cc2 (rw) +10 | GP4PP; GP4PP type CarFlags71; per-file Unknown_004035c3_Car.Unknown71 in 19 file(s)
-    uint8_t currentGear;  // 0x072 confirmed: 0x0041416e (w), 0x0041464c (w), 0x0041be61 (r) +1 | GP4PP; per-file Unknown_004035c3_Car.Unknown72 in 18 file(s)
-    uint8_t teamIndex;  // 0x073 confirmed: 0x00433d8d (r), 0x00510aee (r) | GP4PP; per-file Unknown_00415d1c_Car.Unknown73 in 5 file(s)
-    uint8_t split;  // 0x074 provisional | GP4PP; per-file Unknown_00408c3e_Car.Unknown74 in 2 file(s)
-    uint8_t failureWheel;  // 0x075 provisional | GP4PP; per-file Unknown_00408c3e_Car.Unknown75 in 1 file(s)
-    uint8_t unk_076;  // 0x076 probable: base only named by its worker: 0x0043e26c (w) | GP4PP placeholder; per-file Unknown_Car.Flags76 in 1 file(s)
+    uint8_t digitalControl;  // 0x06f confirmed: 0x00408c3e (w), 0x0041416e (rrw), 0x004142bb (rw) +9 | GP4PP; GP4PP type CarDigitalControlFlags; per-file Unknown_00408c3e_Car.Unknown6F in 6 file(s)
+    uint8_t currentLap;  // 0x070 confirmed: 0x004097fd (w), 0x004098fd (w), 0x0040eb6b (r) +5 | also as uint32_t@+0x0: 0x00516792 (r) | GP4PP; 0x00516792 reads 0x70..0x73 as one dword: a 4-byte snapshot of currentLap, flags_0x71, currentGear and teamIndex into 0x00a69880 (with timeLast into 0x00a6987c); every other access is per byte, so it stays uint8_t (owner ruling 2026-12-08); per-file Unknown_00408c3e_Car.Unknown70 in 12 file(s)
+    uint8_t flags_0x71;  // 0x071 confirmed: 0x004035c3 (r), 0x00405f9e (r), 0x00408c3e (w) +23 | GP4PP; GP4PP type CarFlags71; per-file Unknown_004035c3_Car.Unknown71 in 19 file(s)
+    uint8_t currentGear;  // 0x072 confirmed: 0x004097fd (w), 0x004098fd (w), 0x0041416e (w) +5 | GP4PP; per-file Unknown_004035c3_Car.Unknown72 in 18 file(s)
+    uint8_t teamIndex;  // 0x073 confirmed: 0x00433d8d (r), 0x00441792 (r), 0x00510aee (r) | GP4PP; per-file Unknown_00415d1c_Car.Unknown73 in 5 file(s)
+    uint8_t split;  // 0x074 confirmed: 0x00408c3e (w) | GP4PP; per-file Unknown_00408c3e_Car.Unknown74 in 2 file(s)
+    uint8_t failureWheel;  // 0x075 declared | GP4PP; per-file Unknown_00408c3e_Car.Unknown75 in 1 file(s)
+    uint8_t unk_076;  // 0x076 confirmed: 0x00444284 (rw) | GP4PP placeholder; per-file Unknown_Car.Flags76 in 1 file(s)
     uint8_t pad_077[0x1];  // unknown
-    uint8_t drivingAids;  // 0x078 confirmed: 0x004155c7 (r), 0x004157aa (r), 0x0041be61 (r) | GP4PP; GP4PP type CarDrivingAidsFlags; per-file Unknown_00408c3e_Car.Flags78 in 3 file(s)
+    uint8_t drivingAids;  // 0x078 confirmed: 0x00408c3e (rw), 0x004133e8 (r), 0x004155c7 (r) +3 | GP4PP; GP4PP type CarDrivingAidsFlags; per-file Unknown_00408c3e_Car.Flags78 in 3 file(s)
     uint8_t pad_079[0x1];  // unknown
-    uint8_t flags_0x7A;  // 0x07a confirmed: 0x00414cc2 (rrw), 0x004157aa (r), 0x00433709 (r) +4 | GP4PP; GP4PP type CarFlags7A; per-file Unknown_0066fef0.Flags7A in 14 file(s)
-    uint8_t flags_0x7B;  // 0x07b confirmed: 0x00414cc2 (rrw), 0x0041e500 (r), 0x0043283f (rw) | GP4PP; GP4PP type CarEngineFlags; per-file Unknown_0066fef0.Unknown7B in 21 file(s)
-    uint8_t id;  // 0x07c confirmed: 0x00408359 (r), 0x00409b38 (r), 0x0040fb09 (r) +12 | GP4PP (>= 0x80:player); per-file Unknown_00408c3e_Car.CarNumber7C in 29 file(s)
-    uint8_t trackOrderIndex;  // 0x07d confirmed: 0x0043530b (r) | GP4PP; per-file Unknown_0066fef0.Index7D in 18 file(s)
-    uint8_t pad_07e[0x1];  // unknown
-    uint8_t tyreCompoundIndex;  // 0x07f confirmed: 0x0043c7d2 (r), 0x0044126d (rw) | GP4PP; per-file Unknown_00431d1f_Car.Level7F in 9 file(s)
-    uint8_t flagsDamage1;  // 0x080 confirmed: 0x00432719 (r), 0x004379a0 (rw) | GP4PP; GP4PP type CarDamageFlags1; per-file Unknown_00432933_Car.Flags80 in 5 file(s)
-    uint8_t flagsDamage2;  // 0x081 confirmed: 0x0041e500 (rw), 0x004379a0 (rw) | GP4PP; GP4PP type CarDamageFlags2; per-file Unknown_00432933_Car.Flags81 in 2 file(s)
-    uint8_t flagsLeds;  // 0x082 confirmed: 0x0043283f (rw) | GP4PP; GP4PP type CarLedsFlags; per-file Unknown_00432933_Car.Flags82 in 3 file(s)
-    uint8_t flagsRaceFlags;  // 0x083 confirmed: 0x00510eda (rw), 0x00517d80 (r) | GP4PP; GP4PP type CarRaceFlagsFlags; per-file Unknown_00432933_Car.Flags83 in 2 file(s)
-    uint8_t failureType;  // 0x084 confirmed: 0x00514152 (r) | GP4PP (bit 4 (0x10) - engine problem according to Prblanco - unclear); per-file Unknown_00432933_Car.Unknown84 in 4 file(s)
-    uint8_t warning;  // 0x085 provisional | GP4PP; per-file Unknown_004442ef_Car.Unknown85 in 3 file(s)
-    uint8_t flags_0x086;  // 0x086 confirmed: 0x004379a0 (rw) | GP4PP; GP4PP type CarFlags86; per-file Unknown_Car.Flags86 in 3 file(s)
-    uint8_t flags_0x087;  // 0x087 provisional | GP4PP; per-file Unknown_00432933_Car.Flags87 in 4 file(s)
-    uint8_t lcdRenderFlags_0x088;  // 0x088 confirmed: 0x00443d5e (rw) | GP4PP; GP4PP type CarLCDRenderFlags88; per-file Unknown_0040efa2_Car.Flags88 in 5 file(s)
+    uint8_t flags_0x7A;  // 0x07a confirmed: 0x00408c3e (w), 0x004136b1 (r), 0x00414aba (r) +11 | GP4PP; GP4PP type CarFlags7A; per-file Unknown_0066fef0.Flags7A in 14 file(s)
+    uint8_t flags_0x7B;  // 0x07b confirmed: 0x00408c3e (rw), 0x004097fd (rw), 0x004098fd (rw) +9 | GP4PP; GP4PP type CarEngineFlags; per-file Unknown_0066fef0.Unknown7B in 21 file(s)
+    uint8_t id;  // 0x07c confirmed: 0x00408359 (r), 0x00408c3e (r), 0x004097fd (r) +26 | GP4PP (>= 0x80:player); per-file Unknown_00408c3e_Car.CarNumber7C in 29 file(s)
+    uint8_t trackOrderIndex;  // 0x07d confirmed: 0x00418f8f (r), 0x0043530b (r) | GP4PP; per-file Unknown_0066fef0.Index7D in 18 file(s)
+    uint8_t unk_07e;  // 0x07e confirmed: 0x00431fa3 (r), 0x004320f2 (w), 0x00432feb (rw) | GP4PP placeholder; per-file Unknown_0042fe2f_Car.Unknown7E in 4 file(s)
+    uint8_t tyreCompoundIndex;  // 0x07f confirmed: 0x0043c7d2 (r), 0x0044126d (rw), 0x00441304 (r) +2 | GP4PP; per-file Unknown_00431d1f_Car.Level7F in 9 file(s)
+    uint8_t flagsDamage1;  // 0x080 confirmed: 0x00432719 (r), 0x00432933 (rw), 0x004379a0 (rw) | GP4PP; GP4PP type CarDamageFlags1; per-file Unknown_00432933_Car.Flags80 in 5 file(s)
+    uint8_t flagsDamage2;  // 0x081 confirmed: 0x0041e500 (rw), 0x00432933 (rw), 0x004379a0 (rw) | GP4PP; GP4PP type CarDamageFlags2; per-file Unknown_00432933_Car.Flags81 in 2 file(s)
+    uint8_t flagsLeds;  // 0x082 confirmed: 0x0043283f (rw), 0x00432933 (rw), 0x00432a0f (rw) | GP4PP; GP4PP type CarLedsFlags; per-file Unknown_00432933_Car.Flags82 in 3 file(s)
+    uint8_t flagsRaceFlags;  // 0x083 confirmed: 0x00432933 (rw), 0x00510eda (rw), 0x00517d80 (r) | GP4PP; GP4PP type CarRaceFlagsFlags; per-file Unknown_00432933_Car.Flags83 in 2 file(s)
+    uint8_t failureType;  // 0x084 confirmed: 0x004442ef (r), 0x00514152 (r), 0x0051661c (r) +1 | GP4PP (bit 4 (0x10) - engine problem according to Prblanco - unclear); per-file Unknown_00432933_Car.Unknown84 in 4 file(s)
+    uint8_t warning;  // 0x085 declared | GP4PP; per-file Unknown_004442ef_Car.Unknown85 in 3 file(s)
+    uint8_t flags_0x086;  // 0x086 confirmed: 0x004379a0 (rw), 0x00444284 (rw), 0x004442c6 (rw) +1 | GP4PP; GP4PP type CarFlags86; per-file Unknown_Car.Flags86 in 3 file(s)
+    uint8_t flags_0x087;  // 0x087 confirmed: 0x00432933 (rw), 0x004442ef (rw) | GP4PP; per-file Unknown_00432933_Car.Flags87 in 4 file(s)
+    uint8_t lcdRenderFlags_0x088;  // 0x088 confirmed: 0x0040efa2 (rw), 0x00432feb (rw), 0x0043b689 (rw) +1 | GP4PP; GP4PP type CarLCDRenderFlags88; per-file Unknown_0040efa2_Car.Flags88 in 5 file(s)
     uint8_t lcdRenderFlags_0x089;  // 0x089 probable: base only named by its worker: 0x00515187 (rw) | GP4PP; GP4PP type CarLCDRenderFlags89; per-file Unknown_0040efa2_Car.Unknown89 in 3 file(s)
     uint8_t lcdRenderFlags_0x08A;  // 0x08a provisional | GP4PP; GP4PP type CarLCDRenderFlags8A
-    uint8_t lcdRenderFlags_0x08B;  // 0x08b confirmed: 0x0043283f (rw), 0x00516750 (r) | GP4PP; GP4PP type CarLCDRenderFlags8B; per-file Unknown_00432a0f_Car.Flags8B in 3 file(s)
+    uint8_t lcdRenderFlags_0x08B;  // 0x08b confirmed: 0x0040eb6b (rw), 0x0043283f (rw), 0x00432a0f (rw) +2 | GP4PP; GP4PP type CarLCDRenderFlags8B; per-file Unknown_00432a0f_Car.Flags8B in 3 file(s)
     uint8_t pad_08c[0x1];  // unknown
-    uint8_t pitFlags;  // 0x08d confirmed: 0x00405e6e (rw), 0x00414cc2 (r), 0x004155c7 (r) +12 | GP4PP; GP4PP type CarPitFlags; per-file Unknown_00405efa_Car.Flags8D in 26 file(s)
+    uint8_t pitFlags;  // 0x08d confirmed: 0x00405e6e (rw), 0x00405efa (rw), 0x00408c3e (rw) +32 | GP4PP; GP4PP type CarPitFlags; per-file Unknown_00405efa_Car.Flags8D in 26 file(s)
     uint8_t pad_08e[0x1];  // unknown
-    uint8_t unk_08f;  // 0x08f probable: base only named by its worker: 0x0043e26c (rw) | GP4PP placeholder; per-file Unknown_0043190d_Car.Flags8F in 2 file(s)
-    uint16_t segPosX;  // 0x090 confirmed: 0x00405e6e (rw), 0x004094e3 (rw), 0x0041416e (r) +12 | GP4PP; per-file Unknown_00402db6_Car.Unknown90 in 22 file(s)
+    uint8_t unk_08f;  // 0x08f confirmed: 0x004442ef (rw) | GP4PP placeholder; per-file Unknown_0043190d_Car.Flags8F in 2 file(s)
+    uint16_t segPosX;  // 0x090 confirmed: 0x00402db6 (r), 0x00405e6e (rw), 0x00405efa (rw) +28 | GP4PP; per-file Unknown_00402db6_Car.Unknown90 in 22 file(s)
     uint16_t segPosY;  // 0x092 confirmed: 0x004094e3 (rw), 0x00427140 (rw) | GP4PP; per-file Unknown_00402db6_Car.Unknown92 in 21 file(s)
-    uint16_t unk_094;  // 0x094 confirmed: 0x004094e3 (w), 0x0041ee1f (r), 0x00428a53 (r) +1 | GP4PP placeholder; per-file Unknown_004136b1_Car.Unknown94 in 8 file(s)
+    uint16_t unk_094;  // 0x094 confirmed: 0x004094e3 (w), 0x004136b1 (r), 0x0041ee1f (r) +5 | GP4PP placeholder; per-file Unknown_004136b1_Car.Unknown94 in 8 file(s)
     uint16_t segDist;  // 0x096 confirmed: 0x004094e3 (rw), 0x00427140 (w) | GP4PP; per-file Unknown_004136b1_Car.Unknown96 in 8 file(s)
-    int32_t speed;  // 0x098 confirmed: 0x004054e6 (r), 0x00418afe (r), 0x00418d9a (r) +4 | also as int16_t@+0x2, uint16_t@+0x2: 0x00413ea0 (r), 0x0041416e (r), 0x0041464c (r) +15 | GP4PP (0x400000 = 1ft/s - truncated to short (0x9a) for some operations- 0x40 (64) = 1 ft/s); per-file Unknown_00427396_Car.Unknown98 in 3 file(s)
-    uint8_t pitLaneState;  // 0x09c confirmed: 0x00405e6e (rw), 0x004155c7 (r), 0x004266dc (rw) +2 | also as uint16_t@+0x0: 0x0043e26c (rw) | GP4PP (used for pit limiter); GP4PP type CarPitLaneState; per-file Unknown_00405efa_Car.Flags9C in 31 file(s)
-    uint8_t unk_09d;  // 0x09d confirmed: 0x004155c7 (r), 0x004266dc (rw), 0x00428efb (rrw) | GP4PP placeholder; per-file Unknown_00405efa_Car.Unknown9D in 21 file(s)
-    uint8_t failureLapNr;  // 0x09e provisional | GP4PP (lap at which car failure will happen); per-file Unknown_00428fd3_Car.Unknown9E in 1 file(s)
+    int32_t speed;  // 0x098 confirmed: 0x004054e6 (r), 0x00418afe (r), 0x00418d9a (r) +5 | also as int16_t@+0x2, uint16_t@+0x2: 0x00412d5d (r), 0x004133e8 (r), 0x004136b1 (r) +31 | GP4PP (0x400000 = 1ft/s - truncated to short (0x9a) for some operations- 0x40 (64) = 1 ft/s); per-file Unknown_00427396_Car.Unknown98 in 3 file(s)
+    uint16_t pitLaneState;  // 0x09c probable: base only named by its worker: 0x0043e26c (rw) | also as uint8_t@+0x0, uint8_t@+0x1: 0x00405e6e (rw), 0x00405efa (rw), 0x004136b1 (r) +26 | GP4PP (used for pit limiter); widened (owner ruling 2026-12-09, as with the other straddles); GP4PP: 1 byte, type CarPitLaneState; 0x0043e26c reads and writes it as uint16_t; status from the evidence (tracer); per-file Unknown_00405efa_Car.Flags9C in 31 file(s)
+    uint8_t failureLapNr;  // 0x09e declared | GP4PP (lap at which car failure will happen); per-file Unknown_00428fd3_Car.Unknown9E in 1 file(s)
     uint8_t failureSeg;  // 0x09f provisional | GP4PP (segment / 8 at which car failure will happen)
-    uint16_t unk_0a0;  // 0x0a0 confirmed: 0x0044109d (w) | GP4PP placeholder; per-file Unknown_00408c3e_Car.UnknownA0 in 1 file(s)
-    uint16_t unk_0a2;  // 0x0a2 confirmed: 0x00404f99 (r), 0x00417b84 (r), 0x00425cb3 (rw) | GP4PP placeholder; per-file Unknown_00408c3e_Car.UnknownA2 in 2 file(s)
+    uint16_t unk_0a0;  // 0x0a0 confirmed: 0x00408c3e (w), 0x0044109d (w) | GP4PP placeholder; per-file Unknown_00408c3e_Car.UnknownA0 in 1 file(s)
+    uint16_t unk_0a2;  // 0x0a2 confirmed: 0x00404f99 (r), 0x004142bb (r), 0x00417b84 (r) +1 | GP4PP placeholder; per-file Unknown_00408c3e_Car.UnknownA2 in 2 file(s)
     int32_t speedX;  // 0x0a4 confirmed: 0x00414cc2 (w), 0x00424eea (r), 0x00433709 (rw) | also as uint16_t@+0x2: 0x00437a74 (rw) | GP4PP; per-file Unknown_004142bb_Car.UnknownA4 in 2 file(s)
     int32_t speedY;  // 0x0a8 confirmed: 0x00414cc2 (w), 0x00424eea (r), 0x00433709 (rw) | also as uint16_t@+0x2: 0x00437a74 (rw) | GP4PP; per-file Unknown_00418942_Car.UnknownA8 in 1 file(s)
-    int32_t unk_0ac;  // 0x0ac confirmed: 0x0040f6d0 (w), 0x00418756 (r), 0x00424eea (r) +3 | GP4PP placeholder; per-file Unknown_004142bb_Car.UnknownAC in 4 file(s)
-    uint16_t unk_0b0;  // 0x0b0 confirmed: 0x00405e6e (w), 0x004094e3 (w), 0x0041416e (r) +4 | GP4PP placeholder; per-file Unknown_00402db6_Car.UnknownB0 in 10 file(s)
+    int32_t unk_0ac;  // 0x0ac confirmed: 0x0040f6d0 (w), 0x004142bb (r), 0x00418756 (r) +6 | GP4PP placeholder; per-file Unknown_004142bb_Car.UnknownAC in 4 file(s)
+    uint16_t unk_0b0;  // 0x0b0 confirmed: 0x00402db6 (r), 0x00405e6e (w), 0x00405efa (w) +11 | GP4PP placeholder; per-file Unknown_00402db6_Car.UnknownB0 in 10 file(s)
     uint16_t weight;  // 0x0b2 confirmed: 0x00404f99 (r), 0x0044109d (w), 0x00444419 (rw) | GP4PP (unit = lbs, 502.0 + fuel); per-file Unknown_00402db6_Car.UnknownB2 in 9 file(s)
-    uint16_t steerAfterSH;  // 0x0b4 confirmed: 0x0041416e (w), 0x0042882e (r), 0x00428a53 (r) +1 | GP4PP (after Steering Help - copied into offset 0x3C (steer) ?); per-file Unknown_004136b1_Car.UnknownB4 in 2 file(s)
+    uint16_t steerAfterSH;  // 0x0b4 confirmed: 0x004136b1 (rw), 0x0041416e (w), 0x0042882e (r) +3 | GP4PP (after Steering Help - copied into offset 0x3C (steer) ?); per-file Unknown_004136b1_Car.UnknownB4 in 2 file(s)
     uint16_t unk_0b6;  // 0x0b6 confirmed: 0x0042595c (r) | GP4PP placeholder; per-file Unknown_004136b1_Car.UnknownB6 in 2 file(s)
     uint16_t unk_0b8;  // 0x0b8 confirmed: 0x00404f99 (r), 0x0040fbf3 (w) | GP4PP placeholder
     uint16_t unk_0ba;  // 0x0ba confirmed: 0x00404f99 (r), 0x00434e7d (r) | GP4PP placeholder
     uint32_t unk_0bc;  // 0x0bc confirmed: 0x004265a9 (r), 0x004266dc (w) | also as uint16_t@+0x0, uint16_t@+0x2: 0x004266dc (w) | GP4PP placeholder
-    uint32_t timeAbsLast;  // 0x0c0 confirmed: 0x0040f1d1 (w), 0x0044334d (r) | GP4PP; per-file Unknown_00408c3e_Car.UnknownC0 in 2 file(s)
+    uint32_t timeAbsLast;  // 0x0c0 confirmed: 0x00408c3e (w), 0x0040efa2 (rw), 0x0040f1d1 (w) +1 | GP4PP; per-file Unknown_00408c3e_Car.UnknownC0 in 2 file(s)
     uint16_t dragRelated_0x0C4;  // 0x0c4 confirmed: 0x0040fbf3 (w), 0x004284e1 (r) | GP4PP (might be drag related according to Prblanco - unclear); per-file Unknown_00408c3e_Car.UnknownC4 in 2 file(s)
-    uint8_t pad_0c6[0x2];  // unknown
+    uint16_t unk_0c6;  // 0x0c6 partial: also as uint8_t@+0x0: 0x0042dfd2 (r) | GP4PP placeholder; per-file Unknown_Car.UnknownC6 in 1 file(s)
     uint16_t unk_0c8;  // 0x0c8 confirmed: 0x0042ecbf (r) | GP4PP placeholder; per-file Unknown_00430449_Car.UnknownC8 in 1 file(s)
-    uint16_t unk_0ca;  // 0x0ca probable: base only named by its worker: 0x00430ddd (w) | also as uint8_t@+0x0, uint8_t@+0x1: 0x0041e500 (rw), 0x0042ecbf (rw), 0x0042f16d (rw) +1 | GP4PP placeholder; per-file Unknown_00408c3e_Car.UnknownCA in 7 file(s)
-    uint8_t flags_0x0CC;  // 0x0cc confirmed: 0x00414146 (r), 0x00414cc2 (r), 0x0041d645 (rw) +4 | GP4PP; per-file Unknown_00408c3e_Car.FlagsCC in 9 file(s)
-    uint8_t flags_0x0CD;  // 0x0cd confirmed: 0x00411247 (rw), 0x00411295 (rw), 0x0041b3d9 (r) +2 | GP4PP; per-file Unknown_00408c3e_Car.UnknownCD in 4 file(s)
-    uint8_t flags_0x0CE;  // 0x0ce confirmed: 0x00405f77 (rw), 0x0040f6d0 (rw), 0x004155c7 (r) +2 | GP4PP; GP4PP type CarFlagsCE; per-file Unknown_0042f7fb_Car.FlagsCE in 7 file(s)
-    uint8_t ctrlFlags_0x0CF;  // 0x0cf provisional | GP4PP; GP4PP type CarCtrlFlags; per-file Unknown_0042f7fb_Car.UnknownCF in 6 file(s)
+    uint16_t unk_0ca;  // 0x0ca confirmed: 0x00408c3e (w) | also as uint8_t@+0x0, uint8_t@+0x1: 0x004136b1 (r), 0x0041e500 (rw), 0x00428fd3 (rw) +10 | GP4PP placeholder; per-file Unknown_00408c3e_Car.UnknownCA in 7 file(s)
+    uint8_t flags_0x0CC;  // 0x0cc confirmed: 0x00408c3e (w), 0x00414146 (r), 0x00414cc2 (r) +5 | GP4PP; per-file Unknown_00408c3e_Car.FlagsCC in 9 file(s)
+    uint8_t flags_0x0CD;  // 0x0cd confirmed: 0x00411247 (rw), 0x00411295 (rw), 0x0041b3d9 (r) +4 | GP4PP; per-file Unknown_00408c3e_Car.UnknownCD in 4 file(s)
+    uint8_t flags_0x0CE;  // 0x0ce confirmed: 0x00405f77 (rw), 0x0040f6d0 (rw), 0x004155c7 (r) +6 | GP4PP; GP4PP type CarFlagsCE; per-file Unknown_0042f7fb_Car.FlagsCE in 7 file(s)
+    uint8_t ctrlFlags_0x0CF;  // 0x0cf probable: base only named by its worker: 0x0041f805 (r) | GP4PP; GP4PP type CarCtrlFlags; per-file Unknown_0042f7fb_Car.UnknownCF in 6 file(s)
     uint8_t pad_0d0[0x6];  // unknown
     uint16_t weightFactor;  // 0x0d6 confirmed: 0x004284e1 (r), 0x0044109d (w) | GP4PP
-    uint16_t ccSpeed;  // 0x0d8 confirmed: 0x004147d6 (r), 0x004155c7 (r), 0x004266dc (rw) +1 | GP4PP; per-file Unknown_00408c3e_Car.UnknownD8 in 1 file(s)
+    uint16_t ccSpeed;  // 0x0d8 confirmed: 0x00408c3e (w), 0x004147d6 (r), 0x004155c7 (r) +2 | GP4PP; per-file Unknown_00408c3e_Car.UnknownD8 in 1 file(s)
     uint16_t unk_0da;  // 0x0da confirmed: 0x00426b30 (w), 0x0042ecbf (r) | GP4PP placeholder; per-file Unknown_00408c3e_Car.UnknownDA in 2 file(s)
-    uint8_t pad_0dc[0x2];  // unknown
+    uint16_t unk_0dc;  // 0x0dc probable: base only named by its worker: 0x0042aa47 (rw), 0x0042d41d (w) | GP4PP placeholder; per-file Unknown_004255d4_Car.UnknownDC in 3 file(s)
     uint16_t unk_0de;  // 0x0de confirmed: 0x00427140 (w) | GP4PP placeholder; per-file Unknown_00427396_Car.UnknownDE in 3 file(s)
     uint16_t unk_0e0;  // 0x0e0 confirmed: 0x004284e1 (r) | GP4PP placeholder; per-file Unknown_00427396_Car.UnknownE0 in 2 file(s)
-    uint16_t numFeetIntoLap;  // 0x0e2 confirmed: 0x004094e3 (w), 0x0042e06a (r), 0x0043530b (r) | GP4PP; per-file Unknown_004255d4_Car.UnknownE2 in 11 file(s)
-    uint8_t pitSeq;  // 0x0e4 confirmed: 0x00420a21 (r), 0x00433709 (r), 0x00433d8d (r) | GP4PP; GP4PP type CarPitSequence; per-file Unknown_00405efa_Car.StateE4 in 15 file(s)
-    uint8_t flags_0x0E5;  // 0x0e5 confirmed: 0x00404f99 (r), 0x0040f6d0 (rw), 0x0041464c (rrw) +8 | GP4PP; GP4PP type CarFlagsE5; per-file Unknown_00405efa_Car.UnknownE5 in 21 file(s)
-    uint8_t analogControl;  // 0x0e6 provisional | GP4PP; GP4PP type CarAnalogControlFlags; per-file Unknown_00408c3e_Car.UnknownE6 in 18 file(s)
+    uint16_t numFeetIntoLap;  // 0x0e2 confirmed: 0x004094e3 (w), 0x004255d4 (r), 0x0042d92e (r) +6 | GP4PP; per-file Unknown_004255d4_Car.UnknownE2 in 11 file(s)
+    uint8_t pitSeq;  // 0x0e4 confirmed: 0x00405efa (w), 0x00408c3e (w), 0x004097fd (w) +6 | GP4PP; GP4PP type CarPitSequence; per-file Unknown_00405efa_Car.StateE4 in 15 file(s)
+    uint8_t flags_0x0E5;  // 0x0e5 confirmed: 0x00404f99 (r), 0x00408c3e (rw), 0x004097fd (rw) +22 | GP4PP; GP4PP type CarFlagsE5; per-file Unknown_00405efa_Car.UnknownE5 in 21 file(s)
+    uint8_t analogControl;  // 0x0e6 confirmed: 0x004136b1 (r), 0x00443629 (r) | GP4PP; GP4PP type CarAnalogControlFlags; per-file Unknown_00408c3e_Car.UnknownE6 in 18 file(s)
     uint8_t flags_0x0E7;  // 0x0e7 confirmed: 0x0041464c (r), 0x00438548 (rw) | GP4PP; per-file Unknown_004136b1_Car.UnknownE7 in 1 file(s)
-    uint8_t pad_0e8[0x2];  // unknown
-    uint16_t unk_0ea;  // 0x0ea confirmed: 0x0042a354 (rw), 0x0042e06a (r), 0x0042e5bf (r) +1 | GP4PP placeholder; per-file Unknown_004136b1_Car.UnknownEA in 13 file(s)
+    uint16_t unk_0e8;  // 0x0e8 confirmed: 0x004136b1 (rw) | GP4PP placeholder; per-file Unknown_004136b1_Car.UnknownE8 in 1 file(s)
+    uint16_t unk_0ea;  // 0x0ea confirmed: 0x004097fd (w), 0x004098fd (w), 0x0042a354 (rw) +7 | GP4PP placeholder; per-file Unknown_004136b1_Car.UnknownEA in 13 file(s)
     uint16_t unk_0ec;  // 0x0ec confirmed: 0x00434e7d (r) | GP4PP placeholder; per-file Unknown_0042aa47_Car.UnknownEC in 11 file(s)
-    uint16_t throttle;  // 0x0ee confirmed: 0x00405893 (r), 0x004155c7 (w), 0x00418afe (r) +4 | GP4PP (16384 = 100%); per-file Unknown_00415d1c_Car.UnknownEE in 3 file(s)
-    uint32_t timerPitSeq;  // 0x0f0 confirmed: 0x00414cc2 (rw), 0x004349dc (rrww), 0x0044303b (r) +1 | GP4PP; per-file Unknown_00415d1c_Car.UnknownF0 in 5 file(s)
-    uint8_t pad_0f4[0x2];  // unknown
-    uint16_t powerMultiplier;  // 0x0f6 confirmed: 0x0043d194 (r), 0x0044109d (w) | GP4PP (16384 = 100%); per-file Unknown_004136b1_Car.UnknownF6 in 2 file(s)
-    uint32_t drivenDistInSegs;  // 0x0f8 provisional | GP4PP; per-file Unknown_0041b600_Car.UnknownF8 in 2 file(s)
+    uint16_t throttle;  // 0x0ee confirmed: 0x00405893 (r), 0x004155c7 (w), 0x00415d1c (w) +6 | GP4PP (16384 = 100%); per-file Unknown_00415d1c_Car.UnknownEE in 3 file(s)
+    uint32_t timerPitSeq;  // 0x0f0 confirmed: 0x004097fd (rw), 0x00414cc2 (rw), 0x00432feb (rw) +3 | GP4PP; per-file Unknown_00415d1c_Car.UnknownF0 in 5 file(s)
+    uint16_t unk_0f4;  // 0x0f4 confirmed: 0x004136b1 (rw) | GP4PP placeholder; per-file Unknown_004136b1_Car.UnknownF4 in 3 file(s)
+    uint16_t powerMultiplier;  // 0x0f6 confirmed: 0x0041b600 (r), 0x0043d194 (r), 0x0044109d (w) | GP4PP (16384 = 100%); per-file Unknown_004136b1_Car.UnknownF6 in 2 file(s)
+    uint32_t drivenDistInSegs;  // 0x0f8 confirmed: 0x0043b689 (w) | GP4PP; per-file Unknown_0041b600_Car.UnknownF8 in 2 file(s)
     uint8_t pad_0fc[0x1];  // unknown
-    uint8_t teamIndex_0x0FD;  // 0x0fd provisional | GP4PP; per-file Unknown_0066fef0.UnknownFD in 1 file(s)
-    uint8_t flags_0x0FE;  // 0x0fe confirmed: 0x004035f7 (r), 0x00411295 (r), 0x00414cc2 (rw) +6 | GP4PP; GP4PP type CarFlagsFE; per-file Unknown_00408c3e_Car.FlagsFE in 19 file(s)
-    uint8_t flags_0x0FF;  // 0x0ff confirmed: 0x00405f77 (rrw), 0x00414146 (rrw), 0x0041464c (r) +4 | GP4PP; per-file Unknown_00408c3e_Car.UnknownFF in 18 file(s)
+    uint8_t teamIndex_0x0FD;  // 0x0fd declared | GP4PP; per-file Unknown_0066fef0.UnknownFD in 1 file(s)
+    uint8_t flags_0x0FE;  // 0x0fe confirmed: 0x004035f7 (r), 0x00408c3e (rw), 0x004097fd (rw) +20 | GP4PP; GP4PP type CarFlagsFE; per-file Unknown_00408c3e_Car.FlagsFE in 19 file(s)
+    uint8_t flags_0x0FF;  // 0x0ff confirmed: 0x00405f77 (rrw), 0x004136b1 (r), 0x00414146 (rrw) +8 | GP4PP; per-file Unknown_00408c3e_Car.UnknownFF in 18 file(s)
     uint16_t unk_100;  // 0x100 confirmed: 0x00425cb3 (w), 0x004266dc (r) | GP4PP placeholder; per-file Unknown_004136b1_Car.Unknown100 in 5 file(s)
     uint16_t unk_102;  // 0x102 confirmed: 0x0042ecbf (r) | GP4PP placeholder; per-file Unknown_004255d4_Car.Unknown102 in 2 file(s)
     uint32_t setupDiff_0x104;  // 0x104 confirmed: 0x00410a65 (w) | GP4PP; per-file Unknown_00430449_Car.Unknown104 in 1 file(s)
     uint16_t unk_108;  // 0x108 confirmed: 0x0043d194 (w), 0x0044109d (w) | GP4PP placeholder
-    uint16_t unk_10a;  // 0x10a confirmed: 0x00428a53 (r), 0x00428efb (r), 0x0043d194 (w) +1 | GP4PP placeholder; per-file Unknown_00428bea_Car.Unknown10A in 1 file(s)
+    uint16_t unk_10a;  // 0x10a confirmed: 0x00428a53 (r), 0x00428bea (w), 0x00428efb (r) +2 | GP4PP placeholder; per-file Unknown_00428bea_Car.Unknown10A in 1 file(s)
     uint16_t unk_10c;  // 0x10c probable: base only named by its worker: 0x0043e26c (w) | GP4PP placeholder (copied from 0x9C - unclear); per-file Unknown_00428bea_Car.Unknown10C in 1 file(s)
     uint16_t grip;  // 0x10e confirmed: 0x00404f99 (r), 0x00417b84 (r), 0x0042595c (r) +2 | GP4PP
     uint32_t pCar_0x110;  // 0x110 confirmed: 0x0040b186 (rrw) | GP4PP; per-file Unknown_00430449_Car.Unknown110 in 1 file(s)
-    uint32_t pCar_0x114;  // 0x114 confirmed: 0x0040b186 (rrw), 0x0042a1ff (w), 0x0042a354 (rw) +1 | GP4PP; per-file Unknown_00430339_Car.Unknown114 in 3 file(s)
+    uint32_t pCar_0x114;  // 0x114 confirmed: 0x0040b186 (rrw), 0x0042a1ff (w), 0x0042a354 (rw) +2 | GP4PP; per-file Unknown_00430339_Car.Unknown114 in 3 file(s)
     uint32_t pCar_0x118;  // 0x118 confirmed: 0x0040b186 (rrw), 0x0042a1ff (w), 0x0042e5bf (r) | GP4PP; per-file Unknown_00430339_Car.Unknown118 in 2 file(s)
-    uint16_t unk_11c;  // 0x11c confirmed: 0x00405e6e (rw), 0x004094e3 (rw), 0x00433709 (r) +1 | GP4PP placeholder; per-file Unknown_00405efa_Car.Word11C in 2 file(s)
-    uint16_t unk_11e;  // 0x11e confirmed: 0x00405e6e (w), 0x004094e3 (w), 0x00433709 (r) +1 | GP4PP placeholder; per-file Unknown_00405efa_Car.Word11E in 2 file(s)
+    uint16_t unk_11c;  // 0x11c confirmed: 0x00405e6e (rw), 0x00405efa (rw), 0x004094e3 (rw) +2 | GP4PP placeholder; per-file Unknown_00405efa_Car.Word11C in 2 file(s)
+    uint16_t unk_11e;  // 0x11e confirmed: 0x00405e6e (w), 0x00405efa (w), 0x004094e3 (w) +2 | GP4PP placeholder; per-file Unknown_00405efa_Car.Word11E in 2 file(s)
     uint8_t pad_120[0x1];  // unknown
-    uint8_t gear_0x121;  // 0x121 probable: base only named by its worker: 0x0043e26c (rw) | GP4PP; per-file Unknown_00416487_Car.Gear121 in 1 file(s)
-    uint8_t flags_0x122;  // 0x122 probable: base only named by its worker: 0x0042f16d (rw) | GP4PP; GP4PP type CarFlags122; per-file Unknown_00427cd1_Car.Flags122 in 3 file(s)
+    uint8_t gear_0x121;  // 0x121 confirmed: 0x00416487 (w) | GP4PP; per-file Unknown_00416487_Car.Gear121 in 1 file(s)
+    uint8_t flags_0x122;  // 0x122 confirmed: 0x00427cd1 (r), 0x00427d4b (r) | GP4PP; GP4PP type CarFlags122; per-file Unknown_00427cd1_Car.Flags122 in 3 file(s)
     uint8_t flags_0x123;  // 0x123 probable: base only named by its worker: 0x00430ddd (w) | GP4PP; per-file Unknown_00427cd1_Car.Unknown123 in 3 file(s)
     uint32_t pCar_0x124;  // 0x124 confirmed: 0x0040b186 (rw) | GP4PP; per-file Unknown_00430aef_Car.Unknown124 in 1 file(s)
     uint32_t pCar_0x128;  // 0x128 confirmed: 0x0040b186 (rrw), 0x004147d6 (r) | GP4PP; per-file Unknown_00430aef_Car.Unknown128 in 1 file(s)
     uint32_t pCar_0x12C;  // 0x12c confirmed: 0x0040b186 (rrw), 0x0042a354 (r) | GP4PP
     uint32_t pCar_0x130;  // 0x130 confirmed: 0x0040b186 (rrw), 0x0042a354 (r) | GP4PP
     uint8_t flags_0x134;  // 0x134 probable: base only named by its worker: 0x0043123e (rw) | GP4PP
-    uint8_t flags_0x135;  // 0x135 confirmed: 0x004266dc (r) | GP4PP; per-file Unknown_0042f6ee_Car.Flags135 in 1 file(s)
-    uint8_t numPitstopsDone;  // 0x136 probable: base only named by its worker: 0x00431bf7 (r) | GP4PP; per-file Unknown_0042f6ee_Car.Unknown136 in 3 file(s)
+    uint8_t flags_0x135;  // 0x135 confirmed: 0x004266dc (r), 0x0042f6ee (rw) | GP4PP; per-file Unknown_0042f6ee_Car.Flags135 in 1 file(s)
+    uint8_t numPitstopsDone;  // 0x136 probable: base only named by its worker: 0x00431bf7 (r), 0x00444f84 (r), 0x00444ff1 (w) | GP4PP; per-file Unknown_0042f6ee_Car.Unknown136 in 3 file(s)
     uint8_t flags_0x137;  // 0x137 probable: base only named by its worker: 0x00430ddd (w) | GP4PP; per-file Unknown_Car.Unknown137 in 2 file(s)
     uint8_t pad_138[0x6];  // unknown
     uint16_t unk_13e;  // 0x13e confirmed: 0x004094e3 (w), 0x004266dc (w) | GP4PP placeholder
     uint16_t unk_140;  // 0x140 confirmed: 0x00425cb3 (r) | GP4PP placeholder
-    uint16_t unk_142;  // 0x142 confirmed: 0x00428a53 (r) | GP4PP placeholder; per-file Unknown_004133e8_Car.Unknown142 in 1 file(s)
+    uint16_t unk_142;  // 0x142 confirmed: 0x004133e8 (r), 0x00428a53 (r) | GP4PP placeholder; per-file Unknown_004133e8_Car.Unknown142 in 1 file(s)
     uint16_t unk_144;  // 0x144 confirmed: 0x00425cb3 (w) | GP4PP placeholder; per-file Unknown_004133e8_Car.Unknown144 in 1 file(s)
     uint16_t unk_146;  // 0x146 confirmed: 0x004094e3 (rw), 0x0041cde4 (r), 0x00427140 (w) | GP4PP placeholder; per-file Unknown_00427396_Car.Unknown146 in 1 file(s)
     uint32_t unk_148;  // 0x148 partial: also as uint16_t@+0x0, uint16_t@+0x2: 0x0040db6c (rw) | GP4PP placeholder; per-file Unknown_00427396_Car.Unknown148 in 1 file(s)
@@ -182,58 +182,61 @@ struct CarDynamicData {
     uint32_t unk_158;  // 0x158 confirmed: 0x0041d645 (r), 0x00424eea (r) | GP4PP placeholder
     uint32_t unk_15c;  // 0x15c confirmed: 0x0041d645 (r), 0x00424eea (r) | GP4PP placeholder
     uint8_t tyreSetRel_0x160;  // 0x160 confirmed: 0x0043c7d2 (w), 0x0044126d (r) | GP4PP
-    uint8_t flags_0x161;  // 0x161 confirmed: 0x004147d6 (r), 0x004155c7 (r), 0x0043552d (r) | GP4PP; GP4PP type CarFlags161; per-file Unknown_00428bea_Car.Flags161 in 3 file(s)
-    uint8_t flags_0x162;  // 0x162 confirmed: 0x0040f6d0 (rw), 0x004155c7 (r), 0x0041e500 (rw) +1 | GP4PP; GP4PP type CarFlags162; per-file Unknown_00408c3e_Car.Flags162 in 13 file(s)
-    uint8_t flags_0x163;  // 0x163 confirmed: 0x00438548 (rw) | GP4PP; per-file Unknown_00408c3e_Car.Unknown163 in 9 file(s)
+    uint8_t flags_0x161;  // 0x161 confirmed: 0x004147d6 (r), 0x004155c7 (r), 0x00428bea (r) +2 | GP4PP; GP4PP type CarFlags161; per-file Unknown_00428bea_Car.Flags161 in 3 file(s)
+    uint8_t flags_0x162;  // 0x162 confirmed: 0x00408c3e (rw), 0x004097fd (rw), 0x004098fd (rw) +11 | GP4PP; GP4PP type CarFlags162; per-file Unknown_00408c3e_Car.Flags162 in 13 file(s)
+    uint8_t flags_0x163;  // 0x163 confirmed: 0x004136b1 (r), 0x00427cd1 (r), 0x00427d4b (r) +2 | GP4PP; per-file Unknown_00408c3e_Car.Unknown163 in 9 file(s)
     uint32_t downforceRearWing;  // 0x164 confirmed: 0x0040fbf3 (rw) | GP4PP; per-file Unknown_004136b1_Car.Unknown164 in 3 file(s)
-    uint16_t unk_168;  // 0x168 confirmed: 0x00444419 (w) | GP4PP placeholder; per-file Unknown_00432933_Car.Unknown168 in 1 file(s)
+    uint16_t unk_168;  // 0x168 confirmed: 0x00432933 (w), 0x00444419 (w) | GP4PP placeholder; per-file Unknown_00432933_Car.Unknown168 in 1 file(s)
     uint16_t downforceFrontWing;  // 0x16a confirmed: 0x0040fbf3 (w) | GP4PP; per-file Unknown_00432933_Car.Unknown16A in 1 file(s)
     uint32_t unk_16c;  // 0x16c confirmed: 0x0040fbf3 (w) | GP4PP placeholder (might be related to drag according to Prblanco - unclear)
-    uint8_t pad_170[0x2];  // unknown
-    uint8_t differential;  // 0x172 provisional | GP4PP; per-file Unknown_00428fd3_Car.Unknown172 in 1 file(s)
+    uint16_t unk_170;  // 0x170 confirmed: 0x00428fd3 (r) | GP4PP placeholder; per-file Unknown_00428fd3_Car.Unknown170 in 1 file(s)
+    uint8_t differential;  // 0x172 declared | GP4PP; per-file Unknown_00428fd3_Car.Unknown172 in 1 file(s)
     uint8_t ffScaling;  // 0x173 provisional | GP4PP
-    uint16_t unk_174;  // 0x174 confirmed: 0x00428a53 (w) | GP4PP placeholder; per-file Unknown_00428dc1_Car.Raise174 in 4 file(s)
+    uint16_t unk_174;  // 0x174 confirmed: 0x00428a53 (w), 0x00428dc1 (rw), 0x00428fd3 (w) | GP4PP placeholder; per-file Unknown_00428dc1_Car.Raise174 in 4 file(s)
     uint16_t unk_176;  // 0x176 confirmed: 0x00426b30 (r) | GP4PP placeholder; per-file Unknown_00428dc1_Car.Unknown176 in 4 file(s)
     uint8_t steerHelp;  // 0x178 provisional | GP4PP
     uint8_t flags_0x179;  // 0x179 confirmed: 0x0041be61 (rw), 0x004266dc (r), 0x0043552d (rrw) | GP4PP
     uint8_t steerLSZ;  // 0x17a provisional | GP4PP
     uint8_t throttleLSZ;  // 0x17b provisional | GP4PP
-    uint32_t time_0x17C;  // 0x17c provisional | GP4PP; per-file Unknown_00428bea_Car.Unknown17C in 1 file(s)
-    uint16_t unk_180;  // 0x180 probable: base only named by its worker: 0x00418138 (w) | GP4PP placeholder; per-file Unknown_00428bea_Car.Unknown180 in 2 file(s)
+    uint32_t time_0x17C;  // 0x17c confirmed: 0x00428bea (rw) | GP4PP; per-file Unknown_00428bea_Car.Unknown17C in 1 file(s)
+    uint16_t unk_180;  // 0x180 confirmed: 0x00428fd3 (w) | GP4PP placeholder; per-file Unknown_00428bea_Car.Unknown180 in 2 file(s)
     uint16_t unk_182;  // 0x182 confirmed: 0x00434e7d (r), 0x0043d194 (w) | GP4PP placeholder; widened (owner ruling 2026-12-08); GP4PP splits it as field_0x182..0x183 (uint8_t); per-file Unknown_00428fd3_Car.Unknown182 in 1 file(s)
     uint16_t unk_184;  // 0x184 confirmed: 0x00427a53 (r) | GP4PP placeholder
     uint8_t pad_186[0x2];  // unknown
-    uint8_t wheelsD_0x188[0x10];  // 0x188 provisional | GP4PP (might related to tyre wear according to SDI - unclear); GP4PP type WheelsD (layout not imported); per-file Unknown_Car.Share188 in 1 file(s)
-    uint8_t numScheduledPitstops;  // 0x198 probable: base only named by its worker: 0x00431bf7 (r) | GP4PP (number of scheduled pit stops); per-file Unknown_Car.Byte198 in 2 file(s)
-    uint8_t scheduledPitStop1_0x199;  // 0x199 provisional | GP4PP (lap number for scheduled pit stop 1); per-file Unknown_Car.Byte199 in 2 file(s)
-    uint8_t scheduledPitStop2_0x19A;  // 0x19a provisional | GP4PP (lap number for scheduled pit stop 2); per-file Unknown_Car.Byte19A in 2 file(s)
-    uint8_t scheduledPitStop3_0x19B;  // 0x19b provisional | GP4PP (lap number for scheduled pit stop 3); per-file Unknown_Car.Byte19B in 2 file(s)
+    uint8_t wheelsD_0x188[0x10];  // 0x188 partial: also as uint32_t@+0x0, uint32_t@+0x4, uint32_t@+0x8: 0x004414a8 (r) | GP4PP (might related to tyre wear according to SDI - unclear); GP4PP type WheelsD (layout not imported); per-file Unknown_Car.Share188 in 1 file(s)
+    uint8_t numScheduledPitstops;  // 0x198 probable: base only named by its worker: 0x00431bf7 (r), 0x00444f84 (r), 0x00444ff1 (w) | GP4PP (number of scheduled pit stops); per-file Unknown_Car.Byte198 in 2 file(s)
+    uint8_t scheduledPitStop1_0x199;  // 0x199 probable: base only named by its worker: 0x00444f84 (r), 0x00444ff1 (w) | GP4PP (lap number for scheduled pit stop 1); per-file Unknown_Car.Byte199 in 2 file(s)
+    uint8_t scheduledPitStop2_0x19A;  // 0x19a probable: base only named by its worker: 0x00444f84 (r), 0x00444ff1 (w) | GP4PP (lap number for scheduled pit stop 2); per-file Unknown_Car.Byte19A in 2 file(s)
+    uint8_t scheduledPitStop3_0x19B;  // 0x19b probable: base only named by its worker: 0x00444f84 (r), 0x00444ff1 (w) | GP4PP (lap number for scheduled pit stop 3); per-file Unknown_Car.Byte19B in 2 file(s)
     uint32_t fuel;  // 0x19c confirmed: 0x00434e7d (rw), 0x00444419 (r) | GP4PP
-    uint32_t unk_1a0;  // 0x1a0 confirmed: 0x004094e3 (r), 0x004266dc (r), 0x0042882e (r) +3 | GP4PP placeholder; per-file Unknown_004035c3_Car.Unknown1A0 in 5 file(s)
-    uint32_t unk_1a4;  // 0x1a4 confirmed: 0x004035f7 (r), 0x00428efb (w) | GP4PP placeholder; per-file Unknown_004035c3_Car.Unknown1A4 in 4 file(s)
-    uint8_t pad_1a8[0x4];  // unknown
+    uint32_t unk_1a0;  // 0x1a0 confirmed: 0x004035c3 (r), 0x004094e3 (r), 0x004136b1 (r) +8 | GP4PP placeholder; per-file Unknown_004035c3_Car.Unknown1A0 in 5 file(s)
+    uint32_t unk_1a4;  // 0x1a4 confirmed: 0x004035f7 (r), 0x00428efb (w), 0x00428fd3 (w) | GP4PP placeholder; per-file Unknown_004035c3_Car.Unknown1A4 in 4 file(s)
+    uint8_t unk_1a8;  // 0x1a8 partial: also as uint32_t@+0x0: 0x00420c87 (rw), 0x00420d3f (rw) | GP4PP placeholder; per-file Unknown_0042aa47_Car.Unknown1A8 in 4 file(s)
+    uint8_t pad_1a9[0x3];  // unknown
     uint16_t unk_1ac;  // 0x1ac confirmed: 0x0042595c (r), 0x0043d194 (w), 0x0044109d (w) | GP4PP placeholder; per-file Unknown_00420c87_Car.Unknown1AC in 2 file(s)
     uint16_t unk_1ae;  // 0x1ae probable: base only named by its worker: 0x0043e26c (rw) | GP4PP placeholder
-    uint8_t pad_1b0[0x8];  // unknown
+    uint8_t pad_1b0[0x4];  // unknown
+    uint16_t unk_1b4;  // 0x1b4 probable: base only named by its worker: 0x0043190d (rw) | GP4PP placeholder; per-file Unknown_0043190d_Car.Unknown1B4 in 1 file(s)
+    uint8_t pad_1b6[0x2];  // unknown
     uint32_t pSeg_0x1B8;  // 0x1b8 confirmed: 0x004094e3 (rw), 0x0040b186 (rw), 0x004266dc (r) +1 | GP4PP; per-file Unknown_00427396_Car.Segment1B8 in 2 file(s)
-    uint16_t carOS_0x1BC;  // 0x1bc confirmed: 0x00427a53 (r), 0x0042e5bf (rw) | GP4PP; per-file Unknown_00408c3e_Car.Unknown1BC in 3 file(s)
+    uint16_t carOS_0x1BC;  // 0x1bc confirmed: 0x00408c3e (w), 0x00427a53 (r), 0x0042e5bf (rw) +1 | GP4PP; per-file Unknown_00408c3e_Car.Unknown1BC in 3 file(s)
     uint16_t unk_1be;  // 0x1be confirmed: 0x0041cde4 (w) | GP4PP placeholder; per-file Unknown_00408c3e_Car.Unknown1BE in 3 file(s)
     uint16_t unk_1c0;  // 0x1c0 confirmed: 0x0041cde4 (w) | GP4PP placeholder
     uint16_t unk_1c2;  // 0x1c2 confirmed: 0x0041cde4 (w) | GP4PP placeholder
-    uint8_t pad_1c4[0x1];  // unknown
+    uint8_t unk_1c4;  // 0x1c4 confirmed: 0x00420d3f (rw) | GP4PP placeholder; per-file Unknown_00420c87_Car.Count1C4 in 2 file(s)
     uint8_t unk_1c5;  // 0x1c5 probable: base only named by its worker: 0x00430ddd (w) | GP4PP placeholder
-    uint8_t gearRatios[7];  // 0x1c6 provisional | GP4PP; per-file Unknown_00415d1c_Car.Table1C6 in 1 file(s)
+    uint8_t gearRatios[7];  // 0x1c6 declared | GP4PP; per-file Unknown_00415d1c_Car.Table1C6 in 1 file(s)
     uint8_t numGears;  // 0x1cd provisional | GP4PP (number of forward gears)
-    uint8_t unk_1ce;  // 0x1ce confirmed: 0x0040362e (r), 0x00414cc2 (rrw), 0x0041e500 (r) +5 | GP4PP placeholder; per-file Unknown_004133e8_Car.Flags1CE in 9 file(s)
+    uint8_t unk_1ce;  // 0x1ce confirmed: 0x0040362e (r), 0x004133e8 (r), 0x004136b1 (rw) +11 | GP4PP placeholder; per-file Unknown_004133e8_Car.Flags1CE in 9 file(s)
     uint8_t unk_1cf;  // 0x1cf confirmed: 0x0040362e (r), 0x00429431 (rw), 0x004298e4 (r) | GP4PP placeholder; per-file Unknown_004133e8_Car.Unknown1CF in 8 file(s)
     uint8_t maxLock;  // 0x1d0 provisional | GP4PP
     uint8_t steerRWS;  // 0x1d1 provisional | GP4PP
     uint8_t brakeLSZ;  // 0x1d2 provisional | GP4PP
     uint8_t clutchLSZ;  // 0x1d3 provisional | GP4PP
-    uint32_t time1D4;  // 0x1d4 confirmed: 0x0042e5bf (r) | GP4PP; per-file Unknown_0042f6ee_Car.Unknown1D4 in 2 file(s)
-    uint32_t timerPitSeq3;  // 0x1d8 provisional | GP4PP; per-file Unknown_0042f6ee_Car.Unknown1D8 in 1 file(s)
-    uint32_t timerPitSeq2;  // 0x1dc provisional | GP4PP
-    uint16_t unk_1e0;  // 0x1e0 probable: base only named by its worker: 0x00431bf7 (r) | GP4PP placeholder
+    uint32_t time1D4;  // 0x1d4 confirmed: 0x0042e5bf (r), 0x0042f6ee (w) | GP4PP; per-file Unknown_0042f6ee_Car.Unknown1D4 in 2 file(s)
+    uint32_t timerPitSeq3;  // 0x1d8 probable: base only named by its worker: 0x0043247d (w) | GP4PP; per-file Unknown_0042f6ee_Car.Unknown1D8 in 1 file(s)
+    uint32_t timerPitSeq2;  // 0x1dc probable: base only named by its worker: 0x0043247d (w) | GP4PP
+    uint16_t unk_1e0;  // 0x1e0 probable: base only named by its worker: 0x00431bf7 (r), 0x004327cd (w) | GP4PP placeholder
     uint16_t brakeBias;  // 0x1e2 provisional | GP4PP
     uint32_t timerFailure;  // 0x1e4 provisional | GP4PP
     uint32_t timer1E8;  // 0x1e8 provisional | GP4PP
@@ -241,77 +244,81 @@ struct CarDynamicData {
     uint32_t timer1F0;  // 0x1f0 confirmed: 0x0043552d (rww) | GP4PP
     uint8_t pad_1f4[0x1];  // unknown
     uint8_t flags1F5;  // 0x1f5 provisional | GP4PP
-    uint8_t unk_1f6;  // 0x1f6 confirmed: 0x0041464c (w) | GP4PP placeholder; per-file Unknown_004142bb_Car.Unknown1F6 in 1 file(s)
-    uint8_t flags1F7;  // 0x1f7 provisional | GP4PP; per-file Unknown_004142bb_Car.Unknown1F7 in 1 file(s)
-    uint8_t pad_1f8[0x4];  // unknown
-    uint32_t timer1FC;  // 0x1fc provisional | GP4PP; per-file Unknown_0043259c_Car.Deadline1FC in 2 file(s)
-    uint8_t unk_200;  // 0x200 confirmed: 0x0041d645 (w) | GP4PP placeholder; per-file Unknown_0043259c_Car.Unknown200 in 2 file(s)
-    uint8_t index_0x201;  // 0x201 provisional | GP4PP; per-file Unknown_00421ca5_Car.Unknown201 in 1 file(s)
+    uint8_t unk_1f6;  // 0x1f6 confirmed: 0x004142bb (w), 0x0041464c (w) | GP4PP placeholder; per-file Unknown_004142bb_Car.Unknown1F6 in 1 file(s)
+    uint8_t flags1F7;  // 0x1f7 declared | GP4PP; per-file Unknown_004142bb_Car.Unknown1F7 in 1 file(s)
+    uint8_t unk_1f8;  // 0x1f8 partial: also as uint32_t@+0x0: 0x00428fd3 (w) | GP4PP placeholder; per-file Unknown_00428fd3_Car.Unknown1F8 in 1 file(s)
+    uint8_t pad_1f9[0x3];  // unknown
+    uint32_t timer1FC;  // 0x1fc confirmed: 0x0043259c (rw) | GP4PP; per-file Unknown_0043259c_Car.Deadline1FC in 2 file(s)
+    uint8_t unk_200;  // 0x200 confirmed: 0x0041d645 (w), 0x00421ca5 (w) | GP4PP placeholder; per-file Unknown_0043259c_Car.Unknown200 in 2 file(s)
+    uint8_t index_0x201;  // 0x201 declared | GP4PP; per-file Unknown_00421ca5_Car.Unknown201 in 1 file(s)
     uint8_t carID_0x202;  // 0x202 confirmed: 0x0041b3d9 (r), 0x00424cf5 (r), 0x00424d65 (r) +1 | GP4PP
-    uint8_t flags_0x203;  // 0x203 confirmed: 0x0040f6d0 (rrw), 0x0041464c (rrw), 0x004266dc (r) +2 | GP4PP; GP4PP type CarFlags203; per-file Unknown_004142bb_Car.Flags203 in 5 file(s)
+    uint8_t flags_0x203;  // 0x203 confirmed: 0x0040f6d0 (rrw), 0x004142bb (rw), 0x0041464c (rrw) +7 | GP4PP; GP4PP type CarFlags203; per-file Unknown_004142bb_Car.Flags203 in 5 file(s)
     uint16_t physicsRelated_0x204;  // 0x204 confirmed: 0x004094e3 (w), 0x00444419 (w) | GP4PP (might be physics related according to Prblanco - unclear); per-file Unknown_004142bb_Car.Unknown204 in 3 file(s)
     uint16_t physicsRelated_0x206;  // 0x206 confirmed: 0x004094e3 (w), 0x00444419 (w) | GP4PP (might be physics related according to Prblanco - unclear)
     uint16_t physicsRelated_0x208;  // 0x208 confirmed: 0x004094e3 (w), 0x00444419 (w) | GP4PP (might be physics related according to Prblanco - unclear)
-    uint8_t pad_20a[0x6];  // unknown
-    uint32_t wheelsB_0x210;  // 0x210 provisional | GP4PP; GP4PP type WheelsB; per-file Unknown_004136b1_Car.Unknown210 in 1 file(s)
+    uint8_t pad_20a[0x4];  // unknown
+    uint8_t unk_20e;  // 0x20e confirmed: 0x004136b1 (rw) | GP4PP placeholder; per-file Unknown_004136b1_Car.Unknown20E in 1 file(s)
+    uint8_t unk_20f;  // 0x20f confirmed: 0x004136b1 (rw) | GP4PP placeholder; per-file Unknown_004136b1_Car.Unknown20F in 1 file(s)
+    uint32_t wheelsB_0x210;  // 0x210 declared | GP4PP; GP4PP type WheelsB; per-file Unknown_004136b1_Car.Unknown210 in 1 file(s)
     uint32_t wheelsB_0x214;  // 0x214 provisional | GP4PP; GP4PP type WheelsB
     uint32_t wheelsB_0x218;  // 0x218 provisional | GP4PP; GP4PP type WheelsB
-    uint16_t unk_21c;  // 0x21c partial: also as uint8_t@+0x0, uint8_t@+0x1: 0x0041e500 (rw), 0x00420a21 (r), 0x00420bf9 (rw) +1 | GP4PP placeholder (bit 5 (0x20) - might be AI related according to Prblanco - unclear); per-file Unknown_0041b600_Car.Unknown21C in 2 file(s)
-    uint8_t pad_21e[0x2];  // unknown
-    uint32_t timer220;  // 0x220 confirmed: 0x0043283f (rww) | GP4PP; per-file Unknown_00432feb_Car.Timer220 in 1 file(s)
-    uint16_t fuelLaps_0x224;  // 0x224 provisional | GP4PP; per-file Unknown_00432feb_Car.Unknown224 in 1 file(s)
+    uint16_t unk_21c;  // 0x21c partial: also as uint8_t@+0x0, uint8_t@+0x1: 0x004168fd (rrw), 0x0041b600 (r), 0x0041e500 (rw) +4 | GP4PP placeholder (bit 5 (0x20) - might be AI related according to Prblanco - unclear); per-file Unknown_0041b600_Car.Unknown21C in 2 file(s)
+    uint16_t unk_21e;  // 0x21e confirmed: 0x004255d4 (w) | GP4PP placeholder; per-file Unknown_004255d4_Car.Unknown21E in 1 file(s)
+    uint32_t timer220;  // 0x220 confirmed: 0x0043283f (rww), 0x00432feb (r) | GP4PP; per-file Unknown_00432feb_Car.Timer220 in 1 file(s)
+    uint16_t fuelLaps_0x224;  // 0x224 declared | GP4PP; per-file Unknown_00432feb_Car.Unknown224 in 1 file(s)
     uint8_t tyreSetSelLapsDone;  // 0x226 provisional | GP4PP
     uint8_t rearWing;  // 0x227 confirmed: 0x0040fbf3 (w) | GP4PP
     uint8_t pad_228[0x8];  // unknown
-    uint8_t flags_0x230;  // 0x230 confirmed: 0x0041464c (rw), 0x00433709 (r), 0x00433d8d (r) +2 | GP4PP; GP4PP type CarFlags230; per-file Unknown_004142bb_Car.Flags230 in 11 file(s)
-    uint8_t flags_0x231;  // 0x231 confirmed: 0x0042ecbf (rw), 0x0043c7d2 (r), 0x0044126d (rw) | GP4PP; GP4PP type CarFlags231; per-file Unknown_004154d5_Car.Unknown231 in 9 file(s)
-    uint8_t unk_232;  // 0x232 confirmed: 0x0041464c (rw), 0x00415b00 (rw), 0x0041e500 (rw) +1 | GP4PP placeholder; per-file Unknown_004133e8_Car.Flags232 in 5 file(s)
+    uint8_t flags_0x230;  // 0x230 confirmed: 0x0040eb6b (rw), 0x004142bb (rw), 0x0041464c (rw) +10 | GP4PP; GP4PP type CarFlags230; per-file Unknown_004142bb_Car.Flags230 in 11 file(s)
+    uint8_t flags_0x231;  // 0x231 confirmed: 0x00415d1c (rw), 0x0042ecbf (rw), 0x0043c7d2 (r) +1 | GP4PP; GP4PP type CarFlags231; per-file Unknown_004154d5_Car.Unknown231 in 9 file(s)
+    uint8_t unk_232;  // 0x232 confirmed: 0x004133e8 (r), 0x0041464c (rw), 0x00415b00 (rw) +5 | GP4PP placeholder; per-file Unknown_004133e8_Car.Flags232 in 5 file(s)
     uint8_t pad_233[0x1];  // unknown
     uint8_t unk_234;  // 0x234 confirmed: 0x0040f8d9 (r), 0x004266dc (rw) | GP4PP placeholder
-    uint8_t counter_0x235;  // 0x235 confirmed: 0x0041416e (r) | GP4PP; per-file Unknown_00414aba_Car.Unknown235 in 1 file(s)
+    uint8_t counter_0x235;  // 0x235 confirmed: 0x0041416e (r), 0x00414aba (r) | GP4PP; per-file Unknown_00414aba_Car.Unknown235 in 1 file(s)
     uint8_t pad_236[0x1];  // unknown
-    uint8_t unk_237;  // 0x237 confirmed: 0x00418afe (r), 0x00418d9a (r), 0x004436b3 (w) | GP4PP placeholder; per-file Unknown_00432feb_Car.Unknown237 in 2 file(s)
-    uint16_t unk_238;  // 0x238 confirmed: 0x00426b30 (r) | GP4PP placeholder; per-file Unknown_00432feb_Car.Unknown238 in 3 file(s)
+    uint8_t unk_237;  // 0x237 confirmed: 0x00418afe (r), 0x00418d9a (r), 0x00432feb (w) +1 | GP4PP placeholder; per-file Unknown_00432feb_Car.Unknown237 in 2 file(s)
+    uint16_t unk_238;  // 0x238 confirmed: 0x00426b30 (r), 0x00444284 (r) | GP4PP placeholder; per-file Unknown_00432feb_Car.Unknown238 in 3 file(s)
     uint8_t pad_23a[0x2];  // unknown
     uint16_t unk_23c;  // 0x23c confirmed: 0x0040f6d0 (w) | GP4PP placeholder
     uint16_t unk_23e;  // 0x23e confirmed: 0x00430d07 (w) | GP4PP placeholder
-    uint32_t unk_240;  // 0x240 confirmed: 0x00417b84 (r), 0x00418afe (r), 0x00418d9a (r) +2 | GP4PP placeholder; per-file Unknown_00417fc5_Car.Unknown240 in 5 file(s)
-    uint32_t engineTemperature;  // 0x244 confirmed: 0x00434e7d (rw) | GP4PP; per-file Unknown_00408c3e_Car.Unknown244 in 2 file(s)
-    uint8_t pad_248[0x2];  // unknown
+    uint32_t unk_240;  // 0x240 confirmed: 0x00417b84 (r), 0x00418afe (r), 0x00418d9a (r) +5 | GP4PP placeholder; per-file Unknown_00417fc5_Car.Unknown240 in 5 file(s)
+    uint32_t engineTemperature;  // 0x244 confirmed: 0x00408c3e (w), 0x00434e7d (rw) | GP4PP; per-file Unknown_00408c3e_Car.Unknown244 in 2 file(s)
+    uint8_t unk_248;  // 0x248 partial: also as int16_t@+0x0: 0x00428bea (rw) | GP4PP placeholder; per-file Unknown_00408c3e_Car.Unknown248 in 2 file(s)
+    uint8_t pad_249[0x1];  // unknown
     uint16_t brake;  // 0x24a confirmed: 0x00405893 (r), 0x00426b30 (rw) | GP4PP (16384 = 100%); per-file Unknown_00428bea_Car.Unknown24A in 1 file(s)
-    uint16_t unk_24c;  // 0x24c confirmed: 0x00426b30 (r), 0x0044109d (w) | GP4PP placeholder; per-file Unknown_00408c3e_Car.Unknown24C in 1 file(s)
-    uint16_t unk_24e;  // 0x24e confirmed: 0x00426b30 (r), 0x0044109d (w) | GP4PP placeholder; per-file Unknown_00408c3e_Car.Unknown24E in 1 file(s)
+    uint16_t unk_24c;  // 0x24c confirmed: 0x00408c3e (w), 0x00426b30 (r), 0x0044109d (w) | GP4PP placeholder; per-file Unknown_00408c3e_Car.Unknown24C in 1 file(s)
+    uint16_t unk_24e;  // 0x24e confirmed: 0x00408c3e (w), 0x00426b30 (r), 0x0044109d (w) | GP4PP placeholder; per-file Unknown_00408c3e_Car.Unknown24E in 1 file(s)
     uint32_t timer250;  // 0x250 confirmed: 0x0042ecbf (rw) | GP4PP
     uint32_t unk_254;  // 0x254 confirmed: 0x00418d27 (r) | GP4PP placeholder; widened (owner ruling 2026-12-08); GP4PP splits it as field_0x254..0x257 (uint8_t)
     uint32_t unk_258;  // 0x258 probable: base only named by its worker: 0x00432b7e (rrww) | GP4PP placeholder; widened (owner ruling 2026-12-08); GP4PP splits it as field_0x258..0x25b (uint8_t)
     uint8_t unk_25c;  // 0x25c probable: base only named by its worker: 0x00432b7e (rw) | GP4PP placeholder
     uint8_t unk_25d;  // 0x25d confirmed: 0x0043283f (w) | GP4PP placeholder
-    uint8_t unk_25e;  // 0x25e confirmed: 0x00424cf5 (w), 0x00424eea (r), 0x004379a0 (r) +1 | GP4PP placeholder; per-file Unknown_00421ca5_Car.ObjectSlot25E in 1 file(s)
-    uint8_t unk_25f;  // 0x25f confirmed: 0x004298e4 (r), 0x00433709 (r), 0x00433d8d (rw) +1 | GP4PP placeholder; per-file Unknown_004136b1_Car.Flags25F in 5 file(s)
-    uint32_t timer260;  // 0x260 provisional | GP4PP; per-file Unknown_00415d1c_Car.Unknown260 in 4 file(s)
+    uint8_t unk_25e;  // 0x25e confirmed: 0x00421ca5 (r), 0x00424cf5 (w), 0x00424eea (r) +2 | GP4PP placeholder; per-file Unknown_00421ca5_Car.ObjectSlot25E in 1 file(s)
+    uint8_t unk_25f;  // 0x25f confirmed: 0x004136b1 (r), 0x004298e4 (r), 0x004320f2 (rw) +5 | GP4PP placeholder; per-file Unknown_004136b1_Car.Flags25F in 5 file(s)
+    uint32_t timer260;  // 0x260 confirmed: 0x00415d1c (r) | GP4PP; per-file Unknown_00415d1c_Car.Unknown260 in 4 file(s)
     uint16_t revsRel_0x264;  // 0x264 confirmed: 0x00415b00 (r) | GP4PP
     uint8_t diffDec;  // 0x266 provisional | GP4PP (GP3-2000 according to SDI - max value 175 according to Prblanco)
     uint8_t diffAcc;  // 0x267 provisional | GP4PP (GP3-2000 according to SDI - max value 175 according to Prblanco)
     uint8_t pad_268[0x2];  // unknown
     uint8_t frontWing;  // 0x26a confirmed: 0x0040fbf3 (w) | GP4PP (base 10)
-    uint8_t unk_26b;  // 0x26b confirmed: 0x00414cc2 (r), 0x004266dc (r), 0x00429431 (r) +5 | GP4PP placeholder; per-file Unknown_0042aa47_Car.Flags26B in 10 file(s)
+    uint8_t unk_26b;  // 0x26b confirmed: 0x004097fd (r), 0x00414cc2 (r), 0x004266dc (r) +11 | GP4PP placeholder; per-file Unknown_0042aa47_Car.Flags26B in 10 file(s)
     uint32_t unk_26c;  // 0x26c confirmed: 0x00418afe (r), 0x00418d9a (w) | GP4PP placeholder; per-file Unknown_0042aa47_Car.Unknown26C in 3 file(s)
     uint16_t unk_270;  // 0x270 confirmed: 0x00434e7d (r) | GP4PP placeholder; per-file Unknown_00418942_Car.Unknown270 in 1 file(s)
-    uint8_t unk_272;  // 0x272 confirmed: 0x004035f7 (r), 0x00428efb (w) | GP4PP placeholder; per-file Unknown_0042aa47_Car.Unknown272 in 2 file(s)
-    uint8_t unk_273;  // 0x273 confirmed: 0x00433d8d (r) | GP4PP placeholder; per-file Unknown_0042aa47_Car.Flags273 in 4 file(s)
-    uint32_t timer274;  // 0x274 provisional | GP4PP; per-file Unknown_00428fd3_Car.Unknown274 in 1 file(s)
-    uint8_t pad_278[0x2];  // unknown
+    uint8_t unk_272;  // 0x272 confirmed: 0x004035f7 (r), 0x00428efb (w), 0x00428fd3 (w) | GP4PP placeholder; per-file Unknown_0042aa47_Car.Unknown272 in 2 file(s)
+    uint8_t unk_273;  // 0x273 confirmed: 0x00428fd3 (r), 0x00433d8d (r) | GP4PP placeholder; per-file Unknown_0042aa47_Car.Flags273 in 4 file(s)
+    uint32_t timer274;  // 0x274 probable: base only named by its worker: 0x004327cd (w) | GP4PP; per-file Unknown_00428fd3_Car.Unknown274 in 1 file(s)
+    uint16_t unk_278;  // 0x278 confirmed: 0x00402db6 (r) | GP4PP placeholder; per-file Unknown_00402db6_Car.Unknown278 in 1 file(s)
     uint16_t unk_27a;  // 0x27a confirmed: 0x00414cc2 (w) | GP4PP placeholder; per-file Unknown_00402db6_Car.Unknown27A in 1 file(s)
     uint16_t unk_27c;  // 0x27c confirmed: 0x00414cc2 (w) | GP4PP placeholder
-    uint16_t unk_27e;  // 0x27e confirmed: 0x00414cc2 (r) | GP4PP placeholder; per-file Unknown_00402db6_Car.Unknown27E in 1 file(s)
+    uint16_t unk_27e;  // 0x27e confirmed: 0x00402db6 (r), 0x00414cc2 (r) | GP4PP placeholder; per-file Unknown_00402db6_Car.Unknown27E in 1 file(s)
     uint16_t unk_280;  // 0x280 confirmed: 0x00414cc2 (w) | GP4PP placeholder
     uint16_t unk_282;  // 0x282 confirmed: 0x00414cc2 (w) | GP4PP placeholder
-    uint32_t unk_284;  // 0x284 confirmed: 0x004054e6 (rw), 0x004094e3 (w), 0x004279ab (rw) +1 | GP4PP placeholder; per-file Unknown_0042e4f8_Car.Limit284 in 1 file(s)
-    uint32_t unk_288;  // 0x288 confirmed: 0x0040f6d0 (w), 0x00427a53 (r), 0x0042882e (r) | GP4PP placeholder; per-file Unknown_004154d5_Car.Unknown288 in 1 file(s)
+    uint32_t unk_284;  // 0x284 confirmed: 0x004054e6 (rw), 0x004094e3 (w), 0x004279ab (rw) +2 | GP4PP placeholder; per-file Unknown_0042e4f8_Car.Limit284 in 1 file(s)
+    uint32_t unk_288;  // 0x288 confirmed: 0x0040f6d0 (w), 0x004154d5 (r), 0x00427a53 (r) +1 | GP4PP placeholder; per-file Unknown_004154d5_Car.Unknown288 in 1 file(s)
     uint32_t unk_28c;  // 0x28c confirmed: 0x0040f6d0 (r) | GP4PP placeholder
     uint32_t unk_290;  // 0x290 confirmed: 0x0040362e (r), 0x00429431 (w), 0x004298e4 (r) | GP4PP placeholder; widened (owner ruling 2026-12-08); GP4PP splits it as field_0x290..0x293 (uint8_t)
-    uint8_t unk_294;  // 0x294 confirmed: 0x00428efb (r) | GP4PP placeholder; per-file Unknown_004035c3_Car.Unknown294 in 2 file(s)
-    uint8_t unk_295;  // 0x295 confirmed: 0x00428efb (r), 0x0043d194 (w), 0x0044109d (w) | GP4PP placeholder; per-file Unknown_00428bea_Car.Unknown295 in 1 file(s)
+    uint8_t unk_294;  // 0x294 confirmed: 0x004035c3 (r), 0x00428efb (r), 0x00428fd3 (r) | GP4PP placeholder; per-file Unknown_004035c3_Car.Unknown294 in 2 file(s)
+    uint8_t unk_295;  // 0x295 confirmed: 0x00428bea (w), 0x00428efb (r), 0x0043d194 (w) +1 | GP4PP placeholder; per-file Unknown_00428bea_Car.Unknown295 in 1 file(s)
     int16_t unk_296;  // 0x296 confirmed: 0x00429431 (rw) | GP4PP placeholder; widened (owner ruling 2026-12-08); GP4PP splits it as field_0x296..0x297 (uint8_t); also written as uint16_t
     uint8_t pad_298[0x4];  // unknown
     uint32_t unk_29c;  // 0x29c probable: base only named by its worker: 0x0042fb30 (w) | GP4PP placeholder; widened (owner ruling 2026-12-08); GP4PP splits it as field_0x29C..0x29F (uint8_t)
@@ -322,26 +329,32 @@ struct CarDynamicData {
     uint8_t pad_2b8[0x3];  // unknown
     uint8_t unk_2bb;  // 0x2bb confirmed: 0x0040f6d0 (w) | GP4PP placeholder
     uint8_t pad_2bc[0x10];  // unknown
-    uint8_t wddSprings[0x10];  // 0x2cc provisional | GP4PP; GP4PP type WheelsD (layout not imported)
+    uint8_t wddSprings[0x10];  // 0x2cc probable: base only named by its worker: 0x0041f805 (r) | GP4PP; GP4PP type WheelsD (layout not imported)
     uint8_t wddRideHeight[0x10];  // 0x2dc provisional | GP4PP; GP4PP type WheelsD (layout not imported)
-    uint8_t tyreLoad_0x2EC[0x10];  // 0x2ec partial: also as uint32_t@+0x0, uint32_t@+0x4, uint32_t@+0x8: 0x0041d645 (r), 0x00420a21 (rw) | GP4PP (might be tyre load according to Prblanco); GP4PP type WheelsD (layout not imported); per-file Unknown_00418942_Car.Unknown2EC in 1 file(s)
-    uint8_t actualRideHeight[0x10];  // 0x2fc provisional | GP4PP; GP4PP type WheelsD (layout not imported)
-    uint8_t pad_30c[0x20];  // unknown
-    uint8_t susensionTravel[0x10];  // 0x32c provisional | GP4PP; GP4PP type WheelsD (layout not imported)
-    uint8_t pad_33c[0x20];  // unknown
-    uint8_t adPackers[0x10];  // 0x35c provisional | GP4PP; GP4PP type WheelsD (layout not imported)
-    uint8_t pad_36c[0x30];  // unknown
+    uint8_t tyreLoad_0x2EC[0x10];  // 0x2ec probable: base only named by its worker: 0x00418942 (r) | also as uint32_t@+0x0, uint32_t@+0x4, uint32_t@+0x8: 0x0041d645 (r), 0x00420a21 (rw) | GP4PP (might be tyre load according to Prblanco); GP4PP type WheelsD (layout not imported); per-file Unknown_00418942_Car.Unknown2EC in 1 file(s)
+    uint8_t actualRideHeight[0x10];  // 0x2fc probable: base only named by its worker: 0x0041f805 (r) | GP4PP; GP4PP type WheelsD (layout not imported)
+    uint8_t pad_30c[0x10];  // unknown
+    uint8_t unk_31c[0x10];  // 0x31c probable: base only named by its worker: 0x0041f805 (w) | GP4PP placeholder; GP4PP type WheelsD (layout not imported)
+    uint8_t susensionTravel[0x10];  // 0x32c probable: base only named by its worker: 0x0041f805 (r) | GP4PP; GP4PP type WheelsD (layout not imported)
+    uint8_t unk_33c[0x10];  // 0x33c probable: base only named by its worker: 0x0041f805 (r) | GP4PP placeholder; GP4PP type WheelsD (layout not imported)
+    uint8_t unk_34c[0x10];  // 0x34c probable: base only named by its worker: 0x0041f805 (r) | GP4PP placeholder; GP4PP type WheelsD (layout not imported)
+    uint8_t adPackers[0x10];  // 0x35c probable: base only named by its worker: 0x0041f805 (r) | GP4PP; GP4PP type WheelsD (layout not imported)
+    uint32_t unk_36c;  // 0x36c probable: base only named by its worker: 0x0043190d (r) | GP4PP placeholder; per-file Unknown_0043190d_Car.Unknown36C in 1 file(s)
+    uint32_t unk_370;  // 0x370 probable: base only named by its worker: 0x0043190d (r) | GP4PP placeholder; per-file Unknown_0043190d_Car.Unknown370 in 1 file(s)
+    uint8_t pad_374[0x8];  // unknown
+    uint8_t unk_37c[0x10];  // 0x37c probable: base only named by its worker: 0x0041f805 (r) | GP4PP placeholder; GP4PP type WheelsD (layout not imported)
+    uint8_t pad_38c[0x10];  // unknown
     uint8_t wddWheelSpeed[0x10];  // 0x39c provisional | GP4PP; GP4PP type WheelsD (layout not imported)
-    uint8_t wddSlowRebound[0x10];  // 0x3ac provisional | GP4PP; GP4PP type WheelsD (layout not imported)
-    uint8_t wddFastRebound[0x10];  // 0x3bc provisional | GP4PP; GP4PP type WheelsD (layout not imported)
-    uint8_t wddSlowBump[0x10];  // 0x3cc provisional | GP4PP; GP4PP type WheelsD (layout not imported)
-    uint8_t wddFastBump[0x10];  // 0x3dc provisional | GP4PP; GP4PP type WheelsD (layout not imported)
+    uint8_t wddSlowRebound[0x10];  // 0x3ac probable: base only named by its worker: 0x0041f805 (r) | GP4PP; GP4PP type WheelsD (layout not imported)
+    uint8_t wddFastRebound[0x10];  // 0x3bc probable: base only named by its worker: 0x0041f805 (r) | GP4PP; GP4PP type WheelsD (layout not imported)
+    uint8_t wddSlowBump[0x10];  // 0x3cc probable: base only named by its worker: 0x0041f805 (r) | GP4PP; GP4PP type WheelsD (layout not imported)
+    uint8_t wddFastBump[0x10];  // 0x3dc probable: base only named by its worker: 0x0041f805 (r) | GP4PP; GP4PP type WheelsD (layout not imported)
     uint8_t wddSlowRebound2[0x10];  // 0x3ec provisional | GP4PP; GP4PP type WheelsD (layout not imported)
     uint8_t wddSlowBump2[0x10];  // 0x3fc provisional | GP4PP; GP4PP type WheelsD (layout not imported)
     uint32_t antiRollbarRear;  // 0x40c provisional | GP4PP
     uint32_t antiRollbarFront;  // 0x410 provisional | GP4PP
-    uint8_t flags_0x414;  // 0x414 provisional | GP4PP; per-file Unknown_Car.Flags414 in 2 file(s)
-    uint8_t racePos;  // 0x415 confirmed: 0x00409aec (r) | GP4PP; per-file Unknown_0043b689_Car.Order415 in 1 file(s)
+    uint8_t flags_0x414;  // 0x414 probable: base only named by its worker: 0x00445fb4 (rw) | GP4PP; per-file Unknown_Car.Flags414 in 2 file(s)
+    uint8_t racePos;  // 0x415 confirmed: 0x00409aec (r), 0x0043b689 (rw) | GP4PP; per-file Unknown_0043b689_Car.Order415 in 1 file(s)
     uint16_t segDist_0x416;  // 0x416 probable: base only named by its worker: 0x0043e26c (r) | GP4PP
     uint8_t pad_418[0x2];  // unknown
     uint8_t controlMethodType;  // 0x41a provisional | GP4PP
@@ -397,6 +410,7 @@ static_assert(offsetof(CarDynamicData, flags_0x7A) == 0x7a, "CarDynamicData::fla
 static_assert(offsetof(CarDynamicData, flags_0x7B) == 0x7b, "CarDynamicData::flags_0x7B");
 static_assert(offsetof(CarDynamicData, id) == 0x7c, "CarDynamicData::id");
 static_assert(offsetof(CarDynamicData, trackOrderIndex) == 0x7d, "CarDynamicData::trackOrderIndex");
+static_assert(offsetof(CarDynamicData, unk_07e) == 0x7e, "CarDynamicData::unk_07e");
 static_assert(offsetof(CarDynamicData, tyreCompoundIndex) == 0x7f, "CarDynamicData::tyreCompoundIndex");
 static_assert(offsetof(CarDynamicData, flagsDamage1) == 0x80, "CarDynamicData::flagsDamage1");
 static_assert(offsetof(CarDynamicData, flagsDamage2) == 0x81, "CarDynamicData::flagsDamage2");
@@ -418,7 +432,6 @@ static_assert(offsetof(CarDynamicData, unk_094) == 0x94, "CarDynamicData::unk_09
 static_assert(offsetof(CarDynamicData, segDist) == 0x96, "CarDynamicData::segDist");
 static_assert(offsetof(CarDynamicData, speed) == 0x98, "CarDynamicData::speed");
 static_assert(offsetof(CarDynamicData, pitLaneState) == 0x9c, "CarDynamicData::pitLaneState");
-static_assert(offsetof(CarDynamicData, unk_09d) == 0x9d, "CarDynamicData::unk_09d");
 static_assert(offsetof(CarDynamicData, failureLapNr) == 0x9e, "CarDynamicData::failureLapNr");
 static_assert(offsetof(CarDynamicData, failureSeg) == 0x9f, "CarDynamicData::failureSeg");
 static_assert(offsetof(CarDynamicData, unk_0a0) == 0xa0, "CarDynamicData::unk_0a0");
@@ -435,6 +448,7 @@ static_assert(offsetof(CarDynamicData, unk_0ba) == 0xba, "CarDynamicData::unk_0b
 static_assert(offsetof(CarDynamicData, unk_0bc) == 0xbc, "CarDynamicData::unk_0bc");
 static_assert(offsetof(CarDynamicData, timeAbsLast) == 0xc0, "CarDynamicData::timeAbsLast");
 static_assert(offsetof(CarDynamicData, dragRelated_0x0C4) == 0xc4, "CarDynamicData::dragRelated_0x0C4");
+static_assert(offsetof(CarDynamicData, unk_0c6) == 0xc6, "CarDynamicData::unk_0c6");
 static_assert(offsetof(CarDynamicData, unk_0c8) == 0xc8, "CarDynamicData::unk_0c8");
 static_assert(offsetof(CarDynamicData, unk_0ca) == 0xca, "CarDynamicData::unk_0ca");
 static_assert(offsetof(CarDynamicData, flags_0x0CC) == 0xcc, "CarDynamicData::flags_0x0CC");
@@ -444,6 +458,7 @@ static_assert(offsetof(CarDynamicData, ctrlFlags_0x0CF) == 0xcf, "CarDynamicData
 static_assert(offsetof(CarDynamicData, weightFactor) == 0xd6, "CarDynamicData::weightFactor");
 static_assert(offsetof(CarDynamicData, ccSpeed) == 0xd8, "CarDynamicData::ccSpeed");
 static_assert(offsetof(CarDynamicData, unk_0da) == 0xda, "CarDynamicData::unk_0da");
+static_assert(offsetof(CarDynamicData, unk_0dc) == 0xdc, "CarDynamicData::unk_0dc");
 static_assert(offsetof(CarDynamicData, unk_0de) == 0xde, "CarDynamicData::unk_0de");
 static_assert(offsetof(CarDynamicData, unk_0e0) == 0xe0, "CarDynamicData::unk_0e0");
 static_assert(offsetof(CarDynamicData, numFeetIntoLap) == 0xe2, "CarDynamicData::numFeetIntoLap");
@@ -451,10 +466,12 @@ static_assert(offsetof(CarDynamicData, pitSeq) == 0xe4, "CarDynamicData::pitSeq"
 static_assert(offsetof(CarDynamicData, flags_0x0E5) == 0xe5, "CarDynamicData::flags_0x0E5");
 static_assert(offsetof(CarDynamicData, analogControl) == 0xe6, "CarDynamicData::analogControl");
 static_assert(offsetof(CarDynamicData, flags_0x0E7) == 0xe7, "CarDynamicData::flags_0x0E7");
+static_assert(offsetof(CarDynamicData, unk_0e8) == 0xe8, "CarDynamicData::unk_0e8");
 static_assert(offsetof(CarDynamicData, unk_0ea) == 0xea, "CarDynamicData::unk_0ea");
 static_assert(offsetof(CarDynamicData, unk_0ec) == 0xec, "CarDynamicData::unk_0ec");
 static_assert(offsetof(CarDynamicData, throttle) == 0xee, "CarDynamicData::throttle");
 static_assert(offsetof(CarDynamicData, timerPitSeq) == 0xf0, "CarDynamicData::timerPitSeq");
+static_assert(offsetof(CarDynamicData, unk_0f4) == 0xf4, "CarDynamicData::unk_0f4");
 static_assert(offsetof(CarDynamicData, powerMultiplier) == 0xf6, "CarDynamicData::powerMultiplier");
 static_assert(offsetof(CarDynamicData, drivenDistInSegs) == 0xf8, "CarDynamicData::drivenDistInSegs");
 static_assert(offsetof(CarDynamicData, teamIndex_0x0FD) == 0xfd, "CarDynamicData::teamIndex_0x0FD");
@@ -502,6 +519,7 @@ static_assert(offsetof(CarDynamicData, downforceRearWing) == 0x164, "CarDynamicD
 static_assert(offsetof(CarDynamicData, unk_168) == 0x168, "CarDynamicData::unk_168");
 static_assert(offsetof(CarDynamicData, downforceFrontWing) == 0x16a, "CarDynamicData::downforceFrontWing");
 static_assert(offsetof(CarDynamicData, unk_16c) == 0x16c, "CarDynamicData::unk_16c");
+static_assert(offsetof(CarDynamicData, unk_170) == 0x170, "CarDynamicData::unk_170");
 static_assert(offsetof(CarDynamicData, differential) == 0x172, "CarDynamicData::differential");
 static_assert(offsetof(CarDynamicData, ffScaling) == 0x173, "CarDynamicData::ffScaling");
 static_assert(offsetof(CarDynamicData, unk_174) == 0x174, "CarDynamicData::unk_174");
@@ -522,13 +540,16 @@ static_assert(offsetof(CarDynamicData, scheduledPitStop3_0x19B) == 0x19b, "CarDy
 static_assert(offsetof(CarDynamicData, fuel) == 0x19c, "CarDynamicData::fuel");
 static_assert(offsetof(CarDynamicData, unk_1a0) == 0x1a0, "CarDynamicData::unk_1a0");
 static_assert(offsetof(CarDynamicData, unk_1a4) == 0x1a4, "CarDynamicData::unk_1a4");
+static_assert(offsetof(CarDynamicData, unk_1a8) == 0x1a8, "CarDynamicData::unk_1a8");
 static_assert(offsetof(CarDynamicData, unk_1ac) == 0x1ac, "CarDynamicData::unk_1ac");
 static_assert(offsetof(CarDynamicData, unk_1ae) == 0x1ae, "CarDynamicData::unk_1ae");
+static_assert(offsetof(CarDynamicData, unk_1b4) == 0x1b4, "CarDynamicData::unk_1b4");
 static_assert(offsetof(CarDynamicData, pSeg_0x1B8) == 0x1b8, "CarDynamicData::pSeg_0x1B8");
 static_assert(offsetof(CarDynamicData, carOS_0x1BC) == 0x1bc, "CarDynamicData::carOS_0x1BC");
 static_assert(offsetof(CarDynamicData, unk_1be) == 0x1be, "CarDynamicData::unk_1be");
 static_assert(offsetof(CarDynamicData, unk_1c0) == 0x1c0, "CarDynamicData::unk_1c0");
 static_assert(offsetof(CarDynamicData, unk_1c2) == 0x1c2, "CarDynamicData::unk_1c2");
+static_assert(offsetof(CarDynamicData, unk_1c4) == 0x1c4, "CarDynamicData::unk_1c4");
 static_assert(offsetof(CarDynamicData, unk_1c5) == 0x1c5, "CarDynamicData::unk_1c5");
 static_assert(offsetof(CarDynamicData, gearRatios) == 0x1c6, "CarDynamicData::gearRatios");
 static_assert(offsetof(CarDynamicData, numGears) == 0x1cd, "CarDynamicData::numGears");
@@ -550,6 +571,7 @@ static_assert(offsetof(CarDynamicData, timer1F0) == 0x1f0, "CarDynamicData::time
 static_assert(offsetof(CarDynamicData, flags1F5) == 0x1f5, "CarDynamicData::flags1F5");
 static_assert(offsetof(CarDynamicData, unk_1f6) == 0x1f6, "CarDynamicData::unk_1f6");
 static_assert(offsetof(CarDynamicData, flags1F7) == 0x1f7, "CarDynamicData::flags1F7");
+static_assert(offsetof(CarDynamicData, unk_1f8) == 0x1f8, "CarDynamicData::unk_1f8");
 static_assert(offsetof(CarDynamicData, timer1FC) == 0x1fc, "CarDynamicData::timer1FC");
 static_assert(offsetof(CarDynamicData, unk_200) == 0x200, "CarDynamicData::unk_200");
 static_assert(offsetof(CarDynamicData, index_0x201) == 0x201, "CarDynamicData::index_0x201");
@@ -558,10 +580,13 @@ static_assert(offsetof(CarDynamicData, flags_0x203) == 0x203, "CarDynamicData::f
 static_assert(offsetof(CarDynamicData, physicsRelated_0x204) == 0x204, "CarDynamicData::physicsRelated_0x204");
 static_assert(offsetof(CarDynamicData, physicsRelated_0x206) == 0x206, "CarDynamicData::physicsRelated_0x206");
 static_assert(offsetof(CarDynamicData, physicsRelated_0x208) == 0x208, "CarDynamicData::physicsRelated_0x208");
+static_assert(offsetof(CarDynamicData, unk_20e) == 0x20e, "CarDynamicData::unk_20e");
+static_assert(offsetof(CarDynamicData, unk_20f) == 0x20f, "CarDynamicData::unk_20f");
 static_assert(offsetof(CarDynamicData, wheelsB_0x210) == 0x210, "CarDynamicData::wheelsB_0x210");
 static_assert(offsetof(CarDynamicData, wheelsB_0x214) == 0x214, "CarDynamicData::wheelsB_0x214");
 static_assert(offsetof(CarDynamicData, wheelsB_0x218) == 0x218, "CarDynamicData::wheelsB_0x218");
 static_assert(offsetof(CarDynamicData, unk_21c) == 0x21c, "CarDynamicData::unk_21c");
+static_assert(offsetof(CarDynamicData, unk_21e) == 0x21e, "CarDynamicData::unk_21e");
 static_assert(offsetof(CarDynamicData, timer220) == 0x220, "CarDynamicData::timer220");
 static_assert(offsetof(CarDynamicData, fuelLaps_0x224) == 0x224, "CarDynamicData::fuelLaps_0x224");
 static_assert(offsetof(CarDynamicData, tyreSetSelLapsDone) == 0x226, "CarDynamicData::tyreSetSelLapsDone");
@@ -577,6 +602,7 @@ static_assert(offsetof(CarDynamicData, unk_23c) == 0x23c, "CarDynamicData::unk_2
 static_assert(offsetof(CarDynamicData, unk_23e) == 0x23e, "CarDynamicData::unk_23e");
 static_assert(offsetof(CarDynamicData, unk_240) == 0x240, "CarDynamicData::unk_240");
 static_assert(offsetof(CarDynamicData, engineTemperature) == 0x244, "CarDynamicData::engineTemperature");
+static_assert(offsetof(CarDynamicData, unk_248) == 0x248, "CarDynamicData::unk_248");
 static_assert(offsetof(CarDynamicData, brake) == 0x24a, "CarDynamicData::brake");
 static_assert(offsetof(CarDynamicData, unk_24c) == 0x24c, "CarDynamicData::unk_24c");
 static_assert(offsetof(CarDynamicData, unk_24e) == 0x24e, "CarDynamicData::unk_24e");
@@ -598,6 +624,7 @@ static_assert(offsetof(CarDynamicData, unk_270) == 0x270, "CarDynamicData::unk_2
 static_assert(offsetof(CarDynamicData, unk_272) == 0x272, "CarDynamicData::unk_272");
 static_assert(offsetof(CarDynamicData, unk_273) == 0x273, "CarDynamicData::unk_273");
 static_assert(offsetof(CarDynamicData, timer274) == 0x274, "CarDynamicData::timer274");
+static_assert(offsetof(CarDynamicData, unk_278) == 0x278, "CarDynamicData::unk_278");
 static_assert(offsetof(CarDynamicData, unk_27a) == 0x27a, "CarDynamicData::unk_27a");
 static_assert(offsetof(CarDynamicData, unk_27c) == 0x27c, "CarDynamicData::unk_27c");
 static_assert(offsetof(CarDynamicData, unk_27e) == 0x27e, "CarDynamicData::unk_27e");
@@ -619,8 +646,14 @@ static_assert(offsetof(CarDynamicData, wddSprings) == 0x2cc, "CarDynamicData::wd
 static_assert(offsetof(CarDynamicData, wddRideHeight) == 0x2dc, "CarDynamicData::wddRideHeight");
 static_assert(offsetof(CarDynamicData, tyreLoad_0x2EC) == 0x2ec, "CarDynamicData::tyreLoad_0x2EC");
 static_assert(offsetof(CarDynamicData, actualRideHeight) == 0x2fc, "CarDynamicData::actualRideHeight");
+static_assert(offsetof(CarDynamicData, unk_31c) == 0x31c, "CarDynamicData::unk_31c");
 static_assert(offsetof(CarDynamicData, susensionTravel) == 0x32c, "CarDynamicData::susensionTravel");
+static_assert(offsetof(CarDynamicData, unk_33c) == 0x33c, "CarDynamicData::unk_33c");
+static_assert(offsetof(CarDynamicData, unk_34c) == 0x34c, "CarDynamicData::unk_34c");
 static_assert(offsetof(CarDynamicData, adPackers) == 0x35c, "CarDynamicData::adPackers");
+static_assert(offsetof(CarDynamicData, unk_36c) == 0x36c, "CarDynamicData::unk_36c");
+static_assert(offsetof(CarDynamicData, unk_370) == 0x370, "CarDynamicData::unk_370");
+static_assert(offsetof(CarDynamicData, unk_37c) == 0x37c, "CarDynamicData::unk_37c");
 static_assert(offsetof(CarDynamicData, wddWheelSpeed) == 0x39c, "CarDynamicData::wddWheelSpeed");
 static_assert(offsetof(CarDynamicData, wddSlowRebound) == 0x3ac, "CarDynamicData::wddSlowRebound");
 static_assert(offsetof(CarDynamicData, wddFastRebound) == 0x3bc, "CarDynamicData::wddFastRebound");

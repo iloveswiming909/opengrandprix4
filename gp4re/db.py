@@ -54,6 +54,7 @@ CREATE INDEX IF NOT EXISTS attempts_addr ON attempts(addr);
 CREATE TABLE IF NOT EXISTS events(
   id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL, addr INTEGER, agent TEXT, event TEXT, detail TEXT);
 CREATE TABLE IF NOT EXISTS goals(goal TEXT, addr INTEGER, PRIMARY KEY(goal, addr));
+CREATE TABLE IF NOT EXISTS regress_fp(addr INTEGER PRIMARY KEY, fp TEXT, overall TEXT, ts REAL);
 """
 
 ANALYSIS_TABLES = ("functions", "edges", "func_imports", "func_globals", "strings", "jtables")

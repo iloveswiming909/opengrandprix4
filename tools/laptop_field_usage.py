@@ -6,11 +6,17 @@ Scans every accepted reconstruction in src/gp4/{c,asm}/ for
   GP4_FIELD(type, base, off)   -> a field of the object at `base`
   GP4_GLOBAL(type, addr)       -> a global (base "GLOBAL", offset = addr)
   GP4_ARRAY(type, addr)        -> a global array (base "ARRAY")
-  struct Unknown_<x> { ... }   -> a per-file struct (one row per member, offset computed)
+  struct <Name> { ... }        -> a per-file struct (one row per member, offset computed, rw decl)
+  v->member, v.member, &v->m  -> a use of a per-file struct member through a variable declared
+                                 with that struct type (or a reinterpret_cast/static_cast to it):
+                                 resolved to the member's offset, rw r/w/rw/a, kind "member"
 
 and writes build/types/field-usage.tsv (gitignored):
 
-  addr  file  base  base_origin  offset  ctype  rw  struct  vtables  region
+  addr  file  base  base_origin  offset  ctype  rw  struct  vtables  region  kind
+
+* kind is field (GP4_FIELD), global, array, decl (member declaration) or member (a use of a
+  declared member). A declaration is not a use: only field and member rows are evidence of access.
 
 * rw is read from the text around the access: w (plain `=`), rw (compound assignment, ++/--),
   a (address taken with `&`), r (anything else), decl (a struct member declaration).
@@ -42,7 +48,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SRC = ROOT / "src" / "gp4"
-DB = ROOT / "state" / "gp4re.sqlite"
+DB = ROOT / "state" / "backups" / "gp4re.20261208-laptop-frozen.sqlite"  # frozen laptop ledger, read-only
 OUT = ROOT / "build" / "types" / "field-usage.tsv"  # gitignored; regenerate with this tool
 GROUPS = ROOT / "docs" / "types" / "field-usage-groups.tsv"
 VTCACHE = ROOT / "docs" / "t3" / "vtables.json"
@@ -56,7 +62,7 @@ TYPE_SIZE = {
 }
 
 CALL_RE = re.compile(r"\bGP4_(FIELD|GLOBAL|ARRAY)\s*\(")
-STRUCT_RE = re.compile(r"\bstruct\s+(Unknown_\w+)\s*\{")
+STRUCT_RE = re.compile(r"(?m)^[ \t]*struct\s+([A-Za-z_]\w*)\s*\{")
 MEMBER_RE = re.compile(r"^\s*([A-Za-z_][\w:\s]*?[\w*])\s*(\*?)\s*([A-Za-z_]\w*)\s*(?:\[([^\]]+)\])?\s*;")
 
 
@@ -144,6 +150,52 @@ def struct_rows(text: str):
                 off += size * count
 
 
+FIRST_PARAM = re.compile(r"__(?:fastcall|thiscall)\s+\w+\(\s*(?:const\s+)?(\w+)\s*\*\s*(\w+)")
+CAST_USE = r"(?:reinterpret_cast|static_cast)<\s*(?:const\s+)?{s}\s*\*\s*>\s*\(((?:[^()]|\([^()]*\))*)\)\s*->\s*([A-Za-z_]\w*)"
+
+
+def skip_index(text: str, j: int) -> int:
+    """Index after any `[...]` subscripts that follow position j."""
+    while True:
+        k = j
+        while k < len(text) and text[k] in " \t":
+            k += 1
+        if k >= len(text) or text[k] != "[":
+            return j
+        depth = 0
+        while k < len(text):
+            depth += {"[": 1, "]": -1}.get(text[k], 0)
+            k += 1
+            if depth == 0:
+                break
+        j = k
+
+
+def member_rows(text: str, structs: dict):
+    """Uses of per-file struct members: yields (base, origin, struct, member, rw)."""
+    if not structs:
+        return
+    names = "|".join(map(re.escape, sorted(structs, key=len, reverse=True)))
+    var_type, origins = {}, {}
+    for m in re.finditer(r"\b(" + names + r")\b\s*(?:const\s*)?(\*+|&)?\s*(?:const\s+)?([A-Za-z_]\w*)\s*(?=[=,);\[]|$)",
+                         text, re.M):
+        if m.group(3) not in structs and m.group(3) not in ("const", "operator"):
+            var_type.setdefault(m.group(3), m.group(1))
+    for m in FIRST_PARAM.finditer(text):
+        if m.group(1) in structs:
+            origins[m.group(2)] = "param1:ecx"
+    for var, sname in var_type.items():
+        origin = origins.get(var) or origin_of(text, var)
+        for u in re.finditer(r"(?<![\w.>])" + re.escape(var) + r"\s*(?:->|\.)\s*([A-Za-z_]\w*)", text):
+            if u.group(1) in structs[sname]:
+                yield var, origin, sname, u.group(1), classify_rw(text, u.start(), skip_index(text, u.end()))
+    for sname in structs:
+        for u in re.finditer(CAST_USE.format(s=re.escape(sname)), text):
+            if u.group(2) in structs[sname]:
+                inner = compact(u.group(1))
+                yield inner, inner, sname, u.group(2), classify_rw(text, u.start(), skip_index(text, u.end()))
+
+
 def load_vtables(refresh: bool):
     if VTCACHE.exists() and not refresh:
         return {int(k, 16): [int(m, 16) for m in v] for k, v in json.loads(VTCACHE.read_text()).items()}
@@ -181,7 +233,7 @@ def scan(out_path, vts, regions):
     with open(out_path, "w", newline="") as fh:
         w = csv.writer(fh, delimiter="\t", lineterminator="\n")
         w.writerow(["addr", "file", "base", "base_origin", "offset", "ctype", "rw", "struct",
-                    "vtables", "region"])
+                    "vtables", "region", "kind"])
         for f in sorted(SRC.glob("*/[0-9a-f][0-9a-f][0-9a-f][0-9a-f]/*.cpp")):
             try:
                 addr = int(f.stem, 16)
@@ -203,17 +255,25 @@ def scan(out_path, vts, regions):
                     o = eval_int(off)
                     w.writerow([f"0x{addr:08x}", rel, compact(base), origins[base],
                                 f"0x{o:x}" if o is not None else compact(off), " ".join(ctype.split()),
-                                classify_rw(text_nc, m.start(), end), "", vt, reg])
+                                classify_rw(text_nc, m.start(), end), "", vt, reg, "field"])
                     n_rows += 1
                 elif kind in ("GLOBAL", "ARRAY") and len(args) == 2:
                     ctype, ga = args
                     o = eval_int(ga)
                     w.writerow([f"0x{addr:08x}", rel, kind, "", f"0x{o:08x}" if o is not None else compact(ga),
-                                " ".join(ctype.split()), classify_rw(text_nc, m.start(), end), "", vt, reg])
+                                " ".join(ctype.split()), classify_rw(text_nc, m.start(), end), "", vt, reg,
+                                kind.lower()])
                     n_rows += 1
+            structs = {}
             for sname, off, ctype, member in struct_rows(text_nc):
                 w.writerow([f"0x{addr:08x}", rel, member, "", f"0x{off:x}" if off is not None else "?",
-                            ctype, "decl", sname, vt, reg])
+                            ctype, "decl", sname, vt, reg, "decl"])
+                structs.setdefault(sname, {})[member] = (off, ctype)
+                n_rows += 1
+            for base, origin, sname, member, rw in member_rows(text_nc, structs):
+                off, ctype = structs[sname][member]
+                w.writerow([f"0x{addr:08x}", rel, compact(base), origin, f"0x{off:x}" if off is not None else "?",
+                            ctype, rw, sname, vt, reg, "member"])
                 n_rows += 1
     return n_files, n_rows
 

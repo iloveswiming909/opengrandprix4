@@ -89,7 +89,10 @@ class GuardTests(unittest.TestCase):
         return p.returncode
 
     def test_paths(self):
-        self.assertEqual(self.run_guard("Write", {"file_path": str(ROOT / "build/scratch/00401d80/v1.cpp")}), 0)
+        self.assertEqual(self.run_guard("Write", {"file_path": str(ROOT / "build/scratch/00401d80/cand.cpp")}), 0)
+        self.assertEqual(self.run_guard("Edit", {"file_path": str(ROOT / "build/scratch/00401d80/cand.cpp")}), 0)
+        # numbered versions are written by `work try` only
+        self.assertEqual(self.run_guard("Write", {"file_path": str(ROOT / "build/scratch/00401d80/v1.cpp")}), 2)
         self.assertEqual(self.run_guard("Write", {"file_path": str(ROOT / "src/gp4/c/0051/00510b48.cpp")}), 2)
         self.assertEqual(self.run_guard("Edit", {"file_path": str(ROOT / "Grand-Prix-4/Grand Prix 4/GP4.exe")}), 2)
 

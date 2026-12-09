@@ -1226,5 +1226,14 @@
    "0x005b9d41:taken"
   ],
   "evidence": "Lead disassembly check 2026-10-23: the allocation-failure edge from test eax,eax / je at 0x5b9d37/0x5b9d41 enters 0x5b9d4c (xor eax,eax); 0x5b9d4e loads ecx from the stack and 0x5b9d52 writes [eax], i.e. address 0, which faults with the oracle's unmapped null page: it cannot complete a valid-return case (as the accepted 0x5b7bf0). The candidate retains the null-result path and its dereference. Outside the valid-return domain, not a claim that allocation cannot fail."
+ },
+ "0x005bb130": {
+  "blocks": [
+   "0x005bb159"
+  ],
+  "branches": [
+   "0x005bb14e:taken"
+  ],
+  "evidence": "0x5bb159 is reached only when the HeapAlloc wrapper 0x446a40 returns 0 (je at 0x5bb14e); it sets eax=0 and 0x5bb15b stores edi to [eax] = address 0, so the original faults on every case through it and no valid case can cover it. Laptop request 2026-12-07 (worker d01)."
  }
 }

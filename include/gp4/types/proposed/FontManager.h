@@ -13,8 +13,12 @@
 // Name: confirmed by the strings "Fonts\\" and ".gpf" in the instance's load method and by the
 // ledger name Fonts_EnumerateAvailable.
 // Evidence: tools/laptop_class_scan.py FontManager --instance 0x00b2ec28 (build/types/classes/).
-// Status words as in SlotTable.h; "confirmed" here means an accepted method called with
-// ecx = 0x00b2ec28 declares or accesses the field with this width.
+// Status words (evidence rule of 2026-12-09, re-derived by tools/laptop_class_status.py):
+//   confirmed = used (r/w/a) with this width by an accepted method tied to the class (ecx = 0x00b2ec28, or the static
+//   instance itself; FontNode fields: a node loaded from the font list inside such a method);
+//   probable = used, but the base is neither traced nor tied; declared = declared at this offset
+//   by a per-file struct and never used (a declaration is not a use); partial = used only with
+//   another width; provisional = no accepted use (disassembly, specs/ or community source only).
 //
 // Size 0x10: the constructor zeroes four dwords, and the next global any function refers to is
 // 0x00b2ec38 (frozen ledger func_globals).
@@ -40,9 +44,9 @@ struct FontNode {
 
 // SIZE 0x10
 struct FontManager {
-    FontNode* fonts;               // 0x000 confirmed: 0x005b96d0 (rw, decl Fonts00), 0x005b9640 (w) | head of the font list
-    uint32_t unk_004;              // 0x004 confirmed: 0x005b96d0 (w), 0x005b9640 (w) | cleared with the font head (a count or tail; not read by accepted code)
-    FontListEntry* entries;        // 0x008 confirmed: 0x005b96d0 (rw, decl Entries08), 0x005b9640 (w) | list linked at entry+0x88; each entry is emptied by 0x005b9cc0
+    FontNode* fonts;               // 0x000 confirmed: 0x005b9640 (w), 0x005b96d0 (rw) | head of the font list
+    uint32_t unk_004;              // 0x004 confirmed: 0x005b9640 (w), 0x005b96d0 (w) | cleared with the font head (a count or tail; not read by accepted code)
+    FontListEntry* entries;        // 0x008 confirmed: 0x005b9640 (w), 0x005b96d0 (rw) | list linked at entry+0x88; each entry is emptied by 0x005b9cc0
     uint32_t unk_00c;              // 0x00c confirmed: 0x005b9640 (w) | zeroed by the constructor only
 };
 #pragma pack(pop)

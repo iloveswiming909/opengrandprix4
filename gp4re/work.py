@@ -1,7 +1,8 @@
 """The work ledger: the per-function loop shared by workers and the lead.
 
-Worker loop (see prompts/worker.md):
-    claim -> show (context packet) -> write build/scratch/<ADDR>/vK.cpp -> try -> accept | defer
+Worker loop (see .claude/agents/gp4-worker.md and prompts/modules/):
+    claim -> show (context packet + protocol modules) -> write build/scratch/<ADDR>/cand.cpp
+    -> try (archives it as the next vN.cpp) -> accept | defer
 
 Lead tools: status, sweep, requeue, exclude/include, names conflicts/set, goals, export.
 Every command prints compact text for agents; ``--json`` prints machine-readable output.
@@ -28,6 +29,7 @@ from .spec import parse as parse_spec
 LEASE_S = 2 * 3600
 DEFAULT_CAP = 8
 SCRATCH = REPO / "build" / "scratch"
+CAND = "cand.cpp"          # the one file a worker writes; `work try` archives each one as vN.cpp
 DONE = dbm.DONE_STATES
 
 
@@ -41,6 +43,28 @@ def parse_addr(s: str) -> int:
 
 def hx(a: int) -> str:
     return f"0x{a:08x}"
+
+
+# ===================================================================== fence
+def fenced_regions(con) -> list[str]:
+    """Region labels (prefixes) this machine must not touch: meta 'fence', comma-separated
+    (`gp4re goal fence R5-cpp-mixed`; `gp4re goal fence` clears it; both are logged as `fence`
+    events). Used for the R5 split of 2026-12-07; cleared 2026-12-09 when the 2026-12-08 plan made
+    the desktop's ledger the single one. Kept for any future region split."""
+    return [x.strip() for x in (dbm.meta_get(con, "fence") or "").split(",") if x.strip()]
+
+
+def fence_problem(con, lo: int, hi: int | None = None) -> str | None:
+    """Why [lo, hi) may not be touched here, or None. Uses the regions table, so it also covers
+    addresses that are not function starts (globals, types)."""
+    fence = fenced_regions(con)
+    if not fence:
+        return None
+    hi = lo + 1 if hi is None else hi
+    for (label,) in con.execute("SELECT label FROM regions WHERE start < ? AND end_addr > ?", (hi, lo)):
+        if any(label.startswith(f) for f in fence):
+            return f"{lo:#010x} is in fenced region {label} (owned by the other machine; meta 'fence')"
+    return None
 
 
 # ===================================================================== claim
@@ -66,6 +90,8 @@ def claim(con, agent: str, count: int = 1, min_size: int | None = None, max_size
         where.append("(',' || f.tags || ',') LIKE :tag"); p["tag"] = f"%,{tag},%"
     if goal and addr is None:
         where.append("l.addr IN (SELECT addr FROM goals WHERE goal=:goal)"); p["goal"] = goal
+    for k, f in enumerate(fenced_regions(con)):   # applies to --addr claims too
+        where.append(f"COALESCE(f.region, '') NOT LIKE :fence{k}"); p[f"fence{k}"] = f + "%"
     sql = f"""
       SELECT l.addr,
         (SELECT COUNT(*) FROM edges e JOIN ledger c ON c.addr=e.dst
@@ -176,7 +202,45 @@ def call_sites(con, b, callee: int, limit: int = 3) -> list[str]:
     return out
 
 
-def packet(con, addr: int, full_asm: bool = False) -> str:
+MODULES = REPO / "prompts" / "modules"
+_DX = re.compile(r"(?i)d3d|dinput|dsound|directinput|directsound")
+
+
+def modules_for(con, f) -> list[str]:
+    """The protocol modules (prompts/modules/<name>.md) a function needs, from its traits. The
+    worker core (.claude/agents/gp4-worker.md) covers everything else."""
+    addr, region = f["addr"], f["region"] or ""
+    l = con.execute("SELECT track FROM ledger WHERE addr=?", (addr,)).fetchone()
+    regs_in = [x for x in (f["regs_in"] or "").split(",") if x]
+    imps = [r[0] for r in con.execute("SELECT import FROM func_imports WHERE addr=?", (addr,))]
+    has_globals = con.execute("SELECT 1 FROM func_globals WHERE addr=? LIMIT 1", (addr,)).fetchone()
+    has_jt = con.execute("SELECT 1 FROM jtables WHERE addr=? LIMIT 1", (addr,)).fetchone()
+    out = []
+    if (l and l["track"] == "asm") or f["style"] == "asm-like" or f["flags_in"] or f["fpu_in"] \
+            or any(r != "ecx" for r in regs_in):
+        out.append("regs")
+    if f["x87"] or f["fpu_in"]:
+        out.append("x87")
+    if any(not _DX.search(i) for i in imps):
+        out.append("win32")
+    if f["indirect_calls"] or any(_DX.search(i) for i in imps):
+        out.append("com")
+    if has_globals or regs_in or f["style"] == "thiscall" or (f["args_est"] or 0) > 0:
+        out.append("specs")
+    if region.startswith("R1"):
+        out.append("sim")
+    if f["style"] == "thiscall" or region.startswith(("R2", "R5")):
+        out.append("cpp")
+    if region.startswith("R3") or has_jt:
+        out.append("r3")
+    if region.startswith("R5"):
+        out.append("r5")
+    return out
+
+
+def packet(con, addr: int, full_asm: bool = False, seen: set | None = None) -> str:
+    """seen: module names already printed by this command (claim --context prints several
+    packets; each module appears once)."""
     b = verify.gp4_binary()
     f = con.execute("SELECT * FROM functions WHERE addr=?", (addr,)).fetchone()
     if not f:
@@ -255,6 +319,16 @@ def packet(con, addr: int, full_asm: bool = False) -> str:
         src = (REPO / nb["src"]).read_text(errors="replace").splitlines()
         L.append(f"--- nearest accepted function in this region: {nb['src']}")
         L += ["  " + x for x in src[:45]]
+    seen = set() if seen is None else seen
+    mods = modules_for(con, f)
+    L.append("--- protocol modules for this function: " + (", ".join(mods) or "none (the core covers it)"))
+    for m in mods:
+        if m in seen:
+            L.append(f"--- protocol module: {m} (printed above)")
+            continue
+        seen.add(m)
+        L.append(f"--- protocol module: {m}")
+        L += (MODULES / f"{m}.md").read_text(encoding="utf-8").splitlines()
     return "\n".join(L)
 
 
@@ -276,11 +350,15 @@ def try_candidate(con, addr: int, file: str, agent: str, cap: int, record: bool 
     prev = con.execute("SELECT id, file FROM attempts WHERE addr=? AND src_sha=?", (addr, src_sha)).fetchone()
     if prev and record and not rerun:
         return {"overall": "refused", "why": f"byte-identical to an earlier attempt ({prev['file']}); change something"}
+    archived = None
+    if record and not rerun and cand.name == CAND:
+        cand = archived = archive_candidate(cand)   # cand.cpp -> the next free vN.cpp, which is what is tried
     replay = verify._REPLAY_OVERRIDE             # the CLI's --replay sessions, recorded with the attempt
     fp = verify.fingerprint(cand, replay=replay)  # taken before the run: what this verdict is about
     res = verify.run(addr, candidate=cand, agent=agent)
-    # lint (annotation/spec syntax) and build failures are mechanical: they do not use up the cap
-    counted = not any(g["gate"] in ("lint", "build") and g["status"] == "fail" for g in res["gates"])
+    # lint (annotation/spec syntax), build and spec-parse failures are mechanical: they do not use
+    # up the cap (prompts/worker.md promises spec slips are free; the laptop saw them counted)
+    counted = not any(g["gate"] in ("lint", "build", "spec") and g["status"] == "fail" for g in res["gates"])
     res["why"] = _why(res)
     if record:
         n_prev = con.execute("SELECT COUNT(*) FROM attempts WHERE addr=? AND verdict!='build-failed'", (addr,)).fetchone()[0]
@@ -301,12 +379,26 @@ def try_candidate(con, addr: int, file: str, agent: str, cap: int, record: bool 
                                      **({"replay": replay} if replay else {})})))
             if counted:
                 con.execute("UPDATE ledger SET attempts=attempts+1, updated=? WHERE addr=?", (time.time(), addr))
+    if archived is not None:
+        res["file"] = _rel(archived)
     return res
+
+
+def archive_candidate(cand: Path) -> Path:
+    """Copy a worker's build/scratch/<addr>/cand.cpp to the next free vN.cpp beside it (never
+    overwriting one) and return that path. Workers always write cand.cpp; numbering is the tool's."""
+    nums = [int(m.group(1)) for f in cand.parent.glob("v*.cpp") for m in [re.fullmatch(r"v(\d+)\.cpp", f.name)] if m]
+    dest = cand.parent / f"v{max(nums, default=0) + 1}.cpp"
+    shutil.copyfile(cand, dest)
+    return dest
 
 
 def accept(con, addr: int, file: str, agent: str) -> dict:
     """Commit a passing candidate. A passing try of these exact bytes whose fingerprint (gates,
     headers, runtime, specs, config) still matches is reused; anything else is verified again."""
+    fp_ = fence_problem(con, addr)
+    if fp_:
+        return {"accepted": False, "addr": f"0x{addr:08x}", "overall": "refused", "why": fp_}
     cand = _cand_path(addr, file)
     if not cand.exists():
         return {"accepted": False, "overall": "error", "why": f"{file} does not exist"}
@@ -334,6 +426,9 @@ def accept(con, addr: int, file: str, agent: str) -> dict:
 def commit(con, addr: int, cand: Path, res: dict, agent: str) -> dict:
     """Write src/ and the ledger for a verified pass (res: a passing verify.run result, or a reused
     one carrying 'brief'). The whole set must still link with the new source in it."""
+    fp_ = fence_problem(con, addr)
+    if fp_:
+        return {"accepted": False, "addr": f"0x{addr:08x}", "overall": "refused", "gates": [], "why": fp_}
     veto = replay_veto(con, addr, cand, res)
     if veto:
         return {"accepted": False, "addr": f"0x{addr:08x}", "overall": "refused", "gates": [], "why": veto}
@@ -457,6 +552,8 @@ def render_verdict(res: dict) -> str:
     L = []
     if "attempt" in res:
         L.append(f"ATTEMPT {res['attempt']}/{res['cap']}  {res['addr']} {res.get('name', '')}")
+    if res.get("file"):
+        L.append(f"archived as {res['file']}")
     for g in res["gates"]:
         k, s = g["gate"], g["status"]
         if k == "shape":
@@ -518,6 +615,9 @@ def _propose_name(con, addr, name, typ, agent, evidence, kind="func"):
 
 
 def name(con, addr, nm, typ, agent, evidence, kind, force=False):
+    fp_ = fence_problem(con, addr)
+    if fp_:
+        return f"refused: {fp_}"
     with dbm.tx(con):
         if force:
             con.execute("INSERT OR REPLACE INTO names VALUES(?,?,?,?,?,?,?,?)",
@@ -532,16 +632,21 @@ def status(con) -> dict:
     by_state = collections.Counter()
     bytes_state = collections.Counter()
     by_track = collections.defaultdict(collections.Counter)
-    for r in con.execute("SELECT l.state, l.track, f.size, f.kind FROM ledger l JOIN functions f ON f.addr=l.addr"):
+    by_region = collections.defaultdict(collections.Counter)
+    for r in con.execute("SELECT l.state, l.track, f.size, f.kind, f.region FROM ledger l "
+                         "JOIN functions f ON f.addr=l.addr"):
         by_state[r["state"]] += 1
         bytes_state[r["state"]] += r["size"]
         if r["kind"] == "game":
             by_track[r["track"]][r["state"]] += 1
+            by_region[(r["region"] or "?").split("-")[0]][r["state"]] += 1
     game_bytes = con.execute("SELECT SUM(size) FROM functions WHERE kind='game'").fetchone()[0] or 1
     done_bytes = sum(bytes_state[s] for s in DONE)
     return {
         "functions": sum(by_state.values()), "by_state": dict(by_state),
         "by_track": {k: dict(v) for k, v in by_track.items()},
+        "by_region": {k: dict(v) for k, v in sorted(by_region.items())},
+        "fence": fenced_regions(con),
         "game_bytes": game_bytes, "accepted_bytes": done_bytes,
         "progress_pct": round(100 * done_bytes / game_bytes, 3),
         "active_goal": dbm.meta_get(con, "active_goal"),

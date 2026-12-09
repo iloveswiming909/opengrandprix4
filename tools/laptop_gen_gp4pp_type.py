@@ -128,7 +128,10 @@ def load_evidence(groups: set[str], struct_re: re.Pattern | None, origin_re: re.
             if r["addr"] in exclude:
                 continue
             by_origin = bool(origin_re and origin_re.search(r["base_origin"]))
-            if fu.group_key(r) in groups or by_origin:
+            # a use of a member of a per-file struct that describes this type (kind "member")
+            by_struct = bool(r.get("kind") == "member" and struct_re and struct_re.search(r["struct"])
+                             and r["offset"] != "?")
+            if fu.group_key(r) in groups or by_origin or by_struct:
                 m = REG.search(r["base_origin"])
                 r["traced"] = (fu.group_key(r).startswith("g:") or by_origin
                                or bool(m and (r["addr"], m.group(1)) in traced))
@@ -144,6 +147,11 @@ def load_evidence(groups: set[str], struct_re: re.Pattern | None, origin_re: re.
                 if stride and fu.group_key(r).startswith("g:"):
                     r["o"] %= stride
                 r["w"] = ctype_size(r["ctype"])
+                am = re.fullmatch(r"(.+?)\[(.+)\]", r["ctype"])
+                if am and ctype_size(am.group(1)) and fu.eval_int(am.group(2)):
+                    # a per-file array member (kind "member"): its whole extent, used as one unit
+                    r["w"] = ctype_size(am.group(1)) * fu.eval_int(am.group(2))
+                    r["whole"] = True
                 acc.append(r)
     return acc, decl
 
@@ -232,7 +240,8 @@ def main():
         if f["arr"]:  # arrays: any element access at element width is exact
             cnt = fu.eval_int(f["arr"][1:-1]) or 1
             ew = f["size"] // cnt
-            exact = [r for r in rows if (r["o"] - f["off"]) % ew == 0 and r["w"] == ew]
+            exact = [r for r in rows if ((r["o"] - f["off"]) % ew == 0 and r["w"] == ew)
+                     or (r.get("whole") and r["o"] == f["off"] and r["w"] == f["size"])]
         other = [r for r in rows if r not in exact]
         placeholder = bool(PLACEHOLDER.match(f["name"]))
         if not rows and placeholder:
@@ -251,6 +260,8 @@ def main():
             status = "confirmed" if traced_exact else "probable"
         elif other:
             status = "partial"
+        elif decl_by.get(f["off"]):
+            status = "declared"  # declared in a per-file struct, never used: a declaration is not a use
         else:
             status = "provisional"
         if other:
@@ -294,6 +305,7 @@ def main():
            "//                 (array/pointer global, car+0x1c/+0x1b8, or a caller: docs/types/traced-bases.tsv)",
            "//   probable    = accessed with this width, but only through bases the worker named car/seg/segment",
            "//   partial     = only part of the field is accessed in accepted code (see conflicts.md)",
+           "//   declared    = declared at this offset by a per-file struct in accepted code, never used",
            "//   provisional = GP4PP only",
            f"// Evidence groups: {', '.join(a.group)}" + (f"; per-file structs /{a.struct_re}/" if a.struct_re else "")
            + (f"; base origins /{a.origin_re}/" if a.origin_re else ""),

@@ -27,7 +27,7 @@
 #pragma pack(push, 1)
 // SIZE 0x10
 struct VoiceSlotTable {
-    SlotTable base;  // 0x000 confirmed: 0x005ac700 (ctor runs 0x005a7ab0 on it, then w vtable = 0x005f9c4c) | SlotTable layout, see SlotTable.h
+    SlotTable base;  // 0x000 confirmed: 0x005ac700 (w) | SlotTable layout, see SlotTable.h
 };
 #pragma pack(pop)
 

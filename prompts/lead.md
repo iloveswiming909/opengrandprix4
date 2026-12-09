@@ -53,20 +53,19 @@ Agent tool's `model` parameter (it overrides the agent definition's default).
 
 | Band | FILTERS | Model | N | COUNT | CAP |
 |---|---|---|---|---|---|
-| triage | `--max-size 48` (library/compiler shapes, probes) | haiku | 20 | 4 | 3 |
-| head  | `--max-size 48` | haiku on trial, else sonnet | 20 | 4 | 3 (haiku) / 5 (sonnet) |
+| head  | `--max-size 48` (library/compiler shapes are deferred at once) | sonnet | 20 | 4 | 5 |
 | main  | `--min-size 49 --max-size 400 --track c` | sonnet | 10 | 2 | 8 |
 | asm   | `--min-size 49 --max-size 400 --track asm` | sonnet | 8 | 1 | 8 |
 | big   | `--min-size 401`, and escalations from main/asm | opus | 4 | 1 | 10 |
 | layout | deferrals that need inputs (`prompts/layout.md`) | opus | 2-3 | - | - |
 | retry | `--addr <ADDR>` after you removed a blocker | sonnet/opus | 1 | 1 | 8 |
 
-Haiku trial: run 40 head-band functions on haiku and 40 on sonnet. Keep haiku
-for the band only if its tokens per accepted function are lower; otherwise the
-head band stays on sonnet. Repeat the comparison at every few checkpoints.
+Haiku is not used. Both trials of 48-byte-or-less functions favoured Sonnet: laptop
+(`docs/laptop/SESSION-2026-12-07.md`) Haiku 11.2K tokens per accept at 60% against Sonnet
+5.4K at 100%; desktop (`docs/SESSION-2026-12-07-desktop.md`, section 5) Haiku ~16.8K per accept
+at 50% against Sonnet ~15.2K at 71%. The owner ruled Haiku out (`docs/OPTIMISATION-PLAN.md`).
 
-Escalation: a function that fails its cap on haiku is requeued for sonnet, one
-that fails on sonnet goes to the big band on opus, and one that fails there is
+Escalation: a function that fails its cap on sonnet goes to the big band on opus, and one that fails there is
 deferred for the layout authors or for you.
 
 Start every new goal with a smoke test: one head worker with N=4; read its
@@ -74,7 +73,7 @@ summary and fix anything systemic before scaling up.
 
 Token rules: workers are Agent-tool sub-agents, never headless `claude -p`;
 read only JSON summaries and `work sweep`, never worker transcripts; change
-`prompts/worker.md` and `.claude/agents/` only at checkpoints, so a wave shares
+`.claude/agents/gp4-worker.md` and `prompts/modules/` only at checkpoints, so a wave shares
 one prompt prefix.
 
 ## 4. Swarm
@@ -82,7 +81,8 @@ one prompt prefix.
 - Launch workers with the Agent tool: `subagent_type: gp4-worker`, `model` per
   band, `run_in_background: true`, all of a wave's first workers in ONE message.
   Prompt (one line):
-  `Read prompts/worker.md and follow it exactly. ID=<id> FILTERS=<filters> N=<n> COUNT=<count> CAP=<cap>`
+  `Follow your gp4-worker protocol. ID=<id> FILTERS=<filters> N=<n> COUNT=<count> CAP=<cap>`
+  (the protocol core is the agent definition; `work show` adds the modules each function needs)
 - IDs are never reused: wave letter + number (`a01`, `a02`, ... next wave `b01`).
 - Keep 8-16 workers running; when one finishes, read its JSON line and refill
   the slot at once from the band that still has work.
@@ -106,9 +106,11 @@ one prompt prefix.
    register transliteration, invented names, re-implemented callees:
    `python -m gp4re work requeue <addr> --priority 2` and note why in the next
    worker's prompt line.
-4. Add verified codegen/x87 observations to `prompts/worker.md` (only verified).
-5. `python -m gp4re regress` - every accepted function must still pass after this
-   batch's header/layout changes; requeue any that broke.
+4. Add verified codegen/x87 observations to the matching `prompts/modules/*.md` (only verified;
+   keep the core in `.claude/agents/gp4-worker.md` at 8 KB or less).
+5. `python -m gp4re regress --changed` - re-verifies only the accepted functions whose
+   dependencies changed (headers, layouts, runtime, gates); requeue any that broke. The full
+   `python -m gp4re regress` runs nightly.
 6. `python -m gp4re export`, then `python tools/readme_status.py` (README status from the ledger); if `GP4RE_AUTOCOMMIT=1`:
    `git add src include specs progress prompts && git commit -m "checkpoint: <goal> <n> accepted"`.
 7. Record tokens per accepted function for each band (from the session's usage

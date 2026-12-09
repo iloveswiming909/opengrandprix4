@@ -136,23 +136,139 @@ void write_jmp(uint32_t from, uint32_t to) {
 
 // regs adapter lives in adapter.cpp (shared with tests/native)
 
+// ------------------------------------------------------------------ flight recorder
+// [trace] ring=1: every hook entry goes through a trampoline that records (original address, esp,
+// caller, thread, tick) in a ring of 4096 entries in gp4hook.ring, a file mapping: Windows keeps
+// the pages even when the process is killed without running any handler (fail-fast, stack
+// overflow), so the last calls before a silent death survive. tools/hook_ring.py reads it.
+struct RingEntry { uint32_t addr, esp, ret, tid; };
+struct Ring { uint32_t magic, count, cap, pid; RingEntry e[4096]; };
+Ring* g_ring = nullptr;
+
+extern "C" void __cdecl ring_enter(uint32_t addr, uint32_t esp) {
+    uint32_t i = (uint32_t)InterlockedIncrement((volatile LONG*)&g_ring->count) - 1;
+    RingEntry& r = g_ring->e[i % 4096];
+    r.addr = addr; r.esp = esp; r.ret = *(const uint32_t*)esp; r.tid = GetCurrentThreadId();
+}
+
+uint8_t* g_tramps = nullptr;
+size_t g_tramp_used = 0;
+
+// pushfd; pushad; lea eax,[esp+0x24]; push eax; push addr; call ring_enter; add esp,8; popad; popfd; jmp target
+uint32_t make_ring_tramp(uint32_t addr, uint32_t target) {
+    if (!g_tramps) g_tramps = (uint8_t*)VirtualAlloc(nullptr, 1 << 20, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+    uint8_t* t = g_tramps + g_tramp_used;
+    uint8_t* p = t;
+    *p++ = 0x9C; *p++ = 0x60;                                   // pushfd; pushad
+    *p++ = 0x8D; *p++ = 0x44; *p++ = 0x24; *p++ = 0x24;         // lea eax, [esp+0x24] (the caller's esp)
+    *p++ = 0x50;                                                // push eax
+    *p++ = 0x68; memcpy(p, &addr, 4); p += 4;                   // push addr
+    *p++ = 0xE8; int32_t rel = (int32_t)((uint32_t)&ring_enter - ((uint32_t)p + 4)); memcpy(p, &rel, 4); p += 4;
+    *p++ = 0x83; *p++ = 0xC4; *p++ = 0x08;                      // add esp, 8
+    *p++ = 0x61; *p++ = 0x9D;                                   // popad; popfd
+    *p++ = 0xE9; rel = (int32_t)(target - ((uint32_t)p + 4)); memcpy(p, &rel, 4); p += 4;
+    g_tramp_used += 32;
+    return (uint32_t)t;
+}
+
+// ------------------------------------------------------------------ ecx / edx preservation
+// [preserve] 0x<addr>=ecx,edx: the original never writes these (gp4re/preserve.py), and GP4 has
+// callers that rely on it (0x0044d8b8 reuses ecx across two calls to 0x44d290). A C-convention
+// reconstruction may clobber them, so its entry goes through a trampoline that records the
+// caller's return address and ecx / edx on a per-thread stack and substitutes preserve_post as the
+// return address; preserve_post puts the values back (after any `ret n`) and returns to the caller.
+struct PreserveFrame { uint32_t ret, ecx, edx, mask; };
+const unsigned kPreserveDepth = 4096;
+__declspec(thread) PreserveFrame t_pres[kPreserveDepth];
+__declspec(thread) unsigned t_pres_depth = 0;
+extern "C" void preserve_post();
+
+// frame: [0..7] pushad (edi esi ebp esp ebx edx ecx eax), [8] eflags, [9] the caller's return address
+extern "C" void __cdecl preserve_pre(uint32_t mask, uint32_t* frame) {
+    if (t_pres_depth >= kPreserveDepth) return;          // too deep: run unwrapped
+    t_pres[t_pres_depth++] = {frame[9], frame[6], frame[5], mask};
+    frame[9] = (uint32_t)&preserve_post;
+}
+
+// frame: [0..7] pushad, [8] eflags, [9] the slot that becomes the caller's return address
+extern "C" void __cdecl preserve_back(uint32_t* frame) {
+    const PreserveFrame& p = t_pres[--t_pres_depth];
+    if (p.mask & 1) frame[6] = p.ecx;
+    if (p.mask & 2) frame[5] = p.edx;
+    frame[9] = p.ret;
+}
+
+extern "C" __declspec(naked) void preserve_post() {
+    __asm {
+        push 0                      // becomes the caller's return address
+        pushfd
+        pushad
+        push esp
+        call preserve_back
+        add esp, 4
+        popad
+        popfd
+        ret
+    }
+}
+
+// pushfd; pushad; push esp; push mask; call preserve_pre; add esp,8; popad; popfd; jmp target
+uint32_t make_preserve_tramp(uint32_t mask, uint32_t target) {
+    if (!g_tramps) g_tramps = (uint8_t*)VirtualAlloc(nullptr, 1 << 20, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+    uint8_t* t = g_tramps + g_tramp_used;
+    uint8_t* p = t;
+    *p++ = 0x9C; *p++ = 0x60;                                   // pushfd; pushad
+    *p++ = 0x54;                                                // push esp
+    *p++ = 0x68; memcpy(p, &mask, 4); p += 4;                   // push mask
+    *p++ = 0xE8; int32_t rel = (int32_t)((uint32_t)&preserve_pre - ((uint32_t)p + 4)); memcpy(p, &rel, 4); p += 4;
+    *p++ = 0x83; *p++ = 0xC4; *p++ = 0x08;                      // add esp, 8
+    *p++ = 0x61; *p++ = 0x9D;                                   // popad; popfd
+    *p++ = 0xE9; rel = (int32_t)(target - ((uint32_t)p + 4)); memcpy(p, &rel, 4); p += 4;
+    g_tramp_used += 32;
+    return (uint32_t)t;
+}
+
+bool open_ring() {
+    if (GetPrivateProfileIntA("trace", "ring", 0, ini_path().c_str()) != 1) return false;
+    std::string path = std::string(g_dir) + "\\gp4hook.ring";
+    HANDLE f = CreateFileA(path.c_str(), GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ, nullptr, CREATE_ALWAYS, 0, nullptr);
+    if (f == INVALID_HANDLE_VALUE) { logf("trace: cannot create gp4hook.ring\n"); return false; }
+    HANDLE m = CreateFileMappingA(f, nullptr, PAGE_READWRITE, 0, sizeof(Ring), nullptr);
+    g_ring = m ? (Ring*)MapViewOfFile(m, FILE_MAP_WRITE, 0, 0, sizeof(Ring)) : nullptr;
+    if (!g_ring) { logf("trace: cannot map gp4hook.ring\n"); return false; }
+    g_ring->magic = 0x474E4952; g_ring->cap = 4096; g_ring->pid = GetCurrentProcessId(); g_ring->count = 0;
+    logf("trace: flight recorder on (gp4hook.ring, 4096 entries)\n");
+    return true;
+}
+
 void install_hooks() {
+    bool ring = open_ring();
     std::unordered_map<uint32_t, const gp4::ImplRecord*> reg;
     for (const gp4::ImplRecord* r = &gp4_impl_begin; r < &gp4_impl_end; ++r)
         if (r->addr && r->impl) reg[r->addr] = r;
-    int n = 0, off = 0;
+    std::unordered_map<uint32_t, uint32_t> keep;            // [preserve]: bit 0 ecx, bit 1 edx
+    for (auto& kv : ini_section("preserve")) {
+        uint32_t m = (strstr(kv.second.c_str(), "ecx") ? 1u : 0u) | (strstr(kv.second.c_str(), "edx") ? 2u : 0u);
+        if (m) keep[strtoul(kv.first.c_str(), nullptr, 16)] = m;
+    }
+    int n = 0, off = 0, kept = 0;
     for (auto& kv : ini_section("hooks")) {
         uint32_t addr = strtoul(kv.first.c_str(), nullptr, 16);
         if (atoi(kv.second.c_str()) != 1) { ++off; continue; }
         auto it = reg.find(addr);
         if (it == reg.end()) { logf("hook %08x: no reconstruction compiled in\n", addr); continue; }
         const gp4::ImplRecord* r = it->second;
-        uint32_t target = strncmp(r->spec, "regs", 4) == 0 ? make_regs_thunk(*r) : (uint32_t)r->impl;
+        bool regs = strncmp(r->spec, "regs", 4) == 0;
+        uint32_t target = regs ? make_regs_thunk(*r) : (uint32_t)r->impl;
+        auto kp = keep.find(addr);
+        if (!regs && kp != keep.end()) { target = make_preserve_tramp(kp->second, target); ++kept; }
+        if (ring) target = make_ring_tramp(addr, target);
         write_jmp(addr, target);
         ++n;
         logf("hook %08x -> %s [%s]\n", addr, r->name, r->spec);
     }
-    logf("%d hooks installed, %d listed off (%u reconstructions compiled in)\n", n, off, (unsigned)reg.size());
+    logf("%d hooks installed, %d listed off (%u reconstructions compiled in), %d keep ecx/edx\n", n, off,
+         (unsigned)reg.size(), kept);
 }
 
 // ------------------------------------------------------------------ coverage
@@ -175,6 +291,86 @@ LONG CALLBACK on_exception(EXCEPTION_POINTERS* e) {
     return EXCEPTION_CONTINUE_EXECUTION;
 }
 
+// ------------------------------------------------------------------ fault log
+// First-chance faults (access violation, illegal instruction, divide, stack overflow, x87/SSE
+// traps) are logged with registers and a stack scan before the game's own handlers see them, so a
+// crash leaves its address behind. Return addresses into GP4's .text or this DLL are listed;
+// build/hook/dinput8.map maps DLL addresses to reconstructions.
+extern volatile unsigned long g_tick;   // telemetry tick, defined below
+volatile LONG g_faults = 0;
+uint32_t g_self_lo = 0, g_self_hi = 0;
+
+static bool code_addr(uint32_t v) {
+    return (v >= 0x00401000u && v < 0x005f0000u) || (v >= g_self_lo && v < g_self_hi);
+}
+
+LONG CALLBACK on_fault(EXCEPTION_POINTERS* e) {
+    DWORD c = e->ExceptionRecord->ExceptionCode;
+    switch (c) {
+    case EXCEPTION_ACCESS_VIOLATION: case EXCEPTION_ILLEGAL_INSTRUCTION: case EXCEPTION_PRIV_INSTRUCTION:
+    case EXCEPTION_INT_DIVIDE_BY_ZERO: case EXCEPTION_INT_OVERFLOW: case EXCEPTION_STACK_OVERFLOW:
+    case EXCEPTION_FLT_DIVIDE_BY_ZERO: case EXCEPTION_FLT_INVALID_OPERATION: case EXCEPTION_FLT_OVERFLOW:
+    case EXCEPTION_FLT_UNDERFLOW: case EXCEPTION_FLT_STACK_CHECK: case EXCEPTION_FLT_INEXACT_RESULT:
+    case EXCEPTION_FLT_DENORMAL_OPERAND: case 0xC0000409: case EXCEPTION_IN_PAGE_ERROR:
+        break;
+    default:
+        return EXCEPTION_CONTINUE_SEARCH;
+    }
+    LONG n = InterlockedIncrement(&g_faults);
+    if (n > 20) return EXCEPTION_CONTINUE_SEARCH;
+    const CONTEXT* x = e->ContextRecord;
+    const EXCEPTION_RECORD* r = e->ExceptionRecord;
+    logf("FAULT n=%ld code=%08lx eip=%08lx tid=%lu tick=%lu info=%08lx,%08lx eax=%08lx ebx=%08lx ecx=%08lx "
+         "edx=%08lx esi=%08lx edi=%08lx ebp=%08lx esp=%08lx\n", n, c, x->Eip, GetCurrentThreadId(), g_tick,
+         r->NumberParameters > 0 ? (unsigned long)r->ExceptionInformation[0] : 0ul,
+         r->NumberParameters > 1 ? (unsigned long)r->ExceptionInformation[1] : 0ul,
+         x->Eax, x->Ebx, x->Ecx, x->Edx, x->Esi, x->Edi, x->Ebp, x->Esp);
+    char buf[512]; int k = 0, found = 0;
+    const uint32_t* sp = (const uint32_t*)x->Esp;
+    for (int i = 0; i < 4096 && found < 32; ++i) {
+        uint32_t v;
+        if (IsBadReadPtr(sp + i, 4)) break;
+        v = sp[i];
+        if (code_addr(v)) { k += _snprintf_s(buf + k, sizeof buf - k, _TRUNCATE, " %08x", v); ++found; }
+    }
+    buf[k] = 0;
+    logf("FAULT n=%ld stack%s\n", n, buf);
+    for (int row = 0; row < 16; ++row) {        // raw words from esp: frames, saved registers, arguments
+        k = 0;
+        for (int i = row * 8; i < row * 8 + 8; ++i) {
+            if (IsBadReadPtr(sp + i, 4)) break;
+            k += _snprintf_s(buf + k, sizeof buf - k, _TRUNCATE, " %08x", sp[i]);
+        }
+        buf[k] = 0;
+        logf("FAULT n=%ld esp+%03x%s\n", n, row * 32, buf);
+    }
+    return EXCEPTION_CONTINUE_SEARCH;
+}
+
+// First calls of every stack-argument regs hook (regs_adapter_args): caller, esp, arguments.
+volatile LONG g_args_calls = 0;
+void __cdecl trace_args(uint32_t addr, const uint32_t* frame) {
+    LONG n = InterlockedIncrement(&g_args_calls);
+    if (n <= 64)
+        logf("args-hook n=%ld %08x from %08x esp=%08x args %08x %08x %08x tid=%lu\n", n, addr, frame[0x11C / 4],
+             (uint32_t)(uintptr_t)(frame + 0x11C / 4), frame[0x120 / 4], frame[0x124 / 4], frame[0x128 / 4],
+             GetCurrentThreadId());
+}
+
+void install_fault_log() {
+    ULONG guarantee = 0x10000;                  // room for on_fault after a stack overflow (this thread)
+    SetThreadStackGuarantee(&guarantee);
+    g_adapter_trace = trace_args;
+    HMODULE self = nullptr;
+    GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                       (LPCSTR)&install_fault_log, &self);
+    const IMAGE_NT_HEADERS* nt = (const IMAGE_NT_HEADERS*)((const uint8_t*)self + ((const IMAGE_DOS_HEADER*)self)->e_lfanew);
+    g_self_lo = (uint32_t)(uintptr_t)self;
+    g_self_hi = g_self_lo + nt->OptionalHeader.SizeOfImage;
+    AddVectoredExceptionHandler(0, on_fault);   // last: coverage and stxt-guard traps are handled first
+    logf("fault log: on (dll %08lx-%08lx)\n", (unsigned long)g_self_lo, (unsigned long)g_self_hi);
+}
+
 void install_coverage() {
     if (GetPrivateProfileIntA("coverage", "enabled", 0, ini_path().c_str()) != 1) return;
     std::string list = std::string(g_dir) + "\\coverage_funcs.txt";
@@ -184,11 +380,17 @@ void install_coverage() {
     if (!g_cov) { fclose(f); logf("coverage: cannot open coverage.log\n"); return; }
     fprintf(g_cov, "--- session start %lu ---\n", GetTickCount());
     AddVectoredExceptionHandler(1, on_exception);
-    char line[64];
+    char line[512];
     uint8_t cc = 0xCC;
+    bool cont = false;              // inside the rest of a line longer than the buffer
     while (fgets(line, sizeof line, f)) {
+        bool skip = cont;
+        cont = strchr(line, '\n') == nullptr && !feof(f);
+        // only a whole line that starts with 0x is an address: fragments of long '; ...' notes
+        // were once parsed as 0xa, 0xca, ... and the read of such an address killed the process
+        if (skip || line[0] != '0' || (line[1] != 'x' && line[1] != 'X')) continue;
         uint32_t a = strtoul(line, nullptr, 16);
-        if (!a) continue;
+        if (a < 0x00401000u || a >= 0x005f0000u) continue;   // GP4.exe .text only
         g_bp[a] = *(uint8_t*)a;
         write_code(a, &cc, 1);
     }
@@ -505,6 +707,10 @@ void attach() {
     m0::main_tid = GetCurrentThreadId();
     QueryPerformanceFrequency(&g_qpf);
     QueryPerformanceCounter(&g_qpc0);
+    {   // keep the previous launch's log: a crash report must survive the next launch
+        std::string cur = std::string(g_dir) + "\\gp4hook.log", old = std::string(g_dir) + "\\gp4hook.prev.log";
+        MoveFileExA(cur.c_str(), old.c_str(), MOVEFILE_REPLACE_EXISTING);
+    }
     g_log = fopen((std::string(g_dir) + "\\gp4hook.log").c_str(), "w");
     char exe[MAX_PATH] = "";
     GetModuleFileNameA(nullptr, exe, MAX_PATH);
@@ -530,6 +736,7 @@ void attach() {
     if (ini_u32("measure", "stxt_guard", 0) == 1) m0::arm_stxt_guard();
     InitializeCriticalSection(&g_cov_lock);
     if (g_gp4) install_hooks();                // reconstructions target GP4 addresses only
+    install_fault_log();
     install_coverage();
     install_telemetry();
     if (g_tel && snap::install(g_dir, ini_path().c_str(), logf)) {
@@ -548,7 +755,14 @@ void attach() {
 // breakpoint or guard hit could still log: stop logging first. Other threads are
 // already gone; one may have died holding the coverage lock, so it is only tried.
 void detach() {
-    logf("detach ticks=%lu marks=%ld ms=%lu\n", g_tick, g_mark, GetTickCount());
+    logf("detach ticks=%lu marks=%ld faults=%ld ms=%lu\n", g_tick, g_mark, g_faults, GetTickCount());
+    {   // who is exiting: the stack of the thread running DLL_PROCESS_DETACH (ExitProcess's caller)
+        void* fr[48]; USHORT nf = CaptureStackBackTrace(0, 48, fr, nullptr);
+        char buf[600]; int k = 0;
+        for (USHORT i = 0; i < nf; ++i) k += _snprintf_s(buf + k, sizeof buf - k, _TRUNCATE, " %08lx", (unsigned long)(uintptr_t)fr[i]);
+        buf[k] = 0;
+        logf("detach stack tid=%lu%s\n", GetCurrentThreadId(), buf);
+    }
     g_snap_on = 0;
     for (const Site& s : g_sites) logf("snapshot-site %08x -> %08x hits=%u taken=%u\n", s.site, s.target, s.hits, s.taken);
     snap::shutdown();
