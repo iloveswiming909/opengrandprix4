@@ -217,6 +217,8 @@ def main():
     ev = collections.defaultdict(lambda: collections.defaultdict(list))  # target -> kind -> [from]
     dref = collections.defaultdict(list)    # data va -> [insn] (displacements and non-store imms)
     dstore = collections.defaultdict(list)  # data va -> [insn] (`mov [mem], imm`)
+    ijmp = collections.defaultdict(set)     # target -> {insn}: jmp/jcc inside the jumping extent (not in ev)
+    fall_in = collections.defaultdict(set)  # ledger start -> {function whose straight-line code runs into it}
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
     md.detail = True
     md.skipdata = True
@@ -234,6 +236,9 @@ def main():
                 last = ins
             if ins.id == 0:
                 continue
+            if end_seen in startset and end_seen < fe and ins.mnemonic not in TERMINAL \
+                    and ins.mnemonic not in ("call", "int3") and not is_pad(ins):
+                fall_in[end_seen].add(fa)  # runs into a ledger start nested in this extent
             g = ins.groups
             ops = ins.operands
             if pending:
@@ -263,6 +268,8 @@ def main():
                         ev[tgt]["call"].append(ins.address)
                 elif not (fa <= tgt < fe) and in_text(tgt):
                     ev[tgt]["tail"].append(ins.address)
+                elif in_text(tgt):
+                    ijmp[tgt].add(ins.address)
                 continue
             if ins.mnemonic in ("push", "mov") and ops:
                 for op in ops:
@@ -456,14 +463,50 @@ def main():
         return "; ".join(f"0x{s:08x} in {lookalike_ev[s]}" for k in ("table", "dptr")
                          for s in sorted(set(ev[a].get(k, []))) if s in lookalike_ev)
 
+    def preceding(a):
+        """(start, end) of the ledger function that starts just below a."""
+        i = bisect.bisect_left(starts, a) - 1
+        return (funcs[i][0], funcs[i][1]) if i >= 0 else (None, None)
+
+    def internal_label(a):
+        """The preceding function p if a is an internal label of p, else None.
+
+        Owner answer 2026-12-09 (3): a start whose only code references are jumps (jmp/jcc, or a case
+        of a jump table p owns) from inside p's own extent is an internal label of p, whatever data
+        lookalikes (or other unheld data dwords) point at it. Any call, source call, vtable slot,
+        pushed/moved immediate, or a callback/vtable/SEH/C++ EH holder rules it out."""
+        p, pe = preceding(a)
+        if p is None:
+            return None
+        if any(ev[a].get(x) for x in ("call", "src", "vtable", "imm")):
+            return None
+        if {"vtable", "callback", "seh", "cxx-eh"} & holders(a).keys():
+            return None
+        lo, hi = p, max(pe, a)
+        jumps = set(ev[a].get("tail", [])) | ijmp.get(a, set())
+        if any(not (lo <= s < hi) for s in jumps):
+            return None
+        jt = ev[a].get("jtab", [])
+        if any((jtab_owner.get(s) or owner(s)) != p for s in jt):
+            return None
+        # p's own straight-line code running into a (nested in p's extent, or p's last instruction
+        # neither terminal nor a call) is a reference from inside p's extent too (0x005bffa4)
+        li = last_insn.get(p)
+        runs_in = p in fall_in.get(a, set()) or (pe == a and li is not None and li[1] == a
+                                                 and li[0] not in TERMINAL and li[0] != "call")
+        return p if (jumps or jt or runs_in) else None
+
     def entry_class(a):
-        """eh stub | real entry | eh block | data lookalike | undecided | none (no xref beyond fall-through).
+        """eh stub | internal label | real entry | eh block | data lookalike | undecided | none.
 
         Owner answers 2026-12-09 (2): C++ EH and SEH blocks are pieces of the parent's extent, never
         functions (an unknown dword next to them does not change that); the pushed `__ehhandler`
-        stubs are compiler code."""
+        stubs are compiler code. (3): internal labels (internal_label) are absorbed into the
+        preceding function."""
         if a in funcinfo:
             return "eh stub"
+        if internal_label(a) is not None:
+            return "internal label"
         k = {x for x, v in ev[a].items() if v}
         h = holders(a)
         if STRONG & k or {"vtable", "callback"} & h.keys():
@@ -569,6 +612,8 @@ def main():
             return "eh block of " + ",".join(f"0x{p:08x}" for p in eh_parents(nb))
         if ec == "eh stub":
             return "eh stub"
+        if ec == "internal label":
+            return "internal label"
         if ec == "undecided":
             return "undecided"
         if ec == "data lookalike":
@@ -609,13 +654,38 @@ def main():
     returns_fall = {}  # caller -> (callee, new class)
     for fa, (nb, mn, cls, tgt) in list(fall.items()):
         if mn == "call" and tgt and tgt not in proved_nr:
-            new = "extent to grow" if entry_class(nb) in ("none", "data lookalike") else "real second entry"
+            new = "extent to grow" if entry_class(nb) in ("none", "data lookalike", "internal label") \
+                else "real second entry"
             returns_fall[fa] = (tgt, new)
             fall[fa] = (nb, mn, f"{new} (callee 0x{tgt:08x} can return)", tgt)
+    # owner answer 2026-12-09 (3): an indirect call returns, unless its target resolves to a noreturn
+    # import (`call [__imp_ExitProcess]`); `call [reg+d]` slots are not resolved statically.
+    indirect_fall = {}  # caller -> (operand, new class, note)
+    for fa, (nb, mn, cls, tgt) in list(fall.items()):
+        if mn == "call" and not tgt:
+            a = last_insn[fa][2]
+            ins = next(md.disasm(tbytes[a - t0:a - t0 + 16], a))
+            op = ins.operands[0] if ins.operands else None
+            nm = None
+            if op is not None and op.type == x86.X86_OP_MEM and not op.mem.base and not op.mem.index:
+                nm = iat.get(op.mem.disp & 0xffffffff)
+            if nm in NORETURN_IMPORTS:
+                fall[fa] = (nb, mn, f"ends in call (indirect, noreturn import {nm})", None)
+                indirect_fall[fa] = (ins.op_str, "ends in call", f"`call {ins.op_str}`: {nm} is noreturn")
+                continue
+            new = "extent to grow" if entry_class(nb) in ("none", "data lookalike", "internal label") \
+                else "real second entry"
+            how = f"import {nm}" if nm else ("a vtable or pointer slot, not resolved" if op is not None
+                                             and op.type == x86.X86_OP_MEM else "a register")
+            indirect_fall[fa] = (ins.op_str, new, f"`call {ins.op_str}` ({how}): an indirect call returns")
+            fall[fa] = (nb, mn, f"{new} (indirect call returns)", None)
     for i, r in enumerate(rows):
         if r[0] == "fallthrough" and r[1] in returns_fall:
             tgt, new = returns_fall[r[1]]
             rows[i] = r[:3] + (new, r[4] + f"; callee 0x{tgt:08x} not proved noreturn: the call returns") + r[5:]
+        elif r[0] == "fallthrough" and r[1] in indirect_fall:
+            _, new, note = indirect_fall[r[1]]
+            rows[i] = r[:3] + (new, r[4] + "; " + note) + r[5:]
 
     order = {k: i for i, k in enumerate(["missing-function", "eh-stub", "eh-block", "orphan-block",
                                          "data-lookalike", "missing-undecided", "inside", "fallthrough",
@@ -723,6 +793,11 @@ def main():
                 elif cls in ("no xref", "data lookalike"):
                     act("absorb-start", a, rel, "strong", r[6] or "no xref of any kind",
                         absorb_cmd(a, relv, f"L3: {cls} inside 0x{relv:08x}"))
+                elif cls == "internal label":
+                    p = internal_label(a)
+                    act("absorb-start", a, f"0x{p:08x}", "strong",
+                        f"internal label: only jumps from inside 0x{p:08x}'s extent; {r[6]}",
+                        absorb_cmd(a, p, f"L3: internal label of 0x{p:08x}"))
             elif cls == "real entry" and strong_ev(a):
                 act("add-start", a, rel, "strong", r[6],
                     f"python tools/add_starts.py --why 'L3: entry inside 0x{relv:08x}' 0x{a:08x} && "
@@ -732,7 +807,7 @@ def main():
             if cls == "real second entry":
                 act("register-second-entry", nb, f"0x{a:08x}", "strong" if strong_ev(nb) else "weak",
                     f"{r[4]}; {r[6]}", "no tool: second-entry modelling rule pending (REQUESTS 2026-12-07)")
-            elif cls in ("false start", "false start (data lookalike)"):
+            elif cls in ("false start", "false start (data lookalike)", "internal label"):
                 act("absorb-start", nb, f"0x{a:08x}", "strong", f"{cls}; {r[4]}; {r[6]}",
                     absorb_cmd(nb, a, f"L3: {cls}, fall-through of 0x{a:08x}"))
             elif cls == "extent to grow":
@@ -817,9 +892,9 @@ def main():
                 mn, cls = li[0], f"not a fall-through: ends in `{li[0]}`; next start: {kind2}"
         lines.append(f"| 0x{fa:08x} | {state.get(fa, '')} | 0x{nb:08x} | {state.get(nb, '')} | `{mn}` | **{cls}** | "
                      f"{hstr(nb) or '-'} | {ev_str(nb) or 'none'} |")
-    pat = r"real second entry|extent to grow|ends in call \(indirect\)|false start \(data lookalike\)|false start|ends in call|eh block|eh stub|undecided"
+    pat = r"internal label|real second entry|extent to grow|ends in call \(indirect\)|false start \(data lookalike\)|false start|ends in call|eh block|eh stub|undecided"
     c14 = collections.Counter(re.search(pat, ln).group(0) for ln in lines if ln.startswith("| 0x"))
-    fall_cls = collections.Counter(re.split(r" 0x| \(callee", v[2])[0] for v in fall.values())
+    fall_cls = collections.Counter(re.split(r" 0x| \(callee| \(indirect call", v[2])[0] for v in fall.values())
     lines += ["", f"Of the 14: {dict(c14)}.", "",
               f"Across every `fallthrough` row of `disagreements.tsv` ({len(fall)}): {dict(fall_cls)}; game only: "
               f"{summary['fallthrough']['game']}.", ""]
