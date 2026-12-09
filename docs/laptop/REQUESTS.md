@@ -32,7 +32,9 @@ on the laptop waits for it.
   per case by re-running the original with a shifted stack. Not built yet.
 - **Open: COM models** (`IKsPropertySet` QuerySupport for 0x005ae270; a minimum Lock length for
   `IDirect3DVertexBuffer8`, 0x005da4d0). Not built yet.
-- **Open, fenced: fall-through into excluded starts** (14 R5 functions). Re-extending or re-including
-  R5 rows is an exclusion/ledger change inside R5, which the desktop does not make; the laptop lead
-  (or the owner) decides. The desktop sees the same pattern outside R5: its worker a01 deferred
-  0x00509ee0 (tail jump into unregistered 0x004cb7a0) and 0x004f9790 (into 0x004fce10).
+- **Open: fall-through into excluded starts** (14 R5 functions). Written under the 2026-12-07 R5
+  fence; superseded by the 2026-12-08 split (`docs/OPTIMISATION-PLAN.md`): R5 is the desktop's
+  again, and this pattern goes to the phase 1 boundary reconciliation (C4), with the laptop's
+  `docs/t3/boundaries-r5.json` as evidence. The desktop sees the same pattern outside R5: its
+  worker a01 deferred 0x00509ee0 (tail jump into unregistered 0x004cb7a0) and 0x004f9790 (into
+  0x004fce10).
