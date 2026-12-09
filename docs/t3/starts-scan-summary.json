@@ -9,7 +9,7 @@
    "missing-function": 1,
    "missing-undecided": 12,
    "orphan-block": 304,
-   "upstream-only": 201
+   "upstream-only": 8
   },
   "library": {
    "data-lookalike": 2,
@@ -55,41 +55,39 @@
   "orphan-block|R4": 15,
   "orphan-block|R5": 24,
   "orphan-block|R6": 78,
-  "upstream-only|R2": 5,
-  "upstream-only|R3": 196
+  "upstream-only|R3": 8
  },
  "fallthrough": {
   "game": {
    "ends in call": 97,
-   "ends in call (indirect)": 4,
-   "extent to grow": 2,
-   "false start": 1,
-   "false start (data lookalike)": 17,
-   "real second entry": 168,
-   "undecided": 19
+   "extent to grow": 3,
+   "false start (data lookalike)": 1,
+   "internal label": 35,
+   "real second entry": 170,
+   "undecided": 2
   },
   "library": {
    "eh block of": 1,
-   "ends in call": 1,
-   "ends in call (indirect)": 1,
-   "false start (data lookalike)": 6,
-   "real second entry": 48,
-   "undecided": 5
+   "ends in call": 2,
+   "internal label": 11,
+   "real second entry": 48
   }
  },
  "inside_class": {
   "game": {
-   "data lookalike": 193,
-   "no xref": 197,
-   "real entry": 628,
-   "undecided": 389
+   "data lookalike": 154,
+   "internal label": 243,
+   "no xref": 179,
+   "real entry": 526,
+   "undecided": 305
   },
   "library": {
-   "data lookalike": 66,
+   "data lookalike": 56,
    "eh block": 6,
-   "no xref": 12,
-   "real entry": 135,
-   "undecided": 42
+   "internal label": 33,
+   "no xref": 9,
+   "real entry": 119,
+   "undecided": 38
   }
  },
  "holders_found": {
@@ -110,21 +108,18 @@
  "cxx_eh_parents": 150,
  "cxx_eh_funclet_sites": 548,
  "upstream_only": {
-  "total": 201,
+  "total": 8,
   "looks_like": {
-   "code": 80,
-   "padding": 2,
-   "data in .text": 119
+   "code": 7,
+   "padding": 1
   },
-  "covered": 169,
+  "covered": 8,
   "entry_class": {
-   "data lookalike": 4,
-   "real entry": 2,
-   "none": 192,
-   "undecided": 3
+   "real entry": 7,
+   "internal label": 1
   },
   "scope": {
-   "game": 201
+   "game": 8
   }
  },
  "noreturn": {
@@ -156,18 +151,18 @@
     "weak": 1
    },
    "absorb-start": {
-    "strong": 227
+    "strong": 259
    },
    "merge-eh-block": {
     "strong": 520
    },
    "grow-extent": {
-    "strong": 297,
+    "strong": 298,
     "weak": 9
    },
    "register-second-entry": {
-    "strong": 363,
-    "weak": 28
+    "strong": 364,
+    "weak": 29
    }
   },
   "library": {
@@ -179,7 +174,7 @@
     "weak": 1
    },
    "absorb-start": {
-    "strong": 44
+    "strong": 49
    },
    "merge-eh-block": {
     "strong": 9
@@ -193,5 +188,50 @@
     "weak": 22
    }
   }
+ },
+ "open_actions": {
+  "rows": 1005,
+  "by_scope_action_confidence": {
+   "game": {
+    "register-second-entry": {
+     "strong": 150,
+     "weak": 15
+    },
+    "merge-eh-block": {
+     "strong": 518
+    },
+    "grow-extent": {
+     "strong": 1
+    },
+    "absorb-start": {
+     "strong": 20
+    },
+    "mark-noreturn": {
+     "proved": 1
+    },
+    "exclude-compiler": {
+     "proved": 151
+    }
+   },
+   "library": {
+    "register-second-entry": {
+     "strong": 59,
+     "weak": 2
+    },
+    "exclude-compiler": {
+     "proved": 88
+    }
+   }
+  },
+  "settled_by_phase1": {
+   "exclude-compiler": 1,
+   "mark-noreturn": 1,
+   "add-start": 4,
+   "absorb-start": 288,
+   "merge-eh-block": 11,
+   "grow-extent": 399,
+   "register-second-entry": 284
+  },
+  "moot_dropped": {}
  }
 }
