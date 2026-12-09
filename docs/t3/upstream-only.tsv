@@ -1,0 +1,202 @@
+addr	upstream_state	looks_like	scan_sources	holders	entry_class	covered_by_extent	region	scope
+0x00500044	excluded	code (jl 0x500046)	dptr	unknown:halfwords	undecided	0x00500040 (game, todo, end 0x00500059)	R2	game
+0x0050004c	excluded	code (int 0)	table,dptr	callback,unknown:halfwords	real entry	0x00500040 (game, todo, end 0x00500059)	R2	game
+0x0050004d	excluded	padding	table,dptr	callback,unknown:halfwords	real entry	0x00500040 (game, todo, end 0x00500059)	R2	game
+0x0050004e	excluded	padding	table	unknown:halfwords	undecided	0x00500040 (game, todo, end 0x00500059)	R2	game
+0x0050004f	excluded	code (add al, ch)	dptr	unknown:halfwords	undecided	0x00500040 (game, todo, end 0x00500059)	R2	game
+0x005111c0	excluded	data in .text (jump-table entry)	none		none	0x00511173 (game, todo, end 0x005111eb)	R3	game
+0x00511248	excluded	data in .text (jump-table entry)	none		none	0x005111fc (game, accepted-runtime, end 0x0051128d)	R3	game
+0x00511270	excluded	data in .text (jump-table entry)	none		none	0x005111fc (game, accepted-runtime, end 0x0051128d)	R3	game
+0x00511298	excluded	data in .text (jump-table entry)	none		none	no	R3	game
+0x00511470	excluded	data in .text (jump-table entry)	none		none	0x005112af (game, todo, end 0x0051171e)	R3	game
+0x005114a0	excluded	data in .text (jump-table entry)	none		none	0x005112af (game, todo, end 0x0051171e)	R3	game
+0x005114d0	excluded	data in .text (jump-table entry)	none		none	0x005112af (game, todo, end 0x0051171e)	R3	game
+0x00511500	excluded	data in .text (jump-table entry)	none		none	0x005112af (game, todo, end 0x0051171e)	R3	game
+0x00511530	excluded	data in .text (jump-table entry)	none		none	0x005112af (game, todo, end 0x0051171e)	R3	game
+0x00511568	excluded	data in .text (jump-table entry)	none		none	0x005112af (game, todo, end 0x0051171e)	R3	game
+0x005115a8	excluded	data in .text (jump-table entry)	none		none	0x005112af (game, todo, end 0x0051171e)	R3	game
+0x005115f8	excluded	data in .text (jump-table entry)	none		none	0x005112af (game, todo, end 0x0051171e)	R3	game
+0x00511630	excluded	data in .text (jump-table entry)	none		none	0x005112af (game, todo, end 0x0051171e)	R3	game
+0x00511904	excluded	data in .text (jump-table entry)	none		none	0x005118b5 (game, todo, end 0x00511cf3)	R3	game
+0x0051193c	excluded	data in .text (jump-table entry)	none		none	0x005118b5 (game, todo, end 0x00511cf3)	R3	game
+0x00511b14	excluded	data in .text (jump-table entry)	none		none	0x00511974 (game, accepted-runtime, end 0x00511d87)	R3	game
+0x00511ba4	excluded	data in .text (jump-table entry)	none		none	0x00511974 (game, accepted-runtime, end 0x00511d87)	R3	game
+0x00511c68	excluded	data in .text (jump-table entry)	none		none	0x00511974 (game, accepted-runtime, end 0x00511d87)	R3	game
+0x00511fbc	excluded	data in .text (jump-table entry)	none		none	0x00511ed9 (game, todo, end 0x00511fc5)	R3	game
+0x00512150	excluded	data in .text (jump-table entry)	none		none	0x00512124 (game, accepted-runtime, end 0x0051217b)	R3	game
+0x0051217f	excluded	code (call 0x512fe0)	jtab		none	no	R3	game
+0x005122a0	excluded	data in .text (jump-table entry)	none		none	0x00512240 (game, todo, end 0x00512a81)	R3	game
+0x0051230a	excluded	code (add byte ptr [eax - 0x9117], al)	none		none	0x00512240 (game, todo, end 0x00512a81)	R3	game
+0x0051237c	excluded	data in .text (jump-table entry)	none		none	0x00512311 (game, todo, end 0x00512981)	R3	game
+0x00512434	excluded	data in .text (jump-table entry)	none		none	0x00512407 (game, accepted-runtime, end 0x00512a85)	R3	game
+0x00512450	excluded	code (cmp eax, 0x7ab020)	none		none	0x0051243c (game, accepted-runtime, end 0x00512b0f)	R3	game
+0x00512465	excluded	code (outsd dx, dword ptr [esi])	none		none	0x0051243c (game, accepted-runtime, end 0x00512b0f)	R3	game
+0x00512484	excluded	data in .text (jump-table entry)	none		none	0x0051243c (game, accepted-runtime, end 0x00512b0f)	R3	game
+0x005124cb	excluded	code (inc esi)	none		none	0x005124be (game, accepted-runtime, end 0x00512b0f)	R3	game
+0x00512534	excluded	data in .text (jump-table entry)	none		none	0x005124be (game, accepted-runtime, end 0x00512b0f)	R3	game
+0x00512646	excluded	code (test dword ptr [0x7a93e4], 0x850f8000)	none		none	0x005124be (game, accepted-runtime, end 0x00512b0f)	R3	game
+0x005126dd	excluded	code (inc esi)	none		none	0x005124be (game, accepted-runtime, end 0x00512b0f)	R3	game
+0x005126f4	excluded	code (add dh, al)	none		none	0x005124be (game, accepted-runtime, end 0x00512b0f)	R3	game
+0x00512760	excluded	data in .text (jump-table entry)	none		none	0x00512742 (game, deferred, end 0x00512b0f)	R3	game
+0x00512858	excluded	data in .text (jump-table entry)	none		none	0x00512742 (game, deferred, end 0x00512b0f)	R3	game
+0x00512910	excluded	data in .text (jump-table entry)	none		none	0x00512742 (game, deferred, end 0x00512b0f)	R3	game
+0x00512be4	excluded	data in .text (jump-table entry)	none		none	no	R3	game
+0x00513194	excluded	data in .text (jump-table entry)	none		none	0x00513112 (game, todo, end 0x0051324c)	R3	game
+0x00513224	excluded	data in .text (jump-table entry)	none		none	0x00513112 (game, todo, end 0x0051324c)	R3	game
+0x005133fc	excluded	data in .text (jump-table entry)	none		none	0x005133dc (game, deferred, end 0x005134bb)	R3	game
+0x005134e4	excluded	data in .text (jump-table entry)	none		none	0x005134c4 (game, deferred, end 0x005135b5)	R3	game
+0x00513a78	excluded	data in .text (jump-table entry)	none		none	0x00513a58 (game, accepted-runtime, end 0x00513a96)	R3	game
+0x00513a87	excluded	code (mov byte ptr [0x7c2ead], 0)	jtab		none	0x00513a58 (game, accepted-runtime, end 0x00513a96)	R3	game
+0x00513b94	excluded	data in .text (jump-table entry)	none		none	0x00513b74 (game, todo, end 0x00513bc6)	R3	game
+0x00513bdf	excluded	code (xchg esi, eax)	none		none	no	R3	game
+0x00513c60	excluded	data in .text (jump-table entry)	none		none	0x00513c19 (game, todo, end 0x00513c6c)	R3	game
+0x005222cc	excluded	data in .text (jump-table entry)	none		none	0x0052224b (game, todo, end 0x00522347)	R3	game
+0x0052232c	excluded	data in .text (jump-table entry)	none		none	0x0052224b (game, todo, end 0x00522347)	R3	game
+0x005289dc	excluded	data in .text (jump-table entry)	none		none	0x00528971 (game, todo, end 0x005289fb)	R3	game
+0x005289fc	excluded	code (call 0x52a1a0)	jtab		none	no	R3	game
+0x00528a64	excluded	data in .text (jump-table entry)	none		none	0x00528a0d (game, todo, end 0x00528a7b)	R3	game
+0x00528a78	excluded	code (call 0x52a1a0)	jtab		none	0x00528a0d (game, todo, end 0x00528a7b)	R3	game
+0x00528ba8	excluded	data in .text (jump-table entry)	none		none	0x00528b34 (game, todo, end 0x00528c5b)	R3	game
+0x00528bce	excluded	code (call 0x529ad4)	none		none	0x00528b34 (game, todo, end 0x00528c5b)	R3	game
+0x00528c18	excluded	data in .text (jump-table entry)	none		none	0x00528b34 (game, todo, end 0x00528c5b)	R3	game
+0x00528c75	excluded	code (call 0x52a1a0)	jtab		none	no	R3	game
+0x00528eac	excluded	code (cmpsb byte ptr [esi], byte ptr es:[edi])	none		none	0x00528ea7 (game, todo, end 0x00528f34)	R3	game
+0x00528ef4	excluded	code (les edx, ptr [edx])	none		none	0x00528ea7 (game, todo, end 0x00528f34)	R3	game
+0x00528f11	excluded	code (rep movsb byte ptr es:[edi], byte ptr [esi])	dptr	unknown	undecided	0x00528ea7 (game, todo, end 0x00528f34)	R3	game
+0x0052a444	excluded	data in .text (jump-table entry)	none		none	0x0052a36d (game, todo, end 0x0052a519)	R3	game
+0x0052a4a8	excluded	data in .text (jump-table entry)	none		none	0x0052a36d (game, todo, end 0x0052a519)	R3	game
+0x0052a510	excluded	data in .text (jump-table entry)	none		none	0x0052a36d (game, todo, end 0x0052a519)	R3	game
+0x0052ae8c	excluded	data in .text (jump-table entry)	none		none	0x0052ae53 (game, accepted, end 0x0052afa9)	R3	game
+0x0052b520	excluded	data in .text (jump-table entry)	none		none	0x0052b4c3 (game, todo, end 0x0052b5c5)	R3	game
+0x0052b581	excluded	code (in al, dx)	none		none	0x0052b4c3 (game, todo, end 0x0052b5c5)	R3	game
+0x0052b596	excluded	code (in al, dx)	none		none	0x0052b4c3 (game, todo, end 0x0052b5c5)	R3	game
+0x0052b620	excluded	data in .text (jump-table entry)	none		none	0x0052b5db (game, todo, end 0x0052b663)	R3	game
+0x0052b67d	excluded	code (inc ebx)	none		none	no	R3	game
+0x0052eb98	excluded	data in .text (jump-table entry)	none		none	0x0052eb52 (game, accepted, end 0x0052ec1b)	R3	game
+0x0052ee00	excluded	data in .text (jump-table entry)	none		none	0x0052ece5 (game, todo, end 0x0052eeed)	R3	game
+0x0052ef60	excluded	data in .text (jump-table entry)	none		none	0x0052ef44 (game, accepted, end 0x0052f060)	R3	game
+0x0052ef7f	excluded	code (xchg edi, eax)	none		none	0x0052ef44 (game, accepted, end 0x0052f060)	R3	game
+0x0052efb9	excluded	code (add byte ptr [eax - 0x49], al)	none		none	0x0052ef44 (game, accepted, end 0x0052f060)	R3	game
+0x0052effb	excluded	code (insd dword ptr es:[edi], dx)	none		none	0x0052ef44 (game, accepted, end 0x0052f060)	R3	game
+0x0052f00e	excluded	code (add byte ptr [edi], cl)	none		none	0x0052ef44 (game, accepted, end 0x0052f060)	R3	game
+0x0052fad4	excluded	data in .text (jump-table entry)	none		none	0x0052faa1 (game, todo, end 0x0052fb0c)	R3	game
+0x0052fae7	excluded	code (movzx eax, word ptr [0x7ad88c])	jtab		none	0x0052faa1 (game, todo, end 0x0052fb0c)	R3	game
+0x0052fc24	excluded	data in .text (jump-table entry)	none		none	0x0052fbca (game, todo, end 0x0052fc92)	R3	game
+0x0052fd43	excluded	code (sub esi, ebp)	none		none	0x0052fcbf (game, todo, end 0x0052fdc5)	R3	game
+0x0052fd95	excluded	code (add al, ch)	none		none	0x0052fcbf (game, todo, end 0x0052fdc5)	R3	game
+0x0052fdc5	excluded	code (call ptr [eax + ebp*8 - 0x2e83c])	none		none	no	R3	game
+0x005322d8	excluded	data in .text (jump-table entry)	none		none	0x00532258 (game, todo, end 0x00532347)	R3	game
+0x00532650	excluded	data in .text (jump-table entry)	none		none	0x005325bc (game, todo, end 0x00532699)	R3	game
+0x0053266f	excluded	code (mov esi, 0x8446df)	jtab		none	0x005325bc (game, todo, end 0x00532699)	R3	game
+0x00532764	excluded	data in .text (jump-table entry)	none		none	0x0053272f (game, deferred, end 0x005327a3)	R3	game
+0x00532f80	excluded	data in .text (jump-table entry)	none		none	no	R3	game
+0x0053300c	excluded	data in .text (jump-table entry)	none		none	0x00532fe3 (game, todo, end 0x00533088)	R3	game
+0x0053307d	excluded	code (call 0x53310d)	jtab		none	0x00532fe3 (game, todo, end 0x00533088)	R3	game
+0x00533087	excluded	code (call 0x54f784)	jtab		none	0x00532fe3 (game, todo, end 0x00533088)	R3	game
+0x00533091	excluded	code (call 0x53309c)	jtab		none	no	R3	game
+0x005330e0	excluded	data in .text (jump-table entry)	none		none	0x005330b0 (game, todo, end 0x005330fc)	R3	game
+0x005330f7	excluded	code (call 0x531cc2)	jtab		none	0x005330b0 (game, todo, end 0x005330fc)	R3	game
+0x00533105	excluded	code (call 0x541fc0)	jtab		none	no	R3	game
+0x0053314c	excluded	data in .text (jump-table entry)	none		none	0x0053310d (game, todo, end 0x005331ba)	R3	game
+0x0053318d	excluded	code (push dword ptr [edx + 0xa])	none		none	0x0053310d (game, todo, end 0x005331ba)	R3	game
+0x0053319f	excluded	code (mov esi, 0x827f19)	jtab		none	0x0053310d (game, todo, end 0x005331ba)	R3	game
+0x005331c3	excluded	code (call 0x53ebe1)	jtab		none	no	R3	game
+0x00533258	excluded	data in .text (jump-table entry)	none		none	0x00533216 (game, accepted-runtime, end 0x00533277)	R3	game
+0x0053329b	excluded	code (test byte ptr [eax], al)	none		none	0x0053328e (game, todo, end 0x005332a3)	R3	game
+0x0053331c	excluded	data in .text (jump-table entry)	none		none	0x005332a3 (game, todo, end 0x00533338)	R3	game
+0x0053349c	excluded	data in .text (jump-table entry)	none		none	0x00533429 (game, todo, end 0x005334c0)	R3	game
+0x00533578	excluded	data in .text (jump-table entry)	none		none	0x00533515 (game, todo, end 0x0053359a)	R3	game
+0x0053502c	excluded	data in .text (jump-table entry)	none		none	0x00534ffe (game, todo, end 0x005350a6)	R3	game
+0x00535088	excluded	data in .text (jump-table entry)	none		none	0x00535041 (game, excluded, end 0x005350e1)	R3	game
+0x0053683c	excluded	data in .text (jump-table entry)	none		none	0x00536823 (game, accepted, end 0x0053686a)	R3	game
+0x00536861	excluded	code (jmp 0x5368c1)	none		none	0x00536823 (game, accepted, end 0x0053686a)	R3	game
+0x005398e0	excluded	data in .text (jump-table entry)	none		none	0x005398c4 (game, accepted, end 0x0053990d)	R3	game
+0x00539960	excluded	data in .text (jump-table entry)	none		none	0x00539944 (game, accepted, end 0x00539985)	R3	game
+0x005399c8	excluded	data in .text (jump-table entry)	none		none	0x005399ab (game, accepted, end 0x005399ec)	R3	game
+0x00539a30	excluded	data in .text (jump-table entry)	none		none	0x00539a13 (game, accepted, end 0x00539a5c)	R3	game
+0x00539db8	excluded	data in .text (jump-table entry)	none		none	0x00539d99 (game, accepted, end 0x00539eb9)	R3	game
+0x00539dbb	excluded	code (add al, cl)	none		none	0x00539d99 (game, accepted, end 0x00539eb9)	R3	game
+0x0053d9dc	excluded	data in .text (jump-table entry)	none		none	0x0053d9a6 (game, accepted, end 0x0053da5b)	R3	game
+0x0053dbd4	excluded	data in .text (jump-table entry)	none		none	0x0053dbbc (game, accepted, end 0x0053dc0e)	R3	game
+0x0053dbfc	excluded	code (jmp 0x53dc56)	jtab		none	0x0053dbbc (game, accepted, end 0x0053dc0e)	R3	game
+0x0053de14	excluded	data in .text (jump-table entry)	none		none	0x0053ddbb (game, accepted, end 0x0053de3b)	R3	game
+0x0053ded0	excluded	data in .text (jump-table entry)	none		none	0x0053de6f (game, accepted, end 0x0053df05)	R3	game
+0x0053df94	excluded	data in .text (jump-table entry)	none		none	0x0053df39 (game, accepted, end 0x0053dfba)	R3	game
+0x0053ec30	excluded	data in .text (jump-table entry)	none		none	0x0053ebe1 (game, todo, end 0x0053ec91)	R3	game
+0x0053f10c	excluded	data in .text (jump-table entry)	none		none	0x0053f0d6 (game, accepted-runtime, end 0x0053f13c)	R3	game
+0x0053f1f4	excluded	data in .text (jump-table entry)	none		none	0x0053f178 (game, accepted-runtime, end 0x0053f200)	R3	game
+0x0053f25c	excluded	data in .text (jump-table entry)	none		none	no	R3	game
+0x0053f2b8	excluded	data in .text (jump-table entry)	none		none	0x0053f265 (game, accepted-runtime, end 0x0053f2e6)	R3	game
+0x0053f8d4	excluded	data in .text (jump-table entry)	none		none	0x0053f861 (game, todo, end 0x0053fa09)	R3	game
+0x0053fa88	excluded	data in .text (jump-table entry)	none		none	0x0053fa27 (game, todo, end 0x0053fb5e)	R3	game
+0x0053fad0	excluded	code (pop ecx)	none		none	0x0053fa27 (game, todo, end 0x0053fb5e)	R3	game
+0x0053fc88	excluded	data in .text (jump-table entry)	none		none	0x0053fc08 (game, todo, end 0x0053fcd5)	R3	game
+0x0053fd30	excluded	data in .text (jump-table entry)	none		none	0x0053fcdf (game, accepted-runtime, end 0x0053fd5b)	R3	game
+0x0053ff20	excluded	data in .text (jump-table entry)	none		none	0x0053fecf (game, accepted-runtime, end 0x0053ffe7)	R3	game
+0x0053ffa2	excluded	code (or byte ptr [eax], al)	none		none	0x0053fecf (game, accepted-runtime, end 0x0053ffe7)	R3	game
+0x0053ffb9	excluded	code (mov eax, 0x892)	jtab		none	no	R3	game
+0x00540038	excluded	code (sbb eax, 0xae6b64)	dptr	unknown,unknown:halfwords	undecided	0x00540035 (game, accepted, end 0x00540054)	R3	game
+0x00540046	excluded	code (add dh, al)	dptr	unknown	undecided	0x00540035 (game, accepted, end 0x00540054)	R3	game
+0x00540048	excluded	code (add eax, 0x7ab020)	dptr	unknown:halfwords	undecided	0x00540035 (game, accepted, end 0x00540054)	R3	game
+0x00540cd4	excluded	data in .text (jump-table entry)	none		none	0x00540cc0 (game, excluded, end 0x00540d05)	R3	game
+0x00540ed4	excluded	data in .text (jump-table entry)	none		none	0x00540e8d (game, todo, end 0x00540f46)	R3	game
+0x00540ef2	excluded	code (call 0x53feae)	none		none	0x00540e8d (game, todo, end 0x00540f46)	R3	game
+0x00540ef9	excluded	code (mov eax, 0x893)	jtab		none	0x00540e8d (game, todo, end 0x00540f46)	R3	game
+0x00540f0a	excluded	code (mov eax, 0x893)	jtab		none	0x00540e8d (game, todo, end 0x00540f46)	R3	game
+0x00540f1e	excluded	code (call 0x548cd7)	jtab		none	0x00540e8d (game, todo, end 0x00540f46)	R3	game
+0x005410f4	excluded	data in .text (jump-table entry)	none		none	0x005410a7 (game, todo, end 0x00541184)	R3	game
+0x0054111e	excluded	code (call 0x540014)	none		none	0x005410a7 (game, todo, end 0x00541184)	R3	game
+0x00541125	excluded	code (mov eax, 0x894)	jtab		none	0x005410a7 (game, todo, end 0x00541184)	R3	game
+0x00541149	excluded	code (ljmp 0:0x1b8ffff)	none		none	no	R3	game
+0x00541159	excluded	code (call 0x546ae8)	jtab		none	no	R3	game
+0x00541163	excluded	code (call 0x546eab)	jtab		none	no	R3	game
+0x0054116d	excluded	code (call 0x5471e2)	jtab		none	no	R3	game
+0x00541177	excluded	code (call 0x5476b2)	jtab		none	no	R3	game
+0x00541181	excluded	code (mov byte ptr [0x81e4fe], 0)	jtab		none	no	R3	game
+0x0054125c	excluded	data in .text (jump-table entry)	none		none	0x005411b3 (game, todo, end 0x00541346)	R3	game
+0x005412c8	excluded	data in .text (jump-table entry)	none		none	0x005411b3 (game, todo, end 0x00541346)	R3	game
+0x00541308	excluded	data in .text (jump-table entry)	none		none	0x005411b3 (game, todo, end 0x00541346)	R3	game
+0x0054204c	excluded	data in .text (jump-table entry)	none		none	0x00541fc0 (game, todo, end 0x0054208d)	R3	game
+0x00542128	excluded	data in .text (jump-table entry)	none		none	0x005420c3 (game, excluded, end 0x0054214d)	R3	game
+0x00542190	excluded	data in .text (jump-table entry)	none		none	0x0054214d (game, accepted, end 0x005421d9)	R3	game
+0x00542e7c	excluded	data in .text (jump-table entry)	none		none	0x00542dfa (game, todo, end 0x00542ebb)	R3	game
+0x00544410	excluded	data in .text (jump-table entry)	none		none	0x005443a1 (game, deferred, end 0x00544436)	R3	game
+0x00544db8	excluded	data in .text (jump-table entry)	none		none	0x00544cdb (game, todo, end 0x00544e69)	R3	game
+0x00545070	excluded	data in .text (jump-table entry)	none		none	0x00545055 (game, excluded, end 0x005450f4)	R3	game
+0x0054524c	excluded	code (inc ebx)	none		none	0x005451f4 (game, todo, end 0x00545457)	R3	game
+0x00545be8	excluded	data in .text (jump-table entry)	none		none	0x00545bbf (game, accepted, end 0x00545c04)	R3	game
+0x00545be9	excluded	code (pop ebx)	none		none	0x00545bbf (game, accepted, end 0x00545c04)	R3	game
+0x00546b38	excluded	data in .text (jump-table entry)	none		none	0x00546ae8 (game, todo, end 0x00546b65)	R3	game
+0x00546b6f	excluded	code (stosd dword ptr es:[edi], eax)	none		none	no	R3	game
+0x00546d48	excluded	data in .text (jump-table entry)	none		none	0x00546bed (game, excluded, end 0x00546df1)	R3	game
+0x00546efc	excluded	data in .text (jump-table entry)	none		none	0x00546eab (game, todo, end 0x00546f28)	R3	game
+0x00546f33	excluded	code (stosb byte ptr es:[edi], al)	none		none	no	R3	game
+0x005470dc	excluded	data in .text (jump-table entry)	none		none	0x00546f3a (game, accepted, end 0x0054712a)	R3	game
+0x0054728b	excluded	code (stosb byte ptr es:[edi], al)	none		none	no	R3	game
+0x00547748	excluded	data in .text (jump-table entry)	none		none	0x005476b2 (game, todo, end 0x00547773)	R3	game
+0x0054777f	excluded	code (test eax, 0x8402e8)	none		none	no	R3	game
+0x00547af0	excluded	data in .text (jump-table entry)	none		none	0x00547a8b (game, todo, end 0x00547b1c)	R3	game
+0x00547b27	excluded	code (stosb byte ptr es:[edi], al)	none		none	no	R3	game
+0x00547d64	excluded	data in .text (jump-table entry)	none		none	0x00547d10 (game, todo, end 0x00547d91)	R3	game
+0x00547d8f	excluded	code (call 0xec547d6c)	none		none	0x00547d10 (game, todo, end 0x00547d91)	R3	game
+0x00547d9b	excluded	code (stosd dword ptr es:[edi], eax)	none		none	no	R3	game
+0x00547da5	excluded	code (jg 0x547da7)	none		none	0x00547da2 (game, todo, end 0x00547f26)	R3	game
+0x00547f80	excluded	data in .text (jump-table entry)	none		none	0x00547f26 (game, todo, end 0x00547fac)	R3	game
+0x00547fb0	excluded	code (mov cl, 0xe8)	none		none	no	R3	game
+0x00548188	excluded	data in .text (jump-table entry)	none		none	0x00548154 (game, todo, end 0x005481b4)	R3	game
+0x005481bf	excluded	code (stosb byte ptr es:[edi], al)	none		none	no	R3	game
+0x00548344	excluded	data in .text (jump-table entry)	none		none	0x0054830d (game, todo, end 0x00548372)	R3	game
+0x0054837b	excluded	code (lodsb al, byte ptr [esi])	none		none	no	R3	game
+0x00548a70	excluded	data in .text (jump-table entry)	none		none	0x00548a22 (game, todo, end 0x00548aa6)	R3	game
+0x00548a9e	excluded	code (call 0x544bc6)	jtab		none	0x00548a22 (game, todo, end 0x00548aa6)	R3	game
+0x00548aa8	excluded	code (call 0x544865)	jtab		none	no	R3	game
+0x00548ab2	excluded	code (mov eax, 1)	jtab		none	no	R3	game
+0x00548ab8	excluded	code (xor eax, eax)	jtab		none	no	R3	game
+0x0054ecdc	excluded	data in .text (jump-table entry)	none		none	0x0054ec8b (game, accepted, end 0x0054edd1)	R3	game
+0x0054f1f4	excluded	data in .text (jump-table entry)	none		none	0x0054f1a1 (game, todo, end 0x0054f25a)	R3	game
+0x0054f246	excluded	code (call 0x54fb87)	jtab		none	0x0054f1a1 (game, todo, end 0x0054f25a)	R3	game
+0x0054f7e0	excluded	data in .text (jump-table entry)	none		none	0x0054f784 (game, todo, end 0x0054f86f)	R3	game
+0x00552d44	excluded	data in .text (jump-table entry)	none		none	0x00552d1e (game, accepted, end 0x00552e3d)	R3	game
+0x00552e74	excluded	data in .text (jump-table entry)	none		none	0x00552e4f (game, accepted, end 0x00552f6e)	R3	game
+0x00552f9c	excluded	data in .text (jump-table entry)	none		none	0x00552f7f (game, accepted, end 0x00553052)	R3	game
+0x005531d4	excluded	data in .text (jump-table entry)	none		none	0x00553065 (game, accepted, end 0x0055376a)	R3	game
