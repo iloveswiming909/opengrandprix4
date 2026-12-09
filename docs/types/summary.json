@@ -2,18 +2,18 @@
  "CarDynamicData": {
   "beyond": 0,
   "conflicts": {
-   "narrower": 300,
-   "straddle": 11
+   "narrower": 417,
+   "straddle": 21
   },
   "fields": {
-   "confirmed": 212,
-   "declared": 10,
-   "pad": 67,
-   "partial": 8,
-   "probable": 45,
-   "provisional": 31
+   "confirmed": 255,
+   "declared": 5,
+   "pad": 49,
+   "partial": 14,
+   "probable": 32,
+   "provisional": 18
   },
-  "functions": 266,
+  "functions": 454,
   "groups": [
    "g:0x0066fef0",
    "name:R1:car",
@@ -23,14 +23,14 @@
   "header": "include/gp4/types/proposed/CarDynamicData.h",
   "origin_re": null,
   "sample": [
+   "0x004023e8",
    "0x00402db6",
+   "0x0040312c",
    "0x004035c3",
    "0x004035f7",
    "0x0040362e",
-   "0x00404f99",
-   "0x004054e6",
-   "0x00405893",
-   "0x00405e6e"
+   "0x004036ca",
+   "0x004044f2"
   ],
   "size": "0x41c",
   "struct_re": "Unknown_0066fef0|_Car$"

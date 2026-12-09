@@ -50,11 +50,13 @@ TRACED = ROOT / "docs/types/traced-bases.tsv"
 REG = re.compile(r"\b(e[abcd]x|e[sd]i|ebp)\b")
 
 
-def load_traced():
+def load_traced(kind: str | None = None):
+    """(func, reg) pairs traced by tools/laptop_trace_bases.py, optionally only those of one kind."""
     if not TRACED.exists():
         return set()
     with open(TRACED, newline="") as fh:
-        return {(r["func"], r["reg"]) for r in csv.DictReader(fh, delimiter="\t") if r["status"] == "traced"}
+        return {(r["func"], r["reg"]) for r in csv.DictReader(fh, delimiter="\t")
+                if r["status"] == "traced" and (kind is None or r["kind"] == kind)}
 
 
 def apply_rulings(fields, rul):
@@ -114,9 +116,12 @@ DISP = re.compile(r"GP4_(?:GLOBAL|ARRAY)\([^()]*\)\)*\s*([+-])\s*(0x[0-9a-fA-F]+
 
 
 def load_evidence(groups: set[str], struct_re: re.Pattern | None, origin_re: re.Pattern | None = None,
-                  stride: int | None = None, exclude: set[str] = frozenset()):
+                  stride: int | None = None, exclude: set[str] = frozenset(), traced_kind: str | None = None):
     acc, decl = [], []
     traced = load_traced()
+    # session 10: --traced-kind car also takes rows of any base name whose register the tracer
+    # traces as that kind (R1 `record`/`rec`/`body`...); untraced rows of those names never count
+    traced_k = load_traced(traced_kind) if traced_kind else set()
     with open(fu.OUT, newline="") as fh:
         for r in csv.DictReader(fh, delimiter="\t"):
             if r["rw"] == "decl":
@@ -131,7 +136,10 @@ def load_evidence(groups: set[str], struct_re: re.Pattern | None, origin_re: re.
             # a use of a member of a per-file struct that describes this type (kind "member")
             by_struct = bool(r.get("kind") == "member" and struct_re and struct_re.search(r["struct"])
                              and r["offset"] != "?")
-            if fu.group_key(r) in groups or by_origin or by_struct:
+            mk = REG.search(r["base_origin"])
+            by_trace = bool(traced_k and not fu.group_key(r).startswith("g:") and mk
+                            and (r["addr"], mk.group(1)) in traced_k)
+            if fu.group_key(r) in groups or by_origin or by_struct or by_trace:
                 m = REG.search(r["base_origin"])
                 r["traced"] = (fu.group_key(r).startswith("g:") or by_origin
                                or bool(m and (r["addr"], m.group(1)) in traced))
@@ -191,6 +199,7 @@ def main():
     ap.add_argument("--struct-re")
     ap.add_argument("--stride", type=lambda x: int(x, 0), help="fold g: group offsets modulo this record size")
     ap.add_argument("--origin-re", help="also count rows whose base_origin matches (e.g. car+0x1c)")
+    ap.add_argument("--traced-kind", help="also take rows whose register base the tracer traces as this kind")
     ap.add_argument("--name", help="output type name (default: the GP4PP name)")
     ap.add_argument("--stride-evidence", default="", help="evidence for the size (array stride etc.)")
     ap.add_argument("--vtable", default="")
@@ -204,7 +213,7 @@ def main():
     apply_rulings(fields, rul)
     acc, decl = load_evidence(set(a.group), re.compile(a.struct_re) if a.struct_re else None,
                               re.compile(a.origin_re) if a.origin_re else None, a.stride,
-                              set(rul.get("exclude_funcs", [])))
+                              set(rul.get("exclude_funcs", [])), a.traced_kind)
     starts = [f["off"] for f in fields]
 
     per = collections.defaultdict(list)
