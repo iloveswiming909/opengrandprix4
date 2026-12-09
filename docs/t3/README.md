@@ -124,11 +124,11 @@ quoting: a command pastes as is. **Nothing is applied on the laptop.**
 | exclude-compiler | 152 proved | 88 proved | `gp4re work exclude ADDR --kind compiler`: already excluded, so it only re-kinds the stub |
 | mark-noreturn | 2 proved | 0 | no tool yet: the analyzer derives noreturn itself (`gp4re/analyze.py` pass 2) |
 | add-start | 1 strong, 1 weak | 1 strong, 1 weak | `tools/add_starts.py` (then `tools/reextent.py --force` on the container, if any) |
-| absorb-start | 227 strong | 44 strong | `gp4re work exclude ADDR --kind data` + `tools/reextent.py --apply OWNER` |
+| absorb-start | 259 strong | 49 strong | `gp4re work exclude ADDR --kind data` + `tools/reextent.py --apply OWNER` |
 | merge-eh-block | 520 strong | 9 strong | no tool yet: a non-contiguous chunk; `reextent` follows control flow and never reaches a funclet |
-| grow-extent | 297 strong, 9 weak | 84 strong, 9 weak | `tools/reextent.py --force --apply OWNER` (orphan blocks); exclude + reextent (2 fall-throughs) |
-| register-second-entry | 363 strong, 28 weak | 95 strong, 22 weak | no tool yet: the modelling rule of REQUESTS 2026-12-07 |
-| **total** | **1,600** | **353** | 1,953 rows |
+| grow-extent | 298 strong, 9 weak | 84 strong, 9 weak | `tools/reextent.py --force --apply OWNER` (orphan blocks); exclude + reextent (2 fall-throughs) |
+| register-second-entry | 364 strong, 29 weak | 95 strong, 22 weak | no tool yet: the modelling rule of REQUESTS 2026-12-07 |
+| **total** | **1,635** | **358** | 1,993 rows (session 8; session 7: 1,600 / 353 / 1,953) |
 
 - `absorb-start`: ledger starts that are false starts (no xref, or data lookalike) inside another
   extent or reached only by fall-through. 52 of the 227 game rows are already `accepted` or
@@ -142,3 +142,66 @@ quoting: a command pastes as is. **Nothing is applied on the laptop.**
 - Not in the list: undecided starts, `ends in call` rows (handled by `mark-noreturn`), indirect
   ends, data-lookalike addresses outside the ledger (nothing to do), `upstream-only` and
   `ledger-only` (their own files).
+
+### Owner answers of 2026-12-09 (3), applied in session 8
+
+1. **Internal labels.** The data-lookalike rule is unchanged (16-bit pairs below 0x100, no signed
+   pairs). New rule: a start whose only code references come from inside the preceding function
+   p's own extent is an **internal label** of p, and is absorbed into p whatever unheld data dwords
+   (lookalike or not) point at it. Those references are jmp/jcc, a case of a jump table p owns, and
+   p's own straight-line code running into it: nested inside p's extent, or p's last instruction is
+   neither terminal nor a call. Any call, source call, vtable slot, immediate, or callback, vtable,
+   SEH or C++ EH holder rules it out. `0x005bffa4` is now an internal label of `0x005bff30`. It has
+   no jump at all; `0x005bff30`'s `mov eax, [esi+0x1bc]` at 0x005bff9e runs straight into it. This
+   matches the desktop's ruling. The rule also settles:
+   - fall-through undecided: game 19 -> 2, library 5 -> 0;
+   - fall-through data lookalikes: game 17 -> 1, library 6 -> 0;
+   - fall-through false start: game 1 -> 0;
+   - inside undecided: game 389 -> 305, library 42 -> 38;
+   - inside data lookalikes: game 193 -> 154, library 66 -> 56;
+   - inside "real entry" (reached only by jumps from the preceding function): game 628 -> 526,
+     library 135 -> 119;
+   - in all: internal labels 243 inside + 35 fall-through in game code, 33 + 11 in library code.
+   Jumps that stay inside the jumping function's extent are now recorded (`ijmp`, kept out of the
+   `n_*` xref columns).
+2. **Indirect-call ends return.** `call [reg+d]` / `call [mem]` counts as returning unless the slot is
+   an import in `NORETURN_IMPORTS` (`call [reg+d]` vtable slots are not resolved statically). Of the
+   5 rows, the 4 game rows return: 3 real second entries (0x004679e7 and 0x00495a66, both
+   `call [esi-0x3d]`, an odd operand that suggests data decoded as code, and 0x005bd760) and 1
+   extent to grow (0x005b0037). The library row 0x005de9ff ends in `call [0x5f01e0]` =
+   `__imp_ExitProcess` and is noreturn. `0x005bd760` -> real second entry into `0x005bd7dd` (`call [edx+0x30]`), as the
+   desktop re-included it.
+3. **The 14 cases** now agree with the desktop's phase 1 exactly: 9 real second entries, 4 internal
+   labels (`0x005bffa4`, `0x005c0059`, `0x005c5345`, `0x005d7061`, which the desktop absorbed), and
+   1 `false start` row. That row is the one the desktop calls "not a fall-through"; the 14 list
+   counts it separately.
+4. **Upstream-only** fell from 201 to 8 because `progress/ledger.txt` was re-exported in phase 1, not
+   because of a rule.
+
+### `proposed-actions-open.tsv`: what the desktop has not ruled on
+
+The desktop's phase 1 rulings stand. `docs/boundaries/rulings.tsv` (by `addr`, and by `related` for
+fall-throughs) and `docs/boundaries/applied.tsv` settle 988 of the 1,993 actions: 399 grow-extent,
+288 absorb-start, 284 register-second-entry, 11 merge-eh-block, 4 add-start, 1 mark-noreturn and
+1 exclude-compiler. The other **1,005 rows** are in `proposed-actions-open.tsv`, with a `state_now`
+column from `progress/ledger.txt` (that file omits todo rows: absent means `todo`, or `not a start`).
+
+Rows are dropped as moot when the state changed in a way that means the desktop already acted (a
+non-start became a start, a start was re-included, or was excluded where the action excludes it).
+Dropped: **0**. The frozen ledger and `progress/ledger.txt` disagree on only 77 addresses, and every
+one of them is already settled by phase 1.
+
+Order: register-second-entry, merge-eh-block, grow-extent, absorb-start, add-start, mark-noreturn,
+exclude-compiler; game before library within each.
+
+| action | game | library |
+|---|---|---|
+| register-second-entry | 150 strong, 15 weak | 59 strong, 2 weak |
+| merge-eh-block | 518 strong | 0 |
+| grow-extent | 1 strong | 0 |
+| absorb-start | 20 strong (17 of them now accepted or accepted-runtime: rule first) | 0 |
+| add-start | 0 | 0 |
+| mark-noreturn | 1 proved | 0 |
+| exclude-compiler | 151 proved | 88 proved |
+| **total** | **856** | **149** |
+
