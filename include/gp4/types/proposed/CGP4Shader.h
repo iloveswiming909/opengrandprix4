@@ -1,4 +1,6 @@
 // CGP4Shader: proposed shared type (laptop draft, not yet compiled; see docs/types/README.md).
+// Function states (accepted, todo, ...): state per progress/ledger.txt @ c4c3b27. Extents, callers, allocation
+// sites and vtable slots: frozen ledger, 2026-12-08.
 // The base class of the renderer's shader objects (audit cluster 2 of session 7: 18 R2 files that
 // all declare +0x0:4 +0x4:1 +0x5:1 +0x8:4 +0xc:4 +0x10:4 +0x14:4). One type, tied by class: the
 // base constructor 0x0045eeb0 stores the vtable 0x005f05f4, and each of the 17 other files is a
@@ -10,7 +12,7 @@
 //                        +0x10 = 0x1c, name, +0x18..+0x54 = 16 x 0xffffffff, +0x58 = 0, +0x5c = 1
 //   destructor body      0x0045ef30 accepted: stores the vtable 0x005f05f4 (called by the 18
 //                        derived destructors, 0x00446b20 .. 0x0046a6a0)
-//   deleting destructor  0x0045ef00 todo (slot 2): stores the vtable, HeapFree(GetProcessHeap())
+//   deleting destructor  0x0045ef00 accepted (slot 2): stores the vtable, HeapFree(GetProcessHeap())
 //                        when bit 0 of the argument is set; ret 4
 //   factory              0x0045e7e0 todo: zeroes the 20-pointer table at 0x009fb3f8, then
 //                        allocates each shader with HeapAlloc(GetProcessHeap(), 0, size) and
@@ -46,7 +48,7 @@
 #pragma pack(push, 1)
 // SIZE 0x60
 struct CGP4Shader {
-    const void* vtable;     // 0x000 confirmed: 0x0045eeb0 (w), 0x0045ef30 (w) | 0x0045ef00 (w, todo)
+    const void* vtable;     // 0x000 confirmed: 0x0045eeb0 (w), 0x0045ef00 (w), 0x0045ef30 (w)
     uint8_t unk_04;         // 0x004 confirmed: 0x0045eeb0 (w) | derived constructors write 3, 1 or 2
     uint8_t unk_05;         // 0x005 confirmed: 0x0045eeb0 (w)
     uint8_t pad_06[2];

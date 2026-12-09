@@ -10,6 +10,11 @@ assert). Until then, `tools/laptop_check_layout.py` recomputes every offset from
 | `CarDynamicData` | `include/gp4/types/proposed/CarDynamicData.h` | 0x41c (stride confirmed) | 212 | 45 | 8 | 10 | 31 | 67 fields | 266 (e.g. 0x00402db6, 0x004035c3, 0x00408359, 0x00444419) | 0x70 snapshot noted; 11 straddles, 300 narrower reads |
 | `TrackSector` | `include/gp4/types/proposed/TrackSector.h` | 0x160 (stride confirmed) | 35 | 11 | 4 | 6 | 32 | 108 fields | 69 (e.g. 0x00402db6, 0x00405e6e, 0x00405efa, 0x004094e3) | 5 straddles, 38 narrower reads |
 
+**Data sources (owner rule 2026-12-09 (3)).** Function states in this file, in the class headers and in
+`docs/names/`: state per progress/ledger.txt @ c4c3b27 (through `tools/laptop_freshness.py`). Extents,
+callers, allocation sites, vtable slots and globals: frozen ledger, 2026-12-08. How far the two have
+drifted: `docs/laptop/freshness.md`.
+
 R5 classes (hand-written from `tools/laptop_class_scan.py`; `tools/laptop_class_status.py` re-derives
 their status words. A field is "confirmed" when an accepted method tied to the class (vtable slot,
 constructor, ecx = static instance) uses it with that width; a declaration alone makes it "declared".
@@ -26,7 +31,7 @@ base from a confirmed parent field (`chain: <method> loads Parent.field`); other
 | `FontManager` + `FontNode` | `FontManager.h` | 0x10 (ctor zeroes 4 dwords; next global 0x00b2ec38); node 0x21518 | instance 0x00b2ec28; "Fonts\\", ".gpf" | 5/0/0/1 | 3 / 6 |
 | `CAAudioDriverDX8EAX` (3 classes, 1 object) | `CAAudioDriverDX8EAX.h` | 0x290 (`push 0x290` before ctor 0x005ac7a0 in 0x004d5140) | vtables 0x005f9a40 → 0x005f9eb8 → 0x005f9c80; ctors 0x005a7f80, 0x005b2b70, 0x005ac7a0; name from the string "CAAudioDriverDX8EAX::GetEAXAvailablity" (bases unnamed) | 26/0/3/5 + 1 partial | 90 / 105 slots accepted |
 | `ResourceCache` + `ResourceRecord` | `ResourceCache.h` | 0x218 (getters' `ptr[0x218]`; next global 0x00b2e7c8); record 0x2c | instance 0x00b2e5b0; name provisional | 8/0/1/0 + 1 partial | 5 / 10 |
-| `CGP4Shader` (R2, renderer; base of 18 shader classes) | `CGP4Shader.h` | 0x60 (`HeapAlloc(heap, 0, 0x60)` before the inline base construction in the factory 0x0045e7e0) | vtable 0x005f05f4, ctor 0x0045eeb0 (called by 17 accepted derived ctors + 0x004694d0); name from the string at +0x14 | 10/0/0/0 | 4 / 6 slots + ctor, dtor body (accepted), deleting dtor (todo) |
+| `CGP4Shader` (R2, renderer; base of 18 shader classes) | `CGP4Shader.h` | 0x60 (`HeapAlloc(heap, 0, 0x60)` before the inline base construction in the factory 0x0045e7e0) | vtable 0x005f05f4, ctor 0x0045eeb0 (called by 17 accepted derived ctors + 0x004694d0); name from the string at +0x14 | 10/0/0/0 | 5 / 6 slots + ctor, dtor body and deleting dtor (all accepted) |
 
 Findings on the way. `docs/t3/vtables.json` merges neighbouring vtables: its "0x005f9a04"
 entry runs on through 0x005f9a10 and later tables. `laptop_class_scan.py` stops a table at the next

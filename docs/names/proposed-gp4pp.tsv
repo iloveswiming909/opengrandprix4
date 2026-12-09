@@ -7,7 +7,7 @@ address	name	ident	kind	evidence	confidence
 0x0044f5e0	RestoreTextureBasePath	RestoreTextureBasePath	function	GP4PP Patches/SteeringWheels.cpp:157 (`DWORD RestoreTextureBasePath`), used by its patch code; ledger function start (accepted-runtime)	high
 0x00450710	GetTextureIndex	GetTextureIndex	function	GP4PP Patches/SteeringWheels.cpp:154 (`DWORD GetTextureIndex`), used by its patch code; ledger function start (todo)	high
 0x00450cb0	AllocateMesh	AllocateMesh	function	GP4PP Patches/SteeringWheels.cpp:158 (`DWORD AllocateMesh`), used by its patch code; ledger function start (todo)	high
-0x00450e90	RemoveMesh	RemoveMesh	function	GP4PP Patches/SteeringWheels.cpp:159 (`DWORD RemoveMesh`), used by its patch code; ledger function start (todo)	high
+0x00450e90	RemoveMesh	RemoveMesh	function	GP4PP Patches/SteeringWheels.cpp:159 (`DWORD RemoveMesh`), used by its patch code; ledger function start (accepted)	high
 0x004569d0	LoadGP4MeshFile	LoadGP4MeshFile	function	GP4PP Patches/SteeringWheels.cpp:160 (`DWORD LoadGP4MeshFile`), used by its patch code; ledger function start (todo)	high
 0x00457200	GetObjectIndexByName	GetObjectIndexByName	function	GP4PP Patches/CockpitVisor.cpp:32, Patches/SteeringWheels.cpp:162 (`DWORD GetObjectIndexByName`), used by its patch code; ledger function start (accepted)	high
 0x00457260	ApplyShaderToObject	ApplyShaderToObject	function	GP4PP Patches/CockpitVisor.cpp:34, Patches/SteeringWheels.cpp:164 (`DWORD ApplyShaderToObject`), used by its patch code; ledger function start (todo)	high

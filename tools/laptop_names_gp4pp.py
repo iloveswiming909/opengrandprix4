@@ -29,6 +29,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from gp4re.binary import Binary  # noqa: E402
 from gp4re.paths import find_exe  # noqa: E402
+from laptop_freshness import states_now, exported_src, LABEL_NOW, LABEL_FROZEN  # noqa: E402
 
 GP4PP = pathlib.Path.home() / "ref/GP4PP"
 LEDGER = ROOT / "state/backups/gp4re.20261208-laptop-frozen.sqlite"
@@ -41,7 +42,7 @@ GENERIC = re.compile(r"(^(Unk|unk|field|ptr[A-Z]?)|Addr_0x)")
 def main():
     db = sqlite3.connect(f"file:{LEDGER}?mode=ro", uri=True)
     funcs = {a: s for a, s in db.execute("select addr, size from functions")}
-    state = dict(db.execute("select addr, state from ledger"))
+    state = states_now(dict(db.execute("select addr, state from ledger")))  # per progress/ledger.txt
     names = dict(db.execute("select addr, name from names"))
     grefs = {}
     for a, n in db.execute("select gaddr, count(*) from func_globals group by gaddr"):
@@ -67,7 +68,7 @@ def main():
         sec = b.section_of(addr)
         if addr in funcs:
             kind = "function"
-            ev = f"GP4PP {', '.join(refs)} (`DWORD {name}`), used by its patch code; ledger function start ({state.get(addr) or 'not queued'})"
+            ev = f"GP4PP {', '.join(refs)} (`DWORD {name}`), used by its patch code; ledger function start ({state.get(addr) or 'not queued'}, {LABEL_NOW})"
         elif sec is not None and not sec.executable:
             kind = "global"
             ev = f"GP4PP {', '.join(refs)} (`DWORD {name}`); {sec.name} data, referred to by {grefs.get(addr, 0)} function(s) in the ledger"

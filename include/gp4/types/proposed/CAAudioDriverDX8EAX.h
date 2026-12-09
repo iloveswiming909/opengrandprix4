@@ -1,4 +1,6 @@
 // CAAudioDriverDX8EAX: proposed shared type (laptop draft, not yet compiled; see docs/types/README.md).
+// Function states (accepted, todo, ...): state per progress/ledger.txt @ c4c3b27. Extents, callers, allocation
+// sites and vtable slots: frozen ledger, 2026-12-08.
 // GP4's DirectSound engine object: three classes, one object. Only the most derived class is
 // ever created.
 //   (base)           vtable 0x005f9a40  ctor 0x005a7f80 (todo; only caller 0x005b2b70)  dtor 0x005a83c0 (todo)

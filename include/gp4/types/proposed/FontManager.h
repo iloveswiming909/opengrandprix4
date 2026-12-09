@@ -1,4 +1,6 @@
 // FontManager: proposed shared type (laptop draft, not yet compiled; see docs/types/README.md).
+// Function states (accepted, todo, ...): state per progress/ledger.txt @ c4c3b27. Extents, callers, allocation
+// sites and vtable slots: frozen ledger, 2026-12-08.
 // The static instance at 0x00b2ec28: two owned singly linked lists, the loaded fonts (+0) and
 // a second list of 0x8c-byte or larger entries (+8). No vtable.
 //   static init      0x005b5350 accepted: `mov ecx, 0xb2ec28; jmp 0x5b9640`

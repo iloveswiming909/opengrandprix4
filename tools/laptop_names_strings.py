@@ -23,6 +23,8 @@ import re
 import sqlite3
 import sys
 
+from laptop_freshness import states_now, LABEL_NOW  # noqa: E402  (tools/ is sys.path[0])
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "state/backups/gp4re.20261208-laptop-frozen.sqlite"
 OUT = ROOT / "docs/names/proposed-strings.tsv"
@@ -32,7 +34,7 @@ CM = re.compile(r"^\s*([A-Za-z_]\w*)::(~?[A-Za-z_]\w*)")
 def main():
     db = sqlite3.connect(f"file:{LEDGER}?mode=ro", uri=True)
     names = dict(db.execute("select addr, name from names"))
-    state = dict(db.execute("select addr, state from ledger"))
+    state = states_now(dict(db.execute("select addr, state from ledger")))  # per progress/ledger.txt
     by_method = collections.defaultdict(list)  # "C::m" -> [(gaddr, text, [funcs])]
     for g, text in db.execute("select gaddr, text from strings"):
         m = CM.match(text or "")
@@ -51,7 +53,7 @@ def main():
             ev = f"only function referring to {quotes}"
             if len(items) > 2:
                 ev += f" (+{len(items) - 2} more strings of {meth})"
-            ev += f"; ledger {state.get(f) or 'not queued'}"
+            ev += f"; ledger {state.get(f) or 'not queued'} ({LABEL_NOW})"
             if f in names:
                 ev += f"; ledger already names it {names[f]}"
                 conf = "existing"
