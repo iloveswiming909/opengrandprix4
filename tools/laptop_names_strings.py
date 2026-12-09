@@ -23,7 +23,8 @@ import re
 import sqlite3
 import sys
 
-from laptop_freshness import states_now, LABEL_NOW  # noqa: E402  (tools/ is sys.path[0])
+from laptop_names_common import write_names  # noqa: E402
+from laptop_freshness import states_now  # noqa: E402  (tools/ is sys.path[0])
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "state/backups/gp4re.20261208-laptop-frozen.sqlite"
@@ -53,7 +54,7 @@ def main():
             ev = f"only function referring to {quotes}"
             if len(items) > 2:
                 ev += f" (+{len(items) - 2} more strings of {meth})"
-            ev += f"; ledger {state.get(f) or 'not queued'} ({LABEL_NOW})"
+            ev += f"; ledger {state.get(f) or 'not queued'}"  # the label is in docs/names/README.md
             if f in names:
                 ev += f"; ledger already names it {names[f]}"
                 conf = "existing"
@@ -71,11 +72,7 @@ def main():
     rows = [r if len(per_func.get(r[0], ())) < 2 or r[4] == "existing" else
             (r[0], r[1], r[2], r[3] + f"; it also refers to the strings of {', '.join(sorted(per_func[r[0]] - {r[1]}))}",
              "ambiguous") for r in rows]
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    with open(OUT, "w", newline="") as fh:
-        w = csv.writer(fh, delimiter="\t", lineterminator="\n")
-        w.writerow(["address", "name", "kind", "evidence", "confidence"])
-        w.writerows(rows)
+    write_names(OUT, rows)  # with the ident column (A3)
     c = collections.Counter(r[4] for r in rows)
     print(f"{OUT.relative_to(ROOT)}: {len(rows)} rows from {len(by_method)} Class::Method names; {dict(c)}")
 

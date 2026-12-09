@@ -29,7 +29,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from gp4re.binary import Binary  # noqa: E402
 from gp4re.paths import find_exe  # noqa: E402
-from laptop_freshness import states_now, exported_src, LABEL_NOW, LABEL_FROZEN  # noqa: E402
+from laptop_names_common import write_names  # noqa: E402
+from laptop_freshness import states_now, exported_src, LABEL_FROZEN  # noqa: E402
 
 GP4PP = pathlib.Path.home() / "ref/GP4PP"
 LEDGER = ROOT / "state/backups/gp4re.20261208-laptop-frozen.sqlite"
@@ -68,7 +69,7 @@ def main():
         sec = b.section_of(addr)
         if addr in funcs:
             kind = "function"
-            ev = f"GP4PP {', '.join(refs)} (`DWORD {name}`), used by its patch code; ledger function start ({state.get(addr) or 'not queued'}, {LABEL_NOW})"
+            ev = f"GP4PP {', '.join(refs)} (`DWORD {name}`), used by its patch code; ledger function start ({state.get(addr) or 'not queued'})"  # the label is in docs/names/README.md
         elif sec is not None and not sec.executable:
             kind = "global"
             ev = f"GP4PP {', '.join(refs)} (`DWORD {name}`); {sec.name} data, referred to by {grefs.get(addr, 0)} function(s) in the ledger"
@@ -82,11 +83,7 @@ def main():
             ev += f"; ledger already names it {names[addr]}"
             conf = "existing" if names[addr] != name else "agrees"
         rows.append((f"0x{addr:08x}", name, kind, ev, conf))
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    with open(OUT, "w", newline="") as fh:
-        w = csv.writer(fh, delimiter="\t", lineterminator="\n")
-        w.writerow(["address", "name", "kind", "evidence", "confidence"])
-        w.writerows(r for r in rows if r[2] != "code")
+    write_names(OUT, (r for r in rows if r[2] != "code"))  # with the ident column (A3)
     from collections import Counter
     c = Counter((r[2], r[4]) for r in rows)
     print(f"{OUT.relative_to(ROOT)}: {sum(1 for r in rows if r[2] != 'code')} rows (GP4PP {commit[:40]}); " +
