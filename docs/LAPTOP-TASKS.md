@@ -89,7 +89,7 @@ shared type from L1 would replace. This becomes the work list for the plan's pha
 not byte matching. Do not extend `docs/t3/` or `tools/t3/` for byte matching. `tools/t3/boundaries.py`
 and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
 
-## Status (laptop, updated 2026-12-09, session 5)
+## Status (laptop, updated 2026-12-09, session 6)
 
 - [x] **L0** done 2026-12-08, PR #15. The baseline is method (a), the backup
   `state/backups/gp4re.20261207-191516.split-baseline.sqlite`: the desktop copy, taken before
@@ -106,12 +106,18 @@ and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
   (`tools/laptop_class_scan.py`). Next: the seven 29-slot vtables (0x005fa374..0x005fa62c), then
   the 31-slot ones; GP4PP's flag enums; tying the R1 `record`/`rec`/`body` bases to the car with
   the tracer. Session notes: `docs/laptop/SESSION-2026-12-08-2.md`.
+  Session 6 (PR #24): owner rulings of 2026-12-09 applied: nested-type chains, static-instance
+  size (next original global), `Class_DeletingDestructor`; counts unchanged.
 - [~] **L2** bulk names: `docs/names/proposed-{gp4pp,r5,classes,strings}.tsv` (67 + 8 + 26 + 39
   rows). Not done yet: the community tool lists, and class names for the vtables still to come.
 - [x] **L3** done 2026-12-09, PR #22: `tools/laptop_starts_scan.py`, `docs/t3/{starts-scan,disagreements}.tsv`,
   `fallthrough-14.md`, 201 upstream-only starts listed. The desktop rules.
-- [ ] **L4** readability audit (next session; the field-usage tool now emits `member` rows) (`python tools/laptop_field_usage.py` regenerates the raw counts in
-  `build/types/field-usage.tsv`).
+  Session 6 (PR #25): holders (seh, cxx-eh, vtable, callback, unknown), missing split into
+  missing-function / orphan-block / missing-undecided, scope column, `noreturn-candidates.tsv`,
+  `upstream-only.tsv`.
+- [x] **L4** done 2026-12-09 (session 6, PR `checkpoint/laptop-audit-01`): `tools/laptop_audit.py`,
+  `docs/types/audit.md` (counts, ties, clusters, top 20 candidates for the next headers).
+  Next: the 29-slot vtable family (L1), then headers for the audit's top clusters.
 
 ## Reporting
 
