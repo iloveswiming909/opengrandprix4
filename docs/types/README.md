@@ -5,21 +5,22 @@ header proves its layout (every named field has a `static_assert(offsetof(...))`
 assert). Until then, `tools/laptop_check_layout.py` recomputes every offset from the field types and
 `pad_` sizes and checks them against the comments and asserts.
 
-| Type | Header | Size | Confirmed | Probable | Partial | Provisional | GP4PP placeholders left as padding | Accepted functions that would switch | Open conflicts |
-|---|---|---|---|---|---|---|---|---|---|
-| `CarDynamicData` | `include/gp4/types/proposed/CarDynamicData.h` | 0x41c (stride confirmed) | 187 | 26 | 4 | 69 | 88 fields | 259 (e.g. 0x00402db6, 0x004035c3, 0x00408359, 0x00444419) | 0x9c width (unruled); 0x70 snapshot noted; 119 narrower reads |
-| `TrackSector` | `include/gp4/types/proposed/TrackSector.h` | 0x160 (stride confirmed) | 27 | 8 | 2 | 44 | 115 fields | 62 (e.g. 0x00402db6, 0x00405e6e, 0x00405efa, 0x004094e3) | 15 narrower reads |
+| Type | Header | Size | Confirmed | Probable | Partial | Declared | Provisional | GP4PP placeholders left as padding | Accepted functions that would switch | Open conflicts |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `CarDynamicData` | `include/gp4/types/proposed/CarDynamicData.h` | 0x41c (stride confirmed) | 212 | 45 | 8 | 10 | 31 | 67 fields | 266 (e.g. 0x00402db6, 0x004035c3, 0x00408359, 0x00444419) | 0x70 snapshot noted; 11 straddles, 300 narrower reads |
+| `TrackSector` | `include/gp4/types/proposed/TrackSector.h` | 0x160 (stride confirmed) | 35 | 11 | 4 | 6 | 32 | 108 fields | 69 (e.g. 0x00402db6, 0x00405e6e, 0x00405efa, 0x004094e3) | 5 straddles, 38 narrower reads |
 
-R5 classes (hand-written from `tools/laptop_class_scan.py`; the status words are the same, and a
-field is "confirmed" when an accepted method of the class declares or accesses it with that width):
+R5 classes (hand-written from `tools/laptop_class_scan.py`; `tools/laptop_class_status.py` re-derives
+their status words. A field is "confirmed" when an accepted method tied to the class (vtable slot,
+constructor, ecx = static instance) uses it with that width; a declaration alone makes it "declared"):
 
-| Class | Header | Size (evidence) | Ties | Fields c/p/prov | Methods (accepted / all) |
+| Class | Header | Size (evidence) | Ties | Fields c/p/decl/prov | Methods (accepted / all) |
 |---|---|---|---|---|---|
-| `SlotTable` | `SlotTable.h` | 0x10 (`push 0x10; call 0x446a40` before derived ctors) | vtable 0x005f9a10, ctor 0x005a7ab0 | 5/0/0 | 10 / 12 slots + ctor, dtor |
-| `VoiceSlotTable` | `VoiceSlotTable.h` | 0x10 (same allocations) | vtable 0x005f9c4c, ctor 0x005ac700; name probable | 1/0/0 (base) | slot 11 overrides; 0x005ac740 is a thunk |
-| `FontManager` + `FontNode` | `FontManager.h` | 0x10 (ctor zeroes 4 dwords; next global 0x00b2ec38); node 0x21518 | instance 0x00b2ec28; "Fonts\\", ".gpf" | 5/0/1 | 3 / 6 |
-| `CAAudioDriverDX8EAX` (3 classes, 1 object) | `CAAudioDriverDX8EAX.h` | 0x290 (`push 0x290` before ctor 0x005ac7a0 in 0x004d5140) | vtables 0x005f9a40 → 0x005f9eb8 → 0x005f9c80; ctors 0x005a7f80, 0x005b2b70, 0x005ac7a0; name from the string "CAAudioDriverDX8EAX::GetEAXAvailablity" (bases unnamed) | 29/0/5 + 1 partial | 90 / 105 slots accepted |
-| `ResourceCache` + `ResourceRecord` | `ResourceCache.h` | 0x218 (getters' `ptr[0x218]`; next global 0x00b2e7c8); record 0x2c | instance 0x00b2e5b0; name provisional | 8/1/0 + 1 partial | 5 / 10 |
+| `SlotTable` | `SlotTable.h` | 0x10 (`push 0x10; call 0x446a40` before derived ctors) | vtable 0x005f9a10, ctor 0x005a7ab0 | 5/0/0/0 | 10 / 12 slots + ctor, dtor |
+| `VoiceSlotTable` | `VoiceSlotTable.h` | 0x10 (same allocations) | vtable 0x005f9c4c, ctor 0x005ac700; name probable | 1/0/0/0 (base) | slot 11 overrides; 0x005ac740 is a thunk |
+| `FontManager` + `FontNode` | `FontManager.h` | 0x10 (ctor zeroes 4 dwords; next global 0x00b2ec38); node 0x21518 | instance 0x00b2ec28; "Fonts\\", ".gpf" | 5/0/0/1 | 3 / 6 |
+| `CAAudioDriverDX8EAX` (3 classes, 1 object) | `CAAudioDriverDX8EAX.h` | 0x290 (`push 0x290` before ctor 0x005ac7a0 in 0x004d5140) | vtables 0x005f9a40 → 0x005f9eb8 → 0x005f9c80; ctors 0x005a7f80, 0x005b2b70, 0x005ac7a0; name from the string "CAAudioDriverDX8EAX::GetEAXAvailablity" (bases unnamed) | 26/0/3/5 + 1 partial | 90 / 105 slots accepted |
+| `ResourceCache` + `ResourceRecord` | `ResourceCache.h` | 0x218 (getters' `ptr[0x218]`; next global 0x00b2e7c8); record 0x2c | instance 0x00b2e5b0; name provisional | 8/0/1/0 + 1 partial | 5 / 10 |
 
 Findings on the way. `docs/t3/vtables.json` merges neighbouring vtables: its "0x005f9a04"
 entry runs on through 0x005f9a10 and later tables. `laptop_class_scan.py` stops a table at the next
@@ -31,6 +32,16 @@ The owner's rulings of 2026-12-08 (0x58 rename, widened straddles, pitFlags, the
 are in `rulings.json` and the generator applies them. Before the rulings the counts were 206/11/69
 and 36/2/44: the evidence rule moved 26 + 8 fields from confirmed to probable. Widening absorbed 17
 single-byte GP4PP placeholders, so the CarDynamicData field count changed too.
+
+**Evidence fix (2026-12-09).** `laptop_field_usage.py` now resolves uses of per-file struct members
+(`p->m`, `p.m`, `&p->m`, and `reinterpret_cast<S*>(x)->m`) to the member's offset (kind `member`,
+7,728 rows in 1,361 files) and reads per-file structs of any name, not only `Unknown_*`. A use
+counts as an access; a declaration (kind `decl`) does not. The tracer also follows member uses
+of car/sector structs, so it now covers 212 car bases (147 traced) and 32 sector bases (14 traced).
+Before the fix CarDynamicData was 187/26/4/-/69 and TrackSector 27/8/2/-/44
+(confirmed/probable/partial/declared/provisional). Owner rulings of 2026-12-09: 0x09c
+`pitLaneState` is `uint16_t` (probable: 0x0043e26c's base is untraced); 0x258 and 0x29c stay as
+the evidence makes them (probable).
 
 The full numbers and samples are in `summary.json`. The conflicts are in `conflicts.md`: a
 generated table per type, plus hand-checked notes ("Settled by the owner" and "Still open").
@@ -46,6 +57,9 @@ generated table per type, plus hand-checked notes ("Settled by the owner" and "S
   named `car`/`seg`/`segment`, with the origin not traced.
 - **partial**: accepted code reaches only part of the field (a narrower or interior access).
   It is listed in `conflicts.md`.
+- **declared** (2026-12-09): a per-file struct in accepted code declares a member at this offset,
+  but no accepted code uses it. A declaration is not a use, so it can never make a field confirmed
+  or probable; `laptop_check_layout.py` rejects `confirmed` evidence made only of `(decl)` entries.
 - **provisional**: named by a community source (GP4PP) and not yet seen in accepted code.
 - GP4PP placeholders (`field_0x...`) that no accepted code touches are left as `pad_<off>`. Their
   types are not guessed. A placeholder read with an exact width becomes `unk_<off>` (confirmed).
@@ -66,6 +80,7 @@ generated table per type, plus hand-checked notes ("Settled by the owner" and "S
 | `tools/laptop_trace_bases.py` | `traced-bases.tsv`: for each register-passed `car`/`seg`/`segment` base, the caller chain that loads it from a traced origin, or where the walk stopped (CarDynamicData: 85 of 119 traced; sectors: 8 of 19). It reads GP4.exe and the frozen ledger copy (call edges, extents) read-only. |
 | `tools/laptop_gen_gp4pp_type.py` | a header from a GP4PP struct plus the evidence; rewrites its own section of `conflicts.md` and `summary.json` |
 | `tools/laptop_check_layout.py` | offset, pad, assert and status check for every proposed header |
+| `tools/laptop_class_status.py` | re-derives the status words of the hand-written R5 class headers from `build/types/classes/*.json` (rerun `laptop_class_scan.py` first) |
 
 Regenerate (the commands used for the current headers; the first one rebuilds the gitignored
 `build/types/field-usage.tsv` that the others read):
@@ -83,6 +98,7 @@ Regenerate (the commands used for the current headers; the first one rebuilds th
       --origin-re '^GP4_FIELD\((uint8_t\*|uint32_t),(car|rec|record),0x(1c|1b8)\)' \
       --struct-re 'Segment|Sector' \
       --stride-evidence 'accepted code steps records by 0x160 (e.g. GP4_GLOBAL(uint32_t,0x00866ef8)-0x160)'
+    python tools/laptop_class_status.py   # after laptop_class_scan.py for each class
     python tools/laptop_check_layout.py
 
 ## Superseded layouts

@@ -1,27 +1,27 @@
-address	name	kind	evidence	confidence
-0x005ac7a0	CAAudioDriverDX8EAX::CAAudioDriverDX8EAX	function	stores vtable 0x005f9c80 after running the base ctor 0x005b2b70; allocated with push 0x290 in 0x004d5140; class name from the string at 0x009ecf70 used by slot 31's callee 0x005ae270 (CAAudioDriverDX8EAX.h)	high
-0x005ac8a0	CAAudioDriverDX8EAX::~CAAudioDriverDX8EAX	function	the other function that stores vtable 0x005f9c80 (destructor body pattern: reset the vptr before the base destructor); not yet accepted	medium
-0x005a7ab0	SlotTable::SlotTable	function	accepted; stores vtable 0x005f9a10, allocates the +8/+0xc arrays (SlotTable.h; class name descriptive)	high
-0x005a7b40	SlotTable::~SlotTable	function	accepted; destructor body: stores 0x005f9a10, frees +8/+0xc	high
-0x005a7b20	SlotTable::`scalar deleting destructor'	function	accepted; vtable 0x005f9a10 slot 11: runs 0x005a7b40, frees this when bit 0 is set	high
-0x005a7d60	SlotTable::ClearByTag	function	accepted; slot 0; role from its description	medium
-0x005a7d20	SlotTable::ClearAt	function	accepted; slot 1	medium
-0x005a7c10	SlotTable::GetAt	function	accepted; slot 2	medium
-0x005a7bc0	SlotTable::SetAt	function	accepted; slot 4	medium
-0x005a7b60	SlotTable::Add	function	accepted; slot 5	medium
-0x005a7c60	SlotTable::Pack	function	accepted; slot 7	medium
-0x005a7e50	SlotTable::FindTag	function	accepted; slot 8	medium
-0x005a7e20	SlotTable::TagAt	function	accepted; slot 9	medium
-0x005a7f40	SlotTable::Clear	function	accepted; slot 10	medium
-0x005ac700	VoiceSlotTable::VoiceSlotTable	function	accepted; SlotTable ctor then vtable 0x005f9c4c; class name probable (VoiceSlotTable.h)	medium
-0x005ac720	VoiceSlotTable::`scalar deleting destructor'	function	accepted; vtable 0x005f9c4c slot 11	medium
-0x005b9640	FontManager::FontManager	function	"accepted; called with ecx = 0x00b2ec28 by the static initializer 0x005b5350; zeroes the four fields (FontManager.h; ""Fonts\\"", "".gpf"")"	high
-0x005b9650	FontManager::~FontManager	function	called with ecx = 0x00b2ec28 by the atexit thunk 0x005b5370; frees both lists (todo)	high
-0x005b96d0	FontManager::Clear	function	accepted; same list walk as the destructor, clears +0/+4; called from 0x005b7060	medium
-0x005b5350	FontManager_StaticInit	function	accepted; `mov ecx, 0xb2ec28; jmp 0x5b9640` (its accepted comment says atexit destructor; it runs the constructor)	high
-0x005b5370	FontManager_StaticDestroy	function	accepted; `mov ecx, 0xb2ec28; jmp 0x5b9650`	high
-0x005b7d80	ResourceCache::ResourceCache	function	accepted; called with ecx = 0x00b2e5b0 by 0x005b4f60; clears the fields (class name provisional, ResourceCache.h)	medium
-0x005b4f60	ResourceCache_StaticInit	function	accepted; `mov ecx, 0xb2e5b0; jmp 0x5b7d80`	medium
-0x005b4f80	ResourceCache_StaticDestroy	function	accepted; `mov ecx, 0xb2e5b0; jmp 0x5b7da0` (thunk to 0x005b81e0)	medium
-0x00b2ec28	g_fontManager	global	the FontManager instance (FontManager.h)	high
-0x00b2e5b0	g_resourceCache	global	the ResourceCache instance (ResourceCache.h)	medium
+address	name	ident	kind	evidence	confidence
+0x005ac7a0	CAAudioDriverDX8EAX::CAAudioDriverDX8EAX	CAAudioDriverDX8EAX_Constructor	function	stores vtable 0x005f9c80 after running the base ctor 0x005b2b70; allocated with push 0x290 in 0x004d5140; class name from the string at 0x009ecf70 used by slot 31's callee 0x005ae270 (CAAudioDriverDX8EAX.h)	high
+0x005ac8a0	CAAudioDriverDX8EAX::~CAAudioDriverDX8EAX	CAAudioDriverDX8EAX_Destructor	function	the other function that stores vtable 0x005f9c80 (destructor body pattern: reset the vptr before the base destructor); not yet accepted	medium
+0x005a7ab0	SlotTable::SlotTable	SlotTable_Constructor	function	accepted; stores vtable 0x005f9a10, allocates the +8/+0xc arrays (SlotTable.h; class name descriptive)	high
+0x005a7b40	SlotTable::~SlotTable	SlotTable_Destructor	function	accepted; destructor body: stores 0x005f9a10, frees +8/+0xc	high
+0x005a7b20	SlotTable::`scalar deleting destructor'	SlotTable__scalar_deleting_destructor_	function	accepted; vtable 0x005f9a10 slot 11: runs 0x005a7b40, frees this when bit 0 is set	high
+0x005a7d60	SlotTable::ClearByTag	SlotTable_ClearByTag	function	accepted; slot 0; role from its description	medium
+0x005a7d20	SlotTable::ClearAt	SlotTable_ClearAt	function	accepted; slot 1	medium
+0x005a7c10	SlotTable::GetAt	SlotTable_GetAt	function	accepted; slot 2	medium
+0x005a7bc0	SlotTable::SetAt	SlotTable_SetAt	function	accepted; slot 4	medium
+0x005a7b60	SlotTable::Add	SlotTable_Add	function	accepted; slot 5	medium
+0x005a7c60	SlotTable::Pack	SlotTable_Pack	function	accepted; slot 7	medium
+0x005a7e50	SlotTable::FindTag	SlotTable_FindTag	function	accepted; slot 8	medium
+0x005a7e20	SlotTable::TagAt	SlotTable_TagAt	function	accepted; slot 9	medium
+0x005a7f40	SlotTable::Clear	SlotTable_Clear	function	accepted; slot 10	medium
+0x005ac700	VoiceSlotTable::VoiceSlotTable	VoiceSlotTable_Constructor	function	accepted; SlotTable ctor then vtable 0x005f9c4c; class name probable (VoiceSlotTable.h)	medium
+0x005ac720	VoiceSlotTable::`scalar deleting destructor'	VoiceSlotTable__scalar_deleting_destructor_	function	accepted; vtable 0x005f9c4c slot 11	medium
+0x005b9640	FontManager::FontManager	FontManager_Constructor	function	"accepted; called with ecx = 0x00b2ec28 by the static initializer 0x005b5350; zeroes the four fields (FontManager.h; ""Fonts\\"", "".gpf"")"	high
+0x005b9650	FontManager::~FontManager	FontManager_Destructor	function	called with ecx = 0x00b2ec28 by the atexit thunk 0x005b5370; frees both lists (todo)	high
+0x005b96d0	FontManager::Clear	FontManager_Clear	function	accepted; same list walk as the destructor, clears +0/+4; called from 0x005b7060	medium
+0x005b5350	FontManager::StaticInit	FontManager_StaticInit	function	accepted; `mov ecx, 0xb2ec28; jmp 0x5b9640` (its accepted comment says atexit destructor; it runs the constructor)	high
+0x005b5370	FontManager::StaticDestroy	FontManager_StaticDestroy	function	accepted; `mov ecx, 0xb2ec28; jmp 0x5b9650`	high
+0x005b7d80	ResourceCache::ResourceCache	ResourceCache_Constructor	function	accepted; called with ecx = 0x00b2e5b0 by 0x005b4f60; clears the fields (class name provisional, ResourceCache.h)	medium
+0x005b4f60	ResourceCache::StaticInit	ResourceCache_StaticInit	function	accepted; `mov ecx, 0xb2e5b0; jmp 0x5b7d80`	medium
+0x005b4f80	ResourceCache::StaticDestroy	ResourceCache_StaticDestroy	function	accepted; `mov ecx, 0xb2e5b0; jmp 0x5b7da0` (thunk to 0x005b81e0)	medium
+0x00b2ec28	g_fontManager	g_fontManager	global	the FontManager instance (FontManager.h)	high
+0x00b2e5b0	g_resourceCache	g_resourceCache	global	the ResourceCache instance (ResourceCache.h)	medium
