@@ -14,7 +14,7 @@
 // Evidence: tools/laptop_class_scan.py ResourceCache --instance 0x00b2e5b0 (build/types/classes/).
 // Status words (evidence rule of 2026-12-09, re-derived by tools/laptop_class_status.py):
 //   confirmed = used (r/w/a) with this width by an accepted method tied to the class (ecx = 0x00b2e5b0, or the static
-//   instance itself; ResourceRecord fields: a record loaded from +0x210 inside such a method);
+//   instance + k for k < 0x218, the next global 0x00b2e7c8 (ruling 2026-12-09); ResourceRecord fields: a record loaded from +0x210 inside such a method);
 //   probable = used, but the base is neither traced nor tied; declared = declared at this offset
 //   by a per-file struct and never used (a declaration is not a use); partial = used only with
 //   another width; provisional = no accepted use (disassembly, specs/ or community source only).
@@ -35,13 +35,13 @@ struct ResourceBlock;
 // SIZE 0x2c
 struct ResourceRecord {
     uint8_t pad_000[0x8];          // unknown
-    int32_t unk_008;               // 0x008 confirmed: 0x005b8180 (r, record[i] - 0x24)
-    int32_t unk_00c;               // 0x00c confirmed: 0x005b81a0 (r, record[i] - 0x20)
+    int32_t unk_008;               // 0x008 confirmed: 0x005b8180 (r, record[i] - 0x24); chain: 0x005b8180 loads ResourceCache.records (0x210, confirmed)
+    int32_t unk_00c;               // 0x00c confirmed: 0x005b81a0 (r, record[i] - 0x20); chain: 0x005b81a0 loads ResourceCache.records (0x210, confirmed)
     uint8_t pad_010[0x4];          // unknown
-    int32_t base;                  // 0x014 confirmed: 0x005b8140 (r, record[i] - 0x18) | start of 0x10-byte items
-    int32_t cursor;                // 0x018 confirmed: 0x005b8140 (w, record[i] - 0x14) | base + b * 0x10, returned
+    int32_t base;                  // 0x014 confirmed: 0x005b8140 (r, record[i] - 0x18); chain: 0x005b8140 loads ResourceCache.records (0x210, confirmed) | start of 0x10-byte items
+    int32_t cursor;                // 0x018 confirmed: 0x005b8140 (w, record[i] - 0x14); chain: 0x005b8140 loads ResourceCache.records (0x210, confirmed) | base + b * 0x10, returned
     uint8_t pad_01c[0x8];          // unknown
-    int32_t unk_024;               // 0x024 confirmed: 0x005b81c0 (r, record[i] - 8)
+    int32_t unk_024;               // 0x024 confirmed: 0x005b81c0 (r, record[i] - 8); chain: 0x005b81c0 loads ResourceCache.records (0x210, confirmed)
     uint8_t pad_028[0x4];          // unknown
 };
 

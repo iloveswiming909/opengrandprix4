@@ -16,10 +16,18 @@ tools/laptop_class_scan.py's JSON (build/types/classes/). This tool rewrites onl
   base-class subobject counts any use at its start)
   provisional no accepted use or declaration (disassembly, specs/ or community source only)
 
-`partial` and `provisional` members are left as they are. Nested types (a struct that is not the
-class itself, e.g. FontNode or ResourceRecord) have no scan of their own: their bases are loaded
-from a class field inside a tied method, which this tool counts as tied. A nested member keeps
-`confirmed` only when its existing evidence names a use; decl-only evidence becomes `declared`.
+`partial` and `provisional` members are left as they are.
+
+Nested types (owner ruling 2026-12-09): a struct that is not the class itself (FontNode,
+ResourceRecord, listed in NESTED with the parent field its base is loaded from) is confirmed only
+when the chain is shown: the member is used by a method tied to the parent class that also reads
+the parent field, and that parent field is itself confirmed. The evidence names the method and
+the parent field. If the parent field is only probable (or the use is not by such a method), the
+nested member is probable at most. Decl-only evidence becomes `declared`.
+
+Static-instance globals (owner ruling 2026-12-09): a GP4_GLOBAL at instance + k is tied only if
+k is below the instance's size evidence (the next global the original references);
+tools/laptop_class_scan.py applies this when it writes the JSON.
 
     python tools/laptop_class_status.py            # rewrite every class header, print counts
     python tools/laptop_class_status.py --check    # print what would change, write nothing
@@ -44,6 +52,11 @@ HEADERS = {
     "FontManager.h": ("FontManager", ["FontManager"]),
     "ResourceCache.h": ("ResourceCache", ["ResourceCache"]),
     "CAAudioDriverDX8EAX.h": ("CAAudioDriverDX8EAX", ["V0x005f9a40", "V0x005f9eb8", "V0x005f9c80"]),
+}
+# nested struct -> (parent class struct, parent field offset its base is loaded from)
+NESTED = {
+    "FontNode": ("FontManager", 0x000),          # FontManager.fonts, the list head
+    "ResourceRecord": ("ResourceCache", 0x210),  # ResourceCache.records, 1-based array
 }
 SIZES = {"int8_t": 1, "uint8_t": 1, "char": 1, "bool": 1, "int16_t": 2, "uint16_t": 2, "wchar_t": 2,
          "int32_t": 4, "uint32_t": 4, "float": 4, "int": 4, "unsigned": 4, "double": 8,
@@ -93,10 +106,35 @@ def fmt(by_addr, limit=4):
     return ", ".join(items[:limit]) + (f" +{len(items) - limit}" if len(items) > limit else "")
 
 
+CHAIN = re.compile(r";\s*(?:chain|no chain)\b.*$")
+ADDR_USE = re.compile(r"(0x[0-9a-fA-F]{8}) \(([^)]*)\)")
+
+
+def nested_status(e, cls_status, struct, ev, tied, cls_names):
+    """Status and evidence of a nested-type member under the chain rule (see the docstring)."""
+    e = CHAIN.sub("", e.lstrip(": ").strip())
+    users = [a for a, inner in ADDR_USE.findall(e) if USE.search(f"({inner})")]
+    if not users:
+        return ("declared", e) if "decl" in e else ("provisional", e or "no accepted use or declaration")
+    parent, poff = NESTED[struct]
+    pname = cls_names.get(poff, f"0x{poff:03x}")
+    pst = cls_status.get(poff, "provisional")
+    readers = {a for (a, _), rws in ev.get(poff, {}).get("use", {}).items() if any("r" in x for x in rws)}
+    chain = [a for a in users if a in tied and a in readers]
+    if not chain:
+        return "probable", f"{e}; no chain: no tied {parent} method that uses it reads {parent}.{pname} (0x{poff:03x})"
+    link = f"{chain[0]} loads {parent}.{pname} (0x{poff:03x}, {pst})"
+    return ("confirmed" if pst == "confirmed" else "probable"), f"{e}; chain: {link}"
+
+
 def rewrite(path: pathlib.Path, cls: str, names):
     ev = evidence(names)
+    tied = set()
+    for n in names:
+        tied |= set(json.loads((CLS / f"{n}.json").read_text())["methods"])
     lines = path.read_text().splitlines()
     before, after = collections.Counter(), collections.Counter()
+    cls_status, cls_names, nested = {}, {}, []
     struct = None
     for i, ln in enumerate(lines):
         sm = re.match(r"\s*struct\s+(\w+)\s*\{", ln)
@@ -105,13 +143,17 @@ def rewrite(path: pathlib.Path, cls: str, names):
         m = MEMBER.match(ln)
         if not m:
             continue
-        head, ctype, stars, _, arr, off_s, status, rest = m.groups()
+        head, ctype, stars, mname, arr, off_s, status, rest = m.groups()
         note = rest.split(" | ", 1)[1] if " | " in rest else ""
         before[status] += 1
         new, evs = status, None
         if status in ("partial", "provisional"):
             pass
-        elif struct != cls:  # nested type: keep a use, demote decl-only evidence
+        elif struct != cls:  # nested type: decided after the class members (chain rule)
+            if struct in NESTED:
+                nested.append((i, struct, head, off_s, status, rest, note))
+                before[status] -= 1
+                continue
             e = rest.split(" | ")[0]
             if not USE.search(e) and "decl" in e:
                 new, evs = "declared", e.lstrip(": ").strip()
@@ -142,9 +184,17 @@ def rewrite(path: pathlib.Path, cls: str, names):
                 new, evs = "declared", "decl in " + ", ".join(decl[:4]) + (f" +{len(decl) - 4}" if len(decl) > 4 else "")
             else:
                 new, evs = "provisional", "no accepted use or declaration"
+        if struct == cls:
+            cls_status[int(off_s, 16)] = new
+            cls_names[int(off_s, 16)] = mname
         after[new] += 1
         if evs is not None:
             lines[i] = f"{head}{off_s} {new}: {evs}" + (f" | {note}" if note else "")
+    for i, struct, head, off_s, status, rest, note in nested:
+        before[status] += 1
+        new, evs = nested_status(rest.split(" | ")[0], cls_status, struct, ev, tied, cls_names)
+        after[new] += 1
+        lines[i] = f"{head}{off_s} {new}: {evs}" + (f" | {note}" if note else "")
     return "\n".join(lines) + "\n", before, after
 
 

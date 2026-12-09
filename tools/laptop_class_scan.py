@@ -9,7 +9,9 @@ Given a static instance (--instance) and/or a vtable (--vtable), it lists:
   * constructors: functions that store the vtable (`mov dword ptr [reg], vt`); for each, the
     `push N; call X` allocation in its callers just before the constructor call (size N);
   * fields: every GP4_FIELD/struct-member row of build/types/field-usage.tsv in those methods
-    whose base is `this`/`self`/ecx-derived, or a GP4_GLOBAL at instance + k;
+    whose base is `this`/`self`/ecx-derived, or a GP4_GLOBAL at instance + k with k below the
+    instance's size evidence (the next global the original references; ruling of 2026-12-09);
+    accesses at or past it are listed under `outside_instance` and do not count;
   * the ledger state and name of every function involved.
 
 It prints a short summary and writes the full JSON to build/types/classes/<name>.json, which the
@@ -50,7 +52,7 @@ THIS = re.compile(r"\b(this|self|obj|object|ecx|r->ecx|c\.ecx)\b")
 class Scan:
     def __init__(self):
         self.bin = Binary.load(find_exe())
-        db = sqlite3.connect(f"file:{LEDGER}?mode=ro", uri=True)
+        db = self.db = sqlite3.connect(f"file:{LEDGER}?mode=ro", uri=True)
         self.funcs = sorted(db.execute("select addr, end_addr from functions"))
         self.starts = [a for a, _ in self.funcs]
         self.ext = dict(self.funcs)
@@ -94,6 +96,13 @@ class Scan:
                             break
                 i = data.find(pat, i + 1)
         return sorted(out)
+
+    def instance_size(self, inst):
+        """Size evidence of a static instance: the distance to the next global the original code
+        references (func_globals of the frozen ledger). A GP4_GLOBAL at instance + k counts toward
+        the class only if k is below it (owner ruling 2026-12-09)."""
+        row = self.db.execute("select min(gaddr) from func_globals where gaddr > ?", (inst,)).fetchone()
+        return (row[0] - inst) if row and row[0] else 0x1000
 
     def methods_of_instance(self, inst):
         out = collections.defaultdict(list)
@@ -184,6 +193,11 @@ def main():
             if sm:
                 self_struct[f"0x{m:08x}"] = sm.group(1)
     fields = collections.defaultdict(list)
+    outside = collections.defaultdict(list)
+    size = s.instance_size(a.instance) if a.instance else 0
+    if a.instance:
+        out["instance_size"] = f"0x{size:x}"
+        out["instance_size_evidence"] = f"next global referenced by the original code: 0x{a.instance + size:08x}"
     with open(fu.OUT, newline="") as fh:
         for r in csv.DictReader(fh, delimiter="\t"):
             if r["rw"] == "decl":
@@ -198,10 +212,15 @@ def main():
             elif a.instance and r["base"] == "GLOBAL" and re.fullmatch(r"0x[0-9a-fA-F]+", r["offset"]):
                 g = int(r["offset"], 16)
                 if a.instance <= g < a.instance + 0x1000:
-                    off = g - a.instance
+                    if g - a.instance < size:  # owner ruling 2026-12-09: only within the instance
+                        off = g - a.instance
+                    else:
+                        outside[f"0x{g - a.instance:x}"].append(f"{r['ctype']} {r['rw']} {r['addr']}")
             if off is not None:
                 fields[off].append(f"{r['ctype']} {r['rw']} {r['addr']}")
     out["fields"] = {f"0x{o:x}": sorted(set(v)) for o, v in sorted(fields.items())}
+    if outside:
+        out["outside_instance"] = {k: sorted(set(v)) for k, v in sorted(outside.items())}
     OUTDIR.mkdir(parents=True, exist_ok=True)
     path = OUTDIR / f"{a.name}.json"
     path.write_text(json.dumps(out, indent=1) + "\n")

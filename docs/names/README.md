@@ -26,10 +26,19 @@ function, 0x0046f850. Two GP4PP names differ from the ledger: 0x0044d440 `Device
 (ledger: `D3DStateCache_Flush`) and 0x005372de `LoadTweakerFunc` (ledger: `Log_Open`). 19 GP4PP
 addresses are mid-function patch sites and are left out.
 
+Type-status rulings of 2026-12-09 (nested-type chains, static-instance size) are in
+`docs/types/rulings.json` and `docs/types/README.md`.
+
 Naming style (owner ruling 2026-12-09): `name` is the readable form, `Class::Method` for class
 methods; `ident` is the ledger and C-symbol form, `Class_Method`. Plain functions and globals carry
 the same value in both columns, and GP4PP's names are kept as written. Constructors and
-destructors have no ledger precedent; `ident` proposes `Class_Constructor` and `Class_Destructor`.
+destructors have no ledger precedent; `ident` uses `Class_Constructor` and `Class_Destructor`
+(kept by the owner, 2026-12-09), and `Class_DeletingDestructor` for the vtable slot that runs the
+destructor body and then frees the object (`name` keeps MSVC's ``Class::`scalar deleting destructor'``;
+for example CAAudioDriverDX8EAX slot 6, 0x005ac880). Pattern: `call <dtor body>; test byte [esp+8],1;
+je; push esi; call 0x00446a60; ... ret 4`. Five such slots in the scanned vtables: SlotTable 0x005a7b20,
+VoiceSlotTable 0x005ac720, CAAudioDriverDX8EAX 0x005ac880, and its two unnamed bases 0x005a8390
+(vtable 0x005f9a40) and 0x005b2cb0 (0x005f9eb8), which get names when their classes do.
 A name in ledger form whose prefix is a class named in these files (`FontManager_StaticInit`) is
 shown as `FontManager::StaticInit` in `name`. `python tools/laptop_names_ident.py` adds the column;
 run it after `laptop_names_gp4pp.py` and `laptop_names_strings.py`, which write the files

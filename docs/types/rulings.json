@@ -71,6 +71,9 @@
   "CarDynamicData 0x09c": "pitLaneState widened to uint16_t (retype above); status from the tracer",
   "names": "name proposals keep name = Class::Method and add ident = Class_Method (ledger and C-symbol form); plain functions carry the same value in both (docs/names/README.md)",
   "src comments 0x005b5350, 0x005b4f60": "'atexit destructor' is wrong: static initializers; sent to docs/laptop/REQUESTS.md for the desktop's next accept pass",
-  "evidence rule": "confirmed = used (r/w/a) by an accepted function whose base is traced or tied to the class; probable = used, base neither traced nor tied; declared = declared in a per-file struct and never used; a declaration is not a use"
+  "evidence rule": "confirmed = used (r/w/a) by an accepted function whose base is traced or tied to the class; probable = used, base neither traced nor tied; declared = declared in a per-file struct and never used; a declaration is not a use",
+  "nested types": "a field of a nested type (FontNode, ResourceRecord, ...) is confirmed when its base is loaded from a confirmed field of the parent type inside a method tied to the parent class; the evidence names that method and the parent field ('chain: <method> loads Parent.field (off, status)'). A probable parent field makes the nested field probable at most. tools/laptop_class_status.py (NESTED)",
+  "static-instance globals": "a GP4_GLOBAL at instance + k counts as tied only if k is below the instance's size evidence: the next global the original code references (func_globals). Outside it, it does not count toward the class. tools/laptop_class_scan.py (instance_size, outside_instance). FontManager 0x00b2ec28: 0x10 (next 0x00b2ec38); ResourceCache 0x00b2e5b0: 0x218 (next 0x00b2e7c8), which drops +0x25c and +0x674",
+  "idents": "keep Class_Constructor and Class_Destructor; add Class_DeletingDestructor for the vtable slot that runs the destructor body then frees the object (CAAudioDriverDX8EAX slot 6, 0x005ac880)"
  }
 }
