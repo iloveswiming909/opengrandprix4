@@ -22,7 +22,7 @@ Confidence words:
 |---|---|---|---|
 | `proposed-gp4pp.tsv` | GP4PP `DWORD <name> = 0x...` declarations (a8ef59f), checked against the ledger's function starts and data references | 67 (30 functions, 37 globals) | 60 / 5 / 2 / 0 |
 | `proposed-r5.tsv` | the 8 laptop R5 names (`docs/laptop/names-r5.txt`), all already in the ledger as provisional | 8 | 6 / 2 / 0 / 0 |
-| `proposed-classes.tsv` | the R5 class headers in `include/gp4/types/proposed/` (constructors, destructors, vtable slots, static instances) | 26 | 9 / 17 / 0 / 0 |
+| `proposed-classes.tsv` | the R5 class headers in `include/gp4/types/proposed/` (constructors, destructors, vtable slots, static instances), from `classes.in.tsv` | 67 | 33 / 34 / 0 / 0 |
 | `proposed-strings.tsv` | GP4's own `Class::Method` debug strings (33 names) | 39 | 17 / 0 / 4 / 18 |
 
 Cross-checks: GP4PP's `CockpitLoadMesh` and the string `CGP4Cockpit::LoadMesh` name the same

@@ -54,6 +54,13 @@ HEADERS = {
     "CAAudioDriverDX8EAX.h": ("CAAudioDriverDX8EAX", ["V0x005f9a40", "V0x005f9eb8", "V0x005f9c80"]),
     "CGP4Shader.h": ("CGP4Shader", ["CGP4Shader"]),
     "CGP4CarShadowShader.h": ("CGP4CarShadowShader", ["CGP4CarShadowShader"]),
+    "Class_005fa374.h": ("Class_005fa374", ["V0x005fa374"]),
+    "Class_005fa3e8.h": ("Class_005fa3e8", ["V0x005fa3e8"]),
+    "Class_005fa45c.h": ("Class_005fa45c", ["V0x005fa45c"]),
+    "Class_005fa4d0.h": ("Class_005fa4d0", ["V0x005fa4d0"]),
+    "Class_005fa544.h": ("Class_005fa544", ["V0x005fa544"]),
+    "Class_005fa5b8.h": ("Class_005fa5b8", ["V0x005fa5b8"]),
+    "Class_005fa62c.h": ("Class_005fa62c", ["V0x005fa62c"]),
 }
 # nested struct -> (parent class struct, parent field offset its base is loaded from)
 NESTED = {

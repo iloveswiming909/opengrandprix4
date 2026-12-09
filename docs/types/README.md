@@ -196,13 +196,50 @@ Proposals only; `specs/` is not edited from the laptop.
 No layout file exists yet for the FontManager, ResourceCache or VoiceSlotTable objects. Their
 methods use inline `ptr[...]` specs in `GP4_IMPL`.
 
+## The 29-slot family (session 9)
+
+Seven headers, `Class_005fa374.h` (the base) and six `struct Class_<vt> : Class_005fa374`, written by
+`tools/laptop_gen_class29.py` from `tools/laptop_class_scan.py V0x<vt> --vtable 0x<vt>`. The class
+names are the vtable addresses, because no string names them (AGENTS.md rule 8).
+
+- **The base, 0x005fa374.** Its constructor 0x005cad60 (accepted) zeroes +0x4 .. +0x14, and each
+  derived constructor calls it first. Its destructor body 0x005cad80 (accepted) only stores the
+  vtable, and every derived destructor chains to it. Every slot a derived table leaves alone holds
+  the base's function. The base is never allocated alone: its size, 0x18, is inferred from its
+  constructor's last write and from the derived classes' first own field.
+- **The factory and the destroyer.** The factory 0x005bcd20 (todo) switches on a type index (0..5)
+  and allocates each derived class with `push <size>; call 0x00446a40`. The destroyer 0x005bcc50
+  (todo) switches on the same index and calls the six derived destructors, which nothing else
+  calls. So there is no deleting-destructor slot.
+- **Probable role (behaviour only).** One typed value per class. The base's slots 18-28 return
+  false. 0x005fa4d0 formats its three floats with `"%6f"`; 0x005fa62c prints its byte as
+  `"TRUE"`/`"FALSE"`. 0x005fa544 and 0x005fa5b8 own a heap buffer that their destructors free.
+
+| class | vtable | size | constructor | destructor | slots overridden | fields | status |
+|---|---|---|---|---|---|---|---|
+| Class_005fa374 | 0x005fa374 | 0x18 (inferred) | 0x005cad60 accepted | 0x005cad80 accepted | (base) | 7 | 7 confirmed |
+| Class_005fa3e8 | 0x005fa3e8 | 0x24 | 0x005cae50 accepted | 0x005cae70 excluded | 15 (1 todo) | 3 int32 | 3 confirmed |
+| Class_005fa45c | 0x005fa45c | 0x20 | 0x005cb080 accepted | 0x005cb0a0 excluded | 4 | 2 | 2 confirmed |
+| Class_005fa4d0 | 0x005fa4d0 | 0x24 | 0x005cb150 accepted | 0x005cb170 excluded | 15 (2 todo) | 3 float | 3 confirmed |
+| Class_005fa544 | 0x005fa544 | 0x28 | 0x005cb440 accepted | 0x005cb460 accepted | 4 | 4 | 4 confirmed |
+| Class_005fa5b8 | 0x005fa5b8 | 0x34 | 0x005cb940 accepted | 0x005cb970 accepted | 6 (3 todo) | 7 | 7 confirmed |
+| Class_005fa62c | 0x005fa62c | 0x1c | 0x005cbd10 accepted | 0x005cbd30 excluded | 6 | 1 byte | 1 confirmed |
+
+All 27 members (the vptr included) are confirmed: each is used at its width by an
+accepted, class-tied method (a slot or the constructor or destructor). The derived headers
+qualify under the derived-header rule as amended on 2026-12-09 (4), which counts the constructor;
+every derived field is also used by an accepted slot method, except 0x005fa45c +0x1c, 0x005fa544
++0x20 and 0x005fa5b8 +0x18, +0x2c and +0x30, which only the constructor writes. Two slot functions
+are shared between classes: 0x005cafc0 and 0x005cb350 (slots 13 and 14 of 0x005fa3e8 and
+0x005fa4d0), and 0x005cb660 (slot 9 of 0x005fa3e8, slot 12 of 0x005fa544). Both checks pass.
+Names: 16 rows in `docs/names/classes.in.tsv` (7 constructors, 7 destructors, the factory and the
+destroyer, all medium).
+
 ## Not done yet
 
-- More R5 classes. Split by constructor stores, the next vtables are a family of seven 29-slot
-  tables (0x005fa374, 0x005fa3e8, 0x005fa45c, 0x005fa4d0, 0x005fa544, 0x005fa5b8, 0x005fa62c;
-  26-29 accepted each), then 0x005fa6b0, 0x005fa850, 0x005faacc, 0x005faa50 and 0x005fa754 (31
-  slots each). The split list is in `build/types/classes/_vtables_split.json`; the README of the
-  next session should regenerate it.
+- More R5 classes: the 31-slot vtables 0x005fa6b0, 0x005fa850, 0x005faacc, 0x005faa50 and 0x005fa754
+  are next (the 29-slot family is done, below). The split list is in
+  `build/types/classes/_vtables_split.json`.
 - GP4PP's flag types (`CarPartsFlags`, `SegPitFlags`, ...) are reduced to plain integers with the
   GP4PP type named in the comment. Bit-level enums are a follow-up.
 - The R1 groups `record`, `rec`, `body`, `self` and `other` match GP4PP's car widths at 63 to 88%.
