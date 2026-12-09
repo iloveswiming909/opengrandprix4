@@ -19,6 +19,7 @@ hand-written header in include/gp4/types/proposed/ cites.
 
     python tools/laptop_class_scan.py FontManager --instance 0x00b2ec28
     python tools/laptop_class_scan.py VoiceManager --vtable 0x005f9c4c
+    python tools/laptop_class_scan.py --names   # docs/names/proposed-classes.tsv from classes.in.tsv
 """
 from __future__ import annotations
 
@@ -158,14 +159,31 @@ class Scan:
         return ctors
 
 
+def write_class_names():
+    """The class-name output (owner answer 2026-12-09 (4), A3): docs/names/classes.in.tsv holds the class
+    name decisions (constructors, destructors, deleting destructors, vtable slots and static instances
+    of the classes scanned here, each with its evidence); proposed-classes.tsv is generated from it."""
+    from laptop_names_common import CLASSES_IN, NAMES, read_input, write_names
+    rows = read_input(CLASSES_IN)
+    n = write_names(NAMES / "proposed-classes.tsv", rows)
+    print(f"docs/names/proposed-classes.tsv: {n} rows from {CLASSES_IN.relative_to(ROOT)}")
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("name")
+    ap.add_argument("name", nargs="?")
+    ap.add_argument("--names", action="store_true",
+                    help="write docs/names/proposed-classes.tsv (with ident) from docs/names/classes.in.tsv and stop")
     ap.add_argument("--instance", type=lambda x: int(x, 0))
     ap.add_argument("--vtable", type=lambda x: int(x, 0))
     ap.add_argument("--method", action="append", default=[], type=lambda x: int(x, 0),
                     help="extra methods known from elsewhere")
     a = ap.parse_args()
+    if a.names:
+        return write_class_names()
+    if not a.name:
+        ap.error("name is required unless --names")
     s = Scan()
     out = {"name": a.name, "instance": a.instance and f"0x{a.instance:08x}", "vtable": a.vtable and f"0x{a.vtable:08x}"}
     methods = collections.defaultdict(list)

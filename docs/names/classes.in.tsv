@@ -1,0 +1,52 @@
+address	name	kind	evidence	confidence
+0x005ac7a0	CAAudioDriverDX8EAX::CAAudioDriverDX8EAX	function	stores vtable 0x005f9c80 after running the base ctor 0x005b2b70; allocated with push 0x290 in 0x004d5140; class name from the string at 0x009ecf70 used by slot 31's callee 0x005ae270 (CAAudioDriverDX8EAX.h)	high
+0x005ac880	CAAudioDriverDX8EAX::`scalar deleting destructor'	function	accepted; vtable 0x005f9c80 slot 6 (+0x18): runs the destructor body 0x005ac8a0, then frees this through 0x00446a60 when bit 0 of the argument is set; ret 4	high
+0x005ac8a0	CAAudioDriverDX8EAX::~CAAudioDriverDX8EAX	function	the other function that stores vtable 0x005f9c80 (destructor body pattern: reset the vptr before the base destructor); not yet accepted	medium
+0x005a7ab0	SlotTable::SlotTable	function	accepted; stores vtable 0x005f9a10, allocates the +8/+0xc arrays (SlotTable.h; class name descriptive)	high
+0x005a7b40	SlotTable::~SlotTable	function	accepted; destructor body: stores 0x005f9a10, frees +8/+0xc	high
+0x005a7b20	SlotTable::`scalar deleting destructor'	function	accepted; vtable 0x005f9a10 slot 11: runs 0x005a7b40, frees this when bit 0 is set	high
+0x005a7d60	SlotTable::ClearByTag	function	accepted; slot 0; role from its description	medium
+0x005a7d20	SlotTable::ClearAt	function	accepted; slot 1	medium
+0x005a7c10	SlotTable::GetAt	function	accepted; slot 2	medium
+0x005a7bc0	SlotTable::SetAt	function	accepted; slot 4	medium
+0x005a7b60	SlotTable::Add	function	accepted; slot 5	medium
+0x005a7c60	SlotTable::Pack	function	accepted; slot 7	medium
+0x005a7e50	SlotTable::FindTag	function	accepted; slot 8	medium
+0x005a7e20	SlotTable::TagAt	function	accepted; slot 9	medium
+0x005a7f40	SlotTable::Clear	function	accepted; slot 10	medium
+0x005ac700	VoiceSlotTable::VoiceSlotTable	function	accepted; SlotTable ctor then vtable 0x005f9c4c; class name probable (VoiceSlotTable.h)	medium
+0x005ac720	VoiceSlotTable::`scalar deleting destructor'	function	accepted; vtable 0x005f9c4c slot 11	medium
+0x005b9640	FontManager::FontManager	function	"accepted; called with ecx = 0x00b2ec28 by the static initializer 0x005b5350; zeroes the four fields (FontManager.h; ""Fonts\\"", "".gpf"")"	high
+0x005b9650	FontManager::~FontManager	function	called with ecx = 0x00b2ec28 by the atexit thunk 0x005b5370; frees both lists (todo)	high
+0x005b96d0	FontManager::Clear	function	accepted; same list walk as the destructor, clears +0/+4; called from 0x005b7060	medium
+0x005b5350	FontManager::StaticInit	function	accepted; `mov ecx, 0xb2ec28; jmp 0x5b9640` (its accepted comment says atexit destructor; it runs the constructor)	high
+0x005b5370	FontManager::StaticDestroy	function	accepted; `mov ecx, 0xb2ec28; jmp 0x5b9650`	high
+0x005b7d80	ResourceCache::ResourceCache	function	accepted; called with ecx = 0x00b2e5b0 by 0x005b4f60; clears the fields (class name provisional, ResourceCache.h)	medium
+0x005b4f60	ResourceCache::StaticInit	function	accepted; `mov ecx, 0xb2e5b0; jmp 0x5b7d80`	medium
+0x005b4f80	ResourceCache::StaticDestroy	function	accepted; `mov ecx, 0xb2e5b0; jmp 0x5b7da0` (thunk to 0x005b81e0)	medium
+0x00b2ec28	g_fontManager	global	the FontManager instance (FontManager.h)	high
+0x00b2e5b0	g_resourceCache	global	the ResourceCache instance (ResourceCache.h)	medium
+0x0045eeb0	CGP4Shader::CGP4Shader	function	"accepted; stores vtable 0x005f05f4 and the name string 0x0063f328 ""CGP4Shader[Shaded, untextured]"" at +0x14; base constructor called by the 18 derived shader constructors; HeapAlloc size 0x60 in 0x0045e7e0 (CGP4Shader.h)"	high
+0x0045ef30	CGP4Shader::~CGP4Shader	function	accepted; stores vtable 0x005f05f4; called by the 18 derived destructors (0x00446b20 .. 0x0046a6a0) (CGP4Shader.h)	high
+0x0045ef00	CGP4Shader::`scalar deleting destructor'	function	accepted; vtable 0x005f05f4 slot 2 (+0x8): stores the vtable, HeapFree(GetProcessHeap(), 0, this) when bit 0 of the argument is set; ret 4 (CGP4Shader.h)	high
+0x0045e7e0	CGP4Shader_CreateAll	function	todo; zeroes the 20-pointer table at 0x009fb3f8, then HeapAllocs and constructs every CGP4 shader class (base inline at 0x0045e849) and stores each in the table; name descriptive, no string (CGP4Shader.h)	medium
+0x00446a80	CGP4AdvancedCarShader::CGP4AdvancedCarShader	function	"accepted; runs the CGP4Shader constructor 0x0045eeb0, stores vtable 0x005f0430 and the name string ""CGP4AdvancedCarShader[...]"" at +0x14; HeapAlloc size 0x6c in 0x0045e7e0 (CGP4Shader.h)"	high
+0x00448090	CGP4CarShader::CGP4CarShader	function	"accepted; runs the CGP4Shader constructor 0x0045eeb0, stores vtable 0x005f044c and the name string ""CGP4CarShader[...]"" at +0x14; HeapAlloc size 0x68 in 0x0045e7e0 (CGP4Shader.h)"	high
+0x00448fd0	CGP4CarShadowShader::CGP4CarShadowShader	function	"accepted; runs the CGP4Shader constructor 0x0045eeb0, stores vtable 0x005f0488 and the name string ""CGP4CarShadowShader[...]"" at +0x14; HeapAlloc size 0x64 in 0x0045e7e0 (CGP4Shader.h)"	high
+0x00449380	CGP4CockpitShader::CGP4CockpitShader	function	"accepted; runs the CGP4Shader constructor 0x0045eeb0, stores vtable 0x005f04a0 and the name string ""CGP4CockpitShader[...]"" at +0x14; HeapAlloc size 0x64 in 0x0045e7e0 (CGP4Shader.h)"	high
+0x0044e0a0	CGP4HeatShader::CGP4HeatShader	function	"accepted; runs the CGP4Shader constructor 0x0045eeb0, stores vtable 0x005f04c0 and the name string ""CGP4HeatShader[...]"" at +0x14; HeapAlloc size 0x64 in 0x0045e7e0 (CGP4Shader.h)"	high
+0x0044e750	CGP4LightMapShader::CGP4LightMapShader	function	"accepted; runs the CGP4Shader constructor 0x0045eeb0, stores vtable 0x005f04ec and the name string ""CGP4LightMapShader[...]"" at +0x14; HeapAlloc size 0x64 in 0x0045e7e0 (CGP4Shader.h)"	high
+0x0045a6e0	CGP4MultiTextureShader::CGP4MultiTextureShader	function	"accepted; runs the CGP4Shader constructor 0x0045eeb0, stores vtable 0x005f058c and the name string ""CGP4MultiTextureShader[...]"" at +0x14; HeapAlloc size 0x60 in 0x0045e7e0 (CGP4Shader.h)"	high
+0x0045ac90	CGP4NullShader::CGP4NullShader	function	"accepted; runs the CGP4Shader constructor 0x0045eeb0, stores vtable 0x005f05a4 and the name string ""CGP4NullShader[...]"" at +0x14; HeapAlloc size 0x60 in 0x0045e7e0 (CGP4Shader.h)"	high
+0x0045d930	CGP4ReflectionShader::CGP4ReflectionShader	function	"accepted; runs the CGP4Shader constructor 0x0045eeb0, stores vtable 0x005f05d8 and the name string ""CGP4ReflectionShader[...]"" at +0x14; HeapAlloc size 0x68 in 0x0045e7e0 (CGP4Shader.h)"	high
+0x0045fa70	CGP4ShadowShader::CGP4ShadowShader	function	"accepted; runs the CGP4Shader constructor 0x0045eeb0, stores vtable 0x005f0644 and the name string ""CGP4ShadowShader[...]"" at +0x14; HeapAlloc size 0x68 in 0x0045e7e0 (CGP4Shader.h)"	high
+0x00460100	CGP4SingleTextureShader::CGP4SingleTextureShader	function	"accepted; runs the CGP4Shader constructor 0x0045eeb0, stores vtable 0x005f0664 and the name string ""CGP4SingleTextureShader[...]"" at +0x14; HeapAlloc size 0x64 in 0x0045e7e0 (CGP4Shader.h)"	high
+0x00460860	CGP4SteeringWheelShader::CGP4SteeringWheelShader	function	"accepted; runs the CGP4Shader constructor 0x0045eeb0, stores vtable 0x005f067c and the name string ""CGP4SteeringWheelShader[...]"" at +0x14; HeapAlloc size 0x64 in 0x0045e7e0 (CGP4Shader.h)"	high
+0x00460e80	CGP4TexGenShader::CGP4TexGenShader	function	"accepted; runs the CGP4Shader constructor 0x0045eeb0, stores vtable 0x005f0694 and the name string ""CGP4TexGenShader[...]"" at +0x14; HeapAlloc size 0x64 in 0x0045e7e0 (CGP4Shader.h)"	high
+0x00463ae0	CGP4TrackShader::CGP4TrackShader	function	"accepted; runs the CGP4Shader constructor 0x0045eeb0, stores vtable 0x005f06c0 and the name string ""CGP4TrackShader[...]"" at +0x14; HeapAlloc size 0x70 in 0x0045e7e0 (CGP4Shader.h)"	high
+0x004688a0	CGP4VertexBlendShader::CGP4VertexBlendShader	function	"accepted; runs the CGP4Shader constructor 0x0045eeb0, stores vtable 0x005f06f8 and the name string ""CGP4VertexBlendShader[...]"" at +0x14; HeapAlloc size 0x64 in 0x0045e7e0 (CGP4Shader.h)"	high
+0x00468e60	CGP4VisorShader::CGP4VisorShader	function	"accepted; runs the CGP4Shader constructor 0x0045eeb0, stores vtable 0x005f0710 and the name string ""CGP4VisorShader[...]"" at +0x14; HeapAlloc size 0x60 in 0x0045e7e0 (CGP4Shader.h)"	high
+0x0046a610	CGP4WorldShader::CGP4WorldShader	function	"accepted; runs the CGP4Shader constructor 0x0045eeb0, stores vtable 0x005f0740 and the name string ""CGP4WorldShader[...]"" at +0x14; HeapAlloc size 0x6c in 0x0045e7e0 (CGP4Shader.h)"	high
+0x004694d0	CGP4WheelShader::CGP4WheelShader	function	"todo; runs the CGP4Shader constructor 0x0045eeb0, stores vtable 0x005f0728 and the name string ""CGP4WheelShader[...]"" at +0x14; HeapAlloc size 0xc4 in 0x0045e7e0 (CGP4Shader.h)"	high
+0x00449060	CGP4CarShadowShader::~CGP4CarShadowShader	function	accepted; stores vtable 0x005f0488, then tail-jumps to the CGP4Shader destructor 0x0045ef30 (CGP4CarShadowShader.h)	high
+0x00449020	CGP4CarShadowShader::`scalar deleting destructor'	function	accepted; vtable 0x005f0488 slot 2 (+0x8): runs 0x00449060, frees this from the process heap when bit 0 of the argument is set (CGP4CarShadowShader.h)	high
