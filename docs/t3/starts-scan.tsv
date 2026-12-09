@@ -102,7 +102,7 @@ start	sources	n_call	n_tail	n_vtable	n_src	n_table	n_dptr	n_imm	n_jtab	holders	i
 0x00403c4c	call,src	3	0	0	3	0	0	0	0		yes		accepted	R1	game
 0x00403d10	call,src	1	0	0	1	0	0	0	0		yes		accepted	R1	game
 0x00403d57	call,src	3	0	0	3	0	0	0	0		yes		accepted	R1	game
-0x00404040	src,dptr,imm	0	0	0	1	0	3	2	0	callback,unknown	yes		accepted	R1	game
+0x00404040	src,dptr,imm	0	0	0	1	0	3	2	0	callback,unknown:string	yes		accepted	R1	game
 0x0040404c	call,src	1	0	0	1	0	0	0	0		yes		accepted	R1	game
 0x004041dd	call,src	1	0	0	1	0	0	0	0		yes		accepted	R1	game
 0x0040435d	call,src	1	0	0	1	0	0	0	0		yes		accepted	R1	game
@@ -2130,7 +2130,7 @@ start	sources	n_call	n_tail	n_vtable	n_src	n_table	n_dptr	n_imm	n_jtab	holders	i
 0x0045fb10	call,vtable,src	1	0	2	1	0	0	0	0		yes		accepted	R2	game
 0x0045fb20	call	2	0	0	0	0	0	0	0		yes		accepted	R2	game
 0x0045fb70	vtable	0	0	1	0	0	0	0	0		yes		todo	R2	game
-0x00460000	dptr	0	0	0	0	0	6	0	0	unknown:halfwords	yes		excluded	R2	game
+0x00460000	dptr	0	0	0	0	0	6	0	0	unknown,unknown:halfwords	yes		excluded	R2	game
 0x00460006	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	yes		excluded	R2	game
 0x0046000d	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	yes		excluded	R2	game
 0x00460025	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	yes		excluded	R2	game
@@ -2138,7 +2138,7 @@ start	sources	n_call	n_tail	n_vtable	n_src	n_table	n_dptr	n_imm	n_jtab	holders	i
 0x0046002b	tail	0	1	0	0	0	0	0	0		no	0x00460027		R2	game
 0x00460036	tail	0	2	0	0	0	0	0	0		no	0x00460027		R2	game
 0x0046003a	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	yes		excluded	R2	game
-0x00460043	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	yes		excluded	R2	game
+0x00460043	dptr	0	0	0	0	0	1	0	0	unknown	yes		excluded	R2	game
 0x00460044	dptr	0	0	0	0	0	2	0	0	unknown:halfwords	yes		excluded	R2	game
 0x00460045	dptr	0	0	0	0	0	2	0	0	unknown:halfwords	yes		excluded	R2	game
 0x00460046	table	0	0	0	0	1	0	0	0	callback	yes		excluded	R2	game
@@ -2921,8 +2921,8 @@ start	sources	n_call	n_tail	n_vtable	n_src	n_table	n_dptr	n_imm	n_jtab	holders	i
 0x004af720	call	2	0	0	0	0	0	0	0		yes		todo	R2	game
 0x004afbd0	call	1	0	0	0	0	0	0	0		yes		todo	R2	game
 0x004b00a0	call	1	0	0	0	0	0	0	0		yes		todo	R2	game
-0x004b00a7	table	0	0	0	0	1	0	0	0	unknown:halfwords	yes		excluded	R2	game
-0x004b00d3	table	0	0	0	0	1	0	0	0	unknown:halfwords	yes		excluded	R2	game
+0x004b00a7	table	0	0	0	0	1	0	0	0	unknown	yes		excluded	R2	game
+0x004b00d3	table	0	0	0	0	1	0	0	0	unknown	yes		excluded	R2	game
 0x004b01c6	dptr	0	0	0	0	0	1	0	0	unknown	yes		excluded	R2	game
 0x004b01e0	call	1	0	0	0	0	0	0	0		yes		todo	R2	game
 0x004b04b0	call	1	0	0	0	0	0	0	0		yes		todo	R2	game
@@ -3184,7 +3184,7 @@ start	sources	n_call	n_tail	n_vtable	n_src	n_table	n_dptr	n_imm	n_jtab	holders	i
 0x004cffb3	dptr	0	0	0	0	0	1	0	0	unknown	yes		excluded	R2	game
 0x004cffc9	tail,jtab	0	1	0	0	0	0	0	4		no	0x004cffb3		R2	game
 0x004cffe9	tail	0	2	0	0	0	0	0	0		no	0x004cffb3		R2	game
-0x004d0000	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	yes		excluded	R2	game
+0x004d0000	dptr	0	0	0	0	0	1	0	0	unknown	yes		excluded	R2	game
 0x004d000d	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	yes		excluded	R2	game
 0x004d001b	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	yes		excluded	R2	game
 0x004d0020	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	yes		excluded	R2	game
@@ -3196,7 +3196,7 @@ start	sources	n_call	n_tail	n_vtable	n_src	n_table	n_dptr	n_imm	n_jtab	holders	i
 0x004d004a	dptr	0	0	0	0	0	2	0	0	unknown:halfwords	yes		excluded	R2	game
 0x004d004c	dptr	0	0	0	0	0	2	0	0	unknown:halfwords	yes		excluded	R2	game
 0x004d0051	tail,jtab	0	1	0	0	0	0	0	1		no	0x004d004c		R2	game
-0x004d00f1	table	0	0	0	0	1	0	0	0	unknown:halfwords	yes		excluded	R2	game
+0x004d00f1	table	0	0	0	0	1	0	0	0	unknown	yes		excluded	R2	game
 0x004d013a	tail	0	1	0	0	0	0	0	0		no	0x004d00f1		R2	game
 0x004d0147	dptr	0	0	0	0	0	1	0	0	unknown	yes		excluded	R2	game
 0x004d0170	tail	0	2	0	0	0	0	0	0		no	0x004d0147		R2	game
@@ -3725,7 +3725,7 @@ start	sources	n_call	n_tail	n_vtable	n_src	n_table	n_dptr	n_imm	n_jtab	holders	i
 0x004fffb2	dptr	0	0	0	0	0	1	0	0	unknown	yes		excluded	R2	game
 0x004fffcf	dptr	0	0	0	0	0	1	0	0	callback	yes		excluded	R2	game
 0x004ffff6	tail	0	1	0	0	0	0	0	0		no	0x004fffcf		R2	game
-0x00500000	dptr	0	0	0	0	0	13	0	0	callback,unknown:halfwords	yes		excluded	R2	game
+0x00500000	dptr	0	0	0	0	0	13	0	0	callback,unknown,unknown:halfwords	yes		excluded	R2	game
 0x00500010	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	yes		excluded	R2	game
 0x00500012	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	yes		excluded	R2	game
 0x00500017	tail	0	7	0	0	0	0	0	0		no			R2	game
@@ -4002,7 +4002,7 @@ start	sources	n_call	n_tail	n_vtable	n_src	n_table	n_dptr	n_imm	n_jtab	holders	i
 0x00510011	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	yes		excluded	R3	game
 0x00510016	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	yes		excluded	R3	game
 0x00510023	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	yes		excluded	R3	game
-0x00510026	tail,table	0	1	0	0	1	0	0	0	unknown:halfwords	yes		excluded	R3	game
+0x00510026	tail,table	0	1	0	0	1	0	0	0	unknown	yes		excluded	R3	game
 0x00510030	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	yes		excluded	R3	game
 0x00510032	tail	0	1	0	0	0	0	0	0		no	0x00510030		R3	game
 0x00510037	call,src	2	0	0	2	0	0	0	0		yes		accepted-runtime	R3	game
@@ -5177,12 +5177,12 @@ start	sources	n_call	n_tail	n_vtable	n_src	n_table	n_dptr	n_imm	n_jtab	holders	i
 0x0052ffa8	tail	0	1	0	0	0	0	0	0		no	0x0052ff7e		R3	game
 0x0052ffad	dptr	0	0	0	0	0	1	0	0	unknown	yes		excluded	R3	game
 0x0052ffb9	dptr	0	0	0	0	0	1	0	0	unknown	yes		excluded	R3	game
-0x00530000	dptr	0	0	0	0	0	2	0	0	unknown:halfwords	yes		excluded	R3	game
+0x00530000	dptr	0	0	0	0	0	2	0	0	unknown,unknown:halfwords	yes		excluded	R3	game
 0x00530012	call,src	6	0	0	1	0	0	0	0		yes		accepted	R3	game
 0x00530022	call,src	7	0	0	5	0	0	0	0		yes		accepted	R3	game
 0x00530027	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	yes		excluded	R3	game
 0x00530032	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	yes		excluded	R3	game
-0x00530038	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	yes		excluded	R3	game
+0x00530038	dptr	0	0	0	0	0	1	0	0	unknown	yes		excluded	R3	game
 0x0053003a	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	yes		excluded	R3	game
 0x00530047	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	yes		excluded	R3	game
 0x0053004d	dptr	0	0	0	0	0	2	0	0	unknown:halfwords	yes		excluded	R3	game
@@ -5384,7 +5384,7 @@ start	sources	n_call	n_tail	n_vtable	n_src	n_table	n_dptr	n_imm	n_jtab	holders	i
 0x00532d2d	jtab	0	0	0	0	0	0	0	1		yes		accepted-runtime	R3	game
 0x00532d48	jtab	0	0	0	0	0	0	0	1		yes		accepted	R3	game
 0x00532d5c	jtab	0	0	0	0	0	0	0	1		yes		accepted	R3	game
-0x00532d6c	dptr	0	0	0	0	0	4	0	0	unknown:string	yes		excluded	R3	game
+0x00532d6c	dptr	0	0	0	0	0	4	0	0	unknown,unknown:string	yes		excluded	R3	game
 0x00532d70	jtab	0	0	0	0	0	0	0	1		yes		accepted	R3	game
 0x00532d7f	jtab	0	0	0	0	0	0	0	1		yes		accepted	R3	game
 0x00532d85	jtab	0	0	0	0	0	0	0	1		yes		todo	R3	game
@@ -5551,7 +5551,7 @@ start	sources	n_call	n_tail	n_vtable	n_src	n_table	n_dptr	n_imm	n_jtab	holders	i
 0x00535538	call,src	1	0	0	1	0	0	0	0		yes		todo	R3	game
 0x00535541	dptr	0	0	0	0	0	1	0	0	unknown	yes		todo	R3	game
 0x00535649	dptr	0	0	0	0	0	1	0	0	unknown:string	yes		excluded	R3	game
-0x00535650	dptr	0	0	0	0	0	1	0	0	unknown:string	yes		excluded	R3	game
+0x00535650	dptr	0	0	0	0	0	1	0	0	unknown	yes		excluded	R3	game
 0x005356b1	tail	0	2	0	0	0	0	0	0		no			R3	game
 0x005356b2	call,src	1	0	0	1	0	0	0	0		yes		accepted-runtime	R3	game
 0x005356ef	call	1	0	0	0	0	0	0	0		yes		accepted	R3	game
@@ -6077,10 +6077,10 @@ start	sources	n_call	n_tail	n_vtable	n_src	n_table	n_dptr	n_imm	n_jtab	holders	i
 0x0053ffb9	jtab	0	0	0	0	0	0	0	1		no			R3	game
 0x0053fff0	jtab	0	0	0	0	0	0	0	1		no			R3	game
 0x0053ffff	jtab	0	0	0	0	0	0	0	1		no			R3	game
-0x00540000	dptr	0	0	0	0	0	3	0	0	unknown:halfwords	yes		excluded	R3	game
+0x00540000	dptr	0	0	0	0	0	3	0	0	unknown,unknown:halfwords	yes		excluded	R3	game
 0x00540001	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	yes		excluded	R3	game
 0x0054000e	jtab	0	0	0	0	0	0	0	1		no			R3	game
-0x00540010	dptr	0	0	0	0	0	2	0	0	unknown:halfwords	no			R3	game
+0x00540010	dptr	0	0	0	0	0	2	0	0	unknown,unknown:halfwords	no			R3	game
 0x00540013	jtab	0	0	0	0	0	0	0	1		no			R3	game
 0x00540014	call,dptr	3	0	0	0	0	1	0	0	unknown:halfwords	yes		accepted-runtime	R3	game
 0x00540029	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	yes		excluded	R3	game
@@ -7732,14 +7732,14 @@ start	sources	n_call	n_tail	n_vtable	n_src	n_table	n_dptr	n_imm	n_jtab	holders	i
 0x0056f96a	call	1	0	0	0	0	0	0	0		yes		excluded	R4	library
 0x0056fb5f	call	2	0	0	0	0	0	0	0		yes		excluded	R4	library
 0x0056fd6d	call	1	0	0	0	0	0	0	0		yes		excluded	R4	library
-0x00570000	dptr	0	0	0	0	0	3	0	0	unknown:halfwords	yes		excluded	R4	library
+0x00570000	dptr	0	0	0	0	0	3	0	0	unknown,unknown:halfwords	yes		excluded	R4	library
 0x00570017	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	yes		excluded	R4	library
 0x0057002f	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	yes		excluded	R4	library
 0x00570036	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	yes		excluded	R4	library
 0x0057004b	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	yes		excluded	R4	library
 0x00570051	table	0	0	0	0	1	0	0	0	unknown:halfwords	no			R4	library
 0x00570056	dptr	0	0	0	0	0	2	0	0	unknown:halfwords	yes		excluded	R4	library
-0x00570084	dptr	0	0	0	0	0	2	0	0	unknown	yes		excluded	R4	library
+0x00570084	dptr	0	0	0	0	0	2	0	0	unknown:halfwords	yes		excluded	R4	library
 0x00570110	tail	0	1	0	0	0	0	0	0		no			R4	library
 0x00570116	tail	0	1	0	0	0	0	0	0		no			R4	library
 0x0057011b	dptr	0	0	0	0	0	1	0	0	unknown	yes		excluded	R4	library
@@ -7941,7 +7941,7 @@ start	sources	n_call	n_tail	n_vtable	n_src	n_table	n_dptr	n_imm	n_jtab	holders	i
 0x00580059	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	yes		excluded	R4	library
 0x0058005e	table	0	0	0	0	1	0	0	0	unknown	yes		excluded	R4	library
 0x00580065	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	yes		excluded	R4	library
-0x0058007c	dptr	0	0	0	0	0	2	0	0	unknown:halfwords	yes		excluded	R4	library
+0x0058007c	dptr	0	0	0	0	0	2	0	0	unknown,unknown:halfwords	yes		excluded	R4	library
 0x005800cf	tail	0	1	0	0	0	0	0	0		no	0x0058007c		R4	library
 0x005800e0	vtable	0	0	1	0	0	0	0	0		yes		excluded	R4	library
 0x00580203	vtable	0	0	1	0	0	0	0	0		yes		excluded	R4	library
@@ -8291,10 +8291,10 @@ start	sources	n_call	n_tail	n_vtable	n_src	n_table	n_dptr	n_imm	n_jtab	holders	i
 0x00590054	table	0	0	0	0	1	0	0	0	callback	yes		excluded	R4	library
 0x00590057	dptr	0	0	0	0	0	2	0	0	unknown:halfwords	yes		excluded	R4	library
 0x00590058	dptr	0	0	0	0	0	2	0	0	unknown:halfwords	yes		excluded	R4	library
-0x0059006d	table	0	0	0	0	1	0	0	0	unknown:string	yes		excluded	R4	library
-0x005900ae	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	yes		excluded	R4	library
-0x005900b5	table	0	0	0	0	1	0	0	0	unknown:halfwords	yes		excluded	R4	library
-0x005900e1	table	0	0	0	0	1	0	0	0	unknown:halfwords	yes		excluded	R4	library
+0x0059006d	table	0	0	0	0	1	0	0	0	unknown:halfwords	yes		excluded	R4	library
+0x005900ae	dptr	0	0	0	0	0	1	0	0	unknown	yes		excluded	R4	library
+0x005900b5	table	0	0	0	0	1	0	0	0	unknown	yes		excluded	R4	library
+0x005900e1	table	0	0	0	0	1	0	0	0	unknown	yes		excluded	R4	library
 0x005901c8	dptr	0	0	0	0	0	1	0	0	unknown	yes		excluded	R4	library
 0x0059021e	dptr	0	0	0	0	0	1	0	0	unknown	yes		excluded	R4	library
 0x00590244	tail	0	1	0	0	0	0	0	0		no			R4	library
@@ -8930,7 +8930,7 @@ start	sources	n_call	n_tail	n_vtable	n_src	n_table	n_dptr	n_imm	n_jtab	holders	i
 0x005afd40	vtable	0	0	1	0	0	0	0	0		yes		todo	R5	game
 0x005affd0	vtable	0	0	1	0	0	0	0	0		yes		deferred	R5	game
 0x005affe3	dptr	0	0	0	0	0	1	0	0	unknown	yes		excluded	R5	game
-0x005b0000	dptr	0	0	0	0	0	3	0	0	unknown:halfwords	yes		excluded	R5	game
+0x005b0000	dptr	0	0	0	0	0	3	0	0	unknown,unknown:halfwords	yes		excluded	R5	game
 0x005b001a	tail	0	1	0	0	0	0	0	0		no	0x005b0000		R5	game
 0x005b001b	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	yes		excluded	R5	game
 0x005b0037	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	yes		excluded	R5	game
@@ -8939,10 +8939,10 @@ start	sources	n_call	n_tail	n_vtable	n_src	n_table	n_dptr	n_imm	n_jtab	holders	i
 0x005b004f	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	yes		excluded	R5	game
 0x005b0058	dptr	0	0	0	0	0	2	0	0	unknown:halfwords	yes		excluded	R5	game
 0x005b005a	dptr	0	0	0	0	0	6	0	0	unknown:halfwords	yes		excluded	R5	game
-0x005b0078	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	yes		excluded	R5	game
+0x005b0078	dptr	0	0	0	0	0	1	0	0	unknown	yes		excluded	R5	game
 0x005b0098	table	0	0	0	0	1	0	0	0	unknown	yes		excluded	R5	game
 0x005b00f6	dptr	0	0	0	0	0	1	0	0	unknown	yes		excluded	R5	game
-0x005b00ff	table	0	0	0	0	1	0	0	0	unknown:halfwords	yes		excluded	R5	game
+0x005b00ff	table	0	0	0	0	1	0	0	0	unknown	yes		excluded	R5	game
 0x005b010b	tail	0	3	0	0	0	0	0	0		no	0x005b00ff		R5	game
 0x005b014c	tail	0	1	0	0	0	0	0	0		no	0x005b00ff		R5	game
 0x005b01a4	dptr	0	0	0	0	0	1	0	0	unknown	yes		excluded	R5	game
@@ -9490,7 +9490,7 @@ start	sources	n_call	n_tail	n_vtable	n_src	n_table	n_dptr	n_imm	n_jtab	holders	i
 0x005bff30	vtable	0	0	1	0	0	0	0	0		yes		deferred	R5	game
 0x005bffa4	dptr	0	0	0	0	0	1	0	0	unknown	yes		excluded	R5	game
 0x005bffa6	dptr	0	0	0	0	0	1	0	0	unknown	yes		excluded	R5	game
-0x005c0000	dptr	0	0	0	0	0	3	0	0	unknown:halfwords	yes		excluded	R5	game
+0x005c0000	dptr	0	0	0	0	0	3	0	0	unknown,unknown:halfwords	yes		excluded	R5	game
 0x005c0004	tail	0	4	0	0	0	0	0	0		no	0x005c0000		R5	game
 0x005c000e	tail	0	1	0	0	0	0	0	0		no	0x005c0000		R5	game
 0x005c001c	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	yes		excluded	R5	game
@@ -9927,7 +9927,7 @@ start	sources	n_call	n_tail	n_vtable	n_src	n_table	n_dptr	n_imm	n_jtab	holders	i
 0x005cfef0	tail,src	0	1	0	1	0	0	0	0		yes		todo	R5	game
 0x005cff00	tail	0	1	0	0	0	0	0	0		no			R5	game
 0x005cffa5	dptr	0	0	0	0	0	1	0	0	unknown	no			R5	game
-0x005d0000	dptr,imm	0	0	0	0	0	3	1	0	callback,unknown:halfwords	no			R5	game
+0x005d0000	dptr,imm	0	0	0	0	0	3	1	0	callback,unknown,unknown:halfwords	no			R5	game
 0x005d001d	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	no			R5	game
 0x005d0025	dptr	0	0	0	0	0	2	0	0	unknown:halfwords	no			R5	game
 0x005d002d	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	no			R5	game
@@ -9937,7 +9937,7 @@ start	sources	n_call	n_tail	n_vtable	n_src	n_table	n_dptr	n_imm	n_jtab	holders	i
 0x005d003e	table	0	0	0	0	1	0	0	0	unknown:halfwords	no			R5	game
 0x005d0051	dptr	0	0	0	0	0	1	0	0	unknown:halfwords	no			R5	game
 0x005d005c	dptr	0	0	0	0	0	2	0	0	unknown:halfwords	no			R5	game
-0x005d0072	table	0	0	0	0	1	0	0	0	unknown:halfwords	no			R5	game
+0x005d0072	table	0	0	0	0	1	0	0	0	unknown	no			R5	game
 0x005d011b	dptr	0	0	0	0	0	1	0	0	unknown	no			R5	game
 0x005d01f2	dptr	0	0	0	0	0	1	0	0	unknown	no			R5	game
 0x005d0200	call	1	0	0	0	0	0	0	0		yes		todo	R5	game

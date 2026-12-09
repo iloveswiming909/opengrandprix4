@@ -1,9 +1,9 @@
 addr	upstream_state	looks_like	scan_sources	holders	entry_class	covered_by_extent	region	scope
-0x00500044	excluded	code (jl 0x500046)	dptr	unknown:halfwords	undecided	0x00500040 (game, todo, end 0x00500059)	R2	game
+0x00500044	excluded	code (jl 0x500046)	dptr	unknown:halfwords	data lookalike	0x00500040 (game, todo, end 0x00500059)	R2	game
 0x0050004c	excluded	code (int 0)	table,dptr	callback,unknown:halfwords	real entry	0x00500040 (game, todo, end 0x00500059)	R2	game
 0x0050004d	excluded	padding	table,dptr	callback,unknown:halfwords	real entry	0x00500040 (game, todo, end 0x00500059)	R2	game
-0x0050004e	excluded	padding	table	unknown:halfwords	undecided	0x00500040 (game, todo, end 0x00500059)	R2	game
-0x0050004f	excluded	code (add al, ch)	dptr	unknown:halfwords	undecided	0x00500040 (game, todo, end 0x00500059)	R2	game
+0x0050004e	excluded	padding	table	unknown:halfwords	data lookalike	0x00500040 (game, todo, end 0x00500059)	R2	game
+0x0050004f	excluded	code (add al, ch)	dptr	unknown:halfwords	data lookalike	0x00500040 (game, todo, end 0x00500059)	R2	game
 0x005111c0	excluded	data in .text (jump-table entry)	none		none	0x00511173 (game, todo, end 0x005111eb)	R3	game
 0x00511248	excluded	data in .text (jump-table entry)	none		none	0x005111fc (game, accepted-runtime, end 0x0051128d)	R3	game
 0x00511270	excluded	data in .text (jump-table entry)	none		none	0x005111fc (game, accepted-runtime, end 0x0051128d)	R3	game
@@ -135,9 +135,9 @@ addr	upstream_state	looks_like	scan_sources	holders	entry_class	covered_by_exten
 0x0053ff20	excluded	data in .text (jump-table entry)	none		none	0x0053fecf (game, accepted-runtime, end 0x0053ffe7)	R3	game
 0x0053ffa2	excluded	code (or byte ptr [eax], al)	none		none	0x0053fecf (game, accepted-runtime, end 0x0053ffe7)	R3	game
 0x0053ffb9	excluded	code (mov eax, 0x892)	jtab		none	no	R3	game
-0x00540038	excluded	code (sbb eax, 0xae6b64)	dptr	unknown,unknown:halfwords	undecided	0x00540035 (game, accepted, end 0x00540054)	R3	game
+0x00540038	excluded	code (sbb eax, 0xae6b64)	dptr	unknown	undecided	0x00540035 (game, accepted, end 0x00540054)	R3	game
 0x00540046	excluded	code (add dh, al)	dptr	unknown	undecided	0x00540035 (game, accepted, end 0x00540054)	R3	game
-0x00540048	excluded	code (add eax, 0x7ab020)	dptr	unknown:halfwords	undecided	0x00540035 (game, accepted, end 0x00540054)	R3	game
+0x00540048	excluded	code (add eax, 0x7ab020)	dptr	unknown:halfwords	data lookalike	0x00540035 (game, accepted, end 0x00540054)	R3	game
 0x00540cd4	excluded	data in .text (jump-table entry)	none		none	0x00540cc0 (game, excluded, end 0x00540d05)	R3	game
 0x00540ed4	excluded	data in .text (jump-table entry)	none		none	0x00540e8d (game, todo, end 0x00540f46)	R3	game
 0x00540ef2	excluded	code (call 0x53feae)	none		none	0x00540e8d (game, todo, end 0x00540f46)	R3	game

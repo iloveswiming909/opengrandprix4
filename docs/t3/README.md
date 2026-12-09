@@ -2,7 +2,7 @@
 
 T3 byte matching was dropped (owner, 2026-12-08). `tools/t3/boundaries.py` and the object map stay in use for L1 and L3.
 
-## L3: function-boundary evidence (laptop, 2026-12-09; reworked in session 6, 2026-12-09)
+## L3: function-boundary evidence (laptop, 2026-12-09; reworked in sessions 6 and 7, 2026-12-09)
 
 `tools/laptop_starts_scan.py` reads GP4.exe (pefile + capstone, read-only), the frozen laptop
 ledger, the 196 split vtables, the accepted sources and `progress/ledger.txt`. It is deterministic
@@ -12,18 +12,23 @@ and costs no model tokens (about 70 s, peak RSS about 80 MB). Re-run:
 
 Outputs: `starts-scan.tsv` (11,785 candidate starts: xref counts per source, holders, region,
 scope), `disagreements.tsv`, `fallthrough-14.md`, `noreturn-candidates.tsv`, `upstream-only.tsv`,
-`starts-scan-summary.json`. Recommendations only: the desktop makes the rulings.
+`starts-scan-summary.json`, and **`proposed-actions.tsv`, the one file the desktop needs** (below).
+Recommendations only: the desktop makes the rulings.
 
 **Holders.** Every `table`, `dptr` and `imm` xref is classified by what holds it: `seh` (an entry
 of one of the 23 VC6 `_except_handler3` scope tables, 55 sites), `cxx-eh` (C++ EH FuncInfo
 unwind actions and catch handlers, 240 FuncInfos, 548 sites, plus the 151 pushed `__ehhandler`
 stubs), `vtable` (a dword run the code stores into memory; 10 sites), `callback` (a run or pointer
 the code uses, or an immediate pushed, stored or moved into a register that is then called; 193
-data sites, 584 immediates) or `unknown` (3,073 data sites, 101 immediates). `unknown:string` (292)
-and `unknown:halfwords` (473) mark unheld dwords inside ASCII text or among 16-bit pairs: data that
-only looks like a code address. A start reached only through `seh`/`cxx-eh` is a **handler block**
-(absorb into the named parent); `vtable`/`callback` make it a **real entry**; `unknown` leaves it
-**undecided** (not a false start).
+data sites, 584 immediates) or `unknown` (3,073 data sites, 101 immediates). `unknown:string` (298)
+and `unknown:halfwords` (409) are unheld dwords inside a structure the scan identified (session 7,
+stricter than session 6's hint, which marked 292 and 473): the tail of a NUL-terminated string of
+at least 4 characters that starts after a NUL or on a 4-byte boundary after a dword holding one, or
+one element of an array of 16-bit pairs below 0x100 with a consistent stride (4 to 24 bytes, at
+least 4 elements, 3 non-zero). The structure is written as evidence. A start reached through
+`seh`/`cxx-eh` is an **eh block** (a piece of the named parent); `vtable`/`callback` make it a
+**real entry**; only `unknown:string`/`unknown:halfwords` and no other reference of any kind make
+it a **data lookalike** (a false start); any other `unknown` leaves it **undecided**.
 
 **Scope.** `library` = R4, R6 and any non-game ledger kind (compiler, crt, d3dx, libpng, zlib,
 lib?); everything else `game`. The desktop's rulings are about game code; library rows stay listed.
@@ -32,7 +37,8 @@ lib?); everything else `game`. The desktop's rulings are about game code; librar
 |---|---|---|---|---|---|---|---|---|
 | missing-function | 0 | 0 | 0 | 0 | 1 | 1 | **1** | 1 |
 | orphan-block | 12 | 41 | 227 | 15 | 24 | 78 | **304** | 93 |
-| missing-undecided | 0 | 4 | 4 | 2 | 14 | 1 | **22** | 3 |
+| data-lookalike | 0 | 0 | 1 | 2 | 9 | 0 | **10** | 2 |
+| missing-undecided | 0 | 4 | 3 | 0 | 5 | 1 | **12** | 1 |
 | inside | 3 | 558 | 664 | 130 | 202 | 111 | **1,407** | 261 |
 | fallthrough | 1 | 177 | 26 | 33 | 106 | 27 | **308** | 62 |
 | upstream-only | 0 | 5 | 196 | 0 | 0 | 0 | **201** | 0 |
@@ -42,12 +48,14 @@ lib?); everything else `game`. The desktop's rulings are about game code; librar
   EH funclet evidence): 1 in game code (0x005d0000, a pushed immediate and a data pointer) and 1 in
   the CRT. **orphan-block** (only tail-jump, jump-table or SEH evidence, outside every extent):
   304 in game code, owned by 180 functions (0x004f3780 owns 14); the `detail` column names the
-  function whose extent to grow. **missing-undecided**: 22 in game code, only unknown holders.
+  function whose extent to grow. **missing-undecided**: 12 in game code (22 in session 6; 10 are now `data-lookalike`).
   None of the old 424 had call evidence: 207 were tail-only and 178 jump-table-only.
-- **inside**, game: 628 real entries, 582 undecided, 197 with no xref (ledger starts inside the
-  previous extent). Library adds 6 handler blocks.
-- **fallthrough**, game: 165 real second entries, 36 undecided, 1 false start, 106 ending in a
-  `call`. Library: 38 / 11 / 0 / 12, plus 1 handler block.
+- **inside** (rows; an address nested in several extents counts once per container), game: 628
+  real entries, 389 undecided, 193 data lookalikes, 197 with no xref (ledger starts inside the
+  previous extent). Library: 135 / 42 / 66 / 12, plus 6 eh blocks.
+- **fallthrough**, game: 168 real second entries, 2 extents to grow, 19 undecided, 17 false starts
+  (data lookalike), 1 false start, 97 ending in a proved noreturn call, 4 in an indirect call.
+  Library: 48 real second entries, 5 undecided, 6 data lookalikes, 1 noreturn, 1 indirect, 1 eh block.
 - **noreturn** (`noreturn-candidates.tsv`): the 118 "ends in call" rows: 113 end in a direct call
   (12 distinct callees), 5 in an indirect call (no callee to prove).
   Proved bottom-up (every path ends in a proved callee, an ExitProcess-style import, `int3`/`hlt`
@@ -64,3 +72,73 @@ lib?); everything else `game`. The desktop's rulings are about game code; librar
   label. Candidate false starts, though many will be reached by computed calls.
 - 532 ledger functions have `end_addr` beyond `addr + size` (non-contiguous); the scan uses the
   contiguous extent.
+
+### Owner answers of 2026-12-09 (2), applied in session 7
+
+1. **Data lookalikes.** A start whose only references are `unknown:string` or `unknown:halfwords`
+   dwords, inside an identified structure, with no other reference of any kind, is a **false start
+   (data lookalike)**; the structure is in the evidence. Any other `unknown` stays undecided.
+   Game code: missing-undecided 22 -> 12 (10 are now `data-lookalike`, not starts at all);
+   fall-through undecided 36 -> 19 (17 data lookalikes); inside rows undecided 582 -> 389 (193
+   rows, 88 distinct ledger starts, are data lookalikes).
+2. **EH blocks belong to the parent.** C++ catch handlers, unwind actions and SEH filter/handler
+   blocks are pieces of the parent's (non-contiguous) extent, never functions. No scanned start
+   outside the ledger turned out to be one (the 304 game orphan blocks and the missing-function row
+   are unchanged). The EH blocks are **ledger starts**: 529, all already `excluded` (429 kind
+   `compiler`, 20 `crt`, 80 `game`), 520 with a game parent, 9 with a library parent; they sit in
+   `.text$x` at the end of the image (R6) and take their parent's scope. The 240 `__ehhandler`
+   stubs (`mov eax, FuncInfo; jmp __CxxFrameHandler`, magic 0x19930520) are compiler code: all are
+   ledger starts, all already `excluded`, but none is kind `compiler` (137 `game`, 103 `crt`); the
+   recommendation is to re-kind them `compiler: eh stub`. 152 are pushed by a known parent (scope
+   from the parent, game); 88 have no prologue found (scope from the region, library).
+3. **Ends in call with a callee that can return.** The callers of the 10 unproved callees run on
+   into the next start: 15 rows, now **real second entry** (13: the next start has references) or
+   **extent to grow** (2: it has none). Game: 3 + 2; library: 10 + 0. The proved noreturn pair
+   (0x0044a973, 0x0044f099) keeps its 98 `ends in call` rows (97 game, 1 library). The 5 rows that
+   end in an **indirect** call (`call [reg+d]`, no callee to prove; 4 game, 1 library) are now
+   labelled `ends in call (indirect)` and left alone (open question in the session note).
+4. **Layout-only ties stay out of the evidence**: recorded in `docs/types/README.md`.
+
+**The 14 cases** (`fallthrough-14.md`). Before (session 6): 8 real second entries, 4 undecided,
+1 false start, 1 ends in call. After: **8 real second entries, 3 false starts (data lookalike), 1
+undecided, 1 false start, 1 ends in call (indirect)**. 0x005c0059 (halfword pairs), 0x005c5345 and
+0x005d7061 (both string tails: `...shadowmap]`) are data lookalikes. **0x005bffa4 stays
+undecided**: its one reference, 0x00811e8c, holds `a4 ff 5b 00`, the signed 16-bit pair (-92, 91)
+in an array of 24-byte records of signed 16-bit values ((90, -91) at 0x00811e74, (-32768, -32768)
+at 0x00811ea4). It is packed data, but the identified-structure rule asks for pairs below 0x100 and
+0xffa4 is not one, so the rule as written does not cover it. If signed pairs (-256..255) were
+allowed, it would become a data lookalike. 0x005bd760 ends in an indirect virtual call (`call
+[edx+0x30]` at 0x005bd7da), not one of the 10 unproved callees.
+
+### `proposed-actions.tsv`: the action list for the desktop
+
+One row per action, in the order to apply them: game rows first, then library; within a scope by
+action (`exclude-compiler`, `mark-noreturn`, `add-start`, `absorb-start`, `merge-eh-block`,
+`grow-extent`, `register-second-entry`), then confidence, then address. Columns: `action`, `addr`,
+`target` (owner function, or the container/caller), `scope`, `confidence` (`proved` / `strong` /
+`weak`), `evidence` (starts with the frozen ledger's `state/kind`), `command`. Plain tabs, no
+quoting: a command pastes as is. **Nothing is applied on the laptop.**
+
+| action | game | library | what the command does |
+|---|---|---|---|
+| exclude-compiler | 152 proved | 88 proved | `gp4re work exclude ADDR --kind compiler`: already excluded, so it only re-kinds the stub |
+| mark-noreturn | 2 proved | 0 | no tool yet: the analyzer derives noreturn itself (`gp4re/analyze.py` pass 2) |
+| add-start | 1 strong, 1 weak | 1 strong, 1 weak | `tools/add_starts.py` (then `tools/reextent.py --force` on the container, if any) |
+| absorb-start | 227 strong | 44 strong | `gp4re work exclude ADDR --kind data` + `tools/reextent.py --apply OWNER` |
+| merge-eh-block | 520 strong | 9 strong | no tool yet: a non-contiguous chunk; `reextent` follows control flow and never reaches a funclet |
+| grow-extent | 297 strong, 9 weak | 84 strong, 9 weak | `tools/reextent.py --force --apply OWNER` (orphan blocks); exclude + reextent (2 fall-throughs) |
+| register-second-entry | 363 strong, 28 weak | 95 strong, 22 weak | no tool yet: the modelling rule of REQUESTS 2026-12-07 |
+| **total** | **1,600** | **353** | 1,953 rows |
+
+- `absorb-start`: ledger starts that are false starts (no xref, or data lookalike) inside another
+  extent or reached only by fall-through. 52 of the 227 game rows are already `accepted` or
+  `accepted-runtime` and 3 `deferred`; `work exclude` leaves accepted rows alone, so their command
+  is flagged for a ruling first. 152 are already `excluded` (the command then only re-kinds them
+  `data` and re-extents the owner).
+- `grow-extent` `strong` = one owner (the function whose tail jump or jump table reaches the block);
+  `weak` = several owners.
+- `register-second-entry` `strong` = the second entry also has a call, vtable slot or source call;
+  `weak` = only a tail jump or a callback holder.
+- Not in the list: undecided starts, `ends in call` rows (handled by `mark-noreturn`), indirect
+  ends, data-lookalike addresses outside the ledger (nothing to do), `upstream-only` and
+  `ledger-only` (their own files).

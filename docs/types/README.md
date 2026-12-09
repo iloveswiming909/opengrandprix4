@@ -68,6 +68,11 @@ generated table per type, plus hand-checked notes ("Settled by the owner" and "S
 - **provisional**: named by a community source (GP4PP) and not yet seen in accepted code.
 - GP4PP placeholders (`field_0x...`) that no accepted code touches are left as `pad_<off>`. Their
   types are not guessed. A placeholder read with an exact width becomes `unk_<off>` (confirmed).
+- **Layout-only ties are not evidence** (owner ruling 2026-12-09 (2)). A per-file struct whose
+  offsets and widths happen to match a proposed header, with no traced base and no class tie
+  (vtable, constructor, `this` origin), never counts towards any status. `tools/laptop_audit.py`
+  matches a cluster to a header only through a traced base or a class tie; layout-only matches
+  are counted separately and listed as **possible adopters** only (`docs/types/audit.md`).
 
 ## Sources and credit
 
