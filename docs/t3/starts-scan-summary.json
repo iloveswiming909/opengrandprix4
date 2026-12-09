@@ -1,0 +1,59 @@
+{
+ "candidates": 11785,
+ "kinds": {
+  "missing": 424,
+  "inside": 1668,
+  "fallthrough": 370,
+  "upstream-only": 201,
+  "ledger-only": 2082
+ },
+ "per_region": {
+  "fallthrough|R1": 1,
+  "fallthrough|R2": 177,
+  "fallthrough|R3": 26,
+  "fallthrough|R4": 33,
+  "fallthrough|R5": 106,
+  "fallthrough|R6": 27,
+  "inside|R1": 3,
+  "inside|R2": 558,
+  "inside|R3": 664,
+  "inside|R4": 130,
+  "inside|R5": 202,
+  "inside|R6": 111,
+  "ledger-only|R1": 164,
+  "ledger-only|R2": 499,
+  "ledger-only|R3": 946,
+  "ledger-only|R4": 52,
+  "ledger-only|R5": 302,
+  "ledger-only|R6": 119,
+  "missing|R1": 12,
+  "missing|R2": 45,
+  "missing|R3": 231,
+  "missing|R4": 17,
+  "missing|R5": 39,
+  "missing|R6": 80,
+  "upstream-only|R2": 5,
+  "upstream-only|R3": 196
+ },
+ "fallthrough": {
+  "real second entry": 182,
+  "ends in call": 118,
+  "false start": 70
+ },
+ "upstream_only": {
+  "total": 201,
+  "scan_finds": 39,
+  "states": {
+   "excluded": 201
+  }
+ },
+ "ledger_only_by_kind": {
+  "kind game": 1944,
+  "kind compiler": 79,
+  "kind crt": 6,
+  "kind lib?": 52,
+  "kind d3dx?": 1
+ },
+ "ledger_jtab_only": 268,
+ "noncontiguous_extents": 532
+}
