@@ -26,6 +26,7 @@ base from a confirmed parent field (`chain: <method> loads Parent.field`); other
 | `FontManager` + `FontNode` | `FontManager.h` | 0x10 (ctor zeroes 4 dwords; next global 0x00b2ec38); node 0x21518 | instance 0x00b2ec28; "Fonts\\", ".gpf" | 5/0/0/1 | 3 / 6 |
 | `CAAudioDriverDX8EAX` (3 classes, 1 object) | `CAAudioDriverDX8EAX.h` | 0x290 (`push 0x290` before ctor 0x005ac7a0 in 0x004d5140) | vtables 0x005f9a40 → 0x005f9eb8 → 0x005f9c80; ctors 0x005a7f80, 0x005b2b70, 0x005ac7a0; name from the string "CAAudioDriverDX8EAX::GetEAXAvailablity" (bases unnamed) | 26/0/3/5 + 1 partial | 90 / 105 slots accepted |
 | `ResourceCache` + `ResourceRecord` | `ResourceCache.h` | 0x218 (getters' `ptr[0x218]`; next global 0x00b2e7c8); record 0x2c | instance 0x00b2e5b0; name provisional | 8/0/1/0 + 1 partial | 5 / 10 |
+| `CGP4Shader` (R2, renderer; base of 18 shader classes) | `CGP4Shader.h` | 0x60 (`HeapAlloc(heap, 0, 0x60)` before the inline base construction in the factory 0x0045e7e0) | vtable 0x005f05f4, ctor 0x0045eeb0 (called by 17 accepted derived ctors + 0x004694d0); name from the string at +0x14 | 10/0/0/0 | 4 / 6 slots + ctor, dtor body (accepted), deleting dtor (todo) |
 
 Findings on the way. `docs/t3/vtables.json` merges neighbouring vtables: its "0x005f9a04"
 entry runs on through 0x005f9a10 and later tables. `laptop_class_scan.py` stops a table at the next
@@ -105,6 +106,35 @@ Regenerate (the commands used for the current headers; the first one rebuilds th
       --stride-evidence 'accepted code steps records by 0x160 (e.g. GP4_GLOBAL(uint32_t,0x00866ef8)-0x160)'
     python tools/laptop_class_status.py   # after laptop_class_scan.py for each class
     python tools/laptop_check_layout.py
+
+## Audit clusters checked (session 7, 2026-12-09)
+
+The top three clusters with no shared type in `docs/types/audit.md` (by file count), each checked
+for one traced base or class tie and agreeing offsets and widths before any header was written:
+
+- **Cluster 2 (18 files, R2): one type, `CGP4Shader.h`.** All 18 are shader constructors: the base
+  0x0045eeb0 and 17 derived constructors that call it first, then store their own vtable and a
+  class-name string at +0x14 (checked against GP4.exe: `CGP4AdvancedCarShader` .. `CGP4WorldShader`).
+  The header covers the base (0x60 bytes); the derived classes add fields from +0x60 with
+  different meanings and sizes (0x60 to 0x70, 0xc4 for the todo `CGP4WheelShader`), so no derived
+  layout is proposed yet. Names: `docs/names/proposed-classes.tsv` (22 rows).
+- **Cluster 1 (18 files, R1/R3, `Rec20`, `MenuItem`): not one type.** The same offsets have
+  different widths (+0x0 is 2 bytes in 0x0040435d and 0x004382d4 and 4 bytes in the R3 files;
+  +0x10 is 1 byte in 0x00428bea and 0x0045a070 and 2 in `Rec20`), and no member has a traced base
+  or class tie. It chains together at least four groups: int16 rectangle/point arrays in R1
+  (0x0040435d, 0x00405e19, 0x0040e643, 0x0040e6da, 0x00431efb, 0x004382d4, 0x00524fa4,
+  0x0055ae63); the `Rec20` pair 0x0051c058/0x0051c292; the menu items 0x0053d7c5, 0x0053d81f and
+  0x0053dd5f (+0x0:4 +0x6:2 +0x1e:1 +0x1f:1); and the UI nodes 0x0054eb99, 0x0054ee4f and
+  0x0054fee0 (a dword, then four int16s at +0x4..+0xa). Each group needs its own tie (an
+  allocation, a constructor or a shared caller) before a header.
+- **Cluster 3 (16 files, R1/R5, `Block`): not one type.** The bases differ: a car body in ebx
+  (0x00416c72, R1), the global block at 0x00609860 (0x00425321, R1) and several unrelated R5
+  objects; widths disagree (+0x8 is 1 byte in 0x005b1f80, 0x005c3a60 and 0x005d1da0 and 4 bytes
+  elsewhere; +0xc is 1 byte in 0x005cafc0). The tightest subgroup is 0x005cae50 .. 0x005cbb60 (8 adjacent files,
+  +0x18/+0x1c/+0x20 dwords, member names like `Capacity18`, `Max1c`, `Buffer24`, `Entries28`: a
+  growable array). Three of them mention vtable 0x005fa2f8, but they are not its methods
+  (`laptop_class_scan.py V0x005fa2f8`: a 31-slot class of size 0x3dc, fields at +0x3c4/+0x3c8), so
+  that gives no tie. It is a candidate for a later header once a constructor or allocation ties it.
 
 ## Superseded layouts
 

@@ -52,6 +52,7 @@ HEADERS = {
     "FontManager.h": ("FontManager", ["FontManager"]),
     "ResourceCache.h": ("ResourceCache", ["ResourceCache"]),
     "CAAudioDriverDX8EAX.h": ("CAAudioDriverDX8EAX", ["V0x005f9a40", "V0x005f9eb8", "V0x005f9c80"]),
+    "CGP4Shader.h": ("CGP4Shader", ["CGP4Shader"]),
 }
 # nested struct -> (parent class struct, parent field offset its base is loaded from)
 NESTED = {
