@@ -59,7 +59,9 @@ or write that offset, strings, community source). Start where the payoff is larg
   size, fields); the font manager `0x00b2ec28`, the resource cache `0x00b2e5b0` and the voice
   manager (vtable `0x5f9c4c`) were the next layouts on the laptop's list.
 
-Mark each field confirmed (seen in accepted code) or provisional (community source only).
+Mark each field confirmed (used by accepted code through a traced or class-tied base), probable
+(used, base untraced), declared (declared by a per-file struct, never used: a declaration is not
+a use), partial (another width) or provisional (community source only). Evidence rule of 2026-12-09.
 
 **L2. Bulk names (C9).** Name proposals in `docs/names/proposed-<source>.tsv`: address, name,
 kind (function or global), evidence, confidence. Sources in order: GP4PP addresses for this exact
@@ -83,7 +85,7 @@ shared type from L1 would replace. This becomes the work list for the plan's pha
 not byte matching. Do not extend `docs/t3/` or `tools/t3/` for byte matching. `tools/t3/boundaries.py`
 and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
 
-## Status (laptop, updated 2026-12-08, session 4)
+## Status (laptop, updated 2026-12-09, session 5)
 
 - [x] **L0** done 2026-12-08, PR #15. The baseline is method (a), the backup
   `state/backups/gp4re.20261207-191516.split-baseline.sqlite`: the desktop copy, taken before
@@ -92,7 +94,8 @@ and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
   `fde2dcaf177f25d8103063eeaaaab0e5a5a1d8713ef79d7b74aa07fffe00ff40`, read-only copy at
   `state/backups/gp4re.20261208-laptop-frozen.sqlite`. The MSVC/Wine toolchain is retired but not
   removed (about 5.5 GB: `~/opt/msvc` 4.2 GB, `~/.wine` 1.3 GB).
-- [~] **L1** shared types. CarDynamicData (187 confirmed, 26 probable, 4 partial, 69 provisional)
+- [~] **L1** shared types. 2026-12-09 (PR #20): evidence fix, new status `declared`, counts in
+  `docs/laptop/SESSION-2026-12-09.md`. CarDynamicData (187 confirmed, 26 probable, 4 partial, 69 provisional)
   and TrackSector (27/8/2/44), with the owner's rulings of 2026-12-08 applied
   (`docs/types/rulings.json`). "Confirmed" needs a traced base (`tools/laptop_trace_bases.py`).
   R5 classes: SlotTable, VoiceSlotTable, FontManager, ResourceCache and CAAudioDriverDX8EAX
@@ -101,8 +104,9 @@ and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
   the tracer. Session notes: `docs/laptop/SESSION-2026-12-08-2.md`.
 - [~] **L2** bulk names: `docs/names/proposed-{gp4pp,r5,classes,strings}.tsv` (67 + 8 + 26 + 39
   rows). Not done yet: the community tool lists, and class names for the vtables still to come.
-- [ ] **L3** function-boundary evidence (not started).
-- [ ] **L4** readability audit (`python tools/laptop_field_usage.py` regenerates the raw counts in
+- [x] **L3** done 2026-12-09, PR #22: `tools/laptop_starts_scan.py`, `docs/t3/{starts-scan,disagreements}.tsv`,
+  `fallthrough-14.md`, 201 upstream-only starts listed. The desktop rules.
+- [ ] **L4** readability audit (next session; the field-usage tool now emits `member` rows) (`python tools/laptop_field_usage.py` regenerates the raw counts in
   `build/types/field-usage.tsv`).
 
 ## Reporting
