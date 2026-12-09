@@ -134,7 +134,10 @@ and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
   rows; session 7 added 22 shader class names). Not done yet: the community tool lists, and class names for the vtables still to come.
   Session 9 (#37): name files are only generated (`tools/laptop_names_common.py` writes `ident`;
   class decisions in `docs/names/classes.in.tsv`); `proposed-classes.tsv` now 67 rows.
-- [x] **L3** done 2026-12-09, PR #22: `tools/laptop_starts_scan.py`, `docs/t3/{starts-scan,disagreements}.tsv`,
+- [x] **L3 closed** (session 10, `checkpoint/laptop-starts-06`): the desktop's review
+  (`docs/boundaries/proposed-actions-review.tsv`) replaces the open list; filler rule, live-boundary calls and
+  ledger edges added; agreement in `docs/t3/agreement.md`. Only re-runs the desktop asks for remain.
+  Done 2026-12-09, PR #22: `tools/laptop_starts_scan.py`, `docs/t3/{starts-scan,disagreements}.tsv`,
   `fallthrough-14.md`, 201 upstream-only starts listed. The desktop rules.
   Session 6 (PR #25): holders (seh, cxx-eh, vtable, callback, unknown), missing split into
   missing-function / orphan-block / missing-undecided, scope column, `noreturn-candidates.tsv`,

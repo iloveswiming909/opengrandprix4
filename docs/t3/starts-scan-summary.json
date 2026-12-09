@@ -1,21 +1,21 @@
 {
- "candidates": 11785,
+ "candidates": 11884,
  "kinds": {
   "game": {
    "data-lookalike": 10,
    "fallthrough": 308,
    "inside": 1407,
-   "ledger-only": 1835,
-   "missing-function": 1,
+   "ledger-only": 1790,
+   "missing-function": 4,
    "missing-undecided": 12,
-   "orphan-block": 304,
-   "upstream-only": 8
+   "orphan-block": 301,
+   "upstream-only": 33
   },
   "library": {
    "data-lookalike": 2,
    "fallthrough": 62,
    "inside": 261,
-   "ledger-only": 247,
+   "ledger-only": 461,
    "missing-function": 1,
    "missing-undecided": 1,
    "orphan-block": 93
@@ -38,55 +38,57 @@
   "inside|R5": 202,
   "inside|R6": 111,
   "ledger-only|R1": 164,
-  "ledger-only|R2": 499,
-  "ledger-only|R3": 946,
-  "ledger-only|R4": 52,
-  "ledger-only|R5": 302,
-  "ledger-only|R6": 119,
+  "ledger-only|R2": 498,
+  "ledger-only|R3": 880,
+  "ledger-only|R4": 62,
+  "ledger-only|R5": 324,
+  "ledger-only|R6": 323,
+  "missing-function|R1": 3,
   "missing-function|R5": 1,
   "missing-function|R6": 1,
   "missing-undecided|R2": 4,
   "missing-undecided|R3": 3,
   "missing-undecided|R5": 5,
   "missing-undecided|R6": 1,
-  "orphan-block|R1": 12,
+  "orphan-block|R1": 9,
   "orphan-block|R2": 41,
   "orphan-block|R3": 227,
   "orphan-block|R4": 15,
   "orphan-block|R5": 24,
   "orphan-block|R6": 78,
-  "upstream-only|R3": 8
+  "upstream-only|R2": 1,
+  "upstream-only|R3": 26,
+  "upstream-only|R5": 6
  },
  "fallthrough": {
   "game": {
-   "ends in call": 97,
-   "extent to grow": 3,
-   "false start (data lookalike)": 1,
-   "internal label": 35,
-   "real second entry": 170,
-   "undecided": 2
+   "ends in call": 27,
+   "extent to grow": 2,
+   "internal label": 30,
+   "not a fall-through (unreachable filler)": 203,
+   "real second entry": 46
   },
   "library": {
-   "eh block of": 1,
-   "ends in call": 2,
-   "internal label": 11,
-   "real second entry": 48
+   "ends in call": 1,
+   "internal label": 16,
+   "not a fall-through (unreachable filler)": 18,
+   "real second entry": 27
   }
  },
  "inside_class": {
   "game": {
-   "data lookalike": 154,
-   "internal label": 243,
-   "no xref": 179,
-   "real entry": 526,
-   "undecided": 305
+   "data lookalike": 147,
+   "internal label": 193,
+   "no xref": 162,
+   "real entry": 616,
+   "undecided": 289
   },
   "library": {
-   "data lookalike": 56,
-   "eh block": 6,
+   "data lookalike": 55,
+   "eh block": 9,
    "internal label": 33,
-   "no xref": 9,
-   "real entry": 119,
+   "no xref": 24,
+   "real entry": 102,
    "undecided": 38
   }
  },
@@ -108,25 +110,25 @@
  "cxx_eh_parents": 150,
  "cxx_eh_funclet_sites": 548,
  "upstream_only": {
-  "total": 8,
+  "total": 33,
   "looks_like": {
-   "code": 7,
+   "code": 32,
    "padding": 1
   },
-  "covered": 8,
+  "covered": 31,
   "entry_class": {
-   "real entry": 7,
-   "internal label": 1
+   "internal label": 14,
+   "real entry": 19
   },
   "scope": {
-   "game": 8
+   "game": 33
   }
  },
  "noreturn": {
   "candidate": 2,
   "unproved": 10
  },
- "ledger_jtab_only": 268,
+ "ledger_jtab_only": 253,
  "noncontiguous_extents": 532,
  "lookalike_sites": {
   "string": 298,
@@ -147,22 +149,22 @@
     "proved": 2
    },
    "add-start": {
-    "strong": 1,
+    "strong": 18,
     "weak": 1
    },
    "absorb-start": {
-    "strong": 259
+    "strong": 258
    },
    "merge-eh-block": {
-    "strong": 520
+    "strong": 519
    },
    "grow-extent": {
-    "strong": 298,
-    "weak": 9
+    "strong": 295,
+    "weak": 8
    },
    "register-second-entry": {
-    "strong": 364,
-    "weak": 29
+    "strong": 247,
+    "weak": 21
    }
   },
   "library": {
@@ -174,66 +176,248 @@
     "weak": 1
    },
    "absorb-start": {
-    "strong": 49
+    "strong": 67
    },
    "merge-eh-block": {
-    "strong": 9
+    "strong": 14
    },
    "grow-extent": {
     "strong": 84,
     "weak": 9
    },
    "register-second-entry": {
-    "strong": 95,
-    "weak": 22
+    "strong": 75,
+    "weak": 4
    }
   }
  },
- "open_actions": {
-  "rows": 988,
-  "by_scope_action_confidence": {
-   "game": {
-    "register-second-entry": {
-     "strong": 150,
-     "weak": 15
-    },
-    "merge-eh-block": {
-     "strong": 518
-    },
-    "grow-extent": {
-     "strong": 1
-    },
-    "absorb-start": {
-     "strong": 3
-    },
-    "mark-noreturn": {
-     "proved": 1
-    },
-    "exclude-compiler": {
-     "proved": 151
-    }
-   },
-   "library": {
-    "register-second-entry": {
-     "strong": 59,
-     "weak": 2
-    },
-    "exclude-compiler": {
-     "proved": 88
-    }
-   }
-  },
-  "settled_by_phase1": {
-   "exclude-compiler": 1,
-   "mark-noreturn": 1,
-   "add-start": 4,
-   "absorb-start": 288,
-   "merge-eh-block": 11,
-   "grow-extent": 399,
-   "register-second-entry": 284
-  },
-  "moot_dropped": {
-   "absorb-start: behaviour already verified as two functions": 17
-  }
+ "call_sites_dropped_not_live_boundary": 2661,
+ "ledger_edges_used": 20514,
+ "unreachable_filler": {
+  "total": 221,
+  "game": 203,
+  "rows": [
+   "0x00403ec6",
+   "0x00446ae6",
+   "0x0044b3fa",
+   "0x004513a9",
+   "0x0045276a",
+   "0x00456e99",
+   "0x00456f48",
+   "0x00457708",
+   "0x00457f08",
+   "0x0045873a",
+   "0x00458d49",
+   "0x004594c4",
+   "0x0045a22a",
+   "0x0045ac8a",
+   "0x0045b068",
+   "0x0045b654",
+   "0x0045b889",
+   "0x0045bd19",
+   "0x0045c28a",
+   "0x0045cea9",
+   "0x0045d986",
+   "0x0045eb68",
+   "0x0045ebb9",
+   "0x0045eea8",
+   "0x00460146",
+   "0x00461b24",
+   "0x00463b45",
+   "0x00464151",
+   "0x004679e7",
+   "0x00467e19",
+   "0x0046a666",
+   "0x0046af39",
+   "0x0046c328",
+   "0x0046c36a",
+   "0x0047010a",
+   "0x00471244",
+   "0x004778e8",
+   "0x00477999",
+   "0x00477ae4",
+   "0x0047a9d9",
+   "0x0048171a",
+   "0x00481925",
+   "0x0048201a",
+   "0x00489a08",
+   "0x0048a339",
+   "0x0048b1e8",
+   "0x0048b2ba",
+   "0x0048b388",
+   "0x0048d8c9",
+   "0x0049053a",
+   "0x00490965",
+   "0x00491c69",
+   "0x00491c86",
+   "0x004923ca",
+   "0x00495a66",
+   "0x004990a7",
+   "0x004999b9",
+   "0x00499f19",
+   "0x0049daa8",
+   "0x004a4dda",
+   "0x004a6005",
+   "0x004aa1c9",
+   "0x004acb08",
+   "0x004ad3c8",
+   "0x004adc46",
+   "0x004b1f09",
+   "0x004b1f9a",
+   "0x004b214a",
+   "0x004b217a",
+   "0x004c2d49",
+   "0x004c64e9",
+   "0x004c7aa7",
+   "0x004c7fe7",
+   "0x004c941a",
+   "0x004ca7e8",
+   "0x004cab09",
+   "0x004cfc49",
+   "0x004d268c",
+   "0x004d2f3c",
+   "0x004d3cc8",
+   "0x004d4c68",
+   "0x004d4d19",
+   "0x004d573a",
+   "0x004d5be6",
+   "0x004d8825",
+   "0x004d8aa8",
+   "0x004d8fd4",
+   "0x004d907d",
+   "0x004d934c",
+   "0x004db959",
+   "0x004df33a",
+   "0x004df3dd",
+   "0x004e37ba",
+   "0x004e431d",
+   "0x004e4609",
+   "0x004e4a9c",
+   "0x004e8199",
+   "0x004e8afa",
+   "0x004ea0a8",
+   "0x004ea15a",
+   "0x004eb899",
+   "0x004f2ac9",
+   "0x004f338a",
+   "0x004f3fe8",
+   "0x004f4e19",
+   "0x004f55c8",
+   "0x004f6a06",
+   "0x004fb804",
+   "0x004fb899",
+   "0x004fd25a",
+   "0x004fe52a",
+   "0x004fe968",
+   "0x004fe994",
+   "0x004fea04",
+   "0x004feb49",
+   "0x004ff544",
+   "0x00500059",
+   "0x00503665",
+   "0x005036a8",
+   "0x00503b66",
+   "0x00504a4a",
+   "0x00506f68",
+   "0x00507bba",
+   "0x005083fa",
+   "0x0050854c",
+   "0x0050d172",
+   "0x0051facc",
+   "0x0052ffea",
+   "0x00530162",
+   "0x0053150d",
+   "0x005315fc",
+   "0x0053ed10",
+   "0x00587946",
+   "0x00587a5b",
+   "0x0058e2ea",
+   "0x0058e32a",
+   "0x0058ed0b",
+   "0x0058edbb",
+   "0x0058efaa",
+   "0x0058f05a",
+   "0x00599ffa",
+   "0x005a7369",
+   "0x005a8808",
+   "0x005a9e88",
+   "0x005aa65a",
+   "0x005ab039",
+   "0x005ab6c9",
+   "0x005ab748",
+   "0x005ac049",
+   "0x005ac928",
+   "0x005ae2b9",
+   "0x005aec08",
+   "0x005af441",
+   "0x005b1aa7",
+   "0x005b21e8",
+   "0x005b3d29",
+   "0x005b3dba",
+   "0x005b3e79",
+   "0x005b449a",
+   "0x005b4647",
+   "0x005b46a8",
+   "0x005b4ae1",
+   "0x005b4bf2",
+   "0x005b4e68",
+   "0x005b566a",
+   "0x005b5b8a",
+   "0x005b6bf6",
+   "0x005b6d49",
+   "0x005b6e69",
+   "0x005b7829",
+   "0x005b794a",
+   "0x005b9e5a",
+   "0x005ba0fa",
+   "0x005bab86",
+   "0x005baef9",
+   "0x005bb0c6",
+   "0x005bb128",
+   "0x005bb348",
+   "0x005bb367",
+   "0x005c1ba3",
+   "0x005c20a6",
+   "0x005c3cfa",
+   "0x005c7842",
+   "0x005c8d87",
+   "0x005c947a",
+   "0x005ca788",
+   "0x005caac8",
+   "0x005cd788",
+   "0x005ce2e8",
+   "0x005ceaa8",
+   "0x005cee6a",
+   "0x005cf5fc",
+   "0x005d1e0c",
+   "0x005d247c",
+   "0x005d3202",
+   "0x005d435d",
+   "0x005d4c28",
+   "0x005d4c5b",
+   "0x005d4c7d",
+   "0x005d527d",
+   "0x005d53db",
+   "0x005d556d",
+   "0x005d659d",
+   "0x005d6dcc",
+   "0x005d7fa8",
+   "0x005d7fed",
+   "0x005d80cc",
+   "0x005d830d",
+   "0x005d86fb",
+   "0x005d8748",
+   "0x005d8a6d",
+   "0x005d90a7",
+   "0x005d90c6",
+   "0x005da01d",
+   "0x005da944",
+   "0x005dbce9",
+   "0x005ddac4",
+   "0x005de9ff",
+   "0x005e1900",
+   "0x005eb14b",
+   "0x005ec1ba"
+  ]
  }
 }
