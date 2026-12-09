@@ -183,13 +183,20 @@ quoting: a command pastes as is. **Nothing is applied on the laptop.**
 The desktop's phase 1 rulings stand. `docs/boundaries/rulings.tsv` (by `addr`, and by `related` for
 fall-throughs) and `docs/boundaries/applied.tsv` settle 988 of the 1,993 actions: 399 grow-extent,
 288 absorb-start, 284 register-second-entry, 11 merge-eh-block, 4 add-start, 1 mark-noreturn and
-1 exclude-compiler. The other **1,005 rows** are in `proposed-actions-open.tsv`, with a `state_now`
+1 exclude-compiler. The other 1,005 rows were open in session 8; after session 9's moot rule (below), **988 rows** are in `proposed-actions-open.tsv`, with a `state_now`
 column from `progress/ledger.txt` (that file omits todo rows: absent means `todo`, or `not a start`).
 
 Rows are dropped as moot when the state changed in a way that means the desktop already acted (a
 non-start became a start, a start was re-included, or was excluded where the action excludes it).
-Dropped: **0**. The frozen ledger and `progress/ledger.txt` disagree on only 77 addresses, and every
-one of them is already settled by phase 1.
+Session 8 dropped 0 that way: the frozen ledger and `progress/ledger.txt` disagree on only 77
+addresses, and every one of them is already settled by phase 1.
+
+**Moot absorbs (owner answer 2026-12-09 (4), session 9).** An `absorb-start` whose start is now
+accepted or accepted-runtime is moot: its behaviour is already verified as two functions, and phase
+1 leaves such cases alone. **17 dropped**, with the reason "behaviour already verified as two
+functions". They are all 17 game rows of session 8's 20 that were accepted or accepted-runtime: 2
+internal labels (0x0051195c, 0x005123a4) and 15 jump-table cases. Absorbs whose start is todo,
+deferred or excluded stay proposed: 3 remain, all todo (0x004bee60, 0x004d7680, 0x00532ec8).
 
 Order: register-second-entry, merge-eh-block, grow-extent, absorb-start, add-start, mark-noreturn,
 exclude-compiler; game before library within each.
@@ -199,9 +206,14 @@ exclude-compiler; game before library within each.
 | register-second-entry | 150 strong, 15 weak | 59 strong, 2 weak |
 | merge-eh-block | 518 strong | 0 |
 | grow-extent | 1 strong | 0 |
-| absorb-start | 20 strong (17 of them now accepted or accepted-runtime: rule first) | 0 |
+| absorb-start | 3 strong (17 more dropped as moot) | 0 |
 | add-start | 0 | 0 |
 | mark-noreturn | 1 proved | 0 |
 | exclude-compiler | 151 proved | 88 proved |
-| **total** | **856** | **149** |
+| **total** | **839** | **149** |
+
+**Possible misdecoding (session 9, A2).** 0x004679e7 and 0x00495a66 end in `FF 5E C3` (a far
+`call [esi-0x3d]`; `C3` is `ret`). The bytes are unreachable filler: nothing targets them, and both
+next starts have their own entries. Their `register-second-entry` rows (settled by phase 1, so not
+open) stay `weak`, with the evidence: `misdecode-candidates.md`.
 
