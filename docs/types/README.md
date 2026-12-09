@@ -141,6 +141,44 @@ for one traced base or class tie and agreeing offsets and widths before any head
   (`laptop_class_scan.py V0x005fa2f8`: a 31-slot class of size 0x3dc, fields at +0x3c4/+0x3c8), so
   that gives no tie. It is a candidate for a later header once a constructor or allocation ties it.
 
+## Derived shader classes (session 8, 2026-12-09)
+
+Owner answer of 2026-12-09 (3): a derived shader header needs a size (the factory allocation or the
+constructor) **and** at least one accepted method, other than the constructor, that uses the extra
+fields. The laptop reads "method" here as excluding the constructor, since the constructor alone is
+the size source. Evidence: `tools/laptop_class_scan.py <Class> --vtable <vt>` for each class
+(`build/types/classes/`). States: per progress/ledger.txt @ c4c3b27. Sizes: disassembly of the factory
+0x0045e7e0 (todo), frozen ledger, 2026-12-08.
+
+| class | constructor (state) | size evidence | extra offsets used (offset: function:width; * = constructor) | accepted non-constructor user | header |
+|---|---|---|---|---|---|
+| `CGP4AdvancedCarShader` | 0x00446a80 (accepted) | 0x6c: `push 0x6c` before the HeapAlloc in 0x0045e7e0 | +0x60: 0x00446a80*:1; +0x61: 0x00446a80*:1; +0x64: 0x00446a80*:4; +0x68: 0x00446a80*:4 | none | no |
+| `CGP4CarShader` | 0x00448090 (accepted) | 0x68: `push 0x68` before the HeapAlloc in 0x0045e7e0 | +0x60: 0x00448090*:1; +0x61: 0x00448090*:1; +0x64: 0x00448090*:4 | none | no |
+| `CGP4CarShadowShader` | 0x00448fd0 (accepted) | 0x64: `push 0x64` before the HeapAlloc in 0x0045e7e0 | +0x60: 0x00448fd0*:4, 0x00449050:4 | 0x00449050 | `CGP4CarShadowShader.h` |
+| `CGP4CockpitShader` | 0x00449380 (accepted) | 0x64: `push 0x64` before the HeapAlloc in 0x0045e7e0 | +0x60: 0x00449380*:1 | none | no |
+| `CGP4HeatShader` | 0x0044e0a0 (accepted) | 0x64: `push 0x64` before the HeapAlloc in 0x0045e7e0 | +0x60: 0x0044e0a0*:4 | none | no |
+| `CGP4LightMapShader` | 0x0044e750 (accepted) | 0x64: `push 0x64` before the HeapAlloc in 0x0045e7e0 | +0x60: 0x0044e750*:1 | none | no |
+| `CGP4MultiTextureShader` | 0x0045a6e0 (accepted) | 0x60: `push 0x60` before the HeapAlloc in 0x0045e7e0 | none (only base fields) | none | no |
+| `CGP4NullShader` | 0x0045ac90 (accepted) | 0x60: `push 0x60` before the HeapAlloc in 0x0045e7e0 | none (only base fields) | none | no |
+| `CGP4ReflectionShader` | 0x0045d930 (accepted) | 0x68: `push 0x68` before the HeapAlloc in 0x0045e7e0 | +0x60: 0x0045d930*:1; +0x64: 0x0045d930*:4 | none | no |
+| `CGP4ShadowShader` | 0x0045fa70 (accepted) | 0x68: `push 0x68` before the HeapAlloc in 0x0045e7e0 | +0x60: 0x0045fa70*:4; +0x64: 0x0045fa70*:4 | none | no |
+| `CGP4SingleTextureShader` | 0x00460100 (accepted) | 0x64: `push 0x64` before the HeapAlloc in 0x0045e7e0 | +0x60: 0x00460100*:1 | none | no |
+| `CGP4SteeringWheelShader` | 0x00460860 (accepted) | 0x64: `push 0x64` before the HeapAlloc in 0x0045e7e0 | +0x60: 0x00460860*:4 | none | no |
+| `CGP4TexGenShader` | 0x00460e80 (accepted) | 0x64: `push 0x64` before the HeapAlloc in 0x0045e7e0 | +0x60: 0x00460e80*:4 | none | no |
+| `CGP4TrackShader` | 0x00463ae0 (accepted) | 0x70: `push 0x70` before the HeapAlloc in 0x0045e7e0 | +0x60: 0x00463ae0*:4 | none | no |
+| `CGP4VertexBlendShader` | 0x004688a0 (accepted) | 0x64: `push 0x64` before the HeapAlloc in 0x0045e7e0 | +0x60: 0x004688a0*:1 | none | no |
+| `CGP4VisorShader` | 0x00468e60 (accepted) | 0x60: `push 0x60` before the HeapAlloc in 0x0045e7e0 | none (only base fields) | none | no |
+| `CGP4WorldShader` | 0x0046a610 (accepted) | 0x6c: `push 0x6c` before the HeapAlloc in 0x0045e7e0 | +0x61: 0x0046a610*:1; +0x62: 0x0046a610*:1; +0x68: 0x0046a610*:4 | none | no |
+| `CGP4WheelShader` | 0x004694d0 (todo) | 0xc4: `push 0xc4` before the HeapAlloc in 0x0045e7e0 | unknown: no accepted code touches it (constructor todo) | none | no |
+
+- **One header: `CGP4CarShadowShader.h`** (`struct CGP4CarShadowShader : CGP4Shader`, size 0x64, 1/1
+  confirmed). Slot 1 (0x00449050, accepted) stores -1 at +0x60.
+- In the other 13 classes with extra fields, only the constructor touches them; the slot-5 methods
+  that probably use them are all `todo` (0x00446b30 .. 0x0046a700). `CGP4MultiTextureShader`,
+  `CGP4NullShader` and `CGP4VisorShader` are 0x60 bytes, the base size: they add no fields.
+- `CGP4WheelShader` (0xc4) has no accepted code at all yet.
+- `tools/laptop_check_layout.py` now accepts `struct X : Base {` (the base's size starts the offsets).
+
 ## Superseded layouts
 
 Proposals only; `specs/` is not edited from the laptop.
