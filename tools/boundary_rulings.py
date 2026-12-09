@@ -45,7 +45,7 @@ entry as its own function):
                      ones are already out; to-do ones are kept as computed-call targets)
   stale-extent       live function: reextent; excluded: leave
   string-start       data: an inline debug string, not code (the function before it jumps over it)
-  added              a start this phase added: kept while Ghidra has it, or two live functions (or
+  added              a start this phase added: a lone `ret` is undone (shared epilogue); kept while Ghidra has it, or two live functions (or
                      one other than its container) reach it, or one tail-calls it and it is 16-byte
                      aligned; otherwise undone (data), as are added starts lying mid-instruction
   upstream-only      leave: upstream excluded it, no source here sees a function; the row stays
@@ -152,6 +152,8 @@ def main() -> None:
                     reason = f"code outside every ledger body with no ledger jump or edge ({scantxt or r['ghidra']}); unreferenced by GP4's analysed code"
             elif scantxt and set(k.split("=")[0] for k in scantxt.split(",")) <= {"jtab"} and not jsrc - {rel}:
                 reason = f"jump-table case of {r['related']} (case bodies belong to the switch's function)"
+            elif len(an.explore(x).insns) == 1 and next(iter(an.explore(x).insns.values())).mn in ("ret", "retn"):
+                reason = "a lone `ret` shared by its jumpers: a shared epilogue, not a function"
             elif len(jsrc) >= 2 or (jsrc - {rel}) or (esrc - {rel}):
                 ruling = f"add-start+reextent {r['related']}"
                 reason = f"shared tail: jumped from {len(jsrc | esrc)} functions ({', '.join(f'0x{t:08x}' for t in sorted(jsrc | esrc)[:4])})"
@@ -215,17 +217,29 @@ def main() -> None:
         elif cat == "added":
             lj = [int(t, 16) for t in re.findall(r"0x[0-9a-f]{8}", det.split(";")[0])]
             le = [int(t, 16) for t in re.findall(r"0x[0-9a-f]{8}", det.split(";")[1])]
-            if "covered mid-instruction" in det:
+            body = an.explore(x)
+            if len(body.insns) == 1 and next(iter(body.insns.values())).mn in ("ret", "retn"):
+                src_ = sorted(set(lj) | set(le))
+                parent = f"0x{src_[0]:08x}" if src_ else "0x%08x" % max(s for s in live_starts if s < x)
+                ruling, reason = (f"data {parent}", "undo: a lone `ret` shared by its jumpers is a shared epilogue, "
+                                  "not a function (a caller cannot tail-call it and keep its return value)")
+            elif "covered mid-instruction" in det:
                 ruling, reason = f"data {r['related']}", "undo: added this phase, but it lies mid-instruction in a live body"
             elif r["ghidra"]:
                 reason = f"kept: Ghidra has a function here ({r['ghidra']})"
-            elif len(set(lj) | set(le)) >= 2 or (set(lj) | set(le)) - {rel}:
+            elif len(set(lj) | set(le)) >= 2:
+                # an added start owns its own bytes, so it has no container here: what counts is two
+                # distinct live functions reaching it (fixed 2026-12-10; the old "other than its
+                # container" test was always true and kept tails cut out of a single function)
                 reason = f"kept: reached from {len(set(lj) | set(le))} live functions ({det.split(';')[0]})"
             elif lj and x % 16 == 0:
                 reason = f"kept: tail-called from {det.split(';')[0][13:]} and 16-byte aligned"
             else:
-                ruling, reason = (f"data {r['related'] or '0x%08x' % max(s for s in live_starts if s < x)}",
-                                  f"undo: added this phase from jumps that were text decoded as code; now {det}")
+                src_ = sorted(set(lj) | set(le))
+                parent = r["related"] or (f"0x{src_[0]:08x}" if src_ else "0x%08x" % max(s for s in live_starts if s < x))
+                ruling, reason = (f"data {parent}",
+                                  f"undo: an added start reached from fewer than two live functions and not a "
+                                  f"Ghidra function; it goes back into {parent} ({det})")
         elif cat == "upstream-only":
             if scantxt:
                 reason = f"upstream excluded it; here a jump-table case label ({scantxt}) with no function start; on record in progress/ledger-upstream-d71cbd4.txt"

@@ -3,29 +3,17 @@ fallthrough	0x00403ec6	0x00404040	leave	already two functions: 0x00403ec6 falls 
 fallthrough	0x004302e7	0x00430329	leave	already two functions: 0x004302e7 falls into 0x00430329 (todo), a tail call to its original address
 fallthrough	0x00430329	0x00430335	leave	already two functions: 0x00430329 falls into 0x00430335 (todo), a tail call to its original address
 fallthrough	0x00446ae6	0x00446af0	leave	0x00446ae6 is excluded (kind game); not reconstructed
+stale-extent	0x0044ad97		leave	excluded; its stored extent is not used
 fallthrough	0x0044b3fa	0x0044b400	leave	0x0044b3fa is excluded (kind game); not reconstructed
 fallthrough	0x0044c988	0x0044c990	leave	0x0044c988 is excluded (kind game); not reconstructed
 fallthrough	0x0044d5e0	0x0044d6b5	leave	already two functions: 0x0044d5e0 falls into 0x0044d6b5 (todo), a tail call to its original address
 fallthrough	0x0044d6b5	0x0044e08d	leave	already two functions: 0x0044d6b5 falls into 0x0044e08d (todo), a tail call to its original address
-stale-extent	0x0044d88e		leave	excluded; its stored extent is not used
 fallthrough	0x0044d88e	0x0044e08d	leave	0x0044d88e is excluded (kind game); not reconstructed
 fallthrough	0x0044f099	0x0044f0a0	leave	0x0044f099 is excluded (kind game); not reconstructed
 fallthrough	0x004513a9	0x004513b0	leave	0x004513a9 is excluded (kind game); not reconstructed
 fallthrough	0x0045276a	0x00452770	leave	0x0045276a is excluded (kind game); not reconstructed
 fallthrough	0x00452c26	0x00452c30	leave	0x00452c26 is excluded (kind game); not reconstructed
-stale-extent	0x00454341		leave	excluded; its stored extent is not used
-stale-extent	0x00454c42		leave	excluded; its stored extent is not used
-stale-extent	0x00454d49		leave	excluded; its stored extent is not used
-stale-extent	0x00454d4f		leave	excluded; its stored extent is not used
-stale-extent	0x00454e41		leave	excluded; its stored extent is not used
-stale-extent	0x00454e4f		leave	excluded; its stored extent is not used
-stale-extent	0x00455041		leave	excluded; its stored extent is not used
-stale-extent	0x00455241		leave	excluded; its stored extent is not used
-stale-extent	0x00455255		leave	excluded; its stored extent is not used
 stale-extent	0x00455345		leave	excluded; its stored extent is not used
-stale-extent	0x00455355		leave	excluded; its stored extent is not used
-stale-extent	0x00455641		leave	excluded; its stored extent is not used
-stale-extent	0x00455649		leave	excluded; its stored extent is not used
 stale-extent	0x00455653		leave	excluded; its stored extent is not used
 stale-extent	0x00455753		leave	excluded; its stored extent is not used
 stale-extent	0x00455a43		leave	excluded; its stored extent is not used
@@ -51,7 +39,6 @@ fallthrough	0x0045ebb9	0x0045ebc0	leave	0x0045ebb9 is excluded (kind game); not 
 fallthrough	0x0045eea8	0x0045eeb0	leave	0x0045eea8 is excluded (kind game); not reconstructed
 fallthrough	0x0045fac6	0x0045fad0	leave	0x0045fac6 is excluded (kind game); not reconstructed
 stale-extent	0x00460000		leave	excluded; its stored extent is not used
-stale-extent	0x00460006		leave	excluded; its stored extent is not used
 fallthrough	0x004600f9	0x00460100	leave	0x004600f9 is excluded (kind game); not reconstructed
 fallthrough	0x00460146	0x00460150	leave	0x00460146 is excluded (kind game); not reconstructed
 stale-extent	0x004601b0		leave	excluded; its stored extent is not used
@@ -91,7 +78,6 @@ fallthrough	0x00477ae4	0x00477af0	leave	0x00477ae4 is excluded (kind game); not 
 fallthrough	0x0047a9d9	0x0047a9e0	leave	0x0047a9d9 is excluded (kind game); not reconstructed
 fallthrough	0x0048171a	0x00481720	leave	0x0048171a is excluded (kind game); not reconstructed
 fallthrough	0x00481925	0x00481930	leave	0x00481925 is excluded (kind game); not reconstructed
-fallthrough	0x0048201a	0x00482020	leave	0x0048201a is excluded (kind game); not reconstructed
 fallthrough	0x004841ca	0x004841d0	leave	0x004841ca is excluded (kind game); not reconstructed
 fallthrough	0x00486d09	0x00486d10	leave	0x00486d09 is excluded (kind game); not reconstructed
 fallthrough	0x00489a08	0x00489a10	leave	0x00489a08 is excluded (kind game); not reconstructed
@@ -125,7 +111,6 @@ fallthrough	0x004b1f09	0x004b1f10	leave	0x004b1f09 is excluded (kind game); not 
 fallthrough	0x004b1f9a	0x004b1fa0	leave	0x004b1f9a is excluded (kind game); not reconstructed
 fallthrough	0x004b214a	0x004b2150	leave	0x004b214a is excluded (kind game); not reconstructed
 fallthrough	0x004b217a	0x004b2180	leave	0x004b217a is excluded (kind game); not reconstructed
-fallthrough	0x004bd11a	0x004bd120	leave	0x004bd11a is excluded (kind game); not reconstructed
 fallthrough	0x004bfa3a	0x004bfa40	leave	0x004bfa3a is excluded (kind game); not reconstructed
 fallthrough	0x004c01eb	0x004c01f0	leave	0x004c01eb is excluded (kind game); not reconstructed
 fallthrough	0x004c2d49	0x004c2d50	leave	0x004c2d49 is excluded (kind game); not reconstructed
@@ -139,14 +124,6 @@ fallthrough	0x004cd6e9	0x004cd6f0	leave	0x004cd6e9 is excluded (kind game); not 
 fallthrough	0x004cfc49	0x004cfc50	leave	0x004cfc49 is excluded (kind game); not reconstructed
 stale-extent	0x004cffb3		leave	excluded; its stored extent is not used
 stale-extent	0x004d0000		leave	excluded; its stored extent is not used
-stale-extent	0x004d000d		leave	excluded; its stored extent is not used
-stale-extent	0x004d001b		leave	excluded; its stored extent is not used
-stale-extent	0x004d0020		leave	excluded; its stored extent is not used
-fallthrough	0x004d002e	0x004d004a	leave	0x004d002e is excluded (kind game); not reconstructed
-fallthrough	0x004d0035	0x004d0037	leave	0x004d0035 is excluded (kind game); not reconstructed
-stale-extent	0x004d0037		leave	excluded; its stored extent is not used
-stale-extent	0x004d004a		leave	excluded; its stored extent is not used
-stale-extent	0x004d004c		leave	excluded; its stored extent is not used
 stale-extent	0x004d01c6		leave	excluded; its stored extent is not used
 fallthrough	0x004d1469	0x004d1470	leave	0x004d1469 is excluded (kind game); not reconstructed
 fallthrough	0x004d268c	0x004d2690	leave	0x004d268c is excluded (kind game); not reconstructed
@@ -169,7 +146,7 @@ fallthrough	0x004df33a	0x004df340	leave	0x004df33a is excluded (kind game); not 
 fallthrough	0x004df3dd	0x004df3e0	leave	0x004df3dd is excluded (kind game); not reconstructed
 fallthrough	0x004e2ac2	0x004e2ad0	leave	0x004e2ac2 is excluded (kind game); not reconstructed
 fallthrough	0x004e37ba	0x004e37c0	leave	0x004e37ba is excluded (kind game); not reconstructed
-fallthrough	0x004e4143	0x004e414d	leave	0x004e4143 is excluded (kind game); not reconstructed
+stale-extent	0x004e4143		leave	excluded; its stored extent is not used
 fallthrough	0x004e431d	0x004e4320	leave	0x004e431d is excluded (kind game); not reconstructed
 fallthrough	0x004e4609	0x004e4610	leave	0x004e4609 is excluded (kind game); not reconstructed
 fallthrough	0x004e4a9c	0x004e4aa0	leave	0x004e4a9c is excluded (kind game); not reconstructed
@@ -181,10 +158,7 @@ fallthrough	0x004ea59a	0x004ea5a0	leave	0x004ea59a is excluded (kind game); not 
 fallthrough	0x004eb899	0x004eb8a0	leave	0x004eb899 is excluded (kind game); not reconstructed
 fallthrough	0x004f2ac9	0x004f2ad0	leave	0x004f2ac9 is excluded (kind game); not reconstructed
 fallthrough	0x004f338a	0x004f3390	leave	0x004f338a is excluded (kind game); not reconstructed
-fallthrough	0x004f3fe8	0x004f3ff0	leave	0x004f3fe8 is excluded (kind game); not reconstructed
 fallthrough	0x004f46c5	0x004f46d0	leave	0x004f46c5 is excluded (kind game); not reconstructed
-fallthrough	0x004f4e19	0x004f4e20	leave	0x004f4e19 is excluded (kind game); not reconstructed
-fallthrough	0x004f55c8	0x004f55d0	leave	0x004f55c8 is excluded (kind game); not reconstructed
 fallthrough	0x004f6a06	0x004f6a10	leave	0x004f6a06 is excluded (kind game); not reconstructed
 fallthrough	0x004fb804	0x004fb810	leave	0x004fb804 is excluded (kind game); not reconstructed
 fallthrough	0x004fb899	0x004fb8a0	leave	0x004fb899 is excluded (kind game); not reconstructed
@@ -199,7 +173,6 @@ fallthrough	0x004feb49	0x004feb50	leave	0x004feb49 is excluded (kind game); not 
 fallthrough	0x004febba	0x004febc0	leave	0x004febba is excluded (kind game); not reconstructed
 fallthrough	0x004ff544	0x004ff550	leave	0x004ff544 is excluded (kind game); not reconstructed
 fallthrough	0x004fffb0	0x004fffb2	leave	0x004fffb0 is excluded (kind game); not reconstructed
-fallthrough	0x00500010	0x00500012	leave	0x00500010 is excluded (kind game); not reconstructed
 fallthrough	0x00500059	0x00500060	leave	0x00500059 is excluded (kind game); not reconstructed
 fallthrough	0x0050125a	0x00501260	leave	0x0050125a is excluded (kind game); not reconstructed
 fallthrough	0x00503665	0x00503670	leave	0x00503665 is excluded (kind game); not reconstructed
@@ -228,18 +201,12 @@ fallthrough	0x00512735	0x00512742	leave	already two functions: 0x00512735 falls 
 fallthrough	0x00515b49	0x00515b63	leave	already two functions: 0x00515b49 falls into 0x00515b63 (accepted), a tail call to its original address
 fallthrough	0x0051facc	0x0051faee	leave	0x0051facc is excluded (kind game); not reconstructed
 fallthrough	0x0052753b	0x00527592	leave	already two functions: 0x0052753b falls into 0x00527592 (deferred), a tail call to its original address
-fallthrough	0x0052a36d	0x0052a544	leave	already two functions: 0x0052a36d falls into 0x0052a544 (todo), a tail call to its original address
 stale-extent	0x0052d9c5		leave	excluded; its stored extent is not used
 fallthrough	0x0052d9c5	0x0052da09	leave	0x0052d9c5 is excluded (kind game); not reconstructed
 fallthrough	0x0052e05d	0x0052e131	leave	0x0052e05d is excluded (kind game); not reconstructed
 fallthrough	0x0052ffea	0x00530000	leave	0x0052ffea is excluded (kind game); not reconstructed
-fallthrough	0x00530022	0x00530032	leave	false start reached only by the fall-through, but 0x00530022 is accepted (verified calling it at its original address); regrouping waits for the readability pass
-fallthrough	0x00530027	0x00530032	leave	0x00530027 is excluded (kind game); not reconstructed
-fallthrough	0x00530032	0x00530047	leave	0x00530032 is excluded (kind game); not reconstructed
-fallthrough	0x00530038	0x00530047	leave	0x00530038 is excluded (kind game); not reconstructed
-fallthrough	0x0053003a	0x00530047	leave	0x0053003a is excluded (kind game); not reconstructed
-fallthrough	0x00530047	0x00530051	leave	0x00530047 is excluded (kind game); not reconstructed
-fallthrough	0x0053004d	0x00530051	leave	0x0053004d is excluded (kind game); not reconstructed
+stale-extent	0x00530027		leave	excluded; its stored extent is not used
+stale-extent	0x00530038		leave	excluded; its stored extent is not used
 fallthrough	0x00530162	0x005301d8	leave	false start reached only by the fall-through, but 0x00530162 is accepted (verified calling it at its original address); regrouping waits for the readability pass
 fallthrough	0x005301e8	0x005301f2	leave	false start reached only by the fall-through, but 0x005301e8 is accepted (verified calling it at its original address); regrouping waits for the readability pass
 fallthrough	0x0053150d	0x00531582	leave	0x0053150d is excluded (kind game); not reconstructed
@@ -247,32 +214,15 @@ fallthrough	0x005315fc	0x0053162a	leave	0x005315fc is excluded (kind game); not 
 stale-extent	0x00532af7		leave	excluded; its stored extent is not used
 fallthrough	0x00532af7	0x00532b6a	leave	0x00532af7 is excluded (kind game); not reconstructed
 fallthrough	0x00532d67	0x00532d6c	leave	0x00532d67 is excluded (kind game); not reconstructed
-stale-extent	0x00532e53		leave	excluded; its stored extent is not used
-fallthrough	0x00532e53	0x00532e85	leave	0x00532e53 is excluded (kind game); not reconstructed
 fallthrough	0x00534ff0	0x00534ffe	leave	already two functions: 0x00534ff0 falls into 0x00534ffe (todo), a tail call to its original address
-stale-extent	0x00535041		leave	excluded; its stored extent is not used
 fallthrough	0x00535239	0x00535246	leave	false start reached only by the fall-through, but 0x00535239 is accepted (verified calling it at its original address); regrouping waits for the readability pass
 fallthrough	0x00535538	0x00535541	leave	already two functions: 0x00535538 falls into 0x00535541 (todo), a tail call to its original address
-fallthrough	0x00535538	0x005356b1	leave	already two functions: 0x00535538 falls into 0x005356b1 (todo), a tail call to its original address
-fallthrough	0x00535541	0x005356b1	leave	already two functions: 0x00535541 falls into 0x005356b1 (todo), a tail call to its original address
-stale-extent	0x00535649		leave	excluded; its stored extent is not used
-stale-extent	0x00535650		leave	excluded; its stored extent is not used
-fallthrough	0x005368c3	0x005368d5	leave	already two functions: 0x005368c3 falls into 0x005368d5 (todo), a tail call to its original address
 fallthrough	0x005368f2	0x00536911	leave	already two functions: 0x005368f2 falls into 0x00536911 (todo), a tail call to its original address
-fallthrough	0x005398c4	0x00539942	leave	already two functions: 0x005398c4 falls into 0x00539942 (todo), a tail call to its original address
-fallthrough	0x00539944	0x005399a9	leave	already two functions: 0x00539944 falls into 0x005399a9 (todo), a tail call to its original address
-fallthrough	0x00539a13	0x00539a8f	leave	already two functions: 0x00539a13 falls into 0x00539a8f (todo), a tail call to its original address
-fallthrough	0x00539a91	0x00539ab9	leave	already two functions: 0x00539a91 falls into 0x00539ab9 (todo), a tail call to its original address
-fallthrough	0x00539acf	0x00539b07	leave	already two functions: 0x00539acf falls into 0x00539b07 (todo), a tail call to its original address
 stale-extent	0x0053ce27		leave	excluded; its stored extent is not used
 fallthrough	0x0053ce27	0x0053ce53	leave	0x0053ce27 is excluded (kind game); not reconstructed
 fallthrough	0x0053d47d	0x0053d4f9	leave	0x0053d47d is excluded (kind game); not reconstructed
-fallthrough	0x0053daae	0x0053db09	leave	already two functions: 0x0053daae falls into 0x0053db09 (todo), a tail call to its original address
-fallthrough	0x0053db4a	0x0053db51	leave	already two functions: 0x0053db4a falls into 0x0053db51 (todo), a tail call to its original address
 stale-extent	0x0053dd02		leave	excluded; its stored extent is not used
 fallthrough	0x0053dd02	0x0053dd23	leave	0x0053dd02 is excluded (kind game); not reconstructed
-fallthrough	0x0053ddbb	0x0053dde9	leave	already two functions: 0x0053ddbb falls into 0x0053dde9 (todo), a tail call to its original address
-fallthrough	0x0053de6f	0x0053dea1	leave	already two functions: 0x0053de6f falls into 0x0053dea1 (todo), a tail call to its original address
 fallthrough	0x0053ed10	0x0053ed15	leave	0x0053ed10 is excluded (kind game); not reconstructed
 stale-extent	0x0053ed3b		leave	excluded; its stored extent is not used
 fallthrough	0x0053ed3b	0x0053ed3d	leave	0x0053ed3b is excluded (kind game); not reconstructed
@@ -294,18 +244,14 @@ fallthrough	0x0054402f	0x005440b1	leave	already two functions: 0x0054402f falls 
 fallthrough	0x005440b1	0x00544144	leave	already two functions: 0x005440b1 falls into 0x00544144 (deferred), a tail call to its original address
 fallthrough	0x005440b1	0x00544233	leave	already two functions: 0x005440b1 falls into 0x00544233 (todo), a tail call to its original address
 fallthrough	0x00544144	0x00544233	leave	already two functions: 0x00544144 falls into 0x00544233 (todo), a tail call to its original address
-stale-extent	0x0054414d		leave	excluded; its stored extent is not used
-fallthrough	0x0054414d	0x00544233	leave	0x0054414d is excluded (kind game); not reconstructed
 fallthrough	0x0054450f	0x00544514	leave	already two functions: 0x0054450f falls into 0x00544514 (todo), a tail call to its original address
 fallthrough	0x00544514	0x00544553	leave	already two functions: 0x00544514 falls into 0x00544553 (todo), a tail call to its original address
-stale-extent	0x00544547		leave	excluded; its stored extent is not used
 fallthrough	0x005445d8	0x005445dd	leave	already two functions: 0x005445d8 falls into 0x005445dd (todo), a tail call to its original address
 fallthrough	0x005445dd	0x00544645	leave	already two functions: 0x005445dd falls into 0x00544645 (todo), a tail call to its original address
 fallthrough	0x00544cdb	0x00544d1d	leave	already two functions: 0x00544cdb falls into 0x00544d1d (todo), a tail call to its original address
 fallthrough	0x00544d1d	0x00544e45	leave	already two functions: 0x00544d1d falls into 0x00544e45 (todo), a tail call to its original address
 fallthrough	0x00544e45	0x00544e7b	leave	already two functions: 0x00544e45 falls into 0x00544e7b (todo), a tail call to its original address
 fallthrough	0x005451f4	0x00545345	leave	already two functions: 0x005451f4 falls into 0x00545345 (todo), a tail call to its original address
-fallthrough	0x0054534f	0x00545350	leave	0x0054534f is excluded (kind game); not reconstructed
 stale-extent	0x00545f27		leave	excluded; its stored extent is not used
 fallthrough	0x00545f27	0x00545f7d	leave	0x00545f27 is excluded (kind game); not reconstructed
 stale-extent	0x00546004		leave	excluded; its stored extent is not used
@@ -417,7 +363,6 @@ fallthrough	0x005ae2b9	0x005ae2c0	leave	0x005ae2b9 is excluded (kind game); not 
 fallthrough	0x005aec08	0x005aec10	leave	0x005aec08 is excluded (kind game); not reconstructed
 fallthrough	0x005af441	0x005af450	leave	0x005af441 is excluded (kind game); not reconstructed
 stale-extent	0x005affe3		leave	excluded; its stored extent is not used
-stale-extent	0x005b0058		leave	excluded; its stored extent is not used
 stale-extent	0x005b0098		leave	excluded; its stored extent is not used
 fallthrough	0x005b1aa7	0x005b1ab0	leave	0x005b1aa7 is excluded (kind game); not reconstructed
 fallthrough	0x005b21e8	0x005b21f0	leave	0x005b21e8 is excluded (kind game); not reconstructed
@@ -448,22 +393,22 @@ fallthrough	0x005b9e5a	0x005b9e60	leave	0x005b9e5a is excluded (kind game); not 
 fallthrough	0x005ba0fa	0x005ba100	leave	0x005ba0fa is excluded (kind game); not reconstructed
 fallthrough	0x005bab86	0x005bab90	leave	0x005bab86 is excluded (kind game); not reconstructed
 fallthrough	0x005babc8	0x005babd0	leave	0x005babc8 is excluded (kind game); not reconstructed
+stale-extent	0x005bae37		leave	excluded; its stored extent is not used
 fallthrough	0x005baef9	0x005baf00	leave	0x005baef9 is excluded (kind game); not reconstructed
 fallthrough	0x005bb0c6	0x005bb0d0	leave	0x005bb0c6 is excluded (kind game); not reconstructed
 fallthrough	0x005bb128	0x005bb130	leave	0x005bb128 is excluded (kind crt); not reconstructed
+stale-extent	0x005bb269		leave	excluded; its stored extent is not used
 fallthrough	0x005bb348	0x005bb350	leave	0x005bb348 is excluded (kind game); not reconstructed
 fallthrough	0x005bb367	0x005bb370	leave	0x005bb367 is excluded (kind game); not reconstructed
 fallthrough	0x005bca8a	0x005bca90	leave	0x005bca8a is excluded (kind game); not reconstructed
 fallthrough	0x005bd760	0x005bd7dd	leave	already two functions: 0x005bd760 falls into 0x005bd7dd (todo), a tail call to its original address
 fallthrough	0x005bd9c0	0x005bdb1c	leave	already two functions: 0x005bd9c0 falls into 0x005bdb1c (todo), a tail call to its original address
-fallthrough	0x005c005b	0x005c001c	leave	0x005c005b is excluded (kind game); not reconstructed
 fallthrough	0x005c1ba3	0x005c1bad	leave	0x005c1ba3 is excluded (kind game); not reconstructed
 fallthrough	0x005c20a6	0x005c20b0	leave	0x005c20a6 is excluded (kind game); not reconstructed
+stale-extent	0x005c2959		leave	excluded; its stored extent is not used
 fallthrough	0x005c3cfa	0x005c3d00	leave	0x005c3cfa is excluded (kind game); not reconstructed
 fallthrough	0x005c6f47	0x005c6f50	leave	0x005c6f47 is excluded (kind game); not reconstructed
 fallthrough	0x005c7348	0x005c7350	leave	0x005c7348 is excluded (kind game); not reconstructed
-fallthrough	0x005c7365	0x005c736f	leave	0x005c7365 is excluded (kind game); not reconstructed
-stale-extent	0x005c736f		leave	excluded; its stored extent is not used
 fallthrough	0x005c7842	0x005c7850	leave	0x005c7842 is excluded (kind game); not reconstructed
 fallthrough	0x005c8d87	0x005c8d90	leave	0x005c8d87 is excluded (kind game); not reconstructed
 fallthrough	0x005c947a	0x005c9480	leave	0x005c947a is excluded (kind game); not reconstructed
@@ -479,6 +424,7 @@ fallthrough	0x005cd4d0	0x005cd50e	leave	already two functions: 0x005cd4d0 falls 
 fallthrough	0x005cd788	0x005cd790	leave	0x005cd788 is excluded (kind game); not reconstructed
 fallthrough	0x005ce2e8	0x005ce2f0	leave	0x005ce2e8 is excluded (kind game); not reconstructed
 stale-extent	0x005ce3eb		leave	excluded; its stored extent is not used
+stale-extent	0x005ce3fe		leave	excluded; its stored extent is not used
 fallthrough	0x005ceaa8	0x005ceab0	leave	0x005ceaa8 is excluded (kind game); not reconstructed
 fallthrough	0x005ced00	0x005ced5b	leave	already two functions: 0x005ced00 falls into 0x005ced5b (todo), a tail call to its original address
 fallthrough	0x005cee6a	0x005cee70	leave	0x005cee6a is excluded (kind game); not reconstructed
@@ -559,28 +505,12 @@ inside	0x0044524f		leave	it is excluded; the other body's decode overlaps it
 inside	0x0044ad97		leave	it is excluded; the other body's decode overlaps it
 inside	0x0044d88e		leave	it is excluded; the other body's decode overlaps it
 inside	0x0044d96f		leave	it is excluded; the other body's decode overlaps it
-inside	0x00454341		leave	it is excluded; the other body's decode overlaps it
-inside	0x0045434e		leave	it is excluded; the other body's decode overlaps it
-inside	0x00454c42		leave	it is excluded; the other body's decode overlaps it
-inside	0x00454d49		leave	it is excluded; the other body's decode overlaps it
-inside	0x00454d4f		leave	it is excluded; the other body's decode overlaps it
-inside	0x00454e41		leave	it is excluded; the other body's decode overlaps it
-inside	0x00454e4f		leave	it is excluded; the other body's decode overlaps it
-inside	0x00455041		leave	it is excluded; the other body's decode overlaps it
-inside	0x00455241		leave	it is excluded; the other body's decode overlaps it
-inside	0x00455255		leave	it is excluded; the other body's decode overlaps it
 inside	0x00455345		leave	it is excluded; the other body's decode overlaps it
-inside	0x00455355		leave	it is excluded; the other body's decode overlaps it
-inside	0x00455641		leave	it is excluded; the other body's decode overlaps it
-inside	0x00455649		leave	it is excluded; the other body's decode overlaps it
 inside	0x00455653		leave	it is excluded; the other body's decode overlaps it
 inside	0x00455753		leave	it is excluded; the other body's decode overlaps it
 inside	0x00455a43		leave	it is excluded; the other body's decode overlaps it
 inside	0x00460000		leave	it is excluded; the other body's decode overlaps it
-inside	0x00460006		leave	it is excluded; the other body's decode overlaps it
-inside	0x00460044		leave	it is excluded; the other body's decode overlaps it
 inside	0x00460046		leave	it is excluded; the other body's decode overlaps it
-inside	0x00460049		leave	it is excluded; the other body's decode overlaps it
 inside	0x00460054		leave	it is excluded; the other body's decode overlaps it
 inside	0x004601b0		leave	it is excluded; the other body's decode overlaps it
 inside	0x0046021c		leave	it is excluded; the other body's decode overlaps it
@@ -604,7 +534,6 @@ inside	0x004606f4		leave	it is excluded; the other body's decode overlaps it
 inside	0x004606fa		leave	it is excluded; the other body's decode overlaps it
 inside	0x00460784		leave	it is excluded; the other body's decode overlaps it
 inside	0x0046078a		leave	it is excluded; the other body's decode overlaps it
-inside	0x00464f53		leave	it is excluded; the other body's decode overlaps it
 inside	0x00484354		leave	it is excluded; the other body's decode overlaps it
 inside	0x0048485a		leave	it is excluded; the other body's decode overlaps it
 inside	0x004b00a7		leave	it is excluded; the other body's decode overlaps it
@@ -614,20 +543,10 @@ inside	0x004c0010		leave	0x004c000c is excluded; the other body's decode overlap
 inside	0x004c8003		leave	it is excluded; the other body's decode overlaps it
 inside	0x004cffb3		leave	it is excluded; the other body's decode overlaps it
 inside	0x004d0000		leave	it is excluded; the other body's decode overlaps it
-inside	0x004d000d		leave	it is excluded; the other body's decode overlaps it
-inside	0x004d001b		leave	it is excluded; the other body's decode overlaps it
-inside	0x004d0020		leave	it is excluded; the other body's decode overlaps it
-inside	0x004d002e		leave	it is excluded; the other body's decode overlaps it
-inside	0x004d0035		leave	it is excluded; the other body's decode overlaps it
-inside	0x004d0037		leave	it is excluded; the other body's decode overlaps it
-inside	0x004d004a		leave	it is excluded; the other body's decode overlaps it
-inside	0x004d004c		leave	it is excluded; the other body's decode overlaps it
 inside	0x004d01c6		leave	it is excluded; the other body's decode overlaps it
 inside	0x004d2480		leave	it is excluded; the other body's decode overlaps it
 inside	0x004d32da		leave	it is excluded; the other body's decode overlaps it
-inside	0x004d4145		leave	it is excluded; the other body's decode overlaps it
 inside	0x004d414a		leave	it is excluded; the other body's decode overlaps it
-inside	0x004d454c		leave	it is excluded; the other body's decode overlaps it
 inside	0x004d4f44		leave	it is excluded; the other body's decode overlaps it
 inside	0x004d5345		leave	it is excluded; the other body's decode overlaps it
 inside	0x004d5447		leave	it is excluded; the other body's decode overlaps it
@@ -637,11 +556,7 @@ inside	0x004fffb0		leave	it is excluded; the other body's decode overlaps it
 inside	0x004fffb2		leave	it is excluded; the other body's decode overlaps it
 inside	0x004fffcf		leave	it is excluded; the other body's decode overlaps it
 inside	0x00500000		leave	it is excluded; the other body's decode overlaps it
-inside	0x00500010		leave	it is excluded; the other body's decode overlaps it
-inside	0x00500012		leave	it is excluded; the other body's decode overlaps it
 inside	0x00500020		leave	it is excluded; the other body's decode overlaps it
-inside	0x00500021		leave	it is excluded; the other body's decode overlaps it
-inside	0x0050002f		leave	it is excluded; the other body's decode overlaps it
 inside	0x00500ef9		leave	it is excluded; the other body's decode overlaps it
 inside	0x00502d27		leave	it is excluded; the other body's decode overlaps it
 inside	0x0050351a		leave	it is excluded; the other body's decode overlaps it
@@ -655,26 +570,20 @@ inside	0x0052ffad		leave	it is excluded; the other body's decode overlaps it
 inside	0x0052ffb9		leave	it is excluded; the other body's decode overlaps it
 inside	0x00530027		leave	it is excluded; the other body's decode overlaps it
 inside	0x00530038		leave	it is excluded; the other body's decode overlaps it
-inside	0x0053003a		leave	it is excluded; the other body's decode overlaps it
-inside	0x0053004d		leave	it is excluded; the other body's decode overlaps it
-inside	0x00530052		leave	it is excluded; the other body's decode overlaps it
 inside	0x00532d67		leave	it is excluded; the other body's decode overlaps it
 inside	0x00532d6c		leave	it is excluded; the other body's decode overlaps it
 inside	0x00533c13		leave	0x00533bc5 is excluded; the other body's decode overlaps it
 inside	0x00534349		leave	it is excluded; the other body's decode overlaps it
 inside	0x00534e45		leave	it is excluded; the other body's decode overlaps it
-inside	0x00535041		leave	it is excluded; the other body's decode overlaps it
 inside	0x00535245		leave	it is excluded; the other body's decode overlaps it
 inside	0x00535246		leave	it is excluded; the other body's decode overlaps it
 inside	0x00535345		leave	it is excluded; the other body's decode overlaps it
 inside	0x00535443		leave	it is excluded; the other body's decode overlaps it
 inside	0x00535449		leave	it is excluded; the other body's decode overlaps it
-inside	0x00535649		leave	it is excluded; the other body's decode overlaps it
 inside	0x00535650		leave	it is excluded; the other body's decode overlaps it
 inside	0x00538432		leave	0x00538421 is excluded; the other body's decode overlaps it
 inside	0x0053ffae		leave	it is excluded; the other body's decode overlaps it
 inside	0x00540000		leave	it is excluded; the other body's decode overlaps it
-inside	0x00540001		leave	it is excluded; the other body's decode overlaps it
 inside	0x00540029		leave	it is excluded; the other body's decode overlaps it
 inside	0x00540033		leave	it is excluded; the other body's decode overlaps it
 inside	0x00540168		leave	it is excluded; the other body's decode overlaps it
@@ -698,21 +607,12 @@ inside	0x0054073a		leave	it is excluded; the other body's decode overlaps it
 inside	0x00540756		leave	it is excluded; the other body's decode overlaps it
 inside	0x0054075c		leave	it is excluded; the other body's decode overlaps it
 inside	0x005409e7		leave	it is excluded; the other body's decode overlaps it
-inside	0x0054414d		leave	it is excluded; the other body's decode overlaps it
-inside	0x00544345		leave	it is excluded; the other body's decode overlaps it
 inside	0x00544450		leave	it is excluded; the other body's decode overlaps it
-inside	0x00544547		leave	it is excluded; the other body's decode overlaps it
-inside	0x00544553		leave	0x00544547 is excluded; the other body's decode overlaps it
-inside	0x00545055		leave	it is excluded; the other body's decode overlaps it
-inside	0x00545349		leave	it is excluded; the other body's decode overlaps it
-inside	0x0054534f		leave	it is excluded; the other body's decode overlaps it
 inside	0x00545350		leave	it is excluded; the other body's decode overlaps it
-inside	0x00545473		leave	it is excluded; the other body's decode overlaps it
 inside	0x00545541		leave	it is excluded; the other body's decode overlaps it
 inside	0x00545f7b		leave	0x00545f27 is excluded; the other body's decode overlaps it
 inside	0x0054609c		leave	0x00546004 is excluded; the other body's decode overlaps it
 inside	0x0054684f		leave	0x00546838 is excluded; the other body's decode overlaps it
-inside	0x00546904		leave	it is excluded; the other body's decode overlaps it
 inside	0x00546913		leave	0x0054689c is excluded; the other body's decode overlaps it
 inside	0x0054d7c0		leave	0x0054d7ac is excluded; the other body's decode overlaps it
 inside	0x0054e7ef		leave	it is excluded; the other body's decode overlaps it
@@ -770,7 +670,6 @@ inside	0x00595345		leave	it is excluded; the other body's decode overlaps it
 inside	0x00595450		leave	it is excluded; the other body's decode overlaps it
 inside	0x005af9f9		leave	it is excluded; the other body's decode overlaps it
 inside	0x005affe3		leave	it is excluded; the other body's decode overlaps it
-inside	0x005b0058		leave	it is excluded; the other body's decode overlaps it
 inside	0x005b0098		leave	it is excluded; the other body's decode overlaps it
 inside	0x005b00f6		leave	it is excluded; the other body's decode overlaps it
 inside	0x005b4c65		leave	it is excluded; the other body's decode overlaps it
@@ -785,16 +684,10 @@ inside	0x005bb269		leave	it is excluded; the other body's decode overlaps it
 inside	0x005bc225		leave	it is excluded; the other body's decode overlaps it
 inside	0x005c0000		leave	it is excluded; the other body's decode overlaps it
 inside	0x005c0020		leave	0x005c001c is excluded; the other body's decode overlaps it
-inside	0x005c005a		leave	it is excluded; the other body's decode overlaps it
-inside	0x005c005b		leave	it is excluded; the other body's decode overlaps it
 inside	0x005c2959		leave	it is excluded; the other body's decode overlaps it
 inside	0x005c29ce		leave	it is excluded; the other body's decode overlaps it
 inside	0x005c2a6d		leave	it is excluded; the other body's decode overlaps it
-inside	0x005c3130		leave	it is excluded; the other body's decode overlaps it
 inside	0x005c6f19		leave	it is excluded; the other body's decode overlaps it
-inside	0x005c706d		leave	it is excluded; the other body's decode overlaps it
-inside	0x005c7365		leave	it is excluded; the other body's decode overlaps it
-inside	0x005c736f		leave	it is excluded; the other body's decode overlaps it
 inside	0x005cd597		leave	it is excluded; the other body's decode overlaps it
 inside	0x005ce0f7		leave	it is excluded; the other body's decode overlaps it
 inside	0x005ce3eb		leave	it is excluded; the other body's decode overlaps it
@@ -825,24 +718,6 @@ added	0x00511d75		leave	kept: reached from 3 live functions (live jumpers 0x0051
 added	0x0051245c		leave	kept: reached from 2 live functions (live jumpers 0x0051248c)
 added	0x00512721		leave	kept: reached from 2 live functions (live jumpers 0x00512311)
 added	0x00512735		leave	kept: reached from 2 live functions (live jumpers 0x00512742)
-added	0x0052a544		leave	kept: reached from 2 live functions (live jumpers 0x0052a538)
-added	0x005356b1		leave	kept: reached from 2 live functions (live jumpers 0x00535538,0x00535541)
-added	0x005368d5		leave	kept: reached from 1 live functions (live jumpers 0x005368c3)
-added	0x00539942		leave	kept: reached from 1 live functions (live jumpers 0x005398c4)
-added	0x005399a9		leave	kept: reached from 1 live functions (live jumpers 0x00539944)
-added	0x00539a8f		leave	kept: reached from 1 live functions (live jumpers 0x00539a13)
-added	0x00539ab9		leave	kept: reached from 1 live functions (live jumpers 0x00539a91)
-added	0x00539acf		leave	kept: reached from 1 live functions (live jumpers 0x00539aba)
-added	0x00539b07		leave	kept: reached from 2 live functions (live jumpers 0x00539aba,0x00539acf)
-added	0x0053db09		leave	kept: reached from 1 live functions (live jumpers 0x0053daae)
-added	0x0053db4a		leave	kept: reached from 2 live functions (live jumpers 0x0053daae,0x0053db09)
-added	0x0053db51		leave	kept: reached from 2 live functions (live jumpers 0x0053daae)
-added	0x0053dc52		leave	kept: reached from 1 live functions (live jumpers 0x0053dbbc)
-added	0x0053dde9		leave	kept: reached from 1 live functions (live jumpers none)
-added	0x0053de68		leave	kept: reached from 1 live functions (live jumpers 0x0053dde9)
-added	0x0053dea1		leave	kept: reached from 1 live functions (live jumpers none)
-added	0x0053df34		leave	kept: reached from 1 live functions (live jumpers 0x0053dea1)
-added	0x0053dfe7		leave	kept: reached from 1 live functions (live jumpers 0x0053df39)
 added	0x005440b1		leave	kept: reached from 2 live functions (live jumpers 0x00544144)
 added	0x00544233		leave	kept: reached from 2 live functions (live jumpers 0x005440b1,0x00544144)
 added	0x00544514		leave	kept: reached from 2 live functions (live jumpers 0x00544553)
@@ -875,29 +750,43 @@ scan-only	0x00426a62		leave	internal label of 0x00426947: jumped only from it an
 scan-only	0x0042f056		leave	internal label of 0x0042efee: jumped only from it and inside its own run
 scan-only	0x00433c4a		leave	internal label of 0x00433709: jumped only from it and inside its own run
 scan-only	0x00434e1c		leave	internal label of 0x00434d98: jumped only from it and inside its own run
-scan-only	0x0043a294		leave	internal label of 0x0043a148: jumped only from it and inside its own run
+scan-only	0x0043a294		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x0043ad2e		leave	internal label of 0x0043acb6: jumped only from it and inside its own run
 ghidra-only	0x0043d6d4		leave	internal label of 0x0043d6b4: jumped only from it and inside its own run
 scan-only	0x0043ed7d		leave	internal label of 0x0043ed48: jumped only from it and inside its own run
 scan-only	0x0044ad8e		leave	internal label of 0x0044ad60: jumped only from it and inside its own run
+scan-only	0x00454341		leave	not an instruction boundary of 0x004542f0's decoded body; the xref (dptr=2) is a data value
 scan-only	0x00454349		leave	internal label of 0x004542f0: jumped only from it and inside its own run
+scan-only	0x0045434e		leave	not an instruction boundary of 0x004542f0's decoded body; the xref (dptr=1) is a data value
 scan-only	0x00454843		leave	internal label of 0x00454800: jumped only from it and inside its own run
 scan-only	0x00454942		leave	internal label of 0x00454800: jumped only from it and inside its own run
 scan-only	0x00454989		leave	internal label of 0x00454800: jumped only from it and inside its own run
 scan-only	0x00454b05		leave	internal label of 0x00454ab0: jumped only from it and inside its own run
 scan-only	0x00454bc3		leave	internal label of 0x00454ab0: jumped only from it and inside its own run
+scan-only	0x00454c42		leave	not an instruction boundary of 0x00454ab0's decoded body; the xref (dptr=4) is a data value
 scan-only	0x00454c44		leave	internal label of 0x00454ab0: jumped only from it and inside its own run
+scan-only	0x00454d49		leave	not an instruction boundary of 0x00454ab0's decoded body; the xref (dptr=4) is a data value
+scan-only	0x00454d4f		leave	not an instruction boundary of 0x00454ab0's decoded body; the xref (dptr=1) is a data value
+scan-only	0x00454e41		leave	not an instruction boundary of 0x00454ab0's decoded body; the xref (dptr=1) is a data value
 scan-only	0x00454e49		leave	internal label of 0x00454ab0: jumped only from it and inside its own run
+scan-only	0x00454e4f		leave	not an instruction boundary of 0x00454ab0's decoded body; the xref (dptr=1) is a data value
+scan-only	0x00455041		leave	not an instruction boundary of 0x00454ab0's decoded body; the xref (dptr=1) is a data value
 scan-only	0x00455059		leave	internal label of 0x00454ab0: jumped only from it and inside its own run
 scan-only	0x004551c9		leave	internal label of 0x00454ab0: jumped only from it and inside its own run
 scan-only	0x0045522e		leave	internal label of 0x00455200: jumped only from it and inside its own run
+scan-only	0x00455241		leave	not an instruction boundary of 0x00455200's decoded body; the xref (dptr=1) is a data value
+scan-only	0x00455255		leave	not an instruction boundary of 0x00455200's decoded body; the xref (dptr=3) is a data value
 scan-only	0x00455259		leave	internal label of 0x00455200: jumped only from it and inside its own run
 scan-only	0x0045534c		leave	internal label of 0x00455200: jumped only from it and inside its own run
 scan-only	0x0045534f		leave	internal label of 0x00455200: jumped only from it and inside its own run
+scan-only	0x00455355		leave	not an instruction boundary of 0x00455200's decoded body; the xref (dptr=2) is a data value
 scan-only	0x00455412		leave	internal label of 0x00455200: jumped only from it and inside its own run
 scan-only	0x00455441		leave	internal label of 0x00455200: jumped only from it and inside its own run
+scan-only	0x00455641		leave	not an instruction boundary of 0x00455200's decoded body; the xref (dptr=2) is a data value
+scan-only	0x00455649		leave	not an instruction boundary of 0x00455200's decoded body; the xref (dptr=1) is a data value
 scan-only	0x00455ca9		leave	internal label of 0x00455200: jumped only from it and inside its own run
 scan-only	0x00458819		leave	internal label of 0x00458740: jumped only from it and inside its own run
+scan-only	0x00460006		leave	not an instruction boundary of 0x0045fb70's decoded body; the xref (dptr=1) is a data value
 scan-only	0x0046000d		leave	internal label of 0x0045fb70: jumped only from it and inside its own run
 scan-only	0x00460025		leave	internal label of 0x0045fb70: jumped only from it and inside its own run
 scan-only	0x00460027		leave	internal label of 0x0045fb70: jumped only from it and inside its own run
@@ -905,7 +794,9 @@ scan-only	0x0046002b		leave	internal label of 0x0045fb70: jumped only from it an
 scan-only	0x00460036		leave	internal label of 0x0045fb70: jumped only from it and inside its own run
 scan-only	0x0046003a		leave	internal label of 0x0045fb70: jumped only from it and inside its own run
 scan-only	0x00460043		leave	internal label of 0x0045fb70: jumped only from it and inside its own run
+scan-only	0x00460044		leave	not an instruction boundary of 0x0045fb70's decoded body; the xref (dptr=2) is a data value
 scan-only	0x00460045		leave	internal label of 0x0045fb70: jumped only from it and inside its own run
+scan-only	0x00460049		leave	not an instruction boundary of 0x0045fb70's decoded body; the xref (dptr=1) is a data value
 scan-only	0x004600a0		leave	internal label of 0x0045fb70: jumped only from it and inside its own run
 scan-only	0x004600f5		leave	internal label of 0x0045fb70: jumped only from it and inside its own run
 scan-only	0x004602a4		leave	internal label of 0x00460190: jumped only from it and inside its own run
@@ -915,6 +806,7 @@ scan-only	0x004606b4		leave	internal label of 0x00460190: jumped only from it an
 scan-only	0x004606ba		leave	internal label of 0x00460190: jumped only from it and inside its own run
 scan-only	0x004607e4		leave	internal label of 0x00460190: jumped only from it and inside its own run
 scan-only	0x0046084d		leave	internal label of 0x00460190: jumped only from it and inside its own run
+scan-only	0x00464f53		leave	not an instruction boundary of 0x00464ee0's decoded body; the xref (dptr=1) is a data value
 scan-only	0x004652b0		leave	internal label of 0x00465250: jumped only from it and inside its own run
 scan-only	0x00465326		leave	internal label of 0x00465250: jumped only from it and inside its own run
 scan-only	0x00465345		leave	internal label of 0x00465250: jumped only from it and inside its own run
@@ -933,19 +825,27 @@ scan-only	0x004a1968		leave	internal label of 0x004a0f50: jumped only from it an
 missing	0x004a1f30		leave	internal label of 0x004a2a00: jumped only from it and inside its own run
 missing	0x004a93d0		leave	internal label of 0x004a9500: jumped only from it and inside its own run
 scan-only	0x004ac3c5		leave	internal label of 0x004ac390: jumped only from it and inside its own run
-missing	0x004aed10		leave	inside 0x005ed8b0, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
+missing	0x004aed10		leave	inside 0x005ed8b0, which is excluded (eh block of 0x004b13b0 (catch/unwind/SEH funclet: part of th); not reconstructed
 scan-only	0x004bd118		leave	internal label of 0x004bd040: jumped only from it and inside its own run
 scan-only	0x004c5246		leave	not an instruction boundary of 0x004c50e0's decoded body; the xref (dptr=2) is a data value
 scan-only	0x004c5345		leave	internal label of 0x004c50e0: jumped only from it and inside its own run
 scan-only	0x004c5349		leave	internal label of 0x004c50e0: jumped only from it and inside its own run
 scan-only	0x004c5a4e		leave	internal label of 0x004c50e0: jumped only from it and inside its own run
-missing	0x004c7b20		leave	inside 0x005eda30, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
+missing	0x004c7b20		leave	inside 0x005eda30, which is excluded (eh block of 0x004c7d70 (catch/unwind/SEH funclet: part of th); not reconstructed
 missing	0x004cade0		leave	internal label of 0x00509ed0: jumped only from it and inside its own run
 missing	0x004cb7a0		leave	internal label of 0x00509ee0: jumped only from it and inside its own run
 scan-only	0x004cffc9		leave	internal label of 0x004cfc50: jumped only from it and inside its own run
 scan-only	0x004cffe9		leave	internal label of 0x004cfc50: jumped only from it and inside its own run
+scan-only	0x004d000d		leave	not an instruction boundary of 0x004cfc50's decoded body; the xref (dptr=1) is a data value
+scan-only	0x004d001b		leave	not an instruction boundary of 0x004cfc50's decoded body; the xref (dptr=1) is a data value
+scan-only	0x004d0020		leave	not an instruction boundary of 0x004cfc50's decoded body; the xref (dptr=1) is a data value
 scan-only	0x004d002c		leave	internal label of 0x004cfc50: jumped only from it and inside its own run
+scan-only	0x004d002e		leave	not an instruction boundary of 0x004cfc50's decoded body; the xref (dptr=1) is a data value
+scan-only	0x004d0035		leave	not an instruction boundary of 0x004cfc50's decoded body; the xref (table=1) is a data value
+scan-only	0x004d0037		leave	not an instruction boundary of 0x004cfc50's decoded body; the xref (dptr=1) is a data value
 scan-only	0x004d0041		leave	internal label of 0x004cfc50: jumped only from it and inside its own run
+scan-only	0x004d004a		leave	not an instruction boundary of 0x004cfc50's decoded body; the xref (dptr=2) is a data value
+scan-only	0x004d004c		leave	not an instruction boundary of 0x004cfc50's decoded body; the xref (dptr=2) is a data value
 scan-only	0x004d0051		leave	internal label of 0x004cfc50: jumped only from it and inside its own run
 scan-only	0x004d00f1		leave	internal label of 0x004cfc50: jumped only from it and inside its own run
 scan-only	0x004d013a		leave	internal label of 0x004cfc50: jumped only from it and inside its own run
@@ -956,11 +856,14 @@ scan-only	0x004d02d2		leave	internal label of 0x004cfc50: jumped only from it an
 scan-only	0x004d02e7		leave	internal label of 0x004cfc50: jumped only from it and inside its own run
 scan-only	0x004d06b4		leave	internal label of 0x004cfc50: jumped only from it and inside its own run
 scan-only	0x004d11e6		leave	internal label of 0x004cfc50: jumped only from it and inside its own run
+scan-only	0x004d4145		leave	not an instruction boundary of 0x004d3d80's decoded body; the xref (dptr=1) is a data value
+scan-only	0x004d454c		leave	not an instruction boundary of 0x004d43b0's decoded body; the xref (dptr=2) is a data value
 scan-only	0x004d77d0		leave	internal label of 0x004d77a0: jumped only from it and inside its own run
 scan-only	0x004de568		leave	internal label of 0x004de0c0: jumped only from it and inside its own run
 scan-only	0x004de5b8		leave	internal label of 0x004de0c0: jumped only from it and inside its own run
 scan-only	0x004de9a2		leave	internal label of 0x004de0c0: jumped only from it and inside its own run
 scan-only	0x004e411a		leave	inside 0x004e4143, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
+scan-only	0x004e414d		leave	inside 0x004e4143, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x004f5f20		leave	internal label of 0x004f58a0: jumped only from it and inside its own run
 scan-only	0x004f5f2b		leave	internal label of 0x004f58a0: jumped only from it and inside its own run
 scan-only	0x004f5f40		leave	internal label of 0x004f58a0: jumped only from it and inside its own run
@@ -980,10 +883,14 @@ scan-only	0x004f94fc		leave	jump-table case of 0x004f8590 (case bodies belong to
 scan-only	0x004f9538		leave	jump-table case of 0x004f8590 (case bodies belong to the switch's function)
 scan-only	0x004f957a		leave	jump-table case of 0x004f8590 (case bodies belong to the switch's function)
 scan-only	0x004ffff6		leave	inside 0x004fffb2, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
+scan-only	0x00500010		leave	not an instruction boundary of 0x004fff80's decoded body; the xref (dptr=1) is a data value
+scan-only	0x00500012		leave	not an instruction boundary of 0x004fff80's decoded body; the xref (dptr=1) is a data value
 scan-only	0x00500017		leave	internal label of 0x004fff80: jumped only from it and inside its own run
+scan-only	0x00500021		leave	not an instruction boundary of 0x004fff80's decoded body; the xref (dptr=1) is a data value
 scan-only	0x0050002d		leave	internal label of 0x004fff80: jumped only from it and inside its own run
+scan-only	0x0050002f		leave	not an instruction boundary of 0x004fff80's decoded body; the xref (dptr=1) is a data value
 scan-only	0x00506cc7		leave	internal label of 0x00506c40: jumped only from it and inside its own run
-scan-only	0x00510032		leave	internal label of 0x00510028: jumped only from it and inside its own run
+scan-only	0x00510032		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x005111ed		leave	internal label of 0x00511173: jumped only from it and inside its own run
 scan-only	0x005112a4		leave	internal label of 0x005111fc: jumped only from it and inside its own run
 scan-only	0x00511768		leave	internal label of 0x005112af: jumped only from it and inside its own run
@@ -1007,7 +914,7 @@ scan-only	0x00512a25		leave	internal label of 0x00512311: jumped only from it, b
 scan-only	0x00512a5a		leave	internal label of 0x00512311: jumped only from it, beyond its run but neither a Ghidra function nor 16-byte aligned
 scan-only	0x00512a92		leave	internal label of 0x00512311: jumped only from it, beyond its run but neither a Ghidra function nor 16-byte aligned
 scan-only	0x00512bec		leave	jump-table case of 0x00512b26 (case bodies belong to the switch's function)
-scan-only	0x00513260		leave	internal label of 0x00513112: jumped only from it and inside its own run
+scan-only	0x00513260		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x005132b5		leave	not an instruction boundary of 0x0051327f's decoded body; the xref (tail=1) is a data value
 scan-only	0x005134c1		leave	jump-table case of 0x005133dc (case bodies belong to the switch's function)
 scan-only	0x00513bc9		leave	jump-table case of 0x00513b74 (case bodies belong to the switch's function)
@@ -1017,9 +924,9 @@ scan-only	0x00513bde		leave	jump-table case of 0x00513b74 (case bodies belong to
 scan-only	0x00513be5		leave	jump-table case of 0x00513b74 (case bodies belong to the switch's function)
 scan-only	0x00513c6c		leave	jump-table case of 0x00513c19 (case bodies belong to the switch's function)
 scan-only	0x00513c73		leave	internal label of 0x00513c19: jumped only from it and inside its own run
-scan-only	0x00513c78		leave	internal label of 0x00513c19: jumped only from it and inside its own run
+scan-only	0x00513c78		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x00513c9e		leave	internal label of 0x00513c83: jumped only from it and inside its own run
-scan-only	0x00514e5c		leave	internal label of 0x00514e1c: jumped only from it and inside its own run
+scan-only	0x00514e5c		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x005150d5		leave	internal label of 0x00515095: jumped only from it and inside its own run
 scan-only	0x00522347		leave	internal label of 0x0052224b: jumped only from it and inside its own run
 scan-only	0x00522355		leave	jump-table case of 0x0052224b (case bodies belong to the switch's function)
@@ -1030,16 +937,17 @@ scan-only	0x0052236f		leave	internal label of 0x0052224b: jumped only from it an
 scan-only	0x00522376		leave	internal label of 0x0052224b: jumped only from it and inside its own run
 scan-only	0x0052499c		leave	internal label of 0x00524568: jumped only from it and inside its own run
 scan-only	0x00525989		leave	internal label of 0x00525752: jumped only from it and inside its own run
-scan-only	0x0052652b		leave	internal label of 0x00526465: jumped only from it and inside its own run
+scan-only	0x0052652b		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x005289f0		leave	not an instruction boundary of 0x00528971's decoded body; the xref (tail=1) is a data value
 scan-only	0x005289fc		leave	jump-table case of 0x00528971 (case bodies belong to the switch's function)
 scan-only	0x00528c61		leave	jump-table case of 0x00528b34 (case bodies belong to the switch's function)
 scan-only	0x00528c6b		leave	jump-table case of 0x00528b34 (case bodies belong to the switch's function)
 scan-only	0x00528c75		leave	jump-table case of 0x00528b34 (case bodies belong to the switch's function)
-scan-only	0x00528c97		leave	internal label of 0x00528b34: jumped only from it and inside its own run
+scan-only	0x00528c97		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x00529f55		leave	code outside every ledger body with no ledger jump or edge (tail=1); unreferenced by GP4's analysed code
 scan-only	0x00529f61		leave	internal label of 0x00529ee2: jumped only from it and inside its own run
 scan-only	0x0052a520		leave	jump-table case of 0x0052a36d (case bodies belong to the switch's function)
+scan-only	0x0052a544		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x0052afb3		leave	internal label of 0x0052ae53: jumped only from it and inside its own run
 scan-only	0x0052b5c7		leave	not an instruction boundary of 0x0052b4c3's decoded body; the xref (tail=1) is a data value
 scan-only	0x0052b5d0		leave	internal label of 0x0052b4c3: jumped only from it and inside its own run
@@ -1048,7 +956,7 @@ scan-only	0x0052b5d8		leave	not an instruction boundary of 0x0052b4c3's decoded 
 scan-only	0x0052b66a		leave	jump-table case of 0x0052b5db (case bodies belong to the switch's function)
 scan-only	0x0052b674		leave	jump-table case of 0x0052b5db (case bodies belong to the switch's function)
 scan-only	0x0052b67e		leave	jump-table case of 0x0052b5db (case bodies belong to the switch's function)
-scan-only	0x0052be63		leave	internal label of 0x0052be10: jumped only from it and inside its own run
+scan-only	0x0052be63		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x0052c637		leave	code outside every ledger body with no ledger jump or edge (tail=1); unreferenced by GP4's analysed code
 scan-only	0x0052c643		leave	internal label of 0x0052c5c0: jumped only from it and inside its own run
 scan-only	0x0052cd58		leave	internal label of 0x0052ccae: jumped only from it and inside its own run
@@ -1065,29 +973,35 @@ scan-only	0x0052ef28		leave	internal label of 0x0052ece5: jumped only from it an
 scan-only	0x0052f2d8		leave	internal label of 0x0052f22a: jumped only from it and inside its own run
 scan-only	0x0052f2d9		leave	internal label of 0x0052f22a: jumped only from it and inside its own run
 scan-only	0x0052fb10		leave	jump-table case of 0x0052faa1 (case bodies belong to the switch's function)
-scan-only	0x0052fc9d		leave	internal label of 0x0052fbca: jumped only from it and inside its own run
+scan-only	0x0052fc9d		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x0052fdc6		leave	jump-table case of 0x0052fcbf (case bodies belong to the switch's function)
 scan-only	0x0052fdcf		leave	jump-table case of 0x0052fcbf (case bodies belong to the switch's function)
 scan-only	0x0052ffa8		leave	internal label of 0x0052fe95: jumped only from it and inside its own run
+scan-only	0x00530032		leave	internal label of 0x00530022: jumped only from it and inside its own run
+scan-only	0x0053003a		leave	not an instruction boundary of 0x00530022's decoded body; the xref (dptr=1) is a data value
+scan-only	0x00530047		leave	internal label of 0x00530022: jumped only from it and inside its own run
+scan-only	0x0053004d		leave	not an instruction boundary of 0x00530022's decoded body; the xref (dptr=2) is a data value
+scan-only	0x00530051		leave	internal label of 0x00530022: jumped only from it and inside its own run
+scan-only	0x00530052		leave	not an instruction boundary of 0x00530022's decoded body; the xref (dptr=2) is a data value
 scan-only	0x00532349		leave	internal label of 0x00532258: jumped only from it and inside its own run
-scan-only	0x00532353		leave	internal label of 0x00532258: jumped only from it and inside its own run
+scan-only	0x00532353		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x005326a8		leave	jump-table case of 0x005325bc (case bodies belong to the switch's function)
 scan-only	0x005327a4		leave	jump-table case of 0x0053272f (case bodies belong to the switch's function)
 scan-only	0x005327ab		leave	jump-table case of 0x0053272f (case bodies belong to the switch's function)
 scan-only	0x005327b2		leave	jump-table case of 0x0053272f (case bodies belong to the switch's function)
 scan-only	0x005327b9		leave	jump-table case of 0x0053272f (case bodies belong to the switch's function)
 scan-only	0x005327c3		leave	internal label of 0x0053272f: jumped only from it and inside its own run
-scan-only	0x005327c8		leave	internal label of 0x0053272f: jumped only from it and inside its own run
+scan-only	0x005327c8		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x00532b15		leave	internal label of 0x00532acc: jumped only from it and inside its own run
-scan-only	0x00532b21		leave	internal label of 0x00532acc: jumped only from it and inside its own run
+scan-only	0x00532b21		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x00532b60		leave	inside 0x00532af7, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x00532b68		leave	inside 0x00532af7, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x00532e78		leave	inside 0x00532e51, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
-scan-only	0x00532ebb		leave	inside 0x00532e53, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
-scan-only	0x00532ebd		leave	inside 0x00532e53, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
-scan-only	0x00532ec3		leave	inside 0x00532e53, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
-scan-only	0x00532f8c		leave	inside 0x00532e53, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
-scan-only	0x00532fc2		leave	inside 0x00532e53, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
+scan-only	0x00532ebb		leave	not an instruction boundary of 0x00532e9c's decoded body; the xref (tail=1) is a data value
+scan-only	0x00532ebd		leave	not an instruction boundary of 0x00532e9c's decoded body; the xref (tail=1) is a data value
+scan-only	0x00532ec3		leave	not an instruction boundary of 0x00532e9c's decoded body; the xref (tail=1) is a data value
+scan-only	0x00532f8c		leave	jump-table case of 0x00532ed4 (case bodies belong to the switch's function)
+scan-only	0x00532fc2		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x00533091		leave	jump-table case of 0x00532fe3 (case bodies belong to the switch's function)
 scan-only	0x0053309b		leave	jump-table case of 0x00532fe3 (case bodies belong to the switch's function)
 scan-only	0x00533105		leave	jump-table case of 0x005330b0 (case bodies belong to the switch's function)
@@ -1097,16 +1011,16 @@ scan-only	0x005331c3		leave	jump-table case of 0x0053310d (case bodies belong to
 scan-only	0x005331cd		leave	jump-table case of 0x0053310d (case bodies belong to the switch's function)
 scan-only	0x00533279		leave	jump-table case of 0x00533216 (case bodies belong to the switch's function)
 scan-only	0x0053327b		leave	jump-table case of 0x00533216 (case bodies belong to the switch's function)
-scan-only	0x00533282		leave	internal label of 0x00533216: jumped only from it and inside its own run
+scan-only	0x00533282		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x00533290		leave	not an instruction boundary of 0x0053328e's decoded body; the xref (tail=1) is a data value
 scan-only	0x0053333d		leave	jump-table case of 0x005332a3 (case bodies belong to the switch's function)
 scan-only	0x0053333f		leave	jump-table case of 0x005332a3 (case bodies belong to the switch's function)
-scan-only	0x00533346		leave	internal label of 0x005332a3: jumped only from it and inside its own run
+scan-only	0x00533346		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x005334c1		leave	jump-table case of 0x00533429 (case bodies belong to the switch's function)
 scan-only	0x005334c6		leave	jump-table case of 0x00533429 (case bodies belong to the switch's function)
-scan-only	0x005334cd		leave	internal label of 0x00533429: jumped only from it and inside its own run
+scan-only	0x005334cd		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x0053359e		leave	jump-table case of 0x00533515 (case bodies belong to the switch's function)
-scan-only	0x005335a5		leave	internal label of 0x00533515: jumped only from it and inside its own run
+scan-only	0x005335a5		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x00533dfc		leave	internal label of 0x00533dc5: jumped only from it and inside its own run
 scan-only	0x00533e05		leave	inside 0x00533dda, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x00533e52		leave	inside 0x00533dda, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
@@ -1115,37 +1029,41 @@ scan-only	0x00533e55		leave	inside 0x00533dda, which is excluded (excluded in pr
 scan-only	0x00533e56		leave	inside 0x00533dda, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x00533fa4		leave	inside 0x00533dda, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x00534e28		leave	internal label of 0x00534de4: jumped only from it and inside its own run
+scan-only	0x00535041		leave	not an instruction boundary of 0x00534ffe's decoded body; the xref (dptr=2) is a data value
 scan-only	0x0053505f		leave	internal label of 0x00534ffe: jumped only from it and inside its own run
 scan-only	0x005350c7		leave	internal label of 0x00534ffe: jumped only from it, beyond its run but neither a Ghidra function nor 16-byte aligned
 scan-only	0x0053545f		leave	internal label of 0x0053541d: jumped only from it and inside its own run
+scan-only	0x00535649		leave	not an instruction boundary of 0x00535538's decoded body; the xref (dptr=1) is a data value
+scan-only	0x005356b1		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x0053641a		leave	internal label of 0x00536096: jumped only from it and inside its own run
-scan-only	0x00536469		leave	internal label of 0x0053644d: jumped only from it and inside its own run
+scan-only	0x00536469		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x00536881		leave	internal label of 0x00536823: jumped only from it and inside its own run
 scan-only	0x005368b5		leave	internal label of 0x00536823: jumped only from it and inside its own run
 scan-only	0x005368c1		leave	internal label of 0x00536823: jumped only from it and inside its own run
+scan-only	0x005368d5		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x005368e4		leave	internal label of 0x005368d6: jumped only from it and inside its own run
 scan-only	0x0053712f		leave	internal label of 0x005370bd: jumped only from it and inside its own run
-scan-only	0x0053744a		leave	internal label of 0x0053740d: jumped only from it and inside its own run
+scan-only	0x0053744a		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x005378b3		leave	code outside every ledger body with no ledger jump or edge (tail=1); unreferenced by GP4's analysed code
 scan-only	0x005378b4		leave	internal label of 0x0053783e: jumped only from it and inside its own run
 scan-only	0x00538105		leave	internal label of 0x00538019: jumped only from it and inside its own run
-scan-only	0x00538111		leave	internal label of 0x00538019: jumped only from it and inside its own run
+scan-only	0x00538111		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x005381de		leave	inside 0x005380f6, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x0053831e		leave	internal label of 0x00538282: jumped only from it and inside its own run
-scan-only	0x0053832a		leave	internal label of 0x00538282: jumped only from it and inside its own run
+scan-only	0x0053832a		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x0053843e		leave	internal label of 0x0053832b: jumped only from it, beyond its run but neither a Ghidra function nor 16-byte aligned
-scan-only	0x0053843f		leave	internal label of 0x0053832b: jumped only from it, beyond its run but neither a Ghidra function nor 16-byte aligned
+scan-only	0x0053843f		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x0053844c		leave	inside 0x00538421, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x00538495		leave	inside 0x00538421, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x005384a0		leave	inside 0x00538421, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x00538550		leave	inside 0x00538421, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x0053855d		leave	inside 0x00538421, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
-scan-only	0x0053856b		leave	inside 0x00538540, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
-scan-only	0x005385b2		leave	inside 0x00538540, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
-scan-only	0x005385b4		leave	inside 0x00538540, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
-scan-only	0x005385d3		leave	inside 0x00538540, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
-scan-only	0x005385d8		leave	inside 0x00538540, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
-scan-only	0x005385de		leave	inside 0x00538540, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
+scan-only	0x0053856b		leave	not an instruction boundary of 0x0053855e's decoded body; the xref (tail=1) is a data value
+scan-only	0x005385b2		leave	not an instruction boundary of 0x0053859e's decoded body; the xref (tail=1) is a data value
+scan-only	0x005385b4		leave	internal label of 0x0053859e: jumped only from it and inside its own run
+scan-only	0x005385d3		leave	internal label of 0x0053859e: jumped only from it and inside its own run
+scan-only	0x005385d8		leave	internal label of 0x0053859e: jumped only from it and inside its own run
+scan-only	0x005385de		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x005387a7		leave	internal label of 0x00538786: jumped only from it and inside its own run
 scan-only	0x005387b3		leave	internal label of 0x00538786: jumped only from it and inside its own run
 scan-only	0x005387c1		leave	inside 0x00538799, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
@@ -1157,8 +1075,8 @@ scan-only	0x00538a60		leave	inside 0x005389f3, which is excluded (excluded in pr
 scan-only	0x00538a74		leave	inside 0x005389f3, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x00538a76		leave	inside 0x005389f3, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x00538a78		leave	inside 0x005389f3, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
-scan-only	0x00538abb		leave	inside 0x00538a4a, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
-scan-only	0x00538ac4		leave	inside 0x00538a4a, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
+scan-only	0x00538abb		leave	not an instruction boundary of 0x00538a96's decoded body; the xref (tail=1) is a data value
+scan-only	0x00538ac4		leave	not an instruction boundary of 0x00538a96's decoded body; the xref (tail=1) is a data value
 scan-only	0x00538d5a		leave	internal label of 0x00538c2b: jumped only from it and inside its own run
 scan-only	0x005393c1		leave	internal label of 0x005392f2: jumped only from it and inside its own run
 scan-only	0x00539436		leave	internal label of 0x005393c7: jumped only from it and inside its own run
@@ -1174,31 +1092,37 @@ scan-only	0x0053966e		leave	inside 0x0053963e, which is excluded (excluded in pr
 scan-only	0x005396ac		leave	inside 0x0053963e, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x005398fb		leave	internal label of 0x005398c4: jumped only from it and inside its own run
 scan-only	0x00539914		leave	internal label of 0x005398c4: jumped only from it and inside its own run
+scan-only	0x00539942		leave	internal label of 0x005398c4: jumped only from it and inside its own run
 scan-only	0x00539969		leave	code outside every ledger body with no ledger jump or edge (tail=1); unreferenced by GP4's analysed code
 scan-only	0x0053996f		leave	code outside every ledger body with no ledger jump or edge (tail=1); unreferenced by GP4's analysed code
 scan-only	0x00539989		leave	jump-table case of 0x00539944 (case bodies belong to the switch's function)
 scan-only	0x0053999a		leave	code outside every ledger body with no ledger jump or edge (tail=1); unreferenced by GP4's analysed code
+scan-only	0x005399a9		leave	internal label of 0x00539944: jumped only from it and inside its own run
 scan-only	0x005399ac		leave	internal label of 0x005399ab: jumped only from it and inside its own run
 scan-only	0x005399f1		leave	jump-table case of 0x005399ab (case bodies belong to the switch's function)
 scan-only	0x00539a21		leave	not an instruction boundary of 0x00539a13's decoded body; the xref (tail=1) is a data value
 scan-only	0x00539a61		leave	internal label of 0x00539a13: jumped only from it and inside its own run
+scan-only	0x00539a8f		leave	internal label of 0x00539a13: jumped only from it and inside its own run
 scan-only	0x00539a9e		leave	not an instruction boundary of 0x00539a91's decoded body; the xref (tail=1) is a data value
+scan-only	0x00539ab9		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x00539abd		leave	internal label of 0x00539aba: jumped only from it and inside its own run
 scan-only	0x00539abf		leave	internal label of 0x00539aba: jumped only from it and inside its own run
 scan-only	0x00539ac6		leave	internal label of 0x00539aba: jumped only from it and inside its own run
-scan-only	0x00539ae7		leave	not an instruction boundary of 0x00539acf's decoded body; the xref (tail=1) is a data value
-scan-only	0x00539af9		leave	not an instruction boundary of 0x00539acf's decoded body; the xref (tail=1) is a data value
+scan-only	0x00539acf		leave	internal label of 0x00539aba: jumped only from it and inside its own run
+scan-only	0x00539ae7		leave	not an instruction boundary of 0x00539aba's decoded body; the xref (tail=1) is a data value
+scan-only	0x00539af9		leave	not an instruction boundary of 0x00539aba's decoded body; the xref (tail=1) is a data value
+scan-only	0x00539b07		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x00539ec8		leave	internal label of 0x00539d99: jumped only from it and inside its own run
 scan-only	0x00539eca		leave	jump-table case of 0x00539d99 (case bodies belong to the switch's function)
 scan-only	0x0053c5fe		leave	internal label of 0x0053c500: jumped only from it and inside its own run
-scan-only	0x0053c5ff		leave	internal label of 0x0053c500: jumped only from it and inside its own run
+scan-only	0x0053c5ff		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x0053cbfb		leave	internal label of 0x0053cb67: jumped only from it and inside its own run
 scan-only	0x0053cc0f		leave	internal label of 0x0053cb67: jumped only from it and inside its own run
 scan-only	0x0053cc10		leave	inside 0x0053cb93, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x0053cc5d		leave	inside 0x0053cbe8, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x0053cc7b		leave	inside 0x0053cbe8, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x0053cca9		leave	inside 0x0053cbe8, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
-scan-only	0x0053ccb7		leave	inside 0x0053cc3a, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
+scan-only	0x0053ccb7		leave	inside 0x0053cbe8, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x0053ccbd		leave	inside 0x0053cbe8, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x0053cd02		leave	internal label of 0x0053ccc7: jumped only from it and inside its own run
 scan-only	0x0053cd0b		leave	inside 0x0053cc96, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
@@ -1213,25 +1137,34 @@ scan-only	0x0053da65		leave	jump-table case of 0x0053d9a6 (case bodies belong to
 scan-only	0x0053da6e		leave	jump-table case of 0x0053d9a6 (case bodies belong to the switch's function)
 scan-only	0x0053da77		leave	jump-table case of 0x0053d9a6 (case bodies belong to the switch's function)
 scan-only	0x0053da79		leave	code outside every ledger body with no ledger jump or edge (imm=1); unreferenced by GP4's analysed code
-scan-only	0x0053da95		leave	internal label of 0x0053d9a6: jumped only from it and inside its own run
+scan-only	0x0053da95		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x0053daf4		leave	not an instruction boundary of 0x0053daae's decoded body; the xref (tail=1) is a data value
+scan-only	0x0053db09		leave	internal label of 0x0053daae: jumped only from it and inside its own run
+scan-only	0x0053db4a		leave	internal label of 0x0053daae: jumped only from it and inside its own run
+scan-only	0x0053db51		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x0053dc10		leave	jump-table case of 0x0053dbbc (case bodies belong to the switch's function)
 scan-only	0x0053dc1c		leave	jump-table case of 0x0053dbbc (case bodies belong to the switch's function)
 scan-only	0x0053dc1e		leave	jump-table case of 0x0053dbbc (case bodies belong to the switch's function)
 scan-only	0x0053dc20		leave	jump-table case of 0x0053dbbc (case bodies belong to the switch's function)
 scan-only	0x0053dc22		leave	code outside every ledger body with no ledger jump or edge (imm=1); unreferenced by GP4's analysed code
 scan-only	0x0053dc4c		leave	internal label of 0x0053dbbc: jumped only from it and inside its own run
+scan-only	0x0053dc52		leave	internal label of 0x0053dbbc: jumped only from it and inside its own run
 scan-only	0x0053dd16		leave	internal label of 0x0053dca6: jumped only from it and inside its own run
-scan-only	0x0053dd22		leave	internal label of 0x0053dca6: jumped only from it and inside its own run
+scan-only	0x0053dd22		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x0053dd2b		leave	inside 0x0053dd02, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x0053ddb1		leave	inside 0x0053dd02, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
-scan-only	0x0053df23		leave	internal label of 0x0053dea1: jumped only from it and inside its own run
+scan-only	0x0053dde9		leave	internal label of 0x0053ddbb: jumped only from it and inside its own run
+scan-only	0x0053de68		leave	internal label of 0x0053ddbb: jumped only from it and inside its own run
+scan-only	0x0053dea1		leave	internal label of 0x0053de6f: jumped only from it and inside its own run
+scan-only	0x0053df23		leave	internal label of 0x0053de6f: jumped only from it and inside its own run
+scan-only	0x0053df34		leave	internal label of 0x0053de6f: jumped only from it and inside its own run
 scan-only	0x0053df76		leave	not an instruction boundary of 0x0053df39's decoded body; the xref (tail=1) is a data value
 scan-only	0x0053df7b		leave	not an instruction boundary of 0x0053df39's decoded body; the xref (tail=1) is a data value
 scan-only	0x0053df84		leave	not an instruction boundary of 0x0053df39's decoded body; the xref (tail=1) is a data value
 scan-only	0x0053df8d		leave	internal label of 0x0053df39: jumped only from it and inside its own run
 scan-only	0x0053df97		leave	code outside every ledger body with no ledger jump or edge (tail=1); unreferenced by GP4's analysed code
 scan-only	0x0053dfba		leave	jump-table case of 0x0053df39 (case bodies belong to the switch's function)
+scan-only	0x0053dfe7		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x0053e02d		leave	code outside every ledger body with no ledger jump or edge (tail=1); unreferenced by GP4's analysed code
 scan-only	0x0053e032		leave	code outside every ledger body with no ledger jump or edge (tail=1); unreferenced by GP4's analysed code
 scan-only	0x0053e03a		leave	code outside every ledger body with no ledger jump or edge (tail=1); unreferenced by GP4's analysed code
@@ -1246,8 +1179,8 @@ scan-only	0x0053f141		leave	jump-table case of 0x0053f0d6 (case bodies belong to
 scan-only	0x0053f148		leave	jump-table case of 0x0053f0d6 (case bodies belong to the switch's function)
 scan-only	0x0053f14f		leave	jump-table case of 0x0053f0d6 (case bodies belong to the switch's function)
 scan-only	0x0053f156		leave	internal label of 0x0053f0d6: jumped only from it and inside its own run
-scan-only	0x0053f15b		leave	internal label of 0x0053f0d6: jumped only from it and inside its own run
-scan-only	0x0053f20a		leave	internal label of 0x0053f178: jumped only from it and inside its own run
+scan-only	0x0053f15b		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
+scan-only	0x0053f20a		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x0053f264		leave	jump-table case of 0x0053f20b (case bodies belong to the switch's function)
 scan-only	0x0053f2f0		leave	jump-table case of 0x0053f265 (case bodies belong to the switch's function)
 scan-only	0x0053f925		leave	internal label of 0x0053f861: jumped only from it and inside its own run
@@ -1255,14 +1188,15 @@ scan-only	0x0053f940		leave	internal label of 0x0053f861: jumped only from it an
 scan-only	0x0053fa13		leave	internal label of 0x0053f861: jumped only from it and inside its own run
 scan-only	0x0053fa21		leave	internal label of 0x0053f861: jumped only from it and inside its own run
 scan-only	0x0053fb78		leave	internal label of 0x0053fa27: jumped only from it and inside its own run
-scan-only	0x0053fcde		leave	internal label of 0x0053fc08: jumped only from it and inside its own run
+scan-only	0x0053fcde		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x0053fd5b		leave	internal label of 0x0053fcdf: jumped only from it and inside its own run
 scan-only	0x0053fd5d		leave	jump-table case of 0x0053fcdf (case bodies belong to the switch's function)
-scan-only	0x0053fd62		leave	internal label of 0x0053fcdf: jumped only from it and inside its own run
+scan-only	0x0053fd62		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x0053ffb7		leave	not an instruction boundary of 0x0053fecf's decoded body; the xref (dptr=1) is a data value
 scan-only	0x0053ffb9		leave	jump-table case of 0x0053fecf (case bodies belong to the switch's function)
 scan-only	0x0053fff0		leave	jump-table case of 0x0053fecf (case bodies belong to the switch's function)
 scan-only	0x0053ffff		leave	jump-table case of 0x0053fecf (case bodies belong to the switch's function)
+scan-only	0x00540001		leave	not an instruction boundary of 0x0053fecf's decoded body; the xref (dptr=1) is a data value
 scan-only	0x0054000e		leave	jump-table case of 0x0053fecf (case bodies belong to the switch's function)
 scan-only	0x00540010		leave	not an instruction boundary of 0x0053fecf's decoded body; the xref (dptr=2) is a data value
 scan-only	0x00540013		leave	jump-table case of 0x0053fecf (case bodies belong to the switch's function)
@@ -1284,8 +1218,8 @@ scan-only	0x00540461		leave	inside 0x00540433, which is excluded (excluded in pr
 scan-only	0x0054052d		leave	inside 0x00540433, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x00540734		leave	internal label of 0x00540711: jumped only from it and inside its own run
 scan-only	0x00540740		leave	internal label of 0x00540711: jumped only from it and inside its own run
-scan-only	0x005407f6		leave	internal label of 0x00540711: jumped only from it and inside its own run
-scan-only	0x00540882		leave	internal label of 0x00540845: jumped only from it, beyond its run but neither a Ghidra function nor 16-byte aligned
+scan-only	0x005407f6		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
+scan-only	0x00540882		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x00540aa8		leave	internal label of 0x0054098f: jumped only from it and inside its own run
 scan-only	0x00540ca2		leave	inside 0x00540cc0, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x00540f51		leave	internal label of 0x00540e8d: jumped only from it and inside its own run
@@ -1300,34 +1234,40 @@ scan-only	0x005411a1		leave	internal label of 0x005410a7: jumped only from it an
 scan-only	0x0054134f		leave	jump-table case of 0x005411b3 (case bodies belong to the switch's function)
 scan-only	0x00541359		leave	jump-table case of 0x005411b3 (case bodies belong to the switch's function)
 scan-only	0x00541371		leave	internal label of 0x005411b3: jumped only from it and inside its own run
-scan-only	0x005418dc		leave	internal label of 0x005418cd: jumped only from it and inside its own run
+scan-only	0x005418dc		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x0054209d		leave	jump-table case of 0x00541fc0 (case bodies belong to the switch's function)
 scan-only	0x005420a7		leave	jump-table case of 0x00541fc0 (case bodies belong to the switch's function)
 scan-only	0x00542131		leave	inside 0x005420c3, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x00542147		leave	internal label of 0x005420a8: jumped only from it and inside its own run
 scan-only	0x005421df		leave	internal label of 0x0054214d: jumped only from it and inside its own run
+scan-only	0x0054414d		leave	not an instruction boundary of 0x00544144's decoded body; the xref (dptr=3) is a data value
+scan-only	0x00544345		leave	not an instruction boundary of 0x005442e1's decoded body; the xref (dptr=5) is a data value
 scan-only	0x0054443a		leave	internal label of 0x005443a1: jumped only from it and inside its own run
 scan-only	0x0054444b		leave	internal label of 0x00544446: jumped only from it and inside its own run
+scan-only	0x00544547		leave	not an instruction boundary of 0x00544514's decoded body; the xref (dptr=1) is a data value
 scan-only	0x0054494e		leave	internal label of 0x00544911: jumped only from it and inside its own run
 scan-only	0x0054498d		leave	internal label of 0x00544911: jumped only from it and inside its own run
-scan-only	0x00544ea7		leave	internal label of 0x00544cdb: jumped only from it, beyond its run but neither a Ghidra function nor 16-byte aligned
+scan-only	0x00544ea7		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x00544fdd		leave	internal label of 0x00544fa6: jumped only from it and inside its own run
-scan-only	0x005450f3		leave	internal label of 0x00544fa6: jumped only from it and inside its own run
+scan-only	0x00545055		leave	not an instruction boundary of 0x00544fa6's decoded body; the xref (dptr=1) is a data value
+scan-only	0x005450f3		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x0054524f		leave	not an instruction boundary of 0x005451f4's decoded body; the xref (dptr=3) is a data value
-scan-only	0x0054546e		leave	internal label of 0x005451f4: jumped only from it, beyond its run but neither a Ghidra function nor 16-byte aligned
+scan-only	0x00545349		leave	not an instruction boundary of 0x00545345's decoded body; the xref (dptr=1) is a data value
+scan-only	0x0054534f		leave	not an instruction boundary of 0x00545345's decoded body; the xref (dptr=2) is a data value
+scan-only	0x0054546e		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x0054554f		leave	not an instruction boundary of 0x0054546f's decoded body; the xref (dptr=1) is a data value
-scan-only	0x00545570		leave	internal label of 0x0054546f: jumped only from it and inside its own run
+scan-only	0x00545570		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x00545c07		leave	internal label of 0x00545bbf: jumped only from it and inside its own run
 scan-only	0x00546028		leave	internal label of 0x00545fa5: jumped only from it and inside its own run
 scan-only	0x00546034		leave	internal label of 0x00545fa5: jumped only from it and inside its own run
 scan-only	0x00546095		leave	inside 0x00546004, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 ghidra-only	0x00546157		leave	internal label of 0x00546154: jumped only from it and inside its own run
 scan-only	0x0054684c		leave	internal label of 0x005467ee: jumped only from it and inside its own run
-scan-only	0x0054684e		leave	internal label of 0x005467ee: jumped only from it and inside its own run
+scan-only	0x0054684e		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x005468b8		leave	inside 0x00546838, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x005468ba		leave	inside 0x00546838, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x00546910		leave	internal label of 0x005468bb: jumped only from it and inside its own run
-scan-only	0x00546912		leave	internal label of 0x005468bb: jumped only from it and inside its own run
+scan-only	0x00546912		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x00546a4d		leave	inside 0x0054689c, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x00546a72		leave	inside 0x0054689c, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x00546ae0		leave	internal label of 0x00546a8c: jumped only from it and inside its own run
@@ -1368,18 +1308,18 @@ scan-only	0x0054837c		leave	jump-table case of 0x0054830d (case bodies belong to
 scan-only	0x00548aa8		leave	jump-table case of 0x00548a22 (case bodies belong to the switch's function)
 scan-only	0x00548ab2		leave	jump-table case of 0x00548a22 (case bodies belong to the switch's function)
 scan-only	0x00548ab8		leave	jump-table case of 0x00548a22 (case bodies belong to the switch's function)
-scan-only	0x00548cd6		leave	internal label of 0x00548c57: jumped only from it and inside its own run
-scan-only	0x005497e0		leave	internal label of 0x005497af: jumped only from it and inside its own run
+scan-only	0x00548cd6		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
+scan-only	0x005497e0		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x00549e2a		leave	internal label of 0x00549db9: jumped only from it and inside its own run
 scan-only	0x00549e41		leave	inside 0x00549dcc, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x00549f27		leave	internal label of 0x00549f22: jumped only from it and inside its own run
 scan-only	0x0054a031		leave	internal label of 0x00549f22: jumped only from it and inside its own run
 scan-only	0x0054a04f		leave	internal label of 0x00549f22: jumped only from it and inside its own run
-scan-only	0x0054a056		leave	internal label of 0x00549f22: jumped only from it and inside its own run
+scan-only	0x0054a056		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x0054a456		leave	internal label of 0x0054a3d3: jumped only from it and inside its own run
 scan-only	0x0054a45c		leave	inside 0x0054a42d, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x0054a461		leave	inside 0x0054a42d, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
-scan-only	0x0054a47c		leave	internal label of 0x0054a3d3: jumped only from it and inside its own run
+scan-only	0x0054a47c		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x0054a49f		leave	inside 0x0054a42d, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x0054a4a4		leave	code outside every ledger body with no ledger jump or edge (tail=1); unreferenced by GP4's analysed code
 scan-only	0x0054a4c7		leave	inside 0x0054a42d, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
@@ -1391,9 +1331,9 @@ ghidra-only	0x0054c565		leave	internal label of 0x0054c562: jumped only from it 
 scan-only	0x0054c7f7		leave	internal label of 0x0054c746: jumped only from it and inside its own run
 scan-only	0x0054c7fb		leave	inside 0x0054c77e, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x0054c801		leave	internal label of 0x0054c746: jumped only from it and inside its own run
-scan-only	0x0054c814		leave	internal label of 0x0054c746: jumped only from it and inside its own run
+scan-only	0x0054c814		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x0054cbb3		leave	internal label of 0x0054cb7e: jumped only from it and inside its own run
-scan-only	0x0054cbc9		leave	internal label of 0x0054cb7e: jumped only from it and inside its own run
+scan-only	0x0054cbc9		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x0054cbf4		leave	internal label of 0x0054cbd1: jumped only from it and inside its own run
 scan-only	0x0054cc00		leave	internal label of 0x0054cbd1: jumped only from it and inside its own run
 scan-only	0x0054cc09		leave	inside 0x0054cb90, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
@@ -1401,13 +1341,13 @@ scan-only	0x0054cc0b		leave	inside 0x0054cb90, which is excluded (excluded in pr
 scan-only	0x0054cc56		leave	inside 0x0054cbdd, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x0054cc58		leave	inside 0x0054cbdd, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x0054d36f		leave	inside 0x0054d35d, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
-scan-only	0x0054d391		leave	inside 0x0054d37f, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
-scan-only	0x0054d3d0		leave	inside 0x0054d35f, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
-scan-only	0x0054d3f2		leave	inside 0x0054d381, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
-scan-only	0x0054d439		leave	inside 0x0054d35f, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
-scan-only	0x0054d445		leave	inside 0x0054d35f, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
-scan-only	0x0054d461		leave	inside 0x0054d381, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
-scan-only	0x0054d491		leave	inside 0x0054d35f, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
+scan-only	0x0054d391		leave	code outside every ledger body with no ledger jump or edge (tail=1); unreferenced by GP4's analysed code
+scan-only	0x0054d3d0		leave	code outside every ledger body with no ledger jump or edge (tail=1); unreferenced by GP4's analysed code
+scan-only	0x0054d3f2		leave	code outside every ledger body with no ledger jump or edge (tail=1); unreferenced by GP4's analysed code
+scan-only	0x0054d439		leave	inside 0x0054d421, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
+scan-only	0x0054d445		leave	inside 0x0054d421, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
+scan-only	0x0054d461		leave	inside 0x0054d421, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
+scan-only	0x0054d491		leave	inside 0x0054d421, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x0054d7c4		leave	inside 0x0054d7ac, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x0054d829		leave	inside 0x0054d7ac, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x0054d82c		leave	inside 0x0054d7ac, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
@@ -1415,7 +1355,7 @@ scan-only	0x0054d852		leave	inside 0x0054d7dc, which is excluded (excluded in pr
 scan-only	0x0054d85d		leave	inside 0x0054d7dc, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x0054e01c		leave	inside 0x0054e004, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x0054e01d		leave	internal label of 0x0054defe: jumped only from it, beyond its run but neither a Ghidra function nor 16-byte aligned
-scan-only	0x0054e044		leave	internal label of 0x0054e020: jumped only from it and inside its own run
+scan-only	0x0054e044		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x0054e079		leave	inside 0x0054e004, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x0054e171		leave	internal label of 0x0054e13f: jumped only from it and inside its own run
 scan-only	0x0054e17d		leave	internal label of 0x0054e13f: jumped only from it and inside its own run
@@ -1430,7 +1370,7 @@ scan-only	0x0054e2ee		leave	inside 0x0054e270, which is excluded (excluded in pr
 scan-only	0x0054e2f0		leave	inside 0x0054e270, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x0054e2f5		leave	inside 0x0054e270, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x0054e607		leave	internal label of 0x0054e59e: jumped only from it and inside its own run
-scan-only	0x0054e614		leave	internal label of 0x0054e59e: jumped only from it and inside its own run
+scan-only	0x0054e614		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x0054e618		leave	inside 0x0054e5a9, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x0054e7e5		leave	internal label of 0x0054e757: jumped only from it and inside its own run
 scan-only	0x0054e812		leave	internal label of 0x0054e757: jumped only from it and inside its own run
@@ -1442,7 +1382,7 @@ scan-only	0x0054f4ef		leave	internal label of 0x0054f3d7: jumped only from it an
 scan-only	0x0054f5d7		leave	code outside every ledger body with no ledger jump or edge (tail=1); unreferenced by GP4's analysed code
 scan-only	0x0054f5e3		leave	internal label of 0x0054f570: jumped only from it and inside its own run
 scan-only	0x0054f87e		leave	internal label of 0x0054f784: jumped only from it and inside its own run
-scan-only	0x0054f888		leave	internal label of 0x0054f784: jumped only from it and inside its own run
+scan-only	0x0054f888		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x0054fbf5		leave	internal label of 0x0054fb87: jumped only from it and inside its own run
 scan-only	0x0054fc0f		leave	inside 0x0054fb9a, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x0054fc5d		leave	inside 0x0054fb9a, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
@@ -1457,17 +1397,17 @@ scan-only	0x0054fdcb		leave	inside 0x0054fda2, which is excluded (excluded in pr
 scan-only	0x0054fe14		leave	inside 0x0054fda2, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x0054fe26		leave	inside 0x0054fda2, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x00552cd8		leave	not an instruction boundary of 0x00552cd0's decoded body; the xref (tail=1) is a data value
-scan-only	0x00552e4e		leave	internal label of 0x00552d1e: jumped only from it and inside its own run
+scan-only	0x00552e4e		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x00552f30		leave	not an instruction boundary of 0x00552e4f's decoded body; the xref (tail=1) is a data value
-scan-only	0x00552f7e		leave	internal label of 0x00552e4f: jumped only from it and inside its own run
-scan-only	0x00553064		leave	internal label of 0x00552f7f: jumped only from it and inside its own run
-scan-only	0x00553782		leave	internal label of 0x00553065: jumped only from it and inside its own run
+scan-only	0x00552f7e		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
+scan-only	0x00553064		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
+scan-only	0x00553782		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x00555f08		leave	internal label of 0x00555ea4: jumped only from it and inside its own run
 ghidra-only	0x0055649a		leave	internal label of 0x00556457: jumped only from it and inside its own run
 scan-only	0x005564b5		leave	internal label of 0x00556457: jumped only from it and inside its own run
 scan-only	0x005564bf		leave	internal label of 0x00556457: jumped only from it and inside its own run
 scan-only	0x00556cef		leave	jump-table case label outside any decoded body (case bodies belong to the switch's function)
-scan-only	0x005584dd		leave	internal label of 0x005584b4: jumped only from it and inside its own run
+scan-only	0x005584dd		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x0056096a		leave	inside library/CRT code (R4, container kind lib?), excluded wholesale
 scan-only	0x00564379		leave	inside library/CRT code (R4, container kind lib?), excluded wholesale
 scan-only	0x00564387		leave	inside library/CRT code (R4, container kind lib?), excluded wholesale
@@ -1514,6 +1454,7 @@ scan-only	0x005b0037		leave	internal label of 0x005affd0: jumped only from it an
 scan-only	0x005b003a		leave	internal label of 0x005affd0: jumped only from it and inside its own run
 scan-only	0x005b004e		leave	internal label of 0x005affd0: jumped only from it and inside its own run
 scan-only	0x005b004f		leave	internal label of 0x005affd0: jumped only from it and inside its own run
+scan-only	0x005b0058		leave	not an instruction boundary of 0x005affd0's decoded body; the xref (dptr=2) is a data value
 scan-only	0x005b005a		leave	internal label of 0x005affd0: jumped only from it and inside its own run
 scan-only	0x005b0078		leave	internal label of 0x005affd0: jumped only from it and inside its own run
 scan-only	0x005b00ff		leave	internal label of 0x005affd0: jumped only from it and inside its own run
@@ -1540,8 +1481,11 @@ scan-only	0x005bffa6		leave	internal label of 0x005bff30: jumped only from it an
 scan-only	0x005c0004		leave	internal label of 0x005bff30: jumped only from it and inside its own run
 scan-only	0x005c000e		leave	inside 0x005c001c, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x005c0059		leave	internal label of 0x005c0050: jumped only from it and inside its own run
-scan-only	0x005c2914		leave	inside 0x005c2959, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
+scan-only	0x005c005a		leave	not an instruction boundary of 0x005c0050's decoded body; the xref (dptr=2) is a data value
+scan-only	0x005c005b		leave	not an instruction boundary of 0x005c0050's decoded body; the xref (dptr=3) is a data value
+scan-only	0x005c2914		leave	inside 0x005c2959, which is excluded (excluded in progress/ledger.txt (reason not exported); lapto); not reconstructed
 scan-only	0x005c2921		leave	internal label of 0x005c2910: jumped only from it and inside its own run
+scan-only	0x005c3130		leave	not an instruction boundary of 0x005c2b80's decoded body; the xref (dptr=1) is a data value
 scan-only	0x005c33a0		leave	jump-table case of 0x005c2b80 (case bodies belong to the switch's function)
 scan-only	0x005c33b2		leave	jump-table case of 0x005c2b80 (case bodies belong to the switch's function)
 scan-only	0x005c33bc		leave	internal label of 0x005c2b80: jumped only from it and inside its own run
@@ -1549,7 +1493,10 @@ scan-only	0x005c33c2		leave	internal label of 0x005c2b80: jumped only from it an
 scan-only	0x005c33d4		leave	internal label of 0x005c2b80: jumped only from it and inside its own run
 scan-only	0x005c5345		leave	internal label of 0x005c5150: jumped only from it and inside its own run
 scan-only	0x005c6f3c		leave	internal label of 0x005c6ea0: jumped only from it and inside its own run
+scan-only	0x005c706d		leave	not an instruction boundary of 0x005c7010's decoded body; the xref (dptr=1) is a data value
+scan-only	0x005c7365		leave	not an instruction boundary of 0x005c7350's decoded body; the xref (dptr=3) is a data value
 scan-only	0x005c736e		leave	internal label of 0x005c7350: jumped only from it and inside its own run
+scan-only	0x005c736f		leave	not an instruction boundary of 0x005c7350's decoded body; the xref (dptr=1) is a data value
 scan-only	0x005c7372		leave	internal label of 0x005c7350: jumped only from it and inside its own run
 scan-only	0x005cd0c2		leave	jump-table case of 0x005cd090 (case bodies belong to the switch's function)
 scan-only	0x005cd0d3		leave	jump-table case of 0x005cd090 (case bodies belong to the switch's function)
@@ -1577,7 +1524,7 @@ scan-only	0x005d8735		leave	internal label of 0x005d8720: jumped only from it an
 scan-only	0x005d8787		leave	inside 0x005d871c, which is excluded (excluded in progress/ledger.txt (reason not exported)); not reconstructed
 scan-only	0x005daa61		leave	inside library/CRT code (R6, container kind game), excluded wholesale
 scan-only	0x005daab0		leave	inside library/CRT code (R6, container kind game), excluded wholesale
-missing	0x005dab74		leave	inside library/CRT code (R6, container kind game), excluded wholesale
+missing	0x005dab74		leave	inside library/CRT code (R6, container kind compiler), excluded wholesale
 scan-only	0x005db51c		leave	inside library/CRT code (R6), excluded wholesale
 scan-only	0x005db540		leave	inside library/CRT code (R6), excluded wholesale
 scan-only	0x005db57c		leave	inside library/CRT code (R6, container kind game), excluded wholesale
@@ -2011,7 +1958,6 @@ ledger-only	0x0047f40b		leave	already excluded (game)
 ledger-only	0x00480fa5		leave	already excluded (game)
 ledger-only	0x0048171a		leave	already excluded (game)
 ledger-only	0x00481925		leave	already excluded (game)
-ledger-only	0x0048201a		leave	already excluded (game)
 ledger-only	0x004820a4		leave	already excluded (game)
 ledger-only	0x00482569		leave	already excluded (game)
 ledger-only	0x004829e9		leave	already excluded (game)
@@ -2063,7 +2009,6 @@ ledger-only	0x0049eea3		leave	already excluded (game)
 ledger-only	0x0049efe3		leave	already excluded (game)
 ledger-only	0x0049f398		leave	already excluded (compiler)
 ledger-only	0x0049fe07		leave	already excluded (game)
-ledger-only	0x004a14a3		leave	already excluded (game)
 ledger-only	0x004a19c6		leave	already excluded (game)
 ledger-only	0x004a48f6		leave	already excluded (compiler)
 ledger-only	0x004a4b42		leave	already excluded (game)
@@ -2112,8 +2057,6 @@ ledger-only	0x004b50a7		leave	already excluded (game)
 ledger-only	0x004b76a6		leave	already excluded (game)
 ledger-only	0x004b8e81		leave	already excluded (game)
 ledger-only	0x004bce84		leave	already excluded (game)
-ledger-only	0x004bd11a		leave	already excluded (game)
-ledger-only	0x004bea02		leave	already excluded (game)
 ledger-only	0x004bff12		leave	already excluded (game)
 ledger-only	0x004c0585		leave	already excluded (game)
 ledger-only	0x004c2d49		leave	already excluded (game)
@@ -2218,12 +2161,7 @@ ledger-only	0x004ef787		leave	already excluded (game)
 ledger-only	0x004f2ac9		leave	already excluded (game)
 ledger-only	0x004f2db6		leave	already excluded (compiler)
 ledger-only	0x004f338a		leave	already excluded (game)
-ledger-only	0x004f3fe8		leave	already excluded (game)
-ledger-only	0x004f45c5		leave	already excluded (game)
 ledger-only	0x004f4856		leave	already excluded (compiler)
-ledger-only	0x004f4aa6		leave	already excluded (game)
-ledger-only	0x004f4e19		leave	already excluded (game)
-ledger-only	0x004f55c8		leave	already excluded (game)
 ledger-only	0x004f6a06		leave	already excluded (game)
 ledger-only	0x004f6d87		leave	already excluded (game)
 ledger-only	0x004f73a7		leave	already excluded (game)
@@ -2471,7 +2409,6 @@ ledger-only	0x0052e05d		leave	already excluded (game)
 ledger-only	0x0052e272		leave	already excluded (game)
 ledger-only	0x0052e497		leave	kept as a computed-call target: no static xref in any source (no ledger jump; no ledger edge)
 ledger-only	0x0052eadf		leave	verified reconstruction; reached only through computed calls, tables or fall-through
-ledger-only	0x0052f269		leave	already excluded (game)
 ledger-only	0x0052f2df		leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x0052f310		leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x0052fb18		leave	kept as a computed-call target: no static xref in any source (no ledger jump; no ledger edge)
@@ -2517,7 +2454,6 @@ ledger-only	0x0053189b		leave	verified reconstruction; reached only through comp
 ledger-only	0x00531c21		leave	kept as a computed-call target: no static xref in any source (no ledger jump; no ledger edge)
 ledger-only	0x005327f7		leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x00532d67		leave	already excluded (game)
-ledger-only	0x00532e53		leave	already excluded (game)
 ledger-only	0x005335fd		leave	kept as a computed-call target: no static xref in any source (no ledger jump; no ledger edge)
 ledger-only	0x005336a6		leave	kept as a computed-call target: no static xref in any source (no ledger jump; no ledger edge)
 ledger-only	0x0053380c		leave	verified reconstruction; reached only through computed calls, tables or fall-through
@@ -2557,16 +2493,13 @@ ledger-only	0x00534fd7		leave	verified reconstruction; reached only through comp
 ledger-only	0x00534fe5		leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x005352d0		leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x0053535e		leave	verified reconstruction; reached only through computed calls, tables or fall-through
-ledger-only	0x005363d9		leave	already excluded (game)
 ledger-only	0x005368d6		leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x00536a24		leave	kept as a computed-call target: no static xref in any source (no ledger jump; no ledger edge)
 ledger-only	0x00537da3		leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x005380f6		leave	already excluded (game)
-ledger-only	0x00538540		leave	already excluded (game)
 ledger-only	0x00538786		leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x005388dc		leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x005389f3		leave	already excluded (game)
-ledger-only	0x00538a4a		leave	already excluded (game)
 ledger-only	0x00538c42		leave	already excluded (game)
 ledger-only	0x00538e52		leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x00538ee5		leave	verified reconstruction; reached only through computed calls, tables or fall-through
@@ -2630,7 +2563,6 @@ ledger-only	0x0053c2f2		leave	kept as a computed-call target: no static xref in 
 ledger-only	0x0053c887		leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x0053cb93		leave	already excluded (game)
 ledger-only	0x0053cbe8		leave	already excluded (game)
-ledger-only	0x0053cc3a		leave	already excluded (game)
 ledger-only	0x0053cc96		leave	already excluded (game)
 ledger-only	0x0053ccee		leave	already excluded (game)
 ledger-only	0x0053ce27		leave	already excluded (game)
@@ -2687,7 +2619,6 @@ ledger-only	0x0053ef2c		leave	verified reconstruction; reached only through comp
 ledger-only	0x0053ef52		leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x0053f004		leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x0053f526		leave	verified reconstruction; reached only through computed calls, tables or fall-through
-ledger-only	0x0053f95c		leave	already excluded (game)
 ledger-only	0x00540297		leave	already excluded (game)
 ledger-only	0x005402f5		leave	already excluded (game)
 ledger-only	0x00540433		leave	already excluded (game)
@@ -2709,7 +2640,6 @@ ledger-only	0x005435c1		leave	verified reconstruction; reached only through comp
 ledger-only	0x005438b8		leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x00543a93		leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x0054476a		leave	kept as a computed-call target: no static xref in any source (no ledger jump; no ledger edge)
-ledger-only	0x00545473		leave	already excluded (game)
 ledger-only	0x00545f27		leave	already excluded (game)
 ledger-only	0x00545f7b		leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x00545f7d		leave	verified reconstruction; reached only through computed calls, tables or fall-through
@@ -2736,10 +2666,8 @@ ledger-only	0x005463a8		leave	verified reconstruction; reached only through comp
 ledger-only	0x005463ea		leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x00546838		leave	already excluded (game)
 ledger-only	0x0054689c		leave	already excluded (game)
-ledger-only	0x00546904		leave	already excluded (game)
 ledger-only	0x00546ad4		leave	already excluded (game)
 ledger-only	0x00546b76		leave	kept as a computed-call target: no static xref in any source (no ledger jump; no ledger edge)
-ledger-only	0x00546bed		leave	already excluded (game)
 ledger-only	0x00546df9		leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x00547b2e		leave	kept as a computed-call target: no static xref in any source (no ledger jump; no ledger edge)
 ledger-only	0x00547c14		leave	kept as a computed-call target: no static xref in any source (no ledger jump; no ledger edge)
@@ -2823,10 +2751,6 @@ ledger-only	0x0054d32e		leave	verified reconstruction; reached only through comp
 ledger-only	0x0054d334		leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x0054d341		leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x0054d35d		leave	already excluded (game)
-ledger-only	0x0054d35f		leave	already excluded (game)
-ledger-only	0x0054d37f		leave	already excluded (game)
-ledger-only	0x0054d381		leave	already excluded (game)
-ledger-only	0x0054d3f1		leave	already excluded (game)
 ledger-only	0x0054d495		leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x0054d4ee		leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x0054d537		leave	verified reconstruction; reached only through computed calls, tables or fall-through
@@ -3135,8 +3059,6 @@ ledger-only	0x005bfa84		leave	already excluded (game)
 ledger-only	0x005bfa8a		leave	already excluded (game)
 ledger-only	0x005bfb95		leave	already excluded (game)
 ledger-only	0x005c0042		leave	already excluded (game)
-ledger-only	0x005c0253		leave	already excluded (game)
-ledger-only	0x005c0326		leave	already excluded (game)
 ledger-only	0x005c0489		leave	already excluded (game)
 ledger-only	0x005c1224		leave	already excluded (game)
 ledger-only	0x005c12b9		leave	already excluded (compiler)
@@ -3376,7 +3298,7 @@ ledger-only	0x005e6ec8		leave	already excluded (game)
 ledger-only	0x005eb14b		leave	already excluded (game)
 ledger-only	0x005ec1ba		leave	already excluded (game)
 ledger-only	0x005ee87c		leave	already excluded (crt)
-ledger-only	0x005eebce		leave	already excluded (crt)
+ledger-only	0x005eebce		leave	already excluded (compiler)
 ledger-only	0x005ef81e		leave	already excluded (crt)
 upstream-only	0x00500044		leave	upstream excluded it; no source here sees a function (mid-instruction inside 0x00500040; no ledger jump; no ledger edge); on record in progress/ledger-upstream-d71cbd4.txt
 upstream-only	0x0050004c		leave	upstream excluded it; no source here sees a function (mid-instruction inside 0x00500040; no ledger jump; no ledger edge); on record in progress/ledger-upstream-d71cbd4.txt

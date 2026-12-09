@@ -30,6 +30,10 @@ static inline void finish(gp4::Regs* r, uint32_t cf) {
     r->eflags = (r->eflags & ~gp4::flags::CF) | cf;
 }
 
+static __declspec(noinline) void tail4302e7(gp4::Regs* r) { gp4::call_regs(0x004302e7, *r); }
+static __declspec(noinline) void tail430329(gp4::Regs* r) { gp4::call_regs(0x00430329, *r); }
+static __declspec(noinline) void tail430335(gp4::Regs* r) { gp4::call_regs(0x00430335, *r); }
+
 // FUNCTION: GP4 0x0042ff39
 // Overtaking decision for the car esi against the car ebx that 0x0042e783 (else 0x0042e8e6) picks
 // (edi = the car's track segment). Stores the pair gap word in [0x603e70], the speed-dependent
@@ -41,7 +45,7 @@ void __cdecl FUN_0042ff39(gp4::Regs* r) {
     if (carry(r)) {
         gp4::call_regs(0x0042e8e6, *r);
         if (carry(r)) {
-            finish(r, 0u);
+            tail430335(r);
             return;
         }
     }
@@ -238,33 +242,9 @@ void __cdecl FUN_0042ff39(gp4::Regs* r) {
     }
 
     if (next == kTail) {
-        // 0x4302e7
-        int16_t lane = wordAt(r->esi, 0xea);
-        if (lane < 0) {
-            lane = static_cast<int16_t>(-lane);
-        }
-        setLow16(r->edx, lane);
-        if (lane == 0x10) {
-            if ((byteAt(r->ebx, 0xcc) & 0x10u) != 0u) {
-                gp4::call_regs(0x0042e322, *r);
-                dwordAt(r->esi, 0x118) = 0u;
-                r->edx = 0x5000u;
-                gp4::call_regs(0x0042a0fb, *r);
-            }
-        } else {
-            gp4::call_regs(0x0042a354, *r);
-            if (!carry(r)) {
-                finish(r, gp4::flags::CF);
-                return;
-            }
-        }
+        tail4302e7(r);
+        return;
     }
-
-    // 0x430329
-    gp4::call_regs(0x0042ecbf, *r);
-    if (!carry(r)) {
-        gp4::call_regs(0x0042f05a, *r);
-    }
-    finish(r, 0u);
+    tail430329(r);
 }
 GP4_IMPL(0x0042ff39, FUN_0042ff39, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32, esi:rec[0x66fef0,0x41c,0..21], edi:rec[0x8943a0,0x160,0..25]) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pair_0042e8e6+cars_0066fef0+carea_0042f6ee+flags_00408f7b+cars_0042dd4b+state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+segw_0042b3fd+bounds_0042e330+clock_0066d814+chain_0042dc79+list_0042dfd2+walk_0042e06a+walk_0042e191+link_0042e5bf+carf_00410d04+lap_0043b482+state_00426091+gap_0042a533+state_0042da35+state_0042fa52+state_0066d8c0+state_0042eee3+state_0042ecbf+state_0042efee+state_004059ef+state_0042f3c7+list_0066fe3c+cursor_006043fc+order_0042e97e; maxinsn=4000000; cases=2500; wall=1800")
