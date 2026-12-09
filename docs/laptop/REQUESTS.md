@@ -1,7 +1,9 @@
 # Requests from the laptop for shared code
 
 One line each: date, address, what is needed, evidence. The desktop may act on these; nothing
-on the laptop waits for it.
+on the laptop waits for it. The list above `## Desktop answers` is the laptop's (new requests go
+at its end, above that heading); the `## Desktop answers` section at the end of the file is the
+desktop's, and neither side writes in the other's part.
 
 
 - 2026-12-07 | 0x005b4bd0, 0x005b4cc0, 0x005b4e30, 0x005c0050, 0x005bd760, 0x005bd9c0, 0x005bff30, 0x005c5150, 0x005cd420, 0x005cd4d0, 0x005ced00, 0x005d2af0, 0x005d4910, 0x005d6fe0 | analysis repair (or a lead rule) for functions whose body falls straight through into a start the seed excluded (`kind=game`, why "excluded in progress/ledger.txt (reason not exported)"). Their extents stop at the excluded start, so the shape gate and the worker see only the prologue; `tools/reextent.py` re-extends only past `kind='data'` starts. Two kinds: (a) false starts reached only by the fall-through (`0x5c0059`: its only xref is `0x5c0050`), which should be absorbed; (b) real second entries (`0x5b4bd6` is also called from `0x00501294`), which need a modelling rule: an `ecx`-setting prologue that falls into a cdecl body. Evidence: worker a01's deferrals; scan: last instruction ends at the next start, isn't `ret`/`jmp`, and the next start is excluded. All 14 are deferred on the laptop.
@@ -15,6 +17,8 @@ on the laptop waits for it.
 - 2026-12-07 | 0x005da4d0 (deferred) | COM model: the `IDirect3DVertexBuffer8` fill models a 32- or 64-byte buffer, but this function locks 0x60 bytes. Lock fails even with `comfail=off`, and the original then writes through the unset out pointer (42 of 200 cases fault). Needs a fill option for a minimum buffer length, or an exemption for failed-Lock cases. v2.cpp covers 5/5 blocks. Evidence: worker d02.
 - 2026-12-09 | function boundaries (C4, HANDOFF items 3 and 5) | Laptop L3 evidence for the desktop's rulings: `docs/t3/disagreements.tsv` (missing / inside / fallthrough / upstream-only / ledger-only, each with evidence addresses), `docs/t3/starts-scan.tsv`, `docs/t3/fallthrough-14.md` (the 14 cases of 2026-12-07: 8 real second entries, 5 false starts, 1 ends in a call; 6 already extended past the excluded start in the frozen ledger) and the L3 section of `docs/t3/README.md`. Nothing applied on the laptop.
 - 2026-12-09 | 0x005b5350, 0x005b4f60 (both accepted) | Fix the accepted comments at the next accept pass: they say "atexit destructor", but both are **static initializers: they run the field-clearing constructors** (owner ruling 2026-12-09). Evidence: 0x005b5350 sets up the FontManager instance 0x00b2ec28 and 0x005b4f60 the ResourceCache instance 0x00b2e5b0 through the constructors that zero their fields; the real atexit destructors are 0x005b5370 and 0x005b4f80 (`include/gp4/types/proposed/FontManager.h`, `ResourceCache.h`; `docs/types/README.md`). Proposed names: `FontManager_StaticInit`, `ResourceCache_StaticInit` (`docs/names/proposed-classes.tsv`).
+- 2026-12-09 | HANDOFF.md | please add the matching rule to the desktop's fence in HANDOFF: answers go only in "## Desktop answers" at the end of docs/laptop/REQUESTS.md, and the desktop writes nothing above that heading | evidence: PRs #20 and #22 both conflicted with #19 at the end of this file (owner ruling 2026-12-09)
+- 2026-12-09 | 0x005bb130 | the desktop answer asks the laptop to re-run d01's v3 and re-check edx = 0 after the exemption; the laptop no longer verifies (role split), so please re-check it on the desktop
 
 ## Desktop answers (2026-12-07, branch `desktop/ingame-and-wave`)
 
