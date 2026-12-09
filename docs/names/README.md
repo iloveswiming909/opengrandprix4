@@ -13,6 +13,10 @@ Confidence words:
   call target, or a constructor that stores the class's vtable.
 - **medium**: the evidence is indirect, such as a role read from the accepted description or a
   class name inferred.
+- **low** (session 10, owner answer 2026-12-09 (6)): a provisional, behaviour-based name with no
+  string or community source. AGENTS.md rule 8 accepts behaviour as evidence; the evidence column
+  says what the code does. Type headers keep their vtable-address struct names (`Class_005fa374`)
+  until a name reaches medium.
 - **existing**: the ledger already has a different name. It is listed for comparison and is
   never meant to override.
 - **agrees**: same as the ledger.
@@ -22,7 +26,7 @@ Confidence words:
 |---|---|---|---|
 | `proposed-gp4pp.tsv` | GP4PP `DWORD <name> = 0x...` declarations (a8ef59f), checked against the ledger's function starts and data references | 67 (30 functions, 37 globals) | 60 / 5 / 2 / 0 |
 | `proposed-r5.tsv` | the 8 laptop R5 names (`docs/laptop/names-r5.txt`), all already in the ledger as provisional | 8 | 6 / 2 / 0 / 0 |
-| `proposed-classes.tsv` | the R5 class headers in `include/gp4/types/proposed/` (constructors, destructors, vtable slots, static instances), from `classes.in.tsv` | 67 | 33 / 34 / 0 / 0 |
+| `proposed-classes.tsv` | the R5 class headers in `include/gp4/types/proposed/` (constructors, destructors, vtable slots, static instances), from `classes.in.tsv` | 74 | 33 / 34 / 0 / 0, plus 7 low class names (session 10) |
 | `proposed-strings.tsv` | GP4's own `Class::Method` debug strings (33 names) | 39 | 17 / 0 / 4 / 18 |
 
 Cross-checks: GP4PP's `CockpitLoadMesh` and the string `CGP4Cockpit::LoadMesh` name the same
@@ -45,6 +49,16 @@ VoiceSlotTable 0x005ac720, CAAudioDriverDX8EAX 0x005ac880, and its two unnamed b
 (vtable 0x005f9a40) and 0x005b2cb0 (0x005f9eb8), which get names when their classes do.
 A name in ledger form whose prefix is a class named in these files (`FontManager_StaticInit`) is
 shown as `FontManager::StaticInit` in `name`.
+
+**The inputs rule (owner answer 2026-12-09 (6), session 10).** Output files (`proposed-*.tsv`)
+are only generated. Every naming judgment (a name, its kind, evidence and confidence) lives only in a
+hand-kept input: `docs/names/classes.in.tsv` and `docs/laptop/names-r5.txt`. The other two outputs
+have no judgments of their own: they are derived mechanically from GP4PP and the ledger's strings.
+All four outputs must be rebuildable from the inputs alone. Checked in session 10: running the four
+generators below on `main` produced no diff. Adding the seven class names to `classes.in.tsv` changed
+only those seven rows of `proposed-classes.tsv`.
+
+Kinds: `function`, `global`, and `class` (session 10): a class name keyed by its vtable address.
 
 **Name files are only ever generated, never edited by hand** (owner answer 2026-12-09 (4), A3).
 Every tool writes through `tools/laptop_names_common.py`, which fills `ident` and applies the
