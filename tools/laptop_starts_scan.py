@@ -14,6 +14,9 @@ sources and the committed upstream snapshot progress/ledger.txt. Writes, under d
                            (or the reason no proof exists); nothing is marked noreturn here
   upstream-only.tsv        the starts upstream's snapshot has and this ledger lacks: what each
                            address looks like now
+  proposed-actions.tsv     every proposed boundary action, in apply order, with evidence and command
+  proposed-actions-open.tsv  the actions docs/boundaries/{rulings,applied}.tsv have not settled, with
+                           state_now from progress/ledger.txt; moot rows dropped (owner 2026-12-09 (3))
   proposed-actions.tsv     the one action list for the desktop (session 7): add-start, absorb-start,
                            grow-extent, merge-eh-block, exclude-compiler, mark-noreturn,
                            register-second-entry, in apply order, game first; nothing is applied
@@ -84,6 +87,8 @@ LEDGER = ROOT / "state" / "backups" / "gp4re.20261208-laptop-frozen.sqlite"
 VTSPLIT = ROOT / "build" / "types" / "classes" / "_vtables_split.json"
 UPSTREAM = ROOT / "progress" / "ledger.txt"
 OUT = ROOT / "docs" / "t3"
+RULINGS = ROOT / "docs" / "boundaries" / "rulings.tsv"   # the desktop's phase 1 rulings (all settled)
+APPLIED = ROOT / "docs" / "boundaries" / "applied.tsv"
 KINDS = ["call", "tail", "vtable", "src", "table", "dptr", "imm", "jtab"]
 STRONG = {"call", "tail", "vtable", "src"}
 WEAK = {"table", "dptr", "imm"}
@@ -861,6 +866,7 @@ def main():
         "lookalike_sites": dict(collections.Counter(v.split(",")[0].split(" ")[0] for v in lookalike_ev.values())),
         "eh_stubs": stubs, "proposed_actions": act_cnt,
     }
+    summary["open_actions"] = open_actions(act_rows, state, upstream)
     (OUT / "starts-scan-summary.json").write_text(json.dumps(summary, indent=1) + "\n")
 
     # ---- the 14 cases ---------------------------------------------------------------------------------
@@ -902,6 +908,56 @@ def main():
     print(json.dumps({k: summary[k] for k in ("kinds", "fallthrough", "inside_class", "holders_found", "noreturn",
                                               "lookalike_sites", "eh_stubs", "proposed_actions")}, indent=1))
     return 0
+
+
+OPEN_ORDER = ["register-second-entry", "merge-eh-block", "grow-extent", "absorb-start", "add-start", "mark-noreturn",
+              "exclude-compiler"]
+
+
+def open_actions(act_rows, frozen, now):
+    """proposed-actions-open.tsv (owner answer 2026-12-09 (3)): the actions whose address the desktop's
+    phase 1 has not settled (neither docs/boundaries/rulings.tsv, by addr or, for fall-throughs, by
+    the next start, nor applied.tsv), with state_now from progress/ledger.txt (which omits todo rows:
+    absent means todo, or not a ledger start). Rows the current state has made moot are dropped."""
+    settled = set()
+    for r in csv.DictReader(open(RULINGS), delimiter="\t"):
+        settled.add(int(r["addr"], 16))
+        if r["category"] == "fallthrough" and r["related"].startswith("0x"):
+            settled.add(int(r["related"], 16))
+    for r in csv.DictReader(open(APPLIED), delimiter="\t"):
+        settled.add(int(r["addr"], 16))
+    out, moot, n_settled = [], collections.Counter(), collections.Counter()
+    for r in act_rows:
+        act, a = r[0], r[1] if isinstance(r[1], int) else int(r[1], 16)
+        if a in settled:
+            n_settled[act] += 1
+            continue
+        fz = frozen.get(a)            # None: not a start in the frozen ledger
+        nw = now.get(a)               # None: todo now, or not a start
+        nw_s = nw or ("todo" if fz else "not a start")
+        why = None
+        if fz is None and nw is not None:
+            why = "now a ledger start (desktop added it)"
+        elif fz is not None and fz != "todo" and nw is None:
+            why = f"state changed since the frozen ledger ({fz} -> todo): desktop re-included it"
+        elif fz is not None and nw is not None and nw != fz and not (
+                {fz, nw} <= {"accepted", "accepted-runtime"}):
+            if act in ("absorb-start", "merge-eh-block", "exclude-compiler") and nw == "excluded":
+                why = f"state changed since the frozen ledger ({fz} -> excluded): desktop excluded it"
+            elif act == "register-second-entry" and fz == "excluded":
+                why = f"state changed since the frozen ledger (excluded -> {nw}): desktop re-included it"
+        if why:
+            moot[f"{act}: {why.split(' (')[0]}"] += 1
+            continue
+        out.append((r[0], f"0x{a:08x}", r[2], r[3], r[4], nw_s, r[5], r[6]))
+    out.sort(key=lambda x: (OPEN_ORDER.index(x[0]), x[3] != "game", ["proved", "strong", "weak"].index(x[4]), x[1]))
+    with open(OUT / "proposed-actions-open.tsv", "w") as fh:
+        for r in [("action", "addr", "target", "scope", "confidence", "state_now", "evidence", "command")] + out:
+            fh.write("\t".join(str(x).replace("\t", " ") for x in r) + "\n")
+    cnt = {s: {a: dict(sorted(collections.Counter(x[4] for x in out if x[3] == s and x[0] == a).items()))
+               for a in OPEN_ORDER if any(x[3] == s and x[0] == a for x in out)} for s in ("game", "library")}
+    return {"rows": len(out), "by_scope_action_confidence": cnt, "settled_by_phase1": dict(n_settled),
+            "moot_dropped": dict(sorted(moot.items()))}
 
 
 def noreturn(md, tbytes, t0, t1, in_text, funcs, startset, fend, iat, con, fall, state, scope):

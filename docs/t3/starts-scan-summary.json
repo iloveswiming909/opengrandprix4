@@ -188,5 +188,50 @@
     "weak": 22
    }
   }
+ },
+ "open_actions": {
+  "rows": 1005,
+  "by_scope_action_confidence": {
+   "game": {
+    "register-second-entry": {
+     "strong": 150,
+     "weak": 15
+    },
+    "merge-eh-block": {
+     "strong": 518
+    },
+    "grow-extent": {
+     "strong": 1
+    },
+    "absorb-start": {
+     "strong": 20
+    },
+    "mark-noreturn": {
+     "proved": 1
+    },
+    "exclude-compiler": {
+     "proved": 151
+    }
+   },
+   "library": {
+    "register-second-entry": {
+     "strong": 59,
+     "weak": 2
+    },
+    "exclude-compiler": {
+     "proved": 88
+    }
+   }
+  },
+  "settled_by_phase1": {
+   "exclude-compiler": 1,
+   "mark-noreturn": 1,
+   "add-start": 4,
+   "absorb-start": 288,
+   "merge-eh-block": 11,
+   "grow-extent": 399,
+   "register-second-entry": 284
+  },
+  "moot_dropped": {}
  }
 }
