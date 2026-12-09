@@ -1,11 +1,23 @@
 {
  "candidates": 11785,
  "kinds": {
-  "missing": 424,
-  "inside": 1668,
-  "fallthrough": 370,
-  "upstream-only": 201,
-  "ledger-only": 2082
+  "game": {
+   "fallthrough": 308,
+   "inside": 1407,
+   "ledger-only": 1835,
+   "missing-function": 1,
+   "missing-undecided": 22,
+   "orphan-block": 304,
+   "upstream-only": 201
+  },
+  "library": {
+   "fallthrough": 62,
+   "inside": 261,
+   "ledger-only": 247,
+   "missing-function": 1,
+   "missing-undecided": 3,
+   "orphan-block": 93
+  }
  },
  "per_region": {
   "fallthrough|R1": 1,
@@ -26,33 +38,86 @@
   "ledger-only|R4": 52,
   "ledger-only|R5": 302,
   "ledger-only|R6": 119,
-  "missing|R1": 12,
-  "missing|R2": 45,
-  "missing|R3": 231,
-  "missing|R4": 17,
-  "missing|R5": 39,
-  "missing|R6": 80,
+  "missing-function|R5": 1,
+  "missing-function|R6": 1,
+  "missing-undecided|R2": 4,
+  "missing-undecided|R3": 4,
+  "missing-undecided|R4": 2,
+  "missing-undecided|R5": 14,
+  "missing-undecided|R6": 1,
+  "orphan-block|R1": 12,
+  "orphan-block|R2": 41,
+  "orphan-block|R3": 227,
+  "orphan-block|R4": 15,
+  "orphan-block|R5": 24,
+  "orphan-block|R6": 78,
   "upstream-only|R2": 5,
   "upstream-only|R3": 196
  },
  "fallthrough": {
-  "real second entry": 182,
-  "ends in call": 118,
-  "false start": 70
- },
- "upstream_only": {
-  "total": 201,
-  "scan_finds": 39,
-  "states": {
-   "excluded": 201
+  "game": {
+   "ends in call": 106,
+   "false start": 1,
+   "real second entry": 165,
+   "undecided": 36
+  },
+  "library": {
+   "ends in call": 12,
+   "handler block of": 1,
+   "real second entry": 38,
+   "undecided": 11
   }
  },
- "ledger_only_by_kind": {
-  "kind game": 1944,
-  "kind compiler": 79,
-  "kind crt": 6,
-  "kind lib?": 52,
-  "kind d3dx?": 1
+ "inside_class": {
+  "game": {
+   "no xref": 197,
+   "real entry": 628,
+   "undecided": 582
+  },
+  "library": {
+   "handler block": 6,
+   "no xref": 12,
+   "real entry": 135,
+   "undecided": 108
+  }
+ },
+ "holders_found": {
+  "data|callback": 193,
+  "data|cxx-eh": 548,
+  "data|seh": 55,
+  "data|unknown": 2308,
+  "data|unknown:halfwords": 473,
+  "data|unknown:string": 292,
+  "data|vtable": 10,
+  "imm|callback": 584,
+  "imm|cxx-eh": 151,
+  "imm|unknown": 101
+ },
+ "seh_scope_tables": 23,
+ "seh_entries": 55,
+ "cxx_eh_funcinfo": 240,
+ "cxx_eh_parents": 150,
+ "cxx_eh_funclet_sites": 548,
+ "upstream_only": {
+  "total": 201,
+  "looks_like": {
+   "code": 80,
+   "padding": 2,
+   "data in .text": 119
+  },
+  "covered": 169,
+  "entry_class": {
+   "undecided": 7,
+   "real entry": 2,
+   "none": 192
+  },
+  "scope": {
+   "game": 201
+  }
+ },
+ "noreturn": {
+  "candidate": 2,
+  "unproved": 10
  },
  "ledger_jtab_only": 268,
  "noncontiguous_extents": 532
