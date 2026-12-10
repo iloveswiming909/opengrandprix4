@@ -23,6 +23,7 @@ one"); the evidence names the caller, the call site and the defining instruction
 """
 from __future__ import annotations
 
+import bisect
 import collections
 import csv
 import pathlib
@@ -69,8 +70,18 @@ class Tracer:
         db = sqlite3.connect(f"file:{LEDGER}?mode=ro", uri=True)
         self.ext = dict(extents_now())  # per progress/functions.tsv; call edges: frozen ledger, 2026-12-08
         self.callers = collections.defaultdict(set)
+        # Call edges are per function in the frozen ledger. Since the desktop cut some extents (new
+        # starts, progress/functions.tsv), an edge's call site may now lie in a function that starts
+        # inside the old source's frozen extent: every current start there is a candidate caller
+        # (sites() still checks for the call or jmp instruction itself).
+        fz_ext = dict(db.execute("select addr, end_addr from functions"))
+        starts = sorted(self.ext)
         for s, d in db.execute("select src, dst from edges where kind in ('call','tail')"):
             self.callers[d].add(s)
+            i = bisect.bisect_right(starts, s)
+            while i < len(starts) and starts[i] < fz_ext.get(s, s):
+                self.callers[d].add(starts[i])
+                i += 1
         self.md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
         self.md.detail = True
         self.cache = {}
@@ -78,6 +89,33 @@ class Tracer:
         self.why = ""
         self.memo = {}  # (func, reg, kind) -> evidence str | None
         self.ret_memo = {}  # func -> evidence that it returns a car pointer in eax | None
+        self.add_new_start_callers(set(self.ext) - set(fz_ext), starts)
+
+    def add_new_start_callers(self, new, starts):
+        """Callers of starts the frozen ledger lacks (no edges there): every direct `call rel32` or
+        `jmp rel32/rel8` in the code sections whose target is a new start, kept only when it decodes
+        as that instruction at an instruction boundary of the function now containing it."""
+        if not new:
+            return
+        for sec in self.bin.code_sections():
+            data = self.bin.read(sec.va, min(sec.vsize, sec.raw_size))
+            for i in range(len(data) - 1):
+                op = data[i]
+                if op in (0xE8, 0xE9) and i + 5 <= len(data):
+                    tgt = (sec.va + i + 5 + int.from_bytes(data[i + 1:i + 5], "little", signed=True)) & 0xFFFFFFFF
+                elif op == 0xEB:
+                    tgt = (sec.va + i + 2 + int.from_bytes(data[i + 1:i + 2], "little", signed=True)) & 0xFFFFFFFF
+                else:
+                    continue
+                if tgt not in new:
+                    continue
+                site = sec.va + i
+                k = bisect.bisect_right(starts, site) - 1
+                if k < 0 or site >= self.ext[starts[k]]:
+                    continue
+                f = starts[k]
+                if any(ins.address == site for ins in self.insns(f)):
+                    self.callers[tgt].add(f)
 
     def insns(self, f):
         if f not in self.cache:

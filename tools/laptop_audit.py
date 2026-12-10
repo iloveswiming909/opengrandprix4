@@ -43,7 +43,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from laptop_class_status import MEMBER, size_of  # noqa: E402
 
-from laptop_freshness import LABEL_NOW, LABEL_FROZEN  # noqa: E402  (tools/ is sys.path[0])
+from laptop_freshness import LABEL_NOW, LABEL_EXTENTS, LABEL_FROZEN  # noqa: E402  (tools/ is sys.path[0])
 
 SRC = ROOT / "src" / "gp4"
 FU = ROOT / "build" / "types" / "field-usage.tsv"
@@ -316,8 +316,8 @@ def main():
          "`docs/OPTIMISATION-PLAN.md`: replace per-file structs with shared types, `FUN_` callees with names,",
          "raw addresses and offsets with named globals and fields.",
          "Sources: the accepted files in git; class ties from `build/types/classes/` (function states: "
-         f"{LABEL_NOW}); traced bases (`docs/types/traced-bases.tsv`) and per-file field usage use the "
-         f"{LABEL_FROZEN} for extents and callers.", "",
+         f"{LABEL_NOW}); traced bases (`docs/types/traced-bases.tsv`), class scans and per-file field usage use "
+         f"{LABEL_EXTENTS} and the {LABEL_FROZEN} for call edges.", "",
          "## 1. Raw names and addresses", "",
          "Files using each construct (occurrences in brackets), by region and track.", "",
          "| region | track | files | own name still `FUN_` | `Unknown_*` structs | `FUN_` callees | raw `GP4_GLOBAL` | raw `GP4_FIELD` |",

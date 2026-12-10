@@ -71,7 +71,7 @@ Counts: **9 fields widened** (CarDynamicData 8, TrackSector 1), **5 multi-field 
 <!-- BEGIN CarDynamicData (generated) -->
 ## CarDynamicData: accepted code vs GP4PP widths
 
-428 accesses: multi-field 3, narrower 425; 0 accesses beyond 0x41c on the same bases (other objects or a larger record).
+427 accesses: multi-field 3, narrower 424; 0 accesses beyond 0x41c on the same bases (other objects or a larger record).
 
 | kind | GP4PP field | accepted access | functions |
 |---|---|---|---|
