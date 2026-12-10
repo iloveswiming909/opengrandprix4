@@ -18,6 +18,8 @@ and writes build/types/field-usage.tsv (gitignored):
 * kind is field (GP4_FIELD), global, array, decl (member declaration) or member (a use of a
   declared member). A declaration is not a use: only field and member rows are evidence of access.
 
+* note `variable index` (session 13): a `member[expr]` use of an array member with a non-constant
+  index (owner answer 2026-12-10 (3): multi-field when the range overlaps fields used at another type).
 * idx is the constant k of a `member[k]` use of a per-file array member (the row's offset is then
   the element's: member offset + k * element size, whatever bound the struct declared; owner answer
   2026-12-10 (2)). A variable index stays an array access at the member's offset (empty idx).
@@ -202,16 +204,22 @@ def member_rows(text: str, structs: dict):
         for u in re.finditer(r"(?<![\w.>])" + re.escape(var) + r"\s*(?:->|\.)\s*([A-Za-z_]\w*)", text):
             if u.group(1) in structs[sname]:
                 yield (var, origin, sname, u.group(1), classify_rw(text, u.start(), skip_index(text, u.end())),
-                       const_index(text, u.end()), u.start())
+                       const_index(text, u.end()), u.start(), variable_index(text, u.end()))
     for sname in structs:
         for u in re.finditer(CAST_USE.format(s=re.escape(sname)), text):
             if u.group(2) in structs[sname]:
                 inner = compact(u.group(1))
                 yield (inner, inner, sname, u.group(2), classify_rw(text, u.start(), skip_index(text, u.end())),
-                       const_index(text, u.end()), u.start())
+                       const_index(text, u.end()), u.start(), variable_index(text, u.end()))
 
 
 CONST_INDEX = re.compile(r"\s*\[\s*(0x[0-9a-fA-F]+|\d+)u?\s*\]")
+
+
+def variable_index(text: str, j: int) -> bool:
+    """True for a `[expr]` subscript right after position j whose expr is not a constant (session 13,
+    owner answer 2026-12-10 (3): a loop or variable index over an array member)."""
+    return bool(re.match(r"\s*\[", text[j:j + 4])) and const_index(text, j) is None
 
 
 def const_index(text: str, j: int):
@@ -404,9 +412,9 @@ def scan(out_path, vts, regions):
                 rows.append([None, [f"0x{addr:08x}", rel, member, "", f"0x{off:x}" if off is not None else "?",
                                     ctype, "decl", sname, vt, reg, "decl", "", ""]])
                 structs.setdefault(sname, {})[member] = (off, ctype)
-            for base, origin, sname, member, rw, idx, pos in member_rows(text_nc, structs):
+            for base, origin, sname, member, rw, idx, pos, var in member_rows(text_nc, structs):
                 off, ctype = element_access(*structs[sname][member], idx)
-                note = ""
+                note = "variable index" if var and "[" in (ctype or "") else ""
                 if idx is not None and off is not None:
                     known = sizes.known(origin, base, vt)
                     if known is not None and off >= known:

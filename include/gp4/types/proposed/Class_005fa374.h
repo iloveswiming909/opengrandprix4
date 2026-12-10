@@ -34,10 +34,10 @@
 #pragma pack(push, 1)
 // SIZE 0x18
 struct Class_005fa374 {
-    const void* vtable;     // 0x000 confirmed: 0x005cad60 (w), 0x005cad80 (w) | vtable
-    uint32_t field_04;      // 0x004 confirmed: 0x005cad60 (w) | read by the derived slot-6/slot-4 overrides 0x005caec0, 0x005cb9c0, 0x005cbd40
-    int32_t field_08;       // 0x008 confirmed: 0x005cad60 (w), 0x005cadd0 (r) | read as 4 bytes by slot 13 (0x005cadd0)
-    uint8_t field_0c;       // 0x00c confirmed: 0x005cad60 (w) | read by 0x005cafc0 (slot 13 of 0x005fa3e8 and 0x005fa4d0)
+    const void* vtable;     // 0x000 confirmed: 0x005cad60 (w), 0x005cad80 (w), 0x005cae50 (w) via Class_005fa3e8, 0x005cb080 (w) via Class_005fa45c +6 | vtable
+    uint32_t field_04;      // 0x004 confirmed: 0x005cad60 (w), 0x005caec0 (r) via Class_005fa3e8, 0x005cb9c0 (r) via Class_005fa5b8, 0x005cbd40 (r) via Class_005fa62c | read by the derived slot-6/slot-4 overrides 0x005caec0, 0x005cb9c0, 0x005cbd40
+    int32_t field_08;       // 0x008 confirmed: 0x005cad60 (w), 0x005cadd0 (r), 0x005caec0 (r) via Class_005fa3e8, 0x005cb9c0 (r) via Class_005fa5b8 +1 | read as 4 bytes by slot 13 (0x005cadd0)
+    uint8_t field_0c;       // 0x00c confirmed: 0x005cad60 (w), 0x005cafc0 (r) via Class_005fa3e8 | read by 0x005cafc0 (slot 13 of 0x005fa3e8 and 0x005fa4d0)
     uint8_t field_0d;       // 0x00d confirmed: 0x005cad60 (w), 0x005cadd0 (r) | read by slot 13 (0x005cadd0)
     uint8_t pad_0e[2];
     uint32_t field_10;      // 0x010 confirmed: 0x005cad60 (w)

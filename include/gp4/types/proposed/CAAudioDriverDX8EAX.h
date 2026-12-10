@@ -181,10 +181,10 @@ struct CAAudioDriverDX8EAX {
     int32_t block_130[12];  // 0x130 confirmed: 0x005a92b0 (w), 0x005a92e0 (r), 0x005a9310 (w), 0x005a9340 (r) +2 | 0x130..0x15c, twelve dwords declared one by one by the same two methods
     uint8_t pad_160[0x30];  // unknown
     uint8_t byteTable[0x14];  // 0x190 partial | indexed by a signed char by 0x005a8310 (w) / 0x005a8330 (r), declared there as uint8_t[0x80]; 0x194/0x195 are read directly by 0x005b3d30.. and 0x1a4 is a separate int32, so at most 0x14 bytes
-    int32_t unk_1a4;  // 0x1a4 confirmed: 0x005ad380 (r) | specs: sndeng_005ac7a0 (ptr)
+    int32_t unk_1a4;  // 0x1a4 confirmed: 0x005ad380 (r); multi-field: variable index by 0x005a8310 (uint8_t[0x80] at +0x190); multi-field: variable index by 0x005a8330 (uint8_t[0x80] at +0x190) | specs: sndeng_005ac7a0 (ptr)
     uint8_t pad_1a8[0x24];  // unknown
-    void* object_1cc;  // 0x1cc declared: decl in 0x005b3a20 | specs: sndeng_005ac7a0 (ptr)
-    IDirectSound3DListener* listener;  // 0x1d0 confirmed: 0x005adba0 (r), 0x005b3b80 (r), 0x005b3be0 (r), 0x005b3d00 (r) +1 | declared IDirectSound3DListener* by 4 methods
+    void* object_1cc;  // 0x1cc declared: decl in 0x005b3a20; multi-field: variable index by 0x005a8310 (uint8_t[0x80] at +0x190); multi-field: variable index by 0x005a8330 (uint8_t[0x80] at +0x190) | specs: sndeng_005ac7a0 (ptr)
+    IDirectSound3DListener* listener;  // 0x1d0 confirmed: 0x005adba0 (r), 0x005b3b80 (r), 0x005b3be0 (r), 0x005b3d00 (r) +1; multi-field: variable index by 0x005a8310 (uint8_t[0x80] at +0x190); multi-field: variable index by 0x005a8330 (uint8_t[0x80] at +0x190) | declared IDirectSound3DListener* by 4 methods
     uint8_t pad_1d4[0x88];  // unknown
     IDirectSoundBuffer8** buffers;  // 0x25c confirmed: 0x005ad730 (r), 0x005ad8b0 (r), 0x005ad930 (r), 0x005ad990 (r) +4 | per channel; GetStatus through slot +0x130 (0x005adbd0)
     IDirectSound3DBuffer** buffers3d;  // 0x260 confirmed: 0x005ad7b0 (r), 0x005ad830 (r) | per channel

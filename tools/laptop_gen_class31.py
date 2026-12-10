@@ -14,8 +14,8 @@ constructor is a 31-slot class constructor is embedded by type (Class_005fa138 i
 and 0x005fa9d4; Class_005fa8cc in 0x005fa2f8). Any other member is an opaque `Member_<ctor>` whose size
 is its constructor's last store + its width, checked against the spacing of consecutive members.
 Own fields: the offsets that accepted, class-tied methods use (the scan), at their width; members
-written only as part of a block copy (owner answer 2026-12-10 (2)) are kept as dwords and their status
-says so. Status words are left to tools/laptop_class_status.py (run it after this tool). Run from the
+written only as part of a block copy are kept as dwords: each element lies on one field of its width, so
+the copy is evidence for it (owner answer 2026-12-10 (3)). Status words are left to tools/laptop_class_status.py (run it after this tool). Run from the
 repository root:
 
     python tools/laptop_gen_class31.py
@@ -206,7 +206,7 @@ for v in DERIVED:
             elif len(set(plain)) > 1:
                 note = "also used as " + ", ".join(sorted(set(plain) - {ct}))
             if any(rw.startswith("copy-") for t in types for rw in types[t].values()):
-                note = (note + "; " if note else "") + "element of a block copy (multi-field, owner answer 2026-12-10 (2))"
+                note = (note + "; " if note else "") + "element of a block copy, one field of the same width: evidence (owner answer 2026-12-10 (3))"
         items.append((off, f"{ct} field_{off:03x}", W.get(ct, 4), note))
     items.sort()
     for off, ins in inside.items():

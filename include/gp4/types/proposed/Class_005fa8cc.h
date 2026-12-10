@@ -33,14 +33,14 @@ struct Class_005fa8cc : Class_005fa6b0 {
     uint8_t pad_160[0x10];
     int32_t field_170;                  // 0x170 confirmed: 0x005d4a10 (r)
     uint8_t pad_174[0x4];
-    uint32_t field_178;                 // 0x178 declared: decl in 0x005d5280; multi-field: block copy by 0x005d5280 | element of a block copy (multi-field, owner answer 2026-12-10 (2))
-    uint32_t field_17c;                 // 0x17c provisional: no accepted use or declaration; multi-field: block copy by 0x005d5280 | element of a block copy (multi-field, owner answer 2026-12-10 (2))
-    uint32_t field_180;                 // 0x180 provisional: no accepted use or declaration; multi-field: block copy by 0x005d5280 | element of a block copy (multi-field, owner answer 2026-12-10 (2))
-    uint32_t field_184;                 // 0x184 provisional: no accepted use or declaration; multi-field: block copy by 0x005d5280 | element of a block copy (multi-field, owner answer 2026-12-10 (2))
-    uint32_t field_188;                 // 0x188 declared: decl in 0x005d5280; multi-field: block copy by 0x005d5280 | element of a block copy (multi-field, owner answer 2026-12-10 (2))
-    int32_t field_18c;                  // 0x18c confirmed: 0x005d5260 (r); multi-field: block copy by 0x005d5280 | also used as uint32_t; element of a block copy (multi-field, owner answer 2026-12-10 (2))
-    uint32_t field_190;                 // 0x190 provisional: no accepted use or declaration; multi-field: block copy by 0x005d5280 | element of a block copy (multi-field, owner answer 2026-12-10 (2))
-    int32_t field_194;                  // 0x194 confirmed: 0x005d5260 (r); multi-field: block copy by 0x005d5280 | also used as uint32_t; element of a block copy (multi-field, owner answer 2026-12-10 (2))
+    uint32_t field_178;                 // 0x178 confirmed: 0x005d5280 (r, aligned copy) | element of a block copy, one field of the same width: evidence (owner answer 2026-12-10 (3))
+    uint32_t field_17c;                 // 0x17c confirmed: 0x005d5280 (r, aligned copy) | element of a block copy, one field of the same width: evidence (owner answer 2026-12-10 (3))
+    uint32_t field_180;                 // 0x180 confirmed: 0x005d5280 (r, aligned copy) | element of a block copy, one field of the same width: evidence (owner answer 2026-12-10 (3))
+    uint32_t field_184;                 // 0x184 confirmed: 0x005d5280 (r, aligned copy) | element of a block copy, one field of the same width: evidence (owner answer 2026-12-10 (3))
+    uint32_t field_188;                 // 0x188 confirmed: 0x005d5280 (w, aligned copy) | element of a block copy, one field of the same width: evidence (owner answer 2026-12-10 (3))
+    int32_t field_18c;                  // 0x18c confirmed: 0x005d5260 (r), 0x005d5280 (w, aligned copy) | also used as uint32_t; element of a block copy, one field of the same width: evidence (owner answer 2026-12-10 (3))
+    uint32_t field_190;                 // 0x190 confirmed: 0x005d5280 (w, aligned copy) | element of a block copy, one field of the same width: evidence (owner answer 2026-12-10 (3))
+    int32_t field_194;                  // 0x194 confirmed: 0x005d5260 (r), 0x005d5280 (w, aligned copy) | also used as uint32_t; element of a block copy, one field of the same width: evidence (owner answer 2026-12-10 (3))
     uint8_t pad_198[0x34];
     int32_t field_1cc;                  // 0x1cc confirmed: 0x005d5550 (r)
     uint8_t pad_1d0[0x8];
