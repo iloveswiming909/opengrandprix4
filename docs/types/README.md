@@ -7,13 +7,16 @@ assert). Until then, `tools/laptop_check_layout.py` recomputes every offset from
 
 | Type | Header | Size | Confirmed | Probable | Partial | Declared | Provisional | GP4PP placeholders left as padding | Accepted functions that would switch | Open conflicts |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `CarDynamicData` | `include/gp4/types/proposed/CarDynamicData.h` | 0x41c (stride confirmed) | 263 | 32 | 6 | 5 | 18 | 27 fields | 454 (e.g. 0x00402db6, 0x004035c3, 0x00408359, 0x00444419) | no straddle; 3 multi-field accesses (0x70, 0x11c, 0x11e), 425 narrower reads |
+| `CarDynamicData` | `include/gp4/types/proposed/CarDynamicData.h` | 0x41c (stride confirmed) | 261 | 34 | 6 | 5 | 18 | 27 fields | 453 (e.g. 0x00402db6, 0x004035c3, 0x00408359, 0x00444419) | no straddle; 3 multi-field accesses (0x70, 0x11c, 0x11e), 424 narrower reads |
 | `TrackSector` | `include/gp4/types/proposed/TrackSector.h` | 0x160 (stride confirmed) | 35 | 12 | 3 | 6 | 32 | 107 fields | 69 (e.g. 0x00402db6, 0x00405e6e, 0x00405efa, 0x004094e3) | no straddle; multi-field accesses at 0x0 and 0x4, 38 narrower reads |
 
 **Data sources (owner rule 2026-12-09 (3)).** Function states in this file, in the class headers and in
-`docs/names/`: state per progress/ledger.txt @ c4c3b27 (through `tools/laptop_freshness.py`). Extents,
-callers, allocation sites, vtable slots and globals: frozen ledger, 2026-12-08. How far the two have
-drifted: `docs/laptop/freshness.md`.
+`docs/names/`: state per progress/ledger.txt (through `tools/laptop_freshness.py`). Starts and extents:
+`progress/functions.tsv` (session 13; the same tool). Call edges, allocation sites, vtable slots and
+globals: frozen ledger, 2026-12-08; the tracer re-attributes frozen edges to the functions that hold
+the call sites today and finds callers of starts the frozen copy lacks in GP4.exe. How far the two
+have drifted: `docs/laptop/freshness.md`. Session 13 moved CarDynamicData +0x0c8 and +0x250 from
+confirmed to probable (4 bases lost their trace: `docs/types/audit.md` section 4).
 
 R5 classes (hand-written from `tools/laptop_class_scan.py`; `tools/laptop_class_status.py` re-derives
 their status words. A field is "confirmed" when an accepted method tied to the class (vtable slot,

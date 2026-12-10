@@ -138,14 +138,18 @@ def main():
             return None
 
     con = sqlite3.connect(f"file:{LEDGER}?mode=ro", uri=True)
-    raw = sorted(con.execute("SELECT addr, end_addr, size, kind FROM functions"))
+    # starts, extents and kinds per progress/functions.tsv, states per progress/ledger.txt (session 13);
+    # jump tables, edges and regions: frozen ledger, 2026-12-08
+    sys.path.insert(0, str(ROOT / "tools"))
+    import laptop_freshness  # noqa: E402
+    raw = sorted((a, e, sz, k) for a, (e, sz, k, _r) in laptop_freshness.functions_now().items())
     n_chunked = sum(1 for a, e, s, _ in raw if s and e - a > s)
     funcs = [(a, a + s if s and e - a > s else e, k) for a, e, s, k in raw]
     starts = [f[0] for f in funcs]
     startset = set(starts)
     fkind = {a: k for a, _, k in funcs}
     fend = {a: e for a, e, _ in funcs}
-    state = dict(con.execute("SELECT addr, state FROM ledger"))
+    state = laptop_freshness.states_now()
     regions = sorted(con.execute("SELECT start, end_addr, label FROM regions"))
     jt_owner = {ta: fa for fa, ta, _ in con.execute("SELECT addr, table_addr, n FROM jtables")}
 
@@ -777,11 +781,9 @@ def main():
 
     # ---- proposed actions for the desktop (nothing is applied here) ---------------------------------
     acts = {}  # (action, addr) -> row
-    # session 11: a start the desktop re-included or added (docs/boundaries/applied.tsv, via
-    # tools/laptop_freshness.py) is a live function now, so absorbing it is not proposed
-    sys.path.insert(0, str(ROOT / "tools"))
-    import laptop_freshness  # noqa: E402
-    live_now = laptop_freshness.live_applied()
+    # session 11/13: a start that is a live function now (progress/functions.tsv + ledger.txt, via
+    # tools/laptop_freshness.py) is not proposed for absorbing
+    live_now = laptop_freshness.live_now()
     dropped_live = []
 
     def act(action, a, target, conf, evidence, cmd, sc=None):

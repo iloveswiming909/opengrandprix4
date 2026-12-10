@@ -3,17 +3,17 @@
   "beyond": 0,
   "conflicts": {
    "multi-field": 3,
-   "narrower": 425
+   "narrower": 424
   },
   "fields": {
-   "confirmed": 263,
+   "confirmed": 261,
    "declared": 5,
    "pad": 27,
    "partial": 6,
-   "probable": 32,
+   "probable": 34,
    "provisional": 18
   },
-  "functions": 454,
+  "functions": 453,
   "groups": [
    "g:0x0066fef0",
    "name:R1:car",

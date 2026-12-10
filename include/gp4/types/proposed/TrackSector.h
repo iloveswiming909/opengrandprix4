@@ -31,7 +31,7 @@ struct TrackSector {
     uint16_t rightSideY;  // 0x00e provisional | GP4PP
     uint8_t flags_0x010;  // 0x010 probable: base only named by its worker: 0x004136b1 (r) | GP4PP
     uint8_t extraSideX;  // 0x011 provisional | GP4PP
-    uint8_t flags_0x012;  // 0x012 confirmed: 0x0040b060 (rw), 0x0042ecbf (r) | GP4PP; GP4PP type SegFlags12; per-file Unknown_0042aa47_Segment.Flags12 in 2 file(s)
+    uint8_t flags_0x012;  // 0x012 confirmed: 0x0040b060 (rw) | GP4PP; GP4PP type SegFlags12; per-file Unknown_0042aa47_Segment.Flags12 in 2 file(s)
     uint8_t extraSideY;  // 0x013 declared | GP4PP; per-file Unknown_0043e0bc_Segment.Unknown13 in 1 file(s)
     uint16_t angleZChangeMulHalfPI;  // 0x014 confirmed: 0x00414cc2 (r) | GP4PP; per-file Unknown_00427396_Segment.Unknown14 in 2 file(s)
     uint16_t ccLine;  // 0x016 confirmed: 0x0040cdc3 (w), 0x0042b27b (r), 0x00559591 (r) | GP4PP; per-file Unknown_0043f285_Segment.Unknown16 in 1 file(s)
@@ -62,7 +62,7 @@ struct TrackSector {
     uint16_t leftSideX;  // 0x04c provisional | GP4PP
     uint16_t leftSideY;  // 0x04e provisional | GP4PP
     uint8_t pad_050[0x1];  // unknown
-    uint8_t flags_0x051;  // 0x051 confirmed: 0x004155c7 (r), 0x00417e2b (r), 0x0041e500 (r) +5 | GP4PP; GP4PP type SegFlags51; per-file Unknown_00426261_Segment.Flags51 in 5 file(s)
+    uint8_t flags_0x051;  // 0x051 confirmed: 0x004155c7 (r), 0x00417e2b (r), 0x0041e500 (r) +4 | GP4PP; GP4PP type SegFlags51; per-file Unknown_00426261_Segment.Flags51 in 5 file(s)
     uint16_t unk_052;  // 0x052 probable: base only named by its worker: 0x00427bc1 (r), 0x00427cd1 (r) | GP4PP placeholder; per-file Unknown_00426261_Segment.Unknown52 in 3 file(s)
     uint16_t unk_054;  // 0x054 probable: base only named by its worker: 0x00427bc1 (r), 0x00427cd1 (r) | GP4PP placeholder; per-file Unknown_00427cd1_Segment.Word54 in 1 file(s)
     uint16_t texture56;  // 0x056 declared | GP4PP; per-file Unknown_00427cd1_Segment.Unknown56 in 1 file(s)

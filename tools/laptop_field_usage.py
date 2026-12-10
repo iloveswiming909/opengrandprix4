@@ -235,8 +235,8 @@ def load_vtables(refresh: bool):
     sys.path.insert(0, str(ROOT / "tools" / "t3"))
     import boundaries  # noqa: E402  (existing tool, used read-only)
     import objects  # noqa: E402
-    con = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
-    starts = {a for (a,) in con.execute("SELECT addr FROM functions")}
+    from laptop_freshness import functions_now  # noqa: E402  (starts per progress/functions.tsv)
+    starts = set(functions_now())
     vts = {va: meths for va, meths in boundaries.vtables(objects.EXE, starts)}
     VTCACHE.parent.mkdir(parents=True, exist_ok=True)
     VTCACHE.write_text(json.dumps({f"0x{k:08x}": [f"0x{m:08x}" for m in v] for k, v in sorted(vts.items())},

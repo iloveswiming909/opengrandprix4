@@ -1,7 +1,7 @@
 {
- "files": 23,
- "files_without_struct": 23,
- "accesses": 52,
+ "files": 22,
+ "files_without_struct": 22,
+ "accesses": 50,
  "offsets": 30,
  "offsets_without_field": 0,
  "offsets_without_field_list": [],
