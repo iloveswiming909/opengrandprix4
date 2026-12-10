@@ -24,8 +24,8 @@ Files using each construct (occurrences in brackets), by region and track.
 ## 2. Per-file structs and ties
 
 1,762 per-file structs with declared fields, in 1,447 files. Tied to a
-proposed header: 238 by class, 67 by a traced base. Counted separately, not ties:
-27 match a header by layout only (possible adopters; owner ruling 2026-12-09 (2): layout-only
+proposed header: 238 by class, 66 by a traced base. Counted separately, not ties:
+28 match a header by layout only (possible adopters; owner ruling 2026-12-09 (2): layout-only
 ties stay out of the evidence). 1,430 match nothing. 277 scanned methods are vtable slots
 shared with vtables outside their class family (generic stubs) and give no class tie.
 
@@ -33,7 +33,7 @@ shared with vtables outside their class family (generic stubs) and give no class
 |---|---|---|
 | CAAudioDriverDX8EAX | 84 (84 / 0) | 0 |
 | CarDynamicData | 50 (0 / 50) | 25 |
-| Rec300_006380d8 | 14 (0 / 14) | 2 |
+| Rec300_006380d8 | 13 (0 / 13) | 3 |
 | V0x005fa3e8 | 11 (11 / 0) | 0 |
 | V0x005fa4d0 | 11 (11 / 0) | 0 |
 | V0x005fa9d4 | 9 (9 / 0) | 0 |
@@ -97,7 +97,7 @@ the header (the evidence). Possible adopters: structs in the cluster matching a 
 | 8 | 1 (R5:1) | 8 | SlotTable | class:1 | - | R5:8 | 0x005a7ab0, 0x005a7b60, 0x005a7bc0 |
 | 7 | 5 (R1:5) | 7 | Rec300_006380d8 | traced:5 | - | R1:6, R2:1 | 0x0041ccd0, 0x0041e156, 0x0041f1de |
 | 7 | 2 (R1:2) | 7 | Rec300_006380d8 | traced:2 | - | R1:3, R2:2, R3:2 | 0x0041f805, 0x004200a7, 0x00433d52 |
-| 3 | 2 (R1:2) | 3 | Rec300_006380d8 | traced:2 | Rec300_006380d8:1 | R1:3 | 0x0041c145, 0x0041c228, 0x0041c31e |
+| 3 | 1 (R1:1) | 3 | Rec300_006380d8 | traced:1 | Rec300_006380d8:2 | R1:3 | 0x0041c145, 0x0041c228, 0x0041c31e |
 | 3 | 1 (R1:1) | 3 | CarDynamicData | traced:1 | CarDynamicData:1 | R1:3 | 0x00427396, 0x00429c7f, 0x0042b318 |
 | 3 | 3 (R5:3) | 3 | CAAudioDriverDX8EAX | class:3 | - | R5:3 | 0x005b3b20, 0x005b3b80, 0x005b3be0 |
 | 3 | 1 (R5:1) | 3 | V0x005faa50 | class:1 | - | R5:3 | 0x005d8500, 0x005d86b0, 0x005d8a70 |
@@ -156,7 +156,7 @@ both kinds has two rows, so the raw and member file counts can add up to more th
 | `CGP4Shader` | `adoption-CGP4Shader.tsv` | 35 (0 / 35) | 156 (0 / 156) | 138 | 0 | 138 / 173 | 1 | multi-field 1 |
 | `CarDynamicData` | `adoption-CarDynamicData.tsv` | 375 (311 / 65) | 1633 (1213 / 420) | 297 | 0 | 269 / 324 | 99 | multi-field 3, narrower 148 |
 | `R5` | `adoption-R5.tsv` | 59 (2 / 57) | 139 (6 / 133) | 45 | 0 | 34 / 59 | 4 | multi-field 3, narrower 1 |
-| `Rec300_006380d8` | `adoption-Rec300_006380d8.tsv` | 38 (21 / 17) | 166 (69 / 97) | 95 | 0 | 95 / 100 | 0 | none |
+| `Rec300_006380d8` | `adoption-Rec300_006380d8.tsv` | 37 (21 / 16) | 161 (69 / 92) | 94 | 0 | 94 / 100 | 0 | none |
 | `TrackSector` | `adoption-TrackSector.tsv` | 35 (22 / 13) | 84 (50 / 34) | 39 | 0 | 39 / 88 | 9 | multi-field 2, narrower 13 |
 | `class29` | `adoption-class29.tsv` | 47 (0 / 47) | 95 (0 / 95) | 40 | 0 | 40 / 69 | 0 | none |
 | `class31` | `adoption-class31.tsv` | 58 (7 / 51) | 171 (15 / 156) | 138 | 0 | 120 / 487 | 4 | multi-field 3, narrower 2 |
@@ -216,3 +216,9 @@ mismatch 4. **New list `Rec300_006380d8`** (the 0x300-byte elements of the array
 0 mismatches. Its ties (global base, `rec300` trace, hand-checked aliases) count as traced ties in
 section 3 (`build/types/rec300-evidence.json`): 14 structs, and session 14's cluster #3 is now a
 Rec300 cluster (5 of its files tied; 0x00423987 and the R2 files stay out).
+
+Re-run of 2026-12-10 (session 16), owner answers 2026-12-10 (6). **Alias ties are proved by the tool**
+(`laptop_rec300.AliasProver`, replacing the hand list; rules in `docs/types/README.md`). It proves 4 of the
+5 hand aliases; 0x0041c145 drops out (its pointer is re-read from `c.ebx` after `c` goes to seven
+`gp4::call_regs` calls). Rec300_006380d8: 38 -> 37 files (21 raw / 16 member), 166 -> 161 accesses, 95 -> 94
+offsets, 0 mismatches. Section 2: traced ties 67 -> 66, layout-only matches 27 -> 28.

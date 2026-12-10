@@ -94,6 +94,24 @@ shared type from L1 would replace. This becomes the work list for the plan's pha
 not byte matching. Do not extend `docs/t3/` or `tools/t3/` for byte matching. `tools/t3/boundaries.py`
 and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
 
+## Remaining work (session 16, 2026-12-10)
+
+Plain counts of what is left per task, from `docs/types/vtable-coverage.md` (`tools/laptop_vtable_coverage.py`)
+and `docs/types/audit.md` section 3. L0, L3 and L4 are closed (L4 is only re-run as headers land).
+
+| Task | Left | Where the list is |
+|---|---|---|
+| **L1 classes** | 196 split vtables: 42 covered by a class header; **66 uncovered game vtables in 40 families** (top 10: 0x005f0850 (3 vtables, 18 tied files), 0x005f0cec (2, 15), 0x005f0d3c (2, 13), 0x005fa068 (1, 11), SlotTable's 0x005f9a10 (1 uncovered, 10), 0x005f0f38 (14, 8), 0x005f9e9c (2, 8), 0x005f0758 (2, 7), 0x005f0548 (4, 5), 0x005fa05c (2, 5)); 88 library vtables (R4 51, R6 18, R2 16, R5 3) are out of scope (AGENTS.md rule 9). Class 0x005f9c08 waits for its constructor 0x005aa160. | `docs/types/vtable-coverage.md` |
+| **L1 clusters** | **37 multi-file clusters with no shared type, 112 files**: one of 18 files (#1 `Rec20`/`MenuItem`, ruled not one type), one of 9 (#2, class 0x005f9c08, deferred), 5 of 4 files, 5 of 3, 25 of 2. The 1,148 single-file structs are not counted as work. | `docs/types/audit.md` section 3 |
+| **L1 GP4PP flag enums** | not started: the bitmasks behind CarDynamicData and TrackSector flag fields (`CarPartsFlags`, `SegPitFlags`, ...). | step C of the session prompts |
+| **L1 waiting on the desktop** | 4 car bases (and CarDynamicData +0x0c8, +0x250) stay probable until 0x0043021c is ruled (REQUESTS.md). | `docs/types/README.md` |
+| **L2 names** | not started: the community tool lists, and class names for the vtables still to come (each family adds its own `low` names). | `docs/names/` |
+
+**Estimate: about 9-11 more laptop sessions at ~150K tokens each.** Classes 5-6 (past sessions wrote 7-12
+headers each; many of the 40 families are one-slot singletons that go faster), the clusters with 3 or more
+files 1-2 (the 25 two-file clusters only where a class or trace ties them), flag enums 1, L2 lists and names
+1-2. The count drops if the desktop's phase 6 finds some families need no header (no accepted user).
+
 ## Status (laptop, updated 2026-12-10, session 15)
 
 - [x] **L0** done 2026-12-08, PR #15. The baseline is method (a), the backup
@@ -192,6 +210,16 @@ and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
   - Cluster notes #1-#3. Cluster #2: class 0x005f9c08 found (ctor 0x005aa160, size 0xb0), but its methods aren't tied, so no header.
   - All headers: confirmed 495 -> 591, declared 15 -> 20, provisional 105 -> 106.
   - **Next:** B (the audit's next clusters, starting with `Record`/`esi`), the cluster #2 tie, then C (flag enums). None is started.
+
+- **Session 16** (`docs/laptop/SESSION-2026-12-10-6.md`, `checkpoint/laptop-types-16`, PR #55):
+  - **A**, owner answers (6):
+    - `WheelState` is proposed (low, struct row).
+    - Alias ties are proved by the tool: 4 of the 5 hand aliases. 0x0041c145 drops out, so Rec300 is 94/6 over 37 files.
+    - Class 0x005f9c08 is deferred.
+    - `vtable-coverage.md`: 196 vtables; 42 covered, 66 uncovered game (40 families), 88 library.
+    - "Remaining work": about 9-11 sessions.
+  - **B** is prepared but not started (it waits for #55). The top family 0x005f0850 is `GP4ScreenTextObject` (0xc4) /
+    `GP4ScreenPosObject` (0xc8) over an abstract base. **C** is not started.
 
 ## Reporting
 

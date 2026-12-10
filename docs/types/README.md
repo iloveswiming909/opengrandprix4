@@ -9,7 +9,7 @@ assert). Until then, `tools/laptop_check_layout.py` recomputes every offset from
 |---|---|---|---|---|---|---|---|---|---|---|
 | `CarDynamicData` | `include/gp4/types/proposed/CarDynamicData.h` | 0x41c (stride confirmed) | 261 | 34 | 6 | 5 | 18 | 27 fields | 453 (e.g. 0x00402db6, 0x004035c3, 0x00408359, 0x00444419) | no straddle; 3 multi-field accesses (0x70, 0x11c, 0x11e), 424 narrower reads |
 | `TrackSector` | `include/gp4/types/proposed/TrackSector.h` | 0x160 (stride confirmed) | 35 | 12 | 3 | 6 | 32 | 107 fields | 69 (e.g. 0x00402db6, 0x00405e6e, 0x00405efa, 0x004094e3) | no straddle; multi-field accesses at 0x0 and 0x4, 38 narrower reads |
-| `Rec300_006380d8` (session 15) | `include/gp4/types/proposed/Rec300_006380d8.h` | 0x300 x 4 (stride and next global 0x00638cd8) | 95 | 0 | 0 | 5 | 0 | - (no community source) | 38 files (25 global, 8 traced, 5 alias; e.g. 0x0041062a, 0x0041c31e, 0x0041f805) | none: 0 width conflicts, 0 overlaps |
+| `Rec300_006380d8` (session 15; struct name `WheelState` proposed, low) | `include/gp4/types/proposed/Rec300_006380d8.h` | 0x300 x 4 (stride and next global 0x00638cd8) | 94 | 0 | 0 | 6 | 0 | - (no community source) | 37 files (25 global, 8 traced, 4 proved alias; e.g. 0x0041062a, 0x0041c31e, 0x0041f805) | none: 0 width conflicts, 0 overlaps |
 
 **Data sources (owner rule 2026-12-09 (3)).** Function states in this file, in the class headers and in
 `docs/names/`: state per progress/ledger.txt (through `tools/laptop_freshness.py`). Starts and extents:
@@ -515,7 +515,8 @@ evidence the same tool collects (`python tools/laptop_rec300.py`, about 100 s: t
   k*0x300` passes. 8 of 1,058 R1 register bases trace (all ebx, e.g. 0x0041e156 through 0x00417f6b from
   0x00417fc5's `mov ebx, 0x6380d8`; 8 files). None of them is also traced as car or sector. *alias*: a
   per-file struct pointer bound in the same function only to the array (0x004178e0, 0x0041f805,
-  0x0041c145, 0x004200a7, 0x004190d7; hand-checked, `ALIASES` in the tool, with the binding line).
+  0x0041c145, 0x004200a7, 0x004190d7; hand-checked in session 15. Session 16 replaced the list with a proof
+  from the source, which keeps 4 of the 5: see "Owner answers of 2026-12-10 (6)").
 - **Fields: 95 confirmed, 5 declared** (+0x14, +0x1cc, +0x200, +0x204, +0x208, declared by 0x0041fbef,
   0x0041fdd5, 0x0041c228 and never used through a tie). All uses agree on width: 0 conflicts, 0 overlaps.
   Signedness differs at 21 offsets (int32_t / uint32_t); the header takes the type most uses read and
@@ -537,6 +538,41 @@ evidence the same tool collects (`python tools/laptop_rec300.py`, about 100 s: t
   0x006380d8u` before an original call: 36 sites), and per-file declarations in files whose uses go
   through an untraced base (0x0041fbef, 0x0041c228, 0x0041c027, 0x0041f613: their declarations count
   only as `declared`).
+
+## Owner answers of 2026-12-10 (6) (session 16)
+
+- **`WheelState` (low).** The struct keeps the name `Rec300_006380d8`. `WheelState` is proposed at `low` in
+  `docs/names/classes.in.tsv` (kind `struct`, address 0x006380d8; generated row in `proposed-classes.tsv`),
+  with the behaviour evidence: 0x0041062a pairs elements 0-3 with GP4PP's per-wheel `tyreLoad_0x2EC` wheels,
+  and 0x004190d7 pairs element i with byte i of car +0x240. The header is renamed only when a string or a
+  source naming the array itself gives medium.
+- **Alias ties are proved by the tool** (`AliasProver` in `tools/laptop_rec300.py`; the hand `ALIASES` list is
+  gone). A per-file struct pointer is a tie only if, in the function that declares it:
+  - every assignment is the array's base (`GP4_ARRAY(..., 0x006380d8)`, an element-start constant, a call to a
+    file-local function whose every `return` is one) plus a constant element index, or `&p[k]` with k a
+    constant 0..3 or a `for` counter bounded to 0..3 that nothing else writes, or another pointer proved
+    the same way;
+  - every step (`++`, `--`, `+= k`, `-= k`, k constant) moves a pointer to a struct whose size is 0x300
+    (`static_assert` or computed from the per-file layout), so it is a whole element;
+  - its address is never taken and no other operator writes it;
+  - a parameter is proved through every call site in the file; a register copy (`c.ebx`) counts only if
+    the `Regs` object is never passed to a call and never copied whole.
+  **The check proves 4 of the 5 hand aliases**: 0x004178e0 (`a`, `b`: parameters of `processPair`, bound at
+  both call sites to `&rec[0..3]`, rec = `recordBase()` = `GP4_ARRAY`), 0x004190d7 (`wheel` = 0x006380d8,
+  `++wheel` over a 0x300-byte struct), 0x0041f805 (`w = &rec[k]`, k = 0..3) and 0x004200a7 (`rec = records`,
+  whole-element steps). **0x0041c145 drops out**: its `records` is re-read from `c.ebx` after `c` is passed
+  to seven `gp4::call_regs` calls, so a callee could have written ebx (the tie needs a proof that the
+  callees preserve ebx, which the source alone does not give). Its five uses become untied; it no
+  longer adopts the header.
+  - Header: **confirmed 95 -> 94, declared 5 -> 6** (+0x004 is now declared only; +0x258, +0x25c, +0x260,
+    +0x264 keep other tied users). Tied files 38 -> 37 (25 global, 8 traced, 4 alias).
+  - Adoption: 38 -> 37 files (21 raw / 16 member), 166 -> 161 accesses, 95 -> 94 offsets, 0 without a
+    field, 94 / 100 fields used, 0 mismatches.
+  - Audit: traced ties 67 -> 66, layout-only matches 27 -> 28 (0x0041c145 is now a possible adopter).
+- **Class 0x005f9c08 waits** (cluster #2). Its header is deferred until constructor 0x005aa160 is accepted
+  (todo in `progress/ledger.txt` on 2026-12-10) or the five `self` methods are tied. Known now: size 0xb0
+  (both allocations, `HeapAlloc(heap, 0, 0xb0)` in 0x004d2150 and the 0xb0 allocation in 0x004d5540);
+  vtable 0x005f9c08 has one slot, 0x005aa470 (accepted, the deleting destructor).
 
 ## Audit clusters #1-#3 again (session 14, recorded in session 15)
 
@@ -568,6 +604,9 @@ evidence the same tool collects (`python tools/laptop_rec300.py`, about 100 s: t
     them: trace 0x004d22a0's and 0x004d1470's `this` to the class that 0x004d2150 also belongs to, and
     rule out 0x004d3af0 (another owner, or another class at +0x6c). The accessor route stops at a
     virtual lookup.
+  - *Deferred (owner answer 2026-12-10 (6), session 16):* no header until constructor 0x005aa160 is
+    accepted or the five methods are tied. Size 0xb0; vtable 0x005f9c08's one slot is 0x005aa470 (accepted,
+    the deleting destructor).
 - **#3 (8 files, span 0x258): four bases, not one type.** The global array 0x006380d8 (0x0041ccd0,
   0x0041f1de, 0x0041f28d, 0x0041f2f1), the global 0x00621aa0 (0x00423987), an ebx `body` (0x0041e156)
   and R2 objects (0x004d8a40, 0x004f2d70). The first base is now `Rec300_006380d8.h`, and session 15's
