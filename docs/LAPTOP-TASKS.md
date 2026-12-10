@@ -119,25 +119,22 @@ shared type from L1 would replace. This becomes the work list for the plan's pha
 not byte matching. Do not extend `docs/t3/` or `tools/t3/` for byte matching. `tools/t3/boundaries.py`
 and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
 
-## Remaining work (session 22, 2026-12-10)
+## Remaining work (session 23, 2026-12-10): none, the task list is complete
 
-**Scope (owner decision, 2026-12-10).** Phase 3's AGENTS.md rule 3 makes the desktop write shared types at
-accept time, and its `gp4-layout` agent and class-cluster order cover any family it works on. The laptop's
-L1 and L2 work therefore stops at the four items below; everything else (the 30 smaller class families, the
-25 two-file clusters, the 1,144 single-file structs) is left to the desktop's accept-time types. L0, L3 and
-L4 are closed (L4 is only re-run as headers land).
+**The laptop's task list is complete** (session 23). `docs/laptop/CLOSING.md` covers four things: what the laptop
+produced, what still waits on the desktop, what the desktop needs to re-adopt, and which laptop tools are worth
+keeping for re-runs.
 
-| Task | In scope | Left (end of session 22) | Where the list is |
-|---|---|---|---|
-| **L1 classes** | families with **5 or more tied files** | **done** (session 21: 0x005f0548, base plus 0x005f0524; derived classes with no accepted own-field method get README notes, not headers, owner answer 2026-12-10 (11.1)) | `docs/types/vtable-coverage.md` (195 split vtables, the desktop's split) |
-| **L1 clusters** | clusters with **3 or more files**, except #1 (`Rec20`/`MenuItem`, ruled not one type) and #2 (class 0x005f9c08, deferred) | **done** (session 22: 9 files of #3, #4 and #11 trace to the car and joined CarDynamicData's adoption list; the rest got README notes, owner answer 2026-12-10 (12.2)) | `docs/types/README.md`, "Audit clusters #3-#12" |
-| **L1 GP4PP flag enums** | the bitmasks behind CarDynamicData and TrackSector flag fields (`CarPartsFlags`, `SegPitFlags`, ...) | **done** (session 22: `GP4PPFlags.h`, 99 of 159 masks confirmed; `tools/laptop_gen_flags.py`) | `docs/types/flags.md` |
-| **L2 names** | the community tool lists | not started (class names come with each family) | `docs/names/` |
-| waiting on the desktop | 4 car bases (and CarDynamicData +0x0c8, +0x250) stay probable until 0x0043021c is ruled | open (REQUESTS.md) | `docs/types/README.md` |
+| Task | In scope | State |
+|---|---|---|
+| **L1 classes** | families with 5 or more tied files | **done** (session 21) |
+| **L1 clusters** | clusters with 3 or more files, except #1 and #2 | **done** (session 22; session 23 brought 0x0040cee7 and cluster #7 into TrackSector, owner answer 13.1) |
+| **L1 GP4PP flag enums** | the flag fields of CarDynamicData and TrackSector | **done** (session 22; `pitLaneState` is a bit enum since session 23, 13.3) |
+| **L1 trace sweep** | every R1 per-file member base, as a car and as a sector (owner answer 13.2, the standing rule) | **done** (session 23) |
+| **L2 names** | the community tool lists | **done** (session 23). No public list exists beyond GP4PP. gp4nocd's patch sites give `proposed-community.tsv` (2 rows) |
+| waiting on the desktop | 0x0043021c (4 car bases, CarDynamicData +0x0c8 and +0x250), class 0x005f9c08 (constructor 0x005aa160), the deferred derived classes | open, as re-runs only (`docs/laptop/CLOSING.md`) |
 
-**Estimate: about half a laptop session** (session 22): the community name lists (L2), plus re-runs when the desktop answers 0x0043021c or the session 22 questions.
-
-## Status (laptop, updated 2026-12-10, session 22)
+## Status (laptop, updated 2026-12-10, session 23: complete)
 
 - [x] **L0** done 2026-12-08, PR #15. The baseline is method (a), the backup
   `state/backups/gp4re.20261207-191516.split-baseline.sqlite`: the desktop copy, taken before
@@ -151,7 +148,7 @@ L4 are closed (L4 is only re-run as headers land).
   identical, `docs/laptop/SESSION-2026-12-09-3.md`). Check both with `sha256sum` only; the live
   file is never opened. The MSVC/Wine toolchain is retired but not
   removed (about 5.5 GB: `~/opt/msvc` 4.2 GB, `~/.wine` 1.3 GB).
-- [~] **L1** shared types. 2026-12-09 (PR #20): evidence fix, new status `declared`, counts in
+- [x] **L1** shared types: complete (session 23; `docs/laptop/CLOSING.md`). 2026-12-09 (PR #20): evidence fix, new status `declared`, counts in
   `docs/laptop/SESSION-2026-12-09.md`. CarDynamicData (187 confirmed, 26 probable, 4 partial, 69 provisional)
   and TrackSector (27/8/2/44), with the owner's rulings of 2026-12-08 applied
   (`docs/types/rulings.json`). "Confirmed" needs a traced base (`tools/laptop_trace_bases.py`).
@@ -173,7 +170,7 @@ L4 are closed (L4 is only re-run as headers land).
   confirmed; names are vtable addresses, no string); 13 derived shader headers under the amended
   rule (constructor counts; 22/22 confirmed); MultiTexture/Null/Visor need none; WheelShader waits.
   Next: the 31-slot vtables (0x005fa6b0 ...), then the audit's next clusters (step D, not started).
-- [~] **L2** bulk names: `docs/names/proposed-{gp4pp,r5,classes,strings}.tsv` (67 + 8 + 49 + 39
+- [x] **L2** bulk names: complete (session 23: community lists, `proposed-community.tsv`). `docs/names/proposed-{gp4pp,r5,classes,strings}.tsv` (67 + 8 + 49 + 39
   rows; session 7 added 22 shader class names). Not done yet: the community tool lists, and class names for the vtables still to come.
   Session 9 (#37): name files are only generated (`tools/laptop_names_common.py` writes `ident`;
   class decisions in `docs/names/classes.in.tsv`); `proposed-classes.tsv` now 67 rows.
@@ -327,6 +324,19 @@ L4 are closed (L4 is only re-run as headers land).
     value enum.
   - Re-adoption line: 19 new, 18 changed.
   - **Next:** the community name lists (L2).
+
+- **Session 23** (`docs/laptop/SESSION-2026-12-10-13.md`, `checkpoint/laptop-types-23`; the laptop's last session):
+  - **Start:** hashes OK; the export is unchanged since 4266571; no new desktop answer.
+  - **13.1:** sector-traced bases count for TrackSector.
+    - The ring 0x008943a0..0x00922060 and the pointer 0x00891500 are sector origins.
+    - TrackSector confirmed 35 → 47, adoption 35 → 51 files.
+  - **13.2:** the trace sweep over every R1 member base (entry registers only).
+    - CarDynamicData confirmed 276 → 290, 499 adoption files.
+    - TrackSector confirmed 47 → 64, 73 adoption files.
+    - Audit ties 77 → 135. Straddles open: 0.
+  - **13.3:** `CarPitLaneStateBits` (6 bits, all confirmed). Flags: 108 of 160 confirmed.
+  - **L2:** community lists. gp4nocd (same SHA1) gives `FindSoundCdDrive` (0x005370bd, medium).
+  - Re-adoption line: 19 new, 18 changed. **Task list complete; `docs/laptop/CLOSING.md` written.**
 
 ## Reporting
 
