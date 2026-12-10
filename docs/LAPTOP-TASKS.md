@@ -94,7 +94,7 @@ shared type from L1 would replace. This becomes the work list for the plan's pha
 not byte matching. Do not extend `docs/t3/` or `tools/t3/` for byte matching. `tools/t3/boundaries.py`
 and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
 
-## Status (laptop, updated 2026-12-09, session 9)
+## Status (laptop, updated 2026-12-09, session 10)
 
 - [x] **L0** done 2026-12-08, PR #15. The baseline is method (a), the backup
   `state/backups/gp4re.20261207-191516.split-baseline.sqlite`: the desktop copy, taken before
@@ -155,6 +155,12 @@ and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
   Next: the 29-slot vtable family (L1), then headers for the audit's top clusters.
   Session 7 (PR #30): clusters match a header only through a traced or class tie; layout-only
   matches are counted as possible adopters (CarDynamicData: 179 files upper bound, 34 tied).
+- **Session 10** (`docs/laptop/SESSION-2026-12-09-7.md`):
+  - **L3 closed** (#40, `checkpoint/laptop-starts-06`): the desktop's review replaces the open list; the agreement is in `docs/t3/agreement.md`.
+  - **L2** (#41, `checkpoint/laptop-names-02`): 7 low-confidence behaviour names for the 29-slot family, and the inputs rule. All four name files rebuild from their inputs with no diff.
+  - **L1** (#42, `checkpoint/laptop-types-09`): the car tie. R1 role-named bases are traced: CarDynamicData is now 255/32/14/5/18 over 454 functions, and 379 files have traced car evidence (was 189).
+  - **L1** (`checkpoint/laptop-types-10`): the 31-slot family is mapped (base 0x005fa6b0 plus 11 derived classes); only the base header `Class_005fa6b0.h` is written.
+  - **Next:** the 11 derived 31-slot headers; behaviour names for the family once #41 is merged; then the audit's next clusters (step D, not started).
 
 ## Reporting
 

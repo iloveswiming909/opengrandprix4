@@ -279,11 +279,53 @@ are shared between classes: 0x005cafc0 and 0x005cb350 (slots 13 and 14 of 0x005f
 Names: 16 rows in `docs/names/classes.in.tsv` (7 constructors, 7 destructors, the factory and the
 destroyer, all medium).
 
+## The 31-slot family (session 10)
+
+There are twelve 31-slot vtables in `_vtables_split.json`, and they form one family.
+- **The base is 0x005fa6b0.** Its constructor is 0x005ce0c0 (todo); its destructor body is 0x005ce1a0
+  (accepted), and slot 0 is its deleting destructor 0x005ce180 (accepted).
+- **The eleven derived classes.** Each derived constructor calls 0x005ce0c0 first. The factory
+  0x005c0540 allocates all eleven through operator new 0x00446a40, which gives their sizes.
+- **Shared slots.** Slots 26-30 are shared by 11 of the 12 tables. Several slots hold generic stubs
+  that are shared with other vtables (0x005cad90, 0x005cae40, 0x00509ec0, 0x0047de10, 0x0045ef40,
+  0x004a60c0), so they tie no field.
+
+**`Class_005fa6b0.h`** is the base, size 0xe0 (inferred: the constructor's last write is +0xdc).
+- **7 confirmed:** the vptr; the eight dwords at +0x54 (0x005cecc0); the rectangle floats at
+  +0x84..+0x90 (the point-in-rectangle test 0x005ce1f0); the four children at +0xd0 (0x005ce1a0,
+  0x005ce2f0).
+- **1 partial:** +0x74, the destination of 0x005cecc0's 8-dword copy.
+- **23 provisional:** written only by the todo constructor (disassembly).
+
+Probable role: a screen element with a rectangle and up to four children. The name is the vtable
+address; a behaviour name will go through `docs/names/classes.in.tsv` once
+`checkpoint/laptop-names-02` is merged.
+
+| vtable | size (factory 0x005c0540) | constructor | destructor | note |
+|---|---|---|---|---|
+| 0x005fa6b0 | 0xe0 (base, inferred) | 0x005ce0c0 todo | 0x005ce1a0 accepted | header written |
+| 0x005fa138 | 0x5e0 | 0x005bd350 todo | 0x005bd470 todo | also an embedded member type: 0x005fa9d4's constructor calls 0x005bd350, and the destructors of 0x005fa7d4, 0x005fa958 and 0x005fa9d4 call 0x005bd470 |
+| 0x005fa228 | 0x3e0 | 0x005c4d50 todo | 0x005c4fb0 todo | |
+| 0x005fa2f8 | 0x3dc | 0x005c9060 todo | 0x005c9200 todo | |
+| 0x005fa754 | 0x3c4 | 0x005d2130 todo | 0x005d2240 accepted | |
+| 0x005fa7d4 | 0x81c | 0x005d27f0 todo | 0x005d2980 todo | embeds 0x005fa138 |
+| 0x005fa850 | 0x2c4 | 0x005d40b0 todo | 0x005d4150 accepted | |
+| 0x005fa8cc | 0x1dc | 0x005d44f0 todo | 0x005d45d0 accepted | |
+| 0x005fa958 | 0x1f54 | 0x005d5800 todo | 0x005d5980 todo | embeds 0x005fa138 (two destructor calls) |
+| 0x005fa9d4 | 0x744 | 0x005d7210 todo | 0x005d72d0 todo | embeds 0x005fa138 |
+| 0x005faa50 | 0x134 | 0x005d83b0 todo | 0x005d84a0 accepted | |
+| 0x005faacc | 0x13c | 0x005d8da0 todo | 0x005d8e30 accepted | |
+
+All eleven derived constructors are todo. Under the derived-header rule, a field is confirmed only
+through an accepted, class-tied method, so the derived headers depend on their slot methods; the
+scans are in `build/types/classes/V0x<vt>.json`.
+
+`tools/laptop_class_status.py` now reads array suffixes before pointer stars, so `void*[4]` has its
+full width. The other headers are unchanged by this fix.
+
 ## Not done yet
 
-- More R5 classes: the 31-slot vtables 0x005fa6b0, 0x005fa850, 0x005faacc, 0x005faa50 and 0x005fa754
-  are next (the 29-slot family is done, below). The split list is in
-  `build/types/classes/_vtables_split.json`.
+- The eleven derived 31-slot headers (session 10 wrote only the base; see "The 31-slot family").
 - GP4PP's flag types (`CarPartsFlags`, `SegPitFlags`, ...) are reduced to plain integers with the
   GP4PP type named in the comment. Bit-level enums are a follow-up.
 - The R1 role-named bases that the tracer could not tie (231 (function, register) pairs, most
