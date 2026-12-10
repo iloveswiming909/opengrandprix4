@@ -220,6 +220,8 @@ def main():
         out["instance_size_evidence"] = f"next global referenced by the original code: 0x{a.instance + size:08x}"
     with open(fu.OUT, newline="") as fh:
         for r in csv.DictReader(fh, delimiter="\t"):
+            if r.get("note") == "beyond size":  # constant index past the known size: maybe the next object
+                continue
             if r["rw"] == "decl":
                 if self_struct.get(r["addr"]) == r["struct"] and re.fullmatch(r"0x[0-9a-fA-F]+", r["offset"]) \
                         and not (re.fullmatch(r"Unknown[0-9A-Fa-f]*", r["base"]) and "[" in r["ctype"]):

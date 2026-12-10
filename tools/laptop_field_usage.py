@@ -13,11 +13,19 @@ Scans every accepted reconstruction in src/gp4/{c,asm}/ for
 
 and writes build/types/field-usage.tsv (gitignored):
 
-  addr  file  base  base_origin  offset  ctype  rw  struct  vtables  region  kind
+  addr  file  base  base_origin  offset  ctype  rw  struct  vtables  region  kind  idx  note
 
 * kind is field (GP4_FIELD), global, array, decl (member declaration) or member (a use of a
   declared member). A declaration is not a use: only field and member rows are evidence of access.
 
+* idx is the constant k of a `member[k]` use of a per-file array member (the row's offset is then
+  the element's: member offset + k * element size, whatever bound the struct declared; owner answer
+  2026-12-10 (2)). A variable index stays an array access at the member's offset (empty idx).
+* note is `beyond size` when such a constant index lands at or beyond the object's known size: a
+  proposed header tied to the row's vtable or static instance (its sizeof), the car (0x41c) or
+  sector (0x160) element, or a global object at G (the next global the original references after G,
+  frozen ledger). The row may be the next object, so it is not evidence: the generators skip it.
+  With no known size, note is empty and the row counts.
 * rw is read from the text around the access: w (plain `=`), rw (compound assignment, ++/--),
   a (address taken with `&`), r (anything else), decl (a struct member declaration).
 * base_origin is the right-hand side of the first assignment to the base variable in the file,
@@ -38,6 +46,7 @@ for regions) are read.
 from __future__ import annotations
 
 import argparse
+import bisect
 import collections
 import csv
 import json
@@ -243,7 +252,58 @@ def region_of(addr, regions):
     return ""
 
 
+CAR_ARRAY, CAR_STRIDE, CAR_PTR, SECTOR_SIZE = 0x0066fef0, 0x41c, 0x00679d30, 0x160
+SECTOR_PTRS = {0x00866ec0, 0x00866ecc, 0x00866ed0, 0x00866ed4, 0x00866ef0, 0x00866ef8, 0x00866f00,
+               0x00866f04, 0x00866f08}
+HEADERS = ROOT / "include" / "gp4" / "types" / "proposed"
+
+
+class KnownSizes:
+    """The known size of the object a base points at (owner answer 2026-12-10 (2), limit (b))."""
+
+    def __init__(self):
+        self.vt, self.inst = {}, {}
+        for h in sorted(HEADERS.glob("*.h")):
+            text = h.read_text(errors="replace")
+            ev = re.search(r"laptop_class_scan\.py[^\n]*", text)
+            sz = re.search(r"static_assert\(sizeof\(" + re.escape(h.stem) + r"\)\s*==\s*(0x[0-9a-fA-F]+|\d+)", text)
+            if not ev or not sz:
+                continue
+            size = int(sz.group(1), 0)
+            for v in re.findall(r"(?:--vtable |V)(0x[0-9a-fA-F]{8})", ev.group(0)):
+                self.vt[int(v, 16)] = max(size, self.vt.get(int(v, 16), 0))
+            for i in re.findall(r"--instance (0x[0-9a-fA-F]{8})", ev.group(0)):
+                self.inst[int(i, 16)] = size
+        con = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
+        self.globals = sorted(g for (g,) in con.execute("SELECT DISTINCT gaddr FROM func_globals"))
+
+    def next_global(self, g):
+        i = bisect.bisect_right(self.globals, g)
+        return self.globals[i] - g if i < len(self.globals) else None
+
+    def known(self, origin, base, vt):
+        if not origin.startswith("multi|"):
+            m = re.search(r"GP4_ARRAY\([^,]+,(0x[0-9a-fA-F]+)\)|&GP4_GLOBAL\([^,*]+,(0x[0-9a-fA-F]+)\)(?!\[)", origin)
+            if m:  # the object sits at the global itself (not at an element a pointer global points to)
+                g = int(m.group(1) or m.group(2), 16)
+                return CAR_STRIDE if g == CAR_ARRAY else self.inst.get(g) or self.next_global(g)
+            m = re.search(r"GP4_GLOBAL\([^,]*\*[^,]*,(0x[0-9a-fA-F]+)\)", origin)
+            if m:  # a pointer loaded from a global
+                g = int(m.group(1), 16)
+                if g in SECTOR_PTRS:
+                    return SECTOR_SIZE
+                if g == CAR_PTR:
+                    return CAR_STRIDE
+        if vt and (base in ("this", "self", "obj", "object") or "ecx" in origin or "ecx" in base):
+            ks = [self.vt.get(int(v, 16)) for v in vt.split(",")]
+            if all(k is not None for k in ks):
+                return max(ks)
+        return None
+
+
 def scan(out_path, vts, regions):
+    sizes = KnownSizes()
+    n_beyond = 0
     meth = collections.defaultdict(list)
     for va, ms in vts.items():
         for m in ms:
@@ -253,7 +313,7 @@ def scan(out_path, vts, regions):
     with open(out_path, "w", newline="") as fh:
         w = csv.writer(fh, delimiter="\t", lineterminator="\n")
         w.writerow(["addr", "file", "base", "base_origin", "offset", "ctype", "rw", "struct",
-                    "vtables", "region", "kind"])
+                    "vtables", "region", "kind", "idx", "note"])
         for f in sorted(SRC.glob("*/[0-9a-f][0-9a-f][0-9a-f][0-9a-f]/*.cpp")):
             try:
                 addr = int(f.stem, 16)
@@ -275,27 +335,32 @@ def scan(out_path, vts, regions):
                     o = eval_int(off)
                     w.writerow([f"0x{addr:08x}", rel, compact(base), origins[base],
                                 f"0x{o:x}" if o is not None else compact(off), " ".join(ctype.split()),
-                                classify_rw(text_nc, m.start(), end), "", vt, reg, "field"])
+                                classify_rw(text_nc, m.start(), end), "", vt, reg, "field", "", ""])
                     n_rows += 1
                 elif kind in ("GLOBAL", "ARRAY") and len(args) == 2:
                     ctype, ga = args
                     o = eval_int(ga)
                     w.writerow([f"0x{addr:08x}", rel, kind, "", f"0x{o:08x}" if o is not None else compact(ga),
                                 " ".join(ctype.split()), classify_rw(text_nc, m.start(), end), "", vt, reg,
-                                kind.lower()])
+                                kind.lower(), "", ""])
                     n_rows += 1
             structs = {}
             for sname, off, ctype, member in struct_rows(text_nc):
                 w.writerow([f"0x{addr:08x}", rel, member, "", f"0x{off:x}" if off is not None else "?",
-                            ctype, "decl", sname, vt, reg, "decl"])
+                            ctype, "decl", sname, vt, reg, "decl", "", ""])
                 structs.setdefault(sname, {})[member] = (off, ctype)
                 n_rows += 1
             for base, origin, sname, member, rw, idx in member_rows(text_nc, structs):
                 off, ctype = element_access(*structs[sname][member], idx)
+                note = ""
+                if idx is not None and off is not None:
+                    known = sizes.known(origin, base, vt)
+                    if known is not None and off >= known:
+                        note, n_beyond = "beyond size", n_beyond + 1
                 w.writerow([f"0x{addr:08x}", rel, compact(base), origin, f"0x{off:x}" if off is not None else "?",
-                            ctype, rw, sname, vt, reg, "member"])
+                            ctype, rw, sname, vt, reg, "member", "" if idx is None else str(idx), note])
                 n_rows += 1
-    return n_files, n_rows
+    return n_files, n_rows, n_beyond
 
 
 GLOBAL_IN_ORIGIN = re.compile(r"GP4_(?:ARRAY|GLOBAL)\([^,]+,(0x[0-9a-fA-F]+)\)|\b(0x00[5-9a-b][0-9a-fA-F]{5})\b")
@@ -315,7 +380,7 @@ def groups(in_path, out_path):
     agg = {}
     with open(in_path, newline="") as fh:
         for row in csv.DictReader(fh, delimiter="\t"):
-            if row["base"] in ("GLOBAL", "ARRAY") or row["rw"] == "decl":
+            if row["base"] in ("GLOBAL", "ARRAY") or row["rw"] == "decl" or row.get("note") == "beyond size":
                 continue
             k = (group_key(row), row["offset"])
             a = agg.setdefault(k, {"types": collections.Counter(), "rw": collections.Counter(),
@@ -349,8 +414,9 @@ def main():
     a = ap.parse_args()
     a.out.parent.mkdir(parents=True, exist_ok=True)
     vts = load_vtables(a.refresh_vtables)
-    n_files, n_rows = scan(a.out, vts, load_regions())
-    print(f"scanned {n_files} files, {n_rows} rows -> {a.out.relative_to(ROOT)}")
+    n_files, n_rows, n_beyond = scan(a.out, vts, load_regions())
+    print(f"scanned {n_files} files, {n_rows} rows -> {a.out.relative_to(ROOT)}; "
+          f"{n_beyond} constant-index rows flagged beyond size")
     if a.groups:
         print(f"{groups(a.out, GROUPS)} (group, offset) rows -> {GROUPS.relative_to(ROOT)}")
     return 0

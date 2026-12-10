@@ -130,6 +130,8 @@ def load_evidence(groups: set[str], struct_re: re.Pattern | None, origin_re: re.
     traced_k = load_traced(traced_kind) if traced_kind else set()
     with open(fu.OUT, newline="") as fh:
         for r in csv.DictReader(fh, delimiter="\t"):
+            if r.get("note") == "beyond size":  # constant index past the known size: maybe the next object
+                continue
             if r["rw"] == "decl":
                 if struct_re and struct_re.search(r["struct"]) and r["offset"] != "?":
                     decl.append(r)
