@@ -94,23 +94,25 @@ shared type from L1 would replace. This becomes the work list for the plan's pha
 not byte matching. Do not extend `docs/t3/` or `tools/t3/` for byte matching. `tools/t3/boundaries.py`
 and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
 
-## Remaining work (session 16, 2026-12-10)
+## Remaining work (session 18, 2026-12-10)
 
-Plain counts of what is left per task, from `docs/types/vtable-coverage.md` (`tools/laptop_vtable_coverage.py`)
-and `docs/types/audit.md` section 3. L0, L3 and L4 are closed (L4 is only re-run as headers land).
+**Scope (owner decision, 2026-12-10).** Phase 3's AGENTS.md rule 3 makes the desktop write shared types at
+accept time, and its `gp4-layout` agent and class-cluster order cover any family it works on. The laptop's
+L1 and L2 work therefore stops at the four items below; everything else (the 30 smaller class families, the
+25 two-file clusters, the 1,144 single-file structs) is left to the desktop's accept-time types. L0, L3 and
+L4 are closed (L4 is only re-run as headers land).
 
-| Task | Left | Where the list is |
-|---|---|---|
-| **L1 classes** | 196 split vtables: 47 covered by a class header (session 17: +0x005f0850 family, +0x005f0cec family); **61 uncovered game vtables in 38 families** (next: 0x005f0d3c (2, 13), 0x005fa068 (1, 11), SlotTable's 0x005f9a10 (1 uncovered, 10), 0x005f0f38 (14, 8), 0x005f9e9c (2, 8), 0x005f0758 (2, 7), 0x005f0548 (4, 5), 0x005fa05c (2, 5)); 88 library vtables (R4 51, R6 18, R2 16, R5 3) are out of scope (AGENTS.md rule 9). Class 0x005f9c08 waits for its constructor 0x005aa160. | `docs/types/vtable-coverage.md` |
-| **L1 clusters** | **37 multi-file clusters with no shared type, 112 files**: one of 18 files (#1 `Rec20`/`MenuItem`, ruled not one type), one of 9 (#2, class 0x005f9c08, deferred), 5 of 4 files, 5 of 3, 25 of 2. The 1,148 single-file structs are not counted as work. | `docs/types/audit.md` section 3 |
-| **L1 GP4PP flag enums** | not started: the bitmasks behind CarDynamicData and TrackSector flag fields (`CarPartsFlags`, `SegPitFlags`, ...). | step C of the session prompts |
-| **L1 waiting on the desktop** | 4 car bases (and CarDynamicData +0x0c8, +0x250) stay probable until 0x0043021c is ruled (REQUESTS.md). | `docs/types/README.md` |
-| **L2 names** | not started: the community tool lists, and class names for the vtables still to come (each family adds its own `low` names). | `docs/names/` |
+| Task | In scope | Left (end of session 18) | Where the list is |
+|---|---|---|---|
+| **L1 classes** | families with **5 or more tied files** | **4 families** (session 18 did 0x005f0d3c, 0x005fa068, the rest of 0x005f9a10 and 0x005fa05c): 0x005f0f38 (8 tied files, 14 vtables), 0x005f9e9c (8, size 0x28), 0x005f0758 (7), 0x005f0548 (5, 4 large classes). First, fix the class-scan `base_origin` finding (`docs/types/README.md`, session 18) and re-run `laptop_class_status.py` | `docs/types/vtable-coverage.md` (195 split vtables, the desktop's split) |
+| **L1 clusters** | clusters with **3 or more files**, except #1 (`Rec20`/`MenuItem`, ruled not one type) and #2 (class 0x005f9c08, deferred) | **10 clusters, 35 files**: #3-#7 (4 files each), #8-#12 (3 files each) | `docs/types/audit.md` section 3 |
+| **L1 GP4PP flag enums** | the bitmasks behind CarDynamicData and TrackSector flag fields (`CarPartsFlags`, `SegPitFlags`, ...) | not started | step C of the session prompts |
+| **L2 names** | the community tool lists | not started (class names come with each family) | `docs/names/` |
+| waiting on the desktop | 4 car bases (and CarDynamicData +0x0c8, +0x250) stay probable until 0x0043021c is ruled | open (REQUESTS.md) | `docs/types/README.md` |
 
-**Estimate: about 9-11 more laptop sessions at ~150K tokens each.** Classes 5-6 (past sessions wrote 7-12
-headers each; many of the 40 families are one-slot singletons that go faster), the clusters with 3 or more
-files 1-2 (the 25 two-file clusters only where a class or trace ties them), flag enums 1, L2 lists and names
-1-2. The count drops if the desktop's phase 6 finds some families need no header (no accepted user).
+**Estimate: about 3-4 laptop sessions at ~150K tokens each** (written at 4 at session 18's start). The tool fix
+and the 4 remaining families take about 1-1.5 (0x005f0f38 with 14 vtables and 0x005f0548 with 4 large classes
+are the long ones), the 10 clusters about 1, and the flag enums plus the community name lists about 1.
 
 ## Status (laptop, updated 2026-12-10, session 15)
 
@@ -229,6 +231,20 @@ files 1-2 (the 25 two-file clusters only where a class or trace ties them), flag
   - `laptop_vtable_coverage.py` reads GetProcessHeap/HeapAlloc sizes, so 107 of the 196 vtables now have a size.
   - Coverage: 47 covered; uncovered game families 40 -> 38.
   - **Next:** 0x005f0d3c ("F1 Audio Data Transfer", 0x17d8), then the rest of the list. C (flag enums) is not started.
+
+- **Session 18** (`docs/laptop/SESSION-2026-12-10-8.md`, `checkpoint/laptop-types-18`):
+  - **Start:** hashes OK. Freshness re-run after phase 3: 115 states changed (was 89). 0x005aa160 is still todo, and there is no
+    answer on 0x0043021c.
+  - **A**, owner answers (7)/(8):
+    - Scope cut: "Remaining work" was rewritten (8 families, 10 clusters, flag enums, community lists; about 4 sessions).
+    - 0x0041c145 stays out (2 of its 7 callees reload ebx with the same base).
+    - The desktop's 195-table split is now used (`tools/laptop_vtables_split.py`).
+    - Name rules (a)-(c): only 0x0046f850 changed.
+    - `CountedString` gets a comment.
+  - **B:** families 0x005f0d3c (`Class_005f0d3c`, `F1AudioDataTransfer`), 0x005fa068, 0x005fa094 (SlotTable `NEED_NONE`) and
+    0x005fa05c (`Class_005fa05c` + `NEED_NONE` 0x005f9e7c). Coverage went from 47 to 53 covered, and uncovered game families from 38 to 34.
+  - Re-adoption list: 10 new and 10 changed headers (`tools/laptop_readopt.py`).
+  - **Next:** the class-scan `base_origin` fix, then 0x005f0f38, 0x005f9e9c, 0x005f0758 and 0x005f0548.
 
 ## Reporting
 

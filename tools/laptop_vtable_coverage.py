@@ -49,10 +49,13 @@ HDRS = ROOT / "include/gp4/types/proposed"
 # scan name -> header (the same mapping as laptop_audit.py)
 HDR_OF_SCAN = {"HandleTable": "SlotTable", "VoiceManager": "VoiceSlotTable", "V0x005f9a40": "CAAudioDriverDX8EAX",
                "V0x005f9eb8": "CAAudioDriverDX8EAX", "V0x005f9c80": "CAAudioDriverDX8EAX",
-               "V0x005f0884": "GP4ScreenTextObject", "V0x005f08b4": "GP4ScreenPosObject"}
+               "V0x005f0884": "GP4ScreenTextObject", "V0x005f08b4": "GP4ScreenPosObject",
+               "V0x005f0d78": "F1AudioDataTransfer"}
 # derived shader classes with no fields of their own (session 8: size 0x60 = CGP4Shader's, "need none")
 NEED_NONE = {0x005F058C: "CGP4Shader.h", 0x005F05A4: "CGP4Shader.h", 0x005F0710: "CGP4Shader.h",
-             0x005F0D14: "Class_005f0cec.h"}  # session 17: size 0x14 = Class_005f0cec's
+             0x005F0D14: "Class_005f0cec.h",  # session 17: size 0x14 = Class_005f0cec's
+             0x005FA094: "SlotTable.h",  # session 18: new(0x10) in 0x005b4200 = SlotTable's size
+             0x005F9E7C: "Class_005fa05c.h"}  # session 18: HeapAlloc(0x10) in 0x004d8840 = Class_005fa05c's size
 OUT_MD = ROOT / "docs/types/vtable-coverage.md"
 OUT_TSV = ROOT / "docs/types/vtable-coverage.tsv"
 FAMILY_MAX_HOLDERS = 12

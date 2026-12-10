@@ -40,16 +40,9 @@ SKIP = re.compile(r"(StartAddress\d*|JumpBack\w*|Patch\w*|Operands|^UnkFunction\
 GENERIC = re.compile(r"(^(Unk|unk|field|ptr[A-Z]?)|Addr_0x)")
 
 
-def main():
-    db = sqlite3.connect(f"file:{LEDGER}?mode=ro", uri=True)
-    funcs = {a: s for a, s in db.execute("select addr, size from functions")}
-    state = states_now(dict(db.execute("select addr, state from ledger")))  # per progress/ledger.txt
-    names = dict(db.execute("select addr, name from names"))
-    grefs = {}
-    for a, n in db.execute("select gaddr, count(*) from func_globals group by gaddr"):
-        grefs[a] = n
-    b = Binary.load(find_exe())
-    rows, seen = [], {}
+def gp4pp_decls():
+    """addr -> (GP4PP name, [file:line, ...]) for every `DWORD <name> = 0x...` declaration kept."""
+    seen = {}
     for path in sorted(GP4PP.rglob("*.[ch]*")):
         if ".git" in path.parts:
             continue
@@ -63,6 +56,22 @@ def main():
                     seen[addr][1].append(rel)
                     continue
                 seen[addr] = (name, [rel])
+    return seen
+
+
+def main():
+    db = sqlite3.connect(f"file:{LEDGER}?mode=ro", uri=True)
+    funcs = {a: s for a, s in db.execute("select addr, size from functions")}
+    state = states_now(dict(db.execute("select addr, state from ledger")))  # per progress/ledger.txt
+    names = dict(db.execute("select addr, name from names"))
+    grefs = {}
+    for a, n in db.execute("select gaddr, count(*) from func_globals group by gaddr"):
+        grefs[a] = n
+    b = Binary.load(find_exe())
+    rows, seen = [], gp4pp_decls()
+    # rule (c), owner answer 2026-12-10 (8): the binary's own string beats a community name
+    from laptop_names_strings import build_rows
+    strname = {int(r[0], 16): r[1] for r in build_rows(db) if r[0] != "-" and r[4] in ("high", "medium")}
     import subprocess
     commit = subprocess.run(["git", "-C", str(GP4PP), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
     for addr, (name, refs) in sorted(seen.items()):
@@ -82,6 +91,9 @@ def main():
         if addr in names:
             ev += f"; ledger already names it {names[addr]}"
             conf = "existing" if names[addr] != name else "agrees"
+        if strname.get(addr) and strname[addr] != name and conf in ("high", "medium"):
+            ev += f"; the binary's own string names it `{strname[addr]}` (proposed-strings.tsv), which wins (rule (c)): kept as an alias"
+            conf = "alias"
         rows.append((f"0x{addr:08x}", name, kind, ev, conf))
     write_names(OUT, (r for r in rows if r[2] != "code"))  # with the ident column (A3)
     from collections import Counter

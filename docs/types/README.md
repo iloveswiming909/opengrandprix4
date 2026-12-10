@@ -671,6 +671,76 @@ empty routine 0x005ae990, then calls a method of the object at +0x4. Slots 1-3 a
   the fieldless shaders 0x60).
 - **Coverage:** 45 -> 47 covered, 63 -> 61 uncovered game vtables, 39 -> 38 uncovered game families.
 
+## Owner answers of 2026-12-10 (7) and (8) (session 18)
+
+- **0x0041c145 stays out.** The tracer's `preserves(g, "ebx")` over the seven `call_regs` targets
+  (0x0041bc3a, 0x0041bd56, 0x0041bbef, 0x0041befb twice, 0x0041c027, 0x0041c00c): five pass, two fail.
+  0x0041c00c writes `mov ebx, 0x6380d8` itself, and 0x0041bd56 fails through its callee 0x0041bce9, which
+  does the same. In both, the only write reloads the array's own base, so `ebx` still holds 0x006380d8
+  afterwards. But `preserves()` does not hold, so under the ruling the tie is not restored (Rec300 stays
+  94/6 over 37 files). Open question: may a callee whose only write to the register is the same constant
+  base count as preserving it?
+- **The family rule stands** (primary-base tree; the 1-2 slot and utility roots excluded; a class derived
+  from a utility base is its own family, with the utility base named in the header comment).
+- **The vtable split is now the desktop's.** `tools/laptop_vtables_split.py` regenerates
+  `build/types/classes/_vtables_split.json` with `gp4re.clusters.split_tables` over `docs/t3/vtables.json`,
+  with references from the frozen ledger's `func_globals`: **195 tables** (session 4's one-off split had
+  196). The one difference: session 4 cut the library table 0x005f1aa8 (27 slots, D3DX region, slot
+  functions of kind `lib`) at 0x005f1ae8 into 16 + 11 slots, but no ledger function and no dword in GP4.exe
+  references 0x005f1ae8 (the only byte match, at 0x00447371, is inside a `call` displacement). Every other
+  table has the same start and slot count. Storers (the functions that store a vtable) are kept from session
+  4's scan: `func_globals` also lists functions that only compare or read a vtable, and taking them would
+  change the method counts of 8 tables. Coverage re-run: 47 covered, 61 uncovered game (38 families), 87
+  library (was 88); the game side is unchanged.
+- **Names** (`docs/names/README.md`): (a) a `Class::Method` string in the class's own vtable slot is
+  `high`, and a base named only from its derived classes is `low`; (b) a prose error string is `medium`
+  (`F1AudioDataReceiver` stands); (c) the binary's own string beats a community name, which changed one
+  name (0x0046f850 `CGP4Cockpit::LoadMesh`, with GP4PP's `CockpitLoadMesh` as an alias).
+- **`CountedString`** keeps its neutral name (comment in `Class_005f0850_members.h`: the layout matches VC6's
+  reference-counted `std::basic_string<char>`; replacing it is a later modernisation decision).
+- **Scope**: `docs/LAPTOP-TASKS.md` "Remaining work".
+
+## The 0x005f0d3c family (session 18)
+
+- **`Class_005f0d3c.h`** (abstract base, 0xc; 3 confirmed). The constructor 0x004cad80 (accepted) is called only by
+  the derived constructor, and its farthest store (+0x8) is the base's size evidence. Slots 3-11 are the empty
+  0x005ae990. Its own slots 12/13 (0x004caf30, 0x004cb050, todo) also fill +0x1578.. and +0x16c4..; under the
+  derived-evidence rule those blocks stay in the derived header until the slots are accepted.
+- **`F1AudioDataTransfer.h`** (vtable 0x005f0d78, 0x17d8 from `HeapAlloc` in the creator 0x00509f00; 1 confirmed, 1
+  declared, 3 provisional, one pad). The receiver pointer at +0x17d4 is confirmed by 11 accepted methods. The
+  blocks at +0xc, +0x16c4 and +0x17a4 are only passed by address to the receiver's slots 1-3, so the status tool
+  does not count them as uses (declared / provisional); their bounds come from those addresses. Name `medium` from
+  the creator's error string "F1 Audio Data Transfer Class not created" (rule (b)).
+- Coverage: 47 -> 49 covered vtables, 38 -> 37 uncovered game families.
+
+## The 0x005fa068 family (session 18)
+
+- **`Class_005fa068.h`** (0xc; 3 confirmed, all 13 methods accepted): a forwarding wrapper. Slots 0-4 call slots
+  +0x30..+0x40 of the object at +0x4, slots 5-9 the same slots of the object at +0x8. Its size is the `new(0xc)` in
+  its only creator 0x005b18c0 (todo, constructor of vtable 0x005f9e7c), which also creates the CAAudioDriverDX8EAX
+  at its own +0x4 and stores this wrapper at the driver's +0xc. No name (no string).
+- Coverage: 49 -> 50 covered vtables, 37 -> 36 uncovered game families.
+
+## The rest of the 0x005f9a10 family, and the 0x005fa05c family (session 18)
+
+- **0x005fa094** (the third SlotTable vtable) adds no field: its only creator 0x005b4200 allocates it with
+  `new(0x10)`, SlotTable's size. It is a `NEED_NONE` row of `SlotTable.h`, like VoiceSlotTable (slot 11 0x005b44a0 is
+  its deleting destructor). The 0x005f9a10 family is now fully covered.
+- **`Class_005fa05c.h`** (0x10; 1 confirmed, 2 declared, 1 provisional). 0x005b4200 (todo) is its constructor: it
+  creates the 0x005fa094 table at +0xc. The derived 0x005f9e7c (HeapAlloc(0x10) in 0x004d8840) adds no field
+  (`NEED_NONE`). Its constructor 0x005b18c0 fills +0x4 with a CAAudioDriverDX8EAX and +0x8 with the Class_005fa068
+  wrapper, and links the wrapper into the driver's +0xc. So these four headers describe one audio object graph:
+  Class_005fa05c -> CAAudioDriverDX8EAX, Class_005fa068, SlotTable.
+- **Tool finding (not fixed this session).** `laptop_class_scan.py` takes any field-usage row whose `base_origin`
+  starts with `self` as a use of the class. A pointer loaded from a field (`target = self->Target04`, then
+  `target->Vtable00`) is therefore credited as a read of the class's own +0x0. The vtable members of
+  Class_005fa068 and Class_005fa05c list such reads (their statuses still hold: Class_005fa068's vtable has
+  its constructor's writes; Class_005fa05c's has real writes in 0x005b4290 that the scan misses). In the other
+  direction, the load itself (`self->Target04`, a read of +0x4) is recorded only as a declaration, which is why
+  `driver` and `table` are `declared`. Fixing both changes evidence across all class headers, so it goes first next
+  session, followed by a full `laptop_class_status.py` re-run.
+- Coverage: 50 -> 53 covered vtables, 36 -> 34 uncovered game families.
+
 ## Not done yet
 
 - GP4PP's flag types (`CarPartsFlags`, `SegPitFlags`, ...) are reduced to plain integers with the

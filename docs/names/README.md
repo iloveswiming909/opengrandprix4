@@ -21,16 +21,32 @@ Confidence words:
   never meant to override.
 - **agrees**: same as the ledger.
 - **ambiguous**: no single owner. Listed for a human; not a proposal.
+- **alias** (session 18, rule (c) below): a community name for a function the binary's own string
+  names differently. It is kept as an alias of the string's name and is not a proposal of its own.
+
+**Class name evidence (owner answer 2026-12-10 (8) A4).**
+- (a) A `Class::Method` string used by a function in the class's own vtable slot is `high`, and the
+  header takes that name (`GP4ScreenTextObject`, `CAAudioDriverDX8EAX`). A base class named only from
+  its derived classes is `low` and its header keeps the address name (`Class_005f0850`).
+- (b) A prose error string that names the class from outside its code (for example "ERROR - F1 Audio
+  Data Receiver Class not created", printed by the creator 0x00509f00) is `medium`: `F1AudioDataReceiver`.
+- (c) **The binary's own string beats a community name.** Where `proposed-strings.tsv` (high or medium)
+  and GP4PP name the same function differently, the string's name is the proposal and the GP4PP name
+  is kept as an alias: `laptop_names_gp4pp.py` marks that row `alias`, and `laptop_names_strings.py`
+  notes the alias in the string row's evidence. Applied in session 18; it changed one name:
+  0x0046f850 is `CGP4Cockpit::LoadMesh` (ident `CGP4Cockpit_LoadMesh`, high), with GP4PP's
+  `CockpitLoadMesh` (Patches/SteeringWheels.cpp:151) as its alias. No other address has both
+  (the class and R5 inputs share no address with GP4PP).
 
 | File | Source | Rows | high / medium / existing / ambiguous |
 |---|---|---|---|
-| `proposed-gp4pp.tsv` | GP4PP `DWORD <name> = 0x...` declarations (a8ef59f), checked against the ledger's function starts and data references | 67 (30 functions, 37 globals) | 60 / 5 / 2 / 0 |
+| `proposed-gp4pp.tsv` | GP4PP `DWORD <name> = 0x...` declarations (a8ef59f), checked against the ledger's function starts and data references | 67 (30 functions, 37 globals) | 59 / 5 / 2 / 0, plus 1 alias (0x0046f850, rule (c)) |
 | `proposed-r5.tsv` | the 8 laptop R5 names (`docs/laptop/names-r5.txt`), all already in the ledger as provisional | 8 | 6 / 2 / 0 / 0 |
 | `proposed-classes.tsv` | the R5 class headers in `include/gp4/types/proposed/` (constructors, destructors, vtable slots, static instances), from `classes.in.tsv` | 78 | 33 / 34 / 0 / 0, plus 11 low: 8 class names (sessions 10, 12), `MenuElement_Create` and `Menu_Load` (session 12), and the struct name `WheelState` (session 16) |
 | `proposed-strings.tsv` | GP4's own `Class::Method` debug strings (33 names) | 39 | 17 / 0 / 4 / 18 |
 
 Cross-checks: GP4PP's `CockpitLoadMesh` and the string `CGP4Cockpit::LoadMesh` name the same
-function, 0x0046f850. Two GP4PP names differ from the ledger: 0x0044d440 `DeviceFlushState`
+function, 0x0046f850 (settled by rule (c): the string's name wins). Two GP4PP names differ from the ledger: 0x0044d440 `DeviceFlushState`
 (ledger: `D3DStateCache_Flush`) and 0x005372de `LoadTweakerFunc` (ledger: `Log_Open`). 19 GP4PP
 addresses are mid-function patch sites and are left out.
 
