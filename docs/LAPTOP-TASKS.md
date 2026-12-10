@@ -119,7 +119,7 @@ shared type from L1 would replace. This becomes the work list for the plan's pha
 not byte matching. Do not extend `docs/t3/` or `tools/t3/` for byte matching. `tools/t3/boundaries.py`
 and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
 
-## Remaining work (session 20, 2026-12-10)
+## Remaining work (session 21, 2026-12-10)
 
 **Scope (owner decision, 2026-12-10).** Phase 3's AGENTS.md rule 3 makes the desktop write shared types at
 accept time, and its `gp4-layout` agent and class-cluster order cover any family it works on. The laptop's
@@ -127,17 +127,17 @@ L1 and L2 work therefore stops at the four items below; everything else (the 30 
 25 two-file clusters, the 1,144 single-file structs) is left to the desktop's accept-time types. L0, L3 and
 L4 are closed (L4 is only re-run as headers land).
 
-| Task | In scope | Left (end of session 19) | Where the list is |
+| Task | In scope | Left (end of session 21) | Where the list is |
 |---|---|---|---|
-| **L1 classes** | families with **5 or more tied files** | **1 family** (session 20 did 0x005f0758 and 0x005f0f38: base plus the 3 derived classes with own evidence; the other 10 derived wait, open question): 0x005f0548 (5 tied files, 4 large classes) | `docs/types/vtable-coverage.md` (195 split vtables, the desktop's split) |
+| **L1 classes** | families with **5 or more tied files** | **done** (session 21: 0x005f0548, base plus 0x005f0524; derived classes with no accepted own-field method get README notes, not headers, owner answer 2026-12-10 (11.1)) | `docs/types/vtable-coverage.md` (195 split vtables, the desktop's split) |
 | **L1 clusters** | clusters with **3 or more files**, except #1 (`Rec20`/`MenuItem`, ruled not one type) and #2 (class 0x005f9c08, deferred) | **10 clusters, 35 files**: #3-#7 (4 files each), #8-#12 (3 files each) | `docs/types/audit.md` section 3 |
 | **L1 GP4PP flag enums** | the bitmasks behind CarDynamicData and TrackSector flag fields (`CarPartsFlags`, `SegPitFlags`, ...) | not started | step C of the session prompts |
 | **L2 names** | the community tool lists | not started (class names come with each family) | `docs/names/` |
 | waiting on the desktop | 4 car bases (and CarDynamicData +0x0c8, +0x250) stay probable until 0x0043021c is ruled | open (REQUESTS.md) | `docs/types/README.md` |
 
-**Estimate: about 2.5 laptop sessions at ~150K tokens each** (session 20). 0x005f0548 takes about half a session, the 10 clusters about 1, and the flag enums plus the community name lists about 1. Every new class header gets its adoption family in the same session (owner answer 2026-12-10 (10.2)).
+**Estimate: about 2 laptop sessions at ~150K tokens each** (session 21): the 10 clusters about 1, the flag enums plus the community name lists about 1. Every new class header gets its adoption family in the same session (owner answer 2026-12-10 (10.2)).
 
-## Status (laptop, updated 2026-12-10, session 15)
+## Status (laptop, updated 2026-12-10, session 21)
 
 - [x] **L0** done 2026-12-08, PR #15. The baseline is method (a), the backup
   `state/backups/gp4re.20261207-191516.split-baseline.sqlite`: the desktop copy, taken before
@@ -299,6 +299,19 @@ L4 are closed (L4 is only re-run as headers land).
     - Coverage 55 -> 61 covered; confirmed 643 -> 658.
   - Re-adoption line: 16 new, 18 changed.
   - **Next:** 0x005f0548; then the 10 clusters; then the flag enums and the community lists.
+
+- **Session 21** (`docs/laptop/SESSION-2026-12-10-11.md`, `checkpoint/laptop-types-21`):
+  - **Start:** hashes OK; the export is unchanged since 4266571; no new desktop answer.
+  - **A**, owner answers (11):
+    - (1) No headers from disassembly alone. README notes list the ten derived 0x005f0f38 classes: vtable, size,
+      constructor and stores. These come from the new `tools/laptop_ctor_stores.py`.
+    - Finding: `Class_005f0eec` (0xa4) and `Class_005f0ed4` (0x90) now have exact sizes.
+    - (2) `Class_005f0758` keeps neutral names, with a units comment.
+  - **B:** family 0x005f0548, the last in-scope class family: `Class_005f0548.h` (0x298, 3 confirmed) and
+    `Class_005f0524.h` (0x354, 5 confirmed). 0x005f0464 and 0x005f060c get notes only. Adoption family
+    `record_owners` (3 files, 0 mismatches). Coverage went from 61 to 63; confirmed from 658 to 666.
+  - Re-adoption line: 18 new, 18 changed.
+  - **Next:** the 10 clusters (#3-#12), then the flag enums and the community lists.
 
 ## Reporting
 
