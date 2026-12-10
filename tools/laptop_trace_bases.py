@@ -46,6 +46,10 @@ CAR_PTR = 0x00679D30
 SEC_PTRS = range(0x00866EC0, 0x00866F09)
 SEC_FROM_CAR = (0x1C, 0x1B8)
 KIND = {"car": "car", "seg": "sector", "segment": "sector"}
+# session 10 (L1, the car tie): R1 bases the workers named by role rather than as the car. They are
+# traced as car candidates; only a traced one counts (a name like `record` is no evidence by itself).
+CAR_CANDIDATES = {"record", "rec", "body", "self", "other", "source", "subject", "object", "obj", "owner",
+                  "target", "first", "second", "entry", "state", "esi", "edi", "ebx", "s.esi", "s.edi", "s.ebx"}
 # uses of members of per-file structs that describe the car / the sector (field-usage kind "member"),
 # the same --struct-re patterns the CarDynamicData / TrackSector generators use
 STRUCT_KIND = [(re.compile(r"Unknown_0066fef0|_Car$"), "car"), (re.compile(r"Segment|Sector"), "sector")]
@@ -71,6 +75,7 @@ class Tracer:
         self.pres = {}
         self.why = ""
         self.memo = {}  # (func, reg, kind) -> evidence str | None
+        self.ret_memo = {}  # func -> evidence that it returns a car pointer in eax | None
 
     def insns(self, f):
         if f not in self.cache:
@@ -159,6 +164,10 @@ class Tracer:
                 return self.stop(ins_list, j)
             if m == "call":
                 o = ins.operands
+                if reg == "eax" and kind == "car" and o and o[0].type == x86.X86_OP_IMM:
+                    ev = self.returns_car(o[0].imm, depth + 1)
+                    if ev:
+                        return f"0x{ins.address:08x} call 0x{o[0].imm:08x} (car accessor: {ev})"
                 if reg in ("eax", "ecx", "edx") or not (o and o[0].type == x86.X86_OP_IMM) \
                         or not self.preserves(o[0].imm, reg):
                     return self.stop(ins_list, j)  # the callee may clobber it; no proof
@@ -211,6 +220,24 @@ class Tracer:
         ev = self.entry(caller, reg, kind, depth + 1)
         return f"entry of 0x{caller:08x} <- {ev}" if ev else None
 
+    def returns_car(self, f, depth):
+        """Evidence that at least one `ret` of f leaves a traced car pointer in eax
+        (a car accessor), else None. One proving `ret` is enough, as for call sites."""
+        if f in self.ret_memo:
+            return self.ret_memo[f]
+        if depth > 6 or f not in self.ext:
+            return None
+        self.ret_memo[f] = None  # cycle guard
+        saved = self.why
+        for idx, ins in enumerate(self.insns(f)):
+            if ins.mnemonic == "ret":
+                ev = self.reg_at(f, idx, "eax", "car", depth)
+                if ev:
+                    self.ret_memo[f] = f"0x{f:08x} ret at 0x{ins.address:08x} <- {ev}"
+                    break
+        self.why = saved
+        return self.ret_memo[f]
+
     def entry(self, f, reg, kind, depth=0):
         key = (f, reg, kind)
         if key in self.memo:
@@ -235,6 +262,8 @@ def wanted():
             if r["rw"] == "decl" or fu.group_key(r).startswith("g:"):
                 continue
             kind = KIND.get(r["base"])
+            if kind is None and r["region"] == "R1" and r["base"] in CAR_CANDIDATES:
+                kind = "car"
             if r.get("kind") == "member":
                 kind = next((k for rx, k in STRUCT_KIND if rx.search(r["struct"])), None)
             if kind is None:

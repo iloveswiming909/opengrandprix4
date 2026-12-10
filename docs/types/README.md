@@ -7,7 +7,7 @@ assert). Until then, `tools/laptop_check_layout.py` recomputes every offset from
 
 | Type | Header | Size | Confirmed | Probable | Partial | Declared | Provisional | GP4PP placeholders left as padding | Accepted functions that would switch | Open conflicts |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `CarDynamicData` | `include/gp4/types/proposed/CarDynamicData.h` | 0x41c (stride confirmed) | 212 | 45 | 8 | 10 | 31 | 67 fields | 266 (e.g. 0x00402db6, 0x004035c3, 0x00408359, 0x00444419) | 0x70 snapshot noted; 11 straddles, 300 narrower reads |
+| `CarDynamicData` | `include/gp4/types/proposed/CarDynamicData.h` | 0x41c (stride confirmed) | 255 | 32 | 14 | 5 | 18 | 49 fields | 454 (e.g. 0x00402db6, 0x004035c3, 0x00408359, 0x00444419) | 0x70 snapshot noted; 21 straddles, 417 narrower reads |
 | `TrackSector` | `include/gp4/types/proposed/TrackSector.h` | 0x160 (stride confirmed) | 35 | 11 | 4 | 6 | 32 | 108 fields | 69 (e.g. 0x00402db6, 0x00405e6e, 0x00405efa, 0x004094e3) | 5 straddles, 38 narrower reads |
 
 **Data sources (owner rule 2026-12-09 (3)).** Function states in this file, in the class headers and in
@@ -105,7 +105,7 @@ Regenerate (the commands used for the current headers; the first one rebuilds th
     python tools/laptop_trace_bases.py
     python tools/laptop_gen_gp4pp_type.py CarDynamicData --stride 0x41c --group g:0x0066fef0 \
       --group name:R1:car --group name:R3:car --group g:0x00679d30 \
-      --struct-re 'Unknown_0066fef0|_Car$' --forward TrackSector \
+      --struct-re 'Unknown_0066fef0|_Car$' --forward TrackSector --traced-kind car \
       --stride-evidence '0x00408359 and 0x00445267 step the 0x0066fef0 array by 0x41c'
     python tools/laptop_gen_gp4pp_type.py TrackSector --stride 0x160 \
       --group g:0x00866ec0 --group g:0x00866ecc --group g:0x00866ed0 --group g:0x00866ed4 \
@@ -116,6 +116,40 @@ Regenerate (the commands used for the current headers; the first one rebuilds th
       --stride-evidence 'accepted code steps records by 0x160 (e.g. GP4_GLOBAL(uint32_t,0x00866ef8)-0x160)'
     python tools/laptop_class_status.py   # after laptop_class_scan.py for each class
     python tools/laptop_check_layout.py
+
+## The car tie (session 10)
+
+The R1 bases the workers named by role (`record`, `rec`, `body`, `self`, `other`, `source`,
+`subject`, `object`, `first`/`second`, `esi`/`edi`/`ebx` and similar, listed in `CAR_CANDIDATES` in
+`tools/laptop_trace_bases.py`) are now traced as car candidates. A name alone is no evidence. A base
+counts only when one caller provably passes a car:
+- the car array (`add esi, 0x66fef0` after `imul` by the stride, or `lea`/`mov` into the array);
+- the car pointer 0x00679d30;
+- or, new, a pointer returned by a **car accessor**: a direct callee one of whose `ret`s leaves a traced
+  car in `eax` (found twice).
+
+`laptop_gen_gp4pp_type.py --traced-kind car` takes those traced rows into CarDynamicData whatever
+the base's name. Untraced role-named rows never count, not even as probable.
+
+The tracer now covers 681 bases, up from 244: car 354 traced and 295 untraced (was 147 / 65).
+Of the 437 new car candidates, 206 are traced.
+
+| CarDynamicData | confirmed | probable | partial | declared | provisional | pad | functions | straddles | narrower |
+|---|---|---|---|---|---|---|---|---|---|
+| before (session 9, regenerated identically) | 212 | 45 | 8 | 10 | 31 | 67 | 266 | 11 | 300 |
+| after | 255 | 32 | 14 | 5 | 18 | 49 | 454 | 21 | 417 |
+
+What "tied" counts, before and after:
+- **Files with traced car evidence** in the header: 379, was 189. Files with any car evidence: 452,
+  was 264.
+- **Audit ties** (`docs/types/audit.md`, a per-file *struct* tied to the header): 50 structs, was 48.
+  The cluster itself stays at 34 tied files (it now has 121 files, down from 179, after the class
+  headers re-split the clustering). 276 of the 342 traced car functions declare no per-file struct:
+  they use raw `GP4_FIELD(..., record, off)`. So they feed the header's evidence but cannot raise a
+  struct-tie count.
+
+New conflicts: 10 new straddles, from 0x00425bed, 0x004350f1 and 0x0041062a (`conflicts.md`,
+"Still open").
 
 ## Audit clusters checked (session 7, 2026-12-09)
 
@@ -252,6 +286,5 @@ destroyer, all medium).
   `build/types/classes/_vtables_split.json`.
 - GP4PP's flag types (`CarPartsFlags`, `SegPitFlags`, ...) are reduced to plain integers with the
   GP4PP type named in the comment. Bit-level enums are a follow-up.
-- The R1 groups `record`, `rec`, `body`, `self` and `other` match GP4PP's car widths at 63 to 88%.
-  They are probably cars in many files, but they are not counted as evidence until each is tied
-  to a car base.
+- The R1 role-named bases that the tracer could not tie (231 (function, register) pairs, most
+  stopped at a call it cannot prove preserves the register) stay out of the evidence.
