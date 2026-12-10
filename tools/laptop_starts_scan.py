@@ -777,11 +777,21 @@ def main():
 
     # ---- proposed actions for the desktop (nothing is applied here) ---------------------------------
     acts = {}  # (action, addr) -> row
+    # session 11: a start the desktop re-included or added (docs/boundaries/applied.tsv, via
+    # tools/laptop_freshness.py) is a live function now, so absorbing it is not proposed
+    sys.path.insert(0, str(ROOT / "tools"))
+    import laptop_freshness  # noqa: E402
+    live_now = laptop_freshness.live_applied()
+    dropped_live = []
 
     def act(action, a, target, conf, evidence, cmd, sc=None):
         """sc: scope override. EH funclets and __ehhandler stubs sit in .text$x at the end of the
         image (R6), but they belong to their parent, so they take the parent's scope."""
         key = (action, a)
+        if action == "absorb-start" and live_now.get(a) not in (None, "excluded"):
+            if a not in dropped_live:
+                dropped_live.append(a)
+            return
         if key not in acts:
             led = f"ledger: {state[a]}/{fkind.get(a)}; " if a in state else ""
             if a in MISDECODE:        # owner answer 2026-12-09 (4), A2: weak, with the byte evidence
@@ -892,6 +902,7 @@ def main():
     for site, (h, _) in site_holder.items():
         hold_cnt[("data", h)] += 1
     summary = {
+        "absorb_dropped_live_on_desktop": [f"0x{a:08x}" for a in sorted(dropped_live)],
         "candidates": len(cand),
         "kinds": by_scope(rows, lambda r: r[0]),
         "per_region": {f"{k}|{r}": n for (k, r), n in sorted(collections.Counter((r[0], r[7]) for r in rows).items())},
