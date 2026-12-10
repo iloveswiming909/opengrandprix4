@@ -35,6 +35,11 @@ docs/types/adoption-<family>.tsv (+ .json), one row per (file, class, kind); mis
 *no field* (the offset falls in no member).
 
     python tools/laptop_adoption.py CGP4Shader     # likewise class29, class31, R5
+    python tools/laptop_adoption.py screen_objects # session 20: likewise audio_transfer, audio_engine
+
+Rows marked `array decay` (an array member used without an index) are address uses: at a member's start
+they are no mismatch whatever their declared width; inside a member they are `narrower` (10.1).
+Every class header of laptop_class_status.py HEADERS belongs to one family (checked on each run).
 """
 from __future__ import annotations
 
@@ -102,8 +107,15 @@ def base_label(r) -> str:
 FAMILIES = {
     "CGP4Shader": lambda h: h.startswith("CGP4"),
     "class29": lambda h: h in {f"Class_{v}.h" for v in "005fa374 005fa3e8 005fa45c 005fa4d0 005fa544 005fa5b8 005fa62c".split()},
-    "class31": lambda h: h.startswith("Class_") and h not in FAMILY29,
+    # session 20: an explicit list (the old `Class_*` test also took in the session 17-18 headers)
+    "class31": lambda h: h in {f"Class_{v}.h" for v in ("005fa6b0 005fa138 005fa228 005fa2f8 005fa754 005fa7d4 "
+                                                         "005fa850 005fa8cc 005fa958 005fa9d4 005faa50 005faacc").split()},
     "R5": lambda h: h in {"SlotTable.h", "VoiceSlotTable.h", "FontManager.h", "ResourceCache.h", "CAAudioDriverDX8EAX.h"},
+    # owner answer 2026-12-10 (10.2): families named by what they hold; every new class header joins one in the
+    # session that writes it
+    "screen_objects": lambda h: h in {"Class_005f0850.h", "GP4ScreenTextObject.h", "GP4ScreenPosObject.h"},
+    "audio_transfer": lambda h: h in {"Class_005f0cec.h", "Class_005f0d3c.h", "F1AudioDataTransfer.h"},
+    "audio_engine": lambda h: h in {"Class_005fa05c.h", "Class_005fa068.h", "Class_005f9e9c.h"},
 }
 FAMILY29 = {f"Class_{v}.h" for v in "005fa374 005fa3e8 005fa45c 005fa4d0 005fa544 005fa5b8 005fa62c".split()}
 STRUCT = re.compile(r"^struct\s+(\w+)\s*(?::\s*(\w+)\s*)?\{")
@@ -200,6 +212,10 @@ def main_family(fam: str) -> int:
     import csv
     import laptop_class_status as cs  # noqa: E402
     import laptop_class_scan as sc  # noqa: E402  (self_alias: the this-base test of the scan, 9c)
+    orphan = [h for h in cs.HEADERS if not any(f(h) for f in FAMILIES.values())]
+    if orphan:  # owner answer 2026-12-10 (10.2): every class header has an adoption family
+        print("class headers in no adoption family:", ", ".join(orphan), file=sys.stderr)
+        return 1
     heads = [(h, st, names) for h, (st, names) in cs.HEADERS.items() if FAMILIES[fam](h)]
     home, inst = {}, {}  # method -> (header, struct), first header listing it in its own scan
     for h, st, names in heads:
@@ -262,6 +278,8 @@ def main_family(fam: str) -> int:
                 copy = "block copy" in r.get("note", "")
                 if status == "pad":
                     kind = "pad"
+                elif "array decay" in r.get("note", ""):  # address use: no width (owner answer 2026-12-10 (10.1))
+                    kind = None if o == foff else "narrower"
                 elif "variable index" in r.get("note", "") and "[" in r["ctype"]:
                     kind = None if (o == foff and w == fsize) else "multi-field"
                 elif o + w > foff + fsize:
@@ -355,6 +373,8 @@ def main() -> int:
             if status == "pad":
                 kind = "pad"
                 offs_nofield.add(o)
+            elif "array decay" in r.get("note", ""):  # address use: no width (owner answer 2026-12-10 (10.1))
+                kind = None if o == foff else "narrower"
             elif any("block copy" in x.get("note", "") for x in rs if (x["o"], x["ctype"]) == key) \
                     and not (w == elem and (o - foff) % elem == 0):
                 kind = "multi-field"  # an element of an inlined memcpy that straddles or merges fields

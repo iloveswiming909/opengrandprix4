@@ -32,6 +32,9 @@ and writes build/types/field-usage.tsv (gitignored):
   (`dst = src;`, MIN_COPY_RUN or more, offsets stepping by the width): an inlined memcpy is a
   multi-field access, never a field width (owner answer 2026-12-10 (2)); the generators list such
   rows as multi-field and take no width from them.
+  note is `array decay` (rw a) for an array member used without an index, i.e. passed or assigned as a
+  pointer (owner answer 2026-12-10 (10.1)): an address use of the member's start offset. It confirms
+  the member exists there and gives no width evidence (the declared type stands).
 * rw is read from the text around the access: w (plain `=`), rw (compound assignment, ++/--),
   a (address taken with `&`), r (anything else), decl (a struct member declaration).
 * base_origin is the right-hand side of the first assignment to the base variable in the file,
@@ -375,7 +378,7 @@ def fu_width(ctype: str):
 
 def scan(out_path, vts, regions):
     sizes = KnownSizes()
-    n_beyond = n_copy = 0
+    n_beyond = n_copy = n_decay = 0
     meth = collections.defaultdict(list)
     for va, ms in vts.items():
         for m in ms:
@@ -422,6 +425,11 @@ def scan(out_path, vts, regions):
             for base, origin, sname, member, rw, idx, pos, var in member_rows(text_nc, structs):
                 off, ctype = element_access(*structs[sname][member], idx)
                 note = "variable index" if var and "[" in (ctype or "") else ""
+                if idx is None and not var and "[" in (ctype or "") and rw == "r":
+                    # owner answer 2026-12-10 (10.1): an array member used without an index (array-to-pointer
+                    # decay, passed or assigned as a pointer) is an address use of the member's start: it
+                    # confirms the member exists there and gives no width evidence
+                    rw, note, n_decay = "a", "array decay", n_decay + 1
                 if idx is not None and off is not None:
                     known = sizes.known(origin, base, vt)
                     if known is not None and off >= known:
@@ -433,6 +441,7 @@ def scan(out_path, vts, regions):
             for _, row in rows:
                 w.writerow(row)
             n_rows += len(rows)
+    print(f"array decay (address use, no width): {n_decay} rows")
     return n_files, n_rows, n_beyond, n_copy
 
 

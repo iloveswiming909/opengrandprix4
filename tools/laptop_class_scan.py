@@ -272,6 +272,8 @@ def main():
                 rw = ("copy-" + r["rw"]) if "block copy" in r.get("note", "") else r["rw"]
                 if "variable index" in r.get("note", ""):  # member[expr] (session 13)
                     rw = "var-" + rw
+                if "array decay" in r.get("note", ""):  # owner answer 2026-12-10 (10.1): address use, no width
+                    rw = "dec-" + rw
                 fields[off].append(f"{r['ctype']} {rw} {r['addr']}")
     out["fields"] = {f"0x{o:x}": sorted(set(v)) for o, v in sorted(fields.items())}
     if outside:

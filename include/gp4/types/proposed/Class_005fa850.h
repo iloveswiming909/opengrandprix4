@@ -26,7 +26,7 @@
 #pragma pack(push, 1)
 // SIZE 0x2c4
 struct Class_005fa850 : Class_005fa6b0 {
-    Member_005d9fe0 member_0e0;         // 0x0e0 confirmed: 0x005d4150 (r), 0x005d4360 (r), 0x005d43a0 (r) | embedded member, constructor 0x005d9fe0 (accepted) called with ecx = this + 0xe0
+    Member_005d9fe0 member_0e0;         // 0x0e0 confirmed: 0x005d4150 (a), 0x005d4360 (a), 0x005d43a0 (a) | embedded member, constructor 0x005d9fe0 (accepted) called with ecx = this + 0xe0
     uint8_t pad_231[0x8b];
     void* field_2bc;                    // 0x2bc confirmed: 0x005d42c0 (r) | pointer; the accepted code types it as uint8_t*
     uint8_t pad_2c0[0x4];

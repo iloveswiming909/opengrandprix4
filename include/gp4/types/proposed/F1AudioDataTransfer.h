@@ -34,7 +34,7 @@
 
 #pragma pack(push, 1)
 struct F1AudioDataTransfer : Class_005f0d3c {
-    uint8_t block_00c[0x156c];      // 0x00c partial: only another width: 0x004cb830 (r) | first block: slot 3 (0x004cb830) passes this + 0xc to receiver slot 1, which keeps it at receiver +0x8; the block runs to +0x16c4 and includes records_1578
+    uint8_t block_00c[0x156c];      // 0x00c confirmed: 0x004cb830 (a) | first block: slot 3 (0x004cb830) passes this + 0xc to receiver slot 1, which keeps it at receiver +0x8; the block runs to +0x16c4 and includes records_1578
     uint8_t records_1578[0x140];    // 0x1578 provisional: 16 records of 0x14 bytes; base slot 13 (0x004cb050, todo) clears byte +2 of each and fills bytes +0..+3, dwords +4/+8/+0xc and byte +0x10 from the items of +0x8
     uint8_t pad_16b8[0xc];
     uint8_t records_16c4[0xe0];     // 0x16c4 provisional: 8 records of 0x1c bytes; slot 4 (0x004cb850, accepted) passes this + 0x16c4 to receiver slot 2; base slot 12 (0x004caf30, todo) clears word +0 of each, then copies words +0/+2 and six dwords +4..+0x1b from the list nodes behind +0x4

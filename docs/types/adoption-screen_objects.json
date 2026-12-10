@@ -1,0 +1,17 @@
+{
+ "files": 6,
+ "files_without_struct": 0,
+ "accesses": 7,
+ "files_raw": 0,
+ "accesses_raw": 0,
+ "files_member": 6,
+ "accesses_member": 7,
+ "offsets": 5,
+ "offsets_without_field": 0,
+ "offsets_without_field_list": [],
+ "header_fields_used": 5,
+ "header_fields": 36,
+ "files_with_mismatch": 0,
+ "mismatches": {},
+ "header": "Class_005f0850.h, GP4ScreenTextObject.h, GP4ScreenPosObject.h"
+}

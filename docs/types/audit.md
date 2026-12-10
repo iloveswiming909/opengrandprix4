@@ -167,9 +167,12 @@ both kinds has two rows, so the raw and member file counts can add up to more th
 | `CarDynamicData` | `adoption-CarDynamicData.tsv` | 375 (311 / 65) | 1633 (1213 / 420) | 297 | 0 | 269 / 324 | 99 | multi-field 3, narrower 148 |
 | `R5` | `adoption-R5.tsv` | 54 (2 / 52) | 121 (6 / 115) | 41 | 0 | 30 / 59 | 4 | multi-field 3, narrower 1 |
 | `Rec300_006380d8` | `adoption-Rec300_006380d8.tsv` | 40 (23 / 17) | 170 (73 / 97) | 95 | 0 | 95 / 100 | 0 | none |
-| `TrackSector` | `adoption-TrackSector.tsv` | 35 (22 / 13) | 84 (50 / 34) | 39 | 0 | 39 / 88 | 9 | multi-field 2, narrower 13 |
+| `TrackSector` | `adoption-TrackSector.tsv` | 35 (22 / 13) | 84 (50 / 34) | 39 | 0 | 39 / 88 | 9 | multi-field 2, narrower 12 |
+| `audio_engine` | `adoption-audio_engine.tsv` | 19 (0 / 19) | 30 (0 / 30) | 13 | 0 | 13 / 19 | 0 | none |
+| `audio_transfer` | `adoption-audio_transfer.tsv` | 21 (0 / 21) | 29 (0 / 29) | 11 | 0 | 11 / 16 | 0 | none |
 | `class29` | `adoption-class29.tsv` | 47 (0 / 47) | 95 (0 / 95) | 40 | 0 | 40 / 69 | 0 | none |
-| `class31` | `adoption-class31.tsv` | 101 (21 / 80) | 293 (99 / 194) | 178 | 0 | 160 / 537 | 4 | multi-field 3, narrower 2 |
+| `class31` | `adoption-class31.tsv` | 71 (21 / 50) | 252 (99 / 153) | 159 | 0 | 141 / 511 | 4 | multi-field 3, narrower 2 |
+| `screen_objects` | `adoption-screen_objects.tsv` | 6 (0 / 6) | 7 (0 / 7) | 5 | 0 | 5 / 36 | 0 | none |
 
 Mismatch kinds: *narrower* (an interior or narrower read of a wider field, e.g. the high word of a
 16.16 value: adopt through the field, then shift or cast), *multi-field* (a wide access the owner ruled
@@ -232,3 +235,21 @@ Re-run of 2026-12-10 (session 16), owner answers 2026-12-10 (6). **Alias ties ar
 5 hand aliases; 0x0041c145 drops out (its pointer is re-read from `c.ebx` after `c` goes to seven
 `gp4::call_regs` calls). Rec300_006380d8: 38 -> 37 files (21 raw / 16 member), 166 -> 161 accesses, 95 -> 94
 offsets, 0 mismatches. Section 2: traced ties 67 -> 66, layout-only matches 27 -> 28.
+
+Re-run of 2026-12-10 (session 20), owner answers 2026-12-10 (10).
+- **(10.1) Array decay is an address use.** An array member used without an index (passed or assigned as a
+  pointer) is an `a` use of its start. It confirms the member and gives no width. TrackSector loses one narrower
+  row (0x00431ffb, `uint8_t[1]` at posY +0x8), so 13 -> 12. No other list changes its counts.
+- **(10.2) Three new class families**, named by what they hold:
+
+  | family | headers | files (raw / member) | accesses | offsets | mismatches |
+  |---|---|---|---|---|---|
+  | `screen_objects` | Class_005f0850, GP4ScreenTextObject, GP4ScreenPosObject | 6 (0 / 6) | 7 | 5 | none |
+  | `audio_transfer` | Class_005f0cec (with F1AudioDataReceiver), Class_005f0d3c, F1AudioDataTransfer | 21 (0 / 21) | 29 | 11 | none |
+  | `audio_engine` | Class_005fa05c (with 0x005f9e7c), Class_005fa068, Class_005f9e9c (with 0x005f9c2c) | 19 (0 / 19) | 30 | 13 | none |
+
+- **`class31` is now an explicit list** (base 0x005fa6b0 plus its 11 derived classes). Its old `Class_*` test had
+  also taken in Class_005f0850, Class_005f0cec, Class_005f0d3c, Class_005fa068 and Class_005fa05c since sessions
+  17-18. Those files now count under their own families, so class31 goes 101 -> 71 files and 293 -> 252
+  accesses.
+- `laptop_adoption.py` now refuses to run while any class header of `laptop_class_status.py` is in no family.

@@ -28,6 +28,9 @@ Rows that tools/laptop_field_usage.py marks `block copy` (one element of a run o
 an inlined memcpy) are normal evidence when the element lies on one field of its width (owner answer
 2026-12-10 (3)); an element that straddles or merges fields is a multi-field access and never evidence
 of a field's width (rulings.json _block_copy, owner answer 2026-12-10 (2)).
+Rows marked `array decay` (an array member used without an index) are address uses of their start:
+at a field's start they confirm the field and give no width; elsewhere they count as another width
+(owner answer 2026-12-10 (10.1)).
 Owner rulings (renames, retyped fields, notes, excluded functions) come from
 docs/types/rulings.json and are applied before the evidence is matched.
 
@@ -246,6 +249,10 @@ def main():
             if not (r["w"] == ew and (r["o"] - f["off"]) % ew == 0):
                 conflicts.append(("multi-field", f, r))
                 continue
+        if "array decay" in r.get("note", ""):
+            # owner answer 2026-12-10 (10.1): an array member used without an index is an address use of
+            # its start: it confirms a field there and gives no width (the declared type stands)
+            r = dict(r, w=None, decay=True)
         per[i].append(r)
         if r["w"] and r["o"] + r["w"] > f["off"] + f["size"]:
             mf = rul.get("multi_field", {}).get(f"0x{r['o']:x}", {})
@@ -273,6 +280,7 @@ def main():
             ew = f["size"] // cnt
             exact = [r for r in rows if ((r["o"] - f["off"]) % ew == 0 and r["w"] == ew)
                      or (r.get("whole") and r["o"] == f["off"] and r["w"] == f["size"])]
+        exact += [r for r in rows if r.get("decay") and r["o"] == f["off"] and r not in exact]
         other = [r for r in rows if r not in exact]
         placeholder = bool(PLACEHOLDER.match(f["name"]))
         if not rows and placeholder:

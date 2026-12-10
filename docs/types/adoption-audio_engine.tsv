@@ -1,0 +1,20 @@
+file	function	class	kind	offsets	fields	mismatches	declares_struct
+src/gp4/c/005b/005b2210.cpp	0x005b2210	Class_005f9e9c	member	0x0:const uint32_t*:w; 0xc:const uint32_t*:w; 0x18:uint16_t:w; 0x20:Unknown_005b2210_Source*:w; 0x24:uint32_t:w	vtable (4 B, confirmed); vtable_00c (4 B, confirmed); field_018 (2 B, confirmed); source (4 B, confirmed); object_024 (4 B, confirmed)		yes
+src/gp4/c/005b/005b2280.cpp	0x005b2280	Class_005f9e9c	member	0x0:uint32_t:w; 0xc:uint32_t:w	vtable (4 B, confirmed); vtable_00c (4 B, confirmed)		yes
+src/gp4/c/005b/005b22a0.cpp	0x005b22a0	Class_005f9e9c	member	0x1c:Object_005b22a0*:r	target (4 B, confirmed)		yes
+src/gp4/c/005b/005b2470.cpp	0x005b2470	Class_005f9e9c	member	0x1a:uint8_t:w; 0x1c:Unknown_005b2470_Table*:r; 0x24:void*:r	flag_01a (1 B, confirmed); target (4 B, confirmed); object_024 (4 B, confirmed)		yes
+src/gp4/c/005b/005b2b40.cpp	0x005b2b40	Class_005f9e9c	member	0x1c:Object_005b2b40*:rw	target (4 B, confirmed)		yes
+src/gp4/c/005b/005b4290.cpp	0x005b4290	Class_005fa05c	member	0x0:uint32_t:w; 0xc:Unknown_005b4290_Target*:rw	vtable (4 B, confirmed); table (4 B, confirmed)		yes
+src/gp4/c/005b/005b42b0.cpp	0x005b42b0	Class_005fa05c	member	0x4:Unknown_005b42b0_Target*:r	driver (4 B, confirmed)		yes
+src/gp4/c/005b/005b42d0.cpp	0x005b42d0	Class_005fa05c	member	0x4:Unknown_005b42d0_Target*:r	driver (4 B, confirmed)		yes
+src/gp4/c/005b/005b42f0.cpp	0x005b42f0	Class_005fa068	member	0x0:const void*:w; 0x4:int32_t:w; 0x8:int32_t:w	vtable (4 B, confirmed); field_004 (4 B, confirmed); field_008 (4 B, confirmed)		yes
+src/gp4/c/005b/005b4330.cpp	0x005b4330	Class_005fa068	member	0x0:const void*:w	vtable (4 B, confirmed)		yes
+src/gp4/c/005b/005b4360.cpp	0x005b4360	Class_005fa068	member	0x0:const uint32_t*:r; 0x4:Unknown_005b4360Inner*:r	vtable (4 B, confirmed); field_004 (4 B, confirmed)		yes
+src/gp4/c/005b/005b4380.cpp	0x005b4380	Class_005fa068	member	0x4:Unknown_005b4380_Target*:r	field_004 (4 B, confirmed)		yes
+src/gp4/c/005b/005b43a0.cpp	0x005b43a0	Class_005fa068	member	0x4:Unknown_005b43a0_Target*:r	field_004 (4 B, confirmed)		yes
+src/gp4/c/005b/005b43c0.cpp	0x005b43c0	Class_005fa068	member	0x4:Unknown_005b43c0_Target*:r	field_004 (4 B, confirmed)		yes
+src/gp4/c/005b/005b43e0.cpp	0x005b43e0	Class_005fa068	member	0x8:Unknown_005b43e0_Target*:r	field_008 (4 B, confirmed)		yes
+src/gp4/c/005b/005b4400.cpp	0x005b4400	Class_005fa068	member	0x8:Unknown_005b4400_Target*:r	field_008 (4 B, confirmed)		yes
+src/gp4/c/005b/005b4420.cpp	0x005b4420	Class_005fa068	member	0x8:Unknown_005b4420_Target*:r	field_008 (4 B, confirmed)		yes
+src/gp4/c/005b/005b4440.cpp	0x005b4440	Class_005fa068	member	0x8:Unknown_005b4440_Target*:r	field_008 (4 B, confirmed)		yes
+src/gp4/c/005b/005b4460.cpp	0x005b4460	Class_005fa068	member	0x8:Unknown_005b4460_Target*:r	field_008 (4 B, confirmed)		yes

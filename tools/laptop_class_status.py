@@ -24,6 +24,10 @@ tools/laptop_class_scan.py's JSON (build/types/classes/). This tool rewrites onl
   uses of its derived classes' tied methods below the base size, marked "via <derived class>"; only
   when the base size has its own evidence, the base constructor or destructor reaching that far.
   Without it, a field used by one derived class belongs in that derived class)
+  (array decay, owner answer 2026-12-10 (10.1): an array member used without an index, recorded by
+  laptop_field_usage.py as rw a with note `array decay`, is an address use of the member's start: it
+  confirms the member whatever the use's declared width, and gives no width. A `partial` member that
+  such a use reaches is re-derived)
   (an array member counts uses of any element at the element width; an embedded struct such as a
   base-class subobject counts any use at its start)
   provisional no accepted use or declaration (disassembly, specs/ or community source only)
@@ -165,7 +169,8 @@ def evidence(names, limit=None, mark_via=False):
     class's own scan lacks them, marked in `via` with the derived class's name."""
     per = collections.defaultdict(lambda: {"use": collections.defaultdict(set), "decl": set(),
                                            "other": collections.defaultdict(set), "copy": set(),
-                                           "via": {}, "mvar": set(), "vidx": set()})
+                                           "via": {}, "mvar": set(), "vidx": set(),
+                                           "decay": set()})
     for k, n in enumerate(names):
         d = json.loads((CLS / f"{n}.json").read_text())
         via = (f"Class_{n[3:]}" if n.startswith("V0x") else n) if (k and mark_via) else None
@@ -185,6 +190,9 @@ def evidence(names, limit=None, mark_via=False):
                     ctype, rw, addr = parts
                     if k and mark_via and ((addr, ctype) in slot["use"] or (addr, ctype, rw) in slot["copy"]):
                         continue  # the class's own scan has it (an inherited slot)
+                    if rw.startswith("dec-"):  # owner answer 2026-12-10 (10.1): array decay, address use
+                        rw = rw[len("dec-"):]
+                        slot["decay"].add(addr)
                     if rw.startswith("var-"):  # member[expr]: a variable index over an array member
                         rw = rw[len("var-"):]
                         slot["vidx"].add((addr, ctype))
@@ -280,8 +288,9 @@ def rewrite(path: pathlib.Path, cls: str, names):
         note = rest.split(" | ", 1)[1] if " | " in rest else ""
         before[status] += 1
         new, evs = status, None
-        if status in ("partial", "provisional"):
-            pass
+        decayed = struct == cls and any(ev.get(int(off_s, 16), {}).get("decay", ()))
+        if status == "provisional" or (status == "partial" and not decayed):
+            pass  # a partial member is re-derived only when an array-decay use reaches its start (10.1)
         elif struct != cls:  # nested type: decided after the class members (chain rule)
             if struct in NESTED:
                 nested.append((i, struct, head, off_s, status, rest, note))
@@ -317,6 +326,8 @@ def rewrite(path: pathlib.Path, cls: str, names):
                 for (addr, ct), rws in e["use"].items():
                     # an embedded struct (base-class subobject, width unknown) takes any use at its start
                     ok = elem is None or size_of(ct) in ({elem, width} if arr else {width})
+                    # array decay at the member's start: an address use, no width evidence (10.1)
+                    ok = ok or (k == 0 and addr in e["decay"])
                     (use if ok else other)[addr] |= rws
                 decl |= {a for a, _ in e["decl"]}
             decl = sorted(decl)

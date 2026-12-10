@@ -1,0 +1,22 @@
+file	function	class	kind	offsets	fields	mismatches	declares_struct
+src/gp4/c/004c/004caaf0.cpp	0x004caaf0	Class_005f0cec	member	0x0:uint32_t:w; 0x4:uint32_t:w	vtable (4 B, confirmed); field_004 (4 B, confirmed)		yes
+src/gp4/c/004c/004cab40.cpp	0x004cab40	Class_005f0cec	member	0x0:uint32_t:w	vtable (4 B, confirmed)		yes
+src/gp4/c/004c/004cab50.cpp	0x004cab50	Class_005f0cec	member	0x4:void*:r; 0x8:uint32_t:w	field_004 (4 B, confirmed); field_008 (4 B, confirmed)		yes
+src/gp4/c/004c/004cab70.cpp	0x004cab70	Class_005f0cec	member	0x4:void*:r; 0xc:uint32_t:w	field_004 (4 B, confirmed); field_00c (4 B, confirmed)		yes
+src/gp4/c/004c/004cab90.cpp	0x004cab90	Class_005f0cec	member	0x4:void*:r; 0x10:uint32_t:w	field_004 (4 B, confirmed); field_010 (4 B, confirmed)		yes
+src/gp4/c/004c/004cabb0.cpp	0x004cabb0	Class_005f0cec	member	0x4:void*:r	field_004 (4 B, confirmed)		yes
+src/gp4/c/004c/004cac10.cpp	0x004cac10	Class_005f0cec	member	0x4:void*:r	field_004 (4 B, confirmed)		yes
+src/gp4/c/004c/004cac50.cpp	0x004cac50	Class_005f0cec	member	0x4:void*:r	field_004 (4 B, confirmed)		yes
+src/gp4/c/004c/004cad80.cpp	0x004cad80	Class_005f0d3c	member	0x0:uint32_t:w; 0x4:uint32_t:w; 0x8:uint32_t:w	vtable (4 B, confirmed); field_004 (4 B, confirmed); field_008 (4 B, confirmed)		yes
+src/gp4/c/004c/004cadd0.cpp	0x004cadd0	Class_005f0d3c	member	0x0:const void*:w	vtable (4 B, confirmed)		yes
+src/gp4/c/004c/004cb7d0.cpp	0x004cb7d0	F1AudioDataTransfer	member	0x0:uint32_t:w; 0x17d4:uint32_t:w	vtable (4 B, confirmed); receiver (4 B, confirmed)		yes
+src/gp4/c/004c/004cb820.cpp	0x004cb820	F1AudioDataTransfer	member	0x0:const void*:w	vtable (4 B, confirmed)		yes
+src/gp4/c/004c/004cb830.cpp	0x004cb830	F1AudioDataTransfer	member	0xc:uint8_t[0x17c8]:a; 0x17d4:Listener_004cb830*:r	block_00c (5484 B, confirmed); receiver (4 B, confirmed)		yes
+src/gp4/c/004c/004cb850.cpp	0x004cb850	F1AudioDataTransfer	member	0x17d4:Sink_004cb850*:r	receiver (4 B, confirmed)		yes
+src/gp4/c/004c/004cb870.cpp	0x004cb870	F1AudioDataTransfer	member	0x17d4:Sink_004cb870*:r	receiver (4 B, confirmed)		yes
+src/gp4/c/004c/004cb890.cpp	0x004cb890	F1AudioDataTransfer	member	0x17d4:Delegate_004cb890*:r	receiver (4 B, confirmed)		yes
+src/gp4/c/004c/004cb8a0.cpp	0x004cb8a0	F1AudioDataTransfer	member	0x17d4:Delegate_004cb8a0*:r	receiver (4 B, confirmed)		yes
+src/gp4/c/004c/004cb8b0.cpp	0x004cb8b0	F1AudioDataTransfer	member	0x17d4:Delegate_004cb8b0*:r	receiver (4 B, confirmed)		yes
+src/gp4/c/004c/004cb8c0.cpp	0x004cb8c0	F1AudioDataTransfer	member	0x17d4:Delegate_004cb8c0*:r	receiver (4 B, confirmed)		yes
+src/gp4/c/004c/004cb8d0.cpp	0x004cb8d0	F1AudioDataTransfer	member	0x17d4:Unknown_004cb8d0*:r	receiver (4 B, confirmed)		yes
+src/gp4/c/004c/004cb8e0.cpp	0x004cb8e0	F1AudioDataTransfer	member	0x17d4:Unknown_004cb8e0*:r	receiver (4 B, confirmed)		yes

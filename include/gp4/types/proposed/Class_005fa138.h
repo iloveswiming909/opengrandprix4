@@ -31,7 +31,7 @@
 // SIZE 0x5e0
 struct Class_005fa138 : Class_005fa6b0 {
     Member_005c0250 member_0e0;         // 0x0e0 provisional: no accepted use or declaration | embedded member, constructor 0x005c0250 (accepted) called with ecx = this + 0xe0
-    Member_005ceed0 member_0f4;         // 0x0f4 confirmed: 0x005bde80 (r) | embedded member, constructor 0x005ceed0 (accepted) called with ecx = this + 0xf4
+    Member_005ceed0 member_0f4;         // 0x0f4 confirmed: 0x005bde80 (a) | embedded member, constructor 0x005ceed0 (accepted) called with ecx = this + 0xf4
     uint32_t field_138;                 // 0x138 confirmed: 0x005bd350 (w), 0x005be0e0 (r), 0x005be620 (r), 0x005bfc30 (r)
     uint32_t field_13c;                 // 0x13c confirmed: 0x005bfc30 (r)
     int32_t field_140;                  // 0x140 confirmed: 0x005bd350 (w), 0x005bd540 (r), 0x005bdef0 (r), 0x005be6e0 (r) +2 | also used as uint32_t

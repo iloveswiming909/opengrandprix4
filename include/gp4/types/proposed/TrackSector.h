@@ -25,7 +25,7 @@ struct TrackSector {
     uint16_t angleXChase;  // 0x002 confirmed: 0x00402db6 (r), 0x00427a53 (r), 0x005269ff (r) | GP4PP; per-file Unknown_00402db6_Segment.Unknown02 in 7 file(s)
     uint16_t posX;  // 0x004 confirmed: 0x0040c204 (r), 0x0051fbc5 (r) | also as uint32_t@+0x0: 0x00431ffb (r) | GP4PP; multi-field access (straddle rule, owner answer 2026-12-10): 0x00431ffb reads uint32_t at +0x4 (posX with posZ); 4 functions use posX and 1 uses posZ as words, so it stays uint16_t; per-file Unknown_00402db6_Segment.Unknown04 in 6 file(s)
     uint16_t posZ;  // 0x006 confirmed: 0x00402db6 (r) | GP4PP; per-file Unknown_00402db6_Segment.Unknown06 in 4 file(s)
-    uint16_t posY;  // 0x008 confirmed: 0x0040c204 (r), 0x0051fbc5 (r) | also as uint8_t[1]@+0x0: 0x00431ffb (r) | GP4PP; per-file Unknown_00402db6_Segment.Unknown08 in 5 file(s)
+    uint16_t posY;  // 0x008 confirmed: 0x0040c204 (r), 0x00431ffb (a), 0x0051fbc5 (r) | GP4PP; per-file Unknown_00402db6_Segment.Unknown08 in 5 file(s)
     uint16_t angleA;  // 0x00a declared | GP4PP; per-file Unknown_004382d4_Segment.Unknown0A in 2 file(s)
     uint16_t rightSideX;  // 0x00c provisional | GP4PP
     uint16_t rightSideY;  // 0x00e provisional | GP4PP
