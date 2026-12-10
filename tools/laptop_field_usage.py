@@ -188,12 +188,32 @@ def member_rows(text: str, structs: dict):
         origin = origins.get(var) or origin_of(text, var)
         for u in re.finditer(r"(?<![\w.>])" + re.escape(var) + r"\s*(?:->|\.)\s*([A-Za-z_]\w*)", text):
             if u.group(1) in structs[sname]:
-                yield var, origin, sname, u.group(1), classify_rw(text, u.start(), skip_index(text, u.end()))
+                yield (var, origin, sname, u.group(1), classify_rw(text, u.start(), skip_index(text, u.end())),
+                       const_index(text, u.end()))
     for sname in structs:
         for u in re.finditer(CAST_USE.format(s=re.escape(sname)), text):
             if u.group(2) in structs[sname]:
                 inner = compact(u.group(1))
-                yield inner, inner, sname, u.group(2), classify_rw(text, u.start(), skip_index(text, u.end()))
+                yield (inner, inner, sname, u.group(2), classify_rw(text, u.start(), skip_index(text, u.end())),
+                       const_index(text, u.end()))
+
+
+CONST_INDEX = re.compile(r"\s*\[\s*(0x[0-9a-fA-F]+|\d+)u?\s*\]")
+
+
+def const_index(text: str, j: int):
+    """The constant k of a `[k]` subscript right after position j, else None (session 11: a
+    constant index into a per-file array member is an element access at member offset + k*size)."""
+    m = CONST_INDEX.match(text, j)
+    return int(m.group(1), 0) if m else None
+
+
+def element_access(off, ctype, idx):
+    """(offset, element ctype) for member[idx] of an array member `T[N]`; unchanged otherwise."""
+    am = re.fullmatch(r"(.+?)\[(.+)\]", ctype or "")
+    if idx is None or off is None or not am or TYPE_SIZE.get(am.group(1).strip()) is None:
+        return off, ctype
+    return off + idx * TYPE_SIZE[am.group(1).strip()], am.group(1).strip()
 
 
 def load_vtables(refresh: bool):
@@ -270,8 +290,8 @@ def scan(out_path, vts, regions):
                             ctype, "decl", sname, vt, reg, "decl"])
                 structs.setdefault(sname, {})[member] = (off, ctype)
                 n_rows += 1
-            for base, origin, sname, member, rw in member_rows(text_nc, structs):
-                off, ctype = structs[sname][member]
+            for base, origin, sname, member, rw, idx in member_rows(text_nc, structs):
+                off, ctype = element_access(*structs[sname][member], idx)
                 w.writerow([f"0x{addr:08x}", rel, compact(base), origin, f"0x{off:x}" if off is not None else "?",
                             ctype, rw, sname, vt, reg, "member"])
                 n_rows += 1

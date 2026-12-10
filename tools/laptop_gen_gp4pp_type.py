@@ -22,7 +22,8 @@ Per GP4PP field:
   provisional  named by GP4PP, not yet seen in accepted code
   (pad)        GP4PP placeholder (field_0x...) not seen in accepted code -> pad_<off>
 A placeholder that accepted code reads with its exact width becomes `unk_<off>` (confirmed).
-Accesses that cross a GP4PP field boundary are conflicts.
+Accesses that cross a GP4PP field boundary are conflicts: a straddle until ruled, or a multi-field
+access (rulings.json multi_field: accepted code uses the narrower fields, so the layout stays).
 Owner rulings (renames, retyped fields, notes, excluded functions) come from
 docs/types/rulings.json and are applied before the evidence is matched.
 
@@ -79,6 +80,11 @@ def apply_rulings(fields, rul):
     for off_s, note in rul.get("note", {}).items():
         f = next(f for f in fields if f["off"] == int(off_s, 16))
         f["ruling"] = (f.get("ruling", "") + "; " if f.get("ruling") else "") + note
+    # straddle rule (owner answer 2026-12-10): a wide access over fields that accepted code uses
+    # at their own width is a multi-field access; the layout stays, the comment says so
+    for off_s, mf in rul.get("multi_field", {}).items():
+        f = next(f for f in fields if f["off"] == int(off_s, 16))
+        f["ruling"] = (f.get("ruling", "") + "; " if f.get("ruling") else "") + mf["note"]
 
 BASIC = {"int8_t": 1, "uint8_t": 1, "char": 1, "int16_t": 2, "uint16_t": 2, "int32_t": 4,
          "uint32_t": 4, "float": 4, "double": 8, "int64_t": 8, "uint64_t": 8}
@@ -227,7 +233,8 @@ def main():
         f = fields[i]
         per[i].append(r)
         if r["w"] and r["o"] + r["w"] > f["off"] + f["size"]:
-            conflicts.append(("straddle", f, r))
+            mf = rul.get("multi_field", {}).get(f"0x{r['o']:x}", {})
+            conflicts.append(("multi-field" if r["addr"] in mf.get("funcs", ()) else "straddle", f, r))
     decl_by = collections.defaultdict(list)
     for d in decl:
         decl_by[int(d["offset"], 16)].append(d)
@@ -350,7 +357,7 @@ def main():
     grouped = collections.defaultdict(list)
     for k, f, r in conflicts:
         grouped[(k, f["off"], f["name"], f"{r['ctype']} @0x{r['o']:x}")].append(r)
-    order = {"straddle": 0, "width": 1, "narrower": 2}
+    order = {"straddle": 0, "multi-field": 1, "width": 2, "narrower": 3}
     for (k, off, fname, accd), rs in sorted(grouped.items(), key=lambda kv: (order.get(kv[0][0], 9), kv[0][1])):
         ev, _ = fmt_ev(rs, 4)
         fobj = fields[starts.index(off)]

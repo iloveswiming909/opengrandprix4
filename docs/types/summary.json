@@ -2,14 +2,14 @@
  "CarDynamicData": {
   "beyond": 0,
   "conflicts": {
-   "narrower": 417,
-   "straddle": 21
+   "multi-field": 3,
+   "narrower": 425
   },
   "fields": {
-   "confirmed": 255,
+   "confirmed": 263,
    "declared": 5,
-   "pad": 49,
-   "partial": 14,
+   "pad": 27,
+   "partial": 6,
    "probable": 32,
    "provisional": 18
   },
@@ -38,15 +38,15 @@
  "TrackSector": {
   "beyond": 4,
   "conflicts": {
-   "narrower": 38,
-   "straddle": 5
+   "multi-field": 3,
+   "narrower": 38
   },
   "fields": {
    "confirmed": 35,
    "declared": 6,
-   "pad": 108,
-   "partial": 4,
-   "probable": 11,
+   "pad": 107,
+   "partial": 3,
+   "probable": 12,
    "provisional": 32
   },
   "functions": 69,

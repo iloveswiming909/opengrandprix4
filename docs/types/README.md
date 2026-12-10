@@ -7,8 +7,8 @@ assert). Until then, `tools/laptop_check_layout.py` recomputes every offset from
 
 | Type | Header | Size | Confirmed | Probable | Partial | Declared | Provisional | GP4PP placeholders left as padding | Accepted functions that would switch | Open conflicts |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `CarDynamicData` | `include/gp4/types/proposed/CarDynamicData.h` | 0x41c (stride confirmed) | 255 | 32 | 14 | 5 | 18 | 49 fields | 454 (e.g. 0x00402db6, 0x004035c3, 0x00408359, 0x00444419) | 0x70 snapshot noted; 21 straddles, 417 narrower reads |
-| `TrackSector` | `include/gp4/types/proposed/TrackSector.h` | 0x160 (stride confirmed) | 35 | 11 | 4 | 6 | 32 | 108 fields | 69 (e.g. 0x00402db6, 0x00405e6e, 0x00405efa, 0x004094e3) | 5 straddles, 38 narrower reads |
+| `CarDynamicData` | `include/gp4/types/proposed/CarDynamicData.h` | 0x41c (stride confirmed) | 263 | 32 | 6 | 5 | 18 | 27 fields | 454 (e.g. 0x00402db6, 0x004035c3, 0x00408359, 0x00444419) | no straddle; 3 multi-field accesses (0x70, 0x11c, 0x11e), 425 narrower reads |
+| `TrackSector` | `include/gp4/types/proposed/TrackSector.h` | 0x160 (stride confirmed) | 35 | 12 | 3 | 6 | 32 | 107 fields | 69 (e.g. 0x00402db6, 0x00405e6e, 0x00405efa, 0x004094e3) | no straddle; multi-field accesses at 0x0 and 0x4, 38 narrower reads |
 
 **Data sources (owner rule 2026-12-09 (3)).** Function states in this file, in the class headers and in
 `docs/names/`: state per progress/ledger.txt @ c4c3b27 (through `tools/laptop_freshness.py`). Extents,
@@ -150,6 +150,32 @@ What "tied" counts, before and after:
 
 New conflicts: 10 new straddles, from 0x00425bed, 0x004350f1 and 0x0041062a (`conflicts.md`,
 "Still open").
+
+## The straddle rule (session 11, owner answer 2026-12-10)
+
+Widen a field when the narrower layout is only a GP4PP placeholder, or when no other accepted code
+uses those offsets at the narrower width; otherwise the wide access is a **multi-field access**
+(noted in the field comment and listed as kind `multi-field` in `conflicts.md`; the layout stays).
+`rulings.json` carries it as `retype` and the new `multi_field` key, which
+`tools/laptop_gen_gp4pp_type.py` applies. The per-row decisions are in `conflicts.md`.
+
+- **Widened, 9 fields:** CarDynamicData 0x1a8, 0x1f8 (initialiser: its only write stores 0), 0x248,
+  0x2a4, 0x2bc, 0x2c0, 0x2c4, 0x2c8; TrackSector 0x15c.
+- **Multi-field, 5:** CarDynamicData 0x70, 0x11c, 0x11e; TrackSector 0x0, 0x4.
+- **Misread, 1:** CarDynamicData 0x0 (0x0043190d) was `car->Unknown00[0xe5]`, a byte read at +0xe5.
+  `tools/laptop_field_usage.py` now resolves a constant index into a per-file array member to that
+  element's offset and type (162 distinct usage rows changed; no class header status moved).
+- **Open: 0.**
+
+| status | CarDynamicData before | after | TrackSector before | after |
+|---|---|---|---|---|
+| confirmed | 255 | 263 | 35 | 35 |
+| probable | 32 | 32 | 11 | 12 |
+| partial | 14 | 6 | 4 | 3 |
+| declared | 5 | 5 | 6 | 6 |
+| provisional | 18 | 18 | 32 | 32 |
+| pad (placeholders) | 49 | 27 | 108 | 107 |
+| straddles / multi-field / narrower | 21 / 0 / 417 | 0 / 3 / 425 | 5 / 0 / 38 | 0 / 3 / 38 |
 
 ## Audit clusters checked (session 7, 2026-12-09)
 
