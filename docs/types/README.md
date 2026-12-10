@@ -1026,9 +1026,40 @@ whose struct name does not say car. The results are in `docs/types/cluster-trace
 | 11 | 0x0041d22c, 0x0041d338, 0x00424fab | **CarDynamicData (2)**, adoption list; 0x0041d338 gets notes only | 0x0041d22c is traced through 0x0041d645 / 0x00418138 to 0x00436349 `add esi, 0x66fef0`; 0x00424fab is traced through 0x004250a6 `mov esi, 0x66fef0`. They confirm `massCentroidX/Y/Z` (+0x58..+0x5c). 0x0041d338 stops at 0x00418540 `pop esi` |
 | 12 | 0x005b1d00, 0x005b1e60, 0x005b5600 | notes only | R5 thiscall. 0x005b1d00 is reached right after `new` (0x005a80e2), 0x005b1e60 from a table (0x005a920f), and 0x005b5600 on a member at +0x18 (0x005b57fa). There is no vtable or class tie. Common: seven fields +0x2a..+0x38 |
 
+## GP4PP flag enums (session 22)
+
+`tools/laptop_gen_flags.py` writes `include/gp4/types/proposed/GP4PPFlags.h` (one typed enum per flag field) and
+`docs/types/flags.md` (the per-field table). The source is GP4PP's `Utils/CarDynamicDataFlags.h`, derived from René
+Smit's work with contributions by Paulo Blanco.
+
+- **Masks.** Each mask comes from GP4PP's comment ("bit n (mask)") and is checked against the bit position counted
+  from the declared widths. There are 8 disagreements, and the comment's mask is used:
+  - `CarLedsFlags` is off by one from `driverName` on, because the member for bit 1 is missing.
+  - `CarFlags7A.noDriver`: the position gives 0x10, the comment 0x20. The code tests both.
+  - `CarRaceFlagsFlags` declares 9 bits in a uint8_t.
+- **Evidence.** The scan runs on the original code of the functions on the CarDynamicData / TrackSector adoption
+  lists, so the code is accepted and the base is traced. It looks for `test/and/or/xor` with an immediate on the
+  field at its width (and `cmp/mov` for value enums). Only masks that cover at most half the field's bits count:
+  `test 0xffffffff` (a nonzero check) or `and 0x80` name no single bit.
+  - **99 of 159 enumerators are confirmed** in that sense, over 34 fields.
+  - "Confirmed" is about the mask only. The names and meanings are GP4PP's, so as names they stay provisional
+    (AGENTS.md rule 8).
+- **Findings for the owner** (`flags.md` has the detail):
+  - **18 fields use bits that GP4PP does not name.** Examples: `CarFlags86` 0xfc, `CarFlags162` 0xeb,
+    `CarPartsFlags` 0xff800001 (only from wide masks), `SegFlags51` 0xa8.
+  - **`pitLaneState` (+0x9c) is not the value enum GP4PP gives** (`CarPitLaneState`, 0-4). No code compares it
+    with a value or stores one. It is tested and set bit by bit: `test 0x2` 29 times, `test 0x10` 9 times, plus
+    0x1, 0x20 and 0x40. Its enum is kept as GP4PP has it, with every value provisional.
+  - `CarPitSequence` (+0xe4): all 9 values are confirmed, and the code also stores a 10th value, 9.
+  - Three fields have no mask at their width in the scanned code: `CarLCDRenderFlags8A`, `SegPitFlags` and
+    `SegFlags70`. `SegPitFlags` is 32-bit, and byte accesses to it are not scanned. `CarFlags122`'s one named bit
+    is never used, though four other bits are.
+- Neither `CarDynamicData.h` nor `TrackSector.h` changes: their fields keep their integer types. Typing them with
+  these enums is for the desktop's adoption.
+
 ## Not done yet
 
-- GP4PP's flag types (`CarPartsFlags`, `SegPitFlags`, ...) are reduced to plain integers with the
-  GP4PP type named in the comment. Bit-level enums are a follow-up.
+- The flag fields of `CarDynamicData.h` and `TrackSector.h` stay plain integers, with the GP4PP type named in the
+  comment. Their bit-level enums are in `GP4PPFlags.h` (session 22, below), which neither header includes yet.
 - The R1 role-named bases that the tracer could not tie (231 (function, register) pairs, most
   stopped at a call it cannot prove preserves the register) stay out of the evidence.
