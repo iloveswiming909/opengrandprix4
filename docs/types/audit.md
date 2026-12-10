@@ -151,8 +151,12 @@ header's members.
 
 | type | list | files (no per-file struct) | accesses | offsets | offsets with no header field | header fields used / named | files with a mismatch | mismatches |
 |---|---|---|---|---|---|---|---|---|
+| `CGP4Shader` | `adoption-CGP4Shader.tsv` | 35 (0) | 156 | 138 | 0 | 138 / 173 | 1 | multi-field 1 |
 | `CarDynamicData` | `adoption-CarDynamicData.tsv` | 311 (310) | 1213 | 276 | 0 | 248 / 324 | 73 | multi-field 3, narrower 106 |
+| `R5` | `adoption-R5.tsv` | 59 (2) | 139 | 45 | 2 | 32 / 50 | 5 | multi-field 3, narrower 1, no field 2 |
 | `TrackSector` | `adoption-TrackSector.tsv` | 22 (22) | 50 | 30 | 0 | 30 / 88 | 6 | narrower 8 |
+| `class29` | `adoption-class29.tsv` | 47 (0) | 95 | 40 | 0 | 40 / 69 | 0 | none |
+| `class31` | `adoption-class31.tsv` | 58 (7) | 171 | 138 | 0 | 120 / 487 | 4 | multi-field 3, narrower 2 |
 
 Mismatch kinds: *narrower* (an interior or narrower read of a wider field, e.g. the high word of a
 16.16 value: adopt through the field, then shift or cast), *multi-field* (a wide access the owner ruled
@@ -173,3 +177,13 @@ traceable, so 4 car bases (0x0042a1ff, 0x0042a354, 0x0042e6a5, 0x0042ecbf) and o
 (0x0042ecbf) are untraced now; the old trace relied on the frozen extent hiding that second entry.
 CarDynamicData 315 -> 311 files (1,231 -> 1,213 accesses, 278 -> 276 offsets, mismatch files 74 -> 73,
 narrower 109 -> 106); TrackSector 23 -> 22 files (52 -> 50 accesses). No other change.
+
+Class-header families (session 13, `python tools/laptop_adoption.py CGP4Shader|class29|class31|R5`): the
+base is the class tie (vtable slot, constructor or destructor, ecx = static instance), and each list counts
+both raw `GP4_FIELD`/`GP4_GLOBAL` uses and per-file struct members on `this`, since phase 6 replaces both
+with the shared header. Raw / member accesses: CGP4Shader 0 / 156, class29 0 / 95, class31 15 / 156, R5 6 /
+133. So the class code is almost all per-file structs: "files (no per-file struct)" counts the few files
+with raw uses only. The two R5 "no field" offsets (FontManager +0x88 and +0x21514) are FontNode
+offsets that tied FontManager methods reach through a node pointer; the list maps them to the class, not
+the nested type. The six class-header multi-field rows are variable-index uses (0x005d8700's Table74, the
+CAAudio byte table) and one shader access, as the headers note.

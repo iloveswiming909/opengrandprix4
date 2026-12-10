@@ -22,6 +22,17 @@ The summary for docs/types/audit.md is printed (and written to the TSV's sibling
 
     python tools/laptop_adoption.py CarDynamicData
     python tools/laptop_adoption.py TrackSector
+
+Class-header families (session 13): `CGP4Shader`, `class29`, `class31`, `R5`. The base is the class
+tie, not a traced register: methods tied to a class by tools/laptop_class_scan.py (vtable slots,
+constructors and destructors, ecx = static instance) with raw `GP4_FIELD` or per-file struct members
+(`member`, which phase 6 replaces by the shared header) on their `this` base, and raw `GP4_GLOBAL` at
+static instance + k (below the instance size). Each offset is tagged raw or member. Each use maps to the header of the
+first class whose scan lists the method (a derived header includes its base's members). Output
+docs/types/adoption-<family>.tsv (+ .json), one row per (file, class); mismatch kinds as above plus
+*no field* (the offset falls in no member).
+
+    python tools/laptop_adoption.py CGP4Shader     # likewise class29, class31, R5
 """
 from __future__ import annotations
 
@@ -78,10 +89,163 @@ def base_label(r) -> str:
     return gen.fu.compact(r["base_origin"] or r["base"])
 
 
+# Class-header families (session 13): header files of tools/laptop_class_status.py HEADERS
+FAMILIES = {
+    "CGP4Shader": lambda h: h.startswith("CGP4"),
+    "class29": lambda h: h in {f"Class_{v}.h" for v in "005fa374 005fa3e8 005fa45c 005fa4d0 005fa544 005fa5b8 005fa62c".split()},
+    "class31": lambda h: h.startswith("Class_") and h not in FAMILY29,
+    "R5": lambda h: h in {"SlotTable.h", "VoiceSlotTable.h", "FontManager.h", "ResourceCache.h", "CAAudioDriverDX8EAX.h"},
+}
+FAMILY29 = {f"Class_{v}.h" for v in "005fa374 005fa3e8 005fa45c 005fa4d0 005fa544 005fa5b8 005fa62c".split()}
+STRUCT = re.compile(r"^struct\s+(\w+)\s*(?::\s*(\w+)\s*)?\{")
+CLASS_FIELD = re.compile(r"^\s+(?:const\s+)?([A-Za-z_][\w:]*\s*\**)\s*([A-Za-z_]\w*)\s*((?:\[[^\]]+\])*)\s*;\s*//\s*0x([0-9a-fA-F]+)\s+(\w+)")
+
+
+def parse_class(hfile: str, struct: str):
+    """[(off, size, elem, name, status)] of `struct` in a class header, with the members of its base
+    (struct X : Base, the base read from its own header) below the base size. Sizes of embedded or
+    unknown types come from the next member's offset or the struct's sizeof assert."""
+    text = (ROOT / "include/gp4/types/proposed" / hfile).read_text()
+    cur, base, raw = None, {}, collections.defaultdict(list)
+    for ln in text.splitlines():
+        m = STRUCT.match(ln)
+        if m:
+            cur, base[m.group(1)] = m.group(1), m.group(2)
+            continue
+        m = CLASS_FIELD.match(ln)
+        if m and cur:
+            ctype, fname, arr, off, status = m.groups()
+            elem = gen.ctype_size(ctype.replace(" ", "")) or (4 if ctype.strip().endswith("*") else None)
+            cnt = 1
+            for d in re.findall(r"\[([^\]]+)\]", arr or ""):
+                cnt *= gen.fu.eval_int(d) or 1
+            raw[cur].append([int(off, 16), elem * cnt if elem else None, elem, fname, status])
+    sizes = {k: int(v, 16) for k, v in re.findall(r"sizeof\((\w+)\)\s*==\s*(0x[0-9a-fA-F]+)", text)}
+    out = raw.get(struct, [])
+    for i, f in enumerate(out):
+        if f[1] is None:
+            nxt = out[i + 1][0] if i + 1 < len(out) else sizes.get(struct, f[0] + 4)
+            f[1] = nxt - f[0]
+            f[2] = f[2] or f[1]
+    b = base.get(struct)
+    if b and b != struct:
+        bf = parse_class(f"{b}.h", b) if (ROOT / f"include/gp4/types/proposed/{b}.h").exists() else []
+        out = bf + out
+    return sorted(tuple(f) for f in out)
+
+
+def main_family(fam: str) -> int:
+    """Adoption list for one class-header family: raw GP4_FIELD uses on the `this` base, and raw
+    GP4_GLOBAL uses at the static instance, by methods tied to each class (vtable slots,
+    constructors and destructors, ecx = the instance; the scans of tools/laptop_class_scan.py)."""
+    import csv
+    import laptop_class_status as cs  # noqa: E402
+    import laptop_class_scan as sc  # noqa: E402  (THIS: the this-base pattern of the scan)
+    heads = [(h, st, names) for h, (st, names) in cs.HEADERS.items() if FAMILIES[fam](h)]
+    home, inst = {}, {}  # method -> (header, struct), first header listing it in its own scan
+    for h, st, names in heads:
+        d = json.loads((cs.CLS / f"{names[0]}.json").read_text())
+        for m in d["methods"]:  # the class's own scan only (a base header also lists derived scans)
+            home.setdefault(m, (h, st))
+        if d.get("instance"):
+            inst[(h, st)] = (int(d["instance"], 16), int(d.get("instance_size", "0x0"), 16))
+    layouts = {(h, st): parse_class(h, st) for h, st, _ in heads}
+    by_file = collections.defaultdict(list)
+    decl_files = set()
+    with open(gen.fu.OUT, newline="") as fh:
+        for r in csv.DictReader(fh, delimiter="\t"):
+            hs = home.get(r["addr"])
+            if r["kind"] == "decl" and hs:
+                decl_files.add(r["file"])
+                continue
+            if not re.fullmatch(r"0x[0-9a-fA-F]+", r["offset"]) or r.get("note") == "beyond size":
+                continue
+            o = None
+            if r["kind"] in ("field", "member") and hs and (sc.THIS.search(r["base"]) or sc.THIS.search(r["base_origin"])):
+                o = int(r["offset"], 16)
+            elif r["kind"] == "global":
+                g = int(r["offset"], 16)
+                for k, (ia, isz) in inst.items():
+                    if ia <= g < ia + isz:
+                        hs, o = k, g - ia
+            if o is not None and hs:
+                by_file[(r["file"], r["addr"], hs)].append(dict(r, o=o, w=gen.ctype_size(r["ctype"]) or 0))
+    out, mis_kinds, offs_all, offs_nofield = [], collections.Counter(), set(), set()
+    field_hits = collections.Counter()
+    via = collections.Counter()  # True: raw GP4_FIELD / GP4_GLOBAL, False: per-file struct member
+    for (file, func, (h, st)), rs in sorted(by_file.items()):
+        fields = layouts[(h, st)]
+        starts = [f[0] for f in fields]
+        size = (fields[-1][0] + fields[-1][1]) if fields else 0
+        offs, fl, mism, seen = [], [], [], set()
+        for r in sorted(rs, key=lambda r: (r["o"], r["ctype"])):
+            key = (r["o"], r["ctype"])
+            if key in seen:
+                continue
+            seen.add(key)
+            rw = "".join(sorted({x["rw"] for x in rs if (x["o"], x["ctype"]) == key}))
+            o, w = r["o"], r["w"]
+            offs_all.add((st, o))
+            offs.append(f"0x{o:x}:{r['ctype']}:{rw}:{'raw' if r['kind'] != 'member' else 'member'}")
+            via[r["kind"] != "member"] += 1
+            i = max(0, next((k for k in range(len(starts) - 1, -1, -1) if starts[k] <= o), 0))
+            kind = None
+            if not fields or o >= size or o >= fields[i][0] + fields[i][1]:
+                kind, fname, elem = "no field", "-", 0
+                offs_nofield.add((st, o))
+                fl.append("- (no header field)")
+            else:
+                foff, fsize, elem, fname, status = fields[i]
+                fl.append((fname if o == foff else f"{fname}+0x{o - foff:x}") + f" ({fsize} B, {status})")
+                field_hits[(st, fname, foff)] += 1
+                copy = "block copy" in r.get("note", "")
+                if status == "pad":
+                    kind = "pad"
+                elif "variable index" in r.get("note", "") and "[" in r["ctype"]:
+                    kind = None if (o == foff and w == fsize) else "multi-field"
+                elif o + w > foff + fsize:
+                    kind = "multi-field" if copy else "straddle"
+                elif w and (w < elem or (o - foff) % elem):
+                    kind = "narrower"
+                elif w and w > elem and fsize == elem:
+                    kind = "straddle"
+            if kind:
+                mis_kinds[kind] += 1
+                mism.append(f"0x{o:x} {kind} ({r['ctype']} in {fname}, {elem} B)")
+        out.append([file, func, st, "; ".join(offs), "; ".join(fl), "; ".join(mism),
+                    "yes" if file in decl_files else "no"])
+    tsv = ROOT / "docs/types" / f"adoption-{fam}.tsv"
+    with open(tsv, "w") as fh:
+        for r in [["file", "function", "class", "offsets", "fields", "mismatches", "declares_struct"]] + out:
+            fh.write("\t".join(str(x).replace("\t", " ") for x in r) + "\n")
+    named = {(st, f[3], f[0]) for (h, st), fs in layouts.items() for f in fs if f[4] != "pad"}
+    summ = {
+        "files": len({r[0] for r in out}),
+        "files_without_struct": len({r[0] for r in out if r[6] == "no"}),
+        "accesses": sum(len(r[3].split("; ")) for r in out),
+        "accesses_raw": via[True],
+        "accesses_member": via[False],
+        "offsets": len(offs_all),
+        "offsets_without_field": len(offs_nofield),
+        "offsets_without_field_list": [f"{s}+0x{o:x}" for s, o in sorted(offs_nofield)],
+        "header_fields_used": sum(1 for k in named if field_hits[k]),
+        "header_fields": len(named),
+        "files_with_mismatch": len({r[0] for r in out if r[5]}),
+        "mismatches": dict(sorted(mis_kinds.items())),
+        "header": ", ".join(h for h, _, _ in heads),
+    }
+    tsv.with_suffix(".json").write_text(json.dumps(summ, indent=1) + "\n")
+    print(json.dumps({k: v for k, v in summ.items() if k not in ("offsets_without_field_list", "header")}))
+    print("no field:", ", ".join(summ["offsets_without_field_list"][:20]))
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("struct", choices=sorted(CONFIG))
+    ap.add_argument("struct", choices=sorted(CONFIG) + sorted(FAMILIES))
     a = ap.parse_args()
+    if a.struct in FAMILIES:
+        return main_family(a.struct)
     cfg = CONFIG[a.struct]
     rul = json.loads(gen.RULINGS.read_text()).get(a.struct, {})
     acc, decl = gen.load_evidence(cfg["groups"], re.compile(cfg["struct_re"]),

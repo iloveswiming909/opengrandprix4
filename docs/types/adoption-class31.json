@@ -1,0 +1,18 @@
+{
+ "files": 58,
+ "files_without_struct": 7,
+ "accesses": 171,
+ "accesses_raw": 15,
+ "accesses_member": 156,
+ "offsets": 138,
+ "offsets_without_field": 0,
+ "offsets_without_field_list": [],
+ "header_fields_used": 120,
+ "header_fields": 487,
+ "files_with_mismatch": 4,
+ "mismatches": {
+  "multi-field": 3,
+  "narrower": 2
+ },
+ "header": "Class_005fa6b0.h, Class_005fa138.h, Class_005fa228.h, Class_005fa2f8.h, Class_005fa754.h, Class_005fa7d4.h, Class_005fa850.h, Class_005fa8cc.h, Class_005fa958.h, Class_005fa9d4.h, Class_005faa50.h, Class_005faacc.h"
+}
