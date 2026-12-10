@@ -40,7 +40,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from gp4re.binary import Binary  # noqa: E402
 from gp4re.paths import find_exe  # noqa: E402
 import laptop_field_usage as fu  # noqa: E402
-from laptop_freshness import extents_now  # noqa: E402
+from laptop_freshness import extents_now, functions_now  # noqa: E402
 
 LEDGER = ROOT / "state/backups/gp4re.20261208-laptop-frozen.sqlite"
 OUT = ROOT / "docs/types/traced-bases.tsv"
@@ -57,6 +57,8 @@ CAR_CANDIDATES = {"record", "rec", "body", "self", "other", "source", "subject",
 # the same --struct-re patterns the CarDynamicData / TrackSector generators use
 STRUCT_KIND = [(re.compile(r"Unknown_0066fef0|_Car$"), "car"), (re.compile(r"Segment|Sector"), "sector")]
 REG32 = {"eax", "ebx", "ecx", "edx", "esi", "edi", "ebp"}
+UNCOND = ("ret", "jmp", "ljmp", "retf", "iretd")
+SCAN_BACK = 0x4000  # how far back a start's extent may begin and still cover an address
 WANT = re.compile(r"\b(e[abcd]x|e[sd]i|ebp)\b")
 
 
@@ -90,6 +92,14 @@ class Tracer:
         self.memo = {}  # (func, reg, kind) -> evidence str | None
         self.ret_memo = {}  # func -> evidence that it returns a car pointer in eax | None
         self.add_new_start_callers(set(self.ext) - set(fz_ext), starts)
+        # owner answer 2026-12-10 (4): shared tails. Every code entry of a start, from GP4.exe:
+        # direct call/jmp/jcc sites (validated against a live decode) and fall-through.
+        self.starts = starts
+        self.live = {a for a, v in functions_now().items() if v[2] != "data"}
+        self.branch_index = self.scan_branches()
+        self.entries_memo = {}
+        self.strict_memo = {}
+        self.tail_stats = collections.Counter()
 
     def add_new_start_callers(self, new, starts):
         """Callers of starts the frozen ledger lacks (no edges there): every direct `call rel32` or
@@ -182,6 +192,204 @@ class Tracer:
                 if i.mnemonic.startswith("j") and i.operands and i.operands[0].type == x86.X86_OP_IMM
                 and i.operands[0].imm == addr]
 
+    def scan_branches(self):
+        """target -> raw sites of every E8/E9/EB/7x/0F 8x byte pattern in the code sections (not yet
+        validated: entries() keeps only sites that decode as that branch in a live function)."""
+        out = collections.defaultdict(list)
+        for sec in self.bin.code_sections():
+            data = self.bin.read(sec.va, min(sec.vsize, sec.raw_size))
+            n = len(data)
+            for i in range(n - 1):
+                op = data[i]
+                if op in (0xE8, 0xE9) and i + 5 <= n:
+                    tgt = sec.va + i + 5 + int.from_bytes(data[i + 1:i + 5], "little", signed=True)
+                elif op == 0xEB or 0x70 <= op <= 0x7F:
+                    tgt = sec.va + i + 2 + int.from_bytes(data[i + 1:i + 2], "little", signed=True)
+                elif op == 0x0F and i + 6 <= n and 0x80 <= data[i + 1] <= 0x8F:
+                    tgt = sec.va + i + 6 + int.from_bytes(data[i + 2:i + 6], "little", signed=True)
+                else:
+                    continue
+                out[tgt & 0xFFFFFFFF].append(sec.va + i)
+        return out
+
+    def containing(self, addr):
+        """Live starts whose extent covers addr (extents may overlap)."""
+        out = []
+        i = bisect.bisect_right(self.starts, addr) - 1
+        while i >= 0 and self.starts[i] > addr - SCAN_BACK:
+            s = self.starts[i]
+            if s in self.live and s <= addr < self.ext[s]:
+                out.append(s)
+            i -= 1
+        return out
+
+    def index_of(self, f, addr):
+        ins_list = self.insns(f)
+        k = bisect.bisect_left([i.address for i in ins_list], addr)
+        return k if k < len(ins_list) and ins_list[k].address == addr else None
+
+    def entries(self, f):
+        """Code entries of start f: list of (site, kind, pred) where kind is call/jmp/jcc/fall and
+        pred a live function whose own decode holds that instruction (one row per decode)."""
+        if f in self.entries_memo:
+            return self.entries_memo[f]
+        out = []
+        for site in sorted(set(self.branch_index.get(f, ()))):
+            for g in self.containing(site):
+                k = self.index_of(g, site)
+                if k is None:
+                    continue
+                ins = self.insns(g)[k]
+                o = ins.operands
+                if not (o and o[0].type == x86.X86_OP_IMM and o[0].imm == f):
+                    continue
+                m = ins.mnemonic
+                kind = "call" if m == "call" else "jmp" if m == "jmp" else "jcc" if m.startswith(("j", "loop")) else None
+                if kind:
+                    out.append((site, kind, g))
+        for g in self.containing(f - 1):
+            if g == f:
+                continue
+            for ins in self.insns(g):
+                if ins.address + ins.size == f and ins.mnemonic not in UNCOND:
+                    out.append((ins.address, "fall", g))
+        self.entries_memo[f] = out
+        return out
+
+    def is_tail(self, f):
+        return any(k != "call" for _, k, _ in self.entries(f))
+
+    def tail_entry(self, f, reg, kind, depth):
+        """Owner answer 2026-12-10 (4): a start entered by a jump or fall-through is traced only when
+        every edge into it is traced, each through its predecessor's own code (all paths) to an
+        origin, with `reg` unwritten on the way. None if any edge fails."""
+        ents = self.entries(f)
+        if not ents:
+            return None
+        evs = []
+        for site, k, g in ents:
+            idx = self.index_of(g, site)
+            walk = self.before if k == "call" else self.after  # a call passes the value it was entered with
+            ev = walk(g, idx, reg, kind, depth, set())
+            if not ev or ev == self.LOOP:
+                inner = f" ({self.why})" if self.why else ""
+                self.why = f"untraced shared tail 0x{f:08x}: entry 0x{site:08x} ({k}, in 0x{g:08x}) untraced{inner}"
+                return None
+            evs.append(f"0x{site:08x} {k} in 0x{g:08x}: {ev[:160]}")
+        n = len({s for s, _, _ in ents})
+        self.tail_stats["traced"] += 1
+        label = "shared tail" if n > 1 else "tail"
+        return f"{label}: {n} entries traced [" + " | ".join(evs) + "]"
+
+    def after(self, g, q, reg, kind, depth, visiting):
+        """Origin of `reg` just after insns(g)[q] executes, on every path through g's own code;
+        evidence or None. A path that loops back without writing `reg` proves nothing and blocks nothing."""
+        ins = self.insns(g)[q]
+        m = ins.mnemonic
+        if m == "call":
+            o = ins.operands
+            if reg == "eax" and kind == "car" and o and o[0].type == x86.X86_OP_IMM:
+                ev = self.returns_car(o[0].imm, depth + 1)
+                if ev:
+                    return f"0x{ins.address:08x} call 0x{o[0].imm:08x} (car accessor: {ev})"
+            if reg in ("eax", "ecx", "edx") or not (o and o[0].type == x86.X86_OP_IMM) \
+                    or not self.preserves(o[0].imm, reg):
+                self.stop(self.insns(g), q)
+                return None
+            return self.before(g, q, reg, kind, depth, visiting)
+        c = self.classify(ins, reg, kind)
+        if c[0] == "pass":
+            return self.before(g, q, reg, kind, depth, visiting)
+        if c[0] == "ev":
+            return c[1]
+        if c[0] == "follow":
+            _, r2, k2, here = c
+            ev = self.before(g, q, r2, k2, depth, visiting)
+            return f"{here} <- {ev}" if ev else None
+        self.stop(self.insns(g), q)
+        return None
+
+    LOOP = "<loop>"
+
+    def before(self, g, p, reg, kind, depth, visiting):
+        """Origin of `reg` just before insns(g)[p], on every path into it through g's own code (the
+        previous instruction unless it is a ret/jmp, every jump in g to it, and g's entry at p == 0).
+        A point that is itself a tail start of another function is answered by that start's entries."""
+        key = (g, p, reg, kind)
+        if key in self.strict_memo:
+            return self.strict_memo[key]
+        if key in visiting:
+            return self.LOOP
+        ins_list = self.insns(g)
+        addr = ins_list[p].address
+        if addr != g and addr in self.ext and self.is_tail(addr):
+            ev = self.entry(addr, reg, kind, depth + 1)
+            return f"via 0x{addr:08x} <- {ev}" if ev else None
+        visiting = visiting | {key}
+        preds = [k for k in self.jump_sources(g, addr)]
+        if p > 0 and ins_list[p - 1].mnemonic not in UNCOND:
+            preds.append(p - 1)
+        evs = []
+        if p == 0:
+            ev = self.entry(g, reg, kind, depth + 1)
+            if not ev:
+                return None
+            evs.append(f"entry of 0x{g:08x} <- {ev}")
+        elif not preds:
+            self.stop(ins_list, p)
+            return None  # entered only from outside g's own code: not g's path to prove
+        for q in preds:
+            ev = self.after(g, q, reg, kind, depth, visiting)
+            if ev is None:
+                return None
+            if ev != self.LOOP:
+                evs.append(ev)
+        res = evs[0] if evs else self.LOOP
+        if res != self.LOOP:
+            self.strict_memo[key] = res
+        return res
+
+
+    def classify(self, ins, reg, kind):
+        """What a non-call instruction does to `reg` (holding a `kind` base), walking backwards:
+        ("pass",) it leaves it alone; ("ev", text) it loads a traced origin; ("follow", reg2, kind2,
+        text) the value comes from reg2 (a register copy, or car+0x1c/+0x1b8 for a sector);
+        ("stop",) anything else (no proof)."""
+        m = ins.mnemonic
+        ops = ins.operands
+        writes = ops and ops[0].type == x86.X86_OP_REG and ins.reg_name(ops[0].reg) == reg
+        if m == "popal" or (m in ("pop", "xchg") and writes):
+            return ("stop",)
+        if not writes or m in ("cmp", "test", "push"):
+            return ("pass",)
+        src = ops[1] if len(ops) > 1 else None
+        here = f"0x{ins.address:08x} {m} {ins.op_str}"
+        if m in ("add", "sub") and src is not None and src.type == x86.X86_OP_IMM and src.imm % CAR_STRIDE == 0 \
+                and kind == "car":
+            return ("pass",)
+        if src is None:
+            return ("stop",)
+        if m == "mov" and src.type == x86.X86_OP_REG:
+            r2 = ins.reg_name(src.reg)
+            return ("follow", r2, kind, here) if r2 in REG32 else ("stop",)
+        if kind == "car":
+            if m == "mov" and src.type == x86.X86_OP_IMM and in_car_array(src.imm):
+                return ("ev", f"{here} (car array)")
+            if m == "lea" and src.type == x86.X86_OP_MEM and in_car_array(src.mem.disp):
+                return ("ev", f"{here} (car array)")
+            if m == "add" and src.type == x86.X86_OP_IMM and in_car_array(src.imm):
+                return ("ev", f"{here} (car array)")
+            if m == "mov" and src.type == x86.X86_OP_MEM and src.mem.base == 0 and src.mem.index == 0 \
+                    and src.mem.disp == CAR_PTR:
+                return ("ev", f"{here} (car pointer)")
+            return ("stop",)
+        if m == "mov" and src.type == x86.X86_OP_MEM:
+            if src.mem.base == 0 and src.mem.index == 0 and src.mem.disp in SEC_PTRS:
+                return ("ev", f"{here} (sector pointer)")
+            if src.mem.base and src.mem.index == 0 and src.mem.disp in SEC_FROM_CAR:
+                return ("follow", ins.reg_name(src.mem.base), "car", f"{here} (car+0x{src.mem.disp:x})")
+        return ("stop",)
+
     def reg_at(self, caller, idx, reg, kind, depth, seen=None):
         """Origin of `reg` just before insns(caller)[idx]; evidence string or None.
 
@@ -191,6 +399,10 @@ class Tracer:
         seen = set() if seen is None else seen
         j = idx - 1
         while j >= 0:
+            at = ins_list[j + 1].address if j + 1 < len(ins_list) else None
+            if at is not None and at != caller and at in self.ext and self.is_tail(at):
+                ev = self.entry(at, reg, kind, depth + 1)  # every path into another function's tail start
+                return f"via 0x{at:08x} <- {ev}" if ev else None
             if j in seen:
                 return self.stop(ins_list, j)
             seen.add(j)
@@ -213,48 +425,16 @@ class Tracer:
                     return self.stop(ins_list, j)  # the callee may clobber it; no proof
                 j -= 1
                 continue
-            ops = ins.operands
-            writes = ops and ops[0].type == x86.X86_OP_REG and ins.reg_name(ops[0].reg) == reg
-            if m == "popal" or (m in ("pop", "xchg") and writes):
-                return self.stop(ins_list, j)
-            if not writes:
+            c = self.classify(ins, reg, kind)
+            if c[0] == "pass":
                 j -= 1
                 continue
-            src = ops[1] if len(ops) > 1 else None
-            here = f"0x{ins.address:08x} {m} {ins.op_str}"
-            if m in ("cmp", "test", "push"):
-                j -= 1
-                continue
-            if m in ("add", "sub") and src is not None and src.type == x86.X86_OP_IMM and src.imm % CAR_STRIDE == 0 \
-                    and kind == "car":
-                j -= 1
-                continue
-            if src is None:
-                return self.stop(ins_list, j)
-            if m == "mov" and src.type == x86.X86_OP_REG:
-                r2 = ins.reg_name(src.reg)
-                if r2 not in REG32:
-                    return self.stop(ins_list, j)
-                ev = self.reg_at(caller, j, r2, kind, depth)
+            if c[0] == "ev":
+                return c[1]
+            if c[0] == "follow":
+                _, r2, k2, here = c
+                ev = self.reg_at(caller, j, r2, k2, depth)
                 return f"{here} <- {ev}" if ev else None
-            if kind == "car":
-                if m == "mov" and src.type == x86.X86_OP_IMM and in_car_array(src.imm):
-                    return f"{here} (car array)"
-                if m in ("lea", "add") and src.type == x86.X86_OP_MEM and in_car_array(src.mem.disp) and m == "lea":
-                    return f"{here} (car array)"
-                if m == "add" and src.type == x86.X86_OP_IMM and in_car_array(src.imm):
-                    return f"{here} (car array)"
-                if m == "mov" and src.type == x86.X86_OP_MEM and src.mem.base == 0 and src.mem.index == 0 \
-                        and src.mem.disp == CAR_PTR:
-                    return f"{here} (car pointer)"
-                return self.stop(ins_list, j)
-            # sector
-            if m == "mov" and src.type == x86.X86_OP_MEM:
-                if src.mem.base == 0 and src.mem.index == 0 and src.mem.disp in SEC_PTRS:
-                    return f"{here} (sector pointer)"
-                if src.mem.base and src.mem.index == 0 and src.mem.disp in SEC_FROM_CAR:
-                    ev = self.reg_at(caller, j, ins.reg_name(src.mem.base), "car", depth)
-                    return f"{here} (car+0x{src.mem.disp:x}) <- {ev}" if ev else None
             return self.stop(ins_list, j)
         # reached the caller's entry: the register came in from its own callers
         ev = self.entry(caller, reg, kind, depth + 1)
@@ -285,9 +465,16 @@ class Tracer:
         if depth > 6:
             return None
         self.memo[key] = None  # cycle guard
+        if self.is_tail(f):
+            self.memo[key] = self.tail_entry(f, reg, kind, depth)
+            return self.memo[key]
         for c in sorted(self.callers.get(f, ())):
             for idx in self.sites(c, f):
-                ev = self.reg_at(c, idx, reg, kind, depth)
+                # a caller that is itself a tail (or holds one): every path from its entries to the site
+                ev = self.before(c, idx, reg, kind, depth, set()) if self.is_tail(c) else \
+                    self.reg_at(c, idx, reg, kind, depth)
+                if ev == self.LOOP:
+                    ev = None
                 if ev:
                     self.memo[key] = f"0x{c:08x}@0x{self.insns(c)[idx].address:08x}: {ev}"
                     return self.memo[key]
@@ -322,7 +509,7 @@ def main():
         t.why = ""
         ev = t.entry(f, reg, kind) or (t.why or ("no callers" if not t.callers.get(f) else "no direct call site"))
         t.memo = {k: v for k, v in t.memo.items() if v}  # forget cycle-guard misses between roots
-        rows.append((f"0x{f:08x}", reg, kind, "untraced" if ev.startswith(("stopped", "no ")) else "traced", ev))
+        rows.append((f"0x{f:08x}", reg, kind, "untraced" if ev.startswith(("stopped", "no ", "untraced ")) else "traced", ev))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     with open(OUT, "w", newline="") as fh:
         w = csv.writer(fh, delimiter="\t", lineterminator="\n")

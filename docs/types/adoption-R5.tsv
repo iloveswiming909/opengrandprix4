@@ -1,60 +1,61 @@
-file	function	class	offsets	fields	mismatches	declares_struct
-src/gp4/c/005a/005a7ab0.cpp	0x005a7ab0	SlotTable	0x0:const uint32_t*:w:member; 0x4:uint16_t:w:member; 0x6:uint16_t:rw:member; 0x8:uint32_t*:w:member; 0xc:uint16_t*:w:member	vtable (4 B, confirmed); count (2 B, confirmed); capacity (2 B, confirmed); values (4 B, confirmed); tags (4 B, confirmed)		yes
-src/gp4/c/005a/005a7b40.cpp	0x005a7b40	SlotTable	0x0:const uint32_t*:w:member; 0x8:void*:r:member; 0xc:void*:r:member	vtable (4 B, confirmed); values (4 B, confirmed); tags (4 B, confirmed)		yes
-src/gp4/c/005a/005a7b60.cpp	0x005a7b60	SlotTable	0x4:uint16_t:rw:member; 0x6:uint16_t:r:member; 0x8:uint32_t*:rw:member; 0xc:uint16_t*:w:member	count (2 B, confirmed); capacity (2 B, confirmed); values (4 B, confirmed); tags (4 B, confirmed)		yes
-src/gp4/c/005a/005a7bc0.cpp	0x005a7bc0	SlotTable	0x4:uint16_t:w:member; 0x6:uint16_t:r:member; 0x8:uint32_t*:w:member; 0xc:uint16_t*:w:member	count (2 B, confirmed); capacity (2 B, confirmed); values (4 B, confirmed); tags (4 B, confirmed)		yes
-src/gp4/c/005a/005a7c10.cpp	0x005a7c10	SlotTable	0x6:uint16_t:r:member; 0x8:uint32_t*:r:member; 0xc:uint16_t*:r:member	capacity (2 B, confirmed); values (4 B, confirmed); tags (4 B, confirmed)		yes
-src/gp4/c/005a/005a7c60.cpp	0x005a7c60	SlotTable	0x4:uint16_t:rw:member; 0x6:uint16_t:r:member; 0x8:uint32_t*:rw:member; 0xc:uint16_t*:rw:member	count (2 B, confirmed); capacity (2 B, confirmed); values (4 B, confirmed); tags (4 B, confirmed)		yes
-src/gp4/c/005a/005a7d20.cpp	0x005a7d20	SlotTable	0x4:uint16_t:rw:member; 0x6:uint16_t:r:member; 0x8:uint32_t*:rw:member; 0xc:uint16_t*:w:member	count (2 B, confirmed); capacity (2 B, confirmed); values (4 B, confirmed); tags (4 B, confirmed)		yes
-src/gp4/c/005a/005a7d60.cpp	0x005a7d60	SlotTable	0x6:uint16_t:r:member; 0x8:uint32_t*:w:member; 0xc:uint16_t*:a:member	capacity (2 B, confirmed); values (4 B, confirmed); tags (4 B, confirmed)		yes
-src/gp4/c/005a/005a7e20.cpp	0x005a7e20	SlotTable	0x6:uint16_t:r:member; 0xc:uint16_t*:r:member	capacity (2 B, confirmed); tags (4 B, confirmed)		yes
-src/gp4/c/005a/005a7e50.cpp	0x005a7e50	SlotTable	0x6:uint16_t:r:member; 0xc:int16_t*:r:member	capacity (2 B, confirmed); tags (4 B, confirmed)		yes
-src/gp4/c/005a/005a7f40.cpp	0x005a7f40	SlotTable	0x4:uint16_t:w:member; 0x6:uint16_t:r:member; 0x8:uint32_t*:w:member; 0xc:uint16_t*:w:member	count (2 B, confirmed); capacity (2 B, confirmed); values (4 B, confirmed); tags (4 B, confirmed)		yes
-src/gp4/c/005a/005a8280.cpp	0x005a8280	CAAudioDriverDX8EAX	0x0:const uint32_t*:r:member	vtable (4 B, confirmed)		yes
-src/gp4/c/005a/005a82f0.cpp	0x005a82f0	CAAudioDriverDX8EAX	0xf4:int32_t:w:member	unk_0f4 (4 B, confirmed)		yes
-src/gp4/c/005a/005a8300.cpp	0x005a8300	CAAudioDriverDX8EAX	0xf4:int32_t:r:member	unk_0f4 (4 B, confirmed)		yes
-src/gp4/c/005a/005a8310.cpp	0x005a8310	CAAudioDriverDX8EAX	0x190:uint8_t[0x80]:w:member	byteTable (20 B, partial)	0x190 multi-field (uint8_t[0x80] in byteTable, 1 B)	yes
-src/gp4/c/005a/005a8330.cpp	0x005a8330	CAAudioDriverDX8EAX	0x190:uint8_t[0x80]:r:member	byteTable (20 B, partial)	0x190 multi-field (uint8_t[0x80] in byteTable, 1 B)	yes
-src/gp4/c/005a/005a8360.cpp	0x005a8360	CAAudioDriverDX8EAX	0x0:void**:r:member; 0x40:int32_t:r:member; 0x44:int32_t:w:member; 0x4c:int32_t:r:member	vtable (4 B, confirmed); state_040 (4 B, confirmed); unk_044 (4 B, confirmed); mode_04c (4 B, confirmed)		yes
-src/gp4/c/005a/005a8380.cpp	0x005a8380	CAAudioDriverDX8EAX	0x48:int32_t:w:member	unk_048 (4 B, confirmed)		yes
-src/gp4/c/005a/005a84a0.cpp	0x005a84a0	CAAudioDriverDX8EAX	0x0:uint32_t*:r:member; 0x36:uint16_t:r:member	vtable (4 B, confirmed); channelCount (2 B, confirmed)		yes
-src/gp4/c/005a/005a85a0.cpp	0x005a85a0	CAAudioDriverDX8EAX	0x3c:uint8_t:rw:member	busy (1 B, confirmed)		yes
-src/gp4/c/005a/005a85d0.cpp	0x005a85d0	CAAudioDriverDX8EAX	0x3c:uint8_t:w:member	busy (1 B, confirmed)		yes
-src/gp4/c/005a/005a85e0.cpp	0x005a85e0	CAAudioDriverDX8EAX	0x3c:uint8_t:w:member	busy (1 B, confirmed)		yes
-src/gp4/c/005a/005a85f0.cpp	0x005a85f0	CAAudioDriverDX8EAX	0x3b:uint8_t:w:member	flag_03b (1 B, confirmed)		yes
-src/gp4/c/005a/005a8620.cpp	0x005a8620	CAAudioDriverDX8EAX	0x0:const uint32_t*:r:member; 0xc:Unknown_005a8620_Inner*:r:member	vtable (4 B, confirmed); link_00c (4 B, confirmed)		yes
-src/gp4/c/005a/005a8650.cpp	0x005a8650	CAAudioDriverDX8EAX	0x0:const uint32_t*:r:member	vtable (4 B, confirmed)		yes
-src/gp4/c/005a/005a8670.cpp	0x005a8670	CAAudioDriverDX8EAX	0x0:const uint32_t*:r:member	vtable (4 B, confirmed)		yes
-src/gp4/c/005a/005a8690.cpp	0x005a8690	CAAudioDriverDX8EAX	0xc:Unknown_005a8690_Link*:r:member	link_00c (4 B, confirmed)		yes
-src/gp4/c/005a/005a86d0.cpp	0x005a86d0	CAAudioDriverDX8EAX	0xc:Unknown_005a86d0_Link*:r:member	link_00c (4 B, confirmed)		yes
-src/gp4/c/005a/005a87d0.cpp	0x005a87d0	CAAudioDriverDX8EAX	0x0:Unknown_005a87d0_Vtbl*:r:member	vtable (4 B, confirmed)		yes
-src/gp4/c/005a/005a8930.cpp	0x005a8930	CAAudioDriverDX8EAX	0x3d:uint8_t:w:member	flag_03d (1 B, confirmed)		yes
-src/gp4/c/005a/005a8940.cpp	0x005a8940	CAAudioDriverDX8EAX	0x3c:uint8_t:r:member; 0x3d:uint8_t:w:member	busy (1 B, confirmed); flag_03d (1 B, confirmed)		yes
-src/gp4/c/005a/005a9260.cpp	0x005a9260	CAAudioDriverDX8EAX	0x0:const uint32_t*:r:member; 0x40:uint32_t:w:member; 0x4c:uint32_t:w:member	vtable (4 B, confirmed); state_040 (4 B, confirmed); mode_04c (4 B, confirmed)		yes
-src/gp4/c/005a/005a92b0.cpp	0x005a92b0	CAAudioDriverDX8EAX	0x130:int32_t:w:member; 0x134:int32_t:w:member; 0x138:int32_t:w:member	block_130 (48 B, confirmed); block_130+0x4 (48 B, confirmed); block_130+0x8 (48 B, confirmed)		yes
-src/gp4/c/005a/005a92e0.cpp	0x005a92e0	CAAudioDriverDX8EAX	0x130:int32_t:r:raw; 0x134:int32_t:r:raw; 0x138:int32_t:r:raw	block_130 (48 B, confirmed); block_130+0x4 (48 B, confirmed); block_130+0x8 (48 B, confirmed)		no
-src/gp4/c/005a/005a9310.cpp	0x005a9310	CAAudioDriverDX8EAX	0x154:int32_t:w:member; 0x158:int32_t:w:member; 0x15c:int32_t:w:member	block_130+0x24 (48 B, confirmed); block_130+0x28 (48 B, confirmed); block_130+0x2c (48 B, confirmed)		yes
-src/gp4/c/005a/005a9340.cpp	0x005a9340	CAAudioDriverDX8EAX	0x154:int32_t:r:raw; 0x158:int32_t:r:raw; 0x15c:int32_t:r:raw	block_130+0x24 (48 B, confirmed); block_130+0x28 (48 B, confirmed); block_130+0x2c (48 B, confirmed)		no
-src/gp4/c/005a/005a9370.cpp	0x005a9370	CAAudioDriverDX8EAX	0x13c:int32_t:w:member; 0x140:int32_t:w:member; 0x144:int32_t:w:member; 0x148:int32_t:w:member; 0x14c:int32_t:w:member; 0x150:int32_t:w:member	block_130+0xc (48 B, confirmed); block_130+0x10 (48 B, confirmed); block_130+0x14 (48 B, confirmed); block_130+0x18 (48 B, confirmed); block_130+0x1c (48 B, confirmed); block_130+0x20 (48 B, confirmed)		yes
-src/gp4/c/005a/005a93c0.cpp	0x005a93c0	CAAudioDriverDX8EAX	0x13c:uint32_t:r:member; 0x140:uint32_t:r:member; 0x144:uint32_t:r:member; 0x148:uint32_t:r:member; 0x14c:uint32_t:r:member; 0x150:uint32_t:r:member	block_130+0xc (48 B, confirmed); block_130+0x10 (48 B, confirmed); block_130+0x14 (48 B, confirmed); block_130+0x18 (48 B, confirmed); block_130+0x1c (48 B, confirmed); block_130+0x20 (48 B, confirmed)		yes
-src/gp4/c/005a/005a9540.cpp	0x005a9540	CAAudioDriverDX8EAX	0x0:const uint32_t*:r:member; 0x40:int32_t:r:member	vtable (4 B, confirmed); state_040 (4 B, confirmed)		yes
-src/gp4/c/005a/005a9560.cpp	0x005a9560	CAAudioDriverDX8EAX	0x0:const uint32_t*:r:member; 0x14:Item_005a9560**:w:member; 0x40:int32_t:r:member; 0x4c:int32_t:r:member	vtable (4 B, confirmed); table_014 (4 B, confirmed); state_040 (4 B, confirmed); mode_04c (4 B, confirmed)		yes
-src/gp4/c/005a/005a95a0.cpp	0x005a95a0	CAAudioDriverDX8EAX	0x14:uint32_t*:w:member	table_014 (4 B, confirmed)		yes
-src/gp4/c/005a/005a9b10.cpp	0x005a9b10	CAAudioDriverDX8EAX	0x14:const uint32_t*:r:member; 0x40:int32_t:r:member	table_014 (4 B, confirmed); state_040 (4 B, confirmed)		yes
-src/gp4/c/005a/005a9b40.cpp	0x005a9b40	CAAudioDriverDX8EAX	0x14:const int32_t*:r:member; 0x4c:int32_t:r:member	table_014 (4 B, confirmed); mode_04c (4 B, confirmed)		yes
-src/gp4/c/005a/005a9cf0.cpp	0x005a9cf0	CAAudioDriverDX8EAX	0x71:uint8_t:r:member; 0x72:uint16_t:rw:member	active_071 (1 B, confirmed); next_072 (2 B, confirmed)		yes
-src/gp4/c/005a/005a9d50.cpp	0x005a9d50	CAAudioDriverDX8EAX	0x14:int32_t*:w:member	table_014 (4 B, confirmed)		yes
-src/gp4/c/005a/005a9ef0.cpp	0x005a9ef0	CAAudioDriverDX8EAX	0x0:const uint32_t*:r:member	vtable (4 B, confirmed)		yes
-src/gp4/c/005a/005a9f70.cpp	0x005a9f70	CAAudioDriverDX8EAX	0x0:int32_t:w:member; 0x4:int32_t:w:member; 0x8:float:w:member	vtable (4 B, confirmed); unk_004 (4 B, provisional); unk_008 (4 B, provisional)		yes
-src/gp4/c/005a/005a9fb0.cpp	0x005a9fb0	CAAudioDriverDX8EAX	0x0:int32_t:w:member; 0x4:int32_t:w:member; 0x8:float:w:member	vtable (4 B, confirmed); unk_004 (4 B, provisional); unk_008 (4 B, provisional)		yes
-src/gp4/c/005a/005a9ff0.cpp	0x005a9ff0	CAAudioDriverDX8EAX	0x0:int32_t:w:member; 0x4:int32_t:w:member; 0x8:float:w:member	vtable (4 B, confirmed); unk_004 (4 B, provisional); unk_008 (4 B, provisional)		yes
-src/gp4/c/005a/005aa050.cpp	0x005aa050	CAAudioDriverDX8EAX	0x0:int32_t:r:member; 0x4:int32_t:r:member; 0x8:int32_t:r:member	vtable (4 B, confirmed); unk_004 (4 B, provisional); unk_008 (4 B, provisional)		yes
-src/gp4/c/005a/005aa0a0.cpp	0x005aa0a0	CAAudioDriverDX8EAX	0x0:int32_t:r:member; 0x4:int32_t:r:member; 0x8:int32_t:r:member	vtable (4 B, confirmed); unk_004 (4 B, provisional); unk_008 (4 B, provisional)		yes
-src/gp4/c/005a/005ac700.cpp	0x005ac700	VoiceSlotTable	0x0:const uint32_t*:w:member	base (16 B, confirmed)	0x0 narrower (const uint32_t* in base, 16 B)	yes
-src/gp4/c/005b/005b7d80.cpp	0x005b7d80	ResourceCache	0x4:uint32_t:w:member; 0x8:uint32_t:w:member; 0xc:uint32_t[0x80]:w:member; 0x210:uint32_t:w:member	blocks (4 B, confirmed); cursor (4 B, confirmed); flags (512 B, partial); records (4 B, confirmed)	0xc multi-field (uint32_t[0x80] in flags, 1 B)	yes
-src/gp4/c/005b/005b8140.cpp	0x005b8140	ResourceCache	0x210:uint8_t*:r:member	records (4 B, confirmed)		yes
-src/gp4/c/005b/005b8180.cpp	0x005b8180	ResourceCache	0x210:uint8_t*:r:member	records (4 B, confirmed)		yes
-src/gp4/c/005b/005b81a0.cpp	0x005b81a0	ResourceCache	0x210:uint8_t*:r:member	records (4 B, confirmed)		yes
-src/gp4/c/005b/005b81c0.cpp	0x005b81c0	ResourceCache	0x210:uint8_t*:r:member	records (4 B, confirmed)		yes
-src/gp4/c/005b/005b9640.cpp	0x005b9640	FontManager	0x0:uint32_t:w:member; 0x4:uint32_t:w:member; 0x8:uint32_t:w:member; 0xc:uint32_t:w:member	fonts (4 B, confirmed); unk_004 (4 B, confirmed); entries (4 B, confirmed); unk_00c (4 B, confirmed)		yes
-src/gp4/c/005b/005b96d0.cpp	0x005b96d0	FontManager	0x0:Unknown_005b96d0_Font*:rw:member; 0x4:uint32_t:w:member; 0x8:Unknown_005b96d0_Entry*:rw:member; 0x88:Unknown_005b96d0_Entry*:r:member; 0x21514:Unknown_005b96d0_Font*:r:member	fonts (4 B, confirmed); unk_004 (4 B, confirmed); entries (4 B, confirmed); - (no header field); - (no header field)	0x88 no field (Unknown_005b96d0_Entry* in -, 0 B); 0x21514 no field (Unknown_005b96d0_Font* in -, 0 B)	yes
+file	function	class	kind	offsets	fields	mismatches	declares_struct
+src/gp4/c/005a/005a7ab0.cpp	0x005a7ab0	SlotTable	member	0x0:const uint32_t*:w; 0x4:uint16_t:w; 0x6:uint16_t:rw; 0x8:uint32_t*:w; 0xc:uint16_t*:w	vtable (4 B, confirmed); count (2 B, confirmed); capacity (2 B, confirmed); values (4 B, confirmed); tags (4 B, confirmed)		yes
+src/gp4/c/005a/005a7b40.cpp	0x005a7b40	SlotTable	member	0x0:const uint32_t*:w; 0x8:void*:r; 0xc:void*:r	vtable (4 B, confirmed); values (4 B, confirmed); tags (4 B, confirmed)		yes
+src/gp4/c/005a/005a7b60.cpp	0x005a7b60	SlotTable	member	0x4:uint16_t:rw; 0x6:uint16_t:r; 0x8:uint32_t*:rw; 0xc:uint16_t*:w	count (2 B, confirmed); capacity (2 B, confirmed); values (4 B, confirmed); tags (4 B, confirmed)		yes
+src/gp4/c/005a/005a7bc0.cpp	0x005a7bc0	SlotTable	member	0x4:uint16_t:w; 0x6:uint16_t:r; 0x8:uint32_t*:w; 0xc:uint16_t*:w	count (2 B, confirmed); capacity (2 B, confirmed); values (4 B, confirmed); tags (4 B, confirmed)		yes
+src/gp4/c/005a/005a7c10.cpp	0x005a7c10	SlotTable	member	0x6:uint16_t:r; 0x8:uint32_t*:r; 0xc:uint16_t*:r	capacity (2 B, confirmed); values (4 B, confirmed); tags (4 B, confirmed)		yes
+src/gp4/c/005a/005a7c60.cpp	0x005a7c60	SlotTable	member	0x4:uint16_t:rw; 0x6:uint16_t:r; 0x8:uint32_t*:rw; 0xc:uint16_t*:rw	count (2 B, confirmed); capacity (2 B, confirmed); values (4 B, confirmed); tags (4 B, confirmed)		yes
+src/gp4/c/005a/005a7d20.cpp	0x005a7d20	SlotTable	member	0x4:uint16_t:rw; 0x6:uint16_t:r; 0x8:uint32_t*:rw; 0xc:uint16_t*:w	count (2 B, confirmed); capacity (2 B, confirmed); values (4 B, confirmed); tags (4 B, confirmed)		yes
+src/gp4/c/005a/005a7d60.cpp	0x005a7d60	SlotTable	member	0x6:uint16_t:r; 0x8:uint32_t*:w; 0xc:uint16_t*:a	capacity (2 B, confirmed); values (4 B, confirmed); tags (4 B, confirmed)		yes
+src/gp4/c/005a/005a7e20.cpp	0x005a7e20	SlotTable	member	0x6:uint16_t:r; 0xc:uint16_t*:r	capacity (2 B, confirmed); tags (4 B, confirmed)		yes
+src/gp4/c/005a/005a7e50.cpp	0x005a7e50	SlotTable	member	0x6:uint16_t:r; 0xc:int16_t*:r	capacity (2 B, confirmed); tags (4 B, confirmed)		yes
+src/gp4/c/005a/005a7f40.cpp	0x005a7f40	SlotTable	member	0x4:uint16_t:w; 0x6:uint16_t:r; 0x8:uint32_t*:w; 0xc:uint16_t*:w	count (2 B, confirmed); capacity (2 B, confirmed); values (4 B, confirmed); tags (4 B, confirmed)		yes
+src/gp4/c/005a/005a8280.cpp	0x005a8280	CAAudioDriverDX8EAX	member	0x0:const uint32_t*:r	vtable (4 B, confirmed)		yes
+src/gp4/c/005a/005a82f0.cpp	0x005a82f0	CAAudioDriverDX8EAX	member	0xf4:int32_t:w	unk_0f4 (4 B, confirmed)		yes
+src/gp4/c/005a/005a8300.cpp	0x005a8300	CAAudioDriverDX8EAX	member	0xf4:int32_t:r	unk_0f4 (4 B, confirmed)		yes
+src/gp4/c/005a/005a8310.cpp	0x005a8310	CAAudioDriverDX8EAX	member	0x190:uint8_t[0x80]:w	byteTable (20 B, partial)	0x190 multi-field (uint8_t[0x80] in byteTable, 1 B)	yes
+src/gp4/c/005a/005a8330.cpp	0x005a8330	CAAudioDriverDX8EAX	member	0x190:uint8_t[0x80]:r	byteTable (20 B, partial)	0x190 multi-field (uint8_t[0x80] in byteTable, 1 B)	yes
+src/gp4/c/005a/005a8360.cpp	0x005a8360	CAAudioDriverDX8EAX	member	0x0:void**:r; 0x40:int32_t:r; 0x44:int32_t:w; 0x4c:int32_t:r	vtable (4 B, confirmed); state_040 (4 B, confirmed); unk_044 (4 B, confirmed); mode_04c (4 B, confirmed)		yes
+src/gp4/c/005a/005a8380.cpp	0x005a8380	CAAudioDriverDX8EAX	member	0x48:int32_t:w	unk_048 (4 B, confirmed)		yes
+src/gp4/c/005a/005a84a0.cpp	0x005a84a0	CAAudioDriverDX8EAX	member	0x0:uint32_t*:r; 0x36:uint16_t:r	vtable (4 B, confirmed); channelCount (2 B, confirmed)		yes
+src/gp4/c/005a/005a85a0.cpp	0x005a85a0	CAAudioDriverDX8EAX	member	0x3c:uint8_t:rw	busy (1 B, confirmed)		yes
+src/gp4/c/005a/005a85d0.cpp	0x005a85d0	CAAudioDriverDX8EAX	member	0x3c:uint8_t:w	busy (1 B, confirmed)		yes
+src/gp4/c/005a/005a85e0.cpp	0x005a85e0	CAAudioDriverDX8EAX	member	0x3c:uint8_t:w	busy (1 B, confirmed)		yes
+src/gp4/c/005a/005a85f0.cpp	0x005a85f0	CAAudioDriverDX8EAX	member	0x3b:uint8_t:w	flag_03b (1 B, confirmed)		yes
+src/gp4/c/005a/005a8620.cpp	0x005a8620	CAAudioDriverDX8EAX	member	0x0:const uint32_t*:r; 0xc:Unknown_005a8620_Inner*:r	vtable (4 B, confirmed); link_00c (4 B, confirmed)		yes
+src/gp4/c/005a/005a8650.cpp	0x005a8650	CAAudioDriverDX8EAX	member	0x0:const uint32_t*:r	vtable (4 B, confirmed)		yes
+src/gp4/c/005a/005a8670.cpp	0x005a8670	CAAudioDriverDX8EAX	member	0x0:const uint32_t*:r	vtable (4 B, confirmed)		yes
+src/gp4/c/005a/005a8690.cpp	0x005a8690	CAAudioDriverDX8EAX	member	0xc:Unknown_005a8690_Link*:r	link_00c (4 B, confirmed)		yes
+src/gp4/c/005a/005a86d0.cpp	0x005a86d0	CAAudioDriverDX8EAX	member	0xc:Unknown_005a86d0_Link*:r	link_00c (4 B, confirmed)		yes
+src/gp4/c/005a/005a87d0.cpp	0x005a87d0	CAAudioDriverDX8EAX	member	0x0:Unknown_005a87d0_Vtbl*:r	vtable (4 B, confirmed)		yes
+src/gp4/c/005a/005a8930.cpp	0x005a8930	CAAudioDriverDX8EAX	member	0x3d:uint8_t:w	flag_03d (1 B, confirmed)		yes
+src/gp4/c/005a/005a8940.cpp	0x005a8940	CAAudioDriverDX8EAX	member	0x3c:uint8_t:r; 0x3d:uint8_t:w	busy (1 B, confirmed); flag_03d (1 B, confirmed)		yes
+src/gp4/c/005a/005a9260.cpp	0x005a9260	CAAudioDriverDX8EAX	member	0x0:const uint32_t*:r; 0x40:uint32_t:w; 0x4c:uint32_t:w	vtable (4 B, confirmed); state_040 (4 B, confirmed); mode_04c (4 B, confirmed)		yes
+src/gp4/c/005a/005a92b0.cpp	0x005a92b0	CAAudioDriverDX8EAX	member	0x130:int32_t:w; 0x134:int32_t:w; 0x138:int32_t:w	block_130 (48 B, confirmed); block_130+0x4 (48 B, confirmed); block_130+0x8 (48 B, confirmed)		yes
+src/gp4/c/005a/005a92e0.cpp	0x005a92e0	CAAudioDriverDX8EAX	raw	0x130:int32_t:r; 0x134:int32_t:r; 0x138:int32_t:r	block_130 (48 B, confirmed); block_130+0x4 (48 B, confirmed); block_130+0x8 (48 B, confirmed)		no
+src/gp4/c/005a/005a9310.cpp	0x005a9310	CAAudioDriverDX8EAX	member	0x154:int32_t:w; 0x158:int32_t:w; 0x15c:int32_t:w	block_130+0x24 (48 B, confirmed); block_130+0x28 (48 B, confirmed); block_130+0x2c (48 B, confirmed)		yes
+src/gp4/c/005a/005a9340.cpp	0x005a9340	CAAudioDriverDX8EAX	raw	0x154:int32_t:r; 0x158:int32_t:r; 0x15c:int32_t:r	block_130+0x24 (48 B, confirmed); block_130+0x28 (48 B, confirmed); block_130+0x2c (48 B, confirmed)		no
+src/gp4/c/005a/005a9370.cpp	0x005a9370	CAAudioDriverDX8EAX	member	0x13c:int32_t:w; 0x140:int32_t:w; 0x144:int32_t:w; 0x148:int32_t:w; 0x14c:int32_t:w; 0x150:int32_t:w	block_130+0xc (48 B, confirmed); block_130+0x10 (48 B, confirmed); block_130+0x14 (48 B, confirmed); block_130+0x18 (48 B, confirmed); block_130+0x1c (48 B, confirmed); block_130+0x20 (48 B, confirmed)		yes
+src/gp4/c/005a/005a93c0.cpp	0x005a93c0	CAAudioDriverDX8EAX	member	0x13c:uint32_t:r; 0x140:uint32_t:r; 0x144:uint32_t:r; 0x148:uint32_t:r; 0x14c:uint32_t:r; 0x150:uint32_t:r	block_130+0xc (48 B, confirmed); block_130+0x10 (48 B, confirmed); block_130+0x14 (48 B, confirmed); block_130+0x18 (48 B, confirmed); block_130+0x1c (48 B, confirmed); block_130+0x20 (48 B, confirmed)		yes
+src/gp4/c/005a/005a9540.cpp	0x005a9540	CAAudioDriverDX8EAX	member	0x0:const uint32_t*:r; 0x40:int32_t:r	vtable (4 B, confirmed); state_040 (4 B, confirmed)		yes
+src/gp4/c/005a/005a9560.cpp	0x005a9560	CAAudioDriverDX8EAX	member	0x0:const uint32_t*:r; 0x14:Item_005a9560**:w; 0x40:int32_t:r; 0x4c:int32_t:r	vtable (4 B, confirmed); table_014 (4 B, confirmed); state_040 (4 B, confirmed); mode_04c (4 B, confirmed)		yes
+src/gp4/c/005a/005a95a0.cpp	0x005a95a0	CAAudioDriverDX8EAX	member	0x14:uint32_t*:w	table_014 (4 B, confirmed)		yes
+src/gp4/c/005a/005a9b10.cpp	0x005a9b10	CAAudioDriverDX8EAX	member	0x14:const uint32_t*:r; 0x40:int32_t:r	table_014 (4 B, confirmed); state_040 (4 B, confirmed)		yes
+src/gp4/c/005a/005a9b40.cpp	0x005a9b40	CAAudioDriverDX8EAX	member	0x14:const int32_t*:r; 0x4c:int32_t:r	table_014 (4 B, confirmed); mode_04c (4 B, confirmed)		yes
+src/gp4/c/005a/005a9cf0.cpp	0x005a9cf0	CAAudioDriverDX8EAX	member	0x71:uint8_t:r; 0x72:uint16_t:rw	active_071 (1 B, confirmed); next_072 (2 B, confirmed)		yes
+src/gp4/c/005a/005a9d50.cpp	0x005a9d50	CAAudioDriverDX8EAX	member	0x14:int32_t*:w	table_014 (4 B, confirmed)		yes
+src/gp4/c/005a/005a9ef0.cpp	0x005a9ef0	CAAudioDriverDX8EAX	member	0x0:const uint32_t*:r	vtable (4 B, confirmed)		yes
+src/gp4/c/005a/005a9f70.cpp	0x005a9f70	CAAudioDriverDX8EAX	member	0x0:int32_t:w; 0x4:int32_t:w; 0x8:float:w	vtable (4 B, confirmed); unk_004 (4 B, provisional); unk_008 (4 B, provisional)		yes
+src/gp4/c/005a/005a9fb0.cpp	0x005a9fb0	CAAudioDriverDX8EAX	member	0x0:int32_t:w; 0x4:int32_t:w; 0x8:float:w	vtable (4 B, confirmed); unk_004 (4 B, provisional); unk_008 (4 B, provisional)		yes
+src/gp4/c/005a/005a9ff0.cpp	0x005a9ff0	CAAudioDriverDX8EAX	member	0x0:int32_t:w; 0x4:int32_t:w; 0x8:float:w	vtable (4 B, confirmed); unk_004 (4 B, provisional); unk_008 (4 B, provisional)		yes
+src/gp4/c/005a/005aa050.cpp	0x005aa050	CAAudioDriverDX8EAX	member	0x0:int32_t:r; 0x4:int32_t:r; 0x8:int32_t:r	vtable (4 B, confirmed); unk_004 (4 B, provisional); unk_008 (4 B, provisional)		yes
+src/gp4/c/005a/005aa0a0.cpp	0x005aa0a0	CAAudioDriverDX8EAX	member	0x0:int32_t:r; 0x4:int32_t:r; 0x8:int32_t:r	vtable (4 B, confirmed); unk_004 (4 B, provisional); unk_008 (4 B, provisional)		yes
+src/gp4/c/005a/005ac700.cpp	0x005ac700	VoiceSlotTable	member	0x0:const uint32_t*:w	base (16 B, confirmed)	0x0 narrower (const uint32_t* in base, 16 B)	yes
+src/gp4/c/005b/005b7d80.cpp	0x005b7d80	ResourceCache	member	0x4:uint32_t:w; 0x8:uint32_t:w; 0xc:uint32_t[0x80]:w; 0x210:uint32_t:w	blocks (4 B, confirmed); cursor (4 B, confirmed); flags (512 B, partial); records (4 B, confirmed)	0xc multi-field (uint32_t[0x80] in flags, 1 B)	yes
+src/gp4/c/005b/005b8140.cpp	0x005b8140	ResourceCache	member	0x210:uint8_t*:r	records (4 B, confirmed)		yes
+src/gp4/c/005b/005b8180.cpp	0x005b8180	ResourceCache	member	0x210:uint8_t*:r	records (4 B, confirmed)		yes
+src/gp4/c/005b/005b81a0.cpp	0x005b81a0	ResourceCache	member	0x210:uint8_t*:r	records (4 B, confirmed)		yes
+src/gp4/c/005b/005b81c0.cpp	0x005b81c0	ResourceCache	member	0x210:uint8_t*:r	records (4 B, confirmed)		yes
+src/gp4/c/005b/005b9640.cpp	0x005b9640	FontManager	member	0x0:uint32_t:w; 0x4:uint32_t:w; 0x8:uint32_t:w; 0xc:uint32_t:w	fonts (4 B, confirmed); unk_004 (4 B, confirmed); entries (4 B, confirmed); unk_00c (4 B, confirmed)		yes
+src/gp4/c/005b/005b96d0.cpp	0x005b96d0	FontManager	member	0x0:Unknown_005b96d0_Font*:rw; 0x4:uint32_t:w; 0x8:Unknown_005b96d0_Entry*:rw; 0x88:Unknown_005b96d0_Entry*:r	fonts (4 B, confirmed); unk_004 (4 B, confirmed); entries (4 B, confirmed); - (no header field)	0x88 no field (Unknown_005b96d0_Entry* in -, 0 B)	yes
+src/gp4/c/005b/005b96d0.cpp	0x005b96d0	FontNode	member	0x21514:Unknown_005b96d0_Font*:r	next (4 B, confirmed; chain: 0x005b96d0 reads FontManager.fonts (0x000, confirmed))		yes

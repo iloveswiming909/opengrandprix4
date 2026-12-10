@@ -1,48 +1,48 @@
-file	function	class	offsets	fields	mismatches	declares_struct
-src/gp4/c/005c/005cad60.cpp	0x005cad60	Class_005fa374	0x0:const uint32_t*:w:member; 0x4:uint32_t:w:member; 0x8:uint32_t:w:member; 0xc:uint8_t:w:member; 0xd:uint8_t:w:member; 0x10:uint32_t:w:member; 0x14:uint32_t:w:member	vtable (4 B, confirmed); field_04 (4 B, confirmed); field_08 (4 B, confirmed); field_0c (1 B, confirmed); field_0d (1 B, confirmed); field_10 (4 B, confirmed); field_14 (4 B, confirmed)		yes
-src/gp4/c/005c/005cad80.cpp	0x005cad80	Class_005fa374	0x0:const void*:w:member	vtable (4 B, confirmed)		yes
-src/gp4/c/005c/005cadd0.cpp	0x005cadd0	Class_005fa374	0x8:uint8_t[4]:r:member; 0xd:uint8_t[1]:r:member	field_08 (4 B, confirmed); field_0d (1 B, confirmed)		yes
-src/gp4/c/005c/005cae50.cpp	0x005cae50	Class_005fa3e8	0x0:const uint32_t*:w:member; 0x18:uint32_t:w:member; 0x1c:uint32_t:w:member; 0x20:uint32_t:w:member	vtable (4 B, confirmed); field_18 (4 B, confirmed); field_1c (4 B, confirmed); field_20 (4 B, confirmed)		yes
-src/gp4/c/005c/005cae80.cpp	0x005cae80	Class_005fa3e8	0x18:int32_t:r:member; 0x1c:int32_t:w:member	field_18 (4 B, confirmed); field_1c (4 B, confirmed)		yes
-src/gp4/c/005c/005caea0.cpp	0x005caea0	Class_005fa3e8	0x18:int32_t:w:member; 0x1c:int32_t:r:member	field_18 (4 B, confirmed); field_1c (4 B, confirmed)		yes
-src/gp4/c/005c/005caec0.cpp	0x005caec0	Class_005fa3e8	0x4:uint32_t:r:member; 0x8:int32_t:r:member; 0x18:int32_t:r:member; 0x1c:int32_t:r:member; 0x20:int32_t:a:member	field_04 (4 B, confirmed); field_08 (4 B, confirmed); field_18 (4 B, confirmed); field_1c (4 B, confirmed); field_20 (4 B, confirmed)		yes
-src/gp4/c/005c/005caf80.cpp	0x005caf80	Class_005fa3e8	0x1c:int32_t:r:member	field_1c (4 B, confirmed)		yes
-src/gp4/c/005c/005cafa0.cpp	0x005cafa0	Class_005fa3e8	0x20:int32_t:r:member	field_20 (4 B, confirmed)		yes
-src/gp4/c/005c/005cafc0.cpp	0x005cafc0	Class_005fa3e8	0xc:uint8_t[1]:r:member; 0x18:uint8_t[4]:r:member; 0x1c:uint8_t[4]:r:member; 0x20:uint8_t[4]:r:member	field_0c (1 B, confirmed); field_18 (4 B, confirmed); field_1c (4 B, confirmed); field_20 (4 B, confirmed)		yes
-src/gp4/c/005c/005cb020.cpp	0x005cb020	Class_005fa3e8	0x20:int32_t:r:member	field_20 (4 B, confirmed)		yes
-src/gp4/c/005c/005cb030.cpp	0x005cb030	Class_005fa3e8	0x20:int32_t:r:member	field_20 (4 B, confirmed)		yes
-src/gp4/c/005c/005cb040.cpp	0x005cb040	Class_005fa3e8	0x20:int32_t:r:member	field_20 (4 B, confirmed)		yes
-src/gp4/c/005c/005cb050.cpp	0x005cb050	Class_005fa3e8	0x20:int32_t:r:member	field_20 (4 B, confirmed)		yes
-src/gp4/c/005c/005cb060.cpp	0x005cb060	Class_005fa3e8	0x20:int32_t:r:member	field_20 (4 B, confirmed)		yes
-src/gp4/c/005c/005cb070.cpp	0x005cb070	Class_005fa3e8	0x20:int32_t:r:member	field_20 (4 B, confirmed)		yes
-src/gp4/c/005c/005cb080.cpp	0x005cb080	Class_005fa45c	0x0:uint32_t:w:member; 0x18:int32_t:w:member; 0x1c:int32_t:w:member	vtable (4 B, confirmed); field_18 (4 B, confirmed); field_1c (4 B, confirmed)		yes
-src/gp4/c/005c/005cb0b0.cpp	0x005cb0b0	Class_005fa45c	0x18:int32_t:r:member	field_18 (4 B, confirmed)		yes
-src/gp4/c/005c/005cb140.cpp	0x005cb140	Class_005fa45c	0x18:int32_t:r:member	field_18 (4 B, confirmed)		yes
-src/gp4/c/005c/005cb150.cpp	0x005cb150	Class_005fa4d0	0x0:const uint32_t*:w:member; 0x18:uint32_t:w:member; 0x1c:uint32_t:w:member; 0x20:uint32_t:w:member	vtable (4 B, confirmed); field_18 (4 B, confirmed); field_1c (4 B, confirmed); field_20 (4 B, confirmed)		yes
-src/gp4/c/005c/005cb180.cpp	0x005cb180	Class_005fa4d0	0x18:int32_t:r:member; 0x1c:int32_t:w:member	field_18 (4 B, confirmed); field_1c (4 B, confirmed)		yes
-src/gp4/c/005c/005cb1a0.cpp	0x005cb1a0	Class_005fa4d0	0x18:int32_t:w:member; 0x1c:int32_t:r:member	field_18 (4 B, confirmed); field_1c (4 B, confirmed)		yes
-src/gp4/c/005c/005cb2f0.cpp	0x005cb2f0	Class_005fa4d0	0x18:float:r:member	field_18 (4 B, confirmed)		yes
-src/gp4/c/005c/005cb310.cpp	0x005cb310	Class_005fa4d0	0x1c:float:r:member	field_1c (4 B, confirmed)		yes
-src/gp4/c/005c/005cb330.cpp	0x005cb330	Class_005fa4d0	0x20:float:r:member	field_20 (4 B, confirmed)		yes
-src/gp4/c/005c/005cb3a0.cpp	0x005cb3a0	Class_005fa4d0	0x20:int32_t:r:member	field_20 (4 B, confirmed)		yes
-src/gp4/c/005c/005cb3c0.cpp	0x005cb3c0	Class_005fa4d0	0x20:int32_t:r:member	field_20 (4 B, confirmed)		yes
-src/gp4/c/005c/005cb3e0.cpp	0x005cb3e0	Class_005fa4d0	0x20:int32_t:r:member	field_20 (4 B, confirmed)		yes
-src/gp4/c/005c/005cb400.cpp	0x005cb400	Class_005fa4d0	0x20:int32_t:r:member	field_20 (4 B, confirmed)		yes
-src/gp4/c/005c/005cb420.cpp	0x005cb420	Class_005fa4d0	0x20:int32_t:r:member	field_20 (4 B, confirmed)		yes
-src/gp4/c/005c/005cb440.cpp	0x005cb440	Class_005fa544	0x0:const uint32_t*:w:member; 0x18:uint32_t:w:member; 0x1c:uint32_t:w:member; 0x20:uint32_t:w:member; 0x24:uint32_t:w:member	vtable (4 B, confirmed); field_18 (4 B, confirmed); field_1c (4 B, confirmed); field_20 (4 B, confirmed); field_24 (4 B, confirmed)		yes
-src/gp4/c/005c/005cb460.cpp	0x005cb460	Class_005fa544	0x0:const uint32_t*:w:member; 0x24:void*:r:member	vtable (4 B, confirmed); field_24 (4 B, confirmed)		yes
-src/gp4/c/005c/005cb620.cpp	0x005cb620	Class_005fa544	0x18:int32_t:r:member; 0x24:const int16_t*:r:member	field_18 (4 B, confirmed); field_24 (4 B, confirmed)		yes
-src/gp4/c/005c/005cb660.cpp	0x005cb660	Class_005fa3e8	0x18:int32_t:r:member	field_18 (4 B, confirmed)		yes
-src/gp4/c/005c/005cb870.cpp	0x005cb870	Class_005fa544	0x18:int32_t:ar:member; 0x1c:int32_t:rw:member; 0x24:uint16_t*:rw:member	field_18 (4 B, confirmed); field_1c (4 B, confirmed); field_24 (4 B, confirmed)		yes
-src/gp4/c/005c/005cb940.cpp	0x005cb940	Class_005fa5b8	0x0:const uint32_t*:w:member; 0x18:uint32_t:w:member; 0x1c:uint32_t:w:member; 0x20:uint32_t:w:member; 0x24:uint32_t:w:member; 0x28:uint32_t:w:member; 0x2c:uint32_t:w:member; 0x30:uint8_t:w:member	vtable (4 B, confirmed); field_18 (4 B, confirmed); field_1c (4 B, confirmed); field_20 (4 B, confirmed); field_24 (4 B, confirmed); field_28 (4 B, confirmed); field_2c (4 B, confirmed); field_30 (1 B, confirmed)		yes
-src/gp4/c/005c/005cb970.cpp	0x005cb970	Class_005fa5b8	0x0:const uint32_t*:w:member; 0x28:void*:r:member	vtable (4 B, confirmed); field_28 (4 B, confirmed)		yes
-src/gp4/c/005c/005cb9c0.cpp	0x005cb9c0	Class_005fa5b8	0x4:uint32_t:r:member; 0x8:int32_t:r:member; 0x1c:int32_t:r:member; 0x20:int32_t:r:member; 0x24:int32_t:a:member	field_04 (4 B, confirmed); field_08 (4 B, confirmed); field_1c (4 B, confirmed); field_20 (4 B, confirmed); field_24 (4 B, confirmed)		yes
-src/gp4/c/005c/005cbcf0.cpp	0x005cbcf0	Class_005fa5b8	0x24:int32_t:r:member	field_24 (4 B, confirmed)		yes
-src/gp4/c/005c/005cbd00.cpp	0x005cbd00	Class_005fa5b8	0x24:int32_t:r:member	field_24 (4 B, confirmed)		yes
-src/gp4/c/005c/005cbd10.cpp	0x005cbd10	Class_005fa62c	0x0:const uint32_t*:w:member	vtable (4 B, confirmed)		yes
-src/gp4/c/005c/005cbd40.cpp	0x005cbd40	Class_005fa62c	0x4:uint32_t:r:member; 0x8:uint32_t:r:member; 0x18:uint8_t:aw:member	field_04 (4 B, confirmed); field_08 (4 B, confirmed); field_18 (1 B, confirmed)		yes
-src/gp4/c/005c/005cbd80.cpp	0x005cbd80	Class_005fa62c	0x18:uint8_t:r:member	field_18 (1 B, confirmed)		yes
-src/gp4/c/005c/005cbda0.cpp	0x005cbda0	Class_005fa62c	0x18:uint8_t:r:member	field_18 (1 B, confirmed)		yes
-src/gp4/c/005c/005cbe00.cpp	0x005cbe00	Class_005fa62c	0x18:uint8_t[1]:r:member	field_18 (1 B, confirmed)		yes
-src/gp4/c/005c/005cbe30.cpp	0x005cbe30	Class_005fa62c	0x18:uint8_t[1]:r:member	field_18 (1 B, confirmed)		yes
-src/gp4/c/005c/005cbe60.cpp	0x005cbe60	Class_005fa62c	0x18:uint8_t:r:member	field_18 (1 B, confirmed)		yes
+file	function	class	kind	offsets	fields	mismatches	declares_struct
+src/gp4/c/005c/005cad60.cpp	0x005cad60	Class_005fa374	member	0x0:const uint32_t*:w; 0x4:uint32_t:w; 0x8:uint32_t:w; 0xc:uint8_t:w; 0xd:uint8_t:w; 0x10:uint32_t:w; 0x14:uint32_t:w	vtable (4 B, confirmed); field_04 (4 B, confirmed); field_08 (4 B, confirmed); field_0c (1 B, confirmed); field_0d (1 B, confirmed); field_10 (4 B, confirmed); field_14 (4 B, confirmed)		yes
+src/gp4/c/005c/005cad80.cpp	0x005cad80	Class_005fa374	member	0x0:const void*:w	vtable (4 B, confirmed)		yes
+src/gp4/c/005c/005cadd0.cpp	0x005cadd0	Class_005fa374	member	0x8:uint8_t[4]:r; 0xd:uint8_t[1]:r	field_08 (4 B, confirmed); field_0d (1 B, confirmed)		yes
+src/gp4/c/005c/005cae50.cpp	0x005cae50	Class_005fa3e8	member	0x0:const uint32_t*:w; 0x18:uint32_t:w; 0x1c:uint32_t:w; 0x20:uint32_t:w	vtable (4 B, confirmed); field_18 (4 B, confirmed); field_1c (4 B, confirmed); field_20 (4 B, confirmed)		yes
+src/gp4/c/005c/005cae80.cpp	0x005cae80	Class_005fa3e8	member	0x18:int32_t:r; 0x1c:int32_t:w	field_18 (4 B, confirmed); field_1c (4 B, confirmed)		yes
+src/gp4/c/005c/005caea0.cpp	0x005caea0	Class_005fa3e8	member	0x18:int32_t:w; 0x1c:int32_t:r	field_18 (4 B, confirmed); field_1c (4 B, confirmed)		yes
+src/gp4/c/005c/005caec0.cpp	0x005caec0	Class_005fa3e8	member	0x4:uint32_t:r; 0x8:int32_t:r; 0x18:int32_t:r; 0x1c:int32_t:r; 0x20:int32_t:a	field_04 (4 B, confirmed); field_08 (4 B, confirmed); field_18 (4 B, confirmed); field_1c (4 B, confirmed); field_20 (4 B, confirmed)		yes
+src/gp4/c/005c/005caf80.cpp	0x005caf80	Class_005fa3e8	member	0x1c:int32_t:r	field_1c (4 B, confirmed)		yes
+src/gp4/c/005c/005cafa0.cpp	0x005cafa0	Class_005fa3e8	member	0x20:int32_t:r	field_20 (4 B, confirmed)		yes
+src/gp4/c/005c/005cafc0.cpp	0x005cafc0	Class_005fa3e8	member	0xc:uint8_t[1]:r; 0x18:uint8_t[4]:r; 0x1c:uint8_t[4]:r; 0x20:uint8_t[4]:r	field_0c (1 B, confirmed); field_18 (4 B, confirmed); field_1c (4 B, confirmed); field_20 (4 B, confirmed)		yes
+src/gp4/c/005c/005cb020.cpp	0x005cb020	Class_005fa3e8	member	0x20:int32_t:r	field_20 (4 B, confirmed)		yes
+src/gp4/c/005c/005cb030.cpp	0x005cb030	Class_005fa3e8	member	0x20:int32_t:r	field_20 (4 B, confirmed)		yes
+src/gp4/c/005c/005cb040.cpp	0x005cb040	Class_005fa3e8	member	0x20:int32_t:r	field_20 (4 B, confirmed)		yes
+src/gp4/c/005c/005cb050.cpp	0x005cb050	Class_005fa3e8	member	0x20:int32_t:r	field_20 (4 B, confirmed)		yes
+src/gp4/c/005c/005cb060.cpp	0x005cb060	Class_005fa3e8	member	0x20:int32_t:r	field_20 (4 B, confirmed)		yes
+src/gp4/c/005c/005cb070.cpp	0x005cb070	Class_005fa3e8	member	0x20:int32_t:r	field_20 (4 B, confirmed)		yes
+src/gp4/c/005c/005cb080.cpp	0x005cb080	Class_005fa45c	member	0x0:uint32_t:w; 0x18:int32_t:w; 0x1c:int32_t:w	vtable (4 B, confirmed); field_18 (4 B, confirmed); field_1c (4 B, confirmed)		yes
+src/gp4/c/005c/005cb0b0.cpp	0x005cb0b0	Class_005fa45c	member	0x18:int32_t:r	field_18 (4 B, confirmed)		yes
+src/gp4/c/005c/005cb140.cpp	0x005cb140	Class_005fa45c	member	0x18:int32_t:r	field_18 (4 B, confirmed)		yes
+src/gp4/c/005c/005cb150.cpp	0x005cb150	Class_005fa4d0	member	0x0:const uint32_t*:w; 0x18:uint32_t:w; 0x1c:uint32_t:w; 0x20:uint32_t:w	vtable (4 B, confirmed); field_18 (4 B, confirmed); field_1c (4 B, confirmed); field_20 (4 B, confirmed)		yes
+src/gp4/c/005c/005cb180.cpp	0x005cb180	Class_005fa4d0	member	0x18:int32_t:r; 0x1c:int32_t:w	field_18 (4 B, confirmed); field_1c (4 B, confirmed)		yes
+src/gp4/c/005c/005cb1a0.cpp	0x005cb1a0	Class_005fa4d0	member	0x18:int32_t:w; 0x1c:int32_t:r	field_18 (4 B, confirmed); field_1c (4 B, confirmed)		yes
+src/gp4/c/005c/005cb2f0.cpp	0x005cb2f0	Class_005fa4d0	member	0x18:float:r	field_18 (4 B, confirmed)		yes
+src/gp4/c/005c/005cb310.cpp	0x005cb310	Class_005fa4d0	member	0x1c:float:r	field_1c (4 B, confirmed)		yes
+src/gp4/c/005c/005cb330.cpp	0x005cb330	Class_005fa4d0	member	0x20:float:r	field_20 (4 B, confirmed)		yes
+src/gp4/c/005c/005cb3a0.cpp	0x005cb3a0	Class_005fa4d0	member	0x20:int32_t:r	field_20 (4 B, confirmed)		yes
+src/gp4/c/005c/005cb3c0.cpp	0x005cb3c0	Class_005fa4d0	member	0x20:int32_t:r	field_20 (4 B, confirmed)		yes
+src/gp4/c/005c/005cb3e0.cpp	0x005cb3e0	Class_005fa4d0	member	0x20:int32_t:r	field_20 (4 B, confirmed)		yes
+src/gp4/c/005c/005cb400.cpp	0x005cb400	Class_005fa4d0	member	0x20:int32_t:r	field_20 (4 B, confirmed)		yes
+src/gp4/c/005c/005cb420.cpp	0x005cb420	Class_005fa4d0	member	0x20:int32_t:r	field_20 (4 B, confirmed)		yes
+src/gp4/c/005c/005cb440.cpp	0x005cb440	Class_005fa544	member	0x0:const uint32_t*:w; 0x18:uint32_t:w; 0x1c:uint32_t:w; 0x20:uint32_t:w; 0x24:uint32_t:w	vtable (4 B, confirmed); field_18 (4 B, confirmed); field_1c (4 B, confirmed); field_20 (4 B, confirmed); field_24 (4 B, confirmed)		yes
+src/gp4/c/005c/005cb460.cpp	0x005cb460	Class_005fa544	member	0x0:const uint32_t*:w; 0x24:void*:r	vtable (4 B, confirmed); field_24 (4 B, confirmed)		yes
+src/gp4/c/005c/005cb620.cpp	0x005cb620	Class_005fa544	member	0x18:int32_t:r; 0x24:const int16_t*:r	field_18 (4 B, confirmed); field_24 (4 B, confirmed)		yes
+src/gp4/c/005c/005cb660.cpp	0x005cb660	Class_005fa3e8	member	0x18:int32_t:r	field_18 (4 B, confirmed)		yes
+src/gp4/c/005c/005cb870.cpp	0x005cb870	Class_005fa544	member	0x18:int32_t:ar; 0x1c:int32_t:rw; 0x24:uint16_t*:rw	field_18 (4 B, confirmed); field_1c (4 B, confirmed); field_24 (4 B, confirmed)		yes
+src/gp4/c/005c/005cb940.cpp	0x005cb940	Class_005fa5b8	member	0x0:const uint32_t*:w; 0x18:uint32_t:w; 0x1c:uint32_t:w; 0x20:uint32_t:w; 0x24:uint32_t:w; 0x28:uint32_t:w; 0x2c:uint32_t:w; 0x30:uint8_t:w	vtable (4 B, confirmed); field_18 (4 B, confirmed); field_1c (4 B, confirmed); field_20 (4 B, confirmed); field_24 (4 B, confirmed); field_28 (4 B, confirmed); field_2c (4 B, confirmed); field_30 (1 B, confirmed)		yes
+src/gp4/c/005c/005cb970.cpp	0x005cb970	Class_005fa5b8	member	0x0:const uint32_t*:w; 0x28:void*:r	vtable (4 B, confirmed); field_28 (4 B, confirmed)		yes
+src/gp4/c/005c/005cb9c0.cpp	0x005cb9c0	Class_005fa5b8	member	0x4:uint32_t:r; 0x8:int32_t:r; 0x1c:int32_t:r; 0x20:int32_t:r; 0x24:int32_t:a	field_04 (4 B, confirmed); field_08 (4 B, confirmed); field_1c (4 B, confirmed); field_20 (4 B, confirmed); field_24 (4 B, confirmed)		yes
+src/gp4/c/005c/005cbcf0.cpp	0x005cbcf0	Class_005fa5b8	member	0x24:int32_t:r	field_24 (4 B, confirmed)		yes
+src/gp4/c/005c/005cbd00.cpp	0x005cbd00	Class_005fa5b8	member	0x24:int32_t:r	field_24 (4 B, confirmed)		yes
+src/gp4/c/005c/005cbd10.cpp	0x005cbd10	Class_005fa62c	member	0x0:const uint32_t*:w	vtable (4 B, confirmed)		yes
+src/gp4/c/005c/005cbd40.cpp	0x005cbd40	Class_005fa62c	member	0x4:uint32_t:r; 0x8:uint32_t:r; 0x18:uint8_t:aw	field_04 (4 B, confirmed); field_08 (4 B, confirmed); field_18 (1 B, confirmed)		yes
+src/gp4/c/005c/005cbd80.cpp	0x005cbd80	Class_005fa62c	member	0x18:uint8_t:r	field_18 (1 B, confirmed)		yes
+src/gp4/c/005c/005cbda0.cpp	0x005cbda0	Class_005fa62c	member	0x18:uint8_t:r	field_18 (1 B, confirmed)		yes
+src/gp4/c/005c/005cbe00.cpp	0x005cbe00	Class_005fa62c	member	0x18:uint8_t[1]:r	field_18 (1 B, confirmed)		yes
+src/gp4/c/005c/005cbe30.cpp	0x005cbe30	Class_005fa62c	member	0x18:uint8_t[1]:r	field_18 (1 B, confirmed)		yes
+src/gp4/c/005c/005cbe60.cpp	0x005cbe60	Class_005fa62c	member	0x18:uint8_t:r	field_18 (1 B, confirmed)		yes

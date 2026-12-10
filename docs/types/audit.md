@@ -143,20 +143,21 @@ R5 files), of which **34** are tied by a traced base or class (R1:34); cluster r
 
 ## 4. Adoption lists (phase 6 work list)
 
-Accepted files that reach a proposed type only through raw `GP4_FIELD(<ctype>, <base>, <offset>)`
-on a traced base (`tools/laptop_adoption.py`; same evidence selection as the header generator,
-kind `field` only). Each row of the TSV maps every raw offset of one file to the header field it
-falls in (name, width, status), with any width mismatch. Phase 6 replaces those offsets with the
-header's members.
+Accepted files that reach a proposed type on a traced or class-tied base (`tools/laptop_adoption.py`;
+same evidence selection as the header generator). Each row of a TSV maps the offsets one file uses,
+of one kind, to the header fields they fall in (name, width, status), with any width mismatch. The
+`kind` column says how the file reaches them: *raw* (`GP4_FIELD` / `GP4_GLOBAL` at an address) or
+*member* (a per-file struct member); phase 6 replaces both with the header's members. A file with
+both kinds has two rows, so the raw and member file counts can add up to more than the total.
 
-| type | list | files (no per-file struct) | accesses | offsets | offsets with no header field | header fields used / named | files with a mismatch | mismatches |
+| type | list | files (raw / member) | accesses (raw / member) | offsets | offsets with no header field | header fields used / named | files with a mismatch | mismatches |
 |---|---|---|---|---|---|---|---|---|
-| `CGP4Shader` | `adoption-CGP4Shader.tsv` | 35 (0) | 156 | 138 | 0 | 138 / 173 | 1 | multi-field 1 |
-| `CarDynamicData` | `adoption-CarDynamicData.tsv` | 311 (310) | 1213 | 276 | 0 | 248 / 324 | 73 | multi-field 3, narrower 106 |
-| `R5` | `adoption-R5.tsv` | 59 (2) | 139 | 45 | 2 | 32 / 50 | 5 | multi-field 3, narrower 1, no field 2 |
-| `TrackSector` | `adoption-TrackSector.tsv` | 22 (22) | 50 | 30 | 0 | 30 / 88 | 6 | narrower 8 |
-| `class29` | `adoption-class29.tsv` | 47 (0) | 95 | 40 | 0 | 40 / 69 | 0 | none |
-| `class31` | `adoption-class31.tsv` | 58 (7) | 171 | 138 | 0 | 120 / 487 | 4 | multi-field 3, narrower 2 |
+| `CGP4Shader` | `adoption-CGP4Shader.tsv` | 35 (0 / 35) | 156 (0 / 156) | 138 | 0 | 138 / 173 | 1 | multi-field 1 |
+| `CarDynamicData` | `adoption-CarDynamicData.tsv` | 375 (311 / 65) | 1633 (1213 / 420) | 297 | 0 | 269 / 324 | 99 | multi-field 3, narrower 148 |
+| `R5` | `adoption-R5.tsv` | 59 (2 / 57) | 139 (6 / 133) | 45 | 1 | 33 / 57 | 5 | multi-field 3, narrower 1, no field 1 |
+| `TrackSector` | `adoption-TrackSector.tsv` | 35 (22 / 13) | 84 (50 / 34) | 39 | 0 | 39 / 88 | 9 | multi-field 2, narrower 13 |
+| `class29` | `adoption-class29.tsv` | 47 (0 / 47) | 95 (0 / 95) | 40 | 0 | 40 / 69 | 0 | none |
+| `class31` | `adoption-class31.tsv` | 58 (7 / 51) | 171 (15 / 156) | 138 | 0 | 120 / 487 | 4 | multi-field 3, narrower 2 |
 
 Mismatch kinds: *narrower* (an interior or narrower read of a wider field, e.g. the high word of a
 16.16 value: adopt through the field, then shift or cast), *multi-field* (a wide access the owner ruled
@@ -187,3 +188,18 @@ with raw uses only. The two R5 "no field" offsets (FontManager +0x88 and +0x2151
 offsets that tied FontManager methods reach through a node pointer; the list maps them to the class, not
 the nested type. The six class-header multi-field rows are variable-index uses (0x005d8700's Table74, the
 CAAudio byte table) and one shader access, as the headers note.
+
+Re-run of 2026-12-10 (session 14), owner answers 2026-12-10 (4). **Kind column:** every list splits each
+file into a raw row and a member row. CarDynamicData and TrackSector now list traced per-file struct
+members as well. Their raw numbers are unchanged (311 files / 1,213 accesses and 22 / 50), and the new
+member rows add 65 files / 420 accesses (CarDynamicData, 42 more narrower reads) and 13 / 34 (TrackSector:
+5 narrower, plus the 2 ruled multi-field accesses at +0x0 and +0x4). The class families keep their totals:
+CGP4Shader 0 / 35 files (raw / member), class29 0 / 47, class31 7 / 51, R5 2 / 57.
+**Nested types:** a use in a tied method that falls in no field of its class maps to a nested type when
+the chain rule holds (the method reads the parent field, and that field is confirmed). R5 +0x21514 is
+outside FontManager (size 0x10, the next global 0x00b2ec38). It is `FontNode::next`, reached by 0x005b96d0
+through `FontManager.fonts`, and now has its own FontNode row (1 access). +0x88 also has a chain
+(0x005b96d0 reads `FontManager.entries`), but the entry type `FontListEntry` has no header fields, so it
+stays under "no header field" (2 -> 1). R5's "header fields named" goes 50 -> 57 because the nested
+FontNode and ResourceRecord fields now count. **Shared tails** (tracer, per path): no base comes back.
+0x004302e7 / 0x00430329 stay untraced, so +0x0c8 and +0x250 stay probable (see `docs/types/README.md`).
