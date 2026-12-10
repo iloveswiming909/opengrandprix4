@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Trace where register-passed car / sector bases come from (read-only: GP4.exe + frozen ledger).
+"""Trace where register-passed car / sector bases come from (read-only: GP4.exe, extents per
+progress/functions.tsv, call edges from the frozen ledger 2026-12-08).
 
 Many accepted R1/R3 functions take the car in esi (or a sector in edi/ebx) and the accepting
 worker named the base `car` / `seg` / `segment`. A name alone is "probable" evidence. This tool
@@ -38,6 +39,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from gp4re.binary import Binary  # noqa: E402
 from gp4re.paths import find_exe  # noqa: E402
 import laptop_field_usage as fu  # noqa: E402
+from laptop_freshness import extents_now  # noqa: E402
 
 LEDGER = ROOT / "state/backups/gp4re.20261208-laptop-frozen.sqlite"
 OUT = ROOT / "docs/types/traced-bases.tsv"
@@ -65,7 +67,7 @@ class Tracer:
     def __init__(self):
         self.bin = Binary.load(find_exe())
         db = sqlite3.connect(f"file:{LEDGER}?mode=ro", uri=True)
-        self.ext = {a: e for a, e in db.execute("select addr, end_addr from functions")}
+        self.ext = dict(extents_now())  # per progress/functions.tsv; call edges: frozen ledger, 2026-12-08
         self.callers = collections.defaultdict(set)
         for s, d in db.execute("select src, dst from edges where kind in ('call','tail')"):
             self.callers[d].add(s)
