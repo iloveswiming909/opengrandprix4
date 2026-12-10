@@ -7,7 +7,7 @@ the tool's docstring; the full table is `vtable-coverage.tsv`.
 
 ## Summary
 
-- **196 split vtables** in 87 families: **47 covered** by a proposed class header, **61 uncovered game**, **88 uncovered library** (most slot functions are not `game`).
+- **195 split vtables** in 87 families: **47 covered** by a proposed class header, **61 uncovered game**, **87 uncovered library** (most slot functions are not `game`).
 - Uncovered game families: 38 (a family counts while any member is uncovered).
 - Ranked by tied files (accepted methods that use a non-global base), then accepted methods, both counted over the family's uncovered vtables only. Sizes are allocations (`push n; call 0x00446a40`, or `HeapAlloc(heap, 0, n)`) seen before a call to a function that stores an uncovered vtable.
 - Methods: distinct slot functions plus the functions that store the vtable (constructors, destructors); a function shared by several vtables counts once per vtable.
@@ -151,9 +151,8 @@ the tool's docstring; the full table is `vtable-coverage.tsv`.
 | 0x005f0f4c | R2-cpp-renderer | game | 4 | 0x005f0f4c (2) | - | 2 / 4 / 0 | 1 | - |
 | 0x005f0f64 | R2-cpp-renderer | game | 4 | 0x005f0f4c (2) | - | 3 / 2 / 1 | 1 | 0x274 |
 | 0x005f1a30 | R4-libs | library | 2 | 0x005f1a30 (1) | - | 0 / 0 / 5 | 0 | - |
-| 0x005f1a38 | R4-libs | library | 27 | 0x005f1a38 (3) | - | 0 / 0 / 29 | 0 | 0x70 |
-| 0x005f1aa8 | R4-libs | library | 16 | 0x005f1a38 (3) | - | 0 / 0 / 18 | 0 | 0x70 |
-| 0x005f1ae8 | R4-libs | library | 11 | 0x005f1a38 (3) | - | 0 / 0 / 11 | 0 | - |
+| 0x005f1a38 | R4-libs | library | 27 | 0x005f1a38 (2) | - | 0 / 0 / 29 | 0 | 0x70 |
+| 0x005f1aa8 | R4-libs | library | 27 | 0x005f1a38 (2) | - | 0 / 0 / 29 | 0 | 0x70 |
 | 0x005f1ba0 | R4-libs | library | 38 | 0x005f1ba0 (2) | - | 0 / 0 / 40 | 0 | 0xe8 |
 | 0x005f1c40 | R4-libs | library | 38 | 0x005f1ba0 (2) | - | 0 / 0 / 40 | 0 | 0x110 |
 | 0x005f1cd8 | R4-libs | library | 19 | 0x005f1cd8 (2) | - | 0 / 0 / 21 | 0 | 0x1c0 |
@@ -215,7 +214,7 @@ the tool's docstring; the full table is `vtable-coverage.tsv`.
 | 0x005f9c2c | R5-cpp-mixed | game | 7 | 0x005f9e9c (2) | - | 4 / 4 / 1 | 3 | 0x28 |
 | 0x005f9c48 | R5-cpp-mixed | game | 1 | 0x005f9c48 (1) | - | 3 / 0 / 0 | 2 | - |
 | 0x005f9c4c | R5-cpp-mixed | game | 12 | 0x005f9a10 (3) | VoiceSlotTable.h | 11 / 2 / 1 | 10 | - |
-| 0x005f9c80 | R5-cpp-mixed | game | 105 | 0x005f9a40 (3) | CAAudioDriverDX8EAX.h | 86 / 17 / 0 | 72 | 0x290 |
+| 0x005f9c80 | R5-cpp-mixed | game | 105 | 0x005f9a40 (3) | CAAudioDriverDX8EAX.h | 95 / 8 / 0 | 72 | 0x290 |
 | 0x005f9e28 | R5-cpp-mixed | game | 19 | 0x005f9e28 (1) | - | 1 / 20 / 0 | 0 | - |
 | 0x005f9e74 | R5-cpp-mixed | game | 2 | 0x005f9e74 (1) | - | 3 / 1 / 0 | 2 | - |
 | 0x005f9e7c | R5-cpp-mixed | game | 3 | 0x005fa05c (2) | - | 3 / 2 / 0 | 2 | 0x10 |
@@ -224,11 +223,11 @@ the tool's docstring; the full table is `vtable-coverage.tsv`.
 | 0x005f9e90 | R5-cpp-mixed | game | 1 | 0x005f9e90 (1) | - | 2 / 1 / 0 | 1 | - |
 | 0x005f9e94 | R5-cpp-mixed | library | 2 | 0x005f9c24 (2) | - | 3 / 0 / 1 | 3 | - |
 | 0x005f9e9c | R5-cpp-mixed | game | 7 | 0x005f9e9c (2) | - | 6 / 3 / 0 | 5 | - |
-| 0x005f9eb8 | R5-cpp-mixed | game | 105 | 0x005f9a40 (3) | CAAudioDriverDX8EAX.h | 69 / 15 / 0 | 53 | - |
+| 0x005f9eb8 | R5-cpp-mixed | game | 105 | 0x005f9a40 (3) | CAAudioDriverDX8EAX.h | 70 / 14 / 0 | 53 | - |
 | 0x005fa05c | R5-cpp-mixed | game | 3 | 0x005fa05c (2) | - | 4 / 1 / 0 | 3 | - |
 | 0x005fa068 | R5-cpp-mixed | game | 11 | 0x005fa068 (1) | - | 13 / 0 / 0 | 11 | - |
 | 0x005fa094 | R5-cpp-mixed | game | 12 | 0x005f9a10 (3) | - | 11 / 2 / 1 | 10 | - |
-| 0x005fa138 | R5-cpp-mixed | game | 31 | 0x005fa6b0 (12) | Class_005fa138.h | 13 / 19 / 0 | 7 | 0x5e0 |
+| 0x005fa138 | R5-cpp-mixed | game | 31 | 0x005fa6b0 (12) | Class_005fa138.h | 30 / 2 / 0 | 7 | 0x5e0 |
 | 0x005fa228 | R5-cpp-mixed | game | 31 | 0x005fa6b0 (12) | Class_005fa228.h | 12 / 20 / 0 | 5 | 0x3e0 |
 | 0x005fa2f8 | R5-cpp-mixed | game | 31 | 0x005fa6b0 (12) | Class_005fa2f8.h | 10 / 22 / 0 | 1 | 0x3dc |
 | 0x005fa374 | R5-cpp-mixed | game | 29 | 0x005fa374 (7) | Class_005fa374.h | 8 / 0 / 0 | 3 | - |

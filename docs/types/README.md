@@ -671,6 +671,35 @@ empty routine 0x005ae990, then calls a method of the object at +0x4. Slots 1-3 a
   the fieldless shaders 0x60).
 - **Coverage:** 45 -> 47 covered, 63 -> 61 uncovered game vtables, 39 -> 38 uncovered game families.
 
+## Owner answers of 2026-12-10 (7) and (8) (session 18)
+
+- **0x0041c145 stays out.** The tracer's `preserves(g, "ebx")` over the seven `call_regs` targets
+  (0x0041bc3a, 0x0041bd56, 0x0041bbef, 0x0041befb twice, 0x0041c027, 0x0041c00c): five pass, two fail.
+  0x0041c00c writes `mov ebx, 0x6380d8` itself, and 0x0041bd56 fails through its callee 0x0041bce9, which
+  does the same. In both, the only write reloads the array's own base, so `ebx` still holds 0x006380d8
+  afterwards. But `preserves()` does not hold, so under the ruling the tie is not restored (Rec300 stays
+  94/6 over 37 files). Open question: may a callee whose only write to the register is the same constant
+  base count as preserving it?
+- **The family rule stands** (primary-base tree; the 1-2 slot and utility roots excluded; a class derived
+  from a utility base is its own family, with the utility base named in the header comment).
+- **The vtable split is now the desktop's.** `tools/laptop_vtables_split.py` regenerates
+  `build/types/classes/_vtables_split.json` with `gp4re.clusters.split_tables` over `docs/t3/vtables.json`,
+  with references from the frozen ledger's `func_globals`: **195 tables** (session 4's one-off split had
+  196). The one difference: session 4 cut the library table 0x005f1aa8 (27 slots, D3DX region, slot
+  functions of kind `lib`) at 0x005f1ae8 into 16 + 11 slots, but no ledger function and no dword in GP4.exe
+  references 0x005f1ae8 (the only byte match, at 0x00447371, is inside a `call` displacement). Every other
+  table has the same start and slot count. Storers (the functions that store a vtable) are kept from session
+  4's scan: `func_globals` also lists functions that only compare or read a vtable, and taking them would
+  change the method counts of 8 tables. Coverage re-run: 47 covered, 61 uncovered game (38 families), 87
+  library (was 88); the game side is unchanged.
+- **Names** (`docs/names/README.md`): (a) a `Class::Method` string in the class's own vtable slot is
+  `high`, and a base named only from its derived classes is `low`; (b) a prose error string is `medium`
+  (`F1AudioDataReceiver` stands); (c) the binary's own string beats a community name, which changed one
+  name (0x0046f850 `CGP4Cockpit::LoadMesh`, with GP4PP's `CockpitLoadMesh` as an alias).
+- **`CountedString`** keeps its neutral name (comment in `Class_005f0850_members.h`: the layout matches VC6's
+  reference-counted `std::basic_string<char>`; replacing it is a later modernisation decision).
+- **Scope**: `docs/LAPTOP-TASKS.md` "Remaining work".
+
 ## Not done yet
 
 - GP4PP's flag types (`CarPartsFlags`, `SegPitFlags`, ...) are reduced to plain integers with the

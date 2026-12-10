@@ -32,8 +32,8 @@ OUT = ROOT / "docs/names/proposed-strings.tsv"
 CM = re.compile(r"^\s*([A-Za-z_]\w*)::(~?[A-Za-z_]\w*)")
 
 
-def main():
-    db = sqlite3.connect(f"file:{LEDGER}?mode=ro", uri=True)
+def build_rows(db):
+    """The proposal rows (address, name, kind, evidence, confidence), before rule (c)'s alias notes."""
     names = dict(db.execute("select addr, name from names"))
     state = states_now(dict(db.execute("select addr, state from ledger")))  # per progress/ledger.txt
     by_method = collections.defaultdict(list)  # "C::m" -> [(gaddr, text, [funcs])]
@@ -72,9 +72,27 @@ def main():
     rows = [r if len(per_func.get(r[0], ())) < 2 or r[4] == "existing" else
             (r[0], r[1], r[2], r[3] + f"; it also refers to the strings of {', '.join(sorted(per_func[r[0]] - {r[1]}))}",
              "ambiguous") for r in rows]
+    return rows
+
+
+def main():
+    db = sqlite3.connect(f"file:{LEDGER}?mode=ro", uri=True)
+    rows = build_rows(db)
+    # rule (c), owner answer 2026-12-10 (8): the binary's own string beats a community name; a GP4PP
+    # name for the same function is kept as an alias (proposed-gp4pp.tsv marks that row `alias`)
+    from laptop_names_gp4pp import gp4pp_decls
+    decls = gp4pp_decls()
+    out = []
+    for r in rows:
+        if r[0] != "-" and r[4] in ("high", "medium") and int(r[0], 16) in decls:
+            gname, grefs = decls[int(r[0], 16)]
+            if gname != r[1]:
+                r = (r[0], r[1], r[2], r[3] + f"; GP4PP's `{gname}` ({grefs[0]}) is kept as an alias (rule (c))", r[4])
+        out.append(r)
+    rows = out
     write_names(OUT, rows)  # with the ident column (A3)
     c = collections.Counter(r[4] for r in rows)
-    print(f"{OUT.relative_to(ROOT)}: {len(rows)} rows from {len(by_method)} Class::Method names; {dict(c)}")
+    print(f"{OUT.relative_to(ROOT)}: {len(rows)} rows from {len({r[1] for r in rows})} Class::Method names; {dict(c)}")
 
 
 if __name__ == "__main__":

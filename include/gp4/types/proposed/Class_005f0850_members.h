@@ -15,6 +15,9 @@
 // Unknown_00471df0 declares the same four words. The layout matches VC6's reference-counted
 // std::basic_string (allocator byte, pointer, length, capacity), but nothing in GP4.exe names it, so the
 // name is low (behaviour only) and the members keep neutral names.
+// Owner answer 2026-12-10 (8) A5: CountedString keeps this neutral name. Its layout matches VC6's
+// reference-counted std::basic_string<char>; replacing it with the runtime's real type is a later
+// modernisation decision (AGENTS.md rule 3), not the laptop's.
 //   embedded at Class_005f0850+0x04 (0x0047dba0 stores +0x04 (byte) and clears +0x08/+0x0c/+0x10, then
 //   assigns it through 0x00475850) and Class_005f0850+0xa0 (0x0047dba0 stores the byte, calls 0x00471df0
 //   with ecx = this + 0xa0, then assigns the text formatted from +0x14 with "%d" (0x00642998))

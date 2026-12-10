@@ -19,7 +19,7 @@ address	name	ident	kind	evidence	confidence
 0x0045ee70	GetShader	GetShader	function	GP4PP Patches/CockpitVisor.cpp:33, Patches/SteeringWheels.cpp:165 (`DWORD GetShader`), used by its patch code; ledger function start (accepted)	high
 0x0046af40	AssetFileExists	AssetFileExists	function	GP4PP Patches/Assets.cpp:91, Patches/SteeringWheels.cpp:166 (`DWORD AssetFileExists`), used by its patch code; ledger function start (todo)	high
 0x0046f540	CockpitDestructor	CockpitDestructor	function	GP4PP Patches/SteeringWheels.cpp:153 (`DWORD CockpitDestructor`), used by its patch code; ledger function start (todo)	high
-0x0046f850	CockpitLoadMesh	CockpitLoadMesh	function	GP4PP Patches/SteeringWheels.cpp:151 (`DWORD CockpitLoadMesh`), used by its patch code; ledger function start (todo)	high
+0x0046f850	CockpitLoadMesh	CockpitLoadMesh	function	GP4PP Patches/SteeringWheels.cpp:151 (`DWORD CockpitLoadMesh`), used by its patch code; ledger function start (todo); the binary's own string names it `CGP4Cockpit::LoadMesh` (proposed-strings.tsv), which wins (rule (c)): kept as an alias	alias
 0x0046fdc0	CockpitSetMeshTransforms	CockpitSetMeshTransforms	function	GP4PP Patches/SteeringWheels.cpp:169 (`DWORD CockpitSetMeshTransforms`), used by its patch code; ledger function start (todo)	high
 0x00470910	CockpitUpdate	CockpitUpdate	function	GP4PP Patches/SteeringWheels.cpp:152 (`DWORD CockpitUpdate`), used by its patch code; ledger function start (todo)	high
 0x00485080	SetCockpitMirrorShaderParameters	SetCockpitMirrorShaderParameters	function	GP4PP Patches/CockpitVisor.cpp:35 (`DWORD SetCockpitMirrorShaderParameters`), used by its patch code; ledger function start (todo)	high
