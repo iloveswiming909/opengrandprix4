@@ -26,7 +26,7 @@ Confidence words:
 |---|---|---|---|
 | `proposed-gp4pp.tsv` | GP4PP `DWORD <name> = 0x...` declarations (a8ef59f), checked against the ledger's function starts and data references | 67 (30 functions, 37 globals) | 60 / 5 / 2 / 0 |
 | `proposed-r5.tsv` | the 8 laptop R5 names (`docs/laptop/names-r5.txt`), all already in the ledger as provisional | 8 | 6 / 2 / 0 / 0 |
-| `proposed-classes.tsv` | the R5 class headers in `include/gp4/types/proposed/` (constructors, destructors, vtable slots, static instances), from `classes.in.tsv` | 74 | 33 / 34 / 0 / 0, plus 7 low class names (session 10) |
+| `proposed-classes.tsv` | the R5 class headers in `include/gp4/types/proposed/` (constructors, destructors, vtable slots, static instances), from `classes.in.tsv` | 78 | 33 / 34 / 0 / 0, plus 11 low: 8 class names (sessions 10, 12), `MenuElement_Create` and `Menu_Load` (session 12), and the struct name `WheelState` (session 16) |
 | `proposed-strings.tsv` | GP4's own `Class::Method` debug strings (33 names) | 39 | 17 / 0 / 4 / 18 |
 
 Cross-checks: GP4PP's `CockpitLoadMesh` and the string `CGP4Cockpit::LoadMesh` name the same
@@ -87,3 +87,9 @@ Regenerate (read-only: the frozen ledger copy, GP4.exe and ~/ref/GP4PP):
     python tools/laptop_names_strings.py
     python tools/laptop_names_r5.py
     python tools/laptop_class_scan.py --names
+
+**`WheelState` (session 16, owner answer 2026-12-10 (6)).** `classes.in.tsv` has one row of kind `struct`:
+0x006380d8 `WheelState` (low), the element type of the 4 x 0x300 array at 0x006380d8. The evidence is
+behaviour (0x0041062a pairs elements 0-3 with GP4PP's per-wheel `tyreLoad_0x2EC` wheels; 0x004190d7 pairs
+element i with byte i of car +0x240). The header `Rec300_006380d8.h` keeps its address name until a string
+or a source naming the array itself gives medium.
