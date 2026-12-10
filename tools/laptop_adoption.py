@@ -136,6 +136,44 @@ def parse_class(hfile: str, struct: str):
     return sorted(tuple(f) for f in out)
 
 
+def in_field(fields, o):
+    return any(f[0] <= o < f[0] + f[1] for f in fields)
+
+
+def apply_chain_rule(by_file, layouts, nested):
+    """Owner answer 2026-12-10 (4): a use by a tied method that falls in no field of its class maps
+    to a nested type N of that class (laptop_class_status.NESTED: N -> (parent class, parent field))
+    when the chain rule holds: the same method reads the parent field, the parent field is confirmed
+    in the header, and the offset lies in a field of N. The use then gets its own row under N. A use
+    with no chain stays where it is (no header field). Returns {(file, func, N): "Parent.field (0x..)"}."""
+    kids = collections.defaultdict(list)
+    for n, (parent, poff) in nested.items():
+        for (h, st) in list(layouts):
+            if st == parent:
+                layouts.setdefault((h, n), parse_class(h, n))
+                kids[(h, st)].append((n, poff))
+    chained = {}
+    for key in sorted(by_file, key=str):
+        file, func, (h, st), kl = key
+        if (h, st) not in kids:
+            continue
+        cls = layouts[(h, st)]
+        same = [r for k2, rs in by_file.items() if k2[:3] == key[:3] for r in rs]
+        for n, poff in kids[(h, st)]:
+            pf = next((f for f in cls if f[0] == poff), None)
+            reads = any(r["o"] == poff and "r" in r["rw"] for r in same)
+            if not (pf and pf[4] == "confirmed" and reads):
+                continue
+            move = [r for r in by_file[key] if not in_field(cls, r["o"]) and in_field(layouts[(h, n)], r["o"])]
+            if move:
+                by_file[key] = [r for r in by_file[key] if r not in move]
+                by_file[(file, func, (h, n), kl)].extend(move)
+                chained[(file, func, n)] = f"{st}.{pf[3]} (0x{poff:03x}, confirmed)"
+    for key in [k for k, v in by_file.items() if not v]:
+        del by_file[key]
+    return chained
+
+
 def kind_counts(out):
     """Files and accesses in total and per kind (raw: GP4_FIELD / GP4_GLOBAL; member: per-file struct
     members). Rows: file, function, base/class, kind, offsets, fields, mismatches, declares_struct."""
@@ -185,6 +223,7 @@ def main_family(fam: str) -> int:
             if o is not None and hs:
                 kl = "member" if r["kind"] == "member" else "raw"
                 by_file[(r["file"], r["addr"], hs, kl)].append(dict(r, o=o, w=gen.ctype_size(r["ctype"]) or 0))
+    chained = apply_chain_rule(by_file, layouts, cs.NESTED)
     out, mis_kinds, offs_all, offs_nofield = [], collections.Counter(), set(), set()
     field_hits = collections.Counter()
     for (file, func, (h, st), kl), rs in sorted(by_file.items()):
@@ -209,7 +248,9 @@ def main_family(fam: str) -> int:
                 fl.append("- (no header field)")
             else:
                 foff, fsize, elem, fname, status = fields[i]
-                fl.append((fname if o == foff else f"{fname}+0x{o - foff:x}") + f" ({fsize} B, {status})")
+                link = chained.get((file, func, st))
+                fl.append((fname if o == foff else f"{fname}+0x{o - foff:x}") + f" ({fsize} B, {status}"
+                          + (f"; chain: {func} reads {link}" if link else "") + ")")
                 field_hits[(st, fname, foff)] += 1
                 copy = "block copy" in r.get("note", "")
                 if status == "pad":
