@@ -37,7 +37,7 @@
 
 #pragma pack(push, 1)
 struct Class_005f0cec {
-    const void* vtable;  // 0x000 confirmed: 0x004caaf0 (w), 0x004cab40 (w), 0x004cad20 (rw) | vtable 0x005f0cec (0x005f0d14 in the derived class)
+    const void* vtable;  // 0x000 confirmed: 0x004caaf0 (w), 0x004cab40 (w), 0x004cad20 (w) | vtable 0x005f0cec (0x005f0d14 in the derived class)
     void* field_004;     // 0x004 confirmed: 0x004caaf0 (w), 0x004cab50 (r), 0x004cab70 (r), 0x004cab90 (r) +4 | the object every slot forwards to; owned by the derived class (a 0x274-byte object, vtable 0x005f0f64)
     uint32_t field_008;  // 0x008 confirmed: 0x004cab50 (w) | last argument of slot 1, also passed to 0x004d6800
     uint32_t field_00c;  // 0x00c confirmed: 0x004cab70 (w) | last argument of slot 2, also passed to 0x004d6ab0

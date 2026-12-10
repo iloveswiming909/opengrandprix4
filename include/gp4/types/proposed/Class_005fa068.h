@@ -30,9 +30,9 @@
 
 #pragma pack(push, 1)
 struct Class_005fa068 {
-    const void* vtable;  // 0x000 confirmed: 0x005b42f0 (w), 0x005b4330 (w), 0x005b4360 (r), 0x005b4380 (r) +7 | vtable 0x005fa068
-    void* field_004;     // 0x004 confirmed: 0x005b42f0 (w), 0x005b4360 (r) | first target object (slots 0-4 call its slots +0x30..+0x40)
-    void* field_008;     // 0x008 confirmed: 0x005b42f0 (w), 0x005b4440 (r), 0x005b4460 (r) | second target object (slots 5-9 call its slots +0x30..+0x40)
+    const void* vtable;  // 0x000 confirmed: 0x005b42f0 (w), 0x005b4330 (w), 0x005b4360 (r) | vtable 0x005fa068
+    void* field_004;     // 0x004 confirmed: 0x005b42f0 (w), 0x005b4360 (r), 0x005b4380 (r), 0x005b43a0 (r) +1 | first target object (slots 0-4 call its slots +0x30..+0x40)
+    void* field_008;     // 0x008 confirmed: 0x005b42f0 (w), 0x005b43e0 (r), 0x005b4400 (r), 0x005b4420 (r) +2 | second target object (slots 5-9 call its slots +0x30..+0x40)
 };
 #pragma pack(pop)
 

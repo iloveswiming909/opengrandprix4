@@ -49,6 +49,34 @@ LEDGER = ROOT / "state/backups/gp4re.20261208-laptop-frozen.sqlite"
 OUTDIR = ROOT / "build/types/classes"
 SELF = re.compile(r"__(?:fastcall|thiscall)\s+\w+\(\s*(?:const\s+)?(\w+)\s*\*\s*\w+")
 THIS = re.compile(r"\b(this|self|obj|object|ecx|r->ecx|c\.ecx)\b")
+_SELF_ONLY = re.compile(r"(this|self|obj|object|ecx|r->ecx|c\.ecx|r\.ecx|param1:ecx)")
+_CASTS = re.compile(r"^(?:reinterpret_cast|static_cast|const_cast)<[^<>]*(?:<[^<>]*>[^<>]*)?>\((.*)\)$|^\((?:const)?\w+\*?\)(.*)$")
+
+
+def self_alias(origin: str) -> bool:
+    """True when a base's origin is `this` itself, only cast (owner answer 2026-12-10 (9c)). A pointer loaded
+    from a field (`self->Target04`), an element (`&self->Entries[i]`), an adjusted pointer (`self - 0xc`) or a
+    call result is another object: its offsets are not the class's own."""
+    o = origin.replace(" ", "")
+    if o.startswith("multi|"):
+        return False
+    for _ in range(8):
+        while o.startswith("(") and o.endswith(")") and _balanced(o[1:-1]):
+            o = o[1:-1]
+        m = _CASTS.match(o)
+        if not m:
+            break
+        o = m.group(1) if m.group(1) is not None else m.group(2)
+    return bool(_SELF_ONLY.fullmatch(o))
+
+
+def _balanced(t: str) -> bool:
+    d = 0
+    for ch in t:
+        d += {"(": 1, ")": -1}.get(ch, 0)
+        if d < 0:
+            return False
+    return d == 0
 
 
 class Scan:
@@ -229,7 +257,7 @@ def main():
                 continue
             off = None
             if r["addr"] in want and r["base"] not in ("GLOBAL", "ARRAY") and \
-                    (THIS.search(r["base"]) or THIS.search(r["base_origin"])) and re.fullmatch(r"0x[0-9a-fA-F]+", r["offset"]):
+                    (self_alias(r["base"]) or self_alias(r["base_origin"])) and re.fullmatch(r"0x[0-9a-fA-F]+", r["offset"]):
                 off = int(r["offset"], 16)
             elif a.instance and r["base"] == "GLOBAL" and re.fullmatch(r"0x[0-9a-fA-F]+", r["offset"]):
                 g = int(r["offset"], 16)

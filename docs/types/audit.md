@@ -23,17 +23,17 @@ Files using each construct (occurrences in brackets), by region and track.
 
 ## 2. Per-file structs and ties
 
-1,762 per-file structs with declared fields, in 1,447 files. Tied to a
-proposed header: 272 by class, 66 by a traced base. Counted separately, not ties:
-28 match a header by layout only (possible adopters; owner ruling 2026-12-09 (2): layout-only
-ties stay out of the evidence). 1,396 match nothing. 345 scanned methods are vtable slots
+1,771 per-file structs with declared fields, in 1,455 files. Tied to a
+proposed header: 272 by class, 67 by a traced base. Counted separately, not ties:
+27 match a header by layout only (possible adopters; owner ruling 2026-12-09 (2): layout-only
+ties stay out of the evidence). 1,405 match nothing. 345 scanned methods are vtable slots
 shared with vtables outside their class family (generic stubs) and give no class tie.
 
 | header | tied structs (class / traced) | layout only (possible adopters) |
 |---|---|---|
 | CAAudioDriverDX8EAX | 84 (84 / 0) | 0 |
 | CarDynamicData | 50 (0 / 50) | 25 |
-| Rec300_006380d8 | 13 (0 / 13) | 3 |
+| Rec300_006380d8 | 14 (0 / 14) | 2 |
 | V0x005fa068 | 12 (12 / 0) | 0 |
 | V0x005f0d78 | 11 (11 / 0) | 0 |
 | V0x005fa3e8 | 11 (11 / 0) | 0 |
@@ -88,8 +88,8 @@ shared with vtables outside their class family (generic stubs) and give no class
 
 ## 3. Clusters
 
-1,431 clusters: 280 with a proposed header, 37 with no shared type yet
-and two or more files, 1,114 single-file structs with no match. Full list:
+1,434 clusters: 280 with a proposed header, 37 with no shared type yet
+and two or more files, 1,117 single-file structs with no match. Full list:
 `build/types/audit-clusters.tsv` (regenerated, not committed).
 
 ### Clusters a proposed header would replace
@@ -99,13 +99,13 @@ the header (the evidence). Possible adopters: structs in the cluster matching a 
 
 | files | tied files (by region) | structs | header | tie | possible adopters | regions | sample |
 |---|---|---|---|---|---|---|---|
-| 121 | 34 (R1:34) | 122 | CarDynamicData | traced:34 | CarDynamicData:10 | R1:84, R2:13, R3:5, R5:19 | 0x0040304d, 0x004035c3, 0x004037a9 |
-| 80 | 2 (R5:2) | 86 | V0x005fa5b8 | class:2 | - | R1:14, R2:13, R3:14, R5:39 | 0x00401f8e, 0x00402051, 0x00402081 |
+| 126 | 34 (R1:34) | 127 | CarDynamicData | traced:34 | CarDynamicData:10 | R1:84, R2:13, R3:5, R5:24 | 0x0040304d, 0x004035c3, 0x004037a9 |
+| 85 | 2 (R5:2) | 91 | V0x005fa5b8 | class:2 | - | R1:14, R2:13, R3:14, R5:44 | 0x00401f8e, 0x00402051, 0x00402081 |
 | 12 | 11 (R5:11) | 12 | CAAudioDriverDX8EAX | class:11 | - | R5:12 | 0x005adde0, 0x005ade50, 0x005adec0 |
 | 8 | 1 (R5:1) | 8 | SlotTable | class:1 | - | R5:8 | 0x005a7ab0, 0x005a7b60, 0x005a7bc0 |
 | 7 | 5 (R1:5) | 7 | Rec300_006380d8 | traced:5 | - | R1:6, R2:1 | 0x0041ccd0, 0x0041e156, 0x0041f1de |
 | 7 | 2 (R1:2) | 7 | Rec300_006380d8 | traced:2 | - | R1:3, R2:2, R3:2 | 0x0041f805, 0x004200a7, 0x00433d52 |
-| 3 | 1 (R1:1) | 3 | Rec300_006380d8 | traced:1 | Rec300_006380d8:2 | R1:3 | 0x0041c145, 0x0041c228, 0x0041c31e |
+| 3 | 2 (R1:2) | 3 | Rec300_006380d8 | traced:2 | Rec300_006380d8:1 | R1:3 | 0x0041c145, 0x0041c228, 0x0041c31e |
 | 3 | 1 (R1:1) | 3 | CarDynamicData | traced:1 | CarDynamicData:1 | R1:3 | 0x00427396, 0x00429c7f, 0x0042b318 |
 | 3 | 3 (R5:3) | 3 | CAAudioDriverDX8EAX | class:3 | - | R5:3 | 0x005b3b20, 0x005b3b80, 0x005b3be0 |
 | 3 | 1 (R5:1) | 3 | V0x005faa50 | class:1 | - | R5:3 | 0x005d8500, 0x005d86b0, 0x005d8a70 |
@@ -120,7 +120,7 @@ the header (the evidence). Possible adopters: structs in the cluster matching a 
 | # | files | structs | role names | possible adopters | regions | common fields | span | member uses | sample | common layout (offset:width) |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | 18 | 20 | -,Unknown_Rec20,Unknown_MenuItem | - | R1:7, R2:1, R3:10 | 4 | 0x52 | 117 | 0x0040435d, 0x00405e19, 0x0040e643 | +0x0:4 +0x4:2 +0x6:2 +0x8:2 |
-| 2 | 9 | 9 | - | - | R5:9 | 3 | 0xa2 | 28 | 0x005aada0, 0x005aaef0, 0x005aaf70 | +0x1c:4 +0x54:2 +0x56:1 |
+| 2 | 5 | 5 | - | - | R5:5 | 3 | 0x72 | 31 | 0x005aaef0, 0x005aaf70, 0x005aafc0 | +0x1c:4 +0x54:2 +0x56:1 |
 | 3 | 4 | 4 | -,Record,esi | CarDynamicData:1 | R1:4 | 7 | 0x3ec | 59 | 0x004105c7, 0x0041073d, 0x00410841 | +0x2cc:16 +0x2dc:16 +0x2fc:16 +0x31c:16 +0x32c:16 +0x33c:16 +0x37c:16 |
 | 4 | 4 | 4 | Body,Pair | - | R1:4 | 5 | 0xe4 | 36 | 0x0042a533, 0x0042a6dc, 0x0042a792 | +0x9a:2 +0x9c:1 +0xcc:1 +0xd0:4 +0xe2:2 |
 | 5 | 4 | 4 | Esi,r | CarDynamicData:4 | R1:4 | 9 | 0x19c | 34 | 0x00431a5a, 0x00431b00, 0x00444f84 | +0x60:2 +0x70:1 +0x7c:1 +0x7f:1 +0x136:1 +0x198:1 +0x199:1 +0x19a:1 |
@@ -147,8 +147,8 @@ a header still needs a traced or class-tied base for its fields to be confirmed 
 2026-12-09). Large clusters can chain through shared fields, so treat their file counts as upper bounds
 and the tied counts as the evidence.
 
-**CarDynamicData cluster**: 121 files (upper bound; session 6 reported 172, which included
-R5 files), of which **34** are tied by a traced base or class (R1:34); cluster regions: R1:84, R2:13, R3:5, R5:19.
+**CarDynamicData cluster**: 126 files (upper bound; session 6 reported 172, which included
+R5 files), of which **34** are tied by a traced base or class (R1:34); cluster regions: R1:84, R2:13, R3:5, R5:24.
 
 ## 4. Adoption lists (phase 6 work list)
 
@@ -163,11 +163,11 @@ both kinds has two rows, so the raw and member file counts can add up to more th
 |---|---|---|---|---|---|---|---|---|
 | `CGP4Shader` | `adoption-CGP4Shader.tsv` | 35 (0 / 35) | 156 (0 / 156) | 138 | 0 | 138 / 173 | 1 | multi-field 1 |
 | `CarDynamicData` | `adoption-CarDynamicData.tsv` | 375 (311 / 65) | 1633 (1213 / 420) | 297 | 0 | 269 / 324 | 99 | multi-field 3, narrower 148 |
-| `R5` | `adoption-R5.tsv` | 59 (2 / 57) | 139 (6 / 133) | 45 | 0 | 34 / 59 | 4 | multi-field 3, narrower 1 |
-| `Rec300_006380d8` | `adoption-Rec300_006380d8.tsv` | 37 (21 / 16) | 161 (69 / 92) | 94 | 0 | 94 / 100 | 0 | none |
+| `R5` | `adoption-R5.tsv` | 54 (2 / 52) | 121 (6 / 115) | 41 | 0 | 30 / 59 | 4 | multi-field 3, narrower 1 |
+| `Rec300_006380d8` | `adoption-Rec300_006380d8.tsv` | 40 (23 / 17) | 170 (73 / 97) | 95 | 0 | 95 / 100 | 0 | none |
 | `TrackSector` | `adoption-TrackSector.tsv` | 35 (22 / 13) | 84 (50 / 34) | 39 | 0 | 39 / 88 | 9 | multi-field 2, narrower 13 |
 | `class29` | `adoption-class29.tsv` | 47 (0 / 47) | 95 (0 / 95) | 40 | 0 | 40 / 69 | 0 | none |
-| `class31` | `adoption-class31.tsv` | 58 (7 / 51) | 171 (15 / 156) | 138 | 0 | 120 / 487 | 4 | multi-field 3, narrower 2 |
+| `class31` | `adoption-class31.tsv` | 101 (21 / 80) | 293 (99 / 194) | 178 | 0 | 160 / 537 | 4 | multi-field 3, narrower 2 |
 
 Mismatch kinds: *narrower* (an interior or narrower read of a wider field, e.g. the high word of a
 16.16 value: adopt through the field, then shift or cast), *multi-field* (a wide access the owner ruled

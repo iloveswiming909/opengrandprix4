@@ -761,6 +761,42 @@ empty routine 0x005ae990, then calls a method of the object at +0x4. Slots 1-3 a
     `traced-bases.tsv` the same two rows (named as car candidates) now walk past `call 0x41bd56` and stop at
     `mov ebx, 0x6380d8`, which is not a car origin. Car 350 / sector 13 traced, unchanged.
 
+- **(b) A base's own todo slots are not base-size evidence.** The blocks at +0x1578 and +0x16c4 (written by
+  Class_005f0d3c's slots 12 and 13, todo) stay in `F1AudioDataTransfer` as provisional. Revisit if slots 12 and 13
+  are accepted, or if a base allocation larger than 0xc appears. Nothing changed in the headers.
+- **(c) The class-scan `base_origin` fix is applied** (session 18's finding), in three places:
+  - `tools/laptop_class_scan.py`: a row counts as the class's own only when its base or its origin is `this`
+    itself, possibly cast (`self_alias()`). A pointer loaded from a field (`self->Target04`), an element
+    (`&self->Entries[i]`), an adjusted pointer (`self - 0xc`), a call result or a `multi|` origin is another object.
+  - `tools/laptop_field_usage.py` (the other half): parameter names inside a `typedef` (function-pointer types) no
+    longer type a variable, and a method's own first parameter always wins. Before, `typedef ...(T* self, ...)`
+    above the method typed the method's `self` as `T`, so its own member loads (`self->Target04`) were missing.
+    Field usage: 48,236 rows, **+456 rows in 67 files, 0 removed**.
+  - `tools/laptop_adoption.py` used the same `THIS` test for class families. It now uses `self_alias()`; without it,
+    class31 showed 3 straddles that were list-node reads.
+  - New `tools/laptop_class_rescan.py` re-runs every class scan from its JSON (one shared scan, 25 s for 57 classes).
+  - **Per-header deltas.** The re-run also picks up phase 3's accepts, so each change was checked with the old tools
+    on the same states. Only "fix" rows are caused by the fix.
+
+    | header | before (c / d / p / partial) | after | cause |
+    |---|---|---|---|
+    | `Class_005fa05c.h` | 1 / 2 / 1 / 0 | 3 / 0 / 1 / 0 | fix: `driver` (+0x4, 0x005b42b0/0x005b42d0 r) and `table` (+0xc, 0x005b4290 rw) declared -> confirmed; the vtable keeps only 0x005b4290 (w) |
+    | `CAAudioDriverDX8EAX.h` | 26 / 3 / 5 / 1 | 27 / 2 / 5 / 1 | fix: `object_1cc` declared -> confirmed (0x005b3a20 r); the vtable's +0x0 readers 36 -> 21 (field-loaded pointers removed); `link_00c`, `listener`, `buffers`, `buffers3d`, `unk_264` gain readers |
+    | `Class_005fa6b0.h` | 11 / 0 / 21 / 0 | 9 / 0 / 23 / 0 | fix: `field_10`, `field_18` confirmed -> provisional. Their only evidence, 0x005bff00 "via Class_005fa138", reads `node->Target10` / `node->Next18` of the list at +0x174, so it was a false credit. (The old tool on today's states also drops them, but only because more false node reads give mixed widths.) |
+    | `Class_005fa068.h` | 3 / 0 / 0 / 0 | 3 / 0 / 0 / 0 | fix, evidence only: vtable readers 11 -> 3; `field_004`/`field_008` gain the slot methods that load them |
+    | `Class_005f0cec.h` | 5 / 0 / 0 / 0 | 5 / 0 / 0 / 0 | fix, evidence only: 0x004cad20 (rw) -> (w) |
+    | `Class_005fa138.h` | 10 / 0 / 1 / 0 | 34 / 0 / 1 / 0 | phase 3 accepts (18 more of its methods accepted), the same with or without the fix; the fix only rewrites evidence lists |
+    | `F1AudioDataTransfer.h` | 1 / 1 / 3 / 0 | 1 / 0 / 3 / 1 | not the fix (the old tools give the same): `block_00c` declared -> partial. 0x004cb830 passes `self->Sub0c` (a `uint8_t[0x17c8]` in its per-file struct) by array decay, which is recorded as a read at another width |
+
+    All proposed headers: **confirmed 609 -> 634** (+3 from the fix, +22 from phase 3's accepts), probable 46,
+    declared 23 -> 19, partial 11 -> 12, provisional 123 -> 125 (counted after (a)). CarDynamicData, TrackSector,
+    Rec300 and the tracer outputs are unchanged by (c). Layout check: 62 OK.
+  - Adoption lists: R5 59 files / 139 accesses -> 54 / 121 (false credits gone); class31 58 / 171 -> 101 / 293
+    (phase 3 accepts plus the loads the fix adds), mismatches unchanged (multi-field 3, narrower 2); CGP4Shader and
+    class29 unchanged. Audit: per-file structs 1,762 -> 1,771, traced ties 66 -> 67 (0x0041c145), layout-only 28 -> 27.
+    Coverage: tied files of 0x005f9c80 72 -> 78, 0x005f9eb8 53 -> 54, 0x005fa138 7 -> 23; covered counts unchanged.
+  - **Re-adoption:** all 8 headers changed this session go on the list (the 7 above plus `Rec300_006380d8.h` from (a)).
+
 ## Not done yet
 
 - GP4PP's flag types (`CarPartsFlags`, `SegPitFlags`, ...) are reduced to plain integers with the

@@ -192,13 +192,20 @@ def member_rows(text: str, structs: dict):
         return
     names = "|".join(map(re.escape, sorted(structs, key=len, reverse=True)))
     var_type, origins = {}, {}
+    # parameter names inside a typedef (function-pointer types) are not variables: skip them, so a
+    # typedef's `T* self` cannot type the method's own `self` (class-scan finding, session 18; owner answer
+    # 2026-12-10 (9c))
+    typedefs = [(m.start(), m.end()) for m in re.finditer(r"\btypedef\b[^;]*;", text)]
     for m in re.finditer(r"\b(" + names + r")\b\s*(?:const\s*)?(\*+|&)?\s*(?:const\s+)?([A-Za-z_]\w*)\s*(?=[=,);\[]|$)",
                          text, re.M):
+        if any(a <= m.start() < b for a, b in typedefs):
+            continue
         if m.group(3) not in structs and m.group(3) not in ("const", "operator"):
             var_type.setdefault(m.group(3), m.group(1))
     for m in FIRST_PARAM.finditer(text):
         if m.group(1) in structs:
             origins[m.group(2)] = "param1:ecx"
+            var_type[m.group(2)] = m.group(1)  # the method's own first parameter wins
     for var, sname in var_type.items():
         origin = origins.get(var) or origin_of(text, var)
         for u in re.finditer(r"(?<![\w.>])" + re.escape(var) + r"\s*(?:->|\.)\s*([A-Za-z_]\w*)", text):
