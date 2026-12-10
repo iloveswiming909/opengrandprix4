@@ -122,8 +122,10 @@ def main() -> int:
             if status == "pad":
                 kind = "pad"
                 offs_nofield.add(o)
-            elif any("block copy" in x.get("note", "") for x in rs if (x["o"], x["ctype"]) == key):
-                kind = "multi-field"  # one element of an inlined memcpy (owner answer 2026-12-10 (2))
+            elif any("block copy" in x.get("note", "") for x in rs if (x["o"], x["ctype"]) == key) \
+                    and not (w == elem and (o - foff) % elem == 0):
+                kind = "multi-field"  # an element of an inlined memcpy that straddles or merges fields
+                # (owner answers 2026-12-10 (2), (3)); an aligned element is ordinary evidence
             elif o + w > foff + fsize:
                 kind = "multi-field" if func in mf.get(o, ()) else "straddle"
             elif w and (w < elem or (o - foff) % elem):

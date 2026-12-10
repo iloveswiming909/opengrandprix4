@@ -369,8 +369,9 @@ constructor's `lea ecx, [this + off]; call <ctor>`:
 - **The base takes the derived evidence** (a derived object contains the base): +0x10, +0x18 and +0x28
   (new field) confirmed, +0x54 and the rectangle floats gain derived writers. Base: 10 confirmed,
   1 partial, 21 provisional (was 7 / 1 / 23 in 31 members).
-- **+0x74 is partial, an open question.** 0x005d8700 (slot of 0x005faa50) writes `Table74[index]`, index
-  0..7: a variable-index int32 table over +0x74..+0x93 that overlaps the rectangle floats +0x84..+0x90.
+- **+0x74 (settled in session 13).** 0x005d8700 (slot of 0x005faa50) writes `Table74[index]`, index
+  0..7, over +0x74..+0x93, which overlaps the rectangle floats +0x84..+0x90: a multi-field access with no
+  width. +0x74..+0x83 are `uint32_t[4]`, confirmed by 0x005cecc0's aligned block copy.
 
 | class | size | embedded | fields c/d/p |
 |---|---|---|---|
@@ -380,18 +381,54 @@ constructor's `lea ecx, [this + off]; call <ctor>`:
 | Class_005fa754 | 0x3c4 | Member_005d92b0 +0xe0 | 1/0/0 |
 | Class_005fa7d4 | 0x81c | 3 x Member_005cd290, Class_005fa138 +0x1a8 | 1/0/4 |
 | Class_005fa850 | 0x2c4 | Member_005d9fe0 +0xe0 | 2/0/0 |
-| Class_005fa8cc | 0x1dc | 2 x Member_005cd290 | 7/2/4 |
-| Class_005fa958 | 0x1f54 | 2 x Member_005cd290, Class_005fa138[5] +0x160 | 12/2/7 |
+| Class_005fa8cc | 0x1dc | 2 x Member_005cd290 | 13/0/0 |
+| Class_005fa958 | 0x1f54 | 2 x Member_005cd290, Class_005fa138[5] +0x160 | 18/0/3 |
 | Class_005fa9d4 | 0x744 | Member_005cd290, Class_005fa138 +0x120 | 11/0/1 |
 | Class_005faa50 | 0x134 | Member_005bb210 +0xe8 | 11/0/0 |
 | Class_005faacc | 0x13c | Member_005cd290 +0xe0 | 7/0/0 |
 
-Total 78 confirmed, 4 declared, 28 provisional. The declared and provisional own fields of
-0x005fa8cc and 0x005fa958 are the elements of two 4-dword block copies (0x005d5280, 0x005d6dd0).
+Total 90 confirmed, 0 declared, 20 provisional (session 13; was 78/4/28). The own fields of 0x005fa8cc
+and 0x005fa958 at the two 4-dword block copies (0x005d5280, 0x005d6dd0) are confirmed by them: each element
+lies on one dword field (owner answer 2026-12-10 (3)).
 Names (`docs/names/classes.in.tsv`, low): `MenuElement` for 0x005fa6b0, `MenuElement_Create` for the
 factory and `Menu_Load` for 0x005b5bc0, the only caller of both factories, which opens "Menu.gpm". The
 derived classes stay unnamed (no string; their slots reference none). No `ConfigValue` for 0x005fa374:
-its factory's only caller is the same menu loader, and nothing reads setup or config keys.
+its factory's only caller is the same menu loader, and nothing reads setup or config keys; session 13 names
+it `MenuValue` (owner answer 2026-12-10 (3)).
+
+## Owner answers of 2026-12-10 (3) (session 13)
+
+`rulings.json`: `_variable_index`, `_block_copy` (amended), `_base_derived_evidence`.
+- **Variable-index loops over mixed fields are multi-field.** `laptop_field_usage.py` notes `member[expr]`
+  uses with a non-constant index as `variable index` (215 rows); the class scan records them as rw
+  `var-<rw>`; `laptop_class_status.py` makes such a use multi-field (no width) when its range overlaps an
+  offset other accepted code uses at another type (another width, or float vs integer), "initialiser" when
+  it stores constants (none yet). Two headers have such uses. **Class_005fa6b0 +0x74**: 0x005d8700's
+  Table74[0..7] stores its argument, so it is not an initialiser; partial -> confirmed `uint32_t[4]` from
+  the aligned copy. **CAAudioDriverDX8EAX** +0x1a4, +0x1cc, +0x1d0: 0x005a8310/0x005a8330 index the bytes
+  at +0x190 with a signed char. That adds notes only; no status changes. CarDynamicData and TrackSector: no
+  change (their 47 variable-index rows match header arrays or are already-ruled multi-field accesses).
+- **Aligned block copies are evidence** (threshold still 3). Of the 43 element copies (12 runs), the 16 on
+  class headers (0x005cecc0 8, 0x005d5280 4, 0x005d6dd0 4) all lie on one field of their width and
+  regain evidence: `<addr> (w, aligned copy)`. 21 more are aligned with per-file struct members that no
+  proposed header ties to; 6 (0x004251e7, 0x005279d8) have no struct. None straddles or merges fields.
+- **Base takes derived evidence only when the base size has its own evidence.** `BASE_SIZE_OWN` in
+  `laptop_class_status.py`: Class_005fa6b0 0xe0 (its constructor 0x005ce0c0 stores up to +0xdc..+0xdf,
+  disassembly, todo) and Class_005fa374 0x18 (constructor 0x005cad60, accepted, up to +0x14..+0x17). Both
+  qualify, so **no field moves**: base +0x10, +0x18, +0x28 stay, marked `via Class_005fa138` /
+  `Class_005fa8cc` / `Class_005fa958` / `Class_005faacc`; Class_005fa374 +0x4, +0x8, +0xc gain `via`
+  evidence from four of its derived classes (counts unchanged). Other multi-scan headers
+  (CAAudioDriverDX8EAX: three vtables, one object) are not base/derived and take no `via`.
+- **Names (low):** the 0x005fa374 family is now `MenuValue`, `MenuIntRangeValue`, `MenuIntValue`,
+  `MenuFloatRangeValue`, `MenuWideStringValue`, `MenuClampedIntValue`, `MenuBoolValue` (the factory's only
+  caller is the Menu.gpm loader). The headers keep their vtable-address names.
+
+| header | before (c/d/p/partial) | after |
+|---|---|---|
+| Class_005fa6b0 | 10/0/21/1 | 11/0/21/0 |
+| Class_005fa8cc | 7/2/4/0 | 13/0/0/0 |
+| Class_005fa958 | 12/2/7/0 | 18/0/3/0 |
+| all proposed headers | confirmed 482, probable 46, partial 12, declared 19, provisional 113 | 495, 46, 11, 15, 105 |
 
 ## Not done yet
 

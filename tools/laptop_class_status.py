@@ -12,9 +12,18 @@ tools/laptop_class_scan.py's JSON (build/types/classes/). This tool rewrites onl
              class members; see nested types below)
   declared   declared at this offset by a tied method's per-file `this` struct, never used
   partial    only used with another width (kept when the header already says partial)
-  (block copies, owner answer 2026-12-10 (2): an element of an inlined memcpy, which
-  laptop_class_scan.py records as rw copy-r/copy-w, is a multi-field access: it is named in the
-  evidence as "multi-field: block copy by ..." and never confirms a width)
+  (block copies, owner answers 2026-12-10 (2) and (3): an element of an inlined memcpy, which
+  laptop_class_scan.py records as rw copy-r/copy-w, is normal evidence when it lies on one member of
+  the same width (element width for arrays): "<addr> (w, aligned copy)". It is multi-field, named as
+  "multi-field: block copy by ...", only when it straddles or merges members)
+  (variable-index loops, owner answer 2026-12-10 (3): a use whose type is an array, i.e. a variable
+  index over the range, is multi-field when the range overlaps an offset other accepted code uses at
+  another type (another width, or float vs integer): "multi-field: variable index by ..." and no width;
+  "initialiser" when the stores are constants, listed in VARIDX_INIT)
+  (derived evidence, owner answer 2026-12-10 (3): a base header listed in BASE_SIZE_OWN also takes the
+  uses of its derived classes' tied methods below the base size, marked "via <derived class>"; only
+  when the base size has its own evidence, the base constructor or destructor reaching that far.
+  Without it, a field used by one derived class belongs in that derived class)
   (an array member counts uses of any element at the element width; an embedded struct such as a
   base-class subobject counts any use at its start)
   provisional no accepted use or declaration (disassembly, specs/ or community source only)
@@ -48,6 +57,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 HDR = ROOT / "include" / "gp4" / "types" / "proposed"
 CLS = ROOT / "build" / "types" / "classes"
 
+D29 = "005fa3e8 005fa45c 005fa4d0 005fa544 005fa5b8 005fa62c".split()
 D31 = "005fa138 005fa228 005fa2f8 005fa754 005fa7d4 005fa850 005fa8cc 005fa958 005fa9d4 005faa50 005faacc".split()
 # header -> (class struct, scan JSONs of its vtables / instance)
 HEADERS = {
@@ -71,7 +81,7 @@ HEADERS = {
     "CGP4TrackShader.h": ("CGP4TrackShader", ["CGP4TrackShader"]),
     "CGP4VertexBlendShader.h": ("CGP4VertexBlendShader", ["CGP4VertexBlendShader"]),
     "CGP4WorldShader.h": ("CGP4WorldShader", ["CGP4WorldShader"]),
-    "Class_005fa374.h": ("Class_005fa374", ["V0x005fa374"]),
+    "Class_005fa374.h": ("Class_005fa374", ["V0x005fa374"] + [f"V0x{v}" for v in D29]),
     "Class_005fa3e8.h": ("Class_005fa3e8", ["V0x005fa3e8"]),
     "Class_005fa45c.h": ("Class_005fa45c", ["V0x005fa45c"]),
     "Class_005fa4d0.h": ("Class_005fa4d0", ["V0x005fa4d0"]),
@@ -79,7 +89,7 @@ HEADERS = {
     "Class_005fa5b8.h": ("Class_005fa5b8", ["V0x005fa5b8"]),
     "Class_005fa62c.h": ("Class_005fa62c", ["V0x005fa62c"]),
     # the 31-slot base takes the uses of its derived classes' tied methods too (a derived object
-    # contains the base; session 12): only offsets below 0xe0 are base members
+    # contains the base; session 12; condition of 2026-12-10 (3) in BASE_SIZE_OWN)
     "Class_005fa6b0.h": ("Class_005fa6b0", ["V0x005fa6b0"] + [f"V0x{v}" for v in D31]),
     "Class_005fa138.h": ("Class_005fa138", ["V0x005fa138"]),
     "Class_005fa228.h": ("Class_005fa228", ["V0x005fa228"]),
@@ -93,6 +103,17 @@ HEADERS = {
     "Class_005faa50.h": ("Class_005faa50", ["V0x005faa50"]),
     "Class_005faacc.h": ("Class_005faacc", ["V0x005faacc"]),
 }
+# Base headers that take derived evidence (owner answer 2026-12-10 (3)): base size and its own evidence,
+# read from GP4.exe (the constructor's or destructor's farthest store). A derived use at or past the
+# size is not a base field. Bases missing here take no derived evidence.
+BASE_SIZE_OWN = {
+    "Class_005fa6b0": (0xe0, "the base constructor 0x005ce0c0 (todo, disassembly) stores up to +0xdc..+0xdf"),
+    "Class_005fa374": (0x18, "the base constructor 0x005ce0c0 (accepted) zeroes up to +0x14..+0x17"
+                       .replace("0x005ce0c0", "0x005cad60")),
+}
+# variable-index stores of constants (owner answer 2026-12-10 (3)): "initialiser"; none known yet
+# (0x005d8700 stores its argument `value`)
+VARIDX_INIT: set[str] = set()
 # nested struct -> (parent class struct, parent field offset its base is loaded from)
 NESTED = {
     "FontNode": ("FontManager", 0x000),          # FontManager.fonts, the list head
@@ -122,30 +143,82 @@ def size_of(ctype: str, stars: str = "", arr: str = ""):
     return s
 
 
-def evidence(names):
+def evidence(names, limit=None, mark_via=False):
+    """Per offset: uses, declarations and block-copy elements of the scans `names`. names[0] is the
+    class itself; uses from the others (derived classes) are kept only below `limit` and, when the
+    class's own scan lacks them, marked in `via` with the derived class's name."""
     per = collections.defaultdict(lambda: {"use": collections.defaultdict(set), "decl": set(),
-                                           "other": collections.defaultdict(set), "copy": set()})
-    for n in names:
+                                           "other": collections.defaultdict(set), "copy": set(),
+                                           "via": {}, "mvar": set(), "vidx": set()})
+    for k, n in enumerate(names):
         d = json.loads((CLS / f"{n}.json").read_text())
+        via = (f"Class_{n[3:]}" if n.startswith("V0x") else n) if (k and mark_via) else None
         for off, entries in d["fields"].items():
+            if k and limit is not None and int(off, 16) >= limit:
+                continue
             for e in entries:
                 parts = e.rsplit(" ", 2)
                 if len(parts) < 3:
                     continue
+                slot = per[int(off, 16)]
                 if " decl " in f" {e} ":
                     ctype, _, rest = e.partition(" decl ")
-                    per[int(off, 16)]["decl"].add((rest.split()[-1], ctype.strip()))
+                    if not (k and mark_via):
+                        slot["decl"].add((rest.split()[-1], ctype.strip()))
                 else:
                     ctype, rw, addr = parts
-                    if rw.startswith("copy-"):  # one element of a block copy: multi-field, not a width
-                        per[int(off, 16)]["copy"].add(addr)
+                    if k and mark_via and ((addr, ctype) in slot["use"] or (addr, ctype, rw) in slot["copy"]):
+                        continue  # the class's own scan has it (an inherited slot)
+                    if rw.startswith("var-"):  # member[expr]: a variable index over an array member
+                        rw = rw[len("var-"):]
+                        slot["vidx"].add((addr, ctype))
+                    if rw.startswith("copy-"):  # one element of a block copy: decided per member
+                        slot["copy"].add((addr, ctype, rw))
                     else:
-                        per[int(off, 16)]["use"][(addr, ctype)].add(rw)
+                        slot["use"][(addr, ctype)].add(rw)
+                    if via:
+                        slot["via"].setdefault(addr, via)
+    mark_variable_index(per)
     return per
 
 
-def fmt(by_addr, limit=4):
-    items = [f"{a} ({''.join(sorted(v))})" for a, v in sorted(by_addr.items())]
+def tclass(ctype):
+    """(width, float or integer) of a scalar type: the 'type' of the variable-index rule."""
+    return size_of(ctype), ctype.split("[")[0].strip() in ("float", "double")
+
+
+def mark_variable_index(per):
+    """Owner answer 2026-12-10 (3): an array-typed use (variable index) whose range overlaps an offset
+    that other accepted code uses at another type is a multi-field access: moved from `use` to `mvar`
+    at every offset of its range, so no member takes a width from it."""
+    moves = []
+    for off, e in list(per.items()):
+        for (addr, ct), rws in list(e["use"].items()):
+            if (addr, ct) not in e["vidx"]:
+                continue
+            m = re.match(r"^(.*?)\s*\[([^\]]+)\]$", ct)
+            if not m:
+                continue
+            span = size_of(ct)
+            if not span:
+                continue
+            mine = tclass(m.group(1))
+            clash = sorted(o for o in range(off, off + span) if o in per and any(
+                "[" not in c2 and a2 != addr and size_of(c2) and tclass(c2) != mine for (a2, c2) in per[o]["use"]))
+            if clash:
+                moves.append((off, span, addr, ct, rws, clash))
+    for off, span, addr, ct, rws, clash in moves:
+        per[off]["use"].pop((addr, ct), None)
+        kind = "initialiser" if addr in VARIDX_INIT else "variable index"
+        for o in range(off, off + span):
+            if o in per or o == off:
+                per[o]["mvar"].add((addr, kind, f"{ct} at +0x{off:x}"))
+
+
+def fmt(by_addr, limit=4, via=None):
+    via = via or {}
+    items = [f"{a} ({''.join(sorted(x for x in v if x != 'copy'))}{', aligned copy' if 'copy' in v else ''})"
+             + (f" via {via[a]}" if a in via else "") for a, v in sorted(by_addr.items())]
     return ", ".join(items[:limit]) + (f" +{len(items) - limit}" if len(items) > limit else "")
 
 
@@ -171,7 +244,8 @@ def nested_status(e, cls_status, struct, ev, tied, cls_names):
 
 
 def rewrite(path: pathlib.Path, cls: str, names):
-    ev = evidence(names)
+    limit = BASE_SIZE_OWN.get(cls, (None,))[0]
+    ev = evidence(names, limit, mark_via=limit is not None)
     tied = set()
     for n in names:
         tied |= set(json.loads((CLS / f"{n}.json").read_text())["methods"])
@@ -206,12 +280,24 @@ def rewrite(path: pathlib.Path, cls: str, names):
             n = width // elem if (arr and width and elem) else 1
             use = collections.defaultdict(set)
             other = collections.defaultdict(set)
-            decl, copy = set(), set()
+            decl, copy, mvar, via = set(), set(), set(), {}
+            ew = elem if arr else width
+            for o in range(off, off + (width or 1)) if width else [off]:
+                e = ev.get(o)
+                if not e:
+                    continue
+                via.update(e["via"])
+                mvar |= {x for x in e["mvar"] if o == off or x[2].endswith(f"+0x{o:x}")}
+                for addr, ct, rw in e["copy"]:
+                    # owner answer 2026-12-10 (3): an element on one member of its width is evidence
+                    if ew and size_of(ct) == ew and (o - off) % ew == 0 and o + ew <= off + width:
+                        use[addr] |= {rw[len("copy-"):], "copy"}
+                    else:
+                        copy.add(addr)
             for k in range(n):
                 e = ev.get(off + k * (elem or 0))
                 if not e:
                     continue
-                copy |= e["copy"]
                 for (addr, ct), rws in e["use"].items():
                     # an embedded struct (base-class subobject, width unknown) takes any use at its start
                     ok = elem is None or size_of(ct) in ({elem, width} if arr else {width})
@@ -219,7 +305,7 @@ def rewrite(path: pathlib.Path, cls: str, names):
                 decl |= {a for a, _ in e["decl"]}
             decl = sorted(decl)
             if use:
-                new, evs = "confirmed", fmt(use)
+                new, evs = "confirmed", fmt(use, via=via)
                 if other:
                     evs += f"; also another width: {fmt(other, 2)}"
             elif other:
@@ -230,6 +316,8 @@ def rewrite(path: pathlib.Path, cls: str, names):
                 new, evs = "provisional", "no accepted use or declaration"
             if copy:
                 evs += "; multi-field: block copy by " + ", ".join(sorted(copy)[:4])
+            for addr, kind, what in sorted(mvar):
+                evs += f"; multi-field: {kind} by {addr} ({what}" + (f", via {via[addr]})" if addr in via else ")")
         if struct == cls:
             cls_status[int(off_s, 16)] = new
             cls_names[int(off_s, 16)] = mname

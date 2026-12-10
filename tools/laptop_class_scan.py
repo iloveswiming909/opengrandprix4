@@ -242,6 +242,8 @@ def main():
                 # block-copy rule (owner answer 2026-12-10 (2)): an element of an inlined memcpy is a
                 # multi-field access, recorded as rw `copy-r`/`copy-w` and never taken as a width
                 rw = ("copy-" + r["rw"]) if "block copy" in r.get("note", "") else r["rw"]
+                if "variable index" in r.get("note", ""):  # member[expr] (session 13)
+                    rw = "var-" + rw
                 fields[off].append(f"{r['ctype']} {rw} {r['addr']}")
     out["fields"] = {f"0x{o:x}": sorted(set(v)) for o, v in sorted(fields.items())}
     if outside:
