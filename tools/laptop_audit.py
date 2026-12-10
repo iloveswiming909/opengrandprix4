@@ -185,11 +185,12 @@ def main():
             if r["status"] == "traced":
                 traced[r["func"]].add(TRACE_HDR.get(r["kind"], r["kind"]))
     # session 15: the 0x006380d8 array (tools/laptop_rec300.py): functions with a global, traced or
-    # hand-checked alias tie to Rec300_006380d8 count as traced ties too
+    # proved alias tie (session 16; was a hand-checked list) to Rec300_006380d8 count as traced ties too
     rec300 = ROOT / "build" / "types" / "rec300-evidence.json"
     if rec300.exists():
         for x in json.loads(rec300.read_text())["evidence"]:
-            traced[x["addr"]].add("Rec300_006380d8")
+            if x["tie"] != "untied":
+                traced[x["addr"]].add("Rec300_006380d8")
     class_this = {}
     hdr_of_scan = {"HandleTable": "SlotTable", "VoiceManager": "VoiceSlotTable", "FontManager": "FontManager",
                    "ResourceCache": "ResourceCache", "V0x005f9a40": "CAAudioDriverDX8EAX",

@@ -62,8 +62,8 @@ CONFIG = {
         origin_re=r"^GP4_FIELD\((uint8_t\*|uint32_t),(car|rec|record),0x(1c|1b8)\)", stride=0x160,
         traced_kind=None),
     # session 15: the 0x300-byte elements of the array at 0x006380d8 (tools/laptop_rec300.py). Register
-    # bases come from its own trace file; per-file struct pointers bound only to the array in the same
-    # function (laptop_rec300.ALIASES, hand-checked) count as tied.
+    # bases come from its own trace file; per-file struct pointers that the source binds only to the array
+    # count as tied (laptop_rec300.alias_tie: proved from the source since session 16, no hand list).
     "Rec300_006380d8": dict(
         groups={"g:0x006380d8"}, struct_re=r"Unknown_006380d8|_Wheel$", origin_re=None, stride=0x300,
         traced_kind="rec300", traced_file="docs/types/traced-rec300.tsv", aliases=True,
@@ -313,7 +313,7 @@ def main() -> int:
     if cfg.get("aliases"):
         import laptop_rec300
         for r in acc:
-            if r["addr"] in laptop_rec300.ALIASES and r.get("kind") == "member":
+            if laptop_rec300.alias_tie(r):
                 r["traced"] = True
     if cfg.get("fold_all"):
         for r in acc:
