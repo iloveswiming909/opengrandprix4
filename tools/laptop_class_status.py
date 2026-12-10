@@ -12,6 +12,9 @@ tools/laptop_class_scan.py's JSON (build/types/classes/). This tool rewrites onl
              class members; see nested types below)
   declared   declared at this offset by a tied method's per-file `this` struct, never used
   partial    only used with another width (kept when the header already says partial)
+  (block copies, owner answer 2026-12-10 (2): an element of an inlined memcpy, which
+  laptop_class_scan.py records as rw copy-r/copy-w, is a multi-field access: it is named in the
+  evidence as "multi-field: block copy by ..." and never confirms a width)
   (an array member counts uses of any element at the element width; an embedded struct such as a
   base-class subobject counts any use at its start)
   provisional no accepted use or declaration (disassembly, specs/ or community source only)
@@ -107,7 +110,7 @@ def size_of(ctype: str, stars: str = "", arr: str = ""):
 
 def evidence(names):
     per = collections.defaultdict(lambda: {"use": collections.defaultdict(set), "decl": set(),
-                                           "other": collections.defaultdict(set)})
+                                           "other": collections.defaultdict(set), "copy": set()})
     for n in names:
         d = json.loads((CLS / f"{n}.json").read_text())
         for off, entries in d["fields"].items():
@@ -120,7 +123,10 @@ def evidence(names):
                     per[int(off, 16)]["decl"].add((rest.split()[-1], ctype.strip()))
                 else:
                     ctype, rw, addr = parts
-                    per[int(off, 16)]["use"][(addr, ctype)].add(rw)
+                    if rw.startswith("copy-"):  # one element of a block copy: multi-field, not a width
+                        per[int(off, 16)]["copy"].add(addr)
+                    else:
+                        per[int(off, 16)]["use"][(addr, ctype)].add(rw)
     return per
 
 
@@ -186,11 +192,12 @@ def rewrite(path: pathlib.Path, cls: str, names):
             n = width // elem if (arr and width and elem) else 1
             use = collections.defaultdict(set)
             other = collections.defaultdict(set)
-            decl = set()
+            decl, copy = set(), set()
             for k in range(n):
                 e = ev.get(off + k * (elem or 0))
                 if not e:
                     continue
+                copy |= e["copy"]
                 for (addr, ct), rws in e["use"].items():
                     # an embedded struct (base-class subobject, width unknown) takes any use at its start
                     ok = elem is None or size_of(ct) in ({elem, width} if arr else {width})
@@ -207,6 +214,8 @@ def rewrite(path: pathlib.Path, cls: str, names):
                 new, evs = "declared", "decl in " + ", ".join(decl[:4]) + (f" +{len(decl) - 4}" if len(decl) > 4 else "")
             else:
                 new, evs = "provisional", "no accepted use or declaration"
+            if copy:
+                evs += "; multi-field: block copy by " + ", ".join(sorted(copy)[:4])
         if struct == cls:
             cls_status[int(off_s, 16)] = new
             cls_names[int(off_s, 16)] = mname

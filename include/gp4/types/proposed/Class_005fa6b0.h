@@ -51,12 +51,12 @@ struct Class_005fa6b0 {
     uint32_t field_48;      // 0x048 provisional: set to 2 by the constructor 0x005ce0c0 (todo, disassembly)
     uint32_t field_4c;      // 0x04c provisional: set to 2 by the constructor 0x005ce0c0 (todo, disassembly)
     uint32_t field_50;      // 0x050 provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
-    uint32_t field_54[8];   // 0x054 confirmed: 0x005cecc0 (r) | copied as eight dwords to +0x74 by slot 12 (0x005cecc0); the constructor sets +0x54..+0x60 to -1 and zeroes +0x64..+0x70
-    uint32_t field_74[4];   // 0x074 partial: 0x005cecc0 (w, as part of an 8-dword copy) | the copy's destination; the constructor sets +0x74..+0x80 to -1
-    float field_84;         // 0x084 confirmed: 0x005ce1f0 (r) | left edge: slot 21 (0x005ce1f0) tests x strictly between +0x84 and +0x84 + +0x8c; also written by 0x005cecc0's copy
-    float field_88;         // 0x088 confirmed: 0x005ce1f0 (r) | top edge (y test against +0x88 .. +0x88 + +0x90)
-    float field_8c;         // 0x08c confirmed: 0x005ce1f0 (r) | width
-    float field_90;         // 0x090 confirmed: 0x005ce1f0 (r) | height
+    uint32_t field_54[8];   // 0x054 declared: decl in 0x005cecc0; multi-field: block copy by 0x005cecc0 | the source of slot 12 (0x005cecc0)'s 8-dword block copy to +0x74, a multi-field access (owner answer 2026-12-10 (2)); the constructor (todo) sets +0x54..+0x60 to -1 and zeroes +0x64..+0x70
+    uint32_t field_74[4];   // 0x074 declared: decl in 0x005cecc0; multi-field: block copy by 0x005cecc0 | the destination of 0x005cecc0's 8-dword block copy (+0x54..+0x70 -> +0x74..+0x90), a multi-field access (owner answer 2026-12-10 (2)); the constructor (todo) sets +0x74..+0x80 to -1
+    float field_84;         // 0x084 confirmed: 0x005ce1f0 (r); multi-field: block copy by 0x005cecc0 | left edge: slot 21 (0x005ce1f0) tests x strictly between +0x84 and +0x84 + +0x8c; also written by 0x005cecc0's block copy (multi-field)
+    float field_88;         // 0x088 confirmed: 0x005ce1f0 (r); multi-field: block copy by 0x005cecc0 | top edge (y test against +0x88 .. +0x88 + +0x90)
+    float field_8c;         // 0x08c confirmed: 0x005ce1f0 (r); multi-field: block copy by 0x005cecc0 | width
+    float field_90;         // 0x090 confirmed: 0x005ce1f0 (r); multi-field: block copy by 0x005cecc0 | height
     uint32_t field_94;      // 0x094 provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
     uint8_t field_98;       // 0x098 provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
     uint8_t field_99;       // 0x099 provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)

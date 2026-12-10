@@ -239,7 +239,10 @@ def main():
                     else:
                         outside[f"0x{g - a.instance:x}"].append(f"{r['ctype']} {r['rw']} {r['addr']}")
             if off is not None:
-                fields[off].append(f"{r['ctype']} {r['rw']} {r['addr']}")
+                # block-copy rule (owner answer 2026-12-10 (2)): an element of an inlined memcpy is a
+                # multi-field access, recorded as rw `copy-r`/`copy-w` and never taken as a width
+                rw = ("copy-" + r["rw"]) if "block copy" in r.get("note", "") else r["rw"]
+                fields[off].append(f"{r['ctype']} {rw} {r['addr']}")
     out["fields"] = {f"0x{o:x}": sorted(set(v)) for o, v in sorted(fields.items())}
     if outside:
         out["outside_instance"] = {k: sorted(set(v)) for k, v in sorted(outside.items())}

@@ -1,5 +1,6 @@
 {
  "_doc": "Owner rulings applied by tools/laptop_gen_gp4pp_type.py (session 2026-12-08). retype: [ctype, note] sets the field at that offset to ctype; a wider type absorbs the GP4PP fields it covers, a narrower one leaves the rest as padding. rename: [name, note]. note: extra comment text. exclude_funcs: functions whose rows are not evidence for this type. multi_field: {off: {funcs, note}}: wide accesses by those functions at that offset are multi-field accesses (straddle rule 2026-12-10): listed as kind multi-field in conflicts.md, noted in the field comment, layout unchanged.",
+ "_block_copy": "Owner answer 2026-12-10 (2), applies to every proposed type: a run of consecutive same-width copies from one object to another (as in a memcpy) is always a multi-field access, never a field width, under the straddle rule. tools/laptop_field_usage.py marks both sides of such a run (MIN_COPY_RUN = 3 or more consecutive `dst = src;` statements, both offset sequences stepping by the width) with note `block copy`; tools/laptop_gen_gp4pp_type.py lists them as kind multi-field and takes no status from them; tools/laptop_class_status.py does the same for the class headers. First case: 0x005cecc0's 8-dword copy +0x54..+0x70 -> +0x74..+0x90 (Class_005fa6b0): +0x54 and +0x74 keep the status their other evidence gives.",
  "CarDynamicData": {
   "rename": {
    "0x58": [
