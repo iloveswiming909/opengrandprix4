@@ -26,7 +26,7 @@ Files using each construct (occurrences in brackets), by region and track.
 1,762 per-file structs with declared fields, in 1,447 files. Tied to a
 proposed header: 238 by class, 66 by a traced base. Counted separately, not ties:
 28 match a header by layout only (possible adopters; owner ruling 2026-12-09 (2): layout-only
-ties stay out of the evidence). 1,430 match nothing. 277 scanned methods are vtable slots
+ties stay out of the evidence). 1,430 match nothing. 303 scanned methods are vtable slots
 shared with vtables outside their class family (generic stubs) and give no class tie.
 
 | header | tied structs (class / traced) | layout only (possible adopters) |
