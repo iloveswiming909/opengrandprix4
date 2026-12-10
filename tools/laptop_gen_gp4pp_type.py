@@ -28,6 +28,8 @@ Rows that tools/laptop_field_usage.py marks `block copy` (one element of a run o
 an inlined memcpy) are normal evidence when the element lies on one field of its width (owner answer
 2026-12-10 (3)); an element that straddles or merges fields is a multi-field access and never evidence
 of a field's width (rulings.json _block_copy, owner answer 2026-12-10 (2)).
+Rows marked `variable index` (a loop over a per-file array member) whose range crosses a field boundary are
+multi-field accesses with no width (rulings.json _variable_index, owner answer 2026-12-10 (3)).
 Rows marked `array decay` (an array member used without an index) are address uses of their start:
 at a field's start they confirm the field and give no width; elsewhere they count as another width
 (owner answer 2026-12-10 (10.1)).
@@ -142,51 +144,63 @@ DISP = re.compile(r"GP4_(?:GLOBAL|ARRAY)\([^()]*\)\)*\s*([+-])\s*(0x[0-9a-fA-F]+
 def load_evidence(groups: set[str], struct_re: re.Pattern | None, origin_re: re.Pattern | None = None,
                   stride: int | None = None, exclude: set[str] = frozenset(), traced_kind: str | None = None):
     acc, decl = [], []
-    traced = load_traced()
     # session 10: --traced-kind car also takes rows of any base name whose register the tracer
-    # traces as that kind (R1 `record`/`rec`/`body`...); untraced rows of those names never count
+    # traces as that kind (R1 `record`/`rec`/`body`...); untraced rows of those names never count.
+    # Session 23: with --traced-kind, a register base is traced only when it is traced as that kind (the
+    # trace files now ask every R1 member base as a car and as a sector, owner answer 2026-12-10 (13.2))
     traced_k = load_traced(traced_kind) if traced_kind else set()
+    traced = traced_k if traced_kind else load_traced()
     with open(fu.OUT, newline="") as fh:
-        for r in csv.DictReader(fh, delimiter="\t"):
-            if r.get("note") == "beyond size":  # constant index past the known size: maybe the next object
+        rows = list(csv.DictReader(fh, delimiter="\t"))
+    # session 23 (owner answer 2026-12-10 (13.1), cluster #7): `<base>+1` is the next record of a per-file
+    # struct pointer whose own origin matches --origin-re in the same function (0x0050ba49: `rec+1` after
+    # `rec = (Rec_0050ba49*)0x008943a0 + index`); it has the same origin, one record on
+    next_of = set()
+    if origin_re:
+        for r in rows:
+            if r["rw"] != "decl" and r.get("kind") == "member" and origin_re.search(r["base_origin"]):
+                next_of.add((r["addr"], r["struct"], f"{r['base']}+1"))
+    for r in rows:
+        if r.get("note") == "beyond size":  # constant index past the known size: maybe the next object
+            continue
+        if r["rw"] == "decl":
+            if struct_re and struct_re.search(r["struct"]) and r["offset"] != "?":
+                decl.append(r)
+            continue
+        if r["base"] in ("GLOBAL", "ARRAY"):
+            continue
+        if r["addr"] in exclude:
+            continue
+        by_origin = bool(origin_re and (origin_re.search(r["base_origin"])
+                                        or (r["addr"], r["struct"], r["base_origin"]) in next_of))
+        # a use of a member of a per-file struct that describes this type (kind "member")
+        by_struct = bool(r.get("kind") == "member" and struct_re and struct_re.search(r["struct"])
+                         and r["offset"] != "?")
+        mk = REG.search(r["base_origin"])
+        by_trace = bool(traced_k and not fu.group_key(r).startswith("g:") and mk
+                        and (r["addr"], mk.group(1)) in traced_k)
+        if fu.group_key(r) in groups or by_origin or by_struct or by_trace:
+            m = REG.search(r["base_origin"])
+            r["traced"] = (fu.group_key(r).startswith("g:") or by_origin
+                           or bool(m and (r["addr"], m.group(1)) in traced))
+            try:
+                r["o"] = int(r["offset"], 16)
+            except ValueError:
                 continue
-            if r["rw"] == "decl":
-                if struct_re and struct_re.search(r["struct"]) and r["offset"] != "?":
-                    decl.append(r)
-                continue
-            if r["base"] in ("GLOBAL", "ARRAY"):
-                continue
-            if r["addr"] in exclude:
-                continue
-            by_origin = bool(origin_re and origin_re.search(r["base_origin"]))
-            # a use of a member of a per-file struct that describes this type (kind "member")
-            by_struct = bool(r.get("kind") == "member" and struct_re and struct_re.search(r["struct"])
-                             and r["offset"] != "?")
-            mk = REG.search(r["base_origin"])
-            by_trace = bool(traced_k and not fu.group_key(r).startswith("g:") and mk
-                            and (r["addr"], mk.group(1)) in traced_k)
-            if fu.group_key(r) in groups or by_origin or by_struct or by_trace:
-                m = REG.search(r["base_origin"])
-                r["traced"] = (fu.group_key(r).startswith("g:") or by_origin
-                               or bool(m and (r["addr"], m.group(1)) in traced))
-                try:
-                    r["o"] = int(r["offset"], 16)
-                except ValueError:
-                    continue
-                # base = global +/- K: the field offset is off +/- K; rows of record-array groups
-                # (g:...) are folded modulo the record stride (neighbouring records).
-                m = DISP.search(r["base_origin"])
-                if m:
-                    r["o"] += int(m.group(2), 0) * (1 if m.group(1) == "+" else -1)
-                if stride and fu.group_key(r).startswith("g:"):
-                    r["o"] %= stride
-                r["w"] = ctype_size(r["ctype"])
-                am = re.fullmatch(r"(.+?)\[(.+)\]", r["ctype"])
-                if am and ctype_size(am.group(1)) and fu.eval_int(am.group(2)):
-                    # a per-file array member (kind "member"): its whole extent, used as one unit
-                    r["w"] = ctype_size(am.group(1)) * fu.eval_int(am.group(2))
-                    r["whole"] = True
-                acc.append(r)
+            # base = global +/- K: the field offset is off +/- K; rows of record-array groups
+            # (g:...) are folded modulo the record stride (neighbouring records).
+            m = DISP.search(r["base_origin"])
+            if m:
+                r["o"] += int(m.group(2), 0) * (1 if m.group(1) == "+" else -1)
+            if stride and fu.group_key(r).startswith("g:"):
+                r["o"] %= stride
+            r["w"] = ctype_size(r["ctype"])
+            am = re.fullmatch(r"(.+?)\[(.+)\]", r["ctype"])
+            if am and ctype_size(am.group(1)) and fu.eval_int(am.group(2)):
+                # a per-file array member (kind "member"): its whole extent, used as one unit
+                r["w"] = ctype_size(am.group(1)) * fu.eval_int(am.group(2))
+                r["whole"] = True
+            acc.append(r)
     return acc, decl
 
 
@@ -260,6 +274,12 @@ def main():
             if not (r["w"] == ew and (r["o"] - f["off"]) % ew == 0):
                 conflicts.append(("multi-field", f, r))
                 continue
+        if "variable index" in r.get("note", "") and "[" in r["ctype"] and r["w"] \
+                and r["o"] + r["w"] > f["off"] + f["size"]:
+            # rulings.json _variable_index (owner answer 2026-12-10 (3)): a loop or variable index over a
+            # range that crosses fields is a multi-field access with no width (first GP4PP cases: session 23)
+            conflicts.append(("multi-field", f, r))
+            continue
         if "array decay" in r.get("note", ""):
             # owner answer 2026-12-10 (10.1): an array member used without an index is an address use of
             # its start: it confirms a field there and gives no width (the declared type stands)

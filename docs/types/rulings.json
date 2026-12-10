@@ -82,6 +82,9 @@
     "widened (straddle rule, owner answer 2026-12-10): 0x0041062a writes it as int32_t, each time together with the matching tyreLoad_0x2EC wheel (+0x30), with a computed value or 0 (not a single constant, so not marked initialiser); no accepted byte access; GP4PP splits it as field_0x2C8..+3 (uint8_t)"
    ]
   },
+  "note": {
+   "0x9c": "bit flags (owner answer 2026-12-10 (13.3)): its type is CarPitLaneStateBits in GP4PPFlags.h, one enumerator per bit tested in accepted code (bit_01, bit_02, bit_04, bit_10, bit_20, bit_40); GP4PP's value enum CarPitLaneState is a reference only (docs/types/flags.md)"
+  },
   "exclude_funcs": [],
   "multi_field": {
    "0x70": {
@@ -113,6 +116,10 @@
    "0x15c": [
     "uint16_t",
     "widened (straddle rule, owner answer 2026-12-10): 0x00440474 reads and writes it as a word with +0xa6; no accepted byte access; GP4PP splits it as field_0x15C..0x15D (uint8_t)"
+   ],
+   "0xd0": [
+    "uint16_t",
+    "widened (straddle rule, owner answer 2026-12-10; session 23): 0x00405ad0 reads it as a word (its `obj`, edi, traced to the segment ring); no accepted byte access; GP4PP splits it as field_0x0D0..0x0D1 (uint8_t)"
    ]
   },
   "exclude_funcs": [

@@ -1,0 +1,3 @@
+address	name	ident	kind	evidence	confidence
+0x005370bd	FindSoundCdDrive	FindSoundCdDrive	function	"behaviour (accepted source): for each letter A..Z whose drive-type byte in 0x0081ea08 is 5 (DRIVE_CDROM) it opens ""X:\sound\pc\tk3.st1"" (string 0x0082972a) with CreateFileA (GENERIC_READ, OPEN_EXISTING) and returns 1 when it opens, else 0; gp4nocd (this build's SHA1) NOPs `je 0x54bbee` at 0x0054bc0f (file 0x14bc0f, in 0x0054bb3d), which tests this call's result (the patcher's purpose: skip the CD check); ledger accepted"	medium
+0x0081ea08	g_DriveTypeByLetter	g_DriveTypeByLetter	global	behaviour (0x005370bd): 26 bytes, one drive type per letter A..Z, compared with 5 (DRIVE_CDROM)	low

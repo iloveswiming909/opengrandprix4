@@ -9,15 +9,23 @@ site in every caller (straight-line, inside the caller's extent) to the instruct
 register, and accepts it when that is one of the traced origins of docs/types/README.md:
 
   car     mov/lea reg from the car array 0x0066fef0 (+ k*0x41c), or mov reg,[0x00679d30]
-  sector  mov reg,[0x00866ec0..0x00866f08], or mov reg,[car + 0x1c / 0x1b8] with car traced
+  sector  mov reg,[0x00866ec0..0x00866f08] or [0x00891500], mov/lea/add reg from the segment ring
+          0x008943a0 (+ k*0x160, up to 0x00922060), or mov reg,[car + 0x1c / 0x1b8] with car traced
 
-`mov reg, other` follows the other register; `add/sub reg, 0x41c` (stepping the car array) keeps
-walking; reaching the caller's entry asks the same question of the caller (fixpoint), so a chain
+`mov reg, other` follows the other register; `add/sub reg, 0x41c` (stepping the car array) or
+`add/sub reg, k*0x160` (stepping the segment ring) keeps walking; reaching the caller's entry asks the same question of the caller (fixpoint), so a chain
 of register-passing functions is followed to its root. Anything else (a call in between, a pop,
 a join after an unconditional jump, a memory load) stops the walk without a verdict.
 
 A (function, register) is traced when at least one call site proves it ("a caller that passes
 one"); the evidence names the caller, the call site and the defining instruction.
+
+Which bases are asked (owner answer 2026-12-10 (13.2), the standing rule): every register base named
+car/seg/segment, the R1 role-named car candidates (session 10), and every R1 per-file struct member
+base whatever the struct is called, as a car and as a sector (the question
+tools/laptop_trace_clusters.py asks). The `struct` column names the per-file structs of a row that
+came only from member bases (the audit ties those per (function, struct)); it is empty when a
+name-based base asked the question.
 
     python tools/laptop_trace_bases.py   # writes docs/types/traced-bases.tsv
 """
@@ -46,7 +54,13 @@ LEDGER = ROOT / "state/backups/gp4re.20261208-laptop-frozen.sqlite"
 OUT = ROOT / "docs/types/traced-bases.tsv"
 CAR_ARRAY, CAR_STRIDE, N_CARS = 0x0066FEF0, 0x41C, 26
 CAR_PTR = 0x00679D30
-SEC_PTRS = range(0x00866EC0, 0x00866F09)
+SEC_PTRS = set(range(0x00866EC0, 0x00866F09)) | {
+    0x00891500,  # owner answer 2026-12-10 (13.1), cluster #7: 0x0055458e stores [0x866ecc] + 0x420 here
+}
+# owner answer 2026-12-10 (13.1): the segment ring is a global origin (like 0x006380d8). 0x00554531
+# asserts `edi < 0x922060` after `sub edi, 0x160` (int3 otherwise) and 0x0055453a then stores edi into
+# the sector pointer 0x00866ecc: 0x160-byte records from 0x008943a0 to 0x00922060 (1,650 records)
+RING, RING_END, SEC_STRIDE = 0x008943A0, 0x00922060, 0x160
 SEC_FROM_CAR = (0x1C, 0x1B8)
 KIND = {"car": "car", "seg": "sector", "segment": "sector"}
 # session 10 (L1, the car tie): R1 bases the workers named by role rather than as the car. They are
@@ -60,10 +74,18 @@ REG32 = {"eax", "ebx", "ecx", "edx", "esi", "edi", "ebp"}
 UNCOND = ("ret", "jmp", "ljmp", "retf", "iretd")
 SCAN_BACK = 0x4000  # how far back a start's extent may begin and still cover an address
 WANT = re.compile(r"\b(e[abcd]x|e[sd]i|ebp)\b")
+# owner answer 2026-12-10 (13.2): the sweep over every R1 member base asks the cluster tool's question, with its
+# register test (laptop_trace_clusters.REG): the base is an entry register (`r->esi`, `s.edi`, `param1:ecx`), not
+# a callee's result (0x00418afe's `slot` is `find.eax`, the eax 0x00418901 returns)
+ENTRY_REG = re.compile(r"\br->(e[abcd]x|e[sd]i|ebp)\b|\bs\.(e[abcd]x|e[sd]i|ebp)\b|param1:(ecx)")
 
 
 def in_car_array(v):
     return CAR_ARRAY <= v < CAR_ARRAY + CAR_STRIDE * N_CARS
+
+
+def in_ring(v):
+    return RING <= v < RING_END
 
 
 class Tracer:
@@ -431,6 +453,15 @@ class Tracer:
                     and src.mem.disp == CAR_PTR:
                 return ("ev", f"{here} (car pointer)")
             return ("stop",)
+        if m in ("add", "sub") and src.type == x86.X86_OP_IMM and src.imm % SEC_STRIDE == 0 \
+                and not in_ring(src.imm):
+            return ("pass",)  # stepping the segment ring
+        if m == "mov" and src.type == x86.X86_OP_IMM and in_ring(src.imm):
+            return ("ev", f"{here} (segment ring)")
+        if m == "lea" and src.type == x86.X86_OP_MEM and in_ring(src.mem.disp):
+            return ("ev", f"{here} (segment ring)")
+        if m == "add" and src.type == x86.X86_OP_IMM and in_ring(src.imm):
+            return ("ev", f"{here} (segment ring)")
         if m == "mov" and src.type == x86.X86_OP_MEM:
             if src.mem.base == 0 and src.mem.index == 0 and src.mem.disp in SEC_PTRS:
                 return ("ev", f"{here} (sector pointer)")
@@ -531,41 +562,58 @@ class Tracer:
         return None
 
 
-def wanted():
-    """(func, reg, kind) for name-only car/sector bases that come in in a register."""
-    out = set()
+def wanted(names_only=False):
+    """{(func, reg, kind): structs} for name-only car/sector bases that come in in a register, and
+    (owner answer 2026-12-10 (13.2)) every R1 per-file struct member base, as a car and as a sector.
+    structs holds the per-file struct names of member bases, or "" for a name-based base."""
+    out = collections.defaultdict(set)
     with open(fu.OUT, newline="") as fh:
         for r in csv.DictReader(fh, delimiter="\t"):
             if r["rw"] == "decl" or fu.group_key(r).startswith("g:"):
+                continue
+            m = WANT.search(r["base_origin"])
+            if not m:
                 continue
             kind = KIND.get(r["base"])
             if kind is None and r["region"] == "R1" and r["base"] in CAR_CANDIDATES:
                 kind = "car"
             if r.get("kind") == "member":
-                kind = next((k for rx, k in STRUCT_KIND if rx.search(r["struct"])), None)
-            if kind is None:
-                continue
-            m = WANT.search(r["base_origin"])
-            if m:
-                out.add((int(r["addr"], 16), m.group(1), kind))
+                kinds = {k for rx, k in STRUCT_KIND if rx.search(r["struct"])}
+                for k in kinds:
+                    out[(int(r["addr"], 16), m.group(1), k)].add(r["struct"])
+                em = ENTRY_REG.search(r["base_origin"])
+                if r["region"] == "R1" and not names_only and em:
+                    reg = next(g for g in em.groups() if g)
+                    for k in {"car", "sector"} - kinds:
+                        out[(int(r["addr"], 16), reg, k)].add(r["struct"])
+            elif kind is not None:
+                out[(int(r["addr"], 16), m.group(1), kind)].add("")
     return out
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--names-only", action="store_true",
+                    help="only the pre-2026-12-10 (13.2) question (name-based bases and car/sector-named "
+                         "structs), for before/after comparisons")
+    a = ap.parse_args()
     t = Tracer()
-    want = sorted(wanted())
+    want = wanted(a.names_only)
     rows = []
-    for f, reg, kind in want:
+    for f, reg, kind in sorted(want):
         t.why = ""
         ev = t.entry(f, reg, kind) or (t.why or ("no callers" if not t.callers.get(f) else "no direct call site"))
         t.memo = {k: v for k, v in t.memo.items() if v}  # forget cycle-guard misses between roots
-        rows.append((f"0x{f:08x}", reg, kind, "untraced" if ev.startswith(("stopped", "no ", "untraced ")) else "traced", ev))
+        structs = "" if "" in want[(f, reg, kind)] else "/".join(sorted(want[(f, reg, kind)]))
+        rows.append((f"0x{f:08x}", reg, kind, "untraced" if ev.startswith(("stopped", "no ", "untraced ")) else "traced",
+                     ev, structs))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     with open(OUT, "w", newline="") as fh:
         w = csv.writer(fh, delimiter="\t", lineterminator="\n")
-        w.writerow(["func", "reg", "kind", "status", "evidence"])
+        w.writerow(["func", "reg", "kind", "status", "evidence", "struct"])
         w.writerows(rows)
-    c = collections.Counter((k, s) for _, _, k, s, _ in rows)
+    c = collections.Counter((k, s) for _, _, k, s, _, _ in rows)
     print(f"{OUT.relative_to(ROOT)}: {len(rows)} (function, register) bases; " +
           ", ".join(f"{k} {s} {n}" for (k, s), n in sorted(c.items())))
 

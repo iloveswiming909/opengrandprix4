@@ -43,6 +43,7 @@ Confidence words:
 | `proposed-gp4pp.tsv` | GP4PP `DWORD <name> = 0x...` declarations (a8ef59f), checked against the ledger's function starts and data references | 67 (30 functions, 37 globals) | 59 / 5 / 2 / 0, plus 1 alias (0x0046f850, rule (c)) |
 | `proposed-r5.tsv` | the 8 laptop R5 names (`docs/laptop/names-r5.txt`), all already in the ledger as provisional | 8 | 6 / 2 / 0 / 0 |
 | `proposed-classes.tsv` | the R5 class headers in `include/gp4/types/proposed/` (constructors, destructors, vtable slots, static instances), from `classes.in.tsv` | 78 | 33 / 34 / 0 / 0, plus 11 low: 8 class names (sessions 10, 12), `MenuElement_Create` and `Menu_Load` (session 12), and the struct name `WheelState` (session 16) |
+| `proposed-community.tsv` (session 23) | the community tool lists (L2): `tools/laptop_names_community.py` from `community.in.tsv`, with gp4nocd's patch sites re-derived for this build | 2 | 0 / 1 / 0 / 0, plus 1 low |
 | `proposed-strings.tsv` | GP4's own `Class::Method` debug strings (33 names) | 39 | 17 / 0 / 4 / 18 |
 
 Cross-checks: GP4PP's `CockpitLoadMesh` and the string `CGP4Cockpit::LoadMesh` name the same
@@ -109,3 +110,28 @@ Regenerate (read-only: the frozen ledger copy, GP4.exe and ~/ref/GP4PP):
 behaviour (0x0041062a pairs elements 0-3 with GP4PP's per-wheel `tyreLoad_0x2EC` wheels; 0x004190d7 pairs
 element i with byte i of car +0x240). The header `Rec300_006380d8.h` keeps its address name until a string
 or a source naming the array itself gives medium.
+
+## Community tool lists (L2, session 23)
+
+The plan's community tools are GP4 Memory Access, CSM/TSM, GPxPatch and GP4 Tweaker
+(`docs/OPTIMISATION-PLAN.md`, "Shortcuts"). None of them publishes an address list, and the plan's route is to ask
+the authors on the Grand Prix Games forum. That needs a person, not the laptop.
+- GP4PP's lists are already in `proposed-gp4pp.tsv`.
+- GP4MemLib (GP4PP's submodule) is a memory-access helper library and holds no addresses.
+- A web search found no other public list for GP4.exe.
+
+The one public tool with code for this build is **gp4nocd** (github.com/Lassii-/gp4nocd, by Lassi Eloranta). Its
+patcher accepts only the GP4.exe with SHA1 `592903176a7d52e0ad0deef2541a88554ed4181d`, which is this build, and NOPs
+two jumps in `Game_Init` (0x0054bb3d). `tools/laptop_names_community.py` re-derives both sites from a local clone
+(outside the repo) and checks each one against GP4.exe:
+- **0x0054bc0f `je`** tests the result of 0x005370bd on both paths into the test. 0x005370bd looks for a CD-ROM
+  drive that holds `\sound\pc\tk3.st1`. Proposed name: `FindSoundCdDrive`, medium (behaviour plus the
+  patch site). Its drive-type table 0x0081ea08 is `g_DriveTypeByLetter`, low.
+- **0x0054bc18 `jne`** tests the result of 0x00509f00, the F1 audio data creator (`F1AudioDataReceiver`, above).
+  With the jump NOPed, 0x00518a9a and the two calls to 0x005ae9a0 are skipped. The patch gives no name for these, so
+  none is proposed.
+
+gp4nocd's README calls this build "the commonly available prepatched version". That fits what the code shows:
+0x005370bd has NOP runs where a CD check would be (0x005370d0..0x005370d5, 0x005370f7, 0x0053710a), and
+0x00527f80 is a bare `ret`. The reconstructions reproduce this build as it is, so this changes nothing in the
+method. It is recorded here for the owner (session 23 note, question 4).

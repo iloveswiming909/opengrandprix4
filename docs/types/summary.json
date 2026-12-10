@@ -2,18 +2,18 @@
  "CarDynamicData": {
   "beyond": 0,
   "conflicts": {
-   "multi-field": 3,
-   "narrower": 438
+   "multi-field": 7,
+   "narrower": 537
   },
   "fields": {
-   "confirmed": 276,
-   "declared": 5,
-   "pad": 25,
-   "partial": 7,
-   "probable": 21,
-   "provisional": 17
+   "confirmed": 290,
+   "declared": 3,
+   "pad": 21,
+   "partial": 9,
+   "probable": 17,
+   "provisional": 11
   },
-  "functions": 462,
+  "functions": 570,
   "groups": [
    "g:0x0066fef0",
    "name:R1:car",
@@ -23,33 +23,33 @@
   "header": "include/gp4/types/proposed/CarDynamicData.h",
   "origin_re": null,
   "sample": [
+   "0x00401f8e",
    "0x004023e8",
    "0x00402db6",
+   "0x00402fcd",
+   "0x0040304d",
+   "0x004030c6",
    "0x0040312c",
-   "0x004035c3",
-   "0x004035f7",
-   "0x0040362e",
-   "0x004036ca",
-   "0x004044f2"
+   "0x004035c3"
   ],
   "size": "0x41c",
   "struct_re": "Unknown_0066fef0|_Car$"
  },
  "TrackSector": {
-  "beyond": 4,
+  "beyond": 11,
   "conflicts": {
    "multi-field": 3,
-   "narrower": 37
+   "narrower": 41
   },
   "fields": {
-   "confirmed": 35,
-   "declared": 6,
-   "pad": 107,
-   "partial": 3,
-   "probable": 12,
-   "provisional": 32
+   "confirmed": 64,
+   "declared": 7,
+   "pad": 85,
+   "partial": 2,
+   "probable": 11,
+   "provisional": 25
   },
-  "functions": 69,
+  "functions": 111,
   "groups": [
    "g:0x00866ec0",
    "g:0x00866ecc",
@@ -61,21 +61,23 @@
    "g:0x00866f04",
    "g:0x00866f08",
    "name:R1:seg",
-   "name:R1:segment"
+   "name:R1:segment",
+   "g:0x008943a0",
+   "g:0x00891500"
   ],
   "header": "include/gp4/types/proposed/TrackSector.h",
-  "origin_re": "^GP4_FIELD\\((uint8_t\\*|uint32_t),(car|rec|record),0x(1c|1b8)\\)",
+  "origin_re": "^GP4_FIELD\\((uint8_t\\*|uint32_t),(car|rec|record),0x(1c|1b8)\\)|^(multi\\|)?(\\(\\w+\\*\\)0x008943a0u?\\+index|GP4_GLOBAL\\(\\w+\\*,0x00(891500|866e[c-f][0-9a-f]|866f0[0-8])\\)\\+index|0x008943a0u?)$",
   "sample": [
    "0x00402db6",
-   "0x00405e6e",
-   "0x00405efa",
-   "0x004094e3",
-   "0x0040aec5",
-   "0x0040b060",
-   "0x0040c204",
-   "0x0040c6b6"
+   "0x00402fcd",
+   "0x00403b19",
+   "0x00403b3f",
+   "0x00405ad0",
+   "0x00405e19",
+   "0x00405e45",
+   "0x00405e6e"
   ],
   "size": "0x160",
-  "struct_re": "Segment|Sector"
+  "struct_re": "Segment|Sector|Unknown_008943a0"
  }
 }
