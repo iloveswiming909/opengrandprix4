@@ -36,20 +36,20 @@
   "struct_re": "Unknown_0066fef0|_Car$"
  },
  "TrackSector": {
-  "beyond": 4,
+  "beyond": 6,
   "conflicts": {
    "multi-field": 3,
-   "narrower": 37
+   "narrower": 41
   },
   "fields": {
-   "confirmed": 35,
-   "declared": 6,
-   "pad": 107,
-   "partial": 3,
-   "probable": 12,
-   "provisional": 32
+   "confirmed": 47,
+   "declared": 7,
+   "pad": 97,
+   "partial": 2,
+   "probable": 13,
+   "provisional": 29
   },
-  "functions": 69,
+  "functions": 92,
   "groups": [
    "g:0x00866ec0",
    "g:0x00866ecc",
@@ -61,21 +61,23 @@
    "g:0x00866f04",
    "g:0x00866f08",
    "name:R1:seg",
-   "name:R1:segment"
+   "name:R1:segment",
+   "g:0x008943a0",
+   "g:0x00891500"
   ],
   "header": "include/gp4/types/proposed/TrackSector.h",
-  "origin_re": "^GP4_FIELD\\((uint8_t\\*|uint32_t),(car|rec|record),0x(1c|1b8)\\)",
+  "origin_re": "^GP4_FIELD\\((uint8_t\\*|uint32_t),(car|rec|record),0x(1c|1b8)\\)|^(multi\\|)?(\\(\\w+\\*\\)0x008943a0u?\\+index|GP4_GLOBAL\\(\\w+\\*,0x00(891500|866e[c-f][0-9a-f]|866f0[0-8])\\)\\+index|0x008943a0u?)$",
   "sample": [
    "0x00402db6",
    "0x00405e6e",
    "0x00405efa",
    "0x004094e3",
+   "0x0040ad7c",
+   "0x0040adc2",
    "0x0040aec5",
-   "0x0040b060",
-   "0x0040c204",
-   "0x0040c6b6"
+   "0x0040b060"
   ],
   "size": "0x160",
-  "struct_re": "Segment|Sector"
+  "struct_re": "Segment|Sector|Unknown_008943a0"
  }
 }

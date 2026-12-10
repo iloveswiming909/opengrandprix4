@@ -142,51 +142,63 @@ DISP = re.compile(r"GP4_(?:GLOBAL|ARRAY)\([^()]*\)\)*\s*([+-])\s*(0x[0-9a-fA-F]+
 def load_evidence(groups: set[str], struct_re: re.Pattern | None, origin_re: re.Pattern | None = None,
                   stride: int | None = None, exclude: set[str] = frozenset(), traced_kind: str | None = None):
     acc, decl = [], []
-    traced = load_traced()
     # session 10: --traced-kind car also takes rows of any base name whose register the tracer
-    # traces as that kind (R1 `record`/`rec`/`body`...); untraced rows of those names never count
+    # traces as that kind (R1 `record`/`rec`/`body`...); untraced rows of those names never count.
+    # Session 23: with --traced-kind, a register base is traced only when it is traced as that kind (the
+    # trace files now ask every R1 member base as a car and as a sector, owner answer 2026-12-10 (13.2))
     traced_k = load_traced(traced_kind) if traced_kind else set()
+    traced = traced_k if traced_kind else load_traced()
     with open(fu.OUT, newline="") as fh:
-        for r in csv.DictReader(fh, delimiter="\t"):
-            if r.get("note") == "beyond size":  # constant index past the known size: maybe the next object
+        rows = list(csv.DictReader(fh, delimiter="\t"))
+    # session 23 (owner answer 2026-12-10 (13.1), cluster #7): `<base>+1` is the next record of a per-file
+    # struct pointer whose own origin matches --origin-re in the same function (0x0050ba49: `rec+1` after
+    # `rec = (Rec_0050ba49*)0x008943a0 + index`); it has the same origin, one record on
+    next_of = set()
+    if origin_re:
+        for r in rows:
+            if r["rw"] != "decl" and r.get("kind") == "member" and origin_re.search(r["base_origin"]):
+                next_of.add((r["addr"], r["struct"], f"{r['base']}+1"))
+    for r in rows:
+        if r.get("note") == "beyond size":  # constant index past the known size: maybe the next object
+            continue
+        if r["rw"] == "decl":
+            if struct_re and struct_re.search(r["struct"]) and r["offset"] != "?":
+                decl.append(r)
+            continue
+        if r["base"] in ("GLOBAL", "ARRAY"):
+            continue
+        if r["addr"] in exclude:
+            continue
+        by_origin = bool(origin_re and (origin_re.search(r["base_origin"])
+                                        or (r["addr"], r["struct"], r["base_origin"]) in next_of))
+        # a use of a member of a per-file struct that describes this type (kind "member")
+        by_struct = bool(r.get("kind") == "member" and struct_re and struct_re.search(r["struct"])
+                         and r["offset"] != "?")
+        mk = REG.search(r["base_origin"])
+        by_trace = bool(traced_k and not fu.group_key(r).startswith("g:") and mk
+                        and (r["addr"], mk.group(1)) in traced_k)
+        if fu.group_key(r) in groups or by_origin or by_struct or by_trace:
+            m = REG.search(r["base_origin"])
+            r["traced"] = (fu.group_key(r).startswith("g:") or by_origin
+                           or bool(m and (r["addr"], m.group(1)) in traced))
+            try:
+                r["o"] = int(r["offset"], 16)
+            except ValueError:
                 continue
-            if r["rw"] == "decl":
-                if struct_re and struct_re.search(r["struct"]) and r["offset"] != "?":
-                    decl.append(r)
-                continue
-            if r["base"] in ("GLOBAL", "ARRAY"):
-                continue
-            if r["addr"] in exclude:
-                continue
-            by_origin = bool(origin_re and origin_re.search(r["base_origin"]))
-            # a use of a member of a per-file struct that describes this type (kind "member")
-            by_struct = bool(r.get("kind") == "member" and struct_re and struct_re.search(r["struct"])
-                             and r["offset"] != "?")
-            mk = REG.search(r["base_origin"])
-            by_trace = bool(traced_k and not fu.group_key(r).startswith("g:") and mk
-                            and (r["addr"], mk.group(1)) in traced_k)
-            if fu.group_key(r) in groups or by_origin or by_struct or by_trace:
-                m = REG.search(r["base_origin"])
-                r["traced"] = (fu.group_key(r).startswith("g:") or by_origin
-                               or bool(m and (r["addr"], m.group(1)) in traced))
-                try:
-                    r["o"] = int(r["offset"], 16)
-                except ValueError:
-                    continue
-                # base = global +/- K: the field offset is off +/- K; rows of record-array groups
-                # (g:...) are folded modulo the record stride (neighbouring records).
-                m = DISP.search(r["base_origin"])
-                if m:
-                    r["o"] += int(m.group(2), 0) * (1 if m.group(1) == "+" else -1)
-                if stride and fu.group_key(r).startswith("g:"):
-                    r["o"] %= stride
-                r["w"] = ctype_size(r["ctype"])
-                am = re.fullmatch(r"(.+?)\[(.+)\]", r["ctype"])
-                if am and ctype_size(am.group(1)) and fu.eval_int(am.group(2)):
-                    # a per-file array member (kind "member"): its whole extent, used as one unit
-                    r["w"] = ctype_size(am.group(1)) * fu.eval_int(am.group(2))
-                    r["whole"] = True
-                acc.append(r)
+            # base = global +/- K: the field offset is off +/- K; rows of record-array groups
+            # (g:...) are folded modulo the record stride (neighbouring records).
+            m = DISP.search(r["base_origin"])
+            if m:
+                r["o"] += int(m.group(2), 0) * (1 if m.group(1) == "+" else -1)
+            if stride and fu.group_key(r).startswith("g:"):
+                r["o"] %= stride
+            r["w"] = ctype_size(r["ctype"])
+            am = re.fullmatch(r"(.+?)\[(.+)\]", r["ctype"])
+            if am and ctype_size(am.group(1)) and fu.eval_int(am.group(2)):
+                # a per-file array member (kind "member"): its whole extent, used as one unit
+                r["w"] = ctype_size(am.group(1)) * fu.eval_int(am.group(2))
+                r["whole"] = True
+            acc.append(r)
     return acc, decl
 
 

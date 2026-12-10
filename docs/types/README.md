@@ -97,7 +97,7 @@ generated table per type, plus hand-checked notes ("Settled by the owner" and "S
 | Tool | Output |
 |---|---|
 | `tools/laptop_field_usage.py --groups` | `build/types/field-usage.tsv` (gitignored; 38,901 rows over 6,208 accepted files) and the committed `field-usage-groups.tsv`; `docs/t3/vtables.json` (cached vtable scan) |
-| `tools/laptop_trace_bases.py` | `traced-bases.tsv`: for each register-passed `car`/`seg`/`segment` base, the caller chain that loads it from a traced origin, or where the walk stopped (CarDynamicData: 85 of 119 traced; sectors: 8 of 19). It reads GP4.exe and the frozen ledger copy (call edges, extents) read-only. |
+| `tools/laptop_trace_bases.py` | `traced-bases.tsv` (session 23: every R1 per-file member base too, as a car and as a sector; the ring 0x008943a0 and the pointer 0x00891500 are sector origins): for each register-passed `car`/`seg`/`segment` base, the caller chain that loads it from a traced origin, or where the walk stopped (CarDynamicData: 85 of 119 traced; sectors: 8 of 19). It reads GP4.exe and the frozen ledger copy (call edges, extents) read-only. |
 | `tools/laptop_gen_gp4pp_type.py` | a header from a GP4PP struct plus the evidence; rewrites its own section of `conflicts.md` and `summary.json` |
 | `tools/laptop_check_layout.py` | offset, pad, assert and status check for every proposed header |
 | `tools/laptop_class_status.py` | re-derives the status words of the hand-written R5 class headers from `build/types/classes/*.json` (rerun `laptop_class_scan.py` first) |
@@ -115,9 +115,10 @@ Regenerate (the commands used for the current headers; the first one rebuilds th
       --group g:0x00866ec0 --group g:0x00866ecc --group g:0x00866ed0 --group g:0x00866ed4 \
       --group g:0x00866ef0 --group g:0x00866ef8 --group g:0x00866f00 --group g:0x00866f04 \
       --group g:0x00866f08 --group name:R1:seg --group name:R1:segment \
-      --origin-re '^GP4_FIELD\((uint8_t\*|uint32_t),(car|rec|record),0x(1c|1b8)\)' \
-      --struct-re 'Segment|Sector' \
-      --stride-evidence 'accepted code steps records by 0x160 (e.g. GP4_GLOBAL(uint32_t,0x00866ef8)-0x160)'
+      --group g:0x008943a0 --group g:0x00891500 --traced-kind sector \
+      --origin-re "$(python -c 'import sys;sys.path.insert(0,"tools");import laptop_adoption as a;print(a.TRACK_ORIGIN)')" \
+      --struct-re 'Segment|Sector|Unknown_008943a0' \
+      --stride-evidence 'accepted code steps records by 0x160 (e.g. GP4_GLOBAL(uint32_t,0x00866ef8)-0x160); 0x00554531 bounds the ring 0x008943a0..0x00922060 (1,650 records)'
     python tools/laptop_class_status.py   # after laptop_class_scan.py for each class
     python tools/laptop_rec300.py            # session 15: rec300 trace + evidence (~100 s)
     python tools/laptop_rec300.py --header   # Rec300_006380d8.h
@@ -1056,6 +1057,50 @@ Smit's work with contributions by Paulo Blanco.
     is never used, though four other bits are.
 - Neither `CarDynamicData.h` nor `TrackSector.h` changes: their fields keep their integer types. Typing them with
   these enums is for the desktop's adoption.
+
+## Owner answers of 2026-12-10 (13) (session 23)
+
+- **(1) Sector-traced bases count for TrackSector**, in its evidence and its adoption list, as car-traced bases do
+  for CarDynamicData. The segment ring is a global origin, like 0x006380d8.
+  - **The ring's extent.** 0x00554531 asserts `edi < 0x922060` right after `sub edi, 0x160` (`int3` otherwise), and
+    0x0055453a then stores edi into the sector pointer 0x00866ecc. So the ring is 0x160-byte records from 0x008943a0
+    to 0x00922060: 1,650 records of `sizeof(TrackSector)`.
+  - **0x00891500 is a sector pointer.** Cluster #7's 0x0050bbe1 reads the ring through it, so it had to come in
+    for the cluster. 0x0055458e stores `[0x866ecc] + 0x420` (three records on) into it, its only direct store.
+    0x00891504 has no direct store, so it stays out.
+  - **Tracer** (`tools/laptop_trace_bases.py`): `mov/lea/add reg` from the ring is a sector origin;
+    `add/sub reg, k*0x160` steps it; `mov reg,[0x00891500]` joins the sector pointers.
+  - **Generator and adoption** (`TRACK_ORIGIN` in `tools/laptop_adoption.py`, the README command above):
+    - TrackSector now uses `--traced-kind sector`.
+    - The groups `g:0x008943a0` and `g:0x00891500` are added.
+    - New origins: the ring as a constant base (`0x008943a0u`, `(Rec*)0x008943a0+index`) and a sector pointer plus
+      an index (`GP4_GLOBAL(Rec*,0x00891500)+index`, the 0x00866ec0..0x00866f08 pointers).
+    - `<base>+1` next to such a base in the same function is the next record (0x0050ba49..0x0050bd93 `rec+1`).
+    - The struct pattern also takes `Unknown_008943a0`, the workers' name for the ring's record. Its untraced
+      uses are only probable.
+  - **With `--traced-kind`, a register base counts only when it is traced as that kind.** Before this, any traced
+    kind counted. CarDynamicData is unchanged by this.
+  - **The offsets agree with the header.** There are no new straddles. The two new beyond-size rows are
+    0x00427579's two-record `Pair`: +0x1c0/+0x1c2 are the next record's `widthLeft`/`widthRight`.
+  - **0x0040cee7** (cluster #10): `body` (edi) was already traced as a sector. Its +0xec, +0xf0 and +0xf8 now
+    confirm `absoluteAngleA`, `absolutePosX` and `absolutePosY`.
+  - **Cluster #7:**
+    - 0x0050ba49 reads the ring.
+    - 0x0050bbe1 reads it through [0x00891500], and 0x0050bd93 through [0x00866ed0].
+    - 0x0051f2e9's `lane` (edi) now traces to `add edi, 0x8943a0` at 0x0040bff5.
+    - 0x00553a5e (cluster #10) traces to `mov edi, 0x8943a0` at 0x00555904.
+
+| TrackSector (answer 13.1 only, names-only trace) | confirmed | probable | partial | declared | provisional | pad | functions | adoption files |
+|---|---|---|---|---|---|---|---|---|
+| before (session 22) | 35 | 12 | 3 | 6 | 32 | 107 | 69 | 35 |
+| after | 47 | 13 | 2 | 7 | 29 | 97 | 92 | 51 |
+
+  The 16 new adoption files are 0x0040c680, 0x0040c69b, 0x0040cee7, 0x0040d9e6, 0x00427579, 0x0043d5d8,
+  0x0043f987, 0x0043fd0f, 0x00441c92, 0x0050ba49, 0x0050bbe1, 0x0050bd93, 0x0050ffe3, 0x0051f2e9, 0x00553a5e and
+  0x005593ef. New fields: `unk_02a`, `unk_073`, `unk_088`, `unk_08a`, `unk_09c` and `unk_0a9` (GP4PP
+  placeholders that accepted code reads with their width). `absoluteAngleA` and `flags_0x09F` go from
+  provisional to confirmed, `nr` from probable to confirmed, and `pitFlags` from partial to confirmed (as a
+  word, by cluster #7).
 
 ## Not done yet
 

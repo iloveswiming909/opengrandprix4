@@ -140,19 +140,19 @@ Counts: **9 fields widened** (CarDynamicData 8, TrackSector 1), **5 multi-field 
 <!-- BEGIN TrackSector (generated) -->
 ## TrackSector: accepted code vs GP4PP widths
 
-40 accesses: multi-field 3, narrower 37; 4 accesses beyond 0x160 on the same bases (other objects or a larger record).
+44 accesses: multi-field 3, narrower 41; 6 accesses beyond 0x160 on the same bases (other objects or a larger record).
 
 | kind | GP4PP field | accepted access | functions |
 |---|---|---|---|
 | multi-field | 0x000 uint16_t angleZ (2 B) | uint32_t @0x0 | 0x00431ffb (r) |
 | multi-field | 0x004 uint16_t posX (2 B) | uint32_t @0x4 | 0x00431ffb (r) |
 | narrower | 0x01a uint16_t nr (2 B) | uint8_t @0x1b | 0x0043552d (r) |
-| narrower | 0x02c uint32_t flagsTexture (4 B) | uint8_t @0x2c | 0x00402db6 (r) |
+| narrower | 0x02c uint32_t flagsTexture (4 B) | uint8_t @0x2c | 0x00402db6 (r), 0x005593ef (r) |
 | narrower | 0x02c uint32_t flagsTexture (4 B) | uint16_t @0x2c | 0x00559b91 (a) |
 | narrower | 0x034 uint32_t flags34 (4 B) | uint8_t @0x34 | 0x00441e25 (rw), 0x0055aae1 (rw) |
 | narrower | 0x038 uint32_t flags38 (4 B) | uint8_t @0x38 | 0x00441e25 (rw) |
-| narrower | 0x048 uint16_t pitFlags (2 B) | uint8_t @0x48 | 0x00405e6e (r), 0x004136b1 (r), 0x00414cc2 (r), 0x00441e25 (rw) +4 |
+| narrower | 0x048 uint16_t pitFlags (2 B) | uint8_t @0x48 | 0x00405e6e (r), 0x0040adc2 (rw), 0x004136b1 (r), 0x00414cc2 (r) +5 |
 | narrower | 0x0a6 uint16_t field_0x0A6 (2 B) | uint8_t @0xa6 | 0x00559591 (rw) |
 
-Beyond the record: 0x160 x1, 0x162 x3
+Beyond the record: 0x160 x1, 0x162 x3, 0x1c0 x1, 0x1c2 x1
 <!-- END TrackSector (generated) -->

@@ -1,20 +1,20 @@
 {
- "files": 35,
- "files_without_struct": 24,
- "accesses": 84,
- "files_raw": 22,
- "accesses_raw": 50,
- "files_member": 13,
- "accesses_member": 34,
- "offsets": 39,
+ "files": 51,
+ "files_without_struct": 39,
+ "accesses": 137,
+ "files_raw": 31,
+ "accesses_raw": 64,
+ "files_member": 20,
+ "accesses_member": 73,
+ "offsets": 50,
  "offsets_without_field": 0,
  "offsets_without_field_list": [],
- "header_fields_used": 39,
- "header_fields": 88,
- "files_with_mismatch": 9,
+ "header_fields_used": 50,
+ "header_fields": 98,
+ "files_with_mismatch": 10,
  "mismatches": {
   "multi-field": 2,
-  "narrower": 12
+  "narrower": 13
  },
  "header": "include/gp4/types/proposed/TrackSector.h"
 }

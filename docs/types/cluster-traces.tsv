@@ -8,11 +8,11 @@ func	struct	base	reg	kind	status	evidence
 0x004038ec	Unknown_004038ec_Owner	owner	edi	car	untraced	stopped at 0x0042aad2 mov edi, dword ptr [esi + 0x1c]
 0x004038ec	Unknown_004038ec_Owner	owner	edi	sector	untraced	stopped at 0x00430f3b call 0x430c8e
 0x00406303	Unknown_00406303	next	ebx	car	untraced	stopped at 0x00406b38 add ebx, 0x160
-0x00406303	Unknown_00406303	next	ebx	sector	untraced	stopped at 0x00406b38 add ebx, 0x160
+0x00406303	Unknown_00406303	next	ebx	sector	untraced	stopped at 0x00406b32 add eax, esi
 0x00406303	Unknown_00406303	self	edi	car	untraced	stopped at 0x00406b32 add eax, esi
 0x00406303	Unknown_00406303	self	edi	sector	untraced	stopped at 0x00406b32 add eax, esi
 0x0040cee7	Unknown_0040cee7	body	edi	car	untraced	stopped at 0x0040d4f2 add esi, 0x2c0
-0x0040cee7	Unknown_0040cee7	body	edi	sector	traced	0x0040cf40@0x0040cf4c: entry of 0x0040cf40 <- 0x0040d17c@0x0040d18b: entry of 0x0040d17c <- 0x0040d389@0x0040d41f: entry of 0x0040d389 <- 0x0040d4c4@0x0040d599: 0x0040d4cc mov edi, dword ptr [0x866f00] (sector pointer)
+0x0040cee7	Unknown_0040cee7	body	edi	sector	traced	0x0040cf40@0x0040cf4c: entry of 0x0040cf40 <- 0x0040d01b@0x0040d01e: 0x0040d01c mov edi, esi <- entry of 0x0040d01b <- 0x0040d106@0x0040d145: entry of 0x0040d106 <- 0x0040d4c4@0x0040d504: 0x0040d4ec mov esi, dword ptr [0x891500] (sector pointer)
 0x004105c7	Unknown_004105c7	record	esi	car	traced	0x00410a1c@0x00410a35: entry of 0x00410a1c <- 0x00410a65@0x00410aa6: entry of 0x00410a65 <- 0x00408c3e@0x00408c92: entry of 0x00408c3e <- 0x00408d6d@0x00408db2: 0x00408d7d mov esi, 0x66fef0 (car array)
 0x004105c7	Unknown_004105c7	record	esi	sector	untraced	stopped at 0x00408d7d mov esi, 0x66fef0
 0x0041073d	Unknown_0041073d	body	esi	car	traced	0x004198c7@0x004199a0: entry of 0x004198c7 <- 0x00418138@0x004186da: entry of 0x00418138 <- 0x00435b61@0x00435dd8: entry of 0x00435b61 <- 0x004362cd@0x0043635c: 0x00436349 add esi, 0x66fef0 (car array)
@@ -66,9 +66,9 @@ func	struct	base	reg	kind	status	evidence
 0x004f4120	Unknown_004f4120	self	ecx	car	untraced	stopped at 0x004e7322 mov ecx, dword ptr [0xa539bc]
 0x004f4120	Unknown_004f4120	self	ecx	sector	untraced	stopped at 0x004e7322 mov ecx, dword ptr [0xa539bc]
 0x0051f2e9	Unknown_Lane	lane	edi	car	untraced	stopped at 0x0040bff5 add edi, 0x8943a0
-0x0051f2e9	Unknown_Lane	lane	edi	sector	untraced	stopped at 0x0040bff5 add edi, 0x8943a0
+0x0051f2e9	Unknown_Lane	lane	edi	sector	traced	0x0040bfcf@0x0040c059: 0x0040bff5 add edi, 0x8943a0 (segment ring)
 0x00553a5e	Unknown_00553a5e	body	edi	car	untraced	stopped at 0x00555904 mov edi, 0x8943a0
-0x00553a5e	Unknown_00553a5e	body	edi	sector	untraced	stopped at 0x00555904 mov edi, 0x8943a0
+0x00553a5e	Unknown_00553a5e	body	edi	sector	traced	0x00553ab7@0x00553ac3: entry of 0x00553ab7 <- 0x00555474@0x00555474: entry of 0x00555474 <- 0x005558c6@0x005558df: entry of 0x005558c6 <- 0x00555903@0x00555909: 0x00555904 mov edi, 0x8943a0 (segment ring)
 0x005b1d00	Object_005b1d00	self	ecx	car	untraced	stopped at 0x005a80e2 call 0x446a40
 0x005b1d00	Object_005b1d00	self	ecx	sector	untraced	stopped at 0x005a80e2 call 0x446a40
 0x005b1e60	Unknown_005b1e60	self	ecx	car	untraced	stopped at 0x005a920f mov ecx, dword ptr [esi + eax]

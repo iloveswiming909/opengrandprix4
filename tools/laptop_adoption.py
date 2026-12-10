@@ -55,6 +55,12 @@ sys.path.insert(0, str(ROOT / "tools"))
 import laptop_gen_gp4pp_type as gen  # noqa: E402
 
 # the evidence arguments of the README's regenerate commands
+# TrackSector origins (session 23, owner answer 2026-12-10 (13.1)): car+0x1c / +0x1b8, the segment ring
+# 0x008943a0 as a constant base (`0x008943a0u`, `(Rec*)0x008943a0+index`) and a sector pointer + index
+# (`GP4_GLOBAL(Rec*,0x00891500)+index`, the 0x00866ec0..0x00866f08 pointers)
+TRACK_ORIGIN = (r"^GP4_FIELD\((uint8_t\*|uint32_t),(car|rec|record),0x(1c|1b8)\)"
+                r"|^(multi\|)?(\(\w+\*\)0x008943a0u?\+index|GP4_GLOBAL\(\w+\*,0x00(891500|866e[c-f][0-9a-f]|866f0[0-8])\)\+index"
+                r"|0x008943a0u?)$")
 CONFIG = {
     "CarDynamicData": dict(
         groups={"g:0x0066fef0", "name:R1:car", "name:R3:car", "g:0x00679d30"},
@@ -62,10 +68,10 @@ CONFIG = {
     "TrackSector": dict(
         groups={"g:0x00866ec0", "g:0x00866ecc", "g:0x00866ed0", "g:0x00866ed4", "g:0x00866ef0",
                 "g:0x00866ef8", "g:0x00866f00", "g:0x00866f04", "g:0x00866f08", "name:R1:seg",
-                "name:R1:segment"},
-        struct_re=r"Segment|Sector",
-        origin_re=r"^GP4_FIELD\((uint8_t\*|uint32_t),(car|rec|record),0x(1c|1b8)\)", stride=0x160,
-        traced_kind=None),
+                "name:R1:segment", "g:0x008943a0", "g:0x00891500"},
+        struct_re=r"Segment|Sector|Unknown_008943a0",
+        origin_re=TRACK_ORIGIN, stride=0x160,
+        traced_kind="sector"),  # session 23, owner answer 2026-12-10 (13.1): sector-traced bases count
     # session 15: the 0x300-byte elements of the array at 0x006380d8 (tools/laptop_rec300.py). Register
     # bases come from its own trace file; per-file struct pointers that the source binds only to the array
     # count as tied (laptop_rec300.alias_tie: proved from the source since session 16, no hand list).
