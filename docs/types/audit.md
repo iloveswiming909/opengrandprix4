@@ -23,10 +23,10 @@ Files using each construct (occurrences in brackets), by region and track.
 
 ## 2. Per-file structs and ties
 
-1,739 per-file structs with declared fields, in 1,427 files. Tied to a
-proposed header: 184 by class, 53 by a traced base. Counted separately, not ties:
+1,755 per-file structs with declared fields, in 1,441 files. Tied to a
+proposed header: 238 by class, 53 by a traced base. Counted separately, not ties:
 26 match a header by layout only (possible adopters; owner ruling 2026-12-09 (2): layout-only
-ties stay out of the evidence). 1,476 match nothing. 139 scanned methods are vtable slots
+ties stay out of the evidence). 1,438 match nothing. 277 scanned methods are vtable slots
 shared with vtables outside their class family (generic stubs) and give no class tie.
 
 | header | tied structs (class / traced) | layout only (possible adopters) |
@@ -35,9 +35,15 @@ shared with vtables outside their class family (generic stubs) and give no class
 | CarDynamicData | 50 (0 / 50) | 26 |
 | V0x005fa3e8 | 11 (11 / 0) | 0 |
 | V0x005fa4d0 | 11 (11 / 0) | 0 |
+| V0x005fa9d4 | 9 (9 / 0) | 0 |
+| V0x005faacc | 9 (9 / 0) | 0 |
 | V0x005fa62c | 7 (7 / 0) | 0 |
+| V0x005fa8cc | 7 (7 / 0) | 0 |
+| V0x005fa138 | 6 (6 / 0) | 0 |
 | ResourceCache | 5 (5 / 0) | 0 |
 | V0x005fa5b8 | 5 (5 / 0) | 0 |
+| V0x005fa850 | 5 (5 / 0) | 0 |
+| V0x005faa50 | 5 (5 / 0) | 0 |
 | V0x005fa544 | 4 (4 / 0) | 0 |
 | TrackSector | 3 (0 / 3) | 0 |
 | CGP4AdvancedCarShader | 3 (3 / 0) | 0 |
@@ -45,8 +51,11 @@ shared with vtables outside their class family (generic stubs) and give no class
 | CGP4CarShadowShader | 3 (3 / 0) | 0 |
 | CGP4Shader | 3 (3 / 0) | 0 |
 | SlotTable | 3 (3 / 0) | 0 |
+| V0x005fa228 | 3 (3 / 0) | 0 |
 | V0x005fa374 | 3 (3 / 0) | 0 |
 | V0x005fa45c | 3 (3 / 0) | 0 |
+| V0x005fa6b0 | 3 (3 / 0) | 0 |
+| V0x005fa958 | 3 (3 / 0) | 0 |
 | CGP4CockpitShader | 2 (2 / 0) | 0 |
 | CGP4HeatShader | 2 (2 / 0) | 0 |
 | CGP4LightMapShader | 2 (2 / 0) | 0 |
@@ -65,11 +74,13 @@ shared with vtables outside their class family (generic stubs) and give no class
 | VoiceSlotTable | 2 (2 / 0) | 0 |
 | FontManager | 2 (2 / 0) | 0 |
 | V0x005fa2f8 | 2 (2 / 0) | 0 |
+| V0x005fa754 | 2 (2 / 0) | 0 |
+| V0x005fa7d4 | 2 (2 / 0) | 0 |
 
 ## 3. Clusters
 
-1,404 clusters: 184 with a proposed header, 43 with no shared type yet
-and two or more files, 1,177 single-file structs with no match. Full list:
+1,424 clusters: 238 with a proposed header, 40 with no shared type yet
+and two or more files, 1,146 single-file structs with no match. Full list:
 `build/types/audit-clusters.tsv` (regenerated, not committed).
 
 ### Clusters a proposed header would replace
@@ -82,43 +93,43 @@ the header (the evidence). Possible adopters: structs in the cluster matching a 
 | 121 | 34 (R1:34) | 122 | CarDynamicData | traced:34 | CarDynamicData:10 | R1:84, R2:13, R3:5, R5:19 | 0x0040304d, 0x004035c3, 0x004037a9 |
 | 79 | 2 (R5:2) | 85 | V0x005fa5b8 | class:2 | - | R1:14, R2:13, R3:14, R5:38 | 0x00401f8e, 0x00402051, 0x00402081 |
 | 12 | 11 (R5:11) | 12 | CAAudioDriverDX8EAX | class:11 | - | R5:12 | 0x005adde0, 0x005ade50, 0x005adec0 |
+| 9 | 1 (R5:1) | 9 | V0x005faacc | class:1 | - | R1:3, R2:3, R3:2, R5:1 | 0x0041f805, 0x004200a7, 0x00433d52 |
 | 8 | 1 (R5:1) | 8 | SlotTable | class:1 | - | R5:8 | 0x005a7ab0, 0x005a7b60, 0x005a7bc0 |
 | 3 | 1 (R1:1) | 3 | CarDynamicData | traced:1 | CarDynamicData:1 | R1:3 | 0x00427396, 0x00429c7f, 0x0042b318 |
 | 3 | 3 (R5:3) | 3 | CAAudioDriverDX8EAX | class:3 | - | R5:3 | 0x005b3b20, 0x005b3b80, 0x005b3be0 |
+| 3 | 1 (R5:1) | 3 | V0x005faa50 | class:1 | - | R5:3 | 0x005d8500, 0x005d86b0, 0x005d8a70 |
 | 2 | 2 (R1:2) | 2 | CarDynamicData | traced:2 | - | R1:2 | 0x004142bb, 0x00416487 |
+| 2 | 1 (R5:1) | 2 | V0x005fa138 | class:1 | - | R1:1, R5:1 | 0x00416bbb, 0x005be880 |
 | 2 | 1 (R1:1) | 2 | CarDynamicData | traced:1 | - | R1:2 | 0x004178e0, 0x00432933 |
 | 2 | 2 (R5:2) | 2 | CAAudioDriverDX8EAX | class:2 | - | R5:2 | 0x005a8360, 0x005b4090 |
 | 2 | 2 (R5:2) | 2 | CAAudioDriverDX8EAX | class:2 | - | R5:2 | 0x005a9370, 0x005a93c0 |
 | 2 | 2 (R5:2) | 2 | CAAudioDriverDX8EAX | class:2 | - | R5:2 | 0x005ad7b0, 0x005ad830 |
 | 2 | 2 (R5:2) | 2 | V0x005fa374 | class:2 | - | R5:2 | 0x005cad60, 0x005cadd0 |
-| 2 | 2 (R5:2) | 2 | V0x005fa3e8 | class:2 | - | R5:2 | 0x005cae50, 0x005caec0 |
-| 2 | 2 (R5:2) | 2 | V0x005fa544 | class:2 | - | R5:2 | 0x005cb440, 0x005cb870 |
-| 1 | 1 (R1:1) | 1 | TrackSector | traced:1 | - | R1:1 | 0x00402db6 |
 
 ### Top 20 clusters with no shared type (candidates for the next headers)
 
 | # | files | structs | role names | possible adopters | regions | common fields | span | member uses | sample | common layout (offset:width) |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | 18 | 20 | -,Unknown_Rec20,Unknown_MenuItem | - | R1:7, R2:1, R3:10 | 4 | 0x52 | 117 | 0x0040435d, 0x00405e19, 0x0040e643 | +0x0:4 +0x4:2 +0x6:2 +0x8:2 |
-| 2 | 13 | 13 | -,Target | - | R1:3, R2:3, R3:2, R5:5 | 0 | 0x2c8 | 119 | 0x0041f805, 0x004200a7, 0x00433d52 |  |
-| 3 | 8 | 8 | -,Entry_004f2d70 | - | R1:6, R2:2 | 3 | 0x258 | 37 | 0x0041ccd0, 0x0041e156, 0x0041f1de | +0x4c:4 +0x50:4 +0x54:4 |
-| 4 | 7 | 7 | - | - | R5:7 | 3 | 0xa2 | 11 | 0x005aada0, 0x005aaef0, 0x005aafc0 | +0x1c:4 +0x54:2 +0x56:1 |
-| 5 | 4 | 4 | -,Record,esi | CarDynamicData:1 | R1:4 | 7 | 0x3ec | 59 | 0x004105c7, 0x0041073d, 0x00410841 | +0x2cc:16 +0x2dc:16 +0x2fc:16 +0x31c:16 +0x32c:16 +0x33c:16 +0x37c:16 |
-| 6 | 4 | 4 | Body,Pair | - | R1:4 | 5 | 0xe4 | 36 | 0x0042a533, 0x0042a6dc, 0x0042a792 | +0x9a:2 +0x9c:1 +0xcc:1 +0xd0:4 +0xe2:2 |
-| 7 | 4 | 4 | Esi,r | CarDynamicData:4 | R1:4 | 9 | 0x19c | 34 | 0x00431a5a, 0x00431b00, 0x00444f84 | +0x60:2 +0x70:1 +0x7c:1 +0x7f:1 +0x136:1 +0x198:1 +0x199:1 +0x19a:1 |
-| 8 | 4 | 4 | - | - | R2:4 | 3 | 0x658 | 14 | 0x004f3f90, 0x004f4070, 0x004f40c0 | +0x18:4 +0x650:4 +0x654:4 |
-| 9 | 4 | 4 | Rec_0050ba49,Rec_0050bbe1,Rec_0050bd93 | - | R2:3, R3:1 | 8 | 0x140 | 53 | 0x0050ba49, 0x0050bbe1, 0x0050bd93 | +0x48:2 +0x60:2 +0x62:2 +0x88:2 +0x8a:2 +0x9c:2 +0x138:2 +0x13e:2 |
-| 10 | 3 | 3 | UnknownBody_0040226b,UnknownBody_004022b5,Body | - | R1:3 | 6 | 0xd0 | 18 | 0x0040226b, 0x004022b5, 0x0041d795 | +0xa0:8 +0xa8:8 +0xb0:8 +0xb8:8 +0xc0:8 +0xc8:8 |
-| 11 | 3 | 3 | Owner,Pair | - | R1:3 | 4 | 0x1c4 | 12 | 0x004038a0, 0x004038ec, 0x00427579 | +0x60:2 +0x62:2 +0x1c0:2 +0x1c2:2 |
-| 12 | 3 | 3 | - | - | R1:2, R3:1 | 3 | 0x12c | 30 | 0x00406303, 0x0040cee7, 0x00553a5e | +0xec:4 +0xf0:4 +0xf8:4 |
-| 13 | 3 | 3 | - | CarDynamicData:1 | R1:3 | 7 | 0x269 | 41 | 0x0041c145, 0x0041c228, 0x0041c31e | +0x1c:4 +0x40:4 +0x48:4 +0x1a0:4 +0x258:4 +0x260:4 +0x264:4 |
-| 14 | 3 | 3 | -,Record | CarDynamicData:2 | R1:3 | 6 | 0x5e | 15 | 0x0041d22c, 0x0041d338, 0x00424fab | +0x0:4 +0x4:4 +0x8:4 +0x58:2 +0x5a:2 +0x5c:2 |
-| 15 | 3 | 3 | -,Object_005b1d00 | - | R5:3 | 7 | 0x40 | 34 | 0x005b1d00, 0x005b1e60, 0x005b5600 | +0x2a:2 +0x2c:4 +0x30:1 +0x31:1 +0x32:2 +0x34:4 +0x38:4 |
-| 16 | 3 | 3 | - | - | R5:3 | 5 | 0x158 | 17 | 0x005bde80, 0x005d4360, 0x005d8f60 | +0x64:4 +0x68:4 +0x84:4 +0x88:4 +0xe0:1 |
-| 17 | 2 | 2 | - | - | R1:2 | 3 | 0x64 | 6 | 0x00403665, 0x0043aed0 | +0x16:2 +0x60:2 +0x62:2 |
-| 18 | 2 | 2 | -,Link | - | R1:2 | 9 | 0x15c | 9 | 0x00406b0a, 0x0040d389 | +0x44:4 +0x7c:1 +0x7d:1 +0x104:4 +0x110:4 +0x154:2 +0x156:2 +0x158:2 |
-| 19 | 2 | 2 | - | CarDynamicData:2 | R1:2 | 6 | 0x284 | 12 | 0x00409754, 0x00409793 | +0x278:2 +0x27a:2 +0x27c:2 +0x27e:2 +0x280:2 +0x282:2 |
-| 20 | 2 | 2 | 18c0,- | - | R1:2 | 10 | 0xe4 | 17 | 0x0040cb38, 0x0041c838 | +0x6:2 +0x48:2 +0x60:2 +0x62:2 +0x74:2 +0x76:2 +0xd8:2 +0xda:2 |
+| 2 | 8 | 8 | -,Entry_004f2d70 | - | R1:6, R2:2 | 3 | 0x258 | 37 | 0x0041ccd0, 0x0041e156, 0x0041f1de | +0x4c:4 +0x50:4 +0x54:4 |
+| 3 | 7 | 7 | - | - | R5:7 | 3 | 0xa2 | 11 | 0x005aada0, 0x005aaef0, 0x005aafc0 | +0x1c:4 +0x54:2 +0x56:1 |
+| 4 | 4 | 4 | -,Record,esi | CarDynamicData:1 | R1:4 | 7 | 0x3ec | 59 | 0x004105c7, 0x0041073d, 0x00410841 | +0x2cc:16 +0x2dc:16 +0x2fc:16 +0x31c:16 +0x32c:16 +0x33c:16 +0x37c:16 |
+| 5 | 4 | 4 | Body,Pair | - | R1:4 | 5 | 0xe4 | 36 | 0x0042a533, 0x0042a6dc, 0x0042a792 | +0x9a:2 +0x9c:1 +0xcc:1 +0xd0:4 +0xe2:2 |
+| 6 | 4 | 4 | Esi,r | CarDynamicData:4 | R1:4 | 9 | 0x19c | 34 | 0x00431a5a, 0x00431b00, 0x00444f84 | +0x60:2 +0x70:1 +0x7c:1 +0x7f:1 +0x136:1 +0x198:1 +0x199:1 +0x19a:1 |
+| 7 | 4 | 4 | - | - | R2:4 | 3 | 0x658 | 14 | 0x004f3f90, 0x004f4070, 0x004f40c0 | +0x18:4 +0x650:4 +0x654:4 |
+| 8 | 4 | 4 | Rec_0050ba49,Rec_0050bbe1,Rec_0050bd93 | - | R2:3, R3:1 | 8 | 0x140 | 53 | 0x0050ba49, 0x0050bbe1, 0x0050bd93 | +0x48:2 +0x60:2 +0x62:2 +0x88:2 +0x8a:2 +0x9c:2 +0x138:2 +0x13e:2 |
+| 9 | 3 | 3 | UnknownBody_0040226b,UnknownBody_004022b5,Body | - | R1:3 | 6 | 0xd0 | 18 | 0x0040226b, 0x004022b5, 0x0041d795 | +0xa0:8 +0xa8:8 +0xb0:8 +0xb8:8 +0xc0:8 +0xc8:8 |
+| 10 | 3 | 3 | Owner,Pair | - | R1:3 | 4 | 0x1c4 | 12 | 0x004038a0, 0x004038ec, 0x00427579 | +0x60:2 +0x62:2 +0x1c0:2 +0x1c2:2 |
+| 11 | 3 | 3 | - | - | R1:2, R3:1 | 3 | 0x12c | 30 | 0x00406303, 0x0040cee7, 0x00553a5e | +0xec:4 +0xf0:4 +0xf8:4 |
+| 12 | 3 | 3 | - | CarDynamicData:1 | R1:3 | 7 | 0x269 | 41 | 0x0041c145, 0x0041c228, 0x0041c31e | +0x1c:4 +0x40:4 +0x48:4 +0x1a0:4 +0x258:4 +0x260:4 +0x264:4 |
+| 13 | 3 | 3 | -,Record | CarDynamicData:2 | R1:3 | 6 | 0x5e | 15 | 0x0041d22c, 0x0041d338, 0x00424fab | +0x0:4 +0x4:4 +0x8:4 +0x58:2 +0x5a:2 +0x5c:2 |
+| 14 | 3 | 3 | -,Object_005b1d00 | - | R5:3 | 7 | 0x40 | 34 | 0x005b1d00, 0x005b1e60, 0x005b5600 | +0x2a:2 +0x2c:4 +0x30:1 +0x31:1 +0x32:2 +0x34:4 +0x38:4 |
+| 15 | 2 | 2 | - | - | R1:2 | 3 | 0x64 | 6 | 0x00403665, 0x0043aed0 | +0x16:2 +0x60:2 +0x62:2 |
+| 16 | 2 | 2 | -,Link | - | R1:2 | 9 | 0x15c | 9 | 0x00406b0a, 0x0040d389 | +0x44:4 +0x7c:1 +0x7d:1 +0x104:4 +0x110:4 +0x154:2 +0x156:2 +0x158:2 |
+| 17 | 2 | 2 | - | CarDynamicData:2 | R1:2 | 6 | 0x284 | 12 | 0x00409754, 0x00409793 | +0x278:2 +0x27a:2 +0x27c:2 +0x27e:2 +0x280:2 +0x282:2 |
+| 18 | 2 | 2 | 18c0,- | - | R1:2 | 10 | 0xe4 | 17 | 0x0040cb38, 0x0041c838 | +0x6:2 +0x48:2 +0x60:2 +0x62:2 +0x74:2 +0x76:2 +0xd8:2 +0xda:2 |
+| 19 | 2 | 2 | UnknownCoefficients_00411e17,UnknownCoefficients_00411e3d | - | R1:2 | 6 | 0x30 | 10 | 0x00411e17, 0x00411e3d | +0x0:8 +0x8:8 +0x10:8 +0x18:8 +0x20:8 +0x28:8 |
+| 20 | 2 | 2 | Body,- | - | R1:2 | 6 | 0x2fc | 10 | 0x004132e5, 0x00420e1d | +0x162:1 +0x1b6:2 +0x2ec:4 +0x2f0:4 +0x2f4:4 +0x2f8:4 |
 
 Method: clusters join structs that share 3 or more (offset, width) fields, agree on at least
 half of the smaller layout and never declare one offset with two widths; (offset, width) keys shared by
@@ -129,3 +140,21 @@ and the tied counts as the evidence.
 
 **CarDynamicData cluster**: 121 files (upper bound; session 6 reported 172, which included
 R5 files), of which **34** are tied by a traced base or class (R1:34); cluster regions: R1:84, R2:13, R3:5, R5:19.
+
+## 4. Adoption lists (phase 6 work list)
+
+Accepted files that reach a proposed type only through raw `GP4_FIELD(<ctype>, <base>, <offset>)`
+on a traced base (`tools/laptop_adoption.py`; same evidence selection as the header generator,
+kind `field` only). Each row of the TSV maps every raw offset of one file to the header field it
+falls in (name, width, status), with any width mismatch. Phase 6 replaces those offsets with the
+header's members.
+
+| type | list | files (no per-file struct) | accesses | offsets | offsets with no header field | header fields used / named | files with a mismatch | mismatches |
+|---|---|---|---|---|---|---|---|---|
+| `CarDynamicData` | `adoption-CarDynamicData.tsv` | 315 (314) | 1231 | 278 | 0 | 250 / 324 | 75 | narrower 109, straddle 8 |
+| `TrackSector` | `adoption-TrackSector.tsv` | 23 (23) | 52 | 30 | 0 | 30 / 88 | 6 | narrower 8 |
+
+Mismatch kinds: *narrower* (an interior or narrower read of a wider field, e.g. the high word of a
+16.16 value: adopt through the field, then shift or cast), *multi-field* (a wide access the owner ruled
+multi-field: keep a cast or a union-free helper), *straddle* (not yet ruled), *pad* (the offset is
+padding in the header).

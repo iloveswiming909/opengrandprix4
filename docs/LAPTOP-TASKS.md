@@ -94,7 +94,7 @@ shared type from L1 would replace. This becomes the work list for the plan's pha
 not byte matching. Do not extend `docs/t3/` or `tools/t3/` for byte matching. `tools/t3/boundaries.py`
 and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
 
-## Status (laptop, updated 2026-12-09, session 10)
+## Status (laptop, updated 2026-12-10, session 11)
 
 - [x] **L0** done 2026-12-08, PR #15. The baseline is method (a), the backup
   `state/backups/gp4re.20261207-191516.split-baseline.sqlite`: the desktop copy, taken before
@@ -161,6 +161,11 @@ and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
   - **L1** (#42, `checkpoint/laptop-types-09`): the car tie. R1 role-named bases are traced: CarDynamicData is now 255/32/14/5/18 over 454 functions, and 379 files have traced car evidence (was 189).
   - **L1** (`checkpoint/laptop-types-10`): the 31-slot family is mapped (base 0x005fa6b0 plus 11 derived classes); only the base header `Class_005fa6b0.h` is written.
   - **Next:** the 11 derived 31-slot headers; behaviour names for the family once #41 is merged; then the audit's next clusters (step D, not started).
+- **Session 11** (`docs/laptop/SESSION-2026-12-10.md`):
+  - **L1** (#44, `checkpoint/laptop-types-11`): the straddle rule. 9 fields widened, 5 multi-field accesses, 1 misread fixed (a constant index into a per-file array), 0 open. CarDynamicData is now 263/32/6/5/18 and TrackSector 35/12/3/6/32.
+  - **Freshness** (#45, `checkpoint/laptop-fresh-02`): `applied.tsv` settles 236 addresses until `functions.tsv` exists. The 11 absorbs of re-included starts are dropped; rejections stay at 373.
+  - **L4** (#46, `checkpoint/laptop-audit-02`): adoption lists. CarDynamicData has 315 raw-`GP4_FIELD` files (1,231 accesses, 278 offsets, 0 unmapped) and TrackSector 23.
+  - **Next:** after #44 is merged, the eleven derived 31-slot headers and their names (step C, not started), then re-run `laptop_adoption.py`.
 
 ## Reporting
 

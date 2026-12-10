@@ -1,0 +1,16 @@
+{
+ "files": 315,
+ "files_without_struct": 314,
+ "accesses": 1231,
+ "offsets": 278,
+ "offsets_without_field": 0,
+ "offsets_without_field_list": [],
+ "header_fields_used": 250,
+ "header_fields": 324,
+ "files_with_mismatch": 75,
+ "mismatches": {
+  "narrower": 109,
+  "straddle": 8
+ },
+ "header": "include/gp4/types/proposed/CarDynamicData.h"
+}
