@@ -117,6 +117,7 @@ VARIDX_INIT: set[str] = set()
 # nested struct -> (parent class struct, parent field offset its base is loaded from)
 NESTED = {
     "FontNode": ("FontManager", 0x000),          # FontManager.fonts, the list head
+    "FontListEntry": ("FontManager", 0x008),     # FontManager.entries (owner answer 2026-12-10 (5))
     "ResourceRecord": ("ResourceCache", 0x210),  # ResourceCache.records, 1-based array
 }
 SIZES = {"int8_t": 1, "uint8_t": 1, "char": 1, "bool": 1, "int16_t": 2, "uint16_t": 2, "wchar_t": 2,

@@ -61,6 +61,13 @@ CONFIG = {
         struct_re=r"Segment|Sector",
         origin_re=r"^GP4_FIELD\((uint8_t\*|uint32_t),(car|rec|record),0x(1c|1b8)\)", stride=0x160,
         traced_kind=None),
+    # session 15: the 0x300-byte elements of the array at 0x006380d8 (tools/laptop_rec300.py). Register
+    # bases come from its own trace file; per-file struct pointers bound only to the array in the same
+    # function (laptop_rec300.ALIASES, hand-checked) count as tied.
+    "Rec300_006380d8": dict(
+        groups={"g:0x006380d8"}, struct_re=r"Unknown_006380d8|_Wheel$", origin_re=None, stride=0x300,
+        traced_kind="rec300", traced_file="docs/types/traced-rec300.tsv", aliases=True,
+        fold_all=True),  # a traced element base may reach the next element (0x0041bc3a: ebx + 0x55c)
 }
 FIELD = re.compile(r"^\s+(?:const\s+)?([A-Za-z_][\w ]*?\**)\s+([A-Za-z_]\w*)(\[[^\]]+\])?;\s*//\s*0x([0-9a-f]+)\s+(\w+)")
 PAD = re.compile(r"^\s+uint8_t\s+pad_([0-9a-f]+)\[(0x[0-9a-f]+)\];")
@@ -298,9 +305,19 @@ def main() -> int:
         return main_family(a.struct)
     cfg = CONFIG[a.struct]
     rul = json.loads(gen.RULINGS.read_text()).get(a.struct, {})
+    if cfg.get("traced_file"):
+        gen.TRACED = ROOT / cfg["traced_file"]
     acc, decl = gen.load_evidence(cfg["groups"], re.compile(cfg["struct_re"]),
                                   re.compile(cfg["origin_re"]) if cfg["origin_re"] else None, cfg["stride"],
                                   set(rul.get("exclude_funcs", [])), cfg["traced_kind"])
+    if cfg.get("aliases"):
+        import laptop_rec300
+        for r in acc:
+            if r["addr"] in laptop_rec300.ALIASES and r.get("kind") == "member":
+                r["traced"] = True
+    if cfg.get("fold_all"):
+        for r in acc:
+            r["o"] %= cfg["stride"]
     fields = parse_header(a.struct)
     size = fields[-1][0] + fields[-1][1]
     starts = [f[0] for f in fields]

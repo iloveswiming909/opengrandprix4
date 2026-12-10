@@ -9,6 +9,7 @@ assert). Until then, `tools/laptop_check_layout.py` recomputes every offset from
 |---|---|---|---|---|---|---|---|---|---|---|
 | `CarDynamicData` | `include/gp4/types/proposed/CarDynamicData.h` | 0x41c (stride confirmed) | 261 | 34 | 6 | 5 | 18 | 27 fields | 453 (e.g. 0x00402db6, 0x004035c3, 0x00408359, 0x00444419) | no straddle; 3 multi-field accesses (0x70, 0x11c, 0x11e), 424 narrower reads |
 | `TrackSector` | `include/gp4/types/proposed/TrackSector.h` | 0x160 (stride confirmed) | 35 | 12 | 3 | 6 | 32 | 107 fields | 69 (e.g. 0x00402db6, 0x00405e6e, 0x00405efa, 0x004094e3) | no straddle; multi-field accesses at 0x0 and 0x4, 38 narrower reads |
+| `Rec300_006380d8` (session 15) | `include/gp4/types/proposed/Rec300_006380d8.h` | 0x300 x 4 (stride and next global 0x00638cd8) | 95 | 0 | 0 | 5 | 0 | - (no community source) | 38 files (25 global, 8 traced, 5 alias; e.g. 0x0041062a, 0x0041c31e, 0x0041f805) | none: 0 width conflicts, 0 overlaps |
 
 **Data sources (owner rule 2026-12-09 (3)).** Function states in this file, in the class headers and in
 `docs/names/`: state per progress/ledger.txt (through `tools/laptop_freshness.py`). Starts and extents:
@@ -31,7 +32,7 @@ base from a confirmed parent field (`chain: <method> loads Parent.field`); other
 |---|---|---|---|---|---|
 | `SlotTable` | `SlotTable.h` | 0x10 (`push 0x10; call 0x446a40` before derived ctors) | vtable 0x005f9a10, ctor 0x005a7ab0 | 5/0/0/0 | 10 / 12 slots + ctor, dtor |
 | `VoiceSlotTable` | `VoiceSlotTable.h` | 0x10 (same allocations) | vtable 0x005f9c4c, ctor 0x005ac700; name probable | 1/0/0/0 (base) | slot 11 overrides; 0x005ac740 is a thunk |
-| `FontManager` + `FontNode` | `FontManager.h` | 0x10 (ctor zeroes 4 dwords; next global 0x00b2ec38); node 0x21518 | instance 0x00b2ec28; "Fonts\\", ".gpf" | 5/0/0/1 | 3 / 6 |
+| `FontManager` + `FontNode` + `FontListEntry` | `FontManager.h` | 0x10 (ctor zeroes 4 dwords; next global 0x00b2ec38); node 0x21518; list entry unknown (at least 0x8c) | instance 0x00b2ec28; "Fonts\\", ".gpf" | 6/0/0/2 | 3 / 6 |
 | `CAAudioDriverDX8EAX` (3 classes, 1 object) | `CAAudioDriverDX8EAX.h` | 0x290 (`push 0x290` before ctor 0x005ac7a0 in 0x004d5140) | vtables 0x005f9a40 → 0x005f9eb8 → 0x005f9c80; ctors 0x005a7f80, 0x005b2b70, 0x005ac7a0; name from the string "CAAudioDriverDX8EAX::GetEAXAvailablity" (bases unnamed) | 26/0/3/5 + 1 partial | 90 / 105 slots accepted |
 | `ResourceCache` + `ResourceRecord` | `ResourceCache.h` | 0x218 (getters' `ptr[0x218]`; next global 0x00b2e7c8); record 0x2c | instance 0x00b2e5b0; name provisional | 8/0/1/0 + 1 partial | 5 / 10 |
 | `CGP4Shader` (R2, renderer; base of 18 shader classes) | `CGP4Shader.h` | 0x60 (`HeapAlloc(heap, 0, 0x60)` before the inline base construction in the factory 0x0045e7e0) | vtable 0x005f05f4, ctor 0x0045eeb0 (called by 17 accepted derived ctors + 0x004694d0); name from the string at +0x14 | 10/0/0/0 | 5 / 6 slots + ctor, dtor body and deleting dtor (all accepted) |
@@ -118,6 +119,9 @@ Regenerate (the commands used for the current headers; the first one rebuilds th
       --struct-re 'Segment|Sector' \
       --stride-evidence 'accepted code steps records by 0x160 (e.g. GP4_GLOBAL(uint32_t,0x00866ef8)-0x160)'
     python tools/laptop_class_status.py   # after laptop_class_scan.py for each class
+    python tools/laptop_rec300.py            # session 15: rec300 trace + evidence (~100 s)
+    python tools/laptop_rec300.py --header   # Rec300_006380d8.h
+    python tools/laptop_adoption.py Rec300_006380d8
     python tools/laptop_check_layout.py
 
 ## The car tie (session 10)
@@ -472,6 +476,103 @@ it `MenuValue` (owner answer 2026-12-10 (3)).
   field".
 - **Status counts, all headers: unchanged** (confirmed 495, probable 46, partial 11, declared 15,
   provisional 105; CarDynamicData 261/34/6/5/18, TrackSector 35/12/3/6/32). Both checks pass.
+
+## Owner answers of 2026-12-10 (5) (session 15)
+
+- **Known tracer limit: register exchanges.** `laptop_trace_bases.py` does not follow `xchg` or
+  register-swap dataflow. A callee that exchanges the traced register with another one (or copies one
+  into the other) and may swap it back is treated as clobbering it, because `preserves()` can't prove
+  that the register survives. The case that showed it (session 14): the four bases behind the
+  0x0042ff39 shared tails 0x004302e7 / 0x00430329 (0x0042a1ff, 0x0042a354, 0x0042e6a5, 0x0042ecbf).
+  Three of their entries follow `call 0x42da35`, whose chain 0x0042b17e -> 0x0042b318 exchanges esi and
+  ebx (`xchg` at 0x0042b324, 0x0042b378, 0x0042b388, 0x0042b3ab), copies one into the other (`mov esi,
+  ebx` at 0x0042b365), and calls 0x00431ffb, which writes ebx. **These four bases stay probable** (and
+  CarDynamicData +0x0c8 and +0x250 with them). Revisit only if the desktop absorbs or excludes
+  0x0043021c (request filed 2026-12-10), or if more swap cases appear.
+- **`FontListEntry` is a nested type** (`FontManager.h`), following FontNode's pattern and listed in
+  `laptop_class_status.NESTED` with parent field `FontManager.entries` (0x008). Its link `next` at +0x88
+  is confirmed through the chain (0x005b96d0 reads `FontManager.entries`, which is confirmed). +0x84 is
+  provisional, from 0x005b96d0's emulator layout only. There is no size evidence (0x90 is only the
+  emulator input size), so the struct has no `SIZE` annotation and no `sizeof` assert. FontManager.h
+  goes from 5 confirmed / 1 provisional to 6 / 2. **R5 adoption: offsets with no header field 1 -> 0**;
+  header fields used / named 33 / 57 -> 34 / 59; files with a mismatch 5 -> 4.
+- **Member rows stay** in the CarDynamicData and TrackSector adoption lists, split by the `kind` column
+  (noted in `audit.md` section 4).
+
+## The 0x006380d8 array (session 15)
+
+`include/gp4/types/proposed/Rec300_006380d8.h`, generated by `tools/laptop_rec300.py --header` from the
+evidence the same tool collects (`python tools/laptop_rec300.py`, about 100 s: trace, scan, evidence).
+
+- **Size 0x300, count 4.** The original steps the array by 0x300 (12 `add ebx, 0x300` in tied
+  functions), and 16 accepted files assert a 0x300-byte per-file struct. The next global any function
+  refers to is 0x00638cd8 = 0x006380d8 + 4 * 0x300 (28 functions use it on its own); the element starts
+  0x006383d8 / 0x006386d8 / 0x006389d8 are referred to directly; accepted loops run k = 0..3
+  (0x0041f805, 0x004190d7, 0x004200a7); the largest constant offset is 0xbc8 (element 3, +0x2c8).
+- **Ties.** *global*: the group `g:0x006380d8` (GP4_ARRAY or a constant base, constant offsets folded
+  modulo 0x300; 25 files). *traced*: kind `rec300` in `docs/types/traced-rec300.tsv`, the tracer's walk
+  with one more origin, `mov/lea reg, 0x006380d8 + k*0x300` (element starts only), and `add/sub reg,
+  k*0x300` passes. 8 of 1,058 R1 register bases trace (all ebx, e.g. 0x0041e156 through 0x00417f6b from
+  0x00417fc5's `mov ebx, 0x6380d8`; 8 files). None of them is also traced as car or sector. *alias*: a
+  per-file struct pointer bound in the same function only to the array (0x004178e0, 0x0041f805,
+  0x0041c145, 0x004200a7, 0x004190d7; hand-checked, `ALIASES` in the tool, with the binding line).
+- **Fields: 95 confirmed, 5 declared** (+0x14, +0x1cc, +0x200, +0x204, +0x208, declared by 0x0041fbef,
+  0x0041fdd5, 0x0041c228 and never used through a tie). All uses agree on width: 0 conflicts, 0 overlaps.
+  Signedness differs at 21 offsets (int32_t / uint32_t); the header takes the type most uses read and
+  notes the other. One cross-element use: 0x0041bc3a reads ebx + 0x55c with ebx = element 0, which is
+  element 1's +0x25c (the adoption list folds it, `fold_all`).
+- **Car index: none.** Scanning every live function for operands in 0x006380d8..0x00638cd7 and for
+  `imul ..., 0x300` finds one computed index: 0x0041e069 (`imul edx, edx, 0x300`, then
+  `[edx + 0x6383a4]`, element offset +0x2cc), where edx is the global [0x0062789c], checked `< 4`. That
+  is a wheel-sized index, not a car index (the car array has 26 records). The two other `imul 0x300`
+  (0x00541914, 0x00541949) don't touch this array. The element is not merged with CarDynamicData.
+- **Name: `WheelState`, low, proposed, not applied** (no string, no GP4PP entry, no ledger name). The
+  evidence is behaviour: four elements; 0x0041062a stores into elements 2/3 at +0x2c4/+0x2c8 when it
+  clears the car's GP4PP per-wheel `tyreLoad_0x2EC` wheels 2/3 (+0x2f4/+0x2f8), and into elements 0/1
+  with wheels 0/1; 0x004190d7 pairs element i with byte i of car +0x240 (a GP4PP placeholder). The
+  header keeps the address name until the owner rules.
+- **Adoption** (`docs/types/adoption-Rec300_006380d8.tsv`): 38 files (21 raw / 17 member), 166 accesses
+  (69 / 97), 95 offsets, 0 with no header field, 95 of 100 header fields used, 0 mismatches.
+- **Not tied** (left out of the evidence): files that refer to the array only to pass it on (`r->ebx =
+  0x006380d8u` before an original call: 36 sites), and per-file declarations in files whose uses go
+  through an untraced base (0x0041fbef, 0x0041c228, 0x0041c027, 0x0041f613: their declarations count
+  only as `declared`).
+
+## Audit clusters #1-#3 again (session 14, recorded in session 15)
+
+- **#1 (18 files, `Rec20` / `MenuItem`): still split.** These are the same 18 files that session 7 ruled
+  not one type (see "Audit clusters checked"). None has gained a traced base or class tie.
+- **#2 (9 files, R5 0x005aada0..0x005ab3c0, span 0xa2): widths agree, no tie, no header.** Four files
+  (0x005aada0, 0x005aaef0, 0x005aafc0, 0x005ab070) use only +0x0 / +0x4c of *other* objects (voice,
+  device, target) and joined through declared layouts. The five `self` methods (0x005aaf70, 0x005ab000,
+  0x005ab360, 0x005ab390, 0x005ab3c0) agree: +0x1c pointer, +0x3a / +0x3b u8, +0x54 16-bit, +0x56 / +0x57
+  u8. They are non-virtual thiscall methods that pass the object on (`mov ecx, esi`); no vtable,
+  constructor, allocation or static instance ties them, and the +0x1c writers 0x005ab4c0 / 0x005ab7b0
+  store vtables 0x005f9c0c / 0x005f9c24 at +0, so they construct other classes. Candidate ties: the
+  accessor whose return 0x005a7740 passes in ecx, and 0x004d22a0's esi.
+- **#2's tie, checked in session 15: a class found, the methods not tied, no header.**
+  - *0x004d22a0's esi.* 0x004d22a0 and 0x004d1470 call the methods with ecx = `[esi + 0x6c]`. In
+    0x004d0000..0x004d4000, +0x6c is written by 0x004d1310 (a constructor storing vtable 0x005f0ebc, 0),
+    0x004d1470 and 0x004d22a0 (0, right after `push 1; call [vtbl + 0]` on the old value: a deleting
+    destructor), **0x004d2150** (`HeapAlloc(heap, 0, 0xb0)`, then `call 0x5aa160`, result stored) and
+    0x004d3af0 (the result of `call 0x4cd5f0`, not checked).
+  - *The class.* 0x005aa160 (todo) calls 0x005ab660, then stores vtable **0x005f9c08** at +0 and
+    0x005f9c00 at +0xc, +0x1c from an argument, and clears +0x3a / +0x3b / +0x3c: the cluster's own
+    fields. `laptop_class_scan.py C5f9c08 --vtable 0x005f9c08`: one slot (0x005aa470, accepted, the
+    deleting destructor), constructors 0x005aa160 (allocation 0xb0 at 0x004d5610 in 0x004d5540) and
+    0x005aa490 (todo). Size evidence: 0xb0 (both allocations).
+  - *Why no header.* The five `self` methods are not slots of 0x005f9c08 (nor of 0x005f9c00), and no
+    tied method calls them with its own `this`. Their ecx comes from `[owner + 0x6c]` (the owner class
+    isn't traced for 0x004d22a0 / 0x004d1470, and 0x004d3af0 stores a second object kind there) or from
+    the handle lookup 0x005b1b70 (`[[this + 8]]->vtbl[2]` out-parameter, so no constructor shows). To tie
+    them: trace 0x004d22a0's and 0x004d1470's `this` to the class that 0x004d2150 also belongs to, and
+    rule out 0x004d3af0 (another owner, or another class at +0x6c). The accessor route stops at a
+    virtual lookup.
+- **#3 (8 files, span 0x258): four bases, not one type.** The global array 0x006380d8 (0x0041ccd0,
+  0x0041f1de, 0x0041f28d, 0x0041f2f1), the global 0x00621aa0 (0x00423987), an ebx `body` (0x0041e156)
+  and R2 objects (0x004d8a40, 0x004f2d70). The first base is now `Rec300_006380d8.h`, and session 15's
+  `rec300` trace ties 0x0041e156's ebx to the same array (via 0x00417f6b from 0x00417fc5), so five of
+  the eight files adopt that header. 0x00423987 (0x00621aa0) and the two R2 files stay without a type.
 
 ## Not done yet
 
