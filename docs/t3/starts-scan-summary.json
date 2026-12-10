@@ -1,4 +1,17 @@
 {
+ "absorb_dropped_live_on_desktop": [
+  "0x0044d6b5",
+  "0x00474cb8",
+  "0x005ab766",
+  "0x005b4bd6",
+  "0x005b4cc6",
+  "0x005b4e38",
+  "0x005bdb1c",
+  "0x005cd46c",
+  "0x005cd50e",
+  "0x005ced5b",
+  "0x005d2da6"
+ ],
  "candidates": 11884,
  "kinds": {
   "game": {
@@ -153,7 +166,7 @@
     "weak": 1
    },
    "absorb-start": {
-    "strong": 258
+    "strong": 247
    },
    "merge-eh-block": {
     "strong": 519
