@@ -46,7 +46,7 @@ src/gp4/c/005a/005a9cf0.cpp	0x005a9cf0	CAAudioDriverDX8EAX	member	0x71:uint8_t:r
 src/gp4/c/005a/005a9d50.cpp	0x005a9d50	CAAudioDriverDX8EAX	member	0x14:int32_t*:w	table_014 (4 B, confirmed)		yes
 src/gp4/c/005a/005a9ef0.cpp	0x005a9ef0	CAAudioDriverDX8EAX	member	0xc:Unknown_005a9ef0_Sink*:r	link_00c (4 B, confirmed)		yes
 src/gp4/c/005a/005ac700.cpp	0x005ac700	VoiceSlotTable	member	0x0:const uint32_t*:w	base (16 B, confirmed)	0x0 narrower (const uint32_t* in base, 16 B)	yes
-src/gp4/c/005b/005b7d80.cpp	0x005b7d80	ResourceCache	member	0x4:uint32_t:w; 0x8:uint32_t:w; 0xc:uint32_t[0x80]:w; 0x210:uint32_t:w	blocks (4 B, confirmed); cursor (4 B, confirmed); flags (512 B, partial); records (4 B, confirmed)	0xc multi-field (uint32_t[0x80] in flags, 1 B)	yes
+src/gp4/c/005b/005b7d80.cpp	0x005b7d80	ResourceCache	member	0x4:uint32_t:w; 0x8:uint32_t:w; 0xc:uint32_t[0x80]:w; 0x210:uint32_t:w	blocks (4 B, confirmed); cursor (4 B, confirmed); flags (512 B, partial); records (4 B, confirmed)		yes
 src/gp4/c/005b/005b8140.cpp	0x005b8140	ResourceCache	member	0x210:uint8_t*:r	records (4 B, confirmed)		yes
 src/gp4/c/005b/005b8180.cpp	0x005b8180	ResourceCache	member	0x210:uint8_t*:r	records (4 B, confirmed)		yes
 src/gp4/c/005b/005b81a0.cpp	0x005b81a0	ResourceCache	member	0x210:uint8_t*:r	records (4 B, confirmed)		yes

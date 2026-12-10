@@ -21,8 +21,9 @@
 //                        through their slot +0x2c with 1; frees +0x60; runs 0x005a7390 on +0xc, then 0x005ac6f0
 // Every derived constructor runs 0x004d4800 and then stores its own pair of vtables at +0x0 and +0xc; every derived
 // destructor body stores that pair and tail-jumps to 0x004d4990 (for example 0x004ca200 / 0x004ca2a0 for
-// 0x005f0cdc, which then stores its own fields from +0x68). Derived headers are not written yet: only 0x005f0e00,
-// 0x005f0ed4 and 0x005f0eec have an accepted method that uses a field of their own.
+// 0x005f0cdc, which then stores its own fields from +0x68). Derived headers (session 20): Class_005f0e00.h,
+// Class_005f0ed4.h and Class_005f0eec.h, the three with an accepted method that uses a field of their own; the
+// other ten have none yet.
 // Name: none. No string names the class (AGENTS.md rule 8); the name is the vtable address.
 // Evidence: tools/laptop_class_scan.py V0x005f0f38 --vtable 0x005f0f38 and the 13 derived scans (build/types/classes/).
 //

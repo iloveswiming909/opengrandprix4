@@ -1,1 +1,4 @@
 file	function	class	kind	offsets	fields	mismatches	declares_struct
+src/gp4/c/004c/004ccc10.cpp	0x004ccc10	Class_005f0e00	member	0x70:Child_004ccc10*:r; 0x74:Child_004ccc10*[4]:r; 0x84:Child_004ccc10*:r; 0x88:Child_004ccc10*:r; 0x8c:uint8_t:r	child_070 (4 B, confirmed); children_074 (16 B, confirmed); child_084 (4 B, confirmed); child_088 (4 B, confirmed); mode_08c (1 B, confirmed)		yes
+src/gp4/c/004d/004d28d0.cpp	0x004d28d0	Class_005f0ed4	member	0x8c:Unknown_004d28d0_Held*:r	held_08c (4 B, confirmed)		yes
+src/gp4/c/004d/004d2f40.cpp	0x004d2f40	Class_005f0eec	member	0x9c:uint8_t*:r; 0xa0:uint8_t*:r	held_09c (4 B, confirmed); held_0a0 (4 B, confirmed)		yes

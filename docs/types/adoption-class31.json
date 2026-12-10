@@ -11,9 +11,9 @@
  "offsets_without_field_list": [],
  "header_fields_used": 141,
  "header_fields": 511,
- "files_with_mismatch": 4,
+ "files_with_mismatch": 3,
  "mismatches": {
-  "multi-field": 3,
+  "multi-field": 1,
   "narrower": 2
  },
  "header": "Class_005fa6b0.h, Class_005fa138.h, Class_005fa228.h, Class_005fa2f8.h, Class_005fa754.h, Class_005fa7d4.h, Class_005fa850.h, Class_005fa8cc.h, Class_005fa958.h, Class_005fa9d4.h, Class_005faa50.h, Class_005faacc.h"

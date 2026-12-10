@@ -174,17 +174,17 @@ both kinds has two rows, so the raw and member file counts can add up to more th
 
 | type | list | files (raw / member) | accesses (raw / member) | offsets | offsets with no header field | header fields used / named | files with a mismatch | mismatches |
 |---|---|---|---|---|---|---|---|---|
-| `CGP4Shader` | `adoption-CGP4Shader.tsv` | 35 (0 / 35) | 156 (0 / 156) | 138 | 0 | 138 / 173 | 1 | multi-field 1 |
+| `CGP4Shader` | `adoption-CGP4Shader.tsv` | 35 (0 / 35) | 156 (0 / 156) | 138 | 0 | 138 / 173 | 0 | none |
 | `CarDynamicData` | `adoption-CarDynamicData.tsv` | 375 (311 / 65) | 1633 (1213 / 420) | 297 | 0 | 269 / 324 | 99 | multi-field 3, narrower 148 |
-| `R5` | `adoption-R5.tsv` | 54 (2 / 52) | 121 (6 / 115) | 41 | 0 | 30 / 59 | 4 | multi-field 3, narrower 1 |
+| `R5` | `adoption-R5.tsv` | 54 (2 / 52) | 121 (6 / 115) | 41 | 0 | 30 / 59 | 3 | multi-field 2, narrower 1 |
 | `Rec300_006380d8` | `adoption-Rec300_006380d8.tsv` | 40 (23 / 17) | 170 (73 / 97) | 95 | 0 | 95 / 100 | 0 | none |
 | `TrackSector` | `adoption-TrackSector.tsv` | 35 (22 / 13) | 84 (50 / 34) | 39 | 0 | 39 / 88 | 9 | multi-field 2, narrower 12 |
 | `audio_engine` | `adoption-audio_engine.tsv` | 19 (0 / 19) | 30 (0 / 30) | 13 | 0 | 13 / 19 | 0 | none |
 | `audio_transfer` | `adoption-audio_transfer.tsv` | 21 (0 / 21) | 29 (0 / 29) | 11 | 0 | 11 / 16 | 0 | none |
 | `class29` | `adoption-class29.tsv` | 47 (0 / 47) | 95 (0 / 95) | 40 | 0 | 40 / 69 | 0 | none |
-| `class31` | `adoption-class31.tsv` | 71 (21 / 50) | 252 (99 / 153) | 159 | 0 | 141 / 511 | 4 | multi-field 3, narrower 2 |
+| `class31` | `adoption-class31.tsv` | 71 (21 / 50) | 252 (99 / 153) | 159 | 0 | 141 / 511 | 3 | multi-field 1, narrower 2 |
 | `screen_objects` | `adoption-screen_objects.tsv` | 6 (0 / 6) | 7 (0 / 7) | 5 | 0 | 5 / 36 | 0 | none |
-| `sound_objects` | `adoption-sound_objects.tsv` | 0 (0 / 0) | 0 (0 / 0) | 0 | 0 | 0 / 27 | 0 | none |
+| `sound_objects` | `adoption-sound_objects.tsv` | 3 (0 / 3) | 8 (0 / 8) | 8 | 0 | 8 / 135 | 0 | none |
 | `time_values` | `adoption-time_values.tsv` | 4 (0 / 4) | 6 (0 / 6) | 5 | 0 | 5 / 7 | 1 | multi-field 1 |
 
 Mismatch kinds: *narrower* (an interior or narrower read of a wider field, e.g. the high word of a
@@ -269,6 +269,11 @@ Re-run of 2026-12-10 (session 20), owner answers 2026-12-10 (10).
 - **New family `time_values`** (session 20, `Class_005f0758.h` with the fieldless derived 0x005f0818): 4 files
   (0 / 4), 6 accesses, 5 offsets, 1 multi-field (slot 1 0x0046bbc0 copies ten dwords from +0x4 in a loop, a
   variable index across `rest_004`..`words_014`). Class ties 280 -> 283, and clusters with a header 288 -> 291.
-- **New family `sound_objects`** (session 20, `Class_005f0f38.h`, the base of 13 derived classes): 0 files. The
-  base's only accepted method, the deleting destructor 0x004d4970, uses no field. Its two confirmed members (the
-  vtables at +0x0 and +0xc) come from derived destructors, which will join the family's derived headers.
+- **New family `sound_objects`** (session 20): `Class_005f0f38.h`, the base of 13 derived classes, and the derived
+  headers `Class_005f0e00.h`, `Class_005f0ed4.h`, `Class_005f0eec.h`. 3 files (0 / 3), 8 accesses, 8 offsets,
+  0 mismatches. The base's only accepted method (the deleting destructor 0x004d4970) uses no field.
+- **Tool fix (array widths in the class lists).** `gen.ctype_size` has no width for array types, so a
+  variable-index use that covers exactly one array member was listed as multi-field. Widths now come from
+  `laptop_class_status.size_of`. Mismatches that go: CGP4Shader 1 -> 0 (0x0045eeb0 `unk_18`), class31 multi-field
+  3 -> 1 (0x005ce2f0 `field_d0`; 0x005d8700 `field_54`), R5 multi-field 3 -> 2 (0x005b7d80 `flags`). What stays is
+  a real overrun: 0x005d8700 writes `int32_t[8]` into the 16-byte `field_74`.

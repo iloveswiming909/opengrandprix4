@@ -868,7 +868,22 @@ empty routine 0x005ae990, then calls a method of the object at +0x4. Slots 1-3 a
     They are never allocated on their own, and there is no deleting destructor.
   - No string names the class, so there are no name rows.
   - Adoption family `time_values`: 4 files, 1 multi-field (the slot-1 copy loop).
-- Coverage 55 -> 57 covered. Layout check: 64 OK.
+- **0x005f0f38** (14 vtables): one base and 13 derived classes on the same root chain as `Class_005f9e9c`
+  (root 0x005ac6b0 with id and value; a secondary base at +0xc through 0x005a7360).
+  - **`Class_005f0f38.h`** (0x68; 2 confirmed, 25 provisional). The constructor 0x004d4800 (todo) fills
+    +0x10..+0x66: a `SlotTable` at +0x54, a `VoiceSlotTable` at +0x5c, and a dword array at +0x60. The base's own
+    methods are todo or deferred, so its fields are provisional. The vtables at +0x0 and +0xc are confirmed through
+    derived destructors (`BASE_SIZE_OWN`: 0x68 from the constructor).
+  - **Derived headers**, for the three classes with an accepted use of their own fields:
+    - `Class_005f0e00.h` (0x98, allocation in 0x004d6cb0; 5 confirmed): five child slots built by sibling
+      constructors of this family (0x005f0e6c, 0x005f0f20 x4, 0x005f0db8, 0x005f0e3c).
+    - `Class_005f0ed4.h` (at least 0x90; 1 confirmed): one 0x005f9c2c object (`new(0x28)`) at +0x8c.
+    - `Class_005f0eec.h` (at least 0xa4; 2 confirmed): two 0x005f9c2c objects at +0x9c and +0xa0.
+  - The other ten derived classes have no accepted use of their own fields, so they get no header yet.
+  - No string names any of them, so there are no name rows. Adoption family `sound_objects`: 3 files, 0 mismatches.
+- Coverage 55 -> 61 covered; uncovered game families 33 -> 32 (0x005f0f38 still counts for its ten uncovered
+  tables). Layout check: 68 OK.
+- `laptop_adoption.py` gives array types their whole width now (see `audit.md`, session 20).
 
 ## Not done yet
 

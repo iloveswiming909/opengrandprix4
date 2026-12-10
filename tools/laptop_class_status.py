@@ -123,6 +123,10 @@ HEADERS = {
     "Class_005f9e9c.h": ("Class_005f9e9c", ["V0x005f9e9c", "V0x005f9c2c"]),
     # 0x005f0758 and its fieldless derived class 0x005f0818 (size 0x30 both, embedded; session 20)
     "Class_005f0758.h": ("Class_005f0758", ["V0x005f0758", "V0x005f0818"]),
+    # derived classes of 0x005f0f38 with accepted uses of their own fields (session 20)
+    "Class_005f0e00.h": ("Class_005f0e00", ["V0x005f0e00"]),
+    "Class_005f0ed4.h": ("Class_005f0ed4", ["V0x005f0ed4"]),
+    "Class_005f0eec.h": ("Class_005f0eec", ["V0x005f0eec"]),
     # 0x005f0f38, base of 13 derived classes (size 0x68; session 20); derived evidence below 0x68 (BASE_SIZE_OWN)
     "Class_005f0f38.h": ("Class_005f0f38", ["V0x005f0f38", "V0x005f0cc4", "V0x005f0cdc", "V0x005f0db8", "V0x005f0e00", "V0x005f0e18", "V0x005f0e3c", "V0x005f0e54", "V0x005f0e6c", "V0x005f0ebc", "V0x005f0ed4", "V0x005f0eec", "V0x005f0f08", "V0x005f0f20"]),
 }

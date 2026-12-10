@@ -7,7 +7,7 @@ the tool's docstring; the full table is `vtable-coverage.tsv`.
 
 ## Summary
 
-- **195 split vtables** in 87 families: **58 covered** by a proposed class header, **50 uncovered game**, **87 uncovered library** (most slot functions are not `game`).
+- **195 split vtables** in 87 families: **61 covered** by a proposed class header, **47 uncovered game**, **87 uncovered library** (most slot functions are not `game`).
 - Uncovered game families: 32 (a family counts while any member is uncovered).
 - Ranked by tied files (accepted methods that use a non-global base), then accepted methods, both counted over the family's uncovered vtables only. Sizes are allocations (`push n; call 0x00446a40`, or `HeapAlloc(heap, 0, n)`) seen before a call to a function that stores an uncovered vtable.
 - Methods: distinct slot functions plus the functions that store the vtable (constructors, destructors); a function shared by several vtables counts once per vtable.
@@ -16,7 +16,7 @@ the tool's docstring; the full table is `vtable-coverage.tsv`.
 
 | rank | base vtable | region | vtables (covered) | base slots | tied files | methods accepted / todo | size evidence |
 |---|---|---|---|---|---|---|---|
-| 1 | 0x005f0f38 | R2-cpp-renderer | 14 (1) | 4 | 8 | 22 / 54 | 0x70, 0x78, 0x84, 0x98 |
+| 1 | 0x005f0f38 | R2-cpp-renderer | 14 (4) | 4 | 5 | 16 / 43 | 0x70, 0x78, 0x84 |
 | 2 | 0x005f0548 | R2-cpp-renderer | 4 (0) | 7 | 5 | 11 / 19 | 0x298, 0x2a8, 0x2fc, 0x354 |
 | 3 | 0x005f0580 | R2-cpp-renderer | 1 (0) | 1 | 3 | 3 / 0 | - |
 | 4 | 0x005f0584 | R2-cpp-renderer | 1 (0) | 1 | 3 | 3 / 0 | - |
@@ -31,7 +31,7 @@ the tool's docstring; the full table is `vtable-coverage.tsv`.
 
 | rank | base vtable | region | vtables (covered) | tied files | accepted / todo | sizes |
 |---|---|---|---|---|---|---|
-| 1 | 0x005f0f38 | R2-cpp-renderer | 14 (1) | 8 | 22 / 54 | 0x70, 0x78, 0x84, 0x98 |
+| 1 | 0x005f0f38 | R2-cpp-renderer | 14 (4) | 5 | 16 / 43 | 0x70, 0x78, 0x84 |
 | 2 | 0x005f0548 | R2-cpp-renderer | 4 (0) | 5 | 11 / 19 | 0x298, 0x2a8, 0x2fc, 0x354 |
 | 3 | 0x005f0580 | R2-cpp-renderer | 1 (0) | 3 | 3 / 0 | - |
 | 4 | 0x005f0584 | R2-cpp-renderer | 1 (0) | 3 | 3 / 0 | - |
@@ -119,7 +119,7 @@ the tool's docstring; the full table is `vtable-coverage.tsv`.
 | 0x005f0db0 | R2-cpp-renderer | library | 2 | 0x005f0db0 (1) | - | 2 / 1 / 1 | 1 | - |
 | 0x005f0db8 | R2-cpp-renderer | game | 4 | 0x005f0f38 (14) | - | 2 / 4 / 0 | 1 | - |
 | 0x005f0df8 | R2-cpp-renderer | library | 2 | 0x005f0df8 (1) | - | 1 / 2 / 1 | 0 | 0x98 |
-| 0x005f0e00 | R2-cpp-renderer | game | 4 | 0x005f0f38 (14) | - | 2 / 4 / 0 | 1 | 0x98 |
+| 0x005f0e00 | R2-cpp-renderer | game | 4 | 0x005f0f38 (14) | Class_005f0e00.h | 2 / 4 / 0 | 1 | 0x98 |
 | 0x005f0e10 | R2-cpp-renderer | library | 2 | 0x005f0e10 (1) | - | 2 / 1 / 1 | 1 | - |
 | 0x005f0e18 | R2-cpp-renderer | game | 4 | 0x005f0f38 (14) | - | 2 / 4 / 0 | 1 | - |
 | 0x005f0e34 | R2-cpp-renderer | library | 2 | 0x005f0e34 (1) | - | 1 / 2 / 1 | 0 | - |
@@ -131,9 +131,9 @@ the tool's docstring; the full table is `vtable-coverage.tsv`.
 | 0x005f0eb4 | R2-cpp-renderer | library | 2 | 0x005f0eb4 (1) | - | 1 / 2 / 1 | 0 | 0x84 |
 | 0x005f0ebc | R2-cpp-renderer | game | 4 | 0x005f0f38 (14) | - | 1 / 5 / 0 | 0 | 0x84 |
 | 0x005f0ecc | R2-cpp-renderer | library | 2 | 0x005f0ecc (1) | - | 1 / 1 / 2 | 0 | - |
-| 0x005f0ed4 | R2-cpp-renderer | game | 4 | 0x005f0f38 (14) | - | 2 / 3 / 1 | 1 | - |
+| 0x005f0ed4 | R2-cpp-renderer | game | 4 | 0x005f0f38 (14) | Class_005f0ed4.h | 2 / 3 / 1 | 1 | - |
 | 0x005f0ee4 | R2-cpp-renderer | library | 2 | 0x005f0ee4 (1) | - | 1 / 2 / 1 | 0 | - |
-| 0x005f0eec | R2-cpp-renderer | game | 4 | 0x005f0f38 (14) | - | 2 / 4 / 0 | 1 | - |
+| 0x005f0eec | R2-cpp-renderer | game | 4 | 0x005f0f38 (14) | Class_005f0eec.h | 2 / 4 / 0 | 1 | - |
 | 0x005f0efc | R2-cpp-renderer | game | 1 | 0x005f0efc (1) | - | 3 / 0 / 0 | 3 | - |
 | 0x005f0f00 | R2-cpp-renderer | library | 2 | 0x005f0f00 (1) | - | 1 / 2 / 1 | 0 | 0x78 |
 | 0x005f0f08 | R2-cpp-renderer | game | 4 | 0x005f0f38 (14) | - | 1 / 4 / 1 | 0 | 0x78 |

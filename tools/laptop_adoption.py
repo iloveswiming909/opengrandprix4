@@ -117,7 +117,7 @@ FAMILIES = {
     "audio_transfer": lambda h: h in {"Class_005f0cec.h", "Class_005f0d3c.h", "F1AudioDataTransfer.h"},
     "audio_engine": lambda h: h in {"Class_005fa05c.h", "Class_005fa068.h", "Class_005f9e9c.h"},
     "time_values": lambda h: h in {"Class_005f0758.h"},  # session 20: millisecond counts split for display
-    "sound_objects": lambda h: h in {"Class_005f0f38.h"},  # session 20: base of 13 voice-table owners
+    "sound_objects": lambda h: h in {"Class_005f0f38.h", "Class_005f0e00.h", "Class_005f0ed4.h", "Class_005f0eec.h"},  # session 20: base of 13 voice-table owners
 }
 FAMILY29 = {f"Class_{v}.h" for v in "005fa374 005fa3e8 005fa45c 005fa4d0 005fa544 005fa5b8 005fa62c".split()}
 STRUCT = re.compile(r"^struct\s+(\w+)\s*(?::\s*(\w+)\s*)?\{")
@@ -247,7 +247,10 @@ def main_family(fam: str) -> int:
                         hs, o = k, g - ia
             if o is not None and hs:
                 kl = "member" if r["kind"] == "member" else "raw"
-                by_file[(r["file"], r["addr"], hs, kl)].append(dict(r, o=o, w=gen.ctype_size(r["ctype"]) or 0))
+                # session 20: array types get their whole width (cs.size_of); gen.ctype_size has none for them, so a
+                # variable index covering exactly one array member was listed as multi-field
+                w = gen.ctype_size(r["ctype"]) or cs.size_of(r["ctype"]) or 0
+                by_file[(r["file"], r["addr"], hs, kl)].append(dict(r, o=o, w=w))
     chained = apply_chain_rule(by_file, layouts, cs.NESTED)
     out, mis_kinds, offs_all, offs_nofield = [], collections.Counter(), set(), set()
     field_hits = collections.Counter()
