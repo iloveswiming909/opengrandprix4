@@ -94,7 +94,7 @@ shared type from L1 would replace. This becomes the work list for the plan's pha
 not byte matching. Do not extend `docs/t3/` or `tools/t3/` for byte matching. `tools/t3/boundaries.py`
 and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
 
-## Status (laptop, updated 2026-12-10, session 14)
+## Status (laptop, updated 2026-12-10, session 15)
 
 - [x] **L0** done 2026-12-08, PR #15. The baseline is method (a), the backup
   `state/backups/gp4re.20261207-191516.split-baseline.sqlite`: the desktop copy, taken before
@@ -185,6 +185,13 @@ and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
     - FontNode gets its own adoption row (+0x21514).
     - Status counts are unchanged (495/46/11/15/105).
   - **Next:** B on `checkpoint/laptop-types-15` once #52 is merged. Start with the 0x006380d8 array (31 files, stride 0x300) and the README notes on clusters #1-#3. Then C (flag enums), not started.
+
+- **Session 15** (`docs/laptop/SESSION-2026-12-10-5.md`, `checkpoint/laptop-types-15`):
+  - **L1/L4**, owner answers (5): the tracer's swap limit is recorded (the 4 tail bases stay probable), `FontListEntry` is now a nested type (R5 no-field 1 -> 0), and member rows stay in the lists.
+  - **L1** `Rec300_006380d8.h` (the 0x006380d8 array, 0x300 x 4; 95 confirmed, 5 declared; no car index; name `WheelState` low, proposed). Adoption: 38 files, 0 mismatches. New `tools/laptop_rec300.py` (the `rec300` trace).
+  - Cluster notes #1-#3. Cluster #2: class 0x005f9c08 found (ctor 0x005aa160, size 0xb0), but its methods aren't tied, so no header.
+  - All headers: confirmed 495 -> 591, declared 15 -> 20, provisional 105 -> 106.
+  - **Next:** B (the audit's next clusters, starting with `Record`/`esi`), the cluster #2 tie, then C (flag enums). None is started.
 
 ## Reporting
 
