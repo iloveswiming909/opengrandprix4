@@ -145,6 +145,52 @@ class TestLiveness(unittest.TestCase):
                      style="asm-like")
         self.assertTrue(self.solve()[self.F]["direct"] & L.BIT["edx"])
 
+    def test_save_survives_a_stdcall_with_pushed_arguments(self):
+        # h: push edx; push 0; push 0x20; call S (compiled, ret 8); pop edx; ret -> h keeps edx
+        S, h = 0x460000, 0x402100
+        self.img.put(S, b"\xc2\x08\x00")                                   # ret 8
+        code = b"\x52" + b"\x6a\x00" + b"\x6a\x20"
+        self.img.put(h, code, call(h + len(code), S), b"\x5a", RET, style="asm-like")
+        self.img.put(0x402000, call(0x402000, self.F), call(0x402005, h), b"\xba\x02\x00\x00\x00", RET,
+                     style="asm-like")                                   # then mov edx, 2
+        p = self.img.program()
+        p.ret_pop = {S: 8, h: 0, self.F: 0, 0x402000: 0}
+        self.assertFalse(p.solve()[self.F]["direct"] & L.BIT["edx"])
+
+    def test_cdecl_argument_is_read_when_add_esp_discards_it(self):
+        # caller: call F; push edx; call C (compiled, ret); add esp, 4; ret -> edx passed to C
+        C = 0x460000
+        self.img.put(C, RET)
+        self.img.put(0x450100, call(0x450100, self.F), b"\x52", call(0x450106, C), b"\x83\xc4\x04", RET)
+        p = self.img.program()
+        p.ret_pop = {C: 0, self.F: 0, 0x450100: 0}
+        self.assertTrue(p.solve()[self.F]["direct"] & L.BIT["edx"])
+
+    def test_bounded_call_table_targets_have_known_callers(self):
+        # dispatcher D: cmp eax, 1; ja skip; add eax, TABLE... here [eax*4 + TABLE] with 2 handlers
+        TABLE = 0x450800
+        H1, H2, D = 0x402200, 0x402300, 0x402000
+        self.img.put(H1, RET, style="asm-like")
+        self.img.put(H2, RET, style="asm-like")
+        self.img.mem[TABLE - BASE: TABLE - BASE + 8] = struct.pack("<2I", H1, H2)
+        code = b"\x83\xf8\x01" + b"\x77\x07" + b"\xff\x14\x85" + struct.pack("<I", TABLE)
+        # cmp eax, 1; ja +7; call [eax*4 + TABLE]; mov [DATA], edx; ret
+        self.img.put(D, code, store(2), RET, style="asm-like")
+        self.img.put(0x402400, call(0x402400, D), b"\xba\x01\x00\x00\x00", RET, style="asm-like")
+        r = self.img.program().solve()
+        self.assertFalse(r[H1]["unknown"])
+        self.assertTrue(r[H1]["direct"] & L.BIT["edx"])            # read after the table call
+
+    def test_import_thunk_reads_no_flags(self):
+        # T: jmp [IAT] (compiler thunk); caller: call F; call T; ret -> F's flags are not read
+        T = 0x460000
+        self.img.put(T, b"\xff\x25" + struct.pack("<I", IAT), style="thunk", kind="compiler")
+        self.img.put(0x402000, call(0x402000, self.F), call(0x402005, T), b"\xba\x01\x00\x00\x00",
+                     b"\xb9\x01\x00\x00\x00", b"\xb8\x01\x00\x00\x00", b"\x31\xc0", RET, style="asm-like")
+        r = self.img.program().solve()[self.F]["direct"]
+        self.assertFalse(r & L.BIT["pf"])
+        self.assertFalse(r & L.BIT["edx"])
+
     def test_value_passed_through_ret_to_a_reading_caller(self):
         g = 0x450100
         self.img.put(g, call(g, self.F), RET)                                  # g: call F; ret
@@ -192,6 +238,14 @@ class TestLiveness(unittest.TestCase):
 
 
 class TestCompared(unittest.TestCase):
+    def test_void_function_restores_kept_eax_but_not_a_return(self):
+        o = L.Outputs(True, L.mask_of(["eax", "ecx"]), False, L.mask_of(["eax", "ecx"]),
+                      L.mask_of(["eax", "ecx"]))
+        self.assertEqual(L.compared("cdecl", "void", o).restore, frozenset({"eax", "ecx"}))
+        self.assertEqual(L.compared("cdecl", "f64", o).restore, frozenset({"eax", "ecx"}))
+        self.assertEqual(L.compared("cdecl", "i32", o).restore, frozenset({"ecx"}))
+        self.assertEqual(L.compared("cdecl", "u16", o).restore, frozenset({"ecx"}))   # ax is returned
+
     def test_regs_compares_only_live_bits_and_flags(self):
         o = L.Outputs(True, L.BIT["eax"] | L.PART[("ecx", 1)], False, 0, L.BIT["eax"] | L.PART[("ecx", 1)])
         c = L.compared("regs", "void", o)

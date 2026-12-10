@@ -177,13 +177,13 @@ uint32_t make_ring_tramp(uint32_t addr, uint32_t target) {
 }
 
 // ------------------------------------------------------------------ ecx / edx preservation
-// [preserve] 0x<addr>=ecx,edx: some caller reads these after the call and the original provably
+// [preserve] 0x<addr>=ecx,edx,eax: some caller reads these after the call and the original provably
 // never writes them (caller liveness, gp4re/liveness.py `compared`; the emu gate models the same
 // restore): 0x0044d8b8 reuses ecx across two calls to 0x44d290. A C-convention
 // reconstruction may clobber them, so its entry goes through a trampoline that records the
 // caller's return address and ecx / edx on a per-thread stack and substitutes preserve_post as the
 // return address; preserve_post puts the values back (after any `ret n`) and returns to the caller.
-struct PreserveFrame { uint32_t ret, ecx, edx, mask; };
+struct PreserveFrame { uint32_t ret, ecx, edx, eax, mask; };
 const unsigned kPreserveDepth = 4096;
 __declspec(thread) PreserveFrame t_pres[kPreserveDepth];
 __declspec(thread) unsigned t_pres_depth = 0;
@@ -192,7 +192,7 @@ extern "C" void preserve_post();
 // frame: [0..7] pushad (edi esi ebp esp ebx edx ecx eax), [8] eflags, [9] the caller's return address
 extern "C" void __cdecl preserve_pre(uint32_t mask, uint32_t* frame) {
     if (t_pres_depth >= kPreserveDepth) return;          // too deep: run unwrapped
-    t_pres[t_pres_depth++] = {frame[9], frame[6], frame[5], mask};
+    t_pres[t_pres_depth++] = {frame[9], frame[6], frame[5], frame[7], mask};
     frame[9] = (uint32_t)&preserve_post;
 }
 
@@ -201,6 +201,7 @@ extern "C" void __cdecl preserve_back(uint32_t* frame) {
     const PreserveFrame& p = t_pres[--t_pres_depth];
     if (p.mask & 1) frame[6] = p.ecx;
     if (p.mask & 2) frame[5] = p.edx;
+    if (p.mask & 4) frame[7] = p.eax;               // void functions only (liveness `compared`)
     frame[9] = p.ret;
 }
 
@@ -252,9 +253,10 @@ void install_hooks() {
     std::unordered_map<uint32_t, const gp4::ImplRecord*> reg;
     for (const gp4::ImplRecord* r = &gp4_impl_begin; r < &gp4_impl_end; ++r)
         if (r->addr && r->impl) reg[r->addr] = r;
-    std::unordered_map<uint32_t, uint32_t> keep;            // [preserve]: bit 0 ecx, bit 1 edx
+    std::unordered_map<uint32_t, uint32_t> keep;            // [preserve]: bit 0 ecx, bit 1 edx, bit 2 eax
     for (auto& kv : ini_section("preserve")) {
-        uint32_t m = (strstr(kv.second.c_str(), "ecx") ? 1u : 0u) | (strstr(kv.second.c_str(), "edx") ? 2u : 0u);
+        uint32_t m = (strstr(kv.second.c_str(), "ecx") ? 1u : 0u) | (strstr(kv.second.c_str(), "edx") ? 2u : 0u) |
+                     (strstr(kv.second.c_str(), "eax") ? 4u : 0u);
         if (m) keep[strtoul(kv.first.c_str(), nullptr, 16)] = m;
     }
     int n = 0, off = 0, kept = 0;

@@ -1,4 +1,4 @@
-"""Which of ecx / edx an original function provably leaves unchanged.
+"""Which of ecx / edx (and eax, when asked) an original function provably leaves unchanged.
 
 A reconstruction written as an ordinary C function (cdecl, thiscall, fastcall, stdcall) may clobber
 ecx and edx, but GP4 has callers that rely on an original keeping them: 0x0044d8b8 calls 0x44d290
@@ -19,13 +19,15 @@ from capstone import x86 as X
 _md = Cs(CS_ARCH_X86, CS_MODE_32)
 _md.detail = True
 _REGS = {"ecx": {X.X86_REG_ECX, X.X86_REG_CX, X.X86_REG_CL, X.X86_REG_CH},
-         "edx": {X.X86_REG_EDX, X.X86_REG_DX, X.X86_REG_DL, X.X86_REG_DH}}
+         "edx": {X.X86_REG_EDX, X.X86_REG_DX, X.X86_REG_DL, X.X86_REG_DH},
+         "eax": {X.X86_REG_EAX, X.X86_REG_AX, X.X86_REG_AL, X.X86_REG_AH}}
 
 
-def preserved(read, addr: int, end: int, max_insn: int = 4000, callee=None) -> set[str]:
-    """read(va, n) -> bytes. Returns the subset of {'ecx', 'edx'} no reachable instruction writes.
-    callee(target) -> set: what a directly called function keeps (None: calls end the proof)."""
-    keep = set(_REGS)
+def preserved(read, addr: int, end: int, max_insn: int = 4000, callee=None,
+              regs: tuple = ("ecx", "edx")) -> set[str]:
+    """read(va, n) -> bytes. Returns the subset of `regs` (of ecx, edx, eax) no reachable instruction
+    writes. callee(target) -> set: what a directly called function keeps (None: calls end the proof)."""
+    keep = set(regs)
     todo, seen, n = [addr], set(), 0
     while todo:
         pc = todo.pop()
@@ -38,8 +40,8 @@ def preserved(read, addr: int, end: int, max_insn: int = 4000, callee=None) -> s
             if insn is None:
                 return set()
             _, written = insn.regs_access()
-            for name, ids in _REGS.items():
-                if ids & set(written):
+            for name in list(keep):
+                if _REGS[name] & set(written):
                     keep.discard(name)
             if not keep:
                 return set()

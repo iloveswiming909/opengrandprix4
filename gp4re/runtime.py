@@ -322,7 +322,7 @@ def write_ini(rt: Path, only_runtime: bool, coverage: bool, hooks_on: bool = Tru
         listed += 1
         if hooks_on:
             hooked.add(r["addr"])
-    # ecx / edx some caller reads after the call and the original provably keeps: the hook restores
+    # ecx / edx (eax for void functions) some caller reads after the call and the original provably keeps: the hook restores
     # them after a C-convention reconstruction, the same set the emu gate restores before comparing
     # (caller liveness, gp4re/liveness.py; a caller of 0x44d290 reuses ecx across two calls)
     from . import liveness

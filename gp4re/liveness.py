@@ -85,7 +85,7 @@ CALLEE_SAVED = BIT["ebx"] | BIT["esi"] | BIT["edi"] | BIT["ebp"]
 # Hand-written code (R1 asm core; R3 GP3-heritage C/asm): same ranges as gp4re/emu.py ASM_REGIONS
 ASM_REGIONS = ((0x401000, 0x446160), (0x510000, 0x560000))
 BUDGET = 3000           # (pc, written) states per walk
-VERSION = 10
+VERSION = 15
 
 _FAMILY: dict[int, int] = {}             # capstone register id -> the parts it covers
 for _name, _ids in (("eax", ("EAX", "AX", "AL", "AH")), ("ecx", ("ECX", "CX", "CL", "CH")),
@@ -167,13 +167,17 @@ def _unparts(r: str, bits: int) -> int:
     return sum(PART[(r, p)] for p in range(3) if bits >> p & 1)
 
 
-def _spush(w: int, r: str, reads: int | None = None) -> tuple[int, bool]:
-    """Push r: `reads` are the bits the push would read (default: r's unwritten parts)."""
+def _spush(w: int, r: str | None, reads: int | None = None) -> tuple[int, bool]:
+    """Push r (None: an opaque slot, push imm / [mem] / sub esp): `reads` are the bits the push
+    would read (default: r's unwritten parts)."""
     d = (w & _SP_DEPTH) >> _SP_DEPTH_SHIFT
     if d >= _SP_CAP:
         return w, False
-    pend = (BIT[r] if reads is None else reads) & BIT[r] & ~w
-    e = REGS.index(r) | _parts(r, w) << 3 | _parts(r, pend) << 6
+    if r is None:
+        e = 7
+    else:
+        pend = (BIT[r] if reads is None else reads) & BIT[r] & ~w
+        e = REGS.index(r) | _parts(r, w) << 3 | _parts(r, pend) << 6
     return (w & ~_SP_DEPTH) | e << (_SP_SHIFT + 12 * d) | (d + 1) << _SP_DEPTH_SHIFT | _PUSHED, True
 
 
@@ -184,9 +188,23 @@ def _spop(w: int):
         return w, None
     sh = _SP_SHIFT + 12 * (d - 1)
     e = (w >> sh) & 0xFFF
-    r = REGS[e & 7]
     w = (w & ~(0xFFF << sh) & ~_SP_DEPTH) | (d - 1) << _SP_DEPTH_SHIFT
+    if e & 7 == 7:
+        return w, (None, 0, 0)
+    r = REGS[e & 7]
     return w, (r, _unparts(r, e >> 3 & 7), _unparts(r, e >> 6 & 7))
+
+
+def _sdrop(w: int, k: int) -> tuple[int, int, bool]:
+    """Remove the top k slots (consumed as arguments or discarded by add esp): (w, their pending
+    reads, whether all k were tracked)."""
+    pend = 0
+    for _ in range(k):
+        w, e = _spop(w)
+        if e is None:
+            return w, pend, False
+        pend |= e[2]
+    return w, pend, True
 
 
 def _sflush(w: int) -> tuple[int, int]:
@@ -213,6 +231,8 @@ class Insn:
     opreg: str = ""     # push/pop of a whole GPR: its name (the walk tracks saves, see _spush)
     esp_use: bool = False   # esp as an explicit operand or address (the pushed slots may be read)
     pop: int = 0        # ret N
+    push_other: bool = False   # push imm / push [mem]: an opaque slot
+    esp_adj: int = 0    # add esp, N (+N) / sub esp, N (-N)
 
 
 class Program:
@@ -229,6 +249,11 @@ class Program:
         self.md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
         self.md.detail = True
         self._popargs: dict[int, bool] = {}
+        self.ret_pop: dict[int, int] = {}            # callee -> bytes its ret pops (build() fills it)
+        self._tables: dict[int, list[int] | None] = {}
+        self._stand_li: dict[int, int] = {}          # pass 2: pass 1's values stand in for cut cycles
+        self._stand_mw: dict[int, int] = {}
+        self._table_spans: set[tuple[int, int]] = set()
         self._insn: dict[int, Insn | None] = {}
         self._mw: dict[int, int] = {}
         self._li: dict[int, int] = {}
@@ -297,10 +322,18 @@ class Program:
                                                      # 1,438 pushal routines none reads the frame
         if mn in ("popal", "popad"):
             writes &= ~ALL_REGS                      # the walk decides: see Program.walk
-        opreg, esp_use = "", False
+        opreg, esp_use, push_other, esp_adj = "", False, False, 0
         if mn in ("push", "pop") and len(i.operands) == 1 and i.operands[0].type == X.X86_OP_REG \
                 and i.operands[0].size == 4 and op in REGS:
             opreg = op
+        elif mn == "push" and len(i.operands) == 1 and i.operands[0].size == 4 and not (
+                i.operands[0].type == X.X86_OP_MEM and X.X86_REG_ESP in (i.operands[0].mem.base,
+                                                                        i.operands[0].mem.index)):
+            push_other = True
+        elif mn in ("add", "sub") and len(i.operands) == 2 and i.operands[0].type == X.X86_OP_REG \
+                and i.operands[0].reg == X.X86_REG_ESP and i.operands[1].type == X.X86_OP_IMM \
+                and i.operands[1].imm % 4 == 0 and 0 < i.operands[1].imm < 0x10000:
+            esp_adj = i.operands[1].imm if mn == "add" else -i.operands[1].imm
         elif mn not in ("push", "pop", "call", "ret", "pushal", "pushad", "popal", "popad", "pushfd",
                         "popfd", "pushfw", "popfw"):
             for o in i.operands:
@@ -319,6 +352,9 @@ class Program:
                     kind = "icall_iat"
         elif mn == "jmp":
             kind, target = ("jmp", imm) if imm is not None else ("ijmp", None)
+            if imm is None and i.operands and i.operands[0].type == X.X86_OP_MEM and not i.operands[0].mem.base \
+                    and not i.operands[0].mem.index and i.operands[0].mem.disp in self.iat:
+                kind = "ijmp_iat"                    # import thunk: a tail call into Win32
         elif mn.startswith("j") or mn.startswith("loop"):
             kind, target = ("jcc", imm) if imm is not None else ("ijmp", None)
         elif mn in ("ret", "retf", "iret", "iretd"):
@@ -332,7 +368,107 @@ class Program:
                 reads &= ~BIT[op]                    # VC6 slot reservation, filled by the next store
                 opreg = ""
         pop = i.operands[0].imm if kind == "ret" and i.operands and i.operands[0].type == X.X86_OP_IMM else 0
-        return Insn(i.size, mn, reads, writes, target, kind, opreg, esp_use, pop)
+        return Insn(i.size, mn, reads, writes, target, kind, opreg, esp_use, pop, push_other, esp_adj)
+
+    def _stack(self, w: int, ins: Insn, inside) -> tuple[int, int]:
+        """The pushed-slot stack across one instruction that is not a register push/pop: (w, the
+        pending reads of slots it may consume). `inside(t)`: t is a branch target in the function."""
+        k = ins.kind
+        if not w & _SP_DEPTH and ins.esp_adj >= 0 and not ins.push_other:
+            return w, 0
+        if ins.push_other:
+            w2, ok = _spush(w, None)
+            return (w2, 0) if ok else _sflush(w)
+        if ins.esp_adj > 0:                          # add esp, N: discards (after a cdecl call: its args)
+            w, pend, _all = _sdrop(w, ins.esp_adj // 4)
+            return w, pend
+        if ins.esp_adj < 0:                          # sub esp, N: opaque local slots
+            for _ in range(-ins.esp_adj // 4):
+                w, ok = _spush(w, None)
+                if not ok:
+                    return _sflush(w)
+            return w, 0
+        if k == "call":
+            t = ins.target
+            if t in self.fn and not self.compiled(t) and not self.pops_args(t):
+                return w, 0                          # hand-written, plain ret: reads no stack slot
+            if t in self.ret_pop:
+                n = self.ret_pop[t] // 4             # stdcall: consumes its args; cdecl: add esp later
+                if not n:
+                    return w, 0
+                w, pend, ok = _sdrop(w, n)
+                return w, pend
+            return _sflush(w)
+        if ins.esp_use or k in ("ret", "icall", "icall_reg", "icall_iat", "ijmp", "ijmp_iat") or \
+                (k in ("jmp", "jcc") and not inside(ins.target)):
+            return _sflush(w)
+        return w, 0
+
+    def icall_table(self, pc: int, fn: int) -> list[int] | None:
+        """Targets of a bounded call table: `cmp r, N; ja/jae skip; ... add r, TABLE; call [r]` or
+        `cmp r, N; ja skip; call [r*4 + TABLE]` (the 0x00531f9c dispatcher). None: not resolved.
+        Entries outside the image are never reached (the bound is one past the real handlers);
+        an entry inside the image that is not a function start leaves the call unresolved."""
+        if pc in self._tables:
+            return self._tables[pc]
+        self._tables[pc] = None
+        i = next(self.md.disasm(self.read(pc, 16), pc), None)
+        if i is None or not i.operands or i.operands[0].type != X.X86_OP_MEM:
+            return None
+        m = i.operands[0].mem
+        prev, q = [], fn                             # straight-line decode of the function up to pc
+        while q < pc:
+            ins = self.insn(q)
+            if ins is None:
+                return None
+            prev.append(q)
+            q += ins.size
+        if q != pc:
+            return None
+        back = [next(self.md.disasm(self.read(a, 16), a)) for a in prev[-8:]]
+        table, reg = None, None
+        if m.base and not m.index and m.disp == 0:
+            reg = m.base
+            for b in back:
+                if b.mnemonic == "add" and len(b.operands) == 2 and b.operands[0].type == X.X86_OP_REG \
+                        and b.operands[0].reg == reg and b.operands[1].type == X.X86_OP_IMM:
+                    table = b.operands[1].imm & 0xFFFFFFFF
+        elif not m.base and m.index and m.scale == 4 and m.disp:
+            reg, table = m.index, m.disp & 0xFFFFFFFF
+        if table is None:
+            return None
+        fam = _FAMILY.get(reg, 0)
+        n = None
+        for b, nxt in zip(back, back[1:]):
+            if b.mnemonic == "cmp" and len(b.operands) == 2 and b.operands[0].type == X.X86_OP_REG \
+                    and _FAMILY.get(b.operands[0].reg, 0) & fam and b.operands[1].type == X.X86_OP_IMM \
+                    and nxt.mnemonic in ("ja", "jae"):
+                n = b.operands[1].imm + (1 if nxt.mnemonic == "ja" else 0)
+        if not n or n > 1024:
+            return None
+        lo, img = self.image_base, self.image
+        if not (lo <= table and table + 4 * n <= lo + len(img)):
+            return None
+        out = []
+        for v in struct.unpack_from(f"<{n}I", img, table - lo):
+            if v in self.fn:
+                out.append(v)
+            elif lo <= v < lo + len(img):
+                return None
+        self._tables[pc] = out
+        self._table_spans.add((table, table + 4 * n))
+        return out
+
+    def _table_call(self, targets: list[int], w: int, asm: bool) -> tuple[int, int, int]:
+        """(reads, must-writes, w after the stack rule) of a resolved table call."""
+        rd, mw = 0, ALL
+        for t in targets:
+            rd |= self.live_in(t)
+            mw &= self.must_write(t)
+        if any(self.compiled(t) or self.pops_args(t) for t in targets):
+            w, pend = _sflush(w)
+            rd |= pend
+        return rd, (mw if targets else 0), w
 
     def pops_args(self, t: int) -> bool:
         """t is compiled, or some `ret N` in its extent pops arguments: a call to it consumes stack
@@ -362,6 +498,17 @@ class Program:
         return self.jt.get(fn)
 
     # ---------------------------------------------------------------- per-function summaries
+    def second_pass(self) -> None:
+        """Pass 1 caches values computed where a recursion cycle was cut with the conservative
+        stand-in (reads everything, writes nothing), and which ones depends on query order. Pass 2
+        recomputes every value with pass 1's (already sound) values as the stand-ins."""
+        self._stand_li = dict(self._li)
+        self._stand_mw = {k: v for k, v in self._mw.items() if not isinstance(k, tuple)}
+        self._li = {}
+        self._mw = {k: v for k, v in self._mw.items() if isinstance(k, tuple)}   # keep preserved()
+        self.cycles = 0
+        self.exits.clear()
+
     def must_write(self, h: int) -> int:
         """What h overwrites on every path from its entry to a ret (0 if unknown)."""
         if h in self._mw:
@@ -369,6 +516,7 @@ class Program:
         if h not in self.fn or h in self._busy:
             if h in self._busy:
                 self.cycles += 1
+                return self._stand_mw.get(h, 0)      # cut cycle: pass 1's value, or nothing
             return 0
         self._busy.add(h)
         end = self.fn[h][0]
@@ -389,8 +537,8 @@ class Program:
                     todo = []
                     break
                 if ins.opreg and ins.mn == "push":
-                    w, _ok = _spush(w, ins.opreg)
-                    w |= ins.writes
+                    w2, ok = _spush(w, ins.opreg)
+                    w = (w2 if ok else _sflush(w)[0]) | ins.writes
                     pc += ins.size
                     continue
                 if ins.opreg and ins.mn == "pop":
@@ -403,9 +551,13 @@ class Program:
                     # unmatched: writes nothing (conservative)
                     pc += ins.size
                     continue
-                if ins.esp_use or (ins.kind == "call" and self.pops_args(ins.target)) \
-                        or ins.kind in ("icall", "icall_reg", "icall_iat"):
-                    w, _pend = _sflush(w)               # the slots may be gone: later pops unmatched
+                tbl = self.icall_table(pc, h) if ins.kind == "icall" else None
+                if tbl is not None:
+                    _rd, mw, w = self._table_call(tbl, w, False)
+                    w |= ins.writes | mw
+                    pc += ins.size
+                    continue
+                w, _pend = self._stack(w, ins, lambda t: h <= t < end)   # lost slots: later pops unmatched
                 w |= ins.writes
                 if ins.mn in ("pushal", "pushad"):
                     w = _pushal(w)
@@ -429,6 +581,9 @@ class Program:
                         continue
                     else:
                         todo.append((t, w))
+                elif ins.kind == "ijmp_iat":         # the import's writes are not known
+                    result &= w
+                    break
                 elif ins.kind == "ijmp":
                     tg = self.switch_targets(h)
                     if not tg:
@@ -448,6 +603,7 @@ class Program:
         `push ecx` that reserves a local slot would otherwise count as a read of ecx."""
         if h in self._li:
             return self._li[h]
+
         if h in self.fn and self.compiled(h) and self.fn[h][2] in ("std", "thiscall"):
             r = CALLEE_SAVED | (BIT["ecx"] if self.fn[h][2] == "thiscall" else 0)
             self._li[h] = r
@@ -455,6 +611,7 @@ class Program:
         if h not in self.fn or h in self._busy:
             if h in self._busy:
                 self.cycles += 1
+                return self._stand_li.get(h, ALL)    # cut cycle: pass 1's value, or everything
             return ALL
         self._busy.add(h)
         a, _b = self.walk(h, self.fn[h][0], h, entry=True)
@@ -496,7 +653,7 @@ class Program:
                 reads, writes, k = ins.reads, ins.writes, ins.kind
                 if not asm and ins.mn == "push":
                     reads = self._narrow_push(reads, w)
-                if ins.opreg and ins.mn == "push" and reads & BIT[ins.opreg]:
+                if ins.opreg and ins.mn == "push":
                     w2, ok = _spush(w, ins.opreg, reads)   # a save until its slot is consumed
                     if ok:
                         reads &= ~BIT[ins.opreg]
@@ -504,6 +661,8 @@ class Program:
                         w = w2 | writes
                         pc += ins.size
                         continue
+                    w, pend = _sflush(w)                # too deep: lose track, the push is a read
+                    a |= pend
                 elif ins.opreg and ins.mn == "pop":
                     q = ins.opreg
                     w, e = _spop(w)
@@ -517,12 +676,16 @@ class Program:
                         w |= BIT[q]
                     pc += ins.size
                     continue
-                if ins.esp_use or k in ("ret", "icall", "icall_reg", "icall_iat", "ijmp") or \
-                        (k == "call" and self.pops_args(ins.target)) or \
-                        (k in ("jmp", "jcc") and not (fn <= ins.target < end)):
-                    if w & _SP_DEPTH:
-                        w, pend = _sflush(w)
-                        a |= pend
+                tbl = self.icall_table(pc, fn) if k == "icall" else None
+                if tbl is not None:                  # a resolved call table: like a call to each entry
+                    a |= reads & ~w
+                    rd, mw, w = self._table_call(tbl, w, asm)
+                    a |= rd & ~w
+                    w |= writes | mw
+                    pc += ins.size
+                    continue
+                w, pend = self._stack(w, ins, lambda t: fn <= t < end)
+                a |= pend
                 a |= reads & ~w
                 w |= writes
                 if ins.mn in ("pushal", "pushad"):
@@ -564,6 +727,10 @@ class Program:
                             return a | (ALL & ~w), b | (ALL & ~w)
                         if k == "jmp":
                             break
+                elif k == "ijmp_iat":               # a Win32 import reads its stack args and saves
+                    a |= CALLEE_SAVED & ~w          # the callee-saved registers; its writes: unknown
+                    b |= ALL & ~w
+                    break
                 elif k == "ijmp":
                     tg = self.switch_targets(fn)
                     if not tg:
@@ -594,6 +761,9 @@ class Program:
                     if ins.kind == "call" and ins.target in self.fn:
                         out.setdefault(ins.target, []).append((f, pc + ins.size))
                         decoded_sites.add(pc)
+                    elif ins.kind == "icall":
+                        for t in self.icall_table(pc, f) or ():
+                            out.setdefault(t, []).append((f, pc + ins.size))
                     elif ins.kind in ("jmp", "jcc") and not (f <= ins.target < end):
                         if ins.target in self.fn:
                             out.setdefault(ins.target, []).append((f, -1))
@@ -607,6 +777,8 @@ class Program:
                         todo.append(ins.target)
                     elif ins.kind == "ijmp":
                         todo += self.switch_targets(f) or []
+                        break
+                    elif ins.kind == "ijmp_iat":
                         break
                     if ins.kind in ("ret", "stop"):
                         break
@@ -624,15 +796,22 @@ class Program:
         return out, stray
 
     def data_refs(self) -> set[int]:
-        """Function starts that appear anywhere in the image as a 32-bit value."""
+        """Function starts that appear anywhere in the image as a 32-bit value, other than inside a
+        resolved call table (sites() calls first, so the tables are known)."""
+        from collections import Counter
         starts = set(self.fn)
-        img, hit = self.image, set()
+        img, hit = self.image, Counter()
         for k in range(4):
             n = (len(img) - k) // 4
             for v in struct.unpack_from(f"<{n}I", img, k):
                 if v in starts:
-                    hit.add(v)
-        return hit
+                    hit[v] += 1
+        lo = self.image_base
+        for a, b in self._table_spans:
+            for v in struct.unpack_from(f"<{(b - a) // 4}I", img, a - lo):
+                if v in hit:
+                    hit[v] -= 1
+        return {v for v, c in hit.items() if c > 0}
 
     # ---------------------------------------------------------------- whole program
     def full_set(self, f: int) -> int:
@@ -646,7 +825,7 @@ class Program:
         return CALLEE_SAVED | self.preserved(f)
 
     def preserved(self, f: int) -> int:
-        """ecx/edx no path of f (or of a direct callee, recursively) writes."""
+        """eax/ecx/edx no path of f (or of a direct callee, recursively) writes."""
         from .preserve import preserved as _p
         key = ("p", f)
         if key in self._mw:
@@ -655,7 +834,8 @@ class Program:
             return 0
         self._busy.add(f)
         keep = _p(self.read, f, self.fn[f][0],
-                  callee=lambda t: {n for n in ("ecx", "edx") if self.preserved(t) & BIT[n]})
+                  callee=lambda t: {n for n in ("eax", "ecx", "edx") if self.preserved(t) & BIT[n]},
+                  regs=("eax", "ecx", "edx"))
         self._busy.discard(f)
         r = mask_of(keep)
         self._mw[key] = r
@@ -664,8 +844,12 @@ class Program:
     def solve(self) -> dict[int, dict]:
         sites, stray = self.sites()
         refs = self.data_refs()
+        in_tables = {t for ts in self._tables.values() if ts for t in ts}
+        # a start found through a data pointer is still unknown, unless its every data reference sits
+        # in a resolved call table (whose call site is then its caller)
         unknown = {f for f, (_e, kind, _st, src) in self.fn.items() if kind != "data" and (
-            f in refs or f in stray or src in ("data-ptr", "imm-ptr", "entry") or not sites.get(f))}
+            f in refs or f in stray or src in ("imm-ptr", "entry") or not sites.get(f)
+            or (src == "data-ptr" and f not in in_tables))}
         ab: dict[tuple[int, int], tuple[int, int]] = {}
         for t, ss in sites.items():
             for caller, ret in ss:
@@ -729,6 +913,9 @@ def build(con=None) -> dict:
         except Exception:
             pass
     p = Program(gb.read, fn, jt, (lo, bytes(image)), set(gb.imports))
+    p.ret_pop = {a: rp or 0 for a, rp in con.execute("SELECT addr, ret_pop FROM functions")}
+    p.solve()
+    p.second_pass()
     res = p.solve()
     data = {"key": _key(con, find_exe()), "version": VERSION, "cycles": p.cycles, "exits": dict(p.exits),
             "functions": {f"0x{a:08x}": v for a, v in sorted(res.items())}}
@@ -846,7 +1033,9 @@ def compared(conv: str, ret: str, o: Outputs) -> Compared:
     for r in ("ecx",) + (() if ret == "i64" else ("edx",)):
         if live & BIT[r]:
             regs[r] = value_mask(live, r)
-    restore = frozenset(r for r in ("ecx", "edx") if r in regs and o.preserved & BIT[r])
+    # eax only when nothing is returned in it: a void function whose original leaves eax alone
+    restore = frozenset(r for r in (("eax",) if ret_bits == 0 else ()) + ("ecx", "edx")
+                        if r in regs and o.preserved & BIT[r])
     return Compared(regs, frozenset(names(live & ALL_FLAGS)), restore)
 
 
