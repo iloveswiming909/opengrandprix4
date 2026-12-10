@@ -1,0 +1,22 @@
+{
+ "files": 59,
+ "files_without_struct": 2,
+ "accesses": 139,
+ "accesses_raw": 6,
+ "accesses_member": 133,
+ "offsets": 45,
+ "offsets_without_field": 2,
+ "offsets_without_field_list": [
+  "FontManager+0x88",
+  "FontManager+0x21514"
+ ],
+ "header_fields_used": 32,
+ "header_fields": 50,
+ "files_with_mismatch": 5,
+ "mismatches": {
+  "multi-field": 3,
+  "narrower": 1,
+  "no field": 2
+ },
+ "header": "SlotTable.h, VoiceSlotTable.h, FontManager.h, ResourceCache.h, CAAudioDriverDX8EAX.h"
+}

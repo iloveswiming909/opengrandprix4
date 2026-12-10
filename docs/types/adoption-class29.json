@@ -1,0 +1,15 @@
+{
+ "files": 47,
+ "files_without_struct": 0,
+ "accesses": 95,
+ "accesses_raw": 0,
+ "accesses_member": 95,
+ "offsets": 40,
+ "offsets_without_field": 0,
+ "offsets_without_field_list": [],
+ "header_fields_used": 40,
+ "header_fields": 69,
+ "files_with_mismatch": 0,
+ "mismatches": {},
+ "header": "Class_005fa374.h, Class_005fa3e8.h, Class_005fa45c.h, Class_005fa4d0.h, Class_005fa544.h, Class_005fa5b8.h, Class_005fa62c.h"
+}

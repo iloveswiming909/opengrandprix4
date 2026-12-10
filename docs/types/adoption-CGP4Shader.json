@@ -1,0 +1,17 @@
+{
+ "files": 35,
+ "files_without_struct": 0,
+ "accesses": 156,
+ "accesses_raw": 0,
+ "accesses_member": 156,
+ "offsets": 138,
+ "offsets_without_field": 0,
+ "offsets_without_field_list": [],
+ "header_fields_used": 138,
+ "header_fields": 173,
+ "files_with_mismatch": 1,
+ "mismatches": {
+  "multi-field": 1
+ },
+ "header": "CGP4Shader.h, CGP4CarShadowShader.h, CGP4AdvancedCarShader.h, CGP4CarShader.h, CGP4CockpitShader.h, CGP4HeatShader.h, CGP4LightMapShader.h, CGP4ReflectionShader.h, CGP4ShadowShader.h, CGP4SingleTextureShader.h, CGP4SteeringWheelShader.h, CGP4TexGenShader.h, CGP4TrackShader.h, CGP4VertexBlendShader.h, CGP4WorldShader.h"
+}
