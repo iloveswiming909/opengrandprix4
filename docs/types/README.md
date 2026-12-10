@@ -721,6 +721,26 @@ empty routine 0x005ae990, then calls a method of the object at +0x4. Slots 1-3 a
   at its own +0x4 and stores this wrapper at the driver's +0xc. No name (no string).
 - Coverage: 49 -> 50 covered vtables, 37 -> 36 uncovered game families.
 
+## The rest of the 0x005f9a10 family, and the 0x005fa05c family (session 18)
+
+- **0x005fa094** (the third SlotTable vtable) adds no field: its only creator 0x005b4200 allocates it with
+  `new(0x10)`, SlotTable's size. It is a `NEED_NONE` row of `SlotTable.h`, like VoiceSlotTable (slot 11 0x005b44a0 is
+  its deleting destructor). The 0x005f9a10 family is now fully covered.
+- **`Class_005fa05c.h`** (0x10; 1 confirmed, 2 declared, 1 provisional). 0x005b4200 (todo) is its constructor: it
+  creates the 0x005fa094 table at +0xc. The derived 0x005f9e7c (HeapAlloc(0x10) in 0x004d8840) adds no field
+  (`NEED_NONE`). Its constructor 0x005b18c0 fills +0x4 with a CAAudioDriverDX8EAX and +0x8 with the Class_005fa068
+  wrapper, and links the wrapper into the driver's +0xc. So these four headers describe one audio object graph:
+  Class_005fa05c -> CAAudioDriverDX8EAX, Class_005fa068, SlotTable.
+- **Tool finding (not fixed this session).** `laptop_class_scan.py` takes any field-usage row whose `base_origin`
+  starts with `self` as a use of the class. A pointer loaded from a field (`target = self->Target04`, then
+  `target->Vtable00`) is therefore credited as a read of the class's own +0x0. The vtable members of
+  Class_005fa068 and Class_005fa05c list such reads (their statuses still hold: Class_005fa068's vtable has
+  its constructor's writes; Class_005fa05c's has real writes in 0x005b4290 that the scan misses). In the other
+  direction, the load itself (`self->Target04`, a read of +0x4) is recorded only as a declaration, which is why
+  `driver` and `table` are `declared`. Fixing both changes evidence across all class headers, so it goes first next
+  session, followed by a full `laptop_class_status.py` re-run.
+- Coverage: 50 -> 53 covered vtables, 36 -> 34 uncovered game families.
+
 ## Not done yet
 
 - GP4PP's flag types (`CarPartsFlags`, `SegPitFlags`, ...) are reduced to plain integers with the
