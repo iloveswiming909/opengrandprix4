@@ -41,11 +41,15 @@ HOOK_CFLAGS = ["/nologo", "/c", "/O2", "/Oy-", "/arch:IA32", "/fp:precise", "/MT
                "/std:c++17", "/W3", "/Zc:threadSafeInit-", "/D_CRT_SECURE_NO_WARNINGS", "/DGP4_HOOK=1"]
 
 # Sections of gp4hook.ini that install leaves alone once they exist, with the defaults a
-# fresh ini gets: the first in-game measurement (plan M0). 0x40f960 is the `call 0x4362cd`
-# (sim step) inside the tick wrapper 0x40f943: one telemetry row per single-player step.
+# fresh ini gets: the first in-game measurement (plan M0). The telemetry tap wraps the entry of
+# Sim_Step 0x4362cd: one row per step, whether the original Sim_Tick 0x40f943 or its
+# reconstruction calls it (the old `callsite=0x40f960` sat inside 0x40f943 and went silent when
+# 0x40f943 was hooked, which blocked M3).
+TELEMETRY_ENTRY = 0x004362CD
 KEPT_SECTIONS = {
-    "telemetry": ["; a `call rel32` that runs once per sim tick; rows go to telemetry.csv",
-                  "callsite=0x40f960"],
+    "telemetry": ["; entry=<function>: its entry is wrapped (the reconstruction runs if [hooks] has it);",
+                  "; callsite=<call rel32> is the older form; rows go to telemetry.csv",
+                  "entry=0x4362cd"],
     "watch": ["; name=type@addr or name=type@[addr]+off; types i8 u8 i16 u16 i32 u32 x8 x16 x32 f32 f64",
               "clock=i32@0x66d814", "step=i32@0x63b830", "stepper=i32@0x7ad8b8", "dtms=i32@0x679b10",
               "dtfrac=u16@0x679b54", "net=u8@0x7ab020", "linkmode=u8@0x7aafd4", "cwnorm=u16@0x6f29a6",
@@ -344,8 +348,9 @@ def write_ini(rt: Path, only_runtime: bool, coverage: bool, hooks_on: bool = Tru
         # land inside decoded code or a listed hook's jmp; the hook skips the '; ...' lines
         # (strtoul gives 0)
         armed = []
+        tap = telemetry_entry(ini)
         for a in cov_starts:
-            if a in hooked:
+            if a in hooked or a == tap:
                 continue
             why = cm.hazard(a)
             if not why and clash(a, 1, windows) is not None:
@@ -363,6 +368,42 @@ def write_ini(rt: Path, only_runtime: bool, coverage: bool, hooks_on: bool = Tru
             "unarmed": unarmed, "callsite_problem": site_problem, "decoded": cm.n_insn, "alt": cm.n_alt}
 
 
+def telemetry_entry(ini: Path) -> int | None:
+    """The [telemetry] entry= address in `ini`, or None (absent, commented out, or callsite= form)."""
+    secs = _ini_sections(ini.read_text(errors="replace"))
+    m = re.search(r"^\s*entry\s*=\s*(0x[0-9a-fA-F]+|[0-9a-fA-F]+)\b", "\n".join(secs.get("telemetry", [])), re.M)
+    return int(m.group(1), 16) if m else None
+
+
+def entry_problem(cm: CodeMap, entry: int, windows: list[int] = (), con: sqlite3.Connection | None = None,
+                  entry_len: int = 0) -> str | None:
+    """Why the [telemetry] entry tap at `entry` is unsafe, or None. The hook writes a 5-byte jmp
+    at a function start. A [hooks] jmp at the same address is fine (the stub calls through it);
+    otherwise the first instruction must be a call/jmp rel32 (re-encoded in a trampoline), or
+    entry_len must cover whole instructions with no relative operand."""
+    if con is not None and not con.execute("SELECT 1 FROM functions WHERE addr=?", (entry,)).fetchone():
+        return f"entry 0x{entry:08x} is not a function start"
+    w = clash(entry, 5, list(windows))
+    if w is not None and w != entry:
+        return f"entry 0x{entry:08x} overlaps the jmp patch of the hook at 0x{w:08x}"
+    why = cm.hazard(entry, 5)
+    if why:
+        return why
+    first = cm.code[entry - cm.lo]
+    if entry_len == 0:
+        return None if first in (0xE8, 0xE9) else (
+            f"entry 0x{entry:08x} starts with 0x{first:02x}: set entry_len to whole instructions >= 5 bytes")
+    from capstone import CS_ARCH_X86, CS_MODE_32, Cs
+    md, off = Cs(CS_ARCH_X86, CS_MODE_32), 0
+    for ins in md.disasm(bytes(cm.code[entry - cm.lo: entry - cm.lo + entry_len + 16]), entry):
+        if off >= entry_len:
+            break
+        if ins.mnemonic.startswith(("call", "j", "loop")) and ins.op_str.startswith("0x"):
+            return f"entry_len copies the relative {ins.mnemonic} at 0x{ins.address:08x}"
+        off += ins.size
+    return None if off == entry_len else f"entry_len {entry_len} ends inside an instruction"
+
+
 def callsite_problem(cm: CodeMap, ini: Path, windows: list[int] = (), con: sqlite3.Connection | None = None
                      ) -> str | None:
     """Why the [telemetry] call site or a [snapshot_sites] site in `ini` is not a safe `call rel32`
@@ -370,7 +411,13 @@ def callsite_problem(cm: CodeMap, ini: Path, windows: list[int] = (), con: sqlit
     a site in a function the main decode does not reach (found by a sweep) counts when the decode
     from that function's own start reaches it (CodeMap.add_candidates)."""
     secs = _ini_sections(ini.read_text(errors="replace"))
-    m = re.search(r"^\s*callsite\s*=\s*(\w+)", "\n".join(secs.get("telemetry", [])), re.M)
+    tap = telemetry_entry(ini)
+    if tap is not None:
+        m = re.search(r"^\s*entry_len\s*=\s*(\d+)", "\n".join(secs.get("telemetry", [])), re.M)
+        why = entry_problem(cm, tap, windows, con, int(m.group(1)) if m else 0)
+        if why:
+            return why
+    m = None if tap is not None else re.search(r"^\s*callsite\s*=\s*(\w+)", "\n".join(secs.get("telemetry", [])), re.M)
     sites = [m.group(1)] if m else []
     sites += [ln.split("=", 1)[0].strip() for ln in secs.get("snapshot_sites", [])
               if "=" in ln and not ln.lstrip().startswith(";")]

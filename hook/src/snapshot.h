@@ -1,22 +1,29 @@
 #pragma once
-// snapshot.h - real-state snapshots at the telemetry call site (plan M2, capture side).
+// snapshot.h - real-state snapshots at the telemetry tap (plan M2, capture side).
 //
 // Measurement only: nothing here changes what the game computes. Right before the sim step
-// that the [telemetry] call site redirects (0x40f960: call 0x4362cd), the stub hands us its
+// that the [telemetry] tap wraps (entry=0x4362cd, Sim_Step), the stub hands us its
 // saved register block; we copy the entry state - registers, flags, the x87 state (FNSAVE,
 // restored at once), the stack window and every page of the writable image that differs from
 // the first snapshot - and a writer thread stores it in the shared capture format read by
 // gp4re/capture.py (build/capture, session directory runtime/GP4/captures/<session>/):
 //   session.json   exe sha256, the range, the function list (every function snapshotted)
 //   base.bin       every page of the writable image at the first snapshot
-//   <func>_<seq>.cap  one per snapshot: header, regs, FNSAVE + MXCSR, stack window, delta pages
-// The oracle replays the step from these states and derives the entry states of the
-// functions it calls. Pages are stored as zlib streams of stored (uncompressed) blocks.
+//   <func>_<seq>.cap  one per snapshot: header, regs, FNSAVE + MXCSR, stack window, delta pages,
+//                  heap records, then (format 2) u32 heap base number + u32 n + n x {va, size}
+//   heap_base_<k>.bin  every heap page at a heap rebase, {u32 va, u32 raw_len, u32 comp_len, zlib}
+// A heap snapshot stores the pages that differ from the current heap base, XORed against it (bit
+// 0 of a record's va), and the regions present; the reader fills the rest from the base. The
+// oracle replays the step from these states and derives the entry states of the functions it
+// calls. Pages are zlib streams (capz, hook/src/capture.h: fixed-Huffman LZ77).
 //
 // [snapshot] enabled=1  session=<name>  first=<n>  every=<k>  max=<m>
 //   first: snapshot the first n steps; every: after those, every k-th step (0 = none);
 //   max: stop after m snapshots. Snapshots that would overflow the writer queue are dropped
 //   and counted (the sim thread never waits for the disk).
+//   heap_every=<k> (1 = every snapshot) and heap_ticks=<t,...>: steps that carry the heap;
+//   heap_delta=0 makes every heap snapshot a full base; heap_rebase=<pct> (default 50): a new
+//   base when more than pct percent of the heap pages changed.
 #include <stdint.h>
 
 namespace snap {
@@ -39,6 +46,10 @@ void before_step(const uint32_t* frame, uint32_t func, uint32_t ret, unsigned lo
 // the heap when the queue is full - for one-shot moments such as session start or the track
 // build, where a stall changes nothing the game computes. The schedule is the caller's.
 void before_call(const uint32_t* frame, uint32_t func, uint32_t ret, bool heap, bool wait);
+
+// True on the thread that is copying game memory for a snapshot: an access violation there is
+// an unreadable page the copy expects and skips, so the fault log leaves it out.
+bool copying();
 
 // Writes what is still queued (on the calling thread: at process exit the writer thread is
 // already gone) and logs the summary line.

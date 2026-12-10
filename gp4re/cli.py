@@ -426,11 +426,15 @@ def cmd_ghidra(a):
 def cmd_capture(a):   # [capture-replay patch]
     from . import capture
     if a.caction == "import":
-        _p(capture.cmd_import(a.src, a.name, REPO), True)
+        _p(capture.cmd_import(a.src, a.name, REPO, move=a.move), True)
     elif a.caction == "stats":
         _p(capture.cmd_stats(REPO), True)
     elif a.caction == "list":
         _p(capture.cmd_list(parse_addr(a.addr), REPO), True)
+    elif a.caction == "derive":
+        _p(capture.cmd_derive(a.sessions or "", REPO, a.only), True)
+    elif a.caction == "states":
+        _p(capture.cmd_states(REPO, a.min), True)
 
 
 def cmd_runtime(a):
@@ -518,8 +522,14 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("capture", help="import/inspect in-game capture sessions (T1r replay)")   # [capture-replay patch]
     csub = s.add_subparsers(dest="caction", required=True)
     ci = csub.add_parser("import"); ci.add_argument("src"); ci.add_argument("--session", dest="name")
+    ci.add_argument("--move", action="store_true", help="move the files instead of copying them (saves disk)")
     csub.add_parser("stats")
     cl = csub.add_parser("list"); cl.add_argument("addr")
+    cd = csub.add_parser("derive", help="entry states of every function a captured one calls (derived.json)")
+    cd.add_argument("sessions", nargs="?", help="s1+s2 (default: every session)")
+    cd.add_argument("--only", help="comma-separated parent functions to run")
+    cs = csub.add_parser("states", help="todo/deferred functions by number of real entry states")
+    cs.add_argument("--min", type=int, default=8)
     s.set_defaults(fn=cmd_capture)
     s = sub.add_parser("runtime", help="(lead) prepare/run the in-game T2 harness")
     s.add_argument("action", choices=["prepare", "install", "uninstall", "coverage-import"])

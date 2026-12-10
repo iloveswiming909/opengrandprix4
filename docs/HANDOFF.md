@@ -1,11 +1,11 @@
-# Handoff (2026-12-10, phase 1 finished)
+# Handoff (2026-12-10, phase 2: captures)
 
-Read this first, then `AGENTS.md`, `docs/WORKLOAD.md` and `docs/SESSION-2026-12-06-linux.md`.
+Read this first, then `AGENTS.md`, `docs/WORKLOAD.md` and `docs/SESSION-2026-12-10-desktop.md` (phase 2).
 
 ## State
 
-Branch `desktop/phase1-finish` (PR into `main`; phase 1 merged as PR #29). **Single ledger on the desktop** (2026-12-09, after phase 1): accepted 5,913, accepted-runtime
-317, deferred 140, excluded 4,295, todo 2,198 (2026-12-10); 32.1% of game code bytes (the denominator grew with
+Branch `desktop/phase2-captures` (PR into `main`). **Single ledger on the desktop** (2026-12-09, after phase 1): accepted 5,919, accepted-runtime
+317, deferred 134, excluded 4,295, todo 2,198 (2026-12-10, phase 2); 32.7% of game code bytes (the denominator grew with
 the absorbed and newly added code). Ghidra 12.2 runs on the portable JDK 25 in `toolchain/`
 (12.2 refuses JDK 21); every todo function's packet has its pseudocode. R5 is in it: the laptop's
 L0 export (`docs/laptop/r5-ledger.jsonl`, 255 rows) was imported with `tools/import_ledger_jsonl.py`
@@ -20,6 +20,7 @@ mechanism and `tests/test_fence.py` stay). Active goal **`race`** = race-mark0..
 
 | Date | PR | What landed |
 |---|---|---|
+| 12-10 | phase 2 | capture format 2 (heap base + XOR deltas), writer faults fixed, telemetry tap at Sim_Step entry, 33 capture sites, `capture derive`/`states`, captures count toward coverage for every function, layouts from headers (`gp4re/layout_gen.py`), call-site domain suggestions + `tools/nightly_probe.py`, 20 deferred re-tried (6 accepted), `progress/functions.tsv` |
 | 12-10 | phase 1 finish | 27 shape failures fixed; added-start keep rule fixed (24 undone); the laptop's 1,953 proposed actions reviewed (869 applied, 29 of them reverted) in `docs/boundaries/proposed-actions-review.tsv`; 17 boundary deferrals requeued |
 | 12-09 | phase 1 | Ghidra 12.2 as second source (function list + pseudocode in packets); three-source start reconciliation, every disagreement ruled (`docs/boundaries/`); 65 starts added, 14 second entries re-included, 48 false starts absorbed, 23 data rows (13 inline strings); `fix_switches` above 0x513000; fingerprint covers interior starts; export unfrozen; read-only ledger for read commands |
 | 12-09 | phase 0 | fence cleared, R5 goals restored, laptop R5 ledger imported and regressed; worker core (8 KB) + `prompts/modules/`; `cand.cpp` archived by `work try`; per-function dependency fingerprint and `regress --changed`; Haiku and T3 placeholders removed |
@@ -136,7 +137,7 @@ standalone build linking every `src/gp4/**` file with extracted data tables (5),
 readability pass over older accepts (6). Each phase ends with its acceptance check, a checkpoint
 PR and tokens per accept in the session note.
 
-## Known gaps (recorded 2026-12-09, not fixed yet)
+## Known gaps (updated 2026-12-10)
 
 1. **The emu gate does not compare ecx/edx for C conventions.** It checks only ebx/esi/edi/ebp,
    but some callers rely on ecx/edx the original never writes (`0x0044d8b8` sets ecx once and
@@ -144,24 +145,26 @@ PR and tokens per accept in the session note.
    reachable instruction writes and the hook restores them after the reconstruction (465 hooks,
    `[preserve]` in `gp4hook.ini`). The emulator does not check this. The fix is the plan's
    caller-liveness work (phase 4, C6): compare what some caller reads.
-2. **`FUN_00531f9c` has not been tried in game since the adapter fixes.** It was switched off as
-   a suspect for the "OK" crash, which turned out to be the adapter bug; every other accepted hook
-   ran (T2 with 5,746 of 5,747 hooks). Its caller `0x00513be7` is deferred on it.
-3. **The telemetry tap at `0x0040f960` sits inside the hooked `FUN_0040f943`** (Sim_Tick). With
-   hooks on, the reconstruction runs instead and the tap never fires, so telemetry records nothing.
-   This blocks M3 (the hooks-off vs hooks-on telemetry race) until the tap moves, e.g. to the
-   call site of `0x0040f943` or into the hook's own wrapper.
+2. *Fixed 2026-12-10:* `FUN_00531f9c` ran hooked in game (front end + 2 laps, no crash; coverage
+   was off, so its execution count is unproven).
+3. *Fixed 2026-12-10:* the telemetry tap sits at Sim_Step's entry `0x004362cd` and records with
+   hooks on (run A: 5,900 rows, every step +1). M3 is unblocked.
 4. **GP4 needs a mounted CD drive.** Any drive of type CD-ROM: `0x004d17c0` looks for
    `sound\PC\tk1.st1` on drives D: onward; without one the game says it "needs to be run from a
    CD drive" and exits. Every in-game step (coverage, T2, captures, M3) needs it.
-5. **Capture settings and the heap the snapshots miss.** t1r1: `[snapshot] first=3 every=200
-   max=20 heap=1` plus one `[snapshot_sites]` site per function (870 MB). t1r2: `session=t1r2
-   first=600 every=150 max=60 heap_every=600`, 10 sites (381 MB). Both left handled faults in the
-   hook's own snapshot writer (eip `0x66897620`). Replays still go invalid on unmapped reads near
-   `0x0df7xxxx` (eip `0x0050d02a`): one large heap block is not in the snapshots (`0x004362cd`
-   invalid on all 940 replays; `0x00435b61` 45 of 954 valid). Next capture: heap regions on the
-   step snapshots (`heap_every=` lower, `max` lowered for size) and `heap=` = `max` on the sites.
-   Once-per-session functions need captures across several sessions.
+5. *Fixed 2026-12-10:* the snapshot writer faults (writer buffers in the game heap) and the missing
+   heap (t1r2 never reached a heap tick). Captures are format 2.
+6. **GP4 crashes at `0x005ad79a` during capture runs.** It's a race in the game's sound code
+   (GetVolume/SetVolume on a buffer slot another thread clears), on race start or reload. It hit 4
+   of 5 capture runs, never the hooks-on run without snapshots. Lighter settings and less hook
+   memory didn't remove it. Try captures with fewer step snapshots, or `[snapshot_sites]` only.
+7. **The game froze on pause** in c1c_3 (snapshots already off, no fault logged). Unexplained.
+8. **Disk.** C: had 5.6 GB free after phase 2 (the floor is 5 GB). `build/captures/` holds about
+   6 GB (t1r1, t1r2, c1b, c1b_2, c1c, c1c_2): ask the owner before deleting any of it. Snapshots are
+   off in `runtime/GP4/gp4hook.ini`.
+9. **`specs/layouts/drives_0081ea08.json` is invalid JSON** (an invalid escape): fix by hand.
+10. **Derive times out on some parents**, e.g. `0x40ce15` at tick 0 (the `0x44054e` chain), so
+    those callees get no derived states.
 
 ## Never
 

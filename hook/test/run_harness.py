@@ -148,15 +148,19 @@ def main() -> int:
     from gp4re import capture as cap
     sdir = RUN / "captures" / "harness"
     check("snapshot: session harness" in log, "snapshot session started")
-    check(re.search(r"snapshot-summary taken=25 written=29 dropped=0 heap=2 heap_skipped=0", log) is not None,
+    check(re.search(r"snapshot-summary taken=25 written=29 dropped=0 heap=4 heap_skipped=0 heap_bases=1 page_faults=0",
+                    log) is not None,
           "snapshot summary: 25 taken (20 steps + 5 at sites), 29 files written (+ base + session.json x3), "
-          "none dropped, 2 with heap")
+          "none dropped, 4 with heap, 1 heap base, no unreadable pages")
+    step_entry = int(addrs.get("step_entry", "0"), 16)
+    check(f"telemetry: entry {step_entry:08x} -> stub" in log and "trampoline to the original" in log,
+          "telemetry entry tap on step_entry through a trampoline")
     sess = __import__("json").loads((sdir / "session.json").read_text()) if (sdir / "session.json").exists() else {}
     lo, hi = (int(x, 16) for x in sess.get("range", ["0", "0"]))
     check(sess.get("exe_sha256") and hi > lo, f"session.json has the exe hash and the range {lo:#x}-{hi:#x}")
     base = cap.read_base(sdir / "base.bin", strict=False) if (sdir / "base.bin").exists() else {}
     check(len(base) == (hi - lo) // 0x1000, f"base.bin has every page of the range ({len(base)})")
-    inner, counter = int(addrs.get("inner_tick", "0"), 16), int(addrs.get("counter", "0"), 16)
+    inner, counter = step_entry, int(addrs.get("counter", "0"), 16)    # the tapped function
     caps = sorted(sdir.glob(f"{inner:08x}_*.cap"))
     check(len(caps) == 20, f"20 step snapshot files ({len(caps)})")
     ok_func = ok_ret = ok_fpu = ok_counter = True
@@ -170,13 +174,33 @@ def main() -> int:
         page = counter & ~0xFFF
         mem = c.delta.get(page, base.get(page))
         ok_counter &= mem is not None and int.from_bytes(mem[counter - page:counter - page + 4], "little") == k
-    check(ok_func, "each snapshot is of inner_tick, seq 0..19")
+    check(ok_func, "each snapshot is of step_entry, seq 0..19")
     check(ok_ret, "stack window starts with the original return address (outer_site+5)")
     check(ok_fpu, "FNSAVE image is 108 bytes")
     check(ok_counter, "base + delta reproduce the step counter before each step (k)")
     heaps = [len(cap.read_capture(p, strict=False).heap) for p in caps]
-    check(len(heaps) > 4 and heaps[4] > 0 and all(h == 0 for k, h in enumerate(heaps) if k != 4),
-          f"heap regions only in the heap step (step 5: {heaps[4] if len(heaps) > 4 else '-'} chunks)")
+    hsteps = {4, 8, 12}
+    check(len(heaps) > 12 and all(heaps[k] > 0 for k in hsteps) and all(h == 0 for k, h in enumerate(heaps) if k not in hsteps),
+          f"heap regions only in the heap steps 5, 9, 13 ({[heaps[k] for k in sorted(hsteps) if k < len(heaps)]} regions)")
+    # format 2: step 5 is the first heap snapshot, a rebase (heap_base_1.bin, no records of its own);
+    # steps 9 and 13 store only XOR records against it; all three rebuild the buffer exactly
+    hb = int(addrs.get("heap_buf", "0"), 16)
+    raw = [cap.read_capture(caps[k], strict=False, materialize=False) for k in sorted(hsteps) if k < len(caps)]
+    check(len(raw) == 3 and all(c.version == 2 and c.heap_base == 1 for c in raw) and (sdir / "heap_base_1.bin").exists(),
+          "heap steps: format 2, heap_base_1.bin")
+    # (pages that appeared after the base - the process heap grows - are plain records)
+    check(len(raw) == 3 and not raw[0].heap and any(va & 1 for va, _ in raw[1].heap) and
+          sum(len(d) for _, d in raw[1].heap) < sum(sz for _, sz in raw[1].heap_regions) // 4,
+          f"step 5 is the rebase (no records); step 9 stores XOR records, under a quarter of its heap")
+    ok_hb = True
+    for k in sorted(hsteps):
+        c = cap.read_capture(caps[k], strict=False)
+        got = None
+        for va, data in c.heap:
+            if va <= hb + 0x2000 < va + len(data):
+                got = int.from_bytes(data[hb + 0x2000 - va:hb + 0x2004 - va], "little")
+        ok_hb &= got == k
+    check(ok_hb, "heap buffer word rebuilt from base + XOR records = the step number before each heap step")
 
     # 3c. [snapshot_sites]: site_call (hits 1, 2, 3, 6 of 7 taken, heap on the first) and nest_call
     st, sc, nc, nt = (int(addrs.get(k, "0"), 16) for k in ("site_target", "site_call", "nest_call", "nest_target"))
