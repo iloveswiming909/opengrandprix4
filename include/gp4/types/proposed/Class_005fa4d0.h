@@ -33,9 +33,9 @@
 #pragma pack(push, 1)
 // SIZE 0x24
 struct Class_005fa4d0 : Class_005fa374 {
-    float field_18;         // 0x018 confirmed: 0x005cb150 (w), 0x005cb180 (r), 0x005cb1a0 (w), 0x005cb2f0 (r) | formatted with "%6f" (string 0x009ed62c) by slot 9 (0x005cb2f0)
-    float field_1c;         // 0x01c confirmed: 0x005cb150 (w), 0x005cb180 (w), 0x005cb1a0 (r), 0x005cb310 (r) | formatted with "%6f" by slot 10 (0x005cb310)
-    float field_20;         // 0x020 confirmed: 0x005cb070 (r), 0x005cb150 (w), 0x005cb330 (r), 0x005cb3a0 (r), 0x005cb3c0 (r), 0x005cb3e0 (r), 0x005cb400 (r), 0x005cb420 (r) | formatted with "%6f" by slot 11 (0x005cb330); read as 4 bytes by slots 16-27
+    float field_18;         // 0x018 confirmed: 0x005cafc0 (r), 0x005cb150 (w), 0x005cb180 (r), 0x005cb1a0 (w) +1 | formatted with "%6f" (string 0x009ed62c) by slot 9 (0x005cb2f0)
+    float field_1c;         // 0x01c confirmed: 0x005cafc0 (r), 0x005cb150 (w), 0x005cb180 (w), 0x005cb1a0 (r) +1 | formatted with "%6f" by slot 10 (0x005cb310)
+    float field_20;         // 0x020 confirmed: 0x005cafc0 (r), 0x005cb070 (r), 0x005cb150 (w), 0x005cb330 (r) +5 | formatted with "%6f" by slot 11 (0x005cb330); read as 4 bytes by slots 16-27
 };
 #pragma pack(pop)
 

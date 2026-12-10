@@ -94,7 +94,7 @@ shared type from L1 would replace. This becomes the work list for the plan's pha
 not byte matching. Do not extend `docs/t3/` or `tools/t3/` for byte matching. `tools/t3/boundaries.py`
 and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
 
-## Status (laptop, updated 2026-12-10, session 11)
+## Status (laptop, updated 2026-12-10, session 12)
 
 - [x] **L0** done 2026-12-08, PR #15. The baseline is method (a), the backup
   `state/backups/gp4re.20261207-191516.split-baseline.sqlite`: the desktop copy, taken before
@@ -166,6 +166,11 @@ and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
   - **Freshness** (#45, `checkpoint/laptop-fresh-02`): `applied.tsv` settles 236 addresses until `functions.tsv` exists. The 11 absorbs of re-included starts are dropped; rejections stay at 373.
   - **L4** (#46, `checkpoint/laptop-audit-02`): adoption lists. CarDynamicData has 315 raw-`GP4_FIELD` files (1,231 accesses, 278 offsets, 0 unmapped) and TrackSector 23.
   - **Next:** after #44 is merged, the eleven derived 31-slot headers and their names (step C, not started), then re-run `laptop_adoption.py`.
+
+- **Session 12** (`docs/laptop/SESSION-2026-12-10-2.md`, one branch `checkpoint/laptop-types-12`):
+  - **A:** the `beyond size` flag (0 rows); the block-copy rule (86 rows, `rulings.json` `_block_copy`); the adoption re-run (0 straddles, 3 multi-field); the REQUESTS line on the 40 rows reworded.
+  - **B (L1/L2):** the eleven derived 31-slot headers and `Class_005fa6b0_members.h` (78/4/28); the base is now 10/1/21. Names `MenuElement`, `MenuElement_Create`, `Menu_Load` (low).
+  - **Next:** C (adoption lists for the class headers, `checkpoint/laptop-audit-03`), then D (the audit's next clusters). Neither is started.
 
 ## Reporting
 

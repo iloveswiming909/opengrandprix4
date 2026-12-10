@@ -151,10 +151,16 @@ header's members.
 
 | type | list | files (no per-file struct) | accesses | offsets | offsets with no header field | header fields used / named | files with a mismatch | mismatches |
 |---|---|---|---|---|---|---|---|---|
-| `CarDynamicData` | `adoption-CarDynamicData.tsv` | 315 (314) | 1231 | 278 | 0 | 250 / 324 | 75 | narrower 109, straddle 8 |
+| `CarDynamicData` | `adoption-CarDynamicData.tsv` | 315 (314) | 1231 | 278 | 0 | 250 / 324 | 74 | narrower 109, multi-field 3 |
 | `TrackSector` | `adoption-TrackSector.tsv` | 23 (23) | 52 | 30 | 0 | 30 / 88 | 6 | narrower 8 |
 
 Mismatch kinds: *narrower* (an interior or narrower read of a wider field, e.g. the high word of a
 16.16 value: adopt through the field, then shift or cast), *multi-field* (a wide access the owner ruled
 multi-field: keep a cast or a union-free helper), *straddle* (not yet ruled), *pad* (the offset is
 padding in the header).
+
+Re-run of 2026-12-10 (session 12), on `main` after #44 (the straddle rule) and with the block-copy
+rule (owner answer 2026-12-10 (2): one element of an inlined memcpy is a multi-field access): the
+8 CarDynamicData straddles are now **3 multi-field accesses** (0x70, 0x11c, 0x11e, as ruled) and
+**0 straddles**; files with a mismatch 75 -> 74. No raw `GP4_FIELD` row of either type is part of a
+block copy, so the block-copy rule changes nothing here. TrackSector is unchanged.

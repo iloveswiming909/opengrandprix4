@@ -24,6 +24,9 @@ Per GP4PP field:
 A placeholder that accepted code reads with its exact width becomes `unk_<off>` (confirmed).
 Accesses that cross a GP4PP field boundary are conflicts: a straddle until ruled, or a multi-field
 access (rulings.json multi_field: accepted code uses the narrower fields, so the layout stays).
+Rows that tools/laptop_field_usage.py marks `block copy` (one element of a run of same-width copies,
+an inlined memcpy) are always multi-field accesses and never evidence of a field's width
+(rulings.json _block_copy, owner answer 2026-12-10 (2)).
 Owner rulings (renames, retyped fields, notes, excluded functions) come from
 docs/types/rulings.json and are applied before the evidence is matched.
 
@@ -130,6 +133,8 @@ def load_evidence(groups: set[str], struct_re: re.Pattern | None, origin_re: re.
     traced_k = load_traced(traced_kind) if traced_kind else set()
     with open(fu.OUT, newline="") as fh:
         for r in csv.DictReader(fh, delimiter="\t"):
+            if r.get("note") == "beyond size":  # constant index past the known size: maybe the next object
+                continue
             if r["rw"] == "decl":
                 if struct_re and struct_re.search(r["struct"]) and r["offset"] != "?":
                     decl.append(r)
@@ -231,6 +236,11 @@ def main():
             continue
         i = bisect.bisect_right(starts, r["o"]) - 1
         f = fields[i]
+        if "block copy" in r.get("note", ""):
+            # block-copy rule (owner answer 2026-12-10 (2), rulings.json _block_copy): one element of an
+            # inlined memcpy is a multi-field access, never a field width: listed, not evidence
+            conflicts.append(("multi-field", f, r))
+            continue
         per[i].append(r)
         if r["w"] and r["o"] + r["w"] > f["off"] + f["size"]:
             mf = rul.get("multi_field", {}).get(f"0x{r['o']:x}", {})

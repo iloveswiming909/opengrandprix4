@@ -12,6 +12,9 @@ tools/laptop_class_scan.py's JSON (build/types/classes/). This tool rewrites onl
              class members; see nested types below)
   declared   declared at this offset by a tied method's per-file `this` struct, never used
   partial    only used with another width (kept when the header already says partial)
+  (block copies, owner answer 2026-12-10 (2): an element of an inlined memcpy, which
+  laptop_class_scan.py records as rw copy-r/copy-w, is a multi-field access: it is named in the
+  evidence as "multi-field: block copy by ..." and never confirms a width)
   (an array member counts uses of any element at the element width; an embedded struct such as a
   base-class subobject counts any use at its start)
   provisional no accepted use or declaration (disassembly, specs/ or community source only)
@@ -45,6 +48,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 HDR = ROOT / "include" / "gp4" / "types" / "proposed"
 CLS = ROOT / "build" / "types" / "classes"
 
+D31 = "005fa138 005fa228 005fa2f8 005fa754 005fa7d4 005fa850 005fa8cc 005fa958 005fa9d4 005faa50 005faacc".split()
 # header -> (class struct, scan JSONs of its vtables / instance)
 HEADERS = {
     "SlotTable.h": ("SlotTable", ["HandleTable"]),
@@ -74,7 +78,20 @@ HEADERS = {
     "Class_005fa544.h": ("Class_005fa544", ["V0x005fa544"]),
     "Class_005fa5b8.h": ("Class_005fa5b8", ["V0x005fa5b8"]),
     "Class_005fa62c.h": ("Class_005fa62c", ["V0x005fa62c"]),
-    "Class_005fa6b0.h": ("Class_005fa6b0", ["V0x005fa6b0"]),
+    # the 31-slot base takes the uses of its derived classes' tied methods too (a derived object
+    # contains the base; session 12): only offsets below 0xe0 are base members
+    "Class_005fa6b0.h": ("Class_005fa6b0", ["V0x005fa6b0"] + [f"V0x{v}" for v in D31]),
+    "Class_005fa138.h": ("Class_005fa138", ["V0x005fa138"]),
+    "Class_005fa228.h": ("Class_005fa228", ["V0x005fa228"]),
+    "Class_005fa2f8.h": ("Class_005fa2f8", ["V0x005fa2f8"]),
+    "Class_005fa754.h": ("Class_005fa754", ["V0x005fa754"]),
+    "Class_005fa7d4.h": ("Class_005fa7d4", ["V0x005fa7d4"]),
+    "Class_005fa850.h": ("Class_005fa850", ["V0x005fa850"]),
+    "Class_005fa8cc.h": ("Class_005fa8cc", ["V0x005fa8cc"]),
+    "Class_005fa958.h": ("Class_005fa958", ["V0x005fa958"]),
+    "Class_005fa9d4.h": ("Class_005fa9d4", ["V0x005fa9d4"]),
+    "Class_005faa50.h": ("Class_005faa50", ["V0x005faa50"]),
+    "Class_005faacc.h": ("Class_005faacc", ["V0x005faacc"]),
 }
 # nested struct -> (parent class struct, parent field offset its base is loaded from)
 NESTED = {
@@ -107,7 +124,7 @@ def size_of(ctype: str, stars: str = "", arr: str = ""):
 
 def evidence(names):
     per = collections.defaultdict(lambda: {"use": collections.defaultdict(set), "decl": set(),
-                                           "other": collections.defaultdict(set)})
+                                           "other": collections.defaultdict(set), "copy": set()})
     for n in names:
         d = json.loads((CLS / f"{n}.json").read_text())
         for off, entries in d["fields"].items():
@@ -120,7 +137,10 @@ def evidence(names):
                     per[int(off, 16)]["decl"].add((rest.split()[-1], ctype.strip()))
                 else:
                     ctype, rw, addr = parts
-                    per[int(off, 16)]["use"][(addr, ctype)].add(rw)
+                    if rw.startswith("copy-"):  # one element of a block copy: multi-field, not a width
+                        per[int(off, 16)]["copy"].add(addr)
+                    else:
+                        per[int(off, 16)]["use"][(addr, ctype)].add(rw)
     return per
 
 
@@ -160,7 +180,7 @@ def rewrite(path: pathlib.Path, cls: str, names):
     cls_status, cls_names, nested = {}, {}, []
     struct = None
     for i, ln in enumerate(lines):
-        sm = re.match(r"\s*struct\s+(\w+)\s*\{", ln)
+        sm = re.match(r"\s*struct\s+(\w+)\s*(?::\s*\w+\s*)?\{", ln)  # `struct X : Base {` too (session 12)
         if sm:
             struct = sm.group(1)
         m = MEMBER.match(ln)
@@ -186,11 +206,12 @@ def rewrite(path: pathlib.Path, cls: str, names):
             n = width // elem if (arr and width and elem) else 1
             use = collections.defaultdict(set)
             other = collections.defaultdict(set)
-            decl = set()
+            decl, copy = set(), set()
             for k in range(n):
                 e = ev.get(off + k * (elem or 0))
                 if not e:
                     continue
+                copy |= e["copy"]
                 for (addr, ct), rws in e["use"].items():
                     # an embedded struct (base-class subobject, width unknown) takes any use at its start
                     ok = elem is None or size_of(ct) in ({elem, width} if arr else {width})
@@ -207,6 +228,8 @@ def rewrite(path: pathlib.Path, cls: str, names):
                 new, evs = "declared", "decl in " + ", ".join(decl[:4]) + (f" +{len(decl) - 4}" if len(decl) > 4 else "")
             else:
                 new, evs = "provisional", "no accepted use or declaration"
+            if copy:
+                evs += "; multi-field: block copy by " + ", ".join(sorted(copy)[:4])
         if struct == cls:
             cls_status[int(off_s, 16)] = new
             cls_names[int(off_s, 16)] = mname

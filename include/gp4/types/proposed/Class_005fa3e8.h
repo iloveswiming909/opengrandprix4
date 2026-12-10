@@ -33,9 +33,9 @@
 #pragma pack(push, 1)
 // SIZE 0x24
 struct Class_005fa3e8 : Class_005fa374 {
-    int32_t field_18;       // 0x018 confirmed: 0x005cae50 (w), 0x005cae80 (r), 0x005caea0 (w), 0x005caec0 (r), 0x005cb660 (r) | written by slot 3 (0x005caea0)
-    int32_t field_1c;       // 0x01c confirmed: 0x005cae50 (w), 0x005cae80 (w), 0x005caea0 (r), 0x005caec0 (r), 0x005caf80 (r) | written by slot 1 (0x005cae80)
-    int32_t field_20;       // 0x020 confirmed: 0x005cae50 (w), 0x005caec0 (a), 0x005cafa0 (r), 0x005cb020 (r), 0x005cb030 (r), 0x005cb040 (r), 0x005cb050 (r), 0x005cb060 (r), 0x005cb070 (r) | read by the typed getters, slots 17-28 (0x005cb020 .. 0x005cb070)
+    int32_t field_18;       // 0x018 confirmed: 0x005cae50 (w), 0x005cae80 (r), 0x005caea0 (w), 0x005caec0 (r) +2 | written by slot 3 (0x005caea0)
+    int32_t field_1c;       // 0x01c confirmed: 0x005cae50 (w), 0x005cae80 (w), 0x005caea0 (r), 0x005caec0 (r) +2 | written by slot 1 (0x005cae80)
+    int32_t field_20;       // 0x020 confirmed: 0x005cae50 (w), 0x005caec0 (a), 0x005cafa0 (r), 0x005cafc0 (r) +6 | read by the typed getters, slots 17-28 (0x005cb020 .. 0x005cb070)
 };
 #pragma pack(pop)
 

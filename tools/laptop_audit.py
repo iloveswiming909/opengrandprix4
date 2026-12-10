@@ -149,7 +149,7 @@ def main():
     used = collections.defaultdict(int)      # (addr, struct) -> member uses
     with open(FU, newline="") as fh:
         for r in csv.DictReader(fh, delimiter="\t"):
-            if not r["struct"] or not re.fullmatch(r"0x[0-9a-fA-F]+", r["offset"]):
+            if not r["struct"] or not re.fullmatch(r"0x[0-9a-fA-F]+", r["offset"]) or r.get("note") == "beyond size":
                 continue
             k = (r["addr"], r["struct"])
             if r["rw"] == "decl":

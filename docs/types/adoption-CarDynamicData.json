@@ -7,10 +7,10 @@
  "offsets_without_field_list": [],
  "header_fields_used": 250,
  "header_fields": 324,
- "files_with_mismatch": 75,
+ "files_with_mismatch": 74,
  "mismatches": {
-  "narrower": 109,
-  "straddle": 8
+  "multi-field": 3,
+  "narrower": 109
  },
  "header": "include/gp4/types/proposed/CarDynamicData.h"
 }

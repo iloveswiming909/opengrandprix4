@@ -220,6 +220,8 @@ def main():
         out["instance_size_evidence"] = f"next global referenced by the original code: 0x{a.instance + size:08x}"
     with open(fu.OUT, newline="") as fh:
         for r in csv.DictReader(fh, delimiter="\t"):
+            if r.get("note") == "beyond size":  # constant index past the known size: maybe the next object
+                continue
             if r["rw"] == "decl":
                 if self_struct.get(r["addr"]) == r["struct"] and re.fullmatch(r"0x[0-9a-fA-F]+", r["offset"]) \
                         and not (re.fullmatch(r"Unknown[0-9A-Fa-f]*", r["base"]) and "[" in r["ctype"]):
@@ -237,7 +239,10 @@ def main():
                     else:
                         outside[f"0x{g - a.instance:x}"].append(f"{r['ctype']} {r['rw']} {r['addr']}")
             if off is not None:
-                fields[off].append(f"{r['ctype']} {r['rw']} {r['addr']}")
+                # block-copy rule (owner answer 2026-12-10 (2)): an element of an inlined memcpy is a
+                # multi-field access, recorded as rw `copy-r`/`copy-w` and never taken as a width
+                rw = ("copy-" + r["rw"]) if "block copy" in r.get("note", "") else r["rw"]
+                fields[off].append(f"{r['ctype']} {rw} {r['addr']}")
     out["fields"] = {f"0x{o:x}": sorted(set(v)) for o, v in sorted(fields.items())}
     if outside:
         out["outside_instance"] = {k: sorted(set(v)) for k, v in sorted(outside.items())}
