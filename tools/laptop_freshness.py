@@ -121,7 +121,8 @@ def applied_reason() -> dict[int, str]:
     for ln in APPLIED.read_text().splitlines()[1:]:
         p = ln.split("\t")
         if len(p) >= 3 and p[1].startswith("0x"):
-            out[int(p[1], 16)] = p[2]
+            why = p[2] + (f": {p[4]}" if len(p) > 4 and p[4] else "")
+            out[int(p[1], 16)] = why if len(why) <= 90 else why[:87] + "..."
     return out
 
 
