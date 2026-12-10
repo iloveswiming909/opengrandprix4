@@ -73,8 +73,11 @@ Gates on every try (all must pass): **lint** (annotation + one `GP4_IMPL`,
 banned constructs) -> **build** (MSVC x86, `/arch:IA32` x87) -> **shape**
 (callees/imports/globals vs the original; tier C fails) -> **emu** (the
 original and the reconstruction run on identical generated inputs in one
-Unicorn address space; return values, declared register/x87/flag outputs and
-every touched byte must match, bit-exact by default).
+Unicorn address space; return values, the registers and flags some caller
+reads after the call (caller liveness, `gp4re/liveness.py`; everything when a
+caller is unknown), x87 outputs and every touched byte must match, bit-exact
+by default; the hook restores the scratch registers callers read and the
+original provably keeps, and the gate models that restore).
 
 ## Verification tiers
 

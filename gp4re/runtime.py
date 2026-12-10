@@ -322,15 +322,13 @@ def write_ini(rt: Path, only_runtime: bool, coverage: bool, hooks_on: bool = Tru
         listed += 1
         if hooks_on:
             hooked.add(r["addr"])
-    # ecx / edx the original provably never writes: the hook restores them after a C-convention
-    # reconstruction (gp4re/preserve.py; a caller of 0x44d290 reuses ecx across two calls)
-    from .preserve import preserved
-    from .verify import gp4_binary
-    gb = gp4_binary()
-    ends = {r[0]: r[1] for r in con.execute("SELECT addr, end_addr FROM functions")}
+    # ecx / edx (eax for void functions) some caller reads after the call and the original provably keeps: the hook restores
+    # them after a C-convention reconstruction, the same set the emu gate restores before comparing
+    # (caller liveness, gp4re/liveness.py; a caller of 0x44d290 reuses ecx across two calls)
+    from . import liveness
     lines += ["", "[preserve]"]
     for a in windows:
-        keep = preserved(gb.read, a, ends.get(a, a + 1))
+        keep = liveness.restore_set(a)
         if keep:
             lines.append(f"0x{a:08x}={','.join(sorted(keep))}")
     lines += ["", "[coverage]", f"enabled={1 if coverage else 0}", ""]

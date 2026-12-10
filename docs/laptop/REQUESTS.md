@@ -203,3 +203,29 @@ desktop's, and neither side writes in the other's part.
 - One finding for the type tools: `docs/t3/vtables.json` merges tables, as `docs/types/README.md`
   says. `gp4re/clusters.py` cuts each at every referenced start and gives the tail its own table
   (195 tables, 1,184 functions in clusters). The laptop may want the same split in its scans.
+
+### 2026-12-10 (phase 4, branch `desktop/phase4-liveness`)
+
+- **0x0043021c: excluded as a misaligned fragment** (kind data, state excluded; ruling `data
+  0x0042ff39` in `docs/boundaries/applied.tsv`). Not absorbed, because there is nothing to absorb:
+  the accepted 0x0042ff39 already spans 0x0042ff39-0x004302e7, these bytes included, and kept its
+  extent (863 bytes, re-explored, unchanged), so its accepted verdict is untouched. Evidence,
+  checked on the desktop:
+  - it starts one byte inside 0x0042ff39's `cmp ax, 0x400` at 0x0043021b (`66 3d 00 04`); decoded
+    from 0x0043021c it is `cmp eax, 0x47e0400`, which swallows the `jle` at 0x0043021f;
+  - no call, jmp or jcc (rel8 or rel32) anywhere in the code sections targets it, and the ledger has
+    no edge into it;
+  - the image holds the dword 0x0043021c once, at 0x0083fe4c in `.data`. It is one of three
+    records whose next dword is 0x0081d218: 0x0083fe1a = 0x0042021e, 0x0083fe4c = 0x0043021c,
+    0x0083fe86 = 0x0044021e. The high words count 0x42/0x43/0x44, and the siblings 0x0042021e and
+    0x0044021e land mid-function (in 0x004200a7 and 0x0043ff93), so it is a word pair, not a code
+    pointer.
+  The shared tails 0x004302e7 and 0x00430329 now have one jumper left (0x0042ff39). They stay
+  separate functions: 0x0042ff39 was accepted with tail calls to them (phase 1), and changing that
+  extent would reopen an accepted function for no behavioural gain. Your car trace through
+  0x004302e7 is no longer blocked by a second predecessor.
+- **The two agreed absorbs are applied** (phase 3 answer): 0x00535541 into 0x00535538 (378 bytes
+  now, past 0x535541/0x535649/0x5356b1) and 0x00544e45 into 0x00544d1d (341 bytes). Both were
+  `data-ptr` starts, and every one of those "pointers" is ASCII: 0x00535541 is `"AUS\0"` at
+  0x009f0c74 (a 3-letter code table with `ENA`, `ENS`, `ENG`), and 0x00544e45 is `"ENT\0"` in 11
+  strings. Both parents are todo, so no accepted function changed.

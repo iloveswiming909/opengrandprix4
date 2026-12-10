@@ -2,7 +2,9 @@
 
     python tools/hook_bisect.py init [--before-mark 4]   # suspects = hooks run before that mark
     python tools/hook_bisect.py next                     # write gp4hook.ini with half the suspects off
+    python tools/hook_bisect.py init --all               # M3: every hooked function is a suspect
     python tools/hook_bisect.py result crash|ok          # after the user's run
+    python tools/hook_bisect.py result diverged|same     # M3: telemetry diff (tools/m3_telemetry.py)
     python tools/hook_bisect.py pin 0x00531f9c ...       # keep these off in every run
     python tools/hook_bisect.py status
 
@@ -57,6 +59,14 @@ def init(before_mark: int) -> None:
     print(f"{len(sus)} suspects; first split turns off {len(first)} (R5 + accepted-runtime)")
 
 
+def init_all() -> None:
+    """M3: a telemetry divergence can come from any hook the race runs; start from every hook."""
+    on = [a for a, v in HOOK.findall(INI.read_text()) if v == "1"]
+    sus = [int(a, 16) for a in on]
+    save({"suspects": sus, "first_half": [], "testing": None, "history": []})
+    print(f"{len(sus)} suspects (every hook on in {INI.name})")
+
+
 def save(s) -> None:
     STATE.parent.mkdir(parents=True, exist_ok=True)
     STATE.write_text(json.dumps(s, indent=1))
@@ -79,7 +89,13 @@ def nxt() -> None:
     print(f"run {len(s['history']) + 1}: {len(half)} of {len(sus)} suspects off; launch, press Drive, report crash|ok")
 
 
+BAD, GOOD = {"crash", "diverged"}, {"ok", "same"}
+
+
 def result(r: str) -> None:
+    if r not in BAD | GOOD:
+        sys.exit(f"result must be one of {sorted(BAD | GOOD)}")
+    r = "crash" if r in BAD else "ok"
     s = load()
     half, sus = set(s["testing"]), s["suspects"]
     s["suspects"] = [a for a in sus if (a in half) == (r == "ok")]
@@ -94,7 +110,10 @@ def result(r: str) -> None:
 if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "init":
-        init(int(sys.argv[sys.argv.index("--before-mark") + 1]) if "--before-mark" in sys.argv else 4)
+        if "--all" in sys.argv:
+            init_all()
+        else:
+            init(int(sys.argv[sys.argv.index("--before-mark") + 1]) if "--before-mark" in sys.argv else 4)
     elif cmd == "next":
         nxt()
     elif cmd == "reapply":              # after `runtime install` rewrote gp4hook.ini with every hook on

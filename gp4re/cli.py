@@ -136,14 +136,19 @@ def cmd_claim(a):
                                    "track": r["track"], "style": r["style"],
                                    "scratch": f"build/scratch/{r['addr']:08x}/"} for r in rows]}))
     if a.context:
-        seen = set()
+        seen = work.modules_shown(con, agent)
         for x in got:
             print()
             print(work.packet(con, x, seen=seen))
+        work.modules_shown(con, agent, seen)
 
 
 def cmd_show(a):
-    print(work.packet(dbm.connect(), parse_addr(a.addr), a.asm))
+    con = dbm.connect()
+    agent = work.agent_id(a)
+    seen = work.modules_shown(con, agent)
+    print(work.packet(con, parse_addr(a.addr), a.asm, seen=seen))
+    work.modules_shown(con, agent, seen)
 
 
 def cmd_try(a):
@@ -419,6 +424,26 @@ def cmd_fpucw(a):
     print("x87 control word for the emulator oracle:", a.value)
 
 
+def cmd_liveness(a):
+    from . import liveness as L
+    con = dbm.connect()
+    if a.rebuild:
+        d = L.build(con)
+        print(f"liveness: {len(d['functions'])} functions, conservative exits {d['exits']}, recursion {d['cycles']}")
+    else:
+        L.ensure(con)
+    for x in a.addrs:
+        addr = int(x, 16)
+        o = L.outputs(addr)
+        print(f"0x{addr:08x}: callers {'unknown (full set)' if o.unknown else 'direct'}; read after the call: "
+              f"{', '.join(L.names(o.direct)) or 'nothing'}; original keeps {', '.join(L.names(o.preserved)) or '-'}")
+        for conv in ("regs", "thiscall"):
+            c = L.compared(conv, "i32", o)
+            regs = ", ".join(r if b == 0xFFFFFFFF else f"{r}&{b:#x}" for r, b in c.regs.items())
+            print(f"  as {conv}: compares {regs}; flags {', '.join(sorted(c.flags)) or '-'}"
+                  + (f"; hook restores {', '.join(sorted(c.restore))}" if c.restore else ""))
+
+
 def cmd_ghidra(a):
     from . import ghidra
     ghidra.main(a)
@@ -516,6 +541,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--changed", action="store_true",
                    help="only functions whose dependency fingerprint changed since their last regress")
     s.set_defaults(fn=cmd_regress)
+    s = sub.add_parser("liveness", help="caller liveness (C6): what callers read after each function returns")
+    s.add_argument("addrs", nargs="*"); s.add_argument("--rebuild", action="store_true")
+    s.set_defaults(fn=cmd_liveness)
     s = sub.add_parser("fpucw", help="(lead) set the oracle's x87 control word"); s.add_argument("value")
     s.set_defaults(fn=cmd_fpucw)
     s = sub.add_parser("ghidra", help="(lead) optional Ghidra pseudocode export/import")

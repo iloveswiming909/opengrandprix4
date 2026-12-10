@@ -1,7 +1,9 @@
 # Module: shared types and names (AGENTS.md rule 3)
 
 Added when the function is tied to an adopted type in `include/gp4/types/` (a method of the
-type's vtable cluster, or in its adoption list). The packet's "shared type" lines name it.
+type's vtable cluster, or in its adoption list). The packet's "shared type" section names it and
+lists the declarations at every offset the function touches (its base classes' too): write the
+code from those lines. Open the header only for a field the list does not show.
 
 - `#include <gp4/types/<Header>.h>` and use the struct for the object: `SlotTable* self`,
   `self->count`, not a per-file `Unknown_<addr>` struct or `GP4_FIELD(uint16_t, self, 4)`. The

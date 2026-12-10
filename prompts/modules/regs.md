@@ -10,10 +10,13 @@ the computation; never transliterate register shuffling. Spec:
 `regs(edx:ptr[0x60]:f64, st0:f64) -> (eax, st0, cf)`. Outputs are what the CALLERS consume (read
 the packet's "call sites" section).
 
-- The register adapter restores every GPR and arithmetic flag from `Regs`, so the oracle compares
-  all seven GPRs and CF/PF/AF/ZF/SF/OF, including values the original preserves. Preserve
-  unrelated `r->eflags` bits; compute changed flags with the original operand width. Flag inputs:
-  `cf:u32[0..1]`.
+- **The oracle compares what callers read** (caller liveness, C6): the packet's "callers read after
+  the call" line. For a `regs` routine it compares those register bits and flags only (all seven
+  GPRs and six flags when some caller is unknown); for a compiled convention it adds those scratch
+  registers and flags to the return value and ebx/esi/edi/ebp, after the hook puts back the
+  scratch registers the original provably keeps. The adapter still writes every GPR and flag from
+  `Regs`: keep the values the original preserves. Preserve unrelated `r->eflags` bits; compute
+  changed flags with the original operand width. Flag inputs: `cf:u32[0..1]`.
 - **Many c-track items in R1 are hand-written routines.** If the original reads registers other
   than its stack arguments, leaves esi/edi/ebx/ebp changed, or its callers consume flags or edx,
   write it as `regs` even when the suggestion says `cdecl() -> i32`.
@@ -33,10 +36,8 @@ the packet's "call sites" section).
 - Two `call_regs` to literal addresses in if/else can be folded into one call (shape gate:
   missing callee): put each in a `static __declspec(noinline)` helper.
 - **Flags that depend on the stack address.** A wrapper whose callee chain ends in compiled C
-  (`add esp,N`) leaves AF/PF derived from esp: it cannot pass as regs declaring those flags. If
-  every caller's next instruction overwrites or ignores the flags (check `work show <caller>`),
-  write `cdecl() -> u32` (or `thiscall -> u32`) with a local
-  `gp4::Regs c = {}; c.eax = k; gp4::call_regs(callee, c); return c.eax;`.
+  (`add esp,N`) leaves AF/PF derived from esp. When no caller reads them the oracle no longer
+  compares them (the "callers read" line omits them); when one does, the routine needs them.
 - Null-guarded tail jumps (`mov ecx,[g]; test ecx,ecx; je ret; jmp X`) that reach `ret` without
   writing eax leave the caller's eax: a regs routine with eax as input, flags of `test ecx,ecx`
   via `gp4::flags::logic32` / `merge`. Is eax really an input? Check the `lea`/`mov` before the
