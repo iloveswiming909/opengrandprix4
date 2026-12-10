@@ -31,7 +31,6 @@
 #include <stdint.h>
 
 struct IDirect3DTexture8;
-struct FontListEntry;
 
 #pragma pack(push, 1)
 // One loaded font. Accepted 0x005b96d0's emulator layout: nptr[0x21518] with +0x2148c a texture
@@ -42,6 +41,16 @@ struct FontNode {
     IDirect3DTexture8* texture;    // 0x2148c provisional | from 0x005b96d0's GP4_IMPL layout (com=IDirect3DTexture8); released by 0x005cc2e0 (todo)
     uint8_t pad_21490[0x84];       // unknown
     FontNode* next;                // 0x21514 confirmed: 0x005b96d0 (rw, decl Next21514); chain: 0x005b96d0 loads FontManager.fonts (0x000, confirmed) | list link
+};
+
+// One entry of the second list (FontManager.entries). Owner answer 2026-12-10 (5): a nested type
+// like FontNode. Accepted 0x005b96d0's emulator layout: nptr[0x90] with +0x84 a pointer to a
+// 0x10-byte object and +0x88 the link; each entry is emptied by 0x005b9cc0 (todo). The size is not
+// known (0x90 is only the emulator's input size), so there is no SIZE annotation and no sizeof assert.
+struct FontListEntry {
+    uint8_t pad_000[0x84];         // unknown (not yet read by accepted code)
+    void* unk_084;                 // 0x084 provisional | from 0x005b96d0's GP4_IMPL layout (nptr[0x10]); not used by accepted code
+    FontListEntry* next;           // 0x088 confirmed: 0x005b96d0 (r, decl Next88); chain: 0x005b96d0 loads FontManager.entries (0x008, confirmed) | list link
 };
 
 // SIZE 0x10
@@ -56,6 +65,8 @@ struct FontManager {
 static_assert(offsetof(FontNode, texture) == 0x2148c, "FontNode::texture");
 static_assert(offsetof(FontNode, next) == 0x21514, "FontNode::next");
 static_assert(sizeof(FontNode) == 0x21518, "sizeof FontNode");
+static_assert(offsetof(FontListEntry, unk_084) == 0x84, "FontListEntry::unk_084");
+static_assert(offsetof(FontListEntry, next) == 0x88, "FontListEntry::next");
 static_assert(offsetof(FontManager, fonts) == 0x0, "FontManager::fonts");
 static_assert(offsetof(FontManager, unk_004) == 0x4, "FontManager::unk_004");
 static_assert(offsetof(FontManager, entries) == 0x8, "FontManager::entries");

@@ -7,17 +7,14 @@
  "files_member": 57,
  "accesses_member": 133,
  "offsets": 45,
- "offsets_without_field": 1,
- "offsets_without_field_list": [
-  "FontManager+0x88"
- ],
- "header_fields_used": 33,
- "header_fields": 57,
- "files_with_mismatch": 5,
+ "offsets_without_field": 0,
+ "offsets_without_field_list": [],
+ "header_fields_used": 34,
+ "header_fields": 59,
+ "files_with_mismatch": 4,
  "mismatches": {
   "multi-field": 3,
-  "narrower": 1,
-  "no field": 1
+  "narrower": 1
  },
  "header": "SlotTable.h, VoiceSlotTable.h, FontManager.h, ResourceCache.h, CAAudioDriverDX8EAX.h"
 }

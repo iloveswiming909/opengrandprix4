@@ -57,5 +57,6 @@ src/gp4/c/005b/005b8180.cpp	0x005b8180	ResourceCache	member	0x210:uint8_t*:r	rec
 src/gp4/c/005b/005b81a0.cpp	0x005b81a0	ResourceCache	member	0x210:uint8_t*:r	records (4 B, confirmed)		yes
 src/gp4/c/005b/005b81c0.cpp	0x005b81c0	ResourceCache	member	0x210:uint8_t*:r	records (4 B, confirmed)		yes
 src/gp4/c/005b/005b9640.cpp	0x005b9640	FontManager	member	0x0:uint32_t:w; 0x4:uint32_t:w; 0x8:uint32_t:w; 0xc:uint32_t:w	fonts (4 B, confirmed); unk_004 (4 B, confirmed); entries (4 B, confirmed); unk_00c (4 B, confirmed)		yes
-src/gp4/c/005b/005b96d0.cpp	0x005b96d0	FontManager	member	0x0:Unknown_005b96d0_Font*:rw; 0x4:uint32_t:w; 0x8:Unknown_005b96d0_Entry*:rw; 0x88:Unknown_005b96d0_Entry*:r	fonts (4 B, confirmed); unk_004 (4 B, confirmed); entries (4 B, confirmed); - (no header field)	0x88 no field (Unknown_005b96d0_Entry* in -, 0 B)	yes
+src/gp4/c/005b/005b96d0.cpp	0x005b96d0	FontListEntry	member	0x88:Unknown_005b96d0_Entry*:r	next (4 B, confirmed; chain: 0x005b96d0 reads FontManager.entries (0x008, confirmed))		yes
+src/gp4/c/005b/005b96d0.cpp	0x005b96d0	FontManager	member	0x0:Unknown_005b96d0_Font*:rw; 0x4:uint32_t:w; 0x8:Unknown_005b96d0_Entry*:rw	fonts (4 B, confirmed); unk_004 (4 B, confirmed); entries (4 B, confirmed)		yes
 src/gp4/c/005b/005b96d0.cpp	0x005b96d0	FontNode	member	0x21514:Unknown_005b96d0_Font*:r	next (4 B, confirmed; chain: 0x005b96d0 reads FontManager.fonts (0x000, confirmed))		yes

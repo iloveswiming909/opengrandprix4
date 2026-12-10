@@ -31,7 +31,7 @@ base from a confirmed parent field (`chain: <method> loads Parent.field`); other
 |---|---|---|---|---|---|
 | `SlotTable` | `SlotTable.h` | 0x10 (`push 0x10; call 0x446a40` before derived ctors) | vtable 0x005f9a10, ctor 0x005a7ab0 | 5/0/0/0 | 10 / 12 slots + ctor, dtor |
 | `VoiceSlotTable` | `VoiceSlotTable.h` | 0x10 (same allocations) | vtable 0x005f9c4c, ctor 0x005ac700; name probable | 1/0/0/0 (base) | slot 11 overrides; 0x005ac740 is a thunk |
-| `FontManager` + `FontNode` | `FontManager.h` | 0x10 (ctor zeroes 4 dwords; next global 0x00b2ec38); node 0x21518 | instance 0x00b2ec28; "Fonts\\", ".gpf" | 5/0/0/1 | 3 / 6 |
+| `FontManager` + `FontNode` + `FontListEntry` | `FontManager.h` | 0x10 (ctor zeroes 4 dwords; next global 0x00b2ec38); node 0x21518; list entry unknown (at least 0x8c) | instance 0x00b2ec28; "Fonts\\", ".gpf" | 6/0/0/2 | 3 / 6 |
 | `CAAudioDriverDX8EAX` (3 classes, 1 object) | `CAAudioDriverDX8EAX.h` | 0x290 (`push 0x290` before ctor 0x005ac7a0 in 0x004d5140) | vtables 0x005f9a40 → 0x005f9eb8 → 0x005f9c80; ctors 0x005a7f80, 0x005b2b70, 0x005ac7a0; name from the string "CAAudioDriverDX8EAX::GetEAXAvailablity" (bases unnamed) | 26/0/3/5 + 1 partial | 90 / 105 slots accepted |
 | `ResourceCache` + `ResourceRecord` | `ResourceCache.h` | 0x218 (getters' `ptr[0x218]`; next global 0x00b2e7c8); record 0x2c | instance 0x00b2e5b0; name provisional | 8/0/1/0 + 1 partial | 5 / 10 |
 | `CGP4Shader` (R2, renderer; base of 18 shader classes) | `CGP4Shader.h` | 0x60 (`HeapAlloc(heap, 0, 0x60)` before the inline base construction in the factory 0x0045e7e0) | vtable 0x005f05f4, ctor 0x0045eeb0 (called by 17 accepted derived ctors + 0x004694d0); name from the string at +0x14 | 10/0/0/0 | 5 / 6 slots + ctor, dtor body and deleting dtor (all accepted) |
@@ -472,6 +472,28 @@ it `MenuValue` (owner answer 2026-12-10 (3)).
   field".
 - **Status counts, all headers: unchanged** (confirmed 495, probable 46, partial 11, declared 15,
   provisional 105; CarDynamicData 261/34/6/5/18, TrackSector 35/12/3/6/32). Both checks pass.
+
+## Owner answers of 2026-12-10 (5) (session 15)
+
+- **Known tracer limit: register exchanges.** `laptop_trace_bases.py` does not follow `xchg` or
+  register-swap dataflow. A callee that exchanges the traced register with another one (or copies one
+  into the other) and may swap it back is treated as clobbering it, because `preserves()` can't prove
+  that the register survives. The case that showed it (session 14): the four bases behind the
+  0x0042ff39 shared tails 0x004302e7 / 0x00430329 (0x0042a1ff, 0x0042a354, 0x0042e6a5, 0x0042ecbf).
+  Three of their entries follow `call 0x42da35`, whose chain 0x0042b17e -> 0x0042b318 exchanges esi and
+  ebx (`xchg` at 0x0042b324, 0x0042b378, 0x0042b388, 0x0042b3ab), copies one into the other (`mov esi,
+  ebx` at 0x0042b365), and calls 0x00431ffb, which writes ebx. **These four bases stay probable** (and
+  CarDynamicData +0x0c8 and +0x250 with them). Revisit only if the desktop absorbs or excludes
+  0x0043021c (request filed 2026-12-10), or if more swap cases appear.
+- **`FontListEntry` is a nested type** (`FontManager.h`), following FontNode's pattern and listed in
+  `laptop_class_status.NESTED` with parent field `FontManager.entries` (0x008). Its link `next` at +0x88
+  is confirmed through the chain (0x005b96d0 reads `FontManager.entries`, which is confirmed). +0x84 is
+  provisional, from 0x005b96d0's emulator layout only. There is no size evidence (0x90 is only the
+  emulator input size), so the struct has no `SIZE` annotation and no `sizeof` assert. FontManager.h
+  goes from 5 confirmed / 1 provisional to 6 / 2. **R5 adoption: offsets with no header field 1 -> 0**;
+  header fields used / named 33 / 57 -> 34 / 59; files with a mismatch 5 -> 4.
+- **Member rows stay** in the CarDynamicData and TrackSector adoption lists, split by the `kind` column
+  (noted in `audit.md` section 4).
 
 ## Not done yet
 
