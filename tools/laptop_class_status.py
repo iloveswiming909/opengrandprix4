@@ -109,6 +109,9 @@ HEADERS = {
     "GP4ScreenPosObject.h": ("GP4ScreenPosObject", ["V0x005f08b4"]),
     # 0x005f0cec and its fieldless derived class 0x005f0d14 (size 0x14 both; session 17)
     "Class_005f0cec.h": ("Class_005f0cec", ["V0x005f0cec", "V0x005f0d14"]),
+    # the 0x005f0d3c family (session 18): abstract base 0xc, F1AudioDataTransfer 0x17d8
+    "Class_005f0d3c.h": ("Class_005f0d3c", ["V0x005f0d3c"]),
+    "F1AudioDataTransfer.h": ("F1AudioDataTransfer", ["V0x005f0d78"]),
 }
 # Base headers that take derived evidence (owner answer 2026-12-10 (3)): base size and its own evidence,
 # read from GP4.exe (the constructor's or destructor's farthest store). A derived use at or past the

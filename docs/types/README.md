@@ -700,6 +700,19 @@ empty routine 0x005ae990, then calls a method of the object at +0x4. Slots 1-3 a
   reference-counted `std::basic_string<char>`; replacing it is a later modernisation decision).
 - **Scope**: `docs/LAPTOP-TASKS.md` "Remaining work".
 
+## The 0x005f0d3c family (session 18)
+
+- **`Class_005f0d3c.h`** (abstract base, 0xc; 3 confirmed). The constructor 0x004cad80 (accepted) is called only by
+  the derived constructor, and its farthest store (+0x8) is the base's size evidence. Slots 3-11 are the empty
+  0x005ae990. Its own slots 12/13 (0x004caf30, 0x004cb050, todo) also fill +0x1578.. and +0x16c4..; under the
+  derived-evidence rule those blocks stay in the derived header until the slots are accepted.
+- **`F1AudioDataTransfer.h`** (vtable 0x005f0d78, 0x17d8 from `HeapAlloc` in the creator 0x00509f00; 1 confirmed, 1
+  declared, 3 provisional, one pad). The receiver pointer at +0x17d4 is confirmed by 11 accepted methods. The
+  blocks at +0xc, +0x16c4 and +0x17a4 are only passed by address to the receiver's slots 1-3, so the status tool
+  does not count them as uses (declared / provisional); their bounds come from those addresses. Name `medium` from
+  the creator's error string "F1 Audio Data Transfer Class not created" (rule (b)).
+- Coverage: 47 -> 49 covered vtables, 38 -> 37 uncovered game families.
+
 ## Not done yet
 
 - GP4PP's flag types (`CarPartsFlags`, `SegPitFlags`, ...) are reduced to plain integers with the

@@ -45,8 +45,8 @@ vtable	region	scope	slots	family	family_size	covered	accepted	todo	other	tied	si
 0x005f0cdc	R2-cpp-renderer	game	4	0x005f0f38	14		2	4	0	1	0x70	0x004ca200,0x004ca2a0
 0x005f0cec	R2-cpp-renderer	game	10	0x005f0cec	2	Class_005f0cec.h	8	4	0	8		0x004caaf0,0x004cab10,0x004cab40
 0x005f0d14	R2-cpp-renderer	game	10	0x005f0cec	2	Class_005f0cec.h (no own fields)	8	4	0	7	0x14	0x004cac70,0x004cad20
-0x005f0d3c	R5-cpp-mixed	game	14	0x005f0d3c	2		3	3	2	2		0x004cad80,0x004cada0,0x004cadd0
-0x005f0d78	R2-cpp-renderer	game	14	0x005f0d3c	2		12	2	2	11	0x17d8	0x004cb7d0,0x004cb820
+0x005f0d3c	R5-cpp-mixed	game	14	0x005f0d3c	2	Class_005f0d3c.h	3	3	2	2		0x004cad80,0x004cada0,0x004cadd0
+0x005f0d78	R2-cpp-renderer	game	14	0x005f0d3c	2	F1AudioDataTransfer.h	12	2	2	11	0x17d8	0x004cb7d0,0x004cb820
 0x005f0db0	R2-cpp-renderer	library	2	0x005f0db0	1		2	1	1	1		0x004cb8f0,0x004cb980
 0x005f0db8	R2-cpp-renderer	game	4	0x005f0f38	14		2	4	0	1		0x004cb8f0,0x004cb980
 0x005f0df8	R2-cpp-renderer	library	2	0x005f0df8	1		1	2	1	0	0x98	0x004cc8b0,0x004ccb50
