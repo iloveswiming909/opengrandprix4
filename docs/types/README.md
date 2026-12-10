@@ -797,6 +797,23 @@ empty routine 0x005ae990, then calls a method of the object at +0x4. Slots 1-3 a
     Coverage: tied files of 0x005f9c80 72 -> 78, 0x005f9eb8 53 -> 54, 0x005fa138 7 -> 23; covered counts unchanged.
   - **Re-adoption:** all 8 headers changed this session go on the list (the 7 above plus `Rec300_006380d8.h` from (a)).
 
+## Class families, session 19
+
+- **Family 0x005f9e9c: `Class_005f9e9c.h`** (0x28; 8 confirmed, 1 declared, 3 provisional), with the fieldless derived
+  class 0x005f9c2c (`NEED_NONE`, allocated with 0x28 bytes).
+  - The base chain is two 1-slot roots, which the family rule excludes, so they are named only in the header
+    comment: 0x005ac6b0 (vtable 0x005f9c48: `id` word at +0x4, `value` at +0x8), then 0x005ab660 (vtable 0x005f9c18,
+    a secondary base at +0xc over the utility 0x005f9a04, +0x10 cleared). Their fields stay provisional, because
+    those constructors are not tied to this class. Class 0x005f9c08 (cluster #2, deferred) derives from 0x005ab660 too.
+  - The secondary vtable at +0xc is 0x005f9e94 (0x005f9c24 in the derived class).
+  - The derived constructor 0x005ab7b0 writes only +0x14 and +0x1c, so its uses are in the shared layout (both JSONs
+    are listed for the header in `laptop_class_status.py`, as for 0x005fa05c).
+  - No string names either class; the name is the vtable address, and no name rows are added.
+  - Coverage: 53 -> 55 covered, uncovered game families 34 -> 33. Audit: class ties 272 -> 280, clusters with a
+    header 280 -> 288, multi-file clusters without a type 37 -> 36.
+  - The adoption families (`laptop_adoption.py`) still lack the headers of sessions 17-19 (0x005f0850, 0x005f0cec,
+    0x005f0d3c, 0x005fa068, 0x005fa05c, 0x005f9e9c); the desktop's own check covers them at adoption.
+
 ## Not done yet
 
 - GP4PP's flag types (`CarPartsFlags`, `SegPitFlags`, ...) are reduced to plain integers with the

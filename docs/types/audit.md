@@ -24,9 +24,9 @@ Files using each construct (occurrences in brackets), by region and track.
 ## 2. Per-file structs and ties
 
 1,771 per-file structs with declared fields, in 1,455 files. Tied to a
-proposed header: 272 by class, 67 by a traced base. Counted separately, not ties:
+proposed header: 280 by class, 67 by a traced base. Counted separately, not ties:
 27 match a header by layout only (possible adopters; owner ruling 2026-12-09 (2): layout-only
-ties stay out of the evidence). 1,405 match nothing. 345 scanned methods are vtable slots
+ties stay out of the evidence). 1,397 match nothing. 347 scanned methods are vtable slots
 shared with vtables outside their class family (generic stubs) and give no class tie.
 
 | header | tied structs (class / traced) | layout only (possible adopters) |
@@ -43,6 +43,7 @@ shared with vtables outside their class family (generic stubs) and give no class
 | V0x005fa62c | 7 (7 / 0) | 0 |
 | V0x005fa8cc | 7 (7 / 0) | 0 |
 | V0x005fa138 | 6 (6 / 0) | 0 |
+| V0x005f9e9c | 5 (5 / 0) | 0 |
 | ResourceCache | 5 (5 / 0) | 0 |
 | V0x005fa5b8 | 5 (5 / 0) | 0 |
 | V0x005fa850 | 5 (5 / 0) | 0 |
@@ -54,6 +55,7 @@ shared with vtables outside their class family (generic stubs) and give no class
 | CGP4CarShadowShader | 3 (3 / 0) | 0 |
 | CGP4Shader | 3 (3 / 0) | 0 |
 | SlotTable | 3 (3 / 0) | 0 |
+| V0x005f9c2c | 3 (3 / 0) | 0 |
 | V0x005fa228 | 3 (3 / 0) | 0 |
 | V0x005fa374 | 3 (3 / 0) | 0 |
 | V0x005fa45c | 3 (3 / 0) | 0 |
@@ -88,8 +90,8 @@ shared with vtables outside their class family (generic stubs) and give no class
 
 ## 3. Clusters
 
-1,434 clusters: 280 with a proposed header, 37 with no shared type yet
-and two or more files, 1,117 single-file structs with no match. Full list:
+1,437 clusters: 288 with a proposed header, 36 with no shared type yet
+and two or more files, 1,113 single-file structs with no match. Full list:
 `build/types/audit-clusters.tsv` (regenerated, not committed).
 
 ### Clusters a proposed header would replace
@@ -99,7 +101,7 @@ the header (the evidence). Possible adopters: structs in the cluster matching a 
 
 | files | tied files (by region) | structs | header | tie | possible adopters | regions | sample |
 |---|---|---|---|---|---|---|---|
-| 126 | 34 (R1:34) | 127 | CarDynamicData | traced:34 | CarDynamicData:10 | R1:84, R2:13, R3:5, R5:24 | 0x0040304d, 0x004035c3, 0x004037a9 |
+| 124 | 34 (R1:34) | 125 | CarDynamicData | traced:34 | CarDynamicData:10 | R1:84, R2:13, R3:5, R5:22 | 0x0040304d, 0x004035c3, 0x004037a9 |
 | 85 | 2 (R5:2) | 91 | V0x005fa5b8 | class:2 | - | R1:14, R2:13, R3:14, R5:44 | 0x00401f8e, 0x00402051, 0x00402081 |
 | 12 | 11 (R5:11) | 12 | CAAudioDriverDX8EAX | class:11 | - | R5:12 | 0x005adde0, 0x005ade50, 0x005adec0 |
 | 8 | 1 (R5:1) | 8 | SlotTable | class:1 | - | R5:8 | 0x005a7ab0, 0x005a7b60, 0x005a7bc0 |
@@ -147,8 +149,8 @@ a header still needs a traced or class-tied base for its fields to be confirmed 
 2026-12-09). Large clusters can chain through shared fields, so treat their file counts as upper bounds
 and the tied counts as the evidence.
 
-**CarDynamicData cluster**: 126 files (upper bound; session 6 reported 172, which included
-R5 files), of which **34** are tied by a traced base or class (R1:34); cluster regions: R1:84, R2:13, R3:5, R5:24.
+**CarDynamicData cluster**: 124 files (upper bound; session 6 reported 172, which included
+R5 files), of which **34** are tied by a traced base or class (R1:34); cluster regions: R1:84, R2:13, R3:5, R5:22.
 
 ## 4. Adoption lists (phase 6 work list)
 
