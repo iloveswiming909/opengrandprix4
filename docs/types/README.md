@@ -613,6 +613,64 @@ evidence the same tool collects (`python tools/laptop_rec300.py`, about 100 s: t
   `rec300` trace ties 0x0041e156's ebx to the same array (via 0x00417f6b from 0x00417fc5), so five of
   the eight files adopt that header. 0x00423987 (0x00621aa0) and the two R2 files stay without a type.
 
+## The 0x005f0850 family (session 17)
+
+The top uncovered game family in `vtable-coverage.md` (R2, three 12-slot vtables). Headers:
+`Class_005f0850.h` (the base), `GP4ScreenTextObject.h`, `GP4ScreenPosObject.h`, and
+`Class_005f0850_members.h` (the member type `CountedString`). Scans: `laptop_class_scan.py V0x<vt> --vtable 0x<vt>`
+for 0x005f0850, 0x005f0884 and 0x005f08b4.
+
+- **The base, 0x005f0850, is abstract.** Slots 0 and 3-5 are the pure-virtual stub 0x005dd3f1 (excluded). Its
+  constructor 0x0047dba0 (todo, `ret 0x1c`) is called first by both derived constructors; its destructor body
+  0x0047dcd0 (todo) is the vtable's other storer. Neither derived class has a destructor: their slot 0 is the empty
+  `ret` 0x005ae990.
+- **Size 0xc0 (inferred).** The farthest base field is the float at +0xbc, and both derived constructors store
+  their first own field at +0xc0 right after the base constructor. Nothing in the family uses +0x20 .. +0x9f
+  (`pad_020[0x80]`).
+- **Fields: 5 confirmed, 6 provisional.** The confirmed ones come from the shared slots 6-11 (all accepted):
+  +0xb0 u8, +0xb1 u8, +0xb4 u32, +0xb8 float, +0xbc float (slots 8-11 move the point by the constant 0.001 at
+  0x005f0880). The provisional ones come from the constructor and destructor (todo, disassembly): the vtable, two
+  `CountedString`s (+0x04 and +0xa0), and three argument dwords (+0x14, formatted with "%d" into the +0xa0 text,
+  and +0x18 / +0x1c, read by the four draw slots).
+- **`CountedString`** (16 bytes, low, behaviour only) is the reference-counted text holder that the accepted
+  0x00471df0 releases and clears (count byte at data[-1]; a count of 0 or 0xff frees the block with
+  `HeapFree(GetProcessHeap(), 0, ...)`). The layout matches VC6's `std::basic_string`, but no string names it.
+  The type sits in a members header that `laptop_class_status.py` does not rewrite, so its members stay provisional.
+- **`GP4ScreenTextObject` (0x005f0884, size 0xc4)** and **`GP4ScreenPosObject` (0x005f08b4, size 0xc8).** The class
+  names come from the `Class::Method` strings of their Load slots (0x0047e180 and 0x0047e740, each referenced only by
+  its own vtable). This follows the CAAudioDriverDX8EAX precedent (`high`). The sizes come from the factory 0x0047edb0
+  (`HeapAlloc` 0xc4 at 0x0047effc and 0xc8 at 0x0047f0ec). Own fields are provisional: +0xc0 is a pointer that slots 4/5
+  pass as `this` to 0x004778f0 / 0x004778c0 / 0x004779c0, and the Pos class adds +0xc4, an argument of 0x004778c0.
+- **The base name is `GP4ScreenObject` (low)**, proposed in `classes.in.tsv` from the two derived names. The header
+  keeps the address name, as `Rec300_006380d8.h` keeps its own.
+- **`laptop_vtable_coverage.py` reads two more allocation shapes:** `push n; push 0; call [GetProcessHeap]; push eax;
+  call [HeapAlloc]` (instructions that do not touch esp may sit between the pushes), and, when another call sits
+  between the allocation and the constructor (a by-value string copy through 0x00477bb0), the constructor's
+  `mov ecx, R` traced back to an allocation followed by `mov R, eax`. Five vtables gained a size: 0x005f05f0 0x114,
+  0x005f0884 0xc4, 0x005f08b4 0xc8, 0x005f0f64 0x274 and 0x005f9e7c 0x10. No other row changed.
+- **Coverage:** 42 -> 45 covered, 66 -> 63 uncovered game vtables, 40 -> 39 uncovered game families.
+
+## The 0x005f0cec family (session 17)
+
+`Class_005f0cec.h`, size 0x14, **5 confirmed** (0 provisional). This is a forwarding wrapper: each method runs the
+empty routine 0x005ae990, then calls a method of the object at +0x4. Slots 1-3 also keep their argument at +0x8,
++0xc and +0x10. The constructor 0x004caaf0 and the destructor body 0x004cab40 are accepted.
+
+- **The derived 0x005f0d14 adds no field**, so it is covered as a `NEED_NONE` row (like the fieldless shaders). It is
+  allocated with 0x14 bytes (`push 0x14; push 0; call esi; mov edi, [HeapAlloc]; push eax; call edi` in 0x00509f00),
+  the base already reaches +0x10, and the derived methods touch only +0x0 and +0x4. Its constructor 0x004cac70 (todo)
+  creates the object at +0x4 (0x274 bytes, constructor 0x004d87e0, vtable 0x005f0f64 in family 0x005f0f4c), and its
+  destructor body 0x004cad20 (accepted) deletes it.
+- **Name: `F1AudioDataReceiver` (medium)** for 0x005f0d14. Its only creator 0x00509f00 stores it in 0x00b1d3d8 and
+  prints "ERROR - F1 Audio Data Receiver Class not created\n" (0x0066d6d8) when it is null. The base has no name.
+  The same creator then builds the "F1 Audio Data Transfer" object (0x17d8 bytes, constructor 0x004cb7d0, vtable
+  0x005f0d78, family 0x005f0d3c, the next family on the list) and passes it the receiver.
+- **`laptop_vtable_coverage.py`:** the GetProcessHeap/HeapAlloc shape also accepts calls through registers loaded from
+  the IAT, with a quiet instruction between the two calls. This gives 31 more vtable rows a size, all of them empty before (107 of the 196 now have one). Where a
+  header already proves a size, they agree (CGP4AdvancedCarShader 0x6c, CGP4CarShader 0x68, CGP4CarShadowShader 0x64,
+  the fieldless shaders 0x60).
+- **Coverage:** 45 -> 47 covered, 63 -> 61 uncovered game vtables, 39 -> 38 uncovered game families.
+
 ## Not done yet
 
 - GP4PP's flag types (`CarPartsFlags`, `SegPitFlags`, ...) are reduced to plain integers with the

@@ -101,7 +101,7 @@ and `docs/types/audit.md` section 3. L0, L3 and L4 are closed (L4 is only re-run
 
 | Task | Left | Where the list is |
 |---|---|---|
-| **L1 classes** | 196 split vtables: 42 covered by a class header; **66 uncovered game vtables in 40 families** (top 10: 0x005f0850 (3 vtables, 18 tied files), 0x005f0cec (2, 15), 0x005f0d3c (2, 13), 0x005fa068 (1, 11), SlotTable's 0x005f9a10 (1 uncovered, 10), 0x005f0f38 (14, 8), 0x005f9e9c (2, 8), 0x005f0758 (2, 7), 0x005f0548 (4, 5), 0x005fa05c (2, 5)); 88 library vtables (R4 51, R6 18, R2 16, R5 3) are out of scope (AGENTS.md rule 9). Class 0x005f9c08 waits for its constructor 0x005aa160. | `docs/types/vtable-coverage.md` |
+| **L1 classes** | 196 split vtables: 47 covered by a class header (session 17: +0x005f0850 family, +0x005f0cec family); **61 uncovered game vtables in 38 families** (next: 0x005f0d3c (2, 13), 0x005fa068 (1, 11), SlotTable's 0x005f9a10 (1 uncovered, 10), 0x005f0f38 (14, 8), 0x005f9e9c (2, 8), 0x005f0758 (2, 7), 0x005f0548 (4, 5), 0x005fa05c (2, 5)); 88 library vtables (R4 51, R6 18, R2 16, R5 3) are out of scope (AGENTS.md rule 9). Class 0x005f9c08 waits for its constructor 0x005aa160. | `docs/types/vtable-coverage.md` |
 | **L1 clusters** | **37 multi-file clusters with no shared type, 112 files**: one of 18 files (#1 `Rec20`/`MenuItem`, ruled not one type), one of 9 (#2, class 0x005f9c08, deferred), 5 of 4 files, 5 of 3, 25 of 2. The 1,148 single-file structs are not counted as work. | `docs/types/audit.md` section 3 |
 | **L1 GP4PP flag enums** | not started: the bitmasks behind CarDynamicData and TrackSector flag fields (`CarPartsFlags`, `SegPitFlags`, ...). | step C of the session prompts |
 | **L1 waiting on the desktop** | 4 car bases (and CarDynamicData +0x0c8, +0x250) stay probable until 0x0043021c is ruled (REQUESTS.md). | `docs/types/README.md` |
@@ -220,6 +220,15 @@ files 1-2 (the 25 two-file clusters only where a class or trace ties them), flag
     - "Remaining work": about 9-11 sessions.
   - **B** is prepared but not started (it waits for #55). The top family 0x005f0850 is `GP4ScreenTextObject` (0xc4) /
     `GP4ScreenPosObject` (0xc8) over an abstract base. **C** is not started.
+
+- **Session 17** (`docs/laptop/SESSION-2026-12-10-7.md`, `checkpoint/laptop-types-17`):
+  - **L1/L2 B:**
+    - Family 0x005f0850: `Class_005f0850.h` (0xc0), `GP4ScreenTextObject.h` (0xc4), `GP4ScreenPosObject.h` (0xc8), and
+      `CountedString`.
+    - Family 0x005f0cec: `Class_005f0cec.h` (0x14, 5 confirmed), plus `F1AudioDataReceiver` (medium, no own fields).
+  - `laptop_vtable_coverage.py` reads GetProcessHeap/HeapAlloc sizes, so 107 of the 196 vtables now have a size.
+  - Coverage: 47 covered; uncovered game families 40 -> 38.
+  - **Next:** 0x005f0d3c ("F1 Audio Data Transfer", 0x17d8), then the rest of the list. C (flag enums) is not started.
 
 ## Reporting
 

@@ -24,9 +24,9 @@ Files using each construct (occurrences in brackets), by region and track.
 ## 2. Per-file structs and ties
 
 1,762 per-file structs with declared fields, in 1,447 files. Tied to a
-proposed header: 238 by class, 66 by a traced base. Counted separately, not ties:
+proposed header: 242 by class, 66 by a traced base. Counted separately, not ties:
 28 match a header by layout only (possible adopters; owner ruling 2026-12-09 (2): layout-only
-ties stay out of the evidence). 1,430 match nothing. 277 scanned methods are vtable slots
+ties stay out of the evidence). 1,426 match nothing. 321 scanned methods are vtable slots
 shared with vtables outside their class family (generic stubs) and give no class tie.
 
 | header | tied structs (class / traced) | layout only (possible adopters) |
@@ -72,6 +72,8 @@ shared with vtables outside their class family (generic stubs) and give no class
 | CGP4VisorShader | 2 (2 / 0) | 0 |
 | CGP4WheelShader | 2 (2 / 0) | 0 |
 | CGP4WorldShader | 2 (2 / 0) | 0 |
+| V0x005f0cec | 2 (2 / 0) | 0 |
+| V0x005f0d14 | 2 (2 / 0) | 0 |
 | VoiceSlotTable | 2 (2 / 0) | 0 |
 | FontManager | 2 (2 / 0) | 0 |
 | V0x005fa2f8 | 2 (2 / 0) | 0 |
@@ -80,8 +82,8 @@ shared with vtables outside their class family (generic stubs) and give no class
 
 ## 3. Clusters
 
-1,431 clusters: 246 with a proposed header, 37 with no shared type yet
-and two or more files, 1,148 single-file structs with no match. Full list:
+1,431 clusters: 250 with a proposed header, 37 with no shared type yet
+and two or more files, 1,144 single-file structs with no match. Full list:
 `build/types/audit-clusters.tsv` (regenerated, not committed).
 
 ### Clusters a proposed header would replace

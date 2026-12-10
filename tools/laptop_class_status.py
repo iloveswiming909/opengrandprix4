@@ -102,6 +102,13 @@ HEADERS = {
     "Class_005fa9d4.h": ("Class_005fa9d4", ["V0x005fa9d4"]),
     "Class_005faa50.h": ("Class_005faa50", ["V0x005faa50"]),
     "Class_005faacc.h": ("Class_005faacc", ["V0x005faacc"]),
+    # the 0x005f0850 family (session 17): the base takes its own vtable's slots 6-11, which both derived
+    # tables share; the derived headers hold only +0xc0 / +0xc4
+    "Class_005f0850.h": ("Class_005f0850", ["V0x005f0850"]),
+    "GP4ScreenTextObject.h": ("GP4ScreenTextObject", ["V0x005f0884"]),
+    "GP4ScreenPosObject.h": ("GP4ScreenPosObject", ["V0x005f08b4"]),
+    # 0x005f0cec and its fieldless derived class 0x005f0d14 (size 0x14 both; session 17)
+    "Class_005f0cec.h": ("Class_005f0cec", ["V0x005f0cec", "V0x005f0d14"]),
 }
 # Base headers that take derived evidence (owner answer 2026-12-10 (3)): base size and its own evidence,
 # read from GP4.exe (the constructor's or destructor's farthest store). A derived use at or past the

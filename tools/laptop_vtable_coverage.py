@@ -48,9 +48,11 @@ SPLIT = ROOT / "build/types/classes/_vtables_split.json"
 HDRS = ROOT / "include/gp4/types/proposed"
 # scan name -> header (the same mapping as laptop_audit.py)
 HDR_OF_SCAN = {"HandleTable": "SlotTable", "VoiceManager": "VoiceSlotTable", "V0x005f9a40": "CAAudioDriverDX8EAX",
-               "V0x005f9eb8": "CAAudioDriverDX8EAX", "V0x005f9c80": "CAAudioDriverDX8EAX"}
+               "V0x005f9eb8": "CAAudioDriverDX8EAX", "V0x005f9c80": "CAAudioDriverDX8EAX",
+               "V0x005f0884": "GP4ScreenTextObject", "V0x005f08b4": "GP4ScreenPosObject"}
 # derived shader classes with no fields of their own (session 8: size 0x60 = CGP4Shader's, "need none")
-NEED_NONE = {0x005F058C: "CGP4Shader.h", 0x005F05A4: "CGP4Shader.h", 0x005F0710: "CGP4Shader.h"}
+NEED_NONE = {0x005F058C: "CGP4Shader.h", 0x005F05A4: "CGP4Shader.h", 0x005F0710: "CGP4Shader.h",
+             0x005F0D14: "Class_005f0cec.h"}  # session 17: size 0x14 = Class_005f0cec's
 OUT_MD = ROOT / "docs/types/vtable-coverage.md"
 OUT_TSV = ROOT / "docs/types/vtable-coverage.tsv"
 FAMILY_MAX_HOLDERS = 12
@@ -97,6 +99,54 @@ def alloc_size(L, b):
     if p.operands[0].type == 3 and len(pushes) >= 3 and pushes[1].type == 2 and pushes[1].imm == 0 \
             and pushes[2].type == 2:
         return pushes[2].imm
+    # `push n; push 0; call [GetProcessHeap]; push eax; call [HeapAlloc]` (session 17: the 0x005f0850 factory
+    # 0x0047edb0); instructions that do not touch esp may sit between the pushes (`add ebp, 4` at 0x0047f0f3)
+    # The two calls may also go through registers loaded from the IAT (`call esi` ... `call edi` in 0x00509f00),
+    # with a `mov edi, [HeapAlloc]` between them.
+    def _quiet(q):
+        return q.mnemonic not in ("call", "pop", "ret", "push") and "esp" not in q.op_str \
+            and not q.mnemonic.startswith("j")
+    if p.operands[0].type in (1, 3) and len(pushes) == 1 and pushes[0].type == 1:
+        g = b - 2
+        while g >= 0 and g > b - 5 and _quiet(L[g]):
+            g -= 1
+        if g < 0 or L[g].mnemonic != "call" or not L[g].operands or L[g].operands[0].type not in (1, 3):
+            return None
+        got = []
+        for k in range(g - 1, max(-1, g - 7), -1):
+            q = L[k]
+            if q.mnemonic == "push":
+                got.append(q.operands[0])
+                if len(got) == 2:
+                    break
+            elif q.mnemonic in ("call", "pop", "ret") or "esp" in q.op_str or q.mnemonic.startswith("j"):
+                break
+        if len(got) == 2 and got[0].type == 2 and got[0].imm == 0 and got[1].type == 2:
+            return got[1].imm
+    return None
+
+
+def alloc_via_reg(L, j):
+    """Fallback when another call sits between the allocation and the constructor call L[j] (a by-value
+    string argument copied by 0x00477bb0 in 0x0047edb0): the constructor's `mov ecx, R` (within 3
+    instructions) traced back, at most 40 instructions, to an allocation call followed by `mov R, eax`."""
+    reg = None
+    for k in range(j - 1, max(-1, j - 4), -1):
+        q = L[k]
+        if q.mnemonic == "mov" and q.op_str.startswith("ecx, ") and len(q.operands) == 2 and q.operands[1].type == 1:
+            reg = q.op_str.split(", ")[1]
+            break
+    if not reg or reg in ("eax", "esp"):
+        return None
+    for b in range(j - 1, max(0, j - 40), -1):
+        q = L[b]
+        if q.mnemonic == "call":
+            n_ = alloc_size(L, b)
+            if n_ and b + 1 < len(L) and L[b + 1].mnemonic == "mov" and L[b + 1].op_str == f"{reg}, eax":
+                return n_
+        elif q.op_str.startswith(f"{reg},") and q.mnemonic not in ("test", "cmp", "push"):
+            if not (b - 1 >= 0 and L[b - 1].mnemonic == "call"):
+                return None  # R is overwritten by something other than the allocation's result
     return None
 
 
@@ -215,12 +265,15 @@ def main() -> int:
                 L = s.insns(c)
                 for j, n in enumerate(L):
                     if n.mnemonic == "call" and n.operands and n.operands[0].type == 2 and n.operands[0].imm == f:
+                        n_ = None
                         for b in range(j - 1, max(0, j - 14), -1):
                             if L[b].mnemonic == "call":
                                 n_ = alloc_size(L, b)
-                                if n_:
-                                    sizes.add(n_)
                                 break
+                        if not n_:
+                            n_ = alloc_via_reg(L, j)
+                        if n_:
+                            sizes.add(n_)
         rows.append(dict(vtable=h8(v), region=regs.most_common(1)[0][0], scope=scope, slots=len(d["slots"]),
                          family=h8(fam_base[v]), family_size=len(fam[find(v)]),
                          covered=",".join(covered.get(v, [])), accepted=st["acc"], todo=st["todo"], other=st["other"],
