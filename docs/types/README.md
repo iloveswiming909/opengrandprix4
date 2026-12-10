@@ -989,6 +989,43 @@ stub (excluded) that stores its vtable and jumps to the base's stub 0x004544b0, 
   If the clusters finish early, the session moves straight on to the flag enums. Results are in "Audit clusters
   #3-#12 (session 22)" below.
 
+## Audit clusters #3-#12 (session 22)
+
+Under owner answer (12.2), every register base of the 35 files was traced first with
+`tools/laptop_trace_clusters.py`, as a car and as a sector. That tool asks `laptop_trace_bases.Tracer` the same
+question the main trace does. The main trace never asks it for these bases, because it skips per-file struct members
+whose struct name does not say car. The results are in `docs/types/cluster-traces.tsv` (38 (function, register) bases, 76 rows).
+
+- **How the traces are used.** `laptop_gen_gp4pp_type.load_traced` reads `cluster-traces.tsv` together with
+  `traced-bases.tsv`. A car-traced base is therefore CarDynamicData evidence and an adoption-list row under the
+  existing rules.
+- **Audit ties are per register.** `laptop_audit.py` ties these structs per (function, struct), not per function.
+  For example, 0x00427579 has a car in esi (struct `Mode`) and a sector in edi (struct `Pair`). Ties from the main
+  trace file stay per function.
+- **CarDynamicData:**
+  - Confirmed 261 -> 276, probable 34 -> 21, partial 6 -> 7, over 453 -> 462 functions.
+  - The wheel arrays +0x2cc..+0x35c (`wddSprings`, `wddRideHeight`, `actualRideHeight`, `susensionTravel`, ...)
+    go from probable or provisional to confirmed. `unk_0d0` is new (confirmed by 0x0042a6dc and 0x0042a792).
+    `unk_30c` becomes partial (0x0041073d writes a dword in it).
+  - Narrower conflicts 424 -> 438.
+  - Adoption list: 375 -> 385 files (member files 65 -> 75), 0 offsets in no field, files with a mismatch 99 -> 102.
+    All of the new mismatches are `narrower`: per-file structs that read a 16-bit half of `speed` or a byte of
+    `pitLaneState`.
+- **Audit:** traced ties 67 -> 75; clusters with a header 304 -> 307; multi-file clusters with no type 36 -> 33.
+
+| # | files | result | evidence |
+|---|---|---|---|
+| 3 | 0x004105c7, 0x0041073d, 0x00410841, 0x0041f805 | **CarDynamicData (all 4)**, in its adoption list | esi traced to the car array in all four (for example 0x00408d7d `mov esi, 0x66fef0`; 0x00436349 `add esi, 0x66fef0`). The common layout is the 16-byte per-wheel arrays +0x2cc..+0x37c |
+| 4 | 0x0042a533, 0x0042a6dc, 0x0042a792, 0x0042d665 | **CarDynamicData (3)**, adoption list; 0x0042d665 gets notes only | `self` esi traced through 0x0042ff39 / 0x00430339 / 0x00430c8e to 0x00430e6e `add esi, 0x66fef0`. `other` (ebx) is untraced in all four (0x0042e8a5 loads it from a table at 0x00604294). 0x0042d665 stops at `call 0x42ff39` |
+| 5 | 0x00431a5a, 0x00431b00, 0x00444f84, 0x00444ff1 | notes only | untraced: the first two stop at `jmp 0x5221c9` (0x005221c2), 0x00444f84 at `or esi, esi` (0x0052239b). 0x00444ff1 loads its base from the global 0x0066d828, which is not a traced car origin. The 4 CarDynamicData matches are layout only (common +0x60:2 +0x70:1 +0x7c:1 +0x7f:1 +0x136:1 +0x198..+0x19a:1) |
+| 6 | 0x004f3f90, 0x004f4070, 0x004f40c0, 0x004f4120 | notes only | R2 thiscall methods. Every caller loads ecx from the global 0x00a539bc (a single object), and no vtable ties them. Common +0x18:4 +0x650:4 +0x654:4 |
+| 7 | 0x0050ba49, 0x0050bbe1, 0x0050bd93, 0x0051f2e9 | notes only; a TrackSector candidate (question 1) | the sources describe "0x160-byte track-segment records of the ring at 0x8943a0". The bases are the array 0x008943a0 and the record pointers [0x00891500] and [0x00866ed0], with no register to trace. 0x0051f2e9 (`Lane`, edi) stops at 0x0040bff5 `add edi, 0x8943a0`. Common +0x48, +0x60, +0x62, +0x88, +0x8a, +0x9c, +0x138, +0x13e (all words) |
+| 8 | 0x0040226b, 0x004022b5, 0x0041d795 | notes only | untraced: edx stops at calls to 0x00401e2e / 0x00401f02, and 0x0041d795 has no callers. Common: six doubles +0xa0..+0xc8 |
+| 9 | 0x004038a0, 0x004038ec, 0x00427579 | notes only | the cluster's struct is 0x00427579's `Pair` (edi), traced as a **sector** (0x00435b61 `mov edi, [esi+0x1c]`). Its common layout reaches +0x1c2, past a sector's 0x160, so it is not one TrackSector. `Owner` (edi) in 0x004038a0 / 0x004038ec stops at `mov edi, [esi+0x1c]` with esi untraced. (0x00427579's `Mode`, esi, is car-traced and is in the CarDynamicData list) |
+| 10 | 0x00406303, 0x0040cee7, 0x00553a5e | notes only; a TrackSector candidate (question 1) | 0x0040cee7's `body` (edi) is traced as a sector, and its offsets +0xec, +0xf0 and +0xf8 are TrackSector's `absoluteAngleA`, `absolutePosX` and `absolutePosY`. The audit ties it to TrackSector. 0x00406303 stops at 0x00406b32 `add eax, esi`; 0x00553a5e at 0x00555904 `mov edi, 0x8943a0` (the segment ring) |
+| 11 | 0x0041d22c, 0x0041d338, 0x00424fab | **CarDynamicData (2)**, adoption list; 0x0041d338 gets notes only | 0x0041d22c is traced through 0x0041d645 / 0x00418138 to 0x00436349 `add esi, 0x66fef0`; 0x00424fab is traced through 0x004250a6 `mov esi, 0x66fef0`. They confirm `massCentroidX/Y/Z` (+0x58..+0x5c). 0x0041d338 stops at 0x00418540 `pop esi` |
+| 12 | 0x005b1d00, 0x005b1e60, 0x005b5600 | notes only | R5 thiscall. 0x005b1d00 is reached right after `new` (0x005a80e2), 0x005b1e60 from a table (0x005a920f), and 0x005b5600 on a member at +0x18 (0x005b57fa). There is no vtable or class tie. Common: seven fields +0x2a..+0x38 |
+
 ## Not done yet
 
 - GP4PP's flag types (`CarPartsFlags`, `SegPitFlags`, ...) are reduced to plain integers with the
