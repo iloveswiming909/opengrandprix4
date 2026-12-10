@@ -430,6 +430,49 @@ it `MenuValue` (owner answer 2026-12-10 (3)).
 | Class_005fa958 | 12/2/7/0 | 18/0/3/0 |
 | all proposed headers | confirmed 482, probable 46, partial 12, declared 19, provisional 113 | 495, 46, 11, 15, 105 |
 
+## Owner answers of 2026-12-10 (4) (session 14)
+
+- **Shared tails, traced per path** (`laptop_trace_bases.py`). The tracer lists every code entry of a
+  start from GP4.exe: direct `call`/`jmp`/`jcc` sites, kept only when they decode as that branch in a
+  live (non-data) function, and fall-through from the previous instruction of any live decode. A start
+  with a jump or fall-through entry is a tail. It is traced only when **every** entry traces through
+  its predecessor's own code to an origin, on all paths (`before`/`after`: joins take every
+  predecessor, and a loop that never writes the register neither proves nor blocks). A caller that is
+  itself a tail is walked the same way from its entry to the call site, and a walk that crosses
+  another function's tail start hands over to that start's entries. Evidence:
+  `shared tail: N entries traced [...]` (or `tail:` for one entry); a failure names the entry:
+  `untraced shared tail <start>: entry <site> (<kind>, in <pred>) untraced (<where the walk stopped>)`.
+  Ordinary functions (call entries only) keep the old rule: one proving call site is enough.
+- **The 0x0042ff39 tails: no base comes back.** 0x004302e7 has 4 entries (jumps at 0x00430296,
+  0x004302a4, 0x004302d5, 0x004302e3) and 0x00430329 has 13, plus fall-through. Two blockers, each
+  enough on its own:
+  1. **0x0043021c has no code entry.** The jump at 0x00430296 is in both 0x0042ff39's decode and
+     0x0043021c's. 0x0043021c starts one byte inside 0x0042ff39's `cmp ax, 0x400` (66 3d 00 04 at
+     0x0043021b; decoded from 0x0043021c it reads `cmp eax, 0x47e0400` and swallows the `jle`). No call,
+     jump or fall-through reaches it. Its only reference is the dword at 0x0083fe4c in `.data`, which
+     looks like a packed pair: the records around it hold 16-bit counters 0x0042, 0x0043, 0x0044, each
+     followed by 0x0081d218. So under the rule that entry fails ("no callers"). Request filed:
+     `docs/laptop/REQUESTS.md`.
+  2. **`call 0x42da35` before the other entries.** 0x004302a4, 0x004302e3 (after the calls at 0x00430298
+     and 0x004302d7) and 0x00430329's entry 0x004301dc all follow `call 0x42da35`. `preserves()` cannot
+     prove that it leaves esi or ebx alone: 0x42da35 -> 0x0042b17e -> 0x0042b318 exchanges esi and ebx
+     (`xchg` at 0x0042b324, 0x0042b378, 0x0042b388, 0x0042b3ab) and copies one into the other (`mov esi, ebx`
+     at 0x0042b365), and its callee 0x00431ffb writes ebx. Whether the registers come back unchanged on
+     every path needs dataflow through those exchanges, which the tracer doesn't do; nothing here
+     shows that they do.
+  So 0x0042a1ff, 0x0042a354, 0x0042e6a5 and 0x0042ecbf (car; sector for 0x0042ecbf edi) stay untraced,
+  and CarDynamicData +0x0c8 and +0x250 stay probable. Counts are unchanged: car traced 350 / untraced
+  299, sector 13 / 19, and no tail anywhere else in the tool's 681 bases is traced by the new rule.
+- **Adoption lists have a `kind` column** (raw / member); CarDynamicData and TrackSector also list traced
+  member uses now. The counts are in `audit.md` section 4. There are no separate raw-only files.
+- **Nested types in adoption** (`apply_chain_rule` in `laptop_adoption.py`, from `laptop_class_status.NESTED`).
+  +0x21514 is outside FontManager (size 0x10), so it is not a manager field reached through another base.
+  It is `FontNode::next`, with its own row (chain: 0x005b96d0 reads `FontManager.fonts`). +0x88 is the link of
+  the `entries` list. It has a chain too, but `FontListEntry` has no header fields, so it stays "no header
+  field".
+- **Status counts, all headers: unchanged** (confirmed 495, probable 46, partial 11, declared 15,
+  provisional 105; CarDynamicData 261/34/6/5/18, TrackSector 35/12/3/6/32). Both checks pass.
+
 ## Not done yet
 
 - GP4PP's flag types (`CarPartsFlags`, `SegPitFlags`, ...) are reduced to plain integers with the

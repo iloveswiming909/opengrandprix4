@@ -97,30 +97,45 @@ def conflict(a, b):
 
 
 def adoption_section() -> list[str]:
-    """Session 11: the summaries tools/laptop_adoption.py wrote (docs/types/adoption-<T>.json)."""
+    """Session 11: the summaries tools/laptop_adoption.py wrote (docs/types/adoption-<T>.json).
+    Session 14: files and accesses split by kind (raw / member, owner answer 2026-12-10 (4)); the
+    notes written under the table in docs/types/audit.md (re-run records) are kept."""
     rows = []
     for jp in sorted((ROOT / "docs" / "types").glob("adoption-*.json")):
         s = json.loads(jp.read_text())
         mism = ", ".join(f"{k} {n}" for k, n in s["mismatches"].items()) or "none"
         rows.append(f"| `{jp.stem[len('adoption-'):]}` | `{jp.with_suffix('.tsv').name}` | {s['files']} "
-                    f"({s['files_without_struct']}) | {s['accesses']} | {s['offsets']} | "
+                    f"({s.get('files_raw', '-')} / {s.get('files_member', '-')}) | {s['accesses']} "
+                    f"({s.get('accesses_raw', '-')} / {s.get('accesses_member', '-')}) | {s['offsets']} | "
                     f"{s['offsets_without_field']} | {s['header_fields_used']} / {s['header_fields']} | "
                     f"{s['files_with_mismatch']} | {mism} |")
     if not rows:
         return []
+    end = "padding in the header)."
+    old = OUT.read_text().splitlines() if OUT.exists() else []
+    notes = []
+    if end in old:
+        notes = old[old.index(end) + 1:]
+        while notes and not notes[0].strip():
+            notes.pop(0)
+        cut = next((i for i, ln in enumerate(notes) if ln.startswith("## ")), len(notes))
+        notes = notes[:cut]
+        while notes and not notes[-1].strip():
+            notes.pop()
     return ["## 4. Adoption lists (phase 6 work list)", "",
-            "Accepted files that reach a proposed type only through raw `GP4_FIELD(<ctype>, <base>, <offset>)`",
-            "on a traced base (`tools/laptop_adoption.py`; same evidence selection as the header generator,",
-            "kind `field` only). Each row of the TSV maps every raw offset of one file to the header field it",
-            "falls in (name, width, status), with any width mismatch. Phase 6 replaces those offsets with the",
-            "header's members.", "",
-            "| type | list | files (no per-file struct) | accesses | offsets | offsets with no header field | "
+            "Accepted files that reach a proposed type on a traced or class-tied base (`tools/laptop_adoption.py`;",
+            "same evidence selection as the header generator). Each row of a TSV maps the offsets one file uses,",
+            "of one kind, to the header fields they fall in (name, width, status), with any width mismatch. The",
+            "`kind` column says how the file reaches them: *raw* (`GP4_FIELD` / `GP4_GLOBAL` at an address) or",
+            "*member* (a per-file struct member); phase 6 replaces both with the header's members. A file with",
+            "both kinds has two rows, so the raw and member file counts can add up to more than the total.", "",
+            "| type | list | files (raw / member) | accesses (raw / member) | offsets | offsets with no header field | "
             "header fields used / named | files with a mismatch | mismatches |",
             "|---|---|---|---|---|---|---|---|---|"] + rows + [
             "", "Mismatch kinds: *narrower* (an interior or narrower read of a wider field, e.g. the high word of a",
             "16.16 value: adopt through the field, then shift or cast), *multi-field* (a wide access the owner ruled",
             "multi-field: keep a cast or a union-free helper), *straddle* (not yet ruled), *pad* (the offset is",
-            "padding in the header).", ""]
+            end, ""] + (notes + [""] if notes else [])
 
 
 def main():
