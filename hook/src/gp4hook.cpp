@@ -177,8 +177,9 @@ uint32_t make_ring_tramp(uint32_t addr, uint32_t target) {
 }
 
 // ------------------------------------------------------------------ ecx / edx preservation
-// [preserve] 0x<addr>=ecx,edx: the original never writes these (gp4re/preserve.py), and GP4 has
-// callers that rely on it (0x0044d8b8 reuses ecx across two calls to 0x44d290). A C-convention
+// [preserve] 0x<addr>=ecx,edx: some caller reads these after the call and the original provably
+// never writes them (caller liveness, gp4re/liveness.py `compared`; the emu gate models the same
+// restore): 0x0044d8b8 reuses ecx across two calls to 0x44d290. A C-convention
 // reconstruction may clobber them, so its entry goes through a trampoline that records the
 // caller's return address and ecx / edx on a per-thread stack and substitutes preserve_post as the
 // return address; preserve_post puts the values back (after any `ret n`) and returns to the caller.

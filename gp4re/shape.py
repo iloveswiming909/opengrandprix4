@@ -271,4 +271,23 @@ def audit(con, gp4: Binary, dll: Binary, rec: Impl, registry: list[Impl]) -> dic
         "extra_globals": [hex(x) for x in sorted(r_unmatched)][:20],
         "x87": {"original": f["x87"], "reconstruction": r["x87"]},
         "branches": {"original": f["n_cond"], "reconstruction": r["n_cond"]},
+        "outputs": _outputs(rec),
     }
+
+
+def _outputs(rec: Impl) -> dict:
+    """Caller liveness (C6): what callers read after the call, and so what the emu gate compares and
+    the hook restores for this spec (informational in the shape result; the emu gate enforces it)."""
+    from . import liveness as L
+    from .spec import parse
+    o = L.outputs(rec.addr)
+    out = {"callers": "unknown" if o.unknown else "direct", "read_after_call": L.names(o.direct)}
+    try:
+        sp = parse(rec.spec)
+    except Exception:
+        return out
+    c = L.compared(sp.conv, sp.ret, o)
+    out["compared"] = [r if b == 0xFFFFFFFF else f"{r}&{b:#x}" for r, b in c.regs.items()] + sorted(c.flags)
+    if c.restore:
+        out["hook_restores"] = sorted(c.restore)
+    return out

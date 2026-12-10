@@ -221,8 +221,28 @@ def _build_recon_once():
 
 
 class _ReplayBase(unittest.TestCase):
+    # These tests exercise the replay machinery with hypothetical specs on real functions. Caller
+    # liveness (C6) would add what GP4's callers read (0x5c29a0's dl reaches the 0x531f9c dispatch
+    # handlers), which a cdecl spec cannot reproduce: pin the pre-C6 fixed sets here.
     @classmethod
     def setUpClass(cls):
+        from gp4re import liveness
+        cls._gate_set = liveness.gate_set
+        liveness.gate_set = lambda gp4, addr, spec: liveness.compared(
+            spec.conv, spec.ret, liveness.Outputs(False, liveness.ALL, True, 0))
+        try:
+            cls._setup()
+        except BaseException:                 # SkipTest included: tearDownClass would not run
+            liveness.gate_set = cls._gate_set
+            raise
+
+    @classmethod
+    def tearDownClass(cls):
+        from gp4re import liveness
+        liveness.gate_set = cls._gate_set
+
+    @classmethod
+    def _setup(cls):
         if not (have_gp4() and have_msvc() and have_analysis()):
             raise unittest.SkipTest("needs GP4.exe, MSVC x86 and gp4re analyze")
         if not patch_applied():

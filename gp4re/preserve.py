@@ -8,7 +8,10 @@ conventions, so the hook restores ecx / edx after a reconstruction whose origina
 
 "Provably": every instruction reachable from the start inside the function's extent, following
 branches, writes neither register (explicitly or implicitly: rep, loop, cdq, mul, div, ...), and the
-code makes no call, no indirect jump and no jump out of the extent (a callee could write them).
+code makes no indirect call, no indirect jump and no jump out of the extent (a callee could write
+them). A direct call is allowed only when ``callee(target)`` is given and says the callee keeps the
+register too (gp4re/liveness.py passes its own recursive proof); without it any call fails the proof.
+The hook's restore set is decided in gp4re/liveness.py (`compared`): the live registers this proves.
 """
 from capstone import CS_ARCH_X86, CS_MODE_32, Cs
 from capstone import x86 as X
@@ -19,8 +22,9 @@ _REGS = {"ecx": {X.X86_REG_ECX, X.X86_REG_CX, X.X86_REG_CL, X.X86_REG_CH},
          "edx": {X.X86_REG_EDX, X.X86_REG_DX, X.X86_REG_DL, X.X86_REG_DH}}
 
 
-def preserved(read, addr: int, end: int, max_insn: int = 4000) -> set[str]:
-    """read(va, n) -> bytes. Returns the subset of {'ecx', 'edx'} no reachable instruction writes."""
+def preserved(read, addr: int, end: int, max_insn: int = 4000, callee=None) -> set[str]:
+    """read(va, n) -> bytes. Returns the subset of {'ecx', 'edx'} no reachable instruction writes.
+    callee(target) -> set: what a directly called function keeps (None: calls end the proof)."""
     keep = set(_REGS)
     todo, seen, n = [addr], set(), 0
     while todo:
@@ -40,6 +44,12 @@ def preserved(read, addr: int, end: int, max_insn: int = 4000) -> set[str]:
             if not keep:
                 return set()
             m = insn.mnemonic
+            if m == "call" and callee is not None and insn.operands and insn.operands[0].type == X.X86_OP_IMM:
+                keep &= set(callee(insn.operands[0].imm))
+                if not keep:
+                    return set()
+                pc = insn.address + insn.size
+                continue
             if m == "call" or m.startswith("int") or m in ("sysenter", "syscall"):
                 return set()
             if m in ("ret", "retf", "iret", "iretd", "hlt", "ud2"):

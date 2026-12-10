@@ -249,6 +249,99 @@ def modules_for(con, f) -> list[str]:
     return out
 
 
+_IMPL_SPEC = re.compile(r'GP4_IMPL\(\s*0x[0-9a-fA-F]+\s*,\s*(\w+)\s*,\s*((?:"(?:[^"\\]|\\.)*"\s*)+)')
+
+
+MODULES_TTL = 6 * 3600
+
+
+def modules_shown(con, agent: str, seen: set | None = None) -> set:
+    """Protocol modules already printed to this worker (phase 4 token trim: a worker reads each module
+    once per session, not once per packet). Named workers only (GP4RE_AGENT / --agent; not the lead),
+    forgotten after six hours. With `seen`, records it and returns it."""
+    import time as _t
+    if agent == "lead":
+        return set() if seen is None else seen
+    key = f"modules_shown:{agent}"
+    if seen is None:
+        v = dbm.meta_get(con, key) or {}
+        return set(v.get("m", [])) if _t.time() - v.get("t", 0) < MODULES_TTL else set()
+    with dbm.tx(con):
+        dbm.meta_set(con, key, {"t": _t.time(), "m": sorted(seen)})
+    return seen
+
+
+def callee_lines(con, xs: list[int]) -> list[str]:
+    """One line per callee: address, name, state and its contract - the accepted GP4_IMPL spec, or
+    for an unreconstructed callee its entry registers, flags, stack pops and suggested spec."""
+    out = []
+    for x in xs:
+        st = con.execute("SELECT state, src FROM ledger WHERE addr=?", (x,)).fetchone()
+        fx = con.execute("SELECT * FROM functions WHERE addr=?", (x,)).fetchone()
+        head = f"{hx(x)} {dbm.name_of(con, x)} [{st['state'] if st else '?'}]"
+        spec = ""
+        if st and st["state"] in ("accepted", "accepted-runtime") and st["src"] and (REPO / st["src"]).exists():
+            m = _IMPL_SPEC.search((REPO / st["src"]).read_text(errors="replace"))
+            if m:
+                spec = "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', m.group(2)))
+                spec = re.sub(r"\s+", " ", spec.split(";")[0])
+        if not spec and fx:
+            bits = [f"in {fx['regs_in']}"] if fx["regs_in"] else []
+            if fx["flags_in"]:
+                bits.append("reads flags")
+            if fx["ret_pop"]:
+                bits.append(f"ret {fx['ret_pop']}")
+            spec = "; ".join(bits + [f"suggested {suggest_spec(fx)}"])
+        out.append(f"{head} {spec[:220]}")
+    return out
+
+
+_FIELD = re.compile(r"^\s+(?!//)(.+?;)\s*//\s*0x([0-9a-fA-F]+)\b\s*(\w*)")
+
+
+def type_slice(b, lo: int, hi: int, t: str) -> list[str]:
+    """The declarations of shared type t (and its bases) at offsets [reg + disp] operands of the
+    function [lo, hi) touch, with their status word; evidence comments and untouched fields left out."""
+    import capstone
+    from capstone import x86_const as X
+    from . import readability
+    from .layout_gen import parse_structs
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    md.detail = True
+    disps = set()
+    for i in md.disasm(b.read(lo, hi - lo), lo):
+        for o in i.operands:
+            if o.type == X.X86_OP_MEM and o.mem.base not in (0, X.X86_REG_ESP) and 0 <= o.mem.disp < 0x10000:
+                disps.add(o.mem.disp)
+    disps.add(0)                                     # the vtable / first field
+    known = {}
+    files = {}
+    for h in sorted(readability.TYPES_DIR.glob("*.h")):
+        st = parse_structs(h.read_text(encoding="utf-8"))
+        known.update(st)
+        for n in st:
+            files[n] = h
+    out, name = [], t
+    while name in files:
+        text = files[name].read_text(encoding="utf-8")
+        m = re.search(r"struct\s+" + re.escape(name) + r"\b[^{;]*\{(.*?)^\};", text, re.S | re.M)
+        rows = []
+        for line in (m.group(1) if m else "").splitlines():
+            fm = _FIELD.match(line)
+            if fm:
+                rows.append((int(fm.group(2), 16), fm.group(1).strip(), fm.group(3)))
+        rows.sort()
+        for k, (off, decl, status) in enumerate(rows):
+            end = rows[k + 1][0] if k + 1 < len(rows) else off + 8
+            if status == "unknown" or decl.startswith("uint8_t pad_"):
+                continue
+            if any(off <= d < end for d in disps):
+                out.append(f"  +0x{off:03x} {decl}" + (f"  // {status}" if status else "") +
+                           (f"  ({name})" if name != t else ""))
+        name = known.get(name, {}).get("base")
+    return out
+
+
 def packet(con, addr: int, full_asm: bool = False, seen: set | None = None) -> str:
     """seen: module names already printed by this command (claim --context prints several
     packets; each module appears once)."""
@@ -267,6 +360,17 @@ def packet(con, addr: int, full_asm: bool = False, seen: set | None = None) -> s
     ins = []
     if f["regs_in"]:
         ins.append(f"registers consumed on entry: {f['regs_in']}")
+    try:                                   # caller liveness (C6): the outputs the emu gate compares
+        from . import liveness as _L
+        o = _L.outputs(addr)
+        if o.known:
+            scratch = _L.names(o.direct & (_L.SCRATCH | _L.ALL_FLAGS))
+            ins.append("callers read after the call: " + (", ".join(scratch) or "no scratch register or flag")
+                       + (" (some callers unknown: the convention's full set applies)" if o.unknown else "")
+                       + ("; the original keeps " + ", ".join(_L.names(o.preserved)) + " (the hook restores it)"
+                          if o.preserved & o.direct else ""))
+    except Exception:
+        pass
     if f["flags_in"]:
         ins.append("reads EFLAGS set by the caller")
     if f["fpu_in"]:
@@ -286,15 +390,14 @@ def packet(con, addr: int, full_asm: bool = False, seen: set | None = None) -> s
     nm = con.execute("SELECT * FROM names WHERE addr=?", (addr,)).fetchone()
     if nm:
         L.append(f"   name: {nm['name']} {nm['type'] or ''} ({nm['conf']}, {nm['source']}: {nm['evidence'] or ''})")
-    for label, sql in (("callers", "SELECT src AS a FROM edges WHERE dst=? LIMIT 12"),
-                       ("callees", "SELECT dst AS a FROM edges WHERE src=?")):
-        xs = [r["a"] for r in con.execute(sql, (addr,))]
-        if xs:
-            parts = []
-            for x in xs:
-                st = con.execute("SELECT state FROM ledger WHERE addr=?", (x,)).fetchone()
-                parts.append(f"{hx(x)} {dbm.name_of(con, x)}" + (f" [{st['state']}]" if st and label == "callees" else ""))
-            L.append(f"   {label} ({len(xs)}): " + ", ".join(parts))
+    xs = [r["a"] for r in con.execute("SELECT src AS a FROM edges WHERE dst=? LIMIT 12", (addr,))]
+    if xs:
+        L.append(f"   callers ({len(xs)}): " + ", ".join(f"{hx(x)} {dbm.name_of(con, x)}" for x in xs))
+    xs = [r["a"] for r in con.execute("SELECT DISTINCT dst AS a FROM edges WHERE src=? ORDER BY dst", (addr,))]
+    if xs:
+        # phase 4 token trim: each callee's contract, so a worker need not `work show` its callees
+        L.append(f"   callees ({len(xs)}; call each through its original address with this contract):")
+        L += [f"     {line}" for line in callee_lines(con, xs)]
     imps = [r[0] for r in con.execute("SELECT import FROM func_imports WHERE addr=?", (addr,))]
     if imps:
         slots = {v: k for k, v in b.imports.items()}
@@ -342,7 +445,10 @@ def packet(con, addr: int, full_asm: bool = False, seen: set | None = None) -> s
         from . import readability
         for t in sorted(readability.tied_types(con, addr)):
             h = readability.adopted()[t]["header"]
-            L.append(f"--- shared type: {t} (#include <gp4/types/{h}>; layout type_{t})")
+            fields = type_slice(b, f["addr"], f["end_addr"], t)
+            L.append(f"--- shared type: {t} (#include <gp4/types/{h}>; layout type_{t}): the {len(fields)} "
+                     f"field(s) at offsets this function touches; open the header only for a field not listed")
+            L += fields
     except Exception as e:
         L.append(f"--- shared types unavailable: {e}")
     seen = set() if seen is None else seen

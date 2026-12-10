@@ -25,8 +25,10 @@ Prefix EVERY tool call (env vars do not persist): `GP4RE_AGENT=<ID> python -m gp
 the repository root (on Windows `python` is `.venv/Scripts/python.exe`: the PATH one lacks capstone). Handled = accepted or deferred; stop early only on `"empty": true`.
 
 1. `work claim --count <COUNT> <FILTERS> --context`: a JSON line, then per function a packet
-   (facts, suggested spec, callers/callees and their state, globals, strings, twins, earlier
-   attempts, pseudocode if cached, disassembly, nearest accepted source, protocol modules).
+   (facts, what callers read after the call, suggested spec, callers, each callee with its state
+   and contract, globals, strings, twins, earlier attempts, pseudocode, disassembly, nearest
+   accepted source, the shared-type fields it touches, protocol modules - each module once per
+   session). The callee lines are the contract: `work show` a callee only when its body matters.
 2. One attempt = ONE message with two tool calls:
    - Write `build/scratch/<ADDR>/cand.cpp` (always this name)
    - Bash `GP4RE_AGENT=<ID> python -m gp4re work try <ADDR> build/scratch/<ADDR>/cand.cpp --cap <CAP> --accept`

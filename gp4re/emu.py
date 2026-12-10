@@ -1050,23 +1050,12 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
             return {"gate": "emu", "status": "fail",
                     "reason": f"return type {spec.ret} compares only {NARROW_RET[spec.ret][1]}, but a caller of the "
                               f"original reads more of eax: declare i32/u32", "callers": violations[:6]}
-    if spec.conv != "regs":
-        # ecx/edx are not compared for compiled conventions (a compiled function may clobber them),
-        # so no hand-written caller may read them after the call: those callers rely on the original
-        # preserving (or producing) them, which only the regs convention checks.
-        from .retwidth import check as _retwidth
-        starts = sorted(function_starts or ())
-        import bisect
-        def _owner(va):
-            k = bisect.bisect_right(starts, va) - 1
-            return starts[k] if k >= 0 else None
-        for reg in ("ecx",) + (() if spec.ret == "i64" else ("edx",)):
-            violations, _ = _retwidth(gp4, rec.addr, 0, _owner, reg=reg, asm_only=ASM_REGIONS)
-            if violations:
-                return {"gate": "emu", "status": "fail",
-                        "reason": f"a hand-written caller of the original reads {reg} after the call, which a "
-                                  f"compiled {spec.conv} reconstruction may clobber: write it as regs and "
-                                  f"reproduce {reg}", "callers": violations[:6]}
+    # Caller liveness (C6, gp4re/liveness.py): what some caller reads after the call decides which
+    # registers and flags are compared (and which scratch registers the hook restores). It replaces
+    # the asm-caller ecx/edx refusal: a live ecx/edx is compared, after the hook's restore of the ones
+    # the original provably keeps.
+    from . import liveness as _live
+    cmp_set = _live.gate_set(gp4, rec.addr, spec)
     try:
         cov = target_coverage(gp4, rec.addr, function_starts)
     except (ValueError, SystemExit) as e:
@@ -1107,7 +1096,7 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
 
     ret_float = spec.ret in ("f32", "f64")
     n_st_out = 1 if ret_float else len(spec.st_outputs)
-    capture_flags = spec.conv == "regs"
+    capture_flags = spec.conv == "regs" or bool(cmp_set.flags)
     passed = invalid = 0
     invalid_reasons: dict[str, int] = {}
     invalid_sites: dict[str, int] = {}
@@ -1301,7 +1290,7 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
                     return _fail(rec, i, desc, f"hidden input {label}: varying it makes original {variant.status}: {variant.detail}", passed, invalid)
                 variant.dirty = m.snapshot_dirty(exclude)
                 ventry = {r: vregs.get(r, CANARY[r]) for r in GPRS}
-                dependencies = _ni_problems(orig, variant, spec, entry, ventry, flags, vflags)
+                dependencies = _ni_problems(orig, variant, spec, entry, ventry, flags, vflags, cmp_set)
                 dependencies += compare_pages(orig.dirty, variant.dirty, pristine_of, 0)
                 calls_differ = first_difference(orig.stub_log, variant.stub_log)
                 if calls_differ:
@@ -1336,7 +1325,9 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
             out_block = bytes(m.uc.mem_read(REGS_ADDR, REGS_SIZE))
         else:
             recon = m.call(rec.impl, regs=regs, stack=stack_o, st_in=[], n_st_out=n_st_out,
-                           capture_flags=False, maxinsn=spec.maxinsn * 16, input_flags=flags)
+                           capture_flags=bool(cmp_set.flags), maxinsn=spec.maxinsn * 16, input_flags=flags)
+            for r in cmp_set.restore:       # the hook puts back the scratch registers the original keeps
+                recon.regs[r] = regs.get(r, CANARY[r])
         if recon.status != "ok":
             return _fail(rec, i, desc, f"reconstruction {recon.status}: {recon.detail}", passed, invalid)
         recon.dirty = m.snapshot_dirty(exclude)
@@ -1346,8 +1337,10 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
         if spec.conv == "regs":
             for k, r in enumerate(GPRS):
                 rv = struct.unpack_from("<I", out_block, 4 * k)[0]
-                if rv != orig.regs[r]:
-                    problems.append(f"{r}: original {orig.regs[r]:#010x} vs reconstruction {rv:#010x}")
+                bits = cmp_set.regs.get(r, 0)        # live bits only: no caller reads the rest
+                if (rv ^ orig.regs[r]) & bits:
+                    problems.append(f"{r}: original {orig.regs[r]:#010x} vs reconstruction {rv:#010x}"
+                                    + ("" if bits == 0xFFFFFFFF else f" (live bits {bits:#010x})"))
             xout_mask = struct.unpack_from("<I", out_block, 0x10C)[0]
             for k, o in enumerate(spec.st_outputs):
                 if (xout_mask >> k) & 1:      # reconstruction returned the full 80-bit value
@@ -1368,7 +1361,7 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
                     problems.append(f"{o}: original {orig.st[k]!r} vs reconstruction {rv!r}")
             rflags = struct.unpack_from("<I", out_block, 0x1C)[0]
             for o, bit in FLAG_BITS.items():
-                if o in ignored_flags:   # lead-proven stack-address-dependent flags no caller reads
+                if o in ignored_flags or o not in cmp_set.flags:   # no caller reads it
                     continue
                 if ((orig.flags >> bit) & 1) != ((rflags >> bit) & 1):
                     problems.append(f"{o}: original {(orig.flags >> bit) & 1} vs reconstruction {(rflags >> bit) & 1}")
@@ -1397,6 +1390,16 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
             for r in ("ebx", "esi", "edi", "ebp"):
                 if orig.regs[r] != recon.regs[r]:
                     problems.append(f"callee-saved {r}: original {orig.regs[r]:#010x} vs reconstruction {recon.regs[r]:#010x}")
+            for r in ("eax", "ecx", "edx"):   # scratch bits some caller reads after the call (C6)
+                bits = cmp_set.regs.get(r, 0)
+                if (orig.regs[r] ^ recon.regs[r]) & bits:
+                    problems.append(f"{r} (read by a caller, live bits {bits:#010x}"
+                                    + (", restored by the hook" if r in cmp_set.restore else "")
+                                    + f"): original {orig.regs[r]:#010x} vs reconstruction {recon.regs[r]:#010x}")
+            for o, bit in FLAG_BITS.items():
+                if o in cmp_set.flags and o not in ignored_flags and ((orig.flags ^ recon.flags) >> bit) & 1:
+                    problems.append(f"{o} (read by a caller): original {(orig.flags >> bit) & 1} vs reconstruction "
+                                    f"{(recon.flags >> bit) & 1}")
         if spec.conv == "regs" and (stack_o or spec.pop):
             if orig.stack_delta != spec.pop:
                 problems.append(f"stack balance: the original pops {orig.stack_delta} bytes but the spec declares "
@@ -1456,17 +1459,25 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
 
 
 def _ni_problems(base: RunResult, variant: RunResult, spec: Spec, entry: dict, ventry: dict,
-                 flags: int, vflags: int) -> list[str]:
+                 flags: int, vflags: int, cmp_set=None) -> list[str]:
     problems = []
+    if cmp_set is not None:
+        regs_cmp, flags_cmp = cmp_set.regs, cmp_set.flags
+    elif spec.conv == "regs":                    # no liveness set: the pre-C6 fixed sets
+        regs_cmp, flags_cmp = {r: 0xFFFFFFFF for r in GPRS}, set(FLAG_BITS)
+    else:
+        regs_cmp, flags_cmp = {}, set()
     if spec.conv == "regs":
         for r in GPRS:
-            # A preserved register may naturally reflect its changed entry
-            # value; a value computed from another omitted input may not.
-            if base.regs[r] == entry[r] and variant.regs[r] == ventry[r]:
-                continue
-            if base.regs[r] != variant.regs[r]:
+            bits = regs_cmp.get(r, 0)
+            # A preserved register (or the part of it the original leaves alone) may naturally
+            # reflect its changed entry value; a value computed from another omitted input may not.
+            through = ~((base.regs[r] ^ entry[r]) | (variant.regs[r] ^ ventry[r]))
+            if (base.regs[r] ^ variant.regs[r]) & bits & ~through:
                 problems.append(f"output {r} changes")
         for o, bit in FLAG_BITS.items():
+            if o not in flags_cmp:
+                continue
             a, b = (base.flags >> bit) & 1, (variant.flags >> bit) & 1
             if a == ((flags >> bit) & 1) and b == ((vflags >> bit) & 1):
                 continue
@@ -1486,6 +1497,16 @@ def _ni_problems(base: RunResult, variant: RunResult, spec: Spec, entry: dict, v
                 continue
             if base.regs[r] != variant.regs[r]:
                 problems.append(f"callee-saved {r} changes")
+        for r in ("eax", "ecx", "edx"):          # live scratch bits (C6) are outputs too
+            bits = regs_cmp.get(r, 0)
+            through = ~((base.regs[r] ^ entry[r]) | (variant.regs[r] ^ ventry[r]))
+            if (base.regs[r] ^ variant.regs[r]) & bits & ~through:
+                problems.append(f"live {r} changes")
+        for o, bit in FLAG_BITS.items():
+            if o in flags_cmp and base.flags is not None and variant.flags is not None:
+                a, b = (base.flags >> bit) & 1, (variant.flags >> bit) & 1
+                if not (a == ((flags >> bit) & 1) and b == ((vflags >> bit) & 1)) and a != b:
+                    problems.append(f"live {o} changes")
     for k, (a, b) in enumerate(zip(base.st_extended, variant.st_extended)):
         if a != b:
             problems.append(f"output st{k} changes")

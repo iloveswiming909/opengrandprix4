@@ -998,7 +998,9 @@ def replay_differential(gp4: Binary, dll: Binary, rec, spec, sessions, *, fpucw:
 
     ret_float = spec.ret in ("f32", "f64")
     n_st_out = 1 if ret_float else len(spec.st_outputs)
-    capture_flags = spec.conv == "regs"
+    from . import liveness as _live          # caller liveness (C6): the same set as differential
+    cmp_set = _live.gate_set(gp4, rec.addr, spec)
+    capture_flags = spec.conv == "regs" or bool(cmp_set.flags)
     ignored_flags = _ignored_flags_for(rec.addr)
     exe_sha = hashlib.sha256(gp4.data).hexdigest()
 
@@ -1169,7 +1171,7 @@ def replay_differential(gp4: Binary, dll: Binary, rec, spec, sessions, *, fpucw:
             if hidden_inputs:
                 ni_checked += 1
                 hp = _replay_hidden(m, rec, spec, cap, regs_in, flags, window_args, esp_at, stack_top,
-                                    n_st_out, capture_flags, orig, exclude, pristine_of, setup)
+                                    n_st_out, capture_flags, orig, exclude, pristine_of, setup, cmp_set)
                 if hp:
                     fail = {"case": label, "mismatch": f"hidden input: {hp}"}
                     break
@@ -1204,15 +1206,17 @@ def replay_differential(gp4: Binary, dll: Binary, rec, spec, sessions, *, fpucw:
                 out_block = bytes(m.uc.mem_read(REGS_ADDR, REGS_SIZE))
             else:
                 recon = m.call(rec.impl, regs=regs_in, stack=window_args, st_in=[], n_st_out=n_st_out,
-                               capture_flags=False, maxinsn=_replay_budget(spec) * 16, input_flags=flags,
-                               esp_at=esp_at, frstor=cap.fnsave, stack_top=stack_top)
+                               capture_flags=bool(cmp_set.flags), maxinsn=_replay_budget(spec) * 16,
+                               input_flags=flags, esp_at=esp_at, frstor=cap.fnsave, stack_top=stack_top)
+                for r in cmp_set.restore:     # the hook puts back the scratch registers the original keeps
+                    recon.regs[r] = regs_in.get(r, CANARY[r])
             if recon.status != "ok":
                 fail = {"case": label, "mismatch": f"reconstruction {recon.status}: {recon.detail}"}
                 break
             recon.dirty = m.snapshot_dirty(exclude)
 
             problems = _compare(spec, orig, recon, out_block if spec.conv == "regs" else None,
-                                m, ignored_flags, ret_float, n_st_out, pristine_of, window_args)
+                                m, ignored_flags, ret_float, n_st_out, pristine_of, window_args, cmp_set)
             if problems:
                 fail = {"case": label, "mismatch": "; ".join(problems[:10])}
                 break
@@ -1417,16 +1421,21 @@ def _invalid_reason(orig, heap_problems, label) -> str:
     return f"{label}: {orig.status}"
 
 
-def _compare(spec, orig, recon, out_block, m, ignored_flags, ret_float, n_st_out, pristine_of, window_args):
+def _compare(spec, orig, recon, out_block, m, ignored_flags, ret_float, n_st_out, pristine_of, window_args,
+             cmp_set=None):
     import struct as _s
     from .emu import (REGS_ADDR, GPRS, _double_extended, _float_equal, compare_pages,
                       first_difference, NARROW_RET)
     from .spec import FLAG_BITS
+    if cmp_set is None:
+        from . import liveness as _live
+        cmp_set = _live.compared(spec.conv, spec.ret, _live.Outputs(False, _live.ALL, True, 0))
     problems = []
     if spec.conv == "regs":
         for k, r in enumerate(GPRS):
             rv = _s.unpack_from("<I", out_block, 4 * k)[0]
-            if rv != orig.regs[r]:
+            bits = cmp_set.regs.get(r, 0)            # live bits only (C6)
+            if (rv ^ orig.regs[r]) & bits:
                 problems.append(f"{r}: original {orig.regs[r]:#010x} vs reconstruction {rv:#010x}")
         xout_mask = _s.unpack_from("<I", out_block, 0x10C)[0]
         for k, o in enumerate(spec.st_outputs):
@@ -1442,7 +1451,7 @@ def _compare(spec, orig, recon, out_block, m, ignored_flags, ret_float, n_st_out
                                 f"{_s.unpack('<d', raw)[0]!r}")
         rflags = _s.unpack_from("<I", out_block, 0x1C)[0]
         for o, bit in FLAG_BITS.items():
-            if o in ignored_flags:
+            if o in ignored_flags or o not in cmp_set.flags:
                 continue
             if ((orig.flags >> bit) & 1) != ((rflags >> bit) & 1):
                 problems.append(f"{o}: original {(orig.flags >> bit) & 1} vs reconstruction {(rflags >> bit) & 1}")
@@ -1469,6 +1478,14 @@ def _compare(spec, orig, recon, out_block, m, ignored_flags, ret_float, n_st_out
         for r in ("ebx", "esi", "edi", "ebp"):
             if orig.regs[r] != recon.regs[r]:
                 problems.append(f"callee-saved {r}: {orig.regs[r]:#010x} vs {recon.regs[r]:#010x}")
+        for r in ("eax", "ecx", "edx"):              # scratch bits some caller reads (C6)
+            bits = cmp_set.regs.get(r, 0)
+            if (orig.regs[r] ^ recon.regs[r]) & bits:
+                problems.append(f"{r} (read by a caller, live bits {bits:#010x}): {orig.regs[r]:#010x} vs "
+                                f"{recon.regs[r]:#010x}")
+        for o, bit in FLAG_BITS.items():
+            if o in cmp_set.flags and o not in ignored_flags and ((orig.flags ^ recon.flags) >> bit) & 1:
+                problems.append(f"{o} (read by a caller): {(orig.flags >> bit) & 1} vs {(recon.flags >> bit) & 1}")
     # stack balance / pop contract, mirroring differential
     if spec.conv == "regs" and (window_args or spec.pop):
         if orig.stack_delta != spec.pop:
@@ -1492,7 +1509,7 @@ def _compare(spec, orig, recon, out_block, m, ignored_flags, ret_float, n_st_out
 
 
 def _replay_hidden(m, rec, spec, cap, regs_in, flags, window_args, esp_at, stack_top,
-                   n_st_out, capture_flags, orig, exclude, pristine_of, setup):
+                   n_st_out, capture_flags, orig, exclude, pristine_of, setup, cmp_set=None):
     """A bounded hidden-input check on the captured state: vary each UNDECLARED GPR and flag, and
     the uninitialised stack just below esp, and confirm the original's outputs do not move. A
     variation that itself faults is a dependence (differential fails it too)."""
@@ -1526,7 +1543,7 @@ def _replay_hidden(m, rec, spec, cap, regs_in, flags, window_args, esp_at, stack
             return f"{label}: varying it makes the original {variant.status} ({variant.detail})"
         variant.dirty = m.snapshot_dirty(exclude)
         ventry = {r: vregs.get(r, CANARY[r]) for r in GPRS}
-        deps = _ni_problems(orig, variant, spec, entry, ventry, flags, vflags)
+        deps = _ni_problems(orig, variant, spec, entry, ventry, flags, vflags, cmp_set)
         deps += compare_pages(orig.dirty, variant.dirty, pristine_of, 0)
         cd = first_difference(_bridge_core(orig.stub_log), _bridge_core(variant.stub_log))
         if cd:

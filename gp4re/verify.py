@@ -130,6 +130,10 @@ def fingerprint(cand: Path, root: Path = REPO, replay: str = "") -> str:
             if p.is_file():
                 h.update(p.relative_to(root).as_posix().encode() + b"\0" + p.read_bytes())
     h.update(str(dbm.meta_get(dbm.connect(), "fpucw")).encode())
+    m = re.search(r"GP4_IMPL\(\s*0x([0-9a-fA-F]+)", data.decode("utf-8", "replace"))
+    if m:
+        from . import liveness
+        h.update(b"liveness\0" + liveness.entry_key(int(m.group(1), 16)).encode())
     sessions = effective_replay(replay, _spec_replay(data.decode("utf-8", "replace")))
     for name in sessions.split("+") if sessions else []:
         d = root / "build" / "captures" / name
@@ -146,6 +150,9 @@ def fingerprint(cand: Path, root: Path = REPO, replay: str = "") -> str:
 # gp4re modules that never influence a verdict (CLI, ledger loop, hook install, Ghidra, analysis
 # classification, the hook's ecx/edx proof): editing them does not make every function "changed"
 _NON_GATE = {"cli.py", "work.py", "runtime.py", "ghidra.py", "preserve.py", "classify.py", "__main__.py",
+             # caller liveness: each function's own entry (and the module's VERSION) is hashed in
+             # dep_fingerprint instead, so a liveness change re-verifies only the functions it moves
+             "liveness.py",
              # new-accept checks and tools only: no regress verdict depends on them (phase 3)
              "readability.py", "clusters.py", "layout_gen.py"}
 # spec files keyed by function address: a function depends only on its own entry
@@ -228,6 +235,8 @@ def dep_fingerprint(con, addr: int, src: Path, root: Path = REPO, _cache: dict |
     if "fpucw" not in c:
         c["fpucw"] = str(dbm.meta_get(con, "fpucw"))
     h.update(b"fpucw\0" + c["fpucw"].encode())
+    from . import liveness
+    h.update(b"liveness\0" + liveness.entry_key(addr).encode())
     for name in (accepted_replay(con, addr) or "").split("+"):
         if name:
             d = root / "build" / "captures" / name
@@ -463,6 +472,8 @@ def regress(addrs: list[int], cases: int | None, jobs: int, maxtasks: int | None
     then the gates run in a process pool. `maxtasks`: replace each worker process after that many
     functions (multiprocessing's maxtasksperchild), which returns whatever it has accumulated."""
     import multiprocessing
+    from . import liveness
+    liveness.ensure()      # once, here: the pool's workers only read analysis/liveness.json
     b = msvc.build_recon(files=msvc.sources(REPO), out_dir=build_dir() / "regress")
     if b["status"] != "pass":
         raise RuntimeError(f"whole-set build failed: {b.get('file')}: {b.get('log', '')[-1500:]}")
