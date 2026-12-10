@@ -15,15 +15,19 @@ sources and the committed upstream snapshot progress/ledger.txt. Writes, under d
   upstream-only.tsv        the starts upstream's snapshot has and this ledger lacks: what each
                            address looks like now
   proposed-actions.tsv     every proposed boundary action, in apply order, with evidence and command
-  proposed-actions-open.tsv  the actions docs/boundaries/{rulings,applied}.tsv have not settled, with
-                           state_now from progress/ledger.txt; moot rows dropped (owner 2026-12-09 (3))
   proposed-actions.tsv     the one action list for the desktop (session 7): add-start, absorb-start,
                            grow-extent, merge-eh-block, exclude-compiler, mark-noreturn,
                            register-second-entry, in apply order, game first; nothing is applied
   starts-scan-summary.json counts (game first, library separately)
 
+Retired in session 10: proposed-actions-open.tsv. The desktop reviewed every row of
+proposed-actions.tsv (docs/boundaries/proposed-actions-review.tsv); tools/laptop_starts_agreement.py
+compares a re-run with that review.
+
 Sources of a candidate start (strongest first):
-  call    direct `call rel32` targets, from every ledger extent
+  call    direct `call rel32` targets whose call site is an instruction boundary of a live body
+          (decoded from the function's start; live = not an excluded game fragment), session 10
+  edge    the frozen ledger's `edges` table (call and tail edges from live functions), session 10
   tail    `jmp`/`jcc` targets outside the jumping function's extent (tail calls)
   vtable  slots of the 196 split vtables
   src     original-address calls written into accepted sources (AGENTS.md rule 6)
@@ -89,8 +93,8 @@ UPSTREAM = ROOT / "progress" / "ledger.txt"
 OUT = ROOT / "docs" / "t3"
 RULINGS = ROOT / "docs" / "boundaries" / "rulings.tsv"   # the desktop's phase 1 rulings (all settled)
 APPLIED = ROOT / "docs" / "boundaries" / "applied.tsv"
-KINDS = ["call", "tail", "vtable", "src", "table", "dptr", "imm", "jtab"]
-STRONG = {"call", "tail", "vtable", "src"}
+KINDS = ["call", "edge", "tail", "vtable", "src", "table", "dptr", "imm", "jtab"]
+STRONG = {"call", "edge", "tail", "vtable", "src"}
 WEAK = {"table", "dptr", "imm"}
 HOLDERS = ["seh", "cxx-eh", "vtable", "callback", "unknown"]
 LOOKALIKE = {"unknown:string", "unknown:halfwords"}
@@ -228,6 +232,10 @@ def main():
     md.detail = True
     md.skipdata = True
     last_insn = {}
+    # session 10 (desktop suggestion 2026-12-10): a `call` counts only from an instruction boundary of
+    # a live body. Live = every function except excluded game rows (misaligned fragments, data); EH
+    # blocks are added back below once their holders are known.
+    bounds = collections.defaultdict(set)   # function start -> instruction addresses decoded from it
     for fa, fe, _ in funcs:
         if not (in_text(fa) and fa < fe <= t1):
             continue
@@ -237,6 +245,7 @@ def main():
         pending = []  # [reg, target, insn va, insns left]
         for ins in md.disasm(code, fa):
             end_seen = ins.address + ins.size
+            bounds[fa].add(ins.address)
             if not is_pad(ins):
                 last = ins
             if ins.id == 0:
@@ -299,6 +308,24 @@ def main():
             tgt = last.operands[0].imm & 0xffffffff if (last.mnemonic == "call" and last.operands
                                                         and last.operands[0].type == x86.X86_OP_IMM) else None
             last_insn[fa] = (last.mnemonic, end_seen, last.address, tgt)
+
+    eh_targets = {u32(s) for s in site_holder} | set(funcinfo)
+    live = {fa for fa, _, k in funcs if k != "game" or state.get(fa) != "excluded" or fa in eh_targets}
+    live_bounds = set().union(*(bounds[fa] for fa in live))
+    n_call_dropped = 0
+    for tgt in list(ev):
+        sites = ev[tgt].get("call")
+        if sites:
+            keep = [s for s in sites if s in live_bounds]
+            n_call_dropped += len(sites) - len(keep)
+            ev[tgt]["call"] = keep
+    # session 10 (desktop answer 2026-12-10): the frozen ledger's call graph is call evidence too
+    # (0x004bee60, 0x004d7680 are live functions with ledger edges the byte scan missed)
+    n_edge = 0
+    for src_f, dst, _k in con.execute("SELECT src, dst, kind FROM edges"):
+        if src_f in live and in_text(dst) and src_f != dst:
+            ev[dst]["edge"].append(src_f)
+            n_edge += 1
 
     # ---- vtables (split) ------------------------------------------------------------------
     if not VTSPLIT.exists():
@@ -483,7 +510,8 @@ def main():
         p, pe = preceding(a)
         if p is None:
             return None
-        if any(ev[a].get(x) for x in ("call", "src", "vtable", "imm")):
+        if any(ev[a].get(x) for x in ("call", "src", "vtable", "imm")) or \
+                any(owner(s) != p for s in ev[a].get("edge", [])):
             return None
         if {"vtable", "callback", "seh", "cxx-eh"} & holders(a).keys():
             return None
@@ -542,7 +570,7 @@ def main():
         h = holders(a)
         if a in funcinfo:
             return "eh-stub", f"compiler: eh stub (FuncInfo 0x{funcinfo[a]:08x})"
-        if {"call", "vtable", "src"} & k or "callback" in h or "vtable" in h:
+        if {"call", "edge", "vtable", "src"} & k or "callback" in h or "vtable" in h:
             return "missing-function", ""
         if {"seh", "cxx-eh"} & h.keys():
             return "eh-block", "of " + ",".join(f"0x{p:08x}" for p in eh_parents(a))
@@ -684,8 +712,23 @@ def main():
                                              and op.type == x86.X86_OP_MEM else "a register")
             indirect_fall[fa] = (ins.op_str, new, f"`call {ins.op_str}` ({how}): an indirect call returns")
             fall[fa] = (nb, mn, f"{new} (indirect call returns)", None)
+    # owner answer 2026-12-09 (5): a "fall-through" from code that follows a `ret` and has no
+    # reference of any kind is unreachable filler, not a fall-through (0x004679e7, 0x00495a66)
+    filler_fall = {}  # caller -> evidence
+    for fa, (nb, mn, cls, tgt) in list(fall.items()):
+        p, _pe = preceding(fa)
+        lp = last_insn.get(p) if p is not None else None
+        if lp is None or lp[0] not in ("ret", "retf") or lp[1] > fa:
+            continue
+        if any(ev[fa].values()) or holders(fa) or fa in ijmp or fall_in.get(fa):
+            continue
+        filler_fall[fa] = (f"unreachable filler 0x{lp[1]:08x}-0x{nb:08x}: follows the `ret` at 0x{lp[2]:08x} "
+                           f"of 0x{p:08x}; 0x{fa:08x} has no reference of any kind")
+        fall[fa] = (nb, mn, "not a fall-through (unreachable filler)", None)
     for i, r in enumerate(rows):
-        if r[0] == "fallthrough" and r[1] in returns_fall:
+        if r[0] == "fallthrough" and r[1] in filler_fall:
+            rows[i] = r[:3] + ("not a fall-through (unreachable filler)", r[4] + "; " + filler_fall[r[1]]) + r[5:]
+        elif r[0] == "fallthrough" and r[1] in returns_fall:
             tgt, new = returns_fall[r[1]]
             rows[i] = r[:3] + (new, r[4] + f"; callee 0x{tgt:08x} not proved noreturn: the call returns") + r[5:]
         elif r[0] == "fallthrough" and r[1] in indirect_fall:
@@ -746,7 +789,7 @@ def main():
             acts[key] = [action, f"0x{a:08x}", target, sc or scope(a), conf, led + evidence, cmd]
 
     def strong_ev(a):
-        return bool({"call", "vtable", "src"} & {x for x, v in ev[a].items() if v})
+        return bool({"call", "edge", "vtable", "src"} & {x for x, v in ev[a].items() if v})
 
     def absorb_cmd(a, into, why):
         pre = ("# accepted: `work exclude` leaves accepted rows alone, so the desktop rules on this one first; "
@@ -868,7 +911,11 @@ def main():
         "lookalike_sites": dict(collections.Counter(v.split(",")[0].split(" ")[0] for v in lookalike_ev.values())),
         "eh_stubs": stubs, "proposed_actions": act_cnt,
     }
-    summary["open_actions"] = open_actions(act_rows, state, upstream)
+    summary["call_sites_dropped_not_live_boundary"] = n_call_dropped
+    summary["ledger_edges_used"] = n_edge
+    summary["unreachable_filler"] = {"total": len(filler_fall),
+                                     "game": sum(1 for fa in filler_fall if scope(fa) == "game"),
+                                     "rows": [f"0x{fa:08x}" for fa in sorted(filler_fall)]}
     (OUT / "starts-scan-summary.json").write_text(json.dumps(summary, indent=1) + "\n")
 
     # ---- the 14 cases ---------------------------------------------------------------------------------
@@ -900,7 +947,7 @@ def main():
                 mn, cls = li[0], f"not a fall-through: ends in `{li[0]}`; next start: {kind2}"
         lines.append(f"| 0x{fa:08x} | {state.get(fa, '')} | 0x{nb:08x} | {state.get(nb, '')} | `{mn}` | **{cls}** | "
                      f"{hstr(nb) or '-'} | {ev_str(nb) or 'none'} |")
-    pat = r"internal label|real second entry|extent to grow|ends in call \(indirect\)|false start \(data lookalike\)|false start|ends in call|eh block|eh stub|undecided"
+    pat = r"unreachable filler|internal label|real second entry|extent to grow|ends in call \(indirect\)|false start \(data lookalike\)|false start|ends in call|eh block|eh stub|undecided"
     c14 = collections.Counter(re.search(pat, ln).group(0) for ln in lines if ln.startswith("| 0x"))
     fall_cls = collections.Counter(re.split(r" 0x| \(callee| \(indirect call", v[2])[0] for v in fall.values())
     lines += ["", f"Of the 14: {dict(c14)}.", "",
@@ -921,59 +968,6 @@ MISDECODE = {
                 "decodes as sti/dec junk and has no reference; nothing targets the FF 5E C3 bytes; 0x00495a70 has "
                 "its own entry (imm 0x00496e91)",
 }
-
-OPEN_ORDER = ["register-second-entry", "merge-eh-block", "grow-extent", "absorb-start", "add-start", "mark-noreturn",
-              "exclude-compiler"]
-
-
-def open_actions(act_rows, frozen, now):
-    """proposed-actions-open.tsv (owner answer 2026-12-09 (3)): the actions whose address the desktop's
-    phase 1 has not settled (neither docs/boundaries/rulings.tsv, by addr or, for fall-throughs, by
-    the next start, nor applied.tsv), with state_now from progress/ledger.txt (which omits todo rows:
-    absent means todo, or not a ledger start). Rows the current state has made moot are dropped."""
-    settled = set()
-    for r in csv.DictReader(open(RULINGS), delimiter="\t"):
-        settled.add(int(r["addr"], 16))
-        if r["category"] == "fallthrough" and r["related"].startswith("0x"):
-            settled.add(int(r["related"], 16))
-    for r in csv.DictReader(open(APPLIED), delimiter="\t"):
-        settled.add(int(r["addr"], 16))
-    out, moot, n_settled = [], collections.Counter(), collections.Counter()
-    for r in act_rows:
-        act, a = r[0], r[1] if isinstance(r[1], int) else int(r[1], 16)
-        if a in settled:
-            n_settled[act] += 1
-            continue
-        fz = frozen.get(a)            # None: not a start in the frozen ledger
-        nw = now.get(a)               # None: todo now, or not a start
-        nw_s = nw or ("todo" if fz else "not a start")
-        why = None
-        if fz is None and nw is not None:
-            why = "now a ledger start (desktop added it)"
-        elif fz is not None and fz != "todo" and nw is None:
-            why = f"state changed since the frozen ledger ({fz} -> todo): desktop re-included it"
-        elif fz is not None and nw is not None and nw != fz and not (
-                {fz, nw} <= {"accepted", "accepted-runtime"}):
-            if act in ("absorb-start", "merge-eh-block", "exclude-compiler") and nw == "excluded":
-                why = f"state changed since the frozen ledger ({fz} -> excluded): desktop excluded it"
-            elif act == "register-second-entry" and fz == "excluded":
-                why = f"state changed since the frozen ledger (excluded -> {nw}): desktop re-included it"
-        if why is None and act == "absorb-start" and nw_s in ("accepted", "accepted-runtime"):
-            # owner answer 2026-12-09 (4): phase 1 leaves these alone; the start already verifies
-            why = "behaviour already verified as two functions"
-        if why:
-            moot[f"{act}: {why.split(' (')[0]}"] += 1
-            continue
-        out.append((r[0], f"0x{a:08x}", r[2], r[3], r[4], nw_s, r[5], r[6]))
-    out.sort(key=lambda x: (OPEN_ORDER.index(x[0]), x[3] != "game", ["proved", "strong", "weak"].index(x[4]), x[1]))
-    with open(OUT / "proposed-actions-open.tsv", "w") as fh:
-        for r in [("action", "addr", "target", "scope", "confidence", "state_now", "evidence", "command")] + out:
-            fh.write("\t".join(str(x).replace("\t", " ") for x in r) + "\n")
-    cnt = {s: {a: dict(sorted(collections.Counter(x[4] for x in out if x[3] == s and x[0] == a).items()))
-               for a in OPEN_ORDER if any(x[3] == s and x[0] == a for x in out)} for s in ("game", "library")}
-    return {"rows": len(out), "by_scope_action_confidence": cnt, "settled_by_phase1": dict(n_settled),
-            "moot_dropped": dict(sorted(moot.items()))}
-
 
 def noreturn(md, tbytes, t0, t1, in_text, funcs, startset, fend, iat, con, fall, state, scope):
     """Bottom-up noreturn proof for the callees of the "ends in call" fall-throughs.

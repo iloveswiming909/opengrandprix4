@@ -14,21 +14,21 @@ identified structure. Recommendations only: the desktop rules.
 
 | function | ledger state | next start | state | last insn | class | holders | xrefs of the next start |
 |---|---|---|---|---|---|---|---|
-| 0x005b4bd0 | deferred | 0x005b4bd6 | excluded | `mov` | **real second entry** | - | call: 0x00501296 |
-| 0x005b4cc0 | deferred | 0x005b4cc6 | excluded | `mov` | **real second entry** | - | call: 0x004fd3e2 |
-| 0x005b4e30 | deferred | 0x005b4e38 | excluded | `test` | **real second entry** | - | call: 0x005036e5 |
-| 0x005c0050 | deferred | 0x005c0059 | excluded | `mov` | **internal label** | unknown:halfwords | dptr: 0x007fb4ec,0x008010c8 | structure: 0x007fb4ec in halfword pairs, stride 4, 129 elements 0x007fb3ec..0x007fb5ec; 0x008010c8 in halfword pairs, stride 4, 129 elements 0x00800fc8..0x008011c8 |
-| 0x005bd760 | deferred | 0x005bd7dd | excluded | `call` | **real second entry (indirect call returns)** | - | call: 0x005d60a5 |
-| 0x005bd9c0 | deferred | 0x005bdb1c | excluded | `pop` | **real second entry** | - | call: 0x005d08e3 |
-| 0x005bff30 | deferred | 0x005bffa4 | excluded | `(extended)` | **internal label; the frozen extent already runs past it (end 0x005bffff)** | unknown | dptr: 0x00811e8c |
-| 0x005c5150 | deferred | 0x005c5345 | excluded | `(extended)` | **internal label; the frozen extent already runs past it (end 0x005c539f)** | unknown:string | dptr: 0x0064aa5c | structure: 0x0064aa5c in string 0x0064aa50 "MAPS\RESOURCES\" (NUL at 0x0064aa5f) |
-| 0x005cd420 | deferred | 0x005cd46c | excluded | `(extended)` | **real second entry; the frozen extent already runs past it (end 0x005cd4b0)** | - | call: 0x005d7d07 |
-| 0x005cd4d0 | deferred | 0x005cd50e | excluded | `(extended)` | **real second entry; the frozen extent already runs past it (end 0x005cd513)** | - | call: 0x005bdfe6 |
-| 0x005ced00 | deferred | 0x005ced5b | excluded | `mov` | **real second entry** | - | call: 0x005d2728 |
-| 0x005d2af0 | deferred | 0x005d2da6 | excluded | `(extended)` | **real second entry; the frozen extent already runs past it (end 0x005d2fb3)** | - | call: 0x005d3596 |
+| 0x005b4bd0 | deferred | 0x005b4bd6 | excluded | `mov` | **internal label** | - | edge: 0x005b4bd0 |
+| 0x005b4cc0 | deferred | 0x005b4cc6 | excluded | `mov` | **internal label** | - | edge: 0x005b4cc0 |
+| 0x005b4e30 | deferred | 0x005b4e38 | excluded | `test` | **internal label** | - | edge: 0x005b4e30 |
+| 0x005c0050 | deferred | 0x005c0059 | excluded | `mov` | **internal label** | unknown:halfwords | edge: 0x005c0050; dptr: 0x007fb4ec,0x008010c8 | structure: 0x007fb4ec in halfword pairs, stride 4, 129 elements 0x007fb3ec..0x007fb5ec; 0x008010c8 in halfword pairs, stride 4, 129 elements 0x00800fc8..0x008011c8 |
+| 0x005bd760 | deferred | 0x005bd7dd | excluded | `call` | **real second entry (indirect call returns)** | - | edge: 0x005bd760 |
+| 0x005bd9c0 | deferred | 0x005bdb1c | excluded | `pop` | **internal label** | - | edge: 0x005bd9c0 |
+| 0x005bff30 | deferred | 0x005bffa4 | excluded | `(extended)` | **internal label; the frozen extent already runs past it (end 0x005bffff)** | unknown | edge: 0x005bff30; dptr: 0x00811e8c |
+| 0x005c5150 | deferred | 0x005c5345 | excluded | `(extended)` | **internal label; the frozen extent already runs past it (end 0x005c539f)** | unknown:string | edge: 0x005c5150; dptr: 0x0064aa5c | structure: 0x0064aa5c in string 0x0064aa50 "MAPS\RESOURCES\" (NUL at 0x0064aa5f) |
+| 0x005cd420 | deferred | 0x005cd46c | excluded | `(extended)` | **internal label; the frozen extent already runs past it (end 0x005cd4b0)** | - | edge: 0x005cd420 |
+| 0x005cd4d0 | deferred | 0x005cd50e | excluded | `(extended)` | **internal label; the frozen extent already runs past it (end 0x005cd513)** | - | edge: 0x005cd4d0 |
+| 0x005ced00 | deferred | 0x005ced5b | excluded | `mov` | **internal label** | - | edge: 0x005ced00 |
+| 0x005d2af0 | deferred | 0x005d2da6 | excluded | `(extended)` | **internal label; the frozen extent already runs past it (end 0x005d2fb3)** | - | edge: 0x005d2af0 |
 | 0x005d4910 | deferred | 0x005d4995 | excluded | `ret` | **not a fall-through: ends in `ret`; next start: false start** | - | none |
-| 0x005d6fe0 | deferred | 0x005d7061 | excluded | `(extended)` | **internal label; the frozen extent already runs past it (end 0x005d710a)** | unknown:string | dptr: 0x0063e1ec,0x0063e244 | structure: 0x0063e1ec in string 0x0063e1a0 "...ure (glossmapped specmap x shadowmap]" (NUL at 0x0063e1ef); 0x0063e244 in string 0x0063e200 "...ure (glossmapped specmap x shadowmap]" (NUL at 0x0063e247) |
+| 0x005d6fe0 | deferred | 0x005d7061 | excluded | `(extended)` | **internal label; the frozen extent already runs past it (end 0x005d710a)** | unknown:string | edge: 0x005d6fe0; dptr: 0x0063e1ec,0x0063e244 | structure: 0x0063e1ec in string 0x0063e1a0 "...ure (glossmapped specmap x shadowmap]" (NUL at 0x0063e1ef); 0x0063e244 in string 0x0063e200 "...ure (glossmapped specmap x shadowmap]" (NUL at 0x0063e247) |
 
-Of the 14: {'real second entry': 9, 'internal label': 4, 'false start': 1}.
+Of the 14: {'internal label': 12, 'real second entry': 1, 'false start': 1}.
 
-Across every `fallthrough` row of `disagreements.tsv` (370): {'real second entry': 218, 'ends in call': 98, 'internal label': 46, 'extent to grow': 3, 'false start (data lookalike)': 1, 'undecided': 2, 'ends in call (indirect, noreturn import ExitProcess)': 1, 'eh block of': 1}; game only: {'ends in call': 97, 'extent to grow': 3, 'false start (data lookalike)': 1, 'internal label': 35, 'real second entry': 170, 'undecided': 2}.
+Across every `fallthrough` row of `disagreements.tsv` (370): {'not a fall-through (unreachable filler)': 221, 'real second entry': 73, 'ends in call': 28, 'internal label': 46, 'extent to grow': 2}; game only: {'ends in call': 27, 'extent to grow': 2, 'internal label': 30, 'not a fall-through (unreachable filler)': 203, 'real second entry': 46}.

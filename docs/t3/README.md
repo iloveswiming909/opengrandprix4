@@ -178,42 +178,62 @@ quoting: a command pastes as is. **Nothing is applied on the laptop.**
 4. **Upstream-only** fell from 201 to 8 because `progress/ledger.txt` was re-exported in phase 1, not
    because of a rule.
 
-### `proposed-actions-open.tsv`: what the desktop has not ruled on
+### L3 is closed (session 10)
 
-The desktop's phase 1 rulings stand. `docs/boundaries/rulings.tsv` (by `addr`, and by `related` for
-fall-throughs) and `docs/boundaries/applied.tsv` settle 988 of the 1,993 actions: 399 grow-extent,
-288 absorb-start, 284 register-second-entry, 11 merge-eh-block, 4 add-start, 1 mark-noreturn and
-1 exclude-compiler. The other 1,005 rows were open in session 8; after session 9's moot rule (below), **988 rows** are in `proposed-actions-open.tsv`, with a `state_now`
-column from `progress/ledger.txt` (that file omits todo rows: absent means `todo`, or `not a start`).
+**L3 is closed.** The desktop decided every row of the session-9 `proposed-actions.tsv`, and its
+review replaces the laptop's open list. The only further work is a re-run if the desktop asks for one.
 
-Rows are dropped as moot when the state changed in a way that means the desktop already acted (a
-non-start became a start, a start was re-included, or was excluded where the action excludes it).
-Session 8 dropped 0 that way: the frozen ledger and `progress/ledger.txt` disagree on only 77
-addresses, and every one of them is already settled by phase 1.
+`proposed-actions-open.tsv` is retired. The open list is now the desktop's review,
+`docs/boundaries/proposed-actions-review.tsv`: 840 apply, 637 done, 476 reject.
 
-**Moot absorbs (owner answer 2026-12-09 (4), session 9).** An `absorb-start` whose start is now
-accepted or accepted-runtime is moot: its behaviour is already verified as two functions, and phase
-1 leaves such cases alone. **17 dropped**, with the reason "behaviour already verified as two
-functions". They are all 17 game rows of session 8's 20 that were accepted or accepted-runtime: 2
-internal labels (0x0051195c, 0x005123a4) and 15 jump-table cases. Absorbs whose start is todo,
-deferred or excluded stay proposed: 3 remain, all todo (0x004bee60, 0x004d7680, 0x00532ec8).
+Session 10 changed three things in `tools/laptop_starts_scan.py`:
 
-Order: register-second-entry, merge-eh-block, grow-extent, absorb-start, add-start, mark-noreturn,
-exclude-compiler; game before library within each.
+1. **Unreachable filler** (owner answer 2026-12-09 (5)). A fall-through counts only if it is
+   reachable. When the previous start follows a `ret` and has no reference of any kind (no xref of
+   any kind, no holder, no internal jump, nothing falling into it), the row is classed **not a
+   fall-through (unreachable filler)**, with the filler range as evidence, and gets no action.
+   - **221 rows: 203 game, 18 library.** 0x004679e7 and 0x00495a66 are among them. The list is in
+     `starts-scan-summary.json` (`unreachable_filler`).
+2. **`call:` evidence from live boundaries only** (desktop suggestion 2026-12-10). Each function
+   body is decoded from its start. A call site counts only if it is an instruction boundary of a
+   live body. Live means every function except excluded game rows, with EH blocks added back.
+   - **2,661 call sites dropped.**
+3. **The frozen ledger's `edges` as call evidence.** This is the new kind `edge`, which is strong.
+   It adds 20,514 edges from live functions. 0x004bee60 and 0x004d7680 are no longer proposed for
+   absorbing; they are now `register-second-entry`, which the desktop already counts as done.
 
-| action | game | library |
-|---|---|---|
-| register-second-entry | 150 strong, 15 weak | 59 strong, 2 weak |
-| merge-eh-block | 518 strong | 0 |
-| grow-extent | 1 strong | 0 |
-| absorb-start | 3 strong (17 more dropped as moot) | 0 |
-| add-start | 0 | 0 |
-| mark-noreturn | 1 proved | 0 |
-| exclude-compiler | 151 proved | 88 proved |
-| **total** | **839** | **149** |
+The re-run has 1,864 actions, down from 1,993. `agreement.md` (`tools/laptop_starts_agreement.py`)
+compares it with the desktop's decisions, per action. In summary:
 
-**Possible misdecoding (session 9, A2).** 0x004679e7 and 0x00495a66 end in `FF 5E C3` (a far
-`call [esi-0x3d]`; `C3` is `ret`). The bytes are unreachable filler: nothing targets them, and both
-next starts have their own entries. Their `register-second-entry` rows (settled by phase 1, so not
-open) stay `weak`, with the evidence: `misdecode-candidates.md`.
+- **Rejected rows fell from 475 (24%) to 373 (20%).** The fixes removed 47 library and 29
+  misaligned-fragment `register-second-entry` rows, and 18 + 6 absorbs of live functions or library
+  starts.
+- **Moved rows.** 107 rows moved to another action, and 52 rows are new. Most of these follow from
+  the fixes:
+  - The 28 misaligned-fragment entries are now proposed as absorbs into the live body.
+  - 17 absorbs of live functions are now second entries.
+  - The 17 new `add-start` rows are `src:` tail calls of the desktop's re-accepted static
+    initializers and of 0x0042ff39 / 0x0051243c, which call tails that phase 1 deliberately undid.
 
+Rejection reasons still in the re-run, which the scan could still learn from (no fixes made):
+
+- **Library scope** (grow 93, second entry 70, absorb 38, EH 9, add 2). Library code is excluded
+  wholesale, so the desktop wants no library actions at all.
+- **Owner verified with its current extent** (absorb 47). Phase 1 keeps the shape that an accepted,
+  accepted-runtime or deferred owner was verified with.
+- **Start is a live function on the desktop** (absorb 45). The start is live in the desktop's
+  ledger, but the frozen copy cannot see that.
+- **Analyzer cannot reach it by direct control flow** (grow 45). A re-extent changes nothing, and
+  jump-table blocks go through `tools/fix_switches.py`.
+- **Excluded with a reason, or weak evidence only** (second entry 13).
+- **Owner excluded** (grow 10).
+- **Data lookalike** (add 1).
+- **Desktop-undone tails** (add 17, new). The scan reads current sources but the frozen extents, so
+  a `src:` call to a tail that phase 1 undid looks like a missing start.
+- **Re-included starts** (absorb 11, new). These were "already its own function (todo)" on the
+  desktop, but the frozen copy still has them as excluded. With only fragment calls they now look
+  absorbable. `progress/ledger.txt` omits todo rows, so the laptop cannot see the re-inclusion.
+
+**Possible misdecoding (session 9, A2), now settled by rule 1.** 0x004679e7 and 0x00495a66 end in
+`FF 5E C3`, a far `call [esi-0x3d]` whose `C3` is a `ret`. Rule 1 classes both as unreachable
+filler, so they get no action. Byte evidence: `misdecode-candidates.md`.

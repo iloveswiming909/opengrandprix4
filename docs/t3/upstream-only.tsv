@@ -1,9 +1,34 @@
 addr	upstream_state	looks_like	scan_sources	holders	entry_class	covered_by_extent	region	scope
+0x0044ad8e	excluded	code (xor eax, eax)	tail		internal label	0x0044ad60 (game, todo, end 0x0044b3fa)	R2	game
+0x0052a544	excluded	code (ret )	tail		internal label	no	R3	game
+0x005356b1	excluded	code (ret )	tail		real entry	no	R3	game
 0x005368c1	excluded	code (pop ebx)	tail		real entry	0x00536898 (game, todo, end 0x005368d5)	R3	game
+0x005368d5	excluded	code (ret )	tail		internal label	0x005368c3 (game, accepted-runtime, end 0x005368d6)	R3	game
+0x00539942	excluded	code (pop edx)	tail		real entry	0x00539924 (game, todo, end 0x00539a8c)	R3	game
+0x005399a9	excluded	code (pop edx)	tail		real entry	0x0053998b (game, todo, end 0x00539aa5)	R3	game
 0x00539a21	excluded	padding	tail		real entry	0x00539a13 (game, accepted, end 0x00539a5c)	R3	game
 0x00539a61	excluded	code (pushal )	tail		real entry	0x00539a53 (game, todo, end 0x00539b08)	R3	game
+0x00539a8f	excluded	code (pop edx)	tail		real entry	0x00539a71 (game, todo, end 0x00539b08)	R3	game
 0x00539a9e	excluded	code (dec esi)	tail		real entry	0x00539a91 (game, accepted, end 0x00539aba)	R3	game
+0x00539ab9	excluded	code (ret )	tail		internal label	0x00539a91 (game, accepted, end 0x00539aba)	R3	game
+0x00539acf	excluded	code (cmp edx, 2)	tail		internal label	0x00539aba (game, accepted, end 0x00539b08)	R3	game
 0x00539ae7	excluded	code (mov cl, 0x7a)	tail		real entry	0x00539aba (game, accepted, end 0x00539b08)	R3	game
 0x00539af9	excluded	code (jl 0x539b02)	tail		real entry	0x00539aba (game, accepted, end 0x00539b08)	R3	game
+0x00539b07	excluded	code (ret )	tail		internal label	0x00539aba (game, accepted, end 0x00539b08)	R3	game
+0x0053db09	excluded	code (cmp edx, 5)	tail		internal label	0x0053daae (game, accepted-runtime, end 0x0053db52)	R3	game
+0x0053db4a	excluded	code (and byte ptr [0x82fd6a], 0xfd)	tail		internal label	0x0053daae (game, accepted-runtime, end 0x0053db52)	R3	game
+0x0053db51	excluded	code (ret )	tail		internal label	0x0053daae (game, accepted-runtime, end 0x0053db52)	R3	game
+0x0053dc52	excluded	code (and byte ptr [esi + 0x1f], 0x7f)	tail		real entry	0x0053dc22 (game, todo, end 0x0053dca6)	R3	game
+0x0053dde9	excluded	code (mov ebx, dword ptr [ebx])	tail		real entry	0x0053ddbb (game, accepted, end 0x0053de3b)	R3	game
+0x0053de68	excluded	code (mov dword ptr [0x82fd3c], edi)	tail		real entry	0x0053de3c (game, todo, end 0x0053df39)	R3	game
+0x0053dea1	excluded	code (mov ebx, dword ptr [ebx])	tail		real entry	0x0053de6f (game, accepted, end 0x0053df05)	R3	game
 0x0053df23	excluded	code (pushal )	tail		real entry	0x0053df05 (game, todo, end 0x0053dfe8)	R3	game
+0x0053df34	excluded	code (cmp edx, 1)	tail		real entry	0x0053df05 (game, todo, end 0x0053dfe8)	R3	game
+0x0053dfe7	excluded	code (ret )	tail		real entry	0x0053dfbc (game, todo, end 0x0053e057)	R3	game
 0x005400a5	excluded	code (call 0x53f6d6)	tail		internal label	0x00540070 (game, todo, end 0x005400fe)	R3	game
+0x005b2328	excluded	code (and al, 0xc)	call		real entry	0x005b2320 (game, todo, end 0x005b246b)	R5	game
+0x005bae1f	excluded	code (push 0x18)	tail		internal label	0x005badf0 (game, todo, end 0x005bae6a)	R5	game
+0x005bb331	excluded	code (mov dword ptr [esi], ebp)	tail		internal label	0x005bb269 (game, excluded, end 0x005bb348)	R5	game
+0x005bb333	excluded	code (mov ecx, dword ptr [esp + 0x14])	tail		internal label	0x005bb269 (game, excluded, end 0x005bb348)	R5	game
+0x005c2921	excluded	code (mov edx, dword ptr [ecx*4 + 0xb476f8])	tail		real entry	0x005c2910 (game, accepted-runtime, end 0x005c2940)	R5	game
+0x005ce3e1	excluded	code (mov ecx, dword ptr [ebx])	tail		internal label	0x005ce320 (game, todo, end 0x005ce4d9)	R5	game
