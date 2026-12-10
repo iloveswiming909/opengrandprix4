@@ -813,6 +813,11 @@ void attach() {
         CreateThread(nullptr, 0, marker_thread, (void*)(uintptr_t)key, 0, nullptr);
         logf("marks: key 0x%02x\n", key);
     }
+    {
+        DWORD_PTR pm = 0, sm = 0;
+        GetProcessAffinityMask(GetCurrentProcess(), &pm, &sm);
+        logf("affinity process=0x%lx system=0x%lx\n", (unsigned long)pm, (unsigned long)sm);
+    }
     logf("attach done ms=%lu\n", GetTickCount());
 }
 

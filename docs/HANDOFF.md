@@ -1,11 +1,11 @@
-# Handoff (2026-12-10, phase 2: captures)
+# Handoff (2026-12-10, phase 3: shared types and names)
 
-Read this first, then `AGENTS.md`, `docs/WORKLOAD.md` and `docs/SESSION-2026-12-10-desktop.md` (phase 2).
+Read this first, then `AGENTS.md`, `docs/WORKLOAD.md` and `docs/SESSION-2026-12-10-desktop.md` (phases 2 and 3).
 
 ## State
 
-Branch `desktop/phase2-captures` (PR into `main`). **Single ledger on the desktop** (2026-12-09, after phase 1): accepted 5,919, accepted-runtime
-317, deferred 134, excluded 4,295, todo 2,198 (2026-12-10, phase 2); 32.7% of game code bytes (the denominator grew with
+Branch `desktop/phase3-types` (PR into `main`). **Single ledger on the desktop** (2026-12-09, after phase 1): accepted 5,942, accepted-runtime
+320, deferred 138, excluded 4,296, todo 2,167 (2026-12-10, phase 3); 33.15% of game code bytes (the denominator grew with
 the absorbed and newly added code). Ghidra 12.2 runs on the portable JDK 25 in `toolchain/`
 (12.2 refuses JDK 21); every todo function's packet has its pseudocode. R5 is in it: the laptop's
 L0 export (`docs/laptop/r5-ledger.jsonl`, 255 rows) was imported with `tools/import_ledger_jsonl.py`
@@ -13,13 +13,14 @@ L0 export (`docs/laptop/r5-ledger.jsonl`, 255 rows) was imported with `tools/imp
 give the same verdicts on MSVC 19.44 as on 19.52. The R5 fence is cleared (`meta fence` empty; the
 mechanism and `tests/test_fence.py` stay). Active goal **`race`** = race-mark0..3, R5 back in it
 (4,463 functions; the 859 removed members re-added from their `goal_remove` events with
-`tools/goal_restore.py`). 69 names (6 confirmed). Everything accepted is verified on behaviour
+`tools/goal_restore.py`). 226 names (120 confirmed, 106 provisional). 42 shared types adopted in `include/gp4/types/` (`ADOPTED.md`); new accepts must use them and the ledger names (readability lint, rule 3); `work claim` goes class cluster by class cluster. Everything accepted is verified on behaviour
 (T1, some T2). Byte matching is not a goal (owner decision, 2026-12-08).
 
 **MSVC 19.44 on the Windows PC is the reference toolchain.**
 
 | Date | PR | What landed |
 |---|---|---|
+| 12-10 | phase 3 | rules 3/8 rewritten; 42 laptop headers adopted (`tools/check_types.py`, `adopt_types.py`) + 51 struct layouts; 165 names imported; `gp4-layout` agent + guard roles; cluster claim order (`gp4re/clusters.py`); readability lint (`gp4re/readability.py`); wave on 2 clusters: 26 accepted, 4 deferred, 45K tokens/accept; `runtime launch` with CPU affinity (did not stop the sound crash); nightly scheduled task |
 | 12-10 | phase 2 | capture format 2 (heap base + XOR deltas), writer faults fixed, telemetry tap at Sim_Step entry, 33 capture sites, `capture derive`/`states`, captures count toward coverage for every function, layouts from headers (`gp4re/layout_gen.py`), call-site domain suggestions + `tools/nightly_probe.py`, 20 deferred re-tried (6 accepted), `progress/functions.tsv` |
 | 12-10 | phase 1 finish | 27 shape failures fixed; added-start keep rule fixed (24 undone); the laptop's 1,953 proposed actions reviewed (869 applied, 29 of them reverted) in `docs/boundaries/proposed-actions-review.tsv`; 17 boundary deferrals requeued |
 | 12-09 | phase 1 | Ghidra 12.2 as second source (function list + pseudocode in packets); three-source start reconciliation, every disagreement ruled (`docs/boundaries/`); 65 starts added, 14 second entries re-included, 48 false starts absorbed, 23 data rows (13 inline strings); `fix_switches` above 0x513000; fingerprint covers interior starts; export unfrozen; read-only ledger for read commands |
@@ -154,17 +155,26 @@ PR and tokens per accept in the session note.
    CD drive" and exits. Every in-game step (coverage, T2, captures, M3) needs it.
 5. *Fixed 2026-12-10:* the snapshot writer faults (writer buffers in the game heap) and the missing
    heap (t1r2 never reached a heap tick). Captures are format 2.
-6. **GP4 crashes at `0x005ad79a` during capture runs.** It's a race in the game's sound code
-   (GetVolume/SetVolume on a buffer slot another thread clears), on race start or reload. It hit 4
-   of 5 capture runs, never the hooks-on run without snapshots. Lighter settings and less hook
-   memory didn't remove it. Try captures with fewer step snapshots, or `[snapshot_sites]` only.
+6. **GP4 crashes at `0x005ad79a` / `0x005ad919` during capture runs.** The game's sound code calls
+   a channel's IDirectSoundBuffer from the +0x25c table after the slot was cleared, on race start
+   or reload. It hit 5 of 6 capture runs, never the hooks-on run without snapshots. Lighter
+   settings, less hook memory and **one CPU core (c1d, 2026-12-10)** didn't remove it, so it is
+   not a two-CPU race; it follows the snapshot cost (timing). Next: fewer step snapshots, or
+   `[snapshot_sites]` only.
 7. **The game froze on pause** in c1c_3 (snapshots already off, no fault logged). Unexplained.
-8. **Disk.** C: had 5.6 GB free after phase 2 (the floor is 5 GB). `build/captures/` holds about
-   6 GB (t1r1, t1r2, c1b, c1b_2, c1c, c1c_2): ask the owner before deleting any of it. Snapshots are
-   off in `runtime/GP4/gp4hook.ini`.
-9. **`specs/layouts/drives_0081ea08.json` is invalid JSON** (an invalid escape): fix by hand.
+8. **Disk.** C: has about 14 GB free after phase 3 (the floor is 5 GB; the owner freed space).
+   `build/captures/` holds t1r1, t1r2, c1b, c1b_2, c1c, c1c_2 and c1d: ask the owner before deleting
+   any of it (what each adds is in the phase 3 session note, P2). Snapshots are off in
+   `runtime/GP4/gp4hook.ini`.
+9. *Fixed 2026-12-10:* `specs/layouts/drives_0081ea08.json` parses.
 10. **Derive times out on some parents**, e.g. `0x40ce15` at tick 0 (the `0x44054e` chain), so
     those callees get no derived states.
+11. **90 older accepts break today's readability rules** (per-file structs redeclaring adopted
+    types, `GP4_FIELD` at named offsets; 86 IMPL names differ from the ledger): the phase 6 list.
+    New accepts cannot add more.
+12. **Full regress pending**: phase 3 changed `verify.py` and `capture.py`, so every fingerprint
+    changed; the nightly task (03:00) runs it. Only the 26 new accepts were regressed.
+    25 pass; 0x005acad0 is inconclusive (1 of 185 cases faults in the original at 0x5dc535): bound its spec.
 
 ## Never
 

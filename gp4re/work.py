@@ -70,7 +70,7 @@ def fence_problem(con, lo: int, hi: int | None = None) -> str | None:
 # ===================================================================== claim
 def claim(con, agent: str, count: int = 1, min_size: int | None = None, max_size: int | None = None,
           track: str | None = None, region: str | None = None, goal: str | None = None,
-          addr: int | None = None, tag: str | None = None) -> list[int]:
+          addr: int | None = None, tag: str | None = None, cluster: int | None = None) -> list[int]:
     now = time.time()
     goal = goal if goal is not None else dbm.meta_get(con, "active_goal")
     where = ["(l.state='todo' OR (l.state='claimed' AND l.lease_until < :now))", "f.kind='game'"]
@@ -88,22 +88,27 @@ def claim(con, agent: str, count: int = 1, min_size: int | None = None, max_size
         where.append("f.region LIKE :rg"); p["rg"] = region + "%"
     if tag:
         where.append("(',' || f.tags || ',') LIKE :tag"); p["tag"] = f"%,{tag},%"
-    if goal and addr is None:
+    if goal and addr is None and cluster is None:     # a cluster is claimed whole, whatever the goal
         where.append("l.addr IN (SELECT addr FROM goals WHERE goal=:goal)"); p["goal"] = goal
     for k, f in enumerate(fenced_regions(con)):   # applies to --addr claims too
         where.append(f"COALESCE(f.region, '') NOT LIKE :fence{k}"); p[f"fence{k}"] = f + "%"
+    if cluster is not None:
+        from . import clusters as _cl
+        mem = _cl.build(con)["members"].get(cluster, [])
+        where.append(f"l.addr IN ({','.join(str(int(m)) for m in mem) or 'NULL'})")
     sql = f"""
-      SELECT l.addr,
+      SELECT l.addr, l.priority, f.size,
         (SELECT COUNT(*) FROM edges e JOIN ledger c ON c.addr=e.dst
           WHERE e.src=l.addr AND c.state NOT IN ('accepted','accepted-runtime','excluded')) AS pending
       FROM ledger l JOIN functions f ON f.addr=l.addr
-      WHERE {' AND '.join(where)}
-      ORDER BY l.priority DESC, pending > 0, f.size, l.addr
-      LIMIT :n"""
-    p["n"] = count
+      WHERE {' AND '.join(where)}"""
+    from . import clusters as _cl                  # twins, class clusters, then the rest (phase 3)
+    ranked = _cl.order(con, [dict(r) for r in con.execute(sql, p)])
     got = []
     with dbm.tx(con):
-        for a in [r["addr"] for r in con.execute(sql, p)]:
+        for a in [r["addr"] for r in ranked]:
+            if len(got) >= count:
+                break
             # re-check under the lock (Thief3 lesson: never hand out a just-accepted function)
             st = con.execute("SELECT state, owner, lease_until FROM ledger WHERE addr=?", (a,)).fetchone()
             if st["state"] in DONE or (st["state"] == "claimed" and (st["lease_until"] or 0) >= now):
@@ -235,6 +240,12 @@ def modules_for(con, f) -> list[str]:
         out.append("r3")
     if region.startswith("R5"):
         out.append("r5")
+    try:
+        from . import readability
+        if readability.tied_types(con, addr):
+            out.append("types")
+    except Exception:
+        pass
     return out
 
 
@@ -250,6 +261,9 @@ def packet(con, addr: int, full_asm: bool = False, seen: set | None = None) -> s
     L.append(f"== {hx(addr)} {dbm.name_of(con, addr)}  size={f['size']} insns={f['n_insn']} branches={f['n_cond']} "
              f"x87={f['x87']}  track={l['track']} style={f['style']} region={f['region']} kind={f['kind']} "
              f"state={l['state']} attempts={l['attempts']}" + (f" tags={f['tags']}" if f["tags"] else ""))
+    nm = con.execute("SELECT name, conf FROM names WHERE addr=?", (addr,)).fetchone()
+    if nm and nm["name"] and not nm["name"].startswith("FUN_"):
+        L.append(f"   name: {nm['name']} ({nm['conf']}) - the GP4_IMPL name to use")
     ins = []
     if f["regs_in"]:
         ins.append(f"registers consumed on entry: {f['regs_in']}")
@@ -324,6 +338,13 @@ def packet(con, addr: int, full_asm: bool = False, seen: set | None = None) -> s
         src = (REPO / nb["src"]).read_text(errors="replace").splitlines()
         L.append(f"--- nearest accepted function in this region: {nb['src']}")
         L += ["  " + x for x in src[:45]]
+    try:                                          # phase 3: the shared type and the name to use
+        from . import readability
+        for t in sorted(readability.tied_types(con, addr)):
+            h = readability.adopted()[t]["header"]
+            L.append(f"--- shared type: {t} (#include <gp4/types/{h}>; layout type_{t})")
+    except Exception as e:
+        L.append(f"--- shared types unavailable: {e}")
     seen = set() if seen is None else seen
     mods = modules_for(con, f)
     L.append("--- protocol modules for this function: " + (", ".join(mods) or "none (the core covers it)"))

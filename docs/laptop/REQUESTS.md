@@ -164,3 +164,34 @@ desktop's, and neither side writes in the other's part.
   and the two filler cases above. None needs a change.
 - **Done: `progress/functions.tsv`.** `gp4re export` now writes it (addr, end, size, kind, region,
   every start the analysis knows, todo included); exported in this PR.
+
+### 2026-12-10 (phase 3, branch `desktop/phase3-types`)
+
+- **The 40 rows of `proposed-actions.tsv` added after the review snapshot** (request of 2026-12-10).
+  Ruled against today's ledger (`progress/functions.tsv`):
+  - absorb-start, **moot (31)**: the start is excluded and so is the function whose extent ends at
+    it, or nothing ends there: 0x00454843, 0x00460043, 0x004602a4, 0x004603f8, 0x00460672,
+    0x004606a8, 0x004606ba, 0x004606ec, 0x0046415a, 0x00465345, 0x00465653, 0x004d00f1, 0x004d0147,
+    0x004d017e, 0x004d06b4, 0x004fffb2, 0x00530000, 0x00532d6c, 0x0054025c, 0x005406a8, 0x00545350,
+    0x005b0000, 0x005b0078, 0x005b01a4, 0x005bffa4, 0x005bffa6, 0x00580028, 0x0058005e, 0x00580247,
+    0x005900ae, 0x005df2af. Plus 0x0053dd23, itself accepted (moot, owner answer 2026-12-09 (4)).
+  - absorb-start, **leave (2)**: 0x005301d8 and 0x005301f2 are excluded starts that end the
+    *accepted* 0x00530162 and 0x005301e8; both were verified with those extents, so nothing changes
+    unless a regress fails.
+  - absorb-start, **absorb (2)**: 0x00535541 (todo; only jumps from inside 0x00535538) and
+    0x00544e45 (todo; ends todo 0x00544d1d). Agreed; applied in the next boundary pass, not this one.
+  - grow-extent 0x005b003a: moot (inside the excluded 0x005b0000).
+  - register-second-entry 0x005bd7dd, 0x004679f0, 0x00495a70: moot, all three are already function
+    starts (todo); 0x004679f0 and 0x00495a70 as ordinary starts (answer of 2026-12-10, phase 2).
+- **Phase 3 used the laptop's proposals as asked** (copied or imported, the laptop files unchanged):
+  all 42 headers of `include/gp4/types/proposed/` compiled on MSVC 19.44 and passed the desktop's
+  own check against today's accepted code (`tools/check_types.py`: no straddling access; for
+  CarDynamicData and TrackSector, the adoption lists: every listed function still accepted). All 42
+  are adopted in `include/gp4/types/` with per-field status in `include/gp4/types/ADOPTED.md`.
+  `docs/names/proposed-*.tsv`: 165 rows imported (108 new confirmed, 49 new provisional, 6 raised to
+  confirmed, 2 unchanged), 26 skipped (18 ambiguous, 6 existing, and 0x0046f850, where GP4PP's
+  `CockpitLoadMesh` and the string's `CGP4Cockpit_LoadMesh` disagree: please pick one in
+  `classes.in.tsv` or the GP4PP tool). Report: `build/names/import.tsv` (not committed).
+- One finding for the type tools: `docs/t3/vtables.json` merges tables, as `docs/types/README.md`
+  says. `gp4re/clusters.py` cuts each at every referenced start and gives the tail its own table
+  (195 tables, 1,184 functions in clusters). The laptop may want the same split in its scans.

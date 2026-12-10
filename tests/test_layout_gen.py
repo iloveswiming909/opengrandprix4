@@ -9,7 +9,7 @@ from gp4re import layout_gen as lg
 
 LAYOUTS = Path(__file__).resolve().parent.parent / "specs" / "layouts"
 # not valid JSON in the repo (an invalid \ escape in its _evidence): it cannot load anywhere
-BROKEN = {"drives_0081ea08"}
+BROKEN: set = set()      # drives_0081ea08 fixed 2026-12-10
 
 
 class RoundTrip(unittest.TestCase):

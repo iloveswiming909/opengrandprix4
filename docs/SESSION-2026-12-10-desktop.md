@@ -132,3 +132,127 @@ vertex-buffer length).
 
 Tests: `python -m unittest discover -s tests` OK (1 skipped); `tests/test_layout_gen.py` and the
 new `tests/test_phase2.py` pass.
+
+# Phase 3 (same day): shared types, names and class clusters at accept time
+
+Branch `desktop/phase3-types`. Ledger after it: accepted 5,942, accepted-runtime 320, deferred 138,
+excluded 4,296, todo 2,167; 33.15% of game code bytes (32.70% before).
+
+## P1. The sound crash with GP4 pinned to one core
+
+`gp4re runtime launch` (new) starts GP4 suspended, sets the CPU mask from `[runtime] affinity=` in
+`gp4hook.ini`, then resumes it; the hook logs `affinity process=0x.. system=0x..`. Run c1d: mask
+0x1 confirmed in the log, step snapshots on. **It crashed anyway**, at race start (tick 703), at
+`0x005ad919`: the same routine as `0x005ad79a` (a channel's IDirectSoundBuffer slot read from the
++0x25c table is null when the volume call is made). One core does not prevent it, so it is not a
+two-CPU race; affinity is back to 0 (all CPUs) and is not the default for captures. Snapshots are
+off again. c1d is imported (91 files, 942 derived callee states); the one `.cap` the crash cut
+short is skipped by the importer now (`skipped_truncated`) instead of refusing the session.
+
+## P2. Disk and the drives layout
+
+What each capture session adds over the others (functions whose only states it holds): c1b and
+c1c_2 nothing; c1b_2 6 open functions; c1c 11 open and 11 accepted; t1r1 107 accepted; t1r2 14
+accepted. The owner freed space (15 GB free on C:), so nothing was deleted. `drives_0081ea08.json`
+fixed (`\\` in the path string); `tests/test_layout_gen.py` no longer lists it as broken.
+
+## P3. Rules 3 and 8
+
+`AGENTS.md` rule 3: one goal at a time; shared types and evidenced names are written at accept time
+(no per-file `Unknown_<addr>` struct or `FUN_` where a type or name exists); modernisation stays a
+later pass. Rule 8: names are confirmed or provisional, provisional marked in the ledger and the
+source comment, and may be written in bulk.
+
+## P4. Types adopted
+
+`tools/check_types.py` parses each proposed header and checks it against today's accepted code:
+every access of the tied functions (`this` tracked from ecx, static instances by range) must land
+on a field start with a width that fits, never straddle; for CarDynamicData and TrackSector the
+adoption lists in `docs/types/` are checked instead. All 42 pass and compile on MSVC 19.44, so all
+42 are copied into `include/gp4/types/` by `tools/adopt_types.py` (guard renamed, banner), with
+every field's status in `include/gp4/types/ADOPTED.md`. Not adopted: none. Caveats: several headers
+are mostly provisional (Class_005fa228 7 confirmed / 8 provisional, Class_005fa2f8 2/3,
+Class_005fa7d4 1/4, the `Member_` types), and the linear scan does not see some confirmed fields
+(listed in `build/types/check.json`). `layout_gen.py` now reads struct headers too (base classes,
+nested structs, arrays, the `VTABLE:` comment): 51 `type_<Struct>` layouts.
+
+## P5. Names imported
+
+`tools/import_names.py` brings in `docs/names/proposed-*.tsv`: high confidence = confirmed,
+medium/low = provisional; skipped when a different real name exists, the identifier is taken, the
+files disagree, the address is not a start, or the name is not an identifier. 165 taken (108 new
+confirmed, 49 new provisional, 6 raised to confirmed, 2 unchanged), 26 skipped (18 ambiguous rows,
+6 existing, 0x0046f850's two spellings). Names: 69 -> 226 (120 confirmed, 106 provisional).
+
+## P6-P8. Layout agent, claim order, readability lint
+
+- `.claude/agents/gp4-layout.md` (opus): writes `specs/layouts/` and the headers directly in
+  `include/gp4/types/`; `tools/hooks/guard.py --role layout` fences it (unknown roles fail closed).
+- `work claim` order (`gp4re/clusters.py`): priority, twins, then class clusters (195 tables after
+  splitting `docs/t3/vtables.json` at referenced starts; constructor/destructor first, leaves
+  before callers), then size. `--cluster 0x<vtable>` claims one cluster regardless of the goal.
+- `gp4re/readability.py`, run on every new candidate (not regress, not probe): the GP4_IMPL name
+  must be the ledger's; PascalCase type names; no reserved identifiers; no per-file struct named
+  like an adopted type; no `Unknown_<addr>` struct for `this` that matches 2+ fields of a tied
+  shared type; no `GP4_FIELD` on a pointer of an adopted type at an offset where that type names
+  a field of the same width. Tests: `tests/test_readability.py` (8). Over the older accepts the
+  rules flag 90 files (the phase 6 list), 86 IMPL names differ from today's ledger names.
+- Three fixes during the wave, each found by an accept: comma declarators and `Node* x` members
+  (0x5bd9c0 slipped through), the `GP4_FIELD` rule (0x5bd350 and two audio accepts used raw
+  offsets the header names), and a second argument's record is not `this` (0x5acad0, p3b01).
+
+## P9. Acceptance wave: clusters 0x005f9c80 and 0x005fa138
+
+Chosen as the clusters with the most methods covered by an adopted type: CAAudioDriverDX8EAX (11
+open) and Class_005fa138 (19 open). 4 sonnet workers at a time (COUNT 1, CAP 8), opus for each
+sonnet deferral.
+
+| | functions | tokens | per accept |
+|---|---|---|---|
+| sonnet (10 workers) | 22 accepts | 761K | 34.6K |
+| opus (4 escalations) | 4 accepts (one finished by the lead after an exemption) | 410K | 102K |
+| all | **26 accepts** | 1,171K | **45.0K** |
+
+Baselines: laptop 9.6K, desktop wave 15.2K per accept, both on 48-byte-or-less functions; these
+methods average about 250 bytes (up to 2,177), with COM, SEH and long callee chains. About 15% of
+the tokens went to four re-dos after the lint was tightened mid-wave (0x5bd350, 0x5bd9c0,
+0x5ac7a0, 0x5ac8a0). Lead tokens are not counted.
+
+**Readability:** all 26 accepts include their shared header (CAAudioDriverDX8EAX or
+Class_005fa138), none declares an `Unknown_` struct, all pass today's lint; the 2 with ledger names
+use them (`CAAudioDriverDX8EAX_Constructor`, `_Destructor`), the other 24 have no name in the ledger
+and stay `FUN_`. The remaining `GP4_FIELD`s are at offsets the headers leave as padding; workers
+listed fields to name (Class_005fa138 +0x138, +0x140, +0x170, +0x17c, +0x5c4..+0x5dc;
+CAAudioDriverDX8EAX +0x268, +0x26c, +0x270, +0x278 = property sets).
+
+**Lead actions:** 0x5bdb1c absorbed into 0x5bd9c0 (a false start: its `pop ebx; ret 4` closes
+0x5bd9c0's own frame); coverage exemption for 0x5bd540's two blocks after operator new returns null
+(the null then reaches 0x5cd2c0 as ecx and faults); five requeues with notes.
+
+**Deferred (4), each with its reason:**
+- 0x005ac930: calls DirectSoundEnumerateA (ends a case external), SEH, deferred callee 0x5ae270:
+  needs a COM model for the enumeration and IKsPropertySet.
+- 0x005ae660: wrapper over todo 0x005ae6a0 (DirectSound Lock + memset); about a quarter of cases
+  fault in the original under the Lock model: accept 0x5ae6a0 first or a Lock-sized layout.
+- 0x005bff30 (sonnet, then opus): the create path always faults in the original: constructor
+  0x5cf850 sets a font through the font manager 0xb2ec28, which is empty in the image: needs a
+  font-manager/string-list layout.
+- 0x005ce930: every path with a handler calls todo 0x005c3aa0, which reads the wall clock
+  (GetSystemTimeAsFileTime, external), so only half the branches can run: needs a clock model.
+
+Weak passes recorded in the workers' `needs` (strengthen later): 0x5b40e0 (discarding vtable
+stubs), 0x5ad9f0 (an aliasing path), 0x5acad0 (streamed-file path; EAX state pinned), 0x5bdb20
+(non-empty tables), 0x5be210/0x5be620/0x5be8a0/0x5be6e0/0x5be7b0/0x5bde00/0x5bdff0 (todo callees
+pinned to short paths), three accepted-runtime with emu skipped for the clock.
+
+## P10. Nightly task
+
+Windows task "GP4RE nightly", 03:00 daily (`tools/nightly.cmd` -> `tools/nightly.py`): full
+regress (`tools/regress_batch.py --all --jobs 4`), Ghidra re-export, `tools/nightly_probe.py`;
+logs and `summary.json` in `build/nightly/<date>/`; it skips everything under 5 GB free. Runs as
+the owner's user, so the PC must be on and logged in. `regress --changed` was not run at this
+checkpoint: the `verify.py`/`capture.py` edits change every fingerprint, so it equals the full
+regress the task runs tonight; the 26 new accepts were regressed now (`build/phase3/regress-wave.log`). Result: 25 of 26 pass. **0x005acad0 is
+inconclusive** in regress: 1 of 185 cases is invalid for the original (a fault in CRT code at
+0x5dc535, under the file-open path), a case the accept's 200 never drew. Ledger state left as is
+(regress never changes states); its spec needs bounding there before the next strengthen pass.

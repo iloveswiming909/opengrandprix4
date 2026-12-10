@@ -21,6 +21,12 @@ import sys
 from pathlib import Path
 
 SCRATCH = "build/scratch/"
+# --role layout (.claude/agents/gp4-layout.md): the layout and type author also writes layouts,
+# adopted type headers and its own build/ files; never include/gp4/types/proposed/ (the laptop's)
+ROLE_WRITE = {"worker": (SCRATCH,),
+              "layout": ("specs/layouts/", "include/gp4/types/", "build/")}
+ROLE_DENY = {"worker": (), "layout": ("include/gp4/types/proposed/",)}
+ROLE = "worker"
 LEAD_ONLY = ("analyze", "exclude", "include", "requeue", "sweep", "names", "goal", "export", "fpucw",
              "runtime", "ghidra")
 DENY_BASH = [
@@ -38,7 +44,7 @@ WRITERS = {"tee", "touch", "truncate", "rm", "rmdir", "cp", "mv", "ln", "install
 
 
 def deny(reason: str) -> None:
-    sys.stderr.write(f"Blocked by the gp4 worker guard: {reason}\n")
+    sys.stderr.write(f"Blocked by the gp4 {ROLE} guard: {reason}\n")
     sys.exit(2)
 
 
@@ -51,8 +57,14 @@ def check_path(raw: str, cwd: Path, project: Path) -> str | None:
         rel = p.relative_to(project).as_posix()
     except ValueError:
         return f"{raw} is outside the repository"
-    if (rel + "/").startswith(SCRATCH):
+    if any((rel + "/").startswith(d) for d in ROLE_DENY[ROLE]):
+        return f"{raw}: the laptop's proposals are never edited"
+    if any((rel + "/").startswith(d) for d in ROLE_WRITE[ROLE]):
+        if ROLE == "layout" and rel.startswith("include/gp4/types/") and "/" in rel[len("include/gp4/types/"):]:
+            return f"{raw}: only headers directly in include/gp4/types/"
         return None
+    if ROLE == "layout":
+        return f"{raw}: the layout author writes only specs/layouts/, include/gp4/types/*.h and build/"
     return f"{raw}: workers write only under {SCRATCH} (src/ is written by `work accept`)"
 
 
@@ -140,6 +152,10 @@ def main() -> None:
 
 if __name__ == "__main__":
     try:
+        if "--role" in sys.argv:
+            ROLE = sys.argv[sys.argv.index("--role") + 1]
+            if ROLE not in ROLE_WRITE:
+                raise ValueError(f"unknown role {ROLE}")
         main()
     except SystemExit:
         raise

@@ -91,8 +91,10 @@ every touched byte must match, bit-exact by default).
    bytes and assets are never committed (see `.gitignore`).
 2. Only GP4's own code is analysed. Non-standard PE sections (third-party wrapper stubs) are
    out of scope; the tools exclude them and nobody works around that.
-3. One goal at a time. Mechanical, behaviour-exact reconstruction first; renaming, struct
-   recovery and modernisation are separate, later passes (MW2 post-mortem lesson).
+3. One goal at a time (MW2 post-mortem lesson). Shared types from `include/gp4/types/` and
+   evidenced names are written at accept time: an accept uses the adopted type for offsets it
+   covers and the ledger's names for its callees, not a per-file `Unknown_<addr>` struct or `FUN_`.
+   Modernisation (portable maths, refactors) stays a separate, later pass.
 4. The verifier decides, not the model: a function is done only when `work accept` prints
    ACCEPTED. Never claim parity from reading code.
 5. Workers write only `build/scratch/`; only `work accept` writes `src/`; only the lead edits
@@ -101,8 +103,10 @@ every touched byte must match, bit-exact by default).
    (`gp4::cdecl_<addr, R>`, `gp4::call_regs`); never re-implement a callee inline.
 7. x87 fidelity: `gp4::x87::*` for transcendental/rounding instructions, original load/store
    widths and operation order; no `<math.h>`, no `volatile`, no inline asm in reconstructions.
-8. Names need evidence (strings, callers, behaviour, community references like GP4PP).
-   Without it keep `FUN_`/`DAT_`/`UnknownXX`.
+8. Names need evidence (strings, callers, behaviour, vtable class, community references like
+   GP4PP). A name is **confirmed** (direct evidence) or **provisional** (indirect or
+   behaviour-only, marked as such in the ledger and in the source's comment); provisional names may
+   be written in bulk batches and confirmed later. Without evidence keep `FUN_`/`DAT_`/`UnknownXX`.
 9. Library code (CRT, D3DX, zlib, libpng, dxerr) and compiler artefacts are excluded, not
    reconstructed.
 10. Defer honestly. An explained blocker is a good outcome; a forced pass is not.

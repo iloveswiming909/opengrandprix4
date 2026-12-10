@@ -463,6 +463,41 @@ def coverage_import(prefix: str, log: Path | None = None) -> None:
             print(f"goal {prefix}-mark{k}: {len(addrs)} functions first executed in this phase")
 
 
+def capture_affinity(ini: Path) -> int:
+    """The CPU mask a launch uses: `[runtime] affinity=` in gp4hook.ini (0 or absent: all CPUs)."""
+    import configparser
+    cp = configparser.ConfigParser(strict=False, inline_comment_prefixes=(";",))
+    try:
+        cp.read(ini, encoding="utf-8")
+        return int(cp.get("runtime", "affinity", fallback="0"), 0)
+    except (configparser.Error, ValueError):
+        return 0
+
+
+def launch(mask_arg: str | None = None) -> None:
+    """Start the runtime copy's GP4.exe directly (never GPxPatch), with an optional CPU mask set
+    while the process is still suspended, so every thread GP4 creates inherits it. The unmodified
+    exe runs; only the process affinity differs. Mask: the argument (e.g. 1 = CPU 0), else
+    `[runtime] affinity=` in gp4hook.ini."""
+    import ctypes
+    import subprocess
+    rt = runtime_dir()
+    exe = rt / "GP4.exe"
+    mask = int(mask_arg, 0) if mask_arg else capture_affinity(rt / "gp4hook.ini")
+    CREATE_SUSPENDED = 0x4
+    proc = subprocess.Popen([str(exe)], cwd=str(rt), creationflags=CREATE_SUSPENDED)
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    ntdll = ctypes.WinDLL("ntdll")
+    h = ctypes.c_void_p(int(proc._handle))
+    if mask:
+        if not k32.SetProcessAffinityMask(h, ctypes.c_size_t(mask)):
+            proc.kill()
+            raise SystemExit(f"SetProcessAffinityMask(0x{mask:x}) failed: {ctypes.get_last_error()}")
+    ntdll.NtResumeProcess(h)
+    print(f"launched {exe} pid={proc.pid} affinity={'0x%x' % mask if mask else 'all CPUs'}; "
+          f"gp4hook.log records the mask the game saw ('affinity process=')")
+
+
 def main(a) -> None:
     if a.action == "prepare":
         print("runtime copy:", prepare(fresh=a.arg == "fresh"))
@@ -482,6 +517,8 @@ def main(a) -> None:
             print(f"WARNING [telemetry] {res['callsite_problem']}: the hook would still patch it; fix gp4hook.ini")
         print(f"launch {rt / 'GP4.exe'} directly (not through GPxPatch.exe); results land in gp4hook.log, "
               f"gp4hook_vm.log, coverage.log and telemetry.csv; then run: python tools/m0_report.py")
+    elif a.action == "launch":
+        launch(a.arg)
     elif a.action == "uninstall":
         p = runtime_dir() / "dinput8.dll"
         p.unlink(missing_ok=True)

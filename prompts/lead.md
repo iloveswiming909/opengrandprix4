@@ -68,6 +68,15 @@ at 50% against Sonnet ~15.2K at 71%. The owner ruled Haiku out (`docs/OPTIMISATI
 Escalation: a function that fails its cap on sonnet goes to the big band on opus, and one that fails there is
 deferred for the layout authors or for you.
 
+Claim order (phase 3, `gp4re/clusters.py`): `work claim` takes priority first, then twins, then
+whole class clusters (the methods of one vtable from `docs/t3/vtables.json`, split at referenced
+starts; fewest open methods first; constructor and destructor first, then leaves before
+callers), then the rest by size. The size bands above pick only the model, N, COUNT and CAP.
+`--cluster 0x<vtable>` limits a worker to one cluster and ignores the active goal. Cluster
+waves: 4 sonnet workers at COUNT 1, CAP 8; escalate each sonnet deferral to one opus worker
+(`--addr`, CAP 10) after `work requeue --note "<what failed>"`. Measured on 2026-12-10
+(`docs/SESSION-2026-12-10-desktop.md`, phase 3): see the tokens per accept there.
+
 Start every new goal with a smoke test: one head worker with N=4; read its
 summary and fix anything systemic before scaling up.
 

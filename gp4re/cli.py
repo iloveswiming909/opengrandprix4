@@ -124,7 +124,8 @@ def cmd_claim(a):
     con = dbm.connect()
     agent = work.agent_id(a)
     got = work.claim(con, agent, a.count, a.min_size, a.max_size, a.track, a.region, a.goal,
-                     parse_addr(a.addr) if a.addr else None, a.tag)
+                     parse_addr(a.addr) if a.addr else None, a.tag,
+                     parse_addr(a.cluster) if getattr(a, "cluster", None) else None)
     if not got:
         print(json.dumps({"agent": agent, "empty": True}))
         return
@@ -460,6 +461,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--max-size", type=int); s.add_argument("--track", choices=["asm", "c"])
     s.add_argument("--region"); s.add_argument("--goal"); s.add_argument("--addr")
     s.add_argument("--tag", help="only functions tagged e.g. physics, car, ai, track")
+    s.add_argument("--cluster", help="only the methods of this vtable's class cluster (gp4re/clusters.py)")
     s.add_argument("--context", action="store_true", help="print each claimed function's context packet")
     s.set_defaults(fn=cmd_claim)
     s = w.add_parser("show"); s.add_argument("addr"); s.add_argument("--asm", action="store_true"); s.set_defaults(fn=cmd_show)
@@ -532,7 +534,7 @@ def build_parser() -> argparse.ArgumentParser:
     cs.add_argument("--min", type=int, default=8)
     s.set_defaults(fn=cmd_capture)
     s = sub.add_parser("runtime", help="(lead) prepare/run the in-game T2 harness")
-    s.add_argument("action", choices=["prepare", "install", "uninstall", "coverage-import"])
+    s.add_argument("action", choices=["prepare", "install", "uninstall", "coverage-import", "launch"])
     s.add_argument("arg", nargs="?"); s.set_defaults(fn=cmd_runtime)
     return p
 

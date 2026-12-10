@@ -1576,9 +1576,11 @@ def _ignored_flags_for(addr: int) -> set:
 
 
 # ---------------------------------------------------------------- CLI (wired by emu_patch.py)
-def _validate_session_dir(srcp: Path) -> dict:
+def _validate_session_dir(srcp: Path, skipped: list | None = None) -> dict:
     """Parse and strictly validate every file of a capture directory, raising CaptureError on the
-    first malformation. Returns the session meta."""
+    first malformation. Returns the session meta. With `skipped` (a list), a .cap file cut short
+    (the game crashed while the writer was finishing it, c1d 2026-12-10) is left out and recorded
+    there instead; any other malformation still refuses the session."""
     meta = json.loads((srcp / "session.json").read_text())
     base_name = meta.get("base", "base.bin")
     read_base(srcp / base_name)                 # strict: 1361 ordered pages, each a complete stream
@@ -1586,7 +1588,13 @@ def _validate_session_dir(srcp: Path) -> dict:
         m = re.fullmatch(r"([0-9a-fA-F]{8})_(\d{6})\.cap", p.name)
         if not m:
             raise CaptureError(f"{p.name}: name must be <addr8hex>_<seq6>.cap")
-        cap = read_capture(p, expect_func=int(m.group(1), 16), materialize=False)
+        try:
+            cap = read_capture(p, expect_func=int(m.group(1), 16), materialize=False)
+        except CaptureError as e:
+            if skipped is not None and "truncated" in str(e):
+                skipped.append(p.name)
+                continue
+            raise
         if cap.heap_base and not (srcp / f"heap_base_{cap.heap_base}.bin").exists():
             raise CaptureError(f"{p.name}: heap_base_{cap.heap_base}.bin missing")
     for hb in sorted(srcp.glob("heap_base_*.bin")):
@@ -1601,7 +1609,8 @@ def cmd_import(src: str, name: str | None, repo: Path, move: bool = False) -> di
     name = name or srcp.name
     if not SESSION_NAME_RE.fullmatch(name):
         raise CaptureError(f"illegal session name {name!r} (allowed: letters, digits, _.-)")
-    meta = _validate_session_dir(srcp)          # refuse to import anything malformed
+    skipped: list[str] = []
+    meta = _validate_session_dir(srcp, skipped)  # refuse anything malformed except cut-short files
     dest = captures_root(repo) / name
     if dest.exists() and any(dest.iterdir()):     # its .cap files belong to another base.bin
         raise CaptureError(f"session {name!r} already exists under {captures_root(repo)}: import it under a new name")
@@ -1609,13 +1618,16 @@ def cmd_import(src: str, name: str | None, repo: Path, move: bool = False) -> di
     import shutil
     copied = 0
     for p in srcp.iterdir():
+        if p.name in skipped:
+            continue                                 # left in the hook's folder, not imported
         if p.suffix in (".cap", ".bin", ".json"):
             if move:
                 shutil.move(str(p), str(dest / p.name))
             else:
                 shutil.copyfile(p, dest / p.name)
             copied += 1
-    return {"session": name, "dest": str(dest), "files": copied, "functions": meta.get("functions", [])}
+    return {"session": name, "dest": str(dest), "files": copied, "functions": meta.get("functions", []),
+            "skipped_truncated": skipped}
 
 
 def cmd_stats(repo: Path) -> dict:
