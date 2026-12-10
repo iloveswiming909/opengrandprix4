@@ -1,0 +1,4 @@
+file	function	class	kind	offsets	fields	mismatches	declares_struct
+src/gp4/c/0045/004523d0.cpp	0x004523d0	Class_005f0524	member	0x23c:uint8_t:r; 0x298:int32_t:rw; 0x2a0:float*:rw; 0x2a4:int32_t:rrw; 0x2a8:int32_t[32]:w; 0x328:uint8_t:r	flag_23c (1 B, confirmed); last_index (4 B, confirmed); entries (4 B, confirmed); call_count (4 B, confirmed); first_call (128 B, confirmed); record_points (1 B, confirmed)		yes
+src/gp4/c/0045/00454290.cpp	0x00454290	Class_005f0524	member	0x1f0:uint8_t*:r; 0x23c:uint8_t:r	records (4 B, confirmed); flag_23c (1 B, confirmed)		yes
+src/gp4/c/0045/004596b0.cpp	0x004596b0	Class_005f0548	member	0x18:int32_t:r; 0x1f0:uint8_t*:r	mode (4 B, confirmed); records (4 B, confirmed)		yes

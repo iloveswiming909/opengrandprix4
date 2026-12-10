@@ -129,6 +129,10 @@ HEADERS = {
     "Class_005f0eec.h": ("Class_005f0eec", ["V0x005f0eec"]),
     # 0x005f0f38, base of 13 derived classes (size 0x68; session 20); derived evidence below 0x68 (BASE_SIZE_OWN)
     "Class_005f0f38.h": ("Class_005f0f38", ["V0x005f0f38", "V0x005f0cc4", "V0x005f0cdc", "V0x005f0db8", "V0x005f0e00", "V0x005f0e18", "V0x005f0e3c", "V0x005f0e54", "V0x005f0e6c", "V0x005f0ebc", "V0x005f0ed4", "V0x005f0eec", "V0x005f0f08", "V0x005f0f20"]),
+    # 0x005f0548, base of 3 derived classes (size 0x298; session 21); derived evidence below 0x298 (BASE_SIZE_OWN)
+    "Class_005f0548.h": ("Class_005f0548", ["V0x005f0548", "V0x005f0464", "V0x005f060c", "V0x005f0524"]),
+    # the derived class of 0x005f0548 with accepted uses of its own fields (session 21)
+    "Class_005f0524.h": ("Class_005f0524", ["V0x005f0524"]),
 }
 # Base headers that take derived evidence (owner answer 2026-12-10 (3)): base size and its own evidence,
 # read from GP4.exe (the constructor's or destructor's farthest store). A derived use at or past the
@@ -136,6 +140,7 @@ HEADERS = {
 BASE_SIZE_OWN = {
     "Class_005fa6b0": (0xe0, "the base constructor 0x005ce0c0 (todo, disassembly) stores up to +0xdc..+0xdf"),
     "Class_005f0f38": (0x68, "the base constructor 0x004d4800 (todo, disassembly) stores up to the byte at +0x66"),
+    "Class_005f0548": (0x298, "the base constructor 0x00454370 (todo, disassembly) stores up to the byte at +0x294"),
     "Class_005fa374": (0x18, "the base constructor 0x005ce0c0 (accepted) zeroes up to +0x14..+0x17"
                        .replace("0x005ce0c0", "0x005cad60")),
 }

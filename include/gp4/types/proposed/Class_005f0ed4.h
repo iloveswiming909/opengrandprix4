@@ -12,7 +12,8 @@
 // secondary base at +0xc of the +0x8c object (vtable 0x005f9c24).
 // Name: none (no string; AGENTS.md rule 8). Evidence: tools/laptop_class_scan.py V0x005f0ed4 --vtable 0x005f0ed4.
 //
-// Size 0x90 (at least): no allocation found; the constructor's farthest store is the dword at +0x8c.
+// Size 0x90: the constructor of 0x005f0e6c, 0x004ce340 (todo), allocates one with HeapAlloc(0x90) at 0x004ce6f3 and
+// runs 0x004d2330 on it (session 21); the constructor's farthest store is the dword at +0x8c.
 //
 // VTABLE: GP4 0x005f0ed4 (4 slots). 0 0x004d2450 (accepted); 1 0x004d4ab0 (deferred, shared); 2 0x004d4b00
 //   (deferred, shared); 3 0x004d28d0 (accepted).

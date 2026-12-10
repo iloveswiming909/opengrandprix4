@@ -877,13 +877,105 @@ empty routine 0x005ae990, then calls a method of the object at +0x4. Slots 1-3 a
   - **Derived headers**, for the three classes with an accepted use of their own fields:
     - `Class_005f0e00.h` (0x98, allocation in 0x004d6cb0; 5 confirmed): five child slots built by sibling
       constructors of this family (0x005f0e6c, 0x005f0f20 x4, 0x005f0db8, 0x005f0e3c).
-    - `Class_005f0ed4.h` (at least 0x90; 1 confirmed): one 0x005f9c2c object (`new(0x28)`) at +0x8c.
-    - `Class_005f0eec.h` (at least 0xa4; 2 confirmed): two 0x005f9c2c objects at +0x9c and +0xa0.
+    - `Class_005f0ed4.h` (0x90, exact since session 21; 1 confirmed): one 0x005f9c2c object (`new(0x28)`) at +0x8c.
+    - `Class_005f0eec.h` (0xa4, exact since session 21; 2 confirmed): two 0x005f9c2c objects at +0x9c and +0xa0.
   - The other ten derived classes have no accepted use of their own fields, so they get no header yet.
   - No string names any of them, so there are no name rows. Adoption family `sound_objects`: 3 files, 0 mismatches.
 - Coverage 55 -> 61 covered; uncovered game families 33 -> 32 (0x005f0f38 still counts for its ten uncovered
   tables). Layout check: 68 OK.
 - `laptop_adoption.py` gives array types their whole width now (see `audit.md`, session 20).
+
+## Owner answers of 2026-12-10 (11) (session 21)
+
+- **(1) No headers from disassembly alone.** A derived class with no accepted method using its own fields gets no
+  header, like class 0x005f9c08. The desktop's accept-time types cover it. The notes below are for the desktop. They
+  come from `tools/laptop_ctor_stores.py`, which lists each constructor's stores into `this`, with values forgotten
+  at branch joins. Every row is a disassembly note and nothing more: it is not evidence of a field's type.
+- **(2) 0x005f0758 keeps neutral names** (`part_008`, `rest_004`, ...). `Class_005f0758.h` now has a comment: the
+  code divides the rest by 6,000, while the derived class prints "m:ss.mmm". No accepted source calls slot 0
+  0x0046bbe0 directly, so no caller shows the unit of +0x2c yet, and the names stay neutral.
+
+### The ten derived classes of 0x005f0f38 without a header (notes for the desktop)
+
+All ten have the same shape:
+- The constructor runs the base constructor 0x004d4800 (`Class_005f0f38.h`, 0x68), then stores the vtable pair at
+  +0x0 and +0xc.
+- The destructor body stores the pair and tail-jumps to 0x004d4990.
+- Own fields start at +0x68.
+- Sizes are the `HeapAlloc(GetProcessHeap(), 0, n)` request before the constructor call. The allocating owners are:
+  - 0x004cc8b0: the constructor of `Class_005f0e00`;
+  - 0x004d3af0: the constructor of 0x005f0f08 below;
+  - 0x004d6cb0: the factory.
+
+  All three are todo.
+- "arg" means a stack argument of the constructor. Its esp offset is the one written in the code, so it is a hint
+  only.
+
+| vtable (pair) | size, allocated in | constructor | destructor body | fields the constructor stores |
+|---|---|---|---|---|
+| 0x005f0cc4 / 0x005f0cbc | 0xb8, 0x004d3af0 | 0x004c9460 todo | 0x004c9540 accepted | +0x98 byte 0; +0x9a, +0xa2 word 0x1388 (5,000); +0x9c dword 0; +0xa0 word 0; +0xa4 dword 0; +0xa8 word 0; +0xaa, +0xae dword (same register, not traced) |
+| 0x005f0cdc / 0x005f0cd4 | 0x70, 0x004d6cb0 | 0x004ca200 todo | 0x004ca2a0 accepted | +0x68 dword arg; +0x6c dword 0 |
+| 0x005f0db8 / 0x005f0db0 | 0x98, 0x004cc8b0 | 0x004cb8f0 todo | 0x004cb980 accepted | +0x84..+0x90 seven words, 0 |
+| 0x005f0e18 / 0x005f0e10 | 0x88, 0x004d3af0 | 0x004ccd60 todo | 0x004ccdc0 accepted | none (the base's fields only) |
+| 0x005f0e3c / 0x005f0e34 | 0x114, 0x004cc8b0 | 0x004cd220 todo | 0x004cd2f0 todo | +0x108 dword 0; +0x10c word 0xffff |
+| 0x005f0e54 / 0x005f0e4c | 0x3d0, 0x004d3af0 | 0x004cd5f0 todo | 0x004cd690 todo | a member object at +0x78, constructor 0x004d3940 (accepted, vtable 0x005f0efc), destructor 0x004d39c0; +0x3cc byte 0 |
+| 0x005f0e6c / 0x005f0e64 | 0x2a0, 0x004cc8b0 | 0x004ce340 todo | 0x004ce7c0 todo | see below |
+| 0x005f0ebc / 0x005f0eb4 | 0x84, 0x004d6cb0 | 0x004d1310 todo | 0x004d13d0 todo | +0x68 byte 0; +0x6c dword 0; +0x74 dword arg; +0x78 byte (register); +0x79 byte 0; +0x7c dword 0; +0x80 byte 1 |
+| 0x005f0f08 / 0x005f0f00 | 0x78, 0x004d6cb0 | 0x004d3af0 todo | 0x004d3c50 todo | +0x68, +0x6c, +0x70: pointers to new child objects (or null); +0x74 dword arg. It also allocates the 0x005f0cc4, 0x005f0e54 and 0x005f0e18 objects and passes each to 0x004d4b50 on `this` |
+| 0x005f0f20 / 0x005f0f18 | 0x8c, 0x004cc8b0 (four objects) | 0x004d3cf0 todo | 0x004d3d60 accepted | +0x68 dword arg (the four calls pass 0, 1, 2, 3) |
+
+0x005f0e6c's constructor 0x004ce340 stores:
+- +0x7c..+0xb0: 27 words, 0;
+- +0xb4 dword: -1 on one path, a register on the other;
+- +0xb8 byte arg; +0xbc dword 0; +0xc0 byte 0; +0xc2 byte 1; +0xc4, +0xc8 dwords (a register, not traced);
+  +0xcc, +0xcd bytes 0; +0xce byte 2; +0xd0 word 0; +0xd2, +0xd3 bytes 0; +0xd4 byte 1; +0xd6, +0xd8 words 0;
+  +0xdc dword 0; +0xe0 dword 0x49742400 (1,000,000.0f); +0xe4 byte 0; +0xe8 dword arg (an object whose +0x238 it
+  reads);
+- +0x27c byte 0;
+- +0x280..+0x29c: eight pointer slots. When the byte argument stored at +0xb8 is 0, seven new 0xa4 objects
+  (`Class_005f0eec`, constructor 0x004d2980) go at +0x280..+0x298, then +0x298 = +0x280 and +0x29c = 0. Otherwise
+  one new 0x90 object (`Class_005f0ed4`, constructor 0x004d2330) goes at +0x29c and the seven slots are 0.
+
+These two allocations make the sizes of `Class_005f0eec.h` (0xa4) and `Class_005f0ed4.h` (0x90) exact. Both
+headers had them as "at least". No field changes.
+
+## The 0x005f0548 family (session 21)
+
+There are four 7-slot tables: one base and three derived classes. The factory 0x00450cb0 (todo) builds all four, with
+HeapAlloc sizes 0x298, 0x2fc, 0x2a8 and 0x354. Each derived constructor runs the base constructor 0x00454370 first and
+then stores its own vtable at +0x0. There is no secondary vtable. Each derived destructor body is an 11-byte compiler
+stub (excluded) that stores its vtable and jumps to the base's stub 0x004544b0, which jumps to the cleanup 0x004545e0
+(todo).
+
+- **`Class_005f0548.h`** (0x298; 3 confirmed, 35 provisional). The constructor 0x00454370 (todo) has no base class.
+  It stores +0x1ac (the first argument), +0x18 (the second), four dwords of 3 at +0x22c, 1.0f at +0x224 and +0x280,
+  and 1 at +0x294, and clears the rest.
+  - Confirmed: `mode` +0x18 (slot 6 0x004596b0), `records` +0x1f0 (0x004596b0, and 0x00454290 via 0x005f0524) and
+    `flag_23c` (0x004523d0 and 0x00454290, both via 0x005f0524). This derived evidence is allowed because the base
+    constructor itself reaches +0x294 (`BASE_SIZE_OWN` 0x298).
+  - +0x1f0 is an array of 0x1cc-byte objects. Methods index it 0..7, and the cleanup deletes it through its slot 0
+    with 3 (a vector delete).
+  - The other members come from the todo constructor and cleanup: owned objects, heap blocks, two counted lists and
+    two heap chains. All of them are provisional.
+- **`Class_005f0524.h`** (0x354; 5 confirmed, 2 provisional). It is a per-call recorder. Slot 0 0x004523d0
+  (accepted) uses +0x298 (the last index), +0x2a0 (a 4,800,000-byte block of 16-byte entries), +0x2a4 (the call
+  count), +0x2a8 (int32[32], the count at the first call with each index) and +0x328 (record points into
+  0x009fb0c0 and widen the box at 0x0063ede4).
+  - The member at +0x32c (0x28 bytes) is an object of class 0x005f05cc, built by 0x0045c200 and destroyed by
+    0x0045c290 (both accepted).
+  - The constructor 0x004522b0 (todo) sets +0x298 = +0x29c = -1, +0x2a0 = 0 and +0x328 = 1.
+- **No header (owner answer 2026-12-10 (11.1)).** Two derived classes have no accepted method that uses a field of
+  their own. Their only accepted own slot is the deleting destructor. Notes for the desktop:
+
+  | vtable | size, allocated in | constructor | own slots | fields the constructor stores |
+  |---|---|---|---|---|
+  | 0x005f0464 | 0x2fc, 0x00450cb0 | 0x00448ea0 todo | 2 0x00448f90 (accepted, deleting destructor); destructor body 0x00448fc0 (stub) | +0x2a4..+0x2ac three dwords 0; +0x2b4..+0x2bc three floats 1.0f; +0x2c4..+0x2cc, +0x2d4..+0x2dc three dwords 0 each; +0x2e4 dword 0; +0x2e8, +0x2ec dwords 0; +0x2f0 byte 0; +0x2f4 dword: the result of 0x00450b20, called on the object at +0x4 of an argument |
+  | 0x005f060c | 0x2a8, 0x00450cb0 | 0x0045f150 todo | 2 0x0045f190 (accepted, deleting destructor); 3 0x0045f210 and 4 0x0045f900 (todo); destructor body 0x0045f1c0 (stub) | +0x298 dword 0; +0x29c float -0.707; +0x2a0 float 0.707 |
+
+- Both new headers are in the adoption family `record_owners`: 3 files, 10 accesses, 9 offsets, 0 mismatches.
+- Coverage: 61 -> 63 covered. Uncovered game families stay at 32, because 0x005f0548 still counts for 0x005f0464
+  and 0x005f060c. Layout check: 70 OK.
+- No string names any of the four, so there are no name rows.
 
 ## Not done yet
 
