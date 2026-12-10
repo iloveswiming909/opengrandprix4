@@ -102,17 +102,17 @@ L1 and L2 work therefore stops at the four items below; everything else (the 30 
 25 two-file clusters, the 1,144 single-file structs) is left to the desktop's accept-time types. L0, L3 and
 L4 are closed (L4 is only re-run as headers land).
 
-| Task | In scope | Left (session 18 start) | Where the list is |
+| Task | In scope | Left (end of session 18) | Where the list is |
 |---|---|---|---|
-| **L1 classes** | families with **5 or more tied files** | **8 families**: 0x005f0d3c (13 tied files), 0x005fa068 (11), the rest of 0x005f9a10 (10), 0x005f0f38 (8, 14 vtables), 0x005f9e9c (8), 0x005f0758 (7), 0x005f0548 (5), 0x005fa05c (5) | `docs/types/vtable-coverage.md` (195 split vtables, the desktop's split) |
+| **L1 classes** | families with **5 or more tied files** | **4 families** (session 18 did 0x005f0d3c, 0x005fa068, the rest of 0x005f9a10 and 0x005fa05c): 0x005f0f38 (8 tied files, 14 vtables), 0x005f9e9c (8, size 0x28), 0x005f0758 (7), 0x005f0548 (5, 4 large classes). First, fix the class-scan `base_origin` finding (`docs/types/README.md`, session 18) and re-run `laptop_class_status.py` | `docs/types/vtable-coverage.md` (195 split vtables, the desktop's split) |
 | **L1 clusters** | clusters with **3 or more files**, except #1 (`Rec20`/`MenuItem`, ruled not one type) and #2 (class 0x005f9c08, deferred) | **10 clusters, 35 files**: #3-#7 (4 files each), #8-#12 (3 files each) | `docs/types/audit.md` section 3 |
 | **L1 GP4PP flag enums** | the bitmasks behind CarDynamicData and TrackSector flag fields (`CarPartsFlags`, `SegPitFlags`, ...) | not started | step C of the session prompts |
 | **L2 names** | the community tool lists | not started (class names come with each family) | `docs/names/` |
 | waiting on the desktop | 4 car bases (and CarDynamicData +0x0c8, +0x250) stay probable until 0x0043021c is ruled | open (REQUESTS.md) | `docs/types/README.md` |
 
-**Estimate: about 4 laptop sessions at ~150K tokens each.** The 8 class families take about 2 (session 18
-does the first ones; 0x005f0f38 with 14 vtables and 0x005f0548 with 4 large classes are the long ones), the
-10 clusters about 1, and the flag enums plus the community name lists about 1.
+**Estimate: about 3-4 laptop sessions at ~150K tokens each** (written at 4 at session 18's start). The tool fix
+and the 4 remaining families take about 1-1.5 (0x005f0f38 with 14 vtables and 0x005f0548 with 4 large classes
+are the long ones), the 10 clusters about 1, and the flag enums plus the community name lists about 1.
 
 ## Status (laptop, updated 2026-12-10, session 15)
 
@@ -231,6 +231,20 @@ does the first ones; 0x005f0f38 with 14 vtables and 0x005f0548 with 4 large clas
   - `laptop_vtable_coverage.py` reads GetProcessHeap/HeapAlloc sizes, so 107 of the 196 vtables now have a size.
   - Coverage: 47 covered; uncovered game families 40 -> 38.
   - **Next:** 0x005f0d3c ("F1 Audio Data Transfer", 0x17d8), then the rest of the list. C (flag enums) is not started.
+
+- **Session 18** (`docs/laptop/SESSION-2026-12-10-8.md`, `checkpoint/laptop-types-18`):
+  - **Start:** hashes OK. Freshness re-run after phase 3: 115 states changed (was 89). 0x005aa160 is still todo, and there is no
+    answer on 0x0043021c.
+  - **A**, owner answers (7)/(8):
+    - Scope cut: "Remaining work" was rewritten (8 families, 10 clusters, flag enums, community lists; about 4 sessions).
+    - 0x0041c145 stays out (2 of its 7 callees reload ebx with the same base).
+    - The desktop's 195-table split is now used (`tools/laptop_vtables_split.py`).
+    - Name rules (a)-(c): only 0x0046f850 changed.
+    - `CountedString` gets a comment.
+  - **B:** families 0x005f0d3c (`Class_005f0d3c`, `F1AudioDataTransfer`), 0x005fa068, 0x005fa094 (SlotTable `NEED_NONE`) and
+    0x005fa05c (`Class_005fa05c` + `NEED_NONE` 0x005f9e7c). Coverage went from 47 to 53 covered, and uncovered game families from 38 to 34.
+  - Re-adoption list: 10 new and 10 changed headers (`tools/laptop_readopt.py`).
+  - **Next:** the class-scan `base_origin` fix, then 0x005f0f38, 0x005f9e9c, 0x005f0758 and 0x005f0548.
 
 ## Reporting
 
