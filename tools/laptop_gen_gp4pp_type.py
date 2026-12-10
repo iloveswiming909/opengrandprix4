@@ -58,13 +58,24 @@ TRACED = ROOT / "docs/types/traced-bases.tsv"
 REG = re.compile(r"\b(e[abcd]x|e[sd]i|ebp)\b")
 
 
+# owner answer 2026-12-10 (12.2): the register bases of the audit's no-header clusters, traced by
+# tools/laptop_trace_clusters.py with the same Tracer (laptop_trace_bases.py skips per-file struct members whose
+# struct name does not say car). Read with the main trace file, except for a separate trace file (Rec300).
+CLUSTER_TRACED = ROOT / "docs/types/cluster-traces.tsv"
+
+
 def load_traced(kind: str | None = None):
-    """(func, reg) pairs traced by tools/laptop_trace_bases.py, optionally only those of one kind."""
-    if not TRACED.exists():
-        return set()
-    with open(TRACED, newline="") as fh:
-        return {(r["func"], r["reg"]) for r in csv.DictReader(fh, delimiter="\t")
-                if r["status"] == "traced" and (kind is None or r["kind"] == kind)}
+    """(func, reg) pairs traced by tools/laptop_trace_bases.py (and, with the main trace file, by
+    tools/laptop_trace_clusters.py), optionally only those of one kind."""
+    files = [TRACED] + ([CLUSTER_TRACED] if TRACED.name == "traced-bases.tsv" else [])
+    out = set()
+    for fn in files:
+        if not fn.exists():
+            continue
+        with open(fn, newline="") as fh:
+            out |= {(r["func"], r["reg"]) for r in csv.DictReader(fh, delimiter="\t")
+                    if r["status"] == "traced" and (kind is None or r["kind"] == kind)}
+    return out
 
 
 def apply_rulings(fields, rul):

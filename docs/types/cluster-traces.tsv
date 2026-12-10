@@ -1,0 +1,77 @@
+func	struct	base	reg	kind	status	evidence
+0x0040226b	UnknownBody_0040226b	body	edx	car	untraced	stopped at 0x0041d510 call 0x401e2e
+0x0040226b	UnknownBody_0040226b	body	edx	sector	untraced	stopped at 0x0041d510 call 0x401e2e
+0x004022b5	UnknownBody_004022b5	body	edx	car	untraced	stopped at 0x0041d561 call 0x401f02
+0x004022b5	UnknownBody_004022b5	body	edx	sector	untraced	stopped at 0x0041d561 call 0x401f02
+0x004038a0	Unknown_004038a0_Owner	owner	edi	car	untraced	stopped at 0x0042ab09 mov edi, dword ptr [esi + 0x1c]
+0x004038a0	Unknown_004038a0_Owner	owner	edi	sector	untraced	stopped at 0x00430f3b call 0x430c8e
+0x004038ec	Unknown_004038ec_Owner	owner	edi	car	untraced	stopped at 0x0042aad2 mov edi, dword ptr [esi + 0x1c]
+0x004038ec	Unknown_004038ec_Owner	owner	edi	sector	untraced	stopped at 0x00430f3b call 0x430c8e
+0x00406303	Unknown_00406303	next	ebx	car	untraced	stopped at 0x00406b38 add ebx, 0x160
+0x00406303	Unknown_00406303	next	ebx	sector	untraced	stopped at 0x00406b38 add ebx, 0x160
+0x00406303	Unknown_00406303	self	edi	car	untraced	stopped at 0x00406b32 add eax, esi
+0x00406303	Unknown_00406303	self	edi	sector	untraced	stopped at 0x00406b32 add eax, esi
+0x0040cee7	Unknown_0040cee7	body	edi	car	untraced	stopped at 0x0040d4f2 add esi, 0x2c0
+0x0040cee7	Unknown_0040cee7	body	edi	sector	traced	0x0040cf40@0x0040cf4c: entry of 0x0040cf40 <- 0x0040d17c@0x0040d18b: entry of 0x0040d17c <- 0x0040d389@0x0040d41f: entry of 0x0040d389 <- 0x0040d4c4@0x0040d599: 0x0040d4cc mov edi, dword ptr [0x866f00] (sector pointer)
+0x004105c7	Unknown_004105c7	record	esi	car	traced	0x00410a1c@0x00410a35: entry of 0x00410a1c <- 0x00410a65@0x00410aa6: entry of 0x00410a65 <- 0x00408c3e@0x00408c92: entry of 0x00408c3e <- 0x00408d6d@0x00408db2: 0x00408d7d mov esi, 0x66fef0 (car array)
+0x004105c7	Unknown_004105c7	record	esi	sector	untraced	stopped at 0x00408d7d mov esi, 0x66fef0
+0x0041073d	Unknown_0041073d	body	esi	car	traced	0x004198c7@0x004199a0: entry of 0x004198c7 <- 0x00418138@0x004186da: entry of 0x00418138 <- 0x00435b61@0x00435dd8: entry of 0x00435b61 <- 0x004362cd@0x0043635c: 0x00436349 add esi, 0x66fef0 (car array)
+0x0041073d	Unknown_0041073d	body	esi	sector	untraced	stopped at 0x00436349 add esi, 0x66fef0
+0x00410841	Unknown_00410841_Record	record	esi	car	traced	0x00410894@0x0041089f: entry of 0x00410894 <- 0x00432933@0x0043293d: entry of 0x00432933 <- 0x0043283f@0x0043284c: entry of 0x0043283f <- 0x00432feb@0x00433300: entry of 0x00432feb <- 0x0043259c@0x00432608: entry of 0x0043259c <- 0x00435b61@0x00435d26: entry of 0x00435b61 <- 0x004362cd@0x0043635c: 0x00436349 add esi, 0x66fef0 (car array)
+0x00410841	Unknown_00410841_Record	record	esi	sector	untraced	stopped at 0x00436349 add esi, 0x66fef0
+0x0041d22c	Unknown_0041d22c	record	esi	car	traced	0x0041d645@0x0041d760: entry of 0x0041d645 <- 0x00418138@0x00418439: entry of 0x00418138 <- 0x00435b61@0x00435dd8: entry of 0x00435b61 <- 0x004362cd@0x0043635c: 0x00436349 add esi, 0x66fef0 (car array)
+0x0041d22c	Unknown_0041d22c	record	esi	sector	untraced	stopped at 0x00436349 add esi, 0x66fef0
+0x0041d338	Unknown_0041d338	record	esi	car	untraced	stopped at 0x00418540 pop esi
+0x0041d338	Unknown_0041d338	record	esi	sector	untraced	stopped at 0x00418540 pop esi
+0x0041d795	Unknown_0041d795_Source	source	esi	car	untraced	no callers
+0x0041d795	Unknown_0041d795_Source	source	esi	sector	untraced	no callers
+0x0041f805	Unknown_0041f805_esi	car	esi	car	traced	0x00420d3f@0x00420d50: entry of 0x00420d3f <- 0x00420bf9@0x00420c3d: entry of 0x00420bf9 <- 0x004198c7@0x00419a24: entry of 0x004198c7 <- 0x00418138@0x004186da: entry of 0x00418138 <- 0x00435b61@0x00435dd8: entry of 0x00435b61 <- 0x004362cd@0x0043635c: 0x00436349 add esi, 0x66fef0 (car array)
+0x0041f805	Unknown_0041f805_esi	car	esi	sector	untraced	stopped at 0x00419a24 call 0x420bf9
+0x00424fab	Unknown_00424fab_Record	record	esi	car	traced	0x00424eea@0x00424f03: entry of 0x00424eea <- 0x004250a1@0x004250ab: 0x004250a6 mov esi, 0x66fef0 (car array)
+0x00424fab	Unknown_00424fab_Record	record	esi	sector	untraced	stopped at 0x004250a6 mov esi, 0x66fef0
+0x00427579	Unknown_00427579_Mode	mode	esi	car	traced	0x004275d1@0x0042762a: entry of 0x004275d1 <- 0x0042783c@0x0042783d: entry of 0x0042783c <- 0x0043569a@0x004356fa: entry of 0x0043569a <- 0x00435b61@0x00435e2a: entry of 0x00435b61 <- 0x004362cd@0x0043635c: 0x00436349 add esi, 0x66fef0 (car array)
+0x00427579	Unknown_00427579_Mode	mode	esi	sector	untraced	stopped at 0x00436349 add esi, 0x66fef0
+0x00427579	Unknown_00427579_Pair	pair	edi	car	untraced	stopped at 0x00435dfa call 0x406dbb
+0x00427579	Unknown_00427579_Pair	pair	edi	sector	traced	0x004275d1@0x0042762a: entry of 0x004275d1 <- 0x0042783c@0x0042783d: entry of 0x0042783c <- 0x00435b61@0x00435f04: 0x00435b61 mov edi, dword ptr [esi + 0x1c] (car+0x1c) <- entry of 0x00435b61 <- 0x004362cd@0x0043635c: 0x00436349 add esi, 0x66fef0 (car array)
+0x0042a533	Unknown_0042a533_Body	other	ebx	car	untraced	stopped at 0x00430329 call 0x42ecbf
+0x0042a533	Unknown_0042a533_Body	other	ebx	sector	untraced	stopped at 0x00430329 call 0x42ecbf
+0x0042a533	Unknown_0042a533_Body	self	esi	car	traced	0x0042ff39@0x00430041: entry of 0x0042ff39 <- 0x00430339@0x00430442: entry of 0x00430339 <- 0x00430c8e@0x00430cce: entry of 0x00430c8e <- 0x00430ddd@0x00430f3b: 0x00430e6e add esi, 0x66fef0 (car array)
+0x0042a533	Unknown_0042a533_Body	self	esi	sector	untraced	stopped at 0x00430329 call 0x42ecbf
+0x0042a6dc	Unknown_0042a6dc_Body	other	ebx	car	untraced	stopped at 0x0042ff40 call 0x42e8e6
+0x0042a6dc	Unknown_0042a6dc_Body	other	ebx	sector	untraced	stopped at 0x0042ff40 call 0x42e8e6
+0x0042a6dc	Unknown_0042a6dc_Body	self	esi	car	traced	0x0042ff39@0x00430035: entry of 0x0042ff39 <- 0x00430339@0x00430442: entry of 0x00430339 <- 0x00430c8e@0x00430cce: entry of 0x00430c8e <- 0x00430ddd@0x00430f3b: 0x00430e6e add esi, 0x66fef0 (car array)
+0x0042a6dc	Unknown_0042a6dc_Body	self	esi	sector	untraced	stopped at 0x00430e6e add esi, 0x66fef0
+0x0042a792	Unknown_0042a792_Body	other	ebx	car	untraced	stopped at 0x0042e8a5 mov ebx, dword ptr [edi*4 + 0x604294]
+0x0042a792	Unknown_0042a792_Body	other	ebx	sector	untraced	stopped at 0x0042e8a5 mov ebx, dword ptr [edi*4 + 0x604294]
+0x0042a792	Unknown_0042a792_Body	self	esi	car	traced	0x0042e783@0x0042e8bc: entry of 0x0042e783 <- 0x0042ff39@0x0042ff39: entry of 0x0042ff39 <- 0x00430339@0x00430442: entry of 0x00430339 <- 0x00430c8e@0x00430cce: entry of 0x00430c8e <- 0x00430ddd@0x00430f3b: 0x00430e6e add esi, 0x66fef0 (car array)
+0x0042a792	Unknown_0042a792_Body	self	esi	sector	untraced	stopped at 0x00430e6e add esi, 0x66fef0
+0x0042d665	Unknown_0042d665_Pair	other	ebx	car	untraced	stopped at 0x0042f1c4 mov ebx, dword ptr [esi + 0x124]
+0x0042d665	Unknown_0042d665_Pair	other	ebx	sector	untraced	stopped at 0x0042f1c4 mov ebx, dword ptr [esi + 0x124]
+0x0042d665	Unknown_0042d665_Pair	self	esi	car	untraced	stopped at 0x00430c73 call 0x42ff39
+0x0042d665	Unknown_0042d665_Pair	self	esi	sector	untraced	stopped at 0x00430c73 call 0x42ff39
+0x0042d665	Unknown_0042d665_Source	source	edi	car	untraced	stopped at 0x00430c73 call 0x42ff39
+0x0042d665	Unknown_0042d665_Source	source	edi	sector	untraced	stopped at 0x00430c73 call 0x42ff39
+0x00431a5a	Unknown_00431a5a_Esi	record	esi	car	untraced	stopped at 0x005221c2 jmp 0x5221c9
+0x00431a5a	Unknown_00431a5a_Esi	record	esi	sector	untraced	stopped at 0x005221c2 jmp 0x5221c9
+0x00431b00	Unknown_00431b00_Esi	record	esi	car	untraced	stopped at 0x005221c2 jmp 0x5221c9
+0x00431b00	Unknown_00431b00_Esi	record	esi	sector	untraced	stopped at 0x005221c2 jmp 0x5221c9
+0x00444f84	Unknown_Car	car	esi	car	untraced	stopped at 0x0052239b or esi, esi
+0x00444f84	Unknown_Car	car	esi	sector	untraced	stopped at 0x0052239b or esi, esi
+0x004f3f90	Unknown_004f3f90	self	ecx	car	untraced	stopped at 0x004e68be mov ecx, dword ptr [0xa539bc]
+0x004f3f90	Unknown_004f3f90	self	ecx	sector	untraced	stopped at 0x004e68be mov ecx, dword ptr [0xa539bc]
+0x004f4070	Unknown_004f4070	self	ecx	car	untraced	stopped at 0x004e6f27 mov ecx, dword ptr [0xa539bc]
+0x004f4070	Unknown_004f4070	self	ecx	sector	untraced	stopped at 0x004e6f27 mov ecx, dword ptr [0xa539bc]
+0x004f40c0	Unknown_004f40c0	self	ecx	car	untraced	stopped at 0x004e669b mov ecx, dword ptr [0xa539bc]
+0x004f40c0	Unknown_004f40c0	self	ecx	sector	untraced	stopped at 0x004e669b mov ecx, dword ptr [0xa539bc]
+0x004f4120	Unknown_004f4120	self	ecx	car	untraced	stopped at 0x004e7322 mov ecx, dword ptr [0xa539bc]
+0x004f4120	Unknown_004f4120	self	ecx	sector	untraced	stopped at 0x004e7322 mov ecx, dword ptr [0xa539bc]
+0x0051f2e9	Unknown_Lane	lane	edi	car	untraced	stopped at 0x0040bff5 add edi, 0x8943a0
+0x0051f2e9	Unknown_Lane	lane	edi	sector	untraced	stopped at 0x0040bff5 add edi, 0x8943a0
+0x00553a5e	Unknown_00553a5e	body	edi	car	untraced	stopped at 0x00555904 mov edi, 0x8943a0
+0x00553a5e	Unknown_00553a5e	body	edi	sector	untraced	stopped at 0x00555904 mov edi, 0x8943a0
+0x005b1d00	Object_005b1d00	self	ecx	car	untraced	stopped at 0x005a80e2 call 0x446a40
+0x005b1d00	Object_005b1d00	self	ecx	sector	untraced	stopped at 0x005a80e2 call 0x446a40
+0x005b1e60	Unknown_005b1e60	self	ecx	car	untraced	stopped at 0x005a920f mov ecx, dword ptr [esi + eax]
+0x005b1e60	Unknown_005b1e60	self	ecx	sector	untraced	stopped at 0x005a920f mov ecx, dword ptr [esi + eax]
+0x005b5600	Unknown_005b5600	self	ecx	car	untraced	stopped at 0x005b57fa lea ecx, [ebp + 0x18]
+0x005b5600	Unknown_005b5600	self	ecx	sector	untraced	stopped at 0x005b57fa lea ecx, [ebp + 0x18]

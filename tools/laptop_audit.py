@@ -184,6 +184,16 @@ def main():
         for r in csv.DictReader(fh, delimiter="\t"):
             if r["status"] == "traced":
                 traced[r["func"]].add(TRACE_HDR.get(r["kind"], r["kind"]))
+    # owner answer 2026-12-10 (12.2): cluster bases traced by tools/laptop_trace_clusters.py. Each row names the
+    # per-file struct whose register was traced, so the tie is per (function, struct): 0x00427579 has a car in esi
+    # (struct Mode) and a sector in edi (struct Pair), and each struct gets only its own register's kind.
+    traced_struct = collections.defaultdict(set)
+    ctr = ROOT / "docs" / "types" / "cluster-traces.tsv"
+    if ctr.exists():
+        with open(ctr, newline="") as fh:
+            for r in csv.DictReader(fh, delimiter="\t"):
+                if r["status"] == "traced":
+                    traced_struct[(r["func"], r["struct"])].add(TRACE_HDR.get(r["kind"], r["kind"]))
     # session 15: the 0x006380d8 array (tools/laptop_rec300.py): functions with a global, traced or
     # proved alias tie (session 16; was a hand-checked list) to Rec300_006380d8 count as traced ties too
     rec300 = ROOT / "build" / "types" / "rec300-evidence.json"
@@ -233,7 +243,7 @@ def main():
             tie[k] = ("class", class_this[k])
             continue
         best = None
-        for h in sorted(traced.get(k[0], ())):
+        for h in sorted(traced.get(k[0], set()) | traced_struct.get(k, set())):
             if h in hdrs:
                 a = agree(v, hdrs[h])
                 if a >= 3 and a * 2 >= len(v):
