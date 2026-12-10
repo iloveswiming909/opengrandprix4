@@ -316,7 +316,8 @@ There are twelve 31-slot vtables in `_vtables_split.json`, and they form one fam
   that are shared with other vtables (0x005cad90, 0x005cae40, 0x00509ec0, 0x0047de10, 0x0045ef40,
   0x004a60c0), so they tie no field.
 
-**`Class_005fa6b0.h`** is the base, size 0xe0 (inferred: the constructor's last write is +0xdc).
+**`Class_005fa6b0.h`** is the base, size 0xe0 (inferred: the constructor's last write is +0xdc). Session 12
+counts are in "The 31-slot derived headers" below.
 - **7 confirmed:** the vptr; the eight dwords at +0x54 (0x005cecc0); the rectangle floats at
   +0x84..+0x90 (the point-in-rectangle test 0x005ce1f0); the four children at +0xd0 (0x005ce1a0,
   0x005ce2f0).
@@ -349,9 +350,48 @@ scans are in `build/types/classes/V0x<vt>.json`.
 `tools/laptop_class_status.py` now reads array suffixes before pointer stars, so `void*[4]` has its
 full width. The other headers are unchanged by this fix.
 
+## The 31-slot derived headers (session 12)
+
+`tools/laptop_gen_class31.py` writes the eleven `struct Class_<vt> : Class_005fa6b0` and
+`Class_005fa6b0_members.h`; `tools/laptop_class_status.py` derives every status word (its struct regex
+now reads `struct X : Base {`, so session 9's derived headers are re-derived too: evidence text only,
+no count moved). Sizes from the factory 0x005c0540. Embedded members come from each derived
+constructor's `lea ecx, [this + off]; call <ctor>`:
+- **0x005fa138 is embedded by type**: in 0x005fa7d4 (+0x1a8), 0x005fa9d4 (+0x120) and five times in
+  0x005fa958 (`Class_005fa138 member_160[5]`, stride 0x5e0). **0x005fa8cc** is embedded in 0x005fa2f8 (+0x180).
+- Eight opaque member types `Member_<ctor>`, sized by the constructor's last store and the spacing of
+  consecutive members: 0x005cd290 0x40 (eleven uses), 0x005bc2e0 0x2c, 0x005c0250 0x14 (no store: spacing),
+  0x005ceed0 0x44, 0x005cc800 0x20, 0x005d92b0 0xbc (constructor todo), 0x005d9fe0 0x151, 0x005bb210 0x10.
+  Sizes from a last store are lower bounds; the padding after each member keeps the offsets right.
+- **The base takes the derived evidence** (a derived object contains the base): +0x10, +0x18 and +0x28
+  (new field) confirmed, +0x54 and the rectangle floats gain derived writers. Base: 10 confirmed,
+  1 partial, 21 provisional (was 7 / 1 / 23 in 31 members).
+- **+0x74 is partial, an open question.** 0x005d8700 (slot of 0x005faa50) writes `Table74[index]`, index
+  0..7: a variable-index int32 table over +0x74..+0x93 that overlaps the rectangle floats +0x84..+0x90.
+
+| class | size | embedded | fields c/d/p |
+|---|---|---|---|
+| Class_005fa138 | 0x5e0 | Member_005c0250 +0xe0, Member_005ceed0 +0xf4 | 10/0/1 |
+| Class_005fa228 | 0x3e0 | 2 x Member_005cd290, 5 x Member_005bc2e0, Member_005cc800 | 7/0/8 |
+| Class_005fa2f8 | 0x3dc | 2 x Member_005cd290, Class_005fa8cc +0x180 | 2/0/3 |
+| Class_005fa754 | 0x3c4 | Member_005d92b0 +0xe0 | 1/0/0 |
+| Class_005fa7d4 | 0x81c | 3 x Member_005cd290, Class_005fa138 +0x1a8 | 1/0/4 |
+| Class_005fa850 | 0x2c4 | Member_005d9fe0 +0xe0 | 2/0/0 |
+| Class_005fa8cc | 0x1dc | 2 x Member_005cd290 | 7/2/4 |
+| Class_005fa958 | 0x1f54 | 2 x Member_005cd290, Class_005fa138[5] +0x160 | 12/2/7 |
+| Class_005fa9d4 | 0x744 | Member_005cd290, Class_005fa138 +0x120 | 11/0/1 |
+| Class_005faa50 | 0x134 | Member_005bb210 +0xe8 | 11/0/0 |
+| Class_005faacc | 0x13c | Member_005cd290 +0xe0 | 7/0/0 |
+
+Total 78 confirmed, 4 declared, 28 provisional. The declared and provisional own fields of
+0x005fa8cc and 0x005fa958 are the elements of two 4-dword block copies (0x005d5280, 0x005d6dd0).
+Names (`docs/names/classes.in.tsv`, low): `MenuElement` for 0x005fa6b0, `MenuElement_Create` for the
+factory and `Menu_Load` for 0x005b5bc0, the only caller of both factories, which opens "Menu.gpm". The
+derived classes stay unnamed (no string; their slots reference none). No `ConfigValue` for 0x005fa374:
+its factory's only caller is the same menu loader, and nothing reads setup or config keys.
+
 ## Not done yet
 
-- The eleven derived 31-slot headers (session 10 wrote only the base; see "The 31-slot family").
 - GP4PP's flag types (`CarPartsFlags`, `SegPitFlags`, ...) are reduced to plain integers with the
   GP4PP type named in the comment. Bit-level enums are a follow-up.
 - The R1 role-named bases that the tracer could not tie (231 (function, register) pairs, most
