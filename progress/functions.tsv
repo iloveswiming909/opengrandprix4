@@ -10403,8 +10403,8 @@ addr	end	size	kind	region
 0x005bd540	0x005bd751	529	game	R5-cpp-mixed
 0x005bd760	0x005bd7dd	125	game	R5-cpp-mixed
 0x005bd7dd	0x005bd9be	481	game	R5-cpp-mixed
-0x005bd9c0	0x005bdb1c	348	game	R5-cpp-mixed
-0x005bdb1c	0x005bdb20	4	game	R5-cpp-mixed
+0x005bd9c0	0x005bdb20	352	game	R5-cpp-mixed
+0x005bdb1c	0x005bdb20	4	data	R5-cpp-mixed
 0x005bdb20	0x005bdd93	627	game	R5-cpp-mixed
 0x005bdda0	0x005bddf5	85	game	R5-cpp-mixed
 0x005bde00	0x005bde80	128	game	R5-cpp-mixed

@@ -8,6 +8,14 @@ every layout L, parse_header(emit(L)) == L (tests/test_layout_gen.py runs it ove
 specs/layouts/). `gen` writes only layouts whose header changed them; --check reports instead.
 Headers in include/gp4/types/proposed/ (the laptop's proposals) are not read: they are adopted
 by copying them into include/gp4/types/ at a phase 3 checkpoint.
+
+An adopted type header with no `// gp4 layout:` annotation is read as plain C (struct_layouts):
+each `struct X [: Base] {` becomes the layout `type_X`, its fields placed by the header's own
+`static_assert(offsetof(X, f) == off)` lines, base fields first, nested struct members inlined,
+scalar arrays as count/stride. `const uint32_t* vtable` at +0 takes the header's
+`VTABLE: GP4 0x...` as its only value (the real vtable); other pointers become `ptr` buffers of the
+pointee's size when the pointee is a known struct, else 0x100 bytes; `// gp4: k=json` at the end
+of a member's comment adds or overrides attributes (lo/hi, values, nullable, size, ...).
 """
 from __future__ import annotations
 
@@ -215,11 +223,128 @@ def parse_header(text: str) -> dict[str, dict]:
     return out
 
 
+# ------------------------------------------------------------------ plain adopted structs
+_S_STRUCT = re.compile(r"^struct\s+(\w+)\s*(?::\s*(?:public\s+)?(\w+))?\s*\{")
+_S_MEMBER = re.compile(r"^\s+((?:const\s+)?[\w:]+(?:\s+const)?\s*\**)\s*(\w+)((?:\[[^\]]+\])*)\s*;\s*(?://(.*))?$")
+_S_OFF = re.compile(r"static_assert\(\s*offsetof\(\s*(\w+)\s*,\s*(\w+)\s*\)\s*==\s*(0x[0-9a-fA-F]+|\d+)")
+_S_SIZE = re.compile(r"static_assert\(\s*sizeof\(\s*(\w+)\s*\)\s*==\s*(0x[0-9a-fA-F]+|\d+)")
+
+
+def parse_structs(text: str) -> dict[str, dict]:
+    """{struct: {"base", "size", "vtable", "members": [{name, ctype, dims, attrs, off}]}} of a plain header."""
+    out: dict[str, dict] = {}
+    cur = None
+    vt = None
+    for line in text.splitlines():
+        m = re.search(r"VTABLE:\s*GP4\s+(0x[0-9a-fA-F]{8})", line)
+        if m and vt is None:
+            vt = f"0x{int(m.group(1), 16):08x}"
+        m = _S_STRUCT.match(line)
+        if m:
+            cur = out.setdefault(m.group(1), {"base": m.group(2), "size": None, "vtable": None, "members": []})
+            continue
+        if cur is not None and line.startswith("}"):
+            cur = None
+            continue
+        if cur is not None:
+            mm = _S_MEMBER.match(line)
+            if mm:
+                ctype, name, dims, comment = mm.groups()
+                attrs = {}
+                g = re.search(r"\bgp4:\s*(.*)$", comment or "")
+                if g:
+                    attrs = parse_attrs(g.group(1))
+                cur["members"].append({"name": name, "ctype": " ".join(ctype.replace("const", " ").split()),
+                                       "dims": [int(d, 0) for d in re.findall(r"\[\s*(0x[0-9a-fA-F]+|\d+)\s*\]", dims or "")],
+                                       "attrs": attrs, "off": None})
+    for sname, f, off in _S_OFF.findall(text):
+        for mem in out.get(sname, {}).get("members", []):
+            if mem["name"] == f:
+                mem["off"] = int(off, 0)
+    for sname, n in _S_SIZE.findall(text):
+        if sname in out:
+            out[sname]["size"] = int(n, 0)
+    # a header's VTABLE line belongs to its outermost struct (the one no other struct here derives from
+    # or embeds); FontManager-style headers without one keep None
+    if vt and out:
+        used = {s["base"] for s in out.values() if s["base"]} | {m["ctype"] for s in out.values() for m in s["members"]}
+        tops = [k for k in out if k not in used]
+        if len(tops) == 1:
+            out[tops[0]]["vtable"] = vt
+    return out
+
+
+def struct_fields(structs: dict, name: str, at: int = 0, depth: int = 0) -> list[dict]:
+    s = structs[name]
+    fields: list[dict] = []
+    if s["base"]:
+        if s["base"] not in structs:
+            raise LayoutError(f"{name}: base {s['base']} is not in the adopted headers")
+        fields += struct_fields(structs, s["base"], at, depth + 1)
+    for mem in s["members"]:
+        if mem["name"].startswith(("pad", "_pad")) or mem["off"] is None:
+            continue
+        off = at + mem["off"]
+        ct, dims = mem["ctype"], mem["dims"]
+        count = 1
+        for d in dims:
+            count *= d
+        if ct.endswith("*"):
+            if mem["name"] == "vtable" and mem["off"] == 0:
+                f = {"off": off, "type": "u32"}
+            else:
+                pointee = ct.rstrip("*").strip()
+                size = structs[pointee]["size"] if pointee in structs and structs[pointee]["size"] else 0x100
+                f = {"off": off, "type": "ptr", "size": size, "fill": "bytes"}
+            if count > 1:
+                f.update(count=count, stride=4)
+            f.update(mem["attrs"])
+            fields.append(f)
+        elif ct in structs:
+            ssize = structs[ct]["size"]
+            for k in range(count):
+                fields += struct_fields(structs, ct, off + k * (ssize or 0), depth + 1)
+        elif ct in FROM_C:
+            t = FROM_C[ct]
+            f = {"off": off, "type": t}
+            if count > 1:
+                f.update(count=count, stride=WIDTH[t])
+            f.update(mem["attrs"])
+            fields.append(f)
+        else:
+            raise LayoutError(f"{name}.{mem['name']}: type {ct!r} is neither a scalar nor an adopted struct")
+    return fields
+
+
+def struct_layouts(text: str, known: dict[str, dict]) -> dict[str, dict]:
+    """The `type_<Struct>` layouts of a plain adopted header; `known` holds every adopted header's
+    structs (bases and members may come from other headers)."""
+    mine = parse_structs(text)
+    out = {}
+    for name, s in mine.items():
+        fields = sorted(struct_fields(known, name), key=lambda f: f["off"])
+        if s["vtable"]:                                # the real vtable of the most derived class
+            for f in fields:
+                if f["off"] == 0 and f["type"] == "u32":
+                    f["values"] = [s["vtable"]]
+        lay = {"_evidence": f"generated by gp4re/layout_gen.py from the adopted header's struct {name} "
+                            f"(offsets from its static_asserts)",
+               "size": s["size"], "fill": "bytes", "fields": fields}
+        out[f"type_{name}"] = lay
+    return out
+
+
 # ------------------------------------------------------------------ files
 def header_layouts(types_dir: Path = TYPES_DIR) -> dict[str, tuple[Path, dict]]:
     out = {}
-    for h in sorted(types_dir.glob("*.h")):            # not proposed/: the laptop's, adopted in phase 3
-        for name, lay in parse_header(h.read_text(encoding="utf-8")).items():
+    headers = sorted(types_dir.glob("*.h"))            # not proposed/: the laptop's, adopted in phase 3
+    known: dict[str, dict] = {}
+    for h in headers:
+        known.update(parse_structs(h.read_text(encoding="utf-8")))
+    for h in headers:
+        text = h.read_text(encoding="utf-8")
+        lays = parse_header(text) or struct_layouts(text, known)
+        for name, lay in lays.items():
             if name in out:
                 raise LayoutError(f"layout {name} annotated in both {out[name][0].name} and {h.name}")
             out[name] = (h, lay)

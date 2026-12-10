@@ -145,7 +145,9 @@ def fingerprint(cand: Path, root: Path = REPO, replay: str = "") -> str:
 
 # gp4re modules that never influence a verdict (CLI, ledger loop, hook install, Ghidra, analysis
 # classification, the hook's ecx/edx proof): editing them does not make every function "changed"
-_NON_GATE = {"cli.py", "work.py", "runtime.py", "ghidra.py", "preserve.py", "classify.py", "__main__.py"}
+_NON_GATE = {"cli.py", "work.py", "runtime.py", "ghidra.py", "preserve.py", "classify.py", "__main__.py",
+             # new-accept checks and tools only: no regress verdict depends on them (phase 3)
+             "readability.py", "clusters.py", "layout_gen.py"}
 # spec files keyed by function address: a function depends only on its own entry
 _PER_ADDR_SPECS = ("coverage_exempt.json", "coverage_obligations.json", "flag_exempt.json", "heavy.json",
                    "shape_exempt.json")
@@ -293,6 +295,9 @@ def run(addr: int, candidate: Path | None = None, root: Path = REPO, agent: str 
     gates: list[dict] = []
     if candidate is not None:
         probs = lint_candidate(addr, candidate)
+        if not original_only:                        # readability: new accepts only (AGENTS.md rule 3)
+            from . import readability
+            probs += readability.check(con, addr, candidate.read_text(errors="replace"))
         source = candidate
         replay = effective_replay(replay, auto_replay(addr, root))   # captured/derived states count
     else:

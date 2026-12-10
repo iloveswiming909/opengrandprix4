@@ -1235,5 +1235,12 @@
    "0x005bb14e:taken"
   ],
   "evidence": "0x5bb159 is reached only when the HeapAlloc wrapper 0x446a40 returns 0 (je at 0x5bb14e); it sets eax=0 and 0x5bb15b stores edi to [eax] = address 0, so the original faults on every case through it and no valid case can cover it. Laptop request 2026-12-07 (worker d01)."
+ },
+ "0x005bd540": {
+  "blocks": [
+   "0x005bd65e",
+   "0x005bd6d3"
+  ],
+  "evidence": "Both blocks are the null result of operator new 0x00446a40 (je at 0x5bd653 / 0x5bd6c8, eax=0). Block 0x5bd65e: eax stored to [esi+0x150], reloaded as ecx at 0x5bd6a3 for call 0x5cd2c0. Block 0x5bd6d3: eax unchanged until mov ecx,eax at 0x5bd716 for call 0x5cd2c0. 0x5cd2c0 writes [ecx+0x3c] at 0x5cd2d0 before any test, so a null faults: no valid case reaches either block (worker p3b02, lead-checked)."
  }
 }

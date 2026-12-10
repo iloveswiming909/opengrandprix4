@@ -1,0 +1,107 @@
+// Class_005fa6b0: shared type, adopted 2026-12-10 by the desktop (phase 3) from the laptop's proposal include/gp4/types/proposed/Class_005fa6b0.h.
+// Compiled with MSVC 19.44 (x86); checked against today's accepted code by tools/check_types.py; field status per member as the proposal's evidence recorded it
+// (include/gp4/types/ADOPTED.md adds the desktop's check per field). Changes go through the lead (AGENTS.md rule 5).
+// Function states (accepted, todo, ...): state per progress/ledger.txt @ 5ce4537. Extents, callers, allocation
+// sites and vtable slots: frozen ledger, 2026-12-08.
+// The base of the twelve 31-slot vtables (laptop session 10). Its constructor 0x005ce0c0 is called first by
+// the constructors of the eleven derived classes, which the factory 0x005c0540 allocates through operator new
+// 0x00446a40 (sizes in docs/types/README.md, "The 31-slot family"). Their destructors end in the base
+// destructor body 0x005ce1a0.
+// Name: none. No string names this class; the name is the vtable address (AGENTS.md rule 8). Probable role
+// (behaviour only): a screen element with a rectangle (+0x84 left, +0x88 top, +0x8c width, +0x90 height;
+// slot 21 is a point-in-rectangle test) and up to four child objects at +0xd0.
+//   constructor          0x005ce0c0 todo: stores the vtable, writes +0x4 .. +0xdc
+//   destructor           0x005ce1a0 accepted: stores the vtable, releases and frees the four children
+//   deleting destructor  0x005ce180 accepted (slot 0): runs 0x005ce1a0, frees through 0x00446a60 when bit 0 is set
+// Evidence: tools/laptop_class_scan.py V0x005fa6b0 --vtable 0x005fa6b0 (build/types/classes/).
+//
+// Size 0xe0, inferred: the base is never allocated alone, and its constructor's last write is +0xdc.
+//
+// VTABLE: GP4 0x005fa6b0 (31 slots). Accepted slot functions: 0 0x005ce180, 1/3/8/9/10 0x005cad90,
+//   2 0x005ae990, 4/14/15 0x00509ec0, 11 0x0045ef40, 12 0x005cecc0, 16 0x004a60c0, 18/22 0x0047de10,
+//   19 0x005cae40, 20 0x005ceea0, 21 0x005ce1f0, 23 0x005ce2f0, 27 0x005cee70, 29 0x005ceaa0, 30 0x005ceeb0;
+//   todo: 5 0x005ce320, 6 0x005ce4e0, 7 0x005ce880, 13 0x005ced00, 17 0x005ced80, 24 0x005ce930,
+//   25 0x005cebf0, 26 0x005ceab0, 28 0x005ce250. 0x005cad90, 0x005cae40, 0x00509ec0, 0x0047de10, 0x0045ef40
+//   and 0x004a60c0 are generic stubs shared with other vtables, so they tie no field.
+// SIZE 0xe0
+#ifndef GP4_TYPES_CLASS_005FA6B0_H
+#define GP4_TYPES_CLASS_005FA6B0_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#pragma pack(push, 1)
+struct Class_005fa6b0 {
+    const void* vtable;     // 0x000 confirmed: 0x005ce1a0 (w), 0x005d2240 (w), 0x005d4150 (w), 0x005d45d0 (w) +5 | vtable; the deleting destructor (slot 0, 0x005ce180) runs the body 0x005ce1a0
+    uint32_t field_04;      // 0x004 provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
+    uint8_t field_08;       // 0x008 provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
+    uint8_t pad_09[3];
+    uint32_t field_0c;      // 0x00c provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
+    uint32_t field_10;      // 0x010 confirmed: 0x005bff00 (r) | zeroed by the constructor 0x005ce0c0 (todo, disassembly)
+    uint32_t field_14;      // 0x014 provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
+    uint32_t field_18;      // 0x018 confirmed: 0x005bff00 (r) | zeroed by the constructor 0x005ce0c0 (todo, disassembly)
+    uint32_t field_1c;      // 0x01c provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
+    uint32_t field_20;      // 0x020 provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
+    uint32_t field_24;      // 0x024 provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
+    int32_t field_28;       // 0x028 confirmed: 0x005d5550 (r), 0x005d6fa0 (r), 0x005d9260 (r) | read by three derived classes' slots (session 12); not written by the base constructor
+    uint8_t pad_2c[4];
+    uint32_t field_30;      // 0x030 provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
+    uint32_t field_34;      // 0x034 provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
+    uint32_t field_38;      // 0x038 provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
+    uint32_t field_3c;      // 0x03c provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
+    uint32_t field_40;      // 0x040 provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
+    uint32_t field_44;      // 0x044 provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
+    uint32_t field_48;      // 0x048 provisional: set to 2 by the constructor 0x005ce0c0 (todo, disassembly)
+    uint32_t field_4c;      // 0x04c provisional: set to 2 by the constructor 0x005ce0c0 (todo, disassembly)
+    uint32_t field_50;      // 0x050 provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
+    uint32_t field_54[8];   // 0x054 confirmed: 0x005bde80 (w), 0x005d2360 (w), 0x005d2390 (w), 0x005d4360 (w) +3; multi-field: block copy by 0x005cecc0 | the source of slot 12 (0x005cecc0)'s 8-dword block copy to +0x74, a multi-field access (owner answer 2026-12-10 (2)); the constructor (todo) sets +0x54..+0x60 to -1 and zeroes +0x64..+0x70
+    uint32_t field_74[4];   // 0x074 partial: only another width: 0x005d8700 (w); multi-field: block copy by 0x005cecc0 | 0x005d8700 (slot of 0x005faa50) writes Table74[index] for index 0..7 (spec i32[0..7]), a variable-index use of an int32_t[8] table over +0x74..+0x93 that overlaps the rectangle floats (+0x84..+0x90, read as floats by 0x005ce1f0): open question for the owner (session 12); the destination of 0x005cecc0's 8-dword block copy (+0x54..+0x70 -> +0x74..+0x90), a multi-field access (owner answer 2026-12-10 (2)); the constructor (todo) sets +0x74..+0x80 to -1
+    float field_84;         // 0x084 confirmed: 0x005bde80 (w), 0x005ce1f0 (r), 0x005d2360 (w), 0x005d4360 (w) +1; multi-field: block copy by 0x005cecc0 | left edge: slot 21 (0x005ce1f0) tests x strictly between +0x84 and +0x84 + +0x8c; also written by 0x005cecc0's block copy (multi-field)
+    float field_88;         // 0x088 confirmed: 0x005bde80 (w), 0x005ce1f0 (r), 0x005d2360 (w), 0x005d4360 (w) +1; multi-field: block copy by 0x005cecc0 | top edge (y test against +0x88 .. +0x88 + +0x90)
+    float field_8c;         // 0x08c confirmed: 0x005ce1f0 (r), 0x005d2390 (w), 0x005d43a0 (w); multi-field: block copy by 0x005cecc0 | width
+    float field_90;         // 0x090 confirmed: 0x005ce1f0 (r), 0x005d2390 (w), 0x005d43a0 (w); multi-field: block copy by 0x005cecc0 | height
+    uint32_t field_94;      // 0x094 provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
+    uint8_t field_98;       // 0x098 provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
+    uint8_t field_99;       // 0x099 provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
+    uint8_t field_9a;       // 0x09a provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
+    uint8_t pad_9b[1];
+    uint32_t field_9c[13];  // 0x09c provisional: zeroed by the constructor 0x005ce0c0 (`rep stosd`, 13 dwords; todo, disassembly)
+    void* field_d0[4];      // 0x0d0 confirmed: 0x005ce1a0 (r), 0x005ce2f0 (r) | four child objects: the destructor body releases and frees each (0x005d1dd0, 0x005d1dc0, 0x00446a60); slots 23, 27, 30 (0x005ce2f0, 0x005cee70, 0x005ceeb0) call into the set ones
+};
+#pragma pack(pop)
+
+static_assert(offsetof(Class_005fa6b0, vtable) == 0x0, "Class_005fa6b0::vtable");
+static_assert(offsetof(Class_005fa6b0, field_04) == 0x4, "Class_005fa6b0::field_04");
+static_assert(offsetof(Class_005fa6b0, field_08) == 0x8, "Class_005fa6b0::field_08");
+static_assert(offsetof(Class_005fa6b0, field_0c) == 0xc, "Class_005fa6b0::field_0c");
+static_assert(offsetof(Class_005fa6b0, field_10) == 0x10, "Class_005fa6b0::field_10");
+static_assert(offsetof(Class_005fa6b0, field_14) == 0x14, "Class_005fa6b0::field_14");
+static_assert(offsetof(Class_005fa6b0, field_18) == 0x18, "Class_005fa6b0::field_18");
+static_assert(offsetof(Class_005fa6b0, field_1c) == 0x1c, "Class_005fa6b0::field_1c");
+static_assert(offsetof(Class_005fa6b0, field_20) == 0x20, "Class_005fa6b0::field_20");
+static_assert(offsetof(Class_005fa6b0, field_24) == 0x24, "Class_005fa6b0::field_24");
+static_assert(offsetof(Class_005fa6b0, field_28) == 0x28, "Class_005fa6b0::field_28");
+static_assert(offsetof(Class_005fa6b0, field_30) == 0x30, "Class_005fa6b0::field_30");
+static_assert(offsetof(Class_005fa6b0, field_34) == 0x34, "Class_005fa6b0::field_34");
+static_assert(offsetof(Class_005fa6b0, field_38) == 0x38, "Class_005fa6b0::field_38");
+static_assert(offsetof(Class_005fa6b0, field_3c) == 0x3c, "Class_005fa6b0::field_3c");
+static_assert(offsetof(Class_005fa6b0, field_40) == 0x40, "Class_005fa6b0::field_40");
+static_assert(offsetof(Class_005fa6b0, field_44) == 0x44, "Class_005fa6b0::field_44");
+static_assert(offsetof(Class_005fa6b0, field_48) == 0x48, "Class_005fa6b0::field_48");
+static_assert(offsetof(Class_005fa6b0, field_4c) == 0x4c, "Class_005fa6b0::field_4c");
+static_assert(offsetof(Class_005fa6b0, field_50) == 0x50, "Class_005fa6b0::field_50");
+static_assert(offsetof(Class_005fa6b0, field_54) == 0x54, "Class_005fa6b0::field_54");
+static_assert(offsetof(Class_005fa6b0, field_74) == 0x74, "Class_005fa6b0::field_74");
+static_assert(offsetof(Class_005fa6b0, field_84) == 0x84, "Class_005fa6b0::field_84");
+static_assert(offsetof(Class_005fa6b0, field_88) == 0x88, "Class_005fa6b0::field_88");
+static_assert(offsetof(Class_005fa6b0, field_8c) == 0x8c, "Class_005fa6b0::field_8c");
+static_assert(offsetof(Class_005fa6b0, field_90) == 0x90, "Class_005fa6b0::field_90");
+static_assert(offsetof(Class_005fa6b0, field_94) == 0x94, "Class_005fa6b0::field_94");
+static_assert(offsetof(Class_005fa6b0, field_98) == 0x98, "Class_005fa6b0::field_98");
+static_assert(offsetof(Class_005fa6b0, field_99) == 0x99, "Class_005fa6b0::field_99");
+static_assert(offsetof(Class_005fa6b0, field_9a) == 0x9a, "Class_005fa6b0::field_9a");
+static_assert(offsetof(Class_005fa6b0, field_9c) == 0x9c, "Class_005fa6b0::field_9c");
+static_assert(offsetof(Class_005fa6b0, field_d0) == 0xd0, "Class_005fa6b0::field_d0");
+static_assert(sizeof(Class_005fa6b0) == 0xe0, "sizeof Class_005fa6b0");
+
+#endif  // GP4_TYPES_CLASS_005FA6B0_H

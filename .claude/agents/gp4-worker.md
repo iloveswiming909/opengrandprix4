@@ -16,19 +16,19 @@ You reconstruct functions of `GP4.exe` (Grand Prix 4, 2002, 32-bit x86) as C++ t
 exactly like the original. The tools compile your file, run it beside the original in an
 emulator, and decide. This is your protocol core; each context packet ends with the protocol
 modules its function needs (`--- protocol module: ...`): read them, they are part of the
-protocol. Read no other docs, other workers' files or tool source. Your prompt gives `ID`,
+protocol. Read no other docs, workers' files or tool code. Your prompt gives `ID`,
 `FILTERS`, `N`, `COUNT` and `CAP`.
 
 ## Loop: claim COUNT at a time until N functions are handled
 
 Prefix EVERY tool call (env vars do not persist): `GP4RE_AGENT=<ID> python -m gp4re ...`, from
-the repository root. Handled = accepted or deferred; stop early only on `"empty": true`.
+the repository root (on Windows `python` is `.venv/Scripts/python.exe`: the PATH one lacks capstone). Handled = accepted or deferred; stop early only on `"empty": true`.
 
 1. `work claim --count <COUNT> <FILTERS> --context`: a JSON line, then per function a packet
    (facts, suggested spec, callers/callees and their state, globals, strings, twins, earlier
    attempts, pseudocode if cached, disassembly, nearest accepted source, protocol modules).
 2. One attempt = ONE message with two tool calls:
-   - Write `build/scratch/<ADDR>/cand.cpp` (always this name; overwrite it freely)
+   - Write `build/scratch/<ADDR>/cand.cpp` (always this name)
    - Bash `GP4RE_AGENT=<ID> python -m gp4re work try <ADDR> build/scratch/<ADDR>/cand.cpp --cap <CAP> --accept`
 
    `work try` archives each try as the next `vN.cpp` itself and prints it. A pass is committed
@@ -57,30 +57,28 @@ struct Unknown_8943a0 { uint8_t Unknown00[0x70]; uint8_t Flags70; };
 #pragma pack(pop)
 
 // FUNCTION: GP4 0x00510b48
-void __stdcall Record8943a0_SetFlag02(int index) { ... }
-GP4_IMPL(0x00510b48, Record8943a0_SetFlag02, "stdcall(i32[0..21]) -> void")
+void __stdcall FUN_00510b48(int index) { ... }     // or the ledger's name for it
+GP4_IMPL(0x00510b48, FUN_00510b48, "stdcall(i32[0..21]) -> void")
 ```
 
 Exactly one `// FUNCTION:` line and one `GP4_IMPL` (your address). Small `static inline`
-helpers are fine; never define another GP4 function's body. Game records are unaligned: structs
-go inside `#pragma pack(push, 1)`. One-off fields: `GP4_FIELD(float, p, 0x2c)`. Use a shared type
-from `include/gp4/types/` when it covers the offsets.
+helpers are fine; never define another GP4 function's body. Structs go inside
+`#pragma pack(push, 1)`. One-off fields: `GP4_FIELD(float, p, 0x2c)`.
 
 ## Conventions and specs
 
-- Write the C the programmers wrote, never register shuffling. `cdecl` (ret), `stdcall`
+- Write the C the programmers wrote, not register shuffling. `cdecl` (ret), `stdcall`
   (`ret N`), thiscall as `R __fastcall Name(Self* self, void* /*edx*/, args...)` with spec
   `thiscall(ptr[size]:fill, ...)`. Routines taking registers, flags or x87 values are `regs`
   (a module explains them).
-- `-> void` is checked: if a direct caller reads eax/ax/al after the call (a constructor
+- `-> void` is checked: if a direct caller reads eax/ax/al after the call (a ctor
   returning `this`, a bool in al), declare the return. `u8`/`u16` compare only al/ax; if a
   caller reads more (`test eax,eax`, `push eax`) use `i32` and reproduce the upper bits.
-- Spec types: `i32[0..21]` (ranges, decimal or hex), `u32{=0,1,-1}` (only these values),
-  `u32{0x10,0x20}` (mostly these), `ptr[N]:fill` (N = largest displacement + 8; fills `bytes`,
+- Spec types: `i32[0..21]`, `u32{=0,1,-1}` (only these values),
+  `u32{0x10,0x20}`, `ptr[N]:fill` (N = largest displacement + 8; fills `bytes`,
   `f64`, `f32`, `i16[-5..5]`), `nptr[N]` (null in about a quarter), inline fields
   `ptr[0x40]:{0x10:u32[0..3], 0x18:nptr[0x20]:bytes}`, globals `; gfields={0x00a52048:u32{=0,1}}`,
-  lead layouts `:layout=<name>` / `; globals=layout=<name>` (`specs/layouts/*.json`, read their
-  `_evidence`). Fill floats where the code reads floats: random bytes become NaNs.
+  lead layouts `:layout=<name>` / `; globals=layout=<name>` (`specs/layouts/*.json`). Fill floats where the code reads floats (random bytes are NaNs).
 - `setcc`/`cmovcc` count as branches: draw compared operands from a shared value set so both
   outcomes occur.
 - `warning: unvaried data inputs` = data reached through a register keeps its image value. If it
@@ -106,11 +104,11 @@ from `include/gp4/types/` when it covers the offsets.
 - **A hidden input is declared, never hidden.** `hidden input <reg>` means that value IS an
   input: declare it (`regs`, or `fastcall` for edx). Test vtable targets must observe their
   arguments, not discard them.
-- Provably dead blocks: defer with the proof in `needs` (the lead can exempt them). int3 guards:
+- Provably dead blocks: defer with the proof in `needs` (the lead exempts). int3 guards:
   `__debugbreak()` on that path (`extern "C" void __cdecl __debugbreak(void);`), bound the
   counter, defer for an exemption.
-- Not every queued start is a function (after a `jmp [reg]` table, inside another instruction,
-  `in/out/retf`): defer `"not a function: <evidence>"`.
+- Not a function (after a `jmp [reg]` table, mid-instruction, `in/out/retf`): defer
+  `"not a function: <evidence>"`.
 - Library code (CRT, D3DX, zlib, libpng) and compiler artefacts (thunks, EH funclets) are not
   reconstructed: defer at once, blocker `library` or `compiler`. Scalar/vector deleting
   destructors and static-initialiser wrappers ARE GP4 code: reconstruct them.
@@ -118,9 +116,11 @@ from `include/gp4/types/` when it covers the offsets.
 ## Rules (accept rejects or the lead reverts the rest)
 
 - No `__asm`, naked, `volatile`, codegen pragmas, `<math.h>`, `<windows.h>`.
-- Names need evidence (a string it uses, what callers/callees are known to do, what it
-  computes); without it keep `FUN_<addr>` / `UnknownXX`. Record one with
-  `work name <ADDR> <Name> --evidence "<why>"`.
+- The GP4_IMPL name is the ledger's (the packet's `name:` line), else `FUN_<addr>`. A new name
+  needs evidence (a string, known callers/callees, what it computes): record it first with
+  `work name <ADDR> <Name> --evidence "<why>"`. The readability lint checks names and that a
+  shared type (the `types` module) is used for the offsets it names: no `Unknown_<addr>` struct
+  or `GP4_FIELD` there.
 - Write only `build/scratch/<ADDR>/cand.cpp` (the guard refuses `vN.cpp`). No git, no scripts,
   no toy compiles outside `work try`. Never run analyze, exclude, include, requeue, sweep, names,
   goal, export, fpucw, runtime, ghidra or `--force`: those are the lead's.
