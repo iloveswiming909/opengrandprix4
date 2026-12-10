@@ -32,8 +32,8 @@ vtable	region	scope	slots	family	family_size	covered	accepted	todo	other	tied	si
 0x005f0710	R2-cpp-renderer	game	6	0x005f05f4	18	CGP4Shader.h (no own fields)	7	1	0	3	0x60	0x00468e60,0x00468ee0
 0x005f0728	R2-cpp-renderer	game	6	0x005f05f4	18		6	2	0	2	0xc4	0x004694d0,0x004695b0
 0x005f0740	R2-cpp-renderer	game	6	0x005f05f4	18	CGP4WorldShader.h	7	1	0	3	0x6c	0x0046a610,0x0046a6a0
-0x005f0758	R2-cpp-renderer	game	4	0x005f0758	2		5	1	0	4		0x0046bba0,0x0046bbb0
-0x005f0818	R2-cpp-renderer	game	4	0x005f0758	2		3	4	0	3		0x004798b0,0x0047f430,0x004820d0
+0x005f0758	R2-cpp-renderer	game	4	0x005f0758	2	Class_005f0758.h	5	1	0	4		0x0046bba0,0x0046bbb0
+0x005f0818	R2-cpp-renderer	game	4	0x005f0758	2	Class_005f0758.h (no own fields)	3	4	0	3		0x004798b0,0x0047f430,0x004820d0
 0x005f0850	R2-cpp-renderer	game	12	0x005f0850	3	Class_005f0850.h	8	2	1	6		0x0047dba0,0x0047dcd0
 0x005f0884	R2-cpp-renderer	game	12	0x005f0850	3	GP4ScreenTextObject.h	8	5	0	6	0xc4	0x0047de20
 0x005f08b4	R2-cpp-renderer	game	12	0x005f0850	3	GP4ScreenPosObject.h	8	5	0	6	0xc8	0x0047e680

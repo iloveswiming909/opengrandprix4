@@ -856,6 +856,20 @@ empty routine 0x005ae990, then calls a method of the object at +0x4. Slots 1-3 a
   **From now on, every new class header gets its adoption family in the session that writes it.** The tool exits
   with an error while any header of `laptop_class_status.py` HEADERS belongs to no family.
 
+## Class families, session 20
+
+- **0x005f0758: `Class_005f0758.h`** (0x30; 5 confirmed, 2 provisional), plus the fieldless derived 0x005f0818
+  (`NEED_NONE`).
+  - A time value shown as text. Slot 0 stores a raw count at +0x2c, and slot 3 splits it into +0x10 / +0x0c /
+    +0x08 with the divisors 3,600,000, 60,000 and 6,000 as the code has them (the derived class also keeps the
+    rest at +0x04).
+  - Slot 2 formats the parts: "%02d:%02d" in the base, "%01d:%02d.%03d" or "-:--.---" in the derived class.
+  - Size 0x30: the two objects are embedded 0x30 apart in the owner built by 0x004798b0 (+0x130 and +0x160).
+    They are never allocated on their own, and there is no deleting destructor.
+  - No string names the class, so there are no name rows.
+  - Adoption family `time_values`: 4 files, 1 multi-field (the slot-1 copy loop).
+- Coverage 55 -> 57 covered. Layout check: 64 OK.
+
 ## Not done yet
 
 - GP4PP's flag types (`CarPartsFlags`, `SegPitFlags`, ...) are reduced to plain integers with the

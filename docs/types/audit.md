@@ -24,9 +24,9 @@ Files using each construct (occurrences in brackets), by region and track.
 ## 2. Per-file structs and ties
 
 1,771 per-file structs with declared fields, in 1,455 files. Tied to a
-proposed header: 280 by class, 67 by a traced base. Counted separately, not ties:
+proposed header: 283 by class, 67 by a traced base. Counted separately, not ties:
 27 match a header by layout only (possible adopters; owner ruling 2026-12-09 (2): layout-only
-ties stay out of the evidence). 1,397 match nothing. 347 scanned methods are vtable slots
+ties stay out of the evidence). 1,394 match nothing. 351 scanned methods are vtable slots
 shared with vtables outside their class family (generic stubs) and give no class tie.
 
 | header | tied structs (class / traced) | layout only (possible adopters) |
@@ -76,6 +76,7 @@ shared with vtables outside their class family (generic stubs) and give no class
 | CGP4VisorShader | 2 (2 / 0) | 0 |
 | CGP4WheelShader | 2 (2 / 0) | 0 |
 | CGP4WorldShader | 2 (2 / 0) | 0 |
+| V0x005f0758 | 2 (2 / 0) | 0 |
 | V0x005f0cec | 2 (2 / 0) | 0 |
 | V0x005f0d14 | 2 (2 / 0) | 0 |
 | V0x005f0d3c | 2 (2 / 0) | 0 |
@@ -86,12 +87,13 @@ shared with vtables outside their class family (generic stubs) and give no class
 | V0x005fa2f8 | 2 (2 / 0) | 0 |
 | V0x005fa754 | 2 (2 / 0) | 0 |
 | V0x005fa7d4 | 2 (2 / 0) | 0 |
+| V0x005f0818 | 1 (1 / 0) | 0 |
 | V0x005f9e7c | 1 (1 / 0) | 0 |
 
 ## 3. Clusters
 
-1,437 clusters: 288 with a proposed header, 36 with no shared type yet
-and two or more files, 1,113 single-file structs with no match. Full list:
+1,438 clusters: 291 with a proposed header, 36 with no shared type yet
+and two or more files, 1,111 single-file structs with no match. Full list:
 `build/types/audit-clusters.tsv` (regenerated, not committed).
 
 ### Clusters a proposed header would replace
@@ -101,7 +103,7 @@ the header (the evidence). Possible adopters: structs in the cluster matching a 
 
 | files | tied files (by region) | structs | header | tie | possible adopters | regions | sample |
 |---|---|---|---|---|---|---|---|
-| 124 | 34 (R1:34) | 125 | CarDynamicData | traced:34 | CarDynamicData:10 | R1:84, R2:13, R3:5, R5:22 | 0x0040304d, 0x004035c3, 0x004037a9 |
+| 123 | 34 (R1:34) | 124 | CarDynamicData | traced:34 | CarDynamicData:10 | R1:84, R2:12, R3:5, R5:22 | 0x0040304d, 0x004035c3, 0x004037a9 |
 | 85 | 2 (R5:2) | 91 | V0x005fa5b8 | class:2 | - | R1:14, R2:13, R3:14, R5:44 | 0x00401f8e, 0x00402051, 0x00402081 |
 | 12 | 11 (R5:11) | 12 | CAAudioDriverDX8EAX | class:11 | - | R5:12 | 0x005adde0, 0x005ade50, 0x005adec0 |
 | 8 | 1 (R5:1) | 8 | SlotTable | class:1 | - | R5:8 | 0x005a7ab0, 0x005a7b60, 0x005a7bc0 |
@@ -149,8 +151,8 @@ a header still needs a traced or class-tied base for its fields to be confirmed 
 2026-12-09). Large clusters can chain through shared fields, so treat their file counts as upper bounds
 and the tied counts as the evidence.
 
-**CarDynamicData cluster**: 124 files (upper bound; session 6 reported 172, which included
-R5 files), of which **34** are tied by a traced base or class (R1:34); cluster regions: R1:84, R2:13, R3:5, R5:22.
+**CarDynamicData cluster**: 123 files (upper bound; session 6 reported 172, which included
+R5 files), of which **34** are tied by a traced base or class (R1:34); cluster regions: R1:84, R2:12, R3:5, R5:22.
 
 ## 4. Adoption lists (phase 6 work list)
 
@@ -173,6 +175,7 @@ both kinds has two rows, so the raw and member file counts can add up to more th
 | `class29` | `adoption-class29.tsv` | 47 (0 / 47) | 95 (0 / 95) | 40 | 0 | 40 / 69 | 0 | none |
 | `class31` | `adoption-class31.tsv` | 71 (21 / 50) | 252 (99 / 153) | 159 | 0 | 141 / 511 | 4 | multi-field 3, narrower 2 |
 | `screen_objects` | `adoption-screen_objects.tsv` | 6 (0 / 6) | 7 (0 / 7) | 5 | 0 | 5 / 36 | 0 | none |
+| `time_values` | `adoption-time_values.tsv` | 4 (0 / 4) | 6 (0 / 6) | 5 | 0 | 5 / 7 | 1 | multi-field 1 |
 
 Mismatch kinds: *narrower* (an interior or narrower read of a wider field, e.g. the high word of a
 16.16 value: adopt through the field, then shift or cast), *multi-field* (a wide access the owner ruled
@@ -253,3 +256,6 @@ Re-run of 2026-12-10 (session 20), owner answers 2026-12-10 (10).
   17-18. Those files now count under their own families, so class31 goes 101 -> 71 files and 293 -> 252
   accesses.
 - `laptop_adoption.py` now refuses to run while any class header of `laptop_class_status.py` is in no family.
+- **New family `time_values`** (session 20, `Class_005f0758.h` with the fieldless derived 0x005f0818): 4 files
+  (0 / 4), 6 accesses, 5 offsets, 1 multi-field (slot 1 0x0046bbc0 copies ten dwords from +0x4 in a loop, a
+  variable index across `rest_004`..`words_014`). Class ties 280 -> 283, and clusters with a header 288 -> 291.

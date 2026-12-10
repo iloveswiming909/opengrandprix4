@@ -121,6 +121,8 @@ HEADERS = {
     "Class_005fa05c.h": ("Class_005fa05c", ["V0x005fa05c", "V0x005f9e7c"]),
     # 0x005f9e9c and its fieldless derived class 0x005f9c2c (size 0x28 both; session 19)
     "Class_005f9e9c.h": ("Class_005f9e9c", ["V0x005f9e9c", "V0x005f9c2c"]),
+    # 0x005f0758 and its fieldless derived class 0x005f0818 (size 0x30 both, embedded; session 20)
+    "Class_005f0758.h": ("Class_005f0758", ["V0x005f0758", "V0x005f0818"]),
 }
 # Base headers that take derived evidence (owner answer 2026-12-10 (3)): base size and its own evidence,
 # read from GP4.exe (the constructor's or destructor's farthest store). A derived use at or past the
