@@ -1,0 +1,17 @@
+{
+ "files": 38,
+ "files_without_struct": 24,
+ "accesses": 166,
+ "files_raw": 21,
+ "accesses_raw": 69,
+ "files_member": 17,
+ "accesses_member": 97,
+ "offsets": 95,
+ "offsets_without_field": 0,
+ "offsets_without_field_list": [],
+ "header_fields_used": 95,
+ "header_fields": 100,
+ "files_with_mismatch": 0,
+ "mismatches": {},
+ "header": "include/gp4/types/proposed/Rec300_006380d8.h"
+}
