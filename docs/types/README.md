@@ -977,6 +977,18 @@ stub (excluded) that stores its vtable and jumps to the base's stub 0x004544b0, 
   and 0x005f060c. Layout check: 70 OK.
 - No string names any of the four, so there are no name rows.
 
+## Owner answers of 2026-12-10 (12) (session 22)
+
+- **(1) A field the base constructor initialises belongs to the base**, as long as it lies inside the base's own
+  size evidence (`BASE_SIZE_OWN` in `tools/laptop_class_status.py`), even when only one derived class uses it
+  later. `Class_005f0548::flag_23c` stays in the base. A field moves down to a derived class only when the base
+  size is inferred. That is already how `laptop_class_status.py` works, so no tool change was needed.
+- **(2) Clusters with no traced base or class tie get README notes only, not a header.** This is the standing
+  cluster rule. For clusters #3, #5 and #11, the tracer is run on their bases first. Any base that traces to a car
+  origin is a CarDynamicData user and goes into that adoption list instead. Layout-only matches still don't count.
+  If the clusters finish early, the session moves straight on to the flag enums. Results are in "Audit clusters
+  #3-#12 (session 22)" below.
+
 ## Not done yet
 
 - GP4PP's flag types (`CarPartsFlags`, `SegPitFlags`, ...) are reduced to plain integers with the
