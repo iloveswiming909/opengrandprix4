@@ -31,7 +31,7 @@
 #pragma pack(push, 1)
 // SIZE 0x28
 struct Class_005fa544 : Class_005fa374 {
-    int32_t field_18;       // 0x018 confirmed: 0x005cb440 (w), 0x005cb620 (r), 0x005cb660 (r), 0x005cb870 (ra)
+    int32_t field_18;       // 0x018 confirmed: 0x005cb440 (w), 0x005cb620 (r), 0x005cb660 (r), 0x005cb870 (ar)
     int32_t field_1c;       // 0x01c confirmed: 0x005cb440 (w), 0x005cb870 (rw) | written by slot 13 (0x005cb870)
     uint32_t field_20;      // 0x020 confirmed: 0x005cb440 (w)
     uint16_t* field_24;     // 0x024 confirmed: 0x005cb440 (w), 0x005cb460 (r), 0x005cb620 (r), 0x005cb870 (rw) | 16-bit buffer; freed by the destructor 0x005cb460 through 0x00446a60

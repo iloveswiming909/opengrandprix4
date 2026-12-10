@@ -31,7 +31,7 @@
 #pragma pack(push, 1)
 // SIZE 0x1c
 struct Class_005fa62c : Class_005fa374 {
-    uint8_t field_18;       // 0x018 confirmed: 0x005cbd40 (wa), 0x005cbd80 (r), 0x005cbda0 (r), 0x005cbe00 (r), 0x005cbe30 (r), 0x005cbe60 (r) | printed as "TRUE"/"FALSE" (0x009ed678 / 0x009ed670) by slot 11 (0x005cbda0)
+    uint8_t field_18;       // 0x018 confirmed: 0x005cbd40 (aw), 0x005cbd80 (r), 0x005cbda0 (r), 0x005cbe00 (r) +2 | printed as "TRUE"/"FALSE" (0x009ed678 / 0x009ed670) by slot 11 (0x005cbda0)
     uint8_t pad_19[3];
 };
 #pragma pack(pop)
