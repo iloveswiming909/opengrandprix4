@@ -138,13 +138,12 @@ Counts: **9 fields widened** (CarDynamicData 8, TrackSector 1), **5 multi-field 
 <!-- BEGIN TrackSector (generated) -->
 ## TrackSector: accepted code vs GP4PP widths
 
-41 accesses: multi-field 3, narrower 38; 4 accesses beyond 0x160 on the same bases (other objects or a larger record).
+40 accesses: multi-field 3, narrower 37; 4 accesses beyond 0x160 on the same bases (other objects or a larger record).
 
 | kind | GP4PP field | accepted access | functions |
 |---|---|---|---|
 | multi-field | 0x000 uint16_t angleZ (2 B) | uint32_t @0x0 | 0x00431ffb (r) |
 | multi-field | 0x004 uint16_t posX (2 B) | uint32_t @0x4 | 0x00431ffb (r) |
-| narrower | 0x008 uint16_t posY (2 B) | uint8_t[1] @0x8 | 0x00431ffb (r) |
 | narrower | 0x01a uint16_t nr (2 B) | uint8_t @0x1b | 0x0043552d (r) |
 | narrower | 0x02c uint32_t flagsTexture (4 B) | uint8_t @0x2c | 0x00402db6 (r) |
 | narrower | 0x02c uint32_t flagsTexture (4 B) | uint16_t @0x2c | 0x00559b91 (a) |

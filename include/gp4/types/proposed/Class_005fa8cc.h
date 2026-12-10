@@ -28,8 +28,8 @@
 #pragma pack(push, 1)
 // SIZE 0x1dc
 struct Class_005fa8cc : Class_005fa6b0 {
-    Member_005cd290 member_0e0;         // 0x0e0 confirmed: 0x005d45d0 (r) | embedded member, constructor 0x005cd290 (accepted) called with ecx = this + 0xe0
-    Member_005cd290 member_120;         // 0x120 confirmed: 0x005d45d0 (r) | embedded member, constructor 0x005cd290 (accepted) called with ecx = this + 0x120
+    Member_005cd290 member_0e0;         // 0x0e0 confirmed: 0x005d45d0 (a) | embedded member, constructor 0x005cd290 (accepted) called with ecx = this + 0xe0
+    Member_005cd290 member_120;         // 0x120 confirmed: 0x005d45d0 (a) | embedded member, constructor 0x005cd290 (accepted) called with ecx = this + 0x120
     uint8_t pad_160[0x10];
     int32_t field_170;                  // 0x170 confirmed: 0x005d4a10 (r)
     uint8_t pad_174[0x4];

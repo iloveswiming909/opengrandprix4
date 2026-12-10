@@ -14,7 +14,7 @@
  "files_with_mismatch": 9,
  "mismatches": {
   "multi-field": 2,
-  "narrower": 13
+  "narrower": 12
  },
  "header": "include/gp4/types/proposed/TrackSector.h"
 }

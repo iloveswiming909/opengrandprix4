@@ -24,6 +24,10 @@ tools/laptop_class_scan.py's JSON (build/types/classes/). This tool rewrites onl
   uses of its derived classes' tied methods below the base size, marked "via <derived class>"; only
   when the base size has its own evidence, the base constructor or destructor reaching that far.
   Without it, a field used by one derived class belongs in that derived class)
+  (array decay, owner answer 2026-12-10 (10.1): an array member used without an index, recorded by
+  laptop_field_usage.py as rw a with note `array decay`, is an address use of the member's start: it
+  confirms the member whatever the use's declared width, and gives no width. A `partial` member that
+  such a use reaches is re-derived)
   (an array member counts uses of any element at the element width; an embedded struct such as a
   base-class subobject counts any use at its start)
   provisional no accepted use or declaration (disassembly, specs/ or community source only)
@@ -117,12 +121,21 @@ HEADERS = {
     "Class_005fa05c.h": ("Class_005fa05c", ["V0x005fa05c", "V0x005f9e7c"]),
     # 0x005f9e9c and its fieldless derived class 0x005f9c2c (size 0x28 both; session 19)
     "Class_005f9e9c.h": ("Class_005f9e9c", ["V0x005f9e9c", "V0x005f9c2c"]),
+    # 0x005f0758 and its fieldless derived class 0x005f0818 (size 0x30 both, embedded; session 20)
+    "Class_005f0758.h": ("Class_005f0758", ["V0x005f0758", "V0x005f0818"]),
+    # derived classes of 0x005f0f38 with accepted uses of their own fields (session 20)
+    "Class_005f0e00.h": ("Class_005f0e00", ["V0x005f0e00"]),
+    "Class_005f0ed4.h": ("Class_005f0ed4", ["V0x005f0ed4"]),
+    "Class_005f0eec.h": ("Class_005f0eec", ["V0x005f0eec"]),
+    # 0x005f0f38, base of 13 derived classes (size 0x68; session 20); derived evidence below 0x68 (BASE_SIZE_OWN)
+    "Class_005f0f38.h": ("Class_005f0f38", ["V0x005f0f38", "V0x005f0cc4", "V0x005f0cdc", "V0x005f0db8", "V0x005f0e00", "V0x005f0e18", "V0x005f0e3c", "V0x005f0e54", "V0x005f0e6c", "V0x005f0ebc", "V0x005f0ed4", "V0x005f0eec", "V0x005f0f08", "V0x005f0f20"]),
 }
 # Base headers that take derived evidence (owner answer 2026-12-10 (3)): base size and its own evidence,
 # read from GP4.exe (the constructor's or destructor's farthest store). A derived use at or past the
 # size is not a base field. Bases missing here take no derived evidence.
 BASE_SIZE_OWN = {
     "Class_005fa6b0": (0xe0, "the base constructor 0x005ce0c0 (todo, disassembly) stores up to +0xdc..+0xdf"),
+    "Class_005f0f38": (0x68, "the base constructor 0x004d4800 (todo, disassembly) stores up to the byte at +0x66"),
     "Class_005fa374": (0x18, "the base constructor 0x005ce0c0 (accepted) zeroes up to +0x14..+0x17"
                        .replace("0x005ce0c0", "0x005cad60")),
 }
@@ -165,7 +178,8 @@ def evidence(names, limit=None, mark_via=False):
     class's own scan lacks them, marked in `via` with the derived class's name."""
     per = collections.defaultdict(lambda: {"use": collections.defaultdict(set), "decl": set(),
                                            "other": collections.defaultdict(set), "copy": set(),
-                                           "via": {}, "mvar": set(), "vidx": set()})
+                                           "via": {}, "mvar": set(), "vidx": set(),
+                                           "decay": set()})
     for k, n in enumerate(names):
         d = json.loads((CLS / f"{n}.json").read_text())
         via = (f"Class_{n[3:]}" if n.startswith("V0x") else n) if (k and mark_via) else None
@@ -185,6 +199,9 @@ def evidence(names, limit=None, mark_via=False):
                     ctype, rw, addr = parts
                     if k and mark_via and ((addr, ctype) in slot["use"] or (addr, ctype, rw) in slot["copy"]):
                         continue  # the class's own scan has it (an inherited slot)
+                    if rw.startswith("dec-"):  # owner answer 2026-12-10 (10.1): array decay, address use
+                        rw = rw[len("dec-"):]
+                        slot["decay"].add(addr)
                     if rw.startswith("var-"):  # member[expr]: a variable index over an array member
                         rw = rw[len("var-"):]
                         slot["vidx"].add((addr, ctype))
@@ -280,8 +297,9 @@ def rewrite(path: pathlib.Path, cls: str, names):
         note = rest.split(" | ", 1)[1] if " | " in rest else ""
         before[status] += 1
         new, evs = status, None
-        if status in ("partial", "provisional"):
-            pass
+        decayed = struct == cls and any(ev.get(int(off_s, 16), {}).get("decay", ()))
+        if status == "provisional" or (status == "partial" and not decayed):
+            pass  # a partial member is re-derived only when an array-decay use reaches its start (10.1)
         elif struct != cls:  # nested type: decided after the class members (chain rule)
             if struct in NESTED:
                 nested.append((i, struct, head, off_s, status, rest, note))
@@ -317,6 +335,8 @@ def rewrite(path: pathlib.Path, cls: str, names):
                 for (addr, ct), rws in e["use"].items():
                     # an embedded struct (base-class subobject, width unknown) takes any use at its start
                     ok = elem is None or size_of(ct) in ({elem, width} if arr else {width})
+                    # array decay at the member's start: an address use, no width evidence (10.1)
+                    ok = ok or (k == 0 and addr in e["decay"])
                     (use if ok else other)[addr] |= rws
                 decl |= {a for a, _ in e["decl"]}
             decl = sorted(decl)

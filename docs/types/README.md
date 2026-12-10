@@ -122,6 +122,9 @@ Regenerate (the commands used for the current headers; the first one rebuilds th
     python tools/laptop_rec300.py            # session 15: rec300 trace + evidence (~100 s)
     python tools/laptop_rec300.py --header   # Rec300_006380d8.h
     python tools/laptop_adoption.py Rec300_006380d8
+    for f in CarDynamicData TrackSector CGP4Shader class29 class31 R5 screen_objects audio_transfer audio_engine; do
+      python tools/laptop_adoption.py $f; done   # session 20: every class family
+    python tools/laptop_audit.py
     python tools/laptop_check_layout.py
 
 ## The car tie (session 10)
@@ -813,6 +816,74 @@ empty routine 0x005ae990, then calls a method of the object at +0x4. Slots 1-3 a
     header 280 -> 288, multi-file clusters without a type 37 -> 36.
   - The adoption families (`laptop_adoption.py`) still lack the headers of sessions 17-19 (0x005f0850, 0x005f0cec,
     0x005f0d3c, 0x005fa068, 0x005fa05c, 0x005f9e9c); the desktop's own check covers them at adoption.
+
+## Owner answers of 2026-12-10 (10) (session 20)
+
+- **(1) Array decay is an address use.** An array member used without an index, i.e. passed or assigned as a
+  pointer, counts as an `a` use of the member's start offset. It confirms the member exists there and gives no
+  width evidence (the declared type stands).
+  - `tools/laptop_field_usage.py`: a per-file struct member of array type, read with no subscript, is written with
+    rw `a` and note `array decay`. That is **63 rows in 42 files**.
+  - `tools/laptop_class_scan.py` records them as `dec-a`.
+  - `tools/laptop_class_status.py` accepts a decay use at a member's start whatever its declared width. A `partial`
+    member that such a use reaches is re-derived; any other `partial` is still kept.
+  - `tools/laptop_gen_gp4pp_type.py`: a decay row at a field's start confirms the field with no width. Elsewhere
+    it counts as another width.
+  - `tools/laptop_adoption.py`: no mismatch at a member's start; `narrower` inside a member.
+  - **Status changes:**
+    - `F1AudioDataTransfer::block_00c` partial -> **confirmed** (0x004cb830 passes `self->Sub0c`).
+    - All headers: confirmed 642 -> 643, partial 12 -> 11 (declared 20, probable 46 and provisional 128 are
+      unchanged).
+    - The evidence text of 11 class headers (Class_005fa138, the 29-slot base and its derived classes 0x005fa3e8,
+      0x005fa4d0 and 0x005fa62c, Class_005fa6b0, 0x005fa754, 0x005fa850, 0x005fa8cc, 0x005faa50 and 0x005faacc)
+      now says `(a)` instead of `(r)` for decay uses. Their statuses are unchanged: those uses already had the
+      member's width.
+    - TrackSector `posY`: 0x00431ffb's `uint8_t[1]` at +0x8 is now an address use, not a narrower conflict
+      (conflicts 38 -> 37 narrower; TrackSector adoption narrower 13 -> 12). CarDynamicData and Rec300 are
+      unchanged.
+- **(2) Adoption lists for the session 17-19 headers.** `tools/laptop_adoption.py` has three new families, named by
+  what they hold:
+  - `screen_objects`: Class_005f0850, GP4ScreenTextObject, GP4ScreenPosObject.
+  - `audio_transfer`: Class_005f0cec (covering F1AudioDataReceiver), Class_005f0d3c, F1AudioDataTransfer.
+  - `audio_engine`: Class_005fa05c (covering 0x005f9e7c), Class_005fa068, Class_005f9e9c (covering 0x005f9c2c).
+
+  Their lists are `docs/types/adoption-<family>.tsv`, with totals in section 4 of `audit.md`: 6, 21 and 19 files,
+  all member rows, with 0 mismatches and 0 offsets that fall in no field.
+
+  `class31` is now an explicit list (0x005fa6b0 and its 11 derived classes). Its old `Class_*` test had silently
+  included five of these headers, so it goes 101 -> 71 files.
+
+  **From now on, every new class header gets its adoption family in the session that writes it.** The tool exits
+  with an error while any header of `laptop_class_status.py` HEADERS belongs to no family.
+
+## Class families, session 20
+
+- **0x005f0758: `Class_005f0758.h`** (0x30; 5 confirmed, 2 provisional), plus the fieldless derived 0x005f0818
+  (`NEED_NONE`).
+  - A time value shown as text. Slot 0 stores a raw count at +0x2c, and slot 3 splits it into +0x10 / +0x0c /
+    +0x08 with the divisors 3,600,000, 60,000 and 6,000 as the code has them (the derived class also keeps the
+    rest at +0x04).
+  - Slot 2 formats the parts: "%02d:%02d" in the base, "%01d:%02d.%03d" or "-:--.---" in the derived class.
+  - Size 0x30: the two objects are embedded 0x30 apart in the owner built by 0x004798b0 (+0x130 and +0x160).
+    They are never allocated on their own, and there is no deleting destructor.
+  - No string names the class, so there are no name rows.
+  - Adoption family `time_values`: 4 files, 1 multi-field (the slot-1 copy loop).
+- **0x005f0f38** (14 vtables): one base and 13 derived classes on the same root chain as `Class_005f9e9c`
+  (root 0x005ac6b0 with id and value; a secondary base at +0xc through 0x005a7360).
+  - **`Class_005f0f38.h`** (0x68; 2 confirmed, 25 provisional). The constructor 0x004d4800 (todo) fills
+    +0x10..+0x66: a `SlotTable` at +0x54, a `VoiceSlotTable` at +0x5c, and a dword array at +0x60. The base's own
+    methods are todo or deferred, so its fields are provisional. The vtables at +0x0 and +0xc are confirmed through
+    derived destructors (`BASE_SIZE_OWN`: 0x68 from the constructor).
+  - **Derived headers**, for the three classes with an accepted use of their own fields:
+    - `Class_005f0e00.h` (0x98, allocation in 0x004d6cb0; 5 confirmed): five child slots built by sibling
+      constructors of this family (0x005f0e6c, 0x005f0f20 x4, 0x005f0db8, 0x005f0e3c).
+    - `Class_005f0ed4.h` (at least 0x90; 1 confirmed): one 0x005f9c2c object (`new(0x28)`) at +0x8c.
+    - `Class_005f0eec.h` (at least 0xa4; 2 confirmed): two 0x005f9c2c objects at +0x9c and +0xa0.
+  - The other ten derived classes have no accepted use of their own fields, so they get no header yet.
+  - No string names any of them, so there are no name rows. Adoption family `sound_objects`: 3 files, 0 mismatches.
+- Coverage 55 -> 61 covered; uncovered game families 33 -> 32 (0x005f0f38 still counts for its ten uncovered
+  tables). Layout check: 68 OK.
+- `laptop_adoption.py` gives array types their whole width now (see `audit.md`, session 20).
 
 ## Not done yet
 

@@ -1,0 +1,5 @@
+file	function	class	kind	offsets	fields	mismatches	declares_struct
+src/gp4/asm/0046/0046bbc0.cpp	0x0046bbc0	Class_005f0758	member	0x4:uint32_t[10]:w	rest_004 (4 B, confirmed)	0x4 multi-field (uint32_t[10] in rest_004, 4 B)	yes
+src/gp4/c/0046/0046bba0.cpp	0x0046bba0	Class_005f0758	member	0x0:uint32_t:w	vtable (4 B, confirmed)		yes
+src/gp4/c/0046/0046bbe0.cpp	0x0046bbe0	Class_005f0758	member	0x0:const uint32_t*:r; 0x2c:int32_t:w	vtable (4 B, confirmed); value (4 B, confirmed)		yes
+src/gp4/c/0046/0046bc80.cpp	0x0046bc80	Class_005f0758	member	0x8:int32_t:r; 0xc:int32_t:r	part_008 (4 B, confirmed); part_00c (4 B, confirmed)		yes

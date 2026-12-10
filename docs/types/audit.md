@@ -24,9 +24,9 @@ Files using each construct (occurrences in brackets), by region and track.
 ## 2. Per-file structs and ties
 
 1,771 per-file structs with declared fields, in 1,455 files. Tied to a
-proposed header: 280 by class, 67 by a traced base. Counted separately, not ties:
+proposed header: 294 by class, 67 by a traced base. Counted separately, not ties:
 27 match a header by layout only (possible adopters; owner ruling 2026-12-09 (2): layout-only
-ties stay out of the evidence). 1,397 match nothing. 347 scanned methods are vtable slots
+ties stay out of the evidence). 1,383 match nothing. 371 scanned methods are vtable slots
 shared with vtables outside their class family (generic stubs) and give no class tie.
 
 | header | tied structs (class / traced) | layout only (possible adopters) |
@@ -76,9 +76,12 @@ shared with vtables outside their class family (generic stubs) and give no class
 | CGP4VisorShader | 2 (2 / 0) | 0 |
 | CGP4WheelShader | 2 (2 / 0) | 0 |
 | CGP4WorldShader | 2 (2 / 0) | 0 |
+| V0x005f0758 | 2 (2 / 0) | 0 |
 | V0x005f0cec | 2 (2 / 0) | 0 |
 | V0x005f0d14 | 2 (2 / 0) | 0 |
 | V0x005f0d3c | 2 (2 / 0) | 0 |
+| V0x005f0ed4 | 2 (2 / 0) | 0 |
+| V0x005f0eec | 2 (2 / 0) | 0 |
 | VoiceSlotTable | 2 (2 / 0) | 0 |
 | V0x005fa05c | 2 (2 / 0) | 0 |
 | V0x005fa094 | 2 (2 / 0) | 0 |
@@ -86,12 +89,20 @@ shared with vtables outside their class family (generic stubs) and give no class
 | V0x005fa2f8 | 2 (2 / 0) | 0 |
 | V0x005fa754 | 2 (2 / 0) | 0 |
 | V0x005fa7d4 | 2 (2 / 0) | 0 |
+| V0x005f0818 | 1 (1 / 0) | 0 |
+| V0x005f0cc4 | 1 (1 / 0) | 0 |
+| V0x005f0cdc | 1 (1 / 0) | 0 |
+| V0x005f0db8 | 1 (1 / 0) | 0 |
+| V0x005f0e00 | 1 (1 / 0) | 0 |
+| V0x005f0e18 | 1 (1 / 0) | 0 |
+| V0x005f0f20 | 1 (1 / 0) | 0 |
+| V0x005f0f38 | 1 (1 / 0) | 0 |
 | V0x005f9e7c | 1 (1 / 0) | 0 |
 
 ## 3. Clusters
 
-1,437 clusters: 288 with a proposed header, 36 with no shared type yet
-and two or more files, 1,113 single-file structs with no match. Full list:
+1,438 clusters: 302 with a proposed header, 36 with no shared type yet
+and two or more files, 1,100 single-file structs with no match. Full list:
 `build/types/audit-clusters.tsv` (regenerated, not committed).
 
 ### Clusters a proposed header would replace
@@ -101,7 +112,7 @@ the header (the evidence). Possible adopters: structs in the cluster matching a 
 
 | files | tied files (by region) | structs | header | tie | possible adopters | regions | sample |
 |---|---|---|---|---|---|---|---|
-| 124 | 34 (R1:34) | 125 | CarDynamicData | traced:34 | CarDynamicData:10 | R1:84, R2:13, R3:5, R5:22 | 0x0040304d, 0x004035c3, 0x004037a9 |
+| 123 | 34 (R1:34) | 124 | CarDynamicData | traced:34 | CarDynamicData:10 | R1:84, R2:12, R3:5, R5:22 | 0x0040304d, 0x004035c3, 0x004037a9 |
 | 85 | 2 (R5:2) | 91 | V0x005fa5b8 | class:2 | - | R1:14, R2:13, R3:14, R5:44 | 0x00401f8e, 0x00402051, 0x00402081 |
 | 12 | 11 (R5:11) | 12 | CAAudioDriverDX8EAX | class:11 | - | R5:12 | 0x005adde0, 0x005ade50, 0x005adec0 |
 | 8 | 1 (R5:1) | 8 | SlotTable | class:1 | - | R5:8 | 0x005a7ab0, 0x005a7b60, 0x005a7bc0 |
@@ -149,8 +160,8 @@ a header still needs a traced or class-tied base for its fields to be confirmed 
 2026-12-09). Large clusters can chain through shared fields, so treat their file counts as upper bounds
 and the tied counts as the evidence.
 
-**CarDynamicData cluster**: 124 files (upper bound; session 6 reported 172, which included
-R5 files), of which **34** are tied by a traced base or class (R1:34); cluster regions: R1:84, R2:13, R3:5, R5:22.
+**CarDynamicData cluster**: 123 files (upper bound; session 6 reported 172, which included
+R5 files), of which **34** are tied by a traced base or class (R1:34); cluster regions: R1:84, R2:12, R3:5, R5:22.
 
 ## 4. Adoption lists (phase 6 work list)
 
@@ -163,13 +174,18 @@ both kinds has two rows, so the raw and member file counts can add up to more th
 
 | type | list | files (raw / member) | accesses (raw / member) | offsets | offsets with no header field | header fields used / named | files with a mismatch | mismatches |
 |---|---|---|---|---|---|---|---|---|
-| `CGP4Shader` | `adoption-CGP4Shader.tsv` | 35 (0 / 35) | 156 (0 / 156) | 138 | 0 | 138 / 173 | 1 | multi-field 1 |
+| `CGP4Shader` | `adoption-CGP4Shader.tsv` | 35 (0 / 35) | 156 (0 / 156) | 138 | 0 | 138 / 173 | 0 | none |
 | `CarDynamicData` | `adoption-CarDynamicData.tsv` | 375 (311 / 65) | 1633 (1213 / 420) | 297 | 0 | 269 / 324 | 99 | multi-field 3, narrower 148 |
-| `R5` | `adoption-R5.tsv` | 54 (2 / 52) | 121 (6 / 115) | 41 | 0 | 30 / 59 | 4 | multi-field 3, narrower 1 |
+| `R5` | `adoption-R5.tsv` | 54 (2 / 52) | 121 (6 / 115) | 41 | 0 | 30 / 59 | 3 | multi-field 2, narrower 1 |
 | `Rec300_006380d8` | `adoption-Rec300_006380d8.tsv` | 40 (23 / 17) | 170 (73 / 97) | 95 | 0 | 95 / 100 | 0 | none |
-| `TrackSector` | `adoption-TrackSector.tsv` | 35 (22 / 13) | 84 (50 / 34) | 39 | 0 | 39 / 88 | 9 | multi-field 2, narrower 13 |
+| `TrackSector` | `adoption-TrackSector.tsv` | 35 (22 / 13) | 84 (50 / 34) | 39 | 0 | 39 / 88 | 9 | multi-field 2, narrower 12 |
+| `audio_engine` | `adoption-audio_engine.tsv` | 19 (0 / 19) | 30 (0 / 30) | 13 | 0 | 13 / 19 | 0 | none |
+| `audio_transfer` | `adoption-audio_transfer.tsv` | 21 (0 / 21) | 29 (0 / 29) | 11 | 0 | 11 / 16 | 0 | none |
 | `class29` | `adoption-class29.tsv` | 47 (0 / 47) | 95 (0 / 95) | 40 | 0 | 40 / 69 | 0 | none |
-| `class31` | `adoption-class31.tsv` | 101 (21 / 80) | 293 (99 / 194) | 178 | 0 | 160 / 537 | 4 | multi-field 3, narrower 2 |
+| `class31` | `adoption-class31.tsv` | 71 (21 / 50) | 252 (99 / 153) | 159 | 0 | 141 / 511 | 3 | multi-field 1, narrower 2 |
+| `screen_objects` | `adoption-screen_objects.tsv` | 6 (0 / 6) | 7 (0 / 7) | 5 | 0 | 5 / 36 | 0 | none |
+| `sound_objects` | `adoption-sound_objects.tsv` | 3 (0 / 3) | 8 (0 / 8) | 8 | 0 | 8 / 135 | 0 | none |
+| `time_values` | `adoption-time_values.tsv` | 4 (0 / 4) | 6 (0 / 6) | 5 | 0 | 5 / 7 | 1 | multi-field 1 |
 
 Mismatch kinds: *narrower* (an interior or narrower read of a wider field, e.g. the high word of a
 16.16 value: adopt through the field, then shift or cast), *multi-field* (a wide access the owner ruled
@@ -232,3 +248,32 @@ Re-run of 2026-12-10 (session 16), owner answers 2026-12-10 (6). **Alias ties ar
 5 hand aliases; 0x0041c145 drops out (its pointer is re-read from `c.ebx` after `c` goes to seven
 `gp4::call_regs` calls). Rec300_006380d8: 38 -> 37 files (21 raw / 16 member), 166 -> 161 accesses, 95 -> 94
 offsets, 0 mismatches. Section 2: traced ties 67 -> 66, layout-only matches 27 -> 28.
+
+Re-run of 2026-12-10 (session 20), owner answers 2026-12-10 (10).
+- **(10.1) Array decay is an address use.** An array member used without an index (passed or assigned as a
+  pointer) is an `a` use of its start. It confirms the member and gives no width. TrackSector loses one narrower
+  row (0x00431ffb, `uint8_t[1]` at posY +0x8), so 13 -> 12. No other list changes its counts.
+- **(10.2) Three new class families**, named by what they hold:
+
+  | family | headers | files (raw / member) | accesses | offsets | mismatches |
+  |---|---|---|---|---|---|
+  | `screen_objects` | Class_005f0850, GP4ScreenTextObject, GP4ScreenPosObject | 6 (0 / 6) | 7 | 5 | none |
+  | `audio_transfer` | Class_005f0cec (with F1AudioDataReceiver), Class_005f0d3c, F1AudioDataTransfer | 21 (0 / 21) | 29 | 11 | none |
+  | `audio_engine` | Class_005fa05c (with 0x005f9e7c), Class_005fa068, Class_005f9e9c (with 0x005f9c2c) | 19 (0 / 19) | 30 | 13 | none |
+
+- **`class31` is now an explicit list** (base 0x005fa6b0 plus its 11 derived classes). Its old `Class_*` test had
+  also taken in Class_005f0850, Class_005f0cec, Class_005f0d3c, Class_005fa068 and Class_005fa05c since sessions
+  17-18. Those files now count under their own families, so class31 goes 101 -> 71 files and 293 -> 252
+  accesses.
+- `laptop_adoption.py` now refuses to run while any class header of `laptop_class_status.py` is in no family.
+- **New family `time_values`** (session 20, `Class_005f0758.h` with the fieldless derived 0x005f0818): 4 files
+  (0 / 4), 6 accesses, 5 offsets, 1 multi-field (slot 1 0x0046bbc0 copies ten dwords from +0x4 in a loop, a
+  variable index across `rest_004`..`words_014`). Class ties 280 -> 283, and clusters with a header 288 -> 291.
+- **New family `sound_objects`** (session 20): `Class_005f0f38.h`, the base of 13 derived classes, and the derived
+  headers `Class_005f0e00.h`, `Class_005f0ed4.h`, `Class_005f0eec.h`. 3 files (0 / 3), 8 accesses, 8 offsets,
+  0 mismatches. The base's only accepted method (the deleting destructor 0x004d4970) uses no field.
+- **Tool fix (array widths in the class lists).** `gen.ctype_size` has no width for array types, so a
+  variable-index use that covers exactly one array member was listed as multi-field. Widths now come from
+  `laptop_class_status.size_of`. Mismatches that go: CGP4Shader 1 -> 0 (0x0045eeb0 `unk_18`), class31 multi-field
+  3 -> 1 (0x005ce2f0 `field_d0`; 0x005d8700 `field_54`), R5 multi-field 3 -> 2 (0x005b7d80 `flags`). What stays is
+  a real overrun: 0x005d8700 writes `int32_t[8]` into the 16-byte `field_74`.

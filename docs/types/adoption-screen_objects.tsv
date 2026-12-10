@@ -1,0 +1,7 @@
+file	function	class	kind	offsets	fields	mismatches	declares_struct
+src/gp4/c/0047/0047dd60.cpp	0x0047dd60	Class_005f0850	member	0xb1:uint8_t:w; 0xb4:uint32_t:w	field_0b1 (1 B, confirmed); field_0b4 (4 B, confirmed)		yes
+src/gp4/c/0047/0047dd80.cpp	0x0047dd80	Class_005f0850	member	0xb0:uint8_t:w	field_0b0 (1 B, confirmed)		yes
+src/gp4/c/0047/0047dd90.cpp	0x0047dd90	Class_005f0850	member	0xb8:float:rw	field_0b8 (4 B, confirmed)		yes
+src/gp4/c/0047/0047ddb0.cpp	0x0047ddb0	Class_005f0850	member	0xb8:float:rw	field_0b8 (4 B, confirmed)		yes
+src/gp4/c/0047/0047ddd0.cpp	0x0047ddd0	Class_005f0850	member	0xbc:float:rw	field_0bc (4 B, confirmed)		yes
+src/gp4/c/0047/0047ddf0.cpp	0x0047ddf0	Class_005f0850	member	0xbc:float:rw	field_0bc (4 B, confirmed)		yes

@@ -1,20 +1,20 @@
 {
- "files": 101,
+ "files": 71,
  "files_without_struct": 17,
- "accesses": 293,
+ "accesses": 252,
  "files_raw": 21,
  "accesses_raw": 99,
- "files_member": 80,
- "accesses_member": 194,
- "offsets": 178,
+ "files_member": 50,
+ "accesses_member": 153,
+ "offsets": 159,
  "offsets_without_field": 0,
  "offsets_without_field_list": [],
- "header_fields_used": 160,
- "header_fields": 537,
- "files_with_mismatch": 4,
+ "header_fields_used": 141,
+ "header_fields": 511,
+ "files_with_mismatch": 3,
  "mismatches": {
-  "multi-field": 3,
+  "multi-field": 1,
   "narrower": 2
  },
- "header": "Class_005fa6b0.h, Class_005fa138.h, Class_005fa228.h, Class_005fa2f8.h, Class_005fa754.h, Class_005fa7d4.h, Class_005fa850.h, Class_005fa8cc.h, Class_005fa958.h, Class_005fa9d4.h, Class_005faa50.h, Class_005faacc.h, Class_005f0850.h, Class_005f0cec.h, Class_005f0d3c.h, Class_005fa068.h, Class_005fa05c.h"
+ "header": "Class_005fa6b0.h, Class_005fa138.h, Class_005fa228.h, Class_005fa2f8.h, Class_005fa754.h, Class_005fa7d4.h, Class_005fa850.h, Class_005fa8cc.h, Class_005fa958.h, Class_005fa9d4.h, Class_005faa50.h, Class_005faacc.h"
 }

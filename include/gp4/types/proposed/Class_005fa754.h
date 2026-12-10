@@ -25,7 +25,7 @@
 #pragma pack(push, 1)
 // SIZE 0x3c4
 struct Class_005fa754 : Class_005fa6b0 {
-    Member_005d92b0 member_0e0;         // 0x0e0 confirmed: 0x005d2240 (r) | embedded member, constructor 0x005d92b0 (todo) called with ecx = this + 0xe0
+    Member_005d92b0 member_0e0;         // 0x0e0 confirmed: 0x005d2240 (a) | embedded member, constructor 0x005d92b0 (todo) called with ecx = this + 0xe0
     uint8_t pad_19c[0x228];
 };
 #pragma pack(pop)

@@ -11,9 +11,9 @@
  "offsets_without_field_list": [],
  "header_fields_used": 30,
  "header_fields": 59,
- "files_with_mismatch": 4,
+ "files_with_mismatch": 3,
  "mismatches": {
-  "multi-field": 3,
+  "multi-field": 2,
   "narrower": 1
  },
  "header": "SlotTable.h, VoiceSlotTable.h, FontManager.h, ResourceCache.h, CAAudioDriverDX8EAX.h"

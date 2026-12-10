@@ -119,7 +119,7 @@ shared type from L1 would replace. This becomes the work list for the plan's pha
 not byte matching. Do not extend `docs/t3/` or `tools/t3/` for byte matching. `tools/t3/boundaries.py`
 and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
 
-## Remaining work (session 19, 2026-12-10)
+## Remaining work (session 20, 2026-12-10)
 
 **Scope (owner decision, 2026-12-10).** Phase 3's AGENTS.md rule 3 makes the desktop write shared types at
 accept time, and its `gp4-layout` agent and class-cluster order cover any family it works on. The laptop's
@@ -129,13 +129,13 @@ L4 are closed (L4 is only re-run as headers land).
 
 | Task | In scope | Left (end of session 19) | Where the list is |
 |---|---|---|---|
-| **L1 classes** | families with **5 or more tied files** | **3 families** (session 19 fixed the class scan and did 0x005f9e9c): 0x005f0758 (7 tied files), 0x005f0f38 (8 tied files, 14 vtables), 0x005f0548 (5, 4 large classes) | `docs/types/vtable-coverage.md` (195 split vtables, the desktop's split) |
+| **L1 classes** | families with **5 or more tied files** | **1 family** (session 20 did 0x005f0758 and 0x005f0f38: base plus the 3 derived classes with own evidence; the other 10 derived wait, open question): 0x005f0548 (5 tied files, 4 large classes) | `docs/types/vtable-coverage.md` (195 split vtables, the desktop's split) |
 | **L1 clusters** | clusters with **3 or more files**, except #1 (`Rec20`/`MenuItem`, ruled not one type) and #2 (class 0x005f9c08, deferred) | **10 clusters, 35 files**: #3-#7 (4 files each), #8-#12 (3 files each) | `docs/types/audit.md` section 3 |
 | **L1 GP4PP flag enums** | the bitmasks behind CarDynamicData and TrackSector flag fields (`CarPartsFlags`, `SegPitFlags`, ...) | not started | step C of the session prompts |
 | **L2 names** | the community tool lists | not started (class names come with each family) | `docs/names/` |
 | waiting on the desktop | 4 car bases (and CarDynamicData +0x0c8, +0x250) stay probable until 0x0043021c is ruled | open (REQUESTS.md) | `docs/types/README.md` |
 
-**Estimate: about 3 laptop sessions at ~150K tokens each** (session 19). The 3 remaining families take about 1 (0x005f0f38 with 14 vtables and 0x005f0548 with 4 large classes are the long ones), the 10 clusters about 1, and the flag enums plus the community name lists about 1.
+**Estimate: about 2.5 laptop sessions at ~150K tokens each** (session 20). 0x005f0548 takes about half a session, the 10 clusters about 1, and the flag enums plus the community name lists about 1. Every new class header gets its adoption family in the same session (owner answer 2026-12-10 (10.2)).
 
 ## Status (laptop, updated 2026-12-10, session 15)
 
@@ -282,6 +282,23 @@ L4 are closed (L4 is only re-run as headers land).
     covered, and uncovered game families from 34 to 33.
   - Re-adoption line: 11 new, 11 changed.
   - **Next:** 0x005f0758, 0x005f0f38, 0x005f0548; then the 10 clusters; then the flag enums and the community lists.
+
+- **Session 20** (`docs/laptop/SESSION-2026-12-10-10.md`, `checkpoint/laptop-types-20`):
+  - **Start:** hashes OK; the export is unchanged since 4266571; no new desktop answer.
+  - **A**, owner answers (10):
+    - (1) array decay is an `a` use: 63 rows; `F1AudioDataTransfer::block_00c` partial -> confirmed; TrackSector
+      loses one narrower conflict.
+    - (2) adoption families `screen_objects` (6 files), `audio_transfer` (21) and `audio_engine` (19). `class31` is an
+      explicit list (101 -> 71 files: it had silently included five newer headers). The tool refuses headers that
+      are in no family.
+  - **B:**
+    - Family 0x005f0758 (`Class_005f0758.h`, time value, 0x30; family `time_values`).
+    - Family 0x005f0f38: base `Class_005f0f38.h` (0x68) plus `Class_005f0e00.h`, `Class_005f0ed4.h` and
+      `Class_005f0eec.h` (family `sound_objects`).
+    - Adoption array-width fix (4 false multi-field rows).
+    - Coverage 55 -> 61 covered; confirmed 643 -> 658.
+  - Re-adoption line: 16 new, 18 changed.
+  - **Next:** 0x005f0548; then the 10 clusters; then the flag enums and the community lists.
 
 ## Reporting
 

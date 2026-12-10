@@ -64,7 +64,7 @@ struct Class_005fa6b0 {
     uint8_t field_9a;       // 0x09a provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
     uint8_t pad_9b[1];
     uint32_t field_9c[13];  // 0x09c provisional: zeroed by the constructor 0x005ce0c0 (`rep stosd`, 13 dwords; todo, disassembly)
-    void* field_d0[4];      // 0x0d0 confirmed: 0x005ce1a0 (r), 0x005ce2f0 (r) | four child objects: the destructor body releases and frees each (0x005d1dd0, 0x005d1dc0, 0x00446a60); slots 23, 27, 30 (0x005ce2f0, 0x005cee70, 0x005ceeb0) call into the set ones
+    void* field_d0[4];      // 0x0d0 confirmed: 0x005ce1a0 (a), 0x005ce2f0 (r) | four child objects: the destructor body releases and frees each (0x005d1dd0, 0x005d1dc0, 0x00446a60); slots 23, 27, 30 (0x005ce2f0, 0x005cee70, 0x005ceeb0) call into the set ones
 };
 #pragma pack(pop)
 
