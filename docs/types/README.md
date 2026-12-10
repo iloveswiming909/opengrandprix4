@@ -650,6 +650,27 @@ for 0x005f0850, 0x005f0884 and 0x005f08b4.
   0x005f0884 0xc4, 0x005f08b4 0xc8, 0x005f0f64 0x274 and 0x005f9e7c 0x10. No other row changed.
 - **Coverage:** 42 -> 45 covered, 66 -> 63 uncovered game vtables, 40 -> 39 uncovered game families.
 
+## The 0x005f0cec family (session 17)
+
+`Class_005f0cec.h`, size 0x14, **5 confirmed** (0 provisional). This is a forwarding wrapper: each method runs the
+empty routine 0x005ae990, then calls a method of the object at +0x4. Slots 1-3 also keep their argument at +0x8,
++0xc and +0x10. The constructor 0x004caaf0 and the destructor body 0x004cab40 are accepted.
+
+- **The derived 0x005f0d14 adds no field**, so it is covered as a `NEED_NONE` row (like the fieldless shaders). It is
+  allocated with 0x14 bytes (`push 0x14; push 0; call esi; mov edi, [HeapAlloc]; push eax; call edi` in 0x00509f00),
+  the base already reaches +0x10, and the derived methods touch only +0x0 and +0x4. Its constructor 0x004cac70 (todo)
+  creates the object at +0x4 (0x274 bytes, constructor 0x004d87e0, vtable 0x005f0f64 in family 0x005f0f4c), and its
+  destructor body 0x004cad20 (accepted) deletes it.
+- **Name: `F1AudioDataReceiver` (medium)** for 0x005f0d14. Its only creator 0x00509f00 stores it in 0x00b1d3d8 and
+  prints "ERROR - F1 Audio Data Receiver Class not created\n" (0x0066d6d8) when it is null. The base has no name.
+  The same creator then builds the "F1 Audio Data Transfer" object (0x17d8 bytes, constructor 0x004cb7d0, vtable
+  0x005f0d78, family 0x005f0d3c, the next family on the list) and passes it the receiver.
+- **`laptop_vtable_coverage.py`:** the GetProcessHeap/HeapAlloc shape also accepts calls through registers loaded from
+  the IAT, with a quiet instruction between the two calls. This gives 31 more vtable rows a size, all of them empty before (107 of the 196 now have one). Where a
+  header already proves a size, they agree (CGP4AdvancedCarShader 0x6c, CGP4CarShader 0x68, CGP4CarShadowShader 0x64,
+  the fieldless shaders 0x60).
+- **Coverage:** 45 -> 47 covered, 63 -> 61 uncovered game vtables, 39 -> 38 uncovered game families.
+
 ## Not done yet
 
 - GP4PP's flag types (`CarPartsFlags`, `SegPitFlags`, ...) are reduced to plain integers with the
