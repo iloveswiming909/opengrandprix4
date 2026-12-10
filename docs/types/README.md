@@ -1050,7 +1050,8 @@ Smit's work with contributions by Paulo Blanco.
     `CarPartsFlags` 0xff800001 (only from wide masks), `SegFlags51` 0xa8.
   - **`pitLaneState` (+0x9c) is not the value enum GP4PP gives** (`CarPitLaneState`, 0-4). No code compares it
     with a value or stores one. It is tested and set bit by bit: `test 0x2` 29 times, `test 0x10` 9 times, plus
-    0x1, 0x20 and 0x40. Its enum is kept as GP4PP has it, with every value provisional.
+    0x1, 0x20 and 0x40. Its enum is kept as GP4PP has it, with every value provisional. (Superseded by owner
+    answer (13.3), session 23: a bit enum, `CarPitLaneStateBits`.)
   - `CarPitSequence` (+0xe4): all 9 values are confirmed, and the code also stores a 10th value, 9.
   - Three fields have no mask at their width in the scanned code: `CarLCDRenderFlags8A`, `SegPitFlags` and
     `SegFlags70`. `SegPitFlags` is 32-bit, and byte accesses to it are not scanned. `CarFlags122`'s one named bit
@@ -1142,6 +1143,20 @@ Smit's work with contributions by Paulo Blanco.
     registers (`c.esi`, `saved.esi`, a local `esi`). Two examples are 0x004154d5 and 0x0042e783. The main
     trace counts those through the register name, as it always has. 0x0041cde4 is already excluded. (Open
     question 2 of session 23.)
+
+- **(3) `pitLaneState` gets a flags enum named by bit.** `GP4PPFlags.h` now has `CarPitLaneStateBits : uint8_t`,
+  with one confirmed enumerator for each bit tested in accepted code on the adoption list. `tools/laptop_gen_flags.py`
+  does this for any GP4PP value enum that the code never compares or stores, and `pitLaneState` is the only one.
+  - **The bits are `bit_01`, `bit_02`, `bit_04`, `bit_10`, `bit_20` and `bit_40`.** `bit_04` is new. The larger
+    adoption list of answer (2) brings in 0x00415ef6 and 0x004161fb, which test 0x4. The code still never compares
+    or stores a value.
+  - **GP4PP value names are provisional comments**, and only for values that are exactly one bit: 1
+    `PITSTATE_IN_PITLANE`, 2 `PITSTATE_ENTERING_PITS` and 4 `PITSTATE_UNKNOWN`. GP4PP's own comments swap 2 and 3:
+    `ENTERING_PITS` says "leaving pits" and `LEAVING_PITS` says "entering pits". Values 0 and 3 name no bit.
+  - **GP4PP's `CarPitLaneState` stays in `docs/types/flags.md`** as a reference table, not as the field's type.
+    `CarDynamicData.h`'s comment on +0x9c says so (`rulings.json` note).
+  - **Totals in `flags.md`:** 159 → 160 enumerators, and 99 → 108 confirmed. `pitLaneState` goes from 0/5 to 6/6,
+    and 3 more masks are confirmed through the larger adoption lists.
 
 ## Not done yet
 
