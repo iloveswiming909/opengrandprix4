@@ -88,6 +88,7 @@ class Tracer:
         self.md.detail = True
         self.cache = {}
         self.pres = {}
+        self.const_rewrites = []
         self.why = ""
         self.memo = {}  # (func, reg, kind) -> evidence str | None
         self.ret_memo = {}  # func -> evidence that it returns a car pointer in eax | None
@@ -145,11 +146,12 @@ class Tracer:
                 out.append(i)
         return out
 
-    def preserves(self, g, reg, depth=0):
+    def preserves(self, g, reg, depth=0, const=None):
         """True when function g leaves `reg` unchanged: it saves it in its prologue (push reg or
         pushal in the first 8 instructions), or its only writes are pops of a value it pushed and every direct
-        callee preserves it."""
-        key = (g, reg)
+        callee preserves it. Owner answer 2026-12-10 (9a): with `const`, a write `mov reg, const` (the identical
+        constant origin the register already holds) also counts as preserving it."""
+        key = (g, reg, const)
         if key in self.pres:
             return self.pres[key]
         if depth > 8 or g not in self.ext:
@@ -166,7 +168,7 @@ class Tracer:
                     continue
                 if i.mnemonic in ("call", "jmp") and o and o[0].type == x86.X86_OP_IMM \
                         and o[0].imm not in range(g, self.ext[g]):
-                    if not self.preserves(o[0].imm, reg, depth + 1):
+                    if not self.preserves(o[0].imm, reg, depth + 1, const):
                         ok = False
                         break
                 elif i.mnemonic == "call":
@@ -174,12 +176,56 @@ class Tracer:
                     break
                 elif i.mnemonic == "pop" and i.op_str == reg and pushed:
                     continue  # restores a value it saved
+                elif const is not None and i.mnemonic == "mov" and len(o) == 2 and o[0].type == x86.X86_OP_REG \
+                        and i.reg_name(o[0].reg) == reg and o[1].type == x86.X86_OP_IMM \
+                        and (o[1].imm & 0xFFFFFFFF) == const:
+                    continue  # rewrites the identical constant origin (9a)
                 elif o and o[0].type == x86.X86_OP_REG and i.reg_name(o[0].reg) == reg \
                         and i.mnemonic not in ("push", "cmp", "test"):
                     ok = False
                     break
         self.pres[key] = ok
         return ok
+
+    def rewrite_consts(self, g, reg, depth=0, seen=None):
+        """The immediates of every `mov reg, imm` in g and its direct callees (9a candidates)."""
+        seen = set() if seen is None else seen
+        if depth > 8 or g in seen or g not in self.ext:
+            return set()
+        seen.add(g)
+        out = set()
+        for i in self.insns(g):
+            o = i.operands
+            if i.mnemonic in ("call", "jmp") and o and o[0].type == x86.X86_OP_IMM \
+                    and o[0].imm not in range(g, self.ext[g]):
+                out |= self.rewrite_consts(o[0].imm, reg, depth + 1, seen)
+            elif i.mnemonic == "mov" and len(o) == 2 and o[0].type == x86.X86_OP_REG \
+                    and i.reg_name(o[0].reg) == reg and o[1].type == x86.X86_OP_IMM:
+                out.add(o[1].imm & 0xFFFFFFFF)
+        return out
+
+    _ORIGIN_IMM = re.compile(r"mov \w+, (0x[0-9a-f]+|\d+)(?: \([^()]*\))?$")
+
+    def across_call(self, callee, reg, trace):
+        """Trace `reg` across a direct call to `callee`. trace() gives the evidence for the value before
+        the call. Either the callee preserves `reg`, or (9a) its only writes are `mov reg, C` for one C and
+        the traced origin before the call is that same immediate C. Evidence or None."""
+        if self.preserves(callee, reg):
+            return trace()
+        cs = self.rewrite_consts(callee, reg)
+        if len(cs) != 1:
+            return None
+        c = next(iter(cs))
+        if not self.preserves(callee, reg, const=c):
+            return None
+        ev = trace()
+        if not ev or ev == self.LOOP or " | " in ev or "[" in ev:
+            return None  # one straight path only
+        m = self._ORIGIN_IMM.search(ev.split(" <- ")[-1].strip())
+        if not m or (int(m.group(1), 0) & 0xFFFFFFFF) != c:
+            return None
+        self.const_rewrites.append((callee, reg, c))
+        return f"{ev} [0x{callee:08x} rewrites {reg} = 0x{c:x} only, 9a]"
 
     def stop(self, ins_list, j):
         if not self.why and 0 <= j < len(ins_list):
@@ -292,11 +338,13 @@ class Tracer:
                 ev = self.returns_car(o[0].imm, depth + 1)
                 if ev:
                     return f"0x{ins.address:08x} call 0x{o[0].imm:08x} (car accessor: {ev})"
-            if reg in ("eax", "ecx", "edx") or not (o and o[0].type == x86.X86_OP_IMM) \
-                    or not self.preserves(o[0].imm, reg):
+            if reg in ("eax", "ecx", "edx") or not (o and o[0].type == x86.X86_OP_IMM):
                 self.stop(self.insns(g), q)
                 return None
-            return self.before(g, q, reg, kind, depth, visiting)
+            ev = self.across_call(o[0].imm, reg, lambda: self.before(g, q, reg, kind, depth, visiting))
+            if ev is None:
+                self.stop(self.insns(g), q)
+            return ev
         c = self.classify(ins, reg, kind)
         if c[0] == "pass":
             return self.before(g, q, reg, kind, depth, visiting)
@@ -420,11 +468,13 @@ class Tracer:
                     ev = self.returns_car(o[0].imm, depth + 1)
                     if ev:
                         return f"0x{ins.address:08x} call 0x{o[0].imm:08x} (car accessor: {ev})"
-                if reg in ("eax", "ecx", "edx") or not (o and o[0].type == x86.X86_OP_IMM) \
-                        or not self.preserves(o[0].imm, reg):
-                    return self.stop(ins_list, j)  # the callee may clobber it; no proof
-                j -= 1
-                continue
+                if reg in ("eax", "ecx", "edx") or not (o and o[0].type == x86.X86_OP_IMM):
+                    return self.stop(ins_list, j)
+                if self.preserves(o[0].imm, reg):
+                    j -= 1
+                    continue
+                ev = self.across_call(o[0].imm, reg, lambda j=j: self.reg_at(caller, j, reg, kind, depth, seen))
+                return ev if ev else self.stop(ins_list, j)  # the callee may clobber it; no proof
             c = self.classify(ins, reg, kind)
             if c[0] == "pass":
                 j -= 1

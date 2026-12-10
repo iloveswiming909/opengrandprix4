@@ -741,6 +741,26 @@ empty routine 0x005ae990, then calls a method of the object at +0x4. Slots 1-3 a
   session, followed by a full `laptop_class_status.py` re-run.
 - Coverage: 50 -> 53 covered vtables, 36 -> 34 uncovered game families.
 
+## Owner answers of 2026-12-10 (9) (session 19)
+
+- **(a) 0x0041c145 is restored.** A register now counts as preserved across a call if each callee either leaves it
+  unchanged or rewrites it only with the identical constant origin (for example `mov ebx, 0x6380d8`).
+  - `tools/laptop_trace_bases.py`: `preserves(g, reg, const=C)` also accepts `mov reg, C`.
+  - The walk across a call (`across_call`) uses it when every `mov reg, imm` in the callee and its callees has one
+    immediate C, and the traced origin before the call is that same immediate on one straight path. The evidence
+    then ends `[0x<callee> rewrites <reg> = 0x<C> only, 9a]`.
+  - `tools/laptop_rec300.py`'s alias proof accepts a Regs object passed to `gp4::call_regs(<addr>, c)` when every
+    assignment of `c.<reg>` is one constant C and every target preserves `<reg>` with `const=C`. It also accepts
+    the Regs object's own declaration (`gp4::Regs c = *r;`) before the first assignment of `c.<reg>`.
+  - **Rec300: 94/6 over 37 files -> 95/5 over 40 files** (traced 8 -> 10, alias 4 -> 5, global 25; 0 untied
+    rows, was 5). 0x0041c145's `records` is an alias again: it is re-read from `c.ebx`, kept across all seven
+    `call_regs`, with 0x0041c00c and 0x0041bd56 (through 0x0041bce9) only reloading 0x6380d8. Adoption: 40 files,
+    0 mismatches.
+  - **Other bases that gain a trace:** two, both Rec300 bases (`traced-rec300.tsv` 8 -> 10): 0x0041bbef `ebx` and
+    0x0041befb `ebx`, called from 0x0041c145 after `call 0x41bd56`. **No car or sector base gains one**: in
+    `traced-bases.tsv` the same two rows (named as car candidates) now walk past `call 0x41bd56` and stop at
+    `mov ebx, 0x6380d8`, which is not a car origin. Car 350 / sector 13 traced, unchanged.
+
 ## Not done yet
 
 - GP4PP's flag types (`CarPartsFlags`, `SegPitFlags`, ...) are reduced to plain integers with the

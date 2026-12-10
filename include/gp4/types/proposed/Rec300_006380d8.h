@@ -11,9 +11,9 @@
 //                are referred to directly; accepted loops run k = 0..3 (0x0041f805, 0x004190d7, 0x004200a7)
 // Ties (evidence rule of 2026-12-09):
 //   global  the base is GP4_ARRAY / a constant at 0x006380d8 (+ k*0x300), constant offsets (25 files)
-//   traced  a register base whose callers load `mov ebx, 0x6380d8` (docs/types/traced-rec300.tsv, 8 bases,
-//           8 files)
-//   alias   a per-file struct pointer that the function binds only to the array (4 files;
+//   traced  a register base whose callers load `mov ebx, 0x6380d8` (docs/types/traced-rec300.tsv, 10 bases,
+//           10 files)
+//   alias   a per-file struct pointer that the function binds only to the array (5 files;
 //           proved from the source by AliasProver in tools/laptop_rec300.py: every assignment is the
 //           array base plus a constant or bounded loop index, steps are whole elements, nothing else
 //           writes it; session 16, replacing session 15's hand list)
@@ -35,11 +35,11 @@
 // SIZE 0x300
 struct Rec300_006380d8 {
     uint32_t unk_000;         // 0x000 confirmed: 0x004168df (w, global), 0x004169c3 (r, traced) | also read as int32_t (1 use)
-    int32_t unk_004;          // 0x004 declared: 0x0041c145 (decl Unknown04)
+    int32_t unk_004;          // 0x004 confirmed: 0x0041c145 (r, alias)
     uint8_t pad_008[0xc];
     int32_t unk_014;          // 0x014 declared: 0x0041fbef (decl Unknown014), 0x0041fdd5 (decl Unknown014)
     int32_t unk_018;          // 0x018 confirmed: 0x00416981 (r, traced), 0x004169c3 (rw, traced), 0x004178e0 (r, alias) +1 | also read as uint32_t (1 use)
-    int32_t unk_01c;          // 0x01c confirmed: 0x004169c3 (rw, traced), 0x00416dec (r, global), 0x004178e0 (r, alias) +2 | also read as uint32_t (3 uses)
+    int32_t unk_01c;          // 0x01c confirmed: 0x004169c3 (rw, traced), 0x00416dec (r, global), 0x004178e0 (r, alias) +3 | also read as uint32_t (5 uses)
     int32_t unk_020;          // 0x020 confirmed: 0x004190d7 (r, alias)
     uint8_t pad_024[0x4];
     uint32_t unk_028;         // 0x028 confirmed: 0x004169c3 (w, traced), 0x00416dec (r, global), 0x004190d7 (r, alias) | also read as int32_t (1 use)
@@ -51,7 +51,7 @@ struct Rec300_006380d8 {
     int32_t unk_034;          // 0x034 confirmed: 0x0041724d (w, traced), 0x00419d1c (r, global), 0x0041b479 (r, global) | also read as uint32_t (2 uses)
     int32_t unk_038;          // 0x038 confirmed: 0x0041fdd5 (r, global)
     int32_t unk_03c;          // 0x03c confirmed: 0x0041724d (w, traced), 0x00419666 (r, global), 0x00419b84 (r, global) +1 | also read as uint32_t (4 uses)
-    int32_t unk_040;          // 0x040 confirmed: 0x00416981 (r, traced), 0x004169c3 (r, traced), 0x00416dec (r, global) +4 | also read as uint32_t (4 uses)
+    int32_t unk_040;          // 0x040 confirmed: 0x00416981 (r, traced), 0x004169c3 (r, traced), 0x00416dec (r, global) +5 | also read as uint32_t (6 uses)
     uint8_t pad_044[0x4];
     int32_t unk_048;          // 0x048 confirmed: 0x0041c31e (r, global)
     uint32_t unk_04c;         // 0x04c confirmed: 0x004121c7 (w, global), 0x0041ccd0 (r, global), 0x0041e156 (r, traced) +1 | also read as int32_t (3 uses)
@@ -138,10 +138,10 @@ struct Rec300_006380d8 {
     int32_t unk_24c;          // 0x24c confirmed: 0x0041f1de (w, global), 0x0041f28d (r, global), 0x0041f2f1 (r, global)
     int32_t unk_250;          // 0x250 confirmed: 0x0041f1de (rw, global)
     int32_t unk_254;          // 0x254 confirmed: 0x0041f1de (w, global), 0x0041f28d (r, global), 0x0041f2f1 (r, global)
-    int32_t unk_258;          // 0x258 confirmed: 0x0041c31e (rw, global)
-    int32_t unk_25c;          // 0x25c confirmed: 0x0041bc3a (r, traced)
-    int32_t unk_260;          // 0x260 confirmed: 0x0041c31e (r, global)
-    uint32_t unk_264;         // 0x264 confirmed: 0x00416b58 (w, global)
+    int32_t unk_258;          // 0x258 confirmed: 0x0041c145 (w, alias), 0x0041c31e (rw, global)
+    int32_t unk_25c;          // 0x25c confirmed: 0x0041bbef (r, traced), 0x0041bc3a (r, traced), 0x0041befb (r, traced) +1 | also read as uint32_t (4 uses)
+    int32_t unk_260;          // 0x260 confirmed: 0x0041c145 (w, alias), 0x0041c31e (r, global)
+    uint32_t unk_264;         // 0x264 confirmed: 0x00416b58 (w, global), 0x0041c145 (r, alias) | also read as int32_t (1 use)
     uint8_t unk_268;          // 0x268 confirmed: 0x0041c31e (w, global)
     uint8_t pad_269[0x3];
     uint32_t unk_26c;         // 0x26c confirmed: 0x0041724d (w, traced), 0x0041b479 (r, global) | also read as int32_t (1 use)
