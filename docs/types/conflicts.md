@@ -17,7 +17,7 @@ Generated sections are rewritten by tools/laptop_gen_gp4pp_type.py; hand-written
 - **CarDynamicData 0x070 currentLap stays uint8_t.** 0x00516792 does `mov esi,[0x679d30]; mov
   eax,[esi+0x70]; mov [0xa69880],eax` (then +0x28 into 0x00a6987c). That is a 4-byte snapshot of
   currentLap, flags_0x71, currentGear and teamIndex. Every other access to 0x70..0x73 is per byte.
-  The row stays in the generated table below as the only known straddle at 0x70.
+  The row stays in the generated table below, now as kind `multi-field` (straddle rule, 2026-12-10).
 - **TrackSector pitFlags** is uint16_t at 0x48 plus `pad_04a[0x2]` ("GP4PP: 4 bytes, SegPitFlags").
   It stays partial: the only word access (0x00559c37) is through a `multi|` base (the sector
   pointer 0x00866ef8 or the one before it), which is not counted.
@@ -32,43 +32,52 @@ Generated sections are rewritten by tools/laptop_gen_gp4pp_type.py; hand-written
   0x0043e26c's base is untraced; the byte accesses (0x00405e6e, 0x00405efa, ...) are now narrower reads.
 - **0x258, 0x29c** (2026-12-09): no status by ruling; they stay probable on the evidence.
 
+## Settled by the owner (2026-12-10): the straddle rule
+
+**Rule.** Widen a field when the narrower layout is only a GP4PP placeholder, or when no other
+accepted code uses those offsets at the narrower width. When accepted code does use the narrower
+fields, the wide access is a **multi-field access**: it is noted in the field comment and listed
+below as kind `multi-field`, and the layout does not change. A widened field whose every write
+stores the same constant is marked "initialiser". Applied through `rulings.json` (`retype`,
+`multi_field`).
+
+Every straddle in the tables before this session (CarDynamicData 12 rows, TrackSector 3):
+
+| type | offset | access | functions | narrower users of the covered bytes | result |
+|---|---|---|---|---|---|
+| CarDynamicData | 0x1a8 | uint32_t | 0x00420c87 (rw), 0x00420d3f (rw) | none | widened to uint32_t |
+| CarDynamicData | 0x1f8 | uint32_t | 0x00428fd3 (w, stores 0) | none | widened to uint32_t, initialiser |
+| CarDynamicData | 0x248 | int16_t | 0x00428bea (rw) | none | widened to int16_t |
+| CarDynamicData | 0x2a4 | uint32_t | 0x004350f1 (rw) | none | widened to uint32_t (owner) |
+| CarDynamicData | 0x2bc, 0x2c0, 0x2c4, 0x2c8 | int32_t | 0x0041062a (w; computed values or 0, not one constant) | none | widened to int32_t (owner) |
+| CarDynamicData | 0x070 | uint32_t | 0x00516792 (r) | 0x70..0x73 as bytes: 12 + 39 + 13 + 6 functions | multi-field (ruled 2026-12-08) |
+| CarDynamicData | 0x11c | uint32_t | 0x00425bed (r) | +0x11c as a word: 8 functions | multi-field (owner) |
+| CarDynamicData | 0x11e | uint32_t | 0x00425bed (r) | +0x11e as a word: 8; gear_0x121 as a byte: 2 | multi-field (owner) |
+| CarDynamicData | 0x000 | uint8_t[0x62] | 0x0043190d | - | **not a straddle**: `car->Unknown00[0xe5]` is a byte read at +0xe5 through a padding array. `tools/laptop_field_usage.py` now resolves a constant index into a per-file array member to the element's offset and type |
+| TrackSector | 0x15c | uint16_t | 0x00440474 (rw) | none | widened to uint16_t |
+| TrackSector | 0x000 | uint32_t | 0x00431ffb (r) | angleZ: 13; angleXChase: 5 | multi-field |
+| TrackSector | 0x004 | uint32_t | 0x00431ffb (r) | posX: 4; posZ: 1 | multi-field |
+
+Counts: **9 fields widened** (CarDynamicData 8, TrackSector 1), **5 multi-field accesses** kept
+(CarDynamicData 3, TrackSector 2), **1 misread** removed (CarDynamicData 0x000), **0 left open**.
+
 ## Still open
 
-- **Narrower reads** (the generated tables): 300 CarDynamicData and 38 TrackSector accesses read
-  part of a GP4PP field (the high word of a 16.16 value, or the low byte of flags). These are not
-  conflicts in layout, so the fields keep the GP4PP width.
-- **R1 role-named bases (session 10)** are evidence now, but only when traced to a car
-  (`docs/types/README.md`, "The car tie"). That brought 10 new straddles, all through traced bases:
-  - **0x0041062a** writes int32 at 0x2bc, 0x2c0, 0x2c4 and 0x2c8, where GP4PP has bytes. These may
-    be four dwords GP4PP split into placeholders.
-  - **0x00425bed** reads uint32 at both 0x11c and 0x11e, two overlapping reads two bytes apart. That
-    suggests a 16.16 value read at two alignments, or a packed pair; it needs a look at the bytes.
-  - **0x004350f1** does a read-modify-write of uint32 at 0x2a4, where GP4PP has a byte. Same
-    question as 0x1a8.
-
-  None of these was widened. The widths need an owner ruling, as in 2026-12-08's straddle list.
-- **Narrower reads** rose to 417 with the new bases. Most are byte or word reads of flags and 16.16
-  values, which do not conflict in layout.
+- **Narrower reads** (the generated tables): 425 CarDynamicData and 38 TrackSector accesses read
+  part of a GP4PP field (the high word of a 16.16 value, the low byte of flags, or one element of a
+  per-wheel `WheelsD`). These are not conflicts in layout, so the fields keep the GP4PP width.
+- No straddle is left in either table.
 
 <!-- BEGIN CarDynamicData (generated) -->
 ## CarDynamicData: accepted code vs GP4PP widths
 
-438 accesses: narrower 417, straddle 21; 0 accesses beyond 0x41c on the same bases (other objects or a larger record).
+428 accesses: multi-field 3, narrower 425; 0 accesses beyond 0x41c on the same bases (other objects or a larger record).
 
 | kind | GP4PP field | accepted access | functions |
 |---|---|---|---|
-| straddle | 0x000 int32_t posX (4 B) | uint8_t[0x62] @0x0 | 0x0043190d (r) |
-| straddle | 0x070 uint8_t currentLap (1 B) | uint32_t @0x70 | 0x00516792 (r) |
-| straddle | 0x11c uint16_t field_0x11C (2 B) | uint32_t @0x11c | 0x00425bed (r) |
-| straddle | 0x11e uint16_t field_0x11E (2 B) | uint32_t @0x11e | 0x00425bed (r) |
-| straddle | 0x1a8 uint8_t field_0x1A8 (1 B) | uint32_t @0x1a8 | 0x00420c87 (rw), 0x00420d3f (rw) |
-| straddle | 0x1f8 uint8_t field_0x1F8 (1 B) | uint32_t @0x1f8 | 0x00428fd3 (w) |
-| straddle | 0x248 uint8_t field_0x248 (1 B) | int16_t @0x248 | 0x00428bea (rw) |
-| straddle | 0x2a4 uint8_t field_0x2A4 (1 B) | uint32_t @0x2a4 | 0x004350f1 (rw) |
-| straddle | 0x2bc uint8_t field_0x2BC (1 B) | int32_t @0x2bc | 0x0041062a (w) |
-| straddle | 0x2c0 uint8_t field_0x2C0 (1 B) | int32_t @0x2c0 | 0x0041062a (w) |
-| straddle | 0x2c4 uint8_t field_0x2C4 (1 B) | int32_t @0x2c4 | 0x0041062a (w) |
-| straddle | 0x2c8 uint8_t field_0x2C8 (1 B) | int32_t @0x2c8 | 0x0041062a (w) |
+| multi-field | 0x070 uint8_t currentLap (1 B) | uint32_t @0x70 | 0x00516792 (r) |
+| multi-field | 0x11c uint16_t field_0x11C (2 B) | uint32_t @0x11c | 0x00425bed (r) |
+| multi-field | 0x11e uint16_t field_0x11E (2 B) | uint32_t @0x11e | 0x00425bed (r) |
 | narrower | 0x000 int32_t posX (4 B) | uint16_t @0x0 | 0x0052566e (r) |
 | narrower | 0x004 int32_t posY (4 B) | int16_t @0x6 | 0x0052659d (r) |
 | narrower | 0x00c int32_t angleZ (4 B) | uint16_t @0xe | 0x00402db6 (r), 0x004094e3 (w), 0x0040f6d0 (rw), 0x00413d49 (r) +24 |
@@ -108,14 +117,18 @@ Generated sections are rewritten by tools/laptop_gen_gp4pp_type.py; hand-written
 | narrower | 0x2ec WheelsD tyreLoad_0x2EC (16 B) | int32_t @0x2f0 | 0x0041062a (w) |
 | narrower | 0x2ec WheelsD tyreLoad_0x2EC (16 B) | int32_t @0x2f4 | 0x0041062a (w), 0x00419220 (r) |
 | narrower | 0x2ec WheelsD tyreLoad_0x2EC (16 B) | int32_t @0x2f8 | 0x0041062a (w), 0x00419220 (r) |
-| narrower | 0x2fc WheelsD actualRideHeight (16 B) | int32_t @0x2fc | 0x0040fdfb (r) |
-| narrower | 0x2fc WheelsD actualRideHeight (16 B) | int32_t @0x300 | 0x0040fdfb (r) |
-| narrower | 0x2fc WheelsD actualRideHeight (16 B) | int32_t @0x304 | 0x0040fdfb (r) |
-| narrower | 0x2fc WheelsD actualRideHeight (16 B) | int32_t @0x308 | 0x0040fdfb (r) |
+| narrower | 0x2fc WheelsD actualRideHeight (16 B) | int32_t @0x2fc | 0x0040fdfb (r), 0x0041f805 (r) |
+| narrower | 0x2fc WheelsD actualRideHeight (16 B) | int32_t @0x300 | 0x0040fdfb (r), 0x0041f805 (r) |
+| narrower | 0x2fc WheelsD actualRideHeight (16 B) | int32_t @0x304 | 0x0040fdfb (r), 0x0041f805 (r) |
+| narrower | 0x2fc WheelsD actualRideHeight (16 B) | int32_t @0x308 | 0x0040fdfb (r), 0x0041f805 (r) |
 | narrower | 0x2fc WheelsD actualRideHeight (16 B) | uint32_t @0x2fc | 0x0041f489 (rw) |
 | narrower | 0x2fc WheelsD actualRideHeight (16 B) | uint32_t @0x300 | 0x0041f489 (rw) |
 | narrower | 0x2fc WheelsD actualRideHeight (16 B) | uint32_t @0x304 | 0x0041f489 (rw) |
 | narrower | 0x2fc WheelsD actualRideHeight (16 B) | uint32_t @0x308 | 0x0041f489 (rw) |
+| narrower | 0x37c WheelsD field_0x37C (16 B) | int32_t @0x37c | 0x0041f805 (r) |
+| narrower | 0x37c WheelsD field_0x37C (16 B) | int32_t @0x380 | 0x0041f805 (r) |
+| narrower | 0x37c WheelsD field_0x37C (16 B) | int32_t @0x384 | 0x0041f805 (r) |
+| narrower | 0x37c WheelsD field_0x37C (16 B) | int32_t @0x388 | 0x0041f805 (r) |
 | narrower | 0x38c WheelsD field_0x38C (16 B) | uint32_t @0x390 | 0x0041f489 (r) |
 | narrower | 0x38c WheelsD field_0x38C (16 B) | uint32_t @0x38c | 0x0041f489 (r) |
 | narrower | 0x38c WheelsD field_0x38C (16 B) | uint32_t @0x398 | 0x0041f489 (r) |
@@ -125,13 +138,12 @@ Generated sections are rewritten by tools/laptop_gen_gp4pp_type.py; hand-written
 <!-- BEGIN TrackSector (generated) -->
 ## TrackSector: accepted code vs GP4PP widths
 
-43 accesses: narrower 38, straddle 5; 4 accesses beyond 0x160 on the same bases (other objects or a larger record).
+41 accesses: multi-field 3, narrower 38; 4 accesses beyond 0x160 on the same bases (other objects or a larger record).
 
 | kind | GP4PP field | accepted access | functions |
 |---|---|---|---|
-| straddle | 0x000 uint16_t angleZ (2 B) | uint32_t @0x0 | 0x00431ffb (r) |
-| straddle | 0x004 uint16_t posX (2 B) | uint32_t @0x4 | 0x00431ffb (r) |
-| straddle | 0x15c uint8_t field_0x15C (1 B) | uint16_t @0x15c | 0x00440474 (rw) |
+| multi-field | 0x000 uint16_t angleZ (2 B) | uint32_t @0x0 | 0x00431ffb (r) |
+| multi-field | 0x004 uint16_t posX (2 B) | uint32_t @0x4 | 0x00431ffb (r) |
 | narrower | 0x008 uint16_t posY (2 B) | uint8_t[1] @0x8 | 0x00431ffb (r) |
 | narrower | 0x01a uint16_t nr (2 B) | uint8_t @0x1b | 0x0043552d (r) |
 | narrower | 0x02c uint32_t flagsTexture (4 B) | uint8_t @0x2c | 0x00402db6 (r) |

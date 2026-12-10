@@ -23,7 +23,7 @@ struct TrackSector;
 #pragma pack(push, 1)
 // SIZE 0x41c  (array stride: 0x00408359 and 0x00445267 step the 0x0066fef0 array by 0x41c)
 struct CarDynamicData {
-    int32_t posX;  // 0x000 confirmed: 0x004044f2 (w), 0x00405cf8 (r), 0x00412d5d (rw) +14 | also as uint16_t@+0x0, uint8_t[0x62]@+0x0: 0x0043190d (r), 0x0052566e (r) | GP4PP; per-file Unknown_00402db6_Car.Unknown00 in 92 file(s)
+    int32_t posX;  // 0x000 confirmed: 0x004044f2 (w), 0x00405cf8 (r), 0x00412d5d (rw) +14 | also as uint16_t@+0x0: 0x0052566e (r) | GP4PP; per-file Unknown_00402db6_Car.Unknown00 in 92 file(s)
     int32_t posY;  // 0x004 confirmed: 0x004044f2 (w), 0x00405cf8 (r), 0x00412d5d (rw) +14 | also as int16_t@+0x2: 0x0052659d (r) | GP4PP; per-file Unknown_00424a21_Car.Unknown04 in 4 file(s)
     int32_t posZ;  // 0x008 confirmed: 0x004094e3 (w), 0x00418afe (r), 0x00418d9a (r) +2 | GP4PP; per-file Unknown_00424a21_Car.Unknown08 in 4 file(s)
     int32_t angleZ;  // 0x00c confirmed: 0x004198c7 (w), 0x0041cde4 (r), 0x00424eea (r) +2 | also as int16_t@+0x2, uint16_t@+0x2: 0x00402db6 (r), 0x004094e3 (w), 0x0040f6d0 (rw) +30 | GP4PP; per-file Unknown_00424a21_Car.Unknown0C in 2 file(s)
@@ -60,7 +60,7 @@ struct CarDynamicData {
     uint8_t clutchRaw;  // 0x06d confirmed: 0x0040f9e6 (w), 0x00414f79 (r), 0x00414f8c (r) +1 | GP4PP; per-file Unknown_Car.Value6d in 1 file(s)
     uint8_t throttleRaw;  // 0x06e confirmed: 0x0040f9e6 (w), 0x00414f8c (r) | GP4PP; per-file Unknown_Car.Unknown6e in 1 file(s)
     uint8_t digitalControl;  // 0x06f confirmed: 0x00408c3e (w), 0x0040f9e6 (w), 0x0041416e (rrw) +15 | GP4PP; GP4PP type CarDigitalControlFlags; per-file Unknown_00408c3e_Car.Unknown6F in 6 file(s)
-    uint8_t currentLap;  // 0x070 confirmed: 0x00408ab4 (r), 0x004097fd (w), 0x004098fd (w) +9 | also as uint32_t@+0x0: 0x00516792 (r) | GP4PP; 0x00516792 reads 0x70..0x73 as one dword: a 4-byte snapshot of currentLap, flags_0x71, currentGear and teamIndex into 0x00a69880 (with timeLast into 0x00a6987c); every other access is per byte, so it stays uint8_t (owner ruling 2026-12-08); per-file Unknown_00408c3e_Car.Unknown70 in 12 file(s)
+    uint8_t currentLap;  // 0x070 confirmed: 0x00408ab4 (r), 0x004097fd (w), 0x004098fd (w) +9 | also as uint32_t@+0x0: 0x00516792 (r) | GP4PP; multi-field access (owner ruling 2026-12-08): 0x00516792 reads 0x70..0x73 as one dword, a 4-byte snapshot of currentLap, flags_0x71, currentGear and teamIndex into 0x00a69880 (with timeLast into 0x00a6987c); every other access is per byte, so it stays uint8_t; per-file Unknown_00408c3e_Car.Unknown70 in 12 file(s)
     uint8_t flags_0x71;  // 0x071 confirmed: 0x004035c3 (r), 0x004036ca (rw), 0x00405f9e (r) +31 | GP4PP; GP4PP type CarFlags71; per-file Unknown_004035c3_Car.Unknown71 in 19 file(s)
     uint8_t currentGear;  // 0x072 confirmed: 0x004097fd (w), 0x004098fd (w), 0x0041416e (w) +9 | GP4PP; per-file Unknown_004035c3_Car.Unknown72 in 18 file(s)
     uint8_t teamIndex;  // 0x073 confirmed: 0x00409b38 (r), 0x0041034e (r), 0x00433d8d (r) +3 | GP4PP; per-file Unknown_00415d1c_Car.Unknown73 in 5 file(s)
@@ -156,8 +156,8 @@ struct CarDynamicData {
     uint32_t pCar_0x110;  // 0x110 confirmed: 0x0040b186 (rrw), 0x004257c9 (r) | GP4PP; per-file Unknown_00430449_Car.Unknown110 in 1 file(s)
     uint32_t pCar_0x114;  // 0x114 confirmed: 0x00408659 (w), 0x0040b186 (rrw), 0x0042a1ff (w) +4 | GP4PP; per-file Unknown_00430339_Car.Unknown114 in 3 file(s)
     uint32_t pCar_0x118;  // 0x118 confirmed: 0x0040b186 (rrw), 0x0042a1ff (w), 0x0042e322 (r) +2 | GP4PP; per-file Unknown_00430339_Car.Unknown118 in 2 file(s)
-    uint16_t unk_11c;  // 0x11c confirmed: 0x00405e6e (rw), 0x00405efa (rw), 0x004094e3 (rw) +3 | also as uint32_t@+0x0: 0x00425bed (r) | GP4PP placeholder; per-file Unknown_00405efa_Car.Word11C in 2 file(s)
-    uint16_t unk_11e;  // 0x11e confirmed: 0x00405e6e (w), 0x00405efa (w), 0x004094e3 (w) +3 | also as uint32_t@+0x0: 0x00425bed (r) | GP4PP placeholder; per-file Unknown_00405efa_Car.Word11E in 2 file(s)
+    uint16_t unk_11c;  // 0x11c confirmed: 0x00405e6e (rw), 0x00405efa (rw), 0x004094e3 (rw) +3 | also as uint32_t@+0x0: 0x00425bed (r) | GP4PP placeholder; multi-field access (straddle rule, owner answer 2026-12-10): 0x00425bed reads uint32_t at +0x11c (with +0x11e: low_extent = -([+0x11c] + 0x100)); 8 functions use +0x11c as a word, so it stays uint16_t; per-file Unknown_00405efa_Car.Word11C in 2 file(s)
+    uint16_t unk_11e;  // 0x11e confirmed: 0x00405e6e (w), 0x00405efa (w), 0x004094e3 (w) +3 | also as uint32_t@+0x0: 0x00425bed (r) | GP4PP placeholder; multi-field access (straddle rule, owner answer 2026-12-10): 0x00425bed reads uint32_t at +0x11e, covering +0x11e..+0x121 (high_extent = [+0x11e] + 0x100); 8 functions use +0x11e as a word and 2 use gear_0x121 as a byte, so it stays uint16_t; per-file Unknown_00405efa_Car.Word11E in 2 file(s)
     uint8_t pad_120[0x1];  // unknown
     uint8_t gear_0x121;  // 0x121 confirmed: 0x00416487 (w) | GP4PP; per-file Unknown_00416487_Car.Gear121 in 1 file(s)
     uint8_t flags_0x122;  // 0x122 confirmed: 0x00408141 (r), 0x00427760 (r), 0x00427cd1 (r) +3 | GP4PP; GP4PP type CarFlags122; per-file Unknown_00427cd1_Car.Flags122 in 3 file(s)
@@ -213,8 +213,7 @@ struct CarDynamicData {
     uint32_t fuel;  // 0x19c confirmed: 0x00408790 (w), 0x004261cc (r), 0x00426216 (r) +2 | GP4PP
     uint32_t unk_1a0;  // 0x1a0 confirmed: 0x0040312c (r), 0x004035c3 (r), 0x004036ca (w) +15 | GP4PP placeholder; per-file Unknown_004035c3_Car.Unknown1A0 in 5 file(s)
     uint32_t unk_1a4;  // 0x1a4 confirmed: 0x004035f7 (r), 0x00428efb (w), 0x00428fd3 (w) | GP4PP placeholder; per-file Unknown_004035c3_Car.Unknown1A4 in 4 file(s)
-    uint8_t unk_1a8;  // 0x1a8 partial: also as uint32_t@+0x0: 0x00420c87 (rw), 0x00420d3f (rw) | GP4PP placeholder; per-file Unknown_0042aa47_Car.Unknown1A8 in 4 file(s)
-    uint8_t pad_1a9[0x3];  // unknown
+    uint32_t unk_1a8;  // 0x1a8 confirmed: 0x00420d3f (rw) | GP4PP placeholder; widened (straddle rule, owner answer 2026-12-10): 0x00420c87 and 0x00420d3f read-modify-write it as one packed four-byte impulse; no accepted code uses 0x1a8..0x1ab as bytes; GP4PP splits it as field_0x1A8..0x1AB (uint8_t); per-file Unknown_0042aa47_Car.Unknown1A8 in 4 file(s)
     uint16_t unk_1ac;  // 0x1ac confirmed: 0x0042595c (r), 0x00425b71 (r), 0x0043d194 (w) +1 | GP4PP placeholder; per-file Unknown_00420c87_Car.Unknown1AC in 2 file(s)
     uint16_t unk_1ae;  // 0x1ae confirmed: 0x0041ae14 (rw), 0x0041b950 (r) | GP4PP placeholder
     uint8_t pad_1b0[0x4];  // unknown
@@ -248,8 +247,7 @@ struct CarDynamicData {
     uint8_t flags1F5;  // 0x1f5 confirmed: 0x00425b71 (rw) | GP4PP
     uint8_t unk_1f6;  // 0x1f6 confirmed: 0x004142bb (w), 0x0041464c (w) | GP4PP placeholder; per-file Unknown_004142bb_Car.Unknown1F6 in 1 file(s)
     uint8_t flags1F7;  // 0x1f7 confirmed: 0x00438007 (w) | GP4PP; per-file Unknown_004142bb_Car.Unknown1F7 in 1 file(s)
-    uint8_t unk_1f8;  // 0x1f8 partial: also as uint32_t@+0x0: 0x00428fd3 (w) | GP4PP placeholder; per-file Unknown_00428fd3_Car.Unknown1F8 in 1 file(s)
-    uint8_t pad_1f9[0x3];  // unknown
+    uint32_t unk_1f8;  // 0x1f8 confirmed: 0x00428fd3 (w) | GP4PP placeholder; widened (straddle rule, owner answer 2026-12-10), initialiser: the only accepted access, 0x00428fd3, stores 0 as uint32_t; no accepted byte access; GP4PP splits it as field_0x1F8..0x1FB (uint8_t); per-file Unknown_00428fd3_Car.Unknown1F8 in 1 file(s)
     uint32_t timer1FC;  // 0x1fc confirmed: 0x0040e802 (r), 0x0043259c (rw), 0x00432a56 (w) | GP4PP; per-file Unknown_0043259c_Car.Deadline1FC in 2 file(s)
     uint8_t unk_200;  // 0x200 confirmed: 0x0041d645 (w), 0x00421ca5 (w) | GP4PP placeholder; per-file Unknown_0043259c_Car.Unknown200 in 2 file(s)
     uint8_t index_0x201;  // 0x201 declared | GP4PP; per-file Unknown_00421ca5_Car.Unknown201 in 1 file(s)
@@ -287,8 +285,7 @@ struct CarDynamicData {
     uint16_t unk_23e;  // 0x23e confirmed: 0x0042dc79 (w), 0x00430d07 (w) | GP4PP placeholder
     uint32_t unk_240;  // 0x240 confirmed: 0x004053ff (r), 0x0040b5f1 (r), 0x00417b84 (r) +7 | GP4PP placeholder; per-file Unknown_00417fc5_Car.Unknown240 in 5 file(s)
     uint32_t engineTemperature;  // 0x244 confirmed: 0x00408c3e (w), 0x00434e7d (rw) | GP4PP; per-file Unknown_00408c3e_Car.Unknown244 in 2 file(s)
-    uint8_t unk_248;  // 0x248 partial: also as int16_t@+0x0: 0x00428bea (rw) | GP4PP placeholder; per-file Unknown_00408c3e_Car.Unknown248 in 2 file(s)
-    uint8_t pad_249[0x1];  // unknown
+    int16_t unk_248;  // 0x248 confirmed: 0x00428bea (rw) | GP4PP placeholder; widened (straddle rule, owner answer 2026-12-10): 0x00428bea reads and writes it as a signed word (random steer offset); no accepted byte access; GP4PP splits it as field_0x248..0x249 (uint8_t); per-file Unknown_00408c3e_Car.Unknown248 in 2 file(s)
     uint16_t brake;  // 0x24a confirmed: 0x00405893 (r), 0x00416cfd (w), 0x0041ac8b (r) +3 | GP4PP (16384 = 100%); per-file Unknown_00428bea_Car.Unknown24A in 1 file(s)
     uint16_t unk_24c;  // 0x24c confirmed: 0x00405489 (w), 0x00408c3e (w), 0x00426b30 (r) +1 | GP4PP placeholder; per-file Unknown_00408c3e_Car.Unknown24C in 1 file(s)
     uint16_t unk_24e;  // 0x24e confirmed: 0x00405489 (w), 0x00408c3e (w), 0x00426b30 (r) +1 | GP4PP placeholder; per-file Unknown_00408c3e_Car.Unknown24E in 1 file(s)
@@ -327,24 +324,19 @@ struct CarDynamicData {
     uint8_t pad_298[0x4];  // unknown
     uint32_t unk_29c;  // 0x29c probable: base only named by its worker: 0x0042fb30 (w) | GP4PP placeholder; widened (owner ruling 2026-12-08); GP4PP splits it as field_0x29C..0x29F (uint8_t)
     uint32_t timer2A0;  // 0x2a0 confirmed: 0x0041e500 (r) | GP4PP
-    uint8_t unk_2a4;  // 0x2a4 partial: also as uint32_t@+0x0: 0x004350f1 (rw) | GP4PP placeholder
-    uint8_t pad_2a5[0x3];  // unknown
+    uint32_t unk_2a4;  // 0x2a4 confirmed: 0x004350f1 (rw) | GP4PP placeholder; widened (straddle rule, owner answer 2026-12-10): 0x004350f1 read-modify-writes the dword (two packed byte pairs); no accepted byte access; GP4PP splits it as field_0x2A4..0x2A7 (uint8_t)
     uint32_t unk_2a8;  // 0x2a8 confirmed: 0x00418756 (r) | GP4PP placeholder; widened (owner ruling 2026-12-08); GP4PP splits it as field_0x2A8..0x2AB (uint8_t); read as int32_t
     uint32_t arTimer_0x2AC[3];  // 0x2ac provisional | GP4PP
     uint8_t unk_2b8[3];  // 0x2b8 confirmed: 0x0041902e (r) | GP4PP placeholder
     uint8_t unk_2bb;  // 0x2bb confirmed: 0x0040f6d0 (w) | GP4PP placeholder
-    uint8_t unk_2bc;  // 0x2bc partial: also as int32_t@+0x0: 0x0041062a (w) | GP4PP placeholder
-    uint8_t pad_2bd[0x3];  // unknown
-    uint8_t unk_2c0;  // 0x2c0 partial: also as int32_t@+0x0: 0x0041062a (w) | GP4PP placeholder
-    uint8_t pad_2c1[0x3];  // unknown
-    uint8_t unk_2c4;  // 0x2c4 partial: also as int32_t@+0x0: 0x0041062a (w) | GP4PP placeholder
-    uint8_t pad_2c5[0x3];  // unknown
-    uint8_t unk_2c8;  // 0x2c8 partial: also as int32_t@+0x0: 0x0041062a (w) | GP4PP placeholder
-    uint8_t pad_2c9[0x3];  // unknown
+    int32_t unk_2bc;  // 0x2bc confirmed: 0x0041062a (w) | GP4PP placeholder; widened (straddle rule, owner answer 2026-12-10): 0x0041062a writes it as int32_t, each time together with the matching tyreLoad_0x2EC wheel (+0x30), with a computed value or 0 (not a single constant, so not marked initialiser); no accepted byte access; GP4PP splits it as field_0x2BC..+3 (uint8_t)
+    int32_t unk_2c0;  // 0x2c0 confirmed: 0x0041062a (w) | GP4PP placeholder; widened (straddle rule, owner answer 2026-12-10): 0x0041062a writes it as int32_t, each time together with the matching tyreLoad_0x2EC wheel (+0x30), with a computed value or 0 (not a single constant, so not marked initialiser); no accepted byte access; GP4PP splits it as field_0x2C0..+3 (uint8_t)
+    int32_t unk_2c4;  // 0x2c4 confirmed: 0x0041062a (w) | GP4PP placeholder; widened (straddle rule, owner answer 2026-12-10): 0x0041062a writes it as int32_t, each time together with the matching tyreLoad_0x2EC wheel (+0x30), with a computed value or 0 (not a single constant, so not marked initialiser); no accepted byte access; GP4PP splits it as field_0x2C4..+3 (uint8_t)
+    int32_t unk_2c8;  // 0x2c8 confirmed: 0x0041062a (w) | GP4PP placeholder; widened (straddle rule, owner answer 2026-12-10): 0x0041062a writes it as int32_t, each time together with the matching tyreLoad_0x2EC wheel (+0x30), with a computed value or 0 (not a single constant, so not marked initialiser); no accepted byte access; GP4PP splits it as field_0x2C8..+3 (uint8_t)
     uint8_t wddSprings[0x10];  // 0x2cc probable: base only named by its worker: 0x0041f805 (r) | GP4PP; GP4PP type WheelsD (layout not imported)
     uint8_t wddRideHeight[0x10];  // 0x2dc provisional | GP4PP; GP4PP type WheelsD (layout not imported)
     uint8_t tyreLoad_0x2EC[0x10];  // 0x2ec probable: base only named by its worker: 0x00418942 (r) | also as int32_t@+0x0, int32_t@+0x4, int32_t@+0x8: 0x0041062a (w), 0x0041325b (r), 0x00419220 (r) +2 | GP4PP (might be tyre load according to Prblanco); GP4PP type WheelsD (layout not imported); per-file Unknown_00418942_Car.Unknown2EC in 1 file(s)
-    uint8_t actualRideHeight[0x10];  // 0x2fc probable: base only named by its worker: 0x0041f805 (r) | also as int32_t@+0x0, int32_t@+0x4, int32_t@+0x8: 0x0040fdfb (r), 0x0041f489 (rw) | GP4PP; GP4PP type WheelsD (layout not imported)
+    uint8_t actualRideHeight[0x10];  // 0x2fc probable: base only named by its worker: 0x0041f805 (r) | also as int32_t@+0x0, int32_t@+0x4, int32_t@+0x8: 0x0040fdfb (r), 0x0041f489 (rw), 0x0041f805 (r) | GP4PP; GP4PP type WheelsD (layout not imported)
     uint8_t pad_30c[0x10];  // unknown
     uint8_t unk_31c[0x10];  // 0x31c probable: base only named by its worker: 0x0041f805 (w) | GP4PP placeholder; GP4PP type WheelsD (layout not imported)
     uint8_t susensionTravel[0x10];  // 0x32c probable: base only named by its worker: 0x0041f805 (r) | GP4PP; GP4PP type WheelsD (layout not imported)
@@ -355,7 +347,7 @@ struct CarDynamicData {
     uint32_t unk_370;  // 0x370 confirmed: 0x0040f629 (w), 0x00417774 (r) | GP4PP placeholder; per-file Unknown_0043190d_Car.Unknown370 in 1 file(s)
     uint32_t unk_374;  // 0x374 confirmed: 0x0040f629 (w), 0x00417774 (r) | GP4PP placeholder
     uint32_t unk_378;  // 0x378 confirmed: 0x0040f629 (w), 0x00417774 (r) | GP4PP placeholder
-    uint8_t unk_37c[0x10];  // 0x37c probable: base only named by its worker: 0x0041f805 (r) | GP4PP placeholder; GP4PP type WheelsD (layout not imported)
+    uint8_t unk_37c[0x10];  // 0x37c probable: base only named by its worker: 0x0041f805 (r) | also as int32_t@+0x0, int32_t@+0x4, int32_t@+0x8: 0x0041f805 (r) | GP4PP placeholder; GP4PP type WheelsD (layout not imported)
     uint8_t unk_38c[0x10];  // 0x38c partial: also as uint32_t@+0x0, uint32_t@+0x4, uint32_t@+0x8: 0x0041f489 (r) | GP4PP placeholder; GP4PP type WheelsD (layout not imported)
     uint8_t wddWheelSpeed[0x10];  // 0x39c provisional | GP4PP; GP4PP type WheelsD (layout not imported)
     uint8_t wddSlowRebound[0x10];  // 0x3ac probable: base only named by its worker: 0x0041f805 (r) | GP4PP; GP4PP type WheelsD (layout not imported)
