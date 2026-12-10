@@ -94,7 +94,7 @@ shared type from L1 would replace. This becomes the work list for the plan's pha
 not byte matching. Do not extend `docs/t3/` or `tools/t3/` for byte matching. `tools/t3/boundaries.py`
 and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
 
-## Status (laptop, updated 2026-12-10, session 13)
+## Status (laptop, updated 2026-12-10, session 14)
 
 - [x] **L0** done 2026-12-08, PR #15. The baseline is method (a), the backup
   `state/backups/gp4re.20261207-191516.split-baseline.sqlite`: the desktop copy, taken before
@@ -177,6 +177,14 @@ and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
   - **L1/L2** (#50, `checkpoint/laptop-types-13`): owner answers (3). Variable-index multi-field, aligned copies as evidence, `via` derived evidence (0 fields moved), `MenuValue` names. Confirmed 482 → 495.
   - **L4** (`checkpoint/laptop-audit-03`): adoption lists for the class families (CGP4Shader 35 files, class29 47, class31 58, R5 59).
   - **Next:** D (the audit's next clusters, not started).
+
+- **Session 14** (`docs/laptop/SESSION-2026-12-10-4.md`):
+  - **L1/L4** (#52, `checkpoint/laptop-types-14`): owner answers (4).
+    - Shared tails are traced per path. 0x004302e7/0x00430329 stay untraced (0x0043021c has no code entry, request filed; `call 0x42da35` exchanges esi/ebx), so 0 bases come back.
+    - Adoption lists have a `kind` column (raw / member).
+    - FontNode gets its own adoption row (+0x21514).
+    - Status counts are unchanged (495/46/11/15/105).
+  - **Next:** B on `checkpoint/laptop-types-15` once #52 is merged. Start with the 0x006380d8 array (31 files, stride 0x300) and the README notes on clusters #1-#3. Then C (flag enums), not started.
 
 ## Reporting
 
