@@ -211,6 +211,16 @@ files 1-2 (the 25 two-file clusters only where a class or trace ties them), flag
   - All headers: confirmed 495 -> 591, declared 15 -> 20, provisional 105 -> 106.
   - **Next:** B (the audit's next clusters, starting with `Record`/`esi`), the cluster #2 tie, then C (flag enums). None is started.
 
+- **Session 16** (`docs/laptop/SESSION-2026-12-10-6.md`, `checkpoint/laptop-types-16`, PR #55):
+  - **A**, owner answers (6):
+    - `WheelState` is proposed (low, struct row).
+    - Alias ties are proved by the tool: 4 of the 5 hand aliases. 0x0041c145 drops out, so Rec300 is 94/6 over 37 files.
+    - Class 0x005f9c08 is deferred.
+    - `vtable-coverage.md`: 196 vtables; 42 covered, 66 uncovered game (40 families), 88 library.
+    - "Remaining work": about 9-11 sessions.
+  - **B** is prepared but not started (it waits for #55). The top family 0x005f0850 is `GP4ScreenTextObject` (0xc4) /
+    `GP4ScreenPosObject` (0xc8) over an abstract base. **C** is not started.
+
 ## Reporting
 
 - One file per session, `docs/laptop/SESSION-<date>.md`: what ran, what was produced, counts,
