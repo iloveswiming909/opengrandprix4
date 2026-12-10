@@ -119,6 +119,9 @@ Regenerate (the commands used for the current headers; the first one rebuilds th
       --struct-re 'Segment|Sector' \
       --stride-evidence 'accepted code steps records by 0x160 (e.g. GP4_GLOBAL(uint32_t,0x00866ef8)-0x160)'
     python tools/laptop_class_status.py   # after laptop_class_scan.py for each class
+    python tools/laptop_rec300.py            # session 15: rec300 trace + evidence (~100 s)
+    python tools/laptop_rec300.py --header   # Rec300_006380d8.h
+    python tools/laptop_adoption.py Rec300_006380d8
     python tools/laptop_check_layout.py
 
 ## The car tie (session 10)
