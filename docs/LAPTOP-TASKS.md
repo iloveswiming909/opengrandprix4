@@ -119,7 +119,7 @@ shared type from L1 would replace. This becomes the work list for the plan's pha
 not byte matching. Do not extend `docs/t3/` or `tools/t3/` for byte matching. `tools/t3/boundaries.py`
 and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
 
-## Remaining work (session 18, 2026-12-10)
+## Remaining work (session 19, 2026-12-10)
 
 **Scope (owner decision, 2026-12-10).** Phase 3's AGENTS.md rule 3 makes the desktop write shared types at
 accept time, and its `gp4-layout` agent and class-cluster order cover any family it works on. The laptop's
@@ -127,17 +127,15 @@ L1 and L2 work therefore stops at the four items below; everything else (the 30 
 25 two-file clusters, the 1,144 single-file structs) is left to the desktop's accept-time types. L0, L3 and
 L4 are closed (L4 is only re-run as headers land).
 
-| Task | In scope | Left (end of session 18) | Where the list is |
+| Task | In scope | Left (end of session 19) | Where the list is |
 |---|---|---|---|
-| **L1 classes** | families with **5 or more tied files** | **4 families** (session 18 did 0x005f0d3c, 0x005fa068, the rest of 0x005f9a10 and 0x005fa05c): 0x005f0f38 (8 tied files, 14 vtables), 0x005f9e9c (8, size 0x28), 0x005f0758 (7), 0x005f0548 (5, 4 large classes). First, fix the class-scan `base_origin` finding (`docs/types/README.md`, session 18) and re-run `laptop_class_status.py` | `docs/types/vtable-coverage.md` (195 split vtables, the desktop's split) |
+| **L1 classes** | families with **5 or more tied files** | **3 families** (session 19 fixed the class scan and did 0x005f9e9c): 0x005f0758 (7 tied files), 0x005f0f38 (8 tied files, 14 vtables), 0x005f0548 (5, 4 large classes) | `docs/types/vtable-coverage.md` (195 split vtables, the desktop's split) |
 | **L1 clusters** | clusters with **3 or more files**, except #1 (`Rec20`/`MenuItem`, ruled not one type) and #2 (class 0x005f9c08, deferred) | **10 clusters, 35 files**: #3-#7 (4 files each), #8-#12 (3 files each) | `docs/types/audit.md` section 3 |
 | **L1 GP4PP flag enums** | the bitmasks behind CarDynamicData and TrackSector flag fields (`CarPartsFlags`, `SegPitFlags`, ...) | not started | step C of the session prompts |
 | **L2 names** | the community tool lists | not started (class names come with each family) | `docs/names/` |
 | waiting on the desktop | 4 car bases (and CarDynamicData +0x0c8, +0x250) stay probable until 0x0043021c is ruled | open (REQUESTS.md) | `docs/types/README.md` |
 
-**Estimate: about 3-4 laptop sessions at ~150K tokens each** (written at 4 at session 18's start). The tool fix
-and the 4 remaining families take about 1-1.5 (0x005f0f38 with 14 vtables and 0x005f0548 with 4 large classes
-are the long ones), the 10 clusters about 1, and the flag enums plus the community name lists about 1.
+**Estimate: about 3 laptop sessions at ~150K tokens each** (session 19). The 3 remaining families take about 1 (0x005f0f38 with 14 vtables and 0x005f0548 with 4 large classes are the long ones), the 10 clusters about 1, and the flag enums plus the community name lists about 1.
 
 ## Status (laptop, updated 2026-12-10, session 15)
 
@@ -270,6 +268,20 @@ are the long ones), the 10 clusters about 1, and the flag enums plus the communi
     0x005fa05c (`Class_005fa05c` + `NEED_NONE` 0x005f9e7c). Coverage went from 47 to 53 covered, and uncovered game families from 38 to 34.
   - Re-adoption list: 10 new and 10 changed headers (`tools/laptop_readopt.py`).
   - **Next:** the class-scan `base_origin` fix, then 0x005f0f38, 0x005f9e9c, 0x005f0758 and 0x005f0548.
+
+- **Session 19** (`docs/laptop/SESSION-2026-12-10-9.md`, `checkpoint/laptop-types-19`):
+  - **Start:** hashes OK; the export is unchanged since 4266571, so no freshness re-run; no new desktop answer.
+  - **Standing rules** added to this file (above "Tasks, in order").
+  - **A**, owner answers (9):
+    - (a) constant-origin rewrites preserve a register: 0x0041c145 is restored, and Rec300 goes 94/6 over 37 files ->
+      95/5 over 40. Two more Rec300 bases are traced; no car or sector base gains one.
+    - (b) is recorded.
+    - (c) the class-scan fix (`self_alias`, typedef parameters, the same in `laptop_adoption.py`). 7 headers changed;
+      confirmed 609 -> 634 (+3 from the fix, +22 from phase 3's accepts).
+  - **B:** family 0x005f9e9c (`Class_005f9e9c.h`, 0x28, plus `NEED_NONE` 0x005f9c2c). Coverage went from 53 to 55
+    covered, and uncovered game families from 34 to 33.
+  - Re-adoption line: 11 new, 11 changed.
+  - **Next:** 0x005f0758, 0x005f0f38, 0x005f0548; then the 10 clusters; then the flag enums and the community lists.
 
 ## Reporting
 
