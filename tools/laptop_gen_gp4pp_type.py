@@ -28,6 +28,8 @@ Rows that tools/laptop_field_usage.py marks `block copy` (one element of a run o
 an inlined memcpy) are normal evidence when the element lies on one field of its width (owner answer
 2026-12-10 (3)); an element that straddles or merges fields is a multi-field access and never evidence
 of a field's width (rulings.json _block_copy, owner answer 2026-12-10 (2)).
+Rows marked `variable index` (a loop over a per-file array member) whose range crosses a field boundary are
+multi-field accesses with no width (rulings.json _variable_index, owner answer 2026-12-10 (3)).
 Rows marked `array decay` (an array member used without an index) are address uses of their start:
 at a field's start they confirm the field and give no width; elsewhere they count as another width
 (owner answer 2026-12-10 (10.1)).
@@ -272,6 +274,12 @@ def main():
             if not (r["w"] == ew and (r["o"] - f["off"]) % ew == 0):
                 conflicts.append(("multi-field", f, r))
                 continue
+        if "variable index" in r.get("note", "") and "[" in r["ctype"] and r["w"] \
+                and r["o"] + r["w"] > f["off"] + f["size"]:
+            # rulings.json _variable_index (owner answer 2026-12-10 (3)): a loop or variable index over a
+            # range that crosses fields is a multi-field access with no width (first GP4PP cases: session 23)
+            conflicts.append(("multi-field", f, r))
+            continue
         if "array decay" in r.get("note", ""):
             # owner answer 2026-12-10 (10.1): an array member used without an index is an address use of
             # its start: it confirms a field there and gives no width (the declared type stands)

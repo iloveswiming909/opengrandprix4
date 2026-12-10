@@ -113,6 +113,10 @@
    "0x15c": [
     "uint16_t",
     "widened (straddle rule, owner answer 2026-12-10): 0x00440474 reads and writes it as a word with +0xa6; no accepted byte access; GP4PP splits it as field_0x15C..0x15D (uint8_t)"
+   ],
+   "0xd0": [
+    "uint16_t",
+    "widened (straddle rule, owner answer 2026-12-10; session 23): 0x00405ad0 reads it as a word (its `obj`, edi, traced to the segment ring); no accepted byte access; GP4PP splits it as field_0x0D0..0x0D1 (uint8_t)"
    ]
   },
   "exclude_funcs": [

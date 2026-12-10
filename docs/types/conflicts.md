@@ -71,24 +71,34 @@ Counts: **9 fields widened** (CarDynamicData 8, TrackSector 1), **5 multi-field 
 <!-- BEGIN CarDynamicData (generated) -->
 ## CarDynamicData: accepted code vs GP4PP widths
 
-441 accesses: multi-field 3, narrower 438; 0 accesses beyond 0x41c on the same bases (other objects or a larger record).
+544 accesses: multi-field 7, narrower 537; 0 accesses beyond 0x41c on the same bases (other objects or a larger record).
 
 | kind | GP4PP field | accepted access | functions |
 |---|---|---|---|
+| multi-field | 0x000 int32_t posX (4 B) | uint32_t[0x107] @0x0 | 0x00409162 (w) |
 | multi-field | 0x070 uint8_t currentLap (1 B) | uint32_t @0x70 | 0x00516792 (r) |
 | multi-field | 0x11c uint16_t field_0x11C (2 B) | uint32_t @0x11c | 0x00425bed (r) |
 | multi-field | 0x11e uint16_t field_0x11E (2 B) | uint32_t @0x11e | 0x00425bed (r) |
-| narrower | 0x000 int32_t posX (4 B) | uint16_t @0x0 | 0x0052566e (r) |
+| multi-field | 0x198 uint8_t numScheduledPitstops (1 B) | uint8_t[0x100] @0x198 | 0x0043c36e (r) |
+| multi-field | 0x1c6 uint8_t gearRatios (7 B) | uint8_t[127] @0x1c6 | 0x0041bb36 (r) |
+| narrower | 0x000 int32_t posX (4 B) | uint16_t @0x2 | 0x0040435d (r) |
+| narrower | 0x000 int32_t posX (4 B) | uint16_t @0x0 | 0x0040435d (r), 0x0052566e (r) |
+| narrower | 0x000 int32_t posX (4 B) | uint8_t @0x1 | 0x0043bee0 (r) |
+| narrower | 0x000 int32_t posX (4 B) | uint8_t @0x3 | 0x0043bee0 (r) |
+| narrower | 0x000 int32_t posX (4 B) | uint8_t @0x0 | 0x0043bee0 (r) |
+| narrower | 0x004 int32_t posY (4 B) | uint16_t @0x6 | 0x0040435d (r) |
+| narrower | 0x004 int32_t posY (4 B) | uint16_t @0x4 | 0x0040435d (r) |
+| narrower | 0x004 int32_t posY (4 B) | uint8_t @0x4 | 0x0043bee0 (r) |
 | narrower | 0x004 int32_t posY (4 B) | int16_t @0x6 | 0x0052659d (r) |
-| narrower | 0x00c int32_t angleZ (4 B) | uint16_t @0xe | 0x00402db6 (r), 0x004094e3 (w), 0x0040f6d0 (rw), 0x00413d49 (r) +24 |
-| narrower | 0x00c int32_t angleZ (4 B) | int16_t @0xe | 0x004133e8 (r), 0x004136b1 (r), 0x00414aba (r), 0x0042fd08 (r) +1 |
+| narrower | 0x00c int32_t angleZ (4 B) | uint16_t @0xe | 0x00402db6 (r), 0x004094e3 (w), 0x0040f6d0 (rw), 0x00413d49 (r) +25 |
+| narrower | 0x00c int32_t angleZ (4 B) | int16_t @0xe | 0x00411109 (r), 0x004133e8 (r), 0x00413666 (r), 0x004136b1 (r) +8 |
 | narrower | 0x010 int32_t angleX (4 B) | uint16_t @0x12 | 0x004094e3 (w) |
 | narrower | 0x014 int32_t angleY (4 B) | uint16_t @0x16 | 0x004094e3 (w) |
 | narrower | 0x014 int32_t angleY (4 B) | int16_t @0x16 | 0x0043aed0 (r) |
 | narrower | 0x066 uint16_t segNrDist_0x066 (2 B) | int8_t @0x67 | 0x0043b482 (r), 0x0043b51c (r) |
-| narrower | 0x098 int32_t speed (4 B) | int16_t @0x9a | 0x0040e9ac (r), 0x00412d5d (r), 0x004133e8 (r), 0x00413597 (r) +36 |
-| narrower | 0x098 int32_t speed (4 B) | uint16_t @0x9a | 0x00413dd5 (r), 0x00413ea0 (r), 0x00413fb0 (r), 0x0041416e (r) +22 |
-| narrower | 0x09c uint16_t pitLaneState (2 B) | uint8_t @0x9c | 0x00405e6e (rw), 0x00405efa (rw), 0x004136b1 (r), 0x004155c7 (r) +34 |
+| narrower | 0x098 int32_t speed (4 B) | int16_t @0x9a | 0x00402fcd (r), 0x0040304d (r), 0x0040e9ac (r), 0x00411109 (r) +50 |
+| narrower | 0x098 int32_t speed (4 B) | uint16_t @0x9a | 0x0040f19d (r), 0x00413dd5 (r), 0x00413ea0 (r), 0x00413fb0 (r) +23 |
+| narrower | 0x09c uint16_t pitLaneState (2 B) | uint8_t @0x9c | 0x00405e6e (rw), 0x00405efa (rw), 0x00409416 (r), 0x004136b1 (r) +38 |
 | narrower | 0x09c uint16_t pitLaneState (2 B) | const uint8_t @0x9c | 0x0040dc8a (r), 0x00426fa5 (r), 0x0042e494 (r) |
 | narrower | 0x09c uint16_t pitLaneState (2 B) | uint8_t @0x9d | 0x004155c7 (r), 0x004266dc (rw), 0x00428efb (rrw), 0x00428fd3 (rw) |
 | narrower | 0x0a4 int32_t speedX (4 B) | uint16_t @0xa6 | 0x00437a74 (rw) |
@@ -96,8 +106,8 @@ Counts: **9 fields widened** (CarDynamicData 8, TrackSector 1), **5 multi-field 
 | narrower | 0x0bc uint32_t field_0x0BC (4 B) | uint16_t @0xbc | 0x004266dc (w) |
 | narrower | 0x0bc uint32_t field_0x0BC (4 B) | uint16_t @0xbe | 0x004266dc (w) |
 | narrower | 0x0c6 uint16_t field_0x0C6 (2 B) | uint8_t @0xc6 | 0x0042dfd2 (r) |
-| narrower | 0x0ca uint16_t field_0x0CA (2 B) | uint8_t @0xca | 0x004136b1 (r), 0x00414f29 (r), 0x0041e500 (rw), 0x004257c9 (r) +7 |
-| narrower | 0x0ca uint16_t field_0x0CA (2 B) | uint8_t @0xcb | 0x004136b1 (r), 0x00414f29 (r), 0x004257c9 (r), 0x00428fd3 (r) +6 |
+| narrower | 0x0ca uint16_t field_0x0CA (2 B) | uint8_t @0xca | 0x004136b1 (r), 0x00414f29 (r), 0x0041e500 (rw), 0x004257c9 (r) +8 |
+| narrower | 0x0ca uint16_t field_0x0CA (2 B) | uint8_t @0xcb | 0x004136b1 (r), 0x00414f29 (r), 0x004257c9 (r), 0x00428fd3 (r) +9 |
 | narrower | 0x148 uint32_t field_0x148 (4 B) | uint16_t @0x148 | 0x0040db6c (rw) |
 | narrower | 0x148 uint32_t field_0x148 (4 B) | uint16_t @0x14a | 0x0040db6c (w) |
 | narrower | 0x14c uint32_t field_0x14C (4 B) | uint16_t @0x14c | 0x0040db6c (rw) |
@@ -106,41 +116,53 @@ Counts: **9 fields widened** (CarDynamicData 8, TrackSector 1), **5 multi-field 
 | narrower | 0x188 WheelsD wheelsD_0x188 (16 B) | uint32_t @0x18c | 0x004413b7 (w), 0x004414a8 (r) |
 | narrower | 0x188 WheelsD wheelsD_0x188 (16 B) | uint32_t @0x190 | 0x004413b7 (w), 0x004414a8 (r) |
 | narrower | 0x188 WheelsD wheelsD_0x188 (16 B) | uint32_t @0x194 | 0x004413b7 (w), 0x004414a8 (r) |
+| narrower | 0x218 WheelsB wheelsB_0x218 (4 B) | uint8_t @0x218 | 0x00435854 (w) |
+| narrower | 0x218 WheelsB wheelsB_0x218 (4 B) | uint8_t @0x219 | 0x00435854 (w) |
+| narrower | 0x218 WheelsB wheelsB_0x218 (4 B) | uint8_t @0x21a | 0x00435854 (w) |
+| narrower | 0x218 WheelsB wheelsB_0x218 (4 B) | uint8_t @0x21b | 0x00435854 (w) |
 | narrower | 0x21c uint16_t field_0x21C (2 B) | const uint8_t @0x21d | 0x0040dc8a (r) |
-| narrower | 0x21c uint16_t field_0x21C (2 B) | uint8_t @0x21d | 0x004168fd (rrw), 0x0041f489 (rw), 0x0042e5bf (r) |
-| narrower | 0x21c uint16_t field_0x21C (2 B) | uint8_t @0x21c | 0x0041b600 (r), 0x0041e500 (rw), 0x00420a21 (r), 0x00420bf9 (rw) +1 |
-| narrower | 0x2ec WheelsD tyreLoad_0x2EC (16 B) | uint32_t @0x2f4 | 0x0041325b (r), 0x0041d645 (r), 0x00420a21 (rw) |
-| narrower | 0x2ec WheelsD tyreLoad_0x2EC (16 B) | uint32_t @0x2f8 | 0x0041325b (r), 0x0041d645 (r), 0x00420a21 (rw) |
-| narrower | 0x2ec WheelsD tyreLoad_0x2EC (16 B) | uint32_t @0x2ec | 0x0041325b (r), 0x0041d645 (r), 0x00420a21 (rw) |
-| narrower | 0x2ec WheelsD tyreLoad_0x2EC (16 B) | uint32_t @0x2f0 | 0x0041325b (r), 0x00420a21 (rw) |
+| narrower | 0x21c uint16_t field_0x21C (2 B) | uint8_t @0x21d | 0x004161fb (r), 0x004168fd (rrw), 0x0041f489 (rw), 0x0042e5bf (r) |
+| narrower | 0x21c uint16_t field_0x21C (2 B) | uint8_t @0x21c | 0x0041b600 (r), 0x0041e49e (rw), 0x0041e500 (rw), 0x00420a21 (r) +3 |
+| narrower | 0x2ec WheelsD tyreLoad_0x2EC (16 B) | uint32_t @0x2f4 | 0x0041325b (r), 0x004132e5 (r), 0x0041d645 (r), 0x00420a21 (rw) |
+| narrower | 0x2ec WheelsD tyreLoad_0x2EC (16 B) | uint32_t @0x2f8 | 0x0041325b (r), 0x004132e5 (r), 0x0041d645 (r), 0x00420a21 (rw) |
+| narrower | 0x2ec WheelsD tyreLoad_0x2EC (16 B) | uint32_t @0x2ec | 0x0041325b (r), 0x004132e5 (r), 0x0041d645 (r), 0x00420a21 (rw) |
+| narrower | 0x2ec WheelsD tyreLoad_0x2EC (16 B) | uint32_t @0x2f0 | 0x0041325b (r), 0x004132e5 (r), 0x00420a21 (rw) |
+| narrower | 0x2ec WheelsD tyreLoad_0x2EC (16 B) | int32_t @0x2f4 | 0x0041062a (w), 0x004171f9 (r), 0x00419220 (r) |
+| narrower | 0x2ec WheelsD tyreLoad_0x2EC (16 B) | int32_t @0x2f8 | 0x0041062a (w), 0x004171f9 (r), 0x00419220 (r) |
 | narrower | 0x2ec WheelsD tyreLoad_0x2EC (16 B) | int32_t @0x2ec | 0x0041062a (w) |
 | narrower | 0x2ec WheelsD tyreLoad_0x2EC (16 B) | int32_t @0x2f0 | 0x0041062a (w) |
-| narrower | 0x2ec WheelsD tyreLoad_0x2EC (16 B) | int32_t @0x2f4 | 0x0041062a (w), 0x00419220 (r) |
-| narrower | 0x2ec WheelsD tyreLoad_0x2EC (16 B) | int32_t @0x2f8 | 0x0041062a (w), 0x00419220 (r) |
-| narrower | 0x2fc WheelsD actualRideHeight (16 B) | int32_t @0x2fc | 0x0040fdfb (r), 0x0041f805 (r) |
-| narrower | 0x2fc WheelsD actualRideHeight (16 B) | int32_t @0x300 | 0x0040fdfb (r), 0x0041f805 (r) |
-| narrower | 0x2fc WheelsD actualRideHeight (16 B) | int32_t @0x304 | 0x0040fdfb (r), 0x0041f805 (r) |
-| narrower | 0x2fc WheelsD actualRideHeight (16 B) | int32_t @0x308 | 0x0040fdfb (r), 0x0041f805 (r) |
+| narrower | 0x2fc WheelsD actualRideHeight (16 B) | int32_t @0x2fc | 0x0040fdfb (r), 0x0041a10d (r), 0x0041f805 (r) |
+| narrower | 0x2fc WheelsD actualRideHeight (16 B) | int32_t @0x300 | 0x0040fdfb (r), 0x0041a10d (r), 0x0041f805 (r) |
+| narrower | 0x2fc WheelsD actualRideHeight (16 B) | int32_t @0x304 | 0x0040fdfb (r), 0x0041a10d (r), 0x0041f805 (r) |
+| narrower | 0x2fc WheelsD actualRideHeight (16 B) | int32_t @0x308 | 0x0040fdfb (r), 0x0041a10d (r), 0x0041f805 (r) |
 | narrower | 0x2fc WheelsD actualRideHeight (16 B) | uint32_t @0x2fc | 0x0041073d (r), 0x0041f489 (rw) |
 | narrower | 0x2fc WheelsD actualRideHeight (16 B) | uint32_t @0x300 | 0x0041073d (r), 0x0041f489 (rw) |
 | narrower | 0x2fc WheelsD actualRideHeight (16 B) | uint32_t @0x304 | 0x0041073d (r), 0x0041f489 (rw) |
 | narrower | 0x2fc WheelsD actualRideHeight (16 B) | uint32_t @0x308 | 0x0041073d (r), 0x0041f489 (rw) |
 | narrower | 0x30c WheelsD field_0x30C (16 B) | uint32_t @0x30c | 0x0041073d (w) |
 | narrower | 0x34c WheelsD field_0x34C (16 B) | uint32_t @0x34c | 0x0041073d (w) |
-| narrower | 0x37c WheelsD field_0x37C (16 B) | int32_t @0x37c | 0x0041f805 (r) |
-| narrower | 0x37c WheelsD field_0x37C (16 B) | int32_t @0x380 | 0x0041f805 (r) |
-| narrower | 0x37c WheelsD field_0x37C (16 B) | int32_t @0x384 | 0x0041f805 (r) |
-| narrower | 0x37c WheelsD field_0x37C (16 B) | int32_t @0x388 | 0x0041f805 (r) |
+| narrower | 0x37c WheelsD field_0x37C (16 B) | int32_t @0x37c | 0x0041a10d (r), 0x0041f805 (r) |
+| narrower | 0x37c WheelsD field_0x37C (16 B) | int32_t @0x380 | 0x0041a10d (r), 0x0041f805 (r) |
+| narrower | 0x37c WheelsD field_0x37C (16 B) | int32_t @0x384 | 0x0041a10d (r), 0x0041f805 (r) |
+| narrower | 0x37c WheelsD field_0x37C (16 B) | int32_t @0x388 | 0x0041a10d (r), 0x0041f805 (r) |
+| narrower | 0x38c WheelsD field_0x38C (16 B) | int32_t @0x394 | 0x0041e417 (rw) |
+| narrower | 0x38c WheelsD field_0x38C (16 B) | int32_t @0x398 | 0x0041e417 (rw) |
+| narrower | 0x38c WheelsD field_0x38C (16 B) | int32_t @0x38c | 0x0041e417 (rw) |
+| narrower | 0x38c WheelsD field_0x38C (16 B) | int32_t @0x390 | 0x0041e417 (rw) |
 | narrower | 0x38c WheelsD field_0x38C (16 B) | uint32_t @0x390 | 0x0041f489 (r) |
 | narrower | 0x38c WheelsD field_0x38C (16 B) | uint32_t @0x38c | 0x0041f489 (r) |
 | narrower | 0x38c WheelsD field_0x38C (16 B) | uint32_t @0x398 | 0x0041f489 (r) |
 | narrower | 0x38c WheelsD field_0x38C (16 B) | uint32_t @0x394 | 0x0041f489 (r) |
+| narrower | 0x39c WheelsD wddWheelSpeed (16 B) | int32_t @0x39c | 0x00435854 (r) |
+| narrower | 0x39c WheelsD wddWheelSpeed (16 B) | int32_t @0x3a0 | 0x00435854 (r) |
+| narrower | 0x39c WheelsD wddWheelSpeed (16 B) | int32_t @0x3a4 | 0x00435854 (r) |
+| narrower | 0x39c WheelsD wddWheelSpeed (16 B) | int32_t @0x3a8 | 0x00435854 (r) |
 <!-- END CarDynamicData (generated) -->
 
 <!-- BEGIN TrackSector (generated) -->
 ## TrackSector: accepted code vs GP4PP widths
 
-44 accesses: multi-field 3, narrower 41; 6 accesses beyond 0x160 on the same bases (other objects or a larger record).
+44 accesses: multi-field 3, narrower 41; 11 accesses beyond 0x160 on the same bases (other objects or a larger record).
 
 | kind | GP4PP field | accepted access | functions |
 |---|---|---|---|
@@ -154,5 +176,5 @@ Counts: **9 fields widened** (CarDynamicData 8, TrackSector 1), **5 multi-field 
 | narrower | 0x048 uint16_t pitFlags (2 B) | uint8_t @0x48 | 0x00405e6e (r), 0x0040adc2 (rw), 0x004136b1 (r), 0x00414cc2 (r) +5 |
 | narrower | 0x0a6 uint16_t field_0x0A6 (2 B) | uint8_t @0xa6 | 0x00559591 (rw) |
 
-Beyond the record: 0x160 x1, 0x162 x3, 0x1c0 x1, 0x1c2 x1
+Beyond the record: 0x160 x1, 0x162 x4, 0x1c0 x2, 0x1c2 x2, 0x204 x1, 0x206 x1
 <!-- END TrackSector (generated) -->

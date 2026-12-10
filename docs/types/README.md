@@ -1102,6 +1102,47 @@ Smit's work with contributions by Paulo Blanco.
   provisional to confirmed, `nr` from probable to confirmed, and `pitFlags` from partial to confirmed (as a
   word, by cluster #7).
 
+- **(2) The trace sweep is the standing rule.** `tools/laptop_trace_bases.py` now asks the cluster tool's question,
+  as a car and as a sector, of every R1 per-file struct member base, whatever the struct is called. It no longer
+  depends on struct names. `traced-bases.tsv` has 1,295 (function, register, kind) rows (was 681): car traced 476
+  (was 350), sector traced 38 (was 15). No register traces as both kinds.
+  - **Register test.** The sweep takes only entry registers, using the cluster tool's test (`r->esi`, `s.edi`,
+    `param1:ecx`). A callee's result does not count: 0x00418afe's `slot` is `find.eax`, the eax that 0x00418901
+    returns (the 0xa8-byte slot at 0x00625abc), and with the old loose match it traced as the car.
+  - **`struct` column.** A row that comes only from member bases names its structs. The audit ties those per
+    (function, struct), as it does the cluster traces.
+  - **`_variable_index` in the GP4PP tools.** The sweep brings in the first GP4PP-type rows that the owner's rule
+    `_variable_index` (answer (3)) covers. A loop over a per-file array that crosses fields is a multi-field access
+    with no width. `laptop_gen_gp4pp_type.py` and `laptop_adoption.py` now apply it:
+    - 0x00409162: the whole car, `uint32_t[0x107]` at +0x0;
+    - 0x00418afe: `uint32_t[4]` at +0x38 .. +0x78;
+    - 0x0043c36e: `uint8_t[0x100]` at +0x198;
+    - 0x0041bb36: `uint8_t[127]` at +0x1c6.
+  - **Straddle rule, one field widened.** TrackSector +0xd0 becomes `uint16_t` (`rulings.json` retype). 0x00405ad0
+    reads it as a word (its `obj`, edi, is traced to the ring). GP4PP has only the placeholders `field_0x0D0` and
+    `field_0x0D1` there, and no accepted code reads either one as a byte. Straddles open: 0.
+
+| answer 13.2 (after 13.1) | confirmed | probable | partial | declared | provisional | pad | functions | adoption files (member) |
+|---|---|---|---|---|---|---|---|---|
+| CarDynamicData before | 276 | 21 | 7 | 5 | 17 | 25 | 462 | 385 (75) |
+| CarDynamicData after | 290 | 17 | 9 | 3 | 11 | 21 | 570 | 499 (189) |
+| TrackSector before | 47 | 13 | 2 | 7 | 29 | 97 | 92 | 51 (20) |
+| TrackSector after | 64 | 11 | 2 | 7 | 25 | 85 | 111 | 73 (42) |
+
+  - **CarDynamicData: 14 more confirmed fields and 114 more adoption files.**
+    - Newly confirmed: `failureWheel` 0x75, `failureLapNr` 0x9e, `failureSeg` 0x9f, `flags_0x134`, `unk_138`,
+      `unk_13a`, `maxLock` 0x1d0, `steerRWS` 0x1d1, `timerPitSeq3`, `timerPitSeq2`, `unk_1e0`, `unk_20c`,
+      `arTimer_0x2AC` and `unk_418`.
+    - `wheelsB_0x218` and `wddWheelSpeed` 0x39c go from provisional to partial (narrower reads).
+  - **TrackSector: 17 more confirmed fields and 22 more adoption files.** Newly confirmed: `rightSideX`,
+    `rightSideY`, `flags_0x010`, `pitSegIndexStart`, `pitSegIndexEnd`, `unk_0a6`, and 11 placeholders read with
+    their width (+0xa4, +0xb8, +0xba, +0xc0, +0xc2, +0xd0, +0xd2, +0x100, +0x104, +0x10c, +0x110).
+  - **Audit:** traced ties went from 77 to 135, and multi-file clusters without a type from 32 to 25.
+  - **Found on the way, not changed:** 18 functions have older name-based rows on bases that are not entry
+    registers (`c.esi`, `saved.esi`, a local `esi`). Two examples are 0x004154d5 and 0x0042e783. The main
+    trace counts those through the register name, as it always has. 0x0041cde4 is already excluded. (Open
+    question 2 of session 23.)
+
 ## Not done yet
 
 - The flag fields of `CarDynamicData.h` and `TrackSector.h` stay plain integers, with the GP4PP type named in the

@@ -391,6 +391,9 @@ def main() -> int:
                     and not (w == elem and (o - foff) % elem == 0):
                 kind = "multi-field"  # an element of an inlined memcpy that straddles or merges fields
                 # (owner answers 2026-12-10 (2), (3)); an aligned element is ordinary evidence
+            elif o + w > foff + fsize and "[" in r["ctype"] and any(
+                    "variable index" in x.get("note", "") for x in rs if (x["o"], x["ctype"]) == key):
+                kind = "multi-field"  # a loop over a range that crosses fields (rulings.json _variable_index)
             elif o + w > foff + fsize:
                 kind = "multi-field" if func in mf.get(o, ()) else "straddle"
             elif w and (w < elem or (o - foff) % elem):

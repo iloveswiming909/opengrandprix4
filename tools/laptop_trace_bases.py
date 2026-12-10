@@ -74,6 +74,10 @@ REG32 = {"eax", "ebx", "ecx", "edx", "esi", "edi", "ebp"}
 UNCOND = ("ret", "jmp", "ljmp", "retf", "iretd")
 SCAN_BACK = 0x4000  # how far back a start's extent may begin and still cover an address
 WANT = re.compile(r"\b(e[abcd]x|e[sd]i|ebp)\b")
+# owner answer 2026-12-10 (13.2): the sweep over every R1 member base asks the cluster tool's question, with its
+# register test (laptop_trace_clusters.REG): the base is an entry register (`r->esi`, `s.edi`, `param1:ecx`), not
+# a callee's result (0x00418afe's `slot` is `find.eax`, the eax 0x00418901 returns)
+ENTRY_REG = re.compile(r"\br->(e[abcd]x|e[sd]i|ebp)\b|\bs\.(e[abcd]x|e[sd]i|ebp)\b|param1:(ecx)")
 
 
 def in_car_array(v):
@@ -575,10 +579,13 @@ def wanted(names_only=False):
                 kind = "car"
             if r.get("kind") == "member":
                 kinds = {k for rx, k in STRUCT_KIND if rx.search(r["struct"])}
-                if r["region"] == "R1" and not names_only:
-                    kinds |= {"car", "sector"}
                 for k in kinds:
                     out[(int(r["addr"], 16), m.group(1), k)].add(r["struct"])
+                em = ENTRY_REG.search(r["base_origin"])
+                if r["region"] == "R1" and not names_only and em:
+                    reg = next(g for g in em.groups() if g)
+                    for k in {"car", "sector"} - kinds:
+                        out[(int(r["addr"], 16), reg, k)].add(r["struct"])
             elif kind is not None:
                 out[(int(r["addr"], 16), m.group(1), kind)].add("")
     return out

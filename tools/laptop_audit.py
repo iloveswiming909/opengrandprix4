@@ -180,14 +180,20 @@ def main():
     # ---- 3. ties -------------------------------------------------------------------------------
     hdrs = header_layouts()
     traced = collections.defaultdict(set)
+    traced_struct = collections.defaultdict(set)
     with open(TRACED, newline="") as fh:
         for r in csv.DictReader(fh, delimiter="\t"):
             if r["status"] == "traced":
-                traced[r["func"]].add(TRACE_HDR.get(r["kind"], r["kind"]))
+                # session 23 (owner answer 2026-12-10 (13.2)): a row that came only from per-file member bases names
+                # its structs; it ties those structs, not the whole function (as the cluster traces below)
+                if r.get("struct"):
+                    for st in r["struct"].split("/"):
+                        traced_struct[(r["func"], st)].add(TRACE_HDR.get(r["kind"], r["kind"]))
+                else:
+                    traced[r["func"]].add(TRACE_HDR.get(r["kind"], r["kind"]))
     # owner answer 2026-12-10 (12.2): cluster bases traced by tools/laptop_trace_clusters.py. Each row names the
     # per-file struct whose register was traced, so the tie is per (function, struct): 0x00427579 has a car in esi
     # (struct Mode) and a sector in edi (struct Pair), and each struct gets only its own register's kind.
-    traced_struct = collections.defaultdict(set)
     ctr = ROOT / "docs" / "types" / "cluster-traces.tsv"
     if ctr.exists():
         with open(ctr, newline="") as fh:
