@@ -46,6 +46,31 @@ it where one piece of work helps hundreds of functions.
   `## Desktop answers` section at the end of the file is the desktop's: the laptop never edits it
   or adds anything below it, and the desktop writes nothing above it.
 
+## Standing rules for every session (owner, 2026-12-10)
+
+A session prompt may be just "carry on": these rules apply to each session without being repeated.
+
+1. **No subagents.** The laptop session does all of its work itself (no Agent tool, workers or forks).
+2. **One branch per session.** Before starting, pull `main` and branch `checkpoint/laptop-<topic>-<nn>` from it.
+   Before opening the pull request, merge `origin/main` into the branch (a merge, never a rebase or force-push).
+3. **Commit and push after every subtask** (each owner answer, each family or cluster, each tool fix), so
+   nothing is lost if the session ends early.
+4. **Ignore the untracked `state(laptop backup)/` folder.** Never add it, read it, move it or delete it.
+5. **Start checks**, written at the top of the session note:
+   - `sha256sum` both ledger files (never open them): the frozen copy
+     `state/backups/gp4re.20261208-laptop-frozen.sqlite` must be `fde2dcaf…00ff40` (stop if it differs),
+     and the live `state/gp4re.sqlite` must be `698c365f…a68e1` (note any difference; still never open it);
+   - if `progress/` (the export: `ledger.txt`, `functions.tsv`) changed since the commit named in
+     `docs/laptop/freshness.md`, re-run `python tools/laptop_freshness.py --write` and report the deltas;
+   - read the `## Desktop answers` section of `docs/laptop/REQUESTS.md` and note anything new since the last
+     session (and the state of the open requests, such as 0x0043021c and 0x005aa160).
+6. **Re-adoption line at the end of every session.** Run `python tools/laptop_readopt.py` and add one line
+   to `docs/laptop/REQUESTS.md` (at the end of the laptop's list, above `## Desktop answers`) naming the
+   new and the changed headers of `include/gp4/types/proposed/` since the last adoption, with the evidence.
+7. **Session note**, `docs/laptop/SESSION-<date>[-n].md`, containing: the start checks; the results of each
+   subtask with counts (statuses, files, coverage); the remaining work and an estimate in sessions; open
+   questions for the owner; the token cost and run times. Then update "Remaining work" and "Status" here.
+
 ## Tasks, in order
 
 **L0. Hand R5 over (once).** Push any accepts not yet in a pull request as a last
