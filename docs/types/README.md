@@ -546,7 +546,25 @@ evidence the same tool collects (`python tools/laptop_rec300.py`, about 100 s: t
   u8. They are non-virtual thiscall methods that pass the object on (`mov ecx, esi`); no vtable,
   constructor, allocation or static instance ties them, and the +0x1c writers 0x005ab4c0 / 0x005ab7b0
   store vtables 0x005f9c0c / 0x005f9c24 at +0, so they construct other classes. Candidate ties: the
-  accessor whose return 0x005a7740 passes in ecx, and 0x004d22a0's esi (checked in session 15, below).
+  accessor whose return 0x005a7740 passes in ecx, and 0x004d22a0's esi.
+- **#2's tie, checked in session 15: a class found, the methods not tied, no header.**
+  - *0x004d22a0's esi.* 0x004d22a0 and 0x004d1470 call the methods with ecx = `[esi + 0x6c]`. In
+    0x004d0000..0x004d4000, +0x6c is written by 0x004d1310 (a constructor storing vtable 0x005f0ebc, 0),
+    0x004d1470 and 0x004d22a0 (0, right after `push 1; call [vtbl + 0]` on the old value: a deleting
+    destructor), **0x004d2150** (`HeapAlloc(heap, 0, 0xb0)`, then `call 0x5aa160`, result stored) and
+    0x004d3af0 (the result of `call 0x4cd5f0`, not checked).
+  - *The class.* 0x005aa160 (todo) calls 0x005ab660, then stores vtable **0x005f9c08** at +0 and
+    0x005f9c00 at +0xc, +0x1c from an argument, and clears +0x3a / +0x3b / +0x3c: the cluster's own
+    fields. `laptop_class_scan.py C5f9c08 --vtable 0x005f9c08`: one slot (0x005aa470, accepted, the
+    deleting destructor), constructors 0x005aa160 (allocation 0xb0 at 0x004d5610 in 0x004d5540) and
+    0x005aa490 (todo). Size evidence: 0xb0 (both allocations).
+  - *Why no header.* The five `self` methods are not slots of 0x005f9c08 (nor of 0x005f9c00), and no
+    tied method calls them with its own `this`. Their ecx comes from `[owner + 0x6c]` (the owner class
+    isn't traced for 0x004d22a0 / 0x004d1470, and 0x004d3af0 stores a second object kind there) or from
+    the handle lookup 0x005b1b70 (`[[this + 8]]->vtbl[2]` out-parameter, so no constructor shows). To tie
+    them: trace 0x004d22a0's and 0x004d1470's `this` to the class that 0x004d2150 also belongs to, and
+    rule out 0x004d3af0 (another owner, or another class at +0x6c). The accessor route stops at a
+    virtual lookup.
 - **#3 (8 files, span 0x258): four bases, not one type.** The global array 0x006380d8 (0x0041ccd0,
   0x0041f1de, 0x0041f28d, 0x0041f2f1), the global 0x00621aa0 (0x00423987), an ebx `body` (0x0041e156)
   and R2 objects (0x004d8a40, 0x004f2d70). The first base is now `Rec300_006380d8.h`, and session 15's
