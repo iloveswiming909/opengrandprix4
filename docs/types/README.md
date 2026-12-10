@@ -939,6 +939,44 @@ All ten have the same shape:
 These two allocations make the sizes of `Class_005f0eec.h` (0xa4) and `Class_005f0ed4.h` (0x90) exact. Both
 headers had them as "at least". No field changes.
 
+## The 0x005f0548 family (session 21)
+
+There are four 7-slot tables: one base and three derived classes. The factory 0x00450cb0 (todo) builds all four, with
+HeapAlloc sizes 0x298, 0x2fc, 0x2a8 and 0x354. Each derived constructor runs the base constructor 0x00454370 first and
+then stores its own vtable at +0x0. There is no secondary vtable. Each derived destructor body is an 11-byte compiler
+stub (excluded) that stores its vtable and jumps to the base's stub 0x004544b0, which jumps to the cleanup 0x004545e0
+(todo).
+
+- **`Class_005f0548.h`** (0x298; 3 confirmed, 35 provisional). The constructor 0x00454370 (todo) has no base class.
+  It stores +0x1ac (the first argument), +0x18 (the second), four dwords of 3 at +0x22c, 1.0f at +0x224 and +0x280,
+  and 1 at +0x294, and clears the rest.
+  - Confirmed: `mode` +0x18 (slot 6 0x004596b0), `records` +0x1f0 (0x004596b0, and 0x00454290 via 0x005f0524) and
+    `flag_23c` (0x004523d0 and 0x00454290, both via 0x005f0524). This derived evidence is allowed because the base
+    constructor itself reaches +0x294 (`BASE_SIZE_OWN` 0x298).
+  - +0x1f0 is an array of 0x1cc-byte objects. Methods index it 0..7, and the cleanup deletes it through its slot 0
+    with 3 (a vector delete).
+  - The other members come from the todo constructor and cleanup: owned objects, heap blocks, two counted lists and
+    two heap chains. All of them are provisional.
+- **`Class_005f0524.h`** (0x354; 5 confirmed, 2 provisional). It is a per-call recorder. Slot 0 0x004523d0
+  (accepted) uses +0x298 (the last index), +0x2a0 (a 4,800,000-byte block of 16-byte entries), +0x2a4 (the call
+  count), +0x2a8 (int32[32], the count at the first call with each index) and +0x328 (record points into
+  0x009fb0c0 and widen the box at 0x0063ede4).
+  - The member at +0x32c (0x28 bytes) is an object of class 0x005f05cc, built by 0x0045c200 and destroyed by
+    0x0045c290 (both accepted).
+  - The constructor 0x004522b0 (todo) sets +0x298 = +0x29c = -1, +0x2a0 = 0 and +0x328 = 1.
+- **No header (owner answer 2026-12-10 (11.1)).** Two derived classes have no accepted method that uses a field of
+  their own. Their only accepted own slot is the deleting destructor. Notes for the desktop:
+
+  | vtable | size, allocated in | constructor | own slots | fields the constructor stores |
+  |---|---|---|---|---|
+  | 0x005f0464 | 0x2fc, 0x00450cb0 | 0x00448ea0 todo | 2 0x00448f90 (accepted, deleting destructor); destructor body 0x00448fc0 (stub) | +0x2a4..+0x2ac three dwords 0; +0x2b4..+0x2bc three floats 1.0f; +0x2c4..+0x2cc, +0x2d4..+0x2dc three dwords 0 each; +0x2e4 dword 0; +0x2e8, +0x2ec dwords 0; +0x2f0 byte 0; +0x2f4 dword: the result of 0x00450b20, called on the object at +0x4 of an argument |
+  | 0x005f060c | 0x2a8, 0x00450cb0 | 0x0045f150 todo | 2 0x0045f190 (accepted, deleting destructor); 3 0x0045f210 and 4 0x0045f900 (todo); destructor body 0x0045f1c0 (stub) | +0x298 dword 0; +0x29c float -0.707; +0x2a0 float 0.707 |
+
+- Both new headers are in the adoption family `record_owners`: 3 files, 10 accesses, 9 offsets, 0 mismatches.
+- Coverage: 61 -> 63 covered. Uncovered game families stay at 32, because 0x005f0548 still counts for 0x005f0464
+  and 0x005f060c. Layout check: 70 OK.
+- No string names any of the four, so there are no name rows.
+
 ## Not done yet
 
 - GP4PP's flag types (`CarPartsFlags`, `SegPitFlags`, ...) are reduced to plain integers with the

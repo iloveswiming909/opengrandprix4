@@ -7,7 +7,7 @@ the tool's docstring; the full table is `vtable-coverage.tsv`.
 
 ## Summary
 
-- **195 split vtables** in 87 families: **61 covered** by a proposed class header, **47 uncovered game**, **87 uncovered library** (most slot functions are not `game`).
+- **195 split vtables** in 87 families: **63 covered** by a proposed class header, **45 uncovered game**, **87 uncovered library** (most slot functions are not `game`).
 - Uncovered game families: 32 (a family counts while any member is uncovered).
 - Ranked by tied files (accepted methods that use a non-global base), then accepted methods, both counted over the family's uncovered vtables only. Sizes are allocations (`push n; call 0x00446a40`, or `HeapAlloc(heap, 0, n)`) seen before a call to a function that stores an uncovered vtable.
 - Methods: distinct slot functions plus the functions that store the vtable (constructors, destructors); a function shared by several vtables counts once per vtable.
@@ -17,12 +17,12 @@ the tool's docstring; the full table is `vtable-coverage.tsv`.
 | rank | base vtable | region | vtables (covered) | base slots | tied files | methods accepted / todo | size evidence |
 |---|---|---|---|---|---|---|---|
 | 1 | 0x005f0f38 | R2-cpp-renderer | 14 (4) | 4 | 5 | 16 / 43 | 0x70, 0x78, 0x84 |
-| 2 | 0x005f0548 | R2-cpp-renderer | 4 (0) | 7 | 5 | 11 / 19 | 0x298, 0x2a8, 0x2fc, 0x354 |
-| 3 | 0x005f0580 | R2-cpp-renderer | 1 (0) | 1 | 3 | 3 / 0 | - |
-| 4 | 0x005f0584 | R2-cpp-renderer | 1 (0) | 1 | 3 | 3 / 0 | - |
-| 5 | 0x005f0588 | R2-cpp-renderer | 1 (0) | 1 | 3 | 3 / 0 | - |
-| 6 | 0x005f05cc | R2-cpp-renderer | 1 (0) | 1 | 3 | 3 / 0 | - |
-| 7 | 0x005f0efc | R2-cpp-renderer | 1 (0) | 1 | 3 | 3 / 0 | - |
+| 2 | 0x005f0580 | R2-cpp-renderer | 1 (0) | 1 | 3 | 3 / 0 | - |
+| 3 | 0x005f0584 | R2-cpp-renderer | 1 (0) | 1 | 3 | 3 / 0 | - |
+| 4 | 0x005f0588 | R2-cpp-renderer | 1 (0) | 1 | 3 | 3 / 0 | - |
+| 5 | 0x005f05cc | R2-cpp-renderer | 1 (0) | 1 | 3 | 3 / 0 | - |
+| 6 | 0x005f0efc | R2-cpp-renderer | 1 (0) | 1 | 3 | 3 / 0 | - |
+| 7 | 0x005f0548 | R2-cpp-renderer | 4 (2) | 7 | 2 | 6 / 8 | 0x2a8, 0x2fc |
 | 8 | 0x005f05f4 | R2-cpp-renderer | 18 (17) | 6 | 2 | 6 / 2 | 0xc4 |
 | 9 | 0x005f0f4c | R2-cpp-renderer | 2 (0) | 4 | 2 | 5 / 6 | 0x274 |
 | 10 | 0x005f9a04 | R2-cpp-renderer | 1 (0) | 2 | 2 | 4 / 0 | - |
@@ -32,12 +32,12 @@ the tool's docstring; the full table is `vtable-coverage.tsv`.
 | rank | base vtable | region | vtables (covered) | tied files | accepted / todo | sizes |
 |---|---|---|---|---|---|---|
 | 1 | 0x005f0f38 | R2-cpp-renderer | 14 (4) | 5 | 16 / 43 | 0x70, 0x78, 0x84 |
-| 2 | 0x005f0548 | R2-cpp-renderer | 4 (0) | 5 | 11 / 19 | 0x298, 0x2a8, 0x2fc, 0x354 |
-| 3 | 0x005f0580 | R2-cpp-renderer | 1 (0) | 3 | 3 / 0 | - |
-| 4 | 0x005f0584 | R2-cpp-renderer | 1 (0) | 3 | 3 / 0 | - |
-| 5 | 0x005f0588 | R2-cpp-renderer | 1 (0) | 3 | 3 / 0 | - |
-| 6 | 0x005f05cc | R2-cpp-renderer | 1 (0) | 3 | 3 / 0 | - |
-| 7 | 0x005f0efc | R2-cpp-renderer | 1 (0) | 3 | 3 / 0 | - |
+| 2 | 0x005f0580 | R2-cpp-renderer | 1 (0) | 3 | 3 / 0 | - |
+| 3 | 0x005f0584 | R2-cpp-renderer | 1 (0) | 3 | 3 / 0 | - |
+| 4 | 0x005f0588 | R2-cpp-renderer | 1 (0) | 3 | 3 / 0 | - |
+| 5 | 0x005f05cc | R2-cpp-renderer | 1 (0) | 3 | 3 / 0 | - |
+| 6 | 0x005f0efc | R2-cpp-renderer | 1 (0) | 3 | 3 / 0 | - |
+| 7 | 0x005f0548 | R2-cpp-renderer | 4 (2) | 2 | 6 / 8 | 0x2a8, 0x2fc |
 | 8 | 0x005f05f4 | R2-cpp-renderer | 18 (17) | 2 | 6 / 2 | 0xc4 |
 | 9 | 0x005f0f4c | R2-cpp-renderer | 2 (0) | 2 | 5 / 6 | 0x274 |
 | 10 | 0x005f9a04 | R2-cpp-renderer | 1 (0) | 2 | 4 / 0 | - |
@@ -78,8 +78,8 @@ the tool's docstring; the full table is `vtable-coverage.tsv`.
 | 0x005f04e8 | R2-cpp-renderer | game | 1 | 0x005f04e8 (1) | - | 3 / 0 / 0 | 2 | - |
 | 0x005f04ec | R2-cpp-renderer | game | 6 | 0x005f05f4 (18) | CGP4LightMapShader.h | 7 / 1 / 0 | 2 | 0x64 |
 | 0x005f0504 | R2-cpp-renderer | game | 1 | 0x005f0504 (1) | - | 0 / 2 / 0 | 0 | - |
-| 0x005f0524 | R2-cpp-renderer | game | 7 | 0x005f0548 (4) | - | 3 / 6 / 0 | 2 | 0x354 |
-| 0x005f0548 | R2-cpp-renderer | game | 7 | 0x005f0548 (4) | - | 2 / 5 / 1 | 1 | 0x298 |
+| 0x005f0524 | R2-cpp-renderer | game | 7 | 0x005f0548 (4) | Class_005f0524.h | 3 / 6 / 0 | 2 | 0x354 |
+| 0x005f0548 | R2-cpp-renderer | game | 7 | 0x005f0548 (4) | Class_005f0548.h | 2 / 5 / 1 | 1 | 0x298 |
 | 0x005f0580 | R2-cpp-renderer | game | 1 | 0x005f0580 (1) | - | 3 / 0 / 0 | 3 | - |
 | 0x005f0584 | R2-cpp-renderer | game | 1 | 0x005f0584 (1) | - | 3 / 0 / 0 | 3 | - |
 | 0x005f0588 | R2-cpp-renderer | game | 1 | 0x005f0588 (1) | - | 3 / 0 / 0 | 3 | - |
