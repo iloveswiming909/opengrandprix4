@@ -117,6 +117,7 @@ FAMILIES = {
     "audio_transfer": lambda h: h in {"Class_005f0cec.h", "Class_005f0d3c.h", "F1AudioDataTransfer.h"},
     "audio_engine": lambda h: h in {"Class_005fa05c.h", "Class_005fa068.h", "Class_005f9e9c.h"},
     "time_values": lambda h: h in {"Class_005f0758.h"},  # session 20: millisecond counts split for display
+    "sound_objects": lambda h: h in {"Class_005f0f38.h"},  # session 20: base of 13 voice-table owners
 }
 FAMILY29 = {f"Class_{v}.h" for v in "005fa374 005fa3e8 005fa45c 005fa4d0 005fa544 005fa5b8 005fa62c".split()}
 STRUCT = re.compile(r"^struct\s+(\w+)\s*(?::\s*(\w+)\s*)?\{")

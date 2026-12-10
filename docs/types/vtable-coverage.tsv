@@ -71,7 +71,7 @@ vtable	region	scope	slots	family	family_size	covered	accepted	todo	other	tied	si
 0x005f0f18	R2-cpp-renderer	library	2	0x005f0f18	1		2	1	1	1		0x004d3cf0,0x004d3d60
 0x005f0f20	R2-cpp-renderer	game	4	0x005f0f38	14		2	4	0	1		0x004d3cf0,0x004d3d60
 0x005f0f30	R2-cpp-renderer	library	2	0x005f0f30	1		1	2	1	0		0x004d4800,0x004d4990
-0x005f0f38	R2-cpp-renderer	game	4	0x005f0f38	14		1	5	0	0		0x004d4800,0x004d4990
+0x005f0f38	R2-cpp-renderer	game	4	0x005f0f38	14	Class_005f0f38.h	1	5	0	0		0x004d4800,0x004d4990
 0x005f0f48	R2-cpp-renderer	game	1	0x005f0f48	1		2	1	0	2		0x004d4ec0,0x004d4f20,0x004d4f80
 0x005f0f4c	R2-cpp-renderer	game	4	0x005f0f4c	2		2	4	0	1		0x004d6460,0x004d6620
 0x005f0f64	R2-cpp-renderer	game	4	0x005f0f4c	2		3	2	1	1	0x274	0x004d87e0,0x004d8830

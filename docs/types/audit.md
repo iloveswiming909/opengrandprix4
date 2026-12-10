@@ -24,9 +24,9 @@ Files using each construct (occurrences in brackets), by region and track.
 ## 2. Per-file structs and ties
 
 1,771 per-file structs with declared fields, in 1,455 files. Tied to a
-proposed header: 283 by class, 67 by a traced base. Counted separately, not ties:
+proposed header: 294 by class, 67 by a traced base. Counted separately, not ties:
 27 match a header by layout only (possible adopters; owner ruling 2026-12-09 (2): layout-only
-ties stay out of the evidence). 1,394 match nothing. 351 scanned methods are vtable slots
+ties stay out of the evidence). 1,383 match nothing. 371 scanned methods are vtable slots
 shared with vtables outside their class family (generic stubs) and give no class tie.
 
 | header | tied structs (class / traced) | layout only (possible adopters) |
@@ -80,6 +80,8 @@ shared with vtables outside their class family (generic stubs) and give no class
 | V0x005f0cec | 2 (2 / 0) | 0 |
 | V0x005f0d14 | 2 (2 / 0) | 0 |
 | V0x005f0d3c | 2 (2 / 0) | 0 |
+| V0x005f0ed4 | 2 (2 / 0) | 0 |
+| V0x005f0eec | 2 (2 / 0) | 0 |
 | VoiceSlotTable | 2 (2 / 0) | 0 |
 | V0x005fa05c | 2 (2 / 0) | 0 |
 | V0x005fa094 | 2 (2 / 0) | 0 |
@@ -88,12 +90,19 @@ shared with vtables outside their class family (generic stubs) and give no class
 | V0x005fa754 | 2 (2 / 0) | 0 |
 | V0x005fa7d4 | 2 (2 / 0) | 0 |
 | V0x005f0818 | 1 (1 / 0) | 0 |
+| V0x005f0cc4 | 1 (1 / 0) | 0 |
+| V0x005f0cdc | 1 (1 / 0) | 0 |
+| V0x005f0db8 | 1 (1 / 0) | 0 |
+| V0x005f0e00 | 1 (1 / 0) | 0 |
+| V0x005f0e18 | 1 (1 / 0) | 0 |
+| V0x005f0f20 | 1 (1 / 0) | 0 |
+| V0x005f0f38 | 1 (1 / 0) | 0 |
 | V0x005f9e7c | 1 (1 / 0) | 0 |
 
 ## 3. Clusters
 
-1,438 clusters: 291 with a proposed header, 36 with no shared type yet
-and two or more files, 1,111 single-file structs with no match. Full list:
+1,438 clusters: 302 with a proposed header, 36 with no shared type yet
+and two or more files, 1,100 single-file structs with no match. Full list:
 `build/types/audit-clusters.tsv` (regenerated, not committed).
 
 ### Clusters a proposed header would replace
@@ -175,6 +184,7 @@ both kinds has two rows, so the raw and member file counts can add up to more th
 | `class29` | `adoption-class29.tsv` | 47 (0 / 47) | 95 (0 / 95) | 40 | 0 | 40 / 69 | 0 | none |
 | `class31` | `adoption-class31.tsv` | 71 (21 / 50) | 252 (99 / 153) | 159 | 0 | 141 / 511 | 4 | multi-field 3, narrower 2 |
 | `screen_objects` | `adoption-screen_objects.tsv` | 6 (0 / 6) | 7 (0 / 7) | 5 | 0 | 5 / 36 | 0 | none |
+| `sound_objects` | `adoption-sound_objects.tsv` | 0 (0 / 0) | 0 (0 / 0) | 0 | 0 | 0 / 27 | 0 | none |
 | `time_values` | `adoption-time_values.tsv` | 4 (0 / 4) | 6 (0 / 6) | 5 | 0 | 5 / 7 | 1 | multi-field 1 |
 
 Mismatch kinds: *narrower* (an interior or narrower read of a wider field, e.g. the high word of a
@@ -259,3 +269,6 @@ Re-run of 2026-12-10 (session 20), owner answers 2026-12-10 (10).
 - **New family `time_values`** (session 20, `Class_005f0758.h` with the fieldless derived 0x005f0818): 4 files
   (0 / 4), 6 accesses, 5 offsets, 1 multi-field (slot 1 0x0046bbc0 copies ten dwords from +0x4 in a loop, a
   variable index across `rest_004`..`words_014`). Class ties 280 -> 283, and clusters with a header 288 -> 291.
+- **New family `sound_objects`** (session 20, `Class_005f0f38.h`, the base of 13 derived classes): 0 files. The
+  base's only accepted method, the deleting destructor 0x004d4970, uses no field. Its two confirmed members (the
+  vtables at +0x0 and +0xc) come from derived destructors, which will join the family's derived headers.
