@@ -1,10 +1,10 @@
-# Handoff (2026-12-10, phase 3: shared types and names)
+# Handoff (2026-12-10, phase 4: caller liveness)
 
-Read this first, then `AGENTS.md`, `docs/WORKLOAD.md` and `docs/SESSION-2026-12-10-desktop.md` (phases 2 and 3).
+Read this first, then `AGENTS.md`, `docs/WORKLOAD.md` and `docs/SESSION-2026-12-10-desktop.md` (phases 2, 3 and 4).
 
 ## State
 
-Branch `desktop/phase3-types` (PR into `main`). **Single ledger on the desktop** (2026-12-09, after phase 1): accepted 5,942, accepted-runtime
+Branch `desktop/phase4-liveness` (PR into `main`). **Single ledger on the desktop** (2026-12-09, after phase 1): accepted 5,942, accepted-runtime
 320, deferred 138, excluded 4,296, todo 2,167 (2026-12-10, phase 3); 33.15% of game code bytes (the denominator grew with
 the absorbed and newly added code). Ghidra 12.2 runs on the portable JDK 25 in `toolchain/`
 (12.2 refuses JDK 21); every todo function's packet has its pseudocode. R5 is in it: the laptop's
@@ -20,6 +20,7 @@ mechanism and `tests/test_fence.py` stay). Active goal **`race`** = race-mark0..
 
 | Date | PR | What landed |
 |---|---|---|
+| 12-10 | phase 4 | caller liveness C6 (`gp4re/liveness.py`, `analysis/liveness.json`): shape/emu/replay compare what callers read, the hook's `[preserve]` comes from it (440 entries, eax for void functions); 704 accepts compare more: 545 pass, 25 pending, 134 fail (`build/c6/fails.tsv`, no state changed); token trims (callee contracts, type slice, modules once); `0x43021c` excluded, 2 absorbs; extra nightly run reported; `tools/m3_telemetry.py` + bisect `diverged|same`; C6 re-tries: 0x5c2450 accepted, 0x5a7740 deferred (caller 0x4d01c6 is classed asm-like), 0x40a115 and 0x5aaf70 pass; M3 runs pending the owner |
 | 12-10 | phase 3 | rules 3/8 rewritten; 42 laptop headers adopted (`tools/check_types.py`, `adopt_types.py`) + 51 struct layouts; 165 names imported; `gp4-layout` agent + guard roles; cluster claim order (`gp4re/clusters.py`); readability lint (`gp4re/readability.py`); wave on 2 clusters: 26 accepted, 4 deferred, 45K tokens/accept; `runtime launch` with CPU affinity (did not stop the sound crash); nightly scheduled task |
 | 12-10 | phase 2 | capture format 2 (heap base + XOR deltas), writer faults fixed, telemetry tap at Sim_Step entry, 33 capture sites, `capture derive`/`states`, captures count toward coverage for every function, layouts from headers (`gp4re/layout_gen.py`), call-site domain suggestions + `tools/nightly_probe.py`, 20 deferred re-tried (6 accepted), `progress/functions.tsv` |
 | 12-10 | phase 1 finish | 27 shape failures fixed; added-start keep rule fixed (24 undone); the laptop's 1,953 proposed actions reviewed (869 applied, 29 of them reverted) in `docs/boundaries/proposed-actions-review.tsv`; 17 boundary deferrals requeued |
@@ -72,10 +73,14 @@ No ledger state was changed because of regress.
 ## Behavioural work, in order (before any workers)
 
 0. Done 2026-12-10: the 27 phase 1 shape failures all pass again (14 re-accepted with tail calls,
-   13 fixed by undoing starts a rule bug had kept). Owner decisions still pending: the nightly
-   Ghidra re-export + full regress as a scheduled task, and Function ID databases for
-   VC6/zlib/libpng/D3DX8 (phase 1 section 7). Stack-dependent PF/AF/`ecx` deferrals wait for C6
-   (caller liveness, phase 4): decided, no per-spec exemption.
+   13 fixed by undoing starts a rule bug had kept). Stack-dependent PF/AF/`ecx` deferrals wait for
+   C6 (caller liveness, phase 4): decided, no per-spec exemption.
+   **Owner decisions (2026-12-10, phase 4):**
+   - The nightly task is **approved and registered**: Windows task "GP4RE nightly", 03:00 daily,
+     `tools/nightly.cmd` -> `tools/nightly.py` (full regress, Ghidra re-export, overnight probe).
+   - **Function ID databases are not wanted.** Only the CRT, which is already excluded, matched,
+     and byte matching is dropped, so they would add nothing. Plan item C1/rule 9's "Function ID"
+     step is closed; library code stays excluded by the existing rules.
 1. The 38 regress failures: 14 coverage, 3 timeouts (the 300 s limit is wall clock), 3 inconclusive
    with invalid cases, 2 emu mismatches (`0x0053240a`: `pf` like `0x0040a115`, but on 19.44), 15
    shape tier C not caused by today's edits (single missing fall-through callees such as
@@ -140,12 +145,12 @@ PR and tokens per accept in the session note.
 
 ## Known gaps (updated 2026-12-10)
 
-1. **The emu gate does not compare ecx/edx for C conventions.** It checks only ebx/esi/edi/ebp,
-   but some callers rely on ecx/edx the original never writes (`0x0044d8b8` sets ecx once and
-   calls `0x44d290` twice). In game, `gp4re/preserve.py` proves per function which of ecx/edx no
-   reachable instruction writes and the hook restores them after the reconstruction (465 hooks,
-   `[preserve]` in `gp4hook.ini`). The emulator does not check this. The fix is the plan's
-   caller-liveness work (phase 4, C6): compare what some caller reads.
+1. *Fixed 2026-12-10 (phase 4, C6):* the gates compare the registers and flags some caller reads
+   (`gp4re/liveness.py`); the hook's `[preserve]` is the same restore set (440 entries, replacing
+   `preserve.py`'s 465), and the emu/replay gates model it. **134 accepts fail the wider comparison**
+   (58 edx, 40 eax, 31 ecx, 5 other; `build/c6/fails.tsv` in the dev worktree, list in the session
+   note Q6): requeue or keep is a lead decision; no state changed. Much of it is the 0x531f9c
+   dispatcher, whose 139 handlers keep every register, so values reach them through it.
 2. *Fixed 2026-12-10:* `FUN_00531f9c` ran hooked in game (front end + 2 laps, no crash; coverage
    was off, so its execution count is unproven).
 3. *Fixed 2026-12-10:* the telemetry tap sits at Sim_Step's entry `0x004362cd` and records with
@@ -172,9 +177,13 @@ PR and tokens per accept in the session note.
 11. **90 older accepts break today's readability rules** (per-file structs redeclaring adopted
     types, `GP4_FIELD` at named offsets; 86 IMPL names differ from the ledger): the phase 6 list.
     New accepts cannot add more.
-12. **Full regress pending**: phase 3 changed `verify.py` and `capture.py`, so every fingerprint
-    changed; the nightly task (03:00) runs it. Only the 26 new accepts were regressed.
-    25 pass; 0x005acad0 is inconclusive (1 of 185 cases faults in the original at 0x5dc535): bound its spec.
+12. *Done 2026-12-10:* the extra nightly (14:00, phase 3 code) regressed all 6,262: 5,906 pass, 306
+    pending, 50 fail, 13 of them passed before (4 timeouts while the CPU was shared, 3 inconclusive
+    with 1-2 invalid cases, 5 shape tier C on low addresses with no earlier PC verdict, 0x402fcd edx):
+    session note Q8. The 03:00 task runs from 12-11 (it was registered after 03:00 on 12-10).
+13. **M3 not run**: needs the owner at the PC with the CD mounted; the walkthrough is in the session
+    note Q7 (determinism check with two hooks-off runs first).
+14. **0x005acad0** is inconclusive (1 of 185 cases faults in the original at 0x5dc535): bound its spec.
 
 ## Never
 

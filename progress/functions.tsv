@@ -1270,7 +1270,7 @@ addr	end	size	kind	region
 0x0042fd08	0x0042fe2f	295	game	R1-asm-core
 0x0042fe2f	0x0042ff39	266	game	R1-asm-core
 0x0042ff39	0x004302e7	863	game	R1-asm-core
-0x0043021c	0x00430298	107	game	R1-asm-core
+0x0043021c	0x00430298	107	data	R1-asm-core
 0x004302e7	0x00430339	68	game	R1-asm-core
 0x00430329	0x00430335	12	game	R1-asm-core
 0x00430335	0x00430337	2	game	R1-asm-core
@@ -6262,8 +6262,8 @@ addr	end	size	kind	region
 0x00535443	0x00535461	30	game	R3-c-legacy
 0x00535449	0x00535461	19	game	R3-c-legacy
 0x00535461	0x00535538	215	game	R3-c-legacy
-0x00535538	0x005356b2	329	game	R3-c-legacy
-0x00535541	0x005356b2	357	game	R3-c-legacy
+0x00535538	0x005356b2	378	game	R3-c-legacy
+0x00535541	0x005356b2	357	data	R3-c-legacy
 0x00535649	0x005356b2	50	data	R3-c-legacy
 0x00535650	0x005356b2	43	game	R3-c-legacy
 0x005356b1	0x005356b2	1	data	R3-c-legacy
@@ -7061,8 +7061,8 @@ addr	end	size	kind	region
 0x00544a3f	0x00544bc6	391	game	R3-c-legacy
 0x00544bc6	0x00544cdb	277	game	R3-c-legacy
 0x00544cdb	0x00544ea8	67	game	R3-c-legacy
-0x00544d1d	0x00544e45	287	game	R3-c-legacy
-0x00544e45	0x00544e7b	54	game	R3-c-legacy
+0x00544d1d	0x00544e7b	341	game	R3-c-legacy
+0x00544e45	0x00544e7b	54	data	R3-c-legacy
 0x00544e7b	0x00544ea8	45	game	R3-c-legacy
 0x00544ea8	0x00544ef9	81	game	R3-c-legacy
 0x00544ef9	0x00544fa6	173	game	R3-c-legacy

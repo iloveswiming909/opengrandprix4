@@ -85,7 +85,7 @@ CALLEE_SAVED = BIT["ebx"] | BIT["esi"] | BIT["edi"] | BIT["ebp"]
 # Hand-written code (R1 asm core; R3 GP3-heritage C/asm): same ranges as gp4re/emu.py ASM_REGIONS
 ASM_REGIONS = ((0x401000, 0x446160), (0x510000, 0x560000))
 BUDGET = 3000           # (pc, written) states per walk
-VERSION = 15
+VERSION = 16
 
 _FAMILY: dict[int, int] = {}             # capstone register id -> the parts it covers
 for _name, _ids in (("eax", ("EAX", "AX", "AL", "AH")), ("ecx", ("ECX", "CX", "CL", "CH")),
@@ -361,12 +361,9 @@ class Program:
             kind = "ret"
         elif mn in ("hlt", "ud2", "int3") or mn.startswith("int"):
             kind = "stop"
-        if mn == "push" and op in ("ecx", "eax", "edx"):
-            nxt = next(self.md.disasm(self.read(i.address + i.size, 16), i.address + i.size), None)
-            if nxt is not None and nxt.mnemonic in ("fstp", "fst", "fistp", "fist", "mov") \
-                    and nxt.op_str.startswith("dword ptr [esp]"):
-                reads &= ~BIT[op]                    # VC6 slot reservation, filled by the next store
-                opreg = ""
+        if mn == "push" and op in ("ecx", "eax", "edx") and self._slot_reserved(i.address + i.size, op):
+            reads &= ~BIT[op]                        # VC6 slot reservation, filled by a later store
+            opreg = ""
         pop = i.operands[0].imm if kind == "ret" and i.operands and i.operands[0].type == X.X86_OP_IMM else 0
         return Insn(i.size, mn, reads, writes, target, kind, opreg, esp_use, pop, push_other, esp_adj)
 
@@ -469,6 +466,28 @@ class Program:
             w, pend = _sflush(w)
             rd |= pend
         return rd, (mw if targets else 0), w
+
+    def _slot_reserved(self, pc: int, reg: str) -> bool:
+        """VC6 `push ecx` that only reserves a stack slot: within 8 instructions a store fills
+        `dword ptr [esp]`, before anything else touches the stack, branches, calls or reads reg
+        (`push ecx; fld ...; fmul ...; fstp dword ptr [esp]`)."""
+        fam = {"eax": X.X86_REG_EAX, "ecx": X.X86_REG_ECX, "edx": X.X86_REG_EDX}[reg]
+        for _ in range(8):
+            n = next(self.md.disasm(self.read(pc, 16), pc), None)
+            if n is None:
+                return False
+            if n.mnemonic in ("fstp", "fst", "fistp", "fist", "mov") and n.op_str.startswith("dword ptr [esp]"):
+                return True
+            if n.mnemonic.startswith(("j", "call", "ret", "push", "pop", "loop")) or "esp" in n.op_str:
+                return False
+            try:
+                rd, _wr = n.regs_access()
+            except capstone.CsError:
+                return False
+            if _FAMILY.get(fam, 0) & sum(_FAMILY.get(r, 0) for r in rd):
+                return False
+            pc += n.size
+        return False
 
     def pops_args(self, t: int) -> bool:
         """t is compiled, or some `ret N` in its extent pops arguments: a call to it consumes stack

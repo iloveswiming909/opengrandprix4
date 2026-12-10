@@ -191,6 +191,11 @@ class TestLiveness(unittest.TestCase):
         self.assertFalse(r & L.BIT["pf"])
         self.assertFalse(r & L.BIT["edx"])
 
+    def test_vc6_slot_reservation_filled_after_x87_work(self):
+        # compiled caller: call F; push ecx; fld st0; fstp dword ptr [esp]; pop eax; mov ecx, 1; ret
+        self.site(0x450100, b"\x51", b"\xd9\xc0", b"\xd9\x1c\x24", b"\x58", b"\xb9\x01\x00\x00\x00", RET)
+        self.assertFalse(self.solve()[self.F]["direct"] & L.BIT["ecx"])
+
     def test_value_passed_through_ret_to_a_reading_caller(self):
         g = 0x450100
         self.img.put(g, call(g, self.F), RET)                                  # g: call F; ret
