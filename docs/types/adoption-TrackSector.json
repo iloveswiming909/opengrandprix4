@@ -1,0 +1,15 @@
+{
+ "files": 23,
+ "files_without_struct": 23,
+ "accesses": 52,
+ "offsets": 30,
+ "offsets_without_field": 0,
+ "offsets_without_field_list": [],
+ "header_fields_used": 30,
+ "header_fields": 88,
+ "files_with_mismatch": 6,
+ "mismatches": {
+  "narrower": 8
+ },
+ "header": "include/gp4/types/proposed/TrackSector.h"
+}

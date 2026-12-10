@@ -96,6 +96,33 @@ def conflict(a, b):
     return any(o in b and b[o] != w for o, w in a.items())
 
 
+def adoption_section() -> list[str]:
+    """Session 11: the summaries tools/laptop_adoption.py wrote (docs/types/adoption-<T>.json)."""
+    rows = []
+    for jp in sorted((ROOT / "docs" / "types").glob("adoption-*.json")):
+        s = json.loads(jp.read_text())
+        mism = ", ".join(f"{k} {n}" for k, n in s["mismatches"].items()) or "none"
+        rows.append(f"| `{jp.stem[len('adoption-'):]}` | `{jp.with_suffix('.tsv').name}` | {s['files']} "
+                    f"({s['files_without_struct']}) | {s['accesses']} | {s['offsets']} | "
+                    f"{s['offsets_without_field']} | {s['header_fields_used']} / {s['header_fields']} | "
+                    f"{s['files_with_mismatch']} | {mism} |")
+    if not rows:
+        return []
+    return ["## 4. Adoption lists (phase 6 work list)", "",
+            "Accepted files that reach a proposed type only through raw `GP4_FIELD(<ctype>, <base>, <offset>)`",
+            "on a traced base (`tools/laptop_adoption.py`; same evidence selection as the header generator,",
+            "kind `field` only). Each row of the TSV maps every raw offset of one file to the header field it",
+            "falls in (name, width, status), with any width mismatch. Phase 6 replaces those offsets with the",
+            "header's members.", "",
+            "| type | list | files (no per-file struct) | accesses | offsets | offsets with no header field | "
+            "header fields used / named | files with a mismatch | mismatches |",
+            "|---|---|---|---|---|---|---|---|---|"] + rows + [
+            "", "Mismatch kinds: *narrower* (an interior or narrower read of a wider field, e.g. the high word of a",
+            "16.16 value: adopt through the field, then shift or cast), *multi-field* (a wide access the owner ruled",
+            "multi-field: keep a cast or a union-free helper), *straddle* (not yet ruled), *pad* (the offset is",
+            "padding in the header).", ""]
+
+
 def main():
     # ---- 1. counts --------------------------------------------------------------------------
     files = sorted(p for p in SRC.glob("*/[0-9a-f][0-9a-f][0-9a-f][0-9a-f]/*.cpp") if p.parts[-3] in ("asm", "c"))
@@ -355,6 +382,7 @@ def main():
               f"R5 files), of which **{cdd['tied_files']}** are tied by a traced base or class "
               f"({', '.join(f'{r}:{n}' for r, n in sorted(cdd['tied_regions'].items()))}); cluster regions: "
               f"{', '.join(f'{r}:{n}' for r, n in sorted(cdd['regions'].items()))}.", ""]
+    L += adoption_section()
     OUT.write_text("\n".join(L))
     print(f"{len(files)} files; {len(lay)} structs; ties {dict(ntie)}; {len(clusters)} clusters, "
           f"{len(with_hdr)} with header, {len(no_hdr)} multi-file without; totals {dict(tot)}")
