@@ -7,8 +7,8 @@ the tool's docstring; the full table is `vtable-coverage.tsv`.
 
 ## Summary
 
-- **195 split vtables** in 87 families: **49 covered** by a proposed class header, **59 uncovered game**, **87 uncovered library** (most slot functions are not `game`).
-- Uncovered game families: 37 (a family counts while any member is uncovered).
+- **195 split vtables** in 87 families: **50 covered** by a proposed class header, **58 uncovered game**, **87 uncovered library** (most slot functions are not `game`).
+- Uncovered game families: 36 (a family counts while any member is uncovered).
 - Ranked by tied files (accepted methods that use a non-global base), then accepted methods, both counted over the family's uncovered vtables only. Sizes are allocations (`push n; call 0x00446a40`, or `HeapAlloc(heap, 0, n)`) seen before a call to a function that stores an uncovered vtable.
 - Methods: distinct slot functions plus the functions that store the vtable (constructors, destructors); a function shared by several vtables counts once per vtable.
 
@@ -16,58 +16,57 @@ the tool's docstring; the full table is `vtable-coverage.tsv`.
 
 | rank | base vtable | region | vtables (covered) | base slots | tied files | methods accepted / todo | size evidence |
 |---|---|---|---|---|---|---|---|
-| 1 | 0x005fa068 | R5-cpp-mixed | 1 (0) | 11 | 11 | 13 / 0 | - |
-| 2 | 0x005f9a10 | R5-cpp-mixed | 3 (2) | 12 | 10 | 11 / 2 | - |
-| 3 | 0x005f0f38 | R2-cpp-renderer | 14 (0) | 4 | 8 | 23 / 59 | 0x70, 0x78, 0x84, 0x98 |
-| 4 | 0x005f9e9c | R5-cpp-mixed | 2 (0) | 7 | 8 | 10 / 7 | 0x28 |
-| 5 | 0x005f0758 | R2-cpp-renderer | 2 (0) | 4 | 7 | 8 / 5 | - |
-| 6 | 0x005f0548 | R2-cpp-renderer | 4 (0) | 7 | 5 | 11 / 19 | 0x298, 0x2a8, 0x2fc, 0x354 |
-| 7 | 0x005fa05c | R5-cpp-mixed | 2 (0) | 3 | 5 | 7 / 3 | 0x10 |
-| 8 | 0x005f0580 | R2-cpp-renderer | 1 (0) | 1 | 3 | 3 / 0 | - |
-| 9 | 0x005f0584 | R2-cpp-renderer | 1 (0) | 1 | 3 | 3 / 0 | - |
-| 10 | 0x005f0588 | R2-cpp-renderer | 1 (0) | 1 | 3 | 3 / 0 | - |
+| 1 | 0x005f9a10 | R5-cpp-mixed | 3 (2) | 12 | 10 | 11 / 2 | - |
+| 2 | 0x005f0f38 | R2-cpp-renderer | 14 (0) | 4 | 8 | 23 / 59 | 0x70, 0x78, 0x84, 0x98 |
+| 3 | 0x005f9e9c | R5-cpp-mixed | 2 (0) | 7 | 8 | 10 / 7 | 0x28 |
+| 4 | 0x005f0758 | R2-cpp-renderer | 2 (0) | 4 | 7 | 8 / 5 | - |
+| 5 | 0x005f0548 | R2-cpp-renderer | 4 (0) | 7 | 5 | 11 / 19 | 0x298, 0x2a8, 0x2fc, 0x354 |
+| 6 | 0x005fa05c | R5-cpp-mixed | 2 (0) | 3 | 5 | 7 / 3 | 0x10 |
+| 7 | 0x005f0580 | R2-cpp-renderer | 1 (0) | 1 | 3 | 3 / 0 | - |
+| 8 | 0x005f0584 | R2-cpp-renderer | 1 (0) | 1 | 3 | 3 / 0 | - |
+| 9 | 0x005f0588 | R2-cpp-renderer | 1 (0) | 1 | 3 | 3 / 0 | - |
+| 10 | 0x005f05cc | R2-cpp-renderer | 1 (0) | 1 | 3 | 3 / 0 | - |
 
 ## All uncovered game families (the L1 order)
 
 | rank | base vtable | region | vtables (covered) | tied files | accepted / todo | sizes |
 |---|---|---|---|---|---|---|
-| 1 | 0x005fa068 | R5-cpp-mixed | 1 (0) | 11 | 13 / 0 | - |
-| 2 | 0x005f9a10 | R5-cpp-mixed | 3 (2) | 10 | 11 / 2 | - |
-| 3 | 0x005f0f38 | R2-cpp-renderer | 14 (0) | 8 | 23 / 59 | 0x70, 0x78, 0x84, 0x98 |
-| 4 | 0x005f9e9c | R5-cpp-mixed | 2 (0) | 8 | 10 / 7 | 0x28 |
-| 5 | 0x005f0758 | R2-cpp-renderer | 2 (0) | 7 | 8 / 5 | - |
-| 6 | 0x005f0548 | R2-cpp-renderer | 4 (0) | 5 | 11 / 19 | 0x298, 0x2a8, 0x2fc, 0x354 |
-| 7 | 0x005fa05c | R5-cpp-mixed | 2 (0) | 5 | 7 / 3 | 0x10 |
-| 8 | 0x005f0580 | R2-cpp-renderer | 1 (0) | 3 | 3 / 0 | - |
-| 9 | 0x005f0584 | R2-cpp-renderer | 1 (0) | 3 | 3 / 0 | - |
-| 10 | 0x005f0588 | R2-cpp-renderer | 1 (0) | 3 | 3 / 0 | - |
-| 11 | 0x005f05cc | R2-cpp-renderer | 1 (0) | 3 | 3 / 0 | - |
-| 12 | 0x005f0efc | R2-cpp-renderer | 1 (0) | 3 | 3 / 0 | - |
-| 13 | 0x005f05f4 | R2-cpp-renderer | 18 (17) | 2 | 6 / 2 | 0xc4 |
-| 14 | 0x005f0f4c | R2-cpp-renderer | 2 (0) | 2 | 5 / 6 | 0x274 |
-| 15 | 0x005f9a04 | R2-cpp-renderer | 1 (0) | 2 | 4 / 0 | - |
-| 16 | 0x005f04e8 | R2-cpp-renderer | 1 (0) | 2 | 3 / 0 | - |
-| 17 | 0x005f05bc | R2-cpp-renderer | 1 (0) | 2 | 3 / 0 | - |
-| 18 | 0x005f05c8 | R2-cpp-renderer | 1 (0) | 2 | 3 / 0 | - |
-| 19 | 0x005f9a0c | R5-cpp-mixed | 1 (0) | 2 | 3 / 0 | - |
-| 20 | 0x005f9c14 | R5-cpp-mixed | 1 (0) | 2 | 3 / 0 | 0x24 |
-| 21 | 0x005f9c18 | R5-cpp-mixed | 1 (0) | 2 | 3 / 0 | - |
-| 22 | 0x005f9c48 | R5-cpp-mixed | 1 (0) | 2 | 3 / 0 | - |
-| 23 | 0x005f9e74 | R5-cpp-mixed | 1 (0) | 2 | 3 / 1 | - |
-| 24 | 0x005f9e8c | R5-cpp-mixed | 1 (0) | 2 | 3 / 0 | 0x40 |
-| 25 | 0x005f0f48 | R2-cpp-renderer | 1 (0) | 2 | 2 / 1 | - |
-| 26 | 0x005f9e90 | R5-cpp-mixed | 1 (0) | 1 | 2 / 1 | - |
-| 27 | 0x005f0b44 | R2-cpp-renderer | 1 (0) | 1 | 1 / 2 | - |
-| 28 | 0x005f9c08 | R5-cpp-mixed | 1 (0) | 0 | 1 / 2 | 0xb0 |
-| 29 | 0x005f9e28 | R5-cpp-mixed | 1 (0) | 0 | 1 / 20 | - |
-| 30 | 0x005f9e88 | R5-cpp-mixed | 1 (0) | 0 | 1 / 2 | - |
-| 31 | 0x005f04b8 | R2-cpp-renderer | 1 (0) | 0 | 0 / 3 | 0x2ba0 |
-| 32 | 0x005f0504 | R2-cpp-renderer | 1 (0) | 0 | 0 / 2 | - |
-| 33 | 0x005f05f0 | R2-cpp-renderer | 1 (0) | 0 | 0 / 2 | 0x114 |
-| 34 | 0x005f0b48 | R2-cpp-renderer | 1 (0) | 0 | 0 / 2 | - |
-| 35 | 0x005fad1c | R6-crt | 1 (0) | 0 | 0 / 0 | - |
-| 36 | 0x005fad2c | R6-crt | 1 (0) | 0 | 0 / 0 | - |
-| 37 | 0x005fbac4 | R6-crt | 3 (0) | 0 | 0 / 0 | - |
+| 1 | 0x005f9a10 | R5-cpp-mixed | 3 (2) | 10 | 11 / 2 | - |
+| 2 | 0x005f0f38 | R2-cpp-renderer | 14 (0) | 8 | 23 / 59 | 0x70, 0x78, 0x84, 0x98 |
+| 3 | 0x005f9e9c | R5-cpp-mixed | 2 (0) | 8 | 10 / 7 | 0x28 |
+| 4 | 0x005f0758 | R2-cpp-renderer | 2 (0) | 7 | 8 / 5 | - |
+| 5 | 0x005f0548 | R2-cpp-renderer | 4 (0) | 5 | 11 / 19 | 0x298, 0x2a8, 0x2fc, 0x354 |
+| 6 | 0x005fa05c | R5-cpp-mixed | 2 (0) | 5 | 7 / 3 | 0x10 |
+| 7 | 0x005f0580 | R2-cpp-renderer | 1 (0) | 3 | 3 / 0 | - |
+| 8 | 0x005f0584 | R2-cpp-renderer | 1 (0) | 3 | 3 / 0 | - |
+| 9 | 0x005f0588 | R2-cpp-renderer | 1 (0) | 3 | 3 / 0 | - |
+| 10 | 0x005f05cc | R2-cpp-renderer | 1 (0) | 3 | 3 / 0 | - |
+| 11 | 0x005f0efc | R2-cpp-renderer | 1 (0) | 3 | 3 / 0 | - |
+| 12 | 0x005f05f4 | R2-cpp-renderer | 18 (17) | 2 | 6 / 2 | 0xc4 |
+| 13 | 0x005f0f4c | R2-cpp-renderer | 2 (0) | 2 | 5 / 6 | 0x274 |
+| 14 | 0x005f9a04 | R2-cpp-renderer | 1 (0) | 2 | 4 / 0 | - |
+| 15 | 0x005f04e8 | R2-cpp-renderer | 1 (0) | 2 | 3 / 0 | - |
+| 16 | 0x005f05bc | R2-cpp-renderer | 1 (0) | 2 | 3 / 0 | - |
+| 17 | 0x005f05c8 | R2-cpp-renderer | 1 (0) | 2 | 3 / 0 | - |
+| 18 | 0x005f9a0c | R5-cpp-mixed | 1 (0) | 2 | 3 / 0 | - |
+| 19 | 0x005f9c14 | R5-cpp-mixed | 1 (0) | 2 | 3 / 0 | 0x24 |
+| 20 | 0x005f9c18 | R5-cpp-mixed | 1 (0) | 2 | 3 / 0 | - |
+| 21 | 0x005f9c48 | R5-cpp-mixed | 1 (0) | 2 | 3 / 0 | - |
+| 22 | 0x005f9e74 | R5-cpp-mixed | 1 (0) | 2 | 3 / 1 | - |
+| 23 | 0x005f9e8c | R5-cpp-mixed | 1 (0) | 2 | 3 / 0 | 0x40 |
+| 24 | 0x005f0f48 | R2-cpp-renderer | 1 (0) | 2 | 2 / 1 | - |
+| 25 | 0x005f9e90 | R5-cpp-mixed | 1 (0) | 1 | 2 / 1 | - |
+| 26 | 0x005f0b44 | R2-cpp-renderer | 1 (0) | 1 | 1 / 2 | - |
+| 27 | 0x005f9c08 | R5-cpp-mixed | 1 (0) | 0 | 1 / 2 | 0xb0 |
+| 28 | 0x005f9e28 | R5-cpp-mixed | 1 (0) | 0 | 1 / 20 | - |
+| 29 | 0x005f9e88 | R5-cpp-mixed | 1 (0) | 0 | 1 / 2 | - |
+| 30 | 0x005f04b8 | R2-cpp-renderer | 1 (0) | 0 | 0 / 3 | 0x2ba0 |
+| 31 | 0x005f0504 | R2-cpp-renderer | 1 (0) | 0 | 0 / 2 | - |
+| 32 | 0x005f05f0 | R2-cpp-renderer | 1 (0) | 0 | 0 / 2 | 0x114 |
+| 33 | 0x005f0b48 | R2-cpp-renderer | 1 (0) | 0 | 0 / 2 | - |
+| 34 | 0x005fad1c | R6-crt | 1 (0) | 0 | 0 / 0 | - |
+| 35 | 0x005fad2c | R6-crt | 1 (0) | 0 | 0 / 0 | - |
+| 36 | 0x005fbac4 | R6-crt | 3 (0) | 0 | 0 / 0 | - |
 
 ## Every vtable
 
@@ -224,7 +223,7 @@ the tool's docstring; the full table is `vtable-coverage.tsv`.
 | 0x005f9e9c | R5-cpp-mixed | game | 7 | 0x005f9e9c (2) | - | 6 / 3 / 0 | 5 | - |
 | 0x005f9eb8 | R5-cpp-mixed | game | 105 | 0x005f9a40 (3) | CAAudioDriverDX8EAX.h | 70 / 14 / 0 | 53 | - |
 | 0x005fa05c | R5-cpp-mixed | game | 3 | 0x005fa05c (2) | - | 4 / 1 / 0 | 3 | - |
-| 0x005fa068 | R5-cpp-mixed | game | 11 | 0x005fa068 (1) | - | 13 / 0 / 0 | 11 | - |
+| 0x005fa068 | R5-cpp-mixed | game | 11 | 0x005fa068 (1) | Class_005fa068.h | 13 / 0 / 0 | 11 | - |
 | 0x005fa094 | R5-cpp-mixed | game | 12 | 0x005f9a10 (3) | - | 11 / 2 / 1 | 10 | - |
 | 0x005fa138 | R5-cpp-mixed | game | 31 | 0x005fa6b0 (12) | Class_005fa138.h | 30 / 2 / 0 | 7 | 0x5e0 |
 | 0x005fa228 | R5-cpp-mixed | game | 31 | 0x005fa6b0 (12) | Class_005fa228.h | 12 / 20 / 0 | 5 | 0x3e0 |

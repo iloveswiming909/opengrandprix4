@@ -150,7 +150,7 @@ vtable	region	scope	slots	family	family_size	covered	accepted	todo	other	tied	si
 0x005f9e9c	R5-cpp-mixed	game	7	0x005f9e9c	2		6	3	0	5		0x005b2210,0x005b2280
 0x005f9eb8	R5-cpp-mixed	game	105	0x005f9a40	3	CAAudioDriverDX8EAX.h	70	14	0	53		0x005b2b70,0x005b2cd0
 0x005fa05c	R5-cpp-mixed	game	3	0x005fa05c	2		4	1	0	3		0x005b4200,0x005b4290
-0x005fa068	R5-cpp-mixed	game	11	0x005fa068	1		13	0	0	11		0x005b42f0,0x005b4330
+0x005fa068	R5-cpp-mixed	game	11	0x005fa068	1	Class_005fa068.h	13	0	0	11		0x005b42f0,0x005b4330
 0x005fa094	R5-cpp-mixed	game	12	0x005f9a10	3		11	2	1	10		0x005b4480,0x005b44c0
 0x005fa138	R5-cpp-mixed	game	31	0x005fa6b0	12	Class_005fa138.h	30	2	0	7	0x5e0	0x005bd350,0x005bd470
 0x005fa228	R5-cpp-mixed	game	31	0x005fa6b0	12	Class_005fa228.h	12	20	0	5	0x3e0	0x005c4d50,0x005c4fb0

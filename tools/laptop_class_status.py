@@ -112,6 +112,7 @@ HEADERS = {
     # the 0x005f0d3c family (session 18): abstract base 0xc, F1AudioDataTransfer 0x17d8
     "Class_005f0d3c.h": ("Class_005f0d3c", ["V0x005f0d3c"]),
     "F1AudioDataTransfer.h": ("F1AudioDataTransfer", ["V0x005f0d78"]),
+    "Class_005fa068.h": ("Class_005fa068", ["V0x005fa068"]),  # session 18, 0xc
 }
 # Base headers that take derived evidence (owner answer 2026-12-10 (3)): base size and its own evidence,
 # read from GP4.exe (the constructor's or destructor's farthest store). A derived use at or past the

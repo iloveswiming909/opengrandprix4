@@ -713,6 +713,14 @@ empty routine 0x005ae990, then calls a method of the object at +0x4. Slots 1-3 a
   the creator's error string "F1 Audio Data Transfer Class not created" (rule (b)).
 - Coverage: 47 -> 49 covered vtables, 38 -> 37 uncovered game families.
 
+## The 0x005fa068 family (session 18)
+
+- **`Class_005fa068.h`** (0xc; 3 confirmed, all 13 methods accepted): a forwarding wrapper. Slots 0-4 call slots
+  +0x30..+0x40 of the object at +0x4, slots 5-9 the same slots of the object at +0x8. Its size is the `new(0xc)` in
+  its only creator 0x005b18c0 (todo, constructor of vtable 0x005f9e7c), which also creates the CAAudioDriverDX8EAX
+  at its own +0x4 and stores this wrapper at the driver's +0xc. No name (no string).
+- Coverage: 49 -> 50 covered vtables, 37 -> 36 uncovered game families.
+
 ## Not done yet
 
 - GP4PP's flag types (`CarPartsFlags`, `SegPitFlags`, ...) are reduced to plain integers with the
