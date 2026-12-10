@@ -33,10 +33,10 @@
 
 #pragma pack(push, 1)
 struct Class_005fa05c {
-    const void* vtable;  // 0x000 confirmed: 0x005b4290 (r), 0x005b42b0 (r), 0x005b42d0 (r) | vtable 0x005fa05c (0x005f9e7c in the derived class)
-    void* driver;        // 0x004 declared: decl in 0x005b42b0, 0x005b42d0 | the CAAudioDriverDX8EAX the derived constructor creates (0x290 bytes); slots 1 and 2 call its slots +0x7c / +0x74
+    const void* vtable;  // 0x000 confirmed: 0x005b4290 (w) | vtable 0x005fa05c (0x005f9e7c in the derived class)
+    void* driver;        // 0x004 confirmed: 0x005b42b0 (r), 0x005b42d0 (r) | the CAAudioDriverDX8EAX the derived constructor creates (0x290 bytes); slots 1 and 2 call its slots +0x7c / +0x74
     void* field_008;     // 0x008 provisional: cleared by 0x005b4200; the derived constructor 0x005b18c0 stores the Class_005fa068 wrapper here (todo, disassembly)
-    void* table;         // 0x00c declared: decl in 0x005b4290 | the 0x10-byte SlotTable-derived object (vtable 0x005fa094, SlotTable.h) created by 0x005b4200; deleted by 0x005b4290
+    void* table;         // 0x00c confirmed: 0x005b4290 (rw) | the 0x10-byte SlotTable-derived object (vtable 0x005fa094, SlotTable.h) created by 0x005b4200; deleted by 0x005b4290
 };
 #pragma pack(pop)
 

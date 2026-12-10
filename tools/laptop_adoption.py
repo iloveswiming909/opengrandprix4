@@ -199,7 +199,7 @@ def main_family(fam: str) -> int:
     constructors and destructors, ecx = the instance; the scans of tools/laptop_class_scan.py)."""
     import csv
     import laptop_class_status as cs  # noqa: E402
-    import laptop_class_scan as sc  # noqa: E402  (THIS: the this-base pattern of the scan)
+    import laptop_class_scan as sc  # noqa: E402  (self_alias: the this-base test of the scan, 9c)
     heads = [(h, st, names) for h, (st, names) in cs.HEADERS.items() if FAMILIES[fam](h)]
     home, inst = {}, {}  # method -> (header, struct), first header listing it in its own scan
     for h, st, names in heads:
@@ -220,7 +220,7 @@ def main_family(fam: str) -> int:
             if not re.fullmatch(r"0x[0-9a-fA-F]+", r["offset"]) or r.get("note") == "beyond size":
                 continue
             o = None
-            if r["kind"] in ("field", "member") and hs and (sc.THIS.search(r["base"]) or sc.THIS.search(r["base_origin"])):
+            if r["kind"] in ("field", "member") and hs and (sc.self_alias(r["base"]) or sc.self_alias(r["base_origin"])):
                 o = int(r["offset"], 16)
             elif r["kind"] == "global":
                 g = int(r["offset"], 16)

@@ -255,15 +255,43 @@ class AliasProver:
     def regfield(self, s, f, obj, reg, depth):
         b = f["body"]
         o = re.escape(obj)
-        # the Regs object passed to a call (by value, reference or pointer) or written whole: unproved
-        if re.search(r"[(,]\s*&?\s*" + o + r"\s*[,)]", b) or re.search(r"(?<![\w.>])" + o + r"\s*=(?!=)", b):
-            return None
+        # the Regs object written whole: unproved, except its own declaration (`gp4::Regs c = *r;`) before the
+        # first assignment of obj.reg, which the assignments below then override
+        first_set = re.search(r"(?<![\w])" + o + r"\s*(?:\.|->)\s*" + reg + r"\s*[-+*/|&^]?=(?!=)", b)
+        for m in re.finditer(r"(?<![\w.>])" + o + r"\s*=(?!=)", b):
+            decl = re.search(r"\b[\w:]+\s+$", b[max(0, m.start() - 40):m.start()])
+            if not (decl and decl.group(0).strip() not in ("return", "else") and first_set
+                    and m.start() < first_set.start()):
+                return None
+        # passed to a call (by value, reference or pointer): unproved, except (owner answer 2026-12-10 (9a))
+        # `gp4::call_regs(<addr>, obj)` to callees that each leave `reg` unchanged or rewrite it only with the
+        # identical constant origin, when every assignment of obj.reg is that one constant
+        passed = list(re.finditer(r"[(,]\s*&?\s*" + o + r"\s*[,)]", b))
+        targets = []
+        for m in passed:
+            head = b[max(0, m.start() - 80):m.start() + 1]
+            cm = re.search(r"\bcall_regs\s*(?:<[^<>]*>)?\s*\(\s*(0x[0-9a-fA-F]+)[uU]?\s*,\s*$", head)
+            if not cm:
+                return None
+            targets.append(int(cm.group(1), 16))
         sets = [(m.group(1), _expr_at(b, m.end())) for m in
                 re.finditer(r"(?<![\w])" + o + r"\s*(?:\.|->)\s*" + reg + r"\s*([-+*/|&^]?=)(?!=)", b)]
         if not sets or any(op != "=" for op, _ in sets):
             return None
         why = [self.expr(s, f, x, depth + 1) for _, x in sets]
-        return f"{obj}.{reg} = {why[0]}" if all(why) else None
+        if not all(why):
+            return None
+        if targets:
+            ks = {_int(x) for _, x in sets}
+            if len(ks) != 1 or None in ks:
+                return None
+            k = next(iter(ks))
+            t = _tracer()
+            if not all(t.preserves(g, reg, const=k) for g in targets):
+                return None
+            return (f"{obj}.{reg} = {why[0]}; kept across call_regs " +
+                    ", ".join(f"0x{g:08x}" for g in dict.fromkeys(targets)) + f" (unchanged or = 0x{k:08x} only, 9a)")
+        return f"{obj}.{reg} = {why[0]}"
 
     def var(self, s, f, v, depth):
         key = (id(s), f["name"], v)
@@ -328,6 +356,15 @@ class AliasProver:
 
 
 PROVER = AliasProver()
+
+
+_TRACER = []
+
+
+def _tracer():
+    if not _TRACER:
+        _TRACER.append(RecTracer())
+    return _TRACER[0]
 
 
 def alias_tie(r) -> bool:

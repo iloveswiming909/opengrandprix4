@@ -30,14 +30,14 @@
 
 #pragma pack(push, 1)
 struct Class_005fa6b0 {
-    const void* vtable;     // 0x000 confirmed: 0x005ce1a0 (w), 0x005d2240 (w) via Class_005fa754, 0x005d4150 (w) via Class_005fa850, 0x005d45d0 (w) via Class_005fa8cc +5 | vtable; the deleting destructor (slot 0, 0x005ce180) runs the body 0x005ce1a0
+    const void* vtable;     // 0x000 confirmed: 0x005ce1a0 (w), 0x005d2240 (w) via Class_005fa754, 0x005d4150 (w) via Class_005fa850, 0x005d45d0 (w) via Class_005fa8cc +4 | vtable; the deleting destructor (slot 0, 0x005ce180) runs the body 0x005ce1a0
     uint32_t field_04;      // 0x004 provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
     uint8_t field_08;       // 0x008 provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
     uint8_t pad_09[3];
     uint32_t field_0c;      // 0x00c provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
-    uint32_t field_10;      // 0x010 confirmed: 0x005bff00 (r) via Class_005fa138 | zeroed by the constructor 0x005ce0c0 (todo, disassembly)
+    uint32_t field_10;      // 0x010 provisional: no accepted use or declaration | zeroed by the constructor 0x005ce0c0 (todo, disassembly)
     uint32_t field_14;      // 0x014 provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
-    uint32_t field_18;      // 0x018 confirmed: 0x005bff00 (r) via Class_005fa138 | zeroed by the constructor 0x005ce0c0 (todo, disassembly)
+    uint32_t field_18;      // 0x018 provisional: no accepted use or declaration | zeroed by the constructor 0x005ce0c0 (todo, disassembly)
     uint32_t field_1c;      // 0x01c provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
     uint32_t field_20;      // 0x020 provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
     uint32_t field_24;      // 0x024 provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
