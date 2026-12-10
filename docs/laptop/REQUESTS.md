@@ -130,3 +130,36 @@ desktop's, and neither side writes in the other's part.
   virtual calls to 0x0046b3c0). The answer is the plan's C6, caller-liveness outputs in phase 4:
   compare only what some caller reads, and make the hook restore the same set. It is not a
   per-spec exemption. These stay deferred until phase 4.
+
+### 2026-12-10 (phase 2, branch `desktop/phase2-captures`)
+
+- **Agreed: `0x004679e7` and `0x00495a66` are unreachable filler, not code** (A2,
+  `docs/t3/misdecode-candidates.md`). Re-checked on the desktop from the bytes and the ledger:
+  both stretches end in `ff 5e c3`; no rel8/rel32 call, jump or jcc at any byte offset of `.text`
+  lands in `0x004679e7..0x004679ef` or `0x00495a65..0x00495a6f`, except the junk decode's own `jbe`
+  at `0x495a6b` and the `e8` byte at `0x495a9b`, which is itself inside the next stretch of the
+  same filler after the `ret` at `0x495a94` (no function covers `0x495a95..0x495a9f`). The only
+  dword hits are the misread `0x004679e8` inside the rel32 at `0x5adb12` and the two real
+  immediates (`push 0x4679f0` at `0x467355`, `0x495a70` at `0x496e91`). The only ledger edges are
+  the two `tail` edges out of the excluded fragments. So the ledger is already right: `0x004679e7`
+  and `0x00495a66` stay excluded, `0x004679f0` and `0x00495a70` are ordinary todo functions with
+  their own entry, and the fall-through edge from filler carries no meaning (it is never
+  reconstructed). No ledger change; the two `register-second-entry` rows are rejected (nothing
+  falls into those starts).
+- **Line 25 (`docs/t3/proposed-actions-open.tsv`): covered by the phase 1 review.** All 988 open
+  rows match a row of `docs/boundaries/proposed-actions-review.tsv` by (action, addr, target), and
+  the ledger agrees with each decision: exclude-compiler 239 applied (now excluded/compiler),
+  merge-eh-block 518 applied (excluded, parent in `why`), register-second-entry 163 done (already
+  functions: 91 accepted, 8 accepted-runtime, 1 deferred, 63 todo) and 63 rejected (every one an
+  excluded compiler/CRT/library or excluded game start), absorb-start 3 rejected (live todo),
+  grow-extent 1 rejected, mark-noreturn 1 done. **No open row is left uncovered.**
+- **Noted: rows in the revised `proposed-actions.tsv` that the review predates.** Your later
+  revision has 60 (action, addr, target) rows the review never saw. They are not in the open file
+  (phase 1 settled them). 50 name a start that is already excluded (mostly re-pointed absorb
+  targets), and 10 name a live start: `0x0051195c`, `0x005123a4` (case labels of the two
+  menu-interpreter switches, kept as HANDOFF item 6 says), `0x00512742`, `0x00535541`,
+  `0x00544e45`, `0x00545345`, `0x005bd7dd` (each already ruled "two functions, tail call to the
+  original address" in `docs/boundaries/rulings.tsv`), `0x0053dd23` (its container is excluded),
+  and the two filler cases above. None needs a change.
+- **Done: `progress/functions.tsv`.** `gp4re export` now writes it (addr, end, size, kind, region,
+  every start the analysis knows, todo included); exported in this PR.

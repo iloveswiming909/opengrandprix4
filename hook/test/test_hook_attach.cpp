@@ -9,8 +9,11 @@
 //   * stxt guard: two sections named like GP4's wrapper sections (stxtC code, stxtD
 //     data) are read, written and executed and must show up as stxt-touch events;
 //   * coverage: one INT3 armed on cov_target must fire once and be logged;
-//   * telemetry: `outer_site` starts with a `call rel32` that the hook redirects; 1000
-//     calls must give 1000 rows (integrity at tick 1, threads at 1/100/1000, vmmap at 1000);
+//   * telemetry: the [telemetry] entry= tap wraps `step_entry` (like GP4's Sim_Step it starts
+//     with a `call rel32`, moved into a trampoline); `outer_site` calls it 1000 times, which
+//     must give 1000 rows (integrity at tick 1, threads at 1/100/1000, vmmap at 1000);
+//   * heap snapshots (format 2): inner_tick writes the step number into a private buffer, so
+//     the rebase at step 5 and the XOR deltas at steps 9 and 13 can be checked byte for byte;
 //   * DirectInput8Create must forward to the system dinput8.dll.
 // [hooks] never apply outside GP4.exe, so no reconstruction is patched in here.
 #define WIN32_LEAN_AND_MEAN
@@ -31,10 +34,12 @@ volatile double g_f64 = 0.0;
 struct Rec { uint32_t pad; int32_t value; };
 Rec g_rec = {0, 0};
 Rec* volatile g_rec_ptr = &g_rec;
+int32_t* volatile g_heap_buf = nullptr;     // a private read-write region: heap snapshots carry it
 }
 
 extern "C" __declspec(noinline) void __cdecl inner_tick() {
     int32_t c = ++g_counter;
+    if (g_heap_buf) g_heap_buf[0x2000 / 4] = c;
     g_u16 = (uint16_t)(c * 3);
     g_i8 = (int8_t)-(c & 0x7f);
     g_f32 = c * 0.5f;
@@ -42,10 +47,18 @@ extern "C" __declspec(noinline) void __cdecl inner_tick() {
     g_rec.value = c * 7;
 }
 
-// The telemetry call site: exactly `call rel32; ret`.
-extern "C" __declspec(naked) void outer_site() {
+// The function the [telemetry] entry tap wraps: `call rel32; ret`, like Sim_Step's first bytes.
+extern "C" __declspec(naked) void step_entry() {
     __asm {
         call inner_tick
+        ret
+    }
+}
+
+// Calls the step: exactly `call rel32; ret`.
+extern "C" __declspec(naked) void outer_site() {
+    __asm {
+        call step_entry
         ret
     }
 }
@@ -181,13 +194,13 @@ int main(int argc, char** argv) {
 
     FILE* f = fopen((dir + "\\gp4hook.ini").c_str(), "w");
     fprintf(f, "; written by test_hook_attach\n[hooks]\n0x00401d80=1\n\n[coverage]\nenabled=1\n\n");
-    fprintf(f, "[telemetry]\ncallsite=0x%08x\n\n[watch]\n", (uint32_t)&outer_site);
+    fprintf(f, "[telemetry]\nentry=0x%08x\n\n[watch]\n", (uint32_t)&step_entry);
     fprintf(f, "step=i32@0x%08x\nu16=u16@0x%08x\ni8=i8@0x%08x\nf32=f32@0x%08x\nf64=f64@0x%08x\n",
             (uint32_t)&g_counter, (uint32_t)&g_u16, (uint32_t)&g_i8, (uint32_t)&g_f32, (uint32_t)&g_f64);
     fprintf(f, "rec=i32@[0x%08x]+0x4\nhex=x16@0x%08x\nbogus=q99@0x%08x\n\n", (uint32_t)&g_rec_ptr,
             (uint32_t)&g_u16, (uint32_t)&g_counter);
     fprintf(f, "[marks]\nkey=0x87\n\n[measure]\nstxt_guard=1\ntest_host=1\n\n");
-    fprintf(f, "[snapshot]\nenabled=1\nsession=harness\nfirst=20\nevery=0\nmax=30\nheap_ticks=5\n\n");
+    fprintf(f, "[snapshot]\nenabled=1\nsession=harness\nfirst=20\nevery=0\nmax=30\nheap_ticks=5,9,13\n\n");
     fprintf(f, "[snapshot_sites]\n0x%08x=first=2 every=3 max=4 heap=1 wait=1\n0x%08x=first=1 max=1 heap=0 ; nested\n"
             "0x%08x=first=1\n", (uint32_t)&site_call, (uint32_t)&nest_call, (uint32_t)&cov_target);
     fclose(f);
@@ -201,15 +214,16 @@ int main(int argc, char** argv) {
     g_touched = CreateEventA(nullptr, TRUE, FALSE, nullptr);
     HANDLE th = CreateThread(nullptr, 0, worker, nullptr, 0, nullptr);
     printf("worker_tid=%lu\n", GetThreadId(th));
-    printf("inner_tick=%08x counter=%08x\n", (uint32_t)&inner_tick, (uint32_t)&g_counter);
+    g_heap_buf = (int32_t*)VirtualAlloc(nullptr, 0x10000, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+    printf("inner_tick=%08x counter=%08x step_entry=%08x heap_buf=%08x\n", (uint32_t)&inner_tick,
+           (uint32_t)&g_counter, (uint32_t)&step_entry, (uint32_t)(uintptr_t)g_heap_buf);
 
     HMODULE h = LoadLibraryA(dll.c_str());
     CHECK(h != nullptr, "LoadLibrary failed (%lu)", GetLastError());
     if (!h) return 1;
     CHECK(*(uint8_t*)&cov_target == 0xCC, "coverage breakpoint not armed on cov_target");
-    CHECK(*(uint8_t*)&outer_site == 0xE8, "telemetry patch is not a call");
-    uint32_t target = (uint32_t)&outer_site + 5 + *(int32_t*)((uint8_t*)&outer_site + 1);
-    CHECK(target != (uint32_t)&inner_tick, "telemetry call site not redirected");
+    CHECK(*(uint8_t*)&outer_site == 0xE8, "outer_site changed (the tap is on step_entry)");
+    CHECK(*(uint8_t*)&step_entry == 0xE9, "telemetry entry tap: step_entry does not start with a jmp");
 
     CHECK(cov_target(5) == 16, "cov_target result changed");
     CHECK(*(uint8_t*)&cov_target != 0xCC, "coverage breakpoint not restored after its hit");

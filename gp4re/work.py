@@ -264,6 +264,11 @@ def packet(con, addr: int, full_asm: bool = False, seen: set | None = None) -> s
     if ins:
         L.append("   " + "; ".join(ins))
     L.append(f"   suggested spec: {suggest_spec(f)}")
+    try:
+        from . import suggest as _sg
+        L += _sg.packet_lines(con, b, addr)
+    except Exception as e:                       # a suggestion never breaks the packet
+        L.append(f"   (domain suggestions unavailable: {type(e).__name__}: {e})")
     nm = con.execute("SELECT * FROM names WHERE addr=?", (addr,)).fetchone()
     if nm:
         L.append(f"   name: {nm['name']} {nm['type'] or ''} ({nm['conf']}, {nm['source']}: {nm['evidence'] or ''})")
@@ -712,4 +717,10 @@ def export(con) -> list[str]:
                          "'deferred','excluded') ORDER BY addr"):
         acc.append(f"{hx(r['addr'])} {r['state']} {r['src'] or ''}".rstrip())
     (pd / "ledger.txt").write_text("\n".join(acc) + "\n")
-    return ["progress/report.json", "progress/symbols.txt", "progress/ledger.txt"]
+    # Every function start the analysis knows, with its extent, kind and region: the boundary
+    # list the laptop and outside readers work from without the DB.
+    fn = ["addr\tend\tsize\tkind\tregion"]
+    for r in con.execute("SELECT addr, end_addr, size, kind, region FROM functions ORDER BY addr"):
+        fn.append(f"{hx(r['addr'])}\t{hx(r['end_addr'])}\t{r['size']}\t{r['kind'] or ''}\t{r['region'] or ''}")
+    (pd / "functions.tsv").write_text("\n".join(fn) + "\n", newline="\n")
+    return ["progress/report.json", "progress/symbols.txt", "progress/ledger.txt", "progress/functions.tsv"]

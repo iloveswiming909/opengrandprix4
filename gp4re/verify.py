@@ -104,6 +104,20 @@ def _spec_replay(text: str) -> str:
     return m.group(1) if m else ""
 
 
+def auto_replay(addr: int, root: Path = REPO) -> str:
+    """Sessions with real entry states of `addr` (C1): a candidate's try or probe folds them into
+    the emu gate (T1r union coverage) without --replay. Regress and accepted verdicts keep exactly
+    the sessions they were accepted with. config [oracle] auto_replay = false turns it off."""
+    from .config import oracle
+    try:
+        if not oracle("auto_replay"):
+            return ""
+    except KeyError:
+        pass
+    from . import capture as _cap
+    return _cap.auto_replay(addr, root)
+
+
 def fingerprint(cand: Path, root: Path = REPO, replay: str = "") -> str:
     """Everything a verdict depends on besides GP4.exe: the candidate, the gates (gp4re), headers,
     runtime, specs (layouts, exemptions), the oracle config and the replay sessions it ran on (their
@@ -124,6 +138,8 @@ def fingerprint(cand: Path, root: Path = REPO, replay: str = "") -> str:
             h.update((d / "session.json").read_bytes())
             for p in sorted(d.glob("*.cap")) + sorted(d.glob("*.bin")):
                 h.update(f"{p.name}:{p.stat().st_size}".encode())
+            if (d / "derived.json").exists():
+                h.update((d / "derived.json").read_bytes())
     return h.hexdigest()[:16]
 
 
@@ -278,6 +294,7 @@ def run(addr: int, candidate: Path | None = None, root: Path = REPO, agent: str 
     if candidate is not None:
         probs = lint_candidate(addr, candidate)
         source = candidate
+        replay = effective_replay(replay, auto_replay(addr, root))   # captured/derived states count
     else:
         hits = accepted_source(root, addr)
         probs = [] if len(hits) == 1 else [f"expected one source src/gp4/<track>/{addr:08x}.cpp, found {len(hits)}"]

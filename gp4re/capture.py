@@ -38,7 +38,8 @@ WRITABLE_HI = 0xB52000          # one past the last image page
 N_BASE_PAGES = (WRITABLE_HI - WRITABLE_LO) // PAGE      # 1361
 STEP_COUNTER = 0x0063B830       # [0x63b830], the sim step counter, stored in every capture header
 MAGIC = b"GP4C"
-VERSION = 1
+VERSION = 1                     # what write_capture writes; read_capture also takes 2 (heap base, below)
+VERSIONS = (1, 2)
 BASE_ZLIB_LEVEL = 1
 REG_ORDER = ("eax", "ecx", "edx", "ebx", "esp", "ebp", "esi", "edi", "eflags")
 SESSION_NAME_RE = re.compile(r"[A-Za-z0-9_.-]+")
@@ -62,7 +63,12 @@ class Capture:
       fpu    : 108-byte FNSAVE image (stack order), then u32 mxcsr
       stack  : u32 n, then n bytes copied from [esp, esp+n)      ([esp] is the return address)
       delta  : u32 count, then count x { u32 page_va, u32 comp_len, zlib(4096 bytes) }
-      heap   : u32 count, then count x { u32 va, u32 len, zlib(len bytes) }
+      heap   : u32 count, then count x { u32 va, u32 comp_len, zlib(raw) }
+      v2     : u32 heap_base (k: heap_base_<k>.bin in the same directory; 0 = none), u32 n,
+               n x { u32 va, u32 size }: the heap regions present. A v2 heap record's va has
+               bit 0 set when its pages are XORed against the heap base; the regions' pages
+               no record covers come from the base. read_capture rebuilds the full regions
+               into ``heap``, so a v2 capture replays exactly like a v1 one.
     """
     func: int
     seq: int
@@ -76,6 +82,8 @@ class Capture:
     step: int = 0
     qpc: int = 0
     version: int = VERSION
+    heap_base: int = 0               # v2: the heap base file number the records refer to
+    heap_regions: list = field(default_factory=list)   # v2: (va, size) present at the snapshot
 
 
 def write_capture(path: Path, cap: Capture) -> None:
@@ -121,7 +129,80 @@ def _zlib_one(blob: bytes, want: int, where: str) -> bytes:
     return raw
 
 
-def read_capture(path: Path, *, expect_func: int | None = None, strict: bool = True) -> Capture:
+_HEAP_BASE_CACHE: dict = {}
+
+
+def read_heap_base(path: Path) -> dict[int, bytes]:
+    """``heap_base_<k>.bin``: {u32 va, u32 raw_len, u32 comp_len, zlib} records, split into pages.
+    The last one read is cached (consecutive captures share a base)."""
+    key = (str(path), path.stat().st_mtime_ns)
+    if key in _HEAP_BASE_CACHE:
+        return _HEAP_BASE_CACHE[key]
+    raw, o, pages = path.read_bytes(), 0, {}
+    while o < len(raw):
+        if o + 12 > len(raw):
+            raise CaptureError(f"{path.name}: truncated record header at {o}")
+        va, raw_len, comp_len = struct.unpack_from("<III", raw, o)
+        o += 12
+        if va & (PAGE - 1) or raw_len % PAGE:
+            raise CaptureError(f"{path.name}: record {va:#x}+{raw_len:#x} is not whole pages")
+        data = _zlib_one(raw[o:o + comp_len], raw_len, f"{path.name} {va:#x}")
+        o += comp_len
+        for k in range(0, raw_len, PAGE):
+            pages[va + k] = data[k:k + PAGE]
+    _HEAP_BASE_CACHE.clear()
+    _HEAP_BASE_CACHE[key] = pages
+    return pages
+
+
+def _xor(a: bytes, b: bytes) -> bytes:
+    return (int.from_bytes(a, "little") ^ int.from_bytes(b, "little")).to_bytes(len(a), "little")
+
+
+def materialize_heap(path: Path, records: list, base_k: int, regions: list, *, strict: bool = True) -> list:
+    """The full heap regions of a v2 capture: base pages, then the records over them (XOR ones
+    against the base). Returns [(va, bytes)] in region order."""
+    base = {}
+    if base_k:
+        bp = path.parent / f"heap_base_{base_k}.bin"
+        if not bp.exists():
+            raise CaptureError(f"{path.name}: heap base {bp.name} missing")
+        base = read_heap_base(bp)
+    bufs = []
+    for va, size in sorted(regions):
+        buf = bytearray(size)
+        for pg in range(va, va + size, PAGE):
+            b = base.get(pg)
+            if b is not None:
+                buf[pg - va:pg - va + PAGE] = b
+        bufs.append((va, buf))
+    starts = [va for va, _ in bufs]
+    import bisect
+    # page by page: the hook merges contiguous pages into one record even across two adjacent
+    # regions (c1b, 2026-12-10), so a record may span regions
+    for tag, data in records:
+        va, xor = tag & ~1, tag & 1
+        for k in range(0, len(data), PAGE):
+            pg = va + k
+            i = bisect.bisect_right(starts, pg) - 1
+            if i < 0 or pg + PAGE > bufs[i][0] + len(bufs[i][1]):
+                if strict:
+                    raise CaptureError(f"{path.name}: heap record page {pg:#x} outside the region list")
+                continue
+            rva, buf = bufs[i]
+            d = data[k:k + PAGE]
+            if xor:
+                b = base.get(pg)
+                if b is None:
+                    raise CaptureError(f"{path.name}: XOR record page {pg:#x} has no base page")
+                d = _xor(d, b)
+            buf[pg - rva:pg - rva + PAGE] = d
+    return [(va, bytes(buf)) for va, buf in bufs]
+
+
+def read_capture(path: Path, *, expect_func: int | None = None, strict: bool = True,
+                 materialize: bool = True) -> Capture:
+    """``materialize=False`` leaves a v2 capture's heap as its raw records (validation, stats)."""
     raw = path.read_bytes()
     o = 0
 
@@ -137,8 +218,8 @@ def read_capture(path: Path, *, expect_func: int | None = None, strict: bool = T
         raise CaptureError(f"{path.name}: bad magic")
     version, func, seq, tid, step = struct.unpack("<IIIII", take(20))
     (qpc,) = struct.unpack("<Q", take(8))
-    if strict and version != VERSION:
-        raise CaptureError(f"{path.name}: version {version} != {VERSION}")
+    if strict and version not in VERSIONS:
+        raise CaptureError(f"{path.name}: version {version} not in {VERSIONS}")
     if strict and expect_func is not None and func != expect_func:
         raise CaptureError(f"{path.name}: header func {func:#010x} != {expect_func:#010x}")
     regs = dict(zip(REG_ORDER, struct.unpack("<9I", take(36))))
@@ -169,10 +250,17 @@ def read_capture(path: Path, *, expect_func: int | None = None, strict: bool = T
         if strict and (not d.eof or d.unused_data):
             raise CaptureError(f"{path.name}: heap {va:#x}: comp_len is not a single complete zlib stream")
         heap.append((va, data))
+    heap_base, regions = 0, []
+    if version >= 2:
+        heap_base, n_reg = struct.unpack("<II", take(8))
+        regions = [struct.unpack("<II", take(8)) for _ in range(n_reg)]
+        if materialize and (regions or heap):
+            heap = materialize_heap(path, heap, heap_base, regions, strict=strict)
     if strict and o != len(raw):
         raise CaptureError(f"{path.name}: {len(raw) - o} trailing bytes after the last record")
     return Capture(func=func, seq=seq, regs=regs, fnsave=fnsave, mxcsr=mxcsr, stack=stack,
-                   delta=delta, heap=heap, tid=tid, step=step, qpc=qpc, version=version)
+                   delta=delta, heap=heap, tid=tid, step=step, qpc=qpc, version=version,
+                   heap_base=heap_base, heap_regions=regions)
 
 
 def write_base(path: Path, pages: dict[int, bytes]) -> None:
@@ -937,9 +1025,15 @@ def replay_differential(gp4: Binary, dll: Binary, rec, spec, sessions, *, fpucw:
     for sess in sessions:
         caps = sess.caps_for(rec.addr)
         listed = [int(f, 16) if isinstance(f, str) else int(f) for f in sess.meta.get("functions", [])]
-        parents = [] if caps else [f for f in listed if f != rec.addr and sess.caps_for(f)]
+        # derive from parents when the function's own captures are fewer than T1r needs
+        parents = [] if len(caps) >= T1R_MIN else [f for f in listed if f != rec.addr and sess.caps_for(f)]
+        indexed = [f for f in derived_parents(sess, rec.addr) if f in parents]
         reaching = [f for f in parents if _reaches(f, rec.addr)]
-        if reaching:
+        if indexed:
+            # `gp4re capture derive` saw these parents' original runs enter the function: exactly the
+            # ones to derive from (indirect calls included, which the static check cannot follow)
+            parents = indexed
+        elif reaching:
             # a parent whose every static path to the target runs through another listed parent or a
             # stubbed bridge adds nothing of its own (the states come through that parent, or never)
             cut = frozenset(REPLAY_STUBS)
@@ -965,14 +1059,15 @@ def replay_differential(gp4: Binary, dll: Binary, rec, spec, sessions, *, fpucw:
                 note_invalid(unusable)
             continue
         base_pages = base_cache[id(sess)]
-        if not caps:                               # derive the entry states from the parent snapshots
+        if parents:                                # derive the entry states from the parent snapshots
             import itertools
-            caps = itertools.chain.from_iterable(
+            own = list(caps)
+            caps = itertools.chain(own, itertools.chain.from_iterable(
                 derive_captures(m, _spread(sess.caps_for(parent)), base_pages, rec.addr, limit=spec.derive or DERIVE_MAX,
                                 ticks=spec.forward[0], every=spec.forward[1],
                                 maxinsn=_replay_budget(spec) * 4, stack_regions=stack_regions,
                                 note=lambda why: reasons.__setitem__(f"derive: {why}", reasons.get(f"derive: {why}", 0) + 1))
-                for parent in parents)
+                for parent in parents))
 
         for cap_path in caps:
             forward = isinstance(cap_path, Capture) and getattr(cap_path, "forward", 0) > 0
@@ -1491,11 +1586,17 @@ def _validate_session_dir(srcp: Path) -> dict:
         m = re.fullmatch(r"([0-9a-fA-F]{8})_(\d{6})\.cap", p.name)
         if not m:
             raise CaptureError(f"{p.name}: name must be <addr8hex>_<seq6>.cap")
-        read_capture(p, expect_func=int(m.group(1), 16))
+        cap = read_capture(p, expect_func=int(m.group(1), 16), materialize=False)
+        if cap.heap_base and not (srcp / f"heap_base_{cap.heap_base}.bin").exists():
+            raise CaptureError(f"{p.name}: heap_base_{cap.heap_base}.bin missing")
+    for hb in sorted(srcp.glob("heap_base_*.bin")):
+        read_heap_base(hb)
     return meta
 
 
-def cmd_import(src: str, name: str | None, repo: Path) -> dict:
+def cmd_import(src: str, name: str | None, repo: Path, move: bool = False) -> dict:
+    """Validate a hook session directory and bring it under build/captures/<name>. move=True
+    renames the files instead of copying them (same drive: no second copy on disk)."""
     srcp = Path(src)
     name = name or srcp.name
     if not SESSION_NAME_RE.fullmatch(name):
@@ -1509,7 +1610,10 @@ def cmd_import(src: str, name: str | None, repo: Path) -> dict:
     copied = 0
     for p in srcp.iterdir():
         if p.suffix in (".cap", ".bin", ".json"):
-            shutil.copyfile(p, dest / p.name)
+            if move:
+                shutil.move(str(p), str(dest / p.name))
+            else:
+                shutil.copyfile(p, dest / p.name)
             copied += 1
     return {"session": name, "dest": str(dest), "files": copied, "functions": meta.get("functions", [])}
 
@@ -1540,10 +1644,180 @@ def cmd_list(addr: int, repo: Path) -> list[dict]:
         sess = open_session(d)
         for p in sess.caps_for(addr):
             try:
-                cap = read_capture(p, expect_func=addr)
+                cap = read_capture(p, expect_func=addr, materialize=False)
                 rows.append({"session": d.name, "file": p.name, "seq": cap.seq, "step": cap.step,
                              "esp": f"0x{cap.regs['esp']:08x}", "delta_pages": len(cap.delta),
                              "heap": len(cap.heap), "stack_bytes": len(cap.stack)})
             except CaptureError as e:
                 rows.append({"session": d.name, "file": p.name, "error": str(e)})
     return rows
+
+
+# ---------------------------------------------------------------- derived entry states (C1, phase 2)
+DERIVED_FILE = "derived.json"
+DERIVE_INDEX_PARENTS = 24        # parent captures run per captured function and session (spread order)
+
+
+def derive_index(sess: Session, gp4: Binary, *, fpucw: int, function_starts: set[int],
+                 parents_per_func: int = DERIVE_INDEX_PARENTS, maxinsn: int = 40_000_000,
+                 only: set[int] | None = None, log=None) -> dict:
+    """Run captured parents through the ORIGINAL from their real state (the replay set-up: init
+    calls, REPLAY_STUBS bridges stubbed) and count, for every game function entered on the way,
+    how many entry states each parent capture gives it (at most DERIVE_PER_PARENT per parent run,
+    DERIVE_MAX per function: the limits replay_differential's derivation uses). These are the
+    states replay derives on demand. Returns the derived.json document."""
+    from unicorn import UC_HOOK_BLOCK
+    from .emu import Machine
+    from .config import oracle
+    m = Machine(gp4, None, fpucw=fpucw)
+    m.drop_data_input_tracking()
+    m.stub_returns = dict(REPLAY_STUBS)
+    if m.run_init(list(oracle("init_calls"))):
+        raise CaptureError("emulator init calls failed")
+    base_pages = sess.base_pages()
+    stack_regions: list = []
+    callees: dict[int, dict] = {}
+    parents_run: dict[str, list[str]] = {}
+    starts = frozenset(function_starts)
+    for parent in sess.functions:
+        if only is not None and parent not in only:
+            continue
+        caps = _spread(sess.caps_for(parent))[:parents_per_func]
+        for cap_path in caps:
+            try:
+                pcap = read_capture(cap_path)
+            except CaptureError as e:
+                if log:
+                    log(f"  {cap_path.name}: malformed ({e})")
+                continue
+            esp = pcap.regs["esp"]
+            stack_top, sp = _ensure_stack(m, esp, len(pcap.stack), stack_regions)
+            if sp or _apply_once(m, base_pages, pcap):
+                continue
+            seen: dict[int, int] = {}
+
+            def on_block(uc, address, size, user, seen=seen):
+                if address in starts:
+                    seen[address] = seen.get(address, 0) + 1
+
+            h = m.uc.hook_add(UC_HOOK_BLOCK, on_block)
+            try:
+                from .emu import GPR_ID
+                r = m.call(pcap.func, regs={k: pcap.regs[k] for k in GPR_ID if k in pcap.regs}, stack=pcap.stack[4:],
+                           st_in=[], n_st_out=0, capture_flags=False, maxinsn=maxinsn,
+                           input_flags=pcap.regs["eflags"], esp_at=esp + 4, frstor=pcap.fnsave, stack_top=stack_top)
+                status = r.status
+            except Exception as e:                  # one bad parent never stops the index
+                status = f"raised {type(e).__name__}"
+            finally:
+                m.uc.hook_del(h)
+                m.applied_key = None
+            parents_run.setdefault(f"0x{parent:08x}", []).append(cap_path.name)
+            seen.pop(parent, None)                  # the parent's own entry is its capture
+            for f, n in seen.items():
+                c = callees.setdefault(f, {"states": 0, "parents": set()})
+                c["states"] = min(DERIVE_MAX, c["states"] + min(n, DERIVE_PER_PARENT))
+                c["parents"].add(parent)
+            if log:
+                log(f"  {cap_path.name}: {status}, {len(seen)} functions entered")
+    return {"version": 1, "session": sess.path.name, "parents_run": parents_run,
+            "callees": {f"0x{f:08x}": {"states": c["states"], "parents": sorted(f"0x{p:08x}" for p in c["parents"])}
+                        for f, c in sorted(callees.items())}}
+
+
+def read_derived(sess: Session) -> dict:
+    p = sess.path / DERIVED_FILE
+    if not p.exists():
+        return {}
+    try:
+        return json.loads(p.read_text()).get("callees", {})
+    except (ValueError, OSError):
+        return {}
+
+
+def derived_parents(sess: Session, addr: int) -> list[int]:
+    """The captured functions whose original runs entered `addr` (derived.json), or []."""
+    row = read_derived(sess).get(f"0x{addr:08x}")
+    return [int(p, 16) for p in row["parents"]] if row else []
+
+
+def states_by_function(repo: Path) -> dict[int, dict]:
+    """Every function with real entry states across build/captures: {addr: {"captured": n,
+    "derived": n, "sessions": [names]}}. Captured = .cap files of the function itself; derived =
+    derived.json counts (the same limits replay uses)."""
+    root = captures_root(repo)
+    out: dict[int, dict] = {}
+    if not root.exists():
+        return out
+    for d in sorted(root.iterdir()):
+        if not (d / "session.json").exists():
+            continue
+        for p in d.glob("*.cap"):
+            m = re.fullmatch(r"([0-9a-fA-F]{8})_\d{6}\.cap", p.name)
+            if m:
+                row = out.setdefault(int(m.group(1), 16), {"captured": 0, "derived": 0, "sessions": []})
+                row["captured"] += 1
+                if d.name not in row["sessions"]:
+                    row["sessions"].append(d.name)
+        for f, c in read_derived(open_session(d)).items():
+            row = out.setdefault(int(f, 16), {"captured": 0, "derived": 0, "sessions": []})
+            row["derived"] += int(c.get("states", 0))
+            if d.name not in row["sessions"]:
+                row["sessions"].append(d.name)
+    return out
+
+
+def auto_replay(addr: int, repo: Path) -> str:
+    """The sessions holding real entry states of `addr` (its own captures or derived ones), joined
+    with '+', for work try/probe to fold into the gate (T1r union coverage) without a --replay."""
+    row = states_by_function(repo).get(addr)
+    return "+".join(row["sessions"]) if row else ""
+
+
+def cmd_derive(names: str, repo: Path, only: str | None = None) -> dict:
+    """gp4re capture derive [SESSIONS]: write derived.json for each session (all when omitted)."""
+    import sqlite3
+    from . import db as dbm
+    from .config import oracle
+    from .verify import gp4_binary
+    root = captures_root(repo)
+    sessions = resolve_sessions(names, repo) if names else [open_session(d) for d in sorted(root.iterdir())
+                                                              if (d / "session.json").exists()]
+    con = dbm.connect(readonly=True)
+    fpucw = dbm.meta_get(con, "fpucw") or oracle("fpu_cw")
+    starts = {r[0] for r in con.execute("SELECT addr FROM functions WHERE kind='game'")}
+    con.close()
+    gp4 = gp4_binary()
+    only_set = {int(x, 16) for x in only.split(",")} if only else None
+    out = []
+    for sess in sessions:
+        t0 = time.time()
+        print(f"deriving {sess.path.name} ...", flush=True)
+        doc = derive_index(sess, gp4, fpucw=fpucw, function_starts=starts, only=only_set,
+                           log=lambda s: print(s, flush=True))
+        (sess.path / DERIVED_FILE).write_text(json.dumps(doc, indent=1) + "\n")
+        out.append({"session": sess.path.name, "callees": len(doc["callees"]),
+                    "parents_run": sum(len(v) for v in doc["parents_run"].values()), "seconds": round(time.time() - t0)})
+    return {"sessions": out}
+
+
+def cmd_states(repo: Path, minimum: int = 8) -> dict:
+    """gp4re capture states: how many todo and deferred functions have at least `minimum` real
+    entry states (own captures + derived), the count T1r needs (T1R_MIN)."""
+    from . import db as dbm
+    con = dbm.connect(readonly=True)
+    rows = {r[0]: r[1] for r in con.execute("SELECT addr, state FROM ledger WHERE state IN ('todo','deferred')")}
+    con.close()
+    states = states_by_function(repo)
+    out = {"minimum": minimum, "todo": 0, "deferred": 0, "todo_any": 0, "deferred_any": 0, "functions": []}
+    for a, st in sorted(rows.items()):
+        row = states.get(a)
+        if not row:
+            continue
+        n = row["captured"] + row["derived"]
+        out[f"{st}_any"] += 1
+        if n >= minimum:
+            out[st] += 1
+            out["functions"].append({"addr": f"0x{a:08x}", "state": st, "captured": row["captured"],
+                                     "derived": row["derived"], "sessions": "+".join(row["sessions"])})
+    return out

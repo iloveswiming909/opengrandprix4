@@ -278,7 +278,8 @@ def check_placement(root: Path, armed: list[int]) -> dict | None:
             "armed_starts": sum(1 for a in armed if cm.is_start(a) and a not in bad_cov),
             "armed_ptr": sum(1 for a in armed if not cm.is_start(a) and a not in bad_cov),
             "hooks": len(hooks), "hook_starts": sum(cm.is_start(a) for a in hooks),
-            "callsite": dict(ini_keys(ini, "telemetry")).get("callsite", ""), "bad": bad}
+            "callsite": (("entry " + t["entry"]) if (t := dict(ini_keys(ini, "telemetry"))).get("entry")
+                         else t.get("callsite", "")), "bad": bad}
 
 
 def report_placement(p: dict | None, root: Path) -> None:
@@ -295,7 +296,7 @@ def report_placement(p: dict | None, root: Path) -> None:
           f"{p['armed_ptr']} in code reached only through pointers (decoded from themselves: not inside any "
           f"other instruction, not proven safe), {p['armed_bad']} BAD (below)")
     print(f"  [hooks] on: {p['hooks']} ({p['hook_starts']} on decoded instruction starts)")
-    print(f"  telemetry call site: {p['callsite'] or 'none'}")
+    print(f"  telemetry tap: {p['callsite'] or 'none'}")
     for what, a, why in p["bad"]:
         print(f"  BAD {what} {('0x%08x ' % a) if a else ''}{why}")
     print("  VERDICT placement: " + (f"NOT CLEAN - {len(p['bad'])} problem(s) listed above" if p["bad"]
@@ -445,7 +446,7 @@ def report_fpu(d: dict, rows: list[dict]) -> None:
 def report_telemetry(rows: list[dict], cols: list[str], d: dict) -> None:
     section("telemetry")
     if not rows:
-        print("  no telemetry.csv rows (did a session start? is [telemetry] callsite set?)")
+        print("  no telemetry.csv rows (did a session start? is [telemetry] entry (or callsite) set?)")
         return
     ticks = [int(r["tick"]) for r in rows]
     print(f"  rows: {len(rows)}  (tick {ticks[0]}..{ticks[-1]}; columns: {', '.join(cols)})")

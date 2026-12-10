@@ -13,9 +13,14 @@
 //                                    ("--- mark N ---" in coverage.log, `mark` column in
 //                                    telemetry.csv) so boot/menu/session/race can be told
 //                                    apart (gp4re runtime coverage-import, tools/m0_report.py)
-//   [telemetry]  callsite=0x...   -> redirects one `call rel32` (e.g. the sim tick in the
-//                                    main loop) through a stub that calls the original and
-//                                    then samples one row into telemetry.csv:
+//   [telemetry]  entry=0x4362cd   -> wraps one function's entry (Sim_Step) with a stub that
+//                                    calls it - the reconstruction when [hooks] replaces it,
+//                                    else the original through a trampoline - and then
+//                                    samples one row into telemetry.csv. It fires whoever
+//                                    calls the function, the original caller or a
+//                                    reconstruction of it (the old tap, callsite=0x40f960
+//                                    inside Sim_Tick 0x40f943, went silent when Sim_Tick was
+//                                    hooked). callsite=0x... (a `call rel32`) still works:
 //                                    tick (row number = calls through the site, from 1),
 //                                    ms, qpc_us, tid, fpucw, fpusw, mxcsr, mark, [watch]...
 //   [snapshot]   enabled=1 ...    -> entry-state snapshots of the telemetry call's target
@@ -304,6 +309,8 @@ static bool code_addr(uint32_t v) {
     return (v >= 0x00401000u && v < 0x005f0000u) || (v >= g_self_lo && v < g_self_hi);
 }
 
+__declspec(thread) int t_in_fault = 0;
+
 LONG CALLBACK on_fault(EXCEPTION_POINTERS* e) {
     DWORD c = e->ExceptionRecord->ExceptionCode;
     switch (c) {
@@ -316,6 +323,11 @@ LONG CALLBACK on_fault(EXCEPTION_POINTERS* e) {
     default:
         return EXCEPTION_CONTINUE_SEARCH;
     }
+    if (c == EXCEPTION_ACCESS_VIOLATION && snap::copying()) return EXCEPTION_CONTINUE_SEARCH;  // expected, skipped
+    // The stack scan below probes with IsBadReadPtr, whose own access violations come back here:
+    // they were logged as FAULT n=2.. of every real fault (run c1b). Not again.
+    if (t_in_fault) return EXCEPTION_CONTINUE_SEARCH;
+    struct InFault { InFault() { t_in_fault = 1; } ~InFault() { t_in_fault = 0; } } in_fault;
     LONG n = InterlockedIncrement(&g_faults);
     if (n > 20) return EXCEPTION_CONTINUE_SEARCH;
     const CONTEXT* x = e->ContextRecord;
@@ -455,7 +467,8 @@ DWORD WINAPI marker_thread(void* key_arg) {
 // ------------------------------------------------------------------ telemetry
 struct Watch { std::string name, type; uint32_t addr; bool deref; uint32_t off; };
 std::vector<Watch> g_watch;
-uint32_t g_tick_target = 0;
+uint32_t g_tick_target = 0;   // what the stub calls (the original, a trampoline or the reconstruction)
+uint32_t g_tick_func = 0;     // the GP4 address it stands for (snapshots record this one)
 
 bool known_type(const std::string& t) {
     static const char* types[] = {"i8", "u8", "i16", "u16", "i32", "u32", "x8", "x16", "x32", "f32", "f64"};
@@ -516,7 +529,7 @@ volatile uint8_t g_snap_on = 0;
 
 // [snapshot]: the step's entry state (snapshot.h), taken on the sim thread before the step runs.
 void __cdecl snapshot_hook(const uint32_t* frame) {
-    snap::before_step(frame, g_tick_target, g_saved_ret, g_tick + 1);
+    snap::before_step(frame, g_tick_func, g_saved_ret, g_tick + 1);
 }
 
 __declspec(naked) void tick_stub() {
@@ -546,13 +559,58 @@ __declspec(naked) void tick_stub() {
     }
 }
 
+// [telemetry] entry=: the function's own first bytes. Called after install_hooks, so a hooked
+// function's entry already holds its `jmp` to the reconstruction (or its trampoline/adapter),
+// and the stub calls that. Otherwise the first instruction moves into a trampoline: a `call rel32`
+// or `jmp rel32` is re-encoded, anything else needs entry_len=<n> (whole instructions with no
+// relative operand; gp4re runtime checks it) and is copied as it is; then `jmp entry+len`.
+uint32_t entry_target(uint32_t entry, uint32_t copy_len) {
+    const uint8_t* e = (const uint8_t*)entry;
+    if (e[0] == 0xE9 && copy_len == 0) return entry + 5 + *(const int32_t*)(e + 1);   // a [hooks] jmp
+    uint8_t* t = (uint8_t*)VirtualAlloc(nullptr, 64, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+    if (!t) return 0;
+    uint32_t n;
+    if (copy_len == 0 && e[0] == 0xE8) {
+        uint32_t callee = entry + 5 + *(const int32_t*)(e + 1);
+        t[0] = 0xE8;
+        int32_t rel = (int32_t)(callee - ((uint32_t)(uintptr_t)t + 5));
+        memcpy(t + 1, &rel, 4);
+        n = 5;
+    } else if (copy_len >= 5 && copy_len <= 32) {
+        memcpy(t, e, copy_len);
+        n = copy_len;
+    } else {
+        VirtualFree(t, 0, MEM_RELEASE);
+        return 0;
+    }
+    t[n] = 0xE9;
+    int32_t back = (int32_t)((entry + n) - ((uint32_t)(uintptr_t)t + n + 5));
+    memcpy(t + n + 1, &back, 4);
+    FlushInstructionCache(GetCurrentProcess(), t, 64);
+    return (uint32_t)(uintptr_t)t;
+}
+
 void install_telemetry() {
     char buf[64];
-    GetPrivateProfileStringA("telemetry", "callsite", "", buf, sizeof buf, ini_path().c_str());
-    uint32_t site = strtoul(buf, nullptr, 16);
-    if (!site) return;
-    if (*(uint8_t*)site != 0xE8) { logf("telemetry: %08x is not a call rel32\n", site); return; }
-    g_tick_target = site + 5 + *(int32_t*)(site + 1);
+    GetPrivateProfileStringA("telemetry", "entry", "", buf, sizeof buf, ini_path().c_str());
+    uint32_t entry = strtoul(buf, nullptr, 16);
+    uint32_t site = 0;
+    if (entry) {
+        uint32_t len = ini_u32("telemetry", "entry_len", 0);
+        g_tick_target = entry_target(entry, len);
+        if (!g_tick_target) {
+            logf("telemetry: entry %08x starts with %02x and no usable entry_len; tap not installed\n", entry,
+                 *(uint8_t*)entry);
+            return;
+        }
+        g_tick_func = entry;
+    } else {
+        GetPrivateProfileStringA("telemetry", "callsite", "", buf, sizeof buf, ini_path().c_str());
+        site = strtoul(buf, nullptr, 16);
+        if (!site) return;
+        if (*(uint8_t*)site != 0xE8) { logf("telemetry: %08x is not a call rel32\n", site); return; }
+        g_tick_target = g_tick_func = site + 5 + *(int32_t*)(site + 1);
+    }
     for (auto& kv : ini_section("watch")) {
         Watch w{kv.first};
         const std::string& v = kv.second;           // type@addr | type@[addr]+off
@@ -575,6 +633,13 @@ void install_telemetry() {
     for (auto& w : g_watch) fprintf(g_tel, ",%s", w.name.c_str());
     fprintf(g_tel, "\n");
     fflush(g_tel);
+    if (entry) {
+        bool hooked = g_tick_target != 0 && *(const uint8_t*)entry == 0xE9;
+        write_jmp(entry, (uint32_t)(uintptr_t)&tick_stub);
+        logf("telemetry: entry %08x -> stub, calls %08x (%s), %u watches\n", entry, g_tick_target,
+             hooked ? "the [hooks] reconstruction" : "trampoline to the original", (unsigned)g_watch.size());
+        return;
+    }
     uint8_t b[5] = {0xE8};
     int32_t rel = (int32_t)((uint32_t)&tick_stub - (site + 5));
     memcpy(b + 1, &rel, 4);
