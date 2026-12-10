@@ -27,6 +27,9 @@
 //   slot 3); 1 0x0046bbc0 (accepted, shared: copies the ten dwords +0x04..+0x2b from the argument object, returns
 //   this; +0x00 and +0x2c are not copied); 2 0x0046bc80 (accepted: "%02d:%02d" (0x00640898) from +0x0c and +0x08;
 //   0x0046bd40 in 0x005f0818); 3 0x0046bbf0 (todo: the split, without +0x04; 0x0046bca0 todo in 0x005f0818).
+// Units (owner answer 2026-12-10 (11.2)): the fields keep neutral names, with no time-unit interpretation. Note
+// for whoever names them: the code divides the rest after +0x0c by 6,000 (not 1,000), while the derived class prints
+// the parts as "m:ss.mmm" ("%01d:%02d.%03d"). Name the fields only when a caller shows the unit of +0x2c.
 // SIZE 0x30
 #ifndef GP4_TYPES_PROPOSED_CLASS_005F0758_H
 #define GP4_TYPES_PROPOSED_CLASS_005F0758_H
