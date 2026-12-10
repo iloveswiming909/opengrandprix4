@@ -119,7 +119,7 @@ shared type from L1 would replace. This becomes the work list for the plan's pha
 not byte matching. Do not extend `docs/t3/` or `tools/t3/` for byte matching. `tools/t3/boundaries.py`
 and the object map stay in use for L3 and L1 (vtable spans, object boundaries).
 
-## Remaining work (session 21, 2026-12-10)
+## Remaining work (session 22, 2026-12-10)
 
 **Scope (owner decision, 2026-12-10).** Phase 3's AGENTS.md rule 3 makes the desktop write shared types at
 accept time, and its `gp4-layout` agent and class-cluster order cover any family it works on. The laptop's
@@ -127,17 +127,17 @@ L1 and L2 work therefore stops at the four items below; everything else (the 30 
 25 two-file clusters, the 1,144 single-file structs) is left to the desktop's accept-time types. L0, L3 and
 L4 are closed (L4 is only re-run as headers land).
 
-| Task | In scope | Left (end of session 21) | Where the list is |
+| Task | In scope | Left (end of session 22) | Where the list is |
 |---|---|---|---|
 | **L1 classes** | families with **5 or more tied files** | **done** (session 21: 0x005f0548, base plus 0x005f0524; derived classes with no accepted own-field method get README notes, not headers, owner answer 2026-12-10 (11.1)) | `docs/types/vtable-coverage.md` (195 split vtables, the desktop's split) |
-| **L1 clusters** | clusters with **3 or more files**, except #1 (`Rec20`/`MenuItem`, ruled not one type) and #2 (class 0x005f9c08, deferred) | **10 clusters, 35 files**: #3-#7 (4 files each), #8-#12 (3 files each) | `docs/types/audit.md` section 3 |
-| **L1 GP4PP flag enums** | the bitmasks behind CarDynamicData and TrackSector flag fields (`CarPartsFlags`, `SegPitFlags`, ...) | not started | step C of the session prompts |
+| **L1 clusters** | clusters with **3 or more files**, except #1 (`Rec20`/`MenuItem`, ruled not one type) and #2 (class 0x005f9c08, deferred) | **done** (session 22: 9 files of #3, #4 and #11 trace to the car and joined CarDynamicData's adoption list; the rest got README notes, owner answer 2026-12-10 (12.2)) | `docs/types/README.md`, "Audit clusters #3-#12" |
+| **L1 GP4PP flag enums** | the bitmasks behind CarDynamicData and TrackSector flag fields (`CarPartsFlags`, `SegPitFlags`, ...) | **done** (session 22: `GP4PPFlags.h`, 99 of 159 masks confirmed; `tools/laptop_gen_flags.py`) | `docs/types/flags.md` |
 | **L2 names** | the community tool lists | not started (class names come with each family) | `docs/names/` |
 | waiting on the desktop | 4 car bases (and CarDynamicData +0x0c8, +0x250) stay probable until 0x0043021c is ruled | open (REQUESTS.md) | `docs/types/README.md` |
 
-**Estimate: about 2 laptop sessions at ~150K tokens each** (session 21): the 10 clusters about 1, the flag enums plus the community name lists about 1. Every new class header gets its adoption family in the same session (owner answer 2026-12-10 (10.2)).
+**Estimate: about half a laptop session** (session 22): the community name lists (L2), plus re-runs when the desktop answers 0x0043021c or the session 22 questions.
 
-## Status (laptop, updated 2026-12-10, session 21)
+## Status (laptop, updated 2026-12-10, session 22)
 
 - [x] **L0** done 2026-12-08, PR #15. The baseline is method (a), the backup
   `state/backups/gp4re.20261207-191516.split-baseline.sqlite`: the desktop copy, taken before
@@ -312,6 +312,21 @@ L4 are closed (L4 is only re-run as headers land).
     `record_owners` (3 files, 0 mismatches). Coverage went from 61 to 63; confirmed from 658 to 666.
   - Re-adoption line: 18 new, 18 changed.
   - **Next:** the 10 clusters (#3-#12), then the flag enums and the community lists.
+
+- **Session 22** (`docs/laptop/SESSION-2026-12-10-12.md`, `checkpoint/laptop-types-22`):
+  - **Start:** hashes OK; the export is unchanged since 4266571; no new desktop answer.
+  - **A**, owner answers (12): base-constructor fields stay in the base (no tool change); clusters with no tie get
+    notes, and the tracer runs first.
+  - **B:** clusters #3-#12.
+    - `tools/laptop_trace_clusters.py` writes `docs/types/cluster-traces.tsv`.
+    - 9 files trace to the car and joined CarDynamicData: confirmed 261 -> 276, adoption 375 -> 385 files.
+    - The rest got README notes.
+    - The audit now ties these traces per (function, struct).
+  - **C:** flag enums. `GP4PPFlags.h` covers 34 fields and 159 enumerators, 99 of them confirmed
+    (`tools/laptop_gen_flags.py`, `docs/types/flags.md`). `pitLaneState` is tested bit by bit, not as GP4PP's
+    value enum.
+  - Re-adoption line: 19 new, 18 changed.
+  - **Next:** the community name lists (L2).
 
 ## Reporting
 
