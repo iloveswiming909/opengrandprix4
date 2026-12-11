@@ -1,4 +1,4 @@
-# STATE (generated 2026-12-11 23:03 by `tools/state.py`; edit `docs/STATE.in.md`)
+# STATE (generated 2026-12-11 23:13 by `tools/state.py`; edit `docs/STATE.in.md`)
 
 - Ledger: accepted 6,126, accepted-runtime 324, deferred 155, todo 1,932, excluded 4,326; 35.221% of game code bytes.
 - Active goal `race`: todo 931, deferred 92, accepted 3,439.

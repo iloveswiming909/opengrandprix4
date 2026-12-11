@@ -98,6 +98,23 @@ about half of wave 3. Mid re-measured: 162.3K, below the big lane's 223.4K: keep
 g08 (mid) claimed 0x004d6cb0 and left its try running in the background (over 15 min, callee 0x4cc8b0 todo);
 no verdict, no defer: its lease runs out by itself. g01 and g09 stopped after one claim and were resumed.
 
+## 5. Audit of the weak passes (one opus sub-agent, 23:05-23:15)
+
+| Function | Verdict | Evidence | Action |
+|---|---|---|---|
+| 0x005ca570 | **WRONG** | the original compares the 80-bit `(+0x90) - 2*(+0x3b4)` with `+0x170`; the reconstruction narrowed it to double (and the callee 0x005d4fe0's st0 quotient too); with 2^30 / 2^-30 / 2^30 the original writes `+0x178`, the reconstruction does not | fixed (Ext compare, callee via call_regs + out_st), re-accepted on a wider spec with the extreme values, 200/200; module x87.md gained the rule |
+| 0x00504bd0 | weak-ok | 12 straight-line instructions, 1:1; callees 0x004ffc50/0x00509ed0 todo, 0x00509c80 deferred | stays accepted-runtime (T2) |
+| 0x004debd0 | weak-ok | checked instruction by instruction; only edx on an aliasing-only skip path differs | keep |
+| 0x005a94c0 | sound, strengthened | slot was a forwarder: the passed item was not observable | re-accepted with a setter slot (0x004cb030), distinct items |
+| 0x005d8610 | weak-ok | faithful; holders pinned to 0x5c1200's early return | keep; strengthen after 0x5b9ea0 + holder layout |
+| 0x005a9410 | sound, strengthened | three slots shared one stub: a swap was invisible | re-accepted with three distinct stubs, 8/8 blocks |
+| 0x005d83b0 | weak-ok | stores match; SEH matters only if a callee throws | keep |
+| 0x005d4910 | sound, strengthened | value 0 + zeroed members hid the paired arguments | re-accepted with paired fields: a swap of +0x18c/+0x194 now fails |
+| 0x0048afa0 | weak-ok | all 4 callers overwrite eax first: the liveness "eax read" is false; sNaN->qNaN via fld/fst not reproduced (bit copy) | keep; fix the liveness entry |
+| 0x0050daee | sound, strengthened | full 1:1 check | re-accepted with offsets {0,4,8,0xffff} and 3 table pointers, 54/54 |
+
+One wrong pass in ten weak ones: 200 random cases miss magnitude-dependent x87 rounding.
+
 ## Next checkpoint list (found mid-wave; rules frozen)
 
 - (f02) shape gate: `_chkstk` 0x5dd520 (frames over 4 KB) is compiler-implied; MSVC emits `__chkstk`
@@ -124,3 +141,4 @@ no verdict, no defer: its lease runs out by itself. g01 and g09 stopped after on
 - Audit (g05): 0x005d4910 pinned value=0 + zeroed members (only the callees' early-return path runs); 0x005d22a0 unvaried D3DX data.
 - (g04) 0x005aa600 block 0x5aa63b dead (0x5aaf70 returns 0 whenever id==0xffff): not a fault waiver; a lead dead-path ruling (_dead_directions source) if verified; v3.cpp otherwise matches. Audit: 0x005b7550 child pinned null (skips todo 0x005ccf40).
 - (g02) workers saved claim output to a shared build/scratch/claim2.txt that another overwrote: core should name build/scratch/<ID>-claim.txt.
+- (audit) liveness: 0x0048afa0's callers overwrite eax (0x488ed0 lea, 0x48ff30/0x491830 mov, 0x4aaec0 fnstsw ax): eax is not read.

@@ -16,4 +16,4 @@ int32_t __fastcall FUN_005a94c0(Unknown_005a94c0* self, void* /*edx*/) {
     }
     return 0;
 }
-GP4_IMPL(0x005a94c0, FUN_005a94c0, "thiscall(ptr[0x130]:{0:ptr[0x100]:{0xf4:u32{=0x0046b3c0}}, 0x14:ptr[0x40]:u32[0..3], 0x36:u16[0..4]}) -> i32")
+GP4_IMPL(0x005a94c0, FUN_005a94c0, "thiscall(ptr[0x130]:{0:ptr[0x100]:{0xf4:u32{=0x004cb030}}, 0x14:ptr[0x40]:u32{=0,0x11,0x22,0x33,0x44}, 0x36:u16[0..12]}) -> i32")

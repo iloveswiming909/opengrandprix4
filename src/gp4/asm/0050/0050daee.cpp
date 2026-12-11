@@ -87,4 +87,4 @@ void __cdecl FUN_0050daee(gp4::Regs* r) {
         pos += step;
     }
 }
-GP4_IMPL(0x0050daee, FUN_0050daee, "regs(ebx:ptr[0x180]:{*bytes, 0x16:i16[-2000..2000], 0x176:i16[-2000..2000], 0xcc:i16[-5..5]}, edi:ptr[0x2200]+0xd0:bytes) -> (); gfields={0x009e239a:u16{=0,0xffff}, 0x009e239e:u16{=0,0xffff}, 0x006975ec:ptr[0x2000]:bytes, 0x0073d198:i32[-4096..4096], 0x00948b5d:u8[0..12], 0x00948b5e:u8[0..255]}")
+GP4_IMPL(0x0050daee, FUN_0050daee, "regs(ebx:ptr[0x180]:{*bytes, 0x16:i16[-2000..2000], 0x176:i16[-2000..2000], 0xcc:i16[-5..5]}, edi:ptr[0x2200]+0xd0:bytes) -> (); gfields={0x009e239a:u16{=0,4,8,0xffff}, 0x009e239e:u16{=0,4,8,0xffff}, 0x006975ec*3/4:ptr[0x2000]:bytes, 0x0073d198:i32[-4096..4096], 0x00948b5d:u8[0..12], 0x00948b5e:u8[0..255]}")

@@ -31,4 +31,4 @@ void __fastcall FUN_005d4910(Class_005fa8cc* self, void* /*edx*/, int32_t index,
     }
 }
 // Callee state is pinned (value 0, members zero = their early-return path): strengthen 0x005cd650/0x005cd6f0 deep paths later.
-GP4_IMPL(0x005d4910, FUN_005d4910, "thiscall(ptr[0x1a0]:{0x178:i32, 0x180:i32, 0x188:i32, 0x190:i32}, i32[0..2], i32{=0}, u8{=0,1}) -> void")
+GP4_IMPL(0x005d4910, FUN_005d4910, "thiscall(ptr[0x1a0]:{0x178:i32, 0x180:i32, 0x188:i32, 0x190:i32, 0xf0:i32{=5}, 0x130:i32{=7}, 0x18c:i32{=5}, 0x194:i32{=7}}, i32[0..2], i32{=0}, u8{=0,1}) -> void")
