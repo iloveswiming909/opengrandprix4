@@ -1,0 +1,2 @@
+addr	name	evidence	agent	state	current	approve	note
+0x00494c30	Camera_BuildViewMatrix	provisional, behaviour only: cached on 6 int camera globals; D3DXMatrixTranslation(scaled pos) * RotZ*RotX*RotY of 16-bit angles into caller's matrix	f06	accepted		y	lead: D3DX translation+rotations into the caller matrix, cached on camera globals

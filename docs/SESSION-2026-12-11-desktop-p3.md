@@ -22,3 +22,49 @@ Code fixes by three lead sub-agents, each with a brief and a test; prompt edits 
 0x004d2980's worker candidate had `allocfail=@8`: 17/34 cases fault in the original (inconclusive);
 without it 200/200, the four directions after a null 0x5ab750 stay under the threshold.
 
+0x0041df3f re-accepted alone with `wall=1800` (200/200, 6 min 39 s); 0x00424814 regress alone: pass (1 min 40 s).
+Unit tests: 253, one failure (`test_readability.test_gp4_field_on_shared_type`), the same on main: pre-existing.
+Frozen as wave f at 20:01 (gates 055ecfae6631, headers 0ffea2e42f79, prompts e97db2c5744c). Commit 0d78ee3.
+
+## 2. Big lane re-run (wave f, 10 Opus, one claim each, 20:02-21:36)
+
+The ten claims the usage limit stopped last session (none were pilot picks).
+
+| Worker | Function | Result |
+|---|---|---|
+| f01 | 0x0045b260 | deferred: only flags differ, set by the epilogue `add esp,0x5c` (stack-pointer artefact), live through 0x00457b80's unknown callers |
+| f02 | 0x00483380 | deferred: shape wants `_chkstk` 0x5dd520 (0x40020-byte frame); v1 passes emu 200/200, 34/34 |
+| f03 | 0x0048ac10 | ACCEPTED (attempt 2) |
+| f04 | 0x0048afa0 | ACCEPTED (attempt 2; audit: early-exit eax) |
+| f05 | 0x0048ed40 | ACCEPTED (attempt 2) |
+| f06 | 0x00494c30 | ACCEPTED (attempt 1); named Camera_BuildViewMatrix (provisional) |
+| f07 | 0x004ad170 | accepted-runtime (GetModuleHandleA not modelled; emu skipped) |
+| f08 | 0x0050d8a3 | ACCEPTED (attempt 1, 40/40 blocks) |
+| f09 | 0x0050daee | ACCEPTED (attempt 1; audit: table offset 0 only) |
+| f10 | 0x0051b814 | deferred, no attempt: ~10^8 instructions per case, probe over wall=3600 |
+
+| Line | Workers | Accepts | Defers | Priced | Priced/accept |
+|---|---|---|---|---|---|
+| big >512 opus (non-pilot) | 10 | 7 (6 + 1 runtime) | 3 | 1,563.8K | **223.4K** (pilot 209.2K) |
+| checkpoint 4 sub-agents (3) | 3 | 4 lead accepts (3 new, 1 re-accept) | - | 1,337.7K | - |
+| lead (19:30-21:40) | - | - | - | 1,189.1K | - |
+
+Two of the three deferrals are gate rules, not code (f01 flags, f02 `_chkstk`): with them the lane
+would have been 9/10, ~174K per accept. The lane holds on non-pilot claims: 7% above the pilot.
+`tools/token_report.py` counts only `gp4-worker` by default: the big lane needs `--agent-type gp4-worker-big`.
+
+## Next checkpoint list (found mid-wave; rules frozen)
+
+- (f02) shape gate: `_chkstk` 0x5dd520 (frames over 4 KB) is compiler-implied; MSVC emits `__chkstk`
+  itself only when the frame needs it, our build does not match: treat 0x5dd520 as implied (shape),
+  then accept build/scratch/00483380/v1.cpp (emu 200/200, 34/34).
+- (f06) idiom: `GP4_GLOBAL` is an lvalue expression, not a declaration (`#define DAT_x GP4_GLOBAL(t, a)`).
+- (f07) model GetModuleHandleA (NULL -> 0x400000) in gp4re/stubs.py: 0x004ad170 (CHWMouse ctor) accepted-runtime with
+  emu skipped (0/17 blocks); re-verify for T1 after. CHWMouse type (+0 device, +4 arg, +8 created flag).
+- Audit (f09): 0x0050daee table only tested at entry offset 0 (slot word always 0). Layout: ebx record shared by
+  0x50d530/0x50d8a3/0x50daee (f08, f09).
+- Audit (f04): 0x0048afa0 early-exit eax = raw fnstsw word (sticky PE assumed clear); callers' eax read looks false
+  (0x4ab4fb masks with 0x4100, others overwrite): liveness review; hit path 0x48b161 / 0x48b12c:taken never reached.
+- (f01) 0x0045b260: only flags differ, set by the closing `add esp,0x5c` (stack-pointer artefact), live through
+  0x00457b80 (`call; pop; pop; ret 0xc`, unknown callers). Rule: flags whose last writer is the epilogue's
+  `add esp,N` are not data; exclude them from the comparison (or settle 0x00457b80's callers). v3.cpp should pass.

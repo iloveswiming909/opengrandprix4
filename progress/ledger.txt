@@ -2140,6 +2140,7 @@
 0x0045b190 accepted src/gp4/c/0045/0045b190.cpp
 0x0045b1e0 accepted src/gp4/c/0045/0045b1e0.cpp
 0x0045b255 excluded
+0x0045b260 deferred
 0x0045b49a excluded
 0x0045b4a0 accepted src/gp4/c/0045/0045b4a0.cpp
 0x0045b654 excluded
@@ -2510,6 +2511,7 @@
 0x00482cb0 accepted-runtime src/gp4/c/0048/00482cb0.cpp
 0x00482cf0 accepted src/gp4/c/0048/00482cf0.cpp
 0x00482df0 accepted src/gp4/c/0048/00482df0.cpp
+0x00483380 deferred
 0x004835a3 excluded
 0x00483821 excluded
 0x00483830 deferred
@@ -2549,6 +2551,8 @@
 0x0048aba0 accepted src/gp4/c/0048/0048aba0.cpp
 0x0048abe0 accepted src/gp4/c/0048/0048abe0.cpp
 0x0048ac03 excluded
+0x0048ac10 accepted src/gp4/c/0048/0048ac10.cpp
+0x0048afa0 accepted src/gp4/c/0048/0048afa0.cpp
 0x0048b1e8 excluded
 0x0048b2ba excluded
 0x0048b388 excluded
@@ -2567,6 +2571,7 @@
 0x0048ec03 excluded
 0x0048ec10 accepted src/gp4/c/0048/0048ec10.cpp
 0x0048ec35 excluded
+0x0048ed40 accepted src/gp4/c/0048/0048ed40.cpp
 0x0048ef68 excluded
 0x0048f3f2 excluded
 0x0048f716 excluded
@@ -2602,6 +2607,7 @@
 0x00494ad0 accepted src/gp4/c/0049/00494ad0.cpp
 0x00494af6 excluded
 0x00494c23 excluded
+0x00494c30 accepted src/gp4/c/0049/00494c30.cpp
 0x00495287 excluded
 0x00495335 excluded
 0x0049591a excluded
@@ -2713,6 +2719,7 @@
 0x004ac380 accepted src/gp4/c/004a/004ac380.cpp
 0x004acb08 excluded
 0x004ad150 accepted src/gp4/c/004a/004ad150.cpp
+0x004ad170 accepted-runtime src/gp4/c/004a/004ad170.cpp
 0x004ad3a0 accepted src/gp4/c/004a/004ad3a0.cpp
 0x004ad3c8 excluded
 0x004ad3d0 accepted src/gp4/c/004a/004ad3d0.cpp
@@ -3441,6 +3448,8 @@
 0x0050d172 excluded
 0x0050d221 accepted src/gp4/c/0050/0050d221.cpp
 0x0050d530 accepted src/gp4/asm/0050/0050d530.cpp
+0x0050d8a3 accepted src/gp4/asm/0050/0050d8a3.cpp
+0x0050daee accepted src/gp4/asm/0050/0050daee.cpp
 0x0050f609 deferred
 0x0050f811 accepted src/gp4/asm/0050/0050f811.cpp
 0x0050f827 accepted src/gp4/asm/0050/0050f827.cpp
@@ -3838,6 +3847,7 @@
 0x0051b74c deferred
 0x0051b7cb accepted src/gp4/c/0051/0051b7cb.cpp
 0x0051b7cd accepted src/gp4/c/0051/0051b7cd.cpp
+0x0051b814 deferred
 0x0051ba4c accepted src/gp4/asm/0051/0051ba4c.cpp
 0x0051baa8 accepted src/gp4/c/0051/0051baa8.cpp
 0x0051bb70 accepted src/gp4/c/0051/0051bb70.cpp
