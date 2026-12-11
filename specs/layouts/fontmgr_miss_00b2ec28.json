@@ -1,0 +1,6 @@
+{
+ "_evidence": "L4: overlay on fontmgr_00b2ec28 for FontManager::GetFont 0x005b9740's own miss paths (callers never take them: 0x005be970, 0x005c92f0 and 0x005d2af0 use the result without a null test and fault at 0x005cc3c9/0x005cc430). The family list (+8) is nullable (empty list: 0x005b97a0 -> return 0 at 0x005b97f8), and its head (fontentry_first_00b2ec28, name '', 'A' or 'AA') continues with fontentry_short_00b2ec28: one '' entry, nullable, so a family argument 'A'/'AA' can run off the end of the list (0x005b97ea fallthrough -> return 0).",
+ "globals": [
+  {"addr": "0x00b2ec30", "type": "ptr", "size": "0x8c", "fill": "layout=fontentry_first_00b2ec28+fontentry_short_00b2ec28", "nullable": true}
+ ]
+}

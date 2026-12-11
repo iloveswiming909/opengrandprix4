@@ -1,0 +1,26 @@
+{
+ "_evidence": "L4 (probe input; draft for 0x005c0020 -> 0x005d0200 / 0x005d0540): the 0x1da8-byte helper a Class_005fa138 label keeps at +0x158 (push 0x1da8 + constructor 0x005cf850 in 0x005bff30). From 0x005d0200/0x005d0540: +0 count of the entries, +4 the current index (decremented/incremented with wrap to count-1 / 0 at 0x005d0262-0x005d02ae; +8..+0x14 its neighbours), +0x18 a pointer to count 16-bit characters (read at [+0x18 + index*2], 0x005d02be), five embedded Class_005fa138 labels at +0x24, +0x604, +0xbe4, +0x11c4, +0x17a4 (stride 0x5e0; each gets vtable slot 7 [vt+0x1c] at 0x005d0218.. and then 0x005bd760), floats +0x1d84..+0x1d90 (positions/sizes passed to 0x005bd760), +0x1d94 the style key (0x005bd760 arg 7 -> label +0x188 -> 0x005b9520 on the style list 0x00b36ab8: {1, 2}, see fontstyles_00b36ab8), +0x1d98 the font (0x005cc3c0 at 0x005d02c3: fontnode_hit_00b2ec28), +0x1d9c..+0x1da4 colours. count 2..5 and index 0..1 keep every index inside the array. Each label: real vtable 0x005fa138, +0xf4 a nullable IDirect3DVertexBuffer8 with its list +0xfc empty (0x005cef00 frees the list at +0xf4+8 and releases the buffer), +0x198 a flag byte, +0x5c8/+0x5cc no linked gadgets.",
+ "size": 7592,
+ "fill": "bytes",
+ "fields": [
+  {"off": 0, "type": "i32", "values": [2, 3, 5]},
+  {"off": 4, "type": "i32", "values": [0, 1]},
+  {"off": "0x18", "type": "ptr", "size": 16, "fill": "u16{0x41,0x61,0x31,0x20,0x100}"},
+  {"off": "0x24", "type": "u32", "count": 5, "stride": "0x5e0", "values": ["0x5fa138"]},
+  {"off": "0x118", "type": "ptr", "size": 16, "fill": "com=IDirect3DVertexBuffer8", "nullable": true, "count": 5, "stride": "0x5e0"},
+  {"off": "0x120", "type": "u32", "count": 5, "stride": "0x5e0", "values": [0]},
+  {"off": "0x174", "type": "ptr", "size": 64, "fill": "{0*4/4:nptr[16]:com=IDirect3DVertexBuffer8, 0x14:i32[0..3]}", "nullable": true, "count": 5, "stride": "0x5e0"},
+  {"off": "0x178", "type": "ptr", "size": 64, "fill": "{0*4/4:nptr[16]:com=IDirect3DVertexBuffer8, 0x14:i32[0..3]}", "nullable": true, "count": 5, "stride": "0x5e0"},
+  {"off": "0x180", "type": "u8", "count": 5, "stride": "0x5e0", "values": [0, 1]},
+  {"off": "0x194", "type": "u32", "count": 5, "stride": "0x5e0", "values": [0]},
+  {"off": "0x1bc", "type": "u8", "count": 5, "stride": "0x5e0", "values": [0, 1]},
+  {"off": "0x5ec", "type": "u32", "count": 5, "stride": "0x5e0", "values": [0]},
+  {"off": "0x5f0", "type": "u32", "count": 5, "stride": "0x5e0", "values": [0]},
+  {"off": "0x1d84", "type": "f32", "lo": 0, "hi": 100},
+  {"off": "0x1d88", "type": "f32", "lo": 0, "hi": 100},
+  {"off": "0x1d8c", "type": "f32", "lo": 0.25, "hi": 4},
+  {"off": "0x1d90", "type": "f32", "lo": 0.25, "hi": 4},
+  {"off": "0x1d94", "type": "i32", "values": [1, 2]},
+  {"off": "0x1d98", "type": "ptr", "size": 136476, "fill": "layout=fontnode_hit_00b2ec28"}
+ ]
+}

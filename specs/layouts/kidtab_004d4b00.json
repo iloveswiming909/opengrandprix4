@@ -1,0 +1,11 @@
+{
+ "_evidence": "Child table (+0x54) of kids_004d4b00: a SlotTable (vtable 0x005f9a10; GetAt at slot +8 is the original 0x005a7c10) with capacity 4 and count 0..4 (count <= capacity, as Add/Pack/ClearAt keep it). Values: 4 child pointers, null (a cleared slot) or a leaf child (leaf_004d4b00); tags any word.",
+ "size": 16,
+ "fields": [
+  {"off": 0, "type": "u32", "values": ["0x005f9a10"]},
+  {"off": 4, "type": "u16", "values": [0, 1, 2, 3, 4]},
+  {"off": 6, "type": "u16", "values": [4]},
+  {"off": 8, "type": "ptr", "size": 16, "fill": "layout=kidvals_004d4b00"},
+  {"off": 12, "type": "ptr", "size": 8, "fill": "bytes"}
+ ]
+}

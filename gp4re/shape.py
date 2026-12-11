@@ -27,6 +27,14 @@ _ARITH = {"add", "sub", "adc", "sbb", "cmp", "test", "imul", "mul", "idiv", "div
 _NEG_IMM = ("add", "sub")
 
 
+# Compiler-implied callees: helpers the compiler itself inserts from the frame layout, not calls the
+# source writes. VC6's `__chkstk` (0x5dd520: push ecx; cmp eax,0x1000; probe pages; mov esp,ecx) is
+# emitted for any frame over 4 KB; our compiler emits its own copy (or none), never a call to GP4's.
+# Such an address is neither required from a reconstruction nor counted as extra. Only pure stack
+# probes belong here: they touch no data beyond the guard pages of the stack being allocated.
+COMPILER_IMPLIED = frozenset({0x5dd520})
+
+
 def negated_address(gp4: Binary, mn: str, v: int | None) -> int | None:
     """The original-image data address whose 32-bit negation is the immediate `v` of an add/sub,
     or None. Only addresses the audit would count as globals qualify: in the image, past the
@@ -239,6 +247,7 @@ def audit(con, gp4: Binary, dll: Binary, rec: Impl, registry: list[Impl]) -> dic
         return {"gate": "shape", "status": "fail", "reason": f"{addr:#x} is not a known function start"}
     o_callees = {r[0] for r in con.execute("SELECT dst FROM edges WHERE src=?", (addr,))}
     o_callees -= _exempt(addr, "callees")   # lead-proven calls on dead paths (specs/shape_exempt.json)
+    o_callees -= COMPILER_IMPLIED            # stack probes the compiler inserts for big frames
     o_imports = {r[0] for r in con.execute("SELECT import FROM func_imports WHERE addr=?", (addr,))}
     starts = {row[0] for row in con.execute("SELECT addr FROM functions WHERE kind!='data'")}
     if gp4 is not None:   # imports called through a register loaded in another block
@@ -251,6 +260,7 @@ def audit(con, gp4: Binary, dll: Binary, rec: Impl, registry: list[Impl]) -> dic
         "SELECT g.gaddr, s.text FROM func_globals g JOIN strings s ON s.gaddr=g.gaddr WHERE g.addr=?", (addr,))}
     # excluded data rows (strings, tables decoded as code) are data references, not callees (starts)
     r = recon_facts(dll, gp4, rec, registry, starts)
+    r["callees"] -= COMPILER_IMPLIED
     # a string global is satisfied either by referencing GP4's copy or an identical literal
     o_globals_nostr = {g for g in o_globals if g not in o_strings or o_strings[g] not in r["strings"]}
     missing_callees = sorted(o_callees - r["callees"])

@@ -1,0 +1,11 @@
+{
+ "_evidence": "L4: the head of FontManager.entries (FontListEntry, 0x8c bytes: push 0x8c at 0x005b9bea). As the constructor 0x005b9ca0 leaves it, +0x80 (family) points at the entry itself (the inline name at +0). Name bytes 0 and 1 from {0, 'A'}: '', 'A' or 'AA' (a hit for the same family argument; otherwise a miss at byte 0 or 1, 0x005b97b6/0x005b97c3, and GetFont 0x005b9740 follows +0x88). +0x84: the size list (fontsizes_00b2ec28, sizes 16). +0x88: entries named 'A', 'AA', '' in that order (fontentry_a -> fontentry_aa -> fontentry_hit), so every family argument drawn from fontname_00b2ec28 finds its entry. fontmgr_miss_00b2ec28 shortens the chain for GetFont's own no-match path.",
+ "size": 140,
+ "fields": [
+  {"off": 0, "type": "u8", "values": [0, "0x41"]},
+  {"off": 1, "type": "u8", "values": [0, "0x41"]},
+  {"off": "0x80", "type": "self"},
+  {"off": "0x84", "type": "ptr", "size": 8, "fill": "layout=fontsizes_00b2ec28"},
+  {"off": "0x88", "type": "ptr", "size": 140, "fill": "layout=fontentry_a_00b2ec28"}
+ ]
+}

@@ -867,12 +867,12 @@ Written by `tools/adopt_types.py`. Each header was copied from `include/gp4/type
 | Class_005faacc | Class_005faacc | 0x134 | 4 | `field_134` | confirmed | exact use |
 | FontManager | FontNode | 0x2148c | 4 | `texture` | provisional | - |
 | FontManager | FontNode | 0x21514 | 4 | `next` | confirmed | not seen by the linear this-scan |
-| FontManager | FontListEntry | 0x84 | 4 | `unk_084` | provisional | - |
+| FontManager | FontListEntry | 0x84 | 4 | `sizes` | confirmed | L4: size list head {size,next} (0x5b9d10, 0x5b9d80) |
 | FontManager | FontListEntry | 0x88 | 4 | `next` | confirmed | not seen by the linear this-scan |
 | FontManager | FontManager | 0x0 | 4 | `fonts` | confirmed | exact use |
-| FontManager | FontManager | 0x4 | 4 | `unk_004` | confirmed | exact use |
+| FontManager | FontManager | 0x4 | 4 | `fontCursor` | confirmed | exact use |
 | FontManager | FontManager | 0x8 | 4 | `entries` | confirmed | exact use |
-| FontManager | FontManager | 0xc | 4 | `unk_00c` | confirmed | exact use |
+| FontManager | FontManager | 0xc | 4 | `entryCursor` | confirmed | exact use |
 | SlotTable | SlotTable | 0x0 | 4 | `vtable` | confirmed | exact use |
 | SlotTable | SlotTable | 0x4 | 2 | `count` | confirmed | exact use |
 | SlotTable | SlotTable | 0x6 | 2 | `capacity` | confirmed | exact use |
@@ -987,3 +987,5 @@ Written by `tools/adopt_types.py`. Each header was copied from `include/gp4/type
 | TrackSector | TrackSector | 0x14c | 2 | `rightVergeExternalHeight` | provisional | adoption list: 73 rows, all accepted |
 | TrackSector | TrackSector | 0x14e | 2 | `rightVergeUnk2` | provisional | adoption list: 73 rows, all accepted |
 | TrackSector | TrackSector | 0x15c | 2 | `unk_15c` | probable | adoption list: 73 rows, all accepted |
+| Rec40_00b475c8 | Rec40_00b475c8 (+ _Node 0x1c) | 0x24..0x3c | - | view stack, rectangle | 8 confirmed, rest provisional | L2 2026-12-11: from accepted 0x5b9de0, 0x5b9e60, 0x5ba060, 0x5ba0a0, 0x5ba0b0; layouts viewstack_00b475c8, viewnode_00b475c8 |
+| Class_005f0e3c | Class_005f0e3c (: Class_005f0f38) | 0x68..0x110 | - | renderer/UI class, vtable 0x005f0e3c (+0xc: 0x005f0e34), size 0x114 | confirmed from 0x4cd220/0x4cd2f0/0x4cd360/0x4cd4d0 | L3 2026-12-11; docs/t3/vtables.json merges 0x005f0e3c into 0x005f0e34 |

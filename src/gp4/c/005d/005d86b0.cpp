@@ -1,18 +1,30 @@
 #include <gp4/gp4.h>
-#include <gp4/x87.h>
-#pragma pack(push, 1)
-struct Unknown_005d86b0 { uint8_t Unknown00[0x108]; float Value108; float Value10c; float Value110; float Value114; uint32_t Unknown118; uint32_t Value11c; };
-#pragma pack(pop)
+
+// When the dword at +0x11c is set, stores the negated float into +0x114 (selector zero) or +0x110,
+// and if the flag byte is set copies +0x110/+0x114 to +0x108/+0x10c. The original leaves eax = the
+// object's +0x11c (0) when unset, else the selector with al replaced by the flag byte (or +0x110
+// after the copy); edx = +0x114 only after the copy.
 // FUNCTION: GP4 0x005d86b0
-void __fastcall FUN_005d86b0(Unknown_005d86b0* self, void*, int32_t axis, float value, uint32_t copy) {
-    if (self->Value11c) {
-        float result = gp4::x87::narrow_f32(gp4::x87::fchs(gp4::x87::ext_f32(value)));
-        if (axis == 0) self->Value114 = result;
-        else self->Value110 = result;
-        if ((uint8_t)copy) {
-            GP4_FIELD(uint32_t, self, 0x108) = GP4_FIELD(uint32_t, self, 0x110);
-            GP4_FIELD(uint32_t, self, 0x10c) = GP4_FIELD(uint32_t, self, 0x114);
-        }
+void __cdecl FUN_005d86b0(gp4::Regs* r, uint32_t selector, uint32_t value, uint32_t flag) {
+    uint8_t* self = (uint8_t*)r->ecx;
+    if (GP4_FIELD(uint32_t, self, 0x11c) == 0) {
+        r->eax = 0;
+        return;
+    }
+    uint32_t negated = value ^ 0x80000000u;
+    if (selector == 0) {
+        GP4_FIELD(uint32_t, self, 0x114) = negated;
+    } else {
+        GP4_FIELD(uint32_t, self, 0x110) = negated;
+    }
+    r->eax = (selector & 0xffffff00u) | (flag & 0xffu);
+    if ((flag & 0xffu) != 0) {
+        uint32_t a = GP4_FIELD(uint32_t, self, 0x110);
+        uint32_t b = GP4_FIELD(uint32_t, self, 0x114);
+        GP4_FIELD(uint32_t, self, 0x108) = a;
+        GP4_FIELD(uint32_t, self, 0x10c) = b;
+        r->eax = a;
+        r->edx = b;
     }
 }
-GP4_IMPL(0x005d86b0, FUN_005d86b0, "thiscall(ptr[0x124]:{*bytes, 0x108:f32, 0x10c:f32, 0x110:f32, 0x114:f32, 0x11c:u32{=0,1}}, i32{=0,1,-1}, f32, u32{=0,1,256,257}) -> void")
+GP4_IMPL(0x005d86b0, FUN_005d86b0, "regs(ecx:ptr[0x120]:{0x11c:u32{=0,1}}, edx:u32, arg0:u32{=0,1}, arg1:f32[-10..10], arg2:u32{=0,1,0x100}) -> (eax, edx); pop=12")

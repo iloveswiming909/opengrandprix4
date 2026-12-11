@@ -1,0 +1,17 @@
+{
+  "_evidence": "Static viewport-stack object at 0x00b475c8 (constructor 0x005b9de0: base 0x005cc800 sets +0x10 = 1.0f and zeroes +0x14..+0x1c; then +0x24 = 0 and +0x28..+0x3c = 0; size 0x40: the next referenced global is 0x00b47608). Readers: 0x005b9ea0 (push: copies +0x28..+0x3c into a new 0x1c node linked through +0x24, clips the new rectangle against 0 (0x5fa0c4) and the saved size, writes +0x28..+0x3c, then calls 0x005cc9f0 (arg7 != 0) or 0x005cc820), 0x005b9fe0 (pop: restores +0x28..+0x3c from the head node at +0x24, calls 0x005cc820, unlinks and frees the node; a null head skips everything), 0x005cc9f0 (`fld [esi+0x10]; fchs`; it writes +0x20 before reading it). +0x24 is a nullable node pointer (viewnode_00b475c8). Screen size 0x009ed5b8/0x009ed5bc (`fild`, then `fidiv`/`fdiv`: the height must be nonzero; 640x480, 800x600, 1024x768, 1280x1024 and 1600x900 reach both sides of the aspect test against 0x5fa6ac). 0x00b2e7c8 is the 4x4 float matrix that 0x005cc820 writes (D3DX 0x0055cd4b) and 0x005cd4d0 reads (0x0055c3ee multiply): finite floats. 0x00b4764a: byte flag that skips the virtual slot +0x64 in 0x005c9630/0x005d4c30.",
+  "globals": [
+    {"addr": "0x00b475d8", "type": "f32", "lo": 0.5, "hi": 2.0},
+    {"addr": "0x00b475ec", "type": "ptr", "size": 28, "fill": "layout=viewnode_00b475c8", "nullable": true},
+    {"addr": "0x00b475f0", "type": "f32", "lo": 0, "hi": 100},
+    {"addr": "0x00b475f4", "type": "f32", "lo": 0, "hi": 100},
+    {"addr": "0x00b475f8", "type": "f32", "lo": 50, "hi": 800},
+    {"addr": "0x00b475fc", "type": "f32", "lo": 50, "hi": 800},
+    {"addr": "0x00b47600", "type": "f32", "lo": -20, "hi": 100},
+    {"addr": "0x00b47604", "type": "f32", "lo": -20, "hi": 100},
+    {"addr": "0x009ed5b8", "type": "i32", "values": [640, 800, 1024, 1280, 1600]},
+    {"addr": "0x009ed5bc", "type": "i32", "values": [480, 600, 768, 1024, 900]},
+    {"addr": "0x00b2e7c8", "type": "f32", "lo": -2, "hi": 2, "count": 16, "stride": 4},
+    {"addr": "0x00b4764a", "type": "u8", "values": [0, 1]}
+  ]
+}

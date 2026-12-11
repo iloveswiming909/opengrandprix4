@@ -1,0 +1,7 @@
+{
+ "_evidence": "values array (0x20 dwords) of slots_004cd220: voice numbers 0..0xe (0 = free slot); see slots_004cd220.",
+ "size": 128,
+ "fields": [
+  {"off": 0, "type": "u32", "count": 32, "stride": 4, "values": [0, 1, 2, 3, 5, "0xe"]}
+ ]
+}

@@ -1,0 +1,10 @@
+{
+ "_evidence": "Overlay for any object of the Class_005f0f38 family (compose after its type layout: `ptr[0x114]:layout=type_Class_005f0e3c+kids_004d4b00`). The base methods 0x004d4b00 (slot 2) and 0x004d4bc0 walk the child table at +0x54: 'mov ecx,[edi+0x54]; cmp word [ecx+4],si; jbe' then per index 'call [eax+8]' = SlotTable::GetAt (0x005a7c10, writes the dword value to the child local and the tag word to the 2-byte local) and, for a nonzero child, 'call [eax+8]' on the child (0x004d4b00) or 'call 0x004d4bc0' on it (0x004d4bc0). +0x54 is the SlotTable that 0x004d4800 always builds (`new(0x10)` + 0x005a7ab0), so never null: kidtab_004d4b00. 0x004d4bc0 also zeroes array_060[0..count_064) ('mov cl,[esi+0x64]; ... mov [ecx+eax*4],0') and clears +0x65: +0x60 is the constructor's new(n*4) array with n = +0x64, so +0x64 is drawn 0..16 and +0x60 holds 0x40 bytes.",
+ "size": 104,
+ "fields": [
+  {"off": "0x54", "type": "ptr", "size": 16, "fill": "layout=kidtab_004d4b00"},
+  {"off": "0x60", "type": "ptr", "size": 64, "fill": "bytes"},
+  {"off": "0x64", "type": "u8", "lo": 0, "hi": 16},
+  {"off": "0x65", "type": "u8"}
+ ]
+}

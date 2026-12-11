@@ -1,0 +1,8 @@
+{
+ "_evidence": "L4: FontSizeNode list of a family {int size; FontSizeNode* next} (new 8 at 0x005b9d29). 0x005b9d80 (accepted) walks it from entry+0x84 and returns the size with the smallest signed px - size below 99999 (first wins ties). Both nodes hold 16 so S = 16 (the key GetFont builds is 'Fonts\\16.gpf'); the second node is nullable, so the walk runs one or two iterations.",
+ "size": 8,
+ "fields": [
+  {"off": 0, "type": "i32", "values": [16]},
+  {"off": 4, "type": "ptr", "size": 8, "fill": "layout=fontsizes_last_00b2ec28", "nullable": true}
+ ]
+}

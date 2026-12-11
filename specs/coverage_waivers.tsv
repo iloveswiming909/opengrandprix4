@@ -1,5 +1,6 @@
 # Lead-only coverage waivers (owner decision 2026-12-11): target-body blocks reachable only on paths where the ORIGINAL then faults.
 # The coverage gate (gp4re/emu.py coverage_waivers) drops exactly these blocks of these functions and prints each waiver. Workers never edit this file.
+# block_start: a block start <va>, or <va>:taken / <va>:fallthrough to waive one direction of the conditional branch at <va> (must be a conditional branch of the function).
 # faulting_address: the original's instruction that faults on that path (evidence: disassembly + work probe with allocfail=@k).
 function	block_start	faulting_address	reason	date	by
 0x005aa160	0x005aa2bb	0x005ac755	null 0x446a40(0x10) VoiceSlotTable: [esi+0x14]=0, then 0x5ac750 reads [ecx=0] (mov esi,[ecx]); probe allocfail=@1 stops at fault@0x005ac755	2026-12-11	lead
@@ -8,3 +9,15 @@ function	block_start	faulting_address	reason	date	by
 0x005aa160	0x005aa375	0x005ab600	null 0x446a40(0x24) param C: edi=0 -> 0x5ab5e0 -> 0x5ab600 writes [ecx+0x14] with ecx=0; probe allocfail=@6 stops at fault@0x005ab600	2026-12-11	lead
 0x005aa160	0x005aa3ba	0x005ab600	null 0x446a40(0x24) param D: edi=0 -> 0x5ab5c0 -> 0x5ab600 writes [ecx+0x14] with ecx=0; probe allocfail=@7 stops at fault@0x005ab600	2026-12-11	lead
 0x005aa160	0x005aa3ff	0x005ab600	null 0x446a40(0x24) param E: edi=0 -> 0x5ab5e0 -> 0x5ab600 writes [ecx+0x14] with ecx=0; probe allocfail=@8 stops at fault@0x005ab600	2026-12-11	lead
+0x004d4b50	0x004d4b5f:taken	0x004d4b6b	arg1 null: je 0x4d4b64 skips [eax+0x58]=esi, then 0x4d4b6b mov dx,[eax+4] reads [4] with eax=0 (capstone disassembly)	2026-12-11	lead
+0x004d2980	0x004d29f5	0x005ab790	null 0x446a40(0x28) #1: eax=0 -> [esi+0x9c]=0 -> 0x4d2a57 FUN_005ab780(ecx=0) writes [ecx+0x10]; probe allocfail=@8 stops at fault@0x005ab790	2026-12-11	lead
+0x004d2980	0x004d2a26	0x005ab790	null 0x446a40(0x28) #2: eax=0 -> [esi+0xa0]=0 -> 0x4d2a63 FUN_005ab780(ecx=0) writes [ecx+0x10]; probe allocfail=@9 stops at fault@0x005ab790	2026-12-11	lead
+0x004d2980	0x004d29e5:taken	0x005ab790	null 0x446a40(0x28) #1 (je into 0x4d29f5) -> FUN_005ab780 on null child; probe allocfail=@8 stops at fault@0x005ab790	2026-12-11	lead
+0x004d2980	0x004d2a16:taken	0x005ab790	null 0x446a40(0x28) #2 (je into 0x4d2a26) -> FUN_005ab780 on null child; probe allocfail=@9 stops at fault@0x005ab790	2026-12-11	lead
+0x004d2980	0x004d2a3a:taken	0x005ab790	[esi+0x9c]=0 only after null alloc #1; 0x4d2a57 FUN_005ab780(ecx=0) writes [ecx+0x10]; probe allocfail=@8 stops at fault@0x005ab790	2026-12-11	lead
+0x004d2980	0x004d2a49:taken	0x005ab790	[esi+0xa0]=0 only after null alloc #2; 0x4d2a63 FUN_005ab780(ecx=0) writes [ecx+0x10]; probe allocfail=@9 stops at fault@0x005ab790	2026-12-11	lead
+0x004d2330	0x004d239f	0x005ab790	null 0x446a40(0x28) child: eax=0 -> [esi+0x8c]=0 -> 0x4d23bd FUN_005ab780(ecx=0) writes [ecx+0x10]; probe allocfail=@8 stops at fault@0x005ab790 (L1)	2026-12-11	lead
+0x004d2330	0x004d238b:taken	0x005ab790	null 0x446a40(0x28) child (je into 0x4d239f) -> FUN_005ab780 on null child; probe allocfail=@8 stops at fault@0x005ab790 (L1)	2026-12-11	lead
+0x004d2330	0x004d23ad:taken	0x005ab790	[esi+0x8c]=0 only after the null 0x28 alloc; 0x5ab7b0 always returns this; FUN_005ab780(ecx=0) writes [ecx+0x10]; probe allocfail=@8 (L1)	2026-12-11	lead
+0x004d2330	0x004d240b:taken	0x005ab600	5ab750(2) is null only if 0x5ab8d0 (slot 6 of 0x5f9c2c) failed an allocation; each such failure faults first: @12 fault@0x005ac755, @13 fault@0x005a7aff, @14 fault@0x005a7b09, @15/@17/@19 fault@0x005ab600 (L1)	2026-12-11	lead
+0x004d2330	0x004d2424:taken	0x005ab600	5ab750(4) is null only after the same 0x5ab8d0 allocation failures, all of which fault first (see 0x004d240b:taken) (L1)	2026-12-11	lead
