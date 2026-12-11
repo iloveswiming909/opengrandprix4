@@ -1,7 +1,10 @@
 # Requests from the laptop for shared code
 
 One line each: date, address, what is needed, evidence. The desktop may act on these; nothing
-on the laptop waits for it. The list above `## Desktop answers` is the laptop's (new requests go
+on the laptop waits for it. The list above `
+- 2026-12-11 | 0x005a49c6 (excluded, d3dx: DXGetErrorString8A) | boundary, confirm only: session 24 flagged this extent (0x005a49c6-0x005a6cb0, 8,938 bytes) as too long because the GP4 Memory Access database's 'Disable hi_ prefix (Code 2)' site 0x005a694d (file offset 0x1A694D, Carl_gpgames) falls inside it. Session 25's evidence says the extent is right and the database entry is a false hit: the function is dxerr's 599-case switch, every case `mov eax, <string>; jmp 0x5a6cad`, and 0x005a6cad `ret 4` is its last instruction (the extent ends 3 bytes later). The site is the immediate of `mov eax, 0x5f6948` at 0x005a694c ("DMUS_E_AUDIOPATH"), whose bytes 48 69 5f 00 read "Hi_": the other seven 'Disable hi_ prefix' codes are all `hi_` / `HI_` strings in .data (0x0063f83c, 0x00644d10, 0x00644d24, 0x00644d6c, 0x00644fac, 0x00644fc4, 0x0065ee28), so Code 2 looks like a case-insensitive byte search that matched a pointer. Please confirm the extent (no change expected); no name is proposed from this site | evidence: `docs/names/community-sites.tsv` (gp4ma-db, 0x005a694d); `docs/laptop/SESSION-2026-12-11.md`
+
+## Desktop answers` is the laptop's (new requests go
 at its end, above that heading); the `## Desktop answers` section at the end of the file is the
 desktop's, and neither side writes in the other's part.
 
