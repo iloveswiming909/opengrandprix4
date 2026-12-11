@@ -87,8 +87,8 @@ substitutions (type, field and name) from the adoption lists, so the desktop's r
 
 | Task | State | Latest note |
 |---|---|---|
-| L6 | in progress | `docs/laptop/SESSION-2026-12-10-14.md` |
-| L7 | pending (export 8eab58a; 0x0043021c excluded) | `docs/laptop/SESSION-2026-12-10-14.md` |
+| L6 | GitHub sources and the offset database done; mod files wait on the owner's downloads | `docs/laptop/SESSION-2026-12-10-14.md` |
+| L7 | done for export 8eab58a; next run after the next desktop wave | `docs/laptop/SESSION-2026-12-10-14.md` |
 | L8 | pending | - |
 | L9 | pending | - |
 

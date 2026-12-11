@@ -123,6 +123,7 @@ class Tracer:
         self.entries_memo = {}
         self.strict_memo = {}
         self.tail_stats = collections.Counter()
+        self.dead_blocks = set()
 
     def add_new_start_callers(self, new, starts):
         """Callers of starts the frozen ledger lacks (no edges there): every direct `call rel32` or
@@ -280,6 +281,15 @@ class Tracer:
                 out[tgt & 0xFFFFFFFF].append(sec.va + i)
         return out
 
+    def dead(self, addr):
+        """True when nothing can reach addr: no raw E8/E9/EB/7x/0F 8x pattern anywhere in the code sections
+        targets it (branch_index, a superset of the real branches) and its address appears nowhere in the
+        image as a dword (no pointer, jump table or data reference). Session 24: 0x004301f8 in 0x0042ff39,
+        after `jmp 0x430247`, was the one block that stopped the trace through 0x004302e7."""
+        if addr in self.branch_index:
+            return False
+        return addr.to_bytes(4, "little") not in self.bin.data
+
     def containing(self, addr):
         """Live starts whose extent covers addr (extents may overlap)."""
         out = []
@@ -406,6 +416,9 @@ class Tracer:
                 return None
             evs.append(f"entry of 0x{g:08x} <- {ev}")
         elif not preds:
+            if self.dead(addr):
+                self.dead_blocks.add(addr)
+                return self.LOOP  # unreachable block (after a ret/jmp, no branch or pointer to it): no path
             self.stop(ins_list, p)
             return None  # entered only from outside g's own code: not g's path to prove
         for q in preds:
@@ -615,7 +628,8 @@ def main():
         w.writerows(rows)
     c = collections.Counter((k, s) for _, _, k, s, _, _ in rows)
     print(f"{OUT.relative_to(ROOT)}: {len(rows)} (function, register) bases; " +
-          ", ".join(f"{k} {s} {n}" for (k, s), n in sorted(c.items())))
+          ", ".join(f"{k} {s} {n}" for (k, s), n in sorted(c.items())) +
+          f"; unreachable blocks pruned: {', '.join(f'0x{a:08x}' for a in sorted(t.dead_blocks)) or 'none'}")
 
 
 if __name__ == "__main__":
