@@ -1,8 +1,9 @@
-## Now (2026-12-11 night, branch desktop/production-3)
+## Now (2026-12-12 night, branch desktop/production-3, PR #69)
 
-Session note `docs/SESSION-2026-12-11-desktop-p3.md`. Checkpoint 4 rules (twin verdict, callee-first,
-N check, direction waivers, allocfail list, boundary rulings), then the big lane re-run, layouts,
-Sonnet waves; a checkpoint after every wave. Nothing in game.
+Session note `docs/SESSION-2026-12-11-desktop-p3.md`: checkpoints 4-5, big lane (7/10, 223.4K/accept),
+layouts (view stack, Class_005f0e3c, font manager), wave g (45 Sonnet, 57.3K/accept), audit (0x005ca570
+fixed). Rules frozen as g. Next: read the 12-12 nightly (init_calls changed: full set), then the note's
+"Next checkpoint list" at checkpoint 6, then waves.
 
 ## Open decisions (owner)
 
@@ -10,7 +11,10 @@ Sonnet waves; a checkpoint after every wave. Nothing in game.
 
 ## For weekly review (lead rulings)
 
-- Coverage waivers `specs/coverage_waivers.tsv`: 0x005aa160, 6 blocks (faults 0x005ac755, 0x005ab600).
+- Coverage waivers `specs/coverage_waivers.tsv`: 0x005aa160 (6 blocks); 0x004d4b50, 0x004d2980, 0x004d2330
+  (blocks + taken directions, faults 0x4d4b6b, 0x5ab790, 0x5ab600; ckpt 4-5).
+- 0x004302e7 kept as a start (0x0042ff39 accepted, tail-calls it); 0x005db088 named ReplaceWildCards but is
+  sprintf at GetFont's call (L4).
 - N8 `docs/c6/n8-rulings.tsv` (+0x005cfd20, 0x005bd470 R2); extent merges in
   `docs/boundaries/rulings-manual.tsv` (0x005cd4d0, 0x005bd760, 0x005cd420).
 - Ckpt 3 gates re-verified on 331 functions, not all (nightly does it).
