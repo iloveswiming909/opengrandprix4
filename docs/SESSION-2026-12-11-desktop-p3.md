@@ -74,6 +74,30 @@ Tokens: layout agents 5,504.3K priced (4 agents, 3 accepts + 37 functions unbloc
 alone was the largest), gate sub-agent 1,660.4K (3 accepts). Layout work costs about 20x a worker
 accept; it pays only through what it unblocks, measured in the next waves.
 
+## 4. Wave g (Sonnet, rules frozen as g at 22:21; 22:35-23:03)
+
+Twins first: 2 accepted (0x005b4cc0, 0x005b4e30; extents merged at checkpoint 4); the rest refused as
+byte-identical to earlier tries. 30 of the 59 priority items were outside the active goal `race`
+(renderer/UI families the layouts opened), so g05, g06, g09, g10 claimed with `--goal ''` (priority
+first, then any goal).
+
+| Line | Workers | Accepts | Defers | Priced | Priced/accept | Last wave |
+|---|---|---|---|---|---|---|
+| head <=48 sonnet COUNT 3 (`--goal ''`) | 1 | 6 | 0 | 92.8K | **15.5K** | 123.6K |
+| small 49-256 sonnet COUNT 3 | 6 | 34 | 2 | 1,674.5K | **49.3K** | 95.8K |
+| mid 257-512 sonnet COUNT 1 | 3 | 5 | 1 | 811.7K | **162.3K** | 189.7K |
+| **Sonnet workers** | 10 | 45 | 3 | 2,579.1K | **57.3K** | 114.3K |
+| lead (22:25-23:03) | - | - | - | 414.6K | 9.2K | - |
+
+Of the 45, 17 came from this session's unblocks: layouts (0x004d4bc0, 0x005b7320, 0x005b9fe0,
+0x005d22a0, 0x005d3130, 0x005cc820 from L2/L3; 0x005bff30, 0x005d2a10 from L4; 0x004d2330 from L1's
+spec + waivers), the file-open fix (0x004d4690), the requeued bodies' destructors (0x005d5960,
+0x005d72b0) and priority picks. Priority items with their spec in `why` cost little: small fell to
+about half of wave 3. Mid re-measured: 162.3K, below the big lane's 223.4K: keep 257-512 on Sonnet.
+
+g08 (mid) claimed 0x004d6cb0 and left its try running in the background (over 15 min, callee 0x4cc8b0 todo);
+no verdict, no defer: its lease runs out by itself. g01 and g09 stopped after one claim and were resumed.
+
 ## Next checkpoint list (found mid-wave; rules frozen)
 
 - (f02) shape gate: `_chkstk` 0x5dd520 (frames over 4 KB) is compiler-implied; MSVC emits `__chkstk`
@@ -94,3 +118,9 @@ accept; it pays only through what it unblocks, measured in the next waves.
 - (L3) `tools/check_types.py` reads only `include/gp4/types/proposed/`; and treats every address in a header as a method.
 - (L3) Class_005f0f38::field_058 is loaded as a pointer by 0x004cd4d0 ([+0x58]+0x6c): retype.
 - (gate) epilogue-flag rule is emu-only; capture.py's replay comparison still uses flag_exempt.json.
+- (twins) twin_retry refuses sources byte-identical to an earlier try even after a gate change: stamp the gate fingerprint into the copy.
+- (g09) 0x0054defe tail-jumps (pushfd; pushal; jge) into registered start 0x54e011 whose popal; popal; popfd; ret pops the caller's frame: boundary ruling (shared epilogue, absorb or shape-exempt).
+- (g01, g09) workers stop after the first claim although N is not reached (resumed with one line): the core's loop wording still reads as one claim; make it explicit ("repeat steps 1-4 until handled = N").
+- Audit (g05): 0x005d4910 pinned value=0 + zeroed members (only the callees' early-return path runs); 0x005d22a0 unvaried D3DX data.
+- (g04) 0x005aa600 block 0x5aa63b dead (0x5aaf70 returns 0 whenever id==0xffff): not a fault waiver; a lead dead-path ruling (_dead_directions source) if verified; v3.cpp otherwise matches. Audit: 0x005b7550 child pinned null (skips todo 0x005ccf40).
+- (g02) workers saved claim output to a shared build/scratch/claim2.txt that another overwrote: core should name build/scratch/<ID>-claim.txt.
