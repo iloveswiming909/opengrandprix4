@@ -28,6 +28,8 @@ Grammar (whitespace-insensitive)::
                # default (production 1, wave 1 checkpoint)
              | allocfail=@<k>  # pinpoint: in about half the cases exactly the k-th HeapAlloc of the
                # case returns 0, every other allocation succeeds (same stream as allocfail=<n>)
+             | allocfail=@<k>,@<k>...  # list: in about half the cases one index of the list, chosen
+               # uniformly from the case seed (same stream), is the one HeapAlloc that returns 0
              | gfields={addr:type, addr*count/stride:type, ...}   # fixed-address game data, applied
                # after globals= (same field grammar as an inline buffer; addresses in writable data)
 
@@ -96,7 +98,8 @@ class Spec:
     gfields: list = field(default_factory=list)   # [(addr, count, stride, ArgType)] from gfields={...}
     comfail: object = True                        # True, False (comfail=off) or the set of methods that always succeed
     allocfail: int = 0                            # allocfail=<n>: one of the first n HeapAllocs fails in ~half the cases
-    allocfail_at: int = 0                         # allocfail=@<k>: exactly the k-th HeapAlloc fails in ~half the cases
+    allocfail_at: object = 0                      # allocfail=@<k>: exactly the k-th HeapAlloc fails in ~half the cases;
+                                                  # allocfail=@<k>,@<k>...: a tuple, one of them fails in ~half
     pop: int = 0                                  # regs: bytes of stack arguments the routine pops (ret N)
     raw: str = ""
     replay: str = ""                              # [capture-replay patch] replay=<session>[+...]
@@ -365,9 +368,17 @@ def parse(text: str) -> Spec:
             else:
                 raise SpecError("comfail=on|off|off:<Method>[+<Method>...]")
         elif k == "allocfail" and v.startswith("@"):
-            spec.allocfail_at = int(v[1:], 0)
-            if not 1 <= spec.allocfail_at <= 64:
-                raise SpecError("allocfail=@<k> (exactly the k-th HeapAlloc call fails) needs 1 <= k <= 64")
+            parts = [p.strip() for p in v.split(",")]
+            if not all(p.startswith("@") for p in parts):
+                raise SpecError("allocfail=@<k>[,@<k>...] (every index of the list is written @<k>)")
+            try:
+                ks = [int(p[1:], 0) for p in parts]
+            except ValueError:
+                raise SpecError("allocfail=@<k>[,@<k>...] takes integer call indices")
+            if not all(1 <= x <= 64 for x in ks) or len(ks) != len(set(ks)):
+                raise SpecError("allocfail=@<k>[,@<k>...] (exactly the k-th HeapAlloc call fails) needs "
+                                "distinct 1 <= k <= 64")
+            spec.allocfail_at = ks[0] if len(ks) == 1 else tuple(ks)
         elif k == "allocfail":
             spec.allocfail = int(v, 0)
             if not 1 <= spec.allocfail <= 64:

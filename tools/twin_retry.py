@@ -131,6 +131,27 @@ def gp4re(*args: str) -> str:
     return r.stdout + r.stderr
 
 
+def parse_verdict(text: str) -> str:
+    """One line for a failed `work try` (brief output): the first failing gate with its reason, e.g.
+    "emu: FAIL at case 0 inputs={} | mem 0x20000140: original 01 vs reconstruction 8e".
+    Falls back to REFUSED/ERROR/BUILD FAILED lines, the VERDICT line, then the last output line."""
+    lines = [l.rstrip() for l in text.splitlines() if l.strip()]
+    for i, l in enumerate(lines):
+        m = re.match(r"^(shape|emu|lint|build|\w+)\s+(FAIL|ERROR|SKIPPED|REFUSED)\b\s*(.*)$", l)
+        if m and not l.startswith(("VERDICT", "ATTEMPT")):
+            detail = m.group(3)
+            nxt = lines[i + 1].strip() if i + 1 < len(lines) and lines[i + 1].startswith("      ") else ""
+            out = f"{m.group(1)}: {m.group(2)} {detail}" + (f" | {nxt}" if nxt else "")
+            return out.strip()[:240]
+    for l in lines:
+        if re.match(r"^(REFUSED|ERROR|BUILD FAILED|NOT ACCEPTED)", l):
+            return l.strip()[:240]
+    v = next((l for l in lines if l.startswith("VERDICT")), None)
+    if v:
+        return v.strip()[:240]
+    return ("no verdict; last line: " + lines[-1].strip()[:160]) if lines else "no output"
+
+
 def existing_source(addr: int, root: Path = ROOT) -> Path | None:
     """An accepted-style source already in src/ for this address (either track), if any.
 
@@ -237,7 +258,7 @@ def main() -> int:
             print(f"{tag}: {state}", flush=True)
             summary["accepted"].append(f"{target:#010x}")
         else:
-            verdict = next((l.strip()[:200] for l in t.splitlines() if l.startswith("VERDICT")), "no verdict")
+            verdict = parse_verdict(t)
             gp4re("work", "release", f"{target:#x}", "--note", f"twin {twin:#x} did not pass: {verdict}")
             print(f"{tag}: not passed ({verdict})", flush=True)
             summary["not_passed"].append({"addr": f"{target:#010x}", "why": verdict})

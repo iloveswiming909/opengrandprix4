@@ -954,7 +954,11 @@ def coverage_waivers(addr: int) -> list[dict]:
     """specs/coverage_waivers.tsv (lead file; owner decision 2026-12-11): target-body blocks reachable
     only on paths where the ORIGINAL then faults (e.g. a null allocation it dereferences). The lead
     lists each block with the original's faulting instruction; the coverage gate drops only those
-    blocks of that function and reports the waiver in the verdict. Workers never write it."""
+    blocks of that function and reports the waiver in the verdict. Workers never write it.
+    block_start may also be "<va>:taken" or "<va>:fallthrough": that direction of the conditional
+    branch at <va> (which must be one of the function's conditional branches, checked by
+    check_waiver_directions) is waived like a lead-proven dead direction; such rows carry
+    "direction": (va, taken) and block_start None."""
     path = Path(__file__).resolve().parent.parent / "specs" / "coverage_waivers.tsv"
     if not path.exists():
         return []
@@ -970,9 +974,31 @@ def coverage_waivers(addr: int) -> list[dict]:
                              f"tab-separated columns {WAIVER_COLUMNS}")
         row = dict(zip(WAIVER_COLUMNS, (c.strip() for c in cols)))
         if int(row["function"], 16) == addr:
-            row["block_start"], row["faulting_address"] = int(row["block_start"], 16), int(row["faulting_address"], 16)
+            va, sep, direction = row["block_start"].partition(":")
+            if sep and direction not in ("taken", "fallthrough"):
+                raise ValueError(f"specs/coverage_waivers.tsv line {n}: block_start {row['block_start']!r} must be "
+                                 f"<va>, <va>:taken or <va>:fallthrough")
+            row["direction"] = (int(va, 16), direction == "taken") if sep else None
+            row["block_start"] = None if sep else int(va, 16)
+            row["faulting_address"] = int(row["faulting_address"], 16)
             out.append(row)
     return out
+
+
+def waiver_label(w: dict) -> str:
+    """'0x004d4b5f:taken' for a direction waiver, '0x004d29f5' for a block waiver."""
+    if w["direction"] is None:
+        return f"{w['block_start']:#010x}"
+    va, taken = w["direction"]
+    return f"{va:#010x}:{'taken' if taken else 'fallthrough'}"
+
+
+def check_waiver_directions(addr: int, cov: "Coverage") -> None:
+    """A direction waiver must name a conditional branch of the function (cov.branches)."""
+    for w in coverage_waivers(addr):
+        if w["direction"] is not None and w["direction"][0] not in cov.branches:
+            raise ValueError(f"specs/coverage_waivers.tsv: {addr:#010x} waives {waiver_label(w)}, but "
+                             f"{w['direction'][0]:#010x} is not a conditional branch of the function")
 
 
 def _exemption_entry(addr: int) -> dict:
@@ -984,9 +1010,13 @@ def _exemption_entry(addr: int) -> dict:
         entry = json.loads(path.read_text()).get(f"{addr:#010x}") or {}
         if entry and not str(entry.get("evidence", "")).strip():
             raise ValueError(f"coverage exemption for {addr:#010x} has no evidence")
-    waived = [f"{w['block_start']:#010x}" for w in coverage_waivers(addr)]
+    rows = coverage_waivers(addr)
+    waived = [f"{w['block_start']:#010x}" for w in rows if w["direction"] is None]
     if waived:                                       # lead waivers: blocks after which the original faults
         entry = {**entry, "blocks": list(entry.get("blocks", [])) + waived}
+    waived_dirs = [waiver_label(w) for w in rows if w["direction"] is not None]
+    if waived_dirs:                                  # lead waivers: directions after which the original faults
+        entry = {**entry, "branches": list(entry.get("branches", [])) + waived_dirs}
     ob = obligation_entry(addr)
     if ob:
         entry = {**entry, "blocks": list(entry.get("blocks", [])) + list(ob.get("blocks", [])),
@@ -1145,6 +1175,7 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
         warnings.add(f"heavy fixed-work routine: {n} cases, {heavy.get('ni_cases', 1)} hidden-input checks (specs/heavy.json)")
     seen_blocks: set[int] = set()
     seen_branches: set[tuple[int, bool]] = set()
+    check_waiver_directions(rec.addr, cov)
     dead_dirs = {d for d in _dead_directions(rec.addr) if d[0] in cov.branches or d[0] in cov.conds}
     seen_branches |= dead_dirs
     if exempt:   # directions into, or branches inside, lead-proven dead blocks are not obligations

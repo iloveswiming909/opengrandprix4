@@ -1,20 +1,19 @@
-# STATE (generated 2026-12-11 16:46 by `tools/state.py`; edit `docs/STATE.in.md`)
+# STATE (generated 2026-12-11 20:01 by `tools/state.py`; edit `docs/STATE.in.md`)
 
-- Ledger: accepted 6,064, accepted-runtime 324, deferred 176, todo 1,995, excluded 4,304; 34.495% of game code bytes.
-- Active goal `race`: todo 958, deferred 112, accepted 3,393.
-- Todo by size: <=48 168, 49-128 368, 129-256 606, 257-512 342, >512 511 (size in bytes: count).
+- Ledger: accepted 6,067, accepted-runtime 324, deferred 168, todo 1,979, excluded 4,326; 34.568% of game code bytes.
+- Active goal `race`: todo 961, deferred 106, accepted 3,396.
+- Todo by size: <=48 161, 49-128 363, 129-256 605, 257-512 338, >512 512 (size in bytes: count).
 - Names 232 (120 confirmed); 0 proposals open.
-- Last regress verdicts: pass 5886, pass-pending-runtime 308, fail 145.
+- Last regress verdicts: pass 5887, pass-pending-runtime 308, fail 144.
 
-## Now (2026-12-11 evening, branch desktop/production-2)
+## Now (2026-12-11 night, branch desktop/production-3)
 
-Session note `docs/SESSION-2026-12-11-desktop-p2.md`. Checkpoint 3 + wave 3: 72 accepts. The usage
-limit ended the big-lane wave minutes in (unmeasured). Next: the evening list, then the note's
-next-checkpoint list, then the big lane again.
+Session note `docs/SESSION-2026-12-11-desktop-p3.md`. Checkpoint 4 rules (twin verdict, callee-first,
+N check, direction waivers, allocfail list, boundary rulings), then the big lane re-run, layouts,
+Sonnet waves; a checkpoint after every wave. Nothing in game.
 
 ## Open decisions (owner)
 
-- Re-run the big-lane wave (10 opus) next session?
 - Deleting anything in `build/captures/`.
 
 ## For weekly review (lead rulings)
@@ -24,7 +23,7 @@ next-checkpoint list, then the big lane again.
   `docs/boundaries/rulings-manual.tsv` (0x005cd4d0, 0x005bd760, 0x005cd420).
 - Ckpt 3 gates re-verified on 331 functions, not all (nightly does it).
 
-## Evening run list (owner; full steps: session note section 5)
+## At the PC (owner; full steps: `docs/SESSION-2026-12-11-desktop-p2.md` section 5)
 
 `python` = `.venv\Scripts\python.exe`, from the repo root; nothing else runs meanwhile.
 

@@ -66,3 +66,7 @@ the packet's "call sites" section).
   not link).
 - Shared case bodies of R3 state machines: write as regs; each tail jump is
   `gp4::call_regs(<target>, *r); return;`.
+- **Passing the incoming edx through** (d01, verified): a thiscall to an empty/regs callee written with a
+  literal `nullptr` for the edx slot compiles `xor edx,edx`, which changes edx and the flags the
+  original leaves. Declare the reconstruction `__fastcall` with an edx parameter
+  (`R __fastcall Name(Self* self, void* edx, ...)`) and pass that `edx` on to the callee unchanged.

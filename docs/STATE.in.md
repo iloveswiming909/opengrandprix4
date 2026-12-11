@@ -1,12 +1,11 @@
-## Now (2026-12-11 evening, branch desktop/production-2)
+## Now (2026-12-11 night, branch desktop/production-3)
 
-Session note `docs/SESSION-2026-12-11-desktop-p2.md`. Checkpoint 3 + wave 3: 72 accepts. The usage
-limit ended the big-lane wave minutes in (unmeasured). Next: the evening list, then the note's
-next-checkpoint list, then the big lane again.
+Session note `docs/SESSION-2026-12-11-desktop-p3.md`. Checkpoint 4 rules (twin verdict, callee-first,
+N check, direction waivers, allocfail list, boundary rulings), then the big lane re-run, layouts,
+Sonnet waves; a checkpoint after every wave. Nothing in game.
 
 ## Open decisions (owner)
 
-- Re-run the big-lane wave (10 opus) next session?
 - Deleting anything in `build/captures/`.
 
 ## For weekly review (lead rulings)
@@ -16,7 +15,7 @@ next-checkpoint list, then the big lane again.
   `docs/boundaries/rulings-manual.tsv` (0x005cd4d0, 0x005bd760, 0x005cd420).
 - Ckpt 3 gates re-verified on 331 functions, not all (nightly does it).
 
-## Evening run list (owner; full steps: session note section 5)
+## At the PC (owner; full steps: `docs/SESSION-2026-12-11-desktop-p2.md` section 5)
 
 `python` = `.venv\Scripts\python.exe`, from the repo root; nothing else runs meanwhile.
 

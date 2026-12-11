@@ -23,8 +23,8 @@ Read no other docs, workers' files or tool code. Your prompt gives
 
 ## Loop: claim COUNT at a time until N functions are handled
 
-N is the run total, COUNT is per claim: claim again after each claim is handled. Send your one
-summary only when N are handled or a claim prints `"empty": true`.
+N = run total, COUNT = per claim. Before each claim: stop if N are handled, else claim
+`--count min(COUNT, N - handled)`. One summary at N handled or when a claim prints `"empty": true`.
 
 Prefix EVERY call: `GP4RE_AGENT=<ID> python -m gp4re ...` from the repo root (Windows:
 `.venv/Scripts/python.exe`). Handled = accepted or deferred.
