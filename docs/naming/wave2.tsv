@@ -1,0 +1,4 @@
+addr	name	evidence	agent	state	current	approve	note
+0x0050c5e4	Map_MarkLineCells	provisional, behaviour only: walks a line between two byte-packed points in the 0x2000-byte map block chosen by 0x50c04d and remaps the bytes around each cell it enters through the tables at 0x948658/0x948758	c01	accepted		y	lead: provisional (behaviour / vtable store)
+0x005c4d50	Class_005fa228_Ctor	stores vtable 0x005fa228 after the base ctor 0x005ce0c0; only caller is the factory MenuElement_Create after push 0x3e0 / alloc	c05	accepted		y	lead: provisional (behaviour / vtable store)
+0x005ca040	Object_ResizeSlotArrays	behaviour only (provisional): reallocates the dword arrays at +0x3c8/+0x3cc and the byte array at +0x3d0 to the new count, keeps the old contents, stores the count at +0x3c4	c02	accepted		n	lead: 'Object' names no class; wait for the owner type

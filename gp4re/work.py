@@ -70,7 +70,8 @@ def fence_problem(con, lo: int, hi: int | None = None) -> str | None:
 # ===================================================================== claim
 def claim(con, agent: str, count: int = 1, min_size: int | None = None, max_size: int | None = None,
           track: str | None = None, region: str | None = None, goal: str | None = None,
-          addr: int | None = None, tag: str | None = None, cluster: int | None = None) -> list[int]:
+          addr: int | None = None, tag: str | None = None, cluster: int | None = None,
+          callees_done: bool = False, capture_first: bool = False) -> list[int]:
     now = time.time()
     goal = goal if goal is not None else dbm.meta_get(con, "active_goal")
     where = ["(l.state='todo' OR (l.state='claimed' AND l.lease_until < :now))", "f.kind='game'"]
@@ -104,6 +105,11 @@ def claim(con, agent: str, count: int = 1, min_size: int | None = None, max_size
       WHERE {' AND '.join(where)}"""
     from . import clusters as _cl                  # twins, class clusters, then the rest (phase 3)
     ranked = _cl.order(con, [dict(r) for r in con.execute(sql, p)])
+    if callees_done:     # big lane (N1): the packet carries callee contracts, not bodies
+        ranked = [r for r in ranked if not r["pending"]]
+    if capture_first:    # big lane (N1): captured functions, then what capture sites reach
+        rank = capture_reach_rank(con)
+        ranked = sorted(ranked, key=lambda r: rank.get(r["addr"], 2))   # stable: keeps cluster order
     got = []
     with dbm.tx(con):
         for a in [r["addr"] for r in ranked]:
@@ -118,6 +124,43 @@ def claim(con, agent: str, count: int = 1, min_size: int | None = None, max_size
             dbm.log_event(con, a, agent, "claim")
             got.append(a)
     return got
+
+
+_REACH: dict[int, int] | None = None
+
+
+def capture_reach_rank(con) -> dict[int, int]:
+    """0 = the function has captured states of its own (build/captures/*/<addr>_*.cap),
+    1 = a capture-site function reaches it in the call graph, absent = neither."""
+    global _REACH
+    if _REACH is not None:
+        return _REACH
+    from .paths import REPO
+    rank: dict[int, int] = {}
+    sites: set[int] = set()
+    for sj in (REPO / "build" / "captures").glob("*/session.json"):
+        try:
+            sites |= {int(x, 16) if isinstance(x, str) else int(x) for x in json.loads(sj.read_text()).get("functions", [])}
+        except (ValueError, OSError):
+            continue
+        for cap in sj.parent.glob("*.cap"):
+            try:
+                rank[int(cap.name.split("_")[0], 16)] = 0
+            except ValueError:
+                pass
+    graph: dict[int, list[int]] = {}
+    for src, dst in con.execute("SELECT src, dst FROM edges"):
+        graph.setdefault(src, []).append(dst)
+    seen, todo = set(sites), list(sites)
+    while todo:
+        for nxt in graph.get(todo.pop(), ()):
+            if nxt not in seen:
+                seen.add(nxt)
+                todo.append(nxt)
+    for a in seen:
+        rank.setdefault(a, 1)
+    _REACH = rank
+    return rank
 
 
 def release(con, addr: int, agent: str, note: str | None = None) -> None:
@@ -678,7 +721,29 @@ def _why(res: dict) -> str:
     return ""
 
 
-def render_verdict(res: dict) -> str:
+def _first_diff(text: str) -> tuple[str, int]:
+    """The first of the '; '-separated differences in a mismatch, and how many follow it."""
+    parts = [x for x in (text or "").split("; ") if x]
+    if not parts:
+        return text or "", 0
+    first = parts[0]
+    rest = parts[1:]
+    if first.startswith("stack balance") and rest and not rest[0].startswith(("mem ", "e", "x87", "st", "flag")):
+        first, rest = first + "; " + rest[0], rest[1:]
+    return first, len(rest)
+
+
+def _build_errors(log: str) -> str:
+    lines = [ln for ln in (log or "").splitlines() if " error " in ln or ": error" in ln or "fatal error" in ln]
+    if lines:
+        more = f"\n... {len(lines) - 6} more errors" if len(lines) > 6 else ""
+        return "\n".join(lines[:6]) + more
+    return (log or "")[-1200:]
+
+
+def render_verdict(res: dict, brief: bool = False) -> str:
+    """brief (work try): the first failing case with its first differing register or byte only;
+    the full text goes to a file (cli.cmd_try)."""
     if res.get("overall") in ("refused", "error"):
         return f"{res['overall'].upper()}: {res['why']}"
     L = []
@@ -698,14 +763,21 @@ def render_verdict(res: dict) -> str:
                 L.append(f"emu    PASS {g['passed']}/{g['cases'] - g['invalid']} valid cases"
                          + (f" ({g['invalid']} invalid for the original)" if g["invalid"] else ""))
             elif s == "fail":
-                if "case" in g:
+                if "case" in g and brief:
+                    first, more = _first_diff(g.get('mismatch') or g.get('reason') or "")
+                    L.append(f"emu    FAIL at case {g['case']} inputs={g.get('inputs')}\n       {first}"
+                             + (f"\n       (+{more} more differences in the full output)" if more else ""))
+                elif "case" in g:
                     L.append(f"emu    FAIL at case {g['case']} inputs={g.get('inputs')}\n       {g.get('mismatch') or g.get('reason')}")
                 else:
                     L.append(f"emu    FAIL {g.get('reason') or g.get('problems')}")
             else:
                 L.append(f"emu    {s.upper()} {g.get('reason') or g.get('invalid_reasons')}")
             coverage = g.get("coverage")
-            if coverage:
+            if coverage and brief and isinstance(coverage, dict) and "blocks_hit" in coverage:
+                L.append(f"       coverage: blocks {coverage['blocks_hit']}/{coverage['blocks_total']}, directions "
+                         f"{coverage.get('branch_directions_hit')}/{coverage.get('branch_directions_total')}")
+            elif coverage:
                 L.append(f"       coverage: {coverage}")
             if g.get("tier") == "T1r":
                 L.append(f"       {g.get('note')}")
@@ -716,7 +788,9 @@ def render_verdict(res: dict) -> str:
             for w in g.get("warnings", []):
                 L.append(f"       warning: {w}")
         elif k == "build" and s == "fail":
-            L.append(f"BUILD FAILED ({g.get('file')}) - not counted as an attempt\n{g.get('log', '')[-2500:]}")
+            log = g.get('log', '')
+            L.append(f"BUILD FAILED ({g.get('file')}) - not counted as an attempt\n"
+                     + (_build_errors(log) if brief else log[-2500:]))
         else:
             probs = g.get("problems")
             L.append(f"{k:6} {s.upper()}" + (f"  {probs}" if probs else ""))
@@ -726,7 +800,12 @@ def render_verdict(res: dict) -> str:
         L.append(f"note: {res['field_macros']} GP4_FIELD uses - declare a struct when the layout is clear")
     tag = {"pass": "PASS", "pass-pending-runtime": "PASS (pending in-game check)", "fail": "NO MATCH"}.get(
         res["overall"], res["overall"])
-    L.append(f"VERDICT: {tag}" + (f" - {res['why']}" if res["overall"] == "fail" and res.get("why") else ""))
+    why = res.get("why") or ""
+    if brief and why.startswith("emu case"):
+        why = "emu mismatch (above)"
+    elif brief and len(why) > 300:
+        why = why[:300] + " ..."
+    L.append(f"VERDICT: {tag}" + (f" - {why}" if res["overall"] == "fail" and why else ""))
     return "\n".join(L)
 
 

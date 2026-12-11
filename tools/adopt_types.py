@@ -29,9 +29,9 @@ TYPES = REPO / "include" / "gp4" / "types"
 STAMP = "2026-12-10"
 
 
-def adopt_text(text: str, name: str) -> str:
+def adopt_text(text: str, name: str, stamp: str = STAMP, phase: str = "phase 3") -> str:
     lines = text.splitlines()
-    head = (f"// {name}: shared type, adopted {STAMP} by the desktop (phase 3) from the laptop's proposal "
+    head = (f"// {name}: shared type, adopted {stamp} by the desktop ({phase}) from the laptop's proposal "
             f"include/gp4/types/proposed/{name}.h.\n// Compiled with MSVC 19.44 (x86); checked against "
             f"today's accepted code by tools/check_types.py; field status per member as the proposal's "
             f"evidence recorded it\n// (include/gp4/types/ADOPTED.md adds the desktop's check per field). "
@@ -46,18 +46,25 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("headers", nargs="+")
     ap.add_argument("--check", default=str(REPO / "build" / "types" / "check.json"))
+    ap.add_argument("--stamp", default=STAMP)
+    ap.add_argument("--phase", default="phase 3")
+    ap.add_argument("--ruled", action="append", default=[], metavar='NAME="why"',
+                    help="adopt a header check_types failed on a straddle the lead read by hand and ruled out")
     a = ap.parse_args()
+    ruled = dict(x.split("=", 1) for x in a.ruled)
     checks = {r["header"]: r for r in json.loads(Path(a.check).read_text())}
     rows = []
     for h in a.headers:
         name = h[:-2] if h.endswith(".h") else h
         src = PROPOSED / f"{name}.h"
         r = checks.get(f"{name}.h")
-        if not r or not r["pass"]:
+        if not r or not (r["pass"] or name in ruled):
             print(f"refused {name}: not passed by tools/check_types.py")
             continue
         text = src.read_text(encoding="utf-8")
-        (TYPES / f"{name}.h").write_text(adopt_text(text, name), encoding="utf-8", newline="\n")
+        (TYPES / f"{name}.h").write_text(adopt_text(text, name, a.stamp, a.phase), encoding="utf-8", newline="\n")
+        if name in ruled:
+            print(f"  {name}: adopted on the lead's ruling: {ruled[name]}")
         structs = check_types.parse_header(text)
         for sname, s in structs.items():
             seen = {}
@@ -77,6 +84,13 @@ def main() -> None:
                 rows.append((name, sname, f["off"], f.get("span"), f["name"], f["status"] or "-", today))
         print(f"adopted {name}")
     md = TYPES / "ADOPTED.md"
+    done = {r[0] for r in rows}
+    keep = []    # rows of headers not adopted in this run stay as they were
+    if md.exists() and "\n## Fields\n" in md.read_text(encoding="utf-8"):
+        for ln in md.read_text(encoding="utf-8").split("\n## Fields\n")[1].splitlines():
+            cells = [c.strip() for c in ln.strip().strip("|").split("|")]
+            if len(cells) == 7 and cells[0] not in ("header", "---") and cells[0] not in done:
+                keep.append(ln)
     old = md.read_text(encoding="utf-8").split("\n## Fields\n")[0] if md.exists() else ""
     head = old or ("# Adopted shared types\n\nWritten by `tools/adopt_types.py`. Each header was copied from "
                    "`include/gp4/types/proposed/` (the laptop's drafts) after it compiled on MSVC 19.44 x86 and "
@@ -85,6 +99,8 @@ def main() -> None:
                    "The last column is the desktop's check today.\n")
     with md.open("w", encoding="utf-8", newline="\n") as fh:
         fh.write(head.rstrip() + "\n\n## Fields\n\n| header | struct | offset | bytes | field | status | desktop check |\n|---|---|---|---|---|---|---|\n")
+        for ln in keep:
+            fh.write(ln + "\n")
         for n, sname, off, span, fname, st, today in rows:
             fh.write(f"| {n} | {sname} | 0x{off:x} | {span if span is not None else ''} | `{fname}` | {st} | {today} |\n")
 

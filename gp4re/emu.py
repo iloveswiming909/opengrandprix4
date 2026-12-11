@@ -1001,6 +1001,7 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
     init_problems = m.run_init(list(oracle("init_calls")))
     if init_problems:
         return {"gate": "emu", "status": "fail", "reason": "initialization failed", "problems": init_problems}
+    m.stubs.alloc_fail = spec.allocfail
     if spec.emu_skip and not original_only:
         # A runtime-only exception still runs the comparison on every case that never reaches
         # the unmodelled API: a mismatch (or hidden input) there fails the function; cases the

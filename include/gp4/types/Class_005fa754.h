@@ -1,4 +1,4 @@
-// Class_005fa754: shared type, adopted 2026-12-10 by the desktop (phase 3) from the laptop's proposal include/gp4/types/proposed/Class_005fa754.h.
+// Class_005fa754: shared type, adopted 2026-12-11 by the desktop (production-1, laptop re-adoption) from the laptop's proposal include/gp4/types/proposed/Class_005fa754.h.
 // Compiled with MSVC 19.44 (x86); checked against today's accepted code by tools/check_types.py; field status per member as the proposal's evidence recorded it
 // (include/gp4/types/ADOPTED.md adds the desktop's check per field). Changes go through the lead (AGENTS.md rule 5).
 // Function states (accepted, todo, ...): state per progress/ledger.txt (tools/laptop_freshness.py). Extents,
@@ -27,7 +27,7 @@
 #pragma pack(push, 1)
 // SIZE 0x3c4
 struct Class_005fa754 : Class_005fa6b0 {
-    Member_005d92b0 member_0e0;         // 0x0e0 confirmed: 0x005d2240 (r) | embedded member, constructor 0x005d92b0 (todo) called with ecx = this + 0xe0
+    Member_005d92b0 member_0e0;         // 0x0e0 confirmed: 0x005d2240 (a) | embedded member, constructor 0x005d92b0 (todo) called with ecx = this + 0xe0
     uint8_t pad_19c[0x228];
 };
 #pragma pack(pop)

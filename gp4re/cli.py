@@ -125,7 +125,8 @@ def cmd_claim(a):
     agent = work.agent_id(a)
     got = work.claim(con, agent, a.count, a.min_size, a.max_size, a.track, a.region, a.goal,
                      parse_addr(a.addr) if a.addr else None, a.tag,
-                     parse_addr(a.cluster) if getattr(a, "cluster", None) else None)
+                     parse_addr(a.cluster) if getattr(a, "cluster", None) else None,
+                     callees_done=getattr(a, "callees_done", False), capture_first=getattr(a, "capture_first", False))
     if not got:
         print(json.dumps({"agent": agent, "empty": True}))
         return
@@ -157,7 +158,17 @@ def cmd_try(a):
     con = dbm.connect()
     addr = parse_addr(a.addr)
     res = work.try_candidate(con, addr, a.file, work.agent_id(a), a.cap, rerun=getattr(a, "rerun", False))
-    _p(res, True) if a.json else print(work.render_verdict(res))
+    if a.json:
+        _p(res, True)
+    else:
+        full = work.render_verdict(res)
+        brief = work.render_verdict(res, brief=True)
+        if brief != full:   # N2/C5: the worker sees the first difference; the rest is in a file
+            out = REPO / "build" / "scratch" / f"{addr:08x}" / "last-try.txt"
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(full + "\n", encoding="utf-8")
+            brief += f"\n(full output: build/scratch/{addr:08x}/last-try.txt)"
+        print(brief)
     ok = res.get("overall") in ("pass", "pass-pending-runtime")
     if ok and a.accept:          # commit this verified pass directly: no second verification
         acc = work.commit(con, addr, work._cand_path(addr, res.get("file") or a.file), res, work.agent_id(a))
@@ -487,6 +498,10 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--region"); s.add_argument("--goal"); s.add_argument("--addr")
     s.add_argument("--tag", help="only functions tagged e.g. physics, car, ai, track")
     s.add_argument("--cluster", help="only the methods of this vtable's class cluster (gp4re/clusters.py)")
+    s.add_argument("--callees-done", action="store_true",
+                   help="big lane: only functions whose callees are all accepted or excluded")
+    s.add_argument("--capture-first", action="store_true",
+                   help="big lane: functions with captured states first, then those capture sites reach")
     s.add_argument("--context", action="store_true", help="print each claimed function's context packet")
     s.set_defaults(fn=cmd_claim)
     s = w.add_parser("show"); s.add_argument("addr"); s.add_argument("--asm", action="store_true"); s.set_defaults(fn=cmd_show)
@@ -563,7 +578,12 @@ def build_parser() -> argparse.ArgumentParser:
     s.set_defaults(fn=cmd_capture)
     s = sub.add_parser("runtime", help="(lead) prepare/run the in-game T2 harness")
     s.add_argument("action", choices=["prepare", "install", "uninstall", "coverage-import", "launch"])
-    s.add_argument("arg", nargs="?"); s.set_defaults(fn=cmd_runtime)
+    s.add_argument("arg", nargs="?")
+    snd = s.add_mutually_exclusive_group()
+    snd.add_argument("--no-sound", dest="sound", action="store_false", default=None,
+                     help="launch: the hook gives GP4 no DirectSound device ([runtime] no_sound=1; capture runs)")
+    snd.add_argument("--sound", dest="sound", action="store_true", help="launch: sound on ([runtime] no_sound=0)")
+    s.set_defaults(fn=cmd_runtime)
     return p
 
 

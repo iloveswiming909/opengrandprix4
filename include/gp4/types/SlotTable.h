@@ -1,4 +1,4 @@
-// SlotTable: shared type, adopted 2026-12-10 by the desktop (phase 3) from the laptop's proposal include/gp4/types/proposed/SlotTable.h.
+// SlotTable: shared type, adopted 2026-12-11 by the desktop (production-1, laptop re-adoption) from the laptop's proposal include/gp4/types/proposed/SlotTable.h.
 // Compiled with MSVC 19.44 (x86); checked against today's accepted code by tools/check_types.py; field status per member as the proposal's evidence recorded it
 // (include/gp4/types/ADOPTED.md adds the desktop's check per field). Changes go through the lead (AGENTS.md rule 5).
 // Function states (accepted, todo, ...): state per progress/ledger.txt @ c4c3b27. Extents, callers, allocation
@@ -8,6 +8,10 @@
 // 0x005a7b40, scalar deleting destructor 0x005a7b20 (slot 11). Derived classes keep the layout
 // and replace only the destructor: VoiceSlotTable (vtable 0x005f9c4c, VoiceSlotTable.h) and the
 // sound-system member object with vtable 0x005fa094 (ctor 0x005b4480, specs/layouts/oc_005b4480.json).
+// 0x005fa094 adds no field (session 18): its only creator 0x005b4200 (the constructor of Class_005fa05c) allocates it
+// with `push 0x10; call 0x00446a40` before `call 0x005b4480`; its slot 11 0x005b44a0 (accepted) is the deleting
+// destructor, and 0x005b44c0 (excluded) the destructor thunk. tools/laptop_vtable_coverage.py counts it under this
+// header (NEED_NONE).
 // Evidence: tools/laptop_class_scan.py HandleTable --vtable 0x005f9a10 (build/types/classes/).
 // Status words (evidence rule of 2026-12-09, re-derived by tools/laptop_class_status.py):
 //   confirmed   = used (r/w/a) with this width by accepted methods whose `this` is this class

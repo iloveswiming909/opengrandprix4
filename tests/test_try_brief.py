@@ -1,0 +1,36 @@
+"""work try prints the first difference only (review 1c); the full verdict goes to a file."""
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from gp4re import work  # noqa: E402
+
+MM = "mem 0x20000140: original 01 vs reconstruction 8e; ecx: original 0x1 vs reconstruction 0x2"
+RES = {"overall": "fail", "attempt": 2, "cap": 8, "addr": "0x00401000", "why": "emu case 0: inputs {} -> " + MM,
+       "gates": [{"gate": "emu", "status": "fail", "case": 0, "inputs": {}, "mismatch": MM,
+                  "coverage": {"blocks_hit": 1, "blocks_total": 2, "branch_directions_hit": 0,
+                               "branch_directions_total": 2, "missing_blocks": ["0x401005"]}}]}
+
+
+class BriefTests(unittest.TestCase):
+    def test_first_difference_only(self):
+        out = work.render_verdict(RES, brief=True)
+        self.assertIn("mem 0x20000140", out)
+        self.assertNotIn("ecx: original", out)
+        self.assertIn("+1 more", out)
+        self.assertIn("ecx: original", work.render_verdict(RES))
+
+    def test_stack_balance_kept_whole(self):
+        first, more = work._first_diff("stack balance: original ESP delta 8 vs reconstruction 4; "
+                                       "caller-owned stack memory differs")
+        self.assertIn("caller-owned", first)
+        self.assertEqual(more, 0)
+
+    def test_build_errors(self):
+        log = "a.cpp(3): error C2065: x\nnoise\nb.cpp(9): error C2143: y\n"
+        self.assertEqual(work._build_errors(log).count("error"), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -23,6 +23,9 @@ Grammar (whitespace-insensitive)::
              | comfail=off[:<Method>[+<Method>...]]   # no injected COM failures (for the named methods
                # only, e.g. off:IDirect3DDevice8::CreateVertexBuffer or off:CreateVertexBuffer): for code that ignores an HRESULT and would
                # crash on a failed call (a failure is then outside the domain the original survives)
+             | allocfail=<n>   # in about half the cases one of the first n HeapAlloc calls of the case
+               # returns 0 (allocfail=1: the first), so null-allocation branches are reachable; off by
+               # default (production 1, wave 1 checkpoint)
              | gfields={addr:type, addr*count/stride:type, ...}   # fixed-address game data, applied
                # after globals= (same field grammar as an inline buffer; addresses in writable data)
 
@@ -90,6 +93,7 @@ class Spec:
     seed: int = 0
     gfields: list = field(default_factory=list)   # [(addr, count, stride, ArgType)] from gfields={...}
     comfail: object = True                        # True, False (comfail=off) or the set of methods that always succeed
+    allocfail: int = 0                            # allocfail=<n>: one of the first n HeapAllocs fails in ~half the cases
     pop: int = 0                                  # regs: bytes of stack arguments the routine pops (ret N)
     raw: str = ""
     replay: str = ""                              # [capture-replay patch] replay=<session>[+...]
@@ -357,6 +361,10 @@ def parse(text: str) -> Spec:
                 spec.comfail = frozenset(v[4:].split("+"))
             else:
                 raise SpecError("comfail=on|off|off:<Method>[+<Method>...]")
+        elif k == "allocfail":
+            spec.allocfail = int(v, 0)
+            if not 1 <= spec.allocfail <= 64:
+                raise SpecError("allocfail=<n> (one of the first n HeapAlloc calls fails) needs 1 <= n <= 64")
         elif k == "gfields":
             if not (v.startswith("{") and v.endswith("}")):
                 raise SpecError("gfields={addr:type, ...} needs braces")

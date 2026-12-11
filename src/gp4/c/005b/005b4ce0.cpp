@@ -1,12 +1,24 @@
 #include <gp4/gp4.h>
+#include <gp4/flags.h>
 
-// When the object pointer at 0x00b2dd0c is set, returns what 0x005b78d0 gives for `index`
-// (0x11 for an index above 0xffff, else the dword at +0x30 of that slot's object, or 0); 0 otherwise.
+// When the object pointer at 0x00b2dd0c is set, forwards the argument to 0x005b78d0 with ecx = that object;
+// returns 0 otherwise. Callers read eax and ecx afterwards: ecx is the pointer (null) or what the callee leaves.
 // FUNCTION: GP4 0x005b4ce0
-uint32_t __cdecl FUN_005b4ce0(uint32_t index) {
-    if (GP4_GLOBAL(void*, 0x00b2dd0c) == nullptr) {
-        return 0;
+void __cdecl FUN_005b4ce0(gp4::Regs* r, int32_t arg0) {
+    void* object = GP4_GLOBAL(void*, 0x00b2dd0c);
+    r->ecx = (uint32_t)(uintptr_t)object;
+    r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(r->ecx));
+    if (object == nullptr) {
+        r->eax = 0;
+        return;
     }
-    return gp4::stdcall_<0x005b78d0, uint32_t>(index);
+    gp4::Regs c = *r;
+    c.eax = (uint32_t)arg0;
+    const uint32_t args[1] = {(uint32_t)arg0};
+    gp4::call_regs_stdcall(0x005b78d0, c, args);
+    r->eax = c.eax;
+    r->ecx = c.ecx;
+    r->edx = c.edx;
+    r->eflags = c.eflags;
 }
-GP4_IMPL(0x005b4ce0, FUN_005b4ce0, "cdecl(u32{=0,1,2,3,0x10000,0x20000,0x80000000,0xffff0000}) -> u32; gfields={0x00b2dd0c:nptr[0x58]:bytes, 0x00b3d52c*4/4:nptr[0x40]:{0x30:i32{=0,5,0x11}}}")
+GP4_IMPL(0x005b4ce0, FUN_005b4ce0, "regs(eax:u32, arg0:i32[0..3]) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); pop=0; gfields={0x00b2dd0c:nptr[0x2800]:bytes}")

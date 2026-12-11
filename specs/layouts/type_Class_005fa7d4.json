@@ -313,13 +313,67 @@
    "stride": 1
   },
   {
+   "off": 736,
+   "type": "u32"
+  },
+  {
+   "off": 740,
+   "type": "u32"
+  },
+  {
+   "off": 744,
+   "type": "i32"
+  },
+  {
+   "off": 752,
+   "type": "u32"
+  },
+  {
    "off": 756,
    "type": "ptr",
    "size": 256,
    "fill": "bytes"
   },
   {
+   "off": 760,
+   "type": "ptr",
+   "size": 256,
+   "fill": "bytes"
+  },
+  {
    "off": 764,
+   "type": "ptr",
+   "size": 256,
+   "fill": "bytes"
+  },
+  {
+   "off": 768,
+   "type": "ptr",
+   "size": 256,
+   "fill": "bytes"
+  },
+  {
+   "off": 772,
+   "type": "u8"
+  },
+  {
+   "off": 776,
+   "type": "i32"
+  },
+  {
+   "off": 780,
+   "type": "f32"
+  },
+  {
+   "off": 784,
+   "type": "f32"
+  },
+  {
+   "off": 788,
+   "type": "f32"
+  },
+  {
+   "off": 792,
    "type": "ptr",
    "size": 256,
    "fill": "bytes"
@@ -332,6 +386,10 @@
   },
   {
    "off": 800,
+   "type": "i32"
+  },
+  {
+   "off": 804,
    "type": "i32"
   },
   {
@@ -351,10 +409,56 @@
    "type": "u32"
   },
   {
+   "off": 824,
+   "type": "i32"
+  },
+  {
+   "off": 828,
+   "type": "i32"
+  },
+  {
+   "off": 840,
+   "type": "i32"
+  },
+  {
+   "off": 860,
+   "type": "u32"
+  },
+  {
+   "off": 1900,
+   "type": "i32"
+  },
+  {
+   "off": 1904,
+   "type": "ptr",
+   "size": 256,
+   "fill": "bytes"
+  },
+  {
    "off": 1908,
    "type": "ptr",
    "size": 256,
    "fill": "bytes"
+  },
+  {
+   "off": 1912,
+   "type": "u8"
+  },
+  {
+   "off": 1913,
+   "type": "u8"
+  },
+  {
+   "off": 1916,
+   "type": "i32"
+  },
+  {
+   "off": 1920,
+   "type": "i32"
+  },
+  {
+   "off": 1924,
+   "type": "u8"
   },
   {
    "off": 1988,

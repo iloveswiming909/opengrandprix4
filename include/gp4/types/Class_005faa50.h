@@ -1,4 +1,4 @@
-// Class_005faa50: shared type, adopted 2026-12-10 by the desktop (phase 3) from the laptop's proposal include/gp4/types/proposed/Class_005faa50.h.
+// Class_005faa50: shared type, adopted 2026-12-11 by the desktop (production-1, laptop re-adoption) from the laptop's proposal include/gp4/types/proposed/Class_005faa50.h.
 // Compiled with MSVC 19.44 (x86); checked against today's accepted code by tools/check_types.py; field status per member as the proposal's evidence recorded it
 // (include/gp4/types/ADOPTED.md adds the desktop's check per field). Changes go through the lead (AGENTS.md rule 5).
 // Function states (accepted, todo, ...): state per progress/ledger.txt (tools/laptop_freshness.py). Extents,
@@ -31,7 +31,7 @@
 // SIZE 0x134
 struct Class_005faa50 : Class_005fa6b0 {
     uint8_t pad_0e0[0x8];
-    Member_005bb210 member_0e8;         // 0x0e8 confirmed: 0x005d84a0 (r) | embedded member, constructor 0x005bb210 (accepted) called with ecx = this + 0xe8
+    Member_005bb210 member_0e8;         // 0x0e8 confirmed: 0x005d84a0 (a) | embedded member, constructor 0x005bb210 (accepted) called with ecx = this + 0xe8
     uint8_t pad_0f8[0x4];
     uint32_t field_0fc;                 // 0x0fc confirmed: 0x005d8680 (r), 0x005d8c90 (r)
     uint8_t pad_100[0x8];

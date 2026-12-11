@@ -1,4 +1,4 @@
-// Class_005fa4d0: shared type, adopted 2026-12-10 by the desktop (phase 3) from the laptop's proposal include/gp4/types/proposed/Class_005fa4d0.h.
+// Class_005fa4d0: shared type, adopted 2026-12-11 by the desktop (production-1, laptop re-adoption) from the laptop's proposal include/gp4/types/proposed/Class_005fa4d0.h.
 // Compiled with MSVC 19.44 (x86); checked against today's accepted code by tools/check_types.py; field status per member as the proposal's evidence recorded it
 // (include/gp4/types/ADOPTED.md adds the desktop's check per field). Changes go through the lead (AGENTS.md rule 5).
 // Function states (accepted, todo, ...): state per progress/ledger.txt @ c4c3b27. Extents, callers, allocation
@@ -35,9 +35,9 @@
 #pragma pack(push, 1)
 // SIZE 0x24
 struct Class_005fa4d0 : Class_005fa374 {
-    float field_18;         // 0x018 confirmed: 0x005cafc0 (r), 0x005cb150 (w), 0x005cb180 (r), 0x005cb1a0 (w) +1 | formatted with "%6f" (string 0x009ed62c) by slot 9 (0x005cb2f0)
-    float field_1c;         // 0x01c confirmed: 0x005cafc0 (r), 0x005cb150 (w), 0x005cb180 (w), 0x005cb1a0 (r) +1 | formatted with "%6f" by slot 10 (0x005cb310)
-    float field_20;         // 0x020 confirmed: 0x005cafc0 (r), 0x005cb070 (r), 0x005cb150 (w), 0x005cb330 (r) +5 | formatted with "%6f" by slot 11 (0x005cb330); read as 4 bytes by slots 16-27
+    float field_18;         // 0x018 confirmed: 0x005cafc0 (a), 0x005cb150 (w), 0x005cb180 (r), 0x005cb1a0 (w) +1 | formatted with "%6f" (string 0x009ed62c) by slot 9 (0x005cb2f0)
+    float field_1c;         // 0x01c confirmed: 0x005cafc0 (a), 0x005cb150 (w), 0x005cb180 (w), 0x005cb1a0 (r) +1 | formatted with "%6f" by slot 10 (0x005cb310)
+    float field_20;         // 0x020 confirmed: 0x005cafc0 (a), 0x005cb070 (r), 0x005cb150 (w), 0x005cb330 (r) +5 | formatted with "%6f" by slot 11 (0x005cb330); read as 4 bytes by slots 16-27
 };
 #pragma pack(pop)
 

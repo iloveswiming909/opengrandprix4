@@ -472,7 +472,30 @@ def capture_affinity(ini: Path) -> int:
         return 0
 
 
-def launch(mask_arg: str | None = None) -> None:
+def set_ini(ini: Path, section: str, key: str, value: str) -> None:
+    """Set `key=value` in `[section]` of an ini file, keeping every other line and comment."""
+    lines = ini.read_text(encoding="utf-8").splitlines() if ini.exists() else []
+    sec, at, end = None, None, None
+    for i, ln in enumerate(lines):
+        t = ln.strip()
+        if t.startswith("[") and t.endswith("]"):
+            if sec == section and end is None:
+                end = i
+            sec = t[1:-1].strip()
+            continue
+        if sec == section and t.split("=", 1)[0].strip().lower() == key.lower() and not t.startswith(";"):
+            at = i
+    if at is not None:
+        lines[at] = f"{key}={value}"
+    elif any(ln.strip() == f"[{section}]" for ln in lines):
+        idx = end if end is not None else len(lines)
+        lines.insert(idx, f"{key}={value}")
+    else:
+        lines += ["", f"[{section}]", f"{key}={value}"]
+    ini.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def launch(mask_arg: str | None = None, sound: bool | None = None) -> None:
     """Start the runtime copy's GP4.exe directly (never GPxPatch), with an optional CPU mask set
     while the process is still suspended, so every thread GP4 creates inherits it. The unmodified
     exe runs; only the process affinity differs. Mask: the argument (e.g. 1 = CPU 0), else
@@ -482,6 +505,9 @@ def launch(mask_arg: str | None = None) -> None:
     rt = runtime_dir()
     exe = rt / "GP4.exe"
     mask = int(mask_arg, 0) if mask_arg else capture_affinity(rt / "gp4hook.ini")
+    if sound is not None:      # review N4: capture runs without sound (the hook stubs dsound)
+        set_ini(rt / "gp4hook.ini", "runtime", "no_sound", "0" if sound else "1")
+        print(f"[runtime] no_sound={'0' if sound else '1'} in {rt / 'gp4hook.ini'}")
     CREATE_SUSPENDED = 0x4
     proc = subprocess.Popen([str(exe)], cwd=str(rt), creationflags=CREATE_SUSPENDED)
     k32 = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -516,7 +542,7 @@ def main(a) -> None:
         print(f"launch {rt / 'GP4.exe'} directly (not through GPxPatch.exe); results land in gp4hook.log, "
               f"gp4hook_vm.log, coverage.log and telemetry.csv; then run: python tools/m0_report.py")
     elif a.action == "launch":
-        launch(a.arg)
+        launch(a.arg, getattr(a, "sound", None))
     elif a.action == "uninstall":
         p = runtime_dir() / "dinput8.dll"
         p.unlink(missing_ok=True)

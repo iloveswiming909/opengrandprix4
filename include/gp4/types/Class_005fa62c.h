@@ -1,4 +1,4 @@
-// Class_005fa62c: shared type, adopted 2026-12-10 by the desktop (phase 3) from the laptop's proposal include/gp4/types/proposed/Class_005fa62c.h.
+// Class_005fa62c: shared type, adopted 2026-12-11 by the desktop (production-1, laptop re-adoption) from the laptop's proposal include/gp4/types/proposed/Class_005fa62c.h.
 // Compiled with MSVC 19.44 (x86); checked against today's accepted code by tools/check_types.py; field status per member as the proposal's evidence recorded it
 // (include/gp4/types/ADOPTED.md adds the desktop's check per field). Changes go through the lead (AGENTS.md rule 5).
 // Function states (accepted, todo, ...): state per progress/ledger.txt @ c4c3b27. Extents, callers, allocation
@@ -33,7 +33,7 @@
 #pragma pack(push, 1)
 // SIZE 0x1c
 struct Class_005fa62c : Class_005fa374 {
-    uint8_t field_18;       // 0x018 confirmed: 0x005cbd40 (aw), 0x005cbd80 (r), 0x005cbda0 (r), 0x005cbe00 (r) +2 | printed as "TRUE"/"FALSE" (0x009ed678 / 0x009ed670) by slot 11 (0x005cbda0)
+    uint8_t field_18;       // 0x018 confirmed: 0x005cbd40 (aw), 0x005cbd80 (r), 0x005cbda0 (r), 0x005cbe00 (a) +2 | printed as "TRUE"/"FALSE" (0x009ed678 / 0x009ed670) by slot 11 (0x005cbda0)
     uint8_t pad_19[3];
 };
 #pragma pack(pop)

@@ -115,4 +115,27 @@ template <int N>
 inline void call_regs_stdcall(uintptr_t addr, Regs& r, const uint32_t (&args)[N]) {
     gp4_call_regs_stdcall(static_cast<uint32_t>(addr), &r, args, static_cast<uint32_t>(N));
 }
+
+// Same for a cdecl routine called with live registers: GPRs and EFLAGS from r, the N dwords of
+// args pushed (args[0] first, nearest the return address), the caller removes them after the call
+// ('ret' in the callee, not 'ret 4*N'); GPRs and EFLAGS come back in r (no x87). N = 1..6; with no
+// stack arguments use call_regs. E.g. a routine whose callers read edx after 'push size; call
+// 0x00446a40; add esp, 4' (the allocator leaves edx as HeapAlloc left it).
+extern "C" void __cdecl gp4_call_regs_cdecl1(uint32_t addr, Regs* r, const uint32_t* args);
+extern "C" void __cdecl gp4_call_regs_cdecl2(uint32_t addr, Regs* r, const uint32_t* args);
+extern "C" void __cdecl gp4_call_regs_cdecl3(uint32_t addr, Regs* r, const uint32_t* args);
+extern "C" void __cdecl gp4_call_regs_cdecl4(uint32_t addr, Regs* r, const uint32_t* args);
+extern "C" void __cdecl gp4_call_regs_cdecl5(uint32_t addr, Regs* r, const uint32_t* args);
+extern "C" void __cdecl gp4_call_regs_cdecl6(uint32_t addr, Regs* r, const uint32_t* args);
+template <int N>
+inline void call_regs_cdecl(uintptr_t addr, Regs& r, const uint32_t (&args)[N]) {
+    static_assert(N >= 1 && N <= 6, "call_regs_cdecl takes 1..6 stack arguments (none: call_regs)");
+    const uint32_t a = static_cast<uint32_t>(addr);   // N is a constant: one branch survives
+    if (N == 1) gp4_call_regs_cdecl1(a, &r, args);
+    else if (N == 2) gp4_call_regs_cdecl2(a, &r, args);
+    else if (N == 3) gp4_call_regs_cdecl3(a, &r, args);
+    else if (N == 4) gp4_call_regs_cdecl4(a, &r, args);
+    else if (N == 5) gp4_call_regs_cdecl5(a, &r, args);
+    else gp4_call_regs_cdecl6(a, &r, args);
+}
 }  // namespace gp4

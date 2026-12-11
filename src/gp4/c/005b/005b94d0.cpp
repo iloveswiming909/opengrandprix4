@@ -1,14 +1,12 @@
 #include <gp4/gp4.h>
 
-#pragma pack(push, 1)
-struct Unknown_005b94d0 { uint8_t Unknown00[4]; void* Self04; uint8_t Unknown08[0x8]; };
-#pragma pack(pop)
-
-// Points the field at +4 at the sub-object at +8 and returns this
-// (`mov eax, ecx; lea ecx, [eax+8]; mov [eax+4], ecx; ret`).
+// Points the dword at +4 to the bytes at +8 (self-relative pointer init). Returns this in eax and leaves
+// ecx = this + 8, which the caller reads.
 // FUNCTION: GP4 0x005b94d0
-Unknown_005b94d0* __fastcall FUN_005b94d0(Unknown_005b94d0* self, void* /*edx*/) {
-    self->Self04 = self->Unknown08;
-    return self;
+void __cdecl FUN_005b94d0(gp4::Regs* r) {
+    uint32_t self = r->ecx;
+    GP4_FIELD(uint32_t, reinterpret_cast<void*>(self), 4) = self + 8;
+    r->eax = self;
+    r->ecx = self + 8;
 }
-GP4_IMPL(0x005b94d0, FUN_005b94d0, "thiscall(ptr[0x10]:bytes) -> i32")
+GP4_IMPL(0x005b94d0, FUN_005b94d0, "regs(ecx:ptr[0x40]:bytes) -> (eax, ecx)")

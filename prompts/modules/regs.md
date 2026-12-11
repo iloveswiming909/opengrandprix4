@@ -32,7 +32,10 @@ the packet's "call sites" section).
 - Calls: another asm routine `gp4::call_regs(0x..., regs)`. A stdcall routine called with live
   registers whose leftover registers/flags matter: `gp4::call_regs_stdcall(0x..., regs, args)`
   with `const uint32_t args[N]`; `args[0]` is the value pushed LAST (the first stack argument);
-  the callee pops them. A callee that may leave eax untouched: preset `c.eax`, return `c.eax`.
+  the callee pops them. A cdecl callee (plain `ret`, the caller does `add esp, 4*N`):
+  `gp4::call_regs_cdecl(0x..., regs, args)`, N = 1..6 (e.g. the allocator 0x00446a40 and
+  0x00446a60, whose leftover edx callers read). A callee that may leave eax untouched: preset
+  `c.eax`, return `c.eax`.
 - Two `call_regs` to literal addresses in if/else can be folded into one call (shape gate:
   missing callee): put each in a `static __declspec(noinline)` helper.
 - **Flags that depend on the stack address.** A wrapper whose callee chain ends in compiled C

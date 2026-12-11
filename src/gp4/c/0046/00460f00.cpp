@@ -1,14 +1,14 @@
 #include <gp4/gp4.h>
+#include <gp4/types/CGP4Shader.h>
 
-#pragma pack(push, 1)
-struct Unknown_00460f00 { uint32_t Vtable00; uint8_t Unknown04[0xfc]; };
-#pragma pack(pop)
-
-// Derived-class constructor stub: stores the vtable pointer 0x005f0694, then runs the base-class
-// stub 0x0045ef30 (which stores the base vtable pointer 0x005f05f4) as a tail jump.
+// Shader subclass destructor: stamps its vtable, then tail-jumps to CGP4Shader_Destructor (0x45ef30).
+// eax is passed through to the callee and returned as it leaves it (callers read it).
 // FUNCTION: GP4 0x00460f00
-void __fastcall FUN_00460f00(Unknown_00460f00* self, void* /*edx*/) {
-    self->Vtable00 = 0x005f0694;
-    gp4::thiscall_<0x0045ef30, void>(self);
+void __cdecl FUN_00460f00(gp4::Regs* r) {
+    CGP4Shader* self = (CGP4Shader*)r->ecx;
+    self->vtable = (const void*)0x005f0694;
+    gp4::Regs call = *r;
+    gp4::call_regs(0x0045ef30, call);
+    r->eax = call.eax;
 }
-GP4_IMPL(0x00460f00, FUN_00460f00, "thiscall(ptr[0x100]:bytes) -> void")
+GP4_IMPL(0x00460f00, FUN_00460f00, "regs(eax:u32, ecx:ptr[0x10]:bytes) -> (eax)")

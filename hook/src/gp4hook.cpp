@@ -53,6 +53,7 @@
 #include <unordered_map>
 
 #include <gp4/gp4.h>
+#include "d3dlog.h"
 #include "adapter.h"
 #include "measure.h"
 #include "snapshot.h"
@@ -771,6 +772,46 @@ void install_snapshot_sites() {
 }
 
 // ------------------------------------------------------------------ attach / detach
+// ------------------------------------------------------------------ no sound (review N4)
+// `[runtime] no_sound=1`: capture runs crash in the game's DirectSound code (0x005ad79a), so the
+// game is given no sound device. GP4 imports dsound.dll by ordinal: 11 = DirectSoundCreate8,
+// 2 = DirectSoundEnumerateA. Its IAT slots get stubs: creation fails with DSERR_NODRIVER and
+// enumeration lists nothing. The game's own handling of "no device" is what runs after that.
+HRESULT WINAPI nosound_create8(const GUID*, void** out, void*) {
+    if (out) *out = nullptr;
+    return (HRESULT)0x88780078;   // DSERR_NODRIVER
+}
+HRESULT WINAPI nosound_enumerate(void*, void*) { return 0; }   // DS_OK, no callbacks
+
+int install_no_sound() {
+    if (ini_u32("runtime", "no_sound", 0) != 1) return 0;
+    HMODULE exe = GetModuleHandleA(nullptr);
+    auto* base = (uint8_t*)exe;
+    auto* dos = (IMAGE_DOS_HEADER*)base;
+    auto* nt = (IMAGE_NT_HEADERS32*)(base + dos->e_lfanew);
+    const IMAGE_DATA_DIRECTORY& dir = nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];
+    int n = 0;
+    for (auto* d = (IMAGE_IMPORT_DESCRIPTOR*)(base + dir.VirtualAddress); d->Name; ++d) {
+        if (_stricmp((const char*)(base + d->Name), "dsound.dll") != 0) continue;
+        auto* orig = (IMAGE_THUNK_DATA32*)(base + (d->OriginalFirstThunk ? d->OriginalFirstThunk : d->FirstThunk));
+        auto* slot = (IMAGE_THUNK_DATA32*)(base + d->FirstThunk);
+        for (; orig->u1.AddressOfData; ++orig, ++slot) {
+            if (!IMAGE_SNAP_BY_ORDINAL32(orig->u1.Ordinal)) continue;
+            DWORD ord = IMAGE_ORDINAL32(orig->u1.Ordinal);
+            void* stub = ord == 11 ? (void*)&nosound_create8 : ord == 2 ? (void*)&nosound_enumerate : nullptr;
+            if (!stub) continue;
+            DWORD old;
+            VirtualProtect(&slot->u1.Function, 4, PAGE_READWRITE, &old);
+            slot->u1.Function = (DWORD)(uintptr_t)stub;
+            VirtualProtect(&slot->u1.Function, 4, old, &old);
+            logf("no_sound: dsound ordinal %lu slot 0x%08lx -> stub\n", ord, (unsigned long)(uintptr_t)&slot->u1.Function);
+            ++n;
+        }
+    }
+    logf("no_sound: %d dsound import(s) stubbed\n", n);
+    return n;
+}
+
 void attach() {
     m0::main_tid = GetCurrentThreadId();
     QueryPerformanceFrequency(&g_qpf);
@@ -805,13 +846,15 @@ void attach() {
     InitializeCriticalSection(&g_cov_lock);
     if (g_gp4) install_hooks();                // reconstructions target GP4 addresses only
     install_fault_log();
+    if (g_gp4) install_no_sound();
+    bool d3d_on = g_gp4 && d3dlog::install(g_dir, ini_path().c_str(), &g_mark, logf);
     install_coverage();
     install_telemetry();
     if (g_tel && snap::install(g_dir, ini_path().c_str(), logf)) {
         g_snap_on = 1;
         install_snapshot_sites();
     }
-    if (g_cov || g_tel) {
+    if (g_cov || g_tel || d3d_on) {
         uint32_t key = ini_u32("marks", "key", VK_F9);
         CreateThread(nullptr, 0, marker_thread, (void*)(uintptr_t)key, 0, nullptr);
         logf("marks: key 0x%02x\n", key);
@@ -839,6 +882,7 @@ void detach() {
     g_snap_on = 0;
     for (const Site& s : g_sites) logf("snapshot-site %08x -> %08x hits=%u taken=%u\n", s.site, s.target, s.hits, s.taken);
     snap::shutdown();
+    d3dlog::shutdown();
     m0::shutdown();
     if (g_cov) {
         bool locked = TryEnterCriticalSection(&g_cov_lock) != 0;
