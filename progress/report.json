@@ -1,5 +1,5 @@
 {
-  "accepted_bytes": 579423,
+  "accepted_bytes": 591152,
   "active_goal": "race",
   "by_region": {
     "R1": {
@@ -10,11 +10,11 @@
       "todo": 7
     },
     "R2": {
-      "accepted": 749,
-      "accepted-runtime": 41,
-      "deferred": 55,
+      "accepted": 771,
+      "accepted-runtime": 42,
+      "deferred": 53,
       "excluded": 546,
-      "todo": 1147
+      "todo": 1126
     },
     "R3": {
       "accepted": 2553,
@@ -24,44 +24,44 @@
       "todo": 428
     },
     "R5": {
-      "accepted": 821,
-      "accepted-runtime": 31,
-      "deferred": 33,
+      "accepted": 869,
+      "accepted-runtime": 32,
+      "deferred": 40,
       "excluded": 345,
-      "todo": 495
+      "todo": 434
     },
     "R6": {
       "excluded": 667
     }
   },
   "by_state": {
-    "accepted": 5994,
-    "accepted-runtime": 322,
-    "deferred": 171,
-    "excluded": 4299,
-    "todo": 2077
+    "accepted": 6064,
+    "accepted-runtime": 324,
+    "deferred": 176,
+    "excluded": 4304,
+    "todo": 1995
   },
   "by_track": {
     "asm": {
-      "accepted": 1852,
+      "accepted": 1855,
       "accepted-runtime": 48,
       "deferred": 14,
       "excluded": 874,
-      "todo": 120
+      "todo": 112
     },
     "c": {
-      "accepted": 4142,
-      "accepted-runtime": 274,
-      "deferred": 157,
+      "accepted": 4209,
+      "accepted-runtime": 276,
+      "deferred": 162,
       "excluded": 957,
-      "todo": 1957
+      "todo": 1883
     }
   },
   "fence": [],
   "fpucw": "0x37f",
   "functions": 12863,
-  "game_bytes": 1713788,
+  "game_bytes": 1713730,
   "name_conflicts": 0,
   "names": 232,
-  "progress_pct": 33.809
+  "progress_pct": 34.495
 }
