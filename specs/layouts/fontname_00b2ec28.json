@@ -1,0 +1,8 @@
+{
+ "_evidence": "L4: a short font family name, as GetFont 0x005b9740's argument and as the values of the style list (fontstyles_00b36ab8): bytes 0 and 1 from {0, 'A'}, then zero, so the string is '', 'A' or 'AA' and always ends inside the 4 bytes (strcmp at 0x005b97b2 and the key copy at 0x005b983d read up to the terminator). fontmgr_00b2ec28 holds a family entry and a loaded font for each of the three names (keys 'Fonts\\16.gpf', 'Fonts\\A16.gpf', 'Fonts\\AA16.gpf'), so every lookup of such a name hits; equal non-empty names run the two-byte strcmp loops (0x005b97be-0x005b97d0, 0x005b9965-0x005b9977).",
+ "size": 4,
+ "fields": [
+  {"off": 0, "type": "u8", "values": [0, "0x41"]},
+  {"off": 1, "type": "u8", "values": [0, "0x41"]}
+ ]
+}

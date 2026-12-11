@@ -1,0 +1,12 @@
+{
+ "_evidence": "A child of kids_004d4b00 that has no children of its own, so the recursion of 0x004d4b00 (child slot +8) and 0x004d4bc0 (direct call on the child) ends after one level. Real vtable 0x005f0e3c (Class_005f0e3c, slot +8 = 0x004d4b00, the shared base slot). +0x54: an empty SlotTable (emptytab_004d4b00); +0x60/+0x64/+0x65 as in kids_004d4b00 (0x004d4bc0 zeroes array_060[0..count_064)). Size 0x114 = sizeof Class_005f0e3c (`push 0x114` before 0x004cd220 in 0x004cc8b0).",
+ "size": 276,
+ "fill": "bytes",
+ "fields": [
+  {"off": 0, "type": "u32", "values": ["0x005f0e3c"]},
+  {"off": "0x54", "type": "ptr", "size": 16, "fill": "layout=emptytab_004d4b00"},
+  {"off": "0x60", "type": "ptr", "size": 64, "fill": "bytes"},
+  {"off": "0x64", "type": "u8", "lo": 0, "hi": 16},
+  {"off": "0x65", "type": "u8"}
+ ]
+}

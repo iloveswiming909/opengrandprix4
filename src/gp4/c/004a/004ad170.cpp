@@ -63,4 +63,4 @@ CHWMouse* __fastcall CHWMouse_Constructor(CHWMouse* self, void* /*edx*/, int32_t
     return self;
 }
 
-GP4_IMPL(0x004ad170, CHWMouse_Constructor, "thiscall(ptr[0x10]:bytes, i32) -> i32; gfields={0x00a66198:u32{=0,1}, 0x00b1c7f0:u32{=0x1234,0x5678}}; emu=skip:win32 GetModuleHandleA+GetFileType")
+GP4_IMPL(0x004ad170, CHWMouse_Constructor, "thiscall(ptr[0x10]:bytes, i32) -> i32; gfields={0x00a66198:u32{=0,1}, 0x00b1c7f0:u32{=0x1234,0x5678}}")

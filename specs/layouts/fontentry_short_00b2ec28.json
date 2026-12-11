@@ -1,0 +1,7 @@
+{
+ "_evidence": "L4: overlay on fontentry_first_00b2ec28 (used by fontmgr_miss_00b2ec28): +0x88 is a single '' entry (fontentry_hit_00b2ec28) or null, so GetFont's family search can end without a match.",
+ "size": 140,
+ "fields": [
+  {"off": "0x88", "type": "ptr", "size": 140, "fill": "layout=fontentry_hit_00b2ec28", "nullable": true}
+ ]
+}

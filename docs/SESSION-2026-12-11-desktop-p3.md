@@ -53,6 +53,27 @@ Two of the three deferrals are gate rules, not code (f01 flags, f02 `_chkstk`): 
 would have been 9/10, ~174K per accept. The lane holds on non-pilot claims: 7% above the pilot.
 `tools/token_report.py` counts only `gp4-worker` by default: the big lane needs `--agent-type gp4-worker-big`.
 
+## 3. Checkpoint 5: layouts and models (21:40-22:25; four gp4-layout agents, one gate sub-agent)
+
+| Item | What it found / did | Accepted | Unblocked (requeued or noted, priority 1) |
+|---|---|---|---|
+| L1 base ctor 0x4d4800 inputs (0x004d2330) | the 0x5b2245 fault was never 0x4d4800: arg3 of 0x4d2330 (source, `->+8` read in 0x5b2210) was typed i32; spec `thiscall(ptr[0x90]:bytes, i32, i32, nptr[0x10]:bytes)`: 743/743 valid. The rest of the coverage is on paths where the original faults: 5 waiver rows (block 0x4d239f, 4 taken directions; faults 0x5ab790/0x5ab600, probes @8, @12-@19) | - | 0x004d2330 (on Class_005f0ed4; its cand.cpp has a 0x8a/0x8c offset bug). No other deferred caller of 0x4d4800 |
+| L2 global 0x00b475c8 (0x005c9630) | the 0x5cd518 fault was the null D3D device 0x00b2e808; layouts viewstack/viewnode_00b475c8, rscache_00b2dd20, obj/items_005c9630, recs_005c8d90, vtstub_005cb680; type `Rec40_00b475c8` (0x40, node 0x1c) | 0x005c9630 (11/11 blocks) | 12 todo noted: 0x005b9ea0, 0x005b9fe0 (probes 200/200), 0x005cc9f0, 0x005cc820, 0x005c4710, 0x005d22a0, 0x005d3190, 0x005c5540, 0x005b7320, 0x005b6550, 0x005b7260, 0x005d3130 |
+| L3 class at ecx of 0x4cd4d0/0x4cd360 | it is `Class_005f0e3c` (size 0x114, : Class_005f0f38; vtables.json merges 0x005f0e3c into 0x005f0e34); header + 15 layouts; +0x54 child is a real SlotTable | 0x004d4b00 (deferred base slot) | 0x004d4bc0 (probe 200/200, 10/10) |
+| L4 font manager (laptop model fafd6f7) | model holds with corrections: FontManager 0x14, FontNode 0x2151c, FontListEntry 0x8c (+0x80 points at its own inline name), new FontSizeNode/FontGlyph; size pick returns 0 unless px-size < 99999 (sizes < 80); the load path reads uninitialised stack (hidden input, not just a missing model). Layout `fontmgr_00b2ec28` (+ `fontstyles_00b36ab8`): every lookup hits | 0x005d2ac0 | requeued 0x005bff30, 0x005c0020, 0x005d2a10 (font) and 0x005d5960, 0x005d72b0 (bodies now accepted); font spec noted on 22 todo within 3 levels of GetFont |
+| Gate: `_chkstk` (f02) | `shape.COMPILER_IMPLIED = {0x5dd520}`: neither required nor extra | 0x00483380 | - |
+| Gate: epilogue flags (f01) | `emu.epilogue_stack_flags()`: when on every exit path the last flag writer is `add/sub esp, imm`, flags are not compared (printed); 8 unit cases incl. negatives. Replay comparison (capture.py) still uses flag_exempt.json only | 0x0045b260 | - |
+| Gate: GetModuleHandleA (f07) | stub: 0x400000 for NULL/GP4.exe, else 0 + error 126 | 0x004ad170 accepted-runtime -> accepted (17/17) | - |
+| Gate: file-open path (d18) | CreateFileA was modelled; fopen failed because the CRT's stdio was never initialised: `init_calls` += `_ioinit` 0x5e42d1, `_initstdio` 0x5dd62b (+ GetStartupInfoA, SetHandleCount stubs). Changes every function's start state: 18 related accepts re-run, pass; the 03:00 nightly checks the rest. The 0x5e0592 fault was a spec (open set on a %s path argument) | - | 0x004d4690 (200/200, 5/5) noted; 0x0046b1a0 needs the archive pointer 0xa03a18; 0x005aee90 needs MIXR file contents (stays deferred) |
+
+Lead rulings: 5 waiver rows for 0x004d2330 (L1's probes); ADOPTED.md rows for Rec40_00b475c8,
+Class_005f0e3c and the renamed FontManager fields. 0x005db088 is `sprintf(buf, "%d", S)` at its
+GetFont call, but the ledger names it ReplaceWildCards: for the weekly review.
+
+Tokens: layout agents 5,504.3K priced (4 agents, 3 accepts + 37 functions unblocked or noted; L4
+alone was the largest), gate sub-agent 1,660.4K (3 accepts). Layout work costs about 20x a worker
+accept; it pays only through what it unblocks, measured in the next waves.
+
 ## Next checkpoint list (found mid-wave; rules frozen)
 
 - (f02) shape gate: `_chkstk` 0x5dd520 (frames over 4 KB) is compiler-implied; MSVC emits `__chkstk`
@@ -68,3 +89,8 @@ would have been 9/10, ~174K per accept. The lane holds on non-pilot claims: 7% a
 - (f01) 0x0045b260: only flags differ, set by the closing `add esp,0x5c` (stack-pointer artefact), live through
   0x00457b80 (`call; pop; pop; ret 0xc`, unknown callers). Rule: flags whose last writer is the epilogue's
   `add esp,N` are not data; exclude them from the comparison (or settle 0x00457b80's callers). v3.cpp should pass.
+- (L4) `readability.adoption_lists` takes the TSV file stem ('R5') as the type, not the `class` column: FontManager
+  is never tied to its functions, so packets never show the font layouts (lead wrote them into `why`).
+- (L3) `tools/check_types.py` reads only `include/gp4/types/proposed/`; and treats every address in a header as a method.
+- (L3) Class_005f0f38::field_058 is loaded as a pointer by 0x004cd4d0 ([+0x58]+0x6c): retype.
+- (gate) epilogue-flag rule is emu-only; capture.py's replay comparison still uses flag_exempt.json.

@@ -1,0 +1,8 @@
+{
+ "_evidence": "L4: style node key 2 of the list 0x00b36ab8 (0x10c bytes), the last: value +4 a family name ('', 'A' or 'AA', fontname_00b2ec28), next +0x108 null.",
+ "size": 268,
+ "fields": [
+  {"off": 0, "type": "i32", "values": [2]},
+  {"off": 4, "type": "ptr", "size": 4, "fill": "layout=fontname_00b2ec28"}
+ ]
+}

@@ -1,0 +1,8 @@
+{
+ "_evidence": "The object at Class_005f0e3c+0x68 (copied from base +0x58 by 0x004cd4d0, which also reads its +0x6c). 0x004cd360 reads 'mov eax,[esi+0x68]; mov eax,[eax+0x68]; test eax,eax; je' and then the 32-bit mask [eax+0xa4] ('test ebp,ebp; je' then bit by bit): +0x68 is null or linkobj_004cd360.",
+ "size": 256,
+ "fill": "bytes",
+ "fields": [
+  {"off": "0x68", "type": "ptr", "size": 176, "nullable": true, "fill": "layout=linkobj_004cd360"}
+ ]
+}

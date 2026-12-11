@@ -16,3 +16,8 @@ function	block_start	faulting_address	reason	date	by
 0x004d2980	0x004d2a16:taken	0x005ab790	null 0x446a40(0x28) #2 (je into 0x4d2a26) -> FUN_005ab780 on null child; probe allocfail=@9 stops at fault@0x005ab790	2026-12-11	lead
 0x004d2980	0x004d2a3a:taken	0x005ab790	[esi+0x9c]=0 only after null alloc #1; 0x4d2a57 FUN_005ab780(ecx=0) writes [ecx+0x10]; probe allocfail=@8 stops at fault@0x005ab790	2026-12-11	lead
 0x004d2980	0x004d2a49:taken	0x005ab790	[esi+0xa0]=0 only after null alloc #2; 0x4d2a63 FUN_005ab780(ecx=0) writes [ecx+0x10]; probe allocfail=@9 stops at fault@0x005ab790	2026-12-11	lead
+0x004d2330	0x004d239f	0x005ab790	null 0x446a40(0x28) child: eax=0 -> [esi+0x8c]=0 -> 0x4d23bd FUN_005ab780(ecx=0) writes [ecx+0x10]; probe allocfail=@8 stops at fault@0x005ab790 (L1)	2026-12-11	lead
+0x004d2330	0x004d238b:taken	0x005ab790	null 0x446a40(0x28) child (je into 0x4d239f) -> FUN_005ab780 on null child; probe allocfail=@8 stops at fault@0x005ab790 (L1)	2026-12-11	lead
+0x004d2330	0x004d23ad:taken	0x005ab790	[esi+0x8c]=0 only after the null 0x28 alloc; 0x5ab7b0 always returns this; FUN_005ab780(ecx=0) writes [ecx+0x10]; probe allocfail=@8 (L1)	2026-12-11	lead
+0x004d2330	0x004d240b:taken	0x005ab600	5ab750(2) is null only if 0x5ab8d0 (slot 6 of 0x5f9c2c) failed an allocation; each such failure faults first: @12 fault@0x005ac755, @13 fault@0x005a7aff, @14 fault@0x005a7b09, @15/@17/@19 fault@0x005ab600 (L1)	2026-12-11	lead
+0x004d2330	0x004d2424:taken	0x005ab600	5ab750(4) is null only after the same 0x5ab8d0 allocation failures, all of which fault first (see 0x004d240b:taken) (L1)	2026-12-11	lead

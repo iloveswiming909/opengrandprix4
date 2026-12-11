@@ -1,0 +1,13 @@
+{
+  "_evidence": "A saved viewport node of the static object 0x00b475c8 (0x1c bytes: `push 0x1c; call 0x446a40` then the zeroing constructor 0x005b9dc0 in 0x005b9ea0). +0x00..+0x14 are six floats copied from the object's +0x28..+0x3c (0x005b9ea0 stores them; 0x005b9fe0 `mov ecx,[eax]`..`[eax+0x10]; fld [eax+0x14]` restores them; 0x005b9ea0 clips against the pushed node's +0x08/+0x0c and adds its +0x10/+0x14). +0x18 is the next node (0x005b9fe0: `mov edx,[edi+0x18]; mov [esi+0x24],edx`; never dereferenced by these routines). Ranges: origin +0/+4 in 0..100, size +8/+0xc in 50..800 (screen pixels), offset +0x10/+0x14 in -20..100 so that both outcomes of the `< 0` clip (0x5fa0c4) and the `> size` clip are reached.",
+  "size": 28,
+  "fields": [
+    {"off": "0x00", "type": "f32", "lo": 0, "hi": 100},
+    {"off": "0x04", "type": "f32", "lo": 0, "hi": 100},
+    {"off": "0x08", "type": "f32", "lo": 50, "hi": 800},
+    {"off": "0x0c", "type": "f32", "lo": 50, "hi": 800},
+    {"off": "0x10", "type": "f32", "lo": -20, "hi": 100},
+    {"off": "0x14", "type": "f32", "lo": -20, "hi": 100},
+    {"off": "0x18", "type": "ptr", "size": 28, "fill": "f32", "nullable": true}
+  ]
+}

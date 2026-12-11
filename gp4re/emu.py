@@ -902,6 +902,75 @@ def _ignored_flags(addr: int) -> set[str]:
     return {f for f in entry.get("flags", []) if f in FLAG_BITS}
 
 
+def epilogue_stack_flags(gp4: Binary, addr: int, function_starts: set[int] | None = None,
+                         max_insns: int = 20000) -> bool:
+    """True when, on every path from `addr` to a `ret`, the last instruction that writes EFLAGS is an
+    `add esp, imm` / `sub esp, imm` (the epilogue's frame release; `lea esp`/`mov esp`/`pop`/`ret`
+    write no flags and are looked through). The arithmetic flags then derive from the stack
+    address alone - an emulator artefact, not data - and the gate does not compare them.
+
+    Conservative: any other flag writer, any call (the callee's flags), the caller's entry flags,
+    a tail jump to another function, an indirect jump, or an undecodable byte on some path to a
+    `ret` makes it False. Forward dataflow, state per instruction = "the flags come from an esp
+    adjustment", meet = AND."""
+    import capstone
+    from capstone import x86_const as C
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    md.detail = True
+    starts = function_starts or set()
+    state: dict[int, bool] = {}
+    work = [(addr, False)]                 # entry: the flags are the caller's
+    decoded: dict[int, object] = {}
+    rets = 0
+    while work:
+        va, s = work.pop()
+        if va in state and (state[va] is False or s is True):
+            continue                       # no change (state only moves True -> False)
+        state[va] = s if va not in state else (state[va] and s)
+        if len(state) > max_insns:
+            return False
+        if va not in decoded:
+            if not gp4.in_image(va):
+                return False
+            decoded[va] = next(md.disasm(gp4.read(va, 16), va), None)
+        i = decoded[va]
+        if i is None:
+            return False
+        s = state[va]
+        mn = i.mnemonic
+        try:
+            _, wr = i.regs_access()
+        except capstone.CsError:
+            return False
+        if mn == "call":
+            s = False
+        elif C.X86_REG_EFLAGS in wr:
+            ops = i.operands
+            s = (mn in ("add", "sub") and len(ops) == 2 and ops[0].type == C.X86_OP_REG
+                 and ops[0].reg == C.X86_REG_ESP and ops[1].type == C.X86_OP_IMM)
+        nxt = va + i.size
+        imm = i.operands[0].imm if i.operands and i.operands[0].type == C.X86_OP_IMM else None
+        if mn in ("ret", "retf"):
+            if not s:
+                return False
+            rets += 1
+        elif mn == "jmp":
+            if imm is None or (imm != addr and imm in starts):
+                return False               # indirect or tail jump: the flags come from elsewhere
+            work.append((imm, s))
+        elif mn.startswith("j") or mn.startswith("loop"):
+            if imm is None:
+                return False
+            work += [(imm, s), (nxt, s)]
+        elif mn in ("int3", "hlt", "ud2"):
+            continue                       # the path never returns
+        else:
+            if nxt in starts and nxt != addr:
+                return False               # falls into another function
+            work.append((nxt, s))
+    return rets > 0
+
+
 def _heavy(addr: int) -> dict | None:
     """specs/heavy.json: lead-proven fixed-work functions (every loop count a constant, inputs
     only data) whose single run is too long for the default case count: run `cases` cases and
@@ -1187,6 +1256,12 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
             if va in dead_branches:
                 seen_branches |= {(va, True), (va, False)}
     ignored_flags = _ignored_flags(rec.addr)
+    if cmp_set.flags - ignored_flags and epilogue_stack_flags(gp4, rec.addr, function_starts):
+        dropped = sorted(cmp_set.flags - ignored_flags)
+        ignored_flags = ignored_flags | set(FLAG_BITS)
+        warnings.add(f"flags not compared ({', '.join(dropped)}): on every exit path the original's last flag "
+                     f"writer is the epilogue's esp adjustment (add/sub esp, imm), so they depend only on the "
+                     f"stack address")
     ni_checked = 0
     ni_target = max(0, int(oracle("ni_cases")))
     if heavy:

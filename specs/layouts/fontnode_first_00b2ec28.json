@@ -1,0 +1,11 @@
+{
+ "_evidence": "L4: overlay on fontnode_hit_00b2ec28 for the head of FontManager.fonts. Its key (+0x21490) is drawn dword by dword from the three keys GetFont 0x005b9740 builds for the family names '', 'A' and 'AA' at size 16 ('Fonts\\16.gpf', 'Fonts\\A16.gpf', 'Fonts\\AA16.gpf') and a 'Gont' variant, so it hits now and then and otherwise misses at byte 0 or later (the two-byte strcmp loop 0x005b9959-0x005b9977). +0x21514 continues with nodes holding exactly 'Fonts\\A16.gpf', 'Fonts\\AA16.gpf' and 'Fonts\\16.gpf' (fontnode_key_a_00b2ec28 -> fontnode_key_aa_00b2ec28 -> fontnode_hit_00b2ec28), so for a family argument from fontname_00b2ec28 and a matched entry the key search always hits and never reaches the load path 0x005b99b8.",
+ "size": 136476,
+ "fields": [
+  {"off": "0x21490", "type": "u32", "values": ["0x746e6f46", "0x746e6f47"]},
+  {"off": "0x21494", "type": "u32", "values": ["0x36315c73", "0x31415c73", "0x41415c73"]},
+  {"off": "0x21498", "type": "u32", "values": ["0x6670672e", "0x70672e36", "0x672e3631"]},
+  {"off": "0x2149c", "type": "u32", "values": [0, "0x66", "0x6670"]},
+  {"off": "0x21514", "type": "ptr", "size": 136476, "fill": "layout=fontnode_hit_00b2ec28+fontnode_key_a_00b2ec28"}
+ ]
+}
