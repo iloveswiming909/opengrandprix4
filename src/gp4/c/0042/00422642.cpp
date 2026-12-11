@@ -36,4 +36,4 @@ void __cdecl FUN_00422642(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00422642, FUN_00422642, "regs(ebp:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0042458b+state_0042257b+state_004225c0+list_0062a048")
+GP4_IMPL(0x00422642, FUN_00422642, "regs(ebp:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0042458b+state_0042257b+state_004225c0+list_0062a048; wall=900")

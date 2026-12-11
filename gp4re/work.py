@@ -686,7 +686,7 @@ def _brief(res: dict) -> dict:
         if k == "emu":
             out[k] = {x: g.get(x) for x in ("status", "passed", "invalid", "cases", "mismatch", "reason", "coverage",
                                              "non_interference", "tier", "replay_cases", "replay_passed",
-                                             "union_coverage", "note", "obligations") if g.get(x) is not None}
+                                             "union_coverage", "note", "obligations", "waivers") if g.get(x) is not None}
         elif k == "shape":
             out[k] = {"tier": g.get("tier"), "missing_callees": g.get("missing_callees"),
                       "extra_callees": g.get("extra_callees"), "globals_jaccard": g.get("globals_jaccard")}
@@ -785,6 +785,8 @@ def render_verdict(res: dict, brief: bool = False) -> str:
                 ob = g["obligations"]
                 L.append(f"       open obligation: {ob['label']} paths ({ob['blocks']} blocks, {ob['branches']} directions) "
                          f"are not verified (specs/coverage_obligations.json)")
+            for w in g.get("waivers", []):
+                L.append(f"       coverage waiver applied: block {w} (specs/coverage_waivers.tsv)")
             for w in g.get("warnings", []):
                 L.append(f"       warning: {w}")
         elif k == "build" and s == "fail":

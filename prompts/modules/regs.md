@@ -36,6 +36,9 @@ the packet's "call sites" section).
   `gp4::call_regs_cdecl(0x..., regs, args)`, N = 1..6 (e.g. the allocator 0x00446a40 and
   0x00446a60, whose leftover edx callers read). A callee that may leave eax untouched: preset
   `c.eax`, return `c.eax`.
+- **SEH prologue** (`mov eax, fs:[0]` ... `mov ecx, [esp+N]; mov fs:[0], ecx`): when callers read
+  that eax/ecx, `const uint32_t seh = gp4::seh_head();` at entry and return it / set `r->ecx = seh`
+  (regs + `pop=N` for ecx). Never `__readfsdword` or asm in the candidate.
 - Two `call_regs` to literal addresses in if/else can be folded into one call (shape gate:
   missing callee): put each in a `static __declspec(noinline)` helper.
 - **Flags that depend on the stack address.** A wrapper whose callee chain ends in compiled C

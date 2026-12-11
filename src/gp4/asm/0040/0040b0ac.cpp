@@ -14,4 +14,4 @@ void __cdecl FUN_0040b0ac(gp4::Regs* r) {
     r->eax = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(destination));
     r->eflags = r->eflags & ~0x8d5u;
 }
-GP4_IMPL(0x0040b0ac, FUN_0040b0ac, "regs(edi:ptr[0xdf70]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=layout=copy_00630224")
+GP4_IMPL(0x0040b0ac, FUN_0040b0ac, "regs(edi:ptr[0xdf70]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=layout=copy_00630224; wall=900")

@@ -48,4 +48,7 @@ Added when the function reads globals or takes pointers (this, pointer registers
   model never fails unless the spec says `; allocfail=1` (in about half the cases the first
   HeapAlloc of the case returns 0; `allocfail=<n>`: one of the first n). Use the smallest n that
   reaches the branch; a larger n also fails callees' allocations, which the original may not
-  survive (invalid cases).
+  survive (invalid cases). `; allocfail=@<k>` fails exactly the k-th HeapAlloc of the case (count
+  callees' allocations too, e.g. a base constructor's), all others succeed: use it when n would fail a
+  callee first. If the original faults on a null path anyway (coverage short only there), defer with
+  `--needs "coverage waiver: block X, original faults at Y"`: waivers are lead-only (specs/coverage_waivers.tsv).

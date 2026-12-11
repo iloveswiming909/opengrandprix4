@@ -984,6 +984,7 @@ def replay_differential(gp4: Binary, dll: Binary, rec, spec, sessions, *, fpucw:
         return {"replay_cases": 0, "replay_passed": 0, "replay_invalid": 0, "status": "inconclusive",
                 "replay_reasons": {"init failed": 1}, "coverage": None}
     m.stubs.alloc_fail = spec.allocfail
+    m.stubs.alloc_fail_pin = spec.allocfail_at
 
     cov, cov_extra = _coverage(gp4, rec.addr, function_starts)
     if cov is None:
