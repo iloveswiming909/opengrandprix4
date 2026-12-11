@@ -1,13 +1,18 @@
 #include <gp4/gp4.h>
 
 #pragma pack(push, 1)
-struct Unknown_00471ee0 { uint8_t Unknown00[4]; uint8_t* Buffer04; int32_t Length08; };
+struct Unknown_00471ee0 { uint32_t Unknown00; uint8_t* Data04; uint32_t Length08; };
 #pragma pack(pop)
 
-// Sets the length at +8 and NUL-terminates the buffer at +4 at that position.
+// Sets the length field at +8 and writes a terminating zero byte at Data04[length].
+// Callers read eax (the length), ecx (the data pointer) and edx (kept).
 // FUNCTION: GP4 0x00471ee0
-void __fastcall FUN_00471ee0(Unknown_00471ee0* self, void* /*edx*/, int32_t length) {
+void __cdecl FUN_00471ee0(gp4::Regs* r, int32_t length) {
+    Unknown_00471ee0* self = reinterpret_cast<Unknown_00471ee0*>(r->ecx);
     self->Length08 = length;
-    self->Buffer04[length] = 0;
+    uint8_t* data = self->Data04;
+    data[length] = 0;
+    r->eax = length;
+    r->ecx = reinterpret_cast<uint32_t>(data);
 }
-GP4_IMPL(0x00471ee0, FUN_00471ee0, "thiscall(ptr[0x10]:layout=str_00471ee0, i32[0..255]) -> void")
+GP4_IMPL(0x00471ee0, FUN_00471ee0, "regs(ecx:ptr[0x20]:{4:ptr[0x40]:bytes}, arg0:i32[0..0x30]) -> (eax, ecx); pop=4")

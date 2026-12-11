@@ -1,30 +1,33 @@
 #include <gp4/gp4.h>
 
 #pragma pack(push, 1)
-struct Unknown_005b9d80_Node {
-    int32_t Key00;
-    Unknown_005b9d80_Node* Next04;
+struct Node_005b9d80 {
+    int32_t Value;
+    Node_005b9d80* Next;
 };
 struct Unknown_005b9d80 {
     uint8_t Unknown00[0x84];
-    Unknown_005b9d80_Node* Head84;
+    Node_005b9d80* List84;
 };
 #pragma pack(pop)
 
-// Walks the list at +0x84 and returns the key of the node with the smallest (value - key)
-// that is below 99999 (the first such node wins ties); 0 when the list is empty or no node
-// qualifies.
+// Finds the list value with the smallest (target - value); eax = that value (0 when none).
+// Exit ecx is the last difference computed (the object pointer when the list is empty); callers read it.
 // FUNCTION: GP4 0x005b9d80
-int32_t __fastcall FUN_005b9d80(Unknown_005b9d80* self, void* /*edx*/, int32_t value) {
+void __cdecl FUN_005b9d80(gp4::Regs* r, int32_t target) {
+    const Unknown_005b9d80* self = reinterpret_cast<const Unknown_005b9d80*>(r->ecx);
     int32_t best = 0;
     int32_t bestDiff = 99999;
-    for (Unknown_005b9d80_Node* node = self->Head84; node != 0; node = node->Next04) {
-        int32_t diff = value - node->Key00;
-        if (diff < bestDiff) {
-            best = node->Key00;
-            bestDiff = diff;
+    uint32_t lastDiff = r->ecx;
+    for (const Node_005b9d80* n = self->List84; n != nullptr; n = n->Next) {
+        int32_t d = target - n->Value;
+        lastDiff = static_cast<uint32_t>(d);
+        if (d < bestDiff) {
+            best = n->Value;
+            bestDiff = d;
         }
     }
-    return best;
+    r->eax = static_cast<uint32_t>(best);
+    r->ecx = lastDiff;
 }
-GP4_IMPL(0x005b9d80, FUN_005b9d80, "thiscall(ptr[0x88]:{0x84:nptr[8]:{0:i32[-200000..200000], 4:nptr[8]:{0:i32[-200000..200000], 4:nptr[8]:{0:i32[-200000..200000], 4:nptr[8]:{0:i32[-200000..200000], 4:u32{=0}}}}}}, i32[-200000..200000]) -> i32")
+GP4_IMPL(0x005b9d80, FUN_005b9d80, "regs(ecx:ptr[0x100]:{0x84:nptr[0x10]:{0:i32[-100..100], 4:nptr[0x10]:{0:i32[-100..100], 4:u32{=0}}}}, eax:u32, edx:u32, arg0:i32[-100..100]) -> (eax, ecx); pop=4")

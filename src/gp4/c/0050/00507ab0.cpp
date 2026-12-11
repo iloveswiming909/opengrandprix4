@@ -1,16 +1,17 @@
 #include <gp4/gp4.h>
 
-typedef int32_t (__stdcall *GlobalFreeFn)(int32_t mem);
+typedef void* (__stdcall* GlobalFree_t)(void* mem);
 
-// Releases the global memory block whose handle sits at 0x00b1bfac (GlobalFree) and clears the
-// slot; returns the GlobalFree result, or the (zero) handle when there was nothing to free.
+// Frees the global memory block held in 0x00b1bfac, if any, and clears the pointer.
+// Callers read ecx/edx: unchanged when nothing is freed, clobbered (zeroed by the emulated import) by the call.
 // FUNCTION: GP4 0x00507ab0
-int32_t __cdecl FUN_00507ab0() {
-    int32_t mem = GP4_GLOBAL(int32_t, 0x00b1bfac);
-    if (mem != 0) {
-        mem = GP4_IAT(GlobalFreeFn, 0x005f0244)(mem);
-        GP4_GLOBAL(int32_t, 0x00b1bfac) = 0;
+void __cdecl FUN_00507ab0(gp4::Regs* r) {
+    void* block = GP4_GLOBAL(void*, 0x00b1bfac);
+    if (block != nullptr) {
+        GP4_IAT(GlobalFree_t, 0x005f0244)(block);
+        GP4_GLOBAL(void*, 0x00b1bfac) = nullptr;
+        r->ecx = 0;
+        r->edx = 0;
     }
-    return mem;
 }
-GP4_IMPL(0x00507ab0, FUN_00507ab0, "cdecl() -> i32; globals=fuzz:i32")
+GP4_IMPL(0x00507ab0, FUN_00507ab0, "regs(ecx:u32, edx:u32) -> (ecx, edx); gfields={0x00b1bfac:nptr[0x10]:bytes}")

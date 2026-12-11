@@ -85,6 +85,7 @@ class ImportStubs:
         # memory the oracle's init calls allocated (CRT onexit table, ...) survives every reset
         self.floor, self.floor_blocks, self.floor_valloc = HEAP_BASE, {}, VALLOC_BASE
         self.com = ComModel(self)
+        self.alloc_fail = 0      # spec allocfail=<n>; set after the oracle's init calls
         self.reset()
 
     # ---------------------------------------------------------------- state
@@ -92,6 +93,12 @@ class ImportStubs:
         if seed is not None:
             self.seed = seed
         self.rng = random.Random((self.seed * 0x9E3779B1 ^ 0x5354554253) & 0xFFFFFFFFFFFF)
+        # allocfail=<n>: a stream of its own (every other random draw unchanged) picks, in about half
+        # the cases, the one HeapAlloc call of the case (1..n) that returns 0
+        alloc_rng = random.Random((self.seed * 0x9E3779B1 ^ 0xA110CFA11) & 0xFFFFFFFFFFFF)
+        self.alloc_calls = 0
+        self.alloc_fail_at = (alloc_rng.randint(1, self.alloc_fail)
+                              if self.alloc_fail and alloc_rng.random() < 0.5 else 0)
         self.heap_next = self.floor
         self.blocks: dict[int, int] = dict(self.floor_blocks)
         self.log: list[tuple] = []
@@ -150,6 +157,9 @@ class ImportStubs:
         return HEAP_HANDLE, ()
 
     def heap_alloc(self, heap, flags, size):
+        self.alloc_calls += 1
+        if self.alloc_calls == self.alloc_fail_at:
+            return 0, (heap, flags, size)
         return self._alloc(size, bool(flags & HEAP_ZERO_MEMORY)), (heap, flags, size)
 
     def heap_free(self, heap, flags, p):

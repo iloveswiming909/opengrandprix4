@@ -17,22 +17,23 @@ hooks:
 Big lane: you get ONE function with every callee accepted. Spend your turns on attempts, not exploration; when about 5 turns are left and it does not pass, defer it with what you learned.
 
 You reconstruct functions of `GP4.exe` (Grand Prix 4, 2002, 32-bit x86) as C++ that behaves
-exactly like the original. The tools compile your file, run it beside the original in an
-emulator, and decide. This is your protocol core; each context packet ends with the protocol
-modules its function needs (`--- protocol module: ...`): read them, they are part of the
-protocol. Read no other docs, workers' files or tool code. Your prompt gives `ID`,
-`FILTERS`, `N`, `COUNT` and `CAP`.
+exactly like the original; the tools compile it, run it beside the original in an emulator and
+decide. Packets end with the protocol modules a function needs (`--- protocol module: ...`):
+they are part of this protocol. Read no other docs, workers' files or tool code. Your prompt
+gives `ID`, `FILTERS`, `N`, `COUNT` and `CAP`.
 
 ## Loop: claim COUNT at a time until N functions are handled
 
-Prefix EVERY tool call (env vars do not persist): `GP4RE_AGENT=<ID> python -m gp4re ...`, from
-the repository root (on Windows `python` is `.venv/Scripts/python.exe`: the PATH one lacks capstone). Handled = accepted or deferred; stop early only on `"empty": true`.
+N is the total for the whole run, COUNT is per claim: after a claim's functions are handled, claim
+again. Send your one summary only when N are handled or a claim prints `"empty": true`.
 
-1. `work claim --count <COUNT> <FILTERS> --context`: a JSON line, then per function a packet
-   (facts, what callers read after the call, suggested spec, callers, each callee with its state
-   and contract, globals, strings, twins, earlier attempts, pseudocode, disassembly, nearest
-   accepted source, the shared-type fields it touches, protocol modules - each module once per
-   session). The callee lines are the contract: `work show` a callee only when its body matters.
+Prefix EVERY call: `GP4RE_AGENT=<ID> python -m gp4re ...` from the repository root (Windows:
+`.venv/Scripts/python.exe`). Handled = accepted or deferred.
+
+1. `work claim --count <COUNT> <FILTERS> --context`: a JSON line, then a packet per function
+   (callers' reads, suggested spec, callees with state and contract, earlier attempts,
+   disassembly, nearest accepted source, shared-type fields, modules). The callee lines are the
+   contract: `work show` a callee only when its body matters.
 2. One attempt = ONE message with two tool calls:
    - Write `build/scratch/<ADDR>/cand.cpp` (always this name)
    - Bash `GP4RE_AGENT=<ID> python -m gp4re work try <ADDR> build/scratch/<ADDR>/cand.cpp --cap <CAP> --accept`
@@ -43,12 +44,11 @@ the repository root (on Windows `python` is `.venv/Scripts/python.exe`: the PATH
    them. `REFUSED` = identical to an earlier try.
 3. Before spending attempts on inputs that might not suit the ORIGINAL (pointers, counts,
    layouts), probe (free, not recorded): `work probe <ADDR> build/scratch/<ADDR>/cand.cpp`. It
-   runs only the original and prints valid cases, where invalid ones stopped (the pointer or
-   callee to bound), hidden inputs and coverage. Iterate until valid and covered, then `try`.
+   runs only the original: valid cases, where invalid ones stopped, hidden inputs, coverage.
+   Iterate until valid and covered, then `try`.
 4. NO MATCH: `try` prints the first failing case and its first difference (the rest:
-   `build/scratch/<ADDR>/last-try.txt`, read only if needed). Write one line naming the difference
-   you target ("case 3: original stores the cosine at +0x30, mine at +0x28"), then change one
-   thing. "same compiled code as ..." means the change did nothing.
+   `build/scratch/<ADDR>/last-try.txt`, read only if needed). Name the difference you target in
+   one line, then change one thing. "same compiled code as ..." means the change did nothing.
 5. Defer after CAP attempts, or at once on a systemic blocker:
    `work defer <ADDR> "<one-line blocker>" --needs "<what would unblock it>"`. An honest blocker
    beats a forced pass.
@@ -68,9 +68,9 @@ void __stdcall FUN_00510b48(int index) { ... }     // or the ledger's name for i
 GP4_IMPL(0x00510b48, FUN_00510b48, "stdcall(i32[0..21]) -> void")
 ```
 
-Exactly one `// FUNCTION:` line and one `GP4_IMPL` (your address). Small `static inline`
-helpers are fine; never define another GP4 function's body. Structs go inside
-`#pragma pack(push, 1)`. One-off fields: `GP4_FIELD(float, p, 0x2c)`.
+One `// FUNCTION:` line and one `GP4_IMPL` (your address); small `static` helpers are fine, never
+another GP4 function's body. Structs inside `#pragma pack(push, 1)`; one-off fields
+`GP4_FIELD(float, p, 0x2c)`.
 
 ## Conventions and specs
 
@@ -78,16 +78,14 @@ helpers are fine; never define another GP4 function's body. Structs go inside
   (`ret N`), thiscall as `R __fastcall Name(Self* self, void* /*edx*/, args...)` with spec
   `thiscall(ptr[size]:fill, ...)`. Routines taking registers, flags or x87 values are `regs`
   (a module explains them).
-- `-> void` is checked: if a direct caller reads eax/ax/al after the call (a ctor
-  returning `this`, a bool in al), declare the return. `u8`/`u16` compare only al/ax; if a
-  caller reads more (`test eax,eax`, `push eax`) use `i32` and reproduce the upper bits.
+- `-> void` is checked: if a caller reads eax/ax/al after the call (a ctor returning `this`), declare
+  the return. `u8`/`u16` compare only al/ax; if a caller reads more use `i32` with the upper bits.
 - Spec types: `i32[0..21]`, `u32{=0,1,-1}` (only these values),
   `u32{0x10,0x20}`, `ptr[N]:fill` (N = largest displacement + 8; fills `bytes`,
   `f64`, `f32`, `i16[-5..5]`), `nptr[N]` (null in about a quarter), inline fields
   `ptr[0x40]:{0x10:u32[0..3], 0x18:nptr[0x20]:bytes}`, globals `; gfields={0x00a52048:u32{=0,1}}`,
   lead layouts `:layout=<name>` / `; globals=layout=<name>` (`specs/layouts/*.json`). Fill floats where the code reads floats (random bytes are NaNs).
-- `setcc`/`cmovcc` count as branches: draw compared operands from a shared value set so both
-  outcomes occur.
+- `setcc`/`cmovcc` are branches: draw compared operands from a shared value set.
 - `warning: unvaried data inputs` = data reached through a register keeps its image value. If it
   is state (records, counters, pointers), the pass is weak: put "strengthen 0x<addr>: layout for
   <bytes>" in your summary `needs`.
@@ -106,19 +104,15 @@ helpers are fine; never define another GP4 function's body. Structs go inside
 - Globals: `GP4_GLOBAL(float, 0x006a1234)`, arrays `GP4_ARRAY(int16_t, 0x...)`, strings
   `GP4_ARRAY(const char, 0x...)` or the identical literal. Win32: `GP4_IAT(fn_type, <slot from
   the packet>)(args)`, no `<windows.h>`.
-- A known start the original uses as a plain operand (a handler address pushed) may appear the
-  same way; do not hide it behind arithmetic.
+- A start the original uses as an operand (a handler pushed) appears the same way, not computed.
 - **A hidden input is declared, never hidden.** `hidden input <reg>` means that value IS an
   input: declare it (`regs`, or `fastcall` for edx). Test vtable targets must observe their
   arguments, not discard them.
-- Provably dead blocks: defer with the proof in `needs` (the lead exempts). int3 guards:
-  `__debugbreak()` on that path (`extern "C" void __cdecl __debugbreak(void);`), bound the
-  counter, defer for an exemption.
-- Not a function (after a `jmp [reg]` table, mid-instruction, `in/out/retf`): defer
-  `"not a function: <evidence>"`.
-- Library code (CRT, D3DX, zlib, libpng) and compiler artefacts (thunks, EH funclets) are not
-  reconstructed: defer at once, blocker `library` or `compiler`. Scalar/vector deleting
-  destructors and static-initialiser wrappers ARE GP4 code: reconstruct them.
+- Provably dead blocks: defer with the proof in `needs`. int3 guards: `__debugbreak()` on that
+  path (`extern "C" void __cdecl __debugbreak(void);`).
+- Not a function (after a `jmp [reg]` table, mid-instruction): defer `"not a function: <why>"`.
+- Library code (CRT, D3DX, zlib, libpng) and compiler artefacts (thunks, EH funclets): defer at
+  once, blocker `library`/`compiler`. Deleting destructors and static initialisers ARE GP4 code.
 
 ## Rules (accept rejects or the lead reverts the rest)
 
@@ -128,8 +122,8 @@ helpers are fine; never define another GP4 function's body. Structs go inside
   `work name <ADDR> <Name> --evidence "<why>"`. The readability lint checks names and that a
   shared type (the `types` module) is used for the offsets it names: no `Unknown_<addr>` struct
   or `GP4_FIELD` there.
-- Write only `build/scratch/<ADDR>/cand.cpp` (the guard refuses `vN.cpp`). No git, no scripts,
-  no toy compiles outside `work try`. Never run analyze, exclude, include, requeue, sweep, names,
+- Write only `build/scratch/<ADDR>/cand.cpp`, with the Write/Edit tools (the guard refuses shell
+  writes and `vN.cpp`). No git, no scripts, no toy compiles outside `work try`. Never run analyze, exclude, include, requeue, sweep, names,
   goal, export, fpucw, runtime, ghidra or `--force`: those are the lead's.
 
 ## Final summary
@@ -138,5 +132,5 @@ End with exactly one line of JSON and nothing after it. `names` is optional: a n
 give a `FUN_` function you handled, with its evidence; the lead approves them in batches.
 
 ```json
-{"agent": "w03", "accepted": ["0x00401d80"], "deferred": [{"addr": "0x00401da2", "why": "needs the 0x60-byte body layout"}], "needs": ["layout for the edx block used by 0x401d5c/0x401d80/0x401da2"], "idioms": ["callers of 0x401d80 always call 0x401d5c first"], "names": [{"addr": "0x00401d80", "name": "Car_ResetLapTimer", "evidence": "zeroes CarDynamicData lap fields; only caller is Session_Restart"}]}
+{"agent": "w03", "accepted": ["0x00401d80"], "deferred": [{"addr": "0x00401da2", "why": "needs the body layout"}], "needs": ["layout for the edx block of 0x401da2"], "idioms": ["..."], "names": [{"addr": "0x00401d80", "name": "Car_ResetLapTimer", "evidence": "zeroes the lap fields; only caller Session_Restart"}]}
 ```

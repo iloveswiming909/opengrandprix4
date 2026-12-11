@@ -1,10 +1,10 @@
-# STATE (generated 2026-12-11 00:11 by `tools/state.py`; edit `docs/STATE.in.md`)
+# STATE (generated 2026-12-11 05:09 by `tools/state.py`; edit `docs/STATE.in.md`)
 
-- Ledger: accepted 5,889, accepted-runtime 319, deferred 136, todo 2,220, excluded 4,299; 33.012% of game code bytes.
-- Active goal `race`: todo 1,170, deferred 72, accepted 3,221.
-- Todo by size: <=48 240, 49-128 428, 129-256 659, 257-512 373, >512 520 (size in bytes: count).
-- Names 226 (120 confirmed); 0 proposals open.
-- Last regress verdicts: pass 5835, pass-pending-runtime 305, fail 122.
+- Ledger: accepted 5,993, accepted-runtime 322, deferred 170, todo 2,078, excluded 4,299; 33.801% of game code bytes.
+- Active goal `race`: todo 1,035, deferred 106, accepted 3,321.
+- Todo by size: <=48 181, 49-128 401, 129-256 629, 257-512 357, >512 510 (size in bytes: count).
+- Names 230 (120 confirmed); 0 proposals open.
+- Last regress verdicts: pass 5865, pass-pending-runtime 308, fail 152.
 
 ## Now (2026-12-11, branch desktop/production-1)
 

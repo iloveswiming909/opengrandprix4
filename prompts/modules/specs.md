@@ -44,3 +44,8 @@ Added when the function reads globals or takes pointers (this, pointer registers
   absolute addresses that count as extra globals: walk a record pointer (`base + k*stride`).
 - Every generated original case must be valid; block (90%) and branch (70%) coverage are
   enforced with bounded extra input search; undeclared inputs are checked by varying them.
+- **Null-allocation branches** (`call 0x00446a40` or HeapAlloc, then `test eax,eax; je`): the heap
+  model never fails unless the spec says `; allocfail=1` (in about half the cases the first
+  HeapAlloc of the case returns 0; `allocfail=<n>`: one of the first n). Use the smallest n that
+  reaches the branch; a larger n also fails callees' allocations, which the original may not
+  survive (invalid cases).

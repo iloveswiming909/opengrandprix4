@@ -1,0 +1,5 @@
+addr	name	evidence	agent	state	current	approve	note
+0x0044d190	DeviceDiagnosticsDump	provisional: reads the device GetInfo for 5 and 6 into globals 0x9faa40 and 0x9faba0, builds a message and calls OutputDebugStringA; the string 'CONSTRUCTOR' is passed to it by 0x0044a310	b10	todo		y	lead: behavioural evidence, provisional
+0x0047dcd0	Class_005f0850_DestructorBody	stores vtable 0x5f0850 and releases both CountedStrings; the type header already calls it the destructor body	b03	deferred		y	lead: behavioural evidence, provisional
+0x0047ded0	FontLabel_Draw	builds a copy of the wide string at +0x20, replaces the marker substring with the two digits of the count at +0xb4, and draws it through 0x4778f0 (CGP4Font DrawText); provisional	b09	deferred		y	lead: behavioural evidence, provisional
+0x005c2890	Stream_ReadBuffer	fread-like copy of size*count bytes from per-handle memory cursor 0x00b47670, clamped to limit 0x00b476b0, sets end flag 0x00b476f3; sibling 0x005c2910 uses the same handle table	b08	accepted		y	lead: behavioural evidence, provisional
