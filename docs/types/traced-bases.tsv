@@ -766,15 +766,15 @@ func	reg	kind	status	evidence	struct
 0x00429c7f	esi	sector	untraced	stopped at 0x00436349 add esi, 0x66fef0	Unknown_00429c7f
 0x00429d74	esi	car	traced	0x00429dca@0x00429f1e: entry of 0x00429dca <- 0x00435b61@0x00436212: entry of 0x00435b61 <- 0x004362cd@0x0043635c: 0x00436349 add esi, 0x66fef0 (car array)	
 0x0042a0cf	esi	car	traced	0x0042f450@0x0042f478: entry of 0x0042f450 <- 0x00430ddd@0x00430f36: 0x00430e6e add esi, 0x66fef0 (car array)	
-0x0042a120	ebx	car	untraced	untraced shared tail 0x004302e7: entry 0x00430296 (jmp, in 0x0043021c) untraced	Unknown_0042a120_Record
-0x0042a120	ebx	sector	untraced	untraced shared tail 0x004302e7: entry 0x00430296 (jmp, in 0x0043021c) untraced	Unknown_0042a120_Record
-0x0042a120	esi	car	untraced	untraced shared tail 0x004302e7: entry 0x00430296 (jmp, in 0x0043021c) untraced	Unknown_0042a120_Record
-0x0042a120	esi	sector	untraced	untraced shared tail 0x004302e7: entry 0x00430296 (jmp, in 0x0043021c) untraced	Unknown_0042a120_Record
-0x0042a1ff	esi	car	untraced	untraced shared tail 0x004302e7: entry 0x00430296 (jmp, in 0x0043021c) untraced	
+0x0042a120	ebx	car	untraced	untraced shared tail 0x004302e7: entry 0x00430296 (jmp, in 0x0042ff39) untraced (stopped at 0x004301d0 call 0x42da35)	Unknown_0042a120_Record
+0x0042a120	ebx	sector	untraced	untraced shared tail 0x004302e7: entry 0x00430296 (jmp, in 0x0042ff39) untraced (stopped at 0x004301d0 call 0x42da35)	Unknown_0042a120_Record
+0x0042a120	esi	car	untraced	untraced shared tail 0x004302e7: entry 0x00430296 (jmp, in 0x0042ff39) untraced (stopped at 0x004301d0 call 0x42da35)	Unknown_0042a120_Record
+0x0042a120	esi	sector	untraced	untraced shared tail 0x004302e7: entry 0x00430296 (jmp, in 0x0042ff39) untraced (stopped at 0x004301d0 call 0x42da35)	Unknown_0042a120_Record
+0x0042a1ff	esi	car	untraced	untraced shared tail 0x004302e7: entry 0x00430296 (jmp, in 0x0042ff39) untraced (stopped at 0x004301d0 call 0x42da35)	
 0x0042a278	esi	car	untraced	stopped at 0x00430c73 call 0x42ff39	
 0x0042a300	esi	car	untraced	no callers	
-0x0042a354	ebx	car	untraced	untraced shared tail 0x004302e7: entry 0x00430296 (jmp, in 0x0043021c) untraced	
-0x0042a354	esi	car	untraced	untraced shared tail 0x004302e7: entry 0x00430296 (jmp, in 0x0043021c) untraced	
+0x0042a354	ebx	car	untraced	untraced shared tail 0x004302e7: entry 0x00430296 (jmp, in 0x0042ff39) untraced (stopped at 0x004301d0 call 0x42da35)	
+0x0042a354	esi	car	untraced	untraced shared tail 0x004302e7: entry 0x00430296 (jmp, in 0x0042ff39) untraced (stopped at 0x004301d0 call 0x42da35)	
 0x0042a533	ebx	car	untraced	stopped at 0x00430329 call 0x42ecbf	Unknown_0042a533_Body
 0x0042a533	ebx	sector	untraced	stopped at 0x00430329 call 0x42ecbf	Unknown_0042a533_Body
 0x0042a533	esi	car	traced	0x0042ff39@0x00430041: entry of 0x0042ff39 <- 0x00430339@0x00430442: entry of 0x00430339 <- 0x00430c8e@0x00430cce: entry of 0x00430c8e <- 0x00430ddd@0x00430f3b: 0x00430e6e add esi, 0x66fef0 (car array)	Unknown_0042a533_Body
@@ -827,10 +827,10 @@ func	reg	kind	status	evidence	struct
 0x0042b88b	esi	car	traced	0x00428dc1@0x00428e74: entry of 0x00428dc1 <- 0x00428efb@0x00428f42: entry of 0x00428efb <- 0x00428fd3@0x004290c7: entry of 0x00428fd3 <- 0x00435b61@0x00435daa: entry of 0x00435b61 <- 0x004362cd@0x0043635c: 0x00436349 add esi, 0x66fef0 (car array)	
 0x0042b8bb	ebx	car	untraced	stopped at 0x0042fbf4 call 0x42fa52	
 0x0042b8bb	esi	car	untraced	stopped at 0x00430cea call 0x430aef	
-0x0042ba87	esi	car	untraced	untraced shared tail 0x004302e7: entry 0x00430296 (jmp, in 0x0043021c) untraced	Unknown_0042ba87_Record
-0x0042ba87	esi	sector	untraced	untraced shared tail 0x004302e7: entry 0x00430296 (jmp, in 0x0043021c) untraced	Unknown_0042ba87_Record
-0x0042bae4	esi	car	untraced	untraced shared tail 0x004302e7: entry 0x00430296 (jmp, in 0x0043021c) untraced	Unknown_0042bae4_Record
-0x0042bae4	esi	sector	untraced	untraced shared tail 0x004302e7: entry 0x00430296 (jmp, in 0x0043021c) untraced	Unknown_0042bae4_Record
+0x0042ba87	esi	car	untraced	untraced shared tail 0x004302e7: entry 0x00430296 (jmp, in 0x0042ff39) untraced (stopped at 0x004301d0 call 0x42da35)	Unknown_0042ba87_Record
+0x0042ba87	esi	sector	untraced	untraced shared tail 0x004302e7: entry 0x00430296 (jmp, in 0x0042ff39) untraced (stopped at 0x004301d0 call 0x42da35)	Unknown_0042ba87_Record
+0x0042bae4	esi	car	untraced	untraced shared tail 0x004302e7: entry 0x00430296 (jmp, in 0x0042ff39) untraced (stopped at 0x004301d0 call 0x42da35)	Unknown_0042bae4_Record
+0x0042bae4	esi	sector	untraced	untraced shared tail 0x004302e7: entry 0x00430296 (jmp, in 0x0042ff39) untraced (stopped at 0x004301d0 call 0x42da35)	Unknown_0042bae4_Record
 0x0042bb90	ebx	car	untraced	stopped at 0x0042fbf4 call 0x42fa52	
 0x0042bb90	edi	car	untraced	stopped at 0x0042c9f6 pop edi	
 0x0042bb90	esi	car	untraced	stopped at 0x00430cea call 0x430aef	
@@ -867,7 +867,7 @@ func	reg	kind	status	evidence	struct
 0x0042db77	ebx	car	untraced	stopped at 0x0042dc3e mov ebx, dword ptr [edx*4 + 0x6078e4]	Unknown_0042db77
 0x0042db77	ebx	sector	untraced	stopped at 0x0042dc3e mov ebx, dword ptr [edx*4 + 0x6078e4]	Unknown_0042db77
 0x0042dc22	esi	car	traced	0x0042e97e@0x0042ea50: entry of 0x0042e97e <- 0x0043052f@0x0043076f: entry of 0x0043052f <- 0x00430c8e@0x00430cdc: entry of 0x00430c8e <- 0x00430ddd@0x00430f3b: 0x00430e6e add esi, 0x66fef0 (car array)	Unknown_0042dc22
-0x0042dc22	esi	sector	untraced	untraced shared tail 0x004302e7: entry 0x00430296 (jmp, in 0x0043021c) untraced	Unknown_0042dc22
+0x0042dc22	esi	sector	untraced	untraced shared tail 0x004302e7: entry 0x00430296 (jmp, in 0x0042ff39) untraced (stopped at 0x004301d0 call 0x42da35)	Unknown_0042dc22
 0x0042dc79	esi	car	traced	0x0042e783@0x0042e7c8: entry of 0x0042e783 <- 0x0042ff39@0x0042ff39: entry of 0x0042ff39 <- 0x00430339@0x00430442: entry of 0x00430339 <- 0x00430c8e@0x00430cce: entry of 0x00430c8e <- 0x00430ddd@0x00430f3b: 0x00430e6e add esi, 0x66fef0 (car array)	
 0x0042dd4b	ebx	car	traced	0x0042e4f8@0x0042e546: entry of 0x0042e4f8 <- 0x0042e5bf@0x0042e619: 0x0042e5ec add ebx, 0x66fef0 (car array)	
 0x0042dd4b	esi	car	traced	0x0042e06a@0x0042e0e3: entry of 0x0042e06a <- 0x0042e783@0x0042e877: entry of 0x0042e783 <- 0x0042ff39@0x0042ff39: entry of 0x0042ff39 <- 0x00430339@0x00430442: entry of 0x00430339 <- 0x00430c8e@0x00430cce: entry of 0x00430c8e <- 0x00430ddd@0x00430f3b: 0x00430e6e add esi, 0x66fef0 (car array)	
@@ -898,13 +898,13 @@ func	reg	kind	status	evidence	struct
 0x0042e4f8	esi	sector	untraced	stopped at 0x00430e6e add esi, 0x66fef0	Unknown_0042e4f8_Car
 0x0042e5bf	ebx	car	traced	0x0042e783@0x0042e783: entry of 0x0042e783 <- 0x0042ff39@0x0042ff39: entry of 0x0042ff39 <- 0x00430aef@0x00430c73: 0x00430b1f add ebx, 0x66fef0 (car array)	
 0x0042e5bf	esi	car	traced	0x0042e783@0x0042e783: entry of 0x0042e783 <- 0x0042ff39@0x0042ff39: entry of 0x0042ff39 <- 0x00430339@0x00430442: entry of 0x00430339 <- 0x00430c8e@0x00430cce: entry of 0x00430c8e <- 0x00430ddd@0x00430f3b: 0x00430e6e add esi, 0x66fef0 (car array)	
-0x0042e6a5	esi	car	untraced	untraced shared tail 0x004302e7: entry 0x00430296 (jmp, in 0x0043021c) untraced	
+0x0042e6a5	esi	car	untraced	untraced shared tail 0x004302e7: entry 0x00430296 (jmp, in 0x0042ff39) untraced (stopped at 0x004301d0 call 0x42da35)	
 0x0042e6fc	esi	car	traced	0x0042e783@0x0042e8ca: entry of 0x0042e783 <- 0x0042ff39@0x0042ff39: entry of 0x0042ff39 <- 0x00430339@0x00430442: entry of 0x00430339 <- 0x00430c8e@0x00430cce: entry of 0x00430c8e <- 0x00430ddd@0x00430f3b: 0x00430e6e add esi, 0x66fef0 (car array)	Unknown_0042e6fc_Car
 0x0042e6fc	esi	sector	untraced	stopped at 0x00430e6e add esi, 0x66fef0	Unknown_0042e6fc_Car
 0x0042e783	esi	car	traced	0x0042ff39@0x0042ff39: entry of 0x0042ff39 <- 0x00430339@0x00430442: entry of 0x00430339 <- 0x00430c8e@0x00430cce: entry of 0x00430c8e <- 0x00430ddd@0x00430f3b: 0x00430e6e add esi, 0x66fef0 (car array)	Unknown_0042e783_Car
 0x0042ec8d	ebx	car	untraced	no callers	
 0x0042ec8d	esi	car	untraced	no callers	
-0x0042ecbf	edi	sector	untraced	untraced shared tail 0x00430329: entry 0x00430275 (jcc, in 0x0043021c) untraced	
+0x0042ecbf	edi	sector	untraced	untraced shared tail 0x00430329: entry 0x004302c7 (jcc, in 0x0042ff39) untraced (stopped at 0x00430298 call 0x42da35)	
 0x0042ecbf	esi	car	untraced	untraced shared tail 0x00430329: entry 0x004301dc (jcc, in 0x0042ff39) untraced (stopped at 0x004301d0 call 0x42da35)	
 0x0042eee3	ebx	car	untraced	stopped at 0x0042da7c call 0x42b17e	
 0x0042eee3	esi	car	untraced	stopped at 0x0042da7c call 0x42b17e	
@@ -925,7 +925,7 @@ func	reg	kind	status	evidence	struct
 0x0042f7fb	esi	sector	untraced	stopped at 0x00430f3b call 0x430c8e	Unknown_0042f7fb_Car
 0x0042f8bf	esi	car	untraced	stopped at 0x00430f3b call 0x430c8e	
 0x0042f9f8	esi	car	traced	0x0042f6ee@0x0042f70f: entry of 0x0042f6ee <- 0x00430c8e@0x00430c8e: entry of 0x00430c8e <- 0x00430ddd@0x00430f3b: 0x00430e6e add esi, 0x66fef0 (car array)	Unknown_0042f9f8_Record
-0x0042f9f8	esi	sector	untraced	untraced shared tail 0x004302e7: entry 0x00430296 (jmp, in 0x0043021c) untraced	Unknown_0042f9f8_Record
+0x0042f9f8	esi	sector	untraced	untraced shared tail 0x004302e7: entry 0x00430296 (jmp, in 0x0042ff39) untraced (stopped at 0x004301d0 call 0x42da35)	Unknown_0042f9f8_Record
 0x0042faa9	esi	car	untraced	stopped at 0x00430cea call 0x430aef	Unknown_0042faa9_Record
 0x0042faa9	esi	sector	untraced	stopped at 0x00430cea call 0x430aef	Unknown_0042faa9_Record
 0x0042faf5	esi	car	untraced	stopped at 0x00430cea call 0x430aef	

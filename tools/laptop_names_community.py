@@ -16,6 +16,7 @@ added to its evidence; the other rows keep their own evidence. Written through l
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import pathlib
 import re
@@ -81,6 +82,92 @@ def tested_call(insns, va):
     return targets.pop() if len(targets) == 1 else None
 
 
+SITES = NAMES / "community-sites.tsv"   # tools/laptop_community_sites.py (L6, session 24)
+GENERIC = re.compile(r"\(\?\)|^(lower|upper) bound$", re.I)
+PURPOSE = re.compile(r"^(disable|enable|remove|hide|force)\b", re.I)  # names the patch, not the data
+PLACEHOLDER = re.compile(r"unknown|\bunk\b", re.I)  # a category, not a name: AGENTS.md rule 8 keeps DAT_
+
+
+def global_ident(label: str) -> str:
+    """The database's own label in identifier form: `Car Slot 01` -> `g_CarSlot01`. Parenthesised units and
+    question marks are dropped; accents are folded to ASCII."""
+    import unicodedata
+    t = unicodedata.normalize("NFKD", re.sub(r"\([^)]*\)", " ", label)).encode("ascii", "ignore").decode()
+    words = re.findall(r"[A-Za-z0-9]+", t)
+    return "g_" + "".join(w[:1].upper() + w[1:] for w in words)
+
+
+def site_rows(hand: set[int], hand_rows: list):
+    """L6: (1) every hand row gets the count and sources of its community sites as extra evidence (in place);
+    (2) one `global` row per GP4 Memory Access database address in a data section that is not a table element
+    (an element is an address no function refers to that lies within 0x100 above one that is referred to, or whose
+    label is one of a numbered series, such as `Torque/Power Curve Value 30`: it waits for a layout, not a name). Medium when the frozen ledger has functions referring to the exact address
+    and the label is not hedged with '(?)', else low. Placeholder labels
+    ('Other unknown 3') are not names (AGENTS.md rule 8), and patch-purpose labels ('Disable hi_ prefix (Code 4)')
+    name the patch, not the data: both are left out (they stay in community-sites.tsv as evidence). Addresses already named (hand rows, proposed-gp4pp.tsv, the export's
+    symbols) are left to those."""
+    if not SITES.exists():
+        return []
+    with open(SITES, newline="") as fh:
+        sites = list(csv.DictReader(fh, delimiter="\t"))
+    by_func: dict[int, list] = {}
+    for r in sites:
+        for k in (r["func"], r["site"]):
+            if k.startswith("0x"):
+                by_func.setdefault(int(k, 16), []).append(r)
+    for i, (a, nm, kind, ev, conf) in enumerate(hand_rows):
+        rs = by_func.get(int(a, 16), [])
+        if rs:
+            srcs = sorted({r["source"] for r in rs})
+            hand_rows[i] = (a, nm, kind, ev + f"; community-sites.tsv: {len({r['site'] for r in rs})} site(s) "
+                            f"({', '.join(srcs)})", conf)
+    with open(NAMES / "proposed-gp4pp.tsv", newline="") as fh:
+        gp4pp = {int(r["address"], 16): r["name"] for r in csv.DictReader(fh, delimiter="\t")}
+    named = {}
+    for ln in (ROOT / "progress" / "symbols.txt").read_text().splitlines():
+        p = ln.split()
+        if len(p) >= 2 and p[0].startswith("0x") and not p[1].startswith(("DAT_", "FUN_")):
+            named[int(p[0], 16)] = p[1]
+    out, used, skipped = [], {}, {"element": 0, "named": 0, "placeholder": 0, "purpose": 0}
+    from collections import Counter
+
+    def stem(label: str) -> str:
+        return re.sub(r"[\s_]*\d+$", "", label.strip())
+    stems = Counter(stem(r["label"]) for r in sites if r["source"] == "gp4ma-db")
+    for r in sites:
+        if r["source"] != "gp4ma-db" or r["role"] != "data":
+            continue
+        va = int(r["site"], 16)
+        nfun = int(r["refs"].split()[0])
+        if nfun == 0 and ("nearest referred base" in r["refs"] or stems[stem(r["label"])] > 1):
+            skipped["element"] += 1
+            continue
+        if PLACEHOLDER.search(r["label"]):
+            skipped["placeholder"] += 1
+            continue
+        if PURPOSE.search(r["label"]):
+            skipped["purpose"] += 1
+            continue
+        if va in hand or va in gp4pp or va in named:
+            skipped["named"] += 1
+            continue
+        nm = global_ident(r["label"])
+        if nm in used.values() or va in used:
+            if va in used:
+                continue
+            nm = f"{nm}_{va:08x}"
+        used[va] = nm
+        conf = "medium" if nfun and not GENERIC.search(r["label"]) else "low"
+        ev = (f"GP4 Memory Access offset database ({r['author']}; no licence stated, {r['ref']}): "
+              f"'{r['label']}' at file offset {r['file_off']}: {r['description']}; {r['section']} data, "
+              f"referred to by {nfun} function(s) in the frozen ledger")
+        out.append((r["site"], nm, "global", ev, conf))
+    print(f"gp4ma-db globals: {len(out)} rows; skipped {skipped['element']} table elements, "
+          f"{skipped['named']} already named, {skipped['placeholder']} placeholder labels ('Unknown ...'), "
+          f"{skipped['purpose']} patch-purpose labels ('Disable ...')")
+    return sorted(out)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--gp4nocd", type=pathlib.Path, default=pathlib.Path.home() / "ref/dl-gp4nocd/src")
@@ -97,6 +184,7 @@ def main():
         if kind == "function":
             ev += f"; ledger {state.get(x) or 'not queued'}"
         rows.append((f"0x{x:08x}", nm, kind, ev, conf))
+    rows += site_rows({int(r[0], 16) for r in rows}, rows)
     n = write_names(OUT, rows)
     for off, va, jcc, tested, f in sites:
         print(f"patch 0x{off:x} -> 0x{va:08x} {jcc} in 0x{f:08x}; tests " + (f"0x{tested:08x}" if tested else "-"))

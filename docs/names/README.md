@@ -43,8 +43,17 @@ Confidence words:
 | `proposed-gp4pp.tsv` | GP4PP `DWORD <name> = 0x...` declarations (a8ef59f), checked against the ledger's function starts and data references | 67 (30 functions, 37 globals) | 59 / 5 / 2 / 0, plus 1 alias (0x0046f850, rule (c)) |
 | `proposed-r5.tsv` | the 8 laptop R5 names (`docs/laptop/names-r5.txt`), all already in the ledger as provisional | 8 | 6 / 2 / 0 / 0 |
 | `proposed-classes.tsv` | the R5 class headers in `include/gp4/types/proposed/` (constructors, destructors, vtable slots, static instances), from `classes.in.tsv` | 78 | 33 / 34 / 0 / 0, plus 11 low: 8 class names (sessions 10, 12), `MenuElement_Create` and `Menu_Load` (session 12), and the struct name `WheelState` (session 16) |
-| `proposed-community.tsv` (session 23) | the community tool lists (L2): `tools/laptop_names_community.py` from `community.in.tsv`, with gp4nocd's patch sites re-derived for this build | 2 | 0 / 1 / 0 / 0, plus 1 low |
+| `proposed-community.tsv` (sessions 23, 24) | the community sources (L2, L6): `tools/laptop_names_community.py` from `community.in.tsv` (hand rows: gp4nocd's two, plus 16 from session 24's L6 sites) and, mechanically, the GP4 Memory Access offset database's global labels via `community-sites.tsv` | 73 | 0 / 57 / 0 / 0, plus 16 low |
 | `proposed-strings.tsv` | GP4's own `Class::Method` debug strings (33 names) | 39 | 17 / 0 / 4 / 18 |
+
+**`community-sites.tsv` (L6, session 24)** is not a name file: it is the evidence table behind the L6 rows, written by
+`tools/laptop_community_sites.py`. One row per community patch, hook or offset site (770: the GP4 Memory Access offset
+database, 566; GP4PP, 185; HiResPitcrew, 15; GP4-Folder-Extender, 4), with the source's own label and description, the
+containing function per `progress/functions.tsv` (78 functions), its state and exported name, the instruction at the site,
+or, for data, how many functions refer to it in the frozen ledger. The database's `address` column is a file offset
+(0x243BA8 holds "FERRARI", its default for car slot 1). Rules applied to the database's data labels: a numbered-series
+or table-element address waits for a layout (415); "Unknown ..." labels (30) and patch-purpose labels such as "Disable
+hi_ prefix" (10) are not names. Sources are cloned outside the repo; only derived rows are committed.
 
 Cross-checks: GP4PP's `CockpitLoadMesh` and the string `CGP4Cockpit::LoadMesh` name the same
 function, 0x0046f850 (settled by rule (c): the string's name wins). Two GP4PP names differ from the ledger: 0x0044d440 `DeviceFlushState`
