@@ -87,9 +87,9 @@ substitutions (type, field and name) from the adoption lists, so the desktop's r
 
 | Task | State | Latest note |
 |---|---|---|
-| L6 | GitHub sources and the offset database done; mod files wait on the owner's downloads | `docs/laptop/SESSION-2026-12-10-14.md` |
+| L6 | GitHub sources, offset database and the owner's mod downloads done; the CSM `.cuh` waits on unpacking | `docs/laptop/SESSION-2026-12-11.md` |
 | L7 | done for export 8eab58a; next run after the next desktop wave | `docs/laptop/SESSION-2026-12-10-14.md` |
-| L8 | pending | - |
+| L8 | in progress: font manager done (`docs/laptop/models/font-manager.md`); next the wall clock | `docs/laptop/SESSION-2026-12-11.md` |
 | L9 | pending | - |
 
 ## Never
