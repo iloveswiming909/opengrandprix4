@@ -1,4 +1,4 @@
-// Class_005fa3e8: shared type, adopted 2026-12-10 by the desktop (phase 3) from the laptop's proposal include/gp4/types/proposed/Class_005fa3e8.h.
+// Class_005fa3e8: shared type, adopted 2026-12-11 by the desktop (production-1, laptop re-adoption) from the laptop's proposal include/gp4/types/proposed/Class_005fa3e8.h.
 // Compiled with MSVC 19.44 (x86); checked against today's accepted code by tools/check_types.py; field status per member as the proposal's evidence recorded it
 // (include/gp4/types/ADOPTED.md adds the desktop's check per field). Changes go through the lead (AGENTS.md rule 5).
 // Function states (accepted, todo, ...): state per progress/ledger.txt @ c4c3b27. Extents, callers, allocation
@@ -37,7 +37,7 @@
 struct Class_005fa3e8 : Class_005fa374 {
     int32_t field_18;       // 0x018 confirmed: 0x005cae50 (w), 0x005cae80 (r), 0x005caea0 (w), 0x005caec0 (r) +2 | written by slot 3 (0x005caea0)
     int32_t field_1c;       // 0x01c confirmed: 0x005cae50 (w), 0x005cae80 (w), 0x005caea0 (r), 0x005caec0 (r) +2 | written by slot 1 (0x005cae80)
-    int32_t field_20;       // 0x020 confirmed: 0x005cae50 (w), 0x005caec0 (a), 0x005cafa0 (r), 0x005cafc0 (r) +6 | read by the typed getters, slots 17-28 (0x005cb020 .. 0x005cb070)
+    int32_t field_20;       // 0x020 confirmed: 0x005cae50 (w), 0x005caec0 (a), 0x005cafa0 (r), 0x005cafc0 (a) +6 | read by the typed getters, slots 17-28 (0x005cb020 .. 0x005cb070)
 };
 #pragma pack(pop)
 

@@ -12,6 +12,9 @@ Every gp4re call: `python -m gp4re ...` from the repository root (you are agent
 
 ## 0. Preflight (every session)
 
+0. Read `docs/STATE.md` first (the SessionStart hook prints it): counts, active goal, open
+   decisions, next step. Regenerate it with `python tools/state.py` after every checkpoint, and
+   keep `docs/STATE.in.md` (its hand-written part) short. History is in `docs/archive/`.
 1. `python -m gp4re doctor` - toolchain, GP4.exe, analysis present.
 2. `python -m gp4re status` - progress, active goal, x87 control word.
 3. If `state/STOP` exists: export, report, stop.
@@ -51,22 +54,32 @@ tier only after failing its cap; the context packet carries the earlier
 attempts, so the next tier starts from the last failure. Pick the model with the
 Agent tool's `model` parameter (it overrides the agent definition's default).
 
-| Band | FILTERS | Model | N | COUNT | CAP |
+| Band | FILTERS | Agent / model | N | COUNT | CAP |
 |---|---|---|---|---|---|
-| head  | `--max-size 48` (library/compiler shapes are deferred at once) | sonnet | 20 | 4 | 5 |
-| main  | `--min-size 49 --max-size 400 --track c` | sonnet | 10 | 2 | 8 |
-| asm   | `--min-size 49 --max-size 400 --track asm` | sonnet | 8 | 1 | 8 |
-| big   | `--min-size 401`, and escalations from main/asm | opus | 4 | 1 | 10 |
-| layout | deferrals that need inputs (`prompts/layout.md`) | opus | 2-3 | - | - |
+| head  | `--max-size 48` (library/compiler shapes are deferred at once) | gp4-worker / sonnet | 12 | 3 | 5 |
+| small | `--min-size 49 --max-size 256` | gp4-worker / sonnet | 6 | 3 or 1 | 8 |
+| mid   | `--min-size 257 --max-size 512` | gp4-worker / sonnet | 3 | 1 | 8 |
+| big   | `--min-size 513 --callees-done --capture-first` | gp4-worker-big / opus (maxTurns 30) | 1 | 1 | 10 |
+| layout | deferrals that need inputs (`prompts/layout.md`) | gp4-layout / opus | 2-3 | - | - |
 | retry | `--addr <ADDR>` after you removed a blocker | sonnet/opus | 1 | 1 | 8 |
+
+Big lane (review N1, owner decision 2026-12-11): over 512 bytes goes straight to Opus, never
+Sonnet first. A big claim takes only functions whose callees are all accepted or excluded, those
+with captured states first, then those the capture sites reach. One claim per worker: the agent's
+`maxTurns` is the per-claim cap; a worker that hits it ends without a summary, and the lead defers
+its claim (`work defer <addr> "big lane: turn cap reached" --needs ...`) at the sweep.
 
 Haiku is not used. Both trials of 48-byte-or-less functions favoured Sonnet: laptop
 (`docs/laptop/SESSION-2026-12-07.md`) Haiku 11.2K tokens per accept at 60% against Sonnet
 5.4K at 100%; desktop (`docs/SESSION-2026-12-07-desktop.md`, section 5) Haiku ~16.8K per accept
 at 50% against Sonnet ~15.2K at 71%. The owner ruled Haiku out (`docs/OPTIMISATION-PLAN.md`).
 
-Escalation: a function that fails its cap on sonnet goes to the big band on opus, and one that fails there is
-deferred for the layout authors or for you.
+Escalation: a function up to 512 bytes that fails its cap on sonnet goes to one opus retry
+worker, and one that fails there is deferred for the layout authors or for you.
+
+Frozen rules (N3): `python tools/wave_freeze.py start <wave>` before the first launch (also
+regenerates `gp4-worker-big.md`); `check <wave>` at each checkpoint must print "unchanged". A rule
+found mid-wave goes on the session note's "next checkpoint" list, never into the code.
 
 Claim order (phase 3, `gp4re/clusters.py`): `work claim` takes priority first, then twins, then
 whole class clusters (the methods of one vtable from `docs/t3/vtables.json`, split at referenced
@@ -122,8 +135,11 @@ one prompt prefix.
    `python -m gp4re regress` runs nightly.
 6. `python -m gp4re export`, then `python tools/readme_status.py` (README status from the ledger); if `GP4RE_AUTOCOMMIT=1`:
    `git add src include specs progress prompts && git commit -m "checkpoint: <goal> <n> accepted"`.
-7. Record tokens per accepted function for each band (from the session's usage
-   report) in the checkpoint notes. Move a band down a model tier when the cheaper
+7. Record tokens per accepted function for each band, the lead on its own line:
+   `python tools/token_report.py --since <wave start> --wave "<wave>" --append docs/SESSION-<date>.md`
+   (reads the transcripts, no model tokens). Names: `python tools/name_batch.py collect --since
+   <wave start> --out docs/naming/<wave>.tsv`, mark `approve` y/n, `python tools/name_batch.py apply ...`.
+   Then `python tools/state.py`. Move a band down a model tier when the cheaper
    model costs less per accept, and back up when it does not.
 8. Push the checkpoint to its own branch and open a pull request into `main`;
    never push to `main` and never force-push:

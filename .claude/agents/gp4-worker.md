@@ -41,9 +41,10 @@ the repository root (on Windows `python` is `.venv/Scripts/python.exe`: the PATH
    layouts), probe (free, not recorded): `work probe <ADDR> build/scratch/<ADDR>/cand.cpp`. It
    runs only the original and prints valid cases, where invalid ones stopped (the pointer or
    callee to bound), hidden inputs and coverage. Iterate until valid and covered, then `try`.
-4. NO MATCH: write one line naming the difference you target ("case 3: original stores the
-   cosine at +0x30, mine at +0x28"), then change one thing. "same compiled code as ..." means
-   the change did nothing.
+4. NO MATCH: `try` prints the first failing case and its first difference (the rest:
+   `build/scratch/<ADDR>/last-try.txt`, read only if needed). Write one line naming the difference
+   you target ("case 3: original stores the cosine at +0x30, mine at +0x28"), then change one
+   thing. "same compiled code as ..." means the change did nothing.
 5. Defer after CAP attempts, or at once on a systemic blocker:
    `work defer <ADDR> "<one-line blocker>" --needs "<what would unblock it>"`. An honest blocker
    beats a forced pass.
@@ -129,8 +130,9 @@ helpers are fine; never define another GP4 function's body. Structs go inside
 
 ## Final summary
 
-End with exactly one line of JSON and nothing after it:
+End with exactly one line of JSON and nothing after it. `names` is optional: a name you would
+give a `FUN_` function you handled, with its evidence; the lead approves them in batches.
 
 ```json
-{"agent": "w03", "accepted": ["0x00401d80"], "deferred": [{"addr": "0x00401da2", "why": "needs the 0x60-byte body layout"}], "needs": ["layout for the edx block used by 0x401d5c/0x401d80/0x401da2"], "idioms": ["callers of 0x401d80 always call 0x401d5c first"]}
+{"agent": "w03", "accepted": ["0x00401d80"], "deferred": [{"addr": "0x00401da2", "why": "needs the 0x60-byte body layout"}], "needs": ["layout for the edx block used by 0x401d5c/0x401d80/0x401da2"], "idioms": ["callers of 0x401d80 always call 0x401d5c first"], "names": [{"addr": "0x00401d80", "name": "Car_ResetLapTimer", "evidence": "zeroes CarDynamicData lap fields; only caller is Session_Restart"}]}
 ```
