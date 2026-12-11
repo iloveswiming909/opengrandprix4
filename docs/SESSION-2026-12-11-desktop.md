@@ -129,6 +129,19 @@ Run steps (owner at the PC, CD image mounted):
 
 Unchanged: as written in `docs/SESSION-2026-12-10-desktop.md`, Q7.
 
+## 2. The 12-11 nightly (03:00-08:36; ran alongside waves 1-2)
+
+`build/nightly/20261211/`: 5771 pass, 305 pass-pending-runtime, 132 fail (80 C6 register
+compares, 18 shape, 15 coverage, 11 other, 8 wall-clock timeouts). Only 7 failures are new
+against the 12-10 nightly and the C6 list: 2 C6 (0x005bd470, 0x005cfd20: N8 list), 5 others.
+Re-run alone on a quiet machine (`build/p1/nightly-rerun-alone.jsonl`), the 8 timeouts plus the
+5 new: 9 of 13 pass (contention). Still failing alone: the four 12-10 timeouts 0x00408478,
+0x0040b0ac, 0x0041df3f, 0x00422642. None mismatched: each passes 140-172 cases before the 300 s
+wall, on 12-10 and alone today. **Ruling: not breaks; nothing requeued.** Give them a `wall=`
+in their specs (next checkpoint list).
+Checkpoint 1's 248-function sample: 8 fails, 7 of them already failing in this nightly (old
+gates); the 8th, 0x004d7e50 (timeout under load), passes alone. No checkpoint-1 regression found.
+
 ## 3. N8: C6 failures grouped by the caller that makes the register live
 
 `tools/n8_groups.py` (output `build/c6/n8-groups.tsv`) builds the liveness program and, for each
@@ -287,3 +300,4 @@ Window 2026-12-11T04:51:00+00:00 to now (UTC). Counted from the transcripts by `
 
 Workers without a JSON summary (counted, 0 accepts): c11.
 - (c11) SEH-prologue constructors whose callers read ecx (saved fs:[0]; the build has /EHs-c-): ecx exemption or an fs:[0] primitive (same family as 0x004cad20, 0x005b9d10, 0x004cac70).
+- Four heavy 12-06 accepts time out at the 300 s emu wall even alone, with every case passed (0x00408478, 0x0040b0ac, 0x0041df3f, 0x00422642): re-accept with `; wall=900` (lead) or raise the nightly's wall for them.

@@ -8,8 +8,7 @@
 ## Next step
 
 Wave 1 and the big-lane pilot are checkpointed (session note sections 4-5): Sonnet 80.6K priced
-per accept, Opus >512 209.2K. Next: read the finished 12-11 nightly (re-run its timeouts alone),
-triage the 8 checkpoint-sample regress failures (`build/p1/regress-ckpt1.jsonl`), then the
+per accept, Opus >512 209.2K. 12-11 nightly read (no new breaks; 4 slow functions need `wall=`). Next: the
 session note's next-checkpoint list (allocfail=@k, coverage waiver, SEH ecx, extent merges) before
 wave 3. Workers stop after their first claim (harness): resume each with one line.
 

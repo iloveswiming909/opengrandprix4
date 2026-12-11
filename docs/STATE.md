@@ -1,10 +1,10 @@
-# STATE (generated 2026-12-11 10:06 by `tools/state.py`; edit `docs/STATE.in.md`)
+# STATE (generated 2026-12-11 10:46 by `tools/state.py`; edit `docs/STATE.in.md`)
 
 - Ledger: accepted 5,994, accepted-runtime 322, deferred 171, todo 2,077, excluded 4,299; 33.809% of game code bytes.
 - Active goal `race`: todo 1,034, deferred 107, accepted 3,322.
 - Todo by size: <=48 181, 49-128 401, 129-256 628, 257-512 357, >512 510 (size in bytes: count).
-- Names 230 (120 confirmed); 0 proposals open.
-- Last regress verdicts: pass 5865, pass-pending-runtime 308, fail 152.
+- Names 232 (120 confirmed); 0 proposals open.
+- Last regress verdicts: pass 5871, pass-pending-runtime 308, fail 146.
 
 ## Now (2026-12-11, branch desktop/production-1)
 
@@ -16,8 +16,7 @@
 ## Next step
 
 Wave 1 and the big-lane pilot are checkpointed (session note sections 4-5): Sonnet 80.6K priced
-per accept, Opus >512 209.2K. Next: read the finished 12-11 nightly (re-run its timeouts alone),
-triage the 8 checkpoint-sample regress failures (`build/p1/regress-ckpt1.jsonl`), then the
+per accept, Opus >512 209.2K. 12-11 nightly read (no new breaks; 4 slow functions need `wall=`). Next: the
 session note's next-checkpoint list (allocfail=@k, coverage waiver, SEH ecx, extent merges) before
 wave 3. Workers stop after their first claim (harness): resume each with one line.
 
