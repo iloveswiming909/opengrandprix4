@@ -207,6 +207,42 @@ priced per accept; wave 1 workers 80.6K. The mid band is the expensive line (311
   unless named, new runtime symbols). `regress_batch.py` runs wave 1's accepts and 150 random older
   accepts now; the full set is re-verified by the next nightly.
 
+## 5. Big-lane pilot (wave 2, rules frozen 04:51, `build/waves/wave2.json`; `check`: unchanged)
+
+Ten `gp4-worker-big` workers (opus, `maxTurns: 30`), c01-c10, `--min-size 513 --callees-done
+--capture-first`, N=1 COUNT=1 CAP=10. Alongside: two Sonnet retry workers (c11, c12, `--max-size
+512`) for the 13 deferrals requeued at checkpoint 1.
+
+| Worker | Function | Result |
+|---|---|---|
+| c01 | 0x0050c5e4 | accepted, try 1 (regs, pushal/popal; provisional name Map_MarkLineCells proposed) |
+| c02 | 0x005ca040 | accepted, try 1 (35/35 blocks) |
+| c03 | 0x0045e7e0 CGP4Shader_CreateAll | accepted, try 2 (`allocfail=18`, 57/58 blocks) |
+| c04 | 0x0044ed00 | deferred: a branch needs the fake current directory to be a drive root |
+| c05 | 0x005c4d50 | accepted, try 1 (Class_005fa228 constructor) |
+| c06 | 0x004debd0 | accepted, try 4 (on the audit list: edx:eax and flags via an 8-byte struct return) |
+| c07 | 0x005ae9c0 | accepted, try 1 (`allocfail=1`) |
+| c08 | 0x0047bd90 | turn cap (30) after 7 tries; deferred by the lead (last diff: caller-owned stack) |
+| c09 | 0x0050d530 | accepted, try 1 (also bit-exact on 58 captured states) |
+| c10 | 0x005aa160 | deferred: null-allocation blocks reachable only where the original then faults |
+
+| Line | Workers | Accepts | Total/accept | Priced | Priced/accept |
+|---|---|---|---|---|---|
+| big >512 opus (maxTurns 30) | 10 | 7 | 730.1K | 1,464.6K | **209.2K** |
+| retries <=512 sonnet COUNT 1 (c11, c12) | 2 | 3 | 1,051.3K | 611.0K | 203.7K |
+| lead (04:51 to the end of wave 2) | - | - | - | 901.7K | 128.8K per pilot accept |
+
+**Against Sonnet** (same measure): wave 1's Sonnet mid band (257-512 bytes) cost 311.2K priced per
+accept and all wave 1 Sonnet workers 80.6K; Opus on functions over 512 bytes cost 209.2K, 70%
+accepted. (The 168.7K of 12-10 was the old measure.) Ruling (N1 stands): over 512 bytes goes
+to Opus. The pilot claims were the easiest of the lane (every callee done, capture-reached
+first), so the cost will rise as the lane goes on; re-measure per checkpoint. Stopped here, as
+the owner asked, before spending more on the big lane.
+
+Retries (c11, c12): 3 accepted (0x0045df90, 0x004d4800, 0x005b1a10 (weak: count pinned to 0)),
+6 deferred again. The null-allocation family needs the pinpoint `allocfail=@<k>` and a coverage
+waiver (next checkpoint list); 0x004cac70 needs the SEH `fs:[0]` ecx ruling.
+
 ## Next checkpoint list (rules found mid-wave 1; not applied while frozen)
 
 - Worker core is 8.9 KB, over the 8 KB target: trim at the next checkpoint.
@@ -238,7 +274,7 @@ priced per accept; wave 1 workers 80.6K. The mid band is the expensive line (311
 - Audit: 0x004debd0 (c06) reproduces edx:eax and the cmp flags by returning an 8-byte struct (codegen-dependent); a regs routine would state it. Read at the next audit.
 - (c12, 0x004cd220) allocfail needs a pinpoint form: `allocfail=@<k>` = exactly the k-th HeapAlloc of the case fails (in about half the cases). The base constructor 0x004d4800 allocates first, so its derived classes' own null branch is the k-th call; allocfail=<n> (one of the first n) also fails the base's allocations and the original faults.
 
-### Tokens: wave 2: big-lane pilot (opus) and retries
+### Tokens: wave 2, the two Sonnet retry workers only (c11, c12; the big lane is in section 5)
 
 Window 2026-12-11T04:51:00+00:00 to now (UTC). Counted from the transcripts by `tools/token_report.py` (one row per API response). Total = input + output + cache read + cache write. Priced = input-equivalent at API price weights (output x5, cache write x1.25 (5 min) / x2 (1 h), cache read x0.1). Compaction calls are not recorded with usage.
 
@@ -250,3 +286,4 @@ Window 2026-12-11T04:51:00+00:00 to now (UTC). Counted from the transcripts by `
 | **all** | | 1 | | | | | | 9,493.4K | 9,493.4K | 1,317.8K | 1,317.8K |
 
 Workers without a JSON summary (counted, 0 accepts): c11.
+- (c11) SEH-prologue constructors whose callers read ecx (saved fs:[0]; the build has /EHs-c-): ecx exemption or an fs:[0] primitive (same family as 0x004cad20, 0x005b9d10, 0x004cac70).

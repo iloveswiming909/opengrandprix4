@@ -8179,8 +8179,10 @@
 0x005b1510 accepted src/gp4/c/005b/005b1510.cpp
 0x005b17a0 accepted src/gp4/c/005b/005b17a0.cpp
 0x005b17a4 excluded
+0x005b18c0 deferred
 0x005b1970 accepted src/gp4/c/005b/005b1970.cpp
 0x005b1990 accepted src/gp4/c/005b/005b1990.cpp
+0x005b1a10 accepted src/gp4/c/005b/005b1a10.cpp
 0x005b1aa7 excluded
 0x005b1ab0 accepted src/gp4/c/005b/005b1ab0.cpp
 0x005b1ad0 deferred

@@ -1,8 +1,8 @@
-# STATE (generated 2026-12-11 05:09 by `tools/state.py`; edit `docs/STATE.in.md`)
+# STATE (generated 2026-12-11 10:06 by `tools/state.py`; edit `docs/STATE.in.md`)
 
-- Ledger: accepted 5,993, accepted-runtime 322, deferred 170, todo 2,078, excluded 4,299; 33.801% of game code bytes.
-- Active goal `race`: todo 1,035, deferred 106, accepted 3,321.
-- Todo by size: <=48 181, 49-128 401, 129-256 629, 257-512 357, >512 510 (size in bytes: count).
+- Ledger: accepted 5,994, accepted-runtime 322, deferred 171, todo 2,077, excluded 4,299; 33.809% of game code bytes.
+- Active goal `race`: todo 1,034, deferred 107, accepted 3,322.
+- Todo by size: <=48 181, 49-128 401, 129-256 628, 257-512 357, >512 510 (size in bytes: count).
 - Names 230 (120 confirmed); 0 proposals open.
 - Last regress verdicts: pass 5865, pass-pending-runtime 308, fail 152.
 
@@ -15,8 +15,11 @@
 
 ## Next step
 
-Wave 1 (twins, then sonnet up to 512 bytes, COUNT 3 vs 1 below 257), then the 10-function big-lane
-pilot; checkpoint PR with tokens per accept (`tools/token_report.py`).
+Wave 1 and the big-lane pilot are checkpointed (session note sections 4-5): Sonnet 80.6K priced
+per accept, Opus >512 209.2K. Next: read the finished 12-11 nightly (re-run its timeouts alone),
+triage the 8 checkpoint-sample regress failures (`build/p1/regress-ckpt1.jsonl`), then the
+session note's next-checkpoint list (allocfail=@k, coverage waiver, SEH ecx, extent merges) before
+wave 3. Workers stop after their first claim (harness): resume each with one line.
 
 ## Open decisions (owner)
 
@@ -29,6 +32,8 @@ pilot; checkpoint PR with tokens per accept (`tools/token_report.py`).
   eax, or a resolved instruction/table reads ecx/edx, incl. the 0x531f9c dispatcher group);
   R2 keep 23 rows (only unknown callers of hand-written code); R3 keep 71 rows (reader unresolved).
 - Class_005f9e9c adopted over one check_types straddle (0x005a77a0's ecx is the +0x24 object).
+- Checkpoint 1 gate changes (allocfail, call_regs_cdecl) re-verified on a 248-function sample, not the full set (next nightly does it).
+- 0x004d4990 accepted by the lead to unblock a family (b08's candidate, call_regs_cdecl).
 
 ## At the PC (owner): CD image checklist
 
