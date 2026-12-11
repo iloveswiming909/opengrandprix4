@@ -127,6 +127,27 @@ def original_code_refs(gp4: Binary, addr: int, starts: set[int]) -> set[int]:
     return refs
 
 
+def original_register_imports(gp4: Binary, addr: int, starts: set[int]) -> set[str]:
+    """Imports the ORIGINAL calls through a register (`mov esi, [iat]` once at entry, `call esi` in
+    later blocks). The analysis forgets IAT loads at each block boundary, so func_imports misses them:
+    a register called (`call reg` / `jmp reg`) anywhere in the function carries every IAT slot the
+    function loads into that register."""
+    from .analyze import REG32
+    a = Analyzer(gp4, log=lambda *x: None)
+    a.starts = set(starts) - {addr}
+    loads: dict[str, set[str]] = {}
+    called: set[str] = set()
+    for ins in a.explore(addr).insns.values():
+        ops = split_operands(ins.ops)
+        if ins.mn in ("call", "jmp") and len(ops) == 1 and ops[0].strip() in REG32:
+            called.add(REG32[ops[0].strip()])
+        elif ins.mn == "mov" and len(ops) == 2 and ops[0] in REG32 and (m := _MEM.search(ops[1])):
+            base, index, _, disp = parse_mem(m.group(1))
+            if base is None and index is None and disp in gp4.imports:
+                loads.setdefault(REG32[ops[0]], set()).add(gp4.imports[disp])
+    return set().union(*(loads.get(r, set()) for r in called)) if called else set()
+
+
 _SUBREG = {r: full for full, subs in {
     "eax": ("ax", "al", "ah"), "ebx": ("bx", "bl", "bh"), "ecx": ("cx", "cl", "ch"), "edx": ("dx", "dl", "dh"),
     "esi": ("si",), "edi": ("di",), "ebp": ("bp",), "esp": ("sp",)}.items() for r in subs + (full,)}
@@ -219,8 +240,10 @@ def audit(con, gp4: Binary, dll: Binary, rec: Impl, registry: list[Impl]) -> dic
     o_callees = {r[0] for r in con.execute("SELECT dst FROM edges WHERE src=?", (addr,))}
     o_callees -= _exempt(addr, "callees")   # lead-proven calls on dead paths (specs/shape_exempt.json)
     o_imports = {r[0] for r in con.execute("SELECT import FROM func_imports WHERE addr=?", (addr,))}
-    o_globals = {r[0] for r in con.execute("SELECT gaddr FROM func_globals WHERE addr=?", (addr,))}
     starts = {row[0] for row in con.execute("SELECT addr FROM functions WHERE kind!='data'")}
+    if gp4 is not None:   # imports called through a register loaded in another block
+        o_imports |= original_register_imports(gp4, addr, starts)
+    o_globals = {r[0] for r in con.execute("SELECT gaddr FROM func_globals WHERE addr=?", (addr,))}
     if gp4 is not None:
         o_globals |= original_negated_refs(gp4, addr, starts)
     o_globals -= _dead_reads(addr)   # lead-proven reads whose value can never matter (specs/shape_exempt.json)

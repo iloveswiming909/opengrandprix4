@@ -1,15 +1,15 @@
 category	addr	related	region	ledger	ghidra	scan	detail	ruling	reason
 fallthrough	0x00403ec6	0x00404040	R1	accepted/game			last insn sar at 0x0040403d; next start accepted/game; next start no ledger jump; no ledger edge	leave	already two functions: 0x00403ec6 falls into 0x00404040 (accepted), a tail call to its original address
-fallthrough	0x004302e7	0x00430329	R1	todo/game		tail=3	conditional jump at 0x00430327; next start todo/game; next start jumped from 0x0042ff39,0x0043021c; ledger edges from 0x0042ff39,0x0043021c	leave	already two functions: 0x004302e7 falls into 0x00430329 (todo), a tail call to its original address
-fallthrough	0x00430329	0x00430335	R1	todo/game		tail=11	ends in call 0x42f05a at 0x00430330; next start todo/game; next start jumped from 0x0042ff39; ledger edges from 0x0042ff39	leave	already two functions: 0x00430329 falls into 0x00430335 (todo), a tail call to its original address
+fallthrough	0x004302e7	0x00430329	R1	todo/game		tail=3,src=1	conditional jump at 0x00430327; next start todo/game; next start jumped from 0x0042ff39; ledger edges from 0x0042ff39,0x0043021c	leave	already two functions: 0x004302e7 falls into 0x00430329 (todo), a tail call to its original address
+fallthrough	0x00430329	0x00430335	R1	todo/game		tail=11,src=1	ends in call 0x42f05a at 0x00430330; next start accepted/game; next start jumped from 0x0042ff39; ledger edges from 0x0042ff39	leave	already two functions: 0x00430329 falls into 0x00430335 (accepted), a tail call to its original address
 fallthrough	0x00446ae6	0x00446af0	R2	excluded/game			last insn mov at 0x00446aeb; next start accepted/game; next start no ledger jump; no ledger edge	leave	0x00446ae6 is excluded (kind game); not reconstructed
-stale-extent	0x0044ad97		R2	excluded/game		call=1	stored end 0x0044b3fa size 1635; explored end 0x0044b3fa size 1646	leave	excluded; its stored extent is not used
+stale-extent	0x0044ad97		R2	excluded/game		no xref	stored end 0x0044b3fa size 1635; explored end 0x0044b3fa size 1646	leave	excluded; its stored extent is not used
 fallthrough	0x0044b3fa	0x0044b400	R2	excluded/game			ends in call 0x44f099 at 0x0044b3fb; next start todo/game; next start no ledger jump; ledger edges from 0x0044f5f0,0x0045e5e0,0x004a3300	leave	0x0044b3fa is excluded (kind game); not reconstructed
 fallthrough	0x0044c988	0x0044c990	R2	excluded/game		tail=1	last insn or at 0x0044c98e; next start todo/game; next start no ledger jump; ledger edges from 0x00451460	leave	0x0044c988 is excluded (kind game); not reconstructed
 fallthrough	0x0044d5e0	0x0044d6b5	R2	todo/game	FUN_0044d5e0	call=3	last insn fld at 0x0044d6b1; next start todo/game; next start no ledger jump; ledger edges from 0x0049d001	leave	already two functions: 0x0044d5e0 falls into 0x0044d6b5 (todo), a tail call to its original address
-fallthrough	0x0044d6b5	0x0044e08d	R2	todo/game		call=1	last insn mov at 0x0044e086; next start todo/game; next start jumped from 0x0044d5e0,0x0044d88e; ledger edges from 0x0044d5e0,0x0044d88e	leave	already two functions: 0x0044d6b5 falls into 0x0044e08d (todo), a tail call to its original address
-fallthrough	0x0044d88e	0x0044e08d	R2	excluded/game		call=1	last insn mov at 0x0044e086; next start todo/game; next start jumped from 0x0044d5e0,0x0044d6b5; ledger edges from 0x0044d5e0,0x0044d6b5	leave	0x0044d88e is excluded (kind game); not reconstructed
-fallthrough	0x0044f099	0x0044f0a0	R2	excluded/game		call=102	ends in call 0x44a973 at 0x0044f09b; next start todo/game; next start jumped from 0x004ee2b0; ledger edges from 0x0044a280,0x0045b7a0,0x0045b890,0x00464270,0x004669c0,0x0046e060+	leave	0x0044f099 is excluded (kind game); not reconstructed
+fallthrough	0x0044d6b5	0x0044e08d	R2	todo/game		no xref	last insn mov at 0x0044e086; next start todo/game; next start jumped from 0x0044d5e0,0x0044d88e; ledger edges from 0x0044d5e0,0x0044d88e	leave	already two functions: 0x0044d6b5 falls into 0x0044e08d (todo), a tail call to its original address
+fallthrough	0x0044d88e	0x0044e08d	R2	excluded/game		no xref	last insn mov at 0x0044e086; next start todo/game; next start jumped from 0x0044d5e0,0x0044d6b5; ledger edges from 0x0044d5e0,0x0044d6b5	leave	0x0044d88e is excluded (kind game); not reconstructed
+fallthrough	0x0044f099	0x0044f0a0	R2	excluded/game		call=6	ends in call 0x44a973 at 0x0044f09b; next start todo/game; next start jumped from 0x004ee2b0; ledger edges from 0x0044a280,0x0045b7a0,0x0045b890,0x00464270,0x004669c0,0x0046e060+	leave	0x0044f099 is excluded (kind game); not reconstructed
 fallthrough	0x004513a9	0x004513b0	R2	excluded/game			ends in call 0x44f099 at 0x004513ab; next start todo/game; next start no ledger jump; ledger edges from 0x0048d600,0x0048d8d0,0x00495f00	leave	0x004513a9 is excluded (kind game); not reconstructed
 fallthrough	0x0045276a	0x00452770	R2	excluded/game			ends in call 0x44f099 at 0x0045276b; next start todo/game; next start no ledger jump; no ledger edge	leave	0x0045276a is excluded (kind game); not reconstructed
 fallthrough	0x00452c26	0x00452c30	R2	excluded/game		tail=1	last insn or at 0x00452c2e; next start accepted/game; next start no ledger jump; no ledger edge	leave	0x00452c26 is excluded (kind game); not reconstructed
@@ -18,7 +18,7 @@ stale-extent	0x00455653		R2	excluded/game		dptr=1	stored end 0x00455cd4 size 173
 stale-extent	0x00455753		R2	excluded/game		dptr=1	stored end 0x00455cd4 size 1477; explored end 0x00455cd4 size 2267	leave	excluded; its stored extent is not used
 stale-extent	0x00455a43		R2	excluded/game		dptr=1	stored end 0x00455cd4 size 708; explored end 0x00455cd4 size 2279	leave	excluded; its stored extent is not used
 fallthrough	0x00456e99	0x00456ea0	R2	excluded/game			ends in call 0x44f099 at 0x00456e9b; next start todo/game; next start no ledger jump; ledger edges from 0x00456650,0x00456df0	leave	0x00456e99 is excluded (kind game); not reconstructed
-fallthrough	0x00456f48	0x00456f50	R2	excluded/game			last insn or at 0x00456f4e; next start accepted/game; next start no ledger jump; ledger edges from 0x0045f210	leave	0x00456f48 is excluded (kind game); not reconstructed
+fallthrough	0x00456f48	0x00456f50	R2	excluded/game			last insn or at 0x00456f4e; next start todo/game; next start no ledger jump; ledger edges from 0x0045f210	leave	0x00456f48 is excluded (kind game); not reconstructed
 fallthrough	0x00457708	0x00457710	R2	excluded/game			last insn add at 0x0045770e; next start todo/game; next start no ledger jump; ledger edges from 0x004a3300,0x004ae740	leave	0x00457708 is excluded (kind game); not reconstructed
 fallthrough	0x00457b39	0x00457b40	R2	excluded/game		tail=1	ends in call 0x44f099 at 0x00457b3b; next start deferred/game; next start no ledger jump; ledger edges from 0x0044bd00	leave	0x00457b39 is excluded (kind game); not reconstructed
 fallthrough	0x00457f08	0x00457f10	R2	excluded/game			last insn or at 0x00457f0e; next start todo/game; next start no ledger jump; ledger edges from 0x0044bd00,0x0047ac10,0x0047ded0,0x0047e0a0,0x0047e9a0,0x0047ea30+	leave	0x00457f08 is excluded (kind game); not reconstructed
@@ -79,7 +79,7 @@ fallthrough	0x0047a9d9	0x0047a9e0	R2	excluded/game			ends in call 0x44f099 at 0x
 fallthrough	0x0048171a	0x00481720	R2	excluded/game			ends in call 0x44f099 at 0x0048171b; next start todo/game; next start no ledger jump; ledger edges from 0x004bd7e0	leave	0x0048171a is excluded (kind game); not reconstructed
 fallthrough	0x00481925	0x00481930	R2	excluded/game			last insn test at 0x0048192b; next start todo/game; next start no ledger jump; ledger edges from 0x00497d10	leave	0x00481925 is excluded (kind game); not reconstructed
 fallthrough	0x004841ca	0x004841d0	R2	excluded/game		tail=1	ends in call 0x44f099 at 0x004841cb; next start todo/game; next start no ledger jump; ledger edges from 0x0048d8d0	leave	0x004841ca is excluded (kind game); not reconstructed
-fallthrough	0x00486d09	0x00486d10	R2	excluded/game		tail=1	ends in call 0x44f099 at 0x00486d0b; next start todo/game; next start no ledger jump; no ledger edge	leave	0x00486d09 is excluded (kind game); not reconstructed
+fallthrough	0x00486d09	0x00486d10	R2	excluded/game		tail=1	ends in call 0x44f099 at 0x00486d0b; next start accepted/game; next start no ledger jump; no ledger edge	leave	0x00486d09 is excluded (kind game); not reconstructed
 fallthrough	0x00489a08	0x00489a10	R2	excluded/game			last insn or at 0x00489a0e; next start todo/game; next start no ledger jump; ledger edges from 0x0048a880,0x0049c6b0	leave	0x00489a08 is excluded (kind game); not reconstructed
 fallthrough	0x0048a339	0x0048a340	R2	excluded/game			last insn enter at 0x0048a33c; next start todo/game; next start no ledger jump; ledger edges from 0x0048ff30	leave	0x0048a339 is excluded (kind game); not reconstructed
 fallthrough	0x0048b1e8	0x0048b1f0	R2	excluded/game			last insn sbb at 0x0048b1ee; next start todo/game; next start no ledger jump; ledger edges from 0x0049c860,0x0049dbb0	leave	0x0048b1e8 is excluded (kind game); not reconstructed
@@ -120,7 +120,7 @@ fallthrough	0x004c7fe7	0x004c7ff0	R2	excluded/game			last insn add at 0x004c7fee
 fallthrough	0x004c941a	0x004c9420	R2	excluded/game			ends in call 0x44f099 at 0x004c941b; next start accepted/game; next start no ledger jump; ledger edges from 0x004c8e00	leave	0x004c941a is excluded (kind game); not reconstructed
 fallthrough	0x004ca7e8	0x004ca7f0	R2	excluded/crt			last insn or at 0x004ca7ee; next start todo/game; next start no ledger jump; ledger edges from 0x004ca2c0	leave	0x004ca7e8 is excluded (kind crt); not reconstructed
 fallthrough	0x004cab09	0x004cab10	R2	excluded/game			ends in call 0x44f099 at 0x004cab0b; next start todo/game; next start no ledger jump; no ledger edge	leave	0x004cab09 is excluded (kind game); not reconstructed
-fallthrough	0x004cd6e9	0x004cd6f0	R2	excluded/game		tail=1	ends in call 0x44f099 at 0x004cd6eb; next start todo/game; next start no ledger jump; no ledger edge	leave	0x004cd6e9 is excluded (kind game); not reconstructed
+fallthrough	0x004cd6e9	0x004cd6f0	R2	excluded/game		tail=1	ends in call 0x44f099 at 0x004cd6eb; next start accepted/game; next start no ledger jump; no ledger edge	leave	0x004cd6e9 is excluded (kind game); not reconstructed
 fallthrough	0x004cfc49	0x004cfc50	R2	excluded/game			ends in call 0x44f099 at 0x004cfc4b; next start todo/game; next start no ledger jump; no ledger edge	leave	0x004cfc49 is excluded (kind game); not reconstructed
 stale-extent	0x004cffb3		R2	excluded/game		dptr=1	stored end 0x004d0fe8 size 499; explored end 0x004d11f0 size 4657	leave	excluded; its stored extent is not used
 stale-extent	0x004d0000		R2	excluded/game		dptr=1	stored end 0x004d017e size 58; explored end 0x004d11f0 size 4273	leave	excluded; its stored extent is not used
@@ -216,7 +216,6 @@ fallthrough	0x00532af7	0x00532b6a	R3	excluded/game		imm=1	last insn add at 0x005
 fallthrough	0x00532d67	0x00532d6c	R3	excluded/game			last insn xchg at 0x00532d6b; next start excluded/game; next start no ledger jump; no ledger edge	leave	0x00532d67 is excluded (kind game); not reconstructed
 fallthrough	0x00534ff0	0x00534ffe	R3	todo/game	FUN_00534ff0	call=1	last insn mov at 0x00534ffa; next start todo/game; next start jumped from 0x00534ffe,0x00535090,0x005350cc; ledger edges from 0x00535041,0x00535090,0x005350cc	leave	already two functions: 0x00534ff0 falls into 0x00534ffe (todo), a tail call to its original address
 fallthrough	0x00535239	0x00535246	R3	accepted/game	FUN_00535239	call=1,src=1	conditional jump at 0x00535244; next start excluded/game; next start no ledger jump; no ledger edge	leave	false start reached only by the fall-through, but 0x00535239 is accepted (verified calling it at its original address); regrouping waits for the readability pass
-fallthrough	0x00535538	0x00535541	R3	todo/game	FUN_00535538	call=1,src=1	conditional jump at 0x0053553f; next start todo/game; next start no ledger jump; no ledger edge	leave	already two functions: 0x00535538 falls into 0x00535541 (todo), a tail call to its original address
 fallthrough	0x005368f2	0x00536911	R3	accepted/game	FUN_005368f2	call=2,src=2	ends in call 0x53c8c8 at 0x0053690c; next start todo/game; next start no ledger jump; ledger edges from 0x004ac2c8	leave	already two functions: 0x005368f2 falls into 0x00536911 (todo), a tail call to its original address
 stale-extent	0x0053ce27		R3	excluded/game			stored end 0x0053ce63 size 60; explored end 0x0053ce53 size 44	leave	excluded; its stored extent is not used
 fallthrough	0x0053ce27	0x0053ce53	R3	excluded/game			last insn rcl at 0x0053ce50; next start accepted/game; next start no ledger jump; no ledger edge	leave	0x0053ce27 is excluded (kind game); not reconstructed
@@ -249,9 +248,8 @@ fallthrough	0x00544514	0x00544553	R3	todo/game		tail=1	last insn movsx at 0x0054
 fallthrough	0x005445d8	0x005445dd	R3	todo/game	FUN_005445d8	call=1	last insn mov at 0x005445d8; next start todo/game; next start jumped from 0x00544645; ledger edges from 0x00544645	leave	already two functions: 0x005445d8 falls into 0x005445dd (todo), a tail call to its original address
 fallthrough	0x005445dd	0x00544645	R3	todo/game		tail=1	last insn sub at 0x0054463f; next start todo/game; next start no ledger jump; no ledger edge	leave	already two functions: 0x005445dd falls into 0x00544645 (todo), a tail call to its original address
 fallthrough	0x00544cdb	0x00544d1d	R3	todo/game	FUN_00544cdb	call=9	last insn mov at 0x00544d13; next start todo/game; next start jumped from 0x00544e7b; ledger edges from 0x00544e7b	leave	already two functions: 0x00544cdb falls into 0x00544d1d (todo), a tail call to its original address
-fallthrough	0x00544d1d	0x00544e45	R3	todo/game		tail=1	last insn push at 0x00544e44; next start todo/game; next start no ledger jump; no ledger edge	leave	already two functions: 0x00544d1d falls into 0x00544e45 (todo), a tail call to its original address
-fallthrough	0x00544e45	0x00544e7b	R3	todo/game		dptr=3	ends in call 0x546636 at 0x00544e76; next start todo/game; next start jumped from 0x00544d1d; ledger edges from 0x00544d1d	leave	already two functions: 0x00544e45 falls into 0x00544e7b (todo), a tail call to its original address
-fallthrough	0x005451f4	0x00545345	R3	todo/game	FUN_005451f4		last insn mov at 0x0054533f; next start todo/game; next start no ledger jump; ledger edges from 0x0054524f	leave	already two functions: 0x005451f4 falls into 0x00545345 (todo), a tail call to its original address
+fallthrough	0x00544d1d	0x00544e7b	R3	todo/game		tail=1	ends in call 0x546636 at 0x00544e76; next start todo/game; next start no ledger jump; ledger edges from 0x00544e45	leave	already two functions: 0x00544d1d falls into 0x00544e7b (todo), a tail call to its original address
+fallthrough	0x005451f4	0x00545345	R3	todo/game	FUN_005451f4	no xref	last insn mov at 0x0054533f; next start todo/game; next start no ledger jump; ledger edges from 0x0054524f	leave	already two functions: 0x005451f4 falls into 0x00545345 (todo), a tail call to its original address
 stale-extent	0x00545f27		R3	excluded/game			stored end 0x00545fa3 size 117; explored end 0x00545fa3 size 113	leave	excluded; its stored extent is not used
 fallthrough	0x00545f27	0x00545f7d	R3	excluded/game			last insn add at 0x00545f7a; next start accepted/game; next start no ledger jump; no ledger edge	leave	0x00545f27 is excluded (kind game); not reconstructed
 stale-extent	0x00546004		R3	excluded/game			stored end 0x005460b3 size 122; explored end 0x005460b3 size 84	leave	excluded; its stored extent is not used
@@ -347,10 +345,10 @@ fallthrough	0x00599ffa	0x0059a000	R4	excluded/lib?			last insn add at 0x00599ffe
 fallthrough	0x005a4560	0x005a45d0	R5	excluded/game		dptr=1	last insn inc at 0x005a45ca; next start excluded/compiler; next start no ledger jump; ledger edges from 0x004ad170,0x00505dc0	leave	0x005a4560 is excluded (kind game); not reconstructed
 fallthrough	0x005a4775	0x005a48a0	R5	excluded/game			last insn inc at 0x005a489a; next start excluded/compiler; next start no ledger jump; ledger edges from 0x0054bdcb	leave	0x005a4775 is excluded (kind game); not reconstructed
 fallthrough	0x005a7369	0x005a7370	R5	excluded/game			ends in call 0x44f099 at 0x005a736b; next start accepted/game; next start no ledger jump; no ledger edge	leave	0x005a7369 is excluded (kind game); not reconstructed
-fallthrough	0x005a8808	0x005a8810	R5	excluded/game			last insn or at 0x005a880e; next start todo/game; next start no ledger jump; no ledger edge	leave	0x005a8808 is excluded (kind game); not reconstructed
+fallthrough	0x005a8808	0x005a8810	R5	excluded/game			last insn or at 0x005a880e; next start deferred/game; next start no ledger jump; no ledger edge	leave	0x005a8808 is excluded (kind game); not reconstructed
 fallthrough	0x005a9309	0x005a9310	R5	excluded/game		tail=1	ends in call 0x44f099 at 0x005a930b; next start accepted/game; next start no ledger jump; ledger edges from 0x005b3b80	leave	0x005a9309 is excluded (kind game); not reconstructed
 fallthrough	0x005a9369	0x005a9370	R5	excluded/game		tail=1	ends in call 0x44f099 at 0x005a936b; next start accepted/game; next start no ledger jump; ledger edges from 0x005b3be0	leave	0x005a9369 is excluded (kind game); not reconstructed
-fallthrough	0x005a9dca	0x005a9dd0	R5	excluded/game		call=1	last insn nop at 0x005a9dcf; next start todo/game; next start no ledger jump; ledger edges from 0x005acad0	leave	0x005a9dca is excluded (kind game); not reconstructed
+fallthrough	0x005a9dca	0x005a9dd0	R5	excluded/game		no xref	last insn nop at 0x005a9dcf; next start todo/game; next start no ledger jump; ledger edges from 0x005acad0	leave	0x005a9dca is excluded (kind game); not reconstructed
 fallthrough	0x005a9e88	0x005a9e90	R5	excluded/game			last insn adc at 0x005a9e8e; next start todo/game; next start no ledger jump; no ledger edge	leave	0x005a9e88 is excluded (kind game); not reconstructed
 fallthrough	0x005aa65a	0x005aa660	R5	excluded/game			ends in call 0x44f099 at 0x005aa65b; next start todo/game; next start no ledger jump; ledger edges from 0x004d5d50,0x004d6030,0x005a7420,0x005aabd0	leave	0x005aa65a is excluded (kind game); not reconstructed
 fallthrough	0x005ab039	0x005ab040	R5	excluded/game			ends in call 0x44f099 at 0x005ab03b; next start accepted/game; next start no ledger jump; ledger edges from 0x004d2150,0x004d5540,0x004d5d50,0x004d6030,0x005a7680,0x005b0f10	leave	0x005ab039 is excluded (kind game); not reconstructed
@@ -358,8 +356,8 @@ fallthrough	0x005ab6c9	0x005ab6d0	R5	excluded/game			ends in call 0x44f099 at 0x
 fallthrough	0x005ab748	0x005ab750	R5	excluded/game			last insn or at 0x005ab74e; next start accepted/game; next start no ledger jump; ledger edges from 0x004d2330,0x004d24e0,0x004d2510,0x004d2690,0x004d26d0,0x004d2710+	leave	0x005ab748 is excluded (kind game); not reconstructed
 fallthrough	0x005ab750	0x005ab766	R5	accepted/game	FUN_005ab750	call=34,src=6	last insn push at 0x005ab765; next start todo/game; next start no ledger jump; ledger edges from 0x004d2801	leave	already two functions: 0x005ab750 falls into 0x005ab766 (todo), a tail call to its original address
 fallthrough	0x005ac049	0x005ac050	R5	excluded/game			ends in call 0x44f099 at 0x005ac04b; next start todo/game; next start no ledger jump; no ledger edge	leave	0x005ac049 is excluded (kind game); not reconstructed
-fallthrough	0x005ac928	0x005ac930	R5	excluded/game			last insn or at 0x005ac92e; next start todo/game; next start no ledger jump; no ledger edge	leave	0x005ac928 is excluded (kind game); not reconstructed
-fallthrough	0x005ae2b9	0x005ae2c0	R5	excluded/game			ends in call 0x44f099 at 0x005ae2bb; next start todo/game; next start no ledger jump; no ledger edge	leave	0x005ae2b9 is excluded (kind game); not reconstructed
+fallthrough	0x005ac928	0x005ac930	R5	excluded/game			last insn or at 0x005ac92e; next start deferred/game; next start no ledger jump; no ledger edge	leave	0x005ac928 is excluded (kind game); not reconstructed
+fallthrough	0x005ae2b9	0x005ae2c0	R5	excluded/game			ends in call 0x44f099 at 0x005ae2bb; next start accepted/game; next start no ledger jump; no ledger edge	leave	0x005ae2b9 is excluded (kind game); not reconstructed
 fallthrough	0x005aec08	0x005aec10	R5	excluded/game			last insn add at 0x005aec0e; next start accepted/game; next start no ledger jump; no ledger edge	leave	0x005aec08 is excluded (kind game); not reconstructed
 fallthrough	0x005af441	0x005af450	R5	excluded/game			last insn or at 0x005af44e; next start todo/game; next start no ledger jump; no ledger edge	leave	0x005af441 is excluded (kind game); not reconstructed
 stale-extent	0x005affe3		R5	excluded/game		dptr=1	stored end 0x005b0000 size 29; explored end 0x005b0245 size 610	leave	excluded; its stored extent is not used
@@ -373,7 +371,7 @@ fallthrough	0x005b449a	0x005b44a0	R5	excluded/game			ends in call 0x44f099 at 0x
 fallthrough	0x005b4647	0x005b4650	R5	excluded/game			last insn adc at 0x005b464e; next start accepted/game; next start no ledger jump; ledger edges from 0x004fd820,0x004fe030,0x004fe0e0,0x004fe110,0x004fe160,0x004fe2f0+	leave	0x005b4647 is excluded (kind game); not reconstructed
 fallthrough	0x005b46a8	0x005b46b0	R5	excluded/game			last insn add at 0x005b46ae; next start accepted/game; next start no ledger jump; ledger edges from 0x00503550	leave	0x005b46a8 is excluded (kind game); not reconstructed
 fallthrough	0x005b4ae1	0x005b4af0	R5	excluded/game			last insn adc at 0x005b4ae6; next start accepted/game; next start no ledger jump; ledger edges from 0x004fe490,0x004ffc10,0x004ffc50,0x00500080,0x00500ec0,0x00500ef9+	leave	0x005b4ae1 is excluded (kind game); not reconstructed
-fallthrough	0x005b4b6f	0x005b4b70	R5	excluded/game		call=1	last insn nop at 0x005b4b6f; next start accepted/game; next start no ledger jump; ledger edges from 0x00501150,0x00501590,0x00503780,0x00503940	leave	0x005b4b6f is excluded (kind game); not reconstructed
+fallthrough	0x005b4b6f	0x005b4b70	R5	excluded/game		no xref	last insn nop at 0x005b4b6f; next start accepted/game; next start no ledger jump; ledger edges from 0x00501150,0x00501590,0x00503780,0x00503940	leave	0x005b4b6f is excluded (kind game); not reconstructed
 fallthrough	0x005b4bd0	0x005b4bd6	R5	todo/game	FUN_005b4bd0	call=18,src=10	last insn mov at 0x005b4bd0; next start todo/game; next start no ledger jump; ledger edges from 0x00501294	leave	already two functions: 0x005b4bd0 falls into 0x005b4bd6 (todo), a tail call to its original address
 fallthrough	0x005b4bf2	0x005b4c00	R5	excluded/game			last insn enter at 0x005b4bfc; next start accepted/game; next start no ledger jump; ledger edges from 0x004fd020,0x004fd070,0x004fd140,0x004fd1a0,0x004fd200	leave	0x005b4bf2 is excluded (kind game); not reconstructed
 fallthrough	0x005b4cc0	0x005b4cc6	R5	todo/game	FUN_005b4cc0	call=2	last insn mov at 0x005b4cc0; next start todo/game; next start no ledger jump; ledger edges from 0x004fd3e2	leave	already two functions: 0x005b4cc0 falls into 0x005b4cc6 (todo), a tail call to its original address
@@ -386,26 +384,24 @@ fallthrough	0x005b6d49	0x005b6d50	R5	excluded/game			last insn sub at 0x005b6d4d
 fallthrough	0x005b6e69	0x005b6e70	R5	excluded/game			ends in call 0x44f099 at 0x005b6e6b; next start excluded/compiler; next start no ledger jump; ledger edges from 0x005d09b0	leave	0x005b6e69 is excluded (kind game); not reconstructed
 fallthrough	0x005b7829	0x005b7830	R5	excluded/game			ends in call 0x44f099 at 0x005b782b; next start todo/game; next start no ledger jump; ledger edges from 0x005b4c60,0x005b4c65	leave	0x005b7829 is excluded (kind game); not reconstructed
 fallthrough	0x005b794a	0x005b7950	R5	excluded/game			ends in call 0x44f099 at 0x005b794b; next start accepted/game; next start no ledger jump; ledger edges from 0x005b4d40	leave	0x005b794a is excluded (kind game); not reconstructed
-fallthrough	0x005b7c3a	0x005b7c40	R5	excluded/game		call=1	last insn nop at 0x005b7c3f; next start todo/game; next start no ledger jump; ledger edges from 0x005b7fc0	leave	0x005b7c3a is excluded (kind game); not reconstructed
-fallthrough	0x005b8eb9	0x005b8ec0	R5	excluded/game		tail=1	ends in call 0x44f099 at 0x005b8ebb; next start todo/game; next start no ledger jump; ledger edges from 0x005bd7dd	leave	0x005b8eb9 is excluded (kind game); not reconstructed
+fallthrough	0x005b7c3a	0x005b7c40	R5	excluded/game		no xref	last insn nop at 0x005b7c3f; next start todo/game; next start no ledger jump; ledger edges from 0x005b7fc0	leave	0x005b7c3a is excluded (kind game); not reconstructed
+fallthrough	0x005b8eb9	0x005b8ec0	R5	excluded/game		tail=1	ends in call 0x44f099 at 0x005b8ebb; next start todo/game; next start no ledger jump; ledger edges from 0x005bd760,0x005bd7dd	leave	0x005b8eb9 is excluded (kind game); not reconstructed
 fallthrough	0x005b94d9	0x005b94e0	R5	excluded/game		tail=1	ends in call 0x44f099 at 0x005b94db; next start accepted/game; next start jumped from 0x005b5330; ledger edges from 0x005b5330,0x005b7060	leave	0x005b94d9 is excluded (kind game); not reconstructed
 fallthrough	0x005b9e5a	0x005b9e60	R5	excluded/game			ends in call 0x44f099 at 0x005b9e5b; next start accepted/game; next start no ledger jump; ledger edges from 0x005b7060,0x005b9e10	leave	0x005b9e5a is excluded (kind game); not reconstructed
 fallthrough	0x005ba0fa	0x005ba100	R5	excluded/game			ends in call 0x44f099 at 0x005ba0fb; next start accepted/game; next start no ledger jump; ledger edges from 0x005ba130	leave	0x005ba0fa is excluded (kind game); not reconstructed
 fallthrough	0x005bab86	0x005bab90	R5	excluded/game			last insn add at 0x005bab8e; next start accepted/game; next start no ledger jump; ledger edges from 0x005badb0	leave	0x005bab86 is excluded (kind game); not reconstructed
 fallthrough	0x005babc8	0x005babd0	R5	excluded/game		tail=1	last insn adc at 0x005babce; next start accepted/game; next start no ledger jump; ledger edges from 0x005baf00	leave	0x005babc8 is excluded (kind game); not reconstructed
-stale-extent	0x005bae37		R5	excluded/game		call=1	stored end 0x005bae6a size 51; explored end 0x005bae6a size 85	leave	excluded; its stored extent is not used
+stale-extent	0x005bae37		R5	excluded/game		no xref	stored end 0x005bae6a size 51; explored end 0x005bae6a size 85	leave	excluded; its stored extent is not used
 fallthrough	0x005baef9	0x005baf00	R5	excluded/game			ends in call 0x44f099 at 0x005baefb; next start accepted/game; next start no ledger jump; ledger edges from 0x005b8d30	leave	0x005baef9 is excluded (kind game); not reconstructed
 fallthrough	0x005bb0c6	0x005bb0d0	R5	excluded/game			last insn add at 0x005bb0ce; next start accepted/game; next start no ledger jump; ledger edges from 0x005b6550	leave	0x005bb0c6 is excluded (kind game); not reconstructed
 fallthrough	0x005bb128	0x005bb130	R5	excluded/crt			last insn add at 0x005bb12e; next start todo/game; next start no ledger jump; ledger edges from 0x005b73d0,0x005b7440,0x005b74b0,0x005b7550,0x005b75c0,0x005b7620+	leave	0x005bb128 is excluded (kind crt); not reconstructed
-stale-extent	0x005bb269		R5	excluded/game		call=1	stored end 0x005bb331 size 200; explored end 0x005bb348 size 223	leave	excluded; its stored extent is not used
+stale-extent	0x005bb269		R5	excluded/game		no xref	stored end 0x005bb331 size 200; explored end 0x005bb348 size 223	leave	excluded; its stored extent is not used
 fallthrough	0x005bb348	0x005bb350	R5	excluded/game			last insn add at 0x005bb34e; next start accepted/game; next start no ledger jump; ledger edges from 0x005b6550,0x005b6c00,0x005b6f80	leave	0x005bb348 is excluded (kind game); not reconstructed
 fallthrough	0x005bb367	0x005bb370	R5	excluded/game			last insn add at 0x005bb36e; next start accepted/game; next start no ledger jump; ledger edges from 0x005b6e80	leave	0x005bb367 is excluded (kind game); not reconstructed
 fallthrough	0x005bca8a	0x005bca90	R5	excluded/game		tail=1	ends in call 0x44f099 at 0x005bca8b; next start accepted/game; next start jumped from 0x005bc2f0; ledger edges from 0x005b56e0,0x005bc2f0,0x005c41a0,0x005c4260,0x005c5ab0	leave	0x005bca8a is excluded (kind game); not reconstructed
-fallthrough	0x005bd760	0x005bd7dd	R5	todo/game	FUN_005bd760	call=42	ends in call dword ptr [edx + 0x30] at 0x005bd7da; next start todo/game; next start no ledger jump; ledger edges from 0x005d60a1	leave	already two functions: 0x005bd760 falls into 0x005bd7dd (todo), a tail call to its original address
-fallthrough	0x005bd9c0	0x005bdb1c	R5	todo/game		vtable=1	last insn pop at 0x005bdb1b; next start todo/game; next start no ledger jump; ledger edges from 0x005d08e1	leave	already two functions: 0x005bd9c0 falls into 0x005bdb1c (todo), a tail call to its original address
 fallthrough	0x005c1ba3	0x005c1bad	R5	excluded/game			last insn pop at 0x005c1bac; next start excluded/game; next start no ledger jump; ledger edges from 0x005d8e02	leave	0x005c1ba3 is excluded (kind game); not reconstructed
 fallthrough	0x005c20a6	0x005c20b0	R5	excluded/game			last insn add at 0x005c20ad; next start todo/game; next start no ledger jump; ledger edges from 0x005c12c0,0x005d8d00	leave	0x005c20a6 is excluded (kind game); not reconstructed
-stale-extent	0x005c2959		R5	excluded/game		call=1	stored end 0x005c299d size 81; explored end 0x005c299d size 109	leave	excluded; its stored extent is not used
+stale-extent	0x005c2959		R5	excluded/game		no xref	stored end 0x005c299d size 81; explored end 0x005c299d size 109	leave	excluded; its stored extent is not used
 fallthrough	0x005c3cfa	0x005c3d00	R5	excluded/game			ends in call 0x44f099 at 0x005c3cfb; next start accepted/game; next start no ledger jump; ledger edges from 0x005c41f0	leave	0x005c3cfa is excluded (kind game); not reconstructed
 fallthrough	0x005c6f47	0x005c6f50	R5	excluded/game			last insn add at 0x005c6f4e; next start todo/game; next start no ledger jump; ledger edges from 0x005c5ce0,0x005c5eb0,0x005c61d0,0x005c6350,0x005c64f0,0x005c7010	leave	0x005c6f47 is excluded (kind game); not reconstructed
 fallthrough	0x005c7348	0x005c7350	R5	excluded/game			last insn adc at 0x005c734e; next start todo/game; next start no ledger jump; no ledger edge	leave	0x005c7348 is excluded (kind game); not reconstructed
@@ -417,14 +413,11 @@ fallthrough	0x005caac8	0x005caad0	R5	excluded/game			last insn add at 0x005caace
 fallthrough	0x005cb5aa	0x005cb5b0	R5	excluded/game		tail=1	ends in call 0x44f099 at 0x005cb5ab; next start accepted/game; next start no ledger jump; ledger edges from 0x005b7550	leave	0x005cb5aa is excluded (kind game); not reconstructed
 fallthrough	0x005cb8ea	0x005cb8f0	R5	excluded/game		tail=1	ends in call 0x44f099 at 0x005cb8eb; next start accepted-runtime/game; next start no ledger jump; no ledger edge	leave	0x005cb8ea is excluded (kind game); not reconstructed
 fallthrough	0x005ccc46	0x005ccc50	R5	excluded/game		tail=1	last insn adc at 0x005ccc4e; next start todo/game; next start no ledger jump; ledger edges from 0x005bafc0	leave	0x005ccc46 is excluded (kind game); not reconstructed
-fallthrough	0x005cd286	0x005cd290	R5	excluded/game		tail=1	last insn add at 0x005cd28d; next start accepted/game; next start no ledger jump; ledger edges from 0x005bb440,0x005bd540,0x005bd7dd,0x005c0280,0x005c23b0,0x005c24e0+	leave	0x005cd286 is excluded (kind game); not reconstructed
-fallthrough	0x005cd420	0x005cd46c	R5	todo/game	FUN_005cd420	call=20	last insn fild at 0x005cd468; next start todo/game; next start no ledger jump; ledger edges from 0x005d7d03	leave	already two functions: 0x005cd420 falls into 0x005cd46c (todo), a tail call to its original address
-fallthrough	0x005cd4ba	0x005cd4be	R5	todo/game		tail=1	last insn fild at 0x005cd4ba; next start todo/game; next start no ledger jump; ledger edges from 0x005d68d4	leave	already two functions: 0x005cd4ba falls into 0x005cd4be (todo), a tail call to its original address
-fallthrough	0x005cd4d0	0x005cd50e	R5	todo/game	FUN_005cd4d0	call=19,tail=3,src=5	last insn mov at 0x005cd509; next start todo/game; next start no ledger jump; ledger edges from 0x005bdfe1	leave	already two functions: 0x005cd4d0 falls into 0x005cd50e (todo), a tail call to its original address
-fallthrough	0x005cd788	0x005cd790	R5	excluded/game		call=1	last insn or at 0x005cd78e; next start todo/game; next start no ledger jump; ledger edges from 0x005cd2c0,0x005cd420,0x005cd46c,0x005cd4be,0x005cd650,0x005cd6f0	leave	0x005cd788 is excluded (kind game); not reconstructed
+fallthrough	0x005cd286	0x005cd290	R5	excluded/game		tail=1	last insn add at 0x005cd28d; next start accepted/game; next start no ledger jump; ledger edges from 0x005bb440,0x005bd540,0x005bd760,0x005bd7dd,0x005c0280,0x005c23b0+	leave	0x005cd286 is excluded (kind game); not reconstructed
+fallthrough	0x005cd788	0x005cd790	R5	excluded/game		no xref	last insn or at 0x005cd78e; next start todo/game; next start no ledger jump; ledger edges from 0x005cd2c0,0x005cd420,0x005cd46c,0x005cd4be,0x005cd650,0x005cd6f0	leave	0x005cd788 is excluded (kind game); not reconstructed
 fallthrough	0x005ce2e8	0x005ce2f0	R5	excluded/game			last insn or at 0x005ce2ee; next start accepted/game; next start no ledger jump; ledger edges from 0x005bdda0,0x005c9920,0x005d35a0,0x005d64f0,0x005d7cd0,0x005d8c90	leave	0x005ce2e8 is excluded (kind game); not reconstructed
-stale-extent	0x005ce3eb		R5	excluded/game		call=1	does not decode as an instruction at the current starts	leave	excluded; its stored extent is not used
-stale-extent	0x005ce3fe		R5	excluded/game		call=1	stored end 0x005ce4d9 size 219; explored end 0x005ce4d9 size 250	leave	excluded; its stored extent is not used
+stale-extent	0x005ce3eb		R5	excluded/game		no xref	does not decode as an instruction at the current starts	leave	excluded; its stored extent is not used
+stale-extent	0x005ce3fe		R5	excluded/game		no xref	stored end 0x005ce4d9 size 219; explored end 0x005ce4d9 size 250	leave	excluded; its stored extent is not used
 fallthrough	0x005ceaa8	0x005ceab0	R5	excluded/game			last insn add at 0x005ceaae; next start todo/game; next start no ledger jump; no ledger edge	leave	0x005ceaa8 is excluded (kind game); not reconstructed
 fallthrough	0x005ced00	0x005ced5b	R5	todo/game	FUN_005ced00	call=5,vtable=7	last insn mov at 0x005ced59; next start todo/game; next start no ledger jump; ledger edges from 0x005d2722	leave	already two functions: 0x005ced00 falls into 0x005ced5b (todo), a tail call to its original address
 fallthrough	0x005cee6a	0x005cee70	R5	excluded/game			ends in call 0x44f099 at 0x005cee6b; next start accepted/game; next start no ledger jump; no ledger edge	leave	0x005cee6a is excluded (kind game); not reconstructed
@@ -444,8 +437,8 @@ fallthrough	0x005d4c7d	0x005d4c80	R5	excluded/game			last insn out at 0x005d4c7e
 fallthrough	0x005d527d	0x005d5280	R5	excluded/game			last insn out at 0x005d527e; next start accepted/game; next start no ledger jump; no ledger edge	leave	0x005d527d is excluded (kind game); not reconstructed
 fallthrough	0x005d53db	0x005d53e0	R5	excluded/game			last insn add at 0x005d53de; next start todo/game; next start no ledger jump; ledger edges from 0x005c6f50,0x005c9c90	leave	0x005d53db is excluded (kind game); not reconstructed
 stale-extent	0x005d5542		R5	excluded/game			stored end 0x005d554d size 11; explored end 0x005d5550 size 14	leave	excluded; its stored extent is not used
-fallthrough	0x005d556d	0x005d5570	R5	excluded/game			last insn out at 0x005d556e; next start todo/game; next start no ledger jump; no ledger edge	leave	0x005d556d is excluded (kind game); not reconstructed
-stale-extent	0x005d5f3f		R5	excluded/game		call=1	does not decode as an instruction at the current starts	leave	excluded; its stored extent is not used
+fallthrough	0x005d556d	0x005d5570	R5	excluded/game			last insn out at 0x005d556e; next start accepted/game; next start no ledger jump; no ledger edge	leave	0x005d556d is excluded (kind game); not reconstructed
+stale-extent	0x005d5f3f		R5	excluded/game		no xref	does not decode as an instruction at the current starts	leave	excluded; its stored extent is not used
 fallthrough	0x005d659d	0x005d65a0	R5	excluded/game			last insn add at 0x005d659e; next start todo/game; next start no ledger jump; no ledger edge	leave	0x005d659d is excluded (kind game); not reconstructed
 fallthrough	0x005d6dcc	0x005d6dd0	R5	excluded/game			last insn and at 0x005d6dcd; next start accepted/game; next start no ledger jump; no ledger edge	leave	0x005d6dcc is excluded (kind game); not reconstructed
 fallthrough	0x005d72a8	0x005d72b0	R5	excluded/game		tail=1	last insn or at 0x005d72ae; next start deferred/game; next start no ledger jump; no ledger edge	leave	0x005d72a8 is excluded (kind game); not reconstructed
@@ -470,7 +463,7 @@ fallthrough	0x005dc4d0	0x005dc4d6	R6	excluded/game		dptr=1	last insn mov at 0x00
 fallthrough	0x005ddac4	0x005ddacd	R6	excluded/game			ends in call 0x5df3e5 at 0x005ddac8; next start excluded/game; next start no ledger jump; ledger edges from 0x005ddab0	leave	0x005ddac4 is excluded (kind game); not reconstructed
 stale-extent	0x005ddec6		R6	excluded/crt	entry		stored end 0x005ddfc3 size 251; explored end 0x005ddfc3 size 253	leave	excluded; its stored extent is not used
 fallthrough	0x005ddfc3	0x005ddfce	R6	excluded/compiler		table=1	ends in call 0x5de9ee at 0x005ddfc9; next start excluded/game; next start no ledger jump; ledger edges from 0x005daa8b,0x005dd3f1,0x005dd62b,0x005dfef3,0x005e094c,0x005e42d1+	leave	0x005ddfc3 is excluded (kind compiler); not reconstructed
-fallthrough	0x005de9ff	0x005deaa2	R6	excluded/game	FUN_005de9ff	call=2	ends in call dword ptr [0x5f01e0] at 0x005dea9c; next start excluded/game; next start no ledger jump; no ledger edge	leave	0x005de9ff is excluded (kind game); not reconstructed
+fallthrough	0x005de9ff	0x005deaa2	R6	excluded/game	FUN_005de9ff	no xref	ends in call dword ptr [0x5f01e0] at 0x005dea9c; next start excluded/game; next start no ledger jump; no ledger edge	leave	0x005de9ff is excluded (kind game); not reconstructed
 fallthrough	0x005deb64	0x005deb69	R6	excluded/game		dptr=1	last insn mov at 0x005deb66; next start excluded/game; next start no ledger jump; ledger edges from 0x005dead0	leave	0x005deb64 is excluded (kind game); not reconstructed
 fallthrough	0x005debed	0x005debf2	R6	excluded/game		dptr=1	last insn mov at 0x005debef; next start excluded/game; next start no ledger jump; ledger edges from 0x005dead0	leave	0x005debed is excluded (kind game); not reconstructed
 fallthrough	0x005df2ad	0x005df2af	R6	excluded/game		table=3	last insn fxch at 0x005df2ad; next start excluded/compiler; next start no ledger jump; no ledger edge	leave	0x005df2ad is excluded (kind game); not reconstructed
@@ -478,18 +471,18 @@ fallthrough	0x005df316	0x005df329	R6	excluded/compiler		table=7	conditional jump
 fallthrough	0x005df33a	0x005df340	R6	excluded/game		tail=1	ends in call 0x44f099 at 0x005df33b; next start excluded/game; next start no ledger jump; ledger edges from 0x005dbcf2	leave	0x005df33a is excluded (kind game); not reconstructed
 fallthrough	0x005df593	0x005df596	R6	excluded/compiler		dptr=1	last insn mov at 0x005df593; next start excluded/game; next start no ledger jump; ledger edges from 0x005df52c	leave	0x005df593 is excluded (kind compiler); not reconstructed
 fallthrough	0x005df60e	0x005df611	R6	excluded/compiler		dptr=1	last insn mov at 0x005df60e; next start excluded/game; next start no ledger jump; ledger edges from 0x005df52c	leave	0x005df60e is excluded (kind compiler); not reconstructed
-fallthrough	0x005df6b5	0x005dffb6	R6	excluded/game	FUN_005df6b5	call=1	ends in call 0x5dffb6 at 0x005dffb1; next start excluded/game; next start no ledger jump; ledger edges from 0x005dfa0d,0x005dfd9f,0x005dfe06,0x005dffa6,0x005e000c,0x005e94dd	leave	0x005df6b5 is excluded (kind game); not reconstructed
+fallthrough	0x005df6b5	0x005dffb6	R6	excluded/game	FUN_005df6b5	no xref	ends in call 0x5dffb6 at 0x005dffb1; next start excluded/game; next start no ledger jump; ledger edges from 0x005dfa0d,0x005dfd9f,0x005dfe06,0x005dffa6,0x005e000c,0x005e94dd	leave	0x005df6b5 is excluded (kind game); not reconstructed
 fallthrough	0x005dfa0d	0x005dffb6	R6	excluded/game		call=2	ends in call 0x5dffb6 at 0x005dffb1; next start excluded/game; next start no ledger jump; ledger edges from 0x005df6b5,0x005dfd9f,0x005dfe06,0x005dffa6,0x005e000c,0x005e94dd	leave	0x005dfa0d is excluded (kind game); not reconstructed
 fallthrough	0x005dfb65	0x005dfb6b	R6	excluded/game		dptr=1	last insn mov at 0x005dfb68; next start excluded/game; next start no ledger jump; ledger edges from 0x005dfa9e	leave	0x005dfb65 is excluded (kind game); not reconstructed
 fallthrough	0x005dfd9f	0x005dffb6	R6	excluded/game		vtable=1	ends in call 0x5dffb6 at 0x005dffb1; next start excluded/game; next start no ledger jump; ledger edges from 0x005df6b5,0x005dfa0d,0x005dfe06,0x005dffa6,0x005e000c,0x005e94dd	leave	0x005dfd9f is excluded (kind game); not reconstructed
 fallthrough	0x005dfe06	0x005dffb6	R6	excluded/game		vtable=1	ends in call 0x5dffb6 at 0x005dffb1; next start excluded/game; next start no ledger jump; ledger edges from 0x005df6b5,0x005dfa0d,0x005dfd9f,0x005dffa6,0x005e000c,0x005e94dd	leave	0x005dfe06 is excluded (kind game); not reconstructed
 fallthrough	0x005dffa6	0x005dffb6	R6	excluded/compiler		vtable=1	ends in call 0x5dffb6 at 0x005dffb1; next start excluded/game; next start no ledger jump; ledger edges from 0x005df6b5,0x005dfa0d,0x005dfd9f,0x005dfe06,0x005e000c,0x005e94dd	leave	0x005dffa6 is excluded (kind compiler); not reconstructed
 fallthrough	0x005dffb6	0x005e95a8	R6	excluded/game		call=1,dptr=1	ends in call 0x5de9ee at 0x005e95a3; next start excluded/game; next start no ledger jump; ledger edges from 0x005e0011,0x005e3c1f,0x005eaa38,0x005eaaa6,0x005eb830	leave	0x005dffb6 is excluded (kind game); not reconstructed
-fallthrough	0x005dffbb	0x005e000c	R6	excluded/game	FUN_005dffbb	call=8	ends in call 0x5e000c at 0x005e0007; next start excluded/game; next start no ledger jump; ledger edges from 0x005dfffc	leave	0x005dffbb is excluded (kind game); not reconstructed
+fallthrough	0x005dffbb	0x005e000c	R6	excluded/game	FUN_005dffbb	no xref	ends in call 0x5e000c at 0x005e0007; next start excluded/game; next start no ledger jump; ledger edges from 0x005dfffc	leave	0x005dffbb is excluded (kind game); not reconstructed
 fallthrough	0x005dfffc	0x005e000c	R6	excluded/compiler		vtable=1	ends in call 0x5e000c at 0x005e0007; next start excluded/game; next start no ledger jump; ledger edges from 0x005dffbb	leave	0x005dfffc is excluded (kind compiler); not reconstructed
 fallthrough	0x005e000c	0x005dffb6	R6	excluded/game		call=1,dptr=1	ends in call 0x5dffb6 at 0x005dffb1; next start excluded/game; next start no ledger jump; ledger edges from 0x005df6b5,0x005dfa0d,0x005dfd9f,0x005dfe06,0x005dffa6,0x005e94dd	leave	0x005e000c is excluded (kind game); not reconstructed
 fallthrough	0x005e1900	0x005e1908	R6	excluded/game			last insn xor at 0x005e1906; next start excluded/game; next start no ledger jump; no ledger edge	leave	0x005e1900 is excluded (kind game); not reconstructed
-fallthrough	0x005e5f93	0x005e5f9a	R6	excluded/compiler	FUN_005e5f93	call=1	last insn and at 0x005e5f93; next start excluded/game; next start no ledger jump; ledger edges from 0x005dd8fa,0x005e5f0e	leave	0x005e5f93 is excluded (kind compiler); not reconstructed
+fallthrough	0x005e5f93	0x005e5f9a	R6	excluded/compiler	FUN_005e5f93	no xref	last insn and at 0x005e5f93; next start excluded/game; next start no ledger jump; ledger edges from 0x005dd8fa,0x005e5f0e	leave	0x005e5f93 is excluded (kind compiler); not reconstructed
 fallthrough	0x005e94dd	0x005dffb6	R6	excluded/game	FUN_005e94dd	table=1,dptr=1,imm=1	ends in call 0x5dffb6 at 0x005dffb1; next start excluded/game; next start no ledger jump; ledger edges from 0x005df6b5,0x005dfa0d,0x005dfd9f,0x005dfe06,0x005dffa6,0x005e000c	leave	0x005e94dd is excluded (kind game); not reconstructed
 fallthrough	0x005eb14b	0x005eb150	R6	excluded/game			last insn out at 0x005eb14e; next start excluded/game; next start no ledger jump; ledger edges from 0x004513b0,0x00459330,0x0046af40,0x0046b5c0,0x0046b740,0x0046cb30+	leave	0x005eb14b is excluded (kind game); not reconstructed
 fallthrough	0x005ec1ba	0x005ec1c0	R6	excluded/game			last insn out at 0x005ec1be; next start excluded/crt; next start no ledger jump; ledger edges from 0x00471350,0x00471670,0x00471b00,0x00471ce0,0x00471e40,0x00471f00+	leave	0x005ec1ba is excluded (kind game); not reconstructed
@@ -502,9 +495,9 @@ stale-extent	0x005ed8d0		R6	excluded/game	Unwind@005ed8d0	dptr=1	stored end 0x00
 fallthrough	0x005ee87c	0x005ee880	R6	excluded/crt			last insn out at 0x005ee87e; next start excluded/compiler; next start no ledger jump; no ledger edge	leave	0x005ee87c is excluded (kind crt); not reconstructed
 inside	0x00407f7f	0x00407ed5	R1	excluded/game		imm=1	covered mid-instruction by 0x00407ed5	leave	it is excluded; the other body's decode overlaps it
 inside	0x0044524f	0x00445248	R1	excluded/game		dptr=1	covered mid-instruction by 0x00445248	leave	it is excluded; the other body's decode overlaps it
-inside	0x0044ad97	0x0044ad60	R2	excluded/game		call=1	covered mid-instruction by 0x0044ad60	leave	it is excluded; the other body's decode overlaps it
-inside	0x0044d88e	0x0044d6b5	R2	excluded/game		call=1	covered mid-instruction by 0x0044d6b5	leave	it is excluded; the other body's decode overlaps it
-inside	0x0044d96f	0x0044d6b5	R2	excluded/game		call=1	covered mid-instruction by 0x0044d6b5	leave	it is excluded; the other body's decode overlaps it
+inside	0x0044ad97	0x0044ad60	R2	excluded/game		no xref	covered mid-instruction by 0x0044ad60	leave	it is excluded; the other body's decode overlaps it
+inside	0x0044d88e	0x0044d6b5	R2	excluded/game		no xref	covered mid-instruction by 0x0044d6b5	leave	it is excluded; the other body's decode overlaps it
+inside	0x0044d96f	0x0044d6b5	R2	excluded/game		no xref	covered mid-instruction by 0x0044d6b5	leave	it is excluded; the other body's decode overlaps it
 inside	0x00455345	0x00455200	R2	excluded/game		dptr=1	covered mid-instruction by 0x00455200	leave	it is excluded; the other body's decode overlaps it
 inside	0x00455653	0x00455200	R2	excluded/game		dptr=1	covered mid-instruction by 0x00455200	leave	it is excluded; the other body's decode overlaps it
 inside	0x00455753	0x00455200	R2	excluded/game		dptr=1	covered mid-instruction by 0x00455200	leave	it is excluded; the other body's decode overlaps it
@@ -539,7 +532,7 @@ inside	0x0048485a	0x004845c0	R2	excluded/game		dptr=2	covered mid-instruction by
 inside	0x004b00a7	0x004b00a0	R2	excluded/game		table=1	covered mid-instruction by 0x004b00a0	leave	it is excluded; the other body's decode overlaps it
 inside	0x004b00d3	0x004b00a0	R2	excluded/game		table=1	covered mid-instruction by 0x004b00a0	leave	it is excluded; the other body's decode overlaps it
 inside	0x004b01c6	0x004b00a0	R2	excluded/game		dptr=1	covered mid-instruction by 0x004b00a0	leave	it is excluded; the other body's decode overlaps it
-inside	0x004c0010	0x004c000c	R2	todo/game	FUN_004c0010		covered mid-instruction by 0x004c000c	leave	0x004c000c is excluded; the other body's decode overlaps it
+inside	0x004c0010	0x004c000c	R2	todo/game	FUN_004c0010	no xref	covered mid-instruction by 0x004c000c	leave	0x004c000c is excluded; the other body's decode overlaps it
 inside	0x004c8003	0x004c7ff0	R2	excluded/game		dptr=1	covered mid-instruction by 0x004c7ff0	leave	it is excluded; the other body's decode overlaps it
 inside	0x004cffb3	0x004cfc50	R2	excluded/game		dptr=1	covered mid-instruction by 0x004cfc50	leave	it is excluded; the other body's decode overlaps it
 inside	0x004d0000	0x004cfc50	R2	excluded/game		dptr=1	covered mid-instruction by 0x004cfc50	leave	it is excluded; the other body's decode overlaps it
@@ -550,14 +543,14 @@ inside	0x004d414a	0x004d3d80	R2	excluded/game		dptr=1	covered mid-instruction by
 inside	0x004d4f44	0x004d4f20	R2	excluded/game		dptr=1	covered mid-instruction by 0x004d4f20	leave	it is excluded; the other body's decode overlaps it
 inside	0x004d5345	0x004d5140	R2	excluded/game		dptr=2	covered mid-instruction by 0x004d5140	leave	it is excluded; the other body's decode overlaps it
 inside	0x004d5447	0x004d5140	R2	excluded/game		dptr=1	covered mid-instruction by 0x004d5140	leave	it is excluded; the other body's decode overlaps it
-inside	0x004dda7e	0x004dd9c0	R2	excluded/game		call=1	covered mid-instruction by 0x004dd9c0	leave	it is excluded; the other body's decode overlaps it
-inside	0x004ddd2e	0x004ddcf0	R2	excluded/game		call=1	covered mid-instruction by 0x004ddcf0	leave	it is excluded; the other body's decode overlaps it
+inside	0x004dda7e	0x004dd9c0	R2	excluded/game		no xref	covered mid-instruction by 0x004dd9c0	leave	it is excluded; the other body's decode overlaps it
+inside	0x004ddd2e	0x004ddcf0	R2	excluded/game		no xref	covered mid-instruction by 0x004ddcf0	leave	it is excluded; the other body's decode overlaps it
 inside	0x004fffb0	0x004fff80	R2	excluded/game		dptr=1	covered mid-instruction by 0x004fff80	leave	it is excluded; the other body's decode overlaps it
 inside	0x004fffb2	0x004fff80	R2	excluded/game		dptr=1	covered mid-instruction by 0x004fff80	leave	it is excluded; the other body's decode overlaps it
 inside	0x004fffcf	0x004fff80	R2	excluded/game		dptr=1	covered mid-instruction by 0x004fff80	leave	it is excluded; the other body's decode overlaps it
 inside	0x00500000	0x004fff80	R2	excluded/game		dptr=13	covered mid-instruction by 0x004fff80	leave	it is excluded; the other body's decode overlaps it
 inside	0x00500020	0x004fff80	R2	excluded/game		table=1	covered mid-instruction by 0x004fff80	leave	it is excluded; the other body's decode overlaps it
-inside	0x00500ef9	0x00500ec0	R2	excluded/game		call=1	covered mid-instruction by 0x00500ec0	leave	it is excluded; the other body's decode overlaps it
+inside	0x00500ef9	0x00500ec0	R2	excluded/game		no xref	covered mid-instruction by 0x00500ec0	leave	it is excluded; the other body's decode overlaps it
 inside	0x00502d27	0x005019c0	R2	excluded/game		dptr=1	covered mid-instruction by 0x005019c0	leave	it is excluded; the other body's decode overlaps it
 inside	0x0050351a	0x00503500	R2	excluded/game		dptr=1	covered mid-instruction by 0x00503500	leave	it is excluded; the other body's decode overlaps it
 inside	0x00510011	0x0051000e	R3	excluded/game		dptr=1	covered mid-instruction by 0x0051000e	leave	it is excluded; the other body's decode overlaps it
@@ -615,7 +608,7 @@ inside	0x0054609c	0x00546004	R3	accepted/game			covered mid-instruction by 0x005
 inside	0x0054684f	0x00546838	R3	accepted-runtime/game	FUN_0054684f	call=1,src=1	covered mid-instruction by 0x00546838	leave	0x00546838 is excluded; the other body's decode overlaps it
 inside	0x00546913	0x0054689c	R3	todo/game		table=3	covered mid-instruction by 0x0054689c	leave	0x0054689c is excluded; the other body's decode overlaps it
 inside	0x0054d7c0	0x0054d7ac	R3	accepted/game	FUN_0054d7c0	call=95,src=44	covered mid-instruction by 0x0054d7ac	leave	0x0054d7ac is excluded; the other body's decode overlaps it
-inside	0x0054e7ef	0x0054e757	R3	excluded/game		call=1	covered mid-instruction by 0x0054e757	leave	it is excluded; the other body's decode overlaps it
+inside	0x0054e7ef	0x0054e757	R3	excluded/game		no xref	covered mid-instruction by 0x0054e757	leave	it is excluded; the other body's decode overlaps it
 inside	0x0054fca4	0x0054fc84	R3	accepted-runtime/game		jtab=1	covered mid-instruction by 0x0054fc84	leave	0x0054fc84 is excluded; the other body's decode overlaps it
 inside	0x0054fca8	0x0054fca4	R3	excluded/game			covered mid-instruction by 0x0054fca4	leave	it is excluded; the other body's decode overlaps it
 inside	0x0054fccc	0x0054fccb	R3	excluded/game			covered mid-instruction by 0x0054fccb	leave	it is excluded; the other body's decode overlaps it
@@ -672,34 +665,34 @@ inside	0x005af9f9	0x005af880	R5	excluded/game		dptr=1	covered mid-instruction by
 inside	0x005affe3	0x005affd0	R5	excluded/game		dptr=1	covered mid-instruction by 0x005affd0	leave	it is excluded; the other body's decode overlaps it
 inside	0x005b0098	0x005affd0	R5	excluded/game		table=1	covered mid-instruction by 0x005affd0	leave	it is excluded; the other body's decode overlaps it
 inside	0x005b00f6	0x005affd0	R5	excluded/game		dptr=1	covered mid-instruction by 0x005affd0	leave	it is excluded; the other body's decode overlaps it
-inside	0x005b4c65	0x005b4c60	R5	excluded/game		call=1	covered mid-instruction by 0x005b4c60	leave	it is excluded; the other body's decode overlaps it
-inside	0x005b4dc5	0x005b4da0	R5	excluded/game		call=1	covered mid-instruction by 0x005b4da0	leave	it is excluded; the other body's decode overlaps it
-inside	0x005b63ce	0x005b5bc0	R5	excluded/game		call=1	covered mid-instruction by 0x005b5bc0	leave	it is excluded; the other body's decode overlaps it
-inside	0x005b79f6	0x005b79d0	R5	excluded/game		call=1	covered mid-instruction by 0x005b79d0	leave	it is excluded; the other body's decode overlaps it
-inside	0x005b7ac6	0x005b7ac0	R5	excluded/game		call=1	covered mid-instruction by 0x005b7ac0	leave	it is excluded; the other body's decode overlaps it
-inside	0x005b7c3a	0x005b7bf0	R5	excluded/game		call=1	covered mid-instruction by 0x005b7bf0	leave	it is excluded; the other body's decode overlaps it
-inside	0x005b7cbd	0x005b7c40	R5	excluded/game		call=1	covered mid-instruction by 0x005b7c40	leave	it is excluded; the other body's decode overlaps it
-inside	0x005bae37	0x005badf0	R5	excluded/game		call=1	covered mid-instruction by 0x005badf0	leave	it is excluded; the other body's decode overlaps it
-inside	0x005bb269	0x005bb260	R5	excluded/game		call=1	covered mid-instruction by 0x005bb260	leave	it is excluded; the other body's decode overlaps it
-inside	0x005bc225	0x005bc224	R5	excluded/game		call=1	covered mid-instruction by 0x005bc224	leave	it is excluded; the other body's decode overlaps it
+inside	0x005b4c65	0x005b4c60	R5	excluded/game		no xref	covered mid-instruction by 0x005b4c60	leave	it is excluded; the other body's decode overlaps it
+inside	0x005b4dc5	0x005b4da0	R5	excluded/game		no xref	covered mid-instruction by 0x005b4da0	leave	it is excluded; the other body's decode overlaps it
+inside	0x005b63ce	0x005b5bc0	R5	excluded/game		no xref	covered mid-instruction by 0x005b5bc0	leave	it is excluded; the other body's decode overlaps it
+inside	0x005b79f6	0x005b79d0	R5	excluded/game		no xref	covered mid-instruction by 0x005b79d0	leave	it is excluded; the other body's decode overlaps it
+inside	0x005b7ac6	0x005b7ac0	R5	excluded/game		no xref	covered mid-instruction by 0x005b7ac0	leave	it is excluded; the other body's decode overlaps it
+inside	0x005b7c3a	0x005b7bf0	R5	excluded/game		no xref	covered mid-instruction by 0x005b7bf0	leave	it is excluded; the other body's decode overlaps it
+inside	0x005b7cbd	0x005b7c40	R5	excluded/game		no xref	covered mid-instruction by 0x005b7c40	leave	it is excluded; the other body's decode overlaps it
+inside	0x005bae37	0x005badf0	R5	excluded/game		no xref	covered mid-instruction by 0x005badf0	leave	it is excluded; the other body's decode overlaps it
+inside	0x005bb269	0x005bb260	R5	excluded/game		no xref	covered mid-instruction by 0x005bb260	leave	it is excluded; the other body's decode overlaps it
+inside	0x005bc225	0x005bc224	R5	excluded/game		no xref	covered mid-instruction by 0x005bc224	leave	it is excluded; the other body's decode overlaps it
 inside	0x005c0000	0x005bff30	R5	excluded/game		dptr=3	covered mid-instruction by 0x005bff30	leave	it is excluded; the other body's decode overlaps it
 inside	0x005c0020	0x005c001c	R5	deferred/game	FUN_005c0020	call=4	covered mid-instruction by 0x005c001c	leave	0x005c001c is excluded; the other body's decode overlaps it
-inside	0x005c2959	0x005c2940	R5	excluded/game		call=1	covered mid-instruction by 0x005c2940	leave	it is excluded; the other body's decode overlaps it
-inside	0x005c29ce	0x005c29c0	R5	excluded/game		call=1	covered mid-instruction by 0x005c29c0	leave	it is excluded; the other body's decode overlaps it
-inside	0x005c2a6d	0x005c2a20	R5	excluded/game		call=1	covered mid-instruction by 0x005c2a20	leave	it is excluded; the other body's decode overlaps it
-inside	0x005c6f19	0x005c6ea0	R5	excluded/compiler		call=1	covered mid-instruction by 0x005c6ea0	leave	it is excluded; the other body's decode overlaps it
-inside	0x005cd597	0x005cd50e	R5	excluded/game		call=1	covered mid-instruction by 0x005cd50e	leave	it is excluded; the other body's decode overlaps it
-inside	0x005ce0f7	0x005ce0c0	R5	excluded/game		call=1	covered mid-instruction by 0x005ce0c0	leave	it is excluded; the other body's decode overlaps it
-inside	0x005ce3eb	0x005ce320	R5	excluded/game		call=1	covered mid-instruction by 0x005ce320	leave	it is excluded; the other body's decode overlaps it
-inside	0x005ce3fe	0x005ce320	R5	excluded/game		call=1	covered mid-instruction by 0x005ce320	leave	it is excluded; the other body's decode overlaps it
-inside	0x005cf097	0x005cf020	R5	excluded/game		call=1	covered mid-instruction by 0x005cf020	leave	it is excluded; the other body's decode overlaps it
+inside	0x005c2959	0x005c2940	R5	excluded/game		no xref	covered mid-instruction by 0x005c2940	leave	it is excluded; the other body's decode overlaps it
+inside	0x005c29ce	0x005c29c0	R5	excluded/game		no xref	covered mid-instruction by 0x005c29c0	leave	it is excluded; the other body's decode overlaps it
+inside	0x005c2a6d	0x005c2a20	R5	excluded/game		no xref	covered mid-instruction by 0x005c2a20	leave	it is excluded; the other body's decode overlaps it
+inside	0x005c6f19	0x005c6ea0	R5	excluded/compiler		no xref	covered mid-instruction by 0x005c6ea0	leave	it is excluded; the other body's decode overlaps it
+inside	0x005cd597	0x005cd4d0	R5	excluded/game		no xref	covered mid-instruction by 0x005cd4d0	leave	it is excluded; the other body's decode overlaps it
+inside	0x005ce0f7	0x005ce0c0	R5	excluded/game		no xref	covered mid-instruction by 0x005ce0c0	leave	it is excluded; the other body's decode overlaps it
+inside	0x005ce3eb	0x005ce320	R5	excluded/game		no xref	covered mid-instruction by 0x005ce320	leave	it is excluded; the other body's decode overlaps it
+inside	0x005ce3fe	0x005ce320	R5	excluded/game		no xref	covered mid-instruction by 0x005ce320	leave	it is excluded; the other body's decode overlaps it
+inside	0x005cf097	0x005cf020	R5	excluded/game		no xref	covered mid-instruction by 0x005cf020	leave	it is excluded; the other body's decode overlaps it
 inside	0x005d2972	0x005d2960	R5	excluded/game		dptr=1	covered mid-instruction by 0x005d2960	leave	it is excluded; the other body's decode overlaps it
-inside	0x005d2ad9	0x005d2ac0	R5	excluded/game		call=1	covered mid-instruction by 0x005d2ac0	leave	it is excluded; the other body's decode overlaps it
-inside	0x005d5f3f	0x005d5db0	R5	excluded/game		call=1	covered mid-instruction by 0x005d5db0	leave	it is excluded; the other body's decode overlaps it
-inside	0x005d6c77	0x005d6c10	R5	excluded/game		call=1	covered mid-instruction by 0x005d6c10	leave	it is excluded; the other body's decode overlaps it
-added	0x004302e7		R1	todo/game		tail=3	live jumpers 0x0042ff39,0x0043021c; live ledger edges 0x0042ff39,0x0043021c; aligned16 False	leave	kept: reached from 2 live functions (live jumpers 0x0042ff39,0x0043021c)
-added	0x00430329		R1	todo/game		tail=11	live jumpers 0x0042ff39,0x0043021c,0x004302e7; live ledger edges 0x0042ff39,0x0043021c,0x004302e7; aligned16 False	leave	kept: reached from 3 live functions (live jumpers 0x0042ff39,0x0043021c,0x004302e7)
-added	0x00430335		R1	todo/game		tail=1	live jumpers 0x0042ff39,0x00430329; live ledger edges 0x0042ff39,0x00430329; aligned16 False	leave	kept: reached from 2 live functions (live jumpers 0x0042ff39,0x00430329)
+inside	0x005d2ad9	0x005d2ac0	R5	excluded/game		no xref	covered mid-instruction by 0x005d2ac0	leave	it is excluded; the other body's decode overlaps it
+inside	0x005d5f3f	0x005d5db0	R5	excluded/game		no xref	covered mid-instruction by 0x005d5db0	leave	it is excluded; the other body's decode overlaps it
+inside	0x005d6c77	0x005d6c10	R5	excluded/game		no xref	covered mid-instruction by 0x005d6c10	leave	it is excluded; the other body's decode overlaps it
+added	0x004302e7		R1	todo/game		tail=3,src=1	live jumpers 0x0042ff39; live ledger edges 0x0042ff39; aligned16 False	data 0x0042ff39	undo: an added start reached from fewer than two live functions and not a Ghidra function; it goes back into 0x0042ff39 (live jumpers 0x0042ff39; live ledger edges 0x0042ff39; aligned16 False)
+added	0x00430329		R1	todo/game		tail=11,src=1	live jumpers 0x0042ff39,0x004302e7; live ledger edges 0x0042ff39,0x004302e7; aligned16 False	leave	kept: reached from 2 live functions (live jumpers 0x0042ff39,0x004302e7)
+added	0x00430335		R1	accepted/game		tail=1,src=1	live jumpers 0x0042ff39,0x00430329; live ledger edges 0x0042ff39,0x00430329; aligned16 False	leave	kept: reached from 2 live functions (live jumpers 0x0042ff39,0x00430329)
 added	0x0044e08d		R2	todo/game		tail=2	live jumpers 0x0044d5e0,0x0044d6b5; live ledger edges 0x0044d5e0,0x0044d6b5; aligned16 False	leave	kept: reached from 2 live functions (live jumpers 0x0044d5e0,0x0044d6b5)
 added	0x00482570		R2	todo/game	FUN_00482570	tail=1	live jumpers 0x00481bc0; live ledger edges 0x00481bc0; aligned16 True	leave	kept: Ghidra has a function here (FUN_00482570)
 added	0x004be5c0		R2	todo/game	FUN_004be5c0	tail=2	live jumpers 0x004bcfc0; live ledger edges 0x004bcfc0; aligned16 True	leave	kept: Ghidra has a function here (FUN_004be5c0)
@@ -715,7 +708,7 @@ added	0x00509c20		R2	todo/game	FUN_00509c20	tail=1	live jumpers 0x00506ad0; live
 added	0x00511d2a		R3	todo/game		tail=2	live jumpers 0x00511810,0x005118b5; live ledger edges 0x00511810,0x005118b5; aligned16 False	leave	kept: reached from 2 live functions (live jumpers 0x00511810,0x005118b5)
 added	0x00511d33		R3	todo/game		tail=5	live jumpers 0x00511810,0x005118b5; live ledger edges 0x00511810,0x005118b5,0x00511d2a; aligned16 False	leave	kept: reached from 3 live functions (live jumpers 0x00511810,0x005118b5)
 added	0x00511d75		R3	todo/game		tail=4	live jumpers 0x00511810,0x005118b5,0x00511d33; live ledger edges 0x00511810,0x005118b5,0x00511d33; aligned16 False	leave	kept: reached from 3 live functions (live jumpers 0x00511810,0x005118b5,0x00511d33)
-added	0x0051245c		R3	todo/game		tail=1	live jumpers 0x0051248c; live ledger edges 0x0051243c,0x0051248c; aligned16 False	leave	kept: reached from 2 live functions (live jumpers 0x0051248c)
+added	0x0051245c		R3	todo/game		tail=1,src=1	live jumpers 0x0051248c; live ledger edges 0x0051243c,0x0051248c; aligned16 False	leave	kept: reached from 2 live functions (live jumpers 0x0051248c)
 added	0x00512721		R3	todo/game		tail=1,jtab=1	live jumpers 0x00512311; live ledger edges 0x00512311,0x00512742; aligned16 False	leave	kept: reached from 2 live functions (live jumpers 0x00512311)
 added	0x00512735		R3	todo/game		tail=1	live jumpers 0x00512742; live ledger edges 0x00512721,0x00512742; aligned16 False	leave	kept: reached from 2 live functions (live jumpers 0x00512742)
 added	0x005440b1		R3	todo/game		tail=1	live jumpers 0x00544144; live ledger edges 0x0054402f,0x00544144; aligned16 False	leave	kept: reached from 2 live functions (live jumpers 0x00544144)
@@ -723,24 +716,23 @@ added	0x00544233		R3	todo/game		tail=1	live jumpers 0x005440b1,0x00544144; live 
 added	0x00544514		R3	todo/game		tail=1	live jumpers 0x00544553; live ledger edges 0x0054450f,0x00544553; aligned16 False	leave	kept: reached from 2 live functions (live jumpers 0x00544553)
 added	0x005445dd		R3	todo/game		tail=1	live jumpers 0x00544645; live ledger edges 0x005445d8,0x00544645; aligned16 False	leave	kept: reached from 2 live functions (live jumpers 0x00544645)
 added	0x00544d1d		R3	todo/game		tail=1	live jumpers 0x00544e7b; live ledger edges 0x00544cdb,0x00544e7b; aligned16 False	leave	kept: reached from 2 live functions (live jumpers 0x00544e7b)
-added	0x00544e7b		R3	todo/game		tail=1	live jumpers 0x00544d1d; live ledger edges 0x00544d1d,0x00544e45; aligned16 False	leave	kept: reached from 2 live functions (live jumpers 0x00544d1d)
+added	0x00544e7b		R3	todo/game		tail=1	live jumpers 0x00544d1d; live ledger edges 0x00544d1d; aligned16 False	data 0x00544d1d	undo: an added start reached from fewer than two live functions and not a Ghidra function; it goes back into 0x00544d1d (live jumpers 0x00544d1d; live ledger edges 0x00544d1d; aligned16 False)
 added	0x005a9e80		R5	todo/game	FUN_005a9e80	tail=2	live jumpers 0x004d6b60; live ledger edges 0x004d6b60; aligned16 True	leave	kept: Ghidra has a function here (FUN_005a9e80)
-added	0x005b45e0		R5	todo/game	FUN_005b45e0	tail=1	live jumpers 0x005b45c0; live ledger edges 0x005b45c0; aligned16 True	leave	kept: Ghidra has a function here (FUN_005b45e0)
-added	0x005b4f70		R5	todo/game	FUN_005b4f70	tail=1	live jumpers 0x005b4f50; live ledger edges 0x005b4f50; aligned16 True	leave	kept: Ghidra has a function here (FUN_005b4f70)
-added	0x005b4fb0		R5	todo/game	FUN_005b4fb0	tail=1	live jumpers 0x005b4f90; live ledger edges 0x005b4f90; aligned16 True	leave	kept: Ghidra has a function here (FUN_005b4fb0)
-added	0x005b4ff0		R5	todo/game	FUN_005b4ff0	tail=1	live jumpers 0x005b4fd0; live ledger edges 0x005b4fd0; aligned16 True	leave	kept: Ghidra has a function here (FUN_005b4ff0)
-added	0x005b52e0		R5	todo/game	FUN_005b52e0	tail=1	live jumpers 0x005b52c0; live ledger edges 0x005b52c0; aligned16 True	leave	kept: Ghidra has a function here (FUN_005b52e0)
-added	0x005b5360		R5	todo/game	FUN_005b5360	tail=1	live jumpers 0x005b5340; live ledger edges 0x005b5340; aligned16 True	leave	kept: Ghidra has a function here (FUN_005b5360)
-added	0x005b53a0		R5	todo/game	FUN_005b53a0	tail=1	live jumpers 0x005b5380; live ledger edges 0x005b5380; aligned16 True	leave	kept: Ghidra has a function here (FUN_005b53a0)
-added	0x005b53e0		R5	todo/game	FUN_005b53e0	tail=1	live jumpers 0x005b53c0; live ledger edges 0x005b53c0; aligned16 True	leave	kept: Ghidra has a function here (FUN_005b53e0)
-added	0x005b5420		R5	todo/game	FUN_005b5420	tail=1	live jumpers 0x005b5400; live ledger edges 0x005b5400; aligned16 True	leave	kept: Ghidra has a function here (FUN_005b5420)
-added	0x005b54e0		R5	todo/game	FUN_005b54e0	tail=1	live jumpers 0x005b54c0; live ledger edges 0x005b54c0; aligned16 True	leave	kept: Ghidra has a function here (FUN_005b54e0)
-added	0x005b5520		R5	todo/game	FUN_005b5520	tail=1	live jumpers 0x005b5500; live ledger edges 0x005b5500; aligned16 True	leave	kept: Ghidra has a function here (FUN_005b5520)
-added	0x005b55e0		R5	todo/game	FUN_005b55e0	tail=1	live jumpers 0x005b55c0; live ledger edges 0x005b55c0; aligned16 True	leave	kept: Ghidra has a function here (FUN_005b55e0)
+added	0x005b45e0		R5	todo/game	FUN_005b45e0	tail=1,src=1	live jumpers 0x005b45c0; live ledger edges 0x005b45c0; aligned16 True	leave	kept: Ghidra has a function here (FUN_005b45e0)
+added	0x005b4f70		R5	todo/game	FUN_005b4f70	tail=1,src=1	live jumpers 0x005b4f50; live ledger edges 0x005b4f50; aligned16 True	leave	kept: Ghidra has a function here (FUN_005b4f70)
+added	0x005b4fb0		R5	todo/game	FUN_005b4fb0	tail=1,src=1	live jumpers 0x005b4f90; live ledger edges 0x005b4f90; aligned16 True	leave	kept: Ghidra has a function here (FUN_005b4fb0)
+added	0x005b4ff0		R5	todo/game	FUN_005b4ff0	tail=1,src=1	live jumpers 0x005b4fd0; live ledger edges 0x005b4fd0; aligned16 True	leave	kept: Ghidra has a function here (FUN_005b4ff0)
+added	0x005b52e0		R5	todo/game	FUN_005b52e0	tail=1,src=1	live jumpers 0x005b52c0; live ledger edges 0x005b52c0; aligned16 True	leave	kept: Ghidra has a function here (FUN_005b52e0)
+added	0x005b5360		R5	todo/game	FUN_005b5360	tail=1,src=1	live jumpers 0x005b5340; live ledger edges 0x005b5340; aligned16 True	leave	kept: Ghidra has a function here (FUN_005b5360)
+added	0x005b53a0		R5	todo/game	FUN_005b53a0	tail=1,src=1	live jumpers 0x005b5380; live ledger edges 0x005b5380; aligned16 True	leave	kept: Ghidra has a function here (FUN_005b53a0)
+added	0x005b53e0		R5	todo/game	FUN_005b53e0	tail=1,src=1	live jumpers 0x005b53c0; live ledger edges 0x005b53c0; aligned16 True	leave	kept: Ghidra has a function here (FUN_005b53e0)
+added	0x005b5420		R5	todo/game	FUN_005b5420	tail=1,src=1	live jumpers 0x005b5400; live ledger edges 0x005b5400; aligned16 True	leave	kept: Ghidra has a function here (FUN_005b5420)
+added	0x005b54e0		R5	todo/game	FUN_005b54e0	tail=1,src=1	live jumpers 0x005b54c0; live ledger edges 0x005b54c0; aligned16 True	leave	kept: Ghidra has a function here (FUN_005b54e0)
+added	0x005b5520		R5	todo/game	FUN_005b5520	tail=1,src=1	live jumpers 0x005b5500; live ledger edges 0x005b5500; aligned16 True	leave	kept: Ghidra has a function here (FUN_005b5520)
+added	0x005b55e0		R5	todo/game	FUN_005b55e0	tail=1,src=1	live jumpers 0x005b55c0; live ledger edges 0x005b55c0; aligned16 True	leave	kept: Ghidra has a function here (FUN_005b55e0)
 added	0x005b9a40		R5	todo/game	FUN_005b9a40	tail=1	live jumpers 0x005b96c0; live ledger edges 0x005b96c0; aligned16 True	leave	kept: Ghidra has a function here (FUN_005b9a40)
-added	0x005c2a00		R5	todo/game	FUN_005c2a00	tail=1	live jumpers 0x005c29e0; live ledger edges 0x005c29e0; aligned16 True	leave	kept: Ghidra has a function here (FUN_005c2a00)
+added	0x005c2a00		R5	todo/game	FUN_005c2a00	tail=1,src=1	live jumpers 0x005c29e0; live ledger edges 0x005c29e0; aligned16 True	leave	kept: Ghidra has a function here (FUN_005c2a00)
 added	0x005cd090		R5	todo/game	FUN_005cd090	tail=1	live jumpers 0x005bb250; live ledger edges 0x005bb250; aligned16 True	leave	kept: Ghidra has a function here (FUN_005cd090)
-added	0x005cd4ba		R5	todo/game		tail=1	live jumpers 0x005cd420,0x005cd46c; live ledger edges 0x005cd420,0x005cd46c; aligned16 False	leave	kept: reached from 2 live functions (live jumpers 0x005cd420,0x005cd46c)
 added	0x005cff00		R5	todo/game	FUN_005cff00	tail=1	live jumpers 0x005c0150; live ledger edges 0x005c0150; aligned16 True	leave	kept: Ghidra has a function here (FUN_005cff00)
 added	0x005d2d73		R5	todo/game		tail=1	live jumpers 0x005d2da6; live ledger edges 0x005d2af0,0x005d2da6; aligned16 False	leave	kept: reached from 2 live functions (live jumpers 0x005d2da6)
 added	0x005d3190		R5	todo/game	FUN_005d3190	tail=1	live jumpers 0x005c1230; live ledger edges 0x005c1230; aligned16 True	leave	kept: Ghidra has a function here (FUN_005d3190)
@@ -748,6 +740,7 @@ scan-only	0x00425932	0x004257c9	R1			tail=1	instruction boundary inside 0x004257
 scan-only	0x0042593b	0x004257c9	R1			tail=2	instruction boundary inside 0x004257c9; jumped from 0x004257c9; no ledger edge	leave	internal label of 0x004257c9: jumped only from it and inside its own run
 scan-only	0x00426a62	0x00426947	R1			tail=5	instruction boundary inside 0x00426947; jumped from 0x00426947; no ledger edge	leave	internal label of 0x00426947: jumped only from it and inside its own run
 scan-only	0x0042f056	0x0042efee	R1			tail=2	instruction boundary inside 0x0042efee; jumped from 0x0042efee; no ledger edge	leave	internal label of 0x0042efee: jumped only from it and inside its own run
+scan-only	0x0043021c		R1	excluded/data		dptr=1	outside every ledger body; ledger row kind data; no ledger jump; no ledger edge	leave	code outside every ledger body with no ledger jump or edge (dptr=1); unreferenced by GP4's analysed code
 scan-only	0x00433c4a	0x00433709	R1			tail=24	instruction boundary inside 0x00433709; jumped from 0x00433709; no ledger edge	leave	internal label of 0x00433709: jumped only from it and inside its own run
 scan-only	0x00434e1c	0x00434d98	R1			tail=4	instruction boundary inside 0x00434d98; jumped from 0x00434d98; no ledger edge	leave	internal label of 0x00434d98: jumped only from it and inside its own run
 scan-only	0x0043a294	0x0043a148	R1			tail=8	instruction boundary inside 0x0043a148; jumped from 0x0043a148; no ledger edge	leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
@@ -1033,8 +1026,9 @@ scan-only	0x00535041	0x00534ffe	R3	excluded/data		dptr=2	mid-instruction inside 
 scan-only	0x0053505f	0x00534ffe	R3			tail=1	instruction boundary inside 0x00534ffe; jumped from 0x00534ffe; no ledger edge	leave	internal label of 0x00534ffe: jumped only from it and inside its own run
 scan-only	0x005350c7	0x00534ffe	R3			tail=1	instruction boundary inside 0x00534ffe; jumped from 0x00534ffe; no ledger edge	leave	internal label of 0x00534ffe: jumped only from it, beyond its run but neither a Ghidra function nor 16-byte aligned
 scan-only	0x0053545f	0x0053541d	R3			tail=1	instruction boundary inside 0x0053541d; jumped from 0x0053541d,0x00535443,0x00535449; no ledger edge	leave	internal label of 0x0053541d: jumped only from it and inside its own run
+scan-only	0x00535541	0x00535538	R3	excluded/data		dptr=1	instruction boundary inside 0x00535538; ledger row kind data; no ledger jump; no ledger edge	leave	internal label of 0x00535538: jumped only from it and inside its own run
 scan-only	0x00535649	0x00535538	R3	excluded/data		dptr=1	mid-instruction inside 0x00535538; ledger row kind data; no ledger jump; no ledger edge	leave	not an instruction boundary of 0x00535538's decoded body; the xref (dptr=1) is a data value
-scan-only	0x005356b1	0x00535538	R3	excluded/data		tail=2	instruction boundary inside 0x00535538; ledger row kind data; jumped from 0x00535538,0x00535541,0x00535650; ledger edges from 0x00535649,0x00535650	leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
+scan-only	0x005356b1	0x00535538	R3	excluded/data		tail=2	instruction boundary inside 0x00535538; ledger row kind data; jumped from 0x00535538,0x00535650; ledger edges from 0x00535649,0x00535650	leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x0053641a	0x00536096	R3			tail=1	instruction boundary inside 0x00536096; jumped from 0x00536096; no ledger edge	leave	internal label of 0x00536096: jumped only from it and inside its own run
 scan-only	0x00536469	0x0053644d	R3			tail=1	instruction boundary inside 0x0053644d; jumped from 0x0053644d; no ledger edge	leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x00536881	0x00536823	R3			tail=1	instruction boundary inside 0x00536823; jumped from 0x00536823; no ledger edge	leave	internal label of 0x00536823: jumped only from it and inside its own run
@@ -1247,6 +1241,7 @@ scan-only	0x0054444b	0x00544446	R3			tail=1	instruction boundary inside 0x005444
 scan-only	0x00544547	0x00544514	R3	excluded/data		dptr=1	mid-instruction inside 0x00544514; ledger row kind data; no ledger jump; no ledger edge	leave	not an instruction boundary of 0x00544514's decoded body; the xref (dptr=1) is a data value
 scan-only	0x0054494e	0x00544911	R3	excluded/data		dptr=1	instruction boundary inside 0x00544911; ledger row kind data; no ledger jump; no ledger edge	leave	internal label of 0x00544911: jumped only from it and inside its own run
 scan-only	0x0054498d	0x00544911	R3			tail=1	instruction boundary inside 0x00544911; jumped from 0x00544911; no ledger edge	leave	internal label of 0x00544911: jumped only from it and inside its own run
+scan-only	0x00544e45	0x00544d1d	R3	excluded/data		dptr=3	instruction boundary inside 0x00544d1d; ledger row kind data; no ledger jump; no ledger edge	leave	internal label of 0x00544d1d: jumped only from it and inside its own run
 scan-only	0x00544ea7	0x00544cdb	R3			tail=2	instruction boundary inside 0x00544cdb; jumped from 0x00544cdb; no ledger edge	leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x00544fdd	0x00544fa6	R3			tail=1	instruction boundary inside 0x00544fa6; jumped from 0x00544fa6; no ledger edge	leave	internal label of 0x00544fa6: jumped only from it and inside its own run
 scan-only	0x00545055	0x00544fa6	R3	excluded/data		dptr=1	mid-instruction inside 0x00544fa6; ledger row kind data; no ledger jump; no ledger edge	leave	not an instruction boundary of 0x00544fa6's decoded body; the xref (dptr=1) is a data value
@@ -1476,6 +1471,8 @@ scan-only	0x005b9a19	0x005b9740	R5			tail=1	instruction boundary inside 0x005b97
 scan-only	0x005bae1f	0x005badf0	R5	excluded/data		tail=1	instruction boundary inside 0x005badf0; ledger row kind data; jumped from 0x005badf0,0x005bae37; ledger edges from 0x005bae37	leave	internal label of 0x005badf0: jumped only from it and inside its own run
 scan-only	0x005bb331	0x005bb260	R5	excluded/data		tail=1	instruction boundary inside 0x005bb260; ledger row kind data; jumped from 0x005bb260,0x005bb269; ledger edges from 0x005bb269	leave	internal label of 0x005bb260: jumped only from it and inside its own run
 scan-only	0x005bb333	0x005bb260	R5	excluded/data		tail=1	instruction boundary inside 0x005bb260; ledger row kind data; jumped from 0x005bb260,0x005bb269; ledger edges from 0x005bb269,0x005bb331	leave	internal label of 0x005bb260: jumped only from it and inside its own run
+scan-only	0x005bd7dd	0x005bd760	R5	excluded/data		no xref	instruction boundary inside 0x005bd760; ledger row kind data; no ledger jump; ledger edges from 0x005d60a1		
+scan-only	0x005bdb1c	0x005bd9c0	R5	excluded/data		no xref	instruction boundary inside 0x005bd9c0; ledger row kind data; no ledger jump; ledger edges from 0x005d08e1	leave	internal label of 0x005bd9c0: jumped only from it and inside its own run
 scan-only	0x005bffa4	0x005bff30	R5	excluded/data		dptr=1	instruction boundary inside 0x005bff30; ledger row kind data; no ledger jump; no ledger edge	leave	internal label of 0x005bff30: jumped only from it and inside its own run
 scan-only	0x005bffa6	0x005bff30	R5	excluded/data		dptr=1	instruction boundary inside 0x005bff30; ledger row kind data; no ledger jump; no ledger edge	leave	internal label of 0x005bff30: jumped only from it and inside its own run
 scan-only	0x005c0004	0x005bff30	R5			tail=4	instruction boundary inside 0x005bff30; jumped from 0x005bff30; no ledger edge	leave	internal label of 0x005bff30: jumped only from it and inside its own run
@@ -1502,6 +1499,10 @@ scan-only	0x005cd0c2	0x005cd090	R5			jtab=2	instruction boundary inside 0x005cd0
 scan-only	0x005cd0d3	0x005cd090	R5			jtab=1	instruction boundary inside 0x005cd090; no ledger jump; no ledger edge	leave	jump-table case of 0x005cd090 (case bodies belong to the switch's function)
 scan-only	0x005cd0e7	0x005cd090	R5			jtab=1	instruction boundary inside 0x005cd090; no ledger jump; no ledger edge	leave	jump-table case of 0x005cd090 (case bodies belong to the switch's function)
 scan-only	0x005cd0f8	0x005cd090	R5			jtab=1	instruction boundary inside 0x005cd090; no ledger jump; no ledger edge	leave	jump-table case of 0x005cd090 (case bodies belong to the switch's function)
+scan-only	0x005cd46c	0x005cd420	R5	excluded/data		no xref	instruction boundary inside 0x005cd420; ledger row kind data; no ledger jump; ledger edges from 0x005d7d03		
+scan-only	0x005cd4ba	0x005cd420	R5	excluded/data		tail=1	instruction boundary inside 0x005cd420; ledger row kind data; jumped from 0x005cd420; ledger edges from 0x005cd46c		
+scan-only	0x005cd4be	0x005cd420	R5	excluded/data		no xref	instruction boundary inside 0x005cd420; ledger row kind data; no ledger jump; ledger edges from 0x005cd4ba,0x005d68d4		
+scan-only	0x005cd50e	0x005cd4d0	R5	excluded/data		no xref	instruction boundary inside 0x005cd4d0; ledger row kind data; no ledger jump; ledger edges from 0x005bdfe1		
 scan-only	0x005cd647	0x005cd4d0	R5			tail=1	instruction boundary inside 0x005cd4d0; jumped from 0x005cd4d0; no ledger edge	leave	internal label of 0x005cd4d0: jumped only from it, beyond its run but neither a Ghidra function nor 16-byte aligned
 scan-only	0x005ce3e1	0x005ce320	R5	excluded/data		tail=1	instruction boundary inside 0x005ce320; ledger row kind data; jumped from 0x005ce320,0x005ce3fe; ledger edges from 0x005ce3fe	leave	internal label of 0x005ce320: jumped only from it and inside its own run
 scan-only	0x005cffa5	0x005cff00	R5			dptr=1	mid-instruction inside 0x005cff00; no ledger jump; no ledger edge	leave	not an instruction boundary of 0x005cff00's decoded body; the xref (dptr=1) is a data value
@@ -2265,7 +2266,6 @@ ledger-only	0x00510722		R3	accepted/game			kind game; no ledger jump; no ledger 
 ledger-only	0x00510c25		R3	accepted/game			kind game; no ledger jump; no ledger edge	leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x00510d71		R3	accepted/game			kind game; no ledger jump; no ledger edge	leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x00510d7f		R3	accepted/game			kind game; no ledger jump; no ledger edge	leave	verified reconstruction; reached only through computed calls, tables or fall-through
-ledger-only	0x00512742		R3	deferred/game			kind game; no ledger jump; ledger edges from 0x00512735	leave	kept as a computed-call target: no static xref in any source (no ledger jump; ledger edges from 0x00512735)
 ledger-only	0x005142d7		R3	accepted/game			kind game; no ledger jump; no ledger edge	leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x005144c6		R3	accepted/game			kind game; no ledger jump; no ledger edge	leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x0051503c		R3	accepted/game			kind game; no ledger jump; no ledger edge	leave	verified reconstruction; reached only through computed calls, tables or fall-through
@@ -2668,7 +2668,6 @@ ledger-only	0x00546838		R3	excluded/game			kind game; no ledger jump; no ledger 
 ledger-only	0x0054689c		R3	excluded/game			kind game; no ledger jump; no ledger edge	leave	already excluded (game)
 ledger-only	0x00546ad4		R3	excluded/game			kind game; no ledger jump; no ledger edge	leave	already excluded (game)
 ledger-only	0x00546b76		R3	todo/game			kind game; no ledger jump; no ledger edge	leave	kept as a computed-call target: no static xref in any source (no ledger jump; no ledger edge)
-ledger-only	0x00546df9		R3	accepted/game			kind game; no ledger jump; ledger edges from 0x00546b76,0x00546bed	leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x00547b2e		R3	todo/game			kind game; no ledger jump; no ledger edge	leave	kept as a computed-call target: no static xref in any source (no ledger jump; no ledger edge)
 ledger-only	0x00547c14		R3	todo/game			kind game; no ledger jump; no ledger edge	leave	kept as a computed-call target: no static xref in any source (no ledger jump; no ledger edge)
 ledger-only	0x00547da2		R3	todo/game			kind game; no ledger jump; no ledger edge	leave	kept as a computed-call target: no static xref in any source (no ledger jump; no ledger edge)
@@ -2770,7 +2769,6 @@ ledger-only	0x0054de7c		R3	accepted/game			kind game; no ledger jump; no ledger 
 ledger-only	0x0054de9c		R3	accepted/game			kind game; no ledger jump; no ledger edge	leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x0054debf		R3	accepted/game			kind game; no ledger jump; no ledger edge	leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x0054dec7		R3	accepted/game			kind game; no ledger jump; no ledger edge	leave	verified reconstruction; reached only through computed calls, tables or fall-through
-ledger-only	0x0054e011		R3	deferred/game			kind game; jumped from 0x0054defe; ledger edges from 0x0054defe,0x0054e004	leave	kept as a computed-call target: no static xref in any source (jumped from 0x0054defe; ledger edges from 0x0054defe,0x0054e004)
 ledger-only	0x0054e159		R3	excluded/game			kind game; no ledger jump; no ledger edge	leave	already excluded (game)
 ledger-only	0x0054e1f2		R3	accepted/game			kind game; no ledger jump; no ledger edge	leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x0054e20f		R3	accepted/game			kind game; no ledger jump; no ledger edge	leave	verified reconstruction; reached only through computed calls, tables or fall-through

@@ -87,6 +87,17 @@ inline uint32_t div64(uint64_t dividend, uint32_t divisor, uint32_t* remainder) 
 }
 }  // namespace gp4
 
+// ---------------------------------------------------------------- SEH chain head
+// The MSVC SEH prologue (push -1; push handler; mov eax, fs:[0]; push eax; mov fs:[0], esp)
+// leaves the previous chain head in a register some callers read after the call; the build
+// has no SEH frames (/EHs-c-). gp4::seh_head() is that value (one 'mov r32, fs:[0]'): read it
+// at entry and return it / write it to the register the original leaves it in.
+extern "C" unsigned long __cdecl __readfsdword(unsigned long offset);
+#pragma intrinsic(__readfsdword)
+namespace gp4 {
+inline uint32_t seh_head() { return static_cast<uint32_t>(__readfsdword(0)); }
+}  // namespace gp4
+
 // ---------------------------------------------------------------- calling originals
 namespace gp4 {
 template <uintptr_t A, typename R, typename... Args>

@@ -1,7 +1,7 @@
 category	addr	related	ruling	reason
 fallthrough	0x00403ec6	0x00404040	leave	already two functions: 0x00403ec6 falls into 0x00404040 (accepted), a tail call to its original address
 fallthrough	0x004302e7	0x00430329	leave	already two functions: 0x004302e7 falls into 0x00430329 (todo), a tail call to its original address
-fallthrough	0x00430329	0x00430335	leave	already two functions: 0x00430329 falls into 0x00430335 (todo), a tail call to its original address
+fallthrough	0x00430329	0x00430335	leave	already two functions: 0x00430329 falls into 0x00430335 (accepted), a tail call to its original address
 fallthrough	0x00446ae6	0x00446af0	leave	0x00446ae6 is excluded (kind game); not reconstructed
 stale-extent	0x0044ad97		leave	excluded; its stored extent is not used
 fallthrough	0x0044b3fa	0x0044b400	leave	0x0044b3fa is excluded (kind game); not reconstructed
@@ -216,7 +216,6 @@ fallthrough	0x00532af7	0x00532b6a	leave	0x00532af7 is excluded (kind game); not 
 fallthrough	0x00532d67	0x00532d6c	leave	0x00532d67 is excluded (kind game); not reconstructed
 fallthrough	0x00534ff0	0x00534ffe	leave	already two functions: 0x00534ff0 falls into 0x00534ffe (todo), a tail call to its original address
 fallthrough	0x00535239	0x00535246	leave	false start reached only by the fall-through, but 0x00535239 is accepted (verified calling it at its original address); regrouping waits for the readability pass
-fallthrough	0x00535538	0x00535541	leave	already two functions: 0x00535538 falls into 0x00535541 (todo), a tail call to its original address
 fallthrough	0x005368f2	0x00536911	leave	already two functions: 0x005368f2 falls into 0x00536911 (todo), a tail call to its original address
 stale-extent	0x0053ce27		leave	excluded; its stored extent is not used
 fallthrough	0x0053ce27	0x0053ce53	leave	0x0053ce27 is excluded (kind game); not reconstructed
@@ -249,8 +248,7 @@ fallthrough	0x00544514	0x00544553	leave	already two functions: 0x00544514 falls 
 fallthrough	0x005445d8	0x005445dd	leave	already two functions: 0x005445d8 falls into 0x005445dd (todo), a tail call to its original address
 fallthrough	0x005445dd	0x00544645	leave	already two functions: 0x005445dd falls into 0x00544645 (todo), a tail call to its original address
 fallthrough	0x00544cdb	0x00544d1d	leave	already two functions: 0x00544cdb falls into 0x00544d1d (todo), a tail call to its original address
-fallthrough	0x00544d1d	0x00544e45	leave	already two functions: 0x00544d1d falls into 0x00544e45 (todo), a tail call to its original address
-fallthrough	0x00544e45	0x00544e7b	leave	already two functions: 0x00544e45 falls into 0x00544e7b (todo), a tail call to its original address
+fallthrough	0x00544d1d	0x00544e7b	leave	already two functions: 0x00544d1d falls into 0x00544e7b (todo), a tail call to its original address
 fallthrough	0x005451f4	0x00545345	leave	already two functions: 0x005451f4 falls into 0x00545345 (todo), a tail call to its original address
 stale-extent	0x00545f27		leave	excluded; its stored extent is not used
 fallthrough	0x00545f27	0x00545f7d	leave	0x00545f27 is excluded (kind game); not reconstructed
@@ -401,8 +399,6 @@ stale-extent	0x005bb269		leave	excluded; its stored extent is not used
 fallthrough	0x005bb348	0x005bb350	leave	0x005bb348 is excluded (kind game); not reconstructed
 fallthrough	0x005bb367	0x005bb370	leave	0x005bb367 is excluded (kind game); not reconstructed
 fallthrough	0x005bca8a	0x005bca90	leave	0x005bca8a is excluded (kind game); not reconstructed
-fallthrough	0x005bd760	0x005bd7dd	leave	already two functions: 0x005bd760 falls into 0x005bd7dd (todo), a tail call to its original address
-fallthrough	0x005bd9c0	0x005bdb1c	leave	already two functions: 0x005bd9c0 falls into 0x005bdb1c (todo), a tail call to its original address
 fallthrough	0x005c1ba3	0x005c1bad	leave	0x005c1ba3 is excluded (kind game); not reconstructed
 fallthrough	0x005c20a6	0x005c20b0	leave	0x005c20a6 is excluded (kind game); not reconstructed
 stale-extent	0x005c2959		leave	excluded; its stored extent is not used
@@ -418,9 +414,6 @@ fallthrough	0x005cb5aa	0x005cb5b0	leave	0x005cb5aa is excluded (kind game); not 
 fallthrough	0x005cb8ea	0x005cb8f0	leave	0x005cb8ea is excluded (kind game); not reconstructed
 fallthrough	0x005ccc46	0x005ccc50	leave	0x005ccc46 is excluded (kind game); not reconstructed
 fallthrough	0x005cd286	0x005cd290	leave	0x005cd286 is excluded (kind game); not reconstructed
-fallthrough	0x005cd420	0x005cd46c	leave	already two functions: 0x005cd420 falls into 0x005cd46c (todo), a tail call to its original address
-fallthrough	0x005cd4ba	0x005cd4be	leave	already two functions: 0x005cd4ba falls into 0x005cd4be (todo), a tail call to its original address
-fallthrough	0x005cd4d0	0x005cd50e	leave	already two functions: 0x005cd4d0 falls into 0x005cd50e (todo), a tail call to its original address
 fallthrough	0x005cd788	0x005cd790	leave	0x005cd788 is excluded (kind game); not reconstructed
 fallthrough	0x005ce2e8	0x005ce2f0	leave	0x005ce2e8 is excluded (kind game); not reconstructed
 stale-extent	0x005ce3eb		leave	excluded; its stored extent is not used
@@ -697,8 +690,8 @@ inside	0x005d2972		leave	it is excluded; the other body's decode overlaps it
 inside	0x005d2ad9		leave	it is excluded; the other body's decode overlaps it
 inside	0x005d5f3f		leave	it is excluded; the other body's decode overlaps it
 inside	0x005d6c77		leave	it is excluded; the other body's decode overlaps it
-added	0x004302e7		leave	kept: reached from 2 live functions (live jumpers 0x0042ff39,0x0043021c)
-added	0x00430329		leave	kept: reached from 3 live functions (live jumpers 0x0042ff39,0x0043021c,0x004302e7)
+added	0x004302e7		data 0x0042ff39	undo: an added start reached from fewer than two live functions and not a Ghidra function; it goes back into 0x0042ff39 (live jumpers 0x0042ff39; live ledger edges 0x0042ff39; aligned16 False)
+added	0x00430329		leave	kept: reached from 2 live functions (live jumpers 0x0042ff39,0x004302e7)
 added	0x00430335		leave	kept: reached from 2 live functions (live jumpers 0x0042ff39,0x00430329)
 added	0x0044e08d		leave	kept: reached from 2 live functions (live jumpers 0x0044d5e0,0x0044d6b5)
 added	0x00482570		leave	kept: Ghidra has a function here (FUN_00482570)
@@ -723,7 +716,7 @@ added	0x00544233		leave	kept: reached from 2 live functions (live jumpers 0x0054
 added	0x00544514		leave	kept: reached from 2 live functions (live jumpers 0x00544553)
 added	0x005445dd		leave	kept: reached from 2 live functions (live jumpers 0x00544645)
 added	0x00544d1d		leave	kept: reached from 2 live functions (live jumpers 0x00544e7b)
-added	0x00544e7b		leave	kept: reached from 2 live functions (live jumpers 0x00544d1d)
+added	0x00544e7b		data 0x00544d1d	undo: an added start reached from fewer than two live functions and not a Ghidra function; it goes back into 0x00544d1d (live jumpers 0x00544d1d; live ledger edges 0x00544d1d; aligned16 False)
 added	0x005a9e80		leave	kept: Ghidra has a function here (FUN_005a9e80)
 added	0x005b45e0		leave	kept: Ghidra has a function here (FUN_005b45e0)
 added	0x005b4f70		leave	kept: Ghidra has a function here (FUN_005b4f70)
@@ -740,7 +733,6 @@ added	0x005b55e0		leave	kept: Ghidra has a function here (FUN_005b55e0)
 added	0x005b9a40		leave	kept: Ghidra has a function here (FUN_005b9a40)
 added	0x005c2a00		leave	kept: Ghidra has a function here (FUN_005c2a00)
 added	0x005cd090		leave	kept: Ghidra has a function here (FUN_005cd090)
-added	0x005cd4ba		leave	kept: reached from 2 live functions (live jumpers 0x005cd420,0x005cd46c)
 added	0x005cff00		leave	kept: Ghidra has a function here (FUN_005cff00)
 added	0x005d2d73		leave	kept: reached from 2 live functions (live jumpers 0x005d2da6)
 added	0x005d3190		leave	kept: Ghidra has a function here (FUN_005d3190)
@@ -748,6 +740,7 @@ scan-only	0x00425932		leave	internal label of 0x004257c9: jumped only from it an
 scan-only	0x0042593b		leave	internal label of 0x004257c9: jumped only from it and inside its own run
 scan-only	0x00426a62		leave	internal label of 0x00426947: jumped only from it and inside its own run
 scan-only	0x0042f056		leave	internal label of 0x0042efee: jumped only from it and inside its own run
+scan-only	0x0043021c		leave	code outside every ledger body with no ledger jump or edge (dptr=1); unreferenced by GP4's analysed code
 scan-only	0x00433c4a		leave	internal label of 0x00433709: jumped only from it and inside its own run
 scan-only	0x00434e1c		leave	internal label of 0x00434d98: jumped only from it and inside its own run
 scan-only	0x0043a294		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
@@ -1033,6 +1026,7 @@ scan-only	0x00535041		leave	not an instruction boundary of 0x00534ffe's decoded 
 scan-only	0x0053505f		leave	internal label of 0x00534ffe: jumped only from it and inside its own run
 scan-only	0x005350c7		leave	internal label of 0x00534ffe: jumped only from it, beyond its run but neither a Ghidra function nor 16-byte aligned
 scan-only	0x0053545f		leave	internal label of 0x0053541d: jumped only from it and inside its own run
+scan-only	0x00535541		leave	internal label of 0x00535538: jumped only from it and inside its own run
 scan-only	0x00535649		leave	not an instruction boundary of 0x00535538's decoded body; the xref (dptr=1) is a data value
 scan-only	0x005356b1		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x0053641a		leave	internal label of 0x00536096: jumped only from it and inside its own run
@@ -1247,6 +1241,7 @@ scan-only	0x0054444b		leave	internal label of 0x00544446: jumped only from it an
 scan-only	0x00544547		leave	not an instruction boundary of 0x00544514's decoded body; the xref (dptr=1) is a data value
 scan-only	0x0054494e		leave	internal label of 0x00544911: jumped only from it and inside its own run
 scan-only	0x0054498d		leave	internal label of 0x00544911: jumped only from it and inside its own run
+scan-only	0x00544e45		leave	internal label of 0x00544d1d: jumped only from it and inside its own run
 scan-only	0x00544ea7		leave	a lone `ret` shared by its jumpers: a shared epilogue, not a function
 scan-only	0x00544fdd		leave	internal label of 0x00544fa6: jumped only from it and inside its own run
 scan-only	0x00545055		leave	not an instruction boundary of 0x00544fa6's decoded body; the xref (dptr=1) is a data value
@@ -1476,6 +1471,8 @@ scan-only	0x005b9a19		leave	internal label of 0x005b9740: jumped only from it an
 scan-only	0x005bae1f		leave	internal label of 0x005badf0: jumped only from it and inside its own run
 scan-only	0x005bb331		leave	internal label of 0x005bb260: jumped only from it and inside its own run
 scan-only	0x005bb333		leave	internal label of 0x005bb260: jumped only from it and inside its own run
+scan-only	0x005bd7dd		leave	internal label of 0x005bd760: jumped only from it and inside its own run
+scan-only	0x005bdb1c		leave	internal label of 0x005bd9c0: jumped only from it and inside its own run
 scan-only	0x005bffa4		leave	internal label of 0x005bff30: jumped only from it and inside its own run
 scan-only	0x005bffa6		leave	internal label of 0x005bff30: jumped only from it and inside its own run
 scan-only	0x005c0004		leave	internal label of 0x005bff30: jumped only from it and inside its own run
@@ -1502,7 +1499,11 @@ scan-only	0x005cd0c2		leave	jump-table case of 0x005cd090 (case bodies belong to
 scan-only	0x005cd0d3		leave	jump-table case of 0x005cd090 (case bodies belong to the switch's function)
 scan-only	0x005cd0e7		leave	jump-table case of 0x005cd090 (case bodies belong to the switch's function)
 scan-only	0x005cd0f8		leave	jump-table case of 0x005cd090 (case bodies belong to the switch's function)
-scan-only	0x005cd647		leave	internal label of 0x005cd4d0: jumped only from it, beyond its run but neither a Ghidra function nor 16-byte aligned
+scan-only	0x005cd46c		leave	internal label of 0x005cd420: jumped only from it and inside its own run
+scan-only	0x005cd4ba		leave	internal label of 0x005cd420: jumped only from it and inside its own run
+scan-only	0x005cd4be		leave	internal label of 0x005cd420: jumped only from it and inside its own run
+scan-only	0x005cd50e		leave	internal label of 0x005cd4d0: jumped only from it and inside its own run
+scan-only	0x005cd647		leave	internal label of 0x005cd4d0: jumped only from it and inside its own run
 scan-only	0x005ce3e1		leave	internal label of 0x005ce320: jumped only from it and inside its own run
 scan-only	0x005cffa5		leave	not an instruction boundary of 0x005cff00's decoded body; the xref (dptr=1) is a data value
 scan-only	0x005d0000		leave	not an instruction boundary of 0x005cff00's decoded body; the xref (dptr=3,imm=1) is a data value
@@ -2265,7 +2266,6 @@ ledger-only	0x00510722		leave	verified reconstruction; reached only through comp
 ledger-only	0x00510c25		leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x00510d71		leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x00510d7f		leave	verified reconstruction; reached only through computed calls, tables or fall-through
-ledger-only	0x00512742		leave	kept as a computed-call target: no static xref in any source (no ledger jump; ledger edges from 0x00512735)
 ledger-only	0x005142d7		leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x005144c6		leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x0051503c		leave	verified reconstruction; reached only through computed calls, tables or fall-through
@@ -2668,7 +2668,6 @@ ledger-only	0x00546838		leave	already excluded (game)
 ledger-only	0x0054689c		leave	already excluded (game)
 ledger-only	0x00546ad4		leave	already excluded (game)
 ledger-only	0x00546b76		leave	kept as a computed-call target: no static xref in any source (no ledger jump; no ledger edge)
-ledger-only	0x00546df9		leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x00547b2e		leave	kept as a computed-call target: no static xref in any source (no ledger jump; no ledger edge)
 ledger-only	0x00547c14		leave	kept as a computed-call target: no static xref in any source (no ledger jump; no ledger edge)
 ledger-only	0x00547da2		leave	kept as a computed-call target: no static xref in any source (no ledger jump; no ledger edge)
@@ -2770,7 +2769,6 @@ ledger-only	0x0054de7c		leave	verified reconstruction; reached only through comp
 ledger-only	0x0054de9c		leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x0054debf		leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x0054dec7		leave	verified reconstruction; reached only through computed calls, tables or fall-through
-ledger-only	0x0054e011		leave	kept as a computed-call target: no static xref in any source (jumped from 0x0054defe; ledger edges from 0x0054defe,0x0054e004)
 ledger-only	0x0054e159		leave	already excluded (game)
 ledger-only	0x0054e1f2		leave	verified reconstruction; reached only through computed calls, tables or fall-through
 ledger-only	0x0054e20f		leave	verified reconstruction; reached only through computed calls, tables or fall-through

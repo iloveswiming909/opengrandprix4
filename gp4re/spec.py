@@ -26,6 +26,8 @@ Grammar (whitespace-insensitive)::
              | allocfail=<n>   # in about half the cases one of the first n HeapAlloc calls of the case
                # returns 0 (allocfail=1: the first), so null-allocation branches are reachable; off by
                # default (production 1, wave 1 checkpoint)
+             | allocfail=@<k>  # pinpoint: in about half the cases exactly the k-th HeapAlloc of the
+               # case returns 0, every other allocation succeeds (same stream as allocfail=<n>)
              | gfields={addr:type, addr*count/stride:type, ...}   # fixed-address game data, applied
                # after globals= (same field grammar as an inline buffer; addresses in writable data)
 
@@ -94,6 +96,7 @@ class Spec:
     gfields: list = field(default_factory=list)   # [(addr, count, stride, ArgType)] from gfields={...}
     comfail: object = True                        # True, False (comfail=off) or the set of methods that always succeed
     allocfail: int = 0                            # allocfail=<n>: one of the first n HeapAllocs fails in ~half the cases
+    allocfail_at: int = 0                         # allocfail=@<k>: exactly the k-th HeapAlloc fails in ~half the cases
     pop: int = 0                                  # regs: bytes of stack arguments the routine pops (ret N)
     raw: str = ""
     replay: str = ""                              # [capture-replay patch] replay=<session>[+...]
@@ -361,6 +364,10 @@ def parse(text: str) -> Spec:
                 spec.comfail = frozenset(v[4:].split("+"))
             else:
                 raise SpecError("comfail=on|off|off:<Method>[+<Method>...]")
+        elif k == "allocfail" and v.startswith("@"):
+            spec.allocfail_at = int(v[1:], 0)
+            if not 1 <= spec.allocfail_at <= 64:
+                raise SpecError("allocfail=@<k> (exactly the k-th HeapAlloc call fails) needs 1 <= k <= 64")
         elif k == "allocfail":
             spec.allocfail = int(v, 0)
             if not 1 <= spec.allocfail <= 64:

@@ -162,6 +162,16 @@ _INCLUDE = re.compile(r'#\s*include\s*[<"](gp4/[^>"]+)[>"]')
 _WORD = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 
 
+def _waiver_rows(root: Path) -> dict:
+    """specs/coverage_waivers.tsv as {"0x<addr>": [rows]} for dep_fingerprint."""
+    f, out = root / "specs" / "coverage_waivers.tsv", {}
+    for line in (f.read_text(encoding="utf-8").splitlines() if f.exists() else []):
+        cols = line.split("\t")
+        if line.strip() and not line.startswith("#") and cols[0].strip().lower().startswith("0x"):
+            out.setdefault(f"0x{int(cols[0], 16):08x}", []).append(cols)
+    return out
+
+
 def _gate_version(root: Path) -> str:
     h = hashlib.sha1()
     for p in sorted((root / "gp4re").glob("*.py")) + sorted((root / "config").glob("*.toml")) \
@@ -192,6 +202,7 @@ def dep_fingerprint(con, addr: int, src: Path, root: Path = REPO, _cache: dict |
         for name in _PER_ADDR_SPECS:
             f = root / "specs" / name
             c["specs"][name] = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+        c["specs"]["coverage_waivers.tsv"] = _waiver_rows(root)   # per-address rows, like the JSON specs
         c["files"] = {}
     def read(p: Path) -> bytes:
         if p not in c["files"]:
@@ -412,6 +423,12 @@ def check(con, addr: int, dll: Binary, gates: list[dict], source: Path, root: Pa
             if g["gate"] == "emu":
                 g["obligations"] = {"label": ob.get("label", "mode"), "blocks": len(ob.get("blocks", [])),
                                     "branches": len(ob.get("branches", []))}
+    waivers = emu.coverage_waivers(addr)
+    if waivers:
+        for g in gates:
+            if g["gate"] == "emu":
+                g["waivers"] = [f"{w['block_start']:#x} (original faults at {w['faulting_address']:#x}; {w['by']} "
+                                f"{w['date']})" for w in waivers]
     out = _summary(addr, gates)
     if replay_spec:
         out["replay"] = replay_spec
@@ -470,17 +487,24 @@ def regress(addrs: list[int], cases: int | None, jobs: int, maxtasks: int | None
             chunksize: int = 4):
     """Yield (addr, result) for each accepted function: the whole set is built and linked once,
     then the gates run in a process pool. `maxtasks`: replace each worker process after that many
-    functions (multiprocessing's maxtasksperchild), which returns whatever it has accumulated."""
+    functions (multiprocessing's maxtasksperchild), which returns whatever it has accumulated.
+    Each run links into its own build/regress/<pid>-<time>/ (removed when the run completes), so
+    concurrent regress runs (nightly, a lead `regress --changed`) never overwrite each other's DLL."""
     import multiprocessing
+    import os
+    import shutil
+    import time
     from . import liveness
     liveness.ensure()      # once, here: the pool's workers only read analysis/liveness.json
-    b = msvc.build_recon(files=msvc.sources(REPO), out_dir=build_dir() / "regress")
+    run_dir = build_dir() / "regress" / f"{os.getpid()}-{int(time.time())}"
+    b = msvc.build_recon(files=msvc.sources(REPO), out_dir=run_dir)
     if b["status"] != "pass":
         raise RuntimeError(f"whole-set build failed: {b.get('file')}: {b.get('log', '')[-1500:]}")
     with multiprocessing.get_context("spawn").Pool(jobs, initializer=_regress_init,
                                                    initargs=(b["dll"], cases),
                                                    maxtasksperchild=maxtasks) as pool:
         yield from pool.imap_unordered(_regress_one, addrs, chunksize=chunksize)
+    shutil.rmtree(run_dir, ignore_errors=True)   # only on a completed run; a failed one is kept
 
 
 def _summary(addr: int, gates: list[dict]) -> dict:

@@ -86,6 +86,7 @@ class ImportStubs:
         self.floor, self.floor_blocks, self.floor_valloc = HEAP_BASE, {}, VALLOC_BASE
         self.com = ComModel(self)
         self.alloc_fail = 0      # spec allocfail=<n>; set after the oracle's init calls
+        self.alloc_fail_pin = 0  # spec allocfail=@<k>: exactly the k-th HeapAlloc fails
         self.reset()
 
     # ---------------------------------------------------------------- state
@@ -99,6 +100,8 @@ class ImportStubs:
         self.alloc_calls = 0
         self.alloc_fail_at = (alloc_rng.randint(1, self.alloc_fail)
                               if self.alloc_fail and alloc_rng.random() < 0.5 else 0)
+        if getattr(self, "alloc_fail_pin", 0):        # allocfail=@<k>: same stream, fixed call
+            self.alloc_fail_at = self.alloc_fail_pin if alloc_rng.random() < 0.5 else 0
         self.heap_next = self.floor
         self.blocks: dict[int, int] = dict(self.floor_blocks)
         self.log: list[tuple] = []

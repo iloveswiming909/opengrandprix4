@@ -51,6 +51,7 @@ FRSTOR_SLOT = TRAP + 0x0C00          # [capture-replay patch] replay: a captured
 FLAGS_SLOT = TRAP + 0x0A00
 IMPORT_TRAPS = TRAP + 0x1000
 GDT_ADDR, TIB_ADDR = 0x7FFC0000, 0x7FFD0000
+SEH_HEAD = TIB_ADDR + 0x800                      # fs:[0] at entry: see _setup_fs
 REGS_SIZE = 0x110
 CANARY = {r: 0xC0DE0000 | (i << 8) for i, r in enumerate(GPRS)}
 GPR_ID = {"eax": X.UC_X86_REG_EAX, "ebx": X.UC_X86_REG_EBX, "ecx": X.UC_X86_REG_ECX,
@@ -302,8 +303,11 @@ class Machine:
         uc = self.uc
         uc.mem_map(GDT_ADDR, PAGE, UC_PROT_ALL)
         uc.mem_map(TIB_ADDR, PAGE, UC_PROT_ALL)
-        tib = struct.pack("<IIIIIII", 0xFFFFFFFF, STACK_LO + STACK_SIZE, STACK_LO, 0, 0, 0, TIB_ADDR)
+        # fs:[0] (ExceptionList) -> a terminal SEH record {next=-1, handler} inside the TIB page, so an
+        # SEH prologue's saved head is a real pointer (not the -1 sentinel a constant could fake)
+        tib = struct.pack("<IIIIIII", SEH_HEAD, STACK_LO + STACK_SIZE, STACK_LO, 0, 0, 0, TIB_ADDR)
         uc.mem_write(TIB_ADDR, tib)
+        uc.mem_write(SEH_HEAD, struct.pack("<II", 0xFFFFFFFF, TRAP))
         self.regions += [(GDT_ADDR, PAGE), (TIB_ADDR, PAGE)]
 
         def desc(base, limit, access, flags):
@@ -943,6 +947,34 @@ def obligation_entry(addr: int) -> dict:
     return entry
 
 
+WAIVER_COLUMNS = ("function", "block_start", "faulting_address", "reason", "date", "by")
+
+
+def coverage_waivers(addr: int) -> list[dict]:
+    """specs/coverage_waivers.tsv (lead file; owner decision 2026-12-11): target-body blocks reachable
+    only on paths where the ORIGINAL then faults (e.g. a null allocation it dereferences). The lead
+    lists each block with the original's faulting instruction; the coverage gate drops only those
+    blocks of that function and reports the waiver in the verdict. Workers never write it."""
+    path = Path(__file__).resolve().parent.parent / "specs" / "coverage_waivers.tsv"
+    if not path.exists():
+        return []
+    out = []
+    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip() or line.startswith("#"):
+            continue
+        cols = line.split("\t")
+        if tuple(c.strip() for c in cols) == WAIVER_COLUMNS:
+            continue
+        if len(cols) != len(WAIVER_COLUMNS) or not all(c.strip() for c in cols):
+            raise ValueError(f"specs/coverage_waivers.tsv line {n}: needs {len(WAIVER_COLUMNS)} non-empty "
+                             f"tab-separated columns {WAIVER_COLUMNS}")
+        row = dict(zip(WAIVER_COLUMNS, (c.strip() for c in cols)))
+        if int(row["function"], 16) == addr:
+            row["block_start"], row["faulting_address"] = int(row["block_start"], 16), int(row["faulting_address"], 16)
+            out.append(row)
+    return out
+
+
 def _exemption_entry(addr: int) -> dict:
     """Lead-proven dead paths (specs/coverage_exempt.json) plus the mode obligations: both leave the
     coverage threshold; only the exemptions are claimed dead."""
@@ -952,6 +984,9 @@ def _exemption_entry(addr: int) -> dict:
         entry = json.loads(path.read_text()).get(f"{addr:#010x}") or {}
         if entry and not str(entry.get("evidence", "")).strip():
             raise ValueError(f"coverage exemption for {addr:#010x} has no evidence")
+    waived = [f"{w['block_start']:#010x}" for w in coverage_waivers(addr)]
+    if waived:                                       # lead waivers: blocks after which the original faults
+        entry = {**entry, "blocks": list(entry.get("blocks", [])) + waived}
     ob = obligation_entry(addr)
     if ob:
         entry = {**entry, "blocks": list(entry.get("blocks", [])) + list(ob.get("blocks", [])),
@@ -1002,6 +1037,7 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
     if init_problems:
         return {"gate": "emu", "status": "fail", "reason": "initialization failed", "problems": init_problems}
     m.stubs.alloc_fail = spec.allocfail
+    m.stubs.alloc_fail_pin = spec.allocfail_at
     if spec.emu_skip and not original_only:
         # A runtime-only exception still runs the comparison on every case that never reaches
         # the unmodelled API: a mismatch (or hidden input) there fails the function; cases the

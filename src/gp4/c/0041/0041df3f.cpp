@@ -75,4 +75,4 @@ void __cdecl FUN_0041df3f(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0041df3f, FUN_0041df3f, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=grid_00628bc0+loops_0041df3f; seed=1")
+GP4_IMPL(0x0041df3f, FUN_0041df3f, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=grid_00628bc0+loops_0041df3f; seed=1; wall=900")

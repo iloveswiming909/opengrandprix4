@@ -1,0 +1,10 @@
+# Lead-only coverage waivers (owner decision 2026-12-11): target-body blocks reachable only on paths where the ORIGINAL then faults.
+# The coverage gate (gp4re/emu.py coverage_waivers) drops exactly these blocks of these functions and prints each waiver. Workers never edit this file.
+# faulting_address: the original's instruction that faults on that path (evidence: disassembly + work probe with allocfail=@k).
+function	block_start	faulting_address	reason	date	by
+0x005aa160	0x005aa2bb	0x005ac755	null 0x446a40(0x10) VoiceSlotTable: [esi+0x14]=0, then 0x5ac750 reads [ecx=0] (mov esi,[ecx]); probe allocfail=@1 stops at fault@0x005ac755	2026-12-11	lead
+0x005aa160	0x005aa2ec	0x005ab600	null 0x446a40(0x24) param A: edi=0 -> 0x5ab5c0 -> 0x5ab600 writes [ecx+0x14] with ecx=0; probe allocfail=@4 stops at fault@0x005ab600	2026-12-11	lead
+0x005aa160	0x005aa330	0x005ab600	null 0x446a40(0x24) param B: edi=0 -> 0x5ab5e0 -> 0x5ab600 writes [ecx+0x14] with ecx=0; probe allocfail=@5 stops at fault@0x005ab600	2026-12-11	lead
+0x005aa160	0x005aa375	0x005ab600	null 0x446a40(0x24) param C: edi=0 -> 0x5ab5e0 -> 0x5ab600 writes [ecx+0x14] with ecx=0; probe allocfail=@6 stops at fault@0x005ab600	2026-12-11	lead
+0x005aa160	0x005aa3ba	0x005ab600	null 0x446a40(0x24) param D: edi=0 -> 0x5ab5c0 -> 0x5ab600 writes [ecx+0x14] with ecx=0; probe allocfail=@7 stops at fault@0x005ab600	2026-12-11	lead
+0x005aa160	0x005aa3ff	0x005ab600	null 0x446a40(0x24) param E: edi=0 -> 0x5ab5e0 -> 0x5ab600 writes [ecx+0x14] with ecx=0; probe allocfail=@8 stops at fault@0x005ab600	2026-12-11	lead

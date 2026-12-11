@@ -1,27 +1,26 @@
 #include <gp4/gp4.h>
 
-struct Owned_004cad20;
-typedef void(__thiscall* DeletingDtor_004cad20)(Owned_004cad20*, int);
-
 #pragma pack(push, 1)
-struct Owned_004cad20 { DeletingDtor_004cad20* Vtable00; };
 struct Unknown_004cad20 {
     uint32_t Vptr00;
-    Owned_004cad20* Owned04;
+    void** Owned04;  // owned polymorphic object, nullable
 };
 #pragma pack(pop)
 
-// Destructor body of the "F1 Audio Data Receiver" class (vtable 0x005f0d14): stores the vtable
-// pointer, deletes the owned object at +4 through its virtual deleting destructor (vtable slot 0,
-// flag 1) when it is non-null, then runs the base destructor 0x004cab40. (The SEH frame the compiler
-// builds around the call is not reproduced.)
+typedef int32_t(__fastcall* DeleteFn)(void* self, void* edx, int32_t flags);
+
+// Destructor body: stamps the vptr 0x005f0d14, deletes the owned object through its vtable slot 0
+// (flag 1), then runs the base body 0x004cab40 (which keeps eax). eax on exit, read by the caller,
+// is the virtual call's result, or the SEH prologue's saved chain head when there is no owned object.
 // FUNCTION: GP4 0x004cad20
-void __fastcall FUN_004cad20(Unknown_004cad20* self, void* /*edx*/) {
+int32_t __fastcall FUN_004cad20(Unknown_004cad20* self, void* /*edx*/) {
+    int32_t result = static_cast<int32_t>(gp4::seh_head());
     self->Vptr00 = 0x005f0d14;
-    Owned_004cad20* owned = self->Owned04;
-    if (owned != nullptr) {
-        owned->Vtable00[0](owned, 1);
+    if (self->Owned04 != nullptr) {
+        void** vtbl = reinterpret_cast<void**>(*self->Owned04);
+        result = reinterpret_cast<DeleteFn>(vtbl[0])(self->Owned04, nullptr, 1);
     }
     gp4::thiscall_<0x004cab40, void>(self);
+    return result;
 }
-GP4_IMPL(0x004cad20, FUN_004cad20, "thiscall(ptr[0x10]:{4:nptr[0x20]:{0:u32{=0x005f0d14}}}) -> void")
+GP4_IMPL(0x004cad20, FUN_004cad20, "thiscall(ptr[0x10]:{4:nptr[0x20]:{0:u32{=0x005f0d14}}}) -> i32")
