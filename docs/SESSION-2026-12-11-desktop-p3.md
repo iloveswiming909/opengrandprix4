@@ -115,6 +115,30 @@ no verdict, no defer: its lease runs out by itself. g01 and g09 stopped after on
 
 One wrong pass in ten weak ones: 200 random cases miss magnitude-dependent x87 rounding.
 
+## 6. Nightly 12-12 (03:00-08:03; full regress of 6,450 accepts at 4 jobs, 287 min)
+
+First full regress since checkpoint 3's gate changes and checkpoint 5's start-state change (CRT stdio
+init). Verdicts: pass 6,015, pass-pending-runtime 310, fail 125 (12-11 nightly: 5,771 / 305 / 132).
+Non-pass that passed on 12-11 or was new: 4, each re-run alone (the nightly overlapped the waves):
+
+| Function | Alone | Cause | Action |
+|---|---|---|---|
+| 0x005b4480 | pass | 300 s wall under load | none |
+| 0x005be2f0 | fail | a caller now reads edx (liveness changed with the ckpt4 boundary rulings; no callees); source leaves edx unset, original edx = arg2 | requeued priority 1 |
+| 0x005cf320 | fail | same, original edx = 0x005fa62c | requeued priority 1 |
+| 0x004cabf0 | fail | heap words at 0x30000098/0xa0 differ since the CRT stdio init changed the heap's starting state | requeued priority 1 |
+
+3 real breaks out of 6,450; the 125 old failures are the known C6 set. Ghidra re-export and the
+nightly probe (40 functions) ran clean.
+
+## 7. Session totals (19:30-08:10)
+
+66 functions accepted (70 accept events with 4 audit re-accepts): big lane 7 (f), Sonnet wave g 45,
+twins 2, lead and lead sub-agents 12 (checkpoint 4: 4; checkpoint 5 layouts/gate: 7; audit fix 0x005ca570: 1).
+35.22% of game code bytes. Priced: workers 14,810.2K (29 workers), lead 3,996.2K = 60.5K per accept over
+the session (the lead's own share during wave g alone: 9.2K). The sub-agent lines (checkpoint 4 1,337.7K, layouts 5,504.3K, gate 1,660.4K)
+are inside the workers' total.
+
 ## Next checkpoint list (found mid-wave; rules frozen)
 
 - (f02) shape gate: `_chkstk` 0x5dd520 (frames over 4 KB) is compiler-implied; MSVC emits `__chkstk`

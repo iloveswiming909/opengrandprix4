@@ -1,17 +1,17 @@
-# STATE (generated 2026-12-11 23:13 by `tools/state.py`; edit `docs/STATE.in.md`)
+# STATE (generated 2026-12-12 08:08 by `tools/state.py`; edit `docs/STATE.in.md`)
 
-- Ledger: accepted 6,126, accepted-runtime 324, deferred 155, todo 1,932, excluded 4,326; 35.221% of game code bytes.
-- Active goal `race`: todo 931, deferred 92, accepted 3,439.
-- Todo by size: <=48 164, 49-128 333, 129-256 601, 257-512 332, >512 502 (size in bytes: count).
+- Ledger: accepted 6,123, accepted-runtime 324, deferred 156, todo 1,935, excluded 4,326; 35.217% of game code bytes.
+- Active goal `race`: todo 933, deferred 93, accepted 3,437.
+- Todo by size: <=48 167, 49-128 333, 129-256 601, 257-512 332, >512 502 (size in bytes: count).
 - Names 233 (120 confirmed); 0 proposals open.
-- Last regress verdicts: pass 5891, pass-pending-runtime 308, fail 143.
+- Last regress verdicts: pass 6016, pass-pending-runtime 310, fail 129.
 
 ## Now (2026-12-12 night, branch desktop/production-3, PR #69)
 
 Session note `docs/SESSION-2026-12-11-desktop-p3.md`: checkpoints 4-5, big lane (7/10, 223.4K/accept),
 layouts (view stack, Class_005f0e3c, font manager), wave g (45 Sonnet, 57.3K/accept), audit (0x005ca570
-fixed). Rules frozen as g. Next: read the 12-12 nightly (init_calls changed: full set), then the note's
-"Next checkpoint list" at checkpoint 6, then waves.
+fixed). Rules frozen as g. Nightly 12-12 read: 3 real breaks, requeued (0x005be2f0, 0x005cf320, 0x004cabf0).
+Next: the note's "Next checkpoint list" at checkpoint 6, then waves.
 
 ## Open decisions (owner)
 

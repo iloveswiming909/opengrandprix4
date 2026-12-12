@@ -2,8 +2,8 @@
 
 Session note `docs/SESSION-2026-12-11-desktop-p3.md`: checkpoints 4-5, big lane (7/10, 223.4K/accept),
 layouts (view stack, Class_005f0e3c, font manager), wave g (45 Sonnet, 57.3K/accept), audit (0x005ca570
-fixed). Rules frozen as g. Next: read the 12-12 nightly (init_calls changed: full set), then the note's
-"Next checkpoint list" at checkpoint 6, then waves.
+fixed). Rules frozen as g. Nightly 12-12 read: 3 real breaks, requeued (0x005be2f0, 0x005cf320, 0x004cabf0).
+Next: the note's "Next checkpoint list" at checkpoint 6, then waves.
 
 ## Open decisions (owner)
 
