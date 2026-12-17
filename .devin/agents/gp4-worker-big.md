@@ -1,6 +1,6 @@
 ---
 name: gp4-worker-big
-description: Big-lane reconstruction worker for GP4.exe on the Devin session (functions over 512 bytes, one claim per worker; docs/DEVIN-TASKS.md, lane B). Same protocol as gp4-worker. Returns a one-line JSON summary. Prompt line - Follow your gp4-worker protocol. ID=<id> FILTERS=<filters> N=1 COUNT=1 CAP=10
+description: Frontier escalation worker for GP4.exe's big lane on the Devin session (docs/DEVIN-TASKS.md, lane B). Retries one function over 512 bytes that gp4-worker (swe) deferred at its CAP=4, claimed directly by --addr <ADDR> (deferred rows need no lead requeue), N=1 COUNT=1 CAP=10. Same protocol as gp4-worker. Returns a one-line JSON summary. Prompt line - Follow your gp4-worker protocol. ID=<id> FILTERS=<filters> N=1 COUNT=1 CAP=10
 model: opus
 allowed-tools:
   - read

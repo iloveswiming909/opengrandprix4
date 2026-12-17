@@ -19,9 +19,9 @@ failure.
 | Retry functions whose accepted twin is identical modulo addresses | `tools/twin_retry.py` | none | 1,836 game functions have such a twin (README); how many are still to do is shown by the dry run |
 | Functions of 48 bytes or less, with library/compiler triage | handoff | sonnet | Thief3's sonnet head band matched 93-97% at about 20-36K tokens per match; the laptop's 100% at 5.4K per accept |
 | 49 to 400 bytes, C and asm tracks | handoff | sonnet | Thief3 main band 72-81% at about 71-105K |
-| Over 512 bytes (big lane) | Devin session, `docs/DEVIN-TASKS.md` lane B | Devin's big profile | 209-223K priced per accept on Opus (production 2-3); ten Opus workers used up the Claude limit in minutes (production 2) |
+| Over 512 bytes (big lane) | Devin session, `docs/DEVIN-TASKS.md` lane B | `swe` (cap 4) -> frontier retry | 209-223K priced per accept on Opus (production 2-3); ten Opus workers used up the Claude limit in minutes (production 2) |
 | Escalations up to 512 bytes | handoff | opus | one retry worker per function that failed its Sonnet cap |
-| Input layouts, models, gate and tool fixes for deferred functions | Devin session, lane A | Devin lead | layout and gate sub-agents cost 7.2M priced against 2.6M for wave g's 45 accepts (production 3) |
+| Input layouts, models, gate and tool fixes for deferred functions | Devin session, lane A | Fusion (frontier + swe) | layout and gate sub-agents cost 7.2M priced against 2.6M for wave g's 45 accepts (production 3) |
 | Goals, names, audits, regress, export, commit, push | lead | opus | needs write access to `include/`, `specs/`, `prompts/` and git |
 
 The Thief3 figures come from [docs/RESEARCH.md](RESEARCH.md); they are a guide, not a

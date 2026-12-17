@@ -29,6 +29,14 @@ Lead-only commands stay the lead's: `work requeue|exclude|include|name --force|s
 `export`, `regress`, `runtime`, `capture`, `analyze`, `tools/twin_retry.py`, `tools/wave_freeze.py`,
 `tools/state.py`. A need for one of them is a line under "For the lead" in the Devin session note.
 
+## Models (by lane)
+
+- Lane A main session: **Fusion** (frontier lead + SWE sidekick).
+- Lane B main session: plain **`swe`**, not Fusion. Run it as its own session (or switch with `/model`) so
+  its context stays short: it only launches workers and reads one JSON line each.
+- Workers launch as `gp4-worker` / `gp4-worker-big` background subagents, never the built-in
+  `subagent_general`, which inherits the main session's model.
+
 ## Lane A: engineering (worktree, pull requests)
 
 The lead merges Devin's pull requests **only at a checkpoint**: `gp4re/`, `config/`, `include/gp4/`, `specs/`
@@ -55,18 +63,25 @@ size, so they also never compete for a function:
 | Claude waves (lead) | `--max-size 512` (head, small, mid bands), twins, cluster waves up to 512 | `--min-size 513` |
 | Devin | `--min-size 513 --callees-done --capture-first` (big lane); `--addr <ADDR>` only for addresses the lead lists for Devin | anything of 512 bytes or less without that list |
 
-- Profiles: `.devin/agents/gp4-worker-big.md` (big lane, N=1 COUNT=1 CAP=10) and `.devin/agents/gp4-worker.md`
-  (listed `--addr` retries, CAP 8). Both read the protocol core in `.claude/agents/gp4-worker.md`, so the
-  two pools follow one frozen text. Launch as background subagents with the lead's prompt line:
+- Profiles: `.devin/agents/gp4-worker.md` (`model: swe`) runs both the big lane's first pass
+  (`--min-size 513 --callees-done --capture-first`, `N=1 COUNT=1 CAP=4`) and the lead's listed `--addr`
+  retries of 512 bytes or less (`CAP=8`). `.devin/agents/gp4-worker-big.md` (`model: opus`) is the frontier
+  escalation for a big function that deferred at cap 4: `--addr <ADDR>`, `N=1 COUNT=1 CAP=10`
+  (`work claim --addr` claims `deferred` rows directly, so no lead `requeue` is needed). Both read the
+  protocol core in `.claude/agents/gp4-worker.md`, so the two pools follow one frozen text. Launch as
+  background subagents with the lead's prompt line:
   `Follow your gp4-worker protocol. ID=<id> FILTERS=<filters> N=<n> COUNT=<count> CAP=<cap>`.
 - IDs: `dv001`, `dv002`, ... never reused, never a wave letter of the lead's.
 - Goal: the active goal first (no `--goal`); `--goal ''` only when the active goal has no big function with
   its callees done.
 - The gates decide, as for every worker. A worker that ends without a summary: its claim's lease runs out
   after 2 h, or the lead defers it at the sweep.
-- Model ladder: the big profile's `model:` line is the one knob. Pilot: 5 claims on `opus`, 5 on a frontier
-  model of another family (`gpt`); keep the cheaper per accept (D6) and re-measure every 30 accepts. A function
-  that failed its cap on one family gets one retry on the other before it is deferred for a layout or model.
+- Model ladder: cheap first, frontier only on failure. A big function starts on `gp4-worker` (`swe`,
+  `N=1 COUNT=1 CAP=4`); only a deferral at that cap moves it to one `gp4-worker-big` (`opus`, `--addr <ADDR>`
+  `N=1 COUNT=1 CAP=10`). Pilot: 5 big functions through `swe` -> `opus` and 5 through `swe` -> `gpt`; also
+  check whether the `swe` first pass beats straight-to-frontier on cost per accept (D6), drop it if it does
+  not, keep whichever frontier family is cheaper, and re-measure every 30 accepts. A function that failed
+  its cap on one frontier family gets one retry on the other before it is deferred for a layout or model.
 
 ## Machine budget (Ryzen 5 2600, 16 GB)
 
