@@ -34,6 +34,7 @@ in-game hook), then the rest.
 | `build/scratch/<addr>/cand.cpp` | worker candidate (`work try` archives each try as `vN.cpp`) | workers |
 | `hook/` | in-game harness (`dinput8.dll` proxy) | lead |
 | `.claude/agents/gp4-worker.md` + `prompts/modules/`, `prompts/lead.md` | the worker protocol (core + topic modules), the lead playbook | lead |
+| `docs/DEVIN-TASKS.md`, `.devin/` | the Devin session's task list, fence and worker profiles | Devin (by pull request) |
 | `progress/` | committed snapshots: `regions.json`, `report.json`, `symbols.txt`, `ledger.txt` | `gp4re export` |
 | `runtime/GP4/` | a COPY of the game for in-game testing | `gp4re runtime` |
 | `docs/` | `STRATEGY.md` (why it is built this way), `RESEARCH.md` (the field, with sources) | humans |
@@ -53,6 +54,11 @@ in-game hook), then the rest.
   a function moves up one tier only after failing its cap. The lead runs on opus and
   reads only JSON summaries and sweeps. Checkpoints go to `checkpoint/*` branches and
   reach `main` through pull requests.
+- **Three sessions** (`docs/WORKLOAD.md` section 8): the desktop Claude lead (ledger authority, waves up to
+  512 bytes), the desktop Devin session (`docs/DEVIN-TASKS.md`: engineering by pull request from its own
+  worktree, and the functions over 512 bytes as a second worker pool on the same ledger), the laptop
+  (`docs/LAPTOP-TASKS.md`: proposals by pull request, no ledger). Claude usage is shared by the lead and the
+  laptop; Devin's is separate.
 
 ## The loop
 
@@ -101,7 +107,8 @@ original provably keeps, and the gate models that restore).
 4. The verifier decides, not the model: a function is done only when `work accept` prints
    ACCEPTED. Never claim parity from reading code.
 5. Workers write only `build/scratch/`; only `work accept` writes `src/`; only the lead edits
-   `include/`, `specs/`, `prompts/`, regions, names (`--force`) and exclusions.
+   `include/`, `specs/`, `prompts/`, regions, names (`--force`) and exclusions. The Devin session changes
+   `gp4re/`, `tools/`, `include/` and `specs/` only in its worktree, by pull requests the lead merges at checkpoints.
 6. Calls to unreconstructed GP4 functions go through their original addresses
    (`gp4::cdecl_<addr, R>`, `gp4::call_regs`); never re-implement a callee inline.
 7. x87 fidelity: `gp4::x87::*` for transcendental/rounding instructions, original load/store

@@ -59,11 +59,19 @@ Agent tool's `model` parameter (it overrides the agent definition's default).
 | head  | `--max-size 48` (library/compiler shapes are deferred at once) | gp4-worker / sonnet | 12 | 3 | 5 |
 | small | `--min-size 49 --max-size 256` | gp4-worker / sonnet | 6 | 3 or 1 | 8 |
 | mid   | `--min-size 257 --max-size 512` | gp4-worker / sonnet | 3 | 1 | 8 |
-| big   | `--min-size 513 --callees-done --capture-first` | gp4-worker-big / opus (maxTurns 30) | 1 | 1 | 10 |
-| layout | deferrals that need inputs (`prompts/layout.md`) | gp4-layout / opus | 2-3 | - | - |
+| big   | `--min-size 513 --callees-done --capture-first` | the Devin session's pool (`docs/DEVIN-TASKS.md` lane B); not launched from here | - | - | - |
+| layout | deferrals that need inputs (`prompts/layout.md`) | the Devin session (lane A); gp4-layout / opus here only when the blocker stops the running wave | 1 | - | - |
 | retry | `--addr <ADDR>` after you removed a blocker | sonnet/opus | 1 | 1 | 8 |
 
-Big lane (review N1, owner decision 2026-12-11): over 512 bytes goes straight to Opus, never
+Three sessions (owner, 2026-12-17; `docs/WORKLOAD.md` section 8): the Claude limit is shared with the
+laptop and is the bottleneck, so this session spends it on waves up to 512 bytes, sweeps, rulings and
+checkpoints. Every claim you launch carries `--max-size 512` (the Devin pool claims `--min-size 513`;
+its workers show in the sweep as `dv...`). Do not launch sub-agents for code fixes, stubs, models or
+layouts: write the need on the session note's "Next checkpoint" list, which the Devin session works
+through and returns as a pull request. Addresses of 512 bytes or less that you want Devin to take go
+under "For Devin" in the note. Before an in-game step create `state/INGAME`; remove it after.
+
+Big lane (review N1, owner decision 2026-12-11; run by the Devin pool since 2026-12-17): over 512 bytes goes straight to Opus, never
 Sonnet first. A big claim takes only functions whose callees are all accepted or excluded, those
 with captured states first, then those the capture sites reach. One claim per worker: the agent's
 `maxTurns` is the per-claim cap; a worker that hits it ends without a summary, and the lead defers
@@ -113,6 +121,10 @@ one prompt prefix.
 
 ## 5. Checkpoint (every ~40 finished workers, or when a band drains)
 
+0. With no worker of yours running: merge `origin/main` into the session branch (Devin's pull requests,
+   then the laptop's), read "For the lead" in the newest `docs/devin/SESSION-*.md`, and act on it in step 2.
+   A merge changes the gates under a running try, so pause Devin's pool for it: create `state/INGAME` (the
+   same pause file as for in-game steps), wait until no `dv` try is running, merge, remove the file.
 1. `python -m gp4re work sweep --hours 6`: accepts/defers per agent, deferral
    reasons, aggregated `needs`.
 2. Act on the needs, most-requested first:

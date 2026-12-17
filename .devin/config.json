@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "deny": [
+      "Write(Grand-Prix-4/**)",
+      "Write(input/**)",
+      "Exec(git push origin main)",
+      "Exec(git push --force)",
+      "Exec(git push -f)",
+      "Exec(git reset)",
+      "Exec(git clean)",
+      "Exec(rm -rf)"
+    ]
+  }
+}
