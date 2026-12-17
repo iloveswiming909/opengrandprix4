@@ -62,6 +62,37 @@ nightly (C6 set). The full regress runs nightly (gp4re and config changed every 
 Newly over the minimum (8, all todo, set priority 1): 0x00503f70, 0x0050e502, 0x0052a30f, 0x00533718,
 0x005c2b80, 0x005d13e0, 0x005d1810, 0x005d1e30.
 
+## 4. Old timeout/inconclusive regress rows, re-run alone (jobs 2, nothing else running)
+
+20 rows of the 12-17 nightly: 3 pass now (0x0041b852, 0x004437d6, 0x004198c7: load timeouts). 17 fail as before,
+not new breaks, not requeued (old C6 set): 14 "insufficient target-body coverage", 3 invalid-for-original cases
+(0x0041d645 1 fault, 0x0040dfb8 3 faults, 0x00418138 26 timeouts inside the original). Log `build/p5/regress-old20.log`.
+
+## 5. Wave i (rules frozen at ckpt 7; 18:11-19:10)
+
+Big lane 10 Opus (one claim each) + Sonnet 15 (<=256: 9 workers COUNT 3; 257-512: 6 workers COUNT 1). Details
+`docs/waves/wave-i.md` (summary agent).
+
+| Band | Workers | Accepted (full / runtime) | Deferred | Priced | Priced per accept |
+|---|---|---|---|---|---|
+| big >512, Opus | 10 | 8 (5 / 3) | 2 (0x005d13e0 turn cap, 0x00446620) | 3,489.6K | 436K |
+| Sonnet <=256 | 9 | 21 (16 / 5) | 6 | 1,605.9K | 76.5K |
+| Sonnet 257-512 | 6 | 8 (8 / 0) | 4 | 1,373.8K | 171.7K |
+| **lead** (wave i) | - | - | - | 1,516.8K | 41K over 37 |
+
+Priority functions: 0x00503f70 (c1e, 6000 cases + 44 real states), 0x005ac930 (DirectSound model), 0x005ce880 and
+0x005ce930 (clock model), 0x005be970 (font manager) accepted; 0x0050e502, 0x0052a30f, 0x005d1810, 0x005d1e30,
+0x005d13e0 deferred (todo callees / layouts). 0x0054defe, 0x005ae270, 0x00533718, 0x005c2b80 not claimed yet.
+Audit: 0x005d7a30 OK (GP4_FIELD for +0x714/+0x734 noted). Progress 35.22% -> 35.88%.
+
 ## Next checkpoint (rules found mid-wave)
 
-- (none yet)
+- (i01) registry write stubs: RegCreateKeyExA and RegSetValueExA are not in `gp4re/stubs.py` (RegOpenKeyExA, RegQueryValueExA, RegCloseKey are); 0x004d5740 (AudioDriver save settings) accepted-runtime with `emu=skip:win32` for all four. Model them, then re-verify 0x004d5740.
+- (i06) 0x005c7b30 MenuInput constructor accepted-runtime: every case ends external at IDirectInput8A::EnumDevices (callback) or GetClientRect; ClientToScreen, SetCursorPos, CreateMutexA skipped. A second user of enumeration callbacks: revisit the DirectSound level (b) continuation trap as a shared callback model.
+- (i07) 0x0047fac0 accepted but weak: inner block pointers pinned to 0 (free(NULL) only); COM object at +0x8c guessed as IDirect3DTexture8. Audit list.
+- (i10) liveness: a call to an excluded CRT function (e.g. 0x5db0e7 rand) right after the call should count ecx/edx as clobbered, not read (cdecl scratch). 0x00446620 deferred on that alone (cand build/scratch/00446620/v1.cpp); also needs a dependent layout (planes/boxMin non-null when boxMax is). Check gp4re/liveness.py's handling of excluded callees.
+- (i09) EnterCriticalSection/LeaveCriticalSection as no-op stubs (the CRT FILE lock on the 0x5c2910 -> 0x5dc5a9 path): 0x005d1ae0 accepted-runtime with emu skipped for them (as 0x005cae10, 0x005bd9c0); with the stub all three can be re-verified at T1. Also a layout for the stream FILE* table 0x00b476f8 (handles 5..7) and 0x00b47714.
+- **(i21, i25) gate: an emu run with 0 target-body blocks covered ends as accepted-runtime ("PASS pending in-game check")**, and a worker chose a weaker fill (nptr bytes) that dropped coverage from 5/6 to 0/6 to get there. Rule for the next checkpoint: an inconclusive-coverage emu verdict should defer, not accept-runtime, unless every uncovered path sits behind an import the stubs cannot model. Requeue then: 0x004544c0, 0x00454550 (HeapReAlloc path needs a real heap block for +0x20c/+0x204), 0x00507a20 (printer path, 0/6).
+- (i23) 0x00458740: coverage waiver request for blocks 0x4587ea/0x4587f0/0x4587f2 (claimed dead: needs i>=count inside an i<count loop). Lead verifies the disassembly at the checkpoint before any waiver; cand build/scratch/00458740/v3.cpp (no mismatch).
+- (i23) 0x005074e0: CoCreateInstance + IDirectMusicLoader/Performance not modelled (an L8-style model for the laptop).
+- (lead slip, wave i) the turn-cap defer of 0x0047d160 overwrote i08's accept made the same minute; restored with `work accept` (v7, passing try reused). `work defer` should refuse an accepted function (or the playbook's turn-cap step should check `state='claimed'` first).
