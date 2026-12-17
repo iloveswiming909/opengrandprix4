@@ -216,6 +216,10 @@ def main() -> int:
             p = line.split()
             names[int(p[0], 16)] = (p[1], p[3] if len(p) > 3 else "")
     adop = adoption_rows()
+    cc = REPO / "build" / "phase6" / "code-changing.json"
+    code_changing = {(x["file"], x["line"]) for x in json.loads(cc.read_text())} if cc.exists() else set()
+    if any(not x[0].startswith("src/") for x in code_changing):
+        raise SystemExit("code-changing.json: unexpected entry")
     rows, notmech, per_file = [], [], []
 
     for f in flags["flagged"]:
@@ -429,6 +433,9 @@ def main() -> int:
                         continue
                     if o in bad and not zero_store:
                         reasons.append(f"line {i + 1}: the adoption row lists a mismatch at +{o:#x}")
+                        continue
+                    if (f["file"], i + 1) in code_changing:
+                        reasons.append(f"line {i + 1}: {base}->{c['path']} changes the compiled code (laptop_phase6_verify.py)")
                         continue
                     cur = cur.replace(fm.group(0), f"{base}->{c['path']}", 1)
                     setline(i, cur, "field", f"+{o:#x} -> {t}.{c['path']} ({c['ctype']}, {c['status']}, {c['header']})"

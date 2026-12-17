@@ -9,7 +9,10 @@ objects must match section by section (name, flags, raw bytes) and relocation by
 (offset, type, target symbol), where the only allowed difference is the GP4_IMPL rename: the old
 name replaced by the new one in symbol names and in the registry record's name string.
 
-Writes build/phase6/verify.json; prints the files whose objects differ.
+Writes build/phase6/verify.json; prints the files whose objects differ. For such a file each row is
+compiled alone, and the rows that change the object by themselves go to build/phase6/code-changing.json,
+which tools/laptop_phase6_subst.py reads on its next run (they become "not mechanical"). Run the pair
+until this prints no difference.
 
     python tools/laptop_phase6_verify.py [--only 0x0040489c,...]
 """
@@ -89,6 +92,8 @@ def coff(p: Path) -> dict:
 
 def compile_(src: Path, obj: Path, env: dict) -> str | None:
     obj.parent.mkdir(parents=True, exist_ok=True)
+    if obj.exists() and obj.stat().st_mtime > src.stat().st_mtime:
+        return None                                   # up to date (headers are not tracked: delete build/phase6/obj after a header change)
     rc, out = msvc._run(["cl", *msvc.CFLAGS, f"/I{REPO / 'include'}", f"/Fo{obj}", str(src)], env, REPO)
     return None if rc == 0 and obj.exists() else out[-800:]
 
@@ -99,8 +104,8 @@ def same(a: dict, b: dict, ren: list[tuple[str, str]]) -> str | None:
             for o, n in ren:
                 x = x.replace(o.encode(), n.encode())
             return x
-        for o, n in ren:
-            x = re.sub(rf"(?<![A-Za-z0-9]){o}(?![A-Za-z0-9])", n, x)
+        for o, n in ren:                  # inside mangled names too (`PAUUnknown_00446a80@@`)
+            x = x.replace(o, n)
         return x
     if len(a["secs"]) != len(b["secs"]):
         return f"{len(a['secs'])} vs {len(b['secs'])} sections"
@@ -109,7 +114,9 @@ def same(a: dict, b: dict, ren: list[tuple[str, str]]) -> str | None:
             return f"section {s['name']} vs {t['name']}"
         if fix(s["raw"]) != t["raw"]:
             return f"section {s['name']}: bytes differ ({len(s['raw'])} vs {len(t['raw'])})"
-        if [(o, fix(n), ty) for o, n, ty in s["rel"]] != t["rel"]:
+        lit = lambda n: "??_C@<string>" if n.startswith("??_C@") else n   # noqa: E731  (a string's symbol
+        # carries a hash of its text; the text itself is compared with its section's bytes)
+        if [(o, lit(fix(n)), ty) for o, n, ty in s["rel"]] != [(o, lit(n), ty) for o, n, ty in t["rel"]]:
             return f"section {s['name']}: relocations differ"
     return None
 
@@ -123,7 +130,7 @@ def main(argv: list[str]) -> int:
         for r in csv.DictReader(fh, delimiter="\t", quoting=csv.QUOTE_NONE):
             rows[r["file"]].append(r)
     env = msvc.msvc_env()
-    res = {}
+    res, changing = {}, []
     for rel, rs in sorted(rows.items()):
         src = REPO / rel
         if only and int(Path(rel).stem, 16) not in only:
@@ -156,10 +163,25 @@ def main(argv: list[str]) -> int:
             d = same(coff(OUT / "obj" / "orig" / (Path(rel).stem + ".obj")),
                      coff(OUT / "obj" / "patched" / (Path(rel).stem + ".obj")), ren)
             res[rel] = d or "identical"
+            if d:                                         # which rows change the code on their own
+                for r in rs:
+                    one = OUT / "bisect" / f"{Path(rel).stem}_{r['line']}.cpp"
+                    one.parent.mkdir(parents=True, exist_ok=True)
+                    one.write_text(apply(src, [r]), encoding="utf-8")
+                    e3 = compile_(one, one.with_suffix(".obj"), env)
+                    d3 = e3 or same(coff(OUT / "obj" / "orig" / (Path(rel).stem + ".obj")), coff(one.with_suffix(".obj")), ren)
+                    if d3:
+                        changing.append({"file": rel, "line": int(r["line"]), "why": d3[:200]})
         print(f"{rel}: {res[rel][:200]}", flush=True)
     prev = json.loads((OUT / "verify.json").read_text()) if (OUT / "verify.json").exists() and only else {}
     prev.update(res)
     (OUT / "verify.json").write_text(json.dumps(prev, indent=1), encoding="utf-8")
+    cc = OUT / "code-changing.json"                       # merged, never shrunk: a row once excluded stays out
+    known = json.loads(cc.read_text()) if cc.exists() else []
+    for x in changing:
+        if not any(k["file"] == x["file"] and k["line"] == x["line"] for k in known):
+            known.append(x)
+    cc.write_text(json.dumps(known, indent=1), encoding="utf-8")
     bad = {k: v for k, v in prev.items() if v not in ("identical", "comment only")}
     print(f"{len(prev)} files: {sum(v == 'identical' for v in prev.values())} identical objects, "
           f"{sum(v == 'comment only' for v in prev.values())} comment only, {len(bad)} differ or fail")

@@ -15,6 +15,8 @@ gp4re/ is imported, never edited. Output: build/phase6/flags.json (not committed
 flagged file: {addr, file, region, problems}.
 
     python tools/laptop_phase6.py            # writes build/phase6/flags.json, prints counts
+    python tools/laptop_phase6.py --patched  # the same over build/phase6/patched/ copies where they exist
+                                             # (after laptop_phase6_verify.py): build/phase6/flags-patched.json
 """
 from __future__ import annotations
 
@@ -85,7 +87,8 @@ def prepare() -> sqlite3.Connection:
     return sqlite3.connect(f"file:{COPY}?mode=ro", uri=True)
 
 
-def main() -> int:
+def main(argv: list[str]) -> int:
+    patched = "--patched" in argv
     if not FROZEN.exists():
         raise SystemExit(f"frozen backup missing: {FROZEN}")
     con = prepare()
@@ -95,27 +98,34 @@ def main() -> int:
     built = clusters.build(con)
     clusters.build = lambda _con, *a, **k: built
     funcs = export_functions()
-    flagged, missing = [], []
+    flagged, missing, checked = [], [], 0
     for addr, path in accepted():
+        if patched:
+            pp = OUT.parent / "patched" / path.relative_to(REPO)
+            if not pp.exists():
+                continue
+            path = pp
         if not path.exists():
             missing.append(f"{addr:#010x}")
             continue
+        checked += 1
         probs = readability.check(con, addr, path.read_text(encoding="utf-8"))
         if probs:
-            flagged.append({"addr": f"{addr:#010x}", "file": str(path.relative_to(REPO)),
+            flagged.append({"addr": f"{addr:#010x}", "file": str(path.relative_to(REPO)).replace("build/phase6/patched/", ""),
                             "region": funcs.get(addr, (0, "", "?"))[2], "problems": probs})
+    out = OUT.with_name("flags-patched.json") if patched else OUT
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps({"checked": len(accepted()) - len(missing), "missing": missing,
+    out.write_text(json.dumps({"checked": checked, "missing": missing,
                                "flagged": flagged}, indent=1), encoding="utf-8")
     rules = Counter()
     for f in flagged:
         for p in f["problems"]:
             rules[p.split(":")[0] + ":" + p.split(":")[1].split()[0] + " " + p.split(":")[1].split()[1]] += 1
-    print(f"checked {len(accepted()) - len(missing)}, missing {len(missing)}, flagged {len(flagged)}")
+    print(f"checked {checked}, missing {len(missing)}, flagged {len(flagged)}")
     for k, v in rules.most_common():
         print(f"  {v:5d}  {k}")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))
