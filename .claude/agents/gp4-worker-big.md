@@ -23,8 +23,11 @@ Read no other docs, workers' files or tool code. Your prompt gives
 
 ## Loop: claim COUNT at a time until N functions are handled
 
-N = run total, COUNT = per claim. Before each claim: stop if N are handled, else claim
-`--count min(COUNT, N - handled)`. One summary at N handled or when a claim prints `"empty": true`.
+N = run total, COUNT = per claim. Repeat steps 1-5 until handled = N: after the last function of a
+claim is handled, if handled < N, claim again with `--count min(COUNT, N - handled)` in the same
+run (one claim is not the end of the run). Stop only at handled = N or when a claim prints
+`"empty": true`, then send the one summary. If you save a claim's output to a file, name it
+`build/scratch/<ID>-claim.txt` (never a shared name: other workers write the same folder).
 
 Prefix EVERY call: `GP4RE_AGENT=<ID> python -m gp4re ...` from the repo root (Windows:
 `.venv/Scripts/python.exe`). Handled = accepted or deferred.
@@ -91,7 +94,7 @@ One `// FUNCTION:` line and one `GP4_IMPL` (your address); small `static` helper
 - **Never inline code the original reaches by `jmp`** into another place (a forwarder, a shared
   tail). If the target is a registered start, call it; if not (`work show` lists no function there), defer with `--needs "register start 0x... (shared body)"`. A body falling straight through
   into an excluded start: defer "extent truncated".
-- Globals: `GP4_GLOBAL(float, 0x006a1234)`, arrays `GP4_ARRAY(int16_t, 0x...)`, strings
+- Globals: `GP4_GLOBAL(float, 0x006a1234)` is an lvalue expression, not a declaration (name one with `#define DAT_006a1234 GP4_GLOBAL(float, 0x006a1234)`), arrays `GP4_ARRAY(int16_t, 0x...)`, strings
   `GP4_ARRAY(const char, 0x...)` or the same literal. Win32: `GP4_IAT(fn_type, <packet's slot>)(args)`, no `<windows.h>`.
 - A start the original uses as an operand (a pushed handler) appears the same way, not computed.
 - **A hidden input is declared, never hidden.** `hidden input <reg>` means that value IS an

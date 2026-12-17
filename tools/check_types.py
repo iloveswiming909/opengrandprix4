@@ -1,12 +1,19 @@
 """Check proposed type headers against the accepted code (phase 3, item 4). Read only.
 
-    .venv\\Scripts\\python.exe tools/check_types.py [--json build/types/check.json] [Header ...]
+    .venv\\Scripts\\python.exe tools/check_types.py [--json build/types/check.json]
+        [--source adopted|proposed|both] [Header ...]
 
-The laptop's headers (`include/gp4/types/proposed/`) carry evidence from its frozen ledger. This
-is the desktop's own check, on today's ledger and the original code:
+The laptop's headers (`include/gp4/types/proposed/`) carry evidence from its frozen ledger; the
+adopted headers (`include/gp4/types/`) are the ones accepts use. `--source` picks either set or
+both (the default); each result names the set it came from. This is the desktop's own check, on
+today's ledger and the original code:
 
 * class headers (a VTABLE comment, constructors, destructors, static instances): every function the
-  header names that is accepted *today* and a function start is disassembled from GP4.exe. Its
+  header names as a function (in a `//` comment, the address followed by a ledger state word:
+  `constructor 0x005bd350 accepted:`, `ctor 0x005a7f80 (todo; ...)`, or a vtable slot number before
+  it: `14 0x005be6e0 (accepted)`, `1/3/8/9/10 0x005cad90`)
+  that is accepted *today* and a function start is disassembled from GP4.exe. Vtable, instance and
+  data addresses, callers and instruction addresses carry no state word and are not methods. Its
   accesses through `this` (ecx at entry, and any register it is copied into before being
   overwritten; calls end eax/ecx/edx) and through the static instance's address range are
   collected with their widths;
@@ -39,7 +46,9 @@ sys.path.insert(0, str(REPO))
 from capstone import CS_ARCH_X86, CS_MODE_32, Cs  # noqa: E402
 from capstone import x86_const as X  # noqa: E402
 
-PROPOSED = REPO / "include" / "gp4" / "types" / "proposed"
+TYPES = REPO / "include" / "gp4" / "types"
+PROPOSED = TYPES / "proposed"
+SOURCES = {"adopted": TYPES, "proposed": PROPOSED}
 ADOPTION = {"CarDynamicData": REPO / "docs/types/adoption-CarDynamicData.tsv",
             "TrackSector": REPO / "docs/types/adoption-TrackSector.tsv"}
 WIDTH = {"uint8_t": 1, "int8_t": 1, "char": 1, "bool": 1, "uint16_t": 2, "int16_t": 2,
@@ -173,8 +182,29 @@ def classify(fields: list[dict], off: int, width: int) -> tuple[str, dict | None
     return "padding", None
 
 
+# The headers mark a function in three ways (tools/laptop_* wrote them); any other address in a
+# header (a vtable, a static instance, a global, a caller in prose, an instruction) is not a method:
+# 1. followed by its ledger state word, optionally in parentheses: `constructor 0x005bd350 accepted:`,
+#    `14 0x005be6e0 (accepted)`, `ctor 0x005a7f80 (todo; ...)`; not when another address follows
+#    the word (`0x005cc3e1 (accepted 0x005cc3c0: ...)` is an instruction inside 0x005cc3c0);
+METHOD = re.compile(r"\b0x(00[45][0-9a-fA-F]{5})\b\s*\(?\s*(?:accepted-runtime|accepted|todo|deferred|excluded|claimed)\b(?!\s+0x)")
+# 2. after a vtable slot number in a slot list (`0 0x005ce180, 1/3/8/9/10 0x005cad90`); a slot range
+#    `6-11 0x004cb890, 0x004cb8a0, ...` lists one address per slot (the list may wrap to the next comment line);
+SLOT = re.compile(r"(?<![\w+.-])(\d{1,2})(?:/\d{1,2})*(?:-(\d{1,2}))?\s+0x(00[45][0-9a-fA-F]{5})\b((?:,\s*(?://\s*)?0x00[45][0-9a-fA-F]{5}\b)*)")
+# 3. followed by the access it makes, in a field's evidence (`0x005a7ab0 (w)`, `0x005cecc0 (r, aligned copy)`).
+ACCESS = re.compile(r"\b0x(00[45][0-9a-fA-F]{5})\b\s*\((?:[rwa]+)\s*[,;)]")
+NOT_METHOD = re.compile(r"(?:vtable|VTABLE: GP4|instance)\s+0x([0-9a-fA-F]{8})\b")
+
+
 def header_functions(text: str) -> set[int]:
-    return {int(x, 16) for x in re.findall(r"\b0x(00[45][0-9a-fA-F]{5})\b", text)}
+    """Addresses the header marks as functions (METHOD, SLOT, ACCESS above)."""
+    out = {int(x, 16) for x in METHOD.findall(text) + ACCESS.findall(text)}
+    for lo, hi, first, rest in SLOT.findall(text):
+        out.add(int(first, 16))
+        if hi and rest:
+            more = re.findall(r"0x([0-9a-fA-F]{8})", rest)
+            out |= {int(x, 16) for x in more[:max(int(hi) - int(lo), 0)]}
+    return out - {int(x, 16) for x in NOT_METHOD.findall(text)}
 
 
 def header_instances(text: str) -> list[int]:
@@ -193,6 +223,8 @@ def check_class_header(path: Path, con, b, all_structs: dict) -> dict:
                    and (a not in member_ctors or path.stem.endswith("_members")))
     inst = header_instances(text)
     res = {"header": path.name, "kind": "class", "methods_checked": len(funcs), "structs": {}}
+    if not structs:                                 # enums only (GP4PPFlags.h): no layout to check
+        return dict(res, kind="no struct", methods_checked=0, **{"pass": None})
     # the outermost structs (not a base of another in this header) get the accesses
     bases = {s["base"] for s in structs.values() if s["base"]}
     for sname, s in structs.items():
@@ -260,29 +292,57 @@ def check_adoption(name: str, con) -> dict:
             "straddles": straddles, "pass": not straddles and len(gone) <= len(rows) // 20}
 
 
+def header_paths(source: str, headers: list[str], sources: dict | None = None) -> list[tuple[str, Path]]:
+    """[(source, header path)] for `--source` (adopted, proposed or both) and the named headers
+    (all of each set's *.h when none is named; a named header missing from a set is skipped)."""
+    sources = sources or SOURCES
+    out = []
+    for src in (("adopted", "proposed") if source == "both" else (source,)):
+        d = sources[src]
+        if headers:
+            out += [(src, d / n) for n in (h if h.endswith(".h") else h + ".h" for h in headers) if (d / n).is_file()]
+        else:
+            out += [(src, p) for p in sorted(d.glob("*.h"))]
+    return out
+
+
+_STRUCTS: dict = {}
+
+
+def structs_of(d: Path) -> dict:
+    """Every struct of a header set (bases resolve within the same set)."""
+    if d not in _STRUCTS:
+        _STRUCTS[d] = {}
+        for p in sorted(d.glob("*.h")):
+            _STRUCTS[d].update(parse_header(p.read_text(encoding="utf-8")))
+    return _STRUCTS[d]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("headers", nargs="*")
+    ap.add_argument("--source", choices=("adopted", "proposed", "both"), default="both",
+                    help="which headers: include/gp4/types/ (adopted), its proposed/ (proposed), or both")
     ap.add_argument("--json", default=str(REPO / "build" / "types" / "check.json"))
     a = ap.parse_args()
     from gp4re import verify
     b = verify.gp4_binary()
     con = sqlite3.connect(f"file:{REPO / 'state' / 'gp4re.sqlite'}?mode=ro", uri=True)
-    paths = [PROPOSED / (h if h.endswith(".h") else h + ".h") for h in a.headers] or sorted(PROPOSED.glob("*.h"))
-    all_structs = {}
-    for p in sorted(PROPOSED.glob("*.h")):
-        all_structs.update(parse_header(p.read_text(encoding="utf-8")))
     out = []
-    for p in paths:
+    for src, p in header_paths(a.source, a.headers):
+        all_structs = structs_of(SOURCES[src])
         r = check_adoption(p.stem, con) if p.stem in ADOPTION else check_class_header(p, con, b, all_structs)
+        r["source"] = src
         out.append(r)
         if r["kind"] == "class":
             ex = sum(s["exact"] for s in r["structs"].values())
             st = sum(len(s["straddles"]) for s in r["structs"].values())
-            print(f"{'PASS' if r['pass'] else 'FAIL'} {r['header']}: {r['methods_checked']} accepted methods, "
+            print(f"{'PASS' if r['pass'] else 'FAIL'} [{src}] {r['header']}: {r['methods_checked']} accepted methods, "
                   f"{ex} fields used exactly today, {st} straddles, {r['confirmed_unseen']} confirmed fields unseen today")
+        elif r["kind"] == "no struct":
+            print(f"SKIP [{src}] {r['header']}: no struct (enums only), nothing to check")
         else:
-            print(f"{'PASS' if r['pass'] else 'FAIL'} {r['header']}: {r['rows']} adoption rows, "
+            print(f"{'PASS' if r['pass'] else 'FAIL'} [{src}] {r['header']}: {r['rows']} adoption rows, "
                   f"{len(r['not_accepted_today'])} no longer accepted, {r['offsets_not_found_n']} offsets not found "
                   f"in today's source, {len(r['straddles'])} straddles")
     Path(a.json).parent.mkdir(parents=True, exist_ok=True)

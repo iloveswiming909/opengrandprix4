@@ -7573,9 +7573,9 @@ addr	end	size	kind	region
 0x0054decf	0x0054ded0	1	game	R3-c-legacy
 0x0054ded0	0x0054dedb	11	game	R3-c-legacy
 0x0054dedb	0x0054defe	35	game	R3-c-legacy
-0x0054defe	0x0054e020	265	game	R3-c-legacy
-0x0054e004	0x0054e093	54	game	R3-c-legacy
-0x0054e011	0x0054e020	15	game	R3-c-legacy
+0x0054defe	0x0054e020	277	game	R3-c-legacy
+0x0054e004	0x0054e093	54	data	R3-c-legacy
+0x0054e011	0x0054e020	15	data	R3-c-legacy
 0x0054e020	0x0054e045	37	game	R3-c-legacy
 0x0054e045	0x0054e061	28	game	R3-c-legacy
 0x0054e061	0x0054e093	50	game	R3-c-legacy

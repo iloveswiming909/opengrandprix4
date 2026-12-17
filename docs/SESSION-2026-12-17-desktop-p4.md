@@ -85,3 +85,24 @@ distinct values in A); fuelLaps and engineRPM at step 125; positions, speeds, st
 step: a random state seeded per run (time or tick based, not located yet) drives ccSpeed. M3 stops
 here as planned: a hooks-on diff means nothing until the seed is pinned. Next (lead, static): find the
 seed and its source, add a hook option that pins it, then repeat step 3.
+
+## 4. Checkpoint 6 (rules changed here only, then frozen)
+
+Code fixes by three lead sub-agents (general-purpose), each with a brief and a test; prompt edits and
+rulings by the lead. The owner ran the capture/D3D steps at the same time (light CPU only: no regress).
+
+| Item | Result | Test |
+|---|---|---|
+| `_chkstk` as implied (f02) | already in place since ckpt 5 (`shape.COMPILER_IMPLIED = {0x5dd520}`); 0x00483380 accepted | `tests/test_shape_compiler_implied.py` |
+| Epilogue `add esp,N` flags (f01) | emu: since ckpt 5 (0x0045b260 accepted). Replay: new `emu.flags_not_compared()` (flag_exempt.json + `epilogue_stack_flags`, one implementation) used by `emu.differential` and `capture.replay_differential`; the replay's warning goes into the gate's warnings like the emu gate's. 0x0045b260 has no captures, so no replay changed | `tests/test_capture_epilogue_flags.py` 5/5; test_capture 38/38; test_epilogue_flags 8/8 |
+| GetModuleHandleA model (f07) | already in place since ckpt 5 (stub: 0x400000 for NULL/GP4.exe); 0x004ad170 accepted 17/17 | `tests/test_stubs_module.py` |
+| twin_retry gate stamp | copies carry `// twin_retry: gates <fp>` (wave_freeze's `gates` digest, new `gates_fingerprint()`); an old stamp is replaced; same gates -> identical copy (still REFUSED), new gates -> new try. work.py's identical check unchanged | `tests/test_twin_retry.py` 15/15 (4 new); dry run 38 candidates |
+| Per-ID claim file (g02) | core (both worker files): a saved claim goes to `build/scratch/<ID>-claim.txt` | - |
+| "Repeat until handled = N" (g01, g09) | core loop rewritten: "Repeat steps 1-5 until handled = N ... (one claim is not the end of the run)" | - |
+| GP4_GLOBAL idiom (f06) | core: an lvalue expression, `#define DAT_x GP4_GLOBAL(t, a)` | - |
+| adoption_lists class column (L4) | the row's `class` column, else the file stem: 848 of 848 listed functions tied to an adopted type (620 before); 32 CGP4Shader rows move to their derived shader classes | `tests/test_adoption_class.py` 4/4 |
+| check_types paths (L3) | `--source adopted|proposed|both` (default both; results say which); a header address is a method only with a ledger state word, a vtable slot number or a field-evidence access mark. Proposed: 57 PASS/4 FAIL -> 59/1/1 SKIP; adopted (new): 61/1/1 SKIP. 3 old straddles were false; the real one left: Class_005f0850_members.h +0x0 over field_00 at 0x0047dcd0 | `tests/test_check_types_paths.py` 6/6 |
+| 0x0054defe ruling (g09) | 0x54e004..0x54e010 is the inline string "Bad format\r\n"; 0x54e011 is reached only by 0x54defe's `jge` at 0x54e000 and 0x54e01d only by its `jmp` at 0x54e002; the `popal; popal; popfd; ret` undoes 0x54defe's own `pushfd; pushal`. Absorbed: both starts kind data + excluded, 0x54defe re-explored 265 -> 277 bytes, row in `docs/boundaries/rulings-manual.tsv`; requeued priority with the note | - |
+| 0x005aa600 dead path (g04) | verified: 0x5aaf70 returns 0 when word[+0x54]==0xffff, and on its other paths writes only [+0x56] (slot 0x78 -> 0x5b3cd0 -> 0x5adbd0, IDirectSoundBuffer::GetStatus, writes only its stack out-parameter; slot 0x80 only after [+0x56]=0); `specs/coverage_exempt.json` block 0x5aa63b + 0x5aa639:fallthrough with the proof | **ACCEPTED** (v3 + a comment line: 200/200, blocks 7/7, directions 8/8) |
+
+Unit tests of the touched areas: 89 run, OK.

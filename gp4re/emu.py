@@ -971,6 +971,21 @@ def epilogue_stack_flags(gp4: Binary, addr: int, function_starts: set[int] | Non
     return rets > 0
 
 
+def flags_not_compared(gp4: Binary, addr: int, compared: set[str] | frozenset,
+                       function_starts: set[int] | None = None) -> tuple[set[str], str | None]:
+    """The flags the oracle skips for `addr` and the warning that says why: specs/flag_exempt.json,
+    plus every flag when epilogue_stack_flags holds and some compared flag was left. One rule for
+    the emu gate (differential) and the capture replay (gp4re.capture.replay_differential)."""
+    ignored = _ignored_flags(addr)
+    if not (set(compared) - ignored) or not epilogue_stack_flags(gp4, addr, function_starts):
+        return ignored, None
+    dropped = sorted(set(compared) - ignored)
+    return ignored | set(FLAG_BITS), (
+        f"flags not compared ({', '.join(dropped)}): on every exit path the original's last flag "
+        f"writer is the epilogue's esp adjustment (add/sub esp, imm), so they depend only on the "
+        f"stack address")
+
+
 def _heavy(addr: int) -> dict | None:
     """specs/heavy.json: lead-proven fixed-work functions (every loop count a constant, inputs
     only data) whose single run is too long for the default case count: run `cases` cases and
@@ -1255,13 +1270,9 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
         for va in cov.conds:
             if va in dead_branches:
                 seen_branches |= {(va, True), (va, False)}
-    ignored_flags = _ignored_flags(rec.addr)
-    if cmp_set.flags - ignored_flags and epilogue_stack_flags(gp4, rec.addr, function_starts):
-        dropped = sorted(cmp_set.flags - ignored_flags)
-        ignored_flags = ignored_flags | set(FLAG_BITS)
-        warnings.add(f"flags not compared ({', '.join(dropped)}): on every exit path the original's last flag "
-                     f"writer is the epilogue's esp adjustment (add/sub esp, imm), so they depend only on the "
-                     f"stack address")
+    ignored_flags, epi_warning = flags_not_compared(gp4, rec.addr, cmp_set.flags, function_starts)
+    if epi_warning:
+        warnings.add(epi_warning)
     ni_checked = 0
     ni_target = max(0, int(oracle("ni_cases")))
     if heavy:

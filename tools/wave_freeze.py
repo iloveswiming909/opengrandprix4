@@ -33,9 +33,11 @@ NOT_FROZEN = {"gp4re/runtime.py", "gp4re/ghidra.py"}
 BIG_TURNS = 30   # per-claim cap of the big lane (N=1, COUNT=1): one claim per worker
 
 
-def files() -> dict[str, dict[str, str]]:
+def files(groups=None) -> dict[str, dict[str, str]]:
     out = {}
     for g, pats in GROUPS.items():
+        if groups is not None and g not in groups:
+            continue
         d = {}
         for pat in pats:
             for p in sorted(ROOT.glob(pat)):
@@ -51,6 +53,11 @@ def digest(d: dict[str, str]) -> str:
     for k in sorted(d):
         h.update(f"{k}:{d[k]}\n".encode())
     return h.hexdigest()[:12]
+
+
+def gates_fingerprint() -> str:
+    """The "gates" digest `start` prints (gates 055ecfae6631): what decides a try's verdict."""
+    return digest(files(["gates"])["gates"])
 
 
 def big_agent() -> Path:

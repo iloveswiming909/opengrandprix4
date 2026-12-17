@@ -1003,7 +1003,8 @@ def replay_differential(gp4: Binary, dll: Binary, rec, spec, sessions, *, fpucw:
     from . import liveness as _live          # caller liveness (C6): the same set as differential
     cmp_set = _live.gate_set(gp4, rec.addr, spec)
     capture_flags = spec.conv == "regs" or bool(cmp_set.flags)
-    ignored_flags = _ignored_flags_for(rec.addr)
+    from .emu import flags_not_compared       # flag_exempt.json + the epilogue rule, as differential
+    ignored_flags, epi_warning = flags_not_compared(gp4, rec.addr, cmp_set.flags, function_starts)
     exe_sha = hashlib.sha256(gp4.data).hexdigest()
 
     replay_passed = replay_invalid = 0
@@ -1247,6 +1248,8 @@ def replay_differential(gp4: Binary, dll: Binary, rec, spec, sessions, *, fpucw:
            "replay_extra": {"cases": cat_cases["extra"], "passed": cat_passed["extra"], "gaps": cat_gaps["extra"]},
            "_seen": {"blocks": sorted(seen_blocks & cov.blocks), "branches": sorted(seen_branches),
                      "n_blocks": len(cov.blocks), "n_points": n_points}}
+    if epi_warning and not probe:
+        out["warnings"] = [epi_warning]
     if fail is not None:
         out["replay_fail"] = fail
     elif status == "inconclusive" and replay_passed and not cov_ok:
@@ -1269,7 +1272,7 @@ def fold_into_gate(gate: dict, gp4, dll, rec, spec, sessions, *, fpucw, function
             gate[k] = rep[k]
     gate["replay_coverage"] = rep.get("coverage")
     gate["_replay_seen"] = rep.get("_seen")
-    warnings = set(gate.get("warnings") or [])
+    warnings = set(gate.get("warnings") or []) | set(rep.get("warnings") or [])
     if rep["replay_cases"] == 0:
         warnings.add("--replay named a session with no captures for this function: no replay evidence was added")
     if rep.get("replay_fail"):
@@ -1383,7 +1386,7 @@ def replay_only_gate(gp4, dll, rec, spec, sessions, *, fpucw, function_starts) -
             "replay_only": True, "replay_cases": rep["replay_cases"], "replay_passed": rep["replay_passed"],
             "replay_invalid": rep["replay_invalid"], "replay_reasons": rep["replay_reasons"],
             "coverage": rep.get("coverage"), "_replay_seen": rep.get("_seen")}
-    for k in ("replay_real", "replay_extra", "replay_duplicates"):
+    for k in ("replay_real", "replay_extra", "replay_duplicates", "warnings"):
         if rep.get(k):
             gate[k] = rep[k]
     ok, why = t1r_evidence(rep)
@@ -1587,11 +1590,6 @@ def _replay_budget(spec) -> int:
 def _bridge_core(log: list) -> list:
     """A stub log with the register inputs of stubbed bridge calls left out (see _replay_hidden)."""
     return [(e[0], e[1], e[-1]) if e and e[0] == "bridge" else e for e in log]
-
-
-def _ignored_flags_for(addr: int) -> set:
-    from .emu import _ignored_flags
-    return _ignored_flags(addr)
 
 
 # ---------------------------------------------------------------- CLI (wired by emu_patch.py)

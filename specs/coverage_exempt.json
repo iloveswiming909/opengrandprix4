@@ -1242,5 +1242,14 @@
    "0x005bd6d3"
   ],
   "evidence": "Both blocks are the null result of operator new 0x00446a40 (je at 0x5bd653 / 0x5bd6c8, eax=0). Block 0x5bd65e: eax stored to [esi+0x150], reloaded as ecx at 0x5bd6a3 for call 0x5cd2c0. Block 0x5bd6d3: eax unchanged until mov ecx,eax at 0x5bd716 for call 0x5cd2c0. 0x5cd2c0 writes [ecx+0x3c] at 0x5cd2d0 before any test, so a null faults: no valid case reaches either block (worker p3b02, lead-checked)."
+ },
+ "0x005aa600": {
+  "blocks": [
+   "0x005aa63b"
+  ],
+  "branches": [
+   "0x005aa639:fallthrough"
+  ],
+  "evidence": "0x5aa63b needs word[esi+0x54]==0xffff at 0x5aa631 after 0x5aaf70 returned al!=0 (or after al==0 with word[+0x54]!=0xffff at 0x5aa623). 0x5aaf70 returns al=0 at once when word[+0x54]==0xffff on entry (0x5aaf7b). Otherwise it writes only byte [+0x56] and returns al=[+0x56]: when [+0x56]!=1 with no call; when slot 0x78 (0x5b3cd0 -> slot 0x130 0x5adbd0 -> IDirectSoundBuffer::GetStatus) returns nonzero, a chain that stores only to its own stack out-parameter; else it stores [+0x56]=0, calls slot 0x80 (0x5b3a50, given only the sound object and the id) and returns [+0x56]. None of these paths writes the voice's +0x54, so word[+0x54] at 0x5aa631 equals its value at 0x5aaf70's entry, which was !=0xffff whenever al!=0, and the jne at 0x5aa639 is always taken on the al!=0 path; on the al==0 path 0x5aa623 already sent word==0xffff to 0x5aa62a. Caveat: 0x5b3a50's callees are not traced, but its own stores write zeros only and do not reach the voice object (lead ruling, checkpoint 6, worker g04's finding)."
  }
 }
