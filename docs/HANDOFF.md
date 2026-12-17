@@ -9,6 +9,7 @@ Then `AGENTS.md`; the lead also `prompts/lead.md`. Dated history, landed PRs and
 | Machine | Role | Toolchain | Limits |
 |---|---|---|---|
 | Windows PC: Ryzen 5 2600, 16 GB, Windows 11 | main; holds the single ledger, runs every build, try, regress, wave and in-game step | MSVC 19.44 (reference); tools with `.venv\Scripts\python.exe` | regress `--jobs 4` |
+| Same PC, Devin session | engineering by pull request from the worktree `../ogp4-devin`; the big lane (over 512 bytes) as a second worker pool (`docs/DEVIN-TASKS.md`) | the main checkout's toolchain for workers | 2 workers beside a Claude wave, 4 when Claude is idle; none in-game or during the nightly |
 | Linux Mint laptop, 4 GB | proposals only (types, names, boundary evidence) by PR; no workers | MSVC 19.52 under Wine | `--jobs 1`, batches of 50 |
 
 `state/gp4re.sqlite` is not in git; copy it with its `-wal`/`-shm` (Claude Code closed) when
@@ -20,7 +21,16 @@ switching machines. Backups: `state/backups/`.
   `docs/laptop/`, `docs/t3/`, `tools/t3/`, `tools/laptop_*.py`, `docs/LAPTOP-TASKS.md`); it adopts them
   into its own paths at checkpoints, and answers laptop requests only under `## Desktop answers` in
   `docs/laptop/REQUESTS.md`.
-- Both machines share one Claude usage limit: count tokens per wave with `tools/token_report.py` (N2).
+- The lead and the laptop share one Claude usage limit: count tokens per wave with `tools/token_report.py` (N2).
+  Devin's budget is separate. The lead spends Claude on waves up to 512 bytes, sweeps and checkpoints; code
+  fixes, models, layouts and the big lane are Devin's (`docs/WORKLOAD.md` section 8).
+- The lead's lists for Devin are two sections of the session note: "Next checkpoint" (fixes, models, layouts)
+  and "For Devin" (addresses it may claim with `--addr`). Devin's requests are "For the lead" in
+  `docs/devin/SESSION-*.md`. Neither session edits the other's files.
+- At a checkpoint the lead merges `origin/main` into its branch first (Devin's pull requests, then the
+  laptop's), then freezes the next wave. Never mid-wave: it breaks the freeze.
+- `state/INGAME` exists while the owner runs an in-game step and while the lead merges at a checkpoint: the
+  lead creates it before and removes it after; Devin's workers stop while it is there.
 - Gates, lint and prompts are frozen for the length of a wave (N3): record `tools/wave_freeze.py`'s
   fingerprint at the start; rules found mid-wave go on the session note's "next checkpoint" list.
 - Lead calls are made by written rule and recorded (rulings tsv files, STATE.md "for weekly review");
