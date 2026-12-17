@@ -66,6 +66,7 @@ GMEM_MOVEABLE, GMEM_ZEROINIT = 0x2, 0x40
 INVALID_HANDLE = 0xFFFFFFFF
 FILE_HANDLE_BASE, FIND_HANDLE_BASE = 0x00001000, 0x00002000
 PREOPEN_LO, PREOPEN_HI = 0x00003000, 0x00004000   # handles a caller opened before this run
+REG_BASE = 0x00005000                              # handles of keys RegCreateKeyExA opens
 MAX_IO = 0x00400000
 CREATE_NEW, CREATE_ALWAYS, TRUNCATE_EXISTING = 1, 2, 5
 
@@ -116,6 +117,8 @@ class ImportStubs:
         self.finds: dict[int, list[str]] = {}
         self.next_file, self.next_find = FILE_HANDLE_BASE, FIND_HANDLE_BASE
         self.closed: set[int] = set()
+        self.next_reg = REG_BASE
+        self.reg_keys: set[int] = set()
         self.com.reset()
         self.last_error = 0
         self.tls: dict[int, int] = {}
@@ -505,13 +508,22 @@ class ImportStubs:
         self.tls.pop(i, None)
         return 1, (i,)
 
-    # ------------------------------------------------ registry: an empty one (every key is missing)
+    # ------------------------------------------------ registry: keys open empty and can be written
     # A valid environment the game handles (D3DX's CPU-dispatch setup asks for an optional key,
     # GP4 for optional settings); the calls are logged and compared like every other import.
+    # Opens succeed half the time but the key is empty (values still return ERROR_FILE_NOT_FOUND);
+    # RegCreateKeyExA makes keys values can be written to (i01: GP4's settings path opens
+    # "Software" first and exits early when every open fails, never reaching create/set).
     def reg_open_key(self, hkey, sub, ph):
         logged = (hkey, self._cstring(sub) if sub else None, self._norm(ph))
-        if ph:
-            self._write(ph, b"\0\0\0\0")
+        if not ph:
+            return 87, logged                        # ERROR_INVALID_PARAMETER
+        if self.rng.randrange(2) == 0:
+            h, self.next_reg = self.next_reg, self.next_reg + 4
+            self.reg_keys.add(h)
+            self._write(ph, struct.pack("<I", h))
+            return 0, logged                         # ERROR_SUCCESS
+        self._write(ph, b"\0\0\0\0")
         return 2, logged                             # ERROR_FILE_NOT_FOUND
 
     def reg_open_key_ex(self, hkey, sub, options, sam, ph):
@@ -519,10 +531,51 @@ class ImportStubs:
         return eax, logged + (options, sam)
 
     def reg_query_value_ex(self, hkey, name, reserved, ptype, data, pcb):
-        return 6, (hkey, self._cstring(name) if name else None, self._norm(ptype), self._norm(data), self._norm(pcb))
+        # an open key is empty: every value name is missing (ERROR_FILE_NOT_FOUND, 2);
+        # anything else is not a handle this run opened (ERROR_INVALID_HANDLE, 6)
+        return (2 if hkey in self.reg_keys else 6), \
+            (hkey, self._cstring(name) if name else None, self._norm(ptype), self._norm(data), self._norm(pcb))
+
+    def reg_create_key_ex(self, hkey, sub, reserved, cls, options, sam, sec, ph, pdisp):
+        """A create that succeeds (4 of 5): the new key lives in reg_keys so values can be
+        written to it and it can be closed (i01: GP4 stores its settings under a key it
+        creates on first run)."""
+        logged = (hkey, self._cstring(sub) if sub else None, reserved,
+                  self._cstring(cls) if cls else None, options, sam,
+                  self._norm(sec), self._norm(ph), self._norm(pdisp))
+        if not ph:
+            return 87, logged                        # ERROR_INVALID_PARAMETER
+        if self.rng.randrange(5) == 0:
+            self._write(ph, b"\0\0\0\0")
+            return 5, logged                         # ERROR_ACCESS_DENIED
+        h, self.next_reg = self.next_reg, self.next_reg + 4
+        self.reg_keys.add(h)
+        self._write(ph, struct.pack("<I", h))
+        if pdisp:
+            self._write(pdisp, struct.pack("<I", self.rng.choice((1, 2))))   # REG_CREATED / REG_OPENED
+        return 0, logged                             # ERROR_SUCCESS
+
+    def reg_set_value_ex(self, hkey, name, reserved, dwtype, data, cb):
+        if cb > MAX_IO:
+            raise Unsupported(f"RegSetValueExA of {cb:#x} bytes")
+        try:
+            raw = b"" if not data or cb == 0 else bytes(self.uc.mem_read(data, cb))
+        except UcError:
+            raise Unsupported(f"pointer {data:#010x} is not mapped")
+        # log the value as text: _show() formats non-str args as hex ints, and bytes would crash it
+        logged = (hkey, self._cstring(name) if name else None, reserved, dwtype,
+                  raw.hex() if len(raw) <= 32 else hashlib.sha256(raw).hexdigest()[:16], cb)
+        if hkey not in self.reg_keys:
+            return 6, logged                         # ERROR_INVALID_HANDLE
+        if self.rng.randrange(8) == 0:
+            return 5, logged                         # ERROR_ACCESS_DENIED
+        return 0, logged                             # ERROR_SUCCESS
 
     def reg_close_key(self, hkey):
-        return 6, (hkey,)                            # ERROR_INVALID_HANDLE: no key is ever open
+        if hkey in self.reg_keys:
+            self.reg_keys.remove(hkey)
+            return 0, (hkey,)                        # ERROR_SUCCESS
+        return 6, (hkey,)                            # ERROR_INVALID_HANDLE
 
     def get_version_ex(self, p):
         """A fixed Windows XP SP3 (5.1.2600, NT platform): OSVERSIONINFOA, or the EX form (size 156)."""
@@ -739,6 +792,8 @@ STUBS = {
     "advapi32.dll!RegOpenKeyA": (3, ImportStubs.reg_open_key),
     "advapi32.dll!RegOpenKeyExA": (5, ImportStubs.reg_open_key_ex),
     "advapi32.dll!RegQueryValueExA": (6, ImportStubs.reg_query_value_ex),
+    "advapi32.dll!RegCreateKeyExA": (9, ImportStubs.reg_create_key_ex),
+    "advapi32.dll!RegSetValueExA": (6, ImportStubs.reg_set_value_ex),
     "advapi32.dll!RegCloseKey": (1, ImportStubs.reg_close_key),
     "kernel32.dll!SetLastError": (1, ImportStubs.set_last_error),
     "kernel32.dll!VirtualAlloc": (4, ImportStubs.virtual_alloc),
