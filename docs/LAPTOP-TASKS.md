@@ -90,7 +90,7 @@ substitutions (type, field and name) from the adoption lists, so the desktop's r
 | L6 | GitHub sources, offset database and the owner's mod downloads done; CSM `.cuh` unpacked with seb3773/uharc and compared with the non-CSM version (all 24 CSM sites also in it); the Rust unpackers untimed (no toolchain) | `docs/laptop/SESSION-2026-12-17-2.md` |
 | L7 | done for checkpoint 6 (0c82750); next run after the next desktop wave | `docs/laptop/SESSION-2026-12-17-2.md` |
 | L8 | done: four models in `docs/laptop/models/` (font manager adopted; wall clock, DirectSound enumeration / `IKsPropertySet`, `Lock` for the desktop to test) | `docs/laptop/SESSION-2026-12-17-2.md` |
-| L9 | pending | - |
+| L9 | done for 0c82750: 245 flagged files (not 90), 121 fully mechanical; `docs/types/phase6-substitutions.tsv` (1,310 rows, every patched object compiles identical); 124 not-mechanical items listed in the note | `docs/laptop/SESSION-2026-12-17-3.md` |
 
 ## Never
 
