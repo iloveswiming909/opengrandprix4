@@ -577,8 +577,11 @@ def build_parser() -> argparse.ArgumentParser:
     cs.add_argument("--min", type=int, default=8)
     s.set_defaults(fn=cmd_capture)
     s = sub.add_parser("runtime", help="(lead) prepare/run the in-game T2 harness")
-    s.add_argument("action", choices=["prepare", "install", "uninstall", "coverage-import", "launch"])
-    s.add_argument("arg", nargs="?")
+    s.add_argument("action", choices=["prepare", "install", "uninstall", "coverage-import", "launch", "preflight", "verify"])
+    s.add_argument("arg", nargs="?", help="preflight/verify: the At-the-PC step (smoke, m3-off, m3-on, capture, d3d or 2-6)")
+    s.add_argument("--hooks", choices=["on", "off"], help="install: every reconstruction hooked or listed off "
+                   "(overrides GP4RE_HOOKS; `set` in PowerShell does not set an environment variable)")
+    s.add_argument("--step", help="launch: run the preflight for this step after the sound setting and refuse to launch on a FAIL")
     snd = s.add_mutually_exclusive_group()
     snd.add_argument("--no-sound", dest="sound", action="store_false", default=None,
                      help="launch: the hook gives GP4 no DirectSound device ([runtime] no_sound=1; capture runs)")
