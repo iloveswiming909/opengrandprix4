@@ -14,7 +14,10 @@ function with an accepted twin, this script:
    two different addresses (the map would be ambiguous);
 3. copies the twin's accepted source, rewrites every hex literal found in the map (keeping its
    digit count and case), renames a FUN_<twin> identifier to FUN_<addr> and writes
-   build/scratch/<addr>/vN.cpp;
+   build/scratch/<addr>/vN.cpp, with a first line `// twin_retry: gates <fingerprint>` (the
+   wave-freeze gates digest, tools/wave_freeze.py): `work try` refuses a source byte-identical to
+   an earlier attempt, so the stamp lets the same copy be tried again after a gate change while a
+   copy under unchanged gates stays identical (and is refused, as it should be);
 4. with --try: claims the function as agent `twin`, runs `work try --accept`, and releases the
    claim if it does not pass, so a model tier can pick it up.
 
@@ -42,6 +45,7 @@ AGENT = "twin"
 HEX = re.compile(r"\b0[xX]([0-9a-fA-F]+)\b")
 IMPL = re.compile(r"GP4_IMPL\(\s*0[xX]([0-9a-fA-F]+)\s*,\s*([A-Za-z_]\w*)")
 BRANCH = ("call", "jmp")
+STAMP = re.compile(r"^// twin_retry: gates \S*[ \t]*\r?\n", re.M)
 
 
 class TwinError(Exception):
@@ -122,6 +126,21 @@ def rewrite_source(src: str, amap: dict[int, int], twin: int, target: int) -> tu
     if re.search(r"layout=", out):
         warnings.append("spec uses a layout made for the twin; the emu gate decides if it fits")
     return out, warnings
+
+
+def stamp_gates(src: str, gates: str) -> str:
+    """Put `// twin_retry: gates <gates>` on the first line, dropping any stamp the twin's own
+    source carried (a twin accepted from a twin copy) so stamps never pile up."""
+    return f"// twin_retry: gates {gates}\n" + STAMP.sub("", src)
+
+
+def gates_fingerprint() -> str:
+    """The gates digest tools/wave_freeze.py prints (`gates 055ecfae6631`)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("wave_freeze", ROOT / "tools" / "wave_freeze.py")
+    wf = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(wf)
+    return wf.gates_fingerprint()
 
 
 def gp4re(*args: str) -> str:
@@ -222,6 +241,8 @@ def main() -> int:
     binary, md, con = gp4_binary(), Cs(CS_ARCH_X86, CS_MODE_32), db.connect()
     summary = {"agent": AGENT, "accepted": [], "not_passed": [], "skipped": [], "warnings": {}}
     only = int(a.addr, 16) if a.addr else None
+    gates = gates_fingerprint()
+    summary["gates"] = gates
     for n, (target, twin, size, src_rel) in enumerate(candidates(con, only)):
         if a.limit is not None and n >= a.limit:
             break
@@ -245,7 +266,7 @@ def main() -> int:
             print(f"{tag}: would try ({len(amap)} addresses mapped){'; ' + '; '.join(warns) if warns else ''}")
             continue
         out = next_scratch(target)
-        out.write_text(src)
+        out.write_text(stamp_gates(src, gates))
         rel = str(out.relative_to(ROOT))
         if not claimed(gp4re("work", "claim", "--addr", f"{target:#x}"), target):
             print(f"{tag}: SKIP could not claim (another agent holds it?)", flush=True)

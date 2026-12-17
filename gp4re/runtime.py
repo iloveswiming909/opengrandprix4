@@ -495,7 +495,7 @@ def set_ini(ini: Path, section: str, key: str, value: str) -> None:
     ini.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def launch(mask_arg: str | None = None, sound: bool | None = None) -> None:
+def launch(mask_arg: str | None = None, sound: bool | None = None, step: str | None = None) -> None:
     """Start the runtime copy's GP4.exe directly (never GPxPatch), with an optional CPU mask set
     while the process is still suspended, so every thread GP4 creates inherits it. The unmodified
     exe runs; only the process affinity differs. Mask: the argument (e.g. 1 = CPU 0), else
@@ -508,6 +508,11 @@ def launch(mask_arg: str | None = None, sound: bool | None = None) -> None:
     if sound is not None:      # review N4: capture runs without sound (the hook stubs dsound)
         set_ini(rt / "gp4hook.ini", "runtime", "no_sound", "0" if sound else "1")
         print(f"[runtime] no_sound={'0' if sound else '1'} in {rt / 'gp4hook.ini'}")
+    if step:
+        from . import preflight as pf
+        rep, mode = pf.preflight(step, rt, build_dir() / "hook" / "dinput8.dll", db_path(), main_root() / "build" / "m3")
+        if rep.print(f"preflight {mode}", "READY", "NOT READY: not launching"):
+            raise SystemExit(1)
     CREATE_SUSPENDED = 0x4
     proc = subprocess.Popen([str(exe)], cwd=str(rt), creationflags=CREATE_SUSPENDED)
     k32 = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -530,7 +535,7 @@ def main(a) -> None:
         dll = build_hook()
         shutil.copyfile(dll, rt / "dinput8.dll")
         res = write_ini(rt, only_runtime=a.arg == "runtime-only", coverage=os.environ.get("GP4RE_COVERAGE") == "1",
-                        hooks_on=os.environ.get("GP4RE_HOOKS", "1") != "0")
+                        hooks_on=(a.hooks == "on") if getattr(a, "hooks", None) else os.environ.get("GP4RE_HOOKS", "1") != "0")
         print(f"installed {rt / 'dinput8.dll'}: {res['hooks']} of {res['listed']} reconstructions hooked, "
               f"coverage={'on' if res['coverage'] else 'off'}")
         print(f"patch placement checked against {res['decoded']} + {res['alt']} decoded instructions: "
@@ -542,7 +547,20 @@ def main(a) -> None:
         print(f"launch {rt / 'GP4.exe'} directly (not through GPxPatch.exe); results land in gp4hook.log, "
               f"gp4hook_vm.log, coverage.log and telemetry.csv; then run: python tools/m0_report.py")
     elif a.action == "launch":
-        launch(a.arg, getattr(a, "sound", None))
+        launch(a.arg, getattr(a, "sound", None), getattr(a, "step", None))
+    elif a.action in ("preflight", "verify"):
+        from . import preflight as pf
+        rt = runtime_dir()
+        if not a.arg:
+            raise SystemExit(f"runtime {a.action} <step>: one of {', '.join(pf.NAMES)} (or 2-6)")
+        if a.action == "preflight":
+            if getattr(a, "sound", None) is not None:     # same effect as launch's flag, so the check sees it
+                set_ini(rt / "gp4hook.ini", "runtime", "no_sound", "0" if a.sound else "1")
+            rep, mode = pf.preflight(a.arg, rt, build_dir() / "hook" / "dinput8.dll", db_path(), main_root() / "build" / "m3")
+            raise SystemExit(rep.print(f"preflight {mode}", "READY", "NOT READY: fix the FAIL lines, then run the preflight again"))
+        rep, what = pf.verify(a.arg, rt)
+        raise SystemExit(rep.print(f"verify {what} (runtime/GP4/gp4hook.log, telemetry.csv)",
+                                   "RUN COUNTS", "RUN DOES NOT COUNT: fix the FAIL lines and repeat it"))
     elif a.action == "uninstall":
         p = runtime_dir() / "dinput8.dll"
         p.unlink(missing_ok=True)

@@ -115,12 +115,16 @@ def adopted() -> dict:
 
 
 @lru_cache(maxsize=1)
-def adoption_lists() -> dict[int, set[str]]:
+def adoption_lists(root: Path | None = None) -> dict[int, set[str]]:
+    """{function: {type}} from docs/types/adoption-*.tsv. The type is the row's `class` column
+    when the file has one and the row fills it (adoption-R5.tsv lists SlotTable, FontManager, ...);
+    otherwise the file stem (adoption-CarDynamicData.tsv, whose third column is `base`)."""
     out: dict[int, set[str]] = {}
-    for p in ADOPTION.glob("adoption-*.tsv"):
-        t = p.stem[len("adoption-"):]
+    for p in sorted((root or ADOPTION).glob("adoption-*.tsv")):
+        stem = p.stem[len("adoption-"):]
         with p.open(encoding="utf-8") as fh:
             for r in csv.DictReader(fh, delimiter="\t"):
+                t = (r.get("class") or "").strip() or stem
                 out.setdefault(int(r["function"], 16), set()).add(t)
     return out
 

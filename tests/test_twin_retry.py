@@ -122,6 +122,38 @@ class RewriteTest(unittest.TestCase):
         self.assertFalse(tr.claimed(ok, 0x51E004))
 
 
+class GateStampTest(unittest.TestCase):
+    AMAP = RewriteTest.AMAP
+
+    def copy(self, gates: str) -> str:
+        src, _ = tr.rewrite_source(SRC, self.AMAP, 0x401000, 0x51E000)
+        return tr.stamp_gates(src, gates)
+
+    def test_new_gates_new_copy_same_gates_same_copy(self):
+        a, b = self.copy("055ecfae6631"), self.copy("0123456789ab")
+        self.assertNotEqual(a, b)                          # a gate change earns a new try
+        self.assertEqual(a, self.copy("055ecfae6631"))     # unchanged gates: still refused as identical
+        self.assertTrue(a.startswith("// twin_retry: gates 055ecfae6631\n"))
+
+    def test_restamp_replaces_old_stamp(self):
+        twice = tr.stamp_gates(self.copy("0123456789ab"), "055ecfae6631")
+        self.assertEqual(twice, self.copy("055ecfae6631"))
+        self.assertEqual(twice.count("twin_retry: gates"), 1)
+
+    def test_stamp_passes_lint(self):
+        import tempfile
+        from gp4re.verify import lint_candidate
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "cand.cpp"
+            src = self.copy("055ecfae6631").replace("]. FUNCTION: GP4", "].\n// FUNCTION: GP4")
+            p.write_text(src)
+            self.assertEqual(lint_candidate(0x51E000, p), [])
+
+    def test_fingerprint_is_the_wave_freeze_gates_digest(self):
+        fp = tr.gates_fingerprint()
+        self.assertRegex(fp, r"^[0-9a-f]{12}$")
+
+
 class ExistingSourceTest(unittest.TestCase):
     def test_finds_either_track(self):
         import tempfile
