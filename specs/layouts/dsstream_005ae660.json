@@ -1,0 +1,14 @@
+{
+  "_evidence": "docs/laptop/models/directsound-lock.md: CAAudioDriverDX8EAX stream channels for 0x005ae660 / 0x005ae6a0 (size[i]=0x4000 matched to dsbuf_pair_4000, 4-aligned writePos[i], fake-file stream handles)",
+  "size": "0x260",
+  "fields": [
+    {"off": "0x1c",  "type": "ptr", "size": 8, "fill": "u32{=0x3000,0x3004}"},
+    {"off": "0x20",  "type": "ptr", "size": 8, "fill": "u32[0..0x10000]"},
+    {"off": "0x24",  "type": "ptr", "size": 8, "fill": "u32{=0,4,0x1000,0x3ff8,0x3ffc}"},
+    {"off": "0x28",  "type": "ptr", "size": 8, "fill": "u32{=0x4000}"},
+    {"off": "0x2c",  "type": "ptr", "size": 2, "fill": "u8{=0,1,1}"},
+    {"off": "0x30",  "type": "ptr", "size": 2, "fill": "u8{=0,1}"},
+    {"off": "0x36",  "type": "u16", "values": [0, 1, 2]},
+    {"off": "0x25c", "type": "ptr", "size": 8, "fill": "layout=dsbuf_pair_4000"}
+  ]
+}
