@@ -529,4 +529,16 @@ def _summary(addr: int, gates: list[dict]) -> dict:
 
 def _all_external(e: dict) -> bool:
     reasons = e.get("invalid_reasons", {})
-    return bool(reasons) and all(k.startswith("external") for k in reasons)
+    if not reasons or not all(k.startswith("external") for k in reasons):
+        return False
+    from .stubs import STUBS as _STUB_TABLE
+    modelled = {s.lower() for s in _STUB_TABLE}
+    for k in reasons:
+        sym = k.split("external:", 1)[-1].strip().split(" (", 1)[0].strip()
+        if sym.lower() in modelled:
+            return False          # external at a modelled import means the model itself broke a case
+    cov = e.get("coverage") or {}
+    if e.get("reason") == "insufficient target-body coverage" and cov.get("blocks_hit", 0) == 0 \
+            and not e.get("replay_passed"):
+        return False              # nothing of the body ran: pending-runtime would attest to nothing
+    return True
