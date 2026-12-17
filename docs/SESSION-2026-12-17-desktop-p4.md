@@ -73,3 +73,15 @@ mismatch 79 + 2 runtime, shape tier C 18, emu coverage inconclusive 11, coverage
 (timeout) 9, shape+emu 1 (0x005ab750), no-gate runtime row 1 (0x004b4c40). No function changed
 verdict after 12-13, so nothing to re-run alone and nothing to requeue. The 20 timeout/inconclusive
 rows of the old set are re-run alone once the PC is free (not a requeue: an old-set re-check).
+
+## 3. M3 hooks off x2 (owner, 13:2x-13:37): not deterministic
+
+Both runs verified (preflight READY, verify RUN COUNTS: 0 hooks, dsound stubbed, 402 watches, one row
+per step, 0 faults; off 6,747 steps, off2 5,918). Diff over steps 1..5,918: 375 of 405 columns differ.
+The sim clocks never differ (clock, step, stepper, dtms, dtfrac, cwnorm, fpucw, mxcsr), so the step
+alignment holds. Order of divergence: `ccSpeed` on all 22 cars at step 1 (it varies every step: 3,261
+distinct values in A); fuelLaps and engineRPM at step 125; positions, speeds, steering at 571-578
+(the cars start moving); segNr 601; timeLast 3,275. The original differs from itself from the first
+step: a random state seeded per run (time or tick based, not located yet) drives ccSpeed. M3 stops
+here as planned: a hooks-on diff means nothing until the seed is pinned. Next (lead, static): find the
+seed and its source, add a hook option that pins it, then repeat step 3.
