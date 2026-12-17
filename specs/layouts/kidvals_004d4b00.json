@@ -1,0 +1,7 @@
+{
+ "_evidence": "Values array of kidtab_004d4b00: 4 child pointers, each null (cleared slot; both 'test ecx,ecx; je' arms) or a leaf child of the family (leaf_004d4b00).",
+ "size": 16,
+ "fields": [
+  {"off": 0, "type": "ptr", "count": 4, "stride": 4, "size": 276, "nullable": true, "fill": "layout=leaf_004d4b00"}
+ ]
+}

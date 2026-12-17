@@ -1,0 +1,9 @@
+{
+ "_evidence": "L4: head node of the style list 0x00b36ab8 (0x10c bytes, see fontstyles_00b36ab8): key +0 in {0, 1, 2} (0x005b9533 compares it with the wanted key), value +4 a family name ('', 'A' or 'AA', fontname_00b2ec28), next +0x108 the key-1 node (fontstyle_1_00b36ab8).",
+ "size": 268,
+ "fields": [
+  {"off": 0, "type": "i32", "values": [0, 1, 2]},
+  {"off": 4, "type": "ptr", "size": 4, "fill": "layout=fontname_00b2ec28"},
+  {"off": "0x108", "type": "ptr", "size": 268, "fill": "layout=fontstyle_1_00b36ab8"}
+ ]
+}

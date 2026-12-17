@@ -1,0 +1,7 @@
+{
+ "_evidence": "+4 object of voicehost_004cd360: 0x005b1b70 reads its +8 ('mov ecx,[ecx+8]') and calls slot +8 of that table: +8 = voicetab_004cd360. Other bytes zero, as in 0x004cd360's accepted spec.",
+ "size": 32,
+ "fields": [
+  {"off": 8, "type": "ptr", "size": 32, "fill": "layout=voicetab_004cd360"}
+ ]
+}

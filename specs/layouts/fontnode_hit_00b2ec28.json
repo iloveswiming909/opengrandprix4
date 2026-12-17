@@ -1,0 +1,18 @@
+{
+ "_evidence": "L4: a loaded FontNode (include/gp4/types/FontManager.h, 0x2151c bytes: new 0x2151c at 0x005b99b8) whose key at +0x21490 is 'Fonts\\16.gpf' (dwords 0x746e6f46 0x36315c73 0x6670672e, then the zero background): the key GetFont 0x005b9740 builds for family '' and size 16 with an empty base path. Glyph table: +0 int16 char->glyph (0x005cc3c9; chars 0..255 map to glyphs 0..3 or -1 = no glyph, 0x005cc3d2; every other char maps to glyph 0 through the zero background, as after the constructor 0x005cc280), +0x20000 256 glyphs of 20 bytes, advance at +0x10 (0x005cc3e1) in 0..16, the other four floats in 0..1; height +0x21480 (0x005cc430) in 4..32; texture +0x2148c a modelled IDirect3DTexture8 (released by 0x005cc2e0); refcount +0x21510 1..9 (GetFont increments it on a hit); next +0x21514 and prev +0x21518 null (the last node).",
+ "size": 136476,
+ "fields": [
+  {"off": 0, "type": "u16", "count": 256, "stride": 2, "values": [0, 1, 2, 3, "0xffff"]},
+  {"off": "0x20000", "type": "f32", "count": 256, "stride": 20, "lo": 0, "hi": 1},
+  {"off": "0x20004", "type": "f32", "count": 256, "stride": 20, "lo": 0, "hi": 1},
+  {"off": "0x20008", "type": "f32", "count": 256, "stride": 20, "lo": 0, "hi": 1},
+  {"off": "0x2000c", "type": "f32", "count": 256, "stride": 20, "lo": 0, "hi": 1},
+  {"off": "0x20010", "type": "f32", "count": 256, "stride": 20, "lo": 0, "hi": 16},
+  {"off": "0x21480", "type": "f32", "lo": 4, "hi": 32},
+  {"off": "0x2148c", "type": "ptr", "size": 16, "fill": "com=IDirect3DTexture8"},
+  {"off": "0x21490", "type": "u32", "values": ["0x746e6f46"]},
+  {"off": "0x21494", "type": "u32", "values": ["0x36315c73"]},
+  {"off": "0x21498", "type": "u32", "values": ["0x6670672e"]},
+  {"off": "0x21510", "type": "i32", "lo": 1, "hi": 9}
+ ]
+}

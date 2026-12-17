@@ -78,6 +78,7 @@
 0x0048b2c0 InitCarSteeringWheels func confirmed
 0x0048b390 RenderCarSteeringWheels func confirmed
 0x0048e0b0 CCarDynamicTexture_CreateVertexBuffer func confirmed
+0x00494c30 Camera_BuildViewMatrix func provisional
 0x00498f10 Render_SetupFog func provisional
 0x0049eeb0 CollisionMesh_ClassifyPoint func provisional
 0x004ac2d0 Log_AppendLine func provisional

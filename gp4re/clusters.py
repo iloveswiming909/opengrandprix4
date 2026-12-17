@@ -117,4 +117,55 @@ def order(con, rows: list[dict]) -> list[dict]:
             band = (2, 0, 0, 0, 0)
         return (-(r["priority"] or 0), band, r["pending"] > 0, r["size"], a)
 
-    return sorted(rows, key=key)
+    return _callee_first(con, sorted(rows, key=key), open_, tw)
+
+
+def _callee_first(con, ranked: list[dict], open_: set[int], tw: set[int]) -> list[dict]:
+    """Callee-first pass over an ordered candidate list (one edges query).
+
+    A function with a direct callee that is still todo/deferred goes after that callee when the
+    callee is itself a candidate of this claim; when the callee is not a candidate (outside the
+    claim's filters, deferred, held by another worker) the function goes to the end, behind the
+    rest of its priority band. Prioritised functions are left where they are.
+    """
+    ids = [r["addr"] for r in ranked]
+    if not ids:
+        return ranked
+    todo_callees = defaultdict(set)                    # src -> direct callees still todo/deferred
+    q = ("SELECT e.src, e.dst FROM edges e JOIN ledger c ON c.addr=e.dst "
+         "WHERE e.kind IN ('call','tail') AND e.src!=e.dst AND c.state IN ('todo','deferred')")
+    for src, dst in con.execute(q):
+        if src in open_:
+            todo_callees[src].add(dst)
+    if not todo_callees:
+        return ranked
+    by = {r["addr"]: r for r in ranked}
+    exempt = lambda a: bool(by[a]["priority"])  # twins are tried by twin_retry first; leftovers wait for callees too
+    blocked = {a for a in ids if a in todo_callees and not exempt(a)
+               and any(c not in open_ for c in todo_callees[a])}
+    grew = True
+    while grew:                                        # a caller of a deprioritised callee waits too
+        grew = False
+        for a in ids:
+            if a not in blocked and not exempt(a) and any(c in blocked for c in todo_callees.get(a, ())):
+                blocked.add(a)
+                grew = True
+    pos = {a: i for i, a in enumerate(ids)}
+    out, state = [], {}
+
+    def place(a):                                      # callees (candidates) first; cycles: first wins
+        if state.get(a):
+            return
+        state[a] = 1
+        if not exempt(a):
+            for c in sorted(todo_callees.get(a, ()), key=lambda c: pos.get(c, 0)):
+                if c in by and c not in blocked:
+                    place(c)
+        out.append(by[a])
+
+    for a in ids:
+        if a not in blocked:
+            place(a)
+    out.extend(by[a] for a in ids if a in blocked)
+    # a prioritised row must stay ahead of the unprioritised ones: stable re-sort on priority only
+    return sorted(out, key=lambda r: -(r["priority"] or 0))

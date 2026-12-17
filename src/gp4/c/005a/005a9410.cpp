@@ -21,4 +21,4 @@ int32_t __fastcall FUN_005a9410(Unknown_005a9410* self, void* /*edx*/) {
     if (mode == 4) return ((Slot)self->Vptr00[0xf0 / 4])(self, nullptr);
     return 1;
 }
-GP4_IMPL(0x005a9410, FUN_005a9410, "thiscall(ptr[0x170]:{0:ptr[0x100]:{0xe8:u32{=0x005ccc10}, 0xec:u32{=0x005ccc10}, 0xf0:u32{=0x005ccc10}}, 0x4c:i32{0,1,2,3,4}}) -> i32")
+GP4_IMPL(0x005a9410, FUN_005a9410, "thiscall(ptr[0x170]:{0:ptr[0x100]:{0xe8:u32{=0x00446ae0}, 0xec:u32{=0x004480e0}, 0xf0:u32{=0x00449010}}, 0x4c:i32{=0,1,2,3,4,5,-1}}) -> i32")

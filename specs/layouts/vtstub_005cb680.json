@@ -1,0 +1,8 @@
+{
+  "_evidence": "Test vtable for GP4 objects whose virtual slot +0x08 or +0x64 is called with no stack arguments and an unused result (0x005c9630: `mov edx,[esi+0x180]; call [edx+8]` and `mov eax,[esi]; call [eax+0x64]`; 0x005c8d90 -> 0x005d27a0: `mov eax,[ecx]; jmp [eax+8]`). Both slots hold the accepted arity-0 stub 0x005cb680 (`mov eax,[ecx+0x20]; ret`), as in the accepted specs of 0x005d4c30 and 0x005c8d90. The real slots (Class_005fa2f8 slot 25 0x005c94f0 todo -> 0x005cebf0 deferred; Class_005fa8cc slot 2 0x005d4c30 -> slot 25 0x005cebf0 deferred) are not run: the stub keeps the comparison intact because the slots take no stack arguments.",
+  "size": 128,
+  "fields": [
+    {"off": "0x08", "type": "u32", "values": ["0x005cb680"]},
+    {"off": "0x64", "type": "u32", "values": ["0x005cb680"]}
+  ]
+}

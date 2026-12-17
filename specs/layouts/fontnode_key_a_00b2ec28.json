@@ -1,0 +1,11 @@
+{
+ "_evidence": "L4: overlay on fontnode_hit_00b2ec28: the loaded font for family 'A' at size 16, key (+0x21490) 'Fonts\\A16.gpf' = dwords 0x746e6f46 0x31415c73 0x70672e36 0x00000066; next (+0x21514) the 'AA' node (fontnode_key_aa_00b2ec28).",
+ "size": 136476,
+ "fields": [
+  {"off": "0x21490", "type": "u32", "values": ["0x746e6f46"]},
+  {"off": "0x21494", "type": "u32", "values": ["0x31415c73"]},
+  {"off": "0x21498", "type": "u32", "values": ["0x70672e36"]},
+  {"off": "0x2149c", "type": "u32", "values": ["0x66"]},
+  {"off": "0x21514", "type": "ptr", "size": 136476, "fill": "layout=fontnode_hit_00b2ec28+fontnode_key_aa_00b2ec28"}
+ ]
+}

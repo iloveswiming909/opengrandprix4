@@ -1,0 +1,7 @@
+{
+ "_evidence": "tags array (0x20 words) of slots_004cd220: 0, 1 (added for a bit of [[+0x68]+0x68]+0xa4) or 2 (added for a bit of +0x110); 0x004cd360 compares the fetched tag with 2.",
+ "size": 64,
+ "fields": [
+  {"off": 0, "type": "u16", "count": 32, "stride": 2, "values": [0, 1, 2]}
+ ]
+}

@@ -1,0 +1,7 @@
+{
+ "_evidence": "The object at Class_005f0e3c+0x7c (= [[owner+0x238]+8], stored by 0x004cd4d0): 0x004cd360 passes it as ecx to six voice-object methods (0x005a7740 and its neighbours), which start 'mov ecx,[ecx+4]; test ecx,ecx; je' and then look the voice up with 0x005b1b70: 'mov ecx,[ecx+8]; mov eax,[ecx]; call [eax+8]' (GetAt of a SlotTable-shaped table). So +4 is null or an object (voicemgr_004cd360) whose +8 is that table (voicetab_004cd360). This is the domain of 0x004cd360's accepted spec (src/gp4/c/004c/004cd360.cpp), on which all six calls ran validly.",
+ "size": 16,
+ "fields": [
+  {"off": 4, "type": "ptr", "size": 32, "nullable": true, "fill": "layout=voicemgr_004cd360"}
+ ]
+}

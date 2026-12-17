@@ -1,0 +1,7 @@
+{
+  "_evidence": "Record array walked by 0x005c8d90 (`mov eax,[esi]; mov ecx,ebx; add ecx,eax` with stride 0x5e4, `call 0x5d27a0` = `mov eax,[ecx]; jmp [eax+8]`): each 0x5e4-byte record starts with a GP4 vtable pointer whose slot +8 is called with no stack arguments. Three records (the item count at +0x10 is at most 3); the vptrs use the arity-0 stub table vtstub_005cb680, as in 0x005c8d90's accepted spec.",
+  "size": 6144,
+  "fields": [
+    {"off": 0, "type": "ptr", "size": 128, "fill": "layout=vtstub_005cb680", "count": 3, "stride": "0x5e4"}
+  ]
+}

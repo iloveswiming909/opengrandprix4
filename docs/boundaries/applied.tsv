@@ -18,19 +18,19 @@ date	addr	change	now	reason
 2026-12-09 16:04	0x005c5345	absorb 0x5c5150	excluded/data	false start: reached only by 0x005c5150's fall-through
 2026-12-09 16:04	0x005c736e	absorb 0x5c7350	excluded/data	false start: reached only by 0x005c7350's fall-through
 2026-12-09 16:04	0x005d7061	absorb 0x5d6fe0	excluded/data	false start: reached only by 0x005d6fe0's fall-through
-2026-12-09 16:04	0x0044d6b5	reinclude 0x0044d5e0	todo/game	real second entry: 0x0044d6b5 is also reached from outside the function (scan call=1); ledger edge from 0x0049d001; its own function, 0x0044d5e0 tail-calls it
-2026-12-09 16:04	0x00474cb8	reinclude 0x00474cb0	todo/game	real second entry: 0x00474cb8 is also reached from outside the function (scan call=1); ledger edge from 0x00477943; its own function, 0x00474cb0 tail-calls it
+2026-12-09 16:04	0x0044d6b5	reinclude 0x0044d5e0	excluded/data	real second entry: 0x0044d6b5 is also reached from outside the function (scan call=1); ledger edge from 0x0049d001; its own function, 0x0044d5e0 tail-calls it
+2026-12-09 16:04	0x00474cb8	reinclude 0x00474cb0	excluded/data	real second entry: 0x00474cb8 is also reached from outside the function (scan call=1); ledger edge from 0x00477943; its own function, 0x00474cb0 tail-calls it
 2026-12-09 16:04	0x00536911	reinclude 0x005368f2	todo/game	real second entry: 0x00536911 is also reached from outside the function (scan call=1); ledger edge from 0x004ac2c8; its own function, 0x005368f2 tail-calls it
 2026-12-09 16:04	0x005ab766	reinclude 0x005ab750	todo/game	real second entry: 0x005ab766 is also reached from outside the function (scan call=1); ledger edge from 0x004d2801; its own function, 0x005ab750 tail-calls it
-2026-12-09 16:04	0x005b4bd6	reinclude 0x005b4bd0	todo/game	real second entry: 0x005b4bd6 is also reached from outside the function (scan call=1); ledger edge from 0x00501294; its own function, 0x005b4bd0 tail-calls it
-2026-12-09 16:04	0x005b4cc6	reinclude 0x005b4cc0	todo/game	real second entry: 0x005b4cc6 is also reached from outside the function (scan call=1); ledger edge from 0x004fd3e2; its own function, 0x005b4cc0 tail-calls it
-2026-12-09 16:04	0x005b4e38	reinclude 0x005b4e30	todo/game	real second entry: 0x005b4e38 is also reached from outside the function (scan call=1); ledger edge from 0x005036e3; its own function, 0x005b4e30 tail-calls it
+2026-12-09 16:04	0x005b4bd6	reinclude 0x005b4bd0	excluded/data	real second entry: 0x005b4bd6 is also reached from outside the function (scan call=1); ledger edge from 0x00501294; its own function, 0x005b4bd0 tail-calls it
+2026-12-09 16:04	0x005b4cc6	reinclude 0x005b4cc0	excluded/data	real second entry: 0x005b4cc6 is also reached from outside the function (scan call=1); ledger edge from 0x004fd3e2; its own function, 0x005b4cc0 tail-calls it
+2026-12-09 16:04	0x005b4e38	reinclude 0x005b4e30	excluded/data	real second entry: 0x005b4e38 is also reached from outside the function (scan call=1); ledger edge from 0x005036e3; its own function, 0x005b4e30 tail-calls it
 2026-12-09 16:04	0x005bd7dd	reinclude 0x005bd760	excluded/data	real second entry: 0x005bd7dd is also reached from outside the function (scan call=1); ledger edge from 0x005d60a1; its own function, 0x005bd760 tail-calls it
 2026-12-09 16:04	0x005bdb1c	reinclude 0x005bd9c0	excluded/data	real second entry: 0x005bdb1c is also reached from outside the function (scan call=1); ledger edge from 0x005d08e1; its own function, 0x005bd9c0 tail-calls it
 2026-12-09 16:04	0x005cd4be	reinclude 0x005cd420	excluded/data	real second entry: 0x005cd46c is also reached from outside the function (scan call=1); ledger edge from 0x005d7d03; its own function, 0x005cd420 tail-calls it
 2026-12-09 16:04	0x005cd50e	reinclude 0x005cd4d0	excluded/data	real second entry: 0x005cd50e is also reached from outside the function (scan call=1); ledger edge from 0x005bdfe1; its own function, 0x005cd4d0 tail-calls it
-2026-12-09 16:04	0x005ced5b	reinclude 0x005ced00	todo/game	real second entry: 0x005ced5b is also reached from outside the function (scan call=1); ledger edge from 0x005d2722; its own function, 0x005ced00 tail-calls it
-2026-12-09 16:04	0x005d2da6	reinclude 0x005d2af0	todo/game	real second entry: 0x005d2da6 is also reached from outside the function (scan call=1); ledger edge from 0x005d3591; its own function, 0x005d2af0 tail-calls it
+2026-12-09 16:04	0x005ced5b	reinclude 0x005ced00	excluded/data	real second entry: 0x005ced5b is also reached from outside the function (scan call=1); ledger edge from 0x005d2722; its own function, 0x005ced00 tail-calls it
+2026-12-09 16:04	0x005d2da6	reinclude 0x005d2af0	excluded/data	real second entry: 0x005d2da6 is also reached from outside the function (scan call=1); ledger edge from 0x005d3591; its own function, 0x005d2af0 tail-calls it
 2026-12-09 16:04	0x004302e7	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x0042ff39, 0x0043021c)
 2026-12-09 16:04	0x00430329	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x0042ff39, 0x0043021c)
 2026-12-09 16:04	0x00430335	add-start	accepted/game	boundary ruling: shared tail: jumped from 2 functions (0x0042ff39, 0x0043021c)
@@ -49,8 +49,8 @@ date	addr	change	now	reason
 2026-12-09 16:04	0x00511d33	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x00511810, 0x005118b5)
 2026-12-09 16:04	0x00511d75	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x00511810, 0x005118b5)
 2026-12-09 16:04	0x0051245c	add-start	todo/game	boundary ruling: shared tail: jumped from 1 functions (0x0051248c)
-2026-12-09 16:05	0x00512721	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x00512311, 0x00512742)
-2026-12-09 16:05	0x00512735	add-start	todo/game	boundary ruling: shared tail: jumped from 1 functions (0x00512742)
+2026-12-09 16:05	0x00512721	add-start	excluded/data	boundary ruling: shared tail: jumped from 2 functions (0x00512311, 0x00512742)
+2026-12-09 16:05	0x00512735	add-start	excluded/data	boundary ruling: shared tail: jumped from 1 functions (0x00512742)
 2026-12-09 16:05	0x0052a544	add-start	excluded/data	boundary ruling: shared tail: jumped from 1 functions (0x0052a538)
 2026-12-09 16:05	0x005356b1	add-start	excluded/data	boundary ruling: shared tail: jumped from 2 functions (0x00535538, 0x00535541)
 2026-12-09 16:05	0x005368c1	add-start	excluded/data	boundary ruling: shared tail: jumped from 2 functions (0x00536823, 0x00536865)
@@ -77,12 +77,12 @@ date	addr	change	now	reason
 2026-12-09 16:06	0x0053df34	add-start	excluded/data	boundary ruling: shared tail: jumped from 3 functions (0x0053de3c, 0x0053de6f, 0x0053df05)
 2026-12-09 16:06	0x0053dfe7	add-start	excluded/data	boundary ruling: shared tail: jumped from 2 functions (0x0053df05, 0x0053df39)
 2026-12-09 16:06	0x005400a5	add-start	excluded/data	boundary ruling: shared tail: jumped from 1 functions (0x00540070)
-2026-12-09 16:06	0x005440b1	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x0054402f, 0x00544144)
-2026-12-09 16:06	0x00544233	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x0054402f, 0x00544144)
-2026-12-09 16:06	0x00544514	add-start	todo/game	boundary ruling: shared tail: jumped from 1 functions (0x00544553)
-2026-12-09 16:06	0x005445dd	add-start	todo/game	boundary ruling: shared tail: jumped from 1 functions (0x00544645)
-2026-12-09 16:06	0x00544d1d	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x00544cdb, 0x00544e45)
-2026-12-09 16:06	0x00544e7b	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x00544cdb, 0x00544e45)
+2026-12-09 16:06	0x005440b1	add-start	excluded/data	boundary ruling: shared tail: jumped from 2 functions (0x0054402f, 0x00544144)
+2026-12-09 16:06	0x00544233	add-start	excluded/data	boundary ruling: shared tail: jumped from 2 functions (0x0054402f, 0x00544144)
+2026-12-09 16:06	0x00544514	add-start	excluded/data	boundary ruling: shared tail: jumped from 1 functions (0x00544553)
+2026-12-09 16:06	0x005445dd	add-start	excluded/data	boundary ruling: shared tail: jumped from 1 functions (0x00544645)
+2026-12-09 16:06	0x00544d1d	add-start	excluded/data	boundary ruling: shared tail: jumped from 2 functions (0x00544cdb, 0x00544e45)
+2026-12-09 16:06	0x00544e7b	add-start	excluded/data	boundary ruling: shared tail: jumped from 2 functions (0x00544cdb, 0x00544e45)
 2026-12-09 16:06	0x005a9e80	add-start	todo/game	boundary ruling: tail-called function absorbed as a chunk: only 0x004d6b60 jumps to it, from outside its own run (next start after it 0x004d6cb0); Ghidra: FUN_005a9e80
 2026-12-09 16:06	0x005b45e0	add-start	todo/game	boundary ruling: tail-called function absorbed as a chunk: only 0x005b45c0 jumps to it, from outside its own run (next start after it 0x005b45d0); Ghidra: FUN_005b45e0
 2026-12-09 16:06	0x005b4f70	add-start	todo/game	boundary ruling: tail-called function absorbed as a chunk: only 0x005b4f50 jumps to it, from outside its own run (next start after it 0x005b4f60); Ghidra: FUN_005b4f70
@@ -142,8 +142,8 @@ date	addr	change	now	reason
 2026-12-09 16:11	0x005bffa6	absorb 0x5bff30	excluded/data	false start: reached only by 0x005bff30's fall-through
 2026-12-09 16:11	0x005c7372	absorb 0x5c7350	excluded/data	false start: reached only by 0x005c7350's fall-through
 2026-12-09 16:11	0x005cd46c	reinclude 0x005cd420	excluded/data	real second entry: 0x005cd46c is also reached from outside the function (scan call=1); ledger edge from 0x005d7d03; its own function, 0x005cd420 tail-calls it
-2026-12-09 16:11	0x0044e08d	add-start	todo/game	boundary ruling: shared tail: jumped from 2 functions (0x0044d5e0, 0x0044d6b5)
-2026-12-09 16:11	0x005d2d73	add-start	todo/game	boundary ruling: shared tail: jumped from 1 functions (0x005d2da6)
+2026-12-09 16:11	0x0044e08d	add-start	excluded/data	boundary ruling: shared tail: jumped from 2 functions (0x0044d5e0, 0x0044d6b5)
+2026-12-09 16:11	0x005d2d73	add-start	excluded/data	boundary ruling: shared tail: jumped from 1 functions (0x005d2da6)
 2026-12-09 16:11	0x0045534f	absorb 0x455200	excluded/data	false start: reached only by 0x00455200's fall-through
 2026-12-09 16:11	0x00460043	absorb 0x45fb70	excluded/data	false start: reached only by 0x0045fb70's fall-through
 2026-12-09 16:11	0x00460027	absorb 0x45fb70	excluded/data	false start: reached only by 0x0045fb70's fall-through
@@ -1095,3 +1095,26 @@ date	addr	change	now	reason
 2026-12-11 12:11	0x005cd4be	absorb 0x5cd420	excluded/data	false start: rest of 0x005cd420's else branch (fild [esp+0x14] at 0x5cd4ba falls in; pop esi; ret 0x10); the only other xref, call at 0x5d68d6, is in excluded linker padding 0x5d68d4..0x5d68e0 after 0x5d6830's ret 0xc (no edge into it)
 2026-12-11 12:11	0x005cd4ba	data 0x5cd420	excluded/data	false start: else-branch label of 0x005cd420 (jne at 0x5cd48b, reached also through the 0x5cd46c piece of the same body); added as a shared tail only because 0x5cd46c was a separate start; worker b03
 2026-12-11 12:11	0x005cd50e	absorb 0x5cd4d0	excluded/data	false start: 0x005cd4d0 falls from mov eax,[0xb2e808] at 0x5cd509 into 0x5cd50e and its epilogue (pop esi; add esp,0x40; ret at 0x5cd647) undoes 0x5cd4d0's frame; the only other xref, call at 0x5bdfe6, is in excluded linker padding 0x5bdfe1..0x5bdff0 after 0x5bdef0's ret 0xc (no edge into it); worker b03
+2026-12-11 19:41	0x0044d6b5	absorb 0x44d5e0	excluded/data	false start: 0x0044d5e0 falls from fld [esp+0x2c] at 0x44d6b1 into 0x44d6b5 (mov [edx+8],ecx with edx/ecx/st0 set by 0x44d5e0), inside its frame (sub esp,0x10; push ebx/esi/edi); the only other xref, call at 0x49d005, is in excluded linker padding 0x49d001..0x49d010 after ret at 0x49d000 (no edge into it); lead ruling 2026-12-11 ckpt4
+2026-12-11 19:41	0x00474cb8	absorb 0x474cb0	excluded/data	false start: 0x00474cb0's prologue (push ebx; mov ebx,[esp+0x10]; push ebp/esi/edi) falls into 0x474cb8, whose pop edi/esi/ebp/ebx; ret 0x10 at 0x474d19 undoes it; the only other xref, call at 0x477948, is in excluded linker padding 0x477943..0x477950 after ret 0x18 at 0x477940 (no edge into it); lead ruling 2026-12-11 ckpt4
+2026-12-11 19:41	0x00512742	absorb 0x512735	excluded/data	false start: 0x00512735 (cmp [0x7ad894],0; je 0x512311) falls into 0x512742 (mov ax,0x26; call 0x531f9c; jump table at 0x512760 -> 0x512721/0x51276c/0x512311), which loops back with jmp 0x512735 at 0x512799; no call, jump or table entry names 0x512742; lead ruling 2026-12-11 ckpt4
+2026-12-11 19:41	0x00544144	absorb 0x5440b1	excluded/data	false start: 0x544144 is call 0x54d798 in straight-line code of 0x005440b1's loop (mov esi,0x16 at 0x54413f falls in; the body loops back with jl 0x5440b1 at 0x54417a); only unaligned .rdata/.data dwords name it, no call, jump or edge; lead ruling 2026-12-11 ckpt4
+2026-12-11 19:41	0x00544553	absorb 0x544514	excluded/data	false start: 0x544553 (add eax,[edi+0xc]) consumes eax from movsx at 0x54454f inside 0x00544514's pushal..popal loop body (jb 0x544514 at 0x5445d1, ret at 0x5445d7); only unaligned .rdata/.data dwords name it, no call, jump or edge; lead ruling 2026-12-11 ckpt4
+2026-12-11 19:41	0x00544645	absorb 0x5445dd	excluded/data	false start: 0x544645 (imul [0x83137f]) consumes eax from sub at 0x54463f inside 0x005445dd's pushal..popal loop body (jb 0x5445dd at 0x54469a, ret at 0x5446a0); only unaligned .rdata/.data dwords name it, no call, jump or edge; lead ruling 2026-12-11 ckpt4
+2026-12-11 19:41	0x00544e7b	absorb 0x544d1d	excluded/data	false start: loop-increment block of 0x00544d1d's loop: falls in after call 0x546636 at 0x544e76, also reached by js 0x544e7b at 0x544d62 of the same body, and jumps back with jb 0x544d1d at 0x544e8c; no other xref; lead ruling 2026-12-11 ckpt4
+2026-12-11 19:41	0x00545345	absorb 0x5451f4	excluded/data	false start: 0x545345 (cmp eax,[esi+0x54]) consumes eax/esi loaded at 0x54533a/0x54533f in 0x005451f4's straight-line body, which ends at ret 0x54546e; only unaligned .rdata/.data dwords name it, no call, jump or edge; lead ruling 2026-12-11 ckpt4
+2026-12-11 19:41	0x005b4bd6	absorb 0x5b4bd0	excluded/data	false start: 0x005b4bd0 (mov ecx,[0xb2dd0c]) falls into 0x5b4bd6 (test ecx,ecx; je; call 0x5b7730; ret); the only other xref, call at 0x501296, is in excluded linker padding 0x501294..0x5012a0 after ret at 0x501293 (no edge into it); lead ruling 2026-12-11 ckpt4
+2026-12-11 19:41	0x005b4cc6	absorb 0x5b4cc0	excluded/data	false start: 0x005b4cc0 (mov ecx,[0xb2dd0c]) falls into 0x5b4cc6 (test ecx,ecx; je; call 0x5b78b0; ret); the only other xref, call at 0x4fd3e2, is in excluded linker padding 0x4fd3e2..0x4fd3f0 after ret 0x10 at 0x4fd3df (no edge into it); lead ruling 2026-12-11 ckpt4
+2026-12-11 19:41	0x005b4e38	absorb 0x5b4e30	excluded/data	false start: 0x5b4e38 is the je that reads the flags of test ecx,ecx at 0x5b4e36 in 0x005b4e30 (call 0x5b6d50; ret); the only other xref, call at 0x5036e5, is in excluded linker padding 0x5036e3..0x5036f0 after ret at 0x5036e2 (no edge into it); lead ruling 2026-12-11 ckpt4
+2026-12-11 19:41	0x005ced5b	absorb 0x5ced00	excluded/data	false start: 0x5ced5b is call [edx+0x20] whose args and this (mov ecx,esi at 0x5ced59) 0x005ced00 set up; its pop esi; ret at 0x5ced70 undoes 0x5ced00's push esi; the only other xref, call at 0x5d2728, is in excluded linker padding 0x5d2722..0x5d2730 after ret 8 at 0x5d271e (no edge into it); lead ruling 2026-12-11 ckpt4
+2026-12-11 19:41	0x005d2da6	absorb 0x5d2d73	excluded/data	false start: 0x5d2da6 (fstp [esp]) stores the st0 of fsubr at 0x5d2d97 into the arg slot 0x005d2d73 pushed; the body loops back with jcc 0x5d2d73 at 0x5d2df8; the only other xref, call at 0x5d3596, is in excluded linker padding 0x5d3591..0x5d35a0 after ret 4 at 0x5d358e (no edge into it); lead ruling 2026-12-11 ckpt4
+2026-12-11 19:41	0x004cade0	add-start	todo/game	boundary ruling: shared body, its own function: 16-byte aligned after nop padding (0x4cadcc..0x4cadcf) and a Ghidra function (FUN_004cade0); thiscall frame of its own (push esi; mov esi,ecx ... pop esi; jmp [eax+0x14] vtable tail call at 0x4cadf9); 0x00509ed0 reaches it only by the tail jmp 0x4cade0
+2026-12-11 19:41	0x0044e08d	data 0x44d5e0	excluded/data	undo: an added start reached from fewer than two live functions and not a Ghidra function; it goes back into 0x0044d5e0 (live jumpers 0x0044d5e0; live ledger edges 0x0044d5e0; aligned16 False)
+2026-12-11 19:41	0x00512735	data 0x512721	excluded/data	undo: an added start reached from fewer than two live functions and not a Ghidra function; it goes back into 0x00512721 (live jumpers none; live ledger edges 0x00512721; aligned16 False)
+2026-12-11 19:41	0x005440b1	data 0x54402f	excluded/data	undo: an added start reached from fewer than two live functions and not a Ghidra function; it goes back into 0x0054402f (live jumpers none; live ledger edges 0x0054402f; aligned16 False)
+2026-12-11 19:41	0x00544233	data 0x5440b1	excluded/data	undo: an added start reached from fewer than two live functions and not a Ghidra function; it goes back into 0x005440b1 (live jumpers 0x005440b1; live ledger edges 0x005440b1; aligned16 False)
+2026-12-11 19:41	0x00544514	data 0x54450f	excluded/data	undo: an added start reached from fewer than two live functions and not a Ghidra function; it goes back into 0x0054450f (live jumpers none; live ledger edges 0x0054450f; aligned16 False)
+2026-12-11 19:41	0x005445dd	data 0x5445d8	excluded/data	undo: an added start reached from fewer than two live functions and not a Ghidra function; it goes back into 0x005445d8 (live jumpers none; live ledger edges 0x005445d8; aligned16 False)
+2026-12-11 19:41	0x00544d1d	data 0x544cdb	excluded/data	undo: an added start reached from fewer than two live functions and not a Ghidra function; it goes back into 0x00544cdb (live jumpers none; live ledger edges 0x00544cdb; aligned16 False)
+2026-12-11 19:41	0x005d2d73	data 0x5d2af0	excluded/data	undo: an added start reached from fewer than two live functions and not a Ghidra function; it goes back into 0x005d2af0 (live jumpers none; live ledger edges 0x005d2af0; aligned16 False)
+2026-12-11 19:42	0x00512721	data 0x512311	excluded/data	undo: an added start reached from fewer than two live functions and not a Ghidra function; it goes back into 0x00512311 (live jumpers 0x00512311; live ledger edges 0x00512311; aligned16 False)

@@ -1,0 +1,8 @@
+ATTEMPT 1/4  0x00401000 
+shape  PASS tier A  callees -[] +[]  imports -[] +[]  globals J=1.0  x87 0/0  branches 1/1
+emu    FAIL at case 0 inputs={}
+       mem 0x20000140: original 01 vs reconstruction 8e
+       (+1 more differences in the full output)
+       coverage: blocks 1/2, directions 0/2
+VERDICT: NO MATCH - emu mismatch (above)
+(full output: build/scratch/00401000/last-try.txt)

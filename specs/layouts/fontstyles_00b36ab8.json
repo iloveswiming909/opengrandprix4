@@ -1,0 +1,8 @@
+{
+ "_evidence": "L4: the keyed string list at 0x00b36ab8 that supplies the font family names ({head +0, cursor +4}; nodes 0x10c bytes {i32 key +0, char* value +4, next +0x108}; accepted lookup 0x005b9520 walks from +0, stops at node.key == key, returns node+4 or 0). Its callers pass the value to FontManager::GetFont 0x005b9740 without a null test (0x005bd849/0x005bd85c -> 0x005be970; 0x005c9305 and 0x005d2b26 -> 0x005b9740 directly), and the result of a null name faults later (0x005cc3c9/0x005cc430), so the game's styles are always present: keys 1 and 2 (the constants at the 49 call sites of 0x005bd760, whose arg 7 becomes +0x188, the first key) and the current-style global 0x00b47630 (the second key, 0x005bd84e) in {1, 2}. The head node's key is 0, 1 or 2 (a hit or a step), then nodes 1 and 2 (fontstyle_1/fontstyle_2_00b36ab8). Every value is a family name '', 'A' or 'AA' (fontname_00b2ec28), all of which fontmgr_00b2ec28 resolves to a loaded font. Compose with fontmgr_00b2ec28: globals=layout=fontmgr_00b2ec28+fontstyles_00b36ab8.",
+ "globals": [
+  {"addr": "0x00b36ab8", "type": "ptr", "size": "0x10c", "fill": "layout=fontstyle_head_00b36ab8"},
+  {"addr": "0x00b36abc", "type": "u32"},
+  {"addr": "0x00b47630", "type": "i32", "values": [1, 2]}
+ ]
+}

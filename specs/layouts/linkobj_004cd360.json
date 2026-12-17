@@ -1,0 +1,8 @@
+{
+ "_evidence": "[[Class_005f0e3c+0x68]+0x68] (see link_004cd360): 0x004cd360 reads only the dword mask +0xa4 ('mov ebp,[eax+0xa4]; test ebp,ebp; je 0x4cd3e1', then 'test ebp,ebx' for bits 1..0x20, each set bit an Add with tag 1). Any u32 is valid; the list draws 0 (the je arm) often, single bits, the top bit and all bits.",
+ "size": 176,
+ "fill": "bytes",
+ "fields": [
+  {"off": "0xa4", "type": "u32", "values": [0, 0, 1, 6, "0x80000000", "0xffffffff", "0x00f0f00f", "0x12345678"]}
+ ]
+}

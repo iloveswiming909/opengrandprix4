@@ -1,22 +1,25 @@
-## Now (2026-12-11 evening, branch desktop/production-2)
+## Now (2026-12-12 night, branch desktop/production-3, PR #69)
 
-Session note `docs/SESSION-2026-12-11-desktop-p2.md`. Checkpoint 3 + wave 3: 72 accepts. The usage
-limit ended the big-lane wave minutes in (unmeasured). Next: the evening list, then the note's
-next-checkpoint list, then the big lane again.
+Session note `docs/SESSION-2026-12-11-desktop-p3.md`: checkpoints 4-5, big lane (7/10, 223.4K/accept),
+layouts (view stack, Class_005f0e3c, font manager), wave g (45 Sonnet, 57.3K/accept), audit (0x005ca570
+fixed). Rules frozen as g. Nightly 12-12 read: 3 real breaks, requeued (0x005be2f0, 0x005cf320, 0x004cabf0).
+Next: the note's "Next checkpoint list" at checkpoint 6, then waves.
 
 ## Open decisions (owner)
 
-- Re-run the big-lane wave (10 opus) next session?
 - Deleting anything in `build/captures/`.
 
 ## For weekly review (lead rulings)
 
-- Coverage waivers `specs/coverage_waivers.tsv`: 0x005aa160, 6 blocks (faults 0x005ac755, 0x005ab600).
+- Coverage waivers `specs/coverage_waivers.tsv`: 0x005aa160 (6 blocks); 0x004d4b50, 0x004d2980, 0x004d2330
+  (blocks + taken directions, faults 0x4d4b6b, 0x5ab790, 0x5ab600; ckpt 4-5).
+- 0x004302e7 kept as a start (0x0042ff39 accepted, tail-calls it); 0x005db088 named ReplaceWildCards but is
+  sprintf at GetFont's call (L4).
 - N8 `docs/c6/n8-rulings.tsv` (+0x005cfd20, 0x005bd470 R2); extent merges in
   `docs/boundaries/rulings-manual.tsv` (0x005cd4d0, 0x005bd760, 0x005cd420).
 - Ckpt 3 gates re-verified on 331 functions, not all (nightly does it).
 
-## Evening run list (owner; full steps: session note section 5)
+## At the PC (owner; full steps: `docs/SESSION-2026-12-11-desktop-p2.md` section 5)
 
 `python` = `.venv\Scripts\python.exe`, from the repo root; nothing else runs meanwhile.
 

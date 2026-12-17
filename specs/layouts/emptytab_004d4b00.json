@@ -1,0 +1,11 @@
+{
+ "_evidence": "An empty SlotTable (vtable 0x005f9a10, count 0): the child table of leaf_004d4b00, so 0x004d4b00 / 0x004d4bc0 on the leaf skip their loops ('cmp word [ecx+4],di; jbe'). Capacity 4 with valid arrays, as the constructor leaves them.",
+ "size": 16,
+ "fields": [
+  {"off": 0, "type": "u32", "values": ["0x005f9a10"]},
+  {"off": 4, "type": "u16", "values": [0]},
+  {"off": 6, "type": "u16", "values": [4]},
+  {"off": 8, "type": "ptr", "size": 16},
+  {"off": 12, "type": "ptr", "size": 8}
+ ]
+}

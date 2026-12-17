@@ -1,0 +1,7 @@
+{
+ "_evidence": "0x40 zero bytes: the values array of voicetab_004cd360 (no voice registered; 0x004cd360's accepted spec pins the 16 dwords to 0).",
+ "size": 64,
+ "fields": [
+  {"off": 0, "type": "u32", "count": 16, "stride": 4, "values": [0]}
+ ]
+}

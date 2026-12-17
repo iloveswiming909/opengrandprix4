@@ -1,0 +1,11 @@
+{
+ "_evidence": "The SlotTable (SlotTable.h, vtable 0x005f9a10) that the constructor 0x004cd220 builds into Class_005f0e3c+0x108 with capacity 0x20 (`push 0x20; call 0x005a7ab0`). 0x004cd360 (slot 3) reads count (+4) ('cmp word [table+4],0; je': both arms, so 0 is frequent), calls GetAt (slot +8, 0x005a7c10) for index 0, then ClearAt/Pack through slots +4/+0x1c and Add (slot +0x14) with values 1..0x20 and tags 1/2. Capacity is always 0x20 (the constructor); values (+8, capacity*4 = 0x80 bytes) and tags (+0xc, 0x40 bytes) are the ctor's heap arrays. Entry domain: the value fetched at index 0 indexes the id row ('movzx [esi+eax*4+0x80]' after adding 0x13 when the tag is 2): the game adds only voice numbers 1..0x14 (tag 1) and 1..0xe (tag 2) (the 34 ids 0x004cd4d0 writes at +0x80..+0x107), so 0..0xe keeps every tag's index inside the object; tags 0/1/2 (0x004cd360 compares with 2).",
+ "size": 16,
+ "fields": [
+  {"off": 0, "type": "u32", "values": ["0x005f9a10"]},
+  {"off": 4, "type": "u16", "values": [0, 0, 1, 2, 3, 5, "0x20"]},
+  {"off": 6, "type": "u16", "values": ["0x20"]},
+  {"off": 8, "type": "ptr", "size": 128, "fill": "layout=slotvals_004cd220"},
+  {"off": 12, "type": "ptr", "size": 64, "fill": "layout=slottags_004cd220"}
+ ]
+}

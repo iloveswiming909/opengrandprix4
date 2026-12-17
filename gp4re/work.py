@@ -786,7 +786,7 @@ def render_verdict(res: dict, brief: bool = False) -> str:
                 L.append(f"       open obligation: {ob['label']} paths ({ob['blocks']} blocks, {ob['branches']} directions) "
                          f"are not verified (specs/coverage_obligations.json)")
             for w in g.get("waivers", []):
-                L.append(f"       coverage waiver applied: block {w} (specs/coverage_waivers.tsv)")
+                L.append(f"       coverage waiver applied: {w if ':' in str(w) else 'block ' + str(w)} (specs/coverage_waivers.tsv)")
             for w in g.get("warnings", []):
                 L.append(f"       warning: {w}")
         elif k == "build" and s == "fail":

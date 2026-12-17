@@ -1,0 +1,7 @@
+{
+ "_evidence": "L4 (probe input for 0x005be970 -> 0x005beaa0): a label text as a zero-terminated 16-bit string (0x005beb46/0x005beb5c compare words with 0, the length counter at +0x1b8 counts words). Up to 7 characters from a small set (printable, a newline, a char >= 0x100, and 0 for an early end), word 7 and the rest zero, so the string always ends inside the 32-byte buffer.",
+ "size": 32,
+ "fields": [
+  {"off": 0, "type": "u16", "count": 7, "stride": 2, "values": ["0x41", "0x20", "0x61", "0x0a", "0x31", "0x100", 0]}
+ ]
+}

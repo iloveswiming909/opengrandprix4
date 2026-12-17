@@ -427,7 +427,7 @@ def check(con, addr: int, dll: Binary, gates: list[dict], source: Path, root: Pa
     if waivers:
         for g in gates:
             if g["gate"] == "emu":
-                g["waivers"] = [f"{w['block_start']:#x} (original faults at {w['faulting_address']:#x}; {w['by']} "
+                g["waivers"] = [f"{emu.waiver_label(w)} (original faults at {w['faulting_address']:#x}; {w['by']} "
                                 f"{w['date']})" for w in waivers]
     out = _summary(addr, gates)
     if replay_spec:

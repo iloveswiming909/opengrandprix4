@@ -1,0 +1,11 @@
+{
+ "_evidence": "L4: a FontListEntry (0x8c) named 'AA': name at +0 (0x41, 0x41, 0), +0x80 points at the entry itself (constructor 0x005b9ca0), +0x84 the size list (fontsizes_00b2ec28), +0x88 the '' entry (fontentry_hit_00b2ec28, the last).",
+ "size": 140,
+ "fields": [
+  {"off": 0, "type": "u8", "values": ["0x41"]},
+  {"off": 1, "type": "u8", "values": ["0x41"]},
+  {"off": "0x80", "type": "self"},
+  {"off": "0x84", "type": "ptr", "size": 8, "fill": "layout=fontsizes_00b2ec28"},
+  {"off": "0x88", "type": "ptr", "size": 140, "fill": "layout=fontentry_hit_00b2ec28"}
+ ]
+}

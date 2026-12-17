@@ -140,3 +140,15 @@ class ExistingSourceTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ParseVerdictTests(unittest.TestCase):
+    def test_emu_fail_from_real_brief_output(self):
+        txt = (ROOT / "tests" / "data" / "try_brief_emu_fail.txt").read_text()
+        v = tr.parse_verdict(txt)
+        self.assertTrue(v.startswith("emu: FAIL at case 0"), v)
+        self.assertIn("mem 0x20000140", v)
+
+    def test_refused_and_empty(self):
+        self.assertTrue(tr.parse_verdict("REFUSED: out of attempts").startswith("REFUSED"))
+        self.assertEqual(tr.parse_verdict(""), "no output")

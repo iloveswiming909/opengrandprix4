@@ -21,7 +21,8 @@ modelled APIs have no effect outside memory the oracle already compares:
             TlsAlloc/GetValue/SetValue/Free (per-run slots), GetLastError/SetLastError,
             VirtualAlloc/VirtualFree (bump allocator in a mapped region; the CRT small-block
             heap), MultiByteToWideChar/WideCharToMultiByte (code page 1252), GetStdHandle,
-            GetModuleFileNameA
+            GetStartupInfoA (no inherited handles), SetHandleCount, GetModuleFileNameA, GetModuleHandleA (GP4.exe's own image base for NULL or the
+            exe's name, 0 for any other module)
   d3d8      Direct3DCreate8 (the IDirect3D8 it returns and every object made from it: gp4re/com.py)
   dinput8   DirectInput8Create (IDirectInput8A and its devices/effects: gp4re/com_dx.py)
   dsound    #11 DirectSoundCreate8 (IDirectSound8 and its buffers: gp4re/com_dx.py)
@@ -56,6 +57,7 @@ HEAP_BASE, HEAP_SIZE = 0x30000000, 0x01000000
 VALLOC_BASE, VALLOC_SIZE = 0x31000000, 0x01000000      # VirtualAlloc'd pages (CRT small-block heap)
 THREAD_ID, PROCESS_ID = 0x00000F00, 0x00000E00
 MODULE_PATH = "C:\\GP4\\GP4.exe"
+MODULE_BASE = 0x00400000
 HEAP_HANDLE = 0x00150000
 MAX_BLOCK = 0x00400000
 QPC_FREQUENCY = 3579545
@@ -86,7 +88,7 @@ class ImportStubs:
         self.floor, self.floor_blocks, self.floor_valloc = HEAP_BASE, {}, VALLOC_BASE
         self.com = ComModel(self)
         self.alloc_fail = 0      # spec allocfail=<n>; set after the oracle's init calls
-        self.alloc_fail_pin = 0  # spec allocfail=@<k>: exactly the k-th HeapAlloc fails
+        self.alloc_fail_pin = 0  # spec allocfail=@<k>: exactly the k-th HeapAlloc fails (a tuple: one of them)
         self.reset()
 
     # ---------------------------------------------------------------- state
@@ -100,8 +102,11 @@ class ImportStubs:
         self.alloc_calls = 0
         self.alloc_fail_at = (alloc_rng.randint(1, self.alloc_fail)
                               if self.alloc_fail and alloc_rng.random() < 0.5 else 0)
-        if getattr(self, "alloc_fail_pin", 0):        # allocfail=@<k>: same stream, fixed call
-            self.alloc_fail_at = self.alloc_fail_pin if alloc_rng.random() < 0.5 else 0
+        pin = getattr(self, "alloc_fail_pin", 0)
+        if isinstance(pin, tuple):                    # allocfail=@<k>,@<k>...: same stream, one listed call
+            self.alloc_fail_at = alloc_rng.choice(pin) if alloc_rng.random() < 0.5 else 0
+        elif pin:                                     # allocfail=@<k>: same stream, fixed call
+            self.alloc_fail_at = pin if alloc_rng.random() < 0.5 else 0
         self.heap_next = self.floor
         self.blocks: dict[int, int] = dict(self.floor_blocks)
         self.log: list[tuple] = []
@@ -599,11 +604,34 @@ class ImportStubs:
     def std_handle(self, which):
         return {0xFFFFFFF6: 0x00000F10, 0xFFFFFFF5: 0x00000F14, 0xFFFFFFF4: 0x00000F18}.get(which, INVALID_HANDLE), (which,)
 
+    def startup_info(self, p):
+        """A fixed STARTUPINFOA (68 bytes): cb only, no title/desktop, no inherited handles
+        (cbReserved2 = 0, lpReserved2 = NULL) - what a process started from Explorer sees. The CRT's
+        _ioinit reads it to set up the low-level handle table."""
+        self._write(p, struct.pack("<I", 68) + bytes(64))
+        return 0, (self._norm(p),)
+
+    def set_handle_count(self, n):
+        return n, (n,)                               # Win32: no effect, returns the argument
+
     def module_file_name(self, h, buf, n):
         text = MODULE_PATH.encode()
         if n:
             self._write(buf, (text + bytes(1))[:n])
         return min(len(text), max(n - 1, 0)), (h, n)
+
+    def module_handle(self, name):
+        """NULL or the game's own module name ("GP4.exe", "gp4", any path ending in it): the image
+        base 0x400000 (the image has no relocations, so this is its address in every run). Any other
+        module is not loaded: 0 with ERROR_MOD_NOT_FOUND."""
+        if not name:
+            return MODULE_BASE, (0,)
+        text = self._cstring(name, 260)
+        base = text.replace("/", "\\").rsplit("\\", 1)[-1].lower()
+        if base in ("gp4.exe", "gp4"):
+            return MODULE_BASE, (text,)
+        self.last_error = 126                        # ERROR_MOD_NOT_FOUND
+        return 0, (text,)
 
     # DirectX entry points (the objects' methods are modelled in gp4re/com.py)
     def direct3d_create(self, sdk):
@@ -719,6 +747,9 @@ STUBS = {
     "kernel32.dll!WideCharToMultiByte": (8, ImportStubs.wc_to_mb),
     "kernel32.dll!GetStdHandle": (1, ImportStubs.std_handle),
     "kernel32.dll!GetModuleFileNameA": (3, ImportStubs.module_file_name),
+    "kernel32.dll!GetModuleHandleA": (1, ImportStubs.module_handle),
+    "kernel32.dll!GetStartupInfoA": (1, ImportStubs.startup_info),
+    "kernel32.dll!SetHandleCount": (1, ImportStubs.set_handle_count),
     "d3d8.dll!Direct3DCreate8": (1, ImportStubs.direct3d_create),
     "dinput8.dll!DirectInput8Create": (5, ImportStubs.direct_input_create),
     "dsound.dll!#11": (3, ImportStubs.direct_sound_create),       # DirectSoundCreate8
