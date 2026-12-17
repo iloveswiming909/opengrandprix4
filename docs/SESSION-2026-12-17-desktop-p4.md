@@ -56,3 +56,20 @@ snapshots, d3dlog, coverage, stale install, unkept telemetry; prints the mode; e
 one row per step), `runtime install --hooks on|off`, `runtime launch --step <step>` (preflight, refuses on
 FAIL). Test `tests/test_preflight.py` (5). On today's files: preflight m3-off NOT READY (sound, watch),
 verify m3-off RUN DOES NOT COUNT (sound, rewinds).
+
+## 2. Nightlies 12-13 to 12-17 (read; 12-17 in full)
+
+Each night: full regress of 6,447 accepts at 4 jobs (283-288 min), Ghidra re-export (2.3 min), nightly
+probe of 40 functions (13.2 min), all rc 0, 15.7-16.7 GB free.
+
+| Nightly | pass | pass-pending-runtime | fail | Verdict changes vs the night before |
+|---|---|---|---|---|
+| 12-12 | 6,015 | 310 | 125 | (read in production 3: 3 real breaks requeued) |
+| 12-13 | 6,016 | 310 | 121 | 0x005b4480 fail -> pass (the 300 s wall under load seen on 12-12); 3 requeued rows left the set |
+| 12-14 .. 12-17 | 6,016 | 310 | 121 | none |
+
+12-17 in full: the 121 fails were all failing on 12-11 too (the known C6 set, nothing new): emu
+mismatch 79 + 2 runtime, shape tier C 18, emu coverage inconclusive 11, coverage under the wall
+(timeout) 9, shape+emu 1 (0x005ab750), no-gate runtime row 1 (0x004b4c40). No function changed
+verdict after 12-13, so nothing to re-run alone and nothing to requeue. The 20 timeout/inconclusive
+rows of the old set are re-run alone once the PC is free (not a requeue: an old-set re-check).
