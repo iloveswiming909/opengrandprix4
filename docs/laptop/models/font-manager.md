@@ -1,7 +1,13 @@
 # Model: the font manager at 0x00b2ec28 (L8, session 25)
 
-Draft for the desktop to test and adopt. Nothing here is wired into `gp4re/` or `specs/`. The layouts at the end are
-proposals in the `specs/layouts/` JSON dialect, kept here, outside the fence.
+**Adopted 2026-12-11 by the desktop** (production 3, L4, commit 8b54323): the header is
+`include/gp4/types/FontManager.h` (FontManager 0x14, FontNode 0x2151c, FontListEntry 0x8c, FontSizeNode, FontGlyph),
+the layouts are `specs/layouts/fontmgr_00b2ec28.json` and its parts (`fontentry_*`, `fontnode_*`, `fontsizes_*`,
+`fontname_00b2ec28`, `fonttext_00b2ec28`) plus `fontstyles_00b36ab8.json` for the style list. Result: 0x005d2ac0
+accepted; 0x005bff30, 0x005c0020, 0x005d2a10, 0x005d5960 and 0x005d72b0 requeued; the font spec noted on 22 todo
+functions within three levels of GetFont (`docs/SESSION-2026-12-11-desktop-p3.md`, L4). This page was brought up to
+date with the adopted version in laptop session 26 (2026-12-17); `include/gp4/types/proposed/FontManager.h` is now
+the adopted text. Field names below are the adopted ones.
 
 ## Why this one first
 
@@ -38,92 +44,90 @@ Arguments: `const char* family`, `float size`. Steps (addresses are the instruct
 
 1. `px = ftol(size * [0x9ed5b8] * 1/640 * 1000)` (0x005b975b-0x005b9784; `[0x9ed5b8]` is the int 800, the screen width
    in the image; 0x005daabc is the CRT `_ftol`).
-2. **Family search** (0x005b9789-0x005b97f6): `this->cursor_c = this->families`; walk the list linked at `entry+0x88`
-   and compare `family` with the string at `*(char**)(entry+0x80)` (an inlined `strcmp`). A NULL `family`, an empty
-   list or no match returns **0** (0x005b97f8). On a match, `cursor_c` holds the entry.
-3. **Size pick**: `S = 0x005b9d80(entry, px)` (accepted). It walks `{int size; node* next}` nodes from `entry+0x84`
-   and returns the `size` with the smallest signed `px - size`. Strictly smaller wins, so the first node wins ties;
-   with one node it is always that node's size. Then `this->scale = size * 1000 / S` (float, `this+0x10`,
+2. **Family search** (0x005b9789-0x005b97f6): `entryCursor = entries`; walk the list linked at `entry->next`
+   (+0x88) and compare `family` with the string at `entry->family` (+0x80, an inlined `strcmp`). The constructor
+   0x005b9ca0 points `family` at the entry's own inline `name` (+0x00), so the name lives in the entry. A NULL
+   `family`, an empty list or no match returns **0** (0x005b97f8). On a match, `entryCursor` holds the entry.
+3. **Size pick**: `S = 0x005b9d80(entry, px)` (accepted). It walks `FontSizeNode {int size; next}` from
+   `entry->sizes` (+0x84) and returns the `size` with the smallest signed `px - size`, **counting only differences
+   below 99999** (desktop correction): with px = 1250 * size, a size argument of 80 or more gives S = 0. Strictly
+   smaller wins, so the first node wins ties. Then `scale = size * [0x9ed5b8]/640 * 1000 / S` (float, +0x10,
    0x005b9809-0x005b9826).
-4. **Key**: `key = *(char**)0x9ed5d0 + "Fonts\" + family + sprintf("%d", S) + ".gpf"` (0x005b9829-0x005b9945;
+4. **Key**: `key = *(char**)0x9ed5d0 + "Fonts\" + family + sprintf("%d", S) + ".gpf"` (0x005b9829-0x005b9945; the
+   number is written by 0x005db088 with the format `"%d"` at 0x00642998;
    `[0x9ed5d0]` = 0x00b2ec3c, a run-time base-path buffer, zero in the image; "Fonts\" at 0x009ed63c, ".gpf" at
    0x009ed644).
-5. **Loaded-font search** (0x005b9947-0x005b99b6): `this->cursor_4 = this->fonts`; walk the list linked at
-   `node+0x21514`, comparing `key` with the inline string at `node+0x21490`. On a hit, `node+0x21510` (refcount) is
-   incremented and the node is returned.
+5. **Loaded-font search** (0x005b9947-0x005b99b6): `fontCursor = fonts`; walk the list linked at
+   `node->next` (+0x21514), comparing `key` with the inline `node->key` (+0x21490). On a hit, `node->refcount`
+   (+0x21510) is incremented and the node is returned.
 6. **Load** (0x005b99b8-0x005b9a13): `new` 0x2151c bytes (0x00446a40), construct (0x005cc280, accepted), load the
    `.gpf` (0x005cc460, todo: file I/O and D3D texture creation), and push it at the front of `fonts`
-   (`node->next = head; head->prev (+0x21518) = node; fonts = node`). Returns the node.
+   (`node->next = head; head->prev (+0x21518) = node; fonts = node`). Returns the node. On generated inputs this
+   path also reads uninitialised stack (desktop finding): a hidden input, not only a missing file/D3D model.
 
 A state in which steps 2 and 5 both hit never reaches step 6, so no file or D3D model is needed for the lookup.
 
-## Layout facts this adds (corrections to `include/gp4/types/proposed/FontManager.h`)
-
-From the code above, not yet in the header (the header predates these reads; a later L7 run should fold them in):
+## Layout facts (as adopted in `include/gp4/types/FontManager.h`)
 
 | type | offset | field | evidence |
 |---|---|---|---|
-| FontManager | +0x04 | loaded-font walk cursor | 0x005b98c0 (w), 0x005b9949 (r), 0x005b99aa (w) |
-| FontManager | +0x0c | family walk cursor; the matched entry | 0x005b9797 (w), 0x005b97e7 (w), 0x005b97f1 (r) |
-| FontManager | +0x10 | `float scale` of the last lookup | 0x005b9826 (w); read as the global 0x00b2ec38 by 0x005be970 at 0x005bea22. **The manager is at least 0x14 bytes**: the header's size 0x10 came from "next referred global 0x00b2ec38", which is this field |
-| FontListEntry | +0x80 | `char* family` | 0x005b97ac |
-| FontListEntry | +0x84 | `SizeNode* sizes` (`{int size; SizeNode* next}`) | 0x005b9d81 (accepted 0x005b9d80) |
-| FontNode | size | **0x2151c**, not 0x21518 | `push 0x2151c; call 0x446a40` at 0x005b99b8 |
-| FontNode | +0x00 | `int16 glyphIndex[0xffff]` (char -> glyph; negative = none) | 0x005cc3c9; zeroed by 0x005cc280 (0x7fff dwords + 1 word) |
-| FontNode | +0x20000 | `Glyph glyphs[256]`, 20 bytes each; `float advance` at glyph+0x10 | 0x005cc3e1 (`fld [ecx+edx*4+0x20010]`, edx = 5*index); 0x500 dwords zeroed by 0x005cc280 |
-| FontNode | +0x21480 | `float height` | 0x005cc430 (accepted, returns it); zeroed by 0x005cc280 |
-| FontNode | +0x21484, +0x21488 | unknown, zeroed by the constructor | 0x005cc2b0, 0x005cc2b6 |
-| FontNode | +0x21490 | `char key[0x80]` (the path built in step 4) | 0x005b9953 |
-| FontNode | +0x21510 | `int refcount` (1 after construction) | 0x005cc290, 0x005b9986-0x005b9992 |
-| FontNode | +0x21518 | `FontNode* prev` | 0x005b9a08; zeroed at 0x005cc2c2 |
+| FontManager | +0x00 / +0x04 | `fonts`, `fontCursor` (loaded-font list, walk cursor) | 0x005b9640, 0x005b96d0; cursor 0x005b98c0 (w), 0x005b9949 (r), 0x005b99aa (w) |
+| FontManager | +0x08 / +0x0c | `entries`, `entryCursor` (family list, walk cursor) | 0x005b9640, 0x005b96d0; cursor 0x005b9797 (w), 0x005b97e7 (w), 0x005b97f1 (r) |
+| FontManager | +0x10 | `float scale` of the last lookup; **size 0x14** | 0x005b9826 (w); read as the global 0x00b2ec38 by 0x005be970 (0x005bea22) and 0x005c92f0 (0x005c9327) |
+| FontListEntry | +0x00 | `char name[0x80]`, the inline family name | 0x005b9a40 (rep movs at 0x005b9c39) |
+| FontListEntry | +0x80 | `char* family`, points at its own `name` | 0x005b9ca2 (accepted ctor 0x005b9ca0: = this), 0x005b97ac |
+| FontListEntry | +0x84 / +0x88 | `FontSizeNode* sizes`, `next`; **size 0x8c** (`push 0x8c` at 0x005b9bea) | 0x005b9d81 (accepted 0x005b9d80); 0x005b96d0 |
+| FontSizeNode | +0x0 / +0x4 | `int size`, `next` (8 bytes, 0x005b9d10) | 0x005b9d52, 0x005b9d98 |
+| FontNode | size | **0x2151c** | `push 0x2151c; call 0x446a40` at 0x005b99b8 |
+| FontNode | +0x00 | `int16 glyphIndex[0x10000]` (char -> glyph; negative = none, 0.0 from 0x005fa0c4) | 0x005cc3c9 |
+| FontNode | +0x20000 | `FontGlyph glyphs[256]` (0x14 each; `float advance` at +0x10) | 0x005cc3e1 (`fld [ecx+edx*4+0x20010]`, edx = 5*index) |
+| FontNode | +0x21480 | `float height` | 0x005cc430 (accepted) |
+| FontNode | +0x21484, +0x21488 | `unk_21484`, `unk_21488`, zeroed by the constructor | 0x005cc2b0, 0x005cc2b6 |
+| FontNode | +0x2148c | `IDirect3DTexture8* texture` | released by 0x005cc2e0; layout `com=IDirect3DTexture8` |
+| FontNode | +0x21490 | `char key[0x80]` (the path of step 4) | 0x005b9953 |
+| FontNode | +0x21510 / +0x21514 / +0x21518 | `refcount`, `next`, `prev` | 0x005cc290, 0x005b9986; 0x005b96d0; 0x005b9a08 |
 
-A missing glyph (index < 0) gives the float at 0x005fa0c4, which is 0.0 (0x005cc3d2).
+### Corrections the desktop made to this model (8b54323)
 
-## The model: a state in which every lookup hits
+- FontListEntry is 0x8c bytes with the name **inline** at +0x00; +0x80 points back at it. Session 25's sketch
+  pointed +0x80 at a separate buffer, which works for the lookup but is not the game's shape.
+- The size pick ignores differences of 99999 or more, so S = 0 (and the lookup misses) for size arguments of 80 and up.
+- The load path reads uninitialised stack on generated inputs, so it is a hidden input as well as a file/D3D model.
+- `[0x5fa0c8]` (1/640) and `[0x5fa0e8]` (1000.0) are the two constants of the px formula.
 
-One family entry and one loaded font. The family name and the caller's name are both the **empty string**: that is
-the one name a generated input can match without string aliasing. The base path at 0x00b2ec3c is zero, so the key
-is `"Fonts\" + "" + str(S) + ".gpf"`.
+## The model as adopted: every lookup hits
 
-- `0x00b2ec28` FontManager: `fonts` -> node N, `families` -> entry E, `+0x10 scale` any float (it is rewritten).
-- E (0x8c bytes): `+0x80` -> a zero byte; `+0x84` -> size node {S, NULL}; `+0x88` NULL.
-- N (0x2151c bytes): `glyphIndex` zero (every char -> glyph 0) except a few negative entries, so that both
-  0x005cc3c0 paths run; glyph 0 `advance` from a small set (for example 4.0, 8.0, 16.0); `height` 16.0;
-  `key` = `"Fonts\%d.gpf" % S`; `refcount` 1; `next` and `prev` NULL; texture (+0x2148c) left for the next
-  model if 0x005beaa0 draws.
-- `0x00b2ec3c` (base path): zero.
-- The caller's family-name argument: a pointer to a zero byte. For 0x005c0020 that is the label object's
-  font-name field in the desktop's v3.cpp spec; for direct callers, the argument itself.
+The desktop's layout `fontmgr_00b2ec28` goes beyond session 25's single empty name. Family names are drawn from
+`''`, `'A'` and `'AA'` (`fontname_00b2ec28`); the family list is head (one of the three) -> `'A'` -> `'AA'` -> `''`,
+and the loaded-font list is head (a key drawn dword by dword, sometimes a miss) -> `Fonts\A16.gpf` ->
+`Fonts\AA16.gpf` -> `Fonts\16.gpf`. So every name drawn finds its entry and its node, and the two-byte `strcmp`
+loops run on equal non-empty names. Every size node holds 16, so S = 16. The base path 0x00b2ec3c is pinned to `''`.
+`fontmgr_miss_00b2ec28` adds GetFont's own empty-list and no-match paths (its callers never take them).
+`fontstyles_00b36ab8` supplies the names through the style list that 0x005b9520 reads.
 
-With a different, non-empty name, `strcmp` needs the same bytes on both sides. The dialect has `alias` for
-globals; a field-level alias (the name argument pointing into E's name buffer) would allow names like
-"Arial", which is how the game's style table at 0x00b36ab8 supplies them (0x005b9520 gives the name at the callers
-0x005c9305 and 0x005d2b26).
-
-### Python sketch (not wired into gp4re)
+### Python sketch (session 25, corrected to the adopted shape; not wired into gp4re)
 
 ```python
 """Font-manager state for the emulator: every FontManager::GetFont (0x005b9740) call hits a loaded font.
 
 The sketch writes into a flat memory: mem.write(addr, bytes) and mem.alloc(size) -> addr are whatever the
-desktop's emulator offers.
+emulator offers. The adopted layouts (specs/layouts/fontmgr_00b2ec28.json) are the authority; this is the
+single-name ('') case of them.
 """
 import struct
 
-FM = 0x00B2EC28          # FontManager instance (static)
+FM = 0x00B2EC28          # FontManager instance (static), 0x14 bytes
 BASE_PATH = 0x00B2EC3C   # *(char**)0x009ed5d0: the run-time base path, zero means ""
-NODE_SIZE = 0x2151C      # new FontNode (push 0x2151c at 0x005b99b8)
-ENTRY_SIZE = 0x8C        # FontListEntry: at least +0x88 + 4
+NODE_SIZE = 0x2151C      # FontNode (push 0x2151c at 0x005b99b8)
+ENTRY_SIZE = 0x8C        # FontListEntry (push 0x8c at 0x005b9bea)
 
 def font_manager_state(mem, size_px=16, advance=8.0, height=16.0, missing=(0x20,)):
-    """Populate the manager; returns (entry, node, name_ptr). Pass name_ptr as the family argument."""
-    name = mem.alloc(4)                      # "" : zero bytes (matches E's name and keeps the key short)
-    mem.write(name, b"\0\0\0\0")
-    sizes = mem.alloc(8)                     # SizeNode {int size; SizeNode* next}
+    """Populate the manager; returns (entry, node). Pass entry (its inline name '') as the family argument."""
+    sizes = mem.alloc(8)                     # FontSizeNode {int size; FontSizeNode* next}
     mem.write(sizes, struct.pack("<iI", size_px, 0))
     entry = mem.alloc(ENTRY_SIZE)
-    e = bytearray(ENTRY_SIZE)
-    struct.pack_into("<III", e, 0x80, name, sizes, 0)   # family, sizes, next
+    e = bytearray(ENTRY_SIZE)                # name[0x80] = "" (zero)
+    struct.pack_into("<III", e, 0x80, entry, sizes, 0)   # family -> own name, sizes, next
     mem.write(entry, bytes(e))
 
     node = mem.alloc(NODE_SIZE)
@@ -139,39 +143,22 @@ def font_manager_state(mem, size_px=16, advance=8.0, height=16.0, missing=(0x20,
     mem.write(node, bytes(n))
 
     m = bytearray(0x14)
-    struct.pack_into("<IIIIf", m, 0, node, 0, entry, 0, 1.0)  # fonts, cursor4, families, cursorC, scale
+    struct.pack_into("<IIIIf", m, 0, node, 0, entry, 0, 1.0)  # fonts, fontCursor, entries, entryCursor, scale
     mem.write(FM, bytes(m))
     mem.write(BASE_PATH, b"\0")
-    return entry, node, name
+    return entry, node
 ```
 
-### The same state as layout drafts (`specs/layouts/` dialect)
+Session 25's JSON layout draft is dropped: the adopted `specs/layouts/font*_00b2ec28.json` replace it.
 
-```json
-{
-  "_evidence": "docs/laptop/models/font-manager.md: FontManager::GetFont (0x005b9740) hits on family '' and key 'Fonts\\16.gpf'",
-  "globals": [
-    {"addr": "0x00b2ec28", "type": "ptr", "size": "0x2151c", "fill": "layout=fontnode_model"},
-    {"addr": "0x00b2ec30", "type": "ptr", "size": "0x8c",    "fill": "layout=fontentry_model"},
-    {"addr": "0x00b2ec38", "type": "f32", "values": [1.0]},
-    {"addr": "0x00b2ec3c", "type": "u8",  "values": [0]}
-  ]
-}
-```
+## Open points (session 25; status 2026-12-17)
 
-`fontentry_model`: size 0x8c, fill zero; `+0x80` ptr to 4 zero bytes; `+0x84` ptr to 8 bytes `{u32 16, u32 0}`;
-`+0x88` u32 0. `fontnode_model`: size 0x2151c, fill zero; `+0x20010` f32 values [4.0, 8.0, 16.0]; `+0x21480` f32
-[16.0]; `+0x21490` the bytes of `Fonts\16.gpf` (needs a string or byte-list field; the dialect has `prefix` and
-`pattern`, which may serve); `+0x21510` u32 [1]. The two pointer fields of the entry need nested ptr fields with
-their own layouts. Both are within what `input_layouts.global_buffers` builds from the keys listed in
-`specs/layouts/`, as far as the laptop can tell from the key counts; the desktop knows the exact syntax.
-
-## Open points for the desktop
-
-- After the lookup hits, 0x005beaa0 may reach the node's texture (+0x2148c, `IDirect3DTexture8*`) or the texture
-  managers 0x00b36ab8 / 0x00b36ac0 (named in 0x005c0020's deferral note). That is a COM model of its own, and the
-  next run will show whether it is needed.
-- `[0x9ed5b8]` (800) is image data, so `px` varies only with the size argument. With one size node the pick is fixed
-  anyway.
-- If the emulator generates the family-name argument freely, the lookup misses again (step 2 returns 0). The name
-  must be pinned to the empty string, or aliased to E's name.
+- The texture after a hit: **answered.** The node's `texture` (+0x2148c) is a modelled `IDirect3DTexture8`
+  (`fontnode_hit_00b2ec28`, `com=IDirect3DTexture8`), and 0x00b36ab8 turned out to be the keyed style list that
+  supplies family names (`fontstyles_00b36ab8`), not a texture manager.
+- `[0x9ed5b8]` (800) is image data, so `px` varies only with the size argument; the adopted layouts hold every size
+  node at 16, so the pick is fixed as long as the size argument stays below 80.
+- The family-name argument: **answered.** The desktop pins it to `''`, `'A'` or `'AA'` (`fontname_00b2ec28`) and
+  holds an entry and a node for each, instead of the single empty name or a field alias proposed here.
+- Still open: the load path (step 6), which needs a `.gpf` file model, D3D texture creation and the uninitialised
+  stack read. No deferral names it yet.

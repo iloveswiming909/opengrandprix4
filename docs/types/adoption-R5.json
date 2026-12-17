@@ -1,20 +1,33 @@
 {
- "files": 54,
+ "files": 58,
  "files_without_struct": 2,
- "accesses": 121,
+ "accesses": 142,
  "files_raw": 2,
  "accesses_raw": 6,
- "files_member": 52,
- "accesses_member": 115,
- "offsets": 41,
- "offsets_without_field": 0,
- "offsets_without_field_list": [],
- "header_fields_used": 30,
- "header_fields": 59,
- "files_with_mismatch": 3,
+ "files_member": 56,
+ "accesses_member": 136,
+ "offsets": 54,
+ "offsets_without_field": 11,
+ "offsets_without_field_list": [
+  "CAAudioDriverDX8EAX+0x54",
+  "CAAudioDriverDX8EAX+0x74",
+  "CAAudioDriverDX8EAX+0x100",
+  "CAAudioDriverDX8EAX+0x104",
+  "CAAudioDriverDX8EAX+0x108",
+  "CAAudioDriverDX8EAX+0x10c",
+  "CAAudioDriverDX8EAX+0x110",
+  "CAAudioDriverDX8EAX+0x114",
+  "CAAudioDriverDX8EAX+0x118",
+  "CAAudioDriverDX8EAX+0x11c",
+  "CAAudioDriverDX8EAX+0x120"
+ ],
+ "header_fields_used": 32,
+ "header_fields": 70,
+ "files_with_mismatch": 6,
  "mismatches": {
   "multi-field": 2,
-  "narrower": 1
+  "narrower": 2,
+  "no field": 12
  },
  "header": "SlotTable.h, VoiceSlotTable.h, FontManager.h, ResourceCache.h, CAAudioDriverDX8EAX.h"
 }

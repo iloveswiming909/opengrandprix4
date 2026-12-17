@@ -60,7 +60,7 @@ struct Class_005f0548 {
     void* block_1e4;            // 0x1e4 provisional: cleared by the constructor | freed by the cleanup
     uint8_t pad_1e8[0x4];
     uint32_t field_1ec;         // 0x1ec provisional: cleared by the constructor
-    uint8_t* records;           // 0x1f0 confirmed: 0x00454290 (r) via Class_005f0524, 0x004596b0 (r) | cleared by the constructor; an array of 0x1cc-byte objects, deleted with a vector delete (slot 0 with 3)
+    uint8_t* records;           // 0x1f0 confirmed: 0x00454290 (r) via Class_005f0524, 0x00457060 (r), 0x004596b0 (r) | cleared by the constructor; an array of 0x1cc-byte objects, deleted with a vector delete (slot 0 with 3)
     uint32_t field_1f4;         // 0x1f4 provisional: cleared by the constructor
     uint8_t field_1f8;          // 0x1f8 provisional: cleared by the constructor
     uint8_t pad_1f9[0x3];
