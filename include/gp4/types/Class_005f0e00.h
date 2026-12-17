@@ -1,4 +1,4 @@
-// Class_005f0e00: shared type, adopted 2026-12-11 by the desktop (production-1, laptop re-adoption) from the laptop's proposal include/gp4/types/proposed/Class_005f0e00.h.
+// Class_005f0e00: shared type, adopted 2026-12-17 by the desktop (production-5, laptop session 26 re-adoption) by the desktop (phase 3) from the laptop's proposal include/gp4/types/proposed/Class_005f0e00.h.
 // Compiled with MSVC 19.44 (x86); checked against today's accepted code by tools/check_types.py; field status per member as the proposal's evidence recorded it
 // (include/gp4/types/ADOPTED.md adds the desktop's check per field). Changes go through the lead (AGENTS.md rule 5).
 // Function states (accepted, todo, ...): state per progress/ledger.txt (tools/laptop_freshness.py). Extents,
@@ -31,11 +31,11 @@
 struct Class_005f0e00 : Class_005f0f38 {
     uint32_t field_068;     // 0x068 provisional: cleared by the constructor 0x004cc8b0 (todo)
     uint32_t arg_06c;       // 0x06c provisional: a constructor argument (0x004cc8b0, todo)
-    void* child_070;        // 0x070 confirmed: 0x004ccc10 (r) | built by 0x004ce340 (the constructor of 0x005f0e6c); may be null
-    void* children_074[4];  // 0x074 confirmed: 0x004ccc10 (r) | four objects built by 0x004d3cf0 (the constructor of 0x005f0f20), or null
-    void* child_084;        // 0x084 confirmed: 0x004ccc10 (r) | built by 0x004cb8f0 (the constructor of 0x005f0db8); may be null
-    void* child_088;        // 0x088 confirmed: 0x004ccc10 (r) | built by 0x004cd220 (the constructor of 0x005f0e3c), or null
-    uint8_t mode_08c;       // 0x08c confirmed: 0x004ccc10 (r) | a constructor byte argument; slot 2 visits the +0x74 row and +0x88 only when it is 1
+    void* child_070;        // 0x070 confirmed: 0x004ccb50 (r), 0x004ccc10 (r) | built by 0x004ce340 (the constructor of 0x005f0e6c); may be null
+    void* children_074[4];  // 0x074 confirmed: 0x004ccb50 (r), 0x004ccc10 (r) | four objects built by 0x004d3cf0 (the constructor of 0x005f0f20), or null
+    void* child_084;        // 0x084 confirmed: 0x004ccb50 (r), 0x004ccc10 (r) | built by 0x004cb8f0 (the constructor of 0x005f0db8); may be null
+    void* child_088;        // 0x088 confirmed: 0x004ccb50 (r), 0x004ccc10 (r) | built by 0x004cd220 (the constructor of 0x005f0e3c), or null
+    uint8_t mode_08c;       // 0x08c confirmed: 0x004ccb50 (r), 0x004ccc10 (r) | a constructor byte argument; slot 2 visits the +0x74 row and +0x88 only when it is 1
     uint8_t field_08d;      // 0x08d provisional: a constructor byte argument (0x004cc8b0, todo)
     uint8_t pad_08e[0x2];
     uint32_t field_090;     // 0x090 provisional: cleared by 0x004cc8b0 (todo)

@@ -63,7 +63,17 @@ KEPT_SECTIONS = {
                  "enabled=0", "session=s1", "first=600", "every=30", "max=1500"],
     "snapshot_sites": ["; more `call rel32` sites whose target's entry state is snapshotted (needs [snapshot]",
                        "; enabled=1): 0x<site>=first=<n> every=<k> max=<m> heap=<h> wait=0|1 (gp4hook.cpp)"],
+    # M3: the race-sim generators (A 0x401462, B 0x4014ba) are seeded only at track load and run on
+    # through menus and earlier sessions, so a race starts from a different state each run. pin_seed=1
+    # wraps Session_Start 0x4084e4 and writes the seed into both before every session (install_pin).
+    # No live pin_seed key by default: preflight m3-off/m3-on asks for --pin-seed (or --free-seed).
+    "determinism": ["; pin_seed=1: every Session_Start (0x4084e4) writes `seed` into the race-sim random",
+                    "; generators A 0x66d8be and B 0x62d1b2 (gp4hook.cpp install_pin); 0 or absent: untouched.",
+                    "; seed=game: the game's own track-load seed words at 0x629bca; or seed=0x<u32>.",
+                    "; set by `runtime preflight|launch --pin-seed` / `--free-seed`",
+                    "seed=game"],
 }
+PIN_ENTRY = 0x004084E4
 
 
 def runtime_dir() -> Path:
@@ -495,7 +505,16 @@ def set_ini(ini: Path, section: str, key: str, value: str) -> None:
     ini.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def launch(mask_arg: str | None = None, sound: bool | None = None, step: str | None = None) -> None:
+def set_pin(ini: Path, pin: bool | None) -> None:
+    """--pin-seed / --free-seed: `[determinism] pin_seed=1|0` in the runtime ini (None: unchanged)."""
+    if pin is None:
+        return
+    set_ini(ini, "determinism", "pin_seed", "1" if pin else "0")
+    print(f"[determinism] pin_seed={'1' if pin else '0'} in {ini}")
+
+
+def launch(mask_arg: str | None = None, sound: bool | None = None, step: str | None = None,
+           pin: bool | None = None) -> None:
     """Start the runtime copy's GP4.exe directly (never GPxPatch), with an optional CPU mask set
     while the process is still suspended, so every thread GP4 creates inherits it. The unmodified
     exe runs; only the process affinity differs. Mask: the argument (e.g. 1 = CPU 0), else
@@ -508,6 +527,7 @@ def launch(mask_arg: str | None = None, sound: bool | None = None, step: str | N
     if sound is not None:      # review N4: capture runs without sound (the hook stubs dsound)
         set_ini(rt / "gp4hook.ini", "runtime", "no_sound", "0" if sound else "1")
         print(f"[runtime] no_sound={'0' if sound else '1'} in {rt / 'gp4hook.ini'}")
+    set_pin(rt / "gp4hook.ini", pin)
     if step:
         from . import preflight as pf
         rep, mode = pf.preflight(step, rt, build_dir() / "hook" / "dinput8.dll", db_path(), main_root() / "build" / "m3")
@@ -547,7 +567,7 @@ def main(a) -> None:
         print(f"launch {rt / 'GP4.exe'} directly (not through GPxPatch.exe); results land in gp4hook.log, "
               f"gp4hook_vm.log, coverage.log and telemetry.csv; then run: python tools/m0_report.py")
     elif a.action == "launch":
-        launch(a.arg, getattr(a, "sound", None), getattr(a, "step", None))
+        launch(a.arg, getattr(a, "sound", None), getattr(a, "step", None), getattr(a, "pin", None))
     elif a.action in ("preflight", "verify"):
         from . import preflight as pf
         rt = runtime_dir()
@@ -556,6 +576,7 @@ def main(a) -> None:
         if a.action == "preflight":
             if getattr(a, "sound", None) is not None:     # same effect as launch's flag, so the check sees it
                 set_ini(rt / "gp4hook.ini", "runtime", "no_sound", "0" if a.sound else "1")
+            set_pin(rt / "gp4hook.ini", getattr(a, "pin", None))
             rep, mode = pf.preflight(a.arg, rt, build_dir() / "hook" / "dinput8.dll", db_path(), main_root() / "build" / "m3")
             raise SystemExit(rep.print(f"preflight {mode}", "READY", "NOT READY: fix the FAIL lines, then run the preflight again"))
         rep, what = pf.verify(a.arg, rt)

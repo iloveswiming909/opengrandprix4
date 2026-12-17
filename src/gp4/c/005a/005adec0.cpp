@@ -24,6 +24,8 @@ struct Sound_005adec0 {
 // on the 3D-buffer property set at +0x284 (the sibling of 0x005ae000, which sets id 4). Reports success
 // (1) when the object is not in use (+0x274 clear), has no property set, or the property is unsupported
 // (+0x289 clear); otherwise returns whether the call returned a non-zero HRESULT.
+// ckpt 7: the property set is the IKsPropertySet model (com=IKsPropertySet): Set's set GUID, id and
+// value are compared and its S_OK path runs (the former stand-in 0x005a82e0 compared nothing).
 // FUNCTION: GP4 0x005adec0
 int32_t __fastcall FUN_005adec0(Sound_005adec0* self, void* /*edx*/, int32_t value) {
     if (self->Flag274 == 0) {
@@ -39,4 +41,4 @@ int32_t __fastcall FUN_005adec0(Sound_005adec0* self, void* /*edx*/, int32_t val
     HRESULT_ hr = propertySet->Set(GP4_ARRAY(const GUID_, 0x005fbb20), 8, nullptr, 0, &value, 4);
     return hr != 0;
 }
-GP4_IMPL(0x005adec0, FUN_005adec0, "thiscall(ptr[0x290]:{0x274:u8{=0,1}, 0x284:nptr[0x40]:{0:ptr[0x40]:{0x10:u32{=0x005a82e0}}}, 0x289:u8{=0,1}}, i32) -> i32")
+GP4_IMPL(0x005adec0, FUN_005adec0, "thiscall(ptr[0x290]:{0x274:u8{=0,1}, 0x284:nptr[16]:com=IKsPropertySet, 0x289:u8{=0,1}}, i32) -> i32")

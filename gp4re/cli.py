@@ -586,6 +586,12 @@ def build_parser() -> argparse.ArgumentParser:
     snd.add_argument("--no-sound", dest="sound", action="store_false", default=None,
                      help="launch: the hook gives GP4 no DirectSound device ([runtime] no_sound=1; capture runs)")
     snd.add_argument("--sound", dest="sound", action="store_true", help="launch: sound on ([runtime] no_sound=0)")
+    pin = s.add_mutually_exclusive_group()
+    pin.add_argument("--pin-seed", dest="pin", action="store_true", default=None,
+                     help="preflight/launch: pin the race-sim random generators at every session start "
+                          "([determinism] pin_seed=1; M3)")
+    pin.add_argument("--free-seed", dest="pin", action="store_false",
+                     help="preflight/launch: leave them as the game runs them ([determinism] pin_seed=0)")
     s.set_defaults(fn=cmd_runtime)
     return p
 

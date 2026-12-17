@@ -1,17 +1,17 @@
-# STATE (generated 2026-12-17 14:12 by `tools/state.py`; edit `docs/STATE.in.md`)
+# STATE (generated 2026-12-17 17:58 by `tools/state.py`; edit `docs/STATE.in.md`)
 
-- Ledger: accepted 6,124, accepted-runtime 324, deferred 153, todo 1,936, excluded 4,327; 35.224% of game code bytes.
-- Active goal `race`: todo 933, deferred 92, accepted 3,438.
-- Todo by size: <=48 167, 49-128 333, 129-256 601, 257-512 333, >512 502 (size in bytes: count).
-- Names 233 (120 confirmed); 0 proposals open.
-- Last regress verdicts: pass 6016, pass-pending-runtime 310, fail 129.
+- Ledger: accepted 6,132, accepted-runtime 316, deferred 149, todo 1,940, excluded 4,327; 35.224% of game code bytes.
+- Active goal `race`: todo 936, deferred 89, accepted 3,438.
+- Todo by size: <=48 167, 49-128 335, 129-256 601, 257-512 335, >512 502 (size in bytes: count).
+- Names 234 (121 confirmed); 0 proposals open.
+- Last regress verdicts: pass 6024, pass-pending-runtime 302, fail 129.
 
-## Now (2026-12-17, branch desktop/production-4)
+## Now (2026-12-17, branch desktop/production-5)
 
-Session note `docs/SESSION-2026-12-17-desktop-p4.md`: race checks (runtime preflight/verify), M3 hooks-off
-x2 diverges at step 1 (ccSpeed: per-run random state; M3 paused), capture c1e (3.1 GB, counts), D3D pilot
-IDENTICAL (paused saved game), nightlies 12-13..12-17 clean, checkpoint 6 done and frozen as h
-(0x005aa600 accepted). Next: the note's "Next" list (derive c1e, waves on h).
+Session note `docs/SESSION-2026-12-17-desktop-p5.md`: laptop requests answered (0x0046f850, 0x005a49c6, session 26
+re-adoption, sprintf); checkpoint 7 = L8 models (wall clock: 7 runtime -> accepted; DirectSound #2 (a) +
+IKsPropertySet: 0x005ae370 accepted, 13 EAX setters re-verified) + M3 seed pin (`--pin-seed`), frozen as wave i;
+c1e derived (+8 functions with states). Next: waves on i; owner: M3 step 3 pinned, D3D pilot hooks on.
 
 ## Open decisions (owner)
 
@@ -21,11 +21,11 @@ IDENTICAL (paused saved game), nightlies 12-13..12-17 clean, checkpoint 6 done a
 
 - Coverage waivers `specs/coverage_waivers.tsv`: 0x005aa160 (6 blocks); 0x004d4b50, 0x004d2980, 0x004d2330
   (blocks + taken directions, faults 0x4d4b6b, 0x5ab790, 0x5ab600; ckpt 4-5).
-- 0x004302e7 kept as a start (0x0042ff39 accepted, tail-calls it); 0x005db088 named ReplaceWildCards but is
-  sprintf at GetFont's call (L4).
+- 0x004302e7 kept as a start (0x0042ff39 accepted, tail-calls it); 0x005db088 renamed sprintf (p5, laptop request).
 - N8 `docs/c6/n8-rulings.tsv` (+0x005cfd20, 0x005bd470 R2); extent merges in
   `docs/boundaries/rulings-manual.tsv` (0x005cd4d0, 0x005bd760, 0x005cd420).
-- Ckpt 3 gates re-verified on 331 functions, not all (nightly does it).
+- Ckpt 3 gates re-verified on 331 functions, ckpt 7 on 48, not all (nightly does it).
+- DirectSound enumeration level (b) (callbacks) not built: one todo function (0x004d5140) only (p5).
 
 ## At the PC (owner; full list: `docs/SESSION-2026-12-17-desktop-p4.md` section 0)
 

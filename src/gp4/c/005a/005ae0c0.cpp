@@ -25,6 +25,8 @@ struct Sound_005ae0c0 {
 // +0x284 (EAX-style 3D buffer property). Returns 1 when the sound is disabled (+0x274 == 0), has no
 // property set (+0x284 == 0) or does not support it (+0x289 == 0); otherwise 1 when the Set call returns
 // non-zero and 0 when it returns S_OK.
+// ckpt 7: the property set is the IKsPropertySet model (com=IKsPropertySet): Set's set GUID, id and
+// value are compared and its S_OK path runs (the former stand-in 0x005a82e0 compared nothing).
 // FUNCTION: GP4 0x005ae0c0
 int32_t __fastcall FUN_005ae0c0(Sound_005ae0c0* self, void* /*edx*/, int32_t value) {
     if (self->Flag274 == 0) return 1;
@@ -32,4 +34,4 @@ int32_t __fastcall FUN_005ae0c0(Sound_005ae0c0* self, void* /*edx*/, int32_t val
     if (self->PropertySupported289 == 0) return 1;
     return self->PropertySet284->Set(GP4_ARRAY(const GUID_, 0x005fbb20), 6, nullptr, 0, &value, 4) != 0;
 }
-GP4_IMPL(0x005ae0c0, FUN_005ae0c0, "thiscall(ptr[0x290]:{0x274:u8{=0,1}, 0x284:nptr[0x40]:{0:ptr[0x40]:{0x10:u32{=0x005a82e0}}}, 0x289:u8{=0,1}}, i32) -> i32")
+GP4_IMPL(0x005ae0c0, FUN_005ae0c0, "thiscall(ptr[0x290]:{0x274:u8{=0,1}, 0x284:nptr[16]:com=IKsPropertySet, 0x289:u8{=0,1}}, i32) -> i32")

@@ -1,4 +1,4 @@
-// Class_005fa7d4: shared type, adopted 2026-12-10 by the desktop (phase 3) from the laptop's proposal include/gp4/types/proposed/Class_005fa7d4.h.
+// Class_005fa7d4: shared type, adopted 2026-12-17 by the desktop (production-5, laptop session 26 re-adoption) by the desktop (phase 3) from the laptop's proposal include/gp4/types/proposed/Class_005fa7d4.h.
 // Compiled with MSVC 19.44 (x86); checked against today's accepted code by tools/check_types.py; field status per member as the proposal's evidence recorded it
 // (include/gp4/types/ADOPTED.md adds the desktop's check per field). Changes go through the lead (AGENTS.md rule 5).
 // Function states (accepted, todo, ...): state per progress/ledger.txt (tools/laptop_freshness.py). Extents,
@@ -38,7 +38,7 @@ struct Class_005fa7d4 : Class_005fa6b0 {
     uint8_t pad_1a4[0x4];
     Class_005fa138 member_1a8;          // 0x1a8 provisional: no accepted use or declaration | embedded Class_005fa138 (constructor 0x005bd350 called with ecx = this + 0x1a8)
     uint8_t pad_788[0x3c];
-    uint32_t field_7c4;                 // 0x7c4 confirmed: 0x005d35a0 (r)
+    uint32_t field_7c4;                 // 0x7c4 confirmed: 0x005d2ac0 (r), 0x005d35a0 (r)
     uint8_t pad_7c8[0x54];
 };
 #pragma pack(pop)

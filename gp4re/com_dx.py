@@ -6,12 +6,22 @@ rules as for Direct3D apply: every call is logged with its arguments and the con
 input structure the real method reads (respecting the "which fields are valid" flags of
 IDirectInputEffect::SetParameters), results are seeded, outputs are seeded but structurally
 plausible, and anything with callbacks (Enum*), private semantics or variable output layouts
-ends the run as external.
+ends the run as external (DirectSoundEnumerateA itself is a stub, gp4re/stubs.py, that enumerates
+no device: it never calls the callback).
 
 QueryInterface is modelled for the IIDs below only (taken from the same headers): it returns
 the persistent object of that interface for this object (a sound buffer's IDirectSound3DBuffer,
 the primary buffer's IDirectSound3DListener, ...) or E_NOINTERFACE when the source object
-cannot provide it; an IID outside this table still ends the run as external.
+cannot provide it; an IID outside this table still ends the run as external. QI_REFUSE adds a
+seeded refusal for interfaces real hardware may not provide (IKsPropertySet: no property-set
+support): E_NOINTERFACE with *ppv = NULL in about one case in N, decided once per object (the
+draw happens only for that IID, so no other QueryInterface shifts the model's random stream).
+
+IKsPropertySet (dsound.h; the EAX property sets GP4 uses) is handed out by sound buffers and
+their 3D interface. Set has no effect (GP4 reads nothing back but through Get), and its log
+carries the property set GUID, the instance and the data bytes, so a reconstruction that sends
+another set, id or value fails; Get seeds the data; QuerySupport seeds the support mask from
+{3, 3, 3, 0, 1, 2, 7} (GET|SET present in about half the cases, 7 checks the caller's mask).
 """
 from __future__ import annotations
 
@@ -24,6 +34,7 @@ DIERR_INPUTLOST, DIERR_NOTACQUIRED, DIERR_DEVICENOTREG = 0x8007001E, 0x8007000C,
 DIERR_NOTEXCLUSIVEACQUIRED, DI_BUFFEROVERFLOW = 0x80040205, 0x00000001
 DSERR_BUFFERLOST, DSERR_INVALIDPARAM, DSERR_ALLOCATED = 0x88780096, 0x80070057, 0x8878000A
 DSERR_NODRIVER = 0x88780078
+E_NOTIMPL = 0x80004001
 
 
 def _guid(d1, d2, d3, *b):
@@ -40,20 +51,25 @@ IIDS = {
     _guid(3212410928, 18490, 19874, 170, 153, 93, 100, 237, 54, 151, 0): "IDirectInput8A",
     _guid(1423184000, 56341, 18483, 164, 27, 116, 143, 115, 163, 129, 121): "IDirectInputDevice8A",
     _guid(3890345920, 35026, 4560, 154, 208, 0, 160, 201, 160, 110, 53): "IDirectInputEffect",
+    _guid(0x31EFAC30, 0x515C, 0x11D0, 0xA9, 0xAA, 0x00, 0xAA, 0x00, 0x61, 0xBE, 0x93): "IKsPropertySet",
 }
 # which interfaces an object of each kind hands out through QueryInterface
 QI_FROM = {
     "IDirectSoundBuffer": ("IDirectSoundBuffer", "IDirectSoundBuffer8", "IDirectSound3DBuffer",
-                           "IDirectSound3DListener", "IDirectSoundNotify"),
-    "IDirectSoundBuffer8": ("IDirectSoundBuffer", "IDirectSoundBuffer8", "IDirectSound3DBuffer", "IDirectSoundNotify"),
+                           "IDirectSound3DListener", "IDirectSoundNotify", "IKsPropertySet"),
+    "IDirectSoundBuffer8": ("IDirectSoundBuffer", "IDirectSoundBuffer8", "IDirectSound3DBuffer", "IDirectSoundNotify",
+                            "IKsPropertySet"),
     "IDirectSound8": ("IDirectSound8",),
-    "IDirectSound3DBuffer": ("IDirectSound3DBuffer", "IDirectSoundBuffer", "IDirectSoundBuffer8"),
+    "IDirectSound3DBuffer": ("IDirectSound3DBuffer", "IDirectSoundBuffer", "IDirectSoundBuffer8", "IKsPropertySet"),
     "IDirectSound3DListener": ("IDirectSound3DListener", "IDirectSoundBuffer"),
     "IDirectSoundNotify": ("IDirectSoundNotify",),
     "IDirectInput8A": ("IDirectInput8A",),
     "IDirectInputDevice8A": ("IDirectInputDevice8A",),
     "IDirectInputEffect": ("IDirectInputEffect",),
+    "IKsPropertySet": ("IKsPropertySet",),
 }
+# seeded refusals: interface -> N (E_NOINTERFACE in about one case of N; hardware without property sets)
+QI_REFUSE = {"IKsPropertySet": 4}
 
 
 def query_interface(model, this, a, ok):
@@ -63,7 +79,7 @@ def query_interface(model, this, a, ok):
     if want is None:
         raise Unsupported("QueryInterface for an IID the model does not know")
     have = model.state(this)["iface"]
-    if want not in QI_FROM.get(have, ()):
+    if want not in QI_FROM.get(have, ()) or (want != have and _refused(model, this, have, want)):
         model.put(a[1], bytes(4))
         return E_NOINTERFACE
     obj = this if want == have else model.child(this, ("qi", want), want)
@@ -75,6 +91,20 @@ def query_interface(model, this, a, ok):
         st.setdefault("base", model.state(this).get("base", this))
     model.put(a[1], struct.pack("<I", obj))
     return 0
+
+
+def _refused(model, this, have, want) -> bool:
+    """QI_REFUSE: drawn once per underlying object (a buffer and its 3D interface agree), and only
+    for the listed IIDs. comfail=off (or naming QueryInterface) turns the refusal off."""
+    n = QI_REFUSE.get(want)
+    f = model.failures
+    if not n or not (f if isinstance(f, bool) else f"{have}::QueryInterface" not in f and "QueryInterface" not in f):
+        return False
+    st = model.state(model.state(this).get("base", this))
+    key = f"qi_refused:{want}"
+    if key not in st:
+        st[key] = model.rng.randrange(n) == 0
+    return st[key]
 
 
 QI = M("QueryInterface", 2, ins=((0, 16),), eff=query_interface, fails=())
@@ -451,6 +481,32 @@ DS3DLISTENER = IUNKNOWN + [
 
 DSNOTIFY = IUNKNOWN + [M("SetNotificationPositions", 2, ins=((1, lambda a: 8 * a[0]),), fails=DS_FAILS)]
 
+# ---------------------------------------------------------------- IKsPropertySet (EAX)
+def ks_query_support(model, this, a, ok):
+    if ok and a[2]:      # KSPROPERTY_SUPPORT_GET 1 | SET 2; 3 = EAX present, 7: an extra bit the mask drops
+        model.put(a[2], struct.pack("<I", model.rng.choice((3, 3, 3, 0, 1, 2, 7))))
+
+
+def ks_get(model, this, a, ok):
+    if not ok or not a[4]:
+        return None
+    if not 0 < a[5] <= 0x1000:
+        return E_INVALIDARG
+    model.put(a[4], model.rng.randbytes(a[5]))
+    if a[6]:
+        model.put(a[6], struct.pack("<I", a[5]))
+
+
+KS_FAILS = (E_NOTIMPL, E_INVALIDARG)
+KSPROPERTYSET = IUNKNOWN + [
+    # Get(set, id, pInstance, cbInstance, pData, cbData, pcbReturned): data seeded, *pcbReturned = cbData
+    M("Get", 7, ins=((0, 16), (2, lambda a: a[3])), eff=ks_get, fails=KS_FAILS),
+    # Set(set, id, pInstance, cbInstance, pData, cbData): no effect; set GUID, instance and data hashed into the log
+    M("Set", 6, ins=((0, 16), (2, lambda a: a[3]), (4, lambda a: a[5])), fails=KS_FAILS),
+    # QuerySupport(set, id, pTypeSupport)
+    M("QuerySupport", 3, ins=((0, 16),), eff=ks_query_support, fails=KS_FAILS),
+]
+
 EXTRA = {
     "IDirectInput8A": DIRECTINPUT8,
     "IDirectInputDevice8A": DIDEVICE8,
@@ -461,8 +517,9 @@ EXTRA = {
     "IDirectSound3DBuffer": DS3DBUFFER,
     "IDirectSound3DListener": DS3DLISTENER,
     "IDirectSoundNotify": DSNOTIFY,
+    "IKsPropertySet": KSPROPERTYSET,      # appended last: every earlier vtable address stays put
 }
-assert [len(v) for v in EXTRA.values()] == [11, 32, 13, 12, 21, 24, 21, 18, 4]
+assert [len(v) for v in EXTRA.values()] == [11, 32, 13, 12, 21, 24, 21, 18, 4, 6]
 
 
 def _buffer_state(rng):

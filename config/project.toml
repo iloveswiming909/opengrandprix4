@@ -29,7 +29,10 @@ fpu_cw = 0x037F
 # GetStartupInfoA/SetHandleCount stubs) and 0x5dd62b its _initstdio (_nstream 0xb48ea0 = 0x200,
 # __piob 0xb47e84 -> _iob): without them _getstream sees _nstream = 0 and every fopen returns NULL
 # before reaching CreateFileA (0x46b1a0, 0x4d4690 and their callers never cover a successful open).
-init_calls = [0x527453, 0x527476, 0x5da8f7, 0x5daa8b, 0x5e42d1, 0x5dd62b]
+# 0x5dec91 is the CRT's __inittime (the __xi entry after _initstdio): it stores the wall clock's
+# FT_BASE (frozen during init, gp4re/stubs.py) as start_tics 0xb477b0, so clock() 0x5dec4e returns
+# the per-case wall_ms (docs/laptop/models/wall-clock.md).
+init_calls = [0x527453, 0x527476, 0x5da8f7, 0x5daa8b, 0x5e42d1, 0x5dd62b, 0x5dec91]
 cases = 200                  # phase 1: random cases from the spec
 max_cases = 1500             # phase 2: coverage-guided cases (budget)
 time_budget_s = 25           # phase 2 wall-clock budget per function

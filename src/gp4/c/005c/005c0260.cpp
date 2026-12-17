@@ -7,4 +7,4 @@ double __cdecl FUN_005c0260() {
     int ticks = gp4::cdecl_<0x005dec4e, int>();
     return (double)ticks * (double)GP4_GLOBAL(float, 0x005fa1c8);
 }
-GP4_IMPL(0x005c0260, FUN_005c0260, "cdecl() -> f64; emu=skip:win32 GetSystemTimeAsFileTime")
+GP4_IMPL(0x005c0260, FUN_005c0260, "cdecl() -> f64")

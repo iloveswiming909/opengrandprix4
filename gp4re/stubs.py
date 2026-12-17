@@ -6,7 +6,9 @@ modelled APIs have no effect outside memory the oracle already compares:
 
   kernel32  GetProcessHeap, HeapAlloc, HeapFree, HeapReAlloc, HeapSize,
             OutputDebugStringA, GetTickCount, QueryPerformanceCounter,
-            QueryPerformanceFrequency, Sleep,
+            QueryPerformanceFrequency, Sleep, GetSystemTimeAsFileTime (the wall clock behind the CRT's
+            clock(): frozen at FT_BASE during the oracle's init calls, so __inittime 0x005dec91 stores
+            FT_BASE as the start time and clock() returns the per-case wall_ms; docs/laptop/models/wall-clock.md),
             GlobalAlloc (fixed memory), GlobalFree, GlobalHandle, GlobalMemoryStatus,
             GetLocalTime, GetSystemTime,
             CreateFileA, ReadFile, WriteFile, SetFilePointer, GetFileSize, CloseHandle,
@@ -25,7 +27,9 @@ modelled APIs have no effect outside memory the oracle already compares:
             exe's name, 0 for any other module)
   d3d8      Direct3DCreate8 (the IDirect3D8 it returns and every object made from it: gp4re/com.py)
   dinput8   DirectInput8Create (IDirectInput8A and its devices/effects: gp4re/com_dx.py)
-  dsound    #11 DirectSoundCreate8 (IDirectSound8 and its buffers: gp4re/com_dx.py)
+  dsound    #11 DirectSoundCreate8 (IDirectSound8 and its buffers: gp4re/com_dx.py),
+            #2 DirectSoundEnumerateA (no device: the callback is never called; DS_OK, or
+            DSERR_NODRIVER in about one case in eight, from a stream of its own)
 
 Files are a seeded fake file system private to the run: CreateFileA opens a new file of
 seeded size and contents (or fails, sometimes), reads/seeks/sizes act on it, writes are
@@ -37,7 +41,8 @@ call fails the way Windows fails it). GDI, keyboard and message-box results are 
 Each run starts from the same stub state (a per-case seed shared by the original and the
 reconstruction runs of a case), so equal call sequences see equal results: the heap is a
 bump allocator in its own mapped region (blocks without HEAP_ZERO_MEMORY are filled with
-seeded bytes), clocks advance by seeded steps. Every call is logged with its arguments
+seeded bytes), clocks advance by seeded steps (the wall clock from a seeded stream of its own, so
+adding it changed no other draw). Every call is logged with its arguments
 (stack addresses normalised to "stack", strings by content); the oracle requires the
 original's and the reconstruction's logs to be identical, so a reconstruction that frees,
 allocates or logs differently fails even when the stub's results would hide it.
@@ -68,6 +73,9 @@ FILE_HANDLE_BASE, FIND_HANDLE_BASE = 0x00001000, 0x00002000
 PREOPEN_LO, PREOPEN_HI = 0x00003000, 0x00004000   # handles a caller opened before this run
 MAX_IO = 0x00400000
 CREATE_NEW, CREATE_ALWAYS, TRUNCATE_EXISTING = 1, 2, 5
+FT_BASE = 0x01C208FF45C4C000   # 2002-06-01 00:00 UTC as a FILETIME: the wall clock's zero and the CRT start time
+WALL_BANDS = ((40, 0, 2_000), (40, 2_000, 100_000), (15, 100_000, 3_600_000),   # (weight %, ms lo, ms hi)
+              (5, (1 << 31) - 5_000, (1 << 31) + 5_000))   # clock()'s int32 turns negative at 2^31 ms
 
 
 class _File:
@@ -89,6 +97,7 @@ class ImportStubs:
         self.com = ComModel(self)
         self.alloc_fail = 0      # spec allocfail=<n>; set after the oracle's init calls
         self.alloc_fail_pin = 0  # spec allocfail=@<k>: exactly the k-th HeapAlloc fails (a tuple: one of them)
+        self.wall_live = False   # set by Machine.run_init once the oracle's init calls ran (wall clock)
         self.reset()
 
     # ---------------------------------------------------------------- state
@@ -107,6 +116,7 @@ class ImportStubs:
             self.alloc_fail_at = alloc_rng.choice(pin) if alloc_rng.random() < 0.5 else 0
         elif pin:                                     # allocfail=@<k>: same stream, fixed call
             self.alloc_fail_at = pin if alloc_rng.random() < 0.5 else 0
+        self._wall_reset()
         self.heap_next = self.floor
         self.blocks: dict[int, int] = dict(self.floor_blocks)
         self.log: list[tuple] = []
@@ -121,6 +131,23 @@ class ImportStubs:
         self.tls: dict[int, int] = {}
         self.tls_next = 1
         self.valloc_next = self.floor_valloc
+
+    def _wall_reset(self) -> None:
+        """The wall clock (GetSystemTimeAsFileTime; docs/laptop/models/wall-clock.md). During the
+        oracle's init calls it is frozen at FT_BASE, so __inittime stores exactly FT_BASE as the CRT's
+        start time and clock() returns wall_ms. Per case, a stream of its own (every other random
+        draw unchanged) picks wall_ms from WALL_BANDS; each call then advances it by 0..20 ms."""
+        self.wall_ms, self.wall_rng = 0, None
+        if not self.wall_live:
+            return
+        r = random.Random((self.seed * 0x9E3779B1 ^ 0x57A11C10C) & 0xFFFFFFFFFFFF)
+        pick = r.randrange(100)
+        for weight, lo, hi in WALL_BANDS:
+            if pick < weight:
+                self.wall_ms = r.randrange(lo, hi)
+                break
+            pick -= weight
+        self.wall_rng = r
 
     def handles(self, name: str) -> bool:
         return name in STUBS
@@ -205,6 +232,14 @@ class ImportStubs:
 
     def sleep(self, ms):
         return 0, (ms,)
+
+    def system_time_as_file_time(self, p):
+        frac = 0
+        if self.wall_rng is not None:             # per-case calls advance; init calls read FT_BASE
+            self.wall_ms += self.wall_rng.randint(0, 20)
+            frac = self.wall_rng.randrange(10_000)
+        self._write(p, struct.pack("<Q", (FT_BASE + self.wall_ms * 10_000 + frac) & 0xFFFFFFFFFFFFFFFF))
+        return 0, (self._norm(p),)
 
     # global memory (GP4 imports no GlobalLock: blocks are fixed, handle == pointer)
     def global_alloc(self, flags, size):
@@ -654,6 +689,15 @@ class ImportStubs:
         self._write(pp, struct.pack("<I", self.com.new("IDirectSound8") if ok else 0))
         return (0 if ok else 0x88780078), (device, self._norm(pp))
 
+    def direct_sound_enumerate(self, callback, context):
+        """DirectSoundEnumerateA, level (a): enumerates no device, so the callback (GP4 code, passed
+        by address and compared through the log) is never called - the API allows it on a machine
+        without sound devices. The result comes from a stream of its own, keyed by the case seed and
+        the call's index, so every other draw of the case is unchanged."""
+        k = sum(1 for e in self.log if e[0] == "#2")
+        r = random.Random((self.seed * 0x9E3779B1 ^ 0xD5E0E2A0 ^ (k << 40)) & 0xFFFFFFFFFFFFFF)
+        return (0x88780078 if r.randrange(8) == 0 else 0), (callback, self._norm(context))
+
     # ---------------------------------------------------------------- dispatch
     def call(self, name: str) -> None:
         """Run the model at an import trap: pop the stdcall frame and return to the caller."""
@@ -684,6 +728,7 @@ STUBS = {
     "kernel32.dll!QueryPerformanceCounter": (1, ImportStubs.qpc_counter),
     "kernel32.dll!QueryPerformanceFrequency": (1, ImportStubs.qpc_frequency),
     "kernel32.dll!Sleep": (1, ImportStubs.sleep),
+    "kernel32.dll!GetSystemTimeAsFileTime": (1, ImportStubs.system_time_as_file_time),
     "kernel32.dll!GlobalAlloc": (2, ImportStubs.global_alloc),
     "kernel32.dll!GlobalFree": (1, ImportStubs.global_free),
     "kernel32.dll!GlobalHandle": (1, ImportStubs.global_handle),
@@ -753,6 +798,7 @@ STUBS = {
     "d3d8.dll!Direct3DCreate8": (1, ImportStubs.direct3d_create),
     "dinput8.dll!DirectInput8Create": (5, ImportStubs.direct_input_create),
     "dsound.dll!#11": (3, ImportStubs.direct_sound_create),       # DirectSoundCreate8
+    "dsound.dll!#2": (2, ImportStubs.direct_sound_enumerate),     # DirectSoundEnumerateA
 }
 
 

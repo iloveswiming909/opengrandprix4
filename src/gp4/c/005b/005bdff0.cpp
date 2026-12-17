@@ -32,6 +32,7 @@ void __fastcall FUN_005bdff0(Class_005fa138* self)
     }
     gp4::Regs r = {};
     r.ecx = (uint32_t)&self->member_0e0;
+    r.st_out = 1;                       // 0x005c0260 returns the time on the x87 stack
     gp4::call_regs(0x005c0260, r);
     Ext now = gp4::x87::out_st(r, 0);
     uint8_t* m = (uint8_t*)&self->member_0e0;
@@ -58,4 +59,4 @@ void __fastcall FUN_005bdff0(Class_005fa138* self)
     }
 }
 #define V_ "{0x24*5/0x5e0:u32{=0x005fa138}, 0x15c*5/0x5e0:ptr[0x21490]:{0x21480:f32}, 0x1e0*5/0x5e0:f32}"
-GP4_IMPL(0x005bdff0, FUN_005bdff0, "thiscall(ptr[0x5e0]:{0:ptr[0x80]:{0x64:u32{=0x005cb680}}, 0x28:u32{=5}, 0xe4:f32[-10..10], 0xf0:u8{=0,1}, 0xf4:u32{=0}, 0x150:nptr[0x40]:{0x30:u32{=1}}, 0x154:nptr[0x40]:{0x30:u32{=1}}, 0x158:ptr[0x1d90]:" V_ "}) -> void; emu=skip:win32 GetSystemTimeAsFileTime; gfields={0x00b4764a:u8{=0,1}, 0x00b47650:u32{=0,5}, 0x009ed5cd:u8{=0,1}, 0x00b308e0:nptr[0x18]:{0x10:nptr[0xc]:{0:nptr[0xc]:{0:u32{=0},8:u32[0..255]},8:u32[0..255]}}, 0x00b304d4*256/1:u8}")
+GP4_IMPL(0x005bdff0, FUN_005bdff0, "thiscall(ptr[0x5e0]:{0:ptr[0x80]:{0x64:u32{=0x005cb680}}, 0x28:u32{=5}, 0xe4:f32[-10..10], 0xf0:u8{=0,1}, 0xf4:u32{=0}, 0x150:nptr[0x40]:{0x30:u32{=1}}, 0x154:nptr[0x40]:{0x30:u32{=1}}, 0x158:ptr[0x1d90]:" V_ "}) -> void; gfields={0x00b4764a:u8{=0,1}, 0x00b47650:u32{=0,5}, 0x009ed5cd:u8{=0,1}, 0x00b308e0:nptr[0x18]:{0x10:nptr[0xc]:{0:nptr[0xc]:{0:u32{=0},8:u32[0..255]},8:u32[0..255]}}, 0x00b304d4*256/1:u8}")

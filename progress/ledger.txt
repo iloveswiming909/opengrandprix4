@@ -8155,7 +8155,6 @@
 0x005ac8a0 accepted src/gp4/c/005a/005ac8a0.cpp
 0x005ac920 accepted src/gp4/c/005a/005ac920.cpp
 0x005ac928 excluded
-0x005ac930 deferred
 0x005acad0 accepted src/gp4/c/005a/005acad0.cpp
 0x005ad370 accepted src/gp4/c/005a/005ad370.cpp
 0x005ad380 accepted src/gp4/c/005a/005ad380.cpp
@@ -8192,11 +8191,10 @@
 0x005ae240 accepted src/gp4/c/005a/005ae240.cpp
 0x005ae250 accepted src/gp4/c/005a/005ae250.cpp
 0x005ae260 accepted src/gp4/c/005a/005ae260.cpp
-0x005ae270 deferred
 0x005ae2b9 excluded
 0x005ae2c0 accepted src/gp4/c/005a/005ae2c0.cpp
 0x005ae363 excluded
-0x005ae370 accepted-runtime src/gp4/c/005a/005ae370.cpp
+0x005ae370 accepted src/gp4/c/005a/005ae370.cpp
 0x005ae530 accepted src/gp4/c/005a/005ae530.cpp
 0x005ae580 accepted src/gp4/c/005a/005ae580.cpp
 0x005ae590 accepted src/gp4/c/005a/005ae590.cpp
@@ -8369,7 +8367,7 @@
 0x005b48c5 excluded
 0x005b48cd excluded
 0x005b4a81 excluded
-0x005b4a90 accepted-runtime src/gp4/c/005b/005b4a90.cpp
+0x005b4a90 accepted src/gp4/c/005b/005b4a90.cpp
 0x005b4ab0 accepted src/gp4/c/005b/005b4ab0.cpp
 0x005b4ac0 accepted src/gp4/c/005b/005b4ac0.cpp
 0x005b4ae1 excluded
@@ -8670,9 +8668,9 @@
 0x005bb924 excluded
 0x005bb930 accepted src/gp4/c/005b/005bb930.cpp
 0x005bb9b0 accepted src/gp4/c/005b/005bb9b0.cpp
-0x005bb9d0 accepted-runtime src/gp4/c/005b/005bb9d0.cpp
+0x005bb9d0 accepted src/gp4/c/005b/005bb9d0.cpp
 0x005bb9e4 excluded
-0x005bb9f0 accepted-runtime src/gp4/c/005b/005bb9f0.cpp
+0x005bb9f0 accepted src/gp4/c/005b/005bb9f0.cpp
 0x005bba20 accepted src/gp4/c/005b/005bba20.cpp
 0x005bba60 accepted src/gp4/c/005b/005bba60.cpp
 0x005bbaa0 accepted src/gp4/c/005b/005bbaa0.cpp
@@ -8725,12 +8723,12 @@
 0x005bdee2 excluded
 0x005bdef0 accepted src/gp4/c/005b/005bdef0.cpp
 0x005bdfe1 excluded
-0x005bdff0 accepted-runtime src/gp4/c/005b/005bdff0.cpp
+0x005bdff0 accepted src/gp4/c/005b/005bdff0.cpp
 0x005be0e0 accepted src/gp4/c/005b/005be0e0.cpp
 0x005be1d0 accepted src/gp4/c/005b/005be1d0.cpp
 0x005be204 excluded
 0x005be20c excluded
-0x005be210 accepted-runtime src/gp4/c/005b/005be210.cpp
+0x005be210 accepted src/gp4/c/005b/005be210.cpp
 0x005be2c0 accepted src/gp4/c/005b/005be2c0.cpp
 0x005be2e0 accepted src/gp4/c/005b/005be2e0.cpp
 0x005be30a excluded
@@ -8768,7 +8766,7 @@
 0x005c0230 accepted src/gp4/c/005c/005c0230.cpp
 0x005c0250 accepted src/gp4/c/005c/005c0250.cpp
 0x005c0253 excluded
-0x005c0260 accepted-runtime src/gp4/c/005c/005c0260.cpp
+0x005c0260 accepted src/gp4/c/005c/005c0260.cpp
 0x005c0280 accepted src/gp4/c/005c/005c0280.cpp
 0x005c02d0 accepted src/gp4/c/005c/005c02d0.cpp
 0x005c0326 excluded
@@ -9072,8 +9070,6 @@
 0x005ce3e1 excluded
 0x005ce3eb excluded
 0x005ce3fe excluded
-0x005ce880 deferred
-0x005ce930 deferred
 0x005ceaa0 accepted src/gp4/c/005c/005ceaa0.cpp
 0x005ceaa8 excluded
 0x005ceab0 accepted src/gp4/c/005c/005ceab0.cpp
@@ -9269,7 +9265,7 @@
 0x005d8480 accepted src/gp4/c/005d/005d8480.cpp
 0x005d84a0 accepted src/gp4/c/005d/005d84a0.cpp
 0x005d8500 accepted src/gp4/c/005d/005d8500.cpp
-0x005d8520 accepted-runtime src/gp4/c/005d/005d8520.cpp
+0x005d8520 accepted src/gp4/c/005d/005d8520.cpp
 0x005d8609 excluded
 0x005d8610 accepted src/gp4/c/005d/005d8610.cpp
 0x005d8680 accepted src/gp4/c/005d/005d8680.cpp

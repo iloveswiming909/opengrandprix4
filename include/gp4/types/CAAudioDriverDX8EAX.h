@@ -1,4 +1,4 @@
-// CAAudioDriverDX8EAX: shared type, adopted 2026-12-11 by the desktop (production-1, laptop re-adoption) from the laptop's proposal include/gp4/types/proposed/CAAudioDriverDX8EAX.h.
+// CAAudioDriverDX8EAX: shared type, adopted 2026-12-17 by the desktop (production-5, laptop session 26 re-adoption) by the desktop (phase 3) from the laptop's proposal include/gp4/types/proposed/CAAudioDriverDX8EAX.h.
 // Compiled with MSVC 19.44 (x86); checked against today's accepted code by tools/check_types.py; field status per member as the proposal's evidence recorded it
 // (include/gp4/types/ADOPTED.md adds the desktop's check per field). Changes go through the lead (AGENTS.md rule 5).
 // Function states (accepted, todo, ...): state per progress/ledger.txt @ c4c3b27. Extents, callers, allocation
@@ -150,27 +150,27 @@ struct IDirectSound3DBuffer;
 #pragma pack(push, 1)
 // SIZE 0x290
 struct CAAudioDriverDX8EAX {
-    const uint32_t* vtable;  // 0x000 confirmed: 0x005a8280 (r), 0x005a8360 (r), 0x005a84a0 (r), 0x005a87d0 (r) +17 | 0x005f9a40 / 0x005f9eb8 / 0x005f9c80, stored by the three constructors in turn
+    const uint32_t* vtable;  // 0x000 confirmed: 0x005a8280 (r), 0x005a8360 (r), 0x005a84a0 (r), 0x005a87d0 (r) +21 | 0x005f9a40 / 0x005f9eb8 / 0x005f9c80, stored by the three constructors in turn
     void* unk_004;  // 0x004 provisional | specs: sound_005f9eb8 (ptr, channel object via 0x005b2190) and sndeng_005ac7a0 (u32)
     uint32_t unk_008;  // 0x008 provisional | specs: sndeng_005ac7a0 (u32)
-    void* link_00c;  // 0x00c confirmed: 0x005a8620 (r), 0x005a8650 (r), 0x005a8670 (r), 0x005a8690 (r) +2 | per-file Link/Inner/Sink pointer types
+    void* link_00c;  // 0x00c confirmed: 0x005a8620 (r), 0x005a8650 (r), 0x005a8670 (r), 0x005a8690 (r) +3 | per-file Link/Inner/Sink pointer types
     uint32_t unk_010;  // 0x010 provisional | specs: sndeng_005ac7a0 (u32)
-    uint32_t* table_014;  // 0x014 confirmed: 0x005a9560 (w), 0x005a95a0 (w), 0x005a9b10 (r), 0x005a9b40 (r) +1 | per-file Slots14/Table14
+    uint32_t* table_014;  // 0x014 confirmed: 0x005a94c0 (r), 0x005a9560 (w), 0x005a95a0 (w), 0x005a9b10 (r) +2 | per-file Slots14/Table14
     void** entries_018;  // 0x018 confirmed: 0x005ad930 (r), 0x005ad990 (r), 0x005ae530 (r) | per-file Entries18/Items18
     uint8_t pad_01c[0x10];  // unknown
     uint8_t* channelFlags;  // 0x02c provisional | specs: sound_005f9eb8 (flag bytes [+0x2c][ch] in 0x005b3a50)
     uint8_t pad_030[0x6];  // unknown
-    uint16_t channelCount;  // 0x036 confirmed: 0x005a84a0 (r), 0x005ae530 (r), 0x005ae8e0 (r) | set by the base ctor 0x005a7f80 (mov [esi+0x36],di; specs: sndeng_005ac7a0)
+    uint16_t channelCount;  // 0x036 confirmed: 0x005a84a0 (r), 0x005a94c0 (r), 0x005ae530 (r), 0x005ae8e0 (r) +1 | set by the base ctor 0x005a7f80 (mov [esi+0x36],di; specs: sndeng_005ac7a0)
     uint8_t pad_038[0x3];  // unknown
     uint8_t flag_03b;  // 0x03b confirmed: 0x005a85f0 (w)
-    uint8_t busy;  // 0x03c confirmed: 0x005a85a0 (rw), 0x005a85d0 (w), 0x005a85e0 (w), 0x005a8940 (r) | lock byte taken and released through slots +0xc (0x005a85a0) / +0x14 (0x005a85d0) (specs: sound_005f9eb8)
+    uint8_t busy;  // 0x03c confirmed: 0x005a85a0 (rw), 0x005a85d0 (w), 0x005a85e0 (w), 0x005a8940 (r) +2 | lock byte taken and released through slots +0xc (0x005a85a0) / +0x14 (0x005a85d0) (specs: sound_005f9eb8)
     uint8_t flag_03d;  // 0x03d confirmed: 0x005a8930 (w), 0x005a8940 (w)
     uint8_t pad_03e[0x2];  // unknown
     int32_t state_040;  // 0x040 confirmed: 0x005a8360 (r), 0x005a9260 (w), 0x005a9540 (r), 0x005a9560 (r) +2 | also read as uint32_t
     uint32_t unk_044;  // 0x044 confirmed: 0x005a8360 (w), 0x005b4090 (w)
     int32_t unk_048;  // 0x048 confirmed: 0x005a8380 (w), 0x005b40b0 (w)
-    int32_t mode_04c;  // 0x04c confirmed: 0x005a8360 (r), 0x005a9260 (w), 0x005a9560 (r), 0x005a9b40 (r) +8 | also read as uint32_t
-    int32_t* table_050;  // 0x050 declared: decl in 0x005ae8e0
+    int32_t mode_04c;  // 0x04c confirmed: 0x005a8360 (r), 0x005a9260 (w), 0x005a9410 (r), 0x005a9560 (r) +9 | also read as uint32_t
+    int32_t* table_050;  // 0x050 partial: only another width: 0x005a8710 (r)
     uint8_t pad_054[0x4];  // unknown
     uint8_t* table_058;  // 0x058 confirmed: 0x005ae940 (w)
     uint8_t* table_05c;  // 0x05c confirmed: 0x005ae940 (r)
@@ -180,17 +180,17 @@ struct CAAudioDriverDX8EAX {
     uint8_t pad_074[0x80];  // unknown
     int32_t unk_0f4;  // 0x0f4 confirmed: 0x005a82f0 (w), 0x005a8300 (r)
     uint8_t pad_0f8[0x38];  // unknown
-    int32_t block_130[12];  // 0x130 confirmed: 0x005a92b0 (w), 0x005a92e0 (r), 0x005a9310 (w), 0x005a9340 (r) +2 | 0x130..0x15c, twelve dwords declared one by one by the same two methods
+    int32_t block_130[12];  // 0x130 confirmed: 0x005a92b0 (w), 0x005a92e0 (r), 0x005a9310 (w), 0x005a9340 (r) +3 | 0x130..0x15c, twelve dwords declared one by one by the same two methods
     uint8_t pad_160[0x30];  // unknown
     uint8_t byteTable[0x14];  // 0x190 partial | indexed by a signed char by 0x005a8310 (w) / 0x005a8330 (r), declared there as uint8_t[0x80]; 0x194/0x195 are read directly by 0x005b3d30.. and 0x1a4 is a separate int32, so at most 0x14 bytes
     int32_t unk_1a4;  // 0x1a4 confirmed: 0x005ad380 (r); multi-field: variable index by 0x005a8310 (uint8_t[0x80] at +0x190); multi-field: variable index by 0x005a8330 (uint8_t[0x80] at +0x190) | specs: sndeng_005ac7a0 (ptr)
     uint8_t pad_1a8[0x24];  // unknown
-    void* object_1cc;  // 0x1cc confirmed: 0x005b3a20 (r); multi-field: variable index by 0x005a8310 (uint8_t[0x80] at +0x190); multi-field: variable index by 0x005a8330 (uint8_t[0x80] at +0x190) | specs: sndeng_005ac7a0 (ptr)
+    void* object_1cc;  // 0x1cc confirmed: 0x005b2b70 (w), 0x005b3a20 (r); multi-field: variable index by 0x005a8310 (uint8_t[0x80] at +0x190); multi-field: variable index by 0x005a8330 (uint8_t[0x80] at +0x190) | specs: sndeng_005ac7a0 (ptr)
     IDirectSound3DListener* listener;  // 0x1d0 confirmed: 0x005adba0 (r), 0x005b3b20 (r), 0x005b3b80 (r), 0x005b3be0 (r) +3; multi-field: variable index by 0x005a8310 (uint8_t[0x80] at +0x190); multi-field: variable index by 0x005a8330 (uint8_t[0x80] at +0x190) | declared IDirectSound3DListener* by 4 methods
     uint8_t pad_1d4[0x88];  // unknown
-    IDirectSoundBuffer8** buffers;  // 0x25c confirmed: 0x005ad730 (r), 0x005ad8b0 (r), 0x005ad930 (r), 0x005ad990 (r) +6 | per channel; GetStatus through slot +0x130 (0x005adbd0)
-    IDirectSound3DBuffer** buffers3d;  // 0x260 confirmed: 0x005ad7b0 (r), 0x005ad830 (r), 0x005adb30 (r), 0x005b3930 (r) +1 | per channel
-    uint32_t unk_264;  // 0x264 confirmed: 0x005ad7b0 (r), 0x005ad830 (r), 0x005adb30 (r), 0x005b3b20 (r) +2 | also int32_t
+    IDirectSoundBuffer8** buffers;  // 0x25c confirmed: 0x005ad730 (r), 0x005ad8b0 (r), 0x005ad930 (r), 0x005ad990 (r) +8 | per channel; GetStatus through slot +0x130 (0x005adbd0)
+    IDirectSound3DBuffer** buffers3d;  // 0x260 confirmed: 0x005ad7b0 (r), 0x005ad830 (r), 0x005adb30 (r), 0x005b2b70 (rw) +3 | per channel
+    uint32_t unk_264;  // 0x264 confirmed: 0x005ad7b0 (r), 0x005ad830 (r), 0x005adb30 (r), 0x005b2b70 (w) +3 | also int32_t
     uint8_t pad_268[0xc];  // unknown
     uint8_t flag_274;  // 0x274 confirmed: 0x005adde0 (r), 0x005ade50 (r), 0x005adec0 (r), 0x005adf20 (r) +10
     uint8_t pad_275[0x3];  // unknown
