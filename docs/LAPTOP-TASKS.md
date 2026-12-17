@@ -87,9 +87,9 @@ substitutions (type, field and name) from the adoption lists, so the desktop's r
 
 | Task | State | Latest note |
 |---|---|---|
-| L6 | GitHub sources, offset database and the owner's mod downloads done; the CSM `.cuh` opens with UnUHARC but is too slow to unpack on the laptop (owner: unpack on Windows) | `docs/laptop/SESSION-2026-12-17.md` |
-| L7 | done for export f543d69; next run after the next desktop wave | `docs/laptop/SESSION-2026-12-17.md` |
-| L8 | in progress: font manager (adopted), wall clock and DirectSound enumeration / `IKsPropertySet` done (`docs/laptop/models/`); next DirectSound `Lock` | `docs/laptop/SESSION-2026-12-17.md` |
+| L6 | GitHub sources, offset database and the owner's mod downloads done; CSM `.cuh` unpacked with seb3773/uharc and compared with the non-CSM version (all 24 CSM sites also in it); the Rust unpackers untimed (no toolchain) | `docs/laptop/SESSION-2026-12-17-2.md` |
+| L7 | done for checkpoint 6 (0c82750); next run after the next desktop wave | `docs/laptop/SESSION-2026-12-17-2.md` |
+| L8 | done: four models in `docs/laptop/models/` (font manager adopted; wall clock, DirectSound enumeration / `IKsPropertySet`, `Lock` for the desktop to test) | `docs/laptop/SESSION-2026-12-17-2.md` |
 | L9 | pending | - |
 
 ## Never
