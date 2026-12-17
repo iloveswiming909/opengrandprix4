@@ -10,6 +10,11 @@ outside build/scratch/ are refused.
 
 Claude Code passes the call as JSON on stdin; exit 2 + a reason on stderr blocks
 it. Any error inside the guard also blocks (fail closed).
+
+With --devin the same fence guards the Devin worker pool (.devin/hooks.v1.json):
+Devin tool names (exec/write/edit/notebook_edit/apply_patch) map onto the same
+checks, and a linked git worktree (a .git file, not a directory) bypasses the
+guard entirely so Lane A can edit tracked files and run tests there.
 """
 from __future__ import annotations
 
@@ -27,8 +32,9 @@ ROLE_WRITE = {"worker": (SCRATCH,),
               "layout": ("specs/layouts/", "include/gp4/types/", "build/")}
 ROLE_DENY = {"worker": (), "layout": ("include/gp4/types/proposed/",)}
 ROLE = "worker"
+DEVIN = False
 LEAD_ONLY = ("analyze", "exclude", "include", "requeue", "sweep", "names", "goal", "export", "fpucw",
-             "runtime", "ghidra")
+             "runtime", "ghidra", "regress", "capture")
 DENY_BASH = [
     (r"\bgit\b(?!\s+(status|diff|log|show)\b)", "git is the lead's (read-only status/diff/log/show are allowed)"),
     (r"\brm\s+(-\w*[rR]\w*|--recursive)\b|\bRemove-Item\b.*-Recurse|\brmdir\s+/s\b", "recursive delete"),
@@ -38,6 +44,7 @@ DENY_BASH = [
     (r"\bGP4RE_(HOME|EXE|GAME_DIR|VCVARS)\s*=", "the GP4RE_* paths are fixed"),
     (r"Grand-Prix-4|runtime[\\/]GP4", "the game folders are off limits"),
     (r"\b(curl|wget|Invoke-WebRequest|iwr)\b", "network access"),
+    (r"\btools[\\/](twin_retry|wave_freeze|state)\.py\b", "lead-only tool script"),
 ]
 WRITERS = {"tee", "touch", "truncate", "rm", "rmdir", "cp", "mv", "ln", "install", "mkdir", "chmod", "del",
            "copy", "move", "xcopy", "robocopy", "set-content", "out-file", "new-item", "rename-item"}
@@ -46,6 +53,10 @@ WRITERS = {"tee", "touch", "truncate", "rm", "rmdir", "cp", "mv", "ln", "install
 def deny(reason: str) -> None:
     sys.stderr.write(f"Blocked by the gp4 {ROLE} guard: {reason}\n")
     sys.exit(2)
+
+
+def is_worktree(project: Path) -> bool:
+    return (project / ".git").is_file()
 
 
 def check_path(raw: str, cwd: Path, project: Path) -> str | None:
@@ -123,8 +134,10 @@ def main() -> None:
     tool = ev.get("tool_name", "")
     data = ev.get("tool_input") or {}
     cwd = Path(ev.get("cwd") or os.getcwd()).resolve()
-    project = Path(os.environ.get("CLAUDE_PROJECT_DIR") or cwd).resolve()
-    if tool in ("Write", "Edit", "MultiEdit", "NotebookEdit"):
+    project = Path(os.environ.get("CLAUDE_PROJECT_DIR") or os.environ.get("DEVIN_PROJECT_DIR") or cwd).resolve()
+    if DEVIN and is_worktree(project):
+        return
+    if tool in ("Write", "Edit", "MultiEdit", "NotebookEdit", "write", "edit", "notebook_edit"):
         raw = data.get("file_path") or data.get("notebook_path") or ""
         why = check_path(raw, cwd, project)
         if why:
@@ -135,8 +148,18 @@ def main() -> None:
         if re.fullmatch(r"v\d+\.cpp", p.name):
             deny(f"{raw}: write build/scratch/<addr>/cand.cpp; `work try` numbers and archives versions itself")
         return
-    if tool == "Bash":
+    if tool == "apply_patch":
+        deny("apply_patch is not allowed for workers; use write/edit under build/scratch/")
+    if tool in ("Bash", "exec"):
         cmd = data.get("command", "")
+        eff_cwd = cwd
+        if data.get("workdir"):
+            wd = Path(os.path.expanduser(str(data["workdir"]).replace("\\", "/")))
+            eff_cwd = (wd if wd.is_absolute() else cwd / wd).resolve()
+            try:
+                eff_cwd.relative_to(project)
+            except ValueError:
+                deny(f"workdir {data['workdir']} is outside the repository")
         for pat, why in DENY_BASH:
             if re.search(pat, cmd, re.I):
                 deny(why)
@@ -145,13 +168,14 @@ def main() -> None:
             if top in LEAD_ONLY or (top == "work" and sub in LEAD_ONLY):
                 deny(f"`gp4re {top} {sub}`".strip() + " is the lead's")
         for t in bash_targets(cmd):
-            why = check_path(t, cwd, project)
+            why = check_path(t, eff_cwd, project)
             if why:
                 deny(why)
 
 
 if __name__ == "__main__":
     try:
+        DEVIN = "--devin" in sys.argv
         if "--role" in sys.argv:
             ROLE = sys.argv[sys.argv.index("--role") + 1]
             if ROLE not in ROLE_WRITE:
