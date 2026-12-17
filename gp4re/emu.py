@@ -34,7 +34,8 @@ from unicorn import x86_const as X
 from .binary import Binary
 from .spec import FLAG_BITS, GPRS, Arg, ArgType, Spec
 from . import com
-from .stubs import HEAP_BASE, HEAP_SIZE, VALLOC_BASE, VALLOC_SIZE, ImportStubs, Unsupported, first_difference
+from .stubs import (CALLBACK_TRAP, HEAP_BASE, HEAP_SIZE, VALLOC_BASE, VALLOC_SIZE,
+                    ImportStubs, Unsupported, first_difference)
 
 PAGE = 0x1000
 STACK_LO, STACK_SIZE = 0x0E000000, 0x00200000
@@ -351,6 +352,13 @@ class Machine:
         return False
 
     def _on_import(self, uc, address, size, user):
+        if address == CALLBACK_TRAP:
+            try:
+                self.stubs.continue_callback()   # a modelled enumeration's callback just returned
+            except Unsupported as e:
+                self.external.append(str(e))
+                uc.emu_stop()
+            return
         if com.COM_TRAPS <= address < com.COM_VTABLES:
             try:
                 self.stubs.com.call(address)   # a modelled COM method: logged, returns to the caller

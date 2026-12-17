@@ -1,0 +1,7 @@
+{
+  "_evidence": "GP4's CRT stream table: 8 FILE* globals at 0x00b476f8..0x00b47714 (the inline gfields of 0x005cae10 lifted to a shared layout) plus the table flag at 0x00b4771c",
+  "globals": [
+    {"addr": "0x00b476f8", "type": "ptr", "size": "0x60", "fill": "layout=crt_filex", "count": 8, "stride": 4},
+    {"addr": "0x00b4771c", "type": "u32", "values": [0, 1]}
+  ]
+}

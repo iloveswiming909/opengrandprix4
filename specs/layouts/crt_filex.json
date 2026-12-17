@@ -1,0 +1,13 @@
+{
+  "_evidence": "VC6 CRT _FILEX (0x60 bytes): the inline gfields of 0x005cae10 lifted to a shared layout; _ptr/_base point at 0x40-byte stream buffers, _flag is _IOREAD|_IOYOURBUF (0x9) or plain _IOREAD, _file a small fd, _bufsiz 0x1000, _lock an optional pointer",
+  "size": "0x60",
+  "fields": [
+    {"off": "0x0",  "type": "ptr", "size": "0x40", "fill": "bytes"},
+    {"off": "0x4",  "type": "i32", "values": [0, 2, 8]},
+    {"off": "0x8",  "type": "ptr", "size": "0x40", "fill": "bytes"},
+    {"off": "0xc",  "type": "u32", "values": ["0x1", "0x9"]},
+    {"off": "0x10", "type": "i32", "values": [0, 1, 2]},
+    {"off": "0x18", "type": "i32", "values": ["0x1000"]},
+    {"off": "0x20", "type": "ptr", "size": "0x20", "fill": "bytes", "nullable": true}
+  ]
+}
