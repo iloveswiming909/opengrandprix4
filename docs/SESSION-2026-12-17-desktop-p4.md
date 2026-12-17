@@ -106,3 +106,33 @@ rulings by the lead. The owner ran the capture/D3D steps at the same time (light
 | 0x005aa600 dead path (g04) | verified: 0x5aaf70 returns 0 when word[+0x54]==0xffff, and on its other paths writes only [+0x56] (slot 0x78 -> 0x5b3cd0 -> 0x5adbd0, IDirectSoundBuffer::GetStatus, writes only its stack out-parameter; slot 0x80 only after [+0x56]=0); `specs/coverage_exempt.json` block 0x5aa63b + 0x5aa639:fallthrough with the proof | **ACCEPTED** (v3 + a comment line: 200/200, blocks 7/7, directions 8/8) |
 
 Unit tests of the touched areas: 89 run, OK.
+
+## 5. Capture run (owner, step 5): counts
+
+verify capture: RUN COUNTS (0 hooks, dsound stubbed, 4 F9 marks, 0 faults, 5,063 ticks). Session
+**c1e**, 3.1 GB, 467 files, moved to `build/captures/c1e` (`capture import --move`; 13 GB free after).
+Snapshot summary: taken 700, written 487, dropped 240, heap 193. No 0x005ad79a sound crash without
+sound. `capture derive c1e` not run yet (CPU; next session).
+
+## 6. D3D pilot (owner, step 6): IDENTICAL
+
+GP4 has no saved replays: the owner loaded a saved game (GPSAVES) mid race, paused at once, F9, 5 s,
+quit; twice. Hooks off, d3dlog frames=30. `tools/d3d_diff.py build/d3d/A/d3dcalls.log
+build/d3d/A2/d3dcalls.log`: 29 frames compared (from frame 1), 15 functions, **IDENTICAL**. Log sizes
+17.2 MB / 11.5 MB (the windows start at a different point; the compared frames match). A paused saved
+game is a valid fixed scene for the renderer pilot. `[d3dlog]` and `[snapshot]` set back to enabled=0.
+
+## 7. Session totals (12:40-14:15)
+
+Accepts: 1 (lead, 0x005aa600 after the ckpt 6 ruling); no waves ran (owner at the PC). Priced
+(`tools/token_report.py --since 2026-12-17T12:40`): lead 1,895.6K; checkpoint 6 sub-agents (3,
+general-purpose) 947.8K. Per band: none (no worker waves).
+
+## Next (production 4, continued)
+
+1. `python -m gp4re capture derive c1e` (CPU), then `capture states` for the unblocked functions.
+2. Re-run alone the 20 old timeout/inconclusive regress rows (section 2).
+3. Waves on wave h's frozen rules: big lane (Opus >512) waves of 10; Sonnet <=512, 8-10 workers; a
+   wave summary agent; checkpoint after each. Requeued first: 0x0054defe (ckpt 6 ruling).
+4. M3: find the per-run random state behind ccSpeed (static), pin it in the hook, repeat step 3.
+5. D3D pilot with hooks on (renderer reconstructions) against run A, same saved game.

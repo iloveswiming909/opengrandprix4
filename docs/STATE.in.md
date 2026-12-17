@@ -1,9 +1,9 @@
 ## Now (2026-12-17, branch desktop/production-4)
 
-Session note `docs/SESSION-2026-12-11-desktop-p3.md`: checkpoints 4-5, big lane (7/10, 223.4K/accept),
-layouts (view stack, Class_005f0e3c, font manager), wave g (45 Sonnet, 57.3K/accept), audit (0x005ca570
-fixed). Rules frozen as g. Nightly 12-12 read: 3 real breaks, requeued (0x005be2f0, 0x005cf320, 0x004cabf0).
-Production 4 (`docs/SESSION-2026-12-17-desktop-p4.md`): race check, nightlies, checkpoint 6, waves.
+Session note `docs/SESSION-2026-12-17-desktop-p4.md`: race checks (runtime preflight/verify), M3 hooks-off
+x2 diverges at step 1 (ccSpeed: per-run random state; M3 paused), capture c1e (3.1 GB, counts), D3D pilot
+IDENTICAL (paused saved game), nightlies 12-13..12-17 clean, checkpoint 6 done and frozen as h
+(0x005aa600 accepted). Next: the note's "Next" list (derive c1e, waves on h).
 
 ## Open decisions (owner)
 
@@ -23,5 +23,5 @@ Production 4 (`docs/SESSION-2026-12-17-desktop-p4.md`): race check, nightlies, c
 
 Each launch step: `runtime preflight <step> --no-sound` (READY), `runtime launch --no-sound --step <step>`,
 `runtime verify <step>` (RUN COUNTS) before any `keep`. Hooks via `install --hooks on|off`.
-Steps: 1 ISO; 2 smoke; 3 M3 off x2 (17 Dec run did not count: no M3 watches, sound on, 2 rewinds);
-4 M3 on; 5 capture; 6 D3D pilot.
+Steps: 1 ISO; 2 smoke; 3 M3 off x2 (done 17 Dec: not deterministic, seed first); 4 M3 on (after 3 is
+empty); 5 capture (done: c1e); 6 D3D pilot (done: IDENTICAL; use a paused saved game, no replays).
