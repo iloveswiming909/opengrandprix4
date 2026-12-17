@@ -1,0 +1,7 @@
+{
+  "_evidence": "docs/laptop/models/directsound-lock.md: two IDirectSoundBuffer8 pointers (length pinned to 0x4000) for CAAudioDriverDX8EAX +0x25c (0x005ae660 / 0x005ae6a0)",
+  "size": 8,
+  "fields": [
+    {"off": 0, "type": "ptr", "size": 16, "fill": "com=IDirectSoundBuffer8{length=0x4000}", "nullable": true, "count": 2, "stride": 4}
+  ]
+}

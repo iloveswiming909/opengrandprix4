@@ -11,6 +11,7 @@ Grammar (whitespace-insensitive)::
                                                       # value points bias bytes into the buffer
              | rec "[" base "," stride "," lo ".." hi "]"   # base + k*stride, k in lo..hi
     fill    := f32 | f64 | i32 | bytes | zero | layout=<name> | com=<Interface>   # gp4re/com.py
+             | com=<Interface>{key=int,...}   # pins those state keys on the seeded object
              | "{" ["*bytes" ","] field ("," field)* "}"     # inline buffer, unlisted bytes zero
     field   := off ["*" count ["/" stride]] ":" type          # e.g. {8:ptr[0x40]:bytes, 0xc:u32[0..15]}
     ret     := void | i32 | u32 | u8 | i8 | u16 | i16 | f32 | f64 | i64 | "(" out ("," out)* ")" | "()"
@@ -149,9 +150,11 @@ def _type(tok: str) -> ArgType:
                 if off + (count - 1) * stride + _width(t) > size:
                     raise SpecError(f"inline field at {off:#x} (x{count}) runs past the {size:#x}-byte buffer")
         elif fill.startswith("com="):
-            from .com import IFACES
-            if fill[4:] not in IFACES:
-                raise SpecError(f"unknown COM interface {fill[4:]!r} (modelled: {', '.join(IFACES)})")
+            from .com import parse_com_fill
+            try:
+                parse_com_fill(fill)
+            except ValueError as e:
+                raise SpecError(str(e)) from None
         elif not (fill in ("f32", "f64", "i32", "bytes", "zero") or fill.startswith("layout=")):
             raise SpecError(f"bad ptr fill {fill!r}")
         size = int(m.group(1), 0)

@@ -346,10 +346,15 @@ def buffer_caps(model, this, a, ok):
 def positions(model, this, a, ok):
     if not ok:
         return None
-    n = max(1, model.state(this).get("length", 0x4000))
+    st = model.state(this)
+    n = max(1, st.get("length", 0x4000))
+    wfx = st.get("wfx", b"")
+    align = struct.unpack_from("<H", wfx, 12)[0] if len(wfx) >= 14 else 4
+    align = align if 0 < align <= n else 1
+    slots = max(1, n // align)
     for p in (a[0], a[1]):
         if p:
-            model.put(p, struct.pack("<I", model.rng.randrange(n)))
+            model.put(p, struct.pack("<I", model.rng.randrange(slots) * align))
 
 
 def get_format(model, this, a, ok):

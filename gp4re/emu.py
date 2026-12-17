@@ -587,10 +587,13 @@ class CaseGen:
         self.next_buf = SCRATCH
         self.buffers: list[tuple[int, bytes]] = []
         self.constants: list[int] = []
+        self.com_pins: dict[int, dict] = {}       # object address -> pinned state from com=<iface>{k=v}
 
     def alloc(self, data: bytes) -> int:
         a = self.next_buf
         self.next_buf = _align(a + len(data) + PAGE)  # guard gap between buffers
+        if pin := getattr(data, "com_pin", None):
+            self.com_pins[a] = dict(pin)
         refs = getattr(data, "self_refs", ())
         if refs:                                      # layout "self" fields: this buffer's own address
             data = bytearray(data)
@@ -656,7 +659,9 @@ class CaseGen:
                         buf[o: o + _width(t)] = (v & 0xFFFFFFFF).to_bytes(4, "little")[: _width(t)]
             return bytes(buf)
         if fill.startswith("com="):     # a COM object: first dword = that interface's synthetic vtable
-            return struct.pack("<I", com.vtable(fill.split("=", 1)[1])) + bytes(max(0, size - 4))
+            iface, pin = com.parse_com_fill(fill)   # {k=v} pins state keys on the seeded object
+            raw = struct.pack("<I", com.vtable(iface)) + bytes(max(0, size - 4))
+            return _Buf(raw, com_pin=pin) if pin else raw
         if "[" in fill or "{" in fill:   # typed range / value-set fill, e.g. i16[-32767..32767], u8{0x20,0x22}
             from .spec import _type
             t = _type(fill)
@@ -672,17 +677,20 @@ class CaseGen:
         raise ValueError(fill)
 
     def layout(self, name: str, size: int) -> bytes:
+        def layout_size(spec: dict) -> int:   # top-level "size": decimal int or a "0x.." string
+            v = spec.get("size", 0)
+            return int(v, 0) if isinstance(v, str) else int(v)
         if "+" in name:   # a+b: the first layout sets size and background, later ones overlay their fields
             names = name.split("+")
             specs = [json.loads((LAYOUT_DIR / f"{n}.json").read_text()) for n in names]
-            size = max([size] + [sp.get("size", 0) for sp in specs])
+            size = max([size] + [layout_size(sp) for sp in specs])
             first = self.layout(names[0], size)
             buf, refs = bytearray(first), list(first.self_refs)
             for n in names[1:]:
                 self._apply_fields(n, json.loads((LAYOUT_DIR / f"{n}.json").read_text()), buf, refs)
             return _Buf(buf, refs)
         spec = json.loads((LAYOUT_DIR / f"{name}.json").read_text())
-        n_bytes = max(size, spec.get("size", 0))
+        n_bytes = max(size, layout_size(spec))
         background = spec.get("fill", "zero")   # unlisted bytes: zero (default) or random "bytes"
         if background not in ("zero", "bytes"):
             raise ValueError(f"layout {name}: fill must be zero or bytes")
@@ -760,10 +768,12 @@ class CaseGen:
 
 
 class _Buf(bytes):
-    """Layout bytes plus the offsets of its "self" fields (patched with the buffer address on alloc)."""
-    def __new__(cls, data, refs=()):
+    """Layout bytes plus the offsets of its "self" fields (patched with the buffer address on
+    alloc); com_pin carries the pinned state of a com=<iface>{k=v} fill to CaseGen.com_pins."""
+    def __new__(cls, data, refs=(), com_pin=None):
         obj = super().__new__(cls, bytes(data))
         obj.self_refs = list(refs)
+        obj.com_pin = dict(com_pin) if com_pin else None
         return obj
 
 
@@ -1394,6 +1404,7 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
                 m.dirty.update(range(a & ~(PAGE - 1), _align(a + len(data)), PAGE))
 
         # ---- original
+        m.stubs.com.pinned = dict(g.com_pins)   # com=<iface>{k=v} pins this case's object state
         m.reset()
         load_inputs()
         baseline_pages = m.snapshot_dirty(exclude)
