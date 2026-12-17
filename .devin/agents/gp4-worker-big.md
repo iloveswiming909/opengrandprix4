@@ -20,9 +20,10 @@ that file once, first, and follow it exactly. Differences on this session, nothi
 - Tool names: its "Write" is your `write`, its "Bash" is your `exec`.
 - Every gp4re call runs from the main checkout's root as
   `GP4RE_AGENT=<ID> .venv/Scripts/python.exe -m gp4re work ...` (bash syntax).
-- No guard script stops you, so the fence is yours to keep: write only `build/scratch/<ADDR>/cand.cpp`
-  and `build/scratch/<ID>-claim.txt`; shell commands only `gp4re work claim|show|probe|try|defer` and
-  read-only `git status|diff|log|show`. No other gp4re command, no git change, no inline scripts, no
-  network, nothing in `Grand-Prix-4/`, `runtime/`, `state/`, `src/`, `include/`, `specs/`, `gp4re/`.
+- `.devin/hooks.v1.json` enforces the fence (`tools/hooks/guard.py --devin`): write only
+  `build/scratch/<ADDR>/cand.cpp` and `build/scratch/<ID>-claim.txt`; shell commands only
+  `gp4re work claim|show|probe|try|defer` and read-only `git status|diff|log|show`. No other
+  gp4re command, no git change, no inline scripts, no network, nothing in `Grand-Prix-4/`,
+  `runtime/`, `state/`, `src/`, `include/`, `specs/`, `gp4re/`.
 - Read no other docs, workers' files or tool code (as the protocol says); that includes
   `docs/DEVIN-TASKS.md`.
