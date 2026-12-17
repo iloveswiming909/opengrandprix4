@@ -27,6 +27,7 @@ src/gp4/c/005a/005a8650.cpp	0x005a8650	CAAudioDriverDX8EAX	member	0xc:Link_005a8
 src/gp4/c/005a/005a8670.cpp	0x005a8670	CAAudioDriverDX8EAX	member	0xc:Link_005a8670*:r	link_00c (4 B, confirmed)		yes
 src/gp4/c/005a/005a8690.cpp	0x005a8690	CAAudioDriverDX8EAX	member	0xc:Unknown_005a8690_Link*:r	link_00c (4 B, confirmed)		yes
 src/gp4/c/005a/005a86d0.cpp	0x005a86d0	CAAudioDriverDX8EAX	member	0xc:Unknown_005a86d0_Link*:r	link_00c (4 B, confirmed)		yes
+src/gp4/c/005a/005a8710.cpp	0x005a8710	CAAudioDriverDX8EAX	member	0x8:Unknown_005a8710_Link*:r; 0x50:uint16_t:r; 0x54:const uint16_t*:r	unk_008 (4 B, provisional); table_050 (4 B, partial); - (no header field)	0x50 narrower (uint16_t in table_050, 4 B); 0x54 no field (const uint16_t* in -, 0 B)	yes
 src/gp4/c/005a/005a87d0.cpp	0x005a87d0	CAAudioDriverDX8EAX	member	0x0:Unknown_005a87d0_Vtbl*:r	vtable (4 B, confirmed)		yes
 src/gp4/c/005a/005a8930.cpp	0x005a8930	CAAudioDriverDX8EAX	member	0x3d:uint8_t:w	flag_03d (1 B, confirmed)		yes
 src/gp4/c/005a/005a8940.cpp	0x005a8940	CAAudioDriverDX8EAX	member	0x3c:uint8_t:r; 0x3d:uint8_t:w	busy (1 B, confirmed); flag_03d (1 B, confirmed)		yes
@@ -37,6 +38,8 @@ src/gp4/c/005a/005a9310.cpp	0x005a9310	CAAudioDriverDX8EAX	member	0x154:int32_t:
 src/gp4/c/005a/005a9340.cpp	0x005a9340	CAAudioDriverDX8EAX	raw	0x154:int32_t:r; 0x158:int32_t:r; 0x15c:int32_t:r	block_130+0x24 (48 B, confirmed); block_130+0x28 (48 B, confirmed); block_130+0x2c (48 B, confirmed)		no
 src/gp4/c/005a/005a9370.cpp	0x005a9370	CAAudioDriverDX8EAX	member	0x13c:int32_t:w; 0x140:int32_t:w; 0x144:int32_t:w; 0x148:int32_t:w; 0x14c:int32_t:w; 0x150:int32_t:w	block_130+0xc (48 B, confirmed); block_130+0x10 (48 B, confirmed); block_130+0x14 (48 B, confirmed); block_130+0x18 (48 B, confirmed); block_130+0x1c (48 B, confirmed); block_130+0x20 (48 B, confirmed)		yes
 src/gp4/c/005a/005a93c0.cpp	0x005a93c0	CAAudioDriverDX8EAX	member	0x13c:uint32_t:r; 0x140:uint32_t:r; 0x144:uint32_t:r; 0x148:uint32_t:r; 0x14c:uint32_t:r; 0x150:uint32_t:r	block_130+0xc (48 B, confirmed); block_130+0x10 (48 B, confirmed); block_130+0x14 (48 B, confirmed); block_130+0x18 (48 B, confirmed); block_130+0x1c (48 B, confirmed); block_130+0x20 (48 B, confirmed)		yes
+src/gp4/c/005a/005a9410.cpp	0x005a9410	CAAudioDriverDX8EAX	member	0x0:const uint32_t*:r; 0x4c:int32_t:r; 0x100:uint32_t[12]:w; 0x130:uint32_t[12]:r	vtable (4 B, confirmed); mode_04c (4 B, confirmed); - (no header field); block_130 (48 B, confirmed)	0x100 no field (uint32_t[12] in -, 0 B)	yes
+src/gp4/c/005a/005a94c0.cpp	0x005a94c0	CAAudioDriverDX8EAX	member	0x0:const uint32_t*:r; 0x14:uint32_t*:r; 0x36:uint16_t:r; 0x74:uint8_t[0x8c]:a; 0x100:uint32_t:r; 0x104:uint32_t:r; 0x108:uint32_t:r; 0x10c:uint32_t:r; 0x110:uint32_t:r; 0x114:uint32_t:r; 0x118:uint32_t:r; 0x11c:uint32_t:r; 0x120:uint32_t:r	vtable (4 B, confirmed); table_014 (4 B, confirmed); channelCount (2 B, confirmed); - (no header field); - (no header field); - (no header field); - (no header field); - (no header field); - (no header field); - (no header field); - (no header field); - (no header field); - (no header field)	0x74 no field (uint8_t[0x8c] in -, 0 B); 0x100 no field (uint32_t in -, 0 B); 0x104 no field (uint32_t in -, 0 B); 0x108 no field (uint32_t in -, 0 B); 0x10c no field (uint32_t in -, 0 B); 0x110 no field (uint32_t in -, 0 B); 0x114 no field (uint32_t in -, 0 B); 0x118 no field (uint32_t in -, 0 B); 0x11c no field (uint32_t in -, 0 B); 0x120 no field (uint32_t in -, 0 B)	yes
 src/gp4/c/005a/005a9540.cpp	0x005a9540	CAAudioDriverDX8EAX	member	0x0:const uint32_t*:r; 0x40:int32_t:r	vtable (4 B, confirmed); state_040 (4 B, confirmed)		yes
 src/gp4/c/005a/005a9560.cpp	0x005a9560	CAAudioDriverDX8EAX	member	0x0:const uint32_t*:r; 0x14:Item_005a9560**:w; 0x40:int32_t:r; 0x4c:int32_t:r	vtable (4 B, confirmed); table_014 (4 B, confirmed); state_040 (4 B, confirmed); mode_04c (4 B, confirmed)		yes
 src/gp4/c/005a/005a95a0.cpp	0x005a95a0	CAAudioDriverDX8EAX	member	0x14:uint32_t*:w	table_014 (4 B, confirmed)		yes
@@ -44,6 +47,7 @@ src/gp4/c/005a/005a9b10.cpp	0x005a9b10	CAAudioDriverDX8EAX	member	0x14:const uin
 src/gp4/c/005a/005a9b40.cpp	0x005a9b40	CAAudioDriverDX8EAX	member	0x14:const int32_t*:r; 0x4c:int32_t:r	table_014 (4 B, confirmed); mode_04c (4 B, confirmed)		yes
 src/gp4/c/005a/005a9cf0.cpp	0x005a9cf0	CAAudioDriverDX8EAX	member	0x71:uint8_t:r; 0x72:uint16_t:rw	active_071 (1 B, confirmed); next_072 (2 B, confirmed)		yes
 src/gp4/c/005a/005a9d50.cpp	0x005a9d50	CAAudioDriverDX8EAX	member	0x14:int32_t*:w	table_014 (4 B, confirmed)		yes
+src/gp4/c/005a/005a9e90.cpp	0x005a9e90	CAAudioDriverDX8EAX	member	0xc:void*:r	link_00c (4 B, confirmed)		yes
 src/gp4/c/005a/005a9ef0.cpp	0x005a9ef0	CAAudioDriverDX8EAX	member	0xc:Unknown_005a9ef0_Sink*:r	link_00c (4 B, confirmed)		yes
 src/gp4/c/005a/005ac700.cpp	0x005ac700	VoiceSlotTable	member	0x0:const uint32_t*:w	base (16 B, confirmed)	0x0 narrower (const uint32_t* in base, 16 B)	yes
 src/gp4/c/005b/005b7d80.cpp	0x005b7d80	ResourceCache	member	0x4:uint32_t:w; 0x8:uint32_t:w; 0xc:uint32_t[0x80]:w; 0x210:uint32_t:w	blocks (4 B, confirmed); cursor (4 B, confirmed); flags (512 B, partial); records (4 B, confirmed)		yes
@@ -51,5 +55,5 @@ src/gp4/c/005b/005b8140.cpp	0x005b8140	ResourceCache	member	0x210:uint8_t*:r	rec
 src/gp4/c/005b/005b8180.cpp	0x005b8180	ResourceCache	member	0x210:uint8_t*:r	records (4 B, confirmed)		yes
 src/gp4/c/005b/005b81a0.cpp	0x005b81a0	ResourceCache	member	0x210:uint8_t*:r	records (4 B, confirmed)		yes
 src/gp4/c/005b/005b81c0.cpp	0x005b81c0	ResourceCache	member	0x210:uint8_t*:r	records (4 B, confirmed)		yes
-src/gp4/c/005b/005b9640.cpp	0x005b9640	FontManager	member	0x0:uint32_t:w; 0x4:uint32_t:w; 0x8:uint32_t:w; 0xc:uint32_t:w	fonts (4 B, confirmed); unk_004 (4 B, confirmed); entries (4 B, confirmed); unk_00c (4 B, confirmed)		yes
-src/gp4/c/005b/005b96d0.cpp	0x005b96d0	FontManager	member	0x0:Unknown_005b96d0_Font*:rw; 0x4:uint32_t:w; 0x8:Unknown_005b96d0_Entry*:rw	fonts (4 B, confirmed); unk_004 (4 B, confirmed); entries (4 B, confirmed)		yes
+src/gp4/c/005b/005b9640.cpp	0x005b9640	FontManager	member	0x0:uint32_t:w; 0x4:uint32_t:w; 0x8:uint32_t:w; 0xc:uint32_t:w	fonts (4 B, confirmed); fontCursor (4 B, confirmed); entries (4 B, confirmed); entryCursor (4 B, confirmed)		yes
+src/gp4/c/005b/005b96d0.cpp	0x005b96d0	FontManager	member	0x0:Unknown_005b96d0_Font*:rw; 0x4:uint32_t:w; 0x8:Unknown_005b96d0_Entry*:rw	fonts (4 B, confirmed); fontCursor (4 B, confirmed); entries (4 B, confirmed)		yes

@@ -38,6 +38,19 @@ OUT = ROOT / "docs/names/proposed-gp4pp.tsv"
 DECL = re.compile(r"\bDWORD\s+([A-Za-z_]\w*)\s*=\s*(0x[0-9A-Fa-f]{8})\s*;")
 SKIP = re.compile(r"(StartAddress\d*|JumpBack\w*|Patch\w*|Operands|^UnkFunction\d*$|^meth_0x|^shader|Address$)", re.I)
 GENERIC = re.compile(r"(^(Unk|unk|field|ptr[A-Z]?)|Addr_0x)")
+# Where the body contradicts GP4PP's name (the name describes GP4PP's hook, not the function), the behaviour wins:
+# addr -> (name, evidence, confidence). Laptop session 26 (2026-12-17), desktop finding in
+# docs/SESSION-2026-12-11-desktop-p3.md (0x005db088 is sprintf(buf, "%d", S) at its GetFont call).
+BEHAVIOUR = {
+    0x005DB088: ("sprintf",
+                 "the body is the VC6 CRT sprintf: a string FILE on the stack (_ptr = _base = buf, _cnt = 0x7fffffff, "
+                 "_flag = 0x42 _IOWRT|_IOSTRG), _output(&f, fmt, &args) (0x005e0129), then the terminator "
+                 "(--_cnt >= 0 ? *_ptr = 0 : _flsbuf(0, &f), 0x005e0011), returns _output's count; 133 callers "
+                 "(e.g. GetFont 0x005b9740 with \"%d\" at 0x00642998). GP4PP's `ReplaceWildCards` names its own hook "
+                 "at the game's asset-path sprintf calls (it calls 0x005db088 only as a \"dummy call\" before its "
+                 "wildcard code), not this function. Library code (AGENTS.md rule 9): stays excluded",
+                 "high"),
+}
 
 
 def gp4pp_decls():
@@ -94,6 +107,12 @@ def main():
         if strname.get(addr) and strname[addr] != name and conf in ("high", "medium"):
             ev += f"; the binary's own string names it `{strname[addr]}` (proposed-strings.tsv), which wins (rule (c)): kept as an alias"
             conf = "alias"
+        if addr in BEHAVIOUR:
+            bname, bev, conf = BEHAVIOUR[addr]
+            ev = f"{bev}; GP4PP {', '.join(refs)} (`DWORD {name}`) is kept as evidence only; ledger state {state.get(addr) or 'not queued'}"
+            if addr in names and names[addr] != bname:
+                ev += f"; ledger names it {names[addr]} (to be renamed)"
+            name = bname
         rows.append((f"0x{addr:08x}", name, kind, ev, conf))
     write_names(OUT, (r for r in rows if r[2] != "code"))  # with the ident column (A3)
     from collections import Counter
