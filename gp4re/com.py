@@ -65,6 +65,13 @@ class Unsupported(Exception):
     """Re-exported by gp4re.stubs: the model cannot represent this call faithfully."""
 
 
+# An enumeration effect (gp4re/com_dx.py EnumDevices/EnumObjects) returns this instead of an
+# EAX override when it redirected execution into the caller's callback frame: the dispatcher
+# must not write EAX/ESP/EIP (the callback frame is already in place). Defined here because
+# stubs.py imports com.py, not the other way round; stubs.py re-exports it.
+CALLBACK_PENDING = object()
+
+
 def _verts(ptype: int, count: int) -> int:
     n = {1: count, 2: 2 * count, 3: count + 1, 4: 3 * count, 5: count + 2, 6: count + 2}.get(ptype)
     if n is None:
@@ -628,6 +635,7 @@ class ComModel:
         self.next_handle = 0x00010000
         self.failures = getattr(self, "failures", True)   # spec comfail=off turns injected failures off
         self.pinned = getattr(self, "pinned", {})         # com=<iface>{k=v} fills: per-case state overrides
+        self._cur_call = (0, 0)                           # in-flight call's (ret, esp after the frame)
 
     @property
     def rng(self):
@@ -773,8 +781,13 @@ class ComModel:
                 eax = _levels(self.state(this))
             else:
                 raise AssertionError(m.ret)
+        self._cur_call = (ret, esp + 8 + 4 * m.n)
         if m.eff is not None:
             override = m.eff(self, this, a, ok)
+            if override is CALLBACK_PENDING:
+                uc.reg_write(X.UC_X86_REG_ECX, 0)             # volatile registers: a fixed clobber
+                uc.reg_write(X.UC_X86_REG_EDX, 0)
+                return                                        # redirected into a callback frame
             if override is not None:
                 eax = override
         uc.reg_write(X.UC_X86_REG_EAX, eax & 0xFFFFFFFF)

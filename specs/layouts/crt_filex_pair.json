@@ -1,0 +1,7 @@
+{
+  "_evidence": "two VC6 FILE* (read/write stream pair) - the +0x1c table of the DirectSound stream state 0x005ae660/0x005ae6a0",
+  "size": 8,
+  "fields": [
+    {"off": 0, "type": "ptr", "size": "0x60", "fill": "layout=crt_filex", "count": 2, "stride": 4}
+  ]
+}
