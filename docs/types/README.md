@@ -1158,6 +1158,40 @@ Smit's work with contributions by Paulo Blanco.
   - **Totals in `flags.md`:** 159 → 160 enumerators, and 99 → 108 confirmed. `pitLaneState` goes from 0/5 to 6/6,
     and 3 more masks are confirmed through the larger adoption lists.
 
+## The 0x005f0f38 derived headers (session 29)
+
+L10, first family. Seven proposed headers for the derived classes of `Class_005f0f38` that still had open
+methods (the two without open methods, 0x005f0ebc and 0x005f0f08, keep none). Ranked by `tools/laptop_r2_rank.py`
+(open methods and bytes per vtable cluster over `docs/t3/vtables.json` + `progress/`); this family leads with
+~21 KB open over the seven classes.
+
+- `Class_005f0e6c.h` (0x2a0; 2 confirmed, 29 provisional): `Class_005f0e00`'s `child_070`. The mode byte at +0xb8
+  (a constructor argument) chooses six `Class_005f0eec` children at +0x280..+0x294 (with
+  `Samples\EngineData\Preset{2..5}_*\Engine.txt` path strings) or one `Class_005f0ed4` at +0x29c; on the
+  six-child path +0x298 holds a copy of the first child. This supersedes the session-21 note, which counted a
+  seventh child at +0x298: the constructor has six `0x004d2980` calls, then stores `+0x280` into +0x298. Slot 3
+  0x004cfc50 (todo) reaches +0x218.
+- `Class_005f0db8.h` (0x98; 1 confirmed, 4 provisional): `Class_005f0e00`'s `child_084`.
+- `Class_005f0cc4.h` (0xb8; 9 confirmed, 5 provisional, 1 declared): a +0x68 child of class 0x005f0f08; its slot 2
+  is its own `return 0` (0x004a60c0), not the shared 0x004d4b00.
+- `Class_005f0f20.h` (0x8c; 1 confirmed, 2 provisional): `Class_005f0e00`'s `children_074[4]` (+0x68 is the index
+  argument, 0..3 at the four calls).
+- `Class_005f0e54.h` (0x3d0; 7 confirmed): a +0x6c child of class 0x005f0f08; embeds `Member_004d3940` (vtable
+  0x005f0efc) at +0x78 in the new `Class_005f0f38_members.h`.
+- `Class_005f0e18.h` (0x88; 3 confirmed): a +0x70 child of class 0x005f0f08; slot 1 caches seven owner-chain
+  pointers.
+- `Class_005f0cdc.h` (0x70; 2 confirmed): built by the factory 0x004d6cb0 into +0x228; the smallest derived class.
+
+Sizes are the `HeapAlloc(GetProcessHeap(), 0, n)` requests in the allocating constructors (0x004cc8b0, 0x004d3af0,
+0x004d6cb0, all todo). No string names any class; names stay `Class_<vtable>` (AGENTS.md rule 8). Fields a tied
+accepted method writes through `reinterpret_cast` (13 accepted files still use that form; the extractor only
+counts `GP4_FIELD` and per-file struct members) are marked confirmed with the function cited by hand:
+`Class_005f0cdc` +0x68/+0x6c (0x004ca200), `Class_005f0e54` +0x68..+0x74/+0x3cd (0x004cd6f0) and the +0x78 member
+(0x004cd5f0, address use).
+
+Adoption family `sound_objects`: 20 files, 132 accesses, 0 mismatches (was 3 files). Layout check: 8 headers OK
+plus `Class_005f0f38_members.h`. `Class_005f0f38.h`'s derived-list comment updated.
+
 ## Not done yet
 
 - The flag fields of `CarDynamicData.h` and `TrackSector.h` stay plain integers, with the GP4PP type named in the
