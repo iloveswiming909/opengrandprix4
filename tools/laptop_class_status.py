@@ -127,6 +127,14 @@ HEADERS = {
     "Class_005f0e00.h": ("Class_005f0e00", ["V0x005f0e00"]),
     "Class_005f0ed4.h": ("Class_005f0ed4", ["V0x005f0ed4"]),
     "Class_005f0eec.h": ("Class_005f0eec", ["V0x005f0eec"]),
+    # the seven remaining derived classes of 0x005f0f38 with open methods (session 29)
+    "Class_005f0cc4.h": ("Class_005f0cc4", ["V0x005f0cc4"]),
+    "Class_005f0cdc.h": ("Class_005f0cdc", ["V0x005f0cdc"]),
+    "Class_005f0db8.h": ("Class_005f0db8", ["V0x005f0db8"]),
+    "Class_005f0e18.h": ("Class_005f0e18", ["V0x005f0e18"]),
+    "Class_005f0e54.h": ("Class_005f0e54", ["V0x005f0e54"]),
+    "Class_005f0e6c.h": ("Class_005f0e6c", ["V0x005f0e6c"]),
+    "Class_005f0f20.h": ("Class_005f0f20", ["V0x005f0f20"]),
     # 0x005f0f38, base of 13 derived classes (size 0x68; session 20); derived evidence below 0x68 (BASE_SIZE_OWN)
     "Class_005f0f38.h": ("Class_005f0f38", ["V0x005f0f38", "V0x005f0cc4", "V0x005f0cdc", "V0x005f0db8", "V0x005f0e00", "V0x005f0e18", "V0x005f0e3c", "V0x005f0e54", "V0x005f0e6c", "V0x005f0ebc", "V0x005f0ed4", "V0x005f0eec", "V0x005f0f08", "V0x005f0f20"]),
     # 0x005f0548, base of 3 derived classes (size 0x298; session 21); derived evidence below 0x298 (BASE_SIZE_OWN)
