@@ -4,7 +4,10 @@ Rewritten 2026-12-10 (session 24) around the list L6-L9 from `docs/OpenGP4 Workf
 ("Laptop (new list L6-L9)", "Community sources revisited"). L0-L5, their status blocks and the history are in
 `docs/laptop/HISTORY.md`, which nobody reads at session start. The desktop computes (ledger, builds, tries,
 waves); the laptop judges (types, names, evidence, lists) and delivers proposals in new files by pull request.
-Both share one Claude plan: spend laptop tokens where one piece of work helps many functions.
+The laptop and the desktop lead share one Claude plan: spend laptop tokens where one piece of work helps many
+functions. From 2026-12-17 a Devin session on the desktop (`docs/DEVIN-TASKS.md`, its own budget) tests and
+adopts what the laptop proposes; the laptop never waits on it and never edits its paths (`docs/devin/`,
+`docs/DEVIN-TASKS.md`, `.devin/`). List L10-L12 added 2026-12-17 (owner request, `docs/WORKLOAD.md` section 8).
 
 ## File ownership (the fence)
 
@@ -42,7 +45,9 @@ rows are. Modded exes are owner-gated: list them, do not fetch or diff them with
 
 A session prompt may be just "carry on": these rules apply to each session without being repeated.
 
-1. **A session runs only when an L6-L9 item is pending** (see the task list below).
+1. **A session runs only when an item is pending** (see the task lists below). L7 and every script run at any
+   time: they cost no Claude tokens. Model work (L10-L12) is **one session per desktop checkpoint**, so the
+   desktop's waves keep the shared limit; end the session when its subtask is done, not when the list is.
 2. **No subagents.** The laptop session does all of its work itself (no Agent tool, workers or forks).
 3. **One branch per session.** Pull `main`, branch `checkpoint/laptop-<topic>-<nn>` from it. Before opening the
    pull request, merge `origin/main` into the branch (a merge, never a rebase or force-push).
@@ -87,10 +92,37 @@ substitutions (type, field and name) from the adoption lists, so the desktop's r
 
 | Task | State | Latest note |
 |---|---|---|
-| L6 | GitHub sources, offset database and the owner's mod downloads done; the CSM `.cuh` opens with UnUHARC but is too slow to unpack on the laptop (owner: unpack on Windows) | `docs/laptop/SESSION-2026-12-17.md` |
-| L7 | done for export f543d69; next run after the next desktop wave | `docs/laptop/SESSION-2026-12-17.md` |
-| L8 | in progress: font manager (adopted), wall clock and DirectSound enumeration / `IKsPropertySet` done (`docs/laptop/models/`); next DirectSound `Lock` | `docs/laptop/SESSION-2026-12-17.md` |
-| L9 | pending | - |
+| L6 | GitHub sources, offset database and the owner's mod downloads done; CSM `.cuh` unpacked with seb3773/uharc and compared with the non-CSM version (all 24 CSM sites also in it); the Rust unpackers untimed (no toolchain) | `docs/laptop/SESSION-2026-12-17-2.md` |
+| L7 | done for checkpoint 6 (0c82750); next run after the next desktop wave | `docs/laptop/SESSION-2026-12-17-2.md` |
+| L8 | done: four models in `docs/laptop/models/` (font manager adopted; wall clock, DirectSound enumeration / `IKsPropertySet`, `Lock` for the desktop to test) | `docs/laptop/SESSION-2026-12-17-2.md` |
+| L9 | done for 0c82750: 245 flagged files (not 90), 121 fully mechanical; `docs/types/phase6-substitutions.tsv` (1,310 rows, every patched object compiles identical); 124 not-mechanical items listed in the note | `docs/laptop/SESSION-2026-12-17-3.md` |
+
+## Tasks L10-L12 (from 2026-12-17)
+
+The renderer (R2) holds 1,099 of the 1,940 functions left and 77% of their bytes; the desktop's waves claim it
+class cluster by class cluster. Order: L10, L12, L11.
+
+**L10. Renderer class headers ahead of the waves.** From `progress/` (todo = game functions in
+`functions.tsv` with no ledger row) and `docs/t3/vtables.json`, rank the R2 class clusters by open methods and
+bytes. For each, in that order, write the proposed header (`include/gp4/types/proposed/`) from constructor,
+destructor and field-usage evidence with the standing tools, so a wave's workers start from a shared type and
+not a per-file `Unknown_<addr>` struct. One cluster family per session; the re-adoption line as in rule 8.
+
+**L11. Phase 6, the items that are not mechanical.** For the 124 items session 28 listed, propose the edit and
+say why behaviour is unchanged (signedness, pointer type, partial field), or mark the header field for
+correction. Output `docs/types/phase6-judgement.tsv` (addr, file, line, old, new, rule, evidence, risk). The
+desktop's gates decide each one; nothing is claimed from reading.
+
+**L12. Provisional names for accepted `FUN_` functions.** After each export, for the new accepts still named
+`FUN_`, propose a name with its evidence (strings, callers, vtable class, community sites; AGENTS.md rule 8),
+confirmed or provisional, in `docs/names/proposed-wave.tsv` (append). Scripted first (`tools/laptop_*.py`);
+a model reads only what the scripts cannot settle.
+
+| Task | State | Latest note |
+|---|---|---|
+| L10 | pending | - |
+| L11 | pending | - |
+| L12 | pending | - |
 
 ## Never
 

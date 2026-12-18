@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import hashlib
 import random
+import re
 import struct
 
 from unicorn import UcError
@@ -62,6 +63,13 @@ D3DFMT_VERTEXDATA, D3DFMT_INDEX16, D3DFMT_INDEX32 = 100, 101, 102
 
 class Unsupported(Exception):
     """Re-exported by gp4re.stubs: the model cannot represent this call faithfully."""
+
+
+# An enumeration effect (gp4re/com_dx.py EnumDevices/EnumObjects) returns this instead of an
+# EAX override when it redirected execution into the caller's callback frame: the dispatcher
+# must not write EAX/ESP/EIP (the callback frame is already in place). Defined here because
+# stubs.py imports com.py, not the other way round; stubs.py re-exports it.
+CALLBACK_PENDING = object()
 
 
 def _verts(ptype: int, count: int) -> int:
@@ -545,6 +553,33 @@ def vtable(name: str) -> int:
     return COM_VTABLES + NAMES.index(name) * STRIDE
 
 
+def parse_com_fill(fill: str) -> tuple[str, dict[str, int]]:
+    """A ptr fill ``com=<iface>`` or ``com=<iface>{key=value,...}``: the interface name plus the
+    state entries the layout pins on the seeded object (emu.py records them as ComModel.pinned)."""
+    if not fill.startswith("com="):
+        raise ValueError(f"expected a com=<Interface> fill, got {fill!r}")
+    m = re.fullmatch(r"com=([A-Za-z0-9_]+)(?:\{([^}]*)\})?", fill)
+    if not m:
+        raise ValueError(f"bad com= fill {fill!r} (com=<Interface> or com=<Interface>{{key=value,...}})")
+    iface = m.group(1)
+    if iface not in IFACES:
+        raise ValueError(f"unknown COM interface {iface!r} (modelled: {', '.join(IFACES)})")
+    pin: dict[str, int] = {}
+    body = m.group(2)
+    if body is not None:
+        if not body.strip():
+            raise ValueError(f"com={iface}{{}}: pinned state needs at least one key=value")
+        for item in body.split(","):
+            key, sep, val = (p.strip() for p in item.partition("="))
+            if not sep or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key):
+                raise ValueError(f"bad pinned state item {item!r} in {fill!r} (key=int)")
+            try:
+                pin[key] = int(val, 0)
+            except ValueError:
+                raise ValueError(f"bad pinned state value {val!r} in {fill!r}") from None
+    return iface, pin
+
+
 def vtable_image() -> list[tuple[int, bytes]]:
     """(address, bytes) of every synthetic vtable, written into the trap page at machine set-up."""
     return [(COM_VTABLES + k * STRIDE, b"".join(struct.pack("<I", COM_TRAPS + k * STRIDE + 4 * m)
@@ -599,6 +634,8 @@ class ComModel:
         self.locks: dict[tuple, tuple[int, int]] = {}
         self.next_handle = 0x00010000
         self.failures = getattr(self, "failures", True)   # spec comfail=off turns injected failures off
+        self.pinned = getattr(self, "pinned", {})         # com=<iface>{k=v} fills: per-case state overrides
+        self._cur_call = (0, 0)                           # in-flight call's (ret, esp after the frame)
 
     @property
     def rng(self):
@@ -642,7 +679,10 @@ class ComModel:
             if iface is None:
                 raise Unsupported(f"object {obj:#010x} has no modelled COM vtable")
             seed = (self.stubs.seed * 0x9E3779B1 + obj) & 0xFFFFFFFFFFFF
-            st = self.objs[obj] = {"iface": iface, **_seeded_state(iface or "", random.Random(seed))}
+            st = {"iface": iface, **_seeded_state(iface or "", random.Random(seed))}
+            if obj in self.pinned:
+                st.update(self.pinned[obj])
+            self.objs[obj] = st
         return st
 
     def child(self, parent: int, key, iface: str) -> int:
@@ -741,8 +781,13 @@ class ComModel:
                 eax = _levels(self.state(this))
             else:
                 raise AssertionError(m.ret)
+        self._cur_call = (ret, esp + 8 + 4 * m.n)
         if m.eff is not None:
             override = m.eff(self, this, a, ok)
+            if override is CALLBACK_PENDING:
+                uc.reg_write(X.UC_X86_REG_ECX, 0)             # volatile registers: a fixed clobber
+                uc.reg_write(X.UC_X86_REG_EDX, 0)
+                return                                        # redirected into a callback frame
             if override is not None:
                 eax = override
         uc.reg_write(X.UC_X86_REG_EAX, eax & 0xFFFFFFFF)

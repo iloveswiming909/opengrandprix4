@@ -24,12 +24,19 @@ modelled APIs have no effect outside memory the oracle already compares:
             VirtualAlloc/VirtualFree (bump allocator in a mapped region; the CRT small-block
             heap), MultiByteToWideChar/WideCharToMultiByte (code page 1252), GetStdHandle,
             GetStartupInfoA (no inherited handles), SetHandleCount, GetModuleFileNameA, GetModuleHandleA (GP4.exe's own image base for NULL or the
-            exe's name, 0 for any other module)
+            exe's name, 0 for any other module), CreateMutexA
+  user32    GetClientRect, ClientToScreen, SetCursorPos
   d3d8      Direct3DCreate8 (the IDirect3D8 it returns and every object made from it: gp4re/com.py)
   dinput8   DirectInput8Create (IDirectInput8A and its devices/effects: gp4re/com_dx.py)
-  dsound    #11 DirectSoundCreate8 (IDirectSound8 and its buffers: gp4re/com_dx.py),
-            #2 DirectSoundEnumerateA (no device: the callback is never called; DS_OK, or
-            DSERR_NODRIVER in about one case in eight, from a stream of its own)
+  dsound    #2 DirectSoundEnumerateA, #11 DirectSoundCreate8 (IDirectSound8 and its buffers: gp4re/com_dx.py)
+
+Enumeration APIs (DirectSoundEnumerateA, the EnumDevices/EnumObjects COM methods) redirect
+execution into the caller's callback: the model pushes a frame on _cb_stack, writes a callback
+stack frame whose return address is CALLBACK_TRAP, and returns CALLBACK_PENDING so the dispatch
+leaves ESP/EIP alone. The guest callback then runs as ordinary code; every return to
+CALLBACK_TRAP (gp4re/emu.py _on_import) calls continue_callback, which either dispatches the
+next item or completes the API call with the modelled result. Nested enumerations (a callback
+that enumerates itself) are handled by the frame stack.
 
 Files are a seeded fake file system private to the run: CreateFileA opens a new file of
 seeded size and contents (or fails, sometimes), reads/seeks/sizes act on it, writes are
@@ -71,11 +78,18 @@ GMEM_MOVEABLE, GMEM_ZEROINIT = 0x2, 0x40
 INVALID_HANDLE = 0xFFFFFFFF
 FILE_HANDLE_BASE, FIND_HANDLE_BASE = 0x00001000, 0x00002000
 PREOPEN_LO, PREOPEN_HI = 0x00003000, 0x00004000   # handles a caller opened before this run
+REG_BASE = 0x00005000                              # handles of keys RegCreateKeyExA opens
 MAX_IO = 0x00400000
 CREATE_NEW, CREATE_ALWAYS, TRUNCATE_EXISTING = 1, 2, 5
 FT_BASE = 0x01C208FF45C4C000   # 2002-06-01 00:00 UTC as a FILETIME: the wall clock's zero and the CRT start time
 WALL_BANDS = ((40, 0, 2_000), (40, 2_000, 100_000), (15, 100_000, 3_600_000),   # (weight %, ms lo, ms hi)
               (5, (1 << 31) - 5_000, (1 << 31) + 5_000))   # clock()'s int32 turns negative at 2^31 ms
+MUTEX_BASE = 0x00004000
+DSERR_NODRIVER = 0x88780078
+
+# Return address planted in every dispatched enumeration-callback frame (emu.TRAP + 0x3800,
+# between IMPORT_TRAPS and COM_TRAPS): reaching it resumes the enumeration (emu.py _on_import).
+CALLBACK_TRAP = 0x7FF03800
 
 
 class _File:
@@ -83,7 +97,7 @@ class _File:
         self.data, self.pos = bytearray(data), 0
 
 
-from .com import ComModel, Unsupported   # noqa: E402  (Unsupported: the run is external)
+from .com import ComModel, Unsupported, CALLBACK_PENDING   # noqa: E402  (Unsupported: the run is external)
 
 
 class ImportStubs:
@@ -126,11 +140,17 @@ class ImportStubs:
         self.finds: dict[int, list[str]] = {}
         self.next_file, self.next_find = FILE_HANDLE_BASE, FIND_HANDLE_BASE
         self.closed: set[int] = set()
+        self.next_reg = REG_BASE
+        self.reg_keys: set[int] = set()
         self.com.reset()
         self.last_error = 0
         self.tls: dict[int, int] = {}
         self.tls_next = 1
         self.valloc_next = self.floor_valloc
+        self._cb_stack: list[dict] = []              # pending enumeration frames (see start_callback_enum)
+        self._cur_ret = self._cur_esp = 0            # the in-flight stub call's return address/esp-after
+        self.next_mutex = MUTEX_BASE
+        self.mutex_names: set[str] = set()
 
     def _wall_reset(self) -> None:
         """The wall clock (GetSystemTimeAsFileTime; docs/laptop/models/wall-clock.md). During the
@@ -186,6 +206,65 @@ class ImportStubs:
         if size:
             self._write(p, bytes(size) if zero else self.rng.randbytes(size))
         return p
+
+    def _alloc_bytes(self, data: bytes) -> int:
+        """A stub-heap block holding the given bytes: it stays valid for the whole run."""
+        p = self._alloc(len(data), True)
+        if p:
+            self._write(p, data)
+        return p
+
+    def _alloc_cstr(self, s: str) -> int:
+        return self._alloc_bytes(s.encode("latin1") + b"\0")
+
+    # ------------------------------------------------ enumeration callbacks
+    # An enumeration API (DirectSoundEnumerateA, IDirectInput8A::EnumDevices, ...) redirects
+    # execution into the caller's callback instead of returning at once: the guest code then
+    # runs as ordinary code until it returns to CALLBACK_TRAP, where _on_import resumes us.
+    # Frames stack, so a callback that enumerates itself just suspends the outer frame.
+    def start_callback_enum(self, caller_ret: int, caller_esp_after: int, cb_addr: int,
+                            items: list[tuple[int, ...]], final_eax: int, tag: str):
+        """Begin a modelled enumeration. With no callback or no items the API returns
+        immediately with final_eax; otherwise the first callback frame is dispatched.
+        Either way the caller's dispatch must not write EAX/ESP/EIP, hence CALLBACK_PENDING."""
+        if cb_addr == 0 or not items:
+            self.uc.reg_write(X.UC_X86_REG_EAX, final_eax)
+            self.uc.reg_write(X.UC_X86_REG_ESP, caller_esp_after)
+            self.uc.reg_write(X.UC_X86_REG_EIP, caller_ret)
+            return CALLBACK_PENDING
+        frame_base = min(self.uc.reg_read(X.UC_X86_REG_ESP), caller_esp_after)
+        self._cb_stack.append({"caller_ret": caller_ret, "caller_esp": caller_esp_after,
+                               "frame_base": frame_base, "cb_addr": cb_addr, "items": list(items),
+                               "idx": 0, "final_eax": final_eax, "tag": tag})
+        self._dispatch_next_callback()
+        return CALLBACK_PENDING
+
+    def _dispatch_next_callback(self) -> None:
+        """Push the next item's callback frame just below the caller's own frame: a stdcall
+        frame whose return address is CALLBACK_TRAP, then the item's arguments."""
+        frame = self._cb_stack[-1]
+        args = frame["items"][frame["idx"]]
+        frame["idx"] += 1
+        new_esp = frame["frame_base"] - 4 * (1 + len(args))
+        self._write(new_esp, struct.pack(f"<{1 + len(args)}I", CALLBACK_TRAP, *args))
+        self.uc.reg_write(X.UC_X86_REG_ESP, new_esp)
+        self.uc.reg_write(X.UC_X86_REG_EIP, frame["cb_addr"])
+
+    def continue_callback(self) -> None:
+        """The guest callback just returned to CALLBACK_TRAP. A FALSE return stops the
+        enumeration, as does exhausting the items: pop the frame and complete the API call."""
+        if not self._cb_stack:
+            raise Unsupported("return to CALLBACK_TRAP with no enumeration pending")
+        cb_ret = self.uc.reg_read(X.UC_X86_REG_EAX)
+        frame = self._cb_stack[-1]
+        self.log.append((f"{frame['tag']}:cb_ret", cb_ret))
+        if cb_ret == 0 or frame["idx"] >= len(frame["items"]):
+            frame = self._cb_stack.pop()
+            self.uc.reg_write(X.UC_X86_REG_EAX, frame["final_eax"])
+            self.uc.reg_write(X.UC_X86_REG_ESP, frame["caller_esp"])
+            self.uc.reg_write(X.UC_X86_REG_EIP, frame["caller_ret"])
+        else:
+            self._dispatch_next_callback()
 
     # ---------------------------------------------------------------- models
     def get_process_heap(self):
@@ -455,6 +534,28 @@ class ImportStubs:
     def post_message(self, hwnd, msg, wparam, lparam):
         return 1, (hwnd, msg, wparam, lparam)
 
+    def get_client_rect(self, hwnd, lp_rect):
+        """A plausible windowed client area (the game's menu/frontend code sizes UI from it):
+        top-left 0,0 and one of a few common resolutions."""
+        if not lp_rect:
+            return 0, (hwnd, self._norm(lp_rect))
+        w = self.rng.choice((640, 800, 1024, 1280))
+        h = self.rng.choice((480, 600, 768, 1024))
+        self._write(lp_rect, struct.pack("<4i", 0, 0, w, h))
+        return 1, (hwnd, self._norm(lp_rect))
+
+    def client_to_screen(self, hwnd, lp_point):
+        """A window at a seeded screen offset: client (x, y) becomes (x+ox, y+oy)."""
+        if not lp_point:
+            return 0, (hwnd, 0, 0)
+        x, y = self._ints(lp_point, 2)
+        ox, oy = self.rng.randrange(0, 200), self.rng.randrange(0, 150)
+        self._write(lp_point, struct.pack("<2i", x + ox, y + oy))
+        return 1, (hwnd, x, y)
+
+    def set_cursor_pos(self, x, y):
+        return 1, (x, y)
+
     def text_extent(self, hdc, text, n, p_size):
         if n > 0x1000:
             raise Unsupported(f"GetTextExtentPoint32A of {n:#x} characters")
@@ -540,13 +641,22 @@ class ImportStubs:
         self.tls.pop(i, None)
         return 1, (i,)
 
-    # ------------------------------------------------ registry: an empty one (every key is missing)
+    # ------------------------------------------------ registry: keys open empty and can be written
     # A valid environment the game handles (D3DX's CPU-dispatch setup asks for an optional key,
     # GP4 for optional settings); the calls are logged and compared like every other import.
+    # Opens succeed half the time but the key is empty (values still return ERROR_FILE_NOT_FOUND);
+    # RegCreateKeyExA makes keys values can be written to (i01: GP4's settings path opens
+    # "Software" first and exits early when every open fails, never reaching create/set).
     def reg_open_key(self, hkey, sub, ph):
         logged = (hkey, self._cstring(sub) if sub else None, self._norm(ph))
-        if ph:
-            self._write(ph, b"\0\0\0\0")
+        if not ph:
+            return 87, logged                        # ERROR_INVALID_PARAMETER
+        if self.rng.randrange(2) == 0:
+            h, self.next_reg = self.next_reg, self.next_reg + 4
+            self.reg_keys.add(h)
+            self._write(ph, struct.pack("<I", h))
+            return 0, logged                         # ERROR_SUCCESS
+        self._write(ph, b"\0\0\0\0")
         return 2, logged                             # ERROR_FILE_NOT_FOUND
 
     def reg_open_key_ex(self, hkey, sub, options, sam, ph):
@@ -554,10 +664,51 @@ class ImportStubs:
         return eax, logged + (options, sam)
 
     def reg_query_value_ex(self, hkey, name, reserved, ptype, data, pcb):
-        return 6, (hkey, self._cstring(name) if name else None, self._norm(ptype), self._norm(data), self._norm(pcb))
+        # an open key is empty: every value name is missing (ERROR_FILE_NOT_FOUND, 2);
+        # anything else is not a handle this run opened (ERROR_INVALID_HANDLE, 6)
+        return (2 if hkey in self.reg_keys else 6), \
+            (hkey, self._cstring(name) if name else None, self._norm(ptype), self._norm(data), self._norm(pcb))
+
+    def reg_create_key_ex(self, hkey, sub, reserved, cls, options, sam, sec, ph, pdisp):
+        """A create that succeeds (4 of 5): the new key lives in reg_keys so values can be
+        written to it and it can be closed (i01: GP4 stores its settings under a key it
+        creates on first run)."""
+        logged = (hkey, self._cstring(sub) if sub else None, reserved,
+                  self._cstring(cls) if cls else None, options, sam,
+                  self._norm(sec), self._norm(ph), self._norm(pdisp))
+        if not ph:
+            return 87, logged                        # ERROR_INVALID_PARAMETER
+        if self.rng.randrange(5) == 0:
+            self._write(ph, b"\0\0\0\0")
+            return 5, logged                         # ERROR_ACCESS_DENIED
+        h, self.next_reg = self.next_reg, self.next_reg + 4
+        self.reg_keys.add(h)
+        self._write(ph, struct.pack("<I", h))
+        if pdisp:
+            self._write(pdisp, struct.pack("<I", self.rng.choice((1, 2))))   # REG_CREATED / REG_OPENED
+        return 0, logged                             # ERROR_SUCCESS
+
+    def reg_set_value_ex(self, hkey, name, reserved, dwtype, data, cb):
+        if cb > MAX_IO:
+            raise Unsupported(f"RegSetValueExA of {cb:#x} bytes")
+        try:
+            raw = b"" if not data or cb == 0 else bytes(self.uc.mem_read(data, cb))
+        except UcError:
+            raise Unsupported(f"pointer {data:#010x} is not mapped")
+        # log the value as text: _show() formats non-str args as hex ints, and bytes would crash it
+        logged = (hkey, self._cstring(name) if name else None, reserved, dwtype,
+                  raw.hex() if len(raw) <= 32 else hashlib.sha256(raw).hexdigest()[:16], cb)
+        if hkey not in self.reg_keys:
+            return 6, logged                         # ERROR_INVALID_HANDLE
+        if self.rng.randrange(8) == 0:
+            return 5, logged                         # ERROR_ACCESS_DENIED
+        return 0, logged                             # ERROR_SUCCESS
 
     def reg_close_key(self, hkey):
-        return 6, (hkey,)                            # ERROR_INVALID_HANDLE: no key is ever open
+        if hkey in self.reg_keys:
+            self.reg_keys.remove(hkey)
+            return 0, (hkey,)                        # ERROR_SUCCESS
+        return 6, (hkey,)                            # ERROR_INVALID_HANDLE
 
     def get_version_ex(self, p):
         """A fixed Windows XP SP3 (5.1.2600, NT platform): OSVERSIONINFOA, or the EX form (size 156)."""
@@ -668,6 +819,16 @@ class ImportStubs:
         self.last_error = 126                        # ERROR_MOD_NOT_FOUND
         return 0, (text,)
 
+    def create_mutex(self, sa, initial_owner, name_ptr):
+        """Always a fresh handle; only a second creation of the same name reports
+        ERROR_ALREADY_EXISTS (the game's single-instance check keyes on it)."""
+        name = self._cstring(name_ptr) if name_ptr else ""
+        h, self.next_mutex = self.next_mutex, self.next_mutex + 4
+        self.last_error = 183 if name and name in self.mutex_names else 0   # ERROR_ALREADY_EXISTS
+        if name:
+            self.mutex_names.add(name)
+        return h, (self._norm(sa), initial_owner, name)
+
     # DirectX entry points (the objects' methods are modelled in gp4re/com.py)
     def direct3d_create(self, sdk):
         return (self.com.new("IDirect3D8") if self.rng.randrange(16) else 0), (sdk,)
@@ -687,7 +848,22 @@ class ImportStubs:
         device = bytes(self.uc.mem_read(guid, 16)).hex() if guid else None
         ok = self.rng.randrange(8)
         self._write(pp, struct.pack("<I", self.com.new("IDirectSound8") if ok else 0))
-        return (0 if ok else 0x88780078), (device, self._norm(pp))
+        return (0 if ok else DSERR_NODRIVER), (device, self._norm(pp))
+
+    def direct_sound_enumerate(self, cb, ctx):
+        """DirectSoundEnumerateA: 1-in-8 no driver at all (DSERR_NODRIVER, the callback
+        never runs); otherwise 0..3 stub-heap devices - the primary driver first, then
+        "Sound Device i" with a random GUID - each delivered through the callback."""
+        logged = (cb, self._norm(ctx))
+        if self.rng.randrange(8) == 0:
+            return DSERR_NODRIVER, logged
+        n_devs = self.rng.randrange(4)
+        items = ([(0, self._alloc_cstr("Primary Sound Driver"), self._alloc_cstr(""), ctx)] if n_devs
+                 else [])
+        items += [(self._alloc_bytes(self.rng.randbytes(16)), self._alloc_cstr(f"Sound Device {i}"),
+                   self._alloc_cstr(f"dsdrv{i}.dll"), ctx) for i in range(1, n_devs)]
+        self.start_callback_enum(self._cur_ret, self._cur_esp, cb, items, 0, "dsound.dll!#2")
+        return CALLBACK_PENDING, logged
 
     def direct_sound_enumerate(self, callback, context):
         """DirectSoundEnumerateA, level (a): enumerates no device, so the callback (GP4 code, passed
@@ -708,11 +884,14 @@ class ImportStubs:
             ret, *args = struct.unpack(f"<{1 + nargs}I", bytes(uc.mem_read(esp, 4 + 4 * nargs)))
         except UcError:
             raise Unsupported("stack frame is not mapped")
+        self._cur_ret, self._cur_esp = ret, esp + 4 + 4 * nargs
         eax, logged = fn(self, *args)
         self.log.append((name.split("!", 1)[-1],) + tuple(logged))
-        uc.reg_write(X.UC_X86_REG_EAX, eax & 0xFFFFFFFF)
         uc.reg_write(X.UC_X86_REG_ECX, 0)                    # volatile registers: a fixed clobber
         uc.reg_write(X.UC_X86_REG_EDX, 0)
+        if eax is CALLBACK_PENDING:
+            return                                           # redirected into a callback frame
+        uc.reg_write(X.UC_X86_REG_EAX, eax & 0xFFFFFFFF)
         uc.reg_write(X.UC_X86_REG_ESP, esp + 4 + 4 * nargs)
         uc.reg_write(X.UC_X86_REG_EIP, ret)
 
@@ -757,6 +936,9 @@ STUBS = {
     "user32.dll!LoadCursorA": (2, ImportStubs.load_cursor),
     "user32.dll!SetCursor": (1, ImportStubs.set_cursor),
     "user32.dll!ShowCursor": (1, ImportStubs.show_cursor),
+    "user32.dll!GetClientRect": (2, ImportStubs.get_client_rect),
+    "user32.dll!ClientToScreen": (2, ImportStubs.client_to_screen),
+    "user32.dll!SetCursorPos": (2, ImportStubs.set_cursor_pos),
     "kernel32.dll!GetLogicalDrives": (0, ImportStubs.logical_drives),
     "kernel32.dll!GetDriveTypeA": (1, ImportStubs.drive_type),
     "gdi32.dll!SelectObject": (2, ImportStubs.select_object),
@@ -784,6 +966,8 @@ STUBS = {
     "advapi32.dll!RegOpenKeyA": (3, ImportStubs.reg_open_key),
     "advapi32.dll!RegOpenKeyExA": (5, ImportStubs.reg_open_key_ex),
     "advapi32.dll!RegQueryValueExA": (6, ImportStubs.reg_query_value_ex),
+    "advapi32.dll!RegCreateKeyExA": (9, ImportStubs.reg_create_key_ex),
+    "advapi32.dll!RegSetValueExA": (6, ImportStubs.reg_set_value_ex),
     "advapi32.dll!RegCloseKey": (1, ImportStubs.reg_close_key),
     "kernel32.dll!SetLastError": (1, ImportStubs.set_last_error),
     "kernel32.dll!VirtualAlloc": (4, ImportStubs.virtual_alloc),
@@ -795,8 +979,10 @@ STUBS = {
     "kernel32.dll!GetModuleHandleA": (1, ImportStubs.module_handle),
     "kernel32.dll!GetStartupInfoA": (1, ImportStubs.startup_info),
     "kernel32.dll!SetHandleCount": (1, ImportStubs.set_handle_count),
+    "kernel32.dll!CreateMutexA": (3, ImportStubs.create_mutex),
     "d3d8.dll!Direct3DCreate8": (1, ImportStubs.direct3d_create),
     "dinput8.dll!DirectInput8Create": (5, ImportStubs.direct_input_create),
+    "dsound.dll!#2": (2, ImportStubs.direct_sound_enumerate),     # DirectSoundEnumerateA
     "dsound.dll!#11": (3, ImportStubs.direct_sound_create),       # DirectSoundCreate8
     "dsound.dll!#2": (2, ImportStubs.direct_sound_enumerate),     # DirectSoundEnumerateA
 }

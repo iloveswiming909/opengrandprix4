@@ -665,11 +665,18 @@ def replay_veto(con, addr: int, cand: Path, res: dict) -> str | None:
     return None
 
 
-def defer(con, addr: int, agent: str, why: str, needs: str | None) -> None:
+def defer(con, addr: int, agent: str, why: str, needs: str | None) -> str | None:
+    """Move a function to deferred. Refuses to unset an accepted state: a lead slip once turned a
+    committed pass back into work-in-progress (requeue is the deliberate way to reopen one)."""
     with dbm.tx(con):
+        row = con.execute("SELECT state FROM ledger WHERE addr=?", (addr,)).fetchone()
+        if row and row[0] in dbm.DONE_STATES:
+            return (f"refused: {hx(addr)} is already {row[0]} "
+                    "(use `work requeue` to reopen an accepted function)")
         con.execute("UPDATE ledger SET state='deferred', owner=?, lease_until=NULL, why=?, needs=?, updated=? "
                     "WHERE addr=?", (agent, why, needs, time.time(), addr))
         dbm.log_event(con, addr, agent, "defer", {"why": why, "needs": needs})
+    return None
 
 
 def _rel(p: Path) -> str:

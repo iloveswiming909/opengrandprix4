@@ -5,9 +5,10 @@ counts were extracted from DECLARE_INTERFACE_ blocks with SAL annotations stripp
 rules as for Direct3D apply: every call is logged with its arguments and the content of each
 input structure the real method reads (respecting the "which fields are valid" flags of
 IDirectInputEffect::SetParameters), results are seeded, outputs are seeded but structurally
-plausible, and anything with callbacks (Enum*), private semantics or variable output layouts
-ends the run as external (DirectSoundEnumerateA itself is a stub, gp4re/stubs.py, that enumerates
-no device: it never calls the callback).
+plausible, and anything else with callbacks (Enum*), private semantics or variable output
+layouts ends the run as external. EnumDevices and EnumObjects are modelled: they redirect
+execution into the caller's callback through the shared enumeration machinery of
+gp4re/stubs.py (CALLBACK_TRAP/CALLBACK_PENDING) with seeded instance records.
 
 QueryInterface is modelled for the IIDs below only (taken from the same headers): it returns
 the persistent object of that interface for this object (a sound buffer's IDirectSound3DBuffer,
@@ -27,7 +28,8 @@ from __future__ import annotations
 
 import struct
 
-from .com import (D3DERR_INVALIDCALL, E_OUTOFMEMORY, M, Unsupported, put_bytes, put_obj, put_u32)
+from .com import (CALLBACK_PENDING, D3DERR_INVALIDCALL, E_OUTOFMEMORY, M, S_OK, Unsupported,
+                  put_bytes, put_obj, put_u32)
 
 E_NOINTERFACE, E_INVALIDARG, E_ACCESSDENIED = 0x80004002, 0x80070057, 0x80070005
 DIERR_INPUTLOST, DIERR_NOTACQUIRED, DIERR_DEVICENOTREG = 0x8007001E, 0x8007000C, 0x80040154
@@ -257,10 +259,37 @@ def obj_instance(model, this, a, size):
                                                                   0, 0, 1, r.randrange(0x40), 0, 0, 0))
 
 
+def enum_devices(model, this, a, ok):
+    """EnumDevices(dwDevType, lpCallback, pvRef, dwFlags): 0..3 DIDEVICEINSTANCE_A records
+    (0x244 bytes: dwSize plus the same body GetDeviceInfo writes) on the stub heap, one
+    callback call each."""
+    if not ok:
+        return None
+    ptrs = [model.stubs._alloc_bytes(struct.pack("<I", 0x244)
+                                     + dev_instance(model, this, a, 0x244)[:0x240].ljust(0x240, b"\0"))
+            for _ in range(model.rng.randrange(4))]
+    ret, caller_esp = model._cur_call
+    return model.stubs.start_callback_enum(ret, caller_esp, a[1], [(p, a[2]) for p in ptrs], S_OK,
+                                           "IDirectInput8A::EnumDevices")
+
+
+def enum_objects(model, this, a, ok):
+    """EnumObjects(lpCallback, pvRef, dwFlags): 0..3 DIDEVICEOBJECTINSTANCE_A records (0x13c
+    bytes: dwSize plus the same body GetObjectInfo writes), one callback call each."""
+    if not ok:
+        return None
+    ptrs = [model.stubs._alloc_bytes(struct.pack("<I", 0x13c)
+                                     + obj_instance(model, this, a, 0x13c)[:0x138].ljust(0x138, b"\0"))
+            for _ in range(model.rng.randrange(4))]
+    ret, caller_esp = model._cur_call
+    return model.stubs.start_callback_enum(ret, caller_esp, a[0], [(p, a[1]) for p in ptrs], S_OK,
+                                           "IDirectInputDevice8A::EnumObjects")
+
+
 DIRECTINPUT8 = IUNKNOWN + [
     M("CreateDevice", 3, ins=((0, 16),), eff=put_obj(1, "IDirectInputDevice8A"),
       fails=(DIERR_DEVICENOTREG, E_OUTOFMEMORY)),
-    M("EnumDevices", 4, unsupported=ENUM),
+    M("EnumDevices", 4, eff=enum_devices, fails=(E_INVALIDARG,)),
     M("GetDeviceStatus", 1, ins=((0, 16),), fails=(DIERR_DEVICENOTREG,), rate=3),
     M("RunControlPanel", 2), M("Initialize", 2),
     M("FindDevice", 3, unsupported="FindDevice results are not modelled"),
@@ -269,7 +298,7 @@ DIRECTINPUT8 = IUNKNOWN + [
 
 DIDEVICE8 = IUNKNOWN + [
     M("GetCapabilities", 1, eff=put_sized(0, dev_caps, 44, 44)),
-    M("EnumObjects", 3, unsupported=ENUM),
+    M("EnumObjects", 3, eff=enum_objects, fails=(E_INVALIDARG,)),
     M("GetProperty", 2, ins=((0, guid_or_id(0)), (1, diprop_size)), eff=get_property),
     M("SetProperty", 2, ins=((0, guid_or_id(0)), (1, diprop_size))),
     M("Acquire", 0, fails=(E_ACCESSDENIED, DIERR_INPUTLOST)),
@@ -376,10 +405,15 @@ def buffer_caps(model, this, a, ok):
 def positions(model, this, a, ok):
     if not ok:
         return None
-    n = max(1, model.state(this).get("length", 0x4000))
+    st = model.state(this)
+    n = max(1, st.get("length", 0x4000))
+    wfx = st.get("wfx", b"")
+    align = struct.unpack_from("<H", wfx, 12)[0] if len(wfx) >= 14 else 4
+    align = align if 0 < align <= n else 1
+    slots = max(1, n // align)
     for p in (a[0], a[1]):
         if p:
-            model.put(p, struct.pack("<I", model.rng.randrange(n)))
+            model.put(p, struct.pack("<I", model.rng.randrange(slots) * align))
 
 
 def get_format(model, this, a, ok):

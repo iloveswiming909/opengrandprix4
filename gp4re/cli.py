@@ -235,7 +235,10 @@ def cmd_accept(a):
 
 def cmd_defer(a):
     con = dbm.connect()
-    work.defer(con, parse_addr(a.addr), work.agent_id(a), a.why, a.needs)
+    err = work.defer(con, parse_addr(a.addr), work.agent_id(a), a.why, a.needs)
+    if err:
+        print(err)
+        sys.exit(1)
     print(f"DEFERRED {hx(parse_addr(a.addr))}")
 
 
