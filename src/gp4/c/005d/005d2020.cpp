@@ -17,4 +17,4 @@ int32_t __fastcall FUN_005d2020(Unknown_005d2020* self, void* /*edx*/, int32_t h
     }
     return result;
 }
-GP4_IMPL(0x005d2020, FUN_005d2020, "thiscall(ptr[0x20]:{0xc:nptr[0x20]:{8:nptr[0x20]:{8:u32{=0}}}}, i32[0..7]) -> i32; gfields={0x00b476f8*8/4:ptr[0x60]:{0:ptr[0x40]:bytes, 4:i32{=0,2,8}, 8:ptr[0x40]:bytes, 0xc:u32{=0x1,0x9}, 0x10:i32{=0,1,2}, 0x18:i32{=0x1000}, 0x20:nptr[0x20]:bytes}}; emu=skip:win32 EnterCriticalSection+LeaveCriticalSection")
+GP4_IMPL(0x005d2020, FUN_005d2020, "thiscall(ptr[0x20]:{0xc:nptr[0x20]:{8:nptr[0x20]:{8:u32{=0}}}}, i32[0..7]) -> i32; globals=layout=crt_stream_table_00b476f8")
