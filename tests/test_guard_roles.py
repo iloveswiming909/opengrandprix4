@@ -20,11 +20,14 @@ def run(role, tool, **inp):
     return p.returncode
 
 
-def run_devin(tool, project, **inp):
+def run_devin(tool, project, role=None, **inp):
     args = [sys.executable, str(GUARD), "--devin"]
     ev = {"tool_name": tool, "tool_input": inp, "cwd": str(project)}
     env = dict(os.environ)
     env.pop("CLAUDE_PROJECT_DIR", None)
+    env.pop("GP4_ROLE", None)
+    if role:
+        env["GP4_ROLE"] = role
     env["DEVIN_PROJECT_DIR"] = str(project)
     # the hook runs in the session's folder: the guard also reads its process cwd
     p = subprocess.run(args, input=json.dumps(ev), capture_output=True, text=True, env=env, cwd=str(project))
@@ -129,6 +132,12 @@ class GuardDevin(unittest.TestCase):
         self.assertEqual(r("apply_patch", input="no files"), 2)
         self.assertEqual(r("exec", command="GP4RE_AGENT=dv024 python -m gp4re work sweep", workdir=wt), 2)
         self.assertEqual(r("exec", command=f"cd {wt} && python -m gp4re work requeue 0x401000"), 2)
+
+    def test_laptop_role_in_worktree(self):
+        def r(tool, **kw):
+            return run_devin(tool, self.wt, role="laptop", **kw)
+        self.assertEqual(r("write", file_path="docs/laptop/SESSION-x.md"), 0)
+        self.assertEqual(r("write", file_path="gp4re/liveness.py"), 2)
 
     def test_hooks_file(self):
         cfg = json.loads((REPO / ".devin" / "hooks.v1.json").read_text())
