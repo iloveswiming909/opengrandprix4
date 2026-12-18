@@ -1,6 +1,6 @@
 ---
 name: gp4-worker
-description: Reconstruction worker for GP4.exe on the Devin session (docs/DEVIN-TASKS.md, lane B). Two jobs - the big lane's cheap first pass on functions over 512 bytes (--min-size 513 --callees-done --capture-first, N=1 COUNT=1 CAP=4) and the lead's listed --addr retries of 512 bytes or less (CAP=8). Claims functions and turns them into C++ that the gp4re gates accept, deferring what does not pass within its attempt cap. Returns a one-line JSON summary. Prompt line - Follow your gp4-worker protocol. ID=<id> FILTERS=<filters> N=<n> COUNT=<count> CAP=<cap>
+description: Reconstruction worker for GP4.exe on the Devin session (docs/DEVIN-TASKS.md, lane B), free SWE model. Two jobs - the first pass on every function over 256 bytes (claim order in DEVIN-TASKS.md: --min-size 257 with --callees-done --capture-first first; N=1 COUNT=1, CAP=4 over 512 bytes, CAP=8 at 257-512) and the lead's listed --addr functions (CAP=8). Claims functions and turns them into C++ that the gp4re gates accept, deferring what does not pass within its attempt cap. Returns a one-line JSON summary. Prompt line - Follow your gp4-worker protocol. ID=<id> FILTERS=<filters> N=<n> COUNT=<count> CAP=<cap>
 model: swe
 allowed-tools:
   - read

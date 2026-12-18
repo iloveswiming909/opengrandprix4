@@ -18,9 +18,9 @@ failure.
 |---|---|---|---|
 | Retry functions whose accepted twin is identical modulo addresses | `tools/twin_retry.py` | none | 1,836 game functions have such a twin (README); how many are still to do is shown by the dry run |
 | Functions of 48 bytes or less, with library/compiler triage | handoff | sonnet | Thief3's sonnet head band matched 93-97% at about 20-36K tokens per match; the laptop's 100% at 5.4K per accept |
-| 49 to 400 bytes, C and asm tracks | handoff | sonnet | Thief3 main band 72-81% at about 71-105K |
-| Over 512 bytes (big lane) | Devin session, `docs/DEVIN-TASKS.md` lane B | `swe` (cap 4) -> frontier retry | 209-223K priced per accept on Opus (production 2-3); ten Opus workers used up the Claude limit in minutes (production 2) |
-| Escalations up to 512 bytes | handoff | opus | one retry worker per function that failed its Sonnet cap |
+| 49 to 256 bytes, C and asm tracks | handoff | sonnet | Thief3 main band 72-81% at about 71-105K; wave i 76.5K priced per accept at 256 or less |
+| Over 256 bytes (Devin pool) | Devin session, `docs/DEVIN-TASKS.md` lane B | free SWE (cap 4 over 512, 8 at 257-512) -> free SWE at a higher reasoning level -> frontier on the Devin quota | SWE accepted 17 of 23 over 512 bytes (lane B, 2026-12-17); Claude cost 171.7K priced per accept at 257-512 and 436K over 512 (wave i) |
+| Escalations up to 256 bytes, and Devin deferrals the lead lists | handoff | opus | one retry worker per function that failed its Sonnet cap or Devin's ladder |
 | Input layouts, models, gate and tool fixes for deferred functions | Devin session, lane A | Fusion (frontier + swe) | layout and gate sub-agents cost 7.2M priced against 2.6M for wave g's 45 accepts (production 3) |
 | Goals, names, audits, regress, export, commit, push | lead | opus | needs write access to `include/`, `specs/`, `prompts/` and git |
 
@@ -111,36 +111,44 @@ as it is.
 - **Workers:** a laptop cannot run upstream's 8 to 16 parallel workers, since each try
   compiles and emulates. Start with 2 to 4 and raise it while the machine keeps up.
 
-## 8. Three sessions (from 2026-12-17)
+## 8. Three sessions (from 2026-12-17; split changed 2026-12-18)
 
 History: from 2026-12-07 the laptop ran its own session on region R5; on 2026-12-08 `docs/OPTIMISATION-PLAN.md`
 made the desktop compute and the laptop write proposals. On 2026-12-17 the owner added a Devin session on the
-desktop. Two budgets now exist: the Claude plan, shared by the desktop lead and the laptop, and the Devin plan.
-The Claude limit, not the desktop, has been the bottleneck (production 2 lost 22 claims to it; production 5
-stood still for 2.5 h), so the split puts on Claude only what is cheapest per accept or needs the lead's
-authority.
+desktop. On 2026-12-18, after Devin's first pass, the split moved (`docs/SPEED-PLAN-2026-12-18.md`): Devin's own
+SWE models are free in Devin Desktop and Devin CLI on the Pro, Max and Teams plans (Devin's model docs; the
+owner checks the usage meter), and SWE accepted 17 of 23 functions over 512 bytes on its first run. So the
+Devin pool now takes every function over 256 bytes, where 85% of the remaining code is and where Claude's cost
+per accept is highest (wave i: 171.7K priced at 257-512 bytes, 436K over 512, against 76.5K at 256 or less).
+The Claude limit is kept for the lead and the cheapest band. A Devin SWE worker costs only a slot on the PC.
 
 | Session | Budget | Owns | Does not do |
 |---|---|---|---|
-| Desktop, Claude lead (`prompts/lead.md`) | Claude | the ledger and every lead-only command; wave freeze, sweeps, rulings, names, audits, export, checkpoints; Sonnet waves up to 512 bytes with one Opus retry; twins; the in-game steps with the owner | the big lane; sub-agents for code fixes, models and layouts (they go on the list Devin reads) |
-| Desktop, Devin (`docs/DEVIN-TASKS.md`) | Devin | lane A: gate and tool fixes, stubs and COM models, layouts, adoption prep, phase 6 tooling, the phase 5 standalone build, each as a pull request from its own worktree; lane B: functions over 512 bytes as a second worker pool on the same ledger | lead-only commands; edits to tracked files in the main checkout; claims of 512 bytes or less unless the lead lists them |
-| Laptop, Claude (`docs/LAPTOP-TASKS.md`) | Claude | L7 scripts after each export; L10-L12 judgement lists and headers by pull request | the ledger, builds, workers; more than one model session per desktop checkpoint |
+| Desktop, Claude lead (`prompts/lead.md`) | Claude | the ledger and every lead-only command; wave freeze, sweeps, rulings, names, audits, export, checkpoints; Sonnet waves up to 256 bytes with one Opus retry; twins; Opus retries of Devin deferrals the lead chooses; the in-game steps with the owner | claims over 256 bytes; sub-agents for code fixes, models and layouts (they go on the list Devin reads) |
+| Desktop, Devin (`docs/DEVIN-TASKS.md`) | Devin (SWE free; frontier models use the quota) | lane A: gate and tool fixes, stubs and COM models, layouts, adoption prep, phase 6 tooling, the phase 5 standalone build and the lifter (D5, D7, D8), each as a pull request from its own worktree; lane B: every function over 256 bytes as the second worker pool on the same ledger, plus addresses the lead lists | lead-only commands; edits to tracked files in the main checkout; claims of 256 bytes or less unless the lead lists them |
+| Laptop (`docs/LAPTOP-TASKS.md`) | Devin CLI with SWE for model work; Claude only as a fallback | L7 scripts after each export; L10-L12 judgement lists and headers by pull request | the ledger, builds, workers; a Claude session unless a Devin result was rejected |
 
 How the three run at the same time:
 
 - **Ledger.** One, on the desktop. Claims are atomic and leased, and the two worker pools are disjoint by size
-  (`--max-size 512` against `--min-size 513`), so they never want the same function. The laptop reads only the
+  (`--max-size 256` against `--min-size 257`), so they never want the same function. The laptop reads only the
   committed `progress/` export.
 - **Files.** Each session writes its own paths: the lead the main checkout, Devin its worktree and
   `build/scratch/`, the laptop its fence. They meet in pull requests into `main`.
 - **Frozen rules.** A wave's gates, headers, prompts and hooks do not change while it runs. Devin's and the
   laptop's pull requests may merge into `main` at any time, but the lead brings `main` into the main checkout
   only at a checkpoint, Devin's pull requests first.
-- **The machine.** Devin runs at most 2 workers beside a Claude wave and up to 4 when the Claude session is at
-  its limit or closed; none during an in-game step (`state/INGAME`) or the nightly (table in
-  `docs/DEVIN-TASKS.md`).
-- **The Claude limit.** Desktop waves come first. The laptop's scripts cost nothing and run at any time; its
-  model sessions are one per desktop checkpoint. When the limit stops the lead, Devin's lanes keep the desktop
-  busy, and the lead resumes with a sweep, which shows Devin's workers by their `dv` ids.
-- **Tokens.** `tools/token_report.py` counts the Claude transcripts on each machine; Devin records its own cost
-  per accept (`docs/DEVIN-TASKS.md` D6). A band moves between the pools when the other is cheaper per accept.
+- **The machine.** Budget by free memory and INCONCLUSIVE verdicts, not by a fixed count: Devin 4 workers and
+  Claude up to 6 in flight normally, Devin 6 when no Claude wave runs, one fewer of each while free memory is
+  under 3 GB or 2 or more INCONCLUSIVE verdicts came in the last hour; none during an in-game step
+  (`state/INGAME`), a stop (`state/STOP`) or the nightly (`build/nightly/RUNNING`). Table in
+  `docs/DEVIN-TASKS.md`.
+- **The Claude limit.** It goes to the lead and to waves of 256 bytes or less. The laptop's model work runs on
+  Devin CLI. When the limit stops the lead, Devin's lanes keep the desktop busy (6 workers), and the lead resumes
+  with a sweep, which shows Devin's workers by their `dv` ids.
+- **Measures.** `tools/token_report.py` counts the Claude transcripts: priced tokens per accept per band. Devin's
+  SWE workers are measured in accepts per worker-hour, and its frontier workers in quota per accept
+  (`docs/DEVIN-TASKS.md` D11). A band moves between the pools when the other accepts it for less of the scarce
+  resource: the Claude limit first, then the PC's worker slots.
+- **Pilot.** Devin takes one batch of 30 functions of 49-256 bytes from a list the lead writes under "For Devin".
+  At 70% accepted or better, Devin takes those bands too and Claude workers become an escalation tier.

@@ -64,12 +64,14 @@ def big_agent() -> Path:
     src = (ROOT / ".claude/agents/gp4-worker.md").read_text(encoding="utf-8")
     src = src.replace("name: gp4-worker\n", "name: gp4-worker-big\n", 1)
     src = re.sub(r"^description: .*$",
-                 "description: Big-lane reconstruction worker for GP4.exe (functions over 512 bytes, Opus, one claim "
-                 f"per worker, {BIG_TURNS} turns at most). Same protocol as gp4-worker. Returns a one-line JSON summary.",
+                 "description: Opus retry worker for GP4.exe (one function over 256 bytes that the Devin pool deferred "
+                 f"and the lead chose to retry, --addr, one claim per worker, {BIG_TURNS} turns at most). Same protocol "
+                 "as gp4-worker. Returns a one-line JSON summary.",
                  src, count=1, flags=re.M)
     src = src.replace("model: sonnet\n", f"model: opus\nmaxTurns: {BIG_TURNS}\n", 1)
     src = src.replace("---\n\n", "---\n\n<!-- generated from gp4-worker.md by tools/wave_freeze.py; edit that file -->\n"
-                      "Big lane: you get ONE function with every callee accepted. Spend your turns on attempts, "
+                      "Big lane: you get ONE function, usually one the Devin pool deferred; its packet carries those "
+                      "attempts. Spend your turns on attempts, "
                       "not exploration; when about 5 turns are left and it does not pass, defer it with what you "
                       "learned.\n\n", 1)
     out = ROOT / ".claude/agents/gp4-worker-big.md"

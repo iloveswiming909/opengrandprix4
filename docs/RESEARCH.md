@@ -43,3 +43,25 @@ mechanical oracle.
 | ZaZ GP4 Tools (CSM/TSM, installed on this machine) | carset/trackset formats (`.wad`, `.dat`, `.tex`) for later asset work |
 | GP2Mem (ilya-ssh, from your notes) | the same memory-mapping idea for Crammond's GP2 - useful for comparing shared data structures across the series |
 | F1GP/WC open-source disassembly group | earlier Crammond-engine reimplementation effort |
+
+## December 2026 additions (`docs/SPEED-PLAN-2026-12-18.md`, section 5)
+
+### Static recompilers for 32-bit Windows games
+
+Relevant to the phase 5 lifter (`docs/LIFT_DESIGN.md`, Devin items D5, D7, D8).
+
+| Project | Licence | Use here |
+|---|---|---|
+| [pcrecomp](https://github.com/sp00nznet/pcrecomp) (sp00nznet) - PE/NE/LE analysers and an x86-to-C lifter (`lift32`), used on several MSVC-era PC games ([Recompendium](https://recompendium.com/en/tool/pcrecomp/)) | MIT | D7: lift 20 accepted functions and run the emu gate before gp4lift's decoder, CFG and emitter are written |
+| [x86-recomp-lifter](https://github.com/Plastiquewind/x86-recomp-lifter) (Plastiquewind) - checked lifting that refuses bodies it cannot lift exactly, MSVC function discovery, x87 stack as C locals, call-boundary liveness | GPL-3.0 (its pcrecomp parts MIT) | ideas and an outside tool only; no code copied into this MIT repository |
+| [SwARc](https://github.com/JTM-rootstorm/x86recomp) | see repo | a recompiled scaffold replaced piece by piece with hand-written C++: the same shape as phase 5 |
+| [AntiStatic Recomp Toolkit](https://github.com/AntAir267/AntiStatic-Recomp-Toolkit), [wraitii/recomp-toolkit](https://github.com/wraitii/recomp-toolkit) | see repos | x86-to-C translators with Win32 runtimes for PC games of 2000-2010 |
+
+### Grand Prix community
+
+| Source | Use here |
+|---|---|
+| [GP2 Revival](https://gp2rev.com/) and GP4 Revival (Andrew Reid, [Patreon](https://www.patreon.com/cw/gp2revival)) - a static recompile of GP2 with a new renderer that loads GP4 car and track packs; a GP4 port is in progress and modding tools are promised | GP4's car, track and texture formats (R2's loaders); a contact for the owner to consider |
+| x86GP2 (Roberto Remedio, [GP2 forum](https://grandprix2.de/gp2forum/viewtopic.php?p=37956)) - native Windows port of the DOS GP2 | different binary; physics lineage only |
+| Geoff Crammond Racing 4 dev log 2 ([Overtake](https://www.overtake.gg/news/microprose-reveals-built-in-mod-manager-for-grand-prix-4-remaster-in-dev-log-2.5088/)) - the official remaster's mod manager | no code; publishing question unchanged |
+| [decomp-grandprix4](https://github.com/leighrobertabbott/decomp-grandprix4) (upstream) - last commit 23 October 2026 (`d71cbd4`) | nothing new to import |

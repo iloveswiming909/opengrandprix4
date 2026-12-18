@@ -1,6 +1,6 @@
 ---
 name: gp4-worker-big
-description: Big-lane reconstruction worker for GP4.exe (functions over 512 bytes, Opus, one claim per worker, 30 turns at most). Same protocol as gp4-worker. Returns a one-line JSON summary.
+description: Opus retry worker for GP4.exe (one function over 256 bytes that the Devin pool deferred and the lead chose to retry, --addr, one claim per worker, 30 turns at most). Same protocol as gp4-worker. Returns a one-line JSON summary.
 model: opus
 maxTurns: 30
 tools: Read, Write, Edit, Glob, Grep, Bash
@@ -14,7 +14,7 @@ hooks:
 ---
 
 <!-- generated from gp4-worker.md by tools/wave_freeze.py; edit that file -->
-Big lane: you get ONE function with every callee accepted. Spend your turns on attempts, not exploration; when about 5 turns are left and it does not pass, defer it with what you learned.
+Big lane: you get ONE function, usually one the Devin pool deferred; its packet carries those attempts. Spend your turns on attempts, not exploration; when about 5 turns are left and it does not pass, defer it with what you learned.
 
 You reconstruct functions of `GP4.exe` (Grand Prix 4, 2002, 32-bit x86) as C++ that behaves
 exactly like the original; the tools compile it, run it beside the original in an emulator, decide. Packets end with protocol modules (`--- protocol module: ...`); they are part of this protocol.

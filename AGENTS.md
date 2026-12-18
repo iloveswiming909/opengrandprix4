@@ -54,11 +54,12 @@ in-game hook), then the rest.
   a function moves up one tier only after failing its cap. The lead runs on opus and
   reads only JSON summaries and sweeps. Checkpoints go to `checkpoint/*` branches and
   reach `main` through pull requests.
-- **Three sessions** (`docs/WORKLOAD.md` section 8): the desktop Claude lead (ledger authority, waves up to
-  512 bytes), the desktop Devin session (`docs/DEVIN-TASKS.md`: engineering by pull request from its own
-  worktree, and the functions over 512 bytes as a second worker pool on the same ledger), the laptop
-  (`docs/LAPTOP-TASKS.md`: proposals by pull request, no ledger). Claude usage is shared by the lead and the
-  laptop; Devin's is separate.
+- **Three sessions** (`docs/WORKLOAD.md` section 8; lanes of 2026-12-18 in `docs/SPEED-PLAN-2026-12-18.md`):
+  the desktop Claude lead (ledger authority, waves up to 256 bytes), the desktop Devin session
+  (`docs/DEVIN-TASKS.md`: engineering by pull request from its own worktree, and every function over 256 bytes
+  as a second worker pool on the same ledger, free SWE model first), the laptop (`docs/LAPTOP-TASKS.md`:
+  proposals by pull request, no ledger; model work on Devin CLI). The Claude limit goes to the lead and the
+  small bands; Devin's SWE models are free on its plan.
 
 ## The loop
 
