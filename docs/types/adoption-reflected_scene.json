@@ -1,0 +1,17 @@
+{
+ "files": 2,
+ "files_without_struct": 0,
+ "accesses": 23,
+ "files_raw": 0,
+ "accesses_raw": 0,
+ "files_member": 2,
+ "accesses_member": 23,
+ "offsets": 23,
+ "offsets_without_field": 0,
+ "offsets_without_field_list": [],
+ "header_fields_used": 18,
+ "header_fields": 40,
+ "files_with_mismatch": 0,
+ "mismatches": {},
+ "header": "CReflectedScene.h, Class_005f0b44.h"
+}

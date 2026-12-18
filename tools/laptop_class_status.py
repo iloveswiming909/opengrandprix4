@@ -141,6 +141,10 @@ HEADERS = {
     "Class_005f0548.h": ("Class_005f0548", ["V0x005f0548", "V0x005f0464", "V0x005f060c", "V0x005f0524"]),
     # the derived class of 0x005f0548 with accepted uses of its own fields (session 21)
     "Class_005f0524.h": ("Class_005f0524", ["V0x005f0524"]),
+    # the 0x005f0b44/0x005f0b48 pair (session 30): the reflected-scene object in the global 0x00a519e8 and
+    # the stack helper its draw method 0x004b13b0 builds
+    "CReflectedScene.h": ("CReflectedScene", ["V0x005f0b48"]),
+    "Class_005f0b44.h": ("Class_005f0b44", ["V0x005f0b44"]),
 }
 # Base headers that take derived evidence (owner answer 2026-12-10 (3)): base size and its own evidence,
 # read from GP4.exe (the constructor's or destructor's farthest store). A derived use at or past the
