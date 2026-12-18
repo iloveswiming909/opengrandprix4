@@ -301,34 +301,6 @@ class EnumerateTests(unittest.TestCase):
     def test_registered(self):
         self.assertEqual(STUBS["dsound.dll!#2"][0], 2)
 
-    def test_logs_and_both_results(self):
-        r = Rig()
-        results = []
-        for seed in range(64):
-            r.reset(seed)
-            hr = r.stub("dsound.dll!#2", 0x005AC920, 0)
-            self.assertEqual(r.s.log[-1], ("#2", 0x005AC920, 0))
-            results.append(hr)
-            r.stub("dsound.dll!#2", 0x004D4FD0, ESP0 - 0x40)      # a stack context is normalised
-            self.assertEqual(r.s.log[-1], ("#2", 0x004D4FD0, "stack"))
-        self.assertEqual(set(results), {0, 0x88780078})
-        self.assertTrue(2 <= results.count(0x88780078) <= 20, results.count(0x88780078))
-
-    def test_does_not_shift_the_main_stream(self):
-        r = Rig()
-        r.reset(5)
-        a = r.s.rng.getrandbits(64)
-        r.reset(5)
-        r.stub("dsound.dll!#2", 0x005AC920, 0)
-        self.assertEqual(r.s.rng.getrandbits(64), a)
-
-    def test_same_seed_same_result(self):
-        r = Rig()
-        r.reset(9)
-        first = [r.stub("dsound.dll!#2", 1, 0) for _ in range(4)]
-        r.reset(9)
-        self.assertEqual([r.stub("dsound.dll!#2", 1, 0) for _ in range(4)], first)
-
 
 class InvarianceTests(unittest.TestCase):
     def test_existing_directsound_draws_unchanged(self):

@@ -865,15 +865,6 @@ class ImportStubs:
         self.start_callback_enum(self._cur_ret, self._cur_esp, cb, items, 0, "dsound.dll!#2")
         return CALLBACK_PENDING, logged
 
-    def direct_sound_enumerate(self, callback, context):
-        """DirectSoundEnumerateA, level (a): enumerates no device, so the callback (GP4 code, passed
-        by address and compared through the log) is never called - the API allows it on a machine
-        without sound devices. The result comes from a stream of its own, keyed by the case seed and
-        the call's index, so every other draw of the case is unchanged."""
-        k = sum(1 for e in self.log if e[0] == "#2")
-        r = random.Random((self.seed * 0x9E3779B1 ^ 0xD5E0E2A0 ^ (k << 40)) & 0xFFFFFFFFFFFFFF)
-        return (0x88780078 if r.randrange(8) == 0 else 0), (callback, self._norm(context))
-
     # ---------------------------------------------------------------- dispatch
     def call(self, name: str) -> None:
         """Run the model at an import trap: pop the stdcall frame and return to the caller."""
@@ -984,7 +975,6 @@ STUBS = {
     "dinput8.dll!DirectInput8Create": (5, ImportStubs.direct_input_create),
     "dsound.dll!#2": (2, ImportStubs.direct_sound_enumerate),     # DirectSoundEnumerateA
     "dsound.dll!#11": (3, ImportStubs.direct_sound_create),       # DirectSoundCreate8
-    "dsound.dll!#2": (2, ImportStubs.direct_sound_enumerate),     # DirectSoundEnumerateA
 }
 
 
