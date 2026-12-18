@@ -14,7 +14,10 @@ it. Any error inside the guard also blocks (fail closed).
 With --devin the same fence guards the Devin worker pool (.devin/hooks.v1.json):
 Devin tool names (exec/write/edit/notebook_edit/apply_patch) map onto the same
 checks, and a linked git worktree (a .git file, not a directory) bypasses the
-guard entirely so Lane A can edit tracked files and run tests there.
+guard entirely so Lane A can edit tracked files and run tests there: when the
+session's project folder is a worktree, and also, call by call, when a session
+opened on the main checkout writes into a worktree or runs a command there
+(`lane_a_call`; a command carrying a worker's GP4RE_AGENT id never counts).
 """
 from __future__ import annotations
 
@@ -57,6 +60,59 @@ def deny(reason: str) -> None:
 
 def is_worktree(project: Path) -> bool:
     return (project / ".git").is_file()
+
+
+def in_worktree(p: Path) -> bool:
+    """True when p lies inside a linked git worktree: the nearest ancestor holding a `.git`
+    has a .git FILE (a worktree), not a .git directory (the main checkout)."""
+    for d in (p, *p.parents):
+        g = d / ".git"
+        if g.is_file():
+            return True
+        if g.is_dir():
+            return False
+    return False
+
+
+def _resolve(raw: str, base: Path) -> Path:
+    p = Path(os.path.expanduser(str(raw).strip().strip('"\'').replace("\\", "/")))
+    return (p if p.is_absolute() else base / p).resolve()
+
+
+# a worker's gp4re calls carry its id (.devin/agents/gp4-worker.md); such a call never counts as Lane A's
+WORKER_MARK = re.compile(r"\bGP4RE_AGENT\s*=|\bgp4re\s+work\b")
+CD_PREFIX = re.compile(r"^\s*(?:cd|pushd|set-location|sl)\s+(?:/d\s+)?(\"[^\"]+\"|'[^']+'|[^\s;&|]+)\s*(?:&&|;)",
+                       re.I)
+GIT_C = re.compile(r"^\s*git(?:\.exe)?\s+-C\s+(\"[^\"]+\"|'[^']+'|\S+)\s", re.I)
+PATCH_FILE = re.compile(r"^\*\*\* (?:Add|Update|Delete) File:\s*(.+?)\s*$|^\*\*\* Move to:\s*(.+?)\s*$", re.M)
+
+
+def lane_a_call(tool: str, data: dict, cwd: Path) -> bool:
+    """Devin only: is this call Lane A's own work in a linked worktree (docs/DEVIN-TASKS.md)?
+
+    The fence is for lane B's workers, which run in the main checkout and write only
+    build/scratch/. Devin's PreToolUse payload says nothing about which agent made the call, and a
+    Lane A session opened on the main checkout (hooks loaded from there) edits ../ogp4-devin by path.
+    So the guard judges the call by where it acts: a write whose file is inside a linked worktree, an
+    apply_patch whose every file is, or a shell command run there (workdir, a leading `cd <dir> &&`,
+    or `git -C <dir>`) that carries no worker mark."""
+    if tool in ("write", "edit", "notebook_edit"):
+        raw = data.get("file_path") or data.get("notebook_path") or data.get("path") or ""
+        return bool(raw) and in_worktree(_resolve(raw, cwd))
+    if tool == "apply_patch":
+        text = "\n".join(v for v in data.values() if isinstance(v, str))
+        files = [a or b for a, b in PATCH_FILE.findall(text)]
+        return bool(files) and all(in_worktree(_resolve(f, cwd)) for f in files)
+    if tool == "exec":
+        cmd = data.get("command", "")
+        if WORKER_MARK.search(cmd):
+            return False
+        where = _resolve(data["workdir"], cwd) if data.get("workdir") else cwd
+        m = CD_PREFIX.match(cmd) or GIT_C.match(cmd)
+        if m:
+            where = _resolve(m.group(1), where)
+        return in_worktree(where)
+    return False
 
 
 def check_path(raw: str, cwd: Path, project: Path) -> str | None:
@@ -135,7 +191,7 @@ def main() -> None:
     data = ev.get("tool_input") or {}
     cwd = Path(ev.get("cwd") or os.getcwd()).resolve()
     project = Path(os.environ.get("CLAUDE_PROJECT_DIR") or os.environ.get("DEVIN_PROJECT_DIR") or cwd).resolve()
-    if DEVIN and is_worktree(project):
+    if DEVIN and (is_worktree(project) or in_worktree(Path.cwd().resolve()) or lane_a_call(tool, data, cwd)):
         return
     if tool in ("Write", "Edit", "MultiEdit", "NotebookEdit", "write", "edit", "notebook_edit"):
         raw = data.get("file_path") or data.get("notebook_path") or ""
