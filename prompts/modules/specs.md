@@ -34,6 +34,11 @@ Added when the function reads globals or takes pointers (this, pointer registers
 - Wrappers over todo callees: pin the callee's short path in the fill
   (`{0x11c:ptr[..]:{0x1c:u32{=0}}}`), so only the wrapper's blocks need coverage. Pinned fields
   leave branches untested: say so in a source comment and as "strengthen" in `needs`.
+- `ptr`, not `nptr`, where the original dereferences the pointer unconditionally: a null case is
+  an invalid original case, and a callee may then leave its output uninitialised (0x004d5740's
+  `0x144` -> `0x004d5b70` guid).
+- When a callee's return value is compared for equality (`cmp eax, [x]`), pin the nested pointer
+  elements it reads so the return lands in a small set and both directions get coverage (lane B).
 - Memory comparison includes globals, pointer buffers and live caller stack; private callee
   locals are excluded; stack balance is checked.
 - A run is capped at 4M instructions (`; maxinsn=<n>` for a long legitimate loop) and the emu

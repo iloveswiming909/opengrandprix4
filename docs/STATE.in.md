@@ -1,9 +1,9 @@
-## Now (2026-12-17, branch desktop/production-5)
+## Now (2026-12-18, branch desktop/production-6)
 
-Session note `docs/SESSION-2026-12-17-desktop-p5.md`: laptop requests answered (0x0046f850, 0x005a49c6, session 26
-re-adoption, sprintf); checkpoint 7 = L8 models (wall clock: 7 runtime -> accepted; DirectSound #2 (a) +
-IKsPropertySet: 0x005ae370 accepted, 13 EAX setters re-verified) + M3 seed pin (`--pin-seed`), frozen as wave i;
-c1e derived (+8 functions with states). Next: waves on i; owner: M3 step 3 pinned, D3D pilot hooks on.
+Session note `docs/SESSION-2026-12-18-desktop-p6.md`: checkpoint 8 = merge of #80/#81/#84-#86 (wave i closed),
+the three Devin notes' "For the lead" handled (9/10 re-verified without `emu=skip`, 5 requeued, 17 lane B names
+provisional, 4 worker tips), Devin pilot of 30 (49-256 B) + 4 `--addr` retries listed. Next: wave j (Sonnet
+`--max-size 256`, one Opus retry, at most 6 next to Devin's 4); owner: new Devin lane B session + D0 live check.
 
 ## Open decisions (owner)
 
@@ -17,7 +17,11 @@ c1e derived (+8 functions with states). Next: waves on i; owner: M3 step 3 pinne
 - N8 `docs/c6/n8-rulings.tsv` (+0x005cfd20, 0x005bd470 R2); extent merges in
   `docs/boundaries/rulings-manual.tsv` (0x005cd4d0, 0x005bd760, 0x005cd420).
 - Ckpt 3 gates re-verified on 331 functions, ckpt 7 on 48, not all (nightly does it).
-- DirectSound enumeration level (b) (callbacks) not built: one todo function (0x004d5140) only (p5).
+- DirectSound enumeration level (b) built by Devin (#80); 0x004d5140 still blocked (ruling below).
+- D4 phase 6 re-accept route (ckpt 8): no-model lead batch, twin-script style: each `tools/phase6_apply.py`
+  candidate through `work try --accept` as lead between waves; passes accepted, failures left alone.
+- 0x004d5140 hidden-input `ebx` (ckpt 8): no waiver, no declared register; gate fix (same deterministic
+  fill of uninitialised stack in both runs, read-before-write = uninitialised, not hidden input), also for 0x00463160.
 
 ## At the PC (owner; full list: `docs/SESSION-2026-12-17-desktop-p4.md` section 0)
 

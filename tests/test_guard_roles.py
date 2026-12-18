@@ -26,7 +26,8 @@ def run_devin(tool, project, **inp):
     env = dict(os.environ)
     env.pop("CLAUDE_PROJECT_DIR", None)
     env["DEVIN_PROJECT_DIR"] = str(project)
-    p = subprocess.run(args, input=json.dumps(ev), capture_output=True, text=True, env=env)
+    # the hook runs in the session's folder: the guard also reads its process cwd
+    p = subprocess.run(args, input=json.dumps(ev), capture_output=True, text=True, env=env, cwd=str(project))
     return p.returncode
 
 
@@ -102,6 +103,32 @@ class GuardDevin(unittest.TestCase):
         self.assertEqual(r("write", file_path="gp4re/emu.py"), 0)
         self.assertEqual(r("exec", command="git commit -m x"), 0)
         self.assertEqual(r("exec", command="GP4RE_EXE=C:/Users/x/Grand-Prix-4/GP4.exe python -m unittest"), 0)
+
+    def test_lane_a_from_main_checkout(self):
+        """A Lane A session opened on the main checkout (DEVIN_PROJECT_DIR = main) works in
+        ../wt by path: let those calls through, keep the fence on everything else."""
+        def r(tool, **kw):
+            return run_devin(tool, self.main, **kw)
+        wt = str(self.wt)
+        self.assertEqual(r("write", file_path="../wt/gp4re/emu.py"), 0)
+        self.assertEqual(r("edit", file_path=wt + "/tools/hooks/guard.py"), 0)
+        self.assertEqual(r("write", file_path=wt.replace("/", "\\") + "\\docs\\devin\\SESSION-x.md"), 0)
+        self.assertEqual(r("exec", command="git commit -m x", workdir=wt), 0)
+        self.assertEqual(r("exec", command="python -m unittest tests.test_guard_roles", workdir="../wt"), 0)
+        self.assertEqual(r("exec", command=f"cd {wt} && git switch -c devin/x-01"), 0)
+        self.assertEqual(r("exec", command=f'cd "{wt}"; git status'), 0)
+        self.assertEqual(r("exec", command=f"git -C {wt} commit -m x"), 0)
+        self.assertEqual(r("apply_patch", input=f"*** Begin Patch\n*** Update File: {wt}/gp4re/a.py\n@@\n-x\n+y\n"
+                                                  "*** End Patch\n"), 0)
+        # still fenced: the main checkout itself, mixed patches, and anything carrying a worker's id
+        self.assertEqual(r("write", file_path="gp4re/emu.py"), 2)
+        self.assertEqual(r("exec", command="git commit -m x"), 2)
+        self.assertEqual(r("exec", command=f"git -C {self.main} commit -m x"), 2)
+        self.assertEqual(r("exec", command=f"cd {self.main} && git commit -m x"), 2)
+        self.assertEqual(r("apply_patch", input=f"*** Update File: {wt}/a.py\n*** Update File: src/b.cpp\n"), 2)
+        self.assertEqual(r("apply_patch", input="no files"), 2)
+        self.assertEqual(r("exec", command="GP4RE_AGENT=dv024 python -m gp4re work sweep", workdir=wt), 2)
+        self.assertEqual(r("exec", command=f"cd {wt} && python -m gp4re work requeue 0x401000"), 2)
 
     def test_hooks_file(self):
         cfg = json.loads((REPO / ".devin" / "hooks.v1.json").read_text())
