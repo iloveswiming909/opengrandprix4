@@ -46,8 +46,11 @@ rows are. Modded exes are owner-gated: list them, do not fetch or diff them with
 A session prompt may be just "carry on": these rules apply to each session without being repeated.
 
 1. **A session runs only when an item is pending** (see the task lists below). L7 and every script run at any
-   time: they cost no Claude tokens. Model work (L10-L12) is **one session per desktop checkpoint**, so the
-   desktop's waves keep the shared limit; end the session when its subtask is done, not when the list is.
+   time: they cost no Claude tokens. Model work (L10-L12) runs on **Devin CLI with its free SWE model** (from
+   2026-12-18, `docs/SPEED-PLAN-2026-12-18.md`), so it no longer waits for a checkpoint; the same rules, fence
+   and branch names apply. Start Devin from a linked worktree (`git worktree add ../ogp4-laptop -b <branch>
+   origin/main`): in an ordinary checkout the repository's Devin hook fences writes to `build/scratch/`. A Claude session is the fallback for an item whose Devin result the desktop
+   rejected, and stays one per desktop checkpoint. End a session when its subtask is done, not when the list is.
 2. **No subagents.** The laptop session does all of its work itself (no Agent tool, workers or forks).
 3. **One branch per session.** Pull `main`, branch `checkpoint/laptop-<topic>-<nn>` from it. Before opening the
    pull request, merge `origin/main` into the branch (a merge, never a rebase or force-push).

@@ -9,8 +9,8 @@ Then `AGENTS.md`; the lead also `prompts/lead.md`. Dated history, landed PRs and
 | Machine | Role | Toolchain | Limits |
 |---|---|---|---|
 | Windows PC: Ryzen 5 2600, 16 GB, Windows 11 | main; holds the single ledger, runs every build, try, regress, wave and in-game step | MSVC 19.44 (reference); tools with `.venv\Scripts\python.exe` | regress `--jobs 4` |
-| Same PC, Devin session | engineering by pull request from the worktree `../ogp4-devin`; the big lane (over 512 bytes) as a second worker pool (`docs/DEVIN-TASKS.md`) | the main checkout's toolchain for workers | 2 workers beside a Claude wave, 4 when Claude is idle; none in-game or during the nightly |
-| Linux Mint laptop, 4 GB | proposals only (types, names, boundary evidence) by PR; no workers | MSVC 19.52 under Wine | `--jobs 1`, batches of 50 |
+| Same PC, Devin session | engineering by pull request from the worktree `../ogp4-devin`; every function over 256 bytes as a second worker pool, free SWE model first (`docs/DEVIN-TASKS.md`) | the main checkout's toolchain for workers | 4 workers beside a Claude wave, 6 when Claude is idle, fewer under 3 GB free or on INCONCLUSIVE verdicts; none in-game or while the nightly runs |
+| Linux Mint laptop, 4 GB | proposals only (types, names, boundary evidence) by PR; no workers; model work on Devin CLI (free SWE), Claude only as a fallback | MSVC 19.52 under Wine | `--jobs 1`, batches of 50 |
 
 `state/gp4re.sqlite` is not in git; copy it with its `-wal`/`-shm` (Claude Code closed) when
 switching machines. Backups: `state/backups/`.
@@ -21,9 +21,10 @@ switching machines. Backups: `state/backups/`.
   `docs/laptop/`, `docs/t3/`, `tools/t3/`, `tools/laptop_*.py`, `docs/LAPTOP-TASKS.md`); it adopts them
   into its own paths at checkpoints, and answers laptop requests only under `## Desktop answers` in
   `docs/laptop/REQUESTS.md`.
-- The lead and the laptop share one Claude usage limit: count tokens per wave with `tools/token_report.py` (N2).
-  Devin's budget is separate. The lead spends Claude on waves up to 512 bytes, sweeps and checkpoints; code
-  fixes, models, layouts and the big lane are Devin's (`docs/WORKLOAD.md` section 8).
+- The Claude usage limit is the scarce budget: count tokens per wave with `tools/token_report.py` (N2). The lead
+  spends it on waves up to 256 bytes, sweeps and checkpoints; code fixes, models, layouts and every function over
+  256 bytes are Devin's, whose SWE models are free on its plan (`docs/WORKLOAD.md` section 8,
+  `docs/SPEED-PLAN-2026-12-18.md`). The laptop's model work runs on Devin CLI.
 - The lead's lists for Devin are two sections of the session note: "Next checkpoint" (fixes, models, layouts)
   and "For Devin" (addresses it may claim with `--addr`). Devin's requests are "For the lead" in
   `docs/devin/SESSION-*.md`. Neither session edits the other's files.
@@ -37,7 +38,8 @@ switching machines. Backups: `state/backups/`.
   the owner is asked only about steps that cannot be undone. Deleting anything in `build/captures/` needs the owner.
 - Goal (2026-12-08): behaviourally exact, readable source; byte matching (T3) dropped. Function ID
   databases not wanted.
-- Nightly: Windows task "GP4RE nightly", 03:00, `tools/nightly.cmd` (full regress, Ghidra re-export, probe).
+- Nightly: Windows task "GP4RE nightly", 03:00, `tools/nightly.cmd` (regress: full on Sundays or with `--full`,
+  `--changed` on other nights; Ghidra re-export; probe). `build/nightly/RUNNING` exists while it runs.
 - Regress: `tools/regress_batch.py` (resumable, `--rss`); 4 jobs safe (one R3 function near
   `0x5378xx`-`0x5384xx` peaks at 4.3 GB).
 

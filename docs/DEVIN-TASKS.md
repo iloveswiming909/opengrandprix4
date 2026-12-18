@@ -1,9 +1,12 @@
 # Devin tasks (the desktop's second session)
 
-Written 2026-12-17 (owner request). The Devin session runs on the Windows PC beside the Claude lead. It has
-its own plan budget, separate from the Claude plan the desktop lead and the laptop share, so it takes the
-work that costs the most tokens per result: engineering between checkpoints (lane A) and the functions over
-512 bytes (lane B). It never takes the lead's authority: one ledger, one lead.
+Written 2026-12-17 (owner request); lanes widened 2026-12-18 (`docs/SPEED-PLAN-2026-12-18.md`). The Devin
+session runs on the Windows PC beside the Claude lead. It has its own plan, separate from the Claude plan the
+desktop lead shares, and Devin's own SWE models are free in Devin Desktop and Devin CLI on the Pro, Max and
+Teams plans. So it takes the work that costs the most per result: engineering between checkpoints (lane A) and
+every function over 256 bytes (lane B), 85% of the code still to do. A SWE worker's only cost is a slot on the
+PC, so lane B runs whenever the machine budget below allows. It never takes the lead's authority: one ledger,
+one lead.
 
 Session start: read `docs/STATE.md` in the main checkout (read only), this file, `AGENTS.md`. Nothing else.
 
@@ -51,7 +54,13 @@ the main checkout mid-wave breaks the freeze. Each item ships with a test, as th
 | D3 | Adoption prep for the laptop's proposed headers: `check_types`, the adopted copy, regenerated layouts | pull request with `check_types` PASS; ledger-writing steps left to the lead |
 | D4 | Phase 6: a tool that applies `docs/types/phase6-substitutions.tsv` (1,310 rows, 143 files; the laptop showed every patched object compiles identical) to a candidate per file | tool plus test; the lead rules how the re-accepts enter the ledger, then the batch runs with no model tokens |
 | D5 | Phase 5, the standalone build (`docs/OPTIMISATION-PLAN.md` roadmap, `docs/LIFT_DESIGN.md`): link every `src/gp4/**` file by symbol, extract the data tables | runs whenever D1-D4 are empty; it touches nothing a wave reads |
-| D6 | Devin token accounting: cost per accept per band, in the plan's own unit | a line per lane B batch in the session note |
+| D6 | Replaced by D11 (SWE is free, so tokens are not the measure) | - |
+| D7 | Lifter evaluation, two days at most (`docs/SPEED-PLAN-2026-12-18.md` section 5), before `LIFT_DESIGN.md` items 5-6: run pcrecomp's `lift32` (MIT, github.com/sp00nznet/pcrecomp) on 20 accepted R1 and R3 functions, wrap each lifted body in the try harness, run the emu gate, and check it against invariants I1-I6. x86-recomp-lifter (GPL-3.0) may be run as an outside tool or read, never copied in | a note with the pass count and a decision: adopt pcrecomp's decoder and CFG under gp4lift's emitter, or carry on as designed |
+| D8 | Lifted reference in context packets: once the lifter passes the emu gate on a function, `work show` appends its lifted C for functions over 256 bytes beside the Ghidra pseudocode (exact flags and x87 order) | test on 5 functions; packet size reported |
+| D9 | Nightly: full regress on Sundays or with `--full`, `regress --changed` on other nights; `build/nightly/RUNNING` while it runs (`tools/nightly.py`, done in the 2026-12-18 pull request) | the first Monday night's `summary.json` shows the `--changed` run; lane B pauses only while `RUNNING` exists |
+| D10 | Profiles: confirm at session start that `gp4-worker` and `gp4-worker-big` are in the subagent list (they register only at session start, from the checkout the session opened). Find the exact model strings Devin accepts for SWE at its highest reasoning level and for a GPT frontier model, and add `gp4-worker-max` (free SWE, highest level, `--addr`, CAP 6) and `gp4-worker-big-gpt` | the three profiles listed by a fresh session; one smoke worker each |
+| D11 | Measures per lane B batch: accepts per worker-hour for SWE profiles, quota used per accept for frontier profiles, INCONCLUSIVE count, peak free memory | a line per batch in the session note; a band moves between the pools on these numbers |
+| D12 | A laptop role for the guard: `tools/hooks/guard.py --devin` reads `GP4_ROLE=laptop` from the environment and applies the laptop's fence table (`docs/LAPTOP-TASKS.md`) instead of the worker fence, so the laptop's Devin CLI can run from an ordinary checkout | test: a laptop write to `include/gp4/types/proposed/` passes, one to `src/` is blocked |
 
 ## Lane B: workers on the shared ledger (main checkout)
 
@@ -60,39 +69,55 @@ size, so they also never compete for a function:
 
 | Pool | Claims | Never |
 |---|---|---|
-| Claude waves (lead) | `--max-size 512` (head, small, mid bands), twins, cluster waves up to 512 | `--min-size 513` |
-| Devin | `--min-size 513 --callees-done --capture-first` (big lane); `--addr <ADDR>` only for addresses the lead lists for Devin | anything of 512 bytes or less without that list |
+| Claude waves (lead) | `--max-size 256` (head and small bands), twins, cluster waves up to 256 | `--min-size 257` |
+| Devin | `--min-size 257`, in the order below; `--addr <ADDR>` for addresses the lead lists for Devin (the 49-256 pilot, retries) | anything of 256 bytes or less without that list |
 
-- Profiles: `.devin/agents/gp4-worker.md` (`model: swe`) runs both the big lane's first pass
-  (`--min-size 513 --callees-done --capture-first`, `N=1 COUNT=1 CAP=4`) and the lead's listed `--addr`
-  retries of 512 bytes or less (`CAP=8`). `.devin/agents/gp4-worker-big.md` (`model: opus`) is the frontier
-  escalation for a big function that deferred at cap 4: `--addr <ADDR>`, `N=1 COUNT=1 CAP=10`
+Claim order for Devin: take the first filter that does not return `"empty": true`:
+
+1. `--min-size 257 --callees-done --capture-first`
+2. `--min-size 257 --callees-done`
+3. `--min-size 257` (callees not yet done are called through their original addresses, AGENTS.md rule 6)
+4. the same three with `--goal ''` once the active goal has none left
+
+Caps: `CAP=4` for functions over 512 bytes, `CAP=8` for 257-512 (pass the band with `--max-size 512` or
+`--min-size 513` when a batch should keep to one cap).
+
+- Profiles: `.devin/agents/gp4-worker.md` (`model: swe`, free) runs the first pass of everything over 256
+  bytes (`N=1 COUNT=1`, caps above) and the lead's listed `--addr` functions (`CAP=8`).
+  `.devin/agents/gp4-worker-big.md` (`model: opus`, Devin quota) is the frontier escalation for a function that
+  deferred on the free ladder: `--addr <ADDR>`, `N=1 COUNT=1 CAP=10`
   (`work claim --addr` claims `deferred` rows directly, so no lead `requeue` is needed). Both read the
   protocol core in `.claude/agents/gp4-worker.md`, so the two pools follow one frozen text. Launch as
   background subagents with the lead's prompt line:
   `Follow your gp4-worker protocol. ID=<id> FILTERS=<filters> N=<n> COUNT=<count> CAP=<cap>`.
 - IDs: `dv001`, `dv002`, ... never reused, never a wave letter of the lead's.
-- Goal: the active goal first (no `--goal`); `--goal ''` only when the active goal has no big function with
-  its callees done.
+- Goal: the active goal first (no `--goal`); `--goal ''` only when the claim order above is empty for it.
 - The gates decide, as for every worker. A worker that ends without a summary: its claim's lease runs out
   after 2 h, or the lead defers it at the sweep.
-- Model ladder: cheap first, frontier only on failure. A big function starts on `gp4-worker` (`swe`,
-  `N=1 COUNT=1 CAP=4`); only a deferral at that cap moves it to one `gp4-worker-big` (`opus`, `--addr <ADDR>`
-  `N=1 COUNT=1 CAP=10`). Pilot: 5 big functions through `swe` -> `opus` and 5 through `swe` -> `gpt`; also
-  check whether the `swe` first pass beats straight-to-frontier on cost per accept (D6), drop it if it does
-  not, keep whichever frontier family is cheaper, and re-measure every 30 accepts. A function that failed
-  its cap on one frontier family gets one retry on the other before it is deferred for a layout or model.
+- Model ladder: free first, paid only on failure. (1) `gp4-worker` (free SWE) at the caps above. (2) A
+  deferral gets one `gp4-worker-max` pass (free SWE at its highest reasoning level, `--addr`, CAP 6) once D10
+  adds it; until then one more `gp4-worker` pass with `--addr`, whose packet carries the first pass's attempts.
+  (3) One frontier pass on the Devin quota: `gp4-worker-big` (`opus`) or `gp4-worker-big-gpt`, `--addr`, CAP 10;
+  measure both families on the first 10 and keep the one that accepts more per unit of quota. (4) Then "For the
+  lead": a Claude Opus retry, a layout or model (lane A), or a ruling. Drop step 3 if step 2 accepts as often
+  (D11), and re-measure every 30 accepts.
+- Pilot on 256 bytes or less: when the lead lists 30 functions of 49-256 bytes under "For Devin", run them
+  through steps 1-2 (`CAP=8`). At 70% accepted or better the lead moves those bands to this pool.
 
 ## Machine budget (Ryzen 5 2600, 16 GB)
 
 A try compiles and emulates; under load the emu gate's 300 s wall turns passes into INCONCLUSIVE.
 
+Lane B is the critical path (it holds 85% of the remaining bytes), so it keeps its slots and Claude waves fit
+around it. Check before every launch:
+
 | Situation | Devin workers |
 |---|---|
-| A Claude wave is running | at most 2, and only with 4 GB or more free |
-| The Claude session is at its usage limit or closed | up to 4, with 3 GB or more free |
+| A Claude wave is running | 4 (the lead keeps at most 6 of its own in flight) |
+| The Claude session is at its usage limit or closed | 6 |
+| Free memory under 3 GB, or 2 or more INCONCLUSIVE verdicts in the last hour | one fewer per check, down to 2; back up one per clean hour |
 | `state/INGAME` exists (the owner is at the PC for an in-game step, or the lead is merging at a checkpoint; the lead or the owner creates and removes it) | none; check before every launch and every 10 minutes; running ones finish their try and stop |
-| 02:45 to the end of the nightly (`build/nightly/`, started 03:00, about 4.75 h at 4 jobs) | none |
+| `build/nightly/RUNNING` exists (the nightly is running; a full regress on Sundays takes about 4.75 h at 4 jobs, other nights only what changed) | none |
 | `state/STOP` exists | none |
 
 Lane A never needs the budget beyond its own unit tests; a regress or a build of the whole set is the
@@ -101,12 +126,12 @@ lead's or the nightly's.
 ## Notes and accounting
 
 One note per session in the worktree, `docs/devin/SESSION-<date>[-n].md`: lane A items with their tests, lane B
-ids with accepts and defers (from each worker's JSON line), cost per accept (D6), "For the lead" (requeues,
+ids with accepts and defers (from each worker's JSON line), the D11 measures, "For the lead" (requeues,
 names, rulings wanted), "Next" (at most five lines). The lead reads only "For the lead".
 
 ## Never
 
 Edit a tracked file in the main checkout; run a lead-only command; open a pull request that mixes lane A
-items of two checkpoints; claim 512 bytes or less without the lead's list; run workers during an in-game
+items of two checkpoints; claim 256 bytes or less without the lead's list; run workers during an in-game
 step or the nightly; write inside `Grand-Prix-4/`; push to `main` or force-push; commit third-party code,
 data, exes or original bytes.

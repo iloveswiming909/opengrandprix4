@@ -58,31 +58,36 @@ Agent tool's `model` parameter (it overrides the agent definition's default).
 |---|---|---|---|---|---|
 | head  | `--max-size 48` (library/compiler shapes are deferred at once) | gp4-worker / sonnet | 12 | 3 | 5 |
 | small | `--min-size 49 --max-size 256` | gp4-worker / sonnet | 6 | 3 or 1 | 8 |
-| mid   | `--min-size 257 --max-size 512` | gp4-worker / sonnet | 3 | 1 | 8 |
-| big   | `--min-size 513 --callees-done --capture-first` | the Devin session's pool (`docs/DEVIN-TASKS.md` lane B); not launched from here | - | - | - |
+| over 256 | `--min-size 257` (mid and big) | the Devin session's pool (`docs/DEVIN-TASKS.md` lane B, free SWE first); not launched from here | - | - | - |
 | layout | deferrals that need inputs (`prompts/layout.md`) | the Devin session (lane A); gp4-layout / opus here only when the blocker stops the running wave | 1 | - | - |
 | retry | `--addr <ADDR>` after you removed a blocker | sonnet/opus | 1 | 1 | 8 |
 
-Three sessions (owner, 2026-12-17; `docs/WORKLOAD.md` section 8): the Claude limit is shared with the
-laptop and is the bottleneck, so this session spends it on waves up to 512 bytes, sweeps, rulings and
-checkpoints. Every claim you launch carries `--max-size 512` (the Devin pool claims `--min-size 513`;
-its workers show in the sweep as `dv...`). Do not launch sub-agents for code fixes, stubs, models or
-layouts: write the need on the session note's "Next checkpoint" list, which the Devin session works
-through and returns as a pull request. Addresses of 512 bytes or less that you want Devin to take go
-under "For Devin" in the note. Before an in-game step create `state/INGAME`; remove it after.
+Three sessions (owner, 2026-12-17; lanes moved 2026-12-18, `docs/SPEED-PLAN-2026-12-18.md`,
+`docs/WORKLOAD.md` section 8): the Claude limit is the scarce budget, and Devin's SWE workers are free, so this
+session spends Claude on waves up to 256 bytes (its cheapest band: 76.5K priced per accept in wave i, against
+171.7K at 257-512), sweeps, rulings and checkpoints. Every claim you launch carries `--max-size 256` (the Devin
+pool claims `--min-size 257`; its workers show in the sweep as `dv...`). Functions of 257-512 bytes a wave
+already holds finish where they are. Keep at most 6 of your workers in flight while Devin's 4 run, and fewer
+while free memory is under 3 GB or INCONCLUSIVE verdicts appear (`docs/DEVIN-TASKS.md`, machine budget). Do not
+launch sub-agents for code fixes, stubs, models or layouts: write the need on the session note's "Next
+checkpoint" list, which the Devin session works through and returns as a pull request. Addresses of 256 bytes or
+less that you want Devin to take go under "For Devin" in the note; at the next checkpoint write 30 functions of
+49-256 bytes there as the Devin pilot (at 70% accepted or better those bands move to Devin, and your workers
+become an escalation tier). Devin deferrals that reach "For the lead" after its free and frontier passes may
+get one Opus retry from you (`--addr`, CAP 10). Before an in-game step create `state/INGAME`; remove it after.
 
-Big lane (review N1, owner decision 2026-12-11; run by the Devin pool since 2026-12-17): over 512 bytes goes straight to Opus, never
-Sonnet first. A big claim takes only functions whose callees are all accepted or excluded, those
-with captured states first, then those the capture sites reach. One claim per worker: the agent's
-`maxTurns` is the per-claim cap; a worker that hits it ends without a summary, and the lead defers
-its claim (`work defer <addr> "big lane: turn cap reached" --needs ...`) at the sweep.
+Big lane (review N1, owner decision 2026-12-11): run by the Devin pool since 2026-12-17, on the free SWE
+model first since 2026-12-18 (17 of 23 accepted on its first run, against 436K priced per Opus accept here).
+`gp4-worker-big` (Opus) is launched from this session only for a Devin deferral you choose to retry. One claim
+per worker: the agent's `maxTurns` is the per-claim cap; a worker that hits it ends without a summary, and
+the lead defers its claim (`work defer <addr> "big lane: turn cap reached" --needs ...`) at the sweep.
 
 Haiku is not used. Both trials of 48-byte-or-less functions favoured Sonnet: laptop
 (`docs/laptop/SESSION-2026-12-07.md`) Haiku 11.2K tokens per accept at 60% against Sonnet
 5.4K at 100%; desktop (`docs/SESSION-2026-12-07-desktop.md`, section 5) Haiku ~16.8K per accept
 at 50% against Sonnet ~15.2K at 71%. The owner ruled Haiku out (`docs/OPTIMISATION-PLAN.md`).
 
-Escalation: a function up to 512 bytes that fails its cap on sonnet goes to one opus retry
+Escalation: a function up to 256 bytes that fails its cap on sonnet goes to one opus retry
 worker, and one that fails there is deferred for the layout authors or for you.
 
 Frozen rules (N3): `python tools/wave_freeze.py start <wave>` before the first launch (also
