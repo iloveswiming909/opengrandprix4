@@ -1,4 +1,4 @@
-// Class_005f9e9c: shared type, adopted 2026-12-11 by the desktop (production-1, laptop re-adoption) from the laptop's proposal include/gp4/types/proposed/Class_005f9e9c.h.
+// Class_005f9e9c: shared type, adopted 2026-12-17 by the desktop (production-5, laptop session 26 re-adoption) by the desktop (phase 3) from the laptop's proposal include/gp4/types/proposed/Class_005f9e9c.h.
 // Compiled with MSVC 19.44 (x86); checked against today's accepted code by tools/check_types.py; field status per member as the proposal's evidence recorded it
 // (include/gp4/types/ADOPTED.md adds the desktop's check per field). Changes go through the lead (AGENTS.md rule 5).
 // Function states (accepted, todo, ...): state per progress/ledger.txt (tools/laptop_freshness.py). Extents,
@@ -44,17 +44,17 @@
 
 #pragma pack(push, 1)
 struct Class_005f9e9c {
-    const void* vtable;     // 0x000 confirmed: 0x005ab7b0 (w), 0x005b2210 (w), 0x005b2280 (w) | vtable 0x005f9e9c (0x005f9c2c in the derived class); root 0x005f9c48, then 0x005f9c18
+    const void* vtable;     // 0x000 confirmed: 0x005ab7b0 (w), 0x005ab810 (w), 0x005b2210 (w), 0x005b2280 (w) | vtable 0x005f9e9c (0x005f9c2c in the derived class); root 0x005f9c48, then 0x005f9c18
     uint16_t id;            // 0x004 provisional: stored by the root constructor 0x005ac6b0 (accepted, class 0x005f9c48, not tied here) | low word of the constructor's `id`
     uint8_t pad_006[0x2];
     uint32_t value;         // 0x008 provisional: stored by the root constructor 0x005ac6b0 (accepted, class 0x005f9c48, not tied here)
-    const void* vtable_00c; // 0x00c confirmed: 0x005ab7b0 (w), 0x005b2210 (w), 0x005b2280 (w) | secondary base: 0x005f9e94 (0x005f9c24 in the derived class); the utility 0x005f9a04 before 0x005ab660 stores 0x005f9c1c
+    const void* vtable_00c; // 0x00c confirmed: 0x005ab7b0 (w), 0x005ab810 (w), 0x005b2210 (w), 0x005b2280 (w) | secondary base: 0x005f9e94 (0x005f9c24 in the derived class); the utility 0x005f9a04 before 0x005ab660 stores 0x005f9c1c
     uint32_t field_010;     // 0x010 provisional: cleared by 0x005ab660 (accepted, class 0x005f9c18, not tied here)
-    uint32_t field_014;     // 0x014 confirmed: 0x005ab7b0 (w) | cleared by the derived constructor
+    uint32_t field_014;     // 0x014 confirmed: 0x005ab7b0 (w), 0x005ab810 (rw) | cleared by the derived constructor
     uint16_t field_018;     // 0x018 confirmed: 0x005b2210 (w) | low word of the constructor's first argument
     uint8_t flag_01a;       // 0x01a confirmed: 0x005ac000 (w), 0x005b2470 (w) | cleared after the entry loop of slot 3
     uint8_t field_01b;      // 0x01b declared: decl in 0x005ac000, 0x005b2470
-    void* target;           // 0x01c confirmed: 0x005ab7b0 (w), 0x005ac000 (r), 0x005b22a0 (r), 0x005b2470 (r) +1 | the owned object: counted table (word at +0x4, entries through its slot +0x8), played through its slot +0x10, released through its slot +0x2c
+    void* target;           // 0x01c confirmed: 0x005ab7b0 (w), 0x005ab810 (r), 0x005ac000 (r), 0x005b22a0 (r) +2 | the owned object: counted table (word at +0x4, entries through its slot +0x8), played through its slot +0x10, released through its slot +0x2c
     void* source;           // 0x020 confirmed: 0x005b2210 (w) | the constructor's last argument (may be null)
     void* object_024;       // 0x024 confirmed: 0x005ac000 (r), 0x005b2210 (w), 0x005b2470 (r) | source->+0x8, or 0; slot 3 passes each entry's dword to 0x005a77a0 on it
 };

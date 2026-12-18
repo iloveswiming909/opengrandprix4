@@ -1,4 +1,4 @@
-// Class_005f0eec: shared type, adopted 2026-12-11 by the desktop (production-1, laptop re-adoption) from the laptop's proposal include/gp4/types/proposed/Class_005f0eec.h.
+// Class_005f0eec: shared type, adopted 2026-12-17 by the desktop (production-5, laptop session 26 re-adoption) by the desktop (phase 3) from the laptop's proposal include/gp4/types/proposed/Class_005f0eec.h.
 // Compiled with MSVC 19.44 (x86); checked against today's accepted code by tools/check_types.py; field status per member as the proposal's evidence recorded it
 // (include/gp4/types/ADOPTED.md adds the desktop's check per field). Changes go through the lead (AGENTS.md rule 5).
 // Function states (accepted, todo, ...): state per progress/ledger.txt (tools/laptop_freshness.py). Extents,
@@ -37,8 +37,8 @@ struct Class_005f0eec : Class_005f0f38 {
     uint16_t words_082[3];  // 0x082 provisional: +0x82..+0x86, cleared by 0x004d2980 (todo)
     uint32_t values_088[4]; // 0x088 provisional: stored by 0x004d2980 (todo)
     float scale_098;        // 0x098 provisional: set to 1.0f by 0x004d2980 (todo)
-    void* held_09c;         // 0x09c confirmed: 0x004d2f40 (r) | a 0x005f9c2c object (Class_005f9e9c.h), new(0x28) in the constructor
-    void* held_0a0;         // 0x0a0 confirmed: 0x004d2f40 (r) | a 0x005f9c2c object (Class_005f9e9c.h), new(0x28) in the constructor
+    void* held_09c;         // 0x09c confirmed: 0x004d2980 (rw), 0x004d2b80 (r), 0x004d2f40 (r) | a 0x005f9c2c object (Class_005f9e9c.h), new(0x28) in the constructor
+    void* held_0a0;         // 0x0a0 confirmed: 0x004d2980 (rw), 0x004d2b80 (r), 0x004d2f40 (r) | a 0x005f9c2c object (Class_005f9e9c.h), new(0x28) in the constructor
 };
 #pragma pack(pop)
 

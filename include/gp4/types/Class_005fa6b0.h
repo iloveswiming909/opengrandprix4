@@ -1,4 +1,4 @@
-// Class_005fa6b0: shared type, adopted 2026-12-11 by the desktop (production-1, laptop re-adoption) from the laptop's proposal include/gp4/types/proposed/Class_005fa6b0.h.
+// Class_005fa6b0: shared type, adopted 2026-12-17 by the desktop (production-5, laptop session 26 re-adoption) by the desktop (phase 3) from the laptop's proposal include/gp4/types/proposed/Class_005fa6b0.h.
 // Compiled with MSVC 19.44 (x86); checked against today's accepted code by tools/check_types.py; field status per member as the proposal's evidence recorded it
 // (include/gp4/types/ADOPTED.md adds the desktop's check per field). Changes go through the lead (AGENTS.md rule 5).
 // Function states (accepted, todo, ...): state per progress/ledger.txt @ 5ce4537. Extents, callers, allocation
@@ -32,7 +32,7 @@
 
 #pragma pack(push, 1)
 struct Class_005fa6b0 {
-    const void* vtable;     // 0x000 confirmed: 0x005ce1a0 (w), 0x005d2240 (w) via Class_005fa754, 0x005d4150 (w) via Class_005fa850, 0x005d45d0 (w) via Class_005fa8cc +4 | vtable; the deleting destructor (slot 0, 0x005ce180) runs the body 0x005ce1a0
+    const void* vtable;     // 0x000 confirmed: 0x005ce1a0 (w), 0x005d2240 (w) via Class_005fa754, 0x005d2980 (w) via Class_005fa7d4, 0x005d4150 (w) via Class_005fa850 +6 | vtable; the deleting destructor (slot 0, 0x005ce180) runs the body 0x005ce1a0
     uint32_t field_04;      // 0x004 provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
     uint8_t field_08;       // 0x008 provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
     uint8_t pad_09[3];

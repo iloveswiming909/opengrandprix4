@@ -1,4 +1,4 @@
-// Class_005f0548: shared type, adopted 2026-12-11 by the desktop (production-1, laptop re-adoption) from the laptop's proposal include/gp4/types/proposed/Class_005f0548.h.
+// Class_005f0548: shared type, adopted 2026-12-17 by the desktop (production-5, laptop session 26 re-adoption) by the desktop (phase 3) from the laptop's proposal include/gp4/types/proposed/Class_005f0548.h.
 // Compiled with MSVC 19.44 (x86); checked against today's accepted code by tools/check_types.py; field status per member as the proposal's evidence recorded it
 // (include/gp4/types/ADOPTED.md adds the desktop's check per field). Changes go through the lead (AGENTS.md rule 5).
 // Function states (accepted, todo, ...): state per progress/ledger.txt (tools/laptop_freshness.py). Extents,
@@ -62,7 +62,7 @@ struct Class_005f0548 {
     void* block_1e4;            // 0x1e4 provisional: cleared by the constructor | freed by the cleanup
     uint8_t pad_1e8[0x4];
     uint32_t field_1ec;         // 0x1ec provisional: cleared by the constructor
-    uint8_t* records;           // 0x1f0 confirmed: 0x00454290 (r) via Class_005f0524, 0x004596b0 (r) | cleared by the constructor; an array of 0x1cc-byte objects, deleted with a vector delete (slot 0 with 3)
+    uint8_t* records;           // 0x1f0 confirmed: 0x00454290 (r) via Class_005f0524, 0x00457060 (r), 0x004596b0 (r) | cleared by the constructor; an array of 0x1cc-byte objects, deleted with a vector delete (slot 0 with 3)
     uint32_t field_1f4;         // 0x1f4 provisional: cleared by the constructor
     uint8_t field_1f8;          // 0x1f8 provisional: cleared by the constructor
     uint8_t pad_1f9[0x3];

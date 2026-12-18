@@ -54,6 +54,7 @@ struct Sound_005ae370 {
 // the property set (IID 0x005f62b0), and checks that property id 1 of the set 0x005fbb20 supports get and set
 // (+0x289 = 1, returns 0). Failures return 0xbbc / 0xbbb / 0xc80 / 1 and release what was obtained.
 // Rerun after the COM model stopped hashing DSBUFFERDESC.lpwfxFormat (a stack address).
+// ckpt 7: re-verified with the IKsPropertySet model (the QI at +0x284 and QuerySupport are compared, no longer external).
 // FUNCTION: GP4 0x005ae370
 int32_t __fastcall FUN_005ae370(Sound_005ae370* self, void* /*edx*/) {
     BufferDesc_005ae370 desc = {};

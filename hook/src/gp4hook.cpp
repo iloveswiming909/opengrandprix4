@@ -28,6 +28,8 @@
 //   [snapshot_sites] 0x...=first=1 max=4 heap=4 wait=1  -> the same at more `call rel32` sites
 //   [watch]      name=f32@0x6a1234 or name=f64@[0x6a1234]+0x2c  (pointer deref then offset)
 //                types: i8 u8 i16 u16 i32 u32 x8 x16 x32 (hex) f32 f64
+//   [determinism] pin_seed=1 seed=game|0x...  -> pin the race-sim random generators at every
+//                                    Session_Start (0x4084e4); off by default (M3, see install_pin)
 //   [measure]    integrity=1 vmmap=1 threads=1 (default on) stxt_guard=0|1 toolhelp=0|1
 //                -> M0 probes (measure.cpp): in-memory .text/.rdata/.rsrc/stxt* vs the exe
 //                   on disk at attach, at the first DirectInput8Create and at tick 1;
@@ -652,6 +654,133 @@ void install_telemetry() {
          (unsigned)g_watch.size());
 }
 
+// ------------------------------------------------------------------ determinism (M3)
+// [determinism] pin_seed=1 seed=game|0x<u32>  (default pin_seed=0: nothing is patched, nothing logged)
+// The race sim draws from two 5-byte shift-register generators: A (0x00401462, state bytes
+// 0x0066d8bf..c3, saved as the words 0x66d8be/c0/c2) and B (0x004014ba, 0x0062d1b3..b7, words
+// 0x62d1b2/b4/b6). Both are seeded only from the constant words at 0x00629bca (3b 17 84 89 3c da,
+// never written) at track load (0x00408478 -> A, 0x00401530 -> B) or copied A -> B (0x004015e8,
+// 0x004440be); nothing seeds them from a clock. Session_Start 0x004084e4 does not reseed, so A's state
+// when the race's cars are initialised (0x0040dfb8 -> 0x00408d6d -> 0x00408c3e: per-car random factors
+// 0x0043ced2/0x0043d008/0x00440b67) is the track-load seed advanced by every draw made since (menus,
+// earlier sessions, however long they ran): it differs per run, and so does ccSpeed (+0xd8) from step 1.
+// The pin wraps Session_Start's entry: a stub writes the seed into A and B, then runs the function
+// (the original through a trampoline of its first 8 bytes, or the [hooks] reconstruction), so every
+// session starts from the same generator state. Original bytes are checked before patching.
+// test_host=1 (hook/test harness only) may name its own entry/expected bytes/state addresses.
+constexpr uint32_t kPinEntry = 0x004084e4;                   // Session_Start
+constexpr uint8_t kPinExpect[8] = {0x60, 0xC6, 0x05, 0x7F, 0xD8, 0x66, 0x00, 0x00};   // pushad; mov byte [0x66d87f],0
+constexpr uint32_t kRngA = 0x0066d8be, kRngB = 0x0062d1b2, kSeedWords = 0x00629bca;
+
+uint32_t g_pin_target = 0;       // what the stub jumps to (trampoline or reconstruction)
+uint32_t g_pin_a = 0, g_pin_b = 0, g_pin_entry = 0;
+uint8_t g_pin_bytes[6];
+volatile long g_pin_count = 0;
+
+void __cdecl pin_apply() {
+    memcpy((void*)(uintptr_t)g_pin_a, g_pin_bytes, 6);
+    if (g_pin_b) memcpy((void*)(uintptr_t)g_pin_b, g_pin_bytes, 6);
+    long n = InterlockedIncrement(&g_pin_count);
+    logf("determinism: seed pinned #%ld at %08x tid=%lu tick=%lu\n", n, g_pin_entry, GetCurrentThreadId(), g_tick);
+}
+
+// Same registers, flags, stack and return address for the function: a tail jump.
+__declspec(naked) void pin_stub() {
+    __asm {
+        pushad
+        pushfd
+        cld
+        call pin_apply
+        popfd
+        popad
+        jmp g_pin_target
+    }
+}
+
+// Why `entry` must not be patched, or "" when its bytes are the expected original ones or the
+// [hooks] jmp this DLL wrote there.
+std::string pin_refusal(uint32_t entry, const uint8_t* expect, uint32_t n) {
+    const uint8_t* e = (const uint8_t*)(uintptr_t)entry;
+    if (memcmp(e, expect, n) == 0) return "";
+    if (e[0] == 0xE9)
+        for (const m0::Patch& p : g_patches)
+            if (p.addr == entry && memcmp(p.orig, expect, n < sizeof p.orig ? n : sizeof p.orig) == 0) return "";
+    char buf[160];
+    int k = _snprintf_s(buf, sizeof buf, _TRUNCATE, "bytes at %08x are", entry);
+    for (uint32_t i = 0; i < n && k > 0 && k < (int)sizeof buf - 4; ++i) k += _snprintf_s(buf + k, sizeof buf - k, _TRUNCATE, " %02x", e[i]);
+    _snprintf_s(buf + k, sizeof buf - k, _TRUNCATE, ", not the expected original");
+    return buf;
+}
+
+int hexbytes(const char* s, uint8_t* out, int max) {
+    int n = 0;
+    while (*s && n < max) {
+        while (*s == ' ') ++s;
+        if (!s[0] || !s[1]) break;
+        char two[3] = {s[0], s[1], 0};
+        char* end;
+        unsigned long v = strtoul(two, &end, 16);
+        if (end != two + 2) break;
+        out[n++] = (uint8_t)v;
+        s += 2;
+    }
+    return n;
+}
+
+void install_pin() {
+    if (ini_u32("determinism", "pin_seed", 0) != 1) return;
+    uint32_t entry = kPinEntry, a = kRngA, b = kRngB, src = kSeedWords, n = sizeof kPinExpect;
+    uint8_t expect[16];
+    memcpy(expect, kPinExpect, n);
+    if (!g_gp4) {      // test host: the harness names its own function and state
+        entry = ini_u32("determinism", "test_entry", 0);
+        a = ini_u32("determinism", "test_state_a", 0);
+        b = ini_u32("determinism", "test_state_b", 0);
+        src = ini_u32("determinism", "test_seed_src", 0);
+        char hx[64] = "";
+        GetPrivateProfileStringA("determinism", "test_expect", "", hx, sizeof hx, ini_path().c_str());
+        n = (uint32_t)hexbytes(hx, expect, sizeof expect);
+        uint32_t bad = ini_u32("determinism", "test_bad_entry", 0);
+        if (bad) {
+            std::string why = pin_refusal(bad, expect, n);
+            logf("determinism: pin_seed %s at %08x%s%s\n", why.empty() ? "would patch" : "refused", bad,
+                 why.empty() ? "" : ": ", why.c_str());
+        }
+        if (!entry || !a || n < 5) { logf("determinism: pin_seed refused: test host without test_entry/test_state_a/test_expect\n"); return; }
+    }
+    char sv[64] = "";
+    GetPrivateProfileStringA("determinism", "seed", "game", sv, sizeof sv, ini_path().c_str());
+    char* sc = strchr(sv, ';');
+    if (sc) *sc = 0;
+    for (char* q = sv + strlen(sv); q > sv && (q[-1] == ' ' || q[-1] == '\t'); ) *--q = 0;
+    char* end;
+    unsigned long s = strtoul(sv, &end, 0);
+    bool game = _stricmp(sv, "game") == 0 || sv[0] == 0 || *end != 0;
+    if (game) {
+        if (!src) { logf("determinism: pin_seed refused: seed=game but no seed source\n"); return; }
+        memcpy(g_pin_bytes, (const void*)(uintptr_t)src, 6);
+    } else {
+        uint8_t le[4] = {(uint8_t)s, (uint8_t)(s >> 8), (uint8_t)(s >> 16), (uint8_t)(s >> 24)};
+        uint8_t v[6] = {le[0], le[1], le[2], le[3], (uint8_t)(le[0] ^ 0x3c), (uint8_t)(le[1] ^ 0xda)};
+        // the generator shifts bytes 1..5; all zero would stay zero forever
+        if (!(v[1] | v[2] | v[3] | v[4] | v[5])) v[5] = 0xda;
+        memcpy(g_pin_bytes, v, 6);
+    }
+    std::string why = pin_refusal(entry, expect, n);
+    if (!why.empty()) { logf("determinism: pin_seed refused at %08x: %s; game left unpatched\n", entry, why.c_str()); return; }
+    bool hooked = *(const uint8_t*)(uintptr_t)entry == 0xE9;
+    g_pin_target = entry_target(entry, hooked ? 0 : n);
+    if (!g_pin_target) { logf("determinism: pin_seed refused at %08x: no trampoline\n", entry); return; }
+    g_pin_a = a;
+    g_pin_b = b;
+    g_pin_entry = entry;
+    write_jmp(entry, (uint32_t)(uintptr_t)&pin_stub);
+    logf("determinism: pin_seed on at %08x -> stub, calls %08x (%s); rng A %08x B %08x <- %02x %02x %02x %02x %02x %02x (seed=%s)\n",
+         entry, g_pin_target, hooked ? "the [hooks] reconstruction" : "trampoline to the original", a, b,
+         g_pin_bytes[0], g_pin_bytes[1], g_pin_bytes[2], g_pin_bytes[3], g_pin_bytes[4], g_pin_bytes[5],
+         game ? "game" : sv);
+}
+
 // ------------------------------------------------------------------ snapshot sites
 // [snapshot_sites]  0x<site> = first=<n> every=<k> max=<m> heap=<h> wait=0|1
 // Extra `call rel32` sites whose target's entry state is snapshotted (snap::before_call), for
@@ -847,6 +976,7 @@ void attach() {
     if (g_gp4) install_hooks();                // reconstructions target GP4 addresses only
     install_fault_log();
     if (g_gp4) install_no_sound();
+    install_pin();                             // [determinism] pin_seed=1 only; after install_hooks
     bool d3d_on = g_gp4 && d3dlog::install(g_dir, ini_path().c_str(), &g_mark, logf);
     install_coverage();
     install_telemetry();
@@ -879,6 +1009,7 @@ void detach() {
         buf[k] = 0;
         logf("detach stack tid=%lu%s\n", GetCurrentThreadId(), buf);
     }
+    if (g_pin_entry) logf("determinism: pinned %ld time(s) at %08x\n", g_pin_count, g_pin_entry);
     g_snap_on = 0;
     for (const Site& s : g_sites) logf("snapshot-site %08x -> %08x hits=%u taken=%u\n", s.site, s.target, s.hits, s.taken);
     snap::shutdown();

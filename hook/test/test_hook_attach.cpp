@@ -14,6 +14,8 @@
 //     must give 1000 rows (integrity at tick 1, threads at 1/100/1000, vmmap at 1000);
 //   * heap snapshots (format 2): inner_tick writes the step number into a private buffer, so
 //     the rebase at step 5 and the XOR deltas at steps 9 and 13 can be checked byte for byte;
+//   * [determinism] pin_seed: session_entry wrapped (expected bytes checked first, outer_site
+//     refused), the seed written into two state buffers on every call;
 //   * DirectInput8Create must forward to the system dinput8.dll.
 // [hooks] never apply outside GP4.exe, so no reconstruction is patched in here.
 #define WIN32_LEAN_AND_MEAN
@@ -64,6 +66,28 @@ extern "C" __declspec(naked) void outer_site() {
 }
 
 extern "C" __declspec(noinline) int __cdecl cov_target(int x) { return x * 3 + 1; }
+
+// ------------------------------------------------------------------ [determinism] pin_seed
+// session_entry stands for GP4's Session_Start 0x4084e4 (`pushad; mov byte [abs], 0` first: 8 bytes
+// copied into the trampoline). The pin must write the seed bytes into g_rng_a / g_rng_b on every
+// call, before the function body runs, and leave the function's own effect intact.
+extern "C" {
+volatile uint8_t g_sess_flag = 1;
+volatile int32_t g_sess_calls = 0;
+uint8_t g_rng_a[8] = {0xEE, 0xEE, 0xEE, 0xEE, 0xEE, 0xEE, 0xEE, 0xEE};
+uint8_t g_rng_b[8] = {0xEE, 0xEE, 0xEE, 0xEE, 0xEE, 0xEE, 0xEE, 0xEE};
+const uint8_t g_seed_src[6] = {0x3b, 0x17, 0x84, 0x89, 0x3c, 0xda};
+}
+
+extern "C" __declspec(naked) void session_entry() {
+    __asm {
+        pushad
+        mov byte ptr g_sess_flag, 0
+        inc dword ptr g_sess_calls
+        popad
+        ret
+    }
+}
 
 // ------------------------------------------------------------------ [snapshot_sites]
 // `site_call` is `call site_target; ret`, a second hooked site. site_target records what it is
@@ -203,6 +227,15 @@ int main(int argc, char** argv) {
     fprintf(f, "[snapshot]\nenabled=1\nsession=harness\nfirst=20\nevery=0\nmax=30\nheap_ticks=5,9,13\n\n");
     fprintf(f, "[snapshot_sites]\n0x%08x=first=2 every=3 max=4 heap=1 wait=1\n0x%08x=first=1 max=1 heap=0 ; nested\n"
             "0x%08x=first=1\n", (uint32_t)&site_call, (uint32_t)&nest_call, (uint32_t)&cov_target);
+    {   // the pin's expected bytes are session_entry's own first 8 (GP4 uses its fixed original bytes)
+        const uint8_t* e = (const uint8_t*)&session_entry;
+        CHECK(e[0] == 0x60 && e[1] == 0xC6 && e[2] == 0x05, "session_entry does not start with pushad; mov byte [abs]");
+        fprintf(f, "\n[determinism]\npin_seed=1\nseed=0x12345678 ; harness\ntest_entry=0x%08x\ntest_state_a=0x%08x\n"
+                "test_state_b=0x%08x\ntest_seed_src=0x%08x\ntest_bad_entry=0x%08x\ntest_expect=",
+                (uint32_t)&session_entry, (uint32_t)g_rng_a, (uint32_t)g_rng_b, (uint32_t)g_seed_src, (uint32_t)&outer_site);
+        for (int i = 0; i < 8; ++i) fprintf(f, "%02x", e[i]);
+        fprintf(f, "\n");
+    }
     fclose(f);
     f = fopen((dir + "\\coverage_funcs.txt").c_str(), "w");
     fprintf(f, "0x%08x\n", (uint32_t)&cov_target);
@@ -226,6 +259,25 @@ int main(int argc, char** argv) {
     CHECK(*(uint8_t*)&step_entry == 0xE9, "telemetry entry tap: step_entry does not start with a jmp");
 
     CHECK(cov_target(5) == 16, "cov_target result changed");
+
+    // [determinism]: session_entry now starts with the pin's jmp; each call re-pins A and B
+    CHECK(*(uint8_t*)&session_entry == 0xE9, "pin_seed: session_entry does not start with a jmp");
+    {
+        static const uint8_t want[6] = {0x78, 0x56, 0x34, 0x12, 0x78 ^ 0x3c, 0x56 ^ 0xda};
+        bool ok = true;
+        for (int i = 0; i < 2; ++i) {
+            memset(g_rng_a, 0x11 * (i + 1), 6);
+            memset(g_rng_b, 0x22 * (i + 1), 6);
+            g_sess_flag = 1;
+            session_entry();
+            ok = ok && memcmp(g_rng_a, want, 6) == 0 && memcmp(g_rng_b, want, 6) == 0 && g_sess_flag == 0;
+        }
+        ok = ok && g_rng_a[6] == 0xEE && g_rng_b[6] == 0xEE && g_sess_calls == 2;
+        CHECK(ok, "pin_seed: A %02x%02x%02x%02x%02x%02x B %02x%02x%02x%02x%02x%02x flag %d calls %d", g_rng_a[0], g_rng_a[1],
+              g_rng_a[2], g_rng_a[3], g_rng_a[4], g_rng_a[5], g_rng_b[0], g_rng_b[1], g_rng_b[2], g_rng_b[3], g_rng_b[4],
+              g_rng_b[5], (int)g_sess_flag, (int)g_sess_calls);
+    }
+    printf("session_entry=%08x rng_a=%08x rng_b=%08x\n", (uint32_t)&session_entry, (uint32_t)g_rng_a, (uint32_t)g_rng_b);
     CHECK(*(uint8_t*)&cov_target != 0xCC, "coverage breakpoint not restored after its hit");
 
     int r = g_stxt_data[1];                 // read -> guard fires, re-armed after one step

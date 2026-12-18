@@ -1,4 +1,4 @@
-// Class_005f0f38: shared type, adopted 2026-12-11 by the desktop (production-1, laptop re-adoption) from the laptop's proposal include/gp4/types/proposed/Class_005f0f38.h.
+// Class_005f0f38: shared type, adopted 2026-12-17 by the desktop (production-5, laptop session 26 re-adoption) by the desktop (phase 3) from the laptop's proposal include/gp4/types/proposed/Class_005f0f38.h.
 // Compiled with MSVC 19.44 (x86); checked against today's accepted code by tools/check_types.py; field status per member as the proposal's evidence recorded it
 // (include/gp4/types/ADOPTED.md adds the desktop's check per field). Changes go through the lead (AGENTS.md rule 5).
 // Function states (accepted, todo, ...): state per progress/ledger.txt (tools/laptop_freshness.py). Extents,
@@ -44,11 +44,11 @@
 
 #pragma pack(push, 1)
 struct Class_005f0f38 {
-    const void* vtable;      // 0x000 confirmed: 0x004c9540 (w) via Class_005f0cc4, 0x004ca2a0 (w) via Class_005f0cdc, 0x004cb980 (w) via Class_005f0db8, 0x004ccdc0 (w) via Class_005f0e18 +1 | vtable 0x005f0f38, or the derived class's
+    const void* vtable;      // 0x000 confirmed: 0x004c9460 (w) via Class_005f0cc4, 0x004c9540 (w) via Class_005f0cc4, 0x004ca2a0 (w) via Class_005f0cdc, 0x004cb8f0 (w) via Class_005f0db8 +14 | vtable 0x005f0f38, or the derived class's
     uint16_t id;             // 0x004 provisional: stored by the root constructor 0x005ac6b0 (accepted, class 0x005f9c48, not tied here) | low word of the constructor's `id`
     uint8_t pad_006[0x2];
     uint32_t value;          // 0x008 provisional: stored by the root constructor 0x005ac6b0 (accepted, class 0x005f9c48, not tied here)
-    const void* vtable_00c;  // 0x00c confirmed: 0x004c9540 (w) via Class_005f0cc4, 0x004ca2a0 (w) via Class_005f0cdc, 0x004cb980 (w) via Class_005f0db8, 0x004ccdc0 (w) via Class_005f0e18 +1 | secondary base: 0x005f0f30, or the derived class's; 0x005a7360 stores 0x005f9a04 first
+    const void* vtable_00c;  // 0x00c confirmed: 0x004c9460 (w) via Class_005f0cc4, 0x004c9540 (w) via Class_005f0cc4, 0x004ca2a0 (w) via Class_005f0cdc, 0x004cb8f0 (w) via Class_005f0db8 +14 | secondary base: 0x005f0f30, or the derived class's; 0x005a7360 stores 0x005f9a04 first
     uint8_t flag_010;        // 0x010 provisional: set to 1 by 0x004d4800 (todo)
     uint8_t pad_011[0x3];
     uint32_t field_014;      // 0x014 provisional: cleared by 0x004d4800 (todo)
@@ -69,7 +69,7 @@ struct Class_005f0f38 {
     uint8_t field_050;       // 0x050 provisional: cleared by 0x004d4800 (todo)
     uint8_t pad_051[0x3];
     void* table_054;         // 0x054 provisional: new(0x10) SlotTable (0x005a7ab0) in 0x004d4800; deleted through its slot +0x2c by 0x004d4990 (both todo) | SlotTable.h
-    uint32_t field_058;      // 0x058 provisional: cleared by 0x004d4800 (todo)
+    void* link_058;          // 0x058 confirmed: 0x004cd0e0 (r) via Class_005f0e18, 0x004cd4d0 (r) via Class_005f0e3c, 0x004d4800 (w) | a pointer: 0x004cd4d0 loads [+0x58]+0x6c, copies +0x58 to +0x68 (Class_005f0e3c::link_068); cleared by 0x004d4800 (todo)
     void* voices_05c;        // 0x05c provisional: new(0x10) VoiceSlotTable (0x005ac700) in 0x004d4800; its entries and itself deleted by 0x004d4990 (both todo) | VoiceSlotTable.h
     uint32_t* array_060;     // 0x060 provisional: new(n * 4), zeroed, in 0x004d4800; freed by 0x004d4990 (both todo)
     uint8_t count_064;       // 0x064 provisional: a byte argument of 0x004d4800 (todo)
@@ -100,7 +100,7 @@ static_assert(offsetof(Class_005f0f38, field_042) == 0x42, "Class_005f0f38::fiel
 static_assert(offsetof(Class_005f0f38, words_044) == 0x44, "Class_005f0f38::words_044");
 static_assert(offsetof(Class_005f0f38, field_050) == 0x50, "Class_005f0f38::field_050");
 static_assert(offsetof(Class_005f0f38, table_054) == 0x54, "Class_005f0f38::table_054");
-static_assert(offsetof(Class_005f0f38, field_058) == 0x58, "Class_005f0f38::field_058");
+static_assert(offsetof(Class_005f0f38, link_058) == 0x58, "Class_005f0f38::link_058");
 static_assert(offsetof(Class_005f0f38, voices_05c) == 0x5c, "Class_005f0f38::voices_05c");
 static_assert(offsetof(Class_005f0f38, array_060) == 0x60, "Class_005f0f38::array_060");
 static_assert(offsetof(Class_005f0f38, count_064) == 0x64, "Class_005f0f38::count_064");

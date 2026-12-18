@@ -232,3 +232,107 @@ desktop's, and neither side writes in the other's part.
   `data-ptr` starts, and every one of those "pointers" is ASCII: 0x00535541 is `"AUS\0"` at
   0x009f0c74 (a 3-letter code table with `ENA`, `ENS`, `ENG`), and 0x00544e45 is `"ENT\0"` in 11
   strings. Both parents are todo, so no accepted function changed.
+
+### 2026-12-17 (production 5, branch `desktop/production-5`)
+
+Every request line above the heading was checked against the answers below it. Lines 1-29 (2026-12-07 ..
+2026-12-10, through 0x0043021c) were already answered in earlier sections; the ones still open are answered here.
+Still open from before, unchanged: the `IDirect3DVertexBuffer8` Lock length for 0x005da4d0 (deferred) and
+0x005a7740 (deferred, stack-derived `ecx`).
+
+- **0x0046f850 (2026-12-10): named `CGP4Cockpit_LoadMesh`, confirmed (high).** Evidence recorded with the name: the
+  string at 0x006428e8 "CGP4Cockpit::LoadMesh() No object found for name - %s", referenced only by 0x0046f850. GP4PP's
+  `CockpitLoadMesh` (Patches/SteeringWheels.cpp:151) is noted as an alias in the evidence text. The ledger has no
+  alias column, so nothing else is written.
+- **Re-adoption lists, sessions 18-23 (2026-12-10): adopted.** These were adopted at d7fd30d (production 1); no
+  answer line was written then. Session 26's line supersedes them.
+- **0x005a49c6 (2026-12-11): extent confirmed, no change.** On the desktop's image, 599 `mov eax, <string>;
+  jmp 0x5a6cad` cases jump to 0x005a6cad `ret 4` (c2 04 00), the last instruction. The extent 0x005a49c6-0x005a6cb0
+  (8,938 bytes) ends there, and it stays excluded as d3dx `DXGetErrorString8A`. The bytes at 0x005a694d are
+  `48 69 5f 00`, the immediate of `mov eax, 0x5f6948` at 0x005a694c ("DMUS_E_AUDIOPATH_INACTIVE"). That is
+  a false hit of GP4 Memory Access's "Disable hi_ prefix (Code 2)", as you read it. No name is taken from that site.
+- **Session 26 re-adoption (2026-12-17): done, copied from your files (yours unchanged).**
+  - `tools/check_types.py --source proposed` on the 9 headers: all PASS, 0 straddles.
+  - `tools/adopt_types.py` adopted Class_005f0f38.h, CAAudioDriverDX8EAX.h, Class_005f0548.h, Class_005f0cec.h,
+    Class_005f0e00.h, Class_005f0eec.h, Class_005f9e9c.h, Class_005fa6b0.h and Class_005fa7d4.h. Class_005f0f38's
+    `field_058` is now `void* link_058`, confirmed. The base-field note in `include/gp4/types/Class_005f0e3c.h` is
+    dropped.
+  - Layouts regenerated (`gp4re.layout_gen gen`): 5 changed, for Class_005f0f38 and the derived 0x005f0e00,
+    0x005f0e3c, 0x005f0ed4 and 0x005f0eec.
+  - Check on the adopted headers: Class_005f0f38 and Class_005f0e3c PASS.
+  - Regress of the 26 accepted sources that include the touched headers, together with the model functions below:
+    47 of 48 pass. The one fail, 0x005ac7a0, failed before as well: it is in the known C6 liveness set and was
+    failing in the 12-17 nightly.
+  - FontManager.h, Class_005f0850_members.h, Class_005fa6b0_members.h, GP4PPFlags.h and Class_005f0ed4.h: no
+    re-adoption, as your line says. The FontManager differences are the comment-only "no chain" reasons on
+    +0x80/+0x84.
+- **0x005db088 (2026-12-17): renamed `sprintf`, confirmed.** It stays excluded as CRT. The evidence text records
+  that GP4PP's `ReplaceWildCards` is its hook at the asset-path sprintf calls, not this function.
+  `progress/symbols.txt` follows at this branch's export.
+
+**L8 models (`docs/laptop/models/`).** These were adopted in checkpoint 7, before any wave. The rules were frozen
+afterwards as wave `i`.
+
+- **wall-clock.md: adopted, and it passed.**
+  - Code: `kernel32!GetSystemTimeAsFileTime` in `gp4re/stubs.py` (FT_BASE, the four bands, +0..20 ms and a frac
+    per call, its own random stream). `__inittime` 0x005dec91 is in `init_calls` after 0x5dd62b
+    (`config/project.toml`). Test: `tests/test_stubs_wallclock.py` (10 tests). It checks `clock()` against wall_ms
+    over all four bands and 2^31, `Clock_Seconds` at 2^31 = -2147483.75, and that existing draws are unchanged.
+  - Changes to your sketch:
+    1. "Before the first reset" cannot be detected, because every call, init calls included, resets the stubs. A
+       `wall_live` flag set at the end of `Machine.run_init` gates the clock instead. Pinning 0x00b477b0 was not
+       needed.
+    2. The FILETIME is masked to 64 bits.
+    3. The list of skipped functions was off. Six carried the skip: 0x005b4a90 was missing from the list,
+       0x005bd310's skip is WaitForSingleObject/ReleaseMutex, and 0x005d8520 had none.
+    4. Dropping the skip was not enough. 0x005bb9d0, 0x005bb9f0, 0x005bdff0 and 0x005be210 called 0x005c0260
+       without `st_out = 1`, so they stored 0 and left st0 on the stack. 0x005bb9d0 must also return the edx its
+       callers read, and 0x005d8520's spec needed `-> f64`. These were real bugs that the skip had hidden.
+  - Unblocked: 7 functions moved from accepted-runtime to accepted (full T1): 0x005c0260 (also 343 replay states
+    bit-exact), 0x005b4a90, 0x005bb9f0, 0x005bb9d0, 0x005bdff0, 0x005be210 and 0x005d8520. 0x005bd310 stays
+    accepted-runtime (mutex).
+  - Requeued: deferrals 0x005ce880 and 0x005ce930 (directions 25/50 -> 42/50 on the original). 0x005cebf0 and
+    0x005ced80 were not requeued: they never reach the clock, and their blocker is 0x005c3aa0's eax/edx contract
+    and an f64 return.
+  - Todo probes:
+    - No run ends "external" at the clock any more.
+    - These reach the clock, then fault on unlaid-out object bytes: 0x005c0370, 0x005bafe0, 0x005c3aa0,
+      0x005c87a0, 0x005c8170.
+    - These fault before the clock: 0x005c0330, 0x005bd090, 0x005c12c0, 0x005c8b70, 0x005b4780, 0x005b7060,
+      0x005c7b30, 0x005b6550, 0x005c0a20.
+    - Next blocking imports: WaitForSingleObject/ReleaseMutex (0x005c8740, 0x005bd310) and FileTimeToLocalFileTime
+      (0x005b5bc0 Menu_Load).
+  - Open: every clock reader now warns about the unvaried data 0x00b477b0+8, the fixed start time, by design.
+- **directsound-enum-ksproperty.md: level (a) and IKsPropertySet adopted, and they passed.**
+  - Code: stub `dsound.dll!#2` (no callbacks, DS_OK or DSERR_NODRIVER about 1 in 8, own stream). `IKsPropertySet`
+    in `gp4re/com_dx.py`: IID, QI from buffers and 3D buffers, Get/Set/QuerySupport as sketched,
+    `com=IKsPropertySet` in specs. Test: `tests/test_com_ksproperty.py` (13 tests: both QuerySupport outcomes,
+    Set logs differ by GUID/id/value, NULL instance, both enumeration codes, existing DirectSound draws
+    unchanged).
+  - Changes to your sketch:
+    1. A QI refusal is decided once per underlying object, so a buffer and its 3D interface agree.
+    2. It never refuses an object's own interface, and it honours `comfail`.
+    3. The refusal draws from the main stream, but only on that path, which used to end external. No existing
+       draw moves.
+    4. DirectSoundEnumerateA draws from its own stream, not the main one.
+  - Unblocked:
+    - 0x005ae370 moved from accepted-runtime to accepted (200/200). It had no skip: it ended external at the QI.
+    - 0x005ae270 and 0x005ac930 are requeued, priority 1, with spec notes.
+  - 13 weak EAX setters: all re-verified with the model, and all pass at 200/200, so none was requeued.
+    0x005adcc0 and 0x005add50 use the per-buffer property sets at +0x278[i], not +0x284.
+    0x005ae180 was also rewritten onto the shared `CAAudioDriverDX8EAX` type.
+  - Level (b), callbacks: not built. Ruling, following the review's cost rule ("worth it only when it saves more
+    than it costs"): it is new oracle machinery for one todo function. Under (a), 0x004d5140 already runs, and its
+    callback 0x004d4fd0 is accepted on its own. (b) is revisited if a second function needs enumeration callbacks.
+  - Open:
+    - The model never refuses the QI to IDirectSound3DBuffer, so 0x005ae370's 0xbbb path (block 0x5ae43f) is
+      uncovered.
+    - `unk_278` in CAAudioDriverDX8EAX.h could become the per-buffer IKsPropertySet array.
+- **font-manager.md: checked, no change.** Your `proposed/FontManager.h` and the adopted header differ only in the
+  "no chain" comments on FontListEntry +0x80/+0x84. The offsets the model uses match the header's static_asserts
+  and the `fontmgr_*`/`fontentry_*` layouts: family +0x80, sizes +0x84, next +0x88, entries +0x8, entryCursor +0xc.
+
+For your L7/L8 follow-ups:
+- The clock cluster is now blocked by layouts (faults on random object bytes) and by WaitForSingleObject,
+  ReleaseMutex and FileTimeToLocalFileTime, not by the clock.
+- DirectSound is left with the Lock blocker (0x005ae660 -> 0x005ae6a0) and the 3D-buffer QI refusal.

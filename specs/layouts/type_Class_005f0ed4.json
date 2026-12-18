@@ -98,7 +98,9 @@
   },
   {
    "off": 88,
-   "type": "u32"
+   "type": "ptr",
+   "size": 256,
+   "fill": "bytes"
   },
   {
    "off": 92,

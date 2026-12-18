@@ -124,6 +124,13 @@ def main() -> int:
         check(f"threads {label} " in log, f"thread list at {label}")
     check("watch bogus: unknown type 'q99', skipped" in log, "unknown watch type rejected")
     check("detach ticks=1000" in log, "detach line after 1000 rows")
+    se, ra, rb, os_ = (int(addrs.get(k, "0"), 16) for k in ("session_entry", "rng_a", "rng_b", "outer_site"))
+    check(f"determinism: pin_seed on at {se:08x} -> stub" in log and "trampoline to the original" in log and
+          f"rng A {ra:08x} B {rb:08x} <- 78 56 34 12 44 8c (seed=0x12345678)" in log, "pin_seed installed (log line)")
+    check(re.search(rf"^determinism: pin_seed refused at {os_:08x}: bytes at {os_:08x} are e8 ", log, re.M) is not None,
+          "pin_seed refuses an entry whose bytes are not the expected original ones")
+    check(f"determinism: seed pinned #2 at {se:08x}" in log and f"determinism: pinned 2 time(s) at {se:08x}" in log,
+          "pin_seed applied on each of the 2 calls")
 
     vm = (RUN / "gp4hook_vm.log").read_text(errors="replace") if (RUN / "gp4hook_vm.log").exists() else ""
     check("--- end vmmap attach" in vm and "--- end vmmap tick1000" in vm, "vmmap at attach and tick 1000")

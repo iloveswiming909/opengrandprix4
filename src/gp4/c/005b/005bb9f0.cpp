@@ -19,6 +19,7 @@ uint8_t __fastcall FUN_005bb9f0(Unknown_005bb9f0* self, void* /*edx*/) {
     using namespace gp4::x87;
     gp4::Regs c = {};
     c.ecx = (uint32_t)self;
+    c.st_out = 1;                       // 0x005c0260 returns the time on the x87 stack
     gp4::call_regs(0x005c0260, c);
     const Ext now = out_st(c, 0);
     const Ext elapsed = now - ext_f32(self->Value04);
@@ -26,4 +27,4 @@ uint8_t __fastcall FUN_005bb9f0(Unknown_005bb9f0* self, void* /*edx*/) {
     self->Value04 = narrow_f32(now);
     return self->Value08 >= self->Value0c;
 }
-GP4_IMPL(0x005bb9f0, FUN_005bb9f0, "thiscall(ptr[0x100]:{4:f32, 8:f32, 0xc:f32}) -> u8; emu=skip:win32 GetSystemTimeAsFileTime")
+GP4_IMPL(0x005bb9f0, FUN_005bb9f0, "thiscall(ptr[0x100]:{4:f32[0..100], 8:f32[0..2], 0xc:f32[0..2]}) -> u8")

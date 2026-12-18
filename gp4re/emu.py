@@ -291,6 +291,7 @@ class Machine:
         self.pristine = {a: bytes(self.uc.mem_read(a, n)) for a, n in self.regions}
         self.dirty.clear()
         self.fault, self.external = None, []
+        self.stubs.wall_live = True   # the wall clock runs per case from here (init calls saw FT_BASE)
         return problems
 
     # ------------------------------------------------------------ setup

@@ -8,8 +8,9 @@ is only visible in the ini: `set GP4RE_HOOKS=0` typed in PowerShell sets no envi
 catches that from the ini. Exit 0 = READY, 1 = NOT READY (a FAIL line says what to run).
 
 verify reads gp4hook.log and telemetry.csv after a run: hooks installed, telemetry tap and watches
-live, dsound stubbed, faults, rows per sim step (a step counter that goes back means the sim was
-rewound or the session restarted: the log cannot be diffed step by step).
+live, dsound stubbed, the [determinism] seed pin (installed at Session_Start and run), faults, rows
+per sim step (a step counter that goes back means the sim was rewound or the session restarted: the
+log cannot be diffed step by step).
 
 Steps (numbers as in docs/STATE.md "At the PC"):
   smoke   (2)  no-sound smoke race       hooks any, sound off
@@ -29,6 +30,8 @@ from pathlib import Path
 STEPS = {"2": "smoke", "3": "m3-off", "4": "m3-on", "5": "capture", "6": "d3d"}
 NAMES = ("smoke", "m3-off", "m3-on", "capture", "d3d")
 TELEMETRY_ENTRY = 0x004362CD
+PIN_ENTRY = 0x004084E4            # Session_Start: the hook's [determinism] pin_seed stub
+PIN_MARK = b"determinism: pin_seed on at"   # a log format string only a dll with the pin contains
 M3_MARK = "; M3 (tools/m3_telemetry.py watch)"
 
 
@@ -69,6 +72,21 @@ def as_int(v: str | None, default: int = 0) -> int:
         return int(v, 0) if v not in (None, "") else default
     except ValueError:
         return default
+
+
+def pin_state(sec: dict[str, list[str]]) -> tuple[str | None, str]:
+    """[determinism]: ('1' | '0' | None when there is no live pin_seed key, the seed text)."""
+    d = keys(sec.get("determinism", []))
+    return d.get("pin_seed"), (d.get("seed") or "game")
+
+
+def seed_ok(seed: str) -> bool:
+    if seed.lower() == "game":
+        return True
+    try:
+        return 0 <= int(seed, 0) <= 0xFFFFFFFF
+    except ValueError:
+        return False
 
 
 def hook_states(lines: list[str]) -> tuple[int, int, int]:
@@ -237,8 +255,29 @@ def preflight(step: str, rt: Path, build_dll: Path | None = None, db: Path | Non
             r.ok(f"d3dlog: on, frames={d3.get('frames')}")
     elif d3_on:
         r.fail("[d3dlog] enabled=1: set enabled=0 (only the D3D pilot logs calls)")
+    # [determinism] pin_seed (M3): the race-sim generators pinned at every Session_Start
+    pin, seed = pin_state(sec)
+    pinned = pin is not None and as_int(pin) == 1
+    if pin is not None and pin not in ("0", "1"):
+        r.fail(f"[determinism] pin_seed={pin!r}: 0 or 1 (--pin-seed / --free-seed)")
+    elif pinned and not seed_ok(seed):
+        r.fail(f"[determinism] seed={seed!r}: game or a 32-bit number")
+    elif pinned and dll_p.exists() and PIN_MARK not in dll_p.read_bytes():
+        r.fail("seed: pin_seed=1 but the installed dinput8.dll predates the pin (no [determinism] code): "
+               "python -m gp4re runtime install --hooks " + ("on" if step == "m3-on" else "off"))
+    elif pinned:
+        r.ok(f"seed: pinned at Session_Start 0x{PIN_ENTRY:08x}, seed={seed} (rng A 0x66d8be, B 0x62d1b2)")
+    elif step.startswith("m3"):
+        if pin is None:
+            r.fail("seed: not pinned ([determinism] pin_seed absent): add --pin-seed to this preflight and to the "
+                   "launch (--free-seed only to repeat an unpinned run on purpose)")
+        else:
+            r.warn("seed: free ([determinism] pin_seed=0): the 17 Dec unpinned runs diverged on ccSpeed from step 1")
+    elif pin is not None:
+        r.ok("seed: free ([determinism] pin_seed=0)")
+    seed_mode = f"seed PINNED ({seed})" if pinned else "seed free"
     snd = "sound off" if sound_off else "SOUND ON"
-    mode = (f"{step}: hooks {hooks_mode} ({on}/{listed}), {snd}, telemetry {tap} {len(w)} watches"
+    mode = (f"{step}: hooks {hooks_mode} ({on}/{listed}), {snd}, {seed_mode}, telemetry {tap} {len(w)} watches"
             f"{' (M3 set)' if m3_watch else ''}, snapshots {'ON' if snap_on else 'off'}, d3dlog {'ON' if d3_on else 'off'}")
     return r, mode
 
@@ -272,6 +311,36 @@ def telemetry_rows(path: Path) -> dict:
     return out
 
 
+def pin_seed_check(r: Report, step: str, text: str, rt: Path) -> None:
+    """gp4hook.log's [determinism] lines: the pin installed at Session_Start and run at least once."""
+    refused = re.findall(r"^determinism: pin_seed refused at ([0-9a-f]+): (.*)$", text, re.M)
+    inst = re.search(r"^determinism: pin_seed on at ([0-9a-f]+) -> stub, calls [0-9a-f]+ \(([^)]*)\).*?"
+                     r"<- ((?:[0-9a-f]{2} ?){6}) \(seed=([^)]*)\)", text, re.M)
+    applied = re.findall(r"^determinism: seed pinned #(\d+) at ([0-9a-f]+)", text, re.M)
+    if refused:
+        a, why = refused[0]
+        r.fail(f"seed pin refused at {a}: {why} (the game ran unpinned)")
+        return
+    if inst:
+        where = int(inst.group(1), 16)
+        if where != PIN_ENTRY:
+            r.fail(f"seed pin at {inst.group(1)}, expected Session_Start {PIN_ENTRY:08x}")
+        elif not applied:
+            r.fail(f"seed pin installed at {inst.group(1)} ({inst.group(2)}) but never ran: no session started")
+        else:
+            r.ok(f"seed pinned {len(applied)}x at Session_Start {inst.group(1)} ({inst.group(2)}), "
+                 f"bytes {inst.group(3).strip()} (seed={inst.group(4)})")
+        return
+    if step.startswith("m3"):
+        ini = rt / "gp4hook.ini"
+        pin = pin_state(sections(ini.read_text(encoding="utf-8", errors="replace")))[0] if ini.exists() else None
+        if pin == "0":
+            r.warn("seed not pinned ([determinism] pin_seed=0): ccSpeed differs between runs from step 1")
+        else:
+            r.fail("no 'determinism: pin_seed on' line: the seed was not pinned (preflight/launch --pin-seed, and a "
+                   "dinput8.dll built after the pin was added: runtime install)")
+
+
 def verify(step: str, rt: Path) -> tuple[Report, str]:
     """After a run: what gp4hook.log and telemetry.csv say the game actually did."""
     step = step_name(step)
@@ -301,6 +370,7 @@ def verify(step: str, rt: Path) -> tuple[Report, str]:
         r.ok(f"telemetry tap {t.group(1)}, {t.group(2)} watches")
     elif step.startswith("m3"):
         r.fail("telemetry tap not installed")
+    pin_seed_check(r, step, text, rt)
     d = re.search(r"^detach ticks=(\d+) marks=(\d+) faults=(\d+)", text, re.M)
     if not d:
         r.fail("no 'detach' line: the game did not exit cleanly (crash or kill?)")

@@ -23,8 +23,6 @@
 // after its early returns (`mov [esi+0x6c], eax` at 0x4cd4e9, `[esi+0x78]` at 0x4cd517, `[esi+0x74]` at 0x4cd53f;
 // +0x6c read back at 0x4cd50c and 0x4cd534), records_070 at 0x4cd500, and ids_080 through a moving pointer
 // (`lea ebx, [esi+0x80]` and `[esi+0xd0]`, `mov [ebx], ebp; add ebx, 4` per id); the linear scan of tools/check_types.py sees none of these.
-// Base field read differently here: 0x004cd4d0 loads Class_005f0f38::field_058 (+0x58, uint32_t, "cleared by the
-// base constructor") as a pointer and dereferences +0x6c of it. Same width; the base header is unchanged.
 //
 // Size 0x114: `push 0x114` (HeapAlloc) before `call 0x004cd220` in its creator; the farthest field is the dword
 // +0x110 (0x004cd4d0, 0x004cd360).
