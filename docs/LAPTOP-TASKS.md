@@ -133,7 +133,7 @@ scripts cannot settle.
 
 | Task | State | Latest note |
 |---|---|---|
-| L10 | in progress: the 0x005f9e28 family done — `Class_005f9e28.h` (0x34; the file-loaded table the 0x005f9eb8 audio ctor news into its +0x10; ctor/dtor accepted, 19-slot island 0x005ae9c0..0x005b05eb; +0x30 is a transient file-layer stream) and `CAAudioDriverDX8EAX.unk_010` became `object_010: Class_005f9e28*`. Session 33's "next" 0x005f9a04 is now fully accepted — skipped per the todo ordering. Coverage 88/195, 20 game vtables left; of the still-uncovered game families only 0x005f9e74 has open methods (1 todo) — the rest are fully accepted and can wait. `laptop_class_status.py` re-derived `Class_005f04b8.h` (one confirmed->provisional downgrade, `lightEnabled_534`, per the tie rule) | `docs/laptop/SESSION-2026-12-19-5.md` |
+| L10 | the sample-bank cluster done — `SampleBank.h` (0x10, name medium on the file's own "Sample Bank" title), `Class_005f9e74.h` (0x8, the HIAS/"samb" codec — a stack local of GPAudio slot 1) and `Class_005f9c08.h` (0xb0, the `voice_005aaf70` voice; secondary 0x005f9c00 covered). Session 16's 0x005f9c08 deferral lifted (ctor 0x005aa160 accepted). Coverage 91/195, 17 game vtables left — **every family with open methods now has a header**; what remains uncovered is fully accepted (type completeness only) | `docs/laptop/SESSION-2026-12-19-6.md` |
 | L11 | pending | - |
 | L12 | in progress: first task — lane B name review (`docs/naming/laneb-*.tsv` -> `docs/names/laneb-review.tsv`), then new `FUN_` accepts -> `docs/names/proposed-wave.tsv` | `docs/laptop/SESSION-2026-12-19-4.md` |
 
