@@ -1,0 +1,89 @@
+# Session 2026-12-19, desktop, production 7
+
+Branch `desktop/production-7` from `origin/main` (e6143ff: PRs #90-#98). Lead on Opus.
+
+## 1. Checkpoint 9 (merge)
+
+- `state/INGAME` created before the switch (16:2x local); Devin's pool was running the 49-256 pilot
+  (dv044-dv049). Waited until no `dv` claim was open (10 s idle), then switched.
+- The main checkout's uncommitted `tools/hooks/guard.py` edit (Devin lane A's `lane_a_call`, left out of ckpt 8)
+  is superseded: #93/#98 landed it on main. Backup of the old diff: `build/guard-local-edit-2026-12-19.patch`.
+- Lane B accepts sitting untracked in the main checkout (dv041 0x00524568, dv043 0x004ae2c0, pilot dv044-dv049
+  accepts) are committed with this checkpoint.
+- Zero-byte `nul` in the main checkout deleted (lane B cleanup request).
+- #97 changes `gp4re/liveness.py` and `gp4re/stubs.py`: every fingerprint moves, so the full regress is left to
+  tonight's nightly again.
+
+## 2. Regress triage (126 -> 179)
+
+Baseline: the 12-17 nightly (`build/nightly/20261217/regress.jsonl`) has 121 `fail` rows (the "C6 set"; I could not
+reproduce the 126 quoted in the plan from any nightly file: 12-17 121, 12-18 129, 12-19 172). Current: 179 `fail` verdicts in
+`regress_fp` (12-19 nightly, `--changed`, plus lead tries after it). All 121 old fails still fail; none was fixed.
+The 58 new ones:
+
+| Class | n | Functions |
+|---|---|---|
+| D2 zero-coverage rule (160b0d8, ckpt 8 merge): `pass-pending-runtime` with 0 target blocks hit, all invalid cases external, is now `fail` | 45 | 0x0046b360, 0x00471a80, 0x00471ac0, 0x004d1310, 0x004d4790, 0x004d47b0, 0x00504bd0, 0x00504c00, 0x005111fc, 0x00512bee, 0x00513a58, 0x00513aa0, 0x00513bfb, 0x00513c05, 0x00513c79, 0x0052cbb3, 0x0052d6d0, 0x0052dd8e, 0x0053205f, 0x00532892, 0x005328eb, 0x005368c3, 0x0053d350, 0x005460b3, 0x005460bf, 0x00549d12, 0x0054e233, 0x0054faff, 0x0054fb87, 0x0054fbfb, 0x0054fca4, 0x0054ff2b, 0x0054ff55, 0x005a7a80, 0x005ac540, 0x005ac570, 0x005ac5b0, 0x005ac620, 0x005ac650, 0x005ac690, 0x005c2910, 0x005c7890, 0x005cbe30, 0x005d4400, 0x005d4460 |
+| D2 modelled-import rule (same commit): external `ReadFile` cases (unmapped result pointer / huge counts) now count as the model's failure, so pending-runtime -> fail; 2-49 blocks hit | 5 | 0x00532b6a, 0x00532b91, 0x00532bb8, 0x005364c5, 0x00535d14 |
+| Old timeout: 300 s wall on generated inputs (also 12-10, 12-12, 12-18; passes on other nights) | 1 | 0x005b4480 |
+| Not accepted (todo/deferred): the verdict is a stale try fingerprint, not a regress of accepted code | 7 | 0x00442cf5, 0x004cabf0, 0x0053fdcc, 0x005466af, 0x005a7a10, 0x005b4c60, 0x005be2f0 |
+
+**Rule (lead, ckpt 9): a regress `fail` is a real break, and is requeued, only when a gate reports a mismatch
+(emu outputs or memory differ, or lint/build/shape fail) on a function that passed before. Inconclusive verdicts
+(zero coverage, invalid cases at a modelled import, wall-clock timeouts) are not breaks: the ledger state stays and
+the function goes on the weekly review list.** Real breaks found: 0. Nothing requeued, no ledger state changed.
+The 50 D2 functions are accepted-runtime (one, 0x0053205f, accepted) whose pending verdict attested to nothing;
+they need specs that reach the body (Devin item below), not new reconstructions.
+
+## 3. Waivers
+
+Owner ruling 2026-12-19: dead-code waivers are allowed (`dead` kind, lead-only after reading the disassembly,
+proof with instruction addresses in the reason, same 1-in-20 audit as fault waivers). The gate has no kind column
+yet, so the rows use the existing columns with the reason starting `dead:` and `faulting_address` holding the
+instruction the proof rests on (header of `specs/coverage_waivers.tsv` updated). The kind column is on Devin's list.
+
+WAIVER_RESULTS
+
+## 4. Lane B "For the lead" (`docs/devin/SESSION-2026-12-18-laneb.md`)
+
+- Fault waiver 0x004c6550 (rule of 2026-12-11): see section 3.
+- Laptop sessions 29-31 adopted (`check_types` PASS on all 12 class headers, then `adopt_types.py`):
+  Class_005f0cc4, _0cdc, _0db8, _0e18, _0e54, _0e6c, _0f20, _0f38 (session 29), CReflectedScene, Class_005f0b44
+  (30), Class_005f04b8, Class_005f0504 (31). The two member headers (`Class_005f04b8_members.h`,
+  `Class_005f0f38_members.h`) copied with the adopted banner and guard; all 12 compile together (MSVC 19.44).
+  `layout_gen gen` aborts on `D3DVIEWPORT8` members (Class_005f04b8 +0x1c, CReflectedScene +0x18/+0x3c): it only
+  knows adopted structs. Layouts generated with a lead wrapper that also feeds it `include/gp4/d3d8.h`'s structs;
+  the viewport members come out with no fields (generic byte fill: no wrong offsets). 14 `type_*.json` written.
+- 10 provisional names applied through `name_batch` (`docs/naming/laneb-2026-12-18.tsv`); two are on deferred
+  functions (0x0044cc80, 0x004aaae0): provisional only.
+- `nul` deleted.
+
+## 5. Phase 6 batch
+
+PHASE6_RESULTS
+
+## Next checkpoint (for Devin lane A)
+
+Items 1-16 of `docs/SESSION-2026-12-18-desktop-p6.md` stay open unless #97 closed them. Added at ckpt 9:
+
+17. Coverage waiver `kind` column (`fault` | `dead`) in `specs/coverage_waivers.tsv`, checked by the gate and the
+    lint (dead rows need a proof reason; owner ruling 2026-12-19). Migrate the rows whose reason starts `dead:`.
+18. `layout_gen`: know the D3D8 structs of `include/gp4/d3d8.h` (`D3DVIEWPORT8` and friends), including
+    multi-declarator lines (`uint32_t X, Y, Width, Height;`), so `layout_gen gen` runs without the lead wrapper.
+19. `specs/layouts` json for the renderer state-queue object `Class_005f04b8` at `0x00a4dc28` (adopted this
+    checkpoint) for 0x0044cc80, 0x0044d290, 0x0044d310; and 0x004ae2c0's vertex-buffer/cache correlation.
+20. Harness: regs specs with more than 6 stack arguments, so a candidate can write caller-owned entry-esp argument
+    slots (0x004aaae0, 52 args: entry+4, +0xcc, +0xd0).
+21. Lane B strengthen requests: the shared 16 unvaried bytes at `0x009ee120+4`, `0x00b47c20+4`, `0x00b47c40+8`
+    (0x004bc8c0, 0x004eb480, 0x004e8b50, 0x004fab60); 0x004545e0 slot table `Buffer04` null branch
+    `0x454730:taken`; 0x004d9350 globals `0x006033fc`, `0x006039d4`, `0x00679be4`; 0x00494690 camera/matrix and
+    table state; 0x00524568 safe `0x00525752` idiv domain plus ~823 bytes of callee-read save/mode state;
+    0x004ae2c0 vertex-buffer/cache correlation.
+22. ReadFile model: a failing-call mode (return 0) so 0x00535d14's `0x535fe1` (and the 4 other ReadFile D2 fails
+    of section 2) can be covered; and specs for the 50 D2 functions of section 2 that reach their bodies.
+
+## For Devin
+
+- Retry 0x00446620 (big): #97's library-call liveness fix removes the ecx/edx blocker; the remaining one is
+  `caller-owned stack memory differs` (6-arg call sites, 5 used: arg-slot reuse). Start from
+  `build/scratch/00446620/v1.cpp`.
