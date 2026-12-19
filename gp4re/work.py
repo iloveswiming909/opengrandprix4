@@ -463,9 +463,19 @@ def packet(con, addr: int, full_asm: bool = False, seen: set | None = None) -> s
         L.append("   byte-identical twins (modulo addresses): " + ", ".join(tw))
     if l["why"]:
         L.append(f"   previous deferral: {l['why']}" + (f" | needs: {l['needs']}" if l["needs"] else ""))
-    for a in con.execute("SELECT * FROM attempts WHERE addr=? ORDER BY id DESC LIMIT 3", (addr,)):
+    prior = list(con.execute("SELECT * FROM attempts WHERE addr=? ORDER BY id DESC LIMIT 3", (addr,)))
+    for a in prior:
         s = json.loads(a["summary"] or "{}")
         L.append(f"   attempt by {a['agent']} ({a['file']}): {a['verdict']} {s.get('why', '')[:200]}")
+    slot_evidence = " ".join([l["why"] or "", l["needs"] or ""] +
+                             [(json.loads(a["summary"] or "{}").get("why", "") if (a["summary"] or "").startswith("{") else a["summary"] or "")
+                              for a in prior])
+    if "caller-owned" in slot_evidence or "entry-esp arg" in slot_evidence or "arg slots" in slot_evidence:
+        L.append("   harness note: the regs adapter accepts any number of argN dwords. For wide/many-arg specs "
+                 "declare the GP4_IMPL function void __cdecl Name(gp4::Regs* r) (no argN parameters), copy inputs "
+                 "with GP4_REGS_ARG(n, type) or contiguous structs at GP4_REGS_ARG_SLOT(first), forward them to a "
+                 "noinline body, and in the GP4_IMPL entry frame write caller-owned entry-ESP slots only with "
+                 "GP4_WRITE_REGS_ARG(n, type, value). This keeps MSVC from reusing the compared slots as parameter scratch.")
     ps = con.execute("SELECT * FROM pseudocode WHERE addr=?", (addr,)).fetchone()
     if ps:
         L.append(f"--- {ps['tool']} pseudocode ({ps['signature']})")

@@ -95,6 +95,20 @@ namespace gp4 {
 inline uint32_t current_esp() { return gp4_current_esp(); }
 }  // namespace gp4
 
+// A regs reconstruction's incoming argN is the dword at [ebp+0xc+4*N]: the adapter
+// pushes arg0..argN, then the Regs pointer. That layout is present whether or not
+// the C++ parameter list declares the arguments. For many or wide stack arguments,
+// write the reconstruction as __cdecl(gp4::Regs*) and copy the inputs through these
+// macros before forwarding them to a noinline body; declaring them all lets MSVC
+// reuse the original caller-owned slots as scratch. Use them only in the GP4_IMPL
+// entry frame (a nested frame has different incoming arguments). The build keeps
+// frame pointers (/Oy-).
+extern "C" uint32_t __cdecl gp4_frame_base();
+#define GP4_REGS_ARG_SLOT(n) \
+    (reinterpret_cast<uint32_t*>(gp4_frame_base() + 0xc + 4 * static_cast<uint32_t>(n)))
+#define GP4_REGS_ARG(n, type) (*reinterpret_cast<type*>(GP4_REGS_ARG_SLOT(n)))
+#define GP4_WRITE_REGS_ARG(n, type, value) (GP4_REGS_ARG(n, type) = (value))
+
 // ---------------------------------------------------------------- SEH chain head
 // The MSVC SEH prologue (push -1; push handler; mov eax, fs:[0]; push eax; mov fs:[0], esp)
 // leaves the previous chain head in a register some callers read after the call; the build
