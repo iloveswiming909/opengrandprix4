@@ -145,6 +145,10 @@ HEADERS = {
     # the stack helper its draw method 0x004b13b0 builds
     "CReflectedScene.h": ("CReflectedScene", ["V0x005f0b48"]),
     "Class_005f0b44.h": ("Class_005f0b44", ["V0x005f0b44"]),
+    # the 0x005f04b8/0x005f0504 pair (session 31): the device-state manager in the global 0x00a4dc28 and
+    # its +0x4 handle/file manager
+    "Class_005f04b8.h": ("Class_005f04b8", ["V0x005f04b8"]),
+    "Class_005f0504.h": ("Class_005f0504", ["V0x005f0504"]),
 }
 # Base headers that take derived evidence (owner answer 2026-12-10 (3)): base size and its own evidence,
 # read from GP4.exe (the constructor's or destructor's farthest store). A derived use at or past the
