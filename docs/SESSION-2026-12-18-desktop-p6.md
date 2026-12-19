@@ -122,3 +122,79 @@ the merged main checkout, so `.devin/agents/` loads, D10).
 
 The merge touches `gp4re/` and `config/`, so `regress --changed` would re-check everything (about 4.5 h):
 left to tonight's nightly. Here only the re-verify set above (10 functions): 9 accepted, 1 inconclusive.
+
+## 5. Wave j (frozen 2026-12-18 08:00; Sonnet `--max-size 256`, one Opus retry, at most 6 in flight)
+
+39 workers (j01-j39; 24 Sonnet with summaries, 11 Opus retries, the rest stopped by the 5-hour usage limit
+on 18 Dec ~10:25 and resumed or read from the ledger on 19 Dec). Ledger: 126 distinct functions accepted
+by `j*` (5 of them accepted-runtime), 14 still deferred. Opus retries: 10 of 12 accepted (0x00504c60,
+0x00451220, 0x005b1bc0, 0x0045bcc0, 0x004acb10, 0x004513b0, 0x00472030, 0x005b4500, 0x004a1d70; deferred
+0x005bcc50 (dead directions), 0x004a92c0). Freeze check at the close: one change, `tools/hooks/guard.py`
+(uncommitted edit in the main checkout, not from this session: Devin lane A's worktree rule `lane_a_call`;
+left out of this commit, for its owner to land by PR).
+
+Lead work in the wave: 0x005c2940 and 0x0046b3d0 re-verified without `emu=skip` (accepted-runtime ->
+accepted); 0x005b5a60 without the skip hits the 300 s wall (stays accepted-runtime). Checkpoint: coverage
+waiver 0x00494e60 (blocks 0x494e89, 0x494eb9: `xor ecx,ecx; mov eax,[ecx+0xc]`, always faults), then
+re-run: ACCEPTED. Tips folded (verified by this wave's accepts): `regs.md` leftover-register regs routines
+and "caller-owned stack memory differs" (arg-slot writes via noinline `&param` helpers; CRT free via
+`cdecl_`); `win32.md` the `crt_stream_table_00b476f8` layout replaces the old gfields + `emu=skip`;
+`cpp.md` IAT caching, lea-only tables, `GP4_IAT` typedefs; `specs.md` 4096-element inline limit,
+background probes. Name: 0x005058f0 `D3D_Cleanup3DEnvironment` (own debug strings; set provisional by
+`name_batch`, confirmable). Audit (3): 0x005b1bc0 behaviour proven but thiscall slots declared
+`__fastcall` with a synthetic edx (readability: regs form in the naming pass); 0x00459330 stale comment
+and a redundant `call_regs` chain; 0x0050c05d accepted twice (j20 lease expired during the usage-limit
+stop, j24 re-claimed; both pass, last writer kept).
+
+## Open decision (owner): waivers for provably dead code
+
+The 2026-12-11 rule waives only blocks where the original faults. Four wave j deferrals have target
+blocks that no input reaches, proven from the asm; the candidates otherwise match:
+- 0x005bcc50: 6 `je` taken directions (0x5bcc76/83/90/9d/aa/b7): esi = edi only after edi was tested
+  non-null; v4.cpp 20/20 blocks, no mismatch.
+- 0x0045eda0: block 0x45ee21 (OutputDebugStringA): reached only with esi==0, which returned at 0x45edcb.
+- 0x00471ce0: blocks 0x471d1b..0x471d6c: `[this+4]` is stored 0 just before the test.
+- 0x00475b40: 0x475b56/0x475b6f call `_Xlen` 0x5ec1c0 (throws); 0x475b8b/0x475ba6/0x475baa are reachable
+  only if it returned. v2.cpp.
+Lead recommendation: allow a `dead` waiver kind in `specs/coverage_waivers.tsv` with the proof in the
+reason column, lead-only, same audit as fault waivers.
+
+## Next checkpoint, added by wave j (for Devin lane A)
+
+8. Heap model: a spec/layout form for pointers the emulator heap owns, so `HeapReAlloc`/`HeapFree` of a
+   spec-supplied block is valid: 0x00454550, 0x004544c0, 0x0045e130, 0x004acc30 (node chain at
+   0x00a64f50).
+9. 0x0046b080 stores an esp-derived stack address into a global record (stable stack addresses).
+10. Gate diagnostics: "caller-owned stack memory differs" should print address, original and
+    reconstruction bytes (0x004a92c0 resume from v9.cpp; also check the `IDirect3DTexture8::LockRect`
+    buffer is at least 0x10000 u16).
+11. COM models: `IDirect3DVertexBuffer8::Lock` of 0x60/0x240 bytes plus a probe hang guard (0x005ce020; a
+    probe ran for over 10 minutes); `ID3DXMesh::GetAttributeTable` (vtable +0x48, 20-byte records,
+    0x00466ca0); a fake-file model behind the fopen wrapper 0x46b1a0 (0x004d8020).
+12. GetVersion stub (0x00507a20 re-accepted only as accepted-runtime with `emu=skip:win32 GetVersion`).
+13. 0x005b5a60: bound its list/loop so it runs at T1 without the skip (300 s wall).
+14. `call_regs_cdecl` into the SEH-framed CRT free 0x5dc114 reports "caller-owned stack memory differs"
+    where `cdecl_` passes (j13, j21): runtime or gate bug.
+15. Strengthen (weak passes, unvaried data): 0x00459670 (0x1cc-byte records), 0x0045a230
+    (0x009f05f8-0x009f0684), 0x0054e757 (0x00b1d3dc/e4), 0x004a9470 (0x0064ad68 records), 0x005b8e10
+    (0x1000-slot table at +0x4c, 8 filled), 0x00509f00, 0x0047dae0 (0x00a532f0), 0x005cd720
+    (0x00b2e5b4), 0x0046b110 (0x009fb2d8), 0x004df340 (0x00a94e50), 0x0050dfd4/0x0050e0b4 (blend table
+    0x00948c00), 0x0050e06d, 0x00503ba0 (id tables 0x0066a6b0..), 0x0050c05d/0x0050c0fb (0x006f6dc4 marks
+    buffer), 0x0045a330 (keyword table 0x0063ef90), 0x004fff80, 0x005b74b0, 0x00472030 (null Data04 only
+    with Length08 0), 0x00451220 (real slot vtable), 0x0053a393, 0x004ea0b0.
+16. Lease length: a usage-limit stop outlived the 2 h lease (double accept of 0x0050c05d).
+
+### Tokens: j
+
+Window 2026-12-18T08:00:00+00:00 to now (UTC). Counted from the transcripts by `tools/token_report.py` (one row per API response). Total = input + output + cache read + cache write. Priced = input-equivalent at API price weights (output x5, cache write x1.25 (5 min) / x2 (1 h), cache read x0.1). Compaction calls are not recorded with usage.
+
+| Line | Workers | Accepts | Defers | Input | Output | Cache read | Cache write | Total | Total/accept | Priced | Priced/accept |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0-256 <synthetic> COUNT 3 | 4 | 0 | 0 | 0.2K | 66.8K | 5,411.9K | 274.6K | 5,753.5K | - | 1,218.6K | - |
+| 0-256 sonnet COUNT 3 | 24 | 91 | 23 | 1.4K | 511.9K | 36,249.9K | 1,659.2K | 38,422.4K | 422.2K | 8,259.9K | 90.8K |
+| retry opus COUNT 1 | 11 | 9 | 2 | 0.3K | 91.7K | 4,736.5K | 475.9K | 5,304.4K | 589.4K | 1,527.1K | 169.7K |
+| **workers** | 39 | 100 | 25 | 1.9K | 670.4K | 46,398.4K | 2,409.7K | 49,480.3K | 494.8K | 11,005.6K | 110.1K |
+| **lead** | - | - | - | 0.3K | 48.6K | 20,281.2K | 337.4K | 20,667.4K | 206.7K | 2,946.2K | 29.5K |
+| **all** | | 100 | | | | | | 70,147.7K | 701.5K | 13,951.9K | 139.5K |
+
+Workers without a JSON summary (counted, 0 accepts): j20, j01, j04, j18, j15, j13, j19.

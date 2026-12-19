@@ -24,10 +24,10 @@ Added when the function calls Win32 (or Bink) imports.
   on a case that never reaches the API FAILS; only cases that stop AT the API are left to the
   in-game check (accepted-runtime). If the original faults or times out on any probe case, the
   try fails: fix the input domain. Never pin inputs just to route every case into the API.
-- CRT fread wrappers (0x005dc5a9-style) need a FILE-like record per handle, e.g.
-  `gfields={0x00b476f8*8/4:ptr[0x60]:{0:ptr[0x40]:bytes, 4:i32{=0,2,8}, 8:ptr[0x40]:bytes,
-  0xc:u32{=0x1,0x9}, 0x10:i32{=0,1,2}, 0x18:i32{=0x1000}, 0x20:nptr[0x20]:bytes}};
-  emu=skip:win32 EnterCriticalSection+LeaveCriticalSection`.
+- CRT stream wrappers (fread 0x005dc5a9, fseek 0x005dcb47, fclose paths) over the FILE* table
+  0x00b476f8: `globals=layout=crt_stream_table_00b476f8` (combine: `fuzz:i32+layout=...`); a FILE*
+  argument or field: `layout=crt_filex`. EnterCriticalSection/LeaveCriticalSection are stubbed:
+  never `emu=skip` them (ckpt 8: 10 functions moved from accepted-runtime to accepted that way).
 - Front-end (R3) callers of the message box 0x53c8c8 reach full T1 without a skip: gfields
   `0x00a562e9:u8{=0}` plus a text table (`layout=script_all_00835846`, or
   `0x00835846*0x400/4:ptr[64]:layout=msgtxt_00536920`) and

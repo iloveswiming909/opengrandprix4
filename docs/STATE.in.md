@@ -1,13 +1,14 @@
-## Now (2026-12-18, branch desktop/production-6)
+## Now (2026-12-19, branch desktop/production-6)
 
-Session note `docs/SESSION-2026-12-18-desktop-p6.md`: checkpoint 8 = merge of #80/#81/#84-#86 (wave i closed),
-the three Devin notes' "For the lead" handled (9/10 re-verified without `emu=skip`, 5 requeued, 17 lane B names
-provisional, 4 worker tips), Devin pilot of 30 (49-256 B) + 4 `--addr` retries listed. Next: wave j (Sonnet
-`--max-size 256`, one Opus retry, at most 6 next to Devin's 4); owner: new Devin lane B session + D0 live check.
+Session note `docs/SESSION-2026-12-18-desktop-p6.md`: checkpoint 8 (merge, Devin notes acted on, PR #87), then
+wave j: 126 functions accepted by Sonnet <=256 B + Opus retries (10/12), 14 deferred (heap model, COM models,
+dead code); waiver 0x00494e60; tips in regs/win32/cpp/specs. Next: wave k on the same rules; Devin works the
+note's "Next checkpoint" items 1-16.
 
 ## Open decisions (owner)
 
 - Deleting anything in `build/captures/`.
+- Coverage waivers for provably dead code (4 deferrals: 0x005bcc50, 0x0045eda0, 0x00471ce0, 0x00475b40; session note p6).
 
 ## For weekly review (lead rulings)
 

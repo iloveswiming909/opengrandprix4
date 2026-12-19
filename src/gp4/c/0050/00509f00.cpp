@@ -1,0 +1,50 @@
+#include <gp4/gp4.h>
+
+#define DAT_00b1c7f0 GP4_GLOBAL(uint32_t, 0x00b1c7f0)
+#define DAT_00b1d3d8 GP4_GLOBAL(uint32_t, 0x00b1d3d8)
+#define DAT_00b1d3dc GP4_GLOBAL(uint32_t, 0x00b1d3dc)
+
+typedef void* (__stdcall* GetProcessHeap_t)(void);
+typedef void* (__stdcall* HeapAlloc_t)(void*, uint32_t, uint32_t);
+typedef void (__stdcall* OutputDebugStringA_t)(const char*);
+
+// Creates the audio data receiver (0x14-byte block) and transfer objects (0x17d8 bytes), logging an
+// error string when either allocation or construction fails. Always returns 1.
+// FUNCTION: GP4 0x00509f00
+void __cdecl FUN_00509f00(gp4::Regs* r)
+{
+    gp4::Regs c = *r;
+    void* p = GP4_IAT(HeapAlloc_t, 0x5f02a8)(GP4_IAT(GetProcessHeap_t, 0x5f02a4)(), 0, 0x14);
+    if (p) {
+        c.ecx = (uint32_t)p;
+        const uint32_t args[1] = {DAT_00b1c7f0};
+        gp4::call_regs_stdcall(0x004cac70, c, args);
+        DAT_00b1d3d8 = c.eax;
+    } else {
+        DAT_00b1d3d8 = 0;
+    }
+    if (DAT_00b1d3d8 == 0) {
+        GP4_IAT(OutputDebugStringA_t, 0x5f0290)((const char*)0x0066d6d8);
+        r->eax = 1;
+        return;
+    }
+    p = GP4_IAT(HeapAlloc_t, 0x5f02a8)(GP4_IAT(GetProcessHeap_t, 0x5f02a4)(), 0, 0x17d8);
+    if (p) {
+        c.ecx = (uint32_t)p;
+        const uint32_t args[1] = {DAT_00b1d3d8};
+        gp4::call_regs_stdcall(0x004cb7d0, c, args);
+        DAT_00b1d3dc = c.eax;
+    } else {
+        DAT_00b1d3dc = 0;
+    }
+    if (DAT_00b1d3dc == 0) {
+        GP4_IAT(OutputDebugStringA_t, 0x5f0290)((const char*)0x0066d6a4);
+    }
+    c.ecx = DAT_00b1d3dc;
+    gp4::call_regs(0x004cb790, c);
+    r->ecx = c.ecx;
+    r->edx = c.edx;
+    r->eflags = c.eflags;
+    r->eax = 1;
+}
+GP4_IMPL(0x00509f00, FUN_00509f00, "regs() -> (eax, ecx, edx, cf, pf, af, zf, sf, of)")

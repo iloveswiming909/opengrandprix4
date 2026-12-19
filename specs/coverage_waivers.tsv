@@ -21,3 +21,5 @@ function	block_start	faulting_address	reason	date	by
 0x004d2330	0x004d23ad:taken	0x005ab790	[esi+0x8c]=0 only after the null 0x28 alloc; 0x5ab7b0 always returns this; FUN_005ab780(ecx=0) writes [ecx+0x10]; probe allocfail=@8 (L1)	2026-12-11	lead
 0x004d2330	0x004d240b:taken	0x005ab600	5ab750(2) is null only if 0x5ab8d0 (slot 6 of 0x5f9c2c) failed an allocation; each such failure faults first: @12 fault@0x005ac755, @13 fault@0x005a7aff, @14 fault@0x005a7b09, @15/@17/@19 fault@0x005ab600 (L1)	2026-12-11	lead
 0x004d2330	0x004d2424:taken	0x005ab600	5ab750(4) is null only after the same 0x5ab8d0 allocation failures, all of which fault first (see 0x004d240b:taken) (L1)	2026-12-11	lead
+0x00494e60	0x00494e89	0x00494e8b	index >= count at [DAT_00a512b4+0x1b0]: xor ecx,ecx then mov eax,[ecx+0xc] reads [0xc]; always faults (j23)	2026-12-19	lead
+0x00494e60	0x00494eb9	0x00494ebb	second lookup, same shape: xor ecx,ecx then mov eax,[ecx+0xc]; always faults (j23)	2026-12-19	lead
