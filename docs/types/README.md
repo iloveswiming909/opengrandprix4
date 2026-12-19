@@ -1192,6 +1192,41 @@ counts `GP4_FIELD` and per-file struct members) are marked confirmed with the fu
 Adoption family `sound_objects`: 20 files, 132 accesses, 0 mismatches (was 3 files). Layout check: 8 headers OK
 plus `Class_005f0f38_members.h`. `Class_005f0f38.h`'s derived-list comment updated.
 
+## The 0x005f0b44 / 0x005f0b48 pair (session 30)
+
+L10, second family. Two proposed headers for the adjacent single-slot vtables `tools/laptop_r2_rank.py`
+ranked next with open methods (1,738 and 1,472 open bytes; 76 R2 clusters, 67 open methods at export
+1c864e1). Both are root classes: the constructors store the vtable themselves and the one slot is each
+deleting destructor.
+
+- `CReflectedScene.h` (0x13c; 12 confirmed, 17 provisional): the renderer's reflected-scene object, in the
+  global `g_reflectedScene` 0x00a519e8 — allocated inside the `"CReflectedScene"` memory section of
+  0x00495f00 (`push 0x13c` HeapAlloc at 0x004968b5, the tag 0x0064a538 bracketing exactly that allocation,
+  the way the parallel `"Haze manager"` tag wraps the next one) and deleted through slot 0 by 0x00497d10.
+  The accepted destructor 0x004b00a0 gives the confirmed core: six COM interfaces at +0xc/+0x10/+0x14/+0x30/
+  +0x34/+0x38 (spec `com=IDirect3DTexture8`), two intrusive-list nodes at +0x58/+0xf0 (unlinked through the
+  owner's +0x4), seven heap blocks at +0x100..+0x134 and the owner at +0x4 (the 0x00a4dc28 object). The
+  constructor 0x004af130 (todo) fills two D3DVIEWPORT8-shaped blocks (+0x18/+0x3c, X = Y = MinZ = 0,
+  MaxZ = 1.0f; the second's Width/Height are the ints 0x004afbd0 reads at +0x44/+0x48) — the first
+  embedded SDK value type in a proposed header, for which `tools/laptop_check_layout.py` gained an
+  EXTERNAL table. The name is medium: the section tag names the one allocation inside it
+  (`docs/names/classes.in.tsv`).
+- `Class_005f0b44.h` (0x2c; 6 confirmed, 5 provisional): the stack-only draw helper CReflectedScene's
+  method 0x004b13b0 builds in its frame. The constructor 0x004ae740 (todo) takes the element count from its
+  owner argument's +0x1b0, allocates four arrays (+0x18 64-byte records, +0x1c dwords, +0x20 flag bytes,
+  +0x24 twelve-byte `{pad, index, float key}` records) and fills them through owner calls
+  (CollisionMesh_QueryPoint 0x00453330 and friends); 0x004aed60 (todo) keeps flagged elements, appends the
+  12-byte records and qsorts them descending on the key (comparator 0x004aa920, accepted); 0x004aee80
+  (todo) issues the result through the owner's +0x1b0/+0x1b4 record table. The destructor body 0x004aed10
+  is unlisted code between the extents of 0x004aed01 and 0x004aed60, reachable only from the frame's SEH
+  funclet 0x005ed8b0; the deleting destructor 0x004aeca0 (accepted, slot 0) inlines it.
+
+Adoption family `reflected_scene` (new): 2 files, 23 accesses, 18 of 40 header fields used, 0 mismatches.
+Names: `CReflectedScene` and `g_reflectedScene` at medium; `Class_005f0b44` stays the vtable address (no
+string names it). One trap for the next reader: 0x0048a7a0 / 0x0048a880 run with ecx = the 0x00a519e8
+object and look like CReflectedScene methods, but their `this` is an element of the table 0xa51fd8 — the
+class the `"Haze manager"` section allocates, a separate family not in this header pair.
+
 ## Not done yet
 
 - The flag fields of `CarDynamicData.h` and `TrackSector.h` stay plain integers, with the GP4PP type named in the

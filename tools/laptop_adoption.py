@@ -127,6 +127,7 @@ FAMILIES = {
                                      "Class_005f0cc4.h", "Class_005f0cdc.h", "Class_005f0db8.h", "Class_005f0e18.h",
                                      "Class_005f0e54.h", "Class_005f0e6c.h", "Class_005f0f20.h"},  # sessions 20, 29: base of 13 voice-table owners
     "record_owners": lambda h: h in {"Class_005f0548.h", "Class_005f0524.h"},  # session 21: owners of an array of 0x1cc-byte records
+    "reflected_scene": lambda h: h in {"CReflectedScene.h", "Class_005f0b44.h"},  # session 30: the reflected-scene object and its draw helper
 }
 FAMILY29 = {f"Class_{v}.h" for v in "005fa374 005fa3e8 005fa45c 005fa4d0 005fa544 005fa5b8 005fa62c".split()}
 STRUCT = re.compile(r"^struct\s+(\w+)\s*(?::\s*(\w+)\s*)?\{")

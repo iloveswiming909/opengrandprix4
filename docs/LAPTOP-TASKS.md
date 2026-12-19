@@ -123,7 +123,7 @@ a model reads only what the scripts cannot settle.
 
 | Task | State | Latest note |
 |---|---|---|
-| L10 | in progress: first family done (the seven open `Class_005f0f38` derived classes — 7 headers + `Class_005f0f38_members.h`, adoption `sound_objects` 3 -> 20 files, 0 mismatches; `tools/laptop_r2_rank.py`) | `docs/laptop/SESSION-2026-12-18.md` |
+| L10 | in progress: second family done (the 0x005f0b44/0x005f0b48 pair — `CReflectedScene.h` + `Class_005f0b44.h`, first string-named R2 class, adoption `reflected_scene` 2 files, 0 mismatches). Next: 0x005f04b8, 0x005f0504, the zero-open clusters (`tools/laptop_r2_rank.py`) | `docs/laptop/SESSION-2026-12-18-2.md` |
 | L11 | pending | - |
 | L12 | pending | - |
 
