@@ -149,6 +149,21 @@ HEADERS = {
     # its +0x4 handle/file manager
     "Class_005f04b8.h": ("Class_005f04b8", ["V0x005f04b8"]),
     "Class_005f0504.h": ("Class_005f0504", ["V0x005f0504"]),
+    # the zero-open vtables (session 32): the render texture manager (the "Render texture manager"
+    # section tag wraps its allocation in 0x00495c30; medium name) and the scene loader's records,
+    # list heads and scoped guard
+    "RenderTextureManager.h": ("RenderTextureManager", ["V0x005f05f0"]),
+    "Class_005f04e8.h": ("Class_005f04e8", ["V0x005f04e8"]),
+    "Class_005f0580.h": ("Class_005f0580", ["V0x005f0580"]),
+    "Class_005f0584.h": ("Class_005f0584", ["V0x005f0584"]),
+    "Class_005f0588.h": ("Class_005f0588", ["V0x005f0588"]),
+    "Class_005f05bc.h": ("Class_005f05bc", ["V0x005f05bc"]),
+    "Class_005f05c8.h": ("Class_005f05c8", ["V0x005f05c8"]),
+    "Class_005f0f48.h": ("Class_005f0f48", ["V0x005f0f48"]),
+    # the two 0x005f0f38-derived classes session 29 left without headers (their ctors/dtors have since
+    # been accepted); the last one, 0x005f0e3c, is still all-todo
+    "Class_005f0ebc.h": ("Class_005f0ebc", ["V0x005f0ebc"]),
+    "Class_005f0f08.h": ("Class_005f0f08", ["V0x005f0f08"]),
 }
 # Base headers that take derived evidence (owner answer 2026-12-10 (3)): base size and its own evidence,
 # read from GP4.exe (the constructor's or destructor's farthest store). A derived use at or past the

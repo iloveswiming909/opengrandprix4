@@ -1,0 +1,4 @@
+file	function	class	kind	offsets	fields	mismatches	declares_struct
+src/gp4/c/004d/004d4ec0.cpp	0x004d4ec0	Class_005f0f48	member	0x0:uint32_t:w; 0xe:uint8_t:r; 0x131:uint8_t:r; 0x14c:Engine_004d4ec0*:r	vtable (4 B, confirmed); code_0e (1 B, confirmed); armed_131 (1 B, confirmed); target_14c (4 B, confirmed)		yes
+src/gp4/c/004d/004d4f20.cpp	0x004d4f20	Class_005f0f48	member	0x0:uint32_t:w; 0x8:uint32_t:w; 0xe:uint8_t:w; 0x131:uint8_t:w; 0x14c:void*:w	vtable (4 B, confirmed); field_08 (4 B, confirmed); code_0e (1 B, confirmed); armed_131 (1 B, confirmed); target_14c (4 B, confirmed)		yes
+src/gp4/c/004d/004d4f80.cpp	0x004d4f80	Class_005f0f48	member	0x0:uint32_t:w; 0xe:uint8_t:r; 0x131:uint8_t:r; 0x14c:Unknown_004d4f80_Obj*:r	vtable (4 B, confirmed); code_0e (1 B, confirmed); armed_131 (1 B, confirmed); target_14c (4 B, confirmed)		yes
