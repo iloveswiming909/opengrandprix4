@@ -542,11 +542,11 @@ class T1rRule(unittest.TestCase):
     def test_unmodelled_imports_keep_the_in_game_check(self):
         # review #3: generated cases stopped by an unmodelled import keep pass-pending-runtime
         from gp4re.verify import _summary
-        g = self._gate(invalid_reasons={"external: kernel32.dll!GetVersion": 50, "fault": 10})
+        g = self._gate(invalid_reasons={"external: kernel32.dll!GetCommandLineA": 50, "fault": 10})
         capture._t1r_upgrade(g, self._rep(20))
         self.assertEqual(g["status"], "inconclusive")
         self.assertEqual(g.get("tier"), "T1r")
-        self.assertEqual(set(g["invalid_reasons"]), {"external: kernel32.dll!GetVersion"})
+        self.assertEqual(set(g["invalid_reasons"]), {"external: kernel32.dll!GetCommandLineA"})
         res = _summary(0x401000, [{"gate": "shape", "status": "pass", "tier": "A"}, g])
         self.assertEqual(res["overall"], "pass-pending-runtime")
 

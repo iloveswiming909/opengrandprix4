@@ -1,7 +1,9 @@
 """Region fence (meta 'fence'): the desktop must not claim, accept, name or exclude in the
 laptop's region, even with `work claim --addr`."""
 import sqlite3
+import time
 import unittest
+from unittest.mock import patch
 
 from gp4re import db as dbm, work
 
@@ -23,6 +25,12 @@ class FenceTests(unittest.TestCase):
 
     def tearDown(self):
         self.con.close()
+
+    def test_claim_lease_comes_from_queue_config(self):
+        with patch("gp4re.work.queue_cfg", side_effect={"lease_hours": 3}.__getitem__):
+            self.assertEqual(work.claim(self.con, "t", count=1), [self.R1])
+        lease = self.con.execute("SELECT lease_until FROM ledger WHERE addr=?", (self.R1,)).fetchone()[0]
+        self.assertAlmostEqual(lease - time.time(), 3 * 3600, delta=5)
 
     def test_claim_skips_the_fenced_region(self):
         self.assertEqual(work.claim(self.con, "t", count=5), [self.R1])

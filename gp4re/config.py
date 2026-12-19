@@ -12,7 +12,7 @@ DEFAULTS = {
     "oracle": {"fpu_cw": 0x037F, "init_calls": [], "cases": 200, "max_cases": 1500, "time_budget_s": 25,
                "max_insns": 20_000_000, "min_block_coverage": 0.90, "min_branch_coverage": 0.70,
                "ni_cases": 6, "lazy_pages": 256, "compare_cases": 120},
-    "queue": {"lease_hours": 2, "default_cap": 8},
+    "queue": {"lease_hours": 6, "default_cap": 8},
 }
 
 
@@ -34,3 +34,7 @@ def cfg() -> dict:
 
 def oracle(key: str):
     return cfg()["oracle"][key]
+
+
+def queue(key: str):
+    return cfg()["queue"][key]

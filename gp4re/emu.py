@@ -916,6 +916,48 @@ def _mask_exempt(page: int, data: bytes) -> bytes:
     return bytes(buf)
 
 
+def caller_stack_difference(base: int, original: bytes, reconstruction: bytes, max_groups: int = 3) -> str:
+    """The caller-owned stack mismatch with enough evidence to debug it: absolute address,
+    original bytes and reconstruction bytes for the first differing runs. Up to eight bytes
+    starting at each run are shown (including following context for a short run); +N is the
+    full differing run."""
+    n = max(len(original), len(reconstruction))
+    groups = []
+    k = 0
+    while k < n:
+        a = original[k] if k < len(original) else None
+        b = reconstruction[k] if k < len(reconstruction) else None
+        if a == b:
+            k += 1
+            continue
+        lo = k
+        while k < n:
+            a = original[k] if k < len(original) else None
+            b = reconstruction[k] if k < len(reconstruction) else None
+            if a == b:
+                break
+            k += 1
+        groups.append((lo, k))
+
+    def shown(buf: bytes, lo: int, width: int) -> str:
+        raw = buf[lo:lo + width]
+        return raw.hex() if raw else "<missing>"
+
+    parts = []
+    for lo, hi in groups[:max_groups]:
+        width = hi - lo
+        show = 8                       # context around the differing byte(s), not just the run itself
+        more = "..." if width > show else ""
+        parts.append(f"at {base + lo:#010x} (run +{width:#x}): original {shown(original, lo, show)}{more} vs "
+                     f"reconstruction {shown(reconstruction, lo, show)}{more}")
+    hidden = len(groups) - min(len(groups), max_groups)
+    if hidden:
+        parts.append(f"{hidden} more differing run{'s' if hidden != 1 else ''}")
+    if len(original) != len(reconstruction):
+        parts.append(f"lengths original {len(original)} vs reconstruction {len(reconstruction)}")
+    return "caller-owned stack memory differs: " + "; ".join(parts)
+
+
 def compare_pages(a: dict[int, bytes], b: dict[int, bytes], pristine_of, tol: float) -> list[str]:
     diffs = []
     for p in sorted(set(a) | set(b)):
@@ -1618,7 +1660,7 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
         else:
             live_recon = recon.caller_stack
         if orig.caller_stack != live_recon:
-            problems.append("caller-owned stack memory differs")
+            problems.append(caller_stack_difference(orig.esp, orig.caller_stack, live_recon))
         problems += compare_pages(orig.dirty, recon.dirty, pristine_of, spec.tol)
         calls_differ = first_difference(orig.stub_log, recon.stub_log)
         if calls_differ:

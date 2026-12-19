@@ -3,18 +3,27 @@ GetStartupInfoA (fixed, no inherited handles) and SetHandleCount. No game files 
 import struct
 import unittest
 
+from unicorn import x86_const as X
+
 from gp4re.stubs import MODULE_BASE, STUBS, ImportStubs
 
 
 class FakeUc:
     def __init__(self):
         self.mem = bytearray(0x10000)
+        self.regs = {}
 
     def mem_read(self, a, n):
         return bytes(self.mem[a:a + n])
 
     def mem_write(self, a, data):
         self.mem[a:a + len(data)] = data
+
+    def reg_read(self, r):
+        return self.regs.get(r, 0)
+
+    def reg_write(self, r, v):
+        self.regs[r] = v
 
 
 class ModuleStubTests(unittest.TestCase):
@@ -29,7 +38,7 @@ class ModuleStubTests(unittest.TestCase):
         return self.s.module_handle(0x100)[0]
 
     def test_registered(self):
-        for n in ("GetModuleHandleA", "GetStartupInfoA", "SetHandleCount"):
+        for n in ("GetModuleHandleA", "GetStartupInfoA", "SetHandleCount", "GetVersion"):
             self.assertIn(f"kernel32.dll!{n}", STUBS)
 
     def test_null_and_own_name(self):
@@ -55,6 +64,27 @@ class ModuleStubTests(unittest.TestCase):
 
     def test_set_handle_count(self):
         self.assertEqual(self.s.set_handle_count(32)[0], 32)
+
+    def test_get_version_dispatch(self):
+        self.uc.mem_write(0x8000, struct.pack("<I", 0x1234))
+        self.uc.reg_write(X.UC_X86_REG_ESP, 0x8000)
+        self.s.call("kernel32.dll!GetVersion")
+        self.assertEqual(self.uc.reg_read(X.UC_X86_REG_EAX), 0x0A280105)
+        self.assertEqual(self.uc.reg_read(X.UC_X86_REG_EIP), 0x1234)
+        self.assertEqual(self.uc.reg_read(X.UC_X86_REG_ESP), 0x8004)
+        self.assertEqual(self.uc.reg_read(X.UC_X86_REG_ECX), 0)
+        self.assertEqual(self.uc.reg_read(X.UC_X86_REG_EDX), 0)
+        self.assertEqual(self.s.log, [("GetVersion",)])
+
+    def test_get_version_is_windows_xp_sp3(self):
+        eax, logged = self.s.get_version()
+        self.assertEqual(eax, 0x0A280105)       # build 2600, minor 1, major 5, NT bit clear
+        self.assertEqual(eax & 0xFF, 5)
+        self.assertEqual((eax >> 8) & 0xFF, 1)
+        self.assertEqual((eax >> 16) & 0x3FFF, 2600)
+        self.assertEqual(eax & 0x80000000, 0)
+        self.assertEqual(logged, ())
+
 
 
 if __name__ == "__main__":
