@@ -7,8 +7,9 @@ Grammar (whitespace-insensitive)::
     arg     := type                       # stack/ecx/edx args for compiled conventions
              | reg ":" type               # regs convention: eax..ebp, st0..st7, arithmetic flags
     type    := i32 | u32 | i16 | u16 | i8 | u8 | f32 | f64 [ "[" lo ".." hi "]" ]
-             | ptr "[" size "]" ["+" bias] [":" fill]   # nptr[...]: null in ~1/4 of cases; +bias: the
-                                                      # value points bias bytes into the buffer
+             | ptr "[" size "]" ["+" bias] [":" fill ["@heap"]]   # nptr[...]: null in ~1/4 of cases;
+                                                      # +bias: the value points bias bytes into the buffer;
+                                                      # @heap: the block belongs to the modelled process heap
              | rec "[" base "," stride "," lo ".." hi "]"   # base + k*stride, k in lo..hi
     fill    := f32 | f64 | i32 | bytes | zero | layout=<name> | com=<Interface>   # gp4re/com.py
              | com=<Interface>{key=int,...}   # pins those state keys on the seeded object
@@ -74,6 +75,7 @@ class ArgType:
     choices: tuple = ()      # u32{a,b,c}: drawn from the set in about 3/4 of the cases
     exclusive: bool = False  # u32{=a,b,c}: drawn only from the set (indexes, pointers)
     bias: int = 0            # ptr[N]+B: the value is buffer + B (a count kept at ptr-4, a biased base)
+    heap: bool = False       # ptr fill @heap: allocate in the modelled process heap, not scratch memory
 
 
 @dataclass
@@ -139,6 +141,11 @@ def _type(tok: str) -> ArgType:
         nullable, bias = bool(m.group(1)), int(m.group(3), 0) if m.group(3) else 0
         m = re.fullmatch(r"n?ptr\[(0x[0-9a-fA-F]+|\d+)\](?:\+(?:0x[0-9a-fA-F]+|\d+))?(?::(.+))?", tok)
         fill = (m.group(2) or "bytes").strip()
+        heap = fill.endswith("@heap")
+        if heap:
+            fill = fill[:-5].rstrip()
+            if not fill:
+                raise SpecError("ptr fill @heap needs a fill before the ownership suffix")
         ranged = re.fullmatch(r"(i8|u8|i16|u16|i32|u32|f32|f64)\[([-+0-9.eExXa-fA-F]+)\.\.([-+0-9.eExXa-fA-F]+)\]", fill)
         valueset = re.fullmatch(r"(i8|u8|i16|u16|i32|u32|f32|f64)\{=?[-+0-9.xXa-fA-F, ]+\}", fill)
         if ranged or valueset:   # every element of the buffer drawn from this typed range / value set
@@ -164,7 +171,7 @@ def _type(tok: str) -> ArgType:
             raise SpecError("layout names must be plain file stems (layout=a or layout=a+b)")
         if bias >= size:
             raise SpecError(f"ptr[{size:#x}]+{bias:#x}: the bias must lie inside the buffer")
-        return ArgType("ptr", size=size, fill=fill, nullable=nullable, bias=bias)
+        return ArgType("ptr", size=size, fill=fill, nullable=nullable, bias=bias, heap=heap)
     m = re.fullmatch(r"rec\[(0x[0-9a-fA-F]+|\d+),(0x[0-9a-fA-F]+|\d+),(0x[0-9a-fA-F]+|\d+)\.\.(0x[0-9a-fA-F]+|\d+)\]", tok)
     if m:   # a record-aligned address into a fixed array (e.g. esi = 0x66fef0 + k*0x41c)
         base, stride, lo, hi = (int(m.group(k), 0) for k in (1, 2, 3, 4))

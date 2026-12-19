@@ -113,6 +113,7 @@ class ImportStubs:
         self.alloc_fail = 0      # spec allocfail=<n>; set after the oracle's init calls
         self.alloc_fail_pin = 0  # spec allocfail=@<k>: exactly the k-th HeapAlloc fails (a tuple: one of them)
         self.wall_live = False   # set by Machine.run_init once the oracle's init calls ran (wall clock)
+        self.input_blocks: dict[int, int] = {}   # CaseGen @heap inputs, present before the target starts
         self.reset()
 
     # ---------------------------------------------------------------- state
@@ -134,6 +135,10 @@ class ImportStubs:
         self._wall_reset()
         self.heap_next = self.floor
         self.blocks: dict[int, int] = dict(self.floor_blocks)
+        for p, size in self.input_blocks.items():   # spec/capture-owned heap inputs exist before the target runs
+            self.blocks[p] = size
+            if HEAP_BASE <= p < HEAP_BASE + HEAP_SIZE:
+                self.heap_next = max(self.heap_next, self._next_block(p, size))
         self.log: list[tuple] = []
         self.clock = 0x01000000 + self.rng.randrange(1 << 24)
         self.qpc = (1 << 32) + self.rng.randrange(1 << 40)
@@ -198,11 +203,15 @@ class ImportStubs:
             raise Unsupported(f"string at {addr:#010x} is not mapped")
         raise Unsupported(f"string at {addr:#010x} is not NUL-terminated within {limit} bytes")
 
+    @staticmethod
+    def _next_block(p: int, size: int) -> int:
+        return (p + max(size, 1) + 0x17) & ~0xF     # 8-byte gap, 16-byte aligned blocks
+
     def _alloc(self, size: int, zero: bool) -> int:
         if size > MAX_BLOCK or self.heap_next + size > HEAP_BASE + HEAP_SIZE:
             return 0
         p = self.heap_next
-        self.heap_next = (p + max(size, 1) + 0x17) & ~0xF     # 8-byte gap, 16-byte aligned blocks
+        self.heap_next = self._next_block(p, size)
         self.blocks[p] = size
         if size:
             self._write(p, bytes(size) if zero else self.rng.randbytes(size))

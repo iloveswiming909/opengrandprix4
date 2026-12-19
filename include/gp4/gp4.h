@@ -87,6 +87,14 @@ inline uint32_t div64(uint64_t dividend, uint32_t divisor, uint32_t* remainder) 
 }
 }  // namespace gp4
 
+// The exact ESP of the caller at the call site, for compiled-C debug/instrumentation
+// records that store a frame address. Implemented as a naked runtime routine; a normal
+// C++ expression cannot name esp and inline asm is banned in reconstructions.
+extern "C" uint32_t __cdecl gp4_current_esp();
+namespace gp4 {
+inline uint32_t current_esp() { return gp4_current_esp(); }
+}  // namespace gp4
+
 // ---------------------------------------------------------------- SEH chain head
 // The MSVC SEH prologue (push -1; push handler; mov eax, fs:[0]; push eax; mov fs:[0], esp)
 // leaves the previous chain head in a register some callers read after the call; the build
@@ -122,9 +130,22 @@ inline void call_regs(uintptr_t addr, Regs& r) { gp4_call_regs(static_cast<uint3
 // EFLAGS come back in r (no x87). E.g. eax = selector; push [g]; call 0x546636 keeps eax intact
 // on a path where the callee does not touch it.
 extern "C" void __cdecl gp4_call_regs_stdcall(uint32_t addr, Regs* r, const uint32_t* args, uint32_t n);
+extern "C" void __cdecl gp4_call_regs_stdcall1(uint32_t addr, Regs* r, uint32_t arg0);
+extern "C" void __cdecl gp4_call_regs_stdcall2(uint32_t addr, Regs* r, uint32_t arg0, uint32_t arg1);
+extern "C" void __cdecl gp4_call_regs_stdcall3(uint32_t addr, Regs* r, uint32_t arg0, uint32_t arg1, uint32_t arg2);
+extern "C" void __cdecl gp4_call_regs_stdcall4(uint32_t addr, Regs* r, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3);
+extern "C" void __cdecl gp4_call_regs_stdcall5(uint32_t addr, Regs* r, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4);
+extern "C" void __cdecl gp4_call_regs_stdcall6(uint32_t addr, Regs* r, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5);
 template <int N>
 inline void call_regs_stdcall(uintptr_t addr, Regs& r, const uint32_t (&args)[N]) {
-    gp4_call_regs_stdcall(static_cast<uint32_t>(addr), &r, args, static_cast<uint32_t>(N));
+    const uint32_t a = static_cast<uint32_t>(addr);
+    if (N == 1) gp4_call_regs_stdcall1(a, &r, args[0]);
+    else if (N == 2) gp4_call_regs_stdcall2(a, &r, args[0], args[1]);
+    else if (N == 3) gp4_call_regs_stdcall3(a, &r, args[0], args[1], args[2]);
+    else if (N == 4) gp4_call_regs_stdcall4(a, &r, args[0], args[1], args[2], args[3]);
+    else if (N == 5) gp4_call_regs_stdcall5(a, &r, args[0], args[1], args[2], args[3], args[4]);
+    else if (N == 6) gp4_call_regs_stdcall6(a, &r, args[0], args[1], args[2], args[3], args[4], args[5]);
+    else gp4_call_regs_stdcall(a, &r, args, static_cast<uint32_t>(N));
 }
 
 // Same for a cdecl routine called with live registers: GPRs and EFLAGS from r, the N dwords of
@@ -132,21 +153,21 @@ inline void call_regs_stdcall(uintptr_t addr, Regs& r, const uint32_t (&args)[N]
 // ('ret' in the callee, not 'ret 4*N'); GPRs and EFLAGS come back in r (no x87). N = 1..6; with no
 // stack arguments use call_regs. E.g. a routine whose callers read edx after 'push size; call
 // 0x00446a40; add esp, 4' (the allocator leaves edx as HeapAlloc left it).
-extern "C" void __cdecl gp4_call_regs_cdecl1(uint32_t addr, Regs* r, const uint32_t* args);
-extern "C" void __cdecl gp4_call_regs_cdecl2(uint32_t addr, Regs* r, const uint32_t* args);
-extern "C" void __cdecl gp4_call_regs_cdecl3(uint32_t addr, Regs* r, const uint32_t* args);
-extern "C" void __cdecl gp4_call_regs_cdecl4(uint32_t addr, Regs* r, const uint32_t* args);
-extern "C" void __cdecl gp4_call_regs_cdecl5(uint32_t addr, Regs* r, const uint32_t* args);
-extern "C" void __cdecl gp4_call_regs_cdecl6(uint32_t addr, Regs* r, const uint32_t* args);
+extern "C" void __cdecl gp4_call_regs_cdecl1(uint32_t addr, Regs* r, uint32_t arg0);
+extern "C" void __cdecl gp4_call_regs_cdecl2(uint32_t addr, Regs* r, uint32_t arg0, uint32_t arg1);
+extern "C" void __cdecl gp4_call_regs_cdecl3(uint32_t addr, Regs* r, uint32_t arg0, uint32_t arg1, uint32_t arg2);
+extern "C" void __cdecl gp4_call_regs_cdecl4(uint32_t addr, Regs* r, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3);
+extern "C" void __cdecl gp4_call_regs_cdecl5(uint32_t addr, Regs* r, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4);
+extern "C" void __cdecl gp4_call_regs_cdecl6(uint32_t addr, Regs* r, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5);
 template <int N>
 inline void call_regs_cdecl(uintptr_t addr, Regs& r, const uint32_t (&args)[N]) {
     static_assert(N >= 1 && N <= 6, "call_regs_cdecl takes 1..6 stack arguments (none: call_regs)");
     const uint32_t a = static_cast<uint32_t>(addr);   // N is a constant: one branch survives
-    if (N == 1) gp4_call_regs_cdecl1(a, &r, args);
-    else if (N == 2) gp4_call_regs_cdecl2(a, &r, args);
-    else if (N == 3) gp4_call_regs_cdecl3(a, &r, args);
-    else if (N == 4) gp4_call_regs_cdecl4(a, &r, args);
-    else if (N == 5) gp4_call_regs_cdecl5(a, &r, args);
-    else gp4_call_regs_cdecl6(a, &r, args);
+    if (N == 1) gp4_call_regs_cdecl1(a, &r, args[0]);
+    else if (N == 2) gp4_call_regs_cdecl2(a, &r, args[0], args[1]);
+    else if (N == 3) gp4_call_regs_cdecl3(a, &r, args[0], args[1], args[2]);
+    else if (N == 4) gp4_call_regs_cdecl4(a, &r, args[0], args[1], args[2], args[3]);
+    else if (N == 5) gp4_call_regs_cdecl5(a, &r, args[0], args[1], args[2], args[3], args[4]);
+    else gp4_call_regs_cdecl6(a, &r, args[0], args[1], args[2], args[3], args[4], args[5]);
 }
 }  // namespace gp4
