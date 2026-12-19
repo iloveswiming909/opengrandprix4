@@ -7,11 +7,16 @@ from __future__ import annotations
 
 import json
 import os
+
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+# the guard logs refusals to <checkout>/build/hooks/guard.log; these tests refuse on purpose
+os.environ["GP4_GUARD_LOG"] = "off"
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))

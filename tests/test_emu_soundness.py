@@ -302,6 +302,18 @@ class OracleSoundnessTests(unittest.TestCase):
         self.assertEqual(r["status"], "fail", r)
         self.assertIn("hidden input undeclared stack", r["mismatch"])
 
+    def test_unwritten_callee_frame_bytes_are_not_hidden_inputs(self):
+        code = bytes.fromhex("8b4424e0c3")
+        r = self.run_pair(code, code, "cdecl() -> u32")
+        self.assertEqual(r["status"], "pass", r)
+
+    def test_uninitialised_fill_depends_on_absolute_addresses(self):
+        from gp4re.emu import PAGE, _uninit_stack_bytes
+        lo = 0x0E000123
+        first = _uninit_stack_bytes(lo, lo + PAGE)
+        shifted = _uninit_stack_bytes(lo + 4, lo + 4 + PAGE)
+        self.assertEqual(first[4:], shifted[:-4])
+
     def test_uncovered_branch_cannot_pass(self):
         # Declared input is constrained to zero, so only one of the branch's
         # two outcomes is reachable by this spec. Extra search cannot help.

@@ -256,10 +256,15 @@ def lock_rect(level_arg, out_arg, rect_arg, face_arg=None):
         off = 0
         if a[rect_arg]:
             left, top, right, bottom = struct.unpack("<4i", model.read(a[rect_arg], 16))
-            if not (0 <= left < right <= w and 0 <= top < bottom <= h):
+            if not (0 <= left < right and 0 <= top < bottom):
                 return D3DERR_INVALIDCALL
             bpp = FORMATS[fmt]
-            off = (top // 4) * pitch + (left // 4) * -bpp if bpp < 0 else top * pitch + left * bpp
+            if right <= w and bottom <= h:
+                off = (top // 4) * pitch + (left // 4) * -bpp if bpp < 0 else top * pitch + left * bpp
+            else:
+                rpitch, rrows = _pitch(fmt, right - left, bottom - top)
+                buf, pitch = model.lockbuf(owner, ("rect", key, left, top, right, bottom), rpitch, rrows)
+                off = 0
         model.put(a[out_arg], struct.pack("<iI", pitch, buf + off))
     return eff
 
@@ -598,7 +603,7 @@ def method_at(address: int) -> tuple[str, M] | None:
 def _seeded_state(name: str, rng: random.Random) -> dict:
     if name in SEEDED:
         return SEEDED[name](rng)
-    dim = lambda: rng.choice((1, 2, 4, 8, 16, 32, 64, 128, 256))
+    dim = lambda: rng.choice((1, 2, 4, 8, 16))
     fmt, usage, pool = rng.choice(COMMON_FORMATS), rng.choice((0, 0, 1, 0x200)), rng.choice((0, 1, 1, 2))
     if name in ("IDirect3DTexture8", "IDirect3DCubeTexture8"):
         w = dim()

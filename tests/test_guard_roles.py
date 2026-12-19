@@ -2,11 +2,15 @@
 specs/layouts/, include/gp4/types/*.h and build/, never the laptop's proposals."""
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+# the guard logs refusals to <checkout>/build/hooks/guard.log; these tests refuse on purpose
+os.environ["GP4_GUARD_LOG"] = "off"
 
 REPO = Path(__file__).resolve().parents[1]
 GUARD = REPO / "tools" / "hooks" / "guard.py"
@@ -118,6 +122,14 @@ class GuardDevin(unittest.TestCase):
         self.assertEqual(r("write", file_path=wt.replace("/", "\\") + "\\docs\\devin\\SESSION-x.md"), 0)
         self.assertEqual(r("exec", command="git commit -m x", workdir=wt), 0)
         self.assertEqual(r("exec", command="python -m unittest tests.test_guard_roles", workdir="../wt"), 0)
+        self.assertEqual(r("exec", command="python -m gp4re work show 0x00401000", workdir=wt), 0)
+        self.assertEqual(r("exec", command="python -m gp4re work probe 0x00401000 build/scratch/00401000/cand.cpp",
+                                  workdir=wt), 0)
+        self.assertEqual(r("exec", command="python -m gp4re work try 0x00401000 build/scratch/00401000/cand.cpp",
+                                  workdir=wt), 0)
+        posix = wt.replace("\\", "/")
+        msys = "/" + posix[0].lower() + posix[2:] if len(posix) > 2 and posix[1] == ":" else posix
+        self.assertEqual(r("exec", command=f'cd "{msys}" && python -m unittest tests.test_guard_roles'), 0)
         self.assertEqual(r("exec", command=f"cd {wt} && git switch -c devin/x-01"), 0)
         self.assertEqual(r("exec", command=f'cd "{wt}"; git status'), 0)
         self.assertEqual(r("exec", command=f"git -C {wt} commit -m x"), 0)
@@ -169,7 +181,11 @@ class DevinHookLaunch(unittest.TestCase):
 
     def test_runs_from_outside_the_repo(self):
         with tempfile.TemporaryDirectory() as out:
-            env = {"DEVIN_PROJECT_DIR": str(REPO)}
+            project = Path(out) / "main"
+            (project / "tools" / "hooks").mkdir(parents=True)
+            (project / ".git").mkdir()
+            shutil.copy2(GUARD, project / "tools" / "hooks" / "guard.py")
+            env = {"DEVIN_PROJECT_DIR": str(project)}
             ok = {"tool_name": "write", "tool_input": {"file_path": "build/scratch/00401000/cand.cpp"}}
             bad = {"tool_name": "write", "tool_input": {"file_path": "src/gp4/c/0040/00401000.cpp"}}
             self.assertEqual(self.hook(ok, out, env)[0], 0)
@@ -193,6 +209,18 @@ class DevinHookLaunch(unittest.TestCase):
     def test_claude_import_off(self):
         cfg = json.loads((REPO / ".devin" / "config.json").read_text())
         self.assertIs(cfg["read_config_from"]["claude"], False)
+
+
+class GuardLog(unittest.TestCase):
+    def test_refusal_logged_to_GP4_GUARD_LOG(self):
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "g.log"
+            ev = {"tool_name": "Write", "tool_input": {"file_path": "src/x.cpp"}}
+            p = subprocess.run([sys.executable, str(GUARD)], input=json.dumps(ev), capture_output=True, text=True,
+                               env=dict(os.environ, CLAUDE_PROJECT_DIR=str(REPO), GP4_GUARD_LOG=str(log)))
+            self.assertEqual(p.returncode, 2)
+            rec = json.loads(log.read_text(encoding="utf-8").splitlines()[-1])
+            self.assertEqual(rec["input"]["file_path"], "src/x.cpp")
 
 
 class GuardWindowsInputs(unittest.TestCase):
