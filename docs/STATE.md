@@ -12,6 +12,16 @@ Session note `docs/SESSION-2026-12-19-desktop-p7.md`: checkpoint 9 (merge #90-#1
 breaks, dead-code and fault waivers, laptop sessions 29-31 adopted, lane B names), phase 6 batch, then wave k
 (Sonnet <=256 B in batches of ~12). Devin works the p6 note's items 1-16 and p7's 17-22.
 
+**Next (owner, 2026-12-19, `docs/PLAN-2026-12-19-devin-first.md`):** no wave k. Lane B moves to
+`tools/laneb_driver.py` (headless Devin SWE, every size; the owner starts it after this merge). The lead's
+Claude budget goes to the daily checkpoint, the driver's report and Opus retries. Split the open p6/p7 "Next
+checkpoint" items by lane:
+- A1 (gate, harness, oracle): 9, 10, 14, 20.
+- A2 (models, stubs, tools): 8, 11, 13, 17, 18, 23, and 22's ReadFile model.
+- C (specs, layouts): 5, 6, 7, 15, 19, 21, and 22's specs for the D2 functions.
+
+Items 1-4, 12 and 16 look closed by #97-#102 and the 6 h lease; the lead confirms.
+
 ## Open decisions (owner)
 
 - Deleting anything in `build/captures/`.
