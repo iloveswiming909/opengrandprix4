@@ -25,9 +25,9 @@
 
 #pragma pack(push, 1)
 struct Class_005f0584 {
-    const void* vtable;     // 0x000 confirmed: 0x00459990 (w), 0x00459a00 (w), 0x004599b0 (w) |
+    const void* vtable;     // 0x000 confirmed: 0x00459990 (w), 0x004599b0 (w), 0x00459a00 (w)
                             //   vtable 0x005f0584
-    void* head_04;          // 0x004 confirmed: 0x00459990 (w), 0x00459a00 (rw), 0x004599b0 (rw) |
+    void* head_04;          // 0x004 confirmed: 0x00459990 (w), 0x004599b0 (rw), 0x00459a00 (rw)
                             //   cleared by the constructor; the destructors free each node and
                             //   advance through the node's +0x68
     uint32_t field_08;      // 0x008 confirmed: 0x00459990 (w) | cleared by the constructor

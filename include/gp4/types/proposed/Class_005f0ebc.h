@@ -38,10 +38,10 @@
 struct Class_005f0ebc : Class_005f0f38 {
     uint8_t flag_068;       // 0x068 confirmed: 0x004d1310 (w) | cleared by the constructor
     uint8_t pad_069[0x3];
-    void* child_06c;        // 0x06c confirmed: 0x004d1310 (w), 0x004d13d0 (r) | cleared by the
+    void* child_06c;        // 0x06c confirmed: 0x004d1310 (w); also another width: 0x004d13d0 (a) | cleared by the
                             //   constructor; the destructor deletes it through its slot+0x0
     uint8_t pad_070[0x4];
-    uint32_t arg_074;       // 0x074 confirmed: 0x004d1310 (w) | the constructor's third stack argument
+    uint32_t arg_074;       // 0x074 confirmed: 0x004d1310 (w), 0x004d1430 (r) | the constructor's third stack argument
     uint8_t seed_078;       // 0x078 confirmed: 0x004d1310 (w) | (0x005a7a60() & 0xffff) % 3
     uint8_t flag_079;       // 0x079 confirmed: 0x004d1310 (w) | cleared by the constructor
     uint8_t pad_07a[0x2];

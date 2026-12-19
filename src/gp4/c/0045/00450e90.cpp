@@ -11,7 +11,7 @@ struct Unknown_00450e90 {
 // v2: real vtable. Releases the object stored in slot `index` of the table at +0x2c (virtual call +8 with argument 1,
 // the deleting destructor), clears the slot, and makes `index` the current one at +0x38.
 // FUNCTION: GP4 0x00450e90
-void __fastcall FUN_00450e90(Unknown_00450e90* self, void* /*edx*/, int index) {
+void __fastcall RemoveMesh(Unknown_00450e90* self, void* /*edx*/, int index) {
     Releasable* item = self->Items2c[index];
     if (item != nullptr) {
         typedef void(__thiscall * Fn)(Releasable*, int);
@@ -20,4 +20,4 @@ void __fastcall FUN_00450e90(Unknown_00450e90* self, void* /*edx*/, int index) {
     }
     self->Current38 = index;
 }
-GP4_IMPL(0x00450e90, FUN_00450e90, "thiscall(ptr[0x40]:{0x2c:ptr[0x40]:{0*8/4:nptr[0x40]:{0:u32{=0x005f0d14}, 4:ptr[0x20]:{0:u32{=0x005f0d14}}}}}, i32[0..7]) -> void")
+GP4_IMPL(0x00450e90, RemoveMesh, "thiscall(ptr[0x40]:{0x2c:ptr[0x40]:{0*8/4:nptr[0x40]:{0:u32{=0x005f0d14}, 4:ptr[0x20]:{0:u32{=0x005f0d14}}}}}, i32[0..7]) -> void")

@@ -14,7 +14,7 @@
 // edi + ecx, the bytes are copied to [0x829c44] + (edi - [0x829c54]) by `rep movsb`, the dirty byte
 // is set and CF is cleared (other flags of the final add).
 // FUNCTION: GP4 0x0053832b
-void __cdecl FUN_0053832b(gp4::Regs* r) {
+void __cdecl TempFile_CachedWrite(gp4::Regs* r) {
     const uint32_t count = r->ecx;
     const uint32_t offset = r->edi;
     uint32_t eax = r->eax;
@@ -121,4 +121,4 @@ void __cdecl FUN_0053832b(gp4::Regs* r) {
     r->edi = destination + count;
     r->eflags = gp4::flags::merge(r->eflags, arith & ~gp4::flags::CF);
 }
-GP4_IMPL(0x0053832b, FUN_0053832b, "regs(eax:u32, ecx:u32[0..0x200], edx:u32{0xffffffff,0,1}, esi:ptr[0x200]:bytes, edi:u32[0..0x400]) -> (eax, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=cache_0053832b")
+GP4_IMPL(0x0053832b, TempFile_CachedWrite, "regs(eax:u32, ecx:u32[0..0x200], edx:u32{0xffffffff,0,1}, esi:ptr[0x200]:bytes, edi:u32[0..0x400]) -> (eax, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=cache_0053832b")

@@ -8,7 +8,7 @@
 // those of the last writer: `cmp esi, 0` (black), `test word [0x933a1c]` (grey), `or ebp, ebp` or
 // the final `neg eax` for a negative hue difference.
 // FUNCTION: GP4 0x0051b1f9
-void __cdecl FUN_0051b1f9(gp4::Regs* r) {
+void __cdecl RgbToHsv(gp4::Regs* r) {
     const uint32_t red = GP4_GLOBAL(uint16_t, 0x00933a14);
     const uint32_t green = GP4_GLOBAL(uint16_t, 0x00933a16);
     const uint32_t blue = GP4_GLOBAL(uint16_t, 0x00933a18);
@@ -69,4 +69,4 @@ void __cdecl FUN_0051b1f9(gp4::Regs* r) {
     GP4_GLOBAL(uint16_t, 0x00933a1a) = static_cast<uint16_t>(hue);
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0051b1f9, FUN_0051b1f9, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rgb_0051b1f9")
+GP4_IMPL(0x0051b1f9, RgbToHsv, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rgb_0051b1f9")

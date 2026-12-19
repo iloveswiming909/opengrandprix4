@@ -7,7 +7,7 @@ typedef void (__stdcall *OutputDebugStringA_t)(const char* text);
 // event's name; event 4 adds the car's event mask (0xa95dc8 + car*0x38), event 5 its refuel time
 // (0xa95dbc + car*0x38). Event 9 prints nothing more, unknown events print the error line.
 // FUNCTION: GP4 0x004e61d0
-void __cdecl FUN_004e61d0(int car, int eventType) {
+void __cdecl CAI_DEBUG_OutputEventType(int car, int eventType) {
     char text[256];
     OutputDebugStringA_t output = GP4_IAT(OutputDebugStringA_t, 0x005f0290);
     gp4::cdecl_<0x005db088, int>(text, GP4_ARRAY(const char, 0x006640fc), GP4_GLOBAL(int, 0x00a96a84), car);
@@ -69,4 +69,4 @@ void __cdecl FUN_004e61d0(int car, int eventType) {
         return;
     }
 }
-GP4_IMPL(0x004e61d0, FUN_004e61d0, "cdecl(i32[0..21], i32[-2..17]) -> void; gfields={0x00a96a84:i32, 0x00a95dbc*22/0x38:i32, 0x00a95dc8*22/0x38:i32}")
+GP4_IMPL(0x004e61d0, CAI_DEBUG_OutputEventType, "cdecl(i32[0..21], i32[-2..17]) -> void; gfields={0x00a96a84:i32, 0x00a95dbc*22/0x38:i32, 0x00a95dc8*22/0x38:i32}")

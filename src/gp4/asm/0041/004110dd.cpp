@@ -1,4 +1,5 @@
 #include <gp4/gp4.h>
+#include <gp4/types/CarDynamicData.h>
 
 static inline uint32_t parityFlag(uint32_t value) {
     value &= 0xffu;
@@ -27,22 +28,14 @@ static inline uint32_t logicFlags8(uint32_t result) {
     return parityFlag(result) | (result == 0u ? 0x40u : 0u) | (result & 0x80u);
 }
 
-struct Unknown_004110dd {
-    uint8_t Unknown00[0x40];
-    uint32_t State40;
-    uint8_t Unknown44[0x7b - 0x44];
-    uint8_t Flags7B;
-    uint8_t Unknown7C[0xfe - 0x7c];
-    uint8_t FlagsFE;
-};
 
 // Test on the record at esi: CF = 0 (clc) only when (+0x40 & 0x15000) == 0, (+0x40 & 0x280) != 0x280,
 // +0x7b bit 1 and +0xfe bit 5 are set; otherwise CF = 1 (stc). The other flags are those of the
 // last test / cmp executed. eax is saved and restored.
 // FUNCTION: GP4 0x004110dd
 void __cdecl FUN_004110dd(gp4::Regs* r) {
-    const Unknown_004110dd* rec = reinterpret_cast<const Unknown_004110dd*>(static_cast<uintptr_t>(r->esi));
-    const uint32_t state = rec->State40;
+    const CarDynamicData* rec = reinterpret_cast<const CarDynamicData*>(static_cast<uintptr_t>(r->esi));
+    const uint32_t state = rec->missingCarParts;
 
     uint32_t flags;
     bool refused;
@@ -56,12 +49,12 @@ void __cdecl FUN_004110dd(gp4::Regs* r) {
         if (both == 0x280u) {
             refused = true;
         } else {
-            const uint32_t bitA = rec->Flags7B & 2u;
+            const uint32_t bitA = rec->flags_0x7B & 2u;
             flags = logicFlags8(bitA);
             if (bitA == 0u) {
                 refused = true;
             } else {
-                const uint32_t bitB = rec->FlagsFE & 0x20u;
+                const uint32_t bitB = rec->flags_0x0FE & 0x20u;
                 flags = logicFlags8(bitB);
                 refused = (bitB == 0u);
             }

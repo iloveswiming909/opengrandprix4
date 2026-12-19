@@ -1,32 +1,42 @@
-# STATE (generated 2026-12-19 14:23 by `tools/state.py`; edit `docs/STATE.in.md`)
+# STATE (generated 2026-12-19 18:08 by `tools/state.py`; edit `docs/STATE.in.md`)
 
-- Ledger: accepted 6,321, accepted-runtime 319, deferred 180, todo 1,715, excluded 4,327; 38.47% of game code bytes.
-- Active goal `race`: todo 711, deferred 120, accepted 3,630.
-- Todo by size: <=48 161, 49-128 306, 129-256 472, 257-512 322, >512 454 (size in bytes: count).
-- Names 252 (121 confirmed); 0 proposals open.
+- Ledger: accepted 6,344, accepted-runtime 320, deferred 175, todo 1,693, excluded 4,327; 39.084% of game code bytes.
+- Active goal `race`: todo 706, deferred 114, accepted 3,640.
+- Todo by size: <=48 161, 49-128 297, 129-256 466, 257-512 322, >512 447 (size in bytes: count).
+- Names 262 (121 confirmed); 0 proposals open.
 - Last regress verdicts: pass 6151, pass-pending-runtime 256, fail 179.
 
-## Now (2026-12-19, branch desktop/production-6)
+## Now (2026-12-19, branch desktop/production-7)
 
-Session note `docs/SESSION-2026-12-18-desktop-p6.md`: checkpoint 8 (merge, Devin notes acted on, PR #87), then
-wave j: 126 functions accepted by Sonnet <=256 B + Opus retries (10/12), 14 deferred (heap model, COM models,
-dead code); waiver 0x00494e60; tips in regs/win32/cpp/specs. Next: wave k on the same rules; Devin works the
-note's "Next checkpoint" items 1-16.
+Session note `docs/SESSION-2026-12-19-desktop-p7.md`: checkpoint 9 (merge #90-#100, regress triage: 0 real
+breaks, dead-code and fault waivers, laptop sessions 29-31 adopted, lane B names), phase 6 batch, then wave k
+(Sonnet <=256 B in batches of ~12). Devin works the p6 note's items 1-16 and p7's 17-22.
+
+**Next (owner, 2026-12-19, `docs/PLAN-2026-12-19-devin-first.md`):** no wave k. Lane B moves to
+`tools/laneb_driver.py` (headless Devin SWE, every size; the owner starts it after this merge). The lead's
+Claude budget goes to the daily checkpoint, the driver's report and Opus retries. Split the open p6/p7 "Next
+checkpoint" items by lane:
+- A1 (gate, harness, oracle): 9, 10, 14, 20.
+- A2 (models, stubs, tools): 8, 11, 13, 17, 18, 23, and 22's ReadFile model.
+- C (specs, layouts): 5, 6, 7, 15, 19, 21, and 22's specs for the D2 functions.
+
+Items 1-4, 12 and 16 look closed by #97-#102 and the 6 h lease; the lead confirms.
 
 ## Open decisions (owner)
 
 - Deleting anything in `build/captures/`.
-- Coverage waivers for provably dead code (4 deferrals: 0x005bcc50, 0x0045eda0, 0x00471ce0, 0x00475b40; session note p6).
 
 ## For weekly review (lead rulings)
 
+- Ckpt 9 (p7 note): dead-code waivers (owner ruling 12-19; `dead:` reason prefix) 0x0045eda0, 0x005bcc50,
+  0x00471ce0, 0x00475b40, 0x00535d14 (0x535fe1 refused); fault waivers 0x004c6550, 0x00467b50. Regress rule: only
+  a gate mismatch is a break; 58 new fails, 0 breaks (50 D2, 1 timeout 0x005b4480, 7 stale try verdicts).
 - Coverage waivers `specs/coverage_waivers.tsv`: 0x005aa160 (6 blocks); 0x004d4b50, 0x004d2980, 0x004d2330
   (blocks + taken directions, faults 0x4d4b6b, 0x5ab790, 0x5ab600; ckpt 4-5).
 - 0x004302e7 kept as a start (0x0042ff39 accepted, tail-calls it); 0x005db088 renamed sprintf (p5, laptop request).
 - N8 `docs/c6/n8-rulings.tsv` (+0x005cfd20, 0x005bd470 R2); extent merges in
   `docs/boundaries/rulings-manual.tsv` (0x005cd4d0, 0x005bd760, 0x005cd420).
-- Ckpt 3 gates re-verified on 331 functions, ckpt 7 on 48, not all (nightly does it).
-- DirectSound enumeration level (b) built by Devin (#80); 0x004d5140 still blocked (ruling below).
+- Ckpt 3/7 gates re-verified on 331/48 functions (nightly does the rest); DirectSound level (b) by Devin (#80).
 - D4 phase 6 re-accept route (ckpt 8): no-model lead batch, twin-script style: each `tools/phase6_apply.py`
   candidate through `work try --accept` as lead between waves; passes accepted, failures left alone.
 - 0x004d5140 hidden-input `ebx` (ckpt 8): no waiver, no declared register; gate fix (same deterministic

@@ -13,7 +13,7 @@ struct Unknown_005cc2e0 {
 // Unbinds texture stages 0 and 1 on the Direct3D device, then releases the font texture held at
 // +0x2148c (logging the "Font_Released!" banner first) and clears the pointer.
 // FUNCTION: GP4 0x005cc2e0
-void __fastcall FUN_005cc2e0(Unknown_005cc2e0* self) {
+void __fastcall Font_Release(Unknown_005cc2e0* self) {
     GP4_D3D_DEVICE->SetTexture(0, nullptr);
     GP4_D3D_DEVICE->SetTexture(1, nullptr);
     if (self->Texture2148c != nullptr) {
@@ -22,4 +22,4 @@ void __fastcall FUN_005cc2e0(Unknown_005cc2e0* self) {
         self->Texture2148c = nullptr;
     }
 }
-GP4_IMPL(0x005cc2e0, FUN_005cc2e0, "thiscall(ptr[0x21500]:{0x2148c:nptr[16]:com=IDirect3DTexture8}) -> void; globals=layout=d3ddev_00b2e808")
+GP4_IMPL(0x005cc2e0, Font_Release, "thiscall(ptr[0x21500]:{0x2148c:nptr[16]:com=IDirect3DTexture8}) -> void; globals=layout=d3ddev_00b2e808")

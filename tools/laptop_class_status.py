@@ -164,6 +164,13 @@ HEADERS = {
     # been accepted); the last one, 0x005f0e3c, is still all-todo
     "Class_005f0ebc.h": ("Class_005f0ebc", ["V0x005f0ebc"]),
     "Class_005f0f08.h": ("Class_005f0f08", ["V0x005f0f08"]),
+    # session 33: the 0x005f0f4c family (GPAudio, named by its own "GPAudio::To3D()" string, and the
+    # derived object F1AudioDataReceiver builds) and two member classes (inside Class_005f0524 and
+    # Class_005f0e54)
+    "GPAudio.h": ("GPAudio", ["V0x005f0f4c", "V0x005f0f64"]),
+    "Class_005f0f64.h": ("Class_005f0f64", ["V0x005f0f64"]),
+    "Class_005f05cc.h": ("Class_005f05cc", ["V0x005f05cc"]),
+    "Class_005f0efc.h": ("Class_005f0efc", ["V0x005f0efc"]),
 }
 # Base headers that take derived evidence (owner answer 2026-12-10 (3)): base size and its own evidence,
 # read from GP4.exe (the constructor's or destructor's farthest store). A derived use at or past the
@@ -174,6 +181,7 @@ BASE_SIZE_OWN = {
     "Class_005f0548": (0x298, "the base constructor 0x00454370 (todo, disassembly) stores up to the byte at +0x294"),
     "Class_005fa374": (0x18, "the base constructor 0x005ce0c0 (accepted) zeroes up to +0x14..+0x17"
                        .replace("0x005ce0c0", "0x005cad60")),
+    "GPAudio": (0x26d, "the base constructor 0x004d6460 (accepted) stores up to the byte at +0x26c"),
 }
 # variable-index stores of constants (owner answer 2026-12-10 (3)): "initialiser"; none known yet
 # (0x005d8700 stores its argument `value`)

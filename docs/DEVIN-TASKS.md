@@ -1,12 +1,15 @@
 # Devin tasks (the desktop's second session)
 
-Written 2026-12-17 (owner request); lanes widened 2026-12-18 (`docs/SPEED-PLAN-2026-12-18.md`). The Devin
-session runs on the Windows PC beside the Claude lead. It has its own plan, separate from the Claude plan the
-desktop lead shares, and Devin's own SWE models are free in Devin Desktop and Devin CLI on the Pro, Max and
-Teams plans. So it takes the work that costs the most per result: engineering between checkpoints (lane A) and
-every function over 256 bytes (lane B), 85% of the code still to do. A SWE worker's only cost is a slot on the
-PC, so lane B runs whenever the machine budget below allows. It never takes the lead's authority: one ledger,
-one lead.
+Written 2026-12-17 (owner request); lanes widened 2026-12-18 (`docs/SPEED-PLAN-2026-12-18.md`); Devin first from
+2026-12-19 (`docs/PLAN-2026-12-19-devin-first.md`). Devin runs on the Windows PC beside the Claude lead. Its SWE
+models use no plan usage (owner checked the meter, 2026-12-19); Fusion and the frontier models do. So every
+Devin lane runs on SWE or SWE Max, and Devin does the bulk of the work:
+
+- lane B: every function, every size, run headless by `tools/laneb_driver.py`;
+- lanes A1 and A2: engineering by pull request;
+- lane C: specs and layouts by pull request.
+
+It never takes the lead's authority: one ledger, one lead.
 
 Session start: read `docs/STATE.md` in the main checkout (read only), this file, `AGENTS.md`. Nothing else.
 
@@ -14,8 +17,8 @@ Session start: read `docs/STATE.md` in the main checkout (read only), this file,
 
 | Place | Used for | Rules |
 |---|---|---|
-| Worktree `..\ogp4-devin` (a `git worktree` of this repo) | every tracked file Devin edits (lane A, its notes) | branches `devin/<topic>-<nn>` from `origin/main`; merge `origin/main` before the pull request; never push `main`, never force-push |
-| Main checkout `opengrandprix4` | lane B workers only | no edit to any tracked file, no git command that changes state; only `build/scratch/` and the worker commands of `gp4re work` |
+| Worktrees `..\ogp4-devin` (lane A1), `..\ogp4-devin2` (lane A2), `..\ogp4-devinc` (lane C), each a `git worktree` of this repo | every tracked file Devin edits (lanes A and C, their notes) | branches `devin/<topic>-<nn>` from `origin/main`; merge `origin/main` before the pull request; never push `main`, never force-push |
+| Main checkout `opengrandprix4` | lane B workers only (launched by `tools/laneb_driver.py`) | no edit to any tracked file, no git command that changes state; only `build/scratch/` and the worker commands of `gp4re work` |
 
 The worktree has no game, ledger or captures (all untracked). Tests there: set `GP4RE_EXE` to the install's
 `GP4.exe` (read only). A test that needs a ledger uses a copy from `state/backups/`, never
@@ -34,17 +37,29 @@ Lead-only commands stay the lead's: `work requeue|exclude|include|name --force|s
 
 ## Models (by lane)
 
-- Lane A main session: **Fusion** (frontier lead + SWE sidekick).
-- Lane B main session: plain **`swe`**, not Fusion. Run it as its own session (or switch with `/model`) so
-  its context stays short: it only launches workers and reads one JSON line each.
-- Workers launch as `gp4-worker` / `gp4-worker-big` background subagents, never the built-in
-  `subagent_general`, which inherits the main session's model.
+SWE uses no plan usage; Fusion, Opus and GPT do (owner, 2026-12-19). So:
+
+- Lane B: `tools/laneb_driver.py` runs each worker as `devin -p --model swe` (first pass) or `--model swe-2-1-max`
+  (the ladder's second pass). No chat session runs lane B; close the old one before starting the driver.
+- Lanes A1, A2 and C: **SWE-2.1 at Max** reasoning (`/model`). Not Fusion.
+- The laptop: SWE-2.1 (High or Max).
+- `gp4-worker-big` (Opus) and `gp4-worker-big-gpt` are kept but unused. They run only for a job the owner names.
+- Default subagent model (settings): SWE-2.1, so nothing a session starts falls back to the router or Fusion.
 
 ## Lane A: engineering (worktree, pull requests)
 
-The lead merges Devin's pull requests **only at a checkpoint**: `gp4re/`, `config/`, `include/gp4/`, `specs/`
-and the hooks are frozen for the length of a wave (`tools/wave_freeze.py`), and a pull request that lands in
-the main checkout mid-wave breaks the freeze. Each item ships with a test, as the checkpoint sub-agents did.
+The lead merges Devin's pull requests **only at a checkpoint** (daily, evening, under `state/INGAME`, so the
+driver launches nothing while the main checkout switches). Pull requests that touch `gp4re/`, `config/` or the
+runtime move every regress fingerprint, which makes the next nightly a full regress with lane B stopped. They
+merge **every second day**, together, until D14 lands. Each item ships with a test.
+
+Two lane A sessions run at once, each in its own worktree, on disjoint lists. The lead's "Next checkpoint" list
+marks each item A1 or A2:
+
+- **A1** takes gate, harness, oracle and liveness work (`gp4re/emu.py`, `verify.py`, `liveness.py`, the runtime).
+- **A2** takes COM and Win32 models, stubs, `layout_gen`, tools and the lifter.
+
+Two items that touch the same file go to the same session.
 
 | Item | Work | Done when |
 |---|---|---|
@@ -59,79 +74,100 @@ the main checkout mid-wave breaks the freeze. Each item ships with a test, as th
 | D8 | Lifted reference in context packets: once the lifter passes the emu gate on a function, `work show` appends its lifted C for functions over 256 bytes beside the Ghidra pseudocode (exact flags and x87 order) | test on 5 functions; packet size reported |
 | D9 | Nightly: full regress on Sundays or with `--full`, `regress --changed` on other nights; `build/nightly/RUNNING` while it runs (`tools/nightly.py`, done in the 2026-12-18 pull request) | the first Monday night's `summary.json` shows the `--changed` run; lane B pauses only while `RUNNING` exists |
 | D10 | Profiles: confirm at session start that `gp4-worker` and `gp4-worker-big` are in the subagent list (they register only at session start, from the checkout the session opened). Find the exact model strings Devin accepts for SWE at its highest reasoning level and for a GPT frontier model, and add `gp4-worker-max` (free SWE, highest level, `--addr`, CAP 6) and `gp4-worker-big-gpt` | the three profiles listed by a fresh session; one smoke worker each |
-| D11 | Measures per lane B batch: accepts per worker-hour for SWE profiles, quota used per accept for frontier profiles, INCONCLUSIVE count, peak free memory | a line per batch in the session note; a band moves between the pools on these numbers |
+| D11 | Measures per lane B batch: accepts per worker-hour and accept rate per pass, INCONCLUSIVE count, free memory | done by `tools/laneb_driver.py --report` (from `build/laneb/driver.jsonl`) |
 | D12 | A laptop role for the guard: `tools/hooks/guard.py --devin` reads `GP4_ROLE=laptop` from the environment and applies the laptop's fence table (`docs/LAPTOP-TASKS.md`) instead of the worker fence, so the laptop's Devin CLI can run from an ordinary checkout | test: a laptop write to `include/gp4/types/proposed/` passes, one to `src/` is blocked |
+| D13 | Lane B driver live check: the first run of `tools/laneb_driver.py` on the PC. Its fence check must print "fence check passed". If the hooks do not run under `devin -p`, add a Devin `permissions` allow-list (writes under `build/scratch/`; exec only `GP4RE_AGENT=* .venv/Scripts/python.exe -m gp4re work claim|show|probe|try|defer` and read-only git) and run the driver with `--permission-mode normal` | the fence check passes under one of the two; a note with the driver's first 20 workers from `--report` |
+| D14 | Finer regress fingerprint: `gate` in `gp4re/verify.py::dep_fingerprint` is one hash of every gate module, so any lane A change re-verifies all 6,600 accepted functions (5.6 h, lane B stopped). Split it: a stubs/COM-model change re-verifies only the functions whose imports or `com=` specs reach the changed model; a liveness change only the functions whose callers it changes; other gate files as now. The Sunday full run stays as the backstop | a test that a stubs-only change marks only importers as changed; the first nightly after a stubs-only merge runs in under an hour |
+| D15 | `work claim --peek`: print how many functions a filter would claim, without claiming, so the driver does not spend a worker to find a band empty | test; the driver uses it before each band launch |
+| D16 | If the owner finds SWE-2.1 Ultrafast free: run the driver with `--model <ultrafast id>` for 20 functions beside `swe`, and compare accepts per worker-hour and accept rate in `--report` | the faster model is the default if its accept rate is within 5 points |
+| D17 | The 0x005d42c0 class of error: an accepted function that a stronger input shows wrong (lane A found the cursor never advanced). Add to lane C: for every strengthen request, run the strengthened spec against the accepted source and report a gate mismatch to the lead as a real break | the lead's list gets real breaks with the input that shows them |
 
-## Lane B: workers on the shared ledger (main checkout)
+## Lane B: workers on the shared ledger (main checkout), run by `tools/laneb_driver.py`
 
-Claims are atomic and leased (`gp4re/work.py`), so two pools can claim at once. The lanes are disjoint by
-size, so they also never compete for a function:
+No chat session orchestrates lane B any more. The driver is a plain Python process, started by the owner in a
+terminal in the main checkout (`.venv\Scripts\python.exe tools\laneb_driver.py`), and it runs until
+`state/STOP`. The script's docstring has the details. In short:
 
-| Pool | Claims | Never |
-|---|---|---|
-| Claude waves (lead) | `--max-size 256` (head and small bands), twins, cluster waves up to 256 | `--min-size 257` |
-| Devin | `--min-size 257`, in the order below; `--addr <ADDR>` for addresses the lead lists for Devin (the 49-256 pilot, retries) | anything of 256 bytes or less without that list |
+- **Workers.** Each is a `devin -p` process whose prompt is the `.devin/agents/gp4-worker.md` (or
+  `gp4-worker-max.md`) body plus the prompt line, `GP4RE_AGENT=dvNNN` in its environment, fenced by
+  `.devin/hooks.v1.json`. IDs continue after the highest `dv` in the ledger's events.
+- **Fence check.** Before the first worker, one worker is told to write outside `build/scratch/` and to run a
+  lead-only command. If the file appears, or `devin` returns nothing, the driver stops (D13).
+- **Claim order.** Every size, ready functions first (`bands()`):
+  1. `--min-size 513 --callees-done --capture-first`, CAP 4
+  2. `--min-size 257 --max-size 512 --callees-done`, CAP 8
+  3. `--max-size 256 --callees-done`, N 3, COUNT 3, CAP 8
+  4. the same three without `--callees-done`
+  5. all six with `--goal ''`
 
-Claim order for Devin: take the first filter that does not return `"empty": true`:
+  A band whose worker returns with nothing claimed rests for 30 minutes.
+- **Ladder.** First pass on `swe`. A deferral gets one `swe-2-1-max` pass (`--addr`, CAP 10), queued at once,
+  holding at most a third of the slots. What that pass defers goes to "For the lead" in the report. No paid model.
+- **Dead workers.** A worker that exits without a JSON line, or passes `--worker-timeout` (150 min; the lease is
+  6 h), is killed. Its open claims are released with `work release` as that worker, and the function gets one
+  recovery pass.
+- **Budget.** See the next section.
+- **Records.** `build/laneb/logs/<id>.log` (each worker's output), `build/laneb/driver.jsonl` (one line per
+  worker). `--report` writes `build/laneb/report.md`, which has:
+  - the D11 measures per pass;
+  - deferrals after the free ladder;
+  - needs, proposed names (as `name_batch` input) and idioms.
 
-1. `--min-size 257 --callees-done --capture-first`
-2. `--min-size 257 --callees-done`
-3. `--min-size 257` (callees not yet done are called through their original addresses, AGENTS.md rule 6)
-4. the same three with `--goal ''` once the active goal has none left
+  This replaces the lane B session note: the lead reads the report at the checkpoint.
+- **Lead lists.** Addresses the lead wants retried go under "For Devin" in the session note. The driver reads no
+  list itself. Run them with a second driver started with `--once`, or let `work claim --addr` pick them up
+  once D15 adds a list.
 
-Caps: `CAP=4` for functions over 512 bytes, `CAP=8` for 257-512 (pass the band with `--max-size 512` or
-`--min-size 513` when a batch should keep to one cap).
+The gates decide, as for every worker.
 
-- Profiles: `.devin/agents/gp4-worker.md` (`model: swe`, free) runs the first pass of everything over 256
-  bytes (`N=1 COUNT=1`, caps above) and the lead's listed `--addr` functions (`CAP=8`).
-  `.devin/agents/gp4-worker-big.md` (`model: opus`, Devin quota) is the frontier escalation for a function that
-  deferred on the free ladder: `--addr <ADDR>`, `N=1 COUNT=1 CAP=10`
-  (`work claim --addr` claims `deferred` rows directly, so no lead `requeue` is needed). Both read the
-  protocol core in `.claude/agents/gp4-worker.md`, so the two pools follow one frozen text. Launch as
-  background subagents with the lead's prompt line:
-  `Follow your gp4-worker protocol. ID=<id> FILTERS=<filters> N=<n> COUNT=<count> CAP=<cap>`.
-- IDs: `dv001`, `dv002`, ... never reused, never a wave letter of the lead's.
-- Goal: the active goal first (no `--goal`); `--goal ''` only when the claim order above is empty for it.
-- The gates decide, as for every worker. A worker that ends without a summary: its claim's lease runs out
-  after 2 h, or the lead defers it at the sweep.
-- Model ladder: free first, paid only on failure. (1) `gp4-worker` (free SWE) at the caps above. (2) A
-  deferral gets one `gp4-worker-max` pass (free SWE at its highest reasoning level, `--addr`, CAP 6) once D10
-  adds it; until then one more `gp4-worker` pass with `--addr`, whose packet carries the first pass's attempts.
-  (3) One frontier pass on the Devin quota: `gp4-worker-big` (`opus`) or `gp4-worker-big-gpt`, `--addr`, CAP 10;
-  measure both families on the first 10 and keep the one that accepts more per unit of quota. (4) Then "For the
-  lead": a Claude Opus retry, a layout or model (lane A), or a ruling. Drop step 3 if step 2 accepts as often
-  (D11), and re-measure every 30 accepts.
-- Pilot on 256 bytes or less: when the lead lists 30 functions of 49-256 bytes under "For Devin", run them
-  through steps 1-2 (`CAP=8`). At 70% accepted or better the lead moves those bands to this pool.
+## Lane C: specs and layouts (worktree `..\ogp4-devinc`, pull requests)
+
+Weak passes and runtime-pending verdicts are the verification debt that lane B does not reduce. Lane C works
+through it with SWE Max, by pull request, in `specs/` and `specs/layouts/` only:
+
+1. Strengthen requests: p6 note items 6 and 15, p7 item 21, and the "Strengthen" lines of each driver report.
+   These are layouts or value sets for unvaried bytes and uncovered branches.
+2. The 50 zero-coverage functions of the p7 note, section 2 (accepted-runtime with a pending verdict that
+   attested to nothing): specs that reach the body.
+3. Accepted-runtime functions whose only blocker is an input layout. Leave those that need an import model to
+   A2, and those that need the in-game T2 run to the owner.
+
+Each pull request lists its addresses. The lead re-verifies them at the checkpoint as a no-model batch (the
+phase 6 route: `work try --accept` as lead). A gate mismatch under the stronger spec is a real break, which the
+lead requeues (D17).
 
 ## Machine budget (Ryzen 5 2600, 16 GB)
 
-A try compiles and emulates; under load the emu gate's 300 s wall turns passes into INCONCLUSIVE.
+A try compiles and emulates; under load the emu gate's 300 s wall turns passes into INCONCLUSIVE. The driver
+applies this table itself:
 
-Lane B is the critical path (it holds 85% of the remaining bytes), so it keeps its slots and Claude waves fit
-around it. Check before every launch:
-
-| Situation | Devin workers |
+| Situation | Lane B workers |
 |---|---|
-| A Claude wave is running | 4 (the lead keeps at most 6 of its own in flight) |
-| The Claude session is at its usage limit or closed | 6 |
-| Free memory under 3 GB, or 2 or more INCONCLUSIVE verdicts in the last hour | one fewer per check, down to 2; back up one per clean hour |
-| `state/INGAME` exists (the owner is at the PC for an in-game step, or the lead is merging at a checkpoint; the lead or the owner creates and removes it) | none; check before every launch and every 10 minutes; running ones finish their try and stop |
-| `build/nightly/RUNNING` exists (the nightly is running; a full regress on Sundays takes about 4.75 h at 4 jobs, other nights only what changed) | none |
-| `state/STOP` exists | none |
+| Start | 6 |
+| Every 10 minutes: free memory under 3 GB, or 2 or more emu wall-clock timeouts in the last hour | one fewer, down to 2 |
+| Every 10 minutes: 4.5 GB or more free and no timeout in the last hour | one more, up to `--max-workers` (8) |
+| Free memory under 2.5 GB at a launch | no launch |
+| `state/INGAME` exists (an in-game step, or the lead merging at a checkpoint) | no launch; running workers finish |
+| `build/nightly/RUNNING` exists | no launch; running workers finish |
+| `state/STOP` exists | no launch; the driver exits when the pool is empty |
 
-Lane A never needs the budget beyond its own unit tests; a regress or a build of the whole set is the
-lead's or the nightly's.
+The lane A and C sessions' probes and the lead's re-verify batches share the memory. The driver sees that in
+free memory and adapts, so they need no slots of their own. Do not run a full regress by hand while the driver
+runs: the nightly does it.
 
 ## Notes and accounting
 
-One note per session in the worktree, `docs/devin/SESSION-<date>[-n].md`: lane A items with their tests, lane B
-ids with accepts and defers (from each worker's JSON line), the D11 measures, "For the lead" (requeues,
-names, rulings wanted), "Next" (at most five lines). The lead reads only "For the lead".
+One note per lane A or lane C session in its worktree, `docs/devin/SESSION-<date>[-n].md`, with:
+
+- the items done, with their tests;
+- "For the lead": requeues, names and rulings wanted;
+- "Next", at most five lines.
+
+The lead reads only "For the lead". Lane B has no note: `tools/laneb_driver.py --report` is its record.
 
 ## Never
 
 Edit a tracked file in the main checkout; run a lead-only command; open a pull request that mixes lane A
-items of two checkpoints; claim 256 bytes or less without the lead's list; run workers during an in-game
-step or the nightly; write inside `Grand-Prix-4/`; push to `main` or force-push; commit third-party code,
+items of two checkpoints; run an interactive lane B session while the driver runs; use Fusion, Opus or GPT
+without the owner's go for that job; run workers during an in-game step or the nightly; write inside `Grand-Prix-4/`; push to `main` or force-push; commit third-party code,
 data, exes or original bytes.

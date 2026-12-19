@@ -1,0 +1,7 @@
+file	function	class	kind	offsets	fields	mismatches	declares_struct
+src/gp4/c/0045/0045c200.cpp	0x0045c200	Class_005f05cc	member	0x0:const void*:w; 0x4:uint32_t:w; 0x8:uint32_t:w; 0xc:uint32_t:w; 0x10:int32_t:w; 0x20:uint32_t:w; 0x26:uint8_t:w	vtable (4 B, confirmed); field_04 (4 B, confirmed); field_08 (4 B, confirmed); buffer_0c (4 B, confirmed); field_10 (4 B, confirmed); buffer_20 (4 B, confirmed); field_26 (1 B, confirmed)		yes
+src/gp4/c/0045/0045c230.cpp	0x0045c230	Class_005f05cc	member	0x0:const void*:w; 0xc:void*:rw; 0x20:void*:rw	vtable (4 B, confirmed); buffer_0c (4 B, confirmed); buffer_20 (4 B, confirmed)		yes
+src/gp4/c/0045/0045c290.cpp	0x0045c290	Class_005f05cc	member	0x0:const void*:w; 0xc:void*:rw; 0x20:void*:rw	vtable (4 B, confirmed); buffer_0c (4 B, confirmed); buffer_20 (4 B, confirmed)		yes
+src/gp4/c/004d/004d3940.cpp	0x004d3940	Class_005f0efc	member	0x0:uint32_t:w; 0x8:uint32_t[0x15]:w; 0x5c:uint16_t[0x15]:w; 0x86:uint16_t[0x15]:w	vtable (4 B, confirmed); words_008 (84 B, confirmed); marks_05c (42 B, confirmed); marks_086 (42 B, confirmed)		yes
+src/gp4/c/004d/004d39a0.cpp	0x004d39a0	Class_005f0efc	member	0x0:uint32_t:w	vtable (4 B, confirmed)		yes
+src/gp4/c/004d/004d39c0.cpp	0x004d39c0	Class_005f0efc	member	0x0:uint32_t:w	vtable (4 B, confirmed)		yes

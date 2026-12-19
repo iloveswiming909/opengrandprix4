@@ -1,6 +1,6 @@
 ---
 name: gp4-worker-max
-description: "Free SWE Max escalation worker for GP4.exe on the Devin session (docs/DEVIN-TASKS.md, lane B, model ladder step 2). Retries one function over 256 bytes that gp4-worker deferred at its first-pass cap, claimed directly by --addr <ADDR> (deferred rows need no lead requeue), N=1 COUNT=1 CAP=10. Same protocol as gp4-worker. Returns a one-line JSON summary. Prompt line - Follow your gp4-worker protocol. ID=<id> FILTERS=<filters> N=<n> COUNT=<count> CAP=<cap>"
+description: "Free SWE Max worker for GP4.exe, Devin lane B ladder step 2 (docs/DEVIN-TASKS.md). Run by tools/laneb_driver.py for one function that a first-pass worker deferred, claimed directly by --addr <ADDR> (deferred rows need no lead requeue), N=1 COUNT=1 CAP=10. Same protocol as gp4-worker. Returns a one-line JSON summary. Prompt line - Follow your gp4-worker protocol. ID=<id> FILTERS=<filters> N=<n> COUNT=<count> CAP=<cap>"
 model: swe-2-1-max
 allowed-tools:
   - read
