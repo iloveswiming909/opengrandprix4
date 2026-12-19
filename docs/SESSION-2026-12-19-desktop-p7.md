@@ -110,6 +110,15 @@ Items 1-16 of `docs/SESSION-2026-12-18-desktop-p6.md` stay open unless #97 close
     rows, and the lead re-runs them. The 7 timeouts: find why a phase 6 try of 0x00416981 (66 B) runs over 15 min
     when a plain `verify` of a neighbour takes 16 s.
 
+24. Wave k batch 1 needs: 0x004fcb60 collision mesh globals (0x009edc60, 0x009ee120, 0x009f1280, 0x009fb0ac) so
+    0x00453330 queries hit; 0x0054c39b combined layout pool_005387dc + slots_005388ed + pool_00538921 and a MoveFileA
+    model; 0x0054c2a3 bound for the f1system.txt record at 0x833b4a (+0x38 buffer, +0x40 length); 0x0055379f bound
+    for fx owner state / 0x00866478 / 0x00866e14; frame-depth handling for a callee that stores a stack address
+    (0x004ff550, 0x004ff590, unless the Opus retry passes). Strengthen: 0x004841d0 (0x4c-byte records at self+0x24),
+    0x00506c40 (vtable +0x98 beyond DirectPlay), 0x0045a580 (0x0063ef90), 0x004fd4a0 (0x006698e8), 0x004cb6c0
+    (0x0051ade3 table), 0x004c2c70 (car records 0x0066ff60, 0x00675958), 0x0046b4a0, 0x005d2050 (CRT stream
+    globals), 0x00450ec0 (+0x2c items), 0x005b8d30 (0x00b308d8), 0x0049dab0 (0x007c2acc, car +0x7f).
+
 ## For Devin
 
 - Retry 0x00446620 (big): #97's library-call liveness fix removes the ecx/edx blocker; the remaining one is
@@ -121,3 +130,12 @@ Items 1-16 of `docs/SESSION-2026-12-18-desktop-p6.md` stay open unless #97 close
   0x004a61a0: arg-slot reuse (`[esp+0x48]` row counter), a candidate fix for the pool. 0x00463160: ten invalid
   cases fault the original at 0x004634e2 (null surface output): a coherent surface/texture layout first; a
   narrow fault waiver only for proven null-output paths, which the lead then checks.
+
+## 6. Wave k (frozen 2026-12-19T18:19:58Z; Sonnet `--max-size 256 N=6 COUNT=3 CAP=8`, one Opus retry, at most 6 in flight)
+
+Batches of about 12 workers with a sweep between batches; at each sweep a claim older than 90 minutes with no
+summary is deferred (until Devin's item 16, lease length, lands). Twin script run first (result below).
+
+| Batch | Workers | Accepted | Deferred | Notes |
+|---|---|---|---|---|
+| 1 | k01-k12 Sonnet | 59 by workers (incl. 0x00475b40 and 0x0045eda0, the ckpt 9 waiver requeues) + 4 by the lead after fault/dead waivers (0x004df470, 0x00485080, 0x005badf0 with `allocfail=1` removed, 0x0050aa00 dead) | 9: 0x00481660, 0x00481720 (callee 0x471890 overruns the 256-wchar buffer onto the return address), 0x004ff550, 0x004ff590 (callee 0x004ff640 stores a stack address: frame depth), 0x004fcb60 (collision mesh globals layout), 0x00509ed0 (tail jmp into todo 0x4cade0), 0x0054c2a3 (300 s wall, f1system.txt record), 0x0054c39b (pool/slot layouts, MoveFileA), 0x0055379f (300 s wall, fx state) | twin script before k: 0x0050c846, 0x0050e2da accepted; 4 released. Opus retries from this batch: 0x004ff550 (k13), 0x00481660 (k14) |
