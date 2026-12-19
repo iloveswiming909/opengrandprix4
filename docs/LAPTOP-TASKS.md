@@ -1,4 +1,4 @@
-# Laptop tasks (handoff for the laptop's chat and Claude Code session)
+# Laptop tasks (handoff for the laptop's chat and model sessions)
 
 Rewritten 2026-12-10 (session 24) around the list L6-L9 from `docs/OpenGP4 Workflow Review (10 Dec 2026).md`
 ("Laptop (new list L6-L9)", "Community sources revisited"). L0-L5, their status blocks and the history are in
@@ -46,11 +46,13 @@ rows are. Modded exes are owner-gated: list them, do not fetch or diff them with
 A session prompt may be just "carry on": these rules apply to each session without being repeated.
 
 1. **A session runs only when an item is pending** (see the task lists below). L7 and every script run at any
-   time: they cost no Claude tokens. Model work (L10-L12) runs on **Devin CLI with its free SWE model** (from
-   2026-12-18, `docs/SPEED-PLAN-2026-12-18.md`), so it no longer waits for a checkpoint; the same rules, fence
+   time: they cost no model tokens. Model work (L10-L12) runs on **Devin CLI with the free SWE model**
+   (`docs/PLAN-2026-12-19-devin-first.md`), so sessions go back to back: start the next item as soon as its
+   pull request is open, still one session at a time on this machine. If more than three of the laptop's pull
+   requests sit unadopted, slow down: finish the current item and wait for a checkpoint. The same rules, fence
    and branch names apply. Start Devin from a linked worktree (`git worktree add ../ogp4-laptop -b <branch>
-   origin/main`): in an ordinary checkout the repository's Devin hook fences writes to `build/scratch/`. A Claude session is the fallback for an item whose Devin result the desktop
-   rejected, and stays one per desktop checkpoint. End a session when its subtask is done, not when the list is.
+   origin/main`): in an ordinary checkout the repository's Devin hook fences writes to `build/scratch/`.
+   End a session when its subtask is done, not when the list is.
 2. **No subagents.** The laptop session does all of its work itself (no Agent tool, workers or forks).
 3. **One branch per session.** Pull `main`, branch `checkpoint/laptop-<topic>-<nn>` from it. Before opening the
    pull request, merge `origin/main` into the branch (a merge, never a rebase or force-push).
@@ -102,30 +104,38 @@ substitutions (type, field and name) from the adoption lists, so the desktop's r
 
 ## Tasks L10-L12 (from 2026-12-17)
 
-The renderer (R2) holds 1,099 of the 1,940 functions left and 77% of their bytes; the desktop's waves claim it
-class cluster by class cluster. Order: L10, L12, L11.
+The lane B driver (`tools/laneb_driver.py`, `docs/PLAN-2026-12-19-devin-first.md`) works every size headless,
+so far more accepts land each day than any wave produced — most still named `FUN_`, and names are half the
+definition of done. Order: **L12, L10, L11**.
 
-**L10. Renderer class headers ahead of the waves.** From `progress/` (todo = game functions in
-`functions.tsv` with no ledger row) and `docs/t3/vtables.json`, rank the R2 class clusters by open methods and
-bytes. For each, in that order, write the proposed header (`include/gp4/types/proposed/`) from constructor,
-destructor and field-usage evidence with the standing tools, so a wave's workers start from a shared type and
-not a per-file `Unknown_<addr>` struct. One cluster family per session; the re-adoption line as in rule 8.
+**L10. Renderer class headers ahead of the driver.** Rank the R2 class clusters by what is still **todo in
+`progress/ledger.txt`** (`tools/laptop_r2_rank.py` and `docs/t3/vtables.json`): open methods and bytes, so a
+header is adopted before the driver reaches that family's functions, not after. **Skip a family whose
+functions are all accepted.** For each, in that order, write the proposed header
+(`include/gp4/types/proposed/`) from constructor, destructor and field-usage evidence with the standing
+tools, so a worker starts from a shared type and not a per-file `Unknown_<addr>` struct. One cluster family
+per session; the re-adoption line as in rule 8.
 
 **L11. Phase 6, the items that are not mechanical.** For the 124 items session 28 listed, propose the edit and
 say why behaviour is unchanged (signedness, pointer type, partial field), or mark the header field for
 correction. Output `docs/types/phase6-judgement.tsv` (addr, file, line, old, new, rule, evidence, risk). The
 desktop's gates decide each one; nothing is claimed from reading.
 
-**L12. Provisional names for accepted `FUN_` functions.** After each export, for the new accepts still named
-`FUN_`, propose a name with its evidence (strings, callers, vtable class, community sites; AGENTS.md rule 8),
-confirmed or provisional, in `docs/names/proposed-wave.tsv` (append). Scripted first (`tools/laptop_*.py`);
-a model reads only what the scripts cannot settle.
+**L12. Names for the `FUN_` accepts — the first task.** Two inputs:
+(a) the driver's proposals: the "Proposed names" block of `build/laneb/report.md` when the desktop commits
+it, or the rows of `docs/naming/laneb-*.tsv`. Check each name's evidence (disassembly, strings, callers,
+vtable class, community sites; AGENTS.md rule 8) and mark it **confirmable, provisional or rejected** in
+`docs/names/laneb-review.tsv` (addr, name, verdict, evidence, note).
+(b) the rest of the new accepts still named `FUN_` after each export: propose a name with its evidence
+(strings, callers, vtable class, community sites; AGENTS.md rule 8), confirmed or provisional, in
+`docs/names/proposed-wave.tsv` (append). Scripted first (`tools/laptop_*.py`); a model reads only what the
+scripts cannot settle.
 
 | Task | State | Latest note |
 |---|---|---|
 | L10 | in progress: the 0x005f0f4c family done — `GPAudio.h` (0x270, high name on the "GPAudio::To3D()" self-print in 0x004d6730), its derived `Class_005f0f64.h`, plus the member classes `Class_005f05cc.h` (of Class_005f0524) and `Class_005f0efc.h` (of Class_005f0e54); `Class_005f0548.h` gained `flag_218`/`loader_21c` (the GP4MESH loader slot 0x00456650). The 0x005f0464/0x005f060c deriveds stay headerless (todo ctors, 11.1). Coverage 86/195, 22 game vtables left — next: the 0x005f9a04 family. Also fixed the status pipeline: `field-usage.tsv` was stale, scan JSONs had lost their `--instance`/`--method` ties, and `laptop_field_usage.py`/`laptop_class_scan.py` gained the missing extraction patterns (raw-pointer derefs/subscripts, `GP4_GLOBAL(T*,inst)->member`, per-file struct member sizes) | `docs/laptop/SESSION-2026-12-19-3.md` |
 | L11 | pending | - |
-| L12 | pending | - |
+| L12 | in progress: first task — lane B name review (`docs/naming/laneb-*.tsv` -> `docs/names/laneb-review.tsv`), then new `FUN_` accepts -> `docs/names/proposed-wave.tsv` | `docs/laptop/SESSION-2026-12-19-4.md` |
 
 ## Never
 
