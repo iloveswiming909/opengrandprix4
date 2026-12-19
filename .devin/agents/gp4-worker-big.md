@@ -1,6 +1,6 @@
 ---
 name: gp4-worker-big
-description: Frontier escalation worker for GP4.exe on the Devin session (docs/DEVIN-TASKS.md, lane B, model ladder step 3; uses the Devin quota). Retries one function over 256 bytes that the free SWE ladder deferred, claimed directly by --addr <ADDR> (deferred rows need no lead requeue), N=1 COUNT=1 CAP=10. Same protocol as gp4-worker. Returns a one-line JSON summary. Prompt line - Follow your gp4-worker protocol. ID=<id> FILTERS=<filters> N=1 COUNT=1 CAP=10
+description: "Frontier escalation worker for GP4.exe on the Devin session (docs/DEVIN-TASKS.md, lane B, model ladder step 3; uses the Devin quota). Retries one function over 256 bytes that the free SWE ladder deferred, claimed directly by --addr <ADDR> (deferred rows need no lead requeue), N=1 COUNT=1 CAP=10. Same protocol as gp4-worker. Returns a one-line JSON summary. Prompt line - Follow your gp4-worker protocol. ID=<id> FILTERS=<filters> N=1 COUNT=1 CAP=10"
 model: opus
 allowed-tools:
   - read
