@@ -42,6 +42,12 @@ desktop's, and neither side writes in the other's part.
 
 - 2026-12-19 | re-adoption list (session 31, `python tools/laptop_readopt.py` on export 1c864e1; replaces session 30's line, which it includes) | please re-adopt these headers of `include/gp4/types/proposed/`. **New (13):** Class_005f04b8.h (new), Class_005f04b8_members.h (new), Class_005f0504.h (new), CReflectedScene.h, Class_005f0b44.h, Class_005f0cc4.h, Class_005f0cdc.h, Class_005f0db8.h, Class_005f0e18.h, Class_005f0e54.h, Class_005f0e6c.h, Class_005f0f20.h, Class_005f0f38_members.h. **Changed (1):** Class_005f0f38.h, the same comment-only diff as session 29's line. **Not a change (4):** the same four as session 30's line (FontManager.h's "no chain" comments; banner wording in Class_005f0850_members.h, Class_005fa6b0_members.h, GP4PPFlags.h) | evidence: `docs/laptop/SESSION-2026-12-19.md`; the 0x005f04b8/0x005f0504 pair (the renderer's device-state manager in the global 0x00a4dc28, size 0x2ba0: D3D-state pending queues, cached viewport/material/light 0, and its +0x4 handle/file manager, size 0xbb0); adoption `device_manager` (new): 0 files — the accepted methods carry per-file `Unknown_*` structs, so nothing names the type yet; layout check all OK. `tools/laptop_check_layout.py` EXTERNAL gained D3DLIGHT8 (104, 4). Same extractor-gap caveat as session 29: 26 fields in Class_005f04b8.h and 4 in Class_005f0504.h are marked confirmed on accepted uses the scan does not tie (per-offset accepted structs and the global); `laptop_class_status.py` prints them provisional if re-run
 
+- 2026-12-19 | re-adoption list (session 32, `python tools/laptop_readopt.py` on export 1c864e1; replaces session 31's line, which it includes) | please re-adopt these headers of `include/gp4/types/proposed/`. **New (23):** RenderTextureManager.h (new), Class_005f04e8.h (new), Class_005f0580.h (new), Class_005f0584.h (new), Class_005f0588.h (new), Class_005f05bc.h (new), Class_005f05c8.h (new), Class_005f0ebc.h (new), Class_005f0f08.h (new), Class_005f0f48.h (new), Class_005f04b8.h, Class_005f04b8_members.h, Class_005f0504.h, CReflectedScene.h, Class_005f0b44.h, Class_005f0cc4.h, Class_005f0cdc.h, Class_005f0db8.h, Class_005f0e18.h, Class_005f0e54.h, Class_005f0e6c.h, Class_005f0f20.h, Class_005f0f38_members.h. **Changed (1):** Class_005f0f38.h, the same comment-only diff as session 29's line. **Not a change (4):** the same four as session 31's line (FontManager.h's "no chain" comments; banner wording in Class_005f0850_members.h, Class_005fa6b0_members.h, GP4PPFlags.h) | evidence: `docs/laptop/SESSION-2026-12-19-2.md` and `docs/types/README.md`, "The zero-open vtables (session 32)". New: the ten zero-open vtables — `RenderTextureManager` (0x114, name at medium on the "Render texture manager" section tag that wraps its allocation in 0x00495c30, the CReflectedScene precedent; the instance is the global 0x00a51f9c that GP4PP's Assets.cpp dereferences), the loader records 0x005f04e8 (0x8c) / 0x005f05bc (0x34) / 0x005f05c8 (0x54), the parser containers 0x005f0580 / 0x005f0584 / 0x005f0588, the scoped guard 0x005f0f48 (0x150), and the last two 0x005f0f38-derived sound objects 0x005f0ebc (0x84) / 0x005f0f08 (0x78), whose ctors have been accepted since session 29. Adoption families: `loader_records` (new, 15 files, 0 mismatches), `render_texture` (new, 2 files), `scoped_guards` (new, 3 files), `sound_objects` 20 -> 24 files, 0 mismatches; layout check all OK (96 headers). Same extractor-gap caveat as sessions 29/31: fields marked confirmed on loader and caller stores the scan does not tie (Class_005f04e8 name_48/owner_88 via the todo loader 0x00456190, Class_005f05bc aux_08/index_0c via 0x0045afc0, the Class_005f0f48 guard callers) are printed provisional if `laptop_class_status.py` is re-run. No headers for the secondary vtables 0x005f0e34 / 0x005f0eb4 / 0x005f0f00 (covered by their primaries' headers) or for 0x005f0e3c (already adopted as `include/gp4/types/Class_005f0e3c.h`)
+
+- 2026-12-19 | re-adoption list (session 33, `python tools/laptop_readopt.py` on export 1c864e1; replaces session 32's line, which it includes) | please re-adopt these headers of `include/gp4/types/proposed/`. **New (27):** GPAudio.h (new), Class_005f05cc.h (new), Class_005f0efc.h (new), Class_005f0f64.h (new), plus session 32's 23 (their diffs this session are only evidence-list refreshes from the extractor fixes below — no status word changed). **Changed (2):** Class_005f0548.h (gains `flag_218` 0x218 and `loader_21c` 0x21c, evidence the loader slot 0x00456650; vtable comment notes the 0x005f060c slot-4 override); Class_005f0f38.h, more accepted readers, no status word changed. **Not a change (4):** the same four as session 32's line | evidence: `docs/laptop/SESSION-2026-12-19-3.md`. New: `GPAudio` (0x270, 33 confirmed + 1 partial) — the 0x005f0f4c vtable names itself: the string "GPAudio::To3D()" is printed by its method 0x004d6730, so the class name is confirmed at high (the CAAudioDriverDX8EAX precedent); derived `Class_005f0f64` (0x274); member classes `Class_005f05cc` (0x28, member of Class_005f0524) and `Class_005f0efc` (0x360, member of Class_005f0e54). Adoption families `audio_manager` (new, 3 files, 0 mismatches) and `member_objects` (new, 6 files, 0 mismatches); layout check all OK (100 headers); coverage 82 -> 86. The sessions 29/31/32 extractor caveat is mostly closed: `laptop_field_usage.py` now extracts raw-pointer derefs/subscripts (`*cast<T*>(self+k)`, `self[k]`, `T* x = cast<T*>(base+off)`), `laptop_class_scan.py` ties `GP4_GLOBAL(T*,inst)->member` uses to the instance's fields, and the degraded scan JSONs were rebuilt with their `--instance`/`--method` ties — the tool now reproduces every committed status except fields whose only evidence is a pointer-chained access (Class_005f04b8's +0x534/+0x20d8/+0x20e0 via `renderer = self->Renderer04` in 0x004c86d0/0x00488c60; Class_005f05c8's 0x00455d50 citations via `self->Elements1e0`)
+
+- 2026-12-19 | re-adoption list (session 36, `python tools/laptop_readopt.py` on export 302117a; replaces session 33's line, which it includes — sessions 34/35 added none, so it also covers session 35's headers) | please re-adopt these headers of `include/gp4/types/proposed/`. **New (18):** SampleBank.h (new), Class_005f9e74.h (new), Class_005f9c08.h (new), plus session 35's Class_005f9e28.h and session 33's 27 (GPAudio.h, Class_005f05cc.h, Class_005f0efc.h, Class_005f0f64.h and the 23 it carried; several are now adopted — the tool still lists RenderTextureManager.h, Class_005f04e8.h, Class_005f0580.h, Class_005f0584.h, Class_005f0588.h, Class_005f05bc.h, Class_005f05c8.h, Class_005f0ebc.h, Class_005f0f08.h, Class_005f0f48.h as new because the adopted copies differ only in banner). **Changed with content (3):** Class_005f0548.h (session 33's `flag_218`/`loader_21c`); CAAudioDriverDX8EAX.h and Class_005f04b8.h (session 35: `unk_010` -> `object_010: Class_005f9e28*` (forward-declared), and the re-derived fields incl. `lightEnabled_534` confirmed -> provisional). **Evidence lists only (7):** CReflectedScene.h, Class_005f04b8_members.h, Class_005f0504.h, Class_005f0b44.h, Class_005f0e54.h, Class_005f0f38.h, Class_005f0f38_members.h — evidence-refresh/banner diffs, no status word changed. **Not a change (4):** the same four as session 33's line (FontManager.h's "no chain" comments; banner wording in Class_005f0850_members.h, Class_005fa6b0_members.h, GP4PPFlags.h) | evidence: `docs/laptop/SESSION-2026-12-19-6.md` and `docs/types/README.md`, "The sample-bank cluster (session 36)". New: `SampleBank` (0x10, 4 confirmed, vtable 0x005f9e88 — the loaded bank: count + two SlotTables, entries the 0xb0 voices; name **medium** on the file's own "Sample Bank" title 0x009ed56c), `Class_005f9e74` (0x8, the HIAS/"samb" codec — a stack local of GPAudio slot 1 0x004d77e0; +0x4 SampleBank*), `Class_005f9c08` (0xb0, 45 confirmed + 2 declared + 1 provisional — the `voice_005aaf70` voice: CAAudioDriverDX8EAX* sound +0x1c, channel +0x54, the 5-parameter VoiceSlotTable +0x14, samd block +0xa8; secondary vtable 0x005f9c00 at +0xc whose slot 0x005aabd0 is the family's one open method). Session 16's deferral of the 0x005f9c08 header is lifted: ctor 0x005aa160 is accepted. Layout check all OK (103 headers); coverage 88 -> 91
+
 ## Desktop answers (2026-12-07, branch `desktop/ingame-and-wave`)
 
 - **Done: spec parser.** `f32{...}`/`f64{...}` value sets, as scalars, typed buffer fills and inline
@@ -340,3 +346,57 @@ For your L7/L8 follow-ups:
 - The clock cluster is now blocked by layouts (faults on random object bytes) and by WaitForSingleObject,
   ReleaseMutex and FileTimeToLocalFileTime, not by the clock.
 - DirectSound is left with the Lock blocker (0x005ae660 -> 0x005ae6a0) and the 3D-buffer QI refusal.
+
+### 2026-12-19 (laptop sessions 32-37, branch `devin/laptop-adoption-01`)
+
+- **Re-adoption list, sessions 32-36: done.** 18 headers are newly adopted: `RenderTextureManager.h`,
+  `GPAudio.h`, `SampleBank.h`, `Class_005f04e8.h`, `Class_005f0580.h`, `Class_005f0584.h`,
+  `Class_005f0588.h`, `Class_005f05bc.h`, `Class_005f05c8.h`, `Class_005f05cc.h`, `Class_005f0ebc.h`,
+  `Class_005f0efc.h`, `Class_005f0f08.h`, `Class_005f0f48.h`, `Class_005f0f64.h`, `Class_005f9c08.h`,
+  `Class_005f9e28.h` and `Class_005f9e74.h`. Ten already-adopted headers were refreshed: `CAAudioDriverDX8EAX.h`,
+  `CReflectedScene.h`, `Class_005f04b8.h`, `Class_005f04b8_members.h`, `Class_005f0504.h`,
+  `Class_005f0548.h`, `Class_005f0b44.h`, `Class_005f0e54.h`, `Class_005f0f38.h` and
+  `Class_005f0f38_members.h`. `ADOPTED.md` is updated. The four "not a change" files were not re-adopted.
+  - `tools/check_types.py --source adopted` over those 28 headers: **28/28 PASS, 0 straddles**.
+  - All 94 adopted type headers compile together with the MSVC x86 flags.
+  - `Class_005f0f64` needed one comment correction in the adopted copy: `0x004cac70` is the
+    F1AudioDataReceiver constructor, not a method of `Class_005f0f64`. Written as the laptop had it,
+    `check_types` treated it as a method and falsely reported the receiver's `+4` child-pointer store as a
+    straddle of `GPAudio::flag_004`. With the wording corrected the header passes.
+- **`layout_gen`'s D3D8 blocker: fixed.** It now parses the simple value structs of `include/gp4/com.h` and
+  `include/gp4/d3d8.h` itself (including multi-declarator lines such as `uint32_t X, Y, Width, Height;` and
+  nested value types), inferring 32-bit MSVC offsets; interface structs are skipped. An adopted struct with no
+  exact sizeof assert now omits the layout `size` key rather than writing JSON null, which the emulator already
+  treats as unknown. `python -m gp4re.layout_gen gen` wrote the 25 adopted-type layouts and `gen --check` is clean.
+  `tests.test_layout_gen`: 7/7. Because real D3D8 members now inline, `type_Class_005f04b8.json` and
+  `type_CReflectedScene.json` carry real viewport/member fields instead of the earlier generic byte fill.
+- **L11's 37 `header-correct` rows: applied in the adopted headers and compile-verified.** The mechanism is
+  anonymous-union compatibility views over the primary fields, with plain new fields only where the access was
+  really in padding (`Class_005f0548::unk_1e8`, `Class_005fa2f8::unk_174/unk_175`). Indexed accesses are arrays
+  of their full evidenced span (`unk_004[10]`, `unk_00c[0x80]`, the two four-dword copy blocks, `unk_074[8]`,
+  the audio `unk_100[12]`, and full-size byte views of the embedded opaque members). `Class_005faa50`'s
+  `+0x74` view is declared once in its base `Class_005fa6b0`, because that is where the overlapped fields live;
+  the derived class inherits it. The aliases are documented in the headers; `ADOPTED.md` notes that overlapping
+  union views are not separate primary-layout rows.
+  - `CarDynamicData::unk_09a` is consolidated as **int16_t**: most reads widen it signed, while the one
+    uint16_t read in `0x0040f19d` is bit-identical through the ordinary conversion. One declaration row in the
+    TSV is corrected accordingly.
+  - `0x00457060` needed one extra alias, `Class_005f0548::unk_1c0`, overlapping `blocks_1b8[2]`. The original
+    `blocks_1b8[2]` substitution was semantically right but made MSVC emit commuted base/index forms in two
+    effective addresses. The direct member alias keeps the object byte-identical; the two judgement rows are
+    updated to it.
+  - Result for the 30 files that were blocked only on these rows: **30/30 compile object-identical** with
+    `tools/laptop_phase6_judge_verify.py`.
+  - As a wider check, the full 130-file judgement run is **129/130 identical**. The remaining file,
+    `0x004d2980`, is not one of the 30 and uses no header-correct row: MSVC emits the same initialisation
+    stores in a different order inside one scheduling window. There is no opcode, immediate, offset or semantic
+    difference. I left that as a judgement caveat rather than adding a large set of overlapping scalar aliases
+    or reintroducing raw offset accesses just to control instruction scheduling.
+  - `Class_005fa374`'s remaining `check_types` straddle was read by hand: `0x005bcc50` zeroes `+0xc..+0xf`
+    as one dword after destroying the list, covering `field_0c`, `field_0d` and two pad bytes. Under the owner's
+    straddle rule this is a multi-field access, not a width change; the field comment now says so. The scanner
+    has no multi-field waiver mechanism, so it still prints the finding.
+- **Carried lane-B accept `0x00457710`: committed.** It is ledger-accepted by dv050 (emu 200/200; the lane-B
+  note records only `0x45774d:taken` missing) and compiles in this branch. `docs/devin/SESSION-2026-12-19-laneb.md`
+  is committed with it so the provisional names and lead items are not lost. The accidental zero-byte `nul` in
+  the old worktree is not part of this PR.

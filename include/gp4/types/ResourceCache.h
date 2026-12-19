@@ -54,7 +54,12 @@ struct ResourceCache {
     uint8_t pad_000[0x4];          // unknown (not touched by the constructor)
     ResourceBlock* blocks;         // 0x004 confirmed: 0x005b7d80 (w) | list head; nodes link at +4 (0x005b7db0, todo)
     ResourceBlock* cursor;         // 0x008 confirmed: 0x005b7d80 (w) | walk cursor over the list (0x005b7db0, todo)
-    uint8_t flags[0x200];          // 0x00c partial: accepted code only clears it as 0x80 dwords (0x005b7d80, decl Block0c) | byte flags, set by `mov byte [ebx+esi+0xc], 1` in 0x005b7db0 (todo)
+    union {
+        struct {
+            uint8_t flags[0x200];          // 0x00c partial: accepted code only clears it as 0x80 dwords (0x005b7d80, decl Block0c) | byte flags, set by `mov byte [ebx+esi+0xc], 1` in 0x005b7db0 (todo)
+        };
+        uint32_t unk_00c[0x80];  // dword view of flags cleared by the constructor 0x005b7d80
+    };
     uint32_t unk_20c;              // 0x20c declared: decl in 0x005b7d80
     ResourceRecord* records;       // 0x210 confirmed: 0x005b7d80 (w), 0x005b8140 (r), 0x005b8180 (r), 0x005b81a0 (r) +1 | 1-based, stride 0x2c
     uint8_t pad_214[0x4];          // unknown

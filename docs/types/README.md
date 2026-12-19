@@ -36,6 +36,10 @@ base from a confirmed parent field (`chain: <method> loads Parent.field`); other
 | `CAAudioDriverDX8EAX` (3 classes, 1 object) | `CAAudioDriverDX8EAX.h` | 0x290 (`push 0x290` before ctor 0x005ac7a0 in 0x004d5140) | vtables 0x005f9a40 → 0x005f9eb8 → 0x005f9c80; ctors 0x005a7f80, 0x005b2b70, 0x005ac7a0; name from the string "CAAudioDriverDX8EAX::GetEAXAvailablity" (bases unnamed) | 26/0/3/5 + 1 partial | 90 / 105 slots accepted |
 | `ResourceCache` + `ResourceRecord` | `ResourceCache.h` | 0x218 (getters' `ptr[0x218]`; next global 0x00b2e7c8); record 0x2c | instance 0x00b2e5b0; name provisional | 8/0/1/0 + 1 partial | 5 / 10 |
 | `CGP4Shader` (R2, renderer; base of 18 shader classes) | `CGP4Shader.h` | 0x60 (`HeapAlloc(heap, 0, 0x60)` before the inline base construction in the factory 0x0045e7e0) | vtable 0x005f05f4, ctor 0x0045eeb0 (called by 17 accepted derived ctors + 0x004694d0); name from the string at +0x14 | 10/0/0/0 | 5 / 6 slots + ctor, dtor body and deleting dtor (all accepted) |
+| `Class_005f9e28` (R5; file-loaded table in the audio engine) | `Class_005f9e28.h` | 0x34 (`push 0x34` before ctor 0x005ae9c0 in 0x005b2b70; stored at +0x10 of the 0x005f9eb8 object) | vtable 0x005f9e28; ctor 0x005ae9c0, dtor body 0x005aec30, deleting dtor 0x005aec10 | 12/0/1/1 (+ Row/Lists member structs 6/0/1/0) | 3 / 19 slots + ctor, dtor |
+| `SampleBank` (R5; the loaded "samb" voice table) | `SampleBank.h` | 0x10 (`push 0x10; call 0x446a40` before ctor 0x005b1a10 in the load 0x005b0f10) | vtable 0x005f9e88; ctor 0x005b1a10, dtor body 0x005b1ad0; name medium (the file's own "Sample Bank" title 0x009ed56c) | 4/0/0/0 | 3 / 1 slot + ctor, dtor + 3 helpers |
+| `Class_005f9e74` (R5; the HIAS/"samb" file codec) | `Class_005f9e74.h` | 0x8 (stack local in GPAudio's slot 1 0x004d77e0) | vtable 0x005f9e74; ctor 0x005b0ed0, dtor body 0x005b0f00, deleting dtor 0x005b0ee0; name low | 2/0/0/0 | 3 / 2 slots + ctor, dtor + load/save |
+| `Class_005f9c08` (R5; the "voice" — a SampleBank entry) | `Class_005f9c08.h` | 0xb0 (`push 0xb0` before ctor 0x005aa160 in 0x004d5540, the bank load and 0x004d2150) | vtables 0x005f9c08 (+0) / 0x005f9c00 (+0xc secondary); ctors 0x005ac6b0→0x005ab660→0x005aa160; name low (voice_005aaf70) | 45/0/2/1 | 3 / 1+2 slots + ctors, dtor |
 
 Findings on the way. `docs/t3/vtables.json` merges neighbouring vtables: its "0x005f9a04"
 entry runs on through 0x005f9a10 and later tables. `laptop_class_scan.py` stops a table at the next
@@ -1272,6 +1276,86 @@ re-derives all 30 confirmed fields as provisional if re-run (the headers carry t
 Adoption family `device_manager` (new): 0 files, 0 accesses — every accepted user goes through its own
 per-file struct, so there is nothing to convert until the headers are adopted. Layout check: both headers
 plus `Class_005f04b8_members.h` OK (full run clean).
+
+## The zero-open vtables (session 32)
+
+L10's tail. The eleven zero-open, no-header vtables the ranker (`tools/laptop_r2_rank.py`) still listed. Ten
+headers; the three secondary vtables 0x005f0e34 / 0x005f0eb4 / 0x005f0f00 keep none — they are the +0xc
+subobject tables of 0x005f0e3c (adopted), 0x005f0ebc and 0x005f0f08 (below). Every member of every cluster
+is accepted, so each layout is evidenced end to end.
+
+- `RenderTextureManager.h` (0x114; 13 confirmed): **the first named R2 class.** The memory-section tag
+  "Render texture manager" (0x0064a02c, pushed to 0x0046b080) wraps exactly the `push 0x114` HeapAlloc and
+  the `call 0x0045df90` in 0x00495c30 — the CReflectedScene precedent, so the name is **medium**. The
+  instance is the global 0x00a51f9c that GP4PP's Assets.cpp dereferences as a "valid dynamic address". The
+  ctor takes the device-state manager (`Class_005f04b8`, the global 0x00a4dc28 — a typed pointer field,
+  the first cross-reference between two proposed headers of this region) and builds a tile grid over the
+  backbuffer: +0x108/+0x10c = size >> 5 (0x14/0x0f on GetBackBuffer failure), +0x110 = a zeroed
+  w*h byte grid, plus an eight-entry 0x1c-record pool at +0xc and a cap*0x20 table at +0x14.
+- `Class_005f04e8.h` (0x8c; 3 confirmed, 2 provisional): a named-transform record — element of the array
+  the loader 0x00456190 (todo) builds at the owner's +0x1d8. A 0x40-byte name block at +0x48 (last byte
+  forced 0), the owner at +0x88, a parser dword at +0x4, the 4x4 at +0x8 (identity). `name_48`/`owner_88`
+  are provisional: their only writes are the todo loader's.
+- `Class_005f05c8.h` (0x54; 6 confirmed): the same transform-record shape at the owner's +0x1e0, filled by
+  the **accepted** loader 0x00455d50 — owner +0x4, three parser dwords +0x8/+0xc/+0x10, the 4x4 +0x14.
+- `Class_005f05bc.h` (0x34; 5 confirmed): an element of the owner's +0x1b4 array; a *view* — +0x4 the
+  owner, +0x8 the owner's +0x1b8 seven-parallel-arrays block, +0xc its own index, +0x18 an owned block the
+  dtor frees. The accepted method 0x0045afc0 (ret 0xc, named `Init` at low) sets the three and tail-calls
+  0x0045ad10, which writes the element's slots in the seven arrays.
+- `Class_005f0580.h` / `Class_005f0584.h` / `Class_005f0588.h` (0xc / 0x10 / 0x14; all confirmed): three
+  parser-owned containers among the 0x0045axxx script readers. +0x4 is a node chain the dtors free through
+  node+0x44 (0x005f0580) or node+0x68 (0x005f0584), or a single freed block (0x005f0588). No construction
+  site is known — dead code or inlined member construction; the sizes are lower bounds except
+  0x005f0588's 0x14 (highest store +0x12).
+- `Class_005f0f48.h` (0x150 inferred; 5 confirmed): a scoped guard — the ctor (0x004d4f20, ret 4) saves
+  the target's +0x70 byte at +0xe and zeroes it (0x005a9d80 / 0x005a9d70 are its get/set); the dtor
+  restores it and, when +0x131 is set, runs the target's slot+0x74 then slot+0x18(1). Both callers
+  (0x00509ca0, 0x00509d80) build it on the stack in 0x158-byte frames with the target
+  [[0x00b1d3d8]+0x04]+0x238.
+- `Class_005f0ebc.h` (0x84; 7 confirmed) and `Class_005f0f08.h` (0x78; 4 confirmed): the two
+  `Class_005f0f38`-derived classes session 29 left without headers ("keep none") because their ctors/dtors
+  were still todo; all are accepted now, so the family is 12 of 13 headers. 0x005f0e3c was adopted by the
+  desktop directly (`include/gp4/types/Class_005f0e3c.h`). 0x005f0ebc stores a flag, a deletable child
+  +0x6c, an arg and a 0..2 `seed_078` (`(0x005a7a60() & 0xffff) % 3`); 0x005f0f08 composes a
+  Class_005f0cc4, a Class_005f0e54 and a Class_005f0e18 as children and registers each through
+  0x004d4b50.
+
+Adoption families: `loader_records` (new: the three records + the three containers; 15 files, 61 accesses,
+0 mismatches), `render_texture` (new; 2 files, 19 accesses), `scoped_guards` (new; 3 files, 13 accesses),
+`sound_objects` extended (24 files, 153 accesses, 0 mismatches). `tools/laptop_vtable_coverage.py` gained
+the scan-name mapping `V0x005f05f0 -> RenderTextureManager`; coverage 72 -> 82 covered, 26 game vtables
+left. Layout check: all 96 headers OK.
+
+Same extractor-gap caveat as sessions 29/31: fields evidenced through callers the scan does not tie (the
+todo loader 0x00456190 for `name_48`/`owner_88`, the accepted 0x0045afc0 for `aux_08`/`index_0c`, the
+0x00509ca0/0x00509d80 frames for the guard) are cited by hand; `laptop_class_status.py` prints them
+provisional if re-run.
+
+## The sample-bank cluster (session 36)
+
+The last three headerless families with open work in `laptop_r2_rank.py --all`; they turn out to be one
+subsystem — GP4's sample-bank codec — evidenced end to end by the fourccs and the "Sample Bank" title.
+
+- `SampleBank.h` (0x10; 4 confirmed): the in-memory bank behind vtable **0x005f9e88** — count + two
+  SlotTables of the same capacity (+0x8 index -> voice; +0xc unused by the accepted methods, the likely
+  name -> voice map). Entries are the 0xb0 voices below. Name **medium**: the save writes the fixed
+  0x20-byte title "Sample Bank" (0x009ed56c) into the "head" section.
+- `Class_005f9e74.h` (0x8; 2 confirmed): the file codec, a stack local in **GPAudio**'s slot 1
+  (0x004d77e0). Load 0x005b0f10 (todo) checks "HIAS"/"samb"/"head" + big-endian version >= 0xa and news a
+  voice per "samh" or "gsmh" record; save 0x005b1540 (todo, slot 1) writes the same chunks. +0x4 is the
+  bank, extracted through the getter 0x005b17a0 before the codec is destroyed.
+- `Class_005f9c08.h` (0xb0; 45 confirmed, 2 declared, 1 provisional): **the voice** of
+  `voice_005aaf70.json` — sound object at +0x1c (CAAudioDriverDX8EAX*, the `sound_005f9eb8` layout),
+  channel +0x54 (0xffff = none), state +0x56, the five labelled parameters ("A - Enable/Play" ..
+  "E - Priority") in a VoiceSlotTable at +0x14, and the owned "samd" block at +0xa8. Primary vtable
+  0x005f9c08 (1 slot, the deleting dtor 0x005aa470); secondary interface **0x005f9c00** at +0xc (slot 0
+  0x005aabd0 todo — the family's one open method; slot 1 the 0x005ab4b0 adjustor). Base chain
+  0x005ac6b0 -> 0x005ab660 -> 0x005aa160: session 16 deferred this header until ctor 0x005aa160 was
+  accepted, which it now is. Name stays low ("voice" is the project's name, not a string's).
+
+Coverage 88 -> 91 (game vtables left 20 -> 17; the families left without a header have no open methods
+except the +0xc-slot 0x005aabd0, covered by Class_005f9c08.h). `laptop_vtable_coverage.py` gained the
+mapping `Class_005f9e88 -> SampleBank`. Layout check: all 103 headers OK.
 
 ## Not done yet
 

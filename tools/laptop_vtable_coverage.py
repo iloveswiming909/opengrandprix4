@@ -50,7 +50,9 @@ HDRS = ROOT / "include/gp4/types/proposed"
 HDR_OF_SCAN = {"HandleTable": "SlotTable", "VoiceManager": "VoiceSlotTable", "V0x005f9a40": "CAAudioDriverDX8EAX",
                "V0x005f9eb8": "CAAudioDriverDX8EAX", "V0x005f9c80": "CAAudioDriverDX8EAX",
                "V0x005f0884": "GP4ScreenTextObject", "V0x005f08b4": "GP4ScreenPosObject",
-               "V0x005f0d78": "F1AudioDataTransfer"}
+               "V0x005f0d78": "F1AudioDataTransfer", "V0x005f05f0": "RenderTextureManager",
+               "V0x005f0f4c": "GPAudio",
+               "Class_005f9e88": "SampleBank"}
 # derived shader classes with no fields of their own (session 8: size 0x60 = CGP4Shader's, "need none")
 NEED_NONE = {0x005F058C: "CGP4Shader.h", 0x005F05A4: "CGP4Shader.h", 0x005F0710: "CGP4Shader.h",
              0x005F0D14: "Class_005f0cec.h",  # session 17: size 0x14 = Class_005f0cec's

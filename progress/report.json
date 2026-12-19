@@ -12,10 +12,10 @@
     "R2": {
       "accepted": 1040,
       "accepted-runtime": 50,
-      "claimed": 3,
+      "claimed": 4,
       "deferred": 75,
       "excluded": 546,
-      "todo": 822
+      "todo": 821
     },
     "R3": {
       "accepted": 2566,
@@ -38,10 +38,10 @@
   "by_state": {
     "accepted": 6474,
     "accepted-runtime": 327,
-    "claimed": 3,
+    "claimed": 4,
     "deferred": 193,
     "excluded": 4327,
-    "todo": 1540
+    "todo": 1539
   },
   "by_track": {
     "asm": {
@@ -54,10 +54,10 @@
     "c": {
       "accepted": 4595,
       "accepted-runtime": 279,
-      "claimed": 3,
+      "claimed": 4,
       "deferred": 178,
       "excluded": 957,
-      "todo": 1465
+      "todo": 1464
     }
   },
   "fence": [],

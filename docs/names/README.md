@@ -45,6 +45,7 @@ Confidence words:
 | `proposed-classes.tsv` | the R5 class headers in `include/gp4/types/proposed/` (constructors, destructors, vtable slots, static instances), from `classes.in.tsv` | 78 | 33 / 34 / 0 / 0, plus 11 low: 8 class names (sessions 10, 12), `MenuElement_Create` and `Menu_Load` (session 12), and the struct name `WheelState` (session 16) |
 | `proposed-community.tsv` (sessions 23, 24) | the community sources (L2, L6): `tools/laptop_names_community.py` from `community.in.tsv` (hand rows: gp4nocd's two, 16 from session 24's L6 sites, 4 from session 25's mod patch files) and, mechanically, the GP4 Memory Access offset database's global labels via `community-sites.tsv` | 77 | 0 / 61 / 0 / 0, plus 16 low |
 | `proposed-strings.tsv` | GP4's own `Class::Method` debug strings (33 names) | 39 | 17 / 0 / 4 / 18 |
+| `proposed-wave.tsv` (sessions 34/38, L12) | hand rows in `wave.in.tsv`: names for accepted functions still `FUN_`-named at the latest export | 16 | 1 high, 4 medium, 11 low |
 
 **`community-sites.tsv` (L6, session 24)** is not a name file: it is the evidence table behind the L6 rows, written by
 `tools/laptop_community_sites.py`. One row per community patch, hook or offset site (770: the GP4 Memory Access offset
@@ -96,6 +97,14 @@ class form above. Hand judgments live only in the tools' inputs, which have no `
 | `proposed-strings.tsv` | `python tools/laptop_names_strings.py` | the frozen ledger's strings |
 | `proposed-r5.tsv` | `python tools/laptop_names_r5.py` | `docs/laptop/names-r5.txt` |
 | `proposed-classes.tsv` | `python tools/laptop_class_scan.py --names` | `docs/names/classes.in.tsv` (one row per class name decision, with its evidence; `build/types/classes/<Class>.json` is the scan evidence it cites) |
+| `proposed-wave.tsv` | `python tools/laptop_names_wave.py` | `docs/names/wave.in.tsv` (one row per name decision for a `FUN_` accept, with its evidence) |
+
+`docs/names/laneb-review.tsv` (session 34, L12) is a review record, not a proposal file, so it is
+kept by hand: one row per name the lane B driver proposed (`docs/naming/laneb-*.tsv` or the
+"Proposed names" block of `build/laneb/report.md` when the desktop commits it), with the laptop's
+verdict — **confirmable** (the evidence is direct enough to confirm), **provisional** (the evidence
+holds but is indirect or behaviour-only) or **rejected** (the evidence does not support the name;
+the note names the replacement) — and what the evidence was.
 
 States in the evidence come from `tools/laptop_freshness.py`; the label is the one at the top of
 this file, not repeated per row. `tools/laptop_names_ident.py` is retired (its rule is in

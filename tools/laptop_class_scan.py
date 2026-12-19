@@ -259,6 +259,10 @@ def main():
             if r["addr"] in want and r["base"] not in ("GLOBAL", "ARRAY") and \
                     (self_alias(r["base"]) or self_alias(r["base_origin"])) and re.fullmatch(r"0x[0-9a-fA-F]+", r["offset"]):
                 off = int(r["offset"], 16)
+            elif a.instance and r["addr"] in want and re.fullmatch(
+                    f"GP4_(?:GLOBAL|ARRAY)\\([^,]+,{a.instance:#010x}\\)", r["base"]) \
+                    and re.fullmatch(r"0x[0-9a-fA-F]+", r["offset"]):
+                off = int(r["offset"], 16)  # a member of the object the instance pointer global holds
             elif a.instance and r["base"] == "GLOBAL" and re.fullmatch(r"0x[0-9a-fA-F]+", r["offset"]):
                 g = int(r["offset"], 16)
                 if a.instance <= g < a.instance + 0x1000:

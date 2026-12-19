@@ -1,4 +1,4 @@
-// Class_005f0e54: shared type, adopted 2026-12-10 by the desktop (phase 3) from the laptop's proposal include/gp4/types/proposed/Class_005f0e54.h.
+// Class_005f0e54: shared type, adopted 2026-12-19 by the desktop (laptop sessions 32-36 re-adoption) from the laptop's proposal include/gp4/types/proposed/Class_005f0e54.h.
 // Compiled with MSVC 19.44 (x86); checked against today's accepted code by tools/check_types.py; field status per member as the proposal's evidence recorded it
 // (include/gp4/types/ADOPTED.md adds the desktop's check per field). Changes go through the lead (AGENTS.md rule 5).
 // Function states (accepted, todo, ...): state per progress/ledger.txt (tools/laptop_freshness.py). Extents,
@@ -36,9 +36,9 @@
 struct Class_005f0e54 : Class_005f0f38 {
     void* owner_068;         // 0x068 confirmed: 0x004cd6f0 (w) | this->link_058 (the owner)
     void* inner_06c;         // 0x06c confirmed: 0x004cd6f0 (w) | the owner's +0x74
-    void* block_070;         // 0x070 confirmed: 0x004cd6f0 (w) | inner's +0x258 block, plus 0x14
+    void* block_070;         // 0x070 confirmed: 0x004cd6f0 (rw) | inner's +0x258 block, plus 0x14
     uint32_t held_074;       // 0x074 confirmed: 0x004cd6f0 (w) | inner's +0x238; also handed to 0x005a8950 as ecx
-    Member_004d3940 member_078; // 0x078 confirmed: 0x004cd5f0 (a) | embedded member, constructor
+    Member_004d3940 member_078; // 0x078 confirmed: 0x004cd5f0 (a), 0x004cd690 (a), 0x004cd6f0 (a) | embedded member, constructor
                              //   0x004d3940 (accepted), destroyed by 0x004d39c0 (accepted); size bounded by flag_3cc
     uint8_t flag_3cc;        // 0x3cc confirmed: 0x004cd5f0 (w) | cleared by the constructor
     uint8_t flag_3cd;        // 0x3cd confirmed: 0x004cd6f0 (w) | cleared by slot 1, set to 1 by slot 3 0x004cd760 (todo)

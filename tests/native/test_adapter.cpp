@@ -103,6 +103,19 @@ Out call_machine(uint32_t target, double* p, uint32_t k, double x) {
     return o;
 }
 
+// Returns 1 when gp4_current_esp reports this probe's esp at its call site exactly.
+static __declspec(naked) uint32_t current_esp_probe() {
+    __asm {
+        mov ecx, esp
+        call gp4_current_esp
+        xor edx, edx
+        cmp eax, ecx
+        sete dl
+        mov eax, edx
+        ret
+    }
+}
+
 int failures = 0;
 #define CHECK(c, ...) do { if (!(c)) { ++failures; printf("FAIL: " __VA_ARGS__); printf("\n"); } } while (0)
 
@@ -118,6 +131,70 @@ static __declspec(naked) void stdcall_probe() {
     keep:
         mov edx, 0x1234
         ret 8
+    }
+}
+
+// One-argument probes for the scalar call_regs_stdcall1/cdecl1 forwarding used when a
+// fixed one-element argument array is only a compile-time convenience.
+static __declspec(naked) void stdcall1_probe() {
+    __asm {
+        mov ecx, [esp+4]
+        add eax, ecx
+        mov edx, 0x4321
+        ret 4
+    }
+}
+
+static __declspec(naked) void cdecl1_probe() {
+    __asm {
+        mov ecx, [esp+4]
+        add eax, ecx
+        mov edx, 0x4321
+        ret
+    }
+}
+
+static __declspec(naked) void cdecl2_probe() {
+    __asm {
+        mov eax, [esp+4]
+        imul eax, eax, 3
+        add eax, [esp+8]
+        ret
+    }
+}
+
+static __declspec(naked) void cdecl6_probe() {
+    __asm {
+        mov eax, [esp+4]
+        imul eax, eax, 3
+        add eax, [esp+8]
+        imul eax, eax, 3
+        add eax, [esp+12]
+        imul eax, eax, 3
+        add eax, [esp+16]
+        imul eax, eax, 3
+        add eax, [esp+20]
+        imul eax, eax, 3
+        add eax, [esp+24]
+        ret
+    }
+}
+
+// Six-argument stdcall probe: a weighted ordering checksum, popped by the callee.
+static __declspec(naked) void stdcall6_probe() {
+    __asm {
+        mov eax, [esp+4]
+        imul eax, eax, 3
+        add eax, [esp+8]
+        imul eax, eax, 3
+        add eax, [esp+12]
+        imul eax, eax, 3
+        add eax, [esp+16]
+        imul eax, eax, 3
+        add eax, [esp+20]
+        imul eax, eax, 3
+        add eax, [esp+24]
+        ret 24
     }
 }
 
@@ -154,6 +231,112 @@ __declspec(naked) void orig_slot() {
 
 void __cdecl recon_slot(gp4::Regs* r, int32_t a0) {
     *(volatile int32_t*)&a0 = (int32_t)r->eax;   // test code: the write must reach the caller's slot
+}
+
+struct Wide8 { uint32_t w[8]; };
+
+// Eleven dword arguments (a wide by-value struct in the reconstruction): sum them all and
+// scratch arg0, arg8 and arg10 with input-dependent values. Plain ret: the caller owns the slots.
+__declspec(naked) void orig_many_args() {
+    __asm {
+        mov eax, [esp+4]
+        add eax, [esp+8]
+        add eax, [esp+12]
+        add eax, [esp+16]
+        add eax, [esp+20]
+        add eax, [esp+24]
+        add eax, [esp+28]
+        add eax, [esp+32]
+        add eax, [esp+36]
+        add eax, [esp+40]
+        add eax, [esp+44]
+        mov ecx, [esp+4]
+        add ecx, 0x1111
+        mov [esp+4], ecx
+        mov ecx, [esp+36]
+        add ecx, 0x2222
+        mov [esp+36], ecx
+        mov ecx, [esp+44]
+        add ecx, 0x3333
+        mov [esp+44], ecx
+        ret
+    }
+}
+
+static __declspec(noinline) void many_args_impl(gp4::Regs* r, uint32_t a0, Wide8 wide, uint32_t a9, uint32_t a10) {
+    uint32_t total = a0 + a9 + a10;
+    for (uint32_t v : wide.w) total += v;
+    r->eax = total;
+}
+
+void __cdecl recon_many_args(gp4::Regs* r) {
+    const uint32_t a0 = GP4_REGS_ARG(0, uint32_t);
+    const Wide8 wide = GP4_REGS_ARG(1, Wide8);
+    const uint32_t a9 = GP4_REGS_ARG(9, uint32_t);
+    const uint32_t a10 = GP4_REGS_ARG(10, uint32_t);
+    many_args_impl(r, a0, wide, a9, a10);
+    GP4_REGS_ARG(0, uint32_t) += 0x1111;
+    GP4_REGS_ARG(8, uint32_t) += 0x2222;
+    GP4_WRITE_REGS_ARG(10, uint32_t, a10 + 0x3333);
+}
+
+struct ManyArgsOut { uint32_t eax, slots[11], esp_delta; };
+ManyArgsOut call_many_args(uint32_t target, const uint32_t args[11]) {
+    ManyArgsOut o;
+    uint32_t e, s0, s1;
+    const uint32_t* in = args;
+    uint32_t* out = o.slots;
+    __asm {
+        push ebx
+        push esi
+        push edi
+        mov s0, esp
+        mov esi, in
+        push dword ptr [esi+40]
+        push dword ptr [esi+36]
+        push dword ptr [esi+32]
+        push dword ptr [esi+28]
+        push dword ptr [esi+24]
+        push dword ptr [esi+20]
+        push dword ptr [esi+16]
+        push dword ptr [esi+12]
+        push dword ptr [esi+8]
+        push dword ptr [esi+4]
+        push dword ptr [esi]
+        call target
+        mov e, eax
+        mov edx, esp             // plain ret: esp is arg0's caller-owned slot here
+        mov edi, out
+        mov ecx, [edx]
+        mov [edi], ecx
+        mov ecx, [edx+4]
+        mov [edi+4], ecx
+        mov ecx, [edx+8]
+        mov [edi+8], ecx
+        mov ecx, [edx+12]
+        mov [edi+12], ecx
+        mov ecx, [edx+16]
+        mov [edi+16], ecx
+        mov ecx, [edx+20]
+        mov [edi+20], ecx
+        mov ecx, [edx+24]
+        mov [edi+24], ecx
+        mov ecx, [edx+28]
+        mov [edi+28], ecx
+        mov ecx, [edx+32]
+        mov [edi+32], ecx
+        mov ecx, [edx+36]
+        mov [edi+36], ecx
+        mov ecx, [edx+40]
+        mov [edi+40], ecx
+        add esp, 44
+        mov s1, esp
+        pop edi
+        pop esi
+        pop ebx
+    }
+    o.eax = e; o.esp_delta = s1 - s0;
+    return o;
 }
 
 // Pushes a0, calls target (pop=0: the caller pops), returns the slot as the callee left it.
@@ -208,6 +391,7 @@ ArgsOut call_args(uint32_t target, uint32_t x, uint32_t a0, uint32_t a1) {
 }
 
 int main() {
+    CHECK(current_esp_probe() == 1, "gp4_current_esp value");
     gp4::ImplRecord flag_rec = {0, (const void*)&recon_flags, "recon_flags", "regs() -> (eax)"};
     uint32_t flag_thunk = make_regs_thunk(flag_rec);
     const uint32_t flag_bits[] = {1, 4, 16, 64, 128, 2048};
@@ -261,6 +445,46 @@ int main() {
         const uint32_t zf = (r.eflags >> 6) & 1, of = (r.eflags >> 11) & 1;
         CHECK(zf == (a0 == 0) && of == (a0 == 3u), "call_regs_stdcall a0=%08x: flags %03x", a0, r.eflags & 0xfff);
     }
+    for (uint32_t a0 : probe_a0) {
+        gp4::Regs r = {};
+        r.eax = 0xAAAA5555u; r.ebx = 0x11111111u; r.esi = 0x22222222u; r.edi = 0x33333333u; r.ebp = 0x44444444u;
+        r.ecx = 0x55555555u; r.eflags = 0x202;
+        const uint32_t one[1] = {a0};
+        gp4::call_regs_stdcall((uintptr_t)&stdcall1_probe, r, one);
+        CHECK(r.eax == 0xAAAA5555u + a0 && r.ecx == a0 && r.edx == 0x4321u,
+              "call_regs_stdcall1 a0=%08x: eax %08x ecx %08x edx %08x", a0, r.eax, r.ecx, r.edx);
+        CHECK(r.ebx == 0x11111111u && r.esi == 0x22222222u && r.edi == 0x33333333u && r.ebp == 0x44444444u,
+              "call_regs_stdcall1 a0=%08x: preserved registers", a0);
+
+        r = {};
+        r.eax = 0xAAAA5555u; r.ebx = 0x11111111u; r.esi = 0x22222222u; r.edi = 0x33333333u; r.ebp = 0x44444444u;
+        r.ecx = 0x55555555u; r.eflags = 0x202;
+        gp4::call_regs_cdecl((uintptr_t)&cdecl1_probe, r, one);
+        CHECK(r.eax == 0xAAAA5555u + a0 && r.ecx == a0 && r.edx == 0x4321u,
+              "call_regs_cdecl1 a0=%08x: eax %08x ecx %08x edx %08x", a0, r.eax, r.ecx, r.edx);
+        CHECK(r.ebx == 0x11111111u && r.esi == 0x22222222u && r.edi == 0x33333333u && r.ebp == 0x44444444u,
+              "call_regs_cdecl1 a0=%08x: preserved registers", a0);
+    }
+    {
+        gp4::Regs r = {};
+        r.eax = 0x1000u; r.eflags = 0x202;
+        const uint32_t two[2] = {5u, 7u};
+        gp4::call_regs_cdecl((uintptr_t)&cdecl2_probe, r, two);
+        CHECK(r.eax == 5u * 3u + 7u, "call_regs_cdecl2 eax %08x", r.eax);
+        const uint32_t six[6] = {1u, 2u, 3u, 4u, 5u, 6u};
+        r.eax = 0; r.eflags = 0x202;
+        gp4::call_regs_cdecl((uintptr_t)&cdecl6_probe, r, six);
+        const uint32_t want6 = ((((1u * 3u + 2u) * 3u + 3u) * 3u + 4u) * 3u + 5u) * 3u + 6u;
+        CHECK(r.eax == want6, "call_regs_cdecl6 eax %08x want %08x", r.eax, want6);
+    }
+    {
+        gp4::Regs r = {};
+        r.eax = 0; r.eflags = 0x202;
+        const uint32_t six[6] = {1u, 2u, 3u, 4u, 5u, 6u};
+        gp4::call_regs_stdcall((uintptr_t)&stdcall6_probe, r, six);
+        const uint32_t want6 = ((((1u * 3u + 2u) * 3u + 3u) * 3u + 4u) * 3u + 5u) * 3u + 6u;
+        CHECK(r.eax == want6, "call_regs_stdcall6 eax %08x want %08x", r.eax, want6);
+    }
     // regs routine with stack arguments (hook: regs_adapter_args): arguments in place, `ret 8`.
     gp4::ImplRecord args_rec = {0, (const void*)&recon_args, "recon_args",
                                 "regs(eax:u32, arg0:i32, arg1:i32) -> (eax, ecx); pop=8"};
@@ -281,6 +505,21 @@ int main() {
         uint32_t a = call_slot((uint32_t)&orig_slot, x, 0x1111u), b = call_slot(slot_thunk, x, 0x1111u);
         CHECK(a == x && b == x, "argument slot write-back x=%08x: %08x / %08x", x, a, b);
     }
-    printf(failures ? "%d FAILURES\n" : "ALL PASS (%d)\n", failures ? failures : 103);
+    gp4::ImplRecord many_rec = {0, (const void*)&recon_many_args, "recon_many_args",
+                                "regs(arg0:u32, arg1:u32, arg2:u32, arg3:u32, arg4:u32, arg5:u32, "
+                                "arg6:u32, arg7:u32, arg8:u32, arg9:u32, arg10:u32) -> (eax)"};
+    uint32_t many_thunk = make_regs_thunk(many_rec);
+    const uint32_t many_in[11] = {3u, 5u, 7u, 11u, 13u, 17u, 19u, 23u, 29u, 31u, 37u};
+    ManyArgsOut ma = call_many_args((uint32_t)&orig_many_args, many_in);
+    ManyArgsOut mb = call_many_args(many_thunk, many_in);
+    CHECK(ma.eax == mb.eax, "many args eax: %08x vs %08x", ma.eax, mb.eax);
+    CHECK(ma.esp_delta == 0 && mb.esp_delta == 0, "many args stack delta: %d / %d",
+          (int)ma.esp_delta, (int)mb.esp_delta);
+    for (int k = 0; k < 11; ++k)
+        CHECK(ma.slots[k] == mb.slots[k], "many args slot %d: %08x vs %08x", k, ma.slots[k], mb.slots[k]);
+    CHECK(mb.slots[0] == many_in[0] + 0x1111u && mb.slots[8] == many_in[8] + 0x2222u &&
+          mb.slots[10] == many_in[10] + 0x3333u, "many args harness slot writes: %08x %08x %08x",
+          mb.slots[0], mb.slots[8], mb.slots[10]);
+    printf(failures ? "%d FAILURES\n" : "ALL PASS (%d)\n", failures ? failures : 117);
     return failures ? 1 : 0;
 }

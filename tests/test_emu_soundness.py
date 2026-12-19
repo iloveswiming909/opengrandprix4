@@ -12,7 +12,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 from gp4re.binary import Binary, Section
-from gp4re.emu import CaseGen, Impl, Machine, PAGE, _float_equal, compare_pages, differential
+from gp4re.emu import (CaseGen, Impl, Machine, PAGE, _float_equal, caller_stack_difference,
+                       compare_pages, differential)
 from gp4re.spec import parse
 
 
@@ -73,6 +74,35 @@ class OracleSoundnessTests(unittest.TestCase):
         code = self.alloc_code(0x10, 0, bytes.fromhex("8b00c3"))           # mov eax,[eax]; ret
         r = self.run_with_imports(code, code, "cdecl() -> u32", self.HEAP_IAT)
         self.assertEqual(r["status"], "pass", r)
+
+    def test_heap_owned_spec_pointer_can_be_reallocated(self):
+        # GetProcessHeap; ecx=heap; eax=arg0; HeapReAlloc(heap, 0, eax, 0x30); ret
+        code = bytes.fromhex("ff1500005100" "8bc8" "8b442404" "6a30" "50" "6a00" "51"
+                             "ff150c005100" "c3")
+        imports = {0x510000: "kernel32.dll!GetProcessHeap", 0x51000C: "kernel32.dll!HeapReAlloc"}
+        r = self.run_with_imports(code, code, "cdecl(ptr[0x20]:bytes@heap) -> u32", imports)
+        self.assertEqual(r["status"], "pass", r)
+        self.assertEqual(set(r["import_models"]), {"GetProcessHeap", "HeapReAlloc"})
+
+    def test_heap_owned_pointer_generation_and_layout_form(self):
+        from gp4re.stubs import HEAP_BASE
+        spec = parse("cdecl(ptr[0x20]:bytes@heap) -> void")
+        self.assertTrue(spec.args[0].t.heap)
+        g = CaseGen(spec, 11)
+        _, p = g.value(spec.args[0])
+        self.assertGreaterEqual(p, HEAP_BASE)
+        self.assertEqual(g.heap_blocks[p], 0x20)
+
+        import json, tempfile
+        import gp4re.emu as emu_mod
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "owned.json").write_text(json.dumps({"size": 8, "fields": [
+                {"off": 0, "type": "ptr", "size": 0x18, "fill": "zero", "heap": True}]}))
+            with patch.object(emu_mod, "LAYOUT_DIR", Path(d)):
+                g = CaseGen(parse("cdecl() -> void"), 12)
+                outer = g.alloc(g.fill(8, "layout=owned"))
+        q = struct.unpack("<I", dict(g.buffers)[outer][:4])[0]
+        self.assertEqual(g.heap_blocks[q], 0x18)
 
     def test_different_import_arguments_fail_even_with_equal_effects(self):
         original = self.alloc_code(0x10, 8, bytes.fromhex("c7002a000000c3"))
@@ -167,6 +197,20 @@ class OracleSoundnessTests(unittest.TestCase):
             s.files[0x1000] = __import__("gp4re.stubs", fromlist=["_File"])._File(b"")
             logs.append(s.write_file(0x1000, 0, 4, 0x40, 0)[1])
         self.assertNotEqual(logs[0], logs[1])
+
+    def test_machine_call_wall_timeout_bounds_a_hanging_run(self):
+        # jmp $ (the wild-pointer corruption class: without a wall timeout one case can sit in
+        # emu_start until the multi-million-instruction cap, long past the gate's wall budget).
+        import time
+        game, _ = images(bytes.fromhex("ebfe"), bytes.fromhex("c3"))
+        machine = Machine(game, None, fpucw=0x037F)
+        machine.reset()
+        start = time.monotonic()
+        result = machine.call(TARGET, regs={}, stack=b"", st_in=[], n_st_out=0,
+                              capture_flags=False, maxinsn=100_000_000, timeout_ms=5)
+        elapsed = time.monotonic() - start
+        self.assertEqual(result.status, "timeout")
+        self.assertLess(elapsed, 1.0)
 
     def test_rep_movsb_keeps_the_flags_of_the_preceding_add(self):
         # mov ecx,1; mov eax,0xf; add eax,1 (AF=1); rep movsb; ret - rep movs never writes flags,
@@ -294,7 +338,14 @@ class OracleSoundnessTests(unittest.TestCase):
     def test_live_caller_argument_write_is_compared(self):
         r = self.run_pair(bytes.fromhex("c74424042a000000c3"), b"\xc3", "cdecl(i32) -> void")
         self.assertEqual(r["status"], "fail", r)
-        self.assertIn("caller-owned stack", r["mismatch"])
+        self.assertRegex(r["mismatch"], r"caller-owned stack memory differs: at 0x[0-9a-f]{8} \(run \+0x[0-9a-f]+\): original [0-9a-f]+ vs reconstruction [0-9a-f]+")
+
+    def test_caller_stack_difference_reports_addresses_and_bytes(self):
+        msg = caller_stack_difference(0x20001000, bytes.fromhex("00112a000000ff"),
+                                      bytes.fromhex("001100000000ff"))
+        self.assertIn("at 0x20001002 (run +0x1)", msg)
+        self.assertIn("original 2a000000", msg)
+        self.assertIn("reconstruction 00000000", msg)
 
     def test_undeclared_stack_argument_is_detected(self):
         code = bytes.fromhex("8b442404c3")

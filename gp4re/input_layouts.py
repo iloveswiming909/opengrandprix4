@@ -22,7 +22,11 @@ def global_buffers(generator, name, binary, regs=None):
         kind = field["type"]
         if kind == "ptr":
             text = f"ptr[{_number(field['size'])}]:{field.get('fill', 'bytes')}"
+            if field.get("heap"):
+                text += "@heap"
         else:
+            if field.get("heap"):
+                raise ValueError("heap applies to ptr fields only")
             text = kind
             if "lo" in field or "hi" in field:
                 text += f"[{field['lo']}..{field['hi']}]"
@@ -97,7 +101,8 @@ def global_buffers(generator, name, binary, regs=None):
         if pool is not None:
             if kind != "ptr" or count < 2 or not 1 <= _number(pool) <= 64:
                 raise ValueError("pool needs a repeated ptr field and 1..64 buffers")
-            pool_bufs = [generator.alloc(generator.fill(arg_type.size, arg_type.fill)) for _ in range(_number(pool))]
+            pool_bufs = [generator.alloc(generator.fill(arg_type.size, arg_type.fill), heap=arg_type.heap)
+                         for _ in range(_number(pool))]
         for index in range(count):
             address = _number(field["addr"]) + index * stride
             section = binary.section_of(address)
@@ -131,7 +136,8 @@ def global_buffers(generator, name, binary, regs=None):
                     value = 0                       # null pointer in about a quarter of the cases
                 else:
                     value = (generator.rng.choice(pool_bufs) if pool_bufs
-                             else generator.alloc(generator.fill(arg_type.size, arg_type.fill))) + bias
+                             else generator.alloc(generator.fill(arg_type.size, arg_type.fill),
+                                                  heap=arg_type.heap)) + bias
                 data = value.to_bytes(4, "little")
             elif kind in ("f32", "f64"):
                 import struct

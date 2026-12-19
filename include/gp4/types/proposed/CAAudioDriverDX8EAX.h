@@ -144,6 +144,7 @@
 struct IDirectSound3DListener;
 struct IDirectSoundBuffer8;
 struct IDirectSound3DBuffer;
+struct Class_005f9e28;
 
 #pragma pack(push, 1)
 // SIZE 0x290
@@ -152,7 +153,7 @@ struct CAAudioDriverDX8EAX {
     void* unk_004;  // 0x004 provisional | specs: sound_005f9eb8 (ptr, channel object via 0x005b2190) and sndeng_005ac7a0 (u32)
     uint32_t unk_008;  // 0x008 provisional | specs: sndeng_005ac7a0 (u32)
     void* link_00c;  // 0x00c confirmed: 0x005a8620 (r), 0x005a8650 (r), 0x005a8670 (r), 0x005a8690 (r) +3 | per-file Link/Inner/Sink pointer types
-    uint32_t unk_010;  // 0x010 provisional | specs: sndeng_005ac7a0 (u32)
+    Class_005f9e28* object_010;  // 0x010 provisional | the 0x005f9eb8 constructor 0x005b2b70 (todo) allocates 0x34 and runs Class_005f9e28's ctor 0x005ae9c0 into it; specs: sndeng_005ac7a0 (u32)
     uint32_t* table_014;  // 0x014 confirmed: 0x005a94c0 (r), 0x005a9560 (w), 0x005a95a0 (w), 0x005a9b10 (r) +2 | per-file Slots14/Table14
     void** entries_018;  // 0x018 confirmed: 0x005ad930 (r), 0x005ad990 (r), 0x005ae530 (r) | per-file Entries18/Items18
     uint8_t pad_01c[0x10];  // unknown
@@ -205,7 +206,7 @@ static_assert(offsetof(CAAudioDriverDX8EAX, vtable) == 0x0, "CAAudioDriverDX8EAX
 static_assert(offsetof(CAAudioDriverDX8EAX, unk_004) == 0x4, "CAAudioDriverDX8EAX::unk_004");
 static_assert(offsetof(CAAudioDriverDX8EAX, unk_008) == 0x8, "CAAudioDriverDX8EAX::unk_008");
 static_assert(offsetof(CAAudioDriverDX8EAX, link_00c) == 0xc, "CAAudioDriverDX8EAX::link_00c");
-static_assert(offsetof(CAAudioDriverDX8EAX, unk_010) == 0x10, "CAAudioDriverDX8EAX::unk_010");
+static_assert(offsetof(CAAudioDriverDX8EAX, object_010) == 0x10, "CAAudioDriverDX8EAX::object_010");
 static_assert(offsetof(CAAudioDriverDX8EAX, table_014) == 0x14, "CAAudioDriverDX8EAX::table_014");
 static_assert(offsetof(CAAudioDriverDX8EAX, entries_018) == 0x18, "CAAudioDriverDX8EAX::entries_018");
 static_assert(offsetof(CAAudioDriverDX8EAX, channelFlags) == 0x2c, "CAAudioDriverDX8EAX::channelFlags");

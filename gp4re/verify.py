@@ -68,6 +68,15 @@ def lint_candidate(addr: int, cand: Path) -> list[str]:
     return probs
 
 
+def lint_coverage_waivers() -> list[str]:
+    """The lead-owned waiver table is a lint input too: schema mistakes fail closed, before emulation."""
+    try:
+        emu.validate_coverage_waivers()
+    except ValueError as e:
+        return [str(e)]
+    return []
+
+
 def accepted_sources(root: Path, exclude_addr: int | None) -> list[Path]:
     """Every source under src/ except exclude_addr's. work accept stores one function per file,
     named <addr>.cpp, so the name identifies it (no content scan of thousands of files)."""
@@ -314,7 +323,7 @@ def run(addr: int, candidate: Path | None = None, root: Path = REPO, agent: str 
     con = dbm.connect()
     gates: list[dict] = []
     if candidate is not None:
-        probs = lint_candidate(addr, candidate)
+        probs = lint_candidate(addr, candidate) + lint_coverage_waivers()
         if not original_only:                        # readability: new accepts only (AGENTS.md rule 3)
             from . import readability
             probs += readability.check(con, addr, candidate.read_text(errors="replace"))
@@ -325,6 +334,7 @@ def run(addr: int, candidate: Path | None = None, root: Path = REPO, agent: str 
         probs = [] if len(hits) == 1 else [f"expected one source src/gp4/<track>/{addr:08x}.cpp, found {len(hits)}"]
         if len(hits) == 1:
             probs += lint_candidate(addr, hits[0])
+        probs += lint_coverage_waivers()
         source = hits[0] if hits else None
         replay = effective_replay(replay, accepted_replay(con, addr))   # the accepted verdict's sessions too
     gates.append({"gate": "lint", "status": "fail" if probs else "pass", "problems": probs})
@@ -427,8 +437,8 @@ def check(con, addr: int, dll: Binary, gates: list[dict], source: Path, root: Pa
     if waivers:
         for g in gates:
             if g["gate"] == "emu":
-                g["waivers"] = [f"{emu.waiver_label(w)} (original faults at {w['faulting_address']:#x}; {w['by']} "
-                                f"{w['date']})" for w in waivers]
+                g["waivers"] = [f"{emu.waiver_label(w)} ({w['kind']}, evidence at {w['faulting_address']:#x}; "
+                                f"{w['by']} {w['date']})" for w in waivers]
     out = _summary(addr, gates)
     if replay_spec:
         out["replay"] = replay_spec
@@ -464,7 +474,7 @@ def _regress_one(addr: int) -> tuple[int, dict]:
         if len(hits) != 1:
             return addr, _summary(addr, [{"gate": "lint", "status": "fail",
                                           "problems": [f"expected one source, found {len(hits)}"]}])
-        probs = lint_candidate(addr, hits[0])
+        probs = lint_candidate(addr, hits[0]) + lint_coverage_waivers()
         gates = [{"gate": "lint", "status": "fail" if probs else "pass", "problems": probs}]
         if probs:
             return addr, _summary(addr, gates)

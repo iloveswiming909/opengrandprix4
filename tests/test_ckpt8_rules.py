@@ -159,7 +159,7 @@ class SummaryRuleTests(unittest.TestCase):
 
     def emu(self, **kw):
         g = {"gate": "emu", "status": "inconclusive",
-             "invalid_reasons": {"external: kernel32.dll!GetVersion": 8}}
+             "invalid_reasons": {"external: kernel32.dll!GetCommandLineA": 8}}
         g.update(kw)
         return g
 
@@ -189,7 +189,7 @@ class SummaryRuleTests(unittest.TestCase):
         self.assertEqual(res["overall"], "pass-pending-runtime", res)
 
     def test_non_external_reasons_fail(self):
-        res = self.summarize(self.emu(invalid_reasons={"external: kernel32.dll!GetVersion": 3, "fault": 2}))
+        res = self.summarize(self.emu(invalid_reasons={"external: kernel32.dll!GetCommandLineA": 3, "fault": 2}))
         self.assertEqual(res["overall"], "fail", res)
         self.assertIn("emu-inconclusive", res["failed"])
 

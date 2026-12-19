@@ -23,10 +23,10 @@ from capstone import CS_ARCH_X86, CS_MODE_32, Cs
 from . import db as dbm
 from . import verify
 from .analyze import Analyzer
+from .config import queue as queue_cfg
 from .paths import REPO, progress_dir
 from .spec import parse as parse_spec
 
-LEASE_S = 2 * 3600
 DEFAULT_CAP = 8
 SCRATCH = REPO / "build" / "scratch"
 CAND = "cand.cpp"          # the one file a worker writes; `work try` archives each one as vN.cpp
@@ -120,7 +120,7 @@ def claim(con, agent: str, count: int = 1, min_size: int | None = None, max_size
             if st["state"] in DONE or (st["state"] == "claimed" and (st["lease_until"] or 0) >= now):
                 continue
             con.execute("UPDATE ledger SET state='claimed', owner=?, lease_until=?, updated=? WHERE addr=?",
-                        (agent, now + LEASE_S, now, a))
+                        (agent, now + int(queue_cfg("lease_hours") * 3600), now, a))
             dbm.log_event(con, a, agent, "claim")
             got.append(a)
     return got
@@ -463,9 +463,19 @@ def packet(con, addr: int, full_asm: bool = False, seen: set | None = None) -> s
         L.append("   byte-identical twins (modulo addresses): " + ", ".join(tw))
     if l["why"]:
         L.append(f"   previous deferral: {l['why']}" + (f" | needs: {l['needs']}" if l["needs"] else ""))
-    for a in con.execute("SELECT * FROM attempts WHERE addr=? ORDER BY id DESC LIMIT 3", (addr,)):
+    prior = list(con.execute("SELECT * FROM attempts WHERE addr=? ORDER BY id DESC LIMIT 3", (addr,)))
+    for a in prior:
         s = json.loads(a["summary"] or "{}")
         L.append(f"   attempt by {a['agent']} ({a['file']}): {a['verdict']} {s.get('why', '')[:200]}")
+    slot_evidence = " ".join([l["why"] or "", l["needs"] or ""] +
+                             [(json.loads(a["summary"] or "{}").get("why", "") if (a["summary"] or "").startswith("{") else a["summary"] or "")
+                              for a in prior])
+    if "caller-owned" in slot_evidence or "entry-esp arg" in slot_evidence or "arg slots" in slot_evidence:
+        L.append("   harness note: the regs adapter accepts any number of argN dwords. For wide/many-arg specs "
+                 "declare the GP4_IMPL function void __cdecl Name(gp4::Regs* r) (no argN parameters), copy inputs "
+                 "with GP4_REGS_ARG(n, type) or contiguous structs at GP4_REGS_ARG_SLOT(first), forward them to a "
+                 "noinline body, and in the GP4_IMPL entry frame write caller-owned entry-ESP slots only with "
+                 "GP4_WRITE_REGS_ARG(n, type, value). This keeps MSVC from reusing the compared slots as parameter scratch.")
     ps = con.execute("SELECT * FROM pseudocode WHERE addr=?", (addr,)).fetchone()
     if ps:
         L.append(f"--- {ps['tool']} pseudocode ({ps['signature']})")

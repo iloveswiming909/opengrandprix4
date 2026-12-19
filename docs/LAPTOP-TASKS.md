@@ -1,4 +1,4 @@
-# Laptop tasks (handoff for the laptop's chat and Claude Code session)
+# Laptop tasks (handoff for the laptop's chat and model sessions)
 
 Rewritten 2026-12-10 (session 24) around the list L6-L9 from `docs/OpenGP4 Workflow Review (10 Dec 2026).md`
 ("Laptop (new list L6-L9)", "Community sources revisited"). L0-L5, their status blocks and the history are in
@@ -46,11 +46,13 @@ rows are. Modded exes are owner-gated: list them, do not fetch or diff them with
 A session prompt may be just "carry on": these rules apply to each session without being repeated.
 
 1. **A session runs only when an item is pending** (see the task lists below). L7 and every script run at any
-   time: they cost no Claude tokens. Model work (L10-L12) runs on **Devin CLI with its free SWE model** (from
-   2026-12-18, `docs/SPEED-PLAN-2026-12-18.md`), so it no longer waits for a checkpoint; the same rules, fence
+   time: they cost no model tokens. Model work (L10-L12) runs on **Devin CLI with the free SWE model**
+   (`docs/PLAN-2026-12-19-devin-first.md`), so sessions go back to back: start the next item as soon as its
+   pull request is open, still one session at a time on this machine. If more than three of the laptop's pull
+   requests sit unadopted, slow down: finish the current item and wait for a checkpoint. The same rules, fence
    and branch names apply. Start Devin from a linked worktree (`git worktree add ../ogp4-laptop -b <branch>
-   origin/main`): in an ordinary checkout the repository's Devin hook fences writes to `build/scratch/`. A Claude session is the fallback for an item whose Devin result the desktop
-   rejected, and stays one per desktop checkpoint. End a session when its subtask is done, not when the list is.
+   origin/main`): in an ordinary checkout the repository's Devin hook fences writes to `build/scratch/`.
+   End a session when its subtask is done, not when the list is.
 2. **No subagents.** The laptop session does all of its work itself (no Agent tool, workers or forks).
 3. **One branch per session.** Pull `main`, branch `checkpoint/laptop-<topic>-<nn>` from it. Before opening the
    pull request, merge `origin/main` into the branch (a merge, never a rebase or force-push).
@@ -102,30 +104,38 @@ substitutions (type, field and name) from the adoption lists, so the desktop's r
 
 ## Tasks L10-L12 (from 2026-12-17)
 
-The renderer (R2) holds 1,099 of the 1,940 functions left and 77% of their bytes; the desktop's waves claim it
-class cluster by class cluster. Order: L10, L12, L11.
+The lane B driver (`tools/laneb_driver.py`, `docs/PLAN-2026-12-19-devin-first.md`) works every size headless,
+so far more accepts land each day than any wave produced — most still named `FUN_`, and names are half the
+definition of done. Order: **L12, L10, L11**.
 
-**L10. Renderer class headers ahead of the waves.** From `progress/` (todo = game functions in
-`functions.tsv` with no ledger row) and `docs/t3/vtables.json`, rank the R2 class clusters by open methods and
-bytes. For each, in that order, write the proposed header (`include/gp4/types/proposed/`) from constructor,
-destructor and field-usage evidence with the standing tools, so a wave's workers start from a shared type and
-not a per-file `Unknown_<addr>` struct. One cluster family per session; the re-adoption line as in rule 8.
+**L10. Renderer class headers ahead of the driver.** Rank the R2 class clusters by what is still **todo in
+`progress/ledger.txt`** (`tools/laptop_r2_rank.py` and `docs/t3/vtables.json`): open methods and bytes, so a
+header is adopted before the driver reaches that family's functions, not after. **Skip a family whose
+functions are all accepted.** For each, in that order, write the proposed header
+(`include/gp4/types/proposed/`) from constructor, destructor and field-usage evidence with the standing
+tools, so a worker starts from a shared type and not a per-file `Unknown_<addr>` struct. One cluster family
+per session; the re-adoption line as in rule 8.
 
 **L11. Phase 6, the items that are not mechanical.** For the 124 items session 28 listed, propose the edit and
 say why behaviour is unchanged (signedness, pointer type, partial field), or mark the header field for
 correction. Output `docs/types/phase6-judgement.tsv` (addr, file, line, old, new, rule, evidence, risk). The
 desktop's gates decide each one; nothing is claimed from reading.
 
-**L12. Provisional names for accepted `FUN_` functions.** After each export, for the new accepts still named
-`FUN_`, propose a name with its evidence (strings, callers, vtable class, community sites; AGENTS.md rule 8),
-confirmed or provisional, in `docs/names/proposed-wave.tsv` (append). Scripted first (`tools/laptop_*.py`);
-a model reads only what the scripts cannot settle.
+**L12. Names for the `FUN_` accepts — the first task.** Two inputs:
+(a) the driver's proposals: the "Proposed names" block of `build/laneb/report.md` when the desktop commits
+it, or the rows of `docs/naming/laneb-*.tsv`. Check each name's evidence (disassembly, strings, callers,
+vtable class, community sites; AGENTS.md rule 8) and mark it **confirmable, provisional or rejected** in
+`docs/names/laneb-review.tsv` (addr, name, verdict, evidence, note).
+(b) the rest of the new accepts still named `FUN_` after each export: propose a name with its evidence
+(strings, callers, vtable class, community sites; AGENTS.md rule 8), confirmed or provisional, in
+`docs/names/proposed-wave.tsv` (append). Scripted first (`tools/laptop_*.py`); a model reads only what the
+scripts cannot settle.
 
 | Task | State | Latest note |
 |---|---|---|
-| L10 | in progress: second family done (the 0x005f0b44/0x005f0b48 pair — `CReflectedScene.h` + `Class_005f0b44.h`, first string-named R2 class, adoption `reflected_scene` 2 files, 0 mismatches). Next: 0x005f04b8, 0x005f0504, the zero-open clusters (`tools/laptop_r2_rank.py`) | `docs/laptop/SESSION-2026-12-18-2.md` |
-| L11 | pending | - |
-| L12 | pending | - |
+| L10 | the sample-bank cluster done — `SampleBank.h` (0x10, name medium on the file's own "Sample Bank" title), `Class_005f9e74.h` (0x8, the HIAS/"samb" codec — a stack local of GPAudio slot 1) and `Class_005f9c08.h` (0xb0, the `voice_005aaf70` voice; secondary 0x005f9c00 covered). Session 16's 0x005f9c08 deferral lifted (ctor 0x005aa160 accepted). Coverage 91/195, 17 game vtables left — **every family with open methods now has a header**; what remains uncovered is fully accepted (type completeness only) | `docs/laptop/SESSION-2026-12-19-6.md` |
+| L11 | done; closed by the desktop 2026-12-19: the 37 `header-correct` rows applied as anonymous-union views, 30/30 blocked files and 129/130 overall compile object-identical (`0x004d2980` store-order caveat). `docs/types/phase6-judgement.tsv` (2,080 rows) generated by `tools/laptop_phase6_judge.py` | `docs/laptop/SESSION-2026-12-19-8.md` |
+| L12 | in progress, steady-state: lane B name review (`docs/naming/laneb-*.tsv` + lane-B note proposals -> `docs/names/laneb-review.tsv`, 31 rows), then new `FUN_` accepts -> `docs/names/proposed-wave.tsv` (16 rows); second batch reviewed, four competing coinages flagged for the lead | `docs/laptop/SESSION-2026-12-19-8.md` |
 
 ## Never
 

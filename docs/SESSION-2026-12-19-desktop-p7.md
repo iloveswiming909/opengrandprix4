@@ -89,7 +89,7 @@ from the ledger.
 
 Items 1-16 of `docs/SESSION-2026-12-18-desktop-p6.md` stay open unless #97 closed them. Added at ckpt 9:
 
-17. Coverage waiver `kind` column (`fault` | `dead`) in `specs/coverage_waivers.tsv`, checked by the gate and the
+17. (done: #114 typed the waivers by kind; wave k rows merged into that format) Coverage waiver `kind` column (`fault` | `dead`) in `specs/coverage_waivers.tsv`, checked by the gate and the
     lint (dead rows need a proof reason; owner ruling 2026-12-19). Migrate the rows whose reason starts `dead:`.
 18. `layout_gen`: know the D3D8 structs of `include/gp4/d3d8.h` (`D3DVIEWPORT8` and friends), including
     multi-declarator lines (`uint32_t X, Y, Width, Height;`), so `layout_gen gen` runs without the lead wrapper.

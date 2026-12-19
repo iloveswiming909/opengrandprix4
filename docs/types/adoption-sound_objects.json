@@ -1,17 +1,17 @@
 {
- "files": 20,
- "files_without_struct": 1,
- "accesses": 132,
- "files_raw": 1,
- "accesses_raw": 3,
- "files_member": 19,
- "accesses_member": 129,
- "offsets": 115,
+ "files": 24,
+ "files_without_struct": 2,
+ "accesses": 153,
+ "files_raw": 2,
+ "accesses_raw": 12,
+ "files_member": 22,
+ "accesses_member": 141,
+ "offsets": 130,
  "offsets_without_field": 0,
  "offsets_without_field_list": [],
- "header_fields_used": 76,
- "header_fields": 390,
+ "header_fields_used": 91,
+ "header_fields": 455,
  "files_with_mismatch": 0,
  "mismatches": {},
- "header": "Class_005f0e00.h, Class_005f0ed4.h, Class_005f0eec.h, Class_005f0cc4.h, Class_005f0cdc.h, Class_005f0db8.h, Class_005f0e18.h, Class_005f0e54.h, Class_005f0e6c.h, Class_005f0f20.h, Class_005f0f38.h"
+ "header": "Class_005f0e00.h, Class_005f0ed4.h, Class_005f0eec.h, Class_005f0cc4.h, Class_005f0cdc.h, Class_005f0db8.h, Class_005f0e18.h, Class_005f0e54.h, Class_005f0e6c.h, Class_005f0f20.h, Class_005f0f38.h, Class_005f0ebc.h, Class_005f0f08.h"
 }

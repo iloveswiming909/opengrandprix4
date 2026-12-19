@@ -1,4 +1,4 @@
-// CAAudioDriverDX8EAX: shared type, adopted 2026-12-17 by the desktop (production-5, laptop session 26 re-adoption) by the desktop (phase 3) from the laptop's proposal include/gp4/types/proposed/CAAudioDriverDX8EAX.h.
+// CAAudioDriverDX8EAX: shared type, adopted 2026-12-19 by the desktop (laptop sessions 32-36 re-adoption) from the laptop's proposal include/gp4/types/proposed/CAAudioDriverDX8EAX.h.
 // Compiled with MSVC 19.44 (x86); checked against today's accepted code by tools/check_types.py; field status per member as the proposal's evidence recorded it
 // (include/gp4/types/ADOPTED.md adds the desktop's check per field). Changes go through the lead (AGENTS.md rule 5).
 // Function states (accepted, todo, ...): state per progress/ledger.txt @ c4c3b27. Extents, callers, allocation
@@ -146,6 +146,7 @@
 struct IDirectSound3DListener;
 struct IDirectSoundBuffer8;
 struct IDirectSound3DBuffer;
+struct Class_005f9e28;
 
 #pragma pack(push, 1)
 // SIZE 0x290
@@ -154,7 +155,7 @@ struct CAAudioDriverDX8EAX {
     void* unk_004;  // 0x004 provisional | specs: sound_005f9eb8 (ptr, channel object via 0x005b2190) and sndeng_005ac7a0 (u32)
     uint32_t unk_008;  // 0x008 provisional | specs: sndeng_005ac7a0 (u32)
     void* link_00c;  // 0x00c confirmed: 0x005a8620 (r), 0x005a8650 (r), 0x005a8670 (r), 0x005a8690 (r) +3 | per-file Link/Inner/Sink pointer types
-    uint32_t unk_010;  // 0x010 provisional | specs: sndeng_005ac7a0 (u32)
+    Class_005f9e28* object_010;  // 0x010 provisional | the 0x005f9eb8 constructor 0x005b2b70 (todo) allocates 0x34 and runs Class_005f9e28's ctor 0x005ae9c0 into it; specs: sndeng_005ac7a0 (u32)
     uint32_t* table_014;  // 0x014 confirmed: 0x005a94c0 (r), 0x005a9560 (w), 0x005a95a0 (w), 0x005a9b10 (r) +2 | per-file Slots14/Table14
     void** entries_018;  // 0x018 confirmed: 0x005ad930 (r), 0x005ad990 (r), 0x005ae530 (r) | per-file Entries18/Items18
     uint8_t pad_01c[0x10];  // unknown
@@ -177,9 +178,17 @@ struct CAAudioDriverDX8EAX {
     uint8_t pad_060[0x11];  // unknown
     uint8_t active_071;  // 0x071 confirmed: 0x005a9cf0 (r)
     uint16_t next_072;  // 0x072 confirmed: 0x005a9cf0 (rw)
-    uint8_t pad_074[0x80];  // unknown
-    int32_t unk_0f4;  // 0x0f4 confirmed: 0x005a82f0 (w), 0x005a8300 (r)
-    uint8_t pad_0f8[0x38];  // unknown
+    union {
+        struct {
+            uint8_t pad_074[0x80];  // unknown
+            int32_t unk_0f4;  // 0x0f4 confirmed: 0x005a82f0 (w), 0x005a8300 (r)
+            uint8_t pad_0f8[0x38];  // unknown
+        };
+        struct {
+            uint8_t unk_074[0x8c];  // byte-block view +0x74..+0xff, passed to 0x005a9950 by 0x005a94c0
+            uint32_t unk_100[12];  // dword view +0x100..+0x12f: copied from block_130 by 0x005a9410 and passed as arguments by 0x005a94c0
+        };
+    };
     int32_t block_130[12];  // 0x130 confirmed: 0x005a92b0 (w), 0x005a92e0 (r), 0x005a9310 (w), 0x005a9340 (r) +3 | 0x130..0x15c, twelve dwords declared one by one by the same two methods
     uint8_t pad_160[0x30];  // unknown
     uint8_t byteTable[0x14];  // 0x190 partial | indexed by a signed char by 0x005a8310 (w) / 0x005a8330 (r), declared there as uint8_t[0x80]; 0x194/0x195 are read directly by 0x005b3d30.. and 0x1a4 is a separate int32, so at most 0x14 bytes
@@ -207,7 +216,7 @@ static_assert(offsetof(CAAudioDriverDX8EAX, vtable) == 0x0, "CAAudioDriverDX8EAX
 static_assert(offsetof(CAAudioDriverDX8EAX, unk_004) == 0x4, "CAAudioDriverDX8EAX::unk_004");
 static_assert(offsetof(CAAudioDriverDX8EAX, unk_008) == 0x8, "CAAudioDriverDX8EAX::unk_008");
 static_assert(offsetof(CAAudioDriverDX8EAX, link_00c) == 0xc, "CAAudioDriverDX8EAX::link_00c");
-static_assert(offsetof(CAAudioDriverDX8EAX, unk_010) == 0x10, "CAAudioDriverDX8EAX::unk_010");
+static_assert(offsetof(CAAudioDriverDX8EAX, object_010) == 0x10, "CAAudioDriverDX8EAX::object_010");
 static_assert(offsetof(CAAudioDriverDX8EAX, table_014) == 0x14, "CAAudioDriverDX8EAX::table_014");
 static_assert(offsetof(CAAudioDriverDX8EAX, entries_018) == 0x18, "CAAudioDriverDX8EAX::entries_018");
 static_assert(offsetof(CAAudioDriverDX8EAX, channelFlags) == 0x2c, "CAAudioDriverDX8EAX::channelFlags");

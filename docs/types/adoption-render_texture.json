@@ -1,0 +1,17 @@
+{
+ "files": 2,
+ "files_without_struct": 0,
+ "accesses": 19,
+ "files_raw": 0,
+ "accesses_raw": 0,
+ "files_member": 2,
+ "accesses_member": 19,
+ "offsets": 13,
+ "offsets_without_field": 0,
+ "offsets_without_field_list": [],
+ "header_fields_used": 13,
+ "header_fields": 13,
+ "files_with_mismatch": 0,
+ "mismatches": {},
+ "header": "RenderTextureManager.h"
+}

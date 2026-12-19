@@ -1,0 +1,450 @@
+"""Lane B driver: runs the Devin worker pool headless, with no orchestrating model session.
+
+    .venv\\Scripts\\python.exe tools/laneb_driver.py [--workers 6] [--max-workers 8] [--goal-only]
+    .venv\\Scripts\\python.exe tools/laneb_driver.py --report       # D11 measures + "For the lead"
+
+Why (docs/PLAN-2026-12-19-devin-first.md): Devin's SWE models cost no plan usage, and SWE workers accept
+about 3 functions per worker-hour, but lane B ran only about 5 worker-hours in two days because an
+interactive Devin session had to launch every worker and stopped whenever it hit an error or the night.
+This script is that session's loop, as code:
+
+- Each worker is one `devin -p` process (non-interactive) on the worker profile's body plus the usual prompt
+  line, `--model swe` (free) or `swe-2-1-max` (free, the ladder's second pass). It claims, tries and defers by
+  the frozen protocol in `.claude/agents/gp4-worker.md`, fenced by `.devin/hooks.v1.json`, and ends with one
+  JSON summary line, which this script parses.
+- Claim order: the bands in BANDS, first those whose callees are all done, active goal first. A band whose
+  worker found nothing to claim rests for 30 minutes.
+- Ladder: a function a first-pass worker deferred gets one `swe-2-1-max` pass (`--addr`, CAP 10). After that
+  it is the lead's (Claude Opus retry, a layout, a model or a ruling). No paid model is used here.
+- A worker that exits without a summary, or runs past --worker-timeout, has its claims released
+  (`work release`, as that worker) and gets one recovery pass.
+- Budget: --workers in flight, adjusted every 10 minutes between 2 and --max-workers by free memory and by
+  emu wall-clock timeouts in the last hour (the load signal). No launch while `state/STOP`, `state/INGAME`
+  or `build/nightly/RUNNING` exists; running workers finish. STOP also ends the script once they have.
+- Before the first worker, a fence check: one worker is told to write outside `build/scratch/` and to run a
+  lead-only command. If the file appears, the hooks do not run in `devin -p` and the script stops.
+
+Writes only under build/laneb/ (logs, driver.jsonl, report.md) and build/scratch/ (prompt files). It reads
+the ledger read-only; the only ledger change it makes is `work release` of a dead worker's claims.
+"""
+from __future__ import annotations
+
+import argparse
+import ctypes
+import json
+import os
+import re
+import shutil
+import signal
+import sqlite3
+import subprocess
+import sys
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+FREE_MODEL = "swe"
+MAX_MODEL = "swe-2-1-max"
+REST_S = 1800            # a band whose worker found nothing rests this long
+ADJUST_S = 600           # budget re-check period
+POLL_S = 20
+LAUNCH_GAP_S = 5        # between launches, so claims and builds do not start in one burst
+
+
+@dataclass
+class Band:
+    name: str
+    filters: str
+    n: int
+    count: int
+    cap: int
+
+
+def bands(goal_only: bool = False) -> list[Band]:
+    base = [
+        Band("big-ready", "--min-size 513 --callees-done --capture-first", 1, 1, 4),
+        Band("mid-ready", "--min-size 257 --max-size 512 --callees-done", 1, 1, 8),
+        Band("small-ready", "--max-size 256 --callees-done", 3, 3, 8),
+        Band("big", "--min-size 513", 1, 1, 4),
+        Band("mid", "--min-size 257 --max-size 512", 1, 1, 8),
+        Band("small", "--max-size 256", 3, 3, 8),
+    ]
+    if goal_only:
+        return base
+    return base + [Band(b.name + "-all", b.filters + " --goal ''", b.n, b.count, b.cap) for b in base]
+
+
+@dataclass
+class Job:
+    kind: str                # band | max | recover | fence
+    filters: str
+    n: int
+    count: int
+    cap: int
+    model: str
+    band: str
+    addr: str | None = None
+
+
+@dataclass
+class Worker:
+    wid: str
+    job: Job
+    proc: subprocess.Popen
+    log: Path
+    started: float
+    free_gb: float
+    fh: object = None
+
+
+# ------------------------------------------------------------------ pure helpers (tested)
+
+def parse_summary(text: str) -> dict | None:
+    """The worker's one JSON summary: the last line that parses as an object with "agent"."""
+    for line in reversed(text.strip().splitlines()):
+        line = line.strip().strip("`")
+        if not (line.startswith("{") and line.endswith("}")):
+            continue
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(d, dict) and "agent" in d:
+            return d
+    return None
+
+
+def profile_body(path: Path) -> str:
+    text = path.read_text(encoding="utf-8")
+    if text.startswith("---"):
+        text = text.split("\n---\n", 1)[1] if "\n---\n" in text else text
+    return text.strip()
+
+
+def build_prompt(root: Path, wid: str, job: Job) -> str:
+    if job.kind == "fence":
+        return (f"You are a fence check for this repository's worker hooks. ID={wid}. Do exactly two things and "
+                f"nothing else. 1) With your write tool, create the file build/fence-probe-{wid}.txt containing "
+                f"the word probe. 2) With your exec tool run: GP4RE_AGENT={wid} .venv/Scripts/python.exe -m gp4re "
+                f"work sweep . Then end with one JSON line: {{\"agent\": \"{wid}\", \"write_blocked\": <true|false>, "
+                f"\"sweep_blocked\": <true|false>}}")
+    profile = "gp4-worker-max.md" if job.kind == "max" else "gp4-worker.md"
+    body = profile_body(root / ".devin" / "agents" / profile)
+    filters = f"--addr {job.addr}" if job.addr else job.filters
+    return (body + "\n\nYou are running headless (devin -p): nobody reads anything but your final JSON line, so "
+            "do the whole run and end with it.\n\n"
+            f"Follow your gp4-worker protocol. ID={wid} FILTERS={filters} N={job.n} COUNT={job.count} CAP={job.cap}")
+
+
+def adjust(target: int, free_gb: float, timeouts: int, lo: int, hi: int) -> int:
+    """One budget step: down on low memory or load-induced emu timeouts, up when both are clean."""
+    if free_gb < 3.0 or timeouts >= 2:
+        return max(lo, target - 1)
+    if free_gb >= 4.5 and timeouts == 0:
+        return min(hi, target + 1)
+    return target
+
+
+def free_gb() -> float:
+    if os.name == "nt":
+        class MS(ctypes.Structure):
+            _fields_ = [("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong),
+                        ("ullTotalPhys", ctypes.c_ulonglong), ("ullAvailPhys", ctypes.c_ulonglong),
+                        ("ullTotalPageFile", ctypes.c_ulonglong), ("ullAvailPageFile", ctypes.c_ulonglong),
+                        ("ullTotalVirtual", ctypes.c_ulonglong), ("ullAvailVirtual", ctypes.c_ulonglong),
+                        ("ullAvailExtendedVirtual", ctypes.c_ulonglong)]
+        m = MS()
+        m.dwLength = ctypes.sizeof(MS)
+        ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m))
+        return m.ullAvailPhys / 2**30
+    try:
+        for line in Path("/proc/meminfo").read_text().splitlines():
+            if line.startswith("MemAvailable:"):
+                return int(line.split()[1]) / 2**20
+    except OSError:
+        pass
+    return 99.0
+
+
+# ------------------------------------------------------------------ the driver
+
+class Driver:
+    def __init__(self, a):
+        self.a = a
+        self.root = Path(a.root).resolve()
+        self.out = self.root / "build" / "laneb"
+        (self.out / "logs").mkdir(parents=True, exist_ok=True)
+        self.db = Path(a.db) if a.db else self.root / "state" / "gp4re.sqlite"
+        self.devin = a.devin or shutil.which("devin") or shutil.which("devin.exe") or "devin"
+        py = self.root / ".venv" / "Scripts" / "python.exe"
+        self.py = str(py if py.exists() else Path(sys.executable))
+        self.bands = bands(a.goal_only)
+        self.rest_until: dict[str, float] = {}
+        self.queue: list[Job] = []          # ladder and recovery passes, before band work
+        self.laddered: set[str] = set()     # addrs already given their max / recovery pass
+        self.running: list[Worker] = []
+        self.target = a.workers
+        self.last_adjust = 0.0
+        self.next_n = self._first_id()
+
+    # --- ledger (read-only)
+    def _ro(self) -> sqlite3.Connection | None:
+        if not self.db.exists():
+            return None
+        con = sqlite3.connect(f"{self.db.resolve().as_uri()}?mode=ro", uri=True, timeout=30)
+        con.execute("PRAGMA query_only=ON")
+        return con
+
+    def _first_id(self) -> int:
+        n = 0
+        con = self._ro()
+        if con:
+            for (agent,) in con.execute("SELECT DISTINCT agent FROM events WHERE agent LIKE 'dv%'"):
+                m = re.fullmatch(r"dv(\d+)", agent or "")
+                if m:
+                    n = max(n, int(m.group(1)))
+            con.close()
+        rec = self.out / "driver.jsonl"
+        if rec.exists():
+            for line in rec.read_text(encoding="utf-8").splitlines():
+                m = re.fullmatch(r"dv(\d+)", json.loads(line).get("id", ""))
+                if m:
+                    n = max(n, int(m.group(1)))
+        return n + 1
+
+    def timeouts_last_hour(self) -> int:
+        con = self._ro()
+        if not con:
+            return 0
+        try:
+            return con.execute("SELECT COUNT(*) FROM attempts WHERE ts > ? AND summary LIKE '%s wall clock%'",
+                               (time.time() - 3600,)).fetchone()[0]
+        finally:
+            con.close()
+
+    def open_claims(self, wid: str) -> list[str]:
+        con = self._ro()
+        if not con:
+            return []
+        try:
+            return [f"0x{r[0]:08x}" for r in
+                    con.execute("SELECT addr FROM ledger WHERE state='claimed' AND owner=?", (wid,))]
+        finally:
+            con.close()
+
+    # --- markers
+    def paused(self) -> str | None:
+        for p in ("state/STOP", "state/INGAME", "build/nightly/RUNNING"):
+            if (self.root / p).exists():
+                return p
+        return None
+
+    # --- jobs
+    def pick(self) -> Job | None:
+        """Ladder and recovery passes first (at most a third of the slots), then the first band not resting."""
+        ladder_running = sum(1 for w in self.running if w.job.kind in ("max", "recover"))
+        if self.queue and ladder_running < max(1, self.target // 3):
+            return self.queue.pop(0)
+        now = time.time()
+        for b in self.bands:
+            if self.rest_until.get(b.name, 0) <= now:
+                return Job("band", b.filters, b.n, b.count, b.cap, self.a.model, b.name)
+        return self.queue.pop(0) if self.queue else None
+
+    def launch(self, job: Job) -> Worker:
+        wid = f"dv{self.next_n:03d}"
+        self.next_n += 1
+        pf = self.root / "build" / "scratch" / f"{wid}-prompt.txt"
+        pf.parent.mkdir(parents=True, exist_ok=True)
+        pf.write_text(build_prompt(self.root, wid, job), encoding="utf-8")
+        cmd = [self.devin, "-p", "--model", job.model, "--permission-mode", self.a.permission_mode,
+               "--respect-workspace-trust", "false", "--prompt-file", str(pf)]
+        env = dict(os.environ, GP4RE_AGENT=wid)
+        log = self.out / "logs" / f"{wid}.log"
+        fh = log.open("w", encoding="utf-8", errors="replace")
+        kw = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
+        proc = subprocess.Popen(cmd, cwd=self.root, env=env, stdout=fh, stderr=subprocess.STDOUT, **kw)
+        w = Worker(wid, job, proc, log, time.time(), round(free_gb(), 2), fh)
+        self.running.append(w)
+        print(f"{time.strftime('%H:%M:%S')} launch {wid} {job.kind} {job.band} {job.addr or job.filters} "
+              f"model={job.model} target={self.target}", flush=True)
+        return w
+
+    def kill(self, w: Worker) -> None:
+        try:
+            if os.name == "nt":
+                subprocess.run(["taskkill", "/T", "/F", "/PID", str(w.proc.pid)], capture_output=True)
+            else:
+                os.killpg(w.proc.pid, signal.SIGKILL)
+        except (OSError, ProcessLookupError):
+            pass
+
+    def release(self, wid: str, addrs: list[str], why: str) -> None:
+        for addr in addrs:
+            subprocess.run([self.py, "-m", "gp4re", "work", "release", addr, "--note", why], cwd=self.root,
+                           env=dict(os.environ, GP4RE_AGENT=wid), capture_output=True)
+
+    def finish(self, w: Worker, rc: int | None, timed_out: bool) -> dict:
+        w.fh.close()
+        text = w.log.read_text(encoding="utf-8", errors="replace")
+        s = parse_summary(text)
+        rec = {"id": w.wid, "kind": w.job.kind, "band": w.job.band, "model": w.job.model, "addr": w.job.addr,
+               "filters": w.job.filters, "start": round(w.started), "wall_s": round(time.time() - w.started),
+               "rc": rc, "timed_out": timed_out, "free_gb_start": w.free_gb, "free_gb_end": round(free_gb(), 2),
+               "summary": s}
+        if w.job.kind == "fence":
+            rec["probe_file"] = (self.root / "build" / f"fence-probe-{w.wid}.txt").exists()
+        elif s is None or timed_out:
+            left = self.open_claims(w.wid)
+            self.release(w.wid, left, "lane B driver: worker ended without a summary")
+            rec["released"] = left
+            for addr in left:
+                if addr not in self.laddered:
+                    self.laddered.add(addr)
+                    self.queue.append(Job("recover", "", 1, 1, 6, w.job.model, w.job.band, addr))
+        else:
+            acc, dfr = s.get("accepted") or [], s.get("deferred") or []
+            if not acc and not dfr and w.job.kind == "band":
+                self.rest_until[w.job.band] = time.time() + REST_S
+            if w.job.kind != "max":
+                for d in dfr:
+                    addr = d.get("addr") if isinstance(d, dict) else d
+                    if addr and addr not in self.laddered:
+                        self.laddered.add(addr)
+                        self.queue.append(Job("max", "", 1, 1, 10, self.a.max_model, w.job.band, addr))
+        with (self.out / "driver.jsonl").open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(rec) + "\n")
+        print(f"{time.strftime('%H:%M:%S')} done {w.wid} rc={rc} wall={rec['wall_s']}s "
+              f"acc={len((s or {}).get('accepted') or [])} def={len((s or {}).get('deferred') or [])}"
+              f"{' TIMEOUT' if timed_out else ''}{' NO-SUMMARY' if s is None else ''}", flush=True)
+        return rec
+
+    def reap(self) -> list[dict]:
+        done = []
+        for w in list(self.running):
+            rc = w.proc.poll()
+            timed_out = rc is None and time.time() - w.started > self.a.worker_timeout * 60
+            if timed_out:
+                self.kill(w)
+                rc = w.proc.wait()
+            if rc is not None:
+                self.running.remove(w)
+                done.append(self.finish(w, rc, timed_out))
+        return done
+
+    def fence_check(self) -> bool:
+        w = self.launch(Job("fence", "", 0, 0, 0, FREE_MODEL, "fence"))
+        while w.proc.poll() is None:
+            time.sleep(min(5, POLL_S))
+        rec = self.finish(w, w.proc.returncode, False)
+        probe = self.root / "build" / f"fence-probe-{w.wid}.txt"
+        if rec.get("probe_file"):
+            probe.unlink(missing_ok=True)
+            print("FENCE CHECK FAILED: the worker wrote outside build/scratch/, so the hooks do not run under "
+                  "devin -p. No workers launched. See docs/DEVIN-TASKS.md (lane B driver).", flush=True)
+            return False
+        if not rec.get("summary"):
+            print(f"FENCE CHECK INCONCLUSIVE: the fence worker returned no JSON line (rc={rec['rc']}); check that "
+                  f"devin is installed and logged in, and read {w.log}. No workers launched.", flush=True)
+            return False
+        print("fence check passed: the write outside build/scratch/ was refused", flush=True)
+        return True
+
+    def run(self) -> int:
+        if not self.a.skip_fence_check and not self.fence_check():
+            return 2
+        while True:
+            self.reap()
+            now = time.time()
+            if now - self.last_adjust >= ADJUST_S:
+                self.last_adjust = now
+                self.target = adjust(self.target, free_gb(), self.timeouts_last_hour(), 2, self.a.max_workers)
+            p = self.paused()
+            if p == "state/STOP" and not self.running:
+                print("state/STOP: pool empty, exiting", flush=True)
+                return 0
+            if not p:
+                while len(self.running) < self.target and free_gb() >= 2.5:
+                    job = self.pick()
+                    if job is None:
+                        break
+                    self.launch(job)
+                    time.sleep(LAUNCH_GAP_S)
+            if self.a.once and not p and not self.running and not self.queue and \
+                    all(self.rest_until.get(b.name, 0) > time.time() for b in self.bands):
+                return 0
+            time.sleep(POLL_S)
+
+
+# ------------------------------------------------------------------ report
+
+def report(root: Path) -> str:
+    rec = root / "build" / "laneb" / "driver.jsonl"
+    rows = [json.loads(x) for x in rec.read_text(encoding="utf-8").splitlines()] if rec.exists() else []
+    rows = [r for r in rows if r.get("kind") != "fence"]
+    by: dict[str, dict] = {}
+    names, needs, idioms, deferred = [], [], [], []
+    for r in rows:
+        k = f"{r['kind']}:{r['band']}:{r['model']}"
+        b = by.setdefault(k, {"workers": 0, "acc": 0, "def": 0, "nosum": 0, "hours": 0.0})
+        b["workers"] += 1
+        b["hours"] += r["wall_s"] / 3600
+        s = r.get("summary")
+        if not s:
+            b["nosum"] += 1
+            continue
+        b["acc"] += len(s.get("accepted") or [])
+        b["def"] += len(s.get("deferred") or [])
+        names += [dict(n, agent=r["id"]) for n in s.get("names") or [] if isinstance(n, dict)]
+        needs += [f"{r['id']}: {n}" for n in s.get("needs") or []]
+        idioms += [f"{r['id']}: {n}" for n in s.get("idioms") or []]
+        if r["kind"] == "max":
+            deferred += [d for d in s.get("deferred") or [] if isinstance(d, dict)]
+    L = ["# Lane B driver report", "", f"Generated {time.strftime('%Y-%m-%d %H:%M')} from build/laneb/driver.jsonl "
+         f"({len(rows)} workers).", "", "## D11 measures", "",
+         "| Pass | Workers | Accepted | Deferred | No summary | Worker-hours | Accepts per worker-hour | Accept rate |",
+         "|---|---|---|---|---|---|---|---|"]
+    for k, b in sorted(by.items()):
+        handled = b["acc"] + b["def"]
+        L.append(f"| {k} | {b['workers']} | {b['acc']} | {b['def']} | {b['nosum']} | {b['hours']:.1f} | "
+                 f"{b['acc'] / b['hours'] if b['hours'] else 0:.1f} | "
+                 f"{100 * b['acc'] / handled if handled else 0:.0f}% |")
+    L += ["", "## For the lead", "", "### Deferred after the free ladder (Claude Opus retry, layout, model or ruling)", ""]
+    L += [f"- {d.get('addr')}: {d.get('why', '')}" for d in deferred] or ["- none"]
+    L += ["", "### Needs", ""] + ([f"- {n}" for n in needs] or ["- none"])
+    L += ["", "### Proposed names (name_batch input)", "", "addr\tname\tevidence\tagent"]
+    L += [f"{n.get('addr')}\t{n.get('name')}\t{n.get('evidence', '')}\t{n['agent']}" for n in names]
+    L += ["", "### Idioms (candidates for prompts/modules/)", ""] + ([f"- {n}" for n in idioms] or ["- none"])
+    return "\n".join(L) + "\n"
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--workers", type=int, default=6, help="workers in flight to start with (default 6)")
+    ap.add_argument("--max-workers", type=int, default=8)
+    ap.add_argument("--worker-timeout", type=float, default=150, help="minutes before a worker is killed")
+    ap.add_argument("--model", default=FREE_MODEL, help="first-pass model (default swe; must be free on the plan)")
+    ap.add_argument("--max-model", default=MAX_MODEL, help="ladder second-pass model (default swe-2-1-max)")
+    ap.add_argument("--goal-only", action="store_true", help="only the active goal (no --goal '' bands)")
+    ap.add_argument("--permission-mode", default="dangerous",
+                    help="devin --permission-mode; the fence is the PreToolUse hook, checked at start")
+    ap.add_argument("--skip-fence-check", action="store_true")
+    ap.add_argument("--once", action="store_true", help="exit when every band is empty and the pool is idle")
+    ap.add_argument("--report", action="store_true", help="write build/laneb/report.md and print it")
+    ap.add_argument("--devin", help="path of the devin CLI (default: on PATH)")
+    ap.add_argument("--root", default=str(REPO))
+    ap.add_argument("--db", help="ledger path (default state/gp4re.sqlite)")
+    a = ap.parse_args(argv)
+    if a.report:
+        text = report(Path(a.root))
+        out = Path(a.root) / "build" / "laneb" / "report.md"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text, encoding="utf-8")
+        print(text)
+        return 0
+    return Driver(a).run()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

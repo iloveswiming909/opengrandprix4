@@ -10,6 +10,10 @@ Scans every accepted reconstruction in src/gp4/{c,asm}/ for
   v->member, v.member, &v->m  -> a use of a per-file struct member through a variable declared
                                  with that struct type (or a reinterpret_cast/static_cast to it):
                                  resolved to the member's offset, rw r/w/rw/a, kind "member"
+  *(cast)<T*>(base + off)      -> a T use at base+off; `(cast)<T*>(base + off)` undereferenced or a
+  base[k], base + const           bare `base + const` is an address use; `base[k]`/`base[expr]` are
+                                 element uses scaled by base's pointee size; `T* x = cast<T*>(base +
+                                 off)` aliases resolve to their base. kind "field" (session 33)
 
 and writes build/types/field-usage.tsv (gitignored):
 
@@ -147,23 +151,55 @@ def origin_of(text: str, base: str) -> str:
 
 
 def struct_rows(text: str):
+    bodies = {}
     for m in STRUCT_RE.finditer(text):
         name, i, depth = m.group(1), m.end(), 1
         j = i
         while j < len(text) and depth:
             depth += {"{": 1, "}": -1}.get(text[j], 0)
             j += 1
-        off, ok = 0, True
+        members = []
         for line in text[i:j - 1].split(";"):
             mm = MEMBER_RE.match(line.strip() + ";")
             if not mm:
                 continue
-            ctype = " ".join(mm.group(1).split()) + mm.group(2)
-            size = 4 if ctype.endswith("*") else TYPE_SIZE.get(ctype)
-            count = eval_int(mm.group(4)) if mm.group(4) else 1
+            members.append((" ".join(mm.group(1).split()) + mm.group(2), mm.group(3), mm.group(4)))
+        bodies[name] = members
+
+    sizes = {}
+
+    def size_of_type(ctype, stack=()):
+        """Width of a member type: a scalar, a pointer, or a per-file struct (session 33: members
+        like `Queued_* q[0x100]` used to poison every offset that followed them)."""
+        if ctype.endswith("*"):
+            return 4
+        if ctype in TYPE_SIZE:
+            return TYPE_SIZE[ctype]
+        if ctype in sizes:
+            return sizes[ctype]
+        members = bodies.get(ctype)
+        if members is None or ctype in stack:
+            return None
+        total = 0
+        for mt, _mn, mc in members:
+            s = size_of_type(mt, stack + (ctype,))
+            n = eval_int(mc) if mc else 1
+            if s is None or n is None:
+                total = sizes[ctype] = None
+                break
+            total += s * n
+        else:
+            sizes[ctype] = total
+        return sizes[ctype]
+
+    for name, members in bodies.items():
+        off, ok = 0, True
+        for ctype, member, count_s in members:
+            size = size_of_type(ctype)
+            count = eval_int(count_s) if count_s else 1
             if size is None or count is None:
                 ok = False
-            yield name, (off if ok else None), ctype + (f"[{mm.group(4)}]" if mm.group(4) else ""), mm.group(3)
+            yield name, (off if ok else None), ctype + (f"[{count_s}]" if count_s else ""), member
             if ok:
                 off += size * count
 
@@ -221,6 +257,12 @@ def member_rows(text: str, structs: dict):
                 inner = compact(u.group(1))
                 yield (inner, inner, sname, u.group(2), classify_rw(text, u.start(), skip_index(text, u.end())),
                        const_index(text, u.end()), u.start(), variable_index(text, u.end()))
+    for u in GLOBAL_MEMBER.finditer(text):
+        sname, member = u.group(1).strip(), u.group(3)
+        if sname in structs and member in structs[sname]:
+            base = f"GP4_GLOBAL({sname}*,{u.group(2)})"  # the object the pointer global holds
+            yield (base, base, sname, member, classify_rw(text, u.start(), skip_index(text, u.end())),
+                   const_index(text, u.end()), u.start(), variable_index(text, u.end()))
 
 
 CONST_INDEX = re.compile(r"\s*\[\s*(0x[0-9a-fA-F]+|\d+)u?\s*\]")
@@ -245,6 +287,98 @@ def element_access(off, ctype, idx):
     if idx is None or off is None or not am or TYPE_SIZE.get(am.group(1).strip()) is None:
         return off, ctype
     return off + idx * TYPE_SIZE[am.group(1).strip()], am.group(1).strip()
+
+
+CAST_PTR = re.compile(
+    r"(?:reinterpret_cast|static_cast)\s*<\s*(?:const\s+)?([A-Za-z_][\w: ]*?)\s*(\*+)\s*>"
+    r"\s*\(\s*([A-Za-z_]\w*)\s*(?:(\+|-)\s*([^()]*(?:\([^()]*\)[^()]*)*))?\)"
+    r"|\(\s*(?:const\s+)?([A-Za-z_][\w: ]*?)\s*(\*+)\s*\)"
+    r"\s*\(?\s*([A-Za-z_]\w*)\s*(?:(\+|-)\s*([^()]*(?:\([^()]*\)[^()]*)*))?\s*\)?")
+GLOBAL_MEMBER = re.compile(
+    r"GP4_(?:GLOBAL|ARRAY)\s*\(\s*([A-Za-z_][\w: ]*?)\s*\*+\s*,\s*(0x[0-9a-fA-F]+)\s*\)"
+    r"\s*->\s*([A-Za-z_]\w*)")
+PTRVAR = re.compile(
+    r"(?<![\w.>}])([A-Za-z_][\w: ]*?)\s*\*+\s*(?:const\s+)?([A-Za-z_]\w*)\s*(?=[=;,)\[])")
+PTRSET = re.compile(
+    r"(?<![\w.>:])([A-Za-z_]\w*)\s*=(?!=)\s*"
+    r"(?:reinterpret_cast|static_cast)\s*<[^>]*\*+\s*>\s*"
+    r"\(\s*([A-Za-z_]\w*)\s*(?:(\+|-)\s*([^()]*(?:\([^()]*\)[^()]*)*))?\)")
+SUBSCRIPT = re.compile(r"(?<![\w.>])([A-Za-z_]\w*)\s*(\[)")
+BARE_ADD = re.compile(r"(?<![\w.>*&])([A-Za-z_]\w*)\s*\+\s*(0x[0-9a-fA-F]+|\d+)\b")
+
+
+def raw_use_rows(text, addr, rel, vt, reg, origins):
+    """Field uses written as raw pointer arithmetic the struct/macro paths miss (session 33): a
+    `*cast<T*>(base + off)` dereference is a T use at base+off; the same cast undereferenced is an
+    address use; `base[k]`/`base[expr]` element uses; `T* x = cast<T*>(base + off)` aliases resolve
+    through to their base; and a bare `base + const` is an address use at +const. Offsets scale by
+    the base variable's pointee size. Same row shape as the GP4_FIELD rows (kind `field`)."""
+    pvars = {}   # name -> pointee ctype
+    for m in FIRST_PARAM.finditer(text):
+        pvars[m.group(2)] = m.group(1)
+    for m in PTRVAR.finditer(text):
+        pvars.setdefault(m.group(2), m.group(1).strip())
+    aliases = {}  # name -> (base name, byte offset)
+    for m in PTRSET.finditer(text):
+        name, base, sign, offx = m.groups()
+        o = eval_int(offx or "0")
+        if name in pvars and base in pvars and o is not None:
+            aliases[name] = (base, o * (TYPE_SIZE.get(pvars[base]) or 4) * (-1 if sign == "-" else 1))
+    rows, spans = [], []
+
+    def emit(pos, base, off, ctype, rw, note=""):
+        if base not in origins:
+            origins[base] = origin_of(text, base)
+        rows.append([pos, [f"0x{addr:08x}", rel, compact(base), origins[base],
+                           f"0x{off:x}" if off >= 0 else f"-0x{-off:x}",
+                           ctype, rw, "", vt, reg, "field", "", note]])
+
+    for m in CAST_PTR.finditer(text):
+        if m.group(1) is not None:  # reinterpret_cast/static_cast<T*>(base + off)
+            ctype, stars, base, sign, offx = m.group(1), m.group(2), m.group(3), m.group(4), m.group(5)
+            argno = 3
+        else:                       # C-style (T*)(base + off) or (T*)base
+            ctype, stars, base, sign, offx = m.group(6), m.group(7), m.group(8), m.group(9), m.group(10)
+            argno = 8
+        o = eval_int(offx or "0")
+        if base not in pvars or o is None:
+            continue
+        spans.append(m.span(argno))
+        off = o * (TYPE_SIZE.get(pvars[base]) or 4) * (-1 if sign == "-" else 1)
+        base, extra = aliases.get(base, (base, 0))
+        off += extra
+        j = len(text[:m.start()].rstrip()) - 1
+        if j >= 0 and text[j] == "*":  # `*(T*)(base + off)`: a use of the pointee
+            emit(j, base, off, (ctype + " " + stars[:-1]).strip(), classify_rw(text, j, m.end()))
+        else:                          # `(T*)(base + off)`: the address taken
+            emit(m.start(), base, off, ctype, "a")
+    for m in SUBSCRIPT.finditer(text):
+        name = m.group(1)
+        if name not in pvars:
+            continue
+        base, extra = aliases.get(name, (name, 0))
+        elem = pvars[name]
+        idx, at = const_index(text, m.start(2)), m.end(2)
+        while at < len(text) and text[at] in " \t":
+            at += 1
+        if at < len(text) and text[at] == "[":
+            idx = None  # multi-subscript: not a constant element offset
+        end = skip_index(text, m.start(2))
+        if idx is None:
+            if variable_index(text, m.start(2)):
+                emit(m.start(), base, extra, f"{elem}[?]",
+                     classify_rw(text, m.start(), end), "variable index")
+            continue
+        emit(m.start(), base, extra + idx * (TYPE_SIZE.get(elem) or 4), elem,
+             classify_rw(text, m.start(), end))
+    for m in BARE_ADD.finditer(text):
+        name = m.group(1)
+        if name not in pvars or any(a <= m.start() < b for a, b in spans):
+            continue
+        base, extra = aliases.get(name, (name, 0))
+        emit(m.start(), base, extra + int(m.group(2), 0) * (TYPE_SIZE.get(pvars[name]) or 4),
+             pvars[name], "a")
+    return rows
 
 
 def load_vtables(refresh: bool):
@@ -359,8 +493,8 @@ def mark_block_copies(text: str, rows) -> int:
             a, b = stmts[j], stmts[j + 1]
             wd = fu_width(a[2][1][5])
             if text[a[1]:b[0]].strip() or not all(
-                    x[1][2] == y[1][2] and x[1][4].startswith("0x") and y[1][4].startswith("0x")
-                    and int(y[1][4], 16) - int(x[1][4], 16) == wd for x, y in ((a[2], b[2]), (a[3], b[3]))):
+                    x[1][2] == y[1][2] and re.match(r"-?0x", x[1][4]) and re.match(r"-?0x", y[1][4])
+                    and offval(y[1][4]) - offval(x[1][4]) == wd for x, y in ((a[2], b[2]), (a[3], b[3]))):
                 break
             j += 1
         if j - i + 1 >= MIN_COPY_RUN:
@@ -370,6 +504,11 @@ def mark_block_copies(text: str, rows) -> int:
                     marked += 1
         i = j + 1
     return marked
+
+
+def offval(s: str):
+    """Signed hex offset: the GP4_FIELD rows spell negatives `0x-1c`, the raw rows `-0x1c`."""
+    return -int(s[3:], 16) if s.startswith("0x-") else int(s, 16)
 
 
 def fu_width(ctype: str):
@@ -437,6 +576,7 @@ def scan(out_path, vts, regions):
                 rows.append([pos, [f"0x{addr:08x}", rel, compact(base), origin,
                                    f"0x{off:x}" if off is not None else "?", ctype, rw, sname, vt, reg, "member",
                                    "" if idx is None else str(idx), note]])
+            rows += raw_use_rows(text_nc, addr, rel, vt, reg, origins)
             n_copy += mark_block_copies(text_nc, rows)
             for _, row in rows:
                 w.writerow(row)

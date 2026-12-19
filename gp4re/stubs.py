@@ -10,7 +10,7 @@ modelled APIs have no effect outside memory the oracle already compares:
             clock(): frozen at FT_BASE during the oracle's init calls, so __inittime 0x005dec91 stores
             FT_BASE as the start time and clock() returns the per-case wall_ms; docs/laptop/models/wall-clock.md),
             GlobalAlloc (fixed memory), GlobalFree, GlobalHandle, GlobalMemoryStatus,
-            GetLocalTime, GetSystemTime,
+            GetLocalTime, GetSystemTime, GetVersion/GetVersionExA (fixed Windows XP SP3),
             CreateFileA, ReadFile, WriteFile, SetFilePointer, GetFileSize, CloseHandle,
             FindFirstFileA, FindNextFileA, FindClose, DeleteFileA, GetFileAttributesA,
             CreateDirectoryA, SetCurrentDirectoryA, GetCurrentDirectoryA, GetLogicalDrives,
@@ -113,6 +113,7 @@ class ImportStubs:
         self.alloc_fail = 0      # spec allocfail=<n>; set after the oracle's init calls
         self.alloc_fail_pin = 0  # spec allocfail=@<k>: exactly the k-th HeapAlloc fails (a tuple: one of them)
         self.wall_live = False   # set by Machine.run_init once the oracle's init calls ran (wall clock)
+        self.input_blocks: dict[int, int] = {}   # CaseGen @heap inputs, present before the target starts
         self.reset()
 
     # ---------------------------------------------------------------- state
@@ -134,6 +135,10 @@ class ImportStubs:
         self._wall_reset()
         self.heap_next = self.floor
         self.blocks: dict[int, int] = dict(self.floor_blocks)
+        for p, size in self.input_blocks.items():   # spec/capture-owned heap inputs exist before the target runs
+            self.blocks[p] = size
+            if HEAP_BASE <= p < HEAP_BASE + HEAP_SIZE:
+                self.heap_next = max(self.heap_next, self._next_block(p, size))
         self.log: list[tuple] = []
         self.clock = 0x01000000 + self.rng.randrange(1 << 24)
         self.qpc = (1 << 32) + self.rng.randrange(1 << 40)
@@ -198,11 +203,15 @@ class ImportStubs:
             raise Unsupported(f"string at {addr:#010x} is not mapped")
         raise Unsupported(f"string at {addr:#010x} is not NUL-terminated within {limit} bytes")
 
+    @staticmethod
+    def _next_block(p: int, size: int) -> int:
+        return (p + max(size, 1) + 0x17) & ~0xF     # 8-byte gap, 16-byte aligned blocks
+
     def _alloc(self, size: int, zero: bool) -> int:
         if size > MAX_BLOCK or self.heap_next + size > HEAP_BASE + HEAP_SIZE:
             return 0
         p = self.heap_next
-        self.heap_next = (p + max(size, 1) + 0x17) & ~0xF     # 8-byte gap, 16-byte aligned blocks
+        self.heap_next = self._next_block(p, size)
         self.blocks[p] = size
         if size:
             self._write(p, bytes(size) if zero else self.rng.randbytes(size))
@@ -711,6 +720,12 @@ class ImportStubs:
             return 0, (hkey,)                        # ERROR_SUCCESS
         return 6, (hkey,)                            # ERROR_INVALID_HANDLE
 
+    def get_version(self):
+        """GetVersion for the same fixed operating system as GetVersionExA: Windows XP SP3
+        (5.1.2600, NT). The low byte is the major version, the next byte the minor one, and
+        bits 16..29 the build; bit 31 is clear on NT."""
+        return 0x0A280105, ()
+
     def get_version_ex(self, p):
         """A fixed Windows XP SP3 (5.1.2600, NT platform): OSVERSIONINFOA, or the EX form (size 156)."""
         size = struct.unpack("<I", bytes(self.uc.mem_read(p, 4)))[0] if p else 0
@@ -967,6 +982,7 @@ STUBS = {
     "kernel32.dll!TlsFree": (1, ImportStubs.tls_free),
     "kernel32.dll!GetLastError": (0, ImportStubs.get_last_error),
     "kernel32.dll!GetFileType": (1, ImportStubs.get_file_type),
+    "kernel32.dll!GetVersion": (0, ImportStubs.get_version),
     "kernel32.dll!GetVersionExA": (1, ImportStubs.get_version_ex),
     "kernel32.dll!IsProcessorFeaturePresent": (1, ImportStubs.is_processor_feature_present),
     "advapi32.dll!RegOpenKeyA": (3, ImportStubs.reg_open_key),

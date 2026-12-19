@@ -517,7 +517,7 @@ class Machine:
              n_st_out: int, capture_flags: bool, maxinsn: int, input_flags: int = 0x202,
              stack_noise: bytes | None = None, esp_at: int | None = None,
              frstor: bytes | None = None, stack_top: int | None = None,
-             fpucw_override: int | None = None) -> RunResult:   # [capture-replay patch]
+             fpucw_override: int | None = None, timeout_ms: int | None = None) -> RunResult:   # [capture-replay patch]
         """esp_at: place the stack block at this address (regs stack arguments: the reconstruction's
         arguments sit at the same absolute addresses as the original's)."""
         uc = self.uc
@@ -573,7 +573,10 @@ class Machine:
         self.dirty.update(range(esp & ~(PAGE - 1), stack_top, PAGE))   # [capture-replay patch]
         res = RunResult(status="ok", entry_esp=esp)
         try:
-            uc.emu_start(STUB, SENTINEL, count=maxinsn)
+            if timeout_ms is None:
+                uc.emu_start(STUB, SENTINEL, count=maxinsn)
+            else:
+                uc.emu_start(STUB, SENTINEL, timeout=max(1, int(timeout_ms)), count=maxinsn)
         except UcError as e:
             res.status, res.detail = "fault", self.fault or str(e)
         eip = uc.reg_read(X.UC_X86_REG_EIP)
@@ -619,17 +622,26 @@ class Machine:
 
 # ---------------------------------------------------------------- input generation
 class CaseGen:
-    def __init__(self, spec: Spec, seed: int):
+    def __init__(self, spec: Spec, seed: int, heap_base: int = HEAP_BASE):
         self.spec = spec
         self.rng = random.Random(seed)
         self.next_buf = SCRATCH
+        self.next_heap = heap_base
         self.buffers: list[tuple[int, bytes]] = []
+        self.heap_blocks: dict[int, int] = {}      # @heap inputs: block base -> size, adopted by ImportStubs
         self.constants: list[int] = []
         self.com_pins: dict[int, dict] = {}       # object address -> pinned state from com=<iface>{k=v}
 
-    def alloc(self, data: bytes) -> int:
-        a = self.next_buf
-        self.next_buf = _align(a + len(data) + PAGE)  # guard gap between buffers
+    def alloc(self, data: bytes, heap: bool = False) -> int:
+        if heap:
+            a = self.next_heap
+            if len(data) > HEAP_SIZE or a + max(len(data), 1) > HEAP_BASE + HEAP_SIZE:
+                raise ValueError("heap-owned input blocks exhaust the modelled process heap")
+            self.next_heap = (a + max(len(data), 1) + 0x17) & ~0xF   # ImportStubs._alloc's layout
+            self.heap_blocks[a] = len(data)
+        else:
+            a = self.next_buf
+            self.next_buf = _align(a + len(data) + PAGE)  # guard gap between buffers
         if pin := getattr(data, "com_pin", None):
             self.com_pins[a] = dict(pin)
         refs = getattr(data, "self_refs", ())
@@ -757,7 +769,10 @@ class CaseGen:
                 hit = {num(f["off"]) + k * stride0 for k in range(count0)}
                 refs[:] = [r for r in refs if not any(h <= r[0] < h + n or r[0] <= h < r[0] + 4 for h in hit)]
             bound = lambda v: None if v is None else (float(v) if ty in ("f32", "f64") else num(v))  # hex strings too
-            t = ArgType(ty, bound(f.get("lo")), bound(f.get("hi")), num(f.get("size", 0)), f.get("fill", "bytes"))
+            if f.get("heap") and ty != "ptr":
+                raise ValueError(f"layout {name}: heap=true applies to ptr fields only")
+            t = ArgType(ty, bound(f.get("lo")), bound(f.get("hi")), num(f.get("size", 0)), f.get("fill", "bytes"),
+                        heap=bool(f.get("heap", False)))
             choices = [num(v) for v in f["values"]] if "values" in f else None
             into = f.get("points_into")   # a record address inside a fixed game array: base + k*stride
             if into is not None:
@@ -781,7 +796,7 @@ class CaseGen:
                     if f.get("nullable") and self.rng.randrange(4) == 0:
                         value = 0
                     else:
-                        value = self.alloc(self.fill(t.size, t.fill)) + num(f.get("bias", 0))
+                        value = self.alloc(self.fill(t.size, t.fill), heap=t.heap) + num(f.get("bias", 0))
                     struct.pack_into("<I", buf, off, value)
                 elif ty == "f32":
                     struct.pack_into("<f", buf, off, self.scalar(t))
@@ -798,7 +813,7 @@ class CaseGen:
         if t.kind == "ptr":
             if t.nullable and self.rng.randrange(4) == 0:
                 return ("int", 0)
-            return ("int", self.alloc(self.fill(t.size, t.fill)) + t.bias)
+            return ("int", self.alloc(self.fill(t.size, t.fill), heap=t.heap) + t.bias)
         v = self.scalar(t)
         if t.kind in ("f32", "f64"):
             return (t.kind, v)
@@ -902,7 +917,17 @@ def _memory_exempt() -> list[tuple[int, int]]:
             ranges = json.loads(path.read_text()).get("ranges", [])
         except (OSError, ValueError):
             ranges = []
-        _MEMORY_EXEMPT = [(int(r["lo"], 16), int(r["hi"], 16)) for r in ranges if r.get("evidence")]
+        out = []
+        for r in ranges:
+            if not r.get("evidence"):
+                continue
+            lo, hi = int(r["lo"], 16), int(r["hi"], 16)
+            count = int(r.get("count", 1))
+            stride = int(r.get("stride", "0"), 16) if isinstance(r.get("stride"), str) else int(r.get("stride", 0))
+            if count < 1 or count > 4096 or hi < lo or (count > 1 and stride <= 0):
+                continue
+            out.extend((lo + k * stride, hi + k * stride) for k in range(count))
+        _MEMORY_EXEMPT = out
     return _MEMORY_EXEMPT
 
 
@@ -914,6 +939,48 @@ def _mask_exempt(page: int, data: bytes) -> bytes:
     for lo, hi in hits:
         buf[lo - page: hi - page] = bytes(hi - lo)
     return bytes(buf)
+
+
+def caller_stack_difference(base: int, original: bytes, reconstruction: bytes, max_groups: int = 3) -> str:
+    """The caller-owned stack mismatch with enough evidence to debug it: absolute address,
+    original bytes and reconstruction bytes for the first differing runs. Up to eight bytes
+    starting at each run are shown (including following context for a short run); +N is the
+    full differing run."""
+    n = max(len(original), len(reconstruction))
+    groups = []
+    k = 0
+    while k < n:
+        a = original[k] if k < len(original) else None
+        b = reconstruction[k] if k < len(reconstruction) else None
+        if a == b:
+            k += 1
+            continue
+        lo = k
+        while k < n:
+            a = original[k] if k < len(original) else None
+            b = reconstruction[k] if k < len(reconstruction) else None
+            if a == b:
+                break
+            k += 1
+        groups.append((lo, k))
+
+    def shown(buf: bytes, lo: int, width: int) -> str:
+        raw = buf[lo:lo + width]
+        return raw.hex() if raw else "<missing>"
+
+    parts = []
+    for lo, hi in groups[:max_groups]:
+        width = hi - lo
+        show = 8                       # context around the differing byte(s), not just the run itself
+        more = "..." if width > show else ""
+        parts.append(f"at {base + lo:#010x} (run +{width:#x}): original {shown(original, lo, show)}{more} vs "
+                     f"reconstruction {shown(reconstruction, lo, show)}{more}")
+    hidden = len(groups) - min(len(groups), max_groups)
+    if hidden:
+        parts.append(f"{hidden} more differing run{'s' if hidden != 1 else ''}")
+    if len(original) != len(reconstruction):
+        parts.append(f"lengths original {len(original)} vs reconstruction {len(reconstruction)}")
+    return "caller-owned stack memory differs: " + "; ".join(parts)
 
 
 def compare_pages(a: dict[int, bytes], b: dict[int, bytes], pristine_of, tol: float) -> list[str]:
@@ -1079,18 +1146,22 @@ def obligation_entry(addr: int) -> dict:
     return entry
 
 
-WAIVER_COLUMNS = ("function", "block_start", "faulting_address", "reason", "date", "by")
+WAIVER_COLUMNS = ("function", "block_start", "faulting_address", "kind", "reason", "date", "by")
+WAIVER_KINDS = ("fault", "dead")
+DEAD_PROOF_MIN_CHARS = 24
+_HEX_REF = re.compile(r"\b0x[0-9a-fA-F]+\b")
 
 
-def coverage_waivers(addr: int) -> list[dict]:
-    """specs/coverage_waivers.tsv (lead file; owner decision 2026-12-11): target-body blocks reachable
-    only on paths where the ORIGINAL then faults (e.g. a null allocation it dereferences). The lead
-    lists each block with the original's faulting instruction; the coverage gate drops only those
-    blocks of that function and reports the waiver in the verdict. Workers never write it.
-    block_start may also be "<va>:taken" or "<va>:fallthrough": that direction of the conditional
-    branch at <va> (which must be one of the function's conditional branches, checked by
-    check_waiver_directions) is waived like a lead-proven dead direction; such rows carry
-    "direction": (va, taken) and block_start None."""
+def _hex_value(value: str, key: str, line: int) -> int:
+    try:
+        return int(value, 16)
+    except ValueError:
+        raise ValueError(f"specs/coverage_waivers.tsv line {line}: {key} {value!r} is not hexadecimal") from None
+
+
+def _coverage_waiver_rows() -> list[dict]:
+    """Every row of specs/coverage_waivers.tsv, schema-checked. The file is small and global-schema
+    errors must fail closed even when the row names another function."""
     path = Path(__file__).resolve().parent.parent / "specs" / "coverage_waivers.tsv"
     if not path.exists():
         return []
@@ -1105,16 +1176,41 @@ def coverage_waivers(addr: int) -> list[dict]:
             raise ValueError(f"specs/coverage_waivers.tsv line {n}: needs {len(WAIVER_COLUMNS)} non-empty "
                              f"tab-separated columns {WAIVER_COLUMNS}")
         row = dict(zip(WAIVER_COLUMNS, (c.strip() for c in cols)))
-        if int(row["function"], 16) == addr:
-            va, sep, direction = row["block_start"].partition(":")
-            if sep and direction not in ("taken", "fallthrough"):
-                raise ValueError(f"specs/coverage_waivers.tsv line {n}: block_start {row['block_start']!r} must be "
-                                 f"<va>, <va>:taken or <va>:fallthrough")
-            row["direction"] = (int(va, 16), direction == "taken") if sep else None
-            row["block_start"] = None if sep else int(va, 16)
-            row["faulting_address"] = int(row["faulting_address"], 16)
-            out.append(row)
+        if row["kind"] not in WAIVER_KINDS:
+            raise ValueError(f"specs/coverage_waivers.tsv line {n}: kind {row['kind']!r} must be "
+                             f"one of {WAIVER_KINDS}")
+        if row["kind"] == "dead" and (len(row["reason"]) < DEAD_PROOF_MIN_CHARS
+                                   or not _HEX_REF.search(row["reason"])):
+            raise ValueError(f"specs/coverage_waivers.tsv line {n}: a dead waiver needs a proof reason "
+                             f"with instruction addresses, not just a label or an address")
+        row["function_addr"] = _hex_value(row["function"], "function", n)
+        va, sep, direction = row["block_start"].partition(":")
+        if sep and direction not in ("taken", "fallthrough"):
+            raise ValueError(f"specs/coverage_waivers.tsv line {n}: block_start {row['block_start']!r} must be "
+                             f"<va>, <va>:taken or <va>:fallthrough")
+        block_va = _hex_value(va, "block_start", n)
+        row["direction"] = (block_va, direction == "taken") if sep else None
+        row["block_start"] = None if sep else block_va
+        row["faulting_address"] = _hex_value(row["faulting_address"], "faulting_address", n)
+        out.append(row)
     return out
+
+
+def validate_coverage_waivers() -> None:
+    """Schema-check specs/coverage_waivers.tsv (used by the lint gate as well as coverage)."""
+    _coverage_waiver_rows()
+
+
+def coverage_waivers(addr: int) -> list[dict]:
+    """specs/coverage_waivers.tsv (lead file; owner decision 2026-12-11): target-body blocks reachable
+    only on paths where the ORIGINAL then faults (kind=fault), plus lead-proven dead blocks and
+    directions (kind=dead, owner ruling 2026-12-19). The coverage gate drops only those blocks of
+    that function and reports the waiver in the verdict. Workers never write it.
+    block_start may also be "<va>:taken" or "<va>:fallthrough": that direction of the conditional
+    branch at <va> (which must be one of the function's conditional branches, checked by
+    check_waiver_directions) is waived like a lead-proven dead direction; such rows carry
+    "direction": (va, taken) and block_start None."""
+    return [row for row in _coverage_waiver_rows() if row["function_addr"] == addr]
 
 
 def waiver_label(w: dict) -> str:
@@ -1344,6 +1440,13 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
     if _wall is not None:
         wall_cap = _wall
     started = time.monotonic()
+
+    def run_timeout_ms() -> int:
+        # emu_start's wall timeout keeps one corrupted case (for example a wild pointer
+        # overwriting its own return path) inside the gate's overall wall budget.
+        remaining = wall_cap - (time.monotonic() - started)
+        return max(1, int(remaining * 1000))
+
     for i in range(limit):
         if i >= n:
             if deadline is None:   # measured from here so a loaded machine still searches as long
@@ -1357,7 +1460,7 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
                               f"inputs): bound the loop counts/pointers with a layout"}
         attempted += 1
         seed = (spec.seed * 1_000_003 + rec.addr * 7919 + i) & 0xFFFFFFFF
-        g = CaseGen(spec, seed)
+        g = CaseGen(spec, seed, heap_base=m.stubs.floor)
         m.stubs.seed = seed   # modelled imports: identical state for the original and reconstruction runs
         if i >= n:
             g.constants = cov.constants
@@ -1433,6 +1536,7 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
                         data = (v & 0xFFFFFFFF).to_bytes(4, "little")[: _width(t)]
                     g.buffers.append((a, data))
         bufs = list(g.buffers)
+        m.stubs.input_blocks = dict(g.heap_blocks)   # reset() adopts them anew for every run of this case
         for a, data in bufs:
             varied.update(range(a, a + len(data)))
 
@@ -1448,7 +1552,8 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
         baseline_pages = m.snapshot_dirty(exclude)
         m.trace_original = True
         orig = m.call(rec.addr, regs=regs, stack=stack_o, st_in=st_in, n_st_out=n_st_out,
-                      capture_flags=capture_flags, maxinsn=spec.maxinsn, input_flags=flags)
+                      capture_flags=capture_flags, maxinsn=spec.maxinsn, input_flags=flags,
+                      timeout_ms=run_timeout_ms())
         if orig.status != "ok":
             invalid += 1
             key = orig.status + (": " + orig.detail if orig.status == "external" else "")
@@ -1488,7 +1593,7 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
                 load_inputs()
                 variant = m.call(rec.addr, regs=vregs, stack=stack_o, st_in=st_in, n_st_out=n_st_out,
                                  capture_flags=capture_flags, maxinsn=spec.maxinsn,
-                                 input_flags=vflags, stack_noise=noise)
+                                 input_flags=vflags, stack_noise=noise, timeout_ms=run_timeout_ms())
                 if variant.status != "ok":
                     return _fail(rec, i, desc, f"hidden input {label}: varying it makes original {variant.status}: {variant.detail}", passed, invalid)
                 variant.dirty = m.snapshot_dirty(exclude)
@@ -1524,11 +1629,12 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
             # __cdecl(gp4::Regs*, arg0, ...): the arguments at the original's addresses, Regs* below them
             recon = m.call(rec.impl, regs={}, stack=struct.pack("<I", REGS_ADDR) + stack_o, st_in=[], n_st_out=0,
                            capture_flags=False, maxinsn=spec.maxinsn * 16, input_flags=flags,
-                           esp_at=orig.entry_esp - 4 if stack_o else None)
+                           esp_at=orig.entry_esp - 4 if stack_o else None, timeout_ms=run_timeout_ms())
             out_block = bytes(m.uc.mem_read(REGS_ADDR, REGS_SIZE))
         else:
             recon = m.call(rec.impl, regs=regs, stack=stack_o, st_in=[], n_st_out=n_st_out,
-                           capture_flags=bool(cmp_set.flags), maxinsn=spec.maxinsn * 16, input_flags=flags)
+                           capture_flags=bool(cmp_set.flags), maxinsn=spec.maxinsn * 16, input_flags=flags,
+                           timeout_ms=run_timeout_ms())
             for r in cmp_set.restore:       # the hook puts back the scratch registers the original keeps
                 recon.regs[r] = regs.get(r, CANARY[r])
         if recon.status != "ok":
@@ -1618,7 +1724,7 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
         else:
             live_recon = recon.caller_stack
         if orig.caller_stack != live_recon:
-            problems.append("caller-owned stack memory differs")
+            problems.append(caller_stack_difference(orig.esp, orig.caller_stack, live_recon))
         problems += compare_pages(orig.dirty, recon.dirty, pristine_of, spec.tol)
         calls_differ = first_difference(orig.stub_log, recon.stub_log)
         if calls_differ:
