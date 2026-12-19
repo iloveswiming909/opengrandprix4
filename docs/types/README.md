@@ -36,6 +36,7 @@ base from a confirmed parent field (`chain: <method> loads Parent.field`); other
 | `CAAudioDriverDX8EAX` (3 classes, 1 object) | `CAAudioDriverDX8EAX.h` | 0x290 (`push 0x290` before ctor 0x005ac7a0 in 0x004d5140) | vtables 0x005f9a40 → 0x005f9eb8 → 0x005f9c80; ctors 0x005a7f80, 0x005b2b70, 0x005ac7a0; name from the string "CAAudioDriverDX8EAX::GetEAXAvailablity" (bases unnamed) | 26/0/3/5 + 1 partial | 90 / 105 slots accepted |
 | `ResourceCache` + `ResourceRecord` | `ResourceCache.h` | 0x218 (getters' `ptr[0x218]`; next global 0x00b2e7c8); record 0x2c | instance 0x00b2e5b0; name provisional | 8/0/1/0 + 1 partial | 5 / 10 |
 | `CGP4Shader` (R2, renderer; base of 18 shader classes) | `CGP4Shader.h` | 0x60 (`HeapAlloc(heap, 0, 0x60)` before the inline base construction in the factory 0x0045e7e0) | vtable 0x005f05f4, ctor 0x0045eeb0 (called by 17 accepted derived ctors + 0x004694d0); name from the string at +0x14 | 10/0/0/0 | 5 / 6 slots + ctor, dtor body and deleting dtor (all accepted) |
+| `Class_005f9e28` (R5; file-loaded table in the audio engine) | `Class_005f9e28.h` | 0x34 (`push 0x34` before ctor 0x005ae9c0 in 0x005b2b70; stored at +0x10 of the 0x005f9eb8 object) | vtable 0x005f9e28; ctor 0x005ae9c0, dtor body 0x005aec30, deleting dtor 0x005aec10 | 12/0/1/1 (+ Row/Lists member structs 6/0/1/0) | 3 / 19 slots + ctor, dtor |
 
 Findings on the way. `docs/t3/vtables.json` merges neighbouring vtables: its "0x005f9a04"
 entry runs on through 0x005f9a10 and later tables. `laptop_class_scan.py` stops a table at the next
