@@ -204,7 +204,7 @@ class KsPropertySetTests(unittest.TestCase):
             self.assertIn("IKsPropertySet", QI_FROM[src])
         self.assertNotIn("IKsPropertySet", QI_FROM["IDirectSound8"])
         # earlier interfaces keep their vtable addresses (appended last)
-        self.assertEqual(com.NAMES[-1], "IKsPropertySet")
+        self.assertEqual(com.NAMES.index("IKsPropertySet"), 19)
         self.assertEqual(com.vtable("IDirectSoundNotify"), com.COM_VTABLES + 18 * com.STRIDE)
 
     def test_spec_accepts_com_ks(self):
