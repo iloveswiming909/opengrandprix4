@@ -123,7 +123,7 @@ a model reads only what the scripts cannot settle.
 
 | Task | State | Latest note |
 |---|---|---|
-| L10 | in progress: second family done (the 0x005f0b44/0x005f0b48 pair — `CReflectedScene.h` + `Class_005f0b44.h`, first string-named R2 class, adoption `reflected_scene` 2 files, 0 mismatches). Next: 0x005f04b8, 0x005f0504, the zero-open clusters (`tools/laptop_r2_rank.py`) | `docs/laptop/SESSION-2026-12-18-2.md` |
+| L10 | in progress: zero-open vtables done — 10 headers (`RenderTextureManager.h` medium-named on the section tag, three loader records, three parser containers, the scoped guard, and the last two 0x005f0f38 deriveds 0x005f0ebc/0x005f0f08 now their ctors are accepted); the three secondary vtables 0x005f0e34/0x005f0eb4/0x005f0f00 keep none. Coverage 82/195, 26 game vtables left, all with open methods — next: 0x005f0548 deriveds (0x005f0464, 0x005f060c), 0x005f0f4c, 0x005f05cc, 0x005f0efc | `docs/laptop/SESSION-2026-12-19-2.md` |
 | L11 | pending | - |
 | L12 | pending | - |
 

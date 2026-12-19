@@ -125,7 +125,13 @@ FAMILIES = {
     "time_values": lambda h: h in {"Class_005f0758.h"},  # session 20: a raw count split for display (no unit, owner answer 2026-12-10 (11.2))
     "sound_objects": lambda h: h in {"Class_005f0f38.h", "Class_005f0e00.h", "Class_005f0ed4.h", "Class_005f0eec.h",
                                      "Class_005f0cc4.h", "Class_005f0cdc.h", "Class_005f0db8.h", "Class_005f0e18.h",
-                                     "Class_005f0e54.h", "Class_005f0e6c.h", "Class_005f0f20.h"},  # sessions 20, 29: base of 13 voice-table owners
+                                     "Class_005f0e54.h", "Class_005f0e6c.h", "Class_005f0f20.h",
+                                     "Class_005f0ebc.h", "Class_005f0f08.h"},  # sessions 20, 29, 32: base of 13 voice-table owners
+    "loader_records": lambda h: h in {"Class_005f04e8.h", "Class_005f05bc.h", "Class_005f05c8.h",
+                                      "Class_005f0580.h", "Class_005f0584.h", "Class_005f0588.h"},
+    # session 32 ^: the scene loader's script-driven record arrays and the parser's list/block containers
+    "render_texture": lambda h: h in {"RenderTextureManager.h"},
+    "scoped_guards": lambda h: h in {"Class_005f0f48.h"},  # session 32: RAII guard on a target's code byte
     "record_owners": lambda h: h in {"Class_005f0548.h", "Class_005f0524.h"},  # session 21: owners of an array of 0x1cc-byte records
     "reflected_scene": lambda h: h in {"CReflectedScene.h", "Class_005f0b44.h"},  # session 30: the reflected-scene object and its draw helper
     "device_manager": lambda h: h in {"Class_005f04b8.h", "Class_005f0504.h"},  # session 31: the device-state manager (0x00a4dc28) and its handle/file manager
