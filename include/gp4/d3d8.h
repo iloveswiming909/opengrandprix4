@@ -77,6 +77,43 @@ struct IDirect3DVolumeTexture8;
 struct IDirect3DCubeTexture8;
 struct IDirect3DVertexBuffer8;
 struct IDirect3DIndexBuffer8;
+struct ID3DXMesh;
+
+
+struct D3DXATTRIBUTERANGE { uint32_t AttribId, FaceStart, FaceCount, VertexStart, VertexCount; };
+static_assert(sizeof(D3DXATTRIBUTERANGE) == 20, "D3DXATTRIBUTERANGE is 20 bytes");
+
+// ID3DXMesh (static D3DX8, d3dx8mesh.h), flattened into SDK vtable order. GetAttributeTable
+// is slot +0x48; the records are the 20-byte D3DXATTRIBUTERANGE above.
+struct ID3DXMesh : IUnknown_ {
+    virtual HRESULT_ __stdcall DrawSubset(uint32_t AttribId) = 0;
+    virtual uint32_t __stdcall GetNumFaces() = 0;
+    virtual uint32_t __stdcall GetNumVertices() = 0;
+    virtual uint32_t __stdcall GetFVF() = 0;
+    virtual HRESULT_ __stdcall GetDeclaration(uint32_t Declaration[20]) = 0;
+    virtual uint32_t __stdcall GetOptions() = 0;
+    virtual HRESULT_ __stdcall GetDevice(IDirect3DDevice8** ppDevice) = 0;
+    virtual HRESULT_ __stdcall CloneMeshFVF(uint32_t Options, uint32_t FVF, IDirect3DDevice8* pD3DDevice,
+                                            ID3DXMesh** ppCloneMesh) = 0;
+    virtual HRESULT_ __stdcall CloneMesh(uint32_t Options, const uint32_t* pDeclaration,
+                                         IDirect3DDevice8* pD3DDevice, ID3DXMesh** ppCloneMesh) = 0;
+    virtual HRESULT_ __stdcall GetVertexBuffer(IDirect3DVertexBuffer8** ppVB) = 0;
+    virtual HRESULT_ __stdcall GetIndexBuffer(IDirect3DIndexBuffer8** ppIB) = 0;
+    virtual HRESULT_ __stdcall LockVertexBuffer(uint32_t Flags, uint8_t** ppData) = 0;
+    virtual HRESULT_ __stdcall UnlockVertexBuffer() = 0;
+    virtual HRESULT_ __stdcall LockIndexBuffer(uint32_t Flags, uint8_t** ppData) = 0;
+    virtual HRESULT_ __stdcall UnlockIndexBuffer() = 0;
+    virtual HRESULT_ __stdcall GetAttributeTable(D3DXATTRIBUTERANGE* pAttribTable, uint32_t* pAttribTableSize) = 0;
+    virtual HRESULT_ __stdcall ConvertPointRepsToAdjacency(const uint32_t* pPRep, uint32_t* pAdjacency) = 0;
+    virtual HRESULT_ __stdcall ConvertAdjacencyToPointReps(const uint32_t* pAdjacency, uint32_t* pPRep) = 0;
+    virtual HRESULT_ __stdcall GenerateAdjacency(float Epsilon, uint32_t* pAdjacency) = 0;
+    virtual HRESULT_ __stdcall LockAttributeBuffer(uint32_t Flags, uint32_t** ppData) = 0;
+    virtual HRESULT_ __stdcall UnlockAttributeBuffer() = 0;
+    virtual HRESULT_ __stdcall Optimize(uint32_t Flags, const uint32_t* pAdjacencyIn, uint32_t* pAdjacencyOut,
+                                        uint32_t* pFaceRemap, void** ppVertexRemap, ID3DXMesh** ppOptMesh) = 0;
+    virtual HRESULT_ __stdcall OptimizeInplace(uint32_t Flags, const uint32_t* pAdjacencyIn, uint32_t* pAdjacencyOut,
+                                               uint32_t* pFaceRemap, void** ppVertexRemap) = 0;
+};
 
 struct IDirect3D8 : IUnknown_ {
     virtual HRESULT_ __stdcall RegisterSoftwareDevice(void* pInitializeFunction) = 0;

@@ -1,10 +1,17 @@
 {
- "_doc": "Write-only memory the oracle never compares (no game or library code reads it); evidence per range.",
+ "_doc": "Write-only memory the oracle never compares (no game or library code reads it); evidence per range. lo/hi are half-open hex addresses; optional count+stride repeats that range for fixed-stride records.",
  "ranges": [
   {
    "lo": "0x009edc4c",
    "hi": "0x009edc58",
    "evidence": "CRT __NLG_Destination fields +4/+8/+0xc (base 0x9edc48): written by __NLG_Notify/__NLG_Notify1 (0x5daea2/0x5dae99: mov ebx,0x9edc48; mov [ebx+8],ecx; mov [ebx+4],eax; mov [ebx+0xc],ebp) on every local unwind for the debugger; the only references to 0x9edc48 in the image are those two writers, so nothing reads it. It holds a frame pointer, so it differs between the original's and the reconstruction's frames (L68, 0x464b50; lead check 2026-10-22)."
+  },
+  {
+   "lo": "0x00a03b28",
+   "hi": "0x00a03b2c",
+   "count": 32,
+   "stride": "0x110",
+   "evidence": "0x0046b080 record +0x100 frame-address fields (records at 0x00a03a28 + k*0x110, k = 0..31). A complete dword-immediate scan of .text finds the record base 0x00a03a28 only in 0x0046b080 itself and no immediate reference to any +0x100 field; the base pointer is not stored or passed anywhere, so no game or library code can read these fields. They are write-only debugging/instrumentation data. The value is esp, which necessarily differs between the original's frame and the independently compiled reconstruction's frame; comparing its absolute bytes would test compiler frame layout, not behaviour."
   }
  ]
 }

@@ -137,14 +137,7 @@ extern "C" __declspec(naked) void __cdecl gp4_call_regs_stdcall(uint32_t, gp4::R
     }
 }
 
-// gp4_call_regs_cdecl<N>(uint32_t addr, gp4::Regs* r, const uint32_t* args), N = 1..6
-// Like gp4_call_regs_stdcall, for a cdecl callee that leaves its N stack arguments for the caller
-// to remove ('ret', not 'ret 4*N'): the arguments are dropped with 'lea esp, [esp+4*N]', which
-// leaves the callee's EFLAGS intact. One stub per N so the count is an immediate (no register is
-// free after the call and no static state is used). Generated text: production 1, wave 1
-// checkpoint (workers b04, b08, b12, b19 deferred on its absence).
-
-extern "C" __declspec(naked) void __cdecl gp4_call_regs_cdecl1(uint32_t, gp4::Regs*, const uint32_t*) {
+extern "C" __declspec(naked) void __cdecl gp4_call_regs_stdcall1(uint32_t, gp4::Regs*, uint32_t) {
     __asm {
         push ebp
         push ebx
@@ -152,9 +145,83 @@ extern "C" __declspec(naked) void __cdecl gp4_call_regs_cdecl1(uint32_t, gp4::Re
         push edi
         mov eax, [esp+24]          // r
         mov ebx, [esp+20]          // addr
-        push eax                   // [esp] = r: args pointer now at +32
-        mov edx, [esp+32]
-        push dword ptr [edx+0]
+        push eax                   // [esp] = r
+        push dword ptr [esp+32]    // arg0
+        push dword ptr [eax+0x1C]
+        popfd                      // input EFLAGS; nothing below writes flags before the call
+        mov [esp-4], ebx           // target, just below the arguments (no push/pop from here on)
+        mov ebx, [eax+4]
+        mov ecx, [eax+8]
+        mov edx, [eax+12]
+        mov esi, [eax+16]
+        mov edi, [eax+20]
+        mov ebp, [eax+24]
+        mov eax, [eax]
+        call dword ptr [esp-4]
+        pushfd                     // the callee popped its argument: [esp] = flags, [esp+4] = r
+        xchg eax, [esp+4]          // eax = r, slot = callee's eax
+        pop dword ptr [eax+0x1C]
+        mov [eax+4], ebx
+        mov [eax+8], ecx
+        mov [eax+12], edx
+        mov [eax+16], esi
+        mov [eax+20], edi
+        mov [eax+24], ebp
+        pop ecx                    // callee's eax
+        mov [eax], ecx
+        pop edi
+        pop esi
+        pop ebx
+        pop ebp
+        ret
+    }
+}
+
+// Scalar stdcall forwarding for N = 2..6. The x86 cdecl ABI already lays the scalar
+// arguments out contiguously in ascending memory order, so each noinline boundary can pass
+// &arg0 without materialising the caller's fixed array in one of the reconstruction's
+// incoming argument slots (the 0x0045bcc0 failure). N = 1 is the naked fast path above;
+// larger/irregular calls keep the generic counted form.
+extern "C" __declspec(noinline) void __cdecl gp4_call_regs_stdcall2(uint32_t addr, gp4::Regs* r, uint32_t arg0, uint32_t) {
+    gp4_call_regs_stdcall(addr, r, &arg0, 2);
+}
+extern "C" __declspec(noinline) void __cdecl gp4_call_regs_stdcall3(uint32_t addr, gp4::Regs* r, uint32_t arg0, uint32_t, uint32_t) {
+    gp4_call_regs_stdcall(addr, r, &arg0, 3);
+}
+extern "C" __declspec(noinline) void __cdecl gp4_call_regs_stdcall4(uint32_t addr, gp4::Regs* r, uint32_t arg0, uint32_t, uint32_t, uint32_t) {
+    gp4_call_regs_stdcall(addr, r, &arg0, 4);
+}
+extern "C" __declspec(noinline) void __cdecl gp4_call_regs_stdcall5(uint32_t addr, gp4::Regs* r, uint32_t arg0, uint32_t, uint32_t, uint32_t, uint32_t) {
+    gp4_call_regs_stdcall(addr, r, &arg0, 5);
+}
+extern "C" __declspec(noinline) void __cdecl gp4_call_regs_stdcall6(uint32_t addr, gp4::Regs* r, uint32_t arg0, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t) {
+    gp4_call_regs_stdcall(addr, r, &arg0, 6);
+}
+
+extern "C" __declspec(naked) uint32_t __cdecl gp4_current_esp() {
+    __asm {
+        lea eax, [esp+4]             // the caller's esp before this call pushed its return address
+        ret
+    }
+}
+
+// gp4_call_regs_cdecl<N>(uint32_t addr, gp4::Regs* r, uint32_t arg0, ...), N = 1..6
+// Like gp4_call_regs_stdcall, for a cdecl callee that leaves its N stack arguments for the caller
+// to remove ('ret', not 'ret 4*N'): the arguments are dropped with 'lea esp, [esp+4*N]', which
+// leaves the callee's EFLAGS intact. One stub per N so the count is an immediate (no register is
+// free after the call and no static state is used). Generated text: production 1, wave 1
+// checkpoint (workers b04, b08, b12, b19 deferred on its absence).
+
+extern "C" __declspec(naked) void __cdecl gp4_call_regs_cdecl1(uint32_t, gp4::Regs*, uint32_t) {
+    __asm {
+        push ebp
+        push ebx
+        push esi
+        push edi
+        mov eax, [esp+24]          // r
+        mov ebx, [esp+20]          // addr
+        push eax                   // [esp] = r: arg0 now at +32
+        push dword ptr [esp+32]
         push dword ptr [eax+0x1C]
         popfd                      // input EFLAGS; nothing below writes flags before the call
         mov [esp-4], ebx           // target, just below the arguments
@@ -186,7 +253,7 @@ extern "C" __declspec(naked) void __cdecl gp4_call_regs_cdecl1(uint32_t, gp4::Re
     }
 }
 
-extern "C" __declspec(naked) void __cdecl gp4_call_regs_cdecl2(uint32_t, gp4::Regs*, const uint32_t*) {
+extern "C" __declspec(naked) void __cdecl gp4_call_regs_cdecl2(uint32_t, gp4::Regs*, uint32_t, uint32_t) {
     __asm {
         push ebp
         push ebx
@@ -194,10 +261,9 @@ extern "C" __declspec(naked) void __cdecl gp4_call_regs_cdecl2(uint32_t, gp4::Re
         push edi
         mov eax, [esp+24]          // r
         mov ebx, [esp+20]          // addr
-        push eax                   // [esp] = r: args pointer now at +32
-        mov edx, [esp+32]
-        push dword ptr [edx+4]
-        push dword ptr [edx+0]
+        push eax                   // [esp] = r: arg0 now at +32
+        push dword ptr [esp+36]
+        push dword ptr [esp+36]
         push dword ptr [eax+0x1C]
         popfd                      // input EFLAGS; nothing below writes flags before the call
         mov [esp-4], ebx           // target, just below the arguments
@@ -229,7 +295,7 @@ extern "C" __declspec(naked) void __cdecl gp4_call_regs_cdecl2(uint32_t, gp4::Re
     }
 }
 
-extern "C" __declspec(naked) void __cdecl gp4_call_regs_cdecl3(uint32_t, gp4::Regs*, const uint32_t*) {
+extern "C" __declspec(naked) void __cdecl gp4_call_regs_cdecl3(uint32_t, gp4::Regs*, uint32_t, uint32_t, uint32_t) {
     __asm {
         push ebp
         push ebx
@@ -237,11 +303,10 @@ extern "C" __declspec(naked) void __cdecl gp4_call_regs_cdecl3(uint32_t, gp4::Re
         push edi
         mov eax, [esp+24]          // r
         mov ebx, [esp+20]          // addr
-        push eax                   // [esp] = r: args pointer now at +32
-        mov edx, [esp+32]
-        push dword ptr [edx+8]
-        push dword ptr [edx+4]
-        push dword ptr [edx+0]
+        push eax                   // [esp] = r: arg0 now at +32
+        push dword ptr [esp+40]
+        push dword ptr [esp+40]
+        push dword ptr [esp+40]
         push dword ptr [eax+0x1C]
         popfd                      // input EFLAGS; nothing below writes flags before the call
         mov [esp-4], ebx           // target, just below the arguments
@@ -273,7 +338,7 @@ extern "C" __declspec(naked) void __cdecl gp4_call_regs_cdecl3(uint32_t, gp4::Re
     }
 }
 
-extern "C" __declspec(naked) void __cdecl gp4_call_regs_cdecl4(uint32_t, gp4::Regs*, const uint32_t*) {
+extern "C" __declspec(naked) void __cdecl gp4_call_regs_cdecl4(uint32_t, gp4::Regs*, uint32_t, uint32_t, uint32_t, uint32_t) {
     __asm {
         push ebp
         push ebx
@@ -281,12 +346,11 @@ extern "C" __declspec(naked) void __cdecl gp4_call_regs_cdecl4(uint32_t, gp4::Re
         push edi
         mov eax, [esp+24]          // r
         mov ebx, [esp+20]          // addr
-        push eax                   // [esp] = r: args pointer now at +32
-        mov edx, [esp+32]
-        push dword ptr [edx+12]
-        push dword ptr [edx+8]
-        push dword ptr [edx+4]
-        push dword ptr [edx+0]
+        push eax                   // [esp] = r: arg0 now at +32
+        push dword ptr [esp+44]
+        push dword ptr [esp+44]
+        push dword ptr [esp+44]
+        push dword ptr [esp+44]
         push dword ptr [eax+0x1C]
         popfd                      // input EFLAGS; nothing below writes flags before the call
         mov [esp-4], ebx           // target, just below the arguments
@@ -318,7 +382,7 @@ extern "C" __declspec(naked) void __cdecl gp4_call_regs_cdecl4(uint32_t, gp4::Re
     }
 }
 
-extern "C" __declspec(naked) void __cdecl gp4_call_regs_cdecl5(uint32_t, gp4::Regs*, const uint32_t*) {
+extern "C" __declspec(naked) void __cdecl gp4_call_regs_cdecl5(uint32_t, gp4::Regs*, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t) {
     __asm {
         push ebp
         push ebx
@@ -326,13 +390,12 @@ extern "C" __declspec(naked) void __cdecl gp4_call_regs_cdecl5(uint32_t, gp4::Re
         push edi
         mov eax, [esp+24]          // r
         mov ebx, [esp+20]          // addr
-        push eax                   // [esp] = r: args pointer now at +32
-        mov edx, [esp+32]
-        push dword ptr [edx+16]
-        push dword ptr [edx+12]
-        push dword ptr [edx+8]
-        push dword ptr [edx+4]
-        push dword ptr [edx+0]
+        push eax                   // [esp] = r: arg0 now at +32
+        push dword ptr [esp+48]
+        push dword ptr [esp+48]
+        push dword ptr [esp+48]
+        push dword ptr [esp+48]
+        push dword ptr [esp+48]
         push dword ptr [eax+0x1C]
         popfd                      // input EFLAGS; nothing below writes flags before the call
         mov [esp-4], ebx           // target, just below the arguments
@@ -364,7 +427,7 @@ extern "C" __declspec(naked) void __cdecl gp4_call_regs_cdecl5(uint32_t, gp4::Re
     }
 }
 
-extern "C" __declspec(naked) void __cdecl gp4_call_regs_cdecl6(uint32_t, gp4::Regs*, const uint32_t*) {
+extern "C" __declspec(naked) void __cdecl gp4_call_regs_cdecl6(uint32_t, gp4::Regs*, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t) {
     __asm {
         push ebp
         push ebx
@@ -372,14 +435,13 @@ extern "C" __declspec(naked) void __cdecl gp4_call_regs_cdecl6(uint32_t, gp4::Re
         push edi
         mov eax, [esp+24]          // r
         mov ebx, [esp+20]          // addr
-        push eax                   // [esp] = r: args pointer now at +32
-        mov edx, [esp+32]
-        push dword ptr [edx+20]
-        push dword ptr [edx+16]
-        push dword ptr [edx+12]
-        push dword ptr [edx+8]
-        push dword ptr [edx+4]
-        push dword ptr [edx+0]
+        push eax                   // [esp] = r: arg0 now at +32
+        push dword ptr [esp+52]
+        push dword ptr [esp+52]
+        push dword ptr [esp+52]
+        push dword ptr [esp+52]
+        push dword ptr [esp+52]
+        push dword ptr [esp+52]
         push dword ptr [eax+0x1C]
         popfd                      // input EFLAGS; nothing below writes flags before the call
         mov [esp-4], ebx           // target, just below the arguments

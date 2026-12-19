@@ -50,7 +50,11 @@ More field options (all validated by `gp4re/input_layouts.py`):
   complement). Cannot be combined with `lo`/`hi`.
 - On `ptr` fields: `"bias": "0x15e"` stores `buffer + bias` (the code reads at
   negative offsets), `"nullable": true` makes the pointer null in about a
-  quarter of the cases.
+  quarter of the cases, and `"heap": true` allocates the pointee in the
+  emulator's modelled process heap. Use heap ownership when the target passes
+  the spec-supplied block itself to `HeapReAlloc`, `HeapFree` or `HeapSize`;
+  in an inline spec the same ownership is the fill suffix `@heap`
+  (`ptr[0x40]:bytes@heap`, `{0x204:ptr[0x40]:zero@heap}`).
 
 Every layout carries an `_evidence` string: which instructions read the
 fields and why the chosen domain is valid (no faults, both branch outcomes).
