@@ -1,6 +1,6 @@
-// Class_005f04b8_members: shared type, adopted 2026-12-19 by the desktop (production-7, checkpoint 9) from the laptop's proposal include/gp4/types/proposed/Class_005f04b8_members.h.
-// Compiled with MSVC 19.44 (x86) through its class header; checked against today's accepted code by tools/check_types.py (class header PASS); members stay provisional.
-// Changes go through the lead (AGENTS.md rule 5).
+// Class_005f04b8_members: shared type, adopted 2026-12-19 by the desktop (laptop sessions 32-36 re-adoption) from the laptop's proposal include/gp4/types/proposed/Class_005f04b8_members.h.
+// Compiled with MSVC 19.44 (x86); checked against today's accepted code by tools/check_types.py; field status per member as the proposal's evidence recorded it
+// (include/gp4/types/ADOPTED.md adds the desktop's check per field). Changes go through the lead (AGENTS.md rule 5).
 // Member types of the 0x005f04b8 family (laptop draft, not yet compiled; see docs/types/README.md).
 // Function states: state per progress/ledger.txt (tools/laptop_freshness.py). Extents and disassembly: frozen
 // ledger, 2026-12-08, and GP4.exe. Written by hand (laptop session 31) from the disassembly listed below.

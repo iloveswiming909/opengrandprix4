@@ -28,7 +28,9 @@
   },
   {
    "off": 16,
-   "type": "u32"
+   "type": "ptr",
+   "size": 52,
+   "fill": "bytes"
   },
   {
    "off": 20,

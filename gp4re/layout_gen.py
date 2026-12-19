@@ -27,6 +27,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 TYPES_DIR = REPO / "include" / "gp4" / "types"
 LAYOUT_DIR = REPO / "specs" / "layouts"
+SDK_HEADERS = (REPO / "include" / "gp4" / "com.h", REPO / "include" / "gp4" / "d3d8.h")
 
 C_TYPE = {"i8": "int8_t", "u8": "uint8_t", "i16": "int16_t", "u16": "uint16_t", "i32": "int32_t",
           "u32": "uint32_t", "f32": "float", "f64": "double", "ptr": "void*", "self": "gp4_self_t"}
@@ -223,6 +224,137 @@ def parse_header(text: str) -> dict[str, dict]:
     return out
 
 
+# ------------------------------------------------------------------ SDK value structs
+# include/gp4/d3d8.h is real C++, not an adopted type header: no offsetof asserts, several
+# declarators on one line, and interface structs mixed in with the value types.  The layouts
+# only need the value types, whose offsets follow the 32-bit MSVC layout rules.
+_SDK_STRUCT = re.compile(r"\bstruct\s+(\w+)\s*(?::\s*[^\{]+)?\{(.*?)\}\s*;", re.S)
+_SDK_TYPES = sorted(set(FROM_C) | {"void"}, key=len, reverse=True)
+
+
+def _comma_parts(text: str) -> list[str]:
+    """Comma-separated pieces at bracket nesting 0 (C declarators; no function types here)."""
+    out, start, depth = [], 0, 0
+    for i, ch in enumerate(text):
+        if ch == "[":
+            depth += 1
+        elif ch == "]":
+            depth -= 1
+        elif ch == "," and depth == 0:
+            out.append(text[start:i])
+            start = i + 1
+    out.append(text[start:])
+    return out
+
+
+def _sdk_declarations(body: str) -> list[str]:
+    """Semicolon-terminated member declarations of a simple struct body, comments removed."""
+    decls, cur = [], ""
+    for raw in body.splitlines():
+        line = re.sub(r"//.*", "", raw).strip()
+        if not line:
+            continue
+        cur = f"{cur} {line}".strip()
+        while ";" in cur:
+            one, cur = cur.split(";", 1)
+            if one.strip():
+                decls.append(" ".join(one.split()))
+            cur = cur.strip()
+    return decls
+
+
+def _sdk_members(decls: list[str], names: set[str], struct: str) -> list[tuple[str, str, list[int]]]:
+    """(ctype, name, dims) triples of simple declarations, including multi-declarator lines."""
+    types = sorted(set(_SDK_TYPES) | names, key=len, reverse=True)
+    type_re = "|".join(re.escape(t) for t in types)
+    out = []
+    for decl in decls:
+        m = re.match(rf"^(const\s+)?({type_re})\b(.+)$", decl)
+        if not m:
+            raise LayoutError(f"{struct}: cannot parse member declaration {decl!r}")
+        base = " ".join(((m.group(1) or "") + m.group(2)).split())
+        rest = m.group(3)
+        pieces = _comma_parts(rest)
+        first = True
+        stars = ""
+        for piece in pieces:
+            piece = piece.strip()
+            if first:
+                pm = re.match(r"^(\s*\*+\s*)?(.*)$", piece)
+                stars, piece = (pm.group(1) or "").replace(" ", ""), pm.group(2).strip()
+            dm = re.match(r"^(\**)\s*(\w+)\s*((?:\[[^\]]+\])*)$", piece)
+            if not dm:
+                raise LayoutError(f"{struct}: cannot parse declarator {piece!r} in {decl!r}")
+            dstar, name, dims_s = dm.groups()
+            dims = [int(d, 0) for d in re.findall(r"\[\s*(0x[0-9a-fA-F]+|\d+)\s*\]", dims_s or "")]
+            ctype = " ".join((base + " " + stars + dstar).split())
+            out.append((ctype, name, dims))
+            first = False
+    return out
+
+
+def parse_c_structs(text: str) -> dict[str, dict]:
+    """Plain value structs of the SDK headers, in parse_structs' shape, with inferred offsets.
+
+    Interface structs (a base or virtual methods) are skipped.  Member alignment is the 32-bit
+    MSVC default: scalars and pointers align to their width (capped by the type width, all SDK
+    value types here are at most 8 bytes), arrays to their element, structs to their widest member.
+    """
+    raw: dict[str, list[str]] = {}
+    for m in _SDK_STRUCT.finditer(text):
+        name, body = m.groups()
+        if "virtual" in body or re.search(r"\bstruct\s+" + re.escape(name) + r"\s*:", text[m.start():m.start() + 200]):
+            continue
+        raw[name] = _sdk_declarations(body)
+    out = {name: {"base": None, "size": None, "vtable": None, "members": [], "_align": 1}
+           for name in raw}
+    names = set(raw)
+    for name, decls in raw.items():
+        out[name]["_decls"] = _sdk_members(decls, names, name)
+
+    def type_width_align(ctype: str, owner: str, stack: tuple[str, ...]) -> tuple[int, int]:
+        if ctype.endswith("*"):
+            return 4, 4
+        if ctype in FROM_C:
+            t = FROM_C[ctype]
+            return WIDTH[t], WIDTH[t]
+        if ctype not in out:
+            raise LayoutError(f"{owner}: member type {ctype!r} is not an SDK value struct")
+        finish(ctype, stack)
+        return out[ctype]["size"], out[ctype]["_align"]
+
+    def finish(name: str, stack: tuple[str, ...] = ()) -> None:
+        if out[name]["size"] is not None:
+            return
+        if name in stack:
+            raise LayoutError(f"recursive SDK struct {' -> '.join(stack + (name,))}")
+        at, align = 0, 1
+        members = []
+        for ctype, mem_name, dims in out[name]["_decls"]:
+            width, mem_align = type_width_align(ctype, name, stack + (name,))
+            count = 1
+            for d in dims:
+                count *= d
+            at = (at + mem_align - 1) // mem_align * mem_align
+            members.append({"name": mem_name, "ctype": ctype, "dims": dims, "attrs": {}, "off": at})
+            at += width * count
+            align = max(align, mem_align)
+        out[name]["members"] = members
+        out[name]["size"] = (at + align - 1) // align * align
+        out[name]["_align"] = align
+
+    for name in out:
+        finish(name)
+    for s in out.values():
+        s.pop("_decls", None)
+        s.pop("_align", None)
+    return out
+
+
+def sdk_structs(headers: tuple[Path, ...] = SDK_HEADERS) -> dict[str, dict]:
+    return parse_c_structs("\n".join(h.read_text(encoding="utf-8") for h in headers))
+
+
 # ------------------------------------------------------------------ plain adopted structs
 _S_STRUCT = re.compile(r"^struct\s+(\w+)\s*(?::\s*(?:public\s+)?(\w+))?\s*\{")
 _S_MEMBER = re.compile(r"^\s+((?:const\s+)?[\w:]+(?:\s+const)?\s*\**)\s*(\w+)((?:\[[^\]]+\])*)\s*;\s*(?://(.*))?$")
@@ -328,8 +460,10 @@ def struct_layouts(text: str, known: dict[str, dict]) -> dict[str, dict]:
                 if f["off"] == 0 and f["type"] == "u32":
                     f["values"] = [s["vtable"]]
         lay = {"_evidence": f"generated by gp4re/layout_gen.py from the adopted header's struct {name} "
-                            f"(offsets from its static_asserts)",
-               "size": s["size"], "fill": "bytes", "fields": fields}
+                            f"(offsets from its static_asserts)"}
+        if s["size"] is not None:
+            lay["size"] = s["size"]
+        lay.update(fill="bytes", fields=fields)
         out[f"type_{name}"] = lay
     return out
 
@@ -338,7 +472,7 @@ def struct_layouts(text: str, known: dict[str, dict]) -> dict[str, dict]:
 def header_layouts(types_dir: Path = TYPES_DIR) -> dict[str, tuple[Path, dict]]:
     out = {}
     headers = sorted(types_dir.glob("*.h"))            # not proposed/: the laptop's, adopted in phase 3
-    known: dict[str, dict] = {}
+    known: dict[str, dict] = sdk_structs()
     for h in headers:
         known.update(parse_structs(h.read_text(encoding="utf-8")))
     for h in headers:

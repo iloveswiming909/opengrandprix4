@@ -33,7 +33,10 @@
 struct Class_005fa2f8 : Class_005fa6b0 {
     Member_005cd290 member_0e0;         // 0x0e0 provisional: no accepted use or declaration | embedded member, constructor 0x005cd290 (accepted) called with ecx = this + 0xe0
     Member_005cd290 member_120;         // 0x120 provisional: no accepted use or declaration | embedded member, constructor 0x005cd290 (accepted) called with ecx = this + 0x120
-    uint8_t pad_160[0x20];
+    uint8_t pad_160[0x14];
+    uint8_t unk_174;  // 0x174 confirmed: 0x005ca840 (r) | gap byte tested before the virtual call through member_180
+    uint8_t unk_175;  // 0x175 confirmed: 0x005ca840 (w) | gap byte set by 0x005ca840
+    uint8_t pad_176[0xa];
     Class_005fa8cc member_180;          // 0x180 provisional: no accepted use or declaration | embedded Class_005fa8cc (constructor 0x005d44f0 called with ecx = this + 0x180)
     uint8_t pad_35c[0x68];
     int32_t field_3c4;                  // 0x3c4 confirmed: 0x005c9920 (r)
@@ -45,6 +48,8 @@ struct Class_005fa2f8 : Class_005fa6b0 {
 static_assert(offsetof(Class_005fa2f8, member_0e0) == 0xe0, "Class_005fa2f8::member_0e0");
 static_assert(offsetof(Class_005fa2f8, member_120) == 0x120, "Class_005fa2f8::member_120");
 static_assert(offsetof(Class_005fa2f8, member_180) == 0x180, "Class_005fa2f8::member_180");
+static_assert(offsetof(Class_005fa2f8, unk_174) == 0x174, "Class_005fa2f8::unk_174");
+static_assert(offsetof(Class_005fa2f8, unk_175) == 0x175, "Class_005fa2f8::unk_175");
 static_assert(offsetof(Class_005fa2f8, field_3c4) == 0x3c4, "Class_005fa2f8::field_3c4");
 static_assert(offsetof(Class_005fa2f8, field_3c8) == 0x3c8, "Class_005fa2f8::field_3c8");
 static_assert(sizeof(Class_005fa2f8) == 0x3dc, "sizeof Class_005fa2f8");

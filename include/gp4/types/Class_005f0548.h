@@ -1,4 +1,4 @@
-// Class_005f0548: shared type, adopted 2026-12-17 by the desktop (production-5, laptop session 26 re-adoption) by the desktop (phase 3) from the laptop's proposal include/gp4/types/proposed/Class_005f0548.h.
+// Class_005f0548: shared type, adopted 2026-12-19 by the desktop (laptop sessions 32-36 re-adoption) from the laptop's proposal include/gp4/types/proposed/Class_005f0548.h.
 // Compiled with MSVC 19.44 (x86); checked against today's accepted code by tools/check_types.py; field status per member as the proposal's evidence recorded it
 // (include/gp4/types/ADOPTED.md adds the desktop's check per field). Changes go through the lead (AGENTS.md rule 5).
 // Function states (accepted, todo, ...): state per progress/ledger.txt (tools/laptop_freshness.py). Extents,
@@ -31,8 +31,9 @@
 //
 // VTABLE: GP4 0x005f0548 (7 slots). 0 and 1 0x00448f80 (accepted, shared: an empty stdcall `ret 0x14`); 2 0x00454480
 //   (todo, deleting destructor; 0x00448f90 / 0x0045f190 / 0x00452330 accepted in the derived tables); 3 0x00456650
-//   (todo, shared by 0x005f0464); 4 0x00457060 (todo, shared by all four); 5 0x00458850 (todo, shared by 0x005f0464
-//   and 0x005f060c); 6 0x004596b0 (accepted, shared by 0x005f0464 and 0x005f060c; 0x00454290 in 0x005f0524).
+//   (todo, shared by 0x005f0464); 4 0x00457060 (todo, shared by 0x005f0464 and 0x005f0524; 0x005f060c overrides it
+//   with 0x0045f900, which calls it); 5 0x00458850 (todo, shared by 0x005f0464 and 0x005f060c); 6 0x004596b0
+//   (accepted, shared by 0x005f0464 and 0x005f060c; 0x00454290 in 0x005f0524).
 // SIZE 0x298
 #ifndef GP4_TYPES_CLASS_005F0548_H
 #define GP4_TYPES_CLASS_005F0548_H
@@ -54,13 +55,22 @@ struct Class_005f0548 {
     void* owner;                // 0x1ac provisional: the constructor's first argument | the cleanup reads the object at its +0x4
     uint32_t group_1b0;         // 0x1b0 provisional: cleared by the constructor | when set, the cleanup releases +0x1b4..+0x1d0 and clears +0x294
     void* object_1b4;           // 0x1b4 provisional: cleared by the constructor | deleted by the cleanup through slot 0 with 3
-    void* blocks_1b8[7];        // 0x1b8 provisional: freed by the cleanup 0x004545e0 (todo); the constructor does not store them
+    union {
+        struct {
+            void* blocks_1b8[7];        // 0x1b8 provisional: freed by the cleanup 0x004545e0 (todo); the constructor does not store them
+        };
+        struct {
+            void* pad_1b8_alias[2];
+            uint8_t* unk_1c0;  // byte-block view of blocks_1b8[2]; record access by 0x00457060
+            void* pad_1c4_alias[4];
+        };
+    };
     uint32_t flag_1d4;          // 0x1d4 provisional: cleared by the constructor | when set, the cleanup deletes +0x1d8
     void* object_1d8;           // 0x1d8 provisional: cleared by the constructor | deleted through slot 0 with 3
     uint32_t flag_1dc;          // 0x1dc provisional: cleared by the constructor | when set, the cleanup deletes +0x1e0
     void* object_1e0;           // 0x1e0 provisional: cleared by the constructor | deleted through slot 0 with 3
     void* block_1e4;            // 0x1e4 provisional: cleared by the constructor | freed by the cleanup
-    uint8_t pad_1e8[0x4];
+    uint32_t unk_1e8;             // 0x1e8 confirmed: 0x00457060 (r) | count of block_1e4 dwords cleared when its index argument is -1
     uint32_t field_1ec;         // 0x1ec provisional: cleared by the constructor
     uint8_t* records;           // 0x1f0 confirmed: 0x00454290 (r) via Class_005f0524, 0x00457060 (r), 0x004596b0 (r) | cleared by the constructor; an array of 0x1cc-byte objects, deleted with a vector delete (slot 0 with 3)
     uint32_t field_1f4;         // 0x1f4 provisional: cleared by the constructor
@@ -73,7 +83,9 @@ struct Class_005f0548 {
     int32_t* list_20c;          // 0x20c provisional: cleared by the constructor | popped by the cleanup (-1 skipped, 0x00451220 on the others), then freed
     void* chain_210;            // 0x210 provisional: cleared by the constructor | a heap chain (next at +0x4) freed by the cleanup
     void* chain_214;            // 0x214 provisional: cleared by the constructor | a heap chain (next at +0x4) freed by the cleanup
-    uint8_t pad_218[0x8];
+    uint8_t flag_218;           // 0x218 provisional: written by 0x00454800 (todo, out argument) and read by the loader slot 0x00456650 (todo) | passed on to 0x004664d0 per record
+    uint8_t pad_219[0x3];
+    void* loader_21c;           // 0x21c provisional: stored and read by the loader slot 0x00456650 (todo) | its argument: the parser object ([arg+8] is the GP4MESH file name)
     uint32_t field_220;         // 0x220 provisional: cleared by the constructor
     float scale_224;            // 0x224 provisional: 1.0f from the constructor
     uint32_t field_228;         // 0x228 provisional: cleared by the constructor
@@ -108,6 +120,7 @@ static_assert(offsetof(Class_005f0548, object_1d8) == 0x1d8, "Class_005f0548::ob
 static_assert(offsetof(Class_005f0548, flag_1dc) == 0x1dc, "Class_005f0548::flag_1dc");
 static_assert(offsetof(Class_005f0548, object_1e0) == 0x1e0, "Class_005f0548::object_1e0");
 static_assert(offsetof(Class_005f0548, block_1e4) == 0x1e4, "Class_005f0548::block_1e4");
+static_assert(offsetof(Class_005f0548, unk_1e8) == 0x1e8, "Class_005f0548::unk_1e8");
 static_assert(offsetof(Class_005f0548, field_1ec) == 0x1ec, "Class_005f0548::field_1ec");
 static_assert(offsetof(Class_005f0548, records) == 0x1f0, "Class_005f0548::records");
 static_assert(offsetof(Class_005f0548, field_1f4) == 0x1f4, "Class_005f0548::field_1f4");
@@ -119,6 +132,8 @@ static_assert(offsetof(Class_005f0548, count_208) == 0x208, "Class_005f0548::cou
 static_assert(offsetof(Class_005f0548, list_20c) == 0x20c, "Class_005f0548::list_20c");
 static_assert(offsetof(Class_005f0548, chain_210) == 0x210, "Class_005f0548::chain_210");
 static_assert(offsetof(Class_005f0548, chain_214) == 0x214, "Class_005f0548::chain_214");
+static_assert(offsetof(Class_005f0548, flag_218) == 0x218, "Class_005f0548::flag_218");
+static_assert(offsetof(Class_005f0548, loader_21c) == 0x21c, "Class_005f0548::loader_21c");
 static_assert(offsetof(Class_005f0548, field_220) == 0x220, "Class_005f0548::field_220");
 static_assert(offsetof(Class_005f0548, scale_224) == 0x224, "Class_005f0548::scale_224");
 static_assert(offsetof(Class_005f0548, field_228) == 0x228, "Class_005f0548::field_228");

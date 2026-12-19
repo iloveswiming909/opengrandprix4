@@ -1,6 +1,8 @@
 # Adopted shared types
 
-Written by `tools/adopt_types.py`. Each header was copied from `include/gp4/types/proposed/` (the laptop's drafts) after it compiled on MSVC 19.44 x86 and `tools/check_types.py` found no straddling access by today's accepted code. Status words are the proposal's (see `docs/types/README.md`): confirmed, probable, partial, declared, provisional. The last column is the desktop's check today.
+Written by `tools/adopt_types.py`. Each header was copied from `include/gp4/types/proposed/` (the laptop's drafts) after it compiled on MSVC 19.44 x86 and `tools/check_types.py` found no straddling access by today's accepted code. Status words are the proposal's (see `docs/types/README.md`): confirmed, probable, partial, declared, provisional. The last column is the desktop's check today. Anonymous-union compatibility views added for the phase-6
+judgement rows on 2026-12-19 overlap the primary fields and are documented in the headers rather than listed
+as separate rows here; plain fields newly split out of padding are listed.
 
 ## Fields
 
@@ -56,6 +58,8 @@ Written by `tools/adopt_types.py`. Each header was copied from `include/gp4/type
 | Class_005fa228 | Class_005fa228 | 0x3a8 | 4 | `field_3a8` | confirmed | exact use |
 | Class_005fa2f8 | Class_005fa2f8 | 0xe0 | 64 | `member_0e0` | provisional | - |
 | Class_005fa2f8 | Class_005fa2f8 | 0x120 | 96 | `member_120` | provisional | - |
+| Class_005fa2f8 | Class_005fa2f8 | 0x174 | 1 | `unk_174` | confirmed | exact use |
+| Class_005fa2f8 | Class_005fa2f8 | 0x175 | 1 | `unk_175` | confirmed | exact use |
 | Class_005fa2f8 | Class_005fa2f8 | 0x180 | 580 | `member_180` | provisional | - |
 | Class_005fa2f8 | Class_005fa2f8 | 0x3c4 | 4 | `field_3c4` | confirmed | exact use |
 | Class_005fa2f8 | Class_005fa2f8 | 0x3c8 | 4 | `field_3c8` | confirmed | exact use |
@@ -818,79 +822,6 @@ Written by `tools/adopt_types.py`. Each header was copied from `include/gp4/type
 | TrackSector | TrackSector | 0x15c | 2 | `unk_15c` | probable | adoption list: 73 rows, all accepted |
 | Rec40_00b475c8 | Rec40_00b475c8 (+ _Node 0x1c) | 0x24..0x3c | - | view stack, rectangle | 8 confirmed, rest provisional | L2 2026-12-11: from accepted 0x5b9de0, 0x5b9e60, 0x5ba060, 0x5ba0a0, 0x5ba0b0; layouts viewstack_00b475c8, viewnode_00b475c8 |
 | Class_005f0e3c | Class_005f0e3c (: Class_005f0f38) | 0x68..0x110 | - | renderer/UI class, vtable 0x005f0e3c (+0xc: 0x005f0e34), size 0x114 | confirmed from 0x4cd220/0x4cd2f0/0x4cd360/0x4cd4d0 | L3 2026-12-11; docs/t3/vtables.json merges 0x005f0e3c into 0x005f0e34 |
-| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x0 | 4 | `vtable` | confirmed | exact use |
-| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x4 | 4 | `unk_004` | provisional | - |
-| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x8 | 4 | `unk_008` | provisional | - |
-| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0xc | 4 | `link_00c` | confirmed | exact use |
-| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x10 | 4 | `unk_010` | provisional | - |
-| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x14 | 4 | `table_014` | confirmed | exact use |
-| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x18 | 4 | `entries_018` | confirmed | exact use |
-| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x2c | 4 | `channelFlags` | provisional | - |
-| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x36 | 2 | `channelCount` | confirmed | exact use |
-| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x3b | 1 | `flag_03b` | confirmed | exact use |
-| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x3c | 1 | `busy` | confirmed | exact use |
-| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x3d | 1 | `flag_03d` | confirmed | exact use |
-| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x40 | 4 | `state_040` | confirmed | exact use |
-| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x44 | 4 | `unk_044` | confirmed | exact use |
-| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x48 | 4 | `unk_048` | confirmed | exact use |
-| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x4c | 4 | `mode_04c` | confirmed | exact use |
-| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x50 | 4 | `table_050` | partial | - |
-| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x58 | 4 | `table_058` | confirmed | exact use |
-| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x5c | 4 | `table_05c` | confirmed | exact use |
-| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x71 | 1 | `active_071` | confirmed | exact use |
-| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x72 | 2 | `next_072` | confirmed | not seen by the linear this-scan |
-| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0xf4 | 4 | `unk_0f4` | confirmed | exact use |
-| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x130 | 48 | `block_130` | confirmed | exact use |
-| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x190 | 20 | `byteTable` | partial | - |
-| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x1a4 | 4 | `unk_1a4` | confirmed | exact use |
-| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x1cc | 4 | `object_1cc` | confirmed | exact use |
-| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x1d0 | 4 | `listener` | confirmed | exact use |
-| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x25c | 4 | `buffers` | confirmed | exact use |
-| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x260 | 4 | `buffers3d` | confirmed | exact use |
-| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x264 | 4 | `unk_264` | confirmed | exact use |
-| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x274 | 1 | `flag_274` | confirmed | exact use |
-| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x278 | 4 | `unk_278` | provisional | - |
-| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x284 | 4 | `eaxListener` | confirmed | exact use |
-| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x288 | 1 | `unk_288` | declared | - |
-| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x289 | 1 | `flag_289` | confirmed | exact use |
-| Class_005f0548 | Class_005f0548 | 0x0 | 4 | `vtable` | provisional | - |
-| Class_005f0548 | Class_005f0548 | 0x18 | 4 | `mode` | confirmed | exact use |
-| Class_005f0548 | Class_005f0548 | 0x1c | 4 | `field_01c` | provisional | - |
-| Class_005f0548 | Class_005f0548 | 0xa0 | 1 | `field_0a0` | provisional | - |
-| Class_005f0548 | Class_005f0548 | 0x1a4 | 4 | `field_1a4` | provisional | - |
-| Class_005f0548 | Class_005f0548 | 0x1a8 | 4 | `field_1a8` | provisional | - |
-| Class_005f0548 | Class_005f0548 | 0x1ac | 4 | `owner` | provisional | - |
-| Class_005f0548 | Class_005f0548 | 0x1b0 | 4 | `group_1b0` | provisional | - |
-| Class_005f0548 | Class_005f0548 | 0x1b4 | 4 | `object_1b4` | provisional | - |
-| Class_005f0548 | Class_005f0548 | 0x1b8 | 28 | `blocks_1b8` | provisional | - |
-| Class_005f0548 | Class_005f0548 | 0x1d4 | 4 | `flag_1d4` | provisional | - |
-| Class_005f0548 | Class_005f0548 | 0x1d8 | 4 | `object_1d8` | provisional | - |
-| Class_005f0548 | Class_005f0548 | 0x1dc | 4 | `flag_1dc` | provisional | - |
-| Class_005f0548 | Class_005f0548 | 0x1e0 | 4 | `object_1e0` | provisional | - |
-| Class_005f0548 | Class_005f0548 | 0x1e4 | 4 | `block_1e4` | provisional | - |
-| Class_005f0548 | Class_005f0548 | 0x1ec | 4 | `field_1ec` | provisional | - |
-| Class_005f0548 | Class_005f0548 | 0x1f0 | 4 | `records` | confirmed | exact use |
-| Class_005f0548 | Class_005f0548 | 0x1f4 | 4 | `field_1f4` | provisional | - |
-| Class_005f0548 | Class_005f0548 | 0x1f8 | 1 | `field_1f8` | provisional | - |
-| Class_005f0548 | Class_005f0548 | 0x1fc | 4 | `field_1fc` | provisional | - |
-| Class_005f0548 | Class_005f0548 | 0x200 | 4 | `count_200` | provisional | - |
-| Class_005f0548 | Class_005f0548 | 0x204 | 4 | `list_204` | provisional | - |
-| Class_005f0548 | Class_005f0548 | 0x208 | 4 | `count_208` | provisional | - |
-| Class_005f0548 | Class_005f0548 | 0x20c | 4 | `list_20c` | provisional | - |
-| Class_005f0548 | Class_005f0548 | 0x210 | 4 | `chain_210` | provisional | - |
-| Class_005f0548 | Class_005f0548 | 0x214 | 4 | `chain_214` | provisional | - |
-| Class_005f0548 | Class_005f0548 | 0x220 | 4 | `field_220` | provisional | - |
-| Class_005f0548 | Class_005f0548 | 0x224 | 4 | `scale_224` | provisional | - |
-| Class_005f0548 | Class_005f0548 | 0x228 | 4 | `field_228` | provisional | - |
-| Class_005f0548 | Class_005f0548 | 0x22c | 16 | `values_22c` | provisional | - |
-| Class_005f0548 | Class_005f0548 | 0x23c | 1 | `flag_23c` | confirmed | exact use |
-| Class_005f0548 | Class_005f0548 | 0x254 | 4 | `field_254` | provisional | - |
-| Class_005f0548 | Class_005f0548 | 0x258 | 4 | `field_258` | provisional | - |
-| Class_005f0548 | Class_005f0548 | 0x280 | 4 | `scale_280` | provisional | - |
-| Class_005f0548 | Class_005f0548 | 0x284 | 4 | `field_284` | provisional | - |
-| Class_005f0548 | Class_005f0548 | 0x28c | 4 | `field_28c` | provisional | - |
-| Class_005f0548 | Class_005f0548 | 0x290 | 4 | `field_290` | provisional | - |
-| Class_005f0548 | Class_005f0548 | 0x294 | 1 | `flag_294` | provisional | - |
 | Class_005f0cec | Class_005f0cec | 0x0 | 4 | `vtable` | confirmed | exact use |
 | Class_005f0cec | Class_005f0cec | 0x4 | 4 | `field_004` | confirmed | exact use |
 | Class_005f0cec | Class_005f0cec | 0x8 | 4 | `field_008` | confirmed | exact use |
@@ -987,13 +918,6 @@ Written by `tools/adopt_types.py`. Each header was copied from `include/gp4/type
 | Class_005f0e18 | Class_005f0e18 | 0x68 | 28 | `objects_068` | confirmed | exact use |
 | Class_005f0e18 | Class_005f0e18 | 0x84 | 2 | `id_084` | confirmed | not seen by the linear this-scan |
 | Class_005f0e18 | Class_005f0e18 | 0x86 | 2 | `id_086` | confirmed | not seen by the linear this-scan |
-| Class_005f0e54 | Class_005f0e54 | 0x68 | 4 | `owner_068` | confirmed | exact use |
-| Class_005f0e54 | Class_005f0e54 | 0x6c | 4 | `inner_06c` | confirmed | not seen by the linear this-scan |
-| Class_005f0e54 | Class_005f0e54 | 0x70 | 4 | `block_070` | confirmed | not seen by the linear this-scan |
-| Class_005f0e54 | Class_005f0e54 | 0x74 | 4 | `held_074` | confirmed | not seen by the linear this-scan |
-| Class_005f0e54 | Class_005f0e54 | 0x78 | 852 | `member_078` | confirmed | exact use |
-| Class_005f0e54 | Class_005f0e54 | 0x3cc | 1 | `flag_3cc` | confirmed | exact use |
-| Class_005f0e54 | Class_005f0e54 | 0x3cd | 1 | `flag_3cd` | confirmed | not seen by the linear this-scan |
 | Class_005f0e6c | Class_005f0e6c | 0x68 | 4 | `field_068` | provisional | - |
 | Class_005f0e6c | Class_005f0e6c | 0x6c | 4 | `field_06c` | provisional | - |
 | Class_005f0e6c | Class_005f0e6c | 0x70 | 4 | `field_070` | provisional | - |
@@ -1028,73 +952,224 @@ Written by `tools/adopt_types.py`. Each header was copied from `include/gp4/type
 | Class_005f0f20 | Class_005f0f20 | 0x68 | 4 | `arg_068` | confirmed | exact use |
 | Class_005f0f20 | Class_005f0f20 | 0x6c | 24 | `values_06c` | provisional | - |
 | Class_005f0f20 | Class_005f0f20 | 0x84 | 8 | `words_084` | provisional | - |
-| Class_005f0f38 | Class_005f0f38 | 0x0 | 4 | `vtable` | confirmed | exact use |
-| Class_005f0f38 | Class_005f0f38 | 0x4 | 2 | `id` | provisional | - |
-| Class_005f0f38 | Class_005f0f38 | 0x8 | 4 | `value` | provisional | - |
-| Class_005f0f38 | Class_005f0f38 | 0xc | 4 | `vtable_00c` | confirmed | exact use |
-| Class_005f0f38 | Class_005f0f38 | 0x10 | 1 | `flag_010` | provisional | - |
-| Class_005f0f38 | Class_005f0f38 | 0x14 | 4 | `field_014` | provisional | - |
-| Class_005f0f38 | Class_005f0f38 | 0x18 | 4 | `field_018` | provisional | - |
-| Class_005f0f38 | Class_005f0f38 | 0x1c | 4 | `field_01c` | provisional | - |
-| Class_005f0f38 | Class_005f0f38 | 0x20 | 4 | `field_020` | provisional | - |
-| Class_005f0f38 | Class_005f0f38 | 0x24 | 4 | `field_024` | provisional | - |
-| Class_005f0f38 | Class_005f0f38 | 0x28 | 4 | `field_028` | provisional | - |
-| Class_005f0f38 | Class_005f0f38 | 0x2c | 4 | `field_02c` | provisional | - |
-| Class_005f0f38 | Class_005f0f38 | 0x30 | 4 | `field_030` | provisional | - |
-| Class_005f0f38 | Class_005f0f38 | 0x34 | 4 | `field_034` | provisional | - |
-| Class_005f0f38 | Class_005f0f38 | 0x38 | 4 | `scale_038` | provisional | - |
-| Class_005f0f38 | Class_005f0f38 | 0x3c | 4 | `limit_03c` | provisional | - |
-| Class_005f0f38 | Class_005f0f38 | 0x40 | 2 | `field_040` | provisional | - |
-| Class_005f0f38 | Class_005f0f38 | 0x42 | 1 | `field_042` | provisional | - |
-| Class_005f0f38 | Class_005f0f38 | 0x44 | 12 | `words_044` | provisional | - |
-| Class_005f0f38 | Class_005f0f38 | 0x50 | 1 | `field_050` | provisional | - |
-| Class_005f0f38 | Class_005f0f38 | 0x54 | 4 | `table_054` | provisional | - |
-| Class_005f0f38 | Class_005f0f38 | 0x58 | 4 | `link_058` | confirmed | exact use |
-| Class_005f0f38 | Class_005f0f38 | 0x5c | 4 | `voices_05c` | provisional | - |
-| Class_005f0f38 | Class_005f0f38 | 0x60 | 4 | `array_060` | provisional | - |
-| Class_005f0f38 | Class_005f0f38 | 0x64 | 1 | `count_064` | provisional | - |
-| Class_005f0f38 | Class_005f0f38 | 0x65 | 1 | `field_065` | provisional | - |
-| Class_005f0f38 | Class_005f0f38 | 0x66 | 1 | `field_066` | provisional | - |
-| CReflectedScene | CReflectedScene | 0x0 | 4 | `vtable` | confirmed | exact use |
-| CReflectedScene | CReflectedScene | 0x4 | 4 | `owner_004` | confirmed | exact use |
-| CReflectedScene | CReflectedScene | 0x8 | 1 | `flag_008` | provisional | - |
-| CReflectedScene | CReflectedScene | 0xc | 4 | `tex_00c` | confirmed | exact use |
-| CReflectedScene | CReflectedScene | 0x10 | 4 | `iface_010` | confirmed | exact use |
-| CReflectedScene | CReflectedScene | 0x14 | 4 | `iface_014` | confirmed | exact use |
-| CReflectedScene | CReflectedScene | 0x18 | 24 | `view_018` | provisional | - |
-| CReflectedScene | CReflectedScene | 0x30 | 4 | `tex_030` | confirmed | exact use |
-| CReflectedScene | CReflectedScene | 0x34 | 4 | `iface_034` | confirmed | exact use |
-| CReflectedScene | CReflectedScene | 0x38 | 4 | `iface_038` | confirmed | exact use |
-| CReflectedScene | CReflectedScene | 0x3c | 24 | `view_03c` | provisional | - |
-| CReflectedScene | CReflectedScene | 0x54 | 1 | `flag_054` | provisional | - |
-| CReflectedScene | CReflectedScene | 0x58 | 4 | `node_058` | confirmed | exact use |
-| CReflectedScene | CReflectedScene | 0x5c | 4 | `field_05c` | provisional | - |
-| CReflectedScene | CReflectedScene | 0x60 | 4 | `field_060` | provisional | - |
-| CReflectedScene | CReflectedScene | 0x64 | 4 | `mode_064` | provisional | - |
-| CReflectedScene | CReflectedScene | 0x68 | 4 | `flags_068` | provisional | - |
-| CReflectedScene | CReflectedScene | 0x6c | 4 | `field_06c` | provisional | - |
-| CReflectedScene | CReflectedScene | 0x70 | 64 | `buf_070` | provisional | - |
-| CReflectedScene | CReflectedScene | 0xb0 | 64 | `buf_0b0` | provisional | - |
-| CReflectedScene | CReflectedScene | 0xf0 | 4 | `node_0f0` | confirmed | exact use |
-| CReflectedScene | CReflectedScene | 0xf4 | 4 | `count_0f4` | provisional | - |
-| CReflectedScene | CReflectedScene | 0xf8 | 4 | `count_0f8` | provisional | - |
-| CReflectedScene | CReflectedScene | 0xfc | 1 | `dirty_0fc` | provisional | - |
-| CReflectedScene | CReflectedScene | 0x100 | 4 | `block_100` | confirmed | exact use |
-| CReflectedScene | CReflectedScene | 0x104 | 24 | `cache_104` | provisional | - |
-| CReflectedScene | CReflectedScene | 0x11c | 4 | `field_11c` | provisional | - |
-| CReflectedScene | CReflectedScene | 0x120 | 24 | `block_120` | confirmed | exact use |
-| CReflectedScene | CReflectedScene | 0x138 | 4 | `field_138` | provisional | - |
-| Class_005f0b44 | Class_005f0b44 | 0x0 | 4 | `vtable` | confirmed | exact use |
-| Class_005f0b44 | Class_005f0b44 | 0x4 | 4 | `owner_004` | provisional | - |
-| Class_005f0b44 | Class_005f0b44 | 0x8 | 4 | `arg_008` | provisional | - |
-| Class_005f0b44 | Class_005f0b44 | 0xc | 1 | `mode_00c` | provisional | - |
-| Class_005f0b44 | Class_005f0b44 | 0x10 | 4 | `count_010` | confirmed | exact use |
-| Class_005f0b44 | Class_005f0b44 | 0x14 | 4 | `cursor_014` | provisional | - |
-| Class_005f0b44 | Class_005f0b44 | 0x18 | 4 | `items64_018` | confirmed | exact use |
-| Class_005f0b44 | Class_005f0b44 | 0x1c | 4 | `items4_01c` | confirmed | exact use |
-| Class_005f0b44 | Class_005f0b44 | 0x20 | 4 | `flags8_020` | confirmed | exact use |
-| Class_005f0b44 | Class_005f0b44 | 0x24 | 4 | `items12_024` | confirmed | exact use |
-| Class_005f0b44 | Class_005f0b44 | 0x28 | 4 | `emit_028` | provisional | - |
+| Class_005f04e8 | Class_005f04e8 | 0x0 | 4 | `vtable` | confirmed | exact use |
+| Class_005f04e8 | Class_005f04e8 | 0x4 | 4 | `value_04` | confirmed | exact use |
+| Class_005f04e8 | Class_005f04e8 | 0x8 | 64 | `matrix_08` | confirmed | exact use |
+| Class_005f04e8 | Class_005f04e8 | 0x48 | 64 | `name_48` | provisional | - |
+| Class_005f04e8 | Class_005f04e8 | 0x88 | 4 | `owner_88` | provisional | - |
+| Class_005f0580 | Class_005f0580 | 0x0 | 4 | `vtable` | confirmed | exact use |
+| Class_005f0580 | Class_005f0580 | 0x4 | 4 | `head_04` | confirmed | not seen by the linear this-scan |
+| Class_005f0580 | Class_005f0580 | 0x8 | 4 | `field_08` | confirmed | not seen by the linear this-scan |
+| Class_005f0584 | Class_005f0584 | 0x0 | 4 | `vtable` | confirmed | exact use |
+| Class_005f0584 | Class_005f0584 | 0x4 | 4 | `head_04` | confirmed | not seen by the linear this-scan |
+| Class_005f0584 | Class_005f0584 | 0x8 | 4 | `field_08` | confirmed | not seen by the linear this-scan |
+| Class_005f0584 | Class_005f0584 | 0xc | 4 | `arg_0c` | confirmed | not seen by the linear this-scan |
+| Class_005f0588 | Class_005f0588 | 0x0 | 4 | `vtable` | confirmed | exact use |
+| Class_005f0588 | Class_005f0588 | 0x4 | 4 | `owned_04` | confirmed | exact use |
+| Class_005f0588 | Class_005f0588 | 0x8 | 4 | `field_08` | confirmed | exact use |
+| Class_005f0588 | Class_005f0588 | 0x10 | 1 | `flag_10` | confirmed | exact use |
+| Class_005f0588 | Class_005f0588 | 0x11 | 1 | `flag_11` | confirmed | exact use |
+| Class_005f0588 | Class_005f0588 | 0x12 | 1 | `flag_12` | confirmed | exact use |
+| Class_005f05bc | Class_005f05bc | 0x0 | 4 | `vtable` | confirmed | exact use |
+| Class_005f05bc | Class_005f05bc | 0x4 | 4 | `owner_04` | confirmed | exact use |
+| Class_005f05bc | Class_005f05bc | 0x8 | 4 | `aux_08` | confirmed | exact use |
+| Class_005f05bc | Class_005f05bc | 0xc | 4 | `index_0c` | confirmed | exact use |
+| Class_005f05bc | Class_005f05bc | 0x18 | 4 | `owned_18` | confirmed | exact use |
+| Class_005f05c8 | Class_005f05c8 | 0x0 | 4 | `vtable` | confirmed | exact use |
+| Class_005f05c8 | Class_005f05c8 | 0x4 | 4 | `owner_04` | confirmed | exact use |
+| Class_005f05c8 | Class_005f05c8 | 0x8 | 4 | `value_08` | confirmed | exact use |
+| Class_005f05c8 | Class_005f05c8 | 0xc | 4 | `value_0c` | confirmed | exact use |
+| Class_005f05c8 | Class_005f05c8 | 0x10 | 4 | `value_10` | confirmed | exact use |
+| Class_005f05c8 | Class_005f05c8 | 0x14 | 64 | `matrix_14` | confirmed | exact use |
+| Class_005f05cc | Class_005f05cc | 0x0 | 4 | `vtable` | confirmed | exact use |
+| Class_005f05cc | Class_005f05cc | 0x4 | 4 | `field_04` | confirmed | exact use |
+| Class_005f05cc | Class_005f05cc | 0x8 | 4 | `field_08` | confirmed | exact use |
+| Class_005f05cc | Class_005f05cc | 0xc | 4 | `buffer_0c` | confirmed | exact use |
+| Class_005f05cc | Class_005f05cc | 0x10 | 4 | `field_10` | confirmed | exact use |
+| Class_005f05cc | Class_005f05cc | 0x20 | 4 | `buffer_20` | confirmed | exact use |
+| Class_005f05cc | Class_005f05cc | 0x26 | 1 | `field_26` | confirmed | exact use |
+| Class_005f0ebc | Class_005f0ebc | 0x68 | 1 | `flag_068` | confirmed | exact use |
+| Class_005f0ebc | Class_005f0ebc | 0x6c | 4 | `child_06c` | confirmed | exact use |
+| Class_005f0ebc | Class_005f0ebc | 0x74 | 4 | `arg_074` | confirmed | exact use |
+| Class_005f0ebc | Class_005f0ebc | 0x78 | 1 | `seed_078` | confirmed | exact use |
+| Class_005f0ebc | Class_005f0ebc | 0x79 | 1 | `flag_079` | confirmed | exact use |
+| Class_005f0ebc | Class_005f0ebc | 0x7c | 4 | `field_07c` | confirmed | exact use |
+| Class_005f0ebc | Class_005f0ebc | 0x80 | 1 | `flag_080` | confirmed | exact use |
+| Class_005f0efc | Class_005f0efc | 0x0 | 4 | `vtable` | confirmed | exact use |
+| Class_005f0efc | Class_005f0efc | 0x8 | 84 | `words_008` | confirmed | not seen by the linear this-scan |
+| Class_005f0efc | Class_005f0efc | 0x5c | 42 | `marks_05c` | confirmed | not seen by the linear this-scan |
+| Class_005f0efc | Class_005f0efc | 0x86 | 42 | `marks_086` | confirmed | not seen by the linear this-scan |
+| Class_005f0efc | Class_005f0efc | 0xb0 | 672 | `blocks_0b0` | provisional | - |
+| Class_005f0f08 | Class_005f0f08 | 0x68 | 4 | `child_068` | confirmed | exact use |
+| Class_005f0f08 | Class_005f0f08 | 0x6c | 4 | `child_06c` | confirmed | exact use |
+| Class_005f0f08 | Class_005f0f08 | 0x70 | 4 | `child_070` | confirmed | exact use |
+| Class_005f0f08 | Class_005f0f08 | 0x74 | 4 | `arg_074` | confirmed | exact use |
+| Class_005f0f48 | Class_005f0f48 | 0x0 | 4 | `vtable` | confirmed | exact use |
+| Class_005f0f48 | Class_005f0f48 | 0x8 | 4 | `field_08` | confirmed | exact use |
+| Class_005f0f48 | Class_005f0f48 | 0xe | 1 | `code_0e` | confirmed | exact use |
+| Class_005f0f48 | Class_005f0f48 | 0x131 | 1 | `armed_131` | confirmed | exact use |
+| Class_005f0f48 | Class_005f0f48 | 0x14c | 4 | `target_14c` | confirmed | exact use |
+| Class_005f0f64 | Class_005f0f64 | 0x270 | 4 | `arg_270` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x0 | 4 | `vtable` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x4 | 2 | `id_004` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x8 | 4 | `value_008` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0xc | 4 | `vtableSecondary_00c` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x10 | 4 | `value_010` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x14 | 4 | `params_014` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x18 | 2 | `field_018` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x1c | 4 | `sound_01c` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x20 | 24 | `field_020` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x38 | 2 | `field_038` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x3a | 1 | `field_03a` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x3b | 1 | `field_03b` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x3c | 4 | `field_03c` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x40 | 4 | `field_040` | declared | - |
+| Class_005f9c08 | Class_005f9c08 | 0x44 | 4 | `field_044` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x48 | 4 | `field_048` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x4c | 1 | `field_04c` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x50 | 4 | `field_050` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x54 | 2 | `channel_054` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x56 | 1 | `state_056` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x57 | 1 | `field_057` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x58 | 4 | `field_058` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x5c | 4 | `field_05c` | confirmed | not seen by the linear this-scan |
+| Class_005f9c08 | Class_005f9c08 | 0x60 | 4 | `field_060` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x64 | 4 | `field_064` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x68 | 4 | `field_068` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x6c | 2 | `field_06c` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x6e | 2 | `field_06e` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x70 | 2 | `field_070` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x72 | 1 | `field_072` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x73 | 1 | `flag_073` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x74 | 2 | `field_074` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x76 | 1 | `field_076` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x77 | 1 | `field_077` | confirmed | not seen by the linear this-scan |
+| Class_005f9c08 | Class_005f9c08 | 0x78 | 4 | `field_078` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x7c | 1 | `field_07c` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x7d | 1 | `flag_07d` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x7e | 2 | `field_07e` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x80 | 4 | `field_080` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x84 | 1 | `field_084` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x88 | 4 | `field_088` | provisional | - |
+| Class_005f9c08 | Class_005f9c08 | 0x8c | 1 | `field_08c` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x8d | 1 | `field_08d` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x8e | 1 | `field_08e` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x8f | 1 | `field_08f` | confirmed | not seen by the linear this-scan |
+| Class_005f9c08 | Class_005f9c08 | 0x90 | 12 | `field_090` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0x9c | 4 | `field_09c` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0xa0 | 2 | `field_0a0` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0xa2 | 2 | `field_0a2` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0xa4 | 4 | `field_0a4` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0xa8 | 4 | `block_0a8` | confirmed | exact use |
+| Class_005f9c08 | Class_005f9c08 | 0xac | 4 | `field_0ac` | confirmed | exact use |
+| Class_005f9e28 | Class_005f9e28_Row | 0x0 | 4 | `cells_00` | confirmed | exact use |
+| Class_005f9e28 | Class_005f9e28_Row | 0x4 | 4 | `lines_04` | confirmed | exact use |
+| Class_005f9e28 | Class_005f9e28_Row | 0x8 | 4 | `bytes_08` | confirmed | exact use |
+| Class_005f9e28 | Class_005f9e28_Row | 0xc | 4 | `field_00c` | declared | - |
+| Class_005f9e28 | Class_005f9e28_Lists | 0x0 | 4 | `columns_00` | confirmed | exact use |
+| Class_005f9e28 | Class_005f9e28_Lists | 0x4 | 4 | `lines_04` | confirmed | exact use |
+| Class_005f9e28 | Class_005f9e28_Lists | 0x8 | 4 | `rows_08` | confirmed | exact use |
+| Class_005f9e28 | Class_005f9e28 | 0x0 | 4 | `vtable` | confirmed | exact use |
+| Class_005f9e28 | Class_005f9e28 | 0x4 | 4 | `field_004` | confirmed | exact use |
+| Class_005f9e28 | Class_005f9e28 | 0x8 | 4 | `columns` | confirmed | exact use |
+| Class_005f9e28 | Class_005f9e28 | 0xc | 4 | `lines` | confirmed | exact use |
+| Class_005f9e28 | Class_005f9e28 | 0x10 | 4 | `row_bytes` | confirmed | exact use |
+| Class_005f9e28 | Class_005f9e28 | 0x14 | 4 | `rows` | confirmed | exact use |
+| Class_005f9e28 | Class_005f9e28 | 0x18 | 4 | `current_018` | confirmed | exact use |
+| Class_005f9e28 | Class_005f9e28 | 0x1c | 1 | `flag_01c` | confirmed | exact use |
+| Class_005f9e28 | Class_005f9e28 | 0x20 | 4 | `rows_020` | confirmed | exact use |
+| Class_005f9e28 | Class_005f9e28 | 0x24 | 4 | `lists_024` | confirmed | exact use |
+| Class_005f9e28 | Class_005f9e28 | 0x28 | 4 | `column_pairs_028` | confirmed | exact use |
+| Class_005f9e28 | Class_005f9e28 | 0x2c | 4 | `line_pairs_02c` | confirmed | exact use |
+| Class_005f9e28 | Class_005f9e28 | 0x30 | 4 | `stream_030` | provisional | - |
+| Class_005f9e74 | Class_005f9e74 | 0x0 | 4 | `vtable` | confirmed | exact use |
+| Class_005f9e74 | Class_005f9e74 | 0x4 | 4 | `bank_004` | confirmed | exact use |
+| GPAudio | GPAudio | 0x0 | 4 | `vtable` | confirmed | exact use |
+| GPAudio | GPAudio | 0x4 | 1 | `flag_004` | confirmed | exact use |
+| GPAudio | GPAudio | 0x6 | 2 | `value_006` | confirmed | exact use |
+| GPAudio | GPAudio | 0x8 | 1 | `flag_008` | confirmed | exact use |
+| GPAudio | GPAudio | 0xc | 4 | `field_00c` | confirmed | exact use |
+| GPAudio | GPAudio | 0x1fc | 2 | `value_1fc` | confirmed | exact use |
+| GPAudio | GPAudio | 0x1fe | 1 | `flag_1fe` | confirmed | exact use |
+| GPAudio | GPAudio | 0x1ff | 1 | `flag_1ff` | confirmed | exact use |
+| GPAudio | GPAudio | 0x200 | 1 | `flag_200` | confirmed | exact use |
+| GPAudio | GPAudio | 0x204 | 4 | `table_204` | confirmed | exact use |
+| GPAudio | GPAudio | 0x208 | 4 | `child_208` | confirmed | exact use |
+| GPAudio | GPAudio | 0x20c | 24 | `children_20c` | partial | - |
+| GPAudio | GPAudio | 0x224 | 4 | `field_224` | confirmed | exact use |
+| GPAudio | GPAudio | 0x228 | 4 | `field_228` | confirmed | exact use |
+| GPAudio | GPAudio | 0x22c | 4 | `field_22c` | confirmed | exact use |
+| GPAudio | GPAudio | 0x230 | 4 | `field_230` | confirmed | exact use |
+| GPAudio | GPAudio | 0x234 | 4 | `sound_234` | confirmed | exact use |
+| GPAudio | GPAudio | 0x238 | 4 | `object_238` | confirmed | exact use |
+| GPAudio | GPAudio | 0x23c | 4 | `field_23c` | confirmed | exact use |
+| GPAudio | GPAudio | 0x240 | 4 | `field_240` | confirmed | exact use |
+| GPAudio | GPAudio | 0x248 | 4 | `field_248` | confirmed | exact use |
+| GPAudio | GPAudio | 0x24c | 4 | `object_24c` | confirmed | exact use |
+| GPAudio | GPAudio | 0x250 | 4 | `field_250` | confirmed | exact use |
+| GPAudio | GPAudio | 0x254 | 4 | `field_254` | confirmed | exact use |
+| GPAudio | GPAudio | 0x258 | 4 | `field_258` | confirmed | exact use |
+| GPAudio | GPAudio | 0x260 | 4 | `arg_260` | confirmed | exact use |
+| GPAudio | GPAudio | 0x264 | 2 | `value_264` | confirmed | exact use |
+| GPAudio | GPAudio | 0x266 | 1 | `flag_266` | confirmed | exact use |
+| GPAudio | GPAudio | 0x267 | 1 | `flag_267` | confirmed | exact use |
+| GPAudio | GPAudio | 0x268 | 1 | `flag_268` | confirmed | exact use |
+| GPAudio | GPAudio | 0x269 | 1 | `flag_269` | confirmed | exact use |
+| GPAudio | GPAudio | 0x26a | 1 | `flag_26a` | confirmed | exact use |
+| GPAudio | GPAudio | 0x26b | 1 | `flag_26b` | confirmed | exact use |
+| GPAudio | GPAudio | 0x26c | 1 | `count_26c` | confirmed | exact use |
+| RenderTextureManager | RenderTextureManager | 0x0 | 4 | `vtable` | confirmed | exact use |
+| RenderTextureManager | RenderTextureManager | 0x4 | 4 | `manager_004` | confirmed | exact use |
+| RenderTextureManager | RenderTextureManager | 0x8 | 4 | `count_008` | confirmed | exact use |
+| RenderTextureManager | RenderTextureManager | 0xc | 4 | `records_00c` | confirmed | exact use |
+| RenderTextureManager | RenderTextureManager | 0x10 | 4 | `cap_010` | confirmed | exact use |
+| RenderTextureManager | RenderTextureManager | 0x14 | 4 | `block_014` | confirmed | exact use |
+| RenderTextureManager | RenderTextureManager | 0x18 | 4 | `field_018` | confirmed | exact use |
+| RenderTextureManager | RenderTextureManager | 0x1c | 4 | `field_01c` | confirmed | exact use |
+| RenderTextureManager | RenderTextureManager | 0x40 | 4 | `field_040` | confirmed | exact use |
+| RenderTextureManager | RenderTextureManager | 0x104 | 1 | `flag_104` | confirmed | exact use |
+| RenderTextureManager | RenderTextureManager | 0x108 | 4 | `tilesX_108` | confirmed | exact use |
+| RenderTextureManager | RenderTextureManager | 0x10c | 4 | `tilesY_10c` | confirmed | exact use |
+| RenderTextureManager | RenderTextureManager | 0x110 | 4 | `cells_110` | confirmed | exact use |
+| SampleBank | SampleBank | 0x0 | 4 | `vtable` | confirmed | exact use |
+| SampleBank | SampleBank | 0x4 | 2 | `count_004` | confirmed | exact use |
+| SampleBank | SampleBank | 0x8 | 4 | `index_008` | confirmed | exact use |
+| SampleBank | SampleBank | 0xc | 4 | `aux_00c` | confirmed | exact use |
+| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x0 | 4 | `vtable` | confirmed | exact use |
+| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x4 | 4 | `unk_004` | provisional | - |
+| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x8 | 4 | `unk_008` | provisional | - |
+| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0xc | 4 | `link_00c` | confirmed | exact use |
+| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x10 | 4 | `object_010` | provisional | - |
+| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x14 | 4 | `table_014` | confirmed | exact use |
+| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x18 | 4 | `entries_018` | confirmed | exact use |
+| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x2c | 4 | `channelFlags` | provisional | - |
+| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x36 | 2 | `channelCount` | confirmed | exact use |
+| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x3b | 1 | `flag_03b` | confirmed | exact use |
+| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x3c | 1 | `busy` | confirmed | exact use |
+| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x3d | 1 | `flag_03d` | confirmed | exact use |
+| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x40 | 4 | `state_040` | confirmed | exact use |
+| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x44 | 4 | `unk_044` | confirmed | exact use |
+| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x48 | 4 | `unk_048` | confirmed | exact use |
+| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x4c | 4 | `mode_04c` | confirmed | exact use |
+| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x50 | 4 | `table_050` | partial | - |
+| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x58 | 4 | `table_058` | confirmed | exact use |
+| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x5c | 4 | `table_05c` | confirmed | exact use |
+| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x71 | 1 | `active_071` | confirmed | exact use |
+| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x72 | 2 | `next_072` | confirmed | exact use |
+| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0xf4 | 4 | `unk_0f4` | confirmed | exact use |
+| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x130 | 48 | `block_130` | confirmed | exact use |
+| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x190 | 20 | `byteTable` | partial | - |
+| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x1a4 | 4 | `unk_1a4` | confirmed | exact use |
+| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x1cc | 4 | `object_1cc` | confirmed | exact use |
+| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x1d0 | 4 | `listener` | confirmed | exact use |
+| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x25c | 4 | `buffers` | confirmed | exact use |
+| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x260 | 4 | `buffers3d` | confirmed | exact use |
+| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x264 | 4 | `unk_264` | confirmed | exact use |
+| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x274 | 1 | `flag_274` | confirmed | exact use |
+| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x278 | 4 | `unk_278` | provisional | - |
+| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x284 | 4 | `eaxListener` | confirmed | exact use |
+| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x288 | 1 | `unk_288` | declared | - |
+| CAAudioDriverDX8EAX | CAAudioDriverDX8EAX | 0x289 | 1 | `flag_289` | confirmed | exact use |
 | Class_005f04b8 | Class_005f04b8 | 0x0 | 4 | `vtable` | provisional | - |
 | Class_005f04b8 | Class_005f04b8 | 0x4 | 4 | `handles_004` | confirmed | exact use |
 | Class_005f04b8 | Class_005f04b8 | 0x8 | 4 | `device_008` | confirmed | exact use |
@@ -1104,8 +1179,8 @@ Written by `tools/adopt_types.py`. Each header was copied from `include/gp4/type
 | Class_005f04b8 | Class_005f04b8 | 0x18 | 4 | `field_018` | provisional | - |
 | Class_005f04b8 | Class_005f04b8 | 0x1c | 24 | `viewport_01c` | confirmed | exact use |
 | Class_005f04b8 | Class_005f04b8 | 0x34 | 1024 | `stateCurrent_034` | confirmed | exact use |
-| Class_005f04b8 | Class_005f04b8 | 0x434 | 256 | `stateFlags_434` | confirmed | not seen by the linear this-scan |
-| Class_005f04b8 | Class_005f04b8 | 0x534 | 32 | `lightEnabled_534` | confirmed | not seen by the linear this-scan |
+| Class_005f04b8 | Class_005f04b8 | 0x434 | 256 | `stateFlags_434` | confirmed | exact use |
+| Class_005f04b8 | Class_005f04b8 | 0x534 | 32 | `lightEnabled_534` | provisional | - |
 | Class_005f04b8 | Class_005f04b8 | 0x554 | 4 | `field_554` | provisional | - |
 | Class_005f04b8 | Class_005f04b8 | 0x559 | 1 | `stageCount_559` | provisional | - |
 | Class_005f04b8 | Class_005f04b8 | 0x55c | 4 | `field_55c` | confirmed | exact use |
@@ -1113,7 +1188,7 @@ Written by `tools/adopt_types.py`. Each header was copied from `include/gp4/type
 | Class_005f04b8 | Class_005f04b8 | 0x564 | 4 | `field_564` | confirmed | exact use |
 | Class_005f04b8 | Class_005f04b8 | 0x568 | 4 | `field_568` | confirmed | exact use |
 | Class_005f04b8 | Class_005f04b8 | 0x570 | 4 | `field_570` | provisional | - |
-| Class_005f04b8 | Class_005f04b8 | 0x574 | 256 | `stateSlot_574` | confirmed | not seen by the linear this-scan |
+| Class_005f04b8 | Class_005f04b8 | 0x574 | 256 | `stateSlot_574` | confirmed | exact use |
 | Class_005f04b8 | Class_005f04b8 | 0x674 | 2048 | `statePending_674` | confirmed | exact use |
 | Class_005f04b8 | Class_005f04b8 | 0xe74 | 1 | `statePendingCount_e74` | confirmed | exact use |
 | Class_005f04b8 | Class_005f04b8 | 0xe78 | 1024 | `tssCurrent_e78` | confirmed | not seen by the linear this-scan |
@@ -1130,8 +1205,8 @@ Written by `tools/adopt_types.py`. Each header was copied from `include/gp4/type
 | Class_005f04b8 | Class_005f04b8 | 0x1fc0 | 16 | `field_1fc0` | provisional | - |
 | Class_005f04b8 | Class_005f04b8 | 0x1fd0 | 4 | `field_1fd0` | provisional | - |
 | Class_005f04b8 | Class_005f04b8 | 0x1fd4 | 4 | `field_1fd4` | provisional | - |
-| Class_005f04b8 | Class_005f04b8 | 0x20d8 | 1 | `lightCached_20d8` | confirmed | not seen by the linear this-scan |
-| Class_005f04b8 | Class_005f04b8 | 0x20e0 | 960 | `light0_20e0` | confirmed | exact use |
+| Class_005f04b8 | Class_005f04b8 | 0x20d8 | 1 | `lightCached_20d8` | provisional | - |
+| Class_005f04b8 | Class_005f04b8 | 0x20e0 | 960 | `light0_20e0` | provisional | - |
 | Class_005f04b8 | Class_005f04b8 | 0x24a0 | 4 | `field_24a0` | provisional | - |
 | Class_005f04b8 | Class_005f04b8 | 0x24a4 | 1 | `flag_24a4` | provisional | - |
 | Class_005f04b8 | Class_005f04b8 | 0x24a8 | 4 | `field_24a8` | provisional | - |
@@ -1146,6 +1221,11 @@ Written by `tools/adopt_types.py`. Each header was copied from `include/gp4/type
 | Class_005f04b8 | Class_005f04b8 | 0x2ac4 | 1 | `flag_2ac4` | provisional | - |
 | Class_005f04b8 | Class_005f04b8 | 0x2ac5 | 1 | `flag_2ac5` | provisional | - |
 | Class_005f04b8 | Class_005f04b8 | 0x2ac8 | 4 | `node_2ac8` | provisional | - |
+| Class_005f04b8_members | PendingRenderState_005f04b8 | 0x0 | 4 | `value` | provisional | - |
+| Class_005f04b8_members | PendingRenderState_005f04b8 | 0x4 | 1 | `state` | provisional | - |
+| Class_005f04b8_members | PendingStageState_005f04b8 | 0x0 | 4 | `value` | provisional | - |
+| Class_005f04b8_members | PendingStageState_005f04b8 | 0x4 | 1 | `stage` | provisional | - |
+| Class_005f04b8_members | PendingStageState_005f04b8 | 0x5 | 1 | `type` | provisional | - |
 | Class_005f0504 | Class_005f0504 | 0x0 | 4 | `vtable` | confirmed | exact use |
 | Class_005f0504 | Class_005f0504 | 0x4 | 4 | `owner_004` | provisional | - |
 | Class_005f0504 | Class_005f0504 | 0x8 | 4 | `field_008` | provisional | - |
@@ -1185,3 +1265,123 @@ Written by `tools/adopt_types.py`. Each header was copied from `include/gp4/type
 | Class_005f0504 | Class_005f0504 | 0xba0 | 4 | `cap_ba0` | provisional | - |
 | Class_005f0504 | Class_005f0504 | 0xba8 | 4 | `slots_ba8` | provisional | - |
 | Class_005f0504 | Class_005f0504 | 0xbac | 4 | `last_bac` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0x0 | 4 | `vtable` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0x18 | 4 | `mode` | confirmed | exact use |
+| Class_005f0548 | Class_005f0548 | 0x1c | 4 | `field_01c` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0xa0 | 1 | `field_0a0` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0x1a4 | 4 | `field_1a4` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0x1a8 | 4 | `field_1a8` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0x1ac | 4 | `owner` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0x1b0 | 4 | `group_1b0` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0x1b4 | 4 | `object_1b4` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0x1b8 | 28 | `blocks_1b8` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0x1d4 | 4 | `flag_1d4` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0x1d8 | 4 | `object_1d8` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0x1dc | 4 | `flag_1dc` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0x1e0 | 4 | `object_1e0` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0x1e4 | 4 | `block_1e4` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0x1e8 | 4 | `unk_1e8` | confirmed | exact use |
+| Class_005f0548 | Class_005f0548 | 0x1ec | 4 | `field_1ec` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0x1f0 | 4 | `records` | confirmed | exact use |
+| Class_005f0548 | Class_005f0548 | 0x1f4 | 4 | `field_1f4` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0x1f8 | 1 | `field_1f8` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0x1fc | 4 | `field_1fc` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0x200 | 4 | `count_200` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0x204 | 4 | `list_204` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0x208 | 4 | `count_208` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0x20c | 4 | `list_20c` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0x210 | 4 | `chain_210` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0x214 | 4 | `chain_214` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0x218 | 1 | `flag_218` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0x21c | 4 | `loader_21c` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0x220 | 4 | `field_220` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0x224 | 4 | `scale_224` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0x228 | 4 | `field_228` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0x22c | 16 | `values_22c` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0x23c | 1 | `flag_23c` | confirmed | exact use |
+| Class_005f0548 | Class_005f0548 | 0x254 | 4 | `field_254` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0x258 | 4 | `field_258` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0x280 | 4 | `scale_280` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0x284 | 4 | `field_284` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0x28c | 4 | `field_28c` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0x290 | 4 | `field_290` | provisional | - |
+| Class_005f0548 | Class_005f0548 | 0x294 | 1 | `flag_294` | provisional | - |
+| Class_005f0b44 | Class_005f0b44 | 0x0 | 4 | `vtable` | confirmed | exact use |
+| Class_005f0b44 | Class_005f0b44 | 0x4 | 4 | `owner_004` | provisional | - |
+| Class_005f0b44 | Class_005f0b44 | 0x8 | 4 | `arg_008` | provisional | - |
+| Class_005f0b44 | Class_005f0b44 | 0xc | 1 | `mode_00c` | provisional | - |
+| Class_005f0b44 | Class_005f0b44 | 0x10 | 4 | `count_010` | confirmed | exact use |
+| Class_005f0b44 | Class_005f0b44 | 0x14 | 4 | `cursor_014` | provisional | - |
+| Class_005f0b44 | Class_005f0b44 | 0x18 | 4 | `items64_018` | confirmed | exact use |
+| Class_005f0b44 | Class_005f0b44 | 0x1c | 4 | `items4_01c` | confirmed | exact use |
+| Class_005f0b44 | Class_005f0b44 | 0x20 | 4 | `flags8_020` | confirmed | exact use |
+| Class_005f0b44 | Class_005f0b44 | 0x24 | 4 | `items12_024` | confirmed | exact use |
+| Class_005f0b44 | Class_005f0b44 | 0x28 | 4 | `emit_028` | provisional | - |
+| Class_005f0e54 | Class_005f0e54 | 0x68 | 4 | `owner_068` | confirmed | exact use |
+| Class_005f0e54 | Class_005f0e54 | 0x6c | 4 | `inner_06c` | confirmed | not seen by the linear this-scan |
+| Class_005f0e54 | Class_005f0e54 | 0x70 | 4 | `block_070` | confirmed | not seen by the linear this-scan |
+| Class_005f0e54 | Class_005f0e54 | 0x74 | 4 | `held_074` | confirmed | not seen by the linear this-scan |
+| Class_005f0e54 | Class_005f0e54 | 0x78 | 852 | `member_078` | confirmed | exact use |
+| Class_005f0e54 | Class_005f0e54 | 0x3cc | 1 | `flag_3cc` | confirmed | exact use |
+| Class_005f0e54 | Class_005f0e54 | 0x3cd | 1 | `flag_3cd` | confirmed | not seen by the linear this-scan |
+| Class_005f0f38 | Class_005f0f38 | 0x0 | 4 | `vtable` | confirmed | exact use |
+| Class_005f0f38 | Class_005f0f38 | 0x4 | 2 | `id` | provisional | - |
+| Class_005f0f38 | Class_005f0f38 | 0x8 | 4 | `value` | provisional | - |
+| Class_005f0f38 | Class_005f0f38 | 0xc | 4 | `vtable_00c` | confirmed | exact use |
+| Class_005f0f38 | Class_005f0f38 | 0x10 | 1 | `flag_010` | provisional | - |
+| Class_005f0f38 | Class_005f0f38 | 0x14 | 4 | `field_014` | provisional | - |
+| Class_005f0f38 | Class_005f0f38 | 0x18 | 4 | `field_018` | provisional | - |
+| Class_005f0f38 | Class_005f0f38 | 0x1c | 4 | `field_01c` | provisional | - |
+| Class_005f0f38 | Class_005f0f38 | 0x20 | 4 | `field_020` | provisional | - |
+| Class_005f0f38 | Class_005f0f38 | 0x24 | 4 | `field_024` | provisional | - |
+| Class_005f0f38 | Class_005f0f38 | 0x28 | 4 | `field_028` | provisional | - |
+| Class_005f0f38 | Class_005f0f38 | 0x2c | 4 | `field_02c` | provisional | - |
+| Class_005f0f38 | Class_005f0f38 | 0x30 | 4 | `field_030` | provisional | - |
+| Class_005f0f38 | Class_005f0f38 | 0x34 | 4 | `field_034` | provisional | - |
+| Class_005f0f38 | Class_005f0f38 | 0x38 | 4 | `scale_038` | provisional | - |
+| Class_005f0f38 | Class_005f0f38 | 0x3c | 4 | `limit_03c` | provisional | - |
+| Class_005f0f38 | Class_005f0f38 | 0x40 | 2 | `field_040` | provisional | - |
+| Class_005f0f38 | Class_005f0f38 | 0x42 | 1 | `field_042` | provisional | - |
+| Class_005f0f38 | Class_005f0f38 | 0x44 | 12 | `words_044` | provisional | - |
+| Class_005f0f38 | Class_005f0f38 | 0x50 | 1 | `field_050` | provisional | - |
+| Class_005f0f38 | Class_005f0f38 | 0x54 | 4 | `table_054` | provisional | - |
+| Class_005f0f38 | Class_005f0f38 | 0x58 | 4 | `link_058` | confirmed | exact use |
+| Class_005f0f38 | Class_005f0f38 | 0x5c | 4 | `voices_05c` | provisional | - |
+| Class_005f0f38 | Class_005f0f38 | 0x60 | 4 | `array_060` | provisional | - |
+| Class_005f0f38 | Class_005f0f38 | 0x64 | 1 | `count_064` | provisional | - |
+| Class_005f0f38 | Class_005f0f38 | 0x65 | 1 | `field_065` | provisional | - |
+| Class_005f0f38 | Class_005f0f38 | 0x66 | 1 | `field_066` | provisional | - |
+| Class_005f0f38_members | Member_004d3940 | 0x0 | 4 | `vtable` | provisional | - |
+| Class_005f0f38_members | Member_004d3940 | 0x8 | 84 | `values_008` | provisional | - |
+| Class_005f0f38_members | Member_004d3940 | 0x5c | 42 | `words_05c` | provisional | - |
+| Class_005f0f38_members | Member_004d3940 | 0x86 | 42 | `words_086` | provisional | - |
+| Class_005f0f38_members | Member_004d3940 | 0xb0 | 672 | `records_0b0` | provisional | - |
+| CReflectedScene | CReflectedScene | 0x0 | 4 | `vtable` | confirmed | exact use |
+| CReflectedScene | CReflectedScene | 0x4 | 4 | `owner_004` | confirmed | exact use |
+| CReflectedScene | CReflectedScene | 0x8 | 1 | `flag_008` | provisional | - |
+| CReflectedScene | CReflectedScene | 0xc | 4 | `tex_00c` | confirmed | exact use |
+| CReflectedScene | CReflectedScene | 0x10 | 4 | `iface_010` | confirmed | exact use |
+| CReflectedScene | CReflectedScene | 0x14 | 4 | `iface_014` | confirmed | exact use |
+| CReflectedScene | CReflectedScene | 0x18 | 24 | `view_018` | provisional | - |
+| CReflectedScene | CReflectedScene | 0x30 | 4 | `tex_030` | confirmed | exact use |
+| CReflectedScene | CReflectedScene | 0x34 | 4 | `iface_034` | confirmed | exact use |
+| CReflectedScene | CReflectedScene | 0x38 | 4 | `iface_038` | confirmed | exact use |
+| CReflectedScene | CReflectedScene | 0x3c | 24 | `view_03c` | provisional | - |
+| CReflectedScene | CReflectedScene | 0x54 | 1 | `flag_054` | provisional | - |
+| CReflectedScene | CReflectedScene | 0x58 | 4 | `node_058` | confirmed | exact use |
+| CReflectedScene | CReflectedScene | 0x5c | 4 | `field_05c` | provisional | - |
+| CReflectedScene | CReflectedScene | 0x60 | 4 | `field_060` | provisional | - |
+| CReflectedScene | CReflectedScene | 0x64 | 4 | `mode_064` | provisional | - |
+| CReflectedScene | CReflectedScene | 0x68 | 4 | `flags_068` | provisional | - |
+| CReflectedScene | CReflectedScene | 0x6c | 4 | `field_06c` | provisional | - |
+| CReflectedScene | CReflectedScene | 0x70 | 64 | `buf_070` | provisional | - |
+| CReflectedScene | CReflectedScene | 0xb0 | 64 | `buf_0b0` | provisional | - |
+| CReflectedScene | CReflectedScene | 0xf0 | 4 | `node_0f0` | confirmed | exact use |
+| CReflectedScene | CReflectedScene | 0xf4 | 4 | `count_0f4` | provisional | - |
+| CReflectedScene | CReflectedScene | 0xf8 | 4 | `count_0f8` | provisional | - |
+| CReflectedScene | CReflectedScene | 0xfc | 1 | `dirty_0fc` | provisional | - |
+| CReflectedScene | CReflectedScene | 0x100 | 4 | `block_100` | confirmed | exact use |
+| CReflectedScene | CReflectedScene | 0x104 | 24 | `cache_104` | provisional | - |
+| CReflectedScene | CReflectedScene | 0x11c | 4 | `field_11c` | provisional | - |
+| CReflectedScene | CReflectedScene | 0x120 | 24 | `block_120` | confirmed | exact use |
+| CReflectedScene | CReflectedScene | 0x138 | 4 | `field_138` | provisional | - |
