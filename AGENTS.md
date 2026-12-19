@@ -50,16 +50,23 @@ in-game hook), then the rest.
   Fenced by `tools/hooks/guard.py` to `build/scratch/`.
 - **Twin script** (`tools/twin_retry.py`, run by the lead): tries an accepted twin's
   source, addresses rewritten, before any model is spent on a function.
-- **Model tiers** (fork, `docs/WORKLOAD.md`): twin script, then sonnet, opus (no Haiku: both trials, `docs/WORKLOAD.md`);
-  a function moves up one tier only after failing its cap. The lead runs on opus and
-  reads only JSON summaries and sweeps. Checkpoints go to `checkpoint/*` branches and
-  reach `main` through pull requests.
-- **Three sessions** (`docs/WORKLOAD.md` section 8; lanes of 2026-12-18 in `docs/SPEED-PLAN-2026-12-18.md`):
-  the desktop Claude lead (ledger authority, waves up to 256 bytes), the desktop Devin session
-  (`docs/DEVIN-TASKS.md`: engineering by pull request from its own worktree, and every function over 256 bytes
-  as a second worker pool on the same ledger, free SWE model first), the laptop (`docs/LAPTOP-TASKS.md`:
-  proposals by pull request, no ledger; model work on Devin CLI). The Claude limit goes to the lead and the
-  small bands; Devin's SWE models are free on its plan.
+- **Model tiers** (`docs/WORKLOAD.md` section 2, from 2026-12-19):
+  1. twin script;
+  2. Devin SWE, then SWE Max: free, run headless by `tools/laneb_driver.py`;
+  3. Claude Opus for the deferrals the lead picks;
+  4. defer.
+
+  No Haiku (both trials, `docs/WORKLOAD.md`). Sonnet waves only if the driver cannot run. A function moves up
+  one tier only after failing its cap. The lead runs on Opus and reads only JSON summaries, the driver's
+  report and sweeps. Checkpoints go to `checkpoint/*` branches and reach `main` through pull requests.
+- **Sessions** (`docs/WORKLOAD.md` section 8; `docs/PLAN-2026-12-19-devin-first.md`):
+  - lane B: `tools/laneb_driver.py` runs Devin SWE workers headless on every function;
+  - Devin lanes A1 and A2: engineering by pull request from their own worktrees (`docs/DEVIN-TASKS.md`);
+  - Devin lane C: specs and layouts by pull request;
+  - the Claude lead: ledger authority, checkpoints, rulings, Opus retries;
+  - the laptop on Devin CLI: proposals by pull request, no ledger (`docs/LAPTOP-TASKS.md`).
+
+  Devin's SWE models use no plan usage; Fusion and frontier models do, so no Devin lane uses them.
 
 ## The loop
 

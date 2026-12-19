@@ -54,41 +54,51 @@ tier only after failing its cap; the context packet carries the earlier
 attempts, so the next tier starts from the last failure. Pick the model with the
 Agent tool's `model` parameter (it overrides the agent definition's default).
 
+**From 2026-12-19 you launch no worker waves** (`docs/PLAN-2026-12-19-devin-first.md`, `docs/WORKLOAD.md`
+section 8). SWE uses no plan usage (owner, meter) and the 49-256 pilot accepted 16 of 17. So every function, every
+size, goes to Devin lane B, which `tools/laneb_driver.py` runs headless: free SWE first, then one free SWE Max
+pass. The driver's workers show in the sweep as `dv...`. The Claude limit pays for the lead's work and one tier:
+
 | Band | FILTERS | Agent / model | N | COUNT | CAP |
 |---|---|---|---|---|---|
-| head  | `--max-size 48` (library/compiler shapes are deferred at once) | gp4-worker / sonnet | 12 | 3 | 5 |
-| small | `--min-size 49 --max-size 256` | gp4-worker / sonnet | 6 | 3 or 1 | 8 |
-| over 256 | `--min-size 257` (mid and big) | the Devin session's pool (`docs/DEVIN-TASKS.md` lane B, free SWE first); not launched from here | - | - | - |
-| layout | deferrals that need inputs (`prompts/layout.md`) | the Devin session (lane A); gp4-layout / opus here only when the blocker stops the running wave | 1 | - | - |
-| retry | `--addr <ADDR>` after you removed a blocker | sonnet/opus | 1 | 1 | 8 |
+| retry | `--addr <ADDR>`: a function the driver's free ladder deferred (`build/laneb/report.md`, "Deferred after the free ladder") that you judge a model failure, not a blocker | gp4-worker / opus | 1 | 1 | 10 |
+| unblocked | `--addr <ADDR>` after you removed a blocker (waiver, layout, model merged) | gp4-worker / opus, or leave it to the driver after `requeue` | 1 | 1 | 8 |
+| layout | deferrals that need inputs (`prompts/layout.md`) | Devin lane C or A2 by pull request; gp4-layout / opus here only when one blocker holds many functions | 1 | - | - |
 
-Three sessions (owner, 2026-12-17; lanes moved 2026-12-18, `docs/SPEED-PLAN-2026-12-18.md`,
-`docs/WORKLOAD.md` section 8): the Claude limit is the scarce budget, and Devin's SWE workers are free, so this
-session spends Claude on waves up to 256 bytes (its cheapest band: 76.5K priced per accept in wave i, against
-171.7K at 257-512), sweeps, rulings and checkpoints. Every claim you launch carries `--max-size 256` (the Devin
-pool claims `--min-size 257`; its workers show in the sweep as `dv...`). Functions of 257-512 bytes a wave
-already holds finish where they are. Keep at most 6 of your workers in flight while Devin's 4 run, and fewer
-while free memory is under 3 GB or INCONCLUSIVE verdicts appear (`docs/DEVIN-TASKS.md`, machine budget). Do not
-launch sub-agents for code fixes, stubs, models or layouts: write the need on the session note's "Next
-checkpoint" list, which the Devin session works through and returns as a pull request. Addresses of 256 bytes or
-less that you want Devin to take go under "For Devin" in the note; at the next checkpoint write 30 functions of
-49-256 bytes there as the Devin pilot (at 70% accepted or better those bands move to Devin, and your workers
-become an escalation tier). Devin deferrals that reach "For the lead" after its free and frontier passes may
-get one Opus retry from you (`--addr`, CAP 10). Before an in-game step create `state/INGAME`; remove it after.
+Run retries in batches of at most 6 at once; the driver's budget sees their memory use. Wave j's Opus retries
+accepted 10 of 12 at 169.7K priced each, which makes them the best use of the Claude limit after the
+checkpoint itself.
 
-Big lane (review N1, owner decision 2026-12-11): run by the Devin pool since 2026-12-17, on the free SWE
-model first since 2026-12-18 (17 of 23 accepted on its first run, against 436K priced per Opus accept here).
-`gp4-worker-big` (Opus) is launched from this session only for a Devin deferral you choose to retry. One claim
-per worker: the agent's `maxTurns` is the per-claim cap; a worker that hits it ends without a summary, and
-the lead defers its claim (`work defer <addr> "big lane: turn cap reached" --needs ...`) at the sweep.
+What you do instead of waves:
+
+- **Daily checkpoint** (section 5), in the evening before the nightly.
+- **The driver's report.** Read `build/laneb/report.md`; refresh it with
+  `python tools/laneb_driver.py --report`. Apply the names through `name_batch`, fold idioms into
+  `prompts/modules/`, and turn needs into "Next checkpoint" items marked A1, A2 or C.
+- **Re-verify batches** for lane C's spec pull requests (the phase 6 route: `work try --accept` as lead, at most
+  4 at once, failures listed, not requeued). A gate mismatch under a stronger spec is a real break: requeue it.
+- **Rulings, waivers, audits**, and the readability and naming pass (definition of done, item 2).
+
+Do not launch sub-agents for code fixes, stubs, models or layouts: write the need on the session note's "Next
+checkpoint" list, which the Devin lanes return as pull requests. Pull requests that change `gp4re/`, `config/`
+or the runtime merge every second day, together (each makes the next nightly a full regress that stops lane B),
+until D14 lands. Before an in-game step or a checkpoint merge, create `state/INGAME`. The driver then launches
+nothing, and its running workers finish. Wait until no `dv` claim is open, and remove `state/INGAME` after.
+If the driver cannot run (fence check failed, `devin` down), the 2026-12-18 bands return: Sonnet waves
+`--max-size 256` (head N 12, COUNT 3, CAP 5; small N 6, COUNT 3, CAP 8), with one Opus retry each.
+
+Big lane (review N1, owner decision 2026-12-11): the driver's bands 1 and 4. `gp4-worker-big` (Opus) runs from
+this session only as a retry you choose. One claim per worker: the agent's `maxTurns` is the per-claim cap; a
+worker that hits it ends without a summary, and you defer its claim
+(`work defer <addr> "big lane: turn cap reached" --needs ...`) at the sweep.
 
 Haiku is not used. Both trials of 48-byte-or-less functions favoured Sonnet: laptop
 (`docs/laptop/SESSION-2026-12-07.md`) Haiku 11.2K tokens per accept at 60% against Sonnet
 5.4K at 100%; desktop (`docs/SESSION-2026-12-07-desktop.md`, section 5) Haiku ~16.8K per accept
 at 50% against Sonnet ~15.2K at 71%. The owner ruled Haiku out (`docs/OPTIMISATION-PLAN.md`).
 
-Escalation: a function up to 256 bytes that fails its cap on sonnet goes to one opus retry
-worker, and one that fails there is deferred for the layout authors or for you.
+Escalation: a function the driver's free ladder (SWE, then SWE Max) deferred gets at most one Opus retry from
+you, and one that fails there is deferred for the Devin lanes or for you.
 
 Frozen rules (N3): `python tools/wave_freeze.py start <wave>` before the first launch (also
 regenerates `gp4-worker-big.md`); `check <wave>` at each checkpoint must print "unchanged". A rule
@@ -111,7 +121,7 @@ read only JSON summaries and `work sweep`, never worker transcripts; change
 `.claude/agents/gp4-worker.md` and `prompts/modules/` only at checkpoints, so a wave shares
 one prompt prefix.
 
-## 4. Swarm
+## 4. Swarm (retries; the driver runs lane B)
 
 - Launch workers with the Agent tool: `subagent_type: gp4-worker`, `model` per
   band, `run_in_background: true`, all of a wave's first workers in ONE message.
@@ -119,17 +129,21 @@ one prompt prefix.
   `Follow your gp4-worker protocol. ID=<id> FILTERS=<filters> N=<n> COUNT=<count> CAP=<cap>`
   (the protocol core is the agent definition; `work show` adds the modules each function needs)
 - IDs are never reused: wave letter + number (`a01`, `a02`, ... next wave `b01`).
-- Keep 8-16 workers running; when one finishes, read its JSON line and refill
-  the slot at once from the band that still has work.
+- Retry batches only (section 3): at most 6 at once. Lane B's pool is the driver's, not yours.
 - Workers run in this checkout, not worktrees: claims keep them apart, each
   writes only `build/scratch/`, and `work accept` integrates into `src/`.
 
-## 5. Checkpoint (every ~40 finished workers, or when a band drains)
+## 5. Checkpoint (daily, in the evening before the nightly)
 
-0. With no worker of yours running: merge `origin/main` into the session branch (Devin's pull requests,
-   then the laptop's), read "For the lead" in the newest `docs/devin/SESSION-*.md`, and act on it in step 2.
-   A merge changes the gates under a running try, so pause Devin's pool for it: create `state/INGAME` (the
-   same pause file as for in-game steps), wait until no `dv` try is running, merge, remove the file.
+0. With no worker of yours running: create `state/INGAME`, so the driver launches nothing, and wait until no
+   `dv` claim is open. Then:
+   - commit the driver's accepts (untracked `src/` files);
+   - merge `origin/main` into the session branch: Devin's pull requests (lanes A1, A2, C), then the laptop's.
+     `gp4re/`, `config/` and runtime pull requests only every second day;
+   - remove `state/INGAME`.
+
+   Read `python tools/laneb_driver.py --report` and "For the lead" in the newest `docs/devin/SESSION-*.md`, and
+   act on them in step 2.
 1. `python -m gp4re work sweep --hours 6`: accepts/defers per agent, deferral
    reasons, aggregated `needs`.
 2. Act on the needs, most-requested first:
@@ -152,12 +166,14 @@ one prompt prefix.
    `python -m gp4re regress` runs nightly.
 6. `python -m gp4re export`, then `python tools/readme_status.py` (README status from the ledger); if `GP4RE_AUTOCOMMIT=1`:
    `git add src include specs progress prompts && git commit -m "checkpoint: <goal> <n> accepted"`.
-7. Record tokens per accepted function for each band, the lead on its own line:
-   `python tools/token_report.py --since <wave start> --wave "<wave>" --append docs/SESSION-<date>.md`
-   (reads the transcripts, no model tokens). Names: `python tools/name_batch.py collect --since
-   <wave start> --out docs/naming/<wave>.tsv`, mark `approve` y/n, `python tools/name_batch.py apply ...`.
-   Then `python tools/state.py`. Move a band down a model tier when the cheaper
-   model costs less per accept, and back up when it does not.
+7. Record the measures:
+   - Lane B: the D11 table from `python tools/laneb_driver.py --report` into the session note.
+   - Claude (the lead and any Opus retries):
+     `python tools/token_report.py --since <checkpoint start> --wave "<id>" --append docs/SESSION-<date>.md`.
+
+   Names: the report's "Proposed names" block is `name_batch` input
+   (`docs/naming/laneb-<date>.tsv`); mark `approve` y/n, then run `python tools/name_batch.py apply ...`.
+   Then run `python tools/state.py`.
 8. Push the checkpoint to its own branch and open a pull request into `main`;
    never push to `main` and never force-push:
    `git switch -c checkpoint/<goal>-<nn> && git push -u origin checkpoint/<goal>-<nn>`.

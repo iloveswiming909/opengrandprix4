@@ -8,8 +8,9 @@ Then `AGENTS.md`; the lead also `prompts/lead.md`. Dated history, landed PRs and
 
 | Machine | Role | Toolchain | Limits |
 |---|---|---|---|
-| Windows PC: Ryzen 5 2600, 16 GB, Windows 11 | main; holds the single ledger, runs every build, try, regress, wave and in-game step | MSVC 19.44 (reference); tools with `.venv\Scripts\python.exe` | regress `--jobs 4` |
-| Same PC, Devin session | engineering by pull request from the worktree `../ogp4-devin`; every function over 256 bytes as a second worker pool, free SWE model first (`docs/DEVIN-TASKS.md`) | the main checkout's toolchain for workers | 4 workers beside a Claude wave, 6 when Claude is idle, fewer under 3 GB free or on INCONCLUSIVE verdicts; none in-game or while the nightly runs |
+| Windows PC: Ryzen 5 2600, 16 GB, Windows 11 | main; holds the single ledger, runs every build, try, regress, lane B worker and in-game step | MSVC 19.44 (reference); tools with `.venv\Scripts\python.exe` | regress `--jobs 4` |
+| Same PC, Devin lane B: `tools/laneb_driver.py` | every function, every size: headless `devin -p` workers on free SWE, then SWE Max (`docs/DEVIN-TASKS.md`) | the main checkout's toolchain | 6 workers, 2-8 by free memory and emu timeouts; none in-game, at a checkpoint merge, or while the nightly runs |
+| Same PC, Devin lanes A1, A2, C | engineering and specs by pull request from worktrees `../ogp4-devin`, `../ogp4-devin2`, `../ogp4-devinc`, on SWE Max (no Fusion) | each worktree's own | unit tests and probes only |
 | Linux Mint laptop, 4 GB | proposals only (types, names, boundary evidence) by PR; no workers; model work on Devin CLI (free SWE), Claude only as a fallback | MSVC 19.52 under Wine | `--jobs 1`, batches of 50 |
 
 `state/gp4re.sqlite` is not in git; copy it with its `-wal`/`-shm` (Claude Code closed) when
@@ -21,13 +22,14 @@ switching machines. Backups: `state/backups/`.
   `docs/laptop/`, `docs/t3/`, `tools/t3/`, `tools/laptop_*.py`, `docs/LAPTOP-TASKS.md`); it adopts them
   into its own paths at checkpoints, and answers laptop requests only under `## Desktop answers` in
   `docs/laptop/REQUESTS.md`.
-- The Claude usage limit is the scarce budget: count tokens per wave with `tools/token_report.py` (N2). The lead
-  spends it on waves up to 256 bytes, sweeps and checkpoints; code fixes, models, layouts and every function over
-  256 bytes are Devin's, whose SWE models are free on its plan (`docs/WORKLOAD.md` section 8,
-  `docs/SPEED-PLAN-2026-12-18.md`). The laptop's model work runs on Devin CLI.
+- The Claude usage limit is the scarce budget: count tokens with `tools/token_report.py` (N2). The lead spends it
+  on checkpoints, rulings, audits and Opus retries of the driver's deferrals. Every function, and every code fix,
+  model, layout and spec, is Devin's, on SWE models that use no plan usage (`docs/WORKLOAD.md` section 8,
+  `docs/PLAN-2026-12-19-devin-first.md`). No Devin session uses Fusion or a frontier model without the owner's go.
 - The lead's lists for Devin are two sections of the session note: "Next checkpoint" (fixes, models, layouts)
   and "For Devin" (addresses it may claim with `--addr`). Devin's requests are "For the lead" in
-  `docs/devin/SESSION-*.md`. Neither session edits the other's files.
+  `docs/devin/SESSION-*.md` (lanes A and C) and in `build/laneb/report.md` (lane B, from
+  `tools/laneb_driver.py --report`). Neither session edits the other's files.
 - At a checkpoint the lead merges `origin/main` into its branch first (Devin's pull requests, then the
   laptop's), then freezes the next wave. Never mid-wave: it breaks the freeze.
 - `state/INGAME` exists while the owner runs an in-game step and while the lead merges at a checkpoint: the

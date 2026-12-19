@@ -1,6 +1,6 @@
 ---
 name: gp4-worker-big-gpt
-description: "GPT frontier escalation worker for GP4.exe on the Devin session (docs/DEVIN-TASKS.md, lane B, model ladder step 3; uses the Devin quota). Retries one function over 256 bytes that the free SWE ladder deferred, claimed directly by --addr <ADDR> (deferred rows need no lead requeue), N=1 COUNT=1 CAP=10. Same protocol as gp4-worker. Returns a one-line JSON summary. Prompt line - Follow your gp4-worker protocol. ID=<id> FILTERS=<filters> N=<n> COUNT=<count> CAP=<cap>"
+description: "Unused since 2026-12-19 - it spends Devin quota, and the free ladder needed no frontier step (docs/PLAN-2026-12-19-devin-first.md); run only for a job the owner names. GPT frontier worker for GP4.exe: one function by --addr <ADDR>, N=1 COUNT=1 CAP=10. Same protocol as gp4-worker. Returns a one-line JSON summary. Prompt line - Follow your gp4-worker protocol. ID=<id> FILTERS=<filters> N=1 COUNT=1 CAP=10"
 model: gpt-5-6-sol-max
 allowed-tools:
   - read
