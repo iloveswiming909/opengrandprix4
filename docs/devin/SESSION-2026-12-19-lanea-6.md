@@ -1,9 +1,12 @@
-# Devin Session 2026-12-19 (Lane A1, fifth pass)
+# Devin Session 2026-12-19 (Lane A1, waiver-kind pass)
 
-Worktree `ogp4-devin`, branch `devin/coverage-waiver-kind-01` from `origin/main` after PR #112. This pass took
-checkpoint item 17 of `docs/SESSION-2026-12-19-desktop-p7.md`: the coverage-waiver `kind` column. No ledger
-authority was used. The unrelated untracked lane-B leftovers in the worktree (`docs/devin/SESSION-2026-12-19-laneb.md`,
-`nul`, `src/gp4/c/0045/00457710.cpp`) remain outside this PR.
+Worktree `ogp4-devin`, branch `devin/coverage-waiver-kind-01`, initially from `origin/main` after PR #112.
+This pass took checkpoint item 17 of `docs/SESSION-2026-12-19-desktop-p7.md`: the coverage-waiver `kind`
+column. No ledger authority was used. After PR #113 landed, this note was renamed from `lanea-5` to `lanea-6`
+because #113 already used the `lanea-5` filename, and `origin/main` was merged into the branch. PR #113 had
+committed the lane-B note and the ledger-accepted `00457710` source; the older untracked local copies were moved
+aside under `build/untracked-backup-before-merge-114/` for the merge and are not part of this PR. The zero-byte
+`nul` remains untracked and outside this PR.
 
 ## Item 17: coverage waiver kinds
 
