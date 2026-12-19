@@ -23,7 +23,9 @@ writing) and overwrites ``MustWrite(h)`` (what h writes on every path to its ``r
 from h's own code; recursion uses the conservative value (reads all, writes nothing). A compiled
 callee (outside the hand-written regions, style std/thiscall) reads only its register arguments
 (ecx for thiscall) and the callee-saved registers it saves: VC6 passes nothing else in registers,
-and its `push ecx` that reserves a local slot is not a use. An indirect
+and its `push ecx` that reserves a local slot is not a use. Library code (the R4/R6 ranges or a
+library-classified row anywhere) is a C ABI boundary instead: eax/ecx/edx and the flags are
+clobbered, and ecx is read only for a thiscall. An indirect
 ``call`` through an import slot reads nothing (Win32 and DirectX entry points take no register
 arguments); any other reads every GPR in hand-written code. In compiled code ``call [reg + disp]``
 reads ecx (a thiscall through a vtable) and ``call reg`` nothing (VC6 caches an import's address in
@@ -84,8 +86,10 @@ CALLEE_SAVED = BIT["ebx"] | BIT["esi"] | BIT["edi"] | BIT["ebp"]
 
 # Hand-written code (R1 asm core; R3 GP3-heritage C/asm): same ranges as gp4re/emu.py ASM_REGIONS
 ASM_REGIONS = ((0x401000, 0x446160), (0x510000, 0x560000))
+LIB_REGIONS = ((0x560000, 0x5A4000), (0x5DA800, 0x5F0000))
+LIB_KINDS = {"crt", "crt?", "lib?", "libpng", "libpng?", "zlib", "zlib?", "d3dx", "d3dx?"}
 BUDGET = 3000           # (pc, written) states per walk
-VERSION = 16
+VERSION = 17
 
 _FAMILY: dict[int, int] = {}             # capstone register id -> the parts it covers
 for _name, _ids in (("eax", ("EAX", "AX", "AL", "AH")), ("ecx", ("ECX", "CX", "CL", "CH")),
@@ -218,6 +222,10 @@ def _sflush(w: int) -> tuple[int, int]:
 
 def in_asm(va: int) -> bool:
     return any(lo <= va < hi for lo, hi in ASM_REGIONS)
+
+
+def in_lib(va: int) -> bool:
+    return any(lo <= va < hi for lo, hi in LIB_REGIONS)
 
 
 @dataclass(frozen=True)
@@ -513,6 +521,10 @@ class Program:
         `eh vector constructor iterator` sits in R3)."""
         return not in_asm(f) or self.fn[f][1] not in ("game", "data")
 
+    def c_library(self, f: int) -> bool:
+        return f in self.fn and (self.fn[f][1] in LIB_KINDS or
+                                 (in_lib(f) and self.fn[f][1] not in ("data", "compiler")))
+
     def switch_targets(self, fn: int) -> list[int] | None:
         return self.jt.get(fn)
 
@@ -532,6 +544,10 @@ class Program:
         """What h overwrites on every path from its entry to a ret (0 if unknown)."""
         if h in self._mw:
             return self._mw[h]
+        if self.c_library(h):
+            r = SCRATCH | ALL_FLAGS
+            self._mw[h] = r
+            return r
         if h not in self.fn or h in self._busy:
             if h in self._busy:
                 self.cycles += 1
@@ -623,6 +639,10 @@ class Program:
         if h in self._li:
             return self._li[h]
 
+        if self.c_library(h):
+            r = CALLEE_SAVED | (BIT["ecx"] if self.fn[h][2] == "thiscall" else 0)
+            self._li[h] = r
+            return r
         if h in self.fn and self.compiled(h) and self.fn[h][2] in ("std", "thiscall"):
             r = CALLEE_SAVED | (BIT["ecx"] if self.fn[h][2] == "thiscall" else 0)
             self._li[h] = r
