@@ -26,6 +26,7 @@ modelled APIs have no effect outside memory the oracle already compares:
             GetStartupInfoA (no inherited handles), SetHandleCount, GetModuleFileNameA, GetModuleHandleA (GP4.exe's own image base for NULL or the
             exe's name, 0 for any other module), CreateMutexA
   user32    GetClientRect, ClientToScreen, SetCursorPos
+  ole32     CoCreateInstance (CLSID_DirectPlay and CLSID_DirectPlayLobby: gp4re/com_dp.py)
   d3d8      Direct3DCreate8 (the IDirect3D8 it returns and every object made from it: gp4re/com.py)
   dinput8   DirectInput8Create (IDirectInput8A and its devices/effects: gp4re/com_dx.py)
   dsound    #2 DirectSoundEnumerateA, #11 DirectSoundCreate8 (IDirectSound8 and its buffers: gp4re/com_dx.py)
@@ -829,6 +830,20 @@ class ImportStubs:
             self.mutex_names.add(name)
         return h, (self._norm(sa), initial_owner, name)
 
+    def co_create_instance(self, clsid_p, outer, ctx, iid_p, pp):
+        """CoCreateInstance for the two DirectPlay classes GP4 uses. Unknown classes or interfaces
+        are outside the model; creation itself fails with E_OUTOFMEMORY in about one case in eight."""
+        from .com_dp import COCREATE, COCREATE_NAMES
+        if outer:
+            raise Unsupported("CoCreateInstance with aggregation")
+        clsid = bytes(self.uc.mem_read(clsid_p, 16))
+        iid = bytes(self.uc.mem_read(iid_p, 16))
+        if clsid not in COCREATE or iid not in COCREATE[clsid]:
+            raise Unsupported("CoCreateInstance for a class or interface the model does not know")
+        ok = self.rng.randrange(8)
+        self._write(pp, struct.pack("<I", self.com.new(COCREATE[clsid][iid]) if ok else 0))
+        return (0 if ok else 0x8007000E), (COCREATE_NAMES[clsid], outer, ctx, COCREATE_NAMES[iid], self._norm(pp))
+
     # DirectX entry points (the objects' methods are modelled in gp4re/com.py)
     def direct3d_create(self, sdk):
         return (self.com.new("IDirect3D8") if self.rng.randrange(16) else 0), (sdk,)
@@ -971,6 +986,7 @@ STUBS = {
     "kernel32.dll!GetStartupInfoA": (1, ImportStubs.startup_info),
     "kernel32.dll!SetHandleCount": (1, ImportStubs.set_handle_count),
     "kernel32.dll!CreateMutexA": (3, ImportStubs.create_mutex),
+    "ole32.dll!CoCreateInstance": (5, ImportStubs.co_create_instance),
     "d3d8.dll!Direct3DCreate8": (1, ImportStubs.direct3d_create),
     "dinput8.dll!DirectInput8Create": (5, ImportStubs.direct_input_create),
     "dsound.dll!#2": (2, ImportStubs.direct_sound_enumerate),     # DirectSoundEnumerateA

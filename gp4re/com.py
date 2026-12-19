@@ -802,8 +802,12 @@ class ComModel:
         uc.reg_write(X.UC_X86_REG_EIP, ret)
 
 
-# DirectInput 8 and DirectSound (appended after Direct3D, so the Direct3D vtable addresses stay put)
+# DirectInput 8, DirectSound and DirectPlay (appended after Direct3D, so the Direct3D vtable
+# addresses stay put)
 from .com_dx import EXTRA as _DX_IFACES, SEEDED as _DX_SEEDED  # noqa: E402
 IFACES.update(_DX_IFACES)
 SEEDED.update(_DX_SEEDED)
+from .com_dp import EXTRA as _DP_IFACES, SEEDED as _DP_SEEDED  # noqa: E402
+IFACES.update(_DP_IFACES)
+SEEDED.update(_DP_SEEDED)
 NAMES[:] = list(IFACES)

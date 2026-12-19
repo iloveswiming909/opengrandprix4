@@ -26,3 +26,7 @@ Added for thiscall functions and for functions in the C++ regions (R2, R5).
 - Class layouts the laptop proposed are in `include/gp4/types/proposed/` (SlotTable,
   VoiceSlotTable, FontManager, ResourceCache, CAAudioDriverDX8EAX, CarDynamicData, TrackSector):
   read them for field meanings; use only what the disassembly confirms.
+- Shape gate, globals: the original loads an IAT slot once into a register (HeapFree,
+  GetProcessHeap): cache it in a local (`const HeapFree_t heapFree = GP4_IAT(...)`). A table used
+  only through `lea`: return its `GP4_ARRAY` base from a `static __declspec(noinline)` helper.
+  `GP4_IAT` takes a typedef'd function type (an inline one splits on its commas).

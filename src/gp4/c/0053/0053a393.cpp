@@ -1,0 +1,49 @@
+#include <gp4/gp4.h>
+#include <gp4/flags.h>
+
+// Draws a menu item (esi) with a bar: the colour is 0x7fff, or 0x5298 when bit 5 of the flag byte
+// [esi + 0x1f] is set; unless bit 4 is set, the text/bar is drawn from the record's words +4/+8 (their
+// mean is kept in ebx across the calls), the pointer at +0xe and the string id at +0x12. pushal/popal
+// restore every register; the flags are those the last 0x0054cc96 leaves.
+// FUNCTION: GP4 0x0053a393
+void __cdecl FUN_0053a393(gp4::Regs* r) {
+    const uint32_t record = r->esi;
+    const uint32_t bits = GP4_FIELD(uint8_t, record, 0x1f);
+
+    gp4::Regs c = *r;
+    c.st_in = 0;
+    c.st_out = 0;
+    c.st_xin_mask = 0;
+    c.st_xout_mask = 0;
+
+    c.eax = 0u;
+    gp4::call_regs(0x0054cb71, c);
+
+    c.eflags = gp4::flags::merge(c.eflags, gp4::flags::logic8(bits & 0x20u));
+    c.eax = (bits & 0x20u) != 0u ? 0x5298u : 0x7fffu;
+    gp4::call_regs(0x0054cc96, c);
+    gp4::call_regs(0x0053a805, c);
+
+    c.eflags = gp4::flags::merge(c.eflags, gp4::flags::logic8(bits & 0x10u));
+    if ((bits & 0x10u) == 0u) {
+        const uint32_t mean = (GP4_FIELD(uint16_t, record, 4) + GP4_FIELD(uint16_t, record, 8)) >> 1;
+        c.ebx = GP4_FIELD(uint32_t, record, 0xe);
+        gp4::call_regs(0x00539944, c);
+        c.edi = 0x00823100u;
+        c.ebx &= ~0xff00u;
+        gp4::call_regs(0x0054dad5, c);
+        c.esi = GP4_FIELD(uint32_t, record, 0x12);
+        gp4::call_regs(0x0054d798, c);
+        c.ebx = mean;
+        c.esi = 0x00823100u;
+        gp4::call_regs(0x0054d707, c);
+        gp4::call_regs(0x0054d211, c);
+    }
+    c.eax = 0x7fffu;
+    gp4::call_regs(0x0054cc96, c);
+    c.eax = 1u;
+    gp4::call_regs(0x0054cb71, c);
+
+    r->eflags = c.eflags;
+}
+GP4_IMPL(0x0053a393, FUN_0053a393, "regs(ebx:u32, ecx:u32, edx:u32, esi:ptr[0x40]:{4:u16,8:u16,0xe:ptr[8]:bytes,0x12:u32[0..0xc3f],0x1f:u8{=0,0x10,0x20,0x30,0x80,0x90,0xa0,0xb0}}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+textout_0054d211+script_all_00835846; gfields={0x00822248:i32{=0,100,0x4000,0x8000,0x10000,0x10100}}")

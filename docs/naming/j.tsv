@@ -1,0 +1,2 @@
+addr	name	evidence	agent	state	current	approve	note
+0x005058f0	D3D_Cleanup3DEnvironment	its own debug strings read 'D3D_Cleanup3DEnvironment() ...'; releases back buffer and device	j31	accepted		y	lead: string evidence checked in work show (confirmed candidate)

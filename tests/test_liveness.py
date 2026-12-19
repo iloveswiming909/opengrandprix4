@@ -24,8 +24,8 @@ RET = b"\xc3"
 
 
 class Image:
-    def __init__(self):
-        self.mem = bytearray(SIZE)
+    def __init__(self, size: int = SIZE):
+        self.mem = bytearray(size)
         self.fn: dict[int, tuple[int, str, str, str]] = {}
 
     def put(self, va: int, *parts: bytes, style: str = "std", source: str = "call", kind: str = "game") -> int:
@@ -223,6 +223,26 @@ class TestLiveness(unittest.TestCase):
         self.img.put(k, b"\x51\x59", RET, style="std")                         # push ecx; pop ecx; ret
         self.site(0x450100, call(0x450105, k), RET)
         self.assertFalse(self.solve()[self.F]["direct"] & L.BIT["ecx"])
+
+    def test_library_region_callee_clobbers_cdecl_scratch(self):
+        self.img = Image(0x200000)
+        self.img.put(self.F, RET)
+        c = 0x5DB0E7
+        self.img.put(c, RET)
+        self.site(0x450100, call(0x450105, c), store(1), store(2), RET)
+        r = self.solve()[self.F]["direct"]
+        self.assertFalse(r & L.BIT["ecx"])
+        self.assertFalse(r & L.BIT["edx"])
+
+    def test_library_region_callee_does_not_read_cdecl_scratch(self):
+        self.img = Image(0x200000)
+        self.img.put(self.F, RET)
+        c = 0x5DB0E7
+        self.img.put(c, b"\x8b\xc1\x8b\xc2", RET, style="asm-like")            # mov eax, ecx; mov eax, edx
+        self.site(0x450100, call(0x450105, c), RET)
+        r = self.solve()[self.F]["direct"]
+        self.assertFalse(r & L.BIT["ecx"])
+        self.assertFalse(r & L.BIT["edx"])
 
     def test_data_reference_means_unknown_callers(self):
         self.site(0x450100, RET)

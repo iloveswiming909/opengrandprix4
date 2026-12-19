@@ -1227,6 +1227,52 @@ string names it). One trap for the next reader: 0x0048a7a0 / 0x0048a880 run with
 object and look like CReflectedScene methods, but their `this` is an element of the table 0xa51fd8 — the
 class the `"Haze manager"` section allocates, a separate family not in this header pair.
 
+## The 0x005f04b8 / 0x005f0504 pair (session 31)
+
+L10, third family. Two proposed headers for the next adjacent single-slot vtables `tools/laptop_r2_rank.py`
+ranked with open methods (1,425 and 543 open bytes). Both are root classes: the constructors store the vtable
+themselves and the one slot is each deleting destructor.
+
+- `Class_005f04b8.h` (0x2ba0; 26 confirmed, 25 provisional): the renderer's device-state manager, the object
+  the global 0x00a4dc28 holds (~53 referencing functions). Allocated at the top of D3D_Init() (`push 0x2ba0`
+  HeapAlloc at 0x00498251, constructor arg = the IDirect3DDevice8 at 0x00a6c0fc), again on the second
+  creation path in 0x005b5050 (`push 0x2ba0` at 0x005b508d, stored in 0x00b2e810), deleted through slot 0 by
+  0x00497d10 (D3D_GameToMenuUnInit). The class is a D3D state cache: methods queue `SetRenderState` /
+  `SetTextureStageState` calls into two 8-byte-record pending lists (+0x674 count +0xe74, +0x1778 count
+  +0x1f78) keyed by per-index slot tables (+0x574, +0x1378) over applied-value and flag tables (+0x34/+0x434,
+  +0xe78/+0x1278), plus the per-stage texture pointer table +0x1f7c with dirty bytes +0x1f9c/+0x1fa4 and a
+  pending material +0x1fa8/+0x1fac. Accepted methods give the confirmed core: `DeviceQueueRenderState`
+  0x0044d290 and `DeviceGetRenderState` 0x0044d3b0, the TSS lookup twin 0x0044d3f0, `D3DStateCache_Flush`
+  0x0044d440 (replays both queues through the device), the viewport setter 0x0044cad0 (+0x1c is a cached
+  `D3DVIEWPORT8`), the 4-dword setter 0x0044cfd0 (+0x55c..+0x568) and the flag_24b9 setters 0x0044c970 /
+  0x0044c980. 0x004c86d0 (accepted) pushes light 0 through the object: `lightEnabled_534[0]` and a 26-dword
+  `D3DLIGHT8` copy at +0x20e0 behind validity byte +0x20d8 (EXTERNAL gained `D3DLIGHT8` (104, 4)). The tail
+  (+0x24ac cap, +0x24b0/+0x24b4 blocks, +0x2ac8 intrusive-list node in handles_004) and the range
+  +0x2148..+0x24a4 stay provisional: only open functions touch them.
+- `Class_005f0504.h` (0xbb0; 4 confirmed, 35 provisional): the manager's +0x4 member (`Handles04` in
+  accepted code), its handle registry and file/path service. Allocated inside the manager constructor
+  (`push 0xbb0` at 0x0044a372 + ctor 0x0044ed00), deleted through its own slot 0 inside the manager
+  destructor. Three 0xc-byte-record slot pools (+0xb90/+0xb94/+0xba8, cap 0x400 each, "last freed" sentinels
+  +0xb98/+0xb9c/+0xbac), two scratch blocks (+0x24 0x26000, +0x28 0x2a000), a dword table +0x2c (cap +0x44),
+  drive letter + working-directory paths at +0x48/+0x4b and four more path buffers. The accepted unlink
+  0x0044f350 confirms +0xb80/+0xb90/+0xb98; the accepted slot 0 (0x0044ef20) confirms the vtable. Methods
+  0x00451b20 / 0x00451bb0 / 0x00451c90 (all todo) are the menu<->game transition re-init passes called from
+  0x00498220 and 0x00495f00.
+- `Class_005f04b8_members.h`: the two 8-byte pending-record layouts (`PendingRenderState_005f04b8`
+  `{value, state}`, `PendingStageState_005f04b8` `{value, stage, type}`), matching the `Queued`/`Pending`/
+  `Entry` structs the accepted files declared.
+
+Sizes are the `HeapAlloc(GetProcessHeap(), 0, n)` requests at 0x00498251 and 0x0044a372. No string names
+either class; names stay `Class_<vtable>` (AGENTS.md rule 8) and `docs/names/classes.in.tsv` gained the
+class/ctor/dtor/deleting-dtor rows for both. Same extractor caveat as session 29, wider: the confirmed marks
+cite accepted uses that `laptop_class_scan.py` does not tie to the class — the accepted methods declare
+per-offset `Unknown_*` structs and the global users declare per-file wrappers — so `laptop_class_status.py`
+re-derives all 30 confirmed fields as provisional if re-run (the headers carry the caveat note).
+
+Adoption family `device_manager` (new): 0 files, 0 accesses — every accepted user goes through its own
+per-file struct, so there is nothing to convert until the headers are adopted. Layout check: both headers
+plus `Class_005f04b8_members.h` OK (full run clean).
+
 ## Not done yet
 
 - The flag fields of `CarDynamicData.h` and `TrackSector.h` stay plain integers, with the GP4PP type named in the
