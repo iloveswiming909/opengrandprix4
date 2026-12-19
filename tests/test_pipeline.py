@@ -144,7 +144,7 @@ class NativeAdapterTest(unittest.TestCase):
         srcs = [ROOT / "tests/native/test_adapter.cpp", ROOT / "hook/src/adapter.cpp",
                 ROOT / "src/gp4/runtime/gp4_rt.cpp"]
         exe = out / "test_adapter.exe"
-        rc, log = msvc._run(["cl", "/nologo", "/O2", "/arch:IA32", "/MT", "/EHsc", "/std:c++17",
+        rc, log = msvc._run(["cl", "/nologo", "/O2", "/Oy-", "/arch:IA32", "/MT", "/EHsc", "/std:c++17",
                              f"/I{ROOT / 'include'}", f"/Fe{exe}", f"/Fo{out}\\", *map(str, srcs)], env, ROOT)
         self.assertEqual(rc, 0, log[-2000:])
         r = subprocess.run([str(exe)], capture_output=True, text=True)

@@ -205,6 +205,15 @@ extern "C" __declspec(naked) uint32_t __cdecl gp4_current_esp() {
     }
 }
 
+// The frame base of the function that calls this naked routine (the reconstruction build keeps
+// frame pointers with /Oy-). GP4_REGS_ARG_SLOT uses it to reach incoming stack arguments.
+extern "C" __declspec(naked) uint32_t __cdecl gp4_frame_base() {
+    __asm {
+        mov eax, ebp
+        ret
+    }
+}
+
 // gp4_call_regs_cdecl<N>(uint32_t addr, gp4::Regs* r, uint32_t arg0, ...), N = 1..6
 // Like gp4_call_regs_stdcall, for a cdecl callee that leaves its N stack arguments for the caller
 // to remove ('ret', not 'ret 4*N'): the arguments are dropped with 'lea esp, [esp+4*N]', which
