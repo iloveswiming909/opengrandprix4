@@ -9,6 +9,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
+# the guard logs refusals to <checkout>/build/hooks/guard.log; these tests refuse on purpose
+os.environ["GP4_GUARD_LOG"] = "off"
+
 REPO = Path(__file__).resolve().parents[1]
 GUARD = REPO / "tools" / "hooks" / "guard.py"
 
@@ -206,6 +209,18 @@ class DevinHookLaunch(unittest.TestCase):
     def test_claude_import_off(self):
         cfg = json.loads((REPO / ".devin" / "config.json").read_text())
         self.assertIs(cfg["read_config_from"]["claude"], False)
+
+
+class GuardLog(unittest.TestCase):
+    def test_refusal_logged_to_GP4_GUARD_LOG(self):
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "g.log"
+            ev = {"tool_name": "Write", "tool_input": {"file_path": "src/x.cpp"}}
+            p = subprocess.run([sys.executable, str(GUARD)], input=json.dumps(ev), capture_output=True, text=True,
+                               env=dict(os.environ, CLAUDE_PROJECT_DIR=str(REPO), GP4_GUARD_LOG=str(log)))
+            self.assertEqual(p.returncode, 2)
+            rec = json.loads(log.read_text(encoding="utf-8").splitlines()[-1])
+            self.assertEqual(rec["input"]["file_path"], "src/x.cpp")
 
 
 class GuardWindowsInputs(unittest.TestCase):
