@@ -1,0 +1,17 @@
+{
+ "files": 0,
+ "files_without_struct": 0,
+ "accesses": 0,
+ "files_raw": 0,
+ "accesses_raw": 0,
+ "files_member": 0,
+ "accesses_member": 0,
+ "offsets": 0,
+ "offsets_without_field": 0,
+ "offsets_without_field_list": [],
+ "header_fields_used": 0,
+ "header_fields": 90,
+ "files_with_mismatch": 0,
+ "mismatches": {},
+ "header": "Class_005f04b8.h, Class_005f0504.h"
+}

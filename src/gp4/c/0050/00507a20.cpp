@@ -42,4 +42,4 @@ void __cdecl FUN_00507a20(gp4::Regs* r) {
     }
     r->edx = c.edx;
 }
-GP4_IMPL(0x00507a20, FUN_00507a20, "regs() -> (edx); pop=0")
+GP4_IMPL(0x00507a20, FUN_00507a20, "regs() -> (edx); pop=0; emu=skip:win32 GetVersion")

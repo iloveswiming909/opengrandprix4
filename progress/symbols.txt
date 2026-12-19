@@ -108,6 +108,7 @@
 0x00504da0 D3D_EnumerateDevice func provisional
 0x005052e0 D3D_DestroyD3DObject func provisional
 0x00505350 D3D_CreateD3DObject func provisional
+0x005058f0 D3D_Cleanup3DEnvironment func provisional
 0x00505dc0 DInput_Init func provisional
 0x005062d0 DInput_Shutdown func provisional
 0x005069d0 FF_SetEffect func provisional
