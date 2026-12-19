@@ -383,6 +383,114 @@ VERTEXBUFFER = RESOURCE + [M("Lock", 4, eff=lock_buffer(2), fails=(D3DERR_INVALI
 INDEXBUFFER = RESOURCE + [M("Lock", 4, eff=lock_buffer(2), fails=(D3DERR_INVALIDCALL, D3DERR_WASSTILLDRAWING)),
                           M("Unlock", 0), M("GetDesc", 1, eff=put_bytes(0, _ib_desc))]
 
+
+def _state_u32(key):
+    """A DWORD getter reading the object's seeded state (not an HRESULT)."""
+    def eff(model, this, a, ok):
+        return model.state(this)[key]
+    return eff
+
+
+def mesh_buffer(out_arg, iface, key):
+    """GetVertexBuffer/GetIndexBuffer: one persistent child whose length matches the mesh."""
+    def eff(model, this, a, ok):
+        if not a[out_arg]:
+            return D3DERR_INVALIDCALL if ok else None
+        if not ok:
+            model.put(a[out_arg], bytes(4))
+            return None
+        obj = model.child(this, key, iface)
+        pst = model.state(this)
+        st = model.state(obj)
+        st["length"] = pst["vb_len" if iface == "IDirect3DVertexBuffer8" else "ib_len"]
+        st["usage"] = pst.get("usage", 0)
+        st["pool"] = pst.get("pool", 1)
+        if iface == "IDirect3DVertexBuffer8":
+            st["fvf"] = pst.get("fvf", 0)
+        else:
+            st["fmt"] = D3DFMT_INDEX32 if pst.get("options", 0) & 1 else D3DFMT_INDEX16
+        model.put(a[out_arg], struct.pack("<I", obj))
+    return eff
+
+
+def mesh_lock(out_arg, key):
+    """ID3DXMesh::LockVertexBuffer/LockIndexBuffer/LockAttributeBuffer."""
+    def eff(model, this, a, ok):
+        if not a[out_arg]:
+            return D3DERR_INVALIDCALL
+        if not ok:
+            return None
+        st = model.state(this)
+        size = st[key]
+        buf, _ = model.lockbuf(this, key, size, 1)
+        model.put(a[out_arg], struct.pack("<I", buf))
+    return eff
+
+
+def _attribute_ranges(st) -> list[tuple[int, int, int, int, int]]:
+    """A plausible attribute table covering the mesh's faces and vertices, stable for its state."""
+    count = max(0, st.get("attr_count", 1))
+    faces, verts = max(0, st.get("faces", 0)), max(0, st.get("vertices", 0))
+    out = []
+    fs = vs = 0
+    for k in range(count):
+        left = count - k
+        fc = faces - fs if left == 1 else max(1, (faces - fs) // left)
+        vc = verts - vs if left == 1 else max(1, (verts - vs) // left)
+        fc = min(fc, faces - fs)
+        vc = min(vc, verts - vs)
+        out.append(((st.get("attr_seed", 0) + 7 * k) & 0xFFFFFFFF, fs, fc, vs, vc))
+        fs += fc
+        vs += vc
+    return out
+
+
+def get_attribute_table(model, this, a, ok):
+    """ID3DXBaseMesh::GetAttributeTable: NULL table means the count query; otherwise
+    pAttribTableSize is the caller's capacity and receives the count. Records are 20 bytes."""
+    table_p, size_p = a
+    if not size_p:
+        return D3DERR_INVALIDCALL
+    rows = _attribute_ranges(model.state(this))
+    count = len(rows)
+    if not ok:
+        return None
+    if not table_p:
+        model.put(size_p, struct.pack("<I", count))
+        return None
+    capacity = struct.unpack("<I", model.read(size_p, 4))[0]
+    if capacity < count:
+        return D3DERR_INVALIDCALL
+    model.put(table_p, b"".join(struct.pack("<5I", *row) for row in rows))
+    model.put(size_p, struct.pack("<I", count))
+    return None
+
+
+MESH = IUNKNOWN + [
+    M("DrawSubset", 1),
+    M("GetNumFaces", 0, ret="u32", eff=_state_u32("faces"), fails=()),
+    M("GetNumVertices", 0, ret="u32", eff=_state_u32("vertices"), fails=()),
+    M("GetFVF", 0, ret="u32", eff=_state_u32("fvf"), fails=()),
+    M("GetDeclaration", 1, unsupported="mesh vertex declarations are not modelled"),
+    M("GetOptions", 0, ret="u32", eff=_state_u32("options"), fails=()),
+    M("GetDevice", 1, eff=put_child(0, "IDirect3DDevice8", lambda m, t, a: "device", shared=True), fails=()),
+    M("CloneMeshFVF", 4, unsupported="mesh clones are not modelled"),
+    M("CloneMesh", 4, unsupported="mesh clones are not modelled"),
+    M("GetVertexBuffer", 1, eff=mesh_buffer(0, "IDirect3DVertexBuffer8", "vb")),
+    M("GetIndexBuffer", 1, eff=mesh_buffer(0, "IDirect3DIndexBuffer8", "ib")),
+    M("LockVertexBuffer", 2, eff=mesh_lock(1, "vb_len")),
+    M("UnlockVertexBuffer", 0),
+    M("LockIndexBuffer", 2, eff=mesh_lock(1, "ib_len")),
+    M("UnlockIndexBuffer", 0),
+    M("GetAttributeTable", 2, eff=get_attribute_table),
+    M("ConvertPointRepsToAdjacency", 2, unsupported="mesh adjacency conversion is not modelled"),
+    M("ConvertAdjacencyToPointReps", 2, unsupported="mesh adjacency conversion is not modelled"),
+    M("GenerateAdjacency", 2, unsupported="mesh adjacency generation is not modelled"),
+    M("LockAttributeBuffer", 2, eff=mesh_lock(1, "attrib_len")),
+    M("UnlockAttributeBuffer", 0),
+    M("Optimize", 6, unsupported="mesh optimization is not modelled"),
+    M("OptimizeInplace", 5, unsupported="mesh optimization is not modelled")]
+
 _SURF_COMMON = IUNKNOWN + [
     M("GetDevice", 1, eff=put_child(0, "IDirect3DDevice8", lambda m, t, a: "device", shared=True), fails=()),
     M("SetPrivateData", 4, ins=((0, 16), (1, lambda a: 0 if a[3] & 1 else a[2]))),
@@ -543,9 +651,10 @@ IFACES = {
     "IDirect3DVolume8": VOLUME,
     "IDirect3DVertexBuffer8": VERTEXBUFFER,
     "IDirect3DIndexBuffer8": INDEXBUFFER,
+    "ID3DXMesh": MESH,
 }
 assert len(DEVICE8) == 97 and len(DIRECT3D8) == 16 and len(TEXTURE) == 19 and len(VERTEXBUFFER) == 14
-assert len(SURFACE) == 11 and len(VOLUME) == 11 and len(SWAPCHAIN) == 5
+assert len(SURFACE) == 11 and len(VOLUME) == 11 and len(SWAPCHAIN) == 5 and len(MESH) == 26
 SEEDED: dict = {}          # interface -> seeded state of a layout-made object (filled by com_dx)
 NAMES = list(IFACES)
 RESOURCE_TYPE = {"IDirect3DSurface8": 1, "IDirect3DVolume8": 2, "IDirect3DTexture8": 3, "IDirect3DVolumeTexture8": 4,
@@ -623,6 +732,14 @@ def _seeded_state(name: str, rng: random.Random) -> dict:
     if name == "IDirect3DIndexBuffer8":
         return {"length": rng.choice((32, 64, 256, 1024, 4096, 0x8000)), "usage": rng.choice((0, 8, 0x200, 0x208)),
                 "fmt": rng.choice((D3DFMT_INDEX16, D3DFMT_INDEX16, D3DFMT_INDEX32)), "pool": pool}
+    if name == "ID3DXMesh":
+        vertices, faces = rng.randint(4, 96), rng.randint(2, 64)
+        stride = rng.choice((0x18, 0x1c, 0x20, 0x24, 0x28, 0x2c))
+        options = rng.choice((0, 1, 0x220, 0x221, 0x440))
+        return {"vertices": vertices, "faces": faces, "fvf": rng.choice((0x002, 0x004, 0x102, 0x112, 0x142, 0x144, 0x152, 0x1C4, 0x252)),
+                "options": options, "usage": usage, "pool": pool,
+                "vb_len": vertices * stride, "ib_len": faces * 3 * (4 if options & 1 else 2),
+                "attrib_len": faces * 4, "attr_count": rng.choice((1, 1, 2, 2, 3, 4)), "attr_seed": rng.randrange(9)}
     return {}
 
 

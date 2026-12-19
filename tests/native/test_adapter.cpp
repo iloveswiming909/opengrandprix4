@@ -103,6 +103,19 @@ Out call_machine(uint32_t target, double* p, uint32_t k, double x) {
     return o;
 }
 
+// Returns 1 when gp4_current_esp reports this probe's esp at its call site exactly.
+static __declspec(naked) uint32_t current_esp_probe() {
+    __asm {
+        mov ecx, esp
+        call gp4_current_esp
+        xor edx, edx
+        cmp eax, ecx
+        sete dl
+        mov eax, edx
+        ret
+    }
+}
+
 int failures = 0;
 #define CHECK(c, ...) do { if (!(c)) { ++failures; printf("FAIL: " __VA_ARGS__); printf("\n"); } } while (0)
 
@@ -118,6 +131,70 @@ static __declspec(naked) void stdcall_probe() {
     keep:
         mov edx, 0x1234
         ret 8
+    }
+}
+
+// One-argument probes for the scalar call_regs_stdcall1/cdecl1 forwarding used when a
+// fixed one-element argument array is only a compile-time convenience.
+static __declspec(naked) void stdcall1_probe() {
+    __asm {
+        mov ecx, [esp+4]
+        add eax, ecx
+        mov edx, 0x4321
+        ret 4
+    }
+}
+
+static __declspec(naked) void cdecl1_probe() {
+    __asm {
+        mov ecx, [esp+4]
+        add eax, ecx
+        mov edx, 0x4321
+        ret
+    }
+}
+
+static __declspec(naked) void cdecl2_probe() {
+    __asm {
+        mov eax, [esp+4]
+        imul eax, eax, 3
+        add eax, [esp+8]
+        ret
+    }
+}
+
+static __declspec(naked) void cdecl6_probe() {
+    __asm {
+        mov eax, [esp+4]
+        imul eax, eax, 3
+        add eax, [esp+8]
+        imul eax, eax, 3
+        add eax, [esp+12]
+        imul eax, eax, 3
+        add eax, [esp+16]
+        imul eax, eax, 3
+        add eax, [esp+20]
+        imul eax, eax, 3
+        add eax, [esp+24]
+        ret
+    }
+}
+
+// Six-argument stdcall probe: a weighted ordering checksum, popped by the callee.
+static __declspec(naked) void stdcall6_probe() {
+    __asm {
+        mov eax, [esp+4]
+        imul eax, eax, 3
+        add eax, [esp+8]
+        imul eax, eax, 3
+        add eax, [esp+12]
+        imul eax, eax, 3
+        add eax, [esp+16]
+        imul eax, eax, 3
+        add eax, [esp+20]
+        imul eax, eax, 3
+        add eax, [esp+24]
+        ret 24
     }
 }
 
@@ -208,6 +285,7 @@ ArgsOut call_args(uint32_t target, uint32_t x, uint32_t a0, uint32_t a1) {
 }
 
 int main() {
+    CHECK(current_esp_probe() == 1, "gp4_current_esp value");
     gp4::ImplRecord flag_rec = {0, (const void*)&recon_flags, "recon_flags", "regs() -> (eax)"};
     uint32_t flag_thunk = make_regs_thunk(flag_rec);
     const uint32_t flag_bits[] = {1, 4, 16, 64, 128, 2048};
@@ -260,6 +338,46 @@ int main() {
               "call_regs_stdcall a0=%08x: preserved registers", a0);
         const uint32_t zf = (r.eflags >> 6) & 1, of = (r.eflags >> 11) & 1;
         CHECK(zf == (a0 == 0) && of == (a0 == 3u), "call_regs_stdcall a0=%08x: flags %03x", a0, r.eflags & 0xfff);
+    }
+    for (uint32_t a0 : probe_a0) {
+        gp4::Regs r = {};
+        r.eax = 0xAAAA5555u; r.ebx = 0x11111111u; r.esi = 0x22222222u; r.edi = 0x33333333u; r.ebp = 0x44444444u;
+        r.ecx = 0x55555555u; r.eflags = 0x202;
+        const uint32_t one[1] = {a0};
+        gp4::call_regs_stdcall((uintptr_t)&stdcall1_probe, r, one);
+        CHECK(r.eax == 0xAAAA5555u + a0 && r.ecx == a0 && r.edx == 0x4321u,
+              "call_regs_stdcall1 a0=%08x: eax %08x ecx %08x edx %08x", a0, r.eax, r.ecx, r.edx);
+        CHECK(r.ebx == 0x11111111u && r.esi == 0x22222222u && r.edi == 0x33333333u && r.ebp == 0x44444444u,
+              "call_regs_stdcall1 a0=%08x: preserved registers", a0);
+
+        r = {};
+        r.eax = 0xAAAA5555u; r.ebx = 0x11111111u; r.esi = 0x22222222u; r.edi = 0x33333333u; r.ebp = 0x44444444u;
+        r.ecx = 0x55555555u; r.eflags = 0x202;
+        gp4::call_regs_cdecl((uintptr_t)&cdecl1_probe, r, one);
+        CHECK(r.eax == 0xAAAA5555u + a0 && r.ecx == a0 && r.edx == 0x4321u,
+              "call_regs_cdecl1 a0=%08x: eax %08x ecx %08x edx %08x", a0, r.eax, r.ecx, r.edx);
+        CHECK(r.ebx == 0x11111111u && r.esi == 0x22222222u && r.edi == 0x33333333u && r.ebp == 0x44444444u,
+              "call_regs_cdecl1 a0=%08x: preserved registers", a0);
+    }
+    {
+        gp4::Regs r = {};
+        r.eax = 0x1000u; r.eflags = 0x202;
+        const uint32_t two[2] = {5u, 7u};
+        gp4::call_regs_cdecl((uintptr_t)&cdecl2_probe, r, two);
+        CHECK(r.eax == 5u * 3u + 7u, "call_regs_cdecl2 eax %08x", r.eax);
+        const uint32_t six[6] = {1u, 2u, 3u, 4u, 5u, 6u};
+        r.eax = 0; r.eflags = 0x202;
+        gp4::call_regs_cdecl((uintptr_t)&cdecl6_probe, r, six);
+        const uint32_t want6 = ((((1u * 3u + 2u) * 3u + 3u) * 3u + 4u) * 3u + 5u) * 3u + 6u;
+        CHECK(r.eax == want6, "call_regs_cdecl6 eax %08x want %08x", r.eax, want6);
+    }
+    {
+        gp4::Regs r = {};
+        r.eax = 0; r.eflags = 0x202;
+        const uint32_t six[6] = {1u, 2u, 3u, 4u, 5u, 6u};
+        gp4::call_regs_stdcall((uintptr_t)&stdcall6_probe, r, six);
+        const uint32_t want6 = ((((1u * 3u + 2u) * 3u + 3u) * 3u + 4u) * 3u + 5u) * 3u + 6u;
+        CHECK(r.eax == want6, "call_regs_stdcall6 eax %08x want %08x", r.eax, want6);
     }
     // regs routine with stack arguments (hook: regs_adapter_args): arguments in place, `ret 8`.
     gp4::ImplRecord args_rec = {0, (const void*)&recon_args, "recon_args",

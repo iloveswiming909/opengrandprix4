@@ -1,0 +1,10 @@
+{
+ "_evidence": "this of 0x466ca0: +0x130 is an ID3DXMesh* whose GetAttributeTable (vtable +0x48) is called twice without a null test (0x466ca9..0x466cb5 and 0x466cd4..0x466ce3), first with table NULL for the count and then with a heap table. +0x170 is the number of 0x40-byte destination records copied (loop uVar4 < [+0x170]); +0x174 is the destination base. The copy reads five dwords of each 20-byte D3DXATTRIBUTERANGE and writes them at +0x2c/+0x30/+0x34/+0x38/+0x3c of each destination record. The mesh is pinned to four attribute groups and the count draws 0,1,2,4 so the copy never reads past the four allocated source records; the destination has room for four records (0x100 bytes). A zero count exercises the no-loop path. Other object bytes are random.",
+ "size": 380,
+ "fill": "bytes",
+ "fields": [
+  {"off": "0x130", "type": "ptr", "size": 16, "fill": "com=ID3DXMesh{attr_count=4,faces=16,vertices=24}"},
+  {"off": "0x170", "type": "u32", "values": [0, 1, 2, 4]},
+  {"off": "0x174", "type": "ptr", "size": 256, "fill": "bytes"}
+ ]
+}

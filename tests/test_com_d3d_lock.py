@@ -115,5 +115,89 @@ class TextureLockTests(unittest.TestCase):
             self.assertLessEqual(max(st["w"], st["h"]), 16)
 
 
+
+class MeshAttributeTableTests(unittest.TestCase):
+    def setUp(self):
+        self.r = Rig()
+        self.r.reset(7)
+        self.r.s.com.failures = False
+        self.mesh = self.r.s.com.new("ID3DXMesh", vertices=12, faces=8, fvf=0x112, options=0x221,
+                                     usage=0, pool=1, vb_len=12 * 0x24, ib_len=8 * 3 * 4,
+                                     attrib_len=8 * 4, attr_count=2, attr_seed=0)
+
+    def attr(self, *args):
+        return self.r.method(self.mesh, "ID3DXMesh", "GetAttributeTable", *args)
+
+    def test_get_attribute_table_is_vtable_slot_48(self):
+        table = self.r.u32(self.r.u32(self.mesh) + 0x48)
+        self.assertEqual(com.method_at(table)[1].name, "GetAttributeTable")
+
+    def test_null_table_writes_only_the_count(self):
+        count = self.r.out()
+        self.assertEqual(self.attr(0, count), 0)
+        self.assertEqual(self.r.u32(count), 2)
+
+    def test_exact_capacity_writes_covering_ranges(self):
+        table = self.r.out(40)
+        count = self.r.data(struct.pack("<I", 2))
+        self.assertEqual(self.attr(table, count), 0)
+        self.assertEqual(self.r.u32(count), 2)
+        rows = [struct.unpack("<5I", self.r.uc.mem_read(table + 20 * i, 20)) for i in range(2)]
+        self.assertEqual([r[0] for r in rows], [0, 7])
+        self.assertEqual(rows[0][1], 0)
+        self.assertEqual(rows[1][1] + rows[1][2], 8)
+        self.assertEqual(rows[0][3], 0)
+        self.assertEqual(rows[1][3] + rows[1][4], 12)
+        self.assertEqual(rows[0][1] + rows[0][2], rows[1][1])
+        self.assertEqual(rows[0][3] + rows[0][4], rows[1][3])
+        for row in rows:
+            self.assertGreater(row[2], 0)
+            self.assertGreater(row[4], 0)
+
+    def test_short_capacity_is_invalid_and_null_size_is_unsupported(self):
+        table = self.r.out(20)
+        count = self.r.data(struct.pack("<I", 1))
+        self.assertEqual(self.attr(table, count), com.D3DERR_INVALIDCALL)
+
+    def test_mesh_buffers_inherit_mesh_lengths(self):
+        cell = self.r.out()
+        self.assertEqual(self.r.method(self.mesh, "ID3DXMesh", "GetVertexBuffer", cell), 0)
+        vb = self.r.u32(cell)
+        st = self.r.s.com.state(vb)
+        self.assertEqual(st["length"], 12 * 0x24)
+        self.assertEqual(st["fvf"], 0x112)
+        data = self.r.out()
+        self.assertEqual(self.r.method(vb, "IDirect3DVertexBuffer8", "Lock", 0, st["length"], data, 0), 0)
+        self.assertNotEqual(self.r.u32(data), 0)
+        self.assertEqual(self.r.method(vb, "IDirect3DVertexBuffer8", "Lock", 0, st["length"] + 4, data, 0),
+                         com.D3DERR_INVALIDCALL)
+
+        self.assertEqual(self.r.method(self.mesh, "ID3DXMesh", "GetIndexBuffer", cell), 0)
+        ib = self.r.u32(cell)
+        self.assertEqual(self.r.s.com.state(ib)["length"], 8 * 3 * 4)
+        self.assertEqual(self.r.s.com.state(ib)["fmt"], com.D3DFMT_INDEX32)
+
+    def test_attribute_buffer_lock_uses_mesh_attribute_length(self):
+        data = self.r.out()
+        self.assertEqual(self.r.method(self.mesh, "ID3DXMesh", "LockAttributeBuffer", 0, data), 0)
+        p = self.r.u32(data)
+        self.assertNotEqual(p, 0)
+        self.r.uc.mem_write(p, bytes([0xff]) * (8 * 4))
+        self.assertEqual(self.r.method(self.mesh, "ID3DXMesh", "UnlockAttributeBuffer"), 0)
+
+
+class VertexBufferPinnedLengthTests(unittest.TestCase):
+    def test_pinned_vertex_buffer_length_is_enforced(self):
+        r = Rig()
+        r.reset(7)
+        r.s.com.failures = False
+        vb = r.s.com.new("IDirect3DVertexBuffer8", length=0x240, usage=0, fvf=0x112, pool=1)
+        data = r.out()
+        self.assertEqual(r.method(vb, "IDirect3DVertexBuffer8", "Lock", 0x20, 0x220, data, 0), 0)
+        self.assertNotEqual(r.u32(data), 0)
+        self.assertEqual(r.method(vb, "IDirect3DVertexBuffer8", "Lock", 0, 0x241, data, 0),
+                         com.D3DERR_INVALIDCALL)
+
+
 if __name__ == "__main__":
     unittest.main()

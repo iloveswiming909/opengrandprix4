@@ -505,7 +505,7 @@ def synth_session(session_dir: Path, addr: int, spec, gp4: Binary, dll: Binary |
     stack_top = STACK_LO + STACK_SIZE
     for i in range(count):
         case_seed = (spec.seed * 1_000_003 + addr * 7919 + i) & 0xFFFFFFFF
-        g = CaseGen(spec, case_seed)
+        g = CaseGen(spec, case_seed, heap_base=m.stubs.floor)
         case = _generate_case(spec, g, gp4, globals_info or [])
         m.reset()
         heap = []
@@ -933,6 +933,9 @@ def _apply_state(m, base_pages: dict[int, bytes], cap: Capture) -> list[str]:
             m.dirty.update(range(va & ~(_P - 1), (va + len(raw) + _P - 1) & ~(_P - 1), _P))
         elif not any(p.startswith(f"heap region {va:#010x}") for p in problems):
             problems.append(f"heap region {va:#010x}+{len(raw):#x} not mapped")
+    # Captured heap regions are pre-existing process-heap allocations. A replayed target may
+    # legitimately resize or free one; v2 regions (and generated v1 buffers) carry their sizes.
+    m.stubs.input_blocks = {va: len(raw) for va, raw in cap.heap}
     return problems
 
 
