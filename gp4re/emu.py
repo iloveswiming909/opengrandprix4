@@ -1146,18 +1146,22 @@ def obligation_entry(addr: int) -> dict:
     return entry
 
 
-WAIVER_COLUMNS = ("function", "block_start", "faulting_address", "reason", "date", "by")
+WAIVER_COLUMNS = ("function", "block_start", "faulting_address", "kind", "reason", "date", "by")
+WAIVER_KINDS = ("fault", "dead")
+DEAD_PROOF_MIN_CHARS = 24
+_HEX_REF = re.compile(r"\b0x[0-9a-fA-F]+\b")
 
 
-def coverage_waivers(addr: int) -> list[dict]:
-    """specs/coverage_waivers.tsv (lead file; owner decision 2026-12-11): target-body blocks reachable
-    only on paths where the ORIGINAL then faults (e.g. a null allocation it dereferences). The lead
-    lists each block with the original's faulting instruction; the coverage gate drops only those
-    blocks of that function and reports the waiver in the verdict. Workers never write it.
-    block_start may also be "<va>:taken" or "<va>:fallthrough": that direction of the conditional
-    branch at <va> (which must be one of the function's conditional branches, checked by
-    check_waiver_directions) is waived like a lead-proven dead direction; such rows carry
-    "direction": (va, taken) and block_start None."""
+def _hex_value(value: str, key: str, line: int) -> int:
+    try:
+        return int(value, 16)
+    except ValueError:
+        raise ValueError(f"specs/coverage_waivers.tsv line {line}: {key} {value!r} is not hexadecimal") from None
+
+
+def _coverage_waiver_rows() -> list[dict]:
+    """Every row of specs/coverage_waivers.tsv, schema-checked. The file is small and global-schema
+    errors must fail closed even when the row names another function."""
     path = Path(__file__).resolve().parent.parent / "specs" / "coverage_waivers.tsv"
     if not path.exists():
         return []
@@ -1172,16 +1176,41 @@ def coverage_waivers(addr: int) -> list[dict]:
             raise ValueError(f"specs/coverage_waivers.tsv line {n}: needs {len(WAIVER_COLUMNS)} non-empty "
                              f"tab-separated columns {WAIVER_COLUMNS}")
         row = dict(zip(WAIVER_COLUMNS, (c.strip() for c in cols)))
-        if int(row["function"], 16) == addr:
-            va, sep, direction = row["block_start"].partition(":")
-            if sep and direction not in ("taken", "fallthrough"):
-                raise ValueError(f"specs/coverage_waivers.tsv line {n}: block_start {row['block_start']!r} must be "
-                                 f"<va>, <va>:taken or <va>:fallthrough")
-            row["direction"] = (int(va, 16), direction == "taken") if sep else None
-            row["block_start"] = None if sep else int(va, 16)
-            row["faulting_address"] = int(row["faulting_address"], 16)
-            out.append(row)
+        if row["kind"] not in WAIVER_KINDS:
+            raise ValueError(f"specs/coverage_waivers.tsv line {n}: kind {row['kind']!r} must be "
+                             f"one of {WAIVER_KINDS}")
+        if row["kind"] == "dead" and (len(row["reason"]) < DEAD_PROOF_MIN_CHARS
+                                   or not _HEX_REF.search(row["reason"])):
+            raise ValueError(f"specs/coverage_waivers.tsv line {n}: a dead waiver needs a proof reason "
+                             f"with instruction addresses, not just a label or an address")
+        row["function_addr"] = _hex_value(row["function"], "function", n)
+        va, sep, direction = row["block_start"].partition(":")
+        if sep and direction not in ("taken", "fallthrough"):
+            raise ValueError(f"specs/coverage_waivers.tsv line {n}: block_start {row['block_start']!r} must be "
+                             f"<va>, <va>:taken or <va>:fallthrough")
+        block_va = _hex_value(va, "block_start", n)
+        row["direction"] = (block_va, direction == "taken") if sep else None
+        row["block_start"] = None if sep else block_va
+        row["faulting_address"] = _hex_value(row["faulting_address"], "faulting_address", n)
+        out.append(row)
     return out
+
+
+def validate_coverage_waivers() -> None:
+    """Schema-check specs/coverage_waivers.tsv (used by the lint gate as well as coverage)."""
+    _coverage_waiver_rows()
+
+
+def coverage_waivers(addr: int) -> list[dict]:
+    """specs/coverage_waivers.tsv (lead file; owner decision 2026-12-11): target-body blocks reachable
+    only on paths where the ORIGINAL then faults (kind=fault), plus lead-proven dead blocks and
+    directions (kind=dead, owner ruling 2026-12-19). The coverage gate drops only those blocks of
+    that function and reports the waiver in the verdict. Workers never write it.
+    block_start may also be "<va>:taken" or "<va>:fallthrough": that direction of the conditional
+    branch at <va> (which must be one of the function's conditional branches, checked by
+    check_waiver_directions) is waived like a lead-proven dead direction; such rows carry
+    "direction": (va, taken) and block_start None."""
+    return [row for row in _coverage_waiver_rows() if row["function_addr"] == addr]
 
 
 def waiver_label(w: dict) -> str:
