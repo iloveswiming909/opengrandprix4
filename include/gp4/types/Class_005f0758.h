@@ -42,11 +42,16 @@
 #pragma pack(push, 1)
 struct Class_005f0758 {
     const void* vtable;     // 0x000 confirmed: 0x0046bba0 (w), 0x0046bbe0 (r) | vtable 0x005f0758 (0x005f0818 in the derived class)
-    int32_t rest_004;       // 0x004 confirmed: 0x0046bd40 (r); also another width: 0x0046bbc0 (w) | what is left after the 6,000 division; written only by the derived slot 3 0x0046bca0 (todo); first dword of the slot-1 copy
-    int32_t part_008;       // 0x008 confirmed: 0x0046bc80 (r), 0x0046bd40 (r) | (rest after +0x0c) / 6,000, written by slot 3
-    int32_t part_00c;       // 0x00c confirmed: 0x0046bc80 (r), 0x0046bd40 (r) | (rest after +0x10) / 60,000, written by slot 3
-    int32_t part_010;       // 0x010 provisional: written only by slot 3 (0x0046bbf0, 0x0046bca0, both todo) | value / 3,600,000, or 0 below that
-    uint32_t words_014[6];  // 0x014 provisional: copied (with +0x04..+0x13) by slot 1 0x0046bbc0; no other use seen
+    union {
+        struct {
+            int32_t rest_004;       // 0x004 confirmed: 0x0046bd40 (r); also another width: 0x0046bbc0 (w) | what is left after the 6,000 division; written only by the derived slot 3 0x0046bca0 (todo); first dword of the slot-1 copy
+            int32_t part_008;       // 0x008 confirmed: 0x0046bc80 (r), 0x0046bd40 (r) | (rest after +0x0c) / 6,000, written by slot 3
+            int32_t part_00c;       // 0x00c confirmed: 0x0046bc80 (r), 0x0046bd40 (r) | (rest after +0x10) / 60,000, written by slot 3
+            int32_t part_010;       // 0x010 provisional: written only by slot 3 (0x0046bbf0, 0x0046bca0, both todo) | value / 3,600,000, or 0 below that
+            uint32_t words_014[6];  // 0x014 provisional: copied (with +0x04..+0x13) by slot 1 0x0046bbc0; no other use seen
+        };
+        uint32_t unk_004[10];  // dword-block view of rest_004..words_014 copied by slot 1 0x0046bbc0
+    };
     uint32_t value;         // 0x02c confirmed: 0x0046bbe0 (w), 0x0046bd40 (r) | the raw count; slot 3 compares it unsigned (jb); the derived slot 2 treats 0 and values above 600,000 as no time
 };
 #pragma pack(pop)

@@ -346,3 +346,57 @@ For your L7/L8 follow-ups:
 - The clock cluster is now blocked by layouts (faults on random object bytes) and by WaitForSingleObject,
   ReleaseMutex and FileTimeToLocalFileTime, not by the clock.
 - DirectSound is left with the Lock blocker (0x005ae660 -> 0x005ae6a0) and the 3D-buffer QI refusal.
+
+### 2026-12-19 (laptop sessions 32-37, branch `devin/laptop-adoption-01`)
+
+- **Re-adoption list, sessions 32-36: done.** 18 headers are newly adopted: `RenderTextureManager.h`,
+  `GPAudio.h`, `SampleBank.h`, `Class_005f04e8.h`, `Class_005f0580.h`, `Class_005f0584.h`,
+  `Class_005f0588.h`, `Class_005f05bc.h`, `Class_005f05c8.h`, `Class_005f05cc.h`, `Class_005f0ebc.h`,
+  `Class_005f0efc.h`, `Class_005f0f08.h`, `Class_005f0f48.h`, `Class_005f0f64.h`, `Class_005f9c08.h`,
+  `Class_005f9e28.h` and `Class_005f9e74.h`. Ten already-adopted headers were refreshed: `CAAudioDriverDX8EAX.h`,
+  `CReflectedScene.h`, `Class_005f04b8.h`, `Class_005f04b8_members.h`, `Class_005f0504.h`,
+  `Class_005f0548.h`, `Class_005f0b44.h`, `Class_005f0e54.h`, `Class_005f0f38.h` and
+  `Class_005f0f38_members.h`. `ADOPTED.md` is updated. The four "not a change" files were not re-adopted.
+  - `tools/check_types.py --source adopted` over those 28 headers: **28/28 PASS, 0 straddles**.
+  - All 94 adopted type headers compile together with the MSVC x86 flags.
+  - `Class_005f0f64` needed one comment correction in the adopted copy: `0x004cac70` is the
+    F1AudioDataReceiver constructor, not a method of `Class_005f0f64`. Written as the laptop had it,
+    `check_types` treated it as a method and falsely reported the receiver's `+4` child-pointer store as a
+    straddle of `GPAudio::flag_004`. With the wording corrected the header passes.
+- **`layout_gen`'s D3D8 blocker: fixed.** It now parses the simple value structs of `include/gp4/com.h` and
+  `include/gp4/d3d8.h` itself (including multi-declarator lines such as `uint32_t X, Y, Width, Height;` and
+  nested value types), inferring 32-bit MSVC offsets; interface structs are skipped. An adopted struct with no
+  exact sizeof assert now omits the layout `size` key rather than writing JSON null, which the emulator already
+  treats as unknown. `python -m gp4re.layout_gen gen` wrote the 25 adopted-type layouts and `gen --check` is clean.
+  `tests.test_layout_gen`: 7/7. Because real D3D8 members now inline, `type_Class_005f04b8.json` and
+  `type_CReflectedScene.json` carry real viewport/member fields instead of the earlier generic byte fill.
+- **L11's 37 `header-correct` rows: applied in the adopted headers and compile-verified.** The mechanism is
+  anonymous-union compatibility views over the primary fields, with plain new fields only where the access was
+  really in padding (`Class_005f0548::unk_1e8`, `Class_005fa2f8::unk_174/unk_175`). Indexed accesses are arrays
+  of their full evidenced span (`unk_004[10]`, `unk_00c[0x80]`, the two four-dword copy blocks, `unk_074[8]`,
+  the audio `unk_100[12]`, and full-size byte views of the embedded opaque members). `Class_005faa50`'s
+  `+0x74` view is declared once in its base `Class_005fa6b0`, because that is where the overlapped fields live;
+  the derived class inherits it. The aliases are documented in the headers; `ADOPTED.md` notes that overlapping
+  union views are not separate primary-layout rows.
+  - `CarDynamicData::unk_09a` is consolidated as **int16_t**: most reads widen it signed, while the one
+    uint16_t read in `0x0040f19d` is bit-identical through the ordinary conversion. One declaration row in the
+    TSV is corrected accordingly.
+  - `0x00457060` needed one extra alias, `Class_005f0548::unk_1c0`, overlapping `blocks_1b8[2]`. The original
+    `blocks_1b8[2]` substitution was semantically right but made MSVC emit commuted base/index forms in two
+    effective addresses. The direct member alias keeps the object byte-identical; the two judgement rows are
+    updated to it.
+  - Result for the 30 files that were blocked only on these rows: **30/30 compile object-identical** with
+    `tools/laptop_phase6_judge_verify.py`.
+  - As a wider check, the full 130-file judgement run is **129/130 identical**. The remaining file,
+    `0x004d2980`, is not one of the 30 and uses no header-correct row: MSVC emits the same initialisation
+    stores in a different order inside one scheduling window. There is no opcode, immediate, offset or semantic
+    difference. I left that as a judgement caveat rather than adding a large set of overlapping scalar aliases
+    or reintroducing raw offset accesses just to control instruction scheduling.
+  - `Class_005fa374`'s remaining `check_types` straddle was read by hand: `0x005bcc50` zeroes `+0xc..+0xf`
+    as one dword after destroying the list, covering `field_0c`, `field_0d` and two pad bytes. Under the owner's
+    straddle rule this is a multi-field access, not a width change; the field comment now says so. The scanner
+    has no multi-field waiver mechanism, so it still prints the finding.
+- **Carried lane-B accept `0x00457710`: committed.** It is ledger-accepted by dv050 (emu 200/200; the lane-B
+  note records only `0x45774d:taken` missing) and compiles in this branch. `docs/devin/SESSION-2026-12-19-laneb.md`
+  is committed with it so the provisional names and lead items are not lost. The accidental zero-byte `nul` in
+  the old worktree is not part of this PR.

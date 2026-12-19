@@ -54,6 +54,53 @@ GP4_LAYOUT_GLOBAL(uint8_t, 0x00833cd5);
 """
 
 
+class SdkStructs(unittest.TestCase):
+    def test_d3d8_value_structs_parse_multi_declarators(self):
+        structs = lg.sdk_structs()
+        viewport = {m["name"]: m for m in structs["D3DVIEWPORT8"]["members"]}
+        self.assertEqual(structs["D3DVIEWPORT8"]["size"], 24)
+        self.assertEqual([(n, viewport[n]["off"]) for n in ("X", "Y", "Width", "Height", "MinZ", "MaxZ")],
+                         [("X", 0), ("Y", 4), ("Width", 8), ("Height", 12), ("MinZ", 16), ("MaxZ", 20)])
+        caps = {m["name"]: m for m in structs["D3DCAPS8"]["members"]}
+        self.assertEqual(structs["D3DCAPS8"]["size"], 212)
+        self.assertEqual(caps["PrimitiveMiscCaps"]["off"], 32)
+        self.assertEqual(caps["MaxVertexW"]["off"], 112)
+        self.assertEqual(caps["MaxPixelShaderValue"]["off"], 208)
+        present = {m["name"]: m for m in structs["D3DPRESENT_PARAMETERS"]["members"]}
+        self.assertEqual(present["hDeviceWindow"]["ctype"], "void *")
+        self.assertEqual(present["FullScreen_PresentationInterval"]["off"], 48)
+
+    def test_embedded_d3d8_struct_inlines_in_adopted_layout(self):
+        text = """#pragma pack(push, 1)
+struct Outer {
+    uint8_t pad_000[0x1c];
+    D3DVIEWPORT8 viewport_01c;
+    uint32_t tail;
+};
+#pragma pack(pop)
+static_assert(offsetof(Outer, viewport_01c) == 0x1c, "viewport");
+static_assert(offsetof(Outer, tail) == 0x34, "tail");
+static_assert(sizeof(Outer) == 0x38, "sizeof Outer");
+"""
+        known = lg.sdk_structs()
+        known.update(lg.parse_structs(text))
+        fields = {(f["off"], f["type"]) for f in lg.struct_fields(known, "Outer")}
+        self.assertIn((0x1c, "u32"), fields)       # X
+        self.assertIn((0x20, "u32"), fields)       # Y
+        self.assertIn((0x28, "u32"), fields)       # Width
+        self.assertIn((0x30, "f32"), fields)       # MinZ
+        self.assertIn((0x34, "u32"), fields)       # the member after the viewport
+
+    def test_unknown_size_is_omitted_not_null(self):
+        text = """struct LowerBound {
+    uint32_t field_00;
+};
+static_assert(offsetof(LowerBound, field_00) == 0x0, "field");
+"""
+        lay = lg.struct_layouts(text, lg.parse_structs(text))["type_LowerBound"]
+        self.assertNotIn("size", lay)
+
+
 class FromHeader(unittest.TestCase):
     def test_hand_written_header(self):
         got = lg.parse_header(HEADER)
