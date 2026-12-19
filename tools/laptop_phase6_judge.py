@@ -134,6 +134,13 @@ def member_expr(code_ct: str, code_arr: bool, code_cnt: int, hdr: dict, var: str
                 f"identical: {hct} read back as {code_ct} (same bits, same expression type)" + st)
     if S.width(base) is not None and S.width(base) == S.width(hct):
         kind = "pun-float" if "float" in (base, hct) or "double" in (base, hct) else "pun-ptr"
+        # a value cast reads the same bytes without an aliased lvalue, which MSVC can
+        # schedule differently (0x005b2470).  Only for reads of non-const top-level
+        # members: reinterpret_cast must not drop the header's cv-qualification.
+        hr = header_raw(t, path) if t else None
+        if kind == "pun-ptr" and not lv and hr is not None and not hr.startswith("const "):
+            return (f"reinterpret_cast<{code_ct}>({var}->{path})", kind,
+                    f"identical: same-width value cast ({code_ct} vs {hr})" + st)
         # via void*: legal whatever the member's cv-qualification (T** -> const U** is not)
         return (f"(*reinterpret_cast<{code_ct}*>(const_cast<void*>"
                 f"(static_cast<const void*>(&{var}->{path}))))", kind,
@@ -317,11 +324,11 @@ def judge_struct(f, hs, fl, adop, names, rows, mech):
         if x["array"]:
             arr = [s_ for s_ in slots.get(x["off"], []) if s_["array"]]
             if arr:
+                # an array member of the right element type serves decay and a[i] identically
+                # whatever its declared bound (union byte-views deliberately differ)
                 n = sum(1 for s_ in fl(t) if s_["whole"] == arr[0]["whole"])
-                if n == x["count"]:
-                    dec[mn] = {"hdr": arr[0], "kind": "arr", "count": n}
-                    continue
-                x = dict(x, hcnt=n)
+                dec[mn] = {"hdr": arr[0], "kind": "arr", "count": n}
+                continue
             dec[mn] = {"hdr": None, "kind": "header-correct",
                        "why": f"{mn} (+{x['off']:#x}, {x['ctype']}[{x['count']}])"}
             header_fixes.append((mn, x))
@@ -429,7 +436,9 @@ def judge_struct(f, hs, fl, adop, names, rows, mech):
                 if c["ctype"] == x["ctype"].removeprefix("const ").strip():
                     rep = f"{v}->{c['whole']}"
                     rule = "struct"
-                    risk = "identical: same array declaration"
+                    risk = ("identical: same array declaration" if d["count"] == x["count"]
+                            else f"identical: {x['ctype']}[{x['count']}] accessed through "
+                                 f"{c['ctype']}[{d['count']}]; the declared bound differs")
                 else:
                     rep = (f"(reinterpret_cast<{x['raw']}*>(const_cast<void*>"
                            f"(static_cast<const void*>(&{v}->{c['whole']}[0]))))")

@@ -74,22 +74,54 @@ def headers() -> dict[str, dict]:
     for h in sorted(TYPES.glob("*.h")):
         text = h.read_text(encoding="utf-8")
         cur = None
+        u_runs = None          # inside `union {`: cumulative uoff per open run ([] = broken)
         for line in text.splitlines():
             m = _S_STRUCT.match(line)
             if m:
-                cur = out.setdefault(m.group(1), {"base": m.group(2), "size": None, "header": h.name, "members": []})
+                cur = out.setdefault(m.group(1), {"base": m.group(2), "size": None, "header": h.name, "members": [], "unions": []})
+                u_runs = None
                 continue
             if cur is not None and line.startswith("}"):
                 cur = None
+                u_runs = None
                 continue
             if cur is not None:
+                if re.match(r"\s*union\s*\{", line):
+                    u_runs = [0]
+                    u_grp = []
+                    cur["unions"].append(u_grp)
+                    continue
+                if u_runs is not None:
+                    if re.match(r"\s*struct\s*\{", line):
+                        u_runs.append(0)
+                        continue
+                    if line.strip() == "};":
+                        u_runs.pop()       # ends an inner `struct {}` run, or the union itself
+                        if not u_runs:
+                            u_runs = None
+                        continue
                 mm = _S_MEMBER.match(line)
                 if mm:
                     ctype, name, dims, comment = mm.groups()
                     st = STATUS_RE.search(comment or "")
-                    cur["members"].append({"name": name, "ctype": canon(ctype),
-                                           "dims": [int(d, 0) for d in re.findall(r"\[\s*(0x[0-9a-fA-F]+|\d+)\s*\]", dims or "")],
-                                           "off": None, "status": st.group(1) if st else "unmarked"})
+                    mem = {"name": name, "ctype": canon(ctype),
+                           "dims": [int(d, 0) for d in re.findall(r"\[\s*(0x[0-9a-fA-F]+|\d+)\s*\]", dims or "")],
+                           "off": None, "status": st.group(1) if st else "unmarked"}
+                    cur["members"].append(mem)
+                    if u_runs is not None and u_runs[-1] is not None:
+                        # members of an inner `struct {}` run advance sequentially; members
+                        # declared directly on the union are alternatives, each at uoff 0
+                        mem["uoff"] = u_runs[-1] if len(u_runs) > 1 else 0
+                        u_grp.append(mem)
+                        if len(u_runs) > 1:
+                            w = width(mem["ctype"])
+                            if w is None:
+                                u_runs[-1] = None     # unknown member size: the run's uoffs stop here
+                            else:
+                                cnt = 1
+                                for d in mem["dims"]:
+                                    cnt *= d
+                                u_runs[-1] += w * cnt
         for sname, f, off in _S_OFF.findall(text):
             for mem in out.get(sname, {}).get("members", []):
                 if mem["name"] == f:
@@ -97,6 +129,17 @@ def headers() -> dict[str, dict]:
         for sname, n in _S_SIZE.findall(text):
             if sname in out:
                 out[sname]["size"] = int(n, 0)
+        # union members carry no asserts: off = the union's base + their running uoff, the
+        # base taken from any member of the same union an assert resolved
+        for s in out.values():
+            for grp in s.pop("unions", []):
+                for mem in grp:
+                    if mem.get("off") is not None and mem.get("uoff") is not None:
+                        base = mem["off"] - mem["uoff"]
+                        for m2 in grp:
+                            if m2["off"] is None:
+                                m2["off"] = base + m2["uoff"]
+                        break
     return out
 
 
