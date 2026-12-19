@@ -1,4 +1,7 @@
 {
+  "read_config_from": {
+    "claude": false
+  },
   "permissions": {
     "deny": [
       "Write(Grand-Prix-4/**)",

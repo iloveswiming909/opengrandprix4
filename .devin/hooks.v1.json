@@ -5,7 +5,7 @@
       "hooks": [
         {
           "type": "command",
-          "command": "python tools/hooks/guard.py --devin",
+          "command": "python -c \"import os,sys,runpy;from pathlib import Path;h=Path('tools','hooks','guard.py');c=[Path.cwd(),*Path.cwd().parents]+[Path(os.environ[k]) for k in ('DEVIN_PROJECT_DIR','CLAUDE_PROJECT_DIR') if os.environ.get(k)];f=next((str(d/h) for d in c if (d/h).is_file()),None);f or (sys.stderr.write('gp4 guard: tools/hooks/guard.py not found from '+os.getcwd()+chr(10)),sys.exit(2));sys.argv=[f,'--devin'];runpy.run_path(f,run_name='__main__')\"",
           "timeout": 30
         }
       ]

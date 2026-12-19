@@ -26,6 +26,7 @@ import os
 import re
 import shlex
 import sys
+import time
 from pathlib import Path, PurePosixPath
 
 SCRATCH = "build/scratch/"
@@ -58,7 +59,47 @@ WRITERS = {"tee", "touch", "truncate", "rm", "rmdir", "cp", "mv", "ln", "install
 
 def deny(reason: str) -> None:
     sys.stderr.write(f"Blocked by the gp4 {ROLE} guard: {reason}\n")
+    _log("deny", reason)
     sys.exit(2)
+
+
+LOG: Path | None = None   # <project>/build/hooks/guard.log (untracked): every refusal, to diagnose a block
+EVENT: dict = {}
+
+
+def _log(kind: str, reason: str) -> None:
+    try:
+        if LOG is None:
+            return
+        LOG.parent.mkdir(parents=True, exist_ok=True)
+        data = EVENT.get("tool_input") or {}
+        brief = {k: (v if len(str(v)) <= 300 else str(v)[:300] + "...") for k, v in data.items()
+                 if k not in ("content", "new_string", "old_string", "new_source")}
+        rec = {"t": time.strftime("%Y-%m-%d %H:%M:%S"), "kind": kind, "role": ROLE, "devin": DEVIN,
+               "tool": EVENT.get("tool_name"), "keys": sorted(data), "input": brief, "hook_cwd": os.getcwd(),
+               "DEVIN_PROJECT_DIR": os.environ.get("DEVIN_PROJECT_DIR"),
+               "CLAUDE_PROJECT_DIR": os.environ.get("CLAUDE_PROJECT_DIR"), "reason": reason}
+        with open(LOG, "a", encoding="utf-8") as f:
+            f.write(json.dumps(rec) + "\n")
+    except Exception:
+        pass
+
+
+PATH_KEYS = ("file_path", "path", "notebook_path", "target_file", "filename", "file")
+
+
+def _path_arg(data: dict) -> str:
+    return next((str(data[k]) for k in PATH_KEYS if data.get(k)), "")
+
+
+def _norm(raw: str) -> str:
+    """Normalise a path from Devin/Claude on Windows: quotes, backslashes, MSYS `/c/...` drives."""
+    s = str(raw).strip().strip("\"'").replace("\\", "/")
+    if os.name == "nt":
+        m = re.match(r"^/([a-zA-Z])(/|$)", s)
+        if m:
+            s = f"{m.group(1)}:/" + s[3:]
+    return s
 
 
 def is_worktree(project: Path) -> bool:
@@ -78,7 +119,7 @@ def in_worktree(p: Path) -> bool:
 
 
 def _resolve(raw: str, base: Path) -> Path:
-    p = Path(os.path.expanduser(str(raw).strip().strip('"\'').replace("\\", "/")))
+    p = Path(os.path.expanduser(_norm(raw)))
     return (p if p.is_absolute() else base / p).resolve()
 
 
@@ -100,7 +141,7 @@ def lane_a_call(tool: str, data: dict, cwd: Path) -> bool:
     apply_patch whose every file is, or a shell command run there (workdir, a leading `cd <dir> &&`,
     or `git -C <dir>`) that carries no worker mark."""
     if tool in ("write", "edit", "notebook_edit"):
-        raw = data.get("file_path") or data.get("notebook_path") or data.get("path") or ""
+        raw = _path_arg(data)
         return bool(raw) and in_worktree(_resolve(raw, cwd))
     if tool == "apply_patch":
         text = "\n".join(v for v in data.values() if isinstance(v, str))
@@ -121,8 +162,7 @@ def lane_a_call(tool: str, data: dict, cwd: Path) -> bool:
 def check_path(raw: str, cwd: Path, project: Path) -> str | None:
     if raw.lower() in ("/dev/null", "nul", "/dev/stdout", "/dev/stderr"):
         return None
-    p = Path(os.path.expanduser(raw.replace("\\", "/")))
-    p = (p if p.is_absolute() else cwd / p).resolve()
+    p = _resolve(raw, cwd)
     try:
         rel = p.relative_to(project).as_posix()
     except ValueError:
@@ -149,7 +189,8 @@ def check_path(raw: str, cwd: Path, project: Path) -> str | None:
 
 def bash_targets(cmd: str) -> list[str]:
     try:
-        lex = shlex.shlex(cmd, posix=True, punctuation_chars=";&|<>")
+        # Windows paths (C:\\Users\\...) would lose their backslashes as posix escapes
+        lex = shlex.shlex(re.sub(r"\\(?=[\w.$-])", "/", cmd), posix=True, punctuation_chars=";&|<>")
         lex.whitespace_split = True
         toks = list(lex)
     except ValueError:
@@ -198,16 +239,34 @@ def _seg_targets(seg: list[str]) -> list[str]:
 
 
 def main() -> None:
-    ev = json.load(sys.stdin)
+    global LOG, EVENT
+    # Devin and Claude send UTF-8; Windows Python would decode stdin as cp1252 and fail closed
+    ev = json.loads(sys.stdin.buffer.read().decode("utf-8", "replace") or "{}")
+    EVENT = ev
     tool = ev.get("tool_name", "")
     data = ev.get("tool_input") or {}
-    cwd = Path(ev.get("cwd") or os.getcwd()).resolve()
-    project = Path(os.environ.get("CLAUDE_PROJECT_DIR") or os.environ.get("DEVIN_PROJECT_DIR") or cwd).resolve()
+    here = Path(os.getcwd()).resolve()
+    env_dir = os.environ.get("CLAUDE_PROJECT_DIR") or os.environ.get("DEVIN_PROJECT_DIR")
+    # without a project variable: the checkout this guard lives in (tools/hooks/guard.py)
+    project = Path(_norm(env_dir)).resolve() if env_dir else Path(__file__).resolve().parents[2]
+    LOG = project / "build" / "hooks" / "guard.log"
+    # Devin's payload has no cwd, and its hook process need not start in the project: relative paths
+    # then resolve against the project, not wherever the hook happened to run
+    if ev.get("cwd"):
+        cwd = Path(_norm(ev["cwd"])).resolve()
+    else:
+        try:
+            here.relative_to(project)
+            cwd = here
+        except ValueError:
+            cwd = project
     lane_a = lane_a_call(tool, data, cwd)
     if DEVIN and ROLE != "laptop" and (is_worktree(project) or in_worktree(Path.cwd().resolve()) or lane_a):
         return
     if tool in ("Write", "Edit", "MultiEdit", "NotebookEdit", "write", "edit", "notebook_edit"):
-        raw = data.get("file_path") or data.get("notebook_path") or ""
+        raw = _path_arg(data)
+        if not raw:
+            deny(f"no file path in the {tool} call (keys: {', '.join(sorted(data)) or 'none'})")
         why = check_path(raw, cwd, project)
         if why:
             deny(why)
@@ -246,6 +305,10 @@ def main() -> None:
 
 if __name__ == "__main__":
     try:
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+    try:
         DEVIN = "--devin" in sys.argv
         if DEVIN and os.environ.get("GP4_ROLE"):
             ROLE = os.environ["GP4_ROLE"]
@@ -257,4 +320,4 @@ if __name__ == "__main__":
     except SystemExit:
         raise
     except Exception as e:  # fail closed
-        deny(f"guard error: {e}")
+        deny(f"guard error: {type(e).__name__}: {e}")
