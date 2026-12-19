@@ -26,14 +26,17 @@ import os
 import re
 import shlex
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 SCRATCH = "build/scratch/"
 # --role layout (.claude/agents/gp4-layout.md): the layout and type author also writes layouts,
 # adopted type headers and its own build/ files; never include/gp4/types/proposed/ (the laptop's)
 ROLE_WRITE = {"worker": (SCRATCH,),
-              "layout": ("specs/layouts/", "include/gp4/types/", "build/")}
-ROLE_DENY = {"worker": (), "layout": ("include/gp4/types/proposed/",)}
+              "layout": ("specs/layouts/", "include/gp4/types/", "build/"),
+              "laptop": ("include/gp4/types/proposed/", "docs/names/", "docs/types/", "docs/laptop/",
+                         "docs/t3/", "tools/t3/", "docs/LAPTOP-TASKS.md")}
+ROLE_WRITE_GLOBS = {"worker": (), "layout": (), "laptop": ("tools/laptop_*.py",)}
+ROLE_DENY = {"worker": (), "layout": ("include/gp4/types/proposed/",), "laptop": ()}
 ROLE = "worker"
 DEVIN = False
 LEAD_ONLY = ("analyze", "exclude", "include", "requeue", "sweep", "names", "goal", "export", "fpucw",
@@ -126,6 +129,15 @@ def check_path(raw: str, cwd: Path, project: Path) -> str | None:
         return f"{raw} is outside the repository"
     if any((rel + "/").startswith(d) for d in ROLE_DENY[ROLE]):
         return f"{raw}: the laptop's proposals are never edited"
+    if ROLE == "laptop":
+        dirs = tuple(d for d in ROLE_WRITE[ROLE] if d.endswith("/"))
+        exact = tuple(d for d in ROLE_WRITE[ROLE] if not d.endswith("/"))
+        globbed = any(len(PurePosixPath(rel).parts) == len(PurePosixPath(g).parts)
+                      and PurePosixPath(rel).match(g) for g in ROLE_WRITE_GLOBS[ROLE])
+        if rel in exact or any((rel + "/").startswith(d) for d in dirs) or globbed:
+            return None
+        return (f"{raw}: the laptop writes only include/gp4/types/proposed/, docs/names/, docs/types/, "
+                "docs/laptop/, docs/t3/, tools/laptop_*.py, tools/t3/ and docs/LAPTOP-TASKS.md")
     if any((rel + "/").startswith(d) for d in ROLE_WRITE[ROLE]):
         if ROLE == "layout" and rel.startswith("include/gp4/types/") and "/" in rel[len("include/gp4/types/"):]:
             return f"{raw}: only headers directly in include/gp4/types/"
@@ -191,7 +203,8 @@ def main() -> None:
     data = ev.get("tool_input") or {}
     cwd = Path(ev.get("cwd") or os.getcwd()).resolve()
     project = Path(os.environ.get("CLAUDE_PROJECT_DIR") or os.environ.get("DEVIN_PROJECT_DIR") or cwd).resolve()
-    if DEVIN and (is_worktree(project) or in_worktree(Path.cwd().resolve()) or lane_a_call(tool, data, cwd)):
+    lane_a = lane_a_call(tool, data, cwd)
+    if DEVIN and ROLE != "laptop" and (is_worktree(project) or in_worktree(Path.cwd().resolve()) or lane_a):
         return
     if tool in ("Write", "Edit", "MultiEdit", "NotebookEdit", "write", "edit", "notebook_edit"):
         raw = data.get("file_path") or data.get("notebook_path") or ""
@@ -217,6 +230,8 @@ def main() -> None:
             except ValueError:
                 deny(f"workdir {data['workdir']} is outside the repository")
         for pat, why in DENY_BASH:
+            if ROLE == "laptop" and lane_a and why.startswith("git is the lead's"):
+                continue
             if re.search(pat, cmd, re.I):
                 deny(why)
         m = re.findall(r"\bgp4re\s+(?:--agent\s+\S+\s+)?(\w+)(?:\s+(\w+))?", cmd)
@@ -232,10 +247,12 @@ def main() -> None:
 if __name__ == "__main__":
     try:
         DEVIN = "--devin" in sys.argv
+        if DEVIN and os.environ.get("GP4_ROLE"):
+            ROLE = os.environ["GP4_ROLE"]
         if "--role" in sys.argv:
             ROLE = sys.argv[sys.argv.index("--role") + 1]
-            if ROLE not in ROLE_WRITE:
-                raise ValueError(f"unknown role {ROLE}")
+        if ROLE not in ROLE_WRITE:
+            raise ValueError(f"unknown role {ROLE}")
         main()
     except SystemExit:
         raise
