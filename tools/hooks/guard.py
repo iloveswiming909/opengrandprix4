@@ -248,7 +248,9 @@ def main() -> None:
     env_dir = os.environ.get("CLAUDE_PROJECT_DIR") or os.environ.get("DEVIN_PROJECT_DIR")
     # without a project variable: the checkout this guard lives in (tools/hooks/guard.py)
     project = Path(_norm(env_dir)).resolve() if env_dir else Path(__file__).resolve().parents[2]
-    LOG = project / "build" / "hooks" / "guard.log"
+    # GP4_GUARD_LOG: a file to log refusals to, or "off" (the tests: their refusals are deliberate)
+    log_env = os.environ.get("GP4_GUARD_LOG", "")
+    LOG = None if log_env.lower() == "off" else Path(log_env) if log_env else project / "build" / "hooks" / "guard.log"
     # Devin's payload has no cwd, and its hook process need not start in the project: relative paths
     # then resolve against the project, not wherever the hook happened to run
     if ev.get("cwd"):
