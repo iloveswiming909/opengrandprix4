@@ -33,7 +33,7 @@
 
 #pragma pack(push, 1)
 struct Class_005f04e8 {
-    const void* vtable;     // 0x000 confirmed: 0x0044e6f0 (w), 0x0044e740 (w) | vtable 0x005f04e8
+    const void* vtable;     // 0x000 confirmed: 0x0044e6f0 (w), 0x0044e740 (w), 0x004565e0 (r); also another width: 0x004565e0 (a) | vtable 0x005f04e8
     uint32_t value_04;      // 0x004 confirmed: 0x0044e6f0 (w) | cleared by the constructor; the loader
                             //   0x00456190 (todo) then stores a parser dword (0x0045a230)
     float matrix_08[16];    // 0x008 confirmed: 0x0044e6f0 (w) | 4x4 row-major, identity; the loader

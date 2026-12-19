@@ -29,8 +29,9 @@
 //
 // VTABLE: GP4 0x005f0548 (7 slots). 0 and 1 0x00448f80 (accepted, shared: an empty stdcall `ret 0x14`); 2 0x00454480
 //   (todo, deleting destructor; 0x00448f90 / 0x0045f190 / 0x00452330 accepted in the derived tables); 3 0x00456650
-//   (todo, shared by 0x005f0464); 4 0x00457060 (todo, shared by all four); 5 0x00458850 (todo, shared by 0x005f0464
-//   and 0x005f060c); 6 0x004596b0 (accepted, shared by 0x005f0464 and 0x005f060c; 0x00454290 in 0x005f0524).
+//   (todo, shared by 0x005f0464); 4 0x00457060 (todo, shared by 0x005f0464 and 0x005f0524; 0x005f060c overrides it
+//   with 0x0045f900, which calls it); 5 0x00458850 (todo, shared by 0x005f0464 and 0x005f060c); 6 0x004596b0
+//   (accepted, shared by 0x005f0464 and 0x005f060c; 0x00454290 in 0x005f0524).
 // SIZE 0x298
 #ifndef GP4_TYPES_PROPOSED_CLASS_005F0548_H
 #define GP4_TYPES_PROPOSED_CLASS_005F0548_H
@@ -71,7 +72,9 @@ struct Class_005f0548 {
     int32_t* list_20c;          // 0x20c provisional: cleared by the constructor | popped by the cleanup (-1 skipped, 0x00451220 on the others), then freed
     void* chain_210;            // 0x210 provisional: cleared by the constructor | a heap chain (next at +0x4) freed by the cleanup
     void* chain_214;            // 0x214 provisional: cleared by the constructor | a heap chain (next at +0x4) freed by the cleanup
-    uint8_t pad_218[0x8];
+    uint8_t flag_218;           // 0x218 provisional: written by 0x00454800 (todo, out argument) and read by the loader slot 0x00456650 (todo) | passed on to 0x004664d0 per record
+    uint8_t pad_219[0x3];
+    void* loader_21c;           // 0x21c provisional: stored and read by the loader slot 0x00456650 (todo) | its argument: the parser object ([arg+8] is the GP4MESH file name)
     uint32_t field_220;         // 0x220 provisional: cleared by the constructor
     float scale_224;            // 0x224 provisional: 1.0f from the constructor
     uint32_t field_228;         // 0x228 provisional: cleared by the constructor
@@ -117,6 +120,8 @@ static_assert(offsetof(Class_005f0548, count_208) == 0x208, "Class_005f0548::cou
 static_assert(offsetof(Class_005f0548, list_20c) == 0x20c, "Class_005f0548::list_20c");
 static_assert(offsetof(Class_005f0548, chain_210) == 0x210, "Class_005f0548::chain_210");
 static_assert(offsetof(Class_005f0548, chain_214) == 0x214, "Class_005f0548::chain_214");
+static_assert(offsetof(Class_005f0548, flag_218) == 0x218, "Class_005f0548::flag_218");
+static_assert(offsetof(Class_005f0548, loader_21c) == 0x21c, "Class_005f0548::loader_21c");
 static_assert(offsetof(Class_005f0548, field_220) == 0x220, "Class_005f0548::field_220");
 static_assert(offsetof(Class_005f0548, scale_224) == 0x224, "Class_005f0548::scale_224");
 static_assert(offsetof(Class_005f0548, field_228) == 0x228, "Class_005f0548::field_228");

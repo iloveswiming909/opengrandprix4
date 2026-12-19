@@ -39,7 +39,7 @@
 #pragma pack(push, 1)
 struct RenderTextureManager {
     const void* vtable;          // 0x000 confirmed: 0x0045df90 (w), 0x0045e0a0 (w) | vtable 0x005f05f0
-    Class_005f04b8* manager_004; // 0x004 confirmed: 0x0045df90 (w) | the constructor's argument, the
+    Class_005f04b8* manager_004; // 0x004 confirmed: 0x0045df90 (rw), 0x0045e0a0 (r) | the constructor's argument, the
                                  //   device-state manager at 0x00a4dc28; +0x8 is the IDirect3DDevice8,
                                  //   +0x4 the ecx of the destructor's record calls
     uint32_t count_008;          // 0x008 confirmed: 0x0045df90 (w), 0x0045e0a0 (rw) | live entries in
@@ -47,9 +47,9 @@ struct RenderTextureManager {
     void* records_00c;           // 0x00c confirmed: 0x0045df90 (w), 0x0045e0a0 (r) | HeapAlloc(0xe0):
                                  //   eight 0x1c-byte records; the destructor hands each record's +0x18
                                  //   to 0x00451220 (accepted)
-    uint32_t cap_010;            // 0x010 confirmed: 0x0045df90 (w) | entries of block_014
+    uint32_t cap_010;            // 0x010 confirmed: 0x0045df90 (rw) | entries of block_014
                                  //   (block_014 = cap_010 * 0x20 bytes)
-    void* block_014;             // 0x014 confirmed: 0x0045df90 (w), 0x0045e0a0 (r) |
+    void* block_014;             // 0x014 confirmed: 0x0045df90 (w), 0x0045e0a0 (r)
                                  //   HeapAlloc(cap_010 << 5)
     uint32_t field_018;          // 0x018 confirmed: 0x0045df90 (w) | cleared by the constructor
     uint32_t field_01c;          // 0x01c confirmed: 0x0045df90 (w) | cleared by the constructor
@@ -58,11 +58,11 @@ struct RenderTextureManager {
     uint8_t pad_044[0xc0];
     uint8_t flag_104;            // 0x104 confirmed: 0x0045df90 (w) | set to 1 by the constructor
     uint8_t pad_105[0x3];
-    uint32_t tilesX_108;         // 0x108 confirmed: 0x0045df90 (w) | backbuffer width >> 5
+    uint32_t tilesX_108;         // 0x108 confirmed: 0x0045df90 (rw) | backbuffer width >> 5
                                  //   (0x14 = 20 when GetBackBuffer fails)
-    uint32_t tilesY_10c;         // 0x10c confirmed: 0x0045df90 (w) | backbuffer height >> 5
+    uint32_t tilesY_10c;         // 0x10c confirmed: 0x0045df90 (rw) | backbuffer height >> 5
                                  //   (0x0f = 15 on failure)
-    uint8_t* cells_110;          // 0x110 confirmed: 0x0045df90 (w), 0x0045e0a0 (r) |
+    uint8_t* cells_110;          // 0x110 confirmed: 0x0045df90 (w), 0x0045e0a0 (r)
                                  //   HeapAlloc(tilesX_108 * tilesY_10c), zeroed: one byte per 32x32 tile
 };
 #pragma pack(pop)

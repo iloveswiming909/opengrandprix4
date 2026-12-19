@@ -133,6 +133,10 @@ FAMILIES = {
     "render_texture": lambda h: h in {"RenderTextureManager.h"},
     "scoped_guards": lambda h: h in {"Class_005f0f48.h"},  # session 32: RAII guard on a target's code byte
     "record_owners": lambda h: h in {"Class_005f0548.h", "Class_005f0524.h"},  # session 21: owners of an array of 0x1cc-byte records
+    # session 33: the GPAudio pair (the sound manager F1AudioDataReceiver builds) and the two member
+    # classes embedded in Class_005f0524 / Class_005f0e54
+    "audio_manager": lambda h: h in {"GPAudio.h", "Class_005f0f64.h"},
+    "member_objects": lambda h: h in {"Class_005f05cc.h", "Class_005f0efc.h"},
     "reflected_scene": lambda h: h in {"CReflectedScene.h", "Class_005f0b44.h"},  # session 30: the reflected-scene object and its draw helper
     "device_manager": lambda h: h in {"Class_005f04b8.h", "Class_005f0504.h"},  # session 31: the device-state manager (0x00a4dc28) and its handle/file manager
 }

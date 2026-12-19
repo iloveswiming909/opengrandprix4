@@ -31,20 +31,20 @@
 
 #pragma pack(push, 1)
 struct Class_005f0f48 {
-    const void* vtable;     // 0x000 confirmed: 0x004d4f20 (w), 0x004d4f80 (w), 0x004d4ec0 (w) |
+    const void* vtable;     // 0x000 confirmed: 0x004d4ec0 (w), 0x004d4f20 (w), 0x004d4f80 (w)
                             //   vtable 0x005f0f48
     uint8_t pad_04[0x4];
     uint32_t field_08;      // 0x008 confirmed: 0x004d4f20 (w) | cleared by the constructor
     uint8_t pad_0c[0x2];
-    uint8_t code_0e;        // 0x00e confirmed: 0x004d4f20 (w), 0x004d4f80 (r), 0x004d4ec0 (r) |
+    uint8_t code_0e;        // 0x00e confirmed: 0x004d4ec0 (r), 0x004d4f20 (w), 0x004d4f80 (r)
                             //   the target's +0x70 byte saved by the constructor, restored by the
                             //   destructor
     uint8_t pad_0f[0x122];
-    uint8_t armed_131;      // 0x131 confirmed: 0x004d4f20 (w), 0x004d4f80 (r), 0x004d4ec0 (r) |
+    uint8_t armed_131;      // 0x131 confirmed: 0x004d4ec0 (r), 0x004d4f20 (w), 0x004d4f80 (r)
                             //   1 by the constructor, 0 when a target is given; when 1 at
                             //   destruction the target's slot+0x74 and slot+0x18(1) run
     uint8_t pad_132[0x1a];
-    void* target_14c;       // 0x14c confirmed: 0x004d4f20 (w), 0x004d4f80 (rw), 0x004d4ec0 (rw) |
+    void* target_14c;       // 0x14c confirmed: 0x004d4ec0 (r), 0x004d4f20 (w), 0x004d4f80 (r)
                             //   the constructor's argument: [[0x00b1d3d8]+0x04]+0x238, a vtable'd
                             //   object whose +0x70 byte the guard saves and restores
 };

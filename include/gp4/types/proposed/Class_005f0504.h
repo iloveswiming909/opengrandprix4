@@ -45,7 +45,7 @@
 
 #pragma pack(push, 1)
 struct Class_005f0504 {
-    const void* vtable;             // 0x000 confirmed: 0x0044ef20 (accepted, w) | vtable 0x005f0504
+    const void* vtable;             // 0x000 confirmed: 0x0044ef20 (w) | vtable 0x005f0504
     void* owner_004;                // 0x004 provisional: ctor arg1 (0x0044ed00, deferred), the
                                     //   Class_005f04b8 manager
     uint32_t field_008;             // 0x008 provisional: 0 from 0x0044ed00 (deferred)
@@ -94,17 +94,17 @@ struct Class_005f0504 {
     uint8_t flag_b7c;               // 0xb7c provisional: 0 from 0x0044ed00; read by 0x00450ff0 (todo);
                                     //   spec byte of 0x0044ef20's instance
     uint8_t pad_b7d[3];
-    uint32_t count_b80;             // 0xb80 confirmed: 0x0044f350 (accepted, r, Count80) | slots_b90's
+    uint32_t count_b80;             // 0xb80 confirmed: 0x0044f350 (r) | slots_b90's
                                     //   used count; 0x400 from 0x0044ed00 (todo) is its capacity
     uint32_t cap_b84;               // 0xb84 provisional: 0x400 from 0x0044ed00 (deferred); slots_b94's
                                     //   capacity
     uint8_t pad_b88[8];
-    void* slots_b90;                // 0xb90 confirmed: 0x0044f350 (accepted, r, Slots90) | the first
+    void* slots_b90;                // 0xb90 confirmed: 0x0044f350 (ar) | the first
                                     //   handle pool: 0xc-byte records, the object pointer at +8;
                                     //   HeapAlloc 0x3000 zeroed (0x0044ed00, deferred)
     void* slots_b94;                // 0xb94 provisional: the second 0xc-byte-record pool; HeapAlloc
                                     //   0x3000 zeroed (0x0044ed00); read by 0x00451bb0 (todo)
-    uint32_t last_b98;              // 0xb98 confirmed: 0x0044f350 (accepted, w, Last98) | the last freed
+    uint32_t last_b98;              // 0xb98 confirmed: 0x0044f350 (w) | the last freed
                                     //   slots_b90 index, reused by 0x0044f0a0 (todo); -1 from 0x0044ed00
     int32_t last_b9c;               // 0xb9c provisional: -1 from 0x0044ed00 (deferred); slots_b94's last
                                     //   freed index

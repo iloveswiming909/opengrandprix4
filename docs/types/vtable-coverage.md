@@ -7,8 +7,8 @@ the tool's docstring; the full table is `vtable-coverage.tsv`.
 
 ## Summary
 
-- **195 split vtables** in 87 families: **82 covered** by a proposed class header, **26 uncovered game**, **87 uncovered library** (most slot functions are not `game`).
-- Uncovered game families: 22 (a family counts while any member is uncovered).
+- **195 split vtables** in 87 families: **86 covered** by a proposed class header, **22 uncovered game**, **87 uncovered library** (most slot functions are not `game`).
+- Uncovered game families: 19 (a family counts while any member is uncovered).
 - Ranked by tied files (accepted methods that use a non-global base), then accepted methods, both counted over the family's uncovered vtables only. Sizes are allocations (`push n; call 0x00446a40`, or `HeapAlloc(heap, 0, n)`) seen before a call to a function that stores an uncovered vtable.
 - Methods: distinct slot functions plus the functions that store the vtable (constructors, destructors); a function shared by several vtables counts once per vtable.
 
@@ -18,14 +18,14 @@ the tool's docstring; the full table is `vtable-coverage.tsv`.
 |---|---|---|---|---|---|---|---|
 | 1 | 0x005f0f38 | R2-cpp-renderer | 14 (13) | 4 | 4 | 6 / 0 | - |
 | 2 | 0x005f0548 | R2-cpp-renderer | 4 (2) | 7 | 3 | 7 / 7 | 0x2a8, 0x2fc |
-| 3 | 0x005f0f4c | R2-cpp-renderer | 2 (0) | 4 | 3 | 7 / 4 | 0x274 |
-| 4 | 0x005f05cc | R2-cpp-renderer | 1 (0) | 1 | 3 | 3 / 0 | - |
-| 5 | 0x005f0efc | R2-cpp-renderer | 1 (0) | 1 | 3 | 3 / 0 | - |
-| 6 | 0x005f05f4 | R2-cpp-renderer | 18 (17) | 6 | 2 | 7 / 1 | 0xc4 |
-| 7 | 0x005f9a04 | R2-cpp-renderer | 1 (0) | 2 | 2 | 4 / 0 | - |
-| 8 | 0x005f9a0c | R5-cpp-mixed | 1 (0) | 1 | 2 | 3 / 0 | - |
-| 9 | 0x005f9c14 | R5-cpp-mixed | 1 (0) | 1 | 2 | 3 / 0 | 0x24 |
-| 10 | 0x005f9c18 | R5-cpp-mixed | 1 (0) | 1 | 2 | 3 / 0 | - |
+| 3 | 0x005f05f4 | R2-cpp-renderer | 18 (17) | 6 | 2 | 7 / 1 | 0xc4 |
+| 4 | 0x005f9a04 | R2-cpp-renderer | 1 (0) | 2 | 2 | 4 / 0 | - |
+| 5 | 0x005f9a0c | R5-cpp-mixed | 1 (0) | 1 | 2 | 3 / 0 | - |
+| 6 | 0x005f9c14 | R5-cpp-mixed | 1 (0) | 1 | 2 | 3 / 0 | 0x24 |
+| 7 | 0x005f9c18 | R5-cpp-mixed | 1 (0) | 1 | 2 | 3 / 0 | - |
+| 8 | 0x005f9c48 | R5-cpp-mixed | 1 (0) | 1 | 2 | 3 / 0 | - |
+| 9 | 0x005f9e28 | R5-cpp-mixed | 1 (0) | 19 | 2 | 3 / 18 | - |
+| 10 | 0x005f9e74 | R5-cpp-mixed | 1 (0) | 2 | 2 | 3 / 1 | - |
 
 ## All uncovered game families (the L1 order)
 
@@ -33,26 +33,23 @@ the tool's docstring; the full table is `vtable-coverage.tsv`.
 |---|---|---|---|---|---|---|
 | 1 | 0x005f0f38 | R2-cpp-renderer | 14 (13) | 4 | 6 / 0 | - |
 | 2 | 0x005f0548 | R2-cpp-renderer | 4 (2) | 3 | 7 / 7 | 0x2a8, 0x2fc |
-| 3 | 0x005f0f4c | R2-cpp-renderer | 2 (0) | 3 | 7 / 4 | 0x274 |
-| 4 | 0x005f05cc | R2-cpp-renderer | 1 (0) | 3 | 3 / 0 | - |
-| 5 | 0x005f0efc | R2-cpp-renderer | 1 (0) | 3 | 3 / 0 | - |
-| 6 | 0x005f05f4 | R2-cpp-renderer | 18 (17) | 2 | 7 / 1 | 0xc4 |
-| 7 | 0x005f9a04 | R2-cpp-renderer | 1 (0) | 2 | 4 / 0 | - |
-| 8 | 0x005f9a0c | R5-cpp-mixed | 1 (0) | 2 | 3 / 0 | - |
-| 9 | 0x005f9c14 | R5-cpp-mixed | 1 (0) | 2 | 3 / 0 | 0x24 |
-| 10 | 0x005f9c18 | R5-cpp-mixed | 1 (0) | 2 | 3 / 0 | - |
-| 11 | 0x005f9c48 | R5-cpp-mixed | 1 (0) | 2 | 3 / 0 | - |
-| 12 | 0x005f9e28 | R5-cpp-mixed | 1 (0) | 2 | 3 / 18 | - |
-| 13 | 0x005f9e74 | R5-cpp-mixed | 1 (0) | 2 | 3 / 1 | - |
-| 14 | 0x005f9e8c | R5-cpp-mixed | 1 (0) | 2 | 3 / 0 | 0x40 |
-| 15 | 0x005f9e90 | R5-cpp-mixed | 1 (0) | 2 | 3 / 0 | - |
-| 16 | 0x005f9c08 | R5-cpp-mixed | 1 (0) | 1 | 3 / 0 | 0xb0 |
-| 17 | 0x005f9e88 | R5-cpp-mixed | 1 (0) | 1 | 2 / 1 | - |
-| 18 | 0x005f0504 | R2-cpp-renderer | 1 (0) | 0 | 1 / 1 | - |
-| 19 | 0x005f0b48 | R2-cpp-renderer | 1 (0) | 0 | 1 / 1 | - |
-| 20 | 0x005fad1c | R6-crt | 1 (0) | 0 | 0 / 0 | - |
-| 21 | 0x005fad2c | R6-crt | 1 (0) | 0 | 0 / 0 | - |
-| 22 | 0x005fbac4 | R6-crt | 3 (0) | 0 | 0 / 0 | - |
+| 3 | 0x005f05f4 | R2-cpp-renderer | 18 (17) | 2 | 7 / 1 | 0xc4 |
+| 4 | 0x005f9a04 | R2-cpp-renderer | 1 (0) | 2 | 4 / 0 | - |
+| 5 | 0x005f9a0c | R5-cpp-mixed | 1 (0) | 2 | 3 / 0 | - |
+| 6 | 0x005f9c14 | R5-cpp-mixed | 1 (0) | 2 | 3 / 0 | 0x24 |
+| 7 | 0x005f9c18 | R5-cpp-mixed | 1 (0) | 2 | 3 / 0 | - |
+| 8 | 0x005f9c48 | R5-cpp-mixed | 1 (0) | 2 | 3 / 0 | - |
+| 9 | 0x005f9e28 | R5-cpp-mixed | 1 (0) | 2 | 3 / 18 | - |
+| 10 | 0x005f9e74 | R5-cpp-mixed | 1 (0) | 2 | 3 / 1 | - |
+| 11 | 0x005f9e8c | R5-cpp-mixed | 1 (0) | 2 | 3 / 0 | 0x40 |
+| 12 | 0x005f9e90 | R5-cpp-mixed | 1 (0) | 2 | 3 / 0 | - |
+| 13 | 0x005f9c08 | R5-cpp-mixed | 1 (0) | 1 | 3 / 0 | 0xb0 |
+| 14 | 0x005f9e88 | R5-cpp-mixed | 1 (0) | 1 | 2 / 1 | - |
+| 15 | 0x005f0504 | R2-cpp-renderer | 1 (0) | 0 | 1 / 1 | - |
+| 16 | 0x005f0b48 | R2-cpp-renderer | 1 (0) | 0 | 1 / 1 | - |
+| 17 | 0x005fad1c | R6-crt | 1 (0) | 0 | 0 / 0 | - |
+| 18 | 0x005fad2c | R6-crt | 1 (0) | 0 | 0 / 0 | - |
+| 19 | 0x005fbac4 | R6-crt | 3 (0) | 0 | 0 / 0 | - |
 
 ## Every vtable
 
@@ -77,7 +74,7 @@ the tool's docstring; the full table is `vtable-coverage.tsv`.
 | 0x005f05a4 | R2-cpp-renderer | game | 6 | 0x005f05a4 (1) | CGP4Shader.h (no own fields) | 8 / 0 / 0 | 1 | - |
 | 0x005f05bc | R2-cpp-renderer | game | 1 | 0x005f05bc (1) | Class_005f05bc.h | 3 / 0 / 0 | 2 | - |
 | 0x005f05c8 | R2-cpp-renderer | game | 1 | 0x005f05c8 (1) | Class_005f05c8.h | 3 / 0 / 0 | 2 | - |
-| 0x005f05cc | R2-cpp-renderer | game | 1 | 0x005f05cc (1) | - | 3 / 0 / 0 | 3 | - |
+| 0x005f05cc | R2-cpp-renderer | game | 1 | 0x005f05cc (1) | Class_005f05cc.h | 3 / 0 / 0 | 3 | - |
 | 0x005f05d8 | R2-cpp-renderer | game | 6 | 0x005f05f4 (18) | CGP4ReflectionShader.h | 7 / 1 / 0 | 1 | 0x68 |
 | 0x005f05f0 | R2-cpp-renderer | game | 1 | 0x005f05f0 (1) | RenderTextureManager.h | 2 / 0 / 0 | 2 | 0x114 |
 | 0x005f05f4 | R2-cpp-renderer | game | 6 | 0x005f05f4 (18) | CGP4Shader.h | 7 / 1 / 0 | 2 | - |
@@ -124,7 +121,7 @@ the tool's docstring; the full table is `vtable-coverage.tsv`.
 | 0x005f0ed4 | R2-cpp-renderer | game | 4 | 0x005f0f38 (14) | Class_005f0ed4.h | 5 / 0 / 1 | 3 | - |
 | 0x005f0ee4 | R2-cpp-renderer | library | 2 | 0x005f0ee4 (1) | - | 3 / 0 / 1 | 2 | - |
 | 0x005f0eec | R2-cpp-renderer | game | 4 | 0x005f0f38 (14) | Class_005f0eec.h | 6 / 0 / 0 | 5 | - |
-| 0x005f0efc | R2-cpp-renderer | game | 1 | 0x005f0efc (1) | - | 3 / 0 / 0 | 3 | - |
+| 0x005f0efc | R2-cpp-renderer | game | 1 | 0x005f0efc (1) | Class_005f0efc.h | 3 / 0 / 0 | 3 | - |
 | 0x005f0f00 | R2-cpp-renderer | library | 2 | 0x005f0f00 (1) | - | 3 / 0 / 1 | 2 | 0x78 |
 | 0x005f0f08 | R2-cpp-renderer | game | 4 | 0x005f0f38 (14) | Class_005f0f08.h | 5 / 0 / 1 | 4 | 0x78 |
 | 0x005f0f18 | R2-cpp-renderer | library | 2 | 0x005f0f18 (1) | - | 3 / 0 / 1 | 2 | - |
@@ -132,8 +129,8 @@ the tool's docstring; the full table is `vtable-coverage.tsv`.
 | 0x005f0f30 | R2-cpp-renderer | library | 2 | 0x005f0f30 (1) | - | 3 / 0 / 1 | 1 | - |
 | 0x005f0f38 | R2-cpp-renderer | game | 4 | 0x005f0f38 (14) | Class_005f0f38.h | 6 / 0 / 0 | 3 | - |
 | 0x005f0f48 | R2-cpp-renderer | game | 1 | 0x005f0f48 (1) | Class_005f0f48.h | 3 / 0 / 0 | 3 | - |
-| 0x005f0f4c | R2-cpp-renderer | game | 4 | 0x005f0f4c (2) | - | 4 / 2 / 0 | 2 | - |
-| 0x005f0f64 | R2-cpp-renderer | game | 4 | 0x005f0f4c (2) | - | 3 / 2 / 1 | 1 | 0x274 |
+| 0x005f0f4c | R2-cpp-renderer | game | 4 | 0x005f0f4c (2) | GPAudio.h | 4 / 2 / 0 | 2 | - |
+| 0x005f0f64 | R2-cpp-renderer | game | 4 | 0x005f0f4c (2) | Class_005f0f64.h | 3 / 2 / 1 | 1 | 0x274 |
 | 0x005f1a30 | R4-libs | library | 2 | 0x005f1a30 (1) | - | 0 / 0 / 5 | 0 | - |
 | 0x005f1a38 | R4-libs | library | 27 | 0x005f1a38 (2) | - | 0 / 0 / 29 | 0 | 0x70 |
 | 0x005f1aa8 | R4-libs | library | 27 | 0x005f1a38 (2) | - | 0 / 0 / 29 | 0 | 0x70 |
