@@ -32,7 +32,7 @@ SIZES = {"int8_t": 1, "uint8_t": 1, "char": 1, "bool": 1, "int16_t": 2, "uint16_
 # SDK value types declared in include/gp4/*.h that a proposed header may embed (CReflectedScene.h,
 # session 30): the checker trusts this table; extend it when a header adopts another one.
 # name -> (size, alignment)
-EXTERNAL = {"D3DVIEWPORT8": (24, 4)}
+EXTERNAL = {"D3DVIEWPORT8": (24, 4), "D3DLIGHT8": (104, 4)}
 MEMBER = re.compile(r"^\s*(?:const\s+)?([A-Za-z_][\w:]*)\s*(\**)\s*([A-Za-z_]\w*)\s*((?:\[[^\]]+\])*)\s*;\s*(?://\s*(.*))?$")
 STATUS = re.compile(r"\b(confirmed|probable|partial|provisional|declared)\b")
 USE = re.compile(r"\((?!decl)[^)]*\b(r|w|a|rw|ww|rr|rrw|rww|rrww|wa|ra)\b")
