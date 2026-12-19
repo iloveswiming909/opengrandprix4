@@ -39,6 +39,30 @@
    "fill": "bytes"
   },
   {
+   "off": 24,
+   "type": "u32"
+  },
+  {
+   "off": 28,
+   "type": "u32"
+  },
+  {
+   "off": 32,
+   "type": "u32"
+  },
+  {
+   "off": 36,
+   "type": "u32"
+  },
+  {
+   "off": 40,
+   "type": "f32"
+  },
+  {
+   "off": 44,
+   "type": "f32"
+  },
+  {
    "off": 48,
    "type": "ptr",
    "size": 256,
@@ -55,6 +79,30 @@
    "type": "ptr",
    "size": 256,
    "fill": "bytes"
+  },
+  {
+   "off": 60,
+   "type": "u32"
+  },
+  {
+   "off": 64,
+   "type": "u32"
+  },
+  {
+   "off": 68,
+   "type": "u32"
+  },
+  {
+   "off": 72,
+   "type": "u32"
+  },
+  {
+   "off": 76,
+   "type": "f32"
+  },
+  {
+   "off": 80,
+   "type": "f32"
   },
   {
    "off": 84,

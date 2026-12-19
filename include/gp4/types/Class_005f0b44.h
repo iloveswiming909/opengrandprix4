@@ -1,4 +1,4 @@
-// Class_005f0b44: shared type, adopted 2026-12-10 by the desktop (phase 3) from the laptop's proposal include/gp4/types/proposed/Class_005f0b44.h.
+// Class_005f0b44: shared type, adopted 2026-12-19 by the desktop (laptop sessions 32-36 re-adoption) from the laptop's proposal include/gp4/types/proposed/Class_005f0b44.h.
 // Compiled with MSVC 19.44 (x86); checked against today's accepted code by tools/check_types.py; field status per member as the proposal's evidence recorded it
 // (include/gp4/types/ADOPTED.md adds the desktop's check per field). Changes go through the lead (AGENTS.md rule 5).
 // Function states (accepted, todo, ...): state per progress/ledger.txt (tools/laptop_freshness.py). Extents,
@@ -42,7 +42,7 @@
 
 #pragma pack(push, 1)
 struct Class_005f0b44 {
-    const void* vtable;      // 0x000 confirmed: 0x004aeca0 (w, decl Vtable00) | vtable 0x005f0b44
+    const void* vtable;      // 0x000 confirmed: 0x004aeca0 (w) | vtable 0x005f0b44
     void* owner_004;         // 0x004 provisional: ctor arg1 (0x004ae740, todo); every method calls through
                              //   it (0x004aed60: this for 0x00457b80; 0x004aee80 reads its +0x1b0/+0x1b4
                              //   record table); the count comes from owner+0x1b0
@@ -50,17 +50,17 @@ struct Class_005f0b44 {
     uint8_t mode_00c;        // 0x00c provisional: byte arg3 of 0x004ae740 (todo); selects the filled path;
                              //   gates 0x004aed60's early-out (emit_028 = 1) and 0x004aee80's body
     uint8_t pad_00d[0x3];
-    int32_t count_010;       // 0x010 confirmed: 0x004aeca0 (r, decl Flag10) | element count = owner+0x1b0
+    int32_t count_010;       // 0x010 confirmed: 0x004aeca0 (r) | element count = owner+0x1b0
                              //   (0x004ae740, todo: forced to 1 when mode_00c and the count is non-zero);
                              //   non-zero gates the four frees in the destructor and bounds the loops
     uint32_t cursor_014;     // 0x014 provisional: read by 0x004ae740 (todo) at 0x004aeb37 as a byte
                              //   offset added to a local write pointer
-    void* items64_018;       // 0x018 confirmed: 0x004aeca0 (r, decl Buffer18) | HeapAlloc(count << 6) in
+    void* items64_018;       // 0x018 confirmed: 0x004aeca0 (r) | HeapAlloc(count << 6) in
                              //   0x004ae740 (todo): 64-byte records (transform-size) filled in its loop
-    void* items4_01c;        // 0x01c confirmed: 0x004aeca0 (r, decl Buffer1c) | HeapAlloc(count * 4)
-    void* flags8_020;        // 0x020 confirmed: 0x004aeca0 (r, decl Buffer20) | HeapAlloc(count): the
+    void* items4_01c;        // 0x01c confirmed: 0x004aeca0 (r) | HeapAlloc(count * 4)
+    void* flags8_020;        // 0x020 confirmed: 0x004aeca0 (r) | HeapAlloc(count): the
                              //   per-element flag byte 0x004aed60 (todo) tests at 0x004aedc9
-    void* items12_024;       // 0x024 confirmed: 0x004aeca0 (r, decl Buffer24) | HeapAlloc(count * 12):
+    void* items12_024;       // 0x024 confirmed: 0x004aeca0 (r) | HeapAlloc(count * 12):
                              //   {dword pad, int32 index at +4, float key at +8} records appended by
                              //   0x004aed60 and qsorted descending on key (comparator 0x004aa920)
     int32_t emit_028;        // 0x028 provisional: the appended-element count 0x004aed60 writes and

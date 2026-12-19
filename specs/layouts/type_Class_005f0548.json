@@ -81,6 +81,10 @@
    "fill": "bytes"
   },
   {
+   "off": 488,
+   "type": "u32"
+  },
+  {
    "off": 492,
    "type": "u32"
   },
@@ -130,6 +134,16 @@
   },
   {
    "off": 532,
+   "type": "ptr",
+   "size": 256,
+   "fill": "bytes"
+  },
+  {
+   "off": 536,
+   "type": "u8"
+  },
+  {
+   "off": 540,
    "type": "ptr",
    "size": 256,
    "fill": "bytes"
