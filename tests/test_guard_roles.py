@@ -149,5 +149,68 @@ class GuardDevin(unittest.TestCase):
             self.assertNotRegex(t, matcher)
 
 
+class DevinHookLaunch(unittest.TestCase):
+    """Devin runs the hook command from a folder it does not document, with DEVIN_PROJECT_DIR set and
+    no CLAUDE_PROJECT_DIR; a script Python cannot open exits 2, which Devin reads as a block."""
+
+    def hook(self, ev, cwd, env_extra=None, drop=("CLAUDE_PROJECT_DIR",)):
+        cmd = json.loads((REPO / ".devin" / "hooks.v1.json").read_text())["PreToolUse"][0]["hooks"][0]["command"]
+        env = {k: v for k, v in os.environ.items() if k not in drop}
+        env.update(env_extra or {})
+        p = subprocess.run(cmd, shell=True, input=json.dumps(ev).encode("utf-8"), capture_output=True,
+                           cwd=str(cwd), env=env)
+        return p.returncode, p.stderr.decode("utf-8", "replace")
+
+    def test_command_has_no_shell_specific_syntax(self):
+        cmd = json.loads((REPO / ".devin" / "hooks.v1.json").read_text())["PreToolUse"][0]["hooks"][0]["command"]
+        inner = cmd.split('"', 1)[1].rsplit('"', 1)[0]
+        for ch in '$!`%^"':   # cmd.exe, PowerShell and bash all pass this argument unchanged
+            self.assertNotIn(ch, inner)
+
+    def test_runs_from_outside_the_repo(self):
+        with tempfile.TemporaryDirectory() as out:
+            env = {"DEVIN_PROJECT_DIR": str(REPO)}
+            ok = {"tool_name": "write", "tool_input": {"file_path": "build/scratch/00401000/cand.cpp"}}
+            bad = {"tool_name": "write", "tool_input": {"file_path": "src/gp4/c/0040/00401000.cpp"}}
+            self.assertEqual(self.hook(ok, out, env)[0], 0)
+            code, err = self.hook(bad, out, env)
+            self.assertEqual(code, 2)
+            self.assertIn("workers write only", err)
+            # no project variable and outside every checkout: a clear refusal, not Python's own exit 2
+            code, err = self.hook(ok, out, drop=("CLAUDE_PROJECT_DIR", "DEVIN_PROJECT_DIR"))
+            self.assertEqual(code, 2)
+            self.assertIn("guard.py not found", err)
+
+    def test_runs_from_a_subfolder_without_variables(self):
+        ev = {"tool_name": "write", "tool_input": {"file_path": str(REPO / "build/scratch/1/cand.cpp")}}
+        self.assertEqual(self.hook(ev, REPO / "tools", drop=("CLAUDE_PROJECT_DIR", "DEVIN_PROJECT_DIR"))[0], 0)
+
+    def test_utf8_content(self):
+        ev = {"tool_name": "write", "tool_input": {"file_path": "build/scratch/1/cand.cpp",
+                                                   "content": "// \u00c1 \u207b\u00b9 caf\u00e9 \u2014 \u2192"}}
+        self.assertEqual(self.hook(ev, REPO, {"DEVIN_PROJECT_DIR": str(REPO)})[0], 0)
+
+    def test_claude_import_off(self):
+        cfg = json.loads((REPO / ".devin" / "config.json").read_text())
+        self.assertIs(cfg["read_config_from"]["claude"], False)
+
+
+class GuardWindowsInputs(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.main = Path(self.tmp.name) / "main"
+        (self.main / ".git").mkdir(parents=True)
+
+    def test_other_path_keys_and_missing_path(self):
+        self.assertEqual(run_devin("write", self.main, path="build/scratch/1/cand.cpp"), 0)
+        self.assertEqual(run_devin("write", self.main, path="src/x.cpp"), 2)
+        self.assertEqual(run_devin("write", self.main, content="x"), 2)
+
+    def test_backslash_redirect_target(self):
+        self.assertEqual(run_devin("exec", self.main, command="echo x > build\\scratch\\dv001-claim.txt"), 0)
+        self.assertEqual(run_devin("exec", self.main, command="echo x > src\\gp4\\x.cpp"), 2)
+
+
 if __name__ == "__main__":
     unittest.main()
