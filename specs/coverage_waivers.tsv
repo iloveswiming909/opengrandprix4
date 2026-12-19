@@ -66,3 +66,17 @@ function	block_start	faulting_address	reason	date	by
 0x004c6550	0x004c6674:taken	0x004c6689	index >= count (jae into 0x4c6687): xor eax,eax then mov ecx,[eax+0xc] faults at 0x4c6689 (dv032)	2026-12-19	lead
 0x004c6550	0x004c67bb	0x004c67bd	second lookup, same shape (0x4c67a8 jae): xor eax,eax then mov ecx,[eax+0xc] faults at 0x4c67bd (dv032)	2026-12-19	lead
 0x004c6550	0x004c67a8:taken	0x004c67bd	index >= count (jae into 0x4c67bb): faults at 0x4c67bd (dv032)	2026-12-19	lead
+0x00467b50	0x00467b89	0x00467b8b	index >= count (jae at 0x00467b76): xor eax,eax then mov ecx,[eax+0xc] reads [0xc]; always faults (lane A 2026-12-19 evidence, lead-checked)	2026-12-19	lead
+0x00467b50	0x00467b76:taken	0x00467b8b	index >= count (jae at 0x00467b76): xor eax,eax then mov ecx,[eax+0xc] reads [0xc]; always faults (lane A 2026-12-19 evidence, lead-checked)	2026-12-19	lead
+0x00467b50	0x00467c25	0x00467c27	index >= count (jae at 0x00467c12): xor edx,edx then mov ecx,[edx+0xc] reads [0xc]; always faults (lane A 2026-12-19 evidence, lead-checked)	2026-12-19	lead
+0x00467b50	0x00467c12:taken	0x00467c27	index >= count (jae at 0x00467c12): xor edx,edx then mov ecx,[edx+0xc] reads [0xc]; always faults (lane A 2026-12-19 evidence, lead-checked)	2026-12-19	lead
+0x00467b50	0x00467c5a	0x00467c5c	index >= count (jae at 0x00467c47): xor ecx,ecx then mov edx,[ecx+0xc] reads [0xc]; always faults (lane A 2026-12-19 evidence, lead-checked)	2026-12-19	lead
+0x00467b50	0x00467c47:taken	0x00467c5c	index >= count (jae at 0x00467c47): xor ecx,ecx then mov edx,[ecx+0xc] reads [0xc]; always faults (lane A 2026-12-19 evidence, lead-checked)	2026-12-19	lead
+0x00467b50	0x00467c8a	0x00467c8c	index >= count (jae at 0x00467c77): xor ecx,ecx then mov eax,[ecx+0xc] reads [0xc]; always faults (lane A 2026-12-19 evidence, lead-checked)	2026-12-19	lead
+0x00467b50	0x00467c77:taken	0x00467c8c	index >= count (jae at 0x00467c77): xor ecx,ecx then mov eax,[ecx+0xc] reads [0xc]; always faults (lane A 2026-12-19 evidence, lead-checked)	2026-12-19	lead
+0x00467b50	0x00467cfc	0x00467cfe	index >= count (jae at 0x00467ce9): xor eax,eax then mov edx,[eax+0xc] reads [0xc]; always faults (lane A 2026-12-19 evidence, lead-checked)	2026-12-19	lead
+0x00467b50	0x00467ce9:taken	0x00467cfe	index >= count (jae at 0x00467ce9): xor eax,eax then mov edx,[eax+0xc] reads [0xc]; always faults (lane A 2026-12-19 evidence, lead-checked)	2026-12-19	lead
+0x00467b50	0x00467d30	0x00467d32	index >= count (jae at 0x00467d1d): xor eax,eax then mov edx,[eax+0xc] reads [0xc]; always faults (lane A 2026-12-19 evidence, lead-checked)	2026-12-19	lead
+0x00467b50	0x00467d1d:taken	0x00467d32	index >= count (jae at 0x00467d1d): xor eax,eax then mov edx,[eax+0xc] reads [0xc]; always faults (lane A 2026-12-19 evidence, lead-checked)	2026-12-19	lead
+0x00467b50	0x00467d89	0x00467d8b	index >= count (jae at 0x00467d76): xor eax,eax then mov ecx,[eax+0xc] reads [0xc]; always faults (lane A 2026-12-19 evidence, lead-checked)	2026-12-19	lead
+0x00467b50	0x00467d76:taken	0x00467d8b	index >= count (jae at 0x00467d76): xor eax,eax then mov ecx,[eax+0xc] reads [0xc]; always faults (lane A 2026-12-19 evidence, lead-checked)	2026-12-19	lead

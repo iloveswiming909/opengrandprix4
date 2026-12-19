@@ -37,7 +37,7 @@ static int32_t wrap16(int32_t v) {
 // translation, then three rotations, multiplied into the caller's matrix. Cached: does nothing
 // when the six inputs equal the last applied ones.
 // FUNCTION: GP4 0x00494c30
-void __cdecl FUN_00494c30(float* matrix) {
+void __cdecl Camera_BuildViewMatrix(float* matrix) {
     int32_t px = DAT_00a69878, py = DAT_00a6987c, pz = DAT_00a69880;
     int32_t a0 = DAT_00a69884, a1 = DAT_00a69888, a2 = DAT_00a6988c;
     DAT_00a4f5ac = px;
@@ -80,4 +80,4 @@ void __cdecl FUN_00494c30(float* matrix) {
     DAT_006459a0 = DAT_00a532dc;
     DAT_006459a4 = DAT_00a532e0;
 }
-GP4_IMPL(0x00494c30, FUN_00494c30, "cdecl(ptr[0x48]:f32) -> void; gfields={0x00a69878*6/4:i32{=0,1,0x7fff,0x8000,0x8001,0xffff}, 0x00645990*6/4:i32{=0,1,0x7fff,0x8000,0x8001,0xffff}}")
+GP4_IMPL(0x00494c30, Camera_BuildViewMatrix, "cdecl(ptr[0x48]:f32) -> void; gfields={0x00a69878*6/4:i32{=0,1,0x7fff,0x8000,0x8001,0xffff}, 0x00645990*6/4:i32{=0,1,0x7fff,0x8000,0x8001,0xffff}}")

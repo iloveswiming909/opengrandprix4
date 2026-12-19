@@ -1,13 +1,6 @@
 #include <gp4/gp4.h>
+#include <gp4/types/CarDynamicData.h>
 
-struct Unknown_0040ed29 {
-    uint8_t Unknown00[0x70];
-    uint8_t Counter70;
-    uint8_t Unknown71[0x7c - 0x71];
-    uint8_t Unknown7C;
-    uint8_t Unknown7D[0x415 - 0x7d];
-    uint8_t Unknown415;
-};
 
 static inline uint32_t parityFlag(uint32_t value) {
     uint32_t parity = value & 0xffu;
@@ -33,10 +26,10 @@ static inline uint32_t incByteFlags(uint8_t old) {
 // (if not above the word at 0x7c2e96) in 0x66d8c8 / 0x7c2e9c.
 // FUNCTION: GP4 0x0040ed29
 void __cdecl FUN_0040ed29(gp4::Regs* r) {
-    Unknown_0040ed29* body = reinterpret_cast<Unknown_0040ed29*>(r->esi);
+    CarDynamicData* body = reinterpret_cast<CarDynamicData*>(r->esi);
 
-    if (body->Unknown415 == 0u) {
-        const uint32_t current = body->Counter70;
+    if (body->racePos == 0u) {
+        const uint32_t current = body->currentLap;
         const uint32_t limit = GP4_GLOBAL(uint16_t, 0x007c2e96);
         r->edx = limit;
         if (current <= limit) {
@@ -45,9 +38,9 @@ void __cdecl FUN_0040ed29(gp4::Regs* r) {
         }
     }
 
-    body->Counter70 = (uint8_t)(body->Counter70 + 1u);
+    body->currentLap = (uint8_t)(body->currentLap + 1u);
 
-    int32_t index = (int32_t)(body->Unknown7C & 0x3fu) - 1;
+    int32_t index = (int32_t)(body->id & 0x3fu) - 1;
     if (index > 0x15) {
         index = 0x15;
     }

@@ -34,7 +34,7 @@ static inline void Owner_Call150(Unknown_005b1f80_Owner* owner) {
 // 0x80 and 0x150 again; finally the slot with the highest priority byte (+0x10) above the request.
 // The chosen slot is marked in use, gets the priority and becomes the last slot (`ret 8`).
 // FUNCTION: GP4 0x005b1f80
-int32_t __fastcall FUN_005b1f80(Unknown_005b1f80* self, void* /*edx*/, uint32_t priorityArg, uint16_t* outIndex) {
+int32_t __fastcall PrioritySlots_Allocate(Unknown_005b1f80* self, void* /*edx*/, uint32_t priorityArg, uint16_t* outIndex) {
     const uint8_t priority = static_cast<uint8_t>(priorityArg);
     if (self->Owner04 != nullptr) {
         Owner_Call150(self->Owner04);
@@ -120,4 +120,4 @@ int32_t __fastcall FUN_005b1f80(Unknown_005b1f80* self, void* /*edx*/, uint32_t 
     }
     return 2000;
 }
-GP4_IMPL(0x005b1f80, FUN_005b1f80, "thiscall(ptr[0x18]:{4:ptr[0x270]:{0:ptr[0x200]:{0x80:u32{=0x004cb0f0}, 0x130:u32{=0x005adbd0}, 0x150:u32{=0x0047ddd0}}, 0xbc:f32, 0x25c:ptr[0x40]:{0*16/4:nptr[16]:com=IDirectSoundBuffer}}, 8:u8{=0,1,2,3,5}, 0xa:u16{=0,1,2,3,5,8}, 0xc:ptr[0x40]:u32{=0,1,1,1}, 0x10:ptr[0x10]:u8{=0,1,2,3,4,5}, 0x14:u16{=0,1,2,7,0xffff}}, u32{=0,1,2,3,4,0x105}, ptr[4]:bytes) -> i32")
+GP4_IMPL(0x005b1f80, PrioritySlots_Allocate, "thiscall(ptr[0x18]:{4:ptr[0x270]:{0:ptr[0x200]:{0x80:u32{=0x004cb0f0}, 0x130:u32{=0x005adbd0}, 0x150:u32{=0x0047ddd0}}, 0xbc:f32, 0x25c:ptr[0x40]:{0*16/4:nptr[16]:com=IDirectSoundBuffer}}, 8:u8{=0,1,2,3,5}, 0xa:u16{=0,1,2,3,5,8}, 0xc:ptr[0x40]:u32{=0,1,1,1}, 0x10:ptr[0x10]:u8{=0,1,2,3,4,5}, 0x14:u16{=0,1,2,7,0xffff}}, u32{=0,1,2,3,4,0x105}, ptr[4]:bytes) -> i32")

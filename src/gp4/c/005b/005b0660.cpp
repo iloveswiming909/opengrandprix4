@@ -46,7 +46,7 @@ static inline void WriteName_005b0660(void* file, const char* src) {
 // Writes the binary mixer name chunk: "NAME", then "SNAM" + one record per slider, "GNAM" + one per group
 // and "PNAM" + one per preset (the ids are the strings the original writes).
 // FUNCTION: GP4 0x005b0660
-void __fastcall FUN_005b0660(MixFile_005b0660* self, void* /*edx*/) {
+void __fastcall MixFile_WriteNameChunk(MixFile_005b0660* self, void* /*edx*/) {
     WriteTag_005b0660(self->File30, 0x0063f1c8);   // "NAME"
     WriteTag_005b0660(self->File30, 0x009ed504);   // "SNAM"
     for (int32_t i = 0; i < self->NumFaders08; ++i) WriteName_005b0660(self->File30, self->Names24->Sliders[i]);
@@ -55,5 +55,5 @@ void __fastcall FUN_005b0660(MixFile_005b0660* self, void* /*edx*/) {
     WriteTag_005b0660(self->File30, 0x009ed4f4);   // "PNAM"
     for (int32_t i = 0; i < self->NumPresets14; ++i) WriteName_005b0660(self->File30, self->Names24->Presets[i]);
 }
-GP4_IMPL(0x005b0660, FUN_005b0660,
+GP4_IMPL(0x005b0660, MixFile_WriteNameChunk,
          "thiscall(ptr[0x40]:{*bytes, 8:i32[-1..8], 0xc:i32[-1..8], 0x14:i32[-1..8], 0x24:ptr[0x10]:{0:ptr[0x20]:{0*8/4:nptr[0x40]:{*bytes, 0x10:u8{0,0x41}, 0x3f:u8{=0}}}, 4:ptr[0x20]:{0*8/4:nptr[0x40]:{*bytes, 0x10:u8{0,0x41}, 0x3f:u8{=0}}}, 8:ptr[0x20]:{0*8/4:nptr[0x40]:{*bytes, 0x10:u8{0,0x41}, 0x3f:u8{=0}}}}, 0x30:ptr[0x20]:{0:ptr[0x400]:bytes, 4:i32{=0x400}, 0xc:u32{=0x0a}, 0x10:u32{=0}, 0x18:i32{=0x1000}}}) -> void")

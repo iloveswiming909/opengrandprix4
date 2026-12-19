@@ -1,11 +1,6 @@
 #include <gp4/gp4.h>
+#include <gp4/types/CarDynamicData.h>
 
-struct Unknown_00437960 {
-    uint8_t Unknown00[0x40];
-    uint32_t Unknown40;
-    uint8_t Unknown44[0x80 - 0x44];
-    uint8_t Flags80;
-};
 
 static inline uint32_t parityFlag(uint32_t value) {
     uint32_t parity = value & 0xffu;
@@ -32,30 +27,30 @@ static inline uint32_t logicFlags8(uint8_t result) {
 // Translates the state bits at +0x40 into the status bits at +0x80.
 // FUNCTION: GP4 0x00437960
 void __cdecl FUN_00437960(gp4::Regs* r) {
-    Unknown_00437960* body = reinterpret_cast<Unknown_00437960*>(r->esi);
-    const uint32_t state = body->Unknown40;
+    CarDynamicData* body = reinterpret_cast<CarDynamicData*>(r->esi);
+    const uint32_t state = body->missingCarParts;
     uint32_t flags = logicFlags32(state);
 
     if (state != 0u) {
         flags = logicFlags32(state & 0x10000u);
         if ((state & 0x10000u) != 0u) {
-            body->Flags80 |= 0x20u;
-            flags = logicFlags8(body->Flags80);
+            body->flagsDamage1 |= 0x20u;
+            flags = logicFlags8(body->flagsDamage1);
         }
         flags = logicFlags32(state & 0x4000u);
         if ((state & 0x4000u) != 0u) {
-            body->Flags80 |= 0x10u;
-            flags = logicFlags8(body->Flags80);
+            body->flagsDamage1 |= 0x10u;
+            flags = logicFlags8(body->flagsDamage1);
         }
         flags = logicFlags32(state & 0x200u);
         if ((state & 0x200u) != 0u) {
-            body->Flags80 |= 0x08u;
-            flags = logicFlags8(body->Flags80);
+            body->flagsDamage1 |= 0x08u;
+            flags = logicFlags8(body->flagsDamage1);
         }
         flags = logicFlags32(state & 0x80u);
         if ((state & 0x80u) != 0u) {
-            body->Flags80 |= 0x04u;
-            flags = logicFlags8(body->Flags80);
+            body->flagsDamage1 |= 0x04u;
+            flags = logicFlags8(body->flagsDamage1);
         }
     }
 

@@ -1,6 +1,6 @@
 # Session 2026-12-19, desktop, production 7
 
-Branch `desktop/production-7` from `origin/main` (e6143ff: PRs #90-#98). Lead on Opus.
+Branch `desktop/production-7` from `origin/main` (a8e86f6: PRs #90-#100; #98-#100 arrived after the plan was written). Lead on Opus.
 
 ## 1. Checkpoint 9 (merge)
 
@@ -42,7 +42,15 @@ proof with instruction addresses in the reason, same 1-in-20 audit as fault waiv
 yet, so the rows use the existing columns with the reason starting `dead:` and `faulting_address` holding the
 instruction the proof rests on (header of `specs/coverage_waivers.tsv` updated). The kind column is on Devin's list.
 
-WAIVER_RESULTS
+| Function | Rows | Kind and proof (short; full text in the tsv) | Result |
+|---|---|---|---|
+| 0x005bcc50 | 6 directions `0x5bcc76/83/90/9d/aa/b7:taken` | dead: esi=edi (0x5bcc5f), edi tested non-null on every entry, ebx=0 throughout | v4.cpp ACCEPTED (lead `--rerun`) |
+| 0x00471ce0 | 4 blocks + 7 directions (0x471d1b..0x471d2b); block 0x471d0f + `0x471d0d:fallthrough`; `0x471d5d:taken`, `0x471d61:taken` | dead: `[ebp+4]=0` at 0x471cfa; strlen > 0xfffffffd impossible; `[ebp+0xc]=0` at 0x471d00 with ebx!=0. The worker's list also named 0x471d57-0x471d6c: those are reachable (non-empty string) and were not waived | v1.cpp ACCEPTED |
+| 0x00475b40 | blocks 0x475b56, 0x475b6f (+ fallthroughs): "dead (throw)"; blocks 0x475b8b, 0x475ba6, 0x475baa + 4 directions: dead | 0x475b56/0x475b6f are reachable with huge counts, but the original calls `_Xlen` 0x5ec1c0 there, which throws (no normal completion, recorded with faulting_address 0x5ec1c0, for the owner's audit); ebx==0 needs the add to wrap, which first goes through `_Xlen` | v2.cpp re-run: 39/200 cases invalid for the original (faults in callee 0x472030 and the copy); requeued priority 1 with a spec note |
+| 0x0045eda0 | block 0x45ee21 + `0x45ee10:taken` | dead: esi==1 is the only value reaching 0x45ee10 | no candidate existed (j30 deferred without one); requeued priority 1 |
+| 0x00535d14 | block 0x535fcf + `0x535d75:taken` | dead: callee 0x53644d ends `clc` -> ret | `0x535fe1` **refused**: it follows `ReadFile` (0x5a48f4) returning != 1, a real error path; needs a failing ReadFile model (Devin item 22). Still accepted-runtime (9 other blocks open: strengthen item 6 of p6) |
+| 0x004c6550 | fault: blocks 0x4c6687, 0x4c67bb + `0x4c6674:taken`, `0x4c67a8:taken` | `xor eax,eax; mov ecx,[eax+0xc]` faults at 0x4c6689 / 0x4c67bd | the lane B cand indexed `Records1b4` with a 0x10-byte struct while the original strides 0x34 (`13*4*idx`): lead padded `Rec_004c6550` to 0x34, then ACCEPTED |
+| 0x00467b50 | fault: 7 blocks + 7 taken directions (lane A note 2026-12-19, each checked in the disassembly) | `xor r,r; mov x,[r+0xc]` faults | v1.cpp ACCEPTED (713 B, Devin's deferral; blocks 44/44) |
 
 ## 4. Lane B "For the lead" (`docs/devin/SESSION-2026-12-18-laneb.md`)
 
@@ -60,7 +68,22 @@ WAIVER_RESULTS
 
 ## 5. Phase 6 batch
 
-PHASE6_RESULTS
+D4 route (ckpt 8 ruling): `tools/phase6_apply.py` wrote 143 candidates (1,310 rows); each went through
+`work try <addr> build/phase6/candidates/<addr>/cand.cpp --accept` as lead, 4 at a time next to Devin's pool
+(runner `build/phase6/run_batch.py`, results `build/phase6/results.jsonl`). Failures are left alone: the accepted
+source stays, nothing requeued.
+
+| Result | n | Functions |
+|---|---|---|
+| ACCEPTED (source now uses the adopted types/names) | 111 | see `results.jsonl` |
+| Skipped: regress already fails (C6 set), cannot pass | 7 | 0x0040f943, 0x004362cd, 0x0044d290, 0x00453330, 0x005a7ab0, 0x005be0e0, 0x005cb460 |
+| Lint readability: a per-file `Unknown_<addr>` struct (or `GP4_FIELD`) the TSV left in place redeclares an adopted type | 17 | 0x00448e40, 0x00448fd0, 0x005a7b40, 0x005a7e50, 0x005b3b80, 0x005b7d80, 0x005b9640, 0x005b96d0, 0x005bd350, 0x005bd540, 0x005cad60, 0x005cae50, 0x005cb080, 0x005cb150, 0x005cb440, 0x005cb940, 0x005cb970 |
+| Lead cap of 900 s per try reached (heavy emulation, 0.5-1.2 GB per process) | 7 | 0x00416981, 0x00419070, 0x0041ae6c, 0x0041b0ed, 0x00443393, 0x00444517, 0x0049eeb0 |
+| emu 300 s wall clock | 1 | 0x005ac700 |
+
+The first run (one slow function holding the in-order output, no per-try cap) was stopped and restarted with the
+skip list, a 900 s cap and results written as they complete; 5 functions it had already accepted were taken
+from the ledger.
 
 ## Next checkpoint (for Devin lane A)
 
@@ -82,8 +105,19 @@ Items 1-16 of `docs/SESSION-2026-12-18-desktop-p6.md` stay open unless #97 close
 22. ReadFile model: a failing-call mode (return 0) so 0x00535d14's `0x535fe1` (and the 4 other ReadFile D2 fails
     of section 2) can be covered; and specs for the 50 D2 functions of section 2 that reach their bodies.
 
+23. Phase 6 TSV: the 17 lint failures of section 5 need their remaining `Unknown_<addr>` structs (and the two
+    `GP4_FIELD(..., self, 0x164/0x17c)` of 0x005bd350/0x005bd540) mapped to the adopted types; regenerate those
+    rows, and the lead re-runs them. The 7 timeouts: find why a phase 6 try of 0x00416981 (66 B) runs over 15 min
+    when a plain `verify` of a neighbour takes 16 s.
+
 ## For Devin
 
 - Retry 0x00446620 (big): #97's library-call liveness fix removes the ecx/edx blocker; the remaining one is
   `caller-owned stack memory differs` (6-arg call sites, 5 used: arg-slot reuse). Start from
   `build/scratch/00446620/v1.cpp`.
+- Lane A note 2026-12-19 (`docs/devin/SESSION-2026-12-19-lanea.md`), "For the lead": 0x00467b50 waivers applied
+  and accepted here (section 3). 0x005d42c0: lane A's source/spec correction (cursor increment, `+0x2bc` pointee
+  `ptr[0x20]:{0:u8[1..255],1:u8{=0}}`) for the lane B pool to apply and re-verify (accepted-runtime today).
+  0x004a61a0: arg-slot reuse (`[esp+0x48]` row counter), a candidate fix for the pool. 0x00463160: ten invalid
+  cases fault the original at 0x004634e2 (null surface output): a coherent surface/texture layout first; a
+  narrow fault waiver only for proven null-output paths, which the lead then checks.
