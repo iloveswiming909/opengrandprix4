@@ -12,7 +12,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from gp4re.binary import Binary, Section
-from gp4re.emu import (CaseGen, Impl, Machine, PAGE, _float_equal, caller_stack_difference,
+from gp4re.emu import (CaseGen, Impl, Machine, PAGE, STACK_LO, _float_equal, caller_stack_difference,
                        compare_pages, differential)
 from gp4re.spec import parse
 
@@ -473,6 +473,37 @@ class OracleSoundnessTests(unittest.TestCase):
         r = self.run_pair(bytes.fromhex("d9eec3"), b"\xc3", "cdecl() -> void")
         self.assertEqual(r["status"], "fail", r)
         self.assertIn("x87 output contract", r["mismatch"])
+
+    def test_stack_frame_pointer_pairs_do_not_create_memory_diffs(self):
+        a, b = bytearray(PAGE), bytearray(PAGE)
+        struct.pack_into("<I", a, 0x40, STACK_LO + 0x1000)
+        struct.pack_into("<I", b, 0x40, STACK_LO + 0x1004)
+        def neutral(x, y):
+            return compare_pages({0: x}, {0: y}, lambda _: bytes(PAGE), 0, frame_neutral=True)
+
+        self.assertEqual(neutral(bytes(a), bytes(b)), [])
+        self.assertTrue(compare_pages({0: bytes(a)}, {0: bytes(b)}, lambda _: bytes(PAGE), 0))
+        struct.pack_into("<I", b, 0x40, 0)
+        self.assertTrue(neutral(bytes(a), bytes(b)))
+        struct.pack_into("<I", b, 0x40, STACK_LO + 0x3000)
+        self.assertTrue(neutral(bytes(a), bytes(b)))
+        struct.pack_into("<I", b, 0x40, STACK_LO + 0x1001)
+        self.assertTrue(neutral(bytes(a), bytes(b)))
+
+    def test_callee_stack_pointer_store_is_frame_depth_neutral(self):
+        callee_at, out = 0x401100, 0x401300
+        callee = (bytes.fromhex("83ec10" "8d44240c" "a3") + struct.pack("<I", out)
+                  + bytes.fromhex("83c410c3"))
+
+        def call(addr, at):
+            return b"\xe8" + struct.pack("<i", addr - (at + 5))
+
+        original = call(callee_at, TARGET) + b"\xc3"
+        recon = bytes.fromhex("83ec04") + call(callee_at, IMPL + 3) + bytes.fromhex("83c404c3")
+        r = self.run_pair(original, recon, "cdecl() -> void", data={callee_at: callee})
+        self.assertEqual(r["status"], "pass", r)
+        r = self.run_pair(original, b"\xc3", "cdecl() -> void", data={callee_at: callee})
+        self.assertEqual(r["status"], "fail", r)
 
     def test_memory_tolerance_cannot_hide_integer_changes(self):
         a, b = bytes(PAGE), b"\x01" + bytes(PAGE - 1)

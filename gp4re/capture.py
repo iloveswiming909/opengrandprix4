@@ -1509,7 +1509,7 @@ def _compare(spec, orig, recon, out_block, m, ignored_flags, ret_float, n_st_out
         live_recon = recon.caller_stack
     if orig.caller_stack != live_recon:
         problems.append(caller_stack_difference(orig.esp, orig.caller_stack, live_recon))
-    problems += compare_pages(orig.dirty, recon.dirty, pristine_of, spec.tol)
+    problems += compare_pages(orig.dirty, recon.dirty, pristine_of, spec.tol, frame_neutral=True)
     calls_differ = first_difference(orig.stub_log, recon.stub_log)
     if calls_differ:
         problems.insert(0, calls_differ)

@@ -13,10 +13,13 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
+import time
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from .paths import REPO, build_dir, state_dir
@@ -135,6 +138,186 @@ def _publish_object(tmp: Path, obj: Path) -> None:
         tmp.unlink(missing_ok=True)
 
 
+_INCLUDE = re.compile(r"^\s*#\s*include\s*([<\"])([^>\"]+)[>\"]")
+_INCLUDE_LINE = re.compile(r"^\s*#\s*include\b")
+_COMPILE_LOCK_STALE_S = 600.0
+_COMPILE_LOCK_WAIT_S = 120.0
+
+
+def _path_key(p: Path) -> str:
+    return os.path.normcase(os.path.abspath(os.fspath(p)))
+
+
+class _IncludeDeps:
+    def __init__(self, inc: Path):
+        self.inc = inc.resolve()
+        self.scan_cache: dict[str, tuple[list[tuple[str, str, tuple[Path, ...]]], bool]] = {}
+        self.resolve_cache: dict[tuple[str, str, tuple[str, ...]], Path | None] = {}
+        self.bytes_cache: dict[str, bytes] = {}
+        self.material_cache: dict[tuple, bytes] = {}
+        h = hashlib.sha1(b"all-project-headers-v1")
+        for p in sorted(inc.rglob("*.h")):
+            h.update(p.relative_to(inc).as_posix().encode() + b"\0" + p.read_bytes() + b"\0")
+        self.fallback = h.digest()
+
+    def scan(self, path: Path, data: bytes | None = None) -> tuple[list[tuple[str, str, tuple[Path, ...]]], bool]:
+        key = _path_key(path)
+        if key in self.scan_cache:
+            return self.scan_cache[key]
+        try:
+            text = (data if data is not None else path.read_bytes()).decode("utf-8", "replace")
+        except OSError:
+            self.scan_cache[key] = ([], True)
+            return self.scan_cache[key]
+        entries = []
+        unparsed = False
+        for line in text.splitlines():
+            if not _INCLUDE_LINE.match(line):
+                continue
+            m = _INCLUDE.match(line)
+            if not m:
+                unparsed = True
+                continue
+            mode, name = m.groups()
+            if mode == '"':
+                candidates = (path.parent / name, self.inc / name)
+            else:
+                candidates = (self.inc / name,)
+            entries.append((mode, name, candidates))
+        self.scan_cache[key] = (entries, unparsed)
+        return self.scan_cache[key]
+
+    def resolve(self, path: Path, mode: str, name: str, candidates: tuple[Path, ...]) -> Path | None:
+        key = (mode, name, tuple(_path_key(c) for c in candidates))
+        if key in self.resolve_cache:
+            return self.resolve_cache[key]
+        found = None
+        for candidate in candidates:
+            if candidate.exists():
+                found = Path(os.path.abspath(os.fspath(candidate)))
+                break
+        self.resolve_cache[key] = found
+        return found
+
+    def bytes(self, p: Path) -> bytes:
+        key = _path_key(p)
+        if key not in self.bytes_cache:
+            self.bytes_cache[key] = p.read_bytes()
+        return self.bytes_cache[key]
+
+    def material(self, src: Path, src_bytes: bytes) -> bytes:
+        first, first_unparsed = self.scan(src, src_bytes)
+        if first_unparsed:
+            return self.fallback
+        token = tuple(sorted((mode, name, tuple(_path_key(c) for c in candidates))
+                             for mode, name, candidates in first))
+        if token in self.material_cache:
+            return self.material_cache[token]
+        todo = [Path(os.path.abspath(os.fspath(src)))]
+        seen: set[str] = set()
+        deps: dict[str, Path] = {}
+        missing: set[tuple[str, ...]] = set()
+        while todo:
+            path = todo.pop()
+            key = _path_key(path)
+            if key in seen:
+                continue
+            seen.add(key)
+            entries, unparsed = self.scan(path, src_bytes if key == _path_key(src) else None)
+            if unparsed:
+                return self.fallback
+            for mode, name, candidates in entries:
+                found = self.resolve(path, mode, name, candidates)
+                if found is None:
+                    missing.add(tuple(_path_key(c) for c in candidates))
+                    continue
+                fkey = _path_key(found)
+                deps[fkey] = found
+                if fkey not in seen:
+                    todo.append(found)
+        h = hashlib.sha1(b"include-deps-v1")
+        for key in sorted(deps):
+            p = deps[key]
+            try:
+                shown = p.relative_to(self.inc).as_posix()
+            except ValueError:
+                shown = str(p)
+            h.update(shown.encode() + b"\0" + self.bytes(p) + b"\0")
+        for item in sorted(missing):
+            h.update(repr(item).encode() + b"\0")
+        self.material_cache[token] = h.digest()
+        return self.material_cache[token]
+
+
+def _compile_lock_path(obj: Path) -> Path:
+    return obj.with_name(obj.name + ".lock")
+
+
+def _acquire_compile_lock(obj: Path) -> tuple[Path, str] | None:
+    lock = _compile_lock_path(obj)
+    try:
+        fd = os.open(lock, os.O_WRONLY | os.O_CREAT | os.O_EXCL)
+    except FileExistsError:
+        return None
+    token = uuid.uuid4().hex
+    with os.fdopen(fd, "w") as fh:
+        fh.write(f"{token} pid {os.getpid()} created {time.time():.0f}\n")
+    return lock, token
+
+
+def _release_compile_lock(lock: Path, token: str) -> None:
+    try:
+        if lock.read_text().split(None, 1)[0] == token:
+            lock.unlink(missing_ok=True)
+    except (FileNotFoundError, IndexError):
+        pass
+
+
+def _compile_one(src: Path, obj: Path, env: dict, root: Path, inc: Path) -> tuple[Path, int, str]:
+    while not obj.exists():
+        owned = _acquire_compile_lock(obj)
+        if owned is None:
+            lock = _compile_lock_path(obj)
+            try:
+                age = time.time() - lock.stat().st_mtime
+            except FileNotFoundError:
+                continue
+            if age > _COMPILE_LOCK_STALE_S:
+                lock.unlink(missing_ok=True)
+                continue
+            deadline = time.monotonic() + _COMPILE_LOCK_WAIT_S
+            while time.monotonic() < deadline and lock.exists() and not obj.exists():
+                time.sleep(0.05)
+            if obj.exists():
+                break
+            if not lock.exists():
+                continue
+        try:
+            if obj.exists():
+                continue
+            tmp = obj_dir_tmp(obj)
+            rc, out = _run(["cl", *CFLAGS, f"/I{inc}", f"/Fo{tmp}", str(src)], env, root)
+            if rc != 0:
+                tmp.unlink(missing_ok=True)
+                return src, rc, out
+            _publish_object(tmp, obj)
+            return src, 0, out
+        finally:
+            if owned is not None:
+                _release_compile_lock(*owned)
+    return src, 0, ""
+
+
+def obj_dir_tmp(obj: Path) -> Path:
+    return obj.with_name(f"{obj.name}.{uuid.uuid4().hex}.tmp.obj")
+
+
+def _compile_jobs(count: int) -> int:
+    if count < 8:
+        return 1
+    return max(1, min(4, count, max(2, (os.cpu_count() or 2) // 2)))
+
+
 def build_recon(files: list[Path] | None = None, root: Path = REPO, out_dir: Path | None = None,
                 out_name: str = "recon") -> dict:
     """Compile reconstructions + runtime into <out_dir>/<out_name>.dll.
@@ -148,21 +331,29 @@ def build_recon(files: list[Path] | None = None, root: Path = REPO, out_dir: Pat
     obj_dir = build_dir() / "obj"
     obj_dir.mkdir(parents=True, exist_ok=True)
     inc = root / "include"
-    hdr_hash = hashlib.sha1(b"".join(p.read_bytes() for p in sorted(inc.rglob("*.h")))).hexdigest()[:10]
+    include_deps = _IncludeDeps(inc)
     files = files if files is not None else sources(root)
-    objs, log = [], []
+    entries = []
     for src in files:
-        key = hashlib.sha1(src.read_bytes() + hdr_hash.encode() + " ".join(CFLAGS).encode()).hexdigest()[:16]
-        obj = obj_dir / f"{src.stem}.{key}.obj"
-        if not obj.exists():
-            tmp = obj_dir / f"{src.stem}.{key}.{uuid.uuid4().hex}.tmp.obj"
-            rc, out = _run(["cl", *CFLAGS, f"/I{inc}", f"/Fo{tmp}", str(src)], env, root)
-            if rc != 0:
-                tmp.unlink(missing_ok=True)
-                return {"gate": "build", "status": "fail", "file": _rel(src, root), "log": _trim(out)}
-            _publish_object(tmp, obj)
-            if "warning" in out:
-                log.append(_trim(out, 1500))
+        data = src.read_bytes()
+        key = hashlib.sha1(data + include_deps.material(src, data)
+                           + " ".join(CFLAGS).encode()).hexdigest()[:16]
+        entries.append((src, obj_dir / f"{src.stem}.{key}.obj"))
+    missing = [(src, obj) for src, obj in entries if not obj.exists()]
+    jobs = _compile_jobs(len(missing))
+    if jobs == 1:
+        compiled = [_compile_one(src, obj, env, root, inc) for src, obj in missing]
+    else:
+        with ThreadPoolExecutor(max_workers=jobs) as pool:
+            compiled = list(pool.map(lambda e: _compile_one(e[0], e[1], env, root, inc), missing))
+    results = dict((src, (rc, out)) for src, rc, out in compiled)
+    objs, log = [], []
+    for src, obj in entries:
+        rc, out = results.get(src, (0, ""))
+        if rc != 0:
+            return {"gate": "build", "status": "fail", "file": _rel(src, root), "log": _trim(out)}
+        if "warning" in out:
+            log.append(_trim(out, 1500))
         objs.append(obj)
     dll = bdir / f"{out_name}.dll"
     # Objects go through a response file: hundreds of paths exceed the 32,767-character

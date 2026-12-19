@@ -983,13 +983,31 @@ def caller_stack_difference(base: int, original: bytes, reconstruction: bytes, m
     return "caller-owned stack memory differs: " + "; ".join(parts)
 
 
-def compare_pages(a: dict[int, bytes], b: dict[int, bytes], pristine_of, tol: float) -> list[str]:
+def _mask_stack_pointer_pair(pa: bytes, pb: bytes) -> tuple[bytes, bytes]:
+    outa, outb = bytearray(pa), bytearray(pb)
+    for o in range(0, min(len(outa), len(outb)) - 3, 4):
+        va = struct.unpack_from("<I", outa, o)[0]
+        vb = struct.unpack_from("<I", outb, o)[0]
+        if not (STACK_LO <= va < STACK_LO + STACK_SIZE and STACK_LO <= vb < STACK_LO + STACK_SIZE):
+            continue
+        if va & 3 or vb & 3 or abs(va - vb) > PAGE:
+            continue
+        outa[o:o + 4] = outb[o:o + 4] = bytes(4)
+    return bytes(outa), bytes(outb)
+
+
+def compare_pages(a: dict[int, bytes], b: dict[int, bytes], pristine_of, tol: float,
+                  frame_neutral: bool = False) -> list[str]:
     diffs = []
     for p in sorted(set(a) | set(b)):
         pa = _mask_exempt(p, a.get(p) or pristine_of(p))
         pb = _mask_exempt(p, b.get(p) or pristine_of(p))
         if pa == pb:
             continue
+        if frame_neutral:
+            pa, pb = _mask_stack_pointer_pair(pa, pb)
+            if pa == pb:
+                continue
         for o in range(0, PAGE, 8):
             qa, qb = pa[o: o + 8], pb[o: o + 8]
             if qa == qb:
@@ -1725,7 +1743,7 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
             live_recon = recon.caller_stack
         if orig.caller_stack != live_recon:
             problems.append(caller_stack_difference(orig.esp, orig.caller_stack, live_recon))
-        problems += compare_pages(orig.dirty, recon.dirty, pristine_of, spec.tol)
+        problems += compare_pages(orig.dirty, recon.dirty, pristine_of, spec.tol, frame_neutral=True)
         calls_differ = first_difference(orig.stub_log, recon.stub_log)
         if calls_differ:
             problems.insert(0, calls_differ)
