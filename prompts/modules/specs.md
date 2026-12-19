@@ -47,6 +47,8 @@ Added when the function reads globals or takes pointers (this, pointer registers
 - Shape gate tips: MSVC folds `global_a - global_b` into a constant, hiding both globals: compute
   it in a `static __declspec(noinline)` helper. Fields far from a global array's base compile to
   absolute addresses that count as extra globals: walk a record pointer (`base + k*stride`).
+- Inline arrays take at most 4096 elements: tile a bigger table as adjacent fields. A `work probe`
+  or `try` can run past the shell's 120 s: run it in the background and wait for it.
 - Every generated original case must be valid; block (90%) and branch (70%) coverage are
   enforced with bounded extra input search; undeclared inputs are checked by varying them.
 - **Null-allocation branches** (`call 0x00446a40` or HeapAlloc, then `test eax,eax; je`): the heap

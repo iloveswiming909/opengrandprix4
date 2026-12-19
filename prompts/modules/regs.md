@@ -36,6 +36,18 @@ the packet's "call sites" section).
   `gp4::call_regs_cdecl(0x..., regs, args)`, N = 1..6 (e.g. the allocator 0x00446a40 and
   0x00446a60, whose leftover edx callers read). A callee that may leave eax untouched: preset
   `c.eax`, return `c.eax`.
+- **C functions whose callers read leftover registers** (the packet's "callers read" line names
+  ecx/edx/flags; wave j, 10 Opus accepts): write a regs routine
+  (`regs(ecx:ptr[..], arg0:..) -> (eax, ecx, edx); pop=N`) and set each output on each exit path
+  (0x00451220, 0x004513b0, 0x00472030). Flags of the last compare: record them in a small helper
+  with `gp4::flags::sub32` and `merge` (0x00504c60). `push imm; call; pop ecx` leaves ecx = imm
+  (0x004acb10). The Win32 heap stubs leave ecx = edx = 0. A callee's leftover: call it through
+  `call_regs_*` and take `c.ecx`/`c.edx`; plain `thiscall_`/`cdecl_` lose it.
+- **"caller-owned stack memory differs"**: the original writes its own argument slots (MSVC6 reuses
+  dead arg slots for loop counters and `fild` temps). Plain stores to parameters are removed as
+  dead: pass `&param` to a `static __declspec(noinline)` helper that stores through the pointer, or
+  move the whole body into one (0x004a1d70, 0x004b3a10, 0x005b4500, 0x004939e0). The SEH-framed
+  CRT `free` 0x5dc114 called through `call_regs_cdecl` also gives it: use `gp4::cdecl_` (0x0045bcc0).
 - **SEH prologue** (`mov eax, fs:[0]` ... `mov ecx, [esp+N]; mov fs:[0], ecx`): when callers read
   that eax/ecx, `const uint32_t seh = gp4::seh_head();` at entry and return it / set `r->ecx = seh`
   (regs + `pop=N` for ecx). Never `__readfsdword` or asm in the candidate.

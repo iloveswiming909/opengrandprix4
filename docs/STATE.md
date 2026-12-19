@@ -1,21 +1,22 @@
-# STATE (generated 2026-12-18 07:59 by `tools/state.py`; edit `docs/STATE.in.md`)
+# STATE (generated 2026-12-19 14:23 by `tools/state.py`; edit `docs/STATE.in.md`)
 
-- Ledger: accepted 6,186, accepted-runtime 313, deferred 165, todo 1,873, excluded 4,327; 36.691% of game code bytes.
-- Active goal `race`: todo 869, deferred 105, accepted 3,489.
-- Todo by size: <=48 161, 49-128 326, 129-256 593, 257-512 323, >512 470 (size in bytes: count).
-- Names 251 (121 confirmed); 0 proposals open.
-- Last regress verdicts: pass 6057, pass-pending-runtime 308, fail 131.
+- Ledger: accepted 6,321, accepted-runtime 319, deferred 180, todo 1,715, excluded 4,327; 38.47% of game code bytes.
+- Active goal `race`: todo 711, deferred 120, accepted 3,630.
+- Todo by size: <=48 161, 49-128 306, 129-256 472, 257-512 322, >512 454 (size in bytes: count).
+- Names 252 (121 confirmed); 0 proposals open.
+- Last regress verdicts: pass 6151, pass-pending-runtime 256, fail 179.
 
-## Now (2026-12-18, branch desktop/production-6)
+## Now (2026-12-19, branch desktop/production-6)
 
-Session note `docs/SESSION-2026-12-18-desktop-p6.md`: checkpoint 8 = merge of #80/#81/#84-#86 (wave i closed),
-the three Devin notes' "For the lead" handled (9/10 re-verified without `emu=skip`, 5 requeued, 17 lane B names
-provisional, 4 worker tips), Devin pilot of 30 (49-256 B) + 4 `--addr` retries listed. Next: wave j (Sonnet
-`--max-size 256`, one Opus retry, at most 6 next to Devin's 4); owner: new Devin lane B session + D0 live check.
+Session note `docs/SESSION-2026-12-18-desktop-p6.md`: checkpoint 8 (merge, Devin notes acted on, PR #87), then
+wave j: 126 functions accepted by Sonnet <=256 B + Opus retries (10/12), 14 deferred (heap model, COM models,
+dead code); waiver 0x00494e60; tips in regs/win32/cpp/specs. Next: wave k on the same rules; Devin works the
+note's "Next checkpoint" items 1-16.
 
 ## Open decisions (owner)
 
 - Deleting anything in `build/captures/`.
+- Coverage waivers for provably dead code (4 deferrals: 0x005bcc50, 0x0045eda0, 0x00471ce0, 0x00475b40; session note p6).
 
 ## For weekly review (lead rulings)
 
