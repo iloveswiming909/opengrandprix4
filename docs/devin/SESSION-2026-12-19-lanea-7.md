@@ -1,10 +1,9 @@
 # Devin Session 2026-12-19 (Lane A1, phase-6 timeout + frame-depth)
 
-Worktree `ogp4-devin`, branch `devin/lanea1-timeout-frame-01`, from `origin/main` after PR #114 and
-fast-forwarded through PR #115 before submission. This pass took checkpoint item 23 of
-`docs/SESSION-2026-12-19-desktop-p7.md` (as extended on the lead's `desktop/production-7` branch) and
-the stack-derived-pointer line shared by items 24-25. The other layouts, bounds, heap models and COM
-needs inside items 24-25 were not attempted. No ledger authority was used.
+Worktree `ogp4-devin`, branch `devin/lanea1-timeout-frame-01`, started from `origin/main` after PR #114.
+PRs #115 and #116 were merged into the branch before submission. This pass took checkpoint item 23 of
+`docs/SESSION-2026-12-19-desktop-p7.md` and the stack-derived-pointer line shared by items 24-25. The other
+layouts, bounds, heap models and COM needs inside items 24-25 were not attempted. No ledger authority was used.
 
 ## Item 23: the phase-6 timeouts are the full-set compile, not emulation
 
@@ -19,10 +18,10 @@ their archived candidates are run with a copied ledger:
 
 The difference is the accept path. `work try --accept` first verifies the candidate but then performs the
 whole-set link. After the adopted-header merge, the old object-cache key contained a hash of every project
-header, so one header adoption invalidated all 6,676 source objects. A serial-compile measurement built 933
-objects in 239.7 s; at that rate the cold full set is about 28 minutes before linking, so the in-order 900 s
-batch cap was consumed by compilation. This also explains why plain `verify` of the same candidate finishes in
-seconds: it compiles only the runtime plus candidate.
+header, so one header adoption invalidated all 6,676 then-current source objects (6,812 after PR #116). A
+serial-compile measurement built 933 objects in 239.7 s; at that rate the cold full set is about 28 minutes
+before linking, so the in-order 900 s batch cap was consumed by compilation. This also explains why plain
+`verify` of the same candidate finishes in seconds: it compiles only the runtime plus candidate.
 
 `gp4re/msvc.py` now keys an object by the source bytes, compiler flags and the transitive closure of project
 headers it can actually include. Quoted includes are resolved relative to the including file first, then the
@@ -33,7 +32,8 @@ still invalidates the right objects. The scanner is dependency-neutral for unrel
 unused header no longer invalidates an object, while changing a transitively used header does.
 
 Because a header adoption can still cold-compile thousands of objects, missing objects now compile in parallel
-with at most four compiler processes per build invocation (the machine-budget compromise for a 6-core/16 GB host shared with lane B).
+with at most four compiler processes per build invocation (the machine-budget compromise for a 6-core/16 GB
+host shared with lane B).
 Cross-process claims use a best-effort lock file per content key, while publication remains the existing atomic
 hard-link/no-replace scheme. A concurrent loser waits for the winner's object instead of replacing it; a slow,
 crashed or timed-out compile can only cause a duplicate compile, never a partial object name.
@@ -67,7 +67,7 @@ is an artifact of frame depth rather than evidence about its inputs or control f
 
 Validation of the motivating case: the archived `build/scratch/004ff550/cand.cpp` was copied into this worktree
 without source edits. Before the rule its recorded blocker was the four-byte stack-address difference above. With
-the rule, `verify 0x004ff550` passes all gates at 200/200 cases in 9.784 s, with coverage 5/5 blocks and 3/4
+the rule, `verify 0x004ff550` passes all gates at 200/200 cases in 10.151 s, with coverage 5/5 blocks and 3/4
 branch directions. The verdict still carries the existing warning about 20 unvaried bytes (`0x00835846+16`,
 `0x00b2dd0c+4`), so this is evidence that the frame-depth oracle blocker is gone, not a claim that lane C's input
 strengthening work is finished. `0x004ff590` was not independently verified here because no archived candidate was
@@ -79,22 +79,23 @@ Using the main checkout's Python venv (`../opengrandprix4/.venv/Scripts/python.e
 
 - `python -m unittest tests.test_msvc_cache tests.test_emu_soundness tests.test_dep_fingerprint
   tests.test_gate_soundness tests.test_memory_exempt tests.test_pipeline tests.test_capture
-  tests.test_capture_epilogue_flags -v`: **114 run, 111 pass, 3 skips, no failures**. New coverage includes exact
-  pointer-pair canonicalisation, rejection of one-sided/misaligned/far-apart pointers, rejection in the default
-  byte-exact mode, a synthetic callee that stores a frame pointer and passes across a four-byte outer-frame
-  difference, a negative control where omitting that store still fails, precise transitive include invalidation,
-  parallel compilation, and cross-compile object sharing.
-- The three skips are the heavy capture replay classes. Their whole-set test build reached a current-`main`
-  type mismatch: `src/gp4/c/005a/005a7f80.cpp` uses `CAAudioDriverDX8EAX::unk_010`, while the header on
-  `origin/main` does not yet have it. The lead's `desktop/production-7` header already does, so this is the
-  expected mid-checkpoint state rather than a regression from this branch.
+  tests.test_capture_epilogue_flags -v`: **114 run, 111 pass, 3 skips, no failures** (50.629 s after merging
+  PR #116). New coverage includes exact pointer-pair canonicalisation, rejection of one-sided/misaligned/far-apart
+  pointers, rejection in the default byte-exact mode, a synthetic callee that stores a frame pointer and passes
+  across a four-byte outer-frame difference, a negative control where omitting that store still fails, precise
+  transitive include invalidation, parallel compilation, and cross-compile object sharing.
+- The three skips are the heavy capture replay classes. Their whole-set test build reached a source/type mismatch:
+  `src/gp4/c/005a/005a7f80.cpp` uses `CAAudioDriverDX8EAX::unk_010`, while the adopted header names the field
+  `object_010`. This mismatch is present on `origin/main` after PR #116 too (a full build reaches it in 10.2 s
+  once the object cache is warm), so it is not a regression from this branch; it is part of the remaining
+  phase-6 adoption cleanup outside this pass.
 - That attempted whole-set build doubled as a cold-cache stress test: 6,552 object files were newly written
   over about 380 s in the dense compile window with four `cl` processes, before the type mismatch above prevented
   linking. This is a realistic full-set compile workload and fits inside the lead's 900 s per-try cap.
 - `python -m compileall -q gp4re tests`: pass.
 - `git diff --check`: pass.
 - Real oracle probes as above: the six non-`0041b0ed` phase-6 candidates PASS in 9.282-11.816 s each, and the
-  archived `0x004ff550` candidate PASSes 200/200 in 9.784 s.
+  archived `0x004ff550` candidate PASSes 200/200 in 10.151 s.
 
 ## For the lead
 
@@ -110,9 +111,10 @@ Using the main checkout's Python venv (`../opengrandprix4/.venv/Scripts/python.e
   threading entry-ESP context into `compare_pages`) cost either future false mismatches or a wider interface.
 - No register-output canonicalisation was added. The evidenced blocker was memory at `0x00a69878`; adding it to
   register comparisons without a real case would broaden the oracle untestably.
-- The heavy capture replay classes could not link their whole-set test build on current `main` because
-  `CAAudioDriverDX8EAX::unk_010` is still missing there; `desktop/production-7` already has the header field, so
-  no extra action is requested beyond the normal checkpoint merge.
+- The heavy capture replay classes could not link their whole-set test build because `005a7f80.cpp` still uses
+  `CAAudioDriverDX8EAX::unk_010` while the adopted header names it `object_010`. This is a current-main
+  full-build blocker after PR #116 as well. `src/` is outside lane A's fence, so I did not patch it by hand; please
+  route it through the phase-6/source-adoption path.
 - This PR changes `gp4re/emu.py`, `gp4re/capture.py` and `gp4re/msvc.py`, so the existing broad gate-fingerprint
   rule applies to the next regress until D14 lands.
 
