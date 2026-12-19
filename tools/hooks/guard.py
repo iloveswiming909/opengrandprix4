@@ -95,10 +95,9 @@ def _path_arg(data: dict) -> str:
 def _norm(raw: str) -> str:
     """Normalise a path from Devin/Claude on Windows: quotes, backslashes, MSYS `/c/...` drives."""
     s = str(raw).strip().strip("\"'").replace("\\", "/")
-    if os.name == "nt":
-        m = re.match(r"^/([a-zA-Z])(/|$)", s)
-        if m:
-            s = f"{m.group(1)}:/" + s[3:]
+    m = re.match(r"^/([a-zA-Z])(/|$)", s)
+    if m:
+        s = f"{m.group(1)}:/" + s[3:]
     return s
 
 
@@ -124,7 +123,7 @@ def _resolve(raw: str, base: Path) -> Path:
 
 
 # a worker's gp4re calls carry its id (.devin/agents/gp4-worker.md); such a call never counts as Lane A's
-WORKER_MARK = re.compile(r"\bGP4RE_AGENT\s*=|\bgp4re\s+work\b")
+WORKER_MARK = re.compile(r"\bGP4RE_AGENT\s*=")
 CD_PREFIX = re.compile(r"^\s*(?:cd|pushd|set-location|sl)\s+(?:/d\s+)?(\"[^\"]+\"|'[^']+'|[^\s;&|]+)\s*(?:&&|;)",
                        re.I)
 GIT_C = re.compile(r"^\s*git(?:\.exe)?\s+-C\s+(\"[^\"]+\"|'[^']+'|\S+)\s", re.I)
@@ -261,6 +260,11 @@ def main() -> None:
         except ValueError:
             cwd = project
     lane_a = lane_a_call(tool, data, cwd)
+    if tool in ("Bash", "exec"):
+        cmd = data.get("command", "")
+        for top, sub in re.findall(r"\bgp4re\s+(?:--agent\s+\S+\s+)?(\w+)(?:\s+(\w+))?", cmd):
+            if top in LEAD_ONLY or (top == "work" and sub in LEAD_ONLY):
+                deny(f"`gp4re {top} {sub}`".strip() + " is the lead's")
     if DEVIN and ROLE != "laptop" and (is_worktree(project) or in_worktree(Path.cwd().resolve()) or lane_a):
         return
     if tool in ("Write", "Edit", "MultiEdit", "NotebookEdit", "write", "edit", "notebook_edit"):
@@ -293,10 +297,6 @@ def main() -> None:
                 continue
             if re.search(pat, cmd, re.I):
                 deny(why)
-        m = re.findall(r"\bgp4re\s+(?:--agent\s+\S+\s+)?(\w+)(?:\s+(\w+))?", cmd)
-        for top, sub in m:
-            if top in LEAD_ONLY or (top == "work" and sub in LEAD_ONLY):
-                deny(f"`gp4re {top} {sub}`".strip() + " is the lead's")
         for t in bash_targets(cmd):
             why = check_path(t, eff_cwd, project)
             if why:
