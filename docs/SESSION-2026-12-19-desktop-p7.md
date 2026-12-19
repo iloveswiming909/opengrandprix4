@@ -89,7 +89,7 @@ from the ledger.
 
 Items 1-16 of `docs/SESSION-2026-12-18-desktop-p6.md` stay open unless #97 closed them. Added at ckpt 9:
 
-17. Coverage waiver `kind` column (`fault` | `dead`) in `specs/coverage_waivers.tsv`, checked by the gate and the
+17. (done: #114 typed the waivers by kind; wave k rows merged into that format) Coverage waiver `kind` column (`fault` | `dead`) in `specs/coverage_waivers.tsv`, checked by the gate and the
     lint (dead rows need a proof reason; owner ruling 2026-12-19). Migrate the rows whose reason starts `dead:`.
 18. `layout_gen`: know the D3D8 structs of `include/gp4/d3d8.h` (`D3DVIEWPORT8` and friends), including
     multi-declarator lines (`uint32_t X, Y, Width, Height;`), so `layout_gen gen` runs without the lead wrapper.
@@ -110,6 +110,23 @@ Items 1-16 of `docs/SESSION-2026-12-18-desktop-p6.md` stay open unless #97 close
     rows, and the lead re-runs them. The 7 timeouts: find why a phase 6 try of 0x00416981 (66 B) runs over 15 min
     when a plain `verify` of a neighbour takes 16 s.
 
+24. Wave k batch 1 needs: 0x004fcb60 collision mesh globals (0x009edc60, 0x009ee120, 0x009f1280, 0x009fb0ac) so
+    0x00453330 queries hit; 0x0054c39b combined layout pool_005387dc + slots_005388ed + pool_00538921 and a MoveFileA
+    model; 0x0054c2a3 bound for the f1system.txt record at 0x833b4a (+0x38 buffer, +0x40 length); 0x0055379f bound
+    for fx owner state / 0x00866478 / 0x00866e14; frame-depth handling for a callee that stores a stack address
+    (0x004ff550, 0x004ff590, unless the Opus retry passes). Strengthen: 0x004841d0 (0x4c-byte records at self+0x24),
+    0x00506c40 (vtable +0x98 beyond DirectPlay), 0x0045a580 (0x0063ef90), 0x004fd4a0 (0x006698e8), 0x004cb6c0
+    (0x0051ade3 table), 0x004c2c70 (car records 0x0066ff60, 0x00675958), 0x0046b4a0, 0x005d2050 (CRT stream
+    globals), 0x00450ec0 (+0x2c items), 0x005b8d30 (0x00b308d8), 0x0049dab0 (0x007c2acc, car +0x7f).
+
+25. Wave k batch 2 needs: `IDirect3DDevice8::GetInfo` model (ids 5, 6) for 0x0044d190; heap-model block or paired
+    null/capacity fill for 0x0044ef50 (+0xba0/+0xba8) and 0x00450b20 (+0x28/+0x40/+0x34); a non-empty 0x5b7920 list
+    (layout or captured state) for 0x00503c50; try output showing the compiled prologue, or an oracle rule for
+    stack-derived pointers a callee stores (0x004ff550, 0x004ff590 via 0x004ff640 -> 0xa69878/0xa6987c). Strengthen:
+    0x0048aa70 (0x009edc60+4), 0x005bc080 (0x009f05f8..0x009f06db), 0x004fb030 (0x00a9ec60), 0x005c1f20 (+0x170 hit
+    list), 0x004d4dc0 (vtable +8 writing the out item), 0x00487750/0x004877e0/0x0048b1f0 (0x009e858c, 0x009e8668,
+    0x009e8754; a 25-record parent/child/sibling list instead of the pinned 3-cycle), 0x004a1e40 (16-byte set).
+
 ## For Devin
 
 - Retry 0x00446620 (big): #97's library-call liveness fix removes the ecx/edx blocker; the remaining one is
@@ -121,3 +138,43 @@ Items 1-16 of `docs/SESSION-2026-12-18-desktop-p6.md` stay open unless #97 close
   0x004a61a0: arg-slot reuse (`[esp+0x48]` row counter), a candidate fix for the pool. 0x00463160: ten invalid
   cases fault the original at 0x004634e2 (null surface output): a coherent surface/texture layout first; a
   narrow fault waiver only for proven null-output paths, which the lead then checks.
+
+## 6. Wave k (frozen 2026-12-19T18:19:58Z; Sonnet `--max-size 256 N=6 COUNT=3 CAP=8`, one Opus retry, at most 6 in flight)
+
+Batches of about 12 workers with a sweep between batches; at each sweep a claim older than 90 minutes with no
+summary is deferred (until Devin's item 16, lease length, lands). Twin script run first (result below).
+
+| Batch | Workers | Accepted | Deferred | Notes |
+|---|---|---|---|---|
+| 1 | k01-k12 Sonnet | 59 by workers (incl. 0x00475b40 and 0x0045eda0, the ckpt 9 waiver requeues) + 4 by the lead after fault/dead waivers (0x004df470, 0x00485080, 0x005badf0 with `allocfail=1` removed, 0x0050aa00 dead) | 9: 0x00481660, 0x00481720 (callee 0x471890 overruns the 256-wchar buffer onto the return address), 0x004ff550, 0x004ff590 (callee 0x004ff640 stores a stack address: frame depth), 0x004fcb60 (collision mesh globals layout), 0x00509ed0 (tail jmp into todo 0x4cade0), 0x0054c2a3 (300 s wall, f1system.txt record), 0x0054c39b (pool/slot layouts, MoveFileA), 0x0055379f (300 s wall, fx state) | twin script before k: 0x0050c846, 0x0050e2da accepted; 4 released. Opus retries from this batch: 0x004ff550 (k13), 0x00481660 (k14) |
+| 2 | k13-k24 (Sonnet k15-k20, k22; Opus k13, k14, k21, k23, k24) | 35 by workers (Opus: 0x005bb260 k21, 0x00481660 k24; 0x00481720 by Sonnet k16 from k24's spec) + 1 by the lead after a dead waiver (0x004ddee0, 6 blocks; `0x4ddf0f:taken` not waived) | 6 new: 0x0044d190 (COM `IDirect3DDevice8::GetInfo`), 0x0044ef50 (+0xba0 count / +0xba8 table correlation or heap model), 0x00450b20 (heap block at +0x28), 0x004bcfc0 (jmp thunk to todo 0x004be5c0), 0x00503c50 (list always empty after 0x5b7920: not waived, 23/27 blocks), 0x004ff550 again (Opus k23, 10 tries: frame 4 B deeper) | k13/k14 (Opus) found their targets claimed by Sonnet k15, which took the priority-1 requeues first: Opus retries now launch before Sonnet, at default priority |
+
+### Wave k closed early (2026-12-19, owner instruction)
+
+The worker bands are reassigned to Devin's SWE pool, so wave k stops after two full batches. Batch 3 (Sonnet k25-k30)
+started at 22:1x and every worker stopped on the 5-hour usage limit before a first attempt: their 18 claims were
+released to `todo` with a note (0x00440516, 0x0044a4c0, 0x0046f3d0, 0x0050f83d, 0x0050f853, 0x0050f8a1, 0x0051f849,
+0x005a7770, 0x005b6c00, 0x005b6d50, 0x005b6ee0, 0x005b96c0, 0x005bf820, 0x005bf8f0, 0x005c12c0, 0x005c20b0,
+0x005c25a0, 0x005d1fa0). `wave_freeze.py check k`: unchanged since 2026-12-19T18:19:58.
+
+Wave k total: 94 worker accepts (Opus 2 of 5 retries: 0x005bb260, 0x00481660; two Opus retries found their claim
+taken) and 5 lead accepts after waivers (0x004df470, 0x00485080, 0x005badf0, 0x0050aa00, 0x004ddee0); 12 deferred,
+all with a written blocker on items 24 and 25 above. Audit picks for the next 1-in-20 audit: 0x004ff640 (`buf[0xfc]`
+sized to match the original stack address), 0x004ab6e0 (arguments as one by-value struct so its stores to its own
+argument slots survive), 0x00487650 and 0x0048b1f0 (sibling list pinned to a 3-cycle plus `maxinsn`).
+Also in this checkpoint: 19 Devin pool accepts (dv045-dv107) whose sources were untracked in the main checkout.
+
+### Tokens: k
+
+Window 2026-12-19T18:19:58+00:00 to now (UTC). Counted from the transcripts by `tools/token_report.py` (one row per API response). Total = input + output + cache read + cache write. Priced = input-equivalent at API price weights (output x5, cache write x1.25 (5 min) / x2 (1 h), cache read x0.1). Compaction calls are not recorded with usage.
+
+| Line | Workers | Accepts | Defers | Input | Output | Cache read | Cache write | Total | Total/accept | Priced | Priced/accept |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0-256 <synthetic> COUNT 3 | 7 | 0 | 0 | 0.1K | 35.6K | 2,382.0K | 186.1K | 2,603.8K | - | 648.8K | - |
+| 0-256 sonnet COUNT 3 | 18 | 81 | 21 | 1.6K | 538.0K | 52,149.2K | 1,637.0K | 54,325.7K | 670.7K | 9,952.6K | 122.9K |
+| retry opus COUNT 1 | 5 | 2 | 0 | 0.1K | 31.4K | 1,074.3K | 195.4K | 1,301.2K | 650.6K | 508.8K | 254.4K |
+| **workers** | 30 | 83 | 21 | 1.8K | 605.0K | 55,605.5K | 2,018.5K | 58,230.7K | 701.6K | 11,110.3K | 133.9K |
+| **lead** | - | - | - | 0.2K | 38.9K | 23,959.4K | 483.1K | 24,481.6K | 295.0K | 3,556.8K | 42.9K |
+| **all** | | 83 | | | | | | 82,712.3K | 996.5K | 14,667.1K | 176.7K |
+
+Workers without a JSON summary (counted, 0 accepts): k28, k27, k02, k29, k30, k23, k18, k26, k25.
