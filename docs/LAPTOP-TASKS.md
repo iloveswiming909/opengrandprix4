@@ -123,7 +123,7 @@ a model reads only what the scripts cannot settle.
 
 | Task | State | Latest note |
 |---|---|---|
-| L10 | in progress: the 0x005f0f4c family done — `GPAudio.h` (0x270, high name on the "GPAudio::To3D()" self-print in 0x004d6730), its derived `Class_005f0f64.h`, plus the member classes `Class_005f05cc.h` (of Class_005f0524) and `Class_005f0efc.h` (of Class_005f0e54); `Class_005f0548.h` gained `flag_218`/`loader_21c` (the GP4MESH loader slot 0x00456650). The 0x005f0464/0x005f060c deriveds stay headerless (todo ctors, 11.1). Coverage 86/195, 22 game vtables left — next: the 0x005f9a04 family. Also fixed the status pipeline: `field-usage.tsv` was stale, scan JSONs had lost their `--instance`/`--method` ties, and `laptop_field_usage.py`/`laptop_class_scan.py` gained the missing extraction patterns (raw-pointer derefs/subscripts, `GP4_GLOBAL(T*,inst)->member`, per-file struct member sizes) | `docs/laptop/SESSION-2026-12-19-3.md` |
+| L10 | in progress: the 0x005f9e28 family done — `Class_005f9e28.h` (0x34; the file-loaded table the 0x005f9eb8 audio ctor news into its +0x10; ctor/dtor accepted, 19-slot island 0x005ae9c0..0x005b05eb; +0x30 is a transient file-layer stream) and `CAAudioDriverDX8EAX.unk_010` became `object_010: Class_005f9e28*`. Session 33's "next" 0x005f9a04 is now fully accepted — skipped per the todo ordering. Coverage 88/195, 20 game vtables left; of the still-uncovered game families only 0x005f9e74 has open methods (1 todo) — the rest are fully accepted and can wait. `laptop_class_status.py` re-derived `Class_005f04b8.h` (one confirmed->provisional downgrade, `lightEnabled_534`, per the tie rule) | `docs/laptop/SESSION-2026-12-19-5.md` |
 | L11 | pending | - |
 | L12 | pending | - |
 

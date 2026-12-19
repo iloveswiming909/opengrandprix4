@@ -72,12 +72,12 @@ struct Class_005f0504;
 struct Class_005f04b8 {
     const void* vtable;                     // 0x000 provisional: 0x0044a310 (deferred, w) and 0x0044a5b0
                                             //   (todo, w) | vtable 0x005f04b8
-    Class_005f0504* handles_004;            // 0x004 confirmed: 0x0046e000 (r, Handles04), 0x004adbe0 (r,
+    Class_005f0504* handles_004;            // 0x004 confirmed: 0x0045e740 (r), 0x0046e000 (r), 0x004c86d0 (r)
                                             //   Handles04) | the handle/file manager, HeapAlloc 0xbb0 +
                                             //   ctor 0x0044ed00 in 0x0044a310; unlinks node_2ac8 and the
                                             //   CReflectedScene list nodes through 0x0044f350; deleted
                                             //   through slot 0 in the destructor
-    IDirect3DDevice8* device_008;           // 0x008 confirmed: 0x0044cad0 (r, Device08), 0x0044cb20 (r,
+    IDirect3DDevice8* device_008;           // 0x008 confirmed: 0x0044cad0 (r), 0x0044cb20 (r), 0x0044d280 (r), 0x0044d440 (r) +1
                                             //   Device08), 0x0044d440 (r, Device), 0x004c86d0 (r,
                                             //   Device08), 0x00495ee0 (r, Sub), 0x00488c60 (r, Device) |
                                             //   ctor arg1, the 0x00a6c0fc object; spec
@@ -88,16 +88,16 @@ struct Class_005f04b8 {
     uint32_t field_010;                     // 0x010 provisional: 1 from 0x0044a310 (deferred)
     uint32_t field_014;                     // 0x014 provisional: 0x40 from 0x0044a310 (deferred)
     uint32_t field_018;                     // 0x018 provisional: 0 from 0x0044a310 (deferred)
-    D3DVIEWPORT8 viewport_01c;              // 0x01c confirmed: 0x0044cad0 (w, Viewport1c) | the cached
+    D3DVIEWPORT8 viewport_01c;              // 0x01c confirmed: 0x0044cb00 (r), 0x0045e740 (r) | the cached
                                             //   viewport; applied by device->SetViewport
-    int32_t stateCurrent_034[0x100];        // 0x034 confirmed: 0x0044d290 (r, Current34), 0x0044d3b0 (r,
+    int32_t stateCurrent_034[0x100];        // 0x034 confirmed: 0x0044cb50 (r), 0x0044d290 (r), 0x0044d3b0 (r), 0x0044d440 (rw) +2; also another width: 0x0045e740 (a), 0x004c86d0 (ar)
                                             //   Table34), 0x0044d440 (rw, StateValue) | the applied value
                                             //   per D3DRENDERSTATETYPE
-    int8_t stateFlags_434[0x100];           // 0x434 confirmed: 0x0044d290 (r, Flags434), 0x0044d3b0 (r,
+    int8_t stateFlags_434[0x100];           // 0x434 confirmed: 0x0044cb50 (r), 0x0044d440 (rw); multi-field: variable index by 0x0044d290 (int8_t[0x140] at +0x434); multi-field: variable index by 0x0044d3b0 (int8_t[0x140] at +0x434)
                                             //   Flags434), 0x0044d440 (rw, StateFlags) | <0 = unknown;
                                             //   0x0044acb0 (todo) fills 0x80; the accepted per-file arrays
                                             //   declared 0x140 but only 0x100 bytes are touched
-    uint32_t lightEnabled_534[8];           // 0x534 confirmed: 0x004c86d0 (w, LightEnabled534) | per-light
+    uint32_t lightEnabled_534[8];           // 0x534 provisional: no accepted use or declaration | per-light
                                             //   enabled state, 8 slots (0x0044a310's LightEnable(i,0)
                                             //   loop; count provisional)
     uint32_t field_554;                     // 0x554 provisional: 3 from 0x0044a310 (deferred)
@@ -105,51 +105,51 @@ struct Class_005f04b8 {
     uint8_t stageCount_559;                 // 0x559 provisional: the texture-stage count bounding
                                             //   0x0044cc80's reset loop (todo)
     uint8_t pad_55a[2];
-    uint32_t field_55c;                     // 0x55c confirmed: 0x0044cfd0 (w, Value55c) | 2 from
+    uint32_t field_55c;                     // 0x55c confirmed: 0x0044cfd0 (w); multi-field: variable index by 0x0044d290 (int8_t[0x140] at +0x434); multi-field: variable index by 0x0044d3b0 (int8_t[0x140] at +0x434) | 2 from
                                             //   0x0044a310; the stage-state 0x11 default 0x0044cc80
                                             //   (todo) queues
-    uint32_t field_560;                     // 0x560 confirmed: 0x0044cfd0 (w, Value560) | 2 from
+    uint32_t field_560;                     // 0x560 confirmed: 0x0044cfd0 (w); multi-field: variable index by 0x0044d290 (int8_t[0x140] at +0x434); multi-field: variable index by 0x0044d3b0 (int8_t[0x140] at +0x434) | 2 from
                                             //   0x0044a310; the stage-state 0x10 default 0x0044cc80
                                             //   (todo) queues
-    uint32_t field_564;                     // 0x564 confirmed: 0x0044cfd0 (w, Value564) | 1 from
+    uint32_t field_564;                     // 0x564 confirmed: 0x0044cfd0 (w); multi-field: variable index by 0x0044d290 (int8_t[0x140] at +0x434); multi-field: variable index by 0x0044d3b0 (int8_t[0x140] at +0x434) | 1 from
                                             //   0x0044a310 (deferred)
-    uint32_t field_568;                     // 0x568 confirmed: 0x0044cfd0 (w, Value568) | 1 from
+    uint32_t field_568;                     // 0x568 confirmed: 0x0044cfd0 (w); multi-field: variable index by 0x0044d290 (int8_t[0x140] at +0x434); multi-field: variable index by 0x0044d3b0 (int8_t[0x140] at +0x434) | 1 from
                                             //   0x0044a310 (deferred)
     uint8_t pad_56c[4];
     int32_t field_570;                      // 0x570 provisional: -1 from 0x0044a310 (deferred)
-    uint8_t stateSlot_574[0x100];           // 0x574 confirmed: 0x0044d290 (rw, Slot574), 0x0044d3b0 (r,
+    uint8_t stateSlot_574[0x100];           // 0x574 confirmed: 0x0044cb50 (rw), 0x0044d290 (rw), 0x0044d3b0 (r), 0x0044d440 (w)
                                             //   Slot574), 0x0044d440 (w, StateSeen) | state ->
                                             //   pending-record index, 0xff = none; 0x0044acb0 (todo)
                                             //   fills 0xff
-    PendingRenderState_005f04b8 statePending_674[0x100]; // 0x674 confirmed: 0x0044d290 (w, Pending674),
+    PendingRenderState_005f04b8 statePending_674[0x100]; // 0x674 confirmed: 0x0044d290 (r), 0x0044d3b0 (r), 0x0044d440 (a)
                                             //   0x0044d3b0 (r, Entries674), 0x0044d440 (r, StateQueue) |
                                             //   the queued SetRenderState list
-    uint8_t statePendingCount_e74;          // 0xe74 confirmed: 0x0044d290 (rw, Count0e74), 0x0044d440 (rw,
+    uint8_t statePendingCount_e74;          // 0xe74 confirmed: 0x0044d290 (rw), 0x0044d440 (rw)
                                             //   StateQueued) | its length
     uint8_t pad_e75[3];
-    int32_t tssCurrent_e78[0x100];          // 0xe78 confirmed: 0x0044d3f0 (r, Table0E78), 0x0044d440 (rw,
+    int32_t tssCurrent_e78[0x100];          // 0xe78 confirmed: 0x0044d310 (r), 0x0044d3f0 (r), 0x0044d440 (rw)
                                             //   StageValue) | the applied value per stage*0x20 + type
-    int8_t tssFlags_1278[0x100];            // 0x1278 confirmed: 0x0044d3f0 (r, Flags1278), 0x0044d440 (rw,
+    int8_t tssFlags_1278[0x100];            // 0x1278 confirmed: 0x0044d310 (r), 0x0044d3f0 (r), 0x0044d440 (rw)
                                             //   StageFlags) | <0 = unknown; 0x0044acb0 (todo) fills 0x80
-    int32_t tssSlot_1378[0x100];            // 0x1378 confirmed: 0x0044d3f0 (r, Slot1378), 0x0044d440 (w,
+    int32_t tssSlot_1378[0x100];            // 0x1378 confirmed: 0x0044d310 (rw), 0x0044d3f0 (r), 0x0044d440 (w)
                                             //   StageSlot) | index -> pending record, -1 = none;
                                             //   0x0044acb0 (todo) fills -1
-    PendingStageState_005f04b8 tssPending_1778[0x100]; // 0x1778 confirmed: 0x0044d3f0 (r, Entries1778),
+    PendingStageState_005f04b8 tssPending_1778[0x100]; // 0x1778 confirmed: 0x0044d310 (r), 0x0044d3f0 (r), 0x0044d440 (a)
                                             //   0x0044d440 (r, StageQueue) | the queued
                                             //   SetTextureStageState list
-    uint8_t tssPendingCount_1f78;           // 0x1f78 confirmed: 0x0044d440 (rw, StageQueued) | its length
+    uint8_t tssPendingCount_1f78;           // 0x1f78 confirmed: 0x0044d310 (rw), 0x0044d440 (rw) | its length
     uint8_t pad_1f79[3];
-    IDirect3DBaseTexture8* stageTexture_1f7c[8]; // 0x1f7c confirmed: 0x0044d440 (r, Tex) | the bound
+    IDirect3DBaseTexture8* stageTexture_1f7c[8]; // 0x1f7c confirmed: 0x0044d440 (r) | the bound
                                             //   texture per stage, passed to device->SetTexture (vt+0xf4)
-    int8_t textureFlags_1f9c[8];            // 0x1f9c confirmed: 0x0044d440 (rw, TexDirty) | per-stage
+    int8_t textureFlags_1f9c[8];            // 0x1f9c confirmed: 0x0044d440 (rw) | per-stage
                                             //   dirty flag; 0x0044acb0 fills 0x80, 0x0044cc80 rewrites
                                             //   (all todo)
-    uint8_t texturesDirty_1fa4;             // 0x1fa4 confirmed: 0x0044d440 (rw, TexAny) | gates the
+    uint8_t texturesDirty_1fa4;             // 0x1fa4 confirmed: 0x0044d440 (rw) | gates the
                                             //   stageTexture_1f7c pass
     uint8_t pad_1fa5[3];
-    const D3DMATERIAL8* material_1fa8;      // 0x1fa8 confirmed: 0x0044d440 (r, Extra) | the material
+    const D3DMATERIAL8* material_1fa8;      // 0x1fa8 confirmed: 0x0044d440 (r) | the material
                                             //   pointer passed to device->SetMaterial (vt+0xa8)
-    int8_t materialDirty_1fac;              // 0x1fac confirmed: 0x0044d440 (rw, ExtraDirty) | <0 or &1
+    int8_t materialDirty_1fac;              // 0x1fac confirmed: 0x0044d440 (rw) | <0 or &1
                                             //   gates the SetMaterial; 0x0044acb0 (todo) sets 0x80
     uint8_t pad_1fad[3];
     uint32_t field_1fb0[4];                 // 0x1fb0 provisional: zeroed by 0x0044acb0 (todo)
@@ -157,11 +157,11 @@ struct Class_005f04b8 {
     uint32_t field_1fd0;                    // 0x1fd0 provisional: 0 by 0x0044acb0 (todo)
     uint32_t field_1fd4;                    // 0x1fd4 provisional: 0 by 0x0044acb0 (todo)
     uint8_t pad_1fd8[0x100];
-    uint8_t lightCached_20d8;               // 0x20d8 confirmed: 0x004c86d0 (w, LightValid20d8), 0x00488c60
+    uint8_t lightCached_20d8;               // 0x20d8 provisional: no accepted use or declaration
                                             //   (rw, LightCached20d8) | light0_20e0 is in sync with the
                                             //   device
     uint8_t pad_20d9[7];
-    D3DLIGHT8 light0_20e0;                  // 0x20e0 confirmed: 0x004c86d0 (w, Light20e0, a 26-dword
+    D3DLIGHT8 light0_20e0;                  // 0x20e0 provisional: no accepted use or declaration
                                             //   copy) | the cached light 0
     uint8_t pad_2148[0x358];
     uint32_t field_24a0;                    // 0x24a0 provisional: 0 by 0x0044acb0 (todo)
@@ -179,7 +179,7 @@ struct Class_005f04b8 {
                                             //   in 0x0044a310, freed in 0x0044a5b0 (both open)
     uint8_t flag_24b8;                      // 0x24b8 provisional: set to 1 at the end of 0x0044ad60's
                                             //   flush (todo); 0 by 0x0044a310
-    uint8_t flag_24b9;                      // 0x24b9 confirmed: 0x0044c970 (w, Flag24b9 = 1), 0x0044c980
+    uint8_t flag_24b9;                      // 0x24b9 confirmed: 0x0044c970 (w), 0x0044c980 (w)
                                             //   (w, Flag24b9 = 0), 0x0045e740 (r through a child
                                             //   pointer)
     uint8_t flag_24ba;                      // 0x24ba provisional: cleared at the end of 0x0044ad60 (todo)
