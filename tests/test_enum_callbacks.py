@@ -455,6 +455,16 @@ class FileLayoutTests(unittest.TestCase):
                 self.assertTrue(p)
             p, _ = self.pointee(g, bytes(buf), 0x20)  # _lock: nptr, may be 0
 
+    def test_crt_filex_nul_has_a_zero_within_cnt_after_the_header_reads(self):
+        for seed in range(8):
+            g = CaseGen(parse("cdecl() -> void"), 0xF11E + seed)
+            buf = bytes(g.layout("crt_filex_nul", 0x60))
+            self.assertGreaterEqual(struct.unpack_from("<i", buf, 0x4)[0], 151)
+            p, data = self.pointee(g, buf, 0x0)
+            self.assertTrue(p)
+            self.assertNotEqual(data[149], 0)
+            self.assertEqual(data[150], 0)
+
     def test_crt_filex_pair(self):
         for seed in range(4):
             g = CaseGen(parse("cdecl() -> void"), 0xF11E + seed)
@@ -480,6 +490,21 @@ class FileLayoutTests(unittest.TestCase):
                 self.assertIsNotNone(data)
                 self.check_filex(data)
             self.assertIn(struct.unpack("<I", values[0x00B4771C])[0], (0, 1))
+
+    def test_crt_stream_table_nul_enables_a_large_in_memory_stream(self):
+        image = bytearray(0x10000)
+        sections = [Section(".data", 0x00B40000, 0x10000, 0x10000, 0xC0000040, 0, True)]
+        binary = Binary(Path("synthetic.exe"), b"", 0x00B40000, 0x00B40000, image, sections)
+        g = CaseGen(parse("cdecl() -> void"), 0x57)
+        values = dict(input_layouts.global_buffers(g, "crt_stream_table_nul_00b476f8", binary))
+        self.assertEqual(struct.unpack("<I", values[0x00B4771C])[0], 1)
+        p = struct.unpack("<I", values[0x00B476F8])[0]
+        data = next((d for b, d in g.buffers if b == p), None)
+        self.assertIsNotNone(data)
+        buf_p, buf = self.pointee(g, data, 0x0)
+        self.assertTrue(buf_p)
+        self.assertNotEqual(buf[149], 0)
+        self.assertEqual(buf[150], 0)
 
     def test_dsstream_field_1c_is_the_filex_pair(self):
         g = CaseGen(parse("cdecl() -> void"), 0x5AE)

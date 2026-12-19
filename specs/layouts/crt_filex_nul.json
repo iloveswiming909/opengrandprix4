@@ -1,0 +1,13 @@
+{
+  "_evidence": "crt_filex variant for long stream serialisation prologues such as 0x005ce320 (149 bytes before 0x005d42c0's byte loop): a large user buffer keeps the stream in memory and bytes 149/150 are controlled post-prologue contents",
+  "size": "0x60",
+  "fields": [
+    {"off": "0x0",  "type": "ptr", "size": "0x200", "fill": "{*bytes, 149:u8[1..255], 150:u8{=0}}"},
+    {"off": "0x4",  "type": "i32", "values": ["0x100", "0x180"]},
+    {"off": "0x8",  "type": "ptr", "size": "0x200", "fill": "bytes"},
+    {"off": "0xc",  "type": "u32", "values": ["0x9"]},
+    {"off": "0x10", "type": "i32", "values": [0, 1, 2]},
+    {"off": "0x18", "type": "i32", "values": ["0x1000"]},
+    {"off": "0x20", "type": "ptr", "size": "0x20", "fill": "bytes", "nullable": true}
+  ]
+}

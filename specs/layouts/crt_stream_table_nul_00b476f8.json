@@ -1,0 +1,7 @@
+{
+  "_evidence": "crt_stream_table_00b476f8 variant with large in-memory FILE buffers for stream serialisation functions such as 0x005ce320/0x005d42c0",
+  "globals": [
+    {"addr": "0x00b476f8", "type": "ptr", "size": "0x60", "fill": "layout=crt_filex_nul", "count": 8, "stride": 4},
+    {"addr": "0x00b4771c", "type": "u32", "values": [1]}
+  ]
+}
