@@ -148,3 +148,23 @@ address	name	kind	evidence	confidence
 0x004d3af0	Class_005f0f08::Class_005f0f08	function	accepted (ret 0xc); runs the base ctor 0x004d4800, stores the vtable pair 0x005f0f08/0x005f0f00, builds the three children and registers each through 0x004d4b50 (Class_005f0f08.h)	medium
 0x004d3c50	Class_005f0f08::~Class_005f0f08	function	accepted; stores the vtable pair, deletes each child through its slot+0x0(1), tail-calls the base dtor 0x004d4990 (Class_005f0f08.h)	medium
 0x004d3c20	Class_005f0f08::`scalar deleting destructor'	function	accepted; vtable 0x005f0f08 slot 0: runs 0x004d3c50, HeapFree when bit 0 is set; ret 4 (Class_005f0f08.h)	medium
+0x005f0f4c	GPAudio	class	"the ""GPAudio::To3D()"" string at 0x0066052c is printed by 0x004d6730, a non-virtual method on this layout; the family is the GP4 sound manager of specs/layouts/gpaudio_004d77a0.json (the CAAudioDriverDX8EAX precedent); laptop session 33 (GPAudio.h)"	high
+0x004d6460	GPAudio::GPAudio	function	accepted (ret 0); stores vtable 0x005f0f4c, the flags +0x266..+0x26c from the config global 0x007ad898, a 30-entry SlotTable at +0x204; base ctor of Class_005f0f64's 0x004d87e0 (GPAudio.h)	high
+0x004d6620	GPAudio::~GPAudio	function	accepted; destructor body: stores 0x005f0f4c, clears +0x238; called by the deleting destructors of both tables (GPAudio.h)	medium
+0x004d65f0	GPAudio::`scalar deleting destructor'	function	accepted; vtable 0x005f0f4c slot 0: runs 0x004d6620, HeapFree when bit 0 is set; ret 4 (GPAudio.h)	medium
+0x004d77a0	GPAudio::Shutdown	function	accepted; vtable 0x005f0f4c slot 3: clears flag +0x8, calls slot+8 of the sound-system object at +0x234, deletes it and clears the pointer; name descriptive, no string (GPAudio.h)	low
+0x005f0f64	Class_005f0f64	class	behaviour only, no string: the GPAudio-derived object the game instantiates (0x274) - F1AudioDataReceiver's constructor 0x004cac70 builds it at its +0x4 (Class_005f0f64.h; laptop session 33)	low
+0x004d87e0	Class_005f0f64::Class_005f0f64	function	accepted (ret 4); runs the base ctor 0x004d6460, stores vtable 0x005f0f64 and +0x270 = the forwarded argument (Class_005f0f64.h)	medium
+0x004d8800	Class_005f0f64::`scalar deleting destructor'	function	accepted; vtable 0x005f0f64 slot 0: runs the stub 0x004d8830 (vtable + 0x004d6620), HeapFree when bit 0 is set; ret 4 (Class_005f0f64.h)	medium
+0x005f05cc	Class_005f05cc	class	behaviour only, no string: a 0x28-byte member object at +0x32c of Class_005f0524 owning two heap buffers freed by its destructor (Class_005f05cc.h; laptop session 33)	low
+0x0045c200	Class_005f05cc::Class_005f05cc	function	accepted (member form, this in eax); stores vtable 0x005f05cc, clears +0x4/+0x8/+0xc/+0x20/+0x26, +0x10 = -1 (Class_005f05cc.h)	medium
+0x0045c290	Class_005f05cc::~Class_005f05cc	function	accepted; stores vtable 0x005f05cc, frees +0xc/+0x20 when set (Class_005f05cc.h)	medium
+0x0045c230	Class_005f05cc::`scalar deleting destructor'	function	accepted; vtable 0x005f05cc slot 0: the same, HeapFree when bit 0 is set (Class_005f05cc.h)	medium
+0x005f0efc	Class_005f0efc	class	behaviour only, no string: a 0x350-byte member object at +0x78 of Class_005f0e54; four parallel per-entry arrays of 0x15 (Class_005f0efc.h; laptop session 33)	low
+0x004d3940	Class_005f0efc::Class_005f0efc	function	accepted (member form, this in ecx); stores vtable 0x005f0efc, per entry clears a dword and a 0x20-byte block, sets two words to 0xffff (Class_005f0efc.h)	medium
+0x004d39c0	Class_005f0efc::~Class_005f0efc	function	accepted; destructor body: stores 0x005f0efc only (Class_005f0efc.h)	medium
+0x004d39a0	Class_005f0efc::`scalar deleting destructor'	function	accepted; vtable 0x005f0efc slot 0: stores the vtable, frees through 0x00446a60 when bit 0 is set (Class_005f0efc.h)	medium
+0x005f0548	CGP4Mesh	class	"the ""ERROR : BASE CGP4MESH DOES NOT SUPPORT PVS CULLING AT PRESE..."" string at 0x0063eef8 is printed by 0x00458850, slot 5 of this vtable (a prose error string = medium); GP4PP's AllocateMesh (0x00450cb0, Patches/SteeringWheels.cpp:158) names the factory that builds all four classes; laptop session 33"	medium
+0x00454370	CGP4Mesh::CGP4Mesh	function	todo (ret 8); stores vtable 0x005f0548, +0x1ac = arg1, +0x18 = arg2, clears the rest (Class_005f0548.h)	medium
+0x00454480	CGP4Mesh::`scalar deleting destructor'	function	todo; vtable 0x005f0548 slot 2: the body 0x004544b0 -> 0x004545e0, HeapFree when bit 0 is set (Class_005f0548.h)	medium
+0x00456650	CGP4Mesh::Load	function	todo; vtable 0x005f0548 slot 3 (shared with 0x005f0464): parses a GP4MESHTXT/GP4MESHBIN file (the magic strings at 0x0063eee8/0x0063eedc) through the parser object arg stored at +0x21c; name descriptive (Class_005f0548.h)	low

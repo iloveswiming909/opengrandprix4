@@ -34,15 +34,15 @@
 
 #pragma pack(push, 1)
 struct Class_005f05bc {
-    const void* vtable;     // 0x000 confirmed: 0x0045afb0 (w), 0x0045afe0 (w) | vtable 0x005f05bc
+    const void* vtable;     // 0x000 confirmed: 0x00455ce0 (r), 0x0045afb0 (w), 0x0045afe0 (w); also another width: 0x00455ce0 (a) | vtable 0x005f05bc
     void* owner_04;         // 0x004 confirmed: 0x0045afb0 (w), 0x0045afc0 (w) | cleared by the
                             //   constructor; 0x0045afc0 stores the owning object (arg1)
-    void* aux_08;           // 0x008 confirmed: 0x0045afc0 (w), 0x0045ad10 (r) | the owner's +0x1b8
+    void* aux_08;           // 0x008 confirmed: 0x0045ad10 (r), 0x0045afc0 (w) | the owner's +0x1b8
                             //   block: seven parallel arrays this element indexes
-    uint32_t index_0c;      // 0x00c confirmed: 0x0045afc0 (w), 0x0045ad10 (r) | the element index
+    uint32_t index_0c;      // 0x00c confirmed: 0x0045ad10 (r), 0x0045afc0 (w) | the element index
                             //   (arg3), used to index the seven arrays
     uint8_t pad_010[0x8];
-    void* owned_18;         // 0x018 confirmed: 0x0045afe0 (r) | a heap block freed by the destructor
+    void* owned_18;         // 0x018 confirmed: 0x0045ad10 (w), 0x0045afe0 (r) | a heap block freed by the destructor
                             //   body (null-safe)
     uint8_t pad_01c[0x18];
 };

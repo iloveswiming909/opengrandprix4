@@ -57,28 +57,28 @@ struct IUnknown_;
 
 #pragma pack(push, 1)
 struct CReflectedScene {
-    const void* vtable;          // 0x000 confirmed: 0x004b00a0 (w, decl Vtable00) | vtable 0x005f0b48
-    void* owner_004;             // 0x004 confirmed: 0x004b00a0 (r, decl Owner04) | ctor arg1, the
+    const void* vtable;          // 0x000 confirmed: 0x004b00a0 (w) | vtable 0x005f0b48
+    void* owner_004;             // 0x004 confirmed: 0x004b00a0 (r) | ctor arg1, the
                                  //   0x00a4dc28 object; owner+4 is the list owner for the unlink calls
     uint8_t flag_008;            // 0x008 provisional: set by 0x004af130 (todo): 1 when arg4 is
                                  //   0x14/0x15/0x16 and on the 0x4af5b2 path; read by 0x004b04b0 (todo)
     uint8_t pad_009[0x3];
-    IDirect3DTexture8* tex_00c;  // 0x00c confirmed: 0x004b00a0 (r, decl Object0c) | created by the
+    IDirect3DTexture8* tex_00c;  // 0x00c confirmed: 0x004b00a0 (r) | created by the
                                  //   ctor's 0x005608f2 call as an edi*edi texture (spec:
                                  //   com=IDirect3DTexture8); released in the destructor
-    IUnknown_* iface_010;        // 0x010 confirmed: 0x004b00a0 (r, decl Object10) | released;
+    IUnknown_* iface_010;        // 0x010 confirmed: 0x004b00a0 (r) | released;
                                  //   non-null gates 0x004b09f0 (spec: com=IDirect3DTexture8)
-    IUnknown_* iface_014;        // 0x014 confirmed: 0x004b00a0 (r, decl Object14) | obtained through a
+    IUnknown_* iface_014;        // 0x014 confirmed: 0x004b00a0 (r) | obtained through a
                                  //   virtual call ([vt+0x14]) on tex_00c in the ctor (spec:
                                  //   com=IDirect3DTexture8); released
     D3DVIEWPORT8 view_018;       // 0x018 provisional: written whole by 0x004af130 (todo): X = Y =
                                  //   MinZ = 0, Width/Height = args, MaxZ = 1.0f
-    IDirect3DTexture8* tex_030;  // 0x030 confirmed: 0x004b00a0 (r, decl Object30) | created by the
+    IDirect3DTexture8* tex_030;  // 0x030 confirmed: 0x004b00a0 (r) | created by the
                                  //   ctor's 0x005608f2 call (spec: com=IDirect3DTexture8); released
-    IUnknown_* iface_034;        // 0x034 confirmed: 0x004b00a0 (r, decl Object34) | filled by the
+    IUnknown_* iface_034;        // 0x034 confirmed: 0x004b00a0 (r) | filled by the
                                  //   ctor's 0x00464b20 calls per mode (spec: com=IDirect3DTexture8);
                                  //   released
-    IUnknown_* iface_038;        // 0x038 confirmed: 0x004b00a0 (r, decl Object38) | as iface_034;
+    IUnknown_* iface_038;        // 0x038 confirmed: 0x004b00a0 (r) | as iface_034;
                                  //   released
     D3DVIEWPORT8 view_03c;       // 0x03c provisional: written whole by 0x004af130 (todo): X = Y =
                                  //   MinZ = 0, MaxZ = 1.0f; Width/Height (+0x44/+0x48) read as ints
@@ -86,7 +86,7 @@ struct CReflectedScene {
     uint8_t flag_054;            // 0x054 provisional: byte arg3 of 0x004af130 (todo); compared to 1
                                  //   by 0x004afbd0 (todo)
     uint8_t pad_055[0x3];
-    void* node_058;              // 0x058 confirmed: 0x004b00a0 (a/r, decl Slot58) | intrusive list
+    void* node_058;              // 0x058 confirmed: 0x004b00a0 (ar) | intrusive list
                                  //   node pointer: 0x004afbd0 calls the node's [vt+0x2c]; unlinked
                                  //   through 0x0044f350(owner+4, &node_058) in the destructor
     uint32_t field_05c;          // 0x05c provisional: copied from DAT_00ae6620 by 0x004af130 (todo);
@@ -103,7 +103,7 @@ struct CReflectedScene {
                                  //   (all todo); ends at buf_0b0
     uint8_t buf_0b0[0x40];       // 0x0b0 provisional: embedded record, its address used by
                                  //   0x004b01e0 / 0x004b04b0 (todo); ends at node_0f0
-    void* node_0f0;              // 0x0f0 confirmed: 0x004b00a0 (a/r, decl Slotf0) | second intrusive
+    void* node_0f0;              // 0x0f0 confirmed: 0x004b00a0 (ar) | second intrusive
                                  //   list node; non-null gates 0x004af720 / 0x004b09f0; unlinked
                                  //   through 0x0044f350(owner+4, &node_0f0) in the destructor
     uint32_t count_0f4;          // 0x0f4 provisional: set by 0x004af130 (todo); rw by 0x004af720 /
@@ -114,7 +114,7 @@ struct CReflectedScene {
                                  //   0x004b09f0 when the cached pair diverges; cleared after the
                                  //   rebuild (all todo)
     uint8_t pad_0fd[0x3];
-    void* block_100;             // 0x100 confirmed: 0x004b00a0 (r, decl Block100) | the ctor's
+    void* block_100;             // 0x100 confirmed: 0x004b00a0 (r) | the ctor's
                                  //   0x005dbeed allocation of edi*edi*8 bytes (the packed reflection
                                  //   buffer); freed
     uint32_t cache_104[6];       // 0x104 provisional: zeroed by 0x004af130's `rep stosd` (todo);
@@ -122,7 +122,7 @@ struct CReflectedScene {
                                  //   0x00499f50 record to set dirty_0fc
     uint32_t field_11c;          // 0x11c provisional: zeroed by 0x004af130 (todo); never freed, so a
                                  //   plain field rather than a block
-    void* block_120[6];          // 0x120 confirmed: 0x004b00a0 (r, decl Block120..Block134) | six
+    void* block_120[6];          // 0x120 confirmed: 0x004b00a0 (r) | six
                                  //   heap blocks, each freed
     uint32_t field_138;          // 0x138 provisional: 0x004b01e0 (todo) stores its arg1
 };

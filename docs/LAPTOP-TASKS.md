@@ -123,7 +123,7 @@ a model reads only what the scripts cannot settle.
 
 | Task | State | Latest note |
 |---|---|---|
-| L10 | in progress: zero-open vtables done — 10 headers (`RenderTextureManager.h` medium-named on the section tag, three loader records, three parser containers, the scoped guard, and the last two 0x005f0f38 deriveds 0x005f0ebc/0x005f0f08 now their ctors are accepted); the three secondary vtables 0x005f0e34/0x005f0eb4/0x005f0f00 keep none. Coverage 82/195, 26 game vtables left, all with open methods — next: 0x005f0548 deriveds (0x005f0464, 0x005f060c), 0x005f0f4c, 0x005f05cc, 0x005f0efc | `docs/laptop/SESSION-2026-12-19-2.md` |
+| L10 | in progress: the 0x005f0f4c family done — `GPAudio.h` (0x270, high name on the "GPAudio::To3D()" self-print in 0x004d6730), its derived `Class_005f0f64.h`, plus the member classes `Class_005f05cc.h` (of Class_005f0524) and `Class_005f0efc.h` (of Class_005f0e54); `Class_005f0548.h` gained `flag_218`/`loader_21c` (the GP4MESH loader slot 0x00456650). The 0x005f0464/0x005f060c deriveds stay headerless (todo ctors, 11.1). Coverage 86/195, 22 game vtables left — next: the 0x005f9a04 family. Also fixed the status pipeline: `field-usage.tsv` was stale, scan JSONs had lost their `--instance`/`--method` ties, and `laptop_field_usage.py`/`laptop_class_scan.py` gained the missing extraction patterns (raw-pointer derefs/subscripts, `GP4_GLOBAL(T*,inst)->member`, per-file struct member sizes) | `docs/laptop/SESSION-2026-12-19-3.md` |
 | L11 | pending | - |
 | L12 | pending | - |
 

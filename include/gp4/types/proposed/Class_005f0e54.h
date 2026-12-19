@@ -34,9 +34,9 @@
 struct Class_005f0e54 : Class_005f0f38 {
     void* owner_068;         // 0x068 confirmed: 0x004cd6f0 (w) | this->link_058 (the owner)
     void* inner_06c;         // 0x06c confirmed: 0x004cd6f0 (w) | the owner's +0x74
-    void* block_070;         // 0x070 confirmed: 0x004cd6f0 (w) | inner's +0x258 block, plus 0x14
+    void* block_070;         // 0x070 confirmed: 0x004cd6f0 (rw) | inner's +0x258 block, plus 0x14
     uint32_t held_074;       // 0x074 confirmed: 0x004cd6f0 (w) | inner's +0x238; also handed to 0x005a8950 as ecx
-    Member_004d3940 member_078; // 0x078 confirmed: 0x004cd5f0 (a) | embedded member, constructor
+    Member_004d3940 member_078; // 0x078 confirmed: 0x004cd5f0 (a), 0x004cd690 (a), 0x004cd6f0 (a) | embedded member, constructor
                              //   0x004d3940 (accepted), destroyed by 0x004d39c0 (accepted); size bounded by flag_3cc
     uint8_t flag_3cc;        // 0x3cc confirmed: 0x004cd5f0 (w) | cleared by the constructor
     uint8_t flag_3cd;        // 0x3cd confirmed: 0x004cd6f0 (w) | cleared by slot 1, set to 1 by slot 3 0x004cd760 (todo)

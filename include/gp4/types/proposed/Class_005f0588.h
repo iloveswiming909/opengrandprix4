@@ -27,11 +27,11 @@
 
 #pragma pack(push, 1)
 struct Class_005f0588 {
-    const void* vtable;     // 0x000 confirmed: 0x0045a070 (w), 0x0045a0e0 (w), 0x0045a090 (w) |
+    const void* vtable;     // 0x000 confirmed: 0x0045a070 (w), 0x0045a090 (w), 0x0045a0e0 (w)
                             //   vtable 0x005f0588
-    void* owned_04;         // 0x004 confirmed: 0x0045a070 (w), 0x0045a0e0 (rw), 0x0045a090 (rw) |
+    void* owned_04;         // 0x004 confirmed: 0x0045a070 (w), 0x0045a090 (rw), 0x0045a0e0 (rw)
                             //   cleared by the constructor; the destructors free it once
-    uint32_t field_08;      // 0x008 confirmed: 0x0045a070 (w), 0x0045a0e0 (w) | cleared by the
+    uint32_t field_08;      // 0x008 confirmed: 0x0045a070 (w), 0x0045a090 (w), 0x0045a0e0 (w) | cleared by the
                             //   constructor and again by the destructor
     uint8_t pad_0c[0x4];
     uint8_t flag_10;        // 0x010 confirmed: 0x0045a070 (w) | cleared by the constructor

@@ -32,16 +32,16 @@
 
 #pragma pack(push, 1)
 struct Class_005f05c8 {
-    const void* vtable;     // 0x000 confirmed: 0x0045c120 (w), 0x0045c170 (w) | vtable 0x005f05c8
-    void* owner_04;         // 0x004 confirmed: 0x0045c120 (w), 0x00455d50 (w) | cleared by the
+    const void* vtable;     // 0x000 confirmed: 0x00456120 (r), 0x0045c120 (w), 0x0045c170 (w); also another width: 0x00456120 (a) | vtable 0x005f05c8
+    void* owner_04;         // 0x004 confirmed: 0x0045c120 (w) | cleared by the
                             //   constructor; the loader stores the owning object
-    int32_t value_08;       // 0x008 confirmed: 0x0045c120 (w), 0x00455d50 (w) | -1 by the constructor;
+    int32_t value_08;       // 0x008 confirmed: 0x0045c120 (w) | -1 by the constructor;
                             //   the loader stores a parser dword (0x0045a230)
-    uint32_t value_0c;      // 0x00c confirmed: 0x0045c120 (w), 0x00455d50 (w) | cleared by the
+    uint32_t value_0c;      // 0x00c confirmed: 0x0045c120 (w) | cleared by the
                             //   constructor; the loader stores a parser dword (0x0045a230)
-    uint32_t value_10;      // 0x010 confirmed: 0x0045c120 (w), 0x00455d50 (w) | cleared by the
+    uint32_t value_10;      // 0x010 confirmed: 0x0045c120 (w) | cleared by the
                             //   constructor; the loader stores a parser dword (0x0045a230)
-    float matrix_14[16];    // 0x014 confirmed: 0x0045c120 (w), 0x00455d50 (w) | 4x4 row-major, identity;
+    float matrix_14[16];    // 0x014 confirmed: 0x0045c120 (w) | 4x4 row-major, identity;
                             //   the loader refills it with sixteen parser floats (0x0045a3f0)
 };
 #pragma pack(pop)
