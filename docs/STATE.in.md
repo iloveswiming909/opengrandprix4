@@ -2,7 +2,8 @@
 
 Session note `docs/SESSION-2026-12-19-desktop-p7.md`: checkpoint 9 (merge #90-#100, regress triage: 0 real
 breaks, dead-code and fault waivers, laptop sessions 29-31 adopted, lane B names), phase 6 batch, then wave k
-(Sonnet <=256 B in batches of ~12). Devin works the p6 note's items 1-16 and p7's 17-22.
+closed early after 2 batches (99 accepts, 12 deferred) when the worker bands moved to Devin's SWE pool. Devin
+works the p6 note's items 1-16 and p7's 17-25.
 
 ## Open decisions (owner)
 

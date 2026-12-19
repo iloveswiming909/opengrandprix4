@@ -1,8 +1,8 @@
-# STATE (generated 2026-12-19 18:08 by `tools/state.py`; edit `docs/STATE.in.md`)
+# STATE (generated 2026-12-19 23:30 by `tools/state.py`; edit `docs/STATE.in.md`)
 
-- Ledger: accepted 6,344, accepted-runtime 320, deferred 175, todo 1,693, excluded 4,327; 39.084% of game code bytes.
-- Active goal `race`: todo 706, deferred 114, accepted 3,640.
-- Todo by size: <=48 161, 49-128 297, 129-256 466, 257-512 322, >512 447 (size in bytes: count).
+- Ledger: accepted 6,474, accepted-runtime 327, deferred 193, todo 1,540, excluded 4,327; 42.035% of game code bytes.
+- Active goal `race`: todo 566, deferred 132, accepted 3,762.
+- Todo by size: <=48 161, 49-128 273, 129-256 366, 257-512 322, >512 418 (size in bytes: count).
 - Names 262 (121 confirmed); 0 proposals open.
 - Last regress verdicts: pass 6151, pass-pending-runtime 256, fail 179.
 
@@ -10,7 +10,8 @@
 
 Session note `docs/SESSION-2026-12-19-desktop-p7.md`: checkpoint 9 (merge #90-#100, regress triage: 0 real
 breaks, dead-code and fault waivers, laptop sessions 29-31 adopted, lane B names), phase 6 batch, then wave k
-(Sonnet <=256 B in batches of ~12). Devin works the p6 note's items 1-16 and p7's 17-22.
+closed early after 2 batches (99 accepts, 12 deferred) when the worker bands moved to Devin's SWE pool. Devin
+works the p6 note's items 1-16 and p7's 17-25.
 
 ## Open decisions (owner)
 
