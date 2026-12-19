@@ -23,10 +23,10 @@ from capstone import CS_ARCH_X86, CS_MODE_32, Cs
 from . import db as dbm
 from . import verify
 from .analyze import Analyzer
+from .config import queue as queue_cfg
 from .paths import REPO, progress_dir
 from .spec import parse as parse_spec
 
-LEASE_S = 2 * 3600
 DEFAULT_CAP = 8
 SCRATCH = REPO / "build" / "scratch"
 CAND = "cand.cpp"          # the one file a worker writes; `work try` archives each one as vN.cpp
@@ -120,7 +120,7 @@ def claim(con, agent: str, count: int = 1, min_size: int | None = None, max_size
             if st["state"] in DONE or (st["state"] == "claimed" and (st["lease_until"] or 0) >= now):
                 continue
             con.execute("UPDATE ledger SET state='claimed', owner=?, lease_until=?, updated=? WHERE addr=?",
-                        (agent, now + LEASE_S, now, a))
+                        (agent, now + int(queue_cfg("lease_hours") * 3600), now, a))
             dbm.log_event(con, a, agent, "claim")
             got.append(a)
     return got

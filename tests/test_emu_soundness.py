@@ -12,7 +12,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 from gp4re.binary import Binary, Section
-from gp4re.emu import CaseGen, Impl, Machine, PAGE, _float_equal, compare_pages, differential
+from gp4re.emu import (CaseGen, Impl, Machine, PAGE, _float_equal, caller_stack_difference,
+                       compare_pages, differential)
 from gp4re.spec import parse
 
 
@@ -294,7 +295,14 @@ class OracleSoundnessTests(unittest.TestCase):
     def test_live_caller_argument_write_is_compared(self):
         r = self.run_pair(bytes.fromhex("c74424042a000000c3"), b"\xc3", "cdecl(i32) -> void")
         self.assertEqual(r["status"], "fail", r)
-        self.assertIn("caller-owned stack", r["mismatch"])
+        self.assertRegex(r["mismatch"], r"caller-owned stack memory differs: at 0x[0-9a-f]{8} \(run \+0x[0-9a-f]+\): original [0-9a-f]+ vs reconstruction [0-9a-f]+")
+
+    def test_caller_stack_difference_reports_addresses_and_bytes(self):
+        msg = caller_stack_difference(0x20001000, bytes.fromhex("00112a000000ff"),
+                                      bytes.fromhex("001100000000ff"))
+        self.assertIn("at 0x20001002 (run +0x1)", msg)
+        self.assertIn("original 2a000000", msg)
+        self.assertIn("reconstruction 00000000", msg)
 
     def test_undeclared_stack_argument_is_detected(self):
         code = bytes.fromhex("8b442404c3")

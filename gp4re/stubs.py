@@ -10,7 +10,7 @@ modelled APIs have no effect outside memory the oracle already compares:
             clock(): frozen at FT_BASE during the oracle's init calls, so __inittime 0x005dec91 stores
             FT_BASE as the start time and clock() returns the per-case wall_ms; docs/laptop/models/wall-clock.md),
             GlobalAlloc (fixed memory), GlobalFree, GlobalHandle, GlobalMemoryStatus,
-            GetLocalTime, GetSystemTime,
+            GetLocalTime, GetSystemTime, GetVersion/GetVersionExA (fixed Windows XP SP3),
             CreateFileA, ReadFile, WriteFile, SetFilePointer, GetFileSize, CloseHandle,
             FindFirstFileA, FindNextFileA, FindClose, DeleteFileA, GetFileAttributesA,
             CreateDirectoryA, SetCurrentDirectoryA, GetCurrentDirectoryA, GetLogicalDrives,
@@ -711,6 +711,12 @@ class ImportStubs:
             return 0, (hkey,)                        # ERROR_SUCCESS
         return 6, (hkey,)                            # ERROR_INVALID_HANDLE
 
+    def get_version(self):
+        """GetVersion for the same fixed operating system as GetVersionExA: Windows XP SP3
+        (5.1.2600, NT). The low byte is the major version, the next byte the minor one, and
+        bits 16..29 the build; bit 31 is clear on NT."""
+        return 0x0A280105, ()
+
     def get_version_ex(self, p):
         """A fixed Windows XP SP3 (5.1.2600, NT platform): OSVERSIONINFOA, or the EX form (size 156)."""
         size = struct.unpack("<I", bytes(self.uc.mem_read(p, 4)))[0] if p else 0
@@ -967,6 +973,7 @@ STUBS = {
     "kernel32.dll!TlsFree": (1, ImportStubs.tls_free),
     "kernel32.dll!GetLastError": (0, ImportStubs.get_last_error),
     "kernel32.dll!GetFileType": (1, ImportStubs.get_file_type),
+    "kernel32.dll!GetVersion": (0, ImportStubs.get_version),
     "kernel32.dll!GetVersionExA": (1, ImportStubs.get_version_ex),
     "kernel32.dll!IsProcessorFeaturePresent": (1, ImportStubs.is_processor_feature_present),
     "advapi32.dll!RegOpenKeyA": (3, ImportStubs.reg_open_key),

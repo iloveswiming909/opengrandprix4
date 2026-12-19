@@ -45,7 +45,7 @@ lazy_pages = 256             # max on-demand memory pages per run (pointer chasi
 compare_cases = 120          # phase-2 cases (besides coverage-adding ones) also run on the reconstruction
 
 [queue]
-lease_hours = 2
+lease_hours = 6          # covers a 5-hour usage-limit stop plus restart margin; a dead claim can still be released
 default_cap = 8
 
 [ghidra]

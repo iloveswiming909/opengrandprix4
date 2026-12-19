@@ -1430,7 +1430,7 @@ def _compare(spec, orig, recon, out_block, m, ignored_flags, ret_float, n_st_out
              cmp_set=None):
     import struct as _s
     from .emu import (REGS_ADDR, GPRS, _double_extended, _float_equal, compare_pages,
-                      first_difference, NARROW_RET)
+                      first_difference, NARROW_RET, caller_stack_difference)
     from .spec import FLAG_BITS
     if cmp_set is None:
         from . import liveness as _live
@@ -1505,7 +1505,7 @@ def _compare(spec, orig, recon, out_block, m, ignored_flags, ret_float, n_st_out
     else:
         live_recon = recon.caller_stack
     if orig.caller_stack != live_recon:
-        problems.append("caller-owned stack memory differs")
+        problems.append(caller_stack_difference(orig.esp, orig.caller_stack, live_recon))
     problems += compare_pages(orig.dirty, recon.dirty, pristine_of, spec.tol)
     calls_differ = first_difference(orig.stub_log, recon.stub_log)
     if calls_differ:
