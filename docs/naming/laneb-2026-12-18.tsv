@@ -1,0 +1,11 @@
+addr	name	evidence	agent	state	current	approve	note
+0x004bc8c0	RendererResources_ReleaseAll	provisional, behaviour: proposed by Devin lane B (docs/devin/SESSION-2026-12-18-laneb.md)	devin-laneb	accepted		y	lead ckpt9: provisional (lane B behaviour evidence)
+0x005a7f80	CAAudioDriverBase_Constructor	provisional, behaviour: proposed by Devin lane B (docs/devin/SESSION-2026-12-18-laneb.md)	devin-laneb	accepted		y	lead ckpt9: provisional (lane B behaviour evidence)
+0x005c7eb0	MenuInput_PollMouse	provisional, behaviour: proposed by Devin lane B (docs/devin/SESSION-2026-12-18-laneb.md)	devin-laneb	accepted-runtime		y	lead ckpt9: provisional (lane B behaviour evidence)
+0x004eb480	RendererResources_Release	provisional, behaviour: proposed by Devin lane B (docs/devin/SESSION-2026-12-18-laneb.md)	devin-laneb	accepted		y	lead ckpt9: provisional (lane B behaviour evidence)
+0x0044cc80	RenderStateQueue_Reset	provisional, behaviour: proposed by Devin lane B (docs/devin/SESSION-2026-12-18-laneb.md)	devin-laneb	deferred		y	lead ckpt9: provisional (lane B behaviour evidence) - provisional only (function not accepted)
+0x004aaae0	R2_ProjectBoundingBox	provisional, behaviour: proposed by Devin lane B (docs/devin/SESSION-2026-12-18-laneb.md)	devin-laneb	deferred		y	lead ckpt9: provisional (lane B behaviour evidence) - provisional only (function not accepted)
+0x00494690	Spray_UpdateCameraEmitter	provisional, behaviour: proposed by Devin lane B (docs/devin/SESSION-2026-12-18-laneb.md)	devin-laneb	accepted		y	lead ckpt9: provisional (lane B behaviour evidence)
+0x004fab60	RenderObject_ReleaseAll	provisional, behaviour: proposed by Devin lane B (docs/devin/SESSION-2026-12-18-laneb.md)	devin-laneb	accepted		y	lead ckpt9: provisional (lane B behaviour evidence)
+0x00524568	Keys_PollViewMode	provisional, behaviour: proposed by Devin lane B (docs/devin/SESSION-2026-12-18-laneb.md)	devin-laneb	accepted		y	lead ckpt9: provisional (lane B behaviour evidence)
+0x00455d50	MeshFile_ReadMatrixSection	provisional, behaviour: proposed by Devin lane B (docs/devin/SESSION-2026-12-18-laneb.md)	devin-laneb	accepted		y	lead ckpt9: provisional (lane B behaviour evidence)

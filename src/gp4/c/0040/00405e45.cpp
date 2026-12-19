@@ -1,4 +1,5 @@
 #include <gp4/gp4.h>
+#include <gp4/types/TrackSector.h>
 
 static inline uint32_t parityFlag(uint32_t value) {
     value &= 0xffu;
@@ -23,11 +24,6 @@ static inline uint32_t subFlags(uint32_t left, uint32_t right) {
         | ((((left ^ right) & (left ^ result)) & 0x80000000u) >> 20);
 }
 
-struct Unknown_00405e45 {
-    uint8_t Unknown00[0x60];
-    uint16_t Unknown60;
-    uint16_t Unknown62;
-};
 
 // Distance of the position computed by 0x403800 (edi) from a window edge of the record at edi:
 // sign bit set in DAT_00868582: eax = position - (word(+0x60) + 0x50); otherwise
@@ -35,7 +31,7 @@ struct Unknown_00405e45 {
 // final add / sub.
 // FUNCTION: GP4 0x00405e45
 void __cdecl FUN_00405e45(gp4::Regs* r) {
-    const Unknown_00405e45* rec = reinterpret_cast<const Unknown_00405e45*>(static_cast<uintptr_t>(r->edi));
+    const TrackSector* rec = reinterpret_cast<const TrackSector*>(static_cast<uintptr_t>(r->edi));
 
     gp4::Regs callee = *r;
     callee.st_in = 0;
@@ -46,11 +42,11 @@ void __cdecl FUN_00405e45(gp4::Regs* r) {
     uint32_t result;
     uint32_t flags;
     if ((GP4_GLOBAL(uint8_t, 0x00868582) & 0x80u) != 0u) {
-        const uint32_t negated = 0u - (static_cast<uint32_t>(rec->Unknown60) + 0x50u);
+        const uint32_t negated = 0u - (static_cast<uint32_t>(rec->widthLeft) + 0x50u);
         result = negated + position;
         flags = addFlags(negated, position, result);
     } else {
-        const uint32_t edge = static_cast<uint32_t>(rec->Unknown62) + 0x50u;
+        const uint32_t edge = static_cast<uint32_t>(rec->widthRight) + 0x50u;
         result = edge - position;
         flags = subFlags(edge, position);
     }

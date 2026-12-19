@@ -8,7 +8,7 @@
 // saves and restores ebx/ecx/edx/ebp/esi/edi, so only eax and the flags change; the flags are
 // those of the last writer (the byte add, or the 0x0040b61c callee).
 // FUNCTION: GP4 0x00510778
-void __cdecl FUN_00510778(gp4::Regs* r) {
+void __cdecl isTrackWetFunc(gp4::Regs* r) {
     uint8_t* rec = (uint8_t*)(uintptr_t)r->esi;
     uint32_t flags = r->eflags;
     uint32_t result = 0u;
@@ -45,4 +45,4 @@ void __cdecl FUN_00510778(gp4::Regs* r) {
     r->eax = result;
     r->eflags = flags;
 }
-GP4_IMPL(0x00510778, FUN_00510778, "regs(eax:u32[0..255], esi:ptr[772]:layout=slot_00418942) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00418d9a+arr_00510778")
+GP4_IMPL(0x00510778, isTrackWetFunc, "regs(eax:u32[0..255], esi:ptr[772]:layout=slot_00418942) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00418d9a+arr_00510778")

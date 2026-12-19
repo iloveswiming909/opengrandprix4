@@ -30,8 +30,8 @@ uint8_t __fastcall FUN_005bfc30(Class_005fa138* self, void* /*edx*/, float x, fl
     x = x - self->field_84;
     HitNode_005bfc30* node = GP4_FIELD(HitNode_005bfc30*, self, 0x170);
     y = y - self->field_88;
-    GP4_FIELD(float, self, 0x168) = x;
-    GP4_FIELD(float, self, 0x16c) = y;
+    self->field_168 = x;
+    self->field_16c = y;
     for (;;) {
         if (node == 0) {
             if (GP4_FIELD(HitNode_005bfc30*, self, 0x170) == 0)
@@ -49,9 +49,9 @@ uint8_t __fastcall FUN_005bfc30(Class_005fa138* self, void* /*edx*/, float x, fl
         return 1;
     void* list = (uint8_t*)self + 0xf4;
     if (old != 0)
-        gp4::thiscall_<0x005cf650, int>(list, old->Value14, old->Value18, self->field_74[1], GP4_FIELD(uint32_t, self, 0x138));
+        gp4::thiscall_<0x005cf650, int>(list, old->Value14, old->Value18, self->field_74[1], self->field_138);
     self->field_14c = node;
-    gp4::thiscall_<0x005cf650, int>(list, node->Value14, node->Value18, self->field_74[2], GP4_FIELD(uint32_t, self, 0x13c));
+    gp4::thiscall_<0x005cf650, int>(list, node->Value14, node->Value18, self->field_74[2], self->field_13c);
     IdNode_005bfc30* item = (IdNode_005bfc30*)self->field_174;
     if (item == 0)
         return 1;

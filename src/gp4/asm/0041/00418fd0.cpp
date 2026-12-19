@@ -1,10 +1,6 @@
 #include <gp4/gp4.h>
+#include <gp4/types/CarDynamicData.h>
 
-struct Unknown_00418fd0 {
-    uint8_t Unknown00[0x2ac];
-    uint32_t Deadline2AC[3];   // tick count + delay, one per slot
-    uint8_t Tag2B8[3];         // slot owner tag (0 = free)
-};
 
 static inline uint32_t parityFlag8(uint32_t value) {
     uint32_t parity = value & 0xffu;
@@ -30,7 +26,7 @@ static inline uint32_t additionFlags32(uint32_t left, uint32_t right) {
 // are taken, nothing changes and CF is set. All registers are preserved (pushal/popal); the
 // flags are those of the last compare (equal: ZF|PF) or of the final add, with CF set/cleared.
 void __cdecl FUN_00418fd0(gp4::Regs* r) {
-    Unknown_00418fd0* rec = reinterpret_cast<Unknown_00418fd0*>(static_cast<uintptr_t>(r->esi));
+    CarDynamicData* rec = reinterpret_cast<CarDynamicData*>(static_cast<uintptr_t>(r->esi));
     const uint8_t tag = static_cast<uint8_t>(r->ecx + 1u);
     const uint32_t delay = r->eax;
     const int32_t scale = static_cast<int32_t>(r->edx);
@@ -38,8 +34,8 @@ void __cdecl FUN_00418fd0(gp4::Regs* r) {
     uint32_t flags = 0x45u;   // cmp equal (ZF|PF), then stc
 
     for (uint32_t slot = 0; slot != 3; ++slot) {
-        if (rec->Tag2B8[slot] == 0) {
-            rec->Tag2B8[slot] = tag;
+        if (rec->unk_2b8[slot] == 0) {
+            rec->unk_2b8[slot] = tag;
 
             gp4::Regs rng = *r;
             gp4::call_regs(0x00401462, rng);
@@ -49,11 +45,11 @@ void __cdecl FUN_00418fd0(gp4::Regs* r) {
             const uint32_t offset = static_cast<uint32_t>(static_cast<uint64_t>(product) >> 14) + delay;
             const uint32_t now = GP4_GLOBAL(uint32_t, 0x0066d814);
 
-            rec->Deadline2AC[slot] = now + offset;
+            rec->arTimer_0x2AC[slot] = now + offset;
             flags = additionFlags32(now, offset) & ~1u;   // clc
             break;
         }
-        if (rec->Tag2B8[slot] == tag) {
+        if (rec->unk_2b8[slot] == tag) {
             break;
         }
     }

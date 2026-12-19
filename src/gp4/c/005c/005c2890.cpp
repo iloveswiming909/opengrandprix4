@@ -26,7 +26,7 @@ static __declspec(noinline) uint32_t StreamRead(gp4::Regs* r, uint8_t* dest, int
 }
 
 // FUNCTION: GP4 0x005c2890
-void __cdecl FUN_005c2890(gp4::Regs* r, uint8_t* dest, int32_t size, int32_t count, int32_t handle) {
+void __cdecl Stream_ReadBuffer(gp4::Regs* r, uint8_t* dest, int32_t size, int32_t count, int32_t handle) {
     if (GP4_ARRAY(uint8_t, 0x00b4771b)[handle] != 0) {
         r->eax = 0;
         r->edx = static_cast<uint32_t>(handle);
@@ -34,4 +34,4 @@ void __cdecl FUN_005c2890(gp4::Regs* r, uint8_t* dest, int32_t size, int32_t cou
     }
     r->eax = StreamRead(r, dest, size, count, handle);
 }
-GP4_IMPL(0x005c2890, FUN_005c2890, "regs(eax:u32, ecx:u32, edx:u32, arg0:ptr[0x400]:bytes, arg1:i32[0..16], arg2:i32[0..16], arg3:i32[0..3]) -> (eax, ecx, edx); pop=0; gfields={0x00b4771b*4/1:u8{=0,0,1}, 0x00b476b0*4/4:i32[0x40..0x100], 0x00b476d0*4/4:i32[0..0x40], 0x00b47670*4/4:ptr[0x1000]:bytes}")
+GP4_IMPL(0x005c2890, Stream_ReadBuffer, "regs(eax:u32, ecx:u32, edx:u32, arg0:ptr[0x400]:bytes, arg1:i32[0..16], arg2:i32[0..16], arg3:i32[0..3]) -> (eax, ecx, edx); pop=0; gfields={0x00b4771b*4/1:u8{=0,0,1}, 0x00b476b0*4/4:i32[0x40..0x100], 0x00b476d0*4/4:i32[0..0x40], 0x00b47670*4/4:ptr[0x1000]:bytes}")

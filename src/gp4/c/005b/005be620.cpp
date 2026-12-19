@@ -25,13 +25,13 @@ void __fastcall FUN_005be620(Class_005fa138* self, void* /*edx*/, int32_t index,
         gp4::thiscall_<0x005cf600, int>(&self->member_0f4, value);
         Node_005be620* node = GP4_FIELD(Node_005be620*, self, 0x170);
         while (node != nullptr) {
-            gp4::thiscall_<0x005cf650, int>(&self->member_0f4, node->Value14, node->Value18, table74[1], GP4_FIELD(uint32_t, self, 0x138));
+            gp4::thiscall_<0x005cf650, int>(&self->member_0f4, node->Value14, node->Value18, table74[1], self->field_138);
             node = node->Next20;
         }
     } else if (index == 1) {
         Node_005be620* node = GP4_FIELD(Node_005be620*, self, 0x170);
         while (node != nullptr) {
-            gp4::thiscall_<0x005cf650, int>(&self->member_0f4, node->Value14, node->Value18, table74[1], GP4_FIELD(uint32_t, self, 0x138));
+            gp4::thiscall_<0x005cf650, int>(&self->member_0f4, node->Value14, node->Value18, table74[1], self->field_138);
             node = node->Next20;
         }
     } else if (index == 3 && self->field_154 != nullptr) {

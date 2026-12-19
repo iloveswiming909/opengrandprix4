@@ -1,4 +1,5 @@
 #include <gp4/gp4.h>
+#include <gp4/types/CarDynamicData.h>
 
 static inline uint32_t parityFlag(uint32_t value) {
     value &= 0xffu;
@@ -20,22 +21,6 @@ static inline uint32_t subFlags(uint32_t left, uint32_t right) {
 }
 
 // Car record fields used here.
-struct Unknown_004327cd {
-    uint8_t Unknown00[0x60];
-    uint16_t Unknown60;
-    uint8_t Unknown62[0x19];
-    uint8_t Flags7B;
-    uint8_t Unknown7C[6];
-    uint8_t Flags82;
-    uint8_t Unknown83[0x7b];
-    uint8_t FlagsFE;
-    uint8_t UnknownFF[0x63];
-    uint8_t Flags162;
-    uint8_t Unknown163[0x7d];
-    uint16_t Unknown1E0;
-    uint8_t Unknown1E2[0x92];
-    uint32_t Unknown274;
-};
 
 // FUNCTION: GP4 0x004327cd
 // Initialises the car record at esi: +0x162 |= 1, +0x7b |= 0x40, +0xfe &= ~0x20, +0x82 |= 1,
@@ -45,15 +30,15 @@ struct Unknown_004327cd {
 // [0x0088f6a0] to the word [0x0066d884]. pushal/popal preserve every GPR; the flags are those of
 // the last flag writer: 0x0043260e, or "cmp esi, [0x00679d2c]".
 void __cdecl FUN_004327cd(gp4::Regs* r) {
-    Unknown_004327cd* car = reinterpret_cast<Unknown_004327cd*>(static_cast<uintptr_t>(r->esi));
+    CarDynamicData* car = reinterpret_cast<CarDynamicData*>(static_cast<uintptr_t>(r->esi));
 
-    car->Flags162 |= 1u;
-    car->Flags7B |= 0x40u;
-    car->FlagsFE &= 0xdfu;
-    car->Flags82 |= 1u;
-    car->Unknown1E0 = car->Unknown60;
+    car->flags_0x162 |= 1u;
+    car->flags_0x7B |= 0x40u;
+    car->flags_0x0FE &= 0xdfu;
+    car->flagsLeds |= 1u;
+    car->unk_1e0 = car->fuelLaps;
     const uint32_t now = GP4_GLOBAL(uint32_t, 0x0066d814);
-    car->Unknown274 = now;
+    car->timer274 = now;
 
     const uint32_t selector = GP4_GLOBAL(uint8_t, 0x007c2ea9);
     uint32_t flags;
@@ -65,7 +50,7 @@ void __cdecl FUN_004327cd(gp4::Regs* r) {
         gp4::call_regs(0x0043260e, call);
         flags = call.eflags & 0x8d5u;
     } else {
-        car->Flags7B |= 8u;
+        car->flags_0x7B |= 8u;
         const uint32_t current = GP4_GLOBAL(uint32_t, 0x00679d2c);
         if (r->esi == current) {
             GP4_GLOBAL(uint32_t, 0x0066d854) = GP4_GLOBAL(uint32_t, 0x00679b18);

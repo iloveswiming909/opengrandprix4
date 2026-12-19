@@ -21,7 +21,7 @@ static inline bool TryDepthFormat(uint32_t adapter, uint32_t deviceType, uint32_
 }
 
 // FUNCTION: GP4 0x00504840
-int __cdecl FUN_00504840(uint32_t adapter, uint32_t deviceType, uint32_t adapterFormat,
+int __cdecl D3D_FindDepthStencilFormat(uint32_t adapter, uint32_t deviceType, uint32_t adapterFormat,
                          uint32_t* out) {
     uint32_t depth = GP4_GLOBAL(uint32_t, 0x00ae672c);
     uint32_t stencil = GP4_GLOBAL(uint32_t, 0x00ae667c);
@@ -61,4 +61,4 @@ int __cdecl FUN_00504840(uint32_t adapter, uint32_t deviceType, uint32_t adapter
     }
     return 0;
 }
-GP4_IMPL(0x00504840, FUN_00504840, "cdecl(u32[0..3], u32{=1,2,3}, u32{=0x14,0x15,0x16,0x17,0x18,0x19}, ptr[8]) -> i32; gfields={0x00a6c100:ptr[16]:com=IDirect3D8, 0x00ae672c:u32{=0,15,16,17,24,25,32,33}, 0x00ae667c:u32{=0,1,2,4,5,8,9}}")
+GP4_IMPL(0x00504840, D3D_FindDepthStencilFormat, "cdecl(u32[0..3], u32{=1,2,3}, u32{=0x14,0x15,0x16,0x17,0x18,0x19}, ptr[8]) -> i32; gfields={0x00a6c100:ptr[16]:com=IDirect3D8, 0x00ae672c:u32{=0,15,16,17,24,25,32,33}, 0x00ae667c:u32{=0,1,2,4,5,8,9}}")

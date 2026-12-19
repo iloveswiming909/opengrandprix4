@@ -7,7 +7,7 @@
 // member at +0x350, stores the vtable 0x005fa228, initialises its own fields and resets each holder
 // (0x005c4d00). Fields the header leaves as padding are reached with GP4_FIELD.
 // FUNCTION: GP4 0x005c4d50
-int32_t __fastcall FUN_005c4d50(Class_005fa228* self, void* /*edx*/) {
+int32_t __fastcall Class_005fa228_Ctor(Class_005fa228* self, void* /*edx*/) {
     gp4::thiscall_<0x005ce0c0, int>(self);
     gp4::thiscall_<0x005cd290, uint32_t>(&self->member_128);
     gp4::thiscall_<0x005cd290, uint32_t>(&self->member_168);
@@ -77,4 +77,4 @@ int32_t __fastcall FUN_005c4d50(Class_005fa228* self, void* /*edx*/) {
     }
     return reinterpret_cast<int32_t>(self);
 }
-GP4_IMPL(0x005c4d50, FUN_005c4d50, "thiscall(ptr[0x3e8]:bytes) -> i32")
+GP4_IMPL(0x005c4d50, Class_005fa228_Ctor, "thiscall(ptr[0x3e8]:bytes) -> i32")

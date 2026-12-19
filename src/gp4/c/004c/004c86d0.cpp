@@ -26,7 +26,7 @@ struct Unknown_004c86d0 {
 // Pushes the object's light (the D3DLIGHT8 at +0x68) to the renderer's device as light 0 (SetLight), keeping a
 // copy in the renderer when that succeeds, records slot 0x8b with the dword at +0x48, switches light 0 on or
 // off (LightEnable, low byte of the argument), remembers the state in the renderer when that succeeds and
-// records slot 0x89 with it, both through FUN_0044d290.
+// records slot 0x89 with it, both through DeviceQueueRenderState.
 // FUNCTION: GP4 0x004c86d0
 void __fastcall FUN_004c86d0(Unknown_004c86d0* self, void* /*edx*/, uint32_t enable) {
     Renderer_004c86d0* renderer = self->Renderer04;

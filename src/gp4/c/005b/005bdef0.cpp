@@ -26,10 +26,10 @@ void __fastcall FUN_005bdef0(Class_005fa138* self, void* /*edx*/, int32_t x, int
                                                     Bits(self->field_88), Bits(self->field_8c),
                                                     Bits(self->field_90), b, Bits(self->field_184), a,
                                                     self->field_74[0], self->field_74[1],
-                                                    GP4_FIELD(int32_t, self, 0x17c), GP4_FIELD(int32_t, self, 0x140), c);
+                                                    self->field_17c, self->field_140, c);
     void* obj = GP4_FIELD(void*, self, 0x5c8);
     if (obj != nullptr) {
-        gp4::thiscall_<0x005be2f0, int32_t>(obj, r, GP4_FIELD(int32_t, self, 0x5c4));
+        gp4::thiscall_<0x005be2f0, int32_t>(obj, r, self->field_5c4);
     }
 
 }

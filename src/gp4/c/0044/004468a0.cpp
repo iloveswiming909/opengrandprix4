@@ -35,7 +35,7 @@ static inline bool CornerAbove(const Plane_004468a0* plane, const Vec3_004468a0*
 // a pair of corner indices (0..7, +0x60). Returns 0 as soon as the second corner of a plane lies above
 // the limit 0x5f0420, 1 if only some first corners do, else 2.
 // FUNCTION: GP4 0x004468a0
-int __cdecl FUN_004468a0(const Unknown_004468a0* planes, const Vec3_004468a0* lo, const Vec3_004468a0* hi) {
+int __cdecl ClassifyBoxAgainstPlanes(const Unknown_004468a0* planes, const Vec3_004468a0* lo, const Vec3_004468a0* hi) {
     int result = 2;
     for (uint32_t i = 0; i < 5; i++) {
         const Plane_004468a0* plane = &planes->Planes00[i];
@@ -48,4 +48,4 @@ int __cdecl FUN_004468a0(const Unknown_004468a0* planes, const Vec3_004468a0* lo
     }
     return result;
 }
-GP4_IMPL(0x004468a0, FUN_004468a0, "cdecl(ptr[0x88]:{0*20/4:f32[-10..10], 0x60*10/4:i32[0..7]}, ptr[0x10]:f32[-10..10], ptr[0x10]:f32[-10..10]) -> i32")
+GP4_IMPL(0x004468a0, ClassifyBoxAgainstPlanes, "cdecl(ptr[0x88]:{0*20/4:f32[-10..10], 0x60*10/4:i32[0..7]}, ptr[0x10]:f32[-10..10], ptr[0x10]:f32[-10..10]) -> i32")

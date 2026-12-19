@@ -27,12 +27,12 @@ static inline void ReadField(void* dst, int32_t size, int32_t handle) {
 void __fastcall FUN_005bdb20(Class_005fa138* self, void* /*edx*/, int32_t handle) {
     int32_t n = 0;
     gp4::thiscall_<0x005ce4e0, int>(self, handle);
-    ReadField(&GP4_FIELD(int32_t, self, 0x17c), 4, handle);
+    ReadField(&self->field_17c, 4, handle);
     ReadField(&self->field_180, 4, handle);
     ReadField(&self->field_188, 4, handle);
     ReadField(&self->field_178, 4, handle);
-    ReadField(&GP4_FIELD(int32_t, self, 0x190), 4, handle);
-    ReadField(&GP4_FIELD(int32_t, self, 0x194), 4, handle);
+    ReadField(&self->field_190, 4, handle);
+    ReadField(&self->field_194, 4, handle);
     if (GP4_GLOBAL(int32_t, 0x00b2ec24) >= 0x3fd) {
         int32_t count;
         ReadField(&count, 4, handle);
@@ -58,21 +58,21 @@ void __fastcall FUN_005bdb20(Class_005fa138* self, void* /*edx*/, int32_t handle
         }
     }
     if (GP4_GLOBAL(int32_t, 0x00b2ec24) >= 0x40a) {
-        ReadField(&GP4_FIELD(uint8_t, self, 0x5d1), 1, handle);
-        ReadField(&GP4_FIELD(uint8_t, self, 0x5d0), 1, handle);
+        ReadField(&self->field_5d1, 1, handle);
+        ReadField(&self->field_5d0, 1, handle);
     }
     if (GP4_GLOBAL(int32_t, 0x00b2ec24) >= 0x41a) {
-        ReadField(&GP4_FIELD(int32_t, self, 0x5d4), 4, handle);
+        ReadField(&self->field_5d4, 4, handle);
     }
     if (GP4_GLOBAL(int32_t, 0x00b2ec24) >= 0x436) {
-        ReadField(&GP4_FIELD(int32_t, self, 0x5d8), 4, handle);
+        ReadField(&self->field_5d8, 4, handle);
     }
     if (GP4_GLOBAL(int32_t, 0x00b2ec24) >= 0x43e) {
-        ReadField(&GP4_FIELD(int32_t, self, 0x160), 4, handle);
-        gp4::thiscall_<0x005c0230, int>(self, GP4_FIELD(int32_t, self, 0x160));
+        ReadField(&self->field_160, 4, handle);
+        gp4::thiscall_<0x005c0230, int>(self, self->field_160);
     }
     if (GP4_GLOBAL(int32_t, 0x00b2ec24) >= 0x447) {
-        ReadField(&GP4_FIELD(uint8_t, self, 0x5dc), 1, handle);
+        ReadField(&self->field_5dc, 1, handle);
     }
     const uint32_t* vtable = static_cast<const uint32_t*>(self->vtable);
     reinterpret_cast<Slot30_005bdb20>(vtable[0x30 / 4])(self, vtable);

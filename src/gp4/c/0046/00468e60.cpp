@@ -20,7 +20,7 @@ struct Unknown_00468e60 {
 // constructor 0x0045eeb0, then stores the vtable 0x005f0710, sets the flag bytes +4 and +5 to 1, the
 // constants 0x220/0x112/0x20, the name string and +0x5c to 2; returns this.
 // FUNCTION: GP4 0x00468e60
-Unknown_00468e60* __fastcall FUN_00468e60(Unknown_00468e60* self, void* /*edx*/) {
+Unknown_00468e60* __fastcall CGP4VisorShader_Constructor(Unknown_00468e60* self, void* /*edx*/) {
     gp4::thiscall_<0x0045eeb0, void>(self);
     self->Vtable00 = GP4_ARRAY(const uint32_t, 0x005f0710);
     self->Flag04 = 1;
@@ -32,4 +32,4 @@ Unknown_00468e60* __fastcall FUN_00468e60(Unknown_00468e60* self, void* /*edx*/)
     self->Unknown5c = 2;
     return self;
 }
-GP4_IMPL(0x00468e60, FUN_00468e60, "thiscall(ptr[0x100]:bytes) -> i32")
+GP4_IMPL(0x00468e60, CGP4VisorShader_Constructor, "thiscall(ptr[0x100]:bytes) -> i32")
