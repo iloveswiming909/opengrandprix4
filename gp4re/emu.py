@@ -61,6 +61,31 @@ GPR_ID = {"eax": X.UC_X86_REG_EAX, "ebx": X.UC_X86_REG_EBX, "ecx": X.UC_X86_REG_
 LAYOUT_DIR = Path(__file__).resolve().parent.parent / "specs" / "layouts"
 
 
+_UNINIT_PAGES: dict[int, bytes] = {}
+
+
+def _uninit_page(page: int) -> bytes:
+    fill = _UNINIT_PAGES.get(page)
+    if fill is None:
+        out = bytearray()
+        for k in range(PAGE // 32):
+            out += hashlib.sha256(b"gp4-uninitialised-stack" + struct.pack("<II", page, k)).digest()
+        fill = _UNINIT_PAGES[page] = bytes(out)
+    return fill
+
+
+def _uninit_stack_bytes(lo: int, end: int) -> bytes:
+    out = bytearray()
+    pos = lo
+    while pos < end:
+        page = pos & ~(PAGE - 1)
+        off = pos - page
+        n = min(end - pos, PAGE - off)
+        out += _uninit_page(page)[off:off + n]
+        pos += n
+    return bytes(out)
+
+
 NARROW_RET = {"u8": (0xFF, "al"), "i8": (0xFF, "al"), "u16": (0xFFFF, "ax"), "i16": (0xFFFF, "ax")}
 
 
@@ -526,12 +551,16 @@ class Machine:
         for k, v in enumerate(st_in):
             uc.mem_write(ST_IN + 8 * k, struct.pack("<d", v))
         esp = stack_top - 0x1000 - _align(len(stack), 16) if esp_at is None else esp_at   # [capture-replay patch]
+        lo = esp - PAGE   # [capture-replay patch]
+        uc.mem_write(lo, _uninit_stack_bytes(lo, esp))
+        self.dirty.update(range(lo & ~(PAGE - 1), esp, PAGE))
         if stack_noise is not None:
-            # Vary undeclared caller-stack slots and uninitialised locals while
-            # retaining the supplied arguments and the stub's return address.
-            lo = esp - PAGE   # [capture-replay patch]
-            uc.mem_write(lo, stack_noise[: stack_top - lo])
-            self.dirty.update(range(lo & ~(PAGE - 1), stack_top, PAGE))
+            # Vary undeclared caller-stack slots while retaining the supplied arguments,
+            # the stub's return address and the fixed uninitialised-frame bytes below them.
+            noise = stack_noise[PAGE:PAGE + stack_top - esp]
+            if noise:
+                uc.mem_write(esp, noise)
+            self.dirty.update(range(esp & ~(PAGE - 1), stack_top, PAGE))
         uc.mem_write(esp, stack)
         caller_stack_before = bytes(uc.mem_read(esp, stack_top - esp))   # [capture-replay patch]
         for r in GPRS:
