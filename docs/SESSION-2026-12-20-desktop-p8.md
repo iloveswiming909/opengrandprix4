@@ -14,8 +14,9 @@ C's spec pull requests, and Opus retries of what the driver's free ladder defers
 - The lead could not check from here whether the interactive lane B Devin session is closed: listing process
   command lines was refused. Several `devin.exe` processes are running. The owner confirms.
 - #117 (lane A1: frame-depth/stack-pair canonicalisation in `emu.py`, compile cache in `msvc.py`) was merged by the
-  owner at 00:05 on 20 Dec, after checkpoint 9c. Rule from tonight: no more `gp4re/`, `config/` or runtime pull
-  requests merge before the 21 Dec checkpoint.
+  owner at 00:05 on 20 Dec, after checkpoint 9c. ~~Rule from tonight: no more `gp4re/`, `config/` or runtime pull
+  requests merge before the 21 Dec checkpoint.~~ Lifted the same night: D14 (#119) landed, so the "every second
+  day" rule is gone too (section 6).
 
 ## 1. Whole-set link regression (fixed)
 
@@ -81,12 +82,79 @@ Run on `desktop/production-8`, so under #117's emu.
   (`void FUN(gp4::Regs*)` + `GP4_REGS_ARG`) that forwards to the noinline body, so no tail call can happen. The Opus
   retry is used up.
 
+## 6. Pre-nightly merge, lane C re-verifies, rulings (01:38-02:40)
+
+**Merge.** `state/INGAME` at 01:38. Seven `dv` claims were open; by the 02:35 cut-off five had finished
+(0x00455200 dv132, 0x00472fc0 dv134 and 0x005cd790 dv125 accepted, committed 71c5200) and dv126 (0x004d2fb0) and
+dv127 (0x004e2100) were still running. Merged `origin/main` anyway so tonight's nightly includes #118-#121 (b0cbc43,
+clean): #119's D14 fingerprints go into the baseline of a regress that is broad anyway because of #117. #119/#120
+change the fingerprint and the claim peek, not a gate a running try depends on. D14 has landed, so the "every second
+day" rule and section 0's "no merges before 21 Dec" are lifted.
+
+**Driver restart: not done.** Process command lines cannot be listed from this session (refused again), so the
+running driver was not killed. Instead, `state/INGAME` was replaced by `state/STOP`. The old driver launches
+nothing, finishes dv126/dv127 and exits by itself ("state/STOP: pool empty, exiting"). The script that would then
+remove STOP and start a new driver on #120's code was stopped by Claude Code under low system memory at about 02:38,
+together with the re-verify batch. **So `state/STOP` is still there, and after dv126/dv127 no driver runs.** Owner,
+once the old driver has exited: `del state\STOP`, then `.venv\Scripts\python.exe tools\laneb_driver.py`. It
+pauses by itself while `build/nightly/RUNNING` exists.
+
+**Tests after the merge.** `test_claim_peek`, `test_laneb_driver`, `test_dep_fingerprint` and `test_input_layouts`:
+40 OK, 5 skipped. The `alloc(data, heap=False)` mock was already fixed on main (cd145ca), so item 33 is closed.
+
+**Lane C re-verify batch** (#118 "For the lead" 1-2; `work try --accept` as lead, 4 at once, sources from
+`build/scratch/<addr>/cand.cpp`, archived as the next `vN.cpp`):
+
+| Addr | Change | Result |
+|---|---|---|
+| 0x00494690 | lane C spec (`camera_00494690`), rename `FUN_` -> `Spray_UpdateCameraEmitter` | ACCEPTED: blocks 15/15, directions 19/20 with the two dead waivers; `0x49490c:taken` open (refused); the 252 unvaried bytes are the runtime/constant ranges of the ruling |
+| 0x004ae2c0 | lane C primary (null-safe) spec | ACCEPTED: blocks 33/34, directions 41/42; missing block 0x4ae2c9 / `0x4ae2c7:fallthrough` (the Unlock edge), covered by lane C's second spec (200/200 in their run): manual evidence, not a waiver (reachable); item 35 |
+| 0x004841d0 | `globals=layout=wheelqueues_00643b20` | ACCEPTED: 19/19 blocks, 20/20 directions with the two dead waivers |
+| 0x0048d8d0 | wheel-queue layout, inline queue fields removed, rename -> `CarRenderer_ReleaseAll` | ACCEPTED: 21/21 blocks, 22/22 directions with the dead waiver; 214 unvaried bytes = filename literals + the CRT ranges of the ruling |
+| 0x004d9350 | lane C spec with the three callee-read globals | **not run to the end**: killed with the batch (low memory). Accepted source unchanged; rerun `work try 0x004d9350 build/scratch/004d9350/cand.cpp --accept` |
+
+0x00524568 waits for item 32, then `wall=1200` and the `Keys_PollViewMode` rename (lane C #121).
+
+**Rulings** (full text in STATE's weekly review): dead waivers 0x004841d0 x2, 0x0048d8d0 x1, 0x00494690
+`0x4947d2:taken` + block 0x494a9e (rows in `specs/coverage_waivers.tsv`, each checked in the disassembly);
+`0x49490c:taken` refused until there is a rounding-aware proof; the camera dispatch and CRT bytes are runtime or
+constant state, not input layouts (items 34 and C); 0x004ae2c0's two-spec union is kept as evidence, with no waiver.
+
 ## Next checkpoint (one list for Devin lanes A1, A2, C)
 
 Every open item from p6 (1-16) and p7 (17-25), plus the new ones from tonight. Lanes: **A1** gate, harness, oracle;
 **A2** models, stubs, tools; **C** specs, layouts, strengthen requests.
 
 Closed: 1, 2, 3, 4, 16 (section 2) and 17 (#114).
+
+- **32 (A1, first; merge as soon as it lands)** Unicorn timeout units. `Machine.call` passes `timeout_ms` straight
+  to `uc.emu_start(timeout=...)` (`gp4re/emu.py:579`), but the Unicorn C API takes **microseconds**, whatever the
+  Python docstring says. Confirmed on unicorn 2.1.1: `timeout=100000` stops after 0.1 s and `timeout=1000000`
+  after 1.0 s. So `run_timeout_ms()` gives each run about 0.3 s instead of up to 300 s, and every "timeout",
+  "300 s wall" and "original run timed out" verdict since the gate began may be this artefact (lane C note
+  2026-12-20, "For the lead" 2). Fix: convert at `emu.py:579` (`timeout=max(1000, int(timeout_ms * 1000))`) and
+  add a test that tells 5 ms from 5 µs (a hanging run with `timeout_ms=5` must take >= 5 ms of wall time). After
+  the merge the lead requeues every deferral and accepted-runtime function whose reason is a timeout, a 300 s wall
+  or an original run that timed out, and records the count here. Known set tonight (ledger query on
+  `why`/`needs`, 01:45): 15 deferrals (0x0040563c, 0x0044054e, 0x004405a4, 0x00463160, 0x004931c0, 0x004c93a0,
+  0x0050b27e, 0x0050b5f7, 0x0050b633, 0x0051b814, 0x0054c2a3, 0x0055379f, 0x005c2560, 0x005d42f0, 0x005d4b10);
+  accepted-runtime 0x005b5a60 (emu skipped); the accepted 0x005ac700 (300 s wall at regress) and item 23's 7 phase 6
+  rows that hit the 900 s batch timeout (0x00416981, 0x00419070, 0x0041ae6c, 0x0041b0ed, 0x00443393, 0x00444517,
+  0x0049eeb0: re-run their `build/phase6/candidates/` as lead, not requeued); plus accepted-runtime rows whose
+  last regress verdict is a timeout (query `regress_fp`). Then 0x00524568 is re-verified with `wall=1200`.
+- **33 (closed at the merge)** `tests.test_input_layouts.GlobalInputLayoutTests.test_ptr_bias_and_nullable` fails on clean
+  `origin/main`: its mock `alloc(data)` does not accept the `heap` keyword the checkpoint heap model passes from
+  `global_buffers`. Make the mock `alloc(data, heap=False)` (both lane C notes, #118 "For the lead" 7, #121 4). Already done on main by cd145ca (lane C #118's vec layout
+  commit); the test passes after tonight's merge, so nothing is left for A2.
+- **34 (A2, new)** Runtime-state list for the unvaried-input warning (ruling in STATE's weekly review): ranges the
+  runtime initialises and the game never treats as input (CRT TLS index 0x009ee120, locale 0x00b47830, fd-table
+  capacity 0x00b47c20, heap handle/type 0x00b47c40/44, vector-op dispatch 0x009e85a8/0x009e8668/0x009e8754), each
+  with the initialising instruction as evidence; the warning stops naming them. Image constants (0x009edc60,
+  0x00b49180+12) go into `specs/constants.json` with a write scan instead (C).
+- **35 (A1, new)** Spec primitive for correlated nested inputs: a generated pointer that aliases another generated
+  pointer (0x004ae2c0: current vertex buffer `0x00a66234` == cache `+0x1fb0`), a condition between fields (lock
+  flag `0x00a66238` != 0 only with a non-null buffer), and repeated `points_into` (lane C #121 section 1). Also
+  0x004d9350's geometric anchors.
 
 - **5 (C)** 0x005d42c0: apply lane A's source/spec correction (cursor increment, `+0x2bc` pointee
   `ptr[0x20]:{0:u8[1..255],1:u8{=0}}`; `specs/layouts/crt_filex_nul.json` exists since #100); the lead re-verifies.
