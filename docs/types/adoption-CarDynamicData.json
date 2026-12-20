@@ -1,21 +1,20 @@
 {
- "files": 577,
- "files_without_struct": 510,
- "accesses": 2429,
- "files_raw": 401,
- "accesses_raw": 1589,
+ "files": 580,
+ "files_without_struct": 513,
+ "accesses": 2442,
+ "files_raw": 404,
+ "accesses_raw": 1602,
  "files_member": 180,
  "accesses_member": 840,
- "offsets": 356,
+ "offsets": 346,
  "offsets_without_field": 0,
  "offsets_without_field_list": [],
- "header_fields_used": 309,
+ "header_fields_used": 305,
  "header_fields": 335,
- "files_with_mismatch": 176,
+ "files_with_mismatch": 152,
  "mismatches": {
   "multi-field": 6,
-  "narrower": 262,
-  "straddle": 6
+  "narrower": 234
  },
  "header": "include/gp4/types/proposed/CarDynamicData.h"
 }
