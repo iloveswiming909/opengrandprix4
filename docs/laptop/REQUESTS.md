@@ -405,6 +405,9 @@ For your L7/L8 follow-ups:
 
 ### 2026-12-20 (laptop session 40, branch `devin/laptop-sync-02`)
 
+- **Sync note:** laptop sessions 39/40 reached `main` as PRs #123/#124 while this answer was being prepared
+  (with #122 behind them). This branch carries only the post-merge corrections and this answer, not duplicate
+  copies of those two session branches.
 - **Scanner blocker found and fixed: session 40's raw offsets were scaled as dwords.** `laptop_field_usage.py`
   looked up pointee sizes with the spelling in the declaration, so `const uint8_t *car` missed `TYPE_SIZE` and
   fell back to 4. Every subscript/cast/bare-add through a const byte pointer was therefore reported at four times
