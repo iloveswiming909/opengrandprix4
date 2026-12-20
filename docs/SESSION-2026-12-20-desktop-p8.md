@@ -54,7 +54,7 @@ applied as provisional. That includes `CSkyDome_Render` (0x0046ece0, debug strin
 | Addr | Free-ladder blocker | Lead decision |
 |---|---|---|
 | 0x004edc30, 0x0046ece0 | whole-set link (section 1) | accepted by the lead, no model |
-| 0x00446240 | nested callee scratch writes land at different caller-stack addresses | under #117 only an arg-slot write by the candidate is left (section 5): one Opus retry, `p8o01` |
+| 0x00446240 | nested callee scratch writes land at different caller-stack addresses | under #117 only an arg-slot write by the candidate is left (section 5): Opus `p8o01` deferred at its cap; next is the regs-adapter entry |
 | 0x00493aa0 | unmodelled `GetAsyncKeyState` mid-body: 12 blocks can never be covered | not Opus: A2 item 27 (model) or accepted-runtime |
 | 0x0050b27e | 256x256 sweep: infeasible on the emu wall clock | not Opus: A1 item 26 |
 | 0x004dbb70 | `.ssc` scene-script FILE* cannot be expressed by inline specs | not Opus: C item 28 |
@@ -75,7 +75,11 @@ Run on `desktop/production-8`, so under #117's emu.
 - 0x004ff590: no try had been made (deferred on the same frame-depth blocker). Requeued for lane B.
 - 0x00446240: `verify --file v9.cpp` still fails, but only on caller-owned stack at entry esp+4 (the arg0 slot):
   the original keeps 0x20000000, the candidate writes a float. That is a candidate bug (MSVC spills a local into
-  the argument region), not the harness. Requeued; Opus retry `p8o01` (`gp4-worker-big`) launched from v9.cpp.
+  the argument region), not the harness. Requeued; Opus retry `p8o01` (`gp4-worker-big`) launched from v9.cpp. Result: deferred at the cap (10/10). v10
+  moves the body into a noinline helper, but it still writes entry+4, probably because `return Helper(...)` compiled
+  to a tail-call `jmp` (unconfirmed). Next try, for the Devin lanes or the lead: a regs-adapter entry
+  (`void FUN(gp4::Regs*)` + `GP4_REGS_ARG`) that forwards to the noinline body, so no tail call can happen. The Opus
+  retry is used up.
 
 ## Next checkpoint (one list for Devin lanes A1, A2, C)
 
@@ -148,5 +152,8 @@ Closed: 1, 2, 3, 4, 16 (section 2) and 17 (#114).
   `0x00a532b4+24`, `0x00b47c40+8` (0x004af720, 0x00504da0 and item 21's four) as one layout.
 - **30 (A2, new)** Header adoption check: after adopting a type, rebuild every accepted source that includes the
   header (or run a full link), so a renamed field fails at adoption and not at the next accept (section 1).
+
+- **31 (A2, new)** 0x00446240: retry with a regs-adapter entry forwarding to the noinline body of
+  `build/scratch/00446240/v10.cpp`, or a lint/try hint that flags `return Helper(...)` tail calls in arg-slot cases.
 
 Idioms from the driver report (about 40) go into `prompts/modules/` at the 21 Dec checkpoint, not tonight.
