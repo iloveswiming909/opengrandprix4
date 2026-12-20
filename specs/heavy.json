@@ -1,5 +1,5 @@
 {
- "_doc": "Lead-proven fixed-work functions (all loop counts constant; inputs are data only) whose single emulated run is too long for the default 200 cases: the emu gate runs `cases` cases and `ni_cases` hidden-input checks instead and says so in the verdict. Each entry needs evidence; coverage and bit-exact comparison rules are unchanged.",
+ "_doc": "Lead-proven fixed-work functions (all loop counts constant; inputs are data only) whose single emulated run is too long for the default 200 cases: the emu gate runs `cases` cases and `ni_cases` hidden-input checks instead and says so in the verdict. Each entry needs evidence; coverage and bit-exact comparison rules are unchanged. `ni_cases` 0 skips the hidden-input variation runs entirely, including the new-path checks: only for routines whose evidence shows no register, flag or stack input is read anywhere in the call tree (every input is declared, varied data), since each variation is itself a full run of the routine.",
  "0x005278e5": {
   "cases": 3,
   "ni_cases": 1,
@@ -19,5 +19,10 @@
   "cases": 2,
   "ni_cases": 1,
   "evidence": "Palette blend builder: a 0x100-entry init loop (cmp eax,0x100), 16 rows of nearest-colour searches through 0x51b2ea/0x51b645 (ecx/ebp counters compared with immediates), then the accepted heavy 0x51be22 (heavy.json) - about 50M instructions per run (m197). Its only data-dependent branch is [0x7ad869]; inputs are the palette tables."
+ },
+ "0x0050b27e": {
+  "cases": 2,
+  "ni_cases": 0,
+  "evidence": "Fills the three 256x256 shade maps 0x00986768/0x00996768/0x009a6768: a fixed texel sweep - the word counters 0x0089120e/0x00891210 step 0x100 through full 16-bit wraps, immediates only - with one packed-normal callee pair (accepted inputless regs() callees 0x0050a87c/0x0050a952) and one or two attenuated shade calls (accepted 0x0050b68d, its declared eax/ecx inputs written by the sweep) per texel. One original run is 16.5M instructions with the callee state pinned (lane A item 26: measured 74.8 s hooked in the end-to-end gate run); the hidden-input variations are 15 full runs per checked case and every coverage-novel case is checked, so even 2 cases would cost about 34 runs against the default 200 cases' hopelessness; with ni_cases 0 the gate costs 4 runs (2 original, 2 reconstruction; measured 490 s total with lint+build+shape on the nightly-loaded machine, both cases bit-exact). No register, flag or stack input exists anywhere in the call tree: entry pushal / exit popal, every conditional branch follows an in-body cmp/test/loop, all memory operands are absolute addresses or edi indexes computed in body, cdecl() has no arguments and the body reads no caller stack; the callees' own accepted specs are inputless or declare exactly the inputs the sweep writes. The remaining inputs are the varied gfields tables plus the constant normal-map image data at 0x0096a3d8, identical in both runs. With spec seed=9 the two cases draw (0x009beb69,0x009beb6a) = (0,0) and (1,0xff), so the byte-branch directions are covered inside the two-case budget (an unpinned seed draws 69=0 for cases 0-4, and the heavy case cap leaves the coverage search no extra runs to find them). The 2026-12-20 validation run passed both cases bit-exact and reported the remaining coverage gap - the negative-sign path after 0x50b432 is unreached because the normal-map byte sums never turn negative on the static table: a spec-strength iteration for the worker (vary the normal-map input bytes), not a cost problem."
  }
 }
