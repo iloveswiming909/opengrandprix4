@@ -1,19 +1,11 @@
-## Now (2026-12-19, branch desktop/production-7)
+## Now (2026-12-20, branch desktop/production-8)
 
-Session note `docs/SESSION-2026-12-19-desktop-p7.md`: checkpoint 9 (merge #90-#100, regress triage: 0 real
-breaks, dead-code and fault waivers, laptop sessions 29-31 adopted, lane B names), phase 6 batch, then wave k
-closed early after 2 batches (99 accepts, 12 deferred) when the worker bands moved to Devin's SWE pool. Devin
-works the p6 note's items 1-16 and p7's 17-25.
+Note `docs/SESSION-2026-12-20-desktop-p8.md` (section 6). #118-#121 merged before the 03:00 nightly; D14 landed, so
+`gp4re/` pull requests merge at any checkpoint. **`state/STOP` is set: the old driver exits after dv126/dv127; owner
+restarts it** (section 6). Item 32 (Unicorn timeout units) merges as soon as it lands, then timeout requeues.
 
-**Next (owner, 2026-12-19, `docs/PLAN-2026-12-19-devin-first.md`):** no wave k. Lane B moves to
-`tools/laneb_driver.py` (headless Devin SWE, every size; the owner starts it after this merge). The lead's
-Claude budget goes to the daily checkpoint, the driver's report and Opus retries. Split the open p6/p7 "Next
-checkpoint" items by lane:
-- A1 (gate, harness, oracle): 9, 10, 14, 20.
-- A2 (models, stubs, tools): 8, 11, 13, 17, 18, 23, and 22's ReadFile model.
-- C (specs, layouts): 5, 6, 7, 15, 19, 21, and 22's specs for the D2 functions.
-
-Items 1-4, 12 and 16 look closed by #97-#102 and the 6 h lease; the lead confirms.
+**Next checkpoint list (p8 note):** A1 **32 first**, 9, 10, 14, 20, 26, 35. A2 8, 11, 12, 13, 18, 22a, 23, 24,
+25, 27, 30, 31, 34. C 5, 6, 7, 15, 19, 21, 22b, 24, 25, 28, 29.
 
 ## Open decisions (owner)
 
@@ -21,6 +13,9 @@ Items 1-4, 12 and 16 look closed by #97-#102 and the 6 h lease; the lead confirm
 
 ## For weekly review (lead rulings)
 
+- P8 (section 6): dead waivers 0x004841d0 x2, 0x0048d8d0, 0x00494690 (`0x4947d2:taken`, 0x494a9e);
+  `0x49490c:taken` refused (no rounding-aware proof); camera dispatch + CRT bytes are runtime/constant state, not
+  layouts (item 34); 0x004ae2c0 two-spec union kept as evidence, no waiver (item 35).
 - Ckpt 9 (p7 note): dead waivers 0x0045eda0, 0x005bcc50, 0x00471ce0, 0x00475b40, 0x00535d14 (0x535fe1 refused),
   wave k 0x0050aa00, 0x004ddee0; fault waivers 0x004c6550, 0x00467b50, 0x004df470, 0x00485080, 0x005badf0.
   Regress: only a gate mismatch is a break; 58 new fails, 0 breaks (50 D2, 1 timeout 0x005b4480, 7 stale).
