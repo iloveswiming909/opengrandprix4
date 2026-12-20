@@ -162,6 +162,55 @@ class OracleSoundnessTests(unittest.TestCase):
         self.assertEqual(got, min(0x10, size))
         self.assertEqual(pos, size - 4 if size >= 4 else INVALID_HANDLE)
 
+    def test_read_file_valid_handle_has_a_seeded_failure_mode(self):
+        from gp4re.stubs import ERROR_IO_DEVICE, ImportStubs, _File
+
+        class FakeUc:
+            def __init__(self):
+                self.mem = {}
+            def mem_read(self, a, n):
+                return bytes(self.mem.get(a + i, 0) for i in range(n))
+            def mem_write(self, a, data):
+                for i, b in enumerate(data):
+                    self.mem[a + i] = b
+
+        outcomes = []
+        for seed in range(32):
+            uc = FakeUc()
+            s = ImportStubs(uc, lambda a, n: None, (0x7000, 0x9000))
+            s.reset(seed)
+            s.files[0x1000] = _File(b"abcdef")
+            uc.mem_write(0x1f00, b"\xff\xff\xff\xff")
+            uc.mem_write(0x2000, b"XXXX")
+            ok, _ = s.read_file(0x1000, 0x2000, 4, 0x1f00, 0)
+            outcomes.append((ok, struct.unpack("<I", bytes(uc.mem_read(0x1f00, 4)))[0],
+                             bytes(uc.mem_read(0x2000, 4)), s.files[0x1000].pos, s.last_error))
+        self.assertTrue(any(x[0] == 1 for x in outcomes))
+        self.assertTrue(any(x[0] == 0 for x in outcomes))
+        fail = next(x for x in outcomes if x[0] == 0)
+        self.assertEqual(fail[1:], (0, b"XXXX", 0, ERROR_IO_DEVICE))
+        ok = next(x for x in outcomes if x[0] == 1)
+        self.assertEqual(ok[1:], (4, b"abcd", 4, 0))
+
+    def test_read_file_failure_draws_do_not_change_other_stub_streams(self):
+        from gp4re.stubs import ImportStubs, _File
+
+        class FakeUc:
+            def mem_read(self, a, n):
+                return bytes(n)
+            def mem_write(self, a, data):
+                pass
+
+        def clock_after_read(with_read):
+            s = ImportStubs(FakeUc(), lambda a, n: None, (0x7000, 0x9000))
+            s.reset(9)
+            if with_read:
+                s.files[0x1000] = _File(b"abcdef")
+                s.read_file(0x1000, 0x2000, 4, 0, 0)
+            return s.tick()[0]
+
+        self.assertEqual(clock_after_read(False), clock_after_read(True))
+
     def test_preopened_handles_are_seeded_files_and_others_are_invalid(self):
         from gp4re.stubs import ImportStubs, INVALID_HANDLE
 

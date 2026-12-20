@@ -222,8 +222,8 @@ class InvarianceTests(unittest.TestCase):
                               h.hexdigest())))
             return r
 
-        def casegen(g, spec, seed):
-            real_case(g, spec, seed)
+        def casegen(g, spec, seed, **kw):
+            real_case(g, spec, seed, **kw)
             cases.append(seed)
 
         init = list(config.oracle("init_calls"))
