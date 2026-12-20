@@ -43,7 +43,8 @@ Added when the function reads globals or takes pointers (this, pointer registers
   locals are excluded; stack balance is checked.
 - A run is capped at 4M instructions (`; maxinsn=<n>` for a long legitimate loop) and the emu
   gate at 300 s (`; wall=<s>`, up to 3600). An unbounded loop on random inputs needs a layout,
-  not a bigger cap.
+  not a bigger cap. Timeouts are real since 20 Dec (#135): before it Unicorn read the timeout as
+  microseconds and every run had about 0.3 s, so a timeout verdict from before then is not evidence.
 - Shape gate tips: MSVC folds `global_a - global_b` into a constant, hiding both globals: compute
   it in a `static __declspec(noinline)` helper. Fields far from a global array's base compile to
   absolute addresses that count as extra globals: walk a record pointer (`base + k*stride`).
@@ -59,3 +60,27 @@ Added when the function reads globals or takes pointers (this, pointer registers
   callees' allocations too, e.g. a base constructor's), all others succeed: use it when n would fail a
   callee first. If the original faults on a null path anyway (coverage short only there), defer with
   `--needs "coverage waiver: block X, original faults at Y"`: waivers are lead-only (specs/coverage_waivers.tsv).
+- **A capacity truncated by a callee** (0x005ac700): a count or capacity argument that a callee
+  truncates to a narrower counter needs a bound in the spec (`u32[0..40]`, the callee's own accepted
+  bound) even though the full width is valid input: the truncation is what makes large values loop
+  forever.
+- Later inline fields win on overlap: list explicit per-offset fields AFTER a flat array they
+  overlap. Field offsets are not checked against your struct: the pad counts must put each field at
+  its exact offset. A fault at a small unmapped address (0xeb) usually means a wrong offset (dv082).
+- Records built by the vector-constructor iterator 0x005dbb2e may get a vptr at +0 from the
+  constructor (0x0044e6f0 stores 0x005f04e8): without that slot every later field shifts by 4 (dv089).
+- Pointer fields can take image string addresses (`u32{=0x0064503c,...}`) so that both found and
+  not-found branches run (dv087).
+- Remap tables indexed by element keys (map[key] = i, then map[i] as an index): every index in
+  [0, mapsize) must appear as a key and stored values stay below mapsize; fixed per-slot keys
+  (`{0:i32{=0},8:i32{=1},...}`) do that (dv107).
+- Token-stream parsers: script the cursor buffer dword by dword (`u32{=token}` pins, f32 value slots);
+  an optional flag token gets `{tok,...,0xffffffff}` so both edges run; reach is scarce, so pin the
+  early checks exact (dv132). Keyword tables live in .rdata, not in the packet: ask lane C (dv108).
+- `; seed=<n>` fixes the case draws: use it when a small case budget must hold complementary values
+  (0x0050b27e: `seed=9` makes cases 0 and 1 draw (0,0) and (1,0xff)). Fixed-work sweeps too slow for
+  200 cases get a lead entry in `specs/heavy.json`: ask in `needs`.
+- Vector state (first/last/end plus capacity): lead layouts have a `vec` field type
+  (`specs/layouts/README.md`). Ask for it; do not pin heap addresses.
+- `work try` refuses a byte-identical archived vN.cpp even after an oracle fix: change a comment to
+  run the same code again (dv122).

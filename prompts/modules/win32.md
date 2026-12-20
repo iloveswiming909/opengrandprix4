@@ -10,7 +10,11 @@ Added when the function calls Win32 (or Bink) imports.
   CloseHandle, FindFirstFileA/FindNextFileA/FindClose, DeleteFileA, GetFileAttributesA,
   CreateDirectoryA, Set/GetCurrentDirectoryA), MapVirtualKeyA, MessageBoxA/MessageBoxExA,
   PostMessageA, SelectObject/SetTextColor/SetBkColor/GetTextExtentPoint32A, GetKeyNameTextA,
-  LoadCursorA/SetCursor/ShowCursor, GetLogicalDrives/GetDriveTypeA. For these there is no skip:
+  LoadCursorA/SetCursor/ShowCursor, GetLogicalDrives/GetDriveTypeA, MoveFileA (seeded success
+  6 in 7; file names are not tracked, like DeleteFileA), GetAsyncKeyState (seeded key state on its
+  own random stream: up 3 in 4, else 0x8000 with or without bit 0). ReadFile on a valid handle
+  fails 1 call in 8 (returns 0, bytes read 0, buffer and file position untouched): that error path
+  is reachable and must be covered, it is not dead code. For these there is no skip:
   the original's and your call sequence and arguments must match exactly (strings and written
   file data by content). File handles 0x3000..0x3ffc the run did not open are files a caller
   opened earlier (seeded size/contents): give handle globals such values.
@@ -24,10 +28,21 @@ Added when the function calls Win32 (or Bink) imports.
   on a case that never reaches the API FAILS; only cases that stop AT the API are left to the
   in-game check (accepted-runtime). If the original faults or times out on any probe case, the
   try fails: fix the input domain. Never pin inputs just to route every case into the API.
+  Skips that are models now: `emu=skip:win32 EnterCriticalSection` and `GetAsyncKeyState`. Delete
+  the suffix (0x005b5a60, 0x0046b280, 0x0046b310, 0x00493aa0 moved to accepted that way on 20 Dec).
+  Not modelled yet: FileTimeToLocalFileTime (CRT `_findfirst`, 0x0046b360).
 - CRT stream wrappers (fread 0x005dc5a9, fseek 0x005dcb47, fclose paths) over the FILE* table
   0x00b476f8: `globals=layout=crt_stream_table_00b476f8` (combine: `fuzz:i32+layout=...`); a FILE*
   argument or field: `layout=crt_filex`. EnterCriticalSection/LeaveCriticalSection are stubbed:
   never `emu=skip` them (ckpt 8: 10 functions moved from accepted-runtime to accepted that way).
+- fwrite/fread wrappers whose stream is a real CRT stream: pin it to an `_iob` slot,
+  `u32{=0x9edc80}` plus `; globals=layout=crtw_009edc80` (buffered path, transfers of at most
+  0x20 bytes; lane C batch 8, eight functions). A stream outside the `_iob` table
+  [0x9edc80, 0x9edee0) locks a critical section inline at stream+0x20, so a fake FILE needs valid
+  lock storage there (dv115). fscanf is the excluded CRT 0x005dd16e:
+  `gp4::cdecl_<0x005dd16e, int>((int)stream, (int)fmt, (int)out)` (dv108).
+- CRT helpers (strncpy, strstr, sprintf, qsort) are called by their original address with
+  `gp4::cdecl_`; a qsort comparator is passed as `(Fn_t)0x<accepted addr>` (dv094).
 - Front-end (R3) callers of the message box 0x53c8c8 reach full T1 without a skip: gfields
   `0x00a562e9:u8{=0}` plus a text table (`layout=script_all_00835846`, or
   `0x00835846*0x400/4:ptr[64]:layout=msgtxt_00536920`) and

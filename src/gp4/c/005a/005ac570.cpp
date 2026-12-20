@@ -14,4 +14,4 @@ uint32_t __cdecl FUN_005ac570(uint32_t file, uint32_t value) {
     bytes[0] = highBits;
     return gp4::cdecl_<0x004d47b0, uint32_t>(file, reinterpret_cast<uint32_t>(bytes), 2u);
 }
-GP4_IMPL(0x005ac570, FUN_005ac570, "cdecl(u32, u32) -> u32")
+GP4_IMPL(0x005ac570, FUN_005ac570, "cdecl(u32{=0x9edc80}, u32) -> u32; globals=layout=crtw_009edc80")

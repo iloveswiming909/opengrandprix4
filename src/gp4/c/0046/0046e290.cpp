@@ -48,7 +48,7 @@ static int32_t BlendChannel(const Ext& g, const Ext& oneMinusT, const Ext& oneMi
 // pow(edge, DAT_00a49adc)) and texture coordinates out[4..5]. Interior grid vertices get a
 // height bump and a radial falloff; edge vertices use the flat colour weight 1.0.
 // FUNCTION: GP4 0x0046e290
-int32_t __fastcall FUN_0046e290(Unknown_0046e290* self, void* /*edx*/, int32_t p2, int32_t p3,
+int32_t __fastcall SkyDome_WriteVertex(Unknown_0046e290* self, void* /*edx*/, int32_t p2, int32_t p3,
                                 float p4, float p5, float p6, float* out, float p8, float p9) {
     Ext g  = ext_f32(p4) * ext_f32(DAT_005f0794);
     Ext f2x = ext_i32(p3) * ext_f32(p5) + g;
@@ -122,5 +122,5 @@ int32_t __fastcall FUN_0046e290(Unknown_0046e290* self, void* /*edx*/, int32_t p
     out[4] = p8;
     return *reinterpret_cast<int32_t*>(&p8);    // eax = bits of the final p8
 }
-GP4_IMPL(0x0046e290, FUN_0046e290,
-    "thiscall(ptr[0x24]:{0x8:f32[-4..4],0x14:f32[-8..8],0x18:f32[-8..8],0x1c:f32[-8..8]}, i32[0..8], i32[0..8], f32[0.25..64], f32[-8..8], f32[-4..4], ptr[0x1c]:bytes, f32{=0,1,0.5,0.25}, f32{=0,1,0.5,0.25}) -> i32")
+GP4_IMPL(0x0046e290, SkyDome_WriteVertex,
+    "thiscall(ptr[0x24]:{0x8:f32[-4..4],0x14:f32[-8..8],0x18:f32[-8..8],0x1c:f32[-8..8]}, i32[0..8], i32[0..8], f32[0.25..64], f32[-8..8], f32[-4..4], ptr[0x1c]:bytes, f32{=0,1,0.5,0.25}, f32{=0,1,0.5,0.25}) -> i32; globals=layout=skydome_0046e290")

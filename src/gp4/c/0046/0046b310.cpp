@@ -32,4 +32,4 @@ uint32_t __stdcall FUN_0046b310(Unknown_0046b310_Arg* arg) {
     int32_t position = gp4::cdecl_<0x005dcc00, int>(file);
     return position >= rec->Length84 + rec->Start80 ? 1u : 0u;
 }
-GP4_IMPL(0x0046b310, FUN_0046b310, "stdcall(ptr[0x20]:{0xc:u32[0..0x1f]}) -> u32; gfields={0x00a05c28:u32{=0,1}, 0x00a05c2c:u32{=0,1,2,3}, 0x00a0370c*4/12:ptr[0x90]:bytes, 0x00a03a18:ptr[0x40]:bytes}; emu=skip:win32 EnterCriticalSection")
+GP4_IMPL(0x0046b310, FUN_0046b310, "stdcall(ptr[0x20]:{0xc:u32[0..0x1f]}) -> u32; gfields={0x00a05c28:u32{=0,1}, 0x00a05c2c:u32{=0,1,2,3}, 0x00a0370c*4/12:ptr[0x90]:bytes, 0x00a03a18:ptr[0x40]:bytes}")

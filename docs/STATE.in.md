@@ -1,11 +1,13 @@
-## Now (2026-12-20, branch desktop/production-8)
+## Now (2026-12-20 evening, branch desktop/production-8, PR #143)
 
-Note `docs/SESSION-2026-12-20-desktop-p8.md` (section 6). #118-#121 merged before the 03:00 nightly; D14 landed, so
-`gp4re/` pull requests merge at any checkpoint. **`state/STOP` is set: the old driver exits after dv126/dv127; owner
-restarts it** (section 6). Item 32 (Unicorn timeout units) merges as soon as it lands, then timeout requeues.
+Note `docs/SESSION-2026-12-20-desktop-p8.md` (sections 7-9). origin/main (#122-#141) merged under `state/INGAME`;
+the driver the owner restarted at 11:02 kept running (#130 changed only `--report` printing). Item 32 requeues done
+(15 deferrals); no-model re-accept batch, laptop names and module idioms in. **Tonight's nightly is a full regress**
+(emu.py changed): timeouts are real since #135, so read every timeout row again.
 
-**Next checkpoint list (p8 note):** A1 **32 first**, 9, 10, 14, 20, 26, 35. A2 8, 11, 12, 13, 18, 22a, 23, 24,
-25, 27, 30, 31, 34. C 5, 6, 7, 15, 19, 21, 22b, 24, 25, 28, 29.
+**Next checkpoint list (p8 note, section 9):** A1 35, 36 (vector-state schema), 40 (capture-replay cost). A2 8, 11, 12, 18, 23, 30,
+31, 34, 37 (FileTimeToLocalFileTime). C 5, 7, 15, 19, 21, 22b, 24, 25, 28, 29, 38 (vec layouts 0x0044ef50,
+0x00450b20), 39 (crt_filex follow-ups, ReadFile D2 specs). Closed today: 6, 9, 10, 13, 14, 20, 22a, 26, 27, 32, 33.
 
 **gp4-decomp import** (`docs/tasks/GP4DECOMP-IMPORT.md`, owner 2026-12-20): step 1 needs no model (about 10,600
 provisional names from the committed TSVs). Steps 2-6 go to whichever plan has headroom (Devin D18).
@@ -13,18 +15,21 @@ provisional names from the committed TSVs). Steps 2-6 go to whichever plan has h
 ## Open decisions (owner)
 
 - Deleting anything in `build/captures/`.
+- 0x00536096 `FileRecord_Save` no longer probes clean (hidden-input timeouts in its success-path loops, lane C
+  batch 7 note section 4): change the budget, the noise model or its spec? Re-read after tonight's nightly first.
 
 ## For weekly review (lead rulings)
 
+- P8b (section 8): constants 0x0088febc+8, 0x00817270..0x817388, 0x00893eb0+0x28, 0x00894054+0x30,
+  0x00894088+0x22 (lanec-2), 0x009e8668..0x9e874c (lanec-3), 0x00b4772c+4 (new) kept exact-width, lead
+  write scan clean. lanec-4's 11 0x004c9060 rows accepted one by one (rows 0x4c9298/0x4c930e: proof is
+  "capacity > 0 means an allocated buffer"). 0x0050b27e heavy.json `ni_cases 0` scan claims confirmed.
+  0x004c9060's heap-floor spelling (0x30000d30) accepted for now, replaced by A1 item 36. 0x00493aa0
+  `0x493cec:taken` stays open (no waiver).
 - P8 (section 6): dead waivers 0x004841d0 x2, 0x0048d8d0, 0x00494690 (`0x4947d2:taken`, 0x494a9e);
-  `0x49490c:taken` refused (no rounding-aware proof); camera dispatch + CRT bytes are runtime/constant state, not
-  layouts (item 34); 0x004ae2c0 two-spec union kept as evidence, no waiver (item 35).
-- Ckpt 9 (p7 note): dead waivers 0x0045eda0, 0x005bcc50, 0x00471ce0, 0x00475b40, 0x00535d14 (0x535fe1 refused),
-  wave k 0x0050aa00, 0x004ddee0; fault waivers 0x004c6550, 0x00467b50, 0x004df470, 0x00485080, 0x005badf0.
-  Regress: only a gate mismatch is a break; 58 new fails, 0 breaks (50 D2, 1 timeout 0x005b4480, 7 stale).
-- Older (ckpt 3-8, see their notes): waivers 0x005aa160, 0x004d4b50, 0x004d2980, 0x004d2330; 0x004302e7 kept as
-  a start; sprintf 0x005db088; N8 and extent rulings (`docs/c6/n8-rulings.tsv`, `docs/boundaries/`); D4 phase 6
-  route (lead batch through `work try --accept`); 0x004d5140/0x00463160 uninitialised-stack gate fix, no waiver.
+  `0x49490c:taken` refused; camera dispatch + CRT bytes are runtime/constant state (item 34); 0x004ae2c0
+  two-spec union kept as evidence (item 35).
+- Ckpt 9 and older: see the p7 note and `docs/c6/n8-rulings.tsv`; regress rule: only a gate mismatch is a break.
 
 ## At the PC (owner; full list: `docs/SESSION-2026-12-17-desktop-p4.md` section 0)
 
