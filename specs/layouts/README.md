@@ -133,7 +133,8 @@ corr={
 ```
 
 A path root is an absolute generated-memory address (`0x00a66234`), an ordinal
-input (`arg0`, counting the spec's inputs from zero) or an input register. A
+input (`arg0`, counting the spec's inputs from zero) or a general-purpose input
+register. A
 step `+N`/`-N` adds a byte offset; `*` dereferences the dword at the current
 address. Thus `0x00a4dc28*+0x1fb0` reads the object pointer at `0x00a4dc28`
 and names that object's `+0x1fb0` field, while `arg0+0x48*+0x88` reads the
