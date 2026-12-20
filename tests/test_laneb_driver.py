@@ -7,6 +7,7 @@ import stat
 import sys
 import tempfile
 import textwrap
+import time
 import unittest
 from pathlib import Path
 
@@ -73,6 +74,11 @@ class Pure(unittest.TestCase):
         self.assertTrue(all("--goal ''" in b.filters for b in D.bands()[6:]))
         self.assertEqual(len(D.bands(goal_only=True)), 6)
 
+    def test_peek_command_preserves_empty_goal_and_adds_read_only_flags(self):
+        cmd = D.peek_command("python", "--max-size 256 --goal ''", 3)
+        self.assertEqual(cmd, ["python", "-m", "gp4re", "work", "claim", "--max-size", "256",
+                               "--goal", "", "--count", "3", "--peek"])
+
 
 class Run(unittest.TestCase):
     def setUp(self):
@@ -101,6 +107,33 @@ class Run(unittest.TestCase):
         D.POLL_S, D.LAUNCH_GAP_S, D.ADJUST_S = self.saved
         os.environ.pop("FAKE_LEAKY_FENCE", None)
         self.tmp.cleanup()
+
+    def driver(self):
+        return D.Driver(D.argparse.Namespace(root=str(self.root), db=None, devin=str(self.fake), goal_only=True,
+                                            workers=1, max_workers=1, permission_mode="dangerous",
+                                            model="swe", max_model=D.MAX_MODEL,
+                                            worker_timeout=150, skip_fence_check=True, once=True))
+
+    def test_pick_uses_peek_and_rests_an_empty_band_without_a_worker(self):
+        drv = self.driver()
+        seen = []
+
+        def peek(job):
+            seen.append(job.band)
+            return 0 if job.band == "big-ready" else 1
+
+        drv.peek_count = peek
+        job = drv.pick()
+        self.assertEqual(job.band, "mid-ready")
+        self.assertEqual(seen, ["big-ready", "mid-ready"])
+        self.assertGreater(drv.rest_until["big-ready"], time.time())
+        self.assertNotIn("mid-ready", drv.rest_until)
+
+    def test_unknown_peek_does_not_rest_a_band(self):
+        drv = self.driver()
+        drv.peek_count = lambda job: None
+        self.assertEqual(drv.pick().band, "big-ready")
+        self.assertNotIn("big-ready", drv.rest_until)
 
     def drive(self, *extra):
         args = ["--root", str(self.root), "--devin", str(self.fake), "--workers", "2", "--max-workers", "2",
