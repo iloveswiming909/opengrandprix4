@@ -72,6 +72,8 @@ class Import(unittest.TestCase):
         f = self.rows("gp4decomp-functions.tsv")
         self.assertEqual(f["0x00401000"]["approve"], "y")                    # FUN_ here: take theirs
         self.assertIn("[95 %] in src/asm/m.asm", f["0x00401000"]["evidence"])
+        self.assertIn("deoka31", f["0x00401000"]["evidence"])               # credit travels with every name
+        self.assertIn("github.com/deoka31/gp4-decomp", f["0x00401000"]["evidence"])
         self.assertEqual(f["0x00401010"]["note"], "confidence 50 % under 60 %")
         self.assertTrue(f["0x00401020"]["note"].startswith("clash"))          # Sim_Tick stays for the lead
         self.assertEqual(f["0x00401030"]["note"], "name style")

@@ -23,6 +23,35 @@ What it gives us, checked against our 20 Dec export:
 Not used: their C++ trials (byte matching with VC6), and their 50 function starts that are not ours. All 50 are
 dead lone-`ret` stubs inside our functions.
 
+## Credit to the author (applies to every step)
+
+gp4-decomp is the work of **deoka31** and the GP4-decomp contributors
+([github.com/deoka31/gp4-decomp](https://github.com/deoka31/gp4-decomp)). Their licence (MIT) requires the
+copyright notice to travel with the material. Beyond that, we want anyone reading our code to see where a name
+or explanation came from. So whoever runs any step keeps every one of these in place:
+
+| Where | What it must say | Who adds it |
+|---|---|---|
+| `docs/naming/GP4DECOMP-NOTICE.md` | their full MIT text, their copyright line, the commit imported | this pull request; update the commit line if the import is re-run from a newer commit |
+| `README.md`, credits section | "gp4-decomp by deoka31 and the GP4-decomp contributors (MIT)", with the link | this pull request |
+| Ledger evidence of every imported name | `gp4-decomp by deoka31 and the GP4-decomp contributors (MIT, github.com/deoka31/gp4-decomp)`, plus the note's confidence and file | `tools/import_gp4decomp.py` writes it into the TSV; `name_batch apply` copies it into the ledger. Do not shorten it when editing rows in step 2 |
+| Each accepted source that takes an imported name (step 3) | one comment line directly above the function: `// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).` Add it once per function; for a global, once per file, listing the globals | `tools/rename_from_ledger.py` must emit it; its test checks the line |
+| A source comment that draws on one of their notes (step 4 onwards) | end the comment with `(after gp4-decomp's note, deoka31)` | the worker or session that writes it; the worker protocol line in step 4 says so |
+| Work packets (step 4) | the note's heading names the source: `community note (gp4-decomp by deoka31, MIT, [80 %])` | the packet code |
+| `CarDynamicData.h` field names from their header (step 5) | the header's top comment credits them, as it already credits GP4PP: `Field names marked GP4D are from gp4-decomp's src/include/gp4_car.h by deoka31 (MIT)`, and each such field carries `GP4D` | the laptop's proposal; the lead keeps it at adoption |
+| Commits and pull requests of this task | the title starts `gp4decomp-import: step N`, and the body says names or notes come from gp4-decomp by deoka31 | whoever opens them |
+| The standalone build (later) | a `THIRD-PARTY-NOTICES` file in any distribution, with their MIT text next to the other licences | phase 5 |
+
+Never:
+
+- present their names or explanations as our own findings;
+- turn an imported name from provisional into confirmed without our own evidence (the credit stays on the
+  evidence line either way);
+- remove a credit line when a function is re-accepted or reformatted.
+
+If deoka31 asks for a different form of credit, or for something not to be used, the owner decides and this
+section changes.
+
 ## Already done in this pull request (no model needed for any of it)
 
 - `tools/import_gp4decomp.py`, with `tests/test_import_gp4decomp.py`. It reads a local clone plus our committed
@@ -73,8 +102,8 @@ git clone https://github.com/deoka31/gp4-decomp ..\gp4-decomp-ext
 
 - The export and re-run pick up names the ledger gained since 20 Dec. The re-run rewrites the TSVs, so commit
   them with the checkpoint.
-- Every name goes in as **provisional** (AGENTS.md rule 8), with the evidence "gp4-decomp (deoka31, MIT)" plus
-  the note's confidence and file.
+- Every name goes in as **provisional** (AGENTS.md rule 8), with the full credit as its evidence (see "Credit
+  to the author") plus the note's confidence and file.
 - A clash with a newer ledger name becomes a `names_proposed` row, as for any worker name; nothing is
   overwritten.
 - Names do not change regress fingerprints, so this can run at any time. Running it at a checkpoint keeps
@@ -105,12 +134,13 @@ The tool to write (Devin A2 or Claude) is `tools/rename_from_ledger.py`. It emit
 - the `FUN_<addr>` callee names;
 - the `DAT_<addr>` global names;
 
-with the ledger names. Then the lead runs:
+with the ledger names. For each function that takes an imported name, it also adds the credit comment from
+"Credit to the author". Then the lead runs:
 
 1. `tools/phase6_apply.py`;
 2. the re-accept batch (`work try --accept` as lead, at most 4 at once; no model).
 
-Test: three functions, one callee rename. Expect thousands of files, so run it in batches of 500 with the
+Test: three functions, one callee rename, and the credit line present exactly once per function. Expect thousands of files, so run it in batches of 500 with the
 driver paused.
 
 ### Step 4: notes in the work packets (code, by pull request)
@@ -118,7 +148,7 @@ driver paused.
 In `gp4re/work.py::packet`, when `analysis/gp4decomp/notes.jsonl` has the address, add after the name line:
 
 ```
-   community note (gp4-decomp, MIT, [80 %]; a lead, not evidence of behaviour):
+   community note (gp4-decomp by deoka31, MIT, [80 %]; a lead, not evidence of behaviour):
    <the note, first 1,200 characters>
 ```
 
@@ -128,7 +158,8 @@ In `gp4re/work.py::packet`, when `analysis/gp4decomp/notes.jsonl` has the addres
 Test: a packet with and without the file. Since D14 it merges at any checkpoint.
 
 Then add one line to `.claude/agents/gp4-worker.md` (the lead, at a checkpoint): "A community note describes
-the routine; use it to understand and to name, never instead of the gates."
+the routine; use it to understand and to name, never instead of the gates. A comment you base on it ends with
+(after gp4-decomp's note, deoka31)."
 
 ### Step 5: car record field names (laptop)
 
@@ -140,7 +171,8 @@ Compare `src/include/gp4_car.h` (theirs) with `include/gp4/types/CarDynamicData.
 - Where the two disagree on width or meaning, list the offset for the lead.
 
 Output: `include/gp4/types/proposed/CarDynamicData.h` and a conflicts list, by pull request, as for any L10
-header.
+header. Each field name taken from theirs is marked `GP4D`, and the top comment credits deoka31 (see "Credit to
+the author").
 
 ### Step 6: the three exclusions (lead)
 

@@ -582,6 +582,7 @@ confirmed the build, and its addresses were used as leads. Its `CarDynamicData` 
 with the car records described above.
 
 Function and global names, behaviour notes and the car record header of
-[gp4-decomp](https://github.com/deoka31/gp4-decomp) (the GP4-decomp contributors, MIT) are imported as provisional
-names and worker context (`docs/tasks/GP4DECOMP-IMPORT.md`; licence text in `docs/naming/GP4DECOMP-NOTICE.md`).
+[gp4-decomp](https://github.com/deoka31/gp4-decomp) by deoka31 and the GP4-decomp contributors (MIT) are imported
+as provisional names and worker context. Every imported name carries that credit in its evidence, and every
+source that uses one says so in a comment (`docs/tasks/GP4DECOMP-IMPORT.md`; licence text in `docs/naming/GP4DECOMP-NOTICE.md`).
 None of its assembly is copied.

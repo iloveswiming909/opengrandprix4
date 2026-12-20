@@ -36,7 +36,7 @@ GENERIC_RE = re.compile(r"^(FUN|DAT|LAB|sub|SUB|thunk_FUN|PTR|Unknown)_?[0-9A-Fa
 COLS = ["addr", "name", "kind", "evidence", "agent", "state", "current", "approve", "note"]
 HEAD_RE = re.compile(r"^; FUNCTION: GP4 (0x[0-9a-fA-F]{8})\s*$")
 TITLE_RE = re.compile(r"^;\s+([A-Za-z_][A-Za-z0-9_@]*)\s*(?:\[(\d+)\s*%\])?\s*$")
-SOURCE = "gp4-decomp (deoka31, MIT)"
+SOURCE = "gp4-decomp by deoka31 and the GP4-decomp contributors (MIT, github.com/deoka31/gp4-decomp)"
 MIN_CONF = 60
 
 
