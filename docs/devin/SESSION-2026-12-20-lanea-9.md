@@ -45,10 +45,20 @@ ground truth on first contact.
    possible in principle - load the spec's registers into the globals, run the body, read back -
    the same shape as pcrecomp's own `difftest.py`, which validates lifts against Unicorn exactly
    the way our gate does.
-3. **MSVC compatibility is partially prepared.** `recomp_types.h` (1,628 lines) uses GCC statement
+3. **MSVC compatibility is confirmed.** `recomp_types.h` (1,628 lines) uses GCC statement
    expressions in the fast path but carries portable fallbacks (`#undef POP32_VAL` ->
-   `_pop32(&sp)`); how much of the runtime is MSVC-clean needs a compile test, which is exactly
-   milestone 2.
+   `_pop32(&sp)`). Compile test (`build/lift-eval/compile_test.py`, the project's own MSVC x86
+   toolchain and close-to-gate flags `/O2 /arch:IA32 /fp:precise`): the complete unmodified lift
+   of 0x0040139d, including `RECOMP_ENTER`/`RECOMP_CALL`/`RECOMP_FLAGS_*`, compiles with rc 0 and
+   no errors - only two unreferenced-label warnings from the lifter's label-per-block style.
+4. **The flag transfer across calls is the right model for the asm regions.** `RECOMP_CALL` pushes
+   a dummy return address, hands the caller's flags and registers to the callee through globals
+   (`RECOMP_FLAGS_OUT`/`REGS_OUT`) and takes them back after - call-boundary flag and register
+   liveness, the same property `gp4re/liveness.py` proves for R1/R3 callers. The integration cost
+   is concentrated here: harness callees must run as original machine code at their original
+   addresses (the oracle maps the image), so the shim generator must rewrite each
+   `RECOMP_CALL(sub_XXXX)` into the register/flag protocol of a real-mode absolute call - doable,
+   but it is a semantic adapter, not a sed.
 
 ## Pilot plan for the 20-function pass (next milestone)
 
@@ -79,5 +89,6 @@ dispatch ABI and x87 model are architecturally excluded by I3/I4 even where they
 
 ## Next
 
-- Milestone 2: MSVC compile test of recomp_types.h + one lifted body; then the harness shim and the
-  20-function emu-gate pass.
+- Milestone 2 remaining: the harness shim generator (RECOMP_CALL -> oracle absolute calls, register
+  load/extract entry) and the 20-function emu-gate pass. MSVC compile compatibility is already
+  confirmed, so the risk left is semantic adaptation, not toolchain.
