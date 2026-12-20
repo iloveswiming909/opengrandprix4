@@ -419,11 +419,12 @@ def _generate_case(spec, g, gp4: Binary, globals_info):
     """One generated case, mirroring gp4re.emu.differential's input construction, returned as a
     plain dict so the synthetic generator can snapshot the entry state."""
     import struct as _s
-    from .emu import _push
+    from .emu import _apply_correlations, _push
     from .spec import Arg, ArgType, FLAG_BITS
     from . import input_layouts
 
     regs, st_in, stack_vals, flags = {}, [], [], 0x202
+    input_roots = {}
     if spec.conv == "regs":
         for a in spec.args:
             if a.t.kind == "rel":
@@ -432,18 +433,23 @@ def _generate_case(spec, g, gp4: Binary, globals_info):
                 kind, v = g.value(a)
             if a.reg.startswith("st"):
                 continue
-            elif a.reg.startswith("arg"):
+            input_roots[a.reg] = (v & 0xFFFFFFFF) if kind == "int" else _s.unpack("<I", _s.pack("<f", v))[0]
+            if a.reg.startswith("arg"):
                 stack_vals.append((kind, v))
             elif a.reg in FLAG_BITS:
                 flags = (flags & ~(1 << FLAG_BITS[a.reg])) | ((v & 1) << FLAG_BITS[a.reg])
             else:
-                regs[a.reg] = v & 0xFFFFFFFF if kind == "int" else _s.unpack("<I", _s.pack("<f", v))[0]
+                regs[a.reg] = input_roots[a.reg]
         for a in spec.st_inputs:
             _, v = g.value(a)
             st_in.append(float(v))
         stack = _push(stack_vals)
     else:
-        vals = [g.value(a) for a in spec.args]
+        vals = []
+        for k, a in enumerate(spec.args):
+            kind, v = g.value(a)
+            vals.append((kind, v))
+            input_roots[f"arg{k}"] = (v & 0xFFFFFFFF) if kind == "int" else _s.unpack("<I", _s.pack("<f", v))[0]
         stack_vals = list(vals)
         if spec.conv == "thiscall":
             regs["ecx"] = stack_vals.pop(0)[1]
@@ -451,6 +457,7 @@ def _generate_case(spec, g, gp4: Binary, globals_info):
             for r in ("ecx", "edx"):
                 if stack_vals and stack_vals[0][0] == "int":
                     regs[r] = stack_vals.pop(0)[1]
+        input_roots.update(regs)
         stack = _push(stack_vals)
 
     # globals: fuzz + layout + gfields, exactly as differential appends them
@@ -483,6 +490,7 @@ def _generate_case(spec, g, gp4: Binary, globals_info):
                 else:
                     data = (v & 0xFFFFFFFF).to_bytes(4, "little")[:_width(t)]
                 g.buffers.append((a, data))
+    _apply_correlations(g, spec, input_roots)
     return {"regs": regs, "flags": flags, "st_in": st_in, "stack": stack, "buffers": list(g.buffers)}
 
 

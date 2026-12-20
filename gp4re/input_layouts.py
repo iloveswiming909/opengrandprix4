@@ -18,6 +18,7 @@ def global_buffers(generator, name, binary, regs=None):
         raise ValueError(f"global layout {name} needs a nonempty globals array")
     out = []
     emitted = {}
+    emitted_fields = {}
     for field in fields:
         kind = field["type"]
         if kind == "ptr":
@@ -68,16 +69,23 @@ def global_buffers(generator, name, binary, regs=None):
             if any(v < 0 or v >= 1 << (8 * width) for v in choices):
                 raise ValueError("values entry does not fit the field")
         if into is not None:
-            if kind != "u32" or count != 1 or pattern is not None or alias is not None or "lo" in field or "hi" in field:
-                raise ValueError("points_into needs a single plain u32 field")
+            if kind != "u32" or pattern is not None or alias is not None or "lo" in field or "hi" in field:
+                raise ValueError("points_into needs a plain u32 field")
             base, rec, lo, hi = (_number(into[k]) for k in ("base", "stride", "lo", "hi"))
             if rec < 1 or lo < 0 or hi < lo or hi - lo > 0xFFFF or base + hi * rec > 0xFFFFFFFF:
                 raise ValueError("points_into range is invalid")
+        alias_base = _number(alias) if alias is not None else None
+        alias_source = emitted_fields.get(alias_base) if alias is not None else None
+        if alias is not None and alias_source is None and alias_base in emitted:
+            alias_source = (len(emitted[alias_base]), 1, len(emitted[alias_base]))
         if alias is not None:
-            if count != 1 or pattern is not None or _number(alias) not in emitted:
-                raise ValueError("alias needs a single field and an earlier layout field")
-            if len(emitted[_number(alias)]) != width:
+            if pattern is not None or alias_source is None:
+                raise ValueError("alias needs an earlier layout field")
+            source_width, source_count, source_stride = alias_source
+            if source_width != width:
                 raise ValueError("alias width differs from the field it copies")
+            if count != 1 and source_count not in (1, count):
+                raise ValueError("repeated alias needs a single source or the same repeat count")
         prefix = field.get("prefix")      # [lengths]: entries below a drawn n are nonzero, the rest zero
         prefix_n = None
         if prefix is not None:
@@ -114,7 +122,9 @@ def global_buffers(generator, name, binary, regs=None):
             elif alias_reg is not None and alias_reg in (regs or {}) and generator.rng.randrange(2):
                 data = ((regs[alias_reg] + alias_offset) & 0xFFFFFFFF).to_bytes(4, "little")   # that register (+ offset)
             elif alias is not None and (alias_always or generator.rng.randrange(2)):
-                data = emitted[_number(alias)]    # equal to the other global in about half the cases (or always)
+                source_width, source_count, source_stride = alias_source
+                source_addr = alias_base if source_count == 1 else alias_base + index * source_stride
+                data = emitted[source_addr]    # equal to the other global in about half the cases (or always)
             elif prefix_n is not None:   # a filled-up table: the first n entries in use (nonzero), then free
                 if index >= prefix_n:
                     data = bytes(width)
@@ -151,4 +161,5 @@ def global_buffers(generator, name, binary, regs=None):
                 data = value.to_bytes(width, "little")
             emitted[address] = data
             out.append((address, data))
+        emitted_fields[_number(field["addr"])] = (width, count, stride)
     return out
