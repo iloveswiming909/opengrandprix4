@@ -137,7 +137,7 @@ class GlobalInputLayoutTests(unittest.TestCase):
 
     def test_ptr_bias_and_nullable(self):
         allocated = []
-        def alloc(data):
+        def alloc(data, heap=False):
             allocated.append(len(data))
             return 0x500000 + 0x10000 * len(allocated)
         seen = set()

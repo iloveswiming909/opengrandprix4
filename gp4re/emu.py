@@ -753,7 +753,57 @@ class CaseGen:
         num = lambda v: int(v, 0) if isinstance(v, str) else int(v)
         for f in spec["fields"]:
             ty = f["type"]
-            n = {"i8": 1, "u8": 1, "i16": 2, "u16": 2, "i32": 4, "u32": 4, "f32": 4, "f64": 8, "ptr": 4, "self": 4}[ty]
+            n = {"i8": 1, "u8": 1, "i16": 2, "u16": 2, "i32": 4, "u32": 4, "f32": 4, "f64": 8, "ptr": 4, "self": 4,
+                 "vec": 4}[ty]
+            if ty == "vec":
+                # a correlated dynamic-array state (the scan/grow vector idiom): the records pointer
+                # at off is null only when the capacity is zero, otherwise a heap-owned block of
+                # capacity*record bytes, so HeapReAlloc of it is valid; count leading records are
+                # used. With free_off the used records' marker dword is nonzero and the free ones'
+                # zero, so a scan for a free slot ends exactly at count: count == capacity reaches
+                # the grow path, count < capacity the reuse path.
+                rec = num(f.get("record", 0))
+                cap_off = num(f.get("capacity_off", -1))
+                if rec < 1 or cap_off < 0:
+                    raise ValueError(f"layout {name}: vec needs record and capacity_off")
+                if num(f.get("count", 1)) != 1:
+                    raise ValueError(f"layout {name}: vec cannot repeat")
+                cnt_off = num(f["count_off"]) if "count_off" in f else None
+                idx_off = num(f["index_off"]) if "index_off" in f else None
+                free_at = num(f.get("free_off", -1))
+                if free_at >= 0 and free_at + 4 > rec:
+                    raise ValueError(f"layout {name}: vec free_off outside the record")
+                off = num(f["off"])
+                writes = [off, cap_off] + [w for w in (cnt_off, idx_off) if w is not None]
+                for w in writes:
+                    if w < 0 or w + 4 > len(buf):
+                        raise ValueError(f"layout {name}: vec field at {w:#x} outside the {len(buf):#x}-byte buffer")
+                if refs is not None:   # the vec dwords overwrite any earlier self fields they overlap
+                    refs[:] = [r for r in refs
+                               if not any(w <= r[0] < w + 4 or r[0] <= w < r[0] + 4 for w in writes)]
+                r = self.rng
+                capacity = r.choice((0, 0, 1, 1, 1, 2, 2, 3, 4, 5, 6, 8, 0x10))
+                count = capacity if capacity == 0 or r.randrange(3) == 0 else r.randint(0, capacity)
+                block = bytearray(self.fill(max(capacity * rec, 4), f.get("fill", "bytes")))
+                if free_at >= 0:
+                    for k in range(count):           # used records: a nonzero free-scan marker
+                        o = k * rec + free_at
+                        if not any(block[o:o + 4]):
+                            struct.pack_into("<I", block, o, r.randint(1, 0x7FFFFFFF) | 0x80000000)
+                    for k in range(count, capacity):  # free records: a zero marker
+                        block[k * rec + free_at: k * rec + free_at + 4] = bytes(4)
+                if capacity == 0 and r.randrange(4) < 3:
+                    value = 0                          # an empty vector usually has no buffer yet
+                else:
+                    value = self.alloc(bytes(block), heap=True)
+                struct.pack_into("<I", buf, off, value)
+                struct.pack_into("<I", buf, cap_off, capacity)
+                if cnt_off is not None:
+                    struct.pack_into("<I", buf, cnt_off, count)
+                if idx_off is not None:                # cached/pending slot: none, or an in-range one
+                    idx = 0xFFFFFFFF if not capacity or r.randrange(2) else r.randrange(capacity)
+                    struct.pack_into("<I", buf, idx_off, idx)
+                continue
             if ty == "self":   # dword = this buffer's own address + bias (patched by alloc): a cyclic node
                 if refs is None:
                     raise ValueError(f"layout {name}: self fields need an allocated buffer (not a fixed global)")
