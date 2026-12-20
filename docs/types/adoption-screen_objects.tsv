@@ -1,7 +1,10 @@
 file	function	class	kind	offsets	fields	mismatches	declares_struct
-src/gp4/c/0047/0047dd60.cpp	0x0047dd60	Class_005f0850	member	0xb1:uint8_t:w; 0xb4:uint32_t:w	field_0b1 (1 B, confirmed); field_0b4 (4 B, confirmed)		yes
+src/gp4/c/0047/0047dcd0.cpp	0x0047dcd0	Class_005f0850	member	0x0:const void*:w; 0x4:CountedString:r; 0xa0:CountedString:r	vtable (4 B, provisional); field_004 (16 B, provisional); field_0a0 (16 B, provisional)		no
+src/gp4/c/0047/0047dd60.cpp	0x0047dd60	Class_005f0850	member	0xb1:uint8_t:w; 0xb4:uint32_t:w	field_0b1 (1 B, confirmed); field_0b4 (4 B, confirmed)		no
 src/gp4/c/0047/0047dd80.cpp	0x0047dd80	Class_005f0850	member	0xb0:uint8_t:w	field_0b0 (1 B, confirmed)		yes
 src/gp4/c/0047/0047dd90.cpp	0x0047dd90	Class_005f0850	member	0xb8:float:rw	field_0b8 (4 B, confirmed)		yes
 src/gp4/c/0047/0047ddb0.cpp	0x0047ddb0	Class_005f0850	member	0xb8:float:rw	field_0b8 (4 B, confirmed)		yes
 src/gp4/c/0047/0047ddd0.cpp	0x0047ddd0	Class_005f0850	member	0xbc:float:rw	field_0bc (4 B, confirmed)		yes
 src/gp4/c/0047/0047ddf0.cpp	0x0047ddf0	Class_005f0850	member	0xbc:float:rw	field_0bc (4 B, confirmed)		yes
+src/gp4/c/0047/0047de20.cpp	0x0047de20	GP4ScreenTextObject	member	0x0:const void*:w; 0xc0:void*:w	vtable (4 B, provisional); field_0c0 (4 B, provisional)		yes
+src/gp4/c/0047/0047e680.cpp	0x0047e680	GP4ScreenPosObject	member	0x0:const void*:w; 0xc0:void*:w; 0xc4:uint32_t:w	vtable (4 B, provisional); field_0c0 (4 B, provisional); field_0c4 (4 B, provisional)		yes

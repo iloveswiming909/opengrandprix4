@@ -1,0 +1,15 @@
+{
+  "_evidence": "Object record model inherited from 0x00494690's accepted inline spec: in the non-bVar2 path 0x49497f..0x49498b reads the x/y/z floats at +0x364/+0x368/+0x36c of the camera-car object selected through 0x00a4df50 -> 0x00a5110c -> 0x00a51fd8, copies them beside the spray point and measures the offset. The original spec allocates 0x380 bytes for each object, enough for the position triple; the rest is random background because this function reads nothing else. Positions use the same +-100000 domain as that inline fill.",
+  "size": "0x380",
+  "fill": "bytes",
+  "fields": [
+    {
+      "off": "0x364",
+      "type": "f32",
+      "lo": -100000.0,
+      "hi": 100000.0,
+      "count": 3,
+      "stride": 4
+    }
+  ]
+}

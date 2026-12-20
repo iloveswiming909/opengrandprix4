@@ -86,7 +86,7 @@ struct CReflectedScene {
     uint8_t flag_054;            // 0x054 provisional: byte arg3 of 0x004af130 (todo); compared to 1
                                  //   by 0x004afbd0 (todo)
     uint8_t pad_055[0x3];
-    void* node_058;              // 0x058 confirmed: 0x004b00a0 (ar) | intrusive list
+    void* node_058;              // 0x058 confirmed: 0x004afbd0 (r), 0x004b00a0 (ar) | intrusive list
                                  //   node pointer: 0x004afbd0 calls the node's [vt+0x2c]; unlinked
                                  //   through 0x0044f350(owner+4, &node_058) in the destructor
     uint32_t field_05c;          // 0x05c provisional: copied from DAT_00ae6620 by 0x004af130 (todo);
@@ -103,7 +103,7 @@ struct CReflectedScene {
                                  //   (all todo); ends at buf_0b0
     uint8_t buf_0b0[0x40];       // 0x0b0 provisional: embedded record, its address used by
                                  //   0x004b01e0 / 0x004b04b0 (todo); ends at node_0f0
-    void* node_0f0;              // 0x0f0 confirmed: 0x004b00a0 (ar) | second intrusive
+    void* node_0f0;              // 0x0f0 confirmed: 0x004af720 (r), 0x004b00a0 (ar) | second intrusive
                                  //   list node; non-null gates 0x004af720 / 0x004b09f0; unlinked
                                  //   through 0x0044f350(owner+4, &node_0f0) in the destructor
     uint32_t count_0f4;          // 0x0f4 provisional: set by 0x004af130 (todo); rw by 0x004af720 /

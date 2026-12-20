@@ -12,8 +12,9 @@ This script is that session's loop, as code:
   line, `--model swe` (free) or `swe-2-1-max` (free, the ladder's second pass). It claims, tries and defers by
   the frozen protocol in `.claude/agents/gp4-worker.md`, fenced by `.devin/hooks.v1.json`, and ends with one
   JSON summary line, which this script parses.
-- Claim order: the bands in BANDS, first those whose callees are all done, active goal first. A band whose
-  worker found nothing to claim rests for 30 minutes.
+- Claim order: the bands in BANDS, first those whose callees are all done, active goal first. Before a band
+  launch, a read-only `work claim --peek` probes it; a confident empty band rests for 30 minutes without
+  spending a worker. If the probe itself fails, the old worker probe remains the fallback.
 - Ladder: a function a first-pass worker deferred gets one `swe-2-1-max` pass (`--addr`, CAP 10). After that
   it is the lead's (Claude Opus retry, a layout, a model or a ruling). No paid model is used here.
 - A worker that exits without a summary, or runs past --worker-timeout, has its claims released
@@ -34,6 +35,7 @@ import ctypes
 import json
 import os
 import re
+import shlex
 import shutil
 import signal
 import sqlite3
@@ -135,6 +137,12 @@ def build_prompt(root: Path, wid: str, job: Job) -> str:
     return (body + "\n\nYou are running headless (devin -p): nobody reads anything but your final JSON line, so "
             "do the whole run and end with it.\n\n"
             f"Follow your gp4-worker protocol. ID={wid} FILTERS={filters} N={job.n} COUNT={job.count} CAP={job.cap}")
+
+
+def peek_command(py: str, filters: str, count: int) -> list[str]:
+    """The read-only claim probe for one band. ``shlex`` keeps ``--goal ''`` as an empty value."""
+    return [py, "-m", "gp4re", "work", "claim", *shlex.split(filters),
+            "--count", str(max(1, count)), "--peek"]
 
 
 def adjust(target: int, free_gb: float, timeouts: int, lo: int, hi: int) -> int:
@@ -241,6 +249,25 @@ class Driver:
         return None
 
     # --- jobs
+    def peek_count(self, job: Job) -> int | None:
+        """How many functions a band would claim, or None when the probe itself cannot answer.
+
+        A probe error must not stop lane B: the old behaviour (spend one worker and rest the band when
+        it claims nothing) is the safe fallback. A confident zero is the only answer that skips a launch.
+        """
+        cmd = peek_command(self.py, job.filters, job.count)
+        try:
+            r = subprocess.run(cmd, cwd=self.root, env=dict(os.environ, GP4RE_AGENT="laneb-driver"),
+                               capture_output=True, text=True, timeout=60)
+            lines = [x for x in r.stdout.splitlines() if x.strip()]
+            d = json.loads(lines[-1]) if lines else {}
+            if r.returncode == 0 and "would_claim" in d:
+                return int(d["would_claim"])
+            raise ValueError((r.stderr or r.stdout or f"rc={r.returncode}").strip()[:200])
+        except (OSError, ValueError, subprocess.TimeoutExpired) as e:
+            print(f"peek probe failed for {job.band} ({e}); launching without it", flush=True)
+            return None
+
     def pick(self) -> Job | None:
         """Ladder and recovery passes first (at most a third of the slots), then the first band not resting."""
         ladder_running = sum(1 for w in self.running if w.job.kind in ("max", "recover"))
@@ -248,8 +275,15 @@ class Driver:
             return self.queue.pop(0)
         now = time.time()
         for b in self.bands:
-            if self.rest_until.get(b.name, 0) <= now:
-                return Job("band", b.filters, b.n, b.count, b.cap, self.a.model, b.name)
+            if self.rest_until.get(b.name, 0) > now:
+                continue
+            job = Job("band", b.filters, b.n, b.count, b.cap, self.a.model, b.name)
+            n = self.peek_count(job)
+            if n == 0:
+                self.rest_until[b.name] = now + REST_S
+                print(f"{time.strftime('%H:%M:%S')} peek {b.name}: empty; resting 30 min", flush=True)
+                continue
+            return job
         return self.queue.pop(0) if self.queue else None
 
     def launch(self, job: Job) -> Worker:

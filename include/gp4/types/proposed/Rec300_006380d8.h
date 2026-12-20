@@ -10,9 +10,9 @@
 //                functions use it on its own); 0x006383d8 / 0x006386d8 / 0x006389d8 (elements 1-3)
 //                are referred to directly; accepted loops run k = 0..3 (0x0041f805, 0x004190d7, 0x004200a7)
 // Ties (evidence rule of 2026-12-09):
-//   global  the base is GP4_ARRAY / a constant at 0x006380d8 (+ k*0x300), constant offsets (25 files)
-//   traced  a register base whose callers load `mov ebx, 0x6380d8` (docs/types/traced-rec300.tsv, 10 bases,
-//           10 files)
+//   global  the base is GP4_ARRAY / a constant at 0x006380d8 (+ k*0x300), constant offsets (37 files)
+//   traced  a register base whose callers load `mov ebx, 0x6380d8` (docs/types/traced-rec300.tsv, 11 bases,
+//           11 files)
 //   alias   a per-file struct pointer that the function binds only to the array (5 files;
 //           proved from the source by AliasProver in tools/laptop_rec300.py: every assignment is the
 //           array base plus a constant or bounded loop index, steps are whole elements, nothing else
@@ -34,7 +34,7 @@
 #pragma pack(push, 1)
 // SIZE 0x300
 struct Rec300_006380d8 {
-    uint32_t unk_000;         // 0x000 confirmed: 0x004168df (w, global), 0x004169c3 (r, traced) | also read as int32_t (1 use)
+    uint32_t unk_000;         // 0x000 confirmed: 0x004168df (w, global), 0x004169c3 (r, traced), 0x00417fc5 (a, global) +2 | also read as uint8_t (3 uses), int32_t (1 use)
     int32_t unk_004;          // 0x004 confirmed: 0x0041c145 (r, alias)
     uint8_t pad_008[0xc];
     int32_t unk_014;          // 0x014 declared: 0x0041fbef (decl Unknown014), 0x0041fdd5 (decl Unknown014)
@@ -45,7 +45,7 @@ struct Rec300_006380d8 {
     uint32_t unk_028;         // 0x028 confirmed: 0x004169c3 (w, traced), 0x00416dec (r, global), 0x004190d7 (r, alias) | also read as int32_t (1 use)
     uint8_t pad_02c[0x1];
     uint8_t unk_02d;          // 0x02d confirmed: 0x004190d7 (r, alias)
-    uint8_t unk_02e;          // 0x02e confirmed: 0x0041724d (rrw, traced), 0x004178e0 (r, alias), 0x00417fc5 (r, global) +2
+    uint8_t unk_02e;          // 0x02e confirmed: 0x0041724d (rrw, traced), 0x004178e0 (r, alias), 0x00417fc5 (r, global) +3
     uint8_t pad_02f[0x1];
     uint32_t unk_030;         // 0x030 confirmed: 0x004169c3 (w, traced)
     int32_t unk_034;          // 0x034 confirmed: 0x0041724d (w, traced), 0x00419d1c (r, global), 0x0041b479 (r, global) | also read as uint32_t (2 uses)
@@ -74,7 +74,7 @@ struct Rec300_006380d8 {
     uint8_t pad_0a0[0x10];
     int32_t unk_0b0;          // 0x0b0 confirmed: 0x0041f805 (r, alias)
     uint32_t unk_0b4;         // 0x0b4 confirmed: 0x004200a7 (rw, alias)
-    uint32_t unk_0b8;         // 0x0b8 confirmed: 0x004120e4 (w, global)
+    uint32_t unk_0b8;         // 0x0b8 confirmed: 0x004120e4 (w, global), 0x004171b6 (r, global) | also read as uint8_t (2 uses)
     int32_t unk_0bc;          // 0x0bc confirmed: 0x0041f805 (w, alias)
     uint8_t pad_0c0[0x4];
     int32_t unk_0c4;          // 0x0c4 confirmed: 0x0041f28d (w, global), 0x0041f805 (r, alias)

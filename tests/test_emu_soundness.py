@@ -162,6 +162,55 @@ class OracleSoundnessTests(unittest.TestCase):
         self.assertEqual(got, min(0x10, size))
         self.assertEqual(pos, size - 4 if size >= 4 else INVALID_HANDLE)
 
+    def test_read_file_valid_handle_has_a_seeded_failure_mode(self):
+        from gp4re.stubs import ERROR_IO_DEVICE, ImportStubs, _File
+
+        class FakeUc:
+            def __init__(self):
+                self.mem = {}
+            def mem_read(self, a, n):
+                return bytes(self.mem.get(a + i, 0) for i in range(n))
+            def mem_write(self, a, data):
+                for i, b in enumerate(data):
+                    self.mem[a + i] = b
+
+        outcomes = []
+        for seed in range(32):
+            uc = FakeUc()
+            s = ImportStubs(uc, lambda a, n: None, (0x7000, 0x9000))
+            s.reset(seed)
+            s.files[0x1000] = _File(b"abcdef")
+            uc.mem_write(0x1f00, b"\xff\xff\xff\xff")
+            uc.mem_write(0x2000, b"XXXX")
+            ok, _ = s.read_file(0x1000, 0x2000, 4, 0x1f00, 0)
+            outcomes.append((ok, struct.unpack("<I", bytes(uc.mem_read(0x1f00, 4)))[0],
+                             bytes(uc.mem_read(0x2000, 4)), s.files[0x1000].pos, s.last_error))
+        self.assertTrue(any(x[0] == 1 for x in outcomes))
+        self.assertTrue(any(x[0] == 0 for x in outcomes))
+        fail = next(x for x in outcomes if x[0] == 0)
+        self.assertEqual(fail[1:], (0, b"XXXX", 0, ERROR_IO_DEVICE))
+        ok = next(x for x in outcomes if x[0] == 1)
+        self.assertEqual(ok[1:], (4, b"abcd", 4, 0))
+
+    def test_read_file_failure_draws_do_not_change_other_stub_streams(self):
+        from gp4re.stubs import ImportStubs, _File
+
+        class FakeUc:
+            def mem_read(self, a, n):
+                return bytes(n)
+            def mem_write(self, a, data):
+                pass
+
+        def clock_after_read(with_read):
+            s = ImportStubs(FakeUc(), lambda a, n: None, (0x7000, 0x9000))
+            s.reset(9)
+            if with_read:
+                s.files[0x1000] = _File(b"abcdef")
+                s.read_file(0x1000, 0x2000, 4, 0, 0)
+            return s.tick()[0]
+
+        self.assertEqual(clock_after_read(False), clock_after_read(True))
+
     def test_preopened_handles_are_seeded_files_and_others_are_invalid(self):
         from gp4re.stubs import ImportStubs, INVALID_HANDLE
 
@@ -197,6 +246,50 @@ class OracleSoundnessTests(unittest.TestCase):
             s.files[0x1000] = __import__("gp4re.stubs", fromlist=["_File"])._File(b"")
             logs.append(s.write_file(0x1000, 0, 4, 0x40, 0)[1])
         self.assertNotEqual(logs[0], logs[1])
+
+    MOVE_IAT = {0x510000: "kernel32.dll!MoveFileA"}
+
+    @staticmethod
+    def move_file_code(dst_char: int) -> bytes:
+        # build "a\0" and "<dst>\0" on the stack, then MoveFileA("a", dst) through the IAT;
+        # stdcall: the stub pops its two arguments, the two string dwords are the caller's
+        return (bytes([0x68, dst_char, 0, 0, 0, 0x68, 0x61, 0, 0, 0])
+                + bytes.fromhex("8bc4 8d4c2404 51 50 ff1500005100 83c408 c3"))
+
+    def test_move_file_paths_are_compared(self):
+        same = self.run_with_imports(self.move_file_code(0x62), self.move_file_code(0x62),
+                                     "cdecl() -> void", self.MOVE_IAT)
+        self.assertNotEqual(same["status"], "fail", same)
+        diff = self.run_with_imports(self.move_file_code(0x62), self.move_file_code(0x63),
+                                     "cdecl() -> void", self.MOVE_IAT)
+        self.assertEqual(diff["status"], "fail", diff)
+        self.assertIn("MoveFileA", diff["mismatch"])
+
+    def test_move_file_is_seeded_and_deterministic(self):
+        from gp4re.stubs import ImportStubs
+
+        class FakeUc:
+            def __init__(self):
+                self.mem = bytearray(0x100)
+            def mem_read(self, a, n):
+                return self.mem[a:a + n]
+            def mem_write(self, a, d):
+                self.mem[a:a + len(d)] = d
+
+        def session(seed):
+            uc = FakeUc()
+            uc.mem_write(0x20, b"f1system.txt\0")
+            uc.mem_write(0x40, b"f1system.bak\0")
+            s = ImportStubs(uc, lambda a, n: None, (0x80, 0x100))
+            s.reset(seed)
+            return s.move_file(0x20, 0x40)
+
+        outcomes = [session(seed) for seed in range(24)]
+        self.assertEqual(outcomes, [session(seed) for seed in range(24)])     # deterministic per seed
+        oks, logged = zip(*outcomes)
+        self.assertIn(1, oks)
+        self.assertIn(0, oks)
+        self.assertEqual(set(logged), {("f1system.txt", "f1system.bak")})     # both paths in every log
 
     def test_machine_call_wall_timeout_bounds_a_hanging_run(self):
         # jmp $ (the wild-pointer corruption class: without a wall timeout one case can sit in

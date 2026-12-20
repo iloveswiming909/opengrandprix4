@@ -451,17 +451,24 @@ def write_header() -> int:
         uses[x["o"]].append(x)
     fields = {}
     for o, xs in uses.items():
-        ws = {x["w"] for x in xs}
-        assert len(ws) == 1, f"0x{o:x}: widths {ws}"
+        ws = {x["w"] for x in xs if x["w"] and "a" not in x["rw"]}
+        if not ws:
+            continue  # whole-record copies and address uses carry no field width (owner answer 10.1)
+        assert len(ws) <= 2, f"0x{o:x}: widths {ws}"
+        w = max(ws)  # narrower accesses inside the field are conflicts, noted by "also read as"
+        xs = [x for x in xs if x["w"] is not None]
         types = collections.Counter(x["ctype"].replace("const ", "") for x in xs)
+        ctype = collections.Counter(
+            x["ctype"].replace("const ", "") for x in xs if x["w"] == w and "a" not in x["rw"]
+        ).most_common(1)[0][0]
         by = collections.OrderedDict()
         for x in sorted(xs, key=lambda x: x["addr"]):
             by.setdefault(x["addr"], [set(), x["tie"]])[0].add(x["rw"])
         items = [f"{a} ({''.join(sorted(v[0]))}, {v[1]})" for a, v in by.items()]
         more = f" +{len(items) - 3}" if len(items) > 3 else ""
-        other = [f"{t} ({n} use{'s' if n > 1 else ''})" for t, n in types.most_common()[1:]]
+        other = [f"{t} ({n} use{'s' if n > 1 else ''})" for t, n in types.most_common() if t != ctype]
         note = f"also read as {', '.join(other)}" if other else ""
-        fields[o] = dict(w=ws.pop(), ctype=types.most_common(1)[0][0], status="confirmed",
+        fields[o] = dict(w=w, ctype=ctype, status="confirmed",
                          ev=", ".join(items[:3]) + more, note=note)
     decl = collections.defaultdict(set)
     for d in e["decl"]:

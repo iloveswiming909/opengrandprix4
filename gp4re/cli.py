@@ -121,12 +121,17 @@ def cmd_doctor(a):
 
 # ------------------------------------------------------------------ work
 def cmd_claim(a):
-    con = dbm.connect()
+    con = dbm.connect(readonly=getattr(a, "peek", False))
     agent = work.agent_id(a)
-    got = work.claim(con, agent, a.count, a.min_size, a.max_size, a.track, a.region, a.goal,
-                     parse_addr(a.addr) if a.addr else None, a.tag,
-                     parse_addr(a.cluster) if getattr(a, "cluster", None) else None,
-                     callees_done=getattr(a, "callees_done", False), capture_first=getattr(a, "capture_first", False))
+    args = (a.count, a.min_size, a.max_size, a.track, a.region, a.goal,
+            parse_addr(a.addr) if a.addr else None, a.tag,
+            parse_addr(a.cluster) if getattr(a, "cluster", None) else None)
+    kw = {"callees_done": getattr(a, "callees_done", False), "capture_first": getattr(a, "capture_first", False)}
+    if getattr(a, "peek", False):
+        got = work.peek(con, *args, **kw)
+        print(json.dumps({"agent": agent, "empty": not got, "would_claim": len(got)}))
+        return
+    got = work.claim(con, agent, *args, **kw)
     if not got:
         print(json.dumps({"agent": agent, "empty": True}))
         return
@@ -506,6 +511,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--capture-first", action="store_true",
                    help="big lane: functions with captured states first, then those capture sites reach")
     s.add_argument("--context", action="store_true", help="print each claimed function's context packet")
+    s.add_argument("--peek", action="store_true",
+                   help="print how many functions the filters would claim, without claiming them")
     s.set_defaults(fn=cmd_claim)
     s = w.add_parser("show"); s.add_argument("addr"); s.add_argument("--asm", action="store_true"); s.set_defaults(fn=cmd_show)
     s = w.add_parser("try"); s.add_argument("addr"); s.add_argument("file")

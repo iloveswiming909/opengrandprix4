@@ -43,6 +43,7 @@ COM_VTABLES = 0x7FF08000        # TRAP + 0x8000: the synthetic vtables (dwords =
 STRIDE = 0x200                  # 128 methods per interface
 MAX_LOCK = 0x00100000           # largest lock buffer the model hands out
 MAX_IN = 0x00100000             # largest input structure hashed
+MAX_INFO = 0x1000               # largest GetInfo output struct the model fills
 
 S_OK, S_FALSE = 0, 1
 E_FAIL, E_OUTOFMEMORY = 0x80004005, 0x8007000E
@@ -130,6 +131,18 @@ def put_bytes(i, gen):
         if ok and a[i]:
             model.put(a[i], gen(model, this, a))
     return eff
+
+
+def get_info(model, this, a, ok):
+    """IDirect3DDevice8::GetInfo(id, struct, size): driver-private dump ids (GP4 uses 5 and 6).
+    The bytes are driver-specific, so the model fills the caller's struct with seeded bytes;
+    the id, struct address and size are already in the call log."""
+    if not a[1] or not a[2]:
+        return D3DERR_INVALIDCALL if ok else None
+    if a[2] > MAX_INFO:
+        raise Unsupported(f"GetInfo struct of {a[2]:#x} bytes exceeds the model's {MAX_INFO:#x}")
+    if ok:
+        model.put(a[1], model.rng.randbytes(a[2]))
 
 
 def both(*effs):
@@ -603,7 +616,7 @@ DEVICE8 = IUNKNOWN + [
     M("GetTextureStageState", 3, eff=put_u32(2, lambda m, t, a: m.rng.choice((0, 1, 2, 3, 4, m.rng.getrandbits(32))))),
     M("SetTextureStageState", 3),
     M("ValidateDevice", 1, eff=put_u32(0, seeded_u32(1, 1, 2)), fails=(D3DERR_NOTAVAILABLE, D3DERR_INVALIDCALL), rate=4),
-    M("GetInfo", 3, unsupported="GetInfo results are not modelled"),
+    M("GetInfo", 3, eff=get_info),
     M("SetPaletteEntries", 2, ins=((1, 1024),)),
     M("GetPaletteEntries", 2, eff=put_bytes(1, lambda m, t, a: m.rng.randbytes(1024))),
     M("SetCurrentTexturePalette", 1),

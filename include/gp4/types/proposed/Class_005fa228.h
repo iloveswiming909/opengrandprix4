@@ -42,12 +42,12 @@ struct Class_005fa228 : Class_005fa6b0 {
     uint8_t pad_28c[0xc4];
     Member_005cc800 member_350;         // 0x350 provisional: no accepted use or declaration | embedded member, constructor 0x005cc800 (accepted) called with ecx = this + 0x350
     uint8_t pad_370[0x10];
-    uint8_t field_380;                  // 0x380 confirmed: 0x005c7830 (w)
+    uint8_t field_380;                  // 0x380 confirmed: 0x005c4d50 (w), 0x005c7830 (w)
     uint8_t pad_381[0x17];
     uint32_t field_398;                 // 0x398 confirmed: 0x005c5430 (r)
     uint32_t field_39c;                 // 0x39c confirmed: 0x005c5430 (w)
-    int32_t field_3a0;                  // 0x3a0 confirmed: 0x005c53b0 (w), 0x005c5430 (r) | also used as uint32_t
-    int32_t field_3a4;                  // 0x3a4 confirmed: 0x005c53b0 (w), 0x005c5430 (w) | also used as uint32_t
+    int32_t field_3a0;                  // 0x3a0 confirmed: 0x005c4d50 (w), 0x005c53b0 (w), 0x005c5430 (r) | also used as uint32_t
+    int32_t field_3a4;                  // 0x3a4 confirmed: 0x005c4d50 (w), 0x005c53b0 (w), 0x005c5430 (w) | also used as uint32_t
     uint32_t field_3a8;                 // 0x3a8 confirmed: 0x005c5430 (r)
     uint8_t pad_3ac[0x34];
 };

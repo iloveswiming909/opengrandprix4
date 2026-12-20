@@ -24,6 +24,7 @@ from pathlib import Path
 from . import db as dbm
 from . import emu, msvc, shape
 from .analyze import Analyzer
+from .modeldeps import StubModels, import_reachability
 from .binary import Binary
 from .paths import REPO, build_dir, find_exe
 from .spec import SpecError, parse
@@ -169,6 +170,12 @@ _PER_ADDR_SPECS = ("coverage_exempt.json", "coverage_obligations.json", "flag_ex
                    "shape_exempt.json")
 _INCLUDE = re.compile(r'#\s*include\s*[<"](gp4/[^>"]+)[>"]')
 _WORD = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+_COM_FILL = re.compile(r"\bcom=([A-Za-z0-9_]+)")
+_MODEL_FILES = {"stubs.py", "com.py", "com_dx.py", "com_dp.py"}
+
+
+def _model_file(name: str) -> bool:
+    return name in _MODEL_FILES or bool(re.fullmatch(r"com.*\.py", name))
 
 
 def _waiver_rows(root: Path) -> dict:
@@ -185,7 +192,7 @@ def _gate_version(root: Path) -> str:
     h = hashlib.sha1()
     for p in sorted((root / "gp4re").glob("*.py")) + sorted((root / "config").glob("*.toml")) \
             + runtime_sources(root):
-        if p.name not in _NON_GATE:
+        if p.name not in _NON_GATE and not _model_file(p.name):
             h.update(p.relative_to(root).as_posix().encode() + b"\0" + p.read_bytes())
     for name in ("constants.json", "memory_exempt.json"):   # address ranges: shared by every function
         f = root / "specs" / name
@@ -194,15 +201,62 @@ def _gate_version(root: Path) -> str:
     return h.hexdigest()
 
 
+def _model_cache(root: Path, read) -> dict:
+    names = set(_MODEL_FILES)
+    names.update(p.name for p in (root / "gp4re").glob("com*.py"))
+    versions = {}
+    for name in sorted(names):
+        versions[name] = hashlib.sha1(read(root / "gp4re" / name)).hexdigest()
+    stubs_text = read(root / "gp4re" / "stubs.py").decode("utf-8", "replace")
+    return {"files": versions, "stubs": StubModels(stubs_text)}
+
+
+def _import_reach(con, cache: dict) -> dict[int, frozenset]:
+    if "import_reach" not in cache:
+        adjacency: dict[int, set[int]] = {}
+        for src, dst in con.execute("SELECT src, dst FROM edges"):
+            adjacency.setdefault(src, set()).add(dst)
+        direct: dict[int, set[str]] = {}
+        for src, imp in con.execute("SELECT addr, import FROM func_imports"):
+            direct.setdefault(src, set()).add(imp)
+        cache["import_reach"] = import_reachability(adjacency, direct)
+    return cache["import_reach"]
+
+
+def _all_com_modules(files: dict) -> set[str]:
+    return {n for n in files if n == "com.py" or n.startswith("com_")}
+
+
+def _com_modules_for_iface(iface: str, files: dict) -> set[str]:
+    if iface.startswith(("IDirect3D", "ID3DX")):
+        return {"com.py"}
+    if iface.startswith(("IDirectInput", "IDirectSound", "IKsPropertySet")):
+        return {"com.py", "com_dx.py"}
+    if iface.startswith("IDirectPlay"):
+        return {"com.py", "com_dp.py"}
+    return _all_com_modules(files)
+
+
+def _com_modules_for_import(imp: str) -> set[str]:
+    if imp == "d3d8.dll!Direct3DCreate8":
+        return {"com.py"}
+    if imp in ("dinput8.dll!DirectInput8Create", "dsound.dll!#11"):
+        return {"com.py", "com_dx.py"}
+    if imp == "ole32.dll!CoCreateInstance":
+        return {"com.py", "com_dp.py"}
+    return set()
+
+
 def dep_fingerprint(con, addr: int, src: Path, root: Path = REPO, _cache: dict | None = None) -> str:
     """What one accepted function's regress verdict depends on (phase 0, C7): its source; the
-    headers it includes, transitively; the gate version (gp4re gate modules, config, runtime, shared
-    spec ranges); the layouts its spec names, transitively; its own entries in the per-address spec
-    files; its analysis rows (extent, edges, imports, globals, jump tables, region, and the starts
-    inside its extent with their kind); the oracle's
-    x87 control word; the replay sessions of its accepted verdict. Callees are not inputs:
-    reconstructions call each other through original addresses. `regress --changed` re-verifies
-    only functions whose fingerprint differs from the one recorded at their last regress."""
+    headers it includes, transitively; the core gate version (gp4re gate modules, config, runtime,
+    shared spec ranges); the source slices of the import/COM models reachable through its import
+    graph or com= inputs; the layouts its spec names, transitively; its own entries in the
+    per-address spec files; its analysis rows (extent, edges, imports, globals, jump tables, region,
+    and the starts inside its extent with their kind); the oracle's x87 control word; the replay
+    sessions of its accepted verdict. Callees are not inputs: reconstructions call each other
+    through original addresses. `regress --changed` re-verifies only functions whose fingerprint
+    differs from the one recorded at their last regress."""
     c = _cache if _cache is not None else {}
     if "gate" not in c:
         c["gate"] = _gate_version(root)
@@ -220,6 +274,8 @@ def dep_fingerprint(con, addr: int, src: Path, root: Path = REPO, _cache: dict |
     data = src.read_bytes()
     h = hashlib.sha1(b"src\0" + data)
     h.update(b"gate\0" + c["gate"].encode())
+    if "models" not in c:
+        c["models"] = _model_cache(root, read)
     seen, todo = set(), _INCLUDE.findall(data.decode("utf-8", "replace"))
     while todo:                                       # headers, transitively
         inc = todo.pop()
@@ -230,13 +286,35 @@ def dep_fingerprint(con, addr: int, src: Path, root: Path = REPO, _cache: dict |
         h.update(inc.encode() + b"\0" + body)
         todo += _INCLUDE.findall(body.decode("utf-8", "replace"))
     lay, todo = set(), [data]
+    com_texts = [data.decode("utf-8", "replace")]
     while todo:                                       # layouts named by the spec, transitively
-        words = set(_WORD.findall(todo.pop().decode("utf-8", "replace")))
+        text = todo.pop().decode("utf-8", "replace")
+        words = set(_WORD.findall(text))
         for w in sorted(words & c["layouts"].keys() - lay):
             lay.add(w)
             body = read(c["layouts"][w])
             h.update(b"layout\0" + w.encode() + b"\0" + body)
+            com_texts.append(body.decode("utf-8", "replace"))
             todo.append(body)
+    reachable_imports = _import_reach(con, c).get(addr, frozenset())
+    models = c["models"]
+    stub_models = models["stubs"]
+    for imp in sorted(reachable_imports):
+        unit = stub_models.unit_for(imp)
+        if unit is not None:
+            h.update(b"model\0stub\0" + imp.encode() + b"\0" + unit.encode())
+    com_ifaces = set(_COM_FILL.findall("\n".join(com_texts)))
+    com_modules = set()
+    for iface in sorted(com_ifaces):
+        com_modules |= _com_modules_for_iface(iface, models["files"])
+    for imp in reachable_imports:
+        com_modules |= _com_modules_for_import(imp)
+    if com_modules:
+        h.update(b"model\0com-interfaces\0" + repr(sorted(com_ifaces)).encode())
+        for name in sorted(com_modules):
+            h.update(b"model\0com\0" + name.encode() + b"\0" + models["files"].get(name, "").encode())
+        if stub_models.com_support:
+            h.update(b"model\0com-stubs\0" + stub_models.com_support.encode())
     key = f"0x{addr:08x}"
     for name, d in c["specs"].items():
         if key in d:

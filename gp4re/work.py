@@ -68,10 +68,11 @@ def fence_problem(con, lo: int, hi: int | None = None) -> str | None:
 
 
 # ===================================================================== claim
-def claim(con, agent: str, count: int = 1, min_size: int | None = None, max_size: int | None = None,
-          track: str | None = None, region: str | None = None, goal: str | None = None,
-          addr: int | None = None, tag: str | None = None, cluster: int | None = None,
-          callees_done: bool = False, capture_first: bool = False) -> list[int]:
+def _claim_ranked(con, min_size: int | None = None, max_size: int | None = None,
+                  track: str | None = None, region: str | None = None, goal: str | None = None,
+                  addr: int | None = None, tag: str | None = None, cluster: int | None = None,
+                  callees_done: bool = False, capture_first: bool = False) -> tuple[list[dict], float]:
+    """The candidate order a claim would use, plus the timestamp its lease checks use."""
     now = time.time()
     goal = goal if goal is not None else dbm.meta_get(con, "active_goal")
     where = ["(l.state='todo' OR (l.state='claimed' AND l.lease_until < :now))", "f.kind='game'"]
@@ -110,6 +111,19 @@ def claim(con, agent: str, count: int = 1, min_size: int | None = None, max_size
     if capture_first:    # big lane (N1): captured functions, then what capture sites reach
         rank = capture_reach_rank(con)
         ranked = sorted(ranked, key=lambda r: rank.get(r["addr"], 2))   # stable: keeps cluster order
+    return ranked, now
+
+
+def _claimable(st, now: float) -> bool:
+    return not (st["state"] in DONE or (st["state"] == "claimed" and (st["lease_until"] or 0) >= now))
+
+
+def claim(con, agent: str, count: int = 1, min_size: int | None = None, max_size: int | None = None,
+          track: str | None = None, region: str | None = None, goal: str | None = None,
+          addr: int | None = None, tag: str | None = None, cluster: int | None = None,
+          callees_done: bool = False, capture_first: bool = False) -> list[int]:
+    ranked, now = _claim_ranked(con, min_size, max_size, track, region, goal, addr, tag, cluster,
+                                callees_done, capture_first)
     got = []
     with dbm.tx(con):
         for a in [r["addr"] for r in ranked]:
@@ -117,11 +131,32 @@ def claim(con, agent: str, count: int = 1, min_size: int | None = None, max_size
                 break
             # re-check under the lock (Thief3 lesson: never hand out a just-accepted function)
             st = con.execute("SELECT state, owner, lease_until FROM ledger WHERE addr=?", (a,)).fetchone()
-            if st["state"] in DONE or (st["state"] == "claimed" and (st["lease_until"] or 0) >= now):
+            if not _claimable(st, now):
                 continue
             con.execute("UPDATE ledger SET state='claimed', owner=?, lease_until=?, updated=? WHERE addr=?",
                         (agent, now + int(queue_cfg("lease_hours") * 3600), now, a))
             dbm.log_event(con, a, agent, "claim")
+            got.append(a)
+    return got
+
+
+def peek(con, count: int = 1, min_size: int | None = None, max_size: int | None = None,
+         track: str | None = None, region: str | None = None, goal: str | None = None,
+         addr: int | None = None, tag: str | None = None, cluster: int | None = None,
+         callees_done: bool = False, capture_first: bool = False) -> list[int]:
+    """The addresses ``claim`` would hand out now, without taking leases or writing events.
+
+    This is necessarily a point-in-time answer: another worker can claim one of the rows between the
+    peek and a real claim. The lane-B driver uses only empty/non-empty, for which that race is harmless.
+    """
+    ranked, now = _claim_ranked(con, min_size, max_size, track, region, goal, addr, tag, cluster,
+                                callees_done, capture_first)
+    got = []
+    for a in [r["addr"] for r in ranked]:
+        if len(got) >= count:
+            break
+        st = con.execute("SELECT state, owner, lease_until FROM ledger WHERE addr=?", (a,)).fetchone()
+        if _claimable(st, now):
             got.append(a)
     return got
 
