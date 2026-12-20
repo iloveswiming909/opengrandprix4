@@ -81,11 +81,48 @@ class GlobalInputLayoutTests(unittest.TestCase):
 
     def test_points_into_rejects_invalid_fields(self):
         base = {"base": 0x402100, "stride": 0x20, "lo": 2, "hi": 5}
-        for field in ({"type": "u16"}, {"count": 2}, {"lo": 0, "hi": 1},
+        for field in ({"type": "u16"}, {"lo": 0, "hi": 1},
                       {"points_into": {**base, "hi": 1}}, {"points_into": {**base, "stride": 0}}):
             full = {"addr": "0x402010", "type": "u32", "points_into": base, **field}
             with self.assertRaises(ValueError):
                 self.generate([full])
+
+    def test_repeated_points_into_fills_a_pointer_table(self):
+        seen = set()
+        for seed in range(80):
+            self.generator = SimpleNamespace(rng=random.Random(seed), scalar=lambda t: 0)
+            values = self.generate([{"addr": "0x402010", "type": "u32", "count": 4, "stride": 4,
+                                     "points_into": {"base": "0x402100", "stride": "0x20", "lo": 2, "hi": 4}}])
+            row = [int.from_bytes(data, "little") for _, data in values]
+            self.assertEqual(len(row), 4)
+            self.assertTrue(all((value - 0x402100) % 0x20 == 0 for value in row))
+            self.assertTrue(all(0x402140 <= value <= 0x402180 for value in row))
+            seen.update(row)
+        self.assertEqual(seen, {0x402140, 0x402160, 0x402180})
+
+    def test_repeated_alias_copies_the_matching_source_entry(self):
+        for seed in range(40):
+            self.generator = SimpleNamespace(rng=random.Random(seed),
+                                             scalar=lambda t, r=random.Random(seed): r.randrange(1 << 32))
+            values = dict(self.generate([
+                {"addr": "0x402010", "type": "u32", "count": 4, "stride": 4},
+                {"addr": "0x402040", "type": "u32", "count": 4, "stride": 4,
+                 "alias": "0x402010", "alias_always": True}]))
+            for k in range(4):
+                self.assertEqual(values[0x402010 + 4 * k], values[0x402040 + 4 * k])
+        with self.assertRaises(ValueError):
+            self.generate([
+                {"addr": "0x402010", "type": "u32", "count": 2, "stride": 4},
+                {"addr": "0x402040", "type": "u32", "count": 3, "stride": 4, "alias": "0x402010"}])
+        self.generator = SimpleNamespace(rng=random.Random(0), scalar=lambda t: 7)
+        values = dict(self.generate([
+            {"addr": "0x402010", "type": "u32", "count": 2, "stride": 4},
+            {"addr": "0x402040", "type": "u32", "alias": "0x402010", "alias_always": True}]))
+        self.assertEqual(values[0x402040], values[0x402010])
+        values = dict(self.generate([
+            {"addr": "0x402010", "type": "u32", "count": 2, "stride": 8},
+            {"addr": "0x402040", "type": "u32", "alias": "0x402018", "alias_always": True}]))
+        self.assertEqual(values[0x402040], values[0x402018])
 
     def test_alias_is_equal_in_some_cases_and_independent_in_others(self):
         equal = differ = 0

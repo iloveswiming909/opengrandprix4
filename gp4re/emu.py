@@ -870,6 +870,124 @@ class CaseGen:
         return ("int", v & 0xFFFFFFFF)
 
 
+class _InputImage:
+    """The generated input buffers as one lazy-copy-on-write memory image for corr= rules."""
+
+    def __init__(self, buffers):
+        self.items = list(buffers)
+
+    def _locate(self, addr: int, width: int):
+        for i in range(len(self.items) - 1, -1, -1):   # later overlapping input writes win
+            base, data = self.items[i]
+            if base <= addr and addr + width <= base + len(data):
+                return i, addr - base
+        raise ValueError(f"corr address {addr:#x} is outside the generated inputs")
+
+    def read(self, addr: int, width: int) -> bytes:
+        i, off = self._locate(addr, width)
+        return bytes(self.items[i][1][off:off + width])
+
+    def write(self, addr: int, data: bytes) -> None:
+        i, off = self._locate(addr, len(data))
+        base, old = self.items[i]
+        if not isinstance(old, bytearray):
+            old = bytearray(old)
+            self.items[i] = (base, old)
+        old[off:off + len(data)] = data
+
+    def flush_into(self, buffers) -> None:
+        for i, (base, data) in enumerate(self.items):
+            if isinstance(data, bytearray):
+                buffers[i] = (base, bytes(data))
+
+
+class _NullCorrPath(Exception):
+    """A corr path element is unreachable because a validly nullable input pointer is null."""
+
+
+def _corr_path_address(path, image: _InputImage, roots: dict, index: int = 0) -> int:
+    try:
+        cur = int(path.root, 0)                       # an absolute generated-memory address
+    except ValueError:
+        if path.root not in roots:
+            raise ValueError(f"corr path root {path.root!r} is not an input register or argument") from None
+        cur = roots[path.root] & 0xFFFFFFFF           # input roots are values (usually pointers)
+        if cur == 0:
+            raise _NullCorrPath
+    for step in path.steps:
+        if step == "*":
+            cur = struct.unpack("<I", image.read(cur, 4))[0]
+            if cur == 0:
+                raise _NullCorrPath
+        elif step == "#":
+            cur = (cur + index * path.stride) & 0xFFFFFFFF
+        else:
+            cur = (cur + step) & 0xFFFFFFFF
+    return cur
+
+
+def _apply_correlations(g: CaseGen, spec: Spec, roots: dict) -> None:
+    """Apply corr= post-generation rules to one case's input image.
+
+    The independent generator still allocates every declared input first (so allocation order and
+    hidden-input behaviour stay unchanged); these rules then overwrite the declared target bytes.
+    Rule order is significant, exactly as written in the spec.
+    """
+    if not spec.corr:
+        return
+    image = _InputImage(g.buffers)
+    for rule in spec.corr:
+        for k in range(rule.target.count):
+            sk = 0 if rule.source.count == 1 else k
+            try:
+                target = _corr_path_address(rule.target, image, roots, k)
+                source = _corr_path_address(rule.source, image, roots, sk)
+            except _NullCorrPath:
+                continue       # a nullable object is absent in this case; leave the independent draws
+            if rule.op in ("copy", "copy_always"):
+                if rule.op == "copy_always" or g.rng.randrange(2):
+                    image.write(target, image.read(source, rule.width))
+            elif rule.op == "nonzero_if":
+                source_value = struct.unpack("<I", image.read(source, 4))[0]
+                if source_value == 0:
+                    image.write(target, bytes(rule.width))
+            elif rule.op == "near_fixed":
+                raw = image.read(source, 4)
+                base = struct.unpack("<i", raw)[0] * rule.scale
+                if not math.isfinite(base):
+                    raise ValueError(f"corr near_fixed source at {source:#x} overflows a float")
+                if rule.radius == 0 or g.rng.randrange(4) == 0:
+                    value = base
+                else:
+                    value = base + g.rng.uniform(-rule.radius, rule.radius)
+                try:
+                    data = struct.pack("<f", value)
+                except (OverflowError, struct.error):
+                    try:
+                        data = struct.pack("<f", base)
+                    except (OverflowError, struct.error):
+                        raise ValueError(f"corr near_fixed value at {target:#x} does not fit f32") from None
+                image.write(target, data)
+            elif rule.op in ("near", "near64"):
+                width, fmt = (4, "<f") if rule.op == "near" else (8, "<d")
+                raw = image.read(source, width)
+                base = struct.unpack(fmt, raw)[0]
+                if not math.isfinite(base):
+                    raise ValueError(f"corr {rule.op} source at {source:#x} is not a finite float")
+                if rule.radius == 0 or g.rng.randrange(4) == 0:
+                    value = base
+                else:
+                    value = base + g.rng.uniform(-rule.radius, rule.radius)
+                try:
+                    data = struct.pack(fmt, value)
+                except (OverflowError, struct.error):
+                    data = raw
+                image.write(target, data)
+            else:
+                raise ValueError(f"unknown corr operation {rule.op!r}")
+    image.flush_into(g.buffers)
+
+
 class _Buf(bytes):
     """Layout bytes plus the offsets of its "self" fields (patched with the buffer address on
     alloc); com_pin carries the pinned state of a com=<iface>{k=v} fill to CaseGen.com_pins."""
@@ -1548,6 +1666,7 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
         if i >= n:
             g.constants = cov.constants
         flags = 0x202
+        input_roots = {}
         if spec.conv == "regs":
             regs, st_in, desc, stack_vals = {}, [], {}, []
             for a in spec.args:
@@ -1557,12 +1676,13 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
                     kind, v = g.value(a)
                 if a.reg.startswith("st"):
                     continue   # load the sorted contiguous stack below
-                elif a.reg.startswith("arg"):
+                input_roots[a.reg] = (v & 0xFFFFFFFF) if kind == "int" else struct.unpack("<I", struct.pack("<f", v))[0]
+                if a.reg.startswith("arg"):
                     stack_vals.append((kind, v))
                 elif a.reg in FLAG_BITS:
                     flags = (flags & ~(1 << FLAG_BITS[a.reg])) | ((v & 1) << FLAG_BITS[a.reg])
                 else:
-                    regs[a.reg] = v & 0xFFFFFFFF if kind == "int" else struct.unpack("<I", struct.pack("<f", v))[0]
+                    regs[a.reg] = input_roots[a.reg]
                 desc[a.reg] = v if kind != "int" else hex(v)
             for a in spec.st_inputs:
                 kind, v = g.value(a)
@@ -1570,7 +1690,11 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
                 desc[a.reg] = v
             stack_o = _push(stack_vals)
         else:
-            vals = [g.value(a) for a in spec.args]
+            vals = []
+            for k, a in enumerate(spec.args):
+                kind, v = g.value(a)
+                vals.append((kind, v))
+                input_roots[f"arg{k}"] = (v & 0xFFFFFFFF) if kind == "int" else struct.unpack("<I", struct.pack("<f", v))[0]
             desc = {f"arg{k}": (hex(v) if kind == "int" else v) for k, (kind, v) in enumerate(vals)}
             regs = {}
             stack_vals = list(vals)
@@ -1580,6 +1704,7 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
                 for r in ("ecx", "edx"):
                     if stack_vals and stack_vals[0][0] == "int":
                         regs[r] = stack_vals.pop(0)[1]
+            input_roots.update(regs)
             stack_o = _push(stack_vals)
             st_in = []
         if spec.globals.startswith("fuzz"):
@@ -1618,6 +1743,10 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
                     else:
                         data = (v & 0xFFFFFFFF).to_bytes(4, "little")[: _width(t)]
                     g.buffers.append((a, data))
+        try:
+            _apply_correlations(g, spec, input_roots)
+        except (ValueError, struct.error) as e:
+            return {"gate": "emu", "status": "inconclusive", "reason": f"invalid input correlation: {e}"}
         bufs = list(g.buffers)
         m.stubs.input_blocks = dict(g.heap_blocks)   # reset() adopts them anew for every run of this case
         for a, data in bufs:

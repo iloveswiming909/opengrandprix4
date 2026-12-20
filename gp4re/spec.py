@@ -34,6 +34,8 @@ Grammar (whitespace-insensitive)::
                # uniformly from the case seed (same stream), is the one HeapAlloc that returns 0
              | gfields={addr:type, addr*count/stride:type, ...}   # fixed-address game data, applied
                # after globals= (same field grammar as an inline buffer; addresses in writable data)
+             | corr={path:op[path,...], ...}   # post-generation correlations between declared inputs;
+               # see CorrPath below (copy/copy_always, nonzero_if, near/near64, near_fixed)
 
 Examples::
 
@@ -84,6 +86,34 @@ class Arg:
     reg: str | None = None   # regs convention location (eax.. / st0..)
 
 
+@dataclass(frozen=True)
+class CorrPath:
+    """A generated-input memory path used by corr=.
+
+    The root is an absolute address (``0x501000``), an ordinal input (``arg0``) or a register.
+    Steps are byte offsets (signed ints), the string ``"*"`` (dereference the dword at the
+    current address) or the string ``"#"`` (add the rule element index times ``stride``).
+    ``arg0+0x48*+0x88`` therefore means: take input arg0's value as a pointer, read the dword at
+    pointer+0x48 (an array pointer), and name array+0x88. A ``#count/stride`` step repeats the
+    path where written: ``...+0x88#3/0xa0`` walks array records, while ``0x501040#3/4*`` walks
+    a table of pointers and dereferences entry k.
+    """
+    root: str
+    steps: tuple = ()
+    count: int = 1
+    stride: int = 0
+
+
+@dataclass(frozen=True)
+class CorrRule:
+    target: CorrPath
+    op: str                 # copy | copy_always | nonzero_if | near | near64 | near_fixed
+    source: CorrPath
+    width: int = 4          # copy/nonzero_if width in bytes
+    radius: float = 0.0     # near/near64/near_fixed maximum added delta
+    scale: float = 1.0      # near_fixed float units per signed fixed-point unit
+
+
 @dataclass
 class Spec:
     conv: str
@@ -99,6 +129,7 @@ class Spec:
     wall: int = 0                     # emu gate wall clock (s) for very heavy routines; 0 = config default
     seed: int = 0
     gfields: list = field(default_factory=list)   # [(addr, count, stride, ArgType)] from gfields={...}
+    corr: list = field(default_factory=list)      # [CorrRule] from corr={...}, applied after generation
     comfail: object = True                        # True, False (comfail=off) or the set of methods that always succeed
     allocfail: int = 0                            # allocfail=<n>: one of the first n HeapAllocs fails in ~half the cases
     allocfail_at: object = 0                      # allocfail=@<k>: exactly the k-th HeapAlloc fails in ~half the cases;
@@ -257,6 +288,101 @@ def struct_fill(fill: str) -> tuple[str, list[tuple[int, int, int, ArgType]]]:
     return background, fields
 
 
+def _corr_path(text: str) -> CorrPath:
+    """Parse a corr= memory path (see CorrPath)."""
+    original = text
+    text = re.sub(r"\s+", "", text.strip())
+    m = re.match(r"(arg\d+|eax|ebx|ecx|edx|esi|edi|ebp|0x[0-9a-fA-F]+|\d+)", text)
+    if not m:
+        raise SpecError(f"bad corr path root in {original!r}")
+    root, pos, steps = m.group(1), m.end(), []
+    count, stride = 1, 0
+    while pos < len(text):
+        if text[pos] == "*":
+            steps.append("*")
+            pos += 1
+            continue
+        if text[pos] == "#":
+            if count != 1:
+                raise SpecError(f"bad corr path {original!r} (only one #count/stride step)")
+            mrep = re.match(r"#(0x[0-9a-fA-F]+|\d+)/(0x[0-9a-fA-F]+|\d+)", text[pos:])
+            if not mrep:
+                raise SpecError(f"bad corr path repeat in {original!r} (want #count/stride)")
+            count, stride = int(mrep.group(1), 0), int(mrep.group(2), 0)
+            if not 1 <= count <= 4096 or not 1 <= stride <= 0x100000:
+                raise SpecError(f"corr path repeat in {original!r} needs count 1..4096 and stride 1..0x100000")
+            steps.append("#")
+            pos += len(mrep.group(0))
+            continue
+        moff = re.match(r"[+-](?:0x[0-9a-fA-F]+|\d+)", text[pos:])
+        if not moff:
+            raise SpecError(f"bad corr path step at {text[pos:]!r} in {original!r}")
+        steps.append(int(moff.group(0), 0))
+        pos += len(moff.group(0))
+    if not root.startswith("arg") and root not in GPRS:
+        value = int(root, 0)
+        if not 0 <= value <= 0xFFFFFFFF:
+            raise SpecError(f"corr path root in {original!r} is outside the 32-bit address space")
+    return CorrPath(root, tuple(steps), count, stride)
+
+
+def _corr_rules(text: str) -> list[CorrRule]:
+    """Parse ``{target:op[source,...], ...}`` correlation rules."""
+    if not (text.startswith("{") and text.endswith("}")):
+        raise SpecError("corr={target:op[source,...], ...} needs braces")
+    rules = []
+    for part in (p.strip() for p in _split_args(text[1:-1])):
+        if not part:
+            continue
+        target_text, sep, call = part.partition(":")
+        if not sep:
+            raise SpecError(f"bad corr rule {part!r} (want target:op[source,...])")
+        mop = re.fullmatch(r"(copy|copy_always|nonzero_if|near|near64|near_fixed)\[(.*)\]", call.strip(), re.S)
+        if not mop:
+            raise SpecError(f"bad corr operation in {part!r} "
+                            "(copy, copy_always, nonzero_if, near, near64 or near_fixed)")
+        op, args_text = mop.group(1), mop.group(2)
+        args = [a.strip() for a in _split_args(args_text)]
+        if not args or not args[0]:
+            raise SpecError(f"corr operation {op} needs a source path")
+        target, source = _corr_path(target_text), _corr_path(args[0])
+        if source.count not in (1, target.count):
+            raise SpecError(f"corr rule {part!r}: source repeat count must be 1 or the target count")
+        width, radius, scale = 4, 0.0, 1.0
+        if op in ("copy", "copy_always", "nonzero_if"):
+            if len(args) > 2:
+                raise SpecError(f"corr {op} takes {op}[source] or {op}[source,width]")
+            if len(args) == 2:
+                try:
+                    width = int(args[1], 0)
+                except ValueError:
+                    raise SpecError(f"corr {op} width must be an integer") from None
+                if width not in (1, 2, 4, 8):
+                    raise SpecError(f"corr {op} width must be 1, 2, 4 or 8")
+        elif op == "near_fixed":
+            if len(args) != 3:
+                raise SpecError("corr near_fixed takes near_fixed[source,scale,radius]")
+            try:
+                scale, radius = float(args[1]), float(args[2])
+            except ValueError:
+                raise SpecError("corr near_fixed scale and radius must be floats") from None
+            if not math.isfinite(scale) or not math.isfinite(radius) or radius < 0:
+                raise SpecError("corr near_fixed scale must be finite and radius finite and nonnegative")
+        else:
+            if len(args) != 2:
+                raise SpecError(f"corr {op} takes {op}[source,radius]")
+            try:
+                radius = float(args[1])
+            except ValueError:
+                raise SpecError(f"corr {op} radius must be a float") from None
+            if not math.isfinite(radius) or radius < 0:
+                raise SpecError(f"corr {op} radius must be finite and nonnegative")
+        rules.append(CorrRule(target, op, source, width, radius, scale))
+    if not rules:
+        raise SpecError("corr needs at least one rule")
+    return rules
+
+
 def parse(text: str) -> Spec:
     raw = text.strip()
     head, *opts = [p.strip() for p in raw.split(";")]
@@ -393,6 +519,8 @@ def parse(text: str) -> Spec:
             spec.allocfail = int(v, 0)
             if not 1 <= spec.allocfail <= 64:
                 raise SpecError("allocfail=<n> (one of the first n HeapAlloc calls fails) needs 1 <= n <= 64")
+        elif k == "corr":
+            spec.corr = _corr_rules(v)
         elif k == "gfields":
             if not (v.startswith("{") and v.endswith("}")):
                 raise SpecError("gfields={addr:type, ...} needs braces")
