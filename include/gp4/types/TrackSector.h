@@ -1,4 +1,4 @@
-// TrackSector: shared type, adopted 2026-12-11 by the desktop (production-1, laptop re-adoption) from the laptop's proposal include/gp4/types/proposed/TrackSector.h.
+// TrackSector: shared type, adopted 2026-12-20 by the desktop (laptop session 40 selective re-adoption) from the laptop's proposal include/gp4/types/proposed/TrackSector.h.
 // Compiled with MSVC 19.44 (x86); checked against today's accepted code by tools/check_types.py; field status per member as the proposal's evidence recorded it
 // (include/gp4/types/ADOPTED.md adds the desktop's check per field). Changes go through the lead (AGENTS.md rule 5).
 // Layout lead: GP4PP Utils/CarDynamicData.h (github.com/Oggo87/GP4PP, MIT), derived from
@@ -80,7 +80,7 @@ struct TrackSector {
     uint8_t unk_06b;  // 0x06b probable: base only named by its worker: 0x0043e8bc (rw) | GP4PP placeholder; per-file Unknown_0043e8bc_Segment.Level6B in 1 file(s)
     uint16_t angle_0x06C;  // 0x06c declared | GP4PP; per-file Unknown_0043e8bc_Segment.Unknown6C in 1 file(s)
     uint16_t angle_0x06E;  // 0x06e provisional | GP4PP
-    uint8_t flags_0x070;  // 0x070 probable: base only named by its worker: 0x0043e8bc (rrw) | GP4PP; GP4PP type SegFlags70; per-file Unknown_0043e8bc_Segment.Flags70 in 1 file(s)
+    uint8_t flags_0x070;  // 0x070 confirmed: 0x0043e8bc (rw), 0x00510b48 (rw) | GP4PP; GP4PP type SegFlags70; per-file Unknown_0043e8bc_Segment.Flags70 in 1 file(s)
     uint8_t cclineSegCounter;  // 0x071 probable: base only named by its worker: 0x00426261 (r), 0x0043552d (r) | GP4PP; per-file Unknown_00426261_Segment.Unknown71 in 3 file(s)
     uint8_t pad_072[0x1];  // unknown
     uint8_t unk_073;  // 0x073 confirmed: 0x0043f987 (r), 0x0043fd0f (r) | GP4PP placeholder; per-file Unknown_0043f285_Segment.Flags73 in 2 file(s)

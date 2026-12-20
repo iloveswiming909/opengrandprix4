@@ -402,3 +402,39 @@ For your L7/L8 follow-ups:
   note records only `0x45774d:taken` missing) and compiles in this branch. `docs/devin/SESSION-2026-12-19-laneb.md`
   is committed with it so the provisional names and lead items are not lost. The accidental zero-byte `nul` in
   the old worktree is not part of this PR.
+
+### 2026-12-20 (laptop session 40, branch `devin/laptop-sync-02`)
+
+- **Scanner blocker found and fixed: session 40's raw offsets were scaled as dwords.** `laptop_field_usage.py`
+  looked up pointee sizes with the spelling in the declaration, so `const uint8_t *car` missed `TYPE_SIZE` and
+  fell back to 4. Every subscript/cast/bare-add through a const byte pointer was therefore reported at four times
+  its real byte offset. For example, the supposed `CarDynamicData +0x1b0` evidence in `0x00444ae9` is really
+  `car[0x6c]`, and the supposed `TrackSector +0x084` evidence in `0x0040a217` is really `seg[0x21]`. The scanner
+  now strips cv-qualification for size lookup (`type_size`), uses it consistently for aliases, casts, subscripts,
+  bare adds, array members and copy widths, and has regression tests in `tests/test_laptop_field_usage.py`.
+  A `--db` override was added for desktop regeneration against the read-only live ledger; the laptop's frozen
+  default is unchanged.
+- **Corrected shared evidence regenerated.** `build/types/field-usage.tsv` and
+  `docs/types/field-usage-groups.tsv` were rebuilt with the fixed scanner, and the CarDynamicData/TrackSector
+  adoption TSV/JSON files were regenerated. The three former cross-field rows are now clean:
+  `0x0041b852` is `car +0x7b/+0x81/+0x8d/+0x9a/+0xa0`; `0x00425027` is `+0x40/+0x25e/+0x6f`;
+  `0x00516399` is `+0x20/+0x28/+0x2c/+0x38/+0x74/+0x82`; and `0x00409467`'s TrackSector rows no longer straddle.
+- **Session-40 re-adoption: selectively done after validating each row against the original assembly.**
+  Adopted:
+  - `CarDynamicData::unk_120` (`0x0040b2a1` read/write; also `0x00442d50`, `0x00442f34`),
+    `unk_1f4` (`0x0042595c` write) and `unk_20d` (`0x004456c7` write).
+  - `CarDynamicData` status promotions `timerLeds`, `warning`, `lcdRenderFlags_0x089` and `timerFailure`, each
+    with direct exact-width accepted uses.
+  - `TrackSector::flags_0x070` probable -> confirmed (`0x00510b48` read/write; `0x0043e8bc` remains valid).
+  - `ResourceCache::unk_20c` declared -> confirmed (`0x005b81e0` dword read).
+  - `CAAudioDriverDX8EAX::unk_288` declared -> confirmed (`0x005ac7a0` byte write).
+- **Not adopted:** `CarDynamicData::unk_1b0` and `unk_268`, `TrackSector::unk_020/unk_050/unk_084`, the
+  `leftVergeWidth` partial demotion, and the `wheelsB_0x214`/`wddSlowRebound2` partial changes. Their cited
+  offsets are artefacts of the scaling bug (for example `0x00403a1e` reads `+0xfe`, not `+0x3f8`; the TrackSector
+  citations read `+0x51`, not `+0x144/+0x145`). The 33 evidence-only header refreshes are also not re-adopted in
+  this PR because their evidence lists are contaminated by the same bug. Please regenerate the proposals from the
+  fixed scanner before the next re-adoption request.
+- **Verification in this branch:** `tools/check_types.py --source adopted` passes for the four touched headers
+  with 0 straddles; all 94 adopted headers compile with the MSVC x86 flags; `layout_gen gen --check` reports
+  0 differences after regenerating `type_CarDynamicData.json`; `tests.test_laptop_field_usage` and
+  `tests.test_layout_gen` pass 10/10.
