@@ -57,7 +57,11 @@ More field options (all validated by `gp4re/input_layouts.py`):
   emulator's modelled process heap. Use heap ownership when the target passes
   the spec-supplied block itself to `HeapReAlloc`, `HeapFree` or `HeapSize`;
   in an inline spec the same ownership is the fill suffix `@heap`
-  (`ptr[0x40]:bytes@heap`, `{0x204:ptr[0x40]:zero@heap}`).
+  (`ptr[0x40]:bytes@heap`, `{0x204:ptr[0x40]:zero@heap}`). Nested inline fills
+  can use the same suffix at every level, so a finite heap-owned list is
+  expressible without a new schema, for example a root node whose `+0x230`
+  link is another heap node or null:
+  `{0x230:nptr[0x234]:{0x230:u32{=0}}@heap}@heap`.
 
 - `"type": "vec"` on a pointer-buffer field: one coherent dynamic-array state
   (the scan/grow vector idiom) instead of independent dwords. Use it when the
@@ -65,12 +69,12 @@ More field options (all validated by `gp4re/input_layouts.py`):
   fields fault the scan (null pointer, nonzero capacity) or end external
   (`HeapReAlloc` of a block the run did not allocate). The field writes:
   - the records pointer at `off`: null only when the capacity is zero,
-    otherwise a heap-owned block of exactly `capacity*record` bytes, so
-    `HeapReAlloc` of it is valid;
+    otherwise a heap-owned block of exactly `capacity*slots_per_capacity*record`
+    bytes, so `HeapReAlloc` of it is valid;
   - the capacity dword at `"capacity_off"`, drawn small (0..8, sometimes 0x10);
   - the count of used leading records at `"count_off"` (optional): `count ==
-    capacity` in about a third of the cases (the grow path), otherwise uniform
-    below it (the reuse path);
+    capacity*slots_per_capacity` in about a third of the cases (the grow path),
+    otherwise uniform below it (the reuse path);
   - `-1` or an in-range index at `"index_off"` (optional): a cached/pending
     slot of the object;
   - with `"free_off"` (a dword offset inside each `record`-byte record): the
@@ -84,6 +88,25 @@ More field options (all validated by `gp4re/input_layouts.py`):
   {"off": "0xba8", "type": "vec", "record": "0xc", "capacity_off": "0xba0",
    "index_off": "0xbac", "free_off": 4, "fill": "bytes"}
   ```
+
+  `slots_per_capacity` defaults to 1. Set it when the capacity dword counts
+  groups rather than entries: 0x0045e130 grows when count `+8` reaches
+  capacity `+0x10` times eight, with parallel arrays at `+0xc` (0x1c-byte
+  entries) and `+0x14` (dwords):
+
+  ```json
+  {"off": "0xc", "type": "vec", "record": "0x1c", "capacity_off": "0x10",
+   "count_off": "0x8", "slots_per_capacity": 8, "fill": "bytes",
+   "parallel": [{"off": "0x14", "record": 4}]}
+  ```
+
+  Every `"parallel"` entry is a separate heap-owned array whose length in
+  entries is the same `capacity*slots_per_capacity`; the arrays are present or
+  absent together. A vector that keeps no spare capacity at all (0x00454550
+  and 0x004544c0, whose pointer is reallocated on every append) writes the
+  same dword offset as `"capacity_off"` and `"count_off"`; the heap block is
+  then exactly `count*record` bytes. That aliased form requires
+  `slots_per_capacity` 1.
 
   `vec` cannot repeat and needs no other options; the pointer is always
   heap-owned.
