@@ -758,10 +758,13 @@ class CaseGen:
             if ty == "vec":
                 # a correlated dynamic-array state (the scan/grow vector idiom): the records pointer
                 # at off is null only when the capacity is zero, otherwise a heap-owned block of
-                # capacity*record bytes, so HeapReAlloc of it is valid; count leading records are
-                # used. With free_off the used records' marker dword is nonzero and the free ones'
-                # zero, so a scan for a free slot ends exactly at count: count == capacity reaches
-                # the grow path, count < capacity the reuse path.
+                # capacity*slots_per_capacity*record bytes, so HeapReAlloc of it is valid; count
+                # leading records are used. With free_off the used records' marker dword is nonzero
+                # and the free ones' zero, so a scan for a free slot ends exactly at count:
+                # count == capacity*slots_per_capacity reaches the grow path, count below it the
+                # reuse path. count_off == capacity_off is the exact-count vector that reallocs on
+                # every append (no spare capacity); parallel names sibling arrays sharing the same
+                # capacity state but allocated as separate heap blocks.
                 rec = num(f.get("record", 0))
                 cap_off = num(f.get("capacity_off", -1))
                 if rec < 1 or cap_off < 0:
@@ -773,8 +776,27 @@ class CaseGen:
                 free_at = num(f.get("free_off", -1))
                 if free_at >= 0 and free_at + 4 > rec:
                     raise ValueError(f"layout {name}: vec free_off outside the record")
-                off = num(f["off"])
-                writes = [off, cap_off] + [w for w in (cnt_off, idx_off) if w is not None]
+                scale = num(f.get("slots_per_capacity", 1))
+                if not 1 <= scale <= 4096:
+                    raise ValueError(f"layout {name}: vec slots_per_capacity must be 1..4096")
+                parallel = f.get("parallel", [])
+                if not isinstance(parallel, list) or len(parallel) > 8:
+                    raise ValueError(f"layout {name}: vec parallel must be a list of at most 8 arrays")
+                arrays = [(num(f["off"]), rec, f.get("fill", "bytes"))]
+                for extra in parallel:
+                    if not isinstance(extra, dict):
+                        raise ValueError(f"layout {name}: vec parallel entries must be objects")
+                    if "off" not in extra or "record" not in extra:
+                        raise ValueError(f"layout {name}: vec parallel entries need off and record")
+                    arrays.append((num(extra["off"]), num(extra["record"]),
+                                   extra.get("fill", f.get("fill", "bytes"))))
+                if cnt_off == cap_off and scale != 1:
+                    raise ValueError(f"layout {name}: count_off == capacity_off needs slots_per_capacity 1")
+                writes = [cap_off] + [w for w in (cnt_off, idx_off) if w is not None]
+                for poff, prec, _ in arrays:
+                    if prec < 1:
+                        raise ValueError(f"layout {name}: vec parallel array needs a positive record")
+                    writes.append(poff)
                 for w in writes:
                     if w < 0 or w + 4 > len(buf):
                         raise ValueError(f"layout {name}: vec field at {w:#x} outside the {len(buf):#x}-byte buffer")
@@ -783,25 +805,34 @@ class CaseGen:
                                if not any(w <= r[0] < w + 4 or r[0] <= w < r[0] + 4 for w in writes)]
                 r = self.rng
                 capacity = r.choice((0, 0, 1, 1, 1, 2, 2, 3, 4, 5, 6, 8, 0x10))
-                count = capacity if capacity == 0 or r.randrange(3) == 0 else r.randint(0, capacity)
-                block = bytearray(self.fill(max(capacity * rec, 4), f.get("fill", "bytes")))
+                slots = capacity * scale
+                if cnt_off == cap_off:      # an exact-count vector: no spare capacity at all
+                    count = capacity
+                else:
+                    count = slots if slots == 0 or r.randrange(3) == 0 else r.randint(0, slots)
+                block = bytearray(self.fill(max(slots * rec, 4), f.get("fill", "bytes")))
                 if free_at >= 0:
                     for k in range(count):           # used records: a nonzero free-scan marker
                         o = k * rec + free_at
                         if not any(block[o:o + 4]):
                             struct.pack_into("<I", block, o, r.randint(1, 0x7FFFFFFF) | 0x80000000)
-                    for k in range(count, capacity):  # free records: a zero marker
+                    for k in range(count, slots):     # free records: a zero marker
                         block[k * rec + free_at: k * rec + free_at + 4] = bytes(4)
-                if capacity == 0 and r.randrange(4) < 3:
-                    value = 0                          # an empty vector usually has no buffer yet
-                else:
-                    value = self.alloc(bytes(block), heap=True)
-                struct.pack_into("<I", buf, off, value)
+                absent = capacity == 0 and r.randrange(4) < 3
+                values = []
+                for k, (poff, prec, pfill) in enumerate(arrays):
+                    if absent:
+                        values.append(0)             # an empty vector usually has no buffers yet
+                    elif k == 0:
+                        values.append(self.alloc(bytes(block), heap=True))
+                    else:
+                        values.append(self.alloc(self.fill(max(slots * prec, 4), pfill), heap=True))
+                    struct.pack_into("<I", buf, poff, values[-1])
                 struct.pack_into("<I", buf, cap_off, capacity)
                 if cnt_off is not None:
                     struct.pack_into("<I", buf, cnt_off, count)
                 if idx_off is not None:                # cached/pending slot: none, or an in-range one
-                    idx = 0xFFFFFFFF if not capacity or r.randrange(2) else r.randrange(capacity)
+                    idx = 0xFFFFFFFF if not slots or r.randrange(2) else r.randrange(slots)
                     struct.pack_into("<I", buf, idx_off, idx)
                 continue
             if ty == "self":   # dword = this buffer's own address + bias (patched by alloc): a cyclic node
@@ -868,6 +899,124 @@ class CaseGen:
         if t.kind in ("f32", "f64"):
             return (t.kind, v)
         return ("int", v & 0xFFFFFFFF)
+
+
+class _InputImage:
+    """The generated input buffers as one lazy-copy-on-write memory image for corr= rules."""
+
+    def __init__(self, buffers):
+        self.items = list(buffers)
+
+    def _locate(self, addr: int, width: int):
+        for i in range(len(self.items) - 1, -1, -1):   # later overlapping input writes win
+            base, data = self.items[i]
+            if base <= addr and addr + width <= base + len(data):
+                return i, addr - base
+        raise ValueError(f"corr address {addr:#x} is outside the generated inputs")
+
+    def read(self, addr: int, width: int) -> bytes:
+        i, off = self._locate(addr, width)
+        return bytes(self.items[i][1][off:off + width])
+
+    def write(self, addr: int, data: bytes) -> None:
+        i, off = self._locate(addr, len(data))
+        base, old = self.items[i]
+        if not isinstance(old, bytearray):
+            old = bytearray(old)
+            self.items[i] = (base, old)
+        old[off:off + len(data)] = data
+
+    def flush_into(self, buffers) -> None:
+        for i, (base, data) in enumerate(self.items):
+            if isinstance(data, bytearray):
+                buffers[i] = (base, bytes(data))
+
+
+class _NullCorrPath(Exception):
+    """A corr path element is unreachable because a validly nullable input pointer is null."""
+
+
+def _corr_path_address(path, image: _InputImage, roots: dict, index: int = 0) -> int:
+    try:
+        cur = int(path.root, 0)                       # an absolute generated-memory address
+    except ValueError:
+        if path.root not in roots:
+            raise ValueError(f"corr path root {path.root!r} is not an input register or argument") from None
+        cur = roots[path.root] & 0xFFFFFFFF           # input roots are values (usually pointers)
+        if cur == 0:
+            raise _NullCorrPath
+    for step in path.steps:
+        if step == "*":
+            cur = struct.unpack("<I", image.read(cur, 4))[0]
+            if cur == 0:
+                raise _NullCorrPath
+        elif step == "#":
+            cur = (cur + index * path.stride) & 0xFFFFFFFF
+        else:
+            cur = (cur + step) & 0xFFFFFFFF
+    return cur
+
+
+def _apply_correlations(g: CaseGen, spec: Spec, roots: dict) -> None:
+    """Apply corr= post-generation rules to one case's input image.
+
+    The independent generator still allocates every declared input first (so allocation order and
+    hidden-input behaviour stay unchanged); these rules then overwrite the declared target bytes.
+    Rule order is significant, exactly as written in the spec.
+    """
+    if not spec.corr:
+        return
+    image = _InputImage(g.buffers)
+    for rule in spec.corr:
+        for k in range(rule.target.count):
+            sk = 0 if rule.source.count == 1 else k
+            try:
+                target = _corr_path_address(rule.target, image, roots, k)
+                source = _corr_path_address(rule.source, image, roots, sk)
+            except _NullCorrPath:
+                continue       # a nullable object is absent in this case; leave the independent draws
+            if rule.op in ("copy", "copy_always"):
+                if rule.op == "copy_always" or g.rng.randrange(2):
+                    image.write(target, image.read(source, rule.width))
+            elif rule.op == "nonzero_if":
+                source_value = struct.unpack("<I", image.read(source, 4))[0]
+                if source_value == 0:
+                    image.write(target, bytes(rule.width))
+            elif rule.op == "near_fixed":
+                raw = image.read(source, 4)
+                base = struct.unpack("<i", raw)[0] * rule.scale
+                if not math.isfinite(base):
+                    raise ValueError(f"corr near_fixed source at {source:#x} overflows a float")
+                if rule.radius == 0 or g.rng.randrange(4) == 0:
+                    value = base
+                else:
+                    value = base + g.rng.uniform(-rule.radius, rule.radius)
+                try:
+                    data = struct.pack("<f", value)
+                except (OverflowError, struct.error):
+                    try:
+                        data = struct.pack("<f", base)
+                    except (OverflowError, struct.error):
+                        raise ValueError(f"corr near_fixed value at {target:#x} does not fit f32") from None
+                image.write(target, data)
+            elif rule.op in ("near", "near64"):
+                width, fmt = (4, "<f") if rule.op == "near" else (8, "<d")
+                raw = image.read(source, width)
+                base = struct.unpack(fmt, raw)[0]
+                if not math.isfinite(base):
+                    raise ValueError(f"corr {rule.op} source at {source:#x} is not a finite float")
+                if rule.radius == 0 or g.rng.randrange(4) == 0:
+                    value = base
+                else:
+                    value = base + g.rng.uniform(-rule.radius, rule.radius)
+                try:
+                    data = struct.pack(fmt, value)
+                except (OverflowError, struct.error):
+                    data = raw
+                image.write(target, data)
+            else:
+                raise ValueError(f"unknown corr operation {rule.op!r}")
+    image.flush_into(g.buffers)
 
 
 class _Buf(bytes):
@@ -1548,6 +1697,7 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
         if i >= n:
             g.constants = cov.constants
         flags = 0x202
+        input_roots = {}
         if spec.conv == "regs":
             regs, st_in, desc, stack_vals = {}, [], {}, []
             for a in spec.args:
@@ -1557,12 +1707,13 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
                     kind, v = g.value(a)
                 if a.reg.startswith("st"):
                     continue   # load the sorted contiguous stack below
-                elif a.reg.startswith("arg"):
+                input_roots[a.reg] = (v & 0xFFFFFFFF) if kind == "int" else struct.unpack("<I", struct.pack("<f", v))[0]
+                if a.reg.startswith("arg"):
                     stack_vals.append((kind, v))
                 elif a.reg in FLAG_BITS:
                     flags = (flags & ~(1 << FLAG_BITS[a.reg])) | ((v & 1) << FLAG_BITS[a.reg])
                 else:
-                    regs[a.reg] = v & 0xFFFFFFFF if kind == "int" else struct.unpack("<I", struct.pack("<f", v))[0]
+                    regs[a.reg] = input_roots[a.reg]
                 desc[a.reg] = v if kind != "int" else hex(v)
             for a in spec.st_inputs:
                 kind, v = g.value(a)
@@ -1570,7 +1721,11 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
                 desc[a.reg] = v
             stack_o = _push(stack_vals)
         else:
-            vals = [g.value(a) for a in spec.args]
+            vals = []
+            for k, a in enumerate(spec.args):
+                kind, v = g.value(a)
+                vals.append((kind, v))
+                input_roots[f"arg{k}"] = (v & 0xFFFFFFFF) if kind == "int" else struct.unpack("<I", struct.pack("<f", v))[0]
             desc = {f"arg{k}": (hex(v) if kind == "int" else v) for k, (kind, v) in enumerate(vals)}
             regs = {}
             stack_vals = list(vals)
@@ -1580,6 +1735,7 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
                 for r in ("ecx", "edx"):
                     if stack_vals and stack_vals[0][0] == "int":
                         regs[r] = stack_vals.pop(0)[1]
+            input_roots.update(regs)
             stack_o = _push(stack_vals)
             st_in = []
         if spec.globals.startswith("fuzz"):
@@ -1618,6 +1774,10 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
                     else:
                         data = (v & 0xFFFFFFFF).to_bytes(4, "little")[: _width(t)]
                     g.buffers.append((a, data))
+        try:
+            _apply_correlations(g, spec, input_roots)
+        except (ValueError, struct.error) as e:
+            return {"gate": "emu", "status": "inconclusive", "reason": f"invalid input correlation: {e}"}
         bufs = list(g.buffers)
         m.stubs.input_blocks = dict(g.heap_blocks)   # reset() adopts them anew for every run of this case
         for a, data in bufs:

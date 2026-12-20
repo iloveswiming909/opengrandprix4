@@ -1,0 +1,40 @@
+{
+ "_evidence": "Coherent spatial-index input state for 0x00453ab0 (SurfaceGrid_FindTri). Writer evidence: 0x00452dc0 allocates the cell array at 0x009fb0a0, the contiguous u16 triangle-index array at 0x009fb0a4 and the two-bits-per-index mask at 0x009fb0a8, then assigns each nonempty cell a pointer to its own segment of the index array; 0x004521d0 frees all five heap blocks. Query setup 0x00453630 writes 0x009fb040/44/54/5c/7c/80 from the minimum scan cell and 0x009fb04c/94 from the maximum scan cell, with cell index = width*row + column. This layout fixes a small but valid 2-column by 3-row grid and a six-cell backing store: cell 1 is empty while the other five cells carry two triangle indices each. The pointee layout spatialgrid_cells_00453ab0 makes the cell pointers reference contiguous segments of the same generated index block and exports the index/mask base addresses; the spec must copy those two exported dwords with corr copy_always rules. Four triangles and twelve vertices are enough for the index domains; their heap blocks correspond to 0x009fb0bc/0x009fb0c0.",
+ "globals": [
+  {
+   "addr": "0x009fb0a0",
+   "type": "ptr",
+   "size": "0x48",
+   "heap": true,
+   "fill": "layout=spatialgrid_cells_00453ab0"
+  },
+  {
+   "addr": "0x009fb0bc",
+   "type": "ptr",
+   "size": "0x60",
+   "heap": true,
+   "fill": "{0x0*4/0x18:u16[0..11],0x2*4/0x18:u16[0..11],0x4*4/0x18:u16[0..11],0x8*4/0x18:f32,0xc*4/0x18:f32{=0.0,9.5,-3.25},0x10*4/0x18:f32,0x14*4/0x18:f32}"
+  },
+  {
+   "addr": "0x009fb0c0",
+   "type": "ptr",
+   "size": "0x90",
+   "heap": true,
+   "fill": "f32{=-100.0,100.0,-3.0,3.0,0.0}"
+  },
+  {"addr": "0x009fb0a4", "type": "u32", "values": [0]},
+  {"addr": "0x009fb0a8", "type": "u32", "values": [0]},
+  {"addr": "0x009fb038", "type": "u32", "values": [0, 1]},
+  {"addr": "0x009fb040", "type": "u32", "values": [0]},
+  {"addr": "0x009fb044", "type": "u32", "values": [0]},
+  {"addr": "0x009fb04c", "type": "u32", "values": [0, 1, 2]},
+  {"addr": "0x009fb058", "type": "u8", "values": [0, 1]},
+  {"addr": "0x009fb05c", "type": "u32", "values": [0]},
+  {"addr": "0x009fb080", "type": "u32", "values": [0]},
+  {"addr": "0x009fb094", "type": "u32", "values": [0, 1]},
+  {"addr": "0x009fb0ac", "type": "u32", "values": [2]},
+  {"addr": "0x009fb0b0", "type": "u32", "values": [3]},
+  {"addr": "0x009fb054", "type": "u32", "values": [0]},
+  {"addr": "0x009fb07c", "type": "u32", "values": [0]}
+ ]
+}

@@ -199,6 +199,15 @@ class ModelDepsTests(unittest.TestCase):
         self.assertNotEqual(base.units["dsound.dll!#2"], callback_changed.units["dsound.dll!#2"])
         self.assertEqual(base.units["kernel32.dll!HeapAlloc"], callback_changed.units["kernel32.dll!HeapAlloc"])
 
+        time_edit = "era = z // 146_097"
+        self.assertEqual(text.count(time_edit), 1)
+        time_changed = StubModels(text.replace(time_edit, "era = z // 146097", 1))
+        self.assertNotEqual(base.units["kernel32.dll!FileTimeToSystemTime"],
+                            time_changed.units["kernel32.dll!FileTimeToSystemTime"])
+        self.assertEqual(base.units["kernel32.dll!FileTimeToLocalFileTime"],
+                         time_changed.units["kernel32.dll!FileTimeToLocalFileTime"])
+        self.assertIn("user32.dll!PeekMessageA", base.units)
+
     def test_import_reachability_union_crosses_cycles(self):
         reach = import_reachability({1: {2}, 2: {1, 3}, 3: set()}, {3: {"kernel32.dll!ReadFile"}})
         self.assertEqual(reach[1], frozenset({"kernel32.dll!ReadFile"}))

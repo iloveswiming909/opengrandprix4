@@ -1,0 +1,18 @@
+{
+ "_evidence": "Pointee layout for the spatial-index cell/index/mask block used by 0x00453ab0. The builder 0x00452dc0 allocates the cell array, one contiguous u16 triangle-index array and one byte mask array; after counting triangles it walks the cells in order, gives every empty cell a null pointer and makes every nonempty cell's +0 pointer reference the next unused segment of the index array. This six-cell model makes cell 1 empty (covering the empty-cell/advance paths) and gives cells 0 and 2..5 two indices each, so their pointers are contiguous index-array segments and the ten index slots occupy three mask bytes (two bits per slot, packed as 0x00453ab0's u11>>2/u11&3 indexing). Because the current correlation schema cannot add independent offsets to a copied dynamic pointer, the layout uses one composite backing allocation for these read-only objects; 0x00453ab0 performs no heap operations on them, so the observable input is the same memory topology. The two trailing self dwords are generator plumbing in padding after the mask bytes, not game data, and export the index and mask base addresses so the fixed globals 0x009fb0a4/0x009fb0a8 can be correlated with the generated heap block without pinning the oracle heap floor.",
+ "size": "0x48",
+ "fill": "zero",
+ "fields": [
+  {"off": "0x0", "type": "self", "bias": "0x24"},
+  {"off": "0xc", "type": "self", "bias": "0x28"},
+  {"off": "0x12", "type": "self", "bias": "0x2c"},
+  {"off": "0x18", "type": "self", "bias": "0x30"},
+  {"off": "0x1e", "type": "self", "bias": "0x34"},
+  {"off": "0x4", "type": "u16", "values": [2]},
+  {"off": "0x10", "type": "u16", "count": 4, "stride": 6, "values": [2]},
+  {"off": "0x24", "type": "u16", "count": 10, "stride": 2, "lo": 0, "hi": 3},
+  {"off": "0x38", "type": "u8", "count": 3, "stride": 1, "values": [0, 1, 2, 4, 8, 16, 32, 64, 128, 255]},
+  {"off": "0x40", "type": "self", "bias": "0x24"},
+  {"off": "0x44", "type": "self", "bias": "0x38"}
+ ]
+}

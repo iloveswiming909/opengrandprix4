@@ -45,7 +45,7 @@ struct Rec300_006380d8 {
     uint32_t unk_028;         // 0x028 confirmed: 0x004169c3 (w, traced), 0x00416dec (r, global), 0x004190d7 (r, alias) | also read as int32_t (1 use)
     uint8_t pad_02c[0x1];
     uint8_t unk_02d;          // 0x02d confirmed: 0x004190d7 (r, alias)
-    uint8_t unk_02e;          // 0x02e confirmed: 0x0041724d (rrw, traced), 0x004178e0 (r, alias), 0x00417fc5 (r, global) +3
+    uint8_t unk_02e;          // 0x02e confirmed: 0x004171b6 (r, global), 0x0041724d (rrw, traced), 0x004178e0 (r, alias) +4
     uint8_t pad_02f[0x1];
     uint32_t unk_030;         // 0x030 confirmed: 0x004169c3 (w, traced)
     int32_t unk_034;          // 0x034 confirmed: 0x0041724d (w, traced), 0x00419d1c (r, global), 0x0041b479 (r, global) | also read as uint32_t (2 uses)
@@ -74,7 +74,7 @@ struct Rec300_006380d8 {
     uint8_t pad_0a0[0x10];
     int32_t unk_0b0;          // 0x0b0 confirmed: 0x0041f805 (r, alias)
     uint32_t unk_0b4;         // 0x0b4 confirmed: 0x004200a7 (rw, alias)
-    uint32_t unk_0b8;         // 0x0b8 confirmed: 0x004120e4 (w, global), 0x004171b6 (r, global) | also read as uint8_t (2 uses)
+    uint32_t unk_0b8;         // 0x0b8 confirmed: 0x004120e4 (w, global)
     int32_t unk_0bc;          // 0x0bc confirmed: 0x0041f805 (w, alias)
     uint8_t pad_0c0[0x4];
     int32_t unk_0c4;          // 0x0c4 confirmed: 0x0041f28d (w, global), 0x0041f805 (r, alias)

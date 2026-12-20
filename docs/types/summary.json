@@ -1,21 +1,20 @@
 {
  "CarDynamicData": {
-  "beyond": 16,
+  "beyond": 0,
   "conflicts": {
    "multi-field": 7,
-   "narrower": 674,
-   "straddle": 7,
+   "narrower": 602,
    "width": 10
   },
   "fields": {
-   "confirmed": 296,
+   "confirmed": 297,
    "declared": 2,
-   "pad": 16,
-   "partial": 12,
-   "probable": 17,
-   "provisional": 8
+   "pad": 18,
+   "partial": 9,
+   "probable": 15,
+   "provisional": 10
   },
-  "functions": 667,
+  "functions": 679,
   "groups": [
    "g:0x0066fef0",
    "name:R1:car",
@@ -38,22 +37,21 @@
   "struct_re": "Unknown_0066fef0|_Car$"
  },
  "TrackSector": {
-  "beyond": 15,
+  "beyond": 11,
   "conflicts": {
    "multi-field": 3,
-   "narrower": 55,
-   "straddle": 5,
+   "narrower": 41,
    "width": 4
   },
   "fields": {
    "confirmed": 65,
    "declared": 7,
-   "pad": 82,
-   "partial": 5,
+   "pad": 85,
+   "partial": 2,
    "probable": 11,
    "provisional": 24
   },
-  "functions": 123,
+  "functions": 124,
   "groups": [
    "g:0x00866ec0",
    "g:0x00866ecc",

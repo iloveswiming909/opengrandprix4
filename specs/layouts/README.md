@@ -34,12 +34,15 @@ changing the function's memory model. The pattern cannot also use `lo`/`hi`.
 More field options (all validated by `gp4re/input_layouts.py`):
 
 - `"points_into": {"base": "0x8943a0", "stride": "0x160", "lo": 4, "hi": 26}` on
-  a single `u32` global: the value is `base + k*stride` for a random k in
+  a `u32` global: the value is `base + k*stride` for a random k in
   lo..hi, i.e. a record-aligned pointer into a fixed array (end pointers,
-  cursors). `records_008943a0.json` uses it.
+  cursors). It may repeat with `count`/`stride` for a pointer table; every entry
+  draws independently. `records_008943a0.json` uses it.
 - `"alias": "<addr of an earlier field>"`: in about half the cases the field
   holds the same bytes as that earlier field, otherwise its own value
   (equality selectors such as `cmp esi,[0x679d2c]` after `mov esi,[0x679d30]`).
+  With `count`/`stride` on both fields, entry k aliases entry k of the source
+  table; a single source entry broadcasts to every target entry.
 - `"prefix": [0, 1, 5, 22]` on a repeated (`count` > 1) integer global field: draw n
   from the list, give the first n entries nonzero values (from `values` without 0, or
   random) and zero the rest - a table filled up to n slots (all slots used = `count`).
@@ -54,7 +57,11 @@ More field options (all validated by `gp4re/input_layouts.py`):
   emulator's modelled process heap. Use heap ownership when the target passes
   the spec-supplied block itself to `HeapReAlloc`, `HeapFree` or `HeapSize`;
   in an inline spec the same ownership is the fill suffix `@heap`
-  (`ptr[0x40]:bytes@heap`, `{0x204:ptr[0x40]:zero@heap}`).
+  (`ptr[0x40]:bytes@heap`, `{0x204:ptr[0x40]:zero@heap}`). Nested inline fills
+  can use the same suffix at every level, so a finite heap-owned list is
+  expressible without a new schema, for example a root node whose `+0x230`
+  link is another heap node or null:
+  `{0x230:nptr[0x234]:{0x230:u32{=0}}@heap}@heap`.
 
 - `"type": "vec"` on a pointer-buffer field: one coherent dynamic-array state
   (the scan/grow vector idiom) instead of independent dwords. Use it when the
@@ -62,12 +69,12 @@ More field options (all validated by `gp4re/input_layouts.py`):
   fields fault the scan (null pointer, nonzero capacity) or end external
   (`HeapReAlloc` of a block the run did not allocate). The field writes:
   - the records pointer at `off`: null only when the capacity is zero,
-    otherwise a heap-owned block of exactly `capacity*record` bytes, so
-    `HeapReAlloc` of it is valid;
+    otherwise a heap-owned block of exactly `capacity*slots_per_capacity*record`
+    bytes, so `HeapReAlloc` of it is valid;
   - the capacity dword at `"capacity_off"`, drawn small (0..8, sometimes 0x10);
   - the count of used leading records at `"count_off"` (optional): `count ==
-    capacity` in about a third of the cases (the grow path), otherwise uniform
-    below it (the reuse path);
+    capacity*slots_per_capacity` in about a third of the cases (the grow path),
+    otherwise uniform below it (the reuse path);
   - `-1` or an in-range index at `"index_off"` (optional): a cached/pending
     slot of the object;
   - with `"free_off"` (a dword offset inside each `record`-byte record): the
@@ -81,6 +88,25 @@ More field options (all validated by `gp4re/input_layouts.py`):
   {"off": "0xba8", "type": "vec", "record": "0xc", "capacity_off": "0xba0",
    "index_off": "0xbac", "free_off": 4, "fill": "bytes"}
   ```
+
+  `slots_per_capacity` defaults to 1. Set it when the capacity dword counts
+  groups rather than entries: 0x0045e130 grows when count `+8` reaches
+  capacity `+0x10` times eight, with parallel arrays at `+0xc` (0x1c-byte
+  entries) and `+0x14` (dwords):
+
+  ```json
+  {"off": "0xc", "type": "vec", "record": "0x1c", "capacity_off": "0x10",
+   "count_off": "0x8", "slots_per_capacity": 8, "fill": "bytes",
+   "parallel": [{"off": "0x14", "record": 4}]}
+  ```
+
+  Every `"parallel"` entry is a separate heap-owned array whose length in
+  entries is the same `capacity*slots_per_capacity`; the arrays are present or
+  absent together. A vector that keeps no spare capacity at all (0x00454550
+  and 0x004544c0, whose pointer is reallocated on every append) writes the
+  same dword offset as `"capacity_off"` and `"count_off"`; the heap block is
+  then exactly `count*record` bytes. That aliased form requires
+  `slots_per_capacity` 1.
 
   `vec` cannot repeat and needs no other options; the pointer is always
   heap-owned.
@@ -111,6 +137,79 @@ reads two families of state reuses both layouts instead of copying fields.
 `"sign_of": "<addr of an earlier dword field>"` makes a dword the sign
 extension of that field (0 or 0xffffffff): the high half of a 64-bit pair
 `lo, hi = lo >> 31` as produced by `cdq`.
+
+## Correlated generated inputs (`corr=`)
+
+Inline specs may add a `corr={...}` option when independent draws cannot express
+a valid cross-field state. Rules run after every argument, global layout and
+`gfields` entry has been generated, in written order, and overwrite declared
+input-memory bytes only. Argument/register roots locate memory through their
+input values; `corr` cannot rewrite the scalar value of an argument or register
+itself:
+
+```text
+corr={
+  0x00a66234:copy[0x00a4dc28*+0x1fb0],
+  0x00a66238:nonzero_if[0x00a66234],
+  arg0+0x48*+0x88#3/0xa0:near[arg0+0x48*+0x68#3/0xa0,2.0]
+}
+```
+
+A path root is an absolute generated-memory address (`0x00a66234`), an ordinal
+input (`arg0`, counting the spec's inputs from zero) or a general-purpose input
+register. A
+step `+N`/`-N` adds a byte offset; `*` dereferences the dword at the current
+address. Thus `0x00a4dc28*+0x1fb0` reads the object pointer at `0x00a4dc28`
+and names that object's `+0x1fb0` field, while `arg0+0x48*+0x88` reads the
+array pointer at `arg0+0x48` and names array `+0x88`. A `#count/stride` step
+repeats the path at the position where it is written: `...+0x88#3/0xa0` walks
+records inside one array, while `0x00a955bc#3/4*+0` walks a dword table of
+pointers and then dereferences entry k. A repeated source must have count 1 or
+the target's count.
+
+Operations:
+
+- `copy[source[,width]]`: copy the bytes in about half the cases, leaving the
+  independently generated target in the rest (equality and inequality paths).
+  `copy_always` copies in every case. Width defaults to 4.
+- `nonzero_if[source[,width]]`: the target is zero whenever the source dword
+  is zero and otherwise keeps its independent draw (width defaults to 4). Use
+  it for valid conditional state such as "lock flag set only while the buffer
+  pointer is non-null"; the target's own type/values choose how often the valid
+  nonzero state occurs.
+- `near[source,radius]` / `near64[source,radius]`: write an f32/f64 target as
+  the source value plus a delta in `[-radius,radius]`; a quarter of the cases
+  are exact copies. Use it for geometric anchors that must stay near another
+  generated coordinate while still varying independently enough to cross a
+  threshold.
+- `near_fixed[source,scale,radius]`: read the source as a signed dword,
+  convert `int32 * scale` to an f32 target, then apply the same exact-or-near
+  distribution as `near`. Fold integer shifts and fixed-point conversion
+  factors into `scale`. For `0x004d9350`, the position chain uses
+  `(i32 >> 5) * 0.3048 / 512`, so `scale` is `1.8603516e-5` and the table
+  entries are selected before dereferencing:
+
+  ```text
+  corr={
+    arg0+0x48*+0x68#3/0xa0:near_fixed[0x00a955bc#3/4*+0,1.8603516e-5,2.0],
+    arg0+0x48*+0x6c#3/0xa0:near_fixed[0x00a955bc#3/4*+8,1.8603516e-5,2.0],
+    arg0+0x48*+0x70#3/0xa0:near_fixed[0x00a955bc#3/4*+4,1.8603516e-5,2.0],
+    arg0+0x48*+0x88#3/0xa0:near_fixed[0x00a955bc#3/4*+0,1.8603516e-5,2.0],
+    arg0+0x48*+0x8c#3/0xa0:near_fixed[0x00a955bc#3/4*+4,1.8603516e-5,2.0],
+    arg0+0x48*+0x98#3/0xa0:near_fixed[0x00a955bc#3/4*+0,1.8603516e-5,2.0],
+    arg0+0x48*+0x9c#3/0xa0:near_fixed[0x00a955bc#3/4*+4,1.8603516e-5,2.0]
+  }
+  ```
+
+  The first three rules also correlate the entry-time current positions: the
+  target copies them to its old-position fields before overwriting them from
+  the fixed-point channel, so both small and large per-frame movement occur.
+
+Every path must resolve inside generated input memory. If a nullable input
+pointer in the middle of a path is null, only that repeated element is skipped
+(its independent draw is left unchanged); a bad root, nonzero wild pointer or
+undeclared target is an inconclusive input-spec error, not a reconstruction
+failure.
 
 A pointer-buffer layout may set `"fill": "bytes"` at the top level: unlisted
 bytes are then random instead of zero, and only the listed fields (valid

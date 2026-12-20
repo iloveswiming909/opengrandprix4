@@ -32,7 +32,7 @@ src/gp4/c/0041/004121c7.cpp	0x004121c7	GP4_ARRAY(uint8_t,0x006380d8)	raw	0x4c:ui
 src/gp4/c/0041/004168df.cpp	0x004168df	GP4_ARRAY(uint8_t,0x006380d8)	raw	0x0:uint32_t:w	unk_000 (4 B, confirmed)		no
 src/gp4/c/0041/00416b58.cpp	0x00416b58	GP4_ARRAY(uint8_t,0x006380d8)	raw	0x264:uint32_t:w	unk_264 (4 B, confirmed)		no
 src/gp4/c/0041/00416dec.cpp	0x00416dec	GP4_ARRAY(uint8_t,0x006380d8)	raw	0x1c:uint32_t:r; 0x28:uint32_t:r; 0x40:uint32_t:r	unk_01c (4 B, confirmed); unk_028 (4 B, confirmed); unk_040 (4 B, confirmed)		no
-src/gp4/c/0041/004171b6.cpp	0x004171b6	GP4_ARRAY(uint8_t,0x006380d8)	raw	0xb8:const uint8_t:r	unk_0b8 (4 B, confirmed)	0xb8 narrower (const uint8_t in unk_0b8, 4 B)	no
+src/gp4/c/0041/004171b6.cpp	0x004171b6	GP4_ARRAY(uint8_t,0x006380d8)	raw	0x2e:const uint8_t:r	unk_02e (1 B, confirmed)		no
 src/gp4/c/0041/00417db1.cpp	0x00417db1	GP4_ARRAY(uint8_t,0x006380d8)	raw	0x1d4:uint32_t:w	unk_1d4 (4 B, confirmed)		no
 src/gp4/c/0041/00419ccf.cpp	0x00419ccf	GP4_ARRAY(Unknown_006380d8,0x006380d8)	raw	0x0:Unknown_006380d8[?]:r	unk_000 (4 B, confirmed)		yes
 src/gp4/c/0041/00419d1c.cpp	0x00419d1c	GP4_ARRAY(Unknown_006380d8,0x006380d8)	member	0x34:int32_t:r; 0x3c:int32_t:r; 0x80:uint32_t:w; 0x84:uint32_t:w; 0x88:uint32_t:w; 0x1f0:int32_t:r	unk_034 (4 B, confirmed); unk_03c (4 B, confirmed); unk_080 (4 B, confirmed); unk_084 (4 B, confirmed); unk_088 (4 B, confirmed); unk_1f0 (4 B, confirmed)		yes
