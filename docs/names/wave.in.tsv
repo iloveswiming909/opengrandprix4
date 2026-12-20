@@ -904,3 +904,227 @@ address	name	kind	evidence	confidence
 0x0050a1a0	Cursor_Show	function	accepted; shows the mouse cursor: IDirect3DDevice8::ShowCursor on device 0x00a6c0fc, loads IDC_ARROW, user32 ShowCursor until the counter is non-negative, restores the saved cursor; sets the shown flag	medium
 0x0050a230	Cursor_Hide	function	accepted; hides the mouse cursor: IDirect3DDevice8::ShowCursor(FALSE), ShowCursor(FALSE) until the counter is negative, saves the previous cursor at 0x00b2cf04, clears the shown flag	medium
 0x005da750	Bink_GotoFrame	function	accepted; seeks the Bink movie handle at +0 to the given frame: BinkGoto(bink, frame, 0)	medium
+0x004080c9	Car_GetFuelLaps	function	accepted; pushal worker returning the word at +0x224 of the car record in esi, the fuelLaps_0x224 field of CarDynamicData (GP4PP); sole caller LcdWriteFuel formats it for the fuel LCD	medium
+0x00408323	Car_GetField0de	function	accepted; pushal worker returning the sign-extended word at +0xde of the car record in esi (unk_0de in CarDynamicData, still a GP4PP placeholder); sole caller Emitter_SpawnBurst; field meaning unknown	low
+0x0040b61c	Car_IsWetTrack	function	accepted; pushal worker testing bit 0 of the byte at +0x230 of the car record (flags_0x230, GP4PP CarFlags230 bit0 'wetTrack'), leaving CF set when it is set; sole caller isTrackWetFunc	medium
+0x00410990	TrackScale_PercentCached	function	accepted; pushal wrapper around TrackScale_Percent (track index 0x007ad894, value word 0x007ad8a2) storing the result word at 0x007c2e96; callers are todo text-out routines that read the cached value	medium
+0x004159e3	Sim_UpdateEngineScalars	function	accepted; recomputes the paired scalars 0x00603a00/0x00603a04 as max(base, base - clamped(0x0063b834-0x0066d814)*scale>>14) with floors 0x00603a0c/0x00603a5c; sole caller Sim_Step; behaviour only	low
+0x004188c2	Sim_ClearTickTables	function	accepted; clears fields +0 and +0xa4 of the 0x16-record table at 0x00625abc and rotates field +0 of the 0x10 records at 0x0063decc into +4 before clearing; sole caller Sim_Step; behaviour only	low
+0x004247e5	Session_ClearFlagTable	function	accepted; zeroes the 64-byte flag table at 0x0063bcfc; sole caller Session_Start; behaviour only	low
+0x004340bd	Session_ClearDwordTable	function	accepted; zeroes the 16 dwords at 0x0062ff6c; callers Session_Start and a deferred routine; behaviour only	low
+0x004340d3	Session_ClearDwordTable2	function	accepted; zeroes the 4 dwords at 0x0062fc18; callers Session_Start and a deferred routine; sibling of Session_ClearDwordTable; behaviour only	low
+0x004340f0	Session_ClearDwordTable3	function	accepted; zeroes the 4 dwords at 0x0063b94c; sole caller Session_Start; sibling of Session_ClearDwordTable; behaviour only	low
+0x00434e54	Sim_AccumulateModA00	function	accepted; adds 0x00603854 to the accumulator 0x0063b840, peels 0xa00 steps off while positive and stores the count at 0x00602a94 (tick phase + step count); sole caller Sim_Step; behaviour only	low
+0x0043981a	Collision_ClipEdge	function	accepted; Cohen-Sutherland clip of box edge ecx (vertex/outcode arrays at 0x607ca0..0x607d60) against the bounds at 0x607a2c..0x607a40, up to 6 rounds; CF=1 when the edge touches the box; sole caller Collision_OrientedBoxOverlap tries edges 0..11	medium
+0x0043a024	Sim_MarkFlaggedRecords	function	accepted; marks field +0x74 of each flagged record (flag table 0x0063bcfc, record table 0x0063bd7c, 0x74-byte stride) with -1 and clears the 16 bytes at 0x0063db7c; sole caller Sim_Step; behaviour only	low
+0x0043cd01	Engine_LookupPowerPair	function	accepted; returns two word-table entries at index eax (0x0062eaf4 into edx, 0x0062eb0a into eax), each biased by -0x8031; sole caller Engine_ScalePowerPair; behaviour only	low
+0x004422b9	Session_ClearBitBuffer	function	accepted; rep-stosb clear of the 0x7d00-byte buffer at 0x00630238 and the dwords 0x00630230/0x0063022c; sole caller Session_Start; behaviour only	low
+0x0044cb50	Renderer_QueueCommand16	function	accepted; queues render command 0x16 into the object's command queue at +0x674 (or updates the value of the entry already cached in slot +0x58a), deriving the value from mode +0x554 and its flag bytes; 30+ callers including CGP4AdvancedCarShader_SetupPass, CSkyDome_Render and CGP4Font::EndScene	medium
+0x0044f050	Renderer_ClearPoolKey	function	accepted; finds the first 12-byte entry in the table at +0xba8 (count +0xba0) whose key at +4 equals the argument, clears that key and stores the index at +0xbac; callers RenderBuffers_Release and GP4VB::FinaliseD3DXObjects release paths	low
+0x004513b0	TextureManager_FindByName	function	accepted; scans the texture-record table (+0x24, 0x4c-byte records, used flag +0) for one whose file basename matches the argument up to its extension (CRT strrchr/strnicmp); callers D3D_LoadCars, CarRenderer_ReleaseAll	medium
+0x00458270	Mesh_SumKindValues	function	accepted; sums a per-record value over the 0x1cc-byte records at +0x1f0 (kind +0x14c: 2 -> +0x158, 1 -> +0x158/3, else +0x180); callers SlotItem_ScaleAmount, LoadCarRelatedMesh; twin of 0x004582c0	low
+0x004582c0	Mesh_SumKindValues2	function	accepted; identical twin of Mesh_SumKindValues over the same record layout (kind +0x14c: 2 -> +0x154, 1 -> +0x154/3, else +0x180); same two callers SlotItem_ScaleAmount, LoadCarRelatedMesh	low
+0x0045a1d0	TextParser_SkipSeparator	function	accepted; advances the cursor at +8 past the next ',' or ';' (whichever is first) unless flag +0x10 is set; 24 callers, the MeshFile_*/MeshBin_* text readers	medium
+0x0045a230	TextParser_ReadValue	function	accepted; reads the next token: a raw dword in binary mode (flag +0x10) else the CRT char reader on the cursor, then skips the separator; 29 callers, the MeshFile_*/MeshBin_* readers	medium
+0x0045a2c0	TextParser_NextLine	function	accepted; moves the cursor at +8 to the next line break and past the '\n'/'\r' run (at most one of each), unless flag +0x10 is set; 31 callers, the MeshFile_*/MeshBin_* readers and CGP4Mesh::Load	medium
+0x0045a330	TextParser_MatchKeyword	function	accepted; longest-match keyword scan of the 60-string table at 0x0063ef90 against the text at the cursor (strncmp), or an index read in binary mode; returns the index or -1; callers the MeshFile_* readers, MeshBin_ReadNamedMatrixList, TextParser_ReadKeyword	medium
+0x0045a3f0	TextParser_ReadFloat	function	accepted; reads one float: raw 4 bytes in binary mode else atof on the cursor, then skips the separator; 20 callers, the MeshFile_*/MeshBin_* readers	medium
+0x0045b070	Mesh_SetMatrixRecord	function	accepted; copies the 16 dwords (a 4x4 matrix) at the argument into record Index (0x94-byte stride) of the table at Tables->+8 and clears the record flag bytes; caller MeshSetTransform	medium
+0x0046c370	CAnim_AdvanceFrames	function	accepted; advances the frame counters of the animation entries at +0x228 (rate float +0, frame +0xc, timer +0x10): adds elapsed and wraps the frame at Limit04 when the timer passes ftol(0x005f0770/rate); caller CAnim::GetTextureHandle	medium
+0x0046f430	String_LowerCase	function	accepted; lower-cases the argument string in place (A-Z + 0x20); callers include CFlagManager::CFlagManager and Feature_ResolveIndex	low
+0x00471ee0	CountedString_SetLength	function	accepted; sets the length field at +8 and NUL-terminates Data04[length]; callers CountedString_Append, CGP4Font::RestoreDeviceObjects and the font/string writers	medium
+0x00475a60	CountedString_AssignSubstr	function	accepted-runtime; counted-string assign of the substring [pos,pos+count) of src with the shared-buffer refcount handling of the CountedString family (CountedString_Reserve, CountedBlock_ReleaseIf); caller CGP4Font::RestoreDeviceObjects	medium
+0x00481710	Object_FreeBlock	function	accepted; CRT free() of the block pointer stored at this+0; 20 callers including ComObjectSet_Destructor	low
+0x00485160	ShaderDesc_Fill	function	accepted; fills three out-params (0x33, 2, GetShader entry 0x12 or 0x0d by the byte flag 0x00a4d5e8); no callers (callback/table slot)	low
+0x004851a0	ShaderDesc_Fill2	function	accepted; fills three out-params (0x33, 2, GetShader entry 0x0e); no callers (callback/table slot); sibling of ShaderDesc_Fill	low
+0x00495a40	ShaderDesc_Fill3	function	accepted; fills three out-params (0x15, 1, GetShader entry 0x0b); no callers (callback/table slot); sibling of ShaderDesc_Fill	low
+0x004874a0	SceneParams_StoreValue	function	accepted; stores a float in slot index at +0x30, then computes and stores its band (threshold rows at 0x00a4d5ec) at +0xe4 and 1.0f/the value at +0x100; caller SceneParams_DistributeBudget	medium
+0x0048ab70	SceneParams_GetThreshold	function	accepted; returns the threshold-table float at 0x00a4d5e8[slot*5 + base[slot]] for the slot mapped to index by 0x006444d0; sole caller SceneParams_DistributeBudget	medium
+0x0048aba0	SceneParams_GetBlockValue	function	accepted; returns a dword at +0x88+slot*4 of the per-index block (record at self+index*0x2a0 +0x178, slot via 0x006444d0/0x00644294); sole caller SceneParams_DistributeBudget	medium
+0x0048ac10	Renderer_SetViewDirection	function	accepted; negates two points, transforms them through the inverse of the view matrix at +0x334 (D3DX thunks), stores the normalised mid-direction at +0x4a14, a clamped value in shader 0xe and the heading angle at +0x4a20; sole caller 0x0049a1a0 (todo)	low
+0x0048afa0	Renderer_BuildGroundPlane	function	accepted; builds the ground plane at +0x4a3c under the object's position: collision-mesh triangle plane (CollisionMesh_QueryPoint) when hit below and facing up, else the object's up axis through a transformed point; sets +0x4a4c valid	medium
+0x0048e060	CarGfx_MultiplySlotMatrix	function	accepted; calls the D3DX matrix-multiply-shaped thunk 0x0055c3ee on (out, record self+index*0x40+0x4368, matrix self+0x334); sole caller CarGfx_RefreshSlotVectors	medium
+0x0048ed40	CarTexture_FillRect	function	accepted; fills slot index (stride 0x540) of the dynamic-texture record with a rectangle: corner points, texture coords and scaled copies; sole caller CCarDynamicTexture_FillRectTable	medium
+0x00494ab0	Vec3i_Set	function	accepted; stores its three arguments at +0/+4/+8 and returns this (12-byte value constructor); caller Spray_UpdateCameraEmitter	low
+0x00494ad0	Vec3_Add	function	accepted; out = other + self for three floats, returning the out pointer; caller Spray_UpdateCameraEmitter	low
+0x00499f50	VertexGrid_CopyDefaults	function	accepted; copies the six-dword block at 0x00a532b4 to the destination; caller VertexGrid_WriteCell; behaviour only	low
+0x004a1d70	CarTextures_ReleaseIds	function	accepted; releases the ten pool ids in a block (first three plus six more), resetting each to -1 and skipping ids that match the default block 0x00a58ad4; release routine is Object_ReleaseByVtable; sole caller CarTextures_FreePools	medium
+0x004a2a90	TexturePool_IsDefaultIds	function	accepted; returns p == 0x00a58ad4 (the default id block of CarTextures_ReleaseIds); sole caller RenderState_SelectDiffuseSource	medium
+0x004a4660	Renderer_SetMouseStyle	function	accepted; stores the pointer-style dword 0x00a58ad8 into field +0xb0 of GetShader object 0xe when flag 0x00a4d5e8 and the argument are set, else -1; sole caller 0x0049a1a0 (todo)	low
+0x004a5f70	D3DDevice2_SetField988	function	accepted; stores the argument in the dword global at 0x00a70988 and returns 0; sole caller D3DDevice2_Teardown	low
+0x004a5f80	D3DDevice2_SetField98c	function	accepted; stores the argument in the dword global at 0x00a7098c and returns 0; sole caller D3DDevice2_Teardown	low
+0x004ab9d0	Display_TickSmoothing	function	accepted; per-tick update: bumps counter 0x00a70994, steps 0x00a70a0c toward 2*level+1 (level = byte 0x00a6c120 above 2), derives the two screen constants 0x0065f034/0x0065f030; sole caller Display_Present	medium
+0x004ac170	Dir_SelectDataDrive	function	accepted; calls Dir_SelectDrive with al = 1 (data-drive selection) and returns its registers; callers are todo file routines	medium
+0x004b22a0	D3DDevice2_SetZFuncAlways	function	accepted; SetRenderState(D3DRS_ZFUNC 0x17, D3DCMP_ALWAYS 8) on the second device global 0x00a6c0fc; sole caller D3DDevice2_Teardown	medium
+0x004c6550	Material_RefreshSlots	function	accepted; refreshes the shared parameter block at 0x00a71768 (defaults or UnkMaterialFunction-registered values) and writes its seven dwords into slot Index0c of every listed object's vertex block; returns the entry count	low
+0x004c86d0	Renderer_PushLight	function	accepted; pushes the object's D3DLIGHT8 at +0x68 to the device as light 0, mirrors it in the renderer, LightEnable(0, arg&0xff) and records both through DeviceQueueRenderState (slots 0x8b/0x89); 7 callers	medium
+0x004cb040	PointerVector_Free	function	accepted; when the block pointer at +8 is set, releases it through PointerVector_FreeBlocks (tail jump); caller is a todo teardown	low
+0x004d28f0	Record_NotifySink	function	accepted; calls Shared_EmptyMethod then forwards to vtable slot 5 of the sink at +0x8c with the arg byte merged into the second argument; callers are todo record routines	low
+0x004d4720	Stream_Seek	function	accepted; maps seek mode 0/1/2 to SEEK_SET/CUR/END and calls CRT fseek (returns 1 for other modes); callers MixFile_ReadExpected, MixFile_ReadGlob, Class_005f9c80_PlayVoice	medium
+0x004d4770	Stream_Tell	function	accepted; returns the low dword of the CRT fgetpos of the file; callers MixFile_ReadExpected, MixFile_ReadGlob, Class_005f9c80_PlayVoice	medium
+0x004d47d0	Stream_SetCurrent	function	accepted; selects the current stream pointer 0x006604a8 (the argument, or the default block 0x009fb2d4 when null); callers MixFile_* and Class_005f9c80_PlayVoice	medium
+0x004d4b50	Record_NotifySinkChild	function	accepted; stores this into child+0x58 then calls vtable slot 0x14 of the sink at +0x54 with (child, its word +4, arg); caller Class_005f0f08::Class_005f0f08	low
+0x004d4b80	Record_AppendBounded	function	accepted; appends a nonzero value to the bounded dword list at +0x60 (count +0x65, capacity +0x64), returning 0 or 1 when full/zero; callers Class_005f0e18_ResolveHelpers, Class_005f0e3c_ResolveHelpers	low
+0x004d4c30	Record_SetField10	function	accepted; stores the low byte of the argument at +0x10 (Shared_EmptyMethod prologue); caller Class_005f0e00_SelectRecord	low
+0x004d4c50	Record_SetPair38	function	accepted; stores its two arguments at +0x38 and +0x3c (Shared_EmptyMethod prologue); callers in the 0x4d01xx record family	low
+0x004d4c70	Record_SetTriple14	function	accepted; stores its three arguments at +0x14/+0x18/+0x1c (Shared_EmptyMethod prologue); callers Class_005f0e00_SelectRecord and the 0x4d01xx family	low
+0x004d4c90	Record_SetTriple20	function	accepted; stores its three arguments at +0x20/+0x24/+0x28 (Shared_EmptyMethod prologue); callers Class_005f0e00_SelectRecord and the 0x4d01xx family	low
+0x004d4cb0	Record_GetField10	function	accepted; copies the byte at +0x10 to the out pointer (Shared_EmptyMethod prologue); todo callers	low
+0x004d4cd0	Record_GetPair38	function	accepted; copies the dwords at +0x38/+0x3c to two out pointers (Shared_EmptyMethod prologue); todo callers	low
+0x004d4cf0	Record_GetTriple14	function	accepted; copies the dwords at +0x14/+0x18/+0x1c to three out pointers (Shared_EmptyMethod prologue); todo callers	low
+0x004d4d20	Record_GetTriple20	function	accepted; copies the dwords at +0x20/+0x24/+0x28 to three out pointers (Shared_EmptyMethod prologue); todo callers	low
+0x004d4d50	Record_GetField42	function	accepted; copies the byte at +0x42 to the out pointer (Shared_EmptyMethod prologue); todo callers	low
+0x004d4d70	Record_GetWords44	function	accepted; copies the six words at +0x44..+0x4e to six out pointers (Shared_EmptyMethod prologue); todo callers	low
+0x004d4fd0	Record_Arm	function	accepted; when the record's flag +4 is clear stores the three arguments at +0x140/+0x144/+0x13c and sets it; always returns 1; no callers (vtable slot)	low
+0x004d5af0	Guid_CopySwapped	function	accepted; copies a 16-byte GUID record dst<-src byte-swapping Data1/Data2/Data3; todo callers	low
+0x004d5b70	Guid_CopySwapped2	function	accepted; same GUID endian copy as Guid_CopySwapped with swapped argument order (src first); caller Audio_SaveDeviceSettings	medium
+0x004d6ab0	Record_SetField25c	function	accepted; stores the argument at +0x25c then calls virtual slot 3 of the child at +0x228 when set; sole caller Class_005f0cec_SetFieldC	low
+0x004d7e50	CrowdData_ParsePoints	function	accepted; parses the crowd-data text (samples\crowddata\%s.crd per the comment and loader) into up to 40 xyz point triples at +0x1c, count at +0x1fc; caller is the 0x4d8020 loader	medium
+0x004dc1d0	AnimReplay_ClearRecord	function	accepted; zeroes the three dwords of a 12-byte record; caller AnimReplay_AllocStorage	low
+0x004ddbe0	RenderResource_FreeChild	function	accepted; runs RenderResource_FreeObject on the child at +4 then tail-calls the (todo) self-cleanup 0x004db820; callers are teardown paths	low
+0x004e4510	Class_005f0d3c_ReadItem	function	accepted; bounds-checked read of element index of the dword vector (items +4, count +0xc): 4 past end, 3 empty, 0 + value in *out; sole caller Class_005f0d3c_CollectEntries	medium
+0x004fdca0	Options_NarrowText	function	accepted; narrows a zero-terminated u16 string into a byte buffer for at most count chars (drops <0x20, terminates the result); caller Options_SetBoundText	medium
+0x00502e90	Options_DescribeTable	function	accepted; iterates the 12-byte option-record table at 0x0066b188 (sentinel field +0) calling Options_DescribeEntry on each; caller 0x0052c6be	medium
+0x00502ec0	Options_DescribeTable2	function	accepted; iterates the table at 0x0066b110 calling Options_DescribeEntry on each record; sibling of Options_DescribeTable	medium
+0x00502ef0	Options_DescribeTable3	function	accepted; iterates the table at 0x0066b0c8 calling Options_DescribeEntry on each record; sibling of Options_DescribeTable	medium
+0x00502f20	Options_DescribeTable4	function	accepted; iterates the table at 0x0066b028 calling Options_DescribeEntry on each record; sibling of Options_DescribeTable	medium
+0x00503040	Options_DescribeTable5	function	accepted; iterates the table at 0x0066b2d8 calling Options_DescribeEntry on each record; caller FrontEnd_TrackSelectScreen	medium
+0x00503070	Options_DescribeTable6	function	accepted; iterates the table at 0x0066b2f0 calling Options_DescribeEntry on each record; sibling of Options_DescribeTable	medium
+0x005030a0	Options_DescribeTable7	function	accepted; iterates the table at 0x0066b2b4 calling Options_DescribeEntry on each record; sibling of Options_DescribeTable	medium
+0x00503430	Options_DescribeTable8	function	accepted; iterates the table at 0x0066b338 calling Options_DescribeEntry on each record; sibling of Options_DescribeTable	medium
+0x00504c00	Win_PostCommand	function	accepted; posts message 0x401 to the main window via Win_PostAndPump, runs the todo 0x00509ee0 and clears the flag byte 0x00b1d3e1; caller 0x00532065	low
+0x0050ad3a	Trig_ScaleComponents	function	accepted; scales the three signed vector components in eax/ebx/ecx by |v|*15>>11 capped at 120, restoring the sign (x87-free); callers Trig_DirectionComponents, Trig_NegDirectionComponents	medium
+0x0050bfe4	TileCache_TileAddress	function	accepted; decodes a 9-bit tile code in eax into the address of its block in the texture cache (row/mid/high fields + base 0x0073d250); caller View_RemapTileSpan	low
+0x0050c04d	TileCache_BlockAddress	function	accepted; address of the (7-(eax&7))th 0x2000-byte block from the base pointer 0x0073d258; caller Map_MarkLineCells	low
+0x0050c88c	Map_MarkChainCells	function	accepted; pushal walker of the linked 8-byte entry chain (table 0x00679d3c, record from word +0x7a of the map record) calling Map_MarkLineCells on each entry until the record's end index; sole caller 0x0050e938 (todo)	low
+0x005147f6	HudText_MatchKeyword	function	accepted; compares the text at esi byte by byte with up to ten consecutive zero-terminated strings at ebx, returning the entry index (10 on no match); callers HudText_ParseLcdp, HudText_ParseHlight	medium
+0x00514877	HudText_ParseRecord	function	accepted; dispatches a HUD text record on its first character: 'h' to the four-number parser HudText_ParseLcdp, else the seven-byte parser HudText_ParseHlight; caller 0x0051488e	medium
+0x00514dcf	Display_TriggerCarEvents	function	accepted; when flag 0x0066d7a4 is clear and the record pointer 0x00679d2c is set, sets bit 0x20 of record byte +0x83 and runs Display_PumpCarEvents; caller Session_MainLoop	medium
+0x005164f1	TVOverlay_ReadCarField28	function	accepted; pushal worker copying the dword at +0x28 of the selected car record 0x00679d30 to 0x00a6987c; sole caller CGP4TVOverlay_RenderElement	medium
+0x00516686	TVOverlay_ReadCarField20	function	accepted; pushal worker copying the dword at +0x20 of the selected car record 0x00679d30 to 0x00a6987c; sole caller CGP4TVOverlay_RenderElement	medium
+0x005166c5	TVOverlay_ReadCarField24	function	accepted; pushal worker copying the dword at +0x24 of the selected car record 0x00679d30 to 0x00a6987c; sole caller CGP4TVOverlay_RenderElement	medium
+0x00516792	TVOverlay_ReadCarFields	function	accepted; pushal worker copying dwords +0x70 and +0x28 of the selected car record 0x00679d30 to 0x00a69880/0x00a6987c; sole caller CGP4TVOverlay_RenderElement	medium
+0x005168ce	Hud_PublishDriverInfo	function	accepted; looks up the driver slot selected by word 0x00852d72 in the order table and publishes its car number, byte-table entry, DriverNames_ForCar result and key to 0x00852d7c/0x00a6987c..84; caller 0x004829f0	medium
+0x0051adc0	Hud_CarSegmentValue	function	accepted; returns the 11-bit value at +0x1a of the car's current track-segment pointer (+0x1c of the car record in esi); sole caller Hud_BuildCarOrderLine	low
+0x0051adcd	Hud_SegmentValue	function	accepted; returns the 11-bit value at +0x1a of the track-segment pointer at index eax in table 0x006f2f6c; sole caller Hud_BuildCarOrderLine	low
+0x0051addd	Car_ClampedRecord	function	accepted; tail wrapper on GetCarDynamicData (eax = clamped record of the 0x0066fef0 table); no callers	low
+0x005252cf	ViewMode_PublishTriple	function	accepted; publishes a 3-dword triple to 0x00811a94..9c from the parallel tables 0x006f37ec/0x006f386c/0x006f38ec indexed by 0x00679bd8 when flag byte 0x0066d7a4 is in the right state, else resets them; sole caller Keys_PollViewMode	medium
+0x0052ae08	RaceTime_SplitMillis	function	accepted; splits a millisecond count in eax into globals 0x008236b4..c0 (hours/minutes/seconds/ms); caller RaceTime_Format	medium
+0x0052b15c	Options_ParseBuffer	function	accepted; runs Options_ParseText on the text buffer 0x0081d390 with the seen-word mask cleared and returns 1 when it left no error; sole caller Win95_Startup	medium
+0x0052d51c	MenuChain_FillIndexTriples	function	accepted; fills four three-dword tables at 0x0081e3e8..0x0081e408 with consecutive ids from base = [0x00823690]*6 + 0x1e9 (forward and reversed pairs); sole caller MenuChain_MarkFlags	low
+0x0052ecb0	NetMsg_WriteBytePair	function	accepted; writes two bytes to the output cursor: the lower of words 0x007c2e9c/0x007c2e96, then the low byte of 0x007c2e96; sole caller NetMsg_BuildRecord	low
+0x0052ecdc	NetMsg_WriteByte	function	accepted; appends the byte at 0x007c2ea9 to the output cursor in edi; sole caller NetMsg_BuildRecord	low
+0x0052f408	Mask_NthSetBitChar	function	accepted; returns in al the character 0x60 + position of the (eax+1)-th set bit of the mask at 0x0081e5d4 (0x63 when the mask runs out); caller Menu_DriveItemEvent	low
+0x0052f4f9	FileRec_IndexChar	function	accepted; maps the low 5 bits of al to a character: 'a'..'z' below 0x1a else the '0'..'9' range; callers FileRec_BuildName, FileRec_LoadEntry	medium
+0x00532c59	Shared_EmptyThunk	function	accepted; call Shared_EmptyMethod; ret - a no-op trampoline; no callers	low
+0x00532e90	TempFile_WriteThunk	function	accepted; tail wrapper on TempFile_CachedWrite (all registers pass through); no callers	medium
+0x00532e96	TempFile_ReadThunk	function	accepted; tail wrapper on TempFile_CachedRead (all registers pass through); no callers	medium
+0x005337ee	Dir_VerifyDataDrive	function	accepted; runs Dir_SetDataDrive with al = 1 and sets word 0x007a93e4 = 0x8000 when it reports failure through CF; no callers	medium
+0x00533801	Shared_EmptyPair	function	accepted; calls Shared_EmptyMethod twice and returns; no callers	low
+0x00535239	Chain_NextFlagIndex	function	accepted; round-robin search over the four flag bytes at 0x00b1bb74 starting at index 0x007ab4b4: stores and returns the first nonzero index (4 when none); sole caller Chain_Nth	medium
+0x00536437	FileRecord_Checksum	function	accepted; checksum accumulator over ecx bytes: bx = rol16(bx,3)+byte, dx += byte, bp |= byte per byte; callers FileRecord_Load, FileRecord_Save	medium
+0x005368c3	Dir_SetCurrent	function	accepted; SetCurrentDirectoryA wrapper (import thunk): eax = the directory string, returns the BOOL; callers Dir_SetDriveRoot, Dir_SelectDrive, Dir_SetDataDrive	medium
+0x0053700e	FileRecord_LzExpand	function	accepted; LZ-style stream expander: flag bytes (LSB first) cover 8 items each, bit 0 = literal byte, bit 1 = 2-byte match token (13-bit distance, 3-bit length); sole caller FileRecord_Load	medium
+0x00537048	FileRecord_LzSize	function	accepted; walk-only twin of FileRecord_LzExpand returning the expanded size in ecx/edi; sole caller FileRecord_Load	medium
+0x00537901	FileTemp_ReleaseAll	function	accepted; walks the 0x28-byte descriptor table at 0x00829840 to the -1 sentinel running MemBlock_ReleaseOne on every record; sole caller FileTemp_Cleanup	medium
+0x00537d36	MemBlock_ExtendFile	function	accepted; advances the open file (handle 0x0081ea28) by eax bytes: SetFilePointer to pos+eax-1 then a 1-byte WriteFile extends it; returns the old position; sole caller MemBlock_AllocDisk	medium
+0x00537e1b	MemBlock_TestLevelFlags	function	accepted; tests the flag dword at [edx+8] against a mask chosen by the level 0x0081e5c4 (0x900/0xa00/0xc00/0x800); eax = -1 when set; callers MemBlock_DiskRequirement, MemBlock_AllocDisk	medium
+0x00540ab9	Menu_ScanSlotTable	function	accepted; scans the 0x16-byte table at 0x007c2a1c for the byte in al: edx = match count, edi = last match index (-1 when none); caller Menu_DrawSlotRow	low
+0x00541d5a	Menu_NthUsedSlot	function	accepted; returns the n-th in-use slot (first dword nonzero) of the 22-slot 0x1c-byte table at 0x00b1b8d8, or the table base + CF; sole caller Menu_DrawSlotRow	medium
+0x005466ce	Gdi_DrawScaledHLine	function	accepted; draws one horizontal GDI segment scaled by the grid dwords 0x00b1bf80/0x00b1bf40 (MoveToEx + LineTo through the wrappers; y divided by 0x50); caller 0x005458f7	low
+0x00546702	Gdi_DrawScaledVLine	function	accepted; vertical sibling of Gdi_DrawScaledHLine (bar of height ecx, same scaling); caller 0x005458f7	low
+0x0054c164	Game_FillNameLists	function	accepted; runs ControlNames_Fill then SessionNames_Fill (menu and session name script expansion); sole caller Game_Init	medium
+0x0054c27d	Win_QuestionBox	function	accepted; shows a question message box: cursor on via Cursor_Show, MessageBoxExA(main window, text, caption, MB style 0x35, LANG_ENGLISH), cursor off via Cursor_Hide; caller 0x0053783e	medium
+0x005a7a80	Random_SeedFromTime	function	accepted; srand(time(0)): passes the CRT time() result to the CRT srand; sole caller Class_005f0ebc::Class_005f0ebc	low
+0x005a7cf0	SlotTable_CountUsed	function	accepted; counts the nonzero dwords among the first Capacity06 slots of the table at +8; callers SlotTable::SetAt, SlotTable::Pack	medium
+0x005a9d70	Object_SetByte70	function	accepted; stores the low byte of the argument at +0x70 and returns 0; callers the Class_005f0f48 ctor/dtor family	low
+0x005a9d80	Object_GetByte70	function	accepted; returns the byte at +0x70; callers Class_005f0f48::Class_005f0f48 and a todo routine	low
+0x005a9d90	Voice_FlushValues	function	accepted; calls virtual slot 0x54 once per entry of the word array at +0x54 (count +0x50), then empties it; sole caller CAAudioDriverDX8EAX_FlushState	medium
+0x005aaf50	Voice_GetFloat64	function	accepted; fld dword [ecx+0x64]: returns the float at +0x64 in st0; caller Class_005f9c80_PlayVoice	low
+0x005aaf60	Voice_GetFloat68	function	accepted; returns the float at +0x68; caller Class_005f9c80_PlayVoice	low
+0x005ab1f0	Voice_GetValueAc	function	accepted; returns the dword at +0xac when the byte flag at +0x84 is set, else 0; sole caller CAAudioDriverBase_DispatchList	medium
+0x005ab2a0	Voice_GetField48	function	accepted; returns the dword at +0x48; caller Class_005f9c80_PlayVoice	low
+0x005ab610	Voice_GetByte14	function	accepted; returns 4000 when the dword at +0x10 is set, else copies the byte at +0x14 through the out pointer and returns 0; caller Class_005f9c2c_ApplyPending	low
+0x005ab780	Voice_SetField10	function	accepted; stores a nonzero argument at +0x10 (zero rejected with 4); callers Class_005f0ed4_Constructor, Class_005f0eec_Constructor	low
+0x005ac750	Voice_DispatchEvent	function	accepted; forwards to virtual method 4 of the object with the event record, its word +4 and the argument; caller Class_005f9c08_Constructor	low
+0x005ac790	Voice_GetWord04	function	accepted; copies the word at +4 to the out pointer; callers the Class_005f0f38/005f9c08/005f9c2c destructors	low
+0x005adc30	Voice_SelectEntry	function	accepted; when flag +0x274 is set scans the Count36 dwords of the table at +0x278 for the first nonzero and stores it at +0x284 (else clears it); caller CAAudioDriverDX8EAX_FreeChannel	medium
+0x005ae370	CAAudioDriverDX8EAX_Create3DBuffer	function	accepted; creates a 10-byte 11025 Hz mono 8-bit 3D sound buffer on the IDirectSound8 at +0x1a4, queries IDirectSound3DBuffer and the IKsPropertySet and checks property 1 of set 0x005fbb20; sole caller CAAudioDriverDX8EAX_Init	medium
+0x005b1c50	SoundBank_GetEntryIndex	function	accepted; asks the object at +0xc (vtable +8, thiscall (index,&a,&b)) for entry index and returns low(b)-1 through the out pointer; caller SoundBank_RefreshEntry	medium
+0x005b1ca0	SoundBank_GetEntryWord	function	accepted; returns the word at +4 of the object at +0xc (0 when none); caller SoundBank_RefreshEntry	low
+0x005b1e30	Voice_ArmValue08	function	accepted; sets flag +0x29 and stores the argument at +8 (the pending-value protocol consumed by Voice_CommitPending); callers Class_005f9c80_PlayVoice, CAAudioDriverDX8EAX_GetChannel	medium
+0x005b1e40	Voice_ArmWord06	function	accepted; sets flag +0x28 and stores the word argument at +6 (pending-value protocol); sole caller CAAudioDriverDX8EAX_RunGuardedCall	medium
+0x005b1e50	Voice_SetWord04	function	accepted; stores the low word of the argument at +4 and returns 0; caller SoundBank_RefreshEntry	low
+0x005b1e60	Voice_CommitPending	function	accepted; commits the armed pending values: when flag +0x29, shifts +0x2c->+0x34 and +8->+0x2c (or initialises +0x34 on first commit via +0x31); same for the word pair +0x2a/+0x32 under +0x28; sole caller SoundBank_RefreshEntry	medium
+0x005b2190	Voice_ClearState	function	accepted; when state-table entry index (&0xffff, table +0xc) is 1 resets it to 0, sets flag byte +0x10[index] to 0xff and returns 0; else 0x7d1; caller CAAudioDriverDX8EAX_FreeChannel	medium
+0x005b21d0	Object_SetField04	function	accepted; stores a nonzero argument at +4 (zero rejected with 4); sole caller Class_005f9e90_Constructor	low
+0x005b21f0	PrioritySlots_Query	function	accepted; calls virtual slot 0x130/4 of the target at +4 with the argument and its own slot as out-param, returning the result; sole caller PrioritySlots_Allocate	medium
+0x005b4620	MenuObject_Dispatch4	function	accepted; forwards four arguments to Menu_TriggerObjectItem on the menu object global 0x00b2dd0c when set (al = 0 otherwise); callers Console_RouteTextLine, Options_RegisterEntries, Console_DrawTextItem	medium
+0x005b4b10	MenuObject_Dispatch2	function	accepted; forwards two arguments to the stdcall 0x005b7440 on the menu object 0x00b2dd0c when set (al = 0 otherwise); caller Options_DescribeEntry	medium
+0x005b4b90	MenuObject_Activate	function	accepted; forwards two arguments to Menu_ActivateObject on the menu object 0x00b2dd0c when set (al = 0 otherwise); todo callers	medium
+0x005b4e30	MenuObject_Dispatch3	function	accepted; forwards three arguments to the stdcall 0x005b6d50 on the menu object 0x00b2dd0c when set; callers Console_RouteTextLine, Console_DrawTextItem	medium
+0x005b4f50	ResourceCache_Construct	function	accepted; CRT static-object initialiser: runs ResourceCache::StaticInit then registers its destructor with atexit	medium
+0x005b5340	FontManager_Construct	function	accepted; CRT static-object initialiser: runs FontManager::StaticInit then registers its destructor with atexit	medium
+0x005b51d0	Display_EndFrame	function	accepted; end-of-frame on the global device: EndScene, message pump Win_DrainMessages, TestCooperativeLevel; presents the frame when usable, sets flag 0x00b2dcf8 on D3DERR_DEVICENOTRESET; caller 0x005b6550	medium
+0x005b8bb0	MenuNameEntry_Init	function	accepted; zeroes the three dwords +0/+4/+8 and the byte +0xc of the record, returning this; sole caller MenuNameTable_Add	medium
+0x005b8be0	MenuNameEntry_StoreData	function	accepted; stores the two header values then allocates and copies a counted 16-bit string (count*2+2 bytes via Heap_Alloc) into the record; caller is the MenuNameTable_Add helper	low
+0x005b8c30	MenuNameEntry_SetName	function	accepted; stores the two header values then allocates count*2+2 bytes and widens the count+1 source bytes into a 16-bit buffer (Heap_Alloc); sole caller MenuNameTable_Add	medium
+0x005b8eb0	MenuValue_SetLowByte	function	accepted; replaces the low byte of eax with the argument (stdcall pop=4); sole caller MenuValue_FormatFloat	low
+0x005b94d0	MenuNameList_InitSelf	function	accepted; points the dword at +4 at the embedded bytes at +8 (self-relative pointer init), returns this; sole caller Menu_ReadNameList	low
+0x005b94e0	MenuList_FreeNodes	function	accepted; empties a singly linked list (head +0, node next +0x108): unlink, Shared_EmptyMethod, Heap_Free per node; todo callers	low
+0x005b9520	MenuList_FindByKey	function	accepted; walks the list at +0 (next +0x108) for the node whose key +0 equals the argument, leaving the cursor +4 on it and returning its value +4 (0 when missing); callers Class_005fa138_* and GadgetText_UpdateLabel	medium
+0x005b9cc0	FontManager_FreeNodes	function	accepted; empties the list headed at +0x84 (next +4): unlink, Shared_EmptyMethod, Heap_Free per node; callers FontManager::~FontManager, FontManager::Clear	medium
+0x005ba0a0	Class_005fa7d4_SumPair38	function	accepted; returns st0 = float +0x38 + float +0x28 (extended precision); sole caller Class_005fa7d4_Refresh	low
+0x005ba0b0	Class_005fa7d4_SumPair3c	function	accepted; returns st0 = float +0x3c + float +0x2c (extended precision); sole caller Class_005fa7d4_Refresh	low
+0x005ba0c0	MenuNode_InitFields	function	accepted; clears the four dwords at +0..+0xc and returns this; sole caller Menu_ReadNodeList	low
+0x005bab70	MenuNode_ClearFields	function	accepted; zeroes the six dwords at +0..+0x14 and returns this; sole caller Menu_LoadNodeList	low
+0x005bae70	Menu_SlotValue	function	accepted; returns the dword at +0xc of the entry in slot index of the table at +8 (0 when the slot is null); callers Class_005fa138_CollectIds, Class_005fa958_CollectIds	low
+0x005bb0f0	MenuListEntry_Init	function	accepted; constructor stub: clears the dword at +0 and returns this; caller MenuList_AppendBounded	low
+0x005bb190	MenuList_ReleaseUnused	function	accepted; refcount sweep: walks the list at +0 decrementing the per-id count (+4+4*id); nodes whose count drops below 1 clear their entries in tables 0x00b304d4/0x00b2f494 and are unlinked and freed; caller 0x005b6550	low
+0x005bb210	Object_InitTriple	function	accepted; zeroes the dwords at +0/+4/+0xc and returns this; caller Class_005faa50_Constructor	low
+0x005bb420	Menu_ChildFindNode	function	accepted; forwards the argument to Menu_FindNodeByKey on the sub-object at child+4 when the child pointer at +4 is set (0 otherwise); caller 0x005c2160	medium
+0x005bb900	ImageBuffer_ReleasePending	function	accepted; when the byte at +0x638 is set runs ImageBuffer_Release on the object, calls virtual slot 0x1c of the sub-object at +0x40 and clears the byte; callers are the 0x5b65/0x5b70 teardown paths	medium
+0x005bb930	MenuEntry_ReadMembers	function	accepted; reads six consecutive 4-byte members (+0x63c..+0x650) from the in-memory stream handle via Stream_ReadBuffer; sole caller Menu_Load	medium
+0x005bbab0	Record_FreeBlock08	function	accepted; Heap_Free of the block at +8 when set, then clears the pointer; caller 0x005bbca0	low
+0x005bc220	Object_GetMember24	function	accepted; returns the address of the sub-object at +0x24 (lea); caller Class_005fa6b0_ReadClock	low
+0x005bc230	MenuEntry_ReadQuad	function	accepted; reads four consecutive 4-byte members (+0x2c..+0x38) from the stream via Stream_ReadBuffer; sole caller Menu_Load	medium
+0x005be970	MenuText_Setup	function	accepted; configures a 0x5d0-byte text element: stores 14 params (value +0x28, flags +0x198/+0x199/+0x5c1 by bit 0x10000 of p13, font lookups through the manager at 0x00b2ec28) and optionally the text via the helper 0x005beaa0; callers the Class_005fa138_* layout methods	medium
+0x005c0200	MenuText_NodeFlag	function	accepted; finds the list node (head +0x174, next +0x18) whose key +0 matches and returns its flag byte +0xc in al; callers Class_005fa138_OnPointerMove and the text helpers	low
+0x005c0230	Object_SetPair134	function	accepted; stores the argument into both the dword at +0x160 and the dword at +0x134; sole caller Class_005fa138_Load	low
+0x005c02d0	ImageBuffer_Dtor	function	accepted; destructor body: releases the object's Direct3D resources (thunk to ImageBuffer_Release) and runs Shared_EmptyMethod on member +0x40 and the object; caller 0x005b7060	low
+0x005c0490	NodeList_Destroy	function	accepted; clears global slot 0x00b35afc[Slot20], deletes every typed node (type +0x30 in 1..12,14..16) of the list at +0x18 through its deleting destructor, then releases the owned object at +0xc; no callers	low
+0x005c1200	NodeList_DrawUnmasked	function	accepted; calls virtual slot 2 on every node of the list at +0x18 whose mask at +0x50 does not intersect the global mask 0x009ed5b4; caller Class_005faa50_Draw	medium
+0x005c2390	GadgetHolder_Detach	function	accepted; when the target at +0x1c has id +0x28 equal to the argument, runs GadgetHolder_CloseCurrent on this object; callers are the 0x5b79d0 paths	medium
+0x005c2510	ImageBuffer_ReleaseThunk	function	accepted; runs ImageBuffer_Release then Shared_EmptyMethod on the object; caller 0x005b7060	low
+0x005c3b60	MenuElement_SetFlags	function	accepted; sets the byte flags at +0x08 and +0x14 to 1 and returns 1; callers MenuElement_AdvanceState, Class_005fa6b0_SetState	low
+0x005c3cf0	MenuElement_SetField18	function	accepted; stores the argument at +0x18 and returns it; sole caller Class_005fa6b0_SetState on the adopted MenuElement class (vtable 0x005fa6b0)	low
+0x005c5410	NodeList_ForEach	function	accepted; calls Shared_EmptyMethod1 (stdcall, the owner as argument) on each node of the list headed at +0x104 (next +0x3c); callers are the 0x5c54/0x5c56 paths	low
+0x005c7920	MenuInput_Init	function	accepted; initialises the object: first dword 0x20, the next four dwords 0; sole caller MenuInput_Constructor	medium
+0x005c7a20	MenuInput_RecordEvent	function	accepted; appends (or clears, when a==0) one 0x14-byte entry at the ring position +8 of the event table at +4 (wraps at Count, bumps Total at +0x10); caller MenuInput_PollMouse	medium
+0x005c8c60	Class_005fa138_Initialize	function	accepted; runs Class_005fa138_Constructor on the object, clears the field at +0x5e0 and returns it; no callers (init chain)	medium
+0x005c8d90	ObjectList_Tick	function	accepted; calls the vtable+8 jump stub on each of the Count10 0x5e4-byte records of the array at +0; caller Class_005fa2f8_Draw	low
+0x005ca540	Gadget_SetIndexedValue	function	accepted; grows the table at +0x3d4 to index+1 entries via Gadget_GrowValues then stores value at table[index]; caller is the MenuObject_Dispatch3 target	medium
+0x005cb7d0	Gadget_SetCursor	function	accepted; sets the cursor at +0x20: a position in [0,Count1c-margin) or -1 for the end of the u16 text at +0x24 less the margin; caller Class_005fa138_ToggleFocus	low
+0x005cc360	SpanBuffer_LookupFloat	function	accepted; indexed float lookup: slot table word +0 (negative -> default float 0x005fa0c4) picks the 0x14-byte record at +0x20000 whose +0 float is returned; sole caller SpanBuffer_AddRun	medium
+0x005cc390	SpanBuffer_LookupValue04	function	accepted; sibling of SpanBuffer_LookupFloat returning the float at +4 of the selected record; callers SpanBuffer_AddRun and the text helpers	medium
+0x005cc3c0	SpanBuffer_LookupValue10	function	accepted; sibling of SpanBuffer_LookupFloat returning the float at +0x10 of the selected record; callers SpanBuffer_AddRun and the layout paths	medium
+0x005cc3f0	SpanBuffer_LookupValue0c	function	accepted; sibling of SpanBuffer_LookupFloat returning the float at +0xc of the selected record; sole caller SpanBuffer_AddRun	medium
+0x005cc440	SpanBuffer_GetScale	function	accepted; returns the float at +0x21484 of the object (fld); sole caller SpanBuffer_AddRun	low
+0x005cd400	Gadget_SetOriginPair	function	accepted; stores the two arguments at +0x34 and +0x38, returning the first; 20+ callers including Class_005fa138_SetOrigin, Gadget_SetSplitRatio, Gadget_SetMaxValue	medium
+0x005ceed0	Class_005fa138_ClearFields	function	accepted; clears the dwords +0/+4/+8/+0xc/+0x38/+0x40 and byte +0x3c, returning this; sole caller Class_005fa138_Constructor	medium
+0x005cf340	Object_SetPair10	function	accepted; stores the two arguments at +0x10 and +0x14; sole caller Class_005fa138_SetOrigin	low
+0x005cf6b0	Class_005fa138_FreeBlock	function	accepted; Heap_Free of the block at +0x1c when set, then clears it; sole caller Class_005fa138_ReleaseMembers	medium
+0x005cf710	Record_SetText8	function	accepted; allocates count bytes (Heap_Alloc) and narrows the u16 source into the new text buffer at +0x1c, NUL-terminated; caller is the MenuText helper	low
+0x005cf810	Class_005fa138_ReleaseChildren	function	accepted; releases the owned sub-objects at +0x10 and +0x14 (destructor thunk + Heap_Free, pointers cleared); caller Class_005fa138_Destructor	medium
+0x005cfd20	Class_005fa138_ReleaseBuffer	function	accepted; frees the buffer at +0x18 then calls virtual slot +0x1c on the five embedded objects (+0x24/+0x604/+0xbe4/+0x11c4/+0x17a4); callers Class_005fa138_Destructor, Class_005fa138_SyncHelper	medium
+0x005cfd90	Class_005fa138_ResetChildren	function	accepted; calls virtual slot +8 on the five embedded objects at +0x24/+0x604/+0xbe4/+0x11c4/+0x17a4 (vtable 0x005fa138 per the ctor comment); sole caller Class_005fa138_Update	medium
+0x005d08f0	Record_FreeBlock34	function	accepted; Heap_Free of the block at +0x34 when set, then clears it (element destructor of the 0x7c-byte records); no callers	low
+0x005d1dd0	MenuElement_FreeArray	function	accepted; destroys and frees the new[]-style 0x7c-byte element array at +0xc (count in the header dword, element destructor Record_FreeBlock34); caller MenuElement_Destructor	medium
+0x005d2730	Gadget_ForwardFill	function	accepted; forwards its three arguments to VertexBuffer_FillRange on the embedded sub-object at +0xe0; caller 0x005c6580	low
+0x005d4460	Bink_GotoFrameThunk	function	accepted; forwards the argument to Bink_GotoFrame on the embedded sub-object at +0xe0; caller 0x005d09b0	low
+0x005d4fe0	Gadget_GetRatio	function	accepted; returns float +0x174 / float +0x1bc in st0 (extended-precision quotient); callers Class_005fa2f8_AdjustValue, Class_005fa2f8_StepValue	low
+0x005d50e0	Gadget_ComputePosition	function	accepted; computes the derived position (+0x198,+0x19c) = margin + base plus the offset +0x174 on the axis selected by mode +0x170; callers Gadget_SetSplitRatio and the layout paths	low
+0x005d55e0	Gadget_ClassifyPoint	function	accepted; classifies the point (x,y): result +0x1cc = 3 inside the rect +0x198..+0x1a4, 1/2 in the margin bands along the orientation +0x170; caller Class_005fa8cc_OnPointerMove	medium
+0x005d9fe0	Class_005fa850_Init	function	accepted; initialises the 0x160-byte gadget: flag 1 at +0x1c, ones at +0x38..+0x40, -1 at +0x20, 1.0f at +0x14c, +0x44 pointing at the embedded block +0x48; sole caller Class_005fa850_Constructor	medium
+0x005da5c0	Gadget_SetPair14	function	accepted; stores the two arguments at +0x14 and +0x18; sole caller Class_005fa850_SetOrigin	low
+0x005da5e0	Gadget_SetSizePair	function	accepted; stores the two arguments at +0xc and +0x10 then runs the todo follow-up 0x005da600; sole caller Class_005fa850_SetSize	low
