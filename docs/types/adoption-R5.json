@@ -1,12 +1,12 @@
 {
  "files": 68,
  "files_without_struct": 21,
- "accesses": 242,
+ "accesses": 243,
  "files_raw": 5,
  "accesses_raw": 61,
  "files_member": 64,
- "accesses_member": 181,
- "offsets": 94,
+ "accesses_member": 182,
+ "offsets": 95,
  "offsets_without_field": 45,
  "offsets_without_field_list": [
   "CAAudioDriverDX8EAX+0x1c",
@@ -55,7 +55,7 @@
   "CAAudioDriverDX8EAX+0x188",
   "CAAudioDriverDX8EAX+0x18c"
  ],
- "header_fields_used": 38,
+ "header_fields_used": 39,
  "header_fields": 70,
  "files_with_mismatch": 15,
  "mismatches": {

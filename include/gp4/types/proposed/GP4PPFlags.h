@@ -20,16 +20,16 @@ enum CarPartsFlags : uint32_t {
     CarPartsFlags_leftFrontWing = 0x10,  // confirmed: 0x0040ffaa | bit 4 (0x10) - left front wing
     CarPartsFlags_leftFrontFin = 0x20,  // confirmed: 0x0040ffaa | bit 5 (0x20) - left front fin
     CarPartsFlags_frontRightSuspension = 0x40,  // provisional | bit 6 (0x40) - front-right suspension
-    CarPartsFlags_frontRightWheel = 0x80,  // confirmed: 0x00413dd5, 0x00421ca5, 0x0043488b +1 | bit 7 (0x80) - front-right wheel
+    CarPartsFlags_frontRightWheel = 0x80,  // confirmed: 0x00413dd5, 0x00421ca5, 0x004349dc | bit 7 (0x80) - front-right wheel
     CarPartsFlags_frontLeftSuspension = 0x100,  // provisional | bit 8 (0x100) - front-left suspension
-    CarPartsFlags_frontLeftWheel = 0x200,  // confirmed: 0x00413dd5, 0x00421ca5, 0x0043488b +1 | bit 9 (0x200) - front-left wheel
+    CarPartsFlags_frontLeftWheel = 0x200,  // confirmed: 0x00413dd5, 0x00421ca5, 0x004349dc | bit 9 (0x200) - front-left wheel
     CarPartsFlags_rightSidepod = 0x400,  // provisional | bit 10 (0x400) - right sidepod
     CarPartsFlags_leftSidepod = 0x800,  // provisional | bit 11 (0x800) - left sidepod
-    CarPartsFlags_engine = 0x1000,  // confirmed: 0x00413dd5, 0x0043488b, 0x004349dc | bit 12 (0x1000) - engine
+    CarPartsFlags_engine = 0x1000,  // confirmed: 0x00413dd5, 0x004349dc | bit 12 (0x1000) - engine
     CarPartsFlags_rearRightSuspension = 0x2000,  // provisional | bit 13 (0x2000) - rear-right suspension
-    CarPartsFlags_rearRightWheel = 0x4000,  // confirmed: 0x00413dd5, 0x00421ca5, 0x0043488b +1 | bit 14 (0x4000) - rear-right wheel
+    CarPartsFlags_rearRightWheel = 0x4000,  // confirmed: 0x00413dd5, 0x00421ca5, 0x004349dc | bit 14 (0x4000) - rear-right wheel
     CarPartsFlags_rearLeftSuspension = 0x8000,  // provisional | bit 15 (0x8000) - rear-left suspension
-    CarPartsFlags_rearLeftWheel = 0x10000,  // confirmed: 0x00413dd5, 0x00421ca5, 0x0043488b +1 | bit 16 (0x10000) - rear-left wheel
+    CarPartsFlags_rearLeftWheel = 0x10000,  // confirmed: 0x00413dd5, 0x00421ca5, 0x004349dc | bit 16 (0x10000) - rear-left wheel
     CarPartsFlags_lowerRearWing = 0x20000,  // confirmed: 0x0040ff6c, 0x0040ff8b | bit 17 (0x20000) - lower rear wing
     CarPartsFlags_rightRearFin = 0x40000,  // provisional | bit 18 (0x40000) - right rear fin
     CarPartsFlags_leftRearFin = 0x80000,  // provisional | bit 19 (0x80000) - left rear fin
@@ -40,18 +40,18 @@ enum CarPartsFlags : uint32_t {
 
 // CarDynamicData::digitalControl (+0x06f), GP4PP flags type CarDigitalControlFlags
 enum CarDigitalControlFlags : uint8_t {
-    CarDigitalControlFlags_throttle = 0x1,  // confirmed: 0x00413fb0, 0x0041416e, 0x004142bb +15 | bit 0 (1)  - throttle pressed
-    CarDigitalControlFlags_brake = 0x2,  // confirmed: 0x00413f28, 0x00413fb0, 0x0041416e +13 | bit 1 (2)  - brake pressed
-    CarDigitalControlFlags_steerLeft = 0x4,  // confirmed: 0x00413fb0, 0x0041416e, 0x004143b9 +5 | bit 2 (4)  - steering left
-    CarDigitalControlFlags_steerRight = 0x8,  // confirmed: 0x00413fb0, 0x0041416e, 0x004143b9 +5 | bit 3 (8)  - steering right
-    CarDigitalControlFlags_gearChange = 0x10,  // confirmed: 0x004142bb, 0x004153c8, 0x00416487 +4 | bit 4 (0x10) - gear change active
-    CarDigitalControlFlags_downshift = 0x80,  // confirmed: 0x004161fb | bit 7 (0x80) - using downshift
+    CarDigitalControlFlags_throttle = 0x1,  // confirmed: 0x00413fb0, 0x0041416e, 0x004142bb +16 | bit 0 (1)  - throttle pressed
+    CarDigitalControlFlags_brake = 0x2,  // confirmed: 0x00413f28, 0x00413fb0, 0x0041416e +14 | bit 1 (2)  - brake pressed
+    CarDigitalControlFlags_steerLeft = 0x4,  // confirmed: 0x00413fb0, 0x0041416e, 0x004143b9 +6 | bit 2 (4)  - steering left
+    CarDigitalControlFlags_steerRight = 0x8,  // confirmed: 0x00413fb0, 0x0041416e, 0x004143b9 +6 | bit 3 (8)  - steering right
+    CarDigitalControlFlags_gearChange = 0x10,  // confirmed: 0x004142bb, 0x004149f4, 0x004153c8 +5 | bit 4 (0x10) - gear change active
+    CarDigitalControlFlags_downshift = 0x80,  // confirmed: 0x004149f4, 0x004161fb | bit 7 (0x80) - using downshift
 };
 
 // CarDynamicData::flags_0x071 (+0x071), GP4PP flags type CarFlags71
 enum CarFlags71 : uint8_t {
     CarFlags71_limiterOn = 0x20,  // provisional | bit 5 (0x20) - pit limiter on, only used by Tweaker?
-    CarFlags71_pitLight = 0x80,  // confirmed: 0x00405f9e, 0x004097fd, 0x0040e84e +14 | bit 7 (0x80) - pit light enabled
+    CarFlags71_pitLight = 0x80,  // confirmed: 0x00405f9e, 0x004097fd, 0x0040e84e +15 | bit 7 (0x80) - pit light enabled
 };
 
 // CarDynamicData::drivingAids (+0x078), GP4PP flags type CarDrivingAidsFlags
@@ -67,34 +67,34 @@ enum CarDrivingAidsFlags : uint8_t {
 
 // CarDynamicData::flags_0x7A (+0x07a), GP4PP flags type CarFlags7A
 enum CarFlags7A : uint8_t {
-    CarFlags7A_noDriver = 0x20,  // confirmed: 0x00408742, 0x004136b1, 0x00413dd5 +5 | bit 5 (0x20) - no driver in car; GP4PP's position gives 0x10
-    CarFlags7A_stopCar = 0x40,  // confirmed: 0x00414cc2, 0x00436f5f, 0x004442ef | bit 6 (0x40) - stop car; GP4PP's position gives 0x20
-    CarFlags7A_showCCFuel = 0x80,  // confirmed: 0x00408742, 0x0040ea7d, 0x00418f8f +2 | bit 7 (0x80) - show CC fuel - unclear; GP4PP's position gives 0x40
+    CarFlags7A_noDriver = 0x20,  // confirmed: 0x00408708, 0x00408742, 0x004136b1 +8 | bit 5 (0x20) - no driver in car; GP4PP's position gives 0x10
+    CarFlags7A_stopCar = 0x40,  // confirmed: 0x0040837c, 0x00408708, 0x00414cc2 +3 | bit 6 (0x40) - stop car; GP4PP's position gives 0x20
+    CarFlags7A_showCCFuel = 0x80,  // confirmed: 0x0040837c, 0x00408742, 0x0040ea7d +6 | bit 7 (0x80) - show CC fuel - unclear; GP4PP's position gives 0x40
 };
 
 // CarDynamicData::flags_0x7B (+0x07b), GP4PP flags type CarEngineFlags
 enum CarEngineFlags : uint8_t {
-    CarEngineFlags_engineRunning = 0x2,  // confirmed: 0x00408c3e, 0x004097fd, 0x004098fd +10 | bit 1 (2) - engine running
-    CarEngineFlags_onPitStop = 0x8,  // confirmed: 0x004327cd | bit 3 (8) - on pit stop
-    CarEngineFlags_onPitOptionsScreen = 0x10,  // confirmed: 0x0043283f, 0x00432a0f | bit 4 (0x10) - on pit options screen - unclear
-    CarEngineFlags_onPits = 0x40,  // confirmed: 0x004081c2, 0x004097fd, 0x00415fe2 +2 | bit 6 (0x40) - on pits
+    CarEngineFlags_engineRunning = 0x2,  // confirmed: 0x00408c3e, 0x004097fd, 0x004098fd +13 | bit 1 (2) - engine running
+    CarEngineFlags_onPitStop = 0x8,  // confirmed: 0x00432a8b | bit 3 (8) - on pit stop
+    CarEngineFlags_onPitOptionsScreen = 0x10,  // confirmed: 0x0043283f, 0x00432a0f, 0x0051915c | bit 4 (0x10) - on pit options screen - unclear
+    CarEngineFlags_onPits = 0x40,  // confirmed: 0x004081c2, 0x004097fd, 0x00415fe2 +3 | bit 6 (0x40) - on pits
 };
 
 // CarDynamicData::flagsDamage1 (+0x080), GP4PP flags type CarDamageFlags1
 enum CarDamageFlags1 : uint8_t {
     CarDamageFlags1_plankRear = 0x1,  // provisional | bit 0 (1) - rear plank
     CarDamageFlags1_plankFront = 0x2,  // provisional | bit 1 (2) - front plank
-    CarDamageFlags1_wheelFrontRight = 0x4,  // confirmed: 0x00432933, 0x00437960, 0x00440d37 | bit 2 (4) - front right wheel
-    CarDamageFlags1_wheelFrontLeft = 0x8,  // confirmed: 0x00432933, 0x00437960, 0x00440d37 | bit 3 (8) - front left wheel
-    CarDamageFlags1_wheelRearRight = 0x10,  // confirmed: 0x00432933, 0x00437960, 0x00440d37 | bit 4 (0x10) - rear right wheel
-    CarDamageFlags1_wheelRearLeft = 0x20,  // confirmed: 0x00432933, 0x00437960, 0x00440d37 | bit 5 (0x20) - rear left wheel
-    CarDamageFlags1_wingRear = 0x40,  // confirmed: 0x00410047, 0x00432719, 0x00432933 +1 | bit 6 (0x40) - rear wing
-    CarDamageFlags1_wingFront = 0x80,  // confirmed: 0x00410047, 0x00432719, 0x00432933 +1 | bit 7 (0x80) - front wing
+    CarDamageFlags1_wheelFrontRight = 0x4,  // confirmed: 0x00432933, 0x00440d37 | bit 2 (4) - front right wheel
+    CarDamageFlags1_wheelFrontLeft = 0x8,  // confirmed: 0x00432933, 0x00440d37 | bit 3 (8) - front left wheel
+    CarDamageFlags1_wheelRearRight = 0x10,  // confirmed: 0x00432933, 0x00440d37 | bit 4 (0x10) - rear right wheel
+    CarDamageFlags1_wheelRearLeft = 0x20,  // confirmed: 0x00432933, 0x00440d37 | bit 5 (0x20) - rear left wheel
+    CarDamageFlags1_wingRear = 0x40,  // confirmed: 0x00410047, 0x00432436, 0x00432719 +2 | bit 6 (0x40) - rear wing
+    CarDamageFlags1_wingFront = 0x80,  // confirmed: 0x00410047, 0x00432436, 0x00432719 +2 | bit 7 (0x80) - front wing
 };
 
 // CarDynamicData::flagsDamage2 (+0x081), GP4PP flags type CarDamageFlags2
 enum CarDamageFlags2 : uint8_t {
-    CarDamageFlags2_blackFlag = 0x10,  // confirmed: 0x0041e49e, 0x0041e500 | bit 4 (0x10) - black flag according to Prblanco
+    CarDamageFlags2_blackFlag = 0x10,  // confirmed: 0x0041b852, 0x0041e49e, 0x0041e500 | bit 4 (0x10) - black flag according to Prblanco
     CarDamageFlags2_wingDamage = 0x20,  // confirmed: 0x00410047, 0x00432933, 0x004379a0 | bit 5 (0x20) - wing damage
     CarDamageFlags2_plankRearRed = 0x40,  // provisional | bit 6 (0x40) - rear plank red
     CarDamageFlags2_plankFrontRed = 0x80,  // provisional | bit 7 (0x80) - front plank red
@@ -102,12 +102,12 @@ enum CarDamageFlags2 : uint8_t {
 
 // CarDynamicData::flagsLeds (+0x082), GP4PP flags type CarLedsFlags
 enum CarLedsFlags : uint8_t {
-    CarLedsFlags_displayNow = 0x1,  // confirmed: 0x0040f3f6, 0x004327cd, 0x0043283f +2 | bit 0 (1) - display now
-    CarLedsFlags_driverName = 0x4,  // confirmed: 0x0040f3f6 | bit 2 (4) - show driver name; GP4PP's position gives 0x2
-    CarLedsFlags_split = 0x18,  // confirmed: 0x0040f3f6 | bits 3�4 (8/0x10) - split info; GP4PP's position gives 0xc
-    CarLedsFlags_warning = 0x20,  // provisional | bit 5 (0x20) - show warning; GP4PP's position gives 0x10
-    CarLedsFlags_failure = 0x40,  // confirmed: 0x00432933 | bit 6 (0x40) - show failure; GP4PP's position gives 0x20
-    CarLedsFlags_logging = 0x80,  // provisional | bit 7 (0x80) - start logging; GP4PP's position gives 0x40
+    CarLedsFlags_displayNow = 0x1,  // confirmed: 0x0040ec79, 0x0040ec92, 0x0040ecab +7 | bit 0 (1) - display now
+    CarLedsFlags_driverName = 0x4,  // confirmed: 0x0040f3f6, 0x0040f458 | bit 2 (4) - show driver name; GP4PP's position gives 0x2
+    CarLedsFlags_split = 0x18,  // confirmed: 0x0040f3f6, 0x0040f439, 0x0040f458 +1 | bits 3�4 (8/0x10) - split info; GP4PP's position gives 0xc
+    CarLedsFlags_warning = 0x20,  // confirmed: 0x0040ec79, 0x0040ec92, 0x0040ecab +2 | bit 5 (0x20) - show warning; GP4PP's position gives 0x10
+    CarLedsFlags_failure = 0x40,  // confirmed: 0x0040f458, 0x00432933, 0x00440e25 | bit 6 (0x40) - show failure; GP4PP's position gives 0x20
+    CarLedsFlags_logging = 0x80,  // confirmed: 0x0040f458 | bit 7 (0x80) - start logging; GP4PP's position gives 0x40
 };
 
 // CarDynamicData::flagsRaceFlags (+0x083), GP4PP flags type CarRaceFlagsFlags
@@ -128,7 +128,7 @@ enum CarLCDRenderFlags88 : uint8_t {
     CarLCDRenderFlags88_showPosition = 0x2,  // confirmed: 0x0040efa2, 0x0043b689 | bit 1 (0x02) - position
     CarLCDRenderFlags88_showNumRunners = 0x4,  // provisional | bit 2 (0x04) - number of runners
     CarLCDRenderFlags88_showRaceLaps = 0x8,  // provisional | bit 3 (0x08) - number of race laps
-    CarLCDRenderFlags88_showSplit = 0x10,  // confirmed: 0x0040f3f6 | bit 4 (0x10) - split? (uncertain)
+    CarLCDRenderFlags88_showSplit = 0x10,  // confirmed: 0x0040f3f6, 0x0040f439 | bit 4 (0x10) - split? (uncertain)
     CarLCDRenderFlags88_showPrevBestTime = 0x20,  // provisional | bit 5 (0x20) - previous best lap time
     CarLCDRenderFlags88_showLapsDone = 0x40,  // confirmed: 0x0040f1d1 | bit 6 (0x40) - laps completed
 };
@@ -164,12 +164,12 @@ enum CarLCDRenderFlags8B : uint8_t {
 
 // CarDynamicData::flagsPit (+0x08d), GP4PP flags type CarPitFlags
 enum CarPitFlags : uint8_t {
-    CarPitFlags_addExtraWeight = 0x1,  // confirmed: 0x004087aa, 0x00408c3e, 0x0040fb95 +8 | bit 0 (1)
-    CarPitFlags_inPitLane = 0x2,  // confirmed: 0x0040312c, 0x00405e6e, 0x00405efa +41 | bit 1 (2)
-    CarPitFlags_sessionOver = 0x4,  // confirmed: 0x0040e914, 0x0040e949, 0x0040e97d +7 | bit 2 (4)
-    CarPitFlags_hadFailure = 0x10,  // confirmed: 0x00411109, 0x004160f2, 0x004161fb +9 | bit 4 (0x10)
+    CarPitFlags_addExtraWeight = 0x1,  // confirmed: 0x004087aa, 0x00408c3e, 0x0040fb47 +10 | bit 0 (1)
+    CarPitFlags_inPitLane = 0x2,  // confirmed: 0x0040312c, 0x00405e6e, 0x00405efa +48 | bit 1 (2)
+    CarPitFlags_sessionOver = 0x4,  // confirmed: 0x0040e914, 0x0040e949, 0x0040e97d +9 | bit 2 (4)
+    CarPitFlags_hadFailure = 0x10,  // confirmed: 0x00411109, 0x004160f2, 0x004161fb +10 | bit 4 (0x10)
     CarPitFlags_movedInMenu = 0x20,  // confirmed: 0x00432feb, 0x00445fb4 | bit 5 (0x20)
-    CarPitFlags_notInPitBox = 0x80,  // confirmed: 0x004097fd, 0x00432feb | bit 7 (0x80)
+    CarPitFlags_notInPitBox = 0x80,  // confirmed: 0x004097fd, 0x00432feb, 0x0051ff9e | bit 7 (0x80)
 };
 
 // CarDynamicData::pitLaneState (+0x09c): bit flags, named by bit (owner answer 2026-12-10 (13.3)). The code tests and sets single bits and never compares or stores a value, so GP4PP's value enum CarPitLaneState is not its type (it is kept in docs/types/flags.md as a reference).
@@ -184,18 +184,18 @@ enum CarPitLaneStateBits : uint8_t {
 
 // CarDynamicData::flags_0x0CE (+0x0ce), GP4PP flags type CarFlagsCE
 enum CarFlagsCE : uint8_t {
-    CarFlagsCE_outOfFuel = 0x1,  // confirmed: 0x004163a7, 0x00418097 | bit 0 (0x01) - out of fuel
-    CarFlagsCE_suspensionTransm = 0x2,  // confirmed: 0x00432933 | bit 1 (0x02) - suspension / transmission trouble
-    CarFlagsCE_waterOilEngine = 0x8,  // confirmed: 0x00416457, 0x00432933 | bit 3 (0x08) - water / oil / engine trouble
+    CarFlagsCE_outOfFuel = 0x1,  // confirmed: 0x004163a7, 0x00418097, 0x00432a8b | bit 0 (0x01) - out of fuel
+    CarFlagsCE_suspensionTransm = 0x2,  // confirmed: 0x00432933, 0x00440e25 | bit 1 (0x02) - suspension / transmission trouble
+    CarFlagsCE_waterOilEngine = 0x8,  // confirmed: 0x00416457, 0x00432933, 0x00440e25 | bit 3 (0x08) - water / oil / engine trouble
     CarFlagsCE_pitCrewReady = 0x20,  // confirmed: 0x00432feb | bit 5 (0x20) - pit crew ready?
-    CarFlagsCE_wallCollision = 0x40,  // confirmed: 0x004168fd, 0x00438548 | bit 6 (0x40) - wall collision
+    CarFlagsCE_wallCollision = 0x40,  // confirmed: 0x0040f794, 0x004168fd, 0x00438548 | bit 6 (0x40) - wall collision
 };
 
 // CarDynamicData::flagsCtrl_0x0CF (+0x0cf), GP4PP flags type CarCtrlFlags
 enum CarCtrlFlags : uint8_t {
-    CarCtrlFlags_forceFeedback = 0x8,  // provisional | bit 3 (8)
+    CarCtrlFlags_forceFeedback = 0x8,  // confirmed: 0x0041a265 | bit 3 (8)
     CarCtrlFlags_advancedSetup = 0x10,  // confirmed: 0x00410a40, 0x0041f805 | bit 4 (0x10)
-    CarCtrlFlags_separateShift = 0x20,  // confirmed: 0x004161fb | bit 5 (0x20)
+    CarCtrlFlags_separateShift = 0x20,  // confirmed: 0x00410d92, 0x004161fb | bit 5 (0x20)
     CarCtrlFlags_sevenGears = 0x40,  // confirmed: 0x0041034e | bit 6 (0x40)
 };
 
@@ -203,10 +203,10 @@ enum CarCtrlFlags : uint8_t {
 enum CarPitSequence : uint8_t {
     CarPitSequence_PITSEQ_ON_TRACK = 0x0,  // confirmed: 0x00405efa, 0x00408c3e, 0x0043569a | on track
     CarPitSequence_PITSEQ_CROSSED_PIT_SF = 0x1,  // confirmed: 0x0040e802, 0x00432feb, 0x00433709 +1 | crossed pit start/finish
-    CarPitSequence_PITSEQ_ON_JACKS = 0x2,  // confirmed: 0x004097fd, 0x0040e802, 0x004133e8 +6 | car on jacks
+    CarPitSequence_PITSEQ_ON_JACKS = 0x2,  // confirmed: 0x00408216, 0x004097fd, 0x0040e802 +7 | car on jacks
     CarPitSequence_PITSEQ_PIT_MENU = 0x3,  // confirmed: 0x004081e6, 0x004161fb, 0x00420a21 +1 | pit menu active
-    CarPitSequence_PITSEQ_WANT_LEAVE_PIT = 0x4,  // confirmed: 0x00432feb | driver wants to leave pit
-    CarPitSequence_PITSEQ_OFF_JACKS = 0x5,  // confirmed: 0x0040e802, 0x004133e8, 0x004168fd +5 | car off jacks
+    CarPitSequence_PITSEQ_WANT_LEAVE_PIT = 0x4,  // confirmed: 0x004081fc, 0x00432feb | driver wants to leave pit
+    CarPitSequence_PITSEQ_OFF_JACKS = 0x5,  // confirmed: 0x00408216, 0x0040e802, 0x004133e8 +6 | car off jacks
     CarPitSequence_PITSEQ_JACKS_AWAY = 0x6,  // confirmed: 0x00432feb | jacks removed
     CarPitSequence_PITSEQ_LOLLIPOP_AWAY = 0x7,  // confirmed: 0x004161fb, 0x00432feb | lollipop man away
     CarPitSequence_PITSEQ_DRIVING_TO_EXIT = 0x8,  // confirmed: 0x00432feb | driving to pit exit
@@ -214,26 +214,26 @@ enum CarPitSequence : uint8_t {
 
 // CarDynamicData::flags_0x0E5 (+0x0e5), GP4PP flags type CarFlagsE5
 enum CarFlagsE5 : uint8_t {
-    CarFlagsE5_steerRelative = 0x1,  // confirmed: 0x004048da, 0x00404f99, 0x00405320 +13 | bit 0 (0x01) - steering relative mode
-    CarFlagsE5_CC = 0x4,  // confirmed: 0x004081a1, 0x00408ab4, 0x00408c3e +29 | bit 2 (0x04) - CC
-    CarFlagsE5_troubleFlags = 0xf0,  // confirmed: 0x004136b1, 0x00413dd5, 0x004142bb +12 | bits 4�7 - related to trouble/failure states
+    CarFlagsE5_steerRelative = 0x1,  // confirmed: 0x004048da, 0x00404f99, 0x00405320 +14 | bit 0 (0x01) - steering relative mode
+    CarFlagsE5_CC = 0x4,  // confirmed: 0x004081a1, 0x00408ab4, 0x00408c3e +31 | bit 2 (0x04) - CC
+    CarFlagsE5_troubleFlags = 0xf0,  // confirmed: 0x0040f794, 0x004136b1, 0x00413dd5 +14 | bits 4�7 - related to trouble/failure states
 };
 
 // CarDynamicData::analogControl (+0x0e6), GP4PP flags type CarAnalogControlFlags
 enum CarAnalogControlFlags : uint8_t {
-    CarAnalogControlFlags_clutchMode = 0x1,  // confirmed: 0x00414f8c, 0x0041b950 | bit 0 (0x01) - clutch mode
-    CarAnalogControlFlags_brakeMode = 0x2,  // confirmed: 0x00414f8c | bit 1 (0x02) - brake mode
-    CarAnalogControlFlags_accelMode = 0x4,  // confirmed: 0x00414f8c, 0x00415fe2, 0x004160f2 | bit 2 (0x04) - accelerator mode
-    CarAnalogControlFlags_steerMode = 0x8,  // confirmed: 0x004080d1, 0x0040fa6f, 0x00413597 +5 | bit 3 (0x08) - steering mode
-    CarAnalogControlFlags_clutchDevice = 0x10,  // confirmed: 0x00414f8c, 0x00443629 | bit 4 (0x10) - clutch device
-    CarAnalogControlFlags_brakeDevice = 0x20,  // confirmed: 0x00414f8c | bit 5 (0x20) - brake device
-    CarAnalogControlFlags_throttleDevice = 0x40,  // confirmed: 0x00414f8c | bit 6 (0x40) - throttle device
-    CarAnalogControlFlags_steerDevice = 0x80,  // confirmed: 0x00414f8c | bit 7 (0x80) - steering device
+    CarAnalogControlFlags_clutchMode = 0x1,  // confirmed: 0x00410d92, 0x00414f8c, 0x0041b950 | bit 0 (0x01) - clutch mode
+    CarAnalogControlFlags_brakeMode = 0x2,  // confirmed: 0x00410d92, 0x00414f8c | bit 1 (0x02) - brake mode
+    CarAnalogControlFlags_accelMode = 0x4,  // confirmed: 0x00410d92, 0x00414f8c, 0x00415fe2 +1 | bit 2 (0x04) - accelerator mode
+    CarAnalogControlFlags_steerMode = 0x8,  // confirmed: 0x004080d1, 0x0040fa6f, 0x00410d92 +7 | bit 3 (0x08) - steering mode
+    CarAnalogControlFlags_clutchDevice = 0x10,  // confirmed: 0x00410d92, 0x00414f8c, 0x00443629 | bit 4 (0x10) - clutch device
+    CarAnalogControlFlags_brakeDevice = 0x20,  // confirmed: 0x00410d92, 0x00414f8c | bit 5 (0x20) - brake device
+    CarAnalogControlFlags_throttleDevice = 0x40,  // confirmed: 0x00410d92, 0x00414f8c | bit 6 (0x40) - throttle device
+    CarAnalogControlFlags_steerDevice = 0x80,  // confirmed: 0x00410d92, 0x00414f8c | bit 7 (0x80) - steering device
 };
 
 // CarDynamicData::flags_0x0FE (+0x0fe), GP4PP flags type CarFlagsFE
 enum CarFlagsFE : uint8_t {
-    CarFlagsFE_pitLight = 0x4,  // confirmed: 0x00408742, 0x004097fd, 0x0040e84e +9 | bit 2 (0x04) - pit light
+    CarFlagsFE_pitLight = 0x4,  // confirmed: 0x00408708, 0x00408742, 0x004097fd +11 | bit 2 (0x04) - pit light
 };
 
 // CarDynamicData::flags_0x122 (+0x122), GP4PP flags type CarFlags122
@@ -243,10 +243,10 @@ enum CarFlags122 : uint8_t {
 
 // CarDynamicData::flags_0x161 (+0x161), GP4PP flags type CarFlags161
 enum CarFlags161 : uint8_t {
-    CarFlags161_willGetFailure = 0x4,  // confirmed: 0x00432933, 0x00440b67 | bit 2 (0x04) - will get failure
+    CarFlags161_willGetFailure = 0x4,  // confirmed: 0x00432933, 0x00440b67, 0x00440df7 +1 | bit 2 (0x04) - will get failure
     CarFlags161_split2Checked = 0x10,  // confirmed: 0x0040f1d1 | bit 4 (0x10) - split 2 checked
     CarFlags161_split1Checked = 0x20,  // confirmed: 0x0040f1d1 | bit 5 (0x20) - split 1 checked
-    CarFlags161_outOfFuel = 0x40,  // confirmed: 0x00432933, 0x00434e7d | bit 6 (0x40) - out of fuel
+    CarFlags161_outOfFuel = 0x40,  // confirmed: 0x00432933, 0x00434e7d, 0x00440e25 | bit 6 (0x40) - out of fuel
 };
 
 // CarDynamicData::flags_0x162 (+0x162), GP4PP flags type CarFlags162
@@ -256,7 +256,7 @@ enum CarFlags162 : uint8_t {
 
 // CarDynamicData::flags_0x203 (+0x203), GP4PP flags type CarFlags203
 enum CarFlags203 : uint8_t {
-    CarFlags203_relToDamage = 0x10,  // confirmed: 0x004266dc, 0x00426b30, 0x00432933 +1 | bit 4 (0x10) - related to damage
+    CarFlags203_relToDamage = 0x10,  // confirmed: 0x004266dc, 0x00426b30, 0x00432933 +2 | bit 4 (0x10) - related to damage
 };
 
 // CarDynamicData::flags_0x230 (+0x230), GP4PP flags type CarFlags230
@@ -272,8 +272,8 @@ enum CarFlags231 : uint8_t {
 
 // TrackSector::flags_0x012 (+0x012), GP4PP flags type SegFlags12
 enum SegFlags12 : uint8_t {
-    SegFlags12_endOfLap = 0x1,  // confirmed: 0x0040b060 | bit 0 (1) - end of lap
-    SegFlags12_waveFinishFlag = 0x2,  // confirmed: 0x0040b060 | bit 1 (2) - wave finish flag
+    SegFlags12_endOfLap = 0x1,  // confirmed: 0x0040b060, 0x0040f1d1 | bit 0 (1) - end of lap
+    SegFlags12_waveFinishFlag = 0x2,  // confirmed: 0x0040b060, 0x0040f1d1 | bit 1 (2) - wave finish flag
 };
 
 // TrackSector::pitFlags (+0x048), GP4PP flags type SegPitFlags
@@ -295,8 +295,8 @@ enum SegFlags51 : uint8_t {
 
 // TrackSector::flagsSplit (+0x064), GP4PP flags type SegFlagsSplit
 enum SegFlagsSplit : uint8_t {
-    SegFlagsSplit_split1 = 0x1,  // provisional | bit 0 (1) - split 1
-    SegFlagsSplit_split2 = 0x2,  // provisional | bit 1 (2) - split 2
+    SegFlagsSplit_split1 = 0x1,  // confirmed: 0x0040f1d1 | bit 0 (1) - split 1
+    SegFlagsSplit_split2 = 0x2,  // confirmed: 0x0040f1d1 | bit 1 (2) - split 2
     SegFlagsSplit_setByTCd2 = 0x10,  // provisional | bit 4 (0x10) - set by TC0xd2
     SegFlagsSplit_setByTCdc = 0x20,  // provisional | bit 5 (0x20) - set by TC0xdc
     SegFlagsSplit_setByTCdd = 0x40,  // provisional | bit 6 (0x40) - set by TC0xdd
@@ -305,7 +305,7 @@ enum SegFlagsSplit : uint8_t {
 
 // TrackSector::flags_0x070 (+0x070), GP4PP flags type SegFlags70
 enum SegFlags70 : uint8_t {
-    SegFlags70_designateDryArea = 0x2,  // provisional | bit 1 (2) - designate dry area
+    SegFlags70_designateDryArea = 0x2,  // confirmed: 0x00510b48 | bit 1 (2) - designate dry area
 };
 
 #endif  // GP4_TYPES_PROPOSED_GP4PPFLAGS_H

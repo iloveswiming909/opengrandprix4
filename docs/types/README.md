@@ -7,8 +7,8 @@ assert). Until then, `tools/laptop_check_layout.py` recomputes every offset from
 
 | Type | Header | Size | Confirmed | Probable | Partial | Declared | Provisional | GP4PP placeholders left as padding | Accepted functions that would switch | Open conflicts |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `CarDynamicData` | `include/gp4/types/proposed/CarDynamicData.h` | 0x41c (stride confirmed) | 296 | 17 | 12 | 2 | 8 | 16 fields | 667 (e.g. 0x00402db6, 0x004035c3, 0x00408359, 0x00444419) | 7 straddles, 7 multi-field accesses, 10 width conflicts, 674 narrower reads |
-| `TrackSector` | `include/gp4/types/proposed/TrackSector.h` | 0x160 (stride confirmed) | 65 | 11 | 5 | 7 | 24 | 82 fields | 123 (e.g. 0x00402db6, 0x00405e6e, 0x00405efa, 0x004094e3) | 5 straddles, 3 multi-field accesses, 4 width conflicts, 55 narrower reads |
+| `CarDynamicData` | `include/gp4/types/proposed/CarDynamicData.h` | 0x41c (stride confirmed) | 297 | 15 | 9 | 2 | 10 | 18 fields | 679 (e.g. 0x00402db6, 0x004035c3, 0x00408359, 0x00444419) | 0 straddles, 7 multi-field accesses, 10 width conflicts, 602 narrower reads |
+| `TrackSector` | `include/gp4/types/proposed/TrackSector.h` | 0x160 (stride confirmed) | 65 | 11 | 2 | 7 | 24 | 85 fields | 124 (e.g. 0x00402db6, 0x00405e6e, 0x00405efa, 0x004094e3) | 0 straddles, 3 multi-field accesses, 4 width conflicts, 41 narrower reads |
 | `Rec300_006380d8` (session 15; struct name `WheelState` proposed, low) | `include/gp4/types/proposed/Rec300_006380d8.h` | 0x300 x 4 (stride and next global 0x00638cd8) | 95 | 0 | 0 | 5 | 0 | - (no community source) | 51 files (37 global, 11 traced, 5 proved alias; e.g. 0x0041062a, 0x0041c31e, 0x0041f805) | none: 0 width conflicts, 0 overlaps |
 
 **Data sources (owner rule 2026-12-09 (3)).** Function states in this file, in the class headers and in
