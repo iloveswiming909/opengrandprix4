@@ -31,8 +31,8 @@
 #pragma pack(push, 1)
 // SIZE 0x20
 struct Class_005fa45c : Class_005fa374 {
-    int32_t field_18;       // 0x018 confirmed: 0x005cb080 (w), 0x005cb0b0 (r), 0x005cb140 (r) | read by slots 17 and 20
-    int32_t field_1c;       // 0x01c confirmed: 0x005cb080 (w)
+    int32_t field_18;       // 0x018 confirmed: 0x005cb080 (w), 0x005cb0b0 (r), 0x005cb140 (r); also another width: 0x005cb0c0 (a), 0x005cb100 (a) | read by slots 17 and 20
+    int32_t field_1c;       // 0x01c confirmed: 0x005cb080 (w); also another width: 0x005cb0c0 (a), 0x005cb100 (a)
 };
 #pragma pack(pop)
 

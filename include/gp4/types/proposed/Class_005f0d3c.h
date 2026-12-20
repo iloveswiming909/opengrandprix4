@@ -31,9 +31,9 @@
 
 #pragma pack(push, 1)
 struct Class_005f0d3c {
-    const void* vtable;  // 0x000 confirmed: 0x004cad80 (w), 0x004cadd0 (w) | vtable 0x005f0d3c (0x005f0d78 in F1AudioDataTransfer)
-    void* field_004;     // 0x004 confirmed: 0x004cad80 (w) | pointer to a list head: slot 12 (0x004caf30, todo) walks the nodes behind *(+0x4) (next at +0x0, a heap block at +0x20), frees them and clears *(+0x4)
-    void* field_008;     // 0x008 confirmed: 0x004cad80 (w) | source object: slot 13 (0x004cb050, todo) reads its count at +0xc and its items through 0x004e4510 / 0x004e44b0
+    const void* vtable;  // 0x000 confirmed: 0x004cad80 (w), 0x004cadd0 (w); also another width: 0x004caf30 (a), 0x004cb050 (aw) | vtable 0x005f0d3c (0x005f0d78 in F1AudioDataTransfer)
+    void* field_004;     // 0x004 confirmed: 0x004cad80 (w), 0x004caf30 (r) | pointer to a list head: slot 12 (0x004caf30, todo) walks the nodes behind *(+0x4) (next at +0x0, a heap block at +0x20), frees them and clears *(+0x4)
+    void* field_008;     // 0x008 confirmed: 0x004cad80 (w), 0x004cb050 (r) | source object: slot 13 (0x004cb050, todo) reads its count at +0xc and its items through 0x004e4510 / 0x004e44b0
 };
 #pragma pack(pop)
 

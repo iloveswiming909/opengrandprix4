@@ -29,20 +29,20 @@
 // SIZE 0x134
 struct Class_005faa50 : Class_005fa6b0 {
     uint8_t pad_0e0[0x8];
-    Member_005bb210 member_0e8;         // 0x0e8 confirmed: 0x005d84a0 (a) | embedded member, constructor 0x005bb210 (accepted) called with ecx = this + 0xe8
+    Member_005bb210 member_0e8;         // 0x0e8 confirmed: 0x005d83b0 (a), 0x005d84a0 (a), 0x005d8680 (a) | embedded member, constructor 0x005bb210 (accepted) called with ecx = this + 0xe8
     uint8_t pad_0f8[0x4];
-    uint32_t field_0fc;                 // 0x0fc confirmed: 0x005d8680 (r), 0x005d8c90 (r)
+    uint32_t field_0fc;                 // 0x0fc confirmed: 0x005d83b0 (w), 0x005d8520 (r), 0x005d8610 (r), 0x005d8680 (r) +3
     uint8_t pad_100[0x8];
-    uint32_t field_108;                 // 0x108 confirmed: 0x005d8500 (r)
-    uint32_t field_10c;                 // 0x10c confirmed: 0x005d8500 (r)
-    uint32_t field_110;                 // 0x110 confirmed: 0x005d8500 (w)
-    uint32_t field_114;                 // 0x114 confirmed: 0x005d8500 (w)
+    uint32_t field_108;                 // 0x108 confirmed: 0x005d83b0 (w), 0x005d8500 (r), 0x005d8b90 (a)
+    uint32_t field_10c;                 // 0x10c confirmed: 0x005d83b0 (w), 0x005d8500 (r), 0x005d8b90 (a)
+    uint32_t field_110;                 // 0x110 confirmed: 0x005d8500 (w), 0x005d8520 (a), 0x005d8610 (r)
+    uint32_t field_114;                 // 0x114 confirmed: 0x005d8500 (w), 0x005d8520 (a), 0x005d8610 (r)
     uint8_t pad_118[0x4];
-    void* field_11c;                    // 0x11c confirmed: 0x005d8d60 (r), 0x005d8d90 (r) | pointer; the accepted code types it as void*
-    int32_t field_120;                  // 0x120 confirmed: 0x005d8720 (w)
-    int32_t field_124;                  // 0x124 confirmed: 0x005d8750 (w)
-    int32_t field_128;                  // 0x128 confirmed: 0x005d8720 (w)
-    int32_t field_12c;                  // 0x12c confirmed: 0x005d8750 (w)
+    void* field_11c;                    // 0x11c confirmed: 0x005d83b0 (w), 0x005d8520 (rw), 0x005d8d60 (r), 0x005d8d90 (r) | pointer; the accepted code types it as void*
+    int32_t field_120;                  // 0x120 confirmed: 0x005d83b0 (w), 0x005d8720 (w), 0x005d8b90 (a)
+    int32_t field_124;                  // 0x124 confirmed: 0x005d83b0 (w), 0x005d8750 (w), 0x005d8b90 (a)
+    int32_t field_128;                  // 0x128 confirmed: 0x005d83b0 (w), 0x005d8720 (w), 0x005d8b90 (a)
+    int32_t field_12c;                  // 0x12c confirmed: 0x005d83b0 (w), 0x005d8750 (w), 0x005d8b90 (a)
     uint8_t pad_130[0x4];
 };
 #pragma pack(pop)

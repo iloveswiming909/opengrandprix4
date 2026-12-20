@@ -42,7 +42,7 @@
 
 #pragma pack(push, 1)
 struct Class_005f9e9c {
-    const void* vtable;     // 0x000 confirmed: 0x005ab7b0 (w), 0x005ab810 (w), 0x005b2210 (w), 0x005b2280 (w) | vtable 0x005f9e9c (0x005f9c2c in the derived class); root 0x005f9c48, then 0x005f9c18
+    const void* vtable;     // 0x000 confirmed: 0x005ab7b0 (w), 0x005ab810 (rw), 0x005b2210 (w), 0x005b2280 (w) | vtable 0x005f9e9c (0x005f9c2c in the derived class); root 0x005f9c48, then 0x005f9c18
     uint16_t id;            // 0x004 provisional: stored by the root constructor 0x005ac6b0 (accepted, class 0x005f9c48, not tied here) | low word of the constructor's `id`
     uint8_t pad_006[0x2];
     uint32_t value;         // 0x008 provisional: stored by the root constructor 0x005ac6b0 (accepted, class 0x005f9c48, not tied here)

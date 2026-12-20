@@ -34,8 +34,8 @@ struct Class_005fa2f8 : Class_005fa6b0 {
     uint8_t pad_160[0x20];
     Class_005fa8cc member_180;          // 0x180 provisional: no accepted use or declaration | embedded Class_005fa8cc (constructor 0x005d44f0 called with ecx = this + 0x180)
     uint8_t pad_35c[0x68];
-    int32_t field_3c4;                  // 0x3c4 confirmed: 0x005c9920 (r)
-    void* field_3c8;                    // 0x3c8 confirmed: 0x005c9920 (r) | pointer; the accepted code types it as uint32_t*
+    int32_t field_3c4;                  // 0x3c4 confirmed: 0x005c9060 (w), 0x005c9630 (r), 0x005c9920 (r), 0x005c9b70 (r) +3
+    void* field_3c8;                    // 0x3c8 confirmed: 0x005c9060 (w), 0x005c9200 (r), 0x005c9920 (r), 0x005ca5e0 (r) | pointer; the accepted code types it as uint32_t*
     uint8_t pad_3cc[0x10];
 };
 #pragma pack(pop)

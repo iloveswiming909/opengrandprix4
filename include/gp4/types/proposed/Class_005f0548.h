@@ -43,7 +43,7 @@
 struct Class_005f0548 {
     const void* vtable;         // 0x000 provisional: stored by the constructor 0x00454370 (todo) | vtable 0x005f0548 (or a derived one)
     uint8_t pad_004[0x14];
-    int32_t mode;               // 0x018 confirmed: 0x004596b0 (r) | the constructor's second argument; slot 6 0x004596b0 writes 0x15 for 1, 0x25 for 2, else 5
+    int32_t mode;               // 0x018 confirmed: 0x00454370 (w), 0x004596b0 (r) | the constructor's second argument; slot 6 0x004596b0 writes 0x15 for 1, 0x25 for 2, else 5
     uint32_t field_01c;         // 0x01c provisional: cleared by the constructor 0x00454370 (todo)
     uint8_t pad_020[0x80];
     uint8_t field_0a0;          // 0x0a0 provisional: cleared by the constructor
@@ -61,7 +61,7 @@ struct Class_005f0548 {
     void* block_1e4;            // 0x1e4 provisional: cleared by the constructor | freed by the cleanup
     uint8_t pad_1e8[0x4];
     uint32_t field_1ec;         // 0x1ec provisional: cleared by the constructor
-    uint8_t* records;           // 0x1f0 confirmed: 0x00454290 (r) via Class_005f0524, 0x00457060 (r), 0x004596b0 (r) | cleared by the constructor; an array of 0x1cc-byte objects, deleted with a vector delete (slot 0 with 3)
+    uint8_t* records;           // 0x1f0 confirmed: 0x00454290 (r) via Class_005f0524, 0x00454370 (w), 0x00457060 (r), 0x004596b0 (r) | cleared by the constructor; an array of 0x1cc-byte objects, deleted with a vector delete (slot 0 with 3)
     uint32_t field_1f4;         // 0x1f4 provisional: cleared by the constructor
     uint8_t field_1f8;          // 0x1f8 provisional: cleared by the constructor
     uint8_t pad_1f9[0x3];
@@ -79,7 +79,7 @@ struct Class_005f0548 {
     float scale_224;            // 0x224 provisional: 1.0f from the constructor
     uint32_t field_228;         // 0x228 provisional: cleared by the constructor
     int32_t values_22c[4];      // 0x22c provisional: each 3 from the constructor
-    uint8_t flag_23c;           // 0x23c confirmed: 0x004523d0 (r) via Class_005f0524, 0x00454290 (r) via Class_005f0524 | cleared by the constructor; when set, 0x005f0524's slot 0 records 16-byte entries and its slot 6 sets record bits
+    uint8_t flag_23c;           // 0x23c confirmed: 0x004523d0 (r) via Class_005f0524, 0x00454290 (r) via Class_005f0524, 0x00454370 (w) | cleared by the constructor; when set, 0x005f0524's slot 0 records 16-byte entries and its slot 6 sets record bits
     uint8_t pad_23d[0x17];
     uint32_t field_254;         // 0x254 provisional: cleared by the constructor
     uint32_t field_258;         // 0x258 provisional: cleared by the constructor
