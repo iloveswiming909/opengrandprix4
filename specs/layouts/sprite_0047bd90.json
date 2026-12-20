@@ -1,0 +1,8 @@
+{
+ "_evidence": "Post-CPU-dispatch state for the matrix helper used by 0x0047bd90, plus the sprite scale invariant. 0x0055bdef is only 'jmp [0x9e85a8]'. In the image that active-table entry is the first-use wrapper 0x55bde2 and the dispatch state 0x9e8754 is 0xffff; the wrapper calls 0x578fad, which copies the 57-dword default implementation table 0x9e8668..0x9e874b into the active table 0x9e8580..0x9e8663 and patches it by CPUID. Unicorn's CPUID has SSE2 (leaf 1 edx bit 26) and no 3DNow extended bit, so the selector takes the SSE2 path: state 2 and entry +0x28 = 0x58fa00. That initialized pair is the valid state in which Sprite_EmitQuad normally runs; keeping the image wrapper would only re-run unrelated dispatch initialisation in every oracle case. Pinning one coherent pair also avoids the uncorrelated wrapper/state combinations the layout language cannot express (state != 0xffff with the wrapper pointer recurses forever). The x87 fallback pair 0x55e712/state 0 is valid on old hardware, and the 3DNow pair 0x595df2/state 1 is valid hardware state but not emulable input here: Unicorn faults at the femms/3DNow implementation 0x595ba0. 0x006433f4 is the sprite scale read by 0x47bd90. Its only write in the executable is 'mov dword [0x6433f4],0x3f800000' at 0x47d853 in the sprite-loop prologue 0x47d500, before the call to 0x47bd90 at 0x47d9a5, so the valid value at this leaf is always 1.0. It is not added as a constant range because the write exists; the layout pins the invariant instead.",
+ "globals": [
+  {"addr": "0x006433f4", "type": "f32", "lo": 1.0, "hi": 1.0},
+  {"addr": "0x009e85a8", "type": "u32", "values": ["0x0058fa00"]},
+  {"addr": "0x009e8754", "type": "u32", "values": [2]}
+ ]
+}
