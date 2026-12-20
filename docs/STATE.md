@@ -1,22 +1,19 @@
-# STATE (generated 2026-12-20 01:10 by `tools/state.py`; edit `docs/STATE.in.md`)
+# STATE (generated 2026-12-20 02:40 by `tools/state.py`; edit `docs/STATE.in.md`)
 
-- Ledger: accepted 6,480, accepted-runtime 327, deferred 191, todo 1,530, excluded 4,327; 42.556% of game code bytes.
-- Active goal `race`: todo 556, deferred 130, accepted 3,768.
-- Todo by size: <=48 161, 49-128 273, 129-256 367, 257-512 322, >512 407 (size in bytes: count).
+- Ledger: accepted 6,483, accepted-runtime 327, deferred 198, todo 1,527, excluded 4,327; 43.015% of game code bytes.
+- Active goal `race`: todo 553, deferred 137, accepted 3,771.
+- Todo by size: <=48 161, 49-128 273, 129-256 367, 257-512 322, >512 404 (size in bytes: count).
 - Names 276 (121 confirmed); 0 proposals open.
 - Last regress verdicts: pass 6151, pass-pending-runtime 256, fail 179.
 
 ## Now (2026-12-20, branch desktop/production-8)
 
-Session note `docs/SESSION-2026-12-20-desktop-p8.md`. The lane B driver is running (dv081-dv119+); it pauses for
-the 03:00 nightly, which is a broad regress after #112-#114 and #117. Fixed tonight: the whole-set link (0x005a7f80
-`unk_010` -> `object_010`), which had blocked every accept since ckpt 9c. 0x004ff550 was accepted under #117.
-Items 1-4 and 16 are closed and 12 is reopened (A2). No `gp4re/`, `config/` or runtime merges before the 21 Dec checkpoint.
+Note `docs/SESSION-2026-12-20-desktop-p8.md` (section 6). #118-#121 merged before the 03:00 nightly; D14 landed, so
+`gp4re/` pull requests merge at any checkpoint. **`state/STOP` is set: the old driver exits after dv126/dv127; owner
+restarts it** (section 6). Item 32 (Unicorn timeout units) merges as soon as it lands, then timeout requeues.
 
-**Next checkpoint list (one list for the Devin lanes, every item marked in the p8 note):**
-- A1 (gate, harness, oracle): 9, 10, 14, 20, 26.
-- A2 (models, stubs, tools): 8, 11, 12, 13, 18, 22a, 23, 24 (MoveFileA), 25 (GetInfo, heap block), 27, 30.
-- C (specs, layouts, strengthen): 5, 6, 7, 15, 19, 21, 22b, 24 (layouts, strengthen), 25 (list, strengthen), 28, 29.
+**Next checkpoint list (p8 note):** A1 **32 first**, 9, 10, 14, 20, 26, 35. A2 8, 11, 12, 13, 18, 22a, 23, 24,
+25, 27, 30, 31, 34. C 5, 6, 7, 15, 19, 21, 22b, 24, 25, 28, 29.
 
 ## Open decisions (owner)
 
@@ -24,6 +21,9 @@ Items 1-4 and 16 are closed and 12 is reopened (A2). No `gp4re/`, `config/` or r
 
 ## For weekly review (lead rulings)
 
+- P8 (section 6): dead waivers 0x004841d0 x2, 0x0048d8d0, 0x00494690 (`0x4947d2:taken`, 0x494a9e);
+  `0x49490c:taken` refused (no rounding-aware proof); camera dispatch + CRT bytes are runtime/constant state, not
+  layouts (item 34); 0x004ae2c0 two-spec union kept as evidence, no waiver (item 35).
 - Ckpt 9 (p7 note): dead waivers 0x0045eda0, 0x005bcc50, 0x00471ce0, 0x00475b40, 0x00535d14 (0x535fe1 refused),
   wave k 0x0050aa00, 0x004ddee0; fault waivers 0x004c6550, 0x00467b50, 0x004df470, 0x00485080, 0x005badf0.
   Regress: only a gate mismatch is a break; 58 new fails, 0 breaks (50 D2, 1 timeout 0x005b4480, 7 stale).
