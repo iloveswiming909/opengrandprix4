@@ -35,13 +35,14 @@ def images(original: bytes, reconstruction: bytes, data: dict[int, bytes] | None
 
 
 class OracleSoundnessTests(unittest.TestCase):
-    def run_pair(self, original, reconstruction, spec, *, data=None, settings=None):
+    def run_pair(self, original, reconstruction, spec, *, data=None, settings=None, heavy=None):
         cfg = {"init_calls": [INIT], "max_cases": 4, "time_budget_s": 2,
                "min_block_coverage": 0.90, "min_branch_coverage": 0.70, "ni_cases": 1}
         cfg.update(settings or {})
         gp4, dll = images(original, reconstruction, data)
         rec = Impl(TARGET, IMPL, "synthetic", spec)
-        with patch("gp4re.config.oracle", side_effect=cfg.__getitem__):
+        with patch("gp4re.config.oracle", side_effect=cfg.__getitem__), \
+                patch("gp4re.emu._heavy", return_value=heavy):
             return differential(gp4, dll, rec, parse(spec), fpucw=0x037F, cases=2,
                                 function_starts={TARGET, INIT})
 
@@ -404,6 +405,27 @@ class OracleSoundnessTests(unittest.TestCase):
                           settings={"max_cases": 40, "ni_cases": 1})
         self.assertEqual(r["status"], "fail", r)
         self.assertIn("hidden input edx", str(r.get("mismatch")))
+
+    def test_heavy_entry_zero_ni_cases_skips_hidden_input_checks(self):
+        # mov eax,ecx; ret -- ecx is a hidden input the spec does not declare. A heavy
+        # entry with ni_cases 0 is the lead's proof that no such input exists, so the
+        # variation runs (each a full fixed-work run) do not fire - not even through the
+        # new-path rule, which the first valid case would otherwise always trigger.
+        code = bytes.fromhex("89c8c3")
+        heavy = {"cases": 1, "ni_cases": 0, "evidence": "synthetic test"}
+        r = self.run_pair(code, code, "cdecl() -> u32", heavy=heavy)
+        self.assertEqual(r["status"], "pass", r)
+        self.assertEqual(r["cases"], 1)
+        self.assertIn("hidden-input checks skipped", str(r.get("warnings")))
+
+    def test_heavy_entry_default_ni_cases_still_detects_hidden_inputs(self):
+        # The same pair without ni_cases in its heavy entry keeps the default single
+        # hidden-input check, and the undeclared ecx input is caught as before.
+        code = bytes.fromhex("89c8c3")
+        heavy = {"cases": 1, "evidence": "synthetic test"}
+        r = self.run_pair(code, code, "cdecl() -> u32", heavy=heavy)
+        self.assertEqual(r["status"], "fail", r)
+        self.assertIn("hidden input ecx", r["mismatch"])
 
     def test_signed_zero_is_bit_exact(self):
         r = self.run_pair(bytes.fromhex("d9eec3"), bytes.fromhex("d9eed9e0c3"), "cdecl() -> f64")
