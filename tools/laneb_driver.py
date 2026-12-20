@@ -43,6 +43,7 @@ import subprocess
 import sys
 import time
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -52,6 +53,22 @@ REST_S = 1800            # a band whose worker found nothing rests this long
 ADJUST_S = 600           # budget re-check period
 POLL_S = 20
 LAUNCH_GAP_S = 5        # between launches, so claims and builds do not start in one burst
+RATE_LIMIT_FALLBACK_S = 1800   # backoff when a rate-limit error has no parseable reset time
+RATE_LIMIT_PAD_S = 60          # safety buffer past the server's reported reset time
+TOKEN_BUDGET_WINDOW_S = 3 * 3600
+TOKEN_BUDGET_3H = 180_000_000  # soft 3h rolling SWE input-token budget (~70% of measured ~256M cap)
+
+_RATE_LIMIT_RE = re.compile(
+    r"reached\b.*?\brate\s+limit|rate\s+limit\b.*?\breset|quota\s+exceeded|too\s+many\s+requests", re.I
+)
+_AT_DATE_RE = re.compile(r"\bat\s+([A-Z][a-z]{2})\s+(\d{1,2})\s+(\d{1,2}):(\d{2})\s+UTC\b")
+_AT_TIME_RE = re.compile(r"\bat\s+(\d{1,2}):(\d{2})\s+UTC\b")
+_IN_DUR_RE = re.compile(
+    r"\breset\s+in\s+((?:\d+\s*(?:days?|hours?|hrs?|minutes?|mins?|seconds?|secs?)\s*)+)", re.I
+)
+_DUR_PART_RE = re.compile(r"(\d+)\s*(day|hour|hr|minute|min|second|sec)s?", re.I)
+_MONTHS = {"Jan": 1, "Feb": 2, "Mar": 3, "Apr": 4, "May": 5, "Jun": 6,
+           "Jul": 7, "Aug": 8, "Sep": 9, "Oct": 10, "Nov": 11, "Dec": 12}
 
 
 @dataclass
@@ -145,11 +162,87 @@ def peek_command(py: str, filters: str, count: int) -> list[str]:
             "--count", str(max(1, count)), "--peek"]
 
 
-def adjust(target: int, free_gb: float, timeouts: int, lo: int, hi: int) -> int:
-    """One budget step: down on low memory or load-induced emu timeouts, up when both are clean."""
-    if free_gb < 3.0 or timeouts >= 2:
+def parse_rate_limit(text: str, now: float | None = None, pad_s: float = RATE_LIMIT_PAD_S) -> float | None:
+    """If worker output reports a rate limit, return the UTC epoch timestamp when launches may resume."""
+    if not _RATE_LIMIT_RE.search(text):
+        return None
+    now = time.time() if now is None else now
+    now_dt = datetime.fromtimestamp(now, tz=timezone.utc)
+    m = _AT_DATE_RE.search(text)
+    if m and m.group(1) in _MONTHS:
+        month, day, hour, minute = _MONTHS[m.group(1)], int(m.group(2)), int(m.group(3)), int(m.group(4))
+        try:
+            dt = datetime(now_dt.year, month, day, hour, minute, tzinfo=timezone.utc)
+            if dt < now_dt - timedelta(minutes=5):
+                dt = datetime(now_dt.year + 1, month, day, hour, minute, tzinfo=timezone.utc)
+            return dt.timestamp() + pad_s
+        except ValueError:
+            pass
+    m = _AT_TIME_RE.search(text)
+    if m:
+        hour, minute = int(m.group(1)), int(m.group(2))
+        if 0 <= hour <= 23 and 0 <= minute <= 59:
+            dt = now_dt.replace(hour=hour, minute=minute, second=0, microsecond=0)
+            if dt <= now_dt:
+                dt += timedelta(days=1)
+            return dt.timestamp() + pad_s
+    m = _IN_DUR_RE.search(text)
+    if m:
+        mult = {"day": 86400, "hour": 3600, "hr": 3600, "minute": 60, "min": 60, "second": 1, "sec": 1}
+        secs = sum(int(n) * mult[u.lower()] for n, u in _DUR_PART_RE.findall(m.group(1)))
+        if secs > 0:
+            return now + secs + pad_s
+    return now + RATE_LIMIT_FALLBACK_S + pad_s
+
+
+def default_sessions_db() -> Path | None:
+    candidates = []
+    if os.name == "nt":
+        if os.environ.get("APPDATA"):
+            candidates.append(Path(os.environ["APPDATA"]) / "devin" / "cli" / "sessions.db")
+    else:
+        home = Path.home()
+        candidates += [
+            home / ".local" / "share" / "devin" / "cli" / "sessions.db",
+            home / ".config" / "devin" / "cli" / "sessions.db",
+            home / "Library" / "Application Support" / "devin" / "cli" / "sessions.db",
+        ]
+    return next((p for p in candidates if p.is_file()), None)
+
+
+def swe_tokens_in_window(sessions_db: Path | None, window_s: float = TOKEN_BUDGET_WINDOW_S,
+                         now: float | None = None) -> int:
+    """Read-only sum of SWE input tokens (num_tokens_preceding) recorded in Devin's sessions.db."""
+    if sessions_db is None or not sessions_db.is_file():
+        return 0
+    cutoff = (time.time() if now is None else now) - window_s
+    con = None
+    try:
+        con = sqlite3.connect(f"{sessions_db.resolve().as_uri()}?mode=ro", uri=True, timeout=5)
+        con.execute("PRAGMA query_only=ON")
+        total = 0
+        for (meta_s,) in con.execute(
+            "SELECT m.metadata FROM message_nodes m JOIN sessions s ON s.id = m.session_id "
+            "WHERE s.model LIKE '%swe%' AND m.created_at >= ? AND m.metadata LIKE '%num_tokens_preceding%'",
+            (cutoff,),
+        ):
+            tok = json.loads(meta_s).get("num_tokens_preceding")
+            if isinstance(tok, (int, float)):
+                total += int(tok)
+        return total
+    except (sqlite3.Error, OSError, ValueError):
+        return 0
+    finally:
+        if con is not None:
+            con.close()
+
+
+def adjust(target: int, free_gb: float, timeouts: int, lo: int, hi: int,
+           tokens_3h: int = 0, token_budget_3h: int = 0) -> int:
+    """One budget step: down on low memory, emu timeouts or high 3h token burn; up when all are clean."""
+    if free_gb < 3.0 or timeouts >= 2 or (token_budget_3h > 0 and tokens_3h >= int(token_budget_3h * 0.8)):
         return max(lo, target - 1)
-    if free_gb >= 4.5 and timeouts == 0:
+    if free_gb >= 4.5 and timeouts == 0 and (token_budget_3h <= 0 or tokens_3h < int(token_budget_3h * 0.6)):
         return min(hi, target + 1)
     return target
 
@@ -194,6 +287,11 @@ class Driver:
         self.running: list[Worker] = []
         self.target = a.workers
         self.last_adjust = 0.0
+        self.rate_limited_until = 0.0
+        self._token_paused = False
+        sdb = getattr(a, "sessions_db", None)
+        self.sessions_db = Path(sdb) if sdb else default_sessions_db()
+        self.token_budget_3h = getattr(a, "token_budget_3h", TOKEN_BUDGET_3H)
         self.next_n = self._first_id()
 
     # --- ledger (read-only)
@@ -323,15 +421,27 @@ class Driver:
         w.fh.close()
         text = w.log.read_text(encoding="utf-8", errors="replace")
         s = parse_summary(text)
+        rl_until = parse_rate_limit(text)
         rec = {"id": w.wid, "kind": w.job.kind, "band": w.job.band, "model": w.job.model, "addr": w.job.addr,
                "filters": w.job.filters, "start": round(w.started), "wall_s": round(time.time() - w.started),
                "rc": rc, "timed_out": timed_out, "free_gb_start": w.free_gb, "free_gb_end": round(free_gb(), 2),
                "summary": s}
+        if rl_until is not None:
+            rec["rate_limited"] = True
+            rec["rate_limit_until"] = round(rl_until)
+            if rl_until > self.rate_limited_until:
+                self.rate_limited_until = rl_until
+                until_s = datetime.fromtimestamp(rl_until, tz=timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+                wait_m = max(1, round((rl_until - time.time()) / 60))
+                print(f"{time.strftime('%H:%M:%S')} RATE LIMIT hit by {w.wid}; pausing launches until {until_s} "
+                      f"(~{wait_m} min)", flush=True)
         if w.job.kind == "fence":
             rec["probe_file"] = (self.root / "build" / f"fence-probe-{w.wid}.txt").exists()
         elif s is None or timed_out:
             left = self.open_claims(w.wid)
-            self.release(w.wid, left, "lane B driver: worker ended without a summary")
+            why = "lane B driver: rate limit reached" if rl_until is not None else \
+                  "lane B driver: worker ended without a summary"
+            self.release(w.wid, left, why)
             rec["released"] = left
             for addr in left:
                 if addr not in self.laddered:
@@ -351,7 +461,8 @@ class Driver:
             fh.write(json.dumps(rec) + "\n")
         print(f"{time.strftime('%H:%M:%S')} done {w.wid} rc={rc} wall={rec['wall_s']}s "
               f"acc={len((s or {}).get('accepted') or [])} def={len((s or {}).get('deferred') or [])}"
-              f"{' TIMEOUT' if timed_out else ''}{' NO-SUMMARY' if s is None else ''}", flush=True)
+              f"{' TIMEOUT' if timed_out else ''}{' RATE-LIMITED' if rl_until is not None else ''}"
+              f"{' NO-SUMMARY' if s is None else ''}", flush=True)
         return rec
 
     def reap(self) -> list[dict]:
@@ -385,27 +496,51 @@ class Driver:
         print("fence check passed: the write outside build/scratch/ was refused", flush=True)
         return True
 
+    def token_budget_exceeded(self, now: float | None = None) -> tuple[bool, int]:
+        if self.token_budget_3h <= 0:
+            return False, 0
+        used = swe_tokens_in_window(self.sessions_db, TOKEN_BUDGET_WINDOW_S, now)
+        return used >= self.token_budget_3h, used
+
     def run(self) -> int:
         if not self.a.skip_fence_check and not self.fence_check():
             return 2
         while True:
             self.reap()
             now = time.time()
+            if self.rate_limited_until > 0 and now >= self.rate_limited_until:
+                self.rate_limited_until = 0.0
+                print(f"{time.strftime('%H:%M:%S')} rate limit window elapsed; resuming worker launches", flush=True)
             if now - self.last_adjust >= ADJUST_S:
                 self.last_adjust = now
-                self.target = adjust(self.target, free_gb(), self.timeouts_last_hour(), 2, self.a.max_workers)
+                tok_3h = swe_tokens_in_window(self.sessions_db, TOKEN_BUDGET_WINDOW_S, now) if self.token_budget_3h > 0 else 0
+                self.target = adjust(self.target, free_gb(), self.timeouts_last_hour(), 2, self.a.max_workers,
+                                     tok_3h, self.token_budget_3h)
             p = self.paused()
             if p == "state/STOP" and not self.running:
                 print("state/STOP: pool empty, exiting", flush=True)
                 return 0
-            if not p:
+            rl_paused = self.rate_limited_until > now
+            tok_paused, tok_used = (False, 0) if (p or rl_paused) else self.token_budget_exceeded(now)
+            if tok_paused and not self._token_paused:
+                self._token_paused = True
+                print(f"{time.strftime('%H:%M:%S')} 3h SWE token budget reached "
+                      f"({tok_used / 1e6:.1f}M / {self.token_budget_3h / 1e6:.0f}M); pausing new launches", flush=True)
+            elif not tok_paused and self._token_paused:
+                self._token_paused = False
+                print(f"{time.strftime('%H:%M:%S')} 3h SWE token usage below budget "
+                      f"({tok_used / 1e6:.1f}M / {self.token_budget_3h / 1e6:.0f}M); resuming launches", flush=True)
+            if not p and not rl_paused and not tok_paused:
                 while len(self.running) < self.target and free_gb() >= 2.5:
+                    if self.paused() or self.rate_limited_until > time.time():
+                        break
                     job = self.pick()
                     if job is None:
                         break
                     self.launch(job)
                     time.sleep(LAUNCH_GAP_S)
-            if self.a.once and not p and not self.running and not self.queue and \
+                    self.reap()
+            if self.a.once and not p and not rl_paused and not tok_paused and not self.running and not self.queue and \
                     all(self.rest_until.get(b.name, 0) > time.time() for b in self.bands):
                 return 0
             time.sleep(POLL_S)
@@ -455,9 +590,12 @@ def report(root: Path) -> str:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--workers", type=int, default=6, help="workers in flight to start with (default 6)")
-    ap.add_argument("--max-workers", type=int, default=8)
-    ap.add_argument("--worker-timeout", type=float, default=150, help="minutes before a worker is killed")
+    ap.add_argument("--workers", type=int, default=4, help="workers in flight to start with (default 4)")
+    ap.add_argument("--max-workers", type=int, default=6)
+    ap.add_argument("--worker-timeout", type=float, default=60, help="minutes before a worker is killed")
+    ap.add_argument("--token-budget-3h", type=int, default=TOKEN_BUDGET_3H,
+                    help="soft 3h rolling SWE input-token budget before pausing launches (0 disables; default 180M)")
+    ap.add_argument("--sessions-db", help="override Devin CLI sessions.db path for token-budget tracking")
     ap.add_argument("--model", default=FREE_MODEL, help="first-pass model (default swe; must be free on the plan)")
     ap.add_argument("--max-model", default=MAX_MODEL, help="ladder second-pass model (default swe-2-1-max)")
     ap.add_argument("--goal-only", action="store_true", help="only the active goal (no --goal '' bands)")
