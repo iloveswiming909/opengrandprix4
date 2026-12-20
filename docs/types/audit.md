@@ -15,19 +15,19 @@ Files using each construct (occurrences in brackets), by region and track.
 | R1 | asm | 1073 | 1071 | 253 (1,047) | 17 (20) | 740 (5,618) | 433 (3,023) |
 | R1 | c | 804 | 803 | 87 (356) | 3 (3) | 646 (5,606) | 221 (1,379) |
 | R2 | asm | 40 | 39 | 8 (36) | 0 (0) | 24 (83) | 6 (30) |
-| R2 | c | 1053 | 996 | 440 (1,281) | 93 (123) | 364 (1,707) | 20 (151) |
+| R2 | c | 1061 | 1000 | 442 (1,285) | 94 (125) | 370 (1,885) | 20 (151) |
 | R3 | asm | 814 | 812 | 13 (42) | 3 (5) | 435 (2,250) | 297 (1,508) |
 | R3 | c | 2006 | 1995 | 24 (87) | 9 (21) | 1351 (7,278) | 365 (1,441) |
 | R5 | asm | 1 | 1 | 1 (2) | 0 (0) | 0 (0) | 0 (0) |
-| R5 | c | 1019 | 993 | 591 (1,895) | 32 (38) | 158 (265) | 71 (424) |
-| **all** | | **6810** | **6710** | **1417** (4,746) | **157** (210) | **3718** (22,807) | **1413** (7,956) |
+| R5 | c | 1020 | 993 | 592 (1,898) | 32 (38) | 159 (268) | 71 (424) |
+| **all** | | **6819** | **6714** | **1420** (4,753) | **158** (212) | **3725** (22,988) | **1413** (7,956) |
 
 ## 2. Per-file structs and ties
 
-2,204 per-file structs with declared fields, in 1,675 files. Tied to a
+2,223 per-file structs with declared fields, in 1,682 files. Tied to a
 proposed header: 319 by class, 131 by a traced base. Counted separately, not ties:
 27 match a header by layout only (possible adopters; owner ruling 2026-12-09 (2): layout-only
-ties stay out of the evidence). 1,727 match nothing. 387 scanned methods are vtable slots
+ties stay out of the evidence). 1,746 match nothing. 387 scanned methods are vtable slots
 shared with vtables outside their class family (generic stubs) and give no class tie.
 
 | header | tied structs (class / traced) | layout only (possible adopters) |
@@ -118,8 +118,8 @@ shared with vtables outside their class family (generic stubs) and give no class
 
 ## 3. Clusters
 
-1,813 clusters: 358 with a proposed header, 27 with no shared type yet
-and two or more files, 1,428 single-file structs with no match. Full list:
+1,823 clusters: 358 with a proposed header, 29 with no shared type yet
+and two or more files, 1,436 single-file structs with no match. Full list:
 `build/types/audit-clusters.tsv` (regenerated, not committed).
 
 ### Clusters a proposed header would replace
@@ -130,11 +130,10 @@ the header (the evidence). Possible adopters: structs in the cluster matching a 
 | files | tied files (by region) | structs | header | tie | possible adopters | regions | sample |
 |---|---|---|---|---|---|---|---|
 | 143 | 60 (R1:60) | 146 | CarDynamicData | traced:60 | CarDynamicData:5 | R1:91, R2:23, R3:6, R5:23 | 0x0040304d, 0x004035c3, 0x004037a9 |
-| 51 | 1 (R2:1) | 51 | V0x005f0b44 | class:1 | - | R1:5, R2:18, R3:3, R5:25 | 0x0040cbf7, 0x0041d795, 0x0043d008 |
-| 20 | 1 (R2:1) | 20 | V0x005f0f38 | class:1 | CReflectedScene:1 | R1:2, R2:9, R5:9 | 0x00416c72, 0x00425321, 0x00476210 |
+| 70 | 1 (R2:1) | 70 | V0x005f0f38 | class:1 | CReflectedScene:1 | R1:7, R2:28, R3:3, R5:32 | 0x0040cbf7, 0x00416c72, 0x0041d795 |
 | 18 | 2 (R1:2) | 18 | Rec300_006380d8 | traced:2 | - | R1:3, R2:4, R5:11 | 0x0040e735, 0x00419d1c, 0x00419d76 |
+| 17 | 2 (R1:2) | 17 | Rec300_006380d8 | traced:2 | CarDynamicData:1 | R1:5, R2:9, R3:2, R5:1 | 0x00416bbb, 0x0041f805, 0x004200a7 |
 | 17 | 1 (R5:1) | 17 | Class_005f9c08 | class:1 | Class_005f9c08:5 | R2:4, R5:13 | 0x00459a40, 0x004d8940, 0x004d8a40 |
-| 16 | 2 (R1:2) | 16 | Rec300_006380d8 | traced:2 | CarDynamicData:1 | R1:5, R2:8, R3:2, R5:1 | 0x00416bbb, 0x0041f805, 0x004200a7 |
 | 11 | 10 (R5:10) | 11 | CAAudioDriverDX8EAX | class:10 | - | R5:11 | 0x005adde0, 0x005ade50, 0x005adec0 |
 | 7 | 2 (R2:2) | 7 | V0x005f0f08 | class:2 | - | R2:7 | 0x00482c20, 0x00482cb0, 0x00482df0 |
 | 6 | 5 (R1:5) | 6 | Rec300_006380d8 | traced:5 | - | R1:6 | 0x0041ccd0, 0x0041e156, 0x0041f1de |
@@ -142,6 +141,7 @@ the header (the evidence). Possible adopters: structs in the cluster matching a 
 | 5 | 1 (R2:1) | 5 | V0x005f04b8 | class:1 | Class_005f04b8:1 | R2:5 | 0x0044acb0, 0x0044d310, 0x0044d3f0 |
 | 4 | 4 (R1:4) | 4 | CarDynamicData | traced:4 | - | R1:4 | 0x004105c7, 0x0041073d, 0x00410841 |
 | 4 | 2 (R2:2) | 4 | V0x005f05f0 | class:2 | - | R2:3, R5:1 | 0x0045df90, 0x0045e0a0, 0x004ea740 |
+| 4 | 1 (R2:1) | 4 | V0x005f0b44 | class:1 | - | R2:1, R5:3 | 0x004aeca0, 0x005aa660, 0x005c3a60 |
 | 4 | 1 (R3:1) | 4 | TrackSector | traced:1 | TrackSector:3 | R2:3, R3:1 | 0x0050ba49, 0x0050bbe1, 0x0050bd93 |
 | 4 | 2 (R5:2) | 4 | Class_005f9e28 | class:2 | - | R5:4 | 0x005ae9c0, 0x005aec30, 0x005aed60 |
 
@@ -150,15 +150,15 @@ the header (the evidence). Possible adopters: structs in the cluster matching a 
 | # | files | structs | role names | possible adopters | regions | common fields | span | member uses | sample | common layout (offset:width) |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | 14 | 16 | -,Unknown_MenuItem,Edi | - | R1:5, R3:8, R5:1 | 3 | 0x34 | 87 | 0x0040435d, 0x0040e643, 0x0040e6da | +0x4:2 +0x6:2 +0x8:2 |
-| 2 | 12 | 12 | -,Owner_0045b260 | Class_005f0548:1 | R2:12 | 3 | 0x295 | 125 | 0x004545e0, 0x00456ea0, 0x00456fb0 | +0x1b0:4 +0x1b4:4 +0x1fc:4 |
-| 3 | 5 | 5 | - | - | R2:5 | 3 | 0x658 | 17 | 0x004f3f90, 0x004f3ff0, 0x004f4070 | +0x18:4 +0x650:4 +0x654:4 |
-| 4 | 4 | 4 | Esi,r | CarDynamicData:4 | R1:4 | 9 | 0x19c | 34 | 0x00431a5a, 0x00431b00, 0x00444f84 | +0x60:2 +0x70:1 +0x7c:1 +0x7f:1 +0x136:1 +0x198:1 +0x199:1 +0x19a:1 |
-| 5 | 3 | 3 | UnknownBody_0040226b,UnknownBody_004022b5,Body | - | R1:3 | 6 | 0xd0 | 18 | 0x0040226b, 0x004022b5, 0x0041d795 | +0xa0:8 +0xa8:8 +0xb0:8 +0xb8:8 +0xc0:8 +0xc8:8 |
-| 6 | 3 | 3 | Owner,Pair | - | R1:3 | 4 | 0x1c4 | 12 | 0x004038a0, 0x004038ec, 0x00427579 | +0x60:2 +0x62:2 +0x1c0:2 +0x1c2:2 |
-| 7 | 3 | 3 | -,Record | - | R1:1, R5:2 | 7 | 0x16 | 44 | 0x0041a6f5, 0x005b1eb0, 0x005b1f80 | +0x0:4 +0x8:1 +0x9:1 +0xa:2 +0xc:4 +0x10:4 +0x14:2 |
-| 8 | 3 | 3 | Body,Pair | - | R1:3 | 3 | 0xe4 | 25 | 0x0042a533, 0x0042a6dc, 0x0042d665 | +0x9a:2 +0x9c:1 +0xe2:2 |
-| 9 | 3 | 3 | Tri | - | R2:3 | 6 | 0x18 | 32 | 0x00453330, 0x00453630, 0x00453ab0 | +0x0:6 +0x6:2 +0x8:4 +0xc:4 +0x10:4 +0x14:4 |
-| 10 | 3 | 3 | Owner,StateCache_ee7b0,Cache_004ef790 | - | R2:3 | 14 | 0x2058 | 59 | 0x004b00a0, 0x004ee7b0, 0x004ef790 | +0x8:4 +0x534:4 +0x1f7c:4 +0x1f80:4 +0x1f9c:1 +0x1f9d:1 +0x1fa4:1 +0x1fa8:4 |
+| 2 | 13 | 13 | -,Owner_0045b260 | Class_005f0548:1 | R2:13 | 3 | 0x295 | 165 | 0x004545e0, 0x00455200, 0x00456ea0 | +0x1b0:4 +0x1b4:4 +0x1fc:4 |
+| 3 | 5 | 5 | SkyCache_0046ece0,FontDev_00474d90,Owner | - | R2:5 | 11 | 0x24a4 | 115 | 0x0046ece0, 0x00474d90, 0x004b00a0 | +0x8:4 +0x1f7c:4 +0x1f80:4 +0x1f9c:1 +0x1f9d:1 +0x1fa4:1 +0x1fa8:4 +0x1fac:1 |
+| 4 | 5 | 5 | - | - | R2:5 | 3 | 0x658 | 17 | 0x004f3f90, 0x004f3ff0, 0x004f4070 | +0x18:4 +0x650:4 +0x654:4 |
+| 5 | 4 | 4 | Esi,r | CarDynamicData:4 | R1:4 | 9 | 0x19c | 34 | 0x00431a5a, 0x00431b00, 0x00444f84 | +0x60:2 +0x70:1 +0x7c:1 +0x7f:1 +0x136:1 +0x198:1 +0x199:1 +0x19a:1 |
+| 6 | 3 | 3 | UnknownBody_0040226b,UnknownBody_004022b5,Body | - | R1:3 | 6 | 0xd0 | 18 | 0x0040226b, 0x004022b5, 0x0041d795 | +0xa0:8 +0xa8:8 +0xb0:8 +0xb8:8 +0xc0:8 +0xc8:8 |
+| 7 | 3 | 3 | Owner,Pair | - | R1:3 | 4 | 0x1c4 | 12 | 0x004038a0, 0x004038ec, 0x00427579 | +0x60:2 +0x62:2 +0x1c0:2 +0x1c2:2 |
+| 8 | 3 | 3 | -,Record | - | R1:1, R5:2 | 7 | 0x16 | 44 | 0x0041a6f5, 0x005b1eb0, 0x005b1f80 | +0x0:4 +0x8:1 +0x9:1 +0xa:2 +0xc:4 +0x10:4 +0x14:2 |
+| 9 | 3 | 3 | Body,Pair | - | R1:3 | 3 | 0xe4 | 25 | 0x0042a533, 0x0042a6dc, 0x0042d665 | +0x9a:2 +0x9c:1 +0xe2:2 |
+| 10 | 3 | 3 | Tri | - | R2:3 | 6 | 0x18 | 32 | 0x00453330, 0x00453630, 0x00453ab0 | +0x0:6 +0x6:2 +0x8:4 +0xc:4 +0x10:4 +0x14:4 |
 | 11 | 3 | 3 | Node_005cf100,Node_005cf600,Node_005cf650 | - | R5:3 | 5 | 0x58 | 12 | 0x005cf100, 0x005cf600, 0x005cf650 | +0x0:4 +0x8:4 +0xc:68 +0x50:4 +0x54:4 |
 | 12 | 2 | 2 | - | - | R1:2 | 3 | 0x64 | 6 | 0x00403665, 0x0043aed0 | +0x16:2 +0x60:2 +0x62:2 |
 | 13 | 2 | 2 | 18c0,- | - | R1:2 | 10 | 0xe4 | 17 | 0x0040cb38, 0x0041c838 | +0x6:2 +0x48:2 +0x60:2 +0x62:2 +0x74:2 +0x76:2 +0xd8:2 +0xda:2 |
@@ -192,10 +192,10 @@ both kinds has two rows, so the raw and member file counts can add up to more th
 | type | list | files (raw / member) | accesses (raw / member) | offsets | offsets with no header field | header fields used / named | files with a mismatch | mismatches |
 |---|---|---|---|---|---|---|---|---|
 | `CGP4Shader` | `adoption-CGP4Shader.tsv` | 36 (0 / 36) | 161 (0 / 161) | 138 | 0 | 138 / 173 | 0 | none |
-| `CarDynamicData` | `adoption-CarDynamicData.tsv` | 577 (401 / 180) | 2429 (1589 / 840) | 356 | 0 | 309 / 335 | 176 | multi-field 6, narrower 262, straddle 6 |
-| `R5` | `adoption-R5.tsv` | 68 (5 / 64) | 242 (61 / 181) | 94 | 45 | 38 / 70 | 15 | multi-field 3, narrower 4, no field 62 |
-| `Rec300_006380d8` | `adoption-Rec300_006380d8.tsv` | 51 (39 / 17) | 206 (109 / 97) | 97 | 2 | 95 / 100 | 9 | narrower 4, pad 10 |
-| `TrackSector` | `adoption-TrackSector.tsv` | 76 (39 / 41) | 193 (73 / 120) | 68 | 0 | 68 / 112 | 14 | multi-field 2, narrower 16, straddle 1 |
+| `CarDynamicData` | `adoption-CarDynamicData.tsv` | 589 (404 / 189) | 2477 (1602 / 875) | 347 | 0 | 306 / 333 | 152 | multi-field 6, narrower 234 |
+| `R5` | `adoption-R5.tsv` | 68 (5 / 64) | 243 (61 / 182) | 95 | 45 | 39 / 70 | 15 | multi-field 3, narrower 4, no field 62 |
+| `Rec300_006380d8` | `adoption-Rec300_006380d8.tsv` | 51 (39 / 17) | 206 (109 / 97) | 97 | 2 | 95 / 100 | 8 | narrower 3, pad 10 |
+| `TrackSector` | `adoption-TrackSector.tsv` | 77 (39 / 42) | 196 (74 / 122) | 67 | 0 | 67 / 109 | 11 | multi-field 2, narrower 14 |
 | `audio_engine` | `adoption-audio_engine.tsv` | 20 (0 / 20) | 34 (0 / 34) | 14 | 0 | 14 / 19 | 0 | none |
 | `audio_manager` | `adoption-audio_manager.tsv` | 4 (1 / 3) | 48 (10 / 38) | 36 | 0 | 36 / 69 | 1 | narrower 1 |
 | `audio_transfer` | `adoption-audio_transfer.tsv` | 25 (4 / 25) | 40 (7 / 33) | 13 | 2 | 11 / 16 | 4 | multi-field 1, narrower 4, no field 2 |

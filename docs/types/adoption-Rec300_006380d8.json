@@ -14,9 +14,9 @@
  ],
  "header_fields_used": 95,
  "header_fields": 100,
- "files_with_mismatch": 9,
+ "files_with_mismatch": 8,
  "mismatches": {
-  "narrower": 4,
+  "narrower": 3,
   "pad": 10
  },
  "header": "include/gp4/types/proposed/Rec300_006380d8.h"
