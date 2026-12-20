@@ -32,4 +32,4 @@ void __cdecl FUN_004841d0(uint32_t argSlot) {
         }
     }
 }
-GP4_IMPL(0x004841d0, FUN_004841d0, "cdecl(ptr[0x40]:{0x24:ptr[0xa0]:{0*2/0x4c:u32{=0,1,2}, 4*2/0x4c:nptr[0x10]:bytes, 0x38*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}}}}) -> void; gfields={0x00643b20*9/4:i32{=-1,0,1}, 0x00643b48*12/4:i32{=-1,0,1}}")
+GP4_IMPL(0x004841d0, FUN_004841d0, "cdecl(ptr[0x40]:{0x24:ptr[0xa0]:{0*2/0x4c:u32{=0,1,2}, 4*2/0x4c:nptr[0x10]:bytes, 0x38*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}}}}) -> void; globals=layout=wheelqueues_00643b20")

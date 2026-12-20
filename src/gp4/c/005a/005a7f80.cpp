@@ -7,7 +7,7 @@
 // entry per channel and clears the state block. +0x3c (busy) is left untouched.
 // Fields in the header's unnamed padding go through GP4_FIELD.
 // FUNCTION: GP4 0x005a7f80
-int32_t __fastcall FUN_005a7f80(CAAudioDriverDX8EAX* self, void* /*edx*/, uint32_t arg0, uint32_t arg1) {
+int32_t __fastcall CAAudioDriverBase_Constructor(CAAudioDriverDX8EAX* self, void* /*edx*/, uint32_t arg0, uint32_t arg1) {
     self->channelCount = (uint16_t)arg0;
     uint32_t count = arg0 & 0xffff;
     self->vtable = reinterpret_cast<const uint32_t*>(0x005f9a40);
@@ -21,7 +21,7 @@ int32_t __fastcall FUN_005a7f80(CAAudioDriverDX8EAX* self, void* /*edx*/, uint32
     obj = gp4::cdecl_<0x00446a40, void*>(8);
     self->unk_008 = obj != 0 ? (uint32_t)gp4::thiscall_<0x005a73a0, int>(obj) : 0;
     self->link_00c = 0;
-    self->unk_010 = 0;
+    self->object_010 = 0;
     self->entries_018 = static_cast<void**>(gp4::cdecl_<0x00446a40, void*>(cb4));
     uint32_t* arr1c = static_cast<uint32_t*>(gp4::cdecl_<0x00446a40, void*>(cb4));
     GP4_FIELD(uint32_t*, self, 0x1c) = arr1c;
@@ -109,4 +109,4 @@ int32_t __fastcall FUN_005a7f80(CAAudioDriverDX8EAX* self, void* /*edx*/, uint32
     self->unk_0f4 = 0;
     return (int32_t)(intptr_t)self;
 }
-GP4_IMPL(0x005a7f80, FUN_005a7f80, "thiscall(ptr[0x290]:bytes, u32{=0,1,2,4}, u32[0..0xff]) -> i32; allocfail=@2,@5,@20")
+GP4_IMPL(0x005a7f80, CAAudioDriverBase_Constructor, "thiscall(ptr[0x290]:bytes, u32{=0,1,2,4}, u32[0..0xff]) -> i32; allocfail=@2,@5,@20")
