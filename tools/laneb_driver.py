@@ -475,6 +475,10 @@ def main(argv=None) -> int:
         out = Path(a.root) / "build" / "laneb" / "report.md"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(text, encoding="utf-8")
+        try:
+            sys.stdout.reconfigure(errors="replace")   # cp1252 consoles cannot print every worker glyph
+        except (AttributeError, ValueError):
+            pass
         print(text)
         return 0
     return Driver(a).run()

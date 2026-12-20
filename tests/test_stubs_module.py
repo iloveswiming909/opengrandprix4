@@ -86,6 +86,42 @@ class ModuleStubTests(unittest.TestCase):
         self.assertEqual(logged, ())
 
 
+class AsyncKeyStateTests(unittest.TestCase):
+    def setUp(self):
+        self.uc = FakeUc()
+        self.s = ImportStubs(self.uc, lambda a, n: None, (0x8000, 0x10000))
+
+    def test_registered(self):
+        self.assertIn("user32.dll!GetAsyncKeyState", STUBS)
+        self.assertEqual(STUBS["user32.dll!GetAsyncKeyState"][0], 1)
+
+    def test_values_are_valid_key_states(self):
+        for _ in range(200):
+            v, logged = self.s.get_async_key_state(0x41)
+            self.assertIn(v, (0, 1, 0x8000, 0x8001))
+            self.assertEqual(logged, (0x41,))
+
+    def test_both_up_and_down_occur(self):
+        vals = {self.s.get_async_key_state(k)[0] for k in range(200)}
+        self.assertIn(0, vals)
+        self.assertTrue(any(v & 0x8000 for v in vals), vals)
+
+    def test_deterministic_per_seed(self):
+        other = ImportStubs(FakeUc(), lambda a, n: None, (0x8000, 0x10000))
+        seq_a = [self.s.get_async_key_state(k)[0] for k in range(40)]
+        seq_b = [other.get_async_key_state(k)[0] for k in range(40)]
+        self.assertEqual(seq_a, seq_b)
+
+    def test_key_draws_do_not_shift_the_shared_stream(self):
+        before = self.s.rng.random()
+        for k in range(30):
+            self.s.get_async_key_state(k)
+        after = self.s.rng.random()
+        clean = ImportStubs(FakeUc(), lambda a, n: None, (0x8000, 0x10000))
+        self.assertEqual(before, clean.rng.random())
+        self.assertEqual(after, clean.rng.random())
+
+
 
 if __name__ == "__main__":
     unittest.main()

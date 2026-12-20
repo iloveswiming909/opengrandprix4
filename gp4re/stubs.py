@@ -135,6 +135,8 @@ class ImportStubs:
             self.alloc_fail_at = alloc_rng.choice(pin) if alloc_rng.random() < 0.5 else 0
         elif pin:                                     # allocfail=@<k>: same stream, fixed call
             self.alloc_fail_at = pin if alloc_rng.random() < 0.5 else 0
+        # GetAsyncKeyState: a stream of its own (every other random draw unchanged)
+        self.key_rng = random.Random((self.seed * 0x9E3779B1 ^ 0xA57C4B59) & 0xFFFFFFFFFFFF)
         self._wall_reset()
         self.heap_next = self.floor
         self.blocks: dict[int, int] = dict(self.floor_blocks)
@@ -536,6 +538,21 @@ class ImportStubs:
 
     def drive_type(self, root):
         return self.rng.choice([1, 2, 3, 3, 4, 5, 6]), (self._cstring(root) if root else 0,)
+
+    def get_async_key_state(self, vkey):
+        """Seeded keyboard state: the key is usually up; when down it reports the high bit,
+        sometimes with the pressed-since-last-call low bit. Draws come from key_rng, a stream
+        of its own, so modelling the call shifts no other draw of the case."""
+        pick = self.key_rng.randrange(100)
+        if pick < 75:
+            v = 0
+        elif pick < 90:
+            v = 0x8000
+        elif pick < 96:
+            v = 0x8001
+        else:
+            v = 1
+        return v, (vkey,)
 
     def key_name(self, lparam, buf, n):
         name = f"KEY{(lparam >> 16) & 0x1ff:03X}".encode()                 # a fixed function of the scan code
@@ -967,6 +984,7 @@ STUBS = {
     "user32.dll!MessageBoxA": (4, ImportStubs.message_box),
     "user32.dll!MessageBoxExA": (5, ImportStubs.message_box_ex),
     "user32.dll!PostMessageA": (4, ImportStubs.post_message),
+    "user32.dll!GetAsyncKeyState": (1, ImportStubs.get_async_key_state),
     "user32.dll!GetKeyNameTextA": (3, ImportStubs.key_name),
     "user32.dll!LoadCursorA": (2, ImportStubs.load_cursor),
     "user32.dll!SetCursor": (1, ImportStubs.set_cursor),
