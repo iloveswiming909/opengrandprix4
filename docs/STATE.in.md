@@ -1,11 +1,11 @@
 ## Now (2026-12-20 evening, branch desktop/production-8, PR #143)
 
-Note `docs/SESSION-2026-12-20-desktop-p8.md` (sections 7-9; batch: 25 of 32 accepted). origin/main (#122-#141) merged under `state/INGAME`;
+Note `docs/SESSION-2026-12-20-desktop-p8.md` (sections 7-9). origin/main (#122-#141) merged under `state/INGAME`;
 the driver the owner restarted at 11:02 kept running (#130 changed only `--report` printing). Item 32 requeues done
 (15 deferrals); no-model re-accept batch, laptop names and module idioms in. **Tonight's nightly is a full regress**
 (emu.py changed): timeouts are real since #135, so read every timeout row again.
 
-**Next checkpoint list (p8 note, section 9):** A1 35, 36 (vector-state schema). A2 8, 11, 12, 18, 23, 30,
+**Next checkpoint list (p8 note, section 9):** A1 35, 36 (vector-state schema), 40 (capture-replay cost). A2 8, 11, 12, 18, 23, 30,
 31, 34, 37 (FileTimeToLocalFileTime). C 5, 7, 15, 19, 21, 22b, 24, 25, 28, 29, 38 (vec layouts 0x0044ef50,
 0x00450b20), 39 (crt_filex follow-ups, ReadFile D2 specs). Closed today: 6, 9, 10, 13, 14, 20, 22a, 26, 27, 32, 33.
 

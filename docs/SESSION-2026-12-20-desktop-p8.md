@@ -273,7 +273,7 @@ exact spec edit, the ledger-name rename); phase 6 rows from `build/phase6/candid
 | 0x004d9350 | p8 section 6 leftover (lane C spec) | ACCEPTED |
 | 0x004d47b0, 0x004d4790, 0x005ac540, 0x005ac570, 0x005ac5b0, 0x005ac620, 0x005ac650, 0x005ac690 | lanec-8 (`crtw_009edc80`) | ACCEPTED all eight (accepted-runtime -> accepted) |
 | 0x00416981, 0x00419070, 0x0049eeb0 | phase 6 rows (item 23) | ACCEPTED |
-| 0x0041ae6c, 0x00444517 | phase 6 rows | MemoryError in the capture replay's heap materialisation (host memory with the driver's 7 workers running); rerun one at a time |
+| 0x0041ae6c, 0x00444517 | phase 6 rows | MemoryError in the capture replay's heap materialisation (host memory with the driver's 7 workers running). Rerun alone: 0x0041ae6c TIMEOUT at 3600 s even without contention, so the cost is the capture replay (`fold_into_gate` -> `derive_captures`), not load; 0x00444517's rerun was stopped. Both stay accepted with their pre-phase-6 sources (item 40) |
 | 0x0041b0ed, 0x00443393 | phase 6 rows | TIMEOUT at the batch's 3600 s cap under load. 0x0041b0ed is the known reconstruction-side timeout (lanea-7); both stay accepted with their pre-phase-6 sources |
 
 Not run: 0x0046b360 (lanec-6: needs FileTimeToLocalFileTime, item 37); 0x00536096 (no longer probes clean,
@@ -349,3 +349,11 @@ dv121's "maxinsn ignored" (the timeout-units artefact).
   0x005cbe30; and the four ReadFile D2 rows that still fail (0x00532b6a, 0x00532b91, 0x00532bb8, 0x005364c5:
   ReadFile's result pointer is an unmapped scalar, so the spec needs a pointer there).
 - Tonight's full regress: read every timeout row as real; requeue an accepted-runtime row only if it still fails.
+- **40 (A1)** Phase 6 rows 0x0041ae6c, 0x00444517, 0x00443393 (and 0x0041b0ed's reconstruction side): a lead try runs
+  past 3600 s or out of memory in the capture replay (`capture.py` `materialize_heap` / `derive_captures`, one
+  bytearray per captured heap region per capture). Profile one try alone; bound or cache the materialised heaps.
+
+## 10. Lane B accepts during the day (committed with the checkpoint)
+
+0x0050b27e (dv147: the item 32 + item 26 requeue with `seed=9`), 0x00463160 (dv148, accepted-runtime), 0x004c9e80
+(dv151), 0x004cc4d0 (dv152), 0x004ce890 (dv153).

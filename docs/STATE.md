@@ -1,19 +1,19 @@
-# STATE (generated 2026-12-20 12:38 by `tools/state.py`; edit `docs/STATE.in.md`)
+# STATE (generated 2026-12-20 13:38 by `tools/state.py`; edit `docs/STATE.in.md`)
 
-- Ledger: accepted 6,497, accepted-runtime 315, deferred 185, todo 1,535, excluded 4,327; 43.779% of game code bytes.
-- Active goal `race`: todo 560, deferred 124, accepted 3,774.
-- Todo by size: <=48 164, 49-128 277, 129-256 370, 257-512 324, >512 400 (size in bytes: count).
+- Ledger: accepted 6,501, accepted-runtime 316, deferred 186, todo 1,534, excluded 4,327; 44.286% of game code bytes.
+- Active goal `race`: todo 559, deferred 125, accepted 3,779.
+- Todo by size: <=48 164, 49-128 277, 129-256 370, 257-512 324, >512 399 (size in bytes: count).
 - Names 672 (135 confirmed); 0 proposals open.
 - Last regress verdicts: pass 6218, fail 369, pass-pending-runtime 231.
 
 ## Now (2026-12-20 evening, branch desktop/production-8, PR #143)
 
-Note `docs/SESSION-2026-12-20-desktop-p8.md` (sections 7-9; batch: 25 of 32 accepted). origin/main (#122-#141) merged under `state/INGAME`;
+Note `docs/SESSION-2026-12-20-desktop-p8.md` (sections 7-9). origin/main (#122-#141) merged under `state/INGAME`;
 the driver the owner restarted at 11:02 kept running (#130 changed only `--report` printing). Item 32 requeues done
 (15 deferrals); no-model re-accept batch, laptop names and module idioms in. **Tonight's nightly is a full regress**
 (emu.py changed): timeouts are real since #135, so read every timeout row again.
 
-**Next checkpoint list (p8 note, section 9):** A1 35, 36 (vector-state schema). A2 8, 11, 12, 18, 23, 30,
+**Next checkpoint list (p8 note, section 9):** A1 35, 36 (vector-state schema), 40 (capture-replay cost). A2 8, 11, 12, 18, 23, 30,
 31, 34, 37 (FileTimeToLocalFileTime). C 5, 7, 15, 19, 21, 22b, 24, 25, 28, 29, 38 (vec layouts 0x0044ef50,
 0x00450b20), 39 (crt_filex follow-ups, ReadFile D2 specs). Closed today: 6, 9, 10, 13, 14, 20, 22a, 26, 27, 32, 33.
 

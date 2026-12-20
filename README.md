@@ -48,15 +48,15 @@ refuses any other `GP4.exe` unless given `--allow-other-exe`.
 
 <!-- status:begin -->
 
-![code](https://img.shields.io/badge/code-43.78%25-blue) ![verified](https://img.shields.io/badge/verified-6%2C497_functions-brightgreen) ![pending in-game](https://img.shields.io/badge/pending_in--game-315-yellow) ![deferred](https://img.shields.io/badge/deferred-185-orange) ![todo](https://img.shields.io/badge/todo-1%2C535-lightgrey)
+![code](https://img.shields.io/badge/code-44.29%25-blue) ![verified](https://img.shields.io/badge/verified-6%2C501_functions-brightgreen) ![pending in-game](https://img.shields.io/badge/pending_in--game-316-yellow) ![deferred](https://img.shields.io/badge/deferred-186-orange) ![todo](https://img.shields.io/badge/todo-1%2C534-lightgrey)
 
-**43.78%** of GP4.exe's game code (749,673 of 1,712,414 bytes) is reconstructed and accepted: **6,497** functions verified by differential emulation, **315** accepted pending the in-game check, 185 deferred with a recorded blocker, 1,535 still to do.
+**44.29%** of GP4.exe's game code (758,363 of 1,712,414 bytes) is reconstructed and accepted: **6,501** functions verified by differential emulation, **316** accepted pending the in-game check, 186 deferred with a recorded blocker, 1,534 still to do.
 
 | Region | Address range | Verified | Pending in-game | Deferred | To do | Code accepted |
 |---|---|---:|---:|---:|---:|---:|
-| Simulation core (hand-written x87 assembly) | `0x00401000`-`0x00446160` | 1,873 | 3 | 12 | 7 | 98.5% |
-| Renderer and front end (Direct3D 8 C++) | `0x00446160`-`0x00510000` | 1,055 | 46 | 76 | 810 | 22.0% |
-| Game logic (GP3-heritage C and assembly) | `0x00510000`-`0x00560000` | 2,566 | 251 | 67 | 397 | 70.7% |
+| Simulation core (hand-written x87 assembly) | `0x00401000`-`0x00446160` | 1,873 | 3 | 12 | 8 | 98.5% |
+| Renderer and front end (Direct3D 8 C++) | `0x00446160`-`0x00510000` | 1,059 | 47 | 77 | 807 | 23.1% |
+| Game logic (GP3-heritage C and assembly) | `0x00510000`-`0x00560000` | 2,566 | 251 | 67 | 398 | 70.7% |
 | Libraries: D3DX, libpng, zlib (excluded) | `0x00560000`-`0x005a4000` | 0 | 0 | 0 | 0 | excluded |
 | Mixed C++ and DirectX error tables | `0x005a4000`-`0x005da800` | 1,003 | 15 | 30 | 321 | 41.5% |
 | Visual C++ 6 runtime | `0x005da800`-`0x005f0000` | 0 | 0 | 0 | 0 | excluded |
