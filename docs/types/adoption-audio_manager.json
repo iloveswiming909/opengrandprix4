@@ -1,9 +1,9 @@
 {
- "files": 3,
- "files_without_struct": 0,
- "accesses": 38,
- "files_raw": 0,
- "accesses_raw": 0,
+ "files": 4,
+ "files_without_struct": 1,
+ "accesses": 48,
+ "files_raw": 1,
+ "accesses_raw": 10,
  "files_member": 3,
  "accesses_member": 38,
  "offsets": 36,
@@ -11,7 +11,9 @@
  "offsets_without_field_list": [],
  "header_fields_used": 36,
  "header_fields": 69,
- "files_with_mismatch": 0,
- "mismatches": {},
+ "files_with_mismatch": 1,
+ "mismatches": {
+  "narrower": 1
+ },
  "header": "GPAudio.h, Class_005f0f64.h"
 }

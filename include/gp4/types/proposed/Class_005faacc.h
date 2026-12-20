@@ -28,13 +28,13 @@
 #pragma pack(push, 1)
 // SIZE 0x13c
 struct Class_005faacc : Class_005fa6b0 {
-    Member_005cd290 member_0e0;         // 0x0e0 confirmed: 0x005d8e30 (a), 0x005d8f60 (a) | embedded member, constructor 0x005cd290 (accepted) called with ecx = this + 0xe0
-    uint32_t field_120;                 // 0x120 confirmed: 0x005d9210 (r)
+    Member_005cd290 member_0e0;         // 0x0e0 confirmed: 0x005d8da0 (a), 0x005d8e30 (a), 0x005d8f60 (a), 0x005d8fa0 (a) | embedded member, constructor 0x005cd290 (accepted) called with ecx = this + 0xe0
+    uint32_t field_120;                 // 0x120 confirmed: 0x005d9140 (a), 0x005d9210 (r)
     uint32_t field_124;                 // 0x124 confirmed: 0x005d9210 (w)
-    int32_t field_128;                  // 0x128 confirmed: 0x005d9080 (w), 0x005d9210 (r) | also used as uint32_t
-    int32_t field_12c;                  // 0x12c confirmed: 0x005d9080 (w), 0x005d9200 (r), 0x005d9210 (w) | also used as uint32_t
-    int32_t field_130;                  // 0x130 confirmed: 0x005d8ff0 (w)
-    int32_t field_134;                  // 0x134 confirmed: 0x005d8ff0 (w)
+    int32_t field_128;                  // 0x128 confirmed: 0x005d8da0 (w), 0x005d9080 (w), 0x005d9140 (a), 0x005d9210 (r) | also used as uint32_t
+    int32_t field_12c;                  // 0x12c confirmed: 0x005d8da0 (w), 0x005d9080 (w), 0x005d9200 (r), 0x005d9210 (w) | also used as uint32_t
+    int32_t field_130;                  // 0x130 confirmed: 0x005d8fa0 (r), 0x005d8ff0 (w), 0x005d9140 (a)
+    int32_t field_134;                  // 0x134 confirmed: 0x005d8fa0 (r), 0x005d8ff0 (w), 0x005d9140 (a)
     uint8_t pad_138[0x4];
 };
 #pragma pack(pop)

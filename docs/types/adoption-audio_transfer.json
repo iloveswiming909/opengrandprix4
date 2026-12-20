@@ -1,17 +1,24 @@
 {
- "files": 22,
- "files_without_struct": 0,
- "accesses": 30,
- "files_raw": 0,
- "accesses_raw": 0,
- "files_member": 22,
- "accesses_member": 30,
- "offsets": 11,
- "offsets_without_field": 0,
- "offsets_without_field_list": [],
+ "files": 25,
+ "files_without_struct": 4,
+ "accesses": 40,
+ "files_raw": 4,
+ "accesses_raw": 7,
+ "files_member": 25,
+ "accesses_member": 33,
+ "offsets": 13,
+ "offsets_without_field": 2,
+ "offsets_without_field_list": [
+  "Class_005f0d3c+0x1578",
+  "Class_005f0d3c+0x16c4"
+ ],
  "header_fields_used": 11,
  "header_fields": 16,
- "files_with_mismatch": 0,
- "mismatches": {},
+ "files_with_mismatch": 4,
+ "mismatches": {
+  "multi-field": 1,
+  "narrower": 4,
+  "no field": 2
+ },
  "header": "Class_005f0cec.h, Class_005f0d3c.h, F1AudioDataTransfer.h"
 }

@@ -4,6 +4,7 @@ src/gp4/c/005b/005b2280.cpp	0x005b2280	Class_005f9e9c	member	0x0:uint32_t:w; 0xc
 src/gp4/c/005b/005b22a0.cpp	0x005b22a0	Class_005f9e9c	member	0x1c:Object_005b22a0*:r	target (4 B, confirmed)		yes
 src/gp4/c/005b/005b2470.cpp	0x005b2470	Class_005f9e9c	member	0x1a:uint8_t:w; 0x1c:Unknown_005b2470_Table*:r; 0x24:void*:r	flag_01a (1 B, confirmed); target (4 B, confirmed); object_024 (4 B, confirmed)		yes
 src/gp4/c/005b/005b2b40.cpp	0x005b2b40	Class_005f9e9c	member	0x1c:Object_005b2b40*:rw	target (4 B, confirmed)		yes
+src/gp4/c/005b/005b4200.cpp	0x005b4200	Class_005fa05c	member	0x0:const void*:w; 0x4:void*:w; 0x8:void*:w; 0xc:void*:w	vtable (4 B, confirmed); driver (4 B, confirmed); field_008 (4 B, provisional); table (4 B, confirmed)		no
 src/gp4/c/005b/005b4290.cpp	0x005b4290	Class_005fa05c	member	0x0:uint32_t:w; 0xc:Unknown_005b4290_Target*:rw	vtable (4 B, confirmed); table (4 B, confirmed)		yes
 src/gp4/c/005b/005b42b0.cpp	0x005b42b0	Class_005fa05c	member	0x4:Unknown_005b42b0_Target*:r	driver (4 B, confirmed)		yes
 src/gp4/c/005b/005b42d0.cpp	0x005b42d0	Class_005fa05c	member	0x4:Unknown_005b42d0_Target*:r	driver (4 B, confirmed)		yes

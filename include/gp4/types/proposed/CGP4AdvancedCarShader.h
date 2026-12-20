@@ -22,11 +22,11 @@
 #pragma pack(push, 1)
 // SIZE 0x6c
 struct CGP4AdvancedCarShader : CGP4Shader {
-    uint8_t field_60;       // 0x060 confirmed: 0x00446a80 (w) | 0 after construction
-    uint8_t field_61;       // 0x061 confirmed: 0x00446a80 (w)
+    uint8_t field_60;       // 0x060 confirmed: 0x00446a80 (w), 0x00446b30 (r) | 0 after construction
+    uint8_t field_61;       // 0x061 confirmed: 0x00446a80 (w), 0x00446b30 (r)
     uint8_t pad_62[2];
-    int32_t field_64;       // 0x064 confirmed: 0x00446a80 (w)
-    int32_t field_68;       // 0x068 confirmed: 0x00446a80 (w)
+    int32_t field_64;       // 0x064 confirmed: 0x00446a80 (w), 0x00446b30 (r)
+    int32_t field_68;       // 0x068 confirmed: 0x00446a80 (w), 0x00446b30 (r)
 };
 #pragma pack(pop)
 

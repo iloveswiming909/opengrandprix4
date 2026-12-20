@@ -31,20 +31,20 @@
 // SIZE 0x744
 struct Class_005fa9d4 : Class_005fa6b0 {
     Member_005cd290 member_0e0;         // 0x0e0 provisional: no accepted use or declaration | embedded member, constructor 0x005cd290 (accepted) called with ecx = this + 0xe0
-    Class_005fa138 member_120;          // 0x120 confirmed: 0x005d7cd0 (ar), 0x005d8310 (r) | embedded Class_005fa138 (constructor 0x005bd350 called with ecx = this + 0x120)
+    Class_005fa138 member_120;          // 0x120 confirmed: 0x005d7210 (a), 0x005d72d0 (a), 0x005d79e0 (a), 0x005d7a10 (a) +4 | embedded Class_005fa138 (constructor 0x005bd350 called with ecx = this + 0x120)
     uint8_t pad_700[0x8];
     float field_708;                    // 0x708 confirmed: 0x005d7ff0 (r), 0x005d8310 (w) | written as float by 0x005d7ff0; also read as uint32_t
     float field_70c;                    // 0x70c confirmed: 0x005d7ff0 (w), 0x005d8310 (w), 0x005d8360 (r) | read and written as float; also written as uint32_t
-    int32_t field_710;                  // 0x710 confirmed: 0x005d8300 (r)
+    int32_t field_710;                  // 0x710 confirmed: 0x005d7210 (w), 0x005d7a30 (r), 0x005d7b80 (r), 0x005d8300 (r)
     uint8_t pad_714[0x4];
     int32_t field_718;                  // 0x718 confirmed: 0x005d7ff0 (r), 0x005d80a0 (w) | also used as uint32_t
     int32_t field_71c;                  // 0x71c confirmed: 0x005d7ff0 (w), 0x005d80a0 (w) | also used as uint32_t
     int32_t field_720;                  // 0x720 confirmed: 0x005d7360 (w), 0x005d7ff0 (r) | also used as uint32_t
     int32_t field_724;                  // 0x724 confirmed: 0x005d7360 (w), 0x005d7ff0 (w) | also used as uint32_t
-    int32_t field_728;                  // 0x728 confirmed: 0x005d7fb0 (w), 0x005d7ff0 (r) | also used as uint32_t
-    int32_t field_72c;                  // 0x72c confirmed: 0x005d7fb0 (w), 0x005d7fe0 (r), 0x005d7ff0 (w) | also used as uint32_t
+    int32_t field_728;                  // 0x728 confirmed: 0x005d7210 (w), 0x005d7fb0 (w), 0x005d7ff0 (r) | also used as uint32_t
+    int32_t field_72c;                  // 0x72c confirmed: 0x005d7210 (w), 0x005d7fb0 (w), 0x005d7fe0 (r), 0x005d7ff0 (w) | also used as uint32_t
     uint8_t pad_730[0x8];
-    uint32_t field_738;                 // 0x738 confirmed: 0x005d7cd0 (r)
+    uint32_t field_738;                 // 0x738 confirmed: 0x005d7210 (w), 0x005d7cd0 (r)
     uint8_t pad_73c[0x8];
 };
 #pragma pack(pop)
