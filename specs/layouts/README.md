@@ -56,6 +56,35 @@ More field options (all validated by `gp4re/input_layouts.py`):
   in an inline spec the same ownership is the fill suffix `@heap`
   (`ptr[0x40]:bytes@heap`, `{0x204:ptr[0x40]:zero@heap}`).
 
+- `"type": "vec"` on a pointer-buffer field: one coherent dynamic-array state
+  (the scan/grow vector idiom) instead of independent dwords. Use it when the
+  target grows a record array with `HeapAlloc`/`HeapReAlloc`: independent random
+  fields fault the scan (null pointer, nonzero capacity) or end external
+  (`HeapReAlloc` of a block the run did not allocate). The field writes:
+  - the records pointer at `off`: null only when the capacity is zero,
+    otherwise a heap-owned block of exactly `capacity*record` bytes, so
+    `HeapReAlloc` of it is valid;
+  - the capacity dword at `"capacity_off"`, drawn small (0..8, sometimes 0x10);
+  - the count of used leading records at `"count_off"` (optional): `count ==
+    capacity` in about a third of the cases (the grow path), otherwise uniform
+    below it (the reuse path);
+  - `-1` or an in-range index at `"index_off"` (optional): a cached/pending
+    slot of the object;
+  - with `"free_off"` (a dword offset inside each `record`-byte record): the
+    first `count` records carry a nonzero marker there and the rest zero, so a
+    scan for a free slot ends exactly at `count`.
+
+  Example (0x0044ef50: entries at +0xba8, capacity at +0xba0, cached free index
+  at +0xbac, 0xc-byte records whose +4 dword is zero when free):
+
+  ```json
+  {"off": "0xba8", "type": "vec", "record": "0xc", "capacity_off": "0xba0",
+   "index_off": "0xbac", "free_off": 4, "fill": "bytes"}
+  ```
+
+  `vec` cannot repeat and needs no other options; the pointer is always
+  heap-owned.
+
 Every layout carries an `_evidence` string: which instructions read the
 fields and why the chosen domain is valid (no faults, both branch outcomes).
 
