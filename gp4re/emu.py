@@ -576,7 +576,7 @@ class Machine:
             if timeout_ms is None:
                 uc.emu_start(STUB, SENTINEL, count=maxinsn)
             else:
-                uc.emu_start(STUB, SENTINEL, timeout=max(1, int(timeout_ms)), count=maxinsn)
+                uc.emu_start(STUB, SENTINEL, timeout=max(1000, int(timeout_ms * 1000)), count=maxinsn)
         except UcError as e:
             res.status, res.detail = "fault", self.fault or str(e)
         eip = uc.reg_read(X.UC_X86_REG_EIP)
@@ -1172,7 +1172,10 @@ def flags_not_compared(gp4: Binary, addr: int, compared: set[str] | frozenset,
 def _heavy(addr: int) -> dict | None:
     """specs/heavy.json: lead-proven fixed-work functions (every loop count a constant, inputs
     only data) whose single run is too long for the default case count: run `cases` cases and
-    `ni_cases` hidden-input checks instead (lead evidence required)."""
+    `ni_cases` hidden-input checks instead (lead evidence required). `ni_cases` 0 skips the
+    hidden-input variation runs entirely, including the new-path checks: only for routines whose
+    evidence shows no register, flag or stack input is read at all (every input is declared,
+    varied data), since each variation is a full run of the routine."""
     path = Path(__file__).resolve().parent.parent / "specs" / "heavy.json"
     try:
         entry = json.loads(path.read_text()).get(f"{addr:#010x}")
@@ -1468,7 +1471,11 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
         warnings.add(f"return type {spec.ret}: {len(narrow_unchecked)} caller path(s) could not be checked statically "
                      f"(e.g. {narrow_unchecked[0]})")
     if heavy:
-        warnings.add(f"heavy fixed-work routine: {n} cases, {heavy.get('ni_cases', 1)} hidden-input checks (specs/heavy.json)")
+        if int(heavy.get("ni_cases", 1)) == 0:
+            warnings.add(f"heavy fixed-work routine: {n} cases, hidden-input checks skipped (specs/heavy.json "
+                         "evidence: no register/flag/stack inputs)")
+        else:
+            warnings.add(f"heavy fixed-work routine: {n} cases, {heavy.get('ni_cases', 1)} hidden-input checks (specs/heavy.json)")
     seen_blocks: set[int] = set()
     seen_branches: set[tuple[int, bool]] = set()
     check_waiver_directions(rec.addr, cov)
@@ -1487,8 +1494,14 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
         warnings.add(epi_warning)
     ni_checked = 0
     ni_target = max(0, int(oracle("ni_cases")))
+    ni_skip = False
     if heavy:
-        ni_target = max(1, int(heavy.get("ni_cases", 1)))
+        # ni_cases 0 (lead-proven, evidence required): the routine reads no register, flag or
+        # stack input at all - every input is declared, varied data - so the hidden-input
+        # variation runs (each a full run of a fixed-work routine) are skipped entirely.
+        ni_raw = int(heavy.get("ni_cases", 1))
+        ni_target = max(0, ni_raw)
+        ni_skip = ni_raw == 0
     varied: set[int] = set()
     m.data_reads = set()
     attempted = 0
@@ -1525,7 +1538,9 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
             return {"gate": "emu", "status": "inconclusive", "cases": attempted, "passed": passed, "invalid": invalid,
                     "invalid_reasons": invalid_reasons, "invalid_sites": invalid_sites,
                     "reason": f"emulation exceeded {wall_cap:.0f}s wall clock (likely an unbounded loop on generated "
-                              f"inputs): bound the loop counts/pointers with a layout"}
+                              f"inputs): bound the loop counts/pointers with a layout; a fixed-work routine whose "
+                              f"loop counts are all constants (a table sweep) instead needs a specs/heavy.json "
+                              f"entry with evidence - say so in the deferral needs"}
         attempted += 1
         seed = (spec.seed * 1_000_003 + rec.addr * 7919 + i) & 0xFFFFFFFF
         g = CaseGen(spec, seed, heap_base=m.stubs.floor)
@@ -1647,7 +1662,9 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
         # the reconstruction happens to repeat the same fixed-canary result: on the
         # first ni_cases valid cases and on every case that reaches new code (bounded),
         # so an input read only on a rare path (an early exit returning eax) is found too.
-        if ni_checked < ni_target or (new_path and ni_checked < ni_target + 48):
+        # A heavy entry with ni_cases 0 is the lead's proof that no such input exists:
+        # the variation runs (each a full fixed-work sweep) are skipped for it entirely.
+        if not ni_skip and (ni_checked < ni_target or (new_path and ni_checked < ni_target + 48)):
             entry = {r: regs.get(r, CANARY[r]) for r in GPRS}
             declared_flags = {a.reg for a in spec.args if a.reg in FLAG_BITS}
             noise_rng = random.Random(seed ^ 0x4E494348)

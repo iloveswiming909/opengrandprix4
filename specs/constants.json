@@ -2,6 +2,31 @@
  "_doc": "Lead-proven constant data: globals=fuzz:<kind> never overwrites addresses in these ranges (they keep their image values). Each entry needs evidence that no code writes the range.",
  "ranges": [
   {
+   "lo": "0x0088febc",
+   "hi": "0x0088fec4",
+   "evidence": "menu cursor-cell origin/span dwords read by accepted 0x521a5a ([0x88febc] is copied as +4 and [0x88fec0] multiplies the cell span); a byte-reference scan of 0x88febc..0x88fec3 found exactly those two reads and zero write operands, and the image values 10/7 are identical in captures c1b/c1c/c1d/c1e (lane C, 2026-12-20)."
+  },
+  {
+   "lo": "0x00817270",
+   "hi": "0x00817388",
+   "evidence": "display input/event dispatch tables: the mode handler pointers at 0x817270 (entries 0..14) and the 28 overlapping 8-byte {handler,mask} event entries at 0x8172a8..0x817387 read by accepted 0x5141b8/0x514152; a byte-reference scan found only those table reads and zero write operands. The entries are image code pointers/masks (lane C, 2026-12-20)."
+  },
+  {
+   "lo": "0x00893eb0",
+   "hi": "0x00893ed8",
+   "evidence": "ten menu-link descriptor pointers read as [index*4+0x893eb0] by accepted 0x52197e (the menu index is bounded to 0..9 by links_00521d6f); a byte-reference scan found zero write operands and the image table is identical in captures c1b/c1c/c1d/c1e (lane C, 2026-12-20)."
+  },
+  {
+   "lo": "0x00894054",
+   "hi": "0x00894084",
+   "evidence": "the two six-dword session/car-mode descriptor pointer tables read as [mode*4+0x894054] and [mode*4+0x89406c] by accepted 0x52197e after 0x51fb4f; a byte-reference scan found zero write operands and the image tables are identical in captures c1b/c1c/c1d/c1e (lane C, 2026-12-20)."
+  },
+  {
+   "lo": "0x00894088",
+   "hi": "0x008940aa",
+   "evidence": "first menu grid descriptor (length 0x22 from its width/row format), read indirectly through the constant pointer 0x893eb0[0] by accepted 0x5219bb/0x521b37/0x521b93. A function-aware write scan of the whole descriptor region 0x893eb0..0x8942ff found writes only at 0x894164/0x8941a2/0x8941d8/0x89420a, all outside this first descriptor, and the image bytes are identical in captures c1b/c1c/c1d/c1e (lane C, 2026-12-20)."
+  },
+  {
    "lo": "0x007c5c5c",
    "hi": "0x007c8db0",
    "evidence": "Q14 cosine/sine table read as [reg*2+0x7c5c5c] by the core; a scan of every function's instructions (662,847) for memory-destination operands into 0x7c5c5c..0x7c9c5c found a single store, at 0x51cb62 to 0x7c8db0, which is above this range."
@@ -135,6 +160,11 @@
    "lo": "0x00875d8c",
    "hi": "0x00875db4",
    "evidence": "10-dword bit-mask table read as [reg*4+0x875d8c] by 0x5520a0/0x55218f (test only); every code reference within 0x40 bytes of the table is a read (test/movzx/and/or/mov reg), no immediate base for a block store (lead scan 2026-10-20; L46 scanned 612,795 instructions for stores)."
+  },
+  {
+   "lo": "0x009e8668",
+   "hi": "0x009e874c",
+   "evidence": "57-dword default matrix/math implementation table copied (never written) by the CPU-dispatch initialiser 0x578fad with 'rep movsd' from 0x9e8668 to the active table 0x9e8580; the entries are image code pointers to the x87 implementations (entry +0x28 is 0x55e712). A byte-reference scan of 0x9e8668..0x9e874b followed by function-aware Capstone decoding found zero write operands (lane C, 2026-12-20)."
   }
  ]
 }

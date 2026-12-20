@@ -83,6 +83,18 @@ TYPE_SIZE = {
     "int64_t": 8, "uint64_t": 8, "double": 8, "long double": 8,
 }
 
+
+def type_size(ctype: str):
+    """Size of a scalar pointee/member type, ignoring cv qualification.
+
+    Pointer arithmetic in C scales by the pointee type.  `const uint8_t *car` is still byte
+    arithmetic: dropping the qualifier here keeps `car[0x40]` at +0x40 rather than falling
+    back to the dword default.
+    """
+    text = " ".join((ctype or "").split())
+    text = " ".join(part for part in text.split() if part not in ("const", "volatile"))
+    return TYPE_SIZE.get(text.replace("*", "").strip())
+
 CALL_RE = re.compile(r"\bGP4_(FIELD|GLOBAL|ARRAY)\s*\(")
 STRUCT_RE = re.compile(r"(?m)^[ \t]*struct\s+([A-Za-z_]\w*)\s*\{")
 MEMBER_RE = re.compile(r"^\s*([A-Za-z_][\w:\s]*?[\w*])\s*(\*?)\s*([A-Za-z_]\w*)\s*(?:\[([^\]]+)\])?\s*;")
@@ -369,9 +381,9 @@ def const_index(text: str, j: int):
 def element_access(off, ctype, idx):
     """(offset, element ctype) for member[idx] of an array member `T[N]`; unchanged otherwise."""
     am = re.fullmatch(r"(.+?)\[(.+)\]", ctype or "")
-    if idx is None or off is None or not am or TYPE_SIZE.get(am.group(1).strip()) is None:
+    if idx is None or off is None or not am or type_size(am.group(1).strip()) is None:
         return off, ctype
-    return off + idx * TYPE_SIZE[am.group(1).strip()], am.group(1).strip()
+    return off + idx * type_size(am.group(1).strip()), am.group(1).strip()
 
 
 CAST_PTR = re.compile(
@@ -408,7 +420,7 @@ def raw_use_rows(text, addr, rel, vt, reg, origins):
         name, base, sign, offx = m.groups()
         o = eval_int(offx or "0")
         if name in pvars and base in pvars and o is not None:
-            aliases[name] = (base, o * (TYPE_SIZE.get(pvars[base]) or 4) * (-1 if sign == "-" else 1))
+            aliases[name] = (base, o * (type_size(pvars[base]) or 4) * (-1 if sign == "-" else 1))
     rows, spans = [], []
 
     def emit(pos, base, off, ctype, rw, note=""):
@@ -429,7 +441,7 @@ def raw_use_rows(text, addr, rel, vt, reg, origins):
         if base not in pvars or o is None:
             continue
         spans.append(m.span(argno))
-        off = o * (TYPE_SIZE.get(pvars[base]) or 4) * (-1 if sign == "-" else 1)
+        off = o * (type_size(pvars[base]) or 4) * (-1 if sign == "-" else 1)
         base, extra = aliases.get(base, (base, 0))
         off += extra
         j = len(text[:m.start()].rstrip()) - 1
@@ -454,14 +466,14 @@ def raw_use_rows(text, addr, rel, vt, reg, origins):
                 emit(m.start(), base, extra, f"{elem}[?]",
                      classify_rw(text, m.start(), end), "variable index")
             continue
-        emit(m.start(), base, extra + idx * (TYPE_SIZE.get(elem) or 4), elem,
+        emit(m.start(), base, extra + idx * (type_size(elem) or 4), elem,
              classify_rw(text, m.start(), end))
     for m in BARE_ADD.finditer(text):
         name = m.group(1)
         if name not in pvars or any(a <= m.start() < b for a, b in spans):
             continue
         base, extra = aliases.get(name, (name, 0))
-        emit(m.start(), base, extra + int(m.group(2), 0) * (TYPE_SIZE.get(pvars[name]) or 4),
+        emit(m.start(), base, extra + int(m.group(2), 0) * (type_size(pvars[name]) or 4),
              pvars[name], "a")
     return rows
 
@@ -481,8 +493,8 @@ def load_vtables(refresh: bool):
     return vts
 
 
-def load_regions():
-    con = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
+def load_regions(db=DB):
+    con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
     return sorted((s, e, lab) for s, e, lab in con.execute("SELECT start, end_addr, label FROM regions"))
 
 
@@ -502,7 +514,7 @@ HEADERS = ROOT / "include" / "gp4" / "types" / "proposed"
 class KnownSizes:
     """The known size of the object a base points at (owner answer 2026-12-10 (2), limit (b))."""
 
-    def __init__(self):
+    def __init__(self, db=DB):
         self.vt, self.inst = {}, {}
         for h in sorted(HEADERS.glob("*.h")):
             text = h.read_text(errors="replace")
@@ -515,7 +527,7 @@ class KnownSizes:
                 self.vt[int(v, 16)] = max(size, self.vt.get(int(v, 16), 0))
             for i in re.findall(r"--instance (0x[0-9a-fA-F]{8})", ev.group(0)):
                 self.inst[int(i, 16)] = size
-        con = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
+        con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
         self.globals = sorted(g for (g,) in con.execute("SELECT DISTINCT gaddr FROM func_globals"))
 
     def next_global(self, g):
@@ -597,11 +609,11 @@ def offval(s: str):
 
 
 def fu_width(ctype: str):
-    return 4 if ctype.endswith("*") else TYPE_SIZE.get(ctype)
+    return 4 if ctype.endswith("*") else type_size(ctype)
 
 
-def scan(out_path, vts, regions):
-    sizes = KnownSizes()
+def scan(out_path, vts, regions, db=DB):
+    sizes = KnownSizes(db)
     headers = header_structs()
     n_beyond = n_copy = n_decay = 0
     meth = collections.defaultdict(list)
@@ -722,10 +734,12 @@ def main():
     ap.add_argument("--out", type=pathlib.Path, default=OUT)
     ap.add_argument("--groups", action="store_true")
     ap.add_argument("--refresh-vtables", action="store_true")
+    ap.add_argument("--db", type=pathlib.Path, default=DB,
+                    help="read-only ledger override (desktop regeneration; the laptop uses the frozen default)")
     a = ap.parse_args()
     a.out.parent.mkdir(parents=True, exist_ok=True)
     vts = load_vtables(a.refresh_vtables)
-    n_files, n_rows, n_beyond, n_copy = scan(a.out, vts, load_regions())
+    n_files, n_rows, n_beyond, n_copy = scan(a.out, vts, load_regions(a.db), a.db)
     print(f"scanned {n_files} files, {n_rows} rows -> {a.out.relative_to(ROOT)}; "
           f"{n_beyond} constant-index rows flagged beyond size; {n_copy} rows in block copies")
     if a.groups:

@@ -1,4 +1,4 @@
-// ResourceCache: shared type, adopted 2026-12-10 by the desktop (phase 3) from the laptop's proposal include/gp4/types/proposed/ResourceCache.h.
+// ResourceCache: shared type, adopted 2026-12-20 by the desktop (laptop session 40 selective re-adoption) from the laptop's proposal include/gp4/types/proposed/ResourceCache.h.
 // Compiled with MSVC 19.44 (x86); checked against today's accepted code by tools/check_types.py; field status per member as the proposal's evidence recorded it
 // (include/gp4/types/ADOPTED.md adds the desktop's check per field). Changes go through the lead (AGENTS.md rule 5).
 // Function states (accepted, todo, ...): state per progress/ledger.txt @ c4c3b27. Extents, callers, allocation
@@ -60,7 +60,7 @@ struct ResourceCache {
         };
         uint32_t unk_00c[0x80];  // dword view of flags cleared by the constructor 0x005b7d80
     };
-    uint32_t unk_20c;              // 0x20c declared: decl in 0x005b7d80
+    uint32_t unk_20c;              // 0x20c confirmed: 0x005b81e0 (r)
     ResourceRecord* records;       // 0x210 confirmed: 0x005b7d80 (w), 0x005b8140 (r), 0x005b8180 (r), 0x005b81a0 (r) +1 | 1-based, stride 0x2c
     uint8_t pad_214[0x4];          // unknown
 };

@@ -1,4 +1,4 @@
-// CAAudioDriverDX8EAX: shared type, adopted 2026-12-19 by the desktop (laptop sessions 32-36 re-adoption) from the laptop's proposal include/gp4/types/proposed/CAAudioDriverDX8EAX.h.
+// CAAudioDriverDX8EAX: shared type, adopted 2026-12-20 by the desktop (laptop session 40 selective re-adoption) from the laptop's proposal include/gp4/types/proposed/CAAudioDriverDX8EAX.h.
 // Compiled with MSVC 19.44 (x86); checked against today's accepted code by tools/check_types.py; field status per member as the proposal's evidence recorded it
 // (include/gp4/types/ADOPTED.md adds the desktop's check per field). Changes go through the lead (AGENTS.md rule 5).
 // Function states (accepted, todo, ...): state per progress/ledger.txt @ c4c3b27. Extents, callers, allocation
@@ -206,7 +206,7 @@ struct CAAudioDriverDX8EAX {
     void* unk_278;  // 0x278 provisional | specs: sndeng_005ac7a0 (ptr)
     uint8_t pad_27c[0x8];  // unknown
     void* eaxListener;  // 0x284 confirmed: 0x005adde0 (r), 0x005ade50 (r), 0x005adec0 (r), 0x005adf20 (r) +7 | pEAXListener: the null check in 0x005ae270 (string above); per-file PropertySet284 (an EAX property-set interface; type not recovered)
-    uint8_t unk_288;  // 0x288 declared: decl in 0x005adde0, 0x005ade50, 0x005adec0, 0x005adf20 +7
+    uint8_t unk_288;  // 0x288 confirmed: 0x005ac7a0 (w); also decl in 0x005adde0, 0x005ade50, 0x005adec0, 0x005adf20 +7
     uint8_t flag_289;  // 0x289 confirmed: 0x005adde0 (r), 0x005ade50 (r), 0x005adec0 (r), 0x005adf20 (r) +7
     uint8_t pad_28a[0x6];  // unknown
 };

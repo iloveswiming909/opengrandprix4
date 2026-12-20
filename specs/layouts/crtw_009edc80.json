@@ -1,0 +1,43 @@
+{
+ "_evidence": "CRT _iobuf state for the static stream slot at 0x009edc80 (the first entry of GP4 CRT's _iob table, stride 0x20), enough for the fwrite/fread family to run their buffered paths without touching a file descriptor. _lock_str (0x5dd6e7) routes streams inside [0x9edc80, 0x9edee0] to the CRT lock table, so no inline critical section is needed. fwrite_lk (0x5dc5d8) reads: +0xc flags - bits 0x108 select the buffered memcpy path (0x10c picks +0x18 as the buffer size); +0 ptr and +4 cnt - copies min(total, cnt) bytes into ptr and advances both; +0x18 bufsiz. With cnt >= 0x40 and the spec's total write <= 0x20 the copy always fits in one memcpy, so the descriptor at +0x10 is never used; it is pinned to 0 anyway for coherence. base (+8) is not read by fwrite. The ptr allocation is oracle scratch memory, written equally by both sides.",
+ "globals": [
+  {
+   "addr": "0x009edc80",
+   "type": "ptr",
+   "size": "0x1000",
+   "fill": "zero"
+  },
+  {
+   "addr": "0x009edc84",
+   "type": "u32",
+   "lo": "0x40",
+   "hi": "0x1000"
+  },
+  {
+   "addr": "0x009edc8c",
+   "type": "u32",
+   "values": [
+    "0x8",
+    "0x108",
+    "0x10c",
+    "0xa"
+   ]
+  },
+  {
+   "addr": "0x009edc90",
+   "type": "u32",
+   "values": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "addr": "0x009edc98",
+   "type": "u32",
+   "values": [
+    "0x1000"
+   ]
+  }
+ ]
+}

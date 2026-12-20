@@ -1,0 +1,88 @@
+{
+ "_evidence": "Scratch-pool state for 0x00535d14's compressed-file path, same allocator contract as pool_005389b9 but with the free stretch large enough that every compressed body the spec admits (window max 0x2400) allocates without eviction: 0x5389b9 reserves eax bytes from the top down ('free end - size' must stay at or above the used end 0x82fcac, else evict/fail); 0x538a24 releases by adding the size back to the free end. The pool memory itself is the oracle scratch stretch 0x20100000..0x20108100: 1 MiB above the scratch base, far beyond anything the case generator allocates (per-case inputs end well below 0x20010000), inside the 16 MiB scratch mapping, and disjoint from the record/body buffers, so the compressed-body reads at [0x829288] and the decompressor's backward match references never alias other inputs. Slots 0..3 (0x829cac + 0x18*k) describe small disjoint blocks in the first 0x100 bytes as in pool_005389b9 (base +8 = pool+0x40*k, length +0xc from {0,0x10,0x3f,0x40,0x40} with 0 = free, priority fields +4/+0x14 and the scan limit 0x82fcb4 drawn); the used end is pool+0x100 and the free end pool+0x8000, so free space is always >= 0x7f00 > 0x2400 and no eviction or allocation failure can occur (the 0x538a77 error path, whose surface fill and error print need inputs of their own, stays out of this function's domain here). Slot 4 base (0x829d14) is a ptr to a zeroed 0x2000-byte scratch allocation: a coherent unused-slot value that also guarantees the case buffers, allocated after it, start at least 0x2000 bytes above the scratch base - the decompressor 0x53700e reads up to 0x2000 bytes behind its output cursor for backward matches, so without this padding random compressed streams could reference unmapped memory below the scratch base (an input-domain fault, not a game behaviour). The pool bytes themselves need no input variation: the small blocks are never read (no eviction happens), the compressed body is overwritten by the file read before use, and scratch pages are restored between runs.",
+ "globals": [
+  {
+   "addr": "0x00829d14",
+   "type": "ptr",
+   "size": "0x2000",
+   "fill": "zero"
+  },
+  {
+   "addr": "0x00829cb4",
+   "type": "u32",
+   "values": [
+    "0x20100000"
+   ]
+  },
+  {
+   "addr": "0x00829ccc",
+   "type": "u32",
+   "values": [
+    "0x20100040"
+   ]
+  },
+  {
+   "addr": "0x00829ce4",
+   "type": "u32",
+   "values": [
+    "0x20100080"
+   ]
+  },
+  {
+   "addr": "0x00829cfc",
+   "type": "u32",
+   "values": [
+    "0x201000c0"
+   ]
+  },
+  {
+   "addr": "0x00829cb8",
+   "type": "u32",
+   "count": 4,
+   "stride": "0x18",
+   "values": [
+    0,
+    "0x10",
+    "0x3f",
+    "0x40",
+    "0x40"
+   ]
+  },
+  {
+   "addr": "0x00829cb0",
+   "type": "u32",
+   "count": 4,
+   "stride": "0x18",
+   "lo": 0,
+   "hi": 4096
+  },
+  {
+   "addr": "0x00829cc0",
+   "type": "u32",
+   "count": 4,
+   "stride": "0x18",
+   "lo": 0,
+   "hi": 4096
+  },
+  {
+   "addr": "0x0082fcb4",
+   "type": "u32",
+   "lo": 1024,
+   "hi": 4096
+  },
+  {
+   "addr": "0x0082fcac",
+   "type": "u32",
+   "values": [
+    "0x20100100"
+   ]
+  },
+  {
+   "addr": "0x0082fcb0",
+   "type": "u32",
+   "values": [
+    "0x20108000"
+   ]
+  }
+ ]
+}
