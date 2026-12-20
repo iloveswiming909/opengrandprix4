@@ -357,3 +357,71 @@ dv121's "maxinsn ignored" (the timeout-units artefact).
 
 0x0050b27e (dv147: the item 32 + item 26 requeue with `seed=9`), 0x00463160 (dv148, accepted-runtime), 0x004c9e80
 (dv151), 0x004cc4d0 (dv152), 0x004ce890 (dv153).
+
+## 11. Devin rate limit; main merge #144-#151; wave l (15:00-)
+
+- **Devin down.** Every lane B launch from about 14:20 ended rc=1 with no summary: "Reached free model rate limit
+  ... will reset in 21 hours 18 minutes (at Dec 21 12:01 UTC)" (`build/laneb/logs/dv6xx.log`). Lanes B, A1, A2 and C
+  stop until then. The rate-limited workers failed before claiming, so no `dv` claim was open (ledger: 0 claimed).
+  The old driver stopped writing at 14:41:18 and never reaped dv677-dv679 (their logs end at 14:41), so it is no
+  longer running.
+- **Merge.** Nothing uncommitted since 13:38 (7944cb1 already pushed). `state/INGAME` set at 15:09; `origin/main`
+  (#144-#151) merged clean (0658a01), pushed; INGAME removed.
+- **Driver restart (#151: pause on a rate limit, resume at the reset; workers 4..6, 60 min timeout, 3 h SWE token
+  budget): not done by the lead.** A hidden, detached `Start-Process` launch and a query for the user PATH were both
+  refused by the auto-mode check. A visible background launch failed: `devin` is not on the Bash tool's PATH
+  (FileNotFoundError in the fence check). Owner: start it from a normal terminal,
+  `.venv\Scripts\python.exe tools\laneb_driver.py`. It parses the reset time and waits until 12:01 UTC by itself.
+- **Wave l** (prompts/lead.md section 3, "devin down": the 2026-12-18 bands). `wave_freeze.py start l` at
+  15:10:17 (gates e9947b131ea6, headers 5ae83434d56e, prompts 0684af235603, hooks 897dbd8797cb). Twin script
+  `--try` first, then Sonnet `--max-size 256 N=6 COUNT=3 CAP=8`, one Opus retry each, at most 6 in flight; no batch
+  while `build/nightly/RUNNING` exists. Lane A and C lists wait for Devin.
+
+| Batch | Workers | Accepted | Deferred | Notes |
+|---|---|---|---|---|
+| l03 | 0x005c2560, 0x0046f3d0, 0x005bafe0 | 0x0044054e (regs callees 0x4405a4/0x4407d3/0x44099f), 0x004bcfc0 (thunk to todo 0x4be5c0), 0x005b96c0 (thunk to todo 0x5b9a40) | blockers, no Opus retry |
+| twin | none (35 tried, all released to todo for the Sonnet bands) | - | twin script --try, 15:10-15:45 |
+| l07 | 0x0050f8a1 (weak: 0x00645950/0x0073d1d0/0x00868500 not varied) | 0x0044a4c0 (dtor over todo 0x44a5b0), 0x005a7770 (callee 0x5aa570 stack addr in ecx), 0x005bf8f0 (edx, callee 0x5d1fa0), 0x005c20b0 (needs 0x5bf8f0 + vtable layout), 0x005c12c0 (x87 + callee 0x5c20b0; packet not read in detail: Opus retry candidate once 0x5c20b0 is in) | |
+| l06 | 0x005ccda0 (weak: D3DX dispatch 0x9e85e8..0x9e8754, 0xb2dd20+8, 0xb2e5a0 not varied) | 0x00440516 (0x41eaa7 fault in 0x412772/0x44054e), 0x005538e1 (13/200 fault at 0x4067ea, fx chain 0x866478/0x866e14), 0x0051f849 (callee 0x4e5110), 0x0050f83d (callee 0x50e321), 0x0050f853 (callee 0x50e938) | |
+| l09 | 0x004ffc50, 0x004aa280 (weak: 0x0064ae60/0x00a6479c/0x00ae6620), 0x005c0330 (D3D short path of todo 0x5cd2c0 only), 0x004fddd0 (0x00aa2d38==0x00667108 path not hit) | 0x0053d4f9 (indirect menu handlers, 0x82fd34 list layout), 0x0053ca14 (calls 0x53d4f9) | |
+| l01 | 0x005d42f0, 0x00457f10 | 0x00509ed0 (tail jmp to todo 0x4cade0), 0x0050b5f7 (wrapper over heavy 0x50b27e: heavy.json entry, lane C), 0x004eb850 (CreateFileA via 0x464bb0), 0x0045eb70 (D3D callees 0x44a980/0x44d440/0x44cc80) | |
+| l08 | 0x005bf820, 0x005bf9a0, 0x0045ebc0, 0x005d2750 (weak: font state 0x642998/0x9ed63c/0x9ed644), 0x0050e4c4 (weak: 0x675a82..0x675aa3) | 0x005b96c0 again (thunk to todo 0x5b9a40; second deferral, probably released by the overlapping twin run) | |
+| l04 | 0x005106a4, 0x005105ec, 0x00474c00, 0x005b6d50, 0x005c25a0, 0x005d1fa0 (weak: 0x5d1e30 node kind 0x17 / deeper chains) | - | 0x005d1fa0 unblocks 0x005bf8f0: requeued |
+| l10 | 0x004fd3f0, 0x004fd260 (weak: menu table 0x006698e8), 0x00503460, 0x005c1d00 | 0x005b48d0 (callee 0x5b7060 faults at 0x5cd2d0), 0x005274de (start-up chain, original faults at 0x44468f/0x42247e) | |
+| l12 | 0x004e35b0 (weak: item+8=0 pins out todo 0x4e0fc0), 0x004fcdb0 (accepted-runtime: emu skip GetFullPathNameA) | 0x00513b74 (0x531f9c ax=8 handler faults at 0x53cde1), 0x0052f5f1 (todo loader 0x52f7ad, 300 s wall), 0x0054acd3 (todo 0x54a894/0x54a2c3), 0x0052f8b9 (needs 0x54acd3) | |
+| l14 | 0x005b5220, 0x005377d7 (weak: 0x00829858..0x00829b02), 0x004d6730 (5/6 directions: 0x4d6775 taken needs slot 0x1c to clear +0x24c) | 0x0051d036 (LoadImageA via 0x4c8cd0->0x4839d0, A2 model), 0x004a6130 (callee 0x4a61a0 faults), 0x00495c30 (SEH, 0x46b080/0x46b110 stack addrs) | |
+| l13 | 0x005bf8f0 (requeued one; 14/20 directions), 0x005c8740 (accepted-runtime: WaitForSingleObject+ReleaseMutex skip), 0x004c8cd0 (accepted-runtime: every case stops at LoadImageA; audit pick) | 0x004c8850 (todo 0x4c7b50/0x4c8070), 0x0054aff0 (pump loop 300 s; todo 0x54a2c3), 0x0052bae5 (todo 0x52c6be; 0x4fd260 node walk timeout) | |
+| l02 | - | 0x004c93a0 (stack-arg rel, A1), 0x0050b633 (hidden cf -> 0x50b27e timeout; heavy/pin, C), 0x0040563c (hidden pf -> 0x405552 timeout after 1 h), 0x00450c20 (fault in todo 0x450cb0), 0x005bb870 (0x5cd2c0/0x5bd760), 0x0054beac (deferred 0x54bf98 + system-info thunk stubs, A2) | item 32 heavy requeues; 20-60 min emu runs |
+| l17 | 0x00477cf0, 0x00478120 (both accepted-runtime: emu inconclusive, coverage 2/17 and 2/3) | 0x005c8c90 (deferred 0x5bd760, hidden ecx), 0x0045b890 (todo 0x44f0a0 faults), 0x0052339e (tail into regs 0x522f14/0x5231b7/0x523202/0x52332e), 0x004d6b60 (edx/flags from jmp tail: Opus retry l19) | |
+| l11 | - | 0x00553ee7 (fault in deferred 0x553f72), 0x0053ed83 (emu hang on todo 0x509ca0/0x509d80; stale try may be running), 0x0054b721 (fault in todo 0x54b772/0x54b10c), 0x004f97b0 (todo 0x4ddcf0/0x4f45d0), 0x0050f626 (ring layout 0x73d248/0x73d24c, C), 0x005c8b70 (not attempted: mutex model + todo 0x5c8170) | |
+| l19 (Opus retry) | 0x004d6b60 (accepted-runtime: regs routine with flags; GetTimeZoneInformation external inconclusive; 536 bytes unvaried in callees) | - | attempt 5/10 |
+| l18 | 0x005bbee0 (weak: 0x5bbf70 data 0x009ed72c/0x009f05f8) | 0x0044a280 (frame 4 B off: Opus retry l20), 0x0051ce57 (todo 0x51cd93 flags), 0x0052b5db (menu loop, fault at 0x54d7c4), 0x0053cd0f (combined layout for 7 regs callees), 0x005047a0 (polling loop on todo 0x5b4930) | |
+| l15 | 0x00522387 (weak: 0x52224b state, 323 B), 0x005347f9 (weak: 0x007ab02c table; 0x53481a:taken uncovered) | 0x004d3890 (sample file I/O faults; shape reports 0x4d4770 missing), 0x00478950 (todo 0x478dd0 reads cards.txt), 0x005270f5 (83/200 fault, chain layout), 0x0047ac10 (todo 0x457e70/0x47f2f0/0x477b80) | |
+| l20 (Opus retry) | - | 0x0044a280 (/Oy- push ebp makes the frame one dword deeper; 0x44a510 copies its unwritten D3DCAPS8 local: item 41, A2; v7.cpp should pass after) | 8/10 tries used |
+| l16 | 0x005cb4d0 (weak: 0x00b2f494/0x00b308e0/0x00b47670), 0x00457260 (15/16; 0x458360 pinned short), 0x00457e70 (0x457be0 pinned to early return) | 0x004d22a0 (todo 0x4d2150 -> 0x5b2ec0; 22/200 fault), 0x0052f732 (todo 0x52f7ad; 300 s), 0x005b6ee0 (deferred 0x5c12c0) | |
+| l05 | 0x004ff590, 0x0055379f (weak: fx owner, 2079 B), 0x00505350 (accepted-runtime: GetWindowLongA skip), 0x005b4da0 | 0x0054c2a3 (f1system.txt record + tail jmp [0x8334d7], C), 0x004a9380 (deferred 0x4a92c0; >1 h tries) | |
+
+Wave l pool (15:40): `work claim --max-size 256 --peek` would claim 120; with `--callees-done` it would claim 0. So
+every function left at 256 bytes or less waits on at least one unaccepted callee, and Sonnet deferrals on callee
+blockers are expected; the filter stays `--max-size 256`. Twin script: 35 tried, none passed, all released.
+Worker rows so far: `build/scratch/wave-l-rows.md` (folded into the table at the batch sweep).
+
+**Lead ruling, 16:25 (for the weekly review): wave l stops refilling Sonnet slots.** Of the first 13 Sonnet workers,
+the first nine accepted 27 + 1 runtime of 54 claims, the last four (l02, l11, l13, l17) 1 + 4 runtime of 24; the
+pool at 256 bytes or less is down to 55 (from 120), and none has all callees accepted. The rest wait on Devin's
+accepts and lane A/C items, which more Sonnet workers cannot supply. In flight (l05, l15, l16, l18, Opus l19) finish
+and are swept; after that only Opus retries of deferrals judged model failures. The owner may reverse this.
+
+- **41 (A2, new)** COM mocks for `IDirect3DDevice8::GetDeviceCaps` and `IDirect3D8::GetDeviceCaps` that write the whole
+  D3DCAPS8 (or a zero-filled stack below esp per case). 0x0044a280's callee 0x44a510 copies its caps local into
+  +0x2acc; with the mock leaving it unwritten, the copied stack garbage exposes frame depth, and `/Oy-`'s push ebp
+  makes every reconstruction one dword deeper than the frame-pointer-less original (Opus l20). After the mock,
+  `build/scratch/0044a280/v7.cpp` should pass as written; other callers of 0x44a510 are likely in the same state.
+
+**Wave l batch sweep (17:0x).** 16 Sonnet workers (l01-l18 less l19/l20) and 2 Opus retries (l19 accepted-runtime
+0x004d6b60; l20 deferred 0x0044a280 on item 41): **37 accepted, 7 accepted-runtime, 55 deferred**; twin script 0 of
+35. No claim left open; `wave_freeze.py check l`: unchanged since 15:10:17. Every Sonnet deferral was read against its
+blocker; only 0x004d6b60 and 0x0044a280 were judged model failures and given the Opus retry. 0x005c12c0 (l07, packet
+not read in detail) gets one once 0x005c20b0 is accepted. Accepted-runtime rows owe the in-game check: 0x004fcdb0,
+0x005c8740, 0x004c8cd0 (every case stops at LoadImageA: audit pick), 0x00477cf0, 0x00478120, 0x004d6b60, 0x00505350.
+Strengthen requests (lane C, waiting for Devin) are in the rows above.
