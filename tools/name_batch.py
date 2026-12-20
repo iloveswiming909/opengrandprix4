@@ -70,9 +70,11 @@ def apply(a):
         for r in csv.DictReader(fh, delimiter="\t"):
             if r.get("approve", "").strip().lower() not in ("y", "yes"):
                 continue
+            kind = (r.get("kind") or "func").strip() or "func"     # imported batches carry func | global
+            who = "worker " if r.get("agent", "") not in ("gp4-decomp",) else ""
             res = work.name(con, int(r["addr"], 16), r["name"], None, "lead",
-                            f"worker {r['agent']}: {r['evidence']} (provisional, batch {Path(a.tsv).name})",
-                            "func", False)
+                            f"{who}{r['agent']}: {r['evidence']} (provisional, batch {Path(a.tsv).name})",
+                            kind, False)
             print(f"{r['addr']} {r['name']}: {res}")
             n += 1
     print(f"{n} approved rows applied")
