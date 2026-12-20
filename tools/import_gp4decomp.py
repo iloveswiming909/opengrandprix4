@@ -14,7 +14,9 @@ Writes (stdlib only, runs anywhere; reads our committed progress/ export, not th
 - docs/naming/gp4decomp-functions.tsv, docs/naming/gp4decomp-globals.tsv: name_batch rows with a `kind`
   column. approve=y where we have no real name, the name passes our style check and the address is one of
   our game functions (or a global); approve=n with a note otherwise (clash, style, library, not a start,
-  confidence under 60 %). `name_batch apply` writes approved rows as provisional names; a clash with a
+  confidence under 60 %). Step 2's rule for a clash: a confirmed name of ours stays; a provisional one is
+  replaced (approve=y, note "replaces our provisional ...") when ours is a placeholder or their note has 70 %
+  or more, else ours stays. `name_batch apply --replace-provisional` writes approved rows as provisional names; a clash with a
   newer ledger name becomes a names_proposed row for the lead, as for any worker name.
 - analysis/gp4decomp/notes.jsonl (ignored by git, like all of analysis/): one line per annotated function,
   {addr, name, conf, file, text}, for the work packets (task step 4).
@@ -38,6 +40,22 @@ HEAD_RE = re.compile(r"^; FUNCTION: GP4 (0x[0-9a-fA-F]{8})\s*$")
 TITLE_RE = re.compile(r"^;\s+([A-Za-z_][A-Za-z0-9_@]*)\s*(?:\[(\d+)\s*%\])?\s*$")
 SOURCE = "gp4-decomp by deoka31 and the GP4-decomp contributors (MIT, github.com/deoka31/gp4-decomp)"
 MIN_CONF = 60
+TAKE_CONF = 70      # step 2 rule: their note at 70 % or more replaces our provisional name
+PLACEHOLDER_RE = re.compile(r"^(Class_[0-9a-fA-F]+_|Unk|Record[0-9a-fA-F]{6}|asm_)")
+REPLACE = "replaces our provisional "   # note prefix that name_batch apply --replace-provisional acts on
+
+
+def clash_rule(nm, cur, conf):
+    """(approve, note) for a name we already have that is not generic (task step 2)."""
+    if cur[0] == nm:
+        return "n", "same name already"
+    if cur[2] == "confirmed":
+        return "n", "clash: we already name it (confirmed: keep ours; theirs only by the lead's --force)"
+    if PLACEHOLDER_RE.match(cur[0]):
+        return "y", f"{REPLACE}{cur[0]}: ours is a placeholder"
+    if conf is not None and conf >= TAKE_CONF:
+        return "y", f"{REPLACE}{cur[0]}: their note [{conf} %] names the purpose"
+    return "n", f"clash: we already name it (provisional; their name has no note of {TAKE_CONF} % or more: keep ours)"
 
 
 def load_ours(root: Path):
@@ -97,7 +115,7 @@ def func_rows(src: Path, funcs, names, state, notes):
         ev = f"{SOURCE} symbols/functions.csv"
         if note:
             ev += f"; note{f' [{conf} %]' if conf is not None else ''} in {note['file']}"
-        why = ""
+        why, approve = "", None
         game_region = ours is not None and ours["region"].split("-")[0] in ("R1", "R2", "R3", "R5")
         if ours is None:
             why = "not a function start here"
@@ -108,13 +126,13 @@ def func_rows(src: Path, funcs, names, state, notes):
         elif not FUNC_RE.match(nm) or GENERIC_RE.match(nm):
             why = "name style"
         elif cur and not GENERIC_RE.match(cur[0]):
-            why = "clash: we already name it" if cur[0] != nm else "same name already"
+            approve, why = clash_rule(nm, cur, conf)
         elif conf is not None and conf < MIN_CONF:
             why = f"confidence {conf} % under {MIN_CONF} %"
         rows.append({"addr": f"0x{addr:08x}", "name": nm, "kind": "func", "evidence": ev, "agent": "gp4-decomp",
                      "state": state.get(addr, "todo" if ours else "?"),
-                     "current": f"{cur[0]} ({cur[2]})" if cur else "", "approve": "n" if why else "y",
-                     "note": why})
+                     "current": f"{cur[0]} ({cur[2]})" if cur else "",
+                     "approve": approve or ("n" if why else "y"), "note": why})
     return rows
 
 
@@ -124,15 +142,15 @@ def global_rows(src: Path, names):
         addr = int(r["address"], 16)
         nm = r["name"].strip()
         cur = names.get(addr)
-        why = ""
+        why, approve = "", None
         if not GLOBAL_RE.match(nm) or GENERIC_RE.match(nm):
             why = "name style"
         elif cur and not GENERIC_RE.match(cur[0]):
-            why = "clash: we already name it" if cur[0] != nm else "same name already"
+            approve, why = clash_rule(nm, cur, None)
         rows.append({"addr": f"0x{addr:08x}", "name": nm, "kind": "global",
                      "evidence": f"{SOURCE} symbols/globals.csv, Ghidra type {r.get('ghidra_type', '')}",
                      "agent": "gp4-decomp", "state": "", "current": f"{cur[0]} ({cur[2]})" if cur else "",
-                     "approve": "n" if why else "y", "note": why})
+                     "approve": approve or ("n" if why else "y"), "note": why})
     return rows
 
 
@@ -169,7 +187,7 @@ def main(argv=None) -> int:
     notes_by_reason = {}
     for r in fr + gr:
         if r["note"]:
-            key = r["note"].split(":")[0]
+            key = r["note"].split(":")[0] if not r["note"].startswith(REPLACE) else "replace provisional"
             notes_by_reason[key] = notes_by_reason.get(key, 0) + 1
     print(json.dumps({
         "functions": len(fr), "functions_approved": count(fr, lambda r: r["approve"] == "y"),

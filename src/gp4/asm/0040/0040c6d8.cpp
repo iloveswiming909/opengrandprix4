@@ -34,6 +34,7 @@ static inline uint8_t centredPercent(const uint8_t* p) {
     return static_cast<uint8_t>((value * 8) / 100);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040c6d8
 // Unpacks a 0xdc-byte data block at esi into the globals: four runs of 8 bytes (each minus 0x97) into
 // the template rows at 0x7ad9f4 (+0/+0x70, +0x38/+0xa8) and 0x62d1b8/0x62d1c8, two centred words
@@ -42,7 +43,7 @@ static inline uint8_t centredPercent(const uint8_t* p) {
 // and six dwords into 0x62d25c. Then derived values: [0x602a4c], [0x602a9c], [0x62d28c], the rescaled
 // word [0x62d1fa], 0xf0000 / the per-circuit byte at 0x62eade + [0x7ad894] into [0x62d258], and four
 // dwords scaled by 100 / 20. esi is left past the block.
-void __cdecl FUN_0040c6d8(gp4::Regs* r) {
+void __cdecl TrackCfg_UnpackPerTrackBlock_FromESI(gp4::Regs* r) {
     const uint8_t* src = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* const rows = GP4_ARRAY(uint8_t, 0x007ad9f4);
 
@@ -179,4 +180,4 @@ void __cdecl FUN_0040c6d8(gp4::Regs* r) {
     r->ebp = circuitByte;
     r->eflags = (r->eflags & ~0x8d5u) | imulFlags32(last, 20);
 }
-GP4_IMPL(0x0040c6d8, FUN_0040c6d8, "regs(esi:ptr[0xe0]:bytes) -> (eax, ebx, ecx, edx, esi, ebp, cf, pf, af, zf, sf, of); globals=layout=trk_007ad894")
+GP4_IMPL(0x0040c6d8, TrackCfg_UnpackPerTrackBlock_FromESI, "regs(esi:ptr[0xe0]:bytes) -> (eax, ebx, ecx, edx, esi, ebp, cf, pf, af, zf, sf, of); globals=layout=trk_007ad894")

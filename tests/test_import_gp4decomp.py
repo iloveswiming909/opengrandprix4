@@ -27,6 +27,11 @@ Math_ISqrt32_EAX:
 ; Car_Guess_Something                                   [50 %]
 ;   Not sure.
 ; ----------------------------------------------------------------------
+; FUNCTION: GP4 0x00401050
+;
+; TrackCfg_UnpackBlock                                  [80 %]
+;   Spreads the track block over globals.
+; ----------------------------------------------------------------------
 """
 
 
@@ -41,7 +46,8 @@ class Import(unittest.TestCase):
         (self.src / "symbols" / "functions.csv").write_text(
             "address,name,origin,xrefs\n0x00401000,Math_ISqrt32_EAX,game,1\n0x00401010,Car_Guess_Something,game,1\n"
             "0x00401020,Sim_StepWorld,game,1\n0x00401030,lowerCaseName,game,1\n0x00401040,Menu_Loop_NoReturn,game,1\n"
-            "0x005daabc,__ftol,game,1\n0x00401005,Dead_LoneRet,game,0\n")
+            "0x005daabc,__ftol,game,1\n0x00401005,Dead_LoneRet,game,0\n0x00401050,TrackCfg_UnpackBlock,game,1\n"
+            "0x00401060,D3DEngine_Constructor,game,1\n0x00401070,Their_GuessName,game,1\n")
         (self.src / "symbols" / "globals.csv").write_text(
             "address,name,ghidra_type,xrefs\n0x0066fef0,g_abCarArray,GP4_Car[22],10\n0x00600000,arrTeamNames,char[11],1\n")
         (self.root / "progress").mkdir(parents=True)
@@ -50,10 +56,13 @@ class Import(unittest.TestCase):
                 f"0x{a:08x}\t0\t16\t{k}\t{r}\n" for a, k, r in [
                     (0x401000, "game", "R1-asm-core"), (0x401010, "game", "R1-asm-core"),
                     (0x401020, "game", "R1-asm-core"), (0x401030, "game", "R1-asm-core"),
-                    (0x401040, "compiler", "R3-c-legacy"), (0x5daabc, "game", "R6-crt")]))
+                    (0x401040, "compiler", "R3-c-legacy"), (0x5daabc, "game", "R6-crt"),
+                    (0x401050, "game", "R1-asm-core"), (0x401060, "game", "R2-cpp-renderer"),
+                    (0x401070, "game", "R1-asm-core")]))
         (self.root / "progress" / "symbols.txt").write_text(
             "# addr name kind conf type\n0x00401000 FUN_00401000 func provisional\n0x00401020 Sim_Tick func confirmed\n"
-            "0x00600000 arrTeamNames global confirmed\n")
+            "0x00600000 arrTeamNames global confirmed\n0x00401050 Flags_Imul func provisional\n"
+            "0x00401060 Class_005f04b8_Constructor func provisional\n0x00401070 Ours_Behaviour func provisional\n")
         (self.root / "progress" / "ledger.txt").write_text(
             "# addr state src\n0x00401000 accepted x\n0x00401040 excluded\n0x005daabc excluded\n")
 
@@ -76,6 +85,13 @@ class Import(unittest.TestCase):
         self.assertIn("github.com/deoka31/gp4-decomp", f["0x00401000"]["evidence"])
         self.assertEqual(f["0x00401010"]["note"], "confidence 50 % under 60 %")
         self.assertTrue(f["0x00401020"]["note"].startswith("clash"))          # Sim_Tick stays for the lead
+        self.assertIn("confirmed: keep ours", f["0x00401020"]["note"])
+        self.assertEqual(f["0x00401050"]["approve"], "y")                    # step 2: their 80 % note wins
+        self.assertTrue(f["0x00401050"]["note"].startswith("replaces our provisional Flags_Imul:"))
+        self.assertEqual(f["0x00401060"]["approve"], "y")                    # ours is a placeholder
+        self.assertIn("placeholder", f["0x00401060"]["note"])
+        self.assertEqual(f["0x00401070"]["approve"], "n")                    # no strong note: keep ours
+        self.assertIn("keep ours", f["0x00401070"]["note"])
         self.assertEqual(f["0x00401030"]["note"], "name style")
         self.assertTrue(f["0x00401040"]["note"].startswith("excluded here"))  # game region, game-style name
         self.assertTrue(f["0x005daabc"]["note"].startswith("library or excluded"))
@@ -87,6 +103,31 @@ class Import(unittest.TestCase):
         notes = [json.loads(x) for x in (self.root / "analysis" / "gp4decomp" / "notes.jsonl").read_text().splitlines()]
         self.assertEqual(notes[0], {"addr": "0x00401000", "name": "Math_ISqrt32_EAX", "conf": 95,
                                     "file": "src/asm/m.asm", "text": "EAX = integer square root of EAX."})
+
+    def test_replace_provisional(self):
+        import contextlib
+        import sqlite3
+        import name_batch as NB
+        con = sqlite3.connect(":memory:")
+        con.execute("CREATE TABLE names(addr, name, kind, type, conf, source, evidence, ts)")
+        con.execute("CREATE TABLE names_proposed(addr, name, type, agent, evidence, ts, resolved DEFAULT 0)")
+        con.execute("INSERT INTO names VALUES(1, 'Flags_Imul', 'func', NULL, 'provisional', 'w', 'old ev', 0)")
+        con.execute("INSERT INTO names VALUES(2, 'Sim_Tick', 'func', NULL, 'confirmed', 'lead', 'gp4pp', 0)")
+
+        class D:
+            @staticmethod
+            @contextlib.contextmanager
+            def tx(c):
+                yield
+                c.commit()
+        self.assertEqual(NB.replace_provisional(con, D, 1, "Flags_Imul", "TrackCfg_UnpackBlock", "func", "deoka31"),
+                         "replaced Flags_Imul")
+        name, conf, ev = con.execute("SELECT name, conf, evidence FROM names WHERE addr=1").fetchone()
+        self.assertEqual((name, conf), ("TrackCfg_UnpackBlock", "provisional"))
+        self.assertIn("deoka31", ev)
+        self.assertIn("replaced provisional Flags_Imul (its evidence: old ev)", ev)
+        self.assertTrue(NB.replace_provisional(con, D, 2, "Sim_Tick", "Sim_StepWorld", "func", "x").startswith("skipped"))
+        self.assertEqual(con.execute("SELECT name FROM names WHERE addr=2").fetchone()[0], "Sim_Tick")
 
     def test_missing_clone(self):
         self.assertEqual(I.main(["--src", str(self.root / "nope"), "--root", str(self.root)]), 2)

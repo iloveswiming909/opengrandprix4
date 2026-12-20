@@ -420,6 +420,38 @@ def type_slice(b, lo: int, hi: int, t: str) -> list[str]:
     return out
 
 
+COMMUNITY_NOTES = REPO / "analysis" / "gp4decomp" / "notes.jsonl"   # tools/import_gp4decomp.py writes it
+_community: dict | None = None
+
+
+def community_note(addr: int, path: Path | None = None) -> dict | None:
+    """gp4-decomp's behaviour note for addr (deoka31, MIT), loaded once per process; None without the file."""
+    global _community
+    if path is not None or _community is None:
+        notes = {}
+        src = path or COMMUNITY_NOTES
+        if src.exists():
+            for line in src.read_text(encoding="utf-8").splitlines():
+                try:
+                    d = json.loads(line)
+                    notes[int(d["addr"], 16)] = d
+                except (ValueError, KeyError, TypeError):
+                    continue
+        if path is not None:
+            return notes.get(addr)
+        _community = notes
+    return _community.get(addr)
+
+
+def community_lines(note: dict | None) -> list[str]:
+    if not note or not (note.get("text") or "").strip():
+        return []
+    conf = f", [{note['conf']} %]" if note.get("conf") is not None else ""
+    text = note["text"].strip()[:1200]
+    return [f"   community note (gp4-decomp by deoka31, MIT{conf}; a lead, not evidence of behaviour):"] + \
+        [f"     {t}" for t in text.splitlines()]
+
+
 def packet(con, addr: int, full_asm: bool = False, seen: set | None = None) -> str:
     """seen: module names already printed by this command (claim --context prints several
     packets; each module appears once)."""
@@ -435,6 +467,7 @@ def packet(con, addr: int, full_asm: bool = False, seen: set | None = None) -> s
     nm = con.execute("SELECT name, conf FROM names WHERE addr=?", (addr,)).fetchone()
     if nm and nm["name"] and not nm["name"].startswith("FUN_"):
         L.append(f"   name: {nm['name']} ({nm['conf']}) - the GP4_IMPL name to use")
+    L.extend(community_lines(community_note(addr)))
     ins = []
     if f["regs_in"]:
         ins.append(f"registers consumed on entry: {f['regs_in']}")

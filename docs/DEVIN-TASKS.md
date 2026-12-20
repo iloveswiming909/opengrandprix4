@@ -81,7 +81,7 @@ Two items that touch the same file go to the same session.
 | D15 | `work claim --peek`: print how many functions a filter would claim, without claiming, so the driver does not spend a worker to find a band empty | test; the driver uses it before each band launch |
 | D16 | If the owner finds SWE-2.1 Ultrafast free: run the driver with `--model <ultrafast id>` for 20 functions beside `swe`, and compare accepts per worker-hour and accept rate in `--report` | the faster model is the default if its accept rate is within 5 points |
 | D17 | The 0x005d42c0 class of error: an accepted function that a stronger input shows wrong (lane A found the cursor never advanced). Add to lane C: for every strengthen request, run the strengthened spec against the accepted source and report a gate mismatch to the lead as a real break | the lead's list gets real breaks with the input that shows them |
-| D18 | gp4-decomp import (`docs/tasks/GP4DECOMP-IMPORT.md`), Devin's parts when its plan has headroom and Claude's does not: step 2 (review the `n` rows; a pull request editing only `docs/naming/gp4decomp-*.tsv`), step 3's `tools/rename_from_ledger.py`, step 4 (notes in packets, lane A2) | each step's own test; pull request titles `gp4decomp-import: step N` |
+| D18 | gp4-decomp import (`docs/tasks/GP4DECOMP-IMPORT.md`): **done by the Claude lead on 2026-12-20** (steps 2, 3's tool, 4). Nothing left for Devin here | each step's own test; pull request titles `gp4decomp-import: step N` |
 
 ## Lane B: workers on the shared ledger (main checkout), run by `tools/laneb_driver.py`
 

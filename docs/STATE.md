@@ -17,8 +17,8 @@ the driver the owner restarted at 11:02 kept running (#130 changed only `--repor
 31, 34, 37 (FileTimeToLocalFileTime). C 5, 7, 15, 19, 21, 22b, 24, 25, 28, 29, 38 (vec layouts 0x0044ef50,
 0x00450b20), 39 (crt_filex follow-ups, ReadFile D2 specs). Closed today: 6, 9, 10, 13, 14, 20, 22a, 26, 27, 32, 33.
 
-**gp4-decomp import** (`docs/tasks/GP4DECOMP-IMPORT.md`, owner 2026-12-20): step 1 needs no model (about 10,600
-provisional names from the committed TSVs). Steps 2-6 go to whichever plan has headroom (Devin D18).
+**gp4-decomp import** (`docs/tasks/GP4DECOMP-IMPORT.md`): steps 1, 2, 4, 6 and step 3's tool done; left: step 3's
+re-accept batch (lead, no model) and step 5 (laptop L10).
 
 ## Open decisions (owner)
 
