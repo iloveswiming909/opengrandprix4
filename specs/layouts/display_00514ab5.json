@@ -1,0 +1,68 @@
+{
+ "_evidence": "0x00514ab5 selects the viewed car [0x679d30] or the player car [0x679d2c] and the display-event helpers it calls dereference the selected record (0x514981 reads +0x82 and, through 0x40822c, +0xe4/+0xe5; 0x52197e reads +0x7f). The old spec put the two globals in independently allocated 0xf0-byte heap buffers, so they were almost never equal and every downstream display dispatcher took its player-car early exit. Here both globals name the same record of the real 22-car array 0x66fef0 + k*0x41c in about half the cases; the fallback is null (the lo=hi=0 alias fallback), the no-player-car state the caller itself tests. This keeps every nonnull dereference inside the record while both the equality and null paths are exercised. Car byte +0x83 bit 5 selects the 0x51402a flush in the caller; +0x8b bits 6/7 gate the 0x514b12 sequential pass and event 0x19; +0x7f is the car-kind byte 0x52197e compares with 0/1; +0xe4 is compared with 3/4 and +0xe5 bit 4 selects the CF exit in 0x40822c. The other event bytes (+0x82/+0x88/+0x89/+0x8a), the skip bytes +0x8d/+0x84, the ring pointer +0x1c, timing fields and the session/menu scalars come from the composed times/pair/disp/links/cursor/bits/h4/readout layouts. The same record overlay varies the display/state fields the input handlers read deeper down the chain: word +0x62 and signed byte +0x72 feed the gear/position threshold arithmetic of 0x515d65/0x41adbd, +0x1cd is the gear-count clamp (0..7), +0x85 indexes the 256-entry slot table 0x894018, +0xe6/+0xfe/+0x122 are bit-test bytes, and dword +0x244 is the speed value 0x40826a returns for the clamped readout. +0x85 is always an in-bounds byte index; the rest are arithmetic or flag values. The blink timer/phase 0x852d4c/0x852d56, the mode word 0x66d8b4 and the speed cache 0x88fdb8 are runtime state written by the display chain itself. These bytes are flag/state bytes or bounded arithmetic inputs in this chain; every value is valid.",
+ "globals": [
+  {
+   "addr": "0x00679d30",
+   "type": "u32",
+   "points_into": {
+    "base": "0x0066fef0",
+    "stride": "0x41c",
+    "lo": 0,
+    "hi": 21
+   }
+  },
+  {
+   "addr": "0x00679d2c",
+   "type": "u32",
+   "lo": 0,
+   "hi": 0,
+   "alias": "0x679d30"
+  },
+  {
+   "addr": "0x0066ff6f",
+   "type": "u8",
+   "count": 22,
+   "stride": "0x41c",
+   "values": [0, 0, 1, 1, 2, 3, "0xff"]
+  },
+  {
+   "addr": "0x0066ff73",
+   "type": "u8",
+   "count": 22,
+   "stride": "0x41c",
+   "values": [0, 0, 0, "0x20", "0xff", "0xdf"]
+  },
+  {
+   "addr": "0x0066ff7b",
+   "type": "u8",
+   "count": 22,
+   "stride": "0x41c"
+  },
+  {
+   "addr": "0x0066ffd4",
+   "type": "u8",
+   "count": 22,
+   "stride": "0x41c",
+   "values": [0, 1, 2, 3, 3, 4, 4, 5, "0xff"]
+  },
+  {
+   "addr": "0x0066ffd5",
+   "type": "u8",
+   "count": 22,
+   "stride": "0x41c",
+   "values": [0, 0, 0, "0x10", "0xef", "0xff"]
+  },
+  {"addr": "0x0066ff52", "type": "u16", "count": 22, "stride": "0x41c"},
+  {"addr": "0x0066ff62", "type": "u8", "count": 22, "stride": "0x41c"},
+  {"addr": "0x006700bd", "type": "u8", "count": 22, "stride": "0x41c", "lo": 0, "hi": 7},
+  {"addr": "0x0066ff75", "type": "u8", "count": 22, "stride": "0x41c"},
+  {"addr": "0x0066ffd6", "type": "u8", "count": 22, "stride": "0x41c"},
+  {"addr": "0x0066ffee", "type": "u8", "count": 22, "stride": "0x41c"},
+  {"addr": "0x00670012", "type": "u8", "count": 22, "stride": "0x41c"},
+  {"addr": "0x00670134", "type": "u32", "count": 22, "stride": "0x41c"},
+  {"addr": "0x00852d4c", "type": "u32", "values": [0, 1, 100, 1000, 65536, "0xffffffff"]},
+  {"addr": "0x00852d56", "type": "u8", "values": [0, 1]},
+  {"addr": "0x0066d8b4", "type": "u16", "values": ["0x200", "0x200", 0, "0xffff", "0x1ff", "0x8200"]},
+  {"addr": "0x0088fdb8", "type": "u32", "values": [0, 1, "0x96", "0x97", "0xffff"]}
+ ]
+}

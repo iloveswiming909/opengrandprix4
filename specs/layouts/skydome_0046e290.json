@@ -1,0 +1,13 @@
+{
+ "_evidence": "Sky-dome colour inputs of 0x0046e290. They are not independent persistent fields of the vertex writer: its caller 0x0046e560 recomputes them at the start of every CSkyDome::SetupVertices call. The colours are copied as whole 0xffRRGGBB dwords: [0xa49770] = weather object +0x50, [0xa49ac4] = +0x4c and [0xa49ae0] = +0x40; 0x46e290 uses only the low three bytes but the high alpha byte is 0xff in captures c1b/c1c/c1d/c1e (for example 0xffe2f4fd/0xff1472fd/0xffffffff in c1e), so each dword draws the full RGB range with alpha fixed high. [0xa49a78] is weather object +0x3c, the byte-colour blend/interpolation factor; capture values are 0.05 and 0.2, so draw the scalar domain 0..1. [0xa49adc] is the environment-file NearFarBlueSkyFactor copied through 0x4c7aa0 from 0xa71844. The default initialiser 0x4c77a0 writes 1.2 and capture sessions use 0.6 or 1.2; because it is the exponent of pow(m, exponent) with m in [0,1], draw the nonnegative plausible tuning range 0..2. [0xa49ac8..d0] are the environment-file SkyColourCentreDeltaX/Y/Z copied through 0x4c7ab0 from 0xa71848..50. The default is the zero vector and capture c1d uses -500 in x/z. The layout schema has no floating-point value-set form, so these three dwords are written as u32 bit patterns: zero is repeated because three of the four capture sessions use it, with +-500 (the observed nonzero value) and +-250 retained for variation. The y delta is included because the three dwords are one upstream vector even though this leaf reads only x/z. 0x00b4772c, also reported unvaried, is CRT floating-point error-control state read by the excluded pow/ftol routines, not a game input.",
+ "globals": [
+  {"addr":"0x00a49770","type":"u32","lo":"0xff000000","hi":"0xffffffff"},
+  {"addr":"0x00a49a78","type":"f32","lo":0.0,"hi":1.0},
+  {"addr":"0x00a49ac4","type":"u32","lo":"0xff000000","hi":"0xffffffff"},
+  {"addr":"0x00a49ac8","type":"u32","values":[0,0,0,0,0,0,0,0,"0x43fa0000","0xc3fa0000","0x437a0000","0xc37a0000"]},
+  {"addr":"0x00a49acc","type":"u32","values":[0,0,0,0,0,0,0,0,"0x43fa0000","0xc3fa0000","0x437a0000","0xc37a0000"]},
+  {"addr":"0x00a49ad0","type":"u32","values":[0,0,0,0,0,0,0,0,"0x43fa0000","0xc3fa0000","0x437a0000","0xc37a0000"]},
+  {"addr":"0x00a49adc","type":"f32","lo":0.0,"hi":2.0},
+  {"addr":"0x00a49ae0","type":"u32","lo":"0xff000000","hi":"0xffffffff"}
+ ]
+}
