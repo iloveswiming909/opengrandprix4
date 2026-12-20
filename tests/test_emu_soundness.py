@@ -247,6 +247,50 @@ class OracleSoundnessTests(unittest.TestCase):
             logs.append(s.write_file(0x1000, 0, 4, 0x40, 0)[1])
         self.assertNotEqual(logs[0], logs[1])
 
+    MOVE_IAT = {0x510000: "kernel32.dll!MoveFileA"}
+
+    @staticmethod
+    def move_file_code(dst_char: int) -> bytes:
+        # build "a\0" and "<dst>\0" on the stack, then MoveFileA("a", dst) through the IAT;
+        # stdcall: the stub pops its two arguments, the two string dwords are the caller's
+        return (bytes([0x68, dst_char, 0, 0, 0, 0x68, 0x61, 0, 0, 0])
+                + bytes.fromhex("8bc4 8d4c2404 51 50 ff1500005100 83c408 c3"))
+
+    def test_move_file_paths_are_compared(self):
+        same = self.run_with_imports(self.move_file_code(0x62), self.move_file_code(0x62),
+                                     "cdecl() -> void", self.MOVE_IAT)
+        self.assertNotEqual(same["status"], "fail", same)
+        diff = self.run_with_imports(self.move_file_code(0x62), self.move_file_code(0x63),
+                                     "cdecl() -> void", self.MOVE_IAT)
+        self.assertEqual(diff["status"], "fail", diff)
+        self.assertIn("MoveFileA", diff["mismatch"])
+
+    def test_move_file_is_seeded_and_deterministic(self):
+        from gp4re.stubs import ImportStubs
+
+        class FakeUc:
+            def __init__(self):
+                self.mem = bytearray(0x100)
+            def mem_read(self, a, n):
+                return self.mem[a:a + n]
+            def mem_write(self, a, d):
+                self.mem[a:a + len(d)] = d
+
+        def session(seed):
+            uc = FakeUc()
+            uc.mem_write(0x20, b"f1system.txt\0")
+            uc.mem_write(0x40, b"f1system.bak\0")
+            s = ImportStubs(uc, lambda a, n: None, (0x80, 0x100))
+            s.reset(seed)
+            return s.move_file(0x20, 0x40)
+
+        outcomes = [session(seed) for seed in range(24)]
+        self.assertEqual(outcomes, [session(seed) for seed in range(24)])     # deterministic per seed
+        oks, logged = zip(*outcomes)
+        self.assertIn(1, oks)
+        self.assertIn(0, oks)
+        self.assertEqual(set(logged), {("f1system.txt", "f1system.bak")})     # both paths in every log
+
     def test_machine_call_wall_timeout_bounds_a_hanging_run(self):
         # jmp $ (the wild-pointer corruption class: without a wall timeout one case can sit in
         # emu_start until the multi-million-instruction cap, long past the gate's wall budget).
