@@ -45,7 +45,7 @@ Confidence words:
 | `proposed-classes.tsv` | the R5 class headers in `include/gp4/types/proposed/` (constructors, destructors, vtable slots, static instances), from `classes.in.tsv` | 78 | 33 / 34 / 0 / 0, plus 11 low: 8 class names (sessions 10, 12), `MenuElement_Create` and `Menu_Load` (session 12), and the struct name `WheelState` (session 16) |
 | `proposed-community.tsv` (sessions 23, 24) | the community sources (L2, L6): `tools/laptop_names_community.py` from `community.in.tsv` (hand rows: gp4nocd's two, 16 from session 24's L6 sites, 4 from session 25's mod patch files) and, mechanically, the GP4 Memory Access offset database's global labels via `community-sites.tsv` | 77 | 0 / 61 / 0 / 0, plus 16 low |
 | `proposed-strings.tsv` | GP4's own `Class::Method` debug strings (33 names) | 39 | 17 / 0 / 4 / 18 |
-| `proposed-wave.tsv` (sessions 34/38/39/41, L12) | hand rows in `wave.in.tsv`: names for accepted functions still `FUN_`-named at the latest export | 315 | 8 high, 148 medium, 159 low |
+| `proposed-wave.tsv` (sessions 34/38/39/41-44, L12) | hand rows in `wave.in.tsv`: names for accepted functions still `FUN_`-named at the latest export | 1129 | 151 high, 378 medium, 600 low |
 
 **`community-sites.tsv` (L6, session 24)** is not a name file: it is the evidence table behind the L6 rows, written by
 `tools/laptop_community_sites.py`. One row per community patch, hook or offset site (770: the GP4 Memory Access offset
