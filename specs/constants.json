@@ -102,6 +102,16 @@
    "evidence": "constants: no memory-destination instruction in any of the 662,847 analysed instructions addresses this range (lead scan 2026-10-21); read-only tuning constant / table"
   },
   {
+   "lo": "0x006033fc",
+   "hi": "0x00603400",
+   "evidence": "fixed-point scale 0x1400 read as the imul multiplier at 0x00408fbf by accepted 0x00408fa2; a byte-reference scan followed by function-aware Capstone decoding found exactly that one reference and zero write operands (lane C, 2026-12-20)"
+  },
+  {
+   "lo": "0x006039d4",
+   "hi": "0x006039d8",
+   "evidence": "fixed-point scale 0x10000 read as the imul multiplier at 0x00408fd1 by accepted 0x00408fa2; a byte-reference scan followed by function-aware Capstone decoding found exactly that one reference and zero write operands (lane C, 2026-12-20)"
+  },
+  {
    "lo": "0x00601c38",
    "hi": "0x00601c58",
    "evidence": "constants 0x601c38..0x601c57: no memory-destination instruction in any of the 662,847 analysed instructions addresses this range (lead scan 2026-10-21); read-only tuning constant / table"
