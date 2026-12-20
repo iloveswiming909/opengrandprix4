@@ -7,6 +7,26 @@
    "evidence": "Q14 cosine/sine table read as [reg*2+0x7c5c5c] by the core; a scan of every function's instructions (662,847) for memory-destination operands into 0x7c5c5c..0x7c9c5c found a single store, at 0x51cb62 to 0x7c8db0, which is above this range."
   },
   {
+   "lo": "0x006f39c0",
+   "hi": "0x006f3a34",
+   "evidence": "candidate-camera due/hold/weight tuning tables read by accepted 0x525a8c (due times 0x6f39c4+4*kind, hold times 0x6f39e0/0x6f39fc+4*kind, weights 0x6f3a18+4*kind) and by 0x526da3 at 0x6f39c0; image values are identical in captures c1b/c1c/c1d/c1e, and a byte-reference scan of each dword displacement in the range, followed by function-aware Capstone decoding of every owner function, found zero write operands (lane C, 2026-12-20). The range stops before the runtime score byte 0x6f3a34."
+  },
+  {
+   "lo": "0x006f3a3c",
+   "hi": "0x006f3aac",
+   "evidence": "seven 16-byte rows of the candidate-mode byte table read by accepted 0x525dc2 as 0x6f3a3c[kind*16+column]; the same byte-reference/function-aware write scan found no write operand into the table and the bytes are image-initialised camera-mode data. The range ends before the runtime due time 0x6f3aac."
+  },
+  {
+   "lo": "0x00679bbc",
+   "hi": "0x00679bc8",
+   "evidence": "restart saved-camera dword and mode word copied by accepted 0x524dc7 when the runtime bits 0x20/0x10 of 0x679bc8 are set; a byte-reference scan of each dword displacement in 0x679bbc..0x679bc7 followed by function-aware Capstone decoding found only those reads and no write operand, and the values are identical in image and captures c1b/c1c/c1d/c1e (lane C, 2026-12-20). The range stops before the runtime flag byte 0x679bc8."
+  },
+  {
+   "lo": "0x00934f2c",
+   "hi": "0x00934f54",
+   "evidence": "camera-shake/border inputs read by accepted 0x550798 and 0x5500b0 (the two 0x600 Q14 amplitudes 0x934f2c/30 and the two four-dword border sets 0x934f34..50); a direct-reference scan finds only those reads, the byte-reference/function-aware write scan finds no write operand into 0x934f2c..0x934f53, and image values are identical in captures c1b/c1c/c1d/c1e (lane C, 2026-12-20)."
+  },
+  {
    "lo": "0x00608248",
    "hi": "0x0060824c",
    "evidence": "gain floor (0x20): no memory-destination instruction in any of the 662,847 analysed instructions addresses this range (lead scan 2026-10-21); read-only tuning constant / table"
