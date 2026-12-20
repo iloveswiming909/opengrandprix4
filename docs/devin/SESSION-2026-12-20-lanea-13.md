@@ -1,6 +1,7 @@
 # Lane A session 13 (A1): item 35 - correlated generated inputs
 
-Branch `devin/lanea1-correlated-inputs-02` (worktree `ogp4-devin`), from origin/main 1183d064.
+Branch `devin/lanea1-correlated-inputs-02` (worktree `ogp4-devin`), started from origin/main
+1183d064 and merged through origin/main aee7cd54 before the pull request.
 
 ## What item 35 needed
 
@@ -156,9 +157,10 @@ for the lead; this PR does not edit `src/`.
 
 ## For the lead
 
-1. This PR touches `gp4re/emu.py`, `gp4re/spec.py` and `gp4re/capture.py`, so it belongs in the
-   checkpoint group that moves gate fingerprints. Behaviour for specs without `corr=` is intended
-   to be byte-for-byte identical; no existing spec uses the new option yet.
+1. This PR touches `gp4re/emu.py`, `gp4re/spec.py` and `gp4re/capture.py`; even with D14's split
+   dependency fingerprints these remain part of the shared core gate hash, so expect a broad
+   regress re-verification rather than a narrow model-only one. Behaviour for specs without
+   `corr=` is intended to be byte-for-byte identical; no existing spec uses the new option yet.
 2. `0x004d9350` is a real break under the strengthened correlated input: change the accepted
    source's reference-distance second coordinate from `Y6c` to `Z70` and reverify through the
    normal ledger route. The scratch proof is in `build/scratch/item35/004d9350_fixfull.json` in
