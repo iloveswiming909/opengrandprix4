@@ -40,8 +40,9 @@ next item or completes the API call with the modelled result. Nested enumeration
 that enumerates itself) are handled by the frame stack.
 
 Files are a seeded fake file system private to the run: CreateFileA opens a new file of
-seeded size and contents (or fails, sometimes), reads/seeks/sizes act on it, writes are
-logged by content. A handle in 0x3000..0x3ffc that the run did not open is a file a caller
+seeded size and contents (or fails, sometimes), reads act on it and sometimes fail as an
+I/O device error, seeks/sizes act on it, writes are logged by content. A handle in
+0x3000..0x3ffc that the run did not open is a file a caller
 opened earlier (layouts store such values in handle globals): it gets seeded size and
 contents on first use. Any other handle the run did not open is an invalid handle (the
 call fails the way Windows fails it). GDI, keyboard and message-box results are seeded values.
@@ -77,6 +78,7 @@ QPC_FREQUENCY = 3579545
 HEAP_ZERO_MEMORY = 0x8
 GMEM_MOVEABLE, GMEM_ZEROINIT = 0x2, 0x40
 INVALID_HANDLE = 0xFFFFFFFF
+ERROR_IO_DEVICE = 1117
 FILE_HANDLE_BASE, FIND_HANDLE_BASE = 0x00001000, 0x00002000
 PREOPEN_LO, PREOPEN_HI = 0x00003000, 0x00004000   # handles a caller opened before this run
 REG_BASE = 0x00005000                              # handles of keys RegCreateKeyExA opens
@@ -121,6 +123,7 @@ class ImportStubs:
         if seed is not None:
             self.seed = seed
         self.rng = random.Random((self.seed * 0x9E3779B1 ^ 0x5354554253) & 0xFFFFFFFFFFFF)
+        self.read_rng = random.Random((self.seed * 0x9E3779B1 ^ 0xFE11FA11) & 0xFFFFFFFFFFFF)
         # allocfail=<n>: a stream of its own (every other random draw unchanged) picks, in about half
         # the cases, the one HeapAlloc call of the case (1..n) that returns 0
         alloc_rng = random.Random((self.seed * 0x9E3779B1 ^ 0xA110CFA11) & 0xFFFFFFFFFFFF)
@@ -389,6 +392,11 @@ class ImportStubs:
             return 0, logged
         if n > MAX_IO:
             raise Unsupported(f"ReadFile of {n:#x} bytes")
+        if n and self.read_rng.randrange(8) == 0:
+            self.last_error = ERROR_IO_DEVICE
+            if p_read:
+                self._write(p_read, bytes(4))
+            return 0, logged
         chunk = bytes(f.data[f.pos:f.pos + n])
         f.pos += len(chunk)
         if chunk:
