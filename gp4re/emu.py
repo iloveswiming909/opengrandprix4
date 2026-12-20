@@ -576,7 +576,7 @@ class Machine:
             if timeout_ms is None:
                 uc.emu_start(STUB, SENTINEL, count=maxinsn)
             else:
-                uc.emu_start(STUB, SENTINEL, timeout=max(1, int(timeout_ms)), count=maxinsn)
+                uc.emu_start(STUB, SENTINEL, timeout=max(1000, int(timeout_ms * 1000)), count=maxinsn)
         except UcError as e:
             res.status, res.detail = "fault", self.fault or str(e)
         eip = uc.reg_read(X.UC_X86_REG_EIP)

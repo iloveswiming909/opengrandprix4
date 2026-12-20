@@ -298,11 +298,19 @@ class OracleSoundnessTests(unittest.TestCase):
         game, _ = images(bytes.fromhex("ebfe"), bytes.fromhex("c3"))
         machine = Machine(game, None, fpucw=0x037F)
         machine.reset()
+        emu_start = machine.uc.emu_start
+        timeouts = []
+        def timed_emu_start(*args, **kwargs):
+            timeouts.append(kwargs.get("timeout"))
+            return emu_start(*args, **kwargs)
+        machine.uc.emu_start = timed_emu_start
         start = time.monotonic()
         result = machine.call(TARGET, regs={}, stack=b"", st_in=[], n_st_out=0,
                               capture_flags=False, maxinsn=100_000_000, timeout_ms=5)
         elapsed = time.monotonic() - start
         self.assertEqual(result.status, "timeout")
+        self.assertEqual(timeouts, [5000])
+        self.assertGreaterEqual(elapsed, 0.005)
         self.assertLess(elapsed, 1.0)
 
     def test_rep_movsb_keeps_the_flags_of_the_preceding_add(self):
