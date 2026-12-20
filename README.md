@@ -580,3 +580,8 @@ Community work used as a reference: GP4PP / GP4MemLib by Oggo87 (MIT). Its patch
 confirmed the build, and its addresses were used as leads. Its `CarDynamicData` layout
 (from the work of Rene "SDI" Smit and Paulo "Prblanco" Blanco) has not yet been compared
 with the car records described above.
+
+Function and global names, behaviour notes and the car record header of
+[gp4-decomp](https://github.com/deoka31/gp4-decomp) (the GP4-decomp contributors, MIT) are imported as provisional
+names and worker context (`docs/tasks/GP4DECOMP-IMPORT.md`; licence text in `docs/naming/GP4DECOMP-NOTICE.md`).
+None of its assembly is copied.

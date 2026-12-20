@@ -15,6 +15,9 @@ restarts it** (section 6). Item 32 (Unicorn timeout units) merges as soon as it 
 **Next checkpoint list (p8 note):** A1 **32 first**, 9, 10, 14, 20, 26, 35. A2 8, 11, 12, 13, 18, 22a, 23, 24,
 25, 27, 30, 31, 34. C 5, 6, 7, 15, 19, 21, 22b, 24, 25, 28, 29.
 
+**gp4-decomp import** (`docs/tasks/GP4DECOMP-IMPORT.md`, owner 2026-12-20): step 1 needs no model (about 10,600
+provisional names from the committed TSVs). Steps 2-6 go to whichever plan has headroom (Devin D18).
+
 ## Open decisions (owner)
 
 - Deleting anything in `build/captures/`.

@@ -1,0 +1,160 @@
+# Task: import names and notes from deoka31/gp4-decomp
+
+Written 2026-12-20 (owner request). **Either Claude Code or Devin can run it, whichever plan has headroom
+that day.** Every step below says what it needs, so it can also be split between them.
+
+## Why
+
+[deoka31/gp4-decomp](https://github.com/deoka31/gp4-decomp) (release 0.4.1, 21 Nov 2026) is an annotated,
+byte-identical disassembly of the **same `GP4.exe`** (sha256 `2046f390...4a926b12`), with a Ghidra name export.
+Its NOTICE puts names, notes and headers under the MIT License; the game's code stays its owners'. We take
+names, types and comments, never its assembly. The licence text is in `docs/naming/GP4DECOMP-NOTICE.md`.
+
+What it gives us, checked against our 20 Dec export:
+
+| | Theirs | Matching ours | Use |
+|---|---|---|---|
+| Named functions | 5,325 | 5,275 start at one of our function addresses (4,317 accepted here, 579 todo, 98 deferred) | our export names about 260 functions, so these cover most of definition-of-done item 2 for R1 and R3 |
+| Named globals | 5,613, with Ghidra types | - | the "named variables instead of raw addresses" part |
+| Behaviour notes | 4,922 function headers with a confidence value (`[80 %]`) | the R1/R3 functions above | evidence for the names, and context for workers on the 677 todo and deferred ones |
+| `src/include/gp4_car.h` | the 0x41C-byte car record at `0x0066fef0`, 169 of its fields still `Unk_`/`pad_` | our `CarDynamicData.h` (adopted 20 Dec, same size and array) | names for our unnamed fields, field by field, with evidence |
+| `docs/formats/` | circuit `.dat`, `f1gstate.sav`, `f1system.txt`, `lang-3d`, savegame, `.wad`, and how track data is used | - | naming the loaders; the standalone build later |
+
+Not used: their C++ trials (byte matching with VC6), and their 50 function starts that are not ours. All 50 are
+dead lone-`ret` stubs inside our functions.
+
+## Already done in this pull request (no model needed for any of it)
+
+- `tools/import_gp4decomp.py`, with `tests/test_import_gp4decomp.py`. It reads a local clone plus our committed
+  `progress/` export and writes:
+  - `docs/naming/gp4decomp-functions.tsv`: 5,325 rows, 5,073 pre-approved;
+  - `docs/naming/gp4decomp-globals.tsv`: 5,613 rows, 5,596 pre-approved;
+  - `analysis/gp4decomp/notes.jsonl`: git-ignored, regenerated on the machine that needs it.
+
+  Both TSVs are in `name_batch` format with a `kind` column.
+- The approval rule: `y` where we have no real name, the name passes our style check, and the address is one of
+  our game functions (or a global). Rows marked `n` carry a note:
+
+  | Note | Rows |
+  |---|---|
+  | clash with a name we already have | 83 |
+  | same name already | 7 |
+  | confidence under 60 % | 63 |
+  | library or excluded here | 63 |
+  | excluded here, in a game region, with a game-style name: recheck | 3: `0x0051e4fb` (`GameFlow_RunMainMenuLoop_NoReturn`, upstream had it deferred), `0x0054d35d`, `0x0054d37f` |
+  | not a function start here | 50 |
+  | globals: clash with a name we already have | 17 |
+- `tools/name_batch.py apply` now honours the `kind` column (`func` or `global`).
+- The credit line in `README.md`.
+
+## Steps
+
+| # | Step | Needs | Model use | Who |
+|---|---|---|---|---|
+| 1 | Refresh and apply the names | the desktop ledger | none | the owner or the Claude lead, as plain commands |
+| 2 | Review the rows marked `n` | anywhere | small (about 170 rows) | Claude, or Devin by pull request |
+| 3 | Rename the accepted sources | the desktop ledger | none for the substitution; the re-accept batch is the lead's | Claude lead (tool by Devin or Claude) |
+| 4 | Notes in the work packets | anywhere for the code; the desktop to run | medium | Devin lane A2 or Claude, by pull request |
+| 5 | Car record field names | anywhere | small | the laptop (L10), on Devin CLI or Claude |
+| 6 | The three exclusions | the desktop ledger | small | the Claude lead (a ruling) |
+
+Steps 1 and 3 spend nothing from either plan, and step 1 alone names about 10,600 functions and globals.
+
+### Step 1: refresh and apply (desktop, no model)
+
+```
+git clone https://github.com/deoka31/gp4-decomp ..\gp4-decomp-ext
+.venv\Scripts\python.exe -m gp4re export
+.venv\Scripts\python.exe tools\import_gp4decomp.py --src ..\gp4-decomp-ext
+.venv\Scripts\python.exe tools\name_batch.py apply docs\naming\gp4decomp-functions.tsv
+.venv\Scripts\python.exe tools\name_batch.py apply docs\naming\gp4decomp-globals.tsv
+.venv\Scripts\python.exe -m gp4re export
+```
+
+- The export and re-run pick up names the ledger gained since 20 Dec. The re-run rewrites the TSVs, so commit
+  them with the checkpoint.
+- Every name goes in as **provisional** (AGENTS.md rule 8), with the evidence "gp4-decomp (deoka31, MIT)" plus
+  the note's confidence and file.
+- A clash with a newer ledger name becomes a `names_proposed` row, as for any worker name; nothing is
+  overwritten.
+- Names do not change regress fingerprints, so this can run at any time. Running it at a checkpoint keeps
+  the export tidy.
+
+### Step 2: review the `n` rows (any machine)
+
+Work through the 170 rows marked `n` that are not library, excluded or not-a-start (153 functions, 17 globals). For each, read the note
+(`analysis/gp4decomp/notes.jsonl`, or their `.asm` file named in the evidence), then:
+
+- **Clashes:** keep ours, or take theirs when it is more specific. Example: theirs is
+  `Session_ResetRaceStateForFreshStart` against our `Session_Start`. Taking theirs over a **confirmed** name is
+  a lead decision (`work name --force`).
+- **Under 60 %:** approve only if accepted code or a caller supports the name.
+
+Mark `approve` y/n with a note in the TSV and apply it as in step 1. Devin does this as a pull request that
+edits only the two TSVs; the lead applies them.
+
+### Step 3: rename the accepted sources (desktop)
+
+`name_batch` changes the ledger, not `src/`. Accepted files keep their `FUN_` names in `GP4_IMPL` and in callee
+references until they are re-accepted (the phase 6 route).
+
+The tool to write (Devin A2 or Claude) is `tools/rename_from_ledger.py`. It emits
+`docs/types/phase6-substitutions.tsv`-style rows that replace:
+
+- each accepted function's own `GP4_IMPL` name;
+- the `FUN_<addr>` callee names;
+- the `DAT_<addr>` global names;
+
+with the ledger names. Then the lead runs:
+
+1. `tools/phase6_apply.py`;
+2. the re-accept batch (`work try --accept` as lead, at most 4 at once; no model).
+
+Test: three functions, one callee rename. Expect thousands of files, so run it in batches of 500 with the
+driver paused.
+
+### Step 4: notes in the work packets (code, by pull request)
+
+In `gp4re/work.py::packet`, when `analysis/gp4decomp/notes.jsonl` has the address, add after the name line:
+
+```
+   community note (gp4-decomp, MIT, [80 %]; a lead, not evidence of behaviour):
+   <the note, first 1,200 characters>
+```
+
+- Load the file once per process.
+- Print nothing when the file is missing, so packets on a machine without the clone are unchanged.
+
+Test: a packet with and without the file. Since D14 it merges at any checkpoint.
+
+Then add one line to `.claude/agents/gp4-worker.md` (the lead, at a checkpoint): "A community note describes
+the routine; use it to understand and to name, never instead of the gates."
+
+### Step 5: car record field names (laptop)
+
+Compare `src/include/gp4_car.h` (theirs) with `include/gp4/types/CarDynamicData.h`, offset by offset:
+
+- Where ours is unnamed or GP4PP-provisional and theirs names the field, propose the name. Use their
+  `.asm` comments that use the offset as evidence, plus our accepted code's accesses
+  (`tools/laptop_field_usage.py`).
+- Where the two disagree on width or meaning, list the offset for the lead.
+
+Output: `include/gp4/types/proposed/CarDynamicData.h` and a conflicts list, by pull request, as for any L10
+header.
+
+### Step 6: the three exclusions (lead)
+
+For `0x0051e4fb`, `0x0054d35d` and `0x0054d37f`, read `work show` and their comments
+(`ffb_rotation_matrices.asm`; the menu text control op table). If the code is GP4's own, unexclude it and let
+the driver take it.
+
+## Which plan should run what
+
+| Situation | Run |
+|---|---|
+| Devin at its daily limit, Claude has headroom | step 1 (no model) now; Claude does steps 2, 4 and 6; the laptop does step 5 on Claude |
+| Claude near its limit, Devin free | step 1 (no model) now; Devin does step 2 (a TSV pull request), step 3's tool and step 4 (lane A2), and step 5 on the laptop's Devin CLI; the lead only applies, re-verifies and rules |
+| Both limited | step 1, and step 3's re-accept batch once the tool exists: neither uses a model |
+
+Each step's pull request names its step number in the title (`gp4decomp-import: step N`), so the lead can tell
+what has landed.
