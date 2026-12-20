@@ -7,9 +7,9 @@ assert). Until then, `tools/laptop_check_layout.py` recomputes every offset from
 
 | Type | Header | Size | Confirmed | Probable | Partial | Declared | Provisional | GP4PP placeholders left as padding | Accepted functions that would switch | Open conflicts |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `CarDynamicData` | `include/gp4/types/proposed/CarDynamicData.h` | 0x41c (stride confirmed) | 261 | 34 | 6 | 5 | 18 | 27 fields | 453 (e.g. 0x00402db6, 0x004035c3, 0x00408359, 0x00444419) | no straddle; 3 multi-field accesses (0x70, 0x11c, 0x11e), 424 narrower reads |
-| `TrackSector` | `include/gp4/types/proposed/TrackSector.h` | 0x160 (stride confirmed) | 35 | 12 | 3 | 6 | 32 | 107 fields | 69 (e.g. 0x00402db6, 0x00405e6e, 0x00405efa, 0x004094e3) | no straddle; multi-field accesses at 0x0 and 0x4, 38 narrower reads |
-| `Rec300_006380d8` (session 15; struct name `WheelState` proposed, low) | `include/gp4/types/proposed/Rec300_006380d8.h` | 0x300 x 4 (stride and next global 0x00638cd8) | 94 | 0 | 0 | 6 | 0 | - (no community source) | 37 files (25 global, 8 traced, 4 proved alias; e.g. 0x0041062a, 0x0041c31e, 0x0041f805) | none: 0 width conflicts, 0 overlaps |
+| `CarDynamicData` | `include/gp4/types/proposed/CarDynamicData.h` | 0x41c (stride confirmed) | 296 | 17 | 12 | 2 | 8 | 16 fields | 667 (e.g. 0x00402db6, 0x004035c3, 0x00408359, 0x00444419) | 7 straddles, 7 multi-field accesses, 10 width conflicts, 674 narrower reads |
+| `TrackSector` | `include/gp4/types/proposed/TrackSector.h` | 0x160 (stride confirmed) | 65 | 11 | 5 | 7 | 24 | 82 fields | 123 (e.g. 0x00402db6, 0x00405e6e, 0x00405efa, 0x004094e3) | 5 straddles, 3 multi-field accesses, 4 width conflicts, 55 narrower reads |
+| `Rec300_006380d8` (session 15; struct name `WheelState` proposed, low) | `include/gp4/types/proposed/Rec300_006380d8.h` | 0x300 x 4 (stride and next global 0x00638cd8) | 95 | 0 | 0 | 5 | 0 | - (no community source) | 51 files (37 global, 11 traced, 5 proved alias; e.g. 0x0041062a, 0x0041c31e, 0x0041f805) | none: 0 width conflicts, 0 overlaps |
 
 **Data sources (owner rule 2026-12-09 (3)).** Function states in this file, in the class headers and in
 `docs/names/`: state per progress/ledger.txt (through `tools/laptop_freshness.py`). Starts and extents:

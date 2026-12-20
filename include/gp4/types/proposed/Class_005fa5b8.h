@@ -31,12 +31,12 @@
 #pragma pack(push, 1)
 // SIZE 0x34
 struct Class_005fa5b8 : Class_005fa374 {
-    uint32_t field_18;      // 0x018 confirmed: 0x005cb940 (w)
-    int32_t field_1c;       // 0x01c confirmed: 0x005cb940 (w), 0x005cb9c0 (r)
-    int32_t field_20;       // 0x020 confirmed: 0x005cb940 (w), 0x005cb9c0 (r)
-    int32_t field_24;       // 0x024 confirmed: 0x005cb940 (w), 0x005cb9c0 (a), 0x005cbcf0 (r), 0x005cbd00 (r) | read by slots 17 and 20
-    void* field_28;         // 0x028 confirmed: 0x005cb940 (w), 0x005cb970 (r) | freed by the destructor 0x005cb970
-    uint32_t field_2c;      // 0x02c confirmed: 0x005cb940 (w)
+    uint32_t field_18;      // 0x018 confirmed: 0x005cb940 (w), 0x005cbbc0 (a)
+    int32_t field_1c;       // 0x01c confirmed: 0x005cb940 (w), 0x005cb9c0 (r), 0x005cba10 (r); also another width: 0x005cbbc0 (a)
+    int32_t field_20;       // 0x020 confirmed: 0x005cb940 (w), 0x005cb9c0 (r), 0x005cba10 (r); also another width: 0x005cbbc0 (a)
+    int32_t field_24;       // 0x024 confirmed: 0x005cb940 (w), 0x005cb9c0 (a), 0x005cba10 (a), 0x005cbcf0 (r) +1; also another width: 0x005cbbc0 (a) | read by slots 17 and 20
+    void* field_28;         // 0x028 confirmed: 0x005cb940 (w), 0x005cb970 (r), 0x005cbbc0 (w) | freed by the destructor 0x005cb970
+    uint32_t field_2c;      // 0x02c confirmed: 0x005cb940 (w); also another width: 0x005cbbc0 (a)
     uint8_t field_30;       // 0x030 confirmed: 0x005cb940 (w)
     uint8_t pad_31[3];
 };

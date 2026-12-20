@@ -39,7 +39,7 @@ struct Class_005f0ed4 : Class_005f0f38 {
     uint16_t field_078;     // 0x078 provisional: cleared by 0x004d2330 (todo)
     uint32_t values_07a[4]; // 0x07a provisional: each cleared by 0x004d2330 (deferred; `xor eax,eax` at 0x004d23c2); unaligned
     uint8_t pad_08a[0x2];
-    void* held_08c;         // 0x08c confirmed: 0x004d28d0 (r) | a 0x005f9c2c object (Class_005f9e9c.h), new(0x28) in the constructor
+    void* held_08c;         // 0x08c confirmed: 0x004d2330 (rw), 0x004d28d0 (r) | a 0x005f9c2c object (Class_005f9e9c.h), new(0x28) in the constructor
 };
 #pragma pack(pop)
 

@@ -45,11 +45,11 @@
 
 #pragma pack(push, 1)
 struct Class_005f0f38 {
-    const void* vtable;      // 0x000 confirmed: 0x004c9460 (w) via Class_005f0cc4, 0x004c9540 (w) via Class_005f0cc4, 0x004ca200 (w) via Class_005f0cdc, 0x004ca2a0 (w) via Class_005f0cdc +15 | vtable 0x005f0f38, or the derived class's
+    const void* vtable;      // 0x000 confirmed: 0x004c9460 (w) via Class_005f0cc4, 0x004c9540 (w) via Class_005f0cc4, 0x004ca200 (w) via Class_005f0cdc, 0x004ca2a0 (w) via Class_005f0cdc +23; also another width: 0x004ccd60 (a), 0x004cd2f0 (a) | vtable 0x005f0f38, or the derived class's
     uint16_t id;             // 0x004 provisional: stored by the root constructor 0x005ac6b0 (accepted, class 0x005f9c48, not tied here) | low word of the constructor's `id`
     uint8_t pad_006[0x2];
     uint32_t value;          // 0x008 provisional: stored by the root constructor 0x005ac6b0 (accepted, class 0x005f9c48, not tied here)
-    const void* vtable_00c;  // 0x00c confirmed: 0x004c9460 (w) via Class_005f0cc4, 0x004c9540 (w) via Class_005f0cc4, 0x004ca200 (w) via Class_005f0cdc, 0x004ca2a0 (w) via Class_005f0cdc +15; also another width: 0x004cd690 (a), 0x004d13d0 (a) | secondary base: 0x005f0f30, or the derived class's; 0x005a7360 stores 0x005f9a04 first
+    const void* vtable_00c;  // 0x00c confirmed: 0x004c9460 (w) via Class_005f0cc4, 0x004c9540 (w) via Class_005f0cc4, 0x004ca200 (w) via Class_005f0cdc, 0x004ca2a0 (w) via Class_005f0cdc +19 | secondary base: 0x005f0f30, or the derived class's; 0x005a7360 stores 0x005f9a04 first
     uint8_t flag_010;        // 0x010 provisional: set to 1 by 0x004d4800 (todo)
     uint8_t pad_011[0x3];
     uint32_t field_014;      // 0x014 provisional: cleared by 0x004d4800 (todo)

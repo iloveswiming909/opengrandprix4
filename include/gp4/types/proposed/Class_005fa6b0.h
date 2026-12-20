@@ -30,7 +30,7 @@
 
 #pragma pack(push, 1)
 struct Class_005fa6b0 {
-    const void* vtable;     // 0x000 confirmed: 0x005ce1a0 (w), 0x005d2240 (w) via Class_005fa754, 0x005d2980 (w) via Class_005fa7d4, 0x005d4150 (w) via Class_005fa850 +6 | vtable; the deleting destructor (slot 0, 0x005ce180) runs the body 0x005ce1a0
+    const void* vtable;     // 0x000 confirmed: 0x005bd350 (w) via Class_005fa138, 0x005bd470 (w) via Class_005fa138, 0x005bdb20 (r) via Class_005fa138, 0x005bdff0 (r) via Class_005fa138 +39; also another width: 0x005c4d50 (a), 0x005c4fb0 (a) +13 | vtable; the deleting destructor (slot 0, 0x005ce180) runs the body 0x005ce1a0
     uint32_t field_04;      // 0x004 provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
     uint8_t field_08;       // 0x008 provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
     uint8_t pad_09[3];
@@ -41,7 +41,7 @@ struct Class_005fa6b0 {
     uint32_t field_1c;      // 0x01c provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
     uint32_t field_20;      // 0x020 provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
     uint32_t field_24;      // 0x024 provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
-    int32_t field_28;       // 0x028 confirmed: 0x005d5550 (r) via Class_005fa8cc, 0x005d6fa0 (r) via Class_005fa958, 0x005d9260 (r) via Class_005faacc | read by three derived classes' slots (session 12); not written by the base constructor
+    int32_t field_28;       // 0x028 confirmed: 0x005bd540 (r) via Class_005fa138, 0x005bdb20 (r) via Class_005fa138, 0x005bdef0 (r) via Class_005fa138, 0x005bdff0 (r) via Class_005fa138 +14 | read by three derived classes' slots (session 12); not written by the base constructor
     uint8_t pad_2c[4];
     uint32_t field_30;      // 0x030 provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
     uint32_t field_34;      // 0x034 provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
@@ -52,19 +52,19 @@ struct Class_005fa6b0 {
     uint32_t field_48;      // 0x048 provisional: set to 2 by the constructor 0x005ce0c0 (todo, disassembly)
     uint32_t field_4c;      // 0x04c provisional: set to 2 by the constructor 0x005ce0c0 (todo, disassembly)
     uint32_t field_50;      // 0x050 provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
-    uint32_t field_54[8];   // 0x054 confirmed: 0x005bde80 (w) via Class_005fa138, 0x005cecc0 (r, aligned copy), 0x005d2360 (w) via Class_005fa754, 0x005d2390 (w) via Class_005fa754 +4 | the source of slot 12 (0x005cecc0)'s 8-dword block copy to +0x74; each element lies on one dword of this array, so the copy is evidence (owner answer 2026-12-10 (3)); the constructor (todo) sets +0x54..+0x60 to -1 and zeroes +0x64..+0x70
-    uint32_t field_74[4];   // 0x074 confirmed: 0x005cecc0 (w, aligned copy); multi-field: variable index by 0x005d8700 (int32_t[8] at +0x74, via Class_005faa50) | +0x74..+0x83 take their width from 0x005cecc0's 8-dword block copy (+0x54..+0x70 -> +0x74..+0x90), whose elements each lie on one dword field (owner answer 2026-12-10 (3)). 0x005d8700 (slot of 0x005faa50) writes Table74[index] (int32_t[8], index 0..7) over +0x74..+0x93, which overlaps the rectangle floats +0x84..+0x90: a variable-index multi-field access with no width (owner answer 2026-12-10 (3)); it stores its argument, so it is not an initialiser. The constructor (todo) sets +0x74..+0x80 to -1
-    float field_84;         // 0x084 confirmed: 0x005bde80 (w) via Class_005fa138, 0x005ce1f0 (r), 0x005cecc0 (w, aligned copy), 0x005d2360 (w) via Class_005fa754 +2; multi-field: variable index by 0x005d8700 (int32_t[8] at +0x74) | left edge: slot 21 (0x005ce1f0) tests x strictly between +0x84 and +0x84 + +0x8c; also the 5th element of 0x005cecc0's block copy and inside 0x005d8700's Table74 range (multi-field)
-    float field_88;         // 0x088 confirmed: 0x005bde80 (w) via Class_005fa138, 0x005ce1f0 (r), 0x005cecc0 (w, aligned copy), 0x005d2360 (w) via Class_005fa754 +2; multi-field: variable index by 0x005d8700 (int32_t[8] at +0x74) | top edge (y test against +0x88 .. +0x88 + +0x90)
-    float field_8c;         // 0x08c confirmed: 0x005ce1f0 (r), 0x005cecc0 (w, aligned copy), 0x005d2390 (w) via Class_005fa754, 0x005d43a0 (w) via Class_005fa850; multi-field: variable index by 0x005d8700 (int32_t[8] at +0x74) | width
-    float field_90;         // 0x090 confirmed: 0x005ce1f0 (r), 0x005cecc0 (w, aligned copy), 0x005d2390 (w) via Class_005fa754, 0x005d43a0 (w) via Class_005fa850; multi-field: variable index by 0x005d8700 (int32_t[8] at +0x74) | height
+    uint32_t field_54[8];   // 0x054 confirmed: 0x005bde80 (w) via Class_005fa138, 0x005bdef0 (w) via Class_005fa138, 0x005be620 (w) via Class_005fa138, 0x005ca3e0 (w) via Class_005fa2f8 +15 | the source of slot 12 (0x005cecc0)'s 8-dword block copy to +0x74; each element lies on one dword of this array, so the copy is evidence (owner answer 2026-12-10 (3)); the constructor (todo) sets +0x54..+0x60 to -1 and zeroes +0x64..+0x70
+    uint32_t field_74[4];   // 0x074 confirmed: 0x005bd540 (r) via Class_005fa138, 0x005bdef0 (r) via Class_005fa138, 0x005be620 (a) via Class_005fa138, 0x005be6e0 (r) via Class_005fa138 +9; also another width: 0x005d6c90 (a); multi-field: variable index by 0x005ca3e0 (uint32_t[4] at +0x74, via Class_005fa2f8); multi-field: variable index by 0x005ce0c0 (uint32_t[4] at +0x74); multi-field: variable index by 0x005d5220 (uint32_t[4] at +0x74, via Class_005fa8cc); multi-field: variable index by 0x005d8700 (int32_t[8] at +0x74, via Class_005faa50) | +0x74..+0x83 take their width from 0x005cecc0's 8-dword block copy (+0x54..+0x70 -> +0x74..+0x90), whose elements each lie on one dword field (owner answer 2026-12-10 (3)). 0x005d8700 (slot of 0x005faa50) writes Table74[index] (int32_t[8], index 0..7) over +0x74..+0x93, which overlaps the rectangle floats +0x84..+0x90: a variable-index multi-field access with no width (owner answer 2026-12-10 (3)); it stores its argument, so it is not an initialiser. The constructor (todo) sets +0x74..+0x80 to -1
+    float field_84;         // 0x084 confirmed: 0x005bd540 (r) via Class_005fa138, 0x005bde80 (w) via Class_005fa138, 0x005bdef0 (r) via Class_005fa138, 0x005be6e0 (r) via Class_005fa138 +19; multi-field: variable index by 0x005d8700 (int32_t[8] at +0x74) | left edge: slot 21 (0x005ce1f0) tests x strictly between +0x84 and +0x84 + +0x8c; also the 5th element of 0x005cecc0's block copy and inside 0x005d8700's Table74 range (multi-field)
+    float field_88;         // 0x088 confirmed: 0x005bd540 (r) via Class_005fa138, 0x005bde80 (w) via Class_005fa138, 0x005bdef0 (r) via Class_005fa138, 0x005be6e0 (r) via Class_005fa138 +20; multi-field: variable index by 0x005d8700 (int32_t[8] at +0x74) | top edge (y test against +0x88 .. +0x88 + +0x90)
+    float field_8c;         // 0x08c confirmed: 0x005bd540 (r) via Class_005fa138, 0x005bdef0 (r) via Class_005fa138, 0x005be6e0 (r) via Class_005fa138, 0x005be7b0 (r) via Class_005fa138 +17; multi-field: variable index by 0x005d8700 (int32_t[8] at +0x74) | width
+    float field_90;         // 0x090 confirmed: 0x005bd540 (r) via Class_005fa138, 0x005bdef0 (r) via Class_005fa138, 0x005be6e0 (r) via Class_005fa138, 0x005be7b0 (r) via Class_005fa138 +19; multi-field: variable index by 0x005d8700 (int32_t[8] at +0x74) | height
     uint32_t field_94;      // 0x094 provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
     uint8_t field_98;       // 0x098 provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
     uint8_t field_99;       // 0x099 provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
     uint8_t field_9a;       // 0x09a provisional: zeroed by the constructor 0x005ce0c0 (todo, disassembly)
     uint8_t pad_9b[1];
     uint32_t field_9c[13];  // 0x09c provisional: zeroed by the constructor 0x005ce0c0 (`rep stosd`, 13 dwords; todo, disassembly)
-    void* field_d0[4];      // 0x0d0 confirmed: 0x005ce1a0 (a), 0x005ce2f0 (r) | four child objects: the destructor body releases and frees each (0x005d1dd0, 0x005d1dc0, 0x00446a60); slots 23, 27, 30 (0x005ce2f0, 0x005cee70, 0x005ceeb0) call into the set ones
+    void* field_d0[4];      // 0x0d0 confirmed: 0x005ce0c0 (w), 0x005ce1a0 (a), 0x005ce2f0 (r), 0x005ce930 (r) +3 | four child objects: the destructor body releases and frees each (0x005d1dd0, 0x005d1dc0, 0x00446a60); slots 23, 27, 30 (0x005ce2f0, 0x005cee70, 0x005ceeb0) call into the set ones
 };
 #pragma pack(pop)
 

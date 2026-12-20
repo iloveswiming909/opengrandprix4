@@ -31,12 +31,12 @@
 
 #pragma pack(push, 1)
 struct Class_005f0524 : Class_005f0548 {
-    int32_t last_index;         // 0x298 confirmed: 0x004523d0 (rw) | -1 from the constructor; the last index slot 0 was called with
+    int32_t last_index;         // 0x298 confirmed: 0x004522b0 (w), 0x004523d0 (rw) | -1 from the constructor; the last index slot 0 was called with
     int32_t field_29c;          // 0x29c provisional: -1 from the constructor 0x004522b0 (todo)
-    float* entries;             // 0x2a0 confirmed: 0x004523d0 (rw) | 0 from the constructor; 16-byte entries, a 4,800,000-byte block slot 0 allocates on first use
+    float* entries;             // 0x2a0 confirmed: 0x004522b0 (w), 0x00452360 (r), 0x004523d0 (rw) | 0 from the constructor; 16-byte entries, a 4,800,000-byte block slot 0 allocates on first use
     int32_t call_count;         // 0x2a4 confirmed: 0x004523d0 (rrw) | never stored by the constructor; the call count: slot 0 returns it incremented
     int32_t first_call[32];     // 0x2a8 confirmed: 0x004523d0 (w) | the call count at the first call with each index
-    uint8_t record_points;      // 0x328 confirmed: 0x004523d0 (r) | 1 from the constructor; when set, slot 0 appends the point to 0x009fb0c0 and widens the box at 0x0063ede4
+    uint8_t record_points;      // 0x328 confirmed: 0x004522b0 (w), 0x004523d0 (r) | 1 from the constructor; when set, slot 0 appends the point to 0x009fb0c0 and widens the box at 0x0063ede4
     uint8_t pad_329[0x3];
     uint8_t member_32c[0x28];   // 0x32c provisional: an object of class 0x005f05cc, constructor 0x0045c200, destructor 0x0045c290 (both accepted)
 };

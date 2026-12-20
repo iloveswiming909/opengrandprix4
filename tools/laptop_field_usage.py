@@ -204,6 +204,91 @@ def struct_rows(text: str):
                 off += size * count
 
 
+TYPES = ROOT / "include" / "gp4" / "types"
+HDR_STRUCT = re.compile(r"struct\s+([A-Za-z_]\w*)\s*(?::\s*(?:(?:public|private|protected)\s+)?([A-Za-z_]\w*)\s*)?\{")
+OFFSETOF_RE = re.compile(
+    r"offsetof\s*\(\s*([A-Za-z_]\w*)\s*,\s*([A-Za-z_]\w*)\s*\)\s*==\s*(0x[0-9a-fA-F]+|\d+)")
+
+
+def header_structs():
+    """member -> (offset, ctype) for every struct in the adopted and proposed type headers.
+
+    Sources re-accepted with an adopted type (`Class_005fa138* self` instead of a per-file
+    `Unknown_005fa138`) have no in-file struct to carry member offsets; the headers are the same
+    information. Offsets come from the offsetof static_asserts, or accumulate from the member
+    types where an assert is missing (the headers are pack 1). A derived struct's table starts
+    with its base's members (same offsets)."""
+    bodies, asserts = {}, collections.defaultdict(dict)
+    for path in sorted(TYPES.rglob("*.h")):
+        text_nc = re.sub(r"//[^\n]*", "", path.read_text(errors="replace"))
+        for m in HDR_STRUCT.finditer(text_nc):
+            name, base, i, depth = m.group(1), m.group(2), m.end(), 1
+            j = i
+            while j < len(text_nc) and depth:
+                depth += {"{": 1, "}": -1}.get(text_nc[j], 0)
+                j += 1
+            members = []
+            for line in text_nc[i:j - 1].split(";"):
+                mm = MEMBER_RE.match(line.strip() + ";")
+                if mm:
+                    members.append((" ".join(mm.group(1).split()) + mm.group(2), mm.group(3), mm.group(4)))
+            bodies[name] = (base, members)
+        for a in OFFSETOF_RE.finditer(text_nc):
+            asserts[a.group(1)][a.group(2)] = int(a.group(3), 0)
+
+    sizes = {}
+
+    def size_of(ctype, stack=()):
+        if ctype.endswith("*"):
+            return 4
+        if ctype in TYPE_SIZE:
+            return TYPE_SIZE[ctype]
+        if ctype in sizes:
+            return sizes[ctype]
+        b = bodies.get(ctype)
+        if b is None or ctype in stack:
+            return None
+        total = (size_of(b[0], stack + (ctype,)) or 0) if b[0] else 0
+        for mt, _mn, mc in b[1]:
+            s = size_of(mt, stack + (ctype,))
+            n = eval_int(mc) if mc else 1
+            if s is None or n is None:
+                sizes[ctype] = total = None
+                break
+            total += s * n
+        else:
+            sizes[ctype] = total
+        return total
+
+    tables = {}
+
+    def table(name, stack=()):
+        if name in tables:
+            return tables[name]
+        t = {}
+        tables[name] = t
+        b = bodies.get(name)
+        if b is None or name in stack:
+            return t
+        base, members = b
+        if base:
+            t.update(table(base, stack + (name,)))
+        off = (size_of(base) or 0) if base else 0
+        for mt, mn, mc in members:
+            a = asserts.get(name, {}).get(mn)
+            if a is not None:
+                off = a
+            t[mn] = (off, mt + (f"[{mc}]" if mc else ""))
+            s = size_of(mt)
+            n = eval_int(mc) if mc else 1
+            off = None if off is None or s is None or n is None else off + s * n
+        return t
+
+    for name in bodies:
+        table(name)
+    return tables
+
+
 FIRST_PARAM = re.compile(r"__(?:fastcall|thiscall)\s+\w+\(\s*(?:const\s+)?(\w+)\s*\*\s*(\w+)")
 CAST_USE = r"(?:reinterpret_cast|static_cast)<\s*(?:const\s+)?{s}\s*\*\s*>\s*\(((?:[^()]|\([^()]*\))*)\)\s*->\s*([A-Za-z_]\w*)"
 
@@ -517,6 +602,7 @@ def fu_width(ctype: str):
 
 def scan(out_path, vts, regions):
     sizes = KnownSizes()
+    headers = header_structs()
     n_beyond = n_copy = n_decay = 0
     meth = collections.defaultdict(list)
     for va, ms in vts.items():
@@ -561,6 +647,9 @@ def scan(out_path, vts, regions):
                 rows.append([None, [f"0x{addr:08x}", rel, member, "", f"0x{off:x}" if off is not None else "?",
                                     ctype, "decl", sname, vt, reg, "decl", "", ""]])
                 structs.setdefault(sname, {})[member] = (off, ctype)
+            for sname in headers:
+                if sname not in structs and sname in text_nc:
+                    structs[sname] = headers[sname]  # adopted/proposed types (session 34+ sources)
             for base, origin, sname, member, rw, idx, pos, var in member_rows(text_nc, structs):
                 off, ctype = element_access(*structs[sname][member], idx)
                 note = "variable index" if var and "[" in (ctype or "") else ""
