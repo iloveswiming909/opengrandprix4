@@ -5,7 +5,7 @@ import unittest
 
 from unicorn import x86_const as X
 
-from gp4re.stubs import MODULE_BASE, STUBS, ImportStubs
+from gp4re.stubs import FT_BASE, MODULE_BASE, STUBS, ImportStubs
 
 
 class FakeUc:
@@ -84,6 +84,74 @@ class ModuleStubTests(unittest.TestCase):
         self.assertEqual((eax >> 16) & 0x3FFF, 2600)
         self.assertEqual(eax & 0x80000000, 0)
         self.assertEqual(logged, ())
+
+
+class FileTimeModelTests(unittest.TestCase):
+    def setUp(self):
+        self.uc = FakeUc()
+        self.s = ImportStubs(self.uc, lambda a, n: None, (0x8000, 0x10000))
+
+    def write_time(self, value, addr=0x200):
+        self.uc.mem_write(addr, struct.pack("<Q", value))
+
+    def system_time(self, value):
+        self.write_time(value)
+        result, logged = self.s.file_time_to_system_time(0x200, 0x300)
+        self.assertEqual(result, 1)
+        self.assertEqual(logged, (0x200, 0x300))
+        return struct.unpack("<8H", self.uc.mem_read(0x300, 16))
+
+    def test_registered(self):
+        self.assertEqual(STUBS["kernel32.dll!FileTimeToLocalFileTime"][0], 2)
+        self.assertEqual(STUBS["kernel32.dll!FileTimeToSystemTime"][0], 2)
+        self.assertEqual(STUBS["user32.dll!PeekMessageA"][0], 5)
+
+    def test_local_file_time_is_the_fixed_utc_identity(self):
+        for value in (0, 1, FT_BASE, 0x1DA6B6B675298F0, 0xFFFFFFFFFFFFFFFF):
+            with self.subTest(value=hex(value)):
+                self.write_time(value)
+                self.uc.mem_write(0x300, b"\xcc" * 8)
+                result, logged = self.s.file_time_to_local_file_time(0x200, 0x300)
+                self.assertEqual(result, 1)
+                self.assertEqual(logged, (0x200, 0x300))
+                self.assertEqual(self.uc.mem_read(0x300, 8), struct.pack("<Q", value))
+
+    def test_system_time_epoch_and_wall_clock_base(self):
+        self.assertEqual(self.system_time(0), (1601, 1, 1, 1, 0, 0, 0, 0))
+        self.assertEqual(self.system_time(FT_BASE), (2002, 6, 6, 1, 0, 0, 0, 0))
+
+    def test_system_time_leap_day_and_milliseconds(self):
+        self.assertEqual(self.system_time(0x1DA6B6B675298F0),
+                         (2024, 2, 4, 29, 23, 59, 59, 999))
+        self.assertEqual(self.system_time(10_000), (1601, 1, 1, 1, 0, 0, 0, 1))
+
+    def test_system_time_covers_the_whole_unsigned_filetime_domain(self):
+        values = [0, 1, 0x8000000000000000, 0xFFFFFFFFFFFFFFFF]
+        values += [(x * 0x9E3779B97F4A7C15) & 0xFFFFFFFFFFFFFFFF for x in range(1, 40)]
+        for value in values:
+            with self.subTest(value=hex(value)):
+                year, month, day_of_week, day, hour, minute, second, ms = self.system_time(value)
+                self.assertTrue(1601 <= year <= 0xFFFF)
+                self.assertTrue(1 <= month <= 12)
+                self.assertTrue(0 <= day_of_week <= 6)
+                self.assertTrue(1 <= day <= 31)
+                self.assertTrue(0 <= hour <= 23 and 0 <= minute <= 59 and 0 <= second <= 59)
+                self.assertLess(ms, 1000)
+
+    def test_peek_message_empty_queue_leaves_the_message_buffer_untouched(self):
+        self.uc.mem_write(0x300, b"\xcc" * 28)
+        result, logged = self.s.peek_message_no_message(0x300, 0x1234, 0x10, 0x20, 1)
+        self.assertEqual(result, 0)
+        self.assertEqual(logged, (0x300, 0x1234, 0x10, 0x20, 1))
+        self.assertEqual(self.uc.mem_read(0x300, 28), b"\xcc" * 28)
+
+    def test_peek_message_dispatch_pops_five_stack_arguments(self):
+        self.uc.mem_write(0x8000, struct.pack("<6I", 0x1234, 0x300, 0, 0, 0, 1))
+        self.uc.reg_write(X.UC_X86_REG_ESP, 0x8000)
+        self.s.call("user32.dll!PeekMessageA")
+        self.assertEqual(self.uc.reg_read(X.UC_X86_REG_EAX), 0)
+        self.assertEqual(self.uc.reg_read(X.UC_X86_REG_EIP), 0x1234)
+        self.assertEqual(self.uc.reg_read(X.UC_X86_REG_ESP), 0x8018)
 
 
 class AsyncKeyStateTests(unittest.TestCase):
