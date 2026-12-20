@@ -1,0 +1,7 @@
+{
+  "_evidence": "0x00484050 fills the wheel texture queues: 9 dword slots at 0x00643b20..0x00643b43 and, because the tread-table write is skipped once its outer counter reaches 0x20, 24 dword slots at 0x00643b48..0x00643ba7 (the bytes at 0x00643ba8 are the next string constant, not part of the table). 0x004841d0 drains the same tables: its two outer groups cover second-table indices 0..11 and 12..23. A slot is -1 when empty, otherwise a texture-record index passed to 0x00451220 and used as a 0x4c-byte record index without a further null check. The 0x004841d0 manager model lays out only records 0 and 1 (the 0x0048d8d0 model has more), so the intersection safe domain for this shared queue layout is -1, 0 or 1; varying the second half as well as the first covers the release loop without inventing records the narrower model does not contain.",
+  "globals": [
+    {"addr": "0x00643b20", "type": "u32", "count": 9, "stride": 4, "values": ["0xffffffff", 0, 1]},
+    {"addr": "0x00643b48", "type": "u32", "count": 24, "stride": 4, "values": ["0xffffffff", 0, 1]}
+  ]
+}

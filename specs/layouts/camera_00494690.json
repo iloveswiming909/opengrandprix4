@@ -1,0 +1,136 @@
+{
+ "_evidence": "Camera and mode state of 0x00494690. 0x00493fe0 builds the view matrix at 0x00a51f58 with the matrix rotation/translation helpers, and the caller 0x0049a1a0 runs 0x00494b00 immediately before 0x00494690; 0x00494b00 inverse-copies that matrix to 0x00a53378 through 0x0055c8fa. The accepted spec pins the three rotation-diagonal coefficients to 1 and leaves the off-diagonal rotation entries at their zero image values (reported as the unvaried bytes 0x00a5337c+16, 0x00a53390+16 and 0x00a533a4+4). All twelve coefficients in the first three rows (+0x00..+0x2c) are varied in [-1,1]: a synthetic over-approximation of the game's rotation matrices, needed because independent layout fields cannot enforce orthonormality (it also varies the affine homogeneous-column entries +0x0c/+0x1c/+0x2c away from zero). The bottom-right coefficient +0x3c remains the affine value 1 in the spec. Byte 0x00a6e21c selects the spray mode (0x80 returns at once, 0 always takes the bVar2 path, 0xc0 takes it only when dword 0x00679bdc is 0xb, 0x40 does not); 0xc0 and 0xb are duplicated so both sides of the mode guard at 0x49475c are exercised rather than left to a rare independent draw. 0x00a4df50 indexes the camera-car table at 0x00a5110c (four entries), whose entries index the car-pointer table at 0x00a51fd8; the four car pointers are valid 0x380-byte records (camcar_00494690), matching the accepted inline domain. The translation column +0x30/+0x38 keeps the accepted +-41000 ranges; +0x34 is the discrete set {-0.2, 0, 0.2, 0.4, 10, -10} with the small values duplicated (written as u32 bit patterns, the layout idiom for float value sets): the small values overlap the synthetic mesh-plane heights closely enough that the camera-above-ground correlation of real states is exercised often, while +-10 keeps the height early exits.",
+ "globals": [
+  {
+   "addr": "0x00a53378",
+   "type": "f32",
+   "lo": -1.0,
+   "hi": 1.0
+  },
+  {
+   "addr": "0x00a5337c",
+   "type": "f32",
+   "lo": -1.0,
+   "hi": 1.0,
+   "count": 3,
+   "stride": 4
+  },
+  {
+   "addr": "0x00a53388",
+   "type": "f32",
+   "lo": -1.0,
+   "hi": 1.0
+  },
+  {
+   "addr": "0x00a5338c",
+   "type": "f32",
+   "lo": -1.0,
+   "hi": 1.0
+  },
+  {
+   "addr": "0x00a53390",
+   "type": "f32",
+   "lo": -1.0,
+   "hi": 1.0,
+   "count": 2,
+   "stride": 4
+  },
+  {
+   "addr": "0x00a53398",
+   "type": "f32",
+   "lo": -1.0,
+   "hi": 1.0,
+   "count": 2,
+   "stride": 4
+  },
+  {
+   "addr": "0x00a533a0",
+   "type": "f32",
+   "lo": -1.0,
+   "hi": 1.0
+  },
+  {
+   "addr": "0x00a533a4",
+   "type": "f32",
+   "lo": -1.0,
+   "hi": 1.0
+  },
+  {
+   "addr": "0x00a533a8",
+   "type": "f32",
+   "lo": -41000.0,
+   "hi": 41000.0
+  },
+  {
+   "addr": "0x00a533ac",
+   "type": "u32",
+   "values": [
+    "0xbe4ccccd",
+    "0x0",
+    "0x0",
+    "0x3e4ccccd",
+    "0x3e4ccccd",
+    "0x3ecccccd",
+    "0x41200000",
+    "0xc1200000"
+   ]
+  },
+  {
+   "addr": "0x00a533b0",
+   "type": "f32",
+   "lo": -41000.0,
+   "hi": 41000.0
+  },
+  {
+   "addr": "0x00a6e21c",
+   "type": "u8",
+   "values": [
+    "0x80",
+    0,
+    "0xc0",
+    "0xc0",
+    "0xc0",
+    "0x40"
+   ]
+  },
+  {
+   "addr": "0x00679bdc",
+   "type": "i32",
+   "values": [
+    "0xb",
+    "0xb",
+    0
+   ]
+  },
+  {
+   "addr": "0x00a4df50",
+   "type": "i32",
+   "values": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "addr": "0x00a5110c",
+   "type": "i32",
+   "count": 4,
+   "stride": 4,
+   "values": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "addr": "0x00a51fd8",
+   "type": "ptr",
+   "size": "0x380",
+   "fill": "layout=camcar_00494690",
+   "count": 4,
+   "stride": 4
+  }
+ ]
+}

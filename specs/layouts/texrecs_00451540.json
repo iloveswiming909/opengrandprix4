@@ -1,9 +1,66 @@
 {
- "_evidence": "Texture records of the renderer's texture manager (texmgr_00451540 +0x24), 0x4c bytes each: 0x451551..0x451557 index them as [mgr+0x24] + idx*0x4c + 0x38 = the record's IDirect3DTexture8* (0x45155b..0x451563: call [vtbl+0x44] = UnlockRect with one pushed argument; 0x4496a9..0x4496b8 reads the same slot for SetTexture state), 0x449432..0x44943b reads byte +0x20 (test dl,dl: alpha/flag byte; 0x4496fd/0x449724 read +0x20/+0x21 too). Eight records: callers' texture indices 0..7 stay inside. The texture pointer is never null-checked before the call, so every record holds a modelled texture (gp4re/com.py); +0x20 mixes 0, 1 and 0xff so both outcomes of the byte test occur. Other bytes are random.",
+ "_evidence": "Texture records of the renderer's texture manager (texmgr_00451540 +0x24), 0x4c bytes each. 0x00451220/0x004512b0 read +0 as the reference count, release the object pointers +0x44/+0x40/+0x38 through vtable slot +8 when the count reaches zero, free the heap buffer +4 and then null those slots; 0x004545e0 checks +4 before calling 0x00451220, so +4 must be null in some records and nonzero in others. 0x00451540/0x004514f0 index [mgr+0x24] + idx*0x4c + 0x38 as the IDirect3DTexture8 they unlock/lock (0x451557/0x451507), and 0x449432 reads byte +0x20. Eight records: callers' texture indices 0..7 stay inside. +0 is 0..3 so empty and counted slots both occur; +4 is a nullable heap block, +0x40/+0x44 nullable COM objects, and +0x38 always a modelled texture because the lock/unlock callers do not null-check it. +0x20 mixes 0, 1 and 0xff so both outcomes of the byte test occur. Other bytes are random.",
  "size": 608,
  "fill": "bytes",
  "fields": [
-  {"off": "0x20", "type": "u8", "values": [0, 1, "0xff"], "count": 8, "stride": "0x4c"},
-  {"off": "0x38", "type": "ptr", "size": 16, "fill": "com=IDirect3DTexture8", "count": 8, "stride": "0x4c"}
+  {
+   "off": 0,
+   "type": "u32",
+   "values": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "count": 8,
+   "stride": "0x4c"
+  },
+  {
+   "off": 4,
+   "type": "ptr",
+   "size": 16,
+   "fill": "bytes",
+   "heap": true,
+   "nullable": true,
+   "count": 8,
+   "stride": "0x4c"
+  },
+  {
+   "off": "0x20",
+   "type": "u8",
+   "values": [
+    0,
+    1,
+    "0xff"
+   ],
+   "count": 8,
+   "stride": "0x4c"
+  },
+  {
+   "off": "0x38",
+   "type": "ptr",
+   "size": 16,
+   "fill": "com=IDirect3DTexture8",
+   "count": 8,
+   "stride": "0x4c"
+  },
+  {
+   "off": "0x40",
+   "type": "ptr",
+   "size": 16,
+   "fill": "com=IDirect3DTexture8",
+   "nullable": true,
+   "count": 8,
+   "stride": "0x4c"
+  },
+  {
+   "off": "0x44",
+   "type": "ptr",
+   "size": 16,
+   "fill": "com=IDirect3DTexture8",
+   "nullable": true,
+   "count": 8,
+   "stride": "0x4c"
+  }
  ]
 }
