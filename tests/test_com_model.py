@@ -88,6 +88,33 @@ class ComModelTests(unittest.TestCase):
             parse("cdecl(ptr[16]:com=IDirectPlay8Peer) -> void")
 
 
+def get_info(devinfo_id: int, size: int) -> bytes:
+    # this = [esp+4] (the device), struct = [esp+8]: GetInfo(id, struct, size) through vtable +0x104
+    return (bytes.fromhex("8b442404 8b08 68") + struct.pack("<I", size)
+            + bytes.fromhex("ff74240c 68") + struct.pack("<I", devinfo_id)
+            + bytes.fromhex("50 ff91") + struct.pack("<I", 0x104) + bytes.fromhex("c3"))
+
+
+class GetInfoTests(unittest.TestCase):
+    SPEC = "cdecl(ptr[16]:com=IDirect3DDevice8, ptr[64]:bytes) -> void"
+
+    def test_modelled_call_is_not_external(self):
+        res = run(get_info(5, 0x40), get_info(5, 0x40), self.SPEC)
+        self.assertNotEqual(res["status"], "fail", res)
+        external = [r for r in (res.get("invalid_reasons") or {}) if "GetInfo" in r]
+        self.assertEqual(external, [], res)
+
+    def test_different_id_fails(self):
+        res = run(get_info(5, 0x40), get_info(6, 0x40), self.SPEC)
+        self.assertEqual(res["status"], "fail", res)
+        self.assertIn("GetInfo", res["mismatch"])
+
+    def test_different_size_fails(self):
+        res = run(get_info(5, 0x40), get_info(5, 0x20), self.SPEC)
+        self.assertEqual(res["status"], "fail", res)
+        self.assertIn("GetInfo", res["mismatch"])
+
+
 class NarrowReturnTests(unittest.TestCase):
     CALLER = TARGET + 0x100
 

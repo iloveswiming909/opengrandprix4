@@ -12,7 +12,7 @@ modelled APIs have no effect outside memory the oracle already compares:
             GlobalAlloc (fixed memory), GlobalFree, GlobalHandle, GlobalMemoryStatus,
             GetLocalTime, GetSystemTime, GetVersion/GetVersionExA (fixed Windows XP SP3),
             CreateFileA, ReadFile, WriteFile, SetFilePointer, GetFileSize, CloseHandle,
-            FindFirstFileA, FindNextFileA, FindClose, DeleteFileA, GetFileAttributesA,
+            FindFirstFileA, FindNextFileA, FindClose, DeleteFileA, MoveFileA, GetFileAttributesA,
             CreateDirectoryA, SetCurrentDirectoryA, GetCurrentDirectoryA, GetLogicalDrives,
             GetDriveTypeA
   user32    GetKeyNameTextA, LoadCursorA, SetCursor, ShowCursor, MapVirtualKeyA, MessageBoxA, MessageBoxExA, PostMessageA (queued, no effect here)
@@ -498,6 +498,11 @@ class ImportStubs:
     def file_attributes(self, path):
         return self.rng.choice([INVALID_HANDLE, 0x10, 0x20, 0x20, 0x80, 0x01]), (self._cstring(path),)
 
+    def move_file(self, src, dst):
+        # the fake file system does not track names (create_file gives every open its own seeded
+        # data), so a rename has no later effect to model; both paths are logged for the comparison
+        return (0 if self.rng.randrange(7) == 0 else 1), (self._cstring(src), self._cstring(dst))
+
     def current_directory(self, n, buf):
         s = b"C:\\Games\\GP4"
         if n > len(s):
@@ -945,6 +950,7 @@ STUBS = {
     "kernel32.dll!FindNextFileA": (2, ImportStubs.find_next_file),
     "kernel32.dll!FindClose": (1, ImportStubs.find_close),
     "kernel32.dll!DeleteFileA": (1, ImportStubs.path_op),
+    "kernel32.dll!MoveFileA": (2, ImportStubs.move_file),
     "kernel32.dll!SetCurrentDirectoryA": (1, ImportStubs.path_op),
     "kernel32.dll!CreateDirectoryA": (2, ImportStubs.create_directory),
     "kernel32.dll!GetFileAttributesA": (1, ImportStubs.file_attributes),
