@@ -14,7 +14,7 @@ from unittest.mock import patch
 
 import gp4re.emu as emu_mod
 from gp4re.emu import CaseGen
-from gp4re.spec import parse
+from gp4re.spec import Arg, parse
 from gp4re.stubs import HEAP_BASE, HEAP_SIZE
 
 LAYOUT = {
@@ -32,6 +32,25 @@ SCAN_LAYOUT = {
     "fields": [
         {"off": "0x8", "type": "vec", "record": "0xc", "capacity_off": "0x0",
          "index_off": "0xc", "free_off": 4, "fill": "bytes"},
+    ],
+}
+
+EXACT_LAYOUT = {
+    "size": 0x220,
+    "fill": "bytes",
+    "fields": [
+        {"off": "0x204", "type": "vec", "record": 4, "capacity_off": "0x200",
+         "count_off": "0x200", "fill": "bytes"},
+    ],
+}
+
+PARALLEL_LAYOUT = {
+    "size": 0x20,
+    "fill": "bytes",
+    "fields": [
+        {"off": "0xc", "type": "vec", "record": "0x1c", "capacity_off": "0x10",
+         "count_off": "0x8", "slots_per_capacity": 8, "fill": "bytes",
+         "parallel": [{"off": "0x14", "record": 4}]},
     ],
 }
 
@@ -115,6 +134,78 @@ class VecCorrelationTests(unittest.TestCase):
                                  "records past count must scan as free")
         self.assertTrue(scanned_full and scanned_partial)
 
+    def test_count_capacity_alias_is_the_exact_count_realloc_vector(self):
+        """0x00454550/0x004544c0: one dword is both count and capacity; the heap block
+        has exactly count*4 bytes before the append reallocates it."""
+        rows = generate(EXACT_LAYOUT, "thiscall(ptr[0x220]:layout=v, i32) -> void", seeds=range(100))
+        nulls = nonnull = 0
+        for obj, block, heap, ptr in rows:
+            count_capacity = struct.unpack_from("<I", obj, 0x200)[0]
+            if ptr == 0:
+                nulls += 1
+                self.assertEqual(count_capacity, 0)
+            else:
+                nonnull += 1
+                self.assertEqual(heap.get(ptr), max(count_capacity * 4, 4),
+                                 "no spare capacity in the owned block")
+                self.assertIsNotNone(block)
+        self.assertTrue(nulls and nonnull, "both HeapAlloc-on-null and HeapReAlloc branches occur")
+
+    def test_grouped_parallel_arrays_share_the_capacity_state(self):
+        """0x0045e130: count is in entries while capacity counts groups of eight; +0xc
+        and +0x14 are separate heap arrays sized from that same grouped capacity."""
+        rows = generate(PARALLEL_LAYOUT, "thiscall(ptr[0x20]:layout=v) -> void", seeds=range(100))
+        full_nonzero = partial = 0
+        for obj, block, heap, ptr in rows:
+            cap = struct.unpack_from("<I", obj, 0x10)[0]
+            cnt = struct.unpack_from("<I", obj, 0x8)[0]
+            other = struct.unpack_from("<I", obj, 0x14)[0]
+            slots = cap * 8
+            self.assertLessEqual(cnt, slots)
+            self.assertEqual(bool(ptr), bool(other), "parallel arrays are present or absent together")
+            if ptr:
+                self.assertNotEqual(ptr, other)
+                self.assertEqual(heap.get(ptr), max(slots * 0x1c, 4))
+                self.assertEqual(heap.get(other), max(slots * 4, 4))
+                self.assertIsNotNone(block)
+            full_nonzero += bool(slots) and cnt == slots
+            partial += cnt < slots
+        self.assertTrue(full_nonzero and partial, "both the grouped grow and append-in-place cases occur")
+
+    def test_nested_heap_inline_buffer_can_model_a_heap_owned_list(self):
+        """0x004acc30's list form needs no new schema: nested nptr fills with @heap
+        allocate every node in the modelled process heap and terminate validly."""
+        spec = parse(
+            "cdecl() -> void; gfields={"
+            "0x00a64f50:nptr[0x234]:{0x208:u32[0..4],"
+            "0x230:nptr[0x234]:{0x208:u32[0..4],0x230:u32{=0}}@heap}@heap,"
+            "0x00a65178*5/0x230:u8[0..1]}"
+        )
+        node_type = spec.gfields[0][3]
+        roots_null = one_node = two_nodes = 0
+        for seed in range(100):
+            g = CaseGen(spec, seed)
+            kind, root = g.value(Arg(node_type))
+            self.assertEqual(kind, "int")
+            buffers = dict(g.buffers)
+            if root == 0:
+                roots_null += 1
+                continue
+            self.assertEqual(g.heap_blocks.get(root), 0x234)
+            first = buffers[root]
+            self.assertLess(struct.unpack_from("<I", first, 0x208)[0], 5)
+            second = struct.unpack_from("<I", first, 0x230)[0]
+            if second == 0:
+                one_node += 1
+                continue
+            two_nodes += 1
+            self.assertEqual(g.heap_blocks.get(second), 0x234)
+            second_bytes = buffers[second]
+            self.assertLess(struct.unpack_from("<I", second_bytes, 0x208)[0], 5)
+            self.assertEqual(struct.unpack_from("<I", second_bytes, 0x230)[0], 0)
+        self.assertTrue(roots_null and one_node and two_nodes,
+                        "the empty list and both terminating chain lengths occur")
+
     def test_validation_errors(self):
         bad = [
             {"off": 0, "type": "vec", "capacity_off": 4},                              # no record
@@ -123,6 +214,16 @@ class VecCorrelationTests(unittest.TestCase):
             {"off": 0, "type": "vec", "record": 8, "capacity_off": 4, "free_off": 8},  # free_off out
             {"off": "0x5e", "type": "vec", "record": 8, "capacity_off": 4},            # off outside
             {"off": 0, "type": "vec", "record": 8, "capacity_off": "0x5e"},            # cap outside
+            {"off": 0, "type": "vec", "record": 8, "capacity_off": 4,
+             "slots_per_capacity": 0},                                                 # bad scale
+            {"off": 0, "type": "vec", "record": 8, "capacity_off": 4, "count_off": 4,
+             "slots_per_capacity": 8},                                                 # aliased scaled count
+            {"off": 0, "type": "vec", "record": 8, "capacity_off": 4,
+             "parallel": [{"off": 8}]},                                                # parallel needs record
+            {"off": 0, "type": "vec", "record": 8, "capacity_off": 4,
+             "parallel": [{"off": "0x5e", "record": 4}]},                              # parallel outside
+            {"off": 0, "type": "vec", "record": 8, "capacity_off": 4,
+             "parallel": "not-a-list"},                                                # parallel shape
         ]
         for field in bad:
             with self.assertRaises(ValueError, msg=json.dumps(field)):
