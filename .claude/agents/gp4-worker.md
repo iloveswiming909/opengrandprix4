@@ -108,6 +108,8 @@ One `// FUNCTION:` line and one `GP4_IMPL` (your address); small `static` helper
   needs evidence (a string, known callers/callees, what it computes): record it first with
   `work name <ADDR> <Name> --evidence "<why>"`. The readability lint checks names and that a
   shared type (`types` module) is used for the offsets it names: no `Unknown_<addr>`/`GP4_FIELD` there.
+- A community note (gp4-decomp, in the packet) describes the routine; use it to understand and to name,
+  never instead of the gates. A comment you base on it ends with (after gp4-decomp's note, deoka31).
 - Write only `build/scratch/<ADDR>/cand.cpp`, with the Write/Edit tools (the guard refuses shell writes
   outside `build/scratch/` and any `vN.cpp`). No git, scripts or toy compiles outside
   `work try`. Never run analyze, exclude, include, requeue, sweep, names, goal, export, fpucw,

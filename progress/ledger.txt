@@ -4318,7 +4318,6 @@
 0x0051e405 accepted src/gp4/c/0051/0051e405.cpp
 0x0051e467 accepted src/gp4/c/0051/0051e467.cpp
 0x0051e4c5 accepted src/gp4/c/0051/0051e4c5.cpp
-0x0051e4fb excluded
 0x0051e502 accepted src/gp4/c/0051/0051e502.cpp
 0x0051e5b2 accepted src/gp4/c/0051/0051e5b2.cpp
 0x0051e841 accepted src/gp4/c/0051/0051e841.cpp
@@ -6377,9 +6376,7 @@
 0x0054d32e accepted src/gp4/c/0054/0054d32e.cpp
 0x0054d334 accepted src/gp4/asm/0054/0054d334.cpp
 0x0054d341 accepted src/gp4/asm/0054/0054d341.cpp
-0x0054d35d excluded
 0x0054d35f excluded
-0x0054d37f excluded
 0x0054d381 excluded
 0x0054d3a1 accepted src/gp4/c/0054/0054d3a1.cpp
 0x0054d3b6 accepted src/gp4/asm/0054/0054d3b6.cpp

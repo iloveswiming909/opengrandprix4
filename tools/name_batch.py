@@ -62,6 +62,23 @@ def collect(a):
     print(f"{len(rows)} proposals -> {a.out}")
 
 
+REPLACE = "replaces our provisional "    # tools/import_gp4decomp.py step 2 rule
+
+
+def replace_provisional(con, dbm, addr, old, new, kind, evidence):
+    """Swap one provisional name for another (still provisional); never touches a confirmed name."""
+    import time
+    with dbm.tx(con):
+        cur = con.execute("SELECT name, conf, evidence FROM names WHERE addr=?", (addr,)).fetchone()
+        if cur is None or cur[0] != old or cur[1] != "provisional":
+            return f"skipped: current is {tuple(cur[:2]) if cur else None}, the row expected {old} (provisional)"
+        ev = f"{evidence}; replaced provisional {old} (its evidence: {cur[2]})"
+        con.execute("UPDATE names SET name=?, kind=?, source='lead', evidence=?, ts=? WHERE addr=?",
+                    (new, kind, ev, time.time(), addr))
+        con.execute("UPDATE names_proposed SET resolved=1 WHERE addr=? AND name=?", (addr, new))
+        return f"replaced {old}"
+
+
 def apply(a):
     from gp4re import db as dbm, work
     con = dbm.connect()
@@ -72,6 +89,18 @@ def apply(a):
                 continue
             kind = (r.get("kind") or "func").strip() or "func"     # imported batches carry func | global
             who = "worker " if r.get("agent", "") not in ("gp4-decomp",) else ""
+            note = r.get("note") or ""
+            if note.startswith(REPLACE):
+                if not a.replace_provisional:
+                    print(f"{r['addr']} {r['name']}: held ({note}; pass --replace-provisional)")
+                    continue
+                old = note[len(REPLACE):].split(":")[0].strip()
+                res = replace_provisional(con, dbm, int(r["addr"], 16), old, r["name"], kind,
+                                          f"{who}{r['agent']}: {r['evidence']} (provisional, batch "
+                                          f"{Path(a.tsv).name}, {note})")
+                print(f"{r['addr']} {r['name']}: {res}")
+                n += 1
+                continue
             res = work.name(con, int(r["addr"], 16), r["name"], None, "lead",
                             f"{who}{r['agent']}: {r['evidence']} (provisional, batch {Path(a.tsv).name})",
                             kind, False)
@@ -90,6 +119,8 @@ def main():
     c.set_defaults(fn=collect)
     p = sp.add_parser("apply")
     p.add_argument("tsv")
+    p.add_argument("--replace-provisional", action="store_true",
+                   help="apply rows whose note says 'replaces our provisional X' (never a confirmed name)")
     p.set_defaults(fn=apply)
     a = ap.parse_args()
     a.fn(a)
