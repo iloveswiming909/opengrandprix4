@@ -15,6 +15,9 @@ Your protocol is the body of `.claude/agents/gp4-worker.md` (everything below it
 that file once, first, and follow it exactly. It is the same protocol the Claude workers follow, kept
 in one place so the two pools cannot drift. Differences on this session, nothing else:
 
+- Nothing counts your turns here, so count them yourself: after 40 tool calls on one function
+  without `ACCEPTED`, defer it with what you learned
+  (`work defer <ADDR> "<blocker>" --needs "<what>"`).
 - Tool names: its "Write" is your `write`, its "Bash" is your `exec`.
 - Every gp4re call runs from the main checkout's root as
   `GP4RE_AGENT=<ID> .venv/Scripts/python.exe -m gp4re work ...` (bash syntax).
