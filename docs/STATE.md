@@ -1,27 +1,22 @@
-# STATE (generated 2026-12-19 23:36 by `tools/state.py`; edit `docs/STATE.in.md`)
+# STATE (generated 2026-12-20 01:10 by `tools/state.py`; edit `docs/STATE.in.md`)
 
-- Ledger: accepted 6,474, accepted-runtime 327, deferred 193, todo 1,539, excluded 4,327; 42.035% of game code bytes.
-- Active goal `race`: todo 565, deferred 132, accepted 3,762.
-- Todo by size: <=48 161, 49-128 273, 129-256 366, 257-512 322, >512 417 (size in bytes: count).
-- Names 262 (121 confirmed); 0 proposals open.
+- Ledger: accepted 6,480, accepted-runtime 327, deferred 191, todo 1,530, excluded 4,327; 42.556% of game code bytes.
+- Active goal `race`: todo 556, deferred 130, accepted 3,768.
+- Todo by size: <=48 161, 49-128 273, 129-256 367, 257-512 322, >512 407 (size in bytes: count).
+- Names 276 (121 confirmed); 0 proposals open.
 - Last regress verdicts: pass 6151, pass-pending-runtime 256, fail 179.
 
-## Now (2026-12-19, branch desktop/production-7)
+## Now (2026-12-20, branch desktop/production-8)
 
-Session note `docs/SESSION-2026-12-19-desktop-p7.md`: checkpoint 9 (merge #90-#100, regress triage: 0 real
-breaks, dead-code and fault waivers, laptop sessions 29-31 adopted, lane B names), phase 6 batch, then wave k
-closed early after 2 batches (99 accepts, 12 deferred) when the worker bands moved to Devin's SWE pool. Devin
-works the p6 note's items 1-16 and p7's 17-25.
+Session note `docs/SESSION-2026-12-20-desktop-p8.md`. The lane B driver is running (dv081-dv119+); it pauses for
+the 03:00 nightly, which is a broad regress after #112-#114 and #117. Fixed tonight: the whole-set link (0x005a7f80
+`unk_010` -> `object_010`), which had blocked every accept since ckpt 9c. 0x004ff550 was accepted under #117.
+Items 1-4 and 16 are closed and 12 is reopened (A2). No `gp4re/`, `config/` or runtime merges before the 21 Dec checkpoint.
 
-**Next (owner, 2026-12-19, `docs/PLAN-2026-12-19-devin-first.md`):** no wave k. Lane B moves to
-`tools/laneb_driver.py` (headless Devin SWE, every size; the owner starts it after this merge). The lead's
-Claude budget goes to the daily checkpoint, the driver's report and Opus retries. Split the open p6/p7 "Next
-checkpoint" items by lane:
-- A1 (gate, harness, oracle): 9, 10, 14, 20.
-- A2 (models, stubs, tools): 8, 11, 13, 17, 18, 23, and 22's ReadFile model.
-- C (specs, layouts): 5, 6, 7, 15, 19, 21, and 22's specs for the D2 functions.
-
-Items 1-4, 12 and 16 look closed by #97-#102 and the 6 h lease; the lead confirms.
+**Next checkpoint list (one list for the Devin lanes, every item marked in the p8 note):**
+- A1 (gate, harness, oracle): 9, 10, 14, 20, 26.
+- A2 (models, stubs, tools): 8, 11, 12, 13, 18, 22a, 23, 24 (MoveFileA), 25 (GetInfo, heap block), 27, 30.
+- C (specs, layouts, strengthen): 5, 6, 7, 15, 19, 21, 22b, 24 (layouts, strengthen), 25 (list, strengthen), 28, 29.
 
 ## Open decisions (owner)
 

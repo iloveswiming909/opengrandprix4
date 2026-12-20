@@ -54,7 +54,7 @@ applied as provisional. That includes `CSkyDome_Render` (0x0046ece0, debug strin
 | Addr | Free-ladder blocker | Lead decision |
 |---|---|---|
 | 0x004edc30, 0x0046ece0 | whole-set link (section 1) | accepted by the lead, no model |
-| 0x00446240 | nested callee scratch writes land at different caller-stack addresses | no-model re-verify of the SWE Max candidate under #117 first (section 5); Opus only if a non-harness mismatch is left |
+| 0x00446240 | nested callee scratch writes land at different caller-stack addresses | under #117 only an arg-slot write by the candidate is left (section 5): one Opus retry, `p8o01` |
 | 0x00493aa0 | unmodelled `GetAsyncKeyState` mid-body: 12 blocks can never be covered | not Opus: A2 item 27 (model) or accepted-runtime |
 | 0x0050b27e | 256x256 sweep: infeasible on the emu wall clock | not Opus: A1 item 26 |
 | 0x004dbb70 | `.ssc` scene-script FILE* cannot be expressed by inline specs | not Opus: C item 28 |
@@ -66,7 +66,16 @@ nightly (section 5).
 
 ## 5. Lead re-verifies (no model)
 
-(filled in below as they run)
+Run on `desktop/production-8`, so under #117's emu.
+
+- 0x004ff550: `verify --file v10.cpp` gives PASS 200/200, 5/5 blocks. The missing direction `0x4ff56e:taken`
+  (count == 0) is dead, because count = (x>>4)+1 is never 0. The 20 unvaried bytes (0x00835846+16, 0x00b2dd0c+4)
+  are read only by the callees 0x005b4650 and 0x004ff640, not by this function's logic. ACCEPTED by the lead
+  (`work try --rerun --cap 11 --accept`; attempt 11). Item 24/25 A1 frame depth: confirmed done for this one.
+- 0x004ff590: no try had been made (deferred on the same frame-depth blocker). Requeued for lane B.
+- 0x00446240: `verify --file v9.cpp` still fails, but only on caller-owned stack at entry esp+4 (the arg0 slot):
+  the original keeps 0x20000000, the candidate writes a float. That is a candidate bug (MSVC spills a local into
+  the argument region), not the harness. Requeued; Opus retry `p8o01` (`gp4-worker-big`) launched from v9.cpp.
 
 ## Next checkpoint (one list for Devin lanes A1, A2, C)
 
@@ -112,8 +121,8 @@ Closed: 1, 2, 3, 4, 16 (section 2) and 17 (#114).
     0x833b4a; 0x0055379f bound for fx owner state / 0x00866478 / 0x00866e14; strengthen 0x004841d0, 0x00506c40,
     0x0045a580, 0x004fd4a0, 0x004cb6c0, 0x004c2c70, 0x0046b4a0, 0x005d2050, 0x00450ec0, 0x005b8d30, 0x0049dab0.
   - **A2** `MoveFileA` model (0x0054c39b).
-  - **A1** frame depth for a callee that stores a stack address (0x004ff550, 0x004ff590): done by #117 per lane
-    A1, pending the lead's re-verify after the nightly.
+  - **A1** frame depth for a callee that stores a stack address (0x004ff550, 0x004ff590): done by #117.
+    0x004ff550 was accepted by the lead (section 5); 0x004ff590 is requeued for lane B.
 - **25** (wave k batch 2):
   - **A2** `IDirect3DDevice8::GetInfo` model (ids 5, 6) for 0x0044d190; heap-model block for 0x0044ef50
     (+0xba0/+0xba8) and 0x00450b20 (+0x28/+0x40/+0x34) (with item 8).
@@ -122,9 +131,10 @@ Closed: 1, 2, 3, 4, 16 (section 2) and 17 (#114).
     0x00487750/0x004877e0/0x0048b1f0 (25-record list), 0x004a1e40.
   - **A1** prologue in try output / oracle rule for stack-derived pointers a callee stores (0x004ff550,
     0x004ff590 via 0x004ff640): done by #117, as in item 24.
+    Item 26's 0x00446240 half: #117 settled the nested-callee part, and what is left is the candidate's own bug.
 - **26 (A1, new)** Sweep-heavy functions: a reduced-case or case-budget mode for fixed-size table sweeps
-  (0x0050b27e: 256x256, two packed-normal callee calls per texel; dv084/dv105). Outgoing stack-slot writes of
-  nested callees (0x00446240, dv086/dv088): an address/value diff in the try output if #117 does not settle it.
+  (0x0050b27e: 256x256, two packed-normal callee calls per texel; dv084/dv105). (0x00446240's nested-callee
+  stack writes are settled by #117; see section 5.)
 - **27 (A2, new)** `GetAsyncKeyState` model (0x00493aa0: 12 blocks behind the call; dv095/dv097), or the owner
   rules it accepted-runtime with in-game verification.
 - **28 (C, new)** `crt_filex_004dbb70`: a FILE with valid lock storage (stream+0x20 critical section), consistent
