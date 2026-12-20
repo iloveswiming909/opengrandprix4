@@ -35,7 +35,7 @@ sys.path.insert(0, str(REPO))
 
 from gp4re import db as dbm  # noqa: E402
 
-FILES = ["proposed-gp4pp.tsv", "proposed-strings.tsv", "proposed-r5.tsv", "proposed-classes.tsv"]
+FILES = ["proposed-gp4pp.tsv", "proposed-strings.tsv", "proposed-r5.tsv", "proposed-classes.tsv", "proposed-wave.tsv"]
 KIND = {"function": "func", "global": "global", "class": "class"}
 CONF = {"high": "confirmed", "medium": "provisional", "low": "provisional"}
 IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
@@ -74,6 +74,8 @@ def plan(con, rows: list[dict]) -> tuple[list[dict], list[dict]]:
         why = None
         if conf not in CONF and conf != "agrees":
             why = f"confidence '{conf}' is not a proposal"
+        elif r["kind"] not in KIND:
+            why = f"kind '{r['kind']}' is not a ledger name kind (type names live in the headers)"
         elif not IDENT.fullmatch(ident or ""):
             why = f"ident {ident!r} is not a C identifier"
         elif len(idents[a]) > 1:

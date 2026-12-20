@@ -225,3 +225,127 @@ Closed: 1, 2, 3, 4, 16 (section 2) and 17 (#114).
   `build/scratch/00446240/v10.cpp`, or a lint/try hint that flags `return Helper(...)` tail calls in arg-slot cases.
 
 Idioms from the driver report (about 40) go into `prompts/modules/` at the 21 Dec checkpoint, not tonight.
+
+## 7. Day session (11:00-): push, PR, main merge, item 32 requeues
+
+- production-8 pushed (664a205), PR #143. `state/INGAME` set at 11:10; `origin/main` (#122-#141) merged (7a089a0).
+  One conflict, `specs/coverage_waivers.tsv`: both sides kept (p8's dead waivers, lane C's 11 0x004c9060 rows).
+  INGAME removed after the merge.
+- **Driver: not restarted.** The owner had restarted it at 11:02 (dv136 fence check, dv137-dv143 launched). #130's
+  only change to `tools/laneb_driver.py` is the stdout reconfigure in `--report` (4 lines), which the loop never
+  runs; worker tries spawn fresh `gp4re` processes, so they already use the merged `emu.py`. A STOP-and-restart
+  would have held launches for up to 150 min for no change in behaviour. Process listing is still refused here.
+- **Item 32 requeues (#135 merged):** **15 deferrals requeued** at priority 1 with the item 32 note: 0x0040563c,
+  0x0044054e, 0x004405a4, 0x00463160, 0x004931c0, 0x004c93a0, 0x0050b27e, 0x0050b5f7, 0x0050b633, 0x0051b814,
+  0x0054c2a3, 0x0055379f, 0x005c2560, 0x005d42f0, 0x005d4b10. 0x0050b27e's note asks for `seed=9` and points at
+  #140's `heavy.json` entry (lanea-12). Not timeout-caused any more, requeued anyway as listed: 0x00463160 (D3DCAPS8,
+  dv131), 0x004c93a0 (stack-arg relation), 0x0040563c (instruction cap).
+  Accepted-runtime rows whose last regress verdict is a timeout: **not requeued**. Last night's nightly ran before
+  #135 (03:00, #135 merged 04:12) and has 198 timeout fails, about 30 of them accepted-runtime
+  ("original also times out on probe cases"). Tonight's full regress re-reads them under real timeouts; requeue
+  only what still fails there. 0x005b5a60 and 0x005ac700 went through the re-accept batch (section 8); the seven
+  phase 6 rows were re-run from `build/phase6/candidates/` (section 8).
+- **Nightly 20 Dec (pre-#135):** pass 6,218, pass-pending-runtime 229, fail 363: 198 timeout (the unit artefact),
+  56 D2 coverage, 105 gate fails known from 19 Dec (C6 set), 2 D2 rows now failing emu (ReadFile model rows,
+  section 8) and **2 new breaks**: 0x0044d440 (edx a caller reads: original 0, reconstruction 0xc0de0300) and
+  0x00531c8f (pf/af, case 3). Both requeued at priority 1 with the mismatch in the note.
+
+## 8. No-model re-accept batch (lead, `work try --accept`, 4 at once)
+
+Sources: `build/scratch/<addr>/cand.cpp` prepared by `build/lead-20261220/prep.py` (the accepted source, the note's
+exact spec edit, the ledger-name rename); phase 6 rows from `build/phase6/candidates/`. Runner and results:
+`build/lead-20261220/` (`batch.py`, `results.jsonl`). **25 of 32 ACCEPTED.**
+
+| Addr | Source of the change | Result |
+|---|---|---|
+| 0x005b5a60 | lanea-6 (critical-section skip off, 0x00b3d32c split) | ACCEPTED (accepted-runtime -> accepted; item 13) |
+| 0x0046b280, 0x0046b310 | lanea-6 (skip off) | ACCEPTED both (-> accepted) |
+| 0x00493aa0 | lanea-7 (GetAsyncKeyState skip off, v2.cpp) | ACCEPTED (deferred -> accepted); `0x493cec:taken` open, no waiver |
+| 0x005ac700 | lanea-8 (`u32[0..40]`, rename `VoiceSlotTable_Constructor`) | ACCEPTED |
+| 0x0044d190 | lanea-4 (GetInfo model; cand.cpp's COM spec) | ACCEPTED (deferred -> accepted) |
+| 0x00532b6a, 0x00532b91, 0x005364c5 | lanea-3 (ReadFile D2 rows, as is) | NO MATCH, stay accepted-runtime: original cases end external at ReadFile with an unmapped result pointer (a scalar spec where ReadFile's output pointer goes). Not a gate mismatch, so no requeue (item 39) |
+| 0x00532bb8 | lanea-3 | NO MATCH, insufficient coverage; stays accepted-runtime (item 39) |
+| 0x0046e290, 0x00514ab5 | lanec-2 | ACCEPTED both |
+| 0x0047bd90 | lanec-3 | ACCEPTED |
+| 0x004c9060 | lanec-4 | ACCEPTED (heap-floor spelling, ruling 8b) |
+| 0x00535d14 | lanec-5 (seed 3065489052, rename `FileRecord_Load`) | ACCEPTED (accepted-runtime -> accepted) |
+| 0x00524568 | lanec (#121): `wall=1200`, rename `Keys_PollViewMode` | ACCEPTED |
+| 0x004d9350 | p8 section 6 leftover (lane C spec) | ACCEPTED |
+| 0x004d47b0, 0x004d4790, 0x005ac540, 0x005ac570, 0x005ac5b0, 0x005ac620, 0x005ac650, 0x005ac690 | lanec-8 (`crtw_009edc80`) | ACCEPTED all eight (accepted-runtime -> accepted) |
+| 0x00416981, 0x00419070, 0x0049eeb0 | phase 6 rows (item 23) | ACCEPTED |
+| 0x0041ae6c, 0x00444517 | phase 6 rows | MemoryError in the capture replay's heap materialisation (host memory with the driver's 7 workers running); rerun one at a time |
+| 0x0041b0ed, 0x00443393 | phase 6 rows | TIMEOUT at the batch's 3600 s cap under load. 0x0041b0ed is the known reconstruction-side timeout (lanea-7); both stay accepted with their pre-phase-6 sources |
+
+Not run: 0x0046b360 (lanec-6: needs FileTimeToLocalFileTime, item 37); 0x00536096 (no longer probes clean,
+owner decision in STATE).
+
+**Names.** `tools/import_names.py` now reads `docs/names/proposed-wave.tsv` (laptop sessions 34/38/39/41) and
+skips row kinds the ledger has no kind for (WheelState is a type name). Imported: 14 new confirmed, 382 new
+provisional (306 wave rows, 91 class rows added since the 10 Dec import, less WheelState), 43 skipped
+(ambiguous/existing rows; 9 wave rows where the ledger already has another name, e.g. 0x0048d8d0
+`CarRenderer_ReleaseAll`). Names 276 -> 672. Report: `build/names/import-2026-12-20.tsv`. Accepted sources keep
+FUN_ until their next accept (phase 6 rename list).
+
+**Modules.** Folded into `prompts/modules/`: the model entries for MoveFileA, GetAsyncKeyState and the ReadFile
+failure mode (win32), GetInfo (com; removed from "ends external"), lanea-8's capacity-truncation note (specs), the
+timeout-units note (specs), and about 45 of the driver report's idioms (regs, x87, specs, cpp, com, win32, r5:
+renderer facts). Left out: one-function notes (0x00446240 plane extraction, 0x004af720 grid, 0x0048cbf0 tail) and
+dv121's "maxinsn ignored" (the timeout-units artefact).
+
+## 8b. Rulings for the weekly review (p8b)
+
+- **Constant ranges, exact width (lanec-2, lanec-3).** 0x0088febc..0x0088fec4, 0x00817270..0x00817388,
+  0x00893eb0..0x00893ed8, 0x00894054..0x00894084, 0x00894088..0x008940aa, 0x009e8668..0x009e874c are kept as
+  merged, none broadened. Lead check: a Capstone displacement scan of every ledger function start finds 0 write
+  operands in all six (and in 0x00b4772c); 0x009e8668 is referenced only as the `rep movsd` source at 0x578fbb /
+  0x578ff6 with ecx = 0x39 dwords, so the range ends exactly at 0x9e874c. 0x00894088's first descriptor has no
+  direct references (read through the constant pointer 0x893eb0[0]), as lane C says. The active table 0x9e8580 and
+  0x9e8754 stay runtime state (item 34). **New:** 0x00b4772c..0x00b47730 (CRT FP error-control dword, 13 reads,
+  no writes) added to `specs/constants.json` at exact width (lanec-2 item 3).
+- **lanec-4's 11 waiver rows for 0x004c9060, one by one** (checked against the disassembly):
+  1-2 `0x4c90d7:fallthrough`, block 0x4c90d9 (fault): reached only when size+grow is negative as int, i.e.
+  n >= 2^30 elements; the fill loop then writes n records, and it faults whether HeapAlloc returns a block or 0
+  (a null destination is advanced by 12 before the second store). Accepted.
+  3 `0x4c9104:taken` (fault): a null allocation with pos != first advances edx to 12 after the first record; the
+  next copy or the fill (n >= 1 on the growth path) stores through [12]. Accepted.
+  4 `0x4c912c:taken` (dead): growth needs (end-last)/12 < n unsigned at 0x4c9089, so n > 0. Accepted.
+  5 `0x4c917c:taken` (fault): edi = edx + n*12 is 0 only when (k+n)*12 wraps, i.e. k+n >= 2^30, and the earlier
+  copies fault first. Accepted.
+  6 `0x4c924d:taken` (dead): pos + n*12 <= end on a valid vector, no wrap. Accepted (valid-vector invariant).
+  7 `0x4c9294:taken` (dead): this path has (last-pos)/12 < n, and last is re-read unchanged, so n - tail > 0.
+  Accepted.
+  8 `0x4c9298:taken`, 10 `0x4c930e:taken` (dead): accepted, but the proof is "free capacity >= n >= 1 means an
+  allocated buffer, so last + k*12 is never 0", not "the vector is non-empty": appending at last with tail 0 is
+  allowed.
+  9 `0x4c930a:taken`, 11 `0x4c936a:taken` (dead): n > 0 on the n <= tail path, and n*12 < 2^32. Accepted.
+  `0x4c9134:taken` stays unwaived, as lane C asks (reachable with an empty vector and a failed allocation).
+- **0x004c9060's heap-floor spelling** (`rec[0x30000d30,...]`, `u32{=0x30000d48,...}`): accepted for the
+  re-accept (ACCEPTED, section 8) because the floor is the oracle's deterministic post-init heap base, but it is
+  oracle-dependent. Replacement: A1 item 36 (vector-state schema: "last/end/pos are offsets of the pointer
+  written in first"); then the spec is rewritten and the waivers re-checked.
+- **lanea-12's heavy.json scan claims for 0x0050b27e: confirmed.** `gp4re asm`: pushal at entry, popal at exit, no
+  [esp]/[ebp] operand (ebp is written before each use: `mov ebp,0x78`, `mov ebp,eax`), no lahf/pushf/adc/sbb, every
+  branch follows an in-body compare; the ledger's analysis gives regs_in '' and flags_in 0 for it and its callees
+  0x50a87c, 0x50a952, 0x50b68d. 0x50a87c's `rcl dx,1` takes CF from the `shl ax,1` just before it (in body). So
+  `ni_cases: 0` stands.
+- **Items closed per lanea-10/11:** 9 (#137 removed the 0x0046b080 strided exemption; #117's canonicalisation
+  covers it, 60/60 PASS), 10 (`caller_stack_difference`, #102), 14 (scalar forwarding for register-call
+  trampolines, #109), 20 (wide regs argument frames, #112). Also closed: 13 (0x005b5a60 accepted at T1, section
+  8), 26 (#140), 27 (#130 GetAsyncKeyState), 32 (#135), 22a (#122), and item 6's five functions (section 8;
+  0x00536096 goes to the owner, STATE).
+- **Lane A5's vec layouts for 0x0044ef50 and 0x00450b20** (lanea-5 "For the lead"): to lane C as item 38, with
+  the two field rows of that note.
+
+## 9. Next checkpoint additions
+
+- **36 (A1)** Vector-state schema: a grouped input that draws first/last/end consistently (last and end as
+  offsets of the generated first, empty vectors included), so 0x004c9060 stops spelling the heap floor and covers
+  its empty-vector paths in one input distribution (lanec-4 sections 3 and 5).
+- **37 (A2)** FileTimeToLocalFileTime (and probably FileTimeToSystemTime) models: pure conversions; then lane C's
+  0x0046b360 spec applies as is (lanec-6 section 3).
+- **38 (C)** Author the `vec` layouts for 0x0044ef50 (`off 0xba8, record 0xc, capacity_off 0xba0, index_off
+  0xbac, free_off 4`) and 0x00450b20 (`off 0x28, record 0x54, capacity_off 0x40, count_off 0xc, index_off 0x34`).
+- **39 (C)** crt_filex follow-ups from batch 8 section 5: 0x00471a80/0x00471ac0, 0x005c2910, 0x005d4400/60,
+  0x005cbe30; and the four ReadFile D2 rows that still fail (0x00532b6a, 0x00532b91, 0x00532bb8, 0x005364c5:
+  ReadFile's result pointer is an unmapped scalar, so the spec needs a pointer there).
+- Tonight's full regress: read every timeout row as real; requeue an accepted-runtime row only if it still fails.

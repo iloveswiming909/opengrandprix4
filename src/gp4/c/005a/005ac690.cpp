@@ -7,4 +7,4 @@ uint8_t __cdecl FUN_005ac690(uint32_t file) {
     gp4::cdecl_<0x004d4790, uint32_t>(file, reinterpret_cast<uint32_t>(&file), 1u);
     return static_cast<uint8_t>(file);
 }
-GP4_IMPL(0x005ac690, FUN_005ac690, "cdecl(u32) -> u8")
+GP4_IMPL(0x005ac690, FUN_005ac690, "cdecl(u32{=0x9edc80}) -> u8; globals=layout=crtw_009edc80")

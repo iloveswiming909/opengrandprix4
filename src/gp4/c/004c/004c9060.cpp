@@ -26,7 +26,7 @@ typedef int (__stdcall* HeapFree_t)(void*, uint32_t, void*);
 // first n assigned. Otherwise a new buffer of size()+max(n,size()) elements is heap-allocated,
 // filled around pos, the old buffer freed.
 // FUNCTION: GP4 0x004c9060
-void __fastcall FUN_004c9060(VecObj_004c9060* self, void* /*edx*/, Rec12_004c9060* pos,
+void __fastcall VectorRec12_InsertN(VecObj_004c9060* self, void* /*edx*/, Rec12_004c9060* pos,
                              uint32_t n, const Rec12_004c9060* val) {
     Rec12_004c9060* first = self->First04;
     Rec12_004c9060* last = self->Last08;
@@ -76,5 +76,4 @@ void __fastcall FUN_004c9060(VecObj_004c9060* self, void* /*edx*/, Rec12_004c906
     self->First04 = nb;
     self->Last08 = nb + size_ + n;
 }
-GP4_IMPL(0x004c9060, FUN_004c9060,
-         "thiscall(ptr[0x10]:{4:u32{=0xa52060}, 8:u32{=0xa52078,0xa520c0}, 0xc:u32{=0xa520c0,0xa520f0}}, i32{=0xa52060,0xa5206c,0xa52078}, i32[0..12], ptr[0x10]:bytes) -> void; gfields={0xa52060*36/4:i32}")
+GP4_IMPL(0x004c9060, VectorRec12_InsertN, "thiscall(ptr[0x10]:{4:ptr[0x90]:bytes@heap, 8:u32{=0x30000d48,0x30000d90}, 0xc:u32{=0x30000d90,0x30000dc0}}, rec[0x30000d30,0xc,0..2], i32[0..12], ptr[0x10]:bytes) -> void")

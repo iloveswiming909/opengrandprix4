@@ -37,4 +37,4 @@ int32_t __stdcall FUN_0046b280(Unknown_0046b280_Arg* arg) {
     }
     return 0;
 }
-GP4_IMPL(0x0046b280, FUN_0046b280, "stdcall(ptr[0x20]:{0x10:u32[0..0x1f]}) -> i32; gfields={0x00a05c28:u32{=0,1}, 0x00a05c2c:u32{=0,1,2,3}, 0x00a05c30:u32{=0,1,2}, 0x00a03a18:ptr[0x40]:bytes}; emu=skip:win32 EnterCriticalSection")
+GP4_IMPL(0x0046b280, FUN_0046b280, "stdcall(ptr[0x20]:{0x10:u32[0..0x1f]}) -> i32; gfields={0x00a05c28:u32{=0,1}, 0x00a05c2c:u32{=0,1,2,3}, 0x00a05c30:u32{=0,1,2}, 0x00a03a18:ptr[0x40]:bytes}")

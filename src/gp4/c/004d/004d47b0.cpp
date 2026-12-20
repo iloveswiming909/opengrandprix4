@@ -6,4 +6,4 @@ uint32_t __cdecl FUN_004d47b0(uint32_t a, uint32_t b, uint32_t c) {
     gp4::cdecl_<0x005ae990, void>();
     return gp4::cdecl_<0x005dc5a9, uint32_t>(b, c, 1, a);
 }
-GP4_IMPL(0x004d47b0, FUN_004d47b0, "cdecl(u32, u32, u32) -> u32")
+GP4_IMPL(0x004d47b0, FUN_004d47b0, "cdecl(u32{=0x9edc80}, ptr[0x40]:bytes, u32[1..0x20]) -> u32; globals=layout=crtw_009edc80")

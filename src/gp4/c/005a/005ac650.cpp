@@ -10,4 +10,4 @@ int16_t __cdecl FUN_005ac650(uint32_t file) {
     const uint32_t hi = static_cast<uint8_t>(file >> 8);
     return static_cast<int16_t>(((lo & 0x7f) << 8) - ((lo & 0x80) << 8) + hi);
 }
-GP4_IMPL(0x005ac650, FUN_005ac650, "cdecl(u32) -> i16")
+GP4_IMPL(0x005ac650, FUN_005ac650, "cdecl(u32{=0x9edc80}) -> i16; globals=layout=crtw_009edc80")

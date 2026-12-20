@@ -1,63 +1,66 @@
 {
-  "accepted_bytes": 719813,
+  "accepted_bytes": 749673,
   "active_goal": "race",
   "by_region": {
     "R1": {
       "accepted": 1873,
       "accepted-runtime": 3,
-      "deferred": 15,
+      "claimed": 1,
+      "deferred": 12,
       "excluded": 3,
-      "todo": 5
+      "todo": 7
     },
     "R2": {
-      "accepted": 1040,
-      "accepted-runtime": 50,
-      "claimed": 4,
-      "deferred": 75,
+      "accepted": 1055,
+      "accepted-runtime": 46,
+      "claimed": 3,
+      "deferred": 76,
       "excluded": 546,
-      "todo": 821
+      "todo": 810
     },
     "R3": {
       "accepted": 2566,
-      "accepted-runtime": 252,
-      "deferred": 70,
+      "accepted-runtime": 251,
+      "claimed": 1,
+      "deferred": 67,
       "excluded": 269,
-      "todo": 394
+      "todo": 397
     },
     "R5": {
-      "accepted": 995,
-      "accepted-runtime": 22,
-      "deferred": 33,
+      "accepted": 1003,
+      "accepted-runtime": 15,
+      "deferred": 30,
       "excluded": 345,
-      "todo": 319
+      "todo": 321
     },
     "R6": {
       "excluded": 667
     }
   },
   "by_state": {
-    "accepted": 6474,
-    "accepted-runtime": 327,
-    "claimed": 4,
-    "deferred": 193,
+    "accepted": 6497,
+    "accepted-runtime": 315,
+    "claimed": 5,
+    "deferred": 185,
     "excluded": 4327,
-    "todo": 1539
+    "todo": 1535
   },
   "by_track": {
     "asm": {
-      "accepted": 1879,
+      "accepted": 1878,
       "accepted-runtime": 48,
-      "deferred": 15,
+      "claimed": 1,
+      "deferred": 13,
       "excluded": 873,
-      "todo": 75
+      "todo": 77
     },
     "c": {
-      "accepted": 4595,
-      "accepted-runtime": 279,
+      "accepted": 4619,
+      "accepted-runtime": 267,
       "claimed": 4,
-      "deferred": 178,
+      "deferred": 172,
       "excluded": 957,
-      "todo": 1464
+      "todo": 1458
     }
   },
   "fence": [],
@@ -65,6 +68,6 @@
   "functions": 12864,
   "game_bytes": 1712414,
   "name_conflicts": 0,
-  "names": 262,
-  "progress_pct": 42.035
+  "names": 672,
+  "progress_pct": 43.779
 }

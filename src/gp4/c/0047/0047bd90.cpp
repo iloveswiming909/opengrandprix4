@@ -103,9 +103,9 @@ static __declspec(noinline) void emitSprite(Unknown_0047bd90_Vertex** out,
 }
 
 // FUNCTION: GP4 0x0047bd90
-int32_t __cdecl FUN_0047bd90(Unknown_0047bd90_Vertex** out, const Unknown_0047bd90_Source* src,
+int32_t __cdecl Sprite_EmitQuad(Unknown_0047bd90_Vertex** out, const Unknown_0047bd90_Source* src,
                              const void* matrix, int32_t frame, uint8_t alt) {
     emitSprite(out, src, matrix, frame, alt);
     return 2;
 }
-GP4_IMPL(0x0047bd90, FUN_0047bd90, "cdecl(ptr[8]:{0:ptr[0x98]:bytes}, ptr[0x70]:{0x18:i32[-100000..100000], 0x1c:i32[-100000..100000], 0x20:i32[-100000..100000], 0x60:i32[0..5000], 0x68:i16[-100..1000]}, ptr[0x48]:f32{=1.0,2.0,0.5}, i32[-70..70], u8{=0,1,2}) -> i32; gfields={0x00a4b310:f32{=0.0,1.5,-3.25,40.0}, 0x00a4a310*1024/4:f32{=1.0,0.25,2.0}}")
+GP4_IMPL(0x0047bd90, Sprite_EmitQuad, "cdecl(ptr[8]:{0:ptr[0x98]:bytes}, ptr[0x70]:{0x18:i32[-100000..100000], 0x1c:i32[-100000..100000], 0x20:i32[-100000..100000], 0x60:i32[0..5000], 0x68:i16[-100..1000]}, ptr[0x48]:f32{=1.0,2.0,0.5}, i32[-70..70], u8{=0,1,2}) -> i32; globals=layout=sprite_0047bd90; gfields={0x00a4b310:f32{=0.0,1.5,-3.25,40.0}, 0x00a4a310*1024/4:f32{=1.0,0.25,2.0}}")

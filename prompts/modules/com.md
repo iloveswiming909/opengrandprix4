@@ -17,7 +17,9 @@ Added when the function makes indirect calls or touches DirectX imports or globa
   Identify the interface from slot offsets and argument counts (device: +0x90 Clear, +0x94
   SetTransform, +0xc8 SetRenderState, +0xf4 SetTexture, +0xfc SetTextureStageState, +0x118
   DrawPrimitive, +0x14c SetStreamSource; vertex buffer: +0x2c Lock, +0x30 Unlock).
-  QueryInterface, GetPrivateData, GetContainer, GetInfo and patches end a case external.
+  QueryInterface, GetPrivateData, GetContainer and patches end a case external.
+  `IDirect3DDevice8::GetInfo` (+0x104) is modelled: seeded struct bytes, id and size compared,
+  fails 1 call in 8 like the other methods (0x0044d190).
 - If the original ignores an HRESULT and would crash when the call fails, add `; comfail=off`
   (or `comfail=off:IDirect3DDevice8::CreateVertexBuffer` for one method). Never when the
   original checks the result: its error path must be covered.
@@ -46,3 +48,17 @@ Added when the function makes indirect calls or touches DirectX imports or globa
   returns 1), `0x005a8270` (`ret 4`, returns 0). A call through `0x0046b3c0` leaves AF/PF
   depending on the stack address: a `thiscall -> void` version passes where regs fails. Stub
   slots that leave eax untouched make the return value the vptr.
+- An ignored `GetDisplayMode` failure leaves the format as uninitialised frame memory that later
+  reaches CheckDeviceFormat: `comfail=off:IDirect3DDevice8::GetDisplayMode` (dv120).
+- IDirect3D8 global: `gfields={0x00a6c100:ptr[4]:com=IDirect3D8}`. A count re-fetched at the loop
+  bottom (`GetAdapterCount()`) is a do-while, so the call sequences match (dv094).
+- Large vertex-buffer Lock bodies and per-pixel loops bounded by modelled surface sizes can pass 4M
+  instructions in the reconstruction only: raise `; maxinsn=` (dv119: 200000000 with `wall=1800`;
+  dv122: 128M).
+- **D3DX.** The 0x55bxxx entries are `jmp [0x9e8xxx]` dispatch thunks: the register and stack
+  contract is the target's (dv109). 0x0055c3ee D3DXMatrixMultiply, 0x0055e1c5 D3DXPlaneNormalize,
+  0x0055c8fa D3DXMatrixInverse, 0x0055bdef D3DXVec3TransformCoord, 0x0055be02
+  D3DXVec3TransformNormal, 0x0055bad9 D3DXVec3Normalize (dv086). They are stdcall: callers do not
+  clean the pushed arguments, so call them with `gp4::stdcall_<addr, int>`, not `cdecl_` (dv112).
+  The active dispatch table 0x9e8580 and its state 0x9e8754 are runtime state; the default table
+  0x9e8668..0x9e874c is a lead constant.
