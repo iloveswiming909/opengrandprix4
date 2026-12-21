@@ -156,7 +156,7 @@ class Takeover(unittest.TestCase):
         p = D.build_prompt(self.root, "oc052", D.Job("band", "--max-size 256", 3, 3, 8, "", "small"), "opencode")
         self.assertIn("gp4-guard.js", p)
         self.assertTrue(p.endswith("ID=oc052 FILTERS=--max-size 256 N=3 COUNT=3 CAP=8"))
-        self.assertEqual(b.model_for(D.Job("max", "", 1, 1, 10, "", "x", "0x1")), "opencode/free-b")
+        self.assertEqual(b.models, ("opencode/free-a",))
 
     def test_opencode_rate_limit_text_is_recognised(self):
         self.assertIsNotNone(D.parse_rate_limit("AI_APICallError: status 429 Too Many Requests"))
@@ -253,18 +253,18 @@ class Takeover(unittest.TestCase):
             waits.append(round((self.ended(drv, msg) - time.time() - D.RATE_LIMIT_PAD_S) / 60))
         self.assertEqual(waits, [30, 60, 120, 240, 240])
         self.assertIsNone(self.ended(drv, 'Rate limit exceeded\n\x1b[0m{"agent": "oc900", "accepted": []}', rc=0))
-        self.assertEqual(drv.strikes["opencode"], 0)
+        self.assertEqual(drv.strikes["m"], 0)
 
     def test_workers_in_flight_share_one_strike(self):
         drv = self.driver()
-        drv.limited["opencode"] = self.ended(drv, "Rate limit exceeded")
+        drv.model_out["m"] = self.ended(drv, "Rate limit exceeded")
         self.ended(drv, "Rate limit exceeded")
-        self.assertEqual(drv.strikes["opencode"], 1)
+        self.assertEqual(drv.strikes["m"], 1)
 
-    def test_masked_limit_is_caught_after_three_dead_workers(self):
+    def test_masked_limit_is_caught_after_two_dead_workers(self):
         drv = self.driver()
         got = [self.ended(drv, "Error: Unexpected server error") for _ in range(3)]
-        self.assertEqual([g is None for g in got], [True, True, False])
+        self.assertEqual([g is None for g in got], [True, False, True])
 
     def test_limit_during_the_fence_check_is_not_a_fence_failure(self):
         drv = self.driver(backend="opencode", skip_fence_check=False)
@@ -276,6 +276,129 @@ class Takeover(unittest.TestCase):
         drv.fence_check = limited
         self.assertIsNone(drv.ensure_control(time.time()))    # waits instead of stopping
         self.assertLess(P.Pool(self.root, "x").exhausted_until("opencode"), time.time() + 3600)
+
+    # --- several OpenCode models, large functions last, Devin's second pass
+    def multi(self, **kw):
+        return self.driver(oc_models="m1, opencode/m2,m3,m1", **kw)
+
+    def record(self, drv, *rows):
+        with (drv.out / "driver.jsonl").open("a", encoding="utf-8") as fh:
+            fh.writelines(json.dumps(r) + "\n" for r in rows)
+
+    def worker(self, drv, model, text="", backend="opencode", kind="band", addr=None, wid="oc901"):
+        log = drv.out / "logs" / f"{wid}.log"
+        log.write_text(text, encoding="utf-8")
+        w = D.Worker(wid, D.Job(kind, "", 1, 1, 4, model, "mid", addr), _Proc(), log, time.time(), 8.0,
+                     log.open("r", encoding="utf-8"), backend)
+        return w
+
+    def test_models_are_listed_once_with_full_ids(self):
+        self.assertEqual(self.multi().backends["opencode"].models, ("opencode/m1", "opencode/m2", "opencode/m3"))
+
+    def test_workers_spread_over_models_and_skip_one_that_is_out(self):
+        drv = self.multi()
+        b = drv.backends["opencode"]
+        picks = []
+        for i in range(4):
+            m = drv.next_model(b)
+            drv.model_used[m] = i + 1
+            drv.running.append(self.worker(drv, m, wid=f"oc91{i}"))
+            picks.append(m[-2:])
+        self.assertEqual(picks, ["m1", "m2", "m3", "m1"])
+        drv.running = []
+        drv.model_out["opencode/m2"] = time.time() + 900
+        self.assertEqual(drv.next_model(b), "opencode/m3")
+
+    def test_one_limited_model_keeps_the_pool_running_until_all_are_out(self):
+        drv = self.multi(prefer="opencode")
+        drv.ensure_control(time.time())
+        drv.open_claims = lambda wid: ["0x00401000"]
+        drv.release = lambda *a: None
+        for i, m in enumerate(("m1", "m2", "m3")):
+            self.assertTrue(drv.in_control)
+            rec = drv.finish(self.worker(drv, f"opencode/{m}", "Rate limit exceeded.", wid=f"oc92{i}"), 1, False)
+            self.assertTrue(rec["rate_limited"])
+        self.assertFalse(drv.in_control)
+        self.assertGreater(P.Pool(self.root, "x").exhausted_until("opencode"), time.time() + 1500)
+        self.assertEqual(len(self.multi().model_out), 3)       # a restarted driver still knows
+        self.assertIn("opencode/m2: out until", P.status(self.root))
+        P.Pool(self.root, "x").clear("opencode")
+        self.assertEqual(P.Pool(self.root, "x").models_out(), {})
+        drv.ensure_control(time.time())
+        self.assertEqual(drv.backend.name, "devin")
+
+    def test_opencode_takes_large_functions_last(self):
+        names = [b.name for b in D.bands_for("opencode", D.bands())]
+        self.assertEqual(names[:2], ["mid-ready", "small-ready"])
+        self.assertTrue(all(n.startswith("big") for n in names[-4:]))
+        self.assertEqual(D.bands_for("devin", D.bands())[0].name, "big-ready")
+
+    def test_opencode_deferral_waits_for_devin_and_survives_a_restart(self):
+        drv = self.multi(prefer="opencode")
+        drv.ensure_control(time.time())
+        text = json.dumps({"agent": "oc901", "accepted": [], "deferred": [{"addr": "0x00402000", "why": "x"}]})
+        drv.finish(self.worker(drv, "opencode/m1", text), 0, False)
+        self.assertEqual([(j.kind, j.addr, j.pool) for j in drv.queue], [("max", "0x00402000", "devin")])
+        self.assertIsNone(drv.from_queue())                    # not on OpenCode
+        self.assertIn("0x00402000 (mid)", D.report(self.root))
+        drv.pool.release()
+        again = self.driver(prefer="devin")
+        again.ensure_control(time.time())
+        self.assertEqual(again.from_queue().addr, "0x00402000")
+        self.record(again, {"id": "dv902", "backend": "devin", "kind": "max", "addr": "0x00402000", "band": "mid",
+                            "summary": {"agent": "dv902"}, "model": "x", "wall_s": 1})
+        self.assertEqual(D.awaiting_second_pass(D.read_records(drv.out / "driver.jsonl")), {})
+
+    def test_second_pass_is_dropped_once_the_function_is_no_longer_deferred(self):
+        drv = self.driver()
+        drv.ensure_control(time.time())
+        con = sqlite3.connect(self.root / "state" / "gp4re.sqlite")
+        con.execute("INSERT INTO ledger VALUES(?, 'accepted', NULL)", (0x402000,))
+        con.commit()
+        con.close()
+        drv.queue_second_pass("0x00402000", "mid")
+        self.assertIsNone(drv.from_queue())
+
+    def test_opencode_timeout_defers_what_it_tried_and_releases_the_rest(self):
+        drv = self.multi(prefer="opencode", oc_worker_timeout=30)
+        drv.ensure_control(time.time())
+        w = self.worker(drv, "opencode/m1", "still working")
+        self.assertEqual((drv.timeout_min(w), drv.timeout_min(self.worker(drv, "swe", backend="devin"))), (30, 60))
+        released, deferred = [], []
+        drv.open_claims = lambda wid: ["0x00401000", "0x00402000"]
+        drv.tried_since = lambda addr, since: addr == "0x00401000"
+        drv.defer = lambda wid, addr, why: deferred.append(addr) or True
+        drv.release = lambda wid, addrs, why: released.extend(addrs)
+        rec = drv.finish(w, 1, True)
+        self.assertEqual((deferred, released), (["0x00401000"], ["0x00402000"]))
+        self.assertEqual(rec["timeout_deferred"], ["0x00401000"])
+        self.assertNotIn("opencode/m1", drv.model_out)         # slow is not limited
+        self.assertEqual(drv.dead, {})
+        self.assertIn(("0x00401000", "devin"), [(j.addr, j.pool) for j in drv.queue])
+
+    def test_a_second_pass_cut_short_by_a_limit_runs_again(self):
+        drv = self.driver()
+        drv.ensure_control(time.time())
+        drv.open_claims = lambda wid: ["0x00402000"]
+        drv.release = lambda *a: None
+        w = self.worker(drv, "x", "Reached free model rate limit. Your limit will reset in 2 hours.", "devin", "max",
+                        "0x00402000")
+        drv.finish(w, 1, False)
+        self.assertEqual([(j.kind, j.addr) for j in drv.queue], [("max", "0x00402000")])
+
+    def test_fence_check_tries_the_next_model_but_stops_on_a_leak(self):
+        for leak, want in ((False, 3), (True, 1)):
+            drv = self.multi(backend="opencode", skip_fence_check=False)
+            calls = []
+
+            def check(b=None):
+                calls.append(1)
+                drv.fence_leaked = leak
+                return False
+
+            drv.fence_check = check
+            self.assertEqual(drv.ensure_control(time.time()), 2)
+            self.assertEqual(len(calls), want)
 
     def setup_args(self, **kw):
         ns = dict(root=str(self.root), devin=sys.executable, opencode=sys.executable, model="swe",

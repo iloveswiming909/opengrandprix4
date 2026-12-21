@@ -165,7 +165,7 @@ Lane B has two worker pools. Devin SWE stays the default; OpenCode is the second
 | Pool | Started as | Worker ids | Models | Fence |
 |---|---|---|---|---|
 | Devin | `devin -p` | `dv###` | `swe`, ladder `swe-2-1-max` | `.devin/hooks.v1.json` -> `tools/hooks/guard.py --devin` |
-| OpenCode | `opencode run` (config `config/opencode-laneb.json`) | `oc###` | `--oc-model`, `--oc-max-model` (free OpenCode models; `opencode models opencode` lists them) | `.opencode/plugin/gp4-guard.js` -> `tools/hooks/guard.py` |
+| OpenCode | `opencode run` (config `config/opencode-laneb.json`) | `oc###` | several free models at once, `--oc-models a,b,c`; no second pass of its own | `.opencode/plugin/gp4-guard.js` -> `tools/hooks/guard.py` |
 
 Rules, enforced by `tools/laneb_pool.py` (lease file `state/laneb-pool.json`, untracked):
 
@@ -177,9 +177,16 @@ Rules, enforced by `tools/laneb_pool.py` (lease file `state/laneb-pool.json`, un
    ready to take it; otherwise Devin just pauses, as before.
 3. **Sticky.** The pool that took over keeps lane B until it runs out, then control goes back. `--failback`
    returns lane B to the `--prefer` pool as soon as that pool is available again.
-4. **Fence per pool.** Each pool gets its fence check the first time it takes lane B. In auto mode a pool that
+4. **OpenCode's models.** Workers are spread over the models in `--oc-models`, one each before any gets two. Each
+   model has its own limit, so one that hits it sits out alone and the rest carry on. Only when all are out does
+   the pool hand lane B over. `tools/laneb_pool.py` lists the models that are out.
+5. **Who does what.** OpenCode takes medium and small functions first, across all goals, and large ones (over 512
+   bytes) only when those run out. It stops a worker after 30 minutes (`--oc-worker-timeout`) and defers the
+   function. Its deferrals get one `swe-2-1-max` pass when Devin next takes lane B, and reach the lead only after
+   that; `--report` lists the ones still waiting. Devin keeps its own order, large functions first.
+6. **Fence per pool.** Each pool gets its fence check the first time it takes lane B. In auto mode a pool that
    fails it sits out for 24 hours; a single-pool driver stops (exit 2).
-5. Running workers of a pool that just ran out finish on their own (their claims are released and retried if
+7. Running workers of a pool that just ran out finish on their own (their claims are released and retried if
    they die). Only new launches move.
 
 How to run it on the desktop:
@@ -197,18 +204,23 @@ How to run it on the desktop:
 ```
 
 OpenCode setup (once): the desktop app does not need to be open, but the driver needs the `opencode` CLI on
-PATH (`npm i -g opencode-ai`, or `--opencode <path>`). Check `opencode run --help` accepts `--model`, and run
-`opencode models opencode` to pick current free model ids for `--oc-model` / `--oc-max-model` (they rotate;
-the default is `opencode/deepseek-v4.1-flash-free`, which OpenCode lists as zero-retention and not used for
-training; several others, `big-pickle` included, may use what they are sent). The game folders are never sent
-(the fence refuses them). If the first
-fence check on OpenCode fails, the plugin did not load: check that `.opencode/plugin/gp4-guard.js` is in the
-checkout, and try moving it to `.opencode/plugins/`.
+PATH (`npm i -g opencode-ai@1.19.6`, or `--opencode <path>`). The game folders are never sent (the fence refuses
+them). If the first fence check on OpenCode fails, read the worker output it prints.
 
-Limits (checked 2026-12-21): OpenCode's free models are limited too, but the docs give no figure or reset time.
-Users have reported a cap of about 200 requests (unconfirmed, June 2026) and lockouts of more than a day. Its
-error carries no reset time, so the driver waits 30 minutes, then doubles up to 4 hours until a worker gets
-through. Plan on OpenCode filling gaps, not carrying lane B alone; `--workers 2 --max-workers 2` spends it slower.
+Models (terms from opencode.ai/en/docs/zen, 2026-12-21; the list changes):
+
+| Default | Data terms |
+|---|---|
+| `deepseek-v4.1-flash-free`, `hy4-flash-free`, `mimo-v2.6-flash-free` | zero-retention, not used for training |
+| `flint-v1.1-free` (added in `config/opencode-laneb.json`; CLI 1.19.6 does not list it) | kept 30 days, may be used to improve the model |
+
+Not in the default list: `big-pickle` and the stealth models (data used to improve them) and the Nemotron models
+(trial terms, usage logged).
+
+Limits: the docs give no figures. Seen by the owner on 2026-12-21: Big Pickle stopped after one session of 137
+commands, and Flint 1.1 carried the same session on, so limits differ per model. OpenCode's support bot also
+mentions limits per account and network, so all models may still run out together. A limit message has no reset
+time: a model waits 30 minutes, then doubles up to 4 hours until a worker gets through.
 
 The driver's OpenCode workers use their own database, `build/laneb/opencode.db` (`OPENCODE_DB`), because the
 OpenCode 2 desktop app migrates the shared one to a layout the OpenCode 1 CLI refuses. For `opencode` commands
