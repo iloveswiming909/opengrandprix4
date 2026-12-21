@@ -199,10 +199,20 @@ How to run it on the desktop:
 OpenCode setup (once): the desktop app does not need to be open, but the driver needs the `opencode` CLI on
 PATH (`npm i -g opencode-ai`, or `--opencode <path>`). Check `opencode run --help` accepts `--model`, and run
 `opencode models opencode` to pick current free model ids for `--oc-model` / `--oc-max-model` (they rotate;
-the default is `opencode/big-pickle`). OpenCode keeps prompts and outputs when its free models are used, so
-only the repo's own files go there, never the game folders (the fence refuses those anyway). If the first
+the default is `opencode/deepseek-v4.1-flash-free`, which OpenCode lists as zero-retention and not used for
+training; several others, `big-pickle` included, may use what they are sent). The game folders are never sent
+(the fence refuses them). If the first
 fence check on OpenCode fails, the plugin did not load: check that `.opencode/plugin/gp4-guard.js` is in the
 checkout, and try moving it to `.opencode/plugins/`.
+
+Limits (checked 2026-12-21): OpenCode's free models are limited too, but the docs give no figure or reset time.
+Users have reported a cap of about 200 requests (unconfirmed, June 2026) and lockouts of more than a day. Its
+error carries no reset time, so the driver waits 30 minutes, then doubles up to 4 hours until a worker gets
+through. Plan on OpenCode filling gaps, not carrying lane B alone; `--workers 2 --max-workers 2` spends it slower.
+
+The fence was checked with the real CLI (`opencode-ai` 1.19.6 on Linux, mock model): the write outside
+`build/scratch/` and the lead-only command were refused. OpenCode V2 can run through a shared background service
+and is not checked; the driver's fence check decides on the PC.
 
 The report (`--report`) keeps passes per model, so Devin and OpenCode accept rates can be compared. If
 OpenCode's accept rate stays far below Devin SWE's, keep OpenCode as standby only.
