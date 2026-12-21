@@ -52,7 +52,8 @@ in-game hook), then the rest.
   source, addresses rewritten, before any model is spent on a function.
 - **Model tiers** (`docs/WORKLOAD.md` section 2, from 2026-12-19):
   1. twin script;
-  2. Devin SWE, then SWE Max: free, run headless by `tools/laneb_driver.py`;
+  2. Devin SWE, then SWE Max: free, run headless by `tools/laneb_driver.py`; OpenCode's free models take
+     over while Devin's pool is rate-limited (one pool at a time, `docs/WORKLOAD.md` section 8);
   3. Claude Opus for the deferrals the lead picks;
   4. defer.
 
@@ -60,11 +61,13 @@ in-game hook), then the rest.
   one tier only after failing its cap. The lead runs on Opus and reads only JSON summaries, the driver's
   report and sweeps. Checkpoints go to `checkpoint/*` branches and reach `main` through pull requests.
 - **Sessions** (`docs/WORKLOAD.md` section 8; `docs/PLAN-2026-12-19-devin-first.md`):
-  - lane B: `tools/laneb_driver.py` runs Devin SWE workers headless on every function;
+  - lane B: `tools/laneb_driver.py` runs Devin SWE workers headless on every function, or OpenCode workers when
+    Devin's pool is out; the lease in `tools/laneb_pool.py` lets only one pool run lane B at a time;
   - Devin lanes A1 and A2: engineering by pull request from their own worktrees (`docs/DEVIN-TASKS.md`);
   - Devin lane C: specs and layouts by pull request;
   - the Claude lead: ledger authority, checkpoints, rulings, Opus retries;
-  - the laptop on Devin CLI: proposals by pull request, no ledger (`docs/LAPTOP-TASKS.md`).
+  - the laptop on the Codex CLI (Devin CLI when Codex is out): proposals by pull request, no ledger
+    (`docs/LAPTOP-TASKS.md`).
 
   Devin's SWE models use no plan usage; Fusion and frontier models do, so no Devin lane uses them.
 
