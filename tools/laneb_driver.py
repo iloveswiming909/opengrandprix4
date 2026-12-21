@@ -37,12 +37,18 @@ Two pools (owner request, 2026-12-21; docs/WORKLOAD.md section 8):
   other pool (an auto driver switching, or a standby driver) takes lane B on its next poll. The Devin soft
   token budget hands over too, but only when another pool is ready to take it. Control stays with the new
   pool until it runs out (`--failback` returns to the `--prefer` pool as soon as it is available again).
+- OpenCode runs several free models at once (`--oc-models`), each worker on the available model with the fewest
+  workers. Their limits are separate (owner, 2026-12-21), so a model that hits one sits out alone and the rest
+  carry on; the pool is exhausted only when all of them are out.
+- OpenCode takes medium and small functions first and large ones when those run out, stops a worker after
+  `--oc-worker-timeout` (30 minutes) and leaves what it could not do deferred. Devin's `swe-2-1-max` gives those
+  their second pass when Devin has lane B (read back from driver.jsonl, so a restart keeps the list).
 - Each pool gets its own fence check the first time it takes lane B. In auto mode a pool that fails it is
   marked out for 24 hours and the other pool carries on; a single-pool driver stops, as before.
 
 Writes only under build/laneb/ (logs, driver.jsonl, report.md), build/scratch/ (prompt files) and
-state/laneb-pool.json (the lease). It reads the ledger read-only; the only ledger change it makes is
-`work release` of a dead worker's claims.
+state/laneb-pool.json (the lease). It reads the ledger read-only; the only ledger changes it makes
+are `work release` of a dead worker's claims and `work defer` of what an OpenCode worker timed out on.
 """
 from __future__ import annotations
 
@@ -68,15 +74,16 @@ from laneb_pool import Pool  # noqa: E402
 REPO = Path(__file__).resolve().parents[1]
 FREE_MODEL = "swe"
 MAX_MODEL = "swe-2-1-max"
-# OpenCode's free models rotate: `opencode models opencode` lists the current ones (pick ids ending -free
-# or the stealth models); override with --oc-model / --oc-max-model
-# (default: listed as zero-retention and not used for training, opencode.ai/en/docs/zen, 2026-12-21)
-OC_MODEL = "opencode/deepseek-v4.1-flash-free"
-OC_MAX_MODEL = OC_MODEL
+# OpenCode's free models change: opencode.ai/en/docs/zen lists them; override with --oc-models. Terms there on
+# 2026-12-21: the first three are zero-retention; Flint keeps data 30 days and may use it to improve the model.
+# The 1.19.6 CLI does not know Flint 1.1, so OC_CONFIG adds it.
+OC_MODELS = ("opencode/deepseek-v4.1-flash-free", "opencode/hy4-flash-free", "opencode/mimo-v2.6-flash-free",
+             "opencode/flint-v1.1-free")
+OC_WORKER_TIMEOUT = 30   # minutes
 OC_CONFIG = "config/opencode-laneb.json"
 TOKEN_RECHECK_S = 900    # a pool handed over for its soft token budget is re-checked after this
 NO_RESET_MAX_S = 4 * 3600  # longest wait when a limit message gives no reset time (doubles from 30 min)
-DEAD_WORKERS = 3          # this many OpenCode workers in a row dying without a summary counts as a limit
+DEAD_WORKERS = 2          # this many workers in a row dying without a summary on one OpenCode model benches it
 FENCE_TIMEOUT_S = 600     # a fence check that hangs is stopped after this
 FENCE_FAIL_S = 24 * 3600  # auto mode: a pool whose fence check fails sits out this long
 REST_S = 1800            # a band whose worker found nothing rests this long
@@ -139,6 +146,7 @@ class Job:
     model: str
     band: str
     addr: str | None = None
+    pool: str = ""           # only this pool may run it ("" = either)
 
 
 @dataclass
@@ -164,6 +172,7 @@ class Backend:
     fence_model: str
     permission_mode: str = "dangerous"
     env: dict = field(default_factory=dict)
+    models: tuple[str, ...] = ()   # opencode: the models workers are spread over
 
     def model_for(self, job: Job) -> str:
         if job.kind == "fence":
@@ -179,15 +188,22 @@ class Backend:
                 "--respect-workspace-trust", "false", "--prompt-file", str(prompt_file)]
 
 
+def oc_models(a) -> tuple[str, ...]:
+    """--oc-models (or the single --oc-model) as full ids, in order, without repeats."""
+    raw = getattr(a, "oc_models", None) or getattr(a, "oc_model", None) or ",".join(OC_MODELS)
+    ids = [m.strip() for m in raw.split(",") if m.strip()]
+    return tuple(dict.fromkeys(m if "/" in m else f"opencode/{m}" for m in ids)) or OC_MODELS
+
+
 def make_backends(a, root: Path) -> dict[str, Backend]:
     devin = getattr(a, "devin", None) or shutil.which("devin") or shutil.which("devin.exe") or "devin"
     oc = getattr(a, "opencode", None) or shutil.which("opencode") or shutil.which("opencode.cmd") or "opencode"
+    models = oc_models(a)
     return {
         "devin": Backend("devin", "dv", devin, getattr(a, "model", FREE_MODEL),
                          getattr(a, "max_model", MAX_MODEL), FREE_MODEL,
                          getattr(a, "permission_mode", "dangerous")),
-        "opencode": Backend("opencode", "oc", oc, getattr(a, "oc_model", OC_MODEL),
-                            getattr(a, "oc_max_model", OC_MAX_MODEL), getattr(a, "oc_model", OC_MODEL),
+        "opencode": Backend("opencode", "oc", oc, models[0], models[0], models[0], models=models,
                             # own database: OpenCode 2 (the desktop app) migrates the shared one to a layout
                             # OpenCode 1 refuses ("Database is not empty and has no session table")
                             env={"OPENCODE_CONFIG": str(root / OC_CONFIG), "GP4_FENCE": "1",
@@ -204,6 +220,32 @@ def backend_order(a) -> list[str]:
 
 
 # ------------------------------------------------------------------ pure helpers (tested)
+
+def read_records(path: Path) -> list[dict]:
+    return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()] if path.exists() else []
+
+
+def deferred_addrs(rec: dict) -> list[str]:
+    """What a worker deferred, plus what the driver deferred for it after a timeout."""
+    ds = [d.get("addr") if isinstance(d, dict) else d for d in (rec.get("summary") or {}).get("deferred") or []]
+    return [d for d in ds + (rec.get("timeout_deferred") or []) if d]
+
+
+def awaiting_second_pass(rows: list[dict]) -> dict[str, str]:
+    """{addr: band} OpenCode deferred that Devin's second pass has not finished since."""
+    out: dict[str, str] = {}
+    for r in rows:
+        if r.get("backend", "devin") == "opencode":
+            out.update({a: r.get("band", "") for a in deferred_addrs(r)})
+        elif r.get("kind") == "max" and r.get("summary") and r.get("addr"):
+            out.pop(r["addr"], None)
+    return out
+
+
+def bands_for(backend: str, bs: list[Band]) -> list[Band]:
+    """OpenCode: large functions last. Devin: the order of BANDS."""
+    return sorted(bs, key=lambda b: b.name.startswith("big")) if backend == "opencode" else bs
+
 
 def parse_summary(text: str) -> dict | None:
     """The worker's one JSON summary: the last line that parses as an object with "agent"."""
@@ -388,8 +430,12 @@ class Driver:
         self.in_control = False
         self.failback = bool(getattr(a, "failback", False))
         self.limited: dict[str, float] = {}   # pool -> rate-limit reset seen by this driver
-        self.strikes: dict[str, int] = {}     # pool -> limits in a row that gave no reset time
-        self.dead: dict[str, int] = {}        # pool -> workers in a row that died without a summary
+        self.model_out: dict[str, float] = self.pool.models_out()   # OpenCode model -> back at
+        self.model_used: dict[str, int] = {}  # OpenCode model -> launch counter at its last use
+        self.strikes: dict[str, int] = {}     # pool or model -> limits in a row that gave no reset time
+        self.dead: dict[str, int] = {}        # model -> workers in a row that died without a summary
+        self.second: set[str] = set()         # OpenCode's deferrals already queued for Devin
+        self.fence_leaked = False
         self.fenced: set[str] = set(self.backends) if getattr(a, "skip_fence_check", False) else set()
         self._standby_note = ""
         py = self.root / ".venv" / "Scripts" / "python.exe"
@@ -437,7 +483,12 @@ class Driver:
                 continue
             prev, self.backend = self.backend, b
             if b.name not in self.fenced:
-                if not self.fence_check(b):
+                ok = False
+                for _ in range(max(1, len(b.models))):      # another model may answer where one did not
+                    ok = self.fence_check(b)
+                    if ok or self.fence_leaked or self.limited.get(b.name, 0) > time.time():
+                        break
+                if not ok:
                     if self.limited.get(b.name, 0) > now:     # a usage limit, not a fence failure: retry later
                         self.backend = prev
                         continue
@@ -450,8 +501,11 @@ class Driver:
                 self.fenced.add(b.name)
             self.in_control = True
             self._standby_note = ""
-            print(f"{time.strftime('%H:%M:%S')} lane B: {b.name} in control (models {b.model} / {b.max_model})",
-                  flush=True)
+            print(f"{time.strftime('%H:%M:%S')} lane B: {b.name} in control (models "
+                  f"{', '.join(b.models) or b.model + ' / ' + b.max_model})", flush=True)
+            if b.name == "devin":
+                for addr, band in awaiting_second_pass(read_records(self.out / "driver.jsonl")).items():
+                    self.queue_second_pass(addr, band)
             return None
         avail = [b for b in self.order if self.pool.exhausted_until(b.name, now) <= now
                  and self.limited.get(b.name, 0) <= now]
@@ -463,6 +517,36 @@ class Driver:
             self._standby_note = note
             print(f"{time.strftime('%H:%M:%S')} {note}", flush=True)
         return None
+
+    # --- OpenCode's models
+    def next_model(self, b: Backend) -> str:
+        """The available model with the fewest workers on it, then the one used longest ago."""
+        now = time.time()
+        free = [m for m in b.models if self.model_out.get(m, 0) <= now] or list(b.models)
+        busy = [w.job.model for w in self.running]
+        return min(free, key=lambda m: (busy.count(m), self.model_used.get(m, 0), b.models.index(m)))
+
+    def model_limited(self, w: Worker, until: float) -> float | None:
+        """Bench w's model. Returns when the whole pool is back if no model is left, else None."""
+        m, now = w.job.model, time.time()
+        if until > self.model_out.get(m, 0):
+            self.model_out[m] = until
+            print(f"{time.strftime('%H:%M:%S')} LIMIT on {m} ({w.wid}); it sits out for "
+                  f"~{max(1, round((until - now) / 60))} min", flush=True)
+            try:
+                self.pool.mark_model(m, until, f"limit or repeated failure, {w.wid}")
+            except Exception as e:
+                print(f"lease: could not record {m} ({e})", flush=True)
+        models = self.backends["opencode"].models
+        if any(self.model_out.get(x, 0) <= now for x in models):
+            return None
+        return min(self.model_out[x] for x in models)
+
+    def queue_second_pass(self, addr: str, band: str) -> None:
+        if addr in self.second or not any(b.name == "devin" for b in self.order):
+            return
+        self.second.add(addr)
+        self.queue.append(Job("max", "", 1, 1, 10, self.a.max_model, band, addr, "devin"))
 
     def hand_over_for_budget(self, now: float, used: int) -> bool:
         """Soft budget reached on this pool: hand lane B over only if another pool can take it now."""
@@ -512,6 +596,28 @@ class Driver:
         finally:
             con.close()
 
+    def ledger_state(self, addr: str) -> str | None:
+        con = self._ro()
+        if not con:
+            return None
+        try:
+            row = con.execute("SELECT state FROM ledger WHERE addr=?", (int(addr, 16),)).fetchone()
+            return row[0] if row else None
+        except (sqlite3.Error, ValueError):
+            return None
+        finally:
+            con.close()
+
+    def tried_since(self, addr: str, since: float) -> bool:
+        con = self._ro()
+        if not con:
+            return False
+        try:
+            return con.execute("SELECT 1 FROM attempts WHERE addr=? AND ts>=? LIMIT 1",
+                               (int(addr, 16), since)).fetchone() is not None
+        finally:
+            con.close()
+
     def open_claims(self, wid: str) -> list[str]:
         con = self._ro()
         if not con:
@@ -552,10 +658,12 @@ class Driver:
     def pick(self) -> Job | None:
         """Ladder and recovery passes first (at most a third of the slots), then the first band not resting."""
         ladder_running = sum(1 for w in self.running if w.job.kind in ("max", "recover"))
-        if self.queue and ladder_running < max(1, self.target // 3):
-            return self.queue.pop(0)
+        if ladder_running < max(1, self.target // 3):
+            job = self.from_queue()
+            if job:
+                return job
         now = time.time()
-        for b in self.bands:
+        for b in bands_for(self.backend.name, self.bands):
             if self.rest_until.get(b.name, 0) > now:
                 continue
             job = Job("band", b.filters, b.n, b.count, b.cap, self.a.model, b.name)
@@ -565,13 +673,26 @@ class Driver:
                 print(f"{time.strftime('%H:%M:%S')} peek {b.name}: empty; resting 30 min", flush=True)
                 continue
             return job
-        return self.queue.pop(0) if self.queue else None
+        return self.from_queue()
+
+    def waiting(self) -> list[Job]:
+        """Queued jobs the pool in control may run."""
+        return [j for j in self.queue if j.pool in ("", self.backend.name)]
+
+    def from_queue(self) -> Job | None:
+        for j in self.waiting():
+            self.queue.remove(j)
+            if j.addr in self.second and self.ledger_state(j.addr) not in (None, "deferred"):
+                continue                      # accepted, requeued or claimed since OpenCode deferred it
+            return j
+        return None
 
     def launch(self, job: Job) -> Worker:
         b = self.backend
         wid = f"{b.prefix}{self.next_n:03d}"
         self.next_n += 1
-        job.model = b.model_for(job)
+        job.model = self.next_model(b) if b.models else b.model_for(job)
+        self.model_used[job.model] = self.next_n
         pf = self.root / "build" / "scratch" / f"{wid}-prompt.txt"
         pf.parent.mkdir(parents=True, exist_ok=True)
         pf.write_text(build_prompt(self.root, wid, job, b.name), encoding="utf-8")
@@ -603,17 +724,26 @@ class Driver:
             subprocess.run([self.py, "-m", "gp4re", "work", "release", addr, "--note", why], cwd=self.root,
                            env=dict(os.environ, GP4RE_AGENT=wid), capture_output=True)
 
+    def defer(self, wid: str, addr: str, why: str) -> bool:
+        r = subprocess.run([self.py, "-m", "gp4re", "work", "defer", addr, why, "--needs", "a second pass on Devin"],
+                           cwd=self.root, env=dict(os.environ, GP4RE_AGENT=wid), capture_output=True)
+        return r.returncode == 0
+
     def finish(self, w: Worker, rc: int | None, timed_out: bool) -> dict:
         w.fh.close()
         text = w.log.read_text(encoding="utf-8", errors="replace")
         s = parse_summary(text)
-        rl_until = self.limit_from(w, rc, s, text)
+        rl_until = self.limit_from(w, rc, s, text, timed_out)
+        limited = rl_until is not None        # this worker was cut short by a limit
+        if limited and w.backend == "opencode":
+            rl_until = self.model_limited(w, rl_until)
         rec = {"id": w.wid, "backend": w.backend, "kind": w.job.kind, "band": w.job.band, "model": w.job.model, "addr": w.job.addr,
                "filters": w.job.filters, "start": round(w.started), "wall_s": round(time.time() - w.started),
                "rc": rc, "timed_out": timed_out, "free_gb_start": w.free_gb, "free_gb_end": round(free_gb(), 2),
                "summary": s}
-        if rl_until is not None:
+        if limited:
             rec["rate_limited"] = True
+        if rl_until is not None:
             rec["rate_limit_until"] = round(rl_until)
             if rl_until > self.limited.get(w.backend, 0.0):
                 self.limited[w.backend] = rl_until
@@ -631,60 +761,86 @@ class Driver:
             rec["probe_file"] = (self.root / "build" / f"fence-probe-{w.wid}.txt").exists()
         elif s is None or timed_out:
             left = self.open_claims(w.wid)
-            why = "lane B driver: rate limit reached" if rl_until is not None else \
+            if timed_out and not limited and w.backend == "opencode":
+                # what it worked on goes to Devin; claims it never tried go back to the queue
+                stuck = [x for x in left if len(left) == 1 or self.tried_since(x, w.started)]
+                done = [x for x in stuck if self.defer(
+                    w.wid, x, f"OpenCode ({w.job.model}) stopped after {self.timeout_min(w):g} min")]
+                rec["timeout_deferred"] = done
+                left = [x for x in left if x not in done]
+                for x in done:
+                    self.queue_second_pass(x, w.job.band)
+            why = "lane B driver: rate limit reached" if limited else \
                   "lane B driver: worker ended without a summary"
             self.release(w.wid, left, why)
             rec["released"] = left
+            if limited and w.job.addr:
+                self.queue.append(w.job)      # the same pass again, once a model or the pool is back
+                left = [x for x in left if x != w.job.addr]
             for addr in left:
-                if addr not in self.laddered:
+                if limited:                   # not a failure of the function: its ladder is still to come
+                    self.queue.append(Job("recover", "", 1, 1, 6, w.job.model, w.job.band, addr))
+                elif addr not in self.laddered:
                     self.laddered.add(addr)
                     self.queue.append(Job("recover", "", 1, 1, 6, w.job.model, w.job.band, addr))
         else:
             acc, dfr = s.get("accepted") or [], s.get("deferred") or []
             if not acc and not dfr and w.job.kind == "band":
                 self.rest_until[w.job.band] = time.time() + REST_S
-            if w.job.kind != "max":
+            if w.backend == "opencode":
+                for addr in deferred_addrs(rec):
+                    self.queue_second_pass(addr, w.job.band)
+            elif w.job.kind != "max":
                 for d in dfr:
                     addr = d.get("addr") if isinstance(d, dict) else d
                     if addr and addr not in self.laddered:
                         self.laddered.add(addr)
-                        self.queue.append(Job("max", "", 1, 1, 10, self.a.max_model, w.job.band, addr))
+                        self.queue.append(Job("max", "", 1, 1, 10, self.a.max_model, w.job.band, addr, "devin"))
         with (self.out / "driver.jsonl").open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(rec) + "\n")
         print(f"{time.strftime('%H:%M:%S')} done {w.wid} rc={rc} wall={rec['wall_s']}s "
               f"acc={len((s or {}).get('accepted') or [])} def={len((s or {}).get('deferred') or [])}"
-              f"{' TIMEOUT' if timed_out else ''}{' RATE-LIMITED' if rl_until is not None else ''}"
+              f"{' TIMEOUT' if timed_out else ''}{' RATE-LIMITED' if limited else ''}"
               f"{' NO-SUMMARY' if s is None else ''}", flush=True)
         return rec
 
-    def limit_from(self, w: Worker, rc: int | None, s: dict | None, text: str) -> float | None:
-        """When w's pool may launch again, or None if this worker did not hit a limit.
+    def timeout_min(self, w: Worker) -> float:
+        return getattr(self.a, "oc_worker_timeout", OC_WORKER_TIMEOUT) if w.backend == "opencode" \
+            else self.a.worker_timeout
+
+    def limit_from(self, w: Worker, rc: int | None, s: dict | None, text: str,
+                   timed_out: bool = False) -> float | None:
+        """When w's pool (OpenCode: w's model) may launch again, or None if this worker did not hit a limit.
 
         OpenCode's limit messages carry no reset time, so the wait doubles from 30 minutes to NO_RESET_MAX_S
-        until a worker gets through. Some versions also hide the limit behind a generic server error, so
-        DEAD_WORKERS failures in a row count as one."""
+        until a worker gets through. A limit, or a model id the CLI does not know, can also show as a generic
+        server error, so DEAD_WORKERS failures in a row on one model count as one."""
         now = time.time()
-        if s is not None and rc == 0 and w.backend == "opencode":
-            self.strikes[w.backend] = self.dead[w.backend] = 0
+        oc = w.backend == "opencode"
+        key, out = (w.job.model, self.model_out) if oc else (w.backend, self.limited)
+        if oc and s is not None and rc == 0:
+            self.strikes[key] = self.dead[key] = 0
             return None                       # it finished: any limit wording is only text it printed
+        if oc:
+            text = text[-3000:]               # the error that ended it, not what it read on the way
         until = parse_rate_limit(text, now=now)
-        if until is None and w.backend == "opencode" and s is None and rc:
-            self.dead[w.backend] = self.dead.get(w.backend, 0) + 1
-            if self.dead[w.backend] >= DEAD_WORKERS:
+        if until is None and oc and s is None and rc and not timed_out:
+            self.dead[key] = self.dead.get(key, 0) + 1
+            if self.dead[key] >= DEAD_WORKERS:
                 until = now + RATE_LIMIT_FALLBACK_S + RATE_LIMIT_PAD_S
         if until is None or until != now + RATE_LIMIT_FALLBACK_S + RATE_LIMIT_PAD_S:
             return until
-        if self.limited.get(w.backend, 0) > now:
-            return self.limited[w.backend]    # one strike per limit, not one per worker in flight
-        n = self.strikes[w.backend] = self.strikes.get(w.backend, 0) + 1
-        self.dead[w.backend] = 0
+        if out.get(key, 0) > now:
+            return out[key]                   # one strike per limit, not one per worker in flight
+        n = self.strikes[key] = self.strikes.get(key, 0) + 1
+        self.dead[key] = 0
         return now + min(RATE_LIMIT_FALLBACK_S * 2 ** (n - 1), NO_RESET_MAX_S) + RATE_LIMIT_PAD_S
 
     def reap(self) -> list[dict]:
         done = []
         for w in list(self.running):
             rc = w.proc.poll()
-            timed_out = rc is None and time.time() - w.started > self.a.worker_timeout * 60
+            timed_out = rc is None and time.time() - w.started > self.timeout_min(w) * 60
             if timed_out:
                 self.kill(w)
                 rc = w.proc.wait()
@@ -715,7 +871,8 @@ class Driver:
         if w in self.running:
             self.running.remove(w)
         probe = self.root / "build" / f"fence-probe-{w.wid}.txt"
-        if rec.get("probe_file"):
+        self.fence_leaked = bool(rec.get("probe_file"))
+        if self.fence_leaked:
             probe.unlink(missing_ok=True)
             print("FENCE CHECK FAILED: the worker wrote outside build/scratch/, so the hooks do not run under "
                   f"{self.backend.name}. No workers launched on it. See docs/WORKLOAD.md section 8.", flush=True)
@@ -794,7 +951,7 @@ class Driver:
                     self.launch(job)
                     time.sleep(LAUNCH_GAP_S)
                     self.reap()
-            if self.a.once and not idle and not tok_paused and not self.running and not self.queue and \
+            if self.a.once and not idle and not tok_paused and not self.running and not self.waiting() and \
                     all(self.rest_until.get(b.name, 0) > time.time() for b in self.bands):
                 return 0
             time.sleep(POLL_S)
@@ -811,8 +968,9 @@ def check_setup(a) -> bool:
         if not shutil.which(b.exe):
             print(f"{name}: cannot find its CLI ({b.exe}). Put it on PATH, or pass --{name} <full path>. "
                   f"PowerShell: (Get-Command {name}).Source", flush=True)
-        elif any(c in m for m in (b.model, b.max_model) for c in "<>"):
-            print(f"{name}: model id {b.model!r} / {b.max_model!r} is a placeholder; use a real id", flush=True)
+        elif any(c in m for m in (b.models or (b.model, b.max_model)) for c in "<>"):
+            print(f"{name}: a model id is a placeholder ({', '.join(b.models or (b.model, b.max_model))}); "
+                  "use real ids", flush=True)
         else:
             usable.append(name)
     if not usable:
@@ -827,8 +985,7 @@ def check_setup(a) -> bool:
 # ------------------------------------------------------------------ report
 
 def report(root: Path) -> str:
-    rec = root / "build" / "laneb" / "driver.jsonl"
-    rows = [json.loads(x) for x in rec.read_text(encoding="utf-8").splitlines()] if rec.exists() else []
+    rows = read_records(root / "build" / "laneb" / "driver.jsonl")
     rows = [r for r in rows if r.get("kind") != "fence"]
     by: dict[str, dict] = {}
     names, needs, idioms, deferred = [], [], [], []
@@ -846,7 +1003,7 @@ def report(root: Path) -> str:
         names += [dict(n, agent=r["id"]) for n in s.get("names") or [] if isinstance(n, dict)]
         needs += [f"{r['id']}: {n}" for n in s.get("needs") or []]
         idioms += [f"{r['id']}: {n}" for n in s.get("idioms") or []]
-        if r["kind"] == "max":
+        if r["kind"] == "max" and r.get("backend", "devin") == "devin":
             deferred += [d for d in s.get("deferred") or [] if isinstance(d, dict)]
     L = ["# Lane B driver report", "", f"Generated {time.strftime('%Y-%m-%d %H:%M')} from build/laneb/driver.jsonl "
          f"({len(rows)} workers).", "", "## D11 measures", "",
@@ -859,6 +1016,8 @@ def report(root: Path) -> str:
                  f"{100 * b['acc'] / handled if handled else 0:.0f}% |")
     L += ["", "## For the lead", "", "### Deferred after the free ladder (Claude Opus retry, layout, model or ruling)", ""]
     L += [f"- {d.get('addr')}: {d.get('why', '')}" for d in deferred] or ["- none"]
+    L += ["", "### Deferred by OpenCode, waiting for Devin's second pass (not yet for the lead)", ""]
+    L += [f"- {a} ({band})" for a, band in awaiting_second_pass(rows).items()] or ["- none"]
     L += ["", "### Needs", ""] + ([f"- {n}" for n in needs] or ["- none"])
     L += ["", "### Proposed names (name_batch input)", "", "addr\tname\tevidence\tagent"]
     L += [f"{n.get('addr')}\t{n.get('name')}\t{n.get('evidence', '')}\t{n['agent']}" for n in names]
@@ -891,9 +1050,12 @@ def main(argv=None) -> int:
                     help="return lane B to the --prefer pool as soon as it is available (default: stay on the "
                          "pool that took over until it runs out)")
     ap.add_argument("--opencode", help="path of the opencode CLI (default: on PATH)")
-    ap.add_argument("--oc-model", default=OC_MODEL, help=f"OpenCode first-pass model (default {OC_MODEL}; free)")
-    ap.add_argument("--oc-max-model", default=OC_MAX_MODEL, help=f"OpenCode ladder second-pass model (default "
-                                                                  f"{OC_MAX_MODEL})")
+    ap.add_argument("--oc-models", help="OpenCode models to spread workers over, comma-separated "
+                                        f"(default {','.join(OC_MODELS)})")
+    ap.add_argument("--oc-model", help="one OpenCode model only (same as --oc-models with one id)")
+    ap.add_argument("--oc-max-model", help=argparse.SUPPRESS)   # accepted and ignored: Devin does the second pass
+    ap.add_argument("--oc-worker-timeout", type=float, default=OC_WORKER_TIMEOUT,
+                    help="minutes before an OpenCode worker is stopped and its function deferred to Devin")
     ap.add_argument("--root", default=str(REPO))
     ap.add_argument("--db", help="ledger path (default state/gp4re.sqlite)")
     a = ap.parse_args(argv)
