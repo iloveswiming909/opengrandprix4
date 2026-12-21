@@ -1,0 +1,40 @@
+{
+ "_doc": "Runtime-initialised process state that the unvaried-input warning must not report as missing input shape. These ranges still hold their coherent CRT/D3DX values; this file is diagnostic-only and never licenses fuzzing them. lo/hi are half-open hex addresses. Image constants belong in specs/constants.json instead; the warning treats both files as exempt.",
+ "ranges": [
+  {
+   "lo": "0x009e8580",
+   "hi": "0x009e8664",
+   "evidence": "D3DX active vector/matrix implementation table (57 dwords). The CPU-dispatch initialiser 0x578fad sets esi=0x9e8668, edi=0x9e8580, ecx=0x39 and copies the default table with 'rep movsd' at 0x578ffe, then calls a CPU-specific patcher with the table base. On the SSE path 0x587a60 writes entry +0x28 (0x9e85a8) with 'mov dword ptr [eax+0x28],0x58fa00' at 0x587b31; the x87/3DNow patchers write the same indexed slots. Game code consumes these implementation pointers through the dispatcher but never supplies them as input. The never-written source table 0x9e8668..0x9e874b is already in specs/constants.json."
+  },
+  {
+   "lo": "0x009e8754",
+   "hi": "0x009e8758",
+   "evidence": "D3DX vector-dispatch state. Initialiser 0x578fad writes 'mov dword ptr [0x9e8754],0xffff' at 0x578fc5 before copying the table, clears it with 'and dword ptr [0x9e8754],0' at 0x578fe6, and stores the selected runtime state with the direct writes at 0x57903b (1), 0x579055 (2) or 0x579073 (3). It is coherent CPU-dispatch state paired with the active table, not input shape."
+  },
+  {
+   "lo": "0x009ee120",
+   "hi": "0x009ee124",
+   "evidence": "CRT per-thread-data TLS index. The CRT initialiser 0x5dfe8c calls TlsAlloc at 0x5dfe92 and stores the result with 'mov dword ptr [0x9ee120],eax' at 0x5dfe9b; __getptd 0x5dfef3 passes that index to TlsGetValue/TlsSetValue. A write scan found no other direct writer. The image value -1 is only the pre-startup sentinel."
+  },
+  {
+   "lo": "0x00b477b0",
+   "hi": "0x00b477b8",
+   "evidence": "CRT start_tics low/high pair. __inittime 0x5dec91, one of the oracle init_calls, obtains the startup FILETIME and stores those two dwords at 0xb477b0/0xb477b4; clock 0x5dec4e subtracts them from the current modelled time on every call. With the oracle's frozen init time they are deterministic runtime clock state, neither image constants nor independently shapeable input (lane C batch 9, 2026-12-20)."
+  },
+  {
+   "lo": "0x00b47830",
+   "hi": "0x00b47834",
+   "evidence": "CRT LC_CTYPE locale handle slot. The locale array base is 0xb47828 and _setlocale 0x5de580 forms ebx=category*4+0xb47828 at 0x5de5d5, so category 2 is 0xb47830; its category update stores the new handle with 'mov dword ptr [ebx],eax' at 0x5de629. Image zero is the initial C locale used by the CRT string/ctype paths (for example 0x5dc930 tests [0xb47828+8] at 0x5dc942). This is CRT locale state, never game input."
+  },
+  {
+   "lo": "0x00b47c20",
+   "hi": "0x00b47c24",
+   "evidence": "CRT lowio fd-table capacity. _ioinit 0x5e42d1 stores the initial 32-handle capacity with 'mov dword ptr [0xb47c20],0x20' at 0x5e42f9 and grows it with 'add dword ptr [0xb47c20],0x20' at 0x5e437d; the later growth path 0x5e3ff0 uses the same add at 0x5e40c4. _ioinit is in the oracle's init_calls, and every reader is CRT lowio bookkeeping rather than game input."
+  },
+  {
+   "lo": "0x00b47c40",
+   "hi": "0x00b47c48",
+   "evidence": "CRT heap handle and heap implementation type. CRT heap initialiser 0x5e1f0c stores the HeapCreate result with 'mov dword ptr [0xb47c40],eax' at 0x5e1f25 and the 0x5e1dc4 implementation type with 'mov dword ptr [0xb47c44],eax' at 0x5e1f34; malloc/free/lowio paths read them as CRT allocator state. The oracle's modelled heap is seeded separately, so these bytes must not be treated as input shape."
+  }
+ ]
+}

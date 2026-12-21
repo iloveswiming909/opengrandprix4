@@ -1353,6 +1353,31 @@ def _is_constant(addr: int) -> bool:
     return any(lo <= addr < hi for lo, hi in _CONSTANTS)
 
 
+_RUNTIME_STATE: list[tuple[int, int]] | None = None
+
+
+def _is_runtime_state(addr: int) -> bool:
+    """specs/runtime_state.json: runtime-initialised CRT/D3DX state that is not game input.
+
+    The list only affects the unvaried-input diagnostic: these bytes still hold their real
+    initialised values and are never a licence for fuzzing to overwrite them.
+    """
+    global _RUNTIME_STATE
+    if _RUNTIME_STATE is None:
+        path = Path(__file__).resolve().parent.parent / "specs" / "runtime_state.json"
+        try:
+            ranges = json.loads(path.read_text()).get("ranges", [])
+            _RUNTIME_STATE = [(int(r["lo"], 16), int(r["hi"], 16)) for r in ranges if r.get("evidence")]
+        except (OSError, ValueError, KeyError, TypeError):
+            _RUNTIME_STATE = []
+    return any(lo <= addr < hi for lo, hi in _RUNTIME_STATE)
+
+
+def _is_unvaried_exempt(addr: int) -> bool:
+    """Bytes the unvaried-input warning must not name: runtime state or lead-proven constants."""
+    return _is_constant(addr) or _is_runtime_state(addr)
+
+
 def obligation_entry(addr: int) -> dict:
     """specs/coverage_obligations.json: paths only a game mode reaches (e.g. network play), computed
     by tools/mode_obligations.py. Not dead code: left out of the coverage threshold but reported as
@@ -1985,7 +2010,8 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
         status = "inconclusive"
     if original_only:
         status = "probe"
-    unvaried = _byte_ranges(m.data_reads - varied)
+    unvaried_bytes = {a for a in m.data_reads - varied if not _is_unvaried_exempt(a)}
+    unvaried = _byte_ranges(unvaried_bytes)
     if unvaried:
         total = sum(n for _, n in unvaried)
         shown = ", ".join(f"{a:#010x}+{n}" for a, n in unvaried[:8]) + (" ..." if len(unvaried) > 8 else "")
