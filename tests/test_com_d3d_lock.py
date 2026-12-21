@@ -116,6 +116,64 @@ class TextureLockTests(unittest.TestCase):
 
 
 
+class ForceZeroRandom:
+    """Deterministic failure draw for a COM HRESULT, delegating every other random method."""
+
+    def __init__(self, rng):
+        self.rng = rng
+
+    def randrange(self, *args):
+        return 0
+
+    def __getattr__(self, name):
+        return getattr(self.rng, name)
+
+
+class GetDeviceCapsTests(unittest.TestCase):
+    def setUp(self):
+        self.r = Rig()
+        self.r.reset(7)          # generic COM failure injection stays enabled
+
+    def spy_writes(self):
+        writes = []
+        original = self.r.s.com.put
+
+        def spy(addr, data):
+            data = bytes(data)
+            writes.append((addr, data))
+            original(addr, data)
+
+        self.r.s.com.put = spy
+        return writes
+
+    def test_caps_output_covers_texture_stage_counts_above_eight(self):
+        rows = []
+        for seed in range(8):
+            self.r.reset(seed)
+            data = com.caps8(self.r.s.com, 0, [])
+            self.assertEqual(len(data), 212)
+            rows.append(struct.unpack_from("<2I", data, 148))   # blend stages, simultaneous textures
+        self.assertTrue(any(blend > 8 for blend, _ in rows), rows)
+        self.assertTrue(any(textures > 8 for _, textures in rows), rows)
+
+    def test_failed_get_device_caps_still_writes_the_whole_struct(self):
+        cases = (
+            ("IDirect3D8", (0, 1)),
+            ("IDirect3DDevice8", ()),
+        )
+        for iface, prefix in cases:
+            with self.subTest(iface=iface):
+                self.r.reset(7)
+                obj = self.r.s.com.new(iface)
+                caps = self.r.data(b"\xaa" * 212)
+                writes = self.spy_writes()
+                self.r.s.rng = ForceZeroRandom(self.r.s.rng)
+                hr = self.r.method(obj, iface, "GetDeviceCaps", *prefix, caps)
+                self.assertEqual(hr, com.D3DERR_INVALIDCALL)
+                self.assertEqual([(addr, len(data)) for addr, data in writes], [(caps, 212)])
+                self.assertEqual(self.r.uc.mem_read(caps, 212), writes[0][1])
+
+
 class MeshAttributeTableTests(unittest.TestCase):
     def setUp(self):
         self.r = Rig()

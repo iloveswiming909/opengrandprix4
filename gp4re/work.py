@@ -71,7 +71,8 @@ def fence_problem(con, lo: int, hi: int | None = None) -> str | None:
 def _claim_ranked(con, min_size: int | None = None, max_size: int | None = None,
                   track: str | None = None, region: str | None = None, goal: str | None = None,
                   addr: int | None = None, tag: str | None = None, cluster: int | None = None,
-                  callees_done: bool = False, capture_first: bool = False) -> tuple[list[dict], float]:
+                  callees_done: bool = False, capture_first: bool = False,
+                  unblock_first: bool = False) -> tuple[list[dict], float]:
     """The candidate order a claim would use, plus the timestamp its lease checks use."""
     now = time.time()
     goal = goal if goal is not None else dbm.meta_get(con, "active_goal")
@@ -111,7 +112,34 @@ def _claim_ranked(con, min_size: int | None = None, max_size: int | None = None,
     if capture_first:    # big lane (N1): captured functions, then what capture sites reach
         rank = capture_reach_rank(con)
         ranked = sorted(ranked, key=lambda r: rank.get(r["addr"], 2))   # stable: keeps cluster order
+    if unblock_first:    # lane B's not-ready bands: the callees that hold the most waiting functions first
+        w = waiters(con)
+        ranked = sorted(ranked, key=lambda r: (r["pending"] > 0, -w.get(r["addr"], 0), r["pending"]))
     return ranked, now
+
+
+def waiters(con) -> dict[int, int]:
+    """For each unfinished function, how many other unfinished functions reach it through unfinished
+    callers (reverse call graph over todo/claimed/deferred/orphaned). A todo callee with many waiters
+    is the one whose accept (or whose input layout, which its accept settles) unblocks the most
+    functions: wave l found every function of 256 bytes or less waiting on an unaccepted callee
+    (`work claim --max-size 256 --callees-done --peek`: 0)."""
+    open_ = {r[0] for r in con.execute(
+        "SELECT addr FROM ledger WHERE state NOT IN ('accepted','accepted-runtime','excluded')")}
+    callers: dict[int, list[int]] = {}
+    for src, dst in con.execute("SELECT src, dst FROM edges"):
+        if src in open_ and dst in open_ and src != dst:
+            callers.setdefault(dst, []).append(src)
+    out: dict[int, int] = {}
+    for a in callers:
+        seen, stack = {a}, [a]
+        while stack:
+            for c in callers.get(stack.pop(), ()):
+                if c not in seen:
+                    seen.add(c)
+                    stack.append(c)
+        out[a] = len(seen) - 1
+    return out
 
 
 def _claimable(st, now: float) -> bool:
@@ -121,9 +149,9 @@ def _claimable(st, now: float) -> bool:
 def claim(con, agent: str, count: int = 1, min_size: int | None = None, max_size: int | None = None,
           track: str | None = None, region: str | None = None, goal: str | None = None,
           addr: int | None = None, tag: str | None = None, cluster: int | None = None,
-          callees_done: bool = False, capture_first: bool = False) -> list[int]:
+          callees_done: bool = False, capture_first: bool = False, unblock_first: bool = False) -> list[int]:
     ranked, now = _claim_ranked(con, min_size, max_size, track, region, goal, addr, tag, cluster,
-                                callees_done, capture_first)
+                                callees_done, capture_first, unblock_first)
     got = []
     with dbm.tx(con):
         for a in [r["addr"] for r in ranked]:
@@ -143,14 +171,14 @@ def claim(con, agent: str, count: int = 1, min_size: int | None = None, max_size
 def peek(con, count: int = 1, min_size: int | None = None, max_size: int | None = None,
          track: str | None = None, region: str | None = None, goal: str | None = None,
          addr: int | None = None, tag: str | None = None, cluster: int | None = None,
-         callees_done: bool = False, capture_first: bool = False) -> list[int]:
+         callees_done: bool = False, capture_first: bool = False, unblock_first: bool = False) -> list[int]:
     """The addresses ``claim`` would hand out now, without taking leases or writing events.
 
     This is necessarily a point-in-time answer: another worker can claim one of the rows between the
     peek and a real claim. The lane-B driver uses only empty/non-empty, for which that race is harmless.
     """
     ranked, now = _claim_ranked(con, min_size, max_size, track, region, goal, addr, tag, cluster,
-                                callees_done, capture_first)
+                                callees_done, capture_first, unblock_first)
     got = []
     for a in [r["addr"] for r in ranked]:
         if len(got) >= count:
@@ -676,16 +704,19 @@ def accept(con, addr: int, file: str, agent: str) -> dict:
     return commit(con, addr, cand, res, agent)
 
 
-def commit(con, addr: int, cand: Path, res: dict, agent: str) -> dict:
+def commit(con, addr: int, cand: Path, res: dict, agent: str, link: bool = True) -> dict:
     """Write src/ and the ledger for a verified pass (res: a passing verify.run result, or a reused
-    one carrying 'brief'). The whole set must still link with the new source in it."""
+    one carrying 'brief'). The whole set must still link with the new source in it.
+
+    link=False only for tools/equiv_accept.py, which links the whole batch once (every candidate of
+    the batch swapped in) before it commits any of them."""
     fp_ = fence_problem(con, addr)
     if fp_:
         return {"accepted": False, "addr": f"0x{addr:08x}", "overall": "refused", "gates": [], "why": fp_}
     veto = replay_veto(con, addr, cand, res)
     if veto:
         return {"accepted": False, "addr": f"0x{addr:08x}", "overall": "refused", "gates": [], "why": veto}
-    b = verify.full_link(REPO, addr, cand, agent)
+    b = verify.full_link(REPO, addr, cand, agent) if link else {"status": "pass"}
     if b["status"] != "pass":
         return {"accepted": False, "addr": f"0x{addr:08x}", "overall": "fail", "gates": [b],
                 "why": f"the whole reconstruction set no longer links with this source: {b.get('log', '')[-800:]}"}
@@ -707,7 +738,8 @@ def commit(con, addr: int, cand: Path, res: dict, agent: str) -> dict:
         if res.get("name") and not re.fullmatch(r"FUN_[0-9a-fA-F]{8}", res["name"]):
             _propose_name(con, addr, res["name"], None, agent, "name used by the accepted reconstruction", "func")
         dbm.log_event(con, addr, agent, "accept", {"state": state, "src": _rel(dest),
-                                                   **({"reused_try": True} if res.get("reused") else {})})
+                                                   **({"reused_try": True} if res.get("reused") else {}),
+                                                   **({"equiv_of": res["equiv_of"]} if res.get("equiv_of") else {})})
     return {"accepted": True, "state": state, "dest": _rel(dest), **res}
 
 
