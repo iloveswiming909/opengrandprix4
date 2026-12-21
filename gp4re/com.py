@@ -133,6 +133,20 @@ def put_bytes(i, gen):
     return eff
 
 
+def put_caps8(i):
+    """Write a complete D3DCAPS8 even when the generic HRESULT failure draw fires.
+
+    GP4 has paths that copy their caps local without first checking the HRESULT. Leaving the
+    output unwritten on an injected failure would copy uninitialised stack, whose bytes depend on the
+    reconstruction's frame layout rather than on the original program.
+    """
+    def eff(model, this, a, ok):
+        if not a[i]:
+            return D3DERR_INVALIDCALL if ok else None
+        model.put(a[i], caps8(model, this, a))
+    return eff
+
+
 def get_info(model, this, a, ok):
     """IDirect3DDevice8::GetInfo(id, struct, size): driver-private dump ids (GP4 uses 5 and 6).
     The bytes are driver-specific, so the model fills the caller's struct with seeded bytes;
@@ -189,7 +203,7 @@ def caps8(model, this, a):
             r.choice((0, 8192)), r.choice((0, 8, 2048)), r.choice((1, 2, 4, 8, 16))]
     f = [r.choice((0.0, 1e10)), -r.choice((2048.0, 1e8)), -r.choice((2048.0, 1e8)), r.choice((2048.0, 1e8)),
          r.choice((2048.0, 1e8)), r.choice((0.0, 0.5, 1.0))]                # MaxVertexW .. ExtentsAdjust
-    tail = [bits(), bits(), bits(), r.randint(1, 8), r.randint(1, 8), bits(), r.randint(0, 8), r.randint(0, 6),
+    tail = [bits(), bits(), bits(), r.randint(1, 16), r.randint(1, 16), bits(), r.randint(0, 8), r.randint(0, 6),
             r.randint(0, 4), r.randint(0, 255)]                               # StencilCaps .. MaxVertexBlendMatrixIndex
     tail2 = [r.choice((0xFFFF, 0xFFFFF)), r.choice((0xFFFF, 0xFFFFFF)), r.randint(1, 16), r.choice((255, 256, 1024)),
              0xFFFE0000 | r.choice((0, 0x100, 0x101)), r.choice((0, 96)), 0xFFFF0000 | r.choice((0, 0x100, 0x103, 0x104))]
@@ -535,7 +549,7 @@ DIRECT3D8 = IUNKNOWN + [
     M("CheckDeviceFormat", 6, fails=(D3DERR_NOTAVAILABLE,), rate=3),
     M("CheckDeviceMultiSampleType", 5, fails=(D3DERR_NOTAVAILABLE,), rate=3),
     M("CheckDepthStencilMatch", 5, fails=(D3DERR_NOTAVAILABLE,), rate=3),
-    M("GetDeviceCaps", 3, eff=put_bytes(2, caps8)),
+    M("GetDeviceCaps", 3, eff=put_caps8(2)),
     M("GetAdapterMonitor", 1, ret="u32:0x10001,0x10003"),
     M("CreateDevice", 6, ins=((4, 52),), eff=put_obj(5, "IDirect3DDevice8"),
       fails=(D3DERR_INVALIDCALL, D3DERR_NOTAVAILABLE, D3DERR_OUTOFVIDEOMEMORY))]
@@ -552,7 +566,7 @@ DEVICE8 = IUNKNOWN + [
     M("GetAvailableTextureMem", 0, ret="u32:0x00400000,0x01000000,0x02000000,0x04000000,0x08000000"),
     M("ResourceManagerDiscardBytes", 1),
     M("GetDirect3D", 1, eff=put_child(0, "IDirect3D8", lambda m, t, a: "d3d", shared=True), fails=()),
-    M("GetDeviceCaps", 1, eff=put_bytes(0, caps8)),
+    M("GetDeviceCaps", 1, eff=put_caps8(0)),
     M("GetDisplayMode", 1, eff=put_bytes(0, display_mode)),
     M("GetCreationParameters", 1, eff=put_bytes(0, lambda m, t, a: struct.pack(
         "<4I", 0, m.rng.choice((1, 2)), 0x10010, m.rng.choice((0x20, 0x40, 0x50))))),

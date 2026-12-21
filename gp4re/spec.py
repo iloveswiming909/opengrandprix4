@@ -11,9 +11,12 @@ Grammar (whitespace-insensitive)::
                                                       # +bias: the value points bias bytes into the buffer;
                                                       # @heap: the block belongs to the modelled process heap
              | rec "[" base "," stride "," lo ".." hi "]"   # base + k*stride, k in lo..hi
+             | vecpos "[" (argN | reg) "]"               # insertion cursor of an earlier msvcvec input
     fill    := f32 | f64 | i32 | bytes | zero | layout=<name> | com=<Interface>   # gp4re/com.py
              | com=<Interface>{key=int,...}   # pins those state keys on the seeded object
              | "{" ["*bytes" ","] field ("," field)* "}"     # inline buffer, unlisted bytes zero
+             | msvcvec "[" record=...,first=...,last=...,end=...,size=lo..hi,spare=lo..hi "]"
+                                                      # MSVC _First/_Last/_End vector state
     field   := off ["*" count ["/" stride]] ":" type          # e.g. {8:ptr[0x40]:bytes, 0xc:u32[0..15]}
     ret     := void | i32 | u32 | u8 | i8 | u16 | i16 | f32 | f64 | i64 | "(" out ("," out)* ")" | "()"
                # u8/i8 compare al only, u16/i16 ax only (compiled bool/char/short returns that leave
@@ -78,6 +81,9 @@ class ArgType:
     exclusive: bool = False  # u32{=a,b,c}: drawn only from the set (indexes, pointers)
     bias: int = 0            # ptr[N]+B: the value is buffer + B (a count kept at ptr-4, a biased base)
     heap: bool = False       # ptr fill @heap: allocate in the modelled process heap, not scratch memory
+    vec_record: int = 0    # vecpos: resolved from the referenced argument's msvcvec fill
+    vec_first: int = 0
+    vec_last: int = 0
 
 
 @dataclass
@@ -165,6 +171,59 @@ def _bound(text: str) -> float:
         raise SpecError(f"bad range bound {text!r}") from None
 
 
+def msvcvec_fill(fill: str) -> dict | None:
+    """Parse and validate an ``msvcvec[...]`` pointer-buffer fill.
+
+    The fill describes the MSVC6 vector triple `_First/_Last/_End` inside the object.
+    ``size`` is the number of constructed records and ``spare`` the number of unconstructed
+    record slots after them; capacity is their sum. Capacity zero is the null empty vector
+    (all three pointers zero), while positive capacity allocates exactly that many record
+    bytes in the modelled heap. ``elements`` chooses the backing fill (bytes by default).
+    """
+    if not fill.startswith("msvcvec"):
+        return None
+    m = re.fullmatch(r"msvcvec\[(.*)\]", fill, re.S)
+    if not m:
+        raise SpecError("msvcvec fill needs msvcvec[record=...,first=...,last=...,end=...,size=lo..hi,spare=lo..hi]")
+    params = {}
+    for part in (x.strip() for x in m.group(1).split(",")):
+        if not part:
+            continue
+        key, sep, value = part.partition("=")
+        if not sep or key in params:
+            raise SpecError(f"bad or duplicate msvcvec parameter {part!r}")
+        params[key.strip()] = value.strip()
+    required = {"record", "first", "last", "end", "size", "spare"}
+    missing = required - set(params)
+    unknown = set(params) - required - {"elements"}
+    if missing or unknown:
+        raise SpecError(f"msvcvec parameters: missing {sorted(missing) or 'none'}, unknown {sorted(unknown) or 'none'}")
+    try:
+        record = int(params["record"], 0)
+        offsets = {k: int(params[k], 0) for k in ("first", "last", "end")}
+    except ValueError:
+        raise SpecError("msvcvec record and offsets must be integers") from None
+    ranges = {}
+    for key in ("size", "spare"):
+        mr = re.fullmatch(r"(0x[0-9a-fA-F]+|\d+)\.\.(0x[0-9a-fA-F]+|\d+)", params[key])
+        if not mr:
+            raise SpecError(f"msvcvec {key} must be a nonnegative integer range lo..hi")
+        lo, hi = int(mr.group(1), 0), int(mr.group(2), 0)
+        if lo < 0 or hi < lo or hi > 4096:
+            raise SpecError(f"msvcvec {key} range must be 0 <= lo <= hi <= 4096")
+        ranges[key] = (lo, hi)
+    elements = params.get("elements", "bytes")
+    if elements not in ("bytes", "zero", "f32", "f64", "i32"):
+        raise SpecError("msvcvec elements must be bytes, zero, f32, f64 or i32")
+    if not 1 <= record <= 0x100000:
+        raise SpecError("msvcvec record must be 1..0x100000 bytes")
+    if any(v < 0 or v > 0xFFFFFF for v in offsets.values()) or len(set(offsets.values())) != 3:
+        raise SpecError("msvcvec first/last/end offsets must be distinct nonnegative dword offsets")
+    if (ranges["size"][1] + ranges["spare"][1]) * record > 0x100000:
+        raise SpecError("msvcvec backing store may not exceed 1 MiB")
+    return {"record": record, **offsets, **ranges, "elements": elements}
+
+
 def _type(tok: str) -> ArgType:
     tok = tok.strip()
     m = re.fullmatch(r"(n?)ptr\[(0x[0-9a-fA-F]+|\d+)\](?:\+(0x[0-9a-fA-F]+|\d+))?(?::(.+))?", tok)
@@ -187,6 +246,12 @@ def _type(tok: str) -> ArgType:
             for off, count, stride, t in fields:
                 if off + (count - 1) * stride + _width(t) > size:
                     raise SpecError(f"inline field at {off:#x} (x{count}) runs past the {size:#x}-byte buffer")
+        elif fill.startswith("msvcvec["):
+            cfg = msvcvec_fill(fill)
+            buf_size = int(m.group(1), 0)
+            for key in ("first", "last", "end"):
+                if cfg[key] + 4 > buf_size:
+                    raise SpecError(f"msvcvec {key} field runs past the {buf_size:#x}-byte buffer")
         elif fill.startswith("com="):
             from .com import parse_com_fill
             try:
@@ -203,6 +268,9 @@ def _type(tok: str) -> ArgType:
         if bias >= size:
             raise SpecError(f"ptr[{size:#x}]+{bias:#x}: the bias must lie inside the buffer")
         return ArgType("ptr", size=size, fill=fill, nullable=nullable, bias=bias, heap=heap)
+    m = re.fullmatch(r"vecpos\[(arg\d+|eax|ebx|ecx|edx|esi|edi|ebp)\]", tok)
+    if m:   # the insertion cursor of an earlier argument's msvcvec state
+        return ArgType("vecpos", ref=m.group(1))
     m = re.fullmatch(r"rec\[(0x[0-9a-fA-F]+|\d+),(0x[0-9a-fA-F]+|\d+),(0x[0-9a-fA-F]+|\d+)\.\.(0x[0-9a-fA-F]+|\d+)\]", tok)
     if m:   # a record-aligned address into a fixed array (e.g. esi = 0x66fef0 + k*0x41c)
         base, stride, lo, hi = (int(m.group(k), 0) for k in (1, 2, 3, 4))
@@ -256,7 +324,7 @@ def _type(tok: str) -> ArgType:
 
 
 def _width(t: ArgType) -> int:
-    return {"f32": 4, "f64": 8, "ptr": 4, "rec": 4}.get(t.kind) or INT_TYPES[t.kind]
+    return {"f32": 4, "f64": 8, "ptr": 4, "rec": 4, "vecpos": 4}.get(t.kind) or INT_TYPES[t.kind]
 
 
 def struct_fill(fill: str) -> tuple[str, list[tuple[int, int, int, ArgType]]]:
@@ -276,8 +344,8 @@ def struct_fill(fill: str) -> tuple[str, list[tuple[int, int, int, ArgType]]]:
         if not m:
             raise SpecError(f"bad inline field {part!r} (off[*count[/stride]]:type)")
         t = _type(m.group(4))
-        if t.kind == "rel":
-            raise SpecError("rel[...] is for registers, not buffer fields")
+        if t.kind in ("rel", "vecpos"):
+            raise SpecError(f"{t.kind}[...] ties inputs: it is not a buffer field")
         count = int(m.group(2), 0) if m.group(2) else 1
         stride = int(m.group(3), 0) if m.group(3) else _width(t)
         if not 1 <= count <= 4096 or stride < _width(t):
@@ -383,6 +451,28 @@ def _corr_rules(text: str) -> list[CorrRule]:
     return rules
 
 
+def _resolve_vecpos(t: ArgType, earlier: list[Arg], conv: str) -> None:
+    """Bind a vecpos input to the vector schema of the earlier argument it names."""
+    target = None
+    if conv == "regs":
+        for arg in earlier:
+            if arg.reg == t.ref:
+                target = arg
+                break
+    elif re.fullmatch(r"arg\d+", t.ref):
+        index = int(t.ref[3:])
+        if index < len(earlier):
+            target = earlier[index]
+    if target is None:
+        raise SpecError(f"vecpos[{t.ref}] must name an earlier input argument")
+    cfg = msvcvec_fill(target.t.fill) if target.t.kind == "ptr" else None
+    if cfg is None:
+        raise SpecError(f"vecpos[{t.ref}] needs that argument to be ptr[...]:msvcvec[...]")
+    if target.t.nullable or target.t.bias:
+        raise SpecError(f"vecpos[{t.ref}] needs a non-null, unbiased vector object pointer")
+    t.vec_record, t.vec_first, t.vec_last = cfg["record"], cfg["first"], cfg["last"]
+
+
 def parse(text: str) -> Spec:
     raw = text.strip()
     head, *opts = [p.strip() for p in raw.split(";")]
@@ -403,6 +493,8 @@ def parse(text: str) -> Spec:
                 arg_type = _type(t)
                 if arg_type.kind in ("f64", "rel"):
                     raise SpecError(f"{reg}: a regs stack argument is one dword (int, ptr or f32)")
+                if arg_type.kind == "vecpos":
+                    _resolve_vecpos(arg_type, args, conv)
                 args.append(Arg(arg_type, reg))
                 continue
             if reg not in GPRS and reg not in FLAG_BITS and not re.fullmatch(r"st[0-7]", reg):
@@ -416,11 +508,15 @@ def parse(text: str) -> Spec:
                 raise SpecError("flag inputs need an integer type with range [0..1]")
             if arg_type.kind == "rel" and (reg not in GPRS or arg_type.ref not in [x.reg for x in args]):
                 raise SpecError(f"{reg}: rel[{arg_type.ref},...] must name an earlier input register")
+            if arg_type.kind == "vecpos":
+                _resolve_vecpos(arg_type, args, conv)
             args.append(Arg(arg_type, reg))
         else:
             t = _type(a)
             if t.kind == "rel":
                 raise SpecError("rel[...] ties registers: only the regs convention supports it")
+            if t.kind == "vecpos":
+                _resolve_vecpos(t, args, conv)
             args.append(Arg(t))
     spec = Spec(conv=conv, args=args, ret=None, raw=raw)
     if conv == "regs":

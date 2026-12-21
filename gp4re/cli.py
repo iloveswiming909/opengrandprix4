@@ -126,7 +126,8 @@ def cmd_claim(a):
     args = (a.count, a.min_size, a.max_size, a.track, a.region, a.goal,
             parse_addr(a.addr) if a.addr else None, a.tag,
             parse_addr(a.cluster) if getattr(a, "cluster", None) else None)
-    kw = {"callees_done": getattr(a, "callees_done", False), "capture_first": getattr(a, "capture_first", False)}
+    kw = {"callees_done": getattr(a, "callees_done", False), "capture_first": getattr(a, "capture_first", False),
+          "unblock_first": getattr(a, "unblock_first", False)}
     if getattr(a, "peek", False):
         got = work.peek(con, *args, **kw)
         print(json.dumps({"agent": agent, "empty": not got, "would_claim": len(got)}))
@@ -510,6 +511,8 @@ def build_parser() -> argparse.ArgumentParser:
                    help="big lane: only functions whose callees are all accepted or excluded")
     s.add_argument("--capture-first", action="store_true",
                    help="big lane: functions with captured states first, then those capture sites reach")
+    s.add_argument("--unblock-first", action="store_true",
+                   help="ready functions first, then those that the most unfinished functions wait on")
     s.add_argument("--context", action="store_true", help="print each claimed function's context packet")
     s.add_argument("--peek", action="store_true",
                    help="print how many functions the filters would claim, without claiming them")

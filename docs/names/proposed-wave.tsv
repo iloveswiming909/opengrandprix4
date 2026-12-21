@@ -1128,3 +1128,4 @@ address	name	ident	kind	evidence	confidence
 0x005d9fe0	Class_005fa850_Init	Class_005fa850_Init	function	accepted; initialises the 0x160-byte gadget: flag 1 at +0x1c, ones at +0x38..+0x40, -1 at +0x20, 1.0f at +0x14c, +0x44 pointing at the embedded block +0x48; sole caller Class_005fa850_Constructor	medium
 0x005da5c0	Gadget_SetPair14	Gadget_SetPair14	function	accepted; stores the two arguments at +0x14 and +0x18; sole caller Class_005fa850_SetOrigin	low
 0x005da5e0	Gadget_SetSizePair	Gadget_SetSizePair	function	accepted; stores the two arguments at +0xc and +0x10 then runs the todo follow-up 0x005da600; sole caller Class_005fa850_SetSize	low
+0x00406175	Record_ReadByteFD	Record_ReadByteFD	function	accepted; reads the byte at offset +0xfd from the record pointer in ESI into EAX; no string, import, vtable slot, or named neighbour anchor	low

@@ -29,3 +29,8 @@ hook/out/
 
 # --- Third-party tools downloaded locally (Ghidra, optional VC6)
 /toolchain/
+
+# --- OpenCode project folder: keep the plugin, not its installed deps
+.opencode/node_modules/
+.opencode/package*.json
+.opencode/bun.lock*

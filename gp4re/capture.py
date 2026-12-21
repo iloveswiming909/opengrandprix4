@@ -419,7 +419,7 @@ def _generate_case(spec, g, gp4: Binary, globals_info):
     """One generated case, mirroring gp4re.emu.differential's input construction, returned as a
     plain dict so the synthetic generator can snapshot the entry state."""
     import struct as _s
-    from .emu import _apply_correlations, _push
+    from .emu import _apply_correlations, _input_value, _push
     from .spec import Arg, ArgType, FLAG_BITS
     from . import input_layouts
 
@@ -430,7 +430,7 @@ def _generate_case(spec, g, gp4: Binary, globals_info):
             if a.t.kind == "rel":
                 kind, v = "int", (regs[a.t.ref] + g.rng.randint(int(a.t.lo), int(a.t.hi)) * a.t.stride) & 0xFFFFFFFF
             else:
-                kind, v = g.value(a)
+                kind, v = _input_value(g, a, input_roots)
             if a.reg.startswith("st"):
                 continue
             input_roots[a.reg] = (v & 0xFFFFFFFF) if kind == "int" else _s.unpack("<I", _s.pack("<f", v))[0]
@@ -447,7 +447,7 @@ def _generate_case(spec, g, gp4: Binary, globals_info):
     else:
         vals = []
         for k, a in enumerate(spec.args):
-            kind, v = g.value(a)
+            kind, v = _input_value(g, a, input_roots)
             vals.append((kind, v))
             input_roots[f"arg{k}"] = (v & 0xFFFFFFFF) if kind == "int" else _s.unpack("<I", _s.pack("<f", v))[0]
         stack_vals = list(vals)

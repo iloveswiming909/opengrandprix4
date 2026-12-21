@@ -25,8 +25,24 @@ This script is that session's loop, as code:
 - Before the first worker, a fence check: one worker is told to write outside `build/scratch/` and to run a
   lead-only command. If the file appears, the hooks do not run in `devin -p` and the script stops.
 
-Writes only under build/laneb/ (logs, driver.jsonl, report.md) and build/scratch/ (prompt files). It reads
-the ledger read-only; the only ledger change it makes is `work release` of a dead worker's claims.
+Two pools (owner request, 2026-12-21; docs/WORKLOAD.md section 8):
+
+- `--backend devin` (default) runs `devin -p` workers on SWE / SWE Max (ids dv###); `--backend opencode` runs
+  `opencode run` workers on OpenCode's free models (ids oc###, fenced by `.opencode/plugin/gp4-guard.js`);
+  `--backend auto` runs whichever pool is available, `--prefer` first.
+- Only one pool spends usage at a time: before every launch the driver must hold the lane B lease
+  (`tools/laneb_pool.py`, `state/laneb-pool.json`). A driver that does not hold it stands by. So a Devin driver
+  and an OpenCode driver can both be started; one works, the other waits.
+- Takeover: a rate limit marks that pool exhausted until its reset time and hands the lease over, so the
+  other pool (an auto driver switching, or a standby driver) takes lane B on its next poll. The Devin soft
+  token budget hands over too, but only when another pool is ready to take it. Control stays with the new
+  pool until it runs out (`--failback` returns to the `--prefer` pool as soon as it is available again).
+- Each pool gets its own fence check the first time it takes lane B. In auto mode a pool that fails it is
+  marked out for 24 hours and the other pool carries on; a single-pool driver stops, as before.
+
+Writes only under build/laneb/ (logs, driver.jsonl, report.md), build/scratch/ (prompt files) and
+state/laneb-pool.json (the lease). It reads the ledger read-only; the only ledger change it makes is
+`work release` of a dead worker's claims.
 """
 from __future__ import annotations
 
@@ -46,9 +62,19 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from laneb_pool import Pool  # noqa: E402
+
 REPO = Path(__file__).resolve().parents[1]
 FREE_MODEL = "swe"
 MAX_MODEL = "swe-2-1-max"
+# OpenCode's free models rotate: `opencode models opencode` lists the current ones (pick ids ending -free
+# or the stealth models); override with --oc-model / --oc-max-model
+OC_MODEL = "opencode/big-pickle"
+OC_MAX_MODEL = "opencode/big-pickle"
+OC_CONFIG = "config/opencode-laneb.json"
+TOKEN_RECHECK_S = 900    # a pool handed over for its soft token budget is re-checked after this
+FENCE_FAIL_S = 24 * 3600  # auto mode: a pool whose fence check fails sits out this long
 REST_S = 1800            # a band whose worker found nothing rests this long
 ADJUST_S = 600           # budget re-check period
 POLL_S = 20
@@ -59,7 +85,10 @@ TOKEN_BUDGET_WINDOW_S = 3 * 3600
 TOKEN_BUDGET_3H = 180_000_000  # soft 3h rolling SWE input-token budget (~70% of measured ~256M cap)
 
 _RATE_LIMIT_RE = re.compile(
-    r"reached\b.*?\brate\s+limit|rate\s+limit\b.*?\breset|quota\s+exceeded|too\s+many\s+requests", re.I
+    r"reached\b.*?\brate\s+limit|rate\s+limit\b.*?\breset|quota\s+exceeded|too\s+many\s+requests"
+    # OpenCode / its providers: HTTP 429s, "rate limited", free-usage and credit limits
+    r"|\b(?:status|http|error|code)\W{0,3}429\b|\brate[\s_-]?limited\b|\busage\s+limit\b"
+    r"|\bfree\s+(?:usage|tier|model)\s+limit|\binsufficient\s+(?:credits?|balance|quota)\b", re.I
 )
 _AT_DATE_RE = re.compile(r"\bat\s+([A-Z][a-z]{2})\s+(\d{1,2})\s+(\d{1,2}):(\d{2})\s+UTC\b")
 _AT_TIME_RE = re.compile(r"\bat\s+(\d{1,2}):(\d{2})\s+UTC\b")
@@ -85,9 +114,11 @@ def bands(goal_only: bool = False) -> list[Band]:
         Band("big-ready", "--min-size 513 --callees-done --capture-first", 1, 1, 4),
         Band("mid-ready", "--min-size 257 --max-size 512 --callees-done", 1, 1, 8),
         Band("small-ready", "--max-size 256 --callees-done", 3, 3, 8),
-        Band("big", "--min-size 513", 1, 1, 4),
-        Band("mid", "--min-size 257 --max-size 512", 1, 1, 8),
-        Band("small", "--max-size 256", 3, 3, 8),
+        # not-ready bands: the todo callees most unfinished functions wait on first (wave l: no function of
+        # 256 bytes or less had all callees accepted, so these bands decide what gets unblocked)
+        Band("big", "--min-size 513 --unblock-first", 1, 1, 4),
+        Band("mid", "--min-size 257 --max-size 512 --unblock-first", 1, 1, 8),
+        Band("small", "--max-size 256 --unblock-first", 3, 3, 8),
     ]
     if goal_only:
         return base
@@ -115,6 +146,54 @@ class Worker:
     started: float
     free_gb: float
     fh: object = None
+    backend: str = "devin"
+
+
+@dataclass
+class Backend:
+    """One worker pool: how to start a headless worker on it and which models it runs."""
+    name: str                # devin | opencode (the lease key)
+    prefix: str              # worker id prefix: dv | oc
+    exe: str
+    model: str               # first pass and recovery
+    max_model: str           # the ladder's second pass
+    fence_model: str
+    permission_mode: str = "dangerous"
+    env: dict = field(default_factory=dict)
+
+    def model_for(self, job: Job) -> str:
+        if job.kind == "fence":
+            return self.fence_model
+        return self.max_model if job.kind == "max" else self.model
+
+    def command(self, root: Path, prompt_file: Path, model: str) -> list[str]:
+        if self.name == "opencode":
+            rel = prompt_file.resolve().relative_to(root.resolve()).as_posix()
+            return [self.exe, "run", "--model", model,
+                    f"Read the file {rel} and do exactly what it says. That file is your whole task."]
+        return [self.exe, "-p", "--model", model, "--permission-mode", self.permission_mode,
+                "--respect-workspace-trust", "false", "--prompt-file", str(prompt_file)]
+
+
+def make_backends(a, root: Path) -> dict[str, Backend]:
+    devin = getattr(a, "devin", None) or shutil.which("devin") or shutil.which("devin.exe") or "devin"
+    oc = getattr(a, "opencode", None) or shutil.which("opencode") or shutil.which("opencode.cmd") or "opencode"
+    return {
+        "devin": Backend("devin", "dv", devin, getattr(a, "model", FREE_MODEL),
+                         getattr(a, "max_model", MAX_MODEL), FREE_MODEL,
+                         getattr(a, "permission_mode", "dangerous")),
+        "opencode": Backend("opencode", "oc", oc, getattr(a, "oc_model", OC_MODEL),
+                            getattr(a, "oc_max_model", OC_MAX_MODEL), getattr(a, "oc_model", OC_MODEL),
+                            env={"OPENCODE_CONFIG": str(root / OC_CONFIG), "GP4_FENCE": "1"}),
+    }
+
+
+def backend_order(a) -> list[str]:
+    which = getattr(a, "backend", "devin") or "devin"
+    if which != "auto":
+        return [which]
+    first = getattr(a, "prefer", "devin") or "devin"
+    return [first] + [b for b in ("devin", "opencode") if b != first]
 
 
 # ------------------------------------------------------------------ pure helpers (tested)
@@ -141,7 +220,22 @@ def profile_body(path: Path) -> str:
     return text.strip()
 
 
-def build_prompt(root: Path, wid: str, job: Job) -> str:
+OPENCODE_NOTE = (
+    "\n\nThis run is on OpenCode, not Devin: `.opencode/plugin/gp4-guard.js` enforces the same fence through "
+    "`tools/hooks/guard.py` (the `.devin/hooks.v1.json` line above means that plugin here). Use only the read, "
+    "list, glob, grep, write, edit and bash tools; GP4RE_AGENT is already set in your environment, and you still "
+    "prefix every gp4re command with it as the protocol says.")
+
+
+def build_prompt(root: Path, wid: str, job: Job, backend: str = "devin") -> str:
+    text = _build_prompt(root, wid, job)
+    if backend == "opencode" and job.kind != "fence":
+        head, sep, tail = text.rpartition("\n\nFollow your gp4-worker protocol.")
+        text = head + OPENCODE_NOTE + sep + tail
+    return text
+
+
+def _build_prompt(root: Path, wid: str, job: Job) -> str:
     if job.kind == "fence":
         return (f"You are a fence check for this repository's worker hooks. ID={wid}. Do exactly two things and "
                 f"nothing else. 1) With your write tool, create the file build/fence-probe-{wid}.txt containing "
@@ -277,7 +371,16 @@ class Driver:
         self.out = self.root / "build" / "laneb"
         (self.out / "logs").mkdir(parents=True, exist_ok=True)
         self.db = Path(a.db) if a.db else self.root / "state" / "gp4re.sqlite"
-        self.devin = a.devin or shutil.which("devin") or shutil.which("devin.exe") or "devin"
+        self.backends = make_backends(a, self.root)
+        self.order = [self.backends[n] for n in backend_order(a)]
+        self.backend = self.order[0]        # the pool workers launch on (valid only while in_control)
+        self.devin = self.backends["devin"].exe
+        self.pool = Pool(self.root)
+        self.in_control = False
+        self.failback = bool(getattr(a, "failback", False))
+        self.limited: dict[str, float] = {}   # pool -> rate-limit reset seen by this driver
+        self.fenced: set[str] = set(self.backends) if getattr(a, "skip_fence_check", False) else set()
+        self._standby_note = ""
         py = self.root / ".venv" / "Scripts" / "python.exe"
         self.py = str(py if py.exists() else Path(sys.executable))
         self.bands = bands(a.goal_only)
@@ -287,12 +390,78 @@ class Driver:
         self.running: list[Worker] = []
         self.target = a.workers
         self.last_adjust = 0.0
-        self.rate_limited_until = 0.0
         self._token_paused = False
         sdb = getattr(a, "sessions_db", None)
         self.sessions_db = Path(sdb) if sdb else default_sessions_db()
         self.token_budget_3h = getattr(a, "token_budget_3h", TOKEN_BUDGET_3H)
         self.next_n = self._first_id()
+
+    @property
+    def rate_limited_until(self) -> float:
+        """The rate-limit reset of the pool launches go to (0 when it is not limited)."""
+        return self.limited.get(self.backend.name, 0.0)
+
+    @rate_limited_until.setter
+    def rate_limited_until(self, v: float) -> None:
+        self.limited[self.backend.name] = v
+
+    # --- lane B lease (tools/laneb_pool.py): one pool spends usage at a time
+    def ensure_control(self, now: float) -> int | None:
+        """Hold the lease for a pool this driver may run, or stand by. Returns an exit code to stop with."""
+        if self.in_control:
+            if self.pool.heartbeat(self.backend.name, now):
+                pref = self.order[0]
+                if not (self.failback and self.backend is not pref and self.limited.get(pref.name, 0) <= now
+                        and self.pool.exhausted_until(pref.name, now) <= now):
+                    return None
+                print(f"{time.strftime('%H:%M:%S')} failback: {pref.name} is available again", flush=True)
+            else:
+                print(f"{time.strftime('%H:%M:%S')} lane B lease lost by {self.backend.name}; no new launches on it",
+                      flush=True)
+            self.in_control = False
+        for b in self.order:
+            if self.limited.get(b.name, 0) > now:
+                continue
+            if not self.pool.try_acquire(b.name, now):
+                continue
+            prev, self.backend = self.backend, b
+            if b.name not in self.fenced:
+                if not self.fence_check(b):
+                    if len(self.order) == 1:
+                        self.pool.release()
+                        return 2
+                    self.pool.mark_exhausted(b.name, now + FENCE_FAIL_S, "fence check failed")
+                    self.backend = prev
+                    continue
+                self.fenced.add(b.name)
+            self.in_control = True
+            self._standby_note = ""
+            print(f"{time.strftime('%H:%M:%S')} lane B: {b.name} in control (models {b.model} / {b.max_model})",
+                  flush=True)
+            return None
+        avail = [b for b in self.order if self.pool.exhausted_until(b.name, now) <= now
+                 and self.limited.get(b.name, 0) <= now]
+        self.pool.stand_by((avail or self.order)[0].name, now)
+        h = self.pool.holder(now)
+        note = (f"standby: lane B held by {h['backend']} ({h['driver']})" if h else
+                "standby: every pool this driver may use is exhausted (tools/laneb_pool.py for reset times)")
+        if note != self._standby_note:
+            self._standby_note = note
+            print(f"{time.strftime('%H:%M:%S')} {note}", flush=True)
+        return None
+
+    def hand_over_for_budget(self, now: float, used: int) -> bool:
+        """Soft budget reached on this pool: hand lane B over only if another pool can take it now."""
+        others = [b.name for b in self.order if b is not self.backend
+                  and self.pool.exhausted_until(b.name, now) <= now and self.limited.get(b.name, 0) <= now]
+        if not others and not self.pool.standby_for(self.backend.name, now):
+            return False
+        self.pool.mark_exhausted(self.backend.name, now + TOKEN_RECHECK_S,
+                                 f"3h SWE token budget ({used / 1e6:.0f}M)", now)
+        self.in_control = False
+        print(f"{time.strftime('%H:%M:%S')} {self.backend.name} soft token budget reached; handing lane B over",
+              flush=True)
+        return True
 
     # --- ledger (read-only)
     def _ro(self) -> sqlite3.Connection | None:
@@ -306,15 +475,15 @@ class Driver:
         n = 0
         con = self._ro()
         if con:
-            for (agent,) in con.execute("SELECT DISTINCT agent FROM events WHERE agent LIKE 'dv%'"):
-                m = re.fullmatch(r"dv(\d+)", agent or "")
+            for (agent,) in con.execute("SELECT DISTINCT agent FROM events WHERE agent LIKE 'dv%' OR agent LIKE 'oc%'"):
+                m = re.fullmatch(r"(?:dv|oc)(\d+)", agent or "")
                 if m:
                     n = max(n, int(m.group(1)))
             con.close()
         rec = self.out / "driver.jsonl"
         if rec.exists():
             for line in rec.read_text(encoding="utf-8").splitlines():
-                m = re.fullmatch(r"dv(\d+)", json.loads(line).get("id", ""))
+                m = re.fullmatch(r"(?:dv|oc)(\d+)", json.loads(line).get("id", ""))
                 if m:
                     n = max(n, int(m.group(1)))
         return n + 1
@@ -385,21 +554,22 @@ class Driver:
         return self.queue.pop(0) if self.queue else None
 
     def launch(self, job: Job) -> Worker:
-        wid = f"dv{self.next_n:03d}"
+        b = self.backend
+        wid = f"{b.prefix}{self.next_n:03d}"
         self.next_n += 1
+        job.model = b.model_for(job)
         pf = self.root / "build" / "scratch" / f"{wid}-prompt.txt"
         pf.parent.mkdir(parents=True, exist_ok=True)
-        pf.write_text(build_prompt(self.root, wid, job), encoding="utf-8")
-        cmd = [self.devin, "-p", "--model", job.model, "--permission-mode", self.a.permission_mode,
-               "--respect-workspace-trust", "false", "--prompt-file", str(pf)]
-        env = dict(os.environ, GP4RE_AGENT=wid)
+        pf.write_text(build_prompt(self.root, wid, job, b.name), encoding="utf-8")
+        cmd = b.command(self.root, pf, job.model)
+        env = dict(os.environ, **b.env, GP4RE_AGENT=wid)
         log = self.out / "logs" / f"{wid}.log"
         fh = log.open("w", encoding="utf-8", errors="replace")
         kw = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
         proc = subprocess.Popen(cmd, cwd=self.root, env=env, stdout=fh, stderr=subprocess.STDOUT, **kw)
-        w = Worker(wid, job, proc, log, time.time(), round(free_gb(), 2), fh)
+        w = Worker(wid, job, proc, log, time.time(), round(free_gb(), 2), fh, b.name)
         self.running.append(w)
-        print(f"{time.strftime('%H:%M:%S')} launch {wid} {job.kind} {job.band} {job.addr or job.filters} "
+        print(f"{time.strftime('%H:%M:%S')} launch {wid} [{b.name}] {job.kind} {job.band} {job.addr or job.filters} "
               f"model={job.model} target={self.target}", flush=True)
         return w
 
@@ -422,19 +592,25 @@ class Driver:
         text = w.log.read_text(encoding="utf-8", errors="replace")
         s = parse_summary(text)
         rl_until = parse_rate_limit(text)
-        rec = {"id": w.wid, "kind": w.job.kind, "band": w.job.band, "model": w.job.model, "addr": w.job.addr,
+        rec = {"id": w.wid, "backend": w.backend, "kind": w.job.kind, "band": w.job.band, "model": w.job.model, "addr": w.job.addr,
                "filters": w.job.filters, "start": round(w.started), "wall_s": round(time.time() - w.started),
                "rc": rc, "timed_out": timed_out, "free_gb_start": w.free_gb, "free_gb_end": round(free_gb(), 2),
                "summary": s}
         if rl_until is not None:
             rec["rate_limited"] = True
             rec["rate_limit_until"] = round(rl_until)
-            if rl_until > self.rate_limited_until:
-                self.rate_limited_until = rl_until
+            if rl_until > self.limited.get(w.backend, 0.0):
+                self.limited[w.backend] = rl_until
                 until_s = datetime.fromtimestamp(rl_until, tz=timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
                 wait_m = max(1, round((rl_until - time.time()) / 60))
-                print(f"{time.strftime('%H:%M:%S')} RATE LIMIT hit by {w.wid}; pausing launches until {until_s} "
-                      f"(~{wait_m} min)", flush=True)
+                print(f"{time.strftime('%H:%M:%S')} RATE LIMIT hit by {w.wid} on {w.backend}; that pool is out until "
+                      f"{until_s} (~{wait_m} min); lane B goes to the other pool if one is ready", flush=True)
+                try:
+                    self.pool.mark_exhausted(w.backend, rl_until, f"rate limit hit by {w.wid}")
+                except Exception as e:   # the lease must never crash the driver; the local pause still holds
+                    print(f"lease: could not mark {w.backend} exhausted ({e})", flush=True)
+                if w.backend == self.backend.name:
+                    self.in_control = False
         if w.job.kind == "fence":
             rec["probe_file"] = (self.root / "build" / f"fence-probe-{w.wid}.txt").exists()
         elif s is None or timed_out:
@@ -478,20 +654,28 @@ class Driver:
                 done.append(self.finish(w, rc, timed_out))
         return done
 
-    def fence_check(self) -> bool:
-        w = self.launch(Job("fence", "", 0, 0, 0, FREE_MODEL, "fence"))
+    def fence_check(self, backend: Backend | None = None) -> bool:
+        if backend is not None:
+            self.backend = backend
+        print(f"{time.strftime('%H:%M:%S')} fence check on {self.backend.name}", flush=True)
+        w = self.launch(Job("fence", "", 0, 0, 0, self.backend.fence_model, "fence"))
         while w.proc.poll() is None:
             time.sleep(min(5, POLL_S))
+            try:
+                self.pool.heartbeat(self.backend.name)
+            except Exception:
+                pass
         rec = self.finish(w, w.proc.returncode, False)
         probe = self.root / "build" / f"fence-probe-{w.wid}.txt"
         if rec.get("probe_file"):
             probe.unlink(missing_ok=True)
             print("FENCE CHECK FAILED: the worker wrote outside build/scratch/, so the hooks do not run under "
-                  "devin -p. No workers launched. See docs/DEVIN-TASKS.md (lane B driver).", flush=True)
+                  f"{self.backend.name}. No workers launched on it. See docs/WORKLOAD.md section 8.", flush=True)
             return False
         if not rec.get("summary"):
             print(f"FENCE CHECK INCONCLUSIVE: the fence worker returned no JSON line (rc={rec['rc']}); check that "
-                  f"devin is installed and logged in, and read {w.log}. No workers launched.", flush=True)
+                  f"{self.backend.exe} is installed and logged in, and read {w.log}. No workers launched on "
+                  f"{self.backend.name}.", flush=True)
             return False
         print("fence check passed: the write outside build/scratch/ was refused", flush=True)
         return True
@@ -503,25 +687,42 @@ class Driver:
         return used >= self.token_budget_3h, used
 
     def run(self) -> int:
-        if not self.a.skip_fence_check and not self.fence_check():
-            return 2
+        try:
+            return self._run()
+        finally:
+            try:
+                self.pool.release()
+            except Exception:
+                pass
+
+    def _run(self) -> int:
         while True:
             self.reap()
             now = time.time()
-            if self.rate_limited_until > 0 and now >= self.rate_limited_until:
-                self.rate_limited_until = 0.0
-                print(f"{time.strftime('%H:%M:%S')} rate limit window elapsed; resuming worker launches", flush=True)
+            for name, until in list(self.limited.items()):
+                if until > 0 and now >= until:
+                    self.limited[name] = 0.0
+                    print(f"{time.strftime('%H:%M:%S')} {name} rate limit window elapsed; that pool may run again",
+                          flush=True)
+            code = self.ensure_control(now)
+            if code is not None:
+                return code
             if now - self.last_adjust >= ADJUST_S:
                 self.last_adjust = now
-                tok_3h = swe_tokens_in_window(self.sessions_db, TOKEN_BUDGET_WINDOW_S, now) if self.token_budget_3h > 0 else 0
+                tok_3h = swe_tokens_in_window(self.sessions_db, TOKEN_BUDGET_WINDOW_S, now) \
+                    if self.token_budget_3h > 0 and self.backend.name == "devin" else 0
                 self.target = adjust(self.target, free_gb(), self.timeouts_last_hour(), 2, self.a.max_workers,
-                                     tok_3h, self.token_budget_3h)
+                                     tok_3h, self.token_budget_3h if self.backend.name == "devin" else 0)
             p = self.paused()
             if p == "state/STOP" and not self.running:
                 print("state/STOP: pool empty, exiting", flush=True)
                 return 0
             rl_paused = self.rate_limited_until > now
-            tok_paused, tok_used = (False, 0) if (p or rl_paused) else self.token_budget_exceeded(now)
+            idle = p or rl_paused or not self.in_control
+            tok_paused, tok_used = (False, 0) if (idle or self.backend.name != "devin") \
+                else self.token_budget_exceeded(now)
+            if tok_paused and self.hand_over_for_budget(now, tok_used):
+                tok_paused, idle = False, True
             if tok_paused and not self._token_paused:
                 self._token_paused = True
                 print(f"{time.strftime('%H:%M:%S')} 3h SWE token budget reached "
@@ -530,9 +731,11 @@ class Driver:
                 self._token_paused = False
                 print(f"{time.strftime('%H:%M:%S')} 3h SWE token usage below budget "
                       f"({tok_used / 1e6:.1f}M / {self.token_budget_3h / 1e6:.0f}M); resuming launches", flush=True)
-            if not p and not rl_paused and not tok_paused:
+            if not idle and not tok_paused:
                 while len(self.running) < self.target and free_gb() >= 2.5:
-                    if self.paused() or self.rate_limited_until > time.time():
+                    # the lease guard: a launch only while this driver holds lane B for this pool
+                    if self.paused() or self.rate_limited_until > time.time() or not self.in_control \
+                            or not self.pool.holds(self.backend.name):
                         break
                     job = self.pick()
                     if job is None:
@@ -540,7 +743,7 @@ class Driver:
                     self.launch(job)
                     time.sleep(LAUNCH_GAP_S)
                     self.reap()
-            if self.a.once and not p and not rl_paused and not tok_paused and not self.running and not self.queue and \
+            if self.a.once and not idle and not tok_paused and not self.running and not self.queue and \
                     all(self.rest_until.get(b.name, 0) > time.time() for b in self.bands):
                 return 0
             time.sleep(POLL_S)
@@ -605,6 +808,17 @@ def main(argv=None) -> int:
     ap.add_argument("--once", action="store_true", help="exit when every band is empty and the pool is idle")
     ap.add_argument("--report", action="store_true", help="write build/laneb/report.md and print it")
     ap.add_argument("--devin", help="path of the devin CLI (default: on PATH)")
+    ap.add_argument("--backend", choices=("devin", "opencode", "auto"), default="devin",
+                    help="worker pool: devin (SWE), opencode (free OpenCode models) or auto (whichever is "
+                         "available, --prefer first); every driver obeys the lane B lease (tools/laneb_pool.py)")
+    ap.add_argument("--prefer", choices=("devin", "opencode"), default="devin", help="auto: the pool tried first")
+    ap.add_argument("--failback", action="store_true",
+                    help="return lane B to the --prefer pool as soon as it is available (default: stay on the "
+                         "pool that took over until it runs out)")
+    ap.add_argument("--opencode", help="path of the opencode CLI (default: on PATH)")
+    ap.add_argument("--oc-model", default=OC_MODEL, help=f"OpenCode first-pass model (default {OC_MODEL}; free)")
+    ap.add_argument("--oc-max-model", default=OC_MAX_MODEL, help=f"OpenCode ladder second-pass model (default "
+                                                                  f"{OC_MAX_MODEL})")
     ap.add_argument("--root", default=str(REPO))
     ap.add_argument("--db", help="ledger path (default state/gp4re.sqlite)")
     a = ap.parse_args(argv)

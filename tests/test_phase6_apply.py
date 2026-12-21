@@ -154,6 +154,28 @@ class GenerateTests(unittest.TestCase):
         self.assertIn("lint", res["errors"][0])
 
 
+class AlreadyAppliedTests(unittest.TestCase):
+    def row(self, line, old, new):
+        return {"line": str(line), "old": esc(old), "new": esc(new), "rule": "struct"}
+
+    def test_applied_file_is_recognised(self):
+        rows = [self.row(2, "b", "B"), self.row(3, "c", "x\ny")]
+        self.assertTrue(phase6_apply.already_applied("a\nB\nx\ny\n", rows))
+
+    def test_untouched_file_is_not(self):
+        self.assertFalse(phase6_apply.already_applied("a\nb\nc\n", [self.row(2, "b", "B")]))
+
+    def test_impl_row_with_a_later_spec_counts_as_applied(self):
+        rows = [self.row(2, 'GP4_IMPL(0x00401000, FUN_00401000, "cdecl() -> i32")',
+                         'GP4_IMPL(0x00401000, Name, "cdecl() -> i32")')]
+        self.assertTrue(phase6_apply.already_applied('a\nGP4_IMPL(0x00401000, Name, "cdecl(u32) -> i32")\n', rows))
+        self.assertFalse(phase6_apply.already_applied('a\nGP4_IMPL(0x00401000, Other, "cdecl() -> i32")\n', rows))
+
+    def test_half_applied_file_is_not(self):
+        rows = [self.row(2, "b", "B"), self.row(3, "c", "C")]
+        self.assertFalse(phase6_apply.already_applied("a\nB\nc\n", rows))
+
+
 class RealTsvTests(unittest.TestCase):
     def test_real_substitutions_apply_cleanly(self):
         tsv = REPO / "docs" / "types" / "phase6-substitutions.tsv"
@@ -161,10 +183,12 @@ class RealTsvTests(unittest.TestCase):
             self.skipTest("phase6-substitutions.tsv not present")
         res = phase6_apply.generate(tsv, REPO, REPO / "build" / "phase6" / "candidates",
                                     dry_run=True, check_lint=True)
-        self.assertEqual(res["files"], 143, res["errors"][:5])
-        self.assertEqual(res["rows"], 1310)
+        # the TSV is rewritten by later laptop passes (L9: 143 files, L11: 54) and files leave it as they
+        # are re-accepted, so no fixed count: every row applies, or its file already carries it
+        self.assertGreater(res["files"], 0)
         self.assertEqual(res["failed"], 0, res["errors"][:10])
         self.assertEqual(res["errors"], [])
+        self.assertEqual(res["files"], len(res["entries"]) + len(res["already_applied"]))
 
 
 if __name__ == "__main__":
