@@ -749,6 +749,30 @@ class Driver:
             time.sleep(POLL_S)
 
 
+def check_setup(a) -> bool:
+    """Before anything launches: drop pools whose CLI is not installed or whose model id is a placeholder.
+
+    In auto mode the driver carries on with the pool that is left. Nothing is written to the lease, so a pool
+    is back as soon as the driver restarts with its CLI found."""
+    backends, usable = make_backends(a, Path(a.root).resolve()), []
+    for name in backend_order(a):
+        b = backends[name]
+        if not shutil.which(b.exe):
+            print(f"{name}: cannot find its CLI ({b.exe}). Put it on PATH, or pass --{name} <full path>. "
+                  f"PowerShell: (Get-Command {name}).Source", flush=True)
+        elif any(c in m for m in (b.model, b.max_model) for c in "<>"):
+            print(f"{name}: model id {b.model!r} / {b.max_model!r} is a placeholder; use a real id", flush=True)
+        else:
+            usable.append(name)
+    if not usable:
+        print("no worker pool can run; nothing launched", flush=True)
+        return False
+    if a.backend == "auto" and len(usable) == 1:
+        print(f"running on {usable[0]} only: no takeover until the other pool is set up", flush=True)
+        a.backend = usable[0]
+    return True
+
+
 # ------------------------------------------------------------------ report
 
 def report(root: Path) -> str:
@@ -833,6 +857,8 @@ def main(argv=None) -> int:
             pass
         print(text)
         return 0
+    if not check_setup(a):
+        return 2
     return Driver(a).run()
 
 

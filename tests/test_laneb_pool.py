@@ -236,6 +236,33 @@ class Takeover(unittest.TestCase):
         drv.fence_check = lambda b=None: False
         self.assertEqual(drv.ensure_control(time.time()), 2)
 
+    def setup_args(self, **kw):
+        ns = dict(root=str(self.root), devin=sys.executable, opencode=sys.executable, model="swe",
+                  max_model=D.MAX_MODEL, oc_model="opencode/a", oc_max_model="opencode/b", backend="auto",
+                  prefer="devin", permission_mode="dangerous")
+        ns.update(kw)
+        return argparse.Namespace(**ns)
+
+    def test_missing_cli_falls_back_to_the_other_pool_without_touching_the_lease(self):
+        a = self.setup_args(devin="no-such-devin-cli")
+        self.assertTrue(D.check_setup(a))
+        self.assertEqual(a.backend, "opencode")
+        self.assertFalse((self.root / "state" / "laneb-pool.json").exists())
+
+    def test_no_usable_pool_stops_cleanly(self):
+        self.assertFalse(D.check_setup(self.setup_args(backend="devin", devin="no-such-devin-cli")))
+        self.assertEqual(D.main(["--root", str(self.root), "--devin", "no-such-devin-cli"]), 2)
+
+    def test_placeholder_model_is_refused(self):
+        a = self.setup_args(oc_model="opencode/<free-model>")
+        self.assertTrue(D.check_setup(a))
+        self.assertEqual(a.backend, "devin")
+
+    def test_both_pools_present_stays_auto(self):
+        a = self.setup_args()
+        self.assertTrue(D.check_setup(a))
+        self.assertEqual(a.backend, "auto")
+
 
 if __name__ == "__main__":
     unittest.main()
