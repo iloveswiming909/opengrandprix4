@@ -152,6 +152,7 @@ class Takeover(unittest.TestCase):
         self.assertEqual(cmd[:4], ["opencode", "run", "--model", "opencode/free-a"])
         self.assertIn("build/scratch/oc052-prompt.txt", cmd[4])
         self.assertEqual(b.env["GP4_FENCE"], "1")
+        self.assertEqual(Path(b.env["OPENCODE_DB"]), self.root.resolve() / "build" / "laneb" / "opencode.db")
         p = D.build_prompt(self.root, "oc052", D.Job("band", "--max-size 256", 3, 3, 8, "", "small"), "opencode")
         self.assertIn("gp4-guard.js", p)
         self.assertTrue(p.endswith("ID=oc052 FILTERS=--max-size 256 N=3 COUNT=3 CAP=8"))

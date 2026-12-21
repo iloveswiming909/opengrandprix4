@@ -77,6 +77,7 @@ OC_CONFIG = "config/opencode-laneb.json"
 TOKEN_RECHECK_S = 900    # a pool handed over for its soft token budget is re-checked after this
 NO_RESET_MAX_S = 4 * 3600  # longest wait when a limit message gives no reset time (doubles from 30 min)
 DEAD_WORKERS = 3          # this many OpenCode workers in a row dying without a summary counts as a limit
+FENCE_TIMEOUT_S = 600     # a fence check that hangs is stopped after this
 FENCE_FAIL_S = 24 * 3600  # auto mode: a pool whose fence check fails sits out this long
 REST_S = 1800            # a band whose worker found nothing rests this long
 ADJUST_S = 600           # budget re-check period
@@ -187,7 +188,10 @@ def make_backends(a, root: Path) -> dict[str, Backend]:
                          getattr(a, "permission_mode", "dangerous")),
         "opencode": Backend("opencode", "oc", oc, getattr(a, "oc_model", OC_MODEL),
                             getattr(a, "oc_max_model", OC_MAX_MODEL), getattr(a, "oc_model", OC_MODEL),
-                            env={"OPENCODE_CONFIG": str(root / OC_CONFIG), "GP4_FENCE": "1"}),
+                            # own database: OpenCode 2 (the desktop app) migrates the shared one to a layout
+                            # OpenCode 1 refuses ("Database is not empty and has no session table")
+                            env={"OPENCODE_CONFIG": str(root / OC_CONFIG), "GP4_FENCE": "1",
+                                 "OPENCODE_DB": str(root / "build" / "laneb" / "opencode.db")}),
     }
 
 
@@ -576,6 +580,8 @@ class Driver:
         log = self.out / "logs" / f"{wid}.log"
         fh = log.open("w", encoding="utf-8", errors="replace")
         kw = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
+        if b.name == "opencode":
+            kw["stdin"] = subprocess.DEVNULL      # `opencode run` reads stdin to its end when it is not a console
         proc = subprocess.Popen(cmd, cwd=self.root, env=env, stdout=fh, stderr=subprocess.STDOUT, **kw)
         w = Worker(wid, job, proc, log, time.time(), round(free_gb(), 2), fh, b.name)
         self.running.append(w)
@@ -692,13 +698,22 @@ class Driver:
             self.backend = backend
         print(f"{time.strftime('%H:%M:%S')} fence check on {self.backend.name}", flush=True)
         w = self.launch(Job("fence", "", 0, 0, 0, self.backend.fence_model, "fence"))
+        timed_out = False
         while w.proc.poll() is None:
+            if time.time() - w.started > FENCE_TIMEOUT_S:
+                timed_out = True
+                print(f"fence worker {w.wid} still running after {FENCE_TIMEOUT_S // 60} min; stopping it", flush=True)
+                self.kill(w)
+                w.proc.wait()
+                break
             time.sleep(min(5, POLL_S))
             try:
                 self.pool.heartbeat(self.backend.name)
             except Exception:
                 pass
-        rec = self.finish(w, w.proc.returncode, False)
+        rec = self.finish(w, w.proc.returncode, timed_out)
+        if w in self.running:
+            self.running.remove(w)
         probe = self.root / "build" / f"fence-probe-{w.wid}.txt"
         if rec.get("probe_file"):
             probe.unlink(missing_ok=True)
@@ -709,6 +724,9 @@ class Driver:
             print(f"FENCE CHECK INCONCLUSIVE: the fence worker returned no JSON line (rc={rec['rc']}); check that "
                   f"{self.backend.exe} is installed and logged in, and read {w.log}. No workers launched on "
                   f"{self.backend.name}.", flush=True)
+            tail = [x for x in re.sub(r"\x1b\[[0-9;]*m", "", w.log.read_text(encoding="utf-8", errors="replace"))
+                    .splitlines() if x.strip()][-5:]
+            print("  its last output:\n" + "\n".join("    " + x[:300] for x in tail or ["(none)"]), flush=True)
             return False
         print("fence check passed: the write outside build/scratch/ was refused", flush=True)
         return True

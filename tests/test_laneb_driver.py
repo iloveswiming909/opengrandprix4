@@ -331,6 +331,17 @@ class Run(unittest.TestCase):
         self.assertEqual(self.drive(), 2)
 
     @unittest.skipIf(os.name == "nt", "fake devin is a shebang script")
+    def test_hanging_fence_check_is_stopped(self):
+        self.fake.write_text("#!/bin/sh\nexec sleep 60\n")
+        saved, D.FENCE_TIMEOUT_S = D.FENCE_TIMEOUT_S, 0.3
+        try:
+            started = time.time()
+            self.assertEqual(self.drive(), 2)
+            self.assertLess(time.time() - started, 20)
+        finally:
+            D.FENCE_TIMEOUT_S = saved
+
+    @unittest.skipIf(os.name == "nt", "fake devin is a shebang script")
     def test_stop_marker_launches_nothing(self):
         (self.root / "state" / "STOP").write_text("")
         self.assertEqual(self.drive("--skip-fence-check"), 0)
