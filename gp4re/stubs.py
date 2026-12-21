@@ -19,6 +19,8 @@ modelled APIs have no effect outside memory the oracle already compares:
   user32    GetKeyNameTextA, LoadCursorA, SetCursor, ShowCursor, MapVirtualKeyA, MessageBoxA, MessageBoxExA,
             PostMessageA (queued, no effect here), PeekMessageA (always an empty queue)
   gdi32     SelectObject, SetTextColor, SetBkColor, GetTextExtentPoint32A
+  winspool  EnumPrintersA (seeded local level-4 printers), OpenPrinterA,
+            DocumentPropertiesA (a private DEVMODEA of seeded size), ClosePrinter
   winmm     timeGetTime
   CRT support (single-threaded run): Initialize/Enter/Leave/DeleteCriticalSection (XP field
             semantics), InterlockedIncrement/Decrement/Exchange, GetCurrentThreadId/ProcessId,
@@ -84,6 +86,8 @@ ERROR_IO_DEVICE = 1117
 FILE_HANDLE_BASE, FIND_HANDLE_BASE = 0x00001000, 0x00002000
 PREOPEN_LO, PREOPEN_HI = 0x00003000, 0x00004000   # handles a caller opened before this run
 REG_BASE = 0x00005000                              # handles of keys RegCreateKeyExA opens
+PRINT_HANDLE_BASE = 0x00006000
+DEVMODEA_SIZE = 0x9C                               # the public Windows-2000 DEVMODEA, without driver data
 MAX_IO = 0x00400000
 CREATE_NEW, CREATE_ALWAYS, TRUNCATE_EXISTING = 1, 2, 5
 FT_BASE = 0x01C208FF45C4C000   # 2002-06-01 00:00 UTC as a FILETIME: the wall clock's zero and the CRT start time
@@ -191,6 +195,35 @@ class ImportStubs:
         self._cur_ret = self._cur_esp = 0            # the in-flight stub call's return address/esp-after
         self.next_mutex = MUTEX_BASE
         self.mutex_names: set[str] = set()
+        self._printer_reset()
+
+    def _printer_reset(self) -> None:
+        """The fake print spooler. A stream of its own chooses the machine's printers, so
+        modelling winspool shifts no other draw of the case. Empty machines, one-machine
+        machines and machines with more printers than GP4's eight-entry table all occur."""
+        r = random.Random((self.seed * 0x9E3779B1 ^ 0x9B1A7E5) & 0xFFFFFFFFFFFF)
+        pick = r.randrange(100)
+        if pick < 20:
+            count = 0
+        elif pick < 45:
+            count = 1
+        elif pick < 70:
+            count = 2
+        elif pick < 88:
+            count = 3 + r.randrange(2)
+        else:
+            count = 9 + r.randrange(3)
+        self.printer_names = [f"GP4 Printer {i}" for i in range(count)]
+        self.printer_open_fail = {name: r.randrange(5) == 0 for name in self.printer_names}
+        extra = r.choice((0, 0, 0x10, 0x20, 0x40))
+        self.devmode_size = DEVMODEA_SIZE + extra
+        data = bytearray(self.devmode_size)
+        struct.pack_into("<HHHHI", data, 0x20, 0x0401, 0, DEVMODEA_SIZE, extra, 0)
+        struct.pack_into("<8h", data, 0x2C, 1, 9, 2970, 2100, 100, 1, 7, 1)
+        data[DEVMODEA_SIZE:] = r.randbytes(extra)
+        self.devmode_bytes = bytes(data)
+        self.next_printer = PRINT_HANDLE_BASE
+        self.open_printers: set[int] = set()
 
     def _wall_reset(self) -> None:
         """The wall clock (GetSystemTimeAsFileTime; docs/laptop/models/wall-clock.md). During the
@@ -517,6 +550,79 @@ class ImportStubs:
             self.closed.add(h)
             return 1, (h,)
         return 0, (h,)
+
+    # print spooler (the printer-selection path of Printer_ReadDevMode 0x00507a20)
+    def _printer_info4_need(self) -> int:
+        return 12 * len(self.printer_names) + sum(len(name) + 1 for name in self.printer_names)
+
+    def enum_printers(self, flags, machine, level, buf, size, p_needed, p_returned):
+        logged = (flags, self._cstring(machine) if machine else 0, level,
+                  self._norm(buf), size, self._norm(p_needed), self._norm(p_returned))
+        if level != 4:
+            raise Unsupported(f"EnumPrintersA level {level} is not modelled")
+        needed = self._printer_info4_need()
+        if p_needed:
+            self._write(p_needed, struct.pack("<I", needed))
+        if needed > size or (needed and not buf):
+            self.last_error = 122                     # ERROR_INSUFFICIENT_BUFFER
+            return 0, logged
+        if p_returned:
+            self._write(p_returned, struct.pack("<I", len(self.printer_names)))
+        out = bytearray(needed)
+        pos = 12 * len(self.printer_names)
+        for i, name in enumerate(self.printer_names):
+            raw = name.encode("latin1") + b"\0"
+            struct.pack_into("<III", out, 12 * i, buf + pos, 0, 2)   # name, no server, local printer
+            out[pos:pos + len(raw)] = raw
+            pos += len(raw)
+        if out:
+            self._write(buf, bytes(out))
+        return 1, logged
+
+    def open_printer(self, p_name, p_handle, p_default):
+        name = self._cstring(p_name) if p_name else ""
+        logged = (name if p_name else 0, self._norm(p_handle), self._norm(p_default))
+        if not p_handle:
+            self.last_error = 87                      # ERROR_INVALID_PARAMETER
+            return 0, logged
+        if name not in self.printer_names or self.printer_open_fail.get(name, True):
+            self._write(p_handle, bytes(4))
+            self.last_error = 1801                    # ERROR_INVALID_PRINTER_NAME
+            return 0, logged
+        h, self.next_printer = self.next_printer, self.next_printer + 4
+        self.open_printers.add(h)
+        self._write(p_handle, struct.pack("<I", h))
+        return 1, logged
+
+    def close_printer(self, h):
+        if h not in self.open_printers:
+            self.last_error = 6                       # ERROR_INVALID_HANDLE
+            return 0, (h,)
+        self.open_printers.remove(h)
+        return 1, (h,)
+
+    def _devmode_for(self, name: str) -> bytes:
+        data = bytearray(self.devmode_bytes)
+        raw = name.encode("latin1")[:31]
+        data[:32] = bytes(32)
+        data[:len(raw)] = raw
+        return bytes(data)
+
+    def document_properties(self, hwnd, hprinter, p_name, p_output, p_input, mode):
+        name = self._cstring(p_name) if p_name else ""
+        logged = (hwnd, hprinter, name if p_name else 0,
+                  self._norm(p_output), self._norm(p_input), mode)
+        if hprinter not in self.open_printers:
+            self.last_error = 6                       # ERROR_INVALID_HANDLE
+            return 0xFFFFFFFF, logged
+        if not (mode & 3):                            # neither DM_OUT_DEFAULT nor DM_OUT_BUFFER: size query
+            return self.devmode_size, logged
+        if mode & 2:                                  # DM_OUT_BUFFER
+            if not p_output:
+                self.last_error = 87                  # ERROR_INVALID_PARAMETER
+                return 0xFFFFFFFF, logged
+            self._write(p_output, self._devmode_for(name))
+        return 1, logged
 
     def _find_data(self, p, name: str) -> None:
         r = self.rng
@@ -1055,6 +1161,10 @@ STUBS = {
     "gdi32.dll!SetTextColor": (2, ImportStubs.set_color),
     "gdi32.dll!SetBkColor": (2, ImportStubs.set_color),
     "gdi32.dll!GetTextExtentPoint32A": (4, ImportStubs.text_extent),
+    "winspool.drv!EnumPrintersA": (7, ImportStubs.enum_printers),
+    "winspool.drv!OpenPrinterA": (3, ImportStubs.open_printer),
+    "winspool.drv!DocumentPropertiesA": (6, ImportStubs.document_properties),
+    "winspool.drv!ClosePrinter": (1, ImportStubs.close_printer),
     "winmm.dll!timeGetTime": (0, ImportStubs.tick),
     "kernel32.dll!InitializeCriticalSection": (1, ImportStubs.cs_init),
     "kernel32.dll!EnterCriticalSection": (1, ImportStubs.cs_enter),

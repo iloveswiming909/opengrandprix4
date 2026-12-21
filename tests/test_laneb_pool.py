@@ -1,0 +1,309 @@
+"""tools/laneb_pool.py and the driver's use of it: one pool holds lane B at a time, a rate limit hands it over,
+standby drivers wait, and an auto driver switches pools and back."""
+import argparse
+import json
+import sqlite3
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "tools"))
+import laneb_driver as D  # noqa: E402
+import laneb_pool as P  # noqa: E402
+
+
+class Lease(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.a = P.Pool(self.root, "host:1")   # a Devin driver
+        self.b = P.Pool(self.root, "host:2")   # an OpenCode driver
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_only_one_driver_holds_lane_b(self):
+        now = 1000.0
+        self.assertTrue(self.a.try_acquire("devin", now))
+        self.assertFalse(self.b.try_acquire("opencode", now + 1))
+        self.assertTrue(self.a.holds("devin", now + 1))
+        self.assertFalse(self.b.holds("opencode", now + 1))
+
+    def test_rate_limit_hands_over_and_blocks_the_pool_until_reset(self):
+        now = 1000.0
+        self.a.try_acquire("devin", now)
+        self.b.stand_by("opencode", now)
+        self.assertEqual(self.a.standby_for("devin", now), ["opencode"])
+        self.a.mark_exhausted("devin", now + 7200, "rate limit", now)
+        self.assertIsNone(self.a.holder(now + 1))
+        self.assertFalse(self.a.heartbeat("devin", now + 1))
+        self.assertTrue(self.b.try_acquire("opencode", now + 2))
+        self.assertFalse(self.a.try_acquire("devin", now + 3))            # exhausted and held
+        self.assertTrue(self.b.heartbeat("opencode", now + 7200))
+        self.assertFalse(self.a.try_acquire("devin", now + 7201))         # reset, but opencode still holds it
+        self.b.mark_exhausted("opencode", now + 9000, "free model limit", now + 7300)
+        self.assertTrue(self.a.try_acquire("devin", now + 7301))          # takeover back
+        log = [e["event"] for e in self.a.read(now + 7301)["log"]]
+        self.assertTrue(any("devin hands lane B over" in e for e in log))
+        self.assertTrue(any(e.startswith("opencode takes lane B") for e in log))
+
+    def test_stale_holder_is_taken_over(self):
+        now = 1000.0
+        self.a.try_acquire("devin", now)
+        self.assertFalse(self.b.try_acquire("opencode", now + P.HEARTBEAT_STALE_S - 1))
+        self.assertTrue(self.b.try_acquire("opencode", now + P.HEARTBEAT_STALE_S + 1))
+
+    def test_same_driver_can_switch_pools_and_release(self):
+        now = 1000.0
+        self.a.try_acquire("devin", now)
+        self.assertTrue(self.a.try_acquire("opencode", now + 1))
+        self.assertTrue(self.a.holds("opencode", now + 1))
+        self.a.release(now + 2)
+        self.assertIsNone(self.a.holder(now + 2))
+
+    def test_shorter_mark_does_not_shorten_a_longer_one(self):
+        now = 1000.0
+        self.a.mark_exhausted("devin", now + 7200, "rate limit", now)
+        self.a.mark_exhausted("devin", now + 60, "token budget", now)
+        self.assertEqual(self.a.exhausted_until("devin", now), now + 7200)
+        self.a.clear("devin", now)
+        self.assertEqual(self.a.exhausted_until("devin", now), 0.0)
+
+    def test_stale_lock_is_broken(self):
+        (self.root / "state").mkdir(exist_ok=True)
+        self.a.lock.write_text("crashed")
+        old = time.time() - P.LOCK_STALE_S - 5
+        import os
+        os.utime(self.a.lock, (old, old))
+        self.assertTrue(self.a.try_acquire("devin"))
+
+    def test_status_text(self):
+        self.a.try_acquire("devin", time.time())
+        self.assertIn("lane B holder: devin", P.status(self.root))
+
+
+class _Proc:
+    def poll(self):
+        return 0
+
+
+class Takeover(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        (self.root / ".devin" / "agents").mkdir(parents=True)
+        for f in ("gp4-worker.md", "gp4-worker-max.md"):
+            (self.root / ".devin" / "agents" / f).write_text((REPO / ".devin" / "agents" / f).read_text())
+        (self.root / "build").mkdir()
+        (self.root / "state").mkdir()
+        con = sqlite3.connect(self.root / "state" / "gp4re.sqlite")
+        con.executescript("CREATE TABLE events(id INTEGER PRIMARY KEY, ts REAL, addr INTEGER, agent TEXT, event TEXT,"
+                          " detail TEXT); CREATE TABLE ledger(addr INTEGER PRIMARY KEY, state TEXT, owner TEXT);"
+                          " CREATE TABLE attempts(id INTEGER PRIMARY KEY, addr INTEGER, ts REAL, summary TEXT);"
+                          " INSERT INTO events(agent) VALUES('dv049'), ('oc051');")
+        con.commit()
+        con.close()
+        self.saved = (D.POLL_S, D.LAUNCH_GAP_S, D.ADJUST_S)
+        D.POLL_S, D.LAUNCH_GAP_S, D.ADJUST_S = 0.02, 0, 10**9
+
+    def tearDown(self):
+        D.POLL_S, D.LAUNCH_GAP_S, D.ADJUST_S = self.saved
+        self.tmp.cleanup()
+
+    def driver(self, backend="auto", **kw):
+        ns = dict(root=str(self.root), db=None, devin="devin", opencode="opencode", goal_only=True, workers=1,
+                  max_workers=1, permission_mode="dangerous", model="swe", max_model=D.MAX_MODEL,
+                  oc_model="opencode/free-a", oc_max_model="opencode/free-b", worker_timeout=60,
+                  token_budget_3h=0, sessions_db=None, skip_fence_check=True, once=True, backend=backend,
+                  prefer="devin", failback=False)
+        ns.update(kw)
+        return D.Driver(argparse.Namespace(**ns))
+
+    def fake_launches(self, drv, script):
+        """script(backend, n) -> log text; records (wid, backend, model) per launch."""
+        launched = []
+
+        def launch(job):
+            b = drv.backend
+            wid = f"{b.prefix}{drv.next_n:03d}"
+            drv.next_n += 1
+            job.model = b.model_for(job)
+            log = drv.out / "logs" / f"{wid}.log"
+            log.write_text(script(b.name, len(launched)), encoding="utf-8")
+            launched.append((wid, b.name, job.model))
+            w = D.Worker(wid, job, _Proc(), log, time.time(), 8.0, log.open("r", encoding="utf-8"), b.name)
+            drv.running.append(w)
+            return w
+
+        drv.launch = launch
+        return launched
+
+    def test_ids_continue_after_both_prefixes(self):
+        self.assertEqual(self.driver().next_n, 52)
+
+    def test_opencode_command_and_prompt(self):
+        drv = self.driver()
+        b = drv.backends["opencode"]
+        pf = self.root / "build" / "scratch" / "oc052-prompt.txt"
+        cmd = b.command(self.root, pf, "opencode/free-a")
+        self.assertEqual(cmd[:4], ["opencode", "run", "--model", "opencode/free-a"])
+        self.assertIn("build/scratch/oc052-prompt.txt", cmd[4])
+        self.assertEqual(b.env["GP4_FENCE"], "1")
+        self.assertEqual(Path(b.env["OPENCODE_DB"]), self.root.resolve() / "build" / "laneb" / "opencode.db")
+        p = D.build_prompt(self.root, "oc052", D.Job("band", "--max-size 256", 3, 3, 8, "", "small"), "opencode")
+        self.assertIn("gp4-guard.js", p)
+        self.assertTrue(p.endswith("ID=oc052 FILTERS=--max-size 256 N=3 COUNT=3 CAP=8"))
+        self.assertEqual(b.model_for(D.Job("max", "", 1, 1, 10, "", "x", "0x1")), "opencode/free-b")
+
+    def test_opencode_rate_limit_text_is_recognised(self):
+        self.assertIsNotNone(D.parse_rate_limit("AI_APICallError: status 429 Too Many Requests"))
+        self.assertIsNotNone(D.parse_rate_limit("Error: free usage limit reached for this model"))
+        # the real CLI's output (opencode-ai 1.19.6 against a mock 429, 2026-12-21)
+        self.assertIsNotNone(D.parse_rate_limit("\x1b[91m\x1b[1mError: \x1b[0mRate limit exceeded. Please try again later."))
+        self.assertIsNotNone(D.parse_rate_limit('{"type":"FreeUsageLimitError"}'))
+        self.assertIsNone(D.parse_rate_limit('{"agent": "oc1", "accepted": ["0x00429fcd"]}'))
+
+    def test_auto_driver_switches_pool_on_rate_limit(self):
+        drv = self.driver()
+        drv.peek_count = lambda job: 1 if job.band == "big-ready" else 0
+
+        def script(backend, n):
+            if backend == "devin":
+                return "Error: Reached free model rate limit. Your limit will reset in 2 hours."
+            return json.dumps({"agent": "oc", "accepted": [], "deferred": []})
+
+        launched = self.fake_launches(drv, script)
+        self.assertEqual(drv.run(), 0)
+        self.assertEqual([b for _, b, _ in launched], ["devin", "opencode"])
+        self.assertEqual(launched[1][2], "opencode/free-a")
+        self.assertTrue(launched[1][0].startswith("oc"))
+        pool = P.Pool(self.root, "x")
+        self.assertGreater(pool.exhausted_until("devin"), time.time() + 3600)
+        self.assertIsNone(pool.holder())                     # released on exit
+
+    def test_single_pool_driver_stands_by_while_the_other_holds_lane_b(self):
+        other = P.Pool(self.root, "elsewhere:9")
+        self.assertTrue(other.try_acquire("opencode"))
+        drv = self.driver(backend="devin")
+        launched = self.fake_launches(drv, lambda b, n: json.dumps({"agent": "dv", "accepted": [], "deferred": []}))
+        self.assertIsNone(drv.ensure_control(time.time()))
+        self.assertFalse(drv.in_control)
+        self.assertIsNone(drv.pick() if drv.in_control else None)
+        self.assertEqual(launched, [])
+        self.assertIn("devin", {s["backend"] for s in other.read()["standby"].values()})
+        other.mark_exhausted("opencode", time.time() + 600, "free model limit")
+        drv.ensure_control(time.time())
+        self.assertTrue(drv.in_control)                      # takes over once opencode runs out
+        self.assertEqual(drv.backend.name, "devin")
+
+    def test_token_budget_hands_over_only_to_a_ready_pool(self):
+        drv = self.driver(backend="devin")
+        drv.ensure_control(time.time())
+        self.assertFalse(drv.hand_over_for_budget(time.time(), 190_000_000))   # nobody waiting: keep it
+        self.assertTrue(drv.in_control)
+        P.Pool(self.root, "elsewhere:9").stand_by("opencode")
+        self.assertTrue(drv.hand_over_for_budget(time.time(), 190_000_000))
+        self.assertFalse(drv.in_control)
+        self.assertTrue(P.Pool(self.root, "elsewhere:9").try_acquire("opencode"))
+
+    def test_failback_returns_to_the_preferred_pool(self):
+        drv = self.driver(failback=True)
+        pool = P.Pool(self.root, "x")
+        pool.mark_exhausted("devin", time.time() + 0.2, "rate limit")
+        drv.ensure_control(time.time())
+        self.assertEqual(drv.backend.name, "opencode")
+        time.sleep(0.25)
+        drv.ensure_control(time.time())
+        self.assertEqual(drv.backend.name, "devin")
+
+    def test_sticky_without_failback(self):
+        drv = self.driver()
+        pool = P.Pool(self.root, "x")
+        pool.mark_exhausted("devin", time.time() + 0.2, "rate limit")
+        drv.ensure_control(time.time())
+        time.sleep(0.25)
+        drv.ensure_control(time.time())
+        self.assertEqual(drv.backend.name, "opencode")
+
+    def test_failed_fence_in_auto_mode_benches_that_pool(self):
+        drv = self.driver(skip_fence_check=False)
+        drv.fence_check = lambda b=None: b.name != "devin"
+        drv.ensure_control(time.time())
+        self.assertEqual(drv.backend.name, "opencode")
+        self.assertGreater(P.Pool(self.root, "x").exhausted_until("devin"), time.time() + 3600)
+
+    def test_failed_fence_on_a_single_pool_stops(self):
+        drv = self.driver(backend="opencode", skip_fence_check=False)
+        drv.fence_check = lambda b=None: False
+        self.assertEqual(drv.ensure_control(time.time()), 2)
+
+    def ended(self, drv, text, rc=1, backend="opencode"):
+        log = drv.out / "logs" / "oc900.log"
+        log.write_text(text, encoding="utf-8")
+        w = D.Worker("oc900", D.Job("band", "", 1, 1, 4, "m", "big"), _Proc(), log, time.time(), 8.0,
+                     log.open("r", encoding="utf-8"), backend)
+        return drv.limit_from(w, rc, D.parse_summary(text), text)
+
+    def test_wait_doubles_without_a_reset_time_and_resets_on_success(self):
+        drv, msg, waits = self.driver(), "Error: Rate limit exceeded. Please try again later.", []
+        for _ in range(5):
+            waits.append(round((self.ended(drv, msg) - time.time() - D.RATE_LIMIT_PAD_S) / 60))
+        self.assertEqual(waits, [30, 60, 120, 240, 240])
+        self.assertIsNone(self.ended(drv, 'Rate limit exceeded\n\x1b[0m{"agent": "oc900", "accepted": []}', rc=0))
+        self.assertEqual(drv.strikes["opencode"], 0)
+
+    def test_workers_in_flight_share_one_strike(self):
+        drv = self.driver()
+        drv.limited["opencode"] = self.ended(drv, "Rate limit exceeded")
+        self.ended(drv, "Rate limit exceeded")
+        self.assertEqual(drv.strikes["opencode"], 1)
+
+    def test_masked_limit_is_caught_after_three_dead_workers(self):
+        drv = self.driver()
+        got = [self.ended(drv, "Error: Unexpected server error") for _ in range(3)]
+        self.assertEqual([g is None for g in got], [True, True, False])
+
+    def test_limit_during_the_fence_check_is_not_a_fence_failure(self):
+        drv = self.driver(backend="opencode", skip_fence_check=False)
+
+        def limited(b=None):
+            drv.limited["opencode"] = time.time() + 1800
+            return False
+
+        drv.fence_check = limited
+        self.assertIsNone(drv.ensure_control(time.time()))    # waits instead of stopping
+        self.assertLess(P.Pool(self.root, "x").exhausted_until("opencode"), time.time() + 3600)
+
+    def setup_args(self, **kw):
+        ns = dict(root=str(self.root), devin=sys.executable, opencode=sys.executable, model="swe",
+                  max_model=D.MAX_MODEL, oc_model="opencode/a", oc_max_model="opencode/b", backend="auto",
+                  prefer="devin", permission_mode="dangerous")
+        ns.update(kw)
+        return argparse.Namespace(**ns)
+
+    def test_missing_cli_falls_back_to_the_other_pool_without_touching_the_lease(self):
+        a = self.setup_args(devin="no-such-devin-cli")
+        self.assertTrue(D.check_setup(a))
+        self.assertEqual(a.backend, "opencode")
+        self.assertFalse((self.root / "state" / "laneb-pool.json").exists())
+
+    def test_no_usable_pool_stops_cleanly(self):
+        self.assertFalse(D.check_setup(self.setup_args(backend="devin", devin="no-such-devin-cli")))
+        self.assertEqual(D.main(["--root", str(self.root), "--devin", "no-such-devin-cli"]), 2)
+
+    def test_placeholder_model_is_refused(self):
+        a = self.setup_args(oc_model="opencode/<free-model>")
+        self.assertTrue(D.check_setup(a))
+        self.assertEqual(a.backend, "devin")
+
+    def test_both_pools_present_stays_auto(self):
+        a = self.setup_args()
+        self.assertTrue(D.check_setup(a))
+        self.assertEqual(a.backend, "auto")
+
+
+if __name__ == "__main__":
+    unittest.main()

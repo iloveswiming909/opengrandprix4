@@ -127,14 +127,18 @@ History:
   chat session had to launch every worker. So Devin now takes every size, run headless by
   `tools/laneb_driver.py`, and Claude becomes the lead and the escalation tier
   (`docs/PLAN-2026-12-19-devin-first.md`).
+- On 2026-12-21 the owner added two pools beside Devin, without replacing it: OpenCode (desktop, free OpenCode
+  models) as a second lane B worker pool, and the Codex CLI (laptop, ChatGPT Free). Devin SWE's hidden rate limit
+  locks lane B out for about 2 hours at a time (once 20). The lane B lease below makes sure only one pool spends
+  its usage at a time and that the other takes over when it runs out.
 
 | Session | Budget | Owns | Does not do |
 |---|---|---|---|
-| Desktop, lane B: `tools/laneb_driver.py` | none (SWE, SWE Max) | every function in the claim order; the free ladder; dead-worker recovery; `build/laneb/report.md` | lead-only commands; paid models |
+| Desktop, lane B: `tools/laneb_driver.py` | none (Devin SWE, SWE Max; or OpenCode's free models when Devin is out) | every function in the claim order; the free ladder; dead-worker recovery; `build/laneb/report.md`; the lane B lease | lead-only commands; paid models; two pools at once |
 | Desktop, Devin lanes A1, A2 (`docs/DEVIN-TASKS.md`) | none (SWE Max) | gate, harness, oracle (A1); COM and Win32 models, stubs, tools, lifter (A2); by pull request from worktrees `../ogp4-devin`, `../ogp4-devin2` | edits in the main checkout; Fusion |
 | Desktop, Devin lane C | none (SWE Max) | specs and layouts for strengthen requests and runtime-pending functions, by pull request from `../ogp4-devinc` | gate code |
 | Desktop, Claude lead (`prompts/lead.md`) | Claude | the ledger's lead-only commands; the daily checkpoint; rulings, waivers, names, audits, export; re-verify batches; Opus retries of the driver's deferrals; the in-game steps with the owner | worker waves; sub-agents for code fixes, models and layouts |
-| Laptop (`docs/LAPTOP-TASKS.md`) | none (Devin CLI, SWE) | L10, L12, L11 proposals by pull request | the ledger, builds, workers |
+| Laptop (`docs/LAPTOP-TASKS.md`) | none (Codex CLI on ChatGPT Free first; Devin CLI, SWE, when Codex is out) | L10, L12, L11 proposals by pull request | the ledger, builds, workers |
 
 How they run at the same time:
 
@@ -153,3 +157,67 @@ How they run at the same time:
 - **Measures.** Lane B: `tools/laneb_driver.py --report` (accepts per worker-hour and accept rate per pass).
   Claude: `tools/token_report.py` (priced tokens per accept). If the meter ever starts counting SWE, go back to
   the 2026-12-18 split.
+
+### Lane B pools and the lease (from 2026-12-21)
+
+Lane B has two worker pools. Devin SWE stays the default; OpenCode is the second pool, not a replacement.
+
+| Pool | Started as | Worker ids | Models | Fence |
+|---|---|---|---|---|
+| Devin | `devin -p` | `dv###` | `swe`, ladder `swe-2-1-max` | `.devin/hooks.v1.json` -> `tools/hooks/guard.py --devin` |
+| OpenCode | `opencode run` (config `config/opencode-laneb.json`) | `oc###` | `--oc-model`, `--oc-max-model` (free OpenCode models; `opencode models opencode` lists them) | `.opencode/plugin/gp4-guard.js` -> `tools/hooks/guard.py` |
+
+Rules, enforced by `tools/laneb_pool.py` (lease file `state/laneb-pool.json`, untracked):
+
+1. **One pool in control.** A driver launches a worker only while it holds the lease for its pool. Any other
+   driver stands by and launches nothing. A holder whose heartbeat is 5 minutes old is dead, and the lease is free.
+2. **Takeover on exhaustion.** A worker's rate-limit message (Devin's reset time, or OpenCode's 429 / usage-limit
+   errors) marks that pool exhausted until its reset and drops its hold, so the other pool takes lane B on its
+   next poll (20 s). Devin's soft 3-hour token budget also hands lane B over, but only when the other pool is
+   ready to take it; otherwise Devin just pauses, as before.
+3. **Sticky.** The pool that took over keeps lane B until it runs out, then control goes back. `--failback`
+   returns lane B to the `--prefer` pool as soon as that pool is available again.
+4. **Fence per pool.** Each pool gets its fence check the first time it takes lane B. In auto mode a pool that
+   fails it sits out for 24 hours; a single-pool driver stops (exit 2).
+5. Running workers of a pool that just ran out finish on their own (their claims are released and retried if
+   they die). Only new launches move.
+
+How to run it on the desktop:
+
+```
+# one driver, both pools (recommended)
+.venv\Scripts\python.exe tools/laneb_driver.py --backend auto --prefer devin
+
+# or two drivers side by side: one works, the other stands by
+.venv\Scripts\python.exe tools/laneb_driver.py --backend devin
+.venv\Scripts\python.exe tools/laneb_driver.py --backend opencode
+
+.venv\Scripts\python.exe tools/laneb_pool.py                  # who holds lane B, which pool is out until when
+.venv\Scripts\python.exe tools/laneb_pool.py --clear devin    # forget a mark after checking by hand
+```
+
+OpenCode setup (once): the desktop app does not need to be open, but the driver needs the `opencode` CLI on
+PATH (`npm i -g opencode-ai`, or `--opencode <path>`). Check `opencode run --help` accepts `--model`, and run
+`opencode models opencode` to pick current free model ids for `--oc-model` / `--oc-max-model` (they rotate;
+the default is `opencode/deepseek-v4.1-flash-free`, which OpenCode lists as zero-retention and not used for
+training; several others, `big-pickle` included, may use what they are sent). The game folders are never sent
+(the fence refuses them). If the first
+fence check on OpenCode fails, the plugin did not load: check that `.opencode/plugin/gp4-guard.js` is in the
+checkout, and try moving it to `.opencode/plugins/`.
+
+Limits (checked 2026-12-21): OpenCode's free models are limited too, but the docs give no figure or reset time.
+Users have reported a cap of about 200 requests (unconfirmed, June 2026) and lockouts of more than a day. Its
+error carries no reset time, so the driver waits 30 minutes, then doubles up to 4 hours until a worker gets
+through. Plan on OpenCode filling gaps, not carrying lane B alone; `--workers 2 --max-workers 2` spends it slower.
+
+The driver's OpenCode workers use their own database, `build/laneb/opencode.db` (`OPENCODE_DB`), because the
+OpenCode 2 desktop app migrates the shared one to a layout the OpenCode 1 CLI refuses. For `opencode` commands
+by hand, set it first: `$env:OPENCODE_DB = "$PWD\build\laneb\opencode.db"`.
+
+The fence was checked with the real CLI (`opencode-ai` 1.19.6 on Linux, mock model): the write outside
+`build/scratch/` and the lead-only command were refused. OpenCode V2 can run through a shared background service
+and is not checked; the driver's fence check decides on the PC.
+
+The report (`--report`) keeps passes per model, so Devin and OpenCode accept rates can be compared. If
+OpenCode's accept rate stays far below Devin SWE's, keep OpenCode as standby only.
+
