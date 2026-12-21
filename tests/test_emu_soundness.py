@@ -18,10 +18,11 @@ from gp4re.spec import parse
 
 
 BASE, TARGET, INIT, DLL, IMPL = 0x400000, 0x401000, 0x527453, 0x10000000, 0x10001000
+DATA = 0x528000
 
 
 def images(original: bytes, reconstruction: bytes, data: dict[int, bytes] | None = None):
-    game = bytearray(0x128000)
+    game = bytearray(0x129000)
     game[TARGET - BASE: TARGET - BASE + len(original)] = original
     game[INIT - BASE] = 0xC3
     for addr, raw in (data or {}).items():
@@ -29,8 +30,9 @@ def images(original: bytes, reconstruction: bytes, data: dict[int, bytes] | None
     recon = bytearray(0x3000)
     recon[IMPL - DLL: IMPL - DLL + len(reconstruction)] = reconstruction
     code = Section(".text", TARGET, 0x127000, 0x127000, 0x60000020, 0, True)
+    data_sec = Section(".data", DATA, 0x1000, 0x1000, 0xC0000040, 0, True)
     dcode = Section(".text", IMPL, 0x2000, 0x2000, 0x60000020, 0, True)
-    return (Binary(Path("synthetic-gp4.exe"), b"", BASE, TARGET, game, [code]),
+    return (Binary(Path("synthetic-gp4.exe"), b"", BASE, TARGET, game, [code, data_sec]),
             Binary(Path("synthetic-recon.dll"), b"", DLL, IMPL, recon, [dcode]))
 
 
@@ -75,6 +77,36 @@ class OracleSoundnessTests(unittest.TestCase):
         code = self.alloc_code(0x10, 0, bytes.fromhex("8b00c3"))           # mov eax,[eax]; ret
         r = self.run_with_imports(code, code, "cdecl() -> u32", self.HEAP_IAT)
         self.assertEqual(r["status"], "pass", r)
+
+    def test_unvaried_runtime_state_and_constants_leave_no_warning(self):
+        # mov eax,[DATA]; ret -- one fixed data input no spec varies.
+        code = bytes([0xA1]) + struct.pack("<I", DATA) + bytes([0xC3])
+        data = {DATA: struct.pack("<I", 42)}
+        base = self.run_pair(code, code, "cdecl() -> u32", data=data)
+        self.assertEqual(base["status"], "pass", base)
+        self.assertEqual(base["unvaried_inputs"], [[hex(DATA), 4]], base)
+        self.assertTrue(any("unvaried data inputs" in w for w in base["warnings"]), base)
+
+        import gp4re.emu as emu_mod
+        with patch.object(emu_mod, "_RUNTIME_STATE", [(DATA, DATA + 4)]):
+            runtime = self.run_pair(code, code, "cdecl() -> u32", data=data)
+        self.assertEqual(runtime["status"], "pass", runtime)
+        self.assertEqual(runtime["unvaried_inputs"], [], runtime)
+        self.assertFalse(any("unvaried data inputs" in w for w in runtime["warnings"]), runtime)
+
+        with patch.object(emu_mod, "_RUNTIME_STATE", []), patch.object(emu_mod, "_CONSTANTS", [(DATA, DATA + 4)]):
+            constant = self.run_pair(code, code, "cdecl() -> u32", data=data)
+        self.assertEqual(constant["status"], "pass", constant)
+        self.assertEqual(constant["unvaried_inputs"], [], constant)
+        self.assertFalse(any("unvaried data inputs" in w for w in constant["warnings"]), constant)
+
+    def test_runtime_state_file_entries_load_with_evidence(self):
+        import gp4re.emu as emu_mod
+        with patch.object(emu_mod, "_RUNTIME_STATE", None):
+            for addr in (0x009E8580, 0x009E8754, 0x009EE120, 0x00B477B0,
+                         0x00B47830, 0x00B47C20, 0x00B47C40):
+                self.assertTrue(emu_mod._is_runtime_state(addr), hex(addr))
+            self.assertFalse(emu_mod._is_runtime_state(0x00B477B8))
 
     def test_heap_owned_spec_pointer_can_be_reallocated(self):
         # GetProcessHeap; ecx=heap; eax=arg0; HeapReAlloc(heap, 0, eax, 0x30); ret
