@@ -160,6 +160,9 @@ class Takeover(unittest.TestCase):
     def test_opencode_rate_limit_text_is_recognised(self):
         self.assertIsNotNone(D.parse_rate_limit("AI_APICallError: status 429 Too Many Requests"))
         self.assertIsNotNone(D.parse_rate_limit("Error: free usage limit reached for this model"))
+        # the real CLI's output (opencode-ai 1.19.6 against a mock 429, 2026-12-21)
+        self.assertIsNotNone(D.parse_rate_limit("\x1b[91m\x1b[1mError: \x1b[0mRate limit exceeded. Please try again later."))
+        self.assertIsNotNone(D.parse_rate_limit('{"type":"FreeUsageLimitError"}'))
         self.assertIsNone(D.parse_rate_limit('{"agent": "oc1", "accepted": ["0x00429fcd"]}'))
 
     def test_auto_driver_switches_pool_on_rate_limit(self):
@@ -235,6 +238,43 @@ class Takeover(unittest.TestCase):
         drv = self.driver(backend="opencode", skip_fence_check=False)
         drv.fence_check = lambda b=None: False
         self.assertEqual(drv.ensure_control(time.time()), 2)
+
+    def ended(self, drv, text, rc=1, backend="opencode"):
+        log = drv.out / "logs" / "oc900.log"
+        log.write_text(text, encoding="utf-8")
+        w = D.Worker("oc900", D.Job("band", "", 1, 1, 4, "m", "big"), _Proc(), log, time.time(), 8.0,
+                     log.open("r", encoding="utf-8"), backend)
+        return drv.limit_from(w, rc, D.parse_summary(text), text)
+
+    def test_wait_doubles_without_a_reset_time_and_resets_on_success(self):
+        drv, msg, waits = self.driver(), "Error: Rate limit exceeded. Please try again later.", []
+        for _ in range(5):
+            waits.append(round((self.ended(drv, msg) - time.time() - D.RATE_LIMIT_PAD_S) / 60))
+        self.assertEqual(waits, [30, 60, 120, 240, 240])
+        self.assertIsNone(self.ended(drv, 'Rate limit exceeded\n\x1b[0m{"agent": "oc900", "accepted": []}', rc=0))
+        self.assertEqual(drv.strikes["opencode"], 0)
+
+    def test_workers_in_flight_share_one_strike(self):
+        drv = self.driver()
+        drv.limited["opencode"] = self.ended(drv, "Rate limit exceeded")
+        self.ended(drv, "Rate limit exceeded")
+        self.assertEqual(drv.strikes["opencode"], 1)
+
+    def test_masked_limit_is_caught_after_three_dead_workers(self):
+        drv = self.driver()
+        got = [self.ended(drv, "Error: Unexpected server error") for _ in range(3)]
+        self.assertEqual([g is None for g in got], [True, True, False])
+
+    def test_limit_during_the_fence_check_is_not_a_fence_failure(self):
+        drv = self.driver(backend="opencode", skip_fence_check=False)
+
+        def limited(b=None):
+            drv.limited["opencode"] = time.time() + 1800
+            return False
+
+        drv.fence_check = limited
+        self.assertIsNone(drv.ensure_control(time.time()))    # waits instead of stopping
+        self.assertLess(P.Pool(self.root, "x").exhausted_until("opencode"), time.time() + 3600)
 
     def setup_args(self, **kw):
         ns = dict(root=str(self.root), devin=sys.executable, opencode=sys.executable, model="swe",

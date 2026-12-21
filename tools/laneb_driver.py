@@ -70,10 +70,13 @@ FREE_MODEL = "swe"
 MAX_MODEL = "swe-2-1-max"
 # OpenCode's free models rotate: `opencode models opencode` lists the current ones (pick ids ending -free
 # or the stealth models); override with --oc-model / --oc-max-model
-OC_MODEL = "opencode/big-pickle"
-OC_MAX_MODEL = "opencode/big-pickle"
+# (default: listed as zero-retention and not used for training, opencode.ai/en/docs/zen, 2026-12-21)
+OC_MODEL = "opencode/deepseek-v4.1-flash-free"
+OC_MAX_MODEL = OC_MODEL
 OC_CONFIG = "config/opencode-laneb.json"
 TOKEN_RECHECK_S = 900    # a pool handed over for its soft token budget is re-checked after this
+NO_RESET_MAX_S = 4 * 3600  # longest wait when a limit message gives no reset time (doubles from 30 min)
+DEAD_WORKERS = 3          # this many OpenCode workers in a row dying without a summary counts as a limit
 FENCE_FAIL_S = 24 * 3600  # auto mode: a pool whose fence check fails sits out this long
 REST_S = 1800            # a band whose worker found nothing rests this long
 ADJUST_S = 600           # budget re-check period
@@ -88,7 +91,7 @@ _RATE_LIMIT_RE = re.compile(
     r"reached\b.*?\brate\s+limit|rate\s+limit\b.*?\breset|quota\s+exceeded|too\s+many\s+requests"
     # OpenCode / its providers: HTTP 429s, "rate limited", free-usage and credit limits
     r"|\b(?:status|http|error|code)\W{0,3}429\b|\brate[\s_-]?limited\b|\busage\s+limit\b"
-    r"|\bfree\s+(?:usage|tier|model)\s+limit|\binsufficient\s+(?:credits?|balance|quota)\b", re.I
+    r"|\brate\s+limit\s+exceeded\b|FreeUsageLimitError|\bfree\s+(?:usage|tier|model)\s+limit|\binsufficient\s+(?:credits?|balance|quota)\b", re.I
 )
 _AT_DATE_RE = re.compile(r"\bat\s+([A-Z][a-z]{2})\s+(\d{1,2})\s+(\d{1,2}):(\d{2})\s+UTC\b")
 _AT_TIME_RE = re.compile(r"\bat\s+(\d{1,2}):(\d{2})\s+UTC\b")
@@ -200,6 +203,7 @@ def backend_order(a) -> list[str]:
 
 def parse_summary(text: str) -> dict | None:
     """The worker's one JSON summary: the last line that parses as an object with "agent"."""
+    text = re.sub(r"\x1b\[[0-9;]*m", "", text)      # OpenCode colours its output
     for line in reversed(text.strip().splitlines()):
         line = line.strip().strip("`")
         if not (line.startswith("{") and line.endswith("}")):
@@ -258,6 +262,7 @@ def peek_command(py: str, filters: str, count: int) -> list[str]:
 
 def parse_rate_limit(text: str, now: float | None = None, pad_s: float = RATE_LIMIT_PAD_S) -> float | None:
     """If worker output reports a rate limit, return the UTC epoch timestamp when launches may resume."""
+    text = re.sub(r"\x1b\[[0-9;]*m", "", text)      # a colour code glued to a word hides its boundary
     if not _RATE_LIMIT_RE.search(text):
         return None
     now = time.time() if now is None else now
@@ -379,6 +384,8 @@ class Driver:
         self.in_control = False
         self.failback = bool(getattr(a, "failback", False))
         self.limited: dict[str, float] = {}   # pool -> rate-limit reset seen by this driver
+        self.strikes: dict[str, int] = {}     # pool -> limits in a row that gave no reset time
+        self.dead: dict[str, int] = {}        # pool -> workers in a row that died without a summary
         self.fenced: set[str] = set(self.backends) if getattr(a, "skip_fence_check", False) else set()
         self._standby_note = ""
         py = self.root / ".venv" / "Scripts" / "python.exe"
@@ -427,6 +434,9 @@ class Driver:
             prev, self.backend = self.backend, b
             if b.name not in self.fenced:
                 if not self.fence_check(b):
+                    if self.limited.get(b.name, 0) > now:     # a usage limit, not a fence failure: retry later
+                        self.backend = prev
+                        continue
                     if len(self.order) == 1:
                         self.pool.release()
                         return 2
@@ -591,7 +601,7 @@ class Driver:
         w.fh.close()
         text = w.log.read_text(encoding="utf-8", errors="replace")
         s = parse_summary(text)
-        rl_until = parse_rate_limit(text)
+        rl_until = self.limit_from(w, rc, s, text)
         rec = {"id": w.wid, "backend": w.backend, "kind": w.job.kind, "band": w.job.band, "model": w.job.model, "addr": w.job.addr,
                "filters": w.job.filters, "start": round(w.started), "wall_s": round(time.time() - w.started),
                "rc": rc, "timed_out": timed_out, "free_gb_start": w.free_gb, "free_gb_end": round(free_gb(), 2),
@@ -640,6 +650,29 @@ class Driver:
               f"{' TIMEOUT' if timed_out else ''}{' RATE-LIMITED' if rl_until is not None else ''}"
               f"{' NO-SUMMARY' if s is None else ''}", flush=True)
         return rec
+
+    def limit_from(self, w: Worker, rc: int | None, s: dict | None, text: str) -> float | None:
+        """When w's pool may launch again, or None if this worker did not hit a limit.
+
+        OpenCode's limit messages carry no reset time, so the wait doubles from 30 minutes to NO_RESET_MAX_S
+        until a worker gets through. Some versions also hide the limit behind a generic server error, so
+        DEAD_WORKERS failures in a row count as one."""
+        now = time.time()
+        if s is not None and rc == 0 and w.backend == "opencode":
+            self.strikes[w.backend] = self.dead[w.backend] = 0
+            return None                       # it finished: any limit wording is only text it printed
+        until = parse_rate_limit(text, now=now)
+        if until is None and w.backend == "opencode" and s is None and rc:
+            self.dead[w.backend] = self.dead.get(w.backend, 0) + 1
+            if self.dead[w.backend] >= DEAD_WORKERS:
+                until = now + RATE_LIMIT_FALLBACK_S + RATE_LIMIT_PAD_S
+        if until is None or until != now + RATE_LIMIT_FALLBACK_S + RATE_LIMIT_PAD_S:
+            return until
+        if self.limited.get(w.backend, 0) > now:
+            return self.limited[w.backend]    # one strike per limit, not one per worker in flight
+        n = self.strikes[w.backend] = self.strikes.get(w.backend, 0) + 1
+        self.dead[w.backend] = 0
+        return now + min(RATE_LIMIT_FALLBACK_S * 2 ** (n - 1), NO_RESET_MAX_S) + RATE_LIMIT_PAD_S
 
     def reap(self) -> list[dict]:
         done = []
