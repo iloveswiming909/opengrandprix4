@@ -713,7 +713,6 @@ def _ensure_stack(m, esp: int, n: int, stack_regions: list) -> tuple[int, str | 
     except Exception as e:
         return 0, f"cannot map the low-stack arena [{ARENA_LO:#x},{ARENA_HI:#x}): {e}"
     m.regions.append((ARENA_LO, ARENA_HI - ARENA_LO))
-    m.pristine[ARENA_LO] = bytes(ARENA_HI - ARENA_LO)
     stack_regions.append((ARENA_LO, ARENA_HI - ARENA_LO))
     return window_top, None
 
@@ -751,7 +750,6 @@ def _ensure_heap(m, cap: Capture) -> list[str]:
                 run += _P
             m.uc.mem_map(page, run - page, UC_PROT_ALL)
             m.regions.append((page, run - page))
-            m.pristine[page] = bytes(run - page)
             page = run
     return problems
 
@@ -777,7 +775,8 @@ def _pristine_page(m, pg: int) -> bytes:
     from .emu import PAGE as _P
     for a, n in m.regions:
         if a <= pg < a + n:
-            return m.pristine[a][pg - a: pg - a + _P]
+            data = m.pristine.get(a)
+            return data[pg - a: pg - a + _P] if data is not None else _ZERO_PAGE
     return bytes(_P)
 
 
@@ -1051,13 +1050,23 @@ def _materializer(dc, pcap, pages, base_pages):
         heap = []
         for va, raw in pcap.heap:              # chunks the parent wrote before the call: current bytes
             lo, hi = va & ~(_P - 1), va + len(raw)
-            if any(pg in pages for pg in range(lo, hi, _P)):
-                source = raw.materialize() if isinstance(raw, LazyHeapRegion) else raw
-                buf = bytearray(source)
-                for pg in range(lo, hi, _P):
-                    if pg in pages:
-                        a, b = max(pg, va), min(pg + _P, hi)
-                        buf[a - va: b - va] = pages[pg][a - pg: b - pg]
+            touched = [pg for pg in range(lo, hi, _P) if pg in pages]
+            if touched and isinstance(raw, LazyHeapRegion):
+                overlay = dict(raw.overlays)
+                for pg in touched:
+                    a, b = max(pg, va), min(pg + _P, hi)
+                    if a == pg and b == pg + _P:
+                        overlay[pg] = pages[pg]
+                    else:
+                        page = bytearray(raw._page(pg))
+                        page[a - pg: b - pg] = pages[pg][a - pg: b - pg]
+                        overlay[pg] = bytes(page)
+                raw = LazyHeapRegion(va, len(raw), raw.base, overlay, raw.base_key)
+            elif touched:
+                buf = bytearray(raw)
+                for pg in touched:
+                    a, b = max(pg, va), min(pg + _P, hi)
+                    buf[a - va: b - va] = pages[pg][a - pg: b - pg]
                 raw = bytes(buf)
             heap.append((va, raw))
         dc.delta, dc.heap = delta, heap
@@ -1329,7 +1338,8 @@ def replay_differential(gp4: Binary, dll: Binary, rec, spec, sessions, *, fpucw:
                     return m.applied_pages[p]
                 for a, sz in m.regions:
                     if a <= p < a + sz:
-                        return m.pristine[a][p - a: p - a + PAGE]
+                        data = m.pristine.get(a)
+                        return data[p - a: p - a + PAGE] if data is not None else bytes(PAGE)
                 return bytes(PAGE)
 
             m.trace_original = True

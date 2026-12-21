@@ -636,6 +636,32 @@ class LazyHeapFormatTests(unittest.TestCase):
             self.assertEqual(one, two)
 
 
+    def test_derived_materializer_patches_lazy_pages_without_copying_the_region(self):
+        va, size = 0x20000123, 0x2000
+        pg0, pg1, pg2 = 0x20000000, 0x20001000, 0x20002000
+        base = {pg0: bytes([0x10]) * capture.PAGE, pg1: bytes([0x11]) * capture.PAGE,
+                pg2: bytes([0x12]) * capture.PAGE}
+        raw = capture.LazyHeapRegion(va, size, base, {}, "base")
+        regs = {r: 0 for r in capture.REG_ORDER}
+        pcap = capture.Capture(func=0x401000, seq=0, regs=regs, fnsave=bytes(108), heap=[(va, raw)])
+        dc = capture.Capture(func=0x402000, seq=0, regs=regs, fnsave=bytes(108))
+        patches = {pg0: bytes([0x90]) * capture.PAGE, pg1: bytes([0x91]) * capture.PAGE,
+                   pg2: bytes([0x92]) * capture.PAGE}
+
+        capture._materializer(dc, pcap, patches, {})()
+        out_va, out = dc.heap[0]
+        self.assertEqual(out_va, va)
+        self.assertIsInstance(out, capture.LazyHeapRegion)
+        self.assertIs(out.overlays[pg1], patches[pg1])
+        self.assertEqual(len(out.overlays), 3)
+
+        expected = bytearray(raw.materialize())
+        for pg, patch in patches.items():
+            a, b = max(pg, va), min(pg + capture.PAGE, va + size)
+            expected[a - va:b - va] = patch[a - pg:b - pg]
+        self.assertEqual(out.materialize(), bytes(expected))
+
+
 class ApplyStateTests(unittest.TestCase):
     def test_region_lookup_sees_outer_overlaps_and_appended_regions(self):
         regions = [(0x1000, 0x5000), (0x2000, 0x1000)]

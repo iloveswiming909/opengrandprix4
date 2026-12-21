@@ -38,6 +38,7 @@ from .stubs import (CALLBACK_TRAP, HEAP_BASE, HEAP_SIZE, VALLOC_BASE, VALLOC_SIZ
                     ImportStubs, Unsupported, first_difference)
 
 PAGE = 0x1000
+_ZERO_PAGE = bytes(PAGE)
 STACK_LO, STACK_SIZE = 0x0E000000, 0x00200000
 SCRATCH, SCRATCH_SIZE = 0x20000000, 0x01000000
 REGS_ADDR = 0x2FFF0000          # gp4::Regs block for regs-convention reconstructions
@@ -477,7 +478,8 @@ class Machine:
             return ap[pg]
         for a, n in self.regions:
             if a <= pg < a + n:
-                return self.pristine[a][pg - a: pg - a + PAGE]
+                data = self.pristine.get(a)
+                return data[pg - a: pg - a + PAGE] if data is not None else _ZERO_PAGE
         return None
 
     def set_fast(self, on: bool) -> None:
@@ -507,7 +509,8 @@ class Machine:
             for a, n in self.regions:
                 if a <= page < a + n:
                     o = page - a
-                    self.uc.mem_write(page, self.pristine[a][o: o + PAGE])
+                    data = self.pristine.get(a)
+                    self.uc.mem_write(page, data[o: o + PAGE] if data is not None else _ZERO_PAGE)
                     break
         self.dirty.clear()
         self.fault = None
@@ -1704,7 +1707,7 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
                (TRAP, TRAP + TRAP_SIZE)]
     pristine = {}
     for a, sz in m.regions:
-        pristine[a] = (sz, m.pristine[a])
+        pristine[a] = (sz, m.pristine.get(a))
 
     baseline_pages: dict[int, bytes] = {}
 
@@ -1713,7 +1716,7 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
             return baseline_pages[p]
         for a, (sz, data) in pristine.items():
             if a <= p < a + sz:
-                return data[p - a: p - a + PAGE]
+                return data[p - a: p - a + PAGE] if data is not None else _ZERO_PAGE
         return bytes(PAGE)
 
     ret_float = spec.ret in ("f32", "f64")
