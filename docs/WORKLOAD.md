@@ -210,6 +210,10 @@ Users have reported a cap of about 200 requests (unconfirmed, June 2026) and loc
 error carries no reset time, so the driver waits 30 minutes, then doubles up to 4 hours until a worker gets
 through. Plan on OpenCode filling gaps, not carrying lane B alone; `--workers 2 --max-workers 2` spends it slower.
 
+The driver's OpenCode workers use their own database, `build/laneb/opencode.db` (`OPENCODE_DB`), because the
+OpenCode 2 desktop app migrates the shared one to a layout the OpenCode 1 CLI refuses. For `opencode` commands
+by hand, set it first: `$env:OPENCODE_DB = "$PWD\build\laneb\opencode.db"`.
+
 The fence was checked with the real CLI (`opencode-ai` 1.19.6 on Linux, mock model): the write outside
 `build/scratch/` and the lead-only command were refused. OpenCode V2 can run through a shared background service
 and is not checked; the driver's fence check decides on the PC.
