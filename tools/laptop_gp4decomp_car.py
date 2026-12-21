@@ -299,8 +299,12 @@ def write_outputs(ext, ours, notes, ext_root):
             "decision": decision, "proposed_name": proposed,
             "asm_files": files, "asm_note": note,
         })
+    for row in rows:  # explicit empty cells: no trailing tabs, so `git diff --check` stays clean
+        for key, value in row.items():
+            if value == "":
+                row[key] = "-"
     with TSV_OUT.open("w", newline="") as fh:
-        writer = csv.DictWriter(fh, delimiter="\t", fieldnames=list(rows[0]))
+        writer = csv.DictWriter(fh, delimiter="\t", fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
