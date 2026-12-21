@@ -11,11 +11,13 @@ modelled APIs have no effect outside memory the oracle already compares:
             FT_BASE as the start time and clock() returns the per-case wall_ms; docs/laptop/models/wall-clock.md),
             GlobalAlloc (fixed memory), GlobalFree, GlobalHandle, GlobalMemoryStatus,
             GetLocalTime, GetSystemTime, GetVersion/GetVersionExA (fixed Windows XP SP3),
+            FileTimeToLocalFileTime (UTC-local identity) / FileTimeToSystemTime (pure conversion),
             CreateFileA, ReadFile, WriteFile, SetFilePointer, GetFileSize, CloseHandle,
             FindFirstFileA, FindNextFileA, FindClose, DeleteFileA, MoveFileA, GetFileAttributesA,
             CreateDirectoryA, SetCurrentDirectoryA, GetCurrentDirectoryA, GetLogicalDrives,
             GetDriveTypeA
-  user32    GetKeyNameTextA, LoadCursorA, SetCursor, ShowCursor, MapVirtualKeyA, MessageBoxA, MessageBoxExA, PostMessageA (queued, no effect here)
+  user32    GetKeyNameTextA, LoadCursorA, SetCursor, ShowCursor, MapVirtualKeyA, MessageBoxA, MessageBoxExA,
+            PostMessageA (queued, no effect here), PeekMessageA (always an empty queue)
   gdi32     SelectObject, SetTextColor, SetBkColor, GetTextExtentPoint32A
   winmm     timeGetTime
   CRT support (single-threaded run): Initialize/Enter/Leave/DeleteCriticalSection (XP field
@@ -85,6 +87,33 @@ REG_BASE = 0x00005000                              # handles of keys RegCreateKe
 MAX_IO = 0x00400000
 CREATE_NEW, CREATE_ALWAYS, TRUNCATE_EXISTING = 1, 2, 5
 FT_BASE = 0x01C208FF45C4C000   # 2002-06-01 00:00 UTC as a FILETIME: the wall clock's zero and the CRT start time
+FILETIME_EPOCH_UNIX_DAYS = 134_774   # days from 1601-01-01 (the FILETIME epoch) to 1970-01-01
+
+
+def _systemtime_fields(filetime: int) -> tuple[int, int, int, int, int, int, int, int]:
+    """SYSTEMTIME fields for an unsigned FILETIME, proleptic Gregorian UTC.
+
+    Implemented with the civil-from-days recurrence rather than datetime so the whole
+    64-bit FILETIME domain (years 1601..60056) converts, not only datetime's year range.
+    """
+    seconds, subsecond = divmod(filetime, 10_000_000)
+    milliseconds = subsecond // 10_000
+    days, second_of_day = divmod(seconds, 86_400)
+    z = days - FILETIME_EPOCH_UNIX_DAYS + 719_468     # Howard Hinnant's civil_from_days
+    era = z // 146_097
+    doe = z - era * 146_097
+    yoe = (doe - doe // 1_460 + doe // 36_524 - doe // 146_096) // 365
+    year = yoe + era * 400
+    doy = doe - (365 * yoe + yoe // 4 - yoe // 100)
+    mp = (5 * doy + 2) // 153
+    day = doy - (153 * mp + 2) // 5 + 1
+    month = mp + (3 if mp < 10 else -9)
+    year += month <= 2
+    day_of_week = (days + 1) % 7                       # 1601-01-01 was a Monday; Sunday is 0
+    return (year, month, day_of_week, day, second_of_day // 3_600,
+            (second_of_day // 60) % 60, second_of_day % 60, milliseconds)
+
+
 WALL_BANDS = ((40, 0, 2_000), (40, 2_000, 100_000), (15, 100_000, 3_600_000),   # (weight %, ms lo, ms hi)
               (5, (1 << 31) - 5_000, (1 << 31) + 5_000))   # clock()'s int32 turns negative at 2^31 ms
 MUTEX_BASE = 0x00004000
@@ -361,6 +390,26 @@ class ImportStubs:
                                    r.randrange(24), r.randrange(60), r.randrange(60), r.randrange(1000)))
         return 0, (self._norm(p),)
 
+    def _filetime_input(self, p) -> bytes:
+        try:
+            return bytes(self.uc.mem_read(p, 8))
+        except UcError:
+            raise Unsupported(f"FILETIME at {p:#010x} is not mapped")
+
+    def file_time_to_local_file_time(self, src, dst):
+        """The oracle's fixed timezone is UTC: a pure identity conversion. This keeps the
+        conversion deterministic and timezone-independent while exercising the CRT's success path."""
+        raw = self._filetime_input(src)
+        self._write(dst, raw)
+        return 1, (self._norm(src), self._norm(dst))
+
+    def file_time_to_system_time(self, src, dst):
+        """UTC FILETIME -> SYSTEMTIME over the whole unsigned 64-bit input domain."""
+        raw = self._filetime_input(src)
+        value = struct.unpack("<Q", raw)[0]
+        self._write(dst, struct.pack("<8H", *_systemtime_fields(value)))
+        return 1, (self._norm(src), self._norm(dst))
+
     # fake file system
     def _file(self, h) -> "_File | None":
         f = self.files.get(h)
@@ -573,6 +622,11 @@ class ImportStubs:
 
     def post_message(self, hwnd, msg, wparam, lparam):
         return 1, (hwnd, msg, wparam, lparam)
+
+    def peek_message_no_message(self, msg, hwnd, filter_min, filter_max, remove):
+        """PeekMessageA with an empty queue: return FALSE without touching lpMsg (the honest
+        trivial model for a pump whose next state is 'no message')."""
+        return 0, (self._norm(msg), hwnd, filter_min, filter_max, remove)
 
     def get_client_rect(self, hwnd, lp_rect):
         """A plausible windowed client area (the game's menu/frontend code sizes UI from it):
@@ -965,6 +1019,8 @@ STUBS = {
     "kernel32.dll!GlobalMemoryStatus": (1, ImportStubs.global_memory_status),
     "kernel32.dll!GetLocalTime": (1, ImportStubs.local_time),
     "kernel32.dll!GetSystemTime": (1, ImportStubs.local_time),
+    "kernel32.dll!FileTimeToLocalFileTime": (2, ImportStubs.file_time_to_local_file_time),
+    "kernel32.dll!FileTimeToSystemTime": (2, ImportStubs.file_time_to_system_time),
     "kernel32.dll!CreateFileA": (7, ImportStubs.create_file),
     "kernel32.dll!ReadFile": (5, ImportStubs.read_file),
     "kernel32.dll!WriteFile": (5, ImportStubs.write_file),
@@ -984,6 +1040,7 @@ STUBS = {
     "user32.dll!MessageBoxA": (4, ImportStubs.message_box),
     "user32.dll!MessageBoxExA": (5, ImportStubs.message_box_ex),
     "user32.dll!PostMessageA": (4, ImportStubs.post_message),
+    "user32.dll!PeekMessageA": (5, ImportStubs.peek_message_no_message),
     "user32.dll!GetAsyncKeyState": (1, ImportStubs.get_async_key_state),
     "user32.dll!GetKeyNameTextA": (3, ImportStubs.key_name),
     "user32.dll!LoadCursorA": (2, ImportStubs.load_cursor),

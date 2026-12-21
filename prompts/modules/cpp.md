@@ -30,3 +30,13 @@ Added for thiscall functions and for functions in the C++ regions (R2, R5).
   GetProcessHeap): cache it in a local (`const HeapFree_t heapFree = GP4_IAT(...)`). A table used
   only through `lea`: return its `GP4_ARRAY` base from a `static __declspec(noinline)` helper.
   `GP4_IAT` takes a typedef'd function type (an inline one splits on its commas).
+- `#pragma pack(1)` record structs must be padded to the exact stride: pack(1) drops tail padding
+  (sizeof 0x76 against a real 0x78 under-steps `rec++`) (dv128, dv121).
+- Overlapping record and queue regions: raw `uint8_t*` field accessors avoid cross-struct aliasing
+  (dv085). Stack arrays the original indexes past their end: one packed local struct, so the
+  out-of-range indices alias the next array as on the original's stack (dv094).
+- Dense switches compile to a case-index byte table plus a jump table; two slots may share a body:
+  only the membership is observable, not the grouping (dv108).
+- Forwarding thunks are called on their own address: 0x004ee2b0 swaps ecx for [ecx+4] and jumps to
+  0x0044f0a0, `gp4::thiscall_<0x004ee2b0, int>` (dv112). A regs callee with one stack argument whose
+  outputs no caller needs can be called through `gp4::thiscall_` (0x004841d0 -> 0x00451220, dv087).

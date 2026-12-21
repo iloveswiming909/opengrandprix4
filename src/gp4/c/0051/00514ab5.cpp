@@ -22,7 +22,7 @@
 // through 0x5141b8. Live register inputs ebx/ecx/edi/ebp are forwarded to the regs callees;
 // eax/ecx/edx come back from them (eax ends as the AND result).
 // FUNCTION: GP4 0x00514ab5
-void __cdecl FUN_00514ab5(gp4::Regs* r) {
+void __cdecl Display_PumpCarEvents(gp4::Regs* r) {
     const uint8_t master = DAT_0066d7a4;
     if (master != 0u) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(master));
@@ -96,9 +96,4 @@ void __cdecl FUN_00514ab5(gp4::Regs* r) {
     DAT_0088ff30 = 7;    gp4::call_regs(0x005141b8, *r);
     DAT_0088ff30 = 0xa;  gp4::call_regs(0x005141b8, *r);
 }
-GP4_IMPL(0x00514ab5, FUN_00514ab5,
-    "regs(ebx:u32, ecx:u32, edi:ptr[0x40]:bytes, ebp:u32) -> (eax, ecx, edx);"
-    " globals=fuzz:i32; gfields={0x0066d7a4:u32{=0,1}, 0x00a53ad0:u32{=0,1},"
-    " 0x00679d2c:nptr[0xf0]:u8{7,7,7,0,2,6,0x0a,0x10,0x12,0x16,0x1a,0x22,0x42,0xff},"
-    " 0x00679d30:ptr[0xf0]:u8{7,7,7,0,2,6,0x0a,0x10,0x12,0x16,0x1a,0x22,0x42,0xff},"
-    " 0x00893cfa:u32{=0,1}, 0x00893e7c:u32{=0,0xffffffff}, 0x0088ff34:u32{=0,0x2000}}")
+GP4_IMPL(0x00514ab5, Display_PumpCarEvents, "regs(ebx:u32, ecx:u32, edi:ptr[0x40]:bytes, ebp:u32) -> (eax, ecx, edx); globals=layout=links_00521d6f+cursor_005219bb+order_00675958+readout_00515187+glyph_0051d329+h4_005223fe+disp_005141b8+events_00514152+times_00513f45+carno_0066ff6c+cars_004362a9+due_0066ffb0+pair_00514584+bits_005174cb+clock_0066d814+display_00514ab5; gfields={0x00a53ad0:u32{=0,1}, 0x00893cfa:u8{=0,1}, 0x00893e7c:u32{=0,0xffffffff}}")

@@ -48,20 +48,20 @@ refuses any other `GP4.exe` unless given `--allow-other-exe`.
 
 <!-- status:begin -->
 
-![code](https://img.shields.io/badge/code-42.03%25-blue) ![verified](https://img.shields.io/badge/verified-6%2C474_functions-brightgreen) ![pending in-game](https://img.shields.io/badge/pending_in--game-327-yellow) ![deferred](https://img.shields.io/badge/deferred-193-orange) ![todo](https://img.shields.io/badge/todo-1%2C539-lightgrey)
+![code](https://img.shields.io/badge/code-44.60%25-blue) ![verified](https://img.shields.io/badge/verified-6%2C541_functions-brightgreen) ![pending in-game](https://img.shields.io/badge/pending_in--game-323-yellow) ![deferred](https://img.shields.io/badge/deferred-243-orange) ![todo](https://img.shields.io/badge/todo-1%2C430-lightgrey)
 
-**42.03%** of GP4.exe's game code (719,813 of 1,712,414 bytes) is reconstructed and accepted: **6,474** functions verified by differential emulation, **327** accepted pending the in-game check, 193 deferred with a recorded blocker, 1,539 still to do.
+**44.60%** of GP4.exe's game code (763,672 of 1,712,414 bytes) is reconstructed and accepted: **6,541** functions verified by differential emulation, **323** accepted pending the in-game check, 243 deferred with a recorded blocker, 1,430 still to do.
 
 | Region | Address range | Verified | Pending in-game | Deferred | To do | Code accepted |
 |---|---|---:|---:|---:|---:|---:|
 | Simulation core (hand-written x87 assembly) | `0x00401000`-`0x00446160` | 1,873 | 3 | 15 | 5 | 98.5% |
-| Renderer and front end (Direct3D 8 C++) | `0x00446160`-`0x00510000` | 1,040 | 50 | 75 | 821 | 18.6% |
-| Game logic (GP3-heritage C and assembly) | `0x00510000`-`0x00560000` | 2,566 | 252 | 70 | 394 | 70.7% |
+| Renderer and front end (Direct3D 8 C++) | `0x00446160`-`0x00510000` | 1,076 | 53 | 99 | 762 | 23.4% |
+| Game logic (GP3-heritage C and assembly) | `0x00510000`-`0x00560000` | 2,572 | 251 | 90 | 369 | 70.9% |
 | Libraries: D3DX, libpng, zlib (excluded) | `0x00560000`-`0x005a4000` | 0 | 0 | 0 | 0 | excluded |
-| Mixed C++ and DirectX error tables | `0x005a4000`-`0x005da800` | 995 | 22 | 33 | 319 | 40.4% |
+| Mixed C++ and DirectX error tables | `0x005a4000`-`0x005da800` | 1,020 | 16 | 39 | 294 | 42.5% |
 | Visual C++ 6 runtime | `0x005da800`-`0x005f0000` | 0 | 0 | 0 | 0 | excluded |
 
-<sub>Generated 2026-12-19 from the ledger by `python tools/readme_status.py`; per-function state is in [progress/ledger.txt](progress/ledger.txt).</sub>
+<sub>Generated 2026-12-20 from the ledger by `python tools/readme_status.py`; per-function state is in [progress/ledger.txt](progress/ledger.txt).</sub>
 
 <!-- status:end -->
 
@@ -580,3 +580,9 @@ Community work used as a reference: GP4PP / GP4MemLib by Oggo87 (MIT). Its patch
 confirmed the build, and its addresses were used as leads. Its `CarDynamicData` layout
 (from the work of Rene "SDI" Smit and Paulo "Prblanco" Blanco) has not yet been compared
 with the car records described above.
+
+Function and global names, behaviour notes and the car record header of
+[gp4-decomp](https://github.com/deoka31/gp4-decomp) by deoka31 and the GP4-decomp contributors (MIT) are imported
+as provisional names and worker context. Every imported name carries that credit in its evidence, and every
+source that uses one says so in a comment (`docs/tasks/GP4DECOMP-IMPORT.md`; licence text in `docs/naming/GP4DECOMP-NOTICE.md`).
+None of its assembly is copied.

@@ -5123,7 +5123,7 @@ addr	end	size	kind	region
 0x0051e467	0x0051e4c5	94	game	R3-c-legacy
 0x0051e4c5	0x0051e4f3	46	game	R3-c-legacy
 0x0051e4f4	0x0051e4fb	7	game	R3-c-legacy
-0x0051e4fb	0x0051e502	7	compiler	R3-c-legacy
+0x0051e4fb	0x0051e502	7	game	R3-c-legacy
 0x0051e502	0x0051e5b2	176	game	R3-c-legacy
 0x0051e5b2	0x0051e840	654	game	R3-c-legacy
 0x0051e841	0x0051ea73	562	game	R3-c-legacy
@@ -7498,7 +7498,7 @@ addr	end	size	kind	region
 0x0054d341	0x0054d35d	28	game	R3-c-legacy
 0x0054d35d	0x0054d37f	18	game	R3-c-legacy
 0x0054d35f	0x0054d495	183	data	R3-c-legacy
-0x0054d37f	0x0054d3a1	18	data	R3-c-legacy
+0x0054d37f	0x0054d3a1	18	game	R3-c-legacy
 0x0054d381	0x0054d495	174	data	R3-c-legacy
 0x0054d3a1	0x0054d3b6	21	game	R3-c-legacy
 0x0054d3b6	0x0054d3bf	9	game	R3-c-legacy

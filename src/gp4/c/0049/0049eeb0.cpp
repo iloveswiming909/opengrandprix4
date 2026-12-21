@@ -7,7 +7,7 @@
 // overwrites 0x00a69878 with the mapped class: 2 -> 0, 4 -> 1, 8 -> 3, 0x10 -> 4, 0x20 -> 5; any
 // other code -> 3, that code also being stored in 0x00a564d4.
 // FUNCTION: GP4 0x0049eeb0
-void __cdecl FUN_0049eeb0() {
+void __cdecl CollisionMesh_ClassifyPoint() {
     using namespace gp4::x87;
     const float x = narrow_f32(ext_i32(GP4_GLOBAL(int32_t, 0x00a69878)) * ext_f32(GP4_GLOBAL(float, 0x005f0aa4)));
     const float z = narrow_f32(ext_i32(GP4_GLOBAL(int32_t, 0x00a6987c)) * ext_f32(GP4_GLOBAL(float, 0x005f0aa4)));
@@ -37,4 +37,4 @@ void __cdecl FUN_0049eeb0() {
     }
     GP4_GLOBAL(int32_t, 0x00a69878) = 3;
 }
-GP4_IMPL(0x0049eeb0, FUN_0049eeb0, "cdecl() -> void; globals=layout=mesh_00453330; gfields={0x00a69878:i32, 0x00a6987c:i32, 0x00a69880:i32}")
+GP4_IMPL(0x0049eeb0, CollisionMesh_ClassifyPoint, "cdecl() -> void; globals=layout=mesh_00453330; gfields={0x00a69878:i32, 0x00a6987c:i32, 0x00a69880:i32}")

@@ -102,6 +102,16 @@
    "evidence": "constants: no memory-destination instruction in any of the 662,847 analysed instructions addresses this range (lead scan 2026-10-21); read-only tuning constant / table"
   },
   {
+   "lo": "0x006033fc",
+   "hi": "0x00603400",
+   "evidence": "fixed-point scale 0x1400 read as the imul multiplier at 0x00408fbf by accepted 0x00408fa2; a byte-reference scan followed by function-aware Capstone decoding found exactly that one reference and zero write operands (lane C, 2026-12-20)"
+  },
+  {
+   "lo": "0x006039d4",
+   "hi": "0x006039d8",
+   "evidence": "fixed-point scale 0x10000 read as the imul multiplier at 0x00408fd1 by accepted 0x00408fa2; a byte-reference scan followed by function-aware Capstone decoding found exactly that one reference and zero write operands (lane C, 2026-12-20)"
+  },
+  {
    "lo": "0x00601c38",
    "hi": "0x00601c58",
    "evidence": "constants 0x601c38..0x601c57: no memory-destination instruction in any of the 662,847 analysed instructions addresses this range (lead scan 2026-10-21); read-only tuning constant / table"
@@ -160,6 +170,11 @@
    "lo": "0x00875d8c",
    "hi": "0x00875db4",
    "evidence": "10-dword bit-mask table read as [reg*4+0x875d8c] by 0x5520a0/0x55218f (test only); every code reference within 0x40 bytes of the table is a read (test/movzx/and/or/mov reg), no immediate base for a block store (lead scan 2026-10-20; L46 scanned 612,795 instructions for stores)."
+  },
+  {
+   "lo": "0x00b4772c",
+   "hi": "0x00b47730",
+   "evidence": "CRT floating-point error-control dword read by the excluded CRT x87 routines (lane C note lanec-2 item 3: seven reads in the R6 CRT region, no write operand). Lead check 2026-12-20: a Capstone displacement scan of every function start in the ledger finds 13 references to 0x00b4772c..0x00b4772f and zero write operands. Exact width: the neighbouring CRT data is not covered (ruling p8b)."
   },
   {
    "lo": "0x009e8668",

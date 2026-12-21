@@ -46,7 +46,11 @@ the packet's "call sites" section).
 - **"caller-owned stack memory differs"**: the original writes its own argument slots (MSVC6 reuses
   dead arg slots for loop counters and `fild` temps). Plain stores to parameters are removed as
   dead: pass `&param` to a `static __declspec(noinline)` helper that stores through the pointer, or
-  move the whole body into one (0x004a1d70, 0x004b3a10, 0x005b4500, 0x004939e0). The SEH-framed
+  move the whole body into one (0x004a1d70, 0x004b3a10, 0x005b4500, 0x004939e0). The robust form
+  (0x004b2e60, dv123): the whole body in one noinline helper that takes the arg-slot pointers and
+  touches the slots only through them. An entry that ends `return Helper(...)` may compile to a
+  tail-call `jmp`, so the helper's frame overlaps the slots (suspected on 0x00446240 v10,
+  unconfirmed): use a regs-adapter entry (`void Name(gp4::Regs* r)`) that calls the helper. The SEH-framed
   CRT `free` 0x5dc114 called through `call_regs_cdecl` also gives it: use `gp4::cdecl_` (0x0045bcc0).
 - **SEH prologue** (`mov eax, fs:[0]` ... `mov ecx, [esp+N]; mov fs:[0], ecx`): when callers read
   that eax/ecx, `const uint32_t seh = gp4::seh_head();` at entry and return it / set `r->ecx = seh`
@@ -82,3 +86,21 @@ the packet's "call sites" section).
   literal `nullptr` for the edx slot compiles `xor edx,edx`, which changes edx and the flags the
   original leaves. Declare the reconstruction `__fastcall` with an edx parameter
   (`R __fastcall Name(Self* self, void* edx, ...)`) and pass that `edx` on to the callee unchanged.
+
+## Driver idioms (lane B, 20 Dec checkpoint)
+
+- A thiscall whose early-exit path leaves eax untouched while a caller reads eax:
+  `regs(ecx:ptr[..], arg0..) -> (eax); pop=N`, and write `r->eax` only on the paths that set it (dv083).
+- A regs callee that consumes eax (the D3D state-cache flush after a COM call): `call_regs` with
+  `c.eax` = the previous call's HRESULT (dv103). A trailing `free()` can leave its own result in a
+  thiscall's eax on the path that frees (dv125).
+- Signed loop bounds (`cmp edi,[count]; jl`) are `int`: a sign-bit count skips the loop in the
+  original, and an unsigned `for` hangs the emulator (dv111).
+- pushal-sandboxed flag stores: `jae` SKIPS the store, so the stored flag is 1 iff CF=1 (dv091).
+- `xor al,al` / `mov al,1` endings: return `(c.eax & 0xffffff00) | ret`, with one Regs threaded
+  through every `call_regs` (dv132).
+- Argument pushes shift esp mid-sequence: inside a push run `[esp+0x14]` is another slot than before
+  it, and a late `fstp [esp+N]` can land in a reused dead local. Count the outstanding pushes
+  (dv095, dv119).
+- Uninitialised stack the original copies out: the emulator fills it with a per-address hash in both
+  runs, so copy from the same absolute addresses (snapshot through an anchor local's offset, dv091).

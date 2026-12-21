@@ -61,6 +61,61 @@ class Pure(unittest.TestCase):
         self.assertEqual(D.adjust(2, 1.0, 5, 2, 8), 2)
         self.assertEqual(D.adjust(6, 4.0, 1, 2, 8), 6)
 
+    def test_adjust_respects_token_budget(self):
+        budget = 180_000_000
+        self.assertEqual(D.adjust(4, 8.0, 0, 2, 6, tokens_3h=150_000_000, token_budget_3h=budget), 3)  # >= 80%
+        self.assertEqual(D.adjust(4, 8.0, 0, 2, 6, tokens_3h=120_000_000, token_budget_3h=budget), 4)  # 60-80% holds
+        self.assertEqual(D.adjust(4, 8.0, 0, 2, 6, tokens_3h=90_000_000, token_budget_3h=budget), 5)   # < 60% steps up
+
+    def test_parse_rate_limit(self):
+        now = D.datetime(2026, 12, 20, 13, 29, 21, tzinfo=D.timezone.utc).timestamp()
+        short_msg = ("Error: Agent error: Reached free model rate limit. Upgrade to Max for higher limits, "
+                     "or switch to a different model. Your limit will reset in 30 minutes (at 14:01 UTC).")
+        exp_short = D.datetime(2026, 12, 20, 14, 1, 0, tzinfo=D.timezone.utc).timestamp() + 60
+        self.assertEqual(D.parse_rate_limit(short_msg, now=now, pad_s=60), exp_short)
+
+        daily_msg = ("Error: Agent error: Reached free model rate limit. Your limit will reset in 21 hours "
+                     "20 minutes (at Dec 21 12:01 UTC). (trace ID: 6b27e891)")
+        exp_daily = D.datetime(2026, 12, 21, 12, 1, 0, tzinfo=D.timezone.utc).timestamp() + 60
+        self.assertEqual(D.parse_rate_limit(daily_msg, now=now, pad_s=60), exp_daily)
+
+        year_now = D.datetime(2026, 12, 31, 23, 30, 0, tzinfo=D.timezone.utc).timestamp()
+        year_msg = "Reached free model rate limit. Your limit will reset in 2 hours (at Jan 01 01:30 UTC)."
+        exp_year = D.datetime(2027, 1, 1, 1, 30, 0, tzinfo=D.timezone.utc).timestamp()
+        self.assertEqual(D.parse_rate_limit(year_msg, now=year_now, pad_s=0), exp_year)
+
+        dur_msg = "Reached free model rate limit. Your limit will reset in 2 hours 15 minutes."
+        self.assertEqual(D.parse_rate_limit(dur_msg, now=now, pad_s=0), now + 2 * 3600 + 15 * 60)
+
+        generic_msg = "Error: quota exceeded"
+        self.assertEqual(D.parse_rate_limit(generic_msg, now=now, pad_s=0), now + D.RATE_LIMIT_FALLBACK_S)
+
+        self.assertIsNone(D.parse_rate_limit('{"agent": "dv1", "accepted": ["0x1"]}'))
+
+    def test_swe_tokens_in_window(self):
+        with tempfile.TemporaryDirectory() as td:
+            db = Path(td) / "sessions.db"
+            now = 1_800_000_000
+            con = sqlite3.connect(db)
+            con.executescript(
+                "CREATE TABLE sessions(id TEXT PRIMARY KEY, model TEXT);"
+                "CREATE TABLE message_nodes(session_id TEXT, created_at INTEGER, metadata TEXT);"
+            )
+            con.executemany("INSERT INTO sessions VALUES(?, ?)", [("s1", "swe-2-high"), ("s2", "claude-opus-4-6")])
+            con.executemany(
+                "INSERT INTO message_nodes VALUES(?, ?, ?)",
+                [
+                    ("s1", now - 600, json.dumps({"num_tokens_preceding": 50_000})),
+                    ("s1", now - 100, json.dumps({"num_tokens_preceding": 70_000})),
+                    ("s1", now - 4 * 3600, json.dumps({"num_tokens_preceding": 999_999})),  # outside 3h
+                    ("s2", now - 100, json.dumps({"num_tokens_preceding": 888_888})),       # non-SWE
+                ],
+            )
+            con.commit()
+            con.close()
+            self.assertEqual(D.swe_tokens_in_window(db, 3 * 3600, now=now), 120_000)
+            self.assertEqual(D.swe_tokens_in_window(Path(td) / "missing.db", 3 * 3600, now=now), 0)
+
     def test_prompt_uses_the_profile_body_and_the_prompt_line(self):
         job = D.Job("max", "", 1, 1, 10, D.MAX_MODEL, "big-ready", "0x00402000")
         p = D.build_prompt(REPO, "dv100", job)
@@ -112,7 +167,95 @@ class Run(unittest.TestCase):
         return D.Driver(D.argparse.Namespace(root=str(self.root), db=None, devin=str(self.fake), goal_only=True,
                                             workers=1, max_workers=1, permission_mode="dangerous",
                                             model="swe", max_model=D.MAX_MODEL,
-                                            worker_timeout=150, skip_fence_check=True, once=True))
+                                            worker_timeout=60, token_budget_3h=0, sessions_db=None,
+                                            skip_fence_check=True, once=True))
+
+    def test_finish_rate_limit_pauses_and_releases_claims(self):
+        drv = self.driver()
+        log = drv.out / "logs" / "dv050.log"
+        log.write_text("Error: Agent error: Reached free model rate limit. Your limit will reset in 10 minutes.",
+                       encoding="utf-8")
+        w = D.Worker("dv050", D.Job("band", "--min-size 513", 1, 1, 4, "swe", "big-ready"),
+                     None, log, time.time() - 5, 8.0, log.open("r", encoding="utf-8"))
+        released = []
+        drv.open_claims = lambda wid: ["0x00401000"]
+        drv.release = lambda wid, addrs, why: released.append((wid, tuple(addrs), why))
+        before = time.time()
+        rec = drv.finish(w, 1, False)
+        self.assertTrue(rec["rate_limited"])
+        self.assertGreaterEqual(drv.rate_limited_until, before + 600)
+        self.assertEqual(released, [("dv050", ("0x00401000",), "lane B driver: rate limit reached")])
+        self.assertEqual([(j.kind, j.addr) for j in drv.queue], [("recover", "0x00401000")])
+
+    def test_run_pauses_on_rate_limit_and_resumes_automatically(self):
+        drv = self.driver()
+        drv.peek_count = lambda job: 1 if job.band == "big-ready" else 0
+        launched = []
+
+        class _Proc:
+            def poll(self):
+                return 0
+
+        def fake_launch(job):
+            wid = f"dv{drv.next_n:03d}"
+            drv.next_n += 1
+            log = drv.out / "logs" / f"{wid}.log"
+            if not launched:
+                log.write_text("Error: Agent error: Reached free model rate limit. Your limit will reset in 1 seconds.",
+                               encoding="utf-8")
+            else:
+                log.write_text(json.dumps({"agent": wid, "accepted": [], "deferred": []}), encoding="utf-8")
+            launched.append((wid, time.time()))
+            w = D.Worker(wid, job, _Proc(), log, time.time(), 8.0, log.open("r", encoding="utf-8"))
+            drv.running.append(w)
+            return w
+
+        drv.launch = fake_launch
+        orig_pad = D.RATE_LIMIT_PAD_S
+        D.RATE_LIMIT_PAD_S = 0
+        try:
+            orig_parse = D.parse_rate_limit
+            D.parse_rate_limit = lambda text, now=None, pad_s=0: (time.time() + 0.15) if "rate limit" in text.lower() else None
+            try:
+                rc = drv.run()
+            finally:
+                D.parse_rate_limit = orig_parse
+        finally:
+            D.RATE_LIMIT_PAD_S = orig_pad
+        self.assertEqual(rc, 0)
+        self.assertEqual(len(launched), 2)
+        self.assertGreaterEqual(launched[1][1] - launched[0][1], 0.12)
+        self.assertEqual(drv.rate_limited_until, 0.0)
+
+    def test_run_pauses_when_token_budget_exceeded(self):
+        drv = self.driver()
+        drv.token_budget_3h = 100_000
+        drv.peek_count = lambda job: 1 if job.band == "big-ready" else 0
+        checks = [0]
+        launched = []
+
+        class _Proc:
+            def poll(self):
+                return 0
+
+        def fake_budget(now=None):
+            checks[0] += 1
+            return (True, 150_000) if checks[0] <= 2 else (False, 50_000)
+
+        def fake_launch(job):
+            wid = f"dv{drv.next_n:03d}"
+            drv.next_n += 1
+            log = drv.out / "logs" / f"{wid}.log"
+            log.write_text(json.dumps({"agent": wid, "accepted": [], "deferred": []}), encoding="utf-8")
+            launched.append(checks[0])
+            w = D.Worker(wid, job, _Proc(), log, time.time(), 8.0, log.open("r", encoding="utf-8"))
+            drv.running.append(w)
+            return w
+
+        drv.token_budget_exceeded = fake_budget
+        drv.launch = fake_launch
+        self.assertEqual(drv.run(), 0)
+        self.assertEqual(launched, [3])
 
     def test_pick_uses_peek_and_rests_an_empty_band_without_a_worker(self):
         drv = self.driver()

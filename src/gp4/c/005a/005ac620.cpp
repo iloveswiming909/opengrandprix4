@@ -8,4 +8,4 @@ int32_t __cdecl FUN_005ac620(uint32_t file) {
     gp4::cdecl_<0x004d4790, uint32_t>(file, reinterpret_cast<uint32_t>(bytes), 2u);
     return (bytes[0] << 8) + bytes[1];
 }
-GP4_IMPL(0x005ac620, FUN_005ac620, "cdecl(u32) -> i32")
+GP4_IMPL(0x005ac620, FUN_005ac620, "cdecl(u32{=0x9edc80}) -> i32; globals=layout=crtw_009edc80")

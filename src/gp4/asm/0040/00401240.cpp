@@ -8,14 +8,16 @@ static inline uint32_t parityFlag8(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nMath_RadToBam_Fix14.
 // FUNCTION: GP4 0x00401240
 // Angle of the vector (x = eax, y = edx) as a signed 16-bit value (0x4000 = quarter turn, 0x8000 = half):
 // the smaller magnitude over the larger one in Q14, looked up through the ratio (a short linear stretch
-// below 0x478 using DAT_006f2bf0, else the word table at 0x007c7c60), mirrored when |x| >= |y|, then
+// below 0x478 using g_nMath_RadToBam_Fix14, else the word table at 0x007c7c60), mirrored when |x| >= |y|, then
 // negated for opposite signs and offset by 0x8000 for negative y. Returns the sign-extended word in eax;
 // a zero larger magnitude returns 0. All other registers are preserved; the flags are those of the
 // last flag writer ("or ecx, ecx", "add ax, 0x8000", or the zero test).
-void __cdecl FUN_00401240(gp4::Regs* r) {
+void __cdecl Math_Atan2Fine_EAXx_EDXz_RetAX(gp4::Regs* r) {
     const uint32_t x = r->eax;
     const uint32_t y = r->edx;
 
@@ -77,4 +79,4 @@ void __cdecl FUN_00401240(gp4::Regs* r) {
     r->eax = static_cast<uint32_t>(static_cast<int32_t>(static_cast<int16_t>(value)));
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00401240, FUN_00401240, "regs(eax:u32, edx:u32) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00401240, Math_Atan2Fine_EAXx_EDXz_RetAX, "regs(eax:u32, edx:u32) -> (eax, cf, pf, af, zf, sf, of)")
