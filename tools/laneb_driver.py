@@ -85,9 +85,11 @@ def bands(goal_only: bool = False) -> list[Band]:
         Band("big-ready", "--min-size 513 --callees-done --capture-first", 1, 1, 4),
         Band("mid-ready", "--min-size 257 --max-size 512 --callees-done", 1, 1, 8),
         Band("small-ready", "--max-size 256 --callees-done", 3, 3, 8),
-        Band("big", "--min-size 513", 1, 1, 4),
-        Band("mid", "--min-size 257 --max-size 512", 1, 1, 8),
-        Band("small", "--max-size 256", 3, 3, 8),
+        # not-ready bands: the todo callees most unfinished functions wait on first (wave l: no function of
+        # 256 bytes or less had all callees accepted, so these bands decide what gets unblocked)
+        Band("big", "--min-size 513 --unblock-first", 1, 1, 4),
+        Band("mid", "--min-size 257 --max-size 512 --unblock-first", 1, 1, 8),
+        Band("small", "--max-size 256 --unblock-first", 3, 3, 8),
     ]
     if goal_only:
         return base

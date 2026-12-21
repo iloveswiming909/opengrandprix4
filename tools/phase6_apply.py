@@ -82,11 +82,37 @@ def apply_rows(text: str, rows: list[dict], path_label: str = "") -> str:
     return "\n".join(x for x in lines if x is not None)
 
 
+def already_applied(text: str, rows: list[dict]) -> bool:
+    """Every row's new text is in the source and none of their old lines is left: the file was
+    re-accepted with these substitutions after the TSV was written (p8's phase 6 batch did 11)."""
+    import re
+    word = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+    lines = text.replace("\r\n", "\n").split("\n")
+    have = {x.strip() for x in lines}
+    body = "\n".join(lines)
+    news = [unesc(r["new"]) for r in rows if r["new"] != ""]
+    impl = re.compile(r"GP4_IMPL\(\s*(0x[0-9a-fA-F]+)\s*,\s*(\w+)")
+    now = impl.search(body)
+
+    def present(n: str) -> bool:
+        m = impl.search(n)
+        if m and now:       # a GP4_IMPL row: the name is phase 6's; the spec string may have moved on since
+            return (m.group(1).lower(), m.group(2)) == (now.group(1).lower(), now.group(2))
+        return n in body
+    if not news or not all(present(n) for n in news):
+        return False
+    kept = set(word.findall("\n".join(news)))
+    # an old line that names something the new text does not (Unknown_<addr>, a raw field) must be gone;
+    # lines like "};" or an #include the new text keeps say nothing either way
+    return not any(unesc(r["old"]).strip() in have for r in rows
+                   if set(word.findall(unesc(r["old"]))) - kept)
+
+
 def generate(tsv: Path, root: Path, out_dir: Path, *, only: set[int] | None = None,
              rules: set[str] | None = None, dry_run: bool = False,
              check_lint: bool = True) -> dict:
     grouped = load_rows(tsv, only=only, rules=rules)
-    entries, errors = [], []
+    entries, errors, applied = [], [], []
     files = rows = written = failed = 0
     tmp = tempfile.TemporaryDirectory() if dry_run and check_lint else None
     try:
@@ -98,6 +124,9 @@ def generate(tsv: Path, root: Path, out_dir: Path, *, only: set[int] | None = No
                 src = (root / rel).read_text(encoding="utf-8")
                 text = apply_rows(src, frows, path_label=rel)
             except (ValueError, OSError) as e:
+                if isinstance(e, ValueError) and already_applied(src, frows):
+                    applied.append(rel)          # re-accepted since the TSV was written: nothing to do
+                    continue
                 errors.append(f"{rel}: {e}")
                 failed += 1
                 continue
@@ -129,7 +158,7 @@ def generate(tsv: Path, root: Path, out_dir: Path, *, only: set[int] | None = No
             json.dumps({"tsv": str(tsv), "files": files, "rows": rows,
                         "entries": entries}, indent=2) + "\n", encoding="utf-8")
     return {"files": files, "rows": rows, "written": written, "failed": failed,
-            "entries": entries, "errors": errors}
+            "entries": entries, "errors": errors, "already_applied": applied}
 
 
 def _addr_set(s: str) -> set[int]:
@@ -156,7 +185,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"FAIL {e}", file=sys.stderr)
     mode = "dry-run" if a.dry_run else "wrote"
     print(f"{mode}: {res['files']} files, {res['rows']} rows, "
-          f"{res['written']} candidates, {res['failed']} failed")
+          f"{res['written']} candidates, {res['failed']} failed, {len(res['already_applied'])} already applied")
     return 0 if res["failed"] == 0 else 1
 
 

@@ -82,21 +82,28 @@ section changes.
 |---|---|---|
 | 1 | done | Re-run against the 20 Dec export: 4,939 function and 5,593 global names applied as provisional (one placeholder `FUN_00402038` row replaced by hand). Clashes had grown from 100 to 219 with wave l's names. |
 | 2 | done (rule in the tool) | `tools/import_gp4decomp.py` now writes the review: a **confirmed** name of ours stays (36 functions, 15 globals); a **provisional** one is replaced when ours is a placeholder (`Class_<vtable>_`, `Unk...`, `Record<addr>`, `asm_`) or their note is 70 % or more (127 replaced, `name_batch apply --replace-provisional`; our old name and its evidence stay in the evidence line); otherwise ours stays (56). The 63 rows under 60 % stay `n`: the packets show their notes. The TSVs record this against the pre-apply snapshot. |
-| 3 | tool done, pilot 2/2, batch pending | `tools/rename_from_ledger.py` writes `docs/types/rename-substitutions.tsv` (4,781 files, 15,272 rows: impl 9,490, credit 4,478, global 1,228, callee 78; 6 renames skipped as collisions). `phase6_apply.py --dry-run` applies all of them and lints clean. Pilot: `0x00401240` and `0x0040c6d8` re-accepted (all gates, T1r on real states). The first took 29 min (2,314 replayed states plus the whole-set link), so the 4,779 left are days of machine time at 4 at once: the owner decides when it runs. |
+| 3 | tool done, pilot 2/2, batch pending (equivalence route from 21 Dec, below) | `tools/rename_from_ledger.py` writes `docs/types/rename-substitutions.tsv` (4,781 files, 15,272 rows: impl 9,490, credit 4,478, global 1,228, callee 78; 6 renames skipped as collisions). `phase6_apply.py --dry-run` applies all of them and lints clean. Pilot: `0x00401240` and `0x0040c6d8` re-accepted (all gates, T1r on real states). The first took 29 min (2,314 replayed states plus the whole-set link), so the 4,779 left are days of machine time at 4 at once: the owner decides when it runs. |
 | 4 | done | `work show` / `claim --context` packets carry the note after the name line; the worker protocol line is in `.claude/agents/gp4-worker.md`. |
 | 5 | open | the laptop (L10). |
 | 6 | done | All three unexcluded and named (provisional): `0x0051e4fb` is `call GameFlow_MainMenuLoop; jmp $`, called from `GameMain_InitRunMenuLoopAndClosedown`; `0x0054d35d` / `0x0054d37f` are entries 14h / 15h of a jump table inside the menu-text code (dwords at `0x54d209` / `0x54d20d`), so the earlier "no xref of any kind" ruling missed a code-embedded table. |
 
-Step 3's batch (driver stopped, no model; each accept links the whole set, so it is slow):
+Step 3's batch (lead, no model). **From 21 Dec it goes by object equivalence** (`tools/equiv_accept.py`,
+`docs/REVIEW-2026-12-21-optimiser.md` section 2): a rename that compiles to the same object keeps its verdict,
+the batch links once, and the nightly `regress --changed` re-runs the gates on every renamed file. Only the
+files it lists as fallback go through `work try --accept` (at most 4 at once).
 
 ```
+echo > state\INGAME
 .venv\Scripts\python.exe tools\rename_from_ledger.py
 .venv\Scripts\python.exe tools\phase6_apply.py --tsv docs\types\rename-substitutions.tsv --out build\phase6\rename
-for each build\phase6\rename\<addr>\cand.cpp:  python -m gp4re work try 0x<addr> <cand> --accept   (at most 4 at once)
+.venv\Scripts\python.exe tools\equiv_accept.py --tsv docs\types\rename-substitutions.tsv --cands build\phase6\rename --limit 500
+.venv\Scripts\python.exe tools\equiv_accept.py --tsv docs\types\rename-substitutions.tsv --cands build\phase6\rename --limit 500 --commit
+del state\INGAME
 ```
 
-Re-run `rename_from_ledger.py` before each batch of 500: it reads the live sources and ledger, so rows for files
-already re-accepted drop out.
+The first call only compares and prints the fallback list; read it before `--commit`. Re-run
+`rename_from_ledger.py` before each batch of 500: it reads the live sources and ledger, so rows for files
+already renamed drop out. The same route takes `docs/types/phase6-substitutions.tsv`.
 
 ## Steps
 
