@@ -708,6 +708,47 @@ class CaseGen:
                     else:
                         buf[o: o + _width(t)] = (v & 0xFFFFFFFF).to_bytes(4, "little")[: _width(t)]
             return bytes(buf)
+        if fill.startswith("msvcvec["):   # MSVC6 _First/_Last/_End vector state in this object
+            from .spec import msvcvec_fill
+            cfg = msvcvec_fill(fill)
+            rec = cfg["record"]
+
+            def draw_count(lo, hi, nonzero=False):
+                if nonzero:
+                    lo = max(lo, 1)
+                if lo == hi:
+                    return lo
+                edges = [lo, hi]
+                if lo == 0 <= 1 <= hi:
+                    edges.append(1)
+                return r.choice(edges) if r.randrange(2) else r.randint(lo, hi)
+
+            size_range, spare_range = cfg["size"], cfg["spare"]
+            mode = r.randrange(8)
+            if mode == 0 and size_range[0] == 0 and spare_range[0] == 0:
+                count = spare = 0                      # the null empty vector
+            elif mode == 1 and size_range[0] == 0 and spare_range[1] > 0:
+                count, spare = 0, draw_count(*spare_range, nonzero=True)   # allocated but empty
+            elif mode in (2, 3) and spare_range[0] == 0:
+                count, spare = draw_count(*size_range), 0                  # full: insertion grows
+            elif mode in (4, 5) and spare_range[1] > 0:
+                count = draw_count(*size_range)
+                spare = draw_count(*spare_range, nonzero=True)             # spare capacity
+            else:
+                count = draw_count(*size_range)
+                spare = draw_count(*spare_range)
+            capacity = count + spare
+            first = last = end = 0
+            if capacity:
+                backing = self.fill(capacity * rec, cfg["elements"])
+                first = self.alloc(backing, heap=True)
+                last = first + count * rec
+                end = first + capacity * rec
+            buf = bytearray(size)
+            struct.pack_into("<I", buf, cfg["first"], first)
+            struct.pack_into("<I", buf, cfg["last"], last)
+            struct.pack_into("<I", buf, cfg["end"], end)
+            return bytes(buf)
         if fill.startswith("com="):     # a COM object: first dword = that interface's synthetic vtable
             iface, pin = com.parse_com_fill(fill)   # {k=v} pins state keys on the seeded object
             raw = struct.pack("<I", com.vtable(iface)) + bytes(max(0, size - 4))
@@ -899,6 +940,47 @@ class CaseGen:
         if t.kind in ("f32", "f64"):
             return (t.kind, v)
         return ("int", v & 0xFFFFFFFF)
+
+
+def _input_value(g: CaseGen, a: Arg, input_roots: dict):
+    """Generate one input, resolving cross-argument input types.
+
+    ``vecpos`` is deliberately resolved here rather than by corr=: it is a scalar argument,
+    so it must be part of the argument stream before the stack image is built. Its source is the
+    already-generated object input named by the type; parse() binds its record size and vector-field
+    offsets from that object's msvcvec fill.
+    """
+    t = a.t
+    if t.kind != "vecpos":
+        return g.value(a)
+    root = input_roots.get(t.ref)
+    if root is None:
+        raise ValueError(f"vecpos source {t.ref!r} has not been generated")
+    data = next((buf for base, buf in reversed(g.buffers) if base == root), None)
+    if data is None:
+        raise ValueError(f"vecpos source {t.ref} ({root:#x}) is not the base of a generated input buffer")
+    first = struct.unpack_from("<I", data, t.vec_first)[0]
+    last = struct.unpack_from("<I", data, t.vec_last)[0]
+    if first == 0:
+        if last != 0:
+            raise ValueError("msvcvec state has a null first pointer but a nonzero last pointer")
+        return ("int", 0)
+    if last < first or (last - first) % t.vec_record:
+        raise ValueError("msvcvec first/last are not record-aligned vector bounds")
+    count = (last - first) // t.vec_record
+    if count == 0:
+        index = 0                     # insertion at the (possibly allocated) empty end
+    else:
+        mode = g.rng.randrange(4)      # insertion positions: both ends, just before the tail, interior
+        if mode == 0:
+            index = 0
+        elif mode == 1:
+            index = count
+        elif mode == 2:
+            index = count - 1
+        else:
+            index = g.rng.randint(0, count)
+    return ("int", (first + index * t.vec_record) & 0xFFFFFFFF)
 
 
 class _InputImage:
@@ -1704,7 +1786,7 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
                 if a.t.kind == "rel":   # tied to an earlier register: ref + k*stride
                     kind, v = "int", (regs[a.t.ref] + g.rng.randint(int(a.t.lo), int(a.t.hi)) * a.t.stride) & 0xFFFFFFFF
                 else:
-                    kind, v = g.value(a)
+                    kind, v = _input_value(g, a, input_roots)
                 if a.reg.startswith("st"):
                     continue   # load the sorted contiguous stack below
                 input_roots[a.reg] = (v & 0xFFFFFFFF) if kind == "int" else struct.unpack("<I", struct.pack("<f", v))[0]
@@ -1723,7 +1805,7 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
         else:
             vals = []
             for k, a in enumerate(spec.args):
-                kind, v = g.value(a)
+                kind, v = _input_value(g, a, input_roots)
                 vals.append((kind, v))
                 input_roots[f"arg{k}"] = (v & 0xFFFFFFFF) if kind == "int" else struct.unpack("<I", struct.pack("<f", v))[0]
             desc = {f"arg{k}": (hex(v) if kind == "int" else v) for k, (kind, v) in enumerate(vals)}

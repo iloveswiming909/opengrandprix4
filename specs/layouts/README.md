@@ -138,6 +138,43 @@ reads two families of state reuses both layouts instead of copying fields.
 extension of that field (0 or 0xffffffff): the high half of a 64-bit pair
 `lo, hi = lo >> 31` as produced by `cdq`.
 
+## MSVC vector-state inputs (`msvcvec` + `vecpos`)
+
+A pointer argument can use an `msvcvec[...]` fill when the object contains the MSVC6
+`std::vector` triple `_First/_Last/_End`. The schema draws the number of constructed records
+(`size`) and spare record slots (`spare`) as one state, allocates exactly
+`(size+spare)*record` bytes in the modelled heap, and writes coherent pointers:
+
+```text
+ptr[0x10]:msvcvec[record=0xc,first=4,last=8,end=0xc,size=0..8,spare=0..4]
+```
+
+Here `first`, `last` and `end` are byte offsets of the three dword fields inside the object;
+they need not be the object's first bytes. `size` is the element count (`last-first`) and
+`spare` the unused capacity (`end-last`), both in records. Capacity zero is the null empty
+vector: all three fields are zero and no backing allocation exists yet. Positive capacity is
+heap-owned, so vector growth can validly `HeapFree` or `HeapReAlloc` the pointer. `elements`
+may be `bytes` (default), `zero`, `f32`, `f64` or `i32`; the rest of the object is zero.
+
+A scalar insertion cursor belonging to that vector is a separate argument of type
+`vecpos[...]`, naming the earlier vector-object input (`argN` in compiled conventions, or the
+input register in `regs`):
+
+```text
+thiscall(ptr[0x10]:msvcvec[record=0xc,first=4,last=8,end=0xc,size=0..8,spare=0..4],
+         vecpos[arg0], i32[0..12], ptr[0x10]:bytes) -> void
+```
+
+`vecpos` is zero for the null empty vector. Otherwise it is record-aligned inside the inclusive
+range `[First,Last]`, with the endpoints drawn often enough to cover insertion at the front,
+inside the vector and at one-past-last. The object input must be non-null and unbiased; because
+`vecpos` is a scalar argument it is generated before the stack image, not by a post-generation
+`corr=` memory rewrite. Do not overwrite the vector triple with later `corr=` rules.
+
+This is the replacement for oracle-dependent heap-floor spellings such as the strengthened
+`0x004c9060` spec: `Last`, `End` and `pos` are derived from whichever heap block the case
+generated, rather than from the deterministic post-init heap address.
+
 ## Correlated generated inputs (`corr=`)
 
 Inline specs may add a `corr={...}` option when independent draws cannot express
