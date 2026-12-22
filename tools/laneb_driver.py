@@ -365,7 +365,8 @@ def own_group() -> dict:
 
 
 def parse_summary(text: str) -> dict | None:
-    """The worker's one JSON summary: the last line that parses as an object with "agent"."""
+    """The worker's one JSON summary: the last line that parses as an object with "agent" and "accepted".
+    `work claim` prints an object with "agent" too: a worker that stopped after claiming has no summary."""
     text = re.sub(r"\x1b\[[0-9;]*m", "", text)      # OpenCode colours its output
     for line in reversed(text.strip().splitlines()):
         line = line.strip().strip("`")
@@ -375,7 +376,7 @@ def parse_summary(text: str) -> dict | None:
             d = json.loads(line)
         except ValueError:
             continue
-        if isinstance(d, dict) and "agent" in d:
+        if isinstance(d, dict) and "agent" in d and "accepted" in d:
             return d
     return None
 
@@ -868,7 +869,8 @@ class Driver:
         pf.parent.mkdir(parents=True, exist_ok=True)
         pf.write_text(build_prompt(self.root, wid, job, b.name), encoding="utf-8")
         cmd = b.command(self.root, pf, job.model)
-        env = dict(os.environ, **b.env, GP4RE_AGENT=wid)
+        # PWD: OpenCode works in the folder this names, not in cwd, when the driver's shell passed one on
+        env = dict(os.environ, **b.env, GP4RE_AGENT=wid, PWD=str(self.root))
         log = self.out / "logs" / f"{wid}.log"
         fh = log.open("w", encoding="utf-8", errors="replace")
         kw = own_group()
@@ -1221,7 +1223,7 @@ def check_models(a) -> int:
             with log.open("w", encoding="utf-8") as fh:       # a file: a killed wrapper leaves a pipe open for good
                 p = subprocess.Popen([b.exe, "run", "--print-logs", "--log-level", "ERROR", "--model", m, "--title",
                                       "model check", "Reply with the single word ok."], cwd=root, stdout=fh,
-                                     env=dict(os.environ, **b.env), stdin=subprocess.DEVNULL,
+                                     env=dict(os.environ, **b.env, PWD=str(root)), stdin=subprocess.DEVNULL,
                                      stderr=subprocess.STDOUT, **own_group())
                 while p.poll() is None:
                     limit = waiting_on_limit(read())
