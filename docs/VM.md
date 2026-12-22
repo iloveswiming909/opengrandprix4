@@ -19,14 +19,22 @@ everything the agent that looks after it needs.
 Run these on the PC, from the worktree `..\ogp4-vm` or any checkout that has `tools/lane_split.py`. Devin sessions must
 be opened in a worktree: in the main checkout its fence refuses them. The tool finds the main checkout by itself.
 
-| Task | Command |
-|---|---|
-| Bring results home (twice a day; about 50 s per accept) | `python tools/lane_split.py pull` |
-| How many functions it still has | `python tools/lane_split.py status` |
-| What the driver is doing | `ssh ogp4-worker 'Get-Content (dir C:\ogp4\build\laneb\driver-*.log \| sort LastWriteTime \| select -Last 1).FullName -Tail 20'` |
-| Claude's limits (`utilization`, 1 = used up) | `ssh ogp4-worker 'Select-String -Path (dir C:\ogp4\build\laneb\logs\cc*.log \| sort LastWriteTime \| select -Last 1).FullName -Pattern rate_limit_event \| select -Last 1 -Expand Line'` |
-| Stop the driver (running workers finish first) | `ssh ogp4-worker 'New-Item -Force C:\ogp4\state\STOP'` |
-| Start it | `ssh ogp4-worker 'Remove-Item C:\ogp4\state\STOP -ErrorAction SilentlyContinue; Start-ScheduledTask ogp4-driver'` |
+```
+# bring results home: twice a day, about 50 s per accept
+python tools/lane_split.py pull
+# how many functions it still has
+python tools/lane_split.py status
+# what the driver is doing
+ssh ogp4-worker 'Get-Content (dir C:/ogp4/build/laneb/driver-*.log | sort LastWriteTime | select -Last 1).FullName -Tail 20'
+# Claude's limits (utilization: 1 = used up)
+ssh ogp4-worker 'Select-String -Path C:/ogp4/build/laneb/logs/cc*.log -Pattern rate_limit_event | sort {(Get-Item $_.Path).LastWriteTime} | select -Last 1 -Expand Line'
+# stop the driver; running workers finish first
+ssh ogp4-worker 'New-Item -Force C:/ogp4/state/STOP'
+# start it
+ssh ogp4-worker 'Remove-Item C:/ogp4/state/STOP -ErrorAction SilentlyContinue; Start-ScheduledTask ogp4-driver'
+```
+
+(Git Bash quoting; `ssh` may print a warning about post-quantum key exchange, which is harmless.)
 
 `pull` can be repeated safely. It stops by itself at `state/INGAME` or `build/nightly/RUNNING`; run
 `python tools/lane_split.py adopt` when they are gone. The accepted files are left uncommitted under `src/gp4/` in the
@@ -98,7 +106,7 @@ fetched by then are lost. 747 functions were left to the PC; those a capture rea
 Azure size `Standard_D4as_v4` (4 cores, 16 GB) in `belgiumcentral`, Windows Server 2025, 64 GB disk. In this student
 subscription most sizes and regions are closed; this one works. Then `tools/vm/install.ps1` (Python 3.12.10, Git, MSVC 14.44, Claude
 Code 2.1.355), `setup-repo.ps1`, `trust_repo.py`, the owner's sign-in, `register-task.ps1` (Windows password on
-standard input). The ssh key, its host entry and that password are in the owner's `.ssh` folder on the PC. Never copy
+standard input), and `claude-auth.ps1` copied to `C:/setup/`. The ssh key, its host entry and that password are in the owner's `.ssh` folder on the PC. Never copy
 `state/msvc_env.json` to it: it holds tokens of the session that wrote it, and the machine makes its own.
 
 Check of the machine: 59 of 59 accepted functions passed there as on the PC (3 minutes, 4 at a time); a sixtieth needs a capture.
