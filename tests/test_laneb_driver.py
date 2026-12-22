@@ -134,6 +134,31 @@ class Pure(unittest.TestCase):
         self.assertEqual(cmd, ["python", "-m", "gp4re", "work", "claim", "--max-size", "256",
                                "--goal", "", "--count", "3", "--peek"])
 
+    def test_devin_launch_times_window_dedupe_and_pool_filter(self):
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td)
+            now, hour = 1_800_000_000.0, 3600
+            rows = [
+                {"id": "dv001", "backend": "devin", "start": now - 2 * hour},     # in window
+                {"id": "dv002", "start": now - 3 * hour},                          # legacy row, no backend field
+                {"id": "oc003", "backend": "opencode", "start": now - hour},       # wrong pool
+                {"id": "oc004", "start": now - hour},                              # legacy opencode row
+                {"id": "dv005", "backend": "devin", "start": now - 25 * hour},     # outside the window
+                {"id": "dv006", "backend": "devin", "start": now + hour},          # clock skew: not yet
+            ]
+            (out / "driver.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+            journal = [{"id": "dv001", "backend": "devin", "kind": "band", "start": now - 2 * hour},   # dup of driver row
+                       {"id": "dv007", "backend": "devin", "kind": "fence", "start": now - hour}]
+            (out / "launches.jsonl").write_text("\n".join(json.dumps(r) for r in journal) + "\n", encoding="utf-8")
+            times = D.devin_launch_times(out, now)
+            self.assertEqual(times, sorted(times))
+            self.assertEqual(len(times), 3)                 # dv001 once, dv002, dv007 (the fence counts too)
+
+    def test_devin_launch_budget_default_is_70_percent_of_the_20_dec_count(self):
+        self.assertEqual(D.DEVIN_LAUNCHES_AT_LIMIT_24H, 74)
+        self.assertEqual(D.DEVIN_LAUNCH_BUDGET_24H, 51)
+        self.assertEqual(D.DEVIN_LAUNCH_BUDGET_24H, int(74 * 0.70))
+
 
 class Run(unittest.TestCase):
     def setUp(self):
@@ -256,6 +281,68 @@ class Run(unittest.TestCase):
         drv.launch = fake_launch
         self.assertEqual(drv.run(), 0)
         self.assertEqual(launched, [3])
+
+    def test_launch_budget_arithmetic_and_resume_time(self):
+        drv = self.driver()
+        drv.launch_budget_24h = 3
+        now = time.time()
+        starts = [now - 5 * 3600, now - 4 * 3600, now - 3 * 3600, now - 2 * 3600]     # 4 in the window, budget 3
+        rows = [{"id": f"dv{i:03d}", "backend": "devin", "start": s} for i, s in enumerate(starts)]
+        (drv.out / "launches.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+        over, n, resume = drv.devin_launch_budget_exceeded(now)
+        self.assertTrue(over)
+        self.assertEqual(n, 4)
+        self.assertEqual(resume, starts[1] + D.DAY_S)       # below 3 once the second-oldest launch ages out
+        (drv.out / "launches.jsonl").write_text("\n".join(json.dumps(r) for r in rows[:2]) + "\n", encoding="utf-8")
+        over, n, resume = drv.devin_launch_budget_exceeded(now)
+        self.assertFalse(over)
+        self.assertEqual(n, 2)
+        drv.launch_budget_24h = 0
+        self.assertEqual(drv.devin_launch_budget_exceeded(now), (False, 0, 0.0))    # 0 disables
+
+    def test_ensure_control_does_not_acquire_devin_over_launch_budget(self):
+        drv = self.driver()
+        drv.devin_launch_budget_exceeded = lambda now=None: (True, 60, time.time() + 3600)
+        self.assertIsNone(drv.ensure_control(time.time()))
+        self.assertFalse(drv.in_control)
+        self.assertIsNone(drv.pool.holder(time.time()))
+        drv.devin_launch_budget_exceeded = lambda now=None: (False, 10, 0.0)
+        self.assertIsNone(drv.ensure_control(time.time()))
+        self.assertTrue(drv.in_control)
+        drv.pool.release()
+
+    def test_run_pauses_when_launch_budget_exceeded(self):
+        drv = self.driver()
+        drv.peek_count = lambda job: 1 if job.band == "big-ready" else 0
+        checks = [0]
+        launched = []
+
+        class _Proc:
+            def poll(self):
+                return 0
+
+        state = {"over": None}
+
+        def fake_budget(now=None):
+            checks[0] += 1
+            state["over"] = checks[0] in (2, 3)         # check 1 is the acquisition probe in ensure_control
+            return (state["over"], 60 if state["over"] else 40, time.time() + 3600 if state["over"] else 0.0)
+
+        def fake_launch(job):
+            wid = f"dv{drv.next_n:03d}"
+            drv.next_n += 1
+            log = drv.out / "logs" / f"{wid}.log"
+            log.write_text(json.dumps({"agent": wid, "accepted": [], "deferred": []}), encoding="utf-8")
+            launched.append(state["over"])
+            w = D.Worker(wid, job, _Proc(), log, time.time(), 8.0, log.open("r", encoding="utf-8"))
+            drv.running.append(w)
+            return w
+
+        drv.devin_launch_budget_exceeded = fake_budget
+        drv.launch = fake_launch
+        self.assertEqual(drv.run(), 0)
+        self.assertEqual(launched, [False])     # exactly one launch, and not while the budget was exceeded
+        self.assertGreaterEqual(checks[0], 4)   # the run really went through the over-budget polls first
 
     def test_pick_uses_peek_and_rests_an_empty_band_without_a_worker(self):
         drv = self.driver()
