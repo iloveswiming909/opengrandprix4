@@ -365,8 +365,8 @@ def own_group() -> dict:
 
 
 def parse_summary(text: str) -> dict | None:
-    """The worker's one JSON summary: the last line that parses as an object with "agent" and "accepted".
-    `work claim` prints an object with "agent" too: a worker that stopped after claiming has no summary."""
+    """The worker's one JSON summary: the last line that parses as an object with "agent".
+    Not the line `work claim` prints ("claimed"): a worker that stopped after claiming has no summary."""
     text = re.sub(r"\x1b\[[0-9;]*m", "", text)      # OpenCode colours its output
     for line in reversed(text.strip().splitlines()):
         line = line.strip().strip("`")
@@ -376,7 +376,7 @@ def parse_summary(text: str) -> dict | None:
             d = json.loads(line)
         except ValueError:
             continue
-        if isinstance(d, dict) and "agent" in d and "accepted" in d:
+        if isinstance(d, dict) and "agent" in d and "claimed" not in d:
             return d
     return None
 
@@ -1359,15 +1359,15 @@ def main(argv=None) -> int:
     ap.add_argument("--root", default=str(REPO))
     ap.add_argument("--db", help="ledger path (default state/gp4re.sqlite)")
     a = ap.parse_args(argv)
+    try:
+        sys.stdout.reconfigure(errors="replace")   # cp1252 consoles cannot print every worker glyph
+    except (AttributeError, ValueError):
+        pass
     if a.report:
         text = report(Path(a.root))
         out = Path(a.root) / "build" / "laneb" / "report.md"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(text, encoding="utf-8")
-        try:
-            sys.stdout.reconfigure(errors="replace")   # cp1252 consoles cannot print every worker glyph
-        except (AttributeError, ValueError):
-            pass
         print(text)
         return 0
     if a.check_models:

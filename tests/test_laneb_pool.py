@@ -532,6 +532,9 @@ class Takeover(unittest.TestCase):
         self.assertIsNone(D.parse_summary(claim))
         done = '{"agent": "oc901", "accepted": [], "deferred": []}'
         self.assertEqual(D.parse_summary(f"{done}\n{claim}")["accepted"], [])
+        self.assertTrue(D.parse_summary('{"agent": "oc901", "empty": true}')["empty"])        # rests the band
+        fence = '{"agent": "oc876", "write_blocked": true, "sweep_blocked": true}'            # the fence check's reply
+        self.assertTrue(D.parse_summary(f"\u2717 Write failed\n{fence}")["write_blocked"])
 
     def test_workers_start_in_the_repository_whatever_pwd_was_inherited(self):
         drv = self.driver(oc_models="m1", prefer="opencode")
