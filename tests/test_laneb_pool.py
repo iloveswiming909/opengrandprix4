@@ -578,6 +578,23 @@ class Takeover(unittest.TestCase):
         finally:
             D.keys_seen = saved
 
+    def test_qwen_runs_without_thinking(self):
+        cfg = json.loads((REPO / D.OC_CONFIG).read_text())["provider"]["cerebras"]["models"]["qwen-3.8-27b"]
+        self.assertEqual(cfg["options"]["reasoningEffort"], "none")     # it thought until its reply limit on a packet
+
+    def test_nvidia_needs_a_key_and_an_upstream_limit_leaves_the_other_openrouter_models(self):
+        drv = self.driver(oc_models="openrouter/a:free,openrouter/b:free,nvidia/x/kimi", prefer="opencode")
+        drv.ensure_control(time.time())
+        b = drv.backends["opencode"]
+        w = self.worker(drv, "openrouter/a:free", "Error: [Decart] a:free is temporarily rate-limited upstream.")
+        drv.finish(w, 1, False)
+        self.assertEqual(drv.next_model(b), "openrouter/b:free")
+        drv.running = [self.worker(drv, "openrouter/b:free")]
+        self.assertEqual(drv.next_model(b), "nvidia/x/kimi")
+        drv.running.append(self.worker(drv, "nvidia/x/kimi"))
+        self.assertIsNone(drv.next_model(b))
+        self.assertIn("nvidia", D.KEYED)
+
     def test_config_adds_the_models_the_cli_does_not_know(self):
         cfg = json.loads((REPO / D.OC_CONFIG).read_text())["provider"]
         self.assertIn("z-ai/glm-5.3:free", cfg["openrouter"]["models"])

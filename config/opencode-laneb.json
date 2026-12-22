@@ -61,7 +61,7 @@
             "output": 16000
           },
           "options": {
-            "reasoningEffort": "low"
+            "reasoningEffort": "none"
           }
         },
         "inkling-2-small": {

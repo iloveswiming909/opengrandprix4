@@ -181,7 +181,7 @@ Rules, enforced by `tools/laneb_pool.py` (lease file `state/laneb-pool.json`, un
    below). A model that hits its own limit sits out alone; one that hits an account limit takes that provider's
    models with it. Second choices (MiMo, Flint) run only while no first choice can take another worker, but before
    Devin takes over. Reserve models run only while every ranked model and Devin are out. When only reserve and
-   one-worker accounts (OpenRouter, Cerebras) are left and Devin is available, lane B goes to Devin. `tools/laneb_pool.py` lists what is out and until when.
+   one-worker accounts (OpenRouter, Cerebras, NVIDIA) are left and Devin is available, lane B goes to Devin. `tools/laneb_pool.py` lists what is out and until when.
 5. **Who does what.** OpenCode takes medium and small functions first, across all goals, and large ones (over 512
    bytes) only when those run out. It stops a worker after 30 minutes (`--oc-worker-timeout`) and defers the
    function. Its deferrals get one `swe-2-1-max` pass when Devin next takes lane B, and reach the lead only after
@@ -219,7 +219,9 @@ of 100 on aicodingdaily.com/leaderboard, run with OpenCode at each model's best 
 | 2 | `opencode/muse-ember-1.1-free` | 83.0 | not published; certain regions only | no training, kept 30 days |
 | 3 | `opencode/subq-savant-1.4-free` | 80.1 (slow, 11 min a prompt) | its own daily limit | no training, may be reviewed for misuse |
 | 4 | `cerebras/qwen-3.8-27b` | 60.2 | one worker; 150K uncached tokens and 300 requests a minute, no daily cap, 64K context on the trial; $5 credit, expires 30 days after it is granted | see Cerebras |
-| 5 | `openrouter/z-ai/glm-5.3:free` | 72.4 | 50 requests a day over all OpenRouter `:free` models, failed ones included | per provider |
+| 5 | `openrouter/z-ai/glm-5.3:free` | 72.4 | 50 requests a day over all OpenRouter `:free` models, 1,000 after buying 10 credits; its one provider (Decart) refuses most | per provider |
+| 5 | `openrouter/particle-ai/particle-1:free`, `openrouter/prime-intellect/intellect-4:free` | - | same 50; tried before GLM; not run yet (2026-12-22) | not checked |
+| - | `nvidia/moonshotai/kimi-k3.1-pro`, `nvidia/stepfun-ai/step-5-preview` | 84.3, 81.9 | one worker; about 40 requests a minute (user reports); needs an NVIDIA key; not run yet | NVIDIA API trial terms: evaluation only |
 | 6 | `opencode/hy4-flash-free` | 69.2 | not published | zero-retention |
 | 7 | `opencode/iceman-free` | - | not published | kept and used for training |
 | 2nd | `opencode/mimo-v2.6-flash-free` | 68.8 (slow, 19 min a prompt) | not published | zero-retention |
@@ -245,8 +247,9 @@ Off by default, added with `--oc-models default,<id>`:
   run hit the minute limit within 25 seconds. `gpt-oss-120b` allows 5 requests a minute, too few for an agent.
 - **`opencode/big-pickle`**: left for the owner's own sessions, so they and the workers do not share a limit.
 
-Qwen sits above its score because the owner wants the credit used before it expires (2026-12-22). It costs about five
-times Inkling's input price and has no daily cap, so the $5 may go quickly. When the credit is gone, requests fail and
+Qwen sits above its score because the owner wants the credit used before it expires (2026-12-22). It runs without thinking:
+on a real packet it thought until any reply limit up to 30,000 tokens, also on "low" (2026-12-22). Cached input costs the
+full $0.99 per million tokens, so the $5 is a handful of functions. When the credit is gone, requests fail and
 the provider sits out; Cerebras charges nothing until credit is bought.
 
 Workers: `--max-workers 8` for OpenCode, whose limits are mostly per model. Devin's limit covers the whole account, so

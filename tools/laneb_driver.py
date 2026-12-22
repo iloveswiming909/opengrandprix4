@@ -79,14 +79,15 @@ MAX_MODEL = "swe-2-1-max"
 # checked 2026-12-22, the lists change). Workers fill the list from the top. OC_CONFIG adds the ids CLI 1.19.6
 # does not know. "provider/*" in the lease stands for a whole account.
 OC_MODELS = ("opencode/deepseek-v4.1-flash-free", "opencode/muse-ember-1.1-free", "opencode/subq-savant-1.4-free",
-             "cerebras/qwen-3.8-27b", "openrouter/z-ai/glm-5.3:free", "opencode/hy4-flash-free",
-             "opencode/iceman-free")
+             "nvidia/moonshotai/kimi-k3.1-pro", "cerebras/qwen-3.8-27b", "openrouter/particle-ai/particle-1:free",
+             "openrouter/prime-intellect/intellect-4:free", "openrouter/z-ai/glm-5.3:free", "opencode/hy4-flash-free",
+             "nvidia/stepfun-ai/step-5-preview", "opencode/iceman-free")
 # second choice: only while no model above can take another worker, but before Devin takes over
 OC_SECOND = ("opencode/mimo-v2.6-flash-free", "opencode/flint-v1.1-free")
 # weak at coding: used only while no model above and no Devin is available
 OC_RESERVE = ("openrouter/nvidia/nemotron-3-ultra-550b-a55b:free", "opencode/nemotron-3.5-super-vl-free",
               "opencode/nemotron-3.5-lightning-free")
-KEYED = ("openrouter", "cerebras", "mistral")   # providers that need the owner's key: one worker, one function each
+KEYED = ("openrouter", "cerebras", "mistral", "nvidia")   # providers that need the owner's key: one worker, one function each
 DEVIN_MAX_WORKERS = 3
 MIN_FREE_GB = 2.0         # under this: no launch, and one worker fewer at the next budget check
 MORE_FREE_GB = 3.0        # one worker more at a budget check needs this much free
