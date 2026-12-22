@@ -1,0 +1,6 @@
+{
+  "_evidence": "Global renderer state-queue singleton pointer at 0x00a4dc28. Users treat the loaded dword as the Class_005f04b8 object pointer (for example 0x0047b920 reads [[0x00a4dc28]+4], and the queue methods take the same object in ecx), so the pointer is non-null and owns a 0x2ba0-byte renderqueue_005f04b8 instance.",
+  "globals": [
+    {"addr": "0x00a4dc28", "type": "ptr", "size": "0x2ba0", "fill": "layout=renderqueue_005f04b8"}
+  ]
+}
