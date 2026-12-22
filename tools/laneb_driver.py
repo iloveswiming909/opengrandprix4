@@ -79,11 +79,12 @@ MAX_MODEL = "swe-2-1-max"
 # checked 2026-12-22, the lists change). Workers fill the list from the top. OC_CONFIG adds the ids CLI 1.19.6
 # does not know. "provider/*" in the lease stands for a whole account.
 OC_MODELS = ("opencode/deepseek-v4.1-flash-free", "opencode/muse-ember-1.1-free", "opencode/subq-savant-1.4-free",
-             "nvidia/moonshotai/kimi-k3.1-pro", "cerebras/qwen-3.8-27b", "openrouter/particle-ai/particle-1:free",
+             "cerebras/qwen-3.8-27b", "openrouter/particle-ai/particle-1:free",
              "openrouter/prime-intellect/intellect-4:free", "openrouter/z-ai/glm-5.3:free", "opencode/hy4-flash-free",
-             "nvidia/stepfun-ai/step-5-preview", "opencode/iceman-free")
+             "opencode/iceman-free")
 # second choice: only while no model above can take another worker, but before Devin takes over
-OC_SECOND = ("opencode/mimo-v2.6-flash-free", "opencode/flint-v1.1-free")
+OC_SECOND = ("opencode/mimo-v2.6-flash-free", "opencode/flint-v1.1-free",
+             "nvidia/moonshotai/kimi-k3.1-pro", "nvidia/z-ai/glm-5.3-flash")   # NVIDIA: minutes per answer, 2026-12-22
 # weak at coding: used only while no model above and no Devin is available
 OC_RESERVE = ("openrouter/nvidia/nemotron-3-ultra-550b-a55b:free", "opencode/nemotron-3.5-super-vl-free",
               "opencode/nemotron-3.5-lightning-free")
@@ -343,10 +344,10 @@ def bands_for(backend: str, bs: list[Band]) -> list[Band]:
 
 
 def waiting_on_limit(text: str) -> bool:
-    """True when the last thing an OpenCode run printed is its log line for a usage limit: it retries silently from
-    there, for hours if need be, and never exits."""
+    """True when the last thing an OpenCode run printed is its log line for a usage limit, or for a provider that
+    never started to answer: it retries silently from there, for hours if need be, and never exits."""
     lines = [x for x in re.sub(r"\x1b\[[0-9;]*m", "", text[-4000:]).splitlines() if x.strip()]
-    return bool(lines and 'message="stream error"' in lines[-1] and re.search(r"usage limit", lines[-1], re.I))
+    return bool(lines and 'message="stream error"' in lines[-1] and re.search(r"usage limit|HeaderTimeout", lines[-1], re.I))
 
 
 def kill_tree(proc: subprocess.Popen) -> None:
