@@ -21,8 +21,9 @@ static inline int32_t viewEdge(int32_t pos, int32_t origin, uint32_t scale, int3
 // the rectangle at esi (0x00539d4a) and, when the clamped x pair and y pair both differ, queue the
 // rectangle with 0x00549db9, then 0x00531af4 stores 0x4a52 and the empty 0x00531b30 runs with
 // edx = [0x0083132f]. popal restores every register; only the flags of the last flag writer remain.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00539d99
-void __cdecl FUN_00539d99(gp4::Regs* r) {
+void __cdecl DatalogGraph_DrawZoomSelectionRect(gp4::Regs* r) {
     uint32_t mode = GP4_GLOBAL(uint8_t, 0x0082fcf0);
     if (mode >= 4u) {
         mode = 3u;
@@ -74,4 +75,4 @@ void __cdecl FUN_00539d99(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00539d99, FUN_00539d99, "regs(esi:ptr[0x40]:u16[0..0x1800]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=bounds_00542c43+grid_00542aa8+list_00549db9+scale_00539d99")
+GP4_IMPL(0x00539d99, DatalogGraph_DrawZoomSelectionRect, "regs(esi:ptr[0x40]:u16[0..0x1800]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=bounds_00542c43+grid_00542aa8+list_00549db9+scale_00539d99")

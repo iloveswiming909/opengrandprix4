@@ -5,8 +5,9 @@
 // interpreter 0x0054d798 (esi = script id, edi = output), then popal restores every register and the
 // item record at esi is drawn with 0x0053c135. The flags passed on are those the interpreter leaves;
 // afterwards they are 0x0053c135's.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053c2d1
-void __cdecl FUN_0053c2d1(gp4::Regs* r) {
+void __cdecl MenuDraw_CurrentLanguage(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -23,4 +24,4 @@ void __cdecl FUN_0053c2d1(gp4::Regs* r) {
     gp4::call_regs(0x0053c135, d);
     r->eflags = gp4::flags::merge(r->eflags, d.eflags);
 }
-GP4_IMPL(0x0053c2d1, FUN_0053c2d1, "regs(esi:ptr[0x10]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+list_00549db9+pool_00549db9+textout_0054d211+script_all_00835846")
+GP4_IMPL(0x0053c2d1, MenuDraw_CurrentLanguage, "regs(esi:ptr[0x10]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+list_00549db9+pool_00549db9+textout_0054d211+script_all_00835846")

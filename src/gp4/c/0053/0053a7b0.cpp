@@ -6,8 +6,9 @@
 // 0x0053a805, then, unless bit 4 of the item byte +0x1f is set, loads the colour 0x7fff (0x5298
 // when bit 5 is set) for 0x0054cc96, passes ebx = (word [+8] + word [+4]) / 2 and esi = dword
 // [+0x12] to 0x0054d1ad and runs 0x0054d707 and 0x0054d211; finally 0x0054cb71 with eax = 1.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053a7b0
-void __cdecl FUN_0053a7b0(gp4::Regs* r) {
+void __cdecl MenuDraw_SliderWithLabel(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -49,4 +50,4 @@ void __cdecl FUN_0053a7b0(gp4::Regs* r) {
     // popal: registers back, flags from the last callee
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0053a7b0, FUN_0053a7b0, "regs(ebx:u32, ecx:u32, edx:u32, esi:u32{=0x843040,0x843066,0x84308c,0x8430b2,0x8430d8,0x8430fe,0x843128,0x843152,0x84317c,0x8431a6,0x8431d0,0x8431fa,0x843224}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0084300a+list_00549db9")
+GP4_IMPL(0x0053a7b0, MenuDraw_SliderWithLabel, "regs(ebx:u32, ecx:u32, edx:u32, esi:u32{=0x843040,0x843066,0x84308c,0x8430b2,0x8430d8,0x8430fe,0x843128,0x843152,0x84317c,0x8431a6,0x8431d0,0x8431fa,0x843224}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0084300a+list_00549db9")

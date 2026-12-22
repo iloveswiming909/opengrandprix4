@@ -5,8 +5,9 @@
 // screen 0x0054b212, then compares the words [0x007a93ce] and [0x007a93cc]. When they are equal it runs
 // 0x005357cd and 0x0052cbef and returns with CF clear; otherwise it runs 0x0054bae4 and returns with CF
 // set. Registers and flags thread through the callees; ax holds the first word at the comparison.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005356b2
-void __cdecl FUN_005356b2(gp4::Regs* r) {
+void __cdecl LinkMenu_AfterConnect_NegotiateAndCheckVersion_CF(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -37,4 +38,4 @@ void __cdecl FUN_005356b2(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x005356b2, FUN_005356b2, "regs(ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_0054eaf7+links_0054eaf7+tail_0054eb10+case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+list_00549db9+pool_00549db9; gfields={0x00a562e9:u8{=0,1}, 0x00b2cefc:u32{=0,1}, 0x00b2cf04:u32{=0,0x1234}, 0x007a93ce:u16{=0,1,2}, 0x007a93cc:u16{=0,1,2}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x005356b2, LinkMenu_AfterConnect_NegotiateAndCheckVersion_CF, "regs(ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_0054eaf7+links_0054eaf7+tail_0054eb10+case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+list_00549db9+pool_00549db9; gfields={0x00a562e9:u8{=0,1}, 0x00b2cefc:u32{=0,1}, 0x00b2cf04:u32{=0,0x1234}, 0x007a93ce:u16{=0,1,2}, 0x007a93cc:u16{=0,1,2}}; emu=skip:win32 PeekMessageA")

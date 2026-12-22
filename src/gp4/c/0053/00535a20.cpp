@@ -94,11 +94,12 @@ static bool Walk(gp4::Regs& c, uint32_t& arith) {
     return RepeCmpsb(c, arith);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00535a20
 // Validates the stamp at 0x822300 against the saved-state copy; CF clear = valid, CF set = differs.
 // The other flags are those of the last compare executed; eax, ecx, esi and edi keep the values
 // the helper routines and string compares leave in them.
-void __cdecl FUN_00535a20(gp4::Regs* r) {
+void __cdecl Savegame_LinkedLoad_CompareRecordWith822300_CF(gp4::Regs* r) {
     gp4::Regs c = *r;
     uint32_t arith = 0u;
     const bool match = Walk(c, arith);
@@ -110,4 +111,4 @@ void __cdecl FUN_00535a20(gp4::Regs* r) {
     *r = c;
     r->eflags = gp4::flags::merge(c.eflags, arith);
 }
-GP4_IMPL(0x00535a20, FUN_00535a20, "regs() -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=save_005359c8+stamp_00535a20")
+GP4_IMPL(0x00535a20, Savegame_LinkedLoad_CompareRecordWith822300_CF, "regs() -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=save_005359c8+stamp_00535a20")

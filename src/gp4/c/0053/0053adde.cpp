@@ -8,8 +8,9 @@
 // item's (x, y); then the item's value (read from the cell at +0xe by 0x00539944, plus the dword +0x26) picks
 // a second frame drawn one pixel to the lower right. popal restores every register; the flags are those of
 // the last flag writer on the path taken.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053adde
-void __cdecl FUN_0053adde(gp4::Regs* r) {
+void __cdecl MenuDraw_BmpGraphic2C4WithVarOverlay(gp4::Regs* r) {
     const uint32_t item = r->esi;
     gp4::Regs c = *r;
     c.st_in = 0;
@@ -47,4 +48,4 @@ void __cdecl FUN_0053adde(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0053adde, FUN_0053adde, "regs(esi:u32{=0x843040,0x843066,0x84308c,0x8430b2,0x8430d8,0x8430fe,0x843128,0x843152,0x84317c,0x8431a6,0x8431d0,0x8431fa,0x843224}) -> (cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+list_00549db9+pool_00549db9")
+GP4_IMPL(0x0053adde, MenuDraw_BmpGraphic2C4WithVarOverlay, "regs(esi:u32{=0x843040,0x843066,0x84308c,0x8430b2,0x8430d8,0x8430fe,0x843128,0x843152,0x84317c,0x8431a6,0x8431d0,0x8431fa,0x843224}) -> (cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+list_00549db9+pool_00549db9")

@@ -15,8 +15,9 @@ static uint32_t shr1Flags(uint32_t value) {
 // the sorted draw list (0x00549db9), places the label at their midpoint (0x0054d70a) and prints the buffer
 // (0x0054d707, 0x0054d211) between two 0x0054cb71 calls. Every register is restored; the flags are
 // those the last callee leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053af0c
-void __cdecl FUN_0053af0c(gp4::Regs* r) {
+void __cdecl MenuDraw_TrackNameWithLength(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -71,4 +72,4 @@ void __cdecl FUN_0053af0c(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, d.eflags);
 }
-GP4_IMPL(0x0053af0c, FUN_0053af0c, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:ptr[0x14]:bytes, edi:u32, ebp:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trk_007ad894+circ_007c3ae8+units_007ad8ac+cname_00838236+script_0053afa7+items_0054d7c0+list_00549db9+pool_00549db9")
+GP4_IMPL(0x0053af0c, MenuDraw_TrackNameWithLength, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:ptr[0x14]:bytes, edi:u32, ebp:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trk_007ad894+circ_007c3ae8+units_007ad8ac+cname_00838236+script_0053afa7+items_0054d7c0+list_00549db9+pool_00549db9")

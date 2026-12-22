@@ -8,8 +8,9 @@
 // empty routines 0x0054d70a and 0x0054d707 run, the text is drawn with 0x0054d211, the flag byte is reset to 0
 // and the colour set back to 0x7fff. popal restores every general register; the flags are those of the last
 // 0x0054cc96.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053b43b
-void __cdecl FUN_0053b43b(gp4::Regs* r) {
+void __cdecl MenuDraw_TitleGrandPrixName(gp4::Regs* r) {
     const uint32_t item = r->esi;
 
     gp4::Regs c = *r;
@@ -65,4 +66,4 @@ void __cdecl FUN_0053b43b(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0053b43b, FUN_0053b43b, "regs(ebx:u32, ecx:u32, edx:u32, esi:ptr[0x20]:{4:u16,6:u16,8:u16,0xa:u16}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=textout_0054d211+trk_007ad894+script_all_00835846")
+GP4_IMPL(0x0053b43b, MenuDraw_TitleGrandPrixName, "regs(ebx:u32, ecx:u32, edx:u32, esi:ptr[0x20]:{4:u16,6:u16,8:u16,0xa:u16}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=textout_0054d211+trk_007ad894+script_all_00835846")

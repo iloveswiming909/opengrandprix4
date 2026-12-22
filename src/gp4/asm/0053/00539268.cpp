@@ -6,8 +6,9 @@
 // the item with signed compares, never going above the signed limit in dword +0x26 (a signed overflow of the
 // addition also gives the limit), and write it back (0x00539a13); the flags are then those of the write.
 // Any other command does nothing (flags of `cmp edx, 3`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00539268
-void __cdecl FUN_00539268(gp4::Regs* r) {
+void __cdecl MenuItem_IncSignedByStepToMax_Handler(gp4::Regs* r) {
     const uint32_t command = r->edx;
 
     if (command == 1u) {
@@ -37,4 +38,4 @@ void __cdecl FUN_00539268(gp4::Regs* r) {
     r->eax = c.eax;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00539268, FUN_00539268, "regs(eax:u32, edx:u32{1,2,3,0,2,3,4}, ebx:ptr[8]:u8{0,0,0,1,2}, esi:ptr[0x40]:u8{0,0,0,0,0,0,1,2,3,0x80}) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00539268, MenuItem_IncSignedByStepToMax_Handler, "regs(eax:u32, edx:u32{1,2,3,0,2,3,4}, ebx:ptr[8]:u8{0,0,0,1,2}, esi:ptr[0x40]:u8{0,0,0,0,0,0,1,2,3,0x80}) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

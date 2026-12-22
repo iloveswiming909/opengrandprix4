@@ -6,8 +6,9 @@
 // a unit) is nonzero the wait routine 0x0052cb10 runs with eax = byte * 0x12 / 0xa, ebx = 0xa and
 // edx = the remainder. popal restores every GPR; the flags are those 0x0053ee17 leaves (it rewrites
 // all six arithmetic flags), or those of `cmp byte [0x81e4fd], 0xff` when the guard fails.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053d28d
-void __cdecl FUN_0053d28d(gp4::Regs* r) {
+void __cdecl Unref_Call52cb10WithScaled7ab172(gp4::Regs* r) {
     const uint32_t guard = GP4_GLOBAL(uint8_t, 0x0081e4fd);
     const uint32_t cmp = gp4::flags::sub8(guard, 0xffu);
     if (guard != 0xffu) {
@@ -35,4 +36,4 @@ void __cdecl FUN_0053d28d(gp4::Regs* r) {
     gp4::call_regs(0x0053ee17, c);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0053d28d, FUN_0053d28d, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0053d28d, Unref_Call52cb10WithScaled7ab172, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")

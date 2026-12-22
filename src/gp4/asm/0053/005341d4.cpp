@@ -7,8 +7,9 @@
 // eax = 0, ecx = 0 and the flags are those of the last `dec ecx` (CF from the last `add esi, 4`).
 // esi is preserved.
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005341d4
-void __cdecl FUN_005341d4(gp4::Regs* r) {
+void __cdecl JoyCal_GetRawValueForAxisCode_AL_RetEAX_ECX(gp4::Regs* r) {
     const uint8_t key = static_cast<uint8_t>(r->eax);
     const uint8_t* entry = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(0x0082829bu));
     uint32_t left = 12;
@@ -39,4 +40,4 @@ void __cdecl FUN_005341d4(gp4::Regs* r) {
     r->ecx = index;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x005341d4, FUN_005341d4, "regs(eax:u32) -> (eax, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x005341d4, JoyCal_GetRawValueForAxisCode_AL_RetEAX_ECX, "regs(eax:u32) -> (eax, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

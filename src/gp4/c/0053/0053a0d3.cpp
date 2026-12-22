@@ -7,8 +7,9 @@
 // [0x7ab1a0] != 0xff, [0x7aafe0] != 0xff, + 3 if [esi + 0xc] == [0x0082fd45], + 3 more if that
 // and bit 7 of [esi + 0x1f]). popal restores every GPR but not the flags: they are those of the
 // last flag writer on the path taken.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053a0d3
-void __cdecl FUN_0053a0d3(gp4::Regs* r) {
+void __cdecl MenuDraw_BoxFrame(gp4::Regs* r) {
     const uint32_t record = r->esi;
     gp4::cdecl_<0x0054a1d7, void>();
 
@@ -43,4 +44,4 @@ void __cdecl FUN_0053a0d3(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0053a0d3, FUN_0053a0d3, "regs(esi:ptr[0x40]:u8{0,0x10,0x80,0xff}, eax:u32, ebx:u32, ebp:u32, ecx:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9")
+GP4_IMPL(0x0053a0d3, MenuDraw_BoxFrame, "regs(esi:ptr[0x40]:u8{0,0x10,0x80,0xff}, eax:u32, ebx:u32, ebp:u32, ecx:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9")

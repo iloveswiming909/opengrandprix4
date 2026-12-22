@@ -9,8 +9,9 @@
 // are equal it is moved by -1, or by +1 when it equals the dword [item + 0x22]. edi = dst, ebx = the
 // other cell, eax = the stored value, edx = 0; the flags are those of the last compare, or of the
 // `add al, dl` after an equal compare.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00539b56
-void __cdecl FUN_00539b56(gp4::Regs* r) {
+void __cdecl MenuItem_GridPosSlider_LinkSkipOther_Handler(gp4::Regs* r) {
     const uint32_t command = r->edx;
     if (command == 1u) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(command, 1u));
@@ -57,4 +58,4 @@ void __cdecl FUN_00539b56(gp4::Regs* r) {
     r->edx = 0u;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00539b56, FUN_00539b56, "regs(eax:u32, ebx:u32, edx:u32{1,2,3,4,5,6,0,4,2,3}, esi:u32{=0x843040,0x843066,0x84308c,0x8430b2,0x8430d8,0x8430fe,0x843128,0x843152,0x84317c,0x8431a6,0x8431d0,0x8431fa,0x843224}, edi:u32) -> (eax, ebx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0084300a+flag4_005394b1+pair_00539b56")
+GP4_IMPL(0x00539b56, MenuItem_GridPosSlider_LinkSkipOther_Handler, "regs(eax:u32, ebx:u32, edx:u32{1,2,3,4,5,6,0,4,2,3}, esi:u32{=0x843040,0x843066,0x84308c,0x8430b2,0x8430d8,0x8430fe,0x843128,0x843152,0x84317c,0x8431a6,0x8431d0,0x8431fa,0x843224}, edi:u32) -> (eax, ebx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0084300a+flag4_005394b1+pair_00539b56")

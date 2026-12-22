@@ -6,8 +6,9 @@
 // pair contains al; it is set when ah != 2 or the list ends first. The other flags are those of the
 // last compare (`cmp ah, 2`, `cmp byte [esi], 0` or `cmp al, [esi + 1]`); only CF is replaced by
 // stc/clc. esi is preserved.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00533d79
-void __cdecl FUN_00533d79(gp4::Regs* r) {
+void __cdecl TextInput_IsCharAllowed_AX_CF(gp4::Regs* r) {
     const uint8_t al = (uint8_t)(r->eax & 0xffu);
     const uint8_t ah = (uint8_t)((r->eax >> 8) & 0xffu);
 
@@ -37,4 +38,4 @@ void __cdecl FUN_00533d79(gp4::Regs* r) {
     flags = (flags & ~1u) | carry;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00533d79, FUN_00533d79, "regs(eax:u32{0x200,0x201,0x220,0x230,0x239,0x241,0x25a,0x261,0x27a,0x27f,0x280,0x2fe,0x2ff,0x101,0x341,0x41,0xffff0241,0x12340230}) -> (cf, pf, af, zf, sf, of); globals=layout=chars_00828108")
+GP4_IMPL(0x00533d79, TextInput_IsCharAllowed_AX_CF, "regs(eax:u32{0x200,0x201,0x220,0x230,0x239,0x241,0x25a,0x261,0x27a,0x27f,0x280,0x2fe,0x2ff,0x101,0x341,0x41,0xffff0241,0x12340230}) -> (cf, pf, af, zf, sf, of); globals=layout=chars_00828108")

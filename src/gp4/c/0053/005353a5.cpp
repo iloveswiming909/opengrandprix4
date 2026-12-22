@@ -8,8 +8,9 @@
 // 0x0053577b, 0x0054b885, 0x0054b8ac and 0x0053541d run; a carry from 0x0053541d or from 0x005356b2 ends the
 // routine with that carry, otherwise it returns with CF clear (clc). One register block is threaded through every
 // call; the flags after the seed are those of its last `and`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005353a5
-void __cdecl FUN_005353a5(gp4::Regs* r) {
+void __cdecl LinkMenu_ConnectTwoPcLink_CF(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -64,4 +65,4 @@ void __cdecl FUN_005353a5(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x005353a5, FUN_005353a5, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_0054eaf7+links_0054eaf7+tail_0054eb10+case_0054fd4d+anim_0052822a+cells_00527eae+surfcopy_00549d55+frame_0082fd70+list_00549db9+pool_00549db9+pool_005389b9; gfields={0x007ab4b4:u32{=0,1,2}, 0x007ab1a0:u8{=0,1}, 0x00a562e9:u8{=0,1}, 0x0082fcc0:u32{=0,1,0xffffffff}, 0x0082fcc8:u32[0..7], 0x0082fccc:u32[0..7], 0x00835846*0x400/4:ptr[64]:layout=msgtxt_00536920, 0x00b2cefc:u32{=0,1}, 0x00b2cf04:u32{=0,0x1234}, 0x007aafd3:u8{=0,0xff}, 0x007a93ce:u16{=0,1,2}, 0x007a93cc:u16{=0,1,2}, 0x007ab4cc*12/1:u8{=0x30,0x31,0x39,0x20,0x2c,0x41,0,0x2f,0x3a,0x7a}, 0x00828ec0:u32{=0xffffffff,0,1}, 0x00828ec8:u32[0..0x3ff], 0x00828ecc:u32[0..0x3ff]}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x005353a5, LinkMenu_ConnectTwoPcLink_CF, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_0054eaf7+links_0054eaf7+tail_0054eb10+case_0054fd4d+anim_0052822a+cells_00527eae+surfcopy_00549d55+frame_0082fd70+list_00549db9+pool_00549db9+pool_005389b9; gfields={0x007ab4b4:u32{=0,1,2}, 0x007ab1a0:u8{=0,1}, 0x00a562e9:u8{=0,1}, 0x0082fcc0:u32{=0,1,0xffffffff}, 0x0082fcc8:u32[0..7], 0x0082fccc:u32[0..7], 0x00835846*0x400/4:ptr[64]:layout=msgtxt_00536920, 0x00b2cefc:u32{=0,1}, 0x00b2cf04:u32{=0,0x1234}, 0x007aafd3:u8{=0,0xff}, 0x007a93ce:u16{=0,1,2}, 0x007a93cc:u16{=0,1,2}, 0x007ab4cc*12/1:u8{=0x30,0x31,0x39,0x20,0x2c,0x41,0,0x2f,0x3a,0x7a}, 0x00828ec0:u32{=0xffffffff,0,1}, 0x00828ec8:u32[0..0x3ff], 0x00828ecc:u32[0..0x3ff]}; emu=skip:win32 PeekMessageA")

@@ -7,8 +7,9 @@
 // the sum is the text pointer drawn by 0x0054d211. The mean of the words +4 and +8 (ebx) is pushed over
 // the load and popped before the draw. pushal/popal restore every register; the flags are those 0x0054d211
 // leaves, computed from the `add eax, [esi + 0x12]` that precedes it.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053c292
-void __cdecl FUN_0053c292(gp4::Regs* r) {
+void __cdecl MenuDraw_Unused_TextByIdVarPlusBase(gp4::Regs* r) {
     const uint32_t record = r->esi;
 
     gp4::Regs c = *r;
@@ -39,4 +40,4 @@ void __cdecl FUN_0053c292(gp4::Regs* r) {
 
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x0053c292, FUN_0053c292, "regs(esi:ptr[0x40]:{4:u16,6:u16,8:u16,0xa:u16,0xd:u8[0..3],0xe:ptr[8]:{0:u8{=0}},0x12:ptr[0x20]:u8{=0x20,0x41,0x42,0x30,0}}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+textout_0054d211")
+GP4_IMPL(0x0053c292, MenuDraw_Unused_TextByIdVarPlusBase, "regs(esi:ptr[0x40]:{4:u16,6:u16,8:u16,0xa:u16,0xd:u8[0..3],0xe:ptr[8]:{0:u8{=0}},0x12:ptr[0x20]:u8{=0x20,0x41,0x42,0x30,0}}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+textout_0054d211")

@@ -10,7 +10,7 @@
 // disk+ram" is logged (the empty routine 0x0054e232 is called for a buffer not marked as on disk).
 // The pushfd/pushal pairs restore everything but the flags the log write leaves.
 // FUNCTION: GP4 0x00538282
-void __cdecl FUN_00538282(gp4::Regs* r) {
+void __cdecl Hotlap_SetupBuffers(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -71,4 +71,4 @@ void __cdecl FUN_00538282(gp4::Regs* r) {
     c.eflags = w.eflags;
     *r = c;
 }
-GP4_IMPL(0x00538282, FUN_00538282, "regs(eax:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); gfields={0x008334d7:u32{=0x0054e232}, 0x00829a05:u8{=0,0x40,0x80,0xc0,0x80,0xc0}, 0x00829a08:u32, 0x00829a0c:u32, 0x00829a2d:u8{=0,0x40,0x80,0xc0}, 0x00829a30:u32, 0x00829a34:u32, 0x00829777:u8{=0,1,2,2}, 0x00829778:u8{=0xff,0xff,0}, 0x00829779:u8{=0xff,0,1}, 0x00829794:u32{=0x3000,0x3004,0x3008}, 0x008339ae:u8{=0,1,2,0xff}}")
+GP4_IMPL(0x00538282, Hotlap_SetupBuffers, "regs(eax:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); gfields={0x008334d7:u32{=0x0054e232}, 0x00829a05:u8{=0,0x40,0x80,0xc0,0x80,0xc0}, 0x00829a08:u32, 0x00829a0c:u32, 0x00829a2d:u8{=0,0x40,0x80,0xc0}, 0x00829a30:u32, 0x00829a34:u32, 0x00829777:u8{=0,1,2,2}, 0x00829778:u8{=0xff,0xff,0}, 0x00829779:u8{=0xff,0,1}, 0x00829794:u32{=0x3000,0x3004,0x3008}, 0x008339ae:u8{=0,1,2,0xff}}")

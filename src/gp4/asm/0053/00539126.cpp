@@ -5,8 +5,9 @@
 // returns edx = 0. Commands 2 and 3 read the cell (0x00539944), decrement it unsigned, never below the minimum
 // in dword +0x26 of the item (a zero cell gives the minimum), and write it back (0x00539a13); the flags are
 // then those of the write. Any other command does nothing (flags of `cmp edx, 3`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00539126
-void __cdecl FUN_00539126(gp4::Regs* r) {
+void __cdecl MenuItem_DecUnsignedToMin_Handler(gp4::Regs* r) {
     const uint32_t command = r->edx;
 
     if (command == 1u) {
@@ -34,4 +35,4 @@ void __cdecl FUN_00539126(gp4::Regs* r) {
     r->eax = c.eax;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00539126, FUN_00539126, "regs(eax:u32, edx:u32{1,2,3,0,2,3,4}, ebx:ptr[8]:u8{0,0,0,1,2}, esi:ptr[0x40]:u8{0,0,0,0,0,0,1,2,3,0x80}) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00539126, MenuItem_DecUnsignedToMin_Handler, "regs(eax:u32, edx:u32{1,2,3,0,2,3,4}, ebx:ptr[8]:u8{0,0,0,1,2}, esi:ptr[0x40]:u8{0,0,0,0,0,0,1,2,3,0x80}) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

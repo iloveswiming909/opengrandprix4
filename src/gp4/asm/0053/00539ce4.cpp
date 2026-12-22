@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00539ce4
 // Menu value "step up" for the mode in edx: 1 clears edx and does nothing else, 2 and 3 load the
 // value at [ebx] (width from the esi record, via 0x00539944), add the dword at +0x2a of the esi
@@ -8,7 +9,7 @@
 // otherwise the +0x26 dword is used), store it back (0x00539a13), and put the record id byte +0xc
 // minus 1 in the byte [0x0081e4f8]. eax ends as (stored value with its low byte replaced by the id
 // byte) - 1 and the flags are those of that `dec eax`. Other modes leave the flags of `cmp edx, 3`.
-void __cdecl FUN_00539ce4(gp4::Regs* r) {
+void __cdecl MenuItem_IncByStepToMax_SelectSelf_Handler(gp4::Regs* r) {
     const uint32_t mode = r->edx;
     if (mode == 1u) {
         r->edx = 0u;
@@ -43,4 +44,4 @@ void __cdecl FUN_00539ce4(gp4::Regs* r) {
     r->eax = decremented;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::dec32(eax, c.eflags));
 }
-GP4_IMPL(0x00539ce4, FUN_00539ce4, "regs(eax:u32, edx:u32{1,2,3,2,3,0,4}, ebx:ptr[8]:bytes, esi:ptr[0x40]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00539ce4, MenuItem_IncByStepToMax_SelectSelf_Handler, "regs(eax:u32, edx:u32{1,2,3,2,3,0,4}, ebx:ptr[8]:bytes, esi:ptr[0x40]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

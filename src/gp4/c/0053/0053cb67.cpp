@@ -11,8 +11,9 @@
 // (the hook runs again and the first item is taken). [0x0082fd45] receives the id of the chosen
 // item. Registers: ecx = 0, esi = the chosen item, dl = its id; the flags are those of the
 // `test [esi+0x1f], 0x10` that accepted it or of the final id compare.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053cb67
-void __cdecl FUN_0053cb67(gp4::Regs* r) {
+void __cdecl Menu_SetInitialFocus(gp4::Regs* r) {
     const uint32_t header = GP4_GLOBAL(uint32_t, 0x0082fd34);
     uint32_t node = header;
     uint32_t count = GP4_FIELD(uint8_t, header, 0xf);
@@ -70,4 +71,4 @@ void __cdecl FUN_0053cb67(gp4::Regs* r) {
     r->esi = node;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0053cb67, FUN_0053cb67, "regs(edx:u32) -> (ecx, edx, esi, cf, pf, af, zf, sf, of); globals=layout=hdr_0053cb67")
+GP4_IMPL(0x0053cb67, Menu_SetInitialFocus, "regs(edx:u32) -> (ecx, edx, esi, cf, pf, af, zf, sf, of); globals=layout=hdr_0053cb67")

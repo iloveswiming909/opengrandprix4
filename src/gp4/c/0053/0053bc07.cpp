@@ -14,12 +14,13 @@
 //     by the record's script at +0x46 (0x0054d7c0) and the text script 0xc2 (0x0054d798), drawn again;
 //   - the cursor moves right by 0xa6 once more and the word at +0x58 is drawn (0x0052ae3a);
 //   - al = 0 into 0x00833cf3.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053bc07
 static inline void set_arith(gp4::Regs& c, uint32_t arith) {
     c.eflags = gp4::flags::merge(c.eflags, arith);
 }
 
-void __cdecl FUN_0053bc07(gp4::Regs* r) {
+void __cdecl MenuDraw_TrackRaceLapRecord(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -120,4 +121,4 @@ void __cdecl FUN_0053bc07(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x0053bc07, FUN_0053bc07, "regs(eax:u32, edx:u32, esi:ptr[0x20]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trk_007ad894+script_0054d798+script_all_00835846+list_00549db9+pool_00549db9+textout_0054d211")
+GP4_IMPL(0x0053bc07, MenuDraw_TrackRaceLapRecord, "regs(eax:u32, edx:u32, esi:ptr[0x20]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trk_007ad894+script_0054d798+script_all_00835846+list_00549db9+pool_00549db9+textout_0054d211")

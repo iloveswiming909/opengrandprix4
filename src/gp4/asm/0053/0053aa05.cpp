@@ -10,8 +10,9 @@
 // by +0xd) and the text-table entry value + [esi+0x12] is drawn by 0x54d1a2 before 0x54cd61 clears the latch.
 // The colour is then reset to 0x7fff through 0x54cc96 (also on the early exit). pushal/popal restore every
 // register; the flags are those of that last 0x54cc96 call.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053aa05
-void __cdecl FUN_0053aa05(gp4::Regs* r) {
+void __cdecl MenuDraw_ChoiceFieldWithButton(gp4::Regs* r) {
     const uint8_t* item = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t itemFlags = item[0x1f];
     gp4::Regs c = *r;
@@ -63,4 +64,4 @@ void __cdecl FUN_0053aa05(gp4::Regs* r) {
     gp4::call_regs(0x0054cc96, c);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0053aa05, FUN_0053aa05, "regs(ebx:u32, ecx:u32, edx:u32, esi:ptr[0x40]:layout=rec_005297ba+item_0053a393) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+script_0054d798+textout_0054d211+strs_0053aa05")
+GP4_IMPL(0x0053aa05, MenuDraw_ChoiceFieldWithButton, "regs(ebx:u32, ecx:u32, edx:u32, esi:ptr[0x40]:layout=rec_005297ba+item_0053a393) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+script_0054d798+textout_0054d211+strs_0053aa05")

@@ -9,8 +9,9 @@
 // and the flags of the last 16-bit cmp with CF replaced by the result.
 // The direction flag is clear everywhere in the game.
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053648e
-void __cdecl FUN_0053648e(gp4::Regs* r) {
+void __cdecl File_VerifyTrailingChecksums_CF(gp4::Regs* r) {
     const uint8_t* data = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t count = r->ecx - 4u;
 
@@ -51,4 +52,4 @@ void __cdecl FUN_0053648e(gp4::Regs* r) {
     r->ebx = (r->ebx & 0xffff0000u) | rolled;
     r->eflags = gp4::flags::merge(r->eflags, (flags & ~1u) | carry);
 }
-GP4_IMPL(0x0053648e, FUN_0053648e, "regs(eax:u32, ebx:u32, ecx:u32[5..8], edx:u32, esi:ptr[0x40]:u8[0..1]) -> (eax, ebx, ecx, edx, esi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0053648e, File_VerifyTrailingChecksums_CF, "regs(eax:u32, ebx:u32, ecx:u32[5..8], edx:u32, esi:ptr[0x40]:u8[0..1]) -> (eax, ebx, ecx, edx, esi, cf, pf, af, zf, sf, of)")

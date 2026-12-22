@@ -15,8 +15,9 @@ struct Unknown_005388ba_Slot {
 // at +0x14), increments the counter and returns the dword at +0x08 of the slot. ebx is saved and
 // restored. The flags are those of the counter `inc dword [0x82fcb4]`, which keeps the CF of
 // `add eax, 0x829cac` (the address computation).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005388ba
-void __cdecl FUN_005388ba(gp4::Regs* r) {
+void __cdecl HandleHeap_GetPtrAndTouch_EAXhandle(gp4::Regs* r) {
     const uint32_t offset = (r->eax & 0x3ffu) * 0x18u;
     Unknown_005388ba_Slot* slot = GP4_ARRAY(Unknown_005388ba_Slot, 0x00829cac) + (offset / 0x18u);
     const uint32_t address_flags = gp4::flags::add32(offset, 0x00829cacu);
@@ -26,4 +27,4 @@ void __cdecl FUN_005388ba(gp4::Regs* r) {
     r->eax = slot->Unknown08;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::inc32(counter, address_flags));
 }
-GP4_IMPL(0x005388ba, FUN_005388ba, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=slots_005388ed+slot8_005388ba")
+GP4_IMPL(0x005388ba, HandleHeap_GetPtrAndTouch_EAXhandle, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=slots_005388ed+slot8_005388ba")

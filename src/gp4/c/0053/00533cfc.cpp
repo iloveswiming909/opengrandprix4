@@ -7,8 +7,9 @@
 // keeps the cursor sum (pushal/popal inside the callee restore it); the flags are those of
 // `cmp eax, [0x8280f5]` when nothing ran, else those of the final `dec [0x8280ed]` (CF kept from the
 // callee).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00533cfc
-void __cdecl FUN_00533cfc(gp4::Regs* r) {
+void __cdecl TextInputKey_Delete(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x00828101) = 0u;
     const uint32_t cursor = GP4_GLOBAL(uint32_t, 0x008280ed);
     uint32_t sum = cursor + 1u;
@@ -32,4 +33,4 @@ void __cdecl FUN_00533cfc(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x008280ed) = current - 1u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::dec32(current, c.eflags));
 }
-GP4_IMPL(0x00533cfc, FUN_00533cfc, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00533dc5+span_00533dc5+font_005339ed")
+GP4_IMPL(0x00533cfc, TextInputKey_Delete, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00533dc5+span_00533dc5+font_005339ed")

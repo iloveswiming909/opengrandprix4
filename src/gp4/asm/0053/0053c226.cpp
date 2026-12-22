@@ -8,8 +8,9 @@
 // and the script with id (loaded value + 0x64a) is expanded after them. The buffer is drawn with
 // 0x0054d211 (ebx = the mean of the words +4 and +8 was pushed over the load and popped before the draw).
 // pushal/popal restore every register; the flags are those 0x0054d211 leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053c226
-void __cdecl FUN_0053c226(gp4::Regs* r) {
+void __cdecl MenuDraw_DifficultyLabelAndName(gp4::Regs* r) {
     const uint32_t record = r->esi;
 
     gp4::Regs c = *r;
@@ -50,4 +51,4 @@ void __cdecl FUN_0053c226(gp4::Regs* r) {
 
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x0053c226, FUN_0053c226, "regs(esi:ptr[0x40]:{4:u16,6:u16,8:u16,0xa:u16,0xd:u8[0..3],0xe:ptr[8]:{0:u8{=0,1,2,5,0x20,0x40}},0x12:u32[0..0xc3f]}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+textout_0054d211+script_all_00835846")
+GP4_IMPL(0x0053c226, MenuDraw_DifficultyLabelAndName, "regs(esi:ptr[0x40]:{4:u16,6:u16,8:u16,0xa:u16,0xd:u8[0..3],0xe:ptr[8]:{0:u8{=0,1,2,5,0x20,0x40}},0x12:u32[0..0xc3f]}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+textout_0054d211+script_all_00835846")

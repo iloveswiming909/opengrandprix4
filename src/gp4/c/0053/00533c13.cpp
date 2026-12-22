@@ -5,8 +5,9 @@
 // two reads of the key queue (0x0053c374), [0x0082fd6d] = 0xff, 0x0054a78b again. Registers and flags
 // thread through the callees (the key queue reads change only edi); with the byte non-zero the flags
 // are those of `cmp byte [0x82fd6c], 0`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00533c13
-void __cdecl FUN_00533c13(gp4::Regs* r) {
+void __cdecl TextInputKey_CtrlI_DeadEntry(gp4::Regs* r) {
     const uint8_t gate = GP4_GLOBAL(uint8_t, 0x0082fd6c);
     const uint32_t arith = gp4::flags::sub8(gate, 0u);
     if (gate != 0u) {
@@ -25,4 +26,4 @@ void __cdecl FUN_00533c13(gp4::Regs* r) {
     gp4::call_regs(0x0054a78b, c);
     *r = c;
 }
-GP4_IMPL(0x00533c13, FUN_00533c13, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keyq_008245c0; gfields={0x0082fd6c:u8{=0,0,1}}")
+GP4_IMPL(0x00533c13, TextInputKey_CtrlI_DeadEntry, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keyq_008245c0; gfields={0x0082fd6c:u8{=0,0,1}}")

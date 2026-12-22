@@ -11,8 +11,9 @@
 // is clear and the other flags are those of `add [0x82983c], ebx`. Failure: eax = the failing call's
 // result, CF is set and the other flags are those of the `cmp eax, -1` / `cmp eax, 1` that failed.
 // ebx, ecx, edx, ebp, esi and edi are saved and restored (push/pop).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00537d36
-void __cdecl FUN_00537d36(gp4::Regs* r) {
+void __cdecl MemBlocks_TempFileReserveRange_EAX_RetEAXoffset_CF(gp4::Regs* r) {
     const uint32_t amount = r->eax;
     GP4_GLOBAL(uint32_t, 0x00829b9f) = amount;
     const uint32_t target = amount + GP4_GLOBAL(uint32_t, 0x0082983c) - 1u;
@@ -38,4 +39,4 @@ void __cdecl FUN_00537d36(gp4::Regs* r) {
     r->eax = position;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(position, step) & ~static_cast<uint32_t>(gp4::flags::CF));
 }
-GP4_IMPL(0x00537d36, FUN_00537d36, "regs(eax:u32[0..0x1000]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x0081ea28:u32[0x3000..0x3ffc]}")
+GP4_IMPL(0x00537d36, MemBlocks_TempFileReserveRange_EAX_RetEAXoffset_CF, "regs(eax:u32[0..0x1000]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x0081ea28:u32[0x3000..0x3ffc]}")

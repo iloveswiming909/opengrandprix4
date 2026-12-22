@@ -21,8 +21,9 @@ static inline uint32_t Walk(uint32_t head, uint32_t count) {
 // else "GP3 2000 2 Player Session") at +0xe with bit 0x40 of +0x1f, and node 12 the word mask of
 // the zero player bytes at +0x30. Every register comes back; the flags are those of the final
 // `cmp ecx, 4` (equal).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005350e1
-void __cdecl FUN_005350e1(gp4::Regs* r) {
+void __cdecl LinkMenu_RefreshItemStates(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -114,4 +115,4 @@ void __cdecl FUN_005350e1(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(4u, 4u));
 }
-GP4_IMPL(0x005350e1, FUN_005350e1, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=idx_00535239+sel_0053aab9+mode_007aafd3")
+GP4_IMPL(0x005350e1, LinkMenu_RefreshItemStates, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=idx_00535239+sel_0053aab9+mode_007aafd3")

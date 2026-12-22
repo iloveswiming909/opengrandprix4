@@ -20,8 +20,9 @@ static inline uint32_t adc_one_flags(uint32_t a, uint32_t cin, uint32_t* result)
 // 64-bit pair, with the original's `adc edx, 1`) and of ebx (negated to its magnitude) is tracked in ecx
 // (+1 / -1, saved and restored); the product pair returned by the helper is negated again when the signs
 // differed. ebx comes back as |ebx|. The flags are those of the final `or ecx, ecx` or `adc edx, 1`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053c854
-void __cdecl FUN_0053c854(gp4::Regs* r) {
+void __cdecl Math_MulS64ByS32_EDXEAX_EBX(gp4::Regs* r) {
     uint32_t eax = r->eax;
     uint32_t edx = r->edx;
     uint32_t ebx = r->ebx;
@@ -66,4 +67,4 @@ void __cdecl FUN_0053c854(gp4::Regs* r) {
     r->ebx = ebx;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0053c854, FUN_0053c854, "regs(eax:u32, edx:u32, ebx:u32) -> (eax, edx, ebx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0053c854, Math_MulS64ByS32_EDXEAX_EBX, "regs(eax:u32, edx:u32, ebx:u32) -> (eax, edx, ebx, cf, pf, af, zf, sf, of)")

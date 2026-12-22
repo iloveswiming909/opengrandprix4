@@ -43,8 +43,9 @@ static inline void adjust(gp4::Regs& c, uint32_t* p, int32_t delta) {
 // the table): each entry value is compared with the blend of its (+8, +4 / +0xc) pair (0x00534538) and, when the
 // compare sets CF, the pair member is moved by 0x1e (or by 0xb4 in the global copy 0x007ab134.. used while the
 // byte [0x007ab0f1] is set). Registers and flags come back as the last step leaves them.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053420b
-void __cdecl FUN_0053420b(gp4::Regs* r) {
+void __cdecl JoyCal_ExtendAxisLimits(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -107,4 +108,4 @@ void __cdecl FUN_0053420b(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x0053420b, FUN_0053420b, "regs(esi:u32) -> (eax, ebx, ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ctl_007ab548+rows_007ab02c")
+GP4_IMPL(0x0053420b, JoyCal_ExtendAxisLimits, "regs(esi:u32) -> (eax, ebx, ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ctl_007ab548+rows_007ab02c")

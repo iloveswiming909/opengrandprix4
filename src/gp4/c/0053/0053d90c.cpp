@@ -2,8 +2,9 @@
 #include <gp4/flags.h>
 
 // `mov eax, 1 ; call 0x0053d964 ; ret`: toggles menu option bit 1 (see 0x0053d964).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053d90c
-void __cdecl FUN_0053d90c(gp4::Regs* r) {
+void __cdecl DrvAidsMenu_HotkeyF1_ToggleBit0001(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.eax = 1u;
     gp4::call_regs(0x0053d964, c);
@@ -13,4 +14,4 @@ void __cdecl FUN_0053d90c(gp4::Regs* r) {
     r->esi = c.esi;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0053d90c, FUN_0053d90c, "regs(ecx:u32, edx:u32, esi:ptr[0x40]:bytes) -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0084300a+items_0053dc57+mask_00827fd4")
+GP4_IMPL(0x0053d90c, DrvAidsMenu_HotkeyF1_ToggleBit0001, "regs(ecx:u32, edx:u32, esi:ptr[0x40]:bytes) -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0084300a+items_0053dc57+mask_00827fd4")

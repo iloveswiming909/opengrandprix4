@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00537048
 // Walks an LZ-style stream (a flag byte, LSB first, covers the next 8 items: bit 0 = one literal
 // byte, bit 1 = a 2-byte match token whose top 3 bits give length-3) and returns in ecx the size
@@ -10,7 +11,7 @@
 // Leaves eax = (esi+ecx) with al = last flag byte read, ebp = esi+ecx, edi = ecx = expanded size,
 // dl/dh = remaining flag bits / items left in the group, esi = final read pointer and the flags of
 // the final `cmp esi, ebp`.
-void __cdecl FUN_00537048(gp4::Regs* r) {
+void __cdecl LzDecode_CalcUnpackedSize_ESI_ECX_RetECX(gp4::Regs* r) {
     const uint32_t length = r->ecx;
     uint32_t pos = r->esi;
     const uint32_t end = length + pos;
@@ -54,4 +55,4 @@ done:
     r->esi = pos;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(pos, end));
 }
-GP4_IMPL(0x00537048, FUN_00537048, "regs(ecx:u32[0..0x40], edx:u32, esi:ptr[0x48]:bytes) -> (eax, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00537048, LzDecode_CalcUnpackedSize_ESI_ECX_RetECX, "regs(ecx:u32[0..0x40], edx:u32, esi:ptr[0x48]:bytes) -> (eax, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of)")

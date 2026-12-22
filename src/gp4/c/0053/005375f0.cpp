@@ -7,8 +7,9 @@
 // 0x2a, <= 0x8000000 -> 0x33, else 0x3c. Then count = [0x7ad88c] / 3 goes to [0x7a8e1c], count + 4 to
 // [0x7a8e20] and [0x8299a8] = count * 0x5b8 + [0x7a8e24] * (count + 4) + 0x10. popal restores every
 // register; the flags are those of the closing `add eax, 8`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005375f0
-void __cdecl FUN_005375f0(gp4::Regs* r) {
+void __cdecl ReplaySnap_CalcSlotCountFromRAM(gp4::Regs* r) {
     gp4::stdcall_<0x005a4900, void>(0x00829aa3u);
     const int32_t total = GP4_FIELD(int32_t, 0x00829aa3u, 8);
     if (GP4_GLOBAL(uint16_t, 0x007ad88c) == 0xffffu) {
@@ -36,4 +37,4 @@ void __cdecl FUN_005375f0(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x008299a8) = partial + 8u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(partial, 8u));
 }
-GP4_IMPL(0x005375f0, FUN_005375f0, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x005375f0, ReplaySnap_CalcSlotCountFromRAM, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

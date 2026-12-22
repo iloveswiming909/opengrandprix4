@@ -10,12 +10,13 @@ static __declspec(noinline) void setupOnce(gp4::Regs& c) {
     gp4::call_regs(0x00534123, c);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00534c61
 // Item setup from the record ebx: after 0x0053414a refills the eight-dword table 0x00828214, esi = [ebx+4]
 // and eax = [ebx+8] go to the list-head setup 0x00534116 (twice, raising both) when [ebx+0xc] is 2, else to
 // 0x00534123 once; then the (unaligned) counter at 0x00828293 is incremented. ecx and edi come from
 // 0x0053414a, eax and esi from the setup; the flags are those of the final `add dword [0x828293], 1`.
-void __cdecl FUN_00534c61(gp4::Regs* r) {
+void __cdecl JoyCalOp_ShowPrompt(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -41,4 +42,4 @@ void __cdecl FUN_00534c61(gp4::Regs* r) {
     r->edi = c.edi;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(before, 1u));
 }
-GP4_IMPL(0x00534c61, FUN_00534c61, "regs(ebx:ptr[0x10]:u32{=0,1,2,3,5,8}) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=head_00852837+tab_00835846")
+GP4_IMPL(0x00534c61, JoyCalOp_ShowPrompt, "regs(ebx:ptr[0x10]:u32{=0,1,2,3,5,8}) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=head_00852837+tab_00835846")

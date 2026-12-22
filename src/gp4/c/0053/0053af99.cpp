@@ -4,8 +4,9 @@
 // pushal wrapper: `push [0x007ad894]; call 0x004ff760; popal`. The current circuit number
 // [0x007ad894] goes to 0x004ff760 (stdcall, one argument, fills the circuit text controls). popal
 // restores every register but not the flags, which are those 0x004ff760 leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053af99
-void __cdecl FUN_0053af99(gp4::Regs* r) {
+void __cdecl MenuDraw_TrackInfoToGui_CallCpp(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -13,4 +14,4 @@ void __cdecl FUN_0053af99(gp4::Regs* r) {
     gp4::call_regs_stdcall(0x004ff760, c, args);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0053af99, FUN_0053af99, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=trk_007ad894+circ_007c3ae8+units_007ad8ac+cname_00838236+strs_004ff7a0+script_0053afa7+script_0052ad37+laprec_007ab760")
+GP4_IMPL(0x0053af99, MenuDraw_TrackInfoToGui_CallCpp, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=trk_007ad894+circ_007c3ae8+units_007ad8ac+cname_00838236+strs_004ff7a0+script_0053afa7+script_0052ad37+laprec_007ab760")

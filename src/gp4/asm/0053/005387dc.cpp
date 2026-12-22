@@ -10,6 +10,7 @@
 // 0x005388ed picks is evicted (0x00538921) and the test repeats; with nothing to evict eax = 0.
 // ebx, ecx, esi and edi are saved and restored; the flags are those of `cmp eax, 0` (eax 0) or of the
 // closing `or eax, ebx`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005387dc
 static inline uint32_t CallForEax(uint32_t addr, uint32_t eax_in) {
     gp4::Regs c = {};
@@ -18,7 +19,7 @@ static inline uint32_t CallForEax(uint32_t addr, uint32_t eax_in) {
     return c.eax;
 }
 
-void __cdecl FUN_005387dc(gp4::Regs* r) {
+void __cdecl HandleHeap_AllocImpl_EAXsize_RetHandle(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x0082fcb8) = r->eax;
     if (GP4_GLOBAL(uint32_t, 0x0082fcb4) == 0x003fffffu) {
         GP4_GLOBAL(uint32_t, 0x0082fcb4) = 2u;
@@ -56,4 +57,4 @@ void __cdecl FUN_005387dc(gp4::Regs* r) {
     r->eax = result;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x005387dc, FUN_005387dc, "regs(eax:u32{=0,1,2,3,4,5,8,0xc,0x10,0xfffffff0,0xffffffff}, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=pool_005387dc+serial_005387dc")
+GP4_IMPL(0x005387dc, HandleHeap_AllocImpl_EAXsize_RetHandle, "regs(eax:u32{=0,1,2,3,4,5,8,0xc,0x10,0xfffffff0,0xffffffff}, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=pool_005387dc+serial_005387dc")

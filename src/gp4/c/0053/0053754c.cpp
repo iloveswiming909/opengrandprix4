@@ -15,8 +15,9 @@ static __declspec(noinline) gp4::Regs Thread(const gp4::Regs* r) {
     return c;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053754c
-void __cdecl FUN_0053754c(gp4::Regs* r) {
+void __cdecl MemBlocks_FreeReplayBufferBlock(gp4::Regs* r) {
     const uint32_t block = 0x008299a8u;
     const uint32_t state = GP4_FIELD(uint8_t, block, 0xd);
     gp4::Regs c = Thread(r);
@@ -67,4 +68,4 @@ void __cdecl FUN_0053754c(gp4::Regs* r) {
     }
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x0053754c, FUN_0053754c, "regs() -> (cf, pf, af, zf, sf, of); gfields={0x008299b5:u8{=0x80,0x80,0x80,0xc0,0x00,0x20}, 0x008299bc:u32{=0,0x1234,0x40000,0x7fff0000}, 0x00829778:u8{=0xff,0xff,0xff,0}, 0x00829777:u8{=0,1,2,2}, 0x00829779:u8{=0xff,0xff,0,1}, 0x00829794:u32{=0x3000,0x3004,0x3008}, 0x008339ae:u8{=0,1,2,0xff}}")
+GP4_IMPL(0x0053754c, MemBlocks_FreeReplayBufferBlock, "regs() -> (cf, pf, af, zf, sf, of); gfields={0x008299b5:u8{=0x80,0x80,0x80,0xc0,0x00,0x20}, 0x008299bc:u32{=0,0x1234,0x40000,0x7fff0000}, 0x00829778:u8{=0xff,0xff,0xff,0}, 0x00829777:u8{=0,1,2,2}, 0x00829779:u8{=0xff,0xff,0,1}, 0x00829794:u32{=0x3000,0x3004,0x3008}, 0x008339ae:u8{=0,1,2,0xff}}")

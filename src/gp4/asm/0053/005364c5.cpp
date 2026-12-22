@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005364c5
 // Loads a whole file into a caller buffer: esi = file name, edi = destination buffer, ecx = buffer
 // capacity (kept in 0x00829410 / 0x0082940c). CreateFileA(name, GENERIC_READ, 0, NULL,
@@ -12,7 +13,7 @@
 // failure closes the handle through 0x0053646a and ends with CF set. Success closes the handle
 // (CloseHandle, thunk 0x005a48ee), clears the open flag and the failure code and returns CF clear
 // with eax = the CloseHandle result.
-void __cdecl FUN_005364c5(gp4::Regs* r) {
+void __cdecl File_ReadWholeFileToBuffer_CF(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x0082940c) = r->edi;
     GP4_GLOBAL(uint32_t, 0x00829410) = r->ecx;
 
@@ -76,4 +77,4 @@ void __cdecl FUN_005364c5(gp4::Regs* r) {
     r->eax = c.eax;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags | gp4::CF);
 }
-GP4_IMPL(0x005364c5, FUN_005364c5, "regs(ecx:u32, edi:u32, esi:ptr[0x40]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x005364c5, File_ReadWholeFileToBuffer_CF, "regs(ecx:u32, edi:u32, esi:ptr[0x40]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

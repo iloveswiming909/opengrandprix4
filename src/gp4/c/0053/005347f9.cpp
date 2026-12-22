@@ -5,8 +5,9 @@
 // 0x0053438f, which reports success in dl); after four failures it raises the byte 0x007ab17e,
 // shows the message 0x8d6/0x837, clears 0x007ab544 and runs 0x0052b942 / 0x0052b96d. Finally
 // 0x00503670 is called with (0x007ab17e == 0), all registers saved around it.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005347f9
-void __cdecl FUN_005347f9(gp4::Regs* r) {
+void __cdecl JoyMenu_DisableIfJoystickStuck(gp4::Regs* r) {
     gp4::Regs c = *r;
     gp4::call_regs(0x005345c1, c);
     if ((c.eflags & gp4::flags::CF) == 0u) {
@@ -51,4 +52,4 @@ done:
     r->edi = c.edi;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x005347f9, FUN_005347f9, "regs() -> (eax, ebx, ecx, edx, esi, edi); globals=fuzz:i32+layout=ctl_007ab548+mask_005345c1; gfields={0x00837b9e:ptr[64]:layout=msgtxt_00536920, 0x00837922:ptr[64]:layout=msgtxt_00536920, 0x007ab17e:u8{=0,0,0xff}, 0x00828168:u8{=0,0,0xff}, 0x007ab0ec:u32{=0xffffffff,0xffffffff,0xffffffff,0}}")
+GP4_IMPL(0x005347f9, JoyMenu_DisableIfJoystickStuck, "regs() -> (eax, ebx, ecx, edx, esi, edi); globals=fuzz:i32+layout=ctl_007ab548+mask_005345c1; gfields={0x00837b9e:ptr[64]:layout=msgtxt_00536920, 0x00837922:ptr[64]:layout=msgtxt_00536920, 0x007ab17e:u8{=0,0,0xff}, 0x00828168:u8{=0,0,0xff}, 0x007ab0ec:u32{=0xffffffff,0xffffffff,0xffffffff,0}}")

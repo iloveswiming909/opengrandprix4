@@ -10,8 +10,9 @@
 // the item number becomes the current one. Returns when the walk comes back round to the current
 // item. al holds the last +0xd & 3, ecx the last item number tried, edi the last node fetched; the
 // flags are those of the last flag writer on the path taken.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053d879
-void __cdecl FUN_0053d879(gp4::Regs* r) {
+void __cdecl MenuHotkey_Tab_FocusNextTextField(gp4::Regs* r) {
     const uint32_t node = r->esi;
     uint32_t ecx = GP4_GLOBAL(uint8_t, 0x0082fd45);
     uint32_t flags;
@@ -63,4 +64,4 @@ void __cdecl FUN_0053d879(gp4::Regs* r) {
     r->ecx = ecx;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0053d879, FUN_0053d879, "regs(eax:u32, esi:ptr[0x28]:bytes) -> (eax, ecx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0084300a+sel_0053d8c5+sel_0053d879")
+GP4_IMPL(0x0053d879, MenuHotkey_Tab_FocusNextTextField, "regs(eax:u32, esi:ptr[0x28]:bytes) -> (eax, ecx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0084300a+sel_0053d8c5+sel_0053d879")

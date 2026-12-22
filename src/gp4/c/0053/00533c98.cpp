@@ -5,8 +5,9 @@
 // 0x00533dc5 deletes the character at the cursor, the cursor [0x8280ed] is reset to 0 and 0x00533d9e
 // inserts the byte [0x828161] (al) there. eax keeps its upper bytes (both callees restore all
 // registers); the flags are those 0x00533d9e leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00533c98
-void __cdecl FUN_00533c98(gp4::Regs* r) {
+void __cdecl TextInputKey_Home(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x00828101) = 0u;
 
     gp4::Regs c = *r;
@@ -21,4 +22,4 @@ void __cdecl FUN_00533c98(gp4::Regs* r) {
     r->eax = c.eax;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00533c98, FUN_00533c98, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00533dc5+span_00533dc5")
+GP4_IMPL(0x00533c98, TextInputKey_Home, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00533dc5+span_00533dc5")

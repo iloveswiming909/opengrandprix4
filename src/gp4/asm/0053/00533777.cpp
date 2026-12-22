@@ -18,8 +18,9 @@ static __declspec(noinline) void RunMode2(gp4::Regs* r) {
     gp4::call_regs(0x00528623, *r);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00533777
-void __cdecl FUN_00533777(gp4::Regs* r) {
+void __cdecl Menu_Op7F_ShowGuiScreenByEBX_1to3(gp4::Regs* r) {
     const uint32_t mode = r->ebx;
     if (mode == 1u) {
         RunMode0(r);
@@ -31,4 +32,4 @@ void __cdecl FUN_00533777(gp4::Regs* r) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(mode, 3u));
     }
 }
-GP4_IMPL(0x00533777, FUN_00533777, "regs(ebx:u32{0,1,2,3,3,0x80000000}) -> (eax, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_007aafd3")
+GP4_IMPL(0x00533777, Menu_Op7F_ShowGuiScreenByEBX_1to3, "regs(ebx:u32{0,1,2,3,3,0x80000000}) -> (eax, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_007aafd3")

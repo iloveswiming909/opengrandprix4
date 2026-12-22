@@ -9,8 +9,9 @@
 // routine 0x00531b2e. ebx, eax and ecx come back as the zero-extended words +4, +6 and +0xa; edx is
 // the division remainder (the high dword of the sum when the range is empty); the flags are those
 // the store routine leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053a978
-void __cdecl FUN_0053a978(gp4::Regs* r) {
+void __cdecl MenuDraw_SliderThumb_EAXvalue(gp4::Regs* r) {
     const uint32_t record = r->esi;
     int32_t value = static_cast<int32_t>(r->eax);
     const int32_t first = GP4_FIELD(int32_t, record, 0x22);
@@ -60,4 +61,4 @@ void __cdecl FUN_0053a978(gp4::Regs* r) {
     r->ebp = word4 + static_cast<uint32_t>(quotient);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0053a978, FUN_0053a978, "regs(eax:i32, ebx:u32, ecx:u32, edx:u32, ebp:u32, esi:ptr[0x40]:u16{0,1,2,3}) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0053a978, MenuDraw_SliderThumb_EAXvalue, "regs(eax:i32, ebx:u32, ecx:u32, edx:u32, ebp:u32, esi:ptr[0x40]:u16{0,1,2,3}) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

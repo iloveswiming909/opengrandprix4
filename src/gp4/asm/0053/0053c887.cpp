@@ -21,8 +21,9 @@ static inline uint32_t adc32_flags(uint32_t a, uint32_t b, uint32_t cin, uint32_
 // ecx:ebx = remainder (ecx = the high half, ebp is saved and restored). The flags are those of the
 // last step: `inc eax` after a successful subtraction (CF = 0 from the sbb), else of the restoring
 // `adc ebp, edi`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053c887
-void __cdecl FUN_0053c887(gp4::Regs* r) {
+void __cdecl Math_DivU64ByU64_EDXEAX_EDIESI_Unreferenced(gp4::Regs* r) {
     uint32_t eax = r->eax;
     uint32_t edx = r->edx;
     const uint32_t esi = r->esi;
@@ -63,4 +64,4 @@ void __cdecl FUN_0053c887(gp4::Regs* r) {
     r->ecx = ebp;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0053c887, FUN_0053c887, "regs(eax:u32, edx:u32, esi:u32, edi:u32{0,0,1,2,0xffffffff}) -> (eax, edx, ebx, ecx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0053c887, Math_DivU64ByU64_EDXEAX_EDIESI_Unreferenced, "regs(eax:u32, edx:u32, esi:u32, edi:u32{0,0,1,2,0xffffffff}) -> (eax, edx, ebx, ecx, cf, pf, af, zf, sf, of)")

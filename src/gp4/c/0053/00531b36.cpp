@@ -1,9 +1,10 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00531b36
 // A bare `ret`: every register and flag comes back as the caller passed it (the caller at
 // 0x52d450 goes on to read eax).
-void __cdecl FUN_00531b36(gp4::Regs* r) {
+void __cdecl Gfx2D_RemovedRetStub_531b36_EDX(gp4::Regs* r) {
     (void)r;
 }
-GP4_IMPL(0x00531b36, FUN_00531b36, "regs(eax:u32) -> (eax)")
+GP4_IMPL(0x00531b36, Gfx2D_RemovedRetStub_531b36_EDX, "regs(eax:u32) -> (eax)")

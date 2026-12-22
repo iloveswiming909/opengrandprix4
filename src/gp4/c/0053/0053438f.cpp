@@ -32,8 +32,9 @@ static inline uint32_t MaskBit(gp4::Regs& c) {
 // 0x7ab54a, 0x7ab550, 0x7ab553, 0x7ab558 and 0x7ab559. Codes with a nonzero b compare the first dword
 // of their 0x7ab02c record against the blends of two other values (0x00534538; the fixed globals
 // 0x7ab134..0x7ab14c when byte 0x7ab0f1 is set); the others test a bit of the mask 0x7a979c.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053438f
-void __cdecl FUN_0053438f(gp4::Regs* r) {
+void __cdecl JoyCal_UpdateControlActiveBits(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -128,4 +129,4 @@ void __cdecl FUN_0053438f(gp4::Regs* r) {
     r->esi = c.esi;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0053438f, FUN_0053438f, "regs(edx:u32, esi:u32) -> (eax, ebx, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ctl_007ab548")
+GP4_IMPL(0x0053438f, JoyCal_UpdateControlActiveBits, "regs(edx:u32, esi:u32) -> (eax, ebx, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ctl_007ab548")

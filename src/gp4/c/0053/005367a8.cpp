@@ -3,8 +3,9 @@
 // Sets the current directory to the drive root string "C:\" (0x0081e7f2) through 0x005368c3: eax is the
 // BOOL result and the flags are those 0x005368c3 leaves (`jb` then `clc`/`stc` rewrite CF with the
 // value it already had).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005367a8
-void __cdecl FUN_005367a8(gp4::Regs* r) {
+void __cdecl FileDir_SetCwdToFileDlgFolder_CF(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -15,4 +16,4 @@ void __cdecl FUN_005367a8(gp4::Regs* r) {
     r->eax = c.eax;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x005367a8, FUN_005367a8, "regs() -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x005367a8, FileDir_SetCwdToFileDlgFolder_CF, "regs() -> (eax, cf, pf, af, zf, sf, of)")

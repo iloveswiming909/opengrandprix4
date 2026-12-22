@@ -6,7 +6,7 @@
 // stored through the pointer [ebx+8], the bit (1 << cl) is set in the masks [0x007ab0ec] and [0x007a9798],
 // the unaligned counter 0x00828293 is incremented and the item chain at 0x00852837 is walked with
 // eax = 1 (0x0053e4db) before the next selectable menu item is chosen (0x0053cc19).
-// FUN_005341d4 gives eax/ecx and the flags; the arm without the switch leaves exactly those.
+// JoyCal_GetRawValueForAxisCode_AL_RetEAX_ECX gives eax/ecx and the flags; the arm without the switch leaves exactly those.
 
 // One helper per arm so each keeps its own call to 0x005341d4.
 static __declspec(noinline) void LookupStoreIndex(gp4::Regs& c, uint32_t record) {
@@ -24,8 +24,9 @@ static __declspec(noinline) void LookupStoreValue(gp4::Regs& c, uint32_t record)
     *reinterpret_cast<uint32_t*>(static_cast<uintptr_t>(c.edx)) = c.eax;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00534f57
-void __cdecl FUN_00534f57(gp4::Regs* r) {
+void __cdecl JoyCalOp_WaitFireStoreCodeValue(gp4::Regs* r) {
     const uint32_t record = r->ebx;
     gp4::Regs c = *r;
     c.st_in = 0;
@@ -61,4 +62,4 @@ void __cdecl FUN_00534f57(gp4::Regs* r) {
     r->esi = c.esi;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00534f57, FUN_00534f57, "regs(ebx:ptr[0x10]:u32{=0x82829b,0x82829c,0x82829d,0x8282a3,0x8282a7,0x8282ab,0x8282af,0x8282b3,0x8282b7,0x8282c3,0x8282c7,0x828214}) -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=head_00852837+tab_0082829b+menu_0084300a+sel_0053cc19")
+GP4_IMPL(0x00534f57, JoyCalOp_WaitFireStoreCodeValue, "regs(ebx:ptr[0x10]:u32{=0x82829b,0x82829c,0x82829d,0x8282a3,0x8282a7,0x8282ab,0x8282af,0x8282b3,0x8282b7,0x8282c3,0x8282c7,0x828214}) -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=head_00852837+tab_0082829b+menu_0084300a+sel_0053cc19")

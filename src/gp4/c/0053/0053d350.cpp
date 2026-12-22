@@ -11,6 +11,7 @@
 // then 0x53df39. Finally [0x82fd3c] = [0x82fd38] and 0x53ee17 runs with eax = [0x81e4f8].
 // Registers flow between the callees exactly as in the original; the outputs are those
 // of the tail call 0x53ee17.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053d350
 static inline void set_arith(gp4::Regs& c, uint32_t arith) { c.eflags = gp4::flags::merge(c.eflags, arith); }
 static inline void set_lo8(uint32_t& reg, uint32_t v) { reg = (reg & 0xffffff00u) | (v & 0xffu); }
@@ -18,7 +19,7 @@ static inline void set_lo8(uint32_t& reg, uint32_t v) { reg = (reg & 0xffffff00u
 // a selected address, hiding both callees from the shape audit.
 static __declspec(noinline) void run_0054ac83(gp4::Regs& c) { gp4::call_regs(0x0054ac83, c); }
 
-void __cdecl FUN_0053d350(gp4::Regs* r) {
+void __cdecl Menu_RunLoop(gp4::Regs* r) {
     using namespace gp4::flags;
     gp4::Regs c = *r;
 
@@ -172,4 +173,4 @@ finish:
     r->ebp = c.ebp;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x0053d350, FUN_0053d350, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0053d350, Menu_RunLoop, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -5,8 +5,9 @@
 // 0x00829a28 (record 0x00829a20, +8) and stores 0x3b5380 into [0x008299f8]; edx is left pointing at
 // 0x008299f8. Otherwise nothing happens. The flags are those of `cmp [0x81e5c4], 0x20`, or of the
 // `or` on the taken path.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00537e6d
-void __cdecl FUN_00537e6d(gp4::Regs* r) {
+void __cdecl MemBlocks_AdjustControlDataForRam(gp4::Regs* r) {
     const uint32_t level = GP4_GLOBAL(uint32_t, 0x0081e5c4);
     uint32_t arith = gp4::flags::sub32(level, 0x20u);
     if (level > 0x20u) {
@@ -19,4 +20,4 @@ void __cdecl FUN_00537e6d(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00537e6d, FUN_00537e6d, "regs(edx:u32) -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x0081e5c4:u32{0,0x20,0x21,0x100,0xffffffff}}")
+GP4_IMPL(0x00537e6d, MemBlocks_AdjustControlDataForRam, "regs(edx:u32) -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x0081e5c4:u32{0,0x20,0x21,0x100,0xffffffff}}")

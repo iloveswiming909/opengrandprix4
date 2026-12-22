@@ -5,8 +5,9 @@
 // 0x0053414a). On a hit the unaligned dword 0x00828293 is incremented; on a miss eax and the dword
 // 0x00828293 are set to [ebx+0xc]. ecx/esi/edi are those the two helpers leave; the flags are the
 // lookup's (miss: CF set; hit: the `inc dword` keeps the clear CF).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00534f35
-void __cdecl FUN_00534f35(gp4::Regs* r) {
+void __cdecl JoyCalOp_SkipIfCodeNotAxis(gp4::Regs* r) {
     const uint32_t record = r->ebx;
     gp4::Regs c = *r;
     c.st_in = 0;
@@ -35,4 +36,4 @@ void __cdecl FUN_00534f35(gp4::Regs* r) {
     r->edi = c.edi;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00534f35, FUN_00534f35, "regs(ebx:ptr[0x10]:u32{=0x82829b,0x82829c,0x82829d,0x82829f,0x8282a3,0x8282a7,0x8282ab,0x8282af,0x8282b3,0x8282b7,0x8282c3,0x8282c7,0x828214}) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00534f35, JoyCalOp_SkipIfCodeNotAxis, "regs(ebx:ptr[0x10]:u32{=0x82829b,0x82829c,0x82829d,0x82829f,0x8282a3,0x8282a7,0x8282ab,0x8282af,0x8282b3,0x8282b7,0x8282c3,0x8282c7,0x828214}) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

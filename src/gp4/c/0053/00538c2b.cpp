@@ -14,8 +14,9 @@ static inline bool Valid(uint32_t descriptor) {
     return (GP4_FIELD(uint8_t, descriptor, 0xd) & 0x80u) != 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00538c2b
-void __cdecl FUN_00538c2b(gp4::Regs* r) {
+void __cdecl MemBlocks_PublishBlockPointersToGlobals(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -73,4 +74,4 @@ void __cdecl FUN_00538c2b(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(last));
 }
-GP4_IMPL(0x00538c2b, FUN_00538c2b, "regs() -> (cf, pf, af, zf, sf, of); gfields={0x008298c5*8/0x28:u8{=0,0x80,0xff,0x7f,1,0x80,0x80}, 0x008298cc*8/0x28:u32{=0,0,0x1234,0x10000,0xffffffff}, 0x008299e0:u32, 0x007a8e1c:u32{=0,1,5,0x20}, 0x007a8e20:u32{=0,1,5,0x20}, 0x007a8e24:u32{=0,1,0x10}, 0x006b35f0:u32}")
+GP4_IMPL(0x00538c2b, MemBlocks_PublishBlockPointersToGlobals, "regs() -> (cf, pf, af, zf, sf, of); gfields={0x008298c5*8/0x28:u8{=0,0x80,0xff,0x7f,1,0x80,0x80}, 0x008298cc*8/0x28:u32{=0,0,0x1234,0x10000,0xffffffff}, 0x008299e0:u32, 0x007a8e1c:u32{=0,1,5,0x20}, 0x007a8e20:u32{=0,1,5,0x20}, 0x007a8e24:u32{=0,1,0x10}, 0x006b35f0:u32}")

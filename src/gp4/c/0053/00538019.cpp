@@ -30,8 +30,9 @@ static __declspec(noinline) void copy_bytes(gp4::Regs& c) {
 // over the deleted one (rep movsb), [0x00829bac] is reduced by the body size, the count [0x00830bac] by one,
 // the file is closed and the list is rebuilt by 0x005420a8. Registers and flags come back as the last callee
 // leaves them.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00538019
-void __cdecl FUN_00538019(gp4::Regs* r) {
+void __cdecl Datalogging_DeleteLap_EAX(gp4::Regs* r) {
     const uint8_t mode = GP4_GLOBAL(uint8_t, 0x00829ba3);
     if (mode == 0u) {
         // pushal; mov esi, 0x5380f6; call 0x54e232 (a bare ret); popal: only the flags of the cmp remain.
@@ -117,4 +118,4 @@ void __cdecl FUN_00538019(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x00538019, FUN_00538019, "regs(eax:u32[0..40]) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=fh_0081ea28+sort_00542224+sortkeys_005421e5+recs_005438a0+cur_00543942+dl_005420a8; gfields={0x00829ba3:u8{=0,2}, 0x00830bac:u32[0..40], 0x00830bb4*40/0x20:u32[0..3], 0x00830bb8*40/0x20:u32, 0x00830bbc*40/0x20:u32, 0x00830bc0*40/0x20:u32, 0x00830bc4*40/0x20:u32, 0x00830bc8*40/0x20:u32, 0x00830bcc*40/0x20:u32, 0x00830bd0*40/0x20:u32{=0,1,2,0x10,0x40,0x100}, 0x006975cc:u32{=0x00a06000}, 0x0081ea2c:u8{=0,0xff}, 0x00829bc4:u32{=0,1,0xffffffff}, 0x00829bcc:u32[0..7], 0x00829bd0:u32[0..7], 0x00835846*8/4:ptr[0x40]:u8{=0,0x11,0x20,0x41,0xff}}")
+GP4_IMPL(0x00538019, Datalogging_DeleteLap_EAX, "regs(eax:u32[0..40]) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=fh_0081ea28+sort_00542224+sortkeys_005421e5+recs_005438a0+cur_00543942+dl_005420a8; gfields={0x00829ba3:u8{=0,2}, 0x00830bac:u32[0..40], 0x00830bb4*40/0x20:u32[0..3], 0x00830bb8*40/0x20:u32, 0x00830bbc*40/0x20:u32, 0x00830bc0*40/0x20:u32, 0x00830bc4*40/0x20:u32, 0x00830bc8*40/0x20:u32, 0x00830bcc*40/0x20:u32, 0x00830bd0*40/0x20:u32{=0,1,2,0x10,0x40,0x100}, 0x006975cc:u32{=0x00a06000}, 0x0081ea2c:u8{=0,0xff}, 0x00829bc4:u32{=0,1,0xffffffff}, 0x00829bcc:u32[0..7], 0x00829bd0:u32[0..7], 0x00835846*8/4:ptr[0x40]:u8{=0,0x11,0x20,0x41,0xff}}")

@@ -7,8 +7,9 @@
 // [0x00828168] is cleared. 0x00534871 (control check) runs and the (unaligned) counter [0x00828293] is
 // incremented. eax is the masked value, ecx/edx/esi come from the item search (esi is reset to the head
 // for the second walk); the flags are those of the final `add dword [0x00828293], 1`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00534d60
-void __cdecl FUN_00534d60(gp4::Regs* r) {
+void __cdecl JoyCalOp_Finish(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -45,4 +46,4 @@ void __cdecl FUN_00534d60(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(before, 1u));
 }
-GP4_IMPL(0x00534d60, FUN_00534d60, "regs(edx:u32) -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0084300a+sel_0053cc19+head_00852837+ctl_007ab548+mask_005345c1; gfields={0x00828164:u32{=0,1,3,0xff}, 0x007ab0ec:u32{=0,1,3,0xff,0xffffffff}}")
+GP4_IMPL(0x00534d60, JoyCalOp_Finish, "regs(edx:u32) -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0084300a+sel_0053cc19+head_00852837+ctl_007ab548+mask_005345c1; gfields={0x00828164:u32{=0,1,3,0xff}, 0x007ab0ec:u32{=0,1,3,0xff,0xffffffff}}")

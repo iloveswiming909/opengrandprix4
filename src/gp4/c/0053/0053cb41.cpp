@@ -6,8 +6,9 @@
 // called with esi = item, ebx = the dword +0xe and edx = 1 (esi is pushed/popped around the call, so the
 // walk continues from the item). The walk ends when a link is null: esi = 0 and the flags are those of
 // `or esi, esi`; every other register is whatever the handlers left.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053cb41
-void __cdecl FUN_0053cb41(gp4::Regs* r) {
+void __cdecl Menu_SendRecheckToAllItems(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -38,4 +39,4 @@ void __cdecl FUN_0053cb41(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(0u));
 }
-GP4_IMPL(0x0053cb41, FUN_0053cb41, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+sel_0053d8c5")
+GP4_IMPL(0x0053cb41, Menu_SendRecheckToAllItems, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+sel_0053d8c5")

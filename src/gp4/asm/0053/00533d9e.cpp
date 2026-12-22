@@ -6,8 +6,9 @@
 // [0x008280f5] move up one place (`std; rep movsb`, copied from the top down), the byte goes to
 // the cursor and the length [0x008280f5] grows by one. pushal/popal keeps every register; the
 // flags are those of the final `inc dword [0x8280f5]` with CF from `add esi, 0x82811f`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00533d9e
-void __cdecl FUN_00533d9e(gp4::Regs* r) {
+void __cdecl TextInput_InsertCharAtCursor_AL(gp4::Regs* r) {
     const uint32_t value = r->eax & 0xffu;
     const uint32_t length = GP4_GLOBAL(uint32_t, 0x008280f5);
     uint32_t count = length - GP4_GLOBAL(uint32_t, 0x008280ed) + 1u;
@@ -22,4 +23,4 @@ void __cdecl FUN_00533d9e(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x008280f5) = length + 1u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::inc32(length, add_flags));
 }
-GP4_IMPL(0x00533d9e, FUN_00533d9e, "regs(eax:u32) -> (cf, pf, af, zf, sf, of); globals=layout=state_00533dc5+span_00533dc5")
+GP4_IMPL(0x00533d9e, TextInput_InsertCharAtCursor_AL, "regs(eax:u32) -> (cf, pf, af, zf, sf, of); globals=layout=state_00533dc5+span_00533dc5")

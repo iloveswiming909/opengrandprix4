@@ -3,8 +3,9 @@
 
 // When the byte at 0x00828102 is 0xff, marks the next slot 0x00828103 unused (0xff) and sets bit 0 of the
 // byte at 0x0082fd6a. The flags are those of `cmp byte [0x828102], 0xff`, or of the `or` on that path.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00533d61
-void __cdecl FUN_00533d61(gp4::Regs* r) {
+void __cdecl TextInputKey_Tab_DuplicateDead(gp4::Regs* r) {
     const uint8_t slot = GP4_GLOBAL(uint8_t, 0x00828102);
     uint32_t flags = gp4::flags::sub8(slot, 0xffu);
     if (slot == 0xffu) {
@@ -15,4 +16,4 @@ void __cdecl FUN_00533d61(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00533d61, FUN_00533d61, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00533d61, TextInputKey_Tab_DuplicateDead, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -9,8 +9,9 @@
 // item's id byte +0xc equals the selection byte [0x0082fd45], and bit 7 of +0x1f moves the four words
 // (ebx, eax, ebp, ecx) up by one. The empty routine 0x00531b35 ends it. The flags are those of the last
 // flag writer: `test +0x1f, 0x10` (early exit), `add edx, 4`, `add ecx, 1`, or `test +0x1f, 0x80`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053aab9
-void __cdecl FUN_0053aab9(gp4::Regs* r) {
+void __cdecl MenuDraw_IconButton_EDXgraphic(gp4::Regs* r) {
     const uint32_t record = r->esi;
     const uint32_t bits = GP4_FIELD(uint8_t, record, 0x1f);
     uint32_t arith = gp4::flags::logic8(bits & 0x10u);
@@ -66,4 +67,4 @@ void __cdecl FUN_0053aab9(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0053aab9, FUN_0053aab9, "regs(esi:ptr[0x40]:u8{0,0x10,0x20,0x30,0x80,0x90,0xa0,0xff}, edx:u32) -> (eax, ebx, ebp, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+sel_0053aab9")
+GP4_IMPL(0x0053aab9, MenuDraw_IconButton_EDXgraphic, "regs(esi:ptr[0x40]:u8{0,0x10,0x20,0x30,0x80,0x90,0xa0,0xff}, edx:u32) -> (eax, ebx, ebp, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+sel_0053aab9")

@@ -5,8 +5,9 @@
 // with edx = 2 (at least three digits, a decimal point after the first) and bh = 0 (no sign, no
 // padding): the number is written at the string cursor edi. 0x0054db64 keeps every register but edi
 // and ends on the flags of its last callee, so the whole register block comes back from it.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00535735
-void __cdecl FUN_00535735(gp4::Regs* r) {
+void __cdecl LinkMenu_AppendVersionText_EAX_EDI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.eax = r->eax - 0x53u + 0x66u;
     c.ebx = r->ebx & 0xffff00ffu;
@@ -14,4 +15,4 @@ void __cdecl FUN_00535735(gp4::Regs* r) {
     gp4::call_regs(0x0054db64, c);
     *r = c;
 }
-GP4_IMPL(0x00535735, FUN_00535735, "regs(eax:u32, ebx:u32, edi:ptr[0x40]:bytes) -> (eax, ebx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00535735, LinkMenu_AppendVersionText_EAX_EDI, "regs(eax:u32, ebx:u32, edi:ptr[0x40]:bytes) -> (eax, ebx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

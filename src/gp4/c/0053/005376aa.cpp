@@ -8,8 +8,9 @@
 // rings at 0x679b9c (0, 1, 3, 3 + N) and 0x679bac (0, 2, 2 + N, 3 + N) with N = [0x7a8e1c]. popal does not
 // restore the flags: they are those of the last flag writer, `add eax, 1` (3 + N) on the taken path or the
 // `test byte [edx + 0xd], 0x80` on the other.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005376aa
-void __cdecl FUN_005376aa(gp4::Regs* r) {
+void __cdecl ReplaySnap_InitPoolLayout(gp4::Regs* r) {
     uint8_t* block = GP4_ARRAY(uint8_t, 0x008299a8);
     const uint32_t sel = GP4_FIELD(uint8_t, block, 0x0d) & 0x80u;
     uint32_t flags = gp4::flags::logic8(sel);
@@ -39,4 +40,4 @@ void __cdecl FUN_005376aa(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x005376aa, FUN_005376aa, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=desc_005376aa")
+GP4_IMPL(0x005376aa, ReplaySnap_InitPoolLayout, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=desc_005376aa")

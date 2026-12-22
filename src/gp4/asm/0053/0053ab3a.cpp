@@ -10,8 +10,9 @@
 // it. eax/ebx/ebp/ecx come back as the four words; the flags are those of the last flag writer:
 // `test +0x1f, 0x10` (early exit), the `add edx, 4`, the `add edx, 1`, or the `cmp` of the id byte with
 // its carry forced by stc/clc.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053ab3a
-void __cdecl FUN_0053ab3a(gp4::Regs* r) {
+void __cdecl MenuDraw_IconButtonNoPressOffset_EDXgraphic(gp4::Regs* r) {
     const uint32_t record = r->esi;
     const uint32_t hidden = GP4_FIELD(uint8_t, record, 0x1f) & 0x10u;
     uint32_t arith = gp4::flags::logic8(hidden);
@@ -65,4 +66,4 @@ void __cdecl FUN_0053ab3a(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0053ab3a, FUN_0053ab3a, "regs(esi:ptr[0x40]:u8{0,0x10,0x20,0x30,0x80,0xff}, edx:u32) -> (eax, ebx, ebp, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9")
+GP4_IMPL(0x0053ab3a, MenuDraw_IconButtonNoPressOffset_EDXgraphic, "regs(esi:ptr[0x40]:u8{0,0x10,0x20,0x30,0x80,0xff}, edx:u32) -> (eax, ebx, ebp, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9")

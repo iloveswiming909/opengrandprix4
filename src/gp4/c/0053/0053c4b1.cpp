@@ -6,8 +6,9 @@
 // found at index k, eax becomes the word at 0x0082fd1c + 2k; otherwise eax is unchanged.
 // ecx/edx/edi are pushed and restored. Flags are those of the last flag writer: the cmp of the
 // byte / of ah, the last scasw compare, or the `shl eax, 1` of the found path.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053c4b1
-void __cdecl FUN_0053c4b1(gp4::Regs* r) {
+void __cdecl MenuKeys_MapDriveKeyToMenuKey_AX(gp4::Regs* r) {
     const uint32_t eax_in = r->eax;
     const uint8_t gate = GP4_GLOBAL(uint8_t, 0x0082fd47);
     uint32_t flags = gp4::flags::sub8(gate, 0xffu);
@@ -36,4 +37,4 @@ void __cdecl FUN_0053c4b1(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0053c4b1, FUN_0053c4b1, "regs(eax:u32{0x400,0x401,0x4ff,0x2400,0x2401,0x0,0x12345678,0x404,0x4a5}) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0053c4b1, MenuKeys_MapDriveKeyToMenuKey_AX, "regs(eax:u32{0x400,0x401,0x4ff,0x2400,0x2401,0x0,0x12345678,0x404,0x4a5}) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

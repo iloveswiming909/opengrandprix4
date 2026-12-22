@@ -9,8 +9,9 @@
 // the selection byte [0x0082fd45], + 6 when [0x007aafd3] == 0xff and [0x007ab1a0], [0x007aafe0] are
 // not 0xff, and ebx/eax/ebp/ecx + 1 when bit 7 of +0x1f is set. popal restores every GPR; the flags
 // are those of the last flag writer (cmp of the width, test of bit 4, test of bit 7 or inc ecx).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00539feb
-void __cdecl FUN_00539feb(gp4::Regs* r) {
+void __cdecl MenuDraw_TextButtonFrame(gp4::Regs* r) {
     const uint32_t span = r->ebp - r->ebx;
     uint32_t arith = gp4::flags::sub32(span, 0x39u);
     if (span < 0x39u) {
@@ -67,4 +68,4 @@ void __cdecl FUN_00539feb(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00539feb, FUN_00539feb, "regs(esi:ptr[0x40]:u16{0x89f,0x89f,0x89f,0,0,0,0x1000,0x8000,0x9000,0xff}, eax:u32, ebx:u32, ebp:rel[ebx,1,0..0x80], ecx:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9; cases=1000")
+GP4_IMPL(0x00539feb, MenuDraw_TextButtonFrame, "regs(esi:ptr[0x40]:u16{0x89f,0x89f,0x89f,0,0,0,0x1000,0x8000,0x9000,0xff}, eax:u32, ebx:u32, ebp:rel[ebx,1,0..0x80], ecx:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9; cases=1000")

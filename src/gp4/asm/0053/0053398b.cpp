@@ -3,8 +3,9 @@
 // Saves the caller's register block (ebx, eax, ebp, ecx, edi and dh) into a
 // register-save area at 0x008280dd.., clears three flag bytes and copies the
 // byte at 0x00828106 to 0x00828101 (leaving it in al).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053398b
-void __cdecl FUN_0053398b(gp4::Regs* r) {
+void __cdecl TextInput_Init_RectDestMaxLen(gp4::Regs* r) {
     const uint32_t eax = r->eax;
     const uint32_t ebx = r->ebx;
     const uint32_t ecx = r->ecx;
@@ -26,4 +27,4 @@ void __cdecl FUN_0053398b(gp4::Regs* r) {
 
     r->eax = (eax & 0xffffff00u) | b;
 }
-GP4_IMPL(0x0053398b, FUN_0053398b, "regs(eax:u32, ebp:u32, ebx:u32, ecx:u32, edi:u32, edx:u32) -> (eax); globals=fuzz:i32")
+GP4_IMPL(0x0053398b, TextInput_Init_RectDestMaxLen, "regs(eax:u32, ebp:u32, ebx:u32, ecx:u32, edi:u32, edx:u32) -> (eax); globals=fuzz:i32")

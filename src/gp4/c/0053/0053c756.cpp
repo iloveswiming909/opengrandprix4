@@ -9,8 +9,9 @@
 // the menu item reached by following the chain 0x82fd34 [0x82fd45] times (mode 2). The mode goes to
 // 0x82fd9c, bit 1 of 0x82fd6a is set and the hook 0x54ef3e runs; carry is then clear. eax, ebx, ecx,
 // edx and esi are left as the paths load them; the flags are those of the last compare/or.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053c756
-void __cdecl FUN_0053c756(gp4::Regs* r) {
+void __cdecl MenuJoy_TranslateButtonsToEvent_CF(gp4::Regs* r) {
     const uint8_t gate = GP4_GLOBAL(uint8_t, 0x0082fd79);
     uint32_t flags = gp4::flags::sub8(gate, 0xffu);
     bool carry = true;
@@ -68,4 +69,4 @@ void __cdecl FUN_0053c756(gp4::Regs* r) {
     flags = carry ? (flags | gp4::CF) : (flags & ~gp4::CF);
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0053c756, FUN_0053c756, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32) -> (eax, ebx, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0084300a+sel_0053d8c5; gfields={0x0082fd79:u8{0xff,0xff,0xff,1}, 0x0082fd6b:u8{0,4,4,0xfe,0xff}, 0x007a979c:u32{0,1,5}, 0x007ab003:u8{0,0,2,0x0a}}")
+GP4_IMPL(0x0053c756, MenuJoy_TranslateButtonsToEvent_CF, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32) -> (eax, ebx, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0084300a+sel_0053d8c5; gfields={0x0082fd79:u8{0xff,0xff,0xff,1}, 0x0082fd6b:u8{0,4,4,0xfe,0xff}, 0x007a979c:u32{0,1,5}, 0x007ab003:u8{0,0,2,0x0a}}")

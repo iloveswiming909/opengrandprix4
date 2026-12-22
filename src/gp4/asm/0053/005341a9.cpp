@@ -6,8 +6,9 @@
 // esi = the entry, CF clear (`clc`; the other flags are those of the `shl`, or of the equal `cmp al,[esi]`
 // when the shift count is a multiple of 32). Miss: esi = entry table end, ecx = 0, eax unchanged, CF set; the
 // other flags are those of the last `add esi, 4`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005341a9
-void __cdecl FUN_005341a9(gp4::Regs* r) {
+void __cdecl JoyCal_LookupAxisCodeBit_AL_CF(gp4::Regs* r) {
     const uint8_t key = static_cast<uint8_t>(r->eax);
     const uint8_t* entry = GP4_ARRAY(const uint8_t, 0x0082829b);
 
@@ -36,4 +37,4 @@ void __cdecl FUN_005341a9(gp4::Regs* r) {
     r->esi = reinterpret_cast<uint32_t>(entry);
     r->eflags = gp4::flags::merge(r->eflags, arith | gp4::flags::CF);
 }
-GP4_IMPL(0x005341a9, FUN_005341a9, "regs(eax:u32{1,2,3,4,5,6,0x10,0x20,0x80,0xff,0x7f}) -> (eax, ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tab_0082829b")
+GP4_IMPL(0x005341a9, JoyCal_LookupAxisCodeBit_AL_CF, "regs(eax:u32{1,2,3,4,5,6,0x10,0x20,0x80,0xff,0x7f}) -> (eax, ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tab_0082829b")

@@ -11,8 +11,9 @@
 // "Unable to find file: <name>" is built in the scratch buffer 0x00823100 with the string expander 0x0054d7c0
 // and shown with GP_MessageBoxWarn ("Error"), then control jumps through the handler pointer stored at
 // [0x008334d7]. Otherwise flag 0x8000 is set in the record and the routine returns CF set.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005379b7
-void __cdecl FUN_005379b7(gp4::Regs* r) {
+void __cdecl MemBlocks_QueryFileSizeIntoDesc_EDX_CF(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -78,4 +79,4 @@ void __cdecl FUN_005379b7(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x005379b7, FUN_005379b7, "regs(eax:u32{=0x0054e232}, esi:u32{=0x0054e232}, edi:u32{=0x00448f80}, edx:ptr[0x40]:{4:ptr[0x40]:u8{=0x41,0x42,0x2e,0x74,0x78,0x74,0x5c,0}, 8:u32{=0,0x1000,0x4000,0x5000,0x8000}, 0xc:u8{=0,1,0x7f,0x80,0xff}}) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); gfields={0x008334d7:u32{=0x0054e232}, 0x008339ae:u8{=0,1,0x7f,0x80,0xff}, 0x0081ea2c:u8{=0,0xff}, 0x00b2cefc:u32{=0,1}, 0x00b2cf04:u32{=0,0x1234}}")
+GP4_IMPL(0x005379b7, MemBlocks_QueryFileSizeIntoDesc_EDX_CF, "regs(eax:u32{=0x0054e232}, esi:u32{=0x0054e232}, edi:u32{=0x00448f80}, edx:ptr[0x40]:{4:ptr[0x40]:u8{=0x41,0x42,0x2e,0x74,0x78,0x74,0x5c,0}, 8:u32{=0,0x1000,0x4000,0x5000,0x8000}, 0xc:u8{=0,1,0x7f,0x80,0xff}}) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); gfields={0x008334d7:u32{=0x0054e232}, 0x008339ae:u8{=0,1,0x7f,0x80,0xff}, 0x0081ea2c:u8{=0,0xff}, 0x00b2cefc:u32{=0,1}, 0x00b2cf04:u32{=0,0x1234}}")
