@@ -14,7 +14,7 @@ id	lane	status	addrs	item	source	closed_by
 25	C	open	0x0044ef50,0x00450b20,0x00503c50	wave k batch 2: paired null/capacity fill; non-empty 0x5b7920 list; strengthen list	p8 s6
 28	C	open	0x004dbb70	crt_filex_004dbb70: a valid .ssc scene-script FILE (lock storage, cnt/flag/base, _ptr/_base aliased to a script built from the keyword tables). gp4-decomp docs/formats may describe the format	p8 s6
 29	C	landed?	0x0048d8d0,0x00456190,0x004cb100,0x00493aa0,0x00504da0,0x004af720,0x00453ab0,0x0047c3b0,0x004ee7b0,0x004e9ad0,0x004edc30,0x0046ece0	driver strengthen requests (report 2026-12-20)	p8 s6	#150 (lead re-verify pending)
-30	A2	open		header adoption check: rebuild every accepted source that includes an adopted header (or a full link) at adoption time	p8 s1, s6
+30	A2	landed?		header adoption check: rebuild every accepted source that includes an adopted header (or a full link) at adoption time	p8 s1, s6	#173 (lead re-verify pending)
 31	A2	landed?	0x00446240	regs-adapter entry forwarding to the noinline body of v10.cpp, or a lint hint for return Helper(...) tail calls in arg-slot cases	p8 s5, s6	#172 (lead re-verify pending)
 34	A2	landed?	(CRT/D3DX runtime ranges)	runtime-state list for the unvaried-input warning, each range with its initialising instruction	p8 s6	#155 (lead re-verify pending)
 35	A1	landed?	0x004ae2c0,0x004d9350	spec primitive for correlated nested inputs; 0x004d9350 shown a real break (Y6c -> Z70)	p8 s6; lanea-13	#144 (0x004d9350 source fix pending)
