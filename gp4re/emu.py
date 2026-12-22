@@ -242,6 +242,33 @@ def target_coverage(gp4: Binary, addr: int, function_starts: set[int] | None = N
     return Coverage(set(body.insns), blocks, branches, sorted(constants), conds, traps)
 
 
+def _hotspot_payload(eip_hits: dict[int, int], func_hits: dict[int, int]) -> dict:
+    """Structured form of the sampled execution hotspots (diagnostic only).
+
+    Percentages use all sampled instructions in the original and DLL images as the denominator;
+    function rows cover only original-image code. Counts are additive across cases, so the same
+    shape represents one run or an aggregate of several invalid runs.
+    """
+    total = sum(eip_hits.values())
+    if not total:
+        return {}
+    def rows(hits):
+        return [{"addr": f"{a:#010x}", "samples": n, "pct": round(100 * n / total, 1)}
+                for a, n in sorted(hits.items(), key=lambda kv: (-kv[1], kv[0]))[:3]]
+    return {"samples": total, "functions": rows(func_hits), "eips": rows(eip_hits)}
+
+
+def _format_hotspot_payload(payload: dict) -> str:
+    if not payload:
+        return ""
+    parts = []
+    for key, label in (("functions", "fn"), ("eips", "eip")):
+        rows = payload.get(key) or []
+        if rows:
+            parts.append(label + " " + ",".join(f"{r['addr']}~{r['pct']:.0f}%" for r in rows))
+    return "hotspot samples: " + "; ".join(parts) if parts else ""
+
+
 class Machine:
     def __init__(self, gp4: Binary, dll: Binary | None, fpucw: int = 0x027F,
                  function_starts: set[int] | None = None):
@@ -430,17 +457,7 @@ class Machine:
             self.exec_func_hits[owner] = self.exec_func_hits.get(owner, 0) + 1
 
     def _hotspot_summary(self) -> str:
-        total = sum(self.exec_eip_hits.values())
-        if not total:
-            return ""
-        def rows(hits):
-            return sorted(hits.items(), key=lambda kv: (-kv[1], kv[0]))[:3]
-        parts = []
-        if self.exec_func_hits:
-            parts.append("fn " + ",".join(f"{a:#010x}~{100 * n / total:.0f}%" for a, n in rows(self.exec_func_hits)))
-        if self.exec_eip_hits:
-            parts.append("eip " + ",".join(f"{a:#010x}~{100 * n / total:.0f}%" for a, n in rows(self.exec_eip_hits)))
-        return "hotspot samples: " + "; ".join(parts)
+        return _format_hotspot_payload(_hotspot_payload(self.exec_eip_hits, self.exec_func_hits))
 
     def _on_code(self, uc, address, size, user):
         self.insns += 1
@@ -623,8 +640,8 @@ class Machine:
             res.status, res.detail = "fault", self.fault or str(e)
         eip = uc.reg_read(X.UC_X86_REG_EIP)
         res.site = eip
-        res.hot_eips = sorted(self.exec_eip_hits.items(), key=lambda kv: (-kv[1], kv[0]))[:8]
-        res.hot_funcs = sorted(self.exec_func_hits.items(), key=lambda kv: (-kv[1], kv[0]))[:8]
+        res.hot_eips = list(self.exec_eip_hits.items())
+        res.hot_funcs = list(self.exec_func_hits.items())
         res.hotspots = self._hotspot_summary()
         m_eip = re.search(r"eip=(0x[0-9a-fA-F]+)", self.fault or "")
         if m_eip:
@@ -1772,6 +1789,8 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
     invalid_reasons: dict[str, int] = {}
     invalid_sites: dict[str, int] = {}
     invalid_hotspots: dict[str, str] = {}
+    invalid_hotspot_data: dict[str, dict] = {}
+    hotspot_acc: dict[str, dict[str, dict[int, int]]] = {}
     warnings: set[str] = set()
     if narrow_unchecked:
         warnings.add(f"return type {spec.ret}: {len(narrow_unchecked)} caller path(s) could not be checked statically "
@@ -1962,7 +1981,13 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
                 site_key = f"{orig.status}@{orig.site:#010x}"
                 invalid_sites[site_key] = invalid_sites.get(site_key, 0) + 1
                 if orig.status == "timeout" and orig.hotspots:
-                    invalid_hotspots[site_key] = orig.hotspots
+                    agg = hotspot_acc.setdefault(site_key, {"eip": {}, "fn": {}})
+                    for key, rows in (("eip", orig.hot_eips), ("fn", orig.hot_funcs)):
+                        for a, n in rows:
+                            agg[key][a] = agg[key].get(a, 0) + n
+                    payload = _hotspot_payload(agg["eip"], agg["fn"])
+                    invalid_hotspot_data[site_key] = payload
+                    invalid_hotspots[site_key] = _format_hotspot_payload(payload)
             if invalid >= 8 and invalid >= passed:
                 break   # PASS needs every case valid: stop early, report the invalid-input reasons
             continue
@@ -2165,7 +2190,8 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
     return {"gate": "emu", "status": status, "cases": attempted, "requested_cases": n,
             "passed": passed, "invalid": invalid, "coverage": coverage, "ni_checked": ni_checked,
             "invalid_reasons": invalid_reasons, "invalid_sites": invalid_sites,
-            "invalid_hotspots": invalid_hotspots, "warnings": sorted(warnings), "fs_ok": m.fs_ok,
+            "invalid_hotspots": invalid_hotspots, "invalid_hotspot_data": invalid_hotspot_data,
+            "warnings": sorted(warnings), "fs_ok": m.fs_ok,
             "unvaried_inputs": [[hex(a), n] for a, n in unvaried],
             **({"import_models": import_models} if import_models else {}),
             **({"reason": "insufficient target-body coverage"} if not coverage_ok() else {}),

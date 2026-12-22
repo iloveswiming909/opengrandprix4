@@ -362,6 +362,12 @@ class OracleSoundnessTests(unittest.TestCase):
         self.assertIn("hotspot samples", hot)
         self.assertIn(f"0x{callee:08x}", hot)
         self.assertIn("fn ", hot)
+        data = r["invalid_hotspot_data"][site]
+        fn = data["functions"][0]
+        self.assertEqual(fn["addr"], f"{callee:#010x}")
+        self.assertGreaterEqual(fn["samples"], 2)       # aggregated over both invalid cases, not one case's last sample
+        self.assertEqual(data["samples"], sum(row["samples"] for row in data["eips"]))
+        self.assertGreaterEqual(data["samples"], fn["samples"])
 
     def test_rep_movsb_keeps_the_flags_of_the_preceding_add(self):
         # mov ecx,1; mov eax,0xf; add eax,1 (AF=1); rep movsb; ret - rep movs never writes flags,
