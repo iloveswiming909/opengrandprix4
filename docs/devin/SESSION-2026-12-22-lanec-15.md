@@ -81,7 +81,7 @@ unvaried inputs: none
 ```
 
 Differential try of the unchanged reconstruction under the strengthened spec
-(`build/scratch/005bc080/try-strengthen.json`):
+(`build/scratch/005bc080/try-postmerge.json`):
 
 ```text
 lint pass, build pass, shape pass tier A (globals_jaccard=1.0)
@@ -91,7 +91,7 @@ unvaried inputs: none
 coverage: 13/13 blocks, 14/14 branch directions
 ```
 
-Regression suite (`build/scratch/005bc080/unittests.txt`):
+Regression suite (`build/scratch/005bc080/unittests-postmerge.txt`):
 
 ```text
 PYTHONPATH="tests;." python -m unittest tests.test_input_layouts tests.test_struct_fill tests.test_emu_soundness -v
