@@ -514,6 +514,8 @@ class Takeover(unittest.TestCase):
                 'error.error="AI_APICallError: Free usage limit reached. subscribe to keep going"')
         self.assertTrue(D.waiting_on_limit(f"work\n{line}\n"))
         self.assertFalse(D.waiting_on_limit(f"{line}\nand it went on\n"))
+        self.assertTrue(D.waiting_on_limit('level=ERROR message="stream error" error.error="ProviderHeaderTimeoutError: '
+                                           'Provider response headers timed out after 300000ms"'))
         drv = self.driver(oc_models="m1,m2", prefer="opencode")
         drv.ensure_control(time.time())
         w = self.worker(drv, "opencode/m1", line, addr="0x00401000")
