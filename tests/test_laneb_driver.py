@@ -160,6 +160,50 @@ class Pure(unittest.TestCase):
         self.assertEqual(D.DEVIN_LAUNCH_BUDGET_24H, 51)
         self.assertEqual(D.DEVIN_LAUNCH_BUDGET_24H, int(74 * 0.70))
 
+    def test_latest_attempt_hotspots_reads_the_worker_attempt_row(self):
+        payload = {"samples": 8, "functions": [{"addr": "0x00401020", "samples": 8, "pct": 100.0}],
+                   "eips": [{"addr": "0x00401020", "samples": 8, "pct": 100.0}]}
+        with tempfile.TemporaryDirectory() as td:
+            db = Path(td) / "gp4re.sqlite"
+            con = sqlite3.connect(db)
+            con.execute("CREATE TABLE attempts(id INTEGER PRIMARY KEY, addr INTEGER, agent TEXT, ts REAL, summary TEXT)")
+            emu = {"invalid_hotspot_data": {"timeout@0x00401020": payload}}
+            con.execute("INSERT INTO attempts(addr, agent, ts, summary) VALUES(?,?,?,?)",
+                        (0x00402000, "dv050", 1, json.dumps({"gates": {"emu": {}}})))
+            con.execute("INSERT INTO attempts(addr, agent, ts, summary) VALUES(?,?,?,?)",
+                        (0x00402000, "dv051", 2, json.dumps({"gates": {"emu": emu}})))
+            con.execute("INSERT INTO attempts(addr, agent, ts, summary) VALUES(?,?,?,?)",
+                        (0x00402000, "dv050", 3, json.dumps({"gates": {"emu": emu}})))
+            con.commit()
+            con.close()
+            self.assertEqual(D.latest_attempt_hotspots(db, "0x00402000", "dv050"),
+                             {"timeout@0x00401020": payload})
+            self.assertEqual(D.latest_attempt_hotspots(db, "bad", "dv050"), {})
+
+    def test_hotspot_suffix_prefers_the_busiest_function_row(self):
+        data = {
+            "timeout@0x00401020": {"samples": 4, "functions": [{"addr": "0x00401020", "samples": 4, "pct": 100.0}],
+                                   "eips": []},
+            "timeout@0x00402030": {"samples": 12, "functions": [{"addr": "0x00402030", "samples": 9, "pct": 75.0}],
+                                   "eips": []},
+        }
+        self.assertEqual(D.hotspot_suffix(data), " [hotspot timeout@0x00402030: fn 0x00402030~75%]")
+        self.assertEqual(D.hotspot_suffix({}), "")
+
+    def test_report_renders_deferral_hotspots_next_to_machine_rows(self):
+        payload = {"samples": 8, "functions": [{"addr": "0x00401020", "samples": 8, "pct": 100.0}],
+                   "eips": []}
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            out = root / "build" / "laneb"
+            out.mkdir(parents=True)
+            rec = {"id": "dv050", "backend": "devin", "kind": "max", "band": "small", "model": D.MAX_MODEL,
+                   "wall_s": 60, "summary": {"accepted": [], "deferred": [
+                       {"addr": "0x00402000", "why": "emu inconclusive", "timeout_hotspots": {"timeout@0x00401020": payload}}]}}
+            (out / "driver.jsonl").write_text(json.dumps(rec) + "\n", encoding="utf-8")
+            rep = D.report(root)
+        self.assertIn("0x00402000: emu inconclusive [hotspot timeout@0x00401020: fn 0x00401020~100%]", rep)
+
 
 class Run(unittest.TestCase):
     def setUp(self):
@@ -173,7 +217,7 @@ class Run(unittest.TestCase):
         con = sqlite3.connect(self.root / "state" / "gp4re.sqlite")
         con.executescript("CREATE TABLE events(id INTEGER PRIMARY KEY, ts REAL, addr INTEGER, agent TEXT, event TEXT,"
                           " detail TEXT); CREATE TABLE ledger(addr INTEGER PRIMARY KEY, state TEXT, owner TEXT);"
-                          " CREATE TABLE attempts(id INTEGER PRIMARY KEY, addr INTEGER, ts REAL, summary TEXT);"
+                          " CREATE TABLE attempts(id INTEGER PRIMARY KEY, addr INTEGER, agent TEXT, ts REAL, summary TEXT);"
                           " INSERT INTO events(agent) VALUES('dv049'), ('lead'), ('j12');")
         con.commit()
         con.close()
@@ -195,6 +239,28 @@ class Run(unittest.TestCase):
                                             model="swe", max_model=D.MAX_MODEL,
                                             worker_timeout=60, token_budget_3h=0, sessions_db=None,
                                             skip_fence_check=True, once=True))
+
+    def test_finish_enriches_deferrals_with_attempt_hotspots(self):
+        drv = self.driver()
+        payload = {"samples": 8, "functions": [{"addr": "0x00401020", "samples": 8, "pct": 100.0}],
+                   "eips": [{"addr": "0x00401020", "samples": 8, "pct": 100.0}]}
+        emu = {"invalid_hotspot_data": {"timeout@0x00401020": payload}}
+        con = sqlite3.connect(self.root / "state" / "gp4re.sqlite")
+        con.execute("INSERT INTO attempts(addr, agent, ts, summary) VALUES(?,?,?,?)",
+                    (0x00402000, "dv050", 1, json.dumps({"gates": {"emu": emu}})))
+        con.commit()
+        con.close()
+        log = drv.out / "logs" / "dv050.log"
+        log.write_text(json.dumps({"agent": "dv050", "accepted": [],
+                                   "deferred": [{"addr": "0x00402000", "why": "emu inconclusive"}]}),
+                       encoding="utf-8")
+        w = D.Worker("dv050", D.Job("band", "--max-size 256", 1, 1, 4, "swe", "small-ready"),
+                     None, log, time.time() - 5, 8.0, log.open("r", encoding="utf-8"))
+        rec = drv.finish(w, 0, False)
+        row = rec["summary"]["deferred"][0]
+        self.assertEqual(row["timeout_hotspots"], {"timeout@0x00401020": payload})
+        written = json.loads((drv.out / "driver.jsonl").read_text().splitlines()[-1])
+        self.assertEqual(written["summary"]["deferred"][0]["timeout_hotspots"], row["timeout_hotspots"])
 
     def test_finish_rate_limit_pauses_and_releases_claims(self):
         drv = self.driver()

@@ -803,7 +803,8 @@ def _brief(res: dict) -> dict:
         if k == "emu":
             out[k] = {x: g.get(x) for x in ("status", "passed", "invalid", "cases", "mismatch", "reason", "coverage",
                                              "non_interference", "tier", "replay_cases", "replay_passed",
-                                             "union_coverage", "note", "obligations", "waivers") if g.get(x) is not None}
+                                             "union_coverage", "note", "obligations", "waivers", "invalid_sites",
+                                             "invalid_hotspots", "invalid_hotspot_data") if g.get(x) is not None}
         elif k == "shape":
             out[k] = {"tier": g.get("tier"), "missing_callees": g.get("missing_callees"),
                       "extra_callees": g.get("extra_callees"), "globals_jaccard": g.get("globals_jaccard")}

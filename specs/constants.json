@@ -177,6 +177,11 @@
    "evidence": "CRT floating-point error-control dword read by the excluded CRT x87 routines (lane C note lanec-2 item 3: seven reads in the R6 CRT region, no write operand). Lead check 2026-12-20: a Capstone displacement scan of every function start in the ledger finds 13 references to 0x00b4772c..0x00b4772f and zero write operands. Exact width: the neighbouring CRT data is not covered (ruling p8b)."
   },
   {
+   "lo": "0x009edc60",
+   "hi": "0x009edc64",
+   "evidence": "CRT floor control-word source dword (image value 0x173f), read by floor 0x005db88c at 0x005db899 and passed to the x87 control-word setter 0x005e1886; a byte-reference scan of 0x009edc60..0x009edc63 followed by function-aware Capstone decoding found exactly that one read and zero write operands (lane C, 2026-12-22)."
+  },
+  {
    "lo": "0x009e8668",
    "hi": "0x009e874c",
    "evidence": "57-dword default matrix/math implementation table copied (never written) by the CPU-dispatch initialiser 0x578fad with 'rep movsd' from 0x9e8668 to the active table 0x9e8580; the entries are image code pointers to the x87 implementations (entry +0x28 is 0x55e712). A byte-reference scan of 0x9e8668..0x9e874b followed by function-aware Capstone decoding found zero write operands (lane C, 2026-12-20)."
