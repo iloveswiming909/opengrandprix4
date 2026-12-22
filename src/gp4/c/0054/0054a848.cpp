@@ -4,8 +4,9 @@
 // Wait loop: while the mode byte 0x007aafd3 is 0xff and the byte 0x007aafd9 is not 0xff, runs 0x0054ac83 and then
 // 0x0054a2c3. Exits with the flags of a final `cmp byte [0x7aafd3], 0xff`; registers come back as the callees
 // leave them.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054a848
-void __cdecl FUN_0054a848(gp4::Regs* r) {
+void __cdecl NetLink_WaitUntilHoldingTurnToken_CF(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -28,4 +29,4 @@ void __cdecl FUN_0054a848(gp4::Regs* r) {
     c.eflags = gp4::flags::merge(c.eflags, gp4::flags::sub8(GP4_GLOBAL(uint8_t, 0x007aafd3), 0xffu));
     *r = c;
 }
-GP4_IMPL(0x0054a848, FUN_0054a848, "regs(eax:u32, edx:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0054b978+mode_007aafd3; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0054a848, NetLink_WaitUntilHoldingTurnToken_CF, "regs(eax:u32, edx:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0054b978+mode_007aafd3; emu=skip:win32 PeekMessageA")

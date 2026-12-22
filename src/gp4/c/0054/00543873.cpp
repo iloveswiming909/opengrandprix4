@@ -5,8 +5,9 @@
 // bit 7 set. Found: eax = the record's index and CF = 0 (the other flags are those of `sub count, ecx`). Not found
 // (flags of the last `add esi, 0x20`) or an empty table (flags untouched): eax = 0 and CF = 1. ecx and esi are
 // saved and restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00543873
-void __cdecl FUN_00543873(gp4::Regs* r) {
+void __cdecl Datalogging_FindSelectedLap_RetEAX_CF(gp4::Regs* r) {
     const uint32_t count = GP4_GLOBAL(uint32_t, 0x00830bac);
     if (count == 0u) {
         r->eax = 0u;
@@ -33,4 +34,4 @@ void __cdecl FUN_00543873(gp4::Regs* r) {
     r->eax = 0u;
     r->eflags = gp4::flags::merge(r->eflags, arith | gp4::CF);
 }
-GP4_IMPL(0x00543873, FUN_00543873, "regs(eax:u32, cf:u32[0..1], pf:u32[0..1], af:u32[0..1], zf:u32[0..1], sf:u32[0..1], of:u32[0..1]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=recs_005438a0")
+GP4_IMPL(0x00543873, Datalogging_FindSelectedLap_RetEAX_CF, "regs(eax:u32, cf:u32[0..1], pf:u32[0..1], af:u32[0..1], zf:u32[0..1], sf:u32[0..1], of:u32[0..1]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=recs_005438a0")

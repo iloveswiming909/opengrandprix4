@@ -14,8 +14,9 @@ static __declspec(noinline) void SetTextRecord(uint32_t rec, uint32_t size, uint
 // handled by 0x00536096 and, when that leaves CF clear too, the message record 0x00831a29 is shown with
 // 0x0053c8c8 and CF is cleared (clc). edx:eax is the product of the `mul`; one register block is
 // threaded through the callees and the exit flags are the last callee's.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005449b3
-void __cdecl FUN_005449b3(gp4::Regs* r) {
+void __cdecl PrintFile_SaveTextBuffer_ECXlines_CF(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -51,4 +52,4 @@ void __cdecl FUN_005449b3(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x005449b3, FUN_005449b3, "regs(ebx:u32, ecx:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pool_005389b9+cell_00845192+rec_0052e42f+lower_00833e18+name_0082471a+surfcopy_00549d55; gfields={0x00a562e9:u8{=1,0xff}, 0x00835846*0x640/4:ptr[64]:layout=msgtxt_00536920}; emu=skip:win32 SetCurrentDirectoryA+PeekMessageA")
+GP4_IMPL(0x005449b3, PrintFile_SaveTextBuffer_ECXlines_CF, "regs(ebx:u32, ecx:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pool_005389b9+cell_00845192+rec_0052e42f+lower_00833e18+name_0082471a+surfcopy_00549d55; gfields={0x00a562e9:u8{=1,0xff}, 0x00835846*0x640/4:ptr[64]:layout=msgtxt_00536920}; emu=skip:win32 SetCurrentDirectoryA+PeekMessageA")

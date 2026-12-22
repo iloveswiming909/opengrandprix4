@@ -7,8 +7,9 @@
 // are compared; if all 26 counts match, bit 15 of entry b's word is set. Leaves ebx = list end,
 // ecx = 0 and eax / edx / esi / edi as the last pair left them; the flags are those of the final
 // `inc ebx` (CF kept from the previous flag writer).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054868c
-void __cdecl FUN_0054868c(gp4::Regs* r) {
+void __cdecl Champ_MarkFullyTiedDrivers(gp4::Regs* r) {
     const uint8_t* const pairs = GP4_ARRAY(uint8_t, 0x007a943c);
     uint16_t* const words = GP4_ARRAY(uint16_t, 0x007a93fa);
 
@@ -80,4 +81,4 @@ void __cdecl FUN_0054868c(gp4::Regs* r) {
     r->edi = edi;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0054868c, FUN_0054868c, "regs() -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=words_0054888e+cnt_00548836+idx_0054868c")
+GP4_IMPL(0x0054868c, Champ_MarkFullyTiedDrivers, "regs() -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=words_0054888e+cnt_00548836+idx_0054868c")

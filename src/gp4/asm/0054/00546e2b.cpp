@@ -9,8 +9,9 @@
 // (signed). Otherwise the fixed-point number writer 0x0054db64 formats the value (bh = 0x80: signed, edx = 3
 // decimal places) at edi and the script text 0x374 (0x375 when the word [0x007ad8ac] is set) is expanded after it
 // by 0x0054d798. Every register comes back as the last callee leaves it.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00546e2b
-void __cdecl FUN_00546e2b(gp4::Regs* r) {
+void __cdecl ResultsScreen_AvgSpeedOrDiffText_EAX_EDI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -79,4 +80,4 @@ void __cdecl FUN_00546e2b(gp4::Regs* r) {
     gp4::call_regs(0x0054d798, c);
     *r = c;
 }
-GP4_IMPL(0x00546e2b, FUN_00546e2b, "regs(eax:u32{0,0,1,1000,5000,360000000,0x15752a00,0x7fffffff,0xffffffff}, ecx:u32, edx:u32, esi:u32, edi:ptr[0x100]:bytes, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_all_00835846; gfields={0x00831a55:u32{=0,1,100,0x10000000,0xffffffff}, 0x00831a5d:u32{=0,1,3,100,1000}, 0x008222ec:u8{=0xff,0xff,0}, 0x00822280:u32{=0,1}, 0x00831a45:u32{=0,100,5000,0x7fffffff,0x80000000}, 0x007ad8ac:u16{=0,1}}")
+GP4_IMPL(0x00546e2b, ResultsScreen_AvgSpeedOrDiffText_EAX_EDI, "regs(eax:u32{0,0,1,1000,5000,360000000,0x15752a00,0x7fffffff,0xffffffff}, ecx:u32, edx:u32, esi:u32, edi:ptr[0x100]:bytes, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_all_00835846; gfields={0x00831a55:u32{=0,1,100,0x10000000,0xffffffff}, 0x00831a5d:u32{=0,1,3,100,1000}, 0x008222ec:u8{=0xff,0xff,0}, 0x00822280:u32{=0,1}, 0x00831a45:u32{=0,100,5000,0x7fffffff,0x80000000}, 0x007ad8ac:u16{=0,1}}")

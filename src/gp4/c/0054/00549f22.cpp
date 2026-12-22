@@ -24,8 +24,9 @@ static inline Unknown_00549f22_Run* run_at(uint32_t p) {
 // +0xc), a keeps the part before it and b the part after; nodes left with end < start are unlinked
 // onto the free list, then the bubble pass 0x0054a09f re-sorts from the cell. The walk ends at a null
 // node; every exit leaves the flags of `or reg, reg` on a zero register (ZF|PF).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00549f22
-void __cdecl FUN_00549f22(gp4::Regs* r) {
+void __cdecl CopyRects_SplitOverlaps(gp4::Regs* r) {
     uint32_t eax = r->eax;
     uint32_t edx = r->edx;
     uint32_t edi = r->edi;
@@ -112,4 +113,4 @@ void __cdecl FUN_00549f22(gp4::Regs* r) {
     r->edi = edi;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(0u));
 }
-GP4_IMPL(0x00549f22, FUN_00549f22, "regs(eax:u32, edx:u32, edi:u32) -> (eax, ebx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=split_00549f22")
+GP4_IMPL(0x00549f22, CopyRects_SplitOverlaps, "regs(eax:u32, edx:u32, edi:u32) -> (eax, ebx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=split_00549f22")

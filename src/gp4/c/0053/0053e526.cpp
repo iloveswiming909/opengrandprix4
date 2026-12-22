@@ -7,8 +7,9 @@
 // eax decides the flag byte at +0x1f: a set bit sets bit 5 (and marks bit 6 when it was clear), a clear bit clears bit 5
 // (and marks bit 6 when it was set). All registers are restored; the flags are those of the exit test (`or esi, esi` or
 // `cmp esi, 0x838c94`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053e526
-void __cdecl FUN_0053e526(gp4::Regs* r) {
+void __cdecl Menu_SetItemsLockedByMask96_ESI_EAX_EDX_EBX(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -57,4 +58,4 @@ void __cdecl FUN_0053e526(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0053e526, FUN_0053e526, "regs(eax:u32, ebx:u32, edx:u32, esi:ptr[0x28]:layout=snode1_0053e56a) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0053e526, Menu_SetItemsLockedByMask96_ESI_EAX_EDX_EBX, "regs(eax:u32, ebx:u32, edx:u32, esi:ptr[0x28]:layout=snode1_0053e56a) -> (cf, pf, af, zf, sf, of)")

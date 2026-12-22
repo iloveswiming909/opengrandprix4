@@ -4,8 +4,9 @@
 // Writes a parenthesised text into the buffer at edi: '(' , the text produced by 0x005489a6 (which
 // advances edi), ')' and a terminating NUL (edi ends after the ')', on the NUL). The flags are those of
 // the final `inc edi` (CF kept from the callee).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00548995
-void __cdecl FUN_00548995(gp4::Regs* r) {
+void __cdecl Text_AppendTeamEngineInBrackets_EAX_EDI(gp4::Regs* r) {
     uint8_t* out = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     *out = 0x28u;
     gp4::Regs c = *r;
@@ -20,4 +21,4 @@ void __cdecl FUN_00548995(gp4::Regs* r) {
     r->edi = c.edi + 1u;
     r->eflags = gp4::flags::merge(c.eflags, gp4::flags::inc32(c.edi, c.eflags));
 }
-GP4_IMPL(0x00548995, FUN_00548995, "regs(eax:u32[0..0x3f], ebx:u32, ecx:u32, edx:u32, edi:ptr[0x100]:bytes, ebp:u32, esi:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+drv22_0052d402")
+GP4_IMPL(0x00548995, Text_AppendTeamEngineInBrackets_EAX_EDI, "regs(eax:u32[0..0x3f], ebx:u32, ecx:u32, edx:u32, edi:ptr[0x100]:bytes, ebp:u32, esi:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+drv22_0052d402")

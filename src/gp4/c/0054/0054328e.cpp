@@ -11,8 +11,9 @@ struct Unknown_008310c0 {
 // divisor) when [0x83137b] is above the high half of the product, else q = [0x83137b]. Stores q in
 // Unknown08, then Unknown00 = clamp(Unknown00 + ((old08 - q) >> 1), 0 .. Unknown04 - Unknown08).
 // Every GPR is restored; the flags are those of the final `cmp eax, ebx`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054328e
-void __cdecl FUN_0054328e(gp4::Regs* r) {
+void __cdecl DatalogGraph_ApplyZoomFactorX(gp4::Regs* r) {
     Unknown_008310c0* s = reinterpret_cast<Unknown_008310c0*>(0x008310c0u);
     const uint32_t previous = static_cast<uint32_t>(s->Unknown08);
     const int64_t product = static_cast<int64_t>(s->Unknown04) * 0x4000;
@@ -40,4 +41,4 @@ void __cdecl FUN_0054328e(gp4::Regs* r) {
     s->Unknown00 = value;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0054328e, FUN_0054328e, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=scroll_00543340")
+GP4_IMPL(0x0054328e, DatalogGraph_ApplyZoomFactorX, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=scroll_00543340")

@@ -16,8 +16,9 @@ static inline uint32_t SlotAddress(uint32_t item) {
     return GP4_FIELD(uint32_t, item, 0x26) * 0x34u + 0x00ae6b68u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00540c0d
-void __cdecl FUN_00540c0d(gp4::Regs* r) {
+void __cdecl JoinMenu_SessionRowHandler_ESI_EDX(gp4::Regs* r) {
     const uint32_t command = r->edx;
     const uint32_t item = r->esi;
     uint32_t flags;
@@ -90,4 +91,4 @@ void __cdecl FUN_00540c0d(gp4::Regs* r) {
     r->edx = 0u;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00540c0d, FUN_00540c0d, "regs(edx:u32{=0,1,1,1,1,2,2,2,3,4,5,6,7,0xffffffff}, esi:u32{=0x848cf0,0x848d1a,0x848d44,0x848d6e,0x848d98,0x848dc2}, edi:u32) -> (eax, ebx, edx, edi, cf, pf, af, zf, sf, of); globals=layout=cells_00540be6+dev_00540c0d")
+GP4_IMPL(0x00540c0d, JoinMenu_SessionRowHandler_ESI_EDX, "regs(edx:u32{=0,1,1,1,1,2,2,2,3,4,5,6,7,0xffffffff}, esi:u32{=0x848cf0,0x848d1a,0x848d44,0x848d6e,0x848d98,0x848dc2}, edi:u32) -> (eax, ebx, edx, edi, cf, pf, af, zf, sf, of); globals=layout=cells_00540be6+dev_00540c0d")

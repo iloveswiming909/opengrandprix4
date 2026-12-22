@@ -7,8 +7,9 @@
 // when the matching key byte of 0x007c2a1c is not 0xff, gets bit 7 (the key equals the slot index) or bits 6 and 7
 // (another slot's key). 0x0052d20d then rebuilds the menu. popal restores every register; the flags are those of
 // the first compare (mode != 1), of `or eax, eax` (no slot), or the ones 0x0052d20d leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00540648
-void __cdecl FUN_00540648(gp4::Regs* r) {
+void __cdecl Net_RebuildCarHumanFlagsFromOwners(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -41,4 +42,4 @@ void __cdecl FUN_00540648(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00540648, FUN_00540648, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=slots_00541d5a+kind_00541cdb+slotsel_00540884+host_00b1bb40+keys_0052848b+frames_008174f8+mode_007aafd3+cell_0053ae38+menu_0052d57f; gfields={0x007ab020:u8{0,1,1,1}, 0x0082fffd:u8{=0}, 0x0082fd5e:u8{=0}, 0x007ab1a0:u8{0xff,0,1}, 0x00823690:u32[0..21], 0x007c2a48*44/1:u8, 0x007c2a74*44/1:u8{0,1,1,1,2}, 0x007c2a1c*22/1:u8{0xff,0xff,0,1,2,3}}")
+GP4_IMPL(0x00540648, Net_RebuildCarHumanFlagsFromOwners, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=slots_00541d5a+kind_00541cdb+slotsel_00540884+host_00b1bb40+keys_0052848b+frames_008174f8+mode_007aafd3+cell_0053ae38+menu_0052d57f; gfields={0x007ab020:u8{0,1,1,1}, 0x0082fffd:u8{=0}, 0x0082fd5e:u8{=0}, 0x007ab1a0:u8{0xff,0,1}, 0x00823690:u32[0..21], 0x007c2a48*44/1:u8, 0x007c2a74*44/1:u8{0,1,1,1,2}, 0x007c2a1c*22/1:u8{0xff,0xff,0,1,2,3}}")

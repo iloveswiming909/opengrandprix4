@@ -10,8 +10,9 @@
 // code; a drawing row then does `add eax, 0xb8f; mov esi, eax` so eax = esi = 0x0b8f + code enter
 // 0x00546173 and come back as that callee left them; a row that draws nothing leaves eax = code.
 // The final flags are those of `cmp [0x00822280], 0x16` (equal).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005499eb
-void __cdecl FUN_005499eb(gp4::Regs* r) {
+void __cdecl LapChartPrint_DriverNames(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -57,4 +58,4 @@ void __cdecl FUN_005499eb(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x005499eb, FUN_005499eb, "regs(eax:u32, esi:u32) -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keys_00831d67+cur_00549849+tabs_00831d1c+cursor_00545f09+surf_0054654a+script_00545efe+txt_005499eb")
+GP4_IMPL(0x005499eb, LapChartPrint_DriverNames, "regs(eax:u32, esi:u32) -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keys_00831d67+cur_00549849+tabs_00831d1c+cursor_00545f09+surf_0054654a+script_00545efe+txt_005499eb")

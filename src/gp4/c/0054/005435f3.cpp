@@ -6,8 +6,9 @@
 // 0x20-byte records from 0x00830bb4, or -1 for none). Inside a pushal/popal pair the stdcall routine 0x004fe160 is
 // called with (record address or -1, cell); the record address (or -1) is left in edi. The tail 0x543682 draws the
 // record's row (it is a pushal/popal wrapper) and leaves the flags.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005435f3
-void __cdecl FUN_005435f3(gp4::Regs* r) {
+void __cdecl DatalogMenu_DrawFgBgLapRow_ItemDraw(gp4::Regs* r) {
     gp4::Regs rect = *r;
     gp4::call_regs(0x00543794, rect);
 
@@ -34,4 +35,4 @@ void __cdecl FUN_005435f3(gp4::Regs* r) {
     r->edi = draw.edi;
     r->eflags = gp4::flags::merge(r->eflags, draw.eflags);
 }
-GP4_IMPL(0x005435f3, FUN_005435f3, "regs(ebx:u32, ecx:u32, edx:u32, esi:u32{=0x8460da,0x846100}) -> (eax, ebx, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+chan_008312cc+recs_005438a0+chanrec_00830bb4+script_0054d798+script_0052ad37+script_00543682+textout_0054d211+selrow_005435f3")
+GP4_IMPL(0x005435f3, DatalogMenu_DrawFgBgLapRow_ItemDraw, "regs(ebx:u32, ecx:u32, edx:u32, esi:u32{=0x8460da,0x846100}) -> (eax, ebx, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+chan_008312cc+recs_005438a0+chanrec_00830bb4+script_0054d798+script_0052ad37+script_00543682+textout_0054d211+selrow_005435f3")

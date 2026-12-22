@@ -10,8 +10,9 @@
 // when the word [0x007ad8ac] is nonzero) is expanded after it (0x0054d798), the font object [0x00b1bf20] is
 // selected (0x00546636), the buffer is drawn (0x005461e9) and the object [0x00b1bf24] is selected again.
 // Every register is whatever the last callee leaves; the flags are those of the last call or compare.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00544ef9
-void __cdecl FUN_00544ef9(gp4::Regs* r) {
+void __cdecl ResultPrint_AvgSpeedOrDiffCell_EAX(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -89,4 +90,4 @@ void __cdecl FUN_00544ef9(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00544ef9, FUN_00544ef9, "regs(eax:u32, ecx:u32, esi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cursor_00545f09+surf_0054654a+script_all_00835846; gfields={0x00831560:u32[0x80..0x100], 0x00831a55:u32{=0,1,12,13,100,0x10000,0x7fffffff,0xffffffff}, 0x00831a5d:u32{=0,1,2,3,100,0xffff,0xffffffff}, 0x008222ec:u8{=0xff,0xff,0,1}, 0x00822280:u32{=0,1,2}, 0x007ad8ac:u16{=0,1,0x100}}")
+GP4_IMPL(0x00544ef9, ResultPrint_AvgSpeedOrDiffCell_EAX, "regs(eax:u32, ecx:u32, esi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cursor_00545f09+surf_0054654a+script_all_00835846; gfields={0x00831560:u32[0x80..0x100], 0x00831a55:u32{=0,1,12,13,100,0x10000,0x7fffffff,0xffffffff}, 0x00831a5d:u32{=0,1,2,3,100,0xffff,0xffffffff}, 0x008222ec:u8{=0xff,0xff,0,1}, 0x00822280:u32{=0,1,2}, 0x007ad8ac:u16{=0,1,0x100}}")

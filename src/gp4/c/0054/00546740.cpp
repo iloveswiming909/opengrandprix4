@@ -5,8 +5,9 @@
 // then expands the text script with id eax + 0x45 at the new cursor through the interpreter 0x0054d798. eax and
 // esi are saved and restored around the pair; bh stays 0 and the other registers and the flags are those the
 // interpreter leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00546740
-void __cdecl FUN_00546740(gp4::Regs* r) {
+void __cdecl Text_WriteOrdinal_EAX_ToEDI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -21,4 +22,4 @@ void __cdecl FUN_00546740(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00546740, FUN_00546740, "regs(eax:u32{=0xffffffbb,0xffffffbc,0xffffffbd,0xffffffbe,0xffffffbf,0xffffffc0,0xffffffc1,0xffffffc2,0xb61,0xb68,0xb6c,0xb76}, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:ptr[0x100]:bytes, ebp:u32) -> (ebx, ecx, edx, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798")
+GP4_IMPL(0x00546740, Text_WriteOrdinal_EAX_ToEDI, "regs(eax:u32{=0xffffffbb,0xffffffbc,0xffffffbd,0xffffffbe,0xffffffbf,0xffffffc0,0xffffffc1,0xffffffc2,0xb61,0xb68,0xb6c,0xb76}, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:ptr[0x100]:bytes, ebp:u32) -> (ebx, ecx, edx, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798")

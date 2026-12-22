@@ -6,8 +6,9 @@
 // [0x00b1bb40] is looked up (0x00541d06) and a found slot whose kind byte (+0x14) is 1 gives 7.
 // Finally 0x60 is added unless this machine's id equals the host id (the flags of
 // 0x00541a0a). The flags are those of the last `or` that ran, else of the compare in 0x00541a0a.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054156b
-void __cdecl FUN_0054156b(gp4::Regs* r) {
+void __cdecl WeatherMenu_GetNetLockMask_RetEBX(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -50,4 +51,4 @@ void __cdecl FUN_0054156b(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0054156b, FUN_0054156b, "regs() -> (ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a+kind_00541cdb+host_00b1bb40+flag_007ab020")
+GP4_IMPL(0x0054156b, WeatherMenu_GetNetLockMask_RetEBX, "regs() -> (ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a+kind_00541cdb+host_00b1bb40+flag_007ab020")

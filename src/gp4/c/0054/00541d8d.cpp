@@ -4,8 +4,9 @@
 // Looks the id in eax up in the slot table with 0x00541d06 (eax = slot address, or 0 when there is none);
 // a hit becomes the slot's index through 0x00541d44, a miss gives -1. The flags are those of the
 // `or eax, eax` on a miss, otherwise the callee's.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00541d8d
-void __cdecl FUN_00541d8d(gp4::Regs* r) {
+void __cdecl Net_FindPlayerSlotIndexById_EAX(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -18,4 +19,4 @@ void __cdecl FUN_00541d8d(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x00541d8d, FUN_00541d8d, "regs(eax:u32{0,1,0x1f1f,0xffffffff,5}, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a")
+GP4_IMPL(0x00541d8d, Net_FindPlayerSlotIndexById_EAX, "regs(eax:u32{0,1,0x1f1f,0xffffffff,5}, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a")

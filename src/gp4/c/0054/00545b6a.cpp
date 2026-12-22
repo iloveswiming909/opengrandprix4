@@ -7,8 +7,9 @@
 // the text script 0xc3 (when the word [0x007c2e96] is 1) or 0xc4 and the script 0xc2; the finished
 // text goes to the drawer 0x005461b9. eax is saved around the cursor call (push eax / pop eax);
 // every other register and the flags are what the callees leave.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00545b6a
-void __cdecl FUN_00545b6a(gp4::Regs* r) {
+void __cdecl Print_LapsInBrackets_EAX(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -51,4 +52,4 @@ void __cdecl FUN_00545b6a(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x00545b6a, FUN_00545b6a, "regs(eax:u32{0,1,5,9,10,99,100,12345,0xffff,0xfffffffb,0xffffffff,0x7fffffff,0x80000000}, ebx:u32, ecx:u32, edx:u32, esi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_all_00835846+surf_0054654a+cursor_00545f09; gfields={0x007c2e96:u16{0,1,1,2}, 0x00b1bf80:u32[0..2], 0x007ab53c:u8[1..255]}")
+GP4_IMPL(0x00545b6a, Print_LapsInBrackets_EAX, "regs(eax:u32{0,1,5,9,10,99,100,12345,0xffff,0xfffffffb,0xffffffff,0x7fffffff,0x80000000}, ebx:u32, ecx:u32, edx:u32, esi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_all_00835846+surf_0054654a+cursor_00545f09; gfields={0x007c2e96:u16{0,1,1,2}, 0x00b1bf80:u32[0..2], 0x007ab53c:u8[1..255]}")

@@ -8,8 +8,9 @@
 // record at 0x00830670: result 0 re-stamps the slot with the current counter, any other result runs the menu
 // state change 0x00540035. A plain `ret` ends it, so eax, edx, edi, esi and the flags are whatever the last
 // callee or compare left.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053fcdf
-void __cdecl FUN_0053fcdf(gp4::Regs* r) {
+void __cdecl Net_Client_HandleUnresponsiveHost(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -69,4 +70,4 @@ void __cdecl FUN_0053fcdf(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x0053fcdf, FUN_0053fcdf, "regs(ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+stamps_0053fd63; gfields={0x00ae6b64:u32{=1,2,3,0,5}, 0x00a562e9:u8{=0,1}, 0x00835846*0x400/4:ptr[64]:layout=msgtxt_00536920, 0x00b2cefc:u32{=0,1}, 0x00b2cf04:u32{=0,0x1234}, 0x0082fffd:u8{=0}, 0x00830674:u32{=0xffffffff,0,1}, 0x0083067c:u32[0..0x3ff], 0x00830680:u32[0..0x3ff]}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0053fcdf, Net_Client_HandleUnresponsiveHost, "regs(ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+stamps_0053fd63; gfields={0x00ae6b64:u32{=1,2,3,0,5}, 0x00a562e9:u8{=0,1}, 0x00835846*0x400/4:ptr[64]:layout=msgtxt_00536920, 0x00b2cefc:u32{=0,1}, 0x00b2cf04:u32{=0,0x1234}, 0x0082fffd:u8{=0}, 0x00830674:u32{=0xffffffff,0,1}, 0x0083067c:u32[0..0x3ff], 0x00830680:u32[0..0x3ff]}; emu=skip:win32 PeekMessageA")

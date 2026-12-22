@@ -25,7 +25,7 @@ waves (`prompts/lead.md`). Lane B has two pools, Devin and OpenCode, and the lap
 
 The 21 Dec nightly ran: the first full regress with real timeouts (#135). 6,864 functions in 594 min
 (`--changed` matched every function), then the Ghidra export and the probe. Pass 6,444, pass-pending-runtime 98,
-fail 322. The 22 Dec nightly (full again) was still running at 11:45 (5,850 of 6,933).
+fail 322. The 22 Dec nightly was full again (below).
 
 Fails on 21 Dec, by kind:
 
@@ -41,8 +41,12 @@ Fails on 21 Dec, by kind:
 | shape tier C | 19 | the same 19 as on 20 Dec (globals J 0.5 or one missing callee at a split start) |
 | skipped | 1 | timeBeginPeriod |
 
-22 Dec so far adds one new mismatch: 0x00507a20 (accepted-runtime until now; edx original 0 vs reconstruction
-0xc0de0300; item 12's printer models now let its emu run). **Requeued, priority 1.**
+22 Dec (full, 6,933 in 603 min; finished 13:04): pass 6,512, pass-pending-runtime 97, fail 324 (mismatch 84,
+skip/original faults 153, inconclusive 62, shape 19, wall-clock timeout 6). Against 21 Dec it adds one new
+mismatch, 0x00507a20 (accepted-runtime until now; edx original 0 vs reconstruction 0xc0de0300; item 12's printer
+models now let its emu run): **requeued, priority 1**. One new timeout, 0x005b4480 (passed on 21 Dec): the lead's
+re-verify and equiv batches ran beside the nightly's last hours, so read it as load until it repeats.
+0x00543407 moved from reconstruction timeout to "original faults".
 
 Nothing else requeued: timeouts, inconclusive and skip rows are not gate mismatches (regress rule).
 

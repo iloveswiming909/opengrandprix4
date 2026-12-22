@@ -13,6 +13,7 @@ static inline Unknown_MenuItem* menuItem(uint32_t address) {
     return reinterpret_cast<Unknown_MenuItem*>(static_cast<uintptr_t>(address));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053eb82
 // Mouse-over selection of a menu item. Runs once per pending event: needs [0x007ab180] != 0,
 // [0x0082fd88] == 0 and the pending byte [0x007a9468] != 0, which it clears. Hit-tests the menu
@@ -22,7 +23,7 @@ static inline Unknown_MenuItem* menuItem(uint32_t address) {
 // by following the chain ecx = old selection links) and the new one get flag 0x40 in +0x1f and
 // [0x0082fd45] = the new id. Registers are left as each exit found them; the flags are those of
 // the last compare, test or `or` executed.
-void __cdecl FUN_0053eb82(gp4::Regs* r) {
+void __cdecl MenuMouse_FocusFollowsMouse_Unreferenced(gp4::Regs* r) {
     const uint32_t enabled = GP4_GLOBAL(uint8_t, 0x007ab180);
     if (enabled == 0u) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(enabled, 0u));
@@ -84,4 +85,4 @@ void __cdecl FUN_0053eb82(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x0082fd45) = static_cast<uint8_t>(hit.edx);
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(last));
 }
-GP4_IMPL(0x0053eb82, FUN_0053eb82, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0084300a+sel_0053d879+state_0053d9a6")
+GP4_IMPL(0x0053eb82, MenuMouse_FocusFollowsMouse_Unreferenced, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0084300a+sel_0053d879+state_0053d9a6")

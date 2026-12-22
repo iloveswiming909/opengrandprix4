@@ -14,8 +14,9 @@
 // index clamped to 1), drawn with 0x54d211. Every row advances [0x822280] and the cursor (0x54cc0a, eax = 0x10).
 // 0x54cd61 ends it. The flags are those of the final `dec ecx` (or of the `cmp byte [0x81e4fe], 0xff`).
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00546f3a
-void __cdecl FUN_00546f3a(gp4::Regs* r) {
+void __cdecl ResultsScreen_DrawBestLapsList(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -135,4 +136,4 @@ void __cdecl FUN_00546f3a(gp4::Regs* r) {
     gp4::call_regs(0x0054cd61, c);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00546f3a, FUN_00546f3a, "regs(esi:ptr[0x18]:{4:u16, 6:u16, 8:u16, 0xa:u16, 0xe:ptr[0x10]:{0:u32[0..0x2f], 8:u32}}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+script_all_00835846+textout_0054d211; gfields={0x0081e4fe:u8{=0xff,0,0,1}, 0x00675958*24/1:u8{=0,1,2,5,0x16,0x3f,0x40,0x41,0x96,0xd6}, 0x00675970*63/4:u32{=0,1000,5000,360000000,0x1fffffff,0x20000000,0xffffffff}, 0x007c2a48*64/1:u8{=0,0x40,0x80,0xc0,1,0x45,0x96}, 0x008222ed:u8{=0,1,2,5}, 0x007ad630:u8{=0,1}, 0x00831a59:u32{=0,1,100,0x10000000,0xffffffff}, 0x00831a5d:u32{=0,1,3,100,1000}, 0x008222ec:u8{=0xff,0xff,0}, 0x00831a49:u32{=0,100,5000,0x7fffffff,0x80000000}, 0x007ad8ac:u16{=0,1}, 0x00822248:i32, 0x00831a41:u32{=0,1,100,0x10000000,0xffffffff}, 0x0082974a:u8{=0,1,0xff}, 0x00aa2d48:u32}")
+GP4_IMPL(0x00546f3a, ResultsScreen_DrawBestLapsList, "regs(esi:ptr[0x18]:{4:u16, 6:u16, 8:u16, 0xa:u16, 0xe:ptr[0x10]:{0:u32[0..0x2f], 8:u32}}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+script_all_00835846+textout_0054d211; gfields={0x0081e4fe:u8{=0xff,0,0,1}, 0x00675958*24/1:u8{=0,1,2,5,0x16,0x3f,0x40,0x41,0x96,0xd6}, 0x00675970*63/4:u32{=0,1000,5000,360000000,0x1fffffff,0x20000000,0xffffffff}, 0x007c2a48*64/1:u8{=0,0x40,0x80,0xc0,1,0x45,0x96}, 0x008222ed:u8{=0,1,2,5}, 0x007ad630:u8{=0,1}, 0x00831a59:u32{=0,1,100,0x10000000,0xffffffff}, 0x00831a5d:u32{=0,1,3,100,1000}, 0x008222ec:u8{=0xff,0xff,0}, 0x00831a49:u32{=0,100,5000,0x7fffffff,0x80000000}, 0x007ad8ac:u16{=0,1}, 0x00822248:i32, 0x00831a41:u32{=0,1,100,0x10000000,0xffffffff}, 0x0082974a:u8{=0,1,0xff}, 0x00aa2d48:u32}")

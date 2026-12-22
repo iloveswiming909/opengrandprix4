@@ -3,9 +3,10 @@
 // Loads eax = 0x1ae8 and runs the running-total advance routine 0x00538a24 (which adds eax to the
 // dword 0x0082fcb0 and returns CF set when the addition carried). Registers and flags are whatever
 // that routine leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00544a34
-void __cdecl FUN_00544a34(gp4::Regs* r) {
+void __cdecl PrintFile_FreeTextBuffer(gp4::Regs* r) {
     r->eax = 0x1ae8u;
     gp4::call_regs(0x00538a24, *r);
 }
-GP4_IMPL(0x00544a34, FUN_00544a34, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=layout=pool_00538a24+total_00544a34")
+GP4_IMPL(0x00544a34, PrintFile_FreeTextBuffer, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=layout=pool_00538a24+total_00544a34")

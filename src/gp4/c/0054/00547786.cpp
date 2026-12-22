@@ -6,8 +6,9 @@
 // [0x007ab756] and [0x007a93b2] are 2 or less; with [0x007ad898] != 0, the byte [0x007c2e7f] is not 1.
 // Otherwise it is set to 0xff. pushal/popal restore every register; the flags are those of the last
 // compare executed.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00547786
-void __cdecl FUN_00547786(gp4::Regs* r) {
+void __cdecl Grid_ChooseQualiDoneLayout(gp4::Regs* r) {
     uint32_t flags = r->eflags;
     bool clear = false;
     const uint8_t mode = GP4_GLOBAL(uint8_t, 0x007ad8b2);
@@ -54,4 +55,4 @@ void __cdecl FUN_00547786(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x00831ad8) = clear ? 0u : 0xffu;
     r->eflags = flags;
 }
-GP4_IMPL(0x00547786, FUN_00547786, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=drv2_00547786")
+GP4_IMPL(0x00547786, Grid_ChooseQualiDoneLayout, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=drv2_00547786")

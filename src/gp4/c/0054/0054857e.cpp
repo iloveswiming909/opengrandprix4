@@ -8,8 +8,9 @@
 // state is the one the loops leave: eax = the last product (or the last points byte for a zero count), ebx/esi walk
 // past both 22-byte tables, ecx = 0, edx = the places still unused, edi = the last word address and ebp = the last
 // total. The flags are those of the final `cmp [0x822278], 0x16`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054857e
-void __cdecl FUN_0054857e(gp4::Regs* r) {
+void __cdecl Champ_CalcDriverPoints(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00822278) = 0u;
     do {
         r->edi = 0x00831a98u;
@@ -56,4 +57,4 @@ void __cdecl FUN_0054857e(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(GP4_GLOBAL(uint32_t, 0x00822278), 0x16u));
 }
-GP4_IMPL(0x0054857e, FUN_0054857e, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cnt_00548836")
+GP4_IMPL(0x0054857e, Champ_CalcDriverPoints, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cnt_00548836")

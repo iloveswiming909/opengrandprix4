@@ -6,8 +6,9 @@
 // matching key byte at 0x007c2a1c take al, the low byte of the slot index (the loop only changes ah). popal
 // restores every register, so only the flags escape: those of `cmp eax, -1` on a miss, or of the final
 // `or ecx, ecx` (ecx = 0) of the loop. The popal falls through into the bare `ret` function 0x00540268.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00540235
-void __cdecl FUN_00540235(gp4::Regs* r) {
+void __cdecl Entry_AssignHumanCarsToLocalNode(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -32,4 +33,4 @@ void __cdecl FUN_00540235(gp4::Regs* r) {
     r->eflags = gp4::flags::merge(r->eflags, arith);
     gp4::cdecl_<0x00540268, void>();
 }
-GP4_IMPL(0x00540235, FUN_00540235, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_005401a2+slots_00541d5a+kind_00541cdb+slotsel_00540884")
+GP4_IMPL(0x00540235, Entry_AssignHumanCarsToLocalNode, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_005401a2+slots_00541d5a+kind_00541cdb+slotsel_00540884")

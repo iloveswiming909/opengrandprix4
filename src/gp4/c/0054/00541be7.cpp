@@ -10,11 +10,12 @@ struct Slot_00b1b8d8 {
 };
 static_assert(sizeof(Slot_00b1b8d8) == 0x1c, "slot size");
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00541be7
 // Builds a bit mask over the 22 slots: bit k is set when slot k is in use (first dword nonzero)
 // and its byte at +0x16 is nonzero. ebx, ecx and edx are saved and restored (pushed twice);
 // eax = mask, flags are those of the loop's last `or ecx, ecx` with ecx = 0 (ZF = PF = 1).
-void __cdecl FUN_00541be7(gp4::Regs* r) {
+void __cdecl Net_GetActivePlayerSlotMask_RetEAX(gp4::Regs* r) {
     const Slot_00b1b8d8* slot = GP4_ARRAY(Slot_00b1b8d8, 0x00b1b8d8);
     uint32_t mask = 0u;
     uint32_t bit = 1u;
@@ -28,4 +29,4 @@ void __cdecl FUN_00541be7(gp4::Regs* r) {
     r->eax = mask;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(0u));
 }
-GP4_IMPL(0x00541be7, FUN_00541be7, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=layout=slots_00541d5a+slotflag_00541be7")
+GP4_IMPL(0x00541be7, Net_GetActivePlayerSlotMask_RetEAX, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=layout=slots_00541d5a+slotflag_00541be7")

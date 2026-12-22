@@ -13,8 +13,9 @@
 // (0x0054d211). There is no pushal at the entry: the colour is finally reset to 0x7fff (0x0054cc96) and
 // eax, ebx, ecx, edx, esi, ebp stay as the code left them (ecx = hi - lo when nothing is drawn; after
 // the rows ecx = 0, edx = lo & 0xf, esi one past the last list byte); the flags are those of 0x0054cc96.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00548abe
-void __cdecl FUN_00548abe(gp4::Regs* r) {
+void __cdecl QuicklapsList_DrawTimeColumn(gp4::Regs* r) {
     const uint32_t record = r->esi;
 
     gp4::Regs c = *r;
@@ -79,4 +80,4 @@ void __cdecl FUN_00548abe(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00548abe, FUN_00548abe, "regs(edx:u32, esi:ptr[0x20]:{4:u16,6:u16,8:u16,0xa:u16,0xe:ptr[8]:{0:i32{=0,1,5,0x10,0x23,0x37},4:i32{=-5,0,0x10,0x1f,0x40,0x100}}}) -> (eax, ebx, ecx, edx, esi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+textout_0054d211+script_0054d798+script_0052ad37; gfields={0x007c3184*22/4:u32{=0,1,5,1000,3600000,0x7fffffff,0xffffffff}, 0x00831a69*23/1:u8{=0,1,2,3,5,8,13,21,22,0x41,0x82}, 0x007c2e75:u8{=0,1}, 0x00822248:i32{=0,100,0x4000,0x8000,0x10000,0x10100}}")
+GP4_IMPL(0x00548abe, QuicklapsList_DrawTimeColumn, "regs(edx:u32, esi:ptr[0x20]:{4:u16,6:u16,8:u16,0xa:u16,0xe:ptr[8]:{0:i32{=0,1,5,0x10,0x23,0x37},4:i32{=-5,0,0x10,0x1f,0x40,0x100}}}) -> (eax, ebx, ecx, edx, esi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+textout_0054d211+script_0054d798+script_0052ad37; gfields={0x007c3184*22/4:u32{=0,1,5,1000,3600000,0x7fffffff,0xffffffff}, 0x00831a69*23/1:u8{=0,1,2,3,5,8,13,21,22,0x41,0x82}, 0x007c2e75:u8{=0,1}, 0x00822248:i32{=0,100,0x4000,0x8000,0x10000,0x10100}}")

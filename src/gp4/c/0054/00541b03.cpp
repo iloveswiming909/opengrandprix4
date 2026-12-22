@@ -18,8 +18,9 @@ static_assert(sizeof(Slot_00b1b8d8) == 0x1c, "slot size");
 // byte [0x83088b] (the best key and slot are kept in [0x83088c] / [0x830890]). Then, when this
 // machine's id [0xb1bb40] equals the host id (0x00541a0a), 0x00541d06 looks its slot up and its rank
 // goes to [0x66707c]. eax/ebx/ecx/edx are pushed and popped; the flags are those of the last compare.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00541b03
-void __cdecl FUN_00541b03(gp4::Regs* r) {
+void __cdecl Net_RankPlayersByCpuSpeed(gp4::Regs* r) {
     Slot_00b1b8d8* const table = GP4_ARRAY(Slot_00b1b8d8, 0x00b1b8d8);
 
     for (uint32_t i = 0; i < 0x16u; ++i) {
@@ -65,4 +66,4 @@ void __cdecl FUN_00541b03(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00541b03, FUN_00541b03, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a+host_00b1bb40; gfields={0x00b1b8f0*22/0x1c:u32{=0,1,2,2,3,0xffffffff,0x80000000,0x7fffffff}}")
+GP4_IMPL(0x00541b03, Net_RankPlayersByCpuSpeed, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a+host_00b1bb40; gfields={0x00b1b8f0*22/0x1c:u32{=0,1,2,2,3,0xffffffff,0x80000000,0x7fffffff}}")

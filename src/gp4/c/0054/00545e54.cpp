@@ -7,8 +7,9 @@
 // 0x0054642c (bh = 0, no padding) and expands id 0xbb when that number is 1, else 0xbc. A zero byte
 // terminates the text at the cursor. Registers and flags are those the last callee leaves; the pushes
 // around the first two calls only save and restore eax.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00545e54
-void __cdecl FUN_00545e54(gp4::Regs* r) {
+void __cdecl Text_WriteSeasonRoundText_ToEDI(gp4::Regs* r) {
     const uint32_t round = GP4_GLOBAL(uint32_t, 0x007ad894);
     const uint32_t rounds = GP4_GLOBAL(uint32_t, 0x007c2e84);
     gp4::Regs c = *r;
@@ -39,4 +40,4 @@ void __cdecl FUN_00545e54(gp4::Regs* r) {
     GP4_FIELD(uint8_t, c.edi, 0) = 0u;
     *r = c;
 }
-GP4_IMPL(0x00545e54, FUN_00545e54, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32, edi:ptr[0x100]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trk_007ad894+cnt_00548836+script_all_00835846")
+GP4_IMPL(0x00545e54, Text_WriteSeasonRoundText_ToEDI, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32, edi:ptr[0x100]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trk_007ad894+cnt_00548836+script_all_00835846")

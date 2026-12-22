@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053db52
 // Menu navigation by the direction bits in the byte at 0x007aaffc. Only when bit 2 of the menu flag
 // byte 0x0082fd6a is set (the bit is cleared first): the current item is found by following the
@@ -9,7 +10,7 @@
 //   bit 2 -> 0x24, bit 3 -> 0x25, bit 0 -> 0x22, bit 1 -> 0x23 (none: nothing is called).
 // dl keeps the key byte, ecx is 0 after the walk and esi the current item; the flags are the
 // callee's, or those of the last `test dl, 2` / of `test byte [0x82fd6a], 4` on the early exits.
-void __cdecl FUN_0053db52(gp4::Regs* r) {
+void __cdecl MenuJoy_HandleStickDirection(gp4::Regs* r) {
     const uint8_t menuFlags = GP4_GLOBAL(uint8_t, 0x0082fd6a);
     if ((menuFlags & 4u) == 0u) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(menuFlags & 4u));
@@ -52,4 +53,4 @@ void __cdecl FUN_0053db52(gp4::Regs* r) {
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(tested));
     gp4::call_regs(0x0053dca6, *r);
 }
-GP4_IMPL(0x0053db52, FUN_0053db52, "regs(eax:u32, ebx:u32, edx:u32, edi:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0084300a+items_0053dc57+links_0053dca6+sel_0053d8c5")
+GP4_IMPL(0x0053db52, MenuJoy_HandleStickDirection, "regs(eax:u32, ebx:u32, edx:u32, edi:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0084300a+items_0053dc57+links_0053dca6+sel_0053d8c5")

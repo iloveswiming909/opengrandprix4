@@ -12,8 +12,9 @@ static __declspec(noinline) uint32_t tableAddr(uint32_t base, uint32_t offset) {
 // Not found (all entries clear, flags of the last `test`): CF = 1 and eax is left holding the last record pointer
 // that `lodsd` loaded. An empty table: eax and the flags are untouched except CF = 1. ecx and esi are saved and
 // restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00543917
-void __cdecl FUN_00543917(gp4::Regs* r) {
+void __cdecl DatalogMenu_FindSelectedListPos_RetEAX_CF(gp4::Regs* r) {
     const uint32_t count = GP4_GLOBAL(uint32_t, 0x00830bac);
     if (count == 0u) {
         r->eflags = r->eflags | gp4::CF;
@@ -42,4 +43,4 @@ void __cdecl FUN_00543917(gp4::Regs* r) {
     r->eax = record;
     r->eflags = gp4::flags::merge(r->eflags, arith | gp4::CF);
 }
-GP4_IMPL(0x00543917, FUN_00543917, "regs(eax:u32, cf:u32[0..1], pf:u32[0..1], af:u32[0..1], zf:u32[0..1], sf:u32[0..1], of:u32[0..1]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sort_00542224+recs_005438a0")
+GP4_IMPL(0x00543917, DatalogMenu_FindSelectedListPos_RetEAX_CF, "regs(eax:u32, cf:u32[0..1], pf:u32[0..1], af:u32[0..1], zf:u32[0..1], sf:u32[0..1], of:u32[0..1]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sort_00542224+recs_005438a0")

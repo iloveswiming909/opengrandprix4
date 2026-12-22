@@ -6,8 +6,9 @@
 // (link at +0, the walk ends at a null link or at the list head 0x00838c94) takes the next mask bit, lowest first:
 // a set bit sets bit 3 of its flag byte (+0x1f), a clear bit clears it. The flags are those of the last
 // `or esi, esi` (null link) or `cmp esi, 0x838c94` (list head) that ended the walk.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053e5e5
-void __cdecl FUN_0053e5e5(gp4::Regs* r) {
+void __cdecl Menu_SetItemsMouseSkipByMask64_ESI_EAX_EDX(gp4::Regs* r) {
     uint32_t node = r->esi;
     uint32_t low = r->eax;
     uint32_t high = r->edx;
@@ -34,4 +35,4 @@ void __cdecl FUN_0053e5e5(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0053e5e5, FUN_0053e5e5, "regs(eax:u32, edx:u32, esi:ptr[0x28]:layout=snode1_0053e56a) -> (cf, pf, af, zf, sf, of); globals=layout=session_004fd1a0")
+GP4_IMPL(0x0053e5e5, Menu_SetItemsMouseSkipByMask64_ESI_EAX_EDX, "regs(eax:u32, edx:u32, esi:ptr[0x28]:layout=snode1_0053e56a) -> (cf, pf, af, zf, sf, of); globals=layout=session_004fd1a0")

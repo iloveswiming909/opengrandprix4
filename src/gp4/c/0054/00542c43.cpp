@@ -9,8 +9,9 @@
 // walk always stops by then. eax = the scaled value, ebx = the second accumulator, edx = remainder
 // of the last division (the high half of the imul product when the divisor was zero and no step
 // ran); esi is restored. The flags are those of the last `cmp eax, [esi]`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00542c43
-void __cdecl FUN_00542c43(gp4::Regs* r) {
+void __cdecl DatalogGraph_ChooseXGridStep_RetEBX(gp4::Regs* r) {
     static const uint32_t kSteps[] = {
         100u, 2u, 100u, 2u, 100u, 2u, 250u, 5u, 100u, 2u, 250u, 5u, 100u, 2u, 250u, 5u,
         0u, 1u, 0x5eb70f60u, 0u,
@@ -46,4 +47,4 @@ void __cdecl FUN_00542c43(gp4::Regs* r) {
     r->edx = (uint32_t)edx;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00542c43, FUN_00542c43, "regs() -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=bounds_00542c43")
+GP4_IMPL(0x00542c43, DatalogGraph_ChooseXGridStep_RetEBX, "regs() -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=bounds_00542c43")

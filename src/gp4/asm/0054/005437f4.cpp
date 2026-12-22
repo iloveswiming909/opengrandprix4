@@ -8,8 +8,9 @@
 // cell). The cell is then compared against the two handle dwords 0x008312cc / 0x008312d0 (the other one when the cell is
 // 0x008312cc): when the index equals that dword it is reset to -1 and 0x004fe160 is called again (0, that dword).
 // popal restores every register; the flags are those of the last compare or callee.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005437f4
-void __cdecl FUN_005437f4(gp4::Regs* r) {
+void __cdecl DatalogMenu_CopyToFgBg_Handler(gp4::Regs* r) {
     const uint32_t key = r->edx;
     const uint32_t compare = gp4::flags::sub32(key, 2u);
     if (key != 2u) {
@@ -61,4 +62,4 @@ void __cdecl FUN_005437f4(gp4::Regs* r) {
     gp4::call_regs_stdcall(0x004fe160, second, secondArgs);
     r->eflags = gp4::flags::merge(r->eflags, second.eflags);
 }
-GP4_IMPL(0x005437f4, FUN_005437f4, "regs(edx:u32{=2,2,2,0,1,3}, esi:u32{=0x845e1c,0x845e42}) -> (eax, ebx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cur_00543942+recs_005438a0+chan_008312cc+chanrec_00830bb4+script_0054d798+script_0052ad37+script_00543682")
+GP4_IMPL(0x005437f4, DatalogMenu_CopyToFgBg_Handler, "regs(edx:u32{=2,2,2,0,1,3}, esi:u32{=0x845e1c,0x845e42}) -> (eax, ebx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cur_00543942+recs_005438a0+chan_008312cc+chanrec_00830bb4+script_0054d798+script_0052ad37+script_00543682")

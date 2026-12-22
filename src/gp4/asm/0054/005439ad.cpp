@@ -45,8 +45,9 @@ static inline uint32_t FitAxis(gp4::Regs* r, PlotAxis* axis, uint32_t first, uin
 // 0x8310c0 to the corners 0x82fcd0/0x82fcd8 (zoom 0x83137b) and, unless 0x8310b5 is set, the y
 // axis block 0x8310cc to 0x82fcd4/0x82fcdc (zoom 0x83137f), each clamped by 0x00543bc3; edx is
 // saved and restored. Other edx: nothing (flags of `cmp edx, 5`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005439ad
-void __cdecl FUN_005439ad(gp4::Regs* r) {
+void __cdecl DatalogGraph_ZoomIn_Handler(gp4::Regs* r) {
     const uint32_t command = r->edx;
     if (command == 1u) {
         uint8_t* item = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
@@ -94,4 +95,4 @@ void __cdecl FUN_005439ad(gp4::Regs* r) {
     }
     r->edx = command;
 }
-GP4_IMPL(0x005439ad, FUN_005439ad, "regs(edx:u32{1,5,0,2,5,5}, ebx:ptr[8]:u8{0,1,0xff}, esi:ptr[0x40]:u8{0,1,2,0x80,0x81}) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=scroll_00543340+corners_005439ad")
+GP4_IMPL(0x005439ad, DatalogGraph_ZoomIn_Handler, "regs(edx:u32{1,5,0,2,5,5}, ebx:ptr[8]:u8{0,1,0xff}, esi:ptr[0x40]:u8{0,1,2,0x80,0x81}) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=scroll_00543340+corners_005439ad")

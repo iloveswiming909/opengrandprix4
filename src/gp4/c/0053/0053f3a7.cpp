@@ -14,8 +14,9 @@ static_assert(sizeof(Slot_007ab1a4) == 0x40, "slot size");
 // the current slot index byte [0x007ab4a4]: 0x19 when that slot is free (bytes +0x00 and +0x20 zero), else 4;
 // plus 0x100 for index 0xb and 0x80 for index 0. popal restores every register, so only the flags
 // 0x0053e4db leaves survive.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053f3a7
-void __cdecl FUN_0053f3a7(gp4::Regs* r) {
+void __cdecl Phonebook_UpdateItemLocks(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -43,4 +44,4 @@ void __cdecl FUN_0053f3a7(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0053f3a7, FUN_0053f3a7, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=slots_007ab1a4")
+GP4_IMPL(0x0053f3a7, Phonebook_UpdateItemLocks, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=slots_007ab1a4")

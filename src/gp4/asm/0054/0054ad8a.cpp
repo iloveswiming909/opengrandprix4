@@ -4,8 +4,9 @@
 // byte whose top two bits are both set (`and al, 0x3f`), then latches code 0x10 through 0x0054ac8b
 // (eax = 0x10 with ah = the last table byte & 0xc0; esi/edi run past the tables, ecx = 0). Registers and
 // flags come back from the callee.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054ad8a
-void __cdecl FUN_0054ad8a(gp4::Regs* r) {
+void __cdecl NetLink_SendHumanCarFlags_Cmd10(gp4::Regs* r) {
     const uint8_t* src = &GP4_GLOBAL(uint8_t, 0x007c2a48);
     uint8_t* dst = &GP4_GLOBAL(uint8_t, 0x007a97b2);
     uint32_t ah = 0u;
@@ -36,4 +37,4 @@ void __cdecl FUN_0054ad8a(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x0054ad8a, FUN_0054ad8a, "regs(eax:u32, edx:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0043bcd4")
+GP4_IMPL(0x0054ad8a, NetLink_SendHumanCarFlags_Cmd10, "regs(eax:u32, edx:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0043bcd4")

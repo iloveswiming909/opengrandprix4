@@ -7,8 +7,9 @@
 // any other kind leaves 0. The item chain 0x00848fd0 is then walked with that mask (0x0053e4db, eax = mask),
 // followed by the mode/player item pick 0x00540f61 and the selection update 0x00541059. popal restores every
 // register; the flags are those of the last flag writer, i.e. the ones the last callee leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00540e3a
-void __cdecl FUN_00540e3a(gp4::Regs* r) {
+void __cdecl ResultsMenu_HeaderHook_UpdateLocks(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -44,4 +45,4 @@ void __cdecl FUN_00540e3a(gp4::Regs* r) {
     // popal: every register comes back, the flags stay.
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00540e3a, FUN_00540e3a, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+slots_00541d5a+full_00541a18+kind_00541cdb+host_00b1bb40+items_0053dc57+sel_0053ccc7+sel_0053d8c5; gfields={0x007ab020:u8{=0,1,2}}")
+GP4_IMPL(0x00540e3a, ResultsMenu_HeaderHook_UpdateLocks, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+slots_00541d5a+full_00541a18+kind_00541cdb+host_00b1bb40+items_0053dc57+sel_0053ccc7+sel_0053d8c5; gfields={0x007ab020:u8{=0,1,2}}")

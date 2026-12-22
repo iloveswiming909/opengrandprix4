@@ -26,8 +26,9 @@ static __declspec(noinline) void SortByKeyAscending(gp4::Regs& c) {
 // point at the 0x20-byte records from 0x00830bb4. A non-empty table is sorted by the mode byte
 // [0x008310b4] (0: 0x00542257, 1: 0x005421e5, anything else: 0x00542224) and 0x00543942 then moves the
 // cursor. Exit registers: esi = 0x00830bb4 + 0x20 * count, eax/ecx/edi/flags from 0x00543942.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005420a8
-void __cdecl FUN_005420a8(gp4::Regs* r) {
+void __cdecl DatalogMenu_RebuildLapList(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -79,4 +80,4 @@ void __cdecl FUN_005420a8(gp4::Regs* r) {
     r->edi = c.edi;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x005420a8, FUN_005420a8, "regs(eax:u32) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sort_00542224+sortkeys_005421e5+recs_005438a0+cur_00543942+dl_005420a8")
+GP4_IMPL(0x005420a8, DatalogMenu_RebuildLapList, "regs(eax:u32) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sort_00542224+sortkeys_005421e5+recs_005438a0+cur_00543942+dl_005420a8")

@@ -6,8 +6,9 @@
 // dl + 0x6e, a space and the year padded to 4 characters with spaces. When it is 0xff: the numeric form
 // dh, the separator byte [0x829750], dl, the separator, ecx. Registers and flags are those the last
 // formatter call leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00545c13
-void __cdecl FUN_00545c13(gp4::Regs* r) {
+void __cdecl Text_WriteDate_MonthDayYear_EDI(gp4::Regs* r) {
     const uint32_t entry_ecx = r->ecx;
     const uint32_t entry_edx = r->edx;
     gp4::Regs c = *r;
@@ -57,4 +58,4 @@ void __cdecl FUN_00545c13(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x00545c13, FUN_00545c13, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32{=0x0001,0x0102,0x0305,0x050f,0x0b1f,0x0c0a,0x0014,0x011f,0x0210,0x0900,0x0c00}, ebp:u32, edi:ptr[0x100]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_all_00835846")
+GP4_IMPL(0x00545c13, Text_WriteDate_MonthDayYear_EDI, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32{=0x0001,0x0102,0x0305,0x050f,0x0b1f,0x0c0a,0x0014,0x011f,0x0210,0x0900,0x0c00}, ebp:u32, edi:ptr[0x100]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_all_00835846")

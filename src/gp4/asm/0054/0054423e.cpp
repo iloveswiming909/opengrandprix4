@@ -10,8 +10,9 @@
 // in esi (all inside pushal/popal). Exit: ebx = the dword of the group, ebp = ebp | ebx (flags of that `or`),
 // ecx = 0, esi = the first id + 9, edi = 0x008313cb, eax = what the last slot left (0 unused, ebp & ebx & 3, -1
 // or the adjusted position) and edx = the last nonzero code (the high half of 9 * edx before the first).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054423e
-void __cdecl FUN_0054423e(gp4::Regs* r) {
+void __cdecl PerfPrint_DrawYLabelsForChannel_EDX_EBPused(gp4::Regs* r) {
     const uint32_t group = r->edx;
     const uint32_t entry = (group << 2) + 0x008313cbu;
     const uint32_t codes = *reinterpret_cast<const uint32_t*>(static_cast<uintptr_t>(entry));
@@ -74,4 +75,4 @@ void __cdecl FUN_0054423e(gp4::Regs* r) {
     r->ebp = combined;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(combined));
 }
-GP4_IMPL(0x0054423e, FUN_0054423e, "regs(edx:u32[0..20], ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=strtab_00542da8+cursor_00545f09+surf_0054654a+pos_0054423e")
+GP4_IMPL(0x0054423e, PerfPrint_DrawYLabelsForChannel_EDX_EBPused, "regs(edx:u32[0..20], ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=strtab_00542da8+cursor_00545f09+surf_0054654a+pos_0054423e")

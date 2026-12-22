@@ -8,8 +8,9 @@
 // Leaves eax = [0x830838], ecx = 0, esi = source end, edi = destination end, and the flags of
 // `add edi, 0x10`.
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00541914
-void __cdecl FUN_00541914(gp4::Regs* r) {
+void __cdecl NetPkt0B_Build_MemBlockChunk_EDI(gp4::Regs* r) {
     uint8_t* dest = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
     const uint32_t head = GP4_GLOBAL(uint32_t, 0x0083082c);
@@ -41,4 +42,4 @@ void __cdecl FUN_00541914(gp4::Regs* r) {
     r->edi = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(out));
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00541914, FUN_00541914, "regs(edi:ptr[0x400]:bytes) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00541914")
+GP4_IMPL(0x00541914, NetPkt0B_Build_MemBlockChunk_EDI, "regs(edi:ptr[0x400]:bytes) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00541914")

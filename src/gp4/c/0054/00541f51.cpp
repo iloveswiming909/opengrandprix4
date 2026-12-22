@@ -8,8 +8,9 @@
 // (only in the source mode), edx = [0x007a9780], bl = the mode byte, ax = the last idiv result
 // (al quotient, ah remainder; the high half of eax is kept); the flags are those of `or ecx, ecx`.
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00541f51
-void __cdecl FUN_00541f51(gp4::Regs* r) {
+void __cdecl ScreenFade_StepPaletteTowardTarget(gp4::Regs* r) {
     const uint8_t mode = GP4_GLOBAL(uint8_t, 0x007a9790);
     const uint8_t* source = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     if (mode == 0u) {
@@ -44,4 +45,4 @@ void __cdecl FUN_00541f51(gp4::Regs* r) {
     r->edi = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(table));
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(0u));
 }
-GP4_IMPL(0x00541f51, FUN_00541f51, "regs(eax:u32, ebx:u32, esi:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00541f51")
+GP4_IMPL(0x00541f51, ScreenFade_StepPaletteTowardTarget, "regs(eax:u32, ebx:u32, esi:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00541f51")

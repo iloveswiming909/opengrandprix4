@@ -6,8 +6,9 @@
 // at the null link or at the first item whose flag byte +0x1f has none of bits 0x18 and whose byte +0x1e has
 // bit 0x80 clear; eax is the number of steps before that item. esi is saved and restored; every exit leaves
 // the flags of a zero logic result (`or esi, esi` on null, `test` with no bit set).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054107b
-void __cdecl FUN_0054107b(gp4::Regs* r) {
+void __cdecl Menu_GetIndexOfFirstNonExitItem_RetEAX(gp4::Regs* r) {
     uint8_t* node = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(GP4_GLOBAL(uint32_t, 0x0082fd34)));
     uint32_t count = 0u;
     if (node != nullptr) {
@@ -30,4 +31,4 @@ void __cdecl FUN_0054107b(gp4::Regs* r) {
     r->eax = count;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(0u));
 }
-GP4_IMPL(0x0054107b, FUN_0054107b, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+items_0053dc57+sel_0053ccc7")
+GP4_IMPL(0x0054107b, Menu_GetIndexOfFirstNonExitItem_RetEAX, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+items_0053dc57+sel_0053ccc7")

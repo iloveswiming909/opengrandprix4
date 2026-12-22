@@ -6,8 +6,9 @@
 // 0x531b02 with the entry in eax and 0x531b01 returning the result word in ax, and indexes the
 // dword table at eax with ebx, ecx and edx. eax is saved/restored around each call; ebx, ecx, edx
 // are overwritten from the table; esi/edi walk the arrays; the flags are those of the final cmp.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054a225
-void __cdecl FUN_0054a225(gp4::Regs* r) {
+void __cdecl MenuScreen_RemapColoursFromBuf1B_EAXtable_Dead(gp4::Regs* r) {
     const uint32_t table = r->eax;
     uint32_t ebx = r->ebx;
     uint32_t ecx = r->ecx;
@@ -65,4 +66,4 @@ void __cdecl FUN_0054a225(gp4::Regs* r) {
     r->edi = edi;
     r->eflags = flags;
 }
-GP4_IMPL(0x0054a225, FUN_0054a225, "regs(eax:ptr[0x400]:i32[0..255], ebx:u32[0..255], ecx:u32[0..255], edx:u32[0..255]) -> (ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=surf_00822258")
+GP4_IMPL(0x0054a225, MenuScreen_RemapColoursFromBuf1B_EAXtable_Dead, "regs(eax:ptr[0x400]:i32[0..255], ebx:u32[0..255], ecx:u32[0..255], edx:u32[0..255]) -> (ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=surf_00822258")

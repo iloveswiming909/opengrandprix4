@@ -5,8 +5,9 @@
 // through the interpreter 0x0054d798, a '-' byte at the output cursor edi (which the interpreter
 // advanced), then the script of id k + 0xbb1. esi and eax are restored (push/pop); the other registers and
 // the flags are what the second call leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00545edb
-void __cdecl FUN_00545edb(gp4::Regs* r) {
+void __cdecl Text_AppendTeamAndEngine_EAX_EDI(gp4::Regs* r) {
     const uint32_t slot = r->eax;
     gp4::Regs c = *r;
     c.esi = slot + 0xba6u;
@@ -24,4 +25,4 @@ void __cdecl FUN_00545edb(gp4::Regs* r) {
     c.eax = r->eax;
     *r = c;
 }
-GP4_IMPL(0x00545edb, FUN_00545edb, "regs(eax:u32[0..10], ebx:u32, ecx:u32, edx:u32, edi:ptr[0x100]:bytes, ebp:u32, esi:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798")
+GP4_IMPL(0x00545edb, Text_AppendTeamAndEngine_EAX_EDI, "regs(eax:u32[0..10], ebx:u32, ecx:u32, edx:u32, edi:ptr[0x100]:bytes, ebp:u32, esi:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798")

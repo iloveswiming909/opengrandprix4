@@ -5,8 +5,9 @@
 // (the circuit number) into the string buffer 0x00823100 with 0x0054d798, then runs the menu-item
 // blit 0x0053c135 for the item the caller passed in esi (saved across the two text calls).
 // Registers and flags come back as the blit leaves them.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005435c1
-void __cdecl FUN_005435c1(gp4::Regs* r) {
+void __cdecl DatalogGraph_DrawTitle_ItemDraw(gp4::Regs* r) {
     const uint32_t item = r->esi;
 
     gp4::Regs c = *r;
@@ -29,4 +30,4 @@ void __cdecl FUN_005435c1(gp4::Regs* r) {
     gp4::call_regs(0x0053c135, c);
     *r = c;
 }
-GP4_IMPL(0x005435c1, FUN_005435c1, "regs(ebx:u32, ecx:u32, edx:u32, ebp:u32, esi:ptr[0x10]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trk_007ad894+script_0054d798+script_005435c1+list_00549db9+pool_00549db9+textout_0054d211")
+GP4_IMPL(0x005435c1, DatalogGraph_DrawTitle_ItemDraw, "regs(ebx:u32, ecx:u32, edx:u32, ebp:u32, esi:ptr[0x10]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trk_007ad894+script_0054d798+script_005435c1+list_00549db9+pool_00549db9+textout_0054d211")

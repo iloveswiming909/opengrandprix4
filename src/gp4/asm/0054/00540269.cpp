@@ -6,8 +6,9 @@
 // with 0x00541d06: a found slot gets the byte at +0x15, a missing one runs 0x0054e232 (esi = 0x00540297). Different
 // ids send command 8 (al = 8, ebx = host id, cl = the stored byte, edx = 0) to 0x005403ca. The flags are those of the
 // last compare / `or eax, eax` / callee that ran.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00540269
-void __cdecl FUN_00540269(gp4::Regs* r) {
+void __cdecl Net_SetLocalActivity_EAXtextId(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x0082fffe) = static_cast<uint8_t>(r->eax - 0x884u);
 
     const uint32_t self = GP4_GLOBAL(uint32_t, 0x00b1bb40);
@@ -39,4 +40,4 @@ void __cdecl FUN_00540269(gp4::Regs* r) {
 
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x00540269, FUN_00540269, "regs(eax:u32, ecx:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a+kind_00541cdb+slotsel_00540884+host_00b1bb40; gfields={0x007ab014:u32, 0x0081e5bc:u32}")
+GP4_IMPL(0x00540269, Net_SetLocalActivity_EAXtextId, "regs(eax:u32, ecx:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a+kind_00541cdb+slotsel_00540884+host_00b1bb40; gfields={0x007ab014:u32, 0x0081e5bc:u32}")

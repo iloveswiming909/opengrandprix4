@@ -1,12 +1,13 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054853f
 // Searches the 22 bytes at 0x007c2a48 for the first entry whose low six bits equal the low six
 // bits of al. eax = -1 when that entry also has one of its top two bits (0xc0) set, else 0 (also
 // 0 when nothing matches). ebx, ecx and edx are preserved. Flags: the `test byte, 0xc0` on a
 // match, otherwise the last `cmp al, dl` (dl = last entry & 0x3f).
-void __cdecl FUN_0054853f(gp4::Regs* r) {
+void __cdecl Entry_IsCarIdPlayer_AL_RetEAX(gp4::Regs* r) {
     const uint8_t key = (uint8_t)((uint8_t)r->eax & 0x3fu);
     const uint8_t* table = GP4_ARRAY(uint8_t, 0x007c2a48);
     uint8_t entry = 0;
@@ -36,4 +37,4 @@ void __cdecl FUN_0054853f(gp4::Regs* r) {
     r->eax = result;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0054853f, FUN_0054853f, "regs(eax:u32[0..255]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0054853f, Entry_IsCarIdPlayer_AL_RetEAX, "regs(eax:u32[0..255]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

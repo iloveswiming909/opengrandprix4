@@ -10,8 +10,9 @@
 // (esi = the root cell) with 0x0053c8af, whose result (>= 2 counts as 1) selects an entry of the
 // `jmp [eax]` table at 0x0053f1f4: entry 0 returns, entry 1 clears bytes +0x00 and +0x20 of the slot.
 // eax ends as 0x0053f1f4 + 4 * min(result, 1), or as the slot address for entry 1.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053f178
-void __cdecl FUN_0053f178(gp4::Regs* r) {
+void __cdecl Phonebook_AddEntry(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -60,4 +61,4 @@ void __cdecl FUN_0053f178(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x0053f178, FUN_0053f178, "regs(edx:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+slots_007ab1a4; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0053f178, Phonebook_AddEntry, "regs(edx:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+slots_007ab1a4; emu=skip:win32 PeekMessageA")

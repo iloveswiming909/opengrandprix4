@@ -4,8 +4,9 @@
 // Menu item value handler for the command in edx (esi = the item, ebx = its value cell). Command 1 returns
 // edx = 0 (flags of `cmp edx, 1`). Any other command runs the generic stepper 0x00539182 and then the scroll
 // smoothing step 0x00543340; registers and flags come straight out of the last call.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054338f
-void __cdecl FUN_0054338f(gp4::Regs* r) {
+void __cdecl DatalogGraph_ZoomYMinus_Handler(gp4::Regs* r) {
     const uint32_t command = r->edx;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(command, 1u));
     if (command == 1u) {
@@ -15,4 +16,4 @@ void __cdecl FUN_0054338f(gp4::Regs* r) {
     gp4::call_regs(0x00539182, *r);
     gp4::call_regs(0x00543340, *r);
 }
-GP4_IMPL(0x0054338f, FUN_0054338f, "regs(eax:u32, edx:u32{1,2,3,0,2,3,4}, ebx:ptr[8]:u8{0,0,0,1,2}, esi:ptr[0x40]:u8{0,0,0,0,0,0,1,2,3,0x80}) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=scroll_00543340")
+GP4_IMPL(0x0054338f, DatalogGraph_ZoomYMinus_Handler, "regs(eax:u32, edx:u32{1,2,3,0,2,3,4}, ebx:ptr[8]:u8{0,0,0,1,2}, esi:ptr[0x40]:u8{0,0,0,0,0,0,1,2,3,0x80}) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=scroll_00543340")

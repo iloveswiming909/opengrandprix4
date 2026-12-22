@@ -6,8 +6,9 @@
 // it clears the 0x300-byte table at 0x007a9480 (`rep stosb`, al = 0), calls the pushal stub 0x00541e39
 // and resets the latch byte to 0. One register block is threaded through the callees; otherwise the
 // flags are those of `cmp byte [0x7a9791], 0xff` (the clear path leaves the `xor al, al` flags).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00541e4d
-void __cdecl FUN_00541e4d(gp4::Regs* r) {
+void __cdecl ScreenFade_FadeOutOrBlankPalette_ECX(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -36,4 +37,4 @@ void __cdecl FUN_00541e4d(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x00541e4d, FUN_00541e4d, "regs(eax:u32, ecx:u32{=0,1,0x10000,0x1234}, ebx:u32, edx:u32, esi:ptr[0x304]:bytes) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00541f51+timer_00838c4c; gfields={0x007a9791:u8{0xff,0xff,0xff,0,1}, 0x007a9784:u32{=0,1,2,3}, 0x00b1c8c8:u32{=1,2}}")
+GP4_IMPL(0x00541e4d, ScreenFade_FadeOutOrBlankPalette_ECX, "regs(eax:u32, ecx:u32{=0,1,0x10000,0x1234}, ebx:u32, edx:u32, esi:ptr[0x304]:bytes) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00541f51+timer_00838c4c; gfields={0x007a9791:u8{0xff,0xff,0xff,0,1}, 0x007a9784:u32{=0,1,2,3}, 0x00b1c8c8:u32{=1,2}}")

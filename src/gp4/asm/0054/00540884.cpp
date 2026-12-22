@@ -7,8 +7,9 @@
 // by 0x00541d06 (eax = slot address, 0 when absent); when it exists its kind byte (+0x14) becomes [esi] and the
 // dword at 0x0083000c is cleared. Registers and flags are whatever the callees leave, the flags being those of
 // the last `or eax, eax`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00540884
-void __cdecl FUN_00540884(gp4::Regs* r) {
+void __cdecl NetPkt07_Recv_ReadyState_ESI(gp4::Regs* r) {
     gp4::Regs c = *r;
     const uint8_t flag = *reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(c.edi));
     c.eflags = gp4::flags::merge(c.eflags, gp4::flags::sub8(flag, 0u));
@@ -34,4 +35,4 @@ void __cdecl FUN_00540884(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x00540884, FUN_00540884, "regs(edx:u32, esi:ptr[0x40]:bytes, edi:ptr[0x40]:u8{0,0,1,0x20}) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a+kind_00541cdb+slotsel_00540884")
+GP4_IMPL(0x00540884, NetPkt07_Recv_ReadyState_ESI, "regs(edx:u32, esi:ptr[0x40]:bytes, edi:ptr[0x40]:u8{0,0,1,0x20}) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a+kind_00541cdb+slotsel_00540884")

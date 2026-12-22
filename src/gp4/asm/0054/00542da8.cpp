@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00542da8
 // edx selects a group of nine consecutive entries of the pointer table behind 0x0054d1ad (start
 // index 0x500 + 9 * edx; edx = 0 or >= 0xe uses 0x5b4 instead when the word [0x7ad8ac] is nonzero).
@@ -9,7 +10,7 @@
 // 0x8313cb + edx * 4 (edi = its address), ebp = ebp | ebx, ecx = the entries left, eax = the last
 // tried index, edx = the high half of 9 * edx (unchanged on the 0x5b4 path). The flags are those of
 // the final `or ebp, ebx`.
-void __cdecl FUN_00542da8(gp4::Regs* r) {
+void __cdecl DatalogGraph_GetChannelLabelText_EDX_RetESI(gp4::Regs* r) {
     uint32_t edx = r->edx;
     const uint32_t entry = (edx << 2) + 0x008313cbu;
     const uint32_t loaded = *reinterpret_cast<const uint32_t*>(static_cast<uintptr_t>(entry));
@@ -49,4 +50,4 @@ void __cdecl FUN_00542da8(gp4::Regs* r) {
     r->ebp = combined;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(combined));
 }
-GP4_IMPL(0x00542da8, FUN_00542da8, "regs(edx:u32[0..20], ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=strtab_00542da8")
+GP4_IMPL(0x00542da8, DatalogGraph_GetChannelLabelText_EDX_RetESI, "regs(edx:u32[0..20], ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=strtab_00542da8")

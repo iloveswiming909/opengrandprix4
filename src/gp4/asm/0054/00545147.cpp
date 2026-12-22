@@ -10,8 +10,9 @@
 // 0x0054da9d, the script text 0x374 (0x375 when the word [0x007ad8ac] is set) is expanded after it with
 // 0x0054d798 and the buffer is drawn with 0x005461e9 between two GDI object selects (0x00546636 with
 // [0x00b1bf20] and [0x00b1bf24]). Every register comes back as the last callee leaves it.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00545147
-void __cdecl FUN_00545147(gp4::Regs* r) {
+void __cdecl ResultPrint_BestLapSpeedOrDiffCell_EAX(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -89,4 +90,4 @@ void __cdecl FUN_00545147(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00545147, FUN_00545147, "regs(eax:u32{0,0,1,1000,5000,360000000,0x15752a00,0x7fffffff,0xffffffff}) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_all_00835846+cursor_00545f09+surf_0054654a; gfields={0x00831a59:u32{=0,1,100,0x10000000,0xffffffff}, 0x00831a5d:u32{=0,1,3,100,1000}, 0x008222ec:u8{=0xff,0xff,0}, 0x00822280:u32{=0,1}, 0x00831a49:u32{=0,100,5000,0x7fffffff,0x80000000}, 0x007ad8ac:u16{=0,1}}")
+GP4_IMPL(0x00545147, ResultPrint_BestLapSpeedOrDiffCell_EAX, "regs(eax:u32{0,0,1,1000,5000,360000000,0x15752a00,0x7fffffff,0xffffffff}) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_all_00835846+cursor_00545f09+surf_0054654a; gfields={0x00831a59:u32{=0,1,100,0x10000000,0xffffffff}, 0x00831a5d:u32{=0,1,3,100,1000}, 0x008222ec:u8{=0xff,0xff,0}, 0x00822280:u32{=0,1}, 0x00831a49:u32{=0,100,5000,0x7fffffff,0x80000000}, 0x007ad8ac:u16{=0,1}}")

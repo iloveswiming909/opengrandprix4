@@ -41,8 +41,9 @@ static inline uint32_t ZoomOutAxis(gp4::Regs* r, ScrollAxis* axis) {
 //           0x83137f) - each clamped by 0x00543bc3; edx is saved and restored, ebx ends at
 //           0x8310cc, ecx at its new position and eax at its zoom divisor.
 //  other:   nothing (flags of `cmp edx, 5`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00543a93
-void __cdecl FUN_00543a93(gp4::Regs* r) {
+void __cdecl DatalogGraph_ZoomOut_Handler(gp4::Regs* r) {
     const uint32_t command = r->edx;
     if (command == 1u) {
         uint8_t* item = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
@@ -80,4 +81,4 @@ void __cdecl FUN_00543a93(gp4::Regs* r) {
 
     r->edx = command;
 }
-GP4_IMPL(0x00543a93, FUN_00543a93, "regs(edx:u32{1,5,0,2,5,5}, ebx:ptr[8]:u8{0,1,0xff}, esi:ptr[0x40]:u8{0,1,2,0x80,0x81}) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=scroll_00543340+zoom_00543a93")
+GP4_IMPL(0x00543a93, DatalogGraph_ZoomOut_Handler, "regs(edx:u32{1,5,0,2,5,5}, ebx:ptr[8]:u8{0,1,0xff}, esi:ptr[0x40]:u8{0,1,2,0x80,0x81}) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=scroll_00543340+zoom_00543a93")

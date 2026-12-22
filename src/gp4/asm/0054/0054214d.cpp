@@ -11,8 +11,9 @@
 //      jump-table slot address 0x00542190 + 4 * min(mode, 2).
 //   5, 6: clears the flag 0x0082fd88.
 // Always returns with edx = 0; the flags are those of the last flag writer on each path.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054214d
-void __cdecl FUN_0054214d(gp4::Regs* r) {
+void __cdecl DatalogMenu_SortRadio_Handler(gp4::Regs* r) {
     const uint32_t code = r->edx;
     const uint32_t record = r->esi;
     gp4::Regs c = *r;
@@ -70,4 +71,4 @@ void __cdecl FUN_0054214d(gp4::Regs* r) {
     r->edx = 0u;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0054214d, FUN_0054214d, "regs(eax:u32, edx:u32{1,2,5,6,0,3}, ebx:ptr[8]:{0:u32{=0,1,2,0x100,0x10000}}, esi:ptr[0x40]:{0xd:u8{=0,1,2,3}, 0x1f:u8, 0x26:u32{=0,1,2,0x100,0x10000}}) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=sort_00542224+sortkeys_005421e5+script_0054d798+script_0052ad37; gfields={0x00a69878:u32, 0x00830b04:u32{=0,1,2,3,4,5,8,12,40}, 0x008310b4:u8{=0,1,2,3,7}}")
+GP4_IMPL(0x0054214d, DatalogMenu_SortRadio_Handler, "regs(eax:u32, edx:u32{1,2,5,6,0,3}, ebx:ptr[8]:{0:u32{=0,1,2,0x100,0x10000}}, esi:ptr[0x40]:{0xd:u8{=0,1,2,3}, 0x1f:u8, 0x26:u32{=0,1,2,0x100,0x10000}}) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=sort_00542224+sortkeys_005421e5+script_0054d798+script_0052ad37; gfields={0x00a69878:u32, 0x00830b04:u32{=0,1,2,3,4,5,8,12,40}, 0x008310b4:u8{=0,1,2,3,7}}")

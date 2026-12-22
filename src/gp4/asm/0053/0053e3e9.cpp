@@ -10,8 +10,9 @@
 // +0x28, the text block +0x18 gets x + 0x20, y + 0x20. Then the body text (index +0x14) is
 // looked up and the font sizes 0x82fec8..0x82feca are tried until the measured width (the stubs
 // leave eax = the size byte, never above 0x1f4) fits: the first size is stored to +0x10.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053e3e9
-void __cdecl FUN_0053e3e9(gp4::Regs* r) {
+void __cdecl MsgBox_LayoutBoxAndTitle_EAXbuttons_EDXmsg_EDI(gp4::Regs* r) {
     uint8_t* dialog = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
     r->eax = r->eax * 0xa0u - 0x40u;
@@ -73,4 +74,4 @@ void __cdecl FUN_0053e3e9(gp4::Regs* r) {
     dialog[0x10] = static_cast<uint8_t>(r->eax);
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0053e3e9, FUN_0053e3e9, "regs(eax:u32, ebx:u32, edx:u32[0..0x3ff], edi:u32{=0x84c830,0x84c8a4,0x84c93e}) -> (eax, ebx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tab_00835846+dlg_0053e3e9")
+GP4_IMPL(0x0053e3e9, MsgBox_LayoutBoxAndTitle_EAXbuttons_EDXmsg_EDI, "regs(eax:u32, ebx:u32, edx:u32[0..0x3ff], edi:u32{=0x84c830,0x84c8a4,0x84c93e}) -> (eax, ebx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tab_00835846+dlg_0053e3e9")

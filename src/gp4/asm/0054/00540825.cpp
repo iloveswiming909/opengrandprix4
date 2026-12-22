@@ -8,8 +8,9 @@
 // characters copied, eax = the slot address with its low byte cleared (the last `lodsb` /
 // `mov al, 0` leaves al = 0). Flags: a NUL source byte = `or al, al` on zero; a full 0x17-character
 // copy = the final `dec ecx` (CF kept from the `or`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00540825
-void __cdecl FUN_00540825(gp4::Regs* r) {
+void __cdecl NetPkt04_Recv_DriverName_ESI(gp4::Regs* r) {
     const uint8_t* src = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t index = *src++;
     const uint32_t slot = index * 0x18u + 0x007c2b3cu;
@@ -36,4 +37,4 @@ void __cdecl FUN_00540825(gp4::Regs* r) {
     r->edi = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(dst));
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00540825, FUN_00540825, "regs(esi:ptr[0x40]:layout=name_00540825) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00540825, NetPkt04_Recv_DriverName_ESI, "regs(esi:ptr[0x40]:layout=name_00540825) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of)")

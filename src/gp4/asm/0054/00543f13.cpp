@@ -13,8 +13,9 @@
 //    number (reduced by 12 when it is above 12), '.', then the byte +0xe, both padded to width 2 (bh = 0x40,
 //    bl = 0x16, cl = 2).
 // Every register comes back as the last callee leaves it; the flags are those of the final drawer call.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00543f13
-void __cdecl FUN_00543f13(gp4::Regs* r) {
+void __cdecl PerfPrint_PrintLapInfoLine_EAXlap(gp4::Regs* r) {
     if (static_cast<int32_t>(r->eax) < 0) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(r->eax));
         return;
@@ -120,4 +121,4 @@ void __cdecl FUN_00543f13(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00543f13, FUN_00543f13, "regs(eax:i32[-1..3], ebx:u32, ecx:u32, edx:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_all_00835846+cursor_00545f09+surf_0054654a; gfields={0x00830bbb*4/0x20:u8{=0,1,5,0x7f,0xff}, 0x00830bbd*4/0x20:u8{=0,1,2}, 0x00830bc2*4/0x20:u8{=0,5,0x3b}, 0x00830bc3*4/0x20:u8{=0,5,0xb,0xc,0xd,0x17}, 0x00830bc4*4/0x20:u32{=0,1,60000,3661001,0x3e80000}, 0x00830bc8*4/0x20:u32{=0x41424344,0x41424300,0x41204344,0x20202020,0,0x01020304}, 0x00830bcc*4/0x20:u32{=0x45464748,0x45464700,0x45204748}}")
+GP4_IMPL(0x00543f13, PerfPrint_PrintLapInfoLine_EAXlap, "regs(eax:i32[-1..3], ebx:u32, ecx:u32, edx:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_all_00835846+cursor_00545f09+surf_0054654a; gfields={0x00830bbb*4/0x20:u8{=0,1,5,0x7f,0xff}, 0x00830bbd*4/0x20:u8{=0,1,2}, 0x00830bc2*4/0x20:u8{=0,5,0x3b}, 0x00830bc3*4/0x20:u8{=0,5,0xb,0xc,0xd,0x17}, 0x00830bc4*4/0x20:u32{=0,1,60000,3661001,0x3e80000}, 0x00830bc8*4/0x20:u32{=0x41424344,0x41424300,0x41204344,0x20202020,0,0x01020304}, 0x00830bcc*4/0x20:u32{=0x45464748,0x45464700,0x45204748}}")

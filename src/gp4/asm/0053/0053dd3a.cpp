@@ -7,8 +7,9 @@
 // base, or 0 when that falls below the bound. The result is stored back and eax, ebx leave as the
 // result and the block address, followed by the menu refresh 0x0053dc57 (esi = item) whose
 // register results and flags are kept.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053dd3a
-void __cdecl FUN_0053dd3a(gp4::Regs* r) {
+void __cdecl MenuLink_ScrollListDown(gp4::Regs* r) {
     const uint32_t block = GP4_FIELD(uint32_t, r->esi, 0x0e);
     const uint32_t base = GP4_FIELD(uint32_t, block, 8);
     const uint32_t limit = GP4_FIELD(uint32_t, block, 4);
@@ -25,4 +26,4 @@ void __cdecl FUN_0053dd3a(gp4::Regs* r) {
     r->ebx = block;
     gp4::call_regs(0x0053dc57, *r);
 }
-GP4_IMPL(0x0053dd3a, FUN_0053dd3a, "regs(eax:u32, ecx:u32, edx:u32, esi:u32{=0x843040,0x843066,0x84308c,0x8430b2,0x8430d8,0x8430fe,0x843128,0x843152,0x84317c,0x8431a6,0x8431d0,0x8431fa,0x843224}) -> (eax, ebx, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+items_0053dc57+vals_0053dd3a")
+GP4_IMPL(0x0053dd3a, MenuLink_ScrollListDown, "regs(eax:u32, ecx:u32, edx:u32, esi:u32{=0x843040,0x843066,0x84308c,0x8430b2,0x8430d8,0x8430fe,0x843128,0x843152,0x84317c,0x8431a6,0x8431d0,0x8431fa,0x843224}) -> (eax, ebx, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+items_0053dc57+vals_0053dd3a")

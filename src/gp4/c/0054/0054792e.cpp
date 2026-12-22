@@ -6,8 +6,9 @@
 // ([0x00822280] >> 1) + 1 are appended to it by 0x0054dad5 (bh = 0: no sign or padding), 0x0054cc96 is run with
 // eax = 0x1f1f and the finished text is drawn with 0x0054d211. Registers and flags thread through the callees; the
 // exit flags are 0x0054d211's.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054792e
-void __cdecl FUN_0054792e(gp4::Regs* r) {
+void __cdecl GridDraw_RowLabel(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -29,4 +30,4 @@ void __cdecl FUN_0054792e(gp4::Regs* r) {
     gp4::call_regs(0x0054d211, c);
     *r = c;
 }
-GP4_IMPL(0x0054792e, FUN_0054792e, "regs(ecx:u32, edx:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798; gfields={0x0083624e:ptr[0x40]:u8{=0,1,2,3,5,6,7,8,9,0xa,0xb,0xc,0xd,0xe,0xf,0x10,0x11,0x12,0x13,0x14,0x20,0x41,0x7f,0x80,0xff}}")
+GP4_IMPL(0x0054792e, GridDraw_RowLabel, "regs(ecx:u32, edx:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798; gfields={0x0083624e:ptr[0x40]:u8{=0,1,2,3,5,6,7,8,9,0xa,0xb,0xc,0xd,0xe,0xf,0x10,0x11,0x12,0x13,0x14,0x20,0x41,0x7f,0x80,0xff}}")

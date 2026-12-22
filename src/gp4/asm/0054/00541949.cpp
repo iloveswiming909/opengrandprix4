@@ -6,8 +6,9 @@
 // (`rep movsb`, direction flag clear) to base + index * 0x300, then [0x830828] is incremented.
 // Leaves eax = the +0xc dword, ecx = 0, esi = source end, edi = destination end; the flags are those of
 // the final `inc dword [0x830828]` with CF kept from `add esi, 0x10`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00541949
-void __cdecl FUN_00541949(gp4::Regs* r) {
+void __cdecl NetPkt0B_Recv_MemBlockChunk_ESI(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(r->esi);
 
     gp4::Regs c = *r;
@@ -40,4 +41,4 @@ void __cdecl FUN_00541949(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::inc32(before, addFlags));
 }
-GP4_IMPL(0x00541949, FUN_00541949, "regs(esi:ptr[0x310]:layout=rec_00541949) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00541914")
+GP4_IMPL(0x00541949, NetPkt0B_Recv_MemBlockChunk_ESI, "regs(esi:ptr[0x310]:layout=rec_00541949) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00541914")
