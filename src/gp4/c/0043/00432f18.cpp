@@ -49,8 +49,9 @@ static inline uint32_t markBytes(UnknownRecord_00432f18* self, bool useCB) {
     return logicFlags8(self->Unknown232);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00432f18
-void __cdecl FUN_00432f18(gp4::Regs* r) {
+void __cdecl PitBox_CheckStopZoneRace_ESI_CF(gp4::Regs* r) {
     UnknownRecord_00432f18* self = reinterpret_cast<UnknownRecord_00432f18*>(static_cast<uintptr_t>(r->esi));
 
     gp4::call_regs(0x00432c21, *r);
@@ -107,4 +108,4 @@ void __cdecl FUN_00432f18(gp4::Regs* r) {
     // clc / stc replace CF; the other flags stay from the last flag writer
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d4u) | (carry ? 1u : 0u);
 }
-GP4_IMPL(0x00432f18, FUN_00432f18, "regs(esi:ptr[0x240]:layout=rec_00432f18) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_00432f18")
+GP4_IMPL(0x00432f18, PitBox_CheckStopZoneRace_ESI_CF, "regs(esi:ptr[0x240]:layout=rec_00432f18) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_00432f18")

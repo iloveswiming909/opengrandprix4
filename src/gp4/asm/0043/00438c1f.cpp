@@ -32,8 +32,9 @@ static inline int32_t entryMax(uint8_t* entry) {
 // maximum (esi on a tie), [0x607ac0] the other. Then runs 0x00402225 (angles -> rotation matrix) on
 // the first into the block 0x00623038 and on the second into 0x00623108. pushal/popal restore every
 // register; the flags are those left by the second call (the `cmp` before it).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00438c1f
-void __cdecl FUN_00438c1f(gp4::Regs* r) {
+void __cdecl PhysBodyColl_OrderPairBigFirst_BuildMats_ESI_EBX(gp4::Regs* r) {
     uint8_t* first = reinterpret_cast<uint8_t*>(r->esi);
     uint8_t* second = reinterpret_cast<uint8_t*>(r->ebx);
     uint8_t* table = GP4_ARRAY(uint8_t, 0x006099c0);
@@ -67,4 +68,4 @@ void __cdecl FUN_00438c1f(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00438c1f, FUN_00438c1f, "regs(ebx:ptr[0x75]:bytes, esi:ptr[0x75]:bytes) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00438c1f, PhysBodyColl_OrderPairBigFirst_BuildMats_ESI_EBX, "regs(ebx:ptr[0x75]:bytes, esi:ptr[0x75]:bytes) -> (cf, pf, af, zf, sf, of)")

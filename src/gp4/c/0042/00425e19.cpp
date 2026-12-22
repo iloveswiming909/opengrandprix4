@@ -31,15 +31,17 @@ struct MulShr {
     }
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nDriveCalc_ThrottleIn, g_nDrive_Flag122AccelScaleQ14, g_nDrive_Flag78AccelScaleQ14, g_nSimTimeStep_fx16, g_nThrottleAboveNeutralScale, g_nThrottleBelowNeutralScale, g_nThrottleNeutralPoint.
 // FUNCTION: GP4 0x00425e19
-// A chain of fixed-point products: (table[edi] * word(esi+0xd6) >> 14) * DAT_00603854 >> 2, then
-// either (for a negative DAT_00603d40 - DAT_00624790) times ((-diff) * DAT_00624798 >> 14) >> 14
+// A chain of fixed-point products: (table[edi] * word(esi+0xd6) >> 14) * g_nSimTimeStep_fx16 >> 2, then
+// either (for a negative g_nDriveCalc_ThrottleIn - g_nThrottleNeutralPoint) times ((-diff) * g_nThrottleBelowNeutralScale >> 14) >> 14
 // using table 0x0063acd4, or (diff >= 0) times (word(esi+0xf6) >> 14) times
-// (diff * DAT_00624794 >> 14), optionally scaled by DAT_006039d8 (byte esi+0x78 bit 6) and
-// DAT_00604164 (byte esi+0x122 bit 4) and finally by word(esi+0xa0), using table 0x00639654.
+// (diff * g_nThrottleAboveNeutralScale >> 14), optionally scaled by g_nDrive_Flag78AccelScaleQ14 (byte esi+0x78 bit 6) and
+// g_nDrive_Flag122AccelScaleQ14 (byte esi+0x122 bit 4) and finally by word(esi+0xa0), using table 0x00639654.
 // ecx is preserved; edx leaves holding the high half of the last imul and the flags are
 // those of the final shrd.
-void __cdecl FUN_00425e19(gp4::Regs* r) {
+void __cdecl Car_CalcDriveForceFromPerfTables(gp4::Regs* r) {
     const Unknown_00425e19_Esi* rec = reinterpret_cast<const Unknown_00425e19_Esi*>(static_cast<uintptr_t>(r->esi));
     const uint32_t index = r->edi;
     MulShr m;
@@ -80,4 +82,4 @@ void __cdecl FUN_00425e19(gp4::Regs* r) {
     r->edx = high;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00425e19, FUN_00425e19, "regs(esi:ptr[0x130]:bytes, edi:u32[0..21]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00425e19, Car_CalcDriveForceFromPerfTables, "regs(esi:ptr[0x130]:bytes, edi:u32[0..21]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

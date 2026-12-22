@@ -32,13 +32,14 @@ static inline uint32_t logicFlags8(uint32_t result) {
     return parityFlag8(result) | (result == 0u ? 0x40u : 0u) | ((result & 0x80u) != 0u ? 0x80u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043259c
 // Per-car timer/state check on the car in esi (edi = the car's track segment). A non-zero deadline
 // at +0x1fc that the clock 0x0066d814 has reached is cleared. Unless byte 0x007c2e75 is set, a car
 // with bit 7 of +0x71 set either runs the state machine 0x00432feb (bit 1 of +0x8d set) or, when
 // bit 7 of +0x230 is set and the segment's flags (+0x92 & 3) are clear, drops bit 7 of +0x71 and
 // bit 2 of +0xfe. The flags (and al on the last paths) are those of the last instruction executed.
-void __cdecl FUN_0043259c(gp4::Regs* r) {
+void __cdecl PitStop_UpdatePerTick_ESI_EDI(gp4::Regs* r) {
     Unknown_0043259c_Car* car = reinterpret_cast<Unknown_0043259c_Car*>(static_cast<uintptr_t>(r->esi));
     const Unknown_0043259c_Seg* seg = reinterpret_cast<const Unknown_0043259c_Seg*>(static_cast<uintptr_t>(r->edi));
 
@@ -83,4 +84,4 @@ void __cdecl FUN_0043259c(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043259c, FUN_0043259c, "regs(eax:u32, edi:ptr[0x9a]:bytes, esi:ptr[0x420]:layout=rec_0043259c+rec_00410894+rec_004087aa) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rows_00434044+state_00432cc2+flag_00622454+state_00432f18+state_004327cd+state_0043260e+state_00432a8b+state_00410894+state_004087aa+state_0066d8c0+counter_0040f0dd+trk_007ad894+state_0040f112+div_0060138c+state_00411109")
+GP4_IMPL(0x0043259c, PitStop_UpdatePerTick_ESI_EDI, "regs(eax:u32, edi:ptr[0x9a]:bytes, esi:ptr[0x420]:layout=rec_0043259c+rec_00410894+rec_004087aa) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rows_00434044+state_00432cc2+flag_00622454+state_00432f18+state_004327cd+state_0043260e+state_00432a8b+state_00410894+state_004087aa+state_0066d8c0+counter_0040f0dd+trk_007ad894+state_0040f112+div_0060138c+state_00411109")

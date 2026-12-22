@@ -24,8 +24,9 @@ static inline uint32_t compareFlags16(uint16_t left, uint16_t right) {
 // stc leave it as it is). Otherwise a car whose bit 6 of +0xfe is set is reset by 0x0042f9f8, and
 // ebx is stored into the car at +0x114 when |mode| == 8 or at +0x118 when |mode| > 8 (signed 16-bit
 // compare). dx keeps |mode|; the flags are those of "cmp dx, 8" with CF cleared by the clc.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042a1ff
-void __cdecl FUN_0042a1ff(gp4::Regs* r) {
+void __cdecl AiTraffic_ApplyPairOrTargetVsCarEBX_CF(gp4::Regs* r) {
     if (GP4_GLOBAL(uint16_t, 0x0060414e) == 0u && GP4_GLOBAL(uint8_t, 0x0060414c) != 0u) {
         gp4::call_regs(0x0042a25b, *r);
         return;
@@ -50,4 +51,4 @@ void __cdecl FUN_0042a1ff(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | (compareFlags16(dx, 8u) & ~1u);
 }
-GP4_IMPL(0x0042a1ff, FUN_0042a1ff, "regs(esi:rec[0x66fef0,0x41c,0..21], ebx:u32, edx:u32) -> (edx, ebx, cf, pf, af, zf, sf, of); globals=layout=state_00403800+state_00411017+cars_0066fef0")
+GP4_IMPL(0x0042a1ff, AiTraffic_ApplyPairOrTargetVsCarEBX_CF, "regs(esi:rec[0x66fef0,0x41c,0..21], ebx:u32, edx:u32) -> (edx, ebx, cf, pf, af, zf, sf, of); globals=layout=state_00403800+state_00411017+cars_0066fef0")

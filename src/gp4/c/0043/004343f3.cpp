@@ -7,6 +7,7 @@ struct Unknown_0063b9e4 {
 };
 static_assert(sizeof(Unknown_0063b9e4) == 0x24, "timer record stride");
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004343f3
 // pushal/popal wrapper (every GPR is restored; the flags are those of the final `cmp ebx, 9`).
 // 1. For each of the 16 rows of the bit table 0x00433fe0 (0x0062ff6c) that is nonzero, and each car
@@ -17,7 +18,7 @@ static_assert(sizeof(Unknown_0063b9e4) == 0x24, "timer record stride");
 //    + car * 4 is not 0xff), clears the timer, sets the car's bit in the category mask (0x00434583)
 //    and, for category 4, arms the timers 1, 2 and 5 at clock + 0xfa / 0x1f4 / 0x3e8 and clears the
 //    car's bytes +0 and +1.
-void __cdecl FUN_004343f3(gp4::Regs* r) {
+void __cdecl CarAnimFb_SimulateFeedbackByTimers(gp4::Regs* r) {
     const uint32_t* row = gp4::cdecl_<0x00433fe0, const uint32_t*>();
     uint32_t edx = r->edx;
 
@@ -83,4 +84,4 @@ void __cdecl FUN_004343f3(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x004343f3, FUN_004343f3, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00433ff8+state_00434557+clock_0066d814+recs_004340b1+state_004343f3")
+GP4_IMPL(0x004343f3, CarAnimFb_SimulateFeedbackByTimers, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00433ff8+state_00434557+clock_0066d814+recs_004340b1+state_004343f3")

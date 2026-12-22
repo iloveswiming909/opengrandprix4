@@ -2,13 +2,15 @@
 
 // Tries each of the 23 entries of the condition tables at 0x0062a0a4 (mask), 0x0062a1b8 and
 // 0x0062a214 (lower bounds on the scaled length) and 0x0062a100 (bits to set) against the mask in
-// eax and the length of the vector (DAT_00629dd4/d8/dc >> 8) packed by 0x00438901; every matching
+// eax and the length of the vector (g_nCarDamage_ImpactVec_X/d8/dc >> 8) packed by 0x00438901; every matching
 // entry adds its bits to the dword at +0x40 of the record in esi and stores the packed vector at
 // +0x48. When the dword is still zero, 0x004378fc must first accept the record (CF clear).
 // pushal ... popal: every GPR survives; the flags are those of the final `cmp ebx, 0x17`, or of the
 // refusing call to 0x004378fc.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nCarDamage_ImpactVec_X.
 // FUNCTION: GP4 0x004389a5
-void __cdecl FUN_004389a5(gp4::Regs* r) {
+void __cdecl CarDamage_ApplyImpactToParts_ESI_EAXregions(gp4::Regs* r) {
     const uint32_t mask = r->eax;
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
@@ -57,4 +59,4 @@ void __cdecl FUN_004389a5(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004389a5, FUN_004389a5, "regs(eax:u32, esi:rec[0x66fef0,0x41c,0..21]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004389a5, CarDamage_ApplyImpactToParts_ESI_EAXregions, "regs(eax:u32, esi:rec[0x66fef0,0x41c,0..21]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

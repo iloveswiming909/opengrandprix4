@@ -39,6 +39,7 @@ static inline void rotate() {
     GP4_GLOBAL(uint16_t, 0x00934df0) = static_cast<uint16_t>(first >> 14);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00437a74
 // pushal ... popal routine on the car record at esi. The vector (+0xa6, +0xaa) is rotated by the angle
 // word 0x629dd2 (Q14 cosine/sine from the table 0x7c5c5c); the first component, floored at word
@@ -48,7 +49,7 @@ static inline void rotate() {
 // pair is rotated back (negated sine) into +0xa6/+0xaa. Then 0x437d47 is called; when esi is the
 // car in 0x679d30 and +0x7a bit 3 is clear, 0x852dbc = 0x66d814 + 500; then 0x418c68 is called.
 // Every register is restored; the flags are those 0x418c68 leaves.
-void __cdecl FUN_00437a74(gp4::Regs* r) {
+void __cdecl Car_ApplyWallBounceToVelocity_ESI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     gp4::Regs c = *r;
 
@@ -105,4 +106,4 @@ void __cdecl FUN_00437a74(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00437a74, FUN_00437a74, "regs(esi:ptr[0x41c]:layout=car_004129fa+rec_00418c68) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00437d47+state_00418c68+state_0043247d")
+GP4_IMPL(0x00437a74, Car_ApplyWallBounceToVelocity_ESI, "regs(esi:ptr[0x41c]:layout=car_004129fa+rec_00418c68) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00437d47+state_00418c68+state_0043247d")

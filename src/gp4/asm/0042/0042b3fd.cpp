@@ -7,6 +7,7 @@ struct Unknown_0042b3fd_Segment {
     uint16_t Unknown62;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042b3fd
 // esi = point (two dwords), edi = segment record. When edi lies below the pit boundary [0x00891500]
 // 0x0042b3b8 is tried first (it moves edi on to a linked record); CF = 0 from it returns CF = 0
@@ -15,7 +16,7 @@ struct Unknown_0042b3fd_Segment {
 // edx = the segment's lane word (+0x60 when byte [0x868582] is negative, else +0x62) + 0x50,
 // ecx = the (possibly moved) segment, CF = 1 and the other flags those of 0x00403d57. ebx, ebp, esi
 // and edi are restored.
-void __cdecl FUN_0042b3fd(gp4::Regs* r) {
+void __cdecl Car_CalcLatInParallelPitSeg_ESI_EDI_CF(gp4::Regs* r) {
     const uint32_t* point = reinterpret_cast<const uint32_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t segment = r->edi;
     uint32_t eax = r->eax;
@@ -61,4 +62,4 @@ void __cdecl FUN_0042b3fd(gp4::Regs* r) {
     r->ecx = segment;
     r->eflags = (r->eflags & ~0x8d5u) | (rotate.eflags & 0x8d5u) | 1u;  // stc
 }
-GP4_IMPL(0x0042b3fd, FUN_0042b3fd, "regs(esi:ptr[0x40]:layout=pos_00405cf8, edi:rec[0x8943a0,0x160,0..25]) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_00405a12+links_0042b3c8+segw_0042b3fd")
+GP4_IMPL(0x0042b3fd, Car_CalcLatInParallelPitSeg_ESI_EDI_CF, "regs(esi:ptr[0x40]:layout=pos_00405cf8, edi:rec[0x8943a0,0x160,0..25]) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_00405a12+links_0042b3c8+segw_0042b3fd")

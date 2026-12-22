@@ -54,8 +54,9 @@ static inline uint32_t nextSegment(uint32_t segment) {
 // sign change it interpolates the crossing point (0x624834/0x624838) between the last two offset
 // vectors, takes its length (0x4010f3) and returns min(|cos(h) << 10 / max(|len * sin(h) >> 14|, 0x100)|,
 // 0x10000) with h = (word [edi] - word [esi+0x18]) / 2. With no negative step at all it returns 0.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00427f3c
-void __cdecl FUN_00427f3c(gp4::Regs* r) {
+void __cdecl CornerLookahead_CalcTurnInCurvature_Left_ESI_EDI_RetEAX(gp4::Regs* r) {
     const uint32_t start = r->edi;
     uint8_t* vector = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
@@ -172,4 +173,4 @@ void __cdecl FUN_00427f3c(gp4::Regs* r) {
     r->ebp = static_cast<uint32_t>(cosine);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00427f3c, FUN_00427f3c, "regs(edi:rec[0x8943a0,0x160,0..29], esi:ptr[0x20]:bytes) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+walk_00427f3c")
+GP4_IMPL(0x00427f3c, CornerLookahead_CalcTurnInCurvature_Left_ESI_EDI_RetEAX, "regs(edi:rec[0x8943a0,0x160,0..29], esi:ptr[0x20]:bytes) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+walk_00427f3c")

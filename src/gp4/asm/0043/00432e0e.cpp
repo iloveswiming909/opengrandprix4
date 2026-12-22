@@ -56,6 +56,7 @@ struct Unknown_00432e0e_Body {
     uint8_t Unknown232;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00432e0e
 // esi = car record, edi = word pointer. Builds ebp (signed word) from the cosine table
 // 0x007c5c5c at index (0x4000 - |+0x0e - [edi]|) and the words +0x90 and +0x11c / +0x11e (picked
@@ -63,7 +64,7 @@ struct Unknown_00432e0e_Body {
 // depending on the slot index from 0x00432c21 (kinds 0, 1, 2; index >= 3 tests the sign of
 // (+0x90 >> 8) ^ byte 0x00868582). CF set (stc) = rejected; clear (clc) = accepted, in which case
 // bit 1 of +0xcb and +0x232 may be set. The other flags are those of the last flag writer.
-void __cdecl FUN_00432e0e(gp4::Regs* r) {
+void __cdecl PitGarage_CheckStopZone_ESI_CF(gp4::Regs* r) {
     Unknown_00432e0e_Body* self = reinterpret_cast<Unknown_00432e0e_Body*>(static_cast<uintptr_t>(r->esi));
     const int16_t* other = reinterpret_cast<const int16_t*>(static_cast<uintptr_t>(r->edi));
 
@@ -162,4 +163,4 @@ void __cdecl FUN_00432e0e(gp4::Regs* r) {
     r->ebp = static_cast<uint32_t>(ebp);
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d4u) | (carry ? 1u : 0u);
 }
-GP4_IMPL(0x00432e0e, FUN_00432e0e, "regs(edx:u32, edi:ptr[0x40]:bytes, esi:ptr[0x240]:layout=rec_00432f18) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00432f18")
+GP4_IMPL(0x00432e0e, PitGarage_CheckStopZone_ESI_CF, "regs(edx:u32, edi:ptr[0x40]:bytes, esi:ptr[0x240]:layout=rec_00432f18) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00432f18")

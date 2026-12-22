@@ -28,15 +28,17 @@ struct Unknown_0043bee0_Input {
     uint8_t Unknown04;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nTrackWet_LaneColumn, g_nTrackWet_LaneDrylineCut, g_nTrackWet_LaneMinWetness, g_nTrackWet_LaneWaterLevel.
 // FUNCTION: GP4 0x0043bee0
-// Publishes the sample's byte +1 (DAT_00622834), min(byte +3, byte +1) (DAT_00602fa4) and byte +4
-// clamped to 0 below 0x10 and to 16 * table[byte+1 >> 4] (table 0x937dd0) (DAT_00622838), then for
-// each of six channels (DAT_00622830 = 0..5) looks the channel up with 0x0041ef48 at
-// max(max(16 * channel + byte+1 - 0x50, byte+0) - DAT_00622838, DAT_00602fa4) and accumulates
+// Publishes the sample's byte +1 (g_nTrackWet_LaneWaterLevel), min(byte +3, byte +1) (g_nTrackWet_LaneMinWetness) and byte +4
+// clamped to 0 below 0x10 and to 16 * table[byte+1 >> 4] (table 0x937dd0) (g_nTrackWet_LaneDrylineCut), then for
+// each of six channels (g_nTrackWet_LaneColumn = 0..5) looks the channel up with 0x0041ef48 at
+// max(max(16 * channel + byte+1 - 0x50, byte+0) - g_nTrackWet_LaneDrylineCut, g_nTrackWet_LaneMinWetness) and accumulates
 // result * gain[channel] (gains at 0x622888). Returns eax = min(0xbf, (sum + 0x2000 : high of the last
-// product) >> 14) and edx = DAT_00622838; ebp, ecx, edi and esi are preserved and the flags are those
+// product) >> 14) and edx = g_nTrackWet_LaneDrylineCut; ebp, ecx, edi and esi are preserved and the flags are those
 // of `cmp eax, 0xbf`.
-void __cdecl FUN_0043bee0(gp4::Regs* r) {
+void __cdecl TrackWet_CalcWetnessAvgOver6Lanes_EBX_RetEAX_EDX(gp4::Regs* r) {
     const Unknown_0043bee0_Input* in = reinterpret_cast<const Unknown_0043bee0_Input*>(static_cast<uintptr_t>(r->ebx));
 
     const int32_t position = in->Unknown01;
@@ -79,4 +81,4 @@ void __cdecl FUN_0043bee0(gp4::Regs* r) {
     r->edx = GP4_GLOBAL(uint32_t, 0x00622838);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043bee0, FUN_0043bee0, "regs(ebx:ptr[0x10]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0043bee0, TrackWet_CalcWetnessAvgOver6Lanes_EBX_RetEAX_EDX, "regs(ebx:ptr[0x10]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

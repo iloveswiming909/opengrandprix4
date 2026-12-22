@@ -48,8 +48,9 @@ static inline uint32_t setLow16(uint32_t reg, uint16_t v) {
     return (reg & 0xffff0000u) | v;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042bb90
-void __cdecl FUN_0042bb90(gp4::Regs* r) {
+void __cdecl AiTraffic_RaiseLatMoveRateForSidestep(gp4::Regs* r) {
     uint8_t* self = (uint8_t*)r->esi;
     uint8_t* other = (uint8_t*)r->ebx;
     uint8_t* rec = (uint8_t*)r->edi;
@@ -183,4 +184,4 @@ void __cdecl FUN_0042bb90(gp4::Regs* r) {
     r->ebp = ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042bb90, FUN_0042bb90, "regs(esi:ptr[0x17c]:layout=rec_0042bb90, edi:ptr[0x168]:layout=link_0042bb90, ebx:ptr[0xa4]:layout=other_0042bb90, eax:u32, ecx:u32, edx:u32, ebp:u32) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0042bb90")
+GP4_IMPL(0x0042bb90, AiTraffic_RaiseLatMoveRateForSidestep, "regs(esi:ptr[0x17c]:layout=rec_0042bb90, edi:ptr[0x168]:layout=link_0042bb90, ebx:ptr[0xa4]:layout=other_0042bb90, eax:u32, ecx:u32, edx:u32, ebp:u32) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0042bb90")

@@ -60,8 +60,9 @@ static int checkPair(gp4::Regs& c, uint32_t& flags, const Unknown_0042b17e_Car* 
 // the case (0xc0, 0xa0, 0x60 or 0). CF = 1 means "no result" (stc), CF = 0 that one of the lookups
 // 0x0042b27b / 0x0042b318 / 0x0042b563 / 0x0042b4b3 filled the gap words; the other registers and flags are
 // those the last callee leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042b17e
-void __cdecl FUN_0042b17e(gp4::Regs* r) {
+void __cdecl AiTraffic_CalcLatPositionsAtSegOffset_EAX_CF(gp4::Regs* r) {
     const Unknown_0042b17e_Car* const self = reinterpret_cast<const Unknown_0042b17e_Car*>(static_cast<uintptr_t>(r->esi));
     const Unknown_0042b17e_Car* const other = reinterpret_cast<const Unknown_0042b17e_Car*>(static_cast<uintptr_t>(r->ebx));
 
@@ -134,4 +135,4 @@ void __cdecl FUN_0042b17e(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d4u) | carry;
 }
-GP4_IMPL(0x0042b17e, FUN_0042b17e,"regs(eax:rec[0,0x160,0..3],ecx:u32,edx:u32,ebx:ptr[0x29c]:layout=car_00431ffb+car_004035c3+pos_00405cf8+car_0042b17e+car_0043c677,esi:ptr[0x29c]:layout=car_00431ffb+car_004035c3+pos_00405cf8+car_0042b17e+car_0043c677) -> (eax,ebx,ecx,edx,esi,ebp,cf,pf,af,zf,sf,of); globals=fuzz:i32+layout=state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e")
+GP4_IMPL(0x0042b17e, AiTraffic_CalcLatPositionsAtSegOffset_EAX_CF,"regs(eax:rec[0,0x160,0..3],ecx:u32,edx:u32,ebx:ptr[0x29c]:layout=car_00431ffb+car_004035c3+pos_00405cf8+car_0042b17e+car_0043c677,esi:ptr[0x29c]:layout=car_00431ffb+car_004035c3+pos_00405cf8+car_0042b17e+car_0043c677) -> (eax,ebx,ecx,edx,esi,ebp,cf,pf,af,zf,sf,of); globals=fuzz:i32+layout=state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e")

@@ -5,8 +5,9 @@
 // ([0x0062d2b0] << 16) + 0x40000000, otherwise eax = offset + [0x0062d2ac] and the angle term is
 // ([0x0062d2b0] << 16) - 0x40000000. The term plus the dword [edi+0xe4] is saved (push edx, popped
 // into ecx at the end) and 0x00404796 runs with edx = 0; its eax/edx/flags are the result.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043353e
-void __cdecl FUN_0043353e(gp4::Regs* r) {
+void __cdecl PitGarage_CalcGaragePoint_EDI_RetEAX_EDX_ECX(gp4::Regs* r) {
     const bool leftSide = GP4_GLOBAL(int8_t, 0x00868582) < 0;
     gp4::call_regs(0x004320b2, *r);
     uint32_t term;
@@ -23,4 +24,4 @@ void __cdecl FUN_0043353e(gp4::Regs* r) {
     gp4::call_regs(0x00404796, *r);
     r->ecx = term;
 }
-GP4_IMPL(0x0043353e, FUN_0043353e, "regs(edi:ptr[0x118]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0043353e, PitGarage_CalcGaragePoint_EDI_RetEAX_EDX_ECX, "regs(edi:ptr[0x118]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -14,15 +14,17 @@ static inline uint32_t addFlags(uint32_t a, uint32_t b, uint32_t res) {
         | ((((a ^ res) & (b ^ res)) >> 31) << 11);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nTrackCfg_RefLapTimeMs, g_nTyreChoice_EvalCurType, g_nTyreChoice_EvalNewType, g_nTyreChoice_ForecastWeight, g_nWeatherFc_HorizonTime.
 // FUNCTION: GP4 0x0043c28a
 // Fixed-point (14 fractional bits) interpolation between two entries of two
-// int32 tables (0x006227c4 and 0x0063b844), indexed by DAT_006227e8 / DAT_006227ec.
-// The blend factor is (DAT_0062d238 << 15) / (max(DAT_00622778, 300) * 1000) times
-// DAT_006227a0 (>> 14), clamped to 0..0x4000. The result in eax is
+// int32 tables (0x006227c4 and 0x0063b844), indexed by g_nTyreChoice_EvalNewType / g_nTyreChoice_EvalCurType.
+// The blend factor is (g_nTrackCfg_RefLapTimeMs << 15) / (max(g_nWeatherFc_HorizonTime, 300) * 1000) times
+// g_nTyreChoice_ForecastWeight (>> 14), clamped to 0..0x4000. The result in eax is
 // ((A[i]-A[j]) - (B[i]-B[j])) * factor >> 14, plus (B[i]-B[j]); the flags are those
 // of that final add, except CF which is set (stc) when the sign is clear, else clear.
 // ebp, ebx, ecx and edx are preserved.
-void __cdecl FUN_0043c28a(gp4::Regs* r) {
+void __cdecl TyreChoice_IsNewTypeBetterWithin2Laps_CF(gp4::Regs* r) {
     int32_t scale = GP4_GLOBAL(int32_t, 0x00622778);
     if (scale < 300) {
         scale = 300;
@@ -54,4 +56,4 @@ void __cdecl FUN_0043c28a(gp4::Regs* r) {
     r->eax = res;
     r->eflags = fl;
 }
-GP4_IMPL(0x0043c28a, FUN_0043c28a, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0043c28a")
+GP4_IMPL(0x0043c28a, TyreChoice_IsNewTypeBetterWithin2Laps_CF, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0043c28a")

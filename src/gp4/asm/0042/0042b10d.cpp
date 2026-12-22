@@ -73,11 +73,13 @@ static inline bool overlaps(uint32_t& eax, uint32_t& edx, uint32_t& flags) {
     return !(edx < fourth);
 }
 
-// Interval-overlap test of the address pair (eax, edx) against DAT_00891500 and the two intervals
-// [DAT_00866ef4, DAT_00866ef0) / [DAT_00866ed0, DAT_00866ed4) widened by 0x580. CF = 1 (stc) when it
+// Interval-overlap test of the address pair (eax, edx) against g_dwTrackSeg_PitFirstSegPtr and the two intervals
+// [g_dwTrackSeg_MainSegAtPitExitZone, g_dwTrackSeg_MainSegAtPitEntryZone) / [g_pPitSeg_ZoneStart, g_pPitSeg_ZoneEnd) widened by 0x580. CF = 1 (stc) when it
 // holds, 0 (clc) otherwise; the other flags are those of the last arithmetic instruction.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dwTrackSeg_MainSegAtPitEntryZone, g_dwTrackSeg_MainSegAtPitExitZone, g_dwTrackSeg_PitFirstSegPtr, g_pPitSeg_ZoneEnd, g_pPitSeg_ZoneStart.
 // FUNCTION: GP4 0x0042b10d
-void __cdecl FUN_0042b10d(gp4::Regs* r) {
+void __cdecl AiTraffic_ArePitAndMainSegNearSameJoin_EAX_EDX_CF(gp4::Regs* r) {
     uint32_t eax = r->eax;
     uint32_t edx = r->edx;
     uint32_t flags = 0;
@@ -87,4 +89,4 @@ void __cdecl FUN_0042b10d(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | (flags & ~1u) | (hit ? 1u : 0u);
 }
-GP4_IMPL(0x0042b10d, FUN_0042b10d, "regs(eax:rec[0x8943a0,0x160,0..11], edx:rec[0x8943a0,0x160,0..11]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=win_0042b10d")
+GP4_IMPL(0x0042b10d, AiTraffic_ArePitAndMainSegNearSameJoin_EAX_EDX_CF, "regs(eax:rec[0x8943a0,0x160,0..11], edx:rec[0x8943a0,0x160,0..11]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=win_0042b10d")

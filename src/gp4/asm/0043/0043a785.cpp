@@ -14,8 +14,9 @@ static inline uint32_t parity_flag(uint32_t value) {
     return (b & 1u) ? 0u : 4u;   // PF set when the low byte has an even number of set bits
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043a785
-void __cdecl FUN_0043a785(gp4::Regs* r) {
+void __cdecl PhysBodyContact_CalcPitchScaleAndLimit_EAX_EDX(gp4::Regs* r) {
     uint8_t* first = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->eax));
     uint8_t* second = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edx));
 
@@ -53,4 +54,4 @@ void __cdecl FUN_0043a785(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043a785, FUN_0043a785, "regs(eax:ptr[0x78]:layout=obj_0043a785, edx:ptr[0x78]:layout=obj_0043a785) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carcc_0043a785")
+GP4_IMPL(0x0043a785, PhysBodyContact_CalcPitchScaleAndLimit_EAX_EDX, "regs(eax:ptr[0x78]:layout=obj_0043a785, edx:ptr[0x78]:layout=obj_0043a785) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carcc_0043a785")

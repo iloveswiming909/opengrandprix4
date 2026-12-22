@@ -75,8 +75,9 @@ static inline uint16_t guardedDivide(uint16_t* dx, uint16_t ax, uint16_t cx) {
 // ([ebx+0x100] - [ebx+0x9a]) disagrees in sign with [ebx+0xda] or the gap (+0xe2 difference, or
 // 0x0040dc8a when either car has bit 1 of +0x9c) is below [0x00603b66]. Otherwise a clamped
 // ratio, floored at [0x00623e02], goes through 0x00426100 into word [esi+0x21e] and CF is set.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004255d4
-void __cdecl FUN_004255d4(gp4::Regs* r) {
+void __cdecl AiFollow_CalcSpeedChangeForCarAhead_Old16_CF(gp4::Regs* r) {
     const Unknown_004255d4_Car* other = reinterpret_cast<const Unknown_004255d4_Car*>(static_cast<uintptr_t>(r->ebx));
     Unknown_004255d4_Car* car = reinterpret_cast<Unknown_004255d4_Car*>(static_cast<uintptr_t>(r->esi));
 
@@ -158,4 +159,4 @@ void __cdecl FUN_004255d4(gp4::Regs* r) {
     car->Unknown21E = static_cast<uint16_t>(r->eax);
     r->eflags |= gp4::CF;
 }
-GP4_IMPL(0x004255d4, FUN_004255d4, "regs(eax:u32, ecx:u32, edx:u32, ebx:ptr[0x228]:layout=other_004255d4, esi:ptr[0x228]:layout=rec_00426091) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); cases=400; globals=fuzz:i32+layout=state_00426091+cache_00426091+gain_004255d4")
+GP4_IMPL(0x004255d4, AiFollow_CalcSpeedChangeForCarAhead_Old16_CF, "regs(eax:u32, ecx:u32, edx:u32, ebx:ptr[0x228]:layout=other_004255d4, esi:ptr[0x228]:layout=rec_00426091) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); cases=400; globals=fuzz:i32+layout=state_00426091+cache_00426091+gain_004255d4")

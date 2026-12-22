@@ -19,11 +19,12 @@ static inline uint32_t cmpFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00437859
 // ebx = car pointer [0x629e00], esi = car pointer [0x629e04]. For each of the two cars whose dword +0x40
 // differs from +0x44, runs 0x00418cdd with eax = that car and edx = the other one. The flags are those of
 // the last compare or of the last callee.
-void __cdecl FUN_00437859(gp4::Regs* r) {
+void __cdecl CarColl_SetContactSoundsOnPartChange(gp4::Regs* r) {
     r->ebx = GP4_GLOBAL(uint32_t, 0x00629e00);
     r->esi = GP4_GLOBAL(uint32_t, 0x00629e04);
 
@@ -45,4 +46,4 @@ void __cdecl FUN_00437859(gp4::Regs* r) {
         gp4::call_regs(0x00418cdd, *r);
     }
 }
-GP4_IMPL(0x00437859, FUN_00437859, "regs() -> (eax, ebx, edx, esi, cf, pf, af, zf, sf, of); globals=layout=state_00437888+sel_004377a4+state_004371f3+state_00418cdd+pair_00437859")
+GP4_IMPL(0x00437859, CarColl_SetContactSoundsOnPartChange, "regs() -> (eax, ebx, edx, esi, cf, pf, af, zf, sf, of); globals=layout=state_00437888+sel_004377a4+state_004371f3+state_00418cdd+pair_00437859")

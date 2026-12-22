@@ -36,13 +36,15 @@ static inline int32_t scaled(int32_t value, int32_t factor) {
     return static_cast<int32_t>(static_cast<uint32_t>(static_cast<uint64_t>(product) >> 14));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_wRace_TotalLaps.
 // FUNCTION: GP4 0x00431b00
 // pushal/popal wrapper: only memory and the flags change. With floor = max(eax - 0x80, 0) and
-// span = (max(word DAT_007c2e96 - byte esi[0x70] + 1, 0)) << 6: floor >= span stores 0 in esi[0x198] (flags of
+// span = (max(word g_wRace_TotalLaps - byte esi[0x70] + 1, 0)) << 6: floor >= span stores 0 in esi[0x198] (flags of
 // that compare); otherwise esi[0x198] = n = 1 when floor >= 0.4166*span, 2 when floor >= 0.2917*span, else 3, and
 // bytes 0x199/0x19a/0x19b receive (max(esi[0x70] - 1, 0)*64 + floor, then + (span - floor)/n each) >> 6. The
 // flags of that path are those of the last "shr ebx, 6". Bytes 0x199..0x19b start at 0x6e, 0x136 is cleared.
-void __cdecl FUN_00431b00(gp4::Regs* r) {
+void __cdecl PitStrategy_SetStopsFromFuel_EAX_ESI(gp4::Regs* r) {
     Unknown_00431b00_Esi* record = reinterpret_cast<Unknown_00431b00_Esi*>(static_cast<uintptr_t>(r->esi));
     const int32_t input = static_cast<int32_t>(r->eax);
 
@@ -100,4 +102,4 @@ void __cdecl FUN_00431b00(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00431b00, FUN_00431b00, "regs(eax:i32[-200..8000], esi:ptr[0x1a8]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00431b00, PitStrategy_SetStopsFromFuel_EAX_ESI, "regs(eax:i32[-200..8000], esi:ptr[0x1a8]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

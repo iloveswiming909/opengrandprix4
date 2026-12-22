@@ -48,8 +48,9 @@ static inline uint8_t segmentFlags(uint32_t segment) {
 // * [0x6f2bf0] >> 14) and, once nonzero, rescaling it by the speed estimate [0x624854] updated
 // from the grip tables 0x62488c / 0x63a194 / 0x63acd4. The result is ecx * [0x624860] >> 14,
 // at least [0x62480c] (set by 0x00428481). ebx, ecx, edx, ebp, esi, edi are saved and restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004284e1
-void __cdecl FUN_004284e1(gp4::Regs* r) {
+void __cdecl CornerLookahead_CalcMaxTurnDemand_EAXn_ESI_EDI_RetEAX(gp4::Regs* r) {
     const uint32_t count = r->eax;
     if (count == 0u) {
         r->eflags = (r->eflags & ~0x8d5u) | logicFlags32(0u);
@@ -259,4 +260,4 @@ void __cdecl FUN_004284e1(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004284e1, FUN_004284e1, "regs(eax:u32[0..28], edx:u32, edi:rec[0x8943a0,0x160,0..25], esi:ptr[0x2a0]:layout=car_0043c677+rec_00427880+car_004154d5) -> (eax, cf, pf, af, zf, sf, of); globals=layout=ring_008943a0+words_008943a0+walk_00427f3c+look_00428216+segw_00427bc1+line_008943a0+state_00427d4b+state_00427880+state_004154d5+state_00426947")
+GP4_IMPL(0x004284e1, CornerLookahead_CalcMaxTurnDemand_EAXn_ESI_EDI_RetEAX, "regs(eax:u32[0..28], edx:u32, edi:rec[0x8943a0,0x160,0..25], esi:ptr[0x2a0]:layout=car_0043c677+rec_00427880+car_004154d5) -> (eax, cf, pf, af, zf, sf, of); globals=layout=ring_008943a0+words_008943a0+walk_00427f3c+look_00428216+segw_00427bc1+line_008943a0+state_00427d4b+state_00427880+state_004154d5+state_00426947")

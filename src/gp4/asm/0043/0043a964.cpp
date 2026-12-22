@@ -59,6 +59,7 @@ static inline AxisResult axis(const uint8_t* a, const uint8_t* b, uint32_t posOf
     return out;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043a964
 // Compares two records (esi, ebx) on two axes (x at +0, y at +4; velocities at +0xa4/+0xa8).
 // CF clear when the first axis (x) shows a gap of at least 0x42666 (nothing more is tested),
@@ -66,7 +67,7 @@ static inline AxisResult axis(const uint8_t* a, const uint8_t* b, uint32_t posOf
 // axis' difference and its velocity-corrected value differ). eax/edx hold the last axis'
 // values; ecx and ebp are preserved (push/pop). Flags are those of the last cmp (or the
 // xor on the sign-differs exit), with CF replaced by clc/stc.
-void __cdecl FUN_0043a964(gp4::Regs* r) {
+void __cdecl CarCollision_SweptNearTestXZ_ESI_EBX_CF(gp4::Regs* r) {
     const uint8_t* const from = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint8_t* const to = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->ebx));
     const uint32_t limit = 0x42666u;
@@ -90,4 +91,4 @@ void __cdecl FUN_0043a964(gp4::Regs* r) {
         r->eflags = (r->eflags & ~0x8d5u) | subFlags(y.eax, limit) | 1u;
     }
 }
-GP4_IMPL(0x0043a964, FUN_0043a964, "regs(ebx:ptr[0xb0]:bytes, esi:ptr[0xb0]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0043a964, CarCollision_SweptNearTestXZ_ESI_EBX_CF, "regs(ebx:ptr[0xb0]:bytes, esi:ptr[0xb0]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

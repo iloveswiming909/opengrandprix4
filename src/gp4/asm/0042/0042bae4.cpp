@@ -38,8 +38,9 @@ struct Unknown_0042bae4_Record {
 // non-zero dword at +0x114 (stc, flags of the failing TEST). Otherwise: word +0xea = 0, +0xfe
 // bit 6 set / bit 4 cleared, 0x0042784b run on the record, +0x135 bit 2 set, the global pointer
 // 0x6043d8 cleared when it equals esi, and the dword at +0x114 = ebx (clc, flags of the cmp).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042bae4
-void __cdecl FUN_0042bae4(gp4::Regs* r) {
+void __cdecl AiTraffic_StartPairPosSide_ESI_EBX_CF(gp4::Regs* r) {
     Unknown_0042bae4_Record* record =
         reinterpret_cast<Unknown_0042bae4_Record*>(static_cast<uintptr_t>(r->esi));
     const uint32_t value = r->ebx;
@@ -65,4 +66,4 @@ void __cdecl FUN_0042bae4(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042bae4, FUN_0042bae4, "regs(esi:ptr[0x420]:layout=car_0042ba87, ebx:u32) -> (cf, pf, af, zf, sf, of); globals=layout=state_00403800+state_004059ef+eq_0042ba87")
+GP4_IMPL(0x0042bae4, AiTraffic_StartPairPosSide_ESI_EBX_CF, "regs(esi:ptr[0x420]:layout=car_0042ba87, ebx:u32) -> (cf, pf, af, zf, sf, of); globals=layout=state_00403800+state_004059ef+eq_0042ba87")

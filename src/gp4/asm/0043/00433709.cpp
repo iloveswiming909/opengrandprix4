@@ -302,8 +302,9 @@ static void steer(gp4::Regs* r, gp4::Regs& c, uint8_t* car) {
     finish(r, c, car);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00433709
-void __cdecl FUN_00433709(gp4::Regs* r) {
+void __cdecl PitGuide_PullCarToStopPoint_ESI_EDI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t segment = r->edi;
     gp4::Regs c = *r;
@@ -502,4 +503,4 @@ void __cdecl FUN_00433709(gp4::Regs* r) {
     }
     fromLane(r, c, car);
 }
-GP4_IMPL(0x00433709, FUN_00433709, "regs(eax:u32, ecx:u32, edx:u32, ebp:u32, esi:ptr[0x420]:layout=car_00431ffb+rec_00432f18+car_004168fd+car_0042dd4b+car_00433709, edi:rec[0x8943a0,0x160,0..25]) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carbg_0066fef0+search_0066d82c+list_0066fe3c+flags_00430449+state_00432330+state_00431ffb+state_004059ef+geom_008943a0+rec_00433c4c+rate_00603854+state_00433709+cars_00433709")
+GP4_IMPL(0x00433709, PitGuide_PullCarToStopPoint_ESI_EDI, "regs(eax:u32, ecx:u32, edx:u32, ebp:u32, esi:ptr[0x420]:layout=car_00431ffb+rec_00432f18+car_004168fd+car_0042dd4b+car_00433709, edi:rec[0x8943a0,0x160,0..25]) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carbg_0066fef0+search_0066d82c+list_0066fe3c+flags_00430449+state_00432330+state_00431ffb+state_004059ef+geom_008943a0+rec_00433c4c+rate_00603854+state_00433709+cars_00433709")

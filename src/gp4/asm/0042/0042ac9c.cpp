@@ -35,8 +35,9 @@ struct Unknown_0042ac9c_Other {
 // Stores into [0x00604154] the high byte of either the negated [ebx+0x90] (when the +-0x300 window
 // test against [ebx+0x11c]/[ebx+0x11e] fails) or of [esi+0x90] - [ebx+0x90] (when it holds).
 // edx keeps its high half; the flags are those of the final neg/sub.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042ac9c
-void __cdecl FUN_0042ac9c(gp4::Regs* r) {
+void __cdecl AiTraffic_ChoosePassSideByOtherCarRoom(gp4::Regs* r) {
     const Unknown_0042ac9c_Subject* self = reinterpret_cast<const Unknown_0042ac9c_Subject*>(static_cast<uintptr_t>(r->ebx));
     const Unknown_0042ac9c_Other* other = reinterpret_cast<const Unknown_0042ac9c_Other*>(static_cast<uintptr_t>(r->esi));
 
@@ -82,4 +83,4 @@ void __cdecl FUN_0042ac9c(gp4::Regs* r) {
     r->edx = (r->edx & 0xffff0000u) | result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042ac9c, FUN_0042ac9c, "regs(edx:u32, ebx:ptr[0x128]:bytes, esi:ptr[0x98]:bytes) -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0042ac9c, AiTraffic_ChoosePassSideByOtherCarRoom, "regs(edx:u32, ebx:ptr[0x128]:bytes, esi:ptr[0x98]:bytes) -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

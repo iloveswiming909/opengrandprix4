@@ -134,6 +134,7 @@ static inline void finish(gp4::Regs* r, uint32_t flags) {
     r->eflags = (r->eflags & ~kArithFlags) | flags;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043981a
 // pushal routine, ecx = edge index (the caller tries edges 0..11 and stops on CF). The edge joins
 // vertices [0x607ec8 + 4*ecx] and [0x607ecc + 4*ecx]. CF=1 when either endpoint's outcode is 0
@@ -142,7 +143,7 @@ static inline void finish(gp4::Regs* r, uint32_t flags) {
 // recomputing the clipped endpoint's outcode, for at most 6 rounds ([0x607da0] counts them,
 // [0x607da4] keeps the maximum); CF=0 after the sixth. GPRs are restored; the other flags are
 // those of the last or/and/test/cmp before the clc/stc.
-void __cdecl FUN_0043981a(gp4::Regs* r) {
+void __cdecl PhysBodyColl_ClipBoxBSegIntoBoxA_ECX_CF(gp4::Regs* r) {
     const uint32_t* const edges = GP4_ARRAY(uint32_t, 0x00607ec8);
     const uint32_t first = edges[r->ecx];
     const uint32_t second = edges[r->ecx + 1u];
@@ -242,4 +243,4 @@ void __cdecl FUN_0043981a(gp4::Regs* r) {
         }
     }
 }
-GP4_IMPL(0x0043981a, FUN_0043981a, "regs(ecx:u32[0..11]) -> (cf, pf, af, zf, sf, of); globals=layout=clip_0043981a")
+GP4_IMPL(0x0043981a, PhysBodyColl_ClipBoxBSegIntoBoxA_ECX_CF, "regs(ecx:u32[0..11]) -> (cf, pf, af, zf, sf, of); globals=layout=clip_0043981a")

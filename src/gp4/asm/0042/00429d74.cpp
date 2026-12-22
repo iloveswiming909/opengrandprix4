@@ -27,8 +27,9 @@ static inline int32_t absWordDiff(uint16_t a, uint16_t b) {
     return d;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00429d74
-void __cdecl FUN_00429d74(gp4::Regs* r) {
+void __cdecl Car_IsOnRacingLine_CF(gp4::Regs* r) {
     void* rec = (void*)r->esi;
     int32_t eax = GP4_FIELD(int32_t, rec, 0x1a0);
     uint32_t flags = cmpFlags((uint32_t)eax, GP4_GLOBAL(uint32_t, 0x00603e0c));
@@ -53,4 +54,4 @@ void __cdecl FUN_00429d74(gp4::Regs* r) {
     r->eax = (uint32_t)eax;
     r->eflags = (r->eflags & ~0x8d5u) | flags | (carry ? 1u : 0u);
 }
-GP4_IMPL(0x00429d74, FUN_00429d74, "regs(edx:u32, esi:ptr[0x41e]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00429d74, Car_IsOnRacingLine_CF, "regs(edx:u32, esi:ptr[0x41e]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -29,8 +29,9 @@ static inline uint32_t logicFlags8(uint8_t res) {
     return f;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042bb41
-void __cdecl FUN_0042bb41(gp4::Regs* r) {
+void __cdecl AiTraffic_BrakeWhenNoRoomBesideCar_AXgap(gp4::Regs* r) {
     const int16_t ax = (int16_t)r->eax;
     const uint8_t* edi = (const uint8_t*)r->edi;
     const uint8_t* ebx = (const uint8_t*)r->ebx;
@@ -66,4 +67,4 @@ void __cdecl FUN_0042bb41(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042bb41, FUN_0042bb41, "regs(eax:u32, ebx:ptr[0xd4], esi:ptr[0xd4], edi:ptr[0x5c]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0042bb41, AiTraffic_BrakeWhenNoRoomBesideCar_AXgap, "regs(eax:u32, ebx:ptr[0xd4], esi:ptr[0xd4], edi:ptr[0x5c]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

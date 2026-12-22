@@ -22,12 +22,13 @@ static inline uint32_t orFlags32(uint32_t result) {
     return parityFlag(result) | (result == 0u ? 0x40u : 0u) | ((result & 0x80000000u) != 0u ? 0x80u : 0u);
 }
 
-// When byte DAT_007c2ea9 is 0x80, three random 16-bit draws (0x0043269a, eax = threshold 0x2aaa,
+// When byte sessionType is 0x80, three random 16-bit draws (0x0043269a, eax = threshold 0x2aaa,
 // 0x1000 and 0x800) set bits 2, 0x10 and 0x20 of ebp; the result is stored as a word at +0x64 of the
 // record in esi. ebp is the result register (cleared first); eax and the flags are those left by
 // the last draw / bit set.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004326ca
-void __cdecl FUN_004326ca(gp4::Regs* r) {
+void __cdecl PitScene_RollRandomSceneMask_ESI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     r->ebp = 0;
 
@@ -62,4 +63,4 @@ void __cdecl FUN_004326ca(gp4::Regs* r) {
     GP4_FIELD(uint16_t, record, 0x64) = static_cast<uint16_t>(r->ebp);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004326ca, FUN_004326ca, "regs(esi:ptr[0x70]:bytes) -> (eax, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0+state_0040f112")
+GP4_IMPL(0x004326ca, PitScene_RollRandomSceneMask_ESI, "regs(esi:ptr[0x70]:bytes) -> (eax, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0+state_0040f112")

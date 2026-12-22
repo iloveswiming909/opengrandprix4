@@ -8,8 +8,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return ((value & 1u) == 0u) ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043b9c5
-void __cdecl FUN_0043b9c5(gp4::Regs* r) {
+void __cdecl CarSetup_FillMissingDiffBytes_EDI(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
     // Two 16-bit words at +0x2e and +0x2c: when the high byte is zero it is
@@ -38,4 +39,4 @@ void __cdecl FUN_0043b9c5(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043b9c5, FUN_0043b9c5, "regs(edi:ptr[0x40]:bytes) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0043b9c5, CarSetup_FillMissingDiffBytes_EDI, "regs(edi:ptr[0x40]:bytes) -> (cf, pf, af, zf, sf, of)")

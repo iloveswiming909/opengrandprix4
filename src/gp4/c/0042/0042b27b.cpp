@@ -33,8 +33,9 @@ static inline uint32_t logicFlags8(uint32_t result) {
 // difference second - first to 0x00604404. eax = first, cx = that difference (high half of ecx =
 // high half of the second result); ebx, edx, esi and ebp are
 // whatever the second 0x004035c3 call leaves; edi is preserved.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042b27b
-void __cdecl FUN_0042b27b(gp4::Regs* r) {
+void __cdecl AiTraffic_CalcLatPositionsAtSeg_Normal(gp4::Regs* r) {
     uint8_t* const carB = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
     uint8_t* const carS = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
@@ -97,4 +98,4 @@ void __cdecl FUN_0042b27b(gp4::Regs* r) {
     r->ebp = call.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | subFlags16(secondWord, firstWord);
 }
-GP4_IMPL(0x0042b27b, FUN_0042b27b, "regs(ebx:ptr[0x29c]:layout=car_00431ffb+car_004035c3+car_0042b17e, esi:ptr[0x29c]:layout=car_00431ffb+car_004035c3+car_0042b17e, ecx:u32) -> (eax, ebx, ecx, edx, esi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+step_0042b17e")
+GP4_IMPL(0x0042b27b, AiTraffic_CalcLatPositionsAtSeg_Normal, "regs(ebx:ptr[0x29c]:layout=car_00431ffb+car_004035c3+car_0042b17e, esi:ptr[0x29c]:layout=car_00431ffb+car_004035c3+car_0042b17e, ecx:u32) -> (eax, ebx, ecx, edx, esi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+step_0042b17e")

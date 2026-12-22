@@ -21,13 +21,15 @@ static inline uint32_t subFlags(uint32_t left, uint32_t right) {
 }
 
 // pushal ... popal: every register comes back; the flags of the last writer stay.
-// With DAT_0063963d != 0 that is "cmp byte [0x63963d], 0" (CF = OF = AF = 0, ZF = 0), otherwise
+// With g_bRigidBody_IsLoosePart != 0 that is "cmp byte [0x63963d], 0" (CF = OF = AF = 0, ZF = 0), otherwise
 // the "sub eax, [0x6082a8]" of the Z difference.
-// Copies the point behind DAT_0060982c (x/y/z at +0/+4/+8) to the one behind DAT_00609860, or,
-// when DAT_0063963d == 0, subtracts DAT_006082a0/a4/a8 first, rotates the result with
+// Copies the point behind g_dwRigidBody_CurContactPlanePtr (x/y/z at +0/+4/+8) to the one behind g_dwRigidBody_CurContactPtr, or,
+// when g_bRigidBody_IsLoosePart == 0, subtracts g_nRigidBody_CarRefPos_X/a4/a8 first, rotates the result with
 // 0x00401e2e (body 0x00622cf8) and stores the rounded vector there.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bRigidBody_IsLoosePart, g_dwRigidBody_CurContactPlanePtr, g_dwRigidBody_CurContactPtr, g_nRigidBody_CarRefPos_X.
 // FUNCTION: GP4 0x004251e7
-void __cdecl FUN_004251e7(gp4::Regs* r) {
+void __cdecl RigidBody_SetContactRecPlanePoint(gp4::Regs* r) {
     uint8_t* dest = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(GP4_GLOBAL(uint32_t, 0x00609860)));
     uint8_t* source = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(GP4_GLOBAL(uint32_t, 0x0060982c)));
     const uint8_t mode = GP4_GLOBAL(uint8_t, 0x0063963d);
@@ -61,4 +63,4 @@ void __cdecl FUN_004251e7(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004251e7, FUN_004251e7, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=view_00609860")
+GP4_IMPL(0x004251e7, RigidBody_SetContactRecPlanePoint, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=view_00609860")

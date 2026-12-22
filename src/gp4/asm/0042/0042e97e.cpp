@@ -52,6 +52,7 @@ static inline uint32_t carInLane(int32_t lane) {
     return GP4_FIELD(uint32_t, GP4_ARRAY(uint8_t, 0x006041a4), lane);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042e97e
 // Looks for the car to follow/pass from the car at esi in the lane 0x60414e (side byte 0x60414c):
 // the car of that lane (0x6041a4 table) when it is ahead by less than [0x603afc] with a body gap of
@@ -62,7 +63,7 @@ static inline uint32_t carInLane(int32_t lane) {
 // closing speed (stored at +0xd4, below [0x6039a4]: 0x603ecc = that car) decide. CF set = blocked or
 // moving out of the car's own lane (+0xfe bit 6 or lane != +0xea); eax, ebx, edi and 0x603e70 are
 // restored, ecx/edx and the other flags are those of the last instructions on the path.
-void __cdecl FUN_0042e97e(gp4::Regs* r) {
+void __cdecl AiLaneFree_CheckNewLaneClear_CF(gp4::Regs* r) {
     const uint32_t self = r->esi;
     const uint16_t savedWord = GP4_GLOBAL(uint16_t, 0x00603e70);
     gp4::Regs c = *r;
@@ -267,4 +268,4 @@ void __cdecl FUN_0042e97e(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d4u) | carry;
 }
-GP4_IMPL(0x0042e97e, FUN_0042e97e, "regs(eax:u32, ebx:rec[0x66fef0,0x41c,0..21], ecx:u32, edx:u32, esi:rec[0x66fef0,0x41c,0..21]) -> (ecx, edx, cf, pf, af, zf, sf, of); cases=800; globals=layout=carbg_0066fef0+cars_0066fef0+pair_0042e8e6+flags_00430449+state_00426091+gap_0042a533+walk_0042e06a+cursor_006043fc+order_0042e97e+lane_0042e97e")
+GP4_IMPL(0x0042e97e, AiLaneFree_CheckNewLaneClear_CF, "regs(eax:u32, ebx:rec[0x66fef0,0x41c,0..21], ecx:u32, edx:u32, esi:rec[0x66fef0,0x41c,0..21]) -> (ecx, edx, cf, pf, af, zf, sf, of); cases=800; globals=layout=carbg_0066fef0+cars_0066fef0+pair_0042e8e6+flags_00430449+state_00426091+gap_0042a533+walk_0042e06a+cursor_006043fc+order_0042e97e+lane_0042e97e")

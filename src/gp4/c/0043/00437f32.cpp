@@ -14,10 +14,11 @@ static inline uint32_t addFlags(uint32_t a, uint32_t b, uint32_t res) {
         | ((((a ^ res) & (b ^ res)) >> 31) << 11);
 }
 
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nTmpPoint_X, g_nTmpPoint_Z.
 // FUNCTION: GP4 0x00437f32
 // Tests the point (DAT_00629de4, DAT_00629de8) against two edge records: for each of
 // the offsets (DAT_006f3d6c/70, then DAT_006f3d74/78) it stores the difference vector
-// in DAT_00934df0/DAT_00934df4 and takes the fixed-point (>> 14) dot product with the
+// in g_nTmpPoint_X/g_nTmpPoint_Z and takes the fixed-point (>> 14) dot product with the
 // normal (DAT_00629df0, DAT_00629dec). Returns CF set (stc) when the first dot product
 // is negative, or when the second is non-negative; CF clear otherwise. The flags are
 // those of the last dot-product add. eax and ebx are preserved; edx is left holding the

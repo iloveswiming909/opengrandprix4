@@ -35,8 +35,9 @@ static inline uint32_t setBitBoth(uint32_t baseA, uint32_t baseB, uint32_t slot,
 // Marks bit `edx` (0..63) of slot `eax` in two 64-bit bit sets: the low dword pair when the bit is
 // below 0x20, the high pair (bit - 0x20) otherwise. Preserves edx; leaves the flags of the
 // cmp/sub with CF replaced by the last bts.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00434063
-void __cdecl FUN_00434063(gp4::Regs* r) {
+void __cdecl FlagPost_SetEventBit(gp4::Regs* r) {
     const int32_t bit = static_cast<int32_t>(r->edx);
     const uint32_t slot = r->eax;
     uint32_t flags;
@@ -53,4 +54,4 @@ void __cdecl FUN_00434063(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (flags & ~1u) | previous;
 }
-GP4_IMPL(0x00434063, FUN_00434063, "regs(edx:i32[0..63], eax:u32[0..31]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00434063, FlagPost_SetEventBit, "regs(edx:i32[0..63], eax:u32[0..31]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

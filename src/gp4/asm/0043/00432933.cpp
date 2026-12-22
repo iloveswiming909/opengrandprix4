@@ -30,8 +30,9 @@ struct Unknown_00432933_Car {
 // +0x8d / +0x161 / +0x82), zeroes the dwords +0x40 / +0x44, runs 0x0040fbf3, sets +0x82 bit 0 and +0x83
 // bit 5, zeroes the word +0x168 and runs 0x004087aa. popal restores every register; the flags are those
 // 0x004087aa leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00432933
-void __cdecl FUN_00432933(gp4::Regs* r) {
+void __cdecl PitStop_RepairDamageAndClearFailure_ESI(gp4::Regs* r) {
     Unknown_00432933_Car* const car = reinterpret_cast<Unknown_00432933_Car*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs c = *r;
@@ -78,4 +79,4 @@ void __cdecl FUN_00432933(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00432933, FUN_00432933, "regs(esi:ptr[0x358]:layout=car_00431ffb+rec_00410894+rec_004087aa) -> (cf,pf,af,zf,sf,of); globals=fuzz:i32+layout=state_00410894+state_004087aa+trk_007ad894+circ_007adb50+codes_0043ba12+curves_0062ecb0+div_0060138c")
+GP4_IMPL(0x00432933, PitStop_RepairDamageAndClearFailure_ESI, "regs(esi:ptr[0x358]:layout=car_00431ffb+rec_00410894+rec_004087aa) -> (cf,pf,af,zf,sf,of); globals=fuzz:i32+layout=state_00410894+state_004087aa+trk_007ad894+circ_007adb50+codes_0043ba12+curves_0062ecb0+div_0060138c")

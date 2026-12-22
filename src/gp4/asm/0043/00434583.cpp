@@ -23,8 +23,9 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
 // `bts dword [ptr + eax*4], edx`. eax and edx are saved and restored. The flags are those of the
 // address `add eax, [0x62ff64]`, with CF replaced by the bit's old value (bts defines only CF;
 // the oracle model leaves the other flags as the add made them).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00434583
-void __cdecl FUN_00434583(gp4::Regs* r) {
+void __cdecl CarAnimFb_SetEventBit_EAXtype_EDXdrv(gp4::Regs* r) {
     const uint32_t scaled = r->eax << 2;
     const uint32_t table = GP4_GLOBAL(uint32_t, 0x0062ff64);
     const uint32_t bitOffset = r->edx;
@@ -39,4 +40,4 @@ void __cdecl FUN_00434583(gp4::Regs* r) {
     const uint32_t addFlags = addFlags32(scaled, table);
     r->eflags = (r->eflags & ~0x8d5u) | (addFlags & ~1u) | ((old & mask) != 0u ? 1u : 0u);
 }
-GP4_IMPL(0x00434583, FUN_00434583, "regs(eax:u32[0..15], edx:u32[0..31]) -> (cf, pf, af, zf, sf, of); globals=layout=state_00434583")
+GP4_IMPL(0x00434583, CarAnimFb_SetEventBit_EAXtype_EDXdrv, "regs(eax:u32[0..15], edx:u32[0..31]) -> (cf, pf, af, zf, sf, of); globals=layout=state_00434583")

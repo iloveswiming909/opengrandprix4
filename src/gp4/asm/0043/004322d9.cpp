@@ -29,8 +29,9 @@ static inline uint32_t logicFlags(uint32_t result) {
 
 // Returns with CF clear when the entry's range value (edx) minus the 11-bit field of
 // the linked record lies inside [0x62a940, 0x62a93c); CF set otherwise.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004322d9
-void __cdecl FUN_004322d9(gp4::Regs* r) {
+void __cdecl PitLane_SegsToOwnBoxStop_ESI_RetEAX_CF(gp4::Regs* r) {
     const uint8_t* body = (const uint8_t*)r->esi;
 
     const uint32_t edx = (uint32_t)(body[0xfd] & 0x1fu) * 3u
@@ -75,4 +76,4 @@ void __cdecl FUN_004322d9(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004322d9, FUN_004322d9, "regs(esi:rec[0x66fef0,0x41c,0..21]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=cars_0066fef0")
+GP4_IMPL(0x004322d9, PitLane_SegsToOwnBoxStop_ESI_RetEAX_CF, "regs(esi:rec[0x66fef0,0x41c,0..21]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=cars_0066fef0")

@@ -14,11 +14,13 @@ static inline uint32_t commonFlags(uint32_t lhs, uint32_t rhs, uint32_t result) 
 }
 
 // Pushes the pair (ebx, edx) onto two parallel dword stacks (values at 0x006077e4, keys at
-// 0x00607860) whose byte offset is DAT_006077dc; the offset advances by 4 and the stack holds
+// 0x00607860) whose byte offset is g_nAiTraffic_NearbyListBytes; the offset advances by 4 and the stack holds
 // at most 0x74 / 4 entries. eax is preserved. The flags are those of "cmp eax, 0x74" when full,
 // else of "add eax, 4".
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nAiTraffic_NearbyListBytes.
 // FUNCTION: GP4 0x0042a0fb
-void __cdecl FUN_0042a0fb(gp4::Regs* r) {
+void __cdecl AiTraffic_AddCarToNearbyList_EBX_EDX(gp4::Regs* r) {
     const uint32_t value = r->ebx;
     const uint32_t key = r->edx;
     const uint32_t offset = GP4_GLOBAL(uint32_t, 0x006077dc);
@@ -42,4 +44,4 @@ void __cdecl FUN_0042a0fb(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042a0fb, FUN_0042a0fb, "regs(ebx:u32, edx:u32) -> (cf, pf, af, zf, sf, of); globals=layout=state_0042fa52")
+GP4_IMPL(0x0042a0fb, AiTraffic_AddCarToNearbyList_EBX_EDX, "regs(ebx:u32, edx:u32) -> (cf, pf, af, zf, sf, of); globals=layout=state_0042fa52")

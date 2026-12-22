@@ -19,6 +19,7 @@ static inline uint32_t addFlags32(uint32_t dst, uint32_t src) {
         | ((~(dst ^ src) & (dst ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00424cf5
 // Starts the object slot of the car in esi: the car's object number (byte +0x202) goes to +0x25e,
 // marks slot [0x63bcfc + n] as 2 and [0x63bd3c + n] as the number, clears the 0x78-byte object record
@@ -26,7 +27,7 @@ static inline uint32_t addFlags32(uint32_t dst, uint32_t src) {
 // "all" mask (+0x74), flags +0x6f |= 3, runs 0x424878 with the car's mask ~[esi+0x40] & 0x7fffff and
 // finally stamps the object's due time +0x60 with the clock [0x66d814] + 0xa4cb80. pushal/popal
 // restore every register; clc replaces CF in the flags of the last add.
-void __cdecl FUN_00424cf5(gp4::Regs* r) {
+void __cdecl PhysBody_CreateCarBodySlot_ESI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t slot = GP4_FIELD(uint8_t, car, 0x202);
     GP4_FIELD(uint8_t, car, 0x25e) = static_cast<uint8_t>(slot);
@@ -59,4 +60,4 @@ void __cdecl FUN_00424cf5(gp4::Regs* r) {
     GP4_FIELD(uint32_t, object, 0x60) = due;
     r->eflags = (r->eflags & ~0x8d5u) | (addFlags32(clock, 0x00a4cb80u) & ~1u);
 }
-GP4_IMPL(0x00424cf5, FUN_00424cf5, "regs(esi:ptr[0x41c]:layout=car_0041e500+rec_00420e1d+car_00424878+car_00424cf5) -> (cf, pf, af, zf, sf, of); globals=layout=state_0042458b+state_00420e1d+blk_00424553+state_0066d8c0+state_0041bce9+state_00444517+state_00424a21+state_0043c4d9")
+GP4_IMPL(0x00424cf5, PhysBody_CreateCarBodySlot_ESI, "regs(esi:ptr[0x41c]:layout=car_0041e500+rec_00420e1d+car_00424878+car_00424cf5) -> (cf, pf, af, zf, sf, of); globals=layout=state_0042458b+state_00420e1d+blk_00424553+state_0066d8c0+state_0041bce9+state_00444517+state_00424a21+state_0043c4d9")

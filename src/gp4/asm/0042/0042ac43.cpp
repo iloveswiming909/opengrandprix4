@@ -34,8 +34,9 @@ struct Unknown_0042ac43_Other {
 // When |[esi+0x90] - [ebx+0x90]| is below [0x00603aec] and [0x00603af4] - ax is not negative,
 // stores into [esi+0xe0] a doubly scaled copy of that difference clamped to [0x00603af8].
 // edx and ecx keep their high halves on the early exits; eax is preserved.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042ac43
-void __cdecl FUN_0042ac43(gp4::Regs* r) {
+void __cdecl Aero_SetSlipstreamBehindCarEBX_Human_AXgap(gp4::Regs* r) {
     Unknown_0042ac43_Subject* subject = reinterpret_cast<Unknown_0042ac43_Subject*>(static_cast<uintptr_t>(r->esi));
     const Unknown_0042ac43_Other* other = reinterpret_cast<const Unknown_0042ac43_Other*>(static_cast<uintptr_t>(r->ebx));
 
@@ -85,4 +86,4 @@ void __cdecl FUN_0042ac43(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(static_cast<uint64_t>(second) >> 32);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042ac43, FUN_0042ac43, "regs(eax:u32, ecx:u32, edx:u32, ebx:ptr[0x98]:bytes, esi:ptr[0xe8]:bytes) -> (ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0042ac43, Aero_SetSlipstreamBehindCarEBX_Human_AXgap, "regs(eax:u32, ecx:u32, edx:u32, ebx:ptr[0x98]:bytes, esi:ptr[0xe8]:bytes) -> (ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

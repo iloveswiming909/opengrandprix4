@@ -94,8 +94,9 @@ static __declspec(noinline) void orientRecord(gp4::Regs& c, uint8_t* body, const
 // nonzero tracks maxima, zero minima). If every side was reached, derives two clamped angles,
 // the orientation (0x43a079) and a contact point and fills the 0x34-byte record at [0x60982c];
 // CF clear. Otherwise CF set. pushal/popal: all registers are preserved.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043a32a
-void __cdecl FUN_0043a32a(gp4::Regs* r) {
+void __cdecl PhysBodyContact_BuildPlaneFromBodyESI_CF(gp4::Regs* r) {
     uint8_t* const obj = (uint8_t*)r->esi;
     gp4::Regs c = *r;
     c.st_in = 0;
@@ -202,4 +203,4 @@ void __cdecl FUN_0043a32a(gp4::Regs* r) {
     // popal keeps the flags of the last add (rec+8); clc clears CF.
     r->eflags = (r->eflags & ~0x8d5u) | (addFlags(lastLeft, lastRight) & ~1u);
 }
-GP4_IMPL(0x0043a32a, FUN_0043a32a, "regs(esi:ptr[0x78]:layout=obj_0043ac7f) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=shape_006099c0+bounds_0043a295+view_00609860+ang_006231d8")
+GP4_IMPL(0x0043a32a, PhysBodyContact_BuildPlaneFromBodyESI_CF, "regs(esi:ptr[0x78]:layout=obj_0043ac7f) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=shape_006099c0+bounds_0043a295+view_00609860+ang_006231d8")

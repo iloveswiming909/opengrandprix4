@@ -1,5 +1,6 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00429fcd
 // Two cases for the car record in esi and the segment record in edi:
 //  - segment byte +0x92 bit 0, car byte +0x71 bit 7 set and car byte +0x8d bit 1 clear: the dword
@@ -8,7 +9,7 @@
 //    is cleared and the byte +0x234 is reloaded from the segment pointer [esi+0x1b8] (byte +0x2a, or
 //    +0x8d when its byte +0x51 has bit 7); 0x00603e6c is cleared, 0x00425cb3 runs with al = byte
 //    +0x234 and its ax / dx become the words +0xbc / +0xbe. The flags are the callee's.
-void __cdecl FUN_00429fcd(gp4::Regs* r) {
+void __cdecl CornerSpeed_RecalcForCurrentCorner_ESI_EDI(gp4::Regs* r) {
     uint8_t* const car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint8_t* const segment = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->edi));
 
@@ -43,4 +44,4 @@ void __cdecl FUN_00429fcd(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (call.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00429fcd, FUN_00429fcd, "regs(eax:u32, ecx:u32, edi:ptr[0x9a]:bytes, esi:ptr[0x420]:layout=car_0042ba87+rec_00409416+car_00429fcd+gears_0041034e) -> (ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0042595c+ring_008943a0+words_008943a0+words_00413090+engine_00413606+lanes_00429fcd")
+GP4_IMPL(0x00429fcd, CornerSpeed_RecalcForCurrentCorner_ESI_EDI, "regs(eax:u32, ecx:u32, edi:ptr[0x9a]:bytes, esi:ptr[0x420]:layout=car_0042ba87+rec_00409416+car_00429fcd+gears_0041034e) -> (ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0042595c+ring_008943a0+words_008943a0+words_00413090+engine_00413606+lanes_00429fcd")

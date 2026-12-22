@@ -53,6 +53,7 @@ struct Unknown_00435945_Body {
     int16_t Blend418;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00435945
 // Per-body steering/force smoothing step. eax starts as word +0x180 blended by 0x00435893. When
 // bit 3 of +0xe6 is set it is mixed once more: eax = eax * q1 >> 14 + (word +0x6a * (byte +0x1d0 <<
@@ -62,7 +63,7 @@ struct Unknown_00435945_Body {
 // |ebx| (1 when zero), clamped to +-[0x006013ac], and dword +0x3c becomes that value << 16.
 // Any other mode returns after 0x004358f8 with the flags of the failing byte compare; the 2..5
 // path leaves the flags of the final "shl eax, 16".
-void __cdecl FUN_00435945(gp4::Regs* r) {
+void __cdecl SteerWheel_UpdateDrawnAngle_ESI(gp4::Regs* r) {
     Unknown_00435945_Body* body = reinterpret_cast<Unknown_00435945_Body*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs s = *r;
@@ -156,4 +157,4 @@ void __cdecl FUN_00435945(gp4::Regs* r) {
     r->ebp = s.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00435945, FUN_00435945, "regs(ebx:u32, ecx:u32, ebp:u32, esi:ptr[0x420]:layout=rec_00435945) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=engine_00413606+state_00435945")
+GP4_IMPL(0x00435945, SteerWheel_UpdateDrawnAngle_ESI, "regs(ebx:u32, ecx:u32, ebp:u32, esi:ptr[0x420]:layout=rec_00435945) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=engine_00413606+state_00435945")

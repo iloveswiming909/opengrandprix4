@@ -37,8 +37,9 @@ static inline uint32_t shl16Flags(uint32_t value) {
         | (((value >> 16) & 1u) != 0u ? 1u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00433590
-void __cdecl FUN_00433590(gp4::Regs* r) {
+void __cdecl PitGuide_CalcTimeToStopQ16_RetEAX(gp4::Regs* r) {
     // push ebp / push edx are restored: only eax and the flags change
     const uint32_t value = GP4_GLOBAL(uint32_t, 0x00601bc0);
     const int32_t signedValue = static_cast<int32_t>(value);
@@ -102,4 +103,4 @@ void __cdecl FUN_00433590(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00433590, FUN_00433590, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00433590, PitGuide_CalcTimeToStopQ16_RetEAX, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -1,12 +1,14 @@
 #include <gp4/gp4.h>
 
-// For each of the DAT_00609864 records (0x64 bytes) at 0x00621aa0: stores its address in
-// DAT_00609860 and runs the four per-record steps 0x004020d8, 0x00425321, 0x004253e3 and
+// For each of the g_nRigidBody_ContactCount records (0x64 bytes) at 0x00621aa0: stores its address in
+// g_dwRigidBody_CurContactPtr and runs the four per-record steps 0x004020d8, 0x00425321, 0x004253e3 and
 // 0x00425395 in turn. The registers the steps change carry from one to the next (and into the next
 // record); ecx is the loop counter, saved around the calls. The flags are ZF|PF in every case: the
 // test of a zero count, or the final equal "cmp ecx, [0x609864]".
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dwRigidBody_CurContactPtr, g_nRigidBody_ContactCount.
 // FUNCTION: GP4 0x00425431
-void __cdecl FUN_00425431(gp4::Regs* r) {
+void __cdecl RigidBody_UpdateContactRecsPerSubstep(gp4::Regs* r) {
     const uint32_t count = GP4_GLOBAL(uint32_t, 0x00609864);
     if (count != 0u) {
         gp4::Regs state = *r;
@@ -34,4 +36,4 @@ void __cdecl FUN_00425431(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x00425431, FUN_00425431, "regs() -> (eax, ebx, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=layout=view_00609860+recs_00621aa0")
+GP4_IMPL(0x00425431, RigidBody_UpdateContactRecsPerSubstep, "regs() -> (eax, ebx, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=layout=view_00609860+recs_00621aa0")

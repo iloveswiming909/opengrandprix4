@@ -12,8 +12,9 @@ static inline uint32_t CompareFlags16(uint16_t lhs, uint16_t rhs) {
         | (((lhs ^ rhs) & (lhs ^ result) & 0x8000u) >> 4);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004371f3
-void __cdecl FUN_004371f3(gp4::Regs* r) {
+void __cdecl CarColl_SetDamageThresholdModeByDifficulty(gp4::Regs* r) {
     uint8_t* body = GP4_GLOBAL(uint8_t*, 0x00629e04);
     GP4_GLOBAL(uint8_t, 0x00629f30) = 0u;
     uint32_t flags = 0u;
@@ -31,4 +32,4 @@ void __cdecl FUN_004371f3(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004371f3, FUN_004371f3, "regs() -> (cf,pf,af,zf,sf,of); globals=layout=state_004371f3")
+GP4_IMPL(0x004371f3, CarColl_SetDamageThresholdModeByDifficulty, "regs() -> (cf,pf,af,zf,sf,of); globals=layout=state_004371f3")

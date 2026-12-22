@@ -24,12 +24,14 @@ static inline uint32_t subFlags(uint32_t left, uint32_t right) {
 }
 
 // Advances the address in eax by edx and wraps it inside one of two ring buffers: the one that
-// ends at DAT_00866ef8 / restarts at DAT_00891500 (for addresses at or above DAT_00891500), or
-// the one that ends at DAT_00866ecc / restarts at 0x008943a0 (below it). The flags are those of
+// ends at g_dwTrackSeg_PitLastSegPtr / restarts at g_dwTrackSeg_PitFirstSegPtr (for addresses at or above g_dwTrackSeg_PitFirstSegPtr), or
+// the one that ends at g_dwTrackSeg_MainLastSegPtr / restarts at 0x008943a0 (below it). The flags are those of
 // the last arithmetic instruction executed. (The "test byte [esi+0x71], 0x80" is dead: both
 // outcomes continue at the next instruction.)
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dwTrackSeg_MainLastSegPtr, g_dwTrackSeg_PitFirstSegPtr, g_dwTrackSeg_PitLastSegPtr.
 // FUNCTION: GP4 0x00429339
-void __cdecl FUN_00429339(gp4::Regs* r) {
+void __cdecl TrackSeg_AddByteOfsWithWrap_EAXseg_EDXofs_RetEAX(gp4::Regs* r) {
     uint32_t value = r->eax;
     const uint32_t delta = r->edx;
     uint32_t flags;
@@ -76,4 +78,4 @@ void __cdecl FUN_00429339(gp4::Regs* r) {
     r->eax = value;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00429339, FUN_00429339, "regs(eax:u32, edx:u32, esi:ptr[0x80]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00429339, TrackSeg_AddByteOfsWithWrap_EAXseg_EDXofs_RetEAX, "regs(eax:u32, edx:u32, esi:ptr[0x80]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

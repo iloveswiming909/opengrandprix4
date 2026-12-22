@@ -19,8 +19,9 @@ static inline uint32_t cmp16Flags(uint16_t left, uint16_t right) {
         | (((left ^ right) & (left ^ result) & 0x8000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004317f3
-void __cdecl FUN_004317f3(gp4::Regs* r) {
+void __cdecl Track_HasPosTurnIn20SegsAhead_ESI_CF(gp4::Regs* r) {
     // Walks up to 20 of the 0x160-byte records after the one at [esi+0x1c], wrapping at the
     // ends of the two record ranges. CF set (and the walk stops) at the first record whose
     // signed word +0x14 is above 0x100; CF clear if none is. Other flags are those of that cmp.
@@ -50,4 +51,4 @@ void __cdecl FUN_004317f3(gp4::Regs* r) {
     r->ecx = count;
     r->eflags = (r->eflags & ~0x8d5u) | (flags & ~1u) | (found ? 1u : 0u);
 }
-GP4_IMPL(0x004317f3, FUN_004317f3, "regs(esi:u32[0x66fef0..0x66fef0]) -> (eax, ecx, cf, pf, af, zf, sf, of); globals=layout=ring_004317ae")
+GP4_IMPL(0x004317f3, Track_HasPosTurnIn20SegsAhead_ESI_CF, "regs(esi:u32[0x66fef0..0x66fef0]) -> (eax, ecx, cf, pf, af, zf, sf, of); globals=layout=ring_004317ae")

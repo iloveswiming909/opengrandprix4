@@ -31,6 +31,7 @@ static inline uint32_t addFlags32(uint32_t dst, uint32_t src, uint32_t result) {
         | (((~(dst ^ src) & (dst ^ result)) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00434e7d
 // Per-car update on the record at esi. A rate is built from the byte +0x227 (relative to the byte
 // 0x007ad9f5) and the word +0xba with the factors 0x602a54..0x602a64; 0x4000 minus it is stored in
@@ -43,7 +44,7 @@ static inline uint32_t addFlags32(uint32_t dst, uint32_t src, uint32_t result) {
 // the weight 0x602a7c, calling 0x440df7 after each step. When +0xe5 bit 2 is set, |(+0xe - +0xec) *
 // 2 * +0x9a| >> 8 is added to one dword of the 0x66ec60 table (row by the car number +0x7c, column
 // by the byte table 0x66d936), saturating to 0x7fffffff on carry.
-void __cdecl FUN_00434e7d(gp4::Regs* r) {
+void __cdecl Car_TickFuelEngineTempAndAiTyreWear_ESI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     gp4::Regs c = *r;
 
@@ -178,4 +179,4 @@ void __cdecl FUN_00434e7d(gp4::Regs* r) {
     r->ebp = ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00434e7d, FUN_00434e7d, "regs(esi:ptr[0x278]:bytes, ecx:u32, ebp:u32) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=counter_0040f0dd+state_00434e7d")
+GP4_IMPL(0x00434e7d, Car_TickFuelEngineTempAndAiTyreWear_ESI, "regs(esi:ptr[0x278]:bytes, ecx:u32, ebp:u32) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=counter_0040f0dd+state_00434e7d")

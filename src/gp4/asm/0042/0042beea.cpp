@@ -21,6 +21,7 @@ static inline uint8_t* bytesAt(uint32_t address) {
     return reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(address));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042beea
 // Car pair esi / ebx (pushal ... popal: every register is restored). The gap word [0x603e70] is set to
 // the +0xe2 difference of the two cars (or 0x0040dc8a when either has bit 1 of +0x9c) for the duration
@@ -32,7 +33,7 @@ static inline uint8_t* bytesAt(uint32_t address) {
 // gap word changes sign or shrinks by less than the word [0x603eb4]; such a pass is undone (the four
 // result words [0x604404], [0x604402], [0x603d9c], [0x6077c7] get their previous values back). CF = 0
 // (clc) then; the other flags are those of the last test / cmp / shr / dec.
-void __cdecl FUN_0042beea(gp4::Regs* r) {
+void __cdecl AiTraffic_CalcLatGapOverLookaheadSegs_CF(gp4::Regs* r) {
     gp4::Regs s = *r;
     s.st_in = 0;
     s.st_out = 0;
@@ -159,4 +160,4 @@ void __cdecl FUN_0042beea(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00603e70) = savedGap;
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d4u);
 }
-GP4_IMPL(0x0042beea, FUN_0042beea, "regs(eax:u32, ebx:ptr[0x29c]:layout=car_00431ffb+car_004035c3+pos_00405cf8+car_0042b17e+car_0043c677, ecx:u32, edx:u32, esi:ptr[0x29c]:layout=car_00431ffb+car_004035c3+pos_00405cf8+car_0042b17e+car_0043c677, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+segw_0042b3fd")
+GP4_IMPL(0x0042beea, AiTraffic_CalcLatGapOverLookaheadSegs_CF, "regs(eax:u32, ebx:ptr[0x29c]:layout=car_00431ffb+car_004035c3+pos_00405cf8+car_0042b17e+car_0043c677, ecx:u32, edx:u32, esi:ptr[0x29c]:layout=car_00431ffb+car_004035c3+pos_00405cf8+car_0042b17e+car_0043c677, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+segw_0042b3fd")

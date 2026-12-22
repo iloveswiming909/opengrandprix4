@@ -47,11 +47,12 @@ static inline uint16_t recordDelta(const gp4::Regs* r, const Unknown_0042d665_Pa
     return static_cast<uint16_t>(call.eax);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042d665
 // ecx = byte offset into edi, edi = source record, esi / ebx = the two bodies. CF clear when the
 // second weighted comparison fails (returns with CF set otherwise); ebp and edx hold the last
 // products, the flags are those of the final 32-bit cmp with CF forced by clc / stc.
-void __cdecl FUN_0042d665(gp4::Regs* r) {
+void __cdecl AiPassZone_CanCarEBXPassOnSide_ECX_CF(gp4::Regs* r) {
     const uint32_t ecxIn = r->ecx;
     Unknown_0042d665_Source* source = reinterpret_cast<Unknown_0042d665_Source*>(static_cast<uintptr_t>(r->edi));
     const Unknown_0042d665_Pair* self = reinterpret_cast<const Unknown_0042d665_Pair*>(static_cast<uintptr_t>(r->esi));
@@ -112,4 +113,4 @@ void __cdecl FUN_0042d665(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042d665, FUN_0042d665, "regs(ecx:i32[8..24], edi:ptr[0xb1]:layout=seg_0042d665, esi:ptr[0x225]:bytes, ebx:ptr[0x225]:bytes) -> (edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0042d665, AiPassZone_CanCarEBXPassOnSide_ECX_CF, "regs(ecx:i32[8..24], edi:ptr[0xb1]:layout=seg_0042d665, esi:ptr[0x225]:bytes, ebx:ptr[0x225]:bytes) -> (edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

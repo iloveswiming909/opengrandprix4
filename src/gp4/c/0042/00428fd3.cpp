@@ -75,6 +75,7 @@ struct Unknown_00428fd3_Car {
     uint8_t Unknown294;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00428fd3
 // Steering / lateral-offset hand-over for the car at esi (edi = its track segment). After
 // 0x00428bea, bit 3 of +0xfe is cleared. With bit 7 of +0xcb clear (or +0x273 bit 7 clear without
@@ -84,7 +85,7 @@ struct Unknown_00428fd3_Car {
 // with +0xca bit 0 the group 0x00428a53 / 0x00428efb runs first; with +0xe5 and +0xcb bit 4 both
 // set +0x1ce gets bit 5 and +0xb4 is cleared and the routine ends. The tail finally copies +0xb4
 // to +0x180 and (<< 16) to +0x3c and clears +0x1f8 unless bit 0 of +0xe5 is set.
-void __cdecl FUN_00428fd3(gp4::Regs* r) {
+void __cdecl AI_UpdateSteering_TrackModel_ESI_EDI(gp4::Regs* r) {
     Unknown_00428fd3_Car* car = reinterpret_cast<Unknown_00428fd3_Car*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs c = *r;
@@ -176,4 +177,4 @@ void __cdecl FUN_00428fd3(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00428fd3, FUN_00428fd3, "regs(esi:ptr[0x420]:layout=car_004129fa+car_00431ffb+car_0040362e+car_00426fa5+rec_004295fe+car_004035c3+car_004035f7+car_0042b17e+car_00428bea, edi:rec[0x8943a0,0x160,0..25]) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); cases=500; globals=fuzz:i32+layout=state_00412af5+state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+state_004059ef+geom_008943a0+rec_00433c4c+state_0042882e+state_00435945+state_004295fe+ref_004298e4+tune_00428dc1+rng_0066d8c0+state_0043c4d9+gain_00428bea+seg_00428bea")
+GP4_IMPL(0x00428fd3, AI_UpdateSteering_TrackModel_ESI_EDI, "regs(esi:ptr[0x420]:layout=car_004129fa+car_00431ffb+car_0040362e+car_00426fa5+rec_004295fe+car_004035c3+car_004035f7+car_0042b17e+car_00428bea, edi:rec[0x8943a0,0x160,0..25]) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); cases=500; globals=fuzz:i32+layout=state_00412af5+state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+state_004059ef+geom_008943a0+rec_00433c4c+state_0042882e+state_00435945+state_004295fe+ref_004298e4+tune_00428dc1+rng_0066d8c0+state_0043c4d9+gain_00428bea+seg_00428bea")

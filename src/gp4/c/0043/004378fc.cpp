@@ -76,10 +76,11 @@ static bool probe(gp4::Regs* r, uint32_t* flags) {
 
 // pushal ... popal: every GPR is restored; the flags of the last flag writer stay, with CF
 // replaced by the final clc (false) / stc (true).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004378fc
-void __cdecl FUN_004378fc(gp4::Regs* r) {
+void __cdecl CarDamage_BlockFirstDamage_ESI_CF(gp4::Regs* r) {
     uint32_t flags = 0;
     const bool carry = probe(r, &flags);
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d4u) | (carry ? 1u : 0u);
 }
-GP4_IMPL(0x004378fc, FUN_004378fc, "regs(esi:rec[0x66fef0,0x41c,0..21]) -> (cf, pf, af, zf, sf, of); globals=layout=state_00437888")
+GP4_IMPL(0x004378fc, CarDamage_BlockFirstDamage_ESI_CF, "regs(esi:rec[0x66fef0,0x41c,0..21]) -> (cf, pf, af, zf, sf, of); globals=layout=state_00437888")

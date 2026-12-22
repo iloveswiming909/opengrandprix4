@@ -19,6 +19,7 @@ static inline uint32_t subFlags32(uint32_t left, uint32_t right) {
         | (left < right ? 1u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004265a9
 // Builds the five terms [0x00627aec..0x00627af8] from the segment record ebx (and edi) and the car
 // esi through 0x0042640e / 0x00426261 / 0x00426147 (skipped when bit 1 of +0x8d is set) /
@@ -29,7 +30,7 @@ static inline uint32_t subFlags32(uint32_t left, uint32_t right) {
 // [0x006247c4]); the result is raised to [0x006247c4] when byte [0x00625a54] is set and capped
 // at 0x7000. eax = the last quotient sum, edx = its remainder, ebp = the first clamped distance;
 // the flags are those of the final "cmp ecx, 0x7000".
-void __cdecl FUN_004265a9(gp4::Regs* r) {
+void __cdecl AiSpeed_CalcTargetSpeedFromProfile_ESI_EBX_RetECX(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs s = *r;
@@ -121,4 +122,4 @@ void __cdecl FUN_004265a9(gp4::Regs* r) {
     r->ebp = s.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004265a9, FUN_004265a9, "regs(edx:u32, ebx:rec[0x8943a0,0x160,0..25], esi:ptr[0x273]:bytes, edi:rec[0x8943a0,0x160,0..25]) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+ring_0040c0ae")
+GP4_IMPL(0x004265a9, AiSpeed_CalcTargetSpeedFromProfile_ESI_EBX_RetECX, "regs(edx:u32, ebx:rec[0x8943a0,0x160,0..25], esi:ptr[0x273]:bytes, edi:rec[0x8943a0,0x160,0..25]) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+ring_0040c0ae")

@@ -22,6 +22,7 @@ static inline uint32_t subFlags(uint32_t left, uint32_t right) {
 
 // Car record fields used here.
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004327cd
 // Initialises the car record at esi: +0x162 |= 1, +0x7b |= 0x40, +0xfe &= ~0x20, +0x82 |= 1,
 // word +0x1e0 = word +0x60, dword +0x274 = [0x0066d814]. Then, when the sign bit of byte
@@ -29,7 +30,7 @@ static inline uint32_t subFlags(uint32_t left, uint32_t right) {
 // [0x00679d2c], also copies [0x00679b18] to [0x0066d854], clears [0x0066d848] and copies the word
 // [0x0088f6a0] to the word [0x0066d884]. pushal/popal preserve every GPR; the flags are those of
 // the last flag writer: 0x0043260e, or "cmp esi, [0x00679d2c]".
-void __cdecl FUN_004327cd(gp4::Regs* r) {
+void __cdecl PitStop_OnCarStoppedInBox_ESI(gp4::Regs* r) {
     CarDynamicData* car = reinterpret_cast<CarDynamicData*>(static_cast<uintptr_t>(r->esi));
 
     car->flags_0x162 |= 1u;
@@ -62,4 +63,4 @@ void __cdecl FUN_004327cd(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004327cd, FUN_004327cd, "regs(esi:ptr[0x27c]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=state_0043260e+state_004327cd")
+GP4_IMPL(0x004327cd, PitStop_OnCarStoppedInBox_ESI, "regs(esi:ptr[0x27c]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=state_0043260e+state_004327cd")

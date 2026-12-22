@@ -24,8 +24,9 @@ static inline uint32_t subFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042fa52
-void __cdecl FUN_0042fa52(gp4::Regs* r) {
+void __cdecl AiTraffic_FindNearestListedCar_RetEBX_EBP_CF(gp4::Regs* r) {
     uint8_t* values = GP4_ARRAY(uint8_t, 0x006077e4);
     uint8_t* keys = GP4_ARRAY(uint8_t, 0x00607860);
     const uint32_t count = GP4_GLOBAL(uint32_t, 0x006077dc);
@@ -65,4 +66,4 @@ void __cdecl FUN_0042fa52(gp4::Regs* r) {
     // clc on success, stc otherwise; the other flags stay as the last compare/or left them.
     r->eflags = (r->eflags & ~0x8d5u) | (flags & ~1u) | (found ? 0u : 1u);
 }
-GP4_IMPL(0x0042fa52, FUN_0042fa52, "regs(ebx:u32, ebp:u32) -> (eax, ebx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0042fa52")
+GP4_IMPL(0x0042fa52, AiTraffic_FindNearestListedCar_RetEBX_EBP_CF, "regs(ebx:u32, ebp:u32) -> (eax, ebx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0042fa52")

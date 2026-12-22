@@ -37,12 +37,14 @@ struct Unknown_00429843_Esi {
     int16_t Unknown18;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dMath_RadToAngle16, g_nCarGeo_SteerRefDist, g_nCarGeo_Wheelbase, g_nCarPhys_MaxSteerAngle, g_nSteerTM_Bearing, g_nSteer_LookAheadDist.
 // FUNCTION: GP4 0x00429843
-// eax = atan2(DAT_00601334 * sin(a * k), |DAT_00601354 * cos(b * k) + (DAT_00601acc >> 1)|) * DAT_006f29d4,
-// rounded, with a = the 16-bit sum DAT_00601b14 + (esi.word[0x0e] - esi.word[0x18]) and b = DAT_00601b14;
-// the magnitude is clamped to the unsigned limit DAT_006013ac and the sign restored. edx = the
+// eax = atan2(g_nCarGeo_Wheelbase * sin(a * k), |g_nCarGeo_SteerRefDist * cos(b * k) + (g_nSteer_LookAheadDist >> 1)|) * g_dMath_RadToAngle16,
+// rounded, with a = the 16-bit sum g_nSteerTM_Bearing + (esi.word[0x0e] - esi.word[0x18]) and b = g_nSteerTM_Bearing;
+// the magnitude is clamped to the unsigned limit g_nCarPhys_MaxSteerAngle and the sign restored. edx = the
 // sign-extended 16-bit word difference. The flags are those of the final cmp (positive) or neg (negative).
-void __cdecl FUN_00429843(gp4::Regs* r) {
+void __cdecl SteerTM_CalcPursuitAngleFpu_Dead_RetEAX(gp4::Regs* r) {
     const Unknown_00429843_Esi* record = reinterpret_cast<const Unknown_00429843_Esi*>(static_cast<uintptr_t>(r->esi));
 
     const int16_t difference = static_cast<int16_t>(static_cast<uint16_t>(record->Unknown0E) - static_cast<uint16_t>(record->Unknown18));
@@ -85,4 +87,4 @@ void __cdecl FUN_00429843(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(wordDifference);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00429843, FUN_00429843, "regs(esi:ptr[0x40]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00429843, SteerTM_CalcPursuitAngleFpu_Dead_RetEAX, "regs(esi:ptr[0x40]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

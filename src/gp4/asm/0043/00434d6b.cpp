@@ -26,8 +26,9 @@ static inline uint32_t subFlags16(uint32_t left, uint32_t right) {
 
 // Returns CF = 1 when it newly sets bit 3 of the status byte at +0x163. Needs the flag at +0x161&2;
 // leaves ax = word[+0x9a] when the status bit was clear and compares it with the word at 0x603bc0.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00434d6b
-void __cdecl FUN_00434d6b(gp4::Regs* r) {
+void __cdecl Car_StopMode_IsSlowEnoughForFreePhysics_CF(gp4::Regs* r) {
     void* record = reinterpret_cast<void*>(static_cast<uintptr_t>(r->esi));
 
     uint32_t flags;
@@ -56,4 +57,4 @@ void __cdecl FUN_00434d6b(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (flags & ~1u) | carry;
 }
-GP4_IMPL(0x00434d6b, FUN_00434d6b, "regs(esi:ptr[0x16b]:bytes, eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00434d6b, Car_StopMode_IsSlowEnoughForFreePhysics_CF, "regs(esi:ptr[0x16b]:bytes, eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

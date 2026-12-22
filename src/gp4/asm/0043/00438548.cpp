@@ -40,6 +40,7 @@ static inline void finish(gp4::Regs* r, uint32_t flags) {
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d5u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00438548
 // Car esi against segment record edi: unless the car is flagged (+0x1ce bit 1, or +0x7a bit 1 inside
 // the record window [0x00866ed0, 0x00866ed4) with the 0x004384a3 test), compares the heading
@@ -47,7 +48,7 @@ static inline void finish(gp4::Regs* r, uint32_t flags) {
 // the lane-edge checks 0x00438029 allow, probes four directions with 0x004381ab, keeps the strongest
 // (|[0x00629eac]| into 0x00629ec4, segment, offsets, heading word), and applies the response to the
 // car flags, position and the 0x00438007 / 0x00437a74 / 0x00416387 / 0x00408742 helpers.
-void __cdecl FUN_00438548(gp4::Regs* r) {
+void __cdecl Car_CollideWithBoundaryWalls_ESI_EDI(gp4::Regs* r) {
     uint8_t* const car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t segment = r->edi;
     const bool isPlayer = r->esi == GP4_GLOBAL(uint32_t, 0x00679d30);
@@ -230,4 +231,4 @@ void __cdecl FUN_00438548(gp4::Regs* r) {
     gp4::call_regs(0x00416387, c);
     finish(r, c.eflags);
 }
-GP4_IMPL(0x00438548, FUN_00438548, "regs(esi:ptr[0x420]:layout=car_004129fa+rec_00418c68+car_0043c677, edi:rec[0x8943a0,0x160,0..25]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_004317ae+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+segflag_004381ab+state_004381ab+state_00437d47+state_00418c68+state_0043247d+state_004125ce+flags_0066d909")
+GP4_IMPL(0x00438548, Car_CollideWithBoundaryWalls_ESI_EDI, "regs(esi:ptr[0x420]:layout=car_004129fa+rec_00418c68+car_0043c677, edi:rec[0x8943a0,0x160,0..25]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_004317ae+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+segflag_004381ab+state_004381ab+state_00437d47+state_00418c68+state_0043247d+state_004125ce+flags_0066d909")

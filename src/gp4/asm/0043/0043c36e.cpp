@@ -38,12 +38,13 @@ struct Unknown_0043c36e_Body {
     uint8_t Unknown198[0x100];
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043c36e
 // esi = body. pushal / popal wrapper: all registers are preserved, the result is CF (clear = the
 // blended value 0x0043c31b is below 14000 + [0x0062d240] scaled; the same compare also leaves
 // PF/AF/ZF/SF/OF of its `cmp`). Writes the dword 0x006227f0 (0, or [0x0062d238] * [0x006227f4] >> 14
 // when byte [0x006227f8] is 0xff and the signed byte +0x136 is below the signed byte +0x198).
-void __cdecl FUN_0043c36e(gp4::Regs* r) {
+void __cdecl TyreChoice_IsExtraStopWorthIt_ESI_CF(gp4::Regs* r) {
     const Unknown_0043c36e_Body* body = reinterpret_cast<const Unknown_0043c36e_Body*>(static_cast<uintptr_t>(r->esi));
     GP4_GLOBAL(uint32_t, 0x006227f0) = 0u;
 
@@ -94,4 +95,4 @@ void __cdecl FUN_0043c36e(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (flags & ~0x1u) | (carry ? 1u : 0u);
 }
-GP4_IMPL(0x0043c36e, FUN_0043c36e, "regs(esi:ptr[0x2a0]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0043c31b")
+GP4_IMPL(0x0043c36e, TyreChoice_IsExtraStopWorthIt_ESI_CF, "regs(esi:ptr[0x2a0]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0043c31b")

@@ -26,12 +26,13 @@ struct Unknown_0042faa9_Record {
     uint8_t Unknown273;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042faa9
 // esi = record. Stores the average of the words at 0x00603c8e / 0x00603c90 into +0xdc, runs
 // 0x004037a9 with ecx = that average and eax = word +0x94, then sets flag bits in +0xcb, +0xca and
 // +0x273. eax and edx are the outputs of 0x004037a9, ecx is the sign-extended average, and the
 // flags are those of the final `or byte [esi+0x273], 0x40`.
-void __cdecl FUN_0042faa9(gp4::Regs* r) {
+void __cdecl AiTraffic_SetLatTargetMiddleOfSideCars(gp4::Regs* r) {
     Unknown_0042faa9_Record* record = reinterpret_cast<Unknown_0042faa9_Record*>(static_cast<uintptr_t>(r->esi));
 
     const int32_t sum = static_cast<int32_t>(GP4_GLOBAL(int16_t, 0x00603c8e)) + static_cast<int32_t>(GP4_GLOBAL(int16_t, 0x00603c90));
@@ -56,4 +57,4 @@ void __cdecl FUN_0042faa9(gp4::Regs* r) {
     r->edx = call.edx;
     r->eflags = (r->eflags & ~0x8d5u) | logicFlags8(record->Unknown273);
 }
-GP4_IMPL(0x0042faa9, FUN_0042faa9, "regs(esi:ptr[0x420]:layout=rec_00409416) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800")
+GP4_IMPL(0x0042faa9, AiTraffic_SetLatTargetMiddleOfSideCars, "regs(esi:ptr[0x420]:layout=rec_00409416) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800")

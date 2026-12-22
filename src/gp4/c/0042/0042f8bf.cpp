@@ -38,8 +38,9 @@ static inline void storeDword(uint32_t address, uint32_t value) {
 // first / last car slots (0x604194.. 0x6043dc) selected by the flag byte [edi+0x12] of the lane
 // record. eax = lane class (or the old 0x6078e0 count), ecx = lane word, edx from 0x0042f7fb; the
 // flags are those of the last test / cmp executed.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042f8bf
-void __cdecl FUN_0042f8bf(gp4::Regs* r) {
+void __cdecl AiTraffic_FileCarInLaneTables(gp4::Regs* r) {
     const uint32_t esi = r->esi;
     uint8_t* const car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(esi));
     const uint8_t* const lane = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->edi));
@@ -165,4 +166,4 @@ void __cdecl FUN_0042f8bf(gp4::Regs* r) {
     r->edx = c.edx;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042f8bf, FUN_0042f8bf, "regs(eax:u32, ecx:u32, edx:u32, esi:rec[0x66fef0,0x41c,0..21], edi:ptr[0x1a]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=state_00403800+pair_0042e8e6+cars_0066fef0+links_00405a12+div_00403bb6+ringw_004291f4+carf_004036ca+carea_0042f6ee+flags_00408f7b+state_0042f8bf")
+GP4_IMPL(0x0042f8bf, AiTraffic_FileCarInLaneTables, "regs(eax:u32, ecx:u32, edx:u32, esi:rec[0x66fef0,0x41c,0..21], edi:ptr[0x1a]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=state_00403800+pair_0042e8e6+cars_0066fef0+links_00405a12+div_00403bb6+ringw_004291f4+carf_004036ca+carea_0042f6ee+flags_00408f7b+state_0042f8bf")

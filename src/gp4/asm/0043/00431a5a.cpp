@@ -26,12 +26,14 @@ struct Unknown_00431a5a_Esi {
     uint8_t Unknown19B;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_wRace_TotalLaps.
 // FUNCTION: GP4 0x00431a5a
-// al (+1) is a divisor n kept in byte 0x198. With a = word DAT_007c2e96 and d = byte esi[0x70]:
+// al (+1) is a divisor n kept in byte 0x198. With a = word g_wRace_TotalLaps and d = byte esi[0x70]:
 // span = ((max(a - d, 0) + 1) << 6), averaged over n as (2*span + n) / n >> 1 (span when n == 1).
 // Bytes 0x199/0x19a/0x19b receive (d*64 + span - 0x40, clamped at 0, then + span each) >> 6.
 // eax = min(span, 0x18c0) clamped at 0, plus 0x80; the flags are those of that last add.
-void __cdecl FUN_00431a5a(gp4::Regs* r) {
+void __cdecl PitStrategy_SetStopsEvenly_ALcount_RetEAXfuel_ESI(gp4::Regs* r) {
     Unknown_00431a5a_Esi* record = reinterpret_cast<Unknown_00431a5a_Esi*>(static_cast<uintptr_t>(r->esi));
     const uint32_t input = r->eax;
 
@@ -72,4 +74,4 @@ void __cdecl FUN_00431a5a(gp4::Regs* r) {
     r->eax = value + 0x80u;
     r->eflags = (r->eflags & ~0x8d5u) | additionFlags32(value, 0x80u);
 }
-GP4_IMPL(0x00431a5a, FUN_00431a5a, "regs(eax:u32, esi:ptr[0x1a8]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00431a5a, PitStrategy_SetStopsEvenly_ALcount_RetEAXfuel_ESI, "regs(eax:u32, esi:ptr[0x1a8]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

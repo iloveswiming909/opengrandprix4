@@ -50,8 +50,9 @@ static inline uint16_t clampSigned16(uint16_t value, uint16_t limit) {
 // [0x629dc4] (>> 3) and added to esi's dword +0xac and subtracted from its dword +0x158; when its
 // magnitude >> 11 reaches the word [0x629dc8] (signed) 0x00416387 runs on esi. The scratch words
 // at 0x934de4..0x934dfc keep the intermediates.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043747c
-void __cdecl FUN_0043747c(gp4::Regs* r) {
+void __cdecl CarColl_ApplyYawKick_ESI_EBX(gp4::Regs* r) {
     uint8_t* self = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* other = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
 
@@ -150,4 +151,4 @@ void __cdecl FUN_0043747c(gp4::Regs* r) {
     gp4::call_regs(0x00416387, mark);
     r->eflags = mark.eflags;
 }
-GP4_IMPL(0x0043747c, FUN_0043747c, "regs(ecx:u32, ebx:rec[0x66fef0,0x41c,0..21], esi:rec[0x66fef0,0x41c,0..21]) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=carbg_0066fef0+sel_004377a4")
+GP4_IMPL(0x0043747c, CarColl_ApplyYawKick_ESI_EBX, "regs(ecx:u32, ebx:rec[0x66fef0,0x41c,0..21], esi:rec[0x66fef0,0x41c,0..21]) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=carbg_0066fef0+sel_004377a4")

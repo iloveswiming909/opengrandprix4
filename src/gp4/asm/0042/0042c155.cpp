@@ -14,8 +14,9 @@ static inline uint32_t parity_flag(uint32_t value) {
     return (b & 1u) ? 0u : 4u;   // PF set when the low byte has an even number of set bits
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042c155
-void __cdecl FUN_0042c155(gp4::Regs* r) {
+void __cdecl AiTraffic_CalcSideGapThresholds(gp4::Regs* r) {
     uint8_t* self = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* other = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
 
@@ -53,4 +54,4 @@ void __cdecl FUN_0042c155(gp4::Regs* r) {
     r->edx = (r->edx & 0xffff0000u) | clamped;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042c155, FUN_0042c155, "regs(eax:u32, edx:u32, ebx:rec[0x66fef0,0x41c,0..21], esi:rec[0x66fef0,0x41c,0..21]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0")
+GP4_IMPL(0x0042c155, AiTraffic_CalcSideGapThresholds, "regs(eax:u32, edx:u32, ebx:rec[0x66fef0,0x41c,0..21], esi:rec[0x66fef0,0x41c,0..21]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0")

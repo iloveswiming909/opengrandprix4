@@ -18,6 +18,7 @@ static inline uint32_t advanceSegment(uint32_t segment) {
     return segment;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042b60f
 // esi = car A, ebx = car B. The word at +0x16 of A's segment ([esi+0x1b8], advanced by [0x603e9c]) goes
 // to 0x006077c7; 0x004035c3 interpolates with the blend factor movsx [esi+0x66] on that segment (its
@@ -25,7 +26,7 @@ static inline uint32_t advanceSegment(uint32_t segment) {
 // same way) is the transform for 0x0040404c, which rotates B's position words (+0x90, +0x92); 0x00403d57
 // then rotates the result using A's segment. Leaves ecx = (interpolation eax high : the rotated x word
 // [0x934df0]), eax = (rotation eax high : [0x604402]); ebx and esi swapped; edi restored.
-void __cdecl FUN_0042b60f(gp4::Regs* r) {
+void __cdecl AiTraffic_CalcLatPos_PitCarInMainSegFrame_RetAX_CX(gp4::Regs* r) {
     uint8_t* carA = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     const uint32_t segmentA = advanceSegment(GP4_FIELD(uint32_t, carA, 0x1b8));
@@ -63,4 +64,4 @@ void __cdecl FUN_0042b60f(gp4::Regs* r) {
     r->ebp = interp.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (rotate.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0042b60f, FUN_0042b60f, "regs(ebx:ptr[0x238]:layout=car_0043c677, esi:ptr[0x29c]:layout=car_00431ffb+car_004035c3+car_0042b17e) -> (eax, ebx, ecx, edx, esi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+step_0042b17e+geom_008943a0")
+GP4_IMPL(0x0042b60f, AiTraffic_CalcLatPos_PitCarInMainSegFrame_RetAX_CX, "regs(ebx:ptr[0x238]:layout=car_0043c677, esi:ptr[0x29c]:layout=car_00431ffb+car_004035c3+car_0042b17e) -> (eax, ebx, ecx, edx, esi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+step_0042b17e+geom_008943a0")

@@ -4,6 +4,7 @@ static inline uint8_t* bytesAt(uint32_t address) {
     return reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(address));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004250f1
 // For each of the [0x00609864] view records (0x64 bytes at 0x00621aa0): points the record at its
 // two orientation bodies (0x00622cf8 + (12 + i) * 0xd0 and + (7 + i) * 0xd0) and at its source
@@ -13,7 +14,7 @@ static inline uint8_t* bytesAt(uint32_t address) {
 // low32(+0x54 * [0x00608254]) * ((([0x00609868] + 0x4000) << 5)) / (low32([0x00608164] * (+0x54 +
 // [0x00608254])) or 1). The registers the last iteration leaves carry out; the flags are the equal
 // `cmp ecx, [0x00609864]` (or the test of a zero count): ZF and PF.
-void __cdecl FUN_004250f1(gp4::Regs* r) {
+void __cdecl RigidBody_InitContactRecs(gp4::Regs* r) {
     if (GP4_GLOBAL(uint32_t, 0x00609864) != 0u) {
         gp4::Regs state = *r;
         state.st_in = 0;
@@ -81,4 +82,4 @@ void __cdecl FUN_004250f1(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x004250f1, FUN_004250f1, "regs() -> (eax, ebx, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=layout=view_00609860+recs_00621aa0+state_004250f1")
+GP4_IMPL(0x004250f1, RigidBody_InitContactRecs, "regs() -> (eax, ebx, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=layout=view_00609860+recs_00621aa0+state_004250f1")

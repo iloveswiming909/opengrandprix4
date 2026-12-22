@@ -37,13 +37,14 @@ static inline void step(gp4::Regs& s, uint32_t addr) {
     gp4::call_regs(addr, s);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00430c8e
 // Per-car state dispatch on the word +0xea (after the 0x0042f6ee update): 0 -> 0x00430aef;
 // +-8 -> 0x004307a9; +-0x10 -> 0x0043052f; 0x18 -> 0x00430339; 0x20 -> 0x00430449; anything
 // else leaves with CF set. A routine returning CF set stops the chain (fall-through to the next
 // handler only on CF clear); the common tail runs 0x0042f121, 0x0042fb30, 0x0042fd08 and
 // 0x0043190d and returns CF clear.
-void __cdecl FUN_00430c8e(gp4::Regs* r) {
+void __cdecl AiTraffic_UpdateCarByLaneState_CF(gp4::Regs* r) {
     const Unknown_00430c8e_Car* car = reinterpret_cast<const Unknown_00430c8e_Car*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs s = *r;
@@ -138,5 +139,5 @@ void __cdecl FUN_00430c8e(gp4::Regs* r) {
     // clc: CF cleared, the other flags are those of the last flag writer (0x0043190d)
     r->eflags = (r->eflags & ~0x8d5u) | (s.eflags & 0x8d4u);
 }
-GP4_IMPL(0x00430c8e, FUN_00430c8e, "regs(eax:u32, ebx:rec[0x66fef0,0x41c,0..21], ecx:u32, edx:u32, ebp:u32, esi:rec[0x66fef0,0x41c,0..21], edi:rec[0x8943a0,0x160,0..25]) -> (eax, ebx, ecx, edx, edi, ebp, cf, pf, af, zf, sf, of); cases=400; globals=fuzz:i32+layout=pair_0042e8e6+cars_0066fef0+carf_004036ca+carea_0042f6ee+flags_00408f7b+cars_0042dd4b+list_0066fe3c+search_0066d82c+state_004059ef+carx_0042fe2f+state_00426091+gap_0042a533+state_0042efee+flags_00432dcf+state_0041104f+state_0042b740+flags_00430449+state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+segw_0042b3fd+list_0042dfd2+chain_0042dc79+bounds_0042e330+clock_0066d814+link_0042e5bf+walk_0042e06a+walk_0042e191+cursor_006043fc+bias_00430339+state_0042da35+state_0042fa52+state_0066d8c0+state_0042ecbf+state_0042f3c7+cars_0042f47f+state_0042b8bb+cand_0042e783+mode_00430c8e")
+GP4_IMPL(0x00430c8e, AiTraffic_UpdateCarByLaneState_CF, "regs(eax:u32, ebx:rec[0x66fef0,0x41c,0..21], ecx:u32, edx:u32, ebp:u32, esi:rec[0x66fef0,0x41c,0..21], edi:rec[0x8943a0,0x160,0..25]) -> (eax, ebx, ecx, edx, edi, ebp, cf, pf, af, zf, sf, of); cases=400; globals=fuzz:i32+layout=pair_0042e8e6+cars_0066fef0+carf_004036ca+carea_0042f6ee+flags_00408f7b+cars_0042dd4b+list_0066fe3c+search_0066d82c+state_004059ef+carx_0042fe2f+state_00426091+gap_0042a533+state_0042efee+flags_00432dcf+state_0041104f+state_0042b740+flags_00430449+state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+segw_0042b3fd+list_0042dfd2+chain_0042dc79+bounds_0042e330+clock_0066d814+link_0042e5bf+walk_0042e06a+walk_0042e191+cursor_006043fc+bias_00430339+state_0042da35+state_0042fa52+state_0066d8c0+state_0042ecbf+state_0042f3c7+cars_0042f47f+state_0042b8bb+cand_0042e783+mode_00430c8e")
 // v8: rerun of v7 for diagnostics

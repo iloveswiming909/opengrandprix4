@@ -26,13 +26,15 @@ static inline int32_t blendFactor(int32_t value) {
     return factor > 0x4000 ? 0x4000 : factor;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nSimTimeStep_RelRefQ14, g_nYawRateSlow_RateQ14, g_nYawRateSmooth_FallRateQ14, g_nYawRateSmooth_RiseRateQ14.
 // FUNCTION: GP4 0x00435aa4
 // Q14 blend of the dwords at +0x288 and +0x28c toward the dword at +0xac:
-// dst = (+0xac * t >> 14) + ((0x4000 - t) * dst >> 14), with t = min(factor * DAT_00603858 >> 14, 0x4000).
-// The first factor is DAT_006033e8 when +0xac and +0x288 share a sign and |+0xac| > |+0x288|, else
-// DAT_006033ec; the second is DAT_006033f8. Leaves ecx = t, ebp = first term, eax = the sum,
+// dst = (+0xac * t >> 14) + ((0x4000 - t) * dst >> 14), with t = min(factor * g_nSimTimeStep_RelRefQ14 >> 14, 0x4000).
+// The first factor is g_nYawRateSmooth_RiseRateQ14 when +0xac and +0x288 share a sign and |+0xac| > |+0x288|, else
+// g_nYawRateSmooth_FallRateQ14; the second is g_nYawRateSlow_RateQ14. Leaves ecx = t, ebp = first term, eax = the sum,
 // edx = high dword of the last product and the flags of the final add.
-void __cdecl FUN_00435aa4(gp4::Regs* r) {
+void __cdecl Car_SmoothYawRates288_28C_ESI(gp4::Regs* r) {
     uint8_t* body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     const int32_t source = GP4_FIELD(int32_t, body, 0xac);
@@ -73,4 +75,4 @@ void __cdecl FUN_00435aa4(gp4::Regs* r) {
     r->ebp = termA;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(termB, termA, sum);
 }
-GP4_IMPL(0x00435aa4, FUN_00435aa4, "regs(esi:ptr[0x294]:bytes) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00435aa4, Car_SmoothYawRates288_28C_ESI, "regs(esi:ptr[0x294]:bytes) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

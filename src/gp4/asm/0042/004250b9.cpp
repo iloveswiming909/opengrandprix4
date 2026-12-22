@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004250b9
-void __cdecl FUN_004250b9(gp4::Regs* r) {
+void __cdecl PhysBody_CollectContactIdsFromSlot_ESI(gp4::Regs* r) {
     const uint8_t* block = (const uint8_t*)r->esi;
     uint32_t packed = *(const uint32_t*)(block + 0x74);
 
@@ -32,4 +33,4 @@ void __cdecl FUN_004250b9(gp4::Regs* r) {
     r->ebp = packed;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004250b9, FUN_004250b9, "regs(esi:ptr[0x7c]:layout=rec_004250b9) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_004250b9")
+GP4_IMPL(0x004250b9, PhysBody_CollectContactIdsFromSlot_ESI, "regs(esi:ptr[0x7c]:layout=rec_004250b9) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_004250b9")

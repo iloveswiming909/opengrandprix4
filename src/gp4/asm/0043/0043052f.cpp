@@ -20,8 +20,9 @@ static inline uint32_t SetLow8(uint32_t reg, uint32_t value) { return (reg & 0xf
 // returns CF = 0, stores the lane in +0xea, clears +0x118 (and bit 3 of +0x135 when segment +0x51 bit 0
 // is set) and returns CF = 0. Every other way ends with 0x0042ff39 and CF = 1. One register block is
 // threaded through the callees.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043052f
-void __cdecl FUN_0043052f(gp4::Regs* r) {
+void __cdecl AiLane_HandleState10PassBesideCar118_CF(gp4::Regs* r) {
     gp4::Regs s = *r;
     s.st_in = 0;
     s.st_out = 0;
@@ -309,4 +310,4 @@ finish:
     r->ebp = s.ebp;
     r->eflags = f::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0043052f, FUN_0043052f, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32, esi:rec[0x66fef0,0x41c,0..21], edi:rec[0x8943a0,0x160,0..25]) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pair_0042e8e6+cars_0066fef0+carea_0042f6ee+flags_00408f7b+cars_0042dd4b+state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+segw_0042b3fd+bounds_0042e330+clock_0066d814+chain_0042dc79+list_0042dfd2+walk_0042e06a+walk_0042e191+link_0042e5bf+carf_00410d04+lap_0043b482+state_00426091+gap_0042a533+state_0042da35+state_0042fa52+state_0066d8c0+state_0042eee3+state_0042ecbf+state_0042efee+state_004059ef+state_0042f3c7+list_0066fe3c+cursor_006043fc+order_0042e97e+flags_00430449+cand_0042e783; maxinsn=4000000; cases=2500; wall=1800")
+GP4_IMPL(0x0043052f, AiLane_HandleState10PassBesideCar118_CF, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32, esi:rec[0x66fef0,0x41c,0..21], edi:rec[0x8943a0,0x160,0..25]) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pair_0042e8e6+cars_0066fef0+carea_0042f6ee+flags_00408f7b+cars_0042dd4b+state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+segw_0042b3fd+bounds_0042e330+clock_0066d814+chain_0042dc79+list_0042dfd2+walk_0042e06a+walk_0042e191+link_0042e5bf+carf_00410d04+lap_0043b482+state_00426091+gap_0042a533+state_0042da35+state_0042fa52+state_0066d8c0+state_0042eee3+state_0042ecbf+state_0042efee+state_004059ef+state_0042f3c7+list_0066fe3c+cursor_006043fc+order_0042e97e+flags_00430449+cand_0042e783; maxinsn=4000000; cases=2500; wall=1800")

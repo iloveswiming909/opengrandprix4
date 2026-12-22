@@ -5,8 +5,9 @@
 // (value * weight) >> 14 as a 64-bit product (imul / shrd 14), and stores the sums at 0x63b844 + 4*i.
 // 0x0040bb26 then runs with the registers the loops leave (ecx = 6, esi = 12, ebx = last row offset,
 // ebp = last sum); pushal / popal restores every register and leaves the flags of 0x0040bb26.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043c083
-void __cdecl FUN_0043c083(gp4::Regs* r) {
+void __cdecl TyreChoice_CalcExpectedGripPerTypeOnTrack(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -43,4 +44,4 @@ void __cdecl FUN_0043c083(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0043c083, FUN_0043c083, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=ring_0040c0ae+lim_00937dd0+state_0043c1ba+state_0040b99a+map_0040c43b+state_0040bb26")
+GP4_IMPL(0x0043c083, TyreChoice_CalcExpectedGripPerTypeOnTrack, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=ring_0040c0ae+lim_00937dd0+state_0043c1ba+state_0040b99a+map_0040c43b+state_0040bb26")

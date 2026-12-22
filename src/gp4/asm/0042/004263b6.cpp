@@ -32,8 +32,9 @@ struct Unknown_004263b6_Source {
 // nonzero, or 0 when owner bit 1 of +0x8d is set or source bit 5 of +0x51 is set with bit 7 clear.
 // edx is only changed by the scaling (high half of the product). The flags are those of the last
 // "test" executed. ebp, ecx and edi are preserved.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004263b6
-void __cdecl FUN_004263b6(gp4::Regs* r) {
+void __cdecl AiSpeed_CalcWetCornerCutReduction_ESI_EBX(gp4::Regs* r) {
     const Unknown_004263b6_Owner* owner = reinterpret_cast<const Unknown_004263b6_Owner*>(static_cast<uintptr_t>(r->esi));
     const Unknown_004263b6_Source* source = reinterpret_cast<const Unknown_004263b6_Source*>(static_cast<uintptr_t>(r->ebx));
     int32_t scaled = 0;
@@ -71,4 +72,4 @@ void __cdecl FUN_004263b6(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004263b6, FUN_004263b6, "regs(edx:u32, esi:ptr[0x248]:bytes, ebx:ptr[0x58]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004263b6, AiSpeed_CalcWetCornerCutReduction_ESI_EBX, "regs(edx:u32, esi:ptr[0x248]:bytes, ebx:ptr[0x58]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

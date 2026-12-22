@@ -57,12 +57,13 @@ static inline uint32_t cmpFlags32(uint32_t lhs, uint32_t rhs) {
         | ((((lhs ^ rhs) & (lhs ^ result)) >> 31) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042b8bb
 // esi = car, ebx = the other car (both records of the 22-car array at 0x66fef0). Decides the
 // byte stored into 0x604155/0x604154/0x604153 (0, 0x80, the sign byte of the +0xea word
 // difference, the byte 0x60440c, or what 0x0042adeb computes). ax = word 0x603e70; dh ends as
 // the stored byte; the flags are those of the last flag writer on the path taken.
-void __cdecl FUN_0042b8bb(gp4::Regs* r) {
+void __cdecl AiTraffic_DecidePassSide(gp4::Regs* r) {
     uint8_t* const car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* const other = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
     const uint32_t otherAddr = r->ebx;
@@ -228,4 +229,4 @@ void __cdecl FUN_0042b8bb(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042b8bb, FUN_0042b8bb, "regs(esi:rec[0x66fef0,0x41c,0..21], ebx:rec[0x66fef0,0x41c,0..21], eax:u32, edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_0066fe3c+cars_0066fef0+ring_008943a0+ring_00405a12+links_00405a12+state_0042bb90+bounds_0042e330+flags_00408f7b+pair_0042e8e6+link_0042a120+state_0042b8bb")
+GP4_IMPL(0x0042b8bb, AiTraffic_DecidePassSide, "regs(esi:rec[0x66fef0,0x41c,0..21], ebx:rec[0x66fef0,0x41c,0..21], eax:u32, edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_0066fe3c+cars_0066fef0+ring_008943a0+ring_00405a12+links_00405a12+state_0042bb90+bounds_0042e330+flags_00408f7b+pair_0042e8e6+link_0042a120+state_0042b8bb")

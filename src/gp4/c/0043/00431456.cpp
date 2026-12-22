@@ -1,12 +1,13 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00431456
 // Walks the 0xffff-terminated list of record offsets at 0x0066fe3c and, for each
 // record of the 0x41c-stride array at 0x0066fef0, clears flag bit 0 at +0x203 and
 // sets it again when the record is idle (word +0xea == 0, byte +0xfe bit 6 clear),
 // its block (+0x1c) has bit 0x20 at +0x51, and the signed word difference
 // (+0x90 - +0x94, negated unless block bit 8 is set) reaches the word at 0x00603ba8.
-void __cdecl FUN_00431456(gp4::Regs* r) {
+void __cdecl AiTraffic_FlagCarsInsideOffLine203_All(gp4::Regs* r) {
     uint32_t eax = r->eax;
     uint32_t esi = r->esi;
     uint32_t edi = r->edi;
@@ -54,4 +55,4 @@ void __cdecl FUN_00431456(gp4::Regs* r) {
     // flags of the final `cmp ax, -1` with ax == 0xffff: ZF and PF set, the rest clear
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x00431456, FUN_00431456, "regs(eax:u32, esi:u32, edi:u32) -> (eax, ebx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=state_00431456")
+GP4_IMPL(0x00431456, AiTraffic_FlagCarsInsideOffLine203_All, "regs(eax:u32, esi:u32, edi:u32) -> (eax, ebx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=state_00431456")

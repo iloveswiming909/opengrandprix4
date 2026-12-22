@@ -47,8 +47,9 @@ static inline void startManoeuvre(gp4::Regs* r, uint8_t* rec, uint8_t modeBit) {
 // [esi+0x230] is set. Otherwise bits 6, 5, 4 of +0x179 are cleared. Finally the byte +0xe4 is
 // cleared when edi is below [0x00891500]. al ends as [0x00868582] when a manoeuvre starts; the
 // flags are those of `cmp edi, [0x00891500]`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043569a
-void __cdecl FUN_0043569a(gp4::Regs* r) {
+void __cdecl Car_PitJoinZone_LatchPitSideLateralRef_ESI_EDI(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* other = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
@@ -72,4 +73,4 @@ void __cdecl FUN_0043569a(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | subFlags32(r->edi, reference);
 }
-GP4_IMPL(0x0043569a, FUN_0043569a, "regs(eax:u32, edi:ptr[0x1d0]:bytes, esi:ptr[0x420]:layout=rec_0043569a) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800")
+GP4_IMPL(0x0043569a, Car_PitJoinZone_LatchPitSideLateralRef_ESI_EDI, "regs(eax:u32, edi:ptr[0x1d0]:bytes, esi:ptr[0x420]:layout=rec_0043569a) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800")

@@ -26,8 +26,9 @@ static inline uint32_t addFlags32(uint32_t dst, uint32_t src) {
 // the mask [0x639634] and stamps the due time +0x60 with the clock [0x66d814] plus 30000 (byte 0x7c2e75
 // zero), 10000 (car byte +0x70 below 2) or 5000. pushal/popal restore every register; clc replaces CF in
 // the flags of the last add, stc in the flags of the failed slot search.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00424d65
-void __cdecl FUN_00424d65(gp4::Regs* r) {
+void __cdecl PhysBody_SpawnLoosePartFromCar_ESI_CF(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs search = *r;
@@ -72,4 +73,4 @@ void __cdecl FUN_00424d65(gp4::Regs* r) {
     GP4_FIELD(uint32_t, object, 0x60) = clock + extra;
     r->eflags = (r->eflags & ~0x8d5u) | (addFlags32(clock, extra) & ~1u);
 }
-GP4_IMPL(0x00424d65, FUN_00424d65, "regs(esi:ptr[0x41c]:layout=car_0041e500+rec_00420e1d+car_00424878+car_00424cf5) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=bytes_0063bcfc+state_0042458b+state_00420e1d+blk_00424553+state_0066d8c0+state_0041bce9+state_00444517+state_00424a21+state_0043c4d9+mask_00639634")
+GP4_IMPL(0x00424d65, PhysBody_SpawnLoosePartFromCar_ESI_CF, "regs(esi:ptr[0x41c]:layout=car_0041e500+rec_00420e1d+car_00424878+car_00424cf5) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=bytes_0063bcfc+state_0042458b+state_00420e1d+blk_00424553+state_0066d8c0+state_0041bce9+state_00444517+state_00424a21+state_0043c4d9+mask_00639634")

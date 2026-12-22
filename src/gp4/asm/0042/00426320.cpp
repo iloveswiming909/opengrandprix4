@@ -36,8 +36,9 @@ static inline uint32_t subFlags32(uint32_t a, uint32_t b) {
 // n = (max(0, result of 0x00426261) + 0x2000) >> 14. Before the pit start [0x891500] the pointer wraps by
 // [0x866ec4] when it reaches the lap end [0x866ecc]; from the pit start on it is limited to the segment
 // before the pit end [0x866ef8]. ebx, ecx and edi are saved; edx and ebp are whatever 0x00426261 leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00426320
-void __cdecl FUN_00426320(gp4::Regs* r) {
+void __cdecl AiSpeed_AdvanceSegByWetLookAhead_EAX_RetEAX(gp4::Regs* r) {
     gp4::Regs call = *r;
     call.st_in = 0;
     call.st_out = 0;
@@ -84,4 +85,4 @@ void __cdecl FUN_00426320(gp4::Regs* r) {
     r->ebp = call.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d5u);
 }
-GP4_IMPL(0x00426320, FUN_00426320, "regs(eax:rec[0x8943a0,0x160,0..25], edx:u32, esi:ptr[0x273]:layout=car_00426320) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+ring_0040c0ae+look_00426320")
+GP4_IMPL(0x00426320, AiSpeed_AdvanceSegByWetLookAhead_EAX_RetEAX, "regs(eax:rec[0x8943a0,0x160,0..25], edx:u32, esi:ptr[0x273]:layout=car_00426320) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+ring_0040c0ae+look_00426320")

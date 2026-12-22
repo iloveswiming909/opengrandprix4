@@ -17,6 +17,7 @@ static inline uint32_t sar16Flags(uint32_t value) {
         | ((result & 0x80000000u) != 0u ? 0x80u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00426e8f
 // Longitudinal speed update of the car in esi (edi = its track segment): the engine-model speed
 // delta from 0x00426a66 plus the drive term [0x603d48] * 4 is turned into the Q8 ratio [0x6247b4]
@@ -26,7 +27,7 @@ static inline uint32_t sar16Flags(uint32_t value) {
 // +0x24a (and runs 0x00425fdc); the result times 4 accumulates in [0x603800], which advances the
 // speed word +0x98 (not below zero). The change of the speed >> 16 goes to word +0xda. eax is that
 // value, edx what the last callee left, and the flags are those of the final `sar eax, 16`.
-void __cdecl FUN_00426e8f(gp4::Regs* r) {
+void __cdecl Car_Physics_IntegrateSpeed_NoReverse(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* segment = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
@@ -96,4 +97,4 @@ void __cdecl FUN_00426e8f(gp4::Regs* r) {
     r->edx = c.edx;
     r->eflags = (r->eflags & ~0x8d5u) | sar16Flags(change);
 }
-GP4_IMPL(0x00426e8f, FUN_00426e8f, "regs(esi:ptr[0x420]:layout=car_004129fa+rec_00426947, edi:ptr[0xb0]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00427880+state_00426947+frac_00624790+gains_00426e8f")
+GP4_IMPL(0x00426e8f, Car_Physics_IntegrateSpeed_NoReverse, "regs(esi:ptr[0x420]:layout=car_004129fa+rec_00426947, edi:ptr[0xb0]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00427880+state_00426947+frac_00624790+gains_00426e8f")

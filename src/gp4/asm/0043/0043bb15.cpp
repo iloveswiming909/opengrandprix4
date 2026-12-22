@@ -1,5 +1,6 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043bb15
 // pushal / popal wrapper (every register comes back; the flags of the last flag writer, the final
 // callee 0x0051f837, remain). Clamps eax & 0x3f to 0x15 (a record index of the current circuit
@@ -7,7 +8,7 @@
 // 0x00601fa9 / 0x00601faa / 0x00601fab, then stores the pointer 0x0051f837 returns for that record
 // (ecx = the first byte, reduced to its bit 0 when it is >= 2 and the second byte is 0xff) in
 // 0x00601f24.
-void __cdecl FUN_0043bb15(gp4::Regs* r) {
+void __cdecl CarSetup_LoadTrackHeaderBytesForDriver_EAX(gp4::Regs* r) {
     uint32_t index = r->eax & 0x3fu;
     if (static_cast<int32_t>(index) > 0x15) {
         index = 0x15u;
@@ -54,4 +55,4 @@ void __cdecl FUN_0043bb15(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (step.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0043bb15, FUN_0043bb15, "regs(eax:u32) -> (cf, pf, af, zf, sf, of); globals=layout=trk_007ad894+circ_007adb50+codes_0043ba12")
+GP4_IMPL(0x0043bb15, CarSetup_LoadTrackHeaderBytesForDriver_EAX, "regs(eax:u32) -> (cf, pf, af, zf, sf, of); globals=layout=trk_007ad894+circ_007adb50+codes_0043ba12")

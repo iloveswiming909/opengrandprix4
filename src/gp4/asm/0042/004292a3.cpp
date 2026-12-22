@@ -19,13 +19,15 @@ static inline uint32_t shl8Flags(uint32_t before) {
         | ((((before << 7) ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
-// Car record in esi: speed-like word +0x9a is scaled by DAT_00601b10 (Q14). With bit 1 of +0x8d
-// and bit 7 of +0x26b both set the result is clamped to [DAT_00601b00 .. DAT_00601b04] (edx = high
-// half of the product); otherwise it is clamped with min DAT_00601b0c, then max DAT_00601b08, and
-// raised to |word +0x142 - word +0xe| (capped at DAT_00601b2c) * DAT_00601b30 >> 14 (kept in edx).
+// Car record in esi: speed-like word +0x9a is scaled by g_nSteerTM_LookAheadPerSpeedQ14 (Q14). With bit 1 of +0x8d
+// and bit 7 of +0x26b both set the result is clamped to [g_nSteerTM_PitStopLookAheadMin .. g_nSteerTM_PitStopLookAheadMax] (edx = high
+// half of the product); otherwise it is clamped with min g_nSteerTM_LookAheadMax, then max g_nSteerTM_LookAheadMin, and
+// raised to |word +0x142 - word +0xe| (capped at g_nSteerTM_HeadErrMax) * g_nSteerTM_HeadErrLookAheadQ14 >> 14 (kept in edx).
 // The result is shifted left by 8.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nSteerTM_HeadErrLookAheadQ14, g_nSteerTM_HeadErrMax, g_nSteerTM_LookAheadMax, g_nSteerTM_LookAheadMin, g_nSteerTM_LookAheadPerSpeedQ14, g_nSteerTM_PitStopLookAheadMax, g_nSteerTM_PitStopLookAheadMin.
 // FUNCTION: GP4 0x004292a3
-void __cdecl FUN_004292a3(gp4::Regs* r) {
+void __cdecl SteerTM_CalcLookAheadLen_ESI_RetEAX(gp4::Regs* r) {
     uint8_t* const self = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     const int32_t scale = GP4_GLOBAL(int32_t, 0x00601b10);
@@ -52,4 +54,4 @@ void __cdecl FUN_004292a3(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | shl8Flags(static_cast<uint32_t>(value));
 }
-GP4_IMPL(0x004292a3, FUN_004292a3, "regs(esi:ptr[0x273]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004292a3, SteerTM_CalcLookAheadLen_ESI_RetEAX, "regs(esi:ptr[0x273]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

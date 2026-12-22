@@ -29,10 +29,12 @@ static inline uint32_t comparisonFlags16(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x8000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_wAiCornerCut_MaxSlideAngle, g_wAiCornerCut_YawWindow.
 // FUNCTION: GP4 0x00431838
-// CF clear when |body.Unknown0E - (*body.Unknown1C + ax)| exceeds DAT_00603ad0 or, with bit 0 of the
-// flag byte set, |Unknown0E - Unknown18| is not below DAT_00603ad2.
-void __cdecl FUN_00431838(gp4::Regs* r) {
+// CF clear when |body.Unknown0E - (*body.Unknown1C + ax)| exceeds g_wAiCornerCut_YawWindow or, with bit 0 of the
+// flag byte set, |Unknown0E - Unknown18| is not below g_wAiCornerCut_MaxSlideAngle.
+void __cdecl Car_IsYawNearSegHeadingPlusAX_ESI_CF(gp4::Regs* r) {
     const Unknown_00431838* body = reinterpret_cast<const Unknown_00431838*>(static_cast<uintptr_t>(r->esi));
     const int16_t* link = body->Unknown1C;
 
@@ -66,4 +68,4 @@ void __cdecl FUN_00431838(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00431838, FUN_00431838, "regs(eax:u32, esi:ptr[0xed]:layout=rec_00431838) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_00431838")
+GP4_IMPL(0x00431838, Car_IsYawNearSegHeadingPlusAX_ESI_CF, "regs(eax:u32, esi:ptr[0xed]:layout=rec_00431838) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_00431838")

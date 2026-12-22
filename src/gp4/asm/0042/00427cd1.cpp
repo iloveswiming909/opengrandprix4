@@ -53,6 +53,7 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
         | ((((left ^ result) & (right ^ result)) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00427cd1
 // Blends two lane-edge words of the segment record in edi (esi = the car): the word +0xc8 (ecx) and a
 // bound, +0x52 when bit 3 of the car's +0x71 is set, else +0x54. Bit 6 of car byte +0xfe halves the
@@ -61,7 +62,7 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
 // for a segment before the pit start [0x00891500], the value is scaled towards the bound by the Q14
 // factor [0x00624858]. eax is the result; ecx and edx are restored; flags are those of the last
 // compare/add (or of the callee).
-void __cdecl FUN_00427cd1(gp4::Regs* r) {
+void __cdecl CornerLookahead_CalcCurvatureOnCarLane_ESI_EDI_RetEAX(gp4::Regs* r) {
     const Unknown_00427cd1_Segment* seg = reinterpret_cast<const Unknown_00427cd1_Segment*>(static_cast<uintptr_t>(r->edi));
     const Unknown_00427cd1_Car* car = reinterpret_cast<const Unknown_00427cd1_Car*>(static_cast<uintptr_t>(r->esi));
 
@@ -106,4 +107,4 @@ void __cdecl FUN_00427cd1(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00427cd1, FUN_00427cd1, "regs(edx:u32, edi:rec[0x8943a0,0x160,0..29], esi:ptr[0x16b]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+words_008943a0+segw_00427bc1+line_008943a0")
+GP4_IMPL(0x00427cd1, CornerLookahead_CalcCurvatureOnCarLane_ESI_EDI_RetEAX, "regs(edx:u32, edi:rec[0x8943a0,0x160,0..29], esi:ptr[0x16b]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+words_008943a0+segw_00427bc1+line_008943a0")

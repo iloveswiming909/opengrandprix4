@@ -14,6 +14,7 @@ static inline uint32_t carAt(const int16_t* slot) {
     return addressOf(GP4_ARRAY(uint8_t, 0x0066fef0) + *slot);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00430ddd
 // Per-frame pass over the car order list 0x66fe3c .. [0x6043f8]: resets the pair cache and the
 // per-frame counters (0x431456, 0x430d07), then for every listed car esi (previous car in
@@ -22,7 +23,7 @@ static inline uint32_t carAt(const int16_t* slot) {
 // cars without +0x7a bit 7, updates the +0x83 bit 4 / +0xcb bit 1 flags from the segment and
 // runs 0x431702 or 0x431881. The largest gap [ebx+0x68] - [esi+0x68] between consecutive cars is
 // kept in [0x603afa] (0x43b51c, car in [0x6043f0]); 0x43b576 runs when one was found.
-void __cdecl FUN_00430ddd(gp4::Regs* r) {
+void __cdecl Cars_UpdateAllPerFrame(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00603e84) = 0xffffffffu;
     GP4_GLOBAL(uint32_t, 0x00603e88) = 0xffffffffu;
     GP4_GLOBAL(uint32_t, 0x00603e8c) = 0x4000u;
@@ -152,4 +153,4 @@ void __cdecl FUN_00430ddd(gp4::Regs* r) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(0u));
     }
 }
-GP4_IMPL(0x00430ddd, FUN_00430ddd, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32, esi:u32, edi:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pair_0042e8e6+cars_0066fef0+carea_0042f6ee+flags_00408f7b+cars_0042dd4b+state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+segw_0042b3fd+bounds_0042e330+clock_0066d814+chain_0042dc79+list_0042dfd2+walk_0042e06a+walk_0042e191+state_00426091+gap_0042a533+state_0042da35+state_0042fa52+state_0066d8c0+state_0042ecbf+state_0042efee+state_004059ef+state_0042f3c7+cars_0042f47f+list_0066fe3c+cursor_006043fc+order_0042e97e+carx_0042fe2f+flags_00430449+state_0042f8bf+state_0042f450+flags_0042aa47+state_00431838; maxinsn=30000000; wall=1800")
+GP4_IMPL(0x00430ddd, Cars_UpdateAllPerFrame, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32, esi:u32, edi:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pair_0042e8e6+cars_0066fef0+carea_0042f6ee+flags_00408f7b+cars_0042dd4b+state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+segw_0042b3fd+bounds_0042e330+clock_0066d814+chain_0042dc79+list_0042dfd2+walk_0042e06a+walk_0042e191+state_00426091+gap_0042a533+state_0042da35+state_0042fa52+state_0066d8c0+state_0042ecbf+state_0042efee+state_004059ef+state_0042f3c7+cars_0042f47f+list_0066fe3c+cursor_006043fc+order_0042e97e+carx_0042fe2f+flags_00430449+state_0042f8bf+state_0042f450+flags_0042aa47+state_00431838; maxinsn=30000000; wall=1800")

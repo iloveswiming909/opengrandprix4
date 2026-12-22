@@ -25,8 +25,9 @@ static inline uint32_t addFlags16(uint32_t left, uint32_t right, uint32_t result
 // ax = word[ebx+0x68] - word[esi+0x68], plus the word at 0x00868558 when negative; the word is
 // stored to 0x00603afa and 0x0043b51c runs with ax = that value and the flags of the last
 // arithmetic instruction.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043b559
-void __cdecl FUN_0043b559(gp4::Regs* r) {
+void __cdecl RaceOrder_InitMaxGapLastToFirst_EBX_ESI(gp4::Regs* r) {
     uint8_t* lhs = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
     uint8_t* rhs = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t a = GP4_FIELD(uint16_t, lhs, 0x68);
@@ -46,4 +47,4 @@ void __cdecl FUN_0043b559(gp4::Regs* r) {
     r->eflags = (r->eflags & ~0x8d5u) | flags;
     gp4::call_regs(0x0043b51c, *r);
 }
-GP4_IMPL(0x0043b559, FUN_0043b559, "regs(eax:u32, ebx:rec[0x66fef0,0x41c,0..21], esi:rec[0x66fef0,0x41c,0..21], ecx:u32, edx:u32) -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=layout=cars_0066fef0")
+GP4_IMPL(0x0043b559, RaceOrder_InitMaxGapLastToFirst_EBX_ESI, "regs(eax:u32, ebx:rec[0x66fef0,0x41c,0..21], esi:rec[0x66fef0,0x41c,0..21], ecx:u32, edx:u32) -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=layout=cars_0066fef0")

@@ -27,8 +27,9 @@ static inline uint32_t logicFlags8(uint32_t result) {
 // Sets the status bits of the record at esi (+0xfe bit 2, +0x71 bit 7, clears +0x230 bit 7)
 // unless byte 0x007c2ea9 equals 0x80 and (byte 0x0066d8c8 + 1) >= byte 0x007c2e96 (signed).
 // al is clobbered by the second comparison; the flags are those of the last flag writer.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00437a49
-void __cdecl FUN_00437a49(gp4::Regs* r) {
+void __cdecl CarDamage_RequestPitStopUnlessLastLap_ESI(gp4::Regs* r) {
     CarDynamicData* rec = reinterpret_cast<CarDynamicData*>(r->esi);
     uint32_t eax = r->eax;
 
@@ -52,4 +53,4 @@ void __cdecl FUN_00437a49(gp4::Regs* r) {
     r->eax = eax;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00437a49, FUN_00437a49, "regs(eax:u32, esi:ptr[0x238]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00437a49, CarDamage_RequestPitStopUnlessLastLap_ESI, "regs(eax:u32, esi:ptr[0x238]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

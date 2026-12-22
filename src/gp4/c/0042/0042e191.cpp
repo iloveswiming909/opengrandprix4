@@ -134,6 +134,7 @@ static void considerCandidate(const gp4::Regs* entry, uint32_t index, uint32_t& 
     ++edi;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042e191
 // esi = the reference car, edi = the number of entries already in the pointer list 0x00604294,
 // bp = a 16-bit lap-distance limit. Walks the car-pointer table 0x00607968 from index [0x00607960] up to
@@ -142,7 +143,7 @@ static void considerCandidate(const gp4::Regs* entry, uint32_t index, uint32_t& 
 // to the list unless it is already there or its lane gap is below the word 0x00603b28. Leaves eax / ebx =
 // the last values, edx = [0x00607964], edi = the new list length, and the flags of the final
 // `cmp edx, [0x607964]` (equal: ZF | PF).
-void __cdecl FUN_0042e191(gp4::Regs* r) {
+void __cdecl AiFollow_AddCarsAheadInPath_BP(gp4::Regs* r) {
     uint32_t eax = r->eax;
     uint32_t ebx = r->ebx;
     uint32_t edi = r->edi;
@@ -167,4 +168,4 @@ void __cdecl FUN_0042e191(gp4::Regs* r) {
     r->edi = edi;
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0042e191, FUN_0042e191, "regs(eax:u32, ebx:u32, ecx:u32, esi:rec[0x66fef0,0x41c,0..21], edi:i32[0..8], ebp:i32[-4096..4096]) -> (eax, ebx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pair_0042e8e6+cars_0066fef0+carf_004036ca+carea_0042f6ee+flags_00408f7b+cars_0042dd4b+state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+segw_0042b3fd+walk_0042e06a+walk_0042e191; maxinsn=400000; cases=800")
+GP4_IMPL(0x0042e191, AiFollow_AddCarsAheadInPath_BP, "regs(eax:u32, ebx:u32, ecx:u32, esi:rec[0x66fef0,0x41c,0..21], edi:i32[0..8], ebp:i32[-4096..4096]) -> (eax, ebx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pair_0042e8e6+cars_0066fef0+carf_004036ca+carea_0042f6ee+flags_00408f7b+cars_0042dd4b+state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+segw_0042b3fd+walk_0042e06a+walk_0042e191; maxinsn=400000; cases=800")

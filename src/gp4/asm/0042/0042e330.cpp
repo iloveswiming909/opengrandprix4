@@ -31,6 +31,7 @@ static inline int32_t mulShift14(int32_t a, int32_t b) {
     return static_cast<int32_t>(static_cast<uint64_t>(static_cast<int64_t>(a) * static_cast<int64_t>(b)) >> 14);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042e330
 // Slip response of the pair of bodies esi / ebx for the steering value eax (clamped to +-0x1000 in
 // edi): the word +0x9a difference (at least 1) and the +0xe2 distance (or the result of 0x0040dc8a when
@@ -41,7 +42,7 @@ static inline int32_t mulShift14(int32_t a, int32_t b) {
 // edx = clamp((0x200 - edi) * q >> 14, 0, 0x10000) << 8 and
 // eax = clamp((-0x200 - edi) * q >> 14, -0x10000, 0) << 8. ecx, edi, ebp are saved; the flags are those
 // of the last `or edi, edi` / `shl eax, 8`.
-void __cdecl FUN_0042e330(gp4::Regs* r) {
+void __cdecl AiPass_CalcYawRateNeedBesideCarEBX_RetEAXneg_EDXpos(gp4::Regs* r) {
     uint8_t* first = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* second = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
 
@@ -133,4 +134,4 @@ void __cdecl FUN_0042e330(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | shiftLeft8Flags(static_cast<uint32_t>(lower));
 }
-GP4_IMPL(0x0042e330, FUN_0042e330, "regs(eax:i32, esi:ptr[0x225]:bytes, ebx:ptr[0x225]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=bounds_0042e330")
+GP4_IMPL(0x0042e330, AiPass_CalcYawRateNeedBesideCarEBX_RetEAXneg_EDXpos, "regs(eax:i32, esi:ptr[0x225]:bytes, ebx:ptr[0x225]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=bounds_0042e330")

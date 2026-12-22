@@ -22,8 +22,9 @@ static __declspec(noinline) void sample(gp4::Regs& regs, uint8_t* block, int32_t
 // Runs eight samples: for each 16-byte record at edx, (edi - ebx + record) per axis is rotated
 // and fed to the bounds tracker. pushal/popal around it restores every register; the flags left
 // are those of the final "cmp ecx, 8" (equal).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043a295
-void __cdecl FUN_0043a295(gp4::Regs* r) {
+void __cdecl PhysBodyContact_NearestFromWheelBoxCorners_EDX(gp4::Regs* r) {
     const int32_t* to = reinterpret_cast<const int32_t*>(r->edi);
     const int32_t* from = reinterpret_cast<const int32_t*>(r->ebx);
     const int32_t* offsets = reinterpret_cast<const int32_t*>(r->edx);
@@ -44,4 +45,4 @@ void __cdecl FUN_0043a295(gp4::Regs* r) {
     // popal restores the registers but not the flags: those of cmp ecx, 8 with ecx == 8
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0043a295, FUN_0043a295, "regs(ebx:ptr[0x10]:bytes, edi:ptr[0x10]:bytes, edx:ptr[0x80]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=bounds_0043a295")
+GP4_IMPL(0x0043a295, PhysBodyContact_NearestFromWheelBoxCorners_EDX, "regs(ebx:ptr[0x10]:bytes, edi:ptr[0x10]:bytes, edx:ptr[0x80]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=bounds_0043a295")

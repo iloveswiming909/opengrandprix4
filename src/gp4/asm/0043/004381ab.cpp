@@ -39,6 +39,7 @@ static inline void finish(gp4::Regs* r, uint32_t flags, bool carry) {
     r->eflags = (r->eflags & ~0x8d5u) | (flags & ~0x01u) | (carry ? 0x01u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004381ab
 // Projects a point at distance [0x629f24] from the car at esi in the direction heading (word +0xe)
 // + word [0x629f1c + 2*eax] (stored at 0x629ea4 / 0x629ea8, as x / z with the car's +0 / +4), clears
@@ -47,7 +48,7 @@ static inline void finish(gp4::Regs* r, uint32_t flags, bool carry) {
 // set of five dwords 0x629edc / 0x629ee4 / 0x629eec / 0x629ef4 / 0x629efc, element 1 when the found
 // segment is at or above [0x891500], else element 0) when the lookup moved by at least 2 and the
 // segment's flag +0x2c has bit 0x20 (moved backwards) or 0x10 (forwards); otherwise CF = 0.
-void __cdecl FUN_004381ab(gp4::Regs* r) {
+void __cdecl Car_TestCornerAgainstBoundaryWall_EAX_CF(gp4::Regs* r) {
     const uint32_t index = r->eax;
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const int32_t radius = GP4_GLOBAL(int32_t, 0x00629f24);
@@ -95,4 +96,4 @@ void __cdecl FUN_004381ab(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00629ebc) = GP4_ARRAY(uint32_t, 0x00629efc)[slot];
     finish(r, flags, true);
 }
-GP4_IMPL(0x004381ab, FUN_004381ab, "regs(eax:u32[0..3], esi:u32[0x66fef0..0x66fef0]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_004317ae+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+segflag_004381ab+state_004381ab; cases=600")
+GP4_IMPL(0x004381ab, Car_TestCornerAgainstBoundaryWall_EAX_CF, "regs(eax:u32[0..3], esi:u32[0x66fef0..0x66fef0]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_004317ae+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+segflag_004381ab+state_004381ab; cases=600")

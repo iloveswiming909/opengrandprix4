@@ -14,8 +14,9 @@ static inline uint32_t subtractionFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00426216
-void __cdecl FUN_00426216(gp4::Regs* r) {
+void __cdecl Car_CalcFuelWetFactorTrack_ESI_RetEDX(gp4::Regs* r) {
     // push eax ... pop eax: eax is preserved. edx returns the value clamped to 0x6000; the flags
     // are those of the final "cmp eax, 0x6000" on the value before the clamp.
     uint8_t* body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
@@ -44,4 +45,4 @@ void __cdecl FUN_00426216(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(v);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00426216, FUN_00426216, "regs(esi:ptr[0x1a4]:bytes) -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00426216, Car_CalcFuelWetFactorTrack_ESI_RetEDX, "regs(esi:ptr[0x1a4]:bytes) -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

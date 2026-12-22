@@ -24,8 +24,9 @@ static inline uint32_t mulShift16(int32_t a, int32_t b) {
     return static_cast<uint32_t>(static_cast<uint64_t>(static_cast<int64_t>(a) * b) >> 16);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00433620
-void __cdecl FUN_00433620(gp4::Regs* r) {
+void __cdecl PitGuide_PredictOffsetsAtTime_ECX_RetEAX_EDX(gp4::Regs* r) {
     uint8_t* body = reinterpret_cast<uint8_t*>(r->esi);
     const int32_t scale = GP4_GLOBAL(int32_t, 0x00601bd0);
 
@@ -52,4 +53,4 @@ void __cdecl FUN_00433620(gp4::Regs* r) {
     r->ecx = ecxOut;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(secondTerm, secondBase);
 }
-GP4_IMPL(0x00433620, FUN_00433620, "regs(ecx:u32, esi:ptr[0xb4]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00433620, PitGuide_PredictOffsetsAtTime_ECX_RetEAX_EDX, "regs(ecx:u32, esi:ptr[0xb4]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

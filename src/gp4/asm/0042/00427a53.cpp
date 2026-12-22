@@ -1,5 +1,6 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00427a53
 // Lateral-grip look-ahead for the car at esi on the segment record at edi: the base term
 // 0x603d48 = (+-(word [edi+2] * [0x622481] >> 14) * [0x603854]) >> 2 is always stored. A speed count
@@ -8,7 +9,7 @@
 // +0x163 0x80) the look-ahead scan 0x4284e1 with count [0x624848]. A zero count copies the limit
 // [0x6247a8] to [0x6247b8]; otherwise 0x42790f's term is added to 0x603d48 and 0x427880 derives
 // [0x6247b8]. The remaining registers are whatever the callees left.
-void __cdecl FUN_00427a53(gp4::Regs* r) {
+void __cdecl Car_TrackModel_CalcSlopeAndCornerLimit_ESI_EDI(gp4::Regs* r) {
     uint8_t* const car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* const seg = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     gp4::Regs st = *r;
@@ -94,4 +95,4 @@ void __cdecl FUN_00427a53(gp4::Regs* r) {
     r->ebp = st.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00427a53, FUN_00427a53, "regs(edi:rec[0x8943a0,0x160,0..25], esi:ptr[0x2a0]:layout=rec_0042882e+car_0043c677+car_004154d5+rec_00408170) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+words_008943a0+walk_00427f3c+state_00427d4b+state_00427880+state_004154d5")
+GP4_IMPL(0x00427a53, Car_TrackModel_CalcSlopeAndCornerLimit_ESI_EDI, "regs(edi:rec[0x8943a0,0x160,0..25], esi:ptr[0x2a0]:layout=rec_0042882e+car_0043c677+car_004154d5+rec_00408170) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+words_008943a0+walk_00427f3c+state_00427d4b+state_00427880+state_004154d5")

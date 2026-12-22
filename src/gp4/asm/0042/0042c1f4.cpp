@@ -505,11 +505,12 @@ static bool engage(gp4::Regs& c) {
     return true;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042c1f4
 // Overtaking decision between the car at esi and the car ahead at ebx (edi = the track segment):
 // CF = 1 abandons the move, CF = 0 sets the target lateral word +0xdc (through 0x0042b740 /
 // 0x004037a9) and the steering flags. Sibling of 0x0042cd1e with the extra engage test.
-void __cdecl FUN_0042c1f4(gp4::Regs* r) {
+void __cdecl AiTraffic_ReactToCar_SetLateralTarget_CF(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -612,4 +613,4 @@ void __cdecl FUN_0042c1f4(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x006077cb) = 0xffu;
     steer(r, c, false);
 }
-GP4_IMPL(0x0042c1f4, FUN_0042c1f4, "regs(eax:u32, ecx:u32, edx:u32, ebp:u32, edi:rec[0x8943a0,0x160,0..25], ebx:rec[0x66fef0,0x41c,0..21], esi:rec[0x66fef0,0x41c,0..21]) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); maxinsn=2000000; globals=fuzz:i32+layout=list_0066fe3c+pair_0042e8e6+cars_0066fef0+carf_004036ca+carea_0042f6ee+flags_00408f7b+cars_0042dd4b+state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+segw_0042b3fd+rel_0042c0c4+state_0042b740+state_0042bb90+bounds_0042e330+link_0042a120+state_0042b8bb+state_004059ef+eq_0042ba87+ring_0042c1f4+cars_0042c1f4")
+GP4_IMPL(0x0042c1f4, AiTraffic_ReactToCar_SetLateralTarget_CF, "regs(eax:u32, ecx:u32, edx:u32, ebp:u32, edi:rec[0x8943a0,0x160,0..25], ebx:rec[0x66fef0,0x41c,0..21], esi:rec[0x66fef0,0x41c,0..21]) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); maxinsn=2000000; globals=fuzz:i32+layout=list_0066fe3c+pair_0042e8e6+cars_0066fef0+carf_004036ca+carea_0042f6ee+flags_00408f7b+cars_0042dd4b+state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+segw_0042b3fd+rel_0042c0c4+state_0042b740+state_0042bb90+bounds_0042e330+link_0042a120+state_0042b8bb+state_004059ef+eq_0042ba87+ring_0042c1f4+cars_0042c1f4")

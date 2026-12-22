@@ -58,8 +58,9 @@ static inline uint32_t setLow16(uint32_t reg, uint16_t v) {
     return (reg & 0xffff0000u) | v;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042bdec
-void __cdecl FUN_0042bdec(gp4::Regs* r) {
+void __cdecl AiTraffic_BrakeGentlyForSidestepInFastBend(gp4::Regs* r) {
     uint8_t* self = (uint8_t*)r->esi;
     const uint8_t* seg = (const uint8_t*)GP4_FIELD(uint32_t, self, 0x1c);
 
@@ -140,4 +141,4 @@ void __cdecl FUN_0042bdec(gp4::Regs* r) {
     r->ebp = ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042bdec, FUN_0042bdec, "regs(esi:ptr[0x2a4]:layout=rec_0042a9cf, eax:u32, edx:u32, ebp:u32) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0042bdec, AiTraffic_BrakeGentlyForSidestepInFastBend, "regs(esi:ptr[0x2a4]:layout=rec_0042a9cf, eax:u32, edx:u32, ebp:u32) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -37,8 +37,9 @@ static __declspec(noinline) int64_t dividend(int32_t half) {
 // When edi is below both [0x00891500] and [0x00866f00], stores into [esi+0x174] the magnitude of
 // (0x580000 / ([0x00866f00] - edi)) * ([esi+0xdc] - [esi+0x90]) * [0x00603c28] >> 28, clamped to
 // [8, 0x1ff]; otherwise stores 0xff.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042a963
-void __cdecl FUN_0042a963(gp4::Regs* r) {
+void __cdecl Car_CalcLateralMoveRateToPitEntry_ESI_EDI(gp4::Regs* r) {
     const uint32_t edi = r->edi;
     Unknown_0042a963_Subject* subject = reinterpret_cast<Unknown_0042a963_Subject*>(static_cast<uintptr_t>(r->esi));
     uint32_t flags;
@@ -79,4 +80,4 @@ void __cdecl FUN_0042a963(gp4::Regs* r) {
     subject->Unknown174 = static_cast<int16_t>(value);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042a963, FUN_0042a963, "regs(edi:u32, esi:ptr[0x180]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0042a963, Car_CalcLateralMoveRateToPitEntry_ESI_EDI, "regs(edi:u32, esi:ptr[0x180]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

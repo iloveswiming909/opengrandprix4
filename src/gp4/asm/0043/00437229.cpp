@@ -44,8 +44,9 @@ static inline int32_t scaleMagnitude(int32_t x, uint32_t* flags) {
 
 // Stores the responses of the two bodies in [0x00629e28] (esi) and [0x00629e50] (ebx);
 // eax keeps the second one and the flags those of its final `cmp eax, 0x4000`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00437229
-void __cdecl FUN_00437229(gp4::Regs* r) {
+void __cdecl CarColl_CalcWheelKickSpeedFactors_ESI_EBX(gp4::Regs* r) {
     const Unknown_00437229_Body* first = reinterpret_cast<const Unknown_00437229_Body*>(static_cast<uintptr_t>(r->esi));
     const Unknown_00437229_Body* second = reinterpret_cast<const Unknown_00437229_Body*>(static_cast<uintptr_t>(r->ebx));
 
@@ -59,4 +60,4 @@ void __cdecl FUN_00437229(gp4::Regs* r) {
     r->eax = static_cast<uint32_t>(value);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00437229, FUN_00437229, "regs(esi:ptr[0xa8]:bytes, ebx:ptr[0xa8]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00437229, CarColl_CalcWheelKickSpeedFactors_ESI_EBX, "regs(esi:ptr[0xa8]:bytes, ebx:ptr[0xa8]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -23,8 +23,9 @@ static inline bool beats(bool largest, int32_t bound, int32_t sample) {
     return largest ? bound < sample : bound > sample;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043a148
-void __cdecl FUN_0043a148(gp4::Regs* r) {
+void __cdecl PhysBodyContact_KeepNearestPointPerSide(gp4::Regs* r) {
     const bool largest = GP4_GLOBAL(uint8_t, 0x006097fc) != 0u;
 
     const int32_t first = GP4_GLOBAL(int32_t, 0x00608290);
@@ -69,4 +70,4 @@ void __cdecl FUN_0043a148(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(bound);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043a148, FUN_0043a148, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0043a148, PhysBodyContact_KeepNearestPointPerSide, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -19,8 +19,9 @@ static inline uint32_t subFlags(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00436e82
-void __cdecl FUN_00436e82(gp4::Regs* r) {
+void __cdecl CarColl_SubtractMeanVelocity_ESI_EBX(gp4::Regs* r) {
     // For the dword pairs at +0xa4 and +0xa8 of the two blocks esi and ebx: the sum of both
     // halves (arithmetic >> 1) is stored in [0x629df8] / [0x629dfc] and subtracted from both
     // dwords. edi is saved/restored; eax/edx keep the second sum and half of ebx's dword, the
@@ -47,4 +48,4 @@ void __cdecl FUN_00436e82(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(b);
     r->eflags = (r->eflags & ~0x8d5u) | subFlags(before, static_cast<uint32_t>(sum));
 }
-GP4_IMPL(0x00436e82, FUN_00436e82, "regs(ebx:ptr[0xb0]:bytes, esi:ptr[0xb0]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00436e82, CarColl_SubtractMeanVelocity_ESI_EBX, "regs(ebx:ptr[0xb0]:bytes, esi:ptr[0xb0]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

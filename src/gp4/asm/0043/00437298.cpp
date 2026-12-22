@@ -14,8 +14,9 @@ static inline uint32_t comparisonFlags32(uint32_t left, uint32_t right) {
         | (static_cast<int32_t>(left) < static_cast<int32_t>(right) ? 1u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00437298
-void __cdecl FUN_00437298(gp4::Regs* r) {
+void __cdecl CarColl_AnyWheelBelowKickMinHeight_ESI_CF(gp4::Regs* r) {
     uint8_t* body = reinterpret_cast<uint8_t*>(r->esi);
     if ((body[0xe5] & 1u) == 0u) {
         r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
@@ -41,5 +42,5 @@ void __cdecl FUN_00437298(gp4::Regs* r) {
     value = GP4_FIELD(uint32_t, body, 0x308);
     r->eflags = (r->eflags & ~0x8d5u) | comparisonFlags32(threshold, value);
 }
-GP4_IMPL(0x00437298, FUN_00437298, "regs(esi:ptr[0x310]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00437298, CarColl_AnyWheelBelowKickMinHeight_ESI_CF, "regs(esi:ptr[0x310]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
 

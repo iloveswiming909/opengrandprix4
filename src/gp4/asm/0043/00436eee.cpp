@@ -31,12 +31,13 @@ struct Unknown_00436eee {
     int8_t Counter235;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00436eee
 // Marks the record at esi (flag 0x20 at +0x134) and refreshes its timer: +0x1ec = [0x0066d814] + 3000.
 // When flag 0x10 is already set and +0x128 equals ebx, the counter at +0x235 is incremented and
 // saturated at 100 (signed); otherwise flag 0x10 is set, +0x128 = ebx and the counter restarts at 1.
 // The flags are those of the final "add [esi+0x1ec], 0xbb8".
-void __cdecl FUN_00436eee(gp4::Regs* r) {
+void __cdecl Car_CountRepeatedContactWithEBX(gp4::Regs* r) {
     Unknown_00436eee* record = reinterpret_cast<Unknown_00436eee*>(static_cast<uintptr_t>(r->esi));
     const uint32_t key = r->ebx;
 
@@ -57,4 +58,4 @@ void __cdecl FUN_00436eee(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(now, 0xbb8u);
 }
-GP4_IMPL(0x00436eee, FUN_00436eee, "regs(ebx:u32[0..3], esi:ptr[0x240]:layout=rec_00436eee) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00436eee, Car_CountRepeatedContactWithEBX, "regs(ebx:u32[0..3], esi:ptr[0x240]:layout=rec_00436eee) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

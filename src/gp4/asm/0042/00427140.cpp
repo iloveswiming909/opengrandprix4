@@ -39,6 +39,7 @@ static inline int32_t tableWord(uint32_t byteOffset) {
     return static_cast<int32_t>(*reinterpret_cast<const int16_t*>(GP4_ARRAY(const uint8_t, 0x007c5c5c) + byteOffset));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00427140
 // Car esi: the distance D = ((([esi+0x98] - [0x603d38]) >> 1) + [0x603d38]) * [0x603854] >> 24 (negated,
 // with the high dword of the product, when bit 2 of byte +0x71 is set; that high dword's low word goes
@@ -51,7 +52,7 @@ static inline int32_t tableWord(uint32_t byteOffset) {
 // maps the point into the record frame: words +0x92 = y >> 8, +0x146 = max(0x400 - (w14 * (x >> 8) >>
 // 14), 0x10) and +0x96 = +0x92 + (w14 * (x >> 8) >> 15), w14 = word +0x14 of the record (0: no product).
 // The flags are those of the final 16-bit add.
-void __cdecl FUN_00427140(gp4::Regs* r) {
+void __cdecl Car_TrackModel_AdvanceSegForStep_ESI_EDI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const bool reverse = (GP4_FIELD(uint8_t, car, 0x71) & 4u) != 0u;
 
@@ -193,4 +194,4 @@ void __cdecl FUN_00427140(gp4::Regs* r) {
     r->ebp = s.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00427140, FUN_00427140, "regs(esi:ptr[0x420]:layout=car_004129fa+car_0042b17e, edi:rec[0x8943a0,0x160,0..11], ebp:u32) -> (eax, ebx, ecx, edx, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00405489+state_00403800+ranges_004322a6+ring_004317ae+ring_00405a12+links_00405a12+state_004059ef+div_00403bb6+state_00427140")
+GP4_IMPL(0x00427140, Car_TrackModel_AdvanceSegForStep_ESI_EDI, "regs(esi:ptr[0x420]:layout=car_004129fa+car_0042b17e, edi:rec[0x8943a0,0x160,0..11], ebp:u32) -> (eax, ebx, ecx, edx, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00405489+state_00403800+ranges_004322a6+ring_004317ae+ring_00405a12+links_00405a12+state_004059ef+div_00403bb6+state_00427140")

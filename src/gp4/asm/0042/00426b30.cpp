@@ -32,13 +32,14 @@ static inline uint32_t mulShr14(uint32_t a, uint32_t b, uint32_t* high) {
 
 static inline uint8_t& byteAt(uint8_t* p, uint32_t offset) { return GP4_FIELD(uint8_t, p, offset); }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00426b30
 // Longitudinal speed update of the car at esi (segment edi): the signed speed +0x98 (sign in bit 2 of
 // +0x71) is advanced by the drive/drag term [0x603804] (4*[0x603d48] - 0x00426a66's [0x6037fc], then the
 // 0x00425fdc braking term or the 0x00426947 / 0x00426aa5 / 0x00425eca throttle term in [0x603808]),
 // clamped to the current speed, after 0x004266dc (limit +0xd8) and 0x004257c9; +0xda receives the change
 // ((new speed or segment word +0xca) - old speed) >> 16. The flags are the last flag writer's.
-void __cdecl FUN_00426b30(gp4::Regs* r) {
+void __cdecl Car_Physics_IntegrateSpeed(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs s = *r;
@@ -238,4 +239,4 @@ void __cdecl FUN_00426b30(gp4::Regs* r) {
     r->edi = s.edi;
     r->eflags = (s.eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00426b30, FUN_00426b30, "regs(ebx:u32, ecx:u32, ebp:u32, esi:ptr[0x420]:layout=car_0042ba87+rec_00409416+car_00429fcd+gears_0041034e+rec_0043259c+rec_00426091+car_00425473+car_004149f4+rec_00426947+car_0042b17e+car_00429c7f+car_0043c677, edi:rec[0x8943a0,0x160,0..25]) -> (eax, ebx, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+state_0042595c+ring_008943a0+words_008943a0+words_00413090+engine_00413606+lanes_00429fcd+surf_0041f02b+state_0043c1ba+state_004320f2+counter_0040f0dd+scale_0066ec60+state_00432330+state_004154d5+ring_0040c0ae+flags_0042aa47+state_0040ee7b+state_00426091+cache_00426091+state_00425473+opt_00625a53+state_00426947+frac_00624790+state_0042882e")
+GP4_IMPL(0x00426b30, Car_Physics_IntegrateSpeed, "regs(ebx:u32, ecx:u32, ebp:u32, esi:ptr[0x420]:layout=car_0042ba87+rec_00409416+car_00429fcd+gears_0041034e+rec_0043259c+rec_00426091+car_00425473+car_004149f4+rec_00426947+car_0042b17e+car_00429c7f+car_0043c677, edi:rec[0x8943a0,0x160,0..25]) -> (eax, ebx, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+state_0042595c+ring_008943a0+words_008943a0+words_00413090+engine_00413606+lanes_00429fcd+surf_0041f02b+state_0043c1ba+state_004320f2+counter_0040f0dd+scale_0066ec60+state_00432330+state_004154d5+ring_0040c0ae+flags_0042aa47+state_0040ee7b+state_00426091+cache_00426091+state_00425473+opt_00625a53+state_00426947+frac_00624790+state_0042882e")

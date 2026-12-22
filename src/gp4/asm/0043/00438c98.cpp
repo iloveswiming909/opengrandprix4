@@ -78,6 +78,7 @@ static inline void finish(gp4::Regs* r, uint32_t flags, bool contact) {
     r->eflags = gp4::flags::merge(r->eflags, (flags & ~1u) | (contact ? 1u : 0u));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00438c98
 // Oriented-box contact test of the two collision objects esi and ebx (shape blocks 0x6099c0 +
 // byte +0x6d * 0x5d8). The object whose box has the larger maximum half extent becomes the
@@ -91,7 +92,7 @@ static inline void finish(gp4::Regs* r, uint32_t flags, bool contact) {
 // CF=1 when a corner is inside or one of the 12 edges clipped by 0x0043981a reaches the box.
 // pushal/popal keep every register; the other flags are those of the last cmp/and/test (or of
 // 0x0043981a) before the clc/stc.
-void __cdecl Collision_OrientedBoxOverlap(gp4::Regs* r) {
+void __cdecl PhysBodyColl_BoxOverlapTest_ESI_EBX_CF(gp4::Regs* r) {
     Object* a = reinterpret_cast<Object*>(static_cast<uintptr_t>(r->esi));
     Object* b = reinterpret_cast<Object*>(static_cast<uintptr_t>(r->ebx));
     Shape* shapeA = shapeOf(a);
@@ -256,4 +257,4 @@ void __cdecl Collision_OrientedBoxOverlap(gp4::Regs* r) {
 // +0x68, drawn 0..0x70000 - a bounding radius of the shape_006099c0 boxes (half extents up to
 // 0x40000, half diagonal up to ~0x6ee00); with obj_0043ac7f's 0..0x2000 the "every corner on one
 // side" exit (0x4397a0) never occurred in 1000 cases.
-GP4_IMPL(0x00438c98, Collision_OrientedBoxOverlap, "regs(ebx:ptr[0x78]:{*bytes, 0:i32[-0x20000..0x20000], 4:i32[-0x20000..0x20000], 8:i32[-0x20000..0x20000], 0x68:i32[0..0x70000], 0x6d:u8[0..21]}, esi:ptr[0x78]:{*bytes, 0:i32[-0x20000..0x20000], 4:i32[-0x20000..0x20000], 8:i32[-0x20000..0x20000], 0x68:i32[0..0x70000], 0x6d:u8[0..21]}) -> (cf, pf, af, zf, sf, of); cases=1000; globals=layout=shape_006099c0+clip_0043981a")
+GP4_IMPL(0x00438c98, PhysBodyColl_BoxOverlapTest_ESI_EBX_CF, "regs(ebx:ptr[0x78]:{*bytes, 0:i32[-0x20000..0x20000], 4:i32[-0x20000..0x20000], 8:i32[-0x20000..0x20000], 0x68:i32[0..0x70000], 0x6d:u8[0..21]}, esi:ptr[0x78]:{*bytes, 0:i32[-0x20000..0x20000], 4:i32[-0x20000..0x20000], 8:i32[-0x20000..0x20000], 0x68:i32[0..0x70000], 0x6d:u8[0..21]}) -> (cf, pf, af, zf, sf, of); cases=1000; globals=layout=shape_006099c0+clip_0043981a")

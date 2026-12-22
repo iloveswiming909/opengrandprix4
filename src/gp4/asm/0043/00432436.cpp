@@ -19,8 +19,9 @@ static inline uint32_t addFlags(uint32_t left, uint32_t right) {
         | ((~(left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00432436
-void __cdecl FUN_00432436(gp4::Regs* r) {
+void __cdecl PitStop_CalcWingChangeDuration_ESI(gp4::Regs* r) {
     // Clears [0x602b58]. If bit 0x80 or 0x40 of byte [esi+0x80] is set, draws two bytes from
     // the generator at 0x401462 and stores ((a + b - 0xff) << 4) + 0x4650 there.
     const uint8_t* body = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
@@ -59,4 +60,4 @@ void __cdecl FUN_00432436(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(scaled, 0x4650u);
 }
-GP4_IMPL(0x00432436, FUN_00432436, "regs(eax:u32, edx:u32, esi:ptr[0x88]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0")
+GP4_IMPL(0x00432436, PitStop_CalcWingChangeDuration_ESI, "regs(eax:u32, edx:u32, esi:ptr[0x88]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0")

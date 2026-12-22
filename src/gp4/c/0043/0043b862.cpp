@@ -5,8 +5,9 @@
 // the wrap length (0x00868558). The offset is the 32-bit dx:ax of 0x0043b482 for the matching car
 // record (0x0043b83d searches the 22 records; none found counts as 0). All registers but eax are
 // preserved; the flags are those of the `xor edx,edx` before the div, which leaves them untouched.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043b862
-void __cdecl FUN_0043b862(gp4::Regs* r) {
+void __cdecl Race_CalcLeaderLapsToGo_RetEAX(gp4::Regs* r) {
     gp4::Regs call = *r;
     call.eax = (r->eax & 0xffffff00u) | GP4_GLOBAL(uint8_t, 0x007c31dc);
     gp4::call_regs(0x0043b83d, call);
@@ -28,4 +29,4 @@ void __cdecl FUN_0043b862(gp4::Regs* r) {
     // xor edx, edx -> ZF and PF set, everything else clear; div keeps them
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0043b862, FUN_0043b862, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+lap_0043b482+carno_0066ff6c+state_0040d8a5")
+GP4_IMPL(0x0043b862, Race_CalcLeaderLapsToGo_RetEAX, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+lap_0043b482+carno_0066ff6c+state_0040d8a5")

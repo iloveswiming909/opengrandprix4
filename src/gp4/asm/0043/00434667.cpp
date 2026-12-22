@@ -30,8 +30,9 @@ static inline uint32_t cmpFlags32(uint32_t a, uint32_t b) {
 // +0x232 bit 0 means "inside the window [0x866ed0 + 0x420, 0x866ed4 - 0x420)". Entering the window sets the bit,
 // runs 0x0043464e when the debug byte 0x603c35 is set, and in the first half of the window raises the flag
 // 4 of byte +0xfe once; leaving it below the pit start [0x891500] clears the bit and runs 0x0043462a.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00434667
-void __cdecl FUN_00434667(gp4::Regs* r) {
+void __cdecl Car_UpdateInsidePitLaneFlag(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -107,4 +108,4 @@ void __cdecl FUN_00434667(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d5u);
 }
-GP4_IMPL(0x00434667, FUN_00434667, "regs(esi:ptr[0x23a]:bytes, edi:rec[0x8943a0,0x160,0..25]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_00405a12+bounds_00406a57")
+GP4_IMPL(0x00434667, Car_UpdateInsidePitLaneFlag, "regs(esi:ptr[0x23a]:bytes, edi:rec[0x8943a0,0x160,0..25]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_00405a12+bounds_00406a57")

@@ -77,12 +77,13 @@ static inline uint32_t randomTerm(gp4::Regs& c, int32_t scale) {
     return static_cast<uint32_t>(product >> 14);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00424a21
 // Launches the object record in ebx from the car in esi: copies the car's segment index, angles and
 // rotated offset position, takes the segment height (+6 << 8) and the 0x00443db0 projection as the
 // base velocity, adds a random rotated launch velocity (coefficients 0x00609884..0x006098a4) and a
 // random rotated spin (0x006098a8..0x006098bc, adjusted by 0x004248af).
-void __cdecl FUN_00424a21(gp4::Regs* r) {
+void __cdecl PhysBody_PlaceAtCarWithLaunch_EBX_ESI(gp4::Regs* r) {
     Unknown_00424a21_Object* object = reinterpret_cast<Unknown_00424a21_Object*>(static_cast<uintptr_t>(r->ebx));
     const Unknown_00424a21_Car* car = reinterpret_cast<const Unknown_00424a21_Car*>(static_cast<uintptr_t>(r->esi));
     gp4::Regs c = *r;
@@ -158,4 +159,4 @@ void __cdecl FUN_00424a21(gp4::Regs* r) {
     r->ebx = c.ebx;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags32(before, spin);
 }
-GP4_IMPL(0x00424a21, FUN_00424a21, "regs(ebx:ptr[0x80]:layout=rec_0042453d+rec_00424878, esi:ptr[0x41c]:layout=car_0041e500+car_00424878) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=ring_008943a0+state_0066d8c0+state_0041bce9+state_00424a21")
+GP4_IMPL(0x00424a21, PhysBody_PlaceAtCarWithLaunch_EBX_ESI, "regs(ebx:ptr[0x80]:layout=rec_0042453d+rec_00424878, esi:ptr[0x41c]:layout=car_0041e500+car_00424878) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=ring_008943a0+state_0066d8c0+state_0041bce9+state_00424a21")

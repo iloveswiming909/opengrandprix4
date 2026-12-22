@@ -1,10 +1,11 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043227e
 // When bit 1 of byte +0x8d of the esi car is set: if bytes +0x26b has both bit 5 and bit 4 set, bit 2
 // of it is set too; then 0x00431fa3 queues the group reset (its registers and flags are the result).
 // Without bit 1 the flags are those of the `test` (zero result: ZF|PF).
-void __cdecl FUN_0043227e(gp4::Regs* r) {
+void __cdecl PitBox_UpdateProfilePerTick_ESI(gp4::Regs* r) {
     void* car = reinterpret_cast<void*>(static_cast<uintptr_t>(r->esi));
 
     if ((GP4_FIELD(uint8_t, car, 0x8d) & 2u) == 0u) {
@@ -18,4 +19,4 @@ void __cdecl FUN_0043227e(gp4::Regs* r) {
     }
     gp4::call_regs(0x00431fa3, *r);
 }
-GP4_IMPL(0x0043227e, FUN_0043227e, "regs(esi:rec[0x66fef0,0x41c,0..21]) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+state_00431efb+state_00432f18+carx_0042fe2f+state_0043227e")
+GP4_IMPL(0x0043227e, PitBox_UpdateProfilePerTick_ESI, "regs(esi:rec[0x66fef0,0x41c,0..21]) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+state_00431efb+state_00432f18+carx_0042fe2f+state_0043227e")

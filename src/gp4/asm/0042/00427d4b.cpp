@@ -120,6 +120,7 @@ static inline bool takesPlainValue(const Unknown_00427d4b_Car* car, uint32_t& fl
     return false;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00427d4b
 // Computes the scale stored in [0x624858] (Q14, 0x4000 = 1.0). Unless the car is excluded (bits in
 // +0xfe, +0x9c, +0x163, +0x122, or +0x71 against the segment's +0x51), the value is
@@ -127,7 +128,7 @@ static inline bool takesPlainValue(const Unknown_00427d4b_Car* car, uint32_t& fl
 // |seg[0] + seg[0x18] - word +0x18| * [0x624878])) and b = clamp(|+/-word +0xb0 - word +0x94| *
 // [0x62487c], 0, 0x4000), every product shifted right by 14. Otherwise it is dword +0x1a0. In the
 // computed case ebp holds a*b and edx the high dword of the last product; edi is restored.
-void __cdecl FUN_00427d4b(gp4::Regs* r) {
+void __cdecl CornerLookahead_CalcLatRatio_ESI(gp4::Regs* r) {
     const Unknown_00427d4b_Car* car = reinterpret_cast<const Unknown_00427d4b_Car*>(static_cast<uintptr_t>(r->esi));
     uint32_t eax;
     uint32_t edx = r->edx;
@@ -181,4 +182,4 @@ void __cdecl FUN_00427d4b(gp4::Regs* r) {
     r->ebp = ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d5u);
 }
-GP4_IMPL(0x00427d4b, FUN_00427d4b, "regs(esi:ptr[0x1a8]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00427d4b")
+GP4_IMPL(0x00427d4b, CornerLookahead_CalcLatRatio_ESI, "regs(esi:ptr[0x1a8]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00427d4b")

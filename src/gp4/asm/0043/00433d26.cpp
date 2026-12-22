@@ -32,9 +32,10 @@ static inline uint32_t subFlags(uint32_t left, uint32_t right) {
 }
 
 // For a record whose signed state byte at +0xe4 is in 3..5, returns the word at +0xf0 minus
-// DAT_0066d814; otherwise 0. The flags are those of the last comparison / subtraction executed.
+// raceClock; otherwise 0. The flags are those of the last comparison / subtraction executed.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00433d26
-void __cdecl FUN_00433d26(gp4::Regs* r) {
+void __cdecl PitStop_GetServiceTimeLeft_ESI_RetEAX_Unused(gp4::Regs* r) {
     const Unknown_00433d26* rec = reinterpret_cast<const Unknown_00433d26*>(static_cast<uintptr_t>(r->esi));
     const uint32_t state = static_cast<uint32_t>(static_cast<uint8_t>(rec->UnknownE4));
 
@@ -56,4 +57,4 @@ void __cdecl FUN_00433d26(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00433d26, FUN_00433d26, "regs(esi:ptr[0xf8]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00433d26, PitStop_GetServiceTimeLeft_ESI_RetEAX_Unused, "regs(esi:ptr[0xf8]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

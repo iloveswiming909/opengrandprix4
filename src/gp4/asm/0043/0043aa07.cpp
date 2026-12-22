@@ -54,6 +54,7 @@ static inline AxisResult axis(uint8_t* a, uint8_t* b, uint32_t posOff, uint32_t 
     return out;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043aa07
 // Overlap test of two records (edi, ebx) on three axes (position at +0/+8/+4, velocity at
 // +0x18/+0x20/+0x1c, summed radius [+0x68] of both). CF clear as soon as one axis has a gap of at
@@ -61,7 +62,7 @@ static inline AxisResult axis(uint8_t* a, uint8_t* b, uint32_t posOff, uint32_t 
 // their signs agree); CF set when no axis does (an axis whose corrected difference changes sign
 // is never a gap). eax/edx hold the last tested axis; ecx and ebp are saved and restored.
 // Flags are those of the last cmp (or of the xor on the sign-differs exit), with CF set by stc/clc.
-void __cdecl FUN_0043aa07(gp4::Regs* r) {
+void __cdecl PhysBodyColl_SweptBoundsOverlap_EBX_EDI_CF(gp4::Regs* r) {
     uint8_t* const a = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     uint8_t* const b = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
     const uint32_t limit = GP4_FIELD(uint32_t, a, 0x68) + GP4_FIELD(uint32_t, b, 0x68);
@@ -86,4 +87,4 @@ void __cdecl FUN_0043aa07(gp4::Regs* r) {
         }
     }
 }
-GP4_IMPL(0x0043aa07, FUN_0043aa07, "regs(ebx:ptr[0x70]:bytes, edi:ptr[0x70]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0043aa07, PhysBodyColl_SweptBoundsOverlap_EBX_EDI_CF, "regs(ebx:ptr[0x70]:bytes, edi:ptr[0x70]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

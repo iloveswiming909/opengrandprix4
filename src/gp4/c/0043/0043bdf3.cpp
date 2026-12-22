@@ -26,8 +26,9 @@ static inline uint32_t cmpFlags8(uint32_t left, uint32_t right) {
 // and [0x62279c], the level byte [0x601fa8] = 2 or 3 (signed al of 0x0043ca8b below 2 or not), then 0x0043bc00,
 // 0x0043bcb8, 0x0043bcd4, 0x0043bcff, 0x0043bea9, 0x0043bd63 and 0x0043be59. Every register comes back (popal); the
 // flags are what the last callee leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043bdf3
-void __cdecl FUN_0043bdf3(gp4::Regs* r) {
+void __cdecl Session_PrepareSetupsBeforeWarmupOrRace(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -54,4 +55,4 @@ void __cdecl FUN_0043bdf3(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0043bdf3, FUN_0043bdf3, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=trk_007ad894+circ_007adb50+codes_0043ba12+tbl_0066d94c+adj_0066d802+state_0043c1ba+state_0043c31b+ring_0040c0ae+lim_00937dd0+state_0040b99a+map_0040c43b+state_0040bb26+state_0043bd97+state_0042595c+scale_0062eade+codes_007adb54+state_0043bcd4")
+GP4_IMPL(0x0043bdf3, Session_PrepareSetupsBeforeWarmupOrRace, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=trk_007ad894+circ_007adb50+codes_0043ba12+tbl_0066d94c+adj_0066d802+state_0043c1ba+state_0043c31b+ring_0040c0ae+lim_00937dd0+state_0040b99a+map_0040c43b+state_0040bb26+state_0043bd97+state_0042595c+scale_0062eade+codes_007adb54+state_0043bcd4")

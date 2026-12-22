@@ -27,8 +27,9 @@ static inline uint32_t subFlags(uint32_t left, uint32_t right) {
 // edi = a track-segment record whose dword +0x44 links to another record R (0 = none). R's signed
 // bytes +0x7c / +0x7d are a first / last record offset; when last >= first the walk of 0x00405d65 is
 // started at R + first*0x160 for the point at esi, and CF = (end of walk >= [0x00891500]).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042b3c8
-void __cdecl FUN_0042b3c8(gp4::Regs* r) {
+void __cdecl TrackSeg_FindParallelPitSegForCar_ESI_EDI_CF(gp4::Regs* r) {
     const uint32_t link = GP4_FIELD(uint32_t, reinterpret_cast<void*>(static_cast<uintptr_t>(r->edi)), 0x44);
     uint32_t flags;
 
@@ -58,4 +59,4 @@ void __cdecl FUN_0042b3c8(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042b3c8, FUN_0042b3c8, "regs(esi:ptr[0x40]:layout=pos_00405cf8, edi:rec[0x8943a0,0x160,0..25]) -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=layout=ring_00405a12+links_0042b3c8")
+GP4_IMPL(0x0042b3c8, TrackSeg_FindParallelPitSegForCar_ESI_EDI_CF, "regs(esi:ptr[0x40]:layout=pos_00405cf8, edi:rec[0x8943a0,0x160,0..25]) -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=layout=ring_00405a12+links_0042b3c8")

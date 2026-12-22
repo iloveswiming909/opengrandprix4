@@ -17,8 +17,9 @@ static inline void loadRegs(gp4::Regs& c, uint32_t eax, uint32_t ebx, uint32_t e
 // listed, 0x40dc8a / +0xe2 distance at least [0x603b28]). Cars with word +0x68 above bp are skipped by
 // advancing the start index [0x6078dc]. Returns eax (last intermediate), ebx (last car), edx (= end
 // index) and edi (the new count); the flags are those of the final `cmp edx,[0x6078e0]` (equal).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042e06a
-void __cdecl FUN_0042e06a(gp4::Regs* r) {
+void __cdecl AiFollow_AddOutOfLaneCarsInPath(gp4::Regs* r) {
     const uint32_t esi = r->esi;
     uint8_t* const car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(esi));
     const uint32_t ebp = r->ebp;
@@ -111,4 +112,4 @@ void __cdecl FUN_0042e06a(gp4::Regs* r) {
     r->edi = edi;
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0042e06a, FUN_0042e06a, "regs(eax:u32, ebx:u32, ecx:u32, esi:rec[0x66fef0,0x41c,0..21], edi:i32[0..6], ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pair_0042e8e6+cars_0066fef0+carf_004036ca+carea_0042f6ee+flags_00408f7b+cars_0042dd4b+state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+segw_0042b3fd+walk_0042e06a; maxinsn=400000; cases=800")
+GP4_IMPL(0x0042e06a, AiFollow_AddOutOfLaneCarsInPath, "regs(eax:u32, ebx:u32, ecx:u32, esi:rec[0x66fef0,0x41c,0..21], edi:i32[0..6], ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pair_0042e8e6+cars_0066fef0+carf_004036ca+carea_0042f6ee+flags_00408f7b+cars_0042dd4b+state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+segw_0042b3fd+walk_0042e06a; maxinsn=400000; cases=800")

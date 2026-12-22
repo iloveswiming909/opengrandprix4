@@ -20,6 +20,7 @@ static inline uint32_t subFlags(uint32_t left, uint32_t right) {
     return flags;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043c608
 // Walks the records from the pointer [esi+0x1c] (step 0x1600) while below [0x00866f00], provided it
 // starts below both [0x00891500] and [0x00866f00]. Each record contributes
@@ -27,7 +28,7 @@ static inline uint32_t subFlags(uint32_t left, uint32_t right) {
 // the table being the byte array at 0x00675a82. Returns the sum in eax (0 when the walk does not
 // start); ecx = the sum, edx = high half of the last product, ebp = the last divisor and edi = the
 // final record pointer. ebx is saved and restored. The flags are those of the last compare.
-void __cdecl FUN_0043c608(gp4::Regs* r) {
+void __cdecl PitTime_EstimateMainTrackToPitEntry_ESI_RetEAX(gp4::Regs* r) {
     uint8_t* self = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t edi = GP4_FIELD(uint32_t, self, 0x1c);
 
@@ -74,4 +75,4 @@ void __cdecl FUN_0043c608(gp4::Regs* r) {
     r->edi = edi;
     r->eflags = (r->eflags & ~0x8d5u) | subFlags(edi, limit);
 }
-GP4_IMPL(0x0043c608, FUN_0043c608, "regs(esi:u32[0x66fef0..0x66fef0]) -> (eax, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=layout=state_00432330+segw_0043c608")
+GP4_IMPL(0x0043c608, PitTime_EstimateMainTrackToPitEntry_ESI_RetEAX, "regs(esi:u32[0x66fef0..0x66fef0]) -> (eax, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=layout=state_00432330+segw_0043c608")

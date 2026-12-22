@@ -46,8 +46,9 @@ static inline uint32_t scaleToByte(int32_t q, uint32_t* flagsOut) {
 // Normalises (eax, ebx, ecx) with 0x004388ac and packs the result into eax as four bytes:
 // min(length >> 15, 0xff) in the top byte, then the scaled z, y and x components. Every other
 // register is saved and restored; the flags are those of the sequence for the x component.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00438901
-void __cdecl FUN_00438901(gp4::Regs* r) {
+void __cdecl CarDamage_PackImpactMagDir_EAX_EBX_ECX_RetEAX(gp4::Regs* r) {
     gp4::Regs call = *r;
     call.st_in = 0;
     call.st_out = 0;
@@ -69,4 +70,4 @@ void __cdecl FUN_00438901(gp4::Regs* r) {
     r->eax = (lengthByte << 24) | (zByte << 16) | (yByte << 8) | xByte;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00438901, FUN_00438901, "regs(eax:i32[-0x1000000..0x1000000], ebx:i32[-0x1000000..0x1000000], ecx:i32[-0x1000000..0x1000000]) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00438901, CarDamage_PackImpactMagDir_EAX_EBX_ECX_RetEAX, "regs(eax:i32[-0x1000000..0x1000000], ebx:i32[-0x1000000..0x1000000], ecx:i32[-0x1000000..0x1000000]) -> (eax, cf, pf, af, zf, sf, of)")

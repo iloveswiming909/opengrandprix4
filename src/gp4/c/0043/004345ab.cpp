@@ -25,8 +25,9 @@ static inline uint32_t cmpFlags16(uint16_t lhs, uint16_t rhs) {
 // +0x60 for a negative offset and +0x62 otherwise. CF clear = inside, set = outside or no link. All
 // registers are preserved (pushal/popal); the flags are those of the final 16-bit compare (or of
 // 0x00406123 when it reports no link), with CF forced by clc/stc.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004345ab
-void __cdecl FUN_004345ab(gp4::Regs* r) {
+void __cdecl PitSeg_IsCarBeyondPartnerSegWidth_CF(gp4::Regs* r) {
     gp4::Regs call = *r;
     gp4::call_regs(0x00406123, call);
     if ((call.eflags & 1u) != 0u) {
@@ -51,4 +52,4 @@ void __cdecl FUN_004345ab(gp4::Regs* r) {
     flags = (flags & ~1u) | (greater ? 1u : 0u);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004345ab, FUN_004345ab, "regs(esi:ptr[0x40]:layout=pos_00405cf8, edi:rec[0x8943a0,0x160,0..25]) -> (cf, pf, af, zf, sf, of); globals=layout=ring_00405a12+links_00405a12")
+GP4_IMPL(0x004345ab, PitSeg_IsCarBeyondPartnerSegWidth_CF, "regs(esi:ptr[0x40]:layout=pos_00405cf8, edi:rec[0x8943a0,0x160,0..25]) -> (cf, pf, af, zf, sf, of); globals=layout=ring_00405a12+links_00405a12")

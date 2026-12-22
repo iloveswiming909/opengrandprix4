@@ -14,8 +14,9 @@ static inline uint32_t logicFlags8(uint32_t result) {
 // derives bit 0x10 of the target byte +0x9c: set only when the source bit is set and the low two
 // bits of source byte +0x48 are both clear (that case also leaves al = those two bits, zero).
 // The flags are those of the last or/and on the target byte +0x9c.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004352e0
-void __cdecl FUN_004352e0(gp4::Regs* r) {
+void __cdecl Car_SyncPitLaneFlagFromSeg_ESI_EDI(gp4::Regs* r) {
     uint8_t* source = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     uint8_t* target = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
@@ -37,4 +38,4 @@ void __cdecl FUN_004352e0(gp4::Regs* r) {
     GP4_FIELD(uint8_t, target, 0x9c) = static_cast<uint8_t>(result);
     r->eflags = (r->eflags & ~0x8d5u) | logicFlags8(result);
 }
-GP4_IMPL(0x004352e0, FUN_004352e0, "regs(eax:u32, edi:ptr[0x50]:bytes, esi:ptr[0xa4]:bytes) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x004352e0, Car_SyncPitLaneFlagFromSeg_ESI_EDI, "regs(eax:u32, edi:ptr[0x50]:bytes, esi:ptr[0xa4]:bytes) -> (eax, cf, pf, af, zf, sf, of)")

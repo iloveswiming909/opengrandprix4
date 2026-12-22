@@ -38,9 +38,10 @@ static inline uint32_t subFlags16(uint32_t left, uint32_t right) {
         | ((((left ^ right) & (left ^ result) & 0x8000u) != 0u) ? 0x800u : 0u);
 }
 
-// When ebx is the body held in DAT_00604280 and the word at esi+0xea is +0x10 (or -0x10), the
+// When ebx is the body held in g_dwAiFollow_IgnoredCar and the word at esi+0xea is +0x10 (or -0x10), the
 // held pointer is cleared once the body's word +0x90 shifted by +0x200 (or negated -0x200) is not
 // below its word +0xb0. dx is used as scratch; the flags are those of the last compare.
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dwAiFollow_IgnoredCar.
 // FUNCTION: GP4 0x0042dee4
 void __cdecl FUN_0042dee4(gp4::Regs* r) {
     const UnknownBody_0042dee4* body = (const UnknownBody_0042dee4*)r->ebx;

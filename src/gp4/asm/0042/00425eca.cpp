@@ -24,11 +24,13 @@ struct Unknown_00425eca_Esi {
 
 // ebx, ecx and edi are saved and restored. Three outcomes: with bit 5 of byte +0xfe the result of
 // 0x425e19 (indexed by |dword +0x98| / 4, capped at 0x16600000, >> 20, plus 0x168 for bit 0 of
-// byte +0x8d); else with bit 1 of byte +0x25f the product DAT_0062786c * DAT_00603854 >> 2 (edx
-// keeps the high half); else the signed word at DAT_006039bc << 14, negated for bit 2 of byte +0x71.
+// byte +0x8d); else with bit 1 of byte +0x25f the product g_nCar_HoldDecel_25FBit2 * g_nSimTimeStep_fx16 >> 2 (edx
+// keeps the high half); else the signed word at g_wDrive_NonTableForce_NeverSet << 14, negated for bit 2 of byte +0x71.
 // The flags are those of the last flag writer on each path.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nCar_HoldDecel_25FBit2, g_nSimTimeStep_fx16, g_wDrive_NonTableForce_NeverSet.
 // FUNCTION: GP4 0x00425eca
-void __cdecl FUN_00425eca(gp4::Regs* r) {
+void __cdecl Car_CalcDriveForce_SelectModel(gp4::Regs* r) {
     const Unknown_00425eca_Esi* rec = reinterpret_cast<const Unknown_00425eca_Esi*>(static_cast<uintptr_t>(r->esi));
 
     int32_t magnitude = rec->Unknown98;
@@ -91,4 +93,4 @@ void __cdecl FUN_00425eca(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00425eca, FUN_00425eca, "regs(esi:ptr[0x267]:bytes, edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00425eca, Car_CalcDriveForce_SelectModel, "regs(esi:ptr[0x267]:bytes, edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

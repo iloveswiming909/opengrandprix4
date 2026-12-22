@@ -12,8 +12,9 @@ static __declspec(noinline) uint32_t CodeAddress(uint32_t offset) { return 0x004
 // 0x3000. 0x00424404 runs when 0x0063963c is zero, 0x0043b127 when 0x0060827f is zero and bit 1 of +0x6f is clear,
 // then 0x004250b9; bit 0 of +0x6f is moved into 0x0060827e (and cleared). Finally 0x00421a06 steps with the callbacks
 // 0x0042429d / 0x0042430b over 0x0060384c units, and byte +0x6e is restored from 0x0060827c.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00424462
-void __cdecl FUN_00424462(gp4::Regs* r) {
+void __cdecl PhysBody_SimulateRigidBodyStep_ESI(gp4::Regs* r) {
     uint8_t* const car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     gp4::Regs c = *r;
     c.st_in = 0;
@@ -66,4 +67,4 @@ void __cdecl FUN_00424462(gp4::Regs* r) {
     GP4_FIELD(uint8_t, car, 0x6e) = GP4_GLOBAL(uint8_t, 0x0060827c);
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00424462, FUN_00424462, "regs(ebx:u32, ecx:u32, esi:rec[0x63bd7c,0x78,0..63]) -> (cf, pf, af, zf, sf, of); globals=layout=trackgeo_008943a0+tbl_00868598+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+gridlinks_008943a0+state_0040759e+trackfar_008943a0+seg_00424e1b+seg_0043b127+rate_00603854+state_0042458b+blk_00424553+tag_0042456e+view_00609860+state_0042430b+state_00422ac2+state_00424011+state_00422397+recs_00621aa0+state_004250b9+state_004250f1+state_00422bc9+state_00421fc3+state_0042320a+divide_00609834+state_004240ff+gain_004240ff+state_00421a06+objs_00424e7f")
+GP4_IMPL(0x00424462, PhysBody_SimulateRigidBodyStep_ESI, "regs(ebx:u32, ecx:u32, esi:rec[0x63bd7c,0x78,0..63]) -> (cf, pf, af, zf, sf, of); globals=layout=trackgeo_008943a0+tbl_00868598+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+gridlinks_008943a0+state_0040759e+trackfar_008943a0+seg_00424e1b+seg_0043b127+rate_00603854+state_0042458b+blk_00424553+tag_0042456e+view_00609860+state_0042430b+state_00422ac2+state_00424011+state_00422397+recs_00621aa0+state_004250b9+state_004250f1+state_00422bc9+state_00421fc3+state_0042320a+divide_00609834+state_004240ff+gain_004240ff+state_00421a06+objs_00424e7f")

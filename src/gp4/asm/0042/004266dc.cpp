@@ -42,13 +42,14 @@ static inline void capByRange(gp4::Regs& s, uint8_t* car, uint32_t offset) {
     }
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004266dc
 // Speed-limit update of the car at esi on segment edi: the limit (ecx) comes from 0x0042637c,
 // 0x004265a9 (after 0x00425cb3 when the lane byte of the segment block changes, storing its dx:ax
 // at +0xbc) or the word [0x0062d22c], optionally scaled by [0x006029e8], capped by the range
 // tests 0x00432330 / 0x004322d9 and the grid limits, by the words +0x100 / +0xd8, raised to 0x3ab
 // and capped by [0x00603d60]-scaled minimum [0x00603d64]; stored at word +0xd8.
-void __cdecl FUN_004266dc(gp4::Regs* r) {
+void __cdecl AiSpeed_UpdateTargetSpeed_ESI_EDI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t segmentAddress = r->edi;
     const uint8_t* segment = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(segmentAddress));
@@ -203,4 +204,4 @@ void __cdecl FUN_004266dc(gp4::Regs* r) {
     r->ebp = s.ebp;
     r->eflags = (s.eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004266dc, FUN_004266dc, "regs(eax:u32, edx:u32, esi:ptr[0x420]:layout=car_0042ba87+rec_00409416+car_00429fcd+gears_0041034e+rec_0043259c+car_0042b17e+car_00429c7f+car_0043c677, edi:rec[0x8943a0,0x160,0..25]) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+state_0042595c+ring_008943a0+words_008943a0+words_00413090+engine_00413606+lanes_00429fcd+surf_0041f02b+state_0043c1ba+state_004320f2+counter_0040f0dd+scale_0066ec60+state_00432330+state_004154d5+ring_0040c0ae+flags_0042aa47+state_0040ee7b")
+GP4_IMPL(0x004266dc, AiSpeed_UpdateTargetSpeed_ESI_EDI, "regs(eax:u32, edx:u32, esi:ptr[0x420]:layout=car_0042ba87+rec_00409416+car_00429fcd+gears_0041034e+rec_0043259c+car_0042b17e+car_00429c7f+car_0043c677, edi:rec[0x8943a0,0x160,0..25]) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+state_0042595c+ring_008943a0+words_008943a0+words_00413090+engine_00413606+lanes_00429fcd+surf_0041f02b+state_0043c1ba+state_004320f2+counter_0040f0dd+scale_0066ec60+state_00432330+state_004154d5+ring_0040c0ae+flags_0042aa47+state_0040ee7b")

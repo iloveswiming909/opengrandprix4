@@ -30,15 +30,17 @@ static inline int32_t tableValue(uint16_t angle) {
     return static_cast<int16_t>(*reinterpret_cast<const uint16_t*>(0x007c5c5cu + offset));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nPhysBound_NearLineLimit, g_nSimTimeStep_fx16.
 // FUNCTION: GP4 0x0043b070
 // Tests whether a point is on the near side of a plane: with the angle in ax (16-bit, 0x4000 =
 // a quarter turn) it takes sin = table[|ax|] (ecx) and cos = table[|0x4000 - ax|] (ebp), forms
 // the signed distance A = +-((esi.x - 0x00623e30) * ecx - (esi.z - 0x00623e38) * ebp) >> 14 +
-// [esi+0x68] (sign flipped when edx is negative) and returns CF = 1 when A >= DAT_00608284.
-// Otherwise it adds the corresponding velocity term (esi+0x18/0x20, scaled by DAT_00603854 >> 16)
-// and returns CF = (A + term + [esi+0x68] >= DAT_00608284). eax and ebx are restored; ecx,
+// [esi+0x68] (sign flipped when edx is negative) and returns CF = 1 when A >= g_nPhysBound_NearLineLimit.
+// Otherwise it adds the corresponding velocity term (esi+0x18/0x20, scaled by g_nSimTimeStep_fx16 >> 16)
+// and returns CF = (A + term + [esi+0x68] >= g_nPhysBound_NearLineLimit). eax and ebx are restored; ecx,
 // ebp and edx (the first term, or A on the second path) and the other flags are those of the last cmp.
-void __cdecl FUN_0043b070(gp4::Regs* r) {
+void __cdecl PhysBody_IsNearBoundaryLine_ESI_AX_EDX_CF(gp4::Regs* r) {
     uint8_t* const rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const bool flip = static_cast<int32_t>(r->edx) < 0;
     const uint16_t angle = static_cast<uint16_t>(r->eax);
@@ -75,4 +77,4 @@ void __cdecl FUN_0043b070(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | flags | (carry ? 1u : 0u);
 }
-GP4_IMPL(0x0043b070, FUN_0043b070, "regs(eax:u32, edx:u32, esi:ptr[0x70]:bytes) -> (ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0043b070, PhysBody_IsNearBoundaryLine_ESI_AX_EDX_CF, "regs(eax:u32, edx:u32, esi:ptr[0x70]:bytes) -> (ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

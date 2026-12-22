@@ -20,10 +20,12 @@ static inline uint32_t addFlags(uint32_t left, uint32_t right) {
 }
 
 // Draws two bytes from the random generator 0x00401462 (b1, b2), and returns
-// 0x00432372(clamp(DAT_00602b50, 0, 0x1900)) + b1 + b2 + 0x9bf in eax. edx is saved and restored
+// 0x00432372(clamp(g_nPitStop_FuelAdded, 0, 0x1900)) + b1 + b2 + 0x9bf in eax. edx is saved and restored
 // (push/pop); the flags are those of the final add.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nPitStop_FuelAdded.
 // FUNCTION: GP4 0x004323c5
-void __cdecl FUN_004323c5(gp4::Regs* r) {
+void __cdecl PitStop_CalcRefuelMsWithRandom_RetEAX(gp4::Regs* r) {
     gp4::Regs call = *r;
     call.st_in = 0;
     call.st_out = 0;
@@ -48,4 +50,4 @@ void __cdecl FUN_004323c5(gp4::Regs* r) {
     r->eax = call.eax + offset;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(call.eax, offset);
 }
-GP4_IMPL(0x004323c5, FUN_004323c5, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0+state_00432372+temp_00602b50")
+GP4_IMPL(0x004323c5, PitStop_CalcRefuelMsWithRandom_RetEAX, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0+state_00432372+temp_00602b50")

@@ -57,6 +57,7 @@ static inline uint32_t dropTracking(Unknown_0042f6ee_Car* car) {
     return logicFlags8(car->Flags135);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042f6ee
 // Updates the state word +0xea of record esi (0x18 / 0x20 / 0). With bit 1 of +0x9c set (and
 // no bit 6 in +0xfe) it becomes 0x18 unless it already is (dropping the tracking state when it
@@ -64,7 +65,7 @@ static inline uint32_t dropTracking(Unknown_0042f6ee_Car* car) {
 // (negated when [0x868582] is negative) reaches [0x603b1a], else 0x18; with neither bit it is
 // cleared to 0 (when it was 0x18 or 0x20). Bit 6 of +0xfe calls the reset 0x0042f9f8 instead.
 // Only ax (and dx in the +0x8d case) change; the flags are those of the last flag writer.
-void __cdecl FUN_0042f6ee(gp4::Regs* r) {
+void __cdecl AiLane_UpdatePitLaneState(gp4::Regs* r) {
     Unknown_0042f6ee_Car* car = reinterpret_cast<Unknown_0042f6ee_Car*>(static_cast<uintptr_t>(r->esi));
     uint32_t eax = r->eax;
     uint32_t edx = r->edx;
@@ -131,4 +132,4 @@ void __cdecl FUN_0042f6ee(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042f6ee, FUN_0042f6ee, "regs(eax:u32, edx:u32, esi:rec[0x66fef0,0x41c,0..21]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+pair_0042e8e6+cars_0066fef0+links_00405a12+div_00403bb6+ringw_004291f4+carf_004036ca+carea_0042f6ee")
+GP4_IMPL(0x0042f6ee, AiLane_UpdatePitLaneState, "regs(eax:u32, edx:u32, esi:rec[0x66fef0,0x41c,0..21]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+pair_0042e8e6+cars_0066fef0+links_00405a12+div_00403bb6+ringw_004291f4+carf_004036ca+carea_0042f6ee")

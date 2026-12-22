@@ -1,7 +1,7 @@
 #include <gp4/gp4.h>
 
 // Looks up a table value (0x63a194, indexed by |dword +0x98| / 4 >> 20, plus 0x168 for bit 0 of
-// byte +0x8d), scales it by the word at +0xd6 (>> 14) and by DAT_00603854 (>> 2), and compares the
+// byte +0x8d), scales it by the word at +0xd6 (>> 14) and by g_nSimTimeStep_fx16 (>> 2), and compares the
 // result with the signed word at 0x934df4 << 14. Below it, the word at +0x24a becomes 0x4000 and
 // eax takes the limit; otherwise +0x24a receives the Q14 ratio result / limit clamped to 0..0x4000
 // (limit 0 counts as 1) and eax keeps the result, with edx the remainder of that division.
@@ -27,8 +27,10 @@ static inline uint32_t cmp_flags(uint32_t a, uint32_t b) {
         | ((((a ^ b) & (a ^ res)) >> 31) << 11);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nSimTimeStep_fx16.
 // FUNCTION: GP4 0x00425f41
-void __cdecl FUN_00425f41(gp4::Regs* r) {
+void __cdecl Car_CalcBrakeSpeedChangeForRequest_ESI_RetEAX(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     const uint32_t limit = static_cast<uint32_t>(static_cast<int32_t>(GP4_GLOBAL(int16_t, 0x00934df4))) << 14;
@@ -64,4 +66,4 @@ void __cdecl FUN_00425f41(gp4::Regs* r) {
         r->eflags = (r->eflags & ~0x8d5u) | cmp_flags(static_cast<uint32_t>(compared), 0x4000u);
     }
 }
-GP4_IMPL(0x00425f41, FUN_00425f41, "regs(esi:ptr[0x252]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=tab_00425f41")
+GP4_IMPL(0x00425f41, Car_CalcBrakeSpeedChangeForRequest_ESI_RetEAX, "regs(esi:ptr[0x252]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=tab_00425f41")
