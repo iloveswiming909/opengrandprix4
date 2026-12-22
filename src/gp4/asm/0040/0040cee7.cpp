@@ -1,4 +1,5 @@
 #include <gp4/gp4.h>
+#include <gp4/types/TrackSector.h>
 #include <gp4/x87.h>
 
 using gp4::x87::Ext;
@@ -22,22 +23,16 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
         | ((~(left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
-struct Unknown_0040cee7 {
-    uint8_t Unknown00[0xec];
-    int32_t UnknownEC;
-    int32_t UnknownF0;
-    uint8_t UnknownF4[4];
-    int32_t UnknownF8;
-};
 
 // Rotates the vector (eax, 0) by the angle [edi+0xec] * [0x006f2bdc]: eax = round(eax*cos) +
 // [edi+0xf0], edx = [edi+0xf8] - round(eax*sin). The flags are those of the final add into edx.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040cee7
-void __cdecl FUN_0040cee7(gp4::Regs* r) {
-    const Unknown_0040cee7* body = reinterpret_cast<const Unknown_0040cee7*>(static_cast<uintptr_t>(r->edi));
+void __cdecl TrackSeg_PointAtLateralOffset_EAX_EDI(gp4::Regs* r) {
+    const TrackSector* body = reinterpret_cast<const TrackSector*>(static_cast<uintptr_t>(r->edi));
     const int32_t length = static_cast<int32_t>(r->eax);
 
-    const Ext angle = gp4::x87::ext_i32(body->UnknownEC) * gp4::x87::ext(GP4_GLOBAL(double, 0x006f2bdc));
+    const Ext angle = gp4::x87::ext_i32(static_cast<int32_t>(body->absoluteAngleA)) * gp4::x87::ext(GP4_GLOBAL(double, 0x006f2bdc));
     Ext sine;
     Ext cosine;
     gp4::x87::fsincos(angle, &sine, &cosine);
@@ -45,16 +40,16 @@ void __cdecl FUN_0040cee7(gp4::Regs* r) {
     GP4_GLOBAL(int32_t, 0x006f2bf4) = length;
     const int32_t across = gp4::x87::fistp32(cosine * gp4::x87::ext_i32(GP4_GLOBAL(int32_t, 0x006f2bf4)));
     GP4_GLOBAL(int32_t, 0x006f2bf4) = across;
-    const uint32_t resultEax = static_cast<uint32_t>(across) + static_cast<uint32_t>(body->UnknownF0);
+    const uint32_t resultEax = static_cast<uint32_t>(across) + static_cast<uint32_t>(static_cast<int32_t>(body->absolutePosX));
 
     GP4_GLOBAL(int32_t, 0x006f2bf4) = length;
     const int32_t down = gp4::x87::fistp32(gp4::x87::fchs(sine * gp4::x87::ext_i32(GP4_GLOBAL(int32_t, 0x006f2bf4))));
     GP4_GLOBAL(int32_t, 0x006f2bf4) = down;
-    const uint32_t base = static_cast<uint32_t>(body->UnknownF8);
+    const uint32_t base = static_cast<uint32_t>(static_cast<int32_t>(body->absolutePosY));
     const uint32_t resultEdx = base + static_cast<uint32_t>(down);
 
     r->eax = resultEax;
     r->edx = resultEdx;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags32(base, static_cast<uint32_t>(down));
 }
-GP4_IMPL(0x0040cee7, FUN_0040cee7, "regs(eax:u32, edi:ptr[0x100]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:f64")
+GP4_IMPL(0x0040cee7, TrackSeg_PointAtLateralOffset_EAX_EDI, "regs(eax:u32, edi:ptr[0x100]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:f64")

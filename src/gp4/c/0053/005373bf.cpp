@@ -8,8 +8,9 @@
 // length and &[0x00829798]; ebx, ecx and edx are saved around that call. In mode 2 the file is closed
 // again afterwards (0x0053733f). Registers and flags thread through the callees; the flags of the
 // early exits are those of the last compare.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005373bf
-void __cdecl Log_Write(gp4::Regs* r) {
+void __cdecl DebugLog_WriteString_ESI(gp4::Regs* r) {
     const uint8_t enabled = GP4_GLOBAL(uint8_t, 0x00829778);
     if (enabled != 0xffu) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(enabled, 0xffu));
@@ -45,4 +46,4 @@ void __cdecl Log_Write(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x005373bf, Log_Write, "regs(eax:u32, esi:ptr[0x40]:u8{=0,0x41,0x20,0x30}) -> (eax, cf, pf, af, zf, sf, of); gfields={0x00829778:u8{=0xff,0xff,0xff,0}, 0x00829777:u8{=0,1,2,2}, 0x00829779:u8{=0xff,0xff,0,1}, 0x00829794:u32{=0x3000,0x3004,0x3008}, 0x008339ae:u8{=0,1,2,0xff}}")
+GP4_IMPL(0x005373bf, DebugLog_WriteString_ESI, "regs(eax:u32, esi:ptr[0x40]:u8{=0,0x41,0x20,0x30}) -> (eax, cf, pf, af, zf, sf, of); gfields={0x00829778:u8{=0xff,0xff,0xff,0}, 0x00829777:u8{=0,1,2,2}, 0x00829779:u8{=0xff,0xff,0,1}, 0x00829794:u32{=0x3000,0x3004,0x3008}, 0x008339ae:u8{=0,1,2,0xff}}")

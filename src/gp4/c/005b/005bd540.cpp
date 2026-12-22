@@ -19,22 +19,22 @@
 // FUNCTION: GP4 0x005bd540
 float __fastcall FUN_005bd540(Class_005fa138* self)
 {
-    GP4_FIELD(int32_t, self, 0x1a0) = 0;
+    self->field_1a0 = 0;
     int32_t text = gp4::thiscall_<0x005b8f60, int32_t>((void*)0x00b36ac0, self->field_178);
     // +0x5c8 / +0x5cc: gadgets picked from the gadget table 0x00b3d52c by the indexes at +0x194 / +0x190
     void*& linked = GP4_FIELD(void*, self, 0x5c8);
-    linked = g_00b3d52c[GP4_FIELD(int32_t, self, 0x194)];
-    self->field_5cc = g_00b3d52c[GP4_FIELD(int32_t, self, 0x190)];
+    linked = g_00b3d52c[self->field_194];
+    self->field_5cc = g_00b3d52c[self->field_190];
     int32_t first = gp4::thiscall_<0x005b9520, int32_t>((void*)0x00b36ab8, self->field_18c);
     int32_t second = gp4::thiscall_<0x005b9520, int32_t>((void*)0x00b36ab8, g_00b47630);
     int32_t layout = gp4::thiscall_<0x005be970, int32_t>(self, self->field_28,
         self->field_84, self->field_88, self->field_8c, self->field_90, first, self->field_184,
-        text, self->field_74[0], self->field_74[1], GP4_FIELD(uint32_t, self, 0x17c),
-        GP4_FIELD(uint32_t, self, 0x140), second);
+        text, self->field_74[0], self->field_74[1], static_cast<uint32_t>(self->field_17c),
+        static_cast<uint32_t>(self->field_140), second);
     if (linked != 0) {
-        gp4::thiscall_<0x005be2f0, void>(linked, layout, GP4_FIELD(uint32_t, self, 0x5c4));
+        gp4::thiscall_<0x005be2f0, void>(linked, layout, static_cast<uint32_t>(self->field_5c4));
     }
-    if (GP4_FIELD(uint8_t, self, 0x15c) != 0 && GP4_FIELD(uint32_t, self, 0x5d4) != 0) {
+    if (self->field_15c != 0 && static_cast<uint32_t>(self->field_5d4) != 0) {
         void* mem = gp4::cdecl_<0x00446a40, void*>(0x40);
         void* sprite = 0;
         if (mem != 0) {
@@ -57,7 +57,7 @@ float __fastcall FUN_005bd540(Class_005fa138* self)
     }
     self->field_14c = 0;
     gp4::thiscall_<0x005ced80, float>(self);
-    return GP4_FIELD(float, self, 0x164);
+    return self->field_164;
 }
 #define S_ "ptr[0x5e0]:{*bytes, 0x28:i32[0..3], 0x84:f32{=0,10.5,-3.0,100.0}, 0x88:f32{=0,7.25,50.0}, 0x8c:f32{=1.0,20.0}, 0x90:f32{=1.0,30.0}, 0x9a:u8{=0,1}, 0x48:u32{=0,2,10}, 0x4c:u32{=0,2,10}, 0xa0:u32{=0}, 0xa4:u32{=0}, 0xc8:u32{=0}, 0x140:u32{=0,0x10000,1}, 0x15c:u8{=0,1}, 0x164:f32, 0x178:i32[0..3], 0x184:f32{=1.0,0.5}, 0x18c:i32{=1},0x190:i32[0..3], 0x194:i32[0..3], 0x1bc:f32, 0x5d4:u32{=0,1}}"
 // The text lists (0x00b36ab8, 0x00b36ac0) and the font manager (0x00b2ec28) are pinned so that

@@ -57,4 +57,4 @@ int __fastcall ObjectTree_SetFlagRecursive(Unknown_004d4dc0* self, void* /*edx*/
     self->Value66 = b;
     return 0;
 }
-GP4_IMPL(0x004d4dc0, ObjectTree_SetFlagRecursive, "thiscall(ptr[0x100]:{0x54:ptr[0x20]:{0:ptr[0x10]:{8:u32{=0x005a8350}}, 4:u16{=0,1,2}}, 0x60:ptr[0x20]:{0*4/4:nptr[0x90]:bytes}, 0x64:u8{=0,1,2}, 0x66:u8{=0,1,2}}, i32{=0,1,2}) -> i32")
+GP4_IMPL(0x004d4dc0, ObjectTree_SetFlagRecursive, "thiscall(ptr[0x100]:{0x54:ptr[0x20]:{0:u32{=0x005f9c4c}, 4:u16{=0,1,2,3}, 6:u16{=3}, 8:ptr[0xc]:{0*3/4:nptr[0x100]:{0x54:ptr[0x20]:{0:u32{=0x005f9c4c}, 4:u16{=0}, 6:u16{=0}, 8:ptr[0x20]:bytes, 0xc:ptr[0x20]:bytes}, 0x60:ptr[0x20]:u32{=0}, 0x64:u8{=0}, 0x66:u8{=0,1,2}}}, 0xc:ptr[6]:{0*3/2:u16}}, 0x60:ptr[0x20]:{0*4/4:nptr[0x90]:bytes}, 0x64:u8{=0,1,2}, 0x66:u8{=0,1,2}}, i32{=0,1,2}) -> i32")

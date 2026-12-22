@@ -9,8 +9,9 @@
 // opened:" is written by 0x005373bf; in mode 2 ([0x00829777]) the file is closed again at once
 // (0x0053733f), and so it is when CreateFileA fails (-1). Registers and flags thread through the
 // callees.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005372de
-void __cdecl Log_Open(gp4::Regs* r) {
+void __cdecl DebugLog_OpenGp3logTxt(gp4::Regs* r) {
     const uint8_t mode = GP4_GLOBAL(uint8_t, 0x00829777);
     if (mode == 0u) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(mode, 0u));
@@ -48,4 +49,4 @@ void __cdecl Log_Open(gp4::Regs* r) {
     gp4::call_regs(0x0053733f, c);
     *r = c;
 }
-GP4_IMPL(0x005372de, Log_Open, "regs(eax:u32) -> (eax, esi, cf, pf, af, zf, sf, of); gfields={0x00829777:u8{=0,1,2,2}, 0x00829778:u8{=0xff,0xff,0}, 0x00829779:u8{=0xff,0,1}, 0x00829794:u32{=0x3000,0x3004,0x3008}, 0x008339ae:u8{=0,1,2,0xff}}")
+GP4_IMPL(0x005372de, DebugLog_OpenGp3logTxt, "regs(eax:u32) -> (eax, esi, cf, pf, af, zf, sf, of); gfields={0x00829777:u8{=0,1,2,2}, 0x00829778:u8{=0xff,0xff,0}, 0x00829779:u8{=0xff,0,1}, 0x00829794:u32{=0x3000,0x3004,0x3008}, 0x008339ae:u8{=0,1,2,0xff}}")

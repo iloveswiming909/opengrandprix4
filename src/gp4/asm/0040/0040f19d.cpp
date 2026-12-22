@@ -1,13 +1,6 @@
 #include <gp4/gp4.h>
+#include <gp4/types/CarDynamicData.h>
 
-struct Unknown_0040f19d {
-    uint8_t Unknown00[0x18];
-    uint16_t Unknown18;
-    uint8_t Unknown1A[2];
-    const uint16_t* Unknown1C;
-    uint8_t Unknown20[0x7a];
-    uint16_t Unknown9A;
-};
 
 static inline uint32_t comparisonFlags(uint32_t left, uint32_t right, uint32_t sign, uint32_t mask) {
     const uint32_t result = (left - right) & mask;
@@ -23,19 +16,20 @@ static inline uint32_t comparisonFlags(uint32_t left, uint32_t right, uint32_t s
         | (((left ^ right) & (left ^ result) & sign) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040f19d
-void __cdecl FUN_0040f19d(gp4::Regs* r) {
-    const Unknown_0040f19d* body = reinterpret_cast<const Unknown_0040f19d*>(r->esi);
-    const uint16_t value = body->Unknown9A;
+void __cdecl Timing_IsValidForwardCrossing_CF(gp4::Regs* r) {
+    const CarDynamicData* body = reinterpret_cast<const CarDynamicData*>(r->esi);
+    const uint16_t value = body->unk_09a;
     uint32_t flags = comparisonFlags(value, 94u, 0x8000u, 0xffffu);
     if (static_cast<int16_t>(value) < 94) {
         flags |= 1u;
     } else {
-        const uint16_t differenceBits = static_cast<uint16_t>(body->Unknown18 - *body->Unknown1C);
+        const uint16_t differenceBits = static_cast<uint16_t>(body->speedAngleZ - *(*reinterpret_cast<const uint16_t**>(const_cast<void*>(static_cast<const void*>(&body->pSeg)))));
         const int32_t difference = static_cast<int16_t>(differenceBits);
         const uint32_t magnitude = static_cast<uint32_t>(difference < 0 ? -difference : difference);
         flags = comparisonFlags(magnitude, 0x4000u, 0x80000000u, 0xffffffffu);
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040f19d, FUN_0040f19d, "regs(esi:ptr[0xa2]:layout=body_link_0040f19d) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0040f19d, Timing_IsValidForwardCrossing_CF, "regs(esi:ptr[0xa2]:layout=body_link_0040f19d) -> (cf, pf, af, zf, sf, of)")

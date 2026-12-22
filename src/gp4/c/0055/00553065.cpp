@@ -235,8 +235,9 @@ static bool again(gp4::Regs& c) {
 
 }  // namespace
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00553065
-void __cdecl FUN_00553065(gp4::Regs* r) {
+void __cdecl Particles_SpawnRainSpray_EmitterC_ESI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -335,4 +336,4 @@ void __cdecl FUN_00553065(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x00553065, FUN_00553065, "regs(esi:ptr[0x260]:layout=fxowner_0055278a) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sel_0051d809+state_0062d1b4+tbl_00854460+trackgeo_008943a0+tbl_00868598+state_0040705f+state_00407af6+state_0040759e+trackfar_008943a0+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+pit_00406dbb+segflag_004381ab+w6_008943a0+fx_00866248+chain_00552cfa; gfields={0x0066d7a4:u8{=0xa0,0xa0,0,0x80}, 0x00866dd4:u32[0..7], 0x00866d28:u32{=0,0x40,0x40,0xff}, 0x00866cf4:u32{=1,2,3,5}}")
+GP4_IMPL(0x00553065, Particles_SpawnRainSpray_EmitterC_ESI, "regs(esi:ptr[0x260]:layout=fxowner_0055278a) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sel_0051d809+state_0062d1b4+tbl_00854460+trackgeo_008943a0+tbl_00868598+state_0040705f+state_00407af6+state_0040759e+trackfar_008943a0+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+pit_00406dbb+segflag_004381ab+w6_008943a0+fx_00866248+chain_00552cfa; gfields={0x0066d7a4:u8{=0xa0,0xa0,0,0x80}, 0x00866dd4:u32[0..7], 0x00866d28:u32{=0,0x40,0x40,0xff}, 0x00866cf4:u32{=1,2,3,5}}")

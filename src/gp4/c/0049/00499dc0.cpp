@@ -27,7 +27,7 @@ int32_t blend_channel(int src, int base, const Ext& k, const Ext& bval) {
 
 // Blends the weather manager's colour toward the fog colour and clears the frame once.
 // FUNCTION: GP4 0x00499dc0
-uint8_t __cdecl FUN_00499dc0() {
+uint8_t __cdecl Render_InitWeatherFogColor() {
     const uint8_t flag = GP4_GLOBAL(uint8_t, 0x00a562ee);
     if (flag != 0) return flag;
 
@@ -60,7 +60,7 @@ uint8_t __cdecl FUN_00499dc0() {
     GP4_GLOBAL(uint8_t, 0x00a562ee) = 1;
     return static_cast<uint8_t>(cleared);
 }
-GP4_IMPL(0x00499dc0, FUN_00499dc0,
+GP4_IMPL(0x00499dc0, Render_InitWeatherFogColor,
          "cdecl() -> u8; gfields={0x006459c0:f32{=0.25,0.75}, "
          "0x006459c4:u32{=0x00204080,0x00102030}, 0x006459c6:u8{=0x00,0xff}, "
          "0x00a562ee:u8{=0,1}, 0x00ae6644:u32{=0x4b,0}, "
