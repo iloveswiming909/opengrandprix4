@@ -1,0 +1,11 @@
+# Lane B workers set GP4_VIBE_WORKER=1. The project-wide hook is inert for
+# interactive Vibe sessions and applies the existing scratch-only worker fence
+# to Vibe's file and shell tools during driver runs.
+[[hooks]]
+name = "gp4-worker-fence"
+type = "pre_tool"
+match = "re:write_file|edit|bash|windows_shell|process_start"
+command = "python tools/hooks/guard.py --vibe"
+timeout = 30.0
+strict = true
+description = "Keep Vibe lane B worker changes inside build/scratch and block lead-only commands."

@@ -1,10 +1,10 @@
-"""Lane B pool lease: which worker pool (Devin SWE or OpenCode) runs the lane B workers.
+"""Lane B pool lease: which worker pool (Devin SWE, OpenCode, or Vibe) runs the lane B workers.
 
     .venv\\Scripts\\python.exe tools/laneb_pool.py              # who holds lane B, which pools are out
-    .venv\\Scripts\\python.exe tools/laneb_pool.py --clear devin  # forget a pool's exhaustion mark
+    .venv\\Scripts\\python.exe tools/laneb_pool.py --clear vibe   # forget a pool's exhaustion mark
 
-Why (owner request, 2026-12-21): Devin's free SWE pool has a hidden rate limit (lockouts of 2 to 20 hours),
-and OpenCode's free models are a second pool. Only one pool may spend its usage at a time, and when the one
+Why: Devin's free SWE pool has a hidden rate limit (lockouts of 2 to 20 hours),
+and OpenCode and Vibe can also run lane B from their own accounts. Only one pool may spend its usage at a time, and when the one
 in use runs out, the other takes over. Every `tools/laneb_driver.py` process, whatever its --backend, goes
 through this lease before it launches a worker, so a Devin driver and an OpenCode driver started side by side
 cannot both fill lane B.
@@ -39,7 +39,7 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 
-BACKENDS = ("devin", "opencode")
+BACKENDS = ("devin", "opencode", "vibe")
 HEARTBEAT_STALE_S = 300   # a holder silent this long is dead (the driver polls every 20 s)
 LOCK_STALE_S = 30         # a lock file older than this belongs to a crashed writer
 LOCK_WAIT_S = 15
