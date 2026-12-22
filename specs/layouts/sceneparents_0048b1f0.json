@@ -1,0 +1,21 @@
+{
+  "_evidence": "Runtime parent column of the compact scene-node table read by SceneNode_Reset 0x0048b1f0. A byte-reference scan of the whole 0x006448c0..0x006449eb table finds writes only in CarModel_Ctor 0x00485c50: row 0 parent is written 25 at 0x00485fa7 and rows 1..24 parent are written zero through the indexed write at 0x00485fca. No backup copy of the image's deeper initial parent column exists in the executable, so those image bytes are overwritten before any car object can call SceneNode_Reset; they evidence the table's meaning but are not a reachable input state. The constructor-written parent column is the coherent fixed state: row 0 is 25 (no parent) and rows 1..24 are 0. Rows are 0xc bytes apart and SceneNode_Reset reads only the first dword of the row selected by its record index.",
+  "globals": [
+    {
+      "addr": "0x006448c0",
+      "type": "u32",
+      "values": [
+        0
+      ],
+      "count": 25,
+      "stride": "0xc"
+    },
+    {
+      "addr": "0x6448c0",
+      "type": "u32",
+      "values": [
+        25
+      ]
+    }
+  ]
+}
