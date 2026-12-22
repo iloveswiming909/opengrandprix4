@@ -683,7 +683,7 @@ class Driver:
         self._standby_note = ""
         self.claude_probing = False           # after a plan limit: one Claude worker until the plan answers
         self.filler: Backend | None = None
-        if getattr(a, "claude_fill", False):
+        if getattr(a, "claude_fill", False) or self.backend.name == "claude":
             if shutil.which(self.backends["claude"].exe):
                 self.filler = self.backends["claude"]
             else:
@@ -717,6 +717,8 @@ class Driver:
     # --- lane B lease (tools/laneb_pool.py): one pool spends usage at a time
     def ensure_control(self, now: float) -> int | None:
         """Hold the lease for a pool this driver may run, or stand by. Returns an exit code to stop with."""
+        if self.backend.name == "claude":
+            return None                       # --backend claude: every launch is fill_with_claude's, which needs no lease
         if self.in_control and self.reserve_yields(self.backend, now):
             print(f"{time.strftime('%H:%M:%S')} only OpenCode's reserve and one-worker models are left and Devin is available; "
                   "handing lane B over", flush=True)
@@ -1532,9 +1534,10 @@ def main(argv=None) -> int:
     ap.add_argument("--once", action="store_true", help="exit when every band is empty and the pool is idle")
     ap.add_argument("--report", action="store_true", help="write build/laneb/report.md and print it")
     ap.add_argument("--devin", help="path of the devin CLI (default: on PATH)")
-    ap.add_argument("--backend", choices=("devin", "opencode", "auto"), default="devin",
+    ap.add_argument("--backend", choices=("devin", "opencode", "auto", "claude"), default="devin",
                     help="worker pool: devin (SWE), opencode (free OpenCode models) or auto (whichever is "
-                         "available, --prefer first); every driver obeys the lane B lease (tools/laneb_pool.py)")
+                         "available, --prefer first); every driver obeys the lane B lease (tools/laneb_pool.py). "
+                         "claude: Claude workers alone (as --claude-fill, no lease), for the rented machine (docs/VM.md)")
     ap.add_argument("--prefer", choices=("devin", "opencode"), default="devin", help="auto: the pool tried first")
     ap.add_argument("--failback", action="store_true",
                     help="return lane B to the --prefer pool as soon as it is available (default: stay on the "

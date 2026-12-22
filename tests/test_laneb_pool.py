@@ -541,8 +541,8 @@ class Takeover(unittest.TestCase):
     def filler(self, free=8.0, **kw):
         real, D.free_gb = D.free_gb, lambda: free          # not this PC's memory
         self.addCleanup(setattr, D, "free_gb", real)
-        drv = self.driver(oc_models="m1", prefer="opencode", claude=sys.executable, claude_fill=True,
-                          claude_max_workers=2, workers=4, max_workers=4, **kw)
+        drv = self.driver(**{**dict(oc_models="m1", prefer="opencode", claude=sys.executable, claude_fill=True,
+                                    claude_max_workers=2, workers=4, max_workers=4), **kw})
         drv.ensure_control(time.time())
         drv.fenced.add("claude")
         drv.peek_count = lambda job: 1
@@ -581,6 +581,16 @@ class Takeover(unittest.TestCase):
             self.assertEqual(drv.running, [])
         finally:
             D.LAUNCH_GAP_S = gap
+
+    def test_claude_alone_needs_no_other_pool_and_no_lease(self):
+        gap, D.LAUNCH_GAP_S = D.LAUNCH_GAP_S, 0
+        self.addCleanup(setattr, D, "LAUNCH_GAP_S", gap)
+        drv = self.filler(backend="claude")
+        drv.fill_with_claude()
+        self.assertEqual([w.backend for w in drv.running], ["claude", "claude"])
+        self.assertIsNone(drv.pool.holder(time.time()))
+        for w in drv.running:
+            w.fh.close()
 
     def test_claude_does_not_launch_on_low_memory(self):
         drv = self.filler(free=1.9)
