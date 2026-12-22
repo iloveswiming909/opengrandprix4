@@ -57,6 +57,9 @@ in-game hook), then the rest.
   3. Claude Opus for the deferrals the lead picks;
   4. defer.
 
+  Until 3 January 2027 (owner, 2026-12-22) Claude Sonnet workers also fill driver slots the free pools cannot
+  (`--claude-fill`, `docs/WORKLOAD.md` section 8).
+
   No Haiku (both trials, `docs/WORKLOAD.md`). Sonnet waves only if the driver cannot run. A function moves up
   one tier only after failing its cap. The lead runs on Opus and reads only JSON summaries, the driver's
   report and sweeps. Checkpoints go to `checkpoint/*` branches and reach `main` through pull requests.

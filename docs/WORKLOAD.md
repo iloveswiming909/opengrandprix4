@@ -221,7 +221,7 @@ of 100 on aicodingdaily.com/leaderboard, run with OpenCode at each model's best 
 | 4 | `cerebras/qwen-3.8-27b` | 60.2 | one worker; 150K uncached tokens and 300 requests a minute, no daily cap, 64K context on the trial; $5 credit, expires 30 days after it is granted | see Cerebras |
 | 5 | `openrouter/z-ai/glm-5.3:free` | 72.4 | 50 requests a day over all OpenRouter `:free` models, 1,000 after buying 10 credits; its one provider (Decart) refuses most | per provider |
 | 5 | `openrouter/particle-ai/particle-1:free`, `openrouter/prime-intellect/intellect-4:free` | - | same 50; tried before GLM; not run yet (2026-12-22) | not checked |
-| - | `nvidia/moonshotai/kimi-k3.1-pro`, `nvidia/stepfun-ai/step-5-preview` | 84.3, 81.9 | one worker; about 40 requests a minute (user reports); needs an NVIDIA key; not run yet | NVIDIA API trial terms: evaluation only |
+| 2nd | `nvidia/moonshotai/kimi-k3.1-pro`, `nvidia/z-ai/glm-5.3-flash` | 84.3, 64.4 | one worker; about 40 requests a minute (user reports); needs an NVIDIA key. Overloaded on 2026-12-22 16:10 UTC: 268 s for a one-word answer from GLM, none in 300 s from Kimi, Step 5 and MiniMax | NVIDIA API trial terms: evaluation only |
 | 6 | `opencode/hy4-flash-free` | 69.2 | not published | zero-retention |
 | 7 | `opencode/iceman-free` | - | not published | kept and used for training |
 | 2nd | `opencode/mimo-v2.6-flash-free` | 68.8 (slow, 19 min a prompt) | not published | zero-retention |
@@ -259,6 +259,12 @@ OpenRouter, Cerebras and Mistral need a key the CLI can see (`opencode auth logi
 one is left out at start. They get one worker at a time and one function per worker. `--check-models` sends every
 model one request and prints which answer. Sessions are given a title because OpenCode otherwise spends an extra
 request naming each one, on OpenRouter with a paid model.
+
+**Claude fills the gaps** (owner, 2026-12-22, for the holiday double usage until 3 January): with `--claude-fill`, slots
+the pool in control cannot fill go to `claude -p --agent gp4-worker` workers (ids cc###, Sonnet, at most
+`--claude-max-workers`, 5) on the plan login; large functions first. No lease. Its fence is the agent's own hook, checked
+before the first worker. The plan's limit stops new ones, and one worker tries again every 30 minutes; a worker that
+would run on paid usage credits is stopped. What they defer goes to the lead. `--claude-until 2027-01-04T00:00` ends it.
 
 Limits: DeepSeek, Muse Ember, Hy4, MiMo and Flint ran out together on 2026-12-22, about 40 minutes into a 6-worker run, and
 were still out at 11:10: they share one free allowance. SubQ and Iceman still answered. The CLI then retries without a word,
