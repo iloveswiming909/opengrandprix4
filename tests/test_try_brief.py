@@ -27,6 +27,15 @@ class BriefTests(unittest.TestCase):
         self.assertIn("caller-owned", first)
         self.assertEqual(more, 0)
 
+    def test_inconclusive_why_includes_timeout_hotspots(self):
+        res = {"gates": [{"gate": "emu", "status": "inconclusive", "invalid": 2, "cases": 2,
+                          "invalid_reasons": {"timeout": 2},
+                          "invalid_sites": {"timeout@0x00401020": 2},
+                          "invalid_hotspots": {"timeout@0x00401020": "hotspot samples: fn 0x00401020~100%"}}]}
+        why = work._why(res)
+        self.assertIn("timeout@0x00401020", why)
+        self.assertIn("hotspot samples: fn 0x00401020", why)
+
     def test_build_errors(self):
         log = "a.cpp(3): error C2065: x\nnoise\nb.cpp(9): error C2143: y\n"
         self.assertEqual(work._build_errors(log).count("error"), 2)

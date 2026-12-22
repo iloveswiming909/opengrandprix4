@@ -37,7 +37,8 @@ def images(original: bytes, reconstruction: bytes, data: dict[int, bytes] | None
 
 
 class OracleSoundnessTests(unittest.TestCase):
-    def run_pair(self, original, reconstruction, spec, *, data=None, settings=None, heavy=None):
+    def run_pair(self, original, reconstruction, spec, *, data=None, settings=None, heavy=None,
+                 starts=None, original_only=False):
         cfg = {"init_calls": [INIT], "max_cases": 4, "time_budget_s": 2,
                "min_block_coverage": 0.90, "min_branch_coverage": 0.70, "ni_cases": 1}
         cfg.update(settings or {})
@@ -46,7 +47,7 @@ class OracleSoundnessTests(unittest.TestCase):
         with patch("gp4re.config.oracle", side_effect=cfg.__getitem__), \
                 patch("gp4re.emu._heavy", return_value=heavy):
             return differential(gp4, dll, rec, parse(spec), fpucw=0x037F, cases=2,
-                                function_starts={TARGET, INIT})
+                                function_starts=starts or {TARGET, INIT}, original_only=original_only)
 
     def run_with_imports(self, original, reconstruction, spec, imports):
         cfg = {"init_calls": [INIT], "max_cases": 4, "time_budget_s": 2,
@@ -345,6 +346,22 @@ class OracleSoundnessTests(unittest.TestCase):
         self.assertEqual(timeouts, [5000])
         self.assertGreaterEqual(elapsed, 0.005)
         self.assertLess(elapsed, 1.0)
+
+    def test_timeout_reports_hotspot_function(self):
+        callee = TARGET + 0x20
+        call = bytes([0xE8]) + struct.pack("<i", callee - (TARGET + 5))
+        code = bytearray(0x30)
+        code[:len(call)] = call
+        code[len(call)] = 0xC3
+        code[callee - TARGET:callee - TARGET + 2] = bytes.fromhex("ebfe")
+        r = self.run_pair(bytes(code), bytes.fromhex("c3"), "cdecl() -> void; maxinsn=300",
+                          starts={TARGET, INIT, callee}, original_only=True)
+        self.assertEqual(r["invalid_reasons"], {"timeout": r["cases"]}, r)
+        site = next(k for k in r["invalid_sites"] if k.startswith("timeout@"))
+        hot = r["invalid_hotspots"][site]
+        self.assertIn("hotspot samples", hot)
+        self.assertIn(f"0x{callee:08x}", hot)
+        self.assertIn("fn ", hot)
 
     def test_rep_movsb_keeps_the_flags_of_the_preceding_add(self):
         # mov ecx,1; mov eax,0xf; add eax,1 (AF=1); rep movsb; ret - rep movs never writes flags,
