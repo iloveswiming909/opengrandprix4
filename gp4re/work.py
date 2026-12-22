@@ -833,8 +833,11 @@ def _why(res: dict) -> str:
             return "emu inconclusive: " + e["reason"]
         sites = sorted((e.get("invalid_sites") or {}).items(), key=lambda kv: -kv[1])[:4]
         where = (" at " + ", ".join(f"{k} x{v}" for k, v in sites)) if sites else ""
+        hot_rows = sorted((e.get("invalid_hotspots") or {}).items(),
+                          key=lambda kv: -(e.get("invalid_sites") or {}).get(kv[0], 0))[:2]
+        hot = ("; " + "; ".join(f"{k}: {v}" for k, v in hot_rows)) if hot_rows else ""
         return f"emu inconclusive: {e.get('invalid')} of {e.get('cases')} cases invalid for the ORIGINAL " \
-               f"({e.get('invalid_reasons')}{where}) - improve the spec (pointer sizes/fills, ranges)"
+               f"({e.get('invalid_reasons')}{where}{hot}) - improve the spec (pointer sizes/fills, ranges)"
     return ""
 
 

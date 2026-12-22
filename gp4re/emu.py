@@ -18,6 +18,7 @@ Only in-scope GP4 code ever executes here.
 from __future__ import annotations
 
 import hashlib
+from bisect import bisect_right
 import json
 import math
 import random
@@ -172,6 +173,9 @@ class RunResult:
     blocks: set[int] = field(default_factory=set)
     branches: set[tuple[int, bool]] = field(default_factory=set)
     entry_esp: int = 0               # esp when the stub called the target, minus nothing (the stack block)
+    hot_eips: list = field(default_factory=list)
+    hot_funcs: list = field(default_factory=list)
+    hotspots: str = ""
 
 
 @dataclass
@@ -239,7 +243,8 @@ def target_coverage(gp4: Binary, addr: int, function_starts: set[int] | None = N
 
 
 class Machine:
-    def __init__(self, gp4: Binary, dll: Binary | None, fpucw: int = 0x027F):
+    def __init__(self, gp4: Binary, dll: Binary | None, fpucw: int = 0x027F,
+                 function_starts: set[int] | None = None):
         self.gp4, self.dll = gp4, dll
         self.uc = uc = Uc(UC_ARCH_X86, UC_MODE_32)
         self.regions: list[tuple[int, int]] = []
@@ -281,6 +286,13 @@ class Machine:
         self.return_pc: int | None = None
         self.return_fp: tuple[int, int] | None = None
         self.excluded_code = [(s.va, s.end) for s in gp4.sections if s.executable and not s.in_scope]
+        self.exec_ranges = [(s.va, s.end) for s in gp4.sections if s.executable]
+        self.sample_ranges = list(self.exec_ranges)
+        if dll:
+            self.sample_ranges += [(s.va, s.end) for s in dll.sections if s.executable]
+        self.function_starts = sorted(function_starts or ())
+        self.exec_eip_hits: dict[int, int] = {}
+        self.exec_func_hits: dict[int, int] = {}
         self.rep_sites = _rep_string_sites([gp4] + ([dll] if dll else []))
         self.rep_flags, self.rep_addr = 0, None
         uc.hook_add(UC_HOOK_MEM_WRITE, self._on_write)
@@ -406,8 +418,34 @@ class Machine:
             self.external.append(name)
             uc.emu_stop()
 
+    def _sample_exec(self, address: int) -> None:
+        if not any(a <= address < b for a, b in self.sample_ranges):
+            return
+        self.exec_eip_hits[address] = self.exec_eip_hits.get(address, 0) + 1
+        if not self.function_starts or not any(a <= address < b for a, b in self.exec_ranges):
+            return
+        i = bisect_right(self.function_starts, address) - 1
+        if i >= 0:
+            owner = self.function_starts[i]
+            self.exec_func_hits[owner] = self.exec_func_hits.get(owner, 0) + 1
+
+    def _hotspot_summary(self) -> str:
+        total = sum(self.exec_eip_hits.values())
+        if not total:
+            return ""
+        def rows(hits):
+            return sorted(hits.items(), key=lambda kv: (-kv[1], kv[0]))[:3]
+        parts = []
+        if self.exec_func_hits:
+            parts.append("fn " + ",".join(f"{a:#010x}~{100 * n / total:.0f}%" for a, n in rows(self.exec_func_hits)))
+        if self.exec_eip_hits:
+            parts.append("eip " + ",".join(f"{a:#010x}~{100 * n / total:.0f}%" for a, n in rows(self.exec_eip_hits)))
+        return "hotspot samples: " + "; ".join(parts)
+
     def _on_code(self, uc, address, size, user):
         self.insns += 1
+        if self.insns & 63 == 1:
+            self._sample_exec(address)
         pop = self.stub_returns.get(address)
         if pop is not None:      # replay: a bridge returns at once (ret N), both runs alike
             esp = uc.reg_read(X.UC_X86_REG_ESP)
@@ -572,6 +610,7 @@ class Machine:
         uc.reg_write(X.UC_X86_REG_EFLAGS, input_flags)
         self.trace_blocks, self.trace_branches = set(), set()
         self.pending_branch, self.insns = None, 0
+        self.exec_eip_hits, self.exec_func_hits = {}, {}
         self.run_written = set()
         self.dirty.update(range(esp & ~(PAGE - 1), stack_top, PAGE))   # [capture-replay patch]
         res = RunResult(status="ok", entry_esp=esp)
@@ -584,6 +623,9 @@ class Machine:
             res.status, res.detail = "fault", self.fault or str(e)
         eip = uc.reg_read(X.UC_X86_REG_EIP)
         res.site = eip
+        res.hot_eips = sorted(self.exec_eip_hits.items(), key=lambda kv: (-kv[1], kv[0]))[:8]
+        res.hot_funcs = sorted(self.exec_func_hits.items(), key=lambda kv: (-kv[1], kv[0]))[:8]
+        res.hotspots = self._hotspot_summary()
         m_eip = re.search(r"eip=(0x[0-9a-fA-F]+)", self.fault or "")
         if m_eip:
             res.site = int(m_eip.group(1), 16)
@@ -592,7 +634,10 @@ class Machine:
         elif res.status == "ok" and self.external:
             res.status, res.detail = "external", self.external[0]
         elif res.status == "ok" and eip != SENTINEL:
-            res.status, res.detail = "timeout", f"stopped at {eip:#010x} after instruction budget"
+            res.status = "timeout"
+            res.detail = f"stopped at {eip:#010x} after instruction budget"
+            if res.hotspots:
+                res.detail += "; " + res.hotspots
         if self.fault and res.status == "ok":
             res.status, res.detail = "fault", self.fault
         res.regs = {r: uc.reg_read(GPR_ID[r]) for r in GPRS}
@@ -1618,7 +1663,8 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
                  _wall: float | None = None, original_only: bool = False) -> dict:
     """original_only (gp4re work probe): run only the original on the spec's cases - validity,
     invalid-input sites, hidden inputs, coverage - with no reconstruction run or comparison."""
-    m = Machine(gp4, dll, fpucw=spec.fpucw if spec.fpucw is not None else fpucw)
+    m = Machine(gp4, dll, fpucw=spec.fpucw if spec.fpucw is not None else fpucw,
+                function_starts=function_starts)
     m.stubs.com.failures = spec.comfail
     from .config import oracle
     init_problems = m.run_init(list(oracle("init_calls")))
@@ -1725,6 +1771,7 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
     passed = invalid = 0
     invalid_reasons: dict[str, int] = {}
     invalid_sites: dict[str, int] = {}
+    invalid_hotspots: dict[str, str] = {}
     warnings: set[str] = set()
     if narrow_unchecked:
         warnings.add(f"return type {spec.ret}: {len(narrow_unchecked)} caller path(s) could not be checked statically "
@@ -1914,6 +1961,8 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
             if orig.status in ("fault", "timeout"):   # where the ORIGINAL stopped: points at the callee to bound
                 site_key = f"{orig.status}@{orig.site:#010x}"
                 invalid_sites[site_key] = invalid_sites.get(site_key, 0) + 1
+                if orig.status == "timeout" and orig.hotspots:
+                    invalid_hotspots[site_key] = orig.hotspots
             if invalid >= 8 and invalid >= passed:
                 break   # PASS needs every case valid: stop early, report the invalid-input reasons
             continue
@@ -2115,7 +2164,8 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
                    if dead_dirs else {})}
     return {"gate": "emu", "status": status, "cases": attempted, "requested_cases": n,
             "passed": passed, "invalid": invalid, "coverage": coverage, "ni_checked": ni_checked,
-            "invalid_reasons": invalid_reasons, "invalid_sites": invalid_sites, "warnings": sorted(warnings), "fs_ok": m.fs_ok,
+            "invalid_reasons": invalid_reasons, "invalid_sites": invalid_sites,
+            "invalid_hotspots": invalid_hotspots, "warnings": sorted(warnings), "fs_ok": m.fs_ok,
             "unvaried_inputs": [[hex(a), n] for a, n in unvaried],
             **({"import_models": import_models} if import_models else {}),
             **({"reason": "insufficient target-body coverage"} if not coverage_ok() else {}),
