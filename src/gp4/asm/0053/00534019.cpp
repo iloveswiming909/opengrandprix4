@@ -6,8 +6,9 @@
 // through 0x005398c4 and sets the flag bit again on equality; edx is cleared afterwards. Command 5
 // copies the dword at 0x00828297 to 0x00828293 and refills the table through 0x0053414a. Any other
 // command only compares. The flags are those of the last flag writer on each path.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00534019
-void __cdecl FUN_00534019(gp4::Regs* r) {
+void __cdecl JoyCal_BackButtonItem_Handler(gp4::Regs* r) {
     const uint32_t cmd = r->edx;
     const uint32_t item = r->esi;
     uint32_t arith = gp4::flags::sub32(cmd, 5u);
@@ -49,4 +50,4 @@ void __cdecl FUN_00534019(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00534019, FUN_00534019, "regs(eax:u32, edx:u32{1,5,1,0,2}, esi:ptr[0x40]:u8{0,0,0,1,2,0x80}, ebx:ptr[8]:u8{0,0,0,1,2}) -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tab_00835846")
+GP4_IMPL(0x00534019, JoyCal_BackButtonItem_Handler, "regs(eax:u32, edx:u32{1,5,1,0,2}, esi:ptr[0x40]:u8{0,0,0,1,2,0x80}, ebx:ptr[8]:u8{0,0,0,1,2}) -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tab_00835846")

@@ -22,7 +22,7 @@ typedef void (__stdcall *OutputDebugStringA_t)(const char*);
 #define DAT_00a49adc GP4_GLOBAL(float, 0x00a49adc)
 #define DAT_00a49ae0 GP4_GLOBAL(uint32_t, 0x00a49ae0)
 #define DAT_00a49770 GP4_GLOBAL(uint32_t, 0x00a49770)
-#define DAT_00a53348 GP4_GLOBAL(uint8_t*, 0x00a53348)
+#define g_pWeatherManager GP4_GLOBAL(uint8_t*, 0x00a53348)
 #define VBs_00a49ad4 GP4_ARRAY(IDirect3DVertexBuffer8*, 0x00a49ad4)
 #define Counts_00a49ad8 GP4_ARRAY(int32_t, 0x00a49ad8)
 #define Mins_00a49778 GP4_ARRAY(float, 0x00a49778)
@@ -52,6 +52,7 @@ static void CopyVertex(uint8_t*& cursor, const float* v) {
 // Fills one locked sky-dome vertex buffer (index selects VBs_00a49ad4/Counts_00a49ad8):
 // an 8x8 grid of cells, six vertices per cell written by SkyDome_WriteVertex, tracking
 // per-cell min/max into Mins_00a49778/Maxs_00a49470 (padded by DAT_005f0424).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_pWeatherManager.
 // FUNCTION: GP4 0x0046e560
 int32_t __fastcall CSkyDome_SetupVertices(float* self, void* /*edx*/, int32_t index) {
     uint8_t* locked;
@@ -65,7 +66,7 @@ int32_t __fastcall CSkyDome_SetupVertices(float* self, void* /*edx*/, int32_t in
 
     float p4 = self[0];
     Counts_00a49ad8[index * 2] = 0;
-    uint8_t* src = DAT_00a53348;
+    uint8_t* src = g_pWeatherManager;
     float scaled = narrow_f32(ext_f32(p4) * ext_f32(DAT_005f06e0));
     DAT_00a49ac4 = *reinterpret_cast<uint32_t*>(src + 0x4c);
     DAT_00a49770 = *reinterpret_cast<uint32_t*>(src + 0x50);

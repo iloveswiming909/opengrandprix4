@@ -64,6 +64,7 @@ static void rotate(const gp4::Regs* r, uint32_t body) {
     gp4::call_regs(0x00401f02, callee);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041d795
 // pushal/popal wrapper (every register is restored). esi = a record; its byte +0x25e selects the 0x78-byte
 // entry of the array at 0x0063bd7c. The entry's +0xc/+0x10/+0x14 get the record's +0x10/+0xc/+0x14. The three
@@ -71,7 +72,7 @@ static void rotate(const gp4::Regs* r, uint32_t body) {
 // 0x623e30/34/38 and added to the record's +0 / the int 0x637fe4 / the record's +4 to give the entry's
 // +0/+4/+8; the entry's ints +0x18/+0x1c/+0x20 are rotated in place the same way. The flags are those of
 // the last add (popal does not restore them).
-void __cdecl FUN_0041d795(gp4::Regs* r) {
+void __cdecl PhysBody_Dead_StoreCarPosVelToSlot_ESI(gp4::Regs* r) {
     const Unknown_0041d795_Source* source = reinterpret_cast<const Unknown_0041d795_Source*>(static_cast<uintptr_t>(r->esi));
     Unknown_0063bd7c_Entry* entry = reinterpret_cast<Unknown_0063bd7c_Entry*>(
         static_cast<uintptr_t>(0x0063bd7cu + static_cast<uint32_t>(source->Unknown25E) * 0x78u));
@@ -108,4 +109,4 @@ void __cdecl FUN_0041d795(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041d795, FUN_0041d795, "regs(esi:ptr[0x266]:layout=car_0041d795) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=view_00609860+objv_0063bd7c")
+GP4_IMPL(0x0041d795, PhysBody_Dead_StoreCarPosVelToSlot_ESI, "regs(esi:ptr[0x266]:layout=car_0041d795) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=view_00609860+objv_0063bd7c")

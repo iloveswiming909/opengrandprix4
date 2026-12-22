@@ -17,11 +17,13 @@ static inline uint32_t subFlags32(uint32_t left, uint32_t right) {
 }
 
 // eax = table 0x7c3208[(byte [esi+0x7c] & 0x3f) - 1] when bit 4 of byte [esi+0x8d] is set,
-// else DAT_0066d814 - DAT_0066d838 (0 when DAT_0066d838 is 0). The flags are those of the last
+// else raceClock - g_nRace_StartGameTime (0 when g_nRace_StartGameTime is 0). The flags are those of the last
 // flag writer on the path: the `sub eax, 1` slot computation, the `or eax, eax` zero test or
 // the final `sub eax, [0x66d838]`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nRace_StartGameTime.
 // FUNCTION: GP4 0x0040ed93
-void __cdecl FUN_0040ed93(gp4::Regs* r) {
+void __cdecl Car_GetRaceElapsedTime_ESI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t value;
     uint32_t flags;
@@ -42,4 +44,4 @@ void __cdecl FUN_0040ed93(gp4::Regs* r) {
     r->eax = value;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040ed93, FUN_0040ed93, "regs(esi:ptr[0x95]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040ed93, Car_GetRaceElapsedTime_ESI, "regs(esi:ptr[0x95]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

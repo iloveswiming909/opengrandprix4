@@ -9,8 +9,9 @@
 // two per-step deltas (word - [0x870604]) / count -> [0x87060c] and (word - [0x870608]) / count ->
 // [0x87060e] (signed 16-bit differences, idiv by the zero-extended count; flags of the last `sub ax, ..`,
 // idiv leaves them). Ends with esi + 4, eax = last quotient, edx = last remainder, ebp = count.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00556ef8
-void __cdecl FUN_00556ef8(gp4::Regs* r) {
+void __cdecl TrackCmd_Op85_SetTrackWidthOrRamp(gp4::Regs* r) {
     if (GP4_GLOBAL(uint8_t, 0x0086857c) != 1u) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(r->esi, 4u));
         r->esi += 4u;
@@ -51,4 +52,4 @@ void __cdecl FUN_00556ef8(gp4::Regs* r) {
     r->ebp = static_cast<uint32_t>(divisor_b);
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub16(word, base_b));
 }
-GP4_IMPL(0x00556ef8, FUN_00556ef8, "regs(eax:u32, edx:u32, ebp:u32, esi:ptr[0x10]:u16{0,0,1,2,3,0x50,0x100,0x7fff,0x8000,0xffff}) -> (eax, edx, ebp, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00556ef8, TrackCmd_Op85_SetTrackWidthOrRamp, "regs(eax:u32, edx:u32, ebp:u32, esi:ptr[0x10]:u16{0,0,1,2,3,0x50,0x100,0x7fff,0x8000,0xffff}) -> (eax, edx, ebp, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

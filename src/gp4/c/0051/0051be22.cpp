@@ -27,8 +27,9 @@ static __declspec(noinline) void StoreShade(uint32_t offset, uint8_t value) {
     GP4_ARRAY(uint8_t, 0x00923104)[offset] = value;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051be22
-void __cdecl FUN_0051be22(gp4::Regs* r) {
+void __cdecl PalShade_BuildBrightenRows16to31(gp4::Regs* r) {
     const uint32_t table = GP4_GLOBAL(uint32_t, 0x0096a3d4);
     gp4::Regs c = *r;
     c.esi = table;
@@ -71,4 +72,4 @@ void __cdecl FUN_0051be22(gp4::Regs* r) {
     r->ebp = 0u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::dec32(0u, gp4::flags::add32(0x1f00u, 0x100u)));
 }
-GP4_IMPL(0x0051be22, FUN_0051be22, "regs(eax:u32) -> (eax, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=pts_0051b645; maxinsn=40000000; wall=3600")
+GP4_IMPL(0x0051be22, PalShade_BuildBrightenRows16to31, "regs(eax:u32) -> (eax, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=pts_0051b645; maxinsn=40000000; wall=3600")

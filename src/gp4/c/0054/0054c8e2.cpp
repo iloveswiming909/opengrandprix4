@@ -5,8 +5,9 @@
 // text cursor x = ebx = 0 and y = eax = 0x40 (0x0054cb7e), the colour 0x7fff (0x0054cc96). Returns eax = -1.
 // esi, edi and ebp are pushed and popped; the other registers and the flags thread from callee to callee,
 // so ebx = 0, ecx/edx come from the case-table builder and the flags are the colour setter's.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054c8e2
-void __cdecl FUN_0054c8e2(gp4::Regs* r) {
+void __cdecl Text_EarlyInitBuiltinTextsAndMenuTextDefaults(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -26,4 +27,4 @@ void __cdecl FUN_0054c8e2(gp4::Regs* r) {
     c.ebp = r->ebp;
     *r = c;
 }
-GP4_IMPL(0x0054c8e2, FUN_0054c8e2, "regs() -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 CharUpperA")
+GP4_IMPL(0x0054c8e2, Text_EarlyInitBuiltinTextsAndMenuTextDefaults, "regs() -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 CharUpperA")

@@ -19,8 +19,9 @@ static void callOnRecord(uint32_t address, const gp4::Regs* r, uint32_t record) 
 // (searching forward, stopping at the end) is the one handed to 0x0043f40d, otherwise the same
 // record is. All registers are restored; the loop only ends on `cmp edi, [0x00866ecc]` equal, so the
 // flags left are those of a zero result (ZF = PF = 1).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043f636
-void __cdecl FUN_0043f636(gp4::Regs* r) {
+void __cdecl RLCorner_MarkTurnInAndExitPoints_Main(gp4::Regs* r) {
     uint32_t record = 0x008943a0u;
     for (;;) {
         if ((segmentAt(record)[0x73] & 1u) != 0u) {
@@ -51,4 +52,4 @@ void __cdecl FUN_0043f636(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | 0x044u;
 }
-GP4_IMPL(0x0043f636, FUN_0043f636, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_0043f285+ring2_0043f40d")
+GP4_IMPL(0x0043f636, RLCorner_MarkTurnInAndExitPoints_Main, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_0043f285+ring2_0043f40d")

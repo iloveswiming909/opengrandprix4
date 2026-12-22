@@ -28,6 +28,7 @@ static inline uint32_t incFlags32(uint32_t value) {
         | (value == 0x7fffffffu ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0044587c
 // Builds a network state packet at 0x7a97b0 (pushal/popal: every register is preserved, the flags are those
 // of the last flag writer) and hands it to 0x51ef49 (message 0x6c, or 0x6d when [0x7a8e00] is set).
@@ -36,7 +37,7 @@ static inline uint32_t incFlags32(uint32_t value) {
 // and cleared), 1 the two dwords at 0x66d8be/0x66d8c2, 2 the clock [0x66d814], 4 the record at esi and 8 the
 // record at [0x62f8b4] (both copied by 0x4457f9 when esi is not 0 / [0x62f8b4] is not -1). [0x7a97ac] gets the packet
 // length and [0x62f93c] counts the packets.
-void __cdecl FUN_0044587c(gp4::Regs* r) {
+void __cdecl NetSync_BuildAndSendPacket(gp4::Regs* r) {
     gp4::Regs st = *r;
     st.st_in = 0;
     st.st_out = 0;
@@ -120,4 +121,4 @@ void __cdecl FUN_0044587c(gp4::Regs* r) {
     const uint32_t flags = (st.eflags & 0x01u) | incFlags32(count);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0044587c, FUN_0044587c, "regs(eax:u32, esi:nptr[0x41c]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cursor_0062f8b4")
+GP4_IMPL(0x0044587c, NetSync_BuildAndSendPacket, "regs(eax:u32, esi:nptr[0x41c]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cursor_0062f8b4")

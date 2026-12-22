@@ -6,8 +6,9 @@
 // sets the count [0x0066d8ec] to 0x16 and stores ebp clamped to 2..0x16 in [0x0066fd6c]. edx is saved and restored;
 // ebx walks to 0x0066d8f4 + count, ecx ends at 0, al holds the last copied byte. The flags are those of
 // `or ecx,ecx` (empty list) or of the final `cmp ebp, 0x16`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00522b58
-void __cdecl FUN_00522b58(gp4::Regs* r) {
+void __cdecl Field_LoadFromStartGrid(gp4::Regs* r) {
     const uint32_t count = GP4_GLOBAL(uint32_t, 0x0066d8ec);
     uint32_t eax = r->eax;
     uint32_t ebx = 0x0066d8f4u;
@@ -51,4 +52,4 @@ void __cdecl FUN_00522b58(gp4::Regs* r) {
     r->ebp = ebp;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00522b58, FUN_00522b58, "regs(eax:u32) -> (eax, ebx, ecx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00443278+state_0040dfe9")
+GP4_IMPL(0x00522b58, Field_LoadFromStartGrid, "regs(eax:u32) -> (eax, ebx, ecx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00443278+state_0040dfe9")

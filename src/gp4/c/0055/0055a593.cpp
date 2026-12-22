@@ -7,8 +7,9 @@
 // by the frame counter word 0x934dfc (1 when zero) and stored at 0x8705b2 / 0x8705b4.
 // Leaves eax = the last quotient (or 0), ebx = the last current value << 8, edx/ebp from the
 // last executed cdq/idiv/movzx, and the flags of the last instruction that wrote them.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055a593
-void __cdecl FUN_0055a593(gp4::Regs* r) {
+void __cdecl TrackBuild_BeginSection_SetupSeg28_29Ramps(gp4::Regs* r) {
     uint32_t edx = r->edx;
     uint32_t ebp = r->ebp;
 
@@ -59,4 +60,4 @@ void __cdecl FUN_0055a593(gp4::Regs* r) {
     r->ebp = ebp;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0055a593, FUN_0055a593, "regs(edx:u32, ebp:u32) -> (eax, ebx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0055a593, TrackBuild_BeginSection_SetupSeg28_29Ramps, "regs(edx:u32, ebp:u32) -> (eax, ebx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -5,8 +5,9 @@
 // case only, 0x00407811 converts it and the result [0x6278b4] is returned. edx returns the record that
 // 0x00406dbb left in edi; every other register is restored, the flags are those of 0x00407811 (or of
 // `cmp byte [0x627946], 0` on equal operands).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040d5ef
-void __cdecl FUN_0040d5ef(gp4::Regs* r) {
+void __cdecl PitSeg_CalcMainTrackFracAtSegStart_EDI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     gp4::Regs c = *r;
     c.st_in = 0;
@@ -31,4 +32,4 @@ void __cdecl FUN_0040d5ef(gp4::Regs* r) {
     }
     r->edx = c.edi;
 }
-GP4_IMPL(0x0040d5ef, FUN_0040d5ef, "regs(edi:rec[0x8943a0,0x160,0..11]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trackgeo_008943a0+tbl_00868598+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+state_0040759e+trackfar_008943a0")
+GP4_IMPL(0x0040d5ef, PitSeg_CalcMainTrackFracAtSegStart_EDI, "regs(edi:rec[0x8943a0,0x160,0..11]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trackgeo_008943a0+tbl_00868598+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+state_0040759e+trackfar_008943a0")

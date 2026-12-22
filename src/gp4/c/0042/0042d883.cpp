@@ -29,11 +29,12 @@ static inline uint32_t cmpFlags16(uint16_t left, uint16_t right) {
         | (left < right ? 1u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042d883
 // edi = the record whose byte +0x10 is a signed value and +0x50 a 7-bit amount.
 // Selects (from the two flag bytes 0x00604151 & 0x00604152) the value stored at
 // 0x00604154: the byte +0x10 itself, or with the top bit flipped. CF set = nothing selected.
-void __cdecl FUN_0042d883(gp4::Regs* r) {
+void __cdecl AiPassSide_PickFromOkFlags_CF(gp4::Regs* r) {
     uint8_t* const body = reinterpret_cast<uint8_t*>(r->edi);
     uint32_t ecx = r->ecx;
     uint32_t edx = r->edx;
@@ -109,4 +110,4 @@ void __cdecl FUN_0042d883(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | (flags & ~1u);   // clc
 }
-GP4_IMPL(0x0042d883, FUN_0042d883, "regs(eax:u32, ecx:u32, edx:u32, edi:ptr[0x58]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0042d883, AiPassSide_PickFromOkFlags_CF, "regs(eax:u32, ecx:u32, edx:u32, edi:ptr[0x58]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

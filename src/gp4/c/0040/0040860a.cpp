@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040860a
-void __cdecl FUN_0040860a(gp4::Regs* r) {
+void __cdecl RaceState_ResetPerCarCounters22(gp4::Regs* r) {
     for (int i = 0; i < 22; i++) {
         GP4_ARRAY(uint8_t, 0x0066d90a)[i] = 0;
         GP4_ARRAY(uint32_t, 0x0066fb80)[i] = 0x21980000u;
@@ -17,4 +18,4 @@ void __cdecl FUN_0040860a(gp4::Regs* r) {
     r->ecx = 0;
     r->eflags &= ~0x8d5u;
 }
-GP4_IMPL(0x0040860a, FUN_0040860a, "regs() -> (ecx, esi, cf, pf, af, zf, sf, of); globals=layout=state_0040860a")
+GP4_IMPL(0x0040860a, RaceState_ResetPerCarCounters22, "regs() -> (ecx, esi, cf, pf, af, zf, sf, of); globals=layout=state_0040860a")

@@ -85,6 +85,7 @@ static inline uint32_t Clamp4000(uint32_t v) {
     return v;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051935b
 // pushal/popal routine (every register comes back unchanged; the flags are those of the last
 // writer). Unless sound is paused ([0x852d6a]) it runs 0x51915c, the listener updates for the
@@ -93,7 +94,7 @@ static inline uint32_t Clamp4000(uint32_t v) {
 // 0x518e26, then derives the engine pitches 0x88fc04/08/0c and volumes 0x88fc10/14/84 from the
 // snapshot record (+4 flags, +8, +0x90, +0x94) and fires the samples 0/1 (or 0x21/0x22 in mode
 // 0x80), 0x3b, 6/0x23 and the rotating sample 2..4 (0x17..0x19).
-void __cdecl FUN_0051935b(gp4::Regs* r) {
+void __cdecl Sound_UpdateFocusCarEngine_OldAsm(gp4::Regs* r) {
     const uint8_t paused = GP4_GLOBAL(uint8_t, 0x00852d6a);
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(paused));
     if (paused != 0u) {
@@ -343,4 +344,4 @@ void __cdecl FUN_0051935b(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0051935b, FUN_0051935b, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (cf, pf, af, zf, sf, of); globals=layout=carbg_0066fef0+list_0066fe3c+full_00518b09+chan_005188f5+chan_00518654+snd_00518758+state_00418d27+order_00418f8f+player_0040f8d9+sndsel_00518545+sndrec_0051a78d+snd_0051ace6+cam_00518f17+eng_00519bb2+sndgate_0051a78d; gfields={0x0066d7a4:u8{=0x80,0x80,0,1,0xff}, 0x00679d30:u32{=0x66fef0,0x67030c,0x670728}, 0x0088fb98:u32{=0,0x66fef0,0x67030c,0x670728}, 0x00625ac4*22/0xa8:u32{=0x100000,0x110000,0x118000,0x120000,0x124000,0x127f00,0x128000,0x128100,0x140000,0x7fffff,0,0x10ff,0x20000}, 0x0088fc94:u32{=0x400,0x800,0x1000,0x1280,0x2000}, 0x0088fc88:i32{=0x10000,0x10000,-0x4000,-0x4000,0x4000,0x8000,0}, 0x0088fc8c:i32{=0x4000,0x8000,-0x4000,-0x40000,0x40000,0x1000}, 0x00625ac0*22/0xa8:u32{0x12,0x16,0x32,0x36,0x3e,0x1a,0x04,0x24,0x2e,0x0}, 0x007c2ea9:u8{=1,1,0x80,0}, 0x0088fc90:i32{=0x4000,0x2000,0x8000,-0x2000}}")
+GP4_IMPL(0x0051935b, Sound_UpdateFocusCarEngine_OldAsm, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (cf, pf, af, zf, sf, of); globals=layout=carbg_0066fef0+list_0066fe3c+full_00518b09+chan_005188f5+chan_00518654+snd_00518758+state_00418d27+order_00418f8f+player_0040f8d9+sndsel_00518545+sndrec_0051a78d+snd_0051ace6+cam_00518f17+eng_00519bb2+sndgate_0051a78d; gfields={0x0066d7a4:u8{=0x80,0x80,0,1,0xff}, 0x00679d30:u32{=0x66fef0,0x67030c,0x670728}, 0x0088fb98:u32{=0,0x66fef0,0x67030c,0x670728}, 0x00625ac4*22/0xa8:u32{=0x100000,0x110000,0x118000,0x120000,0x124000,0x127f00,0x128000,0x128100,0x140000,0x7fffff,0,0x10ff,0x20000}, 0x0088fc94:u32{=0x400,0x800,0x1000,0x1280,0x2000}, 0x0088fc88:i32{=0x10000,0x10000,-0x4000,-0x4000,0x4000,0x8000,0}, 0x0088fc8c:i32{=0x4000,0x8000,-0x4000,-0x40000,0x40000,0x1000}, 0x00625ac0*22/0xa8:u32{0x12,0x16,0x32,0x36,0x3e,0x1a,0x04,0x24,0x2e,0x0}, 0x007c2ea9:u8{=1,1,0x80,0}, 0x0088fc90:i32{=0x4000,0x2000,0x8000,-0x2000}}")

@@ -21,13 +21,14 @@ struct Unknown_AnimDesc {
 };
 #pragma pack(pop)
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005282fb
 // pushal wrapper: advances the 8 animation slots. A running slot (state 2) counts its delay down; when it runs
 // below zero it sets bit 0 of its flags, steps its frame, and past the descriptor's last frame wraps to the first
 // one and, when a loop count is set, counts it down: at zero the slot becomes 3 (descriptor flag 0x100) or 0 (free).
 // A second pass starts the waiting slots (state 1) whose wait cell is zero. popal restores every GPR; the flags
 // are those of the final equal `cmp edx, 0x81ce71`.
-void __cdecl FUN_005282fb(gp4::Regs* r) {
+void __cdecl MenuAnim_AdvanceFrames(gp4::Regs* r) {
     Unknown_AnimSlot* const end = GP4_ARRAY(Unknown_AnimSlot, 0x0081ce71);
     for (Unknown_AnimSlot* slot = GP4_ARRAY(Unknown_AnimSlot, 0x0081cd91); slot != end; ++slot) {
         if (slot->State00 != 2u) {
@@ -60,4 +61,4 @@ void __cdecl FUN_005282fb(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(0x0081ce71u, 0x0081ce71u));
 }
-GP4_IMPL(0x005282fb, FUN_005282fb, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=anim_005282fb")
+GP4_IMPL(0x005282fb, MenuAnim_AdvanceFrames, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=anim_005282fb")

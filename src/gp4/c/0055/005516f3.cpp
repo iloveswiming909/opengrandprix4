@@ -6,8 +6,9 @@
 // records of the second get [0x00965494] / [0x00965498]. Ends with edi one past the second table
 // (0x00965574), ecx = 0, eax = the last value stored ([0x00965498]); the flags are those of the final
 // "add edi, 0x14" (loop leaves them alone), which are constant.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005516f3
-void __cdecl FUN_005516f3(gp4::Regs* r) {
+void __cdecl GfxDetail_FillMaskRecords_2x5_NoReader(gp4::Regs* r) {
     uint32_t edi = 0x009654acu;
     uint32_t eax = 0u;
     uint32_t arith = 0u;
@@ -33,4 +34,4 @@ void __cdecl FUN_005516f3(gp4::Regs* r) {
     r->edi = edi;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x005516f3, FUN_005516f3, "regs() -> (eax, ecx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x005516f3, GfxDetail_FillMaskRecords_2x5_NoReader, "regs() -> (eax, ecx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

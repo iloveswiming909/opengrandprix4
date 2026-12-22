@@ -6,8 +6,9 @@
 // slot lookup 0x005284b3 runs and, when it finds none, the frame object at 0x0081ce7c is registered
 // through 0x00528140. popal restores every general register to its entry value but leaves the flags of
 // the last callee (or of the `or eax, eax` after the lookup).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005285f3
-void __cdecl FUN_005285f3(gp4::Regs* r) {
+void __cdecl MenuAnim_UpdateIntroChannel1(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -25,4 +26,4 @@ void __cdecl FUN_005285f3(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x005285f3, FUN_005285f3, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keys_0052848b+frames_008174f8")
+GP4_IMPL(0x005285f3, MenuAnim_UpdateIntroChannel1, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keys_0052848b+frames_008174f8")

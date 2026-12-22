@@ -2,8 +2,9 @@
 
 // Wrapper: loads ebx = 0x17, ebp = 0x1a, eax = 0, edx = 0 and runs the device-slot routine
 // 0x0051d1d0 (gated on byte [0x7ad844] == 0xff). Registers and flags are whatever it leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00515ecc
-void __cdecl FUN_00515ecc(gp4::Regs* r) {
+void __cdecl HudElemB0D_OldSheet17Variant_Unused(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.ebx = 0x17u;
     c.ebp = 0x1au;
@@ -12,4 +13,4 @@ void __cdecl FUN_00515ecc(gp4::Regs* r) {
     gp4::call_regs(0x0051d1d0, c);
     *r = c;
 }
-GP4_IMPL(0x00515ecc, FUN_00515ecc, "regs() -> (eax, ebx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00515ecc, HudElemB0D_OldSheet17Variant_Unused, "regs() -> (eax, ebx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -8,8 +8,9 @@
 // The result is NUL-terminated at edi (which stays on the NUL). The registers are threaded through the
 // callees; the flags are those of `cmp byte [esi], 0` when the second string is empty, else those of
 // the expansion.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005489a6
-void __cdecl FUN_005489a6(gp4::Regs* r) {
+void __cdecl Text_AppendTeamDashEngineOfCar_EAX_EDI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -41,4 +42,4 @@ void __cdecl FUN_005489a6(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x005489a6, FUN_005489a6, "regs(eax:u32[0..0x3f], ebx:u32, ecx:u32, edx:u32, edi:ptr[0x100]:bytes, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+script_all_00835846+drv22_0052d402")
+GP4_IMPL(0x005489a6, Text_AppendTeamDashEngineOfCar_EAX_EDI, "regs(eax:u32[0..0x3f], ebx:u32, ecx:u32, edx:u32, edi:ptr[0x100]:bytes, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+script_all_00835846+drv22_0052d402")

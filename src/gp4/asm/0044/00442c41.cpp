@@ -26,8 +26,9 @@ struct Unknown_Car {
 
 // Counts one event for the car's slot (clamped to 21, 99 maximum) unless the car is past the pit start
 // and has bit 1 of +0x71 set, then calls 0x0040f0dd for the same car.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00442c41
-void __cdecl FUN_00442c41(gp4::Regs* r) {
+void __cdecl Session_CountAbandonedLap_ESI(gp4::Regs* r) {
     const Unknown_Car* car = reinterpret_cast<const Unknown_Car*>(static_cast<uintptr_t>(r->esi));
     const uint32_t position = car->Position1C;
     r->eax = position;
@@ -61,4 +62,4 @@ void __cdecl FUN_00442c41(gp4::Regs* r) {
     r->edx = count;
     r->eflags = (r->eflags & ~0x8d5u) | (call.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00442c41, FUN_00442c41, "regs(esi:ptr[0x84]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=counter_0040f0dd+counts_0066ec49")
+GP4_IMPL(0x00442c41, Session_CountAbandonedLap_ESI, "regs(esi:ptr[0x84]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=counter_0040f0dd+counts_0066ec49")

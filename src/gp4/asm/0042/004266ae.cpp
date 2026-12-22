@@ -19,11 +19,13 @@ static inline uint32_t subtractionFlags32(uint32_t left, uint32_t right) {
         | ((((left ^ right) & (left ^ result)) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
-// DAT_006247c4 = 0x10 when the dword at +0xbc is zero, else min(word[+0x100], 0x1d55).
+// g_nAiSpeed_TargetFloor = 0x10 when the dword at +0xbc is zero, else min(word[+0x100], 0x1d55).
 // All registers are saved (pushal/popal) but popal does not restore the flags, so they are those
 // of the last flag writer: the dword test (value 0) or the cmp against 0x1d55.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nAiSpeed_TargetFloor.
 // FUNCTION: GP4 0x004266ae
-void __cdecl FUN_004266ae(gp4::Regs* r) {
+void __cdecl AiSpeed_SetTargetFloorFromCornerSpeed_ESI(gp4::Regs* r) {
     uint8_t* owner = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t value;
     uint32_t flags;
@@ -42,4 +44,4 @@ void __cdecl FUN_004266ae(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004266ae, FUN_004266ae, "regs(esi:ptr[0x110]:layout=rec_004266ae) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004266ae, AiSpeed_SetTargetFloorFromCornerSpeed_ESI, "regs(esi:ptr[0x110]:layout=rec_004266ae) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00415841
-void __cdecl FUN_00415841(gp4::Regs* r) {
+void __cdecl CarPhys_CopyVelGroundToBodyAndWheels(gp4::Regs* r) {
     // ebx is loaded with the base of the 0x6380d8 table and left there
     const uint32_t base = 0x006380d8u;
     uint8_t* table = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(base));
@@ -39,4 +40,4 @@ void __cdecl FUN_00415841(gp4::Regs* r) {
         | ((result >> 31) << 7);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00415841, FUN_00415841, "regs() -> (eax, ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00415841, CarPhys_CopyVelGroundToBodyAndWheels, "regs() -> (eax, ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

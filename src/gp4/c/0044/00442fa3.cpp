@@ -15,8 +15,9 @@ static inline uint32_t cmpZeroFlags8(uint32_t value) {
 // 0x10 (1 when the mode byte [0x007c2ea9] is zero). The count goes into the word [0x0066d8f0] and the pace
 // factor (3: the retry loop that lowers it would need it above 4) into [0x00679b50]. pushal / popal restore
 // every register; the flags are those of `cmp byte [0x007c2ea9], 0`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00442fa3
-void __cdecl FUN_00442fa3(gp4::Regs* r) {
+void __cdecl Session_CalcMaxCarsOnTrackAndLapsPerRun(gp4::Regs* r) {
     uint32_t pace = 3u;
     uint32_t count;
 
@@ -57,4 +58,4 @@ void __cdecl FUN_00442fa3(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | cmpZeroFlags8(mode);
 }
-GP4_IMPL(0x00442fa3, FUN_00442fa3, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_004320f2")
+GP4_IMPL(0x00442fa3, Session_CalcMaxCarsOnTrackAndLapsPerRun, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_004320f2")

@@ -49,7 +49,7 @@ static inline uint32_t nextRandomByte(const gp4::Regs* r) {
     return call.eax & 0xffu;
 }
 
-// `value` scaled around 0x4000 by DAT_00622410; the high half of the product is left in edx.
+// `value` scaled around 0x4000 by g_nCarPerf_OtherModeDevScaleQ14; the high half of the product is left in edx.
 static inline uint32_t scaleAround4000(uint32_t value, uint32_t* edx) {
     const int64_t product = static_cast<int64_t>(static_cast<int32_t>(value - 0x4000u))
         * static_cast<int64_t>(GP4_GLOBAL(int32_t, 0x00622410));
@@ -57,13 +57,15 @@ static inline uint32_t scaleAround4000(uint32_t value, uint32_t* edx) {
     return static_cast<uint32_t>(static_cast<uint64_t>(product) >> 14) + 0x4000u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nCarPerf_OtherModeDevScaleQ14, g_nCarPerf_SlotStatus2Skill, g_wRaceOpt_CarPerformance.
 // FUNCTION: GP4 0x0043ced2
 // esi = car record whose byte +0x7c is the car number (bit 7 = flag, low 6 bits = index + 1).
-// Returns eax = a Q14 factor: DAT_0062eca4 when the per-car byte table 0x007c2a74 says 2, else a
-// random/difficulty scaled value (by DAT_007ad8a0) multiplied through the 0x0043cdfe table value
+// Returns eax = a Q14 factor: g_nCarPerf_SlotStatus2Skill when the per-car byte table 0x007c2a74 says 2, else a
+// random/difficulty scaled value (by g_wRaceOpt_CarPerformance) multiplied through the 0x0043cdfe table value
 // unless the car is flagged, in which case the table value or 0x4000 is returned. edx and the flags
 // come from the last writer; ebx and ecx are restored.
-void __cdecl FUN_0043ced2(gp4::Regs* r) {
+void __cdecl Perf_CalcDriverSkillFactor_ESI_RetEAX(gp4::Regs* r) {
     const Unknown_0043ced2_Car* car = reinterpret_cast<const Unknown_0043ced2_Car*>(static_cast<uintptr_t>(r->esi));
     const uint8_t carByte = car->Unknown7C;
     const uint32_t index = (carByte & 0x3fu) - 1u;
@@ -148,4 +150,4 @@ void __cdecl FUN_0043ced2(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043ced2, FUN_0043ced2, "regs(edx:u32, esi:ptr[0x84]:layout=car_0043ced2) -> (eax, edx, cf, pf, af, zf, sf, of); cases=600; globals=fuzz:i32+layout=state_0066d8c0+words_0062d210+state_0042595c+tabs_0043ced2")
+GP4_IMPL(0x0043ced2, Perf_CalcDriverSkillFactor_ESI_RetEAX, "regs(edx:u32, esi:ptr[0x84]:layout=car_0043ced2) -> (eax, edx, cf, pf, af, zf, sf, of); cases=600; globals=fuzz:i32+layout=state_0066d8c0+words_0062d210+state_0042595c+tabs_0043ced2")

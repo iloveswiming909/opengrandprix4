@@ -17,8 +17,9 @@ static inline uint32_t incFlags32(uint32_t before, uint32_t after) {
 // Runs the packet builder 0x0044587c with eax = 1 (a pushal / popal routine, so only the flags it leaves remain) and
 // counts the call in the dword 0x0062f958. The flags are those of the final `inc dword [0x62f958]`, which keeps the
 // callee's CF.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00445b89
-void __cdecl FUN_00445b89(gp4::Regs* r) {
+void __cdecl NetSync_SendTickPacket(gp4::Regs* r) {
     gp4::Regs call = *r;
     call.eax = 1u;
     call.st_in = 0;
@@ -30,4 +31,4 @@ void __cdecl FUN_00445b89(gp4::Regs* r) {
     r->eax = 1u;
     r->eflags = (r->eflags & ~0x8d5u) | (call.eflags & 0x01u) | incFlags32(before, after);
 }
-GP4_IMPL(0x00445b89, FUN_00445b89, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00445b89, NetSync_SendTickPacket, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

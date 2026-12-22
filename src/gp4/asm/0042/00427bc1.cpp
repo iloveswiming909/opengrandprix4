@@ -50,13 +50,14 @@ static inline Divisor clampDivisor(int32_t v) {
     return d;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00427bc1
 // edi = track-segment record, eax = signed offset. From the pit start [0x891500] on, returns the mean
 // of the signed words +0x52 / +0x54. Before it, eax < 0 uses word +0x52 and zero-extended word
 // +0x60, otherwise word +0x54 and word +0x62: 0x1000000 / clamp(word) -/+ (word + 0x50) - eax is
 // clamped the same way and divides 0x1000000 again (eax = quotient, edx = remainder, flags of the
 // clamp since idiv leaves them). ebp and ecx are preserved.
-void __cdecl FUN_00427bc1(gp4::Regs* r) {
+void __cdecl TrackSeg_CalcCurvatureAtLatPos_EAX_EDI_RetEAX(gp4::Regs* r) {
     uint8_t* const seg = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
     if (r->edi >= GP4_GLOBAL(uint32_t, 0x00891500)) {
@@ -93,4 +94,4 @@ void __cdecl FUN_00427bc1(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(remainder);
     r->eflags = (r->eflags & ~0x8d5u) | d.flags;
 }
-GP4_IMPL(0x00427bc1, FUN_00427bc1, "regs(eax:i32[-4096..4096], edi:rec[0x8943a0,0x160,0..29], edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=ring_008943a0+words_008943a0+segw_00427bc1; cases=1000")
+GP4_IMPL(0x00427bc1, TrackSeg_CalcCurvatureAtLatPos_EAX_EDI_RetEAX, "regs(eax:i32[-4096..4096], edi:rec[0x8943a0,0x160,0..29], edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=ring_008943a0+words_008943a0+segw_00427bc1; cases=1000")

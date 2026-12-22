@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053ccc7
 // Marks the cl-th node of the list headed by [0x82fd34] (cl = byte at 0x82fd45; 0xff = none
 // selected): clears bit 0x80 and sets bit 0x40 of the node's byte +0x1f. A null link met on the
@@ -10,7 +11,7 @@
 // marked node (success), 0 (null link) or is untouched (cl == 0xff). Flags: cmp cl,0xff when none
 // selected; or esi,esi (esi == 0 -> ZF = PF = 1) on the null path, where popal restores the rest;
 // the final `or byte [esi+0x1f], 0x40` on success.
-void __cdecl FUN_0053ccc7(gp4::Regs* r) {
+void __cdecl Menu_UnfocusFocusedItem(gp4::Regs* r) {
     uint32_t cl = GP4_GLOBAL(uint8_t, 0x0082fd45);
     uint32_t flags = gp4::flags::sub8(cl, 0xffu);
     if (cl != 0xffu) {
@@ -37,4 +38,4 @@ void __cdecl FUN_0053ccc7(gp4::Regs* r) {
     r->ecx = (r->ecx & 0xffffff00u) | cl;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0053ccc7, FUN_0053ccc7, "regs(ecx:u32, esi:u32) -> (ecx, esi, cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+sel_0053ccc7")
+GP4_IMPL(0x0053ccc7, Menu_UnfocusFocusedItem, "regs(ecx:u32, esi:u32) -> (ecx, esi, cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+sel_0053ccc7")

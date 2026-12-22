@@ -8,8 +8,9 @@
 // [0x866f44] = [0x866ed4] - [0x866f40] * 0x160 (32-bit products). eax ends as the last value loaded
 // or computed and edx as the high dword of the last `mul` (0x160 when none ran, else the incoming
 // edx); the flags are those of the last flag writer (a `test`/`or`, or the final add).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00558cf6
-void __cdecl FUN_00558cf6(gp4::Regs* r) {
+void __cdecl PitMarks_SetDefaultsForUnreadSegPtrs(gp4::Regs* r) {
     uint32_t eax = r->eax;
     uint32_t edx = r->edx;
     uint32_t flags = r->eflags;
@@ -70,4 +71,4 @@ void __cdecl FUN_00558cf6(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00558cf6, FUN_00558cf6, "regs(edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00558cf6, PitMarks_SetDefaultsForUnreadSegPtrs, "regs(edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

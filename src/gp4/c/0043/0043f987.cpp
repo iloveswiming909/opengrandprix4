@@ -12,12 +12,12 @@ static inline uint32_t addFigure(gp4::Regs& c, uint32_t record, uint32_t sum) {
 }
 
 // Walks the 0x160-byte segment records from 0x008943a0 up to the lap end [0x00866ecc], looking for
-// groups flagged in byte +0x73: bit 0x40 starts a group (DAT_00627b48), bit 1 closes the first run
-// (DAT_00627b50 records, DAT_00603ed0 / DAT_00627b5c = that record, DAT_00627b65 = 0xff when bit 2),
+// groups flagged in byte +0x73: bit 0x40 starts a group (g_dwRLCorner_TurnInSegPtr), bit 1 closes the first run
+// (g_nRLCorner_EntrySegs records, g_dwTrackSpeed_CornerApexSegPtr / g_dwRLCorner_Apex2SegPtr = that record, g_bRLCorner_SideNeg = 0xff when bit 2),
 // bit 4 opens an optional second run (up to the next bit 1, unless bit 8 skips its first record;
-// DAT_00627b58 records), and bit 0x80 closes the last run (DAT_00627b54 records, DAT_00627b4c,
-// DAT_00627b30 = the sum of the 0x0043fab0 figures of every record passed). With the total in
-// DAT_0062ac48 the group is handed to 0x0043f696 and the scan goes on from the same record.
+// g_nRLCorner_MidSegs records), and bit 0x80 closes the last run (g_nRLCorner_ExitSegs records, g_dwRLCorner_ExitSegPtr,
+// g_nRLCorner_TurnTotal = the sum of the 0x0043fab0 figures of every record passed). With the total in
+// g_nRacingLine_SectionLenSegs the group is handed to 0x0043f696 and the scan goes on from the same record.
 static void scanGroups(gp4::Regs& c) {
     uint32_t record = 0x008943a0u;
     for (;;) {
@@ -90,12 +90,14 @@ static void scanGroups(gp4::Regs& c) {
 
 // pushal/popal wrapper: every register survives. The scan only ends through a `cmp edi, [0x866ecc]`
 // with equal operands, so the flags are ZF and PF.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bRLCorner_SideNeg, g_dwRLCorner_Apex2SegPtr, g_dwRLCorner_ExitSegPtr, g_dwRLCorner_TurnInSegPtr, g_dwTrackSpeed_CornerApexSegPtr, g_nRLCorner_EntrySegs, g_nRLCorner_ExitSegs, g_nRLCorner_MidSegs, g_nRLCorner_TurnTotal, g_nRacingLine_SectionLenSegs.
 // FUNCTION: GP4 0x0043f987
-void __cdecl FUN_0043f987(gp4::Regs* r) {
+void __cdecl RLCorner_MeasureCornersAndFillPhase_Main(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
     scanGroups(c);
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0043f987, FUN_0043f987, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_0043f696+ring_0043faf5+groups_0043f987")
+GP4_IMPL(0x0043f987, RLCorner_MeasureCornersAndFillPhase_Main, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_0043f696+ring_0043faf5+groups_0043f987")

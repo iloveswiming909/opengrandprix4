@@ -21,16 +21,18 @@ static inline uint32_t mulShift(int32_t a, int32_t b, int n, uint32_t* high) {
     return (uint32_t)((uint64_t)product >> n);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dwSteerTM_TargetSegPtr, g_nSimTimeStep_fx16, g_nSteerTM_LaneMaxSpeed, g_nSteerTM_LaneStep, g_nSteerTM_SteerLanePos, g_nSteerTM_TargetFracQ14, g_nSteerTM_TargetLineLat, g_nSteerTM_WantedLanePos, g_nTrackSeg_InterpFractionQ14.
 // FUNCTION: GP4 0x00429431
-// pushal/popal wrapper for the car record in esi, working on the segment record DAT_00601b24 and the
-// fraction DAT_00601b20: DAT_00601b38 = 0x004035f7; unless bit 6 of byte +0x1ce is set,
-// DAT_00601b3c = 0x0040362e (or the average with 0x004035c3 when bit 5 is set, which also clears
+// pushal/popal wrapper for the car record in esi, working on the segment record g_dwSteerTM_TargetSegPtr and the
+// fraction g_nSteerTM_TargetFracQ14: g_nSteerTM_WantedLanePos = 0x004035f7; unless bit 6 of byte +0x1ce is set,
+// g_nSteerTM_SteerLanePos = 0x0040362e (or the average with 0x004035c3 when bit 5 is set, which also clears
 // word +0x296 and bit 5), then word +0x296 accumulates a 0x004293e4-scaled step clamped to
-// +-DAT_00601af8 and DAT_00601afc = |word * DAT_00603854 >> 16| bounds the difference used as ecx.
-// Then byte +0x1cf = mode (0x00403a1e), dword +0x290 = 0x00403ab9 of 0x00403938(DAT_00601b28) with
-// DAT_00601b34 = DAT_00601b20 meanwhile, bit 7 of +0x1ce = side (edx == -1), bits 6/5 cleared.
+// +-g_nSteerTM_LaneMaxSpeed and g_nSteerTM_LaneStep = |word * g_nSimTimeStep_fx16 >> 16| bounds the difference used as ecx.
+// Then byte +0x1cf = mode (0x00403a1e), dword +0x290 = 0x00403ab9 of 0x00403938(g_nSteerTM_TargetLineLat) with
+// g_nTrackSeg_InterpFractionQ14 = g_nSteerTM_TargetFracQ14 meanwhile, bit 7 of +0x1ce = side (edx == -1), bits 6/5 cleared.
 // Registers are restored; the flags are those of the final `and byte [esi+0x1ce], 0xdf`.
-void __cdecl FUN_00429431(gp4::Regs* r) {
+void __cdecl SteerTM_MoveSteerLaneTowardWanted_ESI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs s = *r;
@@ -142,4 +144,4 @@ void __cdecl FUN_00429431(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00429431, FUN_00429431, "regs(esi:ptr[0x2a0]:layout=car_004035c3+car_00431ffb+car_004035f7+car_0040362e) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+seg_00429431")
+GP4_IMPL(0x00429431, SteerTM_MoveSteerLaneTowardWanted_ESI, "regs(esi:ptr[0x2a0]:layout=car_004035c3+car_00431ffb+car_004035f7+car_0040362e) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+seg_00429431")

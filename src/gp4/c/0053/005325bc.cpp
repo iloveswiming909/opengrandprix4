@@ -14,7 +14,7 @@
 // flags are those of the `add eax, 0x532650`; the other registers and flags thread through the
 // callees.
 // FUNCTION: GP4 0x005325bc
-void __cdecl FUN_005325bc(gp4::Regs* r) {
+void __cdecl Menu_Command25(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -88,4 +88,4 @@ void __cdecl FUN_005325bc(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x005325bc, FUN_005325bc, "regs(ebx:u32, ecx:u32, edx:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=text_005325bc+case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+save_0053ddbb; gfields={0x00a562e9:u8{=0}, 0x007ad8b4:u8{=0,1}, 0x00827f7a:u8{=0,1,0xff}, 0x007ad89e:u16{=0,1,2}, 0x0081e4f8:u8{=0,1,2,3,4}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x005325bc, Menu_Command25, "regs(ebx:u32, ecx:u32, edx:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=text_005325bc+case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+save_0053ddbb; gfields={0x00a562e9:u8{=0}, 0x007ad8b4:u8{=0,1}, 0x00827f7a:u8{=0,1,0xff}, 0x007ad89e:u16{=0,1,2}, 0x0081e4f8:u8{=0,1,2,3,4}}; emu=skip:win32 PeekMessageA")

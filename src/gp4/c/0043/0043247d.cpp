@@ -44,6 +44,7 @@ static inline uint32_t drawByte(const gp4::Regs* r, uint32_t eaxIn) {
     return c.eax;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043247d
 // Schedules the next time [esi+0xf0] = [0x0066d814] + ebp (ebp is the delay in ms):
 //   [0x007c2ea9] >= 0: 1000 for mode 0 with a non-negative byte +0x7c; otherwise 10000 when +0x8d bit 6
@@ -54,7 +55,7 @@ static inline uint32_t drawByte(const gp4::Regs* r, uint32_t eaxIn) {
 // The two player car pointers [0x0066d828] (when [0x007aafd4] is set) and [0x0066d820], or +0x8d bit 2
 // in the negative mode, force 86400000. eax is the last value computed, edx the first random byte
 // (negative mode); flags are those of the final add.
-void __cdecl FUN_0043247d(gp4::Regs* r) {
+void __cdecl PitStop_CalcStationaryTimeAndDeadline_ESI(gp4::Regs* r) {
     Unknown_0043247d_Esi* car = reinterpret_cast<Unknown_0043247d_Esi*>(static_cast<uintptr_t>(r->esi));
     uint32_t eax = r->eax;
     uint32_t edx = r->edx;
@@ -126,4 +127,4 @@ void __cdecl FUN_0043247d(gp4::Regs* r) {
     r->ebp = ebp;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(clock, ebp);
 }
-GP4_IMPL(0x0043247d, FUN_0043247d, "regs(esi:ptr[0x200]:bytes, eax:u32, edx:u32) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0043260e+state_004327cd+state_0066d8c0+state_00432372+temp_00602b50+state_0043247d+div_0043247d")
+GP4_IMPL(0x0043247d, PitStop_CalcStationaryTimeAndDeadline_ESI, "regs(esi:ptr[0x200]:bytes, eax:u32, edx:u32) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0043260e+state_004327cd+state_0066d8c0+state_00432372+temp_00602b50+state_0043247d+div_0043247d")

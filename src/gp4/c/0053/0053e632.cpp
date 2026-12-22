@@ -7,8 +7,9 @@
 // [0x0082fee3] and [0x0082feef]. Each id other than 0xf9 replaces the node's matching byte (+0x22, +0x23,
 // +0x24, +0x25) when that byte still holds the 0xf9 "none" marker. popal restores every register, then bit 1
 // of the head node's byte +0x11 is cleared (`and byte [esi + 0x11], 0xfd`), which also sets the flags.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053e632
-void __cdecl FUN_0053e632(gp4::Regs* r) {
+void __cdecl MenuNav_AutoLinkArrowKeyNeighbours_ESI(gp4::Regs* r) {
     gp4::Regs c = *r;
     gp4::call_regs(0x0053e939, c);
 
@@ -40,4 +41,4 @@ void __cdecl FUN_0053e632(gp4::Regs* r) {
     GP4_FIELD(uint8_t, r->esi, 0x11) = cleared;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(cleared));
 }
-GP4_IMPL(0x0053e632, FUN_0053e632, "regs(eax:u32, edx:u32, esi:ptr[0x28]:layout=lnode1_0053e612) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0053e632, MenuNav_AutoLinkArrowKeyNeighbours_ESI, "regs(eax:u32, edx:u32, esi:ptr[0x28]:layout=lnode1_0053e612) -> (cf, pf, af, zf, sf, of)")

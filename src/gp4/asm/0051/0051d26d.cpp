@@ -10,8 +10,9 @@
 // to [0x008904d0] and the mark is set unless [[0x00890498 + 8k]] is -1. Everything runs inside pushal/popal,
 // so only the flags survive: those of the renderer's last instruction, of `cmp edi, -1` when the cell is
 // -1, otherwise of `cmp byte [0x007ad869], 0`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051d26d
-void __cdecl FUN_0051d26d(gp4::Regs* r) {
+void __cdecl HudSprite_DrawFrameAtSlot_Dup(gp4::Regs* r) {
     const uint32_t element = r->ebx;
     const uint32_t frame = r->eax;
     const uint32_t record = GP4_ARRAY(uint32_t, 0x00890a74)[r->ebp] + 0x008904d4u + (r->edx << 4);
@@ -49,4 +50,4 @@ void __cdecl FUN_0051d26d(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0051d26d, FUN_0051d26d, "regs(eax:u32[0..15], ebx:u32[0..40], edx:u32[0..4], ebp:u32[0..34]) -> (cf, pf, af, zf, sf, of); globals=layout=gfx_0051d1df")
+GP4_IMPL(0x0051d26d, HudSprite_DrawFrameAtSlot_Dup, "regs(eax:u32[0..15], ebx:u32[0..40], edx:u32[0..4], ebp:u32[0..34]) -> (cf, pf, af, zf, sf, of); globals=layout=gfx_0051d1df")

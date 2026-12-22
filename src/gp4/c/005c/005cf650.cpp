@@ -19,7 +19,7 @@ struct Unknown_005cf650 {
 // Finds the node whose id equals `id` in the list at +8 (cursor kept at +0xc); if found sets its +8 to
 // `color`, +0x54 to `value` and unpacks the colour via 0x005cf020 (whose registers the callers read).
 // FUNCTION: GP4 0x005cf650
-void __cdecl FUN_005cf650(gp4::Regs* r, int32_t id, int32_t /*unused*/, int32_t color, int32_t value) {
+void __cdecl MenuStyle_SetColorById(gp4::Regs* r, int32_t id, int32_t /*unused*/, int32_t color, int32_t value) {
     Unknown_005cf650* self = (Unknown_005cf650*)r->ecx;
     self->Cursor0c = self->List08;
     if (self->Cursor0c != nullptr) {
@@ -36,4 +36,4 @@ void __cdecl FUN_005cf650(gp4::Regs* r, int32_t id, int32_t /*unused*/, int32_t 
         gp4::call_regs_stdcall(0x005cf020, *r, args);
     }
 }
-GP4_IMPL(0x005cf650, FUN_005cf650, "regs(ecx:ptr[0x40]:{8:nptr[0x60]:{0:u32{=1,2}, 0x50:nptr[0x60]:{0:u32{=1,2}, 0x50:nptr[0x60]:{0:u32{=1,2}, 0x50:u32{=0}}}}}, edx:u32, arg0:i32{=1,2,3}, arg1:i32, arg2:i32, arg3:i32) -> (eax, ecx, edx); pop=16")
+GP4_IMPL(0x005cf650, MenuStyle_SetColorById, "regs(ecx:ptr[0x40]:{8:nptr[0x60]:{0:u32{=1,2}, 0x50:nptr[0x60]:{0:u32{=1,2}, 0x50:nptr[0x60]:{0:u32{=1,2}, 0x50:u32{=0}}}}}, edx:u32, arg0:i32{=1,2,3}, arg1:i32, arg2:i32, arg3:i32) -> (eax, ecx, edx); pop=16")

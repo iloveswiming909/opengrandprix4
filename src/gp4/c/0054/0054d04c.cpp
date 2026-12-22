@@ -8,8 +8,9 @@
 // register; the flags are those of the final `or ecx, ecx` of the second loop (ecx = 0), i.e. a
 // logic result of zero (ZF = PF = 1). The `cmp ecx, 0 ; jae` clamp after `8 - count` can never
 // fire, so a count above 8 would run the pad loop 2^32 - (count - 8) times.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054d04c
-void __cdecl FUN_0054d04c(gp4::Regs* r) {
+void __cdecl Text_SetPrinterNamePtrs_Id0xBC8(gp4::Regs* r) {
     const uint32_t count = GP4_GLOBAL(uint32_t, 0x0083157c);
     uint32_t slot = 0x00835846u + (0xbc8u << 2);
     uint32_t stream = 0x00831584u;
@@ -38,4 +39,4 @@ void __cdecl FUN_0054d04c(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(0u));
 }
-GP4_IMPL(0x0054d04c, FUN_0054d04c, "regs() -> (cf, pf, af, zf, sf, of); gfields={0x0083157c:u32[0..8], 0x00831584*512/1:u8{=0,0,0x14,0x20,0x41,0xff}}")
+GP4_IMPL(0x0054d04c, Text_SetPrinterNamePtrs_Id0xBC8, "regs() -> (cf, pf, af, zf, sf, of); gfields={0x0083157c:u32[0..8], 0x00831584*512/1:u8{=0,0,0x14,0x20,0x41,0xff}}")

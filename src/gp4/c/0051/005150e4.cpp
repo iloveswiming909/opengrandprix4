@@ -14,8 +14,9 @@ static __declspec(noinline) void CallOrderSearch(gp4::Regs& c) {
 // search 0x516d07 result plus one in ax (the upper half of eax is kept). [0x88fe14] is stored 0 and
 // then 0xffffffff, bit 1 of the record byte +0x88 is cleared and [0x954169] is set to 0xff. eax is
 // the stored value; the flags are those of the byte `and`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005150e4
-void __cdecl FUN_005150e4(gp4::Regs* r) {
+void __cdecl LcdElem06_Position_ESI(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x0088fd94) = 0;
     GP4_GLOBAL(uint8_t, 0x0088fd95) = 0;
     GP4_GLOBAL(uint8_t, 0x0088fd96) = 0;
@@ -41,4 +42,4 @@ void __cdecl FUN_005150e4(gp4::Regs* r) {
     r->eax = value;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(updated));
 }
-GP4_IMPL(0x005150e4, FUN_005150e4, "regs(eax:u32, esi:ptr[0x420]:u8{1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,0x41,0x96,0xc5,0x7f}) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=order_00675958")
+GP4_IMPL(0x005150e4, LcdElem06_Position_ESI, "regs(eax:u32, esi:ptr[0x420]:u8{1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,0x41,0x96,0xc5,0x7f}) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=order_00675958")

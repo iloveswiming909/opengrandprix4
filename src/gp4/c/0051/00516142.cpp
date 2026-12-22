@@ -9,8 +9,9 @@
 // the team's word (every 4 bytes from 0x7c2acc) is 0x335 into [0xa69888]. Every register is
 // restored; the flags are those of the last compare of the team word (against 0x335, or against
 // 0x334 when it differs).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00516142
-void __cdecl FUN_00516142(gp4::Regs* r) {
+void __cdecl HudBridge_GetDriverNamesTeamTyreByCarIdx(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.eax = GP4_GLOBAL(uint32_t, 0x00a69878);
     gp4::call_regs(0x0040838c, c);
@@ -43,4 +44,4 @@ void __cdecl FUN_00516142(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00516142, FUN_00516142, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carbg_0066fef0+carno_0066ff6c+idx_005162fd")
+GP4_IMPL(0x00516142, HudBridge_GetDriverNamesTeamTyreByCarIdx, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carbg_0066fef0+carno_0066ff6c+idx_005162fd")

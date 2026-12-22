@@ -1,6 +1,6 @@
 #include <gp4/gp4.h>
 
-#define DAT_00a512b4 GP4_GLOBAL(uint8_t*, 0x00a512b4)
+#define g_pTrackModel GP4_GLOBAL(uint8_t*, 0x00a512b4)
 
 #pragma pack(push, 1)
 struct Table_00494e60 { uint8_t Unknown00[0x18]; char* Text18; };
@@ -27,10 +27,11 @@ static const char* RowDigits(const Owner_00494e60* owner, const uint32_t* index)
 }
 
 // Three-way compare (-1, 0, 1) of the numbers embedded in the text rows of two entries of the table at
-// DAT_00a512b4 (+0x1b4, 0x34 bytes per entry), each parsed from its first digit.
+// g_pTrackModel (+0x1b4, 0x34 bytes per entry), each parsed from its first digit.
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_pTrackModel.
 // FUNCTION: GP4 0x00494e60
 int __cdecl FUN_00494e60(const uint32_t* a, const uint32_t* b) {
-    const Owner_00494e60* owner = reinterpret_cast<const Owner_00494e60*>(DAT_00a512b4);
+    const Owner_00494e60* owner = reinterpret_cast<const Owner_00494e60*>(g_pTrackModel);
     const char* pa = RowDigits(owner, a);
     const char* pb = RowDigits(owner, b);
     uint32_t va = gp4::cdecl_<0x005dc0b2, uint32_t>(pa);

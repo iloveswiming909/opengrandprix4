@@ -28,13 +28,15 @@ static inline uint32_t negFlags(uint32_t value) {
         | (value != 0u ? 1u : 0u);
 }
 
-// Takes the integers DAT_00623eb8/ebc/ec0 into DAT_00622be8/bec/bf0, runs the body block at
+// Takes the integers g_nCarBody_Spin_X/ebc/ec0 into g_nRotMatD_IntVecLocal_X/bec/bf0, runs the body block at
 // 0x00622cf8 through 0x00402290 (integers -> doubles at +0xb8..), 0x00401f02 (rotation into
-// +0xa0..) and 0x004022b5 (rounds +0xa0.. back to the integers DAT_00622bdc/be0/be4), stores
+// +0xa0..) and 0x004022b5 (rounds +0xa0.. back to the integers g_nRotMatD_IntVecOuter_X/be0/be4), stores
 // those three into the record at esi+0x154/0x158/0x15c and the negated middle one into esi+0xac
-// and DAT_0063803c. Leaves edx = 0x00622cf8, eax = -(esi+0x158) and the flags of that neg.
+// and g_nCarBody_NegSpinY. Leaves edx = 0x00622cf8, eax = -(esi+0x158) and the flags of that neg.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nCarBody_NegSpinY, g_nCarBody_Spin_X, g_nRotMatD_IntVecLocal_X, g_nRotMatD_IntVecOuter_X.
 // FUNCTION: GP4 0x0041d539
-void __cdecl FUN_0041d539(gp4::Regs* r) {
+void __cdecl CarPhys_SpinGroundToWorld_ESI(gp4::Regs* r) {
     Unknown_0041d539_Record* record =
         reinterpret_cast<Unknown_0041d539_Record*>(static_cast<uintptr_t>(r->esi));
 
@@ -59,4 +61,4 @@ void __cdecl FUN_0041d539(gp4::Regs* r) {
     r->eax = negated;
     r->eflags = (r->eflags & ~0x8d5u) | negFlags(middle);
 }
-GP4_IMPL(0x0041d539, FUN_0041d539, "regs(esi:ptr[0x168]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0041d539, CarPhys_SpinGroundToWorld_ESI, "regs(esi:ptr[0x168]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

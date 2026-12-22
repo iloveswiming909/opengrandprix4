@@ -54,6 +54,7 @@ static inline uint32_t mulQ14(int32_t a, int32_t b) {
     return static_cast<uint32_t>(static_cast<uint64_t>(product) >> 14);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00428bea
 // Unless byte +0x161 has bit 7 or bit 3, or the due time +0x17c is set and not yet reached by the
 // counter 0x66d814, draws a random byte (0x00401462) into the signed word +0x248 =
@@ -64,7 +65,7 @@ static inline uint32_t mulQ14(int32_t a, int32_t b) {
 // (bit 1 of +0x163 set) or, in the normal case, 0x603cc0 times the Q14 factor
 // clamp(((edi+0x10 & 0x7f) + 1) * 128 * [0x622374] >> 14, [0x622378], 0x4000) stored at 0x62237c.
 // eax, edx (high product dword) and ebp change; the flags are those of the final add.
-void __cdecl FUN_00428bea(gp4::Regs* r) {
+void __cdecl AI_UpdateLaneWanderTarget10A_ESI_EDI(gp4::Regs* r) {
     Unknown_00428bea_Car* car = reinterpret_cast<Unknown_00428bea_Car*>(static_cast<uintptr_t>(r->esi));
     const Unknown_00428bea_Other* other =
         reinterpret_cast<const Unknown_00428bea_Other*>(static_cast<uintptr_t>(r->edi));
@@ -148,4 +149,4 @@ void __cdecl FUN_00428bea(gp4::Regs* r) {
     r->ebp = ebp;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(0u - low, 0x4000u);
 }
-GP4_IMPL(0x00428bea, FUN_00428bea, "regs(esi:ptr[0x29d]:layout=car_00428bea, edi:rec[0x8943a0,0x160,0..25]) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); cases=400; globals=layout=rng_0066d8c0+state_0043c4d9+gain_00428bea+seg_00428bea")
+GP4_IMPL(0x00428bea, AI_UpdateLaneWanderTarget10A_ESI_EDI, "regs(esi:ptr[0x29d]:layout=car_00428bea, edi:rec[0x8943a0,0x160,0..25]) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); cases=400; globals=layout=rng_0066d8c0+state_0043c4d9+gain_00428bea+seg_00428bea")

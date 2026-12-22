@@ -5,8 +5,9 @@
 // flag 0x40 at +0x7b and 0x004081e6 reports CF set, 0x0052224b runs; otherwise the
 // two flag bytes are cleared. 0x004415dd runs when 0x0052224b raised the byte 0x008914e4.
 // esi (the player record) and the scratch registers flow through to the caller.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00522387
-void __cdecl FUN_00522387(gp4::Regs* r) {
+void __cdecl PitLcd_UpdatePerFrame_PlayerCar(gp4::Regs* r) {
     gp4::Regs c = *r;
     GP4_GLOBAL(uint8_t, 0x007a90fc) = 0;
     GP4_GLOBAL(uint8_t, 0x008914e4) = 0;
@@ -38,4 +39,4 @@ void __cdecl FUN_00522387(gp4::Regs* r) {
     r->edx = c.edx;
     r->esi = c.esi;
 }
-GP4_IMPL(0x00522387, FUN_00522387, "regs() -> (ecx, edx, esi); globals=fuzz:i32+layout=clock_0066d814+carbg_0066fef0+state_004059ef+car_0052197e+links_00521d6f; gfields={0x0066d820:nptr[0x267]:{0x6f:u8{=0,1,0x10,0x11}, 0x7b:u8{=0x40,0x41,0x7f,0xc0,0}, 0x7c:u8{=1,2,0x30,0x16}, 0xe4:u8{=3,3,3,0}, 0x25f:u8{=0,0,8}}, 0x007c2ea9:u8{=0,1,0x80,0xff}, 0x00852d99:u8{=0,0,1}, 0x0066d8e6:u8{=0,1}, 0x0066d8e4:u8{=0,1,0xff}, 0x0066d8e0:u32[0..5], 0x00893cf8:u8{=0,0xff}}")
+GP4_IMPL(0x00522387, PitLcd_UpdatePerFrame_PlayerCar, "regs() -> (ecx, edx, esi); globals=fuzz:i32+layout=clock_0066d814+carbg_0066fef0+state_004059ef+car_0052197e+links_00521d6f; gfields={0x0066d820:nptr[0x267]:{0x6f:u8{=0,1,0x10,0x11}, 0x7b:u8{=0x40,0x41,0x7f,0xc0,0}, 0x7c:u8{=1,2,0x30,0x16}, 0xe4:u8{=3,3,3,0}, 0x25f:u8{=0,0,8}}, 0x007c2ea9:u8{=0,1,0x80,0xff}, 0x00852d99:u8{=0,0,1}, 0x0066d8e6:u8{=0,1}, 0x0066d8e4:u8{=0,1,0xff}, 0x0066d8e0:u32[0..5], 0x00893cf8:u8{=0,0xff}}")

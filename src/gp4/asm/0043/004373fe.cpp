@@ -22,6 +22,7 @@ static inline void clearOutputs(uint8_t* body) {
     GP4_FIELD(uint8_t, body, 0x1c4) = 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004373fe
 // pushal / popal wrapper for two car bodies (esi, ebx). When neither has a bit of 0x14280 in dword
 // +0x40 and 0x00437298 accepts both (carry clear for esi and, swapped, for ebx), it computes the
@@ -29,7 +30,7 @@ static inline void clearOutputs(uint8_t* body) {
 // [0x629e28], [0x629e50]) and of ebx from 0x629e34 (scales swapped) with 0x004372ca. Otherwise it
 // zeroes dword +0x1a8 and byte +0x1c4 of both. All registers are preserved; the flags are those of the
 // last flag-writing instruction (the last test, the last 0x00437298 or 0x004372ca call).
-void __cdecl FUN_004373fe(gp4::Regs* r) {
+void __cdecl CarColl_SetWheelKicksBothCars_ESI_EBX(gp4::Regs* r) {
     uint8_t* first = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* second = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
     uint32_t flags;
@@ -94,4 +95,4 @@ void __cdecl FUN_004373fe(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (lanesB.eflags & 0x8d5u);
 }
-GP4_IMPL(0x004373fe, FUN_004373fe, "regs(esi:ptr[0x310]:bytes, ebx:ptr[0x310]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004373fe, CarColl_SetWheelKicksBothCars_ESI_EBX, "regs(esi:ptr[0x310]:bytes, ebx:ptr[0x310]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

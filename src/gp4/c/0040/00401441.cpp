@@ -8,10 +8,11 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (low & 1u) == 0u ? 0x4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00401441
 // Draws two bytes from the 0x00401462 generator and returns ((first << 8) | second) >> 2.
 // edx is saved/restored around the pair; the flags are those of the final `shr eax, 2`.
-void __cdecl FUN_00401441(gp4::Regs* r) {
+void __cdecl Rand_Next14Bit_RetEAX_Unused(gp4::Regs* r) {
     gp4::Regs call = *r;
 
     gp4::call_regs(0x00401462, call);
@@ -30,4 +31,4 @@ void __cdecl FUN_00401441(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00401441, FUN_00401441, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0")
+GP4_IMPL(0x00401441, Rand_Next14Bit_RetEAX_Unused, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0")

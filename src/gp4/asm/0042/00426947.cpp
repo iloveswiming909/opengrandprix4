@@ -30,6 +30,7 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
         | ((~(left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00426947
 // eax = a 0..0x4000 style ratio of (eax - dword 0x6247b4) against thresholds taken from the speed
 // tables 0x639654 (positive side), 0x63acd4 / 0x63a194 (negative side). The table index is
@@ -37,7 +38,7 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
 // threshold is table * word +0xd6 >> 6 (the positive side then times the signed word +0xf6 >> 14).
 // ebp, ecx and edi are saved; edx is left as the high half of the last imul or the idiv remainder;
 // the flags are those of the last compare / add / neg.
-void __cdecl FUN_00426947(gp4::Regs* r) {
+void __cdecl Car_CalcThrottleBrakeCmd(gp4::Regs* r) {
     uint8_t* body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     uint32_t index = GP4_FIELD(uint32_t, body, 0x98);
@@ -127,4 +128,4 @@ void __cdecl FUN_00426947(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00426947, FUN_00426947, "regs(eax:i32[-20000..20000], esi:ptr[0x100]:layout=rec_00426947) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_00426947+frac_00624790")
+GP4_IMPL(0x00426947, Car_CalcThrottleBrakeCmd, "regs(eax:i32[-20000..20000], esi:ptr[0x100]:layout=rec_00426947) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_00426947+frac_00624790")

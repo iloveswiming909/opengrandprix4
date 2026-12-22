@@ -1,5 +1,6 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040c2c0
 // pushal ... popal: when the track is not being warmed up ([0x0062ac99] != 0xff) and the surface
 // target level [0x00622584], clamped to 0..11, differs from the current one [0x00622588], stores it
@@ -9,7 +10,7 @@
 // up to 0x40 rounds of 0x40bd5f over both rings (+ 0x40c0ae) until the high nibble of the byte
 // [0x00622529] equals the target. popal restores every register; every exit leaves the flags of an
 // equal compare / "or ecx, ecx" with ecx == 0, i.e. ZF = PF = 1 and the rest clear.
-void __cdecl FUN_0040c2c0(gp4::Regs* r) {
+void __cdecl TrackWet_ApplyForcedWetLevel_Debug(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -69,4 +70,4 @@ void __cdecl FUN_0040c2c0(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0040c2c0, FUN_0040c2c0, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0+map_0040c43b+ring_0040c0ae+state_0040bec7+state_0040bd5f+state_0040bce6")
+GP4_IMPL(0x0040c2c0, TrackWet_ApplyForcedWetLevel_Debug, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0+map_0040c43b+ring_0040c0ae+state_0040bec7+state_0040bd5f+state_0040bce6")

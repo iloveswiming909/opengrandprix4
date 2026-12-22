@@ -33,10 +33,10 @@ static void SkipLineBreaks(Parser_0045a580* self) {
 
 // Reads a keyword token with the tokenizer 0x0045a330, skipping line breaks before and after it.
 // FUNCTION: GP4 0x0045a580
-int __fastcall FUN_0045a580(Parser_0045a580* self, void* /*edx*/) {
+int __fastcall TextParser_ReadKeyword(Parser_0045a580* self, void* /*edx*/) {
     SkipLineBreaks(self);
     int tok = gp4::thiscall_<0x0045a330, int>(self);
     SkipLineBreaks(self);
     return tok;
 }
-GP4_IMPL(0x0045a580, FUN_0045a580, "thiscall(ptr[0x20]:{8:ptr[0x40]:{0:u32{=0xffffffff,0,1,5,59}, 4:u32{=0x0a0d0a41,0x0d0a0a0a,0x41410a0d}, 8:u32{=0x0a0a0a0a}}, 0x10:u8{=0,1}, 0x11:u8{=0,1}}) -> i32")
+GP4_IMPL(0x0045a580, TextParser_ReadKeyword, "thiscall(ptr[0x20]:{8:ptr[0x40]:{0:u32{=0xffffffff,0,1,5,59}, 4:u32{=0x0a0d0a41,0x0d0a0a0a,0x41410a0d}, 8:u32{=0x0a0a0a0a}}, 0x10:u8{=0,1}, 0x11:u8{=0,1}}) -> i32")

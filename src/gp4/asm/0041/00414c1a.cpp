@@ -31,6 +31,7 @@ static inline int32_t tableWord(uint32_t angle16) {
     return GP4_ARRAY(int16_t, 0x007c5c5c)[offset >> 1];
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00414c1a
 // pushal/popal wrapper: every register is restored, only the flags (those of the last
 // "add [esi+4], eax") and two dwords of the record escape. With
@@ -39,7 +40,7 @@ static inline int32_t tableWord(uint32_t angle16) {
 // [esi] += cosTable(0x4000 - angle) * scale >> 14 and [esi+4] += sinTable(angle) * scale >> 14.
 // The selector is the sword [esi+0x90], or +1 / -1 (sign of the byte [0x868582]) when
 // edi >= [0x891500].
-void __cdecl FUN_00414c1a(gp4::Regs* r) {
+void __cdecl CarRecovery_CraneMoveCarAcrossFence_ESI_EDI(gp4::Regs* r) {
     const uint32_t edi = r->edi;
     uint8_t* const rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* const other = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(edi));
@@ -77,4 +78,4 @@ void __cdecl FUN_00414c1a(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(oldY, deltaY);
 }
-GP4_IMPL(0x00414c1a, FUN_00414c1a, "regs(edi:ptr[0x136]:bytes, esi:ptr[0x98]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00414c1a, CarRecovery_CraneMoveCarAcrossFence_ESI_EDI, "regs(edi:ptr[0x136]:bytes, esi:ptr[0x98]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

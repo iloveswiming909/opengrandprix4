@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004247fa
-void __cdecl FUN_004247fa(gp4::Regs* r) {
+void __cdecl PhysBody_FindFreeLoosePartSlot_CF(gp4::Regs* r) {
     const uint8_t* table = GP4_ARRAY(uint8_t, 0x0063bcfc);
     // scan entries 0x16..0x3f for the first zero byte
     uint32_t index = 0x16u;
@@ -14,4 +15,4 @@ void __cdecl FUN_004247fa(gp4::Regs* r) {
     const uint32_t flags = (index == 0x40u) ? 0x45u : 0x44u;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004247fa, FUN_004247fa, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=layout=bytes_0063bcfc")
+GP4_IMPL(0x004247fa, PhysBody_FindFreeLoosePartSlot_CF, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=layout=bytes_0063bcfc")

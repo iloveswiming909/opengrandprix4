@@ -5,8 +5,9 @@
 // 0xd -> 2, anything else -> 3 (sibling of 0x5287af for the neighbouring type codes). al ends as the
 // type byte and bl as the mode; the flags are those of the last `cmp al, k` executed (k = 7, 0xa or
 // 0xd).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005287d3
-void __cdecl FUN_005287d3(gp4::Regs* r) {
+void __cdecl CarSetupStart_SetTypeFromUserItemNo_ESI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t type = GP4_FIELD(uint8_t, record, 0x0c);
     uint32_t mode;
@@ -26,4 +27,4 @@ void __cdecl FUN_005287d3(gp4::Regs* r) {
     r->ebx = (r->ebx & 0xffffff00u) | mode;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x005287d3, FUN_005287d3, "regs(eax:u32, ebx:u32, esi:ptr[0x40]:u8{=7,0x0a,0x0d,0,6,0x80}) -> (eax, ebx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x005287d3, CarSetupStart_SetTypeFromUserItemNo_ESI, "regs(eax:u32, ebx:u32, esi:ptr[0x40]:u8{=7,0x0a,0x0d,0,6,0x80}) -> (eax, ebx, cf, pf, af, zf, sf, of)")

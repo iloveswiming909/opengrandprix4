@@ -14,8 +14,9 @@
 //    The column then advances (wrapping to 0 at 0x5a).
 // Registers and flags are those the original leaves (the software path ends with ecx = 0, dl = dh = 0, esi / edi past
 // the glyph and the cell, ebp = the row; the flags are those of the final `cmp al, 0x5a`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051d329
-void __cdecl FUN_0051d329(gp4::Regs* r) {
+void __cdecl HudText_DrawChar_AL(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -119,4 +120,4 @@ void __cdecl FUN_0051d329(gp4::Regs* r) {
     c.eax = (c.eax & ~0xffu) | wrapped;
     *r = c;
 }
-GP4_IMPL(0x0051d329, FUN_0051d329, "regs(eax:u32{0x1f,0x7f,0x20,0x41,0x7e,0x30,0x39,0xff,0}, ebx:u32, ecx:u32, edx:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=readout_00515187+glyph_0051d329")
+GP4_IMPL(0x0051d329, HudText_DrawChar_AL, "regs(eax:u32{0x1f,0x7f,0x20,0x41,0x7e,0x30,0x39,0xff,0}, ebx:u32, ecx:u32, edx:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=readout_00515187+glyph_0051d329")

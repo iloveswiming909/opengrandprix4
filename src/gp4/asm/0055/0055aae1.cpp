@@ -5,8 +5,9 @@
 // word at +0x1e becomes bx + 0x3ff0, and bits 0xc0 of the byte at +0x48 and 0x80 of the byte at +0x34 are set.
 // eax ends as the new word (upper half cleared by `movzx`), edx keeps its upper half and holds the high word of
 // the 16-bit `mul dx` in dx, edi is the record address; the flags are those of the last `or byte [edi+0x34], 0x80`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055aae1
-void __cdecl FUN_0055aae1(gp4::Regs* r) {
+void __cdecl PitBox_MarkBoxSegObject_EBX(gp4::Regs* r) {
     const uint32_t bx = r->ebx & 0xffffu;
     const uint32_t product = bx * 0x420u;
     const uint32_t offset = ((product & 0xffffu) + 0x160u) & 0xffffu;
@@ -23,4 +24,4 @@ void __cdecl FUN_0055aae1(gp4::Regs* r) {
     r->edi = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(record));
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(last));
 }
-GP4_IMPL(0x0055aae1, FUN_0055aae1, "regs(ebx:u32[0..0x80], edx:u32) -> (eax, edx, edi, cf, pf, af, zf, sf, of); globals=layout=state_0040cb38")
+GP4_IMPL(0x0055aae1, PitBox_MarkBoxSegObject_EBX, "regs(ebx:u32[0..0x80], edx:u32) -> (eax, edx, edi, cf, pf, af, zf, sf, of); globals=layout=state_0040cb38")

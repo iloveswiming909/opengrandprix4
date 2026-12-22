@@ -5,6 +5,7 @@ struct Unknown_00472d90 { uint8_t Unknown00[0x47c]; uint8_t Value047c; uint8_t U
 #pragma pack(pop)
 
 // Stores the byte argument at +0x47c of the object.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00472d90
-void __fastcall FUN_00472d90(Unknown_00472d90* self, void* /*edx*/, uint8_t value) { self->Value047c = value; }
-GP4_IMPL(0x00472d90, FUN_00472d90, "thiscall(ptr[0x4a0]:bytes, i32) -> void")
+void __fastcall CGP4Font_SetCentered(Unknown_00472d90* self, void* /*edx*/, uint8_t value) { self->Value047c = value; }
+GP4_IMPL(0x00472d90, CGP4Font_SetCentered, "thiscall(ptr[0x4a0]:bytes, i32) -> void")

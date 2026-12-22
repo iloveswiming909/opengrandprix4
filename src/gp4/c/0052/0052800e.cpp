@@ -7,8 +7,9 @@
 // nonzero it becomes edx and esi, ebx/eax are reloaded from the parked globals, ebp/ecx from old esi +8/+0xc and
 // the empty routine 0x00531b3b runs. popal restores every general register, so only the flags of the last
 // flag writer on the path taken (cmp byte, cmp edx, the closer, `or eax,eax`) survive.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052800e
-void __cdecl FUN_0052800e(gp4::Regs* r) {
+void __cdecl BmpBank_DrawBitmapEDX_AtEBX_EAX_NeverOpen(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -42,4 +43,4 @@ void __cdecl FUN_0052800e(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0052800e, FUN_0052800e, "regs(eax:u32, ebx:u32, edx:u32[0..1000], esi:ptr[0x10]:bytes, edi:ptr[8]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_005388ed+cells_00527eae+slot8_005388ba")
+GP4_IMPL(0x0052800e, BmpBank_DrawBitmapEDX_AtEBX_EAX_NeverOpen, "regs(eax:u32, ebx:u32, edx:u32[0..1000], esi:ptr[0x10]:bytes, edi:ptr[8]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_005388ed+cells_00527eae+slot8_005388ba")

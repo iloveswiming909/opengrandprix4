@@ -6,8 +6,9 @@
 // w2 = (w2 << 8) | w1 >> 8) and the new byte b is the low byte of (w1 >> 4) ^ (w2 >> 1). ax
 // receives that xor (the high half of eax, ebx and ecx are preserved); the flags are those of the
 // 16-bit xor.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054ff84
-void __cdecl FUN_0054ff84(gp4::Regs* r) {
+void __cdecl RainDrops_RandNextByte_AL(gp4::Regs* r) {
     const uint16_t w1 = GP4_GLOBAL(uint16_t, 0x0088f5e8);
     const uint16_t w2 = GP4_GLOBAL(uint16_t, 0x0088f5ea);
     const uint8_t b = GP4_GLOBAL(uint8_t, 0x0088f5e7);
@@ -20,4 +21,4 @@ void __cdecl FUN_0054ff84(gp4::Regs* r) {
     r->eax = (r->eax & 0xffff0000u) | mixed;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic16(mixed));
 }
-GP4_IMPL(0x0054ff84, FUN_0054ff84, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0054ff84, RainDrops_RandNextByte_AL, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

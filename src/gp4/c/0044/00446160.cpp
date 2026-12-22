@@ -4,7 +4,7 @@
 
 // Classifies a box (three floats) against the threshold DAT_005f0420 into an octant pair.
 // FUNCTION: GP4 0x00446160
-void __cdecl FUN_00446160(float* v, uint32_t* out) {
+void __cdecl Geom_ClassifyBoxOctant(float* v, uint32_t* out) {
     float z = v[2];
     float t = DAT_005f0420;
     if (!(t < v[0])) {
@@ -21,4 +21,4 @@ void __cdecl FUN_00446160(float* v, uint32_t* out) {
         }
     }
 }
-GP4_IMPL(0x00446160, FUN_00446160, "cdecl(ptr[16]:f32[-2..2], ptr[16]:bytes) -> void")
+GP4_IMPL(0x00446160, Geom_ClassifyBoxOctant, "cdecl(ptr[16]:f32[-2..2], ptr[16]:bytes) -> void")

@@ -15,7 +15,7 @@ static inline uint32_t subtractFlags32(uint32_t left, uint32_t right) {
         | ((((left ^ right) & (left ^ result)) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
-// FUN_00405e19 on the record at `record`: returns its CF (sign of the dot product) and leaves
+// TrackSeg_IsPointBeforeSegStartLine_ECX_EBX_CF on the record at `record`: returns its CF (sign of the dot product) and leaves
 // its flags in call.eflags.
 static inline bool probeRecord(gp4::Regs& call, uint32_t record) {
     call.edi = record;
@@ -27,8 +27,9 @@ static inline bool recordHasBit3(uint32_t record) {
     return (GP4_FIELD(uint8_t, reinterpret_cast<void*>(static_cast<uintptr_t>(record)), 0x92) & 8u) != 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00405da9
-void __cdecl FUN_00405da9(gp4::Regs* r) {
+void __cdecl TrackSeg_WalkToSegContainingPoint_MainRoute_EAX_EDX_RetEAX(gp4::Regs* r) {
     // push/pop of ebx, ecx, edx, ebp, esi and edi restore them; eax returns the record found and
     // the flags are those of the last flag writer on the path taken.
     gp4::Regs call = *r;
@@ -77,4 +78,4 @@ void __cdecl FUN_00405da9(gp4::Regs* r) {
     r->eax = record;
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d5u);
 }
-GP4_IMPL(0x00405da9, FUN_00405da9, "regs(eax:i32[-0x4000000..0x3fff7ff], edx:i32[-0x4000000..0x3fff7ff], edi:rec[0x8943a0,0x160,0..11]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=ring_00405a12")
+GP4_IMPL(0x00405da9, TrackSeg_WalkToSegContainingPoint_MainRoute_EAX_EDX_RetEAX, "regs(eax:i32[-0x4000000..0x3fff7ff], edx:i32[-0x4000000..0x3fff7ff], edi:rec[0x8943a0,0x160,0..11]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=ring_00405a12")

@@ -36,8 +36,9 @@ static inline uint32_t addFlags(uint32_t a, uint32_t b) {
            (((~(a ^ b) & (a ^ result)) >> 31) != 0u ? kOF : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004118dd
-void __cdecl FUN_004118dd(gp4::Regs* r) {
+void __cdecl Math_LerpIntPairTable_EAX_EDX_Unused(gp4::Regs* r) {
     const uint32_t input = r->eax;
     const int32_t* curve = reinterpret_cast<const int32_t*>(static_cast<uintptr_t>(r->edx));
     const int32_t last = curve[0];
@@ -83,4 +84,4 @@ void __cdecl FUN_004118dd(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~kArithFlags) | flags;
 }
-GP4_IMPL(0x004118dd, FUN_004118dd, "regs(eax:i32[-12000..12000], edx:ptr[0x4c]:layout=curve_004118dd) -> (eax, ebx, ebp, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x004118dd, Math_LerpIntPairTable_EAX_EDX_Unused, "regs(eax:i32[-12000..12000], edx:ptr[0x4c]:layout=curve_004118dd) -> (eax, ebx, ebp, cf, pf, af, zf, sf, of)")

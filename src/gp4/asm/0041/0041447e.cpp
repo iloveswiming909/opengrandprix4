@@ -4,12 +4,13 @@ static inline int32_t word(const uint8_t* base, uint32_t off) {
     return static_cast<int32_t>(*reinterpret_cast<const int16_t*>(base + off));
 }
 
-// Angle (FUN_00401315) from the offset between the 2D point at esi and a point taken from the record six
+// Angle (Math_Atan2_EAXx_EDXz_RetAX) from the offset between the 2D point at esi and a point taken from the record six
 // entries (0x840 bytes, wrapped at the lap/pit limits) after the record at edi. The point is built from the words at
 // +4/+8 (times 8) plus the words at +0xd6/+0xde or +0xd4/+0xdc, scaled by 256. ebx, edx and edi are preserved,
-// eax and the flags are those of FUN_00401315.
+// eax and the flags are those of Math_Atan2_EAXx_EDXz_RetAX.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041447e
-void __cdecl FUN_0041447e(gp4::Regs* r) {
+void __cdecl TrackSeg_CalcBearingToPointSixSegsAhead_ESI_EDI_RetAX(gp4::Regs* r) {
     const uint8_t* rec = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->edi));
     const uint8_t* origin = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
 
@@ -56,4 +57,4 @@ void __cdecl FUN_0041447e(gp4::Regs* r) {
     r->eax = c.eax;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x0041447e, FUN_0041447e, "regs(edi:rec[0x8943a0,0x160,0..29], esi:ptr[8]:i32[-0x1000000..0x1000000]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=ring_008943a0")
+GP4_IMPL(0x0041447e, TrackSeg_CalcBearingToPointSixSegsAhead_ESI_EDI_RetAX, "regs(edi:rec[0x8943a0,0x160,0..29], esi:ptr[8]:i32[-0x1000000..0x1000000]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=ring_008943a0")

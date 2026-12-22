@@ -9,14 +9,16 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dMath_Angle16ToRad, g_dMath_RadToAngle16, g_nCarGeo_SteerRefDist, g_nCarGeo_Wheelbase, g_nCarPhys_MaxSteerAngle, g_nFpu_ScratchInt, g_nSteer_LookAheadAngle, g_nSteer_LookAheadAngleScale, g_nSteer_LookAheadDist, g_wCarPhys_BodySlipAngle, g_wSteer_TargetBearing.
 // FUNCTION: GP4 0x00412eeb
-// angle = atan2(DAT_00601334 * sin(a1 * K), |DAT_00601354 * cos(a2 * K) + (DAT_00601acc << 7)|) * M
-// where a1 = (int16)(DAT_00601c60 + DAT_00639642) and a2 = (int16)DAT_00601c60, K = DAT_006f29cc,
-// M = DAT_006f29d4. The rounded angle is left in the scratch dword DAT_006f2bf4; its
-// magnitude is limited to DAT_006013ac and the signed result is scaled by DAT_00603504
-// (imul, shrd 14) into DAT_006034f0. eax is preserved; edx leaves holding the high half
+// angle = atan2(g_nCarGeo_Wheelbase * sin(a1 * K), |g_nCarGeo_SteerRefDist * cos(a2 * K) + (g_nSteer_LookAheadDist << 7)|) * M
+// where a1 = (int16)(g_wSteer_TargetBearing + g_wCarPhys_BodySlipAngle) and a2 = (int16)g_wSteer_TargetBearing, K = g_dMath_Angle16ToRad,
+// M = g_dMath_RadToAngle16. The rounded angle is left in the scratch dword g_nFpu_ScratchInt; its
+// magnitude is limited to g_nCarPhys_MaxSteerAngle and the signed result is scaled by g_nSteer_LookAheadAngleScale
+// (imul, shrd 14) into g_nSteer_LookAheadAngle. eax is preserved; edx leaves holding the high half
 // of the imul and the flags are those of the final shrd.
-void __cdecl FUN_00412eeb(gp4::Regs* r) {
+void __cdecl Steer_CalcPursuitAngleFromBearing(gp4::Regs* r) {
     using namespace gp4::x87;
 
     GP4_GLOBAL(int32_t, 0x006f2bf4) =
@@ -62,4 +64,4 @@ void __cdecl FUN_00412eeb(gp4::Regs* r) {
     r->edx = high;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00412eeb, FUN_00412eeb, "regs() -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00412eeb, Steer_CalcPursuitAngleFromBearing, "regs() -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -118,9 +118,10 @@ static uint32_t run(gp4::Regs* r) {
 // [0x62d274], 10000, 30000). Otherwise it clears +0x83 bit 2 and +0x231 bit 0 once the expiry has
 // passed. With +0xe5 bit 2 it does nothing; in modes with 0x7c2ea9 == 0x80 and 0x66d88c == 5 it
 // defers to 0x417df0. pushal/popal keep the registers; the flags are those of the last flag writer.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00417e2b
-void __cdecl FUN_00417e2b(gp4::Regs* r) {
+void __cdecl CarRules_UpdatePenaltyWarning_FullPhys_ESI(gp4::Regs* r) {
     const uint32_t flags = run(r);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00417e2b, FUN_00417e2b, "regs(esi:ptr[0x2ac]:layout=car_0041e500) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0041e500")
+GP4_IMPL(0x00417e2b, CarRules_UpdatePenaltyWarning_FullPhys_ESI, "regs(esi:ptr[0x2ac]:layout=car_0041e500) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0041e500")

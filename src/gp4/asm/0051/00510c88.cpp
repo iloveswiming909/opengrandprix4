@@ -5,8 +5,9 @@
 // the three words' top bits are packed 7:6:5 ( [w0>>9 : w1>>8(6 bits) : w2>>9(5 bits)] ), masked to 16 bits,
 // and the global at 0x006e2464 is placed in the upper half of eax. The final flag writer is "or eax,ebx"
 // (CF = OF = AF = 0, SZP of the result). ebx/ecx/edx are saved and restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00510c88
-void __cdecl FUN_00510c88(gp4::Regs* r) {
+void __cdecl Pal_EntryToRgb565_AL_RetEAX(gp4::Regs* r) {
     const uint32_t index = r->eax & 0xffu;
     const uint16_t* entry = (const uint16_t*)(uintptr_t)(0x007c4d5cu + index * 6u);
 
@@ -23,4 +24,4 @@ void __cdecl FUN_00510c88(gp4::Regs* r) {
     r->eax = result;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(result));
 }
-GP4_IMPL(0x00510c88, FUN_00510c88, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00510c88, Pal_EntryToRgb565_AL_RetEAX, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

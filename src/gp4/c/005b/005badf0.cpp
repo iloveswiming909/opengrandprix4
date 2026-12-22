@@ -13,15 +13,16 @@ struct List_005badf0 {
 };
 #pragma pack(pop)
 
-#define DAT_00b2ec24 GP4_GLOBAL(int32_t, 0x00b2ec24)
+#define g_nMenuGpm_FileVersion GP4_GLOBAL(int32_t, 0x00b2ec24)
 
 // Loads a node list from a stream (versions 0x404 and later): reads the node count into +4, then
 // for each node allocates 0x18 bytes, zero-initialises it (0x005bab70), loads it from the stream
 // (0x005bac50), pushes it on the front of the doubly linked list at +0 and files it in the slot table
 // at +8 under the index the node itself holds at +8.
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nMenuGpm_FileVersion.
 // FUNCTION: GP4 0x005badf0
-void __fastcall FUN_005badf0(List_005badf0* self, void* /*edx*/, int32_t handle) {
-    if (DAT_00b2ec24 < 0x404) {
+void __fastcall Menu_LoadNodeList(List_005badf0* self, void* /*edx*/, int32_t handle) {
+    if (g_nMenuGpm_FileVersion < 0x404) {
         return;
     }
     gp4::cdecl_<0x005c2890, uint32_t>(&self->Count04, 4, 1, handle);
@@ -43,4 +44,4 @@ void __fastcall FUN_005badf0(List_005badf0* self, void* /*edx*/, int32_t handle)
         self->Slots08[node->Index08] = node;
     }
 }
-GP4_IMPL(0x005badf0, FUN_005badf0, "thiscall(ptr[0x100]:{0:u32{=0}, 8*4/4:u32{=0}}, i32[0..7]) -> void; gfields={0x00b2ec24:i32{=0x403,0x404,0x500}, 0x00b47670*32/4:ptr[0x100]:i32{=0,1,2,3,0x5ea}, 0x00b476b0*32/4:i32{=4,5,8,16,40}, 0x00b476d0*32/4:i32{=0,1,2,3}, 0x00b4771b*8/1:u8{=0,0,1}}")
+GP4_IMPL(0x005badf0, Menu_LoadNodeList, "thiscall(ptr[0x100]:{0:u32{=0}, 8*4/4:u32{=0}}, i32[0..7]) -> void; gfields={0x00b2ec24:i32{=0x403,0x404,0x500}, 0x00b47670*32/4:ptr[0x100]:i32{=0,1,2,3,0x5ea}, 0x00b476b0*32/4:i32{=4,5,8,16,40}, 0x00b476d0*32/4:i32{=0,1,2,3}, 0x00b4771b*8/1:u8{=0,0,1}}")

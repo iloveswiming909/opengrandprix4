@@ -47,6 +47,7 @@ static inline bool rollBelowThreshold(gp4::Regs& s) {
     return static_cast<int32_t>(s.eax) < static_cast<int32_t>(threshold);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00438aac
 // pushal wrapper over a car record at esi. For each of the four wheels/axes k the dword
 // +0x2ec+4k is scaled by [0x62a7c0] (and first by [0x62a7c4] when bit 2 of +0xcc is set), both as
@@ -56,7 +57,7 @@ static inline bool rollBelowThreshold(gp4::Regs& s) {
 // 0x62a780 / 0x62a740 / 0x62a7a0 (stride 8) into ebp. A non-empty mask is expanded by 0x00438a80
 // and or-ed into dword +0x40 (when that is still zero, only if 0x004378fc leaves CF clear).
 // popal restores every register; the flags are those of the last flag writer.
-void __cdecl FUN_00438aac(gp4::Regs* r) {
+void __cdecl CarDamage_CheckWheelLoadsForPartLoss_ESI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     gp4::Regs s = *r;
     s.st_in = 0;
@@ -133,4 +134,4 @@ void __cdecl FUN_00438aac(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (s.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00438aac, FUN_00438aac, "regs(esi:ptr[0x420]:layout=car_00438aac+rec_004105c7) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0066d8c0+state_004105c7+state_00437888+gate_004378fc")
+GP4_IMPL(0x00438aac, CarDamage_CheckWheelLoadsForPartLoss_ESI, "regs(esi:ptr[0x420]:layout=car_00438aac+rec_004105c7) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0066d8c0+state_004105c7+state_00437888+gate_004378fc")

@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043a05a
-void __cdecl FUN_0043a05a(gp4::Regs* r) {
+void __cdecl PhysBodyContact_AllocSlot_RetEAX_CF(gp4::Regs* r) {
     uint8_t* table = GP4_ARRAY(uint8_t, 0x0063db7c);
 
     // Claim the first free slot (1..15): mark it 0xff and report it with CF set.
@@ -21,4 +22,4 @@ void __cdecl FUN_0043a05a(gp4::Regs* r) {
     r->eax = index;
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0043a05a, FUN_0043a05a, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=layout=slots_0043a05a")
+GP4_IMPL(0x0043a05a, PhysBodyContact_AllocSlot_RetEAX_CF, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=layout=slots_0043a05a")

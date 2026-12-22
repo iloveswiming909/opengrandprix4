@@ -48,8 +48,9 @@ static inline void Consider(Pick& pick, int32_t score, uint32_t kind, uint32_t w
 // outweighs the current kind [0x6f3abc], it is published (0x852d3c, 0x6f3ab8, 0x6f3abc),
 // 0x525dc2 is called and the due/hold/expiry times are rearmed from the clock 0x66d814.
 // popal restores every GPR; the flags are those of the last flag writer.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00525a8c
-void __cdecl FUN_00525a8c(gp4::Regs* r) {
+void __cdecl TvDirector_PickNextShot(gp4::Regs* r) {
     using namespace gp4::flags;
     uint32_t arith;
 
@@ -195,4 +196,4 @@ void __cdecl FUN_00525a8c(gp4::Regs* r) {
     }
     r->eflags = merge(r->eflags, arith);
 }
-GP4_IMPL(0x00525a8c, FUN_00525a8c, "regs(esi:rec[0x66fef0,0x41c,0..21]) -> (cf, pf, af, zf, sf, of); globals=layout=carbg_0066fef0+mode_00430c8e+cars_0066fef0+cars_004362a9+list_0066fe3c+cursor_006043fc+save_00510309+order_00418f8f+carno_0066ff6c+clock_0066d814+state_0062d1b4")
+GP4_IMPL(0x00525a8c, TvDirector_PickNextShot, "regs(esi:rec[0x66fef0,0x41c,0..21]) -> (cf, pf, af, zf, sf, of); globals=layout=carbg_0066fef0+mode_00430c8e+cars_0066fef0+cars_004362a9+list_0066fe3c+cursor_006043fc+save_00510309+order_00418f8f+carno_0066ff6c+clock_0066d814+state_0062d1b4")

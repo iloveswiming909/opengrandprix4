@@ -36,6 +36,7 @@ static inline uint32_t logicFlags8(uint32_t value) {
     return parityFlag(value) | (value == 0u ? 0x40u : 0u) | (value & 0x80u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004163a7
 // esi = record with a small state machine: state = sbyte [esi+0x237], deadline = dword [esi+0x1e8],
 // clock = dword [0x66d814]. state < 2: deadline = clock + [0x62693c], state = 2 (eax = [0x62693c]).
@@ -44,7 +45,7 @@ static inline uint32_t logicFlags8(uint32_t value) {
 // when edi >= [0x891500] set bit 5 of +0xfe. state > 2 and a reached nonzero deadline: state = 0.
 // cl receives the state byte; eax is otherwise preserved (push/pop). The flags are those of the
 // last flag writer on the taken path.
-void __cdecl FUN_004163a7(gp4::Regs* r) {
+void __cdecl Engine_StartSequenceStep_ESI_EDI(gp4::Regs* r) {
     uint8_t* const rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t edi = r->edi;
 
@@ -100,4 +101,4 @@ void __cdecl FUN_004163a7(gp4::Regs* r) {
     GP4_FIELD(uint8_t, rec, 0x237) = 0;
     r->eflags = (r->eflags & ~0x8d5u) | checkFlags;
 }
-GP4_IMPL(0x004163a7, FUN_004163a7, "regs(ecx:u32, edi:u32, esi:ptr[0x23f]:bytes) -> (eax, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004163a7, Engine_StartSequenceStep_ESI_EDI, "regs(ecx:u32, edi:u32, esi:ptr[0x23f]:bytes) -> (eax, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

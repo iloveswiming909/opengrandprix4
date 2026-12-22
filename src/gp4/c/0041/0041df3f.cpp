@@ -3,13 +3,15 @@
 // pushal ... popal: every register comes back; the flags of the last writer stay, here the final
 // "cmp ebx, [0x627b98]" of the second pass with equal operands (ZF and PF set).
 //
-// Smooths the byte grid (DAT_00627b94 bytes, rows of DAT_00627b98): fills it at 0x00627bbc with
+// Smooths the byte grid (g_nGroundNoise_TableSize bytes, rows of g_nGroundNoise_RowStride): fills it at 0x00627bbc with
 // the bytes of the random generator 0x00401462 (seeded from the words at 0x00629bca/cc/ce, the
 // generator state at 0x0066d8be/c0/c2 is restored afterwards), copies it to 0x00628bc0, runs the
 // horizontal filter 0x0041de96 over every (column, row) and, after another copy, the vertical
 // filter 0x0041dee8 over every (row, column).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nGroundNoise_RowStride, g_nGroundNoise_TableSize.
 // FUNCTION: GP4 0x0041df3f
-void __cdecl FUN_0041df3f(gp4::Regs* r) {
+void __cdecl GroundNoise_BuildSmoothedTable(gp4::Regs* r) {
     const uint16_t savedBe = GP4_GLOBAL(uint16_t, 0x0066d8be);
     const uint16_t savedC0 = GP4_GLOBAL(uint16_t, 0x0066d8c0);
     const uint16_t savedC2 = GP4_GLOBAL(uint16_t, 0x0066d8c2);
@@ -75,4 +77,4 @@ void __cdecl FUN_0041df3f(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0041df3f, FUN_0041df3f, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=grid_00628bc0+loops_0041df3f; seed=1; wall=1800")
+GP4_IMPL(0x0041df3f, GroundNoise_BuildSmoothedTable, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=grid_00628bc0+loops_0041df3f; seed=1; wall=1800")

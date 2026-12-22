@@ -21,7 +21,7 @@ struct Unknown_00470130 {
 
 // Clears the button flags at +0xadc..+0xae7, sets +0xadb, then sets one flag per bit of the mask unless it is -1.
 // FUNCTION: GP4 0x00470130
-void __fastcall FUN_00470130(Unknown_00470130* self, void* /*edx*/, uint32_t mask) {
+void __fastcall Cockpit_MapButtonMask(Unknown_00470130* self, void* /*edx*/, uint32_t mask) {
     self->Flag0ae0 = 0;
     self->Flag0ae1 = 0;
     self->Flag0ae2 = 0;
@@ -48,4 +48,4 @@ void __fastcall FUN_00470130(Unknown_00470130* self, void* /*edx*/, uint32_t mas
         if ((int8_t)(mask >> 8) < 0) self->Flag0ae4 = 1;
     }
 }
-GP4_IMPL(0x00470130, FUN_00470130, "thiscall(ptr[0xaf0]:bytes, u32{0xffffffff,0x80,0x40,0x20,0x10,8,4,2,1,0x4000,0x8000}) -> void")
+GP4_IMPL(0x00470130, Cockpit_MapButtonMask, "thiscall(ptr[0xaf0]:bytes, u32{0xffffffff,0x80,0x40,0x20,0x10,8,4,2,1,0x4000,0x8000}) -> void")

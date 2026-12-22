@@ -29,7 +29,7 @@ typedef void* (__stdcall* GetProcessHeap_t)();
 typedef void* (__stdcall* HeapAlloc_t)(void*, uint32_t, uint32_t);
 
 // FUNCTION: GP4 0x004edc30
-int __fastcall FUN_004edc30(RendererObject_edc30* self, void* /*edx*/) {
+int __fastcall D3D_InitDynamicVertexTable(RendererObject_edc30* self, void* /*edx*/) {
     GP4_GLOBAL(uint32_t, 0x00a97bf0u) = 0;
     GP4_GLOBAL(uint32_t, 0x00a97bf4u) = 0;
     GP4_GLOBAL(uint32_t, 0x00a97bd0u) = 0xffffffffU;
@@ -150,4 +150,4 @@ int __fastcall FUN_004edc30(RendererObject_edc30* self, void* /*edx*/) {
     }
     return 0;
 }
-GP4_IMPL(0x004edc30, FUN_004edc30, "thiscall(ptr[0x8a00]:{*bytes, 0x20:ptr[0x10]:{4:ptr[0xba0]:{4:ptr[0x10]:{8:ptr[0x10]:com=IDirect3DDevice8}, 0xb80:u32{=0}, 0xb90:ptr[0x20]:u32{=0}, 0xb98:u32{=0}}}}) -> i32; gfields={0x00a539bc:ptr[0x190]:{*bytes, 0x183:u8{=0,1}, 0x188:ptr[0x40]:{0x38:ptr[0x300]:f32}}}; allocfail=1")
+GP4_IMPL(0x004edc30, D3D_InitDynamicVertexTable, "thiscall(ptr[0x8a00]:{*bytes, 0x20:ptr[0x10]:{4:ptr[0xba0]:{4:ptr[0x10]:{8:ptr[0x10]:com=IDirect3DDevice8}, 0xb80:u32{=0}, 0xb90:ptr[0x20]:u32{=0}, 0xb98:u32{=0}}}}) -> i32; gfields={0x00a539bc:ptr[0x190]:{*bytes, 0x183:u8{=0,1}, 0x188:ptr[0x40]:{0x38:ptr[0x300]:f32}}}; allocfail=1")

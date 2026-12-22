@@ -6,8 +6,9 @@
 // 0xff and passes its sign-extended value (-1) to 0x00408095 (stores al in 0x006279f8), replaces the
 // low words of 0x00870638 / 0x0087063c by a / b with bit 0 cleared, and stores the sign-extended c
 // and d in 0x00852c44 / 0x00852c48 (eax ends as the sign-extended d).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00557a19
-void __cdecl FUN_00557a19(gp4::Regs* r) {
+void __cdecl TrackCmd_OpEF_StartAbsoluteCoordMode(gp4::Regs* r) {
     const uint32_t start = r->esi;
     if (GP4_GLOBAL(uint8_t, 0x0086857c) == 1u) {
         GP4_GLOBAL(uint8_t, 0x00852c38) = 0xffu;
@@ -26,4 +27,4 @@ void __cdecl FUN_00557a19(gp4::Regs* r) {
     r->esi = start + 8u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(start, 8u));
 }
-GP4_IMPL(0x00557a19, FUN_00557a19, "regs(eax:u32, esi:ptr[0x10]:bytes) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c")
+GP4_IMPL(0x00557a19, TrackCmd_OpEF_StartAbsoluteCoordMode, "regs(eax:u32, esi:ptr[0x10]:bytes) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c")

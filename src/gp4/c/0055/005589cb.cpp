@@ -8,8 +8,9 @@
 // signed words +0x8e and +0x90 are raised to +0xb0 and +0xb2 when they are lower. A pushal/popal
 // wrapper: every register is restored, the flags are those of the last `cmp edi, [0x00866eb8]`
 // (equal on exit).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005589cb
-void __cdecl FUN_005589cb(gp4::Regs* r) {
+void __cdecl TrackBuild_CoupleMaskBitsAndMaxSeg8E90_AllSegs(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -37,4 +38,4 @@ void __cdecl FUN_005589cb(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x005589cb, FUN_005589cb, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=segs_00558d9b+wave_005587a0+raise_005589cb")
+GP4_IMPL(0x005589cb, TrackBuild_CoupleMaskBitsAndMaxSeg8E90_AllSegs, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=segs_00558d9b+wave_005587a0+raise_005589cb")

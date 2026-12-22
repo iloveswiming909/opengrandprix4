@@ -17,8 +17,9 @@ struct Unknown_006380d8 {
 // the block at esi is lowered to the record's +0x1c8; a lowered or negative value also clears
 // +0x34c[k] (a negative value becomes 0). pushal/popal keep every register; the flags are those of
 // the final "cmp ebx, 0x638cd8" (equal: ZF and PF).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00420e6b
-void __cdecl FUN_00420e6b(gp4::Regs* r) {
+void __cdecl Susp_Dead_ClampSpringDeflections_ESI(gp4::Regs* r) {
     Unknown_00420e6b* block = reinterpret_cast<Unknown_00420e6b*>(static_cast<uintptr_t>(r->esi));
     const Unknown_006380d8* record = GP4_ARRAY(Unknown_006380d8, 0x006380d8);
     uint32_t index = 0;
@@ -38,4 +39,4 @@ void __cdecl FUN_00420e6b(gp4::Regs* r) {
     // popal leaves the flags of the last "cmp ebx, 0x638cd8" (equal)
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x00420e6b, FUN_00420e6b, "regs(esi:ptr[0x354]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=lim_00420e6b")
+GP4_IMPL(0x00420e6b, Susp_Dead_ClampSpringDeflections_ESI, "regs(esi:ptr[0x354]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=lim_00420e6b")

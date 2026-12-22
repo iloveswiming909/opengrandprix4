@@ -16,13 +16,14 @@ struct Unknown_004154d5_Car {
     int32_t Unknown288;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004154d5
 // [0x603d48] = ((word edi+2 * [0x622481]) >> 14) * [0x603854] >> 2; [0x62fbf0] = 0x004284e1(eax = [0x624848]);
 // [0x62fbf4] = (esi dword +0x288 * [0x603854]) >> 18; then the weight ((the 0x004284e1 result, or
 // [0x62fbf4] when [0x624848] is zero) * [0x603ac0]) >> 14 is made positive into ecx, scaled by the word
 // table entry [0x7ad89e] of 0x602b30 when the car has +0xe5 bit 2 and +0x230 bit 6, and handed to
 // 0x00427880. The registers are what 0x00427880 leaves (the other ones what 0x004284e1 left).
-void __cdecl FUN_004154d5(gp4::Regs* r) {
+void __cdecl AutoBrake_CalcSlopeAccelAndCornerLimit_ESI_EDI(gp4::Regs* r) {
     const Unknown_004154d5_Input* input = reinterpret_cast<const Unknown_004154d5_Input*>(static_cast<uintptr_t>(r->edi));
 
     int64_t product = static_cast<int64_t>(static_cast<int32_t>(input->Unknown02)) * GP4_GLOBAL(int32_t, 0x00622481);
@@ -77,4 +78,4 @@ void __cdecl FUN_004154d5(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x004154d5, FUN_004154d5, "regs(edi:rec[0x8943a0,0x160,0..25], esi:ptr[0x2a0]:layout=car_0043c677+rec_00427880+car_004154d5) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+words_008943a0+walk_00427f3c+state_00427d4b+state_00427880+state_004154d5")
+GP4_IMPL(0x004154d5, AutoBrake_CalcSlopeAccelAndCornerLimit_ESI_EDI, "regs(edi:rec[0x8943a0,0x160,0..25], esi:ptr[0x2a0]:layout=car_0043c677+rec_00427880+car_004154d5) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+words_008943a0+walk_00427f3c+state_00427d4b+state_00427880+state_004154d5")

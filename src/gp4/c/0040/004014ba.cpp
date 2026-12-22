@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004014ba
-void __cdecl FUN_004014ba(gp4::Regs* r) {
+void __cdecl Rand2_StepShiftRegister_RetAL(gp4::Regs* r) {
     const uint32_t incomingEax = r->eax;
     const uint16_t lowWord = GP4_GLOBAL(uint16_t, 0x0062d1b4);
     const uint16_t highWord = GP4_GLOBAL(uint16_t, 0x0062d1b6);
@@ -23,4 +24,4 @@ void __cdecl FUN_004014ba(gp4::Regs* r) {
     r->eax = (incomingEax & 0xffff0000u) | (firstShift & 0xff00u) | feedback;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004014ba, FUN_004014ba, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0062d1b4")
+GP4_IMPL(0x004014ba, Rand2_StepShiftRegister_RetAL, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0062d1b4")

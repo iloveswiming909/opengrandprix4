@@ -33,8 +33,9 @@ static inline uint32_t cmpFlags16(uint32_t left, uint32_t right) {
 // word at +0xea: -1 / -2 for -8 / other negative, 1 / 2 / 3 / 4 for 8 / 0x10 / 0x18 / other positive,
 // and for 0 by byte +0xfe (bit 0x40 set) and the sign of the word at +0x94 (+1 or -1 depending on bit
 // 0x10). edx is saved and restored; the flags are those of the last test/cmp executed.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042df3a
-void __cdecl FUN_0042df3a(gp4::Regs* r) {
+void __cdecl AiLane_GetLaneIndex_ESI_RetEAX(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(r->esi);
     uint32_t eax;
     uint32_t flags;
@@ -89,4 +90,4 @@ void __cdecl FUN_0042df3a(gp4::Regs* r) {
     r->eax = eax;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042df3a, FUN_0042df3a, "regs(esi:ptr[0x106]:layout=lane_0042df3a) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0042df3a, AiLane_GetLaneIndex_ESI_RetEAX, "regs(esi:ptr[0x106]:layout=lane_0042df3a) -> (eax, cf, pf, af, zf, sf, of)")

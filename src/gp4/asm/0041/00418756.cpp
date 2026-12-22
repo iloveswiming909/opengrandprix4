@@ -19,13 +19,14 @@ static inline uint32_t compareFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00418756
 // Only for the player's car record (esi == [0x00679d30]): stores the signed speed
 // |[0x00623f10]| (negated when the dword +0xac of the record is negative) in 0x00623ea0, the
 // quotient (record dword +0x2a8 << 24) / [0x00603854] in 0x00623ea8, clears 0x00623ea4 /
 // 0x00623eac / 0x00623eb0 / 0x00623eb4 and runs 0x0041b035 then 0x0041b0ed with the registers as
 // left by the idiv (edx = remainder). Flags are those of the "cmp esi, [0x679d30]" or the callees.
-void __cdecl FUN_00418756(gp4::Regs* r) {
+void __cdecl HeadMotion_UpdateFromTrackModel_ESI(gp4::Regs* r) {
     uint8_t* const car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     r->eflags = (r->eflags & ~0x8d5u) | compareFlags32(r->esi, GP4_GLOBAL(uint32_t, 0x00679d30));
@@ -71,4 +72,4 @@ void __cdecl FUN_00418756(gp4::Regs* r) {
         r->eflags = call.eflags;
     }
 }
-GP4_IMPL(0x00418756, FUN_00418756, "regs(ebx:u32, ecx:u32, ebp:u32, esi:ptr[0x420]:layout=car_0042ba87+rec_00418c68+car_00418756) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0041b035+state_00418756")
+GP4_IMPL(0x00418756, HeadMotion_UpdateFromTrackModel_ESI, "regs(ebx:u32, ecx:u32, ebp:u32, esi:ptr[0x420]:layout=car_0042ba87+rec_00418c68+car_00418756) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0041b035+state_00418756")

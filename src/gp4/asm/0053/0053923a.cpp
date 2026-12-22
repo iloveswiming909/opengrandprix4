@@ -6,8 +6,9 @@
 // +0x2a of the item with signed compares, never going below the signed minimum in dword +0x26 (a signed
 // overflow of the subtraction also gives the minimum), and write it back (0x00539a13); the flags are then
 // those of the write. Any other command does nothing (flags of `cmp edx, 3`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053923a
-void __cdecl FUN_0053923a(gp4::Regs* r) {
+void __cdecl MenuItem_DecSignedByStepToMin_Handler(gp4::Regs* r) {
     const uint32_t command = r->edx;
 
     if (command == 1u) {
@@ -37,4 +38,4 @@ void __cdecl FUN_0053923a(gp4::Regs* r) {
     r->eax = c.eax;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0053923a, FUN_0053923a, "regs(eax:u32, edx:u32{1,2,3,0,2,3,4}, ebx:ptr[8]:u8{0,0,0,1,2}, esi:ptr[0x40]:u8{0,0,0,0,0,0,1,2,3,0x80}) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0053923a, MenuItem_DecSignedByStepToMin_Handler, "regs(eax:u32, edx:u32{1,2,3,0,2,3,4}, ebx:ptr[8]:u8{0,0,0,1,2}, esi:ptr[0x40]:u8{0,0,0,0,0,0,1,2,3,0x80}) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

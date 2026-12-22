@@ -8,8 +8,9 @@
 // every register back except edx = 5; the flags stay those of the last flag writer (no popal restore):
 // `cmp [0x81e7f2], al` when the letter is unchanged, else the flags 0x0052f4b8 leaves.
 // 5 or 6: clears the dword 0x82fd88. Every other value does nothing.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052f310
-void __cdecl FUN_0052f310(gp4::Regs* r) {
+void __cdecl FileDlg_Item_DriveList_Handler(gp4::Regs* r) {
     const uint32_t event = r->edx;
     uint32_t flags;
     if (event == 2u) {
@@ -43,4 +44,4 @@ void __cdecl FUN_0052f310(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0052f310, FUN_0052f310, "regs(edx:u32{=2,5,6,0,1,3,7}, esi:ptr[0x40]:layout=mitem1_0052d5f8) -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0052d5f8+drives_0082474b+kind_0052f44d+letters_0052f429")
+GP4_IMPL(0x0052f310, FileDlg_Item_DriveList_Handler, "regs(edx:u32{=2,5,6,0,1,3,7}, esi:ptr[0x40]:layout=mitem1_0052d5f8) -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0052d5f8+drives_0082474b+kind_0052f44d+letters_0052f429")

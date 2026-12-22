@@ -11,8 +11,9 @@ static __declspec(noinline) void run_00558557(gp4::Regs& c) { gp4::call_regs(0x0
 // 0x005585db runs; otherwise bit 0x20 of the word [0x0086855c] selects the 7-word reader 0x005584de
 // (clear) or the 8-word reader 0x00558557 (set). All three leave esi advanced and the flags of their
 // final add; every other register is kept.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005584b4
-void __cdecl FUN_005584b4(gp4::Regs* r) {
+void __cdecl TrackCmd_OpCA_DefineKerbProfile(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -34,4 +35,4 @@ void __cdecl FUN_005584b4(gp4::Regs* r) {
     r->esi = c.esi;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x005584b4, FUN_005584b4, "regs(esi:ptr[0x20]:i16[0..200]) -> (esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c+cnt_00870598")
+GP4_IMPL(0x005584b4, TrackCmd_OpCA_DefineKerbProfile, "regs(esi:ptr[0x20]:i16[0..200]) -> (esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c+cnt_00870598")

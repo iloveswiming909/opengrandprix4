@@ -13,6 +13,7 @@ struct Unknown_Rec20 {
 };
 #pragma pack(pop)
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051c21b
 // Picks, among the first [0x96a368] records of the table [0x6975dc] whose flag word +0x14 has no 0x80 and whose
 // slot byte [0x965914 + index] is not 0xff, the one with the smallest ((key & 0xff) - al) & 0xff, marks its
@@ -20,7 +21,7 @@ struct Unknown_Rec20 {
 // 0x7fffffff and the slot index / record come from the caller's ebp / edi. Carry is set (stc) when the
 // distance is above 0xff, else cleared (clc); the other flags are those of `cmp eax, 0xff`. A table of 0x80 or
 // more records hits an int3 assertion. esi, edx, edi, ecx and ebp are preserved.
-void __cdecl FUN_0051c21b(gp4::Regs* r) {
+void __cdecl JamPal_PickNextDescByColumn_EAXcol_CF(gp4::Regs* r) {
     const uint32_t target = r->eax;
     const Unknown_Rec20* rec = reinterpret_cast<const Unknown_Rec20*>(static_cast<uintptr_t>(GP4_GLOBAL(uint32_t, 0x006975dc)));
     uint32_t best = 0x7fffffffu;
@@ -53,4 +54,4 @@ void __cdecl FUN_0051c21b(gp4::Regs* r) {
     r->ebx = bestRec;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0051c21b, FUN_0051c21b, "regs(eax:u32, edi:u32, ebp:u32[0..7]) -> (eax, ebx, cf, pf, af, zf, sf, of); globals=layout=count_0096a368+recs_0051c21b")
+GP4_IMPL(0x0051c21b, JamPal_PickNextDescByColumn_EAXcol_CF, "regs(eax:u32, edi:u32, ebp:u32[0..7]) -> (eax, ebx, cf, pf, af, zf, sf, of); globals=layout=count_0096a368+recs_0051c21b")

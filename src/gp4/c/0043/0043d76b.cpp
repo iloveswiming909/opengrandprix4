@@ -29,8 +29,9 @@ struct Unknown_Dest {
     int16_t Unknown15C;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043d76b
-void __cdecl FUN_0043d76b(gp4::Regs* r) {
+void __cdecl TrackSpeed_LowerSegMaxSpeed_CF(gp4::Regs* r) {
     const Unknown_Source* source = reinterpret_cast<const Unknown_Source*>(static_cast<uintptr_t>(r->esi));
     Unknown_Dest* dest = reinterpret_cast<Unknown_Dest*>(static_cast<uintptr_t>(r->edi));
     const uint32_t upper = r->eax & 0xffff0000u;
@@ -69,4 +70,4 @@ void __cdecl FUN_0043d76b(gp4::Regs* r) {
     r->eax = upper | low16;
     r->eflags = (r->eflags & ~0x8d5u) | ((subtractionFlags16(left, right) & ~1u) | carry);
 }
-GP4_IMPL(0x0043d76b, FUN_0043d76b, "regs(eax:u32, esi:ptr[0xa4]:bytes, edi:ptr[0x16c]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0043d76b, TrackSpeed_LowerSegMaxSpeed_CF, "regs(eax:u32, esi:ptr[0xa4]:bytes, edi:ptr[0x16c]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

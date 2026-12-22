@@ -19,6 +19,7 @@ static __forceinline void leave(gp4::Regs* r, uint32_t eax, uint32_t ebx, uint32
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00406b6c
 // Walks the 0x160-byte segment ring forward from edi for [0x00868558] + 2 records (wrapping at the
 // lap end, the pit start and the pit end like 0x00406c19). 0x004067ea classifies each record; a
@@ -27,7 +28,7 @@ static __forceinline void leave(gp4::Regs* r, uint32_t eax, uint32_t ebx, uint32
 // slot ends the search with CF = 1, otherwise the candidate with the smallest [0x00629edc] is kept
 // in [0x006278dc] / [0x006278e0] / [0x006278e4]. When the walk ends, the best candidate is returned
 // (edi = its record, eax = its slot, CF = 1) or, when there is none, CF = 0.
-void __cdecl FUN_00406b6c(gp4::Regs* r) {
+void __cdecl TrackPos_ScanAllSegsForward_BestMatch_CF(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x006278d4) = 0;
     GP4_GLOBAL(int32_t, 0x006278dc) = 0x7fffffff;
     GP4_GLOBAL(uint32_t, 0x006278e4) = 0;
@@ -114,4 +115,4 @@ void __cdecl FUN_00406b6c(gp4::Regs* r) {
     leave(r, GP4_GLOBAL(uint32_t, 0x006278e0), ebx, 0u, edx, ebp, best,
           parityFlag(best) | ((best & 0x80000000u) != 0u ? 0x80u : 0u) | 1u);   // test; stc
 }
-GP4_IMPL(0x00406b6c, FUN_00406b6c, "regs(edi:rec[0x8943a0,0x160,0..14]) -> (eax, ebx, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_00406ac7+ring_0040aec5+state_004067ea+scan_00406d4b+state_0040bce6")
+GP4_IMPL(0x00406b6c, TrackPos_ScanAllSegsForward_BestMatch_CF, "regs(edi:rec[0x8943a0,0x160,0..14]) -> (eax, ebx, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_00406ac7+ring_0040aec5+state_004067ea+scan_00406d4b+state_0040bce6")

@@ -3,8 +3,9 @@
 // pushal; call 0x004452a0; popal; ret
 // The callee gets the entry registers; popal then restores every general register to its entry
 // value but leaves the flags of the callee's last flag writer.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040f984
-void __cdecl FUN_0040f984(gp4::Regs* r) {
+void __cdecl NetLinkStep_ReceivePartnerInput(gp4::Regs* r) {
     const uint32_t eax = r->eax;
     const uint32_t ebx = r->ebx;
     const uint32_t ecx = r->ecx;
@@ -23,4 +24,4 @@ void __cdecl FUN_0040f984(gp4::Regs* r) {
     r->edi = edi;
     r->ebp = ebp;
 }
-GP4_IMPL(0x0040f984, FUN_0040f984, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040f984, NetLinkStep_ReceivePartnerInput, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

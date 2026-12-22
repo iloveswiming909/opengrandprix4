@@ -27,8 +27,9 @@ struct Unknown_004c86d0 {
 // copy in the renderer when that succeeds, records slot 0x8b with the dword at +0x48, switches light 0 on or
 // off (LightEnable, low byte of the argument), remembers the state in the renderer when that succeeds and
 // records slot 0x89 with it, both through DeviceQueueRenderState.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004c86d0
-void __fastcall FUN_004c86d0(Unknown_004c86d0* self, void* /*edx*/, uint32_t enable) {
+void __fastcall CWeatherManager_ApplySunLight(Unknown_004c86d0* self, void* /*edx*/, uint32_t enable) {
     Renderer_004c86d0* renderer = self->Renderer04;
     if (renderer->Device08->SetLight(0, reinterpret_cast<const D3DLIGHT8*>(self->Light68)) >= 0) {
         renderer->LightValid20d8 = 1;
@@ -44,5 +45,5 @@ void __fastcall FUN_004c86d0(Unknown_004c86d0* self, void* /*edx*/, uint32_t ena
     }
     gp4::thiscall_<0x0044d290, int32_t>(self->Renderer04, 0x89, state);
 }
-GP4_IMPL(0x004c86d0, FUN_004c86d0,
+GP4_IMPL(0x004c86d0, CWeatherManager_ApplySunLight,
          "thiscall(ptr[0x100]:{*bytes, 4:ptr[0x2200]:{*bytes, 8:ptr[16]:com=IDirect3DDevice8}}, u32{=0,1,2,0x101,0xffffff01}) -> void")

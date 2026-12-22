@@ -5,8 +5,9 @@
 // and prints it as an unformatted number with 0x0054d969 (eax = the byte, bh = 0), skips three more bytes
 // (esi = esi + 4 in all) and advances the line counter with 0x0052f1f0. Registers and flags come back from that
 // last callee. Assumes DF clear for the lodsb.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052f14c
-void __cdecl FUN_0052f14c(gp4::Regs* r) {
+void __cdecl FileInfo_PrintPlayerCount_ESI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -24,4 +25,4 @@ void __cdecl FUN_0052f14c(gp4::Regs* r) {
     gp4::call_regs(0x0052f1f0, c);
     *r = c;
 }
-GP4_IMPL(0x0052f14c, FUN_0052f14c, "regs(ebx:u32, ecx:u32, esi:ptr[0x40]:u8[0..0x30]) -> (eax, ebx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_all_00835846+textout_0054d211+log_004fd730+lim_0052f1f0")
+GP4_IMPL(0x0052f14c, FileInfo_PrintPlayerCount_ESI, "regs(ebx:u32, ecx:u32, esi:ptr[0x40]:u8[0..0x30]) -> (eax, ebx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_all_00835846+textout_0054d211+log_004fd730+lim_0052f1f0")

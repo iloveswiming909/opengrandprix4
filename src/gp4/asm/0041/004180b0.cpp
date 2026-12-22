@@ -37,10 +37,12 @@ static inline uint32_t compare16Flags(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x8000u) != 0u ? 0x800u : 0u);
 }
 
-// Sets DAT_00622485 to 0xff, then back to 0 when the word at +0x9a is below 0x755 and one of
+// Sets g_bCarPhys_SlopeViaWheels to 0xff, then back to 0 when the word at +0x9a is below 0x755 and one of
 // the four dwords at +0x2ec is below 0x1400. eax ends as the last value compared.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bCarPhys_SlopeViaWheels.
 // FUNCTION: GP4 0x004180b0
-void __cdecl FUN_004180b0(gp4::Regs* r) {
+void __cdecl CarPhys_UpdateSlopeViaWheelsFlag_ESI(gp4::Regs* r) {
     const Unknown_004180b0* body = reinterpret_cast<const Unknown_004180b0*>(r->esi);
     GP4_GLOBAL(uint8_t, 0x00622485) = 0xff;
 
@@ -61,4 +63,4 @@ void __cdecl FUN_004180b0(gp4::Regs* r) {
         }
     }
 }
-GP4_IMPL(0x004180b0, FUN_004180b0, "regs(eax:u32, esi:ptr[0x300]:bytes) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x004180b0, CarPhys_UpdateSlopeViaWheelsFlag_ESI, "regs(eax:u32, esi:ptr[0x300]:bytes) -> (eax, cf, pf, af, zf, sf, of)")

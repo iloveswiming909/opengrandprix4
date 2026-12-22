@@ -5,8 +5,9 @@
 // low word of eax (the high half is kept) and esi ends past the data; ecx is saved and restored.
 // Flags: with no data those of `xor ax, ax`; otherwise those of the last instruction that wrote them in
 // the final bit step, `xor ax, 0x1021` (after a carry) or the `shl ax, 1` itself.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054b959
-void __cdecl FUN_0054b959(gp4::Regs* r) {
+void __cdecl Crc16Ccitt_ESI_ECX_RetAX_Unreferenced(gp4::Regs* r) {
     const uint8_t* data = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t remaining = r->ecx;
     uint32_t crc = 0u;
@@ -34,4 +35,4 @@ void __cdecl FUN_0054b959(gp4::Regs* r) {
     r->esi = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(data));
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0054b959, FUN_0054b959, "regs(eax:u32, ecx:u32[0..16], esi:ptr[0x40]:bytes) -> (eax, esi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0054b959, Crc16Ccitt_ESI_ECX_RetAX_Unreferenced, "regs(eax:u32, ecx:u32[0..16], esi:ptr[0x40]:bytes) -> (eax, esi, cf, pf, af, zf, sf, of)")

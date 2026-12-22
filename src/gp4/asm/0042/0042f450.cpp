@@ -27,10 +27,12 @@ struct Unknown_0042f450 {
 };
 
 // Mirrors bit 7 of the linked record's byte +0x51 into bit 0 of +0x21c: set it when the bit is
-// set; otherwise, if bit 0 was set, clear it and add DAT_006223e8 to the clamped word at +0xb6
+// set; otherwise, if bit 0 was set, clear it and add g_nAiMistake_Zone80ExitPressure to the clamped word at +0xb6
 // (0x0042a0cf). edi is saved and restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nAiMistake_Zone80ExitPressure.
 // FUNCTION: GP4 0x0042f450
-void __cdecl FUN_0042f450(gp4::Regs* r) {
+void __cdecl AiMistake_UpdateZone80ExitRelief(gp4::Regs* r) {
     Unknown_0042f450* self = reinterpret_cast<Unknown_0042f450*>(static_cast<uintptr_t>(r->esi));
     const Unknown_0042f450_Link* link = self->Link1C;
 
@@ -53,4 +55,4 @@ void __cdecl FUN_0042f450(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042f450, FUN_0042f450, "regs(esi:ptr[0x224]:layout=rec_0042f450) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0042f450")
+GP4_IMPL(0x0042f450, AiMistake_UpdateZone80ExitRelief, "regs(esi:ptr[0x224]:layout=rec_0042f450) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0042f450")

@@ -30,6 +30,7 @@ static inline uint32_t cmpFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00441166
 // Per-car tyre-set / level choice for the car at esi (byte +0x7c = car number, +0x7f = level / tyre set).
 // k = ((+0x7c) - 1) & 0x3f clamped to 0x15 selects the slot of the flag bytes 0x0066d920 and the stage
@@ -37,7 +38,7 @@ static inline uint32_t cmpFlags32(uint32_t left, uint32_t right) {
 // table6f2cc4[level] + table6f2d0c[0x51fb4f()], otherwise 0x4411f7 picks the stage from the level's base.
 // Afterwards the stored stage is mapped through the byte table 0x006f2c3e back into +0x7f.
 // Outputs: eax = k, edx = stage / byte, flags of the last arithmetic instruction.
-void __cdecl FUN_00441166(gp4::Regs* r) {
+void __cdecl TyreSet_InitCurrentSetOrRestoreType_ESI(gp4::Regs* r) {
     uint8_t* const car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* const taken = GP4_ARRAY(uint8_t, 0x0066d920);
     uint8_t* const stage = GP4_ARRAY(uint8_t, 0x0066d936);
@@ -81,4 +82,4 @@ void __cdecl FUN_00441166(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00441166, FUN_00441166, "regs(esi:ptr[0x87]:layout=lvl_00431d1f) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_0040860a+state_00405f77+state_004059ef")
+GP4_IMPL(0x00441166, TyreSet_InitCurrentSetOrRestoreType_ESI, "regs(esi:ptr[0x87]:layout=lvl_00431d1f) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_0040860a+state_00405f77+state_004059ef")

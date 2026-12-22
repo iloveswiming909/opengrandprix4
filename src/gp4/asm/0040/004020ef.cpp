@@ -13,8 +13,9 @@ static inline gp4::x87::Ext Dot3(uint8_t* a, uint8_t* b) {
     return (p0 + p1) + p2;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004020ef
-void __cdecl FUN_004020ef(gp4::Regs* r) {
+void __cdecl RotMatD_MulMatByTransposed_EDX_EAX_ToECX(gp4::Regs* r) {
     using namespace gp4::x87;
     uint8_t* rhs = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->eax));
     uint8_t* dst = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ecx));
@@ -30,4 +31,4 @@ void __cdecl FUN_004020ef(gp4::Regs* r) {
     GP4_FIELD(double, dst, 0x90) = narrow(Dot3(lhs + 0x88, rhs + 0x70));
     GP4_FIELD(double, dst, 0x98) = narrow(Dot3(lhs + 0x88, rhs + 0x88));
 }
-GP4_IMPL(0x004020ef, FUN_004020ef, "regs(eax:ptr[0xa0]:f64, ecx:ptr[0xa0]:f64, edx:ptr[0xa0]:f64) -> ()")
+GP4_IMPL(0x004020ef, RotMatD_MulMatByTransposed_EDX_EAX_ToECX, "regs(eax:ptr[0xa0]:f64, ecx:ptr[0xa0]:f64, edx:ptr[0xa0]:f64) -> ()")

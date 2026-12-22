@@ -5,8 +5,9 @@
 // for the key in eax, row by row. Found: CF = 0, ebx = the record, ecx = its row (0..2), edx = the column
 // (0..6); the other flags are those of the matching `cmp` (equal). Not found: CF = 1, ebx = the address
 // past the third record, ecx = 3, edx = 0, the other flags those of `cmp ecx, 3` (equal).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005313bd
-void __cdecl FUN_005313bd(gp4::Regs* r) {
+void __cdecl GfxCalib_FindRecordAndSlotByModeId_EAX_CF(gp4::Regs* r) {
     const uint32_t key = r->eax;
     uint32_t ebx = 0x00827160u;
     uint32_t ecx = 0u;
@@ -33,4 +34,4 @@ void __cdecl FUN_005313bd(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x005313bd, FUN_005313bd, "regs(eax:u32[0..8]) -> (ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=sel_00531859")
+GP4_IMPL(0x005313bd, GfxCalib_FindRecordAndSlotByModeId_EAX_CF, "regs(eax:u32[0..8]) -> (ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=sel_00531859")

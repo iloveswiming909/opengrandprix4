@@ -13,8 +13,9 @@
 // [0x829c4c]) and 0x0053855e reads it into the cache (failure fails as above, success validates
 // it); registers are restored around the reload. Then `rep movsb` copies the bytes from
 // [0x829c44] + (esi - [0x829c54]) to edi and CF is cleared (other flags of the final add).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00538440
-void __cdecl TempFile_CachedRead(gp4::Regs* r) {
+void __cdecl Hotlap_CtrlDataRead_ESIvaddr_EDIdst_ECX(gp4::Regs* r) {
     const uint32_t count = r->ecx;
     const uint32_t offset = r->esi;
     uint32_t eax = r->eax;
@@ -131,4 +132,4 @@ void __cdecl TempFile_CachedRead(gp4::Regs* r) {
     r->edi += count;
     r->eflags = gp4::flags::merge(r->eflags, arith & ~gp4::flags::CF);
 }
-GP4_IMPL(0x00538440, TempFile_CachedRead, "regs(eax:u32, ecx:u32[0..0x200], edx:u32{0xffffffff,0,1}, esi:u32[0..0x400], edi:ptr[0x200]:bytes) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=cache_0053832b")
+GP4_IMPL(0x00538440, Hotlap_CtrlDataRead_ESIvaddr_EDIdst_ECX, "regs(eax:u32, ecx:u32[0..0x200], edx:u32{0xffffffff,0,1}, esi:u32[0..0x400], edi:ptr[0x200]:bytes) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=cache_0053832b")

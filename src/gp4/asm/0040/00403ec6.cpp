@@ -18,6 +18,7 @@ static inline int16_t tableWord(uint16_t angle) {
     return *reinterpret_cast<const int16_t*>(static_cast<uintptr_t>(0x007c5c5cu + offset));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00403ec6
 // Rotates the point (x, y) = words [esi + 0x90], [esi + 0x92] by the angle word [edi] (cosine and sine
 // from the word table 0x007c5c5c, kept in 0x00934de8 and 0x00934dec = -sin) as 32-bit sums
@@ -26,7 +27,7 @@ static inline int16_t tableWord(uint16_t angle) {
 // adds the words [edi + 4] / [edi + 8] and splits the 16-bit sum d into a 16.5 fixed-point pair
 // (low word (d & 31) << 11, high word d >> 5) stored to [esi], [esi + 2] and [esi + 4], [esi + 6].
 // The last "rcr ax, 1" and the final stores of the y pair are the fall-through code of 0x00404040.
-void __cdecl FUN_00403ec6(gp4::Regs* r) {
+void __cdecl Car_LocalToWorld16_ESI_EDI_Unused(gp4::Regs* r) {
     uint8_t* out = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* in = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
@@ -75,4 +76,4 @@ void __cdecl FUN_00403ec6(gp4::Regs* r) {
     r->edx = tail.edx;
     r->eflags = tail.eflags;
 }
-GP4_IMPL(0x00403ec6, FUN_00403ec6, "regs(edi:ptr[0x10]:bytes, esi:ptr[0x9a]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00403ec6, Car_LocalToWorld16_ESI_EDI_Unused, "regs(edi:ptr[0x10]:bytes, esi:ptr[0x9a]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

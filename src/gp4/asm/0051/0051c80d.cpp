@@ -7,8 +7,9 @@
 // read (the row's first source byte, as seen after the copy overwrote any overlap). Also saves the
 // count in [0x00817430]. pushal/popal keep every register; the flags are those of the last
 // `dec ebp` (CF from the final row's `add edi, 0x100`, result zero).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051c80d
-void __cdecl FUN_0051c80d(gp4::Regs* r) {
+void __cdecl TexRows_MoveBlockRight_EDI_EAX_ECX_EDX(gp4::Regs* r) {
     const uint32_t count = r->ecx;
     const int32_t delta = static_cast<int32_t>(r->edx);
     const uint32_t base = r->edi + r->eax;
@@ -47,4 +48,4 @@ void __cdecl FUN_0051c80d(gp4::Regs* r) {
     const uint32_t flags = gp4::flags::dec32(1u, gp4::flags::add32(lastDst, 0x100u));
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0051c80d, FUN_0051c80d, "regs(eax:u32[0x40..0x60], ecx:u32[1..64], edx:i32[-32..32], edi:ptr[0x2200]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0051c80d, TexRows_MoveBlockRight_EDI_EAX_ECX_EDX, "regs(eax:u32[0x40..0x60], ecx:u32[1..64], edx:i32[-32..32], edi:ptr[0x2200]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

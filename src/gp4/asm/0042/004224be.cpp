@@ -1,11 +1,13 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dwPhysShape_VertexPtr, g_nCarParts_ResultCoGX, g_nCarParts_ResultCoGY, g_nCarParts_ResultCoGZ.
 // FUNCTION: GP4 0x004224be
-// eax = index of a 16-byte record (x, y, z, ...) in the table behind DAT_0062a058. Computes the
-// 64-bit squared distance from (DAT_0062a064, DAT_0062a068, DAT_0062a06c) to the record's first
+// eax = index of a 16-byte record (x, y, z, ...) in the table behind g_dwPhysShape_VertexPtr. Computes the
+// 64-bit squared distance from (g_nCarParts_ResultCoGX, g_nCarParts_ResultCoGY, g_nCarParts_ResultCoGZ) to the record's first
 // three dwords and returns its integer square root (0x0040113f of edx:eax) in eax; edx keeps the
 // high half of the squared distance, the flags are the callee's.
-void __cdecl FUN_004224be(gp4::Regs* r) {
+void __cdecl PhysShape_CalcVertexDistFromCentre_EAX(gp4::Regs* r) {
     const int32_t* record = reinterpret_cast<const int32_t*>(
         static_cast<uintptr_t>(GP4_GLOBAL(uint32_t, 0x0062a058) + (r->eax << 4)));
 
@@ -27,4 +29,4 @@ void __cdecl FUN_004224be(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(squared >> 32);
     r->eflags = (r->eflags & ~0x8d5u) | (call.eflags & 0x8d5u);
 }
-GP4_IMPL(0x004224be, FUN_004224be, "regs(eax:u32[0..63]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_00422397")
+GP4_IMPL(0x004224be, PhysShape_CalcVertexDistFromCentre_EAX, "regs(eax:u32[0..63]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_00422397")

@@ -41,8 +41,9 @@ static __declspec(noinline) uint8_t* orientationBody() {
 // scaled by block +0x70 / +0x6c (and offset by +0x34 for the middle one) and twice by the clamped
 // depth max(+0x44 - +0x50, 0), are added to those three dwords. CF = 0, the other flags are those of
 // the final add.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00443e69
-void __cdecl FUN_00443e69(gp4::Regs* r) {
+void __cdecl Particle_FollowCarWithDragOffset_ESI_CF(gp4::Regs* r) {
     using namespace gp4::x87;
     uint8_t* block = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* object = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(GP4_FIELD(uint32_t, block, 0x74)));
@@ -127,4 +128,4 @@ void __cdecl FUN_00443e69(gp4::Regs* r) {
     // popal, clc: the flags of the final add with CF cleared
     r->eflags = (r->eflags & ~0x8d5u) | (addFlags(before, term) & ~0x01u);
 }
-GP4_IMPL(0x00443e69, FUN_00443e69, "regs(esi:ptr[0xd0]:layout=rec_00443e69) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00443e69, Particle_FollowCarWithDragOffset_ESI_CF, "regs(esi:ptr[0xd0]:layout=rec_00443e69) -> (cf, pf, af, zf, sf, of)")

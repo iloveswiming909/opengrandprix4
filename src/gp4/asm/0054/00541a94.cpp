@@ -13,8 +13,9 @@ static inline uint8_t* namePtr(uint32_t address) {
 // name pointer, [0x00830864] the NUL position. pushal/popal keep every register; the only flags
 // left are those of the final `dec ecx` of the last scan step (ecx = 1 -> 0, CF kept from the
 // preceding `add esi, 0x1c`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00541a94
-void __cdecl FUN_00541a94(gp4::Regs* r) {
+void __cdecl Net_SetUniquePlayerName_EAXslot_ESIname(gp4::Regs* r) {
     uint8_t* const name = namePtr(r->eax + 4u);
     GP4_GLOBAL(uint32_t, 0x00830860) = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(name));
 
@@ -65,4 +66,4 @@ void __cdecl FUN_00541a94(gp4::Regs* r) {
     const uint32_t stepFlags = gp4::flags::add32(lastRecord, 0x1cu);
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::dec32(1u, stepFlags));
 }
-GP4_IMPL(0x00541a94, FUN_00541a94, "regs(eax:rec[0xb1b8d8,0x1c,0..21], esi:ptr[0x20]:u8{0,0,0,0x41,0x42}) -> (cf, pf, af, zf, sf, of); globals=layout=names_00b1b8dc")
+GP4_IMPL(0x00541a94, Net_SetUniquePlayerName_EAXslot_ESIname, "regs(eax:rec[0xb1b8d8,0x1c,0..21], esi:ptr[0x20]:u8{0,0,0,0x41,0x42}) -> (cf, pf, af, zf, sf, of); globals=layout=names_00b1b8dc")

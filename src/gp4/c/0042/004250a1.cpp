@@ -22,8 +22,9 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
 // Runs the 0x00424eea per-car update over the 22 records (stride 0x41c) at 0x0066fef0:
 // `mov ecx, 0x16; mov esi, 0x66fef0; do { call; add esi, 0x41c } while (--ecx)`. The registers the
 // callee changes carry from one iteration to the next; the flags are those of the final add.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004250a1
-void __cdecl FUN_004250a1(gp4::Regs* r) {
+void __cdecl PhysBody_SyncCarBodySlotsFromCarsAll(gp4::Regs* r) {
     gp4::Regs state = *r;
     state.st_in = 0;
     state.st_out = 0;
@@ -47,4 +48,4 @@ void __cdecl FUN_004250a1(gp4::Regs* r) {
     r->ebp = state.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004250a1, FUN_004250a1, "regs() -> (eax, ebx, ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004250a1, PhysBody_SyncCarBodySlotsFromCarsAll, "regs() -> (eax, ebx, ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

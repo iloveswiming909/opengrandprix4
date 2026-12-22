@@ -78,6 +78,7 @@ enum Stage {
     kStageLeave = 5     // 0x0042eee0: clc
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042ecbf
 // Car esi against the car ebx on the segment record edi. While the gap word [0x603e70] is below
 // [0x603b30] (unsigned) and 0x0042b17e (step 0) leaves |[0x604404]| below [0x603ade], a slower ebx
@@ -89,7 +90,7 @@ enum Stage {
 // bytes [0x604156]/[0x604157] = 0xff, 0x0042eee3 is asked and on CF 0x0042a0fb records (ebx, 0x6000).
 // CF = 0 (clc) when nothing was decided, CF = 1 (stc) otherwise; the other flags are those of the last
 // test / cmp / add / callee. Registers are not preserved: they are what the original leaves.
-void __cdecl FUN_0042ecbf(gp4::Regs* r) {
+void __cdecl AiFollow_DecideFollowLimitAndHangBack_CF(gp4::Regs* r) {
     gp4::Regs s = *r;
     s.st_in = 0;
     s.st_out = 0;
@@ -256,4 +257,4 @@ void __cdecl FUN_0042ecbf(gp4::Regs* r) {
     r->ebp = s.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d4u) | 1u;
 }
-GP4_IMPL(0x0042ecbf, FUN_0042ecbf, "regs(eax:u32, ebx:ptr[0x29c]:layout=car_00431ffb+car_004035c3+pos_00405cf8+car_0042b17e+car_0043c677+car_0042ecbf, ecx:u32, edx:u32, esi:ptr[0x29c]:layout=car_00431ffb+car_004035c3+pos_00405cf8+car_0042b17e+car_0043c677+car_0042ecbf, edi:rec[0x8943a0,0x160,0..25], ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+state_0042fa52+state_0066d8c0+state_0042eee3+state_0042ecbf")
+GP4_IMPL(0x0042ecbf, AiFollow_DecideFollowLimitAndHangBack_CF, "regs(eax:u32, ebx:ptr[0x29c]:layout=car_00431ffb+car_004035c3+pos_00405cf8+car_0042b17e+car_0043c677+car_0042ecbf, ecx:u32, edx:u32, esi:ptr[0x29c]:layout=car_00431ffb+car_004035c3+pos_00405cf8+car_0042b17e+car_0043c677+car_0042ecbf, edi:rec[0x8943a0,0x160,0..25], ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+state_0042fa52+state_0066d8c0+state_0042eee3+state_0042ecbf")

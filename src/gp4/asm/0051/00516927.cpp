@@ -2,8 +2,9 @@
 
 // Fills the 5-byte block at 0x0089152c with 0x20, 2, the byte at 0x0088fda0, 7, 1 (stosb sequence).
 // Leaves al = 1 (upper eax kept) and edi = 0x00891531; the flags are untouched.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00516927
-void __cdecl FUN_00516927(gp4::Regs* r) {
+void __cdecl HudMsgText_BeginBuffer_RetEDI(gp4::Regs* r) {
     uint8_t* dst = GP4_ARRAY(uint8_t, 0x0089152c);
 
     *dst++ = 0x20;
@@ -15,4 +16,4 @@ void __cdecl FUN_00516927(gp4::Regs* r) {
     r->eax = (r->eax & 0xffffff00u) | 1u;
     r->edi = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(dst));
 }
-GP4_IMPL(0x00516927, FUN_00516927, "regs(eax:u32) -> (eax, edi); globals=fuzz:i32")
+GP4_IMPL(0x00516927, HudMsgText_BeginBuffer_RetEDI, "regs(eax:u32) -> (eax, edi); globals=fuzz:i32")

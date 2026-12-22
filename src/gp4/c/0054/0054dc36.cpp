@@ -9,8 +9,9 @@
 // every register, so only the flags remain: those of the last flag writer inside 0x0054e093.
 // The record at esi is exercised with its +0xe dword pointing into the text-script pointer table at 0x00835846 (a
 // {start, ?, cursor} triple of valid script pointers). ebx/ecx/edx reach the colour setter 0x0054cc96 untouched.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054dc36
-void __cdecl FUN_0054dc36(gp4::Regs* r) {
+void __cdecl XInput_DrawItem_ESI_Unreferenced(gp4::Regs* r) {
     const uint32_t record = r->esi;
 
     gp4::Regs c = *r;
@@ -37,4 +38,4 @@ void __cdecl FUN_0054dc36(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0054dc36, FUN_0054dc36, "regs(ebx:u32, ecx:u32, edx:u32, esi:ptr[0x20]:u32{=0x58460083,0x584a0083,0x584e0083,0x58520083,0x58560083,0x585a0083,0x585e0083,0x58620083}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+script_all_00835846+textout_0054d211+log_004fd730")
+GP4_IMPL(0x0054dc36, XInput_DrawItem_ESI_Unreferenced, "regs(ebx:u32, ecx:u32, edx:u32, esi:ptr[0x20]:u32{=0x58460083,0x584a0083,0x584e0083,0x58520083,0x58560083,0x585a0083,0x585e0083,0x58620083}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+script_all_00835846+textout_0054d211+log_004fd730")

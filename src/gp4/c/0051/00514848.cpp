@@ -8,7 +8,7 @@
 // last number (the full parsed value), esi stops on the byte after it. The flags are those 0x00514748
 // leaves (`loop` keeps them).
 // FUNCTION: GP4 0x00514848
-void __cdecl FUN_00514848(gp4::Regs* r) {
+void __cdecl HudText_ParseHlight(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -33,4 +33,4 @@ void __cdecl FUN_00514848(gp4::Regs* r) {
     r->esi = c.esi;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00514848, FUN_00514848, "regs(eax:u32, esi:ptr[0x100]:layout=text_00514877+hrec_00514848) -> (eax, esi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00514848, HudText_ParseHlight, "regs(eax:u32, esi:ptr[0x100]:layout=text_00514877+hrec_00514848) -> (eax, esi, cf, pf, af, zf, sf, of)")

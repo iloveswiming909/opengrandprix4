@@ -11,6 +11,7 @@
 // the previous cell's dword at bank[cell-2] - columns 2..0xfe only - remapping its four bytes through
 // 0x948658 (step 1) and 0x948758 (step 2) in the order 1,2,2,1. The final cell is left unstamped.
 // pushal/popal: registers kept.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0050c4dc
 void __cdecl TyreMarks_DrawLineIntoMidRow_EDI(gp4::Regs* r) {
     const uint32_t c = r->eax;

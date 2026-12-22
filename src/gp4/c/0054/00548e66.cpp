@@ -6,8 +6,9 @@
 // exceeds 1; otherwise the number of cars whose state byte (0x007c2a74) is 1 (0x00548ec5) limited to
 // 0x16 and raised to at least 1. eax is that value, edx keeps the second result of 0x0052ceef when it ran,
 // and the flags are those of the final `cmp eax, 1` (on the value before the raise to 1).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00548e66
-void __cdecl FUN_00548e66(gp4::Regs* r) {
+void __cdecl Results_SetNumRowsForRace(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -36,4 +37,4 @@ void __cdecl FUN_00548e66(gp4::Regs* r) {
     *r = c;
     r->eflags = gp4::flags::merge(c.eflags, flags);
 }
-GP4_IMPL(0x00548e66, FUN_00548e66, "regs(edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=drv_005117d3+tabs_0043ced2")
+GP4_IMPL(0x00548e66, Results_SetNumRowsForRace, "regs(edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=drv_005117d3+tabs_0043ced2")

@@ -1,11 +1,12 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004197ec
 // Accumulates six 32-bit deltas into the six accumulators at 0x00623e84..0x00623e98:
 //   [623e88] += [623e9c]   [623e84] += [638ce4]   [623e8c] += [638cec]
 //   [623e90] += [62290c]   [623e94] += [622910]   [623e98] += [622914]
 // eax leaves holding the last addend and the flags are those of the last add.
-void __cdecl FUN_004197ec(gp4::Regs* r) {
+void __cdecl CarPhys_AddPassAccelSums(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00623e88) += GP4_GLOBAL(uint32_t, 0x00623e9c);
     GP4_GLOBAL(uint32_t, 0x00623e84) += GP4_GLOBAL(uint32_t, 0x00638ce4);
     GP4_GLOBAL(uint32_t, 0x00623e8c) += GP4_GLOBAL(uint32_t, 0x00638cec);
@@ -31,4 +32,4 @@ void __cdecl FUN_004197ec(gp4::Regs* r) {
     r->eax = b;
     r->eflags = fl;
 }
-GP4_IMPL(0x004197ec, FUN_004197ec, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004197ec, CarPhys_AddPassAccelSums, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

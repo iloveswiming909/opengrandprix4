@@ -17,12 +17,14 @@ static inline uint32_t negFlags32(uint32_t value) {
         | (value == 0x80000000u ? 0x800u : 0u);
 }
 
-// Runs the condition-table pass 0x004389a5 for the record in esi with the mask DAT_00629e1c and the
-// vector (DAT_00629dd4/d8/dc), then for the record in ebx with the mask DAT_00629e44 and the
+// Runs the condition-table pass 0x004389a5 for the record in esi with the mask g_dwCarCollA_HitPartsLatched and the
+// vector (g_nCarDamage_ImpactVec_X/d8/dc), then for the record in ebx with the mask g_dwCarCollB_HitPartsLatched and the
 // negated vector, so the second record sees the opposite direction. The vector is restored; pushal /
 // popal keep every register, so only the flags of the very last `neg` remain.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dwCarCollA_HitPartsLatched, g_dwCarCollB_HitPartsLatched, g_nCarDamage_ImpactVec_X.
 // FUNCTION: GP4 0x00438a41
-void __cdecl FUN_00438a41(gp4::Regs* r) {
+void __cdecl CarColl_ApplyImpactDamageBothCars_ESI_EBX(gp4::Regs* r) {
     gp4::Regs first = *r;
     first.st_in = 0;
     first.st_out = 0;
@@ -48,4 +50,4 @@ void __cdecl FUN_00438a41(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | negFlags32(last);
 }
-GP4_IMPL(0x00438a41, FUN_00438a41, "regs(ebx:rec[0x66fef0,0x41c,0..21], esi:rec[0x66fef0,0x41c,0..21]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00438a41, CarColl_ApplyImpactDamageBothCars_ESI_EBX, "regs(ebx:rec[0x66fef0,0x41c,0..21], esi:rec[0x66fef0,0x41c,0..21]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

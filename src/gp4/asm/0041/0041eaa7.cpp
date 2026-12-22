@@ -9,11 +9,13 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (value & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dTrackSeg_BankScale_2PowMinus28, g_nFpu_ScratchInt.
 // FUNCTION: GP4 0x0041eaa7
-// eax = -round(record.dword[0x150] * DAT_006f2a04 * esi), the product kept at 80 bits on the x87
-// stack; the rounded value is also left in DAT_006f2bf4 (esi is stored there and reloaded by FILD).
+// eax = -round(record.dword[0x150] * g_dTrackSeg_BankScale_2PowMinus28 * esi), the product kept at 80 bits on the x87
+// stack; the rounded value is also left in g_nFpu_ScratchInt (esi is stored there and reloaded by FILD).
 // The flags are those of "neg eax".
-void __cdecl FUN_0041eaa7(gp4::Regs* r) {
+void __cdecl TrackSurf_CalcCrossSlopeHeightOffset_EDI_ESI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
     const gp4::x87::Ext coefficient =
@@ -32,4 +34,4 @@ void __cdecl FUN_0041eaa7(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041eaa7, FUN_0041eaa7, "regs(edi:ptr[0x158]:bytes, esi:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=multiply_0040ce7b")
+GP4_IMPL(0x0041eaa7, TrackSurf_CalcCrossSlopeHeightOffset_EDI_ESI, "regs(edi:ptr[0x158]:bytes, esi:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=multiply_0040ce7b")

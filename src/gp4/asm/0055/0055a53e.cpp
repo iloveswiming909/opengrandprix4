@@ -7,8 +7,9 @@
 // gets 0x0c set. The index (0xffff when inactive, else the new one) is stored in the byte +0x23.
 // Leaves ax = the new index, ebx = index & 3 and cl = the table byte (active case) and the flags
 // of the last instruction executed.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055a53e
-void __cdecl FUN_0055a53e(gp4::Regs* r) {
+void __cdecl TrackFeat_SetSeg23ListIndexForBits2_3_EDI(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(r->edi);
     uint32_t eax = r->eax;
     uint32_t ebx = r->ebx;
@@ -48,4 +49,4 @@ void __cdecl FUN_0055a53e(gp4::Regs* r) {
     r->ecx = ecx;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0055a53e, FUN_0055a53e, "regs(edi:ptr[0x44]:bytes, eax:u32, ebx:u32, ecx:u32) -> (eax, ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0055a53e, TrackFeat_SetSeg23ListIndexForBits2_3_EDI, "regs(edi:ptr[0x44]:bytes, eax:u32, ebx:u32, ecx:u32) -> (eax, ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

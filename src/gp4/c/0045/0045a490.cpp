@@ -26,7 +26,7 @@ static void copyN(gp4::Regs& c, char* dst, const char* src, int n) {
 // Reads one text token at the parser cursor into Token12: a quoted string, or text up to the nearest
 // ',' or ';'. Then (unless the flag is 1) advances the cursor past the next ',' or ';'.
 // FUNCTION: GP4 0x0045a490
-void __cdecl FUN_0045a490(gp4::Regs* r) {
+void __cdecl TextParser_ReadToken(gp4::Regs* r) {
     Parser_0045a490* self = reinterpret_cast<Parser_0045a490*>(r->ecx);
     gp4::Regs c = *r;
     const char* p = self->Cursor08;
@@ -75,4 +75,4 @@ void __cdecl FUN_0045a490(gp4::Regs* r) {
     self->Cursor08 = self->Cursor08 + 1;
     r->edx = c.edx;
 }
-GP4_IMPL(0x0045a490, FUN_0045a490, "regs(ecx:ptr[0x100]:{8:ptr[0x40]:u8{0x2c,0x3b,0x31,0x22,0x2e,0x41}, 0x10:u8{0,1,2}}, edx:u32) -> (edx)")
+GP4_IMPL(0x0045a490, TextParser_ReadToken, "regs(ecx:ptr[0x100]:{8:ptr[0x40]:u8{0x2c,0x3b,0x31,0x22,0x2e,0x41}, 0x10:u8{0,1,2}}, edx:u32) -> (edx)")

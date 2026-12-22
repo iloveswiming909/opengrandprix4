@@ -4,8 +4,9 @@
 // `mov ecx, 1; call 0x00541e4d; jmp [0x008334d7]`: runs the pending-state reset 0x00541e4d with
 // ecx = 1, then tail-jumps through the handler pointer stored (unaligned) at 0x008334d7. Registers
 // and flags come straight back from the handler.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00531fc8
-void __cdecl FUN_00531fc8(gp4::Regs* r) {
+void __cdecl Menu_Op02_FadeOutAndQuitGame_NoReturn(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -21,4 +22,4 @@ void __cdecl FUN_00531fc8(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00531fc8, FUN_00531fc8, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x00531fc8, Menu_Op02_FadeOutAndQuitGame_NoReturn, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")

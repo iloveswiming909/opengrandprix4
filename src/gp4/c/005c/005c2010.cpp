@@ -17,7 +17,7 @@ struct Holder_005c2010 {
 // Tells the holder's current gadget (vtable slot +0x60) to close, releases its selection through 0x005bfba0 when its
 // type is 3, and clears the holder's current-gadget pointer. Regs routine: callers read edx as left here.
 // FUNCTION: GP4 0x005c2010
-void __cdecl FUN_005c2010(gp4::Regs* r) {
+void __cdecl GadgetHolder_CloseCurrent(gp4::Regs* r) {
     Holder_005c2010* self = (Holder_005c2010*)r->ecx;
     Gadget_005c2010* g = self->Current1c;
     if (g != nullptr) {
@@ -37,4 +37,4 @@ void __cdecl FUN_005c2010(gp4::Regs* r) {
         self->Current1c = nullptr;
     }
 }
-GP4_IMPL(0x005c2010, FUN_005c2010, "regs(ecx:ptr[0x100]:layout=holder_005c2010, edx:u32) -> (edx); pop=0")
+GP4_IMPL(0x005c2010, GadgetHolder_CloseCurrent, "regs(ecx:ptr[0x100]:layout=holder_005c2010, edx:u32) -> (edx); pop=0")

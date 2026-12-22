@@ -5,8 +5,9 @@
 // load every frame number from [edi+0xc] to [edi+0x10] through 0x00527dee, then 0x0053646a closes the
 // frame file. The loop is kept as the original wrote it. Every register comes back from 0x0053646a
 // unchanged; the flags are those of its `cmp byte [0x81ea2c], 0`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00528450
-void __cdecl FUN_00528450(gp4::Regs* r) {
+void __cdecl MenuAnim_PreloadDefFrames_EDI(gp4::Regs* r) {
     gp4::Regs c = *r;
     gp4::call_regs(0x00527d03, c);
     if ((c.eflags & 1u) == 0u) {
@@ -25,4 +26,4 @@ void __cdecl FUN_00528450(gp4::Regs* r) {
     r->edi = c.edi;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00528450, FUN_00528450, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00528450, MenuAnim_PreloadDefFrames_EDI, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

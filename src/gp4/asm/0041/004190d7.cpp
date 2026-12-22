@@ -49,13 +49,15 @@ struct Unknown_004190d7_Wheel {
     uint8_t Unknown2F[0x300 - 0x2f];
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nTyreSmoke_LongSlipMin, g_nTyreSmoke_SideSlipMin.
 // FUNCTION: GP4 0x004190d7
 // esi = car record; its dword +0x240 holds one byte per wheel (the wheel is considered when the byte
 // is below 0x20). A considered wheel (byte +0x2e bit 5 clear, byte +0x2d zero) sets bit 3 of +0x86
-// and bit (3 - wheel) of +0x76 when |dword +0x20| >= DAT_00626934 or |dword +0x28| >= DAT_00626938.
+// and bit (3 - wheel) of +0x76 when |dword +0x20| >= g_nTyreSmoke_SideSlipMin or |dword +0x28| >= g_nTyreSmoke_LongSlipMin.
 // ebx = 0x006380d8, ecx = the top byte of +0x240, eax = the last absolute value loaded, the flags
 // those of the last comparison / or.
-void __cdecl FUN_004190d7(gp4::Regs* r) {
+void __cdecl Car_SetTyreSmokeWheelBits_ESI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t ecx = GP4_FIELD(uint32_t, car, 0x240);
     uint32_t eax = r->eax;
@@ -108,4 +110,4 @@ void __cdecl FUN_004190d7(gp4::Regs* r) {
     r->ecx = ecx;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004190d7, FUN_004190d7, "regs(eax:u32, esi:ptr[0x248]:layout=rec_004190d7) -> (eax, ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=telem_00418942+wheels_004190d7")
+GP4_IMPL(0x004190d7, Car_SetTyreSmokeWheelBits_ESI, "regs(eax:u32, esi:ptr[0x248]:layout=rec_004190d7) -> (eax, ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=telem_00418942+wheels_004190d7")

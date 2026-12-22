@@ -46,6 +46,7 @@ static __declspec(noinline) void setRearSlots(uint8_t* records, int32_t scaled) 
     GP4_FIELD(int32_t, records, 0x5c8) = scaled;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041062a
 // esi = wheel body. After 0x00405893 the four dwords [0x0060309c..0x006030a8] are clamped at zero and
 // stored at +0x2ec/+0x2f0/+0x2f4/+0x2f8 and +0x2bc/+0x2c0/+0x2c4/+0x2c8. When the word +0x27e is
@@ -54,7 +55,7 @@ static __declspec(noinline) void setRearSlots(uint8_t* records, int32_t scaled) 
 // [0x0062244c] = 1, and +0x2ec/+0x2bc/+0x2f0/+0x2c0 cleared). ebx = 0x6380d8, eax = 0 when the word is
 // nonzero (else the last clamped value). The flags are those of the final `test word` (word zero) or
 // of the second `shl eax, 10`.
-void __cdecl FUN_0041062a(gp4::Regs* r) {
+void __cdecl Susp_SetStaticLoadsFromCornerModel_ESI(gp4::Regs* r) {
     uint8_t* body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs c = *r;
@@ -102,4 +103,4 @@ void __cdecl FUN_0041062a(gp4::Regs* r) {
     r->eax = static_cast<uint32_t>(value);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041062a, FUN_0041062a, "regs(esi:ptr[0x300]:i16[-1..1], edi:rec[0x8943a0,0x160,0..25]) -> (eax, ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00405489+engine_00413606+ring_008943a0+bank_004279ab+state_0041062a")
+GP4_IMPL(0x0041062a, Susp_SetStaticLoadsFromCornerModel_ESI, "regs(esi:ptr[0x300]:i16[-1..1], edi:rec[0x8943a0,0x160,0..25]) -> (eax, ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00405489+engine_00413606+ring_008943a0+bank_004279ab+state_0041062a")

@@ -5,8 +5,9 @@
 // draws the element (group ebp, record edx, element record ebx, frame eax) and popal restores every
 // register, so only the flags survive: those of `cmp byte [0x7ad844], 0xff` when the gate is closed,
 // otherwise whatever the thunk's last flag writer left.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051d1d0
-void __cdecl FUN_0051d1d0(gp4::Regs* r) {
+void __cdecl HudSprite_DrawFrameAtSlot_IfEnabled(gp4::Regs* r) {
     const uint8_t mode = GP4_GLOBAL(uint8_t, 0x007ad844);
     if (mode == 0xffu) {
         gp4::Regs c = *r;
@@ -19,4 +20,4 @@ void __cdecl FUN_0051d1d0(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(mode, 0xffu));
 }
-GP4_IMPL(0x0051d1d0, FUN_0051d1d0, "regs(eax:u32[0..15], ebx:u32[0..40], edx:u32[0..4], ebp:u32[0..34]) -> (cf, pf, af, zf, sf, of); globals=layout=gfx_0051d1df")
+GP4_IMPL(0x0051d1d0, HudSprite_DrawFrameAtSlot_IfEnabled, "regs(eax:u32[0..15], ebx:u32[0..40], edx:u32[0..4], ebp:u32[0..34]) -> (cf, pf, af, zf, sf, of); globals=layout=gfx_0051d1df")

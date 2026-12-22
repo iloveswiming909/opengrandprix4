@@ -83,8 +83,9 @@ static inline void markRecord(uint32_t record) {
 // peaks whose 0x43edd3/0x43ee18 values pass the thresholds in byte +0x73 and, when any was
 // marked, flags the first and last records of the range (+0x73 bits 0x10 / 0x20).
 // pushal/popal keep every register; the flags are those of the last compare/test/or.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043ef49
-void __cdecl FUN_0043ef49(gp4::Regs* r) {
+void __cdecl RLCorner_FindApexesInSideRun(gp4::Regs* r) {
     const uint32_t firstIndex = GP4_GLOBAL(uint32_t, 0x00627b28);
     uint32_t count = GP4_GLOBAL(uint32_t, 0x00627b24) - firstIndex + 1u;
     uint32_t flags = cmpFlags32(count, 3u);
@@ -174,4 +175,4 @@ void __cdecl FUN_0043ef49(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~kArithFlags) | flags;
 }
-GP4_IMPL(0x0043ef49, FUN_0043ef49, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_0043edd3+ring_008943a0+words_008943a0+idx_0043ef49")
+GP4_IMPL(0x0043ef49, RLCorner_FindApexesInSideRun, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_0043edd3+ring_008943a0+words_008943a0+idx_0043ef49")

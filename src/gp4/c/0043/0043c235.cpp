@@ -19,6 +19,7 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
         | ((~(left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043c235
 // Rate-limited refresh of the six blended values (0x0043c083): while the "armed" byte [0x63b860]
 // is 0xff and a due time [0x63b8e4] is set, the refresh is skipped until the race clock
@@ -26,7 +27,7 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
 // stay). Otherwise [0x62278c] = word [0x66d89c], 0x0043c083 runs (pushal/popal) and the next due
 // time becomes clock + 3000 (the flags are those of that add), the armed byte 0xff. eax is the
 // zero-extended word in that case.
-void __cdecl FUN_0043c235(gp4::Regs* r) {
+void __cdecl TrackWet_RefreshHistogramEvery3s(gp4::Regs* r) {
     if (GP4_GLOBAL(uint8_t, 0x0063b860) == 0xffu && GP4_GLOBAL(uint32_t, 0x0063b8e4) != 0u) {
         const uint32_t negatedDue = 0u - GP4_GLOBAL(uint32_t, 0x0063b8e4);
         const uint32_t clock = GP4_GLOBAL(uint32_t, 0x0066d814);
@@ -54,4 +55,4 @@ void __cdecl FUN_0043c235(gp4::Regs* r) {
     r->eax = c.eax;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags32(clockNow, 0xbb8u);
 }
-GP4_IMPL(0x0043c235, FUN_0043c235, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=ring_0040c0ae+lim_00937dd0+state_0043c1ba+state_0040b99a+map_0040c43b+state_0040bb26+clock_0066d814+state_0043c235")
+GP4_IMPL(0x0043c235, TrackWet_RefreshHistogramEvery3s, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=ring_0040c0ae+lim_00937dd0+state_0043c1ba+state_0040b99a+map_0040c43b+state_0040bb26+clock_0066d814+state_0043c235")

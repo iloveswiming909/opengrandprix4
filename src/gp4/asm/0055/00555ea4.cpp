@@ -16,13 +16,14 @@ static __declspec(noinline) uint16_t* LinkWordAddress(uint32_t index) {
     return reinterpret_cast<uint16_t*>(static_cast<uintptr_t>(0x00965a36u + index * 8u));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00555ea4
 // pushal wrapper. Appends a new entry (dword eax, word si) at the end of the table at 0x965a30
 // (count at 0x965a2c, 999 entries; a full table is an int3 assertion) and links its index onto
 // the chain of record ebx: the head +0x98 is set when empty, else the old tail's link word
 // (+6) is set; the tail +0x9a is always the new index. popal restores every GPR; the flags are
 // those of `inc dword [0x965a2c]` (CF still from `or edx, edx`, i.e. clear).
-void __cdecl FUN_00555ea4(gp4::Regs* r) {
+void __cdecl TrackObjList_AddEntryToSeg_EBX_EAX_SI(gp4::Regs* r) {
     const uint32_t value = r->eax;
     const uint16_t extra = static_cast<uint16_t>(r->esi);
     Unknown_00555ea4_Record* record =
@@ -49,4 +50,4 @@ void __cdecl FUN_00555ea4(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00965a2c) = count + 1u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::inc32(count, gp4::flags::logic32(head)));
 }
-GP4_IMPL(0x00555ea4, FUN_00555ea4, "regs(eax:u32, esi:u32, ebx:ptr[0xa0]:u16{=0,1,2,3,10,500,998}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=idx_00965a2c")
+GP4_IMPL(0x00555ea4, TrackObjList_AddEntryToSeg_EBX_EAX_SI, "regs(eax:u32, esi:u32, ebx:ptr[0xa0]:u16{=0,1,2,3,10,500,998}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=idx_00965a2c")

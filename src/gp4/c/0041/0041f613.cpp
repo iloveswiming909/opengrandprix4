@@ -54,8 +54,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return ((value & 1u) == 0u) ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041f613
-void __cdecl FUN_0041f613(gp4::Regs* r) {
+void __cdecl Susp_CalcSpringAndTyreForces_ESI(gp4::Regs* r) {
     const uint8_t* const owner = (const uint8_t*)r->esi;
     Unknown_006380d8* const rec = GP4_ARRAY(Unknown_006380d8, 0x006380d8);
     const uint32_t limit = GP4_GLOBAL(uint32_t, 0x00601f14);
@@ -115,4 +116,4 @@ void __cdecl FUN_0041f613(gp4::Regs* r) {
     r->ebp = ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041f613, FUN_0041f613, "regs(esi:ptr[0x418]:layout=rec_0041f613) -> (eax, ebx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0041f613")
+GP4_IMPL(0x0041f613, Susp_CalcSpringAndTyreForces_ESI, "regs(esi:ptr[0x418]:layout=rec_0041f613) -> (eax, ebx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0041f613")

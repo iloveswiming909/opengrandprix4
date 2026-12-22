@@ -16,8 +16,9 @@ static inline uint32_t testFlags16(uint16_t value) {
         | ((value & 0x8000u) != 0u ? 0x80u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041ae14
-void __cdecl FUN_0041ae14(gp4::Regs* r) {
+void __cdecl Gearbox_StartDriveCutOnGearChange_ESI(gp4::Regs* r) {
     uint8_t* body = (uint8_t*)r->esi;
 
     GP4_FIELD(uint16_t, body, 0xa0) = 0x4000u;
@@ -57,4 +58,4 @@ void __cdecl FUN_0041ae14(gp4::Regs* r) {
         r->eax = eax;
     }
 }
-GP4_IMPL(0x0041ae14, FUN_0041ae14, "regs(eax:u32, esi:ptr[0x1b6]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0041ae14, Gearbox_StartDriveCutOnGearChange_ESI, "regs(eax:u32, esi:ptr[0x1b6]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

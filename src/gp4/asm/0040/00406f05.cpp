@@ -53,6 +53,7 @@ struct Unknown_00406f05_Body {
     int16_t Unknown2AC;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00406f05
 // edx < 0 selects the +0x144 / +0x2a4 end points, otherwise +0x14a / +0x2aa. With the fraction
 // t1 = round([0x627950] * [0x6f2b04]) (Q14) it stores P = [0x627820] = lerp(u16 a << 6, u16 b << 6)
@@ -61,7 +62,7 @@ struct Unknown_00406f05_Body {
 // eax = u * Q / P when u < P, otherwise clamp(S - u, 0, B) * Q / B with B = max(min(S - P, S), 1)
 // (a zero P counts as 1). edx = the remainder. ecx, ebp and esi are preserved; the flags are those
 // of the imul before the idiv (idiv leaves them).
-void __cdecl FUN_00406f05(gp4::Regs* r) {
+void __cdecl TrackPos_CalcEdgeStripRidgeHeight_EDXside_EDI(gp4::Regs* r) {
     using namespace gp4::x87;
 
     const Unknown_00406f05_Body* body = reinterpret_cast<const Unknown_00406f05_Body*>(static_cast<uintptr_t>(r->edi));
@@ -133,4 +134,4 @@ void __cdecl FUN_00406f05(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(remainder);
     r->eflags = (r->eflags & ~0x8d5u) | imulFlags32(product);
 }
-GP4_IMPL(0x00406f05, FUN_00406f05, "regs(edx:i32, edi:ptr[0x2b0]:layout=seg_00406f05) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=frac_00627950")
+GP4_IMPL(0x00406f05, TrackPos_CalcEdgeStripRidgeHeight_EDXside_EDI, "regs(edx:i32, edi:ptr[0x2b0]:layout=seg_00406f05) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=frac_00627950")

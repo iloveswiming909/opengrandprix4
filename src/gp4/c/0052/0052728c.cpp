@@ -15,11 +15,12 @@ static inline int32_t signExtend16(uint32_t v) {
     return static_cast<int32_t>(static_cast<int16_t>(v));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052728c
 // Three 16-bit angles at 0x00679b90 / 0x00679b5e / 0x00891510: table value of each into 0x008755dc /
 // 0x008755e4 / 0x008755ec and the table value of (0x4000 - angle) into 0x008755d8 / 0x008755e0 /
 // 0x008755e8. Returns the last first-value in eax and the last second-value in edx.
-void __cdecl FUN_0052728c(gp4::Regs* r) {
+void __cdecl Cam_CalcYawPitchRollSinCos(gp4::Regs* r) {
     uint32_t flags;
     int32_t first = 0;
     int32_t second = 0;
@@ -46,4 +47,4 @@ void __cdecl FUN_0052728c(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(second);
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d5u);
 }
-GP4_IMPL(0x0052728c, FUN_0052728c, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0052728c, Cam_CalcYawPitchRollSinCos, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

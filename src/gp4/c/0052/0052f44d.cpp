@@ -6,6 +6,7 @@ static __declspec(noinline) uint32_t KindOf(uint32_t key) {
     return GP4_ARRAY(uint8_t, 0x0081e9a7)[key];
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052f44d
 // Stores the current path buffer (0x104 bytes at 0x81e7f2) into the four 0x105-byte path records
 // at 0x82474b, for the drive character in al. The character is translated through 0x54d755; only
@@ -15,7 +16,7 @@ static __declspec(noinline) uint32_t KindOf(uint32_t key) {
 // left as ah = translated character, al = the last byte the scan loaded or translated; the flags
 // are those of the last flag writer (`cmp al, 4` when the table entry is not 3/4/5, `cmp ah, al`
 // on a first-scan match, `cmp byte [edi], 0` on an empty-record match, else `dec ecx`).
-void __cdecl FUN_0052f44d(gp4::Regs* r) {
+void __cdecl FileDlg_RememberCurrentPathForDrive_AL(gp4::Regs* r) {
     gp4::Regs first = *r;
     gp4::call_regs(0x0054d755, first);
     const uint32_t key = first.eax & 0xffu;
@@ -81,4 +82,4 @@ void __cdecl FUN_0052f44d(gp4::Regs* r) {
     r->eax = eax;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0052f44d, FUN_0052f44d, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=drives_0082474b+xlat_00833e18+kind_0052f44d")
+GP4_IMPL(0x0052f44d, FileDlg_RememberCurrentPathForDrive_AL, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=drives_0082474b+xlat_00833e18+kind_0052f44d")

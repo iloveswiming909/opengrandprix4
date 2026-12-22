@@ -15,8 +15,9 @@ static inline uint32_t parity_flag(uint32_t value) {
     return (b & 1u) ? 0u : 4u;   // PF set when the low byte has an even number of set bits
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00425bed
-void __cdecl FUN_00425bed(gp4::Regs* r) {
+void __cdecl CornerSpeed_CurvatureForEdgeLane_EBX_ESI(gp4::Regs* r) {
     uint8_t* block = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
     uint8_t* state = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
@@ -65,4 +66,4 @@ void __cdecl FUN_00425bed(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(static_cast<uint64_t>(product) >> 32);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00425bed, FUN_00425bed, "regs(ebx:ptr[0x10]:layout=blk_00425bed, esi:ptr[0x170]:layout=car_00425bed) -> (eax, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00425bed, CornerSpeed_CurvatureForEdgeLane_EBX_ESI, "regs(ebx:ptr[0x10]:layout=blk_00425bed, esi:ptr[0x170]:layout=car_00425bed) -> (eax, edx, cf, pf, af, zf, sf, of)")

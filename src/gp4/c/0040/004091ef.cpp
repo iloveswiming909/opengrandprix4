@@ -1,10 +1,11 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004091ef
 // Initialises the 22 car records of the 0x41c-stride array at 0x0066fef0: for record i it calls
 // 0x00409213 with ebx = i, esi = the record and al = the key byte [0x0066d8f4 + i]. The pushal/popal
 // pair preserves every GPR; the flags are those of the last "cmp ebx, 0x16" (equal).
-void __cdecl FUN_004091ef(gp4::Regs* r) {
+void __cdecl Cars_ClearAndAssignFromFieldList22(gp4::Regs* r) {
     gp4::Regs call = *r;
     call.st_in = 0;
     call.st_out = 0;
@@ -23,4 +24,4 @@ void __cdecl FUN_004091ef(gp4::Regs* r) {
     // last flag writer: cmp ebx, 0x16 with ebx equal -> ZF = PF = 1
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x004091ef, FUN_004091ef, "regs(eax:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004091ef, Cars_ClearAndAssignFromFieldList22, "regs(eax:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

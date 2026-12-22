@@ -33,13 +33,14 @@ static inline uint32_t addFlags16(uint32_t left, uint32_t right) {
         | ((~(left ^ right) & (left ^ result) & 0x8000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041b3d9
 // Steering/response value for the car record at esi: eax = the response curve 0x0041b286 of the
 // incoming eax, or (record bit 0x80 of +0xcd) -(round([0x6020d8 + 0x60 * byte +0x202]) >> 8), the
 // rounded integer also being kept in [0x6f2bf4]. Every register except eax is restored. When
 // edx == -1 the result is also stored in [0x602928] and (word [0x679c1c] - result) sign-extended in
 // [0x60292c]; the flags are those of that 16-bit add, otherwise those of `cmp edx, -1`.
-void __cdecl FUN_0041b3d9(gp4::Regs* r) {
+void __cdecl CockpitRoll_GetCorrection_EAX_EDX_RetEAX(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t mode = r->edx;
 
@@ -69,4 +70,4 @@ void __cdecl FUN_0041b3d9(gp4::Regs* r) {
     r->eax = static_cast<uint32_t>(result);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041b3d9, FUN_0041b3d9, "regs(eax:i32, edx:i32[-1..0], esi:ptr[0x420]:layout=car_0042ba87+slot_0041b3d9) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tab_006020d8")
+GP4_IMPL(0x0041b3d9, CockpitRoll_GetCorrection_EAX_EDX_RetEAX, "regs(eax:i32, edx:i32[-1..0], esi:ptr[0x420]:layout=car_0042ba87+slot_0041b3d9) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tab_006020d8")

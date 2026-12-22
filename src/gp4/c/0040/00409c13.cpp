@@ -28,8 +28,9 @@ static inline uint32_t advanceFlags(uint32_t before, uint32_t after) {
         | (((~(before ^ increment)) & (before ^ after) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00409c13
-void __cdecl FUN_00409c13(gp4::Regs* r) {
+void __cdecl PlayerAlt_ResolveCarFromDriverId(gp4::Regs* r) {
     const uint32_t incomingEax = r->eax;
     const uint8_t sought = GP4_GLOBAL(uint8_t, 0x0066d87e);
     GP4_GLOBAL(uint32_t, 0x0066d82c) = 0u;
@@ -53,4 +54,4 @@ void __cdecl FUN_00409c13(gp4::Regs* r) {
     r->eax = (incomingEax & 0xffffff00u) | sought;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00409c13, FUN_00409c13, "regs(eax:i32, ecx:i32, esi:i32) -> (eax, ecx, esi, cf, pf, af, zf, sf, of); globals=layout=search_0066d82c")
+GP4_IMPL(0x00409c13, PlayerAlt_ResolveCarFromDriverId, "regs(eax:i32, ecx:i32, esi:i32) -> (eax, ecx, esi, cf, pf, af, zf, sf, of); globals=layout=search_0066d82c")

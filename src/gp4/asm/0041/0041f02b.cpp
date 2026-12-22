@@ -14,6 +14,7 @@ static __declspec(noinline) const uint8_t* surfaceEntry(uint32_t surfaceType) {
     return GP4_ARRAY(const uint8_t, 0x00675a82) + surfaceType * 10u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041f02b
 // Surface/grip sampling for the four wheel positions. eax (low word) is an angle, edx a height and edi
 // the segment record whose word +0 is subtracted from the angle. The cosine/sine (Q14, table
@@ -23,7 +24,7 @@ static __declspec(noinline) const uint8_t* surfaceEntry(uint32_t surfaceType) {
 // entry (0x00675a82 + 10 * word +0x7a) the limits 0x00602fa4 / 0x00602fa0 are derived and each of the
 // four samples goes through 0x0041ef48; the four result bytes are packed into eax (first sample in the
 // low byte). Every register but eax is restored; the flags are those of the final "cmp ecx, 4".
-void __cdecl FUN_0041f02b(gp4::Regs* r) {
+void __cdecl TrackWet_CalcWetnessUnder4Wheels_RetEAX(gp4::Regs* r) {
     const Unknown_0041f02b_Segment* segment =
         reinterpret_cast<const Unknown_0041f02b_Segment*>(static_cast<uintptr_t>(r->edi));
     const uint32_t height = r->edx;
@@ -126,4 +127,4 @@ void __cdecl FUN_0041f02b(gp4::Regs* r) {
     r->eax = packed;
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0041f02b, FUN_0041f02b, "regs(eax:u32, edx:i32[-32768..32767], edi:rec[0x8943a0,0x160,0..25]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=surf_0041f02b")
+GP4_IMPL(0x0041f02b, TrackWet_CalcWetnessUnder4Wheels_RetEAX, "regs(eax:u32, edx:i32[-32768..32767], edi:rec[0x8943a0,0x160,0..25]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=surf_0041f02b")

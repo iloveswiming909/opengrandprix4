@@ -15,8 +15,9 @@ static __declspec(noinline) uint32_t Block() {
 // index - limit + 1 (written back as cursor + d - limit + 1).
 // Exit registers: edi = 0x00830b00, ecx = the count, eax = the last computed value; the flags are those of the
 // last flag writer on the path.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00543942
-void __cdecl FUN_00543942(gp4::Regs* r) {
+void __cdecl DatalogMenu_ScrollToSelected(gp4::Regs* r) {
     const uint32_t block = Block();
     const int32_t count = GP4_FIELD(int32_t, block, 4);
     const uint32_t limit = GP4_FIELD(uint32_t, block, 8);
@@ -60,4 +61,4 @@ void __cdecl FUN_00543942(gp4::Regs* r) {
     r->edi = block;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00543942, FUN_00543942, "regs(eax:u32) -> (eax, ecx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sort_00542224+recs_005438a0+cur_00543942")
+GP4_IMPL(0x00543942, DatalogMenu_ScrollToSelected, "regs(eax:u32) -> (eax, ecx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sort_00542224+recs_005438a0+cur_00543942")

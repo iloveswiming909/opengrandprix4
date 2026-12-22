@@ -7,8 +7,9 @@
 // clamped to 0..7, signed 16-bit) are widened into 0x00874a48[n]/0x00874aac[n] and
 // 0x00874a5c[n]/0x00874ac0[n], and the word at esi + 2 goes to 0x00874a84[n] and 0x00874ae8[n].
 // Every register comes back unchanged; the flags are those of the last `add ebx, 2` (18 + 2).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00557e76
-void __cdecl FUN_00557e76(gp4::Regs* r) {
+void __cdecl TrackFeat_SetGroupMarkIntervals_EAXgroups_ESI(gp4::Regs* r) {
     uint32_t mask = r->eax;
     const uint8_t* entry = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
 
@@ -42,4 +43,4 @@ void __cdecl FUN_00557e76(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(18u, 2u));
 }
-GP4_IMPL(0x00557e76, FUN_00557e76, "regs(eax:u32, esi:ptr[0x10]:i16[-3..12]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=steps_00875918")
+GP4_IMPL(0x00557e76, TrackFeat_SetGroupMarkIntervals_EAXgroups_ESI, "regs(eax:u32, esi:ptr[0x10]:i16[-3..12]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=steps_00875918")

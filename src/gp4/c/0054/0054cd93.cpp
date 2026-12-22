@@ -16,8 +16,9 @@ static __declspec(noinline) uint32_t OffsetOf(const void* base, uint32_t offset)
     return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(base)) + offset;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054cd93
-void __cdecl Lang_BuildStringTable(gp4::Regs* r) {
+void __cdecl Text_BuildPtrTableFromStrFile(gp4::Regs* r) {
     const uint32_t empty = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(GP4_ARRAY(const char, 0x00835807)));
     gp4::Regs c = *r;
 
@@ -114,4 +115,4 @@ void __cdecl Lang_BuildStringTable(gp4::Regs* r) {
     const uint32_t lastEntry = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(out - 1));
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::dec32(1u, gp4::flags::add32(lastEntry, 4u)));
 }
-GP4_IMPL(0x0054cd93, Lang_BuildStringTable, "regs() -> (cf, pf, af, zf, sf, of); gfields={0x00838bcc:ptr[0x4000]:{0:u32{=0xb90,0xb90,0xb90,0x10,0xb91}, 4*0xfff/4:u32{=0,0,0x41004100,0x00410041,0x20ff0041,0x41414100,0x00ff0000}}, 0x0082915a:u32{=0,1,2,3,4}, 0x00829162*0x80/1:u8{=0,0,0x41,0x20}, 0x0083157c:u32{=0,1,2,3,4,5,6,7,8}, 0x00831584*0x100/1:u8{=0,0,0x41,0x20}, 0x0066bac0*0x30/1:u8[0..39], 0x0066bac0:u8{=0,0x53,0x53}, 0x0066bcc0*0x30/1:u8[0..39], 0x0066bcc0:u8{=0,0x41,0x42}, 0x0066bec0:u8{=0}}")
+GP4_IMPL(0x0054cd93, Text_BuildPtrTableFromStrFile, "regs() -> (cf, pf, af, zf, sf, of); gfields={0x00838bcc:ptr[0x4000]:{0:u32{=0xb90,0xb90,0xb90,0x10,0xb91}, 4*0xfff/4:u32{=0,0,0x41004100,0x00410041,0x20ff0041,0x41414100,0x00ff0000}}, 0x0082915a:u32{=0,1,2,3,4}, 0x00829162*0x80/1:u8{=0,0,0x41,0x20}, 0x0083157c:u32{=0,1,2,3,4,5,6,7,8}, 0x00831584*0x100/1:u8{=0,0,0x41,0x20}, 0x0066bac0*0x30/1:u8[0..39], 0x0066bac0:u8{=0,0x53,0x53}, 0x0066bcc0*0x30/1:u8[0..39], 0x0066bcc0:u8{=0,0x41,0x42}, 0x0066bec0:u8{=0}}")

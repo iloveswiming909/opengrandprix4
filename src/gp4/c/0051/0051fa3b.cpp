@@ -11,8 +11,9 @@ struct Unknown_00a69878 {
 // Copies the four dwords +0x118, +0x11c, +0x120, +0x124 of the record at [0x00a69878] to the globals
 // 0x00a6987c, 0x00a69880, 0x00a69884, 0x00a69888 (pairs loaded and stored in the original order).
 // pushal/popal wrapper: no register or flag changes.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051fa3b
-void __cdecl FUN_0051fa3b(gp4::Regs* /*r*/) {
+void __cdecl CarAnimBridge_GetSegBoundaryPoints_878(gp4::Regs* /*r*/) {
     const Unknown_00a69878* rec = reinterpret_cast<const Unknown_00a69878*>(GP4_GLOBAL(uint32_t, 0x00a69878));
     uint32_t first = rec->Unknown118;
     uint32_t second = rec->Unknown11C;
@@ -23,4 +24,4 @@ void __cdecl FUN_0051fa3b(gp4::Regs* /*r*/) {
     GP4_GLOBAL(uint32_t, 0x00a69884) = first;
     GP4_GLOBAL(uint32_t, 0x00a69888) = second;
 }
-GP4_IMPL(0x0051fa3b, FUN_0051fa3b, "regs() -> (); globals=layout=ptr_00a69878")
+GP4_IMPL(0x0051fa3b, CarAnimBridge_GetSegBoundaryPoints_878, "regs() -> (); globals=layout=ptr_00a69878")

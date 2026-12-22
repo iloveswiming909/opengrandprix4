@@ -67,8 +67,9 @@ static inline uint32_t callChecked(gp4::Regs& c, uint32_t address) {
 // does (stc), CF = 0 (clc) at the first failed test. Along the way it clears the deferred-state bits
 // (+0x179 bit 0, +0x230 bit 6, +0x203 bit 5) once the timer word at +0x1f0 has run out of [0x66d814].
 // The other flags are those of the last test / compare executed.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00413dd5
-void __cdecl FUN_00413dd5(gp4::Regs* r) {
+void __cdecl Car_CheckReturnToTrackModel_CF(gp4::Regs* r) {
     uint8_t* body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     gp4::Regs c = *r;
     uint32_t flags;
@@ -163,4 +164,4 @@ void __cdecl FUN_00413dd5(gp4::Regs* r) {
     }
     finish(r, c, flags, 1u);
 }
-GP4_IMPL(0x00413dd5, FUN_00413dd5, "regs(eax:u32, esi:ptr[0x35c]:layout=rec_00413dd5, edi:ptr[0x6a]:layout=edi_00413d49) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00413dd5+state_00413d01")
+GP4_IMPL(0x00413dd5, Car_CheckReturnToTrackModel_CF, "regs(eax:u32, esi:ptr[0x35c]:layout=rec_00413dd5, edi:ptr[0x6a]:layout=edi_00413d49) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00413dd5+state_00413d01")

@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043260e
-void __cdecl FUN_0043260e(gp4::Regs* r) {
+void __cdecl PitStop_StopEngineOutsideRace_ESI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t self = r->esi;
 
@@ -21,4 +22,4 @@ void __cdecl FUN_0043260e(gp4::Regs* r) {
     gp4::call_regs(0x00418097, callee);
     *r = callee;
 }
-GP4_IMPL(0x0043260e, FUN_0043260e, "regs(esi:ptr[0x106]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=state_0043260e")
+GP4_IMPL(0x0043260e, PitStop_StopEngineOutsideRace_ESI, "regs(esi:ptr[0x106]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=state_0043260e")

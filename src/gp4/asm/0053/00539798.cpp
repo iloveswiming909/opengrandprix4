@@ -28,8 +28,9 @@ static inline uint32_t mulDivClamp(uint32_t a, uint32_t b, uint32_t divisor, uin
 // total), else half the page scaled to the span. Modes 2/3/4 then clear the repeat byte (0x0053daa6)
 // and set pos = clamp((max(y - offset - top - 1, 0) * total / span) + page, .., total) - page,
 // clamped to >= 0. edx returns 0; the flags are those of the last compare/sub on the path taken.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00539798
-void __cdecl FUN_00539798(gp4::Regs* r) {
+void __cdecl MenuItem_ScrollBarVertical_Handler(gp4::Regs* r) {
     uint8_t* const item = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t mode = r->edx;
     uint32_t flags = 0u;
@@ -103,4 +104,4 @@ void __cdecl FUN_00539798(gp4::Regs* r) {
     r->edx = 0u;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00539798, FUN_00539798, "regs(edx:u32{1,2,2,2,3,3,4,4,5,6,0,7}, esi:ptr[0x20]:layout=bar_00539798, eax:u32, ebx:u32, ecx:u32, ebp:u32, edi:u32) -> (eax, ebx, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=layout=thumb_00539798")
+GP4_IMPL(0x00539798, MenuItem_ScrollBarVertical_Handler, "regs(edx:u32{1,2,2,2,3,3,4,4,5,6,0,7}, esi:ptr[0x20]:layout=bar_00539798, eax:u32, ebx:u32, ecx:u32, ebp:u32, edi:u32) -> (eax, ebx, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=layout=thumb_00539798")

@@ -19,10 +19,11 @@ static inline uint32_t cmpFlags32(uint32_t left, uint32_t right) {
         | ((((left ^ right) & (left ^ result)) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00441758
 // eax = the average of the four bytes of the dword +0x240 of the record at esi, capped at 0xb0. ecx and edx
 // are saved and restored; the flags are those of `cmp average, 0xb0` (before the cap).
-void __cdecl FUN_00441758(gp4::Regs* r) {
+void __cdecl Car_GetAvgWheelWetness_ESI_RetEDX(gp4::Regs* r) {
     const uint8_t* const record = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t packed = *reinterpret_cast<const uint32_t*>(record + 0x240);
 
@@ -34,4 +35,4 @@ void __cdecl FUN_00441758(gp4::Regs* r) {
     r->eax = average;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00441758, FUN_00441758, "regs(esi:ptr[0x248]:bytes) -> (eax,cf,pf,af,zf,sf,of)")
+GP4_IMPL(0x00441758, Car_GetAvgWheelWetness_ESI_RetEDX, "regs(esi:ptr[0x248]:bytes) -> (eax,cf,pf,af,zf,sf,of)")

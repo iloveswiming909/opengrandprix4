@@ -26,8 +26,9 @@ struct Unknown_00868598 {
 // the 0x160-byte record at edi (+0xaa/+0x20a when edx == 3, else +0x132/+0x292):
 //   edx = entry[b].+0xc interpolated from entry[a].+0xc, eax = the same for dword +0.
 // edi, esi and ebp are saved and restored; the flags are those of the final "add eax, [esi+...]".
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00403189
-void __cdecl FUN_00403189(gp4::Regs* r) {
+void __cdecl Kerb_LerpInnerOuterDist_EDI(gp4::Regs* r) {
     const int32_t fraction = static_cast<int32_t>(r->eax);
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
@@ -55,4 +56,4 @@ void __cdecl FUN_00403189(gp4::Regs* r) {
     r->edx = valueC;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(shifted0, static_cast<uint32_t>(start->Unknown00), value0);
 }
-GP4_IMPL(0x00403189, FUN_00403189, "regs(eax:i32, edx:u32[2..4], edi:ptr[0x2a0]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00403189, Kerb_LerpInnerOuterDist_EDI, "regs(eax:i32, edx:u32[2..4], edi:ptr[0x2a0]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

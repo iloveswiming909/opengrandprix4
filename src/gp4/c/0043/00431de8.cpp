@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00431de8
-void __cdecl FUN_00431de8(gp4::Regs* r) {
+void __cdecl PitBox_ShiftRaceProfileByDepthCut(gp4::Regs* r) {
     const int32_t delta = GP4_GLOBAL(int32_t, 0x00627888);
 
     if (delta != 0) {
@@ -37,4 +38,4 @@ void __cdecl FUN_00431de8(gp4::Regs* r) {
     // leave ZF=1 and PF=1 with CF/AF/SF/OF clear.
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x00431de8, FUN_00431de8, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00431e58")
+GP4_IMPL(0x00431de8, PitBox_ShiftRaceProfileByDepthCut, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00431e58")

@@ -1,12 +1,13 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00402b4e
 // Builds two Euler-angle rotations (0x00402655 at slot 0x20 from the angles 0x00638030/34/38, at
 // slot 0x40 from the negated 0x00622b44 and 0x00622b40/48), multiplies them (0x00402564), turns the
 // product at slot 0x60 back into angles (0x00402777), converts those to binary angles (0x00402a9a)
 // and stores them as 0x00638034 / 0x00638030 / 0x00638038. The registers on exit are what the
 // callees leave behind (ebx / ecx from the second 0x00402655, edx = 0x60, eax = the last angle).
-void __cdecl FUN_00402b4e(gp4::Regs* r) {
+void __cdecl CarBody_StepAnglesBySpin_Quat(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -41,4 +42,4 @@ void __cdecl FUN_00402b4e(gp4::Regs* r) {
     r->edx = c.edx;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x00402b4e, FUN_00402b4e, "regs() -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00402b4e, CarBody_StepAnglesBySpin_Quat, "regs() -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

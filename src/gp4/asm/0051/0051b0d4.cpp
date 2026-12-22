@@ -4,8 +4,9 @@
 // Scales the three bytes at esi (an RGB triple, 8-bit channels) to 16-bit channels (value << 6) and stores
 // them at 0x00933a14, 0x00933a16 and 0x00933a18. eax is pushed and restored. The flags are those of the last
 // `shl ax, 6` on a zero-extended byte: CF = OF = AF = 0 and SF/ZF/PF of the 16-bit result.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051b0d4
-void __cdecl FUN_0051b0d4(gp4::Regs* r) {
+void __cdecl PalHsv_LoadWorkRgbFrom8Bit_ESI(gp4::Regs* r) {
     const uint32_t esi = r->esi;
 
     GP4_GLOBAL(uint16_t, 0x00933a14) = static_cast<uint16_t>(GP4_FIELD(uint8_t, esi, 0) << 6);
@@ -15,4 +16,4 @@ void __cdecl FUN_0051b0d4(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic16(blue));
 }
-GP4_IMPL(0x0051b0d4, FUN_0051b0d4, "regs(esi:ptr[0x10]:u8{0,0,1,2,0x40,0x80,0xff,3,7,0x20}) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0051b0d4, PalHsv_LoadWorkRgbFrom8Bit_ESI, "regs(esi:ptr[0x10]:u8{0,0,1,2,0x40,0x80,0xff,3,7,0x20}) -> (cf, pf, af, zf, sf, of)")

@@ -14,8 +14,9 @@ struct Unknown_004c88c0 {
 
 // Fills the six floats at out with preset number kind (0..11); any other kind leaves out
 // untouched. A member function: both callers pass the object in ecx, but it is not used.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004c88c0
-void __fastcall FUN_004c88c0(void* self, void* /*edx*/, Unknown_004c88c0* out, uint32_t kind) {
+void __fastcall Weather_GetPresetParams(void* self, void* /*edx*/, Unknown_004c88c0* out, uint32_t kind) {
     (void)self;
     switch (kind) {
     case 0:
@@ -114,5 +115,5 @@ void __fastcall FUN_004c88c0(void* self, void* /*edx*/, Unknown_004c88c0* out, u
     out->Unknown14 = 0.0f;
     out->Unknown04 = 0.0f;
 }
-GP4_IMPL(0x004c88c0, FUN_004c88c0,
+GP4_IMPL(0x004c88c0, Weather_GetPresetParams,
          "thiscall(ptr[0x10]:bytes, ptr[0x20]:bytes, u32{=0,1,2,3,4,5,6,7,8,9,10,11,12,0xffffffff,0x80000000}) -> void")

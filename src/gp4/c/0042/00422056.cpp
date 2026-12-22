@@ -47,8 +47,9 @@ static inline int32_t mulDiv(int32_t a, int32_t b, int32_t divisor, uint32_t* re
 
 static inline int32_t atLeastZero(int32_t v) { return v < 0 ? 0 : v; }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00422056
-void __cdecl FUN_00422056(gp4::Regs* r) {
+void __cdecl CarBody_SetWheelLoadsFromContacts_ESI(gp4::Regs* r) {
     uint8_t* const owner = (uint8_t*)r->esi;
     const int32_t total = GP4_GLOBAL(int32_t, 0x0060810c);
 
@@ -113,4 +114,4 @@ void __cdecl FUN_00422056(gp4::Regs* r) {
     r->edx = remainder;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00422056, FUN_00422056, "regs(esi:ptr[0x300]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00422056")
+GP4_IMPL(0x00422056, CarBody_SetWheelLoadsFromContacts_ESI, "regs(esi:ptr[0x300]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00422056")

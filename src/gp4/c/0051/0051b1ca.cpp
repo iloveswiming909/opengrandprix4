@@ -5,8 +5,9 @@
 // 16-bit to 8-bit narrowing 0x0051b041 over 0x100 entries; esi (16-bit triples in) advances by 6 and
 // edi (8-bit triples out) by 3 each time. ecx is saved and restored; esi/edi end 0x600 / 0x300
 // bytes further and the flags are those of the last `add edi, 3`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051b1ca
-void __cdecl FUN_0051b1ca(gp4::Regs* r) {
+void __cdecl Pal_Convert256_HsvTo8BitRgb_ESI_EDI(gp4::Regs* r) {
     uint32_t esi = r->esi;
     uint32_t edi = r->edi;
     uint32_t arith = 0u;
@@ -27,4 +28,4 @@ void __cdecl FUN_0051b1ca(gp4::Regs* r) {
     r->edi = edi;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0051b1ca, FUN_0051b1ca, "regs(esi:ptr[0x608]:bytes, edi:ptr[0x308]:bytes) -> (esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0051b1ca, Pal_Convert256_HsvTo8BitRgb_ESI_EDI, "regs(esi:ptr[0x608]:bytes, edi:ptr[0x308]:bytes) -> (esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

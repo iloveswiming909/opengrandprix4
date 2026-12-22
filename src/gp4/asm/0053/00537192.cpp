@@ -11,8 +11,9 @@
 // 0x0082973e, 0x0053728e runs and eax = -1. Any failure closes the handle (0x0053646a), builds the message
 // from the script strings 2 and 3 around the file name (0x0054d798, 0x0054d7c0, 0x0054d1ad) in 0x00822300 and
 // shows it with GP_MessageBoxWarn, returning eax = 0. esi, edi and ebp are saved and restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00537192
-void __cdecl LoadLanguageFile(gp4::Regs* r) {
+void __cdecl Locale_LoadLocFileForLanguage_RetEAX(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -103,4 +104,4 @@ void __cdecl LoadLanguageFile(gp4::Regs* r) {
     r->edx = c.edx;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00537192, LoadLanguageFile, "regs() -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798; gfields={0x008339b4*8/1:u8{=0x65,0x6e,0x67,0x6c,0x69,0x73,0x68,0}, 0x008339ae:u8{=0,1,2,0x7f,0x80}, 0x00b2cefc:u32{=0,1}, 0x00b2cf04:u32{=0,0x1234}}")
+GP4_IMPL(0x00537192, Locale_LoadLocFileForLanguage_RetEAX, "regs() -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798; gfields={0x008339b4*8/1:u8{=0x65,0x6e,0x67,0x6c,0x69,0x73,0x68,0}, 0x008339ae:u8{=0,1,2,0x7f,0x80}, 0x00b2cefc:u32{=0,1}, 0x00b2cf04:u32{=0,0x1234}}")

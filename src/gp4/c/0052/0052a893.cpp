@@ -15,8 +15,9 @@
 static __declspec(noinline) void EmptyStubAfterColour() { gp4::cdecl_<0x00531b2e, void>(); }
 static __declspec(noinline) void EmptyStubAfterRow() { gp4::cdecl_<0x00531b2c, void>(); }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052a893
-void __cdecl FUN_0052a893(gp4::Regs* r) {
+void __cdecl WeatherFcPanel_DrawLegend_Stub(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -65,4 +66,4 @@ void __cdecl FUN_0052a893(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0052a893, FUN_0052a893, "regs(edi:ptr[8]:bytes) -> (eax, ebx, ecx, edx, esi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_005388ed+cells_00527eae+slot8_005388ba")
+GP4_IMPL(0x0052a893, WeatherFcPanel_DrawLegend_Stub, "regs(edi:ptr[8]:bytes) -> (eax, ebx, ecx, edx, esi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_005388ed+cells_00527eae+slot8_005388ba")

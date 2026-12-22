@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054cc37
 // Sets a colour (al = palette index) for the 2D renderer through 0x0054cc96. Flag byte
 // [0x00833cd6] clear: the index is clamped to 0x18 and the 16-bit colour comes from the table
@@ -9,7 +10,7 @@
 // with [0x007ad869] clear the index itself goes to [0x00833cd5]. The colour is passed in eax
 // to 0x0054cc96, which preserves every register; the flags are the callee's, or those of the
 // `cmp byte [0x007ad869], 0` (equal) when it is skipped.
-void __cdecl FUN_0054cc37(gp4::Regs* r) {
+void __cdecl MenuText_SetColourByIndex_AL(gp4::Regs* r) {
     uint32_t index = r->eax & 0xffu;
     uint32_t colour;
     uint32_t ebx = r->ebx;
@@ -45,4 +46,4 @@ void __cdecl FUN_0054cc37(gp4::Regs* r) {
     r->ebx = ebx;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0054cc37, FUN_0054cc37, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32) -> (eax, ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=col_0054cc37")
+GP4_IMPL(0x0054cc37, MenuText_SetColourByIndex_AL, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32) -> (eax, ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=col_0054cc37")

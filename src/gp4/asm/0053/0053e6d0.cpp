@@ -71,10 +71,11 @@ static inline void considerAxis(uint32_t delta, uint32_t overlap, uint32_t id, u
     }
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053e6d0
 // For the record at edi, scans the [0x82fefb] records at 0x822300 and finds the nearest
 // overlapping neighbour on each side of both axes (initial distances 800 and 600).
-void __cdecl FUN_0053e6d0(gp4::Regs* r) {
+void __cdecl MenuNav_FindNearestNeighbours_EDI(gp4::Regs* r) {
     const Unknown_822300* self = reinterpret_cast<const Unknown_822300*>(static_cast<uintptr_t>(r->edi));
     GP4_GLOBAL(uint32_t, 0x0082fecb) = 0u;
     GP4_GLOBAL(uint32_t, 0x0082fecf) = 800u;
@@ -127,4 +128,4 @@ void __cdecl FUN_0053e6d0(gp4::Regs* r) {
     // Exit compare `cmp ecx, [0x82fefb]` with equal operands.
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(index, index));
 }
-GP4_IMPL(0x0053e6d0, FUN_0053e6d0, "regs(edi:rec[0x822300,0x20,0..15], eax:u32, ebx:u32) -> (eax, ebx, esi, cf, pf, af, zf, sf, of); globals=layout=nav_0053e6d0")
+GP4_IMPL(0x0053e6d0, MenuNav_FindNearestNeighbours_EDI, "regs(edi:rec[0x822300,0x20,0..15], eax:u32, ebx:u32) -> (eax, ebx, esi, cf, pf, af, zf, sf, of); globals=layout=nav_0053e6d0")

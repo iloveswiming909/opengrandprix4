@@ -8,8 +8,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00432654
-void __cdecl FUN_00432654(gp4::Regs* r) {
+void __cdecl PitStop_SaveTyreSetCounterAndFuel_ESI(gp4::Regs* r) {
     // pushal ... popal: every GPR is restored, only memory and the flags of the last flag
     // writer (the imul below) remain. The masked byte minus one is clamped above (signed) to
     // 21 only, so a zero byte gives row -1 (it reads the bytes in front of the 0x66d962 table).
@@ -29,4 +30,4 @@ void __cdecl FUN_00432654(gp4::Regs* r) {
         | ((result & 0x80000000u) != 0u ? 0x80u : 0u);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00432654, FUN_00432654, "regs(esi:ptr[0x22e]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=counter_0040f0dd")
+GP4_IMPL(0x00432654, PitStop_SaveTyreSetCounterAndFuel_ESI, "regs(esi:ptr[0x22e]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=counter_0040f0dd")

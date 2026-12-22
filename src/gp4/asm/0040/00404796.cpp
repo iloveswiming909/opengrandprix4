@@ -1,5 +1,6 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00404796
 // Wrapper around 0x004046d1 (rotate the 2D vector in 0x934df0/0x934df4 by the angle at [edi] and
 // add the record's words +4/+8 scaled by 0x800). It saves the four working globals
@@ -13,7 +14,7 @@ static inline uint32_t Shr14(int64_t product) {
     return static_cast<uint32_t>(static_cast<uint64_t>(product) >> 14);
 }
 
-void __cdecl FUN_00404796(gp4::Regs* r) {
+void __cdecl TrackSeg_CurvedLocalToWorld_EDI_EAXlat_EDXalong(gp4::Regs* r) {
     const uint32_t angleIn = r->eax;
     const int32_t scale = static_cast<int32_t>(r->edx);
     uint8_t* const rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
@@ -48,4 +49,4 @@ void __cdecl FUN_00404796(gp4::Regs* r) {
     r->edx = outY;
     r->eflags = (r->eflags & ~0x8d5u) | (call.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00404796, FUN_00404796, "regs(eax:u32, edi:ptr[0x40]:bytes, edx:i32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00404796, TrackSeg_CurvedLocalToWorld_EDI_EAXlat_EDXalong, "regs(eax:u32, edi:ptr[0x40]:bytes, edx:i32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -8,8 +8,9 @@
 // 0x006f3c02 = 0xff. Registers: eax = the index (no refresh) or the last copied dword, esi = the
 // record [0x00679d30], edi = its dword +0x1c; flags = those of the last compare (no refresh) or of
 // 0x00526465.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00524f4b
-void __cdecl FUN_00524f4b(gp4::Regs* r) {
+void __cdecl TrackCam_SetLookTargetToFocusCar(gp4::Regs* r) {
     const uint32_t index = GP4_GLOBAL(uint32_t, 0x00679bd8);
     uint32_t arith = gp4::flags::sub32(index, GP4_GLOBAL(uint32_t, 0x006f3b94));
     bool refresh = index != GP4_GLOBAL(uint32_t, 0x006f3b94);
@@ -48,4 +49,4 @@ void __cdecl FUN_00524f4b(gp4::Regs* r) {
     r->edi = tag;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x00524f4b, FUN_00524f4b, "regs() -> (eax, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptr_00679d30+gate_00524f4b")
+GP4_IMPL(0x00524f4b, TrackCam_SetLookTargetToFocusCar, "regs() -> (eax, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptr_00679d30+gate_00524f4b")

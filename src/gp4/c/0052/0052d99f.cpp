@@ -5,8 +5,9 @@
 // 16-entry handler table at 0x0052d9c5 (eax = the table slot address, as in `call [eax]`), then stores
 // 0xff in 0x0082fd5f. popal restores every GPR; the flags are those the handler leaves, and a handler
 // that touches none keeps those of the `add eax, 0x52d9c5` that formed the slot address.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052d99f
-void __cdecl FUN_0052d99f(gp4::Regs* r) {
+void __cdecl DriveKeys_MenuHook_RunStep(gp4::Regs* r) {
     uint32_t mode = GP4_GLOBAL(uint8_t, 0x00824649);
     if (mode > 0xfu) {
         mode = 0xfu;
@@ -22,4 +23,4 @@ void __cdecl FUN_0052d99f(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x0082fd5f) = 0xffu;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0052d99f, FUN_0052d99f, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_0052dba4+bitmap_0052d6ed")
+GP4_IMPL(0x0052d99f, DriveKeys_MenuHook_RunStep, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_0052dba4+bitmap_0052d6ed")

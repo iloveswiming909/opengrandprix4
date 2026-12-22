@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/x87.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00402655
 // Builds a 3x... rotation sub-matrix entry set from three Euler angles. eax/ebx/ecx hold the
 // angles as binary angles (2^31 = pi); each is halved (sar 1), stored to 0x00622bd4/bd0/bd8
@@ -8,7 +9,7 @@
 // stored at 0x00622cc8..cf0 and the four products below are written at edx + 0x00622c00..c18
 // (edx = byte offset of the destination slot, 0x20 or 0x40 at the call sites). Products and
 // sums are kept on the x87 stack at extended precision and rounded at each qword store.
-void __cdecl FUN_00402655(gp4::Regs* r) {
+void __cdecl Quat_FromEuler_EAXyaw_EBXpitch_ECXroll_EDXslot(gp4::Regs* r) {
     using namespace gp4::x87;
 
     const uint32_t offset = r->edx;
@@ -63,4 +64,4 @@ void __cdecl FUN_00402655(gp4::Regs* r) {
     r->ecx = (uint32_t)c;
     r->eflags = fl;
 }
-GP4_IMPL(0x00402655, FUN_00402655, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32[0..0x40]) -> (eax, ebx, ecx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00402655, Quat_FromEuler_EAXyaw_EBXpitch_ECXroll_EDXslot, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32[0..0x40]) -> (eax, ebx, ecx, cf, pf, af, zf, sf, of)")

@@ -5,8 +5,9 @@
 // of the string (or on its start when there is none) and ecx counts 1 + the number of '\' for a
 // non-empty string (0 for an empty one). Every exit follows a `cmp byte [edi], 0` of a zero byte, so
 // the flags are those of 0 - 0 (ZF and PF set).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052e86f
-void __cdecl FUN_0052e86f(gp4::Regs* r) {
+void __cdecl FileDlg_FindLastBackslashInPath_RetEBX_ECX(gp4::Regs* r) {
     uint32_t edi = 0x0081e7f5u;
     uint32_t ebx = edi;
     uint32_t ecx = 0u;
@@ -29,4 +30,4 @@ void __cdecl FUN_0052e86f(gp4::Regs* r) {
     r->ecx = ecx;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(0u, 0u));
 }
-GP4_IMPL(0x0052e86f, FUN_0052e86f, "regs() -> (ebx, ecx, edi, cf, pf, af, zf, sf, of); globals=layout=kind_0052f44d")
+GP4_IMPL(0x0052e86f, FileDlg_FindLastBackslashInPath_RetEBX_ECX, "regs() -> (ebx, ecx, edi, cf, pf, af, zf, sf, of); globals=layout=kind_0052f44d")

@@ -7,8 +7,9 @@
 // byte, in order, a bit is shifted into the top of ebx: 0 when the byte equals dl or dh, else the carry of
 // 0x0052bd14 (the byte is one of the menu option bytes). After the 22 bytes ebx >>= 10, so the first byte is
 // bit 0; the mask is `(ebx | caller's ebx) << 2`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052bf0f
-void __cdecl FUN_0052bf0f(gp4::Regs* r) {
+void __cdecl ControlsMenu_LockChoicesInUse_EAX_EBX_DX(gp4::Regs* r) {
     const uint8_t* text = (r->eax == 0u) ? GP4_ARRAY(const uint8_t, 0x00828237)
                                          : GP4_ARRAY(const uint8_t, 0x0082824d);
     const uint32_t seed = r->ebx;
@@ -41,4 +42,4 @@ void __cdecl FUN_0052bf0f(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0052bf0f, FUN_0052bf0f, "regs(eax:u32{0,0,1,0x10,0xffffffff}, ebx:u32, edx:u32{0x0102,0x2010,0x3f01,0x1003,0x8020,0x3f3f,0,0xff80}) -> (cf, pf, af, zf, sf, of); globals=layout=set_0081d60f+keys_0052bf0f")
+GP4_IMPL(0x0052bf0f, ControlsMenu_LockChoicesInUse_EAX_EBX_DX, "regs(eax:u32{0,0,1,0x10,0xffffffff}, ebx:u32, edx:u32{0x0102,0x2010,0x3f01,0x1003,0x8020,0x3f3f,0,0xff80}) -> (cf, pf, af, zf, sf, of); globals=layout=set_0081d60f+keys_0052bf0f")

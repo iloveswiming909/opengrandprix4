@@ -31,8 +31,9 @@ static inline uint32_t addFlags(uint32_t left, uint32_t right) {
         | (result < left ? 0x1u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041adbd
-void __cdecl FUN_0041adbd(gp4::Regs* r) {
+void __cdecl Gearbox_GetDownshiftMaxRpm_ESI_RetEAX(gp4::Regs* r) {
     const uint8_t* body = (const uint8_t*)r->esi;
 
     int32_t group = (int32_t)(body[0x7c] & 0x3fu) - 1;
@@ -66,4 +67,4 @@ void __cdecl FUN_0041adbd(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041adbd, FUN_0041adbd, "regs(esi:ptr[0x1d5]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0041adbd, Gearbox_GetDownshiftMaxRpm_ESI_RetEAX, "regs(esi:ptr[0x1d5]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -23,8 +23,9 @@ static inline uint32_t cmpFlags32(uint32_t left, uint32_t right) {
 // 0x0041f1c1 with edi = that pointer and 0x0044182d, keeps the larger of the ecx it leaves and the dword [0x00602fb0]
 // (signed) and stores it as a word at +0xa2 of the car record. popal restores every register; the flags are those of
 // `or edi, edi` when the pointer is null and of the final `cmp ecx, [0x00602fb0]` otherwise.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00425c87
-void __cdecl FUN_00425c87(gp4::Regs* r) {
+void __cdecl Car_RefreshWheelWetnessAndAvgGrip_ESI(gp4::Regs* r) {
     const uint32_t segment = GP4_GLOBAL(uint32_t, 0x00602d84);
     if (segment == 0u) {
         const uint32_t flags = parityFlag(0u) | 0x40u;
@@ -49,4 +50,4 @@ void __cdecl FUN_00425c87(gp4::Regs* r) {
         static_cast<uint16_t>(value);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00425c87, FUN_00425c87, "regs(esi:ptr[0x41c]:layout=rec_0043259c) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=surf_0041f02b+state_0043c1ba+state_004320f2+counter_0040f0dd+scale_0066ec60+seg_00602d84")
+GP4_IMPL(0x00425c87, Car_RefreshWheelWetnessAndAvgGrip_ESI, "regs(esi:ptr[0x41c]:layout=rec_0043259c) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=surf_0041f02b+state_0043c1ba+state_004320f2+counter_0040f0dd+scale_0066ec60+seg_00602d84")

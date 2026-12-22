@@ -12,8 +12,9 @@ struct Unknown_0046b740_Record {  // 0x88 bytes
 // DAT_00a03612 (DAT_00a03608 - 2 characters) the lookup name is the string DAT_00a03608 - 1 characters on.
 // Returns the record's value at +0x84 and caches its index, or 0. A regs routine: callers read ecx, which
 // is whatever the last library call (or the DAT_00a03608 load) left there; stdcall, one argument.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0046b740
-void __cdecl FUN_0046b740(gp4::Regs* r, int name) {
+void __cdecl Wad_GetEntrySizeByName(gp4::Regs* r, int name) {
     gp4::Regs c = *r;
     int key = name;
     const uint32_t prefixArgs[3] = {static_cast<uint32_t>(name), 0x00a03612u,
@@ -58,4 +59,4 @@ void __cdecl FUN_0046b740(gp4::Regs* r, int name) {
     r->eax = result;
     r->ecx = ecx;
 }
-GP4_IMPL(0x0046b740, FUN_0046b740, "regs(arg0:ptr[0x40]:u8{=65,66,0}) -> (eax, ecx); pop=4; globals=fuzz:i32; gfields={0x00a03608:u32{=2,3,4}, 0x00a03612*8/1:u8{=65,66,0}, 0x00a03a1c:u32{=0,1,2,3}, 0x00a05c3c:u32{=0,1,2,3,4}, 0x00a03a20:ptr[0x400]:{0*3/0x88:u8{=65,66,0}}}")
+GP4_IMPL(0x0046b740, Wad_GetEntrySizeByName, "regs(arg0:ptr[0x40]:u8{=65,66,0}) -> (eax, ecx); pop=4; globals=fuzz:i32; gfields={0x00a03608:u32{=2,3,4}, 0x00a03612*8/1:u8{=65,66,0}, 0x00a03a1c:u32{=0,1,2,3}, 0x00a05c3c:u32{=0,1,2,3,4}, 0x00a03a20:ptr[0x400]:{0*3/0x88:u8{=65,66,0}}}")

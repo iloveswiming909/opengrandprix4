@@ -14,8 +14,9 @@
 // second point on a line from the previous position (kept at 0x0083138b/0x0083138f) goes through
 // 0x00531b0a. The loop runs [0x008312db] times (at least once). The flags are those of the last
 // compare (0x0054cb71 leaves them alone).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005428ab
-void __cdecl FUN_005428ab(gp4::Regs* r) {
+void __cdecl DatalogGraph_DrawTrackMapFirstTime(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -94,4 +95,4 @@ void __cdecl FUN_005428ab(gp4::Regs* r) {
     gp4::call_regs(0x0054cb71, c);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x005428ab, FUN_005428ab, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x008312cc:i32{=-1,0,1}, 0x008312d0:i32{=-1,0,1}, 0x006975cc:nptr[0x400]:bytes, 0x00831383:nptr[0x400]:bytes, 0x008312db:u32[0..6], 0x0082fcf1:i32[0..20000], 0x0082fcf5:i32[40000..65535], 0x0082fcd0:u32[0..65535], 0x0082fcd8:u32[0..65535]}")
+GP4_IMPL(0x005428ab, DatalogGraph_DrawTrackMapFirstTime, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x008312cc:i32{=-1,0,1}, 0x008312d0:i32{=-1,0,1}, 0x006975cc:nptr[0x400]:bytes, 0x00831383:nptr[0x400]:bytes, 0x008312db:u32[0..6], 0x0082fcf1:i32[0..20000], 0x0082fcf5:i32[40000..65535], 0x0082fcd0:u32[0..65535], 0x0082fcd8:u32[0..65535]}")

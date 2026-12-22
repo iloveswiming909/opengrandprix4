@@ -10,6 +10,7 @@ static inline void setLow16(uint32_t& reg, uint32_t value) {
     reg = (reg & 0xffff0000u) | (value & 0xffffu);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055ad9b
 // cx = count (decremented first), dx = base index added to a random draw; edi points to the
 // word that is the nibble number for 0x0055adfe. While cx >= 1 a random value is drawn
@@ -17,7 +18,7 @@ static inline void setLow16(uint32_t& reg, uint32_t value) {
 // then read at 2 * (draw + dx) (signed 16-bit byte offset) and its low nibble is stored by
 // 0x0055adfe into nibble [edi]; when that nibble did not change (ZF) and cx >= 1 the draw is
 // repeated. Flags: those of 0x0055adfe when it changed the nibble, else of `cmp cx, 1`.
-void __cdecl FUN_0055ad9b(gp4::Regs* r) {
+void __cdecl TrackFeatGen_PickRandomVariant_EDI_CX_DX(gp4::Regs* r) {
     gp4::Regs s = *r;
     const uint16_t* wordPtr = reinterpret_cast<const uint16_t*>(static_cast<uintptr_t>(s.edi));
 
@@ -59,4 +60,4 @@ void __cdecl FUN_0055ad9b(gp4::Regs* r) {
     r->edx = s.edx;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0055ad9b, FUN_0055ad9b, "regs(eax:u32, ecx:u32[0..10], edx:u32[0..0x18], edi:ptr[0x10]:u16[0..0x3f]) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=seed_0062d1b4+nib_00870618")
+GP4_IMPL(0x0055ad9b, TrackFeatGen_PickRandomVariant_EDI_CX_DX, "regs(eax:u32, ecx:u32[0..10], edx:u32[0..0x18], edi:ptr[0x10]:u16[0..0x3f]) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=seed_0062d1b4+nib_00870618")

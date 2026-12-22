@@ -28,7 +28,7 @@ typedef void(__fastcall* Unknown_005cd180_SlotF)(Unknown_005cd180_Obj* self, voi
 // as the original's `mov al, [eax]` leaves them). It then sets the flag byte 0x00b304d4[key] = 1, the
 // counter 0x00b2f494[key] = 9999 and pushes the key in 0x00b348f8 (0x005bb130, ecx/edx live).
 // FUNCTION: GP4 0x005cd180
-void __fastcall FUN_005cd180(Unknown_005cd180* self, void* /*edx*/, int32_t id) {
+void __fastcall Menu_FindNodeByKey(Unknown_005cd180* self, void* /*edx*/, int32_t id) {
     Unknown_005cd180_Node* node = self->Head00;
     if (node == nullptr) {
         return;
@@ -71,5 +71,5 @@ void __fastcall FUN_005cd180(Unknown_005cd180* self, void* /*edx*/, int32_t id) 
     const uint32_t a[2] = {(uint32_t)node->Id04, 0};
     gp4::call_regs_stdcall(0x005bb130, c, a);
 }
-GP4_IMPL(0x005cd180, FUN_005cd180,
+GP4_IMPL(0x005cd180, Menu_FindNodeByKey,
          "thiscall(ptr[8]:{0:nptr[0x20]:{0:nptr[0x20]:{0:u32{=0}, 4:u32{=1,2,3,4,5,6,7,8}, 8:i32[0..6], 0xc:ptr[0x40]:u16{=0,0x41,0x7f,0xff,0x20,0x61}}, 4:u32{=1,2,3,4,5,6,7,8}, 8:i32[0..6], 0xc:ptr[0x40]:u16{=0,0x41,0x7f,0xff,0x20,0x61}}}, u32{=1,2,3,4,5,6,7,8}) -> void; gfields={0x00b471c4:ptr[0x100]:{0x10*57/4:ptr[0x40]:{0:ptr[0x40]:{0x10:u32{=0x005a8350},0x14:u32{=0x005a8350},0x18:u32{=0x005a8350}}, 4:u32, 8:u32[0..1], 0x18:i32[-2..8], 0x24:ptr[0x40]:bytes}}, 0x00b348f8*64/4:u32}")

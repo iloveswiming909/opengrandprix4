@@ -54,8 +54,9 @@ static inline void scaleSpeed(int32_t divisor) {
 // high words to +0x1c0/+0x1c2 when byte 0x006246e1 is set. 0x00401fb4 (byte 0x00625990 == 0xff),
 // 0x0040161d and 0x004016ba rebuild the orientation; word +0x1be = ([0x00637fe4] - +8) >> 6. Only the
 // flags of that final `sar` escape.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041cde4
-void __cdecl FUN_0041cde4(gp4::Regs* r) {
+void __cdecl GroundUnderCar_Update_ESI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs c = *r;
@@ -164,4 +165,4 @@ void __cdecl FUN_0041cde4(gp4::Regs* r) {
     const uint32_t flags = ((lift >> 5) & 1u) | gp4::flags::logic32(static_cast<uint32_t>(height));
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0041cde4, FUN_0041cde4, "regs(esi:ptr[0x238]:layout=car_0043c677+rec_004295fe) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+records_008943a0+multiply_0040ce7b+words_008943a0+state_004094e3+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+pit_00406dbb+segflag_004381ab+state_004381ab+trackgeo_008943a0+state_0040705f+frac_0040705f+state_00407af6+state_0040759e+trackfar_008943a0+state_0041dbb0+state_0040342a+tbl_00868598+steps_0041dada+state_0041d996+state_0041d9b6+mesh_00453330+state_0041d9eb+state_0041da34+ptr_00602008+ptr_00602008+win_0041e069; maxinsn=16000000; wall=1800")
+GP4_IMPL(0x0041cde4, GroundUnderCar_Update_ESI, "regs(esi:ptr[0x238]:layout=car_0043c677+rec_004295fe) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+records_008943a0+multiply_0040ce7b+words_008943a0+state_004094e3+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+pit_00406dbb+segflag_004381ab+state_004381ab+trackgeo_008943a0+state_0040705f+frac_0040705f+state_00407af6+state_0040759e+trackfar_008943a0+state_0041dbb0+state_0040342a+tbl_00868598+steps_0041dada+state_0041d996+state_0041d9b6+mesh_00453330+state_0041d9eb+state_0041da34+ptr_00602008+ptr_00602008+win_0041e069; maxinsn=16000000; wall=1800")

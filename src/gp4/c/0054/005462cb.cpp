@@ -13,8 +13,9 @@ static inline uint32_t imulFlags32(int64_t product) {
 // the no-op hook 0x0054633d. The original saves and restores eax, ebx and edx around the body, so
 // every register is unchanged; the idiv leaves the flags of the preceding `imul eax, [0xb1bf40]`
 // and the hook and the pops keep them.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005462cb
-void __cdecl FUN_005462cb(gp4::Regs* r, int32_t arg0) {
+void __cdecl Print_SetCursorCol_Stack(gp4::Regs* r, int32_t arg0) {
     const int32_t pitch = GP4_GLOBAL(int32_t, 0x00b1bf40);
     const int32_t scaled = static_cast<int32_t>(static_cast<uint32_t>(arg0) * static_cast<uint32_t>(pitch));
     GP4_GLOBAL(int32_t, 0x00831560) = scaled / 0x50;
@@ -23,4 +24,4 @@ void __cdecl FUN_005462cb(gp4::Regs* r, int32_t arg0) {
 
     gp4::call_regs(0x0054633d, *r);
 }
-GP4_IMPL(0x005462cb, FUN_005462cb, "regs(eax:u32, ebx:u32, edx:u32, arg0:i32) -> (cf, pf, af, zf, sf, of); pop=4; globals=fuzz:i32")
+GP4_IMPL(0x005462cb, Print_SetCursorCol_Stack, "regs(eax:u32, ebx:u32, edx:u32, arg0:i32) -> (cf, pf, af, zf, sf, of); pop=4; globals=fuzz:i32")

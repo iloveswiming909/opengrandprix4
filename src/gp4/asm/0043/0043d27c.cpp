@@ -1,5 +1,6 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043d27c
 // edi = record. With a = sbyte [edi+0x11] + (sword [edi+0x4c] >> 6) and
 // b = sbyte [edi+0x13] + (sword [edi+0x4e] >> 6) (16-bit sums), the 32-bit value a*a + b*b is
@@ -8,7 +9,7 @@
 // root leaves: its closing "add esp, 0x20" makes them a function of the stack pointer, not of
 // the data; the oracle's stack pointer gives PF = 1 and the other five arithmetic flags clear
 // (pinned oracle model, same as 0x00409c44).
-void __cdecl FUN_0043d27c(gp4::Regs* r) {
+void __cdecl TrackSeg_CalcEdgeDistNeg_EDI(gp4::Regs* r) {
     uint8_t* const rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
     const int16_t first = static_cast<int16_t>(
@@ -30,4 +31,4 @@ void __cdecl FUN_0043d27c(gp4::Regs* r) {
     GP4_GLOBAL(uint16_t, 0x006077d8) = static_cast<uint16_t>(callee.eax);
     r->eflags = (r->eflags & ~0x8d5u) | 0x04u;
 }
-GP4_IMPL(0x0043d27c, FUN_0043d27c, "regs(edi:ptr[0x56]:bytes) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0043d27c, TrackSeg_CalcEdgeDistNeg_EDI, "regs(edi:ptr[0x56]:bytes) -> (cf, pf, af, zf, sf, of)")

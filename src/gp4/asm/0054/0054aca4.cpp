@@ -5,8 +5,9 @@
 // the dword 0x007a97ac becomes the byte at 0x0083327d + min(eax & 0x1f, 0x1a). Exit state: dl = the stored
 // byte (upper edx kept), ebx = the table address, eax = the table byte. The flags are those of
 // `add ebx, 0x0083327d`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054aca4
-void __cdecl FUN_0054aca4(gp4::Regs* r) {
+void __cdecl NetLink_BuildCmdByteAndLength_AL(gp4::Regs* r) {
     const uint32_t code = r->eax & 0x1fu;
     const uint32_t packed = (GP4_GLOBAL(uint8_t, 0x007aafd9) & 0x80u) | code;
     GP4_GLOBAL(uint8_t, 0x007a97b1) = static_cast<uint8_t>(packed);
@@ -20,4 +21,4 @@ void __cdecl FUN_0054aca4(gp4::Regs* r) {
     r->eax = entry;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(index, 0x0083327du));
 }
-GP4_IMPL(0x0054aca4, FUN_0054aca4, "regs(eax:u32, edx:u32) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0054aca4, NetLink_BuildCmdByteAndLength_AL, "regs(eax:u32, edx:u32) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -10,8 +10,9 @@ static inline uint8_t ClampTo10(uint8_t v) { return v > 10u ? static_cast<uint8_
 // The empty stub 0x00527f80 (eax = 0x2f8) and the screen runner 0x0053c8af (esi = 0x008472a2) then run, and the
 // stored bytes are rebuilt from the (possibly changed) selections. The flags are those of the final `or` into
 // [0x0081d21d]; eax keeps the screen runner's result except for al, which is the last nibble plus one.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00528677
-void __cdecl FUN_00528677(gp4::Regs* r) {
+void __cdecl CarSetup_RunDifferentialMenu(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -52,4 +53,4 @@ void __cdecl FUN_00528677(gp4::Regs* r) {
     c.eflags = gp4::flags::merge(c.eflags, gp4::flags::logic8(packed));
     *r = c;
 }
-GP4_IMPL(0x00528677, FUN_00528677, "regs(edx:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70; gfields={0x0082fd3c:ptr[0x4000]:bytes, 0x0081d21f:u8{0x00,0x05,0x0f,0x10,0x11,0x1a,0x35,0xa0,0xb5,0xc1,0xcf,0xf0,0xff}, 0x0081d21d:u8{0x00,0x01,0x10,0x11,0x1a,0x57,0xa1,0xb1,0xc5,0xff}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x00528677, CarSetup_RunDifferentialMenu, "regs(edx:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70; gfields={0x0082fd3c:ptr[0x4000]:bytes, 0x0081d21f:u8{0x00,0x05,0x0f,0x10,0x11,0x1a,0x35,0xa0,0xb5,0xc1,0xcf,0xf0,0xff}, 0x0081d21d:u8{0x00,0x01,0x10,0x11,0x1a,0x57,0xa1,0xb1,0xc5,0xff}}; emu=skip:win32 PeekMessageA")

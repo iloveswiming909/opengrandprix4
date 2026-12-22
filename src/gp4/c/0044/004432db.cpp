@@ -33,8 +33,9 @@ static inline uint32_t incFlags16(uint16_t before) {
 // (stc after the increment, clc on every early exit).
 // Advances the word counter [0x0066d876] (below the limit [0x0066d8ec]) when 0x00443278 finds a carry and
 // 0x0044329f does not for the code byte [0x0062ad70].
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004432db
-void __cdecl FUN_004432db(gp4::Regs* r) {
+void __cdecl Quali_HoldBackDriverWithTime_CF(gp4::Regs* r) {
     const uint16_t counter = GP4_GLOBAL(uint16_t, 0x0066d876);
     const uint32_t limit = GP4_GLOBAL(uint32_t, 0x0066d8ec);
     uint32_t flags = cmpFlags32(counter, limit);
@@ -62,4 +63,4 @@ void __cdecl FUN_004432db(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (flags & ~1u) | carry;
 }
-GP4_IMPL(0x004432db, FUN_004432db, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=order_00675958+flags_0066d909+keys_0044329f")
+GP4_IMPL(0x004432db, Quali_HoldBackDriverWithTime_CF, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=order_00675958+flags_0066d909+keys_0044329f")

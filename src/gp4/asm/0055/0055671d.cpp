@@ -15,8 +15,9 @@ static uint32_t Shl6Flags(uint32_t value) {
 // eax/edx are stored in [0x00934df0]/[0x00934df4]; eax is then reloaded with the sign-extended word
 // +0x10a << 6, ecx keeps the value 0x0055669e left, ebx and edx are restored. The flags are those of the
 // final `shl eax, 6`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055671d
-void __cdecl FUN_0055671d(gp4::Regs* r) {
+void __cdecl TrackSeg_CalcNegBoundaryPointWorld_EDI(gp4::Regs* r) {
     const uint32_t record = r->edi;
 
     gp4::Regs c = *r;
@@ -37,4 +38,4 @@ void __cdecl FUN_0055671d(gp4::Regs* r) {
     r->ecx = c.ecx;
     r->eflags = gp4::flags::merge(r->eflags, Shl6Flags(value));
 }
-GP4_IMPL(0x0055671d, FUN_0055671d, "regs(edi:ptr[0x158]:bytes) -> (eax, ecx, cf, pf, af, zf, sf, of); globals=fuzz:f64+layout=multiply_0040ce7b")
+GP4_IMPL(0x0055671d, TrackSeg_CalcNegBoundaryPointWorld_EDI, "regs(edi:ptr[0x158]:bytes) -> (eax, ecx, cf, pf, af, zf, sf, of); globals=fuzz:f64+layout=multiply_0040ce7b")

@@ -6,8 +6,9 @@
 // eax = 0xffffffff while the cell is still nonzero, else 0. esi leaves as the frame record
 // 0x008174f8 + eax * 0x18, edi as the cell address, the flags are those of the final
 // `cmp dword [edi], 0`; every other register is untouched.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00527eae
-void __cdecl FUN_00527eae(gp4::Regs* r) {
+void __cdecl BmpBank_IsBitmapCached_RetEAX(gp4::Regs* r) {
     const uint32_t frame = r->eax * 0x18u + 0x008174f8u;
     const uint32_t cell = GP4_GLOBAL(uint32_t, 0x0081cd58) * 4u + 0x0081c0b8u;
 
@@ -31,4 +32,4 @@ void __cdecl FUN_00527eae(gp4::Regs* r) {
     r->edi = cell;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(current, 0u));
 }
-GP4_IMPL(0x00527eae, FUN_00527eae, "regs(eax:u32) -> (eax, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_005388ed+cells_00527eae")
+GP4_IMPL(0x00527eae, BmpBank_IsBitmapCached_RetEAX, "regs(eax:u32) -> (eax, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_005388ed+cells_00527eae")

@@ -25,11 +25,12 @@ static inline uint32_t copyMaskedBit(uint8_t* dst, const uint8_t* src, uint32_t 
     return flags;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00412a3d
 // Copies selected flag bits and the 8 leading bytes from the record at esi into the record at ebx
 // (flag bits 0x9c:2, 0xcb:0x10, 0xfe:0x40/0x10, 0x163:0x80/0x40, 0x122:0x80; byte 0xfd; dwords 0, 4).
 // al receives the byte at [esi+0xfd]; the flags are those of the last and/or/test executed.
-void __cdecl FUN_00412a3d(gp4::Regs* r) {
+void __cdecl SteerProbe_CopyRouteFlagsAndPos_ESI_EBX(gp4::Regs* r) {
     uint8_t* dst = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
     uint8_t* src = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t flags;
@@ -95,4 +96,4 @@ void __cdecl FUN_00412a3d(gp4::Regs* r) {
     r->eax = (r->eax & 0xffffff00u) | carried;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00412a3d, FUN_00412a3d, "regs(eax:u32, ebx:ptr[0x16b]:bytes, esi:ptr[0x16b]:bytes) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00412a3d, SteerProbe_CopyRouteFlagsAndPos_ESI_EBX, "regs(eax:u32, ebx:ptr[0x16b]:bytes, esi:ptr[0x16b]:bytes) -> (eax, cf, pf, af, zf, sf, of)")

@@ -7,8 +7,9 @@
 // (pushal/popal); the flags are those of the final `dec [0x008280f5]` with CF from
 // `add esi, 0x82811f` (inc/dec keep CF; rep movsb writes no flag).
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00533dc5
-void __cdecl FUN_00533dc5(gp4::Regs* r) {
+void __cdecl TextInput_DeleteCharAtCursor(gp4::Regs* r) {
     const uint32_t pos = GP4_GLOBAL(uint32_t, 0x008280ed);
     uint32_t count = GP4_GLOBAL(uint32_t, 0x008280f5) - pos;
     if (count == 0u) {
@@ -26,4 +27,4 @@ void __cdecl FUN_00533dc5(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x008280f5) = length - 1u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::dec32(length, inc_flags));
 }
-GP4_IMPL(0x00533dc5, FUN_00533dc5, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_00533dc5+span_00533dc5")
+GP4_IMPL(0x00533dc5, TextInput_DeleteCharAtCursor, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_00533dc5+span_00533dc5")

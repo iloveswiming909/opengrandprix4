@@ -42,6 +42,7 @@ static inline int16_t SegWord(uint32_t p, uint32_t off) {
     return *reinterpret_cast<const int16_t*>(static_cast<uintptr_t>(p + off));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004295fe
 // pushal/popal routine for the car in esi. When the look-ahead segment [0x601b24] and the car's segment
 // (+0x1c) are both before the pit start [0x891500], and the largest |word +0x14| of the car's next four
@@ -52,7 +53,7 @@ static inline int16_t SegWord(uint32_t p, uint32_t off) {
 // stepped at least once, [0x601b24] becomes the last segment before it and [0x601b20] the 14-bit
 // fraction where the reach is crossed (blended with the old fraction after a single step). Registers
 // are restored by popal; the flags are those of the last comparison / addition.
-void __cdecl FUN_004295fe(gp4::Regs* r) {
+void __cdecl SteerTM_ExtendLookAheadInCorner_ESI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t flags;
 
@@ -163,4 +164,4 @@ void __cdecl FUN_004295fe(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004295fe, FUN_004295fe, "regs(esi:ptr[0x298]:layout=car_00431ffb+car_0040362e+car_00426fa5+rec_004295fe) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+state_004295fe")
+GP4_IMPL(0x004295fe, SteerTM_ExtendLookAheadInCorner_ESI, "regs(esi:ptr[0x298]:layout=car_00431ffb+car_0040362e+car_00426fa5+rec_004295fe) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+state_004295fe")

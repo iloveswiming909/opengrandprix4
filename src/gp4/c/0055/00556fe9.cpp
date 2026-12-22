@@ -5,8 +5,9 @@
 // the word at [esi] (esi advances by 2) is the repeat count [0x00874b50]; [0x00874b58] = 2 (records per
 // repeat), [0x00874b59] = 1, [0x00874b4e] = 8 and [0x00874b3e] = 0. The registers and flags come back from
 // 0x00557083 (eax, ebx, edx).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00556fe9
-void __cdecl FUN_00556fe9(gp4::Regs* r) {
+void __cdecl TrackCmd_Unreferenced_LayBit20or10Blocks(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -33,4 +34,4 @@ void __cdecl FUN_00556fe9(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00556fe9, FUN_00556fe9, "regs(eax:u32, ecx:u32{0x8,0x108,0x10,0x0}, edx:u32, esi:ptr[0x10]:u16[1..3], ebx:rec[0x8943a0,0x160,0..25], edi:ptr[0x6a]:u8{=0,0,0,1,0x7f,0x80,0xff}) -> (eax, ebx, edx, esi, cf, pf, af, zf, sf, of); globals=layout=ring_008943a0+bits_0055616f+flags_00874b3e+pan_0055933e+walk_00557083")
+GP4_IMPL(0x00556fe9, TrackCmd_Unreferenced_LayBit20or10Blocks, "regs(eax:u32, ecx:u32{0x8,0x108,0x10,0x0}, edx:u32, esi:ptr[0x10]:u16[1..3], ebx:rec[0x8943a0,0x160,0..25], edi:ptr[0x6a]:u8{=0,0,0,1,0x7f,0x80,0xff}) -> (eax, ebx, edx, esi, cf, pf, af, zf, sf, of); globals=layout=ring_008943a0+bits_0055616f+flags_00874b3e+pan_0055933e+walk_00557083")

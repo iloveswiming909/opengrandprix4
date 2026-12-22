@@ -17,8 +17,9 @@ static inline uint8_t* menuPtr(uint32_t address) {
 // eax is the link byte (0 for none; the table slot address after a special command, link - 0xfa when
 // the special code was rejected), ecx is 0 once a hop loop ran and edi is the item reached last.
 // The flags are those of the last flag writer on the taken path.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053dca6
-void __cdecl FUN_0053dca6(gp4::Regs* r) {
+void __cdecl MenuItem_FollowLink_ESI_EBXdir(gp4::Regs* r) {
     const uint32_t ebx = r->ebx;
     const uint32_t esi = r->esi;
     uint32_t ecx = r->ecx;
@@ -100,4 +101,4 @@ void __cdecl FUN_0053dca6(gp4::Regs* r) {
     r->edi = edi;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0053dca6, FUN_0053dca6, "regs(ebx:u32{=0x22,0x23,0x24,0x25}, ecx:u32, edx:u32, esi:u32{=0x843040,0x843066,0x84308c,0x8430b2,0x8430d8,0x8430fe,0x843128,0x843152,0x84317c,0x8431a6,0x8431d0,0x8431fa,0x843224}) -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+sel_0053d8c5+items_0053dc57+links_0053dca6")
+GP4_IMPL(0x0053dca6, MenuItem_FollowLink_ESI_EBXdir, "regs(ebx:u32{=0x22,0x23,0x24,0x25}, ecx:u32, edx:u32, esi:u32{=0x843040,0x843066,0x84308c,0x8430b2,0x8430d8,0x8430fe,0x843128,0x843152,0x84317c,0x8431a6,0x8431d0,0x8431fa,0x843224}) -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+sel_0053d8c5+items_0053dc57+links_0053dca6")

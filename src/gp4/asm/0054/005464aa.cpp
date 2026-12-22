@@ -10,8 +10,9 @@
 // With zero padding the sign goes first. A number that does not fit prints '?' for every digit.
 // eax, ebx, ecx, edx, esi, ebp are restored; the flags are those of the final `dec ecx` of the digit or '?'
 // loop (CF kept from the width compare, or 0 from `add al, 0x30`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005464aa
-void __cdecl FUN_005464aa(gp4::Regs* r) {
+void __cdecl Text_WriteFixedPoint_EAX_ToEDI(gp4::Regs* r) {
     uint32_t value = r->eax;
     uint32_t options = (r->ebx >> 8) & 0xffu;
     const uint8_t padChar = static_cast<uint8_t>(r->ebx);
@@ -94,4 +95,4 @@ void __cdecl FUN_005464aa(gp4::Regs* r) {
     r->edi = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(out));
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x005464aa, FUN_005464aa, "regs(eax:u32{0,1,5,9,10,99,100,12345,0xfffffffb,0xffffffff,0xffff0000,0x7fffffff,0x80000000,1000000}, ebx:u32{0x0030,0x0020,0x4030,0x4020,0x8030,0x8020,0xc030,0xc020,0xe030,0xe020,0x2030,0x6030,0xc000,0x8000}, ecx:u32[0..0x20], edi:ptr[0x60]) -> (edi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x005464aa, Text_WriteFixedPoint_EAX_ToEDI, "regs(eax:u32{0,1,5,9,10,99,100,12345,0xfffffffb,0xffffffff,0xffff0000,0x7fffffff,0x80000000,1000000}, ebx:u32{0x0030,0x0020,0x4030,0x4020,0x8030,0x8020,0xc030,0xc020,0xe030,0xe020,0x2030,0x6030,0xc000,0x8000}, ecx:u32[0..0x20], edi:ptr[0x60]) -> (edi, cf, pf, af, zf, sf, of)")

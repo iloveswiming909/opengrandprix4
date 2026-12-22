@@ -24,13 +24,15 @@ static inline uint32_t addFlags(uint32_t left, uint32_t right, uint32_t result) 
         | ((((left ^ result) & (right ^ result)) & 0x80000000u) >> 20);
 }
 
-// Rotates the offset (DAT_006082c8, 0) by the angle eax * DAT_006f2bdc: stores
-// round(cos * radius) at DAT_006082d0 and round(sin * radius) at DAT_006082cc, then copies the
+// Rotates the offset (g_nWheelRim_Radius, 0) by the angle eax * g_dAngle32ToRad_PiDiv2Pow31: stores
+// round(cos * radius) at g_nWheelRim_OffsY and round(sin * radius) at g_nWheelRim_OffsZ, then copies the
 // source point at ebx to the destination at edi (+0x0, +0x4 plus the cosine term, +0x8 plus the
 // sine term, +0x10), advancing esi by one and edi by 0x14. eax leaves holding the source +0x10;
 // the flags are those of the final "add edi, 0x14".
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dAngle32ToRad_PiDiv2Pow31, g_nWheelRim_OffsY, g_nWheelRim_OffsZ, g_nWheelRim_Radius.
 // FUNCTION: GP4 0x004228df
-void __cdecl FUN_004228df(gp4::Regs* r) {
+void __cdecl RigidBody_WheelRim_AddPointMid_EAX(gp4::Regs* r) {
     const UnknownPoint_004228df* source = (const UnknownPoint_004228df*)r->ebx;
     UnknownPoint_004228df* dest = (UnknownPoint_004228df*)r->edi;
     const int32_t angle = static_cast<int32_t>(r->eax);
@@ -57,4 +59,4 @@ void __cdecl FUN_004228df(gp4::Regs* r) {
     r->edi = newDest;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(newDest - 0x14u, 0x14u, newDest);
 }
-GP4_IMPL(0x004228df, FUN_004228df, "regs(eax:i32, ebx:ptr[0x40]:bytes, edi:ptr[0x40]:bytes, esi:u32) -> (eax, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004228df, RigidBody_WheelRim_AddPointMid_EAX, "regs(eax:i32, ebx:ptr[0x40]:bytes, edi:ptr[0x40]:bytes, esi:u32) -> (eax, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

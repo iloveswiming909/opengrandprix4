@@ -29,8 +29,9 @@ static inline uint32_t cmpFlags8(uint8_t left, uint8_t right) {
 // byte 0x0062f8ed is set, sets bit [byte 0x0062f8ea] of the bit string that starts at 0x0062f8e0 (`bts dword`).
 // eax is saved and restored; the flags are those of the last flag-setting instruction (bts: CF = old bit, the other
 // flags those of the `test`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004459b7
-void __cdecl FUN_004459b7(gp4::Regs* r) {
+void __cdecl NetSync_Master_AccumulatePeerStatus(gp4::Regs* r) {
     const uint8_t pending = GP4_GLOBAL(uint8_t, 0x007a8df8);
     uint32_t flags = cmpFlags8(pending, 0xffu);
     if (pending == 0xffu) {
@@ -48,4 +49,4 @@ void __cdecl FUN_004459b7(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004459b7, FUN_004459b7, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=bits_0062f8e0")
+GP4_IMPL(0x004459b7, NetSync_Master_AccumulatePeerStatus, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=bits_0062f8e0")

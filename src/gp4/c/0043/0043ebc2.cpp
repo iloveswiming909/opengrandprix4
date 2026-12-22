@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043ebc2
-void __cdecl FUN_0043ebc2(gp4::Regs* r) {
+void __cdecl TrackSeg_SetLineAndEdgeCurvatures_EAX_EDI(gp4::Regs* r) {
     uint8_t* body = reinterpret_cast<uint8_t*>(r->edi);
 
     gp4::Regs call = *r;
@@ -35,4 +36,4 @@ void __cdecl FUN_0043ebc2(gp4::Regs* r) {
     // popal restores every register; only the flags of the last operation survive.
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d5u);
 }
-GP4_IMPL(0x0043ebc2, FUN_0043ebc2, "regs(eax:i32, edi:ptr[0xd8]:layout=body_0043ebc2) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0043ebc2, TrackSeg_SetLineAndEdgeCurvatures_EAX_EDI, "regs(eax:i32, edi:ptr[0xd8]:layout=body_0043ebc2) -> (cf, pf, af, zf, sf, of)")

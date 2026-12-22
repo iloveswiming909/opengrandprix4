@@ -19,7 +19,7 @@ static inline void ReadField(void* dst, int32_t size, int32_t handle) {
 // Reads a count from the stream, then count-1 records (key, zero-terminated name), pushing each
 // at the head of the singly linked list.
 // FUNCTION: GP4 0x005b9560
-void __fastcall FUN_005b9560(List_005b9560* self, void* /*edx*/, int32_t handle) {
+void __fastcall Menu_ReadNameList(List_005b9560* self, void* /*edx*/, int32_t handle) {
     int32_t count;
     char buffer[0x100];
     ReadField(&count, 4, handle);
@@ -42,4 +42,4 @@ void __fastcall FUN_005b9560(List_005b9560* self, void* /*edx*/, int32_t handle)
         self->Head00 = node;
     }
 }
-GP4_IMPL(0x005b9560, FUN_005b9560, "thiscall(ptr[0x10]:{0:nptr[0x10c]:bytes}, i32[0..7]) -> void; gfields={0x00b47670*32/4:ptr[0x1000]:{4*60/1:u8{=0,0x41,0x42}, 0:i32{=1,2,3,4}}, 0x00b476b0*32/4:i32{=0x1000}, 0x00b476d0*32/4:i32{=0}, 0x00b4771b*8/1:u8{=0}}")
+GP4_IMPL(0x005b9560, Menu_ReadNameList, "thiscall(ptr[0x10]:{0:nptr[0x10c]:bytes}, i32[0..7]) -> void; gfields={0x00b47670*32/4:ptr[0x1000]:{4*60/1:u8{=0,0x41,0x42}, 0:i32{=1,2,3,4}}, 0x00b476b0*32/4:i32{=0x1000}, 0x00b476d0*32/4:i32{=0}, 0x00b4771b*8/1:u8{=0}}")

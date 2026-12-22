@@ -6,8 +6,9 @@
 // 0x38-byte entries (ecx = 0..3) of the pair are initialised: 0x0051f82c stores the four bytes 0x007adad4..d7 at slots
 // 0, 2, 1, 3 of the pair record, then 0x0051f837 returns the entry address (edi) and the template 0x007adad8 (entries
 // 0 and 2) or 0x007adb10 (entries 1 and 3) is copied into it.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043ba68
-void __cdecl FUN_0043ba68(gp4::Regs* r) {
+void __cdecl AiSetups_ResetStoredSetupsToDefaults(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -56,4 +57,4 @@ void __cdecl FUN_0043ba68(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0043ba68, FUN_0043ba68, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=codes_0043ba12; wall=3600")
+GP4_IMPL(0x0043ba68, AiSetups_ResetStoredSetupsToDefaults, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=codes_0043ba12; wall=3600")

@@ -12,10 +12,11 @@ static __declspec(noinline) uint32_t BitmapBit(uint32_t index) {
 // `push eax ; call 0x00530774 ; sub eax, 0 ; bt [0x7ad848], eax ; pop eax ; ret`: tests the bit of
 // the bitmap at 0x7ad848 selected by the current index [0x7ad87c] (read through 0x530774). CF is the
 // bit, the other flags are those of `sub eax, 0`. eax is saved and restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00531847
-void __cdecl FUN_00531847(gp4::Regs* r) {
+void __cdecl GfxRes_IsAutoProfileMode_CF(gp4::Regs* r) {
     const uint32_t index = gp4::cdecl_<0x00530774, uint32_t>();
     const uint32_t flags = (gp4::flags::sub32(index, 0u) & ~gp4::flags::CF) | BitmapBit(index);
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00531847, FUN_00531847, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cb_00531648+bits_007ad844")
+GP4_IMPL(0x00531847, GfxRes_IsAutoProfileMode_CF, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cb_00531648+bits_007ad844")

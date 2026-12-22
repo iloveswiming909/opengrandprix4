@@ -39,7 +39,7 @@ static inline uint32_t prevSegment(uint32_t seg) {
     return seg;
 }
 
-// FUN_0043fab0 on a segment record, sign-selected by the direction byte.
+// TrackSeg_LineHeadingStepToNext_EDI_RetEAX on a segment record, sign-selected by the direction byte.
 static inline int32_t signedGap(const gp4::Regs* r, uint32_t seg) {
     gp4::Regs call = *r;
     call.edi = seg;
@@ -67,8 +67,9 @@ static inline int32_t absWord16(uint32_t seg) {
     return value;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043f40d
-void __cdecl FUN_0043f40d(gp4::Regs* r) {
+void __cdecl RLCorner_MarkExitAfterApex_EDI(gp4::Regs* r) {
     uint32_t cur = r->edi;
     uint32_t mark = 0;
     uint32_t limit = 0;
@@ -169,4 +170,4 @@ finish:
         | (result == 0u ? 0x40u : 0u)
         | ((result >> 7) << 7);
 }
-GP4_IMPL(0x0043f40d, FUN_0043f40d, "regs(edi:rec[0x8943a0,0x160,0..23]) -> (cf, pf, af, zf, sf, of); globals=layout=ring2_0043f40d; cases=2000")
+GP4_IMPL(0x0043f40d, RLCorner_MarkExitAfterApex_EDI, "regs(edi:rec[0x8943a0,0x160,0..23]) -> (cf, pf, af, zf, sf, of); globals=layout=ring2_0043f40d; cases=2000")

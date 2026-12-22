@@ -101,8 +101,9 @@ static inline void hold(gp4::Regs* r, Unknown_00415d1c_Car* car) {
 
 // esi = car record. Computes the target [0x00603a44] = (0x0041242f of the clamped byte +0x72 over
 // the table at +0x1c6) * word +0x9a >> 14 and updates word +0x62 towards it.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00415d1c
-void __cdecl FUN_00415d1c(gp4::Regs* r) {
+void __cdecl Engine_UpdateRpmTrackModel_ESI(gp4::Regs* r) {
     Unknown_00415d1c_Car* car = reinterpret_cast<Unknown_00415d1c_Car*>(static_cast<uintptr_t>(r->esi));
 
     GP4_GLOBAL(uint8_t, 0x00603a78) = 0;
@@ -186,4 +187,4 @@ void __cdecl FUN_00415d1c(gp4::Regs* r) {
     }
     hold(r, car);
 }
-GP4_IMPL(0x00415d1c, FUN_00415d1c, "regs(ebp:u32, esi:ptr[0x26c]:bytes) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0041242f+state_0066d8c0+state_0041e500")
+GP4_IMPL(0x00415d1c, Engine_UpdateRpmTrackModel_ESI, "regs(ebp:u32, esi:ptr[0x26c]:bytes) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0041242f+state_0066d8c0+state_0041e500")

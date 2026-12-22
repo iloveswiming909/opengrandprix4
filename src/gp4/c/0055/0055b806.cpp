@@ -6,8 +6,9 @@
 // from the pit start [0x00891500] up to the pit end [0x00866ef8] (both do-while walks that stop on
 // equality). popal restores every register, so the only output is the flags of the last
 // `cmp edi, [0x00866ef8]` (equal).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055b806
-void __cdecl FUN_0055b806(gp4::Regs* r) {
+void __cdecl TrackTex_CalcTileRepeatBits_AllSegs(gp4::Regs* r) {
     uint32_t record = 0x008943a0u;
     do {
         gp4::Regs c = {};
@@ -26,4 +27,4 @@ void __cdecl FUN_0055b806(gp4::Regs* r) {
     } while (record != pit_end);
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(record, pit_end));
 }
-GP4_IMPL(0x0055b806, FUN_0055b806, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=ring_00555b28+bits_0055b806")
+GP4_IMPL(0x0055b806, TrackTex_CalcTileRepeatBits_AllSegs, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=ring_00555b28+bits_0055b806")

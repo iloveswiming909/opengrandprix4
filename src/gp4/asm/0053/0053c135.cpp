@@ -6,8 +6,9 @@
 // draw list (0x00549db9), runs the two empty routines 0x0054a1d7 and 0x0054d70a, sets ebx = (ebx + ebp) >> 1
 // and esi = 0x00823100 (the drawn string buffer), calls the empty routine 0x0054d707 and then the text output
 // 0x0054d211. popal restores every register; the flags are those the text output leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053c135
-void __cdecl FUN_0053c135(gp4::Regs* r) {
+void __cdecl MenuDraw_PrintNumberTextBufCentred(gp4::Regs* r) {
     const uint32_t item = r->esi;
 
     gp4::Regs c = *r;
@@ -38,4 +39,4 @@ void __cdecl FUN_0053c135(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0053c135, FUN_0053c135, "regs(esi:ptr[0x10]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+textout_0054d211")
+GP4_IMPL(0x0053c135, MenuDraw_PrintNumberTextBufCentred, "regs(esi:ptr[0x10]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+textout_0054d211")

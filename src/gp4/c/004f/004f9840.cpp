@@ -44,7 +44,7 @@ struct Unknown_004f9840 {
 #pragma pack(pop)
 
 // FUNCTION: GP4 0x004f9840
-int __fastcall FUN_004f9840(Unknown_004f9840* self, void* /*edx*/) {
+int __fastcall Scripts_Reload(Unknown_004f9840* self, void* /*edx*/) {
     self->Flag00 = 1;
     if (self->Sub194 != 0) {
         gp4::thiscall_<0x004dfa70, void>(self->Sub194, self->Obj1f8, self->Arg218,
@@ -113,5 +113,5 @@ int __fastcall FUN_004f9840(Unknown_004f9840* self, void* /*edx*/) {
     self->Flag00 = 0;
     return 0;
 }
-GP4_IMPL(0x004f9840, FUN_004f9840,
+GP4_IMPL(0x004f9840, Scripts_Reload,
          "thiscall(ptr[0x660]:{*bytes, 0x30:i32[0..8], 0x54:i32{=0,0xffffffff,1,2}, 0xd0:ptr[0x10]:bytes, 0xd4:ptr[0x10]:bytes, 0xd8:ptr[0x10]:bytes, 0xdc:ptr[8]:bytes, 0xe0:ptr[8]:bytes, 0x16c:i32{=0,0xffffffff,1,2}, 0x170:i32{=0,0xffffffff,1,2}, 0x17c:i32{=0,0xffffffff,1,2}, 0x194:nptr[0x100]:{0x24:i32[0..3], 0x28:ptr[0x200]:{8*3/0x38:i32{=0}, 0x34*3/0x38:u8{=0,1}}, 0x38:ptr[0x40]:{0:i32[0..3], 4:nptr[0x140]:{0x1c:u32{=0}}, 8:i32[0..3], 12:nptr[0x140]:{0x1c:u32{=0}}, 16:i32[0..3], 20:nptr[0x140]:{0x1c:u32{=0}}, 24:i32[0..3], 28:nptr[0x140]:{0x1c:u32{=0}}}}, 0x198:nptr[0x60]:bytes, 0x1f8:ptr[0xa0]:{*bytes, 0*2/4:i32[0..100], 0x84:ptr[0x10]:bytes, 0x88:ptr[0x18]:{0:ptr[8]:bytes, 4:ptr[8]:bytes, 8:ptr[8]:bytes, 0xc:ptr[8]:bytes}, 0x8c:ptr[0x30]:bytes, 0x90:ptr[0x30]:bytes, 0x94:ptr[0x10]:bytes, 0x98:ptr[0x10]:bytes}, 0x640:ptr[0x10]:{0*4/4:ptr[8]:bytes}, 0x644:ptr[0x10]:{0*4/4:ptr[8]:bytes}, 0x648:ptr[0x10]:{0*4/4:ptr[8]:bytes}, 0x64c:ptr[0x10]:{0*4/4:ptr[8]:bytes}}) -> i32")

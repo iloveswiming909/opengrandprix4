@@ -10,8 +10,9 @@ static __declspec(noinline) const uint16_t* systemTime(uint32_t address) {
 // edx are saved around the call) and returns the clock as packed registers: eax = wSecond, ecx = wMinute with
 // its high byte replaced by the low byte of wHour, edx = the low byte of wSecond in bits 8..15. esi is saved and
 // restored; the flags are what the thunk leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052accd
-void __cdecl FUN_0052accd(gp4::Regs* r) {
+void __cdecl Clock_GetLocalTimePacked_RetECX_EDX(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -36,4 +37,4 @@ void __cdecl FUN_0052accd(gp4::Regs* r) {
     r->edx = (second & 0xffu) << 8;
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0052accd, FUN_0052accd, "regs() -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0052accd, Clock_GetLocalTimePacked_RetECX_EDX, "regs() -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

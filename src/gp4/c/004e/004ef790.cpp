@@ -68,7 +68,7 @@ struct NameOffs_004ef790 {        // object at 0x00a539bc
 typedef void(__stdcall* OutputDebugStringA_t)(const char* text);
 
 // FUNCTION: GP4 0x004ef790
-int __fastcall FUN_004ef790(Self_004ef790* self) {
+int __fastcall Renderer_DrawPooledVB(Self_004ef790* self) {
     const NameOffs_004ef790* names = GP4_GLOBAL(NameOffs_004ef790* const, 0x00a539bc);
     uint8_t* recs = GP4_ARRAY(uint8_t, 0x00a97c30);
     uint8_t* recsEnd = GP4_ARRAY(uint8_t, 0x00a9eb6c);
@@ -232,5 +232,5 @@ int __fastcall FUN_004ef790(Self_004ef790* self) {
     return 0;
 }
 
-GP4_IMPL(0x004ef790, FUN_004ef790,
+GP4_IMPL(0x004ef790, Renderer_DrawPooledVB,
     "thiscall(ptr[0x8a00]:{0x20:ptr[0x2060]:{*bytes,8:ptr[16]:com=IDirect3DDevice8,0x34*0x100/4:u32{=0,1},0x434*0x100/1:i8,0x574*8/1:u8{0xff,0xff,0,1,2},0x674*0x100/8:u32{=0,1},0xe74:u8,0xe78*0x100/4:u32{=0,1,2},0x1278*0x100/1:i8,0x1378*0x100/4:u32{=0xffffffff,0,1,2},0x1778*0x100/8:u32{=0,1},0x1f78:u8,0x1f7c:u32{=0,1,0x1234},0x1f80:u32{=0,1},0x1f9c:u8{0,1,0x80,0xff},0x1f9d:u8{0,1,0x80,0xff},0x1fa4:u8,0x1fa8:ptr[0x50]:bytes,0x1fac:u8{0,1,0x80,0xff},0x1fb0:nptr[16]:com=IDirect3DVertexBuffer8,0x1fc0:u32{0x20,0},0x1fd0:nptr[16]:com=IDirect3DIndexBuffer8,0x1fd4:u32{=0,1}},0x28:ptr[8]:{4:u32{=0,1,0x1234}},0x89e8:ptr[0x28]:{4:ptr[16]:com=IDirect3DVertexBuffer8,0x14:u32{=0x10000},0x18:u32{=0},0x1c:u32{=0,0x10000},0x20:u32,0x24:u32},0x89ec:nptr[16]:com=IDirect3DIndexBuffer8}) -> i32; gfields={0x00a539bc:ptr[0x220]:{0x20c:u32{=0x10},0x214:u32{=0x18}},0x00a97c30*21/0x54c:u8{0,1},0x00a97c34*21/0x54c:u32{=0xffffffff,0x00a97c30},0x00a97c38*84/4:f32,0x00a9809c*28/4:f32,0x00a9810c*28/4:f32,0x00a98184*84/4:f32,0x00a985e8*28/4:f32,0x00a98658*28/4:f32,0x00a986d0*84/4:f32,0x00a98b34*28/4:f32,0x00a98ba4*28/4:f32,0x00a98c1c*84/4:f32,0x00a99080*28/4:f32,0x00a990f0*28/4:f32,0x00a99168*84/4:f32,0x00a995cc*28/4:f32,0x00a9963c*28/4:f32,0x00a996b4*84/4:f32,0x00a99b18*28/4:f32,0x00a99b88*28/4:f32,0x00a99c00*84/4:f32,0x00a9a064*28/4:f32,0x00a9a0d4*28/4:f32,0x00a9a14c*84/4:f32,0x00a9a5b0*28/4:f32,0x00a9a620*28/4:f32,0x00a9a698*84/4:f32,0x00a9aafc*28/4:f32,0x00a9ab6c*28/4:f32,0x00a9abe4*84/4:f32,0x00a9b048*28/4:f32,0x00a9b0b8*28/4:f32,0x00a9b130*84/4:f32,0x00a9b594*28/4:f32,0x00a9b604*28/4:f32,0x00a9b67c*84/4:f32,0x00a9bae0*28/4:f32,0x00a9bb50*28/4:f32,0x00a9bbc8*84/4:f32,0x00a9c02c*28/4:f32,0x00a9c09c*28/4:f32,0x00a9c114*84/4:f32,0x00a9c578*28/4:f32,0x00a9c5e8*28/4:f32,0x00a9c660*84/4:f32,0x00a9cac4*28/4:f32,0x00a9cb34*28/4:f32,0x00a9cbac*84/4:f32,0x00a9d010*28/4:f32,0x00a9d080*28/4:f32,0x00a9d0f8*84/4:f32,0x00a9d55c*28/4:f32,0x00a9d5cc*28/4:f32,0x00a9d644*84/4:f32,0x00a9daa8*28/4:f32,0x00a9db18*28/4:f32,0x00a9db90*84/4:f32,0x00a9dff4*28/4:f32,0x00a9e064*28/4:f32,0x00a9e0dc*84/4:f32,0x00a9e540*28/4:f32,0x00a9e5b0*28/4:f32,0x00a9e628*84/4:f32,0x00a9ea8c*28/4:f32,0x00a9eafc*28/4:f32}; comfail=off:IDirect3DVertexBuffer8::Lock")

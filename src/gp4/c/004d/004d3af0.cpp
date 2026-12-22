@@ -18,7 +18,7 @@ struct Unknown_4d3af0 {
 #pragma pack(pop)
 
 // FUNCTION: GP4 0x004d3af0
-int __fastcall FUN_004d3af0(Unknown_4d3af0* self, void* /*edx*/, int a, int b, int c) {
+int __fastcall Class_005f0f08_Constructor(Unknown_4d3af0* self, void* /*edx*/, int a, int b, int c) {
     gp4::thiscall_<0x004d4800, int>(self, a, b, 0, 3, 0);
     self->Vtable00 = 0x005f0f08;
     self->Vtable0C = 0x005f0f00;
@@ -40,5 +40,5 @@ int __fastcall FUN_004d3af0(Unknown_4d3af0* self, void* /*edx*/, int a, int b, i
     if (obj) gp4::thiscall_<0x004d4b50, int>(self, obj, &b);
     return (int)self;
 }
-GP4_IMPL(0x004d3af0, FUN_004d3af0, "thiscall(ptr[0x100]:bytes, i32{=0}, i32{=0}, i32) -> i32; allocfail=@8,@16,@24")
+GP4_IMPL(0x004d3af0, Class_005f0f08_Constructor, "thiscall(ptr[0x100]:bytes, i32{=0}, i32{=0}, i32) -> i32; allocfail=@8,@16,@24")
 // lead: accepted at checkpoint 4 (waiver/allocfail rules)

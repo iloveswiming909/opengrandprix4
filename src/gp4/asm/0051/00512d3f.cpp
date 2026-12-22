@@ -10,8 +10,9 @@ static __declspec(noinline) uint32_t addrOf(const uint8_t* p) {
 // record eax points at) moves back by the step [0x0088f604]; when that goes negative it wraps by
 // adding the span [0x007a8e2c] - [0x007a8e28]. The result is stored back. popal restores every
 // register; the flags are those of the last subtraction (the step, or the wrap's `sub`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00512d3f
-void __cdecl FUN_00512d3f(gp4::Regs* r) {
+void __cdecl SavePack_RebaseInputRingPos_EAXblock(gp4::Regs* r) {
     const uint32_t slot = r->eax + addrOf(GP4_ARRAY(uint8_t, 0x0066d830)) - addrOf(GP4_ARRAY(uint8_t, 0x0066d810));
     uint32_t value = GP4_FIELD(uint32_t, slot, 0);
     const uint32_t step = GP4_GLOBAL(uint32_t, 0x0088f604);
@@ -26,4 +27,4 @@ void __cdecl FUN_00512d3f(gp4::Regs* r) {
     GP4_FIELD(uint32_t, slot, 0) = value;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00512d3f, FUN_00512d3f, "regs(eax:ptr[0x28]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00512d3f, SavePack_RebaseInputRingPos_EAXblock, "regs(eax:ptr[0x28]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

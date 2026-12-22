@@ -14,8 +14,9 @@ struct Unknown_0053888e_Slot {
 // Checks slot (eax & 0x3ff) of the table at 0x829cac against the key eax >> 10: eax = 0xffffffff when the
 // slot is in use (+0xc nonzero) and its +4 equals the key, else 0. ebx is saved and restored. The flags are
 // those of `cmp [slot+0xc], 0` (slot free) or `cmp [slot+4], key`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053888e
-void __cdecl FUN_0053888e(gp4::Regs* r) {
+void __cdecl HandleHeap_IsHandleValid_EAXhandle(gp4::Regs* r) {
     const uint32_t key = r->eax >> 10;
     const uint32_t offset = (r->eax & 0x3ffu) * 0x18u;
     const Unknown_0053888e_Slot* slot = GP4_ARRAY(Unknown_0053888e_Slot, 0x00829cac) + (offset / 0x18u);
@@ -32,4 +33,4 @@ void __cdecl FUN_0053888e(gp4::Regs* r) {
     r->eax = result;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0053888e, FUN_0053888e, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=slots_005388ed")
+GP4_IMPL(0x0053888e, HandleHeap_IsHandleValid_EAXhandle, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=slots_005388ed")

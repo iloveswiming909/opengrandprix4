@@ -10,8 +10,9 @@
 //   otherwise          : `cmp dword [0x96320c], 0`             & ~CF
 // The `jb` after the call to 0x0055200d is never taken: ecx = diff + 1 is in 1..0x80000000.
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055200e
-void __cdecl FUN_0055200e(gp4::Regs* r) {
+void __cdecl StripPrecalc_CheckRangeUsable_CF(gp4::Regs* r) {
     const uint32_t end = GP4_GLOBAL(uint32_t, 0x00963244);
     const uint32_t start = GP4_GLOBAL(uint32_t, 0x00963240);
     const uint32_t diff = end - start;
@@ -34,4 +35,4 @@ void __cdecl FUN_0055200e(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith & ~gp4::CF);
 }
-GP4_IMPL(0x0055200e, FUN_0055200e, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0055200e, StripPrecalc_CheckRangeUsable_CF, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

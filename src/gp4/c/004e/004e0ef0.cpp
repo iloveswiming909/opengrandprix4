@@ -23,7 +23,7 @@ struct Src_004e0ef0 {
 
 // Frees the item array of slot `index` (and each item's block) and reallocates it with src->Count08 zeroed items.
 // FUNCTION: GP4 0x004e0ef0
-void __stdcall FUN_004e0ef0(Src_004e0ef0* src, Slot_004e0ef0* slots, int32_t index) {
+void __stdcall Slot_ResetItemArray(Src_004e0ef0* src, Slot_004e0ef0* slots, int32_t index) {
     const GetProcessHeap_t getHeap = GP4_IAT(GetProcessHeap_t, 0x5f02a4);
     const HeapFree_t heapFree = GP4_IAT(HeapFree_t, 0x5f02a0);
     Slot_004e0ef0* s = &slots[index];
@@ -47,4 +47,4 @@ void __stdcall FUN_004e0ef0(Src_004e0ef0* src, Slot_004e0ef0* slots, int32_t ind
         s->Items[i].Unknown18 = 0;
     }
 }
-GP4_IMPL(0x004e0ef0, FUN_004e0ef0, "stdcall(ptr[0x10]:{8:i32[0..4]}, ptr[0x40]:{0:i32[0..3], 4:nptr[0x140]:{0x1c:u32{=0}}, 8:i32[0..3], 12:nptr[0x140]:{0x1c:u32{=0}}, 16:i32[0..3], 20:nptr[0x140]:{0x1c:u32{=0}}, 24:i32[0..3], 28:nptr[0x140]:{0x1c:u32{=0}}}, i32[0..3]) -> void")
+GP4_IMPL(0x004e0ef0, Slot_ResetItemArray, "stdcall(ptr[0x10]:{8:i32[0..4]}, ptr[0x40]:{0:i32[0..3], 4:nptr[0x140]:{0x1c:u32{=0}}, 8:i32[0..3], 12:nptr[0x140]:{0x1c:u32{=0}}, 16:i32[0..3], 20:nptr[0x140]:{0x1c:u32{=0}}, 24:i32[0..3], 28:nptr[0x140]:{0x1c:u32{=0}}}, i32[0..3]) -> void")

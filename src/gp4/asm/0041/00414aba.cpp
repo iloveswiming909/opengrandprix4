@@ -80,6 +80,7 @@ static void notifySide(gp4::Regs* r, uint32_t eax, uint16_t side) {
     gp4::call_regs(0x00434044, call);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00414aba
 // Sets the result bits in byte +0x6f (1 always; 2 = too fast or too close to the line, 4 / 8 =
 // which way to steer) from the lateral difference dx = word +0xe - word [edi] and the heading
@@ -87,7 +88,7 @@ static void notifySide(gp4::Regs* r, uint32_t eax, uint16_t side) {
 // leave eax = 0xc and edx = 0x18) when the difference leaves or re-enters the +/-0x4000 band.
 // [0x934df0] ends as 0x8000 / 0 (heading half-turn flag). eax, ecx and edx carry the last words
 // computed; the flags are those of the last flag writer before ret.
-void __cdecl FUN_00414aba(gp4::Regs* r) {
+void __cdecl CarRecovery_SetPushInputs_ESI_EDI(gp4::Regs* r) {
     Unknown_00414aba_Car* car = reinterpret_cast<Unknown_00414aba_Car*>(static_cast<uintptr_t>(r->esi));
     const int16_t* other = reinterpret_cast<const int16_t*>(static_cast<uintptr_t>(r->edi));
 
@@ -236,4 +237,4 @@ void __cdecl FUN_00414aba(gp4::Regs* r) {
     r->edx = dxHi | dx;
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d5u);
 }
-GP4_IMPL(0x00414aba, FUN_00414aba, "regs(eax:u32, ecx:u32, edx:u32, edi:ptr[0x10]:bytes, esi:ptr[0x23d]:layout=rec_00414562) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00414aba, CarRecovery_SetPushInputs_ESI_EDI, "regs(eax:u32, ecx:u32, edx:u32, edi:ptr[0x10]:bytes, esi:ptr[0x23d]:layout=rec_00414562) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

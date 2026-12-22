@@ -7,8 +7,9 @@
 // Then, after the empty routine 0x00531b02, stores ebx, ecx, edx and their doubles into six
 // consecutive unaligned dwords 0x00833cdb... pushal/popal keeps every register; the flags are
 // those of the last `add edx, edx`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054cc96
-void __cdecl FUN_0054cc96(gp4::Regs* r) {
+void __cdecl MenuText_SetColour15_EAX(gp4::Regs* r) {
     uint32_t eax = r->eax;
     uint32_t ebx = r->ebx;
     if (GP4_GLOBAL(uint8_t, 0x00ae6740) == 0) {
@@ -36,4 +37,4 @@ void __cdecl FUN_0054cc96(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(c.eflags, flags);
 }
-GP4_IMPL(0x0054cc96, FUN_0054cc96, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0054cc96, MenuText_SetColour15_EAX, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

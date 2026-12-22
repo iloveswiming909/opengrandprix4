@@ -37,8 +37,9 @@ static inline uint32_t dec8(uint32_t value, uint32_t inFlags) {
 // dword +4 in esi, dl = 2) and the case table 0x54fd4d (dl = 2); the last record then goes to 0x54fc6f
 // with dl = 3. 0x549d12 finishes (it posts the redraw message). With no records only the frame-cell
 // hand-off and the final routine run. Registers and flags are those the final routine leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054fbfb
-void __cdecl FUN_0054fbfb(gp4::Regs* r) {
+void __cdecl WinStack_RedrawAll(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -93,4 +94,4 @@ void __cdecl FUN_0054fbfb(gp4::Regs* r) {
     CallPost(c);
     *r = c;
 }
-GP4_IMPL(0x0054fbfb, FUN_0054fbfb, "regs(esi:ptr[0x10]:bytes, edi:ptr[8]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+case_0054fd4d+list_00549db9+tbl_0054fbfb; wall=3600")
+GP4_IMPL(0x0054fbfb, WinStack_RedrawAll, "regs(esi:ptr[0x10]:bytes, edi:ptr[8]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+case_0054fd4d+list_00549db9+tbl_0054fbfb; wall=3600")

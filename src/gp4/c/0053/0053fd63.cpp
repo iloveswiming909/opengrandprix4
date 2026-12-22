@@ -8,8 +8,9 @@
 // (signed high half above zero, or zero with the low half above the limit, unsigned). pushes/pops
 // ebx, ecx, edx, esi keep them; eax and edi end as the count, and the flags are those of the closing
 // `or ecx, ecx` with ecx = 0.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053fd63
-void __cdecl FUN_0053fd63(gp4::Regs* r) {
+void __cdecl Net_CountTimedOutPlayers_RetEAX(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -41,4 +42,4 @@ void __cdecl FUN_0053fd63(gp4::Regs* r) {
     r->edi = count;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(0u));
 }
-GP4_IMPL(0x0053fd63, FUN_0053fd63, "regs() -> (eax, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=stamps_0053fd63")
+GP4_IMPL(0x0053fd63, Net_CountTimedOutPlayers_RetEAX, "regs() -> (eax, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=stamps_0053fd63")

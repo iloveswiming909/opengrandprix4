@@ -6,8 +6,9 @@
 // by 0x00531af4, the item's unsigned words +4 (ebx), +6 (eax), +8 (ebp) and +0xa (ecx) are loaded, the empty
 // routine 0x00531b2e runs and the sorted-list insert 0x00549db9 queues the rectangle. Every register comes
 // back either way; the flags are those the last callee leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053abf7
-void __cdecl FUN_0053abf7(gp4::Regs* r) {
+void __cdecl MenuDraw_EditTextNetSync_OrBlankIfHidden(gp4::Regs* r) {
     const uint32_t record = r->esi;
     const uint32_t bits = GP4_FIELD(uint8_t, record, 0x1f);
 
@@ -27,4 +28,4 @@ void __cdecl FUN_0053abf7(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0053abf7, FUN_0053abf7, "regs(esi:ptr[0x40]:u8{0,0x10,0x20,0x30,0x80,0x90,0xa0,0xff}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+sel_0053aab9")
+GP4_IMPL(0x0053abf7, MenuDraw_EditTextNetSync_OrBlankIfHidden, "regs(esi:ptr[0x40]:u8{0,0x10,0x20,0x30,0x80,0x90,0xa0,0xff}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+sel_0053aab9")

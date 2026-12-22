@@ -26,11 +26,12 @@ static inline uint32_t cmpFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040eb43
 // When byte 0x7c2ea9 has its sign bit set it runs 0x0040e84e, 0x0040e914 and 0x0040ef41 on the esi
 // record in turn, then marks the record (bit 6 of +0x88) when it is the car pointer in dword
 // 0x679d2c. The flags are those of the last test, cmp or byte OR.
-void __cdecl FUN_0040eb43(gp4::Regs* r) {
+void __cdecl Race_OnLapCompleted_ESI(gp4::Regs* r) {
     const uint32_t self = r->esi;
     const uint8_t gate = GP4_GLOBAL(uint8_t, 0x007c2ea9);
     uint32_t flags = logicFlags8(gate);                              // test byte [0x7c2ea9], 0xff
@@ -51,4 +52,4 @@ void __cdecl FUN_0040eb43(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040eb43, FUN_0040eb43, "regs(eax:u32, esi:ptr[0x420]:layout=car_004129fa+rec_0040e84e) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0040e949+state_0040e84e+state_004327cd")
+GP4_IMPL(0x0040eb43, Race_OnLapCompleted_ESI, "regs(eax:u32, esi:ptr[0x420]:layout=car_004129fa+rec_0040e84e) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0040e949+state_0040e84e+state_004327cd")

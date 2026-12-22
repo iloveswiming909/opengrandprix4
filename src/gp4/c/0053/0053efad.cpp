@@ -7,8 +7,9 @@
 // bl = 0) and sets the byte [0x0081e4fb] to 0xff; otherwise the packet routine 0x005403ca is run with al = 0xa,
 // ebx = [0x00ae6b64], cl = 0 and edx = 0. All registers come back unchanged; the flags are those of the last flag
 // writer (the `or eax, eax` of the lookup result, or the callee that ran last), since popal does not restore them.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053efad
-void __cdecl FUN_0053efad(gp4::Regs* r) {
+void __cdecl Chat_PostPlayerEvent_EAXplayer_EBXtextId(gp4::Regs* r) {
     gp4::Regs s = *r;
     s.st_in = 0;
     s.st_out = 0;
@@ -40,4 +41,4 @@ void __cdecl FUN_0053efad(gp4::Regs* r) {
     }
     r->eflags = s.eflags;
 }
-GP4_IMPL(0x0053efad, FUN_0053efad, "regs(eax:u32{=0,1,7,0x1f1f,0xffffffff,5,0x12345678}, ebx:u32{=0,1,2,3,5,6,7,0xba6,0xbad,0xbb1,0xbbb}, ecx:u32, edx:u32, ebp:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pkt_00830010+blocks_0054045b+items_0054d7c0+script_0054d798+slots_00541d5a+kind_00541cdb+slotsel_00540884+host_00b1bb40; gfields={0x0083064c:u32[0..0x3ff], 0x00830654:u32[0..0x3ff], 0x00830658:u32[0..0x3ff], 0x00a562e9:u8{=0}, 0x00835846*0x400/4:ptr[64]:layout=msgtxt_00536920, 0x00b2cefc:u32{=0,1}, 0x00b2cf04:u32{=0,0x1234}, 0x007ab014:u32, 0x0081e5bc:u32, 0x0083055b:u32{=0,3,0xe,0xf,0x10,0x12345}, 0x008300db*288/4:u32}")
+GP4_IMPL(0x0053efad, Chat_PostPlayerEvent_EAXplayer_EBXtextId, "regs(eax:u32{=0,1,7,0x1f1f,0xffffffff,5,0x12345678}, ebx:u32{=0,1,2,3,5,6,7,0xba6,0xbad,0xbb1,0xbbb}, ecx:u32, edx:u32, ebp:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pkt_00830010+blocks_0054045b+items_0054d7c0+script_0054d798+slots_00541d5a+kind_00541cdb+slotsel_00540884+host_00b1bb40; gfields={0x0083064c:u32[0..0x3ff], 0x00830654:u32[0..0x3ff], 0x00830658:u32[0..0x3ff], 0x00a562e9:u8{=0}, 0x00835846*0x400/4:ptr[64]:layout=msgtxt_00536920, 0x00b2cefc:u32{=0,1}, 0x00b2cf04:u32{=0,0x1234}, 0x007ab014:u32, 0x0081e5bc:u32, 0x0083055b:u32{=0,3,0xe,0xf,0x10,0x12345}, 0x008300db*288/4:u32}")

@@ -6,8 +6,9 @@
 // byte 0x007aafdb is 1 it finally re-stamps the timer start with 0x0054e615 (all registers kept).
 // The routine ends with eax = 0 (pair zero) or the limit, edx = the last timer value (or the
 // wait's edx) and the flags of `cmp byte [0x7aafdb], 1`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051d97c
-void __cdecl FUN_0051d97c(gp4::Regs* r) {
+void __cdecl NetLinkFrame_WaitStepAndJoyGap_HostRestartTimer(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -40,4 +41,4 @@ void __cdecl FUN_0051d97c(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0051d97c, FUN_0051d97c, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rate_007ad8b8+wait_0051d97c+timer_00838c4c")
+GP4_IMPL(0x0051d97c, NetLinkFrame_WaitStepAndJoyGap_HostRestartTimer, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rate_007ad8b8+wait_0051d97c+timer_00838c4c")

@@ -117,8 +117,9 @@ static inline void idleCheck(gp4::Regs* r, Unknown_0042aa47_Car* car) {
 
 // esi = car record, edi = a track-segment record (ring at 0x008943a0) whose byte +0x92 bits 0/1
 // select the interpolator 0x004038a0 / 0x004038ec for word +0xdc (unless 0x0042ac09 computes it).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042aa47
-void __cdecl FUN_0042aa47(gp4::Regs* r) {
+void __cdecl Car_SetPitZoneLateralTarget_ESI_EDI(gp4::Regs* r) {
     Unknown_0042aa47_Car* car = reinterpret_cast<Unknown_0042aa47_Car*>(static_cast<uintptr_t>(r->esi));
 
     const uint32_t done = car->FlagsCB & 0x80u;
@@ -220,4 +221,4 @@ void __cdecl FUN_0042aa47(gp4::Regs* r) {
     r->eax = static_cast<uint32_t>(static_cast<int32_t>(car->Unknown94));
     gp4::call_regs(0x004037a9, *r);
 }
-GP4_IMPL(0x0042aa47, FUN_0042aa47, "regs(eax:u32, edi:rec[0x8943a0,0x160,0..25], esi:ptr[0x420]:layout=rec_0043569a+rec_0042a9cf+pos_00405cf8+lane_0042df3a+car_0043c677) -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+state_00403800+div_00403bb6+words_008943a0+geom_008943a0+ring_00405a12+links_00405a12+flags_0042aa47+clock_0066d814")
+GP4_IMPL(0x0042aa47, Car_SetPitZoneLateralTarget_ESI_EDI, "regs(eax:u32, edi:rec[0x8943a0,0x160,0..25], esi:ptr[0x420]:layout=rec_0043569a+rec_0042a9cf+pos_00405cf8+lane_0042df3a+car_0043c677) -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+state_00403800+div_00403bb6+words_008943a0+geom_008943a0+ring_00405a12+links_00405a12+flags_0042aa47+clock_0066d814")

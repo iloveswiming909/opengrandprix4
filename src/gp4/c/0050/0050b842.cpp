@@ -30,6 +30,7 @@ static uint16_t clamp_0_3fff(uint16_t v)
     return v;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0050b842
 void __cdecl Light_BuildCos4Table_2048_NoReader()
 {

@@ -16,12 +16,14 @@ static inline uint32_t cmpFlags(uint32_t left, uint32_t right) {
         | ((((left ^ right) & (left ^ result)) & 0x80000000u) >> 20);
 }
 
-// Carry-flag predicate: with DAT_007ad894 == 9, 0x0042c0c4 (esi = car) reports CF = 1 and edi lies inside
-// the window [DAT_00866f00, [DAT_00866ed0 + 0x44] - 0x840). eax is saved and restored (push/pop) and
+// Carry-flag predicate: with trackIndex == 9, 0x0042c0c4 (esi = car) reports CF = 1 and edi lies inside
+// the window [g_pTrackSeg_PitEntryJoin, [g_pPitSeg_ZoneStart + 0x44] - 0x840). eax is saved and restored (push/pop) and
 // 0x0042c0c4 keeps every register; CF is the answer (stc / clc), the other arithmetic flags are those of the
 // last comparison executed.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_pPitSeg_ZoneStart, g_pTrackSeg_PitEntryJoin.
 // FUNCTION: GP4 0x00426b00
-void __cdecl FUN_00426b00(gp4::Regs* r) {
+void __cdecl PitEntry_IsTrack9PittingCarBeforeZoneStart_CF(gp4::Regs* r) {
     const uint32_t ptr = r->edi;
     bool inside = false;
 
@@ -54,4 +56,4 @@ void __cdecl FUN_00426b00(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00426b00, FUN_00426b00, "regs(edi:rec[0x8943a0,0x160,0..26], esi:rec[0x66fef0,0x41c,0..21]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+rel_0042c0c4+state_0043c677+pit_0040d9e6")
+GP4_IMPL(0x00426b00, PitEntry_IsTrack9PittingCarBeforeZoneStart_CF, "regs(edi:rec[0x8943a0,0x160,0..26], esi:rec[0x66fef0,0x41c,0..21]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+rel_0042c0c4+state_0043c677+pit_0040d9e6")

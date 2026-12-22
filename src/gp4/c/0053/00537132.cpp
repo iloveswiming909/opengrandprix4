@@ -5,8 +5,9 @@
 // 0x00823100 and makes it the current directory (stdcall thunk 0x005a48a6, argument: the path). When that
 // call does not return 1, the directory is created with 0x005a48ac (path, 0). pushal/popal around the body
 // restore every register; the flags are those of the `cmp eax, 1`, or of the second call when it ran.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00537132
-void __cdecl FUN_00537132(gp4::Regs* r) {
+void __cdecl FileDir_CreateGpSavesFolderIfMissing(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -28,4 +29,4 @@ void __cdecl FUN_00537132(gp4::Regs* r) {
     }
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x00537132, FUN_00537132, "regs() -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00537132, FileDir_CreateGpSavesFolderIfMissing, "regs() -> (cf, pf, af, zf, sf, of)")

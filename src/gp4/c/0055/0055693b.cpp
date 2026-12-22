@@ -4,8 +4,9 @@
 // pushal wrapper: stores the end record address [0x00852ccc] + [0x00852d20] * 0x160 in 0x00852cd4,
 // then runs the interpolation 0x00556791 for side ebx = 0 and 1 (ebx is incremented from what the
 // callee returns). popal restores every register; the flags are those of the final `cmp ebx, 2`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055693b
-void __cdecl FUN_0055693b(gp4::Regs* r) {
+void __cdecl TrackBound_InterpolateSectionBothSides(gp4::Regs* r) {
     const uint32_t scaled = GP4_GLOBAL(uint32_t, 0x00852d20) * 0x160u;
     const uint32_t end = scaled + GP4_GLOBAL(uint32_t, 0x00852ccc);
     GP4_GLOBAL(uint32_t, 0x00852cd4) = end;
@@ -22,4 +23,4 @@ void __cdecl FUN_0055693b(gp4::Regs* r) {
     } while (c.ebx != 2u);
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(c.ebx, 2u));
 }
-GP4_IMPL(0x0055693b, FUN_0055693b, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=multiply_0040ce7b+lerp_00556791")
+GP4_IMPL(0x0055693b, TrackBound_InterpolateSectionBothSides, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=multiply_0040ce7b+lerp_00556791")

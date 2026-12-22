@@ -17,12 +17,14 @@ static inline uint32_t addFlags(uint32_t left, uint32_t right, uint32_t result) 
 
 // Blends eax toward a bound taken from the block at edi: the sign of edx picks which of the two
 // 16-bit pairs (+0x62/+0x1c2 for edx >= 0, +0x60/+0x1c0 for edx < 0) is interpolated by the
-// 14-bit fraction DAT_00601b34 (via 0x403b3f / 0x403b19). The bound is
+// 14-bit fraction g_nTrackSeg_InterpFractionQ14 (via 0x403b3f / 0x403b19). The bound is
 // max(clamp(eax), interpolated - 0x100) + 0x100 (negated for edx < 0); the result is
 // bound + (((eax - bound) * ebp) >> 14). ecx and edx are preserved; the flags are those of the
 // final "add eax, ecx".
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nTrackSeg_InterpFractionQ14.
 // FUNCTION: GP4 0x00403b65
-void __cdecl FUN_00403b65(gp4::Regs* r) {
+void __cdecl Lateral_CalcPosFromRatio_EAXref_EDXside_EBPratio(gp4::Regs* r) {
     const int32_t input = static_cast<int32_t>(r->eax);
     const int32_t selector = static_cast<int32_t>(r->edx);
     const int32_t scale = static_cast<int32_t>(r->ebp);
@@ -52,4 +54,4 @@ void __cdecl FUN_00403b65(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(shifted, bound, result);
 }
-GP4_IMPL(0x00403b65, FUN_00403b65, "regs(eax:i32, edx:i32, ebp:i32, edi:ptr[0x1d0]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00403b65, Lateral_CalcPosFromRatio_EAXref_EDXside_EBPratio, "regs(eax:i32, edx:i32, ebp:i32, edi:ptr[0x1d0]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

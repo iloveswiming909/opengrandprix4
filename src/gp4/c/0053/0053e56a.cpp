@@ -6,8 +6,9 @@
 // flag byte +0x1f of the node just reached gets bit 4 set when the bit shifted out is 1, cleared
 // otherwise. popal restores every register; the walk ends on a compare of equal dwords, so the flags
 // are those of x - x (ZF and PF set).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053e56a
-void __cdecl FUN_0053e56a(gp4::Regs* r) {
+void __cdecl Menu_SetItemsHiddenByMask32_ESI_EAX(gp4::Regs* r) {
     uint32_t node = r->esi;
     uint32_t bits = r->eax;
     for (;;) {
@@ -26,4 +27,4 @@ void __cdecl FUN_0053e56a(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(0u, 0u));
 }
-GP4_IMPL(0x0053e56a, FUN_0053e56a, "regs(eax:u32, esi:ptr[0x28]:layout=snode1_0053e56a) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0053e56a, Menu_SetItemsHiddenByMask32_ESI_EAX, "regs(eax:u32, esi:ptr[0x28]:layout=snode1_0053e56a) -> (cf, pf, af, zf, sf, of)")

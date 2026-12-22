@@ -5,8 +5,9 @@
 // value of 0x006f3a34 as the candidate; otherwise bit 6 of 0x0066d7a4 selects [0x679bdc] + 1
 // (wrapping to 1 at the limit 0x00679c24) and a clear bit selects [0x6f3a38] unchanged. The
 // candidate (eax) is stored in both globals; the flags are those of the last compare/test.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005249ca
-void __cdecl FUN_005249ca(gp4::Regs* r) {
+void __cdecl CarCam_SelectNextOnCarPosition(gp4::Regs* r) {
     int32_t value;
     uint32_t flags;
     bool compare = true;
@@ -34,4 +35,4 @@ void __cdecl FUN_005249ca(gp4::Regs* r) {
     r->eax = (uint32_t)value;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x005249ca, FUN_005249ca, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x005249ca, CarCam_SelectNextOnCarPosition, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

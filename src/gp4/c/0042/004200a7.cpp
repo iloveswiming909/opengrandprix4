@@ -24,8 +24,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return ((value & 1u) == 0u) ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004200a7
-void __cdecl FUN_004200a7(gp4::Regs* r) {
+void __cdecl Susp_AdvanceGroundAndJacksSubStep_ESI(gp4::Regs* r) {
     uint32_t* owner = (uint32_t*)(r->esi + 0x37c);   // eight i32 high words at +0x37c..+0x398
     Unknown_006380d8* const records = GP4_ARRAY(Unknown_006380d8, 0x006380d8);
     const int32_t scale = GP4_GLOBAL(int32_t, 0x006228ac);
@@ -90,4 +91,4 @@ void __cdecl FUN_004200a7(gp4::Regs* r) {
     r->ebp = ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004200a7, FUN_004200a7, "regs(esi:ptr[0x3a4]:bytes) -> (eax, ebx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=integ_004200a7")
+GP4_IMPL(0x004200a7, Susp_AdvanceGroundAndJacksSubStep_ESI, "regs(esi:ptr[0x3a4]:bytes) -> (eax, ebx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=integ_004200a7")

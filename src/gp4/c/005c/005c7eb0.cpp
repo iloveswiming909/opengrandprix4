@@ -36,7 +36,7 @@ typedef int(__stdcall* PtInRect_t)(Rect_*, Point_);
 // (7/8/0xe) and wheel (0xf, accumulated /120) messages to the queue at +8. The 0x12-byte record
 // the SEH frame guards is constructed by 0x0050a0a0 and "destroyed" by the empty 0x005ae990.
 // FUNCTION: GP4 0x005c7eb0
-void __fastcall FUN_005c7eb0(Unknown_005c7eb0* self, void* /*edx*/) {
+void __fastcall MenuInput_PollMouse(Unknown_005c7eb0* self, void* /*edx*/) {
     uint8_t guard[0x20];
     gp4::thiscall_<0x0050a0a0, uint32_t>(guard);
 
@@ -117,4 +117,4 @@ void __fastcall FUN_005c7eb0(Unknown_005c7eb0* self, void* /*edx*/) {
     gp4::Regs r = {};
     gp4::call_regs(0x005ae990, r);
 }
-GP4_IMPL(0x005c7eb0, FUN_005c7eb0, "thiscall(ptr[0x100]:{4:ptr[16]:com=IDirectInputDevice8A, 8:i32[1..8], 0xc:ptr[0x200]:bytes, 0x10:i32[0..9], 0x18:i32[0..5], 0x1c:i32, 0x20:i32, 0x44:i32, 0x48:i32, 0x4c:u8{=0,1}, 0x64:u8{=0,1}}) -> void; gfields={0x00b2dd10:u32{=0,0x5678}}; emu=skip:win32 GetCursorPos")
+GP4_IMPL(0x005c7eb0, MenuInput_PollMouse, "thiscall(ptr[0x100]:{4:ptr[16]:com=IDirectInputDevice8A, 8:i32[1..8], 0xc:ptr[0x200]:bytes, 0x10:i32[0..9], 0x18:i32[0..5], 0x1c:i32, 0x20:i32, 0x44:i32, 0x48:i32, 0x4c:u8{=0,1}, 0x64:u8{=0,1}}) -> void; gfields={0x00b2dd10:u32{=0,0x5678}}; emu=skip:win32 GetCursorPos")

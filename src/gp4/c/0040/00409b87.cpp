@@ -19,8 +19,9 @@ static inline uint32_t compareByteFlags(uint8_t left, uint8_t right) {
         | (((left ^ right) & (left ^ result) & 0x80u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00409b87
-void __cdecl FUN_00409b87(gp4::Regs* r) {
+void __cdecl Player_ResolveControlledCarFromDriverId(gp4::Regs* r) {
     // pushal ... popal: every register comes back, only the flags of the final cmp remain
     uint8_t* const first = GP4_ARRAY(uint8_t, 0x0066fef0);
     uint8_t* selected = first;
@@ -62,4 +63,4 @@ void __cdecl FUN_00409b87(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | compareByteFlags(mode, 1u);
 }
-GP4_IMPL(0x00409b87, FUN_00409b87, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=carno_0066ff6c")
+GP4_IMPL(0x00409b87, Player_ResolveControlledCarFromDriverId, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=carno_0066ff6c")

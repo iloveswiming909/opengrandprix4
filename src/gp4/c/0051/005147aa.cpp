@@ -9,8 +9,9 @@
 // anything else is copied like a string. Registers and flags are those the last callee left.
 // A 'D'/'d' that is not followed by "B"/"b" and a blank is re-read forever (0x00514705 leaves esi on
 // the 'D'), so the game's text tables never contain one.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005147aa
-void __cdecl FUN_005147aa(gp4::Regs* r) {
+void __cdecl Lang3d_ParseDbLineItems_ESI_EDI(gp4::Regs* r) {
     gp4::Regs c = *r;
     for (;;) {
         gp4::call_regs(0x005146e8, c);
@@ -40,4 +41,4 @@ void __cdecl FUN_005147aa(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x005147aa, FUN_005147aa, "regs(eax:u32, esi:ptr[0x40]:layout=text_005147aa, edi:ptr[0x400]:bytes) -> (eax, esi, edi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x005147aa, Lang3d_ParseDbLineItems_ESI_EDI, "regs(eax:u32, esi:ptr[0x40]:layout=text_005147aa, edi:ptr[0x400]:bytes) -> (eax, esi, edi, cf, pf, af, zf, sf, of)")

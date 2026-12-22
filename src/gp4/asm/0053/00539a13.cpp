@@ -5,8 +5,9 @@
 // (0 byte, 1 word, 2 dword) through the jump table at 0x00539a30; 3 (and the unreachable fifth
 // entry) runs the empty routine 0x0054e232 inside pushal/popal. edx is saved and restored; the flags
 // are those of the `add edx, 0x00539a30` (edx = width * 4).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00539a13
-void __cdecl FUN_00539a13(gp4::Regs* r) {
+void __cdecl MenuItem_SetVar_EBX_EAX(gp4::Regs* r) {
     const uint32_t width = GP4_FIELD(uint8_t, r->esi, 0xd) & 3u;
     const uint32_t arith = gp4::flags::add32(width << 2, 0x00539a30u);
 
@@ -26,4 +27,4 @@ void __cdecl FUN_00539a13(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00539a13, FUN_00539a13, "regs(eax:u32, ebx:ptr[8]:bytes, esi:ptr[0x40]:bytes) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00539a13, MenuItem_SetVar_EBX_EAX, "regs(eax:u32, ebx:ptr[8]:bytes, esi:ptr[0x40]:bytes) -> (cf, pf, af, zf, sf, of)")

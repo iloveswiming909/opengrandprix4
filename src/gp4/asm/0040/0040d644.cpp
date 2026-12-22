@@ -47,8 +47,9 @@ static inline uint32_t fixedOf(uint32_t row) {
         + static_cast<uint32_t>(static_cast<int32_t>(GP4_FIELD(int16_t, ptrOf(row), 2)));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040d644
-void __cdecl FUN_0040d644(gp4::Regs* r) {
+void __cdecl PitLane_BuildPitSegToMainTrackPosTable(gp4::Regs* r) {
     // rep stosb (direction flag clear)
     uint8_t* table = GP4_ARRAY(uint8_t, 0x00604435);
     for (uint32_t i = 0; i < 0x3390u; ++i) {
@@ -137,4 +138,4 @@ void __cdecl FUN_0040d644(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (s.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0040d644, FUN_0040d644, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trackgeo_008943a0+tbl_00868598+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+state_0040759e+trackfar_008943a0+pit_00406dbb+pitgeo_0040d644")
+GP4_IMPL(0x0040d644, PitLane_BuildPitSegToMainTrackPosTable, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trackgeo_008943a0+tbl_00868598+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+state_0040759e+trackfar_008943a0+pit_00406dbb+pitgeo_0040d644")

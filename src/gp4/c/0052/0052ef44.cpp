@@ -26,8 +26,9 @@ static void __declspec(noinline) put_padded(gp4::Regs& c, uint32_t value) {
     gp4::call_regs(0x0054d969, c);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052ef44
-void __cdecl FUN_0052ef44(gp4::Regs* r) {
+void __cdecl FileInfo_PrintDate_ByLocaleOrder(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -66,4 +67,4 @@ void __cdecl FUN_0052ef44(gp4::Regs* r) {
 
     *r = c;
 }
-GP4_IMPL(0x0052ef44, FUN_0052ef44, "regs(ebx:u32, ecx:u32) -> (eax, ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=log_004fd730")
+GP4_IMPL(0x0052ef44, FileInfo_PrintDate_ByLocaleOrder, "regs(ebx:u32, ecx:u32) -> (eax, ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=log_004fd730")

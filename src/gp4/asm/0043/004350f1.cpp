@@ -23,14 +23,16 @@ static inline int32_t clampByte(int32_t v) {
     return v;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nBrakeTemp_HeatGainQ14, g_nSimTimeStep_fx16.
 // FUNCTION: GP4 0x004350f1
-// Same scheme as FUN_004351c2 for the two byte pairs of the dword at +0x2a4: the high pair (bits 16..23)
+// Same scheme as BrakeTemp_UpdateWheels_FullModel_ESI for the two byte pairs of the dword at +0x2a4: the high pair (bits 16..23)
 // uses the blend word at +0x1e2, the low pair (bits 0..7) uses 0x4000 - that word. The speed word at
-// +0x9a and the word at +0x24a (limited to 0x3800) are scaled by DAT_00601c78/7c/80 and DAT_00603854.
+// +0x9a and the word at +0x24a (limited to 0x3800) are scaled by g_nBrakeTemp_HeatGainQ14/7c/80 and g_nSimTimeStep_fx16.
 // Each clamped byte is written twice (mov ah, al): the dword becomes c1 c1 c2 c2 (high to low).
 // On exit eax = c2 * 0x101, ecx = the stored dword, edx = high half of the last imul, ebp = 0x4000 - the
 // word at +0x1e2, and the flags are those of the final "or cx, ax". ebx and edi are preserved.
-void __cdecl FUN_004350f1(gp4::Regs* r) {
+void __cdecl BrakeTemp_UpdateAxles_TrackModel_ESI(gp4::Regs* r) {
     uint8_t* body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     const uint32_t packed = GP4_FIELD(uint32_t, body, 0x2a4);
@@ -87,4 +89,4 @@ void __cdecl FUN_004350f1(gp4::Regs* r) {
     r->ebp = blend;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004350f1, FUN_004350f1, "regs(esi:ptr[0x2b0]:bytes) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004350f1, BrakeTemp_UpdateAxles_TrackModel_ESI, "regs(esi:ptr[0x2b0]:bytes) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

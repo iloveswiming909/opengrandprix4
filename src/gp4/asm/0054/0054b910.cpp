@@ -8,8 +8,9 @@
 // saved around it; eax is restored too (the `pop eax` takes the copy pushed on entry). esi and edi end past the
 // packet and past the copy, ecx at 0 (the count after the copy); the flags are those of the byte compare or
 // the sender.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054b910
-void __cdecl FUN_0054b910(gp4::Regs* r) {
+void __cdecl NetLink_SendHistorySlot_AL_AHresend(gp4::Regs* r) {
     const uint32_t value = r->eax;
     const uint8_t* record = GP4_ARRAY(const uint8_t, 0x007aa7b0) + (value & 7u) * 0x104u;
     const uint32_t length = *reinterpret_cast<const uint32_t*>(record);
@@ -41,4 +42,4 @@ void __cdecl FUN_0054b910(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, f);
 }
-GP4_IMPL(0x0054b910, FUN_0054b910, "regs(eax:u32) -> (ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x007aa7b0*0x820/1:u8, 0x007aa7b0*8/0x104:u32[1..0x100], 0x007aafd3:u8{=0,1,2}, 0x00b1bb4c:u32{=0}}")
+GP4_IMPL(0x0054b910, NetLink_SendHistorySlot_AL_AHresend, "regs(eax:u32) -> (ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x007aa7b0*0x820/1:u8, 0x007aa7b0*8/0x104:u32[1..0x100], 0x007aafd3:u8{=0,1,2}, 0x00b1bb4c:u32{=0}}")

@@ -60,6 +60,7 @@ static inline void callRoutine(uint32_t addr, gp4::Regs& s, uint32_t& flags) {
     flags = s.eflags & 0x8d5u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042f16d
 // esi = car, edi = its track segment. Maintains the state bits 2/4/8/0x10 of byte +0x122 against
 // the linked car [esi+0x124] (ebx): the +0x68 gap and the gap word ax (0x40dc8a, or the +0xe2
@@ -68,7 +69,7 @@ static inline void callRoutine(uint32_t addr, gp4::Regs& s, uint32_t& flags) {
 // 0x42a278 checks, and bit 8 of +0xca; outside them the bits are cleared and 0x401462 may re-arm
 // the due time (clock + 5000, bit 4). Registers are left as the original's path leaves them; the
 // flags are those of the last flag writer.
-void __cdecl FUN_0042f16d(gp4::Regs* r) {
+void __cdecl AiYield_UpdateLetLapperPass_Car124(gp4::Regs* r) {
     uint8_t* const car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* const seg = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
@@ -302,4 +303,4 @@ void __cdecl FUN_0042f16d(gp4::Regs* r) {
     r->edi = s.edi;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042f16d, FUN_0042f16d, "regs(esi:ptr[0x420]:layout=car_0042ba87+car_0042a278+rec_0042b84b+car_0042f16d, edi:ptr[0xb8]:layout=seg_0042d665+seg_0042f16d, eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_00403800+state_004059ef+eq_0042ba87+state_0066d8c0+clock_0066d814+state_0042f16d")
+GP4_IMPL(0x0042f16d, AiYield_UpdateLetLapperPass_Car124, "regs(esi:ptr[0x420]:layout=car_0042ba87+car_0042a278+rec_0042b84b+car_0042f16d, edi:ptr[0xb8]:layout=seg_0042d665+seg_0042f16d, eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_00403800+state_004059ef+eq_0042ba87+state_0066d8c0+clock_0066d814+state_0042f16d")

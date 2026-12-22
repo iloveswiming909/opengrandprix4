@@ -27,8 +27,9 @@ static __declspec(noinline) void RestoreAndRelink(gp4::Regs& c) {
 // ([0x7ab1a0] == 0xff) or restores the state from the buffer and relinks, and finally runs 0x553941
 // and clears [0x7a93b7]. edi is left = [0x7a93e0] (esi too on the restore path), ecx = the copied size,
 // eax and the flags are those the callees leave.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00513aa0
-void __cdecl FUN_00513aa0(gp4::Regs* r) {
+void __cdecl NetLink_ResyncGameStateWithPartner(gp4::Regs* r) {
     gp4::Regs c = *r;
 
     gp4::call_regs(0x00513982, c);
@@ -73,4 +74,4 @@ void __cdecl FUN_00513aa0(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00513aa0, FUN_00513aa0, "regs(ebx:u32, edx:u32, esi:u32, ebp:u32) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=links_0066fef0+ptrs_0066d818+rows_00520584+fill_005204d0+ring_008943a0+records_008943a0+segw_00441e25+words_008943a0+ptr_0086850c+case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+list_00549db9+script_all_00835846+sbuf_00513aa0; maxinsn=8000000; wall=3600")
+GP4_IMPL(0x00513aa0, NetLink_ResyncGameStateWithPartner, "regs(ebx:u32, edx:u32, esi:u32, ebp:u32) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=links_0066fef0+ptrs_0066d818+rows_00520584+fill_005204d0+ring_008943a0+records_008943a0+segw_00441e25+words_008943a0+ptr_0086850c+case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+list_00549db9+script_all_00835846+sbuf_00513aa0; maxinsn=8000000; wall=3600")

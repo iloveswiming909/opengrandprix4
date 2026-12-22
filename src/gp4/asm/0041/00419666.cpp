@@ -14,8 +14,9 @@ static inline uint32_t parity_flag(uint32_t value) {
     return (b & 1u) ? 0u : 4u;   // PF set when the low byte has an even number of set bits
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00419666
-void __cdecl FUN_00419666(gp4::Regs* r) {
+void __cdecl CarPerfTab_CalcAxleLoadsSimple_ESI(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* bodies = GP4_ARRAY(uint8_t, 0x006380d8);
 
@@ -58,4 +59,4 @@ void __cdecl FUN_00419666(gp4::Regs* r) {
     r->edx = second_half;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00419666, FUN_00419666, "regs(esi:ptr[0x300]:bytes) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00419666, CarPerfTab_CalcAxleLoadsSimple_ESI, "regs(esi:ptr[0x300]:bytes) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

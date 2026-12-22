@@ -6,8 +6,9 @@
 // edi (0x00559894, signed compare, strictly smaller wins) is smallest; with esi == edx nothing is visited and
 // eax = esi. Wrapped in push/pop of ebx, ecx, edx, ebp, esi, edi, so only eax changes; the flags are those of
 // the final `cmp esi, edx` (equal).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005598c0
-void __cdecl FUN_005598c0(gp4::Regs* r) {
+void __cdecl TrackSeg_FindNearestMainSegInRange_EDI_ESI_EDX(gp4::Regs* r) {
     uint32_t cursor = r->esi;
     const uint32_t stop = r->edx;
     int32_t best = 0x7fffffff;
@@ -33,4 +34,4 @@ void __cdecl FUN_005598c0(gp4::Regs* r) {
     r->eax = nearest;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(cursor, cursor));
 }
-GP4_IMPL(0x005598c0, FUN_005598c0, "regs(edx:rec[0x8943a0,0x160,0..3], esi:rec[0x8943a0,0x160,0..3], edi:rec[0x8943a0,0x160,0..33]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=ring_008943a0+geom_008943a0")
+GP4_IMPL(0x005598c0, TrackSeg_FindNearestMainSegInRange_EDI_ESI_EDX, "regs(edx:rec[0x8943a0,0x160,0..3], esi:rec[0x8943a0,0x160,0..3], edi:rec[0x8943a0,0x160,0..33]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=ring_008943a0+geom_008943a0")

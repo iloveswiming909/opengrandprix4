@@ -7,8 +7,9 @@
 // words x1 = 0x140, y1 = [0x82feb8] + [0x82fec0] + 0x48, x2 = 0x1df, y2 = y1 + 0x17 into the first
 // block (+4..+0xb). The registers the layout routine leaves are kept except esi/ebx/eax, which are
 // overwritten; the flags are those of the last `add eax, 0x17`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053e292
-void __cdecl FUN_0053e292(gp4::Regs* r) {
+void __cdecl MsgBox_Layout1Button_EAX_ECX_EDX(gp4::Regs* r) {
     const uint32_t record = 0x0084c830u;
 
     GP4_FIELD(uint32_t, record, 0x14) = r->ecx;
@@ -44,4 +45,4 @@ void __cdecl FUN_0053e292(gp4::Regs* r) {
     r->esi = esi;
     r->eflags = gp4::flags::merge(eflags, flags);
 }
-GP4_IMPL(0x0053e292, FUN_0053e292, "regs(eax:u32, ebx:u32, ecx:u32[0..0x3ff], edx:u32[0..0x3ff]) -> (eax, ebx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=tab_00835846+dlg_0053e3e9")
+GP4_IMPL(0x0053e292, MsgBox_Layout1Button_EAX_ECX_EDX, "regs(eax:u32, ebx:u32, ecx:u32[0..0x3ff], edx:u32[0..0x3ff]) -> (eax, ebx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=tab_00835846+dlg_0053e3e9")

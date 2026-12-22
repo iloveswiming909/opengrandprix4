@@ -10,8 +10,9 @@
 // (counter & 15) gets eax at +0, the 32-bit clock word [0x0081d360] (set by 0x0052acb7) at +4 and the
 // control-coded string at esi expanded at +8 (0x0054d7c0, eax = the clock word); then the counter is
 // incremented and the flags are those of that `inc`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053eeb7
-void __cdecl FUN_0053eeb7(gp4::Regs* r) {
+void __cdecl Chat_AddLogLine_EAXsender_ESItext_BLtyped(gp4::Regs* r) {
     gp4::Regs c = *r;
     gp4::call_regs(0x00541a0a, c);
     if ((c.eflags & gp4::flags::ZF) == 0u) {
@@ -53,4 +54,4 @@ void __cdecl FUN_0053eeb7(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x0083055b) = before + 1u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::inc32(before, s.eflags));
 }
-GP4_IMPL(0x0053eeb7, FUN_0053eeb7, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:ptr[0x40]:u8{0,0,1,2,3,4,5,0x13,0x14,0x30,0x31,0x41,0x42}, ebp:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=items_0054d7c0; gfields={0x00b1bb40:u32{=0,1}, 0x00ae6b64:u32{=0,1}, 0x0083055b:u32{=0,3,0xe,0xf,0x10,0x12345}, 0x008300db*288/4:u32}")
+GP4_IMPL(0x0053eeb7, Chat_AddLogLine_EAXsender_ESItext_BLtyped, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:ptr[0x40]:u8{0,0,1,2,3,4,5,0x13,0x14,0x30,0x31,0x41,0x42}, ebp:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=items_0054d7c0; gfields={0x00b1bb40:u32{=0,1}, 0x00ae6b64:u32{=0,1}, 0x0083055b:u32{=0,3,0xe,0xf,0x10,0x12345}, 0x008300db*288/4:u32}")

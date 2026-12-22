@@ -5,8 +5,9 @@
 // and leaves esi pointing at that byte. al holds the control byte on exit (the rest of eax is
 // untouched). The flags are those of the final `dec esi`: CF is still set from the `cmp al, 0x14`
 // that ended the scan, the other flags describe the decremented pointer.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054d3b6
-void __cdecl FUN_0054d3b6(gp4::Regs* r) {
+void __cdecl Text_SkipToCtrlCode_ESI_54d3b6(gp4::Regs* r) {
     const uint8_t* p = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t code;
     do {
@@ -19,4 +20,4 @@ void __cdecl FUN_0054d3b6(gp4::Regs* r) {
     r->esi = after - 1u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::dec32(after, cmpFlags));
 }
-GP4_IMPL(0x0054d3b6, FUN_0054d3b6, "regs(eax:u32, esi:ptr[0x40]:bytes) -> (eax, esi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0054d3b6, Text_SkipToCtrlCode_ESI_54d3b6, "regs(eax:u32, esi:ptr[0x40]:bytes) -> (eax, esi, cf, pf, af, zf, sf, of)")

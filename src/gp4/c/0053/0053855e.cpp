@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053855e
 // Bounded read from the current file (or memory image): nothing happens (flags of `cmp [0x829c68], 0`)
 // when the mode byte [0x829c68] is 0. Otherwise 0x005385df opens the file (mode 2); the request offset esi
@@ -9,7 +10,7 @@
 // the file is closed by 0x0053862f, CF clear. A range that overflows or exceeds the limit is closed first;
 // an open failure or a rebase overflow skips the close; every failure then clears the mode byte
 // (0x00538715) and sets CF.
-void __cdecl FUN_0053855e(gp4::Regs* r) {
+void __cdecl Hotlap_LoadWindowFromDiskBuf_CF(gp4::Regs* r) {
     const uint8_t mode = GP4_GLOBAL(uint8_t, 0x00829c68);
     if (mode == 0u) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(mode, 0u));
@@ -69,4 +70,4 @@ void __cdecl FUN_0053855e(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0053855e, FUN_0053855e, "regs(esi:u32[0..0x100], edi:ptr[0x100]:bytes, ecx:u32[0..0x80]) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tmpf_0053855e")
+GP4_IMPL(0x0053855e, Hotlap_LoadWindowFromDiskBuf_CF, "regs(esi:u32[0..0x100], edi:ptr[0x100]:bytes, ecx:u32[0..0x80]) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tmpf_0053855e")

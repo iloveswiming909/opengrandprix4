@@ -7,8 +7,9 @@
 // nonzero ends the poll with CF set; a byte that reaches zero runs 0x005188a6 and continues. Returns CF clear
 // when both countdowns are exhausted or idle. eax is the due time loaded for the compare; the flags are those
 // of the last flag writer before the stc/clc (CF replaced).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052386c
-void __cdecl FUN_0052386c(gp4::Regs* r) {
+void __cdecl Replay_ShouldSkipFrameDisplay_CF(gp4::Regs* r) {
     const uint32_t due = GP4_GLOBAL(uint32_t, 0x00852db4);
     r->eax = due;
     uint32_t arith = gp4::flags::sub32(due, GP4_GLOBAL(uint32_t, 0x0066d814));
@@ -53,4 +54,4 @@ void __cdecl FUN_0052386c(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, arith & ~gp4::flags::CF);
 }
-GP4_IMPL(0x0052386c, FUN_0052386c, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keys_0051d607")
+GP4_IMPL(0x0052386c, Replay_ShouldSkipFrameDisplay_CF, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keys_0051d607")

@@ -4,8 +4,9 @@
 // Clears the dword 0x007ad894, the byte 0x007c2e81 and the 0x176 bytes from 0x007c2f2d (a `loop` of
 // `mov byte [esi], 0 ; inc esi`). esi ends one past the block, ecx = 0 and the flags are those of the
 // last `inc esi` (CF kept from the caller).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00511001
-void __cdecl FUN_00511001(gp4::Regs* r) {
+void __cdecl Season_ResetProgressAndResults(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x007ad894) = 0u;
     GP4_GLOBAL(uint8_t, 0x007c2e81) = 0u;
     uint8_t* block = GP4_ARRAY(uint8_t, 0x007c2f2d);
@@ -17,4 +18,4 @@ void __cdecl FUN_00511001(gp4::Regs* r) {
     r->ecx = 0u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::inc32(last, r->eflags));
 }
-GP4_IMPL(0x00511001, FUN_00511001, "regs(cf:u32[0..1]) -> (ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pre_00511001")
+GP4_IMPL(0x00511001, Season_ResetProgressAndResults, "regs(cf:u32[0..1]) -> (ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pre_00511001")

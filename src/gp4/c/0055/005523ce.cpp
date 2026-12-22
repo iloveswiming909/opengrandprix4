@@ -5,8 +5,9 @@
 // segment draw-setup driver 0x005522fa twice over two ranges of 0x160-byte ring records (edi = first
 // record, ebx = end). popal restores every register; only the flags of the last compare remain. The
 // entry edi is only an input to the record-pointer table the draw setup aliases it with.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005523ce
-void __cdecl FUN_005523ce(gp4::Regs* r) {
+void __cdecl StripPrecalc_RunMainTrackAndPitZone(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -22,4 +23,4 @@ void __cdecl FUN_005523ce(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x005523ce, FUN_005523ce, "regs(edi:rec[0x8943a0,0x160,0..6]) -> (cf, pf, af, zf, sf, of); globals=layout=geom_008943a0+span_00551227+mask_005520a0+ring_00555b28+state_00552126+rows_0055218f+ends_005523ce")
+GP4_IMPL(0x005523ce, StripPrecalc_RunMainTrackAndPitZone, "regs(edi:rec[0x8943a0,0x160,0..6]) -> (cf, pf, af, zf, sf, of); globals=layout=geom_008943a0+span_00551227+mask_005520a0+ring_00555b28+state_00552126+rows_0055218f+ends_005523ce")

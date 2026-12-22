@@ -37,8 +37,9 @@ struct Unknown_Out {
 // product reaches 0x50) + 0x130, floored at 0x64, negated when +0x28 < +0x29 (dx = 0xffff then, else 0).
 // ax / dx are the low halves of eax / edx on return; the flags are those of `neg ax` for the negated case
 // and of `test dx, 0xffff` (dx = 0) otherwise.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00441d18
-void __cdecl FUN_00441d18(gp4::Regs* r) {
+void __cdecl FlagPost_ChooseSideAndOffset(gp4::Regs* r) {
     const Unknown_Pair* record = reinterpret_cast<const Unknown_Pair*>(static_cast<uintptr_t>(r->edi));
     Unknown_Out* out = reinterpret_cast<Unknown_Out*>(static_cast<uintptr_t>(r->ebx));
 
@@ -81,4 +82,4 @@ void __cdecl FUN_00441d18(gp4::Regs* r) {
     r->edx = (r->edx & 0xffff0000u) | dx;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00441d18, FUN_00441d18, "regs(eax:u32, edx:u32, ebx:ptr[0x10]:bytes, edi:ptr[0x50]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00441d18, FlagPost_ChooseSideAndOffset, "regs(eax:u32, edx:u32, ebx:ptr[0x10]:bytes, edi:ptr[0x50]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of)")

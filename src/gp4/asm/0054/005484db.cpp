@@ -4,8 +4,9 @@
 // Range test reported through the carry flag: eax >= edx (signed) returns with `stc` (flags of
 // `cmp eax, edx`, ecx untouched). Otherwise CF is cleared; when ecx >= edx (signed) ecx is
 // clamped to edx - 1 (flags of that `dec ecx`), else the flags are those of `cmp ecx, edx`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005484db
-void __cdecl FUN_005484db(gp4::Regs* r) {
+void __cdecl Range_ClampHighEnd_CF_Unreferenced(gp4::Regs* r) {
     const int32_t eax = static_cast<int32_t>(r->eax);
     const int32_t ecx = static_cast<int32_t>(r->ecx);
     const int32_t edx = static_cast<int32_t>(r->edx);
@@ -22,4 +23,4 @@ void __cdecl FUN_005484db(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x005484db, FUN_005484db, "regs(eax:u32, ecx:u32, edx:u32) -> (ecx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x005484db, Range_ClampHighEnd_CF_Unreferenced, "regs(eax:u32, ecx:u32, edx:u32) -> (ecx, cf, pf, af, zf, sf, of)")

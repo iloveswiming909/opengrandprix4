@@ -8,8 +8,9 @@ static inline uint32_t rotateLeft3(uint32_t value) { return (value << 3) | (valu
 // then rol(h, 3) + byte if bit 0 is set. The 32-bit checksum is stored (unaligned) right after the
 // data and the length grows by 4. Result registers: eax = ebx = checksum, ecx = length, esi = the
 // address after the data; the flags are those of the closing `add dword [0x7a97ac], 4`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054161c
-void __cdecl FUN_0054161c(gp4::Regs* r) {
+void __cdecl NetPkt_AppendChecksum_Op79(gp4::Regs* r) {
     const uint32_t length = GP4_GLOBAL(uint32_t, 0x007a97ac);
     const uint8_t* cursor = GP4_ARRAY(uint8_t, 0x007a97b0);
     uint32_t hash = 0u;
@@ -34,4 +35,4 @@ void __cdecl FUN_0054161c(gp4::Regs* r) {
     r->esi = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(cursor));
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(length, 4u));
 }
-GP4_IMPL(0x0054161c, FUN_0054161c, "regs() -> (eax, ebx, ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0054b978")
+GP4_IMPL(0x0054161c, NetPkt_AppendChecksum_Op79, "regs() -> (eax, ebx, ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0054b978")

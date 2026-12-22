@@ -5,8 +5,9 @@
 // offsets: the non-zero dwords of 0x00679d20..0x00679d2c have 0x0089423c subtracted, those of
 // 0x0066d818..0x0066d830 and 0x00679d2c..0x00679d3c have 0x0066feec subtracted. popal restores every
 // register but not the flags, which stay those of the last `cmp esi, ebx` (equal operands).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00513982
-void __cdecl FUN_00513982(gp4::Regs* r) {
+void __cdecl GameState_PointersToOffsets(gp4::Regs* r) {
     gp4::Regs c = *r;
     gp4::call_regs(0x0040b232, c);
 
@@ -22,4 +23,4 @@ void __cdecl FUN_00513982(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(0x00679d3cu, 0x00679d3cu));
 }
-GP4_IMPL(0x00513982, FUN_00513982, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=links_0066fef0+ptrs_0066d818")
+GP4_IMPL(0x00513982, GameState_PointersToOffsets, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=links_0066fef0+ptrs_0066d818")

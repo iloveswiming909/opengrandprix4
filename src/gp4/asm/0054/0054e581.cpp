@@ -5,8 +5,9 @@
 // including the terminator, 0 at the first differing byte (esi and edi are pushed and popped, so they
 // come back unchanged). The flags are those of the last flag writer: `or al, al` (al = 0) when equal,
 // the failing `cmp al, [edi]` otherwise.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054e581
-void __cdecl FUN_0054e581(gp4::Regs* r) {
+void __cdecl Str_IsEqual_ESI_EDI_RetEAX(gp4::Regs* r) {
     const uint8_t* a = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint8_t* b = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->edi));
 
@@ -26,4 +27,4 @@ void __cdecl FUN_0054e581(gp4::Regs* r) {
         }
     }
 }
-GP4_IMPL(0x0054e581, FUN_0054e581, "regs(esi:ptr[0x40]:u8{=0,0x41,0x42}, edi:ptr[0x40]:u8{=0,0x41,0x42}) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0054e581, Str_IsEqual_ESI_EDI_RetEAX, "regs(esi:ptr[0x40]:u8{=0,0x41,0x42}, edi:ptr[0x40]:u8{=0,0x41,0x42}) -> (eax, cf, pf, af, zf, sf, of)")

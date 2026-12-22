@@ -19,7 +19,7 @@ struct Unknown_00487650 {
 // Moves record `item` under the parent `newParent` (0x19 = none) in the intrusive parent / first-child /
 // next-sibling lists, then sets the dirty flag at +0x4a07.
 // FUNCTION: GP4 0x00487650
-void __fastcall FUN_00487650(Unknown_00487650* self, void* /*edx*/, int item, int newParent) {
+void __fastcall SceneNode_Reparent(Unknown_00487650* self, void* /*edx*/, int item, int newParent) {
     Unknown_00487650_Rec* rec = &self->Recs[item];
     int oldParent = rec->Parent168;
     if (oldParent == newParent) {
@@ -50,5 +50,5 @@ void __fastcall FUN_00487650(Unknown_00487650* self, void* /*edx*/, int item, in
     np->FirstChild16c = item;
     self->Dirty4a07 = 1;
 }
-GP4_IMPL(0x00487650, FUN_00487650,
+GP4_IMPL(0x00487650, SceneNode_Reparent,
          "thiscall(ptr[0x4e00]:{0x168*25/0x2a0:u32{=0,1,2,0x19}, 0x16c*25/0x2a0:u32{=0,1,2}, 0x170:u32{=1}, 0x410:u32{=2}, 0x6b0:u32{=0}}, i32[0..2], i32{=0,1,2,0x19}) -> void; maxinsn=3000")

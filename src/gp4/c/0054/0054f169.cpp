@@ -5,8 +5,9 @@
 // linked nodes: the 6th node reached from the head at 0x8429b0 and the 3rd node reached from the
 // head at 0x842e56. pushal/popal restore every register; the flags are the add's carry kept through
 // the final `dec ecx` (1 -> 0) of the second walk.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054f169
-void __cdecl FUN_0054f169(gp4::Regs* r) {
+void __cdecl TrackMap_SetViewDirectionTextBaseForTrack(gp4::Regs* r) {
     const uint32_t circuit = GP4_GLOBAL(uint32_t, 0x007ad894);
     const uint32_t entry = GP4_ARRAY(uint8_t, 0x00838ea0)[circuit];
     const uint32_t value = entry + 0x91u;
@@ -21,4 +22,4 @@ void __cdecl FUN_0054f169(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::dec32(1u, gp4::flags::add32(entry, 0x91u)));
 }
-GP4_IMPL(0x0054f169, FUN_0054f169, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=trk_007ad894")
+GP4_IMPL(0x0054f169, TrackMap_SetViewDirectionTextBaseForTrack, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=trk_007ad894")

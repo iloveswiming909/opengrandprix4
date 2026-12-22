@@ -5,8 +5,9 @@
 // pointed to by [[0x00609860]+0x40], lets 0x00401e2e multiply it by the body's matrix and rounds the
 // results at +0xb8 / +0xc0 / +0xc8 into the dwords +0x30 / +0x34 / +0x38 of the record. edi is
 // left at the record and edx at the body.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00425395
-void __cdecl FUN_00425395(gp4::Regs* r) {
+void __cdecl RigidBody_CalcSpinInContactFrame(gp4::Regs* r) {
     using namespace gp4::x87;
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(GP4_GLOBAL(uint32_t, 0x00609860)));
     uint8_t* body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(GP4_FIELD(uint32_t, record, 0x40)));
@@ -20,4 +21,4 @@ void __cdecl FUN_00425395(gp4::Regs* r) {
     GP4_FIELD(int32_t, record, 0x34) = fistp32(GP4_FIELD(double, body, 0xc0));
     GP4_FIELD(int32_t, record, 0x38) = fistp32(GP4_FIELD(double, body, 0xc8));
 }
-GP4_IMPL(0x00425395, FUN_00425395, "regs() -> (edi, edx); globals=layout=view_00609860")
+GP4_IMPL(0x00425395, RigidBody_CalcSpinInContactFrame, "regs() -> (edi, edx); globals=layout=view_00609860")

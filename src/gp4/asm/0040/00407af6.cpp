@@ -53,8 +53,9 @@ static inline bool farFrom(uint32_t to, uint32_t from, uint32_t target) {
     return (int32_t)d > GP4_GLOBAL(int32_t, 0x006279e0);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00407af6
-void __cdecl FUN_00407af6(gp4::Regs* r) {
+void __cdecl TrackPos_SolveQuadFractions_Iterative(gp4::Regs* r) {
     using namespace gp4::x87;
     GP4_GLOBAL(uint32_t, 0x00627994) = r->eax;
     GP4_GLOBAL(uint32_t, 0x00627998) = r->edx;
@@ -173,4 +174,4 @@ void __cdecl FUN_00407af6(gp4::Regs* r) {
     r->edx = bx;
     r->eflags = (r->eflags & ~0x8d5u) | subFlags(a8, a0);
 }
-GP4_IMPL(0x00407af6, FUN_00407af6, "regs(eax:i32[-0x1000000..0x1000000], edx:i32[-0x1000000..0x1000000]) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); cases=800; globals=layout=state_00407af6+quad_00407af6")
+GP4_IMPL(0x00407af6, TrackPos_SolveQuadFractions_Iterative, "regs(eax:i32[-0x1000000..0x1000000], edx:i32[-0x1000000..0x1000000]) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); cases=800; globals=layout=state_00407af6+quad_00407af6")

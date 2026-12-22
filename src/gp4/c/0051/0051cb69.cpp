@@ -17,8 +17,9 @@ static __declspec(noinline) int load_slot(uint32_t index, uint32_t* dst, uint32_
     return 1;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051cb69
-void __cdecl FUN_0051cb69(gp4::Regs* r) {
+void __cdecl TexSetup_StorePixelPtrs33Fto44D_NonD3D(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x0088fe1c) = 0xffffffffu;
     GP4_GLOBAL(uint32_t, 0x0088fe18) = 0xffffffffu;
     GP4_GLOBAL(uint32_t, 0x0088fe20) = 0xffffffffu;
@@ -36,4 +37,4 @@ void __cdecl FUN_0051cb69(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, fl);
 }
-GP4_IMPL(0x0051cb69, FUN_0051cb69, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=dw_00532d48+slots_0051cb69")
+GP4_IMPL(0x0051cb69, TexSetup_StorePixelPtrs33Fto44D_NonD3D, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=dw_00532d48+slots_0051cb69")

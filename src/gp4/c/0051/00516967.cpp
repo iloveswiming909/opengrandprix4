@@ -27,8 +27,9 @@ static inline uint8_t LowDigit(uint8_t b) { return static_cast<uint8_t>((b & 0xf
 // and kept in [0x88fde0]; its digit nibbles (byte +2 high/low, byte +1 high/low, byte +0
 // high/low) are written as glyphs to edi with ':' after the first and '.' after the third,
 // 8 bytes in all (edi advances by 8). al holds the last glyph; flags are its last compare.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00516967
-void __cdecl FUN_00516967(gp4::Regs* r) {
+void __cdecl HudText_PutTime_MSSmmm_EAXms_EDI(gp4::Regs* r) {
     gp4::call_regs(0x0051fd6f, *r);
     GP4_GLOBAL(uint32_t, 0x0088fde0) = r->eax;
     uint8_t* out = reinterpret_cast<uint8_t*>(r->edi);
@@ -54,4 +55,4 @@ void __cdecl FUN_00516967(gp4::Regs* r) {
     r->edi += 8u;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00516967, FUN_00516967, "regs(eax:i32[-100..599999], edi:ptr[0x10]:bytes) -> (eax, edi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00516967, HudText_PutTime_MSSmmm_EAXms_EDI, "regs(eax:i32[-100..599999], edi:ptr[0x10]:bytes) -> (eax, edi, cf, pf, af, zf, sf, of)")

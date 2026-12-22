@@ -6,8 +6,9 @@
 // four state bytes 0x852d9d / 0x852d9e / 0x852d9b / 0x852da3 are set to 0x80; the slot search 0x00520c08
 // then runs (registers and flags as it leaves them) and, if it reports failure (CF set), the two bytes
 // 0x852d9f / 0x852da0 are set to 0x80 as well.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00523473
-void __cdecl FUN_00523473(gp4::Regs* r) {
+void __cdecl Replay_MarkUnavailableControlButtons(gp4::Regs* r) {
     const uint8_t marker = GP4_GLOBAL(uint8_t, 0x007c2e72);
     if (marker == 0xffu) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(marker, 0xffu));
@@ -39,4 +40,4 @@ void __cdecl FUN_00523473(gp4::Regs* r) {
     r->esi = c.esi;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00523473, FUN_00523473, "regs() -> (eax, ebp, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rows_00520584+rows_00520c08+scan_00520c08")
+GP4_IMPL(0x00523473, Replay_MarkUnavailableControlButtons, "regs() -> (eax, ebp, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rows_00520584+rows_00520c08+scan_00520c08")

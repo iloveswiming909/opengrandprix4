@@ -25,8 +25,9 @@ static inline uint32_t logicFlags8(uint32_t result) {
     return parityFlag(result) | (result == 0u ? 0x40u : 0u) | (result & 0x80u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040e84e
-void __cdecl FUN_0040e84e(gp4::Regs* r) {
+void __cdecl Race_DecidePitThisLap_ESI(gp4::Regs* r) {
     uint8_t* self = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     const uint32_t count = static_cast<uint32_t>(GP4_GLOBAL(uint8_t, 0x0066d8c8)) + 1u;
@@ -100,4 +101,4 @@ void __cdecl FUN_0040e84e(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040e84e, FUN_0040e84e, "regs(esi:ptr[0x2d0]:layout=rec_0040e84e) -> (cf, pf, af, zf, sf, of); globals=layout=state_0040e84e")
+GP4_IMPL(0x0040e84e, Race_DecidePitThisLap_ESI, "regs(esi:ptr[0x2d0]:layout=rec_0040e84e) -> (cf, pf, af, zf, sf, of); globals=layout=state_0040e84e")

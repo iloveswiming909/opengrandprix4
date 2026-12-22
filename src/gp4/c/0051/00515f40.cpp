@@ -8,10 +8,11 @@ static inline bool carTestCarry(uintptr_t fn, uint8_t* car) {
     return (c.eflags & 1u) != 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00515f40
 // pushal/popal routine: classifies the selected car [0x679d30] into the three dwords
 // 0xa69878 (car index = (number & 0x3f) - 1), 0xa6987c (code) and 0xa69880 (kind).
-void __cdecl FUN_00515f40() {
+void __cdecl TVOverlay_PickModeTiming_FocusCar() {
     uint8_t* car = GP4_GLOBAL(uint8_t*, 0x00679d30);
     GP4_GLOBAL(int32_t, 0x00a69878) = static_cast<int32_t>(car[0x7c] & 0x3fu) - 1;
     GP4_GLOBAL(int32_t, 0x00a6987c) = 0x10;
@@ -85,4 +86,4 @@ void __cdecl FUN_00515f40() {
         GP4_GLOBAL(int32_t, 0x00a69880) = 2;
     }
 }
-GP4_IMPL(0x00515f40, FUN_00515f40, "cdecl() -> void; globals=layout=carbg_0066fef0+state_0044334d+cars_0066fef0+sel_0051634b+state_004320f2")
+GP4_IMPL(0x00515f40, TVOverlay_PickModeTiming_FocusCar, "cdecl() -> void; globals=layout=carbg_0066fef0+state_0044334d+cars_0066fef0+sel_0051634b+state_004320f2")

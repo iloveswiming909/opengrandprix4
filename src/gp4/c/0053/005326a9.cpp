@@ -7,8 +7,9 @@
 // modes 1..3 give eax = 0 and edx = 7; any other mode gives eax = 0x1ffe0004 and edx = 7. When the byte
 // [0x007ad8b4] is zero the bits 0x1c000 are also set in eax. eax and esi are saved and restored around
 // the walk; edx keeps the mask. The flags are those the walk leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005326a9
-void __cdecl FUN_005326a9(gp4::Regs* r) {
+void __cdecl RaceOptMenu_UpdateItemLocks(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -46,4 +47,4 @@ void __cdecl FUN_005326a9(gp4::Regs* r) {
     r->edx = c.edx;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x005326a9, FUN_005326a9, "regs() -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x007ad898:u32{=0,1,2,3,4,5}, 0x007ad8b4:u8{=0,1}, 0x00850a30:nptr[0x28]:layout=snode1_0053e56a}")
+GP4_IMPL(0x005326a9, RaceOptMenu_UpdateItemLocks, "regs() -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x007ad898:u32{=0,1,2,3,4,5}, 0x007ad8b4:u8{=0,1}, 0x00850a30:nptr[0x28]:layout=snode1_0053e56a}")

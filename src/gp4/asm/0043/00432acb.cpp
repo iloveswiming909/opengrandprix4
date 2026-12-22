@@ -32,8 +32,9 @@ static inline uint32_t subFlags(uint32_t a, uint32_t b, uint32_t mask, uint32_t 
 // Scheduling timer of a car record (esi): byte +0x25d is the step (0xff = start, 0..3), dword +0x258 the
 // millisecond time ([0x66d814] clock) at which the next step is due, byte +0x25c a mode, dword +0xf0 a limit.
 // CF is set when the routine returns "not finished" (stc), clear after step 3 (clc).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00432acb
-void __cdecl FUN_00432acb(gp4::Regs* r) {
+void __cdecl PitCrew_AdvanceStepTimer25D_ESI_CF_Unused(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -101,4 +102,4 @@ void __cdecl FUN_00432acb(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d5u);
 }
-GP4_IMPL(0x00432acb, FUN_00432acb, "regs(eax:u32, esi:ptr[0x268]:layout=pit_00432acb) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0+state_00418c68+clock_0066d814")
+GP4_IMPL(0x00432acb, PitCrew_AdvanceStepTimer25D_ESI_CF_Unused, "regs(eax:u32, esi:ptr[0x268]:layout=pit_00432acb) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0+state_00418c68+clock_0066d814")

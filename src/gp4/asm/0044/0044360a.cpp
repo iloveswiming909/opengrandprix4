@@ -35,8 +35,9 @@ static inline uint32_t cmpFlags32(uint32_t left, uint32_t right) {
 // Carry is set when the car record in esi has bit 1 of byte +0x7b set, a positive signed byte at +0x72 and a word at
 // +0xee that is at least the signed dword [0x006039e0]. eax receives that word on the paths that read it. The other
 // flags are those of the last compare on the path (stc / clc replace only CF).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0044360a
-void __cdecl FUN_0044360a(gp4::Regs* r) {
+void __cdecl Car_IsInGearWithThrottle_ESI_CF(gp4::Regs* r) {
     const uint8_t* const car = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     uint32_t flags;
@@ -58,4 +59,4 @@ void __cdecl FUN_0044360a(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | (flags & ~1u) | carry;
 }
-GP4_IMPL(0x0044360a, FUN_0044360a, "regs(eax:u32, esi:ptr[0xf8]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0044360a, Car_IsInGearWithThrottle_ESI_CF, "regs(eax:u32, esi:ptr[0xf8]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

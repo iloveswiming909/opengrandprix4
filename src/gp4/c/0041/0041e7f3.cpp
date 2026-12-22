@@ -24,11 +24,12 @@ static inline uint32_t scaledDifference(uint32_t to, uint32_t from, int32_t t) {
     return static_cast<uint32_t>(static_cast<uint64_t>(product) >> 14);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041e7f3
 // pushal ... popal routine: builds three 4-dword blocks at 0x006279fc, 0x00627a0c and
 // 0x00627a1c from the ring records (edi = [0x00866ecc] - 0x2c0, esi = 0x008943a0 records) and
 // the 16-bit fraction at edi+0x290. Only the flags of the last "add" escape.
-void __cdecl FUN_0041e7f3(gp4::Regs* r) {
+void __cdecl TrackSurf_BuildLapSeamHeightTable(gp4::Regs* r) {
     uint8_t* esi = GP4_ARRAY(uint8_t, 0x008943a0);
     uint8_t* edi = reinterpret_cast<uint8_t*>(GP4_GLOBAL(uint32_t, 0x00866ecc) - 0x2c0u);
     uint32_t* out = GP4_ARRAY(uint32_t, 0x006279fc);
@@ -60,4 +61,4 @@ void __cdecl FUN_0041e7f3(gp4::Regs* r) {
     // popal restores the registers; the flags are those of the last add (out[8])
     r->eflags = (r->eflags & ~0x8d5u) | additionFlags32(scaled, base);
 }
-GP4_IMPL(0x0041e7f3, FUN_0041e7f3, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=records_008943a0+dvar_0041eacf")
+GP4_IMPL(0x0041e7f3, TrackSurf_BuildLapSeamHeightTable, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=records_008943a0+dvar_0041eacf")

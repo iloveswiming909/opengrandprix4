@@ -28,11 +28,12 @@ static __declspec(noinline) void runPositive(gp4::Regs& call) {
     gp4::call_regs(0x004075d0, call);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00407811
 // Dispatch on eax with ebx/ecx/edx/ebp/esi/edi saved and restored: zero runs 0x0040759e, a negative value
 // 0x0040729a, a positive one 0x004075d0 (all on the register file the caller passed in). eax is the callee's
 // result; the flags are those the callee left.
-void __cdecl FUN_00407811(gp4::Regs* r) {
+void __cdecl TrackPos_CalcLocal_DispatchByMode_EAX(gp4::Regs* r) {
     gp4::Regs saved = *r;
     gp4::Regs call = *r;
     call.st_in = 0;
@@ -51,4 +52,4 @@ void __cdecl FUN_00407811(gp4::Regs* r) {
     saved.eflags = (saved.eflags & ~0x8d5u) | (call.eflags & 0x8d5u);
     *r = saved;
 }
-GP4_IMPL(0x00407811, FUN_00407811, "regs(eax:i32, edi:rec[0x8943a0,0x160,0..11]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_004381ab+ring_00406ac7+trackgeo_008943a0+state_0040705f+frac_0040705f+state_00407af6+state_0040759e+trackfar_008943a0")
+GP4_IMPL(0x00407811, TrackPos_CalcLocal_DispatchByMode_EAX, "regs(eax:i32, edi:rec[0x8943a0,0x160,0..11]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_004381ab+ring_00406ac7+trackgeo_008943a0+state_0040705f+frac_0040705f+state_00407af6+state_0040759e+trackfar_008943a0")

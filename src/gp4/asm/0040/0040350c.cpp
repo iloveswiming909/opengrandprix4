@@ -8,8 +8,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040350c
-void __cdecl FUN_0040350c(gp4::Regs* r) {
+void __cdecl Lateral_IsModeMatchingSegArray_EAX_EDI_CF(gp4::Regs* r) {
     const uint32_t position = r->edi;
     const uint32_t limit = GP4_GLOBAL(uint32_t, 0x00891500);
     const uint32_t value = r->eax;
@@ -28,4 +29,4 @@ void __cdecl FUN_0040350c(gp4::Regs* r) {
         | (((value ^ 1u) & (value ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040350c, FUN_0040350c, "regs(eax:i32[0..2], edi:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040350c, Lateral_IsModeMatchingSegArray_EAX_EDI_CF, "regs(eax:i32[0..2], edi:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

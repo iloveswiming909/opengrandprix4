@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053455f
 // Debounce of a key byte (dl) against the previous frame's byte kept in 0x7aaffd:
 //   0x7aaffe == 0xff (key was released/changed): cleared to 0 when the new key is 0, nothing sent.
@@ -10,7 +11,7 @@
 // 0x7aaffd then takes the current key byte at 0x828235. dl leaves holding the byte sent (0 when
 // none), al holds [0x828235]; the other bits of eax/edx are kept. The flags are those of the last
 // compare executed in the taken path.
-void __cdecl FUN_0053455f(gp4::Regs* r) {
+void __cdecl JoyMenu_AutoRepeatFromControlBits_DL(gp4::Regs* r) {
     const uint32_t key = r->edx & 0xffu;
     uint32_t sent = 0u;
     uint32_t flags;
@@ -47,4 +48,4 @@ void __cdecl FUN_0053455f(gp4::Regs* r) {
     r->edx = (r->edx & 0xffffff00u) | sent;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0053455f, FUN_0053455f, "regs(eax:u32, edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0053455f, JoyMenu_AutoRepeatFromControlBits_DL, "regs(eax:u32, edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

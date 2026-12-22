@@ -31,8 +31,9 @@ static inline void loadSpan(gp4::Regs& c) {
 // per chunk of at most [0x006228b0] steps, with [0x0060384c] set to chunk * [0x006228ac] for each pass; the span
 // is restored at the end. The loop ends when the remaining count [0x006228b8] reaches zero, so eax = 0 and the
 // flags are those of that final subtraction; the other registers are what the last callee left.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041970f
-void __cdecl FUN_0041970f(gp4::Regs* r) {
+void __cdecl CarPerfTab_RunSubStepLoop_ESI(gp4::Regs* r) {
     const uint32_t span = GP4_GLOBAL(uint32_t, 0x0060384c);
 
     gp4::Regs c = *r;
@@ -97,4 +98,4 @@ void __cdecl FUN_0041970f(gp4::Regs* r) {
     r->edi = c.edi;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041970f, FUN_0041970f, "regs(esi:ptr[0x41c]:layout=rec_004195e1+rec_0041b950+car_00416ec9) -> (eax, ebx, ecx, edx, ebp, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_004195e1+state_00416708+state_0041b950+state_00416dec+state_00416fce+sums_00419f9e+curves_0062ecb0+dw_0041c027+state_0041bce9+state_0041bd56+state_0041bbef+state_0041bd28+div_0041bc3a+state_0041befb+state_0041c145+state_004209ae+bounds_0041970f+const_006258b8+aero_00637f38; maxinsn=16000000")
+GP4_IMPL(0x0041970f, CarPerfTab_RunSubStepLoop_ESI, "regs(esi:ptr[0x41c]:layout=rec_004195e1+rec_0041b950+car_00416ec9) -> (eax, ebx, ecx, edx, ebp, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_004195e1+state_00416708+state_0041b950+state_00416dec+state_00416fce+sums_00419f9e+curves_0062ecb0+dw_0041c027+state_0041bce9+state_0041bd56+state_0041bbef+state_0041bd28+div_0041bc3a+state_0041befb+state_0041c145+state_004209ae+bounds_0041970f+const_006258b8+aero_00637f38; maxinsn=16000000")

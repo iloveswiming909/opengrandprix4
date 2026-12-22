@@ -4,8 +4,9 @@
 // Initialises the eight 0x104-byte records at 0x007aa7b0: the dword +0 is set to 1 and the byte +4 to
 // 0xe0 + index, then the byte 0x007aafd0 (the 9th record's first byte) is cleared. Leaves bl = 0xe8
 // (upper bytes kept), ecx = 0 and edi = 0x007aafd0; the flags are those of the last `add edi, 0x104`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054b885
-void __cdecl FUN_0054b885(gp4::Regs* r) {
+void __cdecl NetLink_InitTxHistory(gp4::Regs* r) {
     uint32_t edi = 0x007aa7b0u;
     uint32_t bl = 0xe0u;
     uint32_t arith = 0u;
@@ -22,4 +23,4 @@ void __cdecl FUN_0054b885(gp4::Regs* r) {
     r->edi = edi;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0054b885, FUN_0054b885, "regs(ebx:u32) -> (ebx, ecx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0054b885, NetLink_InitTxHistory, "regs(ebx:u32) -> (ebx, ecx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

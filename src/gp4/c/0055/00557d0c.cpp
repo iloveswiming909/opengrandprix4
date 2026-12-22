@@ -9,8 +9,9 @@
 // All intermediates stay on the x87 stack (80-bit). 0x6f2bf4 is the scratch dword the deltas
 // pass through (it ends holding the last dz). pushal/popal restore the GPRs; the flags left are
 // those of the final `cmp ebx, [0x866eb8]` (equal).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00557d0c
-void __cdecl FUN_00557d0c(gp4::Regs* r) {
+void __cdecl TrackSeg_CalcHeadingAndPitchToNextSeg_All(gp4::Regs* r) {
     uint32_t cur = GP4_GLOBAL(uint32_t, 0x00866ec0);
     uint32_t next;
     uint32_t end;
@@ -44,4 +45,4 @@ void __cdecl FUN_00557d0c(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(next, end));
 }
-GP4_IMPL(0x00557d0c, FUN_00557d0c, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=walk_00557083+geo_005558c6")
+GP4_IMPL(0x00557d0c, TrackSeg_CalcHeadingAndPitchToNextSeg_All, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=walk_00557083+geo_005558c6")

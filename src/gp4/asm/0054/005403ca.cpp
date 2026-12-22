@@ -10,8 +10,9 @@
 // edi - 0x007a97b0 is stored at [0x007a97ac], the packet class 0x79 is announced through 0x00531f9c,
 // [0x008305b4] takes [0x0081e5bc] and the stdcall sender 0x00507410 gets (ebx, movsx dl) with the
 // caller's original ebx and edx.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005403ca
-void __cdecl FUN_005403ca(gp4::Regs* r) {
+void __cdecl Net_SendMenuPacket_ALtype_EBXto_DLflag(gp4::Regs* r) {
     const uint32_t kind = r->eax & 0xffu;
     const uint32_t decide = gp4::flags::sub8(kind, 0xcu);
     if (kind >= 0xcu) {
@@ -53,4 +54,4 @@ void __cdecl FUN_005403ca(gp4::Regs* r) {
     gp4::call_regs_stdcall(0x00507410, d, args);
     r->eflags = gp4::flags::merge(r->eflags, d.eflags);
 }
-GP4_IMPL(0x005403ca, FUN_005403ca, "regs(eax:u32{0,1,2,3,4,5,6,7,8,9,10,11,0x12345602,0xdeadbe05,0xc,0x80}, ebx:u32, ecx:u32, edx:u32) -> (cf, pf, af, zf, sf, of); globals=layout=pkt_00830010+blocks_0054045b; gfields={0x007ab014:u32, 0x0081e5bc:u32}")
+GP4_IMPL(0x005403ca, Net_SendMenuPacket_ALtype_EBXto_DLflag, "regs(eax:u32{0,1,2,3,4,5,6,7,8,9,10,11,0x12345602,0xdeadbe05,0xc,0x80}, ebx:u32, ecx:u32, edx:u32) -> (cf, pf, af, zf, sf, of); globals=layout=pkt_00830010+blocks_0054045b; gfields={0x007ab014:u32, 0x0081e5bc:u32}")

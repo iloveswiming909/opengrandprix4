@@ -13,8 +13,9 @@
 // changed. Registers are restored; the flags are those of the final byte compare, CF set only when
 // 0x66d8e4 is not 0xff and 0x66d8e5 is.
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00521b93
-void __cdecl FUN_00521b93(gp4::Regs* r) {
+void __cdecl PitLcd_ReadCursorKeysWithAutoRepeat_CF(gp4::Regs* r) {
     uint8_t* const rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     gp4::Regs c = *r;
 
@@ -81,4 +82,4 @@ void __cdecl FUN_00521b93(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, (flags & ~1u) | carry);
 }
-GP4_IMPL(0x00521b93, FUN_00521b93, "regs(esi:ptr[0x94]:u8{0,1,2,4,8,0x10,0x20,0x40,0x80,0xff}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=clock_0066d814+carbg_0066fef0+state_004059ef+player_0040f8d9+car_0052197e+links_00521d6f")
+GP4_IMPL(0x00521b93, PitLcd_ReadCursorKeysWithAutoRepeat_CF, "regs(esi:ptr[0x94]:u8{0,1,2,4,8,0x10,0x20,0x40,0x80,0xff}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=clock_0066d814+carbg_0066fef0+state_004059ef+player_0040f8d9+car_0052197e+links_00521d6f")

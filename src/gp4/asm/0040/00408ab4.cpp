@@ -17,6 +17,7 @@ static inline uint8_t* bytesAt(uint32_t address) {
     return reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(address));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00408ab4
 // Level-of-detail style re-selection for the record at esi: [0x601fb4] = byte +0x70 - 1 (>= 0), [0x601fb0]
 // = min(byte +0x198, 3) rows, [0x601fb8] = the start row byte +0x136, [0x601fbc] = rows - start. While there
@@ -25,7 +26,7 @@ static inline uint8_t* bytesAt(uint32_t address) {
 // takes the next row; otherwise the fallback is the word 0x7c2e96. The chosen value minus the level, clamped
 // at 0, plus 3, times 64 becomes the word +0x60; 0x408783 refreshes the derived words and 0x602b50 receives
 // the clamped growth of that word.
-void __cdecl FUN_00408ab4(gp4::Regs* r) {
+void __cdecl PitStop_CalcRaceRefuelToNextStop_ESI(gp4::Regs* r) {
     uint8_t* const esi = bytesAt(r->esi);
 
     gp4::Regs c = *r;
@@ -140,4 +141,4 @@ void __cdecl FUN_00408ab4(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00408ab4, FUN_00408ab4, "regs(esi:ptr[0x1d0]:u8[0..40]) -> (eax,ecx,edx,ebp,cf,pf,af,zf,sf,of); cases=2000; globals=fuzz:i32+layout=state_004088c2+state_0066d8c0+state_00408998+trk_007ad894+circ_007adb50+codes_0043ba12+state_004087aa+gain_00408790")
+GP4_IMPL(0x00408ab4, PitStop_CalcRaceRefuelToNextStop_ESI, "regs(esi:ptr[0x1d0]:u8[0..40]) -> (eax,ecx,edx,ebp,cf,pf,af,zf,sf,of); cases=2000; globals=fuzz:i32+layout=state_004088c2+state_0066d8c0+state_00408998+trk_007ad894+circ_007adb50+codes_0043ba12+state_004087aa+gain_00408790")

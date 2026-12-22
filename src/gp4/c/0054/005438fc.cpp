@@ -11,8 +11,9 @@ static __declspec(noinline) const uint32_t* windowAt(uint32_t address) {
 // against the window { start = [0x00830b00], length = [0x00830b08] }: an index below the start or at least
 // `length` past it clears the selection bits of all 40 records (0x005438a0). esi ends as 0x00830b00 when the
 // window was consulted; eax = index - start then; the flags are those of the last compare.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005438fc
-void __cdecl FUN_005438fc(gp4::Regs* r) {
+void __cdecl DatalogMenu_DeselectIfScrolledOut(gp4::Regs* r) {
     gp4::Regs c = *r;
     gp4::call_regs(0x00543917, c);
     if ((c.eflags & gp4::CF) == 0u) {
@@ -34,4 +35,4 @@ void __cdecl FUN_005438fc(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x005438fc, FUN_005438fc, "regs(eax:u32, cf:u32[0..1], pf:u32[0..1], af:u32[0..1], zf:u32[0..1], sf:u32[0..1], of:u32[0..1]) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sort_00542224+recs_005438a0+cur_00543942")
+GP4_IMPL(0x005438fc, DatalogMenu_DeselectIfScrolledOut, "regs(eax:u32, cf:u32[0..1], pf:u32[0..1], af:u32[0..1], zf:u32[0..1], sf:u32[0..1], of:u32[0..1]) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sort_00542224+recs_005438a0+cur_00543942")

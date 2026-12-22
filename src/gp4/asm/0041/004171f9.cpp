@@ -25,12 +25,14 @@ static __declspec(noinline) uint8_t blockByte(const uint8_t* block, uint32_t off
     return block[offset];
 }
 
-// Sets flag bits +0xe5 of the record at esi from bit 7 of a byte of DAT_006380d8's block chosen by
+// Sets flag bits +0xe5 of the record at esi from bit 7 of a byte of g_abPhysWheel_Work_4x0x300's block chosen by
 // comparing the dwords +0x2f4 / +0x2f8: bit 7 set forces 0x80|0x20, otherwise 0x20 is cleared and
 // bit 7 follows bit 6. eax's low byte receives the chosen byte, edx the dword +0x2f4, ebx the block.
 // The flags are those of the last logic operation on the byte at +0xe5.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_abPhysWheel_Work_4x0x300.
 // FUNCTION: GP4 0x004171f9
-void __cdecl FUN_004171f9(gp4::Regs* r) {
+void __cdecl Tyre_SetFrontAtLimitCarFlags_ESI(gp4::Regs* r) {
     Unknown_004171f9* self = reinterpret_cast<Unknown_004171f9*>(static_cast<uintptr_t>(r->esi));
     const uint8_t* block = GP4_ARRAY(uint8_t, 0x006380d8);
 
@@ -58,4 +60,4 @@ void __cdecl FUN_004171f9(gp4::Regs* r) {
     r->eax = (r->eax & 0xffffff00u) | selector;
     r->eflags = (r->eflags & ~0x8d5u) | logicFlags8(value);
 }
-GP4_IMPL(0x004171f9, FUN_004171f9, "regs(esi:ptr[0x300]:bytes, eax:u32) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=layout=bits_004171f9")
+GP4_IMPL(0x004171f9, Tyre_SetFrontAtLimitCarFlags_ESI, "regs(esi:ptr[0x300]:bytes, eax:u32) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=layout=bits_004171f9")

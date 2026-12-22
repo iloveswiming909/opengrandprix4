@@ -25,8 +25,9 @@ static const int kPartCount = 23;
 // Over the parts selected by the 23-bit mask in eax: centroid = sum(m*p) / sum(m) (sum clamped to 1),
 // then the parallel-axis sums ((dy^2 + dz^2 + Ixx) * m, ...) as 64-bit totals divided by the mass sum.
 // pushal/popal: every register is preserved; the flags are those of the final loop compare.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00444517
-void __cdecl FUN_00444517(gp4::Regs* r) {
+void __cdecl CarParts_CalcMassCoGInertiaForMask_EAX(gp4::Regs* r) {
     const uint32_t mask = r->eax;
     const PartInertia* inertia = GP4_ARRAY(const PartInertia, 0x0062a424);
     const PartPosition* position = GP4_ARRAY(const PartPosition, 0x0062a5ac);
@@ -80,4 +81,4 @@ void __cdecl FUN_00444517(gp4::Regs* r) {
     // Last flag writer: cmp esi,0x170 with esi == 0x170 (ZF = PF = 1; CF = AF = SF = OF = 0).
     r->eflags = (r->eflags & ~0x8d5u) | 0x044u;
 }
-GP4_IMPL(0x00444517, FUN_00444517, "regs(eax:u32[1..0x7fffff]) -> (cf, pf, af, zf, sf, of); globals=layout=state_00444517")
+GP4_IMPL(0x00444517, CarParts_CalcMassCoGInertiaForMask_EAX, "regs(eax:u32[1..0x7fffff]) -> (cf, pf, af, zf, sf, of); globals=layout=state_00444517")

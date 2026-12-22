@@ -4,8 +4,9 @@
 // [0x007c2a48 + esi] has its sign bit set, stores the byte [0x00601fa8] at offset 0 of the driver's
 // code record of the current circuit [0x007ad894] through 0x0051f82c. Every register is preserved;
 // the flags are those of the final `cmp esi, 0x16` (equal: ZF | PF).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043bc00
-void __cdecl FUN_0043bc00(gp4::Regs* r) {
+void __cdecl CarSetup_SetSessionSlotForHumans(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -22,4 +23,4 @@ void __cdecl FUN_0043bc00(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0043bc00, FUN_0043bc00, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trk_007ad894+tmpl_007ad9f4")
+GP4_IMPL(0x0043bc00, CarSetup_SetSessionSlotForHumans, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trk_007ad894+tmpl_007ad9f4")

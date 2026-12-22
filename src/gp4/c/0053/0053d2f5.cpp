@@ -4,8 +4,9 @@
 // Register-block thunk through the function pointer [0x00a69878]: loads esi/edi/eax/ebx/ecx/edx/ebp from the dwords
 // 0x00a6987c .. 0x00a69894 (in that order), calls the pointer with them, and stores the seven registers back to the
 // same dwords. pushal/popal keep the caller's registers; the flags are those the callee leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053d2f5
-void __cdecl FUN_0053d2f5(gp4::Regs* r) {
+void __cdecl AsmBridge_CallFuncWithRegsFromBridgeVars(gp4::Regs* r) {
     gp4::Regs call = *r;
     call.st_in = 0;
     call.st_out = 0;
@@ -26,4 +27,4 @@ void __cdecl FUN_0053d2f5(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00a69894) = call.ebp;
     r->eflags = gp4::flags::merge(r->eflags, call.eflags);
 }
-GP4_IMPL(0x0053d2f5, FUN_0053d2f5, "regs(cf:u32[0..1], pf:u32[0..1], af:u32[0..1], zf:u32[0..1], sf:u32[0..1], of:u32[0..1]) -> (cf, pf, af, zf, sf, of); globals=layout=fnptr_0053d2f5")
+GP4_IMPL(0x0053d2f5, AsmBridge_CallFuncWithRegsFromBridgeVars, "regs(cf:u32[0..1], pf:u32[0..1], af:u32[0..1], zf:u32[0..1], sf:u32[0..1], of:u32[0..1]) -> (cf, pf, af, zf, sf, of); globals=layout=fnptr_0053d2f5")

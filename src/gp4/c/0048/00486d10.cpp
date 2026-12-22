@@ -3,7 +3,7 @@
 typedef void*(__stdcall* GetProcessHeap_t)();
 typedef int(__stdcall* HeapFree_t)(void* heap, uint32_t flags, void* mem);
 
-// Scalar deleting destructor: runs the destructor body FUN_004871f0 on the object and frees the object
+// Scalar deleting destructor: runs the destructor body CockpitWheels_Dtor on the object and frees the object
 // itself from the process heap when bit 0 of flags is set. Returns this.
 // FUNCTION: GP4 0x00486d10
 void* __fastcall FUN_00486d10(void* self, void* /*edx*/, uint8_t flags) {

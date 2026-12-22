@@ -1,13 +1,14 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051fe26
 // Like 0x0051fd6f (binary to packed BCD of eax, signed compares) but the top digit counts
 // 6000000 (100 minutes in ms): 6000000 -> 0x10000000, 600000 -> 0x1000000, 60000 -> 0x100000,
 // 10000 -> 0x10000, 1000 -> 0x1000, 100 -> 0x100, 10 -> 0x10, 1 -> 1. A non-positive input stays
 // as is and yields 0. edx is saved and restored. Flags are those of the final `cmp eax, 1`
 // on the remainder.
-void __cdecl FUN_0051fe26(gp4::Regs* r) {
+void __cdecl Time_MsToBcdDigits_3DigitMinutes(gp4::Regs* r) {
     int32_t value = static_cast<int32_t>(r->eax);
     uint32_t packed = 0;
 
@@ -47,4 +48,4 @@ void __cdecl FUN_0051fe26(gp4::Regs* r) {
     r->eax = packed;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(static_cast<uint32_t>(value), 1u));
 }
-GP4_IMPL(0x0051fe26, FUN_0051fe26, "regs(eax:i32[-100..30000000]) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0051fe26, Time_MsToBcdDigits_3DigitMinutes, "regs(eax:i32[-100..30000000]) -> (eax, cf, pf, af, zf, sf, of)")

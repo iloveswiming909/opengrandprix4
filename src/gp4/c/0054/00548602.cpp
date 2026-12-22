@@ -6,8 +6,9 @@
 // repeated until a pass swaps nothing. Register state left by the last comparison of the last pass: esi/edi hold the
 // compared indices (doubled word offsets, halved again after a tie), eax the last score or count (low word replaced
 // by the swapped bytes), ebx walks the table (end - 1), ecx = 0 and dl = 0; the flags are those of `or dl, dl`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00548602
-void __cdecl FUN_00548602(gp4::Regs* r) {
+void __cdecl Champ_SortDriverStandings(gp4::Regs* r) {
     uint8_t* const order = GP4_ARRAY(uint8_t, 0x007a943c);
     const uint16_t* const scores = GP4_ARRAY(const uint16_t, 0x007a93fa);
     uint32_t eax = r->eax;
@@ -70,4 +71,4 @@ void __cdecl FUN_00548602(gp4::Regs* r) {
     r->edi = edi;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(dl));
 }
-GP4_IMPL(0x00548602, FUN_00548602, "regs(edx:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=words_0054888e+cnt_00548836")
+GP4_IMPL(0x00548602, Champ_SortDriverStandings, "regs(edx:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=words_0054888e+cnt_00548836")

@@ -16,8 +16,9 @@ static inline void updateBodies(gp4::Regs& s) {
     gp4::call_regs(0x0041746d, s);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004193fa
-void __cdecl FUN_004193fa(gp4::Regs* r) {
+void __cdecl SteerHelp_SolveFrontSteerForForce_ESI(gp4::Regs* r) {
     gp4::Regs s = *r;
     s.st_in = 0;
     s.st_out = 0;
@@ -129,4 +130,4 @@ done:
     r->ebp = s.ebp;
     r->eflags = s.eflags;
 }
-GP4_IMPL(0x004193fa, FUN_004193fa, "regs(esi:ptr[0x300]:layout=rec_004132e5+rec_0041325b+rec_00412b88+rec_00419220) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=recs_006380d8+state_00416dec+state_0041a2ec+state_0041416e+state_00412b88+state_00419220+state_0041931d+tyre_00601510+floor_00603498+state_00413397+wheel_004193fa")
+GP4_IMPL(0x004193fa, SteerHelp_SolveFrontSteerForForce_ESI, "regs(esi:ptr[0x300]:layout=rec_004132e5+rec_0041325b+rec_00412b88+rec_00419220) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=recs_006380d8+state_00416dec+state_0041a2ec+state_0041416e+state_00412b88+state_00419220+state_0041931d+tyre_00601510+floor_00603498+state_00413397+wheel_004193fa")

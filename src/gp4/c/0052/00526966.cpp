@@ -18,8 +18,9 @@ static __declspec(noinline) void StoreSlot(uint32_t index, uint32_t value) {
 // signed range [0x006f39bc, 0x006f39b8] (upper bound first) and stored back. ebx leaves holding the step,
 // ebp the (clamped) setting, ecx the last key-test result and the flags those of the final compare (or of the
 // gate that skipped the body); edi is saved and restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00526966
-void __cdecl FUN_00526966(gp4::Regs* r) {
+void __cdecl ChaseCam_AdjustHeightByKeys_Unreferenced(gp4::Regs* r) {
     gp4::Regs c = *r;
     const uint32_t slot = GP4_GLOBAL(uint8_t, 0x0066d7a4) == 0xa0u ? 1u : 0u;
     const uint32_t step = GP4_GLOBAL(uint32_t, 0x006f2e90) >> 7;
@@ -73,4 +74,4 @@ void __cdecl FUN_00526966(gp4::Regs* r) {
     r->ecx = c.ecx;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00526966, FUN_00526966, "regs(ecx:u32) -> (ebx, ecx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keys_008245a0+gate_0051ae76")
+GP4_IMPL(0x00526966, ChaseCam_AdjustHeightByKeys_Unreferenced, "regs(ecx:u32) -> (ebx, ecx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keys_008245a0+gate_0051ae76")

@@ -41,7 +41,7 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
         | (((~(left ^ right)) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
-// (value * DAT_00603854) >> 16 as "imul; shrd eax, edx, 16" leaves it in eax
+// (value * g_nSimTimeStep_fx16) >> 16 as "imul; shrd eax, edx, 16" leaves it in eax
 static inline uint32_t scaleQ16(int32_t value) {
     return static_cast<uint32_t>(static_cast<uint64_t>(static_cast<int64_t>(value) * GP4_GLOBAL(int32_t, 0x00603854)) >> 16);
 }
@@ -56,15 +56,17 @@ static inline uint32_t clampMagnitude(uint32_t value, uint32_t limit) {
     return value < limit ? value : limit;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bEngineRpm_FallFlag_NoReader, g_nEngine_SpeedRpm, g_nLaunchRpm_FallRate, g_nLaunchRpm_RiseRate, g_nSimTimeStep_fx16.
 // FUNCTION: GP4 0x00415a43
-// Moves the 16-bit value at [esi+0x62] towards the target DAT_00603a44 by at most a step
-// (DAT_00603a40 or DAT_00603a3c scaled by DAT_00603854 >> 16) and returns the new value in eax.
-// A byte [esi+0x72] above 1 leaves eax = DAT_00603a44 (flags of that compare). Once the value
-// has reached the target, DAT_00603a78 = 0xff and, with [esi+0x78] bit 6 set, a first try towards
+// Moves the 16-bit value at [esi+0x62] towards the target g_nEngine_SpeedRpm by at most a step
+// (g_nLaunchRpm_RiseRate or g_nLaunchRpm_FallRate scaled by g_nSimTimeStep_fx16 >> 16) and returns the new value in eax.
+// A byte [esi+0x72] above 1 leaves eax = g_nEngine_SpeedRpm (flags of that compare). Once the value
+// has reached the target, g_bEngineRpm_FallFlag_NoReader = 0xff and, with [esi+0x78] bit 6 set, a first try towards
 // word[esi+0x264] - 1000 is returned when it lies above the target. Otherwise bit 6 of [esi+0x78]
 // is cleared and eax = clamp(target - value, +-step) + value (the flags of that add).
 // ebp and edx are saved and restored.
-void __cdecl FUN_00415a43(gp4::Regs* r) {
+void __cdecl EngineRev_LaunchRpmTowardSpeedRpm_ESI_RetEAX(gp4::Regs* r) {
     uint8_t* const rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t target = GP4_GLOBAL(uint32_t, 0x00603a44);
 
@@ -98,4 +100,4 @@ void __cdecl FUN_00415a43(gp4::Regs* r) {
     r->eax = delta + current;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags32(delta, current);
 }
-GP4_IMPL(0x00415a43, FUN_00415a43, "regs(esi:ptr[0x26c]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00415a43, EngineRev_LaunchRpmTowardSpeedRpm_ESI_RetEAX, "regs(esi:ptr[0x26c]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

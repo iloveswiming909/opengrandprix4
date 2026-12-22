@@ -8,8 +8,9 @@
 // looked-up dword pair (eax, edx) is latched into 0x7ab134/0x7ab13c, 0x7ab140/44, 0x7ab148/4c,
 // 0x7ab150/54 (the first also latches the bh = 0xff value at 0x7ab138). All GPRs are restored;
 // the flags are those of the last lookup or of the last `cmp byte [0x7ab0f1], 0xff`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051dbf1
-void __cdecl FUN_0051dbf1(gp4::Regs* r) {
+void __cdecl ControlAxes_BindActiveSetToCalRecords(gp4::Regs* r) {
     gp4::Regs c = *r;
     uint32_t flags;
 
@@ -75,4 +76,4 @@ void __cdecl FUN_0051dbf1(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0051dbf1, FUN_0051dbf1, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ctl_007ab548+save_00510309")
+GP4_IMPL(0x0051dbf1, ControlAxes_BindActiveSetToCalRecords, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ctl_007ab548+save_00510309")

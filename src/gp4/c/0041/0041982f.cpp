@@ -15,9 +15,10 @@ static inline uint32_t logicFlags(uint32_t result) {
         | ((result & 0x80000000u) != 0u ? 0x80u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041982f
 // Six accumulators at 0x00623e84.. are divided by the divisor [0x006228a8] (0 counts as 1).
-void __cdecl FUN_0041982f(gp4::Regs* r) {
+void __cdecl CarPhys_CalcStepMeanAccels(gp4::Regs* r) {
     const int32_t divisor0 = GP4_GLOBAL(int32_t, 0x006228a8);
     const int32_t divisor = divisor0 == 0 ? 1 : divisor0;
 
@@ -37,4 +38,4 @@ void __cdecl FUN_0041982f(gp4::Regs* r) {
     // idiv leaves the flags of the initial "test ebp, ebp"
     r->eflags = (r->eflags & ~0x8d5u) | logicFlags((uint32_t)divisor0);
 }
-GP4_IMPL(0x0041982f, FUN_0041982f, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0041982f, CarPhys_CalcStepMeanAccels, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

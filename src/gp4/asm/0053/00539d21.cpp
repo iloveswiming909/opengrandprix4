@@ -5,8 +5,9 @@
 // and ax into [word +6, word +0xa] (unsigned word compares; a clamp replaces the whole register
 // with the zero-extended bound, otherwise the register is left alone). The flags are those of the
 // last compare, `cmp ax, [esi + 0xa]`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00539d21
-void __cdecl FUN_00539d21(gp4::Regs* r) {
+void __cdecl MenuItem_ClampPointToRect_ESI_EBXx_EAXy(gp4::Regs* r) {
     uint32_t ebx = r->ebx;
     uint32_t eax = r->eax;
     if (static_cast<uint16_t>(ebx) < GP4_FIELD(uint16_t, r->esi, 4)) {
@@ -27,4 +28,4 @@ void __cdecl FUN_00539d21(gp4::Regs* r) {
     r->eax = eax;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00539d21, FUN_00539d21, "regs(eax:u32, ebx:u32, esi:ptr[0x10]:bytes) -> (eax, ebx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00539d21, MenuItem_ClampPointToRect_ESI_EBXx_EAXy, "regs(eax:u32, ebx:u32, esi:ptr[0x10]:bytes) -> (eax, ebx, cf, pf, af, zf, sf, of)")

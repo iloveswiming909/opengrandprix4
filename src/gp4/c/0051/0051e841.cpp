@@ -21,10 +21,11 @@ static inline uint32_t scaleToByte(uint32_t x, uint32_t* flagsOut) {
     return d;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051e841
 // Builds a 3x3 Q14 matrix at 0x875500 from the six Q14 terms at 0x8755a8..0x8755bc and a
 // signed byte copy of each element (~ value * 15/2048) at 0x9e165c..0x9e1664.
-void __cdecl FUN_0051e841(gp4::Regs* r) {
+void __cdecl Rot_BuildMatrixFromSinCos6(gp4::Regs* r) {
     const uint32_t a8 = GP4_GLOBAL(uint32_t, 0x008755a8);
     const uint32_t ac = GP4_GLOBAL(uint32_t, 0x008755ac);
     const uint32_t b0 = GP4_GLOBAL(uint32_t, 0x008755b0);
@@ -62,4 +63,4 @@ void __cdecl FUN_0051e841(gp4::Regs* r) {
     r->ebp = lastEbp;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0051e841, FUN_0051e841, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0051e841, Rot_BuildMatrixFromSinCos6, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

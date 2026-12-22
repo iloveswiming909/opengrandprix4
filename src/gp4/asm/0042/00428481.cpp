@@ -45,6 +45,7 @@ static __declspec(noinline) void callCurved(gp4::Regs& call) {
     gp4::call_regs(0x00428216, call);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00428481
 // Lateral-offset magnitude of a car on its track segment: [0x62480c] = 0, then when the car's
 // segment (+0x1c) lies below the pit start [0x891500] and has flag 0x20 in byte +0x51, the ratio from
@@ -52,7 +53,7 @@ static __declspec(noinline) void callCurved(gp4::Regs& call) {
 // * ratio >> 12, * [0x6f2bf0] >> 14) and stored as an absolute value. eax = that value, edx the high
 // half of the last product, ebp the callee's ratio, ecx whatever the callee leaves; the flags are
 // those of the last compare / test / neg on the taken path. edi is preserved (push / pop).
-void __cdecl FUN_00428481(gp4::Regs* r) {
+void __cdecl CornerLookahead_CalcTurnInDemand_ESI(gp4::Regs* r) {
     const Unknown_00428481_Car* car = reinterpret_cast<const Unknown_00428481_Car*>(static_cast<uintptr_t>(r->esi));
 
     GP4_GLOBAL(uint32_t, 0x0062480c) = 0;
@@ -99,4 +100,4 @@ void __cdecl FUN_00428481(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00428481, FUN_00428481, "regs(esi:ptr[0x238]:layout=car_0043c677) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+walk_00427f3c+look_00428216")
+GP4_IMPL(0x00428481, CornerLookahead_CalcTurnInDemand_ESI, "regs(esi:ptr[0x238]:layout=car_0043c677) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+walk_00427f3c+look_00428216")

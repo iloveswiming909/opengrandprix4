@@ -36,7 +36,7 @@ static inline int32_t FloatToInt(const gp4::x87::Ext& value) {
 // b * scale (b = FUN_004582c0 total), otherwise b * (sum of items of that kind / sum of all) * scale; the
 // result is converted by the CRT float-to-int. An empty slot converts the constant at 0x005f0420.
 // FUNCTION: GP4 0x00485ae0
-int32_t __fastcall FUN_00485ae0(Unknown_00485ae0* self, void* /*edx*/, int32_t slot, float scale, int32_t kind) {
+int32_t __fastcall SlotItem_ScaleAmount(Unknown_00485ae0* self, void* /*edx*/, int32_t slot, float scale, int32_t kind) {
     using namespace gp4::x87;
     Unknown_00485ae0Obj* obj = self->Slots[slot];
     if (obj == nullptr) {
@@ -69,4 +69,4 @@ int32_t __fastcall FUN_00485ae0(Unknown_00485ae0* self, void* /*edx*/, int32_t s
     Ext q = ext_i64(static_cast<int64_t>(match)) / ext_i32(static_cast<int32_t>(sum));
     return FloatToInt((b * q) * ext_f32(scale));
 }
-GP4_IMPL(0x00485ae0, FUN_00485ae0, "thiscall(ptr[0x20]:{4*4/4:nptr[0x800]:{0x1ec:u32[0..3], 0x1f0:ptr[0x760]:{*bytes, 0x14c*4/0x1cc:u32{0,1,2,3}, 0x170:u32[0..4], 0x174:ptr[0x140]:{*bytes, 0x24*4/0x40:u32{=0,1}, 0x30*4/0x40:u32[0..100]}}}}, i32[0..3], f32[0..4], i32{=-1,0,1}) -> i32")
+GP4_IMPL(0x00485ae0, SlotItem_ScaleAmount, "thiscall(ptr[0x20]:{4*4/4:nptr[0x800]:{0x1ec:u32[0..3], 0x1f0:ptr[0x760]:{*bytes, 0x14c*4/0x1cc:u32{0,1,2,3}, 0x170:u32[0..4], 0x174:ptr[0x140]:{*bytes, 0x24*4/0x40:u32{=0,1}, 0x30*4/0x40:u32[0..100]}}}}, i32[0..3], f32[0..4], i32{=-1,0,1}) -> i32")

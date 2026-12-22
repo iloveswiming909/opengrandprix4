@@ -6,8 +6,9 @@
 // along). The move is refused when eax + L >= 0x100: CF = 1 (stc) and the flags are those of
 // `cmp edx, 0x100`. Otherwise CF = 0 (clc) with the other flags of the last `inc ecx` (L -> L + 1)
 // and the direction flag is cleared. pushal/popal restores every register.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054d8de
-void __cdecl FUN_0054d8de(gp4::Regs* r) {
+void __cdecl Str_MakeRoomAtStart_ESI_EAXcount_CF(gp4::Regs* r) {
     const uint32_t shift = r->eax;
     gp4::Regs c = *r;
     gp4::call_regs(0x0054d8d0, c);
@@ -24,4 +25,4 @@ void __cdecl FUN_0054d8de(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::inc32(length, 0u)) & ~0x400u;
 }
-GP4_IMPL(0x0054d8de, FUN_0054d8de, "regs(eax:u32[0..0x120], esi:ptr[0x120]:u8[0..3]) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0054d8de, Str_MakeRoomAtStart_ESI_EAXcount_CF, "regs(eax:u32[0..0x120], esi:ptr[0x120]:u8[0..3]) -> (cf, pf, af, zf, sf, of)")

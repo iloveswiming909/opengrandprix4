@@ -30,8 +30,9 @@ static inline uint32_t squareRoot64(const gp4::Regs* r, uint32_t low, uint32_t h
 //         when the high word would be negative)
 //   edx = that square root. The flags are those of the last 0x00401315 call.
 // The four inputs are also stored in 0x625a8c / 0x625a90 / 0x625a94 / 0x625a98.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040e230
-void __cdecl FUN_0040e230(gp4::Regs* r) {
+void __cdecl Quat14_ToEuler_RetAXyaw_BXpitch_CXroll(gp4::Regs* r) {
     const uint32_t a = r->eax;
     const uint32_t b = r->ebx;
     const uint32_t c = r->ecx;
@@ -68,4 +69,4 @@ void __cdecl FUN_0040e230(gp4::Regs* r) {
     r->edx = root;
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d5u);
 }
-GP4_IMPL(0x0040e230, FUN_0040e230, "regs(eax:i32[-0x4000..0x4000], ebx:i32[-0x4000..0x4000], ecx:i32[-0x4000..0x4000], edx:i32[-0x4000..0x4000]) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040e230, Quat14_ToEuler_RetAXyaw_BXpitch_CXroll, "regs(eax:i32[-0x4000..0x4000], ebx:i32[-0x4000..0x4000], ecx:i32[-0x4000..0x4000], edx:i32[-0x4000..0x4000]) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

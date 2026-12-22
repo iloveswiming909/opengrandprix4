@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054d495
 // Address of a screen position in a 2D surface: adds the incoming ebx to the running offset
 // [0x00833cc5] and builds edi = (base + [0x00833f80]) * scale + origin + 2 * offset, where the
@@ -8,7 +9,7 @@
 // scale/origin come from 0x007a8e7a/0x007a8e6a (flag set) or 0x0082224c/0x00822258 (clear).
 // eax is left as the unscaled base + [0x00833f80], ebx as the new offset; the flags are those of
 // the closing `add eax, ebx`.
-void __cdecl FUN_0054d495(gp4::Regs* r) {
+void __cdecl MenuText_CalcGlyphScreenAddr_RetEDI_Unreferenced(gp4::Regs* r) {
     gp4::cdecl_<0x0054d6f1, void>();
 
     const uint32_t offset = GP4_GLOBAL(uint32_t, 0x00833cc5) + r->ebx;
@@ -35,4 +36,4 @@ void __cdecl FUN_0054d495(gp4::Regs* r) {
     r->ebx = offset;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(partial, twice));
 }
-GP4_IMPL(0x0054d495, FUN_0054d495, "regs(ebx:u32) -> (eax, ebx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0054d495, MenuText_CalcGlyphScreenAddr_RetEDI_Unreferenced, "regs(ebx:u32) -> (eax, ebx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

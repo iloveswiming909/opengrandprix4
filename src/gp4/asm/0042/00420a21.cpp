@@ -32,8 +32,9 @@ static __declspec(noinline) uint8_t* cornerRecords() {
     return GP4_ARRAY(uint8_t, 0x006380d8);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00420a21
-void __cdecl FUN_00420a21(gp4::Regs* r) {
+void __cdecl Susp_PrepareStep_ESI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* records = cornerRecords();
 
@@ -128,4 +129,4 @@ void __cdecl FUN_00420a21(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00420a21, FUN_00420a21, "regs(esi:ptr[0x3a8]:layout=car_00420a21, edi:ptr[0x10]:bytes, ecx:u32, ebp:u32) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=recs_006380d8+state_0041f489+integ_004200a7+state_004208bd+state_004094e3+idle_00420a21")
+GP4_IMPL(0x00420a21, Susp_PrepareStep_ESI, "regs(esi:ptr[0x3a8]:layout=car_00420a21, edi:ptr[0x10]:bytes, ecx:u32, ebp:u32) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=recs_006380d8+state_0041f489+integ_004200a7+state_004208bd+state_004094e3+idle_00420a21")

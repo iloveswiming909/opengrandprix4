@@ -14,8 +14,9 @@ struct ViewBlock {
 // (position = limit - size). ebx points at the block; eax is saved and restored. The flags are
 // those of the last compare: `cmp (position + size), limit` when nothing moves back, else the
 // `sub limit, size` of the move.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00543bc3
-void __cdecl FUN_00543bc3(gp4::Regs* r) {
+void __cdecl DatalogGraph_ClampViewStart_EBX(gp4::Regs* r) {
     ViewBlock* block = reinterpret_cast<ViewBlock*>(static_cast<uintptr_t>(r->ebx));
     if (block->Position < 0) {
         block->Position = 0;
@@ -28,4 +29,4 @@ void __cdecl FUN_00543bc3(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00543bc3, FUN_00543bc3, "regs(ebx:ptr[0x10]:bytes) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00543bc3, DatalogGraph_ClampViewStart_EBX, "regs(ebx:ptr[0x10]:bytes) -> (cf, pf, af, zf, sf, of)")

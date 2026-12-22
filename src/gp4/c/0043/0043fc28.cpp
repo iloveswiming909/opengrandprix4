@@ -26,8 +26,9 @@ static inline Unknown_008943a0* recordAt(uint32_t address) {
     return reinterpret_cast<Unknown_008943a0*>(static_cast<uintptr_t>(address));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043fc28
-void __cdecl FUN_0043fc28(gp4::Regs* r) {
+void __cdecl RLCorner_SetCornerSegFlags51_A8(gp4::Regs* r) {
     uint32_t cursor = GP4_GLOBAL(uint32_t, 0x00627b48);
     if (cursor < GP4_GLOBAL(uint32_t, 0x00603ed0)) {
         do {
@@ -66,4 +67,4 @@ void __cdecl FUN_0043fc28(gp4::Regs* r) {
     // pushal/popal restore every register; only the last "cmp edi, [0x627b4c]" flags survive.
     r->eflags = (r->eflags & ~0x8d5u) | subtractionFlags32(cursor, GP4_GLOBAL(uint32_t, 0x00627b4c));
 }
-GP4_IMPL(0x0043fc28, FUN_0043fc28, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=ring_008943a0")
+GP4_IMPL(0x0043fc28, RLCorner_SetCornerSegFlags51_A8, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=ring_008943a0")

@@ -21,8 +21,9 @@ static inline uint32_t Shr1Flags(uint32_t value) {
 // v selects two texts: script v + 0xa7c is expanded at 0x00823100 (edi), 0x0054dab4 runs, then script
 // v + 0xac0; the text (esi = 0x00823100, ebx = centre) is drawn by 0x0054d707 / 0x0054d211 and
 // 0x0054cb4a is called again with al = 0.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053b3c8
-void __cdecl FUN_0053b3c8(gp4::Regs* r) {
+void __cdecl MenuDraw_TrackNameAndCountryFromVar(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -69,4 +70,4 @@ void __cdecl FUN_0053b3c8(gp4::Regs* r) {
     // popal: registers back, flags from the last callee
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0053b3c8, FUN_0053b3c8, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32, esi:ptr[0x40]:{4:u16[0..300], 6:u16[0..300], 8:u16[0..300], 0xa:u16[0..300], 0xd:u8[0..2], 0xe:ptr[8]:{0:u8[0..0x7f]}}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+script_all_00835846+script_0054dab4+list_00549db9+pool_00549db9+textout_0054d211")
+GP4_IMPL(0x0053b3c8, MenuDraw_TrackNameAndCountryFromVar, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32, esi:ptr[0x40]:{4:u16[0..300], 6:u16[0..300], 8:u16[0..300], 0xa:u16[0..300], 0xd:u8[0..2], 0xe:ptr[8]:{0:u8[0..0x7f]}}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+script_all_00835846+script_0054dab4+list_00549db9+pool_00549db9+textout_0054d211")

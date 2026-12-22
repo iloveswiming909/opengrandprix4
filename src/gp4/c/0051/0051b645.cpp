@@ -9,8 +9,9 @@
 // squared z difference computed (else the incoming eax). The flags are those of the final `dec ecx` (1 -> 0) with
 // the CF left by the last iteration: the unsigned compare of the distance against the best so far, or 1 when the
 // index was skipped by its flag byte (cmp byte, 0xff with a byte below 0xff).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051b645
-void __cdecl FUN_0051b645(gp4::Regs* r) {
+void __cdecl Pal_FindNearestColourIndex_RetAL(gp4::Regs* r) {
     uint32_t eax = r->eax;
     uint32_t carry = 0u;
 
@@ -41,4 +42,4 @@ void __cdecl FUN_0051b645(gp4::Regs* r) {
     r->eax = (eax & 0xffffff00u) | GP4_GLOBAL(uint8_t, 0x00933a20);
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::dec32(1u, carry));
 }
-GP4_IMPL(0x0051b645, FUN_0051b645, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rgb_0051b1f9+pts_0051b645")
+GP4_IMPL(0x0051b645, Pal_FindNearestColourIndex_RetAL, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rgb_0051b1f9+pts_0051b645")

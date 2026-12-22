@@ -3,8 +3,9 @@
 // Clears the fields at 0x00826d15 (byte), 0x00826d16 and 0x00826d25 (dwords) and the 0x1b bytes from
 // 0x00826d2a (`rep stosb` of al = 0). Everything is inside pushal/popal and no flag is written, so
 // registers and flags are unchanged.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052e976
-void __cdecl FUN_0052e976(gp4::Regs* r) {
+void __cdecl FileInfo_Clear(gp4::Regs* r) {
     (void)r;
     GP4_GLOBAL(uint8_t, 0x00826d15) = 0;
     GP4_GLOBAL(uint32_t, 0x00826d16) = 0;
@@ -14,4 +15,4 @@ void __cdecl FUN_0052e976(gp4::Regs* r) {
         tail[i] = 0;
     }
 }
-GP4_IMPL(0x0052e976, FUN_0052e976, "regs() -> (); globals=fuzz:i32")
+GP4_IMPL(0x0052e976, FileInfo_Clear, "regs() -> (); globals=fuzz:i32")

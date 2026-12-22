@@ -96,8 +96,9 @@ static inline void stage1023(uint8_t* car, gp4::Regs& s) {
 // +0x8d bit 4 it waits for the due clock +0x1e4 ([0x66d814] - due >= 0), reschedules it once per +0x87 bit
 // 1/2 request (5000 + random byte * 128), else sets +0xce bit 1 (0x418097 when +0xce bit 3) and runs the
 // 0x434d11 / 0x434d4c stages. eax/ecx/edx and the flags are those of the last instruction or routine.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00440e25
-void __cdecl FUN_00440e25(gp4::Regs* r) {
+void __cdecl CarFailure_TickTriggerAndStages_ESI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     gp4::Regs s = *r;
     s.st_in = 0;
@@ -230,4 +231,4 @@ void __cdecl FUN_00440e25(gp4::Regs* r) {
     r->edx = s.edx;
     r->eflags = s.eflags;
 }
-GP4_IMPL(0x00440e25, FUN_00440e25, "regs(eax:u32, ecx:u32, edx:u32, esi:ptr[0x358]:layout=car_00411109+rec_004105c7+rec_0041b950) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0066d8c0+state_004105c7")
+GP4_IMPL(0x00440e25, CarFailure_TickTriggerAndStages_ESI, "regs(eax:u32, ecx:u32, edx:u32, esi:ptr[0x358]:layout=car_00411109+rec_004105c7+rec_0041b950) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0066d8c0+state_004105c7")

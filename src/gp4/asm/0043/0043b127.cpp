@@ -27,6 +27,7 @@ static __declspec(noinline) uint8_t* EntrySlot(uint32_t index) {
     return GP4_ARRAY(uint8_t, 0x0063db8c) + index * 0x34u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043b127
 // pushal/popal routine for the object in esi (x/z at +0/+8, segment byte offset +0x64 into the 0x160-byte
 // ring at 0x008943a0). 0x0040460a maps the object into the segment frame; the sign of the mapped x selects
@@ -36,7 +37,7 @@ static __declspec(noinline) uint8_t* EntrySlot(uint32_t index) {
 // the counter [0x609864] appends a zero dword at 0x609870 + count and slot 0 of 0x63db8c receives the
 // first edge point, the direction +- 0x4000 (<< 16) at +0x10, 100000 at +0x28, 0x41 at +0x2c and zeros.
 // Flags: those of 0x0043b070 on the early exit, else of "add edi, 0x63db8c" (all clear).
-void __cdecl FUN_0043b127(gp4::Regs* r) {
+void __cdecl PhysBody_AddTrackBoundaryContactPlane_ESI(gp4::Regs* r) {
     uint8_t* obj = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs s = *r;
@@ -99,4 +100,4 @@ void __cdecl FUN_0043b127(gp4::Regs* r) {
 
     r->eflags &= ~0x8d5u;
 }
-GP4_IMPL(0x0043b127, FUN_0043b127, "regs(ecx:u32, esi:ptr[0x70]:layout=obj_00424e1b+obj_0043b127) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_00405a12+seg_00424e1b+state_004250b9+seg_0043b127+rate_00603854")
+GP4_IMPL(0x0043b127, PhysBody_AddTrackBoundaryContactPlane_ESI, "regs(ecx:u32, esi:ptr[0x70]:layout=obj_00424e1b+obj_0043b127) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_00405a12+seg_00424e1b+state_004250b9+seg_0043b127+rate_00603854")

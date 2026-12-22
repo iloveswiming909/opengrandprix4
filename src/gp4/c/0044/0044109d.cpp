@@ -27,8 +27,9 @@ static inline uint32_t cmpFlags8(uint32_t left, uint32_t right) {
 // to 0xff around it) and 0x0044138b run for the record, and a set of words is reset or set to 0x4000 / 0x1000.
 // With [0x622426] == 0xff the word +0x10e takes [0x62eca4] and eax holds that value. eax / ebx / edx are those
 // 0x0044138b leaves, ebp is the divisor, esi the record; the flags are those of the final byte compare.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0044109d
-void __cdecl FUN_0044109d(gp4::Regs* r) {
+void __cdecl CarPerfTab_PrepareRefCar0_RetESI(gp4::Regs* r) {
     uint8_t* const car = GP4_ARRAY(uint8_t, 0x0066fef0);
 
     GP4_FIELD(uint8_t, car, 0x7c) = 1;
@@ -81,4 +82,4 @@ void __cdecl FUN_0044109d(gp4::Regs* r) {
     r->esi = 0x0066fef0u;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0044109d, FUN_0044109d, "regs() -> (eax, ebx, edx, ebp, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+trk_007ad894+circ_007adb50+codes_0043ba12+curves_0062ecb0+div_0060138c+state_0040fbf3+wheel_00410a1c+state_0043c1ba+state_0043e0bc")
+GP4_IMPL(0x0044109d, CarPerfTab_PrepareRefCar0_RetESI, "regs() -> (eax, ebx, edx, ebp, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+trk_007ad894+circ_007adb50+codes_0043ba12+curves_0062ecb0+div_0060138c+state_0040fbf3+wheel_00410a1c+state_0043c1ba+state_0043e0bc")

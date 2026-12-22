@@ -8,8 +8,9 @@
 // ((b & 0x3f) - 1) or, when it is in range, the key; esi = &key table[index] only in range
 // (otherwise unchanged); flags are those of the last instruction, `add esi, 0x675970` in range
 // and `cmp eax, 0x16` out of range.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00548e2f
-void __cdecl FUN_00548e2f(gp4::Regs* r) {
+void __cdecl Session_StoreFastestRaceLapFromTiming(gp4::Regs* r) {
     uint32_t b = GP4_GLOBAL(uint8_t, 0x00675958);
     uint8_t flag = (b & 0x80u) ? 0xffu : 0u;
     GP4_GLOBAL(uint8_t, 0x008222ee) = flag;
@@ -29,4 +30,4 @@ void __cdecl FUN_00548e2f(gp4::Regs* r) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(idx, 0x16u));
     }
 }
-GP4_IMPL(0x00548e2f, FUN_00548e2f, "regs(edx:u32, esi:u32) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=layout=order_00675958")
+GP4_IMPL(0x00548e2f, Session_StoreFastestRaceLapFromTiming, "regs(edx:u32, esi:u32) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=layout=order_00675958")

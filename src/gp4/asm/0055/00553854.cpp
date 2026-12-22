@@ -5,8 +5,9 @@
 // word +0x40 has bit 12 clear: with bit 6 of the byte +0x87 the effect record 5 is spawned by 0x0055278a
 // (eax = 5), then with bit 5 of the same byte 0x00553784 spawns record 0xb or 1. Registers and flags carry
 // from one call to the next, so they come back as the last test or call left them.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00553854
-void __cdecl FUN_00553854(gp4::Regs* r) {
+void __cdecl Particles_SpawnCarEffectsFromFlags87_ESI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -49,4 +50,4 @@ void __cdecl FUN_00553854(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00553854, FUN_00553854, "regs(esi:ptr[0xe0]:layout=fxowner_0055278a) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=tbl_00854460+trackgeo_008943a0+tbl_00868598+state_0040705f+state_00407af6+state_0040759e+trackfar_008943a0+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+pit_00406dbb+segflag_004381ab+w6_008943a0+fx_00866248; gfields={0x00866e14:u32{=0,0x10,0x30,0x1f,0x11}}")
+GP4_IMPL(0x00553854, Particles_SpawnCarEffectsFromFlags87_ESI, "regs(esi:ptr[0xe0]:layout=fxowner_0055278a) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=tbl_00854460+trackgeo_008943a0+tbl_00868598+state_0040705f+state_00407af6+state_0040759e+trackfar_008943a0+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+pit_00406dbb+segflag_004381ab+w6_008943a0+fx_00866248; gfields={0x00866e14:u32{=0,0x10,0x30,0x1f,0x11}}")

@@ -8,12 +8,14 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (value & 1u) == 0u ? 4u : 0u;
 }
 
-// Scales |eax| by DAT_00602a4c / 64 / DAT_00602a40, converts the quotient to thousandths against
-// DAT_0062ee04 (the divisor is kept above the high word so the second division cannot overflow),
+// Scales |eax| by g_dwFuel_AmountPerLap / 64 / g_nFuel_UnitsPerMl, converts the quotient to thousandths against
+// g_nPitStop_RefuelMlPerSec (the divisor is kept above the high word so the second division cannot overflow),
 // clamps the magnitude to 20000 and restores the sign of the input. ecx and edx are preserved;
 // the flags come from the final "test edx, edx" / "neg eax".
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dwFuel_AmountPerLap, g_nFuel_UnitsPerMl, g_nPitStop_RefuelMlPerSec.
 // FUNCTION: GP4 0x00432372
-void __cdecl FUN_00432372(gp4::Regs* r) {
+void __cdecl PitStop_CalcRefuelMsForFuel_EAX_RetEAX(gp4::Regs* r) {
     const uint32_t input = r->eax;
     const bool negative = static_cast<int32_t>(input) < 0;
     const uint32_t magnitude = negative ? 0u - input : input;
@@ -55,4 +57,4 @@ void __cdecl FUN_00432372(gp4::Regs* r) {
     r->eax = value;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00432372, FUN_00432372, "regs(eax:i32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_00432372")
+GP4_IMPL(0x00432372, PitStop_CalcRefuelMsForFuel_EAX_RetEAX, "regs(eax:i32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_00432372")

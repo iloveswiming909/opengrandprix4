@@ -7,8 +7,9 @@
 // a blank, then the text script dh + 0x21 and a blank, then dl as a bare number whose text script is
 // dl + 0x6e (both scripts expanded with 0x54d798 at the cursor). Registers and flags come back as
 // the last callee leaves them (edi is the output cursor).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00545cf7
-void __cdecl FUN_00545cf7(gp4::Regs* r) {
+void __cdecl Text_WriteDate_YearMonthDay_EDI(gp4::Regs* r) {
     const uint32_t saved_edx = r->edx;
     gp4::Regs c = *r;
     c.st_in = 0;
@@ -61,4 +62,4 @@ void __cdecl FUN_00545cf7(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x00545cf7, FUN_00545cf7, "regs(ebx:u32, ecx:u32, edx:u32, esi:u32, edi:ptr[0x200]:bytes, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+script_00545c84")
+GP4_IMPL(0x00545cf7, Text_WriteDate_YearMonthDay_EDI, "regs(ebx:u32, ecx:u32, edx:u32, esi:u32, edi:ptr[0x200]:bytes, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+script_00545c84")

@@ -12,7 +12,7 @@ static __declspec(noinline) void Expand(gp4::Regs& c, uint32_t text) {
 }
 
 // FUNCTION: GP4 0x0054c6c1
-void __cdecl FUN_0054c6c1(gp4::Regs* r) {
+void __cdecl Ini_WriteWrappedValue(gp4::Regs* r) {
     const uint32_t value = r->eax;
 
     gp4::Regs c = *r;
@@ -35,4 +35,4 @@ void __cdecl FUN_0054c6c1(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0054c6c1, FUN_0054c6c1, "regs(eax:ptr[0x40]:u8{=0,0,0,0,0x41,0x61,0x20,0x30,0x39}, ebx:u32, edx:u32, ebp:u32, esi:ptr[0x40]:u8{=0,0,0,0,0x41,0x61,0x20,0x30,0x39}, edi:ptr[0x200]:bytes) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0054c6c1, Ini_WriteWrappedValue, "regs(eax:ptr[0x40]:u8{=0,0,0,0,0x41,0x61,0x20,0x30,0x39}, ebx:u32, edx:u32, ebp:u32, esi:ptr[0x40]:u8{=0,0,0,0,0x41,0x61,0x20,0x30,0x39}, edi:ptr[0x200]:bytes) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -22,8 +22,9 @@ static inline uint32_t subFlags8(uint32_t left, uint32_t right) {
 // Reads the byte of entry esi (edx = 3 is the offset in it) through 0x0051f816; when it is 'I'
 // (0x49) clears it through 0x0051f82c (cl = 0). eax is the byte read (or esi after the store),
 // edx = 3; the flags come from `cmp al, 0x49` or, after the store call, from its last flag writer.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043ba12
-void __cdecl FUN_0043ba12(gp4::Regs* r) {
+void __cdecl CarSetup_ClearTrackHeaderByte3If49h_ESI_EBX(gp4::Regs* r) {
     r->edx = 3u;
     r->eax = r->esi;
     gp4::call_regs(0x0051f816, *r);
@@ -37,4 +38,4 @@ void __cdecl FUN_0043ba12(gp4::Regs* r) {
         gp4::call_regs(0x0051f82c, *r);
     }
 }
-GP4_IMPL(0x0043ba12, FUN_0043ba12, "regs(esi:i32[0..21], ebx:i32[0..16], ecx:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=codes_0043ba12")
+GP4_IMPL(0x0043ba12, CarSetup_ClearTrackHeaderByte3If49h_ESI_EBX, "regs(esi:i32[0..21], ebx:i32[0..16], ecx:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=codes_0043ba12")

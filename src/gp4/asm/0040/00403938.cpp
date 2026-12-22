@@ -35,6 +35,7 @@ static inline uint32_t interpolate(uintptr_t routine, const gp4::Regs* r, uint32
     return call.edx;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00403938
 // eax = value, edx = mode selector (0..7), edi = block pointer. Mode 2 / 3 average the value with
 // the block's interpolation (0x00403b19 / 0x00403b3f) and keep the larger / smaller of the average
@@ -42,7 +43,7 @@ static inline uint32_t interpolate(uintptr_t routine, const gp4::Regs* r, uint32
 // the callee left it); mode 4 / 5 return -/+ the interpolation; mode 6 returns the value clamped
 // against it; mode 7 returns interpolation + 0x150 - the position from 0x00403800. edx and ebp
 // are preserved; the flags are those of the last flag writer.
-void __cdecl FUN_00403938(gp4::Regs* r) {
+void __cdecl Lateral_AdjustRefPosForMode_EAX_EDXmode(gp4::Regs* r) {
     uint32_t eax = r->eax;
     uint32_t mode = r->edx;
     uint32_t flags = subFlags32(mode, 0);
@@ -135,4 +136,4 @@ void __cdecl FUN_00403938(gp4::Regs* r) {
     r->eax = eax;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00403938, FUN_00403938, "regs(eax:i32, edx:u32[0..9], edi:ptr[0x1ca]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800")
+GP4_IMPL(0x00403938, Lateral_AdjustRefPosForMode_EAX_EDXmode, "regs(eax:i32, edx:u32[0..9], edi:ptr[0x1ca]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800")

@@ -7,8 +7,9 @@
 //   [0xa6987c] = byte table at 0x7c2a5e, indexed by number - 1
 //   [0xa69880] = name entry for the number (0x51f2af, the "michael schumacher" table)
 //   [0xa69884] = dword key at 0x675970, indexed by number - 1
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005168ce
-void __cdecl FUN_005168ce(gp4::Regs* r) {
+void __cdecl HudBridge_GetBestLapListRow(gp4::Regs* r) {
     const int32_t listIndex = static_cast<int16_t>(GP4_GLOBAL(uint16_t, 0x00852d72));
     const uint32_t number = GP4_ARRAY(uint8_t, 0x00675958)[listIndex] & 0x3fu;
     GP4_GLOBAL(uint16_t, 0x00852d7c) = static_cast<uint16_t>(number);
@@ -31,4 +32,4 @@ void __cdecl FUN_005168ce(gp4::Regs* r) {
     if (((value << 1) ^ result) & 0x80000000u) arith |= gp4::flags::OF;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x005168ce, FUN_005168ce, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=order_00675958")
+GP4_IMPL(0x005168ce, HudBridge_GetBestLapListRow, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=order_00675958")

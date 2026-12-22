@@ -11,8 +11,9 @@ static inline uint32_t parityFlag(uint32_t value) {
 // Random integer in 1..eax (1 when eax is 0): one byte from the generator 0x004014ba modulo the
 // bound, plus one. edx and ebp are preserved. The flags are those of the final "inc eax"
 // (CF stays 0 from "test ebp, ebp"; div leaves the flags alone in the oracle).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040150b
-void __cdecl FUN_0040150b(gp4::Regs* r) {
+void __cdecl Rand2_Range1toN_EAX_RetEAX(gp4::Regs* r) {
     uint32_t bound = r->eax;
     const uint32_t savedEdx = r->edx;
 
@@ -35,4 +36,4 @@ void __cdecl FUN_0040150b(gp4::Regs* r) {
     r->edx = savedEdx;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040150b, FUN_0040150b, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0062d1b4")
+GP4_IMPL(0x0040150b, Rand2_Range1toN_EAX_RetEAX, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0062d1b4")

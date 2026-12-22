@@ -25,6 +25,7 @@ static inline uint32_t clampMagnitude(uint32_t value, uint32_t limit) {
     return value;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004233dd
 // For each of the [0x00609864] view records (0x64 bytes from 0x00621aa0): every point of the
 // [0x006097cc] point records (0x14 bytes from [0x006097ac], switching to 0x00620fc0 at index
@@ -33,7 +34,7 @@ static inline uint32_t clampMagnitude(uint32_t value, uint32_t limit) {
 // [0x00608298] (pushed through 0x00401e2e into the gains 0x623e18..20 for 0x00422f77) and
 // accumulates the point. The averaged term may register the record (0x00423160); the sum goes
 // through the body +0x40 (0x00401f02) into 0x608180..88 and its negation into +0x4c.
-void __cdecl FUN_004233dd(gp4::Regs* r) {
+void __cdecl RigidBody_ApplyObjectContactForces(gp4::Regs* r) {
     using namespace gp4::x87;
 
     if (GP4_GLOBAL(uint32_t, 0x00609864) == 0u) {
@@ -207,4 +208,4 @@ void __cdecl FUN_004233dd(gp4::Regs* r) {
     r->edi = edi;
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;          // the loop-exit compare was equal
 }
-GP4_IMPL(0x004233dd, FUN_004233dd, "regs() -> (eax, ebx, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=view_00609860+recs_00621aa0+state_00424011+slots_0041891a+match_00423160+view60_00621aa0")
+GP4_IMPL(0x004233dd, RigidBody_ApplyObjectContactForces, "regs() -> (eax, ebx, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=view_00609860+recs_00621aa0+state_00424011+slots_0041891a+match_00423160+view60_00621aa0")

@@ -5,8 +5,9 @@
 // of the 0xf28-byte record [0x007c2f28] of the array at 0x007adb4c (address from 0x0052a254) to 0x0081d1d0
 // inside a pushal/popal block, and runs the walker again. The registers come back unchanged and the flags
 // are those of the closing 0x0052ab04.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052a030
-void __cdecl FUN_0052a030(gp4::Regs* r) {
+void __cdecl CarSetup_LoadDriverHeaderToWork(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -29,4 +30,4 @@ void __cdecl FUN_0052a030(gp4::Regs* r) {
     gp4::call_regs(0x0052ab04, c);
     *r = c;
 }
-GP4_IMPL(0x0052a030, FUN_0052a030, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ent_0052a0ec")
+GP4_IMPL(0x0052a030, CarSetup_LoadDriverHeaderToWork, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ent_0052a0ec")

@@ -68,8 +68,9 @@ struct Unknown_00430339_Car {
 // bit 7 and +0x26b bit 7 clear/set respectively, the partner 0x0043b974 finds may get bit 1 of +0xcb
 // set. Everything else ends in 0x0042ff39 and CF = 1. (The original re-tests bit 1 of +0x9c in the
 // linked branch, which is always set there, so its direct word difference is never taken.)
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00430339
-void __cdecl FUN_00430339(gp4::Regs* r) {
+void __cdecl AiLane_HandleState18PitLane_CF(gp4::Regs* r) {
     Unknown_00430339_Car* self = reinterpret_cast<Unknown_00430339_Car*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs s = *r;
@@ -199,4 +200,4 @@ finish:
     r->ebp = s.ebp;  // preserved
     r->eflags = (r->eflags & ~0x8d5u) | (s.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00430339, FUN_00430339, "regs(eax:u32, ebx:rec[0x66fef0,0x41c,0..21], ecx:u32, edx:u32, ebp:u32, esi:rec[0x66fef0,0x41c,0..21], edi:rec[0x8943a0,0x160,0..25]) -> (eax, ebx, ecx, edx, edi, ebp, cf, pf, af, zf, sf, of); cases=800; globals=fuzz:i32+layout=pair_0042e8e6+cars_0066fef0+carf_004036ca+carea_0042f6ee+flags_00408f7b+cars_0042dd4b+list_0066fe3c+search_0066d82c+state_004059ef+carx_0042fe2f+state_00426091+gap_0042a533+state_0042efee+flags_00432dcf+state_0041104f+state_0042b740+flags_00430449+state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+segw_0042b3fd+list_0042dfd2+chain_0042dc79+bounds_0042e330+clock_0066d814+link_0042e5bf+walk_0042e06a+walk_0042e191+cursor_006043fc+bias_00430339")
+GP4_IMPL(0x00430339, AiLane_HandleState18PitLane_CF, "regs(eax:u32, ebx:rec[0x66fef0,0x41c,0..21], ecx:u32, edx:u32, ebp:u32, esi:rec[0x66fef0,0x41c,0..21], edi:rec[0x8943a0,0x160,0..25]) -> (eax, ebx, ecx, edx, edi, ebp, cf, pf, af, zf, sf, of); cases=800; globals=fuzz:i32+layout=pair_0042e8e6+cars_0066fef0+carf_004036ca+carea_0042f6ee+flags_00408f7b+cars_0042dd4b+list_0066fe3c+search_0066d82c+state_004059ef+carx_0042fe2f+state_00426091+gap_0042a533+state_0042efee+flags_00432dcf+state_0041104f+state_0042b740+flags_00430449+state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+segw_0042b3fd+list_0042dfd2+chain_0042dc79+bounds_0042e330+clock_0066d814+link_0042e5bf+walk_0042e06a+walk_0042e191+cursor_006043fc+bias_00430339")

@@ -41,6 +41,7 @@ struct Unknown_008943a0 {
 };
 static_assert(sizeof(Unknown_008943a0) == 0x160, "record stride");
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043aed0
 // pushal/popal wrapper (every GPR is preserved; the flags are those of the last flag writer).
 // Walks the object records 0x16..[0x006097ec] whose flag byte [0x0063bcfc + i] is set and whose
@@ -48,7 +49,7 @@ static_assert(sizeof(Unknown_008943a0) == 0x160, "record stride");
 // the record's position into the car frame (result in 0x00934df0); the car is appended to the
 // pointer list at 0x00607ba0 when the lateral offset is under [0x00607b98] or the forward
 // distance is inside the car's lane words. [0x00607b9c] receives the list length.
-void __cdecl FUN_0043aed0(gp4::Regs* r) {
+void __cdecl Debris_BuildOnTrackPartSegList(gp4::Regs* r) {
     GP4_GLOBAL(int32_t, 0x00607b9c) = 0;
     const int32_t last = GP4_GLOBAL(int32_t, 0x006097ec);
     uint32_t flags;
@@ -101,4 +102,4 @@ void __cdecl FUN_0043aed0(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043aed0, FUN_0043aed0, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=ring_008943a0+words_008943a0+bytes_0063bcfc+list_0043aed0")
+GP4_IMPL(0x0043aed0, Debris_BuildOnTrackPartSegList, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=ring_008943a0+words_008943a0+bytes_0063bcfc+list_0043aed0")

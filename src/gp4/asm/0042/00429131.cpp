@@ -22,11 +22,13 @@ static inline uint32_t addFlags(uint32_t left, uint32_t right, uint32_t result) 
 }
 
 // Offsets the input eax by the position value from 0x403800 (called with the record in edi) against
-// a 16-bit word of the record, plus 0x50: when the byte at DAT_00868582 is negative the result is
+// a 16-bit word of the record, plus 0x50: when the byte at g_bTrack_PitSideSignFlag is negative the result is
 // eax + 0x403800 - (word +0x60 + 0x50), otherwise eax + (word +0x62 + 0x50) - 0x403800.
 // ecx and edx are saved and restored; the flags are those of the final "add eax, ecx".
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bTrack_PitSideSignFlag.
 // FUNCTION: GP4 0x00429131
-void __cdecl FUN_00429131(gp4::Regs* r) {
+void __cdecl PitLine_PitLatToMainLat_EAX_EDI_RetEAX(gp4::Regs* r) {
     const UnknownBlock_00429131* block = (const UnknownBlock_00429131*)r->edi;
     const uint32_t input = r->eax;
 
@@ -47,4 +49,4 @@ void __cdecl FUN_00429131(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(sum, input, result);
 }
-GP4_IMPL(0x00429131, FUN_00429131, "regs(eax:i32, edi:ptr[0x70]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00429131, PitLine_PitLatToMainLat_EAX_EDI_RetEAX, "regs(eax:i32, edi:ptr[0x70]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

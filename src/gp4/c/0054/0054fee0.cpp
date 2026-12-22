@@ -18,8 +18,9 @@ struct MessageBox {
 // cursor x (0x0054cbca) and prints the string of the box's text id (0x0054d1a2, esi = the id). Every
 // register and the flags carry from one call into the next; ebx, eax, ebp, ecx and esi are left as set up
 // for the list insert / text output, the flags are those 0x0054d1a2 leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054fee0
-void __cdecl FUN_0054fee0(gp4::Regs* r) {
+void __cdecl TextWin_DrawText(gp4::Regs* r) {
     r->eax = 0x7fffu;
     gp4::call_regs(0x0054cc96, *r);
 
@@ -42,4 +43,4 @@ void __cdecl FUN_0054fee0(gp4::Regs* r) {
     r->esi = box->TextId00;
     gp4::call_regs(0x0054d1a2, *r);
 }
-GP4_IMPL(0x0054fee0, FUN_0054fee0, "regs(ebx:u32, ecx:u32, edx:u32) -> (eax, ebx, ecx, ebp, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+script_0054d798+log_004fd730+textout_0054d211+tbox2_0054fee0")
+GP4_IMPL(0x0054fee0, TextWin_DrawText, "regs(ebx:u32, ecx:u32, edx:u32) -> (eax, ebx, ecx, ebp, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+script_0054d798+log_004fd730+textout_0054d211+tbox2_0054fee0")

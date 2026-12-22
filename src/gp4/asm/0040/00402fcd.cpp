@@ -36,8 +36,9 @@ static inline int32_t tableAt(uint16_t value) {
 // word +0 of the edi record, folds the result back (0x4000 - ...) into a second table lookup and
 // scales that by word +0x9a. eax = low half of the product << 2, edx = its high half; the flags are
 // those of the final `shl eax, 2`. ecx is preserved.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00402fcd
-void __cdecl FUN_00402fcd(gp4::Regs* r) {
+void __cdecl Car_CalcVertSpeedFromTrackSlope_ESI_EDI(gp4::Regs* r) {
     const Unknown_00402fcd_Edi* edi = reinterpret_cast<const Unknown_00402fcd_Edi*>(static_cast<uintptr_t>(r->edi));
     const Unknown_00402fcd_Esi* esi = reinterpret_cast<const Unknown_00402fcd_Esi*>(static_cast<uintptr_t>(r->esi));
 
@@ -72,4 +73,4 @@ void __cdecl FUN_00402fcd(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(static_cast<uint64_t>(product) >> 32);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00402fcd, FUN_00402fcd, "regs(edi:ptr[0x16c]:bytes, esi:ptr[0xa2]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00402fcd, Car_CalcVertSpeedFromTrackSlope_ESI_EDI, "regs(edi:ptr[0x16c]:bytes, esi:ptr[0xa2]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of)")

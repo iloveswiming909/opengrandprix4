@@ -42,8 +42,9 @@ static inline int32_t edgeExtent(uint8_t* rec, uint32_t angleA, uint32_t angleB,
 // esi = car (word +0x90: its sign picks the left or right lane edge), edi = segment record. The two edge
 // extents (near edge from +0xec and far edge from +0x24c, i.e. this record and the next) are reduced to the
 // smaller; CF = 1 when (min - [0x629e98] - 0x280) is negative, i.e. the car is within 0x280 of the edge.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00438029
-void __cdecl FUN_00438029(gp4::Regs* r) {
+void __cdecl Car_IsNearBoundaryLine_ESI_EDI_CF(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
@@ -74,4 +75,4 @@ void __cdecl FUN_00438029(gp4::Regs* r) {
     r->ebp = (uint32_t)near;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00438029, FUN_00438029, "regs(esi:ptr[0x98]:bytes, edi:ptr[0x278]:bytes) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00438029, Car_IsNearBoundaryLine_ESI_EDI_CF, "regs(esi:ptr[0x98]:bytes, edi:ptr[0x278]:bytes) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

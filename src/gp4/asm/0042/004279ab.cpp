@@ -25,12 +25,13 @@ static inline uint32_t mulShift14(int32_t a, int32_t b) {
     return static_cast<uint32_t>(static_cast<uint64_t>(product) >> 14);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004279ab
 // pushal/popal wrapper: only the flags of the last flag writer and the dword at [esi+0x284] survive.
 // For the segment at edi (below the end pointer 0x891500) the signed bytes at +0x8c of the previous,
 // own and next segment are smoothed ((cur + (prev + next) / 2) / 2, *256); a nonzero value is mapped
 // through the blend curves 0x6247f0/0x6247f4/0x6247f8 and multiplies the Q14 dword at [esi+0x284].
-void __cdecl FUN_004279ab(gp4::Regs* r) {
+void __cdecl CornerSpeed_ScaleMaxYawRateByCornerPhase_ESI_EDI(gp4::Regs* r) {
     const uint32_t seg = r->edi;
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t flags;
@@ -77,4 +78,4 @@ void __cdecl FUN_004279ab(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004279ab, FUN_004279ab, "regs(edi:rec[0x8943a0,0x160,0..25], esi:rec[0x66fef0,0x41c,0..21]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+bank_004279ab; seed=1")
+GP4_IMPL(0x004279ab, CornerSpeed_ScaleMaxYawRateByCornerPhase_ESI_EDI, "regs(edi:rec[0x8943a0,0x160,0..25], esi:rec[0x66fef0,0x41c,0..21]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+bank_004279ab; seed=1")

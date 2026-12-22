@@ -16,8 +16,9 @@ static inline uint32_t logicFlags32(uint32_t result) {
 }
 
 // Dword fill gives small signed values so both zero tests and the sign test are reached.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041c300
-void __cdecl FUN_0041c300(gp4::Regs* r) {
+void __cdecl Wheel_ZeroRimSpeedIfReversed_EBX_EAX_RetEAX(gp4::Regs* r) {
     uint8_t* body = (uint8_t*)r->ebx;
     uint32_t eax = r->eax;
 
@@ -37,4 +38,4 @@ void __cdecl FUN_0041c300(gp4::Regs* r) {
     r->eax = eax;
     r->eflags = (r->eflags & ~0x8d5u) | logicFlags32(flagValue);
 }
-GP4_IMPL(0x0041c300, FUN_0041c300, "regs(ebx:ptr[0x48]:layout=rec_0041c300, eax:u32) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0041c300, Wheel_ZeroRimSpeedIfReversed_EBX_EAX_RetEAX, "regs(ebx:ptr[0x48]:layout=rec_0041c300, eax:u32) -> (eax, cf, pf, af, zf, sf, of)")

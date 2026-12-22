@@ -8,9 +8,11 @@ static inline uint32_t parityFlag(uint32_t value) {
     return ((value & 1u) == 0u) ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dwCarAnimFb_EventMaskArrayPtr.
 // FUNCTION: GP4 0x00434594
-void __cdecl FUN_00434594(gp4::Regs* r) {
-    // clear the nine dwords at the table pointed to by DAT_0062ff64
+void __cdecl CarAnimFb_ClearAllEventBits(gp4::Regs* r) {
+    // clear the nine dwords at the table pointed to by g_dwCarAnimFb_EventMaskArrayPtr
     const uint32_t start = GP4_GLOBAL(uint32_t, 0x0062ff64);
     uint32_t* dst = reinterpret_cast<uint32_t*>(static_cast<uintptr_t>(start));
     for (uint32_t i = 0; i < 9u; ++i) {
@@ -30,4 +32,4 @@ void __cdecl FUN_00434594(gp4::Regs* r) {
     r->ecx = 0u;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00434594, FUN_00434594, "regs() -> (ecx, edi, cf, pf, af, zf, sf, of); globals=layout=state_00434583")
+GP4_IMPL(0x00434594, CarAnimFb_ClearAllEventBits, "regs() -> (ecx, edi, cf, pf, af, zf, sf, of); globals=layout=state_00434583")

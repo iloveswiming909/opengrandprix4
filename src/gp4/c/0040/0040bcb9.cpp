@@ -8,12 +8,14 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (value & 1u) == 0u ? 4u : 0u;
 }
 
-// DAT_00622828 = ((word 0x868558 + word 0x86855a) * DAT_00622820) >> 14 (64-bit product),
-// DAT_0062282c = DAT_00622828 * DAT_00603854 (low 32 bits). pushal/popal restore every register;
+// g_nTrackWet_SweepSegsPerSecond = ((word 0x868558 + word 0x86855a) * g_nTrackWet_SweepsPerSecond_fx14) >> 14 (64-bit product),
+// g_nTrackWet_SweepSegsPerStep_fx16 = g_nTrackWet_SweepSegsPerSecond * g_nSimTimeStep_fx16 (low 32 bits). pushal/popal restore every register;
 // the flags that escape are those of the last "imul dword [0x603854]": CF = OF = the 64-bit
 // product does not fit its low dword; PF/ZF/SF from the low dword; AF = 0 (oracle model).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nSimTimeStep_fx16, g_nTrackWet_SweepSegsPerSecond, g_nTrackWet_SweepSegsPerStep_fx16, g_nTrackWet_SweepsPerSecond_fx14.
 // FUNCTION: GP4 0x0040bcb9
-void __cdecl FUN_0040bcb9(gp4::Regs* r) {
+void __cdecl TrackWet_CalcSweepSegsPerStep(gp4::Regs* r) {
     const uint32_t sum = static_cast<uint32_t>(GP4_GLOBAL(uint16_t, 0x00868558))
         + static_cast<uint32_t>(GP4_GLOBAL(uint16_t, 0x0086855a));
     const int64_t first = static_cast<int64_t>(static_cast<int32_t>(sum)) * GP4_GLOBAL(int32_t, 0x00622820);
@@ -31,4 +33,4 @@ void __cdecl FUN_0040bcb9(gp4::Regs* r) {
         | ((low & 0x80000000u) != 0u ? 0x80u : 0u);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040bcb9, FUN_0040bcb9, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040bcb9, TrackWet_CalcSweepSegsPerStep, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

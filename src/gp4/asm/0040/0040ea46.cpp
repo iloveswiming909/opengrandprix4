@@ -29,8 +29,9 @@ static inline uint32_t additionFlags32(uint32_t left, uint32_t right) {
         | ((~(left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040ea46
-void __cdecl FUN_0040ea46(gp4::Regs* r) {
+void __cdecl Car_FindCarAheadInRace_ESI_RetEBX(gp4::Regs* r) {
     const Unknown_0040ea46* body = reinterpret_cast<const Unknown_0040ea46*>(r->esi);
     const uint32_t key = static_cast<uint32_t>(body->Unknown415) >> 1;
 
@@ -61,4 +62,4 @@ void __cdecl FUN_0040ea46(gp4::Regs* r) {
     r->ebx = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040ea46, FUN_0040ea46, "regs(esi:ptr[0x41d]:layout=car_0040ea09) -> (ebx, cf, pf, af, zf, sf, of); globals=layout=carno_0066ff6c")
+GP4_IMPL(0x0040ea46, Car_FindCarAheadInRace_ESI_RetEBX, "regs(esi:ptr[0x41d]:layout=car_0040ea09) -> (ebx, cf, pf, af, zf, sf, of); globals=layout=carno_0066ff6c")

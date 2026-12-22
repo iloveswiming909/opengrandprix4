@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/x87.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043a079
 // Rotates a vector through an orientation body and returns the resulting binary angles. eax / ebx /
 // ecx are binary angles: 0x00402655 turns them into a rotation at slot 0x20. The vector
@@ -10,7 +11,7 @@
 // rounded through 0x006f2bf4) and become the rotation at slot 0x40; the two slots are multiplied
 // (0x00402564) and turned back into angles (0x00402777, 0x00402a9a). Returns eax / ebx / ecx =
 // 0x00622bd4 / bd0 / bd8, edx = 0x60 and the flags 0x00402777 leaves.
-void __cdecl FUN_0043a079(gp4::Regs* r) {
+void __cdecl PhysBodyContact_TiltPlaneAngles_EAX_EBX_RetEAX_EBX_ECX(gp4::Regs* r) {
     using namespace gp4::x87;
 
     gp4::Regs c = *r;
@@ -53,4 +54,4 @@ void __cdecl FUN_0043a079(gp4::Regs* r) {
     r->edx = c.edx;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x0043a079, FUN_0043a079, "regs(eax:u32, ebx:u32, ecx:u32) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=view_00609860+ang_006231d8")
+GP4_IMPL(0x0043a079, PhysBodyContact_TiltPlaneAngles_EAX_EBX_RetEAX_EBX_ECX, "regs(eax:u32, ebx:u32, ecx:u32) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=view_00609860+ang_006231d8")

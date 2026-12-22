@@ -19,10 +19,11 @@ static inline uint32_t cmpFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042e2f1
 // If word [esi+0x1bc] is not 0xffff and ebx == 0x0066fef0 + that word, the word becomes 0xffff.
 // edx is preserved (push/pop); the flags are those of the last compare executed.
-void __cdecl FUN_0042e2f1(gp4::Regs* r) {
+void __cdecl AiFollow_UnlinkIgnoredCarIfEBX(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t slot = GP4_FIELD(uint16_t, record, 0x1bc);
     uint32_t flags;
@@ -38,4 +39,4 @@ void __cdecl FUN_0042e2f1(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042e2f1, FUN_0042e2f1, "regs(ebx:rec[0x66fef0,0x41c,0..3], esi:rec[0x66fef0,0x41c,0..21]) -> (cf, pf, af, zf, sf, of); globals=layout=cars_0066fef0")
+GP4_IMPL(0x0042e2f1, AiFollow_UnlinkIgnoredCarIfEBX, "regs(ebx:rec[0x66fef0,0x41c,0..3], esi:rec[0x66fef0,0x41c,0..21]) -> (cf, pf, af, zf, sf, of); globals=layout=cars_0066fef0")

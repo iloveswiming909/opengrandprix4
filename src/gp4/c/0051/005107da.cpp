@@ -19,8 +19,9 @@ static __declspec(noinline) uint32_t LoadByte(const uint8_t* p) {
     return *p;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005107da
-void __cdecl FUN_005107da(gp4::Regs* r) {
+void __cdecl CarBridge_FetchRenderDataForCarIndex(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -123,4 +124,4 @@ void __cdecl FUN_005107da(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00a698cc) = (bit == 0u) ? 1u : 0u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(bit));
 }
-GP4_IMPL(0x005107da, FUN_005107da, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carbg_0066fef0+state_00418d9a+arr_00510778; gfields={0x00a69878:u32[0..255], 0x006700f2*22/0x41c:u8[0..21], 0x0088ff20*4/4:i32[-0x2000..0x10000], 0x00601314:i32, 0x00601324:i32, 0x006013ac:i32, 0x00602964*22/1:u8, 0x006033fc:i32, 0x00603468:i32, 0x00603568:i32, 0x006039d4:i32, 0x0062246d*3/4:i32, 0x0062ee80*2/4:i32, 0x00679be4:i32, 0x006f2c08*2/2:u16, 0x00891510:u16, 0x007c28bc*242/2:u16, 0x0095416a:u8{=0,1,1,2}, 0x00954180*2/2:u16}")
+GP4_IMPL(0x005107da, CarBridge_FetchRenderDataForCarIndex, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carbg_0066fef0+state_00418d9a+arr_00510778; gfields={0x00a69878:u32[0..255], 0x006700f2*22/0x41c:u8[0..21], 0x0088ff20*4/4:i32[-0x2000..0x10000], 0x00601314:i32, 0x00601324:i32, 0x006013ac:i32, 0x00602964*22/1:u8, 0x006033fc:i32, 0x00603468:i32, 0x00603568:i32, 0x006039d4:i32, 0x0062246d*3/4:i32, 0x0062ee80*2/4:i32, 0x00679be4:i32, 0x006f2c08*2/2:u16, 0x00891510:u16, 0x007c28bc*242/2:u16, 0x0095416a:u8{=0,1,1,2}, 0x00954180*2/2:u16}")

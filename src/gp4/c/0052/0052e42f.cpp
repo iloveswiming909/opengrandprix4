@@ -14,8 +14,9 @@ static __declspec(noinline) uint32_t name_entry_address(uint32_t index) {
 // through the case table 0x0054d755; a NUL ends the name.
 // al/bl are the only partial registers written, ecx ends 0, esi/edi are the final cursors; the flags
 // are `cmp byte [esi+0x52], 0xff` on the copy path, else those of the last 0x0054d755 call.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052e42f
-void __cdecl FUN_0052e42f(gp4::Regs* r) {
+void __cdecl FileDlg_BuildDefaultFileName(gp4::Regs* r) {
     uint32_t src = GP4_GLOBAL(uint32_t, 0x00826d11);
     uint8_t* dst = GP4_ARRAY(uint8_t, 0x0082471a);
     const uint8_t mode = *reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(src + 0x52u));
@@ -87,4 +88,4 @@ void __cdecl FUN_0052e42f(gp4::Regs* r) {
     r->edi = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(out));
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0052e42f, FUN_0052e42f, "regs(eax:u32, ebx:u32) -> (eax, ebx, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=rec_0052e42f")
+GP4_IMPL(0x0052e42f, FileDlg_BuildDefaultFileName, "regs(eax:u32, ebx:u32) -> (eax, ebx, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=rec_0052e42f")

@@ -23,8 +23,9 @@ static inline uint32_t SubtractFlags(uint32_t lhs, uint32_t rhs, uint32_t result
         | (((lhs ^ rhs) & (lhs ^ result) & 0x80000000u) >> 20);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00424011
-void __cdecl FUN_00424011(gp4::Regs* r) {
+void __cdecl RigidBody_PushOutOfGroundAtSpawn(gp4::Regs* r) {
     using namespace gp4::x87;
     uint32_t edx = r->edx;
 
@@ -109,4 +110,4 @@ void __cdecl FUN_00424011(gp4::Regs* r) {
     r->edi = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(slot));
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00424011, FUN_00424011, "regs(edx:u32, ebp:u32) -> (eax, ebx, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=layout=state_00424011")
+GP4_IMPL(0x00424011, RigidBody_PushOutOfGroundAtSpawn, "regs(edx:u32, ebp:u32) -> (eax, ebx, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=layout=state_00424011")

@@ -5,8 +5,9 @@
 // divisor stores the value in [0x00874dd8] and clears [0x00874de0] / [0x00874de8]; otherwise it stores the divisor in
 // [0x00874de0] and (value - [0x00874dd8]) / divisor in [0x00874de8]. The body is a pushal/popal pair, so only esi and
 // the flags of the final `add esi, 4` change.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00555da1
-void __cdecl FUN_00555da1(gp4::Regs* r) {
+void __cdecl TrackCmd_OpE3_RampNegStripSplit(gp4::Regs* r) {
     const uint32_t esi = r->esi;
     if (GP4_GLOBAL(uint8_t, 0x0086857c) == 1u) {
         const uint16_t* entry = reinterpret_cast<const uint16_t*>(static_cast<uintptr_t>(esi));
@@ -24,4 +25,4 @@ void __cdecl FUN_00555da1(gp4::Regs* r) {
     r->esi = esi + 4u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(esi, 4u));
 }
-GP4_IMPL(0x00555da1, FUN_00555da1, "regs(esi:ptr[8]:u16{0,0,1,2,3,0x10,0x100,0x7fff,0x8000,0xffff}) -> (esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00555da1, TrackCmd_OpE3_RampNegStripSplit, "regs(esi:ptr[8]:u16{0,0,1,2,3,0x10,0x100,0x7fff,0x8000,0xffff}) -> (esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

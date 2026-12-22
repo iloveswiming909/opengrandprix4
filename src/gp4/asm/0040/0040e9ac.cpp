@@ -16,11 +16,12 @@ static inline uint32_t cmpFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) >> 20);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040e9ac
 // ebx = 1000 * max(0, ((word [edi+0x1a] & 0x7ff) - (word [table[byte [esi+0x74]] + 0x1a] & 0x7ff)) * 0x400
 //                     + (int16)[esi+0x96]) / max((int16)[esi+0x9a], 0x3ab).
 // eax and edx are preserved; the flags are those of the "cmp ebx, 0x3ab" (IDIV leaves them).
-void __cdecl FUN_0040e9ac(gp4::Regs* r) {
+void __cdecl Timing_CalcLineOvershootMs_EBX(gp4::Regs* r) {
     uint8_t* other = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* mine = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
@@ -44,4 +45,4 @@ void __cdecl FUN_0040e9ac(gp4::Regs* r) {
     r->ebx = (uint32_t)gp4::idiv64((int64_t)dividend * 0x3e8, divisor, &remainder);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040e9ac, FUN_0040e9ac, "regs(edi:ptr[0x40]:bytes, esi:ptr[0xa4]:layout=rec_0040e9ac) -> (ebx, cf, pf, af, zf, sf, of); globals=layout=state_0040e9ac")
+GP4_IMPL(0x0040e9ac, Timing_CalcLineOvershootMs_EBX, "regs(edi:ptr[0x40]:bytes, esi:ptr[0xa4]:layout=rec_0040e9ac) -> (ebx, cf, pf, af, zf, sf, of); globals=layout=state_0040e9ac")

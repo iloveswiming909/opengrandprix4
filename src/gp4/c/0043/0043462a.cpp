@@ -11,8 +11,9 @@ static inline uint32_t parityFlag(uint32_t value) {
 // Runs 0x00405f77 and 0x00434602, then sets bit 0 (when the low two bits of the byte at
 // [edi+0x48] equal 1) or bit 1 of the byte at [esi+0x9d]. al = those two bits; the flags are
 // those of the final byte `or`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043462a
-void __cdecl FUN_0043462a(gp4::Regs* r) {
+void __cdecl Car_OnBackOnMainTrack_FreeMode(gp4::Regs* r) {
     gp4::Regs state = *r;
     gp4::call_regs(0x00405f77, state);
     gp4::call_regs(0x00434602, state);
@@ -27,4 +28,4 @@ void __cdecl FUN_0043462a(gp4::Regs* r) {
     *r = state;
     r->eflags = (state.eflags & ~0x8d5u) | parityFlag(result) | (result == 0u ? 0x40u : 0u) | (result & 0x80u);
 }
-GP4_IMPL(0x0043462a, FUN_0043462a, "regs(eax:u32, esi:ptr[0x1a0]:bytes, edi:ptr[0x50]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0043462a, Car_OnBackOnMainTrack_FreeMode, "regs(eax:u32, esi:ptr[0x1a0]:bytes, edi:ptr[0x50]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

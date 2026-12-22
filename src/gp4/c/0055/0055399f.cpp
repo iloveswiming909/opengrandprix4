@@ -15,8 +15,9 @@ struct Unknown_866248 {
 };
 static_assert(sizeof(Unknown_866248) == 0xe0, "entry stride");
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055399f
-void __cdecl FUN_0055399f(gp4::Regs* r) {
+void __cdecl ParticleEmitter_ClampNextTimesToNow(gp4::Regs* r) {
     Unknown_866248* entry = reinterpret_cast<Unknown_866248*>(static_cast<uintptr_t>(0x00866248));
     uint32_t value = 0;
     uint32_t flags = 0;
@@ -36,4 +37,4 @@ void __cdecl FUN_0055399f(gp4::Regs* r) {
     r->ecx = 0;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0055399f, FUN_0055399f, "regs() -> (eax, ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0055399f, ParticleEmitter_ClampNextTimesToNow, "regs() -> (eax, ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

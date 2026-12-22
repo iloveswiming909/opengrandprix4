@@ -10,8 +10,9 @@ static __declspec(noinline) uint8_t* tableEntry(uint32_t index) {
 // (0x00404796 with eax = a lane half-width + 0x50 - 0xc0, negated for the negative side; edx = 0) in +4/+8 and
 // the marker byte 7, then marks bit 0x32 of slot 0 through 0x00434063. pushal / popal restore every register;
 // the flags are those 0x00434063 leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00441c92
-void __cdecl FUN_00441c92(gp4::Regs* r) {
+void __cdecl FlagPost_SetupChequeredFlagMarshal(gp4::Regs* r) {
     const uint32_t segment = 0x008943a0u;
     uint8_t* record = GP4_ARRAY(uint8_t, 0x008943a0);
 
@@ -57,4 +58,4 @@ void __cdecl FUN_00441c92(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (mark.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00441c92, FUN_00441c92, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=geom_008943a0+words_008943a0")
+GP4_IMPL(0x00441c92, FlagPost_SetupChequeredFlagMarshal, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=geom_008943a0+words_008943a0")

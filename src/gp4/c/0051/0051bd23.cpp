@@ -27,8 +27,9 @@ static __declspec(noinline) void CallRemapTables(gp4::Regs& c) {
 // themselves). 0x51be22 adds the brightened rows, the first row is copied ten times to 0x922704,
 // [0x95405e] is cleared and 0x51bc7b runs when [0x7ad869] is nonzero. popal restores every
 // register; the flags are those of the last writer (`cmp byte [0x7ad869], 0` or 0x51bc7b).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051bd23
-void __cdecl FUN_0051bd23(gp4::Regs* r) {
+void __cdecl PalShade_BuildBrightnessShadeTable_32x256(gp4::Regs* r) {
     gp4::Regs c = *r;
     GP4_GLOBAL(uint8_t, 0x0095405e) = 0xffu;
     uint8_t* const flagsTable = GP4_ARRAY(uint8_t, 0x00954060);
@@ -99,4 +100,4 @@ void __cdecl FUN_0051bd23(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0051bd23, FUN_0051bd23, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=dw_00532d48; maxinsn=80000000; wall=3600")
+GP4_IMPL(0x0051bd23, PalShade_BuildBrightnessShadeTable_32x256, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=dw_00532d48; maxinsn=80000000; wall=3600")

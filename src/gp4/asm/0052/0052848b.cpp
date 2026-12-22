@@ -19,12 +19,13 @@ static inline uint32_t cmpFlags(uint32_t a, uint32_t b) {
         | ((((a ^ b) & (a ^ result)) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052848b
 // Lookup in the 8-entry table at 0x81cd91 (stride 0x1c): returns the first entry whose dword +0
 // equals ebx and whose pointer at +4 points at a dword equal to eax, else 0. ecx and edx are
 // saved and restored. Flags are those of the last cmp (the pointed-at compare on a hit, the
 // end-of-table compare on a miss).
-void __cdecl FUN_0052848b(gp4::Regs* r) {
+void __cdecl MenuAnim_FindSlotByStateAndChannel_EAX_EBX_RetEAX(gp4::Regs* r) {
     const uint32_t wantPointee = r->eax;
     const uint32_t wantKey = r->ebx;
     const uint8_t* entry = GP4_ARRAY(uint8_t, 0x0081cd91);
@@ -51,4 +52,4 @@ void __cdecl FUN_0052848b(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0052848b, FUN_0052848b, "regs(eax:u32{0,1,2,3}, ebx:u32{0,1,2,3}) -> (eax, cf, pf, af, zf, sf, of); globals=layout=keys_0052848b")
+GP4_IMPL(0x0052848b, MenuAnim_FindSlotByStateAndChannel_EAX_EBX_RetEAX, "regs(eax:u32{0,1,2,3}, ebx:u32{0,1,2,3}) -> (eax, cf, pf, af, zf, sf, of); globals=layout=keys_0052848b")

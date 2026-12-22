@@ -20,8 +20,9 @@ static inline uint32_t addFlags(uint32_t left, uint32_t right) {
         | (result < left ? 0x1u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042e6a5
-void __cdecl FUN_0042e6a5(gp4::Regs* r) {
+void __cdecl AiFollow_LinkIgnoredCarEBX_StartTimer(gp4::Regs* r) {
     const uint8_t* ebx = (const uint8_t*)r->ebx;
     uint8_t* esi = (uint8_t*)r->esi;
 
@@ -50,4 +51,4 @@ void __cdecl FUN_0042e6a5(gp4::Regs* r) {
     r->edx = high;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(base, value);
 }
-GP4_IMPL(0x0042e6a5, FUN_0042e6a5, "regs(ebx:ptr[0x169]:bytes, esi:ptr[0x1dc]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0042e6a5, AiFollow_LinkIgnoredCarEBX_StartTimer, "regs(ebx:ptr[0x169]:bytes, esi:ptr[0x1dc]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

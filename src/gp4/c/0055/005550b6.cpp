@@ -30,8 +30,9 @@ static inline uint32_t negClamp(int32_t q, uint32_t* flags) {
 // negated quotients cos(B) * cos(0x4000 - A) / cos(0x4000 - B) at 0x954468 and
 // cos(B) * cos(A) / cos(0x4000 - B) at 0x95446c. Registers are restored; the flags are those of
 // the second clamp.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005550b6
-void __cdecl FUN_005550b6(gp4::Regs* r) {
+void __cdecl Light_CalcShadowProjectionFactors_NoReader(gp4::Regs* r) {
     const uint16_t a = GP4_GLOBAL(uint16_t, 0x008911f6);
     const int32_t ca = cosQ14((uint16_t)(0x4000u - a));
     const int32_t sa = cosQ14(a);
@@ -51,4 +52,4 @@ void __cdecl FUN_005550b6(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x0095446c) = negClamp(gp4::idiv64((int64_t)cb * sa, div, &rem), &flags);
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x005550b6, FUN_005550b6, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=angles_0089122c")
+GP4_IMPL(0x005550b6, Light_CalcShadowProjectionFactors_NoReader, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=angles_0089122c")

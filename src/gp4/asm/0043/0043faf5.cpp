@@ -9,12 +9,13 @@ struct Unknown_0043faf5_Record {
 
 // Walks the 0x160-byte records from edi towards esi (ebx keeps the first record for the exit
 // helper 0x0043fac9). A record whose bit 6 of +0x73 is set or whose signed byte +0x8c is negative
-// ends the walk; otherwise FUN_0043fab0 gives a signed delta (eax). The walk continues only while
+// ends the walk; otherwise TrackSeg_LineHeadingStepToNext_EDI_RetEAX gives a signed delta (eax). The walk continues only while
 // |delta| >= [0x00627ac4], delta has the sign of ebp (xor not negative) and |delta| >= |ebp| / 2;
 // each accepted record gets +0x8c = 0x40 and bit 1 of +0x73 copied from [0x00627b65]. Reaching esi
-// returns CF = 1, every other exit CF = 0; the other flags come from FUN_0043fac9.
+// returns CF = 1, every other exit CF = 0; the other flags come from RLCorner_MoveExitMark_EBX_EDI.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043faf5
-void __cdecl FUN_0043faf5(gp4::Regs* r) {
+void __cdecl RLCorner_ExtendExitWhileTurning_EDI_EBP_CF(gp4::Regs* r) {
     uint32_t eax = r->eax;
     uint32_t edx = r->edx;
     uint32_t edi = r->edi;
@@ -85,4 +86,4 @@ void __cdecl FUN_0043faf5(gp4::Regs* r) {
     r->edi = edi;
     r->eflags = (r->eflags & ~0x8d5u) | ((finish.eflags & 0x8d4u) | (reached ? 1u : 0u));
 }
-GP4_IMPL(0x0043faf5, FUN_0043faf5, "regs(eax:u32, edx:u32, ebp:i32[-1024..1024], edi:rec[0x8943a0,0x160,0..10], esi:rec[0x8943a0,0x160,11..25]) -> (eax, edx, edi, cf, pf, af, zf, sf, of); globals=layout=ring_0043faf5")
+GP4_IMPL(0x0043faf5, RLCorner_ExtendExitWhileTurning_EDI_EBP_CF, "regs(eax:u32, edx:u32, ebp:i32[-1024..1024], edi:rec[0x8943a0,0x160,0..10], esi:rec[0x8943a0,0x160,11..25]) -> (eax, edx, edi, cf, pf, af, zf, sf, of); globals=layout=ring_0043faf5")

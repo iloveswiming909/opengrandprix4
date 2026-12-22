@@ -27,6 +27,7 @@ static inline uint32_t shl16Flags(uint32_t value) {
         | ((((value << 15) ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040e643
 // Takes the three binary angles at esi+0x0e / +0x12 / +0x16 and the angle triple at 0x00638dd2 /
 // 0x00638dd6 / 0x00638dda, turns each into a quaternion (0x0040e0e5), stores the first in
@@ -35,7 +36,7 @@ static inline uint32_t shl16Flags(uint32_t value) {
 // (product w, rotated vector) back to three angles (0x0040e230), stored shifted left by 16 at
 // 0x00638030 / 0x00638034 / 0x00638038. ebp is left as 0x004017b1 leaves it; the flags are those of
 // the final `shl ecx, 16`.
-void __cdecl FUN_0040e643(gp4::Regs* r) {
+void __cdecl CarBody_CalcAnglesRelToGround_Quat14_ESI_Dead(gp4::Regs* r) {
     const Unknown_0040e643* rec = reinterpret_cast<const Unknown_0040e643*>(static_cast<uintptr_t>(r->esi));
     gp4::Regs rg = *r;
     rg.st_in = 0;
@@ -88,4 +89,4 @@ void __cdecl FUN_0040e643(gp4::Regs* r) {
     r->ebp = rg.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040e643, FUN_0040e643, "regs(esi:ptr[0x20]:bytes) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rot_00623e3c")
+GP4_IMPL(0x0040e643, CarBody_CalcAnglesRelToGround_Quat14_ESI_Dead, "regs(esi:ptr[0x20]:bytes) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rot_00623e3c")

@@ -9,8 +9,9 @@
 // 0x00531af4 (colour words 0x7c00 and the key), then ebx + 0x14 and the entry's text at +0x10 are
 // printed (0x0054d70a, 0x0054cb7e, 0x0054d211). 0x00531b03/0x00531b2e/0x0054d70a are bare `ret`s.
 // Both pushal/popal pairs restore every register; the flags are those the last callee leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00540b0c
-void __cdecl FUN_00540b0c(gp4::Regs* r) {
+void __cdecl JoinMenu_DrawSessionRow_ESI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -93,4 +94,4 @@ void __cdecl FUN_00540b0c(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00540b0c, FUN_00540b0c, "regs(ebx:u32, ecx:u32, edx:u32, esi:ptr[0x30]:{4*10/1:u8{=0,1,0xff}, 0xe:ptr[0x20]:{0:u32{=0,1}, 4:u32{=0,1}, 8:u32{=0,1}, 0xc:u32{=0,1}}, 0x26:u32[0..3]}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+textout_0054d211+script_all_00835846; gfields={0x00ae6b68*208/1:u8{=0,0x20,0x41,0x42}, 0x00ae6b68*4/0x34:u32{=0,1}, 0x00ae6b6c*4/0x34:u32{=0,1}, 0x00ae6b70*4/0x34:u32{=0,1}, 0x00ae6b74*4/0x34:u32{=0,1}, 0x00822248:i32{=0,100,0x4000,0x8000,0x10000,0x10100}}")
+GP4_IMPL(0x00540b0c, JoinMenu_DrawSessionRow_ESI, "regs(ebx:u32, ecx:u32, edx:u32, esi:ptr[0x30]:{4*10/1:u8{=0,1,0xff}, 0xe:ptr[0x20]:{0:u32{=0,1}, 4:u32{=0,1}, 8:u32{=0,1}, 0xc:u32{=0,1}}, 0x26:u32[0..3]}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+textout_0054d211+script_all_00835846; gfields={0x00ae6b68*208/1:u8{=0,0x20,0x41,0x42}, 0x00ae6b68*4/0x34:u32{=0,1}, 0x00ae6b6c*4/0x34:u32{=0,1}, 0x00ae6b70*4/0x34:u32{=0,1}, 0x00ae6b74*4/0x34:u32{=0,1}, 0x00822248:i32{=0,100,0x4000,0x8000,0x10000,0x10100}}")

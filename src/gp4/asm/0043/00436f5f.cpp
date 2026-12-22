@@ -81,6 +81,7 @@ static inline void swapCars(gp4::Regs& s) {
     s.ebx = t;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00436f5f
 // pushal/popal routine for a pair of car records, esi = A and ebx = B (0x66fef0 array). Nothing
 // happens when either car has bit 0 or 1 of byte +0x25f or bit 2 of byte +0xcc set, or when their
@@ -93,7 +94,7 @@ static inline void swapCars(gp4::Regs& s) {
 // A.+0xc. 0x436eee marks both cars (A, B and swapped); when either is the car [0x679d30],
 // [0x852dbc] = [0x66d814] + 500. Then 0x436ecb, the per-car follow-up for A and B, and 0x437859.
 // Every GPR is restored; the flags are those of the last flag writer on the path taken.
-void __cdecl FUN_00436f5f(gp4::Regs* r) {
+void __cdecl CarCollision_ResolveCarVsCar_ESI_EBX(gp4::Regs* r) {
     uint8_t* const carA = record(r->esi);
     uint8_t* const carB = record(r->ebx);
 
@@ -219,4 +220,4 @@ void __cdecl FUN_00436f5f(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~kArithFlags) | (s.eflags & kArithFlags);
 }
-GP4_IMPL(0x00436f5f, FUN_00436f5f, "regs(esi:rec[0x66fef0,0x41c,0..21], ebx:rec[0x66fef0,0x41c,0..21]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carbg_0066fef0+trackgeo_008943a0+tbl_00868598+state_00403800+div_00403bb6+state_0040f629+lanes_0040da62+pend_0040daeb+state_004094e3+pitw_00409467+ranges_004322a6+state_0040705f+frac_0040705f+state_00407af6+state_004381ab+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+pit_00406dbb+segflag_004381ab+state_0040759e+trackfar_008943a0+sel_004377a4+state_00437888+pair_00437859+carst_0040f6d0+cars_00444d60+pair_00436970+state_00418756")
+GP4_IMPL(0x00436f5f, CarCollision_ResolveCarVsCar_ESI_EBX, "regs(esi:rec[0x66fef0,0x41c,0..21], ebx:rec[0x66fef0,0x41c,0..21]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carbg_0066fef0+trackgeo_008943a0+tbl_00868598+state_00403800+div_00403bb6+state_0040f629+lanes_0040da62+pend_0040daeb+state_004094e3+pitw_00409467+ranges_004322a6+state_0040705f+frac_0040705f+state_00407af6+state_004381ab+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+pit_00406dbb+segflag_004381ab+state_0040759e+trackfar_008943a0+sel_004377a4+state_00437888+pair_00437859+carst_0040f6d0+cars_00444d60+pair_00436970+state_00418756")

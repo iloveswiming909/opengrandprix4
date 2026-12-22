@@ -34,8 +34,9 @@ static inline uint32_t addFlags(uint32_t left, uint32_t right, uint32_t result) 
 // the new vector through the matrix of the body at 0x00622cf8; the rounded second result is added
 // to the dwords at esi+0 / esi+4 (x, z swapped: esi+8 receives y + [0x00637fe4]). edx is left
 // holding 0x00622cf8, eax the last rounded value; the flags are those of the final `add [esi+4], eax`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041d338
-void __cdecl FUN_0041d338(gp4::Regs* r) {
+void __cdecl CarPhys_PosGroundToWorld_ESI(gp4::Regs* r) {
     Unknown_0041d338* record = reinterpret_cast<Unknown_0041d338*>(static_cast<uintptr_t>(r->esi));
     uint8_t* first = GP4_ARRAY(uint8_t, 0x00622e98);
     uint8_t* second = GP4_ARRAY(uint8_t, 0x00622cf8);
@@ -88,4 +89,4 @@ void __cdecl FUN_0041d338(gp4::Regs* r) {
     r->edx = 0x00622cf8u;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(before, last, sum);
 }
-GP4_IMPL(0x0041d338, FUN_0041d338, "regs(esi:ptr[0x64]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0041d338, CarPhys_PosGroundToWorld_ESI, "regs(esi:ptr[0x64]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

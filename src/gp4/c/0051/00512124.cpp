@@ -6,8 +6,9 @@
 // 0 runs the session body 0x00512187 (a pushal wrapper) and puts the word [0x007c2e70] back as it was
 // before the call, 1 runs 0x00512fe0 (through the thunk 0x0051217f), and both go round again; anything
 // else returns with eax = 0x512158 (8 + the table base) and the flags of that `add`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00512124
-void __cdecl FUN_00512124(gp4::Regs* r) {
+void __cdecl HotLapReview_RunViewSaveMenuLoop(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -35,4 +36,4 @@ void __cdecl FUN_00512124(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x00512124, FUN_00512124, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x00512124, HotLapReview_RunViewSaveMenuLoop, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")

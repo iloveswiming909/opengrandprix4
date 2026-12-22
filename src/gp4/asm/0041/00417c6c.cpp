@@ -39,6 +39,7 @@ struct Unknown_00417c6c_Source {
     int16_t Unknown9A;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00417c6c
 // Only runs when bit 4 of byte +0x8d is set. Then ebx = 0x006380d8 (four 0x300-byte slots, picked by
 // byte +0x75 & 3) and the low byte of ecx is byte +0x84. If that byte is 2 the stamp 0x601e18 is
@@ -46,7 +47,7 @@ struct Unknown_00417c6c_Source {
 // gets bit 5 and 0x601f1d becomes 0xff; otherwise, if it has bit 3, the dword +0x1d4 is replaced by
 // the table cosine (Q14) of 0x4000 - (((0x66d814 * 0x876efc >> 14) * word[+0x9a]) >> 14), scaled by
 // 0x601e1c >> 14. The registers and flags are those of the last instruction executed.
-void __cdecl FUN_00417c6c(gp4::Regs* r) {
+void __cdecl CarFailure_SetFailedWheelOffset_FullPhys_ESI(gp4::Regs* r) {
     const Unknown_00417c6c_Source* src =
         reinterpret_cast<const Unknown_00417c6c_Source*>(static_cast<uintptr_t>(r->esi));
     Unknown_00417c6c_Slot* slots = reinterpret_cast<Unknown_00417c6c_Slot*>(GP4_ARRAY(uint8_t, 0x006380d8));
@@ -106,4 +107,4 @@ void __cdecl FUN_00417c6c(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00417c6c, FUN_00417c6c, "regs(eax:u32, ecx:u32, edx:u32, esi:ptr[0xa2]:bytes) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_004178e0")
+GP4_IMPL(0x00417c6c, CarFailure_SetFailedWheelOffset_FullPhys_ESI, "regs(eax:u32, ecx:u32, edx:u32, esi:ptr[0xa2]:bytes) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_004178e0")

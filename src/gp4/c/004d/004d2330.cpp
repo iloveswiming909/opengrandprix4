@@ -4,7 +4,7 @@
 // Constructor: runs the base constructor 0x004d4800, stores its vtable pair, creates the 0x28-byte child at +0x8c
 // (0x005ab7b0), initialises the word fields, then tunes two sub-objects of the child.
 // FUNCTION: GP4 0x004d2330
-uint32_t __fastcall FUN_004d2330(Class_005f0ed4* self, void* /*edx*/, int32_t a, int32_t b, int32_t c)
+uint32_t __fastcall Class_005f0ed4_Constructor(Class_005f0ed4* self, void* /*edx*/, int32_t a, int32_t b, int32_t c)
 {
     gp4::thiscall_<0x004d4800, uint32_t>(self, a, b, 0, 2, 0);
     self->vtable = reinterpret_cast<const void*>(0x005f0ed4);
@@ -46,4 +46,4 @@ uint32_t __fastcall FUN_004d2330(Class_005f0ed4* self, void* /*edx*/, int32_t a,
     gp4::call_regs(0x005ae990, rg);
     return reinterpret_cast<uint32_t>(self);
 }
-GP4_IMPL(0x004d2330, FUN_004d2330, "thiscall(ptr[0x90]:bytes, i32, i32, nptr[0x10]:bytes) -> u32; allocfail=@4")
+GP4_IMPL(0x004d2330, Class_005f0ed4_Constructor, "thiscall(ptr[0x90]:bytes, i32, i32, nptr[0x10]:bytes) -> u32; allocfail=@4")

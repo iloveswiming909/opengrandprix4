@@ -54,8 +54,9 @@ static inline uint32_t tableValue(const gp4::Regs* r, uint32_t eax) {
 // and from their angles (0x401315) a final angle whose magnitude (scaled by table[row]) sets bit 7 of the
 // record byte +0x2e when it reaches 0x4000 (cleared before). eax returns
 //   (((table(0x4000 - angle) * record.+0x1b0 >> 20) + (record.+0x1c0 >> 6)) * record.+0x1d8) >> 14
-// with edx the high word of that last product and the flags those of its SHRD. DAT_0060344c keeps
+// with edx the high word of that last product and the flags those of its SHRD. g_nTyreOld_ScaledInput_NoReader keeps
 // (eax * [0x6034a8]) >> 14. edi is saved and restored.
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nTyreOld_ScaledInput_NoReader.
 // FUNCTION: GP4 0x004167da
 void __cdecl FUN_004167da(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));

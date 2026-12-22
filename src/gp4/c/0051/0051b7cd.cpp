@@ -7,8 +7,9 @@
 // of the final `cmp edi, 0xfc00` (equal).
 static __declspec(noinline) uint8_t* advance(uint8_t* p, uint32_t bytes) { return p + bytes; }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051b7cd
-void __cdecl FUN_0051b7cd(gp4::Regs* r) {
+void __cdecl PalShade_ApplyHazeLevelsToShadeTable(gp4::Regs* r) {
     const uint8_t* src = GP4_ARRAY(const uint8_t, 0x00922704);
     const uint8_t* table = advance(GP4_ARRAY(uint8_t, 0x009346d8), 0x100u);
     uint8_t* dst = advance(GP4_ARRAY(uint8_t, 0x00922704), 0x2a00u);
@@ -21,4 +22,4 @@ void __cdecl FUN_0051b7cd(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(0xfc00u, 0xfc00u));
 }
-GP4_IMPL(0x0051b7cd, FUN_0051b7cd, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=map_0051b7cd; wall=1800")
+GP4_IMPL(0x0051b7cd, PalShade_ApplyHazeLevelsToShadeTable, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=map_0051b7cd; wall=1800")

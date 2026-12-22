@@ -6,8 +6,9 @@
 // byte 0x00603c78 is set to 0xff for a negative +0x90 (else 0) and 0x00405a12 runs.
 // edi (a 0x160-byte record of the ring at 0x008943a0), eax, edx and the flags come
 // back from the walker; ebx and ecx are saved and restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00405b8c
-void __cdecl FUN_00405b8c(gp4::Regs* r) {
+void __cdecl TrackSeg_FindSegForCarPos_EdgeAware_MainRoute_ESI_EDI(gp4::Regs* r) {
     uint8_t* const self = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     const int16_t selector = GP4_FIELD(int16_t, self, 0x90);
@@ -33,4 +34,4 @@ void __cdecl FUN_00405b8c(gp4::Regs* r) {
     r->edi = walker.edi;
     r->eflags = (r->eflags & ~0x8d5u) | (walker.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00405b8c, FUN_00405b8c, "regs(esi:ptr[0xb8]:layout=pos_00405b8c, edi:rec[0x8943a0,0x160,0..11]) -> (eax, edx, edi, cf, pf, af, zf, sf, of); globals=layout=ring_00405a12")
+GP4_IMPL(0x00405b8c, TrackSeg_FindSegForCarPos_EdgeAware_MainRoute_ESI_EDI, "regs(esi:ptr[0xb8]:layout=pos_00405b8c, edi:rec[0x8943a0,0x160,0..11]) -> (eax, edx, edi, cf, pf, af, zf, sf, of); globals=layout=ring_00405a12")

@@ -25,8 +25,9 @@ struct List_0046de50 {
 // on the table reached through the group's owner (+0x224 -> +0x1ac -> +4), then frees the group.
 // A regs routine: the caller reads eax, which is the entry eax (low byte cleared) when disabled,
 // 0 for an empty list, else the group count.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0046de50
-void __cdecl FUN_0046de50(gp4::Regs* r) {
+void __cdecl CFlagManager_Dtor(gp4::Regs* r) {
     List_0046de50* self = reinterpret_cast<List_0046de50*>(r->ecx);
     if (self->Enabled51 == 0) {
         r->eax &= 0xffffff00u;
@@ -58,4 +59,4 @@ void __cdecl FUN_0046de50(gp4::Regs* r) {
     } while (i < self->Count54);
     r->eax = i;
 }
-GP4_IMPL(0x0046de50, FUN_0046de50, "regs(eax:u32, ecx:ptr[0x60]:{0x51:u8{=0,1}, 0x54:u32{=0,1,2}, 0*4/4:nptr[0x240]:{0:u32{=0,1,2}, 8*2/0x24:u32{=0xffffffff,0,1}, 0x224:ptr[0x1b0]:{0x1ac:ptr[8]:{4:ptr[0x40]:{0x24:ptr[0xa0]:{0*2/0x4c:u32{=0,1,2}, 4*2/0x4c:nptr[0x10]:bytes, 0x38*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}}, 0x40*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}}, 0x44*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}}}}}}}}) -> (eax)")
+GP4_IMPL(0x0046de50, CFlagManager_Dtor, "regs(eax:u32, ecx:ptr[0x60]:{0x51:u8{=0,1}, 0x54:u32{=0,1,2}, 0*4/4:nptr[0x240]:{0:u32{=0,1,2}, 8*2/0x24:u32{=0xffffffff,0,1}, 0x224:ptr[0x1b0]:{0x1ac:ptr[8]:{4:ptr[0x40]:{0x24:ptr[0xa0]:{0*2/0x4c:u32{=0,1,2}, 4*2/0x4c:nptr[0x10]:bytes, 0x38*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}}, 0x40*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}}, 0x44*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}}}}}}}}) -> (eax)")

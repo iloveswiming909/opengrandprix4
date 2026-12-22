@@ -10,8 +10,9 @@ static inline uint32_t scaledDifference(uint32_t a, uint32_t b, int32_t scale) {
     return static_cast<uint32_t>(static_cast<uint64_t>(product) >> 14);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043c1ba
-void __cdecl FUN_0043c1ba(gp4::Regs* r) {
+void __cdecl TyreChoice_CalcGripPerTypeAtForecastWetness(gp4::Regs* r) {
     // popal restores every register comes back, only the flags of the final "cmp ecx, 6" remain
     const uint32_t first = scaledDifference(GP4_GLOBAL(uint32_t, 0x0063b8a0), GP4_GLOBAL(uint32_t, 0x0063b8a8),
                                             GP4_GLOBAL(int32_t, 0x006227a4));
@@ -39,4 +40,4 @@ void __cdecl FUN_0043c1ba(gp4::Regs* r) {
     // cmp ecx, 6 with ecx == 6: ZF and PF set, everything else clear
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0043c1ba, FUN_0043c1ba, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_0043c1ba")
+GP4_IMPL(0x0043c1ba, TyreChoice_CalcGripPerTypeAtForecastWetness, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_0043c1ba")

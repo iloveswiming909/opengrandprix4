@@ -1,13 +1,14 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052197e
 // Looks up ebx in the pointer table at 0x893eb0. When the entry is the shared default 0x8940f8,
 // the mode index from 0x0051fb4f selects instead the entry [0x894054 + 4*index], or, when a car
 // is selected in [0x679d2c] and its byte +0x7f is neither 0 nor 1, the entry [0x89406c + 4*index].
 // eax and esi are saved and restored; ebx returns the pointer. The flags are those of the last
 // compare that ran (cmp ebx / or esi / cmp byte +0x7f).
-void __cdecl FUN_0052197e(gp4::Regs* r) {
+void __cdecl PitLcd_GetCursorTable_EBX(gp4::Regs* r) {
     uint32_t pointer = GP4_ARRAY(uint32_t, 0x00893eb0)[r->ebx];
     uint32_t flags = gp4::flags::sub32(pointer, 0x008940f8u);
 
@@ -34,4 +35,4 @@ void __cdecl FUN_0052197e(gp4::Regs* r) {
     r->ebx = pointer;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0052197e, FUN_0052197e, "regs(ebx:u32[0..9]) -> (ebx, cf, pf, af, zf, sf, of); globals=layout=carbg_0066fef0+state_004059ef+player_0040f8d9+car_0052197e")
+GP4_IMPL(0x0052197e, PitLcd_GetCursorTable_EBX, "regs(ebx:u32[0..9]) -> (ebx, cf, pf, af, zf, sf, of); globals=layout=carbg_0066fef0+state_004059ef+player_0040f8d9+car_0052197e")

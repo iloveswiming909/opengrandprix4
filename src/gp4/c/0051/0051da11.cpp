@@ -4,8 +4,9 @@
 // When the dword at 0x007a93c8 is nonzero, runs the stdcall routine 0x005064f0 on it (the value is the
 // only argument). The flags are those of `test dword [0x7a93c8], -1`, or the callee's when it ran;
 // eax, ecx and edx come back as the callee leaves them.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051da11
-void __cdecl FUN_0051da11(gp4::Regs* r) {
+void __cdecl Input_PollJoystickAxesIfMask(gp4::Regs* r) {
     const uint32_t value = GP4_GLOBAL(uint32_t, 0x007a93c8);
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(value));
     if (value != 0u) {
@@ -17,4 +18,4 @@ void __cdecl FUN_0051da11(gp4::Regs* r) {
         *r = c;
     }
 }
-GP4_IMPL(0x0051da11, FUN_0051da11, "regs() -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0051da11, Input_PollJoystickAxesIfMask, "regs() -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

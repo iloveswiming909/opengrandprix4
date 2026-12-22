@@ -6,8 +6,9 @@
 // the blanks after it (0x0054c54d) and, when the '=' was there, calls the entry's handler (dword +4) with
 // esi on the value. Every line, matched or not, ends by skipping to the next line (0x0054c562). The
 // registers and flags thread through the calls; the loop leaves the flags of `cmp byte [esi], 0`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054c472
-void __cdecl FUN_0054c472(gp4::Regs* r) {
+void __cdecl SysCfg_ParseF1systemTxtLines_ESI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -29,4 +30,4 @@ void __cdecl FUN_0054c472(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x0054c472, FUN_0054c472, "regs(esi:ptr[0x60]:{0*4/9:u8{=0x61,0x62}, 1*4/9:u8{=0x61,0x62}, 2*4/9:u8{=0x20}, 3*4/9:u8{=0x3d,0x3d,0x41}, 4*4/9:u8{=0x20}, 5*4/9:u8{=0x31,0x61,0x62}, 6*4/9:u8{=0x30,0x20}, 7*4/9:u8{=0x0d}, 8*4/9:u8{=0x0a}}) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); gfields={0x008339ec*6/8:ptr[2]:u8{=0x61,0x62}}")
+GP4_IMPL(0x0054c472, SysCfg_ParseF1systemTxtLines_ESI, "regs(esi:ptr[0x60]:{0*4/9:u8{=0x61,0x62}, 1*4/9:u8{=0x61,0x62}, 2*4/9:u8{=0x20}, 3*4/9:u8{=0x3d,0x3d,0x41}, 4*4/9:u8{=0x20}, 5*4/9:u8{=0x31,0x61,0x62}, 6*4/9:u8{=0x30,0x20}, 7*4/9:u8{=0x0d}, 8*4/9:u8{=0x0a}}) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); gfields={0x008339ec*6/8:ptr[2]:u8{=0x61,0x62}}")

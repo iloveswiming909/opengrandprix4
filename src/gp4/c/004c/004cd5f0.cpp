@@ -1,6 +1,6 @@
 #include <gp4/gp4.h>
 
-// Constructor: runs the base constructor FUN_004d4800, constructs the member at +0x78 (FUN_004d3940),
+// Constructor: runs the base constructor Class_005f0f38_Constructor, constructs the member at +0x78 (Class_005f0efc_Constructor),
 // stamps the two vtables (+0 and +0xc) and clears the flag byte at +0x3cc.
 // FUNCTION: GP4 0x004cd5f0
 uint8_t* __fastcall FUN_004cd5f0(uint8_t* self, void* /*edx*/, int a, int b) {

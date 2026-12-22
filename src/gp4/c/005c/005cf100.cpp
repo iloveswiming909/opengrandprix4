@@ -5,7 +5,7 @@ struct Node_005cf100 {
     int32_t First;          // +0x00
     int32_t Last;           // +0x04
     int32_t Key;            // +0x08
-    uint8_t Block[0x44];    // +0x0c, filled by FUN_005cf020
+    uint8_t Block[0x44];    // +0x0c, filled by MenuStyle_UnpackColor
     Node_005cf100* Next;    // +0x50
     void* Sub;              // +0x54
 };
@@ -27,7 +27,7 @@ struct Unknown_005cf100 {
 #pragma pack(pop)
 
 // FUNCTION: GP4 0x005cf100
-void __cdecl FUN_005cf100(gp4::Regs* r, uint32_t param_2, int32_t param_3,
+void __cdecl SpanBuffer_AddRun(gp4::Regs* r, uint32_t param_2, int32_t param_3,
                           float param_4, float param_5, int32_t param_6) {
     Unknown_005cf100* self = (Unknown_005cf100*)(uintptr_t)r->ecx;
     if (self->Flag00 == 0)
@@ -97,4 +97,4 @@ void __cdecl FUN_005cf100(gp4::Regs* r, uint32_t param_2, int32_t param_3,
         self->Cursor += 5;
     r->eax = (uint32_t)param_3;
 }
-GP4_IMPL(0x005cf100, FUN_005cf100, "regs(ecx:ptr[0x100]:{0x00:u32{=0,1},0x08:nptr[4]:bytes,0x0c:ptr[0x58]:{0x08:i32{=0,1,2}},0x1c:ptr[0x21490]:{0*4096/2:i16[-3..3],0x20000*32/4:f32[-4..4],0x20000*8/0x14:f32[-4..4]},0x20:i32{=1,2,3},0x2c:ptr[0x100]:f32,0x30:f32[-4..4]}, arg0:u32{0,1,2,3,0x7ff,0xfff}, arg1:i32{=0,1,2}, arg2:f32[-100..100], arg3:f32[-100..100], arg4:i32{=0,1,2}) -> (eax); pop=20")
+GP4_IMPL(0x005cf100, SpanBuffer_AddRun, "regs(ecx:ptr[0x100]:{0x00:u32{=0,1},0x08:nptr[4]:bytes,0x0c:ptr[0x58]:{0x08:i32{=0,1,2}},0x1c:ptr[0x21490]:{0*4096/2:i16[-3..3],0x20000*32/4:f32[-4..4],0x20000*8/0x14:f32[-4..4]},0x20:i32{=1,2,3},0x2c:ptr[0x100]:f32,0x30:f32[-4..4]}, arg0:u32{0,1,2,3,0x7ff,0xfff}, arg1:i32{=0,1,2}, arg2:f32[-100..100], arg3:f32[-100..100], arg4:i32{=0,1,2}) -> (eax); pop=20")

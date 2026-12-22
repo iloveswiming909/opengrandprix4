@@ -59,6 +59,7 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
         | ((((left ^ result) & (right ^ result)) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042e5bf
 // Picks the car that esi is overtaking (or being overtaken by) into the pointer 0x00604280 and asks
 // 0x0042e4f8 whether it still holds. Either the stored target (+0x1bc, a byte offset into the car array
@@ -66,7 +67,7 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
 // from +0x21d, or, with no target, the car linked at +0x114 (state 8) / +0x118 (state 0x10) of the state
 // word +0xea becomes the target when it points back at esi (its +0x124) with bit 4 of its +0x122 set.
 // 0x00604280 is cleared when no target survives; the flags are those of the last compare.
-void __cdecl FUN_0042e5bf(gp4::Regs* r) {
+void __cdecl AiFollow_UpdateIgnoredCar(gp4::Regs* r) {
     uint8_t* const car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     uint32_t eax = GP4_FIELD(uint16_t, car, 0x1bc);
@@ -174,4 +175,4 @@ void __cdecl FUN_0042e5bf(gp4::Regs* r) {
     r->ebp = ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d5u);
 }
-GP4_IMPL(0x0042e5bf, FUN_0042e5bf, "regs(ecx:u32,edi:u32,ebp:u32,esi:rec[0x66fef0,0x41c,0..21]) -> (eax,ebx,ecx,edx,edi,ebp,cf,pf,af,zf,sf,of); globals=fuzz:i32+layout=pair_0042e8e6+cars_0066fef0+carf_004036ca+carea_0042f6ee+flags_00408f7b+cars_0042dd4b+state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+segw_0042b3fd+bounds_0042e330+clock_0066d814+link_0042e5bf; maxinsn=400000")
+GP4_IMPL(0x0042e5bf, AiFollow_UpdateIgnoredCar, "regs(ecx:u32,edi:u32,ebp:u32,esi:rec[0x66fef0,0x41c,0..21]) -> (eax,ebx,ecx,edx,edi,ebp,cf,pf,af,zf,sf,of); globals=fuzz:i32+layout=pair_0042e8e6+cars_0066fef0+carf_004036ca+carea_0042f6ee+flags_00408f7b+cars_0042dd4b+state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+segw_0042b3fd+bounds_0042e330+clock_0066d814+link_0042e5bf; maxinsn=400000")

@@ -26,8 +26,9 @@ static inline uint32_t setLow16(uint32_t reg, uint16_t v) {
 // esi = car record, edi = segment record (read by the callee 0x00415f79). Returns in eax the
 // signed word picked below (0, 0x4000, [0x0062fbe0], [esi+0xee] or the callee's clamped value),
 // raised to at least [0x00624744]; the flags are those of that last signed comparison.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00415fe2
-void __cdecl FUN_00415fe2(gp4::Regs* r) {
+void __cdecl Throttle_CalcAssistedThrottle(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     uint32_t eax = setLow16(r->eax, GP4_FIELD(uint16_t, rec, 0xee));
@@ -105,4 +106,4 @@ void __cdecl FUN_00415fe2(gp4::Regs* r) {
     r->ecx = ecx;
     r->edx = edx;
 }
-GP4_IMPL(0x00415fe2, FUN_00415fe2, "regs(esi:ptr[0x273]:bytes, edi:ptr[0x59]:bytes, eax:u32, ecx:u32, edx:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); cases=600; globals=fuzz:i32+layout=lim_00415f79")
+GP4_IMPL(0x00415fe2, Throttle_CalcAssistedThrottle, "regs(esi:ptr[0x273]:bytes, edi:ptr[0x59]:bytes, eax:u32, ecx:u32, edx:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); cases=600; globals=fuzz:i32+layout=lim_00415f79")

@@ -45,6 +45,7 @@ static __declspec(noinline) Unknown_0043b689_Car* carOfWord(const int16_t* list)
     return carAt(0x0066fef0u + static_cast<uint32_t>(static_cast<int32_t>(*list)));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043b689
 // pushal / popal. Scores the 22 cars: the 32-bit product of words [0x007c2e96] * [0x00868558] is
 // kept in [0x00604160]; 0x51f1d4 reports (CF) a mode that takes 0x1000 off the 0x43b482 distance of
@@ -55,7 +56,7 @@ static __declspec(noinline) Unknown_0043b689_Car* carOfWord(const int16_t* list)
 // listed cars get their rank * 2 in byte +0x415 and their flag byte +0x7c is copied to
 // 0x007c31dc.., and bit 1 of byte +0x88 of the car [0x00679d30] is set. The flags that escape are
 // those of that last `or`.
-void __cdecl FUN_0043b689(gp4::Regs* r) {
+void __cdecl Race_RecalcPositionsAllCars(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -143,4 +144,4 @@ void __cdecl FUN_0043b689(gp4::Regs* r) {
     player->Flags88 = flags;
     r->eflags = (r->eflags & ~0x8d5u) | orFlags8(flags);
 }
-GP4_IMPL(0x0043b689, FUN_0043b689, "regs(eax:u32, edx:u32) -> (cf, pf, af, zf, sf, of); globals=layout=cars_0066fef0+lap_0043b482+state_0044334d+state_0040dfe9")
+GP4_IMPL(0x0043b689, Race_RecalcPositionsAllCars, "regs(eax:u32, edx:u32) -> (cf, pf, af, zf, sf, of); globals=layout=cars_0066fef0+lap_0043b482+state_0044334d+state_0040dfe9")

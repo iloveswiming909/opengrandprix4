@@ -21,12 +21,13 @@ static inline bool isRingEdge(uint32_t record) {
     return (GP4_FIELD(uint8_t, record, 0x92) & 8u) != 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00405a70
 // Walks the 0x160-byte records from edi until the projection 0x00405ad0 of the point
 // (ecx >> 11, ebx >> 11) changes sign (CF = sign): forward while it is non-negative, ending one
 // record back; backward while it is negative. Records with bit 3 of +0x92 use the ring-wrap
 // helpers 0x004060b0 (forward) and 0x004060e6 (backward). ecx is left shifted, ebx is restored.
-void __cdecl FUN_00405a70(gp4::Regs* r) {
+void __cdecl TrackSeg_WalkToSegContainingPoint_Runoff_PitRoute_ECX_EBX_EDI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.ecx = static_cast<uint32_t>(static_cast<int32_t>(r->ecx) >> 11);
     c.ebx = static_cast<uint32_t>(static_cast<int32_t>(r->ebx) >> 11);
@@ -64,4 +65,4 @@ void __cdecl FUN_00405a70(gp4::Regs* r) {
     r->edi = c.edi;
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00405a70, FUN_00405a70, "regs(ecx:i32[-0x4000000..0x3fff7ff], ebx:i32[-0x4000000..0x3fff7ff], edi:rec[0x8943a0,0x160,0..11]) -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=layout=ring_00405a12")
+GP4_IMPL(0x00405a70, TrackSeg_WalkToSegContainingPoint_Runoff_PitRoute_ECX_EBX_EDI, "regs(ecx:i32[-0x4000000..0x3fff7ff], ebx:i32[-0x4000000..0x3fff7ff], edi:rec[0x8943a0,0x160,0..11]) -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=layout=ring_00405a12")

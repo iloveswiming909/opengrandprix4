@@ -7,8 +7,9 @@
 // CF returned clear, the other flags being those of
 // `cmp total, [0x829868+0x14] + [0x829868+0x10]`. ebx and edx are saved and restored; eax is
 // unchanged.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00538a24
-void __cdecl FUN_00538a24(gp4::Regs* r) {
+void __cdecl ImmFixed_ReleaseAtTop_EAXsize_CF(gp4::Regs* r) {
     const uint32_t eax = r->eax;
     const uint32_t previous = GP4_GLOBAL(uint32_t, 0x0082fcb0);
     const uint32_t total = previous + eax;
@@ -32,4 +33,4 @@ void __cdecl FUN_00538a24(gp4::Regs* r) {
         r->eflags = gp4::flags::merge(r->eflags, cmpFlags & ~gp4::flags::CF);
     }
 }
-GP4_IMPL(0x00538a24, FUN_00538a24, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00538a24, ImmFixed_ReleaseAtTop_EAXsize_CF, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

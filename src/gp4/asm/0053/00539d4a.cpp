@@ -4,8 +4,9 @@
 // Clamps two x values (ebx, ebp) into [w4, w8] and two y values (eax, ecx) into [w6, wA] of the
 // rectangle at esi (unsigned words, signed comparisons). edx is preserved; the flags left behind
 // are those of the final `cmp ecx, edx` (ecx already clamped to the lower bound).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00539d4a
-void __cdecl FUN_00539d4a(gp4::Regs* r) {
+void __cdecl Rect_ClampToRectAtESI4_EBX_EAX_EBP_ECX(gp4::Regs* r) {
     const uint8_t* rect = (const uint8_t*)r->esi;
     int32_t eax = (int32_t)r->eax;
     int32_t ebx = (int32_t)r->ebx;
@@ -34,4 +35,4 @@ void __cdecl FUN_00539d4a(gp4::Regs* r) {
     r->ebp = (uint32_t)ebp;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00539d4a, FUN_00539d4a, "regs(eax:i32[-300..0x3000], ebx:i32[-300..0x3000], ecx:i32[-300..0x3000], ebp:i32[-300..0x3000], esi:ptr[0x40]:u16[0..0x1800]) -> (eax, ebx, ecx, ebp, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00539d4a, Rect_ClampToRectAtESI4_EBX_EAX_EBP_ECX, "regs(eax:i32[-300..0x3000], ebx:i32[-300..0x3000], ecx:i32[-300..0x3000], ebp:i32[-300..0x3000], esi:ptr[0x40]:u16[0..0x1800]) -> (eax, ebx, ecx, ebp, cf, pf, af, zf, sf, of)")

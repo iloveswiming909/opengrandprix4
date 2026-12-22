@@ -41,8 +41,9 @@ struct Unknown_Car {
 
 // When the dword at +0x240 is zero and bit 7 of +0x203 is set, rolls the random byte from 0x00401462
 // and, if it (times 32, plus 0x2000) reaches the word at +0x238, sets bits in +0x86 and +0x76.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00444284
-void __cdecl FUN_00444284(gp4::Regs* r) {
+void __cdecl Car_RollLaunchTyreSmokeRearWheels_ESI(gp4::Regs* r) {
     Unknown_Car* car = reinterpret_cast<Unknown_Car*>(static_cast<uintptr_t>(r->esi));
 
     const uint32_t value = car->Value240;
@@ -76,4 +77,4 @@ void __cdecl FUN_00444284(gp4::Regs* r) {
     car->Flags76 = static_cast<uint8_t>(car->Flags76 | 0x04u);
     r->eflags = (r->eflags & ~0x8d5u) | logicFlags(car->Flags76, 0x80u);
 }
-GP4_IMPL(0x00444284, FUN_00444284, "regs(eax:u32, esi:ptr[0x35c]:layout=rec_004053ff+rec_00413d01+car_00444284) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0")
+GP4_IMPL(0x00444284, Car_RollLaunchTyreSmokeRearWheels_ESI, "regs(eax:u32, esi:ptr[0x35c]:layout=rec_004053ff+rec_00413d01+car_00444284) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0")

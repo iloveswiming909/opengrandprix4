@@ -5,8 +5,9 @@
 // (0x00541cdb with eax = 1 counts them), the selected menu item index from 0x0054107b is stored in the byte
 // 0x0081e4f8 and the byte 0x0081e4fa is set to 0xff. Every register except eax is what the callees leave
 // (eax is popped); the flags are those of `or eax, eax` or of the last callee.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00541059
-void __cdecl FUN_00541059(gp4::Regs* r) {
+void __cdecl NetMenus_EndMenuWhenAllReady(gp4::Regs* r) {
     const uint32_t saved_eax = r->eax;
     gp4::Regs c = *r;
     c.eax = 1u;
@@ -20,4 +21,4 @@ void __cdecl FUN_00541059(gp4::Regs* r) {
     *r = c;
     r->eax = saved_eax;
 }
-GP4_IMPL(0x00541059, FUN_00541059, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a+full_00541a18+kind_00541cdb+menu_0084300a+items_0053dc57+sel_0053ccc7")
+GP4_IMPL(0x00541059, NetMenus_EndMenuWhenAllReady, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a+full_00541a18+kind_00541cdb+menu_0084300a+items_0053dc57+sel_0053ccc7")

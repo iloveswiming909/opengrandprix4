@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043ed97
-void __cdecl FUN_0043ed97(gp4::Regs* r) {
+void __cdecl RLBand_LeftCentre_CF(gp4::Regs* r) {
     // Carry set only when the byte at 0x627b64 is non-zero and the byte at 0x627b62 is zero.
     // The other flags are those of the last "cmp byte, 0" executed (value - 0).
     const uint32_t first = GP4_GLOBAL(uint8_t, 0x00627b64);
@@ -19,4 +20,4 @@ void __cdecl FUN_0043ed97(gp4::Regs* r) {
         | (last == 0u ? 0x40u : 0u) | (last & 0x80u);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043ed97, FUN_0043ed97, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_0043ed48")
+GP4_IMPL(0x0043ed97, RLBand_LeftCentre_CF, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_0043ed48")

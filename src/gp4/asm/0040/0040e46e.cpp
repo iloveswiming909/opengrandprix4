@@ -29,8 +29,9 @@ static inline uint32_t mulShift14(int32_t a, int32_t b) {
 // ebx = a*q >> 14, ecx = b*q >> 14, edx = c*q >> 14, eax = the table value at n, ebp = q. esi and
 // edi are saved and restored; the flags are those of the last "shrd eax, edx, 14" (pinned oracle
 // model: AF = 0, CF = bit 13 of the product, OF = bit31(product>>13 ^ product>>14)).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040e46e
-void __cdecl FUN_0040e46e(gp4::Regs* r) {
+void __cdecl Quat14_FromRotVec_EAX_EBX_ECX(gp4::Regs* r) {
     const int32_t a = static_cast<int32_t>(r->eax);
     const int32_t b = static_cast<int32_t>(r->ebx);
     const int32_t c = static_cast<int32_t>(r->ecx);
@@ -76,4 +77,4 @@ void __cdecl FUN_0040e46e(gp4::Regs* r) {
     r->ebp = static_cast<uint32_t>(q);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040e46e, FUN_0040e46e, "regs(eax:i32, ebx:i32, ecx:i32) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0040e46e, Quat14_FromRotVec_EAX_EBX_ECX, "regs(eax:i32, ebx:i32, ecx:i32) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of)")

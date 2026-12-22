@@ -1,12 +1,13 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052dda1
 // Key-combination formatter. eax = key code with modifier bits (0x8000 = Control, 0x4000 = Shift)
 // and edi = output cursor. For each modifier bit set it writes that modifier's key name through
 // 0x0052dde1 (virtual key 0x11 / 0x10) followed by '+', then writes the name of the remaining key
 // code. edi comes back advanced; eax is restored (pushed and popped); the flags are those the
 // final 0x0052dde1 call leaves behind.
-void __cdecl FUN_0052dda1(gp4::Regs* r) {
+void __cdecl KeyName_AppendWithModifiers_EAX_EDI(gp4::Regs* r) {
     const uint32_t original = r->eax;
     uint32_t code = original;
     gp4::Regs c = *r;
@@ -33,4 +34,4 @@ void __cdecl FUN_0052dda1(gp4::Regs* r) {
     *r = c;
     r->eax = original;
 }
-GP4_IMPL(0x0052dda1, FUN_0052dda1, "regs(eax:u32, edi:ptr[0x100]) -> (edi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0052dda1, KeyName_AppendWithModifiers_EAX_EDI, "regs(eax:u32, edi:ptr[0x100]) -> (edi, cf, pf, af, zf, sf, of)")

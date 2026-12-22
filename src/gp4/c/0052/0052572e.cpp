@@ -4,8 +4,9 @@
 // Classifies the top three bits of the byte 0x004015dc returns in al: v = (al >> 5) is kept for 0 and 1,
 // 2..4 become 2 and 5..7 become 3. The flags are those of the last compare (`cmp eax, 2` for v < 2,
 // otherwise `cmp eax, 4`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052572e
-void __cdecl FUN_0052572e(gp4::Regs* r) {
+void __cdecl TrackCam_RandomNearZoomVariant_RetEAX(gp4::Regs* r) {
     gp4::Regs c = *r;
     gp4::call_regs(0x004015dc, c);
 
@@ -28,4 +29,4 @@ void __cdecl FUN_0052572e(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0052572e, FUN_0052572e, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0062d1b4")
+GP4_IMPL(0x0052572e, TrackCam_RandomNearZoomVariant_RetEAX, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0062d1b4")

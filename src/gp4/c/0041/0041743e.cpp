@@ -1,9 +1,10 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041743e
 // Runs 0x0041724d on the third and fourth 0x300-byte records at 0x006380d8 (ebx = record, ecx = its index 2
 // and 3), then 0x004171f9 (which reads esi and eax), and leaves ebx = 0x006380d8.
-void __cdecl FUN_0041743e(gp4::Regs* r) {
+void __cdecl Tyre_CalcPacejkaForces_FrontWheels_Rad23(gp4::Regs* r) {
     r->ebx = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(GP4_ARRAY(uint8_t, 0x006386d8)));
     r->ecx = 2;
     gp4::call_regs(0x0041724d, *r);
@@ -16,4 +17,4 @@ void __cdecl FUN_0041743e(gp4::Regs* r) {
 
     r->ebx = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(GP4_ARRAY(uint8_t, 0x006380d8)));
 }
-GP4_IMPL(0x0041743e, FUN_0041743e, "regs(eax:u32, esi:ptr[0x300]:bytes) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tyre_00601510+bits_004171f9")
+GP4_IMPL(0x0041743e, Tyre_CalcPacejkaForces_FrontWheels_Rad23, "regs(eax:u32, esi:ptr[0x300]:bytes) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tyre_00601510+bits_004171f9")

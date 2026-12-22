@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053859e
 // Bounded write to the current file (or memory image), twin of 0x0053855e with the rebased operand in edi:
 // nothing happens (flags of `cmp [0x829c68], 0`) when the mode byte [0x829c68] is 0. Otherwise 0x005385df
@@ -9,7 +10,7 @@
 // source, edi = rebased destination, ecx = count); success closes the file (0x0053862f) with CF clear, a
 // failed write closes it and then clears the mode byte (0x00538715) with CF set. An open failure, a rebase
 // or range overflow, or a range beyond the limit clears the mode byte without closing, CF set.
-void __cdecl FUN_0053859e(gp4::Regs* r) {
+void __cdecl Hotlap_FlushWindowToDiskBuf_CF(gp4::Regs* r) {
     const uint8_t mode = GP4_GLOBAL(uint8_t, 0x00829c68);
     if (mode == 0u) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(mode, 0u));
@@ -65,4 +66,4 @@ void __cdecl FUN_0053859e(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0053859e, FUN_0053859e, "regs(esi:ptr[0x100]:bytes, edi:u32[0..0x100], ecx:u32[0..0x80]) -> (eax, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tmpf_0053855e")
+GP4_IMPL(0x0053859e, Hotlap_FlushWindowToDiskBuf_CF, "regs(esi:ptr[0x100]:bytes, edi:u32[0..0x100], ecx:u32[0..0x80]) -> (eax, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tmpf_0053855e")

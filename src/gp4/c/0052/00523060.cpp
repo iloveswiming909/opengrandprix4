@@ -13,8 +13,9 @@
 // from one to the next, so every register is the one the previous callee left; pushal/popal restores
 // all of them at the end and only the flags of 0x004e4ee0 remain.
 // Replay check: the captured c4 state must match bit-exactly (v3).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00523060
-void __cdecl FUN_00523060(gp4::Regs* r) {
+void __cdecl Session_InitFreshStart(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -88,4 +89,4 @@ void __cdecl FUN_00523060(gp4::Regs* r) {
     r->ebp = saved.ebp;
     r->eflags = saved.eflags;
 }
-GP4_IMPL(0x00523060, FUN_00523060, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); replay_maxinsn=10000000")
+GP4_IMPL(0x00523060, Session_InitFreshStart, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); replay_maxinsn=10000000")

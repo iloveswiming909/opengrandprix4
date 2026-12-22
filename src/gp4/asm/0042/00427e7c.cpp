@@ -34,14 +34,16 @@ static inline uint32_t mulShr14(int32_t a, int32_t b) {
     return static_cast<uint32_t>(static_cast<uint64_t>(product) >> 14);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nCornerLookahead_ApexLatPos.
 // FUNCTION: GP4 0x00427e7c
 // edi = block (words at +4, +8, +0xa, +0x60), esi = vector (dwords at +0, +4, word at +0x18).
 // Builds the offset vector [0x623e30], [0x623e38] from the table values at angle [edi+0xa] (ebp from
-// 0x4000 - angle, ecx from angle) scaled by min(0x100 - word [edi+0x60], DAT_00624820), the words at
+// 0x4000 - angle, ecx from angle) scaled by min(0x100 - word [edi+0x60], g_nCornerLookahead_ApexLatPos), the words at
 // +4 / +8 (times 8) and the dwords at [esi] / [esi+4] (>> 8), then returns in eax the angle of that
 // vector (0x00401315) minus word [esi+0x18], sign-extended. The flags are those of the 16-bit sub;
 // ecx, ebp and edx are left holding the table values and the vector's y component.
-void __cdecl FUN_00427e7c(gp4::Regs* r) {
+void __cdecl CornerLookahead_BearingToInnerEdgePt_Left_ESI_EDI_RetEAX(gp4::Regs* r) {
     uint8_t* block = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     uint8_t* vector = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint8_t* table = GP4_ARRAY(uint8_t, 0x007c5c5c);
@@ -83,4 +85,4 @@ void __cdecl FUN_00427e7c(gp4::Regs* r) {
     r->ebp = static_cast<uint32_t>(ebp);
     r->eflags = (r->eflags & ~0x8d5u) | subtractionFlags16(heading, reference);
 }
-GP4_IMPL(0x00427e7c, FUN_00427e7c, "regs(edi:ptr[0x68]:bytes, esi:ptr[0x20]:bytes) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00427e7c, CornerLookahead_BearingToInnerEdgePt_Left_ESI_EDI_RetEAX, "regs(edi:ptr[0x68]:bytes, esi:ptr[0x20]:bytes) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

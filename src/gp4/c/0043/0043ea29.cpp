@@ -68,13 +68,14 @@ static inline uint32_t nextRecord(uint32_t* rec) {
     return flags;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043ea29
 // Walks (count - 2) records of the 0x160-byte record ring starting one record after the pointer
 // at 0x00626990 and stores in 0x00602d88 the record whose word +0x162 minus word -0x15e (the
 // words at +2 of the following and the preceding record) is smallest as a signed 16-bit
 // difference; with fewer than three entries it stores the start pointer unchanged.
 // A pushal/popal routine: only the flags of the last flag writer survive.
-void __cdecl FUN_0043ea29(gp4::Regs* r) {
+void __cdecl TrackSpeed_SelectCornerCrestSeg_MinSlopeChange(gp4::Regs* r) {
     uint32_t edi = GP4_GLOBAL(uint32_t, 0x00626990);
     const int32_t count = GP4_GLOBAL(int32_t, 0x0062ac48);
     uint32_t flags = subFlags(static_cast<uint32_t>(count), 3u);
@@ -101,4 +102,4 @@ void __cdecl FUN_0043ea29(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00602d88) = edi;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043ea29, FUN_0043ea29, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=ring_008943a0")
+GP4_IMPL(0x0043ea29, TrackSpeed_SelectCornerCrestSeg_MinSlopeChange, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=ring_008943a0")

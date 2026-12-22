@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00419e97
-void __cdecl FUN_00419e97(gp4::Regs* r) {
+void __cdecl CarPhys_RotAccelBodyToGround(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00623e18) = GP4_GLOBAL(uint32_t, 0x006228e8) + GP4_GLOBAL(uint32_t, 0x00607b0c);
     GP4_GLOBAL(uint32_t, 0x00623e1c) = GP4_GLOBAL(uint32_t, 0x006228ec) + GP4_GLOBAL(uint32_t, 0x00607b10);
     GP4_GLOBAL(uint32_t, 0x00623e20) = GP4_GLOBAL(uint32_t, 0x006228f0) + GP4_GLOBAL(uint32_t, 0x00607b14);
@@ -15,4 +16,4 @@ void __cdecl FUN_00419e97(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x006228e4) = last;
     r->eax = last;
 }
-GP4_IMPL(0x00419e97, FUN_00419e97, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00419e97, CarPhys_RotAccelBodyToGround, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

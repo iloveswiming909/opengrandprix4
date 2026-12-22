@@ -3,8 +3,9 @@
 // Emits one point (count < 2: a plain copy through 0x00422991), two points (count == 2) or
 // three points (count > 2) of a ring around the source point through the rotate-and-offset
 // routine 0x00422935. eax carries the angle; esi counts the points and edi advances by 0x14 each.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00422a65
-void __cdecl FUN_00422a65(gp4::Regs* r) {
+void __cdecl RigidBody_WheelRim_AddPoints_Flat(gp4::Regs* r) {
     if (GP4_GLOBAL(int32_t, 0x006082b8) < 2) {
         gp4::call_regs(0x00422991, *r);
     } else if (GP4_GLOBAL(int32_t, 0x006082b8) == 2) {
@@ -21,4 +22,4 @@ void __cdecl FUN_00422a65(gp4::Regs* r) {
         gp4::call_regs(0x00422935, *r);
     }
 }
-GP4_IMPL(0x00422a65, FUN_00422a65, "regs(ebx:ptr[0x40]:bytes, edi:ptr[0x60]:bytes, esi:u32) -> (eax, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00422a65, RigidBody_WheelRim_AddPoints_Flat, "regs(ebx:ptr[0x40]:bytes, edi:ptr[0x60]:bytes, esi:u32) -> (eax, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

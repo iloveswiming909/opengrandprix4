@@ -8,8 +8,9 @@
 // eax is stored in 0x009e7d3c, the debug-message routine 0x0046b7f0 is called with the name and CF is
 // cleared. pushal/popal restore every register; the arithmetic flags besides CF are those the last flag
 // writer left (for success the closing `add esp, 0x8c` of 0x0046b7f0, a function of the stack pointer).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051cf63
-void __cdecl FUN_0051cf63(gp4::Regs* r) {
+void __cdecl File_LoadWholeFile_EAXname_EDXbuf_CF(gp4::Regs* r) {
     const uint32_t name = r->eax;
     const uint8_t saved = GP4_GLOBAL(uint8_t, 0x007a93e6);
     GP4_GLOBAL(uint8_t, 0x007a93e6) = 0u;
@@ -32,4 +33,4 @@ void __cdecl FUN_0051cf63(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x007a93e6) = saved;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::AF);
 }
-GP4_IMPL(0x0051cf63, FUN_0051cf63, "regs(eax:ptr[0x40]:bytes, edx:ptr[0x400]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0051cf63, File_LoadWholeFile_EAXname_EDXbuf_CF, "regs(eax:ptr[0x40]:bytes, edx:ptr[0x400]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

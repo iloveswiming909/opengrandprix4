@@ -43,14 +43,16 @@ struct Unknown_0043190d_Car {
     int32_t Unknown370;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nAiStuck_WheelSlipMin, g_nSimTimeStep_fx16.
 // FUNCTION: GP4 0x0043190d
 // Updates bits 4 and 3 of byte +0x231 and the countdown word +0x1b4. The gate is: byte +0xe5 bit 0,
 // byte +0x8d bit 1 clear, byte +0x1ce bit 0 clear, word +0x9a < 0x1d5, byte +0x8f has bit 7 or 6 and,
-// when word +0x62 >= 2000, max(|+0x36c|, |+0x370|) >= DAT_00603404. When the gate fails both bits
+// when word +0x62 >= 2000, max(|+0x36c|, |+0x370|) >= g_nAiStuck_WheelSlipMin. When the gate fails both bits
 // are cleared. Otherwise, unless bit 3 is set: the first time sets bit 4 and loads +0x1b4 with
-// 0xa00; afterwards +0x1b4 counts down by (DAT_00603854 >> 8) and sets bit 3 once it would go negative.
+// 0xa00; afterwards +0x1b4 counts down by (g_nSimTimeStep_fx16 >> 8) and sets bit 3 once it would go negative.
 // Registers and flags are those of the last instructions executed on each path.
-void __cdecl FUN_0043190d(gp4::Regs* r) {
+void __cdecl AiStuck_UpdateSlowWheelTimer231_ESI(gp4::Regs* r) {
     Unknown_0043190d_Car* car = reinterpret_cast<Unknown_0043190d_Car*>(static_cast<uintptr_t>(r->esi));
 
     uint32_t eax = r->eax;
@@ -107,4 +109,4 @@ void __cdecl FUN_0043190d(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043190d, FUN_0043190d, "regs(eax:u32, edx:u32, esi:ptr[0x378]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0043190d, AiStuck_UpdateSlowWheelTimer231_ESI, "regs(eax:u32, edx:u32, esi:ptr[0x378]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

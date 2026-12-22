@@ -14,8 +14,9 @@ static inline uint32_t subtractionFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004159e3
-void __cdecl FUN_004159e3(gp4::Regs* r) {
+void __cdecl EngineRev_CalcGridRevLevelsFromStartTime(gp4::Regs* r) {
     int32_t factor = GP4_GLOBAL(int32_t, 0x0063b834) - GP4_GLOBAL(int32_t, 0x0066d814);
     if (factor < 0) {
         factor = 0;
@@ -43,4 +44,4 @@ void __cdecl FUN_004159e3(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(static_cast<uint64_t>(second) >> 32);
     r->eflags = (r->eflags & ~0x8d5u) | subtractionFlags32(sum, limit);
 }
-GP4_IMPL(0x004159e3, FUN_004159e3, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004159e3, EngineRev_CalcGridRevLevelsFromStartTime, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

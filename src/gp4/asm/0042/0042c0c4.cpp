@@ -43,8 +43,9 @@ static inline uint32_t trackDistance(const gp4::Regs& base, uint32_t position, u
 // distance) to the pit-entry position 0x00866f00 than 0x0062d2d4 is, or, failing that,
 // closer to 0x0062d2d8 than the pit-exit 0x00866f04 is; all registers are preserved
 // (pushal/popal) and the other flags are those of the last test/cmp.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042c0c4
-void __cdecl FUN_0042c0c4(gp4::Regs* r) {
+void __cdecl Car_IsPittingFreeModeInPitJoinZone_CF(gp4::Regs* r) {
     uint8_t* const self = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     uint32_t flags;
@@ -99,4 +100,4 @@ void __cdecl FUN_0042c0c4(gp4::Regs* r) {
     flags = (flags & ~0x001u) | (carry ? 0x001u : 0u);   // stc / clc
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042c0c4, FUN_0042c0c4, "regs(esi:rec[0x66fef0,0x41c,0..21]) -> (cf, pf, af, zf, sf, of); globals=layout=cars_0066fef0+rel_0042c0c4")
+GP4_IMPL(0x0042c0c4, Car_IsPittingFreeModeInPitJoinZone_CF, "regs(esi:rec[0x66fef0,0x41c,0..21]) -> (cf, pf, af, zf, sf, of); globals=layout=cars_0066fef0+rel_0042c0c4")

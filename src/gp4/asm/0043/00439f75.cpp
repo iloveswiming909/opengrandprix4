@@ -59,6 +59,7 @@ static inline BlendOut blendCoordinate(uint32_t* a, uint32_t* b, uint32_t weight
     return out;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00439f75
 // Collision response between two bodies (ebx, edi): the mass fraction ratio = ([ebx+0x48] << 14) /
 // ([ebx+0x48] + [edi+0x48]) (denominator 1 when zero) weights a blend of the coordinates at +0x18 and
@@ -66,7 +67,7 @@ static inline BlendOut blendCoordinate(uint32_t* a, uint32_t* b, uint32_t weight
 // cleared. eax, ecx, edx, ebp keep the last intermediate values (ebp = 0x4000 - ratio, ecx = ratio,
 // edx = high word of the last product, eax = last stored value), esi is restored and the flags are
 // those of the last "add eax, esi".
-void __cdecl FUN_00439f75(gp4::Regs* r) {
+void __cdecl PhysBody_Dead_BounceVelXZ_EBX_EDI(gp4::Regs* r) {
     Unknown_00439f75* first = reinterpret_cast<Unknown_00439f75*>(static_cast<uintptr_t>(r->ebx));
     Unknown_00439f75* second = reinterpret_cast<Unknown_00439f75*>(static_cast<uintptr_t>(r->edi));
 
@@ -91,4 +92,4 @@ void __cdecl FUN_00439f75(gp4::Regs* r) {
     r->ebp = other;
     r->eflags = (r->eflags & ~0x8d5u) | last.flags;
 }
-GP4_IMPL(0x00439f75, FUN_00439f75, "regs(ebx:ptr[0x76]:i32[-8..8], edi:ptr[0x76]:i32[-8..8]) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00439f75, PhysBody_Dead_BounceVelXZ_EBX_EDI, "regs(ebx:ptr[0x76]:i32[-8..8], edi:ptr[0x76]:i32[-8..8]) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

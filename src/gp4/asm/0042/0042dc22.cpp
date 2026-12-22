@@ -40,8 +40,9 @@ struct Unknown_0042dc22 {
 // and stops with CF clear when that routine returns a no-carry result whose |ax| is below
 // [0x00603ae8]. CF set means no body qualified. ebx is left holding the last body examined;
 // eax holds the last result of 0x0042db77; ebp/ecx/edx are preserved.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042dc22
-void __cdecl FUN_0042dc22(gp4::Regs* r) {
+void __cdecl AiLaneFree_FindOutOfLaneCarInNewLane_CF(gp4::Regs* r) {
     const Unknown_0042dc22* subject = reinterpret_cast<const Unknown_0042dc22*>(static_cast<uintptr_t>(r->esi));
     const uint32_t savedEdx = r->edx;
     const int16_t target = static_cast<int16_t>(static_cast<uint16_t>(subject->Unknown68) + GP4_GLOBAL(uint16_t, 0x00603afc));
@@ -79,4 +80,4 @@ void __cdecl FUN_0042dc22(gp4::Regs* r) {
     r->edx = savedEdx;
     r->eflags = (r->eflags & ~0x8d5u) | subFlags32(index, GP4_GLOBAL(uint32_t, 0x006078e0)) | 1u;
 }
-GP4_IMPL(0x0042dc22, FUN_0042dc22, "regs(eax:u32, esi:rec[0x66fef0,0x41c,0..21]) -> (eax, ebx, cf, pf, af, zf, sf, of); globals=layout=cars_0066fef0")
+GP4_IMPL(0x0042dc22, AiLaneFree_FindOutOfLaneCarInNewLane_CF, "regs(eax:u32, esi:rec[0x66fef0,0x41c,0..21]) -> (eax, ebx, cf, pf, af, zf, sf, of); globals=layout=cars_0066fef0")

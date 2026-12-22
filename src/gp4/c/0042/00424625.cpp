@@ -34,8 +34,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return ((value & 1u) == 0u) ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00424625
-void __cdecl FUN_00424625(gp4::Regs* r) {
+void __cdecl PhysShape_CalcBoundBoxFromPoints(gp4::Regs* r) {
     Unknown_Block* block = GP4_GLOBAL(Unknown_Block*, 0x006097b0);
     const Unknown_Record14* rec = block->Records;
 
@@ -115,4 +116,4 @@ void __cdecl FUN_00424625(gp4::Regs* r) {
         | ((result & 0x80000000u) != 0u ? 0x80u : 0u);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00424625, FUN_00424625, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_00424625")
+GP4_IMPL(0x00424625, PhysShape_CalcBoundBoxFromPoints, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_00424625")

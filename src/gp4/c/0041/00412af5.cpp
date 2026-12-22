@@ -15,6 +15,7 @@ static inline uint32_t logicFlags8(uint32_t result) {
            ((result & 0x80u) != 0u ? kSF : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00412af5
 // Copies the car record in esi into the working record 0x00639204 (0x00412a3d), advances its
 // position by the [0x00601354] >> 8 step (0x004129e0), re-seats its segment walk (0x004129fa) and
@@ -23,7 +24,7 @@ static inline uint32_t logicFlags8(uint32_t result) {
 // +0x10a and bytes +0x294 / +0x295), or, unless bit 1 of +0x9c is set and when bit 2 of +0xe5 is
 // set, copies word +0x10a (sign-extended) to +0x1a0, byte +0x295 to +0x294 and bit 3 of +0x71.
 // esi/edi are restored by the pops; ebx is the working record.
-void __cdecl FUN_00412af5(gp4::Regs* r) {
+void __cdecl SteerProbe_InitRefProbeAheadOfCar_ESI(gp4::Regs* r) {
     uint8_t* source = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs call = *r;
@@ -81,4 +82,4 @@ void __cdecl FUN_00412af5(gp4::Regs* r) {
     r->edx = call.edx;
     r->eflags = (r->eflags & ~kArithFlags) | flags;
 }
-GP4_IMPL(0x00412af5, FUN_00412af5, "regs(esi:ptr[0x420]:layout=car_004129fa, edi:rec[0x8943a0,0x160,0..11]) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=state_00412af5+state_00403800+div_00403bb6+widths_00852c44+ranges_004322a6+ring_00405a12+links_00405a12+sign_00639652")
+GP4_IMPL(0x00412af5, SteerProbe_InitRefProbeAheadOfCar_ESI, "regs(esi:ptr[0x420]:layout=car_004129fa, edi:rec[0x8943a0,0x160,0..11]) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=state_00412af5+state_00403800+div_00403bb6+widths_00852c44+ranges_004322a6+ring_00405a12+links_00405a12+sign_00639652")

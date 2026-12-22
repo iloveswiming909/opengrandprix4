@@ -5,8 +5,9 @@
 // +0x70 and +0x88 (rows at +0x58/+0x60/+0x68, +0x70/+0x78/+0x80, +0x88/+0x90/+0x98), writing the
 // result to +0xa0, +0xa8, +0xb0. Each sum stays on the x87 stack (80-bit); only the final fstp
 // narrows to a double.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00401f02
-void __cdecl FUN_00401f02(gp4::Regs* r) {
+void __cdecl RotMatD_MulVecLocalToOuter_EDX(gp4::Regs* r) {
     using namespace gp4::x87;
     uint8_t* body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edx));
 
@@ -29,4 +30,4 @@ void __cdecl FUN_00401f02(gp4::Regs* r) {
     sumZ = sumZ + inZ * ext(GP4_FIELD(double, body, 0x98));
     GP4_FIELD(double, body, 0xb0) = narrow(sumZ);
 }
-GP4_IMPL(0x00401f02, FUN_00401f02, "regs(edx:ptr[0xd0]:f64) -> ()")
+GP4_IMPL(0x00401f02, RotMatD_MulVecLocalToOuter_EDX, "regs(edx:ptr[0xd0]:f64) -> ()")

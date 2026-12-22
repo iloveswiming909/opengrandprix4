@@ -26,6 +26,7 @@ static inline uint32_t cmpFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040f8d9
 // For the player's car (esi = [0x679d30], only when it equals [0x679d2c] and [0x66d7a4] is 0):
 // with bit 9 of [0x66d8b4] set the 16-byte entry of the table at 0x6269b8 selected by car byte
@@ -33,7 +34,7 @@ static inline uint32_t cmpFlags32(uint32_t left, uint32_t right) {
 // [0x602d7c] (+0), 0x004056c9 computes eax, which is scaled down by 256; otherwise ax = 0x7800.
 // Then 0x0040f833 runs with that eax and esi. pushal/popal restore every register; the flags are
 // those of the last flag writer on each path.
-void __cdecl FUN_0040f8d9(gp4::Regs* r) {
+void __cdecl DrvAid_UpdateSuggestedGearForCorner(gp4::Regs* r) {
     const uint32_t disabled = GP4_GLOBAL(uint8_t, 0x0066d7a4);
     if (disabled != 0u) {
         r->eflags = (r->eflags & ~0x8d5u) | logicFlags(disabled, 0x80u);
@@ -70,4 +71,4 @@ void __cdecl FUN_0040f8d9(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0040f8d9, FUN_0040f8d9, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carbg_0066fef0+order_00418f8f+state_0040f898+engine_00413606+state_00404ed0+state_00404f33+drive_004054e6+lanes_00429fcd+state_0041242f+player_0040f8d9")
+GP4_IMPL(0x0040f8d9, DrvAid_UpdateSuggestedGearForCorner, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carbg_0066fef0+order_00418f8f+state_0040f898+engine_00413606+state_00404ed0+state_00404f33+drive_004054e6+lanes_00429fcd+state_0041242f+player_0040f8d9")

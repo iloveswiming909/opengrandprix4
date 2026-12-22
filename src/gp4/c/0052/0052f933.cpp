@@ -20,8 +20,9 @@ static __declspec(noinline) uint32_t spanBytes(uint32_t end, uint32_t begin) {
 // "f1gstate.bak" and "f1gstate.tmp" (stride 0x5c) with 0x007c2e70 - 0x007ab028 (the .sav record's
 // +0x44 is 0xc4 less). Leaves ebx = the span, ecx = span - 0xc4, eax = the last record, and the
 // flags of `sub ecx, 0xc4`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052f933
-void __cdecl FUN_0052f933(gp4::Regs* r) {
+void __cdecl GState_SetFileDescSizes(gp4::Regs* r) {
     const uint32_t span = spanBytes(0x007c2e70u, 0x007ab028u);
     const uint32_t shortSpan = span - 0xc4u;
 
@@ -45,4 +46,4 @@ void __cdecl FUN_0052f933(gp4::Regs* r) {
     r->eax = 0x00826f1au;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(span, 0xc4u));
 }
-GP4_IMPL(0x0052f933, FUN_0052f933, "regs() -> (eax, ebx, ecx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0052f933, GState_SetFileDescSizes, "regs() -> (eax, ebx, ecx, cf, pf, af, zf, sf, of)")

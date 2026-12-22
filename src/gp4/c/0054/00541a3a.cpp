@@ -7,8 +7,9 @@
 // (0x00541d06) and the first dword of the slot found is cleared. eax is restored; edx and edi are
 // left as the counter read leaves them, the flags are those of the final `cmp eax, 0` on the slot
 // address (or 0).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00541a3a
-void __cdecl FUN_00541a3a(gp4::Regs* r) {
+void __cdecl Net_RemovePlayer_EAXid(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -39,4 +40,4 @@ void __cdecl FUN_00541a3a(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(slot, 0u));
 }
-GP4_IMPL(0x00541a3a, FUN_00541a3a, "regs(eax:u32{0,1,0x1f1f,0xffffffff,5}) -> (ecx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a+qpc_0054e733")
+GP4_IMPL(0x00541a3a, Net_RemovePlayer_EAXid, "regs(eax:u32{0,1,0x1f1f,0xffffffff,5}) -> (ecx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a+qpc_0054e733")

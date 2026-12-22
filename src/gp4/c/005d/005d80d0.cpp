@@ -26,7 +26,7 @@ static void Vcall_005d80d0(gp4::Regs& r, const void* obj, uint32_t slot, const u
 }
 
 // FUNCTION: GP4 0x005d80d0
-int32_t __fastcall FUN_005d80d0(Class_005fa9d4* self, void* /*edx*/, int32_t /*arg*/) {
+int32_t __fastcall MenuObject_CommitSlotValue(Class_005fa9d4* self, void* /*edx*/, int32_t /*arg*/) {
     gp4::Regs r = {};
     r.esi = U32(self);
     if (self->field_710 == 7) {
@@ -99,4 +99,4 @@ int32_t __fastcall FUN_005d80d0(Class_005fa9d4* self, void* /*edx*/, int32_t /*a
     }
     return static_cast<int32_t>(self->field_710 & ~0xff);
 }
-GP4_IMPL(0x005d80d0, FUN_005d80d0, "thiscall(ptr[0x744]:{*bytes, 0x28:i32, 0x44:u32, 0x700:u8{0,1}, 0x710:i32{=5,6,7}, 0x738:u32{=0,1,2,3,0x38}, 0x73c:i32{=-1,0,1,2,3,4}, 0x740:u8{0,1}}, i32) -> i32; globals=fuzz:i32; gfields={0x00b471c4:ptr[0x100]:{0x10*57/4:ptr[0x40]:{0:u32{=0x005fa5b8}, 4:u32{=4,4,5}, 0x20:i32[-1..4], 0x28:ptr[0x20]:u32{0,1,2,3,4,5,6,7}}}, 0x00b36aa4:nptr[0x40]:bytes, 0x00b348f8*0x40/4:i32}")
+GP4_IMPL(0x005d80d0, MenuObject_CommitSlotValue, "thiscall(ptr[0x744]:{*bytes, 0x28:i32, 0x44:u32, 0x700:u8{0,1}, 0x710:i32{=5,6,7}, 0x738:u32{=0,1,2,3,0x38}, 0x73c:i32{=-1,0,1,2,3,4}, 0x740:u8{0,1}}, i32) -> i32; globals=fuzz:i32; gfields={0x00b471c4:ptr[0x100]:{0x10*57/4:ptr[0x40]:{0:u32{=0x005fa5b8}, 4:u32{=4,4,5}, 0x20:i32[-1..4], 0x28:ptr[0x20]:u32{0,1,2,3,4,5,6,7}}}, 0x00b36aa4:nptr[0x40]:bytes, 0x00b348f8*0x40/4:i32}")

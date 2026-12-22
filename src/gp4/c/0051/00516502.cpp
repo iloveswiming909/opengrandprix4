@@ -4,8 +4,9 @@
 // pushal/popal routine: [0x00a6987c] = 1, then esi = the selected car record [0x00679d30] and
 // 0x0044334d runs (its CF reports a recorded due time: `jb` keeps the 1); with CF clear
 // [0x00a6987c] becomes 0. Every GPR is restored; the flags are those 0x0044334d leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00516502
-void __cdecl FUN_00516502(gp4::Regs* r) {
+void __cdecl HudBridge_CalcViewCarRunningLapTimeBCD(gp4::Regs* r) {
     gp4::Regs c = *r;
     GP4_GLOBAL(uint32_t, 0x00a6987c) = 1u;
     c.esi = GP4_GLOBAL(uint32_t, 0x00679d30);
@@ -15,4 +16,4 @@ void __cdecl FUN_00516502(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00516502, FUN_00516502, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=order_00418f8f+state_0044334d")
+GP4_IMPL(0x00516502, HudBridge_CalcViewCarRunningLapTimeBCD, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=order_00418f8f+state_0044334d")

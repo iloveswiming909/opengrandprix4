@@ -7,6 +7,7 @@ static inline uint32_t DigitChar(uint32_t byteValue, bool high) {
     return nibble + 0x30u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051547e
 // Formats the lap-time dwords of a car record esi for the readout (event handler, no stack
 // arguments): clears the four cursor bytes 0x88fd94..97, sets 0x88fe14 = 4, takes the time
@@ -16,7 +17,7 @@ static inline uint32_t DigitChar(uint32_t byteValue, bool high) {
 // Then 0x88fe14 = -1, bit 4 of the byte +0x88 of the record is cleared and 0x954169 = 0xff.
 // pushal/popal around the body: only eax = t and ecx = the index byte differ from the entry
 // registers; the flags are those of the final `and byte [esi + 0x88], 0xef`.
-void __cdecl FUN_0051547e(gp4::Regs* r) {
+void __cdecl LcdElem03_LastSectorTime_ESI(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x0088fd94) = 0u;
     GP4_GLOBAL(uint8_t, 0x0088fd95) = 0u;
     GP4_GLOBAL(uint8_t, 0x0088fd96) = 0u;
@@ -63,4 +64,4 @@ void __cdecl FUN_0051547e(gp4::Regs* r) {
     r->ecx = index;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(flagByte));
 }
-GP4_IMPL(0x0051547e, FUN_0051547e, "regs(esi:rec[0x66fef0,0x41c,0..21]) -> (eax, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=times_00513f45")
+GP4_IMPL(0x0051547e, LcdElem03_LastSectorTime_ESI, "regs(esi:rec[0x66fef0,0x41c,0..21]) -> (eax, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=times_00513f45")

@@ -11,11 +11,13 @@ struct UnknownCoefficients_00411e3d {
 };
 
 // Soft-saturating angle response with an input offset: with v = (st0 + Offset20) * Scale00 and
-// w = v - (v - atan(v)) * Blend18, a = atan(w) * Gain08 is stored to DAT_00601480 (qword) and the
+// w = v - (v - atan(v)) * Blend18, a = atan(w) * Gain08 is stored to g_dTyre_LastMagicFormulaCurveAngle (qword) and the
 // result left in st0 is sin(a) * Output10 + Add28. Everything stays on the x87 stack (80-bit)
 // until the qword store.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dTyre_LastMagicFormulaCurveAngle.
 // FUNCTION: GP4 0x00411e3d
-void __cdecl FUN_00411e3d(gp4::Regs* r) {
+void __cdecl Tyre_Pacejka_MagicFormulaShifted_EAX(gp4::Regs* r) {
     using namespace gp4::x87;
     const UnknownCoefficients_00411e3d* coefficients = (const UnknownCoefficients_00411e3d*)r->eax;
 
@@ -30,4 +32,4 @@ void __cdecl FUN_00411e3d(gp4::Regs* r) {
 
     set_out_st(r, 0, result);
 }
-GP4_IMPL(0x00411e3d, FUN_00411e3d, "regs(eax:ptr[0x30]:f64, st0:f64) -> (st0)")
+GP4_IMPL(0x00411e3d, Tyre_Pacejka_MagicFormulaShifted_EAX, "regs(eax:ptr[0x30]:f64, st0:f64) -> (st0)")

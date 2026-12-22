@@ -10,8 +10,9 @@
 // second) byte, swapping the order bytes along. Registers are left as the loops leave them: ecx = 0,
 // esi = 0x00831acd, edi = 0x00831ab8, edx = the last time dword loaded (low byte cleared by the final
 // pass), eax / ebx from the last compare / swap, and the flags are those of the final `cmp dl, 0`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005488ca
-void __cdecl FUN_005488ca(gp4::Regs* r) {
+void __cdecl Results_CalcTeamRacePoints(gp4::Regs* r) {
     uint8_t* const rows = GP4_ARRAY(uint8_t, 0x00831ab9);
     uint8_t* const order = GP4_ARRAY(uint8_t, 0x00831aae);
     const uint8_t* const drivers = GP4_ARRAY(const uint8_t, 0x007c31dc);
@@ -108,4 +109,4 @@ void __cdecl FUN_005488ca(gp4::Regs* r) {
     r->edi = 0x00831ab8u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(0u, 0u));
 }
-GP4_IMPL(0x005488ca, FUN_005488ca, "regs(edx:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=order_00532396+pairs_005487cb")
+GP4_IMPL(0x005488ca, Results_CalcTeamRacePoints, "regs(edx:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=order_00532396+pairs_005487cb")

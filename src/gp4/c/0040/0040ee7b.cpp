@@ -36,8 +36,9 @@ static inline uint32_t compareFlags32(uint32_t left, uint32_t right) {
 // least 3 and 5 cars) and the delayed slot 0x00418fd0 is started with it unless byte 0x007c2e75 is
 // set. Registers: eax is the tag (or the count with its low byte replaced by [esi+0x7c] on late
 // exits), ecx = 0 and edx = cars >> 2 once the count is made; the flags are those of the last compare.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040ee7b
-void __cdecl FUN_0040ee7b(gp4::Regs* r) {
+void __cdecl Radio_QualiGridPositionMessage_ESI(gp4::Regs* r) {
     const uint8_t* self = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     const uint8_t mode = GP4_GLOBAL(uint8_t, 0x007c2ea9);
@@ -120,4 +121,4 @@ void __cdecl FUN_0040ee7b(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040ee7b, FUN_0040ee7b, "regs(eax:u32, ecx:u32, edx:u32, esi:ptr[0x2c4]:layout=rec_0040ee7b) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=state_0040ee7b")
+GP4_IMPL(0x0040ee7b, Radio_QualiGridPositionMessage_ESI, "regs(eax:u32, ecx:u32, edx:u32, esi:ptr[0x2c4]:layout=rec_0040ee7b) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=state_0040ee7b")

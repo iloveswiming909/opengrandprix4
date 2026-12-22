@@ -15,14 +15,16 @@ static inline uint32_t subFlags16(uint16_t left, uint16_t right) {
         | (left < right ? 1u : 0u);
 }
 
-// Zeroes the two running counters DAT_006269ac / DAT_006269b0, then walks the 0x160-byte track
+// Zeroes the two running counters g_nSideWork_Neg / g_nSideWork_Pos, then walks the 0x160-byte track
 // segment ring backwards from the lap start [0x00891504] ([0x00868558] + 0x100 + 1 steps, or one
 // when that count is negative), running 0x0043d38f on every segment; the walk wraps by
 // [0x00866ebc] when it drops below [0x00866ec0]. eax, ebx, ecx, edx and ebp are whatever the last
 // 0x0043d38f left, edi is the segment after the last step, the low word of esi is the counter
 // (0xffff at the end of a full walk) and the flags are those of the final `sub si, 1`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nSideWork_Neg, g_nSideWork_Pos.
 // FUNCTION: GP4 0x0043d4b1
-void __cdecl FUN_0043d4b1(gp4::Regs* r) {
+void __cdecl TrackSeg_BuildPassZones_MainBackwards(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x006269ac) = 0;
     GP4_GLOBAL(uint32_t, 0x006269b0) = 0;
 
@@ -56,4 +58,4 @@ void __cdecl FUN_0043d4b1(gp4::Regs* r) {
     r->esi = (r->esi & 0xffff0000u) | counter;
     r->eflags = (r->eflags & ~0x8d5u) | subFlags16(previous, 1u);
 }
-GP4_IMPL(0x0043d4b1, FUN_0043d4b1, "regs(ebx:u32, ecx:u32, esi:u32) -> (eax, ebx, ecx, edx, ebp, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_0043f696+ring_0043d30c+words_008943a0+tab_0043d5d8")
+GP4_IMPL(0x0043d4b1, TrackSeg_BuildPassZones_MainBackwards, "regs(ebx:u32, ecx:u32, esi:u32) -> (eax, ebx, ecx, edx, ebp, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_0043f696+ring_0043d30c+words_008943a0+tab_0043d5d8")

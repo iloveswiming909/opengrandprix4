@@ -5,8 +5,9 @@
 // 0x6975ec, then initialises four 0x700-entry tables: two word tables (0x9e1b20, 0x9e2920) to
 // 0xffff and two byte tables (0x9e3720, 0x9e3e20) to 0x14. Every GPR is restored; the flags are
 // those of the final `cmp ecx, 0x700` (equal).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051bfb6
-void __cdecl FUN_0051bfb6(gp4::Regs* r) {
+void __cdecl TexId_ResetTablesAndTexBufAlloc(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x0096a370) = 0u;
     GP4_GLOBAL(uint32_t, 0x006975e0) = GP4_GLOBAL(uint32_t, 0x007a8e36);
     GP4_GLOBAL(uint32_t, 0x006975dc) = 0x006975ecu;
@@ -20,4 +21,4 @@ void __cdecl FUN_0051bfb6(gp4::Regs* r) {
     } while (index != 0x700u);
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(index, 0x700u));
 }
-GP4_IMPL(0x0051bfb6, FUN_0051bfb6, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0051bfb6, TexId_ResetTablesAndTexBufAlloc, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

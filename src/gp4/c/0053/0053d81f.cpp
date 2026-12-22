@@ -15,6 +15,7 @@ static inline Unknown_MenuItem* menuItem(uint32_t address) {
     return reinterpret_cast<Unknown_MenuItem*>(static_cast<uintptr_t>(address));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053d81f
 // Walks the item chain of the current menu [0x0082fd34] and picks the item with the largest word +6
 // (starting from 0) among those with flag 0x40 in +0x1e and none of 0x30 in +0x1f (eax = its 1-based
@@ -23,7 +24,7 @@ static inline Unknown_MenuItem* menuItem(uint32_t address) {
 // and [0x0082fd45] becomes the pick's position. Without one the registers are left as the walk ended
 // (esi = 0) and the flags are those of `or eax, eax`; with one they are those of the last
 // `or byte [edi+0x1f], 0x40`.
-void __cdecl FUN_0053d81f(gp4::Regs* r) {
+void __cdecl MenuHotkey_End_FocusBottomItem(gp4::Regs* r) {
     uint32_t node = GP4_GLOBAL(uint32_t, 0x0082fd34);
     uint32_t hops = 0u;
     uint32_t pick = 0u;
@@ -71,4 +72,4 @@ void __cdecl FUN_0053d81f(gp4::Regs* r) {
     r->edi = pickedItem;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(flags1F));
 }
-GP4_IMPL(0x0053d81f, FUN_0053d81f, "regs(ebx:u32, ecx:u32, edi:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+sel_0053d879+state_0053d9a6")
+GP4_IMPL(0x0053d81f, MenuHotkey_End_FocusBottomItem, "regs(ebx:u32, ecx:u32, edi:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+sel_0053d879+state_0053d9a6")

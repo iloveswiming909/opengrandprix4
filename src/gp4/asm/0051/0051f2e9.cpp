@@ -24,8 +24,9 @@ struct Unknown_Lane {
 // bit 1 when +0x9c is set, or (unless 0xa53ad0 == 0 and 0x64594c == 1) when +0x138 is set; bit 2 the same
 // with +0x8a and +0x13e; bit 3 when +0x7a is set. The flags are those of the last instruction: the
 // closing `or byte [edi+0x9f], 8` when +0x7a is set, else `cmp word [edi+0x7a], 0xffff`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051f2e9
-void __cdecl FUN_0051f2e9(gp4::Regs* r) {
+void __cdecl TrackSeg_UpdateTyreMarkSlotFlags9F_EDI(gp4::Regs* r) {
     Unknown_Lane* lane = reinterpret_cast<Unknown_Lane*>(static_cast<uintptr_t>(r->edi));
     if (lane->Word88 != 0xffffu) {
         lane->Flags9f |= 1u;
@@ -50,4 +51,4 @@ void __cdecl FUN_0051f2e9(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0051f2e9, FUN_0051f2e9, "regs(edi:ptr[0x146]:u16{0xffff,0xffff,0,1,2}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0051f2e9, TrackSeg_UpdateTyreMarkSlotFlags9F_EDI, "regs(edi:ptr[0x146]:u16{0xffff,0xffff,0,1,2}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

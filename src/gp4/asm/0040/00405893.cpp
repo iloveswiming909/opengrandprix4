@@ -1,11 +1,12 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00405893
 // Stores the record pointer in edi at 0x00602d84 and 0x00602d88 and the signed word of the car in
 // esi at 0x006030d0 (-word +0x24a, or word +0xee when +0x24a is zero), runs the two pushal-wrapped
 // routines 0x004057cf and 0x004279ab, then clears 0x006030d0. eax keeps the stored value; every other
 // register is restored by their popal and the flags are those 0x004279ab leaves.
-void __cdecl FUN_00405893(gp4::Regs* r) {
+void __cdecl CornerSpeed_CalcMaxYawRateForPedalInput_ESI_EDI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     GP4_GLOBAL(uint32_t, 0x00602d84) = r->edi;
@@ -31,4 +32,4 @@ void __cdecl FUN_00405893(gp4::Regs* r) {
     r->eax = call.eax;
     r->eflags = (r->eflags & ~0x8d5u) | (call.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00405893, FUN_00405893, "regs(esi:ptr[0x28c]:i16[-1..1], edi:rec[0x8943a0,0x160,0..25]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00405893, CornerSpeed_CalcMaxYawRateForPedalInput_ESI_EDI, "regs(esi:ptr[0x28c]:i16[-1..1], edi:rec[0x8943a0,0x160,0..25]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -8,12 +8,13 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043b482
 // Car lateral offset in 32 bits (dx:ax). Car +0x70 (minus one, or two when car byte +0x71 bit 1 is
 // set and the segment angle is >= word 0x86856c) is multiplied by the wrap length word 0x868558;
 // the 16-bit segment angle (segment word +0x1a & 0x7ff, or the 0x405985 split of it when car byte
 // +0x8d bit 1 is set) is added. 0x934df0 is saved and restored around the use as scratch.
-void __cdecl FUN_0043b482(gp4::Regs* r) {
+void __cdecl Race_CalcProgressSegs_ESI_RetDX_AX(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t saved = GP4_GLOBAL(uint32_t, 0x00934df0);
     uint8_t* segment = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(GP4_FIELD(uint32_t, car, 0x1c)));
@@ -75,4 +76,4 @@ void __cdecl FUN_0043b482(gp4::Regs* r) {
     r->edx = edxHigh | highRes;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043b482, FUN_0043b482, "regs(eax:u32, ecx:u32, edx:u32, esi:rec[0x66fef0,0x41c,0..21]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+lap_0043b482")
+GP4_IMPL(0x0043b482, Race_CalcProgressSegs_ESI_RetDX_AX, "regs(eax:u32, ecx:u32, edx:u32, esi:rec[0x66fef0,0x41c,0..21]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+lap_0043b482")

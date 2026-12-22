@@ -35,8 +35,9 @@ static inline uint32_t cmpFlags32(uint32_t left, uint32_t right) {
 // [0x0062a044] and the entry count [0x0062a04c] (at least 1) to 0x0062a058 / 0x0062a05c, then runs
 // 0x00422632 (eax = that count), 0x004227e5, 0x004226ae, 0x0042257b and 0x00424625 in turn with the
 // register state each leaves. popal restores every register; the flags are the last callee's.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042458b
-void __cdecl FUN_0042458b(gp4::Regs* r) {
+void __cdecl PhysBody_CalcMassPropsFromShape_ESI(gp4::Regs* r) {
     const Unknown_0042458b_Esi* object = reinterpret_cast<const Unknown_0042458b_Esi*>(static_cast<uintptr_t>(r->esi));
 
     uint8_t* block = GP4_ARRAY(uint8_t, 0x006099c0) + object->Index6D * 0x5d8;
@@ -75,4 +76,4 @@ void __cdecl FUN_0042458b(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (call.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0042458b, FUN_0042458b, "regs(esi:ptr[0x75]:layout=rec_0042453d) -> (cf, pf, af, zf, sf, of); globals=layout=state_0042458b")
+GP4_IMPL(0x0042458b, PhysBody_CalcMassPropsFromShape_ESI, "regs(esi:ptr[0x75]:layout=rec_0042453d) -> (cf, pf, af, zf, sf, of); globals=layout=state_0042458b")

@@ -3,8 +3,9 @@
 
 // al += (byte [edx+9] >> 2) when ecx < 4 (signed), al -= it otherwise. Only the low byte of eax
 // changes; the flags are those of the 8-bit add/sub. ebx/ecx/edx are saved and restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055b74b
-void __cdecl FUN_0055b74b(gp4::Regs* r) {
+void __cdecl TrackTex_ShiftPhaseBySlotDir_AL_EDX_ECX(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edx));
     const uint32_t delta = static_cast<uint32_t>(GP4_FIELD(uint8_t, record, 9) >> 2);
     const uint32_t al = r->eax & 0xffu;
@@ -20,4 +21,4 @@ void __cdecl FUN_0055b74b(gp4::Regs* r) {
     r->eax = (r->eax & 0xffffff00u) | result;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0055b74b, FUN_0055b74b, "regs(eax:u32, ecx:i32[0..7], edx:ptr[0x40]:bytes) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0055b74b, TrackTex_ShiftPhaseBySlotDir_AL_EDX_ECX, "regs(eax:u32, ecx:i32[0..7], edx:ptr[0x40]:bytes) -> (eax, cf, pf, af, zf, sf, of)")

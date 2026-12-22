@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00557843
 // Sibling of 0x005578a4 that clears instead of sets: in mode 2 ([0x86857c]; otherwise only
 // esi += 2) the ring records after the high-water mark [0x871ca4] up to (excluding) the record ebx
@@ -9,7 +10,7 @@
 // (and with ~word), esi advances by 2 and 0x5577c5 turns the word into status bits (edx), which are
 // or-ed into the dword mask. eax ends as the dword mask with its low word replaced by the stream
 // word; edi is pushed/popped; the flags are those of the final `or [0x8705f4], edx`.
-void __cdecl FUN_00557843(gp4::Regs* r) {
+void __cdecl TrackCmd_OpEA_FeatBitsOn_Seg67BitsOff(gp4::Regs* r) {
     if (GP4_GLOBAL(uint8_t, 0x0086857c) != 2u) {
         const uint32_t before = r->esi;
         r->esi = before + 2u;
@@ -47,4 +48,4 @@ void __cdecl FUN_00557843(gp4::Regs* r) {
     r->esi = c.esi;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(GP4_GLOBAL(uint32_t, 0x008705f4)));
 }
-GP4_IMPL(0x00557843, FUN_00557843, "regs(ebx:rec[0x8943a0,0x160,0..29], esi:ptr[8]:bytes) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+mode_0086857c+mark_005578a4")
+GP4_IMPL(0x00557843, TrackCmd_OpEA_FeatBitsOn_Seg67BitsOff, "regs(ebx:rec[0x8943a0,0x160,0..29], esi:ptr[8]:bytes) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+mode_0086857c+mark_005578a4")

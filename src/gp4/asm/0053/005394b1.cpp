@@ -7,8 +7,9 @@
 // the cell the item points at (+0xe, returned in ebx) through 0x00539a13. Commands 5 and 6 clear the
 // dword [0x0082fd88]. edx comes back 0 for every command; the flags are those of the last writer on the
 // path.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005394b1
-void __cdecl FUN_005394b1(gp4::Regs* r) {
+void __cdecl MenuItem_SliderFromGuiValue_Handler(gp4::Regs* r) {
     const uint32_t command = r->edx;
     const uint32_t item = r->esi;
     uint32_t arith;
@@ -58,4 +59,4 @@ void __cdecl FUN_005394b1(gp4::Regs* r) {
     r->edx = 0u;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x005394b1, FUN_005394b1, "regs(eax:u32, ebx:u32, edx:u32{1,2,3,4,5,6,0,4,2,3}, esi:u32{=0x843040,0x843066,0x84308c,0x8430b2,0x8430d8,0x8430fe,0x843128,0x843152,0x84317c,0x8431a6,0x8431d0,0x8431fa,0x843224}) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0084300a+flag4_005394b1")
+GP4_IMPL(0x005394b1, MenuItem_SliderFromGuiValue_Handler, "regs(eax:u32, ebx:u32, edx:u32{1,2,3,4,5,6,0,4,2,3}, esi:u32{=0x843040,0x843066,0x84308c,0x8430b2,0x8430d8,0x8430fe,0x843128,0x843152,0x84317c,0x8431a6,0x8431d0,0x8431fa,0x843224}) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0084300a+flag4_005394b1")

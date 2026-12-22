@@ -6,8 +6,9 @@
 // 0x00965480 is taken from 0x00965490, bit 1 of 0x00965498 is cleared), then runs the two table/flag
 // routines 0x005516f3 and 0x00551685, sets 0x009654a0 = -1 and stores bit 4 of (0x00965480 | 0x00965488)
 // into 0x00866e14. Registers are restored by popal; the flags are those of the final `and eax, 0x10`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005515bc
-void __cdecl FUN_005515bc(gp4::Regs* r) {
+void __cdecl GfxDetail_BuildActiveMasksFromSettings(gp4::Regs* r) {
     const uint32_t m580 = GP4_GLOBAL(uint32_t, 0x00965580);
     GP4_GLOBAL(uint32_t, 0x0096547c) = GP4_GLOBAL(uint32_t, 0x007ad83c) & m580;
     GP4_GLOBAL(uint32_t, 0x00965484) = GP4_GLOBAL(uint32_t, 0x007ad808) & GP4_GLOBAL(uint32_t, 0x00965580);
@@ -28,4 +29,4 @@ void __cdecl FUN_005515bc(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00866e14) = bit;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(bit));
 }
-GP4_IMPL(0x005515bc, FUN_005515bc, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x005515bc, GfxDetail_BuildActiveMasksFromSettings, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

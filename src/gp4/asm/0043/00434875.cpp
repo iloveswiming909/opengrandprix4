@@ -10,8 +10,9 @@ static inline uint32_t parityFlag(uint32_t value) {
 }
 
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00434875
-void __cdecl FUN_00434875(gp4::Regs* r) {
+void __cdecl Car_HasGearboxFailure_CF(gp4::Regs* r) {
     const CarDynamicData* body = reinterpret_cast<const CarDynamicData*>(static_cast<uintptr_t>(r->esi));
     uint32_t flags;
 
@@ -33,4 +34,4 @@ void __cdecl FUN_00434875(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00434875, FUN_00434875, "regs(esi:ptr[0x95]:bytes) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00434875, Car_HasGearboxFailure_CF, "regs(esi:ptr[0x95]:bytes) -> (cf, pf, af, zf, sf, of)")

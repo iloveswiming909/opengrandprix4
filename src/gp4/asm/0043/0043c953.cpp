@@ -20,12 +20,14 @@ static inline uint32_t cmpFlags(uint32_t left, uint32_t right) {
 }
 
 // Snaps the 24.8 fixed-point value in eax to a band boundary. A blended threshold
-// v = ((a - d) * DAT_006227a0 >> 14) + d (d = 0x63b8a0 - 0x63b8a8, a = 0x63b8a4 - 0x63b8ac)
+// v = ((a - d) * g_nTyreChoice_ForecastWeight >> 14) + d (d = 0x63b8a0 - 0x63b8a8, a = 0x63b8a4 - 0x63b8ac)
 // decides, for bucket (eax + 0x80) >> 8 == 2: v < 0x34 -> 0x100, v >= 0x59 -> 0x300; for bucket
 // 4: v < 0x79 -> 0x300, v >= 0x99 -> 0x500. Everything else (other buckets, v inside a band)
 // returns eax unchanged. ebp and edx are saved and restored; the flags are those of the last cmp.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nTyreChoice_ForecastWeight.
 // FUNCTION: GP4 0x0043c953
-void __cdecl FUN_0043c953(gp4::Regs* r) {
+void __cdecl TyreChoice_SnapType2or4ByWetness_EAX(gp4::Regs* r) {
     const uint32_t input = r->eax;
 
     const uint32_t d = GP4_GLOBAL(uint32_t, 0x0063b8a0) - GP4_GLOBAL(uint32_t, 0x0063b8a8);
@@ -64,4 +66,4 @@ void __cdecl FUN_0043c953(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043c953, FUN_0043c953, "regs(eax:u32[0..0x600]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0043c1ba")
+GP4_IMPL(0x0043c953, TyreChoice_SnapType2or4ByWetness_EAX, "regs(eax:u32[0..0x600]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0043c1ba")

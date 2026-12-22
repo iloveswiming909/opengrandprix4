@@ -6,8 +6,9 @@ struct Object_005b7950 { const uint32_t* Vptr00; };
 
 typedef void(__fastcall* Method5c)(Object_005b7950* self, void* /*edx*/, void* buffer);
 
-// Clears the 0x2000-byte buffer at +0x694, then, if the object DAT_00b3d52c[index] exists, calls its
+// Clears the 0x2000-byte buffer at +0x694, then, if the object g_apGuiControlById[index] exists, calls its
 // thiscall virtual method +0x5c with the buffer. Returns the buffer.
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_apGuiControlById.
 // FUNCTION: GP4 0x005b7950
 void* __fastcall FUN_005b7950(uint8_t* self, void* /*edx*/, int32_t index) {
     uint32_t* buffer = reinterpret_cast<uint32_t*>(self + 0x694);

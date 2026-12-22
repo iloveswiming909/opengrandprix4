@@ -6,8 +6,9 @@
 // its dword +0x18 is taken; otherwise 0x00531859 looks the selector up in the device rows. The value
 // is returned in edx and, clamped to [dword 0x007a8dca, dword 0x007a8dce] (lower bound first), in
 // eax. The flags are those of the last `cmp eax, [0x7a8dce]`; the pushed registers are restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005318d1
-void __cdecl FUN_005318d1(gp4::Regs* r) {
+void __cdecl GfxDetail_GetTargetFrameTime_RetEAX(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -35,4 +36,4 @@ void __cdecl FUN_005318d1(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x005318d1, FUN_005318d1, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sel_00531859+rsrec_007ad638+recip_005318d1")
+GP4_IMPL(0x005318d1, GfxDetail_GetTargetFrameTime_RetEAX, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sel_00531859+rsrec_007ad638+recip_005318d1")

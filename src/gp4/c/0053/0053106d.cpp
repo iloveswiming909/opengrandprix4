@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053106d
 // Unless [0x007a97a3] != 0 and [0x0082741e] == 0 (then nothing happens; flags of that cmp), walks
 // the first [0x007a97a4] + 1 device records (0x3c bytes from 0x00827160) in step with the dword
@@ -11,7 +12,7 @@
 // lower w. Afterwards byte 0x007ad869 = 0xff and 0x007ad86c = best dword +0 - 1 when that is
 // nonzero, else 0x007ad869 = 0; eax = 0x00530774(). Register routine: ebx/esi end one past the
 // records/entries, ecx = 0, edi = 1 when a record was taken, edx = the last entry read.
-void __cdecl FUN_0053106d(gp4::Regs* r) {
+void __cdecl GfxCalib_PickBestDeviceByRecommendedMode(gp4::Regs* r) {
     const uint32_t enabled = GP4_GLOBAL(uint8_t, 0x007a97a3);
     uint32_t flags = gp4::flags::sub8(enabled, 0u);
     if (enabled != 0u) {
@@ -83,4 +84,4 @@ void __cdecl FUN_0053106d(gp4::Regs* r) {
     r->edi = taken;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0053106d, FUN_0053106d, "regs(edx:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=count_007a97a4+sel_00531859+dev_0053106d")
+GP4_IMPL(0x0053106d, GfxCalib_PickBestDeviceByRecommendedMode, "regs(edx:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=count_007a97a4+sel_00531859+dev_0053106d")

@@ -32,8 +32,9 @@ static inline uint32_t mulShift(int32_t a, int32_t b, int shift) {
     return static_cast<uint32_t>(static_cast<uint64_t>(product) >> shift);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042595c
-void __cdecl FUN_0042595c(gp4::Regs* r) {
+void __cdecl AI_RollCornerMistake_ESI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t input = r->eax;
     uint32_t edx = r->edx;
@@ -140,4 +141,4 @@ void __cdecl FUN_0042595c(gp4::Regs* r) {
     r->ebp = ebp;
     r->eflags = (r->eflags & ~0x8d5u) | logicFlags8(flags230);
 }
-GP4_IMPL(0x0042595c, FUN_0042595c, "regs(eax:u32, ecx:u32, edx:u32, ebp:u32, esi:ptr[0x423]:layout=rec_0042595c) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0042595c")
+GP4_IMPL(0x0042595c, AI_RollCornerMistake_ESI, "regs(eax:u32, ecx:u32, edx:u32, ebp:u32, esi:ptr[0x423]:layout=rec_0042595c) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0042595c")

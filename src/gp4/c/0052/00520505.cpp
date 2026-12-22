@@ -25,8 +25,9 @@ static void resetAndAdvance(gp4::Regs* r, uint32_t* eflags) {
 // once. Otherwise the byte [0x6f2f65] == 0xff does it only while a car record pointer [0x66d820] is
 // set, and then marks that record (flag bits 0x01 and 0x80 at +0x82) when it is also the current car
 // [0x679d30]. esi ends as the last pointer loaded; the flags are those of the last flag writer.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00520505
-void __cdecl FUN_00520505(gp4::Regs* r) {
+void __cdecl ReplaySnap_StorePendingSessionStartSnapshot(gp4::Regs* r) {
     uint32_t eflags = r->eflags;
 
     const uint32_t request = GP4_GLOBAL(uint8_t, 0x006f2f66);
@@ -66,4 +67,4 @@ void __cdecl FUN_00520505(gp4::Regs* r) {
     }
     r->eflags = eflags;
 }
-GP4_IMPL(0x00520505, FUN_00520505, "regs(eax:u32, esi:u32) -> (esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rows_00520584+slot_00520b1b+copy_0063b814+links_0066fef0+ptrs_0066d818+ring_008943a0+records_008943a0+segw_00441e25+words_008943a0+ptr_0086850c+ring_00520ad0; gfields={0x006f2f65:u8{=0,0xff,0xff}, 0x006f2f66:u8{=0,0xff,0xff}, 0x0066d820:u32{=0,0x0066fef0,0x00670310}, 0x00679d30:u32{=0x0066fef0,0x00670310}, 0x0066ff72:u8, 0x00670392:u8{0,1,0x80,0x81,0x7e,0xff}}")
+GP4_IMPL(0x00520505, ReplaySnap_StorePendingSessionStartSnapshot, "regs(eax:u32, esi:u32) -> (esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rows_00520584+slot_00520b1b+copy_0063b814+links_0066fef0+ptrs_0066d818+ring_008943a0+records_008943a0+segw_00441e25+words_008943a0+ptr_0086850c+ring_00520ad0; gfields={0x006f2f65:u8{=0,0xff,0xff}, 0x006f2f66:u8{=0,0xff,0xff}, 0x0066d820:u32{=0,0x0066fef0,0x00670310}, 0x00679d30:u32{=0x0066fef0,0x00670310}, 0x0066ff72:u8, 0x00670392:u8{0,1,0x80,0x81,0x7e,0xff}}")

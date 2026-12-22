@@ -13,8 +13,9 @@ static __declspec(noinline) uint32_t TableEntry(const uint32_t* table, uint32_t 
 // restores 0x88fd96/97 and 0x88fd9f/a0 (0x88fd94/95 stay changed). The flags are those of
 // `cmp byte [0x7a93b7], 0` on both paths; when active ax ends as the saved word at 0x88fd96 and
 // esi as the table entry.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00516bb2
-void __cdecl FUN_00516bb2(gp4::Regs* r) {
+void __cdecl NetLink_ShowDataMismatchMessage(gp4::Regs* r) {
     const uint8_t enabled = GP4_GLOBAL(uint8_t, 0x007a93b7);
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(enabled, 0u));
     if (enabled == 0u) {
@@ -47,4 +48,4 @@ void __cdecl FUN_00516bb2(gp4::Regs* r) {
 
     r->eax = (r->eax & 0xffff0000u) | (static_cast<uint32_t>(saved97) << 8) | saved96;
 }
-GP4_IMPL(0x00516bb2, FUN_00516bb2, "regs(eax:u32) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00516bb2, NetLink_ShowDataMismatchMessage, "regs(eax:u32) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

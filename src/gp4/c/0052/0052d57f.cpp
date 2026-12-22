@@ -29,8 +29,9 @@ static inline uint32_t ResetCursor(uint32_t node, uint32_t tableIfClear, uint32_
     return flags;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052d57f
-void __cdecl FUN_0052d57f(gp4::Regs* r) {
+void __cdecl DriverSelect_ClampDriverItemTextListPtrs(gp4::Regs* r) {
     uint32_t link = 0x0083e782u;
     for (int hop = 0; hop < 10; ++hop) {
         link = LoadLink(link);
@@ -41,4 +42,4 @@ void __cdecl FUN_0052d57f(gp4::Regs* r) {
     const uint32_t flags = ResetCursor(link, 0x0081e3f8u, 0x0081e408u);
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0052d57f, FUN_0052d57f, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=menu_0052d57f")
+GP4_IMPL(0x0052d57f, DriverSelect_ClampDriverItemTextListPtrs, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=menu_0052d57f")

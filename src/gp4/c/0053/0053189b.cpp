@@ -11,8 +11,9 @@ static __declspec(noinline) uint32_t RecordAddress(uint32_t index) {
 // (byte [ebx + 0x1d] = 0), both on the caller's ebx. eax is saved and restored; the flags are those of
 // `cmp byte [0x7ad869], 0` when disabled, else of the last `test dword [record + 8], 8` (the callees
 // leave them untouched).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053189b
-void __cdecl FUN_0053189b(gp4::Regs* r) {
+void __cdecl GfxDetail_ApplyDeviceCapsLimits_Unused(gp4::Regs* r) {
     const uint8_t enabled = GP4_GLOBAL(uint8_t, 0x007ad869);
     uint32_t arith = gp4::flags::sub8(enabled, 0u);
     if (enabled != 0u) {
@@ -33,4 +34,4 @@ void __cdecl FUN_0053189b(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0053189b, FUN_0053189b, "regs(ebx:ptr[0x40]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cb_00531648")
+GP4_IMPL(0x0053189b, GfxDetail_ApplyDeviceCapsLimits_Unused, "regs(ebx:ptr[0x40]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cb_00531648")

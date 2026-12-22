@@ -5,8 +5,9 @@
 // word at +6 of each record. The word at +4 selects an entry of the word table at 0x009e1b20; unless that
 // is 0xffff, the strip blender 0x0050dfd4 runs with edx = 0x006975ec + entry, esi = the record, ecx = the
 // index and edi unchanged. All registers are restored by popal.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0050e06d
-void __cdecl FUN_0050e06d(gp4::Regs* r) {
+void __cdecl TyreMarks_SegRecord_PaintAllTrackDecalsOfSeg_EBX_EDI(gp4::Regs* r) {
     const uint8_t* self = reinterpret_cast<const uint8_t*>(r->ebx);
     uint32_t index = *reinterpret_cast<const uint16_t*>(self + 0x98);
     if (index == 0) {
@@ -29,4 +30,4 @@ void __cdecl FUN_0050e06d(gp4::Regs* r) {
         index = *reinterpret_cast<uint16_t*>(record + 6);
     }
 }
-GP4_IMPL(0x0050e06d, FUN_0050e06d, "regs(ebx:ptr[0xa2]:{0x98:u32{=0,0x00030001,0x00020002,0x00010001}}, edi:ptr[0x100]:bytes) -> (); gfields={0x009e1b20:u32{=0xffffffff,0x0000ffff,0xffff0000,0,0}, 0x009e1b24:u32{=0xffffffff,0x0000ffff,0xffff0000,0,0}, 0x00965a3c:u32{=0x00020000,0x00020001,0x00020002,0x00020003}, 0x00965a44:u32{=0x00030000,0x00030001,0x00030002,0x00030003}, 0x00965a4c:u32{=0x00040000,0x00040001}}")
+GP4_IMPL(0x0050e06d, TyreMarks_SegRecord_PaintAllTrackDecalsOfSeg_EBX_EDI, "regs(ebx:ptr[0xa2]:{0x98:u32{=0,0x00030001,0x00020002,0x00010001}}, edi:ptr[0x100]:bytes) -> (); gfields={0x009e1b20:u32{=0xffffffff,0x0000ffff,0xffff0000,0,0}, 0x009e1b24:u32{=0xffffffff,0x0000ffff,0xffff0000,0,0}, 0x00965a3c:u32{=0x00020000,0x00020001,0x00020002,0x00020003}, 0x00965a44:u32{=0x00030000,0x00030001,0x00030002,0x00030003}, 0x00965a4c:u32{=0x00040000,0x00040001}}")

@@ -10,12 +10,13 @@ static inline uint8_t sum3(const uint8_t* lo) {
                                 table[(hi[2] << 8) | lo[2]]);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0050af6e
-void __cdecl FUN_0050af6e(gp4::Regs* /*r: pushal/popal keeps every register*/) {
+void __cdecl Light_CalcSunDirInViewSpace_NoReader(gp4::Regs* /*r: pushal/popal keeps every register*/) {
     const uint8_t* lo = reinterpret_cast<const uint8_t*>(0x008752d0);
     uint8_t* out = reinterpret_cast<uint8_t*>(0x009e1710);
     out[0] = sum3(lo);
     out[1] = sum3(lo + 3);
     out[2] = sum3(lo + 6);
 }
-GP4_IMPL(0x0050af6e, FUN_0050af6e, "regs() -> (ecx, edx); globals=fuzz:i32")
+GP4_IMPL(0x0050af6e, Light_CalcSunDirInViewSpace_NoReader, "regs() -> (ecx, edx); globals=fuzz:i32")

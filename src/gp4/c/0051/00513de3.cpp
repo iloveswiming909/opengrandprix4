@@ -12,8 +12,9 @@ static inline void Raise(gp4::Regs* r, uint32_t event) {
 // events 0, 1, 4, 5, 6, 7, 8, 0x1b, 9, 10, (0xd unless +0x82 bit 3), 0xf, 0x10, 0x15, 0x16, 0x13,
 // 0x19 and 0x1a, resetting the globals 0x88fda6 (byte), 0x893e0c, 0x893e08, 0x88fdac, 0x88fdb4,
 // 0x88fdb8 and 0x893e04 to their "none" values in between. The flags are the dispatcher's last.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00513de3
-void __cdecl FUN_00513de3(gp4::Regs* r) {
+void __cdecl LcdScreen_DrawBaseElements_ESI(gp4::Regs* r) {
     const uint32_t record = r->esi;
     GP4_GLOBAL(uint8_t, 0x0088fda6) = 0x7fu;
     Raise(r, 0u);
@@ -44,4 +45,4 @@ void __cdecl FUN_00513de3(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00893e04) = 0xffffffffu;
     Raise(r, 0x1au);
 }
-GP4_IMPL(0x00513de3, FUN_00513de3, "regs(eax:u32, ebx:u32, ecx:u32, edi:u32, esi:ptr[0x90]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=player_0040f8d9+disp_005141b8+events_00514152+times_00513f45")
+GP4_IMPL(0x00513de3, LcdScreen_DrawBaseElements_ESI, "regs(eax:u32, ebx:u32, ecx:u32, edi:u32, esi:ptr[0x90]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=player_0040f8d9+disp_005141b8+events_00514152+times_00513f45")

@@ -9,8 +9,9 @@
 // esi/edi follow: only `or esi, edi` changes a register (esi |= edi). The empty pushal/popal routine
 // 0x0054c8ca is called, then ecx counts 8 down to 0. The flags are those of the final `dec ecx`
 // (1 -> 0) with CF kept from the last `cmp si, di`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054c82f
-void __cdecl FUN_0054c82f(gp4::Regs* r) {
+void __cdecl SpeedTest_CpuBenchBody(gp4::Regs* r) {
     int32_t remainder = 0;
     const int64_t product = static_cast<int64_t>(0x1234) * static_cast<int64_t>(0x2345);
     const int32_t quotient = gp4::idiv64(product, 0x2345, &remainder);
@@ -48,4 +49,4 @@ void __cdecl FUN_0054c82f(gp4::Regs* r) {
     r->esi = esi;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::dec32(1u, c.eflags));
 }
-GP4_IMPL(0x0054c82f, FUN_0054c82f, "regs(edi:u32, esi:u32) -> (eax, ebx, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0054c82f, SpeedTest_CpuBenchBody, "regs(edi:u32, esi:u32) -> (eax, ebx, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -5,8 +5,9 @@
 // loaded from the sample request block [0x88f6cc] / [0x88f6d8] / [0x88f6d4] / [0x88f6d0] and the sample start
 // 0x00518758 runs; the four registers are pushed and popped around it, so only the flags of that routine remain.
 // When the byte is nonzero only the flags of the `test` change.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051850a
-void __cdecl FUN_0051850a(gp4::Regs* r) {
+void __cdecl Sound_StartRequestedSound(gp4::Regs* r) {
     const uint32_t off = GP4_GLOBAL(uint8_t, 0x0095404c);
     if (off != 0u) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(off));
@@ -24,4 +25,4 @@ void __cdecl FUN_0051850a(gp4::Regs* r) {
     gp4::call_regs(0x00518758, c);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0051850a, FUN_0051850a, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=full_00518b09+chan_005188f5+chan_00518654+snd_00518758")
+GP4_IMPL(0x0051850a, Sound_StartRequestedSound, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=full_00518b09+chan_005188f5+chan_00518654+snd_00518758")

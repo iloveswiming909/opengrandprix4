@@ -14,8 +14,9 @@ static inline uint32_t additionFlags32(uint32_t left, uint32_t right) {
         | ((~(left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041a099
-void __cdecl FUN_0041a099(gp4::Regs* r) {
+void __cdecl CarPerfTab_IntegrateVelXZ(gp4::Regs* r) {
     const int32_t scale = GP4_GLOBAL(int32_t, 0x0060384c);
 
     GP4_GLOBAL(int32_t, 0x0063804c) += static_cast<int32_t>(static_cast<int64_t>(GP4_GLOBAL(int32_t, 0x00637f60)) * scale >> 8);
@@ -30,4 +31,4 @@ void __cdecl FUN_0041a099(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(product >> 32);
     r->eflags = (r->eflags & ~0x8d5u) | additionFlags32(oldSecond, delta);
 }
-GP4_IMPL(0x0041a099, FUN_0041a099, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0041a099, CarPerfTab_IntegrateVelXZ, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

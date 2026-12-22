@@ -6,8 +6,9 @@
 // clock 0x0054e628) until the clock reaches [0x00830af8]; it goes round again while [0x007a9780] is
 // non-zero. One register block is threaded through the callees; the flags are those of the last
 // `cmp dword [0x7a9780], 0`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00541e8a
-void __cdecl FUN_00541e8a(gp4::Regs* r) {
+void __cdecl ScreenFade_RunFadeInLoopBlocking_ESI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -29,4 +30,4 @@ void __cdecl FUN_00541e8a(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x00541e8a, FUN_00541e8a, "regs(eax:u32, ebx:u32, esi:ptr[0x304]:bytes) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00541f51+timer_00838c4c; gfields={0x007a9784:u32{=0,1,2,3}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x00541e8a, ScreenFade_RunFadeInLoopBlocking_ESI, "regs(eax:u32, ebx:u32, esi:ptr[0x304]:bytes) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00541f51+timer_00838c4c; gfields={0x007a9784:u32{=0,1,2,3}}; emu=skip:win32 PeekMessageA")

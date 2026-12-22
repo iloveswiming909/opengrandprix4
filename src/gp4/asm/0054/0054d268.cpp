@@ -4,8 +4,9 @@
 // `lodsb`: al = *esi++. A zero byte copies the (unaligned) dword at 0x00833cc5 to 0x00833ccd and
 // leaves it in eax; any other byte leaves eax with only its low byte replaced. The flags are those
 // of `or al, al` (the jumps, mov and nop do not change them).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054d268
-void __cdecl FUN_0054d268(gp4::Regs* r) {
+void __cdecl MenuTextCtrl_Op05_SetLineStartX(gp4::Regs* r) {
     const uint8_t* p = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint8_t al = *p;
     r->esi = r->esi + 1u;
@@ -17,4 +18,4 @@ void __cdecl FUN_0054d268(gp4::Regs* r) {
         r->eax = v;
     }
 }
-GP4_IMPL(0x0054d268, FUN_0054d268, "regs(eax:u32, esi:ptr[0x40]:u8{0,0,1,0x41}) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0054d268, MenuTextCtrl_Op05_SetLineStartX, "regs(eax:u32, esi:ptr[0x40]:u8{0,0,1,0x41}) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

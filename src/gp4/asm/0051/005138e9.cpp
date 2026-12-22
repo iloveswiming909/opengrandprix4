@@ -4,8 +4,9 @@
 // Reads two dwords a, b from esi (lodsd twice) and runs 0x00510fad with ecx = eax = b - a, edx = 0, edi = 0.
 // The flags it passes in are those of `sub eax, edx` (b - a); eax, the other registers and the flags that come
 // back are the callee's.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005138e9
-void __cdecl FUN_005138e9(gp4::Regs* r) {
+void __cdecl Savegame_UnpackHotLapInputRange_ESI(gp4::Regs* r) {
     const uint32_t* src = reinterpret_cast<const uint32_t*>(r->esi);
     const uint32_t first = src[0];
     const uint32_t second = src[1];
@@ -29,4 +30,4 @@ void __cdecl FUN_005138e9(gp4::Regs* r) {
     r->edi = c.edi;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x005138e9, FUN_005138e9, "regs(esi:ptr[0x10]:bytes) -> (eax, ecx, edx, esi, edi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x005138e9, Savegame_UnpackHotLapInputRange_ESI, "regs(esi:ptr[0x10]:bytes) -> (eax, ecx, edx, esi, edi, cf, pf, af, zf, sf, of)")

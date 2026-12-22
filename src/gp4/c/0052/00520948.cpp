@@ -9,8 +9,9 @@
 // unless it already is 0xff. 0x00510fad (esi = record, edi = write offset [0x0066d834], ecx = 8, edx = 0 or
 // -1) writes the record to the replay file; when it leaves CF clear the offset advances by 8. The routine
 // returns CF clear after the advance (clc) or CF set (stc) when the write failed.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00520948
-void __cdecl FUN_00520948(gp4::Regs* r) {
+void __cdecl HotLapInput_RecordPlayerCar_CF(gp4::Regs* r) {
     const uint32_t car = GP4_GLOBAL(uint32_t, 0x0066d820);
     if (car == 0u) {
         r->eax = 0u;
@@ -65,4 +66,4 @@ void __cdecl FUN_00520948(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x0066d834) = offset + 8u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(offset, 8u) & ~gp4::flags::CF);
 }
-GP4_IMPL(0x00520948, FUN_00520948, "regs(ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cache_0053832b+ring_008943a0+cars_0066fef0+event_005207a9+rec_005208f8")
+GP4_IMPL(0x00520948, HotLapInput_RecordPlayerCar_CF, "regs(ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cache_0053832b+ring_008943a0+cars_0066fef0+event_005207a9+rec_005208f8")

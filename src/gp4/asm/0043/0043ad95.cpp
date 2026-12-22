@@ -1,12 +1,13 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043ad95
 // Rebuilds the two 64-byte "active" flag tables 0x00607b18 (cars with bit 2 of +0xcc, and the used object
 // slots) and 0x00607b58 (every car without bit 7 of +0x7a, and the used object slots) from the object slot
 // states 0x0063bcfc[22..63] and the 22 car records at 0x0066fef0, with the highest active index in
 // 0x006097ec. When there is one, 0x0043acb6 is run for every used slot 0..63 (with 0x006097fd = 0xff for a
 // car slot that is active in the first table); 0x0043af84 always runs last. The rep stosd needs DF clear.
-void __cdecl FUN_0043ad95(gp4::Regs* r) {
+void __cdecl PhysBodyColl_TestAllBodyPairs_PerTick(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -80,4 +81,4 @@ void __cdecl FUN_0043ad95(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0043ad95, FUN_0043ad95, "regs() -> (eax,ebx,ecx,esi,edi,cf,pf,af,zf,sf,of); globals=fuzz:i32+layout=cars_0066fef0+carx_0042fe2f+state_00437888+flags_00408f7b+ring_008943a0+words_008943a0+bytes_0063bcfc+state_0066d8c0+state_0043acb6+slots_0043ad30+recs_0063bd7c+list_0043aed0+objs_0043ad95")
+GP4_IMPL(0x0043ad95, PhysBodyColl_TestAllBodyPairs_PerTick, "regs() -> (eax,ebx,ecx,esi,edi,cf,pf,af,zf,sf,of); globals=fuzz:i32+layout=cars_0066fef0+carx_0042fe2f+state_00437888+flags_00408f7b+ring_008943a0+words_008943a0+bytes_0063bcfc+state_0066d8c0+state_0043acb6+slots_0043ad30+recs_0063bd7c+list_0043aed0+objs_0043ad95")

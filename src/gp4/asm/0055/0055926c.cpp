@@ -4,8 +4,9 @@
 // Stores the nibble value (byte 0x00874b4e) into byte [ebx+0x24]: the low nibble when dl is 0x20
 // (the high nibble kept), otherwise the high nibble (value << 4, the low nibble kept). al leaves
 // holding the value (shifted in the second case); the flags are those of the final `or`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055926c
-void __cdecl FUN_0055926c(gp4::Regs* r) {
+void __cdecl TrackFeatPat_SetSeg24NibbleFromValue_EBX_DL(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
     uint8_t al = GP4_GLOBAL(uint8_t, 0x00874b4e);
     uint8_t kept;
@@ -20,4 +21,4 @@ void __cdecl FUN_0055926c(gp4::Regs* r) {
     r->eax = (r->eax & 0xffffff00u) | al;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(result));
 }
-GP4_IMPL(0x0055926c, FUN_0055926c, "regs(eax:u32, edx:u32{0x20,0,0x41,0xff,0x120}, ebx:ptr[0x30]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0055926c, TrackFeatPat_SetSeg24NibbleFromValue_EBX_DL, "regs(eax:u32, edx:u32{0x20,0,0x41,0xff,0x120}, ebx:ptr[0x30]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

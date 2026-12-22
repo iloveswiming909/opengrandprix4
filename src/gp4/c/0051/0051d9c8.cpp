@@ -5,8 +5,9 @@
 // in 0x006f2c00, then polls 0x0054e6af until it reaches the limit dword 0x007ad8b8. The routine ends
 // with eax = the limit, edx = the last timer value and the flags of `cmp eax, edx`; with mode 1 only
 // the flags of `cmp byte [0x7aafdb], 1` are left.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051d9c8
-void __cdecl FUN_0051d9c8(gp4::Regs* r) {
+void __cdecl NetLinkFrame_HostWaitForTimeStep(gp4::Regs* r) {
     uint32_t flags = gp4::flags::sub8(GP4_GLOBAL(uint8_t, 0x007aafdb), 1u);
     if (GP4_GLOBAL(uint8_t, 0x007aafdb) != 1u) {
         gp4::Regs c = *r;
@@ -29,4 +30,4 @@ void __cdecl FUN_0051d9c8(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0051d9c8, FUN_0051d9c8, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rate_007ad8b8")
+GP4_IMPL(0x0051d9c8, NetLinkFrame_HostWaitForTimeStep, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rate_007ad8b8")

@@ -14,7 +14,7 @@ struct Unknown_004cb6c0_Record {
 // integer fields +0x10..+0x24 and +0x08 (unsigned) with their value scaled by the two float constants
 // 0x005f0a38 and 0x005f0d74.
 // FUNCTION: GP4 0x004cb6c0
-void __stdcall FUN_004cb6c0(int32_t index, Unknown_004cb6c0_Record* out) {
+void __stdcall Standings_CopyRecord(int32_t index, Unknown_004cb6c0_Record* out) {
     uint8_t* base = reinterpret_cast<uint8_t*>(gp4::cdecl_<0x0051ade3, int32_t>());
     const Unknown_004cb6c0_Record* src = reinterpret_cast<const Unknown_004cb6c0_Record*>(base + index * 0xa8);
     for (int i = 0; i < 0x2a; i++) {
@@ -30,4 +30,4 @@ void __stdcall FUN_004cb6c0(int32_t index, Unknown_004cb6c0_Record* out) {
     o[9] = narrow_f32(ext_i32(static_cast<int32_t>(src->Words[9])) * ext_f32(DAT_005f0a38) * ext_f32(DAT_005f0d74));
     o[2] = narrow_f32(ext_i64(static_cast<int64_t>(src->Words[2])) * ext_f32(DAT_005f0a38) * ext_f32(DAT_005f0d74));
 }
-GP4_IMPL(0x004cb6c0, FUN_004cb6c0, "stdcall(i32{=0}, ptr[0x100]:bytes) -> void")
+GP4_IMPL(0x004cb6c0, Standings_CopyRecord, "stdcall(i32{=0}, ptr[0x100]:bytes) -> void")

@@ -18,8 +18,9 @@ static inline uint32_t AddFlags(uint32_t lhs, uint32_t rhs, uint32_t result) {
 // al in its low six bits. Found: esi = that record, ah = the matching key, carry clear (flags of
 // the equal "cmp al, ah"). Not found: esi = one past the last record, ah = the last record's key,
 // carry set and the other flags those of the final "add esi, 0x41c". ecx is preserved.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043b83d
-void __cdecl FUN_0043b83d(gp4::Regs* r) {
+void __cdecl Car_FindByDriverId_AL_RetESI_CF(gp4::Regs* r) {
     const uint32_t wanted = r->eax & 0x3fu;
     const uint8_t* const records = GP4_ARRAY(uint8_t, 0x0066fef0);
 
@@ -44,4 +45,4 @@ void __cdecl FUN_0043b83d(gp4::Regs* r) {
     // add esi, 0x41c leaves its flags, then stc
     r->eflags = (r->eflags & ~0x8d5u) | (flags & ~1u) | 1u;
 }
-GP4_IMPL(0x0043b83d, FUN_0043b83d, "regs(eax:u32) -> (eax, esi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0043b83d, Car_FindByDriverId_AL_RetESI_CF, "regs(eax:u32) -> (eax, esi, cf, pf, af, zf, sf, of)")

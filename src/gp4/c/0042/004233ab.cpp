@@ -10,8 +10,9 @@ static inline uint32_t logicalFlags(uint32_t value) {
         | ((value & 0x80000000u) != 0u ? 0x80u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004233ab
-void __cdecl FUN_004233ab(gp4::Regs* r) {
+void __cdecl RigidBody_CalcObjContactPointMean(gp4::Regs* r) {
     const int32_t divisor = GP4_GLOBAL(int32_t, 0x00609840);
     if (divisor != 0) {
         const int32_t first = GP4_GLOBAL(int32_t, 0x00609834);
@@ -28,4 +29,4 @@ void __cdecl FUN_004233ab(gp4::Regs* r) {
     r->ebp = static_cast<uint32_t>(divisor);
     r->eflags = (r->eflags & ~0x8d5u) | logicalFlags(static_cast<uint32_t>(divisor));
 }
-GP4_IMPL(0x004233ab, FUN_004233ab, "regs(eax:i32, edx:i32) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=divide_00609834")
+GP4_IMPL(0x004233ab, RigidBody_CalcObjContactPointMean, "regs(eax:i32, edx:i32) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=divide_00609834")

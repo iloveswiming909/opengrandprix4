@@ -30,11 +30,12 @@ static inline uint32_t packNibbles(uint32_t value) {
     return static_cast<uint32_t>(low) | (static_cast<uint32_t>(high) << 4);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00410515
 // ebx = source record (words at +0x2c / +0x2e, high bytes used), esi = destination record
 // (bytes +0x266 / +0x267 written). Leaves eax = the first packed byte and the flags of the
 // final "or edx, ecx" (ecx and edx are restored).
-void __cdecl FUN_00410515(gp4::Regs* r) {
+void __cdecl CarSetup_ApplyDifferential_ESI_EBX(gp4::Regs* r) {
     uint8_t* const source = reinterpret_cast<uint8_t*>(r->ebx);
     uint8_t* const dest = reinterpret_cast<uint8_t*>(r->esi);
 
@@ -59,4 +60,4 @@ void __cdecl FUN_00410515(gp4::Regs* r) {
     r->eax = firstPacked;
     r->eflags = (r->eflags & ~0x8d5u) | logicFlags32(secondPacked);
 }
-GP4_IMPL(0x00410515, FUN_00410515, "regs(ebx:ptr[0x38]:bytes, esi:ptr[0x270]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00410515, CarSetup_ApplyDifferential_ESI_EBX, "regs(ebx:ptr[0x38]:bytes, esi:ptr[0x270]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -1,7 +1,7 @@
 #include <gp4/gp4.h>
 
 // FUNCTION: GP4 0x004f9680
-int __fastcall FUN_004f9680(uint8_t* self, void* /*edx*/) {
+int __fastcall D3D_ResetDeviceState(uint8_t* self, void* /*edx*/) {
     uint32_t* dw = reinterpret_cast<uint32_t*>(self);
     for (int i = 0; i < 0x19b; ++i) {
         dw[i] = 0;
@@ -49,4 +49,4 @@ int __fastcall FUN_004f9680(uint8_t* self, void* /*edx*/) {
     self[0x180] = 0;
     return 0;
 }
-GP4_IMPL(0x004f9680, FUN_004f9680, "thiscall(ptr[0x66c]:bytes) -> i32")
+GP4_IMPL(0x004f9680, D3D_ResetDeviceState, "thiscall(ptr[0x66c]:bytes) -> i32")

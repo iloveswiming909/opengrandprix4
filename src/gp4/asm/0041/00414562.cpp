@@ -21,10 +21,11 @@ static inline uint32_t cmpFlags(uint32_t left, uint32_t right, uint32_t bits) {
 }
 
 // Predicate for the record at esi: CF = 1 when its level byte [+0x235] is at least 3, the bearing/distance
-// from FUN_00414439 gives a distance (edx) below 0x6224fc and the bearing differs from the word [esi+0xe]
+// from Car_GetBearingDistToContactCar_ESI_RetAX_EDX_CF gives a distance (edx) below 0x6224fc and the bearing differs from the word [esi+0xe]
 // by less than 0x4000 (16-bit signed compare of the absolute difference). eax and edx are preserved.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00414562
-void __cdecl FUN_00414562(gp4::Regs* r) {
+void __cdecl Car_IsContactCarCloseAhead_CF(gp4::Regs* r) {
     const uint8_t* rec = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t flags;
     bool carry = false;
@@ -50,4 +51,4 @@ void __cdecl FUN_00414562(gp4::Regs* r) {
     flags = carry ? (flags | 1u) : (flags & ~1u);  // stc / clc
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00414562, FUN_00414562, "regs(eax:u32, edx:u32, esi:ptr[0x23d]:layout=rec_00414562) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00414562, Car_IsContactCarCloseAhead_CF, "regs(eax:u32, edx:u32, esi:ptr[0x23d]:layout=rec_00414562) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -10,8 +10,9 @@
 //   9 (other)  empty routine 0x0054e232 (inside a pushal/popal), then bit 7 set
 // edx comes back as the jump-table offset: (clamped selector * 4) + 0x0053dbd4, and the flags are those
 // of that `add`, or of the final `or`/`and` on the flag byte when a case touches it.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053dbbc
-void __cdecl FUN_0053dbbc(gp4::Regs* r) {
+void __cdecl MenuItem_DefaultEventFollowUp_EDX(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t selector = r->edx;
     if (selector >= 0xau) {
@@ -55,4 +56,4 @@ void __cdecl FUN_0053dbbc(gp4::Regs* r) {
     r->edx = offset + 0x0053dbd4u;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0053dbbc, FUN_0053dbbc, "regs(edx:u32[0..12], esi:ptr[0x40]:bytes) -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0053dbbc, MenuItem_DefaultEventFollowUp_EDX, "regs(edx:u32[0..12], esi:ptr[0x40]:bytes) -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -20,8 +20,9 @@ struct KeyEntry_533bc5 {
 // the length [0x008280f5] - 1 is below the limit [0x008280f1], 0x00533d9e inserts the character and
 // the cursor [0x008280ed] advances unless the width check ([0x00828107] set and eax + [0x00828113]
 // >= [0x008280e5]) removes it again with 0x00533dc5. 0x0054d6f2 is an empty measure stub.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00533ae7
-void __cdecl FUN_00533ae7(gp4::Regs* r) {
+void __cdecl TextInput_HandleKeyEvent(gp4::Regs* r) {
     const uint8_t gate = GP4_GLOBAL(uint8_t, 0x0082fd6a);
     if ((gate & 1u) == 0) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(gate & 1u));
@@ -101,4 +102,4 @@ void __cdecl FUN_00533ae7(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x008280ed) = cursor + 1u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::inc32(cursor, prev));
 }
-GP4_IMPL(0x00533ae7, FUN_00533ae7, "regs(eax:u32) -> (eax, ebx, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00533dc5+span_00533dc5+font_005339ed+chars_00828108+keys_00533ae7")
+GP4_IMPL(0x00533ae7, TextInput_HandleKeyEvent, "regs(eax:u32) -> (eax, ebx, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00533dc5+span_00533dc5+font_005339ed+chars_00828108+keys_00533ae7")

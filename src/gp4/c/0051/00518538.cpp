@@ -5,8 +5,9 @@
 // [0x0088f6cc] to the sound-channel release routine 0x00518816 (a pushal/popal routine that ends in
 // clc/stc). eax is restored by the pop; the flags are those the callee leaves (its stc/clc epilogue
 // replaces only CF).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00518538
-void __cdecl FUN_00518538(gp4::Regs* r) {
+void __cdecl Sound_StopRequestedSound(gp4::Regs* r) {
     gp4::Regs call = *r;
     call.st_in = 0;
     call.st_out = 0;
@@ -14,4 +15,4 @@ void __cdecl FUN_00518538(gp4::Regs* r) {
     gp4::call_regs(0x00518816, call);
     r->eflags = gp4::flags::merge(r->eflags, call.eflags);
 }
-GP4_IMPL(0x00518538, FUN_00518538, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=chan_005188f5+chan_00518654+rel_00518816")
+GP4_IMPL(0x00518538, Sound_StopRequestedSound, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=chan_005188f5+chan_00518654+rel_00518816")

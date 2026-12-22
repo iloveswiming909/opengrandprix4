@@ -1,11 +1,13 @@
 #include <gp4/gp4.h>
 #include <gp4/x87.h>
 
-// Converts the integers DAT_00607fc4 / 00607fc8 / 00607fcc to doubles at +0xa0 / +0xa8 / +0xb0 of the
+// Converts the integers g_nRigidBody_GravityAccel_X / 00607fc8 / 00607fcc to doubles at +0xa0 / +0xa8 / +0xb0 of the
 // body at 0x00622e98, multiplies them with 0x00401e2e (results at +0xb8 / +0xc0 / +0xc8) and rounds
-// the three results into DAT_00608238 / 0060823c / 00608240. edx is left holding the body address.
+// the three results into g_nRigidBody_GravityLocal_X_NoReader / 0060823c / 00608240. edx is left holding the body address.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nRigidBody_GravityAccel_X, g_nRigidBody_GravityLocal_X_NoReader.
 // FUNCTION: GP4 0x004218da
-void __cdecl FUN_004218da(gp4::Regs* r) {
+void __cdecl RigidBody_Dead_CalcGravityLocal(gp4::Regs* r) {
     uint8_t* body = GP4_ARRAY(uint8_t, 0x00622e98);
 
     GP4_FIELD(double, body, 0xa0) = static_cast<double>(GP4_GLOBAL(int32_t, 0x00607fc4));
@@ -19,4 +21,4 @@ void __cdecl FUN_004218da(gp4::Regs* r) {
     GP4_GLOBAL(int32_t, 0x0060823c) = gp4::x87::fistp32(GP4_FIELD(double, body, 0xc0));
     GP4_GLOBAL(int32_t, 0x00608240) = gp4::x87::fistp32(GP4_FIELD(double, body, 0xc8));
 }
-GP4_IMPL(0x004218da, FUN_004218da, "regs() -> (edx); globals=fuzz:i32+layout=view_00609860")
+GP4_IMPL(0x004218da, RigidBody_Dead_CalcGravityLocal, "regs() -> (edx); globals=fuzz:i32+layout=view_00609860")

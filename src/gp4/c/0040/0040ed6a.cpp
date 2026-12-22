@@ -24,11 +24,13 @@ static inline uint32_t subFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) >> 20);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nRace_StartGameTime.
 // FUNCTION: GP4 0x0040ed6a
-// When byte 0x007c2ea9 is 0x80, stores DAT_0066d814 - DAT_0066d838 - ebx in the dword table at
+// When byte 0x007c2ea9 is 0x80, stores raceClock - g_nRace_StartGameTime - ebx in the dword table at
 // 0x007c3208, slot ((byte [esi+0x7c] & 0x3f) - 1). pushal/popal preserve every GPR; the flags are
 // those of "cmp byte [0x7c2ea9], 0x80" when it differs, else of "sub ecx, 1" (the slot computation).
-void __cdecl FUN_0040ed6a(gp4::Regs* r) {
+void __cdecl Timing_RecordRaceTimeAtLine(gp4::Regs* r) {
     const uint32_t mode = GP4_GLOBAL(uint8_t, 0x007c2ea9);
     if (mode != 0x80u) {
         r->eflags = (r->eflags & ~0x8d5u) | cmpByteFlags(mode, 0x80u);
@@ -41,4 +43,4 @@ void __cdecl FUN_0040ed6a(gp4::Regs* r) {
     GP4_ARRAY(uint32_t, 0x007c3208)[(int32_t)(kind - 1u)] = value;
     r->eflags = (r->eflags & ~0x8d5u) | subFlags32(kind, 1u);
 }
-GP4_IMPL(0x0040ed6a, FUN_0040ed6a, "regs(ebx:u32, esi:ptr[0x84]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040ed6a, Timing_RecordRaceTimeAtLine, "regs(ebx:u32, esi:ptr[0x84]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

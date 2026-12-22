@@ -5,7 +5,7 @@
 // Constructor of Class_005fa7d4 (size 0x81c): base constructor 0x005ce0c0, three Member_005cd290
 // members, the Class_005fa138 member at +0x1a8, then the vtable and cleared state.
 // FUNCTION: GP4 0x005d27f0
-uint32_t __fastcall FUN_005d27f0(Class_005fa7d4* self, void* /*edx*/) {
+uint32_t __fastcall Class_005fa7d4_Constructor(Class_005fa7d4* self, void* /*edx*/) {
     gp4::thiscall_<0x005ce0c0, int>(self);
     gp4::thiscall_<0x005cd290, int>(&self->member_0e4);
     gp4::thiscall_<0x005cd290, int>(&self->member_124);
@@ -37,4 +37,4 @@ uint32_t __fastcall FUN_005d27f0(Class_005fa7d4* self, void* /*edx*/) {
     GP4_FIELD(float, self, 0x7b0) = gp4::x87::narrow_f32(q);
     return (uint32_t)self;
 }
-GP4_IMPL(0x005d27f0, FUN_005d27f0, "thiscall(ptr[0x820]:layout=type_Class_005fa7d4) -> i32; gfields={0x009ed5b8:i32[-1000..1000]}")
+GP4_IMPL(0x005d27f0, Class_005fa7d4_Constructor, "thiscall(ptr[0x820]:layout=type_Class_005fa7d4) -> i32; gfields={0x009ed5b8:i32[-1000..1000]}")

@@ -4,8 +4,9 @@
 // enters the key-wait loop in network mode and otherwise sets carry at once); then the screen event loop
 // 0x005330b0 runs and 0x0054ad3c closes the wait. Registers and flags come back from the last call that
 // ran.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053309c
-void __cdecl FUN_0053309c(gp4::Regs* r) {
+void __cdecl Menu_ReviewPerformance_RunInBusySection(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -16,4 +17,4 @@ void __cdecl FUN_0053309c(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x0053309c, FUN_0053309c, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_007aafd3; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0053309c, Menu_ReviewPerformance_RunInBusySection, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_007aafd3; emu=skip:win32 PeekMessageA")

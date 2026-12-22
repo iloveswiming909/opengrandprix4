@@ -4,8 +4,9 @@
 // Clears flag bits of the object record ebx with the mask dh: `and` on the bytes +0x2c, +0x30 and
 // +0x3c, then, only when the byte flag 0x00874b3e is zero, on +0x34 and +0x38. The flags are those
 // of the last `and` (+0x38 when it ran), else of `test byte [0x874b3e], 0xff`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00559253
-void __cdecl FUN_00559253(gp4::Regs* r) {
+void __cdecl TrackFeatPat_SegBitOffClearChangeMark_EBX_DL(gp4::Regs* r) {
     const uint8_t mask = static_cast<uint8_t>(r->edx >> 8);
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
 
@@ -22,4 +23,4 @@ void __cdecl FUN_00559253(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00559253, FUN_00559253, "regs(ebx:ptr[0x44]:bytes, edx:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00559253, TrackFeatPat_SegBitOffClearChangeMark_EBX_DL, "regs(ebx:ptr[0x44]:bytes, edx:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

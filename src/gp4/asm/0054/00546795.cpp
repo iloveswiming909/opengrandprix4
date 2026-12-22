@@ -6,8 +6,9 @@
 // the next store overwrites), appends the string of text id eax + 0x45 (the pointer table lookup 0x0054d1ad),
 // terminates it and draws the buffer with 0x0054d211. eax comes back 0, esi is the buffer, edi the end of the
 // copied source; the flags are those 0x0054d211 leaves after the `xor eax, eax`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00546795
-void __cdecl FUN_00546795(gp4::Regs* r) {
+void __cdecl MenuText_PrintOrdinal_EAX(gp4::Regs* r) {
     const int32_t number = static_cast<int32_t>(r->eax);
     uint32_t out = 0x00823100u;
 
@@ -53,4 +54,4 @@ void __cdecl FUN_00546795(gp4::Regs* r) {
     r->edi = source;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x00546795, FUN_00546795, "regs(eax:i32{=0,1,5,9,10,11,25,99,100,0x7f,0x123,0xbf0}) -> (eax, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_all_00835846+textout_0054d211")
+GP4_IMPL(0x00546795, MenuText_PrintOrdinal_EAX, "regs(eax:i32{=0,1,5,9,10,11,25,99,100,0x7f,0x123,0xbf0}) -> (eax, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_all_00835846+textout_0054d211")

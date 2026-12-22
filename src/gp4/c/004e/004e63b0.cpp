@@ -13,6 +13,7 @@
 // search wraps back to the slot before the start. Assigning a crew stamps
 // the car's recovery record (0xa95dd8, stride 0x38), sets the crew's state
 // to 0x17 and target car, and copies the request fields into the crew record.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004e63b0
 int __cdecl RecoveryCrew_AssignQueuedRequests()
 {

@@ -4,8 +4,9 @@
 // pushal/popal wrapper: 0x0040824b gives |dword +0x98| >> 8 of the selected car [0x00679d30]; that is
 // shifted right (sar) by 8, multiplied by 0x2ba and shifted right (shr) by 16 into [0x00a6987c].
 // popal restores every register; the flags are those of the final `shr eax, 16`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00516667
-void __cdecl FUN_00516667(gp4::Regs* r) {
+void __cdecl ViewCar_StoreSpeedInScratch(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -25,4 +26,4 @@ void __cdecl FUN_00516667(gp4::Regs* r) {
     flags |= ((previous ^ result) >> 31) & 1u ? gp4::flags::OF : 0u;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00516667, FUN_00516667, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptr_00679d30")
+GP4_IMPL(0x00516667, ViewCar_StoreSpeedInScratch, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptr_00679d30")

@@ -14,13 +14,15 @@ static inline uint32_t cmpZeroFlags(uint32_t value) {
 }
 
 // A negative value (eax) is scaled by 256, negated and multiplied by the cached reciprocal
-// DAT_00603e8c (0x00426091 refreshes it for the body pair esi / ebx), then by DAT_00603e90, and
-// shifted back by 8: eax = that result, edx = the first product (also stored to DAT_00603e94).
-// A non-negative value leaves eax alone, zeroes edx and DAT_00603e94 and keeps the flags of
+// g_nAiBrake_InvMeanDecel (0x00426091 refreshes it for the body pair esi / ebx), then by g_nAiBrake_DecelAtOwnSpeed, and
+// shifted back by 8: eax = that result, edx = the first product (also stored to g_nAiBrake_UsedShareQ14).
+// A non-negative value leaves eax alone, zeroes edx and g_nAiBrake_UsedShareQ14 and keeps the flags of
 // `cmp ecx, 0`; the negative path ends with the flags of `sar eax, 8`. Everything else is saved
 // and restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nAiBrake_DecelAtOwnSpeed, g_nAiBrake_InvMeanDecel, g_nAiBrake_UsedShareQ14.
 // FUNCTION: GP4 0x00426100
-void __cdecl FUN_00426100(gp4::Regs* r) {
+void __cdecl AiBrake_ScaleDecelByBrakeAbility_ESI_EBX_EAX(gp4::Regs* r) {
     const int32_t input = static_cast<int32_t>(r->eax);
 
     if (input >= 0) {
@@ -54,4 +56,4 @@ void __cdecl FUN_00426100(gp4::Regs* r) {
     r->edx = ratio;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00426100, FUN_00426100, "regs(eax:i32, esi:ptr[0xe8]:layout=rec_00426091, ebx:ptr[0xa0]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_00426091")
+GP4_IMPL(0x00426100, AiBrake_ScaleDecelByBrakeAbility_ESI_EBX_EAX, "regs(eax:i32, esi:ptr[0xe8]:layout=rec_00426091, ebx:ptr[0xa0]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_00426091")

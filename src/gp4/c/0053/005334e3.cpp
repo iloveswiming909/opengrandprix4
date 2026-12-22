@@ -5,8 +5,9 @@
 // chain 0x0084949a is flagged with the mask eax = 4 when the byte [0x007aafd8] is 0xff, else 0 (0x0053e4db),
 // and the screen loop 0x0053c8af runs. One register block is threaded through the calls; the flags before the
 // walk are those of `cmp byte [0x7aafd8], 0xff`, or of `xor eax, eax` when the byte differs.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005334e3
-void __cdecl FUN_005334e3(gp4::Regs* r) {
+void __cdecl Menu_Op66_RunRaceAgainMenu(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -27,4 +28,4 @@ void __cdecl FUN_005334e3(gp4::Regs* r) {
     gp4::call_regs(0x0053c8af, c);
     *r = c;
 }
-GP4_IMPL(0x005334e3, FUN_005334e3, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0044535c; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x005334e3, Menu_Op66_RunRaceAgainMenu, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0044535c; emu=skip:win32 PeekMessageA")

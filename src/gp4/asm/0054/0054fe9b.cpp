@@ -6,8 +6,9 @@
 // The empty routine 0x00531b3c runs, then 0x00531b2c (empty) inside pushal/popal with the corners moved 0xf
 // inwards (the adjustment is discarded by popal). The corners are then moved 0x10 inwards and the box is drawn
 // by 0x0054fee0, whose registers and flags are this routine's result.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054fe9b
-void __cdecl FUN_0054fe9b(gp4::Regs* r) {
+void __cdecl TextWin_Open_ESI(gp4::Regs* r) {
     const uint32_t box = r->esi;
     GP4_GLOBAL(uint32_t, 0x0083e6a2) = box;
 
@@ -46,4 +47,4 @@ void __cdecl FUN_0054fe9b(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0054fe9b, FUN_0054fe9b, "regs(esi:ptr[0x10]:layout=tboxrec_0054fee0, edx:u32) -> (eax, ebx, ecx, ebp, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+script_0054d798+log_004fd730+textout_0054d211+tbox2_0054fee0")
+GP4_IMPL(0x0054fe9b, TextWin_Open_ESI, "regs(esi:ptr[0x10]:layout=tboxrec_0054fee0, edx:u32) -> (eax, ebx, ecx, ebp, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+script_0054d798+log_004fd730+textout_0054d211+tbox2_0054fee0")

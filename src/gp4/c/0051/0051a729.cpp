@@ -10,8 +10,9 @@
 // The registers on return are the loop leftovers (esi past the last record, edx = 22, ecx = 0,
 // ebx = last entry, eax = last selected flag); the flags are those of the final
 // `cmp byte [0x007ad868], 0`, or of 0x0050a020 when it ran.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051a729
-void __cdecl FUN_0051a729(gp4::Regs* r) {
+void __cdecl AudioBridge_PerCarStubsAndCppUpdate(gp4::Regs* r) {
     uint32_t record = 0x0066fef0u;
     uint32_t entry = 0u;
     uint32_t selected = 0u;
@@ -62,4 +63,4 @@ void __cdecl FUN_0051a729(gp4::Regs* r) {
     r->esi = record;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0051a729, FUN_0051a729, "regs() -> (eax, ebx, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carbg_0066fef0+state_00418d27+box_00550798+sndgate_0051a78d+player_0040f8d9")
+GP4_IMPL(0x0051a729, AudioBridge_PerCarStubsAndCppUpdate, "regs() -> (eax, ebx, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carbg_0066fef0+state_00418d27+box_00550798+sndgate_0051a78d+player_0040f8d9")

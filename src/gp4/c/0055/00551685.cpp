@@ -4,8 +4,9 @@
 // Rewrites the dword 0x0096547c with itself, then loads the flag dword 0x00965484 into eax: when none of
 // the bits 0x00600030 is set the bits 0x001800c3 are cleared (and eax, 0xffe7ff3c). The result is
 // stored back and left in eax; the flags are those of the `test` or of the `and`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00551685
-void __cdecl FUN_00551685(gp4::Regs* r) {
+void __cdecl GfxDetail_ClearDependentBitsInMask2(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x0096547c) = GP4_GLOBAL(uint32_t, 0x0096547c);
     uint32_t value = GP4_GLOBAL(uint32_t, 0x00965484);
     uint32_t arith = gp4::flags::logic32(value & 0x00600030u);
@@ -17,4 +18,4 @@ void __cdecl FUN_00551685(gp4::Regs* r) {
     r->eax = value;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00551685, FUN_00551685, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00551685, GfxDetail_ClearDependentBitsInMask2, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -7,8 +7,9 @@
 // 0x0051cc50, 0x0051cc96 and 0x0051cb4c. One register block is threaded through every call (the callees
 // leave their registers live for the next one); popal restores every register, so only the flags of the last
 // callee survive.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051cedd
-void __cdecl FUN_0051cedd(gp4::Regs* r) {
+void __cdecl TexLoad_RunPostLoadSetupList(gp4::Regs* r) {
     gp4::Regs c = *r;
 
     gp4::call_regs(0x00551b3d, c);
@@ -36,4 +37,4 @@ void __cdecl FUN_0051cedd(gp4::Regs* r) {
 
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x0051cedd, FUN_0051cedd, "regs(cf:u32[0..1]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=copy_0051cac6+dw_00532d48+slots_0051cb69+tex_0051c6c3+ent_0051c91d+tex_0051c8e9+tex_0051c746+tex_0051c690+args_0051c865+slots_0051c894+slots_0051cc50+slots_0051cedd; maxinsn=16000000; wall=3600")
+GP4_IMPL(0x0051cedd, TexLoad_RunPostLoadSetupList, "regs(cf:u32[0..1]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=copy_0051cac6+dw_00532d48+slots_0051cb69+tex_0051c6c3+ent_0051c91d+tex_0051c8e9+tex_0051c746+tex_0051c690+args_0051c865+slots_0051c894+slots_0051cc50+slots_0051cedd; maxinsn=16000000; wall=3600")

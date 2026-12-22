@@ -25,8 +25,9 @@ static inline int32_t cosineTable(uint16_t angle) {
 // (each through the absolute value and the Q14 cosine table), stores c3 * c1 / d at 0x876fb0 and
 // c3 * c2 / d at 0x876fb4 (signed 64/32 truncating divisions). pushal/popal restore every register;
 // the flags are those of the last `imul` (idiv leaves them).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005524d5
-void __cdecl FUN_005524d5(gp4::Regs* r) {
+void __cdecl Light_CalcShadowOffsetPerHeight_NoReader(gp4::Regs* r) {
     const uint16_t angle1 = GP4_GLOBAL(uint16_t, 0x008911f6);
     const uint16_t angle2 = GP4_GLOBAL(uint16_t, 0x008911f8);
 
@@ -51,4 +52,4 @@ void __cdecl FUN_005524d5(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, imulFlags32(product2));
 }
-GP4_IMPL(0x005524d5, FUN_005524d5, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x008911f6:u16[0..0xffff], 0x008911f8:u16{=0x10,0x123,0x1234,0x3ffc,0x4000,0x4004,0x5555,0x7ff0,0x8010,0x9000,0xbfff,0xc000,0xe000,0xfff0}}")
+GP4_IMPL(0x005524d5, Light_CalcShadowOffsetPerHeight_NoReader, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x008911f6:u16[0..0xffff], 0x008911f8:u16{=0x10,0x123,0x1234,0x3ffc,0x4000,0x4004,0x5555,0x7ff0,0x8010,0x9000,0xbfff,0xc000,0xe000,0xfff0}}")

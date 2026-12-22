@@ -6,8 +6,9 @@
 // become 1. ebx and ecx are saved/restored; only the flags of the final
 // `dec ecx` (CF kept from the `add ebx, 0x14` before it) are left behind.
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054f753
-void __cdecl FUN_0054f753(gp4::Regs* r) {
+void __cdecl TrackMap_DisableAllCornerHotspots(gp4::Regs* r) {
     uint32_t entry = 0x00838ec1u;
     uint32_t flags = 0;
     for (uint32_t left = 0x22; left != 0; --left) {
@@ -22,4 +23,4 @@ void __cdecl FUN_0054f753(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0054f753, FUN_0054f753, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0054f753, TrackMap_DisableAllCornerHotspots, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

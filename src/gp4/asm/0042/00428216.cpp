@@ -56,8 +56,9 @@ static inline uint32_t nextSegment(uint32_t segment) {
 // length (0x4010f3), interpolates the word +0 between the segment [0x624814] records further on and
 // its successor, and returns min(|cos(h) << 10 / max(|len * sin(h) >> 14|, 0x100)|, 0x10000) with
 // h = (interpolated word - word [esi+0x18]) / 2. With no non-negative step at all it returns 0.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00428216
-void __cdecl FUN_00428216(gp4::Regs* r) {
+void __cdecl CornerLookahead_CalcTurnInCurvature_Right_ESI_EDI_RetEAX(gp4::Regs* r) {
     const uint32_t start = r->edi;
     uint8_t* vector = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
@@ -192,4 +193,4 @@ void __cdecl FUN_00428216(gp4::Regs* r) {
     r->ebp = static_cast<uint32_t>(cosine);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00428216, FUN_00428216, "regs(edi:rec[0x8943a0,0x160,0..29], esi:ptr[0x420]:layout=car_004129fa+car18_00428216) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+walk_00427f3c+look_00428216+hdg_00428216")
+GP4_IMPL(0x00428216, CornerLookahead_CalcTurnInCurvature_Right_ESI_EDI_RetEAX, "regs(edi:rec[0x8943a0,0x160,0..29], esi:ptr[0x420]:layout=car_004129fa+car18_00428216) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+walk_00427f3c+look_00428216+hdg_00428216")

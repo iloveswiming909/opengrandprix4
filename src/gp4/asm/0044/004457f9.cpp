@@ -3,8 +3,9 @@
 // Copies the record at esi to edi ([0x0062f8b8] bytes, whole dwords: rep movsd), then runs 0x0040b0da on the
 // copy (esi = the original edi), which rebases its pointer fields and leaves the flags. ecx ends 0, esi = the
 // original edi, edi = the end of the copy.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004457f9
-void __cdecl FUN_004457f9(gp4::Regs* r) {
+void __cdecl NetSync_PackCarRecord_ESI_EDI(gp4::Regs* r) {
     const uint32_t count = GP4_GLOBAL(uint32_t, 0x0062f8b8) >> 2;
     const uint32_t* source = reinterpret_cast<const uint32_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t* dest = reinterpret_cast<uint32_t*>(static_cast<uintptr_t>(r->edi));
@@ -27,4 +28,4 @@ void __cdecl FUN_004457f9(gp4::Regs* r) {
     r->edi = copyStart + count * 4u;
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x004457f9, FUN_004457f9, "regs(esi:ptr[0x41c]:bytes, edi:ptr[0x41c]:bytes) -> (ecx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=len_0062f8b8")
+GP4_IMPL(0x004457f9, NetSync_PackCarRecord_ESI_EDI, "regs(esi:ptr[0x41c]:bytes, edi:ptr[0x41c]:bytes) -> (ecx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=len_0062f8b8")

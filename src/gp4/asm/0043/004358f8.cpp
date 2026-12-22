@@ -24,9 +24,11 @@ static inline uint32_t addFlags(uint32_t a, uint32_t b, uint32_t sum) {
 }
 
 // Q14 fixed-point blend: the word at +0x418 of the body moves toward the value in eax by a
-// factor t = min(DAT_00603558 * DAT_00603858 >> 14, 0x4000) / 0x4000.
+// factor t = min(g_nSteerWheel_SmoothRateQ14 * g_nSimTimeStep_RelRefQ14 >> 14, 0x4000) / 0x4000.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nSimTimeStep_RelRefQ14, g_nSteerWheel_SmoothRateQ14.
 // FUNCTION: GP4 0x004358f8
-void __cdecl FUN_004358f8(gp4::Regs* r) {
+void __cdecl SteerWheel_SmoothAngle418_EAX(gp4::Regs* r) {
     Unknown_004358f8* body = reinterpret_cast<Unknown_004358f8*>(r->esi);
     const int32_t target = (int32_t)r->eax;
 
@@ -48,4 +50,4 @@ void __cdecl FUN_004358f8(gp4::Regs* r) {
     r->edx = (uint32_t)(uint64_t)(p2 >> 32);
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(scaledOld, scaledTarget, sum);
 }
-GP4_IMPL(0x004358f8, FUN_004358f8, "regs(eax:u32, esi:ptr[0x420]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004358f8, SteerWheel_SmoothAngle418_EAX, "regs(eax:u32, esi:ptr[0x420]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

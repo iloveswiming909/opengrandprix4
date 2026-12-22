@@ -7,9 +7,10 @@ struct Unknown_0044cb20 { uint8_t Unknown00[8]; IDirect3DDevice8* Device08; uint
 
 // Forwards its six stack arguments to IDirect3DDevice8::Clear (vtable +0x90) of the device held at +8 and returns the
 // HRESULT.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0044cb20
-int32_t __fastcall FUN_0044cb20(Unknown_0044cb20* self, void* /*edx*/, uint32_t count, const D3DRECT* rects,
+int32_t __fastcall D3DEngine_Clear(Unknown_0044cb20* self, void* /*edx*/, uint32_t count, const D3DRECT* rects,
                                 uint32_t flags, uint32_t color, float z, uint32_t stencil) {
     return self->Device08->Clear(count, rects, flags, color, z, stencil);
 }
-GP4_IMPL(0x0044cb20, FUN_0044cb20, "thiscall(ptr[0x100]:{8:ptr[0x10]:com=IDirect3DDevice8}, i32[0..2], nptr[0x40]:bytes, u32, u32, f32, u32) -> i32")
+GP4_IMPL(0x0044cb20, D3DEngine_Clear, "thiscall(ptr[0x100]:{8:ptr[0x10]:com=IDirect3DDevice8}, i32[0..2], nptr[0x40]:bytes, u32, u32, f32, u32) -> i32")

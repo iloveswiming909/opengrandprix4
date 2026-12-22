@@ -4,8 +4,9 @@
 // Percentage to Q14: eax is clamped to 0..100 (signed) and becomes (eax << 14) / 100 with the
 // remainder in edx (`xor edx, edx; mov ecx, 100; div ecx`); ecx = 100 is left behind. `div`
 // leaves the flags of the preceding `xor edx, edx` (ZF = PF = 1, the others clear).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005183e6
-void __cdecl FUN_005183e6(gp4::Regs* r) {
+void __cdecl Sound_PctToVolScale_EAX(gp4::Regs* r) {
     int32_t percent = static_cast<int32_t>(r->eax);
     if (percent > 100) {
         percent = 100;
@@ -19,4 +20,4 @@ void __cdecl FUN_005183e6(gp4::Regs* r) {
     r->ecx = 100u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(0u));
 }
-GP4_IMPL(0x005183e6, FUN_005183e6, "regs(eax:i32[-50..150]) -> (eax, ecx, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x005183e6, Sound_PctToVolScale_EAX, "regs(eax:i32[-50..150]) -> (eax, ecx, edx, cf, pf, af, zf, sf, of)")

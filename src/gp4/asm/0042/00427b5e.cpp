@@ -14,6 +14,7 @@ static inline uint32_t mulShift(int32_t a, int32_t b, int shift) {
     return static_cast<uint32_t>(static_cast<uint64_t>(product) >> shift);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00427b5e
 // esi = record, edi = block whose word at +2 feeds [0x603d48]. Clears bit 5 of
 // [esi+0x230]; [0x603d48] = ((sword [edi+2] * [0x622481]) >> 14) * [0x603854] >> 2.
@@ -21,7 +22,7 @@ static inline uint32_t mulShift(int32_t a, int32_t b, int shift) {
 // and returns (eax = [0x6247a8], ecx = 0, edx = high dword of the imul, flags of
 // "or ecx, ecx"); otherwise |ecx| goes through 0x0042790f (whose eax is added to
 // [0x603d48]) and then 0x00427880, whose registers and flags are the result.
-void __cdecl FUN_00427b5e(gp4::Regs* r) {
+void __cdecl Car_RacingLineTick_CalcSlopeAndCornerLimit_ESI_EDI(gp4::Regs* r) {
     uint8_t* const rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint8_t* const block = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->edi));
     const int32_t rate = GP4_GLOBAL(int32_t, 0x00603854);
@@ -65,4 +66,4 @@ void __cdecl FUN_00427b5e(gp4::Regs* r) {
     r->ebp = sub.ebp;
     r->eflags = sub.eflags;
 }
-GP4_IMPL(0x00427b5e, FUN_00427b5e, "regs(edi:ptr[0x40]:bytes, esi:ptr[0x290]:i32[-64..64]) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00427880")
+GP4_IMPL(0x00427b5e, Car_RacingLineTick_CalcSlopeAndCornerLimit_ESI_EDI, "regs(edi:ptr[0x40]:bytes, esi:ptr[0x290]:i32[-64..64]) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00427880")

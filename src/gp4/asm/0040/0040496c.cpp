@@ -30,8 +30,9 @@ struct Unknown_0040496c_Subject {
 // Refreshes the vector length at +0x98 (0x00404961), then adds the change of that length (16.16 fixed
 // point, truncated to integer) to the 16-bit value at +0xda, limiting its magnitude to
 // ([0x00629dbc] * [0x00603854]) >> 16. ebp keeps that limit, edx the old +0xda, eax the new +0xda.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040496c
-void __cdecl FUN_0040496c(gp4::Regs* r) {
+void __cdecl Car_RecalcSpeed_AccumSpeedChangeDA_ESI(gp4::Regs* r) {
     Unknown_0040496c_Subject* subject = reinterpret_cast<Unknown_0040496c_Subject*>(static_cast<uintptr_t>(r->esi));
 
     const int32_t oldLength = subject->Unknown98;
@@ -64,4 +65,4 @@ void __cdecl FUN_0040496c(gp4::Regs* r) {
     r->ebp = limit;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040496c, FUN_0040496c, "regs(esi:ptr[0xe8]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040496c, Car_RecalcSpeed_AccumSpeedChangeDA_ESI, "regs(esi:ptr[0xe8]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

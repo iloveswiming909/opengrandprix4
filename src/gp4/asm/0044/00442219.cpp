@@ -24,8 +24,9 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
 // mask is the dword at +8 (bit 31 cleared) and whose category byte is at +4. Clear: dword +4 is the byte
 // length, the records start at +8 (4-byte aligned) and repeat while edi < start + length - 4. Either way the
 // routine ends with `add edi, 4`, so the flags are those of that add.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00442219
-void __cdecl FUN_00442219(gp4::Regs* r) {
+void __cdecl CarAnimFb_ReplayLog_ApplyRecord_EDI(gp4::Regs* r) {
     gp4::Regs s = *r;
     s.st_in = 0;
     s.st_out = 0;
@@ -66,4 +67,4 @@ void __cdecl FUN_00442219(gp4::Regs* r) {
     r->edi = cursor + 4u;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00442219, FUN_00442219, "regs(edx:u32, edi:ptr[0x100]:i32[-64..64]) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=state_00433ff8")
+GP4_IMPL(0x00442219, CarAnimFb_ReplayLog_ApplyRecord_EDI, "regs(edx:u32, edi:ptr[0x100]:i32[-64..64]) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=state_00433ff8")

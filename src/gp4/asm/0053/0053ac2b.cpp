@@ -11,8 +11,9 @@
 // drawn by 0x0054d211, the latch flag is cleared by 0x0054cd61 and the colour is reset to 0x7fff.
 // pushal/popal restore every register; the flags are those of the test that skipped the item or the last
 // add of 0x0054cc96.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053ac2b
-void __cdecl FUN_0053ac2b(gp4::Regs* r) {
+void __cdecl MenuDraw_EditTextField(gp4::Regs* r) {
     uint8_t* item = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint8_t bits = GP4_FIELD(uint8_t, item, 0x1f);
     if ((bits & 0x10u) != 0u) {
@@ -67,4 +68,4 @@ void __cdecl FUN_0053ac2b(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0053ac2b, FUN_0053ac2b, "regs(esi:ptr[0x40]:{*bytes, 0xc:u8{=0,1,2}, 0xe:ptr[0x40]:u8{=0x20,0x41,0x42,0}, 0x1f:u8{=0,0x10,0x20,0x30,0x0f,0x2f}}, ebx:u32, ecx:u32, edx:u32) -> (cf, pf, af, zf, sf, of); globals=layout=textout_0054d211+list_00549db9; gfields={0x0082fd45:u8{=0,1,2}, 0x007aafd3:u8{=0xff,0xff,0,1}, 0x007ab1a0:u8{=0xff,0xff,0,1}, 0x007aafe0:u8{=0xff,0xff,0,1}, 0x00822248:i32{=0,1,0x100,0x7fff,0x8000,0x10000}}")
+GP4_IMPL(0x0053ac2b, MenuDraw_EditTextField, "regs(esi:ptr[0x40]:{*bytes, 0xc:u8{=0,1,2}, 0xe:ptr[0x40]:u8{=0x20,0x41,0x42,0}, 0x1f:u8{=0,0x10,0x20,0x30,0x0f,0x2f}}, ebx:u32, ecx:u32, edx:u32) -> (cf, pf, af, zf, sf, of); globals=layout=textout_0054d211+list_00549db9; gfields={0x0082fd45:u8{=0,1,2}, 0x007aafd3:u8{=0xff,0xff,0,1}, 0x007ab1a0:u8{=0xff,0xff,0,1}, 0x007aafe0:u8{=0xff,0xff,0,1}, 0x00822248:i32{=0,1,0x100,0x7fff,0x8000,0x10000}}")

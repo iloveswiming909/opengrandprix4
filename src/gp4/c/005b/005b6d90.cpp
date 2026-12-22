@@ -21,7 +21,7 @@ struct Unknown_005b6d90 {
 #define DAT_00b4764a GP4_GLOBAL(uint8_t, 0x00b4764a)
 
 // FUNCTION: GP4 0x005b6d90
-void __fastcall FUN_005b6d90(Unknown_005b6d90* self, void* /*edx*/, int32_t index) {
+void __fastcall Menu_SwitchInnerKind(Unknown_005b6d90* self, void* /*edx*/, int32_t index) {
     self->Saved269c = self->Saved640;
     self->Saved640 = 0;
     Unknown_005b6d90_Inner* inner = self->Inner26c8;
@@ -48,4 +48,4 @@ void __fastcall FUN_005b6d90(Unknown_005b6d90* self, void* /*edx*/, int32_t inde
         self->Flag00 = 1;
     }
 }
-GP4_IMPL(0x005b6d90, FUN_005b6d90, "thiscall(ptr[0x26e0]:{0x640:u32, 0x26c8:nptr[0x40]:{0*4/4:ptr[16]:com=IDirect3DVertexBuffer8, 0x14:i32, 0x18:i32, 0x1c:u32, 0x20:i32{=0x37,0x3b,0x44,1,2,3}}}, i32{=0x37,0x3b,0x44,1,2,3}) -> void; globals=layout=d3ddev_00b2e808; comfail=off")
+GP4_IMPL(0x005b6d90, Menu_SwitchInnerKind, "thiscall(ptr[0x26e0]:{0x640:u32, 0x26c8:nptr[0x40]:{0*4/4:ptr[16]:com=IDirect3DVertexBuffer8, 0x14:i32, 0x18:i32, 0x1c:u32, 0x20:i32{=0x37,0x3b,0x44,1,2,3}}}, i32{=0x37,0x3b,0x44,1,2,3}) -> void; globals=layout=d3ddev_00b2e808; comfail=off")

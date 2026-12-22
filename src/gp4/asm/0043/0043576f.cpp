@@ -39,12 +39,14 @@ static inline uint32_t limitedGain(uint32_t field, uint32_t* high) {
     return value;
 }
 
-// Adds four signed limited gains (dwords at +0x39c, +0x3a0, +0x3a4, +0x3a8 times DAT_00601cc8 >> 28,
+// Adds four signed limited gains (dwords at +0x39c, +0x3a0, +0x3a4, +0x3a8 times g_nTyre_RearRevsPerSpeedStep >> 28,
 // each limited to -0x3f..0x3f) to the four bytes of the dword at +0x210 (byte i gets gain i, wrapping per
 // byte). eax = the last gain, edx = the high product word of the last multiplication; the flags are those
 // of the last `add cl, al` with CF / OF replaced by those of the final `ror ecx, 8`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nTyre_RearRevsPerSpeedStep.
 // FUNCTION: GP4 0x0043576f
-void __cdecl FUN_0043576f(gp4::Regs* r) {
+void __cdecl Car_AdvanceWheelRotAngles_ESI(gp4::Regs* r) {
     uint8_t* body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t word = GP4_FIELD(uint32_t, body, 0x210);
 
@@ -67,4 +69,4 @@ void __cdecl FUN_0043576f(gp4::Regs* r) {
     r->edx = high;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043576f, FUN_0043576f, "regs(esi:ptr[0x3b0]:i32[-256..256]) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0043576f, Car_AdvanceWheelRotAngles_ESI, "regs(esi:ptr[0x3b0]:i32[-256..256]) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

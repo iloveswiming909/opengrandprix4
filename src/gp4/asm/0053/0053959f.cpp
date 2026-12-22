@@ -10,8 +10,9 @@
 // through the cell pointer +0xe by 0x00539a13 (ebx = the pointer). No rows (bottom < top) runs the empty
 // routine 0x0054e232 inside pushal/popal instead. Commands 5 and 6 clear the dword [0x0082fd88]. edx comes
 // back 0; the flags are those of the last writer on the path taken.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053959f
-void __cdecl FUN_0053959f(gp4::Regs* r) {
+void __cdecl MenuItem_SliderVerticalByMouseY_Handler(gp4::Regs* r) {
     const uint32_t command = r->edx;
     const uint32_t item = r->esi;
     uint32_t arith;
@@ -96,4 +97,4 @@ void __cdecl FUN_0053959f(gp4::Regs* r) {
     r->edx = 0u;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0053959f, FUN_0053959f, "regs(edx:u32{1,2,3,4,5,6,0,4,2,3}, esi:ptr[0x40]:layout=rec_00529ee2) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0053959f, MenuItem_SliderVerticalByMouseY_Handler, "regs(edx:u32{1,2,3,4,5,6,0,4,2,3}, esi:ptr[0x40]:layout=rec_00529ee2) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

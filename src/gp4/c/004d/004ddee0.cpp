@@ -29,7 +29,7 @@ static inline void FreeField(void** slot) {
 }
 
 // FUNCTION: GP4 0x004ddee0
-void __fastcall FUN_004ddee0(Unknown_004ddee0* self, void* /*edx*/) {
+void __fastcall RenderObject_FreeBuffers(Unknown_004ddee0* self, void* /*edx*/) {
     gp4::thiscall_<0x004ddfd0, void>(self);
     if (DAT_00a94c18 != nullptr) {
         gp4::thiscall_<0x004e8a90, void>(DAT_00a94c18);
@@ -44,4 +44,4 @@ void __fastcall FUN_004ddee0(Unknown_004ddee0* self, void* /*edx*/) {
     FreeField(&self->Buf94);
     FreeField(&self->Buf84);
 }
-GP4_IMPL(0x004ddee0, FUN_004ddee0, "thiscall(ptr[0xa0]:{8:nptr[0x80]:bytes, 0xc:nptr[0x80]:bytes, 0x84:nptr[0x80]:bytes, 0x88:nptr[0x170]:{0*0x5a/4:nptr[0x20]:bytes}, 0x8c:nptr[0x80]:bytes, 0x90:nptr[0x80]:bytes, 0x94:nptr[0x80]:bytes, 0x98:nptr[0x80]:bytes}) -> void; gfields={0x00a94c18:nptr[0x20]:u32{=0}}")
+GP4_IMPL(0x004ddee0, RenderObject_FreeBuffers, "thiscall(ptr[0xa0]:{8:nptr[0x80]:bytes, 0xc:nptr[0x80]:bytes, 0x84:nptr[0x80]:bytes, 0x88:nptr[0x170]:{0*0x5a/4:nptr[0x20]:bytes}, 0x8c:nptr[0x80]:bytes, 0x90:nptr[0x80]:bytes, 0x94:nptr[0x80]:bytes, 0x98:nptr[0x80]:bytes}) -> void; gfields={0x00a94c18:nptr[0x20]:u32{=0}}")

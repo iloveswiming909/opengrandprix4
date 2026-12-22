@@ -5,8 +5,9 @@
 // with the cached value at 0x00893e0c. A change updates the cache and the low byte copy at
 // 0x0086608c (eax = low byte, flags of that `and`); an unchanged value clears bit 2 of the
 // esi record byte +0x88 and sets 0x00954169 = 0xff (eax = the selector, flags of the byte `and`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00515095
-void __cdecl FUN_00515095(gp4::Regs* r) {
+void __cdecl LcdElem05_RunnersCount(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(r->esi);
     uint32_t value = GP4_GLOBAL(uint16_t, 0x0066d89c);
     if ((int8_t)GP4_GLOBAL(uint8_t, 0x007c2ea9) >= 0) {
@@ -27,4 +28,4 @@ void __cdecl FUN_00515095(gp4::Regs* r) {
     r->eax = value;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00515095, FUN_00515095, "regs(esi:ptr[0x90]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00515095, LcdElem05_RunnersCount, "regs(esi:ptr[0x90]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

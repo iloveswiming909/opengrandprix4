@@ -6,8 +6,9 @@
 // [0x88fe14] set to 6, 7, ..., 12 in turn (the registers the writer leaves are threaded into the
 // next call, as in the original). Afterwards [0x88fe14] = -1 and [0x88fe12] = 0. The registers come
 // back unchanged (popal); the flags are those the last writer call leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00514e5d
-void __cdecl FUN_00514e5d(gp4::Regs* r) {
+void __cdecl LcdText_DrawFixedLabelChars(gp4::Regs* r) {
     static const uint8_t kChars[7] = {0x50u, 0x46u, 0x4cu, 0x54u, 0x2eu, 0x3au, 0x2eu};
     gp4::Regs c = *r;
     GP4_GLOBAL(uint8_t, 0x0088fe12) = 0xffu;
@@ -24,4 +25,4 @@ void __cdecl FUN_00514e5d(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x0088fe12) = 0u;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00514e5d, FUN_00514e5d, "regs(eax:u32, edi:ptr[0x40]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=readout_00515187+glyph_0051d329")
+GP4_IMPL(0x00514e5d, LcdText_DrawFixedLabelChars, "regs(eax:u32, edi:ptr[0x40]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=readout_00515187+glyph_0051d329")

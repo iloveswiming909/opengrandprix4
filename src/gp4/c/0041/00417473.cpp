@@ -31,8 +31,9 @@ static __declspec(noinline) void rotatePair(gp4::Regs& call, uint8_t* base, uint
     *im = gp4::x87::fistp32(gp4::x87::out_st(call, 1));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00417473
-void __cdecl FUN_00417473(gp4::Regs* r) {
+void __cdecl Tyre_RotateFrontForcesToCarFrame(gp4::Regs* r) {
     uint8_t* base = GP4_ARRAY(uint8_t, 0x006380d8);
     gp4::Regs call = *r;
     call.ebx = 0x006380d8u;
@@ -42,4 +43,4 @@ void __cdecl FUN_00417473(gp4::Regs* r) {
 
     r->ebx = 0x006380d8u;
 }
-GP4_IMPL(0x00417473, FUN_00417473, "regs() -> (ebx); globals=fuzz:i32")
+GP4_IMPL(0x00417473, Tyre_RotateFrontForcesToCarFrame, "regs() -> (ebx); globals=fuzz:i32")

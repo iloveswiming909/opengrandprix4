@@ -36,7 +36,7 @@ struct Unknown_005cd790 {
 // Builds (or rebuilds) an image's vertex buffer: a 4-vertex quad when Border28
 // is 0, otherwise a 24-vertex two-strip border grid inset by Border28 texels.
 // FUNCTION: GP4 0x005cd790
-int32_t __fastcall FUN_005cd790(Unknown_005cd790* self, void* /*edx*/) {
+int32_t __fastcall Image_RebuildVB(Unknown_005cd790* self, void* /*edx*/) {
     int newBuffer = 0;
     if (self->Vertices00 != nullptr) {
         GP4_D3D_DEVICE->SetStreamSource(0, nullptr, 0);
@@ -152,4 +152,4 @@ int32_t __fastcall FUN_005cd790(Unknown_005cd790* self, void* /*edx*/) {
     }
     return result;
 }
-GP4_IMPL(0x005cd790, FUN_005cd790, "thiscall(ptr[0x100]:{0*4/4:nptr[16]:com=IDirect3DVertexBuffer8, 0x8:f32{=-1.0,0.5,1.0,10.0}, 0xc:f32{=-1.0,0.5,1.0,10.0}, 0x14:i32[-2..5], 0x18:u32{0,0xff000000,0xffffffff}, 0x1c:nptr[0x10]:f32, 0x20:f32{=0.25,0.5,1.0}, 0x24:f32{=0.25,0.5,1.0}, 0x28:i32{=0,64,128,512}}) -> i32; globals=layout=d3ddev_00b2e808; gfields={0x009ed5b8:i32[64..4096], 0x009ed5bc:i32[64..4096], 0x00b2e7c0:ptr[0x300]+0x80:i32[2..2048]}; comfail=off:IDirect3DVertexBuffer8::Lock")
+GP4_IMPL(0x005cd790, Image_RebuildVB, "thiscall(ptr[0x100]:{0*4/4:nptr[16]:com=IDirect3DVertexBuffer8, 0x8:f32{=-1.0,0.5,1.0,10.0}, 0xc:f32{=-1.0,0.5,1.0,10.0}, 0x14:i32[-2..5], 0x18:u32{0,0xff000000,0xffffffff}, 0x1c:nptr[0x10]:f32, 0x20:f32{=0.25,0.5,1.0}, 0x24:f32{=0.25,0.5,1.0}, 0x28:i32{=0,64,128,512}}) -> i32; globals=layout=d3ddev_00b2e808; gfields={0x009ed5b8:i32[64..4096], 0x009ed5bc:i32[64..4096], 0x00b2e7c0:ptr[0x300]+0x80:i32[2..2048]}; comfail=off:IDirect3DVertexBuffer8::Lock")

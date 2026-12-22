@@ -98,6 +98,7 @@ static inline void finish(gp4::Regs* r, const gp4::Regs& cpu, uint32_t flags) {
     r->eflags = (cpu.eflags & ~0x8d5u) | flags;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00436970
 // Swept collision of two cars (esi, ebx). Their positions (+0/+4) and headings (+0xe) are copied to the
 // collision objects 0x629e0c / 0x629e34, the per-step deltas are the velocities +0xa4/+0xa8 scaled by
@@ -107,7 +108,7 @@ static inline void finish(gp4::Regs* r, const gp4::Regs& cpu, uint32_t flags) {
 // steps back until they are apart (or the count runs out: then 0x0043687a separates them along the
 // line of centres), refines over 4 halvings, publishes the contact words for the player car
 // [0x679d30], writes the positions/headings back and returns stc.
-void __cdecl FUN_00436970(gp4::Regs* r) {
+void __cdecl CarColl_FindContactAndSeparate_ESI_EBX_CF(gp4::Regs* r) {
     uint8_t* first = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* second = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
     gp4::Regs cpu = scratchRegs(*r);
@@ -235,4 +236,4 @@ void __cdecl FUN_00436970(gp4::Regs* r) {
     GP4_FIELD(uint16_t, second, 0xe) = g16(0x00629e3c);
     finish(r, cpu, (flags & ~1u) | 1u);  // stc
 }
-GP4_IMPL(0x00436970, FUN_00436970, "regs(esi:ptr[0x420]:layout=car_0042ba87+obj_0043659c, ebx:ptr[0x420]:layout=car_0042ba87+obj_0043659c) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_00418756+pair_00436970")
+GP4_IMPL(0x00436970, CarColl_FindContactAndSeparate_ESI_EBX_CF, "regs(esi:ptr[0x420]:layout=car_0042ba87+obj_0043659c, ebx:ptr[0x420]:layout=car_0042ba87+obj_0043659c) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_00418756+pair_00436970")

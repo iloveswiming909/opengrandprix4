@@ -19,8 +19,9 @@ static inline uint32_t logicFlags32(uint32_t result) {
 
 // pushal ... popal around the release of the current car record [0x0066d820]: every register is
 // restored, only the flags of the last flag writer survive.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00442d50
-void __cdecl FUN_00442d50(gp4::Regs* r) {
+void __cdecl Player_HandControlledCarToComputer(gp4::Regs* r) {
     const uint32_t current = GP4_GLOBAL(uint32_t, 0x0066d820);
     uint32_t flags = logicFlags32(current);
     if (current != 0u) {
@@ -60,4 +61,4 @@ void __cdecl FUN_00442d50(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00442d50, FUN_00442d50, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0041104f+flags_00408f7b+carx_0042fe2f+stream_0062d1a0+words_0062d210+state_0066d8c0+cars_00443648+state_0040fa01")
+GP4_IMPL(0x00442d50, Player_HandControlledCarToComputer, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0041104f+flags_00408f7b+carx_0042fe2f+stream_0062d1a0+words_0062d210+state_0066d8c0+cars_00443648+state_0040fa01")

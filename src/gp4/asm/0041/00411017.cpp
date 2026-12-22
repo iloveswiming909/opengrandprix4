@@ -21,8 +21,9 @@ static inline uint32_t CmpFlags8(uint32_t a, uint32_t b) {
         | (((a ^ b) & (a ^ result) & 0x80u) << 4);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00411017
-void __cdecl FUN_00411017(gp4::Regs* r) {
+void __cdecl Car_GetPitRequestState_ESI_RetEAX(gp4::Regs* r) {
     const uint8_t* self = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t savedEbx = r->ebx;   // push ebx ... pop ebx
 
@@ -53,4 +54,4 @@ void __cdecl FUN_00411017(gp4::Regs* r) {
     r->ebx = savedEbx;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00411017, FUN_00411017, "regs(esi:ptr[0x106]:layout=rec_00411017) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_00411017")
+GP4_IMPL(0x00411017, Car_GetPitRequestState_ESI_RetEAX, "regs(esi:ptr[0x106]:layout=rec_00411017) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_00411017")

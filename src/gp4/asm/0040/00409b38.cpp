@@ -14,13 +14,14 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
         | ((~(left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00409b38
 // Finds the record (22 records of 0x41c bytes from 0x0066fef0) whose byte +0x7c equals the
 // partner of the body's byte +0x7c: the pair (table[2*(b73-1)], table[2*(b73-1)+1]) at 0x007c2a48
 // gives the other member when the body's id is the first one, else the first one is the target.
 // CF = 0 and ebx = the record when found; CF = 1 (flags of the final `add esi, 0x41c`) when not.
 // eax, ecx, edx and esi are preserved.
-void __cdecl FUN_00409b38(gp4::Regs* r) {
+void __cdecl Car_FindTeamMateCar_ESI_RetEBX_CF(gp4::Regs* r) {
     uint8_t* body = (uint8_t*)r->esi;
 
     const uint32_t pairOffset = ((uint32_t)GP4_FIELD(uint8_t, body, 0x73) - 1u) << 1;
@@ -46,4 +47,4 @@ void __cdecl FUN_00409b38(gp4::Regs* r) {
     const uint32_t end = (uint32_t)(uintptr_t)record;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags32(end - 0x41cu, 0x41cu) | 1u;
 }
-GP4_IMPL(0x00409b38, FUN_00409b38, "regs(esi:ptr[0x84]:bytes) -> (ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00409b38, Car_FindTeamMateCar_ESI_RetEBX_CF, "regs(esi:ptr[0x84]:bytes) -> (ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

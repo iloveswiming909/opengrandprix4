@@ -7,8 +7,9 @@
 // 0x4000 or above 0xc000, else to -3. Mode 0x80 only compares and leaves. eax/ecx/edx/edi are those
 // the callee leaves (edi = [0x00679b78], ax = the marker word); the flags are those of the last
 // `cmp` (`cmp byte [0x0066d7a4], 0x80`, `cmp ax, 0x4000` or `cmp ax, 0xc000`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00550d0b
-void __cdecl FUN_00550d0b(gp4::Regs* r) {
+void __cdecl TyreMarks_SetSlotStepFromViewDirection(gp4::Regs* r) {
     const uint8_t mode = GP4_GLOBAL(uint8_t, 0x0066d7a4);
     if (mode == 0x80u) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(mode, 0x80u));
@@ -41,4 +42,4 @@ void __cdecl FUN_00550d0b(gp4::Regs* r) {
     r->edi = c.edi;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00550d0b, FUN_00550d0b, "regs(eax:u32, ecx:u32, edx:u32, edi:u32) -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptr_00679b78+ring_00555b28+ring2_00526f21+ref_00679b90+mode_00550d0b")
+GP4_IMPL(0x00550d0b, TyreMarks_SetSlotStepFromViewDirection, "regs(eax:u32, ecx:u32, edx:u32, edi:u32) -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptr_00679b78+ring_00555b28+ring2_00526f21+ref_00679b90+mode_00550d0b")

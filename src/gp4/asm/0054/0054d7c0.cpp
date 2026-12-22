@@ -14,8 +14,9 @@
 // eax, ebx, ecx and edx are pushed and popped around the loop, so they come back unchanged; the handler
 // sees the live ecx (zero after a run copy). The flags on return are those of the `or al, al` that saw
 // the NUL (CF = OF = AF = SF = 0, ZF = PF = 1).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054d7c0
-void __cdecl FUN_0054d7c0(gp4::Regs* r) {
+void __cdecl Text_AppendStringWithCtrlCodes_ESI_EDI(gp4::Regs* r) {
     const uint32_t step = ((r->eflags & 0x400u) != 0u) ? 0xffffffffu : 1u;
     gp4::Regs live = *r;
     live.st_in = 0;
@@ -66,4 +67,4 @@ void __cdecl FUN_0054d7c0(gp4::Regs* r) {
     r->ebp = live.ebp;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(0u));
 }
-GP4_IMPL(0x0054d7c0, FUN_0054d7c0, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:ptr[0x40]:u8{0,0,1,2,3,4,5,0x13,0x14,0x30,0x31,0x41,0x42}, edi:ptr[0x400]:bytes) -> (esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=items_0054d7c0")
+GP4_IMPL(0x0054d7c0, Text_AppendStringWithCtrlCodes_ESI_EDI, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:ptr[0x40]:u8{0,0,1,2,3,4,5,0x13,0x14,0x30,0x31,0x41,0x42}, edi:ptr[0x400]:bytes) -> (esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=items_0054d7c0")

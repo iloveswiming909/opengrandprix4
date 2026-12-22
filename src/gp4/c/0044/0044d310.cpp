@@ -21,8 +21,9 @@ struct Unknown_0044d310 {
 // entry its value is overwritten; otherwise, if its flag byte is negative or the current value
 // differs from `value`, a new pending entry is appended. Returns 0 in eax. A regs routine: callers
 // read edx (slot, flag byte or old count, by path) and the flags left by the final `xor eax, eax`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0044d310
-void __cdecl FUN_0044d310(gp4::Regs* r, int32_t group, int32_t index, int32_t value) {
+void __cdecl D3DEngine_SetTextureStageState(gp4::Regs* r, int32_t group, int32_t index, int32_t value) {
     Unknown_0044d310* self = reinterpret_cast<Unknown_0044d310*>(r->ecx);
     const int32_t entry = group * 0x20 + index;
     uint32_t edx = static_cast<uint32_t>(self->Slot1378[entry]);
@@ -44,4 +45,4 @@ void __cdecl FUN_0044d310(gp4::Regs* r, int32_t group, int32_t index, int32_t va
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0044d310, FUN_0044d310, "regs(ecx:ptr[0x2000]:{*bytes, 0xe78*256/4:u32{=0,1,2}, 0x1378*256/4:u32{=0xffffffff,0,1,2}}, eax:u32, edx:u32, arg0:i32[0..7], arg1:i32[0..31], arg2:i32{=0,1,2}) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); pop=12")
+GP4_IMPL(0x0044d310, D3DEngine_SetTextureStageState, "regs(ecx:ptr[0x2000]:{*bytes, 0xe78*256/4:u32{=0,1,2}, 0x1378*256/4:u32{=0xffffffff,0,1,2}}, eax:u32, edx:u32, arg0:i32[0..7], arg1:i32[0..31], arg2:i32{=0,1,2}) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); pop=12")

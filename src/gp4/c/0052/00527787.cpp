@@ -11,8 +11,9 @@
 // The 32 bytes of each row are then expanded into 7 further 32-byte groups (0x00948c20 + row *
 // 0x100 ...): group k = (group k-1 & 0x1f1f1f1f) | k * 0x20202020, dword by dword.
 // popal keeps the flags of the final `cmp ebx, 0x20`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00527787
-void __cdecl FUN_00527787(gp4::Regs* r) {
+void __cdecl TyreMarkPal_BuildGroundDarkenTable_32x256(gp4::Regs* r) {
     const uint8_t* colours = GP4_ARRAY(const uint8_t, 0x00948b80);
     const uint8_t* shades = GP4_ARRAY(const uint8_t, 0x00923104);
     const uint8_t* remap = GP4_ARRAY(const uint8_t, 0x00948a58);
@@ -63,4 +64,4 @@ void __cdecl FUN_00527787(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(0x20u, 0x20u));
 }
-GP4_IMPL(0x00527787, FUN_00527787, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pal_00527787")
+GP4_IMPL(0x00527787, TyreMarkPal_BuildGroundDarkenTable_32x256, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pal_00527787")

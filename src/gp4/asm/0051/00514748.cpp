@@ -10,8 +10,9 @@ static inline bool isTerminator(uint32_t ch) {
 // (acc = acc*10 + (byte - '0'), no digit check). esi is left on the terminator, eax is the value
 // (negated for '-'), edx and ebp are restored. The flags are those of `or ebp, ebp` (sign +) or
 // of the final `neg eax` (sign -).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00514748
-void __cdecl FUN_00514748(gp4::Regs* r) {
+void __cdecl Lang3d_ParseSignedDecimal_ESI(gp4::Regs* r) {
     const uint8_t* p = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     bool negative = false;
 
@@ -49,4 +50,4 @@ void __cdecl FUN_00514748(gp4::Regs* r) {
     r->esi = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(p));
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00514748, FUN_00514748, "regs(esi:ptr[0x40]:u8{=0x30,0x31,0x35,0x39,0x41,0x7a,0x80,0xff,0x2d,0x2b,0x2c,0x0d,0x0a,0x20,0x09}) -> (eax, esi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00514748, Lang3d_ParseSignedDecimal_ESI, "regs(esi:ptr[0x40]:u8{=0x30,0x31,0x35,0x39,0x41,0x7a,0x80,0xff,0x2d,0x2b,0x2c,0x0d,0x0a,0x20,0x09}) -> (eax, esi, cf, pf, af, zf, sf, of)")

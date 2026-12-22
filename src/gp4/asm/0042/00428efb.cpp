@@ -13,10 +13,11 @@ static inline uint32_t logicFlags8(uint32_t result) {
     return parityFlag8(result) | ((result & 0xffu) == 0u ? 0x40u : 0u) | (result & 0x80u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00428efb
 // esi = car record, edi = track segment record (flag byte +0x51). Chooses between two ways of
 // filling the car's +0x1a4/+0x272/+0xfe/+0x9d group; the flags are those of the final `or [esi+0x9d]`.
-void __cdecl FUN_00428efb(gp4::Regs* r) {
+void __cdecl AI_SelectSteerLaneSet2_HoldOrWanted_ESI_EDI(gp4::Regs* r) {
     uint8_t* const car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* const segment = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
@@ -100,4 +101,4 @@ void __cdecl FUN_00428efb(gp4::Regs* r) {
     r->ebp = ebp;
     r->eflags = (r->eflags & ~0x8d5u) | logicFlags8(GP4_FIELD(uint8_t, car, 0x9d));
 }
-GP4_IMPL(0x00428efb, FUN_00428efb, "regs(edi:ptr[0x13d]:bytes,esi:ptr[0x29d]:layout=car_00431ffb+car_004035c3+car_0042b17e) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+ring_008943a0+records_008943a0+div_00403bb6+words_008943a0+tune_00428dc1")
+GP4_IMPL(0x00428efb, AI_SelectSteerLaneSet2_HoldOrWanted_ESI_EDI, "regs(edi:ptr[0x13d]:bytes,esi:ptr[0x29d]:layout=car_00431ffb+car_004035c3+car_0042b17e) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+ring_008943a0+records_008943a0+div_00403bb6+words_008943a0+tune_00428dc1")

@@ -41,8 +41,9 @@ static inline void setFlags(gp4::Regs& c, uint32_t flags) {
 // then either runs the 0x004431cf / 0x00443996 / 0x00442988 chain (0x007c2ea9 >= 0) or the 0x00443abb / 0x004438f8
 // chain with the two byte counters 0x0066d8ac (+2) and 0x0066d8ae (+0x20) whose carries trigger 0x0043b689 and
 // 0x00442018, ending in 0x004425e0. Registers and flags flow from callee to callee.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00443833
-void __cdecl FUN_00443833(gp4::Regs* r) {
+void __cdecl Session_UpdatePerStep_NetLink(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -90,4 +91,4 @@ void __cdecl FUN_00443833(gp4::Regs* r) {
     gp4::call_regs(0x004425e0, c);
     *r = c;
 }
-GP4_IMPL(0x00443833, FUN_00443833, "regs(ecx:u32) -> (eax, ecx, edx, ebx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+carcc_0043a785+ring_008943a0+records_008943a0+segw_00441e25+state_00441eb8+state_0040e949+flags_00432dcf+cars_00433d8d+state_00432f18+state_004320f2+lap_0043b482+cars_00443648+cars_004436f9+state_00442d1f+state_0044334d+state_0043b920+cur_0066d81c+cur_00852d30+stream_0062d1a0+stream_0062d1a8")
+GP4_IMPL(0x00443833, Session_UpdatePerStep_NetLink, "regs(ecx:u32) -> (eax, ecx, edx, ebx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+carcc_0043a785+ring_008943a0+records_008943a0+segw_00441e25+state_00441eb8+state_0040e949+flags_00432dcf+cars_00433d8d+state_00432f18+state_004320f2+lap_0043b482+cars_00443648+cars_004436f9+state_00442d1f+state_0044334d+state_0043b920+cur_0066d81c+cur_00852d30+stream_0062d1a0+stream_0062d1a8")

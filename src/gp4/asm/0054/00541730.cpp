@@ -6,8 +6,9 @@
 // edi past the two tables, ecx = 0, al = the last byte stored and the rest of eax as the last non-0xff
 // key's slot address left it (eax's upper bits otherwise unchanged). The flags are those of the final
 // `dec ecx` (1 -> 0) with CF = 0 (every earlier writer leaves it clear).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00541730
-void __cdecl FUN_00541730(gp4::Regs* r) {
+void __cdecl Net_CopyPlayerSpeedRankToCars(gp4::Regs* r) {
     const uint8_t* src = GP4_ARRAY(const uint8_t, 0x007c2a1c);
     uint8_t* dst = GP4_ARRAY(uint8_t, 0x007c2a32);
     uint32_t eax = r->eax;
@@ -32,4 +33,4 @@ void __cdecl FUN_00541730(gp4::Regs* r) {
     r->edi = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(dst));
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::dec32(1u, 0u));
 }
-GP4_IMPL(0x00541730, FUN_00541730, "regs(eax:u32) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=blocks_0054045b")
+GP4_IMPL(0x00541730, Net_CopyPlayerSpeedRankToCars, "regs(eax:u32) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=blocks_0054045b")

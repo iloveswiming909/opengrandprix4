@@ -6,8 +6,9 @@
 // [0x0082fd6b] bit 2, the countdown byte [0x007ab003] and a hit test (0x0053dd5f) against the
 // remembered item [0x0082fd88], picks an event code 2..8 into edx and [0x0082fd9c], sets bit 2 of
 // [0x0082fd6a], calls 0x0054ef3e and returns CF = 0; without an event CF = 1.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053c500
-void __cdecl FUN_0053c500(gp4::Regs* r) {
+void __cdecl MenuMouse_TranslateButtonsToEvent(gp4::Regs* r) {
     const uint32_t x = GP4_GLOBAL(uint32_t, 0x007a9460);
     const uint32_t y = GP4_GLOBAL(uint32_t, 0x007a9464);
     GP4_GLOBAL(uint32_t, 0x0082fd94) = x;
@@ -88,4 +89,4 @@ void __cdecl FUN_0053c500(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0053c500, FUN_0053c500, "regs(eax:u32, ebx:u32, edx:u32, esi:u32) -> (eax, ebx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0084300a+state_0053d9a6+mouse_0053c500")
+GP4_IMPL(0x0053c500, MenuMouse_TranslateButtonsToEvent, "regs(eax:u32, ebx:u32, edx:u32, esi:u32) -> (eax, ebx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0084300a+state_0053d9a6+mouse_0053c500")

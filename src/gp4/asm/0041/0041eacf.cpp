@@ -19,7 +19,7 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
         | ((~(left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
-// 0x0041eaa7: eax = -round(record.dword[0x150] * DAT_006f2a04 * esi) for the record in edi.
+// 0x0041eaa7: eax = -round(record.dword[0x150] * g_dTrackSeg_BankScale_2PowMinus28 * esi) for the record in edi.
 static inline uint32_t timeOffset(gp4::Regs& c, uint32_t record) {
     c.st_in = 0;
     c.st_out = 0;
@@ -52,8 +52,10 @@ static inline uint32_t recordDword(uint32_t record) {
 //   0x00637ffc = offset(next)     + next.dword[0xf4]
 // edi and esi are restored; eax is the last stored sum, edx the high product word of the last scale call
 // and the flags those of the last add (or of 0x0041e910).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dTrackSeg_BankScale_2PowMinus28.
 // FUNCTION: GP4 0x0041eacf
-void __cdecl FUN_0041eacf(gp4::Regs* r) {
+void __cdecl TrackSurf_GetHeightCtrlPoints4_EDI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.esi = r->edx;
     uint32_t record = r->edi;
@@ -110,4 +112,4 @@ void __cdecl FUN_0041eacf(gp4::Regs* r) {
     r->edx = c.edx;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags32(offset, field);
 }
-GP4_IMPL(0x0041eacf, FUN_0041eacf, "regs(edi:rec[0x8943a0,0x160,0..25], edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+records_008943a0+multiply_0040ce7b+dvar_0041eacf")
+GP4_IMPL(0x0041eacf, TrackSurf_GetHeightCtrlPoints4_EDI, "regs(edi:rec[0x8943a0,0x160,0..25], edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+records_008943a0+multiply_0040ce7b+dvar_0041eacf")

@@ -23,8 +23,9 @@ static inline uint32_t shl5Flags32(uint32_t value) {
 // of byte +0x6f is set, rescales them to the run-time car with 0x00444715), then copies the centroid (<< 5) to
 // +0x30/+0x34/+0x38, the inertias to +0x3c/+0x40/+0x44, the mass to +0x48 and the launch coefficient
 // [0x62a080] to +0x50/+0x54. pushal/popal keep every register; the flags are those of the last `shl eax, 5`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00444837
-void __cdecl FUN_00444837(gp4::Regs* r) {
+void __cdecl PhysBody_CalcMassCoGInertiaForPartMask_EBX(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -53,4 +54,4 @@ void __cdecl FUN_00444837(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | shl5Flags32(centroidZ);
 }
-GP4_IMPL(0x00444837, FUN_00444837, "regs(ebx:ptr[0x80]:layout=rec_00424878+mask_00444837) -> (cf, pf, af, zf, sf, of); globals=layout=state_00444517+state_00424a21")
+GP4_IMPL(0x00444837, PhysBody_CalcMassCoGInertiaForPartMask_EBX, "regs(ebx:ptr[0x80]:layout=rec_00424878+mask_00444837) -> (cf, pf, af, zf, sf, of); globals=layout=state_00444517+state_00424a21")

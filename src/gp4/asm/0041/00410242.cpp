@@ -26,13 +26,15 @@ static inline int32_t clampedSample(const uint8_t* source, uint32_t index) {
     return value;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nDamper_BumpFactorQ14, g_nDamper_KneeSpeedBump, g_nDamper_KneeSpeedRebound, g_nSusp_DamperUnitQ14.
 // FUNCTION: GP4 0x00410242
 // Per-index (ecx) filter coefficients written to the dword slots esi[0x3ac..0x3fc + ecx*4], four-dword
-// (0x10 byte) groups apart. The Q14 product of the clamped byte at ebx[ecx+0x20] and DAT_00601d6c goes
-// to groups 0x3ac and 0x3bc; that times DAT_00601e60 (Q14) to 0x3cc and 0x3dc; -DAT_00601e50 times the
-// first and -DAT_00601e54 times the third are shifted by 10 into 0x3ec and 0x3fc. ebp = the value of the
+// (0x10 byte) groups apart. The Q14 product of the clamped byte at ebx[ecx+0x20] and g_nSusp_DamperUnitQ14 goes
+// to groups 0x3ac and 0x3bc; that times g_nDamper_BumpFactorQ14 (Q14) to 0x3cc and 0x3dc; -g_nDamper_KneeSpeedRebound times the
+// first and -g_nDamper_KneeSpeedBump times the third are shifted by 10 into 0x3ec and 0x3fc. ebp = the value of the
 // 0x3cc group, eax/edx = the last product (shifted / high dword); the flags are those of the last shrd.
-void __cdecl FUN_00410242(gp4::Regs* r) {
+void __cdecl CarSetup_ApplyDampersLevel1_ECXwheel(gp4::Regs* r) {
     const uint8_t* source = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->ebx));
     uint8_t* dest = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t index = r->ecx;
@@ -74,4 +76,4 @@ void __cdecl FUN_00410242(gp4::Regs* r) {
     r->ebp = second;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00410242, FUN_00410242, "regs(ebx:ptr[0x40]:bytes, ecx:u32[0..15], esi:ptr[0x448]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00410242, CarSetup_ApplyDampersLevel1_ECXwheel, "regs(ebx:ptr[0x40]:bytes, ecx:u32[0..15], esi:ptr[0x448]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

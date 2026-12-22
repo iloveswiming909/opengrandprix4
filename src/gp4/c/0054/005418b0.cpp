@@ -4,8 +4,9 @@
 // Runs the screen test 0x005419d7 and returns a carry flag: clear when it left ZF clear; with ZF set it
 // runs 0x0054032a and returns CF = (dword [0x830840] != 0) with the other flags of
 // `cmp dword [0x830840], 0`. Registers come back as 0x0054032a leaves them.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005418b0
-void __cdecl FUN_005418b0(gp4::Regs* r) {
+void __cdecl MemBlockXfer_PollSend_CFmore(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -20,4 +21,4 @@ void __cdecl FUN_005418b0(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x005418b0, FUN_005418b0, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x00830840:u32{=0,1,5}, 0x007ab020:u8{=0,1,2,3}}")
+GP4_IMPL(0x005418b0, MemBlockXfer_PollSend_CFmore, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x00830840:u32{=0,1,5}, 0x007ab020:u8{=0,1,2,3}}")

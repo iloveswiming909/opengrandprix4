@@ -7,8 +7,9 @@
 // and, when the previous record of that side is not its immediate neighbour, the run between them is
 // interpolated (0x00559e7d with ebx = run start for side 0, 0x00559f4d with esi = run start for side 1).
 // The loop ends on `cmp edi, [0x866eb8]; jne`, so the flags are those of that final compare (zero).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055a01d
-void __cdecl FUN_0055a01d(gp4::Regs* r) {
+void __cdecl TrackBound_DefaultsAndGapFill_AllSegs_RelMode(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.edi = GP4_GLOBAL(uint32_t, 0x00866ec0);
     gp4::call_regs(0x00559df7, c);
@@ -54,4 +55,4 @@ void __cdecl FUN_0055a01d(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0055a01d, FUN_0055a01d, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=multiply_0040ce7b+lerp_00556791+ring_00555b28+geo_005558c6+bits_0055616f; wall=3600")
+GP4_IMPL(0x0055a01d, TrackBound_DefaultsAndGapFill_AllSegs_RelMode, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=multiply_0040ce7b+lerp_00556791+ring_00555b28+geo_005558c6+bits_0055616f; wall=3600")

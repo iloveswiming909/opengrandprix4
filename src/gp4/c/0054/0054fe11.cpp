@@ -17,8 +17,9 @@ struct ScaleBox {
 // x = (x1 - x0 + 1) * Numerator / Denominator (0 for a zero denominator) + x0 - 1. If x >= x0 (signed)
 // the value 0x1194 is passed to 0x00531af4 and the empty routine 0x00531b2e runs. popal restores
 // every register; the flags are those of `cmp x, x0` when skipped, else those 0x00531af4 leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054fe11
-void __cdecl FUN_0054fe11(gp4::Regs* r) {
+void __cdecl ProgressWin_DrawBar(gp4::Regs* r) {
     const ScaleBox* box = reinterpret_cast<const ScaleBox*>(static_cast<uintptr_t>(GP4_GLOBAL(uint32_t, 0x0083e69e)));
     const uint32_t left = box->Word08;
     const uint32_t right = box->Word0c;
@@ -66,4 +67,4 @@ void __cdecl FUN_0054fe11(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0054fe11, FUN_0054fe11, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+boxp_0054fe11")
+GP4_IMPL(0x0054fe11, ProgressWin_DrawBar, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+boxp_0054fe11")

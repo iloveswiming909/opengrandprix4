@@ -6,8 +6,9 @@
 // dword and decrements the counter 0x0082801c. Then GlobalHandle(key) (thunk 0x005a4924) and, when it
 // returns a handle, GlobalFree(handle) (thunk 0x005a48d6) run with the live registers. eax/ecx/edx/
 // flags are whatever the last call leaves; the `or eax, eax` flags are kept when GlobalHandle returns 0.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053367c
-void __cdecl FUN_0053367c(gp4::Regs* r) {
+void __cdecl Menu_Op75_TempMem_Free_EDX(gp4::Regs* r) {
     const uint32_t key = r->edx;
     gp4::Regs c = *r;
     c.eax = key;
@@ -38,4 +39,4 @@ void __cdecl FUN_0053367c(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x0053367c, FUN_0053367c, "regs(edx:u32{0,0,1,2,0x1234}, ecx:u32) -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0053367c, Menu_Op75_TempMem_Free_EDX, "regs(edx:u32{0,0,1,2,0x1234}, ecx:u32) -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

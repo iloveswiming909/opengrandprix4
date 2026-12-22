@@ -33,8 +33,9 @@ static inline uint32_t compareFlags8(uint32_t left, uint32_t right) {
 // Index of the record's slot: (0x43207c's slot address, advanced by 0x160 by 0x432c03 for kinds 2/3,
 // minus the dword at +0x1c) / 0x160, plus 1 for kind 2 and 2 for kind 3 (byte +0x7e). edx and ebp
 // are saved and restored. The flags are those of the last add (kinds 2, 3) or of the compare with 3.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00432c21
-void __cdecl FUN_00432c21(gp4::Regs* r) {
+void __cdecl PitBox_SegsRemainingToBox_ESI_RetEAX(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs callee = *r;
@@ -62,4 +63,4 @@ void __cdecl FUN_00432c21(gp4::Regs* r) {
     r->eax = static_cast<uint32_t>(index);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00432c21, FUN_00432c21, "regs(esi:ptr[0x105]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00432c21, PitBox_SegsRemainingToBox_ESI_RetEAX, "regs(esi:ptr[0x105]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -6,7 +6,7 @@
 // byte in 0x0081d228 and puts the old byte 0x0081d1f8 back. pushal/popal restore every register; the
 // flags are those 0x00410c1b leaves (the byte moves touch none).
 // FUNCTION: GP4 0x0052a202
-void __cdecl FUN_0052a202(gp4::Regs* r) {
+void __cdecl ColourRamp_Rebuild(gp4::Regs* r) {
     const uint8_t saved = GP4_GLOBAL(uint8_t, 0x0081d1f8);
 
     gp4::Regs c = *r;
@@ -21,4 +21,4 @@ void __cdecl FUN_0052a202(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x0081d1f8) = saved;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0052a202, FUN_0052a202, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ramp_0081d1f2")
+GP4_IMPL(0x0052a202, ColourRamp_Rebuild, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ramp_0081d1f2")

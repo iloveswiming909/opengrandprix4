@@ -25,8 +25,9 @@ static inline void SetFlags(gp4::Regs& c, uint32_t arith) {
 // answers CF set: +0x4c = [0x66d814], bit 2 cleared and the pass repeats; else 0x513de3). Finally
 // bit 7 of +0x88 is cleared. popal restores every GPR; the flags are those of the last `and`
 // (or of the master/selection test on the early exits).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00513ce2
-void __cdecl FUN_00513ce2(gp4::Regs* r) {
+void __cdecl LcdScreen_RebuildAfterScreenChange_ESI(gp4::Regs* r) {
     const uint8_t master = GP4_GLOBAL(uint8_t, 0x0066d7a4);
     if (master != 0u) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(master));
@@ -116,4 +117,4 @@ void __cdecl FUN_00513ce2(gp4::Regs* r) {
     rec[0x88] = last;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(last));
 }
-GP4_IMPL(0x00513ce2, FUN_00513ce2, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, edi:u32, ebp:u32, esi:ptr[0xf0]:u8{7,7,7,0,2,6,0x0a,0x10,0x12,0x16,0x1a,0x22,0x42,0xff}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=player_0040f8d9+bits_005174cb+links_00521d6f+disp_005141b8+events_00514152+times_00513f45+carno_0066ff6c+cars_004362a9+due_0066ffb0+pair_00514584+state_00432a8b")
+GP4_IMPL(0x00513ce2, LcdScreen_RebuildAfterScreenChange_ESI, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, edi:u32, ebp:u32, esi:ptr[0xf0]:u8{7,7,7,0,2,6,0x0a,0x10,0x12,0x16,0x1a,0x22,0x42,0xff}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=player_0040f8d9+bits_005174cb+links_00521d6f+disp_005141b8+events_00514152+times_00513f45+carno_0066ff6c+cars_004362a9+due_0066ffb0+pair_00514584+state_00432a8b")

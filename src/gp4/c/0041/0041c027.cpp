@@ -40,16 +40,18 @@ static inline int32_t magnitude(int32_t value) {
     return value < 0 ? static_cast<int32_t>(0u - static_cast<uint32_t>(value)) : value;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bDiff_OnPower, g_nBrake_InputQ14, g_nDiff_InputTorque, g_nDiff_MaxLockTorque, g_nDiff_MaxLockTorqueCap, g_nDiff_Mode_NoReader, g_nDiff_SpeedDiffScaleCoastQ14, g_nDiff_SpeedDiffScalePowerQ14, g_nDiff_SpeedDiffTerm, g_nDiff_TorqueScaleCoastQ14, g_nDiff_TorqueScalePowerQ14, g_nDiff_TorqueTerm, g_nEngine_DriveTorque_x256, g_nGear_RatioQ14.
 // FUNCTION: GP4 0x0041c027
-// Two 2.14 fixed-point terms feeding DAT_00623b8c:
-//   v = DAT_0062474c * DAT_00623b68 >> 14 -> DAT_00623b9c; DAT_00623bd0 = (v >= 0) ? 0xff : 0
-//   DAT_00623bbc = v * (DAT_00623bc4 | DAT_00623bcc) >> 14   (first when v >= 0)
-//   DAT_00623bb8 = (rec1.1c + rec1.40 - rec0.1c - rec0.40) * (DAT_00623bc0 | DAT_00623bc8) >> 14
-//   DAT_00623bf0 = 1 (v >= 0), 0 (DAT_00638d30 < 0x3000) or -1 selecting the weight pair (ebp, ecx)
-//   DAT_00623b8c = min(|DAT_00623bb8| * ebp >> 14 + |DAT_00623bbc| * ecx >> 14, DAT_006013bc)
+// Two 2.14 fixed-point terms feeding g_nDiff_MaxLockTorque:
+//   v = g_nEngine_DriveTorque_x256 * g_nGear_RatioQ14 >> 14 -> g_nDiff_InputTorque; g_bDiff_OnPower = (v >= 0) ? 0xff : 0
+//   g_nDiff_TorqueTerm = v * (g_nDiff_TorqueScalePowerQ14 | g_nDiff_TorqueScaleCoastQ14) >> 14   (first when v >= 0)
+//   g_nDiff_SpeedDiffTerm = (rec1.1c + rec1.40 - rec0.1c - rec0.40) * (g_nDiff_SpeedDiffScalePowerQ14 | g_nDiff_SpeedDiffScaleCoastQ14) >> 14
+//   g_nDiff_Mode_NoReader = 1 (v >= 0), 0 (g_nBrake_InputQ14 < 0x3000) or -1 selecting the weight pair (ebp, ecx)
+//   g_nDiff_MaxLockTorque = min(|g_nDiff_SpeedDiffTerm| * ebp >> 14 + |g_nDiff_TorqueTerm| * ecx >> 14, g_nDiff_MaxLockTorqueCap)
 // ebx and ecx are saved and restored; eax is the stored value, edx the first term, ebp the weight
-// and the flags those of the final compare against DAT_006013bc.
-void __cdecl FUN_0041c027(gp4::Regs* r) {
+// and the flags those of the final compare against g_nDiff_MaxLockTorqueCap.
+void __cdecl Diff_CalcMaxLockTorque(gp4::Regs* r) {
     Unknown_006380d8* records = GP4_ARRAY(Unknown_006380d8, 0x006380d8);
 
     const int32_t angle = static_cast<int32_t>(fixed14(GP4_GLOBAL(int32_t, 0x0062474c), GP4_GLOBAL(int32_t, 0x00623b68)));
@@ -104,4 +106,4 @@ void __cdecl FUN_0041c027(gp4::Regs* r) {
     r->ebp = ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041c027, FUN_0041c027, "regs() -> (eax,edx,ebp,cf,pf,af,zf,sf,of); globals=fuzz:i32+layout=dw_0041c027")
+GP4_IMPL(0x0041c027, Diff_CalcMaxLockTorque, "regs() -> (eax,edx,ebp,cf,pf,af,zf,sf,of); globals=fuzz:i32+layout=dw_0041c027")

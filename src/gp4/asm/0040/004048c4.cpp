@@ -9,8 +9,9 @@ struct Unknown_004048c4_Subject {
 };
 
 // Stores the angle (0x00401315, a table-driven arctangent) of the vector (+0xa4, +0xa8) at +0x18.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004048c4
-void __cdecl FUN_004048c4(gp4::Regs* r) {
+void __cdecl Car_CalcHeadingFromVelocityVector_ESI(gp4::Regs* r) {
     Unknown_004048c4_Subject* subject = reinterpret_cast<Unknown_004048c4_Subject*>(static_cast<uintptr_t>(r->esi));
     gp4::Regs call = *r;
     call.eax = static_cast<uint32_t>(subject->ComponentA4);
@@ -19,4 +20,4 @@ void __cdecl FUN_004048c4(gp4::Regs* r) {
     subject->Unknown18 = static_cast<uint16_t>(call.eax);
     *r = call;
 }
-GP4_IMPL(0x004048c4, FUN_004048c4, "regs(esi:ptr[0xb0]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004048c4, Car_CalcHeadingFromVelocityVector_ESI, "regs(esi:ptr[0xb0]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

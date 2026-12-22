@@ -7,8 +7,9 @@
 // 0xff), step it down by one - and again while the result equals the other cell - and store it unless it
 // fell below the signed minimum in dword +0x26 of the item. edi = dst, eax = the stepped value, edx = 0; the
 // flags are those of the last compare. Any other command leaves the flags of `cmp edx, 3`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00539aba
-void __cdecl FUN_00539aba(gp4::Regs* r) {
+void __cdecl MenuItem_GridPosDec_LinkSkipOther_Handler(gp4::Regs* r) {
     const uint32_t command = r->edx;
     if (command == 1u) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(command, 1u));
@@ -53,4 +54,4 @@ void __cdecl FUN_00539aba(gp4::Regs* r) {
     r->edx = 0u;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00539aba, FUN_00539aba, "regs(eax:u32, edx:u32{1,2,3,0,2,3,4}, ebx:ptr[8]:u8{0,0,0,1,2}, esi:ptr[0x40]:u8{0,0,0,0,0,0,1,2,3,0x80}, edi:u32) -> (eax, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pair_00539b56")
+GP4_IMPL(0x00539aba, MenuItem_GridPosDec_LinkSkipOther_Handler, "regs(eax:u32, edx:u32{1,2,3,0,2,3,4}, ebx:ptr[8]:u8{0,0,0,1,2}, esi:ptr[0x40]:u8{0,0,0,0,0,0,1,2,3,0x80}, edi:u32) -> (eax, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pair_00539b56")

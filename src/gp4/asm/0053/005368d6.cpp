@@ -5,7 +5,7 @@
 // signed byte comparison al > [0x008339ae] selects "D:\grand prix 3", otherwise "C:\". esi is saved and
 // restored (push/pop); the other registers and the flags are what the interpreter leaves.
 // FUNCTION: GP4 0x005368d6
-void __cdecl FUN_005368d6(gp4::Regs* r) {
+void __cdecl Dir_ExpandDataPath(gp4::Regs* r) {
     const int32_t selector = static_cast<int8_t>(r->eax & 0xffu);
     const int32_t limit = static_cast<int8_t>(GP4_GLOBAL(uint8_t, 0x008339ae));
     gp4::Regs c = *r;
@@ -19,4 +19,4 @@ void __cdecl FUN_005368d6(gp4::Regs* r) {
     c.esi = r->esi;
     *r = c;
 }
-GP4_IMPL(0x005368d6, FUN_005368d6, "regs(eax:u32, edi:ptr[0x40]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x005368d6, Dir_ExpandDataPath, "regs(eax:u32, edi:ptr[0x40]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -54,8 +54,9 @@ static inline Axis clampAxis(uint8_t* table, const uint8_t* record, uint32_t end
 }
 
 // Builds the two interpolation columns of the 0x006380d8 table from the six words at esi+0x278..0x282.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00417688
-void __cdecl FUN_00417688(gp4::Regs* r) {
+void __cdecl PitJacks_LoadStepIntoWheels_ESI(gp4::Regs* r) {
     const uint8_t* record = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     r->ebx = 0x006380d8u;
     uint8_t* table = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
@@ -68,4 +69,4 @@ void __cdecl FUN_00417688(gp4::Regs* r) {
     r->edx = second.end;
     r->eflags = (r->eflags & ~0x8d5u) | second.flags;
 }
-GP4_IMPL(0x00417688, FUN_00417688, "regs(esi:ptr[0x28a]:bytes) -> (eax, ebx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00417688, PitJacks_LoadStepIntoWheels_ESI, "regs(esi:ptr[0x28a]:bytes) -> (eax, ebx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

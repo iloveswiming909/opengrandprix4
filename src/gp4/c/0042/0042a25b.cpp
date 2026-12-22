@@ -13,8 +13,9 @@ static inline uint32_t parityFlag(uint32_t value) {
 // remaining flags of the callee. The two calls keep separate code (the second works on a copy of
 // the register file) so the compiler cannot fold them into one call with a computed address.
 // (esi is a car record of the 22-record array at 0x66fef0.)
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042a25b
-void __cdecl FUN_0042a25b(gp4::Regs* r) {
+void __cdecl AiTraffic_StartPairBySideFlag_CF(gp4::Regs* r) {
     const uint32_t value = GP4_GLOBAL(uint8_t, 0x0060414c);
     const uint32_t flags = parityFlag(value) | (value == 0u ? 0x40u : 0u) | (value & 0x80u);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
@@ -26,4 +27,4 @@ void __cdecl FUN_0042a25b(gp4::Regs* r) {
         *r = callee;
     }
 }
-GP4_IMPL(0x0042a25b, FUN_0042a25b, "regs(esi:rec[0x66fef0,0x41c,0..21], ebx:u32) -> (ebx, cf, pf, af, zf, sf, of); globals=layout=state_00403800+cars_0066fef0")
+GP4_IMPL(0x0042a25b, AiTraffic_StartPairBySideFlag_CF, "regs(esi:rec[0x66fef0,0x41c,0..21], ebx:u32) -> (ebx, cf, pf, af, zf, sf, of); globals=layout=state_00403800+cars_0066fef0")

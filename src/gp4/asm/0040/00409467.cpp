@@ -1,5 +1,6 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00409467
 // Computes the lap position of the car record in esi from the segment record in edi: the segment
 // number (word +0x1a & 0x7ff) is, when the car's flag byte +0x8d has bit 1 set, converted by
@@ -8,7 +9,7 @@
 // wrapped into 0..lap length. The result goes to word +0x68; word +0xe2 gets (result << 6) + cx.
 // 0x0040db6c (a pushal / popal routine) then fills the lane words +0x148..+0x14e; the flags are
 // its last flag writer's. Only ax, cx and dx change (dx only through 0x00405985).
-void __cdecl FUN_00409467(gp4::Regs* r) {
+void __cdecl Car_UpdateProgressSegAndDistance_ESI_EDI(gp4::Regs* r) {
     uint8_t* const car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint8_t* const segment = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->edi));
 
@@ -61,4 +62,4 @@ void __cdecl FUN_00409467(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | (lanes.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00409467, FUN_00409467, "regs(eax:u32, ecx:u32, edx:u32, edi:ptr[0x40]:bytes, esi:ptr[0x420]:layout=car_0043c677) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=lanes_0040da62+pend_0040daeb+state_004094e3+pitw_00409467")
+GP4_IMPL(0x00409467, Car_UpdateProgressSegAndDistance_ESI_EDI, "regs(eax:u32, ecx:u32, edx:u32, edi:ptr[0x40]:bytes, esi:ptr[0x420]:layout=car_0043c677) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=lanes_0040da62+pend_0040daeb+state_004094e3+pitw_00409467")

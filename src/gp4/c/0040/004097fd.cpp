@@ -41,6 +41,7 @@ struct Unknown_004097fd_Car {
     uint8_t Flags26B;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004097fd
 // Puts the car at esi into the "pit stop / parked" state: the start position is derived from the
 // segment record of the car's slot (0x0043207c) shifted by 0x4320b2's offset (the sign of
@@ -48,7 +49,7 @@ struct Unknown_004097fd_Car {
 // the state word +0xea becomes 0x20, 0x00409754 loads the channel words and a run of flag bytes is
 // updated. The car number (+0x7c & 0x3f) - 1 indexes the byte table 0x0066d90a whose bit 7 is set.
 // pushal / popal keep every register; the flags are those of the final `or`.
-void __cdecl FUN_004097fd(gp4::Regs* r) {
+void __cdecl Car_PlaceInGarageForRun_ESI(gp4::Regs* r) {
     Unknown_004097fd_Car* car = reinterpret_cast<Unknown_004097fd_Car*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs s = *r;
@@ -115,4 +116,4 @@ void __cdecl FUN_004097fd(gp4::Regs* r) {
     // popal restores every register (r keeps the entry values); the flags stay those of the `or`.
     r->eflags = (r->eflags & ~0x8d5u) | logicFlags8(*slot);
 }
-GP4_IMPL(0x004097fd, FUN_004097fd, "regs(ebx:u32, ecx:u32, ebp:u32, esi:ptr[0x420]:layout=rec_0040882a+rec_004087aa+lvl_00431d1f+car_00431ffb) -> (cf, pf, af, zf, sf, of); cases=400; globals=fuzz:i32+layout=cars_0066fef0+list_0066fe3c+state_00412af5+state_00403800+ranges_004322a6+ring_00405a12+links_00405a12+state_004059ef+state_004094e3+div_00403bb6+trk_007ad894+circ_007adb50+lvl_007adb86+codes_0043ba12+curves_0062ecb0+wheel_00410a1c+state_0066d8c0+words_0062d210+state_0042595c+carno_0066ff6c+state_0040f112+gain_00408790+state_004087aa+div_0060138c+state_0040860a+state_00405f77+levels_006f2cc4+tbl_0066d94c+state_0043c1ba+state_0043c31b+state_0043ca8b+state_0043c4d9+tabs_0043ced2+state_00411109+scale_0066ec60+keys_00408c3e+state_00431ffb")
+GP4_IMPL(0x004097fd, Car_PlaceInGarageForRun_ESI, "regs(ebx:u32, ecx:u32, ebp:u32, esi:ptr[0x420]:layout=rec_0040882a+rec_004087aa+lvl_00431d1f+car_00431ffb) -> (cf, pf, af, zf, sf, of); cases=400; globals=fuzz:i32+layout=cars_0066fef0+list_0066fe3c+state_00412af5+state_00403800+ranges_004322a6+ring_00405a12+links_00405a12+state_004059ef+state_004094e3+div_00403bb6+trk_007ad894+circ_007adb50+lvl_007adb86+codes_0043ba12+curves_0062ecb0+wheel_00410a1c+state_0066d8c0+words_0062d210+state_0042595c+carno_0066ff6c+state_0040f112+gain_00408790+state_004087aa+div_0060138c+state_0040860a+state_00405f77+levels_006f2cc4+tbl_0066d94c+state_0043c1ba+state_0043c31b+state_0043ca8b+state_0043c4d9+tabs_0043ced2+state_00411109+scale_0066ec60+keys_00408c3e+state_00431ffb")

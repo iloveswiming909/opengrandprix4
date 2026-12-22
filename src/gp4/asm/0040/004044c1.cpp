@@ -25,8 +25,9 @@ static inline uint32_t addFlags16(uint32_t left, uint32_t right) {
 // esi+0x92 to word[esi+0x96] minus (word[edi+0x14] * word[esi+0x90]) >> 15 (16-bit wrap; just the
 // word[esi+0x96] when the factor is zero), then runs the rotation 0x004044f2, whose eax/edx/flags it
 // returns.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004044c1
-void __cdecl FUN_004044c1(gp4::Regs* r) {
+void __cdecl Car_CurvedLocalToWorld_ESI_EDI_Unused(gp4::Regs* r) {
     uint8_t* rotation = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     uint8_t* point = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
@@ -60,4 +61,4 @@ void __cdecl FUN_004044c1(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x004044c1, FUN_004044c1, "regs(edi:ptr[0xd8]:layout=body_0043ebc2, esi:ptr[0xa0]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x004044c1, Car_CurvedLocalToWorld_ESI_EDI_Unused, "regs(edi:ptr[0xd8]:layout=body_0043ebc2, esi:ptr[0xa0]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of)")

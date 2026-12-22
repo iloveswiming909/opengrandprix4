@@ -11,8 +11,9 @@
 // the words +4 and +0xa times the 0x160 record size to 0x00875710 / 0x00875714.
 // The flags are those of the last `mul edx` (pinned oracle model: CF = OF = high half != 0,
 // which is zero here; ZF/SF/PF from the low half, AF = 0).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00550dbf
-void __cdecl FUN_00550dbf(gp4::Regs* r) {
+void __cdecl PitLine_CalcZoneEndPoints_NoReader(gp4::Regs* r) {
     gp4::Regs c = *r;
 
     uint32_t seg = GP4_GLOBAL(uint32_t, 0x00866ed0);
@@ -62,4 +63,4 @@ void __cdecl FUN_00550dbf(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(last));
 }
-GP4_IMPL(0x00550dbf, FUN_00550dbf, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=seg_00550d52+win_0042b10d+sign_00868582+trk_007ad894+head_00550dbf+circ_006f2e94")
+GP4_IMPL(0x00550dbf, PitLine_CalcZoneEndPoints_NoReader, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=seg_00550d52+win_0042b10d+sign_00868582+trk_007ad894+head_00550dbf+circ_006f2e94")

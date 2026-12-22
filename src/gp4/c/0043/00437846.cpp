@@ -19,9 +19,11 @@ static inline uint32_t cmpFlags32(uint32_t lhs, uint32_t rhs) {
         | ((((lhs ^ rhs) & (lhs ^ result)) >> 31) != 0u ? 0x800u : 0u);
 }
 
-// eax = DAT_00629e08; when it is not below DAT_00629dc0 (signed) runs the record update 0x00416387.
+// eax = g_nCarColl_ImpactVelChangeMax; when it is not below g_nCarColl_EngineStopImpactMin (signed) runs the record update 0x00416387.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nCarColl_EngineStopImpactMin, g_nCarColl_ImpactVelChangeMax.
 // FUNCTION: GP4 0x00437846
-void __cdecl FUN_00437846(gp4::Regs* r) {
+void __cdecl CarColl_StopEngineIfImpactMax_ESI(gp4::Regs* r) {
     const uint32_t value = GP4_GLOBAL(uint32_t, 0x00629e08);
     const uint32_t limit = GP4_GLOBAL(uint32_t, 0x00629dc0);
     r->eax = value;
@@ -30,4 +32,4 @@ void __cdecl FUN_00437846(gp4::Regs* r) {
         gp4::call_regs(0x00416387, *r);
     }
 }
-GP4_IMPL(0x00437846, FUN_00437846, "regs(esi:ptr[0x106]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00437846, CarColl_StopEngineIfImpactMax_ESI, "regs(esi:ptr[0x106]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

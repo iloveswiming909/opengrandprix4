@@ -9,8 +9,9 @@
 //   byte (3 becomes 4 when |len| < 0x10) the ring cursor starts at edi, moves back 0x18c0 bytes per entry
 //   (wrapping up by [0x866ebc] below [0x866ec0]) and the word (type * 16 + dx) at 0x88eff0 is applied to
 //   that record by 0x00556dee.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00556d37
-void __cdecl FUN_00556d37(gp4::Regs* r) {
+void __cdecl TrackSideObj_AutoPlaceCornerSignsForSector_ESI_EDI(gp4::Regs* r) {
     const uint32_t item = r->esi;
     const uint16_t length = GP4_FIELD(uint16_t, item, 0);
     const uint16_t selector = static_cast<uint16_t>(GP4_FIELD(uint16_t, item, 4) & 0xc8u);
@@ -62,4 +63,4 @@ void __cdecl FUN_00556d37(gp4::Regs* r) {
     r->esi = item + 8u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(item, 8u));
 }
-GP4_IMPL(0x00556d37, FUN_00556d37, "regs(esi:ptr[0x10]:u16{0,8,0x40,0x48,0x80,0x88,0xc0,0xc8,0xff,0x7fff,0x8000,0xffff,3,0x1234}, edi:rec[0x8943a0,0x160,18..29]) -> (esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+ring_0043d30c+ptr_0086850c")
+GP4_IMPL(0x00556d37, TrackSideObj_AutoPlaceCornerSignsForSector_ESI_EDI, "regs(esi:ptr[0x10]:u16{0,8,0x40,0x48,0x80,0x88,0xc0,0xc8,0xff,0x7fff,0x8000,0xffff,3,0x1234}, edi:rec[0x8943a0,0x160,18..29]) -> (esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+ring_0043d30c+ptr_0086850c")

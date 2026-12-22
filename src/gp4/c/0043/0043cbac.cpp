@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043cbac
-void __cdecl FUN_0043cbac(gp4::Regs* r) {
+void __cdecl TyreSet_ResetAllDriversAndRollTrust(gp4::Regs* r) {
     gp4::Regs call = *r;
     uint32_t lastFlags = r->eflags;
 
@@ -28,4 +29,4 @@ void __cdecl FUN_0043cbac(gp4::Regs* r) {
     // clears PF/AF/ZF/SF/OF and keeps the carry left by the last generator call.
     r->eflags = (r->eflags & ~0x8d5u) | (lastFlags & 1u);
 }
-GP4_IMPL(0x0043cbac, FUN_0043cbac, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0")
+GP4_IMPL(0x0043cbac, TyreSet_ResetAllDriversAndRollTrust, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0")

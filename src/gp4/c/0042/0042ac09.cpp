@@ -13,8 +13,9 @@ static inline uint32_t parityFlag(uint32_t value) {
 // that call's other flags). Otherwise the walked record's words +4 / +8 become the position
 // 0x00623e30 / 0x00623e38 (sign-extended << 11), the original edi is restored for 0x0040460a, and
 // the word [esi+0xdc] gets [0x00934df0] >> 8. The flags are those of that sar with CF cleared (clc).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042ac09
-void __cdecl FUN_0042ac09(gp4::Regs* r) {
+void __cdecl Car_CalcLateralTargetFromLinkedPitSeg_CF(gp4::Regs* r) {
     const uint32_t savedEdi = r->edi;
     gp4::call_regs(0x00406123, *r);
     if ((r->eflags & gp4::CF) != 0u) {
@@ -38,4 +39,4 @@ void __cdecl FUN_0042ac09(gp4::Regs* r) {
         | (result < 0 ? 0x80u : 0u);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042ac09, FUN_0042ac09, "regs(esi:ptr[0xe0]:layout=pos_00405cf8, edi:rec[0x8943a0,0x160,0..25]) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=ring_00405a12+links_00405a12")
+GP4_IMPL(0x0042ac09, Car_CalcLateralTargetFromLinkedPitSeg_CF, "regs(esi:ptr[0xe0]:layout=pos_00405cf8, edi:rec[0x8943a0,0x160,0..25]) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=ring_00405a12+links_00405a12")

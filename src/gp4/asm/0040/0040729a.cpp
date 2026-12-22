@@ -32,8 +32,9 @@ static inline void takeRegs(gp4::Regs* r, const gp4::Regs& c) {
 // returns eax = lerp of the offset points + 0x00406f05 + 0x0040705f (edx = -1 for both), stores the Q14
 // fractions 0x6278b4/0x6278b8 and the lateral offset 0x6278b0 (the car position rotated by word +0x128,
 // minus (u16 +0x60 + 0x50) << 8), and runs 0x0041ec08 on them; the flags are those 0x0041ec08 leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040729a
-void __cdecl FUN_0040729a(gp4::Regs* r) {
+void __cdecl TrackPos_CalcLocal_EdgeStripNegSide_EDI(gp4::Regs* r) {
     using namespace gp4::x87;
     const uint8_t* rec = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->edi));
 
@@ -113,4 +114,4 @@ void __cdecl FUN_0040729a(gp4::Regs* r) {
     takeRegs(r, c);
     r->eax = sum;
 }
-GP4_IMPL(0x0040729a, FUN_0040729a, "regs(edi:rec[0x8943a0,0x160,0..11]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_004381ab+ring_00406ac7+trackgeo_008943a0+state_0040705f+frac_0040705f+state_00407af6+state_0040759e+trackfar_008943a0")
+GP4_IMPL(0x0040729a, TrackPos_CalcLocal_EdgeStripNegSide_EDI, "regs(edi:rec[0x8943a0,0x160,0..11]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_004381ab+ring_00406ac7+trackgeo_008943a0+state_0040705f+frac_0040705f+state_00407af6+state_0040759e+trackfar_008943a0")

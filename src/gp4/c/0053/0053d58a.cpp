@@ -12,8 +12,9 @@ static __declspec(noinline) uint32_t keyListFor(uint32_t index) {
 // word and a handler address), then in the 13-entry default table at 0x82fdbc. The matching entry's handler
 // is called with ebx = the entry, ecx = the entries left, esi = the item the selection [0x82fd45] points at
 // and ax = the key.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053d58a
-void __cdecl FUN_0053d58a(gp4::Regs* r) {
+void __cdecl MenuKeys_HandleHotkeyEvent(gp4::Regs* r) {
     uint8_t pending = GP4_GLOBAL(uint8_t, 0x0082fd6a);
     uint32_t flags = gp4::flags::logic8(pending & 1u);
     if ((pending & 1u) == 0u) {
@@ -108,4 +109,4 @@ void __cdecl FUN_0053d58a(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x0053d58a, FUN_0053d58a, "regs(eax:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+state_0053d9a6+sel_0053d879+key_0053d58a")
+GP4_IMPL(0x0053d58a, MenuKeys_HandleHotkeyEvent, "regs(eax:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+state_0053d9a6+sel_0053d879+key_0053d58a")

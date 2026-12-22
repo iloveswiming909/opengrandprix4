@@ -21,8 +21,9 @@ static uint32_t invertMap(uint32_t slot) {
     return f;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051c770
-void __cdecl FUN_0051c770(gp4::Regs* r) {
+void __cdecl TexSetup_Tex43D_43F_NegatePlus10h(gp4::Regs* r) {
     const uint32_t first = Word9e1b20(0x43du);
     uint32_t f = gp4::flags::sub16(first, 0xffffu);
     if (first != 0xffffu) {
@@ -35,4 +36,4 @@ void __cdecl FUN_0051c770(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, f);
 }
-GP4_IMPL(0x0051c770, FUN_0051c770, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tex_0051c690; wall=1800")
+GP4_IMPL(0x0051c770, TexSetup_Tex43D_43F_NegatePlus10h, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tex_0051c690; wall=1800")

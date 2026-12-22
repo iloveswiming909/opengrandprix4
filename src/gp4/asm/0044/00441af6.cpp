@@ -90,8 +90,9 @@ static void walkRecords(gp4::Regs& c, bool forward) {
 // Otherwise it claims the slot, marks the record busy (+0x48 bit 7, +0x34 and +0x38 bit 7, state word +0x1e = 2)
 // and runs 0x441d18 / 0x441c0c, then 0x441d7a unless the debug flag [0x66d872] is set. pushal/popal keep every
 // register; the flags are those of the last flag writer on the path taken.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00441af6
-void __cdecl FUN_00441af6(gp4::Regs* r) {
+void __cdecl FlagPost_ActivateRelToCar(gp4::Regs* r) {
     uint8_t* car = recordAt(r->esi);
     uint32_t flags;
 
@@ -184,4 +185,4 @@ void __cdecl FUN_00441af6(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00441af6, FUN_00441af6, "regs(eax:u32, ecx:i32[-8..8], edx:u32, esi:ptr[568]:layout=car_0043c677) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+records_008943a0+segw_00441e25+state_00441c0c+seg_00441af6")
+GP4_IMPL(0x00441af6, FlagPost_ActivateRelToCar, "regs(eax:u32, ecx:i32[-8..8], edx:u32, esi:ptr[568]:layout=car_0043c677) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+records_008943a0+segw_00441e25+state_00441c0c+seg_00441af6")

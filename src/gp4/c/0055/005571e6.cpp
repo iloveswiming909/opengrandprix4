@@ -1,13 +1,14 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005571e6
 // Reads the two words at esi (advancing esi by 4). Only when the mode byte 0x0086857c is 1 are
 // they kept: ax = first word, dx = second word (upper halves of eax/edx unchanged), and, by the
 // kind in cl, stored as a word pair at 0x0088f04e / 0x0088f052 (kind 0x0f) or at
 // 0x0088f07a / 0x0088f07e (any other kind). Flags: `add esi, 4` for any other mode, `cmp cl, 0x0f`
 // in mode 1 (the add's flags are overwritten there).
-void __cdecl FUN_005571e6(gp4::Regs* r) {
+void __cdecl TrackCmd_Op8E_8F_SetKerbGenDelayAndLength(gp4::Regs* r) {
     const uint32_t esi = r->esi;
     r->esi = esi + 4u;
     if (GP4_GLOBAL(uint8_t, 0x0086857c) != 1) {
@@ -28,4 +29,4 @@ void __cdecl FUN_005571e6(gp4::Regs* r) {
     GP4_GLOBAL(uint16_t, 0x0088f07a) = first;
     GP4_GLOBAL(uint16_t, 0x0088f07e) = second;
 }
-GP4_IMPL(0x005571e6, FUN_005571e6, "regs(eax:u32, edx:u32, ecx:u32{0x0f,0x00,0x57,0xffffff0f,0x10}, esi:ptr[8]:bytes) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x005571e6, TrackCmd_Op8E_8F_SetKerbGenDelayAndLength, "regs(eax:u32, edx:u32, ecx:u32{0x0f,0x00,0x57,0xffffff0f,0x10}, esi:ptr[8]:bytes) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

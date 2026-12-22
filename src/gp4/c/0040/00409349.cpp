@@ -8,6 +8,7 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00409349
 // Fills the output record at esi from the three Q8 values at 0x006278b0 / b4 / bc and the
 // input record at edi (word +0x14 scale, words +0x60 / +0x62 limits):
@@ -18,7 +19,7 @@ static inline uint32_t parityFlag(uint32_t value) {
 //   +0xb0 = +0x11c when +0x90 is negative, else +0x11e.
 // Leaves eax = (second sum's high half, last stored word), edx = ebp >> 8, ebp = the first term
 // and the flags of `test word [esi+0x90], 0xffff`.
-void __cdecl FUN_00409349(gp4::Regs* r) {
+void __cdecl Car_StoreTrackCoordsFromTrackPosResult_ESI_EDI(gp4::Regs* r) {
     uint8_t* out = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* in = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
@@ -82,4 +83,4 @@ void __cdecl FUN_00409349(gp4::Regs* r) {
     const uint32_t flags = parityFlag(word) | (word == 0u ? 0x40u : 0u) | ((word & 0x8000u) != 0u ? 0x80u : 0u);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00409349, FUN_00409349, "regs(esi:ptr[0x150]:bytes, edi:ptr[0x68]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00409349, Car_StoreTrackCoordsFromTrackPosResult_ESI_EDI, "regs(esi:ptr[0x150]:bytes, edi:ptr[0x68]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

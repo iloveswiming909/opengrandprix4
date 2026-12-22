@@ -57,7 +57,7 @@ static int32_t Ftol_0046ece0(const gp4::x87::Ext& v) {
 // pair (0x00a49778/0x00a49470, through the D3DX thunk 0x0055bdef) against the optional plane
 // set arg0. arg3 selects the untextured/detail pass (bl == 0).
 // FUNCTION: GP4 0x0046ece0
-int __fastcall FUN_0046ece0(CSkyDome_0046ece0* self, void* /*edx*/,
+int __fastcall CSkyDome_Render(CSkyDome_0046ece0* self, void* /*edx*/,
                             const uint8_t* planes, float grey, uint32_t colour, char detail) {
     if (self->Init28 == 0) {
         GP4_IAT(OutputDebugStringA_t, 0x005f0290)(GP4_ARRAY(const char, 0x006412cc));
@@ -251,5 +251,5 @@ int __fastcall FUN_0046ece0(CSkyDome_0046ece0* self, void* /*edx*/,
     self->Cache2c->Flags24a0 = 0;
     return 1;
 }
-GP4_IMPL(0x0046ece0, FUN_0046ece0,
+GP4_IMPL(0x0046ece0, CSkyDome_Render,
     "thiscall(ptr[0x100]:{0x28:u32{0,1},0x2c:ptr[0x24b0]:{*bytes,8:ptr[16]:com=IDirect3DDevice8,0x34*0x100/4:u32{=0,1},0x8c:u32{=0,1,2,3},0x434*0x100/1:i8,0x44a:u8{0,0x80},0x554:u32{=0,1,2,3},0x56c:u8{=0,1},0x56d:u8{=0,1},0x574*0x100/1:u8{0xff,0,1,2},0x58a:u8{0xff,3},0x674*0x100/8:u32{=0,1},0xe74:u8{=0,1,2},0xe78*0x100/4:u32{=0,1,2},0x1278*0x100/1:i8,0x1378*0x100/4:u32{=0xffffffff,0,1,2},0x1778*0x100/8:u32{=0,1},0x177c*0x100/8:u8{=0,1,2},0x177d*0x100/8:u8{=0,1,2,3},0x1f78:u8{=0,1,2},0x1f7c:u32{0,1,0x1234},0x1f80:u32{0,1},0x1f84:u32{0,1},0x1f9c:u8{0,1,0x80,0xff},0x1f9d:u8{0,1,0x80,0xff},0x1f9e:u8{0,1,0x80,0xff},0x1fa4:u8{0,1},0x1fa8:u32{0x00a49a80},0x1fac:u8{0,1,0x80,0xff},0x1fb0:u32{0x11111111,0x22222222},0x1fc0:u32{0x18,0x20},0x2018*16/4:f32,0x24a0:u32},0x30*16/4:u32{0,1,0x1234}},nptr[0x88]:{0*20/4:f32[-10..10],0x60*10/4:i32[0..7]},f32[-4..4],i32,i32{=0,1,2}) -> i32; gfields={0x009fa980:u32{=0,1},0x00a49ad4:u32{0x11111111,0x22222222},0x00a49ad8:u32{0,2,4,6,8,16,32},0x00a49470*48/4:f32,0x00a49778*48/4:f32}")

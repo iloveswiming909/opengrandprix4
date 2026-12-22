@@ -22,8 +22,9 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
 // Appends one 10-byte record for the car [0x0066d820] to the opcode stream whose write cursor is
 // the pointer at 0x0062d1a0: opcode (al), car byte +0x7c | 0x40, state bits (0x445185), words
 // +0xf6/+0x10e and byte [0x0066d8b4]. CF is set (nothing written) when there is no car.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004450e5
-void __cdecl FUN_004450e5(gp4::Regs* r) {
+void __cdecl NetMsg_WriteCarHandover_AL_CF(gp4::Regs* r) {
     const uint8_t* car = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(GP4_GLOBAL(uint32_t, 0x0066d820)));
     r->esi = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(car));
     if (car == nullptr) {
@@ -54,4 +55,4 @@ void __cdecl FUN_004450e5(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x0062d1a0) = cursor + 0x0au;
     r->eflags = (r->eflags & ~0x8d5u) | (addFlags32(cursor, 0x0au) & ~1u);
 }
-GP4_IMPL(0x004450e5, FUN_004450e5, "regs(eax:u32) -> (eax, ebx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0041104f+flags_00408f7b+carx_0042fe2f+stream_0062d1a0+rec_004450e5")
+GP4_IMPL(0x004450e5, NetMsg_WriteCarHandover_AL_CF, "regs(eax:u32) -> (eax, ebx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0041104f+flags_00408f7b+carx_0042fe2f+stream_0062d1a0+rec_004450e5")

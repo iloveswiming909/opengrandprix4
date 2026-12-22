@@ -5,8 +5,9 @@
 // zero and the force is negative, and passes (id [0x006f2d4c], [0x006f2d50], [0x006f2d54],
 // [0x006f2d58]) to the effect routine 0x005069d0. Slot 1 (enable [0x007a97a1]) does the same with
 // [0x006f2d5c], [0x006f2d60], [0x006f2d64] and [0x006f2d68].
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051e380
-void __cdecl FUN_0051e380(void) {
+void __cdecl FFB_SendForcesToActiveDevices(void) {
     if (GP4_GLOBAL(uint8_t, 0x007a97a0) != 0u) {
         int32_t force = GP4_GLOBAL(int32_t, 0x006f2d54);
         if (GP4_GLOBAL(uint8_t, 0x006f2d6c) == 0u && force < 0) {
@@ -30,4 +31,4 @@ void __cdecl FUN_0051e380(void) {
                                         GP4_GLOBAL(uint32_t, 0x006f2d68));
     }
 }
-GP4_IMPL(0x0051e380, FUN_0051e380, "cdecl() -> u32; globals=layout=cf_0041a2b2+ffb_0051e380")
+GP4_IMPL(0x0051e380, FFB_SendForcesToActiveDevices, "cdecl() -> u32; globals=layout=cf_0041a2b2+ffb_0051e380")

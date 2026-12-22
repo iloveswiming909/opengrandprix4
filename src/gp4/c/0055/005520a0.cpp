@@ -7,8 +7,9 @@
 // and stores its x [0x00934df0], ecx and y [0x00934df4] at [esi + 4k + 0x00871cb0 / 0x00872ab0 /
 // 0x008738b0] (esi = the caller's block offset); a miss stores zero in the three. popal restores
 // every register; the flags are those of the last `cmp ebx, 0xa` (equal).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005520a0
-void __cdecl FUN_005520a0(gp4::Regs* r) {
+void __cdecl TrackStrip_CalcCrossSectionRow_EDIseg_ESIrow(gp4::Regs* r) {
     const uint32_t base = r->esi;
     const uint32_t record = r->edi;
 
@@ -42,4 +43,4 @@ void __cdecl FUN_005520a0(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(10u, 10u));
 }
-GP4_IMPL(0x005520a0, FUN_005520a0, "regs(esi:u32{=0,0x38,0x70,0xe0,0x540}, edi:rec[0x8943a0,0x160,1..7]) -> (cf, pf, af, zf, sf, of); globals=layout=geom_008943a0+span_00551227+mask_005520a0")
+GP4_IMPL(0x005520a0, TrackStrip_CalcCrossSectionRow_EDIseg_ESIrow, "regs(esi:u32{=0,0x38,0x70,0xe0,0x540}, edi:rec[0x8943a0,0x160,1..7]) -> (cf, pf, af, zf, sf, of); globals=layout=geom_008943a0+span_00551227+mask_005520a0")

@@ -19,8 +19,9 @@ static inline uint32_t addFlags(uint32_t left, uint32_t right) {
         | ((~(left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004124a4
-void __cdecl FUN_004124a4(gp4::Regs* r) {
+void __cdecl Aero_CalcSlipstreamDownforceScale_ESI(gp4::Regs* r) {
     // [0x601c74] = 0x4000 - (min(|[0x601c70]|, d) * [0x601c6c]) / d with d = dword [esi+0x16c]
     // (1 when zero). ebp keeps d, edx the idiv remainder, eax the stored value; the flags are
     // those of the final `add eax, 0x4000`.
@@ -42,4 +43,4 @@ void __cdecl FUN_004124a4(gp4::Regs* r) {
     r->ebp = static_cast<uint32_t>(divisor);
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(negated, 0x4000u);
 }
-GP4_IMPL(0x004124a4, FUN_004124a4, "regs(esi:ptr[0x174]:layout=rec_004124a4) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004124a4, Aero_CalcSlipstreamDownforceScale_ESI, "regs(esi:ptr[0x174]:layout=rec_004124a4) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -17,8 +17,9 @@ static inline uint8_t* SetValue(uint8_t* item, uint32_t value) {
     return NextItem(item);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00530022
-void __cdecl FUN_00530022(gp4::Regs* r) {
+void __cdecl GfxDetailMenu_PointItemsAtActiveProfile(gp4::Regs* r) {
     gp4::Regs c = *r;
     gp4::call_regs(0x00531803, c);
     const uint32_t record = c.ebx;
@@ -76,4 +77,4 @@ void __cdecl FUN_00530022(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00530022, FUN_00530022, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=sel_00531859+rsrec_007ad638+flag_008270d7")
+GP4_IMPL(0x00530022, GfxDetailMenu_PointItemsAtActiveProfile, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=sel_00531859+rsrec_007ad638+flag_008270d7")

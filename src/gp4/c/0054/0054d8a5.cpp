@@ -7,8 +7,9 @@
 // interpreter 0x0054d798 with esi = the selected string id (looked up by 0x0054d1ad); esi is restored to
 // the position after the third terminator. The other registers and the flags are those the interpreter
 // leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054d8a5
-void __cdecl FUN_0054d8a5(gp4::Regs* r) {
+void __cdecl TextInsert_Op4_SingularOrPluralText(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -36,4 +37,4 @@ void __cdecl FUN_0054d8a5(gp4::Regs* r) {
     c.esi = next;
     *r = c;
 }
-GP4_IMPL(0x0054d8a5, FUN_0054d8a5, "regs(esi:ptr[0x40]:u8{=0x30,0x31,0x32,0x33,0x34,0x35,0x36,0x37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0x20}, edi:ptr[0x100]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+script_0054d8a5")
+GP4_IMPL(0x0054d8a5, TextInsert_Op4_SingularOrPluralText, "regs(esi:ptr[0x40]:u8{=0x30,0x31,0x32,0x33,0x34,0x35,0x36,0x37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0x20}, edi:ptr[0x100]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+script_0054d8a5")

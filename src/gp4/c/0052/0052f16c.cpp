@@ -7,8 +7,9 @@
 // 0x0054d3a1 ('(' = 0x28 after the first, ')' = 0x29 after the second). Finally esi skips two more
 // bytes and the text cursor line advance 0x0052f1f0 runs. Every callee preserves the registers it
 // does not own, so one Regs is threaded through; the flags are the last callee's.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052f16c
-void __cdecl FUN_0052f16c(gp4::Regs* r) {
+void __cdecl FileInfo_PrintPlayerCountsLinked_ESI(gp4::Regs* r) {
     const uint8_t* text = reinterpret_cast<const uint8_t*>(r->esi);
 
     gp4::Regs c = *r;
@@ -44,4 +45,4 @@ void __cdecl FUN_0052f16c(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0052f16c, FUN_0052f16c, "regs(ebx:u32, ecx:u32[0..14], esi:ptr[0x40]:bytes) -> (eax, ebx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=log_004fd730+script_all_00835846+textout_0054d211+lim_0052f1f0")
+GP4_IMPL(0x0052f16c, FileInfo_PrintPlayerCountsLinked_ESI, "regs(ebx:u32, ecx:u32[0..14], esi:ptr[0x40]:bytes) -> (eax, ebx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=log_004fd730+script_all_00835846+textout_0054d211+lim_0052f1f0")

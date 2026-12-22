@@ -2,8 +2,9 @@
 
 extern "C" void __cdecl __debugbreak(void);
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040af67
-void __cdecl FUN_0040af67(gp4::Regs* r) {
+void __cdecl Timing_FindClearSegForLine_EAXindex_RetEDI(gp4::Regs* r) {
     // Finds the first group of 8 consecutive 0x160-byte records (group stride 8 records,
     // starting at record `eax` of the block at [0x891504]) whose byte +0x48 has no bit
     // of mask 0x30 set. Leaves edi at that group. Runs out of range or after 24 groups
@@ -44,4 +45,4 @@ void __cdecl FUN_0040af67(gp4::Regs* r) {
     // or ah, ah with ah == 0: CF = OF = AF = 0, ZF = 1, PF = 1, SF = 0
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0040af67, FUN_0040af67, "regs(eax:u32[0..63]) -> (eax, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=layout=ring_0040af67")
+GP4_IMPL(0x0040af67, Timing_FindClearSegForLine_EAXindex_RetEDI, "regs(eax:u32[0..63]) -> (eax, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=layout=ring_0040af67")

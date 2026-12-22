@@ -33,7 +33,7 @@ static void releaseObj(Releasable* o) {
 }
 
 // FUNCTION: GP4 0x00450ec0
-void __fastcall FUN_00450ec0(Unknown_00450ec0* self) {
+void __fastcall Class_005f0504_ReleaseObjects(Unknown_00450ec0* self) {
     for (uint32_t i = 0; i < self->Count44; i++) {
         if (self->Items2c[i] != 0) {
             gp4::thiscall_<0x00458310, int>((void*)(uintptr_t)self->Items2c[i]);
@@ -58,4 +58,4 @@ void __fastcall FUN_00450ec0(Unknown_00450ec0* self) {
         }
     }
 }
-GP4_IMPL(0x00450ec0, FUN_00450ec0, "thiscall(ptr[0xb90]:{8:u32[0..3], 0x24:ptr[0x100]:{0x38*3/0x4c:nptr[8]:{0:ptr[0x10]:{8:u32{=0x0046b3c0}}}, 0x40*3/0x4c:nptr[8]:{0:ptr[0x10]:{8:u32{=0x0046b3c0}}}, 0x44*3/0x4c:nptr[8]:{0:ptr[0x10]:{8:u32{=0x0046b3c0}}}}, 0x2c:ptr[0x10]:{0*3/4:nptr[0x40]:bytes}, 0x44:u32[0..3], 0x90c*4/0x14:nptr[8]:{0:ptr[0x10]:{8:u32{=0x0046b3c0}}}, 0xb7c:u8[0..4]}) -> void")
+GP4_IMPL(0x00450ec0, Class_005f0504_ReleaseObjects, "thiscall(ptr[0xb90]:{8:u32[0..3], 0x24:ptr[0x100]:{0x38*3/0x4c:nptr[8]:{0:ptr[0x10]:{8:u32{=0x0046b3c0}}}, 0x40*3/0x4c:nptr[8]:{0:ptr[0x10]:{8:u32{=0x0046b3c0}}}, 0x44*3/0x4c:nptr[8]:{0:ptr[0x10]:{8:u32{=0x0046b3c0}}}}, 0x2c:ptr[0x10]:{0*3/4:nptr[0x40]:bytes}, 0x44:u32[0..3], 0x90c*4/0x14:nptr[8]:{0:ptr[0x10]:{8:u32{=0x0046b3c0}}}, 0xb7c:u8[0..4]}) -> void")

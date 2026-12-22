@@ -8,8 +8,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042e478
-void __cdecl FUN_0042e478(gp4::Regs* r) {
+void __cdecl AiTraffic_GetOwnSideOfCarEBX_RetEAX(gp4::Regs* r) {
     // Compare the signed words at +0x90 of the esi and ebx records:
     // eax = +1 when esi.word - ebx.word has no sign (16-bit sub), else -1.
     // The flags are those of "sub ax, word ptr [ebx + 0x90]".
@@ -27,4 +28,4 @@ void __cdecl FUN_0042e478(gp4::Regs* r) {
     r->eax = (result & 0x8000u) != 0u ? 0xffffffffu : 1u;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042e478, FUN_0042e478, "regs(esi:ptr[0x98]:bytes, ebx:ptr[0x98]:bytes) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0042e478, AiTraffic_GetOwnSideOfCarEBX_RetEAX, "regs(esi:ptr[0x98]:bytes, ebx:ptr[0x98]:bytes) -> (eax, cf, pf, af, zf, sf, of)")

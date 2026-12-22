@@ -17,10 +17,12 @@ static inline uint32_t subFlags(uint32_t left, uint32_t right) {
 }
 
 // Looks up the 0x403263 curve at ax (when ax >= 0) and at ax - 0x17a (when that is >= 0), selector
-// 3 when the word at esi+0x90 is negative, else 2. eax = (difference * DAT_00602fb8) >> 14,
+// 3 when the word at esi+0x90 is negative, else 2. eax = (difference * g_nKerb_HeightDiffToRollFactor) >> 14,
 // negated when the word is negative; edx = |difference| >> 1. ebx, ecx, ebp are saved and restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nKerb_HeightDiffToRollFactor.
 // FUNCTION: GP4 0x00403497
-void __cdecl FUN_00403497(gp4::Regs* r) {
+void __cdecl Car_CalcKerbHeightAndRollUnderCar_ESI_EDI_EAXdist(gp4::Regs* r) {
     const uint8_t* body = reinterpret_cast<const uint8_t*>(r->esi);
     const int32_t position = static_cast<int16_t>(r->eax);
     const uint16_t word = *reinterpret_cast<const uint16_t*>(body + 0x90);
@@ -64,4 +66,4 @@ void __cdecl FUN_00403497(gp4::Regs* r) {
     r->edx = magnitude >> 1;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00403497, FUN_00403497, "regs(eax:u32, esi:ptr[0x94]:bytes, edi:ptr[0x13a]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00403497, Car_CalcKerbHeightAndRollUnderCar_ESI_EDI_EAXdist, "regs(eax:u32, esi:ptr[0x94]:bytes, edi:ptr[0x13a]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

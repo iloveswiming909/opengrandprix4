@@ -27,8 +27,9 @@ struct Unknown_004aa890 {
 // +0x3c30 and +0x3c3c, clears the first three dwords of each of the 0x226 28-byte records at +8, sets the
 // first dword of each of the 0x16 120-byte entries at +0x3ca4 to -1 and clears the dword at +0x46a4.
 // Returns this (eax = ecx), which the caller at 0x496818 stores.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004aa890
-Unknown_004aa890* __fastcall FUN_004aa890(Unknown_004aa890* self, void* /*edx*/, uint32_t value) {
+Unknown_004aa890* __fastcall CLODManager_Ctor(Unknown_004aa890* self, void* /*edx*/, uint32_t value) {
     self->Value04 = value;
     self->Vtable00 = 0x005f0b04;
     self->Value3c30 = 0;
@@ -44,4 +45,4 @@ Unknown_004aa890* __fastcall FUN_004aa890(Unknown_004aa890* self, void* /*edx*/,
     GP4_FIELD(uint32_t, self, 0x46a4) = 0;
     return self;
 }
-GP4_IMPL(0x004aa890, FUN_004aa890, "thiscall(ptr[0x4700]:bytes, u32) -> u32")
+GP4_IMPL(0x004aa890, CLODManager_Ctor, "thiscall(ptr[0x4700]:bytes, u32) -> u32")

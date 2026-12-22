@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043ccae
-void __cdecl FUN_0043ccae(gp4::Regs* r) {
+void __cdecl Perf_RollDriverWeekendFormAll(gp4::Regs* r) {
     uint32_t eax = r->eax;
     uint32_t edx = r->edx;
     uint32_t ecx = 0;
@@ -31,4 +32,4 @@ void __cdecl FUN_0043ccae(gp4::Regs* r) {
     // Last flag writer: cmp ecx, 0x16 with equal operands -> ZF and PF set, the rest clear.
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0043ccae, FUN_0043ccae, "regs() -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0")
+GP4_IMPL(0x0043ccae, Perf_RollDriverWeekendFormAll, "regs() -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0")

@@ -14,6 +14,7 @@ static inline uint32_t mulShift(int32_t a, int32_t b, int shift) {
     return static_cast<uint32_t>(static_cast<uint64_t>(product) >> shift);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042790f
 // esi = record, ecx = signed input (callers pass |speed|-style values). With
 // scale = ([esi+0x284] * [0x603854]) >> 18 (zero becomes 1, made positive) the
@@ -24,7 +25,7 @@ static inline uint32_t mulShift(int32_t a, int32_t b, int shift) {
 // edx = high dword of the last imul, ebp = the negated squared ratio; the flags
 // are those of the final one-operand "imul ebp" (oracle model: CF = OF = the
 // product does not fit 32 bits, AF = 0, PF/ZF/SF from the low dword).
-void __cdecl FUN_0042790f(gp4::Regs* r) {
+void __cdecl Car_CalcCornerDragSpeedDelta_ECX_ESI_RetEAX(gp4::Regs* r) {
     uint8_t* const rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const int32_t rate = GP4_GLOBAL(int32_t, 0x00603854);
 
@@ -73,4 +74,4 @@ void __cdecl FUN_0042790f(gp4::Regs* r) {
     r->ebp = ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042790f, FUN_0042790f, "regs(ecx:i32[-0xffffff..0xffffff], esi:ptr[0x28c]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0042790f, Car_CalcCornerDragSpeedDelta_ECX_ESI_RetEAX, "regs(ecx:i32[-0xffffff..0xffffff], esi:ptr[0x28c]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -28,16 +28,18 @@ static inline uint32_t mulShr(int32_t a, int32_t b, int n) {
     return static_cast<uint32_t>(static_cast<uint64_t>(product) >> n);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bCarBody_LargeTiltMode, g_bPlank_TouchThisSubStep, g_bWheels_AnyBrokenOrMissing.
 // FUNCTION: GP4 0x004205a0
 // Sums the four wheel-record dwords +0x38 of the 0x300-byte records at 0x006380d8 with four
-// scalars; when DAT_00601ea8 is set, each record's +0x14 becomes ([+0xbc] * [0x00601e34]) >> 14
+// scalars; when g_bPlank_TouchThisSubStep is set, each record's +0x14 becomes ([+0xbc] * [0x00601e34]) >> 14
 // (and +0x178 is reduced by it times the car's scaled word +0x9a, floored at 0), minus the
-// [0x00601de4]-scaled +0xc4 when +0x2c4 is nonzero and, while DAT_00601f1d is 0xff, minus the
+// [0x00601de4]-scaled +0xc4 when +0x2c4 is nonzero and, while g_bWheels_AnyBrokenOrMissing is 0xff, minus the
 // [0x00601de8]-scaled +0xc4 when byte +0x2e has bit 5; the four +0x14 join the sum (else they are
 // cleared). ((sum << 3) << 8) / max(car word +0xb2 - [0x00601398], 0x200) + [0x00637f9c], clamped in
-// magnitude to [0x0062249d], goes to 0x00637f78; while DAT_00629bd0 is 0xff the helpers
+// magnitude to [0x0062249d], goes to 0x00637f78; while g_bCarBody_LargeTiltMode is 0xff the helpers
 // 0x0041fdd5, 0x00420395 and 0x0041f2f1 follow. ebx ends as 0x006380d8.
-void __cdecl FUN_004205a0(gp4::Regs* r) {
+void __cdecl CarBody_CalcHeaveAccelAndPlankForces_ESI(gp4::Regs* r) {
     uint8_t* const car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* const state = StateBase();
 
@@ -127,4 +129,4 @@ void __cdecl FUN_004205a0(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x004205a0, FUN_004205a0, "regs(esi:ptr[0xc0]:bytes) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=recs_006380d8+state_004178e0+integ_004200a7+state_0041f489+spin_0041f28d+wheel_004205a0")
+GP4_IMPL(0x004205a0, CarBody_CalcHeaveAccelAndPlankForces_ESI, "regs(esi:ptr[0xc0]:bytes) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=recs_006380d8+state_004178e0+integ_004200a7+state_0041f489+spin_0041f28d+wheel_004205a0")

@@ -7,8 +7,9 @@
 // u8 flags (+0x10, bit 0 = disabled) }. Returns the first enabled node containing the point in eax
 // (else 0); edx is set to 1 once the list is entered, otherwise left alone. ebx/ecx/esi are saved and
 // restored. The flags are those of the last compare/test/or executed.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054ede8
-void __cdecl FUN_0054ede8(gp4::Regs* r) {
+void __cdecl Tooltip_HitTestRegionAtMouse_RetEAX(gp4::Regs* r) {
     uint32_t flags = r->eflags;
     uint32_t edx = r->edx;
     uint32_t result = 0;
@@ -62,4 +63,4 @@ void __cdecl FUN_0054ede8(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = flags;
 }
-GP4_IMPL(0x0054ede8, FUN_0054ede8, "regs(edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=hot_0054ede8")
+GP4_IMPL(0x0054ede8, Tooltip_HitTestRegionAtMouse_RetEAX, "regs(edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=hot_0054ede8")

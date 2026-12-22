@@ -19,8 +19,9 @@ static inline uint32_t subFlags(uint32_t left, uint32_t right) {
         | ((((left ^ right) & (left ^ result)) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004060e6
-void __cdecl FUN_004060e6(gp4::Regs* r) {
+void __cdecl TrackSeg_StepBack_PitRoute_EDI(gp4::Regs* r) {
     const uint32_t entry = r->edi;
     const uint32_t boundary = GP4_GLOBAL(uint32_t, 0x00891500);
     uint32_t value = entry;
@@ -39,4 +40,4 @@ void __cdecl FUN_004060e6(gp4::Regs* r) {
     r->edi = value - 0x160u;
     r->eflags = (r->eflags & ~0x8d5u) | subFlags(value, 0x160u);
 }
-GP4_IMPL(0x004060e6, FUN_004060e6, "regs(edi:u32) -> (edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004060e6, TrackSeg_StepBack_PitRoute_EDI, "regs(edi:u32) -> (edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

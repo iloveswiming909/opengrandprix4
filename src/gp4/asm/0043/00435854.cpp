@@ -27,8 +27,9 @@ static inline uint32_t sar16Flags(int32_t value) {
 
 // Packs the high 16 bits (arithmetically shifted) of four dwords at +0x39c into the
 // four bytes at +0x218.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00435854
-void __cdecl FUN_00435854(gp4::Regs* r) {
+void __cdecl Car_StoreWheelSpinBytes_ESI(gp4::Regs* r) {
     Unknown_00435854* body = reinterpret_cast<Unknown_00435854*>(r->esi);
     const int32_t v0 = body->Unknown39C[0];
     body->Unknown218[0] = (uint8_t)(v0 >> 16);
@@ -40,4 +41,4 @@ void __cdecl FUN_00435854(gp4::Regs* r) {
     body->Unknown218[3] = (uint8_t)(v3 >> 16);
     r->eflags = (r->eflags & ~0x8d5u) | sar16Flags(v3);
 }
-GP4_IMPL(0x00435854, FUN_00435854, "regs(esi:ptr[0x3b0]:bytes) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00435854, Car_StoreWheelSpinBytes_ESI, "regs(esi:ptr[0x3b0]:bytes) -> (cf, pf, af, zf, sf, of)")

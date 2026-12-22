@@ -35,6 +35,7 @@ static inline uint32_t addressOf(const uint8_t* p) {
     return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(p));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00430aef
 // Per-car AI step on the car esi. If the due time +0x1d4 has not yet been reached and +0x1bc
 // names a car, that car is pushed with key 0x900 (0x0042a0fb). When bit 6 of +0xfe is set, the
@@ -44,7 +45,7 @@ static inline uint32_t addressOf(const uint8_t* p) {
 // +0xea is set and 0x0042f9f8 runs. Finally 0x0042ff39 runs: on carry bit 7 of +0x161 is
 // cleared, otherwise 0x0042f16d and 0x0042f47f run. Registers and flags are those of the
 // callees (or of the final AND).
-void __cdecl FUN_00430aef(gp4::Regs* r) {
+void __cdecl AiLane_HandleState0PairAndFollow(gp4::Regs* r) {
     uint8_t* const cars = GP4_ARRAY(uint8_t, 0x0066fef0);
     Unknown_00430aef_Car* car = carOf(r->esi);
 
@@ -136,4 +137,4 @@ void __cdecl FUN_00430aef(gp4::Regs* r) {
         gp4::call_regs(0x0042f47f, *r);
     }
 }
-GP4_IMPL(0x00430aef, FUN_00430aef, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32, esi:rec[0x66fef0,0x41c,0..21], edi:rec[0x8943a0,0x160,0..25]) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pair_0042e8e6+cars_0066fef0+carea_0042f6ee+flags_00408f7b+cars_0042dd4b+state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+segw_0042b3fd+bounds_0042e330+clock_0066d814+chain_0042dc79+list_0042dfd2+walk_0042e06a+walk_0042e191+state_00426091+gap_0042a533+state_0042da35+state_0042fa52+state_0066d8c0+state_0042ecbf+state_0042efee+state_004059ef+state_0042f3c7+cars_0042f47f+list_0066fe3c+cursor_006043fc; maxinsn=400000; cases=600")
+GP4_IMPL(0x00430aef, AiLane_HandleState0PairAndFollow, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32, esi:rec[0x66fef0,0x41c,0..21], edi:rec[0x8943a0,0x160,0..25]) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pair_0042e8e6+cars_0066fef0+carea_0042f6ee+flags_00408f7b+cars_0042dd4b+state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+segw_0042b3fd+bounds_0042e330+clock_0066d814+chain_0042dc79+list_0042dfd2+walk_0042e06a+walk_0042e191+state_00426091+gap_0042a533+state_0042da35+state_0042fa52+state_0066d8c0+state_0042ecbf+state_0042efee+state_004059ef+state_0042f3c7+cars_0042f47f+list_0066fe3c+cursor_006043fc; maxinsn=400000; cases=600")

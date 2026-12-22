@@ -5,8 +5,9 @@
 // signed, clamped product of the two sign-extended index bytes: q = (int8(bh) * int8(bl) * 0x80) / 0x78,
 // |q| >> 7 clamped to 0x78, with the sign of q. popal restores every register; the flags are those of the last
 // `inc bh` (bh wraps 0xff -> 0, CF kept from the last iteration's `or edx,edx` / `neg eax`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051ed84
-void __cdecl FUN_0051ed84(gp4::Regs* r) {
+void __cdecl Math_BuildByteProductTable_256x256(gp4::Regs* r) {
     uint8_t* table = GP4_ARRAY(uint8_t, 0x0096a3d8);
     uint32_t carry = 0u;
     for (uint32_t hi = 0u; hi < 0x100u; ++hi) {
@@ -35,4 +36,4 @@ void __cdecl FUN_0051ed84(gp4::Regs* r) {
     arith = (arith & ~gp4::flags::CF) | carry;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0051ed84, FUN_0051ed84, "regs() -> (cf, pf, af, zf, sf, of); wall=3000")
+GP4_IMPL(0x0051ed84, Math_BuildByteProductTable_256x256, "regs() -> (cf, pf, af, zf, sf, of); wall=3000")

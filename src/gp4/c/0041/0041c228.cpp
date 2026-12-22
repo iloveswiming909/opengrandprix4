@@ -48,6 +48,7 @@ static inline uint32_t mulShr14(int32_t a, int32_t b, uint32_t* high) {
     return static_cast<uint32_t>(static_cast<uint64_t>(product) >> 14);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041c228
 // Steering/axle update of the wheel records at 0x006380d8: the signed difference of the two
 // front/rear pair sums (+0x1c + +0x40 against record 1) is scaled through a curve table
@@ -55,7 +56,7 @@ static inline uint32_t mulShr14(int32_t a, int32_t b, uint32_t* high) {
 // 0x601468, 0x6013c8, rounded, given the sign of the difference and scaled by [0x62f238] (Q14) into
 // +0x4cc (and its negation into +0x1cc). After the wheel-pair update 0x0041c145 the records 2 and 3
 // get their differences (+0x48 - +0x1a0 -> +0x260) and Q14 scaled values (+0x258).
-void __cdecl FUN_0041c228(gp4::Regs* r) {
+void __cdecl Wheels_CalcRimForcesAndSpinAccel(gp4::Regs* r) {
     Unknown_006380d8* wheels = reinterpret_cast<Unknown_006380d8*>(static_cast<uintptr_t>(0x006380d8u));
 
     const uint32_t front = static_cast<uint32_t>(wheels[0].Unknown1C) + static_cast<uint32_t>(wheels[0].Unknown40);
@@ -124,4 +125,4 @@ void __cdecl FUN_0041c228(gp4::Regs* r) {
     r->ebp = update.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | subFlags32(result, subtrahend);
 }
-GP4_IMPL(0x0041c228, FUN_0041c228, "regs(esi:ptr[0x6a]:bytes) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=curves_0062ecb0+dw_0041c027+state_0041bce9+state_0041b950+state_0041bd56+state_0041bbef+state_0041bd28+div_0041bc3a+state_0041befb+state_0041c145+state_0041c228")
+GP4_IMPL(0x0041c228, Wheels_CalcRimForcesAndSpinAccel, "regs(esi:ptr[0x6a]:bytes) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=curves_0062ecb0+dw_0041c027+state_0041bce9+state_0041b950+state_0041bd56+state_0041bbef+state_0041bd28+div_0041bc3a+state_0041befb+state_0041c145+state_0041c228")

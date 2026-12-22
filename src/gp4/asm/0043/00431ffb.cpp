@@ -35,8 +35,9 @@ struct Unknown_00431ffb_Segment {
 // result is the word at +6 of that 16-byte entry, negated when the byte at 0x868582 has bit 7.
 // Otherwise (no segment, or edi outside) it is the signed word at edi+0x16. All registers except
 // eax are restored; the flags are those of the last compare/test.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00431ffb
-void __cdecl FUN_00431ffb(gp4::Regs* r) {
+void __cdecl PitBox_GetLineLateralForSeg_ESI_EDI(gp4::Regs* r) {
     const Unknown_00431ffb_Record* record =
         reinterpret_cast<const Unknown_00431ffb_Record*>(static_cast<uintptr_t>(r->esi));
     const uint8_t* slot = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->edi));
@@ -91,4 +92,4 @@ void __cdecl FUN_00431ffb(gp4::Regs* r) {
     r->eax = value;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00431ffb, FUN_00431ffb, "regs(esi:ptr[0x273]:layout=car_00431ffb, edi:rec[0x8943a0,0x160,0..17]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=words_008943a0+state_00431ffb")
+GP4_IMPL(0x00431ffb, PitBox_GetLineLateralForSeg_ESI_EDI, "regs(esi:ptr[0x273]:layout=car_00431ffb, edi:rec[0x8943a0,0x160,0..17]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=words_008943a0+state_00431ffb")

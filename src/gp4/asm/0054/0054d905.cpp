@@ -7,8 +7,9 @@
 // set (the other flags stay those of `cmp len, eax`); otherwise the flags are those of the
 // `sub (len + 1), eax` that sized the copy with CF cleared by `clc`. popal restores every
 // register but not the flags.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054d905
-void __cdecl FUN_0054d905(gp4::Regs* r) {
+void __cdecl Str_DeleteFromStart_ESI_EAXcount_CF(gp4::Regs* r) {
     const uint32_t drop = r->eax;
     uint8_t* const text = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
@@ -30,4 +31,4 @@ void __cdecl FUN_0054d905(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0054d905, FUN_0054d905, "regs(eax:u32[0..8], esi:ptr[0x40]:u8[0..3]) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0054d905, Str_DeleteFromStart_ESI_EAXcount_CF, "regs(eax:u32[0..8], esi:ptr[0x40]:u8[0..3]) -> (cf, pf, af, zf, sf, of)")

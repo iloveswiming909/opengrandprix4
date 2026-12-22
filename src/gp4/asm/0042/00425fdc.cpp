@@ -20,10 +20,12 @@ static inline uint32_t parityFlag(uint32_t value) {
 }
 
 // Chain of fixed-point products: table[|+0x98 >> 2| >> 20 (+0x168 when bit 0 of +0x8d)] * word(+0xd6)
-// >> 14, * DAT_00603854 >> 2, * word(+0x24a) >> 14. ebx and ebp are preserved; edx leaves holding
+// >> 14, * g_nSimTimeStep_fx16 >> 2, * word(+0x24a) >> 14. ebx and ebp are preserved; edx leaves holding
 // the high half of the last imul and the flags are those of the final shrd.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nSimTimeStep_fx16.
 // FUNCTION: GP4 0x00425fdc
-void __cdecl FUN_00425fdc(gp4::Regs* r) {
+void __cdecl Car_CalcBrakeSpeedChange_ESI_RetEAX(gp4::Regs* r) {
     const UnknownBody_00425fdc* body = (const UnknownBody_00425fdc*)r->esi;
 
     int32_t shifted = body->Unknown98 >> 2;
@@ -56,4 +58,4 @@ void __cdecl FUN_00425fdc(gp4::Regs* r) {
     r->edx = high;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00425fdc, FUN_00425fdc, "regs(esi:ptr[0x252]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00425fdc, Car_CalcBrakeSpeedChange_ESI_RetEAX, "regs(esi:ptr[0x252]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

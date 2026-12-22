@@ -1,5 +1,6 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043be59
 // pushal wrapper: for each of the 22 cars (esi = 0..21) whose flag byte in the table at 0x007c2a48
 // has bit 7 clear, 0x0043bb15 selects the car's setup sub-record (pointer in [0x00601f24]),
@@ -7,7 +8,7 @@
 // level. A level below 2 (signed byte) is replaced by the default [0x0062d27c], or by the car's table
 // level at 0x0066d94c when that is not 0xff. The level is stored at byte +0x32 of the sub-record.
 // Every register comes back (popal); the flags are those of the final `cmp esi, 0x16` (ZF and PF).
-void __cdecl FUN_0043be59(gp4::Regs* r) {
+void __cdecl TyreChoice_SetStartTyreTypeAllDrivers(gp4::Regs* r) {
     for (uint32_t car = 0; car != 0x16u; ++car) {
         if (static_cast<int8_t>(GP4_ARRAY(uint8_t, 0x007c2a48)[car]) < 0) {
             continue;
@@ -44,4 +45,4 @@ void __cdecl FUN_0043be59(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0043be59, FUN_0043be59, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trk_007ad894+circ_007adb50+codes_0043ba12+tbl_0066d94c+state_0043c1ba+state_0043c31b+state_0043ca8b+state_0043bcd4+state_0043bd97+state_0043be59")
+GP4_IMPL(0x0043be59, TyreChoice_SetStartTyreTypeAllDrivers, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trk_007ad894+circ_007adb50+codes_0043ba12+tbl_0066d94c+state_0043c1ba+state_0043c31b+state_0043ca8b+state_0043bcd4+state_0043bd97+state_0043be59")

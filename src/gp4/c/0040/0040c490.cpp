@@ -11,8 +11,9 @@ static inline uint32_t AddFlags(uint32_t lhs, uint32_t rhs, uint32_t result) {
         | ((~(lhs ^ rhs) & (lhs ^ result) & 0x80000000u) >> 20);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040c490
-void __cdecl FUN_0040c490(gp4::Regs* r) {
+void __cdecl RainMap_ScrollByWind(gp4::Regs* r) {
     const int32_t x = GP4_GLOBAL(int32_t, 0x0063b820);
     const int32_t y = GP4_GLOBAL(int32_t, 0x0063b824);
     const int32_t scale = GP4_GLOBAL(int32_t, 0x0062ac74);
@@ -26,4 +27,4 @@ void __cdecl FUN_0040c490(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x0063b82c) = result;
     r->eflags = (r->eflags & ~0x8d5u) | AddFlags(previous, yTerm, result);
 }
-GP4_IMPL(0x0040c490, FUN_0040c490, "regs() -> (cf,pf,af,zf,sf,of); globals=layout=state_0040c490")
+GP4_IMPL(0x0040c490, RainMap_ScrollByWind, "regs() -> (cf,pf,af,zf,sf,of); globals=layout=state_0040c490")

@@ -24,7 +24,7 @@ struct Unknown_005a9dd0 {
 // Appends one entry to a deferred queue: stores the slot number in the order list, then fills the slot's flag byte,
 // two vectors and two floats and marks it used. Prints a debug message and returns 1 when the queue is full.
 // FUNCTION: GP4 0x005a9dd0
-int __fastcall FUN_005a9dd0(Unknown_005a9dd0* self, void* /*edx*/, uint16_t slot, uint8_t flag, float ax, float ay,
+int __fastcall DeferredQueue_Append(Unknown_005a9dd0* self, void* /*edx*/, uint16_t slot, uint8_t flag, float ax, float ay,
                             float az, float bx, float by, float bz, float c, float d) {
     if (self->Count50 >= self->Capacity36) {
         GP4_IAT(OutputDebugStringA_t, 0x005f0290)(GP4_ARRAY(const char, 0x009ece3c));
@@ -44,4 +44,4 @@ int __fastcall FUN_005a9dd0(Unknown_005a9dd0* self, void* /*edx*/, uint16_t slot
     self->Count50 = (uint16_t)(self->Count50 + 1);
     return 0;
 }
-GP4_IMPL(0x005a9dd0, FUN_005a9dd0, "thiscall(ptr[0x80]:{0x36:u16[0..8], 0x50:u16[0..8], 0x54:ptr[0x40]:bytes, 0x58:ptr[0x40]:bytes, 0x5c:ptr[0x40]:bytes, 0x60:ptr[0x100]:f32, 0x64:ptr[0x100]:f32, 0x68:ptr[0x40]:f32, 0x6c:ptr[0x40]:f32}, u16[0..7], u8, f32, f32, f32, f32, f32, f32, f32, f32) -> i32")
+GP4_IMPL(0x005a9dd0, DeferredQueue_Append, "thiscall(ptr[0x80]:{0x36:u16[0..8], 0x50:u16[0..8], 0x54:ptr[0x40]:bytes, 0x58:ptr[0x40]:bytes, 0x5c:ptr[0x40]:bytes, 0x60:ptr[0x100]:f32, 0x64:ptr[0x100]:f32, 0x68:ptr[0x40]:f32, 0x6c:ptr[0x40]:f32}, u16[0..7], u8, f32, f32, f32, f32, f32, f32, f32, f32) -> i32")

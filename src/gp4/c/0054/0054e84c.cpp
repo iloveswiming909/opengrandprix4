@@ -4,8 +4,9 @@
 // or when byte [0x7ab0f2] is 2, or byte [0x7ab17e] is non-zero; 0xd9 otherwise. eax is loaded with
 // [0x7ab0ec] & 3 first, then the record at esi is queued by 0x0054e8e7. Every register and the flags come
 // back from the callee.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054e84c
-void __cdecl FUN_0054e84c(gp4::Regs* r) {
+void __cdecl IconBar_Draw5_JoystickMenuControl(gp4::Regs* r) {
     const uint32_t mode = GP4_GLOBAL(uint32_t, 0x007ab0ec) & 3u;
     uint32_t edx = 0xdcu;
     if (mode == 3u) {
@@ -26,4 +27,4 @@ void __cdecl FUN_0054e84c(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x0054e84c, FUN_0054e84c, "regs(esi:ptr[0x40]:u8{0,0,0x10,0x20,0x80,0xa0,0x30,0x90}, ebx:u32, ecx:u32, ebp:u32) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9")
+GP4_IMPL(0x0054e84c, IconBar_Draw5_JoystickMenuControl, "regs(esi:ptr[0x40]:u8{0,0,0x10,0x20,0x80,0xa0,0x30,0x90}, ebx:u32, ecx:u32, ebp:u32) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9")

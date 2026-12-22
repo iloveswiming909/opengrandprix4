@@ -6,8 +6,9 @@
 // slot pair (0x0086851c / 0x00868566), any other kind in the first pair (0x00868518 / 0x00868564).
 // Only ax is changed in eax; the flags are those of `cmp cl, 0x17` (mode 2) or `add esi, 0`.
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00557292
-void __cdecl FUN_00557292(gp4::Regs* r) {
+void __cdecl TrackCmd_Op96_97_SetPitMarkSeg(gp4::Regs* r) {
     if (GP4_GLOBAL(uint8_t, 0x0086857c) != 2) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(r->esi, 0u));
         return;
@@ -25,4 +26,4 @@ void __cdecl FUN_00557292(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x0086851c) = rec;
     GP4_GLOBAL(uint16_t, 0x00868566) = field;
 }
-GP4_IMPL(0x00557292, FUN_00557292, "regs(eax:u32, ecx:u32{0x17,0x16,0x00,0x57,0xffffff17}, ebx:ptr[0x24]:bytes, esi:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00557292, TrackCmd_Op96_97_SetPitMarkSeg, "regs(eax:u32, ecx:u32{0x17,0x16,0x00,0x57,0xffffff17}, ebx:ptr[0x24]:bytes, esi:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

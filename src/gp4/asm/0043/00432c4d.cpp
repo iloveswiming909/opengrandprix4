@@ -59,8 +59,9 @@ static inline SlewResult slew(uint8_t* record, uint32_t targetOff, uint32_t curr
     return out;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00432c4d
-void __cdecl FUN_00432c4d(gp4::Regs* r) {
+void __cdecl PitJack_StepCurrentTowardTarget_ESI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     slew(record, 0x280, 0x27e, 0x282);
@@ -71,4 +72,4 @@ void __cdecl FUN_00432c4d(gp4::Regs* r) {
     r->ebp = second.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | second.flags;
 }
-GP4_IMPL(0x00432c4d, FUN_00432c4d, "regs(esi:ptr[0x28a]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00432c4d, PitJack_StepCurrentTowardTarget_ESI, "regs(esi:ptr[0x28a]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of)")

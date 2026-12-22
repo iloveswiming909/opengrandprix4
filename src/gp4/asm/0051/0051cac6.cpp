@@ -12,8 +12,9 @@ static __declspec(noinline) void CopySlot(uint32_t from, uint32_t to) {
     GP4_ARRAY(uint32_t, 0x00a6c600)[to] = GP4_ARRAY(uint32_t, 0x00a6c600)[from];
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051cac6
-void __cdecl FUN_0051cac6(gp4::Regs* r) {
+void __cdecl TexSlot_CopyTrackCmd92SourcesTo42D(gp4::Regs* r) {
     const uint16_t* slots = GP4_ARRAY(uint16_t, 0x00811aa8);
     uint32_t mask = 0u;
     for (uint32_t i = 0u; i < 0x10u; ++i) {
@@ -27,4 +28,4 @@ void __cdecl FUN_0051cac6(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00811a8c) = mask;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(0x10u, 0x10u));
 }
-GP4_IMPL(0x0051cac6, FUN_0051cac6, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=copy_0051cac6")
+GP4_IMPL(0x0051cac6, TexSlot_CopyTrackCmd92SourcesTo42D, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=copy_0051cac6")

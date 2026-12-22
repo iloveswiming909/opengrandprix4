@@ -7,12 +7,13 @@ static __declspec(noinline) uint32_t loadDefault(const uint8_t* base) {
     return *reinterpret_cast<const uint32_t*>(base + 0x14);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005418cd
-void __cdecl FUN_005418cd(gp4::Regs* r) {
+void __cdecl MemBlockXfer_GetBlockAddr_EAX(gp4::Regs* r) {
     const uint32_t value = r->eax;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(value));
     if (value == 0u) {
         r->eax = loadDefault(reinterpret_cast<const uint8_t*>(0x008298e0u));
     }
 }
-GP4_IMPL(0x005418cd, FUN_005418cd, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x005418cd, MemBlockXfer_GetBlockAddr_EAX, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

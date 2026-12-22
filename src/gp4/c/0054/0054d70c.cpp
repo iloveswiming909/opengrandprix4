@@ -6,8 +6,9 @@
 // (a value below 0x10000 is a single character). The stdcall thunks are called with live registers: eax
 // (the counter) and edi (the output cursor) are pushed around each call, ecx/edx come back from the API.
 // Registers on return: eax = 0x100, edi = 0x00833f18; the flags are those of the final `cmp eax, 0x100`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054d70c
-void __cdecl FUN_0054d70c(gp4::Regs* r) {
+void __cdecl Str_InitUpperLowerCaseTables(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -45,4 +46,4 @@ void __cdecl FUN_0054d70c(gp4::Regs* r) {
     c.eflags = gp4::flags::merge(c.eflags, gp4::flags::sub32(index, 0x100u));
     *r = c;
 }
-GP4_IMPL(0x0054d70c, FUN_0054d70c, "regs() -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); emu=skip:win32 CharUpperA")
+GP4_IMPL(0x0054d70c, Str_InitUpperLowerCaseTables, "regs() -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); emu=skip:win32 CharUpperA")

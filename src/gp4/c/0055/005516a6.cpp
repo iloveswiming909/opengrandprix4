@@ -5,8 +5,9 @@
 // clear) into the four (x) and four (y) slots 0x009654b8/e0/cc/f4 and 0x009654bc/e4/d0/f8.
 // eax is pushed/popped; edx is left holding the y value; the flags are those of
 // `test byte [0x7ab754], 0xff` (mov/push/pop do not change them).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005516a6
-void __cdecl FUN_005516a6(gp4::Regs* r) {
+void __cdecl GfxDetail_SetSlotMasks_IfFlag7ab754_NoReader(gp4::Regs* r) {
     const uint8_t enabled = GP4_GLOBAL(uint8_t, 0x007ab754);
     uint32_t x = 0u;
     uint32_t y = 0u;
@@ -25,4 +26,4 @@ void __cdecl FUN_005516a6(gp4::Regs* r) {
     r->edx = y;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(enabled));
 }
-GP4_IMPL(0x005516a6, FUN_005516a6, "regs() -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x005516a6, GfxDetail_SetSlotMasks_IfFlag7ab754_NoReader, "regs() -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

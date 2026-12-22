@@ -19,8 +19,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00407ed5
-void __cdecl FUN_00407ed5(gp4::Regs* r) {
+void __cdecl TrackPos_QuadPointFromFractions_RetEAX_EDX_TestOnly(gp4::Regs* r) {
     GP4_GLOBAL(int32_t, 0x0062799c) = scaledDelta(GP4_GLOBAL(int32_t, 0x006279ac), GP4_GLOBAL(int32_t, 0x006279b0), GP4_GLOBAL(double, 0x00627958)) + GP4_GLOBAL(int32_t, 0x006279ac);
     GP4_GLOBAL(int32_t, 0x006279a0) = scaledDelta(GP4_GLOBAL(int32_t, 0x006279cc), GP4_GLOBAL(int32_t, 0x006279d0), GP4_GLOBAL(double, 0x00627958)) + GP4_GLOBAL(int32_t, 0x006279cc);
     GP4_GLOBAL(int32_t, 0x006279a4) = scaledDelta(GP4_GLOBAL(int32_t, 0x006279b8), GP4_GLOBAL(int32_t, 0x006279b4), GP4_GLOBAL(double, 0x00627958)) + GP4_GLOBAL(int32_t, 0x006279b8);
@@ -42,4 +43,4 @@ void __cdecl FUN_00407ed5(gp4::Regs* r) {
     r->edx = second;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00407ed5, FUN_00407ed5, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00407ed5, TrackPos_QuadPointFromFractions_RetEAX_EDX_TestOnly, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -26,13 +26,15 @@ static inline uint32_t testFlags32(uint32_t value) {
         | ((value & 0x80000000u) != 0u ? 0x80u : 0u);
 }
 
-// Caches, for the pair of bodies (esi, ebx), the sum of FUN_00426031 of both "+0x98" words (kept in
-// DAT_00603e90 for the first) and DAT_00603e8c = |0x10000000 / |average||. Nothing happens (only the
-// flags of "cmp ebx, DAT_00603e88") when the pair is already cached in DAT_00603e84/DAT_00603e88.
-// Otherwise leaves eax = DAT_00603e8c, edx = the remainder, ebp = |average| (or 1 for zero) and the
+// Caches, for the pair of bodies (esi, ebx), the sum of AiBrake_CalcMaxDecelAtSpeed_EAX_ESI of both "+0x98" words (kept in
+// g_nAiBrake_DecelAtOwnSpeed for the first) and g_nAiBrake_InvMeanDecel = |0x10000000 / |average||. Nothing happens (only the
+// flags of "cmp ebx, g_dwAiBrake_CachedOtherCarPtr") when the pair is already cached in g_dwAiBrake_CachedCarPtr/g_dwAiBrake_CachedOtherCarPtr.
+// Otherwise leaves eax = g_nAiBrake_InvMeanDecel, edx = the remainder, ebp = |average| (or 1 for zero) and the
 // flags of the final "test eax, eax" / "neg eax".
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dwAiBrake_CachedCarPtr, g_dwAiBrake_CachedOtherCarPtr, g_nAiBrake_DecelAtOwnSpeed, g_nAiBrake_InvMeanDecel.
 // FUNCTION: GP4 0x00426091
-void __cdecl FUN_00426091(gp4::Regs* r) {
+void __cdecl AiBrake_CacheBrakeAbilityForPair_ESI_EBX(gp4::Regs* r) {
     const uint32_t first = r->esi;
     const uint32_t second = r->ebx;
 
@@ -79,4 +81,4 @@ void __cdecl FUN_00426091(gp4::Regs* r) {
     r->ebp = static_cast<uint32_t>(divisor);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00426091, FUN_00426091, "regs(esi:ptr[0xe8]:layout=rec_00426091, ebx:ptr[0xa0]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_00426091")
+GP4_IMPL(0x00426091, AiBrake_CacheBrakeAbilityForPair_ESI_EBX, "regs(esi:ptr[0xe8]:layout=rec_00426091, ebx:ptr[0xa0]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_00426091")

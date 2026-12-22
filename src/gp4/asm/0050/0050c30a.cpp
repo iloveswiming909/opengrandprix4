@@ -4,8 +4,9 @@
 // by (dx,dy)/max(|dx|,|dy|)>>8 (min 1), stores |dx|, |dy| and dy/steps in 0x967998/0x96799c/0x9679a0, and when the
 // start and end cell codes (hi bytes, masked 0x1fff) differ and the start column is 2..0xfe, remaps the bytes of
 // the dword at table[cell - 2] through the two lookup tables 0x948658 / 0x948758. pushal/popal: registers kept.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0050c30a
-void __cdecl FUN_0050c30a(gp4::Regs* r) {
+void __cdecl TyreMarks_DrawLineIntoSegRecord_EDI(gp4::Regs* r) {
     const uint32_t c = r->eax;
     const uint32_t record = r->edi;
     const uint32_t table = 0x0073d45cu + (uint32_t)(*(uint16_t*)(record + 0x7a)) * 64u;
@@ -40,4 +41,4 @@ void __cdecl FUN_0050c30a(gp4::Regs* r) {
         p[2] = GP4_ARRAY(uint8_t, 0x00948658)[b2];
     }
 }
-GP4_IMPL(0x0050c30a, FUN_0050c30a, "regs(eax:u32, edi:ptr[0x82]:{0x7a:u16[0..3]}) -> (eax, edx); globals=fuzz:i32; gfields={0x0073d45c*2112/4:u32, 0x00948658*128/4:u32}")
+GP4_IMPL(0x0050c30a, TyreMarks_DrawLineIntoSegRecord_EDI, "regs(eax:u32, edi:ptr[0x82]:{0x7a:u16[0..3]}) -> (eax, edx); globals=fuzz:i32; gfields={0x0073d45c*2112/4:u32, 0x00948658*128/4:u32}")

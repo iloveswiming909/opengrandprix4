@@ -11,8 +11,9 @@ static inline uint32_t SubtractFlags(uint32_t lhs, uint32_t rhs, uint32_t result
         | (((lhs ^ rhs) & (lhs ^ result) & 0x80000000u) >> 20);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004208bd
-void __cdecl FUN_004208bd(gp4::Regs* r) {
+void __cdecl PitJacks_CalcStepPerSubStep(gp4::Regs* r) {
     uint8_t* state = GP4_ARRAY(uint8_t, 0x006380d8);
     const int32_t divisor = GP4_GLOBAL(int32_t, 0x006228bc);
     const uint32_t firstDifference = GP4_FIELD(uint32_t, state, 0x2c8)
@@ -32,4 +33,4 @@ void __cdecl FUN_004208bd(gp4::Regs* r) {
     // retains the flags from the second 32-bit subtraction.
     r->eflags = (r->eflags & ~0x8d5u) | SubtractFlags(lhs, rhs, difference);
 }
-GP4_IMPL(0x004208bd, FUN_004208bd, "regs() -> (eax,edx,ebx,cf,pf,af,zf,sf,of); globals=layout=state_004208bd")
+GP4_IMPL(0x004208bd, PitJacks_CalcStepPerSubStep, "regs() -> (eax,edx,ebx,cf,pf,af,zf,sf,of); globals=layout=state_004208bd")

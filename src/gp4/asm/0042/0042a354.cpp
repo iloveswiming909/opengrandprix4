@@ -46,8 +46,9 @@ enum Route { kCheck, kAppend, kRetry, kCommit };
 //    it chose a nonzero lane 0x60414e. A clear 0x0042e97e then needs 0x0042a1ff: 0x0042e6a5, +0x21d bit 3
 //    cleared, +0xea = lane, 0x0042a0fb (0x900), accept. A failed one appends ebx (key 0x4000, or the
 //    caller's edx when ebx +0x203 bit 0 short-cuts it) when ebx has +0xcc bit 4, and rejects.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042a354
-void __cdecl FUN_0042a354(gp4::Regs* r) {
+void __cdecl AiTraffic_TryReactToCarEBX_PassOrPair_CF(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -175,4 +176,4 @@ void __cdecl FUN_0042a354(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x0060414c) = 0u;
     finish(r, c, c.eflags, true);
 }
-GP4_IMPL(0x0042a354, FUN_0042a354, "regs(eax:u32, ecx:u32, edx:u32, ebp:u32, ebx:rec[0x66fef0,0x41c,0..5], esi:rec[0x66fef0,0x41c,0..21], edi:rec[0x8943a0,0x160,0..25]) -> (eax, ebx, ecx, edx, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pair_0042e8e6+cars_0066fef0+carf_004036ca+carea_0042f6ee+flags_00408f7b+cars_0042dd4b+list_0066fe3c+search_0066d82c+state_004059ef+carx_0042fe2f+state_00426091+gap_0042a533+state_0042efee+flags_00432dcf+state_0041104f+state_0042b740+state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+segw_0042b3fd+list_0042dfd2+chain_0042dc79+bounds_0042e330+clock_0066d814+link_0042e5bf+walk_0042e06a+walk_0042e191+cursor_006043fc+link_0042a120")
+GP4_IMPL(0x0042a354, AiTraffic_TryReactToCarEBX_PassOrPair_CF, "regs(eax:u32, ecx:u32, edx:u32, ebp:u32, ebx:rec[0x66fef0,0x41c,0..5], esi:rec[0x66fef0,0x41c,0..21], edi:rec[0x8943a0,0x160,0..25]) -> (eax, ebx, ecx, edx, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pair_0042e8e6+cars_0066fef0+carf_004036ca+carea_0042f6ee+flags_00408f7b+cars_0042dd4b+list_0066fe3c+search_0066d82c+state_004059ef+carx_0042fe2f+state_00426091+gap_0042a533+state_0042efee+flags_00432dcf+state_0041104f+state_0042b740+state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+segw_0042b3fd+list_0042dfd2+chain_0042dc79+bounds_0042e330+clock_0066d814+link_0042e5bf+walk_0042e06a+walk_0042e191+cursor_006043fc+link_0042a120")

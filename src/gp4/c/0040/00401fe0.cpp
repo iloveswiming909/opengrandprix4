@@ -3,8 +3,9 @@
 // Loads three dwords (0x00638034, 0x00638030, 0x00638038) into the block at 0x00622e98, then runs
 // the angle conversion (0x00401d5c), the sin/cos pairs (0x00401d80) and the rotation matrix
 // (0x00401da2) on that block. edx = block, eax = the last dword loaded.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00401fe0
-void __cdecl FUN_00401fe0(gp4::Regs* r) {
+void __cdecl RotMatD_BuildBodyRecFromCarBodyAngles(gp4::Regs* r) {
     uint32_t* block = GP4_ARRAY(uint32_t, 0x00622e98);
 
     block[0] = GP4_GLOBAL(uint32_t, 0x00638034);
@@ -24,4 +25,4 @@ void __cdecl FUN_00401fe0(gp4::Regs* r) {
     r->eax = last;
     r->edx = 0x00622e98u;
 }
-GP4_IMPL(0x00401fe0, FUN_00401fe0, "regs() -> (eax, edx); globals=fuzz:i32")
+GP4_IMPL(0x00401fe0, RotMatD_BuildBodyRecFromCarBodyAngles, "regs() -> (eax, edx); globals=fuzz:i32")

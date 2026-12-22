@@ -9,8 +9,9 @@
 // Registers: eax = counter low dword with its low byte 0xff (rep stosb), edx = counter high + 0x60
 // (the `adc` after `add eax, 0`), ebx and ecx and the flags are 0x0053ee80's, edi = 0x007c2a32;
 // esi and ebp are untouched.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053f740
-void __cdecl FUN_0053f740(gp4::Regs* r) {
+void __cdecl Net_InitSessionVars(gp4::Regs* r) {
     gp4::cdecl_<0x00541dd0, void>();
     GP4_GLOBAL(uint32_t, 0x00b1bb40) = 0u;
     GP4_GLOBAL(uint32_t, 0x008307a4) = 0x66u;
@@ -58,4 +59,4 @@ void __cdecl FUN_0053f740(gp4::Regs* r) {
     r->edi = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(mark));
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0053f740, FUN_0053f740, "regs() -> (eax, ebx, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=qpc_0054e733")
+GP4_IMPL(0x0053f740, Net_InitSessionVars, "regs() -> (eax, ebx, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=qpc_0054e733")

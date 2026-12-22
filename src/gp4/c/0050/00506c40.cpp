@@ -8,7 +8,7 @@ typedef uint32_t(__stdcall* ReleaseFn)(void*);
 // object (CLSID 0x005f6390, IID 0x005f63a0), calls vtable slot +0x98 with the second argument, releases it
 // and records in the flag array at 0x00b1bb74 whether the matched entry is one of the first two GUIDs.
 // FUNCTION: GP4 0x00506c40
-int __stdcall FUN_00506c40(const uint32_t* guid, void* arg, int, int, int, int) {
+int __stdcall DirectPlay_CreateForGuid(const uint32_t* guid, void* arg, int, int, int, int) {
     void* obj;
     int index = 0;
     for (uint32_t* entry = &GP4_ARRAY(uint32_t, 0x00b1b828)[0]; reinterpret_cast<uintptr_t>(entry) < 0x00b1b868;
@@ -38,4 +38,4 @@ int __stdcall FUN_00506c40(const uint32_t* guid, void* arg, int, int, int, int) 
     }
     return 1;
 }
-GP4_IMPL(0x00506c40, FUN_00506c40, "stdcall(ptr[16]:{0:u32{=1,2,3}, 4:u32{=0}, 8:u32{=0}, 12:u32{=0}}, ptr[0x40]:bytes, i32, i32, i32, i32) -> i32; gfields={0x00b1b828*4/16:u32{=1,2,3}, 0x00b1b82c*4/16:u32{=0}, 0x00b1b830*4/16:u32{=0}, 0x00b1b834*4/16:u32{=0}}")
+GP4_IMPL(0x00506c40, DirectPlay_CreateForGuid, "stdcall(ptr[16]:{0:u32{=1,2,3}, 4:u32{=0}, 8:u32{=0}, 12:u32{=0}}, ptr[0x40]:bytes, i32, i32, i32, i32) -> i32; gfields={0x00b1b828*4/16:u32{=1,2,3}, 0x00b1b82c*4/16:u32{=0}, 0x00b1b830*4/16:u32{=0}, 0x00b1b834*4/16:u32{=0}}")

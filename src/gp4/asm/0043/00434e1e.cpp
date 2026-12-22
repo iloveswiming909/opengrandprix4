@@ -16,8 +16,9 @@ static inline uint32_t logicFlags8(uint32_t result) {
     return flags;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00434e1e
-void __cdecl FUN_00434e1e(gp4::Regs* r) {
+void __cdecl Car_SetPitSideEdgeRefFlags_ALsign(gp4::Regs* r) {
     const uint8_t selector = static_cast<uint8_t>(r->eax);
     void* record = reinterpret_cast<void*>(static_cast<uintptr_t>(r->esi));
 
@@ -40,4 +41,4 @@ void __cdecl FUN_00434e1e(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00434e1e, FUN_00434e1e, "regs(eax:u32, esi:ptr[0x16b]:bytes) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00434e1e, Car_SetPitSideEdgeRefFlags_ALsign, "regs(eax:u32, esi:ptr[0x16b]:bytes) -> (cf, pf, af, zf, sf, of)")

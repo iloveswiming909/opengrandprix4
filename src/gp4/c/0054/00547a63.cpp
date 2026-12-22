@@ -5,8 +5,9 @@
 // ebx = [0x00831ad0] and edx = index + 0x1a6 (a frame number) and runs the pushal/popal frame
 // registrar 0x0052805d: it restores every register, so only eax/ebx/edx as loaded here and the callee's
 // flags are left.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00547a63
-void __cdecl FUN_00547a63(gp4::Regs* r) {
+void __cdecl GridDraw_TeamLogo(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -21,4 +22,4 @@ void __cdecl FUN_00547a63(gp4::Regs* r) {
     r->edx = c.edx;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00547a63, FUN_00547a63, "regs(esi:ptr[0x10]:bytes, edi:ptr[8]:bytes) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_005388ed+cells_00527eae+slot8_005388ba")
+GP4_IMPL(0x00547a63, GridDraw_TeamLogo, "regs(esi:ptr[0x10]:bytes, edi:ptr[8]:bytes) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_005388ed+cells_00527eae+slot8_005388ba")

@@ -1,12 +1,13 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00543442
 // Linear search of the six dwords at 0x0083135b for the dword at 0x00831377: the index of the first equal
 // entry (6 when none) goes to the dword 0x00831357. eax = the last entry read, ecx = the index, esi = its
 // address (0x0083135b + 4 * index), edi = 0x00831377; the flags are those of the equal compare, or of
 // `cmp ecx, 6` when the scan ran out.
-void __cdecl FUN_00543442(gp4::Regs* r) {
+void __cdecl DatalogGraph_FindPresetForChannels(gp4::Regs* r) {
     const uint32_t* entry = GP4_ARRAY(const uint32_t, 0x0083135b);
     uint32_t index = 0u;
     uint32_t eax;
@@ -32,4 +33,4 @@ void __cdecl FUN_00543442(gp4::Regs* r) {
     r->edi = 0x00831377u;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00543442, FUN_00543442, "regs() -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keys_0083135b")
+GP4_IMPL(0x00543442, DatalogGraph_FindPresetForChannels, "regs() -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keys_0083135b")

@@ -6,8 +6,9 @@
 // item-chain flag walk 0x0053e4db for eax = 0x1c over the chain head 0x0084c711 and sets the byte
 // 0x007ab53c to 0xff. ecx is left 0; esi, eax and the flags are those of the path taken (`dec eax`, or the
 // callee's last flag writer).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054481f
-void __cdecl FUN_0054481f(gp4::Regs* r) {
+void __cdecl PrinterMenu_UpdateForPrinterCount(gp4::Regs* r) {
     uint32_t node = 0x0084c711u;
     for (uint32_t i = 5u; i != 0u; --i) {
         node = GP4_FIELD(uint32_t, node, 0);
@@ -43,4 +44,4 @@ void __cdecl FUN_0054481f(gp4::Regs* r) {
     r->esi = c.esi;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x0054481f, FUN_0054481f, "regs() -> (eax, ecx, esi, cf, pf, af, zf, sf, of); gfields={0x0084c711:ptr[0x40]:{*bytes,0:ptr[0x40]:{*bytes,0:ptr[0x40]:{*bytes,0:ptr[0x40]:{*bytes,0:ptr[0x48]:{*bytes,0:u32{=0,0x838c94}}}}}}, 0x0083157c:u32{=0,1,2,8,9,0xffffffff}}")
+GP4_IMPL(0x0054481f, PrinterMenu_UpdateForPrinterCount, "regs() -> (eax, ecx, esi, cf, pf, af, zf, sf, of); gfields={0x0084c711:ptr[0x40]:{*bytes,0:ptr[0x40]:{*bytes,0:ptr[0x40]:{*bytes,0:ptr[0x40]:{*bytes,0:ptr[0x48]:{*bytes,0:u32{=0,0x838c94}}}}}}, 0x0083157c:u32{=0,1,2,8,9,0xffffffff}}")

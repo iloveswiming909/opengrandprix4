@@ -21,8 +21,9 @@ static inline uint32_t TestFlags8(uint32_t result) {
     return (Parity(result) << 2) | ((result & 0xffu) == 0u ? 0x40u : 0u) | (result & 0x80u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043b974
-void __cdecl FUN_0043b974(gp4::Regs* r) {
+void __cdecl Car_FindTeammate_ESI_RetEBX_CF(gp4::Regs* r) {
     const uint8_t* self = reinterpret_cast<const uint8_t*>(r->esi);
     const uint32_t key = (((self[0x7cu] - 1u) & 0x3fu) ^ 1u) + 1u;
 
@@ -48,4 +49,4 @@ void __cdecl FUN_0043b974(gp4::Regs* r) {
     r->ebx = entry;
     r->eflags = (r->eflags & ~0x8d5u) | (flags & ~1u);   // clc
 }
-GP4_IMPL(0x0043b974, FUN_0043b974, "regs(esi:ptr[0x84]:bytes) -> (ebx,cf,pf,af,zf,sf,of); globals=layout=search_0066d82c+list_0066fe3c")
+GP4_IMPL(0x0043b974, Car_FindTeammate_ESI_RetEBX_CF, "regs(esi:ptr[0x84]:bytes) -> (ebx,cf,pf,af,zf,sf,of); globals=layout=search_0066d82c+list_0066fe3c")

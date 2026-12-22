@@ -3,8 +3,9 @@
 // Runs 0x0054acd3 (which reports its outcome in CF: set when it did nothing). When CF is set: eax = 0x321,
 // 0x00527f80 (a bare ret), 0x005327ec, the screen runner 0x0053c8af and 0x0054ad3c. Registers and flags thread
 // through the callees.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005327c9
-void __cdecl FUN_005327c9(gp4::Regs* r) {
+void __cdecl Menu_RunSoundMenuDef(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -18,4 +19,4 @@ void __cdecl FUN_005327c9(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x005327c9, FUN_005327c9, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+menu_0084300a+mitems_0053ddbb+save_0053ddbb+mode_007aafd3; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x005327c9, Menu_RunSoundMenuDef, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+menu_0084300a+mitems_0053ddbb+save_0053ddbb+mode_007aafd3; emu=skip:win32 PeekMessageA")

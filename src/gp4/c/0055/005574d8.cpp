@@ -9,8 +9,9 @@
 // partial registers written; the non-zero path also leaves the quotient in eax, the remainder in edx
 // and the zero-extended count in ebp. The flags are those of the last flag writer (the add, or the
 // 16-bit sub on the non-zero path since idiv leaves them alone).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005574d8
-void __cdecl FUN_005574d8(gp4::Regs* r) {
+void __cdecl TrackCmd_OpAD_SetBankAngleOrRamp(gp4::Regs* r) {
     const uint32_t start = r->esi;
     if (GP4_GLOBAL(uint8_t, 0x0086857c) != 1u) {
         r->esi = start + 4u;
@@ -52,4 +53,4 @@ void __cdecl FUN_005574d8(gp4::Regs* r) {
     r->esi = afterCount + 2u;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x005574d8, FUN_005574d8, "regs(eax:u32, edx:u32, ebp:u32, esi:ptr[0x10]:u16{0,0,1,2,7,0x100,0x8000,0xffff}) -> (eax, edx, ebp, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c")
+GP4_IMPL(0x005574d8, TrackCmd_OpAD_SetBankAngleOrRamp, "regs(eax:u32, edx:u32, ebp:u32, esi:ptr[0x10]:u16{0,0,1,2,7,0x100,0x8000,0xffff}) -> (eax, edx, ebp, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c")

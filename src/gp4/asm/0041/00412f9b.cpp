@@ -48,8 +48,9 @@ static inline uint32_t negFlags16(uint32_t value) {
 // and A have different signs the result is A; otherwise it is |A| - |D| (0 when negative), with the
 // sign of A, stored to word 0x00603454 and left in ax. dx holds D (or |D|), bx the last magnitude
 // difference, and the flags are those of the last xor / sub / test / neg.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00412f9b
-void __cdecl FUN_00412f9b(gp4::Regs* r) {
+void __cdecl SteerHelp_CalcDriverExcessDemand_ESI_EDI(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00602d88) = r->edi;
     GP4_GLOBAL(uint32_t, 0x00602d84) = r->edi;
 
@@ -122,4 +123,4 @@ void __cdecl FUN_00412f9b(gp4::Regs* r) {
     r->ebp = s.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d5u);
 }
-GP4_IMPL(0x00412f9b, FUN_00412f9b, "regs(ebx:u32, esi:ptr[0x242]:bytes, edi:rec[0x8943a0,0x160,0..29]) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+words_00413090+engine_00413606")
+GP4_IMPL(0x00412f9b, SteerHelp_CalcDriverExcessDemand_ESI_EDI, "regs(ebx:u32, esi:ptr[0x242]:bytes, edi:rec[0x8943a0,0x160,0..29]) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+words_00413090+engine_00413606")

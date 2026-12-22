@@ -24,8 +24,9 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
 // 0x008914e0, word +0x6a, bytes +0x6e/+0x6c/+0x6d, flag byte from 0x44520a, byte 0x008914e2) and advances
 // the cursor by 10. With no car the five-byte record of 0x444e81 is appended instead. pushal / popal
 // restore every register; the flags are those of the final add in the callee or here.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00444ae9
-void __cdecl FUN_00444ae9(gp4::Regs* r) {
+void __cdecl NetMsg_Write00_PlayerCarInput(gp4::Regs* r) {
     const uint32_t carAddress = GP4_GLOBAL(uint32_t, 0x0066d820);
 
     if (carAddress == 0u) {
@@ -70,4 +71,4 @@ void __cdecl FUN_00444ae9(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x0062d1a0) = cursorAddress + 0x0au;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags32(cursorAddress, 0x0au);
 }
-GP4_IMPL(0x00444ae9, FUN_00444ae9, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0041104f+carx_0042fe2f+state_00413f28+state_0040fa01+stream_0062d1a0")
+GP4_IMPL(0x00444ae9, NetMsg_Write00_PlayerCarInput, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0041104f+carx_0042fe2f+state_00413f28+state_0040fa01+stream_0062d1a0")

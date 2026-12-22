@@ -8,8 +8,9 @@
 // 0x006278c4 / 0x00623e34 (and to the slot [0x0062789c] * 0x300 + 0x006383a4 when that index is below 4),
 // edi goes to 0x0060201c / 0x0062783c, then 0x0041dbb0 runs, [0x006278b4] / [0x006278bc] are copied to
 // 0x00602020 / 0x00602024 and 0x0041dbdd runs. popal restores the registers; the flags are those of the last callee.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041e069
-void __cdecl FUN_0041e069(gp4::Regs* r) {
+void __cdecl GroundContact_QueryPoint(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -59,4 +60,4 @@ void __cdecl FUN_0041e069(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0041e069, FUN_0041e069, "regs() -> (cf, pf, af, zf, sf, of); cases=400; globals=fuzz:i32+layout=ring_008943a0+records_008943a0+state_004094e3+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+pit_00406dbb+segflag_004381ab+state_004381ab+trackgeo_008943a0+state_0040705f+frac_0040705f+state_00407af6+state_0040759e+trackfar_008943a0+state_0041dbb0+state_0040342a+tbl_00868598+steps_0041dada+state_0041d996+state_0041d9b6+mesh_00453330+state_0041d9eb+state_0041da34+ptr_00602008+ptr_00602008+win_0041e069")
+GP4_IMPL(0x0041e069, GroundContact_QueryPoint, "regs() -> (cf, pf, af, zf, sf, of); cases=400; globals=fuzz:i32+layout=ring_008943a0+records_008943a0+state_004094e3+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+pit_00406dbb+segflag_004381ab+state_004381ab+trackgeo_008943a0+state_0040705f+frac_0040705f+state_00407af6+state_0040759e+trackfar_008943a0+state_0041dbb0+state_0040342a+tbl_00868598+steps_0041dada+state_0041d996+state_0041d9b6+mesh_00453330+state_0041d9eb+state_0041da34+ptr_00602008+ptr_00602008+win_0041e069")

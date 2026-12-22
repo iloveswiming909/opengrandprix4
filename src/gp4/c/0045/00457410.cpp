@@ -31,7 +31,7 @@ static void Apply(Unknown_00457410_Entry* e) {
 
 // Copies the record fields into the item table for entry `index` (-1 = every entry).
 // FUNCTION: GP4 0x00457410
-void __fastcall FUN_00457410(Unknown_00457410* self, void* /*edx*/, int32_t index) {
+void __fastcall ItemTable_CopyRecord(Unknown_00457410* self, void* /*edx*/, int32_t index) {
     if (index == -1) {
         for (uint32_t i = 0; i < self->Count1b0; i++) {
             Apply(self->Entries1b4 + i);
@@ -43,5 +43,5 @@ void __fastcall FUN_00457410(Unknown_00457410* self, void* /*edx*/, int32_t inde
         Apply(entries + index);
     }
 }
-GP4_IMPL(0x00457410, FUN_00457410,
+GP4_IMPL(0x00457410, ItemTable_CopyRecord,
          "thiscall(ptr[0x210]:{0x1b0:u32[0..4], 0x1b4:ptr[0x100]:{8*5/0x34:ptr[0x40]:{0:ptr[0x100]:bytes, 0x14:ptr[0x100]:bytes, 0x18:ptr[0x400]:bytes}, 0xc*5/0x34:i32[0..5]}}, i32{=-1,-2,0,1,2,3,4}) -> void")

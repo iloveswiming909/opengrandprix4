@@ -8,8 +8,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return ((value & 1u) == 0u) ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00424404
-void __cdecl FUN_00424404(gp4::Regs* r) {
+void __cdecl PhysBody_SetGravityAndDragForces_ESI(gp4::Regs* r) {
     void* body = reinterpret_cast<void*>(static_cast<uintptr_t>(r->esi));
 
     GP4_GLOBAL(int32_t, 0x00607fc4) = 0;
@@ -45,4 +46,4 @@ void __cdecl FUN_00424404(gp4::Regs* r) {
     if (shifted == 0x80000000u) flags |= 0x800u;      // OF
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00424404, FUN_00424404, "regs(esi:ptr[0x5c]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00424404, PhysBody_SetGravityAndDragForces_ESI, "regs(esi:ptr[0x5c]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

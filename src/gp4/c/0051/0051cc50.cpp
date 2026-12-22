@@ -5,8 +5,9 @@
 // pair's two indices are the dwords at 0x009e1798 + k*8 and 0x009e179c + k*8; when either slot is
 // 0xffff both are set to 0xffff. eax/edx end as the last pair's indices, ecx as 5; the flags are
 // those of the final `cmp ecx, 5`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051cc50
-void __cdecl FUN_0051cc50(gp4::Regs* r) {
+void __cdecl TexId_DropIncompletePairs(gp4::Regs* r) {
     uint16_t* const slots = GP4_ARRAY(uint16_t, 0x009e1b20);
     uint32_t first = 0u;
     uint32_t second = 0u;
@@ -26,4 +27,4 @@ void __cdecl FUN_0051cc50(gp4::Regs* r) {
     r->edx = second;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(k, 5u));
 }
-GP4_IMPL(0x0051cc50, FUN_0051cc50, "regs() -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=slots_0051cc50")
+GP4_IMPL(0x0051cc50, TexId_DropIncompletePairs, "regs() -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=slots_0051cc50")

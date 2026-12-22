@@ -10,8 +10,9 @@ extern "C" void __cdecl __debugbreak(void);
 // saved and restored; eax keeps its upper half and ends with the last word read, edx ends as the
 // byte offset slot*0x14. The flags are those of `add esi, 0x28` when the mode byte is not 1, else of
 // the final `cmp ecx, 10` (equal).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005579c9
-void __cdecl FUN_005579c9(gp4::Regs* r) {
+void __cdecl TrackCmd_OpEE_DefineProfile10Points(gp4::Regs* r) {
     const uint32_t esi_in = r->esi;
     if (GP4_GLOBAL(uint8_t, 0x0086857c) != 1u) {
         r->esi = esi_in + 0x28u;
@@ -37,4 +38,4 @@ void __cdecl FUN_005579c9(gp4::Regs* r) {
     r->esi = esi_in + 0x28u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(10u, 10u));
 }
-GP4_IMPL(0x005579c9, FUN_005579c9, "regs(eax:u32, esi:ptr[0x30]:bytes) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cnt_0055753f")
+GP4_IMPL(0x005579c9, TrackCmd_OpEE_DefineProfile10Points, "regs(eax:u32, esi:ptr[0x30]:bytes) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cnt_0055753f")

@@ -16,6 +16,7 @@ static inline uint32_t addFlags(uint32_t left, uint32_t right) {
         | ((~(left ^ right) & (left ^ result) & 0x80000000u) >> 20);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00424814
 // pushal ... popal routine over the 22 car records at 0x0066fef0 (stride 0x41c). For every car
 // whose dwords +0x40 and +0x44 differ (the parts mask changes), the difference mask is split into
@@ -24,7 +25,7 @@ static inline uint32_t addFlags(uint32_t left, uint32_t right) {
 // 0x00639638), for at most 0x17 groups per car or until the mask is empty or a callee reports
 // failure with CF. Registers are restored by popal; the flags are those of the final
 // "add esi, 0x41c" (esi = 0x00675958).
-void __cdecl FUN_00424814(gp4::Regs* r) {
+void __cdecl PhysBody_SpawnLoosePartsForChangedCarPartBits(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -68,4 +69,4 @@ void __cdecl FUN_00424814(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(0x0066fef0u + 21u * 0x41cu, 0x41cu);
 }
-GP4_IMPL(0x00424814, FUN_00424814, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carbg_0066fef0+list_0066fe3c+cars_0066fef0+state_00437888+bytes_0063bcfc+state_0042458b+state_00420e1d+blk_00424553+state_0066d8c0+state_0041bce9+state_00444517+state_00424a21+state_0043c4d9+state_00424814+cars_00424814")
+GP4_IMPL(0x00424814, PhysBody_SpawnLoosePartsForChangedCarPartBits, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carbg_0066fef0+list_0066fe3c+cars_0066fef0+state_00437888+bytes_0063bcfc+state_0042458b+state_00420e1d+blk_00424553+state_0066d8c0+state_0041bce9+state_00444517+state_00424a21+state_0043c4d9+state_00424814+cars_00424814")

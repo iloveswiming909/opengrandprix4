@@ -8,8 +8,9 @@
 // (unaligned) counter [0x00828293] is incremented and the item chain flag walk 0x0053e4db (eax = 1, head
 // 0x00852837) and the next-selectable-item search 0x0053cc19 run; registers and flags are those the last
 // callee leaves (eax = 1).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00534c9a
-void __cdecl FUN_00534c9a(gp4::Regs* r) {
+void __cdecl JoyCalOp_WaitFireStoreAxisValue(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -48,4 +49,4 @@ void __cdecl FUN_00534c9a(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00534c9a, FUN_00534c9a, "regs(ebx:ptr[0x10]:u32[0..11]) -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0084300a+sel_0053cc19+head_00852837")
+GP4_IMPL(0x00534c9a, JoyCalOp_WaitFireStoreAxisValue, "regs(ebx:ptr[0x10]:u32[0..11]) -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0084300a+sel_0053cc19+head_00852837")

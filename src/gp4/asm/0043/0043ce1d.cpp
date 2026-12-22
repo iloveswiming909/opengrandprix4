@@ -8,8 +8,9 @@
 // 0x66d7ec when [0x7c2ea9] has bit 6) at the looked-up index. The value and the id (dl) then go
 // through 0x43ce04. ebx, ecx, edx, ebp, esi and edi are saved and restored; the flags are the
 // callee's (or the equal compare of the early exit).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043ce1d
-void __cdecl FUN_0043ce1d(gp4::Regs* r) {
+void __cdecl Perf_CalcEngineFactorForDriver_AL_RetEAX(gp4::Regs* r) {
     const uint32_t input = r->eax;
     const uint8_t id = static_cast<uint8_t>(input);
     GP4_GLOBAL(uint8_t, 0x006077ce) = id;
@@ -56,4 +57,4 @@ void __cdecl FUN_0043ce1d(gp4::Regs* r) {
     r->eax = s.eax;
     r->eflags = (r->eflags & ~0x8d5u) | (s.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0043ce1d, FUN_0043ce1d, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carno_0066ff6c+state_0042595c+state_0066d8c0")
+GP4_IMPL(0x0043ce1d, Perf_CalcEngineFactorForDriver_AL_RetEAX, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carno_0066ff6c+state_0042595c+state_0066d8c0")

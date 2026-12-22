@@ -7,8 +7,9 @@
 // |+0x98| >> 8). pushal/popal wrapper: every GPR is restored, the flags are those of the last flag
 // writer (popal does not restore them): the "test byte [esi+0x87],0x40" when the bit is clear, else
 // the final "shr eax,16".
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00510bb2
-void __cdecl FUN_00510bb2(gp4::Regs* r) {
+void __cdecl CarBridge_GetEngineFailureFx_ByIndex(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.ecx = GP4_GLOBAL(uint32_t, 0x00a69878);
     gp4::call_regs(0x005106f6, c);
@@ -28,4 +29,4 @@ void __cdecl FUN_00510bb2(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00510bb2, FUN_00510bb2, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carbg_0066fef0")
+GP4_IMPL(0x00510bb2, CarBridge_GetEngineFailureFx_ByIndex, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carbg_0066fef0")

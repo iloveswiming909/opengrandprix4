@@ -12,8 +12,9 @@ static __declspec(noinline) int32_t tableEntry(const int32_t* base, int32_t inde
 // is loaded back into the game state (0x00520b65, eax = ebp = slot, edx = high half of the product,
 // esi = the record) and the one-shot stash is restored (0x00520d28). popal restores every GPR; the flags
 // are those of `cmp [esi], 3` or, when the slot was loaded, the last callee's.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00520cc1
-void __cdecl FUN_00520cc1(gp4::Regs* r) {
+void __cdecl ReplaySnap_RestoreCat3SlotIfCompleteAndResults(gp4::Regs* r) {
     const int32_t slot = tableEntry(GP4_ARRAY(int32_t, 0x00679b9c), 3);
     const int64_t product = static_cast<int64_t>(slot) * static_cast<int32_t>(GP4_GLOBAL(uint32_t, 0x006975c4));
     const uint32_t record = static_cast<uint32_t>(product) + GP4_GLOBAL(uint32_t, 0x007a8e18);
@@ -34,4 +35,4 @@ void __cdecl FUN_00520cc1(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00520cc1, FUN_00520cc1, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rows_00520584+slot_00520b1b+copy_0063b814+links_0066fef0+ptrs_0066d818+ring_008943a0+records_008943a0+segw_00441e25+groups_00868556+w1a_008943a0+segbits_00441e25+words_008943a0+ptr_0086850c+idx_00520b65+rows_00520c5b+once_00520cf4+stash_0085306d")
+GP4_IMPL(0x00520cc1, ReplaySnap_RestoreCat3SlotIfCompleteAndResults, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rows_00520584+slot_00520b1b+copy_0063b814+links_0066fef0+ptrs_0066d818+ring_008943a0+records_008943a0+segw_00441e25+groups_00868556+w1a_008943a0+segbits_00441e25+words_008943a0+ptr_0086850c+idx_00520b65+rows_00520c5b+once_00520cf4+stash_0085306d")

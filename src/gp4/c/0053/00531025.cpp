@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00531025
 // Walks the first [0x007a97a4] + 1 device records (0x3c bytes each, from 0x00827160) in step with
 // two dword arrays: 0x007ad870 (current value) and 0x007ad880 (replacement). For every record
@@ -9,7 +10,7 @@
 // entry. Register-interface routine: eax/edx keep their values from the last record that was
 // searched (or the caller's when none was), ebx/esi/edi end one past the last record/entries,
 // ecx is 0 and the flags are those of the final `dec ecx` after `add edi, 4`.
-void __cdecl FUN_00531025(gp4::Regs* r) {
+void __cdecl GfxCalib_ReplaceUnlistedChosenModes(gp4::Regs* r) {
     uint32_t eax = r->eax;
     uint32_t edx = r->edx;
     uint32_t esi = 0x007ad880u;
@@ -54,4 +55,4 @@ void __cdecl FUN_00531025(gp4::Regs* r) {
     r->edi = edi;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::dec32(before, flags));
 }
-GP4_IMPL(0x00531025, FUN_00531025, "regs(eax:u32, edx:u32) -> (eax, edx, ebx, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=count_007a97a4")
+GP4_IMPL(0x00531025, GfxCalib_ReplaceUnlistedChosenModes, "regs(eax:u32, edx:u32) -> (eax, edx, ebx, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=count_007a97a4")

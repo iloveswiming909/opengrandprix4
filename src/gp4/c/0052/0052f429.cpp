@@ -6,8 +6,9 @@
 // 'a'.. in the alphabet). eax = the count (the whole register is rewritten); ebx and ecx are saved and
 // restored. The flags are those of `sub al, 0x61` when n is 0 (jecxz), else those of the final `dec ecx`
 // (ZF and PF set, CF kept from the last `shr ebx, 1`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052f429
-void __cdecl FUN_0052f429(gp4::Regs* r) {
+void __cdecl FileDlg_ListIndexFromDriveLetter_AL(gp4::Regs* r) {
     gp4::Regs c = *r;
     gp4::call_regs(0x0054d755, c);
 
@@ -31,4 +32,4 @@ void __cdecl FUN_0052f429(gp4::Regs* r) {
     r->eax = count;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0052f429, FUN_0052f429, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=letters_0052f429")
+GP4_IMPL(0x0052f429, FileDlg_ListIndexFromDriveLetter_AL, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=letters_0052f429")

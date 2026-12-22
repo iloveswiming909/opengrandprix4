@@ -33,6 +33,7 @@ static __declspec(noinline) void callFollowB(gp4::Regs& regs) {
     gp4::call_regs(0x004255d4, regs);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004257c9
 // Limits the closing-speed word [0x00934df4] for the car in esi (callers 0x4147d6 / 0x426b30 store the
 // candidate there first). Clears word +0x21e. The candidate cx comes from the car ahead (dword +0x110):
@@ -42,7 +43,7 @@ static __declspec(noinline) void callFollowB(gp4::Regs& regs) {
 // cx is then capped by [0x006039ac] (+0xca bit 1), [0x006039aa] (+0xcb bit 1) and [0x006039ae]
 // (+0xca bit 7) and, if below the signed word [0x00934df4], raised to at least [0x00623e02] and stored
 // (CF = 1); CF = 0 otherwise. Registers and flags are those of the last writers.
-void __cdecl FUN_004257c9(gp4::Regs* r) {
+void __cdecl AiFollow_LimitWantedSpeedChange_ESI_CF(gp4::Regs* r) {
     uint8_t* body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs w = *r;
@@ -160,4 +161,4 @@ done:
     r->ebp = w.ebp;
     r->eflags = (w.eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004257c9, FUN_004257c9, "regs(eax:u32, ecx:u32, edx:u32, ebp:u32, esi:ptr[0x228]:layout=rec_00426091+car_00425473+car_004149f4+car_004257c9) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00426091+cache_00426091+state_00425473+opt_00625a53+tune_00425473")
+GP4_IMPL(0x004257c9, AiFollow_LimitWantedSpeedChange_ESI_CF, "regs(eax:u32, ecx:u32, edx:u32, ebp:u32, esi:ptr[0x228]:layout=rec_00426091+car_00425473+car_004149f4+car_004257c9) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00426091+cache_00426091+state_00425473+opt_00625a53+tune_00425473")

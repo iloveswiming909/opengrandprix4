@@ -40,7 +40,7 @@ struct Unknown_004b00a0 {
 #pragma pack(pop)
 
 // FUNCTION: GP4 0x004b00a0
-uint32_t __fastcall FUN_004b00a0(Unknown_004b00a0* self) {
+uint32_t __fastcall CReflectedScene_Destructor(Unknown_004b00a0* self) {
     self->Vtable00 = 0x005f0b48;
     if (self->Block128 != 0) gp4::cdecl_<0x005dc114, int>(self->Block128);
     if (self->Block12c != 0) gp4::cdecl_<0x005dc114, int>(self->Block12c);
@@ -81,4 +81,4 @@ uint32_t __fastcall FUN_004b00a0(Unknown_004b00a0* self) {
     }
     return result;
 }
-GP4_IMPL(0x004b00a0, FUN_004b00a0, "thiscall(ptr[0x140]:{0x4:ptr[0x2000]:{0x4:ptr[0x40]:bytes, 0x1f7c:u32{=0,1}, 0x1f9c:u8{=0,1,0x80}}, 0xc*3/4:nptr[16]:com=IDirect3DTexture8, 0x30*3/4:nptr[16]:com=IDirect3DTexture8, 0x58:u32{=0,1}, 0xf0:u32{=0,1}, 0x100:nptr[0x40]:bytes, 0x120*6/4:nptr[0x40]:bytes}) -> i32")
+GP4_IMPL(0x004b00a0, CReflectedScene_Destructor, "thiscall(ptr[0x140]:{0x4:ptr[0x2000]:{0x4:ptr[0x40]:bytes, 0x1f7c:u32{=0,1}, 0x1f9c:u8{=0,1,0x80}}, 0xc*3/4:nptr[16]:com=IDirect3DTexture8, 0x30*3/4:nptr[16]:com=IDirect3DTexture8, 0x58:u32{=0,1}, 0xf0:u32{=0,1}, 0x100:nptr[0x40]:bytes, 0x120*6/4:nptr[0x40]:bytes}) -> i32")

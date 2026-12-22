@@ -2,8 +2,9 @@
 
 // Calls 0x00441d85 (marks or unmarks the 32 consecutive segment records from the lap start) with dh = 1, i.e. in
 // clear mode, and ebx = 0x0066fd70. pushal / popal restore every register; only the flags of the call remain.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00441d6b
-void __cdecl FUN_00441d6b(gp4::Regs* r) {
+void __cdecl FlagPost_ClearYellowZoneBits_CX(gp4::Regs* r) {
     gp4::Regs call = *r;
     call.st_in = 0;
     call.st_out = 0;
@@ -13,4 +14,4 @@ void __cdecl FUN_00441d6b(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (call.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00441d6b, FUN_00441d6b, "regs(ecx:u32[0..1]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+records_008943a0+w1a_008943a0")
+GP4_IMPL(0x00441d6b, FlagPost_ClearYellowZoneBits_CX, "regs(ecx:u32[0..1]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+records_008943a0+w1a_008943a0")

@@ -13,8 +13,9 @@ static __declspec(noinline) void callHookB(gp4::Regs& c) {
     gp4::call_regs(0x0054bad2, c);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054ba96
-void __cdecl FUN_0054ba96(gp4::Regs* r) {
+void __cdecl NetLink_UpdateBlinkIndicator_Dead(gp4::Regs* r) {
     gp4::Regs c = *r;
     const uint8_t first = GP4_GLOBAL(uint8_t, 0x007aafd3);
     uint32_t arith = gp4::flags::sub8(first, 0xffu);
@@ -39,4 +40,4 @@ void __cdecl FUN_0054ba96(gp4::Regs* r) {
     r->eax = c.eax;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0054ba96, FUN_0054ba96, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0054ba96, NetLink_UpdateBlinkIndicator_Dead, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

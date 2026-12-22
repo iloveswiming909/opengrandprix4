@@ -9,15 +9,17 @@ static inline uint32_t unwrapPosition(uint32_t position) {
     return position << 14;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dwPitMap_MainEndSegPtr, g_dwPitMap_MainStartSegPtr, g_dwTrackSeg_MainLastSegPtr.
 // FUNCTION: GP4 0x0040d8a5
-// pushal ... popal routine. Walks the 0x160-byte ring records from DAT_00604428 to DAT_0060442c
-// (wrapping at DAT_00866ecc back to 0x008943a0). For each, finds in the table of 8-byte entries at
+// pushal ... popal routine. Walks the 0x160-byte ring records from g_dwPitMap_MainStartSegPtr to g_dwPitMap_MainEndSegPtr
+// (wrapping at g_dwTrackSeg_MainLastSegPtr back to 0x008943a0). For each, finds in the table of 8-byte entries at
 // 0x00604435 (indexed by word +0x7a of the cursor record ebx, advanced by 0x160 until the next
 // entry's start lies above the record's position) the interpolation fraction of the record's
 // position, splits it with 0x00405985 and stores the two result words into the entry
 // belonging to the current record. Only the flags of the final "cmp edi, [0x0060442c]" (equal)
 // escape.
-void __cdecl FUN_0040d8a5(gp4::Regs* r) {
+void __cdecl PitLane_BuildPitScalePosForMainSegsBetweenJoins(gp4::Regs* r) {
     uint8_t* edi = reinterpret_cast<uint8_t*>(GP4_GLOBAL(uint32_t, 0x00604428));
     uint8_t* ebx = reinterpret_cast<uint8_t*>(GP4_GLOBAL(uint32_t, 0x00604424));
     int32_t rem;
@@ -72,4 +74,4 @@ void __cdecl FUN_0040d8a5(gp4::Regs* r) {
     // popal restores the registers; the last flag writer is "cmp edi, [0x0060442c]" with equality
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0040d8a5, FUN_0040d8a5, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_0040d8a5")
+GP4_IMPL(0x0040d8a5, PitLane_BuildPitScalePosForMainSegsBetweenJoins, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_0040d8a5")

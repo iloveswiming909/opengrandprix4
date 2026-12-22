@@ -10,8 +10,9 @@
 // and eax receives the 1-based index of the last one whose byte +0x1e has bit 0x80 (eax is kept when
 // none has); the result goes to [0x0082fd5a]. ebx ends as the visit count, ecx = 0 and esi = the
 // last item; the flags are those of the last `test byte [esi + 0x1e], 0x80`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053ca9a
-void __cdecl FUN_0053ca9a(gp4::Regs* r) {
+void __cdecl Menu_CountItemsAndAttachTeamPanelDecor(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -75,4 +76,4 @@ void __cdecl FUN_0053ca9a(gp4::Regs* r) {
     c.eflags = gp4::flags::merge(c.eflags, arith);
     *r = c;
 }
-GP4_IMPL(0x0053ca9a, FUN_0053ca9a, "regs(eax:u32) -> (eax, ebx, ecx, esi, cf, pf, af, zf, sf, of); globals=layout=keys_0052848b+frames_008174f8+mode_007aafd3+flag_007ab020+cell_0053ae38+drv22_0052d402; gfields={0x0082fd34:u32{=0x84300a}, 0x0082fd5e:u8{=0,1,1,1}, 0x0084301b:u8{=0,0x20,0x20,0x30}, 0x00843026:u32{=0,0,0x838d9e,0xa21000,0xa21000}, 0x00a21000:u32{=0,0x838d9e,0xa21040,0xa21040}, 0x00a21040:u32{=0,0x838d9e}, 0x00843224:u32{=0,0,0x838c94},0x0082fd56:u32[0..12], 0x0084305e*6/0x26:u8{=0,0x80,0x80,0xc0,0x40,0x81}, 0x00843146*7/0x2a:u8{=0,0x80,0x80,0xc0,0x40,0x81}}")
+GP4_IMPL(0x0053ca9a, Menu_CountItemsAndAttachTeamPanelDecor, "regs(eax:u32) -> (eax, ebx, ecx, esi, cf, pf, af, zf, sf, of); globals=layout=keys_0052848b+frames_008174f8+mode_007aafd3+flag_007ab020+cell_0053ae38+drv22_0052d402; gfields={0x0082fd34:u32{=0x84300a}, 0x0082fd5e:u8{=0,1,1,1}, 0x0084301b:u8{=0,0x20,0x20,0x30}, 0x00843026:u32{=0,0,0x838d9e,0xa21000,0xa21000}, 0x00a21000:u32{=0,0x838d9e,0xa21040,0xa21040}, 0x00a21040:u32{=0,0x838d9e}, 0x00843224:u32{=0,0,0x838c94},0x0082fd56:u32[0..12], 0x0084305e*6/0x26:u8{=0,0x80,0x80,0xc0,0x40,0x81}, 0x00843146*7/0x2a:u8{=0,0x80,0x80,0xc0,0x40,0x81}}")

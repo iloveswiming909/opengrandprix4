@@ -7,8 +7,9 @@ extern "C" void __cdecl __debugbreak(void);
 // clamped to the last of the [0x00868558] records (signed compare). Bit 15 without bit 14 is an assertion
 // (int3). Exit: edx:eax = index * 0x160 (full 64-bit product, edx = high dword), edi = 0x008943a0 + eax,
 // flags of that `add edi, eax`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055ac8a
-void __cdecl FUN_0055ac8a(gp4::Regs* r) {
+void __cdecl TrackSeg_PtrFromFileSegWord_AX_RetEDI(gp4::Regs* r) {
     const uint32_t ax = r->eax & 0xffffu;
     if ((ax & 0x4000u) == 0u && (ax & 0x8000u) != 0u) {
         __debugbreak();
@@ -27,4 +28,4 @@ void __cdecl FUN_0055ac8a(gp4::Regs* r) {
     r->edi = 0x008943a0u + low;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(0x008943a0u, low));
 }
-GP4_IMPL(0x0055ac8a, FUN_0055ac8a, "regs(eax:u32[0..0x7fff]) -> (eax, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0055ac8a, TrackSeg_PtrFromFileSegWord_AX_RetEDI, "regs(eax:u32[0..0x7fff]) -> (eax, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

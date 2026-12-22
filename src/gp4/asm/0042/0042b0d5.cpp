@@ -8,8 +8,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return ((value & 1u) == 0u) ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042b0d5
-void __cdecl FUN_0042b0d5(gp4::Regs* r) {
+void __cdecl AiTraffic_CalcExtraWidthFromYawDiff(gp4::Regs* r) {
     void* other = reinterpret_cast<void*>(static_cast<uintptr_t>(r->ebx));
     void* record = reinterpret_cast<void*>(static_cast<uintptr_t>(r->esi));
 
@@ -40,4 +41,4 @@ void __cdecl FUN_0042b0d5(gp4::Regs* r) {
     r->eax = static_cast<uint16_t>(scaled);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042b0d5, FUN_0042b0d5, "regs(ebx:ptr[0x40]:bytes, esi:ptr[0x40]:bytes) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0042b0d5, AiTraffic_CalcExtraWidthFromYawDiff, "regs(ebx:ptr[0x40]:bytes, esi:ptr[0x40]:bytes) -> (eax, cf, pf, af, zf, sf, of)")

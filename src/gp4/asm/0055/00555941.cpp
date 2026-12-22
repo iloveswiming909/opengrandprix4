@@ -26,6 +26,7 @@ static inline int32_t fixedDiff(uint8_t* p, uint8_t* q, int wordOff, int dwordOf
     return static_cast<int32_t>(v) >> 8;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00555941
 // ebx and edi are records (the caller walks the 0x160-stride array at 0x8943a0 with ebx one record
 // ahead of edi). Four angles from edi to ebx go into the words edi+0x128/+0x12a/+0x12c/+0x12e:
@@ -34,7 +35,7 @@ static inline int32_t fixedDiff(uint8_t* p, uint8_t* q, int wordOff, int dwordOf
 // first two, the dwords +0x104 / +0x110 are pulled to angle<<16 -/+ 0x40000 when they are within
 // 0x20000000 of angle<<16 and on the near side. Outputs: eax = last angle, edx = last difference,
 // ebp = |second offset|, flags of the last `sub`.
-void __cdecl FUN_00555941(gp4::Regs* r) {
+void __cdecl TrackSeg_CalcEdgeAndBoundaryLineAngles_EDI_EBXnext(gp4::Regs* r) {
     uint8_t* const next = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
     uint8_t* const rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
@@ -83,4 +84,4 @@ void __cdecl FUN_00555941(gp4::Regs* r) {
     r->edx = a124 - b124;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(a124, b124));
 }
-GP4_IMPL(0x00555941, FUN_00555941, "regs(ebx:ptr[0x130]:bytes, edi:ptr[0x138]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00555941, TrackSeg_CalcEdgeAndBoundaryLineAngles_EDI_EBXnext, "regs(ebx:ptr[0x130]:bytes, edi:ptr[0x138]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of)")

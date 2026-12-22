@@ -7,8 +7,9 @@
 // 0x0054d1a2 (esi = 0xcb is turned into the string pointer, which the callee leaves in esi).
 // al is set to 0x20 before both character calls, so eax ends as the dword's upper 24 bits with al = 0x20;
 // bh is cleared; the registers and flags otherwise come back from the last callee.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052f06d
-void __cdecl FUN_0052f06d(gp4::Regs* r) {
+void __cdecl FileInfo_PrintFileSizeBytes(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -28,4 +29,4 @@ void __cdecl FUN_0052f06d(gp4::Regs* r) {
 
     *r = c;
 }
-GP4_IMPL(0x0052f06d, FUN_0052f06d, "regs(eax:u32, ebx:u32) -> (eax, ebx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+script_all_00835846+log_004fd730+textout_0054d211")
+GP4_IMPL(0x0052f06d, FileInfo_PrintFileSizeBytes, "regs(eax:u32, ebx:u32) -> (eax, ebx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+script_all_00835846+log_004fd730+textout_0054d211")

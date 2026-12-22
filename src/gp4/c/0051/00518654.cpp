@@ -19,8 +19,9 @@ static inline int32_t Step(int32_t delta) {
     return static_cast<int32_t>(static_cast<uint32_t>(delta) << 2) / GP4_GLOBAL(int32_t, 0x0088f6dc);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00518654
-void __cdecl FUN_00518654(gp4::Regs* r) {
+void __cdecl Sound_SetGlideTargetsForRequestedSound(gp4::Regs* r) {
     const uint32_t k = GP4_ARRAY(uint32_t, 0x0088f998)[GP4_GLOBAL(uint32_t, 0x0088f6cc)];
     const uint32_t bit = 1u << (k & 31u);
 
@@ -70,4 +71,4 @@ void __cdecl FUN_00518654(gp4::Regs* r) {
     const uint32_t flags = (gp4::flags::sub32(started, 0xffffffffu) & ~static_cast<uint32_t>(gp4::flags::CF)) | old_bit;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00518654, FUN_00518654, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=chan_005188f5+chan_00518654")
+GP4_IMPL(0x00518654, Sound_SetGlideTargetsForRequestedSound, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=chan_005188f5+chan_00518654")

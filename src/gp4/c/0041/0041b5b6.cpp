@@ -17,8 +17,9 @@ struct Unknown_0041b5b6_Esi {
 // When byte 0x006036d7 is 0xff the original pushes [esi+0x3c], runs 0x004193fa (a regs routine that
 // reads esi and ignores the stack argument) and pops it into ecx; eax/edx/ebx/ebp and the flags of
 // 0x004193fa leak out. Otherwise [esi+0x3c] = [0x006034b4] << 8 (eax = the shifted value, flags of the shl).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041b5b6
-void __cdecl FUN_0041b5b6(gp4::Regs* r) {
+void __cdecl SteerHelp_SetFrontWheelAngle_ESI(gp4::Regs* r) {
     Unknown_0041b5b6_Esi* record = reinterpret_cast<Unknown_0041b5b6_Esi*>(static_cast<uintptr_t>(r->esi));
 
     if (GP4_GLOBAL(uint8_t, 0x006036d7) == 0xffu) {
@@ -50,4 +51,4 @@ void __cdecl FUN_0041b5b6(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041b5b6, FUN_0041b5b6, "regs(esi:ptr[0x300]:layout=rec_004132e5+rec_0041325b+rec_00412b88+rec_00419220) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=recs_006380d8+state_00416dec+state_0041a2ec+state_0041416e+state_00412b88+state_00419220+state_004193fa+state_0041931d+tyre_00601510+floor_00603498+state_00413397+wheel_004193fa+sel_0041b5b6")
+GP4_IMPL(0x0041b5b6, SteerHelp_SetFrontWheelAngle_ESI, "regs(esi:ptr[0x300]:layout=rec_004132e5+rec_0041325b+rec_00412b88+rec_00419220) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=recs_006380d8+state_00416dec+state_0041a2ec+state_0041416e+state_00412b88+state_00419220+state_004193fa+state_0041931d+tyre_00601510+floor_00603498+state_00413397+wheel_004193fa+sel_0041b5b6")

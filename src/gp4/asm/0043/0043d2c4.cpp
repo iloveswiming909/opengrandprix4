@@ -1,5 +1,6 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043d2c4
 // Length of a 2D vector held as two (byte + word>>6) pairs in the record at edi:
 //   a = (int8)[edi+0x11] + ([edi+0x0c] >> 6)      (16-bit arithmetic shift)
@@ -7,7 +8,7 @@
 // dx:ax = a*a + b*b (signed 16x16 products, summed with carry) goes to the integer square
 // root 0x409c44 and its ax result is stored to the word at 0x6077da. eax/ebx/ecx/edx are
 // saved and restored, so the flags (left by the square root) are the only other output.
-void __cdecl FUN_0043d2c4(gp4::Regs* r) {
+void __cdecl TrackSeg_CalcEdgeDistPos_EDI(gp4::Regs* r) {
     uint8_t* const rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
     const int16_t a = static_cast<int16_t>(
@@ -34,4 +35,4 @@ void __cdecl FUN_0043d2c4(gp4::Regs* r) {
     call.edx = r->edx;
     *r = call;
 }
-GP4_IMPL(0x0043d2c4, FUN_0043d2c4, "regs(edi:ptr[0x40]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0043d2c4, TrackSeg_CalcEdgeDistPos_EDI, "regs(edi:ptr[0x40]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

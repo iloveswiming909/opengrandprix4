@@ -9,8 +9,9 @@
 // 0x00538162, provided the end of the body stays below [0x006975d0]. Success closes the file
 // (0x00538264) and returns CF = 0; every failure closes it, resets the log mode through 0x0053826a and
 // returns CF = 1. Registers and flags thread through the callees.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00537fb6
-void __cdecl FUN_00537fb6(gp4::Regs* r) {
+void __cdecl Datalogging_LoadLapToWorkspace_EAX_CF(gp4::Regs* r) {
     const uint32_t mode = GP4_GLOBAL(uint8_t, 0x00829ba3);
     if (mode == 0u) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(mode, 0u) | gp4::CF);
@@ -60,4 +61,4 @@ void __cdecl FUN_00537fb6(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x00537fb6, FUN_00537fb6, "regs(eax:u32[0..40]) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=fh_0081ea28; gfields={0x00830bac:u32[0..40], 0x00830bb4*40/0x20:u32[0..3], 0x00830bb8*40/0x20:u32, 0x00830bbc*40/0x20:u32, 0x00830bc0*40/0x20:u32, 0x00830bc4*40/0x20:u32, 0x00830bc8*40/0x20:u32, 0x00830bcc*40/0x20:u32, 0x00830bd0*40/0x20:ptr[0x100]:bytes, 0x006975cc:u32{=0x00a06000}, 0x006975d0:u32{=0x00a06060,0x00a06100,0x00a06400}, 0x0081ea2c:u8{=0,0xff}, 0x00829bc4:u32{=0,1,0xffffffff}, 0x00829bcc:u32[0..7], 0x00829bd0:u32[0..7], 0x00835846*8/4:ptr[0x40]:u8{=0,0x11,0x20,0x41,0xff}}")
+GP4_IMPL(0x00537fb6, Datalogging_LoadLapToWorkspace_EAX_CF, "regs(eax:u32[0..40]) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=fh_0081ea28; gfields={0x00830bac:u32[0..40], 0x00830bb4*40/0x20:u32[0..3], 0x00830bb8*40/0x20:u32, 0x00830bbc*40/0x20:u32, 0x00830bc0*40/0x20:u32, 0x00830bc4*40/0x20:u32, 0x00830bc8*40/0x20:u32, 0x00830bcc*40/0x20:u32, 0x00830bd0*40/0x20:ptr[0x100]:bytes, 0x006975cc:u32{=0x00a06000}, 0x006975d0:u32{=0x00a06060,0x00a06100,0x00a06400}, 0x0081ea2c:u8{=0,0xff}, 0x00829bc4:u32{=0,1,0xffffffff}, 0x00829bcc:u32[0..7], 0x00829bd0:u32[0..7], 0x00835846*8/4:ptr[0x40]:u8{=0,0x11,0x20,0x41,0xff}}")

@@ -16,8 +16,9 @@ struct Unknown_0046b280_Slot {
 // (setting the flag) and forwards to 0x005dc52c. Otherwise steps the index at 0x00a05c2c down and, while it
 // stays positive, calls 0x005dcb47 on the file in 0x00a03a18 and 0x005dca8d with arg->Field10, using the
 // slot's values.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0046b280
-int32_t __stdcall FUN_0046b280(Unknown_0046b280_Arg* arg) {
+int32_t __stdcall File_CloseWadOrDisk(Unknown_0046b280_Arg* arg) {
     if (GP4_GLOBAL(int32_t, 0x00a05c28) == 0) {
         if (GP4_GLOBAL(int32_t, 0x00a05c30) != 0) {
             GP4_GLOBAL(int32_t, 0x00a05c30) = GP4_GLOBAL(int32_t, 0x00a05c30) - 1;
@@ -37,4 +38,4 @@ int32_t __stdcall FUN_0046b280(Unknown_0046b280_Arg* arg) {
     }
     return 0;
 }
-GP4_IMPL(0x0046b280, FUN_0046b280, "stdcall(ptr[0x20]:{0x10:u32[0..0x1f]}) -> i32; gfields={0x00a05c28:u32{=0,1}, 0x00a05c2c:u32{=0,1,2,3}, 0x00a05c30:u32{=0,1,2}, 0x00a03a18:ptr[0x40]:bytes}")
+GP4_IMPL(0x0046b280, File_CloseWadOrDisk, "stdcall(ptr[0x20]:{0x10:u32[0..0x1f]}) -> i32; gfields={0x00a05c28:u32{=0,1}, 0x00a05c2c:u32{=0,1,2,3}, 0x00a05c30:u32{=0,1,2}, 0x00a03a18:ptr[0x40]:bytes}")

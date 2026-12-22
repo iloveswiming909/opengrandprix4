@@ -33,8 +33,9 @@ static inline uint32_t dec8(uint32_t value, uint32_t inFlags) {
 // the popped record's kind byte to the case table 0x54fd4d (dl = 0), re-enters the new top record (if
 // any) through the handler dispatcher 0x54fc6f (kind byte in al, operand dword +4 in esi, dl = 1), and
 // finishes with the stack redraw 0x54fbfb. Registers and flags are those the redraw leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054fb87
-void __cdecl FUN_0054fb87(gp4::Regs* r) {
+void __cdecl WinStack_Pop(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -84,4 +85,4 @@ void __cdecl FUN_0054fb87(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0054fb87, FUN_0054fb87, "regs(esi:ptr[0x10]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+case_0054fd4d+list_00549db9+tbl_0054fbfb; wall=3600")
+GP4_IMPL(0x0054fb87, WinStack_Pop, "regs(esi:ptr[0x10]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+case_0054fd4d+list_00549db9+tbl_0054fbfb; wall=3600")

@@ -1,11 +1,12 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00406ac7
 // Walks the 0x160-byte record ring from edi. 0x4067ea reports in CF whether the record at edi
 // matches. On a match (CF=1) it advances forward with 0x4069d2 while records keep matching and
 // settles on the last matching record; otherwise it steps backwards with 0x4069e6 until a
 // record matches. The result is left in 0x00629f04 (eax) and 0x00629f0c (edi).
-void __cdecl FUN_00406ac7(gp4::Regs* r) {
+void __cdecl TrackPos_SearchMainTrackSeg_EDI(gp4::Regs* r) {
     gp4::Regs s = *r;
     gp4::call_regs(0x004067ea, s);
     if ((s.eflags & gp4::CF) != 0u) {
@@ -27,4 +28,4 @@ void __cdecl FUN_00406ac7(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00629f0c) = s.edi;
     *r = s;
 }
-GP4_IMPL(0x00406ac7, FUN_00406ac7, "regs(edi:u32[8995744..8995744]) -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=layout=ring_00406ac7")
+GP4_IMPL(0x00406ac7, TrackPos_SearchMainTrackSeg_EDI, "regs(edi:u32[8995744..8995744]) -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=layout=ring_00406ac7")

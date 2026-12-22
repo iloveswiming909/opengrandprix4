@@ -7,8 +7,9 @@
 // 0x0051b2ea and the (empty) reader 0x0051b040 run, and the bytes are compared with the stored ones - on a
 // mismatch the (empty) report routine 0x0051bf6a runs. The empty routine 0x0051bf6b ends the test.
 // pushal/popal keep every register; the flags are those of the last `cmp ax, 0x100`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051bef2
-void __cdecl FUN_0051bef2(gp4::Regs* r) {
+void __cdecl PalHsv_RoundTripSelfTest_Unused(gp4::Regs* r) {
     gp4::Regs c = *r;
     int16_t ax = 0;
     do {
@@ -39,4 +40,4 @@ void __cdecl FUN_0051bef2(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub16(static_cast<uint16_t>(ax), 0x100u));
 }
-GP4_IMPL(0x0051bef2, FUN_0051bef2, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rgb_0051b1f9; maxinsn=20000000; wall=3600")
+GP4_IMPL(0x0051bef2, PalHsv_RoundTripSelfTest_Unused, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rgb_0051b1f9; maxinsn=20000000; wall=3600")

@@ -14,12 +14,14 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
         | ((~(left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nSteerTM_RateSqrtGainQ14, g_nSteerTM_RateSquareGainQ14, g_nSteerTM_UrgencyMin.
 // FUNCTION: GP4 0x004293e4
-// eax = ((k1 * x^2) >> 14) + ((sqrt(|w * x|) * k2) >> 14), with x = max(word [esi+0x174], DAT_00601ba0)
-// (signed compare), w = signed word [esi+0x9a], k1 = DAT_00601b9c, k2 = DAT_00601b98 and the
+// eax = ((k1 * x^2) >> 14) + ((sqrt(|w * x|) * k2) >> 14), with x = max(word [esi+0x174], g_nSteerTM_UrgencyMin)
+// (signed compare), w = signed word [esi+0x9a], k1 = g_nSteerTM_RateSquareGainQ14, k2 = g_nSteerTM_RateSqrtGainQ14 and the
 // products taken as signed 64-bit values whose bits 14..45 are kept (imul / shrd 14).
 // ecx and edx are preserved; flags are those of the final add.
-void __cdecl FUN_004293e4(gp4::Regs* r) {
+void __cdecl SteerTM_CalcLaneChangeRate_ESI_RetEAX(gp4::Regs* r) {
     uint8_t* body = (uint8_t*)r->esi;
 
     int32_t x = (int32_t)GP4_FIELD(uint16_t, body, 0x174);
@@ -27,7 +29,7 @@ void __cdecl FUN_004293e4(gp4::Regs* r) {
         x = GP4_GLOBAL(int32_t, 0x00601ba0);
     }
 
-    // imul ecx (eax = ecx): low half of x*x, then imul by DAT_00601b9c, shrd eax, edx, 14
+    // imul ecx (eax = ecx): low half of x*x, then imul by g_nSteerTM_RateSquareGainQ14, shrd eax, edx, 14
     const int32_t square = (int32_t)((int64_t)x * x);
     const int64_t scaled = (int64_t)square * GP4_GLOBAL(int32_t, 0x00601b9c);
     const uint32_t quadratic = (uint32_t)((uint64_t)scaled >> 14);
@@ -51,4 +53,4 @@ void __cdecl FUN_004293e4(gp4::Regs* r) {
     r->eax = linear + quadratic;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags32(linear, quadratic);
 }
-GP4_IMPL(0x004293e4, FUN_004293e4, "regs(esi:ptr[0x17c]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004293e4, SteerTM_CalcLaneChangeRate_ESI_RetEAX, "regs(esi:ptr[0x17c]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

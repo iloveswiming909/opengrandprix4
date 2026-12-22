@@ -13,8 +13,9 @@
 // [0x007c2ea9] is 0, the dirty byte [0x006f3b78] is ORed into [0x006f3b79], and when that byte is 0xff the dword
 // [0x0088fba0] is copied to [0x0088fba4]. popal restores every register; the flags are those of the final
 // `cmp al, 0xff`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052537b
-void __cdecl FUN_0052537b(gp4::Regs* r) {
+void __cdecl TrackCam_UpdatePerFrame(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -110,4 +111,4 @@ void __cdecl FUN_0052537b(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0052537b, FUN_0052537b, "regs(ecx:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptr_00679d30+gate_00524f4b+ptrtab_00524fa4+ptrs_006f2f6c+ring_00525205+pos_00525073+state_0040f5f3+list_0066fe3c+tabs_00525595+state_0044334d+lap_0043b482+scan_00409aec+state_0062d1b4+objs_00524f38+clock_0066d814; gfields={0x006f3adc:u32{=3,3,3,0,1,2,4,5,8,0xf,0x13}, 0x0066ff0c*22/0x41c:u32{=0x8943a0,0x894500,0x894660,0x8947c0,0x894920,0x894a80,0x894be0,0x894d40,0x894ea0,0x895000,0x895160,0x8952c0,0x895420,0,0xffffffff}, 0x006f3b88:u32{=0,1,5,0xff00,0x10000,0xfffff}, 0x006f3b79:u8{0xff,0xff,0,0x0f}, 0x007c2ea9:u8{=0,1}, 0x0066d7a6:u8}")
+GP4_IMPL(0x0052537b, TrackCam_UpdatePerFrame, "regs(ecx:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptr_00679d30+gate_00524f4b+ptrtab_00524fa4+ptrs_006f2f6c+ring_00525205+pos_00525073+state_0040f5f3+list_0066fe3c+tabs_00525595+state_0044334d+lap_0043b482+scan_00409aec+state_0062d1b4+objs_00524f38+clock_0066d814; gfields={0x006f3adc:u32{=3,3,3,0,1,2,4,5,8,0xf,0x13}, 0x0066ff0c*22/0x41c:u32{=0x8943a0,0x894500,0x894660,0x8947c0,0x894920,0x894a80,0x894be0,0x894d40,0x894ea0,0x895000,0x895160,0x8952c0,0x895420,0,0xffffffff}, 0x006f3b88:u32{=0,1,5,0xff00,0x10000,0xfffff}, 0x006f3b79:u8{0xff,0xff,0,0x0f}, 0x007c2ea9:u8{=0,1}, 0x0066d7a6:u8}")

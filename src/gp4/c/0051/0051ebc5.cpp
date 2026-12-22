@@ -16,8 +16,9 @@ static inline int32_t sineAt(uint32_t byteIndex) {
 // table(|b|), [0x00875590] = table(|0x4000 - b|) (each sign-extended from the word), then
 // [0x008755a0] = 0 and [0x008755a4] = 0x4000. Exit: eax = the third term, edx = the fourth term, the
 // flags are those of the final `and edx, 0xfffe` (the byte offset of the fourth lookup).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051ebc5
-void __cdecl FUN_0051ebc5(gp4::Regs* r) {
+void __cdecl Light_CalcSunSinCos(gp4::Regs* r) {
     const uint16_t a = static_cast<uint16_t>(GP4_GLOBAL(uint16_t, 0x008911f6) + 0x8000u);
     GP4_GLOBAL(int32_t, 0x0087559c) = sineAt(foldedIndex(a));
     GP4_GLOBAL(int32_t, 0x00875598) = sineAt(foldedIndex(static_cast<uint16_t>(0x4000u - a)));
@@ -36,4 +37,4 @@ void __cdecl FUN_0051ebc5(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(fourth);
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(lastIndex));
 }
-GP4_IMPL(0x0051ebc5, FUN_0051ebc5, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x008911f6:u16, 0x008911f8:u16}")
+GP4_IMPL(0x0051ebc5, Light_CalcSunSinCos, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x008911f6:u16, 0x008911f8:u16}")

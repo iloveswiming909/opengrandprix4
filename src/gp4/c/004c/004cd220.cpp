@@ -3,7 +3,7 @@
 typedef void*(__stdcall* GetProcessHeap_t)(void);
 typedef void*(__stdcall* HeapAlloc_t)(void* heap, uint32_t flags, uint32_t bytes);
 
-// Constructor: runs the base constructor FUN_004d4800, stamps the two vtables (+0 and +0xc), then allocates a
+// Constructor: runs the base constructor Class_005f0f38_Constructor, stamps the two vtables (+0 and +0xc), then allocates a
 // 16-byte block from the process heap and builds a SlotTable (0x20 slots) in it; the pointer (null when the
 // allocation fails) goes to +0x108 and +0x10c is set to 0xffff.
 // FUNCTION: GP4 0x004cd220

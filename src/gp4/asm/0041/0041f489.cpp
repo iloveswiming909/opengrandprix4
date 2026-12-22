@@ -12,8 +12,9 @@ static inline uint32_t mulShr26(uint32_t a, uint32_t b) {
 // [0x638038] pitch and roll terms), and the change of each is stored in dword +0x174/+0x474/+0x774/+0xa74
 // of the block at 0x006380d8 (corner order 2fc, 300, 304, 308), clamped to <= 0 after adding [0x6247e4]
 // when the request bit is set. Ends in 0x0041f353, whose registers and flags it returns.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041f489
-void __cdecl FUN_0041f489(gp4::Regs* r) {
+void __cdecl Susp_RefitBodyToNewGround_ESI(gp4::Regs* r) {
     uint8_t* state = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* block = GP4_ARRAY(uint8_t, 0x006380d8);
 
@@ -71,4 +72,4 @@ void __cdecl FUN_0041f489(gp4::Regs* r) {
     r->ebp = call.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (call.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0041f489, FUN_0041f489, "regs(esi:ptr[0x3a8]:i32[-16384..16384]) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=recs_006380d8+state_0041f489")
+GP4_IMPL(0x0041f489, Susp_RefitBodyToNewGround_ESI, "regs(esi:ptr[0x3a8]:i32[-16384..16384]) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=recs_006380d8+state_0041f489")

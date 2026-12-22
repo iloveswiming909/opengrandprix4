@@ -29,8 +29,9 @@ static inline uint32_t& field(uint32_t record, uint32_t off) {
     return *(uint32_t*)(uintptr_t)(record + off);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00536e63
-void __cdecl FUN_00536e63(gp4::Regs* r) {
+void __cdecl LzTree_ReplaceNode_EAXold_EDXnew(gp4::Regs* r) {
     const uint32_t from_index = r->eax;
     const uint32_t to_index = r->edx;
     const uint32_t from = record_address(from_index);
@@ -67,4 +68,4 @@ void __cdecl FUN_00536e63(gp4::Regs* r) {
     field(from, 8) = 0xfffffffeu;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00536e63, FUN_00536e63, "regs(eax:u32, edx:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00829278+sent_00536e63")
+GP4_IMPL(0x00536e63, LzTree_ReplaceNode_EAXold_EDXnew, "regs(eax:u32, edx:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00829278+sent_00536e63")

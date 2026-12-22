@@ -26,11 +26,13 @@ static inline uint32_t addFlags16(uint32_t left, uint32_t right) {
 }
 
 // ax = word[+0x160] - word[+0] of the segment record in edi (the record linked at +0x44 when
-// esi's flag 0x9c&2 is set and edi lies below DAT_00891500). Without the esi flags 0x9c&2 / 0x8d&2
+// esi's flag 0x9c&2 is set and edi lies below g_dwTrackSeg_PitFirstSegPtr). Without the esi flags 0x9c&2 / 0x8d&2
 // it adds the interpolated difference (word[+0x178] - word[+0x18]) * dword[esi+0x1a0] >> 14,
 // leaving cx = the first difference and edx = the high half of the product.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dwTrackSeg_PitFirstSegPtr.
 // FUNCTION: GP4 0x0040312c
-void __cdecl FUN_0040312c(gp4::Regs* r) {
+void __cdecl Car_CalcPathTurnAngleInSeg_ESI_EDI_RetAX(gp4::Regs* r) {
     uint8_t* state = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
@@ -73,4 +75,4 @@ void __cdecl FUN_0040312c(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040312c, FUN_0040312c, "regs(eax:u32, ecx:u32, esi:ptr[0x1a8]:bytes, edi:rec[0x8943a0,0x160,0..24]) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=links_00405a12+state_00432330")
+GP4_IMPL(0x0040312c, Car_CalcPathTurnAngleInSeg_ESI_EDI_RetAX, "regs(eax:u32, ecx:u32, esi:ptr[0x1a8]:bytes, edi:rec[0x8943a0,0x160,0..24]) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=links_00405a12+state_00432330")

@@ -25,6 +25,7 @@ struct Unknown_0042b318_Car {
     uint32_t Segment1B8;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042b318
 // Looks up the lane word of two car records at the segments they stand on. ebx / esi are the two
 // cars (swapped when the word 0x00603e70 is negative). The first segment is [ebx+0x1b8] advanced by
@@ -34,7 +35,7 @@ struct Unknown_0042b318_Car {
 // to 0x00603d9c and 0x00604402 (exchanged back when 0x00603e70 is negative) and their difference to
 // 0x00604404. Leaves eax / ecx = the two values, ebx / esi the (swapped) cars, edx / ebp from the last
 // 0x004035c3, edi restored, and the flags of the final 16-bit `sub`.
-void __cdecl FUN_0042b318(gp4::Regs* r) {
+void __cdecl AiTraffic_CalcLatPositionsAtSeg_BothInPitLane(gp4::Regs* r) {
     uint32_t carB = r->ebx;
     uint32_t carS = r->esi;
     if ((GP4_GLOBAL(uint16_t, 0x00603e70) & 0x8000u) != 0u) {
@@ -112,4 +113,4 @@ void __cdecl FUN_0042b318(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042b318, FUN_0042b318, "regs(ebx:ptr[0x420]:layout=rec_0043569a+car_00431ffb+car_004035c3+car_0042b17e, esi:ptr[0x420]:layout=rec_0043569a+car_00431ffb+car_004035c3+car_0042b17e) -> (eax, ebx, ecx, edx, esi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+step_0042b17e")
+GP4_IMPL(0x0042b318, AiTraffic_CalcLatPositionsAtSeg_BothInPitLane, "regs(ebx:ptr[0x420]:layout=rec_0043569a+car_00431ffb+car_004035c3+car_0042b17e, esi:ptr[0x420]:layout=rec_0043569a+car_00431ffb+car_004035c3+car_0042b17e) -> (eax, ebx, ecx, edx, esi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+step_0042b17e")

@@ -5,8 +5,9 @@
 // kept) and ebx = the word. After the empty routine 0x0054d6f2, ebx -= eax (the word minus eax, i.e.
 // minus the kept upper half), stored as the unaligned dword 0x00833cc5, and the byte 0x00833f74 is set
 // to 0xff. The flags are those of the `sub ebx, eax`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054d341
-void __cdecl FUN_0054d341(gp4::Regs* r) {
+void __cdecl MenuTextCtrl_Op13_RightAlignAtX(gp4::Regs* r) {
     const uint8_t* src = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t word = (static_cast<uint32_t>(src[0]) << 8) | src[1];
     const uint32_t eax = (r->eax & 0xffff0000u) | word;
@@ -19,4 +20,4 @@ void __cdecl FUN_0054d341(gp4::Regs* r) {
     r->ebx = diff;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(word, eax));
 }
-GP4_IMPL(0x0054d341, FUN_0054d341, "regs(eax:u32, esi:ptr[0x40]:bytes) -> (eax, ebx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0054d341, MenuTextCtrl_Op13_RightAlignAtX, "regs(eax:u32, esi:ptr[0x40]:bytes) -> (eax, ebx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

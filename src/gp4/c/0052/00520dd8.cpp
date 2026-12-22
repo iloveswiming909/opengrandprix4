@@ -7,6 +7,7 @@ static __declspec(noinline) uint32_t Span(uint32_t end, uint32_t start) {
     return end - start;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00520dd8
 // pushal wrapper that restores the game state from the save buffer [0x006975c8] (the inverse of 0x00520d54;
 // skipped when it is null, the flags are then those of the null test). It switches the groups off (0x00441a4f),
@@ -15,7 +16,7 @@ static __declspec(noinline) uint32_t Span(uint32_t end, uint32_t start) {
 // [0x6975c4] bytes read contiguously into [0x7a8e18], 0x20 bytes into 0x679b24 and 0x2c bytes into 0x7a9124.
 // The word 0x66d8ba is stored to 0x7ad892, offsets become pointers again (0x005139ed) and the control block
 // is set up (0x00441a5c). popal restores every register; the flags are those of the last callee.
-void __cdecl FUN_00520dd8(gp4::Regs* r) {
+void __cdecl ReplaySnap_LoadAllSlotsFromExtBuffer(gp4::Regs* r) {
     const uint32_t buffer = GP4_GLOBAL(uint32_t, 0x006975c8);
     uint32_t f = gp4::flags::logic32(buffer);
     if (buffer != 0u) {
@@ -74,4 +75,4 @@ void __cdecl FUN_00520dd8(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, f);
 }
-GP4_IMPL(0x00520dd8, FUN_00520dd8, "regs(edx:u32, edi:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=links_0066fef0+ptrs_0066d818+save_00520d54+ring_008943a0+records_008943a0+segw_00441e25+words_008943a0+ptr_0086850c")
+GP4_IMPL(0x00520dd8, ReplaySnap_LoadAllSlotsFromExtBuffer, "regs(edx:u32, edi:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=links_0066fef0+ptrs_0066d818+save_00520d54+ring_008943a0+records_008943a0+segw_00441e25+words_008943a0+ptr_0086850c")

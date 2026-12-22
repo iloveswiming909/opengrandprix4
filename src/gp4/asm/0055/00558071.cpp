@@ -6,8 +6,9 @@
 // Leaves ax = the word read (upper half of eax kept), esi += 2 and the flags of the last
 // `test ax, 0x4000` (bit 14 clear) or of the final `or word [0x8705bc], 0x100` (bit 14 set).
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00558071
-void __cdecl FUN_00558071(gp4::Regs* r) {
+void __cdecl TrackCmd_OpAE_SetEdgeStripNoMarginBits(gp4::Regs* r) {
     uint16_t state = GP4_GLOBAL(uint16_t, 0x008705bc);
     state = static_cast<uint16_t>(state & 0xfdffu);
     state = static_cast<uint16_t>(state & 0xfeffu);
@@ -28,4 +29,4 @@ void __cdecl FUN_00558071(gp4::Regs* r) {
     r->esi += 2;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00558071, FUN_00558071, "regs(eax:u32, esi:ptr[0x40]:bytes) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00558071, TrackCmd_OpAE_SetEdgeStripNoMarginBits, "regs(eax:u32, esi:ptr[0x40]:bytes) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

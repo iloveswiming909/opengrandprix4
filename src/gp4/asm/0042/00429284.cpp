@@ -30,11 +30,13 @@ static inline void takeCallee(gp4::Regs* r, const gp4::Regs& state) {
     r->eflags = (r->eflags & ~0x8d5u) | (state.eflags & 0x8d5u);
 }
 
-// Dispatch on the side of the ring split (edi against DAT_00891500) and the mode in ecx:
+// Dispatch on the side of the ring split (edi against g_dwTrackSeg_PitFirstSegPtr) and the mode in ecx:
 // below the split with ecx == 1 runs 0x00429162; at or above it with ecx != 1 runs 0x004291f4.
 // Otherwise only the flags of `cmp ecx, 1` remain.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dwTrackSeg_PitFirstSegPtr.
 // FUNCTION: GP4 0x00429284
-void __cdecl FUN_00429284(gp4::Regs* r) {
+void __cdecl Lateral_ConvertRatioToSegArray_EAX_EDX_ECXmode_EDI(gp4::Regs* r) {
     const bool below = r->edi < GP4_GLOBAL(uint32_t, 0x00891500);
     const bool modeOne = r->ecx == 1u;
 
@@ -56,4 +58,4 @@ void __cdecl FUN_00429284(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | cmpFlags32(r->ecx, 1u);
 }
-GP4_IMPL(0x00429284, FUN_00429284, "regs(eax:i32, ecx:u32[0..2], edx:i32, edi:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+pitw_00852c44+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0")
+GP4_IMPL(0x00429284, Lateral_ConvertRatioToSegArray_EAX_EDX_ECXmode_EDI, "regs(eax:i32, ecx:u32[0..2], edx:i32, edi:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+pitw_00852c44+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0")

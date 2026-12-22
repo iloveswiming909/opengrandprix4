@@ -5,8 +5,9 @@
 // to 0x00530b39, which fills its slot bytes and ids and keeps every register (ecx, the loop counter,
 // included). On return ebx = the end of the table (0x827214), ecx = 0, and the flags are those of the
 // final `dec ecx` (1 -> 0) with CF from the preceding `add ebx, 0x3c`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00530abf
-void __cdecl FUN_00530abf(gp4::Regs* r) {
+void __cdecl GfxCalib_ProbeModesForUsableRecords(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -28,4 +29,4 @@ void __cdecl FUN_00530abf(gp4::Regs* r) {
     r->ecx = 0u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::dec32(1u, arith));
 }
-GP4_IMPL(0x00530abf, FUN_00530abf, "regs() -> (ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x00827160*3/0x3c:u32{=0,1,2,3}, 0x00827165*3/0x3c:u8{=0,1,2,3,4}, 0x0082731b*4/4:ptr[0x20]:u32[0..63], 0x0066b9d0*64/0x24:u8{=0,1}}")
+GP4_IMPL(0x00530abf, GfxCalib_ProbeModesForUsableRecords, "regs() -> (ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x00827160*3/0x3c:u32{=0,1,2,3}, 0x00827165*3/0x3c:u8{=0,1,2,3,4}, 0x0082731b*4/4:ptr[0x20]:u32[0..63], 0x0066b9d0*64/0x24:u8{=0,1}}")

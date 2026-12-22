@@ -3,8 +3,9 @@
 
 // Conditional frame item wrapper: when the byte switch [0x007aafd3] is nonzero, queues the record at esi
 // with 0x0054e8e7 using edx = 0xe8 as the base value; otherwise only the flags of `cmp byte, 0` change.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054e8aa
-void __cdecl FUN_0054e8aa(gp4::Regs* r) {
+void __cdecl IconBar_Draw0_SendMessage_LinkOnly(gp4::Regs* r) {
     const uint8_t enabled = GP4_GLOBAL(uint8_t, 0x007aafd3);
     if (enabled == 0u) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(enabled, 0u));
@@ -22,4 +23,4 @@ void __cdecl FUN_0054e8aa(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x0054e8aa, FUN_0054e8aa, "regs(esi:ptr[0x40]:layout=item_0054e8e7, eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+item_0054e8e7")
+GP4_IMPL(0x0054e8aa, IconBar_Draw0_SendMessage_LinkOnly, "regs(esi:ptr[0x40]:layout=item_0054e8e7, eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+item_0054e8e7")

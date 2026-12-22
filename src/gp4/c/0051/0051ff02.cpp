@@ -3,8 +3,9 @@
 // Copies twelve dwords of the 8-byte-stride table at 0x007ab02c: the entry at 0x007ab034 + k * 0x10 goes to
 // 0x007ab02c + k * 0x10 (k = 0..11), i.e. each 16-byte pair's second dword moves into its first. No
 // register or flag is touched (push/pop of memory operands).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051ff02
-void __cdecl FUN_0051ff02() {
+void __cdecl JoyAxis_ResetCurrentToCenter() {
     GP4_GLOBAL(uint32_t, 0x007ab02c) = GP4_GLOBAL(uint32_t, 0x007ab034);
     GP4_GLOBAL(uint32_t, 0x007ab03c) = GP4_GLOBAL(uint32_t, 0x007ab044);
     GP4_GLOBAL(uint32_t, 0x007ab04c) = GP4_GLOBAL(uint32_t, 0x007ab054);
@@ -18,4 +19,4 @@ void __cdecl FUN_0051ff02() {
     GP4_GLOBAL(uint32_t, 0x007ab0cc) = GP4_GLOBAL(uint32_t, 0x007ab0d4);
     GP4_GLOBAL(uint32_t, 0x007ab0dc) = GP4_GLOBAL(uint32_t, 0x007ab0e4);
 }
-GP4_IMPL(0x0051ff02, FUN_0051ff02, "cdecl() -> void; globals=fuzz:i32")
+GP4_IMPL(0x0051ff02, JoyAxis_ResetCurrentToCenter, "cdecl() -> void; globals=fuzz:i32")

@@ -66,8 +66,9 @@ static inline bool withinSector(uint32_t a, uint32_t p, uint32_t q, uint32_t* fl
     return negative(a - p);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00406303
-void __cdecl FUN_00406303(gp4::Regs* r) {
+void __cdecl TrackSeg_IsPointInsideSegQuad_EDI_EBX_CF(gp4::Regs* r) {
     const Unknown_00406303* self = (const Unknown_00406303*)r->edi;
     const Unknown_00406303* next = (const Unknown_00406303*)r->ebx;
     const uint32_t offset = GP4_GLOBAL(uint32_t, 0x006278ac);
@@ -102,4 +103,4 @@ void __cdecl FUN_00406303(gp4::Regs* r) {
     flags = (flags & ~1u) | (inside ? 1u : 0u);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00406303, FUN_00406303, "regs(edi:ptr[0x132]:bytes, ebx:ptr[0x100]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00406303, TrackSeg_IsPointInsideSegQuad_EDI_EBX_CF, "regs(edi:ptr[0x132]:bytes, ebx:ptr[0x100]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

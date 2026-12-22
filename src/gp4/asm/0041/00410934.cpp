@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00410934
-void __cdecl FUN_00410934(gp4::Regs* r) {
+void __cdecl Race_CalcPercentForLapsAtTrack_EAX_EDX_RetEAX(gp4::Regs* r) {
     const uint32_t input = r->eax & 0xffu;
     const uint32_t index = r->edx < 17u ? r->edx : 0u;
     const uint32_t entry = GP4_ARRAY(uint8_t, 0x0062eade)[index];
@@ -20,4 +21,4 @@ void __cdecl FUN_00410934(gp4::Regs* r) {
     r->eax = rounded;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00410934, FUN_00410934, "regs(eax:u32, edx:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=scale_0062eade")
+GP4_IMPL(0x00410934, Race_CalcPercentForLapsAtTrack_EAX_EDX_RetEAX, "regs(eax:u32, edx:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=scale_0062eade")

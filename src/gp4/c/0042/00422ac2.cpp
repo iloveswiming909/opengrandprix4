@@ -10,6 +10,7 @@ static inline int32_t absWrap(int32_t value) {
     return value < 0 ? negateWrap(value) : value;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00422ac2
 // Gated by the flag dword +0x4c of the block at [0x00609744] (at least one of 0x14280 set, none of the
 // bits outside 0xfffe1c3f... i.e. only bits of the mask ~0xfffe1c3f), and by the magnitudes of the
@@ -17,7 +18,7 @@ static inline int32_t absWrap(int32_t value) {
 // Then it refreshes the rounded vector (0x00421887), rotates its first two components by the angle
 // 0x006082dc, scales by cos(angle 0x006082d4), stores the rounded result in 0x006f2bf4, clamps it to
 // +-0x2000000 and derives the two scaled terms 0x006080c4 and 0x006080bc (never below 0x4000).
-void __cdecl FUN_00422ac2() {
+void __cdecl RigidBody_CalcLooseWheelWobble() {
     uint8_t* const block = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(GP4_GLOBAL(uint32_t, 0x00609744)));
     const uint32_t flags = GP4_FIELD(uint32_t, block, 0x4c);
     if ((flags & 0x14280u) == 0u) {
@@ -76,4 +77,4 @@ void __cdecl FUN_00422ac2() {
     }
     GP4_GLOBAL(int32_t, 0x006080bc) = result;
 }
-GP4_IMPL(0x00422ac2, FUN_00422ac2, "cdecl() -> void; globals=layout=view_00609860+state_00422ac2")
+GP4_IMPL(0x00422ac2, RigidBody_CalcLooseWheelWobble, "cdecl() -> void; globals=layout=view_00609860+state_00422ac2")

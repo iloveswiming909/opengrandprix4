@@ -12,14 +12,14 @@ using gp4::x87::fchs;
 using gp4::x87::fptan;
 using gp4::x87::fpatan;
 
-#define DAT_00a69878 GP4_GLOBAL(int32_t, 0x00a69878)
-#define DAT_00a6987c GP4_GLOBAL(int32_t, 0x00a6987c)
-#define DAT_00a69880 GP4_GLOBAL(int32_t, 0x00a69880)
-#define DAT_00a69884 GP4_GLOBAL(int32_t, 0x00a69884)
-#define DAT_00a69888 GP4_GLOBAL(int32_t, 0x00a69888)
-#define DAT_00a6988c GP4_GLOBAL(int32_t, 0x00a6988c)
-#define DAT_00a69890 GP4_GLOBAL(int32_t, 0x00a69890)
-#define DAT_00a69894 GP4_GLOBAL(int32_t, 0x00a69894)
+#define g_dwBridgeVar_878 GP4_GLOBAL(int32_t, 0x00a69878)
+#define g_dwBridgeVar_87C GP4_GLOBAL(int32_t, 0x00a6987c)
+#define g_dwBridgeVar_880 GP4_GLOBAL(int32_t, 0x00a69880)
+#define g_dwBridgeVar_884 GP4_GLOBAL(int32_t, 0x00a69884)
+#define g_dwBridgeVar_888 GP4_GLOBAL(int32_t, 0x00a69888)
+#define g_dwBridgeVar_88C GP4_GLOBAL(int32_t, 0x00a6988c)
+#define g_dwBridgeVar_890 GP4_GLOBAL(int32_t, 0x00a69890)
+#define g_dwBridgeVar_894 GP4_GLOBAL(int32_t, 0x00a69894)
 #define DAT_00a69898 GP4_GLOBAL(int32_t, 0x00a69898)
 #define DAT_00a6989c GP4_GLOBAL(int32_t, 0x00a6989c)
 #define DAT_00645950 GP4_GLOBAL(int32_t, 0x00645950)
@@ -33,7 +33,7 @@ using gp4::x87::fpatan;
 #define DAT_00645984 GP4_GLOBAL(int32_t, 0x00645984)
 #define DAT_00645988 GP4_GLOBAL(int32_t, 0x00645988)
 #define DAT_0064598c GP4_GLOBAL(int32_t, 0x0064598c)
-#define DAT_00a4dc28 GP4_GLOBAL(uint8_t*, 0x00a4dc28)
+#define g_pD3DEngine GP4_GLOBAL(uint8_t*, 0x00a4dc28)
 #define DAT_00a4f5a4 GP4_GLOBAL(float, 0x00a4f5a4)
 #define DAT_00a4f5b8 GP4_GLOBAL(uint8_t, 0x00a4f5b8)
 #define DAT_00a4fbc0 GP4_GLOBAL(float, 0x00a4fbc0)
@@ -53,7 +53,7 @@ using gp4::x87::fpatan;
 #define DAT_00a53400 GP4_GLOBAL(int32_t, 0x00a53400)
 #define DAT_00a53404 GP4_GLOBAL(int32_t, 0x00a53404)
 #define DAT_00a53a70 GP4_GLOBAL(float, 0x00a53a70)
-#define DAT_00a6e21c GP4_GLOBAL(uint8_t, 0x00a6e21c)
+#define g_bView_ModeForRenderer GP4_GLOBAL(uint8_t, 0x00a6e21c)
 #define DAT_005f0420 GP4_GLOBAL(float, 0x005f0420)
 #define DAT_005f0428 GP4_GLOBAL(float, 0x005f0428)
 #define DAT_005f07c0 GP4_GLOBAL(double, 0x005f07c0)
@@ -79,10 +79,11 @@ static uint32_t fbits(float f) { union { float f; uint32_t u; } c; c.f = f; retu
 // composite at obj+0x2460, issues SetTransform(D3DTS_VIEW), caches the inputs, then rebuilds the
 // projection matrix at 0xa50ac8 (same math as FUN_004939e0, fov picked by 0xa6e21c), stores it at
 // obj+0x2098 and issues SetTransform(D3DTS_PROJECTION).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bView_ModeForRenderer, g_dwBridgeVar_878, g_dwBridgeVar_87C, g_dwBridgeVar_880, g_dwBridgeVar_884, g_dwBridgeVar_888, g_dwBridgeVar_88C, g_dwBridgeVar_890, g_dwBridgeVar_894, g_pD3DEngine.
 // FUNCTION: GP4 0x00493fe0
 void __cdecl FUN_00493fe0()
 {
-    Ext fVar2 = ext_i32(DAT_00a69890);
+    Ext fVar2 = ext_i32(g_dwBridgeVar_890);
     Ext d420 = ext_f32(DAT_005f0420);
     Ext mx = (fcom(d420, fVar2) & 0x4100) ? fVar2 : d420;
     Ext prod = ext_f32(DAT_005f0a38) * mx;
@@ -94,15 +95,15 @@ void __cdecl FUN_00493fe0()
 
     if (DAT_00645950 == -1) return;
 
-    DAT_00a50ac0 = DAT_00a69880;
-    DAT_00a533fc = DAT_00a69894;
-    DAT_00a50ab8 = DAT_00a69878;
+    DAT_00a50ac0 = g_dwBridgeVar_880;
+    DAT_00a533fc = g_dwBridgeVar_894;
+    DAT_00a50ab8 = g_dwBridgeVar_878;
     DAT_00a53400 = DAT_00a69898;
-    DAT_00a50abc = DAT_00a6987c;
+    DAT_00a50abc = g_dwBridgeVar_87C;
     DAT_00a53404 = DAT_00a6989c;
-    DAT_00a532a8 = DAT_00a69884;
-    DAT_00a532ac = DAT_00a69888;
-    DAT_00a532b0 = DAT_00a6988c;
+    DAT_00a532a8 = g_dwBridgeVar_884;
+    DAT_00a532ac = g_dwBridgeVar_888;
+    DAT_00a532b0 = g_dwBridgeVar_88C;
     if (!(DAT_00a4f5b8 & 1)) {
         DAT_00a4f5b8 |= 1;
         gp4::cdecl_<0x005daa79, int>(0x00494680);   // CRT atexit(FUN_00494680)
@@ -129,7 +130,7 @@ void __cdecl FUN_00493fe0()
     float pz = narrow_f32(ext_i32(DAT_00a50ac0) * ext_f32(DAT_005f082c) * ext_f32(DAT_005f0828));
 
     float* M = GP4_ARRAY(float, 0x00a51f58);
-    if (DAT_00a6e21c == 0x80) {
+    if (g_bView_ModeForRenderer == 0x80) {
         float eye[3] = {px, py, pz};
         float dir[3] = {
             narrow_f32(ext_i32(DAT_00a533fc) * ext_f32(DAT_005f082c) * ext_f32(DAT_005f0828)),
@@ -148,7 +149,7 @@ void __cdecl FUN_00493fe0()
         gp4::stdcall_<0x0055c3ee, int>(M, M, rot);
     }
 
-    uint8_t* obj = DAT_00a4dc28;
+    uint8_t* obj = g_pD3DEngine;
     uint32_t* o32 = reinterpret_cast<uint32_t*>(obj);
     const uint32_t* mu = reinterpret_cast<const uint32_t*>(M);
     for (int i = 0; i < 16; ++i) o32[0x816 + i] = mu[i];    // obj+0x2058 = view matrix
@@ -191,7 +192,7 @@ void __cdecl FUN_00493fe0()
     DAT_00645988 = DAT_00a53400;
     DAT_0064598c = DAT_00a53404;
 
-    uint8_t al = DAT_00a6e21c;
+    uint8_t al = g_bView_ModeForRenderer;
     float fovv = DAT_00a4fbc0;
     if (al == 0) fovv = DAT_00645958;
     else if (al == 0xc0) fovv = DAT_005f09fc;

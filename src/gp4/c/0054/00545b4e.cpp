@@ -4,8 +4,9 @@
 // Loads eax = the smaller (unsigned 16-bit) of the words at 0x007c2e9c and 0x007c2e96, builds and draws the
 // status line for that number from the text scripts in the buffer at 0x823100 (0x00545b6a). Registers and
 // flags come back from the callee. Twin of 0x0053b554.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00545b4e
-void __cdecl FUN_00545b4e(gp4::Regs* r) {
+void __cdecl Print_CompletedLapsInBrackets(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -19,4 +20,4 @@ void __cdecl FUN_00545b4e(gp4::Regs* r) {
     gp4::call_regs(0x00545b6a, c);
     *r = c;
 }
-GP4_IMPL(0x00545b4e, FUN_00545b4e, "regs(ebx:u32, ecx:u32, edx:u32, esi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_all_00835846+surf_0054654a; emu=skip:win32 TextOutA")
+GP4_IMPL(0x00545b4e, Print_CompletedLapsInBrackets, "regs(ebx:u32, ecx:u32, edx:u32, esi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_all_00835846+surf_0054654a; emu=skip:win32 TextOutA")

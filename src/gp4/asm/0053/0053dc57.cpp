@@ -9,8 +9,9 @@
 // its word +0x20 shares a bit with the word +0x20 of the record in esi on entry.
 // On return cx = that word, dh = byte +0x1e of the entry record, dl = [0x0082fd45], ah = the flag
 // byte of the last node whose handler ran, esi = 0 and the flags are those of `or esi,esi`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053dc57
-void __cdecl FUN_0053dc57(gp4::Regs* r) {
+void __cdecl Menu_RecheckOtherItems_ESI(gp4::Regs* r) {
     uint8_t* self = (uint8_t*)(uintptr_t)r->esi;
     const uint16_t mask = GP4_FIELD(uint16_t, self, 0x20);
     const uint8_t selfFlags = GP4_FIELD(uint8_t, self, 0x1e);
@@ -59,4 +60,4 @@ void __cdecl FUN_0053dc57(gp4::Regs* r) {
     r->esi = 0u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(0u));
 }
-GP4_IMPL(0x0053dc57, FUN_0053dc57, "regs(eax:u32, ecx:u32, edx:u32, esi:ptr[0x40]:bytes) -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+items_0053dc57")
+GP4_IMPL(0x0053dc57, Menu_RecheckOtherItems_ESI, "regs(eax:u32, ecx:u32, edx:u32, esi:ptr[0x40]:bytes) -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+items_0053dc57")

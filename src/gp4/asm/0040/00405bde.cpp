@@ -12,8 +12,9 @@ struct Unknown_00405bde_Body {
 // Locates the track segment (edi) containing the point at the start of the record in esi: when
 // |word +0x90| - 0x200 is below word +0xb0 by the plain walk of 0x00405d05, otherwise by 0x00405a70
 // after storing the sign of word +0x90 (0 or 0xff) in byte 0x00603c78. ebx and ecx are saved.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00405bde
-void __cdecl FUN_00405bde(gp4::Regs* r) {
+void __cdecl TrackSeg_FindSegForCarPos_EdgeAware_PitRoute_ESI_EDI(gp4::Regs* r) {
     Unknown_00405bde_Body* body = reinterpret_cast<Unknown_00405bde_Body*>(static_cast<uintptr_t>(r->esi));
 
     int32_t magnitude = static_cast<int32_t>(body->Unknown90);
@@ -35,4 +36,4 @@ void __cdecl FUN_00405bde(gp4::Regs* r) {
     r->edi = c.edi;
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00405bde, FUN_00405bde, "regs(esi:ptr[0xb8]:layout=pos_00405b8c, edi:rec[0x8943a0,0x160,0..11]) -> (eax, edx, edi, cf, pf, af, zf, sf, of); globals=layout=ring_00405a12")
+GP4_IMPL(0x00405bde, TrackSeg_FindSegForCarPos_EdgeAware_PitRoute_ESI_EDI, "regs(esi:ptr[0xb8]:layout=pos_00405b8c, edi:rec[0x8943a0,0x160,0..11]) -> (eax, edx, edi, cf, pf, af, zf, sf, of); globals=layout=ring_00405a12")

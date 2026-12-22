@@ -26,10 +26,11 @@ static inline uint32_t subtractionFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004345e3
 // When bit 1 of byte 0x852d98 is set, esi is the car record in dword 0x66d820 and bit 1 of its byte
 // +0x71 is clear, byte 0x6f2f64 = 0xff. The flags are those of the last test/cmp executed.
-void __cdecl FUN_004345e3(gp4::Regs* r) {
+void __cdecl Datalog_RequestLapEndOnPitEntry_ESI(gp4::Regs* r) {
     uint8_t* body = (uint8_t*)r->esi;
     uint32_t flags = logicFlags8(GP4_GLOBAL(uint8_t, 0x00852d98) & 2u);   // test byte [0x852d98], 2
 
@@ -47,4 +48,4 @@ void __cdecl FUN_004345e3(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004345e3, FUN_004345e3, "regs(esi:rec[0x66fef0,0x41c,0..21]) -> (cf, pf, af, zf, sf, of); globals=layout=state_00434602+state_0040edc3")
+GP4_IMPL(0x004345e3, Datalog_RequestLapEndOnPitEntry_ESI, "regs(esi:rec[0x66fef0,0x41c,0..21]) -> (cf, pf, af, zf, sf, of); globals=layout=state_00434602+state_0040edc3")

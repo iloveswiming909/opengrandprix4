@@ -5,8 +5,9 @@
 // esi record (0 byte, 1 word, 2 dword) through the jump table at 0x005398e0; 3 (and the unreachable
 // 4) runs the empty routine 0x0054e232 inside pushal/popal. edx is saved and restored; the flags are
 // those of the `cmp`, or of the `add edx, 0x005398e0` (edx = width * 4) when no compare is done.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005398c4
-void __cdecl FUN_005398c4(gp4::Regs* r) {
+void __cdecl MenuItem_CompareEAXWithVar_EBX_ZF(gp4::Regs* r) {
     const uint32_t width = GP4_FIELD(uint8_t, r->esi, 0xd) & 3u;
     uint32_t arith = gp4::flags::add32(width << 2, 0x005398e0u);
 
@@ -26,4 +27,4 @@ void __cdecl FUN_005398c4(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x005398c4, FUN_005398c4, "regs(eax:u32, ebx:ptr[8]:bytes, esi:ptr[0x40]:bytes) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x005398c4, MenuItem_CompareEAXWithVar_EBX_ZF, "regs(eax:u32, ebx:ptr[8]:bytes, esi:ptr[0x40]:bytes) -> (cf, pf, af, zf, sf, of)")

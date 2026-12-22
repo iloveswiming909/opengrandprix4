@@ -25,6 +25,7 @@ static inline void takeResult(gp4::Regs* r, const gp4::Regs& call) {
     r->eflags = (r->eflags & ~0x8d5u) | (call.eflags & 0x8d5u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004379a0
 // Reacts to a change of the car's input-state dword (+0x40 against its previous value +0x44):
 // nothing when +0x40 is zero; otherwise it releases the car's slot [0x6098c0 + byte +0x25e] (when
@@ -32,7 +33,7 @@ static inline void takeResult(gp4::Regs* r, const gp4::Regs& call) {
 // states differ in the low gear bits (0x3e) or in the high bits (0x1e0000), marks the car (+0x80
 // 0x80/0x40, +0x81 0x20, +0x86 2/1, +0x203 0x10, +0x25f &= 0xfb) and runs 0x437a49 and 0x40fbf3.
 // pushal/popal restore every register; the flags are those of the last flag writer on each path.
-void __cdecl FUN_004379a0(gp4::Regs* r) {
+void __cdecl CarDamage_ApplyPartBitChanges_SetWarnBits_ESI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     const uint32_t state = GP4_FIELD(uint32_t, car, 0x40);
@@ -79,4 +80,4 @@ void __cdecl FUN_004379a0(gp4::Regs* r) {
     gp4::call_regs(0x0040fbf3, c);
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x004379a0, FUN_004379a0, "regs(esi:ptr[0x420]:layout=car_004129fa+car_00411109) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=curves_0062ecb0+state_004087aa+div_0060138c+trk_007ad894+circ_007adb50+codes_0043ba12+state_0040fbf3+state_004059ef+state_0040e84e")
+GP4_IMPL(0x004379a0, CarDamage_ApplyPartBitChanges_SetWarnBits_ESI, "regs(esi:ptr[0x420]:layout=car_004129fa+car_00411109) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=curves_0062ecb0+state_004087aa+div_0060138c+trk_007ad894+circ_007adb50+codes_0043ba12+state_0040fbf3+state_004059ef+state_0040e84e")

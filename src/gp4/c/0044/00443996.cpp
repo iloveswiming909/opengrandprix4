@@ -55,6 +55,7 @@ static inline void finish(gp4::Regs* r, uint32_t eax, uint32_t ecx, uint32_t edx
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00443996
 // Per-frame trigger that sets the byte [0x66d87c] to 0x80. With [0x7c2e75] set it fires when the product of the
 // words [0x7ad89c] and [0x7c2eb8] equals the word [0x66d894]. Otherwise (and only while the counter [0x66d8cc] is
@@ -66,7 +67,7 @@ static inline void finish(gp4::Regs* r, uint32_t eax, uint32_t ecx, uint32_t edx
 // four times [0x7c2eb8] (equal to one of its first four multiples counts). eax, ecx and edx are left as the
 // original leaves them (eax = [0x66d8cc] or the product, low words replaced on the multiples check); the flags are
 // those of the last compare / test.
-void __cdecl FUN_00443996(gp4::Regs* r) {
+void __cdecl Session_CheckEndReady_NonRace(gp4::Regs* r) {
     uint32_t eax;
     uint32_t ecx = r->ecx;
     uint32_t edx = r->edx;
@@ -168,4 +169,4 @@ void __cdecl FUN_00443996(gp4::Regs* r) {
     }
     finish(r, (eax & 0xffff0000u) | value, (ecx & 0xffff0000u) | multiple, (edx & 0xffff0000u) | unit, esi, flags, mark);
 }
-GP4_IMPL(0x00443996, FUN_00443996, "regs(ecx:u32, edx:u32, esi:u32) -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+cars_00433d8d+flags_00432dcf+state_00432f18+state_004320f2+ring_008943a0+words_008943a0+ptr_0086850c+geom_008943a0+state_0066d8c0+state_0044334d+state_0040eb6b+state_00443996")
+GP4_IMPL(0x00443996, Session_CheckEndReady_NonRace, "regs(ecx:u32, edx:u32, esi:u32) -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+cars_00433d8d+flags_00432dcf+state_00432f18+state_004320f2+ring_008943a0+words_008943a0+ptr_0086850c+geom_008943a0+state_0066d8c0+state_0044334d+state_0040eb6b+state_00443996")

@@ -6,8 +6,9 @@
 // 0x0096945c, ... with both pointers advancing by 0x100. A word of 0xffff means "no entry".
 // pushal/popal wrapper: every GPR is restored; the flags are those of the last flag writer
 // (popal does not restore them): "cmp bx,-1" when nothing is copied, else the final "dec ebp".
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051ccd6
-void __cdecl FUN_0051ccd6(gp4::Regs* r) {
+void __cdecl TexSetup_Tex334_CopyPalette(gp4::Regs* r) {
     const uint32_t offset = GP4_ARRAY(uint16_t, 0x009e1b20)[0x334];
     uint32_t arith = gp4::flags::sub16(offset, 0xffffu);
     if (offset != 0xffffu) {
@@ -29,4 +30,4 @@ void __cdecl FUN_0051ccd6(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0051ccd6, FUN_0051ccd6, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0051ccd6, TexSetup_Tex334_CopyPalette, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

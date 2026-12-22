@@ -49,8 +49,9 @@ static __declspec(noinline) uint32_t highBound(const gp4::Regs& base) {
 // eax = -min(|ecx - edge| << 14 / [0x00622354], 0x80000). edx = 0 (ecx >= eax) or -1 (ecx < eax);
 // ebp and ecx are saved and restored. The flags are those of the final `neg eax`, or of the
 // `test ecx, ecx` before the idiv (which leaves them alone).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00403bb6
-void __cdecl FUN_00403bb6(gp4::Regs* r) {
+void __cdecl Lateral_CalcRatioRefToEdgeAlt_ECXpos_EAXref_RetEDXside(gp4::Regs* r) {
     const int32_t anchor = static_cast<int32_t>(r->eax);
     const int32_t position = static_cast<int32_t>(r->ecx);
     const int32_t floorValue = GP4_GLOBAL(int32_t, 0x00622358);
@@ -105,4 +106,4 @@ void __cdecl FUN_00403bb6(gp4::Regs* r) {
     r->edx = sideMarker;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00403bb6, FUN_00403bb6, "regs(eax:i32[-0x800000..0x800000], ecx:i32[-0x800000..0x800000], edi:ptr[0x1ca]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=div_00403bb6")
+GP4_IMPL(0x00403bb6, Lateral_CalcRatioRefToEdgeAlt_ECXpos_EAXref_RetEDXside, "regs(eax:i32[-0x800000..0x800000], ecx:i32[-0x800000..0x800000], edi:ptr[0x1ca]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=div_00403bb6")

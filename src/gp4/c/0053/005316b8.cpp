@@ -7,8 +7,9 @@
 // 0x827505) is called; when it returns with CF clear eax = eax * entry.scale / 100 (unsigned mul
 // then div, remainder left in edx). The final count is stored to [0x8274a9]. The flags are those
 // of the last compare (`cmp eax, 0x1249` or `cmp ecx, 7`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005316b8
-void __cdecl FUN_005316b8(gp4::Regs* r) {
+void __cdecl GfxDetailSteps_CountNeededForCalibFrameTime_Unused(gp4::Regs* r) {
     gp4::Regs c = *r;
     gp4::call_regs(0x00531859, c);
 
@@ -40,4 +41,4 @@ void __cdecl FUN_005316b8(gp4::Regs* r) {
     *r = c;
     r->eflags = gp4::flags::merge(c.eflags, flags);
 }
-GP4_IMPL(0x005316b8, FUN_005316b8, "regs(ebx:ptr[0x40]:bytes) -> (eax, ecx, edx, esi, ebx, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=cb_00531648+sel_00531859")
+GP4_IMPL(0x005316b8, GfxDetailSteps_CountNeededForCalibFrameTime_Unused, "regs(ebx:ptr[0x40]:bytes) -> (eax, ecx, edx, esi, ebx, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=cb_00531648+sel_00531859")

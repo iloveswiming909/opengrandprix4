@@ -14,8 +14,9 @@ static inline uint32_t subtractionFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041ea89
-void __cdecl FUN_0041ea89(gp4::Regs* r) {
+void __cdecl TrackSurf_CalcSegLenAtLateral_EDI_ESI(gp4::Regs* r) {
     uint8_t* body = (uint8_t*)r->edi;
     const int32_t scale = (int32_t)r->esi;
     const int32_t factor = (int32_t)GP4_FIELD(int16_t, body, 0x14);
@@ -36,4 +37,4 @@ void __cdecl FUN_0041ea89(gp4::Regs* r) {
     r->edx = high;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041ea89, FUN_0041ea89, "regs(edi:ptr[0x40]:bytes, esi:u32) -> (eax, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0041ea89, TrackSurf_CalcSegLenAtLateral_EDI_ESI, "regs(edi:ptr[0x40]:bytes, esi:u32) -> (eax, edx, cf, pf, af, zf, sf, of)")

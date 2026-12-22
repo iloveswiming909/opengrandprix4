@@ -6,8 +6,9 @@
 // equal `cmp al, [table + index]`); not found: eax = 0 and CF = 1 (the other flags those of the final
 // `cmp index, count`, equal). edi is pushed and restored. The count is never 0 (the loop would
 // run 4G entries).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00516d17
-void __cdecl FUN_00516d17(gp4::Regs* r) {
+void __cdecl ByteList_FindAL_InFieldList_EBX_RetEAX_CF(gp4::Regs* r) {
     const uint8_t key = static_cast<uint8_t>(r->eax);
     const uint8_t* table = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->ebx));
     uint32_t index = 0u;
@@ -30,4 +31,4 @@ void __cdecl FUN_00516d17(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00516d17, FUN_00516d17, "regs(eax:u32[0..30], ebx:u32{=0x675958}) -> (eax, cf, pf, af, zf, sf, of); globals=layout=order_00675958")
+GP4_IMPL(0x00516d17, ByteList_FindAL_InFieldList_EBX_RetEAX_CF, "regs(eax:u32[0..30], ebx:u32{=0x675958}) -> (eax, cf, pf, af, zf, sf, of); globals=layout=order_00675958")

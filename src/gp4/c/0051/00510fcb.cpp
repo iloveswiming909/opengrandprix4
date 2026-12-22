@@ -5,8 +5,9 @@
 // qword 0x007a8e04; its low dword then selects how many steps 0x004080a6 advances the generator
 // (eax & 0xfff, at least 10), and bit 0 of the counter is saved in 0x007a8e10. popal restores every
 // register but not the flags, which are those of the final `and eax, 1`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00510fcb
-void __cdecl FUN_00510fcb(gp4::Regs* r) {
+void __cdecl Rand_SeedFromQpcStamp(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -20,4 +21,4 @@ void __cdecl FUN_00510fcb(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x007a8e10) = bit;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(bit));
 }
-GP4_IMPL(0x00510fcb, FUN_00510fcb, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=qpc_0054e733+state_0066d8c0")
+GP4_IMPL(0x00510fcb, Rand_SeedFromQpcStamp, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=qpc_0054e733+state_0066d8c0")

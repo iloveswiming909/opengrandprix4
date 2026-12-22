@@ -23,8 +23,9 @@ static inline uint32_t additionFlags32(uint32_t left, uint32_t right) {
         | ((~(left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00431f6e
-void __cdecl FUN_00431f6e(gp4::Regs* r) {
+void __cdecl PitBox_RestoreSegsFromProfile_EAXmode_EDXseg(gp4::Regs* r) {
     const uint32_t index = r->eax;
     uint32_t edx = r->edx;
     Unknown_0062a970* entry = GP4_ARRAY(Unknown_0062a970*, 0x0062a970)[index];
@@ -54,4 +55,4 @@ void __cdecl FUN_00431f6e(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00431f6e, FUN_00431f6e, "regs(eax:u32[0..3], edx:ptr[0x600]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=state_00431f6e")
+GP4_IMPL(0x00431f6e, PitBox_RestoreSegsFromProfile_EAXmode_EDXseg, "regs(eax:u32[0..3], edx:ptr[0x600]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=state_00431f6e")

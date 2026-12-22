@@ -24,8 +24,9 @@ static inline uint32_t addFlags8(uint8_t left, uint8_t right) {
 // dword table at 0x0062ad7c) into a rotating sum (rol 1 every fifth dword), then reduces the sum to a
 // byte checksum stored at 0x008914e2. All registers are saved/restored; the flags left are those of
 // the final byte add.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0044552d
-void __cdecl FUN_0044552d(gp4::Regs* r) {
+void __cdecl NetLink_CalcCarSyncChecksum(gp4::Regs* r) {
     const uint32_t* block = reinterpret_cast<const uint32_t*>(static_cast<uintptr_t>(0x0066fef0u + static_cast<uint32_t>(GP4_GLOBAL(uint16_t, 0x0066d88e))));
     uint32_t sum = 0;
     uint32_t countdown = 5;
@@ -45,4 +46,4 @@ void __cdecl FUN_0044552d(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | addFlags8(low, high);
 }
-GP4_IMPL(0x0044552d, FUN_0044552d, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=carbg_0066fef0+cur_0066d88e")
+GP4_IMPL(0x0044552d, NetLink_CalcCarSyncChecksum, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=carbg_0066fef0+cur_0066d88e")

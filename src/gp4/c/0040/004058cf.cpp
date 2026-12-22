@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/x87.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004058cf
 // Three-pass drivetrain solver for the engine record in esi (the sibling of 0x004057cf, which takes
 // its pass count from [0x00603078] and keeps every register). [0x00603088] starts as 0x147ae1; each
@@ -12,7 +13,7 @@
 // is the scratch dword the original stores A, the zero-extended word +0xb2 and q through.
 // Returns q in eax, ecx = 0 (the pass counter), edx = the zero-extended word +0xb2; the flags are the
 // "dec ecx" result (ZF, PF set) with the carry the last 0x00404f99 left.
-void __cdecl FUN_004058cf(gp4::Regs* r) {
+void __cdecl CornerSpeed_CalcMaxSteerAngleAtSpeed_RetEAX(gp4::Regs* r) {
     using namespace gp4::x87;
     uint8_t* engine = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
@@ -71,4 +72,4 @@ void __cdecl FUN_004058cf(gp4::Regs* r) {
     // "dec ecx" to zero: ZF, PF set, SF/OF/AF clear; CF is left as the last callee returned it.
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u | carry;
 }
-GP4_IMPL(0x004058cf, FUN_004058cf, "regs(esi:ptr[0x118]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=state_00404ed0+state_00404f33+engine_00413606")
+GP4_IMPL(0x004058cf, CornerSpeed_CalcMaxSteerAngleAtSpeed_RetEAX, "regs(esi:ptr[0x118]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=state_00404ed0+state_00404f33+engine_00413606")

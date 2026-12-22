@@ -6,8 +6,9 @@
 // (restored with popfd): ecx >= ebx compares eax with the blend, otherwise the blend with eax. CF = 1
 // (stc) when the first operand is >= the second (signed), else 0 (clc); the other flags are those of
 // that compare. eax, ebx and ecx are pushed and popped.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00534538
-void __cdecl FUN_00534538(gp4::Regs* r) {
+void __cdecl JoyCal_IsPast60PctOfRange_CF(gp4::Regs* r) {
     const uint32_t value = r->eax;
     const uint32_t first = r->ebx;
     const uint32_t second = r->ecx;
@@ -24,4 +25,4 @@ void __cdecl FUN_00534538(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, (flags & ~1u) | carry);
 }
-GP4_IMPL(0x00534538, FUN_00534538, "regs(eax:u32, ebx:u32, ecx:u32) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00534538, JoyCal_IsPast60PctOfRange_CF, "regs(eax:u32, ebx:u32, ecx:u32) -> (cf, pf, af, zf, sf, of)")

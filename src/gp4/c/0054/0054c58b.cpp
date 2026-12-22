@@ -6,8 +6,9 @@
 // value is clamped to 4 at most (unsigned) and stored as the byte [0x008339ae]. eax, esi and the flags
 // are the matcher's, except that a match leaves the flags of `cmp eax, 4`; the other registers come
 // back unchanged.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054c58b
-void __cdecl FUN_0054c58b(gp4::Regs* r) {
+void __cdecl SysCfgKey_InstallLevel_Handler(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -26,4 +27,4 @@ void __cdecl FUN_0054c58b(gp4::Regs* r) {
     r->esi = c.esi;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0054c58b, FUN_0054c58b, "regs(esi:ptr[0x10]:{0:u8{=0x61,0x62,0x20}, 1:u8{=0x61,0x62,0x20}, 2:u8{=0x20,0x0d,0x00,0x41}}) -> (eax, esi, cf, pf, af, zf, sf, of); gfields={0x00833a44*4/8:ptr[2]:u8{=0x61,0x62}, 0x00833a48*4/8:u32{=0,1,2,3,4,5,0xffffffff}}")
+GP4_IMPL(0x0054c58b, SysCfgKey_InstallLevel_Handler, "regs(esi:ptr[0x10]:{0:u8{=0x61,0x62,0x20}, 1:u8{=0x61,0x62,0x20}, 2:u8{=0x20,0x0d,0x00,0x41}}) -> (eax, esi, cf, pf, af, zf, sf, of); gfields={0x00833a44*4/8:ptr[2]:u8{=0x61,0x62}, 0x00833a48*4/8:u32{=0,1,2,3,4,5,0xffffffff}}")

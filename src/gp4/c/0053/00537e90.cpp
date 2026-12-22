@@ -9,7 +9,7 @@
 // `pushal ... popal` pairs, so only their flags survive; esi = 0x00829a48 and eax = the end pointer
 // before the fill.
 // FUNCTION: GP4 0x00537e90
-void __cdecl FUN_00537e90(gp4::Regs* r) {
+void __cdecl DataLog_Setup(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -46,4 +46,4 @@ void __cdecl FUN_00537e90(gp4::Regs* r) {
     gp4::call_regs(0x00537f02, c);
     *r = c;
 }
-GP4_IMPL(0x00537e90, FUN_00537e90, "regs(eax:u32, ecx:u32, edi:u32) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); gfields={0x00829a55:u8{=0,0x40,0x80,0xc0}, 0x00829a58:u32[0..0x40], 0x00829a5c:ptr[0x80]:bytes, 0x00829777:u8{=0,1,2,2}, 0x00829778:u8{=0xff,0xff,0}, 0x00829779:u8{=0xff,0,1}, 0x00829794:u32{=0x3000,0x3004,0x3008}, 0x008339ae:u8{=0,1,2,0xff}}")
+GP4_IMPL(0x00537e90, DataLog_Setup, "regs(eax:u32, ecx:u32, edi:u32) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); gfields={0x00829a55:u8{=0,0x40,0x80,0xc0}, 0x00829a58:u32[0..0x40], 0x00829a5c:ptr[0x80]:bytes, 0x00829777:u8{=0,1,2,2}, 0x00829778:u8{=0xff,0xff,0}, 0x00829779:u8{=0xff,0,1}, 0x00829794:u32{=0x3000,0x3004,0x3008}, 0x008339ae:u8{=0,1,2,0xff}}")

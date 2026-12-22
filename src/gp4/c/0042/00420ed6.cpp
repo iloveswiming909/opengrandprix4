@@ -148,13 +148,14 @@ static __declspec(noinline) void solvePair(uint8_t* first, uint8_t* car, uint32_
     addTo(car, velOff, GP4_GLOBAL(uint32_t, 0x00602b90) - GP4_GLOBAL(uint32_t, 0x00602b98));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00420ed6
 // Implicit step of the four 0x300-byte records at 0x006380d8 as two coupled pairs (records 0/1 with
 // the car block's dwords +0x32c/+0x34c/+0x30c, records 2/3 with +0x334/+0x354/+0x314). q =
 // [0x006228ac] (kept at 0x602bc0) and 2^30 / q (0x602bc4) scale the step; 0x0042181c and 0x004217a8
 // prepare the record sums and divisors first. pushal/popal keep every register; the flags are those
 // of the final `add [esi+0x358], eax`.
-void __cdecl FUN_00420ed6(gp4::Regs* r) {
+void __cdecl Susp_IntegrateWheelsNewmarkPerAxle_ESI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     GP4_GLOBAL(uint32_t, 0x00602bc0) = GP4_GLOBAL(uint32_t, 0x006228ac);
@@ -179,4 +180,4 @@ void __cdecl FUN_00420ed6(gp4::Regs* r) {
     dw(car, 0x358) = static_cast<int32_t>(old + delta);
     r->eflags = (r->eflags & ~0x8d5u) | addFlags32(old, delta);
 }
-GP4_IMPL(0x00420ed6, FUN_00420ed6, "regs(esi:ptr[0x420]:layout=car_00420d3f) -> (cf, pf, af, zf, sf, of); globals=layout=wheels_00420d3f")
+GP4_IMPL(0x00420ed6, Susp_IntegrateWheelsNewmarkPerAxle_ESI, "regs(esi:ptr[0x420]:layout=car_00420d3f) -> (cf, pf, af, zf, sf, of); globals=layout=wheels_00420d3f")

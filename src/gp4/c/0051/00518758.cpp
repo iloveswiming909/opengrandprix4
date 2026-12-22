@@ -12,8 +12,9 @@
 // in [0x0088f6fc], the lock is cleared and CF is cleared. popal restores every register; the flags are those of the
 // last writer (the `or` of the sample flag byte on success, 0x00518b2d on failure, the lock compare on a busy lock)
 // with CF forced.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00518758
-void __cdecl FUN_00518758(gp4::Regs* r) {
+void __cdecl Sound_StartSampleOnChannel_EAX_EBX_ECX_EDX_CF(gp4::Regs* r) {
     const uint32_t sample = r->eax;
     const uint32_t savedEbx = r->ebx;
     const uint32_t savedEcx = r->ecx;
@@ -66,4 +67,4 @@ void __cdecl FUN_00518758(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, f & ~static_cast<uint32_t>(gp4::flags::CF));
 }
-GP4_IMPL(0x00518758, FUN_00518758, "regs(eax:u32[0..99], ebx:u32, ecx:u32, edx:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=full_00518b09+chan_005188f5+chan_00518654+snd_00518758")
+GP4_IMPL(0x00518758, Sound_StartSampleOnChannel_EAX_EBX_ECX_EDX_CF, "regs(eax:u32[0..99], ebx:u32, ecx:u32, edx:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=full_00518b09+chan_005188f5+chan_00518654+snd_00518758")

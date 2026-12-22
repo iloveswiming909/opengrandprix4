@@ -26,8 +26,9 @@ static inline uint8_t MapDigitChar(uint8_t c, uint32_t* arith) {
 // 0x51f2af, kept in 0xa4b360; copied by 0x516d94), the colour escape 2, 0x3f; with byte [0x7c2ea9] == 0x80
 // also two spaces, the escape 2, 0x4f and the car's (+0x415 >> 1) + 1 (0x408309, kept in 0xa4b364) as two
 // digits (0x51730d). Registers are restored; the flags are those of the last flag writer.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051771d
-void __cdecl FUN_0051771d(gp4::Regs* r) {
+void __cdecl HudMsg_BuildCarInPitsMsg_Bit9(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.eax = 9;
     gp4::call_regs(0x0051d187, c);
@@ -82,4 +83,4 @@ void __cdecl FUN_0051771d(gp4::Regs* r) {
     gp4::call_regs(0x005142b4, c);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0051771d, FUN_0051771d, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carno_0066ff6c")
+GP4_IMPL(0x0051771d, HudMsg_BuildCarInPitsMsg_Bit9, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carno_0066ff6c")

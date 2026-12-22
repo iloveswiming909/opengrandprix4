@@ -11,8 +11,9 @@ static inline void StoreDword(uint32_t address, uint32_t value) {
     *reinterpret_cast<uint32_t*>(static_cast<uintptr_t>(address)) = value;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00546756
-void __cdecl FUN_00546756(gp4::Regs* r) {
+void __cdecl MenuText_PrintNumber0to99_EAX(gp4::Regs* r) {
     const uint32_t buffer = 0x00823100u;
     const int32_t value = static_cast<int32_t>(r->eax);
     uint32_t cursor = buffer;
@@ -41,4 +42,4 @@ void __cdecl FUN_00546756(gp4::Regs* r) {
     gp4::call_regs(0x0054d211, c);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00546756, FUN_00546756, "regs(eax:i32[-0x100..0x2000]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00546756, MenuText_PrintNumber0to99_EAX, "regs(eax:i32[-0x100..0x2000]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

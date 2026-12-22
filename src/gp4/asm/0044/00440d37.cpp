@@ -33,8 +33,9 @@ static inline uint32_t orFlags8(uint8_t result) {
         | ((result & 0x80u) != 0u ? 0x080u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00440d37
-void __cdecl FUN_00440d37(gp4::Regs* r) {
+void __cdecl CarFailure_SetWheelBitFromFailWheelIdx_ESI(gp4::Regs* r) {
     Unknown_Object* object = reinterpret_cast<Unknown_Object*>(static_cast<uintptr_t>(r->esi));
     const uint8_t selector = object->Selector75;
     uint32_t flags = 0;
@@ -62,4 +63,4 @@ void __cdecl FUN_00440d37(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00440d37, FUN_00440d37, "regs(esi:ptr[0x88]:u8[0..3]) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00440d37, CarFailure_SetWheelBitFromFailWheelIdx_ESI, "regs(esi:ptr[0x88]:u8[0..3]) -> (cf, pf, af, zf, sf, of)")

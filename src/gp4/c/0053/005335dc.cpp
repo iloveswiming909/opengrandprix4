@@ -4,8 +4,9 @@
 // then sends it with 0x00507410(0, -1) (stdcall, two arguments; the original pushes -1 then 0). The
 // sender preserves ebx, esi, edi and ebp; registers and flags otherwise come back as the callee leaves
 // them.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005335dc
-void __cdecl FUN_005335dc(gp4::Regs* r) {
+void __cdecl Menu_Op6D_NetSendPacketToAll_FlagFF(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -14,4 +15,4 @@ void __cdecl FUN_005335dc(gp4::Regs* r) {
     gp4::call_regs_stdcall(0x00507410, c, args);
     *r = c;
 }
-GP4_IMPL(0x005335dc, FUN_005335dc, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0054b978")
+GP4_IMPL(0x005335dc, Menu_Op6D_NetSendPacketToAll_FlagFF, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0054b978")

@@ -42,6 +42,7 @@ static inline uint16_t tableWord(uint16_t offset) {
     return *reinterpret_cast<const uint16_t*>(GP4_ARRAY(const uint8_t, 0x007c7c60) + offset);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00409f2a
 // Angle of the vector (dx, ax) as a 16-bit Q-angle (a full turn = 0x10000, 0x4000 = a quarter): atan of the
 // smaller magnitude over the larger one through the word table at 0x007c7c60 (index = ratio * 2048, so
@@ -49,7 +50,7 @@ static inline uint16_t tableWord(uint16_t offset) {
 // dx is negative. A zero larger magnitude (the zero vector) returns 0, with the flags of the "test"
 // that found it. Only ax changes (the rest is saved/restored); the flags are those of the final
 // "test cx" or "add ax, 0x8000".
-void __cdecl FUN_00409f2a(gp4::Regs* r) {
+void __cdecl Math_ATan2_BAM(gp4::Regs* r) {
     const uint16_t y = static_cast<uint16_t>(r->eax);
     const uint16_t x = static_cast<uint16_t>(r->edx);
 
@@ -95,4 +96,4 @@ void __cdecl FUN_00409f2a(gp4::Regs* r) {
     r->eax = (r->eax & 0xffff0000u) | angle;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00409f2a, FUN_00409f2a, "regs(eax:u32[0..0xffff8000], edx:u32[0..0xffff8000]) -> (eax, cf, pf, af, zf, sf, of); cases=600")
+GP4_IMPL(0x00409f2a, Math_ATan2_BAM, "regs(eax:u32[0..0xffff8000], edx:u32[0..0xffff8000]) -> (eax, cf, pf, af, zf, sf, of); cases=600")

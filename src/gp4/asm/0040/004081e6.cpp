@@ -8,8 +8,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004081e6
-void __cdecl FUN_004081e6(gp4::Regs* r) {
+void __cdecl Car_IsInPitServiceState3_CF(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t flags;
     if ((GP4_FIELD(uint8_t, record, 0x25f) & 8u) != 0u) {
@@ -32,4 +33,4 @@ void __cdecl FUN_004081e6(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004081e6, FUN_004081e6, "regs(esi:ptr[0x267]:bytes) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x004081e6, Car_IsInPitServiceState3_CF, "regs(esi:ptr[0x267]:bytes) -> (cf, pf, af, zf, sf, of)")

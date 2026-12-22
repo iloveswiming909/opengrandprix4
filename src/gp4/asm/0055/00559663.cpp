@@ -11,8 +11,9 @@ static __declspec(noinline) int16_t TableWord(uint32_t byteOffset) {
     return *reinterpret_cast<const int16_t*>(GP4_ARRAY(uint8_t, 0x007c5c5c) + byteOffset);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00559663
-void __cdecl FUN_00559663(gp4::Regs* r) {
+void __cdecl TrackSeg_CalcLateralOffsetVec_EDI_DL_CX(gp4::Regs* r) {
     const uint32_t eaxIn = r->eax;
     const uint32_t ecxIn = r->ecx;
     const uint32_t edxIn = r->edx;
@@ -47,4 +48,4 @@ void __cdecl FUN_00559663(gp4::Regs* r) {
     r->esi = 0;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub16(1u, 1u));
 }
-GP4_IMPL(0x00559663, FUN_00559663, "regs(eax:u32, ecx:u32, edx:u32, edi:ptr[8]:bytes) -> (eax, ebx, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00559663, TrackSeg_CalcLateralOffsetVec_EDI_DL_CX, "regs(eax:u32, ecx:u32, edx:u32, edi:ptr[8]:bytes) -> (eax, ebx, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

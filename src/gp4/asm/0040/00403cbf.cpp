@@ -20,8 +20,9 @@ static inline uint32_t addFlags(uint32_t left, uint32_t right, uint32_t result) 
 // edx >= 0 it is max(max(eax, 0), interp(+0x62/+0x1c2) - 0x100) + 0x100. The interpolations
 // come from 0x403b19 / 0x403b3f. Result = bound + (((eax - bound) * ebp) >> 14). ecx and edx
 // are saved and restored; the flags are those of the final "add eax, ecx".
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00403cbf
-void __cdecl FUN_00403cbf(gp4::Regs* r) {
+void __cdecl Lateral_CalcPosFromRatio_Copy_Unused(gp4::Regs* r) {
     const int32_t input = static_cast<int32_t>(r->eax);
     const int32_t selector = static_cast<int32_t>(r->edx);
     const int32_t scale = static_cast<int32_t>(r->ebp);
@@ -53,4 +54,4 @@ void __cdecl FUN_00403cbf(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(shifted, bound, result);
 }
-GP4_IMPL(0x00403cbf, FUN_00403cbf, "regs(eax:i32, edx:i32, ebp:i32, edi:ptr[0x1d0]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00403cbf, Lateral_CalcPosFromRatio_Copy_Unused, "regs(eax:i32, edx:i32, ebp:i32, edi:ptr[0x1d0]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

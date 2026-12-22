@@ -15,8 +15,9 @@ static __declspec(noinline) uint32_t RingFirstRecord() {
 // ([0x00891500] pit start, [0x00866ef8] pit end). The routine ends on the compare with the lap end (equal).
 // Registers are whatever the callee and the last iteration leave (eax = the shared-bits result, ebx = the last
 // mask, esi = the previous mask).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00558f50
-void __cdecl FUN_00558f50(gp4::Regs* r) {
+void __cdecl TrackFeat_ClearBitsWithoutFlag8Tex_MainTrack(gp4::Regs* r) {
     gp4::Regs c = *r;
 
     uint32_t record = RingFirstRecord();
@@ -73,4 +74,4 @@ void __cdecl FUN_00558f50(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(record, record));
 }
-GP4_IMPL(0x00558f50, FUN_00558f50, "regs() -> (eax, ebx, ecx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_0051cc50+attr_00558e7b+ring_00558f50")
+GP4_IMPL(0x00558f50, TrackFeat_ClearBitsWithoutFlag8Tex_MainTrack, "regs() -> (eax, ebx, ecx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_0051cc50+attr_00558e7b+ring_00558f50")

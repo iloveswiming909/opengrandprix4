@@ -31,8 +31,9 @@ struct Unknown_Object {
 
 // Seeds the point (0x00623e30, 0x00623e38) from the object's position (>> 6), lets 0x004061ed walk the
 // record ring from the object's current record and stores the record reached plus its word +6 scaled by 8.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00443de9
-void __cdecl FUN_00443de9(gp4::Regs* r) {
+void __cdecl Particle_CalcGroundHeightSimple_ESI(gp4::Regs* r) {
     Unknown_Object* object = reinterpret_cast<Unknown_Object*>(static_cast<uintptr_t>(r->esi));
     const uint32_t record = object->Record84;
 
@@ -53,4 +54,4 @@ void __cdecl FUN_00443de9(gp4::Regs* r) {
     // pushal/popal restore every register; the flags are those of the final shl.
     r->eflags = (r->eflags & ~0x8d5u) | shl3Flags32(static_cast<uint32_t>(widened));
 }
-GP4_IMPL(0x00443de9, FUN_00443de9, "regs(esi:ptr[0x90]:layout=view_00443de9) -> (cf, pf, af, zf, sf, of); globals=layout=ring_00405a12+w6_008943a0")
+GP4_IMPL(0x00443de9, Particle_CalcGroundHeightSimple_ESI, "regs(esi:ptr[0x90]:layout=view_00443de9) -> (cf, pf, af, zf, sf, of); globals=layout=ring_00405a12+w6_008943a0")

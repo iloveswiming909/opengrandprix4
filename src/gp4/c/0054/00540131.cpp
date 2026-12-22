@@ -6,8 +6,9 @@
 // (re-codes the menu items 0x812/0x813/0x92b and 0x80e/0x810) and, when the used-slot count is two or more,
 // 0x00541059 (stores the selected index when every used slot has kind 1). popal restores every register;
 // the flags are those of `cmp eax, 2` (fewer than two slots) or of 0x00541059.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00540131
-void __cdecl FUN_00540131(gp4::Regs* r) {
+void __cdecl LinkMenu_RefreshState(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -25,4 +26,4 @@ void __cdecl FUN_00540131(gp4::Regs* r) {
     }
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x00540131, FUN_00540131, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a+kind_00541cdb+slotsel_00540884+host_00b1bb40+flags_0084869c")
+GP4_IMPL(0x00540131, LinkMenu_RefreshState, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a+kind_00541cdb+slotsel_00540884+host_00b1bb40+flags_0084869c")

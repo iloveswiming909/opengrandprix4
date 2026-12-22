@@ -7,8 +7,9 @@
 // original's x87 stack. The routine ends in fnstsw ax / sahf on the ftst of s: eax's low word is
 // the status word (TOP = 7 gives 0x3800, plus C3|C2|C0), and CF = C0, PF = C2, AF = status bit 12
 // (always set), ZF = C3 are loaded from it; SF = 0 and OF is untouched.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00402848
-void __cdecl FUN_00402848(gp4::Regs* r) {
+void __cdecl Quat_FromRotVec_EDXslot_Unused(gp4::Regs* r) {
     using namespace gp4::x87;
 
     double* out = reinterpret_cast<double*>(static_cast<uintptr_t>(0x00622c00u + r->edx));
@@ -44,4 +45,4 @@ void __cdecl FUN_00402848(gp4::Regs* r) {
     const uint32_t ah = status >> 8;
     r->eflags = (r->eflags & ~0xd5u) | (ah & 0xd5u);
 }
-GP4_IMPL(0x00402848, FUN_00402848, "regs(eax:u32, edx:u32[0..0x80]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:f64")
+GP4_IMPL(0x00402848, Quat_FromRotVec_EDXslot_Unused, "regs(eax:u32, edx:u32[0..0x80]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:f64")

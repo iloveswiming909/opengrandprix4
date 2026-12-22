@@ -4,8 +4,9 @@
 // Formats the four bytes at addr as a dotted decimal address ("a.b.c.d", each byte through the decimal
 // formatter 0x0054642c with no padding) into the text buffer at 0x007aafea. The `.` after the last byte
 // is overwritten with the terminating zero. pushal/popal restore every register.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00541da3
-void __stdcall FUN_00541da3(const uint8_t* addr) {
+void __stdcall Net_FormatIpv4AddressText_Stdcall(const uint8_t* addr) {
     uint8_t* cursor = GP4_ARRAY(uint8_t, 0x007aafea);
     for (uint32_t i = 0; i < 4u; ++i) {
         gp4::Regs c = {};
@@ -20,4 +21,4 @@ void __stdcall FUN_00541da3(const uint8_t* addr) {
     }
     cursor[-1] = 0u;
 }
-GP4_IMPL(0x00541da3, FUN_00541da3, "stdcall(ptr[8]:bytes) -> void")
+GP4_IMPL(0x00541da3, Net_FormatIpv4AddressText_Stdcall, "stdcall(ptr[8]:bytes) -> void")

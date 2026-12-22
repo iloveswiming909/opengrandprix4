@@ -8,8 +8,9 @@
 // [0x0066d8ec]; otherwise all selected entries go in table order and the count (at least 2) is stored
 // at both. Exit: eax = the last count, ebx = the end of the list, ecx = 0, the flags are those of
 // `cmp [0x0066d8ec], 0x16`; edi is saved and restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00520054
-void __cdecl FUN_00520054(gp4::Regs* r) {
+void __cdecl Field_BuildCarListFromEntries(gp4::Regs* r) {
     gp4::Regs c = *r;
     gp4::call_regs(0x00520023, c);
 
@@ -53,4 +54,4 @@ void __cdecl FUN_00520054(gp4::Regs* r) {
     r->ecx = 0u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(static_cast<uint32_t>(count), 0x16u));
 }
-GP4_IMPL(0x00520054, FUN_00520054, "regs() -> (eax, ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x007ad8b2:u8{=0xff,0xff,0}, 0x007c2a48*22/1:u8, 0x007c2a74*22/1:u8{=0,0,0,0,0,0,0,0,0,0,0,1}}")
+GP4_IMPL(0x00520054, Field_BuildCarListFromEntries, "regs() -> (eax, ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x007ad8b2:u8{=0xff,0xff,0}, 0x007c2a48*22/1:u8, 0x007c2a74*22/1:u8{=0,0,0,0,0,0,0,0,0,0,0,1}}")

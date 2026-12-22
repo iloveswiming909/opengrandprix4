@@ -6,8 +6,9 @@
 // 0x00679b5e and 0x00891510 are negated (16-bit) first when ebp is -1, then get word +8 / +0xa added. The
 // sine/cosine routine 0x0052728c then refreshes its tables from the three angles and leaves eax, edx and the
 // flags; ebp keeps the -1/0 marker.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052652c
-void __cdecl FUN_0052652c(gp4::Regs* r) {
+void __cdecl CarCam_AddRecordAnglesToView_EBX(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
 
     uint32_t marker = 0u;
@@ -46,4 +47,4 @@ void __cdecl FUN_0052652c(gp4::Regs* r) {
     r->ebp = marker;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0052652c, FUN_0052652c, "regs(ebx:ptr[0x10]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0052652c, CarCam_AddRecordAnglesToView_EBX, "regs(ebx:ptr[0x10]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

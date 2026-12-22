@@ -40,8 +40,9 @@ static inline gp4::Regs callWith(const gp4::Regs* r, uint32_t addr, uint32_t eax
 // clears bit 2 of [0x00852d64] (bit 7 was clear before). Both paths finish by feeding the samples
 // al = [0x008914e2], ah = +9 to 0x004454ef and advancing the cursor by 10. ax ends as that pair, ebx = the
 // old cursor, esi = the car; the flags are those of the final `add [0x0062d1a8], 10`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00444b59
-void __cdecl FUN_00444b59(gp4::Regs* r) {
+void __cdecl NetMsg_Read00_PartnerCarInput(gp4::Regs* r) {
     const uint32_t cursor = GP4_GLOBAL(uint32_t, 0x0062d1a8);
     const uint32_t carAddress = GP4_GLOBAL(uint32_t, 0x0066d828);
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(cursor));
@@ -85,4 +86,4 @@ void __cdecl FUN_00444b59(gp4::Regs* r) {
     r->esi = carAddress;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags32(cursor, 10u);
 }
-GP4_IMPL(0x00444b59, FUN_00444b59, "regs(eax:u32) -> (eax, ebx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0040fa01+stream_0062d1a8")
+GP4_IMPL(0x00444b59, NetMsg_Read00_PartnerCarInput, "regs(eax:u32) -> (eax, ebx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0040fa01+stream_0062d1a8")

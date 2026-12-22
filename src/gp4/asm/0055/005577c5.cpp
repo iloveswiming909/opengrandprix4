@@ -13,8 +13,9 @@ static void ApplyBit(uint32_t ax, uint32_t bit, uint32_t value, uint32_t& edx, u
 // n = 0..7 (0x800 .. 0x40000) and bits 8 and 9 set edx bits 27 and 28 (0x8000000, 0x10000000). eax is
 // not changed. The flags are those of the last flag writer: the `or edx, K` of the last set bit, else
 // the `test ax, 0x200`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005577c5
-void __cdecl FUN_005577c5(gp4::Regs* r) {
+void __cdecl TrackFeat_MapCmdBitsToFeatureBits_AX_RetEDX(gp4::Regs* r) {
     const uint32_t ax = r->eax & 0xffffu;
     uint32_t edx = 0u;
     uint32_t arith = 0u;
@@ -33,4 +34,4 @@ void __cdecl FUN_005577c5(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x005577c5, FUN_005577c5, "regs(eax:u32) -> (edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x005577c5, TrackFeat_MapCmdBitsToFeatureBits_AX_RetEDX, "regs(eax:u32) -> (edx, cf, pf, af, zf, sf, of)")

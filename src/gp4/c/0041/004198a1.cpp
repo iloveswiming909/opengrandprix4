@@ -8,11 +8,13 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (value & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nSteer_AngleSum, g_nSteer_AngleSumCount.
 // FUNCTION: GP4 0x004198a1
-// Stores (DAT_00603560 / DAT_00603564) >> 16 as a word at [esi+0x180] (a zero divisor counts as 1).
+// Stores (g_nSteer_AngleSum / g_nSteer_AngleSumCount) >> 16 as a word at [esi+0x180] (a zero divisor counts as 1).
 // ebp = the divisor, edx = the idiv remainder, eax = the shifted quotient; the flags are those of
 // the final "sar eax, 16".
-void __cdecl FUN_004198a1(gp4::Regs* r) {
+void __cdecl CarPhys_SetMeanSteerAngle_ESI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     int32_t divisor = GP4_GLOBAL(int32_t, 0x00603564);
@@ -34,4 +36,4 @@ void __cdecl FUN_004198a1(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004198a1, FUN_004198a1, "regs(esi:ptr[0x188]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004198a1, CarPhys_SetMeanSteerAngle_ESI, "regs(esi:ptr[0x188]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -23,12 +23,14 @@ static inline uint32_t SubtractFlags(uint32_t lhs, uint32_t rhs, uint32_t result
         | (((lhs ^ rhs) & (lhs ^ result) & 0x80000000u) >> 20);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_anTyrePacejka_LongScaleQ14_4, g_dConst_2PowMinus14, g_dTyre_FzToLoadDiv256.
 // FUNCTION: GP4 0x00411da4
 // ecx selects a 0x158-byte record at 0x00601510; st0 is the input angle-like value X.
-// If round(rec.f70 * DAT_00601450) >= -2 the result is 0.0. Otherwise the blend
+// If round(rec.f70 * g_dTyre_FzToLoadDiv256) >= -2 the result is 0.0. Otherwise the blend
 // coefficient (1 - sign(X) * rec.f90) * rec.f88 is stored at rec+0x140 and the
-// result is DAT_0062f870[ecx] * FUN_00411e17(X; rec+0x128) * DAT_006f2b9c.
-void __cdecl FUN_00411da4(gp4::Regs* r) {
+// result is g_anTyrePacejka_LongScaleQ14_4[ecx] * Tyre_Pacejka_MagicFormula_EAX(X; rec+0x128) * g_dConst_2PowMinus14.
+void __cdecl Tyre_Pacejka_PureLongForce_ECX(gp4::Regs* r) {
     using namespace gp4::x87;
     const uint32_t index = r->ecx;
     const uint64_t scaled = static_cast<uint64_t>(index) * 0x158u;
@@ -76,4 +78,4 @@ void __cdecl FUN_00411da4(gp4::Regs* r) {
     r->edx = call.edx;
     r->eflags = call.eflags;
 }
-GP4_IMPL(0x00411da4, FUN_00411da4, "regs(ecx:u32[0..3], st0:f64) -> (eax, edx, st0, cf, pf, af, zf, sf, of); globals=layout=tyre_00601510")
+GP4_IMPL(0x00411da4, Tyre_Pacejka_PureLongForce_ECX, "regs(ecx:u32[0..3], st0:f64) -> (eax, edx, st0, cf, pf, af, zf, sf, of); globals=layout=tyre_00601510")

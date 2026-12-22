@@ -26,6 +26,7 @@ static inline uint32_t logicFlags8(uint32_t result) {
         | (result & 0x80u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043c4f3
 // esi = record with the 6-bit slot number in byte +0x7c. Stores the interpolated slot value of
 // 0x0043ca66 (index (slot - 1), capped at 0x15) in [0x6227a0], refreshes the six curve results with
@@ -33,7 +34,7 @@ static inline uint32_t logicFlags8(uint32_t result) {
 // the cached level of 0x0043c475. When it differs from byte +0x7f it is stored in byte +0x160, and
 // the first change also sets bit 2 of the flag byte +0x230. The flags are those of the last compare
 // (or of the "or" that sets the flag bit).
-void __cdecl FUN_0043c4f3(gp4::Regs* r) {
+void __cdecl PitStop_ChooseTyreTypeByWeather_Race_ESI(gp4::Regs* r) {
     uint8_t* body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     int32_t index = static_cast<int32_t>(GP4_FIELD(uint8_t, body, 0x7c) & 0x3fu) - 1;
@@ -75,4 +76,4 @@ void __cdecl FUN_0043c4f3(gp4::Regs* r) {
     r->ebp = s.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043c4f3, FUN_0043c4f3, "regs(esi:ptr[0x238]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0043c1ba+state_0043c4d9")
+GP4_IMPL(0x0043c4f3, PitStop_ChooseTyreTypeByWeather_Race_ESI, "regs(esi:ptr[0x238]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0043c1ba+state_0043c4d9")

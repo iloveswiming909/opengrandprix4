@@ -50,8 +50,9 @@ struct Unknown_0042ba87_Record {
 // dword at +0x114 (CF = 1 on those exits), it zeroes the word at +0xea, sets bits 6 and 4 of +0xfe,
 // runs 0x0042784b, sets bit 2 of +0x135, clears [0x006043dc] when it equals esi, stores ebx into
 // +0x114 and returns CF = 0. The flags are those of the last test / cmp (CF forced).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042ba87
-void __cdecl FUN_0042ba87(gp4::Regs* r) {
+void __cdecl AiTraffic_StartPairNegSide_ESI_EBX_CF(gp4::Regs* r) {
     Unknown_0042ba87_Record* record = reinterpret_cast<Unknown_0042ba87_Record*>(static_cast<uintptr_t>(r->esi));
     const uint32_t esi = r->esi;
     const uint32_t ebx = r->ebx;
@@ -83,4 +84,4 @@ void __cdecl FUN_0042ba87(gp4::Regs* r) {
     record->Unknown114 = ebx;
     r->eflags = (r->eflags & ~0x8d5u) | (flags & ~1u);
 }
-GP4_IMPL(0x0042ba87, FUN_0042ba87, "regs(ebx:u32, esi:ptr[0x420]:layout=car_0042ba87) -> (cf, pf, af, zf, sf, of); globals=layout=state_00403800+state_004059ef+eq_0042ba87")
+GP4_IMPL(0x0042ba87, AiTraffic_StartPairNegSide_ESI_EBX_CF, "regs(ebx:u32, esi:ptr[0x420]:layout=car_0042ba87) -> (cf, pf, af, zf, sf, of); globals=layout=state_00403800+state_004059ef+eq_0042ba87")

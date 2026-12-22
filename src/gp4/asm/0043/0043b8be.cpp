@@ -27,12 +27,13 @@ static inline uint32_t additionFlags32(uint32_t left, uint32_t right) {
         | ((~(left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043b8be
 // Finds the first and the second of the 22 car records at 0x0066fef0 whose byte +0xfd equals al.
 // eax = the first record's address, edx = the second's; -1 when there is none or its +0x7a has bit 7
 // set. ebx, ecx and esi are preserved. The flags are those of the last "add esi, 0x41c" when a
 // scan runs off the end, or of the "test byte [esi+0x7a], 0x80" of a second hit.
-void __cdecl FUN_0043b8be(gp4::Regs* r) {
+void __cdecl PitBox_GetTeamCarsOfBox_EAX_RetEAX_EDX_Unused(gp4::Regs* r) {
     Unknown_0066fef0* records = reinterpret_cast<Unknown_0066fef0*>(static_cast<uintptr_t>(0x0066fef0u));
     const uint8_t wanted = static_cast<uint8_t>(r->eax);
 
@@ -68,4 +69,4 @@ void __cdecl FUN_0043b8be(gp4::Regs* r) {
     r->edx = second;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043b8be, FUN_0043b8be, "regs(eax:u32[0..30]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=cars_0066fef0")
+GP4_IMPL(0x0043b8be, PitBox_GetTeamCarsOfBox_EAX_RetEAX_EDX_Unused, "regs(eax:u32[0..30]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=cars_0066fef0")

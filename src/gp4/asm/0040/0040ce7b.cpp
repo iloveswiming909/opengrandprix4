@@ -9,8 +9,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return ((value & 1u) == 0u) ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040ce7b
-void __cdecl FUN_0040ce7b(gp4::Regs* r) {
+void __cdecl TrackSeg_CalcNegEdgeHeightPlus50_EDI_RetEAX(gp4::Regs* r) {
     void* record = reinterpret_cast<void*>(static_cast<uintptr_t>(r->edi));
     const int32_t scale = GP4_FIELD(int32_t, record, 0x150);
     const uint32_t base = GP4_FIELD(uint16_t, record, 0x60);
@@ -40,4 +41,4 @@ void __cdecl FUN_0040ce7b(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040ce7b, FUN_0040ce7b, "regs(edi:ptr[0x158]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=layout=multiply_0040ce7b")
+GP4_IMPL(0x0040ce7b, TrackSeg_CalcNegEdgeHeightPlus50_EDI_RetEAX, "regs(edi:ptr[0x158]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=layout=multiply_0040ce7b")

@@ -20,10 +20,11 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
 }
 
 // Smooths a 12-bit signed word (+0x6a of the record in esi, scaled by 4) through two stages of
-// "(delta << 16) / DAT_00603854" (DAT_0060372c holds the previous sample, DAT_00603730 the previous
-// rate) and blends the second rate into DAT_00603738: new = (old * (0x4000 - k) >> 14) + (rate * k >> 14)
-// with k = DAT_00603740. Leaves ebp = 0x4000 - k, edx = (rate * k) >> 14, eax = the new DAT_00603738
+// "(delta << 16) / g_nSimTimeStep_fx16" (g_nFFB_SteerRawPrev holds the previous sample, g_nFFB_SteerRawRate the previous
+// rate) and blends the second rate into g_nFFB_SteerRawAccelSmooth_NoReader: new = (old * (0x4000 - k) >> 14) + (rate * k >> 14)
+// with k = g_nFFB_SteerAccelSmoothQ14. Leaves ebp = 0x4000 - k, edx = (rate * k) >> 14, eax = the new g_nFFB_SteerRawAccelSmooth_NoReader
 // and the flags of the final "add eax, edx".
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nFFB_SteerAccelSmoothQ14, g_nFFB_SteerRawAccelSmooth_NoReader, g_nFFB_SteerRawPrev, g_nFFB_SteerRawRate, g_nSimTimeStep_fx16.
 // FUNCTION: GP4 0x0041a619
 void __cdecl FUN_0041a619(gp4::Regs* r) {
     const uint8_t* record = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));

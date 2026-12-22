@@ -59,13 +59,14 @@ static __forceinline uint32_t updateAxle(Unknown_006380d8* rec, int32_t* quotien
     return sum;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041c145
 // Wheel-pair update of the records at 0x006380d8 (front = record 0, rear = record 1). The two axle
 // terms rec.25C = (rec.48 - rec.1A0) * [0x6013d4] >> 14 feed the chain 0x41bc3a, 0x41bd56 (esi =
 // pointer record), 0x41bbef, 0x41befb, 0x41c027, 0x41befb, 0x41c00c; then updateAxle runs for the
 // front and the rear record. ecx and ebp are what the last 0x41befb left, eax/edx the rear
 // division's quotient/remainder; the flags are those of the final "shl eax, 14" (idiv leaves them).
-void __cdecl FUN_0041c145(gp4::Regs* r) {
+void __cdecl Drivetrain_CalcRearWheelTorquesAndSpinAccel(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.ebx = 0x006380d8u;
     Unknown_006380d8* records = reinterpret_cast<Unknown_006380d8*>(static_cast<uintptr_t>(c.ebx));
@@ -106,4 +107,4 @@ void __cdecl FUN_0041c145(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | shlFlags32(rearSum, 14);
 }
-GP4_IMPL(0x0041c145, FUN_0041c145, "regs(esi:ptr[0x6a]:bytes) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=dw_0041c027+state_0041bce9+state_0041b950+state_0041bd56+state_0041bbef+state_0041bd28+div_0041bc3a+state_0041befb+state_0041c145")
+GP4_IMPL(0x0041c145, Drivetrain_CalcRearWheelTorquesAndSpinAccel, "regs(esi:ptr[0x6a]:bytes) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=dw_0041c027+state_0041bce9+state_0041b950+state_0041bd56+state_0041bbef+state_0041bd28+div_0041bc3a+state_0041befb+state_0041c145")

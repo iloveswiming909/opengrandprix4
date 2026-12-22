@@ -4,8 +4,9 @@
 // Mask update on a record at edi with the bit mask in dl: the bits are cleared from the byte +0x2c, then
 // the byte +0x30 and +0x3c get the bits ORed in when the same bits are set in the byte at edi - 0x134,
 // or cleared when they are not. dh is left as ~dl; the flags are those of the last and/or on +0x3c.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00559391
-void __cdecl FUN_00559391(gp4::Regs* r) {
+void __cdecl TrackFeat_ClearBitFixMarkVsPrevSeg_EDI_DL(gp4::Regs* r) {
     const uint8_t mask = static_cast<uint8_t>(r->edx);
     const uint8_t inverse = static_cast<uint8_t>(~mask);
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
@@ -25,4 +26,4 @@ void __cdecl FUN_00559391(gp4::Regs* r) {
     r->edx = (r->edx & 0xffff00ffu) | (static_cast<uint32_t>(inverse) << 8);
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(last));
 }
-GP4_IMPL(0x00559391, FUN_00559391, "regs(edx:u32, esi:ptr[0x180]:bytes, edi:rel[esi,1,308..316]) -> (edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00559391, TrackFeat_ClearBitFixMarkVsPrevSeg_EDI_DL, "regs(edx:u32, esi:ptr[0x180]:bytes, edi:rel[esi,1,308..316]) -> (edx, cf, pf, af, zf, sf, of)")

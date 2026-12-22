@@ -16,8 +16,9 @@ static inline uint32_t buffer_base() {
     return (uint32_t)reinterpret_cast<uintptr_t>(GP4_ARRAY(uint8_t, 0x007c8db4));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00553dbd
-void __cdecl FUN_00553dbd(gp4::Regs* r) {
+void __cdecl UnpackTrackDataBlock(gp4::Regs* r) {
     const uint32_t* header = (const uint32_t*)(uintptr_t)r->esi;
     GP4_GLOBAL(uint32_t, 0x00934dfc) = header[0];
     GP4_GLOBAL(uint32_t, 0x00868508) = header[1];
@@ -93,4 +94,4 @@ void __cdecl FUN_00553dbd(gp4::Regs* r) {
     r->edi = edi;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00553dbd, FUN_00553dbd, "regs(esi:ptr[0x1428]:layout=hdr_00553dbd) -> (eax, ebx, ecx, esi, edi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00553dbd, UnpackTrackDataBlock, "regs(esi:ptr[0x1428]:layout=hdr_00553dbd) -> (eax, ebx, ecx, esi, edi, cf, pf, af, zf, sf, of)")

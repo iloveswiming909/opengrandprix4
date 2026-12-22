@@ -12,13 +12,14 @@ struct Unknown_0040e6da {
 };
 static_assert(sizeof(Unknown_0040e6da) == 0x20, "record size");
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040e6da
 // Orientation update. The three 16-bit angles at 0x00638032 / 0x00638036 / 0x0063803a become a
 // quaternion-style vector via 0x0040e0e5; its last three components are rotated by the 3x3 Q14
 // block through 0x00401893 (result at 0x00623e30/34/38), multiplied with the stored orientation
 // (0x0040dff6) and turned back into three angles by 0x0040e230, which are written to
 // record.+0x0e / +0x12 / +0x16. The registers on exit are what those routines leave behind.
-void __cdecl FUN_0040e6da(gp4::Regs* r) {
+void __cdecl CarBody_CalcWorldAnglesFromRelGround_Quat14_ESI_Dead(gp4::Regs* r) {
     Unknown_0040e6da* record = (Unknown_0040e6da*)(uintptr_t)r->esi;
 
     gp4::Regs c = *r;
@@ -54,4 +55,4 @@ void __cdecl FUN_0040e6da(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x0040e6da, FUN_0040e6da, "regs(esi:ptr[0x20]:bytes) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rot_00623e3c")
+GP4_IMPL(0x0040e6da, CarBody_CalcWorldAnglesFromRelGround_Quat14_ESI_Dead, "regs(esi:ptr[0x20]:bytes) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rot_00623e3c")

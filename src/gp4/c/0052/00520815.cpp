@@ -21,8 +21,9 @@ struct Event_00520815 {
 // record fields and sets both bytes to 0xff; the offset advances only when the dword
 // (word4 << 16) | word0 equals the clock [0x0066d814]. clc on every read path (flags of the last
 // `add`/`cmp`). esi/edi are restored; eax/ecx/edx keep the working values.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00520815
-void __cdecl FUN_00520815(gp4::Regs* r) {
+void __cdecl HotLapInput_ReadNextToPlayerCar_CF(gp4::Regs* r) {
     const uint32_t record = GP4_GLOBAL(uint32_t, 0x0066d820);
     if (record == 0u) {
         r->eax = 0u;
@@ -103,4 +104,4 @@ void __cdecl FUN_00520815(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, flags & ~gp4::flags::CF);
 }
-GP4_IMPL(0x00520815, FUN_00520815, "regs(ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00437888+fill_005204d0+event_005207a9+evbuf_00520735+cache_0053832b+slot_00520815")
+GP4_IMPL(0x00520815, HotLapInput_ReadNextToPlayerCar_CF, "regs(ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00437888+fill_005204d0+event_005207a9+evbuf_00520735+cache_0053832b+slot_00520815")

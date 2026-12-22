@@ -42,8 +42,9 @@ static __declspec(noinline) void callLinked(gp4::Regs& c) { gp4::call_regs(0x004
 // replaced the same way, with the swap only word 0x006077c7 is cleared. Stores the pair in words
 // 0x00604402 / 0x00603d9c and the negated difference in 0x00604404. ebx, esi and edi are restored;
 // eax, ecx (low words), edx, ebp and the flags come from the helper and the final neg.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042b563
-void __cdecl FUN_0042b563(gp4::Regs* r) {
+void __cdecl AiTraffic_CalcLatPositions_OneInPitLane(gp4::Regs* r) {
     const Unknown_0042b563_Car* self = reinterpret_cast<const Unknown_0042b563_Car*>(static_cast<uintptr_t>(r->esi));
     const bool swapped = (self->Flags8D & 2u) != 0u;
 
@@ -90,4 +91,4 @@ void __cdecl FUN_0042b563(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (negFlags16(gap) & 0x8d5u);
 }
-GP4_IMPL(0x0042b563, FUN_0042b563, "regs(eax:u32, ecx:u32, edx:u32, ebx:ptr[0x29c]:layout=car_004035c3+car_00431ffb+car_0043c677+pos_00405cf8, esi:ptr[0x29c]:layout=car_004035c3+car_00431ffb+car_0043c677+pos_00405cf8) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+ring_00405a12+links_00405a12+step_0042b17e")
+GP4_IMPL(0x0042b563, AiTraffic_CalcLatPositions_OneInPitLane, "regs(eax:u32, ecx:u32, edx:u32, ebx:ptr[0x29c]:layout=car_004035c3+car_00431ffb+car_0043c677+pos_00405cf8, esi:ptr[0x29c]:layout=car_004035c3+car_00431ffb+car_0043c677+pos_00405cf8) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+ring_00405a12+links_00405a12+step_0042b17e")

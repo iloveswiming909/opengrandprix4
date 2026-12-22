@@ -6,8 +6,9 @@
 // year in ecx), then the lengths of the years from ecx - 1 down to 1978 (0x0052b077, one `dec ecx` per year).
 // eax = the total; ebx, ecx and edx are saved and restored. The flags are those of the final
 // `cmp ecx, 0x7ba` that leaves the loop (ecx below 0x7ba).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052affd
-void __cdecl FUN_0052affd(gp4::Regs* r) {
+void __cdecl Date_YMDToDayNumber_ECX_DH_DL_RetEAX(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -42,4 +43,4 @@ void __cdecl FUN_0052affd(gp4::Regs* r) {
     r->eax = total;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(year, 0x7bau));
 }
-GP4_IMPL(0x0052affd, FUN_0052affd, "regs(ecx:u32[1970..2110], edx:u32{0x0101,0x0c1f,0x0201,0x0305,0x0000,0x00ff,0x0a0f,0x0b10,0x0d00}) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0052affd, Date_YMDToDayNumber_ECX_DH_DL_RetEAX, "regs(ecx:u32[1970..2110], edx:u32{0x0101,0x0c1f,0x0201,0x0305,0x0000,0x00ff,0x0a0f,0x0b10,0x0d00}) -> (eax, cf, pf, af, zf, sf, of)")

@@ -43,6 +43,7 @@ static inline uint16_t absWord(uint16_t v) {
     return (static_cast<int16_t>(v) < 0) ? static_cast<uint16_t>(0u - v) : v;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043d4f7
 // Walks backwards through the 0x160-byte records from the record in esi down to the record in
 // edi (exclusive). Succeeds (CF = 0) when |word [ebx]| >= [0x62239c] and |+0x14| of the start
@@ -50,7 +51,7 @@ static inline uint16_t absWord(uint16_t v) {
 // each with |+0x14| <= [0x603ace]) ends at a record whose +0x16 (negated or not, by bit 6 of
 // the byte +0x51 of the record above) plus 0x200 is not below its +0x60 / +0x62.
 // eax = (negated) run length, edx = first record of the run; CF = 1 on any failure.
-void __cdecl FUN_0043d4f7(gp4::Regs* r) {
+void __cdecl Corner_FindOutsideApproachZone_ESI_EDI_CF(gp4::Regs* r) {
     uint8_t* refPtr = reinterpret_cast<uint8_t*>(r->ebx);
     const uint32_t limit = r->edi;
     uint32_t esi = r->esi;
@@ -164,4 +165,4 @@ done:
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d4u) | carry;
 }
-GP4_IMPL(0x0043d4f7, FUN_0043d4f7, "regs(eax:u32, edx:u32, ebx:ptr[8]:bytes, esi:rec[0x8943a0,0x160,0..29], edi:rec[0x8943a0,0x160,0..25]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_0043ec1a+ring_008943a0+surf_0041f02b")
+GP4_IMPL(0x0043d4f7, Corner_FindOutsideApproachZone_ESI_EDI_CF, "regs(eax:u32, edx:u32, ebx:ptr[8]:bytes, esi:rec[0x8943a0,0x160,0..29], edi:rec[0x8943a0,0x160,0..25]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_0043ec1a+ring_008943a0+surf_0041f02b")

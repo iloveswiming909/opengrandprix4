@@ -11,8 +11,9 @@ static __declspec(noinline) int32_t tableByte(uint32_t index) {
 // signed byte table 0x96a3d8; the three entries are summed in 8 bits (dl), sign-extended, scaled by Q14
 // factors [0x811924] and [0x891214] (imul/shrd 14 each), offset by [0x891218] and clamped to 0..15. The six
 // pushed registers are restored; the flags are those of the final `cmp eax, 0` (after the clamp to 15).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00554db8
-void __cdecl FUN_00554db8(gp4::Regs* r) {
+void __cdecl TrackBuild_ShadeLevelFromNormal_EAX(gp4::Regs* r) {
     const uint32_t packed = r->eax;
     const uint32_t index0 = (static_cast<uint32_t>(GP4_GLOBAL(uint8_t, 0x009e1668)) << 8) | (packed & 0xffu);
     const uint32_t index1 = (static_cast<uint32_t>(GP4_GLOBAL(uint8_t, 0x009e1669)) << 8) | ((packed >> 8) & 0xffu);
@@ -39,4 +40,4 @@ void __cdecl FUN_00554db8(gp4::Regs* r) {
     r->eax = value;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00554db8, FUN_00554db8, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00554db8, TrackBuild_ShadeLevelFromNormal_EAX, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

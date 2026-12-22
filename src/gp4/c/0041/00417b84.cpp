@@ -40,8 +40,9 @@ static inline MulShrd14 mulShrd14(int32_t left, int32_t right) {
 // edi+0x64 is set, [0x006020ac] (Q14), and by the word +0x10e when bit 0 of the byte +0x8d is set. With the
 // flag set all four slots just get the word +0xa2 (times the word +0x10e >> 14 under the same bit).
 // ebx ends one past the slots and ecx = 4 (flag clear), ebp = 0.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00417b84
-void __cdecl FUN_00417b84(gp4::Regs* r) {
+void __cdecl Wheels_CalcWetnessAndGripFactors_ESI_EDI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* wheel = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
@@ -113,4 +114,4 @@ void __cdecl FUN_00417b84(gp4::Regs* r) {
     r->ebp = packed;
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x00417b84, FUN_00417b84, "regs(ecx:u32, edx:u32, ebp:u32, esi:ptr[0x41c]:layout=rec_0043259c+rec_004414a8, edi:ptr[0x70]:bytes) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0043c1ba+state_004320f2+state_00416fce")
+GP4_IMPL(0x00417b84, Wheels_CalcWetnessAndGripFactors_ESI_EDI, "regs(ecx:u32, edx:u32, ebp:u32, esi:ptr[0x41c]:layout=rec_0043259c+rec_004414a8, edi:ptr[0x70]:bytes) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0043c1ba+state_004320f2+state_00416fce")

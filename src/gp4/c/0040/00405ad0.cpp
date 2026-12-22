@@ -43,12 +43,13 @@ static inline uint32_t q14(int32_t a, int32_t b) {
     return static_cast<uint32_t>(static_cast<uint64_t>(static_cast<int64_t>(a) * static_cast<int64_t>(b)) >> 14);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00405ad0
 // edi = object; ecx / ebx = a 2D point (in 16-bit fixed-point units); [0x603c78] selects the
 // +0xb8.. or +0xba.. set of fields (position offsets >> 3 added to +4 / +8, and an angle).
 // Result eax = rotated (point - position) projected on the angle's axis (Q14 table lookups),
 // CF = sign of the result. ecx and ebx are saved and restored; edx = high half of the last product.
-void __cdecl FUN_00405ad0(gp4::Regs* r) {
+void __cdecl TrackSeg_IsPointBeforeRunoffStartLine_ECX_EBX_CF(gp4::Regs* r) {
     const Unknown_Object* const obj = reinterpret_cast<const Unknown_Object*>(r->edi);
     const uint32_t pointA = r->ecx;
     const uint32_t pointB = r->ebx;
@@ -87,4 +88,4 @@ void __cdecl FUN_00405ad0(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(static_cast<uint64_t>(product) >> 32);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00405ad0, FUN_00405ad0, "regs(ecx:i32, ebx:i32, edi:ptr[0xe0]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00405ad0, TrackSeg_IsPointBeforeRunoffStartLine_ECX_EBX_CF, "regs(ecx:i32, ebx:i32, edi:ptr[0xe0]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

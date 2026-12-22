@@ -8,11 +8,13 @@ static inline uint32_t parityFlag(uint32_t value) {
     return ((value & 1u) == 0u) ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nTyreChoice_ForecastWeight.
 // FUNCTION: GP4 0x0043ca4a
-void __cdecl FUN_0043ca4a(gp4::Regs* r) {
+void __cdecl TyreChoice_Blend_ForecastDryTrackWet(gp4::Regs* r) {
     const uint32_t end = GP4_GLOBAL(uint32_t, 0x006227e0);
     const uint32_t start = GP4_GLOBAL(uint32_t, 0x006227dc);
-    // sub eax, edx ; imul dword [DAT_006227a0] ; shrd eax, edx, 14
+    // sub eax, edx ; imul dword [g_nTyreChoice_ForecastWeight] ; shrd eax, edx, 14
     const int64_t product = static_cast<int64_t>(static_cast<int32_t>(end - start))
         * static_cast<int64_t>(GP4_GLOBAL(int32_t, 0x006227a0));
     const uint32_t shifted = static_cast<uint32_t>(static_cast<uint64_t>(product) >> 14);
@@ -28,4 +30,4 @@ void __cdecl FUN_0043ca4a(gp4::Regs* r) {
     r->edx = start;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043ca4a, FUN_0043ca4a, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0043ca4a, TyreChoice_Blend_ForecastDryTrackWet, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

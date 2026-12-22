@@ -11,8 +11,9 @@ static inline uint32_t AddFlags(uint32_t lhs, uint32_t rhs, uint32_t result) {
         | ((~(lhs ^ rhs) & (lhs ^ result) & 0x80000000u) >> 20);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043b920
-void __cdecl FUN_0043b920(gp4::Regs* r) {
+void __cdecl Cars_FindRemovedCarForNewRun_RetESI_CF(gp4::Regs* r) {
     const uint8_t selector = GP4_GLOBAL(uint8_t, 0x007aafd4);
     uint32_t offset = selector == 0u ? 0x41cu : 0x838u;
     uint32_t flags = 0u;
@@ -30,4 +31,4 @@ void __cdecl FUN_0043b920(gp4::Regs* r) {
     r->esi = 0x0066fef0u + offset;
     r->eflags = (r->eflags & ~0x8d5u) | flags | 1u;
 }
-GP4_IMPL(0x0043b920, FUN_0043b920, "regs() -> (esi,cf,pf,af,zf,sf,of); globals=layout=state_0043b920")
+GP4_IMPL(0x0043b920, Cars_FindRemovedCarForNewRun_RetESI_CF, "regs() -> (esi,cf,pf,af,zf,sf,of); globals=layout=state_0043b920")

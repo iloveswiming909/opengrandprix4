@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005580a8
 // Reads a slope from the stream at esi when the mode byte [0x0086857c] is 1: a word count dx and a
 // word value. With a zero count the value becomes the new base [0x00870608] and the count and the
@@ -10,7 +11,7 @@
 // Registers: mode != 1: only esi (flags of `add esi, 4`). Zero count: ax = the value, dx = 0
 // (upper halves kept), flags of the second `add esi, 2`. Otherwise eax = quotient, edx = remainder,
 // ebp = count, flags of `sub ax, [0x870608]` (idiv leaves them).
-void __cdecl FUN_005580a8(gp4::Regs* r) {
+void __cdecl TrackCmd_OpB4_SetTrackWidthNegSideOrRamp(gp4::Regs* r) {
     const uint32_t esi = r->esi;
     if (GP4_GLOBAL(uint8_t, 0x0086857c) != 1u) {
         r->esi = esi + 4u;
@@ -46,4 +47,4 @@ void __cdecl FUN_005580a8(gp4::Regs* r) {
     r->ebp = count;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x005580a8, FUN_005580a8, "regs(eax:u32, edx:u32, esi:ptr[0x10]:u16{0,0,1,2,3,7,0x100,0x1234,0x7fff,0x8000,0xffff}) -> (eax, edx, ebp, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x005580a8, TrackCmd_OpB4_SetTrackWidthNegSideOrRamp, "regs(eax:u32, edx:u32, esi:ptr[0x10]:u16{0,0,1,2,3,7,0x100,0x1234,0x7fff,0x8000,0xffff}) -> (eax, edx, ebp, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

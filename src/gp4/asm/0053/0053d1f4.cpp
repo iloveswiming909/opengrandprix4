@@ -8,8 +8,9 @@
 // record +2 (0xff when set, else 0: sbb bl, bl). popal restores every register and not the
 // flags, so the flags that escape are those of the last compare/test: `or edi, edi` on a null
 // list, else the final `cmp word [rec], 0x15` that ended the walk.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053d1f4
-void __cdecl FUN_0053d1f4(gp4::Regs* r) {
+void __cdecl StaticLabels_SetVisibleByMask64_ESI_EDXEAX(gp4::Regs* r) {
     uint32_t low = r->eax;
     uint32_t high = r->edx;
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(GP4_FIELD(uint32_t, r->esi, 0x18)));
@@ -32,4 +33,4 @@ void __cdecl FUN_0053d1f4(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0053d1f4, FUN_0053d1f4, "regs(eax:u32, edx:u32, esi:ptr[0x20]:layout=list_0053d1f4) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0053d1f4, StaticLabels_SetVisibleByMask64_ESI_EDXEAX, "regs(eax:u32, edx:u32, esi:ptr[0x20]:layout=list_0053d1f4) -> (cf, pf, af, zf, sf, of)")

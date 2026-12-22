@@ -12,8 +12,9 @@ struct Unknown_0041a6f5_Record {
     uint32_t Unknown10;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041a6f5
-void __cdecl FUN_0041a6f5(gp4::Regs* r) {
+void __cdecl Datalog_InitLapHeader_EBX(gp4::Regs* r) {
     Unknown_0041a6f5_Record* rec = reinterpret_cast<Unknown_0041a6f5_Record*>(static_cast<uintptr_t>(r->ebx));
 
     rec->Unknown00 = 0u;
@@ -47,4 +48,4 @@ void __cdecl FUN_0041a6f5(gp4::Regs* r) {
     r->eax = last;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041a6f5, FUN_0041a6f5, "regs(ebx:ptr[0x20]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0041a6f5, Datalog_InitLapHeader_EBX, "regs(ebx:ptr[0x20]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

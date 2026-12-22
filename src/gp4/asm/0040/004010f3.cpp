@@ -14,11 +14,12 @@ static inline uint32_t resultFlags(uint32_t result) {
         | ((result & 0x80000000u) != 0u ? 0x80u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004010f3
 // Integer square root of an unsigned 32-bit value in eax (result in eax): the argument is first
 // normalised by shifts of 2, then three Newton iterations on the halved value, then shifted back.
 // Every other register is saved and restored.
-void __cdecl FUN_004010f3(gp4::Regs* r) {
+void __cdecl Math_ISqrt32_EAX(gp4::Regs* r) {
     uint32_t value = r->eax;
     uint32_t shifts = 0;
     uint32_t flags;
@@ -67,4 +68,4 @@ void __cdecl FUN_004010f3(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004010f3, FUN_004010f3, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x004010f3, Math_ISqrt32_EAX, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of)")

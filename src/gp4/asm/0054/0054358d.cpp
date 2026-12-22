@@ -5,8 +5,9 @@
 // a pushal/popal pair, calls the stdcall routine 0x004fe160 (-1, &dword) for each of them. popal restores
 // every register; the flags are those the second callee leaves. Any other key returns at once with the
 // flags of `cmp edx, 2`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054358d
-void __cdecl FUN_0054358d(gp4::Regs* r) {
+void __cdecl DatalogMenu_ClearFgBgLaps_Handler(gp4::Regs* r) {
     const uint32_t key = r->edx;
     const uint32_t compare = gp4::flags::sub32(key, 2u);
     if (key != 2u) {
@@ -25,4 +26,4 @@ void __cdecl FUN_0054358d(gp4::Regs* r) {
     gp4::call_regs_stdcall(0x004fe160, c, second);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0054358d, FUN_0054358d, "regs(edx:u32{2,2,0,1,3,0x80000000}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0054358d, DatalogMenu_ClearFgBgLaps_Handler, "regs(edx:u32{2,2,0,1,3,0x80000000}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

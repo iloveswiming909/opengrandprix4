@@ -5,8 +5,9 @@
 // ring record in ebx and its predecessor over the five dwords +0x3c, +0x30, +0x34, +0x38 and +0x40
 // of the record. pushal/popal keeps every register; the flags are those of the last
 // `or dword [ebx + 0x40], eax`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005577ac
-void __cdecl FUN_005577ac(gp4::Regs* r) {
+void __cdecl TrackFeat_MarkRightKeyBitsInMasks_EBX(gp4::Regs* r) {
     const uint32_t record = r->ebx;
     gp4::Regs callee = *r;
     callee.edi = record;
@@ -19,4 +20,4 @@ void __cdecl FUN_005577ac(gp4::Regs* r) {
     GP4_FIELD(uint32_t, record, 0x40) |= bits;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(GP4_FIELD(uint32_t, record, 0x40)));
 }
-GP4_IMPL(0x005577ac, FUN_005577ac, "regs(ebx:rec[0x8943a0,0x160,0..29]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+bits_0055616f+flags2c_0055774b")
+GP4_IMPL(0x005577ac, TrackFeat_MarkRightKeyBitsInMasks_EBX, "regs(ebx:rec[0x8943a0,0x160,0..29]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+bits_0055616f+flags2c_0055774b")

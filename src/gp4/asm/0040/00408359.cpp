@@ -21,8 +21,9 @@ static inline uint32_t addFlags32(uint32_t lhs, uint32_t rhs, uint32_t result) {
 // Searches the 22 records (0x41c bytes each) of the table at 0x0066fef0 for one whose byte at +0x7c
 // equals AL. Found: eax = record address, CF set (ZF/PF from the equal compare). Not found: eax
 // unchanged, CF clear, other flags from the last "add esi, 0x41c" of the loop (loop leaves flags).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00408359
-void __cdecl FUN_00408359(gp4::Regs* r) {
+void __cdecl Cars_FindByID(gp4::Regs* r) {
     const uint8_t key = static_cast<uint8_t>(r->eax);
     uint8_t* record = GP4_ARRAY(uint8_t, 0x0066fef0);
     uint32_t previous = 0u;
@@ -39,4 +40,4 @@ void __cdecl FUN_00408359(gp4::Regs* r) {
     const uint32_t flags = addFlags32(previous, 0x41cu, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(record))) & ~0x1u;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00408359, FUN_00408359, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00408359, Cars_FindByID, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of)")

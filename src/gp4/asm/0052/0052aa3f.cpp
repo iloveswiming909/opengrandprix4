@@ -9,8 +9,9 @@
 // count, the entry byte is compared with [0x007c2f28] (equal -> 0x52aad1 draws the highlight), the rectangle
 // corner x is stored through 0x54cbca (ebx = left + 2 + 0x14) and 0x54d1a2 draws the text-table entry
 // 0xb90 + entry. pushal/popal restore every register; the flags are those the last instruction/call left.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052aa3f
-void __cdecl FUN_0052aa3f(gp4::Regs* r) {
+void __cdecl LastMinuteChanges_DriverRowItem_Draw(gp4::Regs* r) {
     const uint8_t* item = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t itemFlags = item[0x1f];
     uint32_t arith = gp4::flags::logic8(itemFlags & 0x10u);
@@ -83,4 +84,4 @@ void __cdecl FUN_0052aa3f(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0052aa3f, FUN_0052aa3f, "regs(ebx:u32, ecx:u32, edx:u32, esi:u32{=0x8501ff,0x850229,0x850253,0x85027d,0x8502a7,0x8502d1,0x8517e0,0x85180a,0x851834,0x85185e,0x851888,0x8518b2}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+script_0054d798+textout_0054d211+drv_0052aa3f")
+GP4_IMPL(0x0052aa3f, LastMinuteChanges_DriverRowItem_Draw, "regs(ebx:u32, ecx:u32, edx:u32, esi:u32{=0x8501ff,0x850229,0x850253,0x85027d,0x8502a7,0x8502d1,0x8517e0,0x85180a,0x851834,0x85185e,0x851888,0x8518b2}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+script_0054d798+textout_0054d211+drv_0052aa3f")

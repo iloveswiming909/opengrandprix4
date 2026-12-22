@@ -9,7 +9,7 @@
 // table 0x00833a6c), a closing text (0x00833b13) and a NUL at the final cursor. The row writers
 // 0x0054c70c / 0x0054c67d / 0x0054c6a0 / 0x0054c6c1 and the expander 0x0054d7c0 thread the registers.
 // FUNCTION: GP4 0x0054c5f6
-void __cdecl FUN_0054c5f6(gp4::Regs* r) {
+void __cdecl Config_WriteSystemFile(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -50,4 +50,4 @@ void __cdecl FUN_0054c5f6(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, c.edi) = 0u;
     *r = c;
 }
-GP4_IMPL(0x0054c5f6, FUN_0054c5f6, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32, esi:u32, edi:ptr[0x400]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=items_0054d7c0; gfields={0x008339ac:u8{=0,1,2,3,4,0x80,0xff}, 0x008339ae:u8{=0,1,2,3,4,0xff}, 0x008339af:u8{=0,1,2,3,4,0xff}, 0x008339b0:u32{=0,1,5,9,10,99,100,12345,0xfffffffb,0xffffffff,0x7fffffff,0x80000000}, 0x008339b4*20/1:u8{=0,0x41,0x61,0x20,0x30,0x39}, 0x008339c8*31/1:u8{=0,0x41,0x61,0x20,0x30,0x39}}")
+GP4_IMPL(0x0054c5f6, Config_WriteSystemFile, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32, esi:u32, edi:ptr[0x400]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=items_0054d7c0; gfields={0x008339ac:u8{=0,1,2,3,4,0x80,0xff}, 0x008339ae:u8{=0,1,2,3,4,0xff}, 0x008339af:u8{=0,1,2,3,4,0xff}, 0x008339b0:u32{=0,1,5,9,10,99,100,12345,0xfffffffb,0xffffffff,0x7fffffff,0x80000000}, 0x008339b4*20/1:u8{=0,0x41,0x61,0x20,0x30,0x39}, 0x008339c8*31/1:u8{=0,0x41,0x61,0x20,0x30,0x39}}")

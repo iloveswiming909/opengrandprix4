@@ -6,8 +6,9 @@
 // start is set, with dl = 0x40 (al is not reloaded). edi is pushed and popped. eax is left with al =
 // the byte read; edx and the flags are those the last callee leaves (edx kept, flags of the test
 // when no call ran).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005593ef
-void __cdecl FUN_005593ef(gp4::Regs* r) {
+void __cdecl PitLane_ClearBits80_40AtFirstSeg(gp4::Regs* r) {
     const uint32_t record = GP4_GLOBAL(uint32_t, 0x00891500);
     const uint32_t al = GP4_FIELD(uint8_t, record, 0x2c);
     gp4::Regs c = *r;
@@ -29,4 +30,4 @@ void __cdecl FUN_005593ef(gp4::Regs* r) {
     r->edx = c.edx;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x005593ef, FUN_005593ef, "regs(eax:u32, edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=ring_008943a0+bits_0055616f+flags2c_0055774b")
+GP4_IMPL(0x005593ef, PitLane_ClearBits80_40AtFirstSeg, "regs(eax:u32, edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=ring_008943a0+bits_0055616f+flags2c_0055774b")

@@ -15,12 +15,13 @@ static inline uint32_t logicFlags32(uint32_t result) {
     return parityFlag8(result) | (result == 0u ? 0x40u : 0u) | ((result >> 31) != 0u ? 0x80u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004453d1
 // Copies the pending opcode stream [0x0062d19c, 0x0062d1a0) into the outgoing packet buffer and sends it:
 // [0x007a97ac] = length + 1 and the bytes go to 0x007a97b1.., then 0x0051f0ae (service 0x4b) runs.
 // While the link is down ([0x007aafd8] = 0xff) it only resets the cursors (0x004453bc). pushal / popal keep
 // every register; the flags are those 0x0051f0ae leaves (or the equal `cmp byte` when the link is down).
-void __cdecl FUN_004453d1(gp4::Regs* r) {
+void __cdecl NetMsg_SendBuffer(gp4::Regs* r) {
     if (GP4_GLOBAL(uint8_t, 0x007aafd8) == 0xffu) {
         gp4::cdecl_<0x004453bc, void>();
         r->eflags = (r->eflags & ~kArithFlags) | 0x44u;
@@ -56,4 +57,4 @@ void __cdecl FUN_004453d1(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~kArithFlags) | (c.eflags & kArithFlags);
 }
-GP4_IMPL(0x004453d1, FUN_004453d1, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=send_004453d1")
+GP4_IMPL(0x004453d1, NetMsg_SendBuffer, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=send_004453d1")

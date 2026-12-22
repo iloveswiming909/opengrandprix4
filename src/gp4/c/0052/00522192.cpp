@@ -7,8 +7,9 @@
 // it clears bit 0x20 of +0x8d. 0x008914e4 is set to 0xff on each of those paths. Always ends with
 // +0x8a |= 8 and +0x8b |= 0x40; the flags are those of that last `or`. eax/edx are only changed on the
 // call path (the pushal routine preserves them).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00522192
-void __cdecl FUN_00522192(gp4::Regs* r) {
+void __cdecl PitLcd_RaceScreen_HandleInput_ESI(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     if (GP4_GLOBAL(uint8_t, 0x0066d8e4) == 0xffu) {
@@ -34,4 +35,4 @@ void __cdecl FUN_00522192(gp4::Regs* r) {
     rec[0x8b] = static_cast<uint8_t>(rec[0x8b] | 0x40u);
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(rec[0x8b]));
 }
-GP4_IMPL(0x00522192, FUN_00522192, "regs(eax:u32, edx:u32, esi:ptr[0x1e8]:layout=lvl_00431d1f) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=counter_0040f0dd+tbl_0066d94c+levels_006f2cc4+trk_007ad894+circ_007adb50+sel_00522192")
+GP4_IMPL(0x00522192, PitLcd_RaceScreen_HandleInput_ESI, "regs(eax:u32, edx:u32, esi:ptr[0x1e8]:layout=lvl_00431d1f) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=counter_0040f0dd+tbl_0066d94c+levels_006f2cc4+trk_007ad894+circ_007adb50+sel_00522192")

@@ -21,13 +21,14 @@ static inline uint32_t cmpFlags8(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043bd97
 // pushal wrapper that rebuilds the per-driver setup: the code bytes (0x0043ba31), the six blended
 // values with [0x62278c] = 0 (0x0043c083), the mean [0x6227a0] of [0x622798] and [0x62279c], the
 // level byte [0x601fa8] = (signed al of 0x0043ca8b >= 2), then 0x0043bc00, 0x0043bcb8, 0x0043bcd4,
 // 0x0043bd63 and 0x0043be59. Every register comes back (popal); the flags are what the last
 // callee leaves.
-void __cdecl FUN_0043bd97(gp4::Regs* r) {
+void __cdecl Session_PrepareSetupsBeforePracticeOrQuali(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -52,4 +53,4 @@ void __cdecl FUN_0043bd97(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0043bd97, FUN_0043bd97, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=trk_007ad894+circ_007adb50+codes_0043ba12+tbl_0066d94c+adj_0066d802+state_0043c1ba+state_0043c31b+ring_0040c0ae+lim_00937dd0+state_0040b99a+map_0040c43b+state_0040bb26+state_0043bd97")
+GP4_IMPL(0x0043bd97, Session_PrepareSetupsBeforePracticeOrQuali, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=trk_007ad894+circ_007adb50+codes_0043ba12+tbl_0066d94c+adj_0066d802+state_0043c1ba+state_0043c31b+ring_0040c0ae+lim_00937dd0+state_0040b99a+map_0040c43b+state_0040bb26+state_0043bd97")

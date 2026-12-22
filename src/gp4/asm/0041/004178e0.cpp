@@ -129,8 +129,9 @@ static inline void processPair(Unknown_004178e0* self, Unknown_006380d8* a, Unkn
     *outY = scaleNegate(y, scale, o);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004178e0
-void __cdecl FUN_004178e0(gp4::Regs* r) {
+void __cdecl CarPhys_UpdatePlankContactAndScrapeForce_ESI(gp4::Regs* r) {
     Unknown_004178e0* self = (Unknown_004178e0*)r->esi;
     Unknown_006380d8* rec = recordBase();
 
@@ -165,4 +166,4 @@ void __cdecl FUN_004178e0(gp4::Regs* r) {
     r->edx = o.edx;
     r->eflags = (r->eflags & ~0x8d5u) | o.flags;
 }
-GP4_IMPL(0x004178e0, FUN_004178e0, "regs(esi:ptr[0xec]:layout=rec_004178e0, edx:u32) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=layout=state_004178e0")
+GP4_IMPL(0x004178e0, CarPhys_UpdatePlankContactAndScrapeForce_ESI, "regs(esi:ptr[0xec]:layout=rec_004178e0, edx:u32) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=layout=state_004178e0")

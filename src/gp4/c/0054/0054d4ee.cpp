@@ -9,8 +9,9 @@
 // after a reload), ecx is 0 on exit, al is the colour; the flags are those of the last `dec ecx`
 // (CF from the last `add edi, [0x822244]`) or of `or ecx, ecx` when there are no rows. Then the
 // empty routine 0x0054d6f0 is called.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054d4ee
-void __cdecl FUN_0054d4ee(gp4::Regs* r) {
+void __cdecl MenuText_DrawGlyph2bpp_ESI_EDI_Unreferenced(gp4::Regs* r) {
     uint32_t esi = r->esi;
     uint32_t edi = r->edi;
     uint32_t ebx = r->ebx;
@@ -61,4 +62,4 @@ void __cdecl FUN_0054d4ee(gp4::Regs* r) {
     r->edi = edi;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0054d4ee, FUN_0054d4ee, "regs(eax:u32, edx:u32, esi:ptr[0x100]:bytes, edi:ptr[0x400]:bytes) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=blit_0054d4ee")
+GP4_IMPL(0x0054d4ee, MenuText_DrawGlyph2bpp_ESI_EDI_Unreferenced, "regs(eax:u32, edx:u32, esi:ptr[0x100]:bytes, edi:ptr[0x400]:bytes) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=blit_0054d4ee")

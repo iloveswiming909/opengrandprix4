@@ -15,9 +15,11 @@ static inline uint32_t logicFlags8(uint32_t result) {
 
 // Clears bit 7 of the flag byte +0x73 of the block at ebx and sets it in the block at edi. When the
 // signed byte +0x8c of the edi block is not negative it is reset to 0x40 and bit 1 of its +0x73 is
-// copied from the byte DAT_00627b65. The flags are those of the last compare/or/and.
+// copied from the byte g_bRLCorner_SideNeg. The flags are those of the last compare/or/and.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bRLCorner_SideNeg.
 // FUNCTION: GP4 0x0043fac9
-void __cdecl FUN_0043fac9(gp4::Regs* r) {
+void __cdecl RLCorner_MoveExitMark_EBX_EDI(gp4::Regs* r) {
     uint8_t* previous = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
     uint8_t* body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
@@ -42,4 +44,4 @@ void __cdecl FUN_0043fac9(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043fac9, FUN_0043fac9, "regs(ebx:ptr[0x7b]:bytes, edi:ptr[0x94]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0043fac9, RLCorner_MoveExitMark_EBX_EDI, "regs(ebx:ptr[0x7b]:bytes, edi:ptr[0x94]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

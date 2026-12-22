@@ -25,8 +25,9 @@ static inline uint32_t cmpFlags16(uint16_t left, uint16_t right) {
 // dword +0x60 (floor 0x400) and the word +0x68 (floor +0x5a) by their rates +0x64 / +0x6a scaled by
 // [0x603854] >> 16. Leaves ecx = the table pointer, edx = high half of the last product, eax = the last word
 // sum, and the flags of the final 16-bit compare.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00444008
-void __cdecl FUN_00444008(gp4::Regs* r) {
+void __cdecl Particle_StepFrameAndGrowth_ESI(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t table = GP4_FIELD(uint32_t, rec, 0x90);
     r->ecx = table;
@@ -83,4 +84,4 @@ void __cdecl FUN_00444008(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(static_cast<uint64_t>(product1) >> 32);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00444008, FUN_00444008, "regs(esi:rec[0x854414,0xe0,0..0]) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0062d1b4+rec_00444008")
+GP4_IMPL(0x00444008, Particle_StepFrameAndGrowth_ESI, "regs(esi:rec[0x854414,0xe0,0..0]) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0062d1b4+rec_00444008")

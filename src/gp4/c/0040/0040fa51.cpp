@@ -18,10 +18,11 @@ static inline uint32_t additionFlags32(uint32_t left, uint32_t right) {
         | ((~(left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040fa51
 // Runs 0x0040fa6f over the 22 records of stride 0x41c starting at 0x0066fef0.
 // eax/ecx/esi are saved and restored; the flags come from the last "add esi, 0x41c".
-void __cdecl FUN_0040fa51(gp4::Regs* r) {
+void __cdecl DrvAid_CopyMaskToAllCars(gp4::Regs* r) {
     gp4::Regs saved = *r;
 
     uint32_t record = 0x0066fef0u;
@@ -37,4 +38,4 @@ void __cdecl FUN_0040fa51(gp4::Regs* r) {
     saved.eflags = (saved.eflags & ~0x8d5u) | flags;
     *r = saved;
 }
-GP4_IMPL(0x0040fa51, FUN_0040fa51, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=cars_0040fa51; cases=200")
+GP4_IMPL(0x0040fa51, DrvAid_CopyMaskToAllCars, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=cars_0040fa51; cases=200")

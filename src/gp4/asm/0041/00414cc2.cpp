@@ -59,10 +59,11 @@ static inline void notify(gp4::Regs& s, uint8_t side) {
     gp4::call_regs(0x00434044, s);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00414cc2
 // esi = car record, edi = its track-segment record. State machine on the flag byte +0x7a
 // (bits 0x40 / 1 / 0x10 / 8 / 4 / 2) with the clock 0x0066d814 timers at +0xf0.
-void __cdecl FUN_00414cc2(gp4::Regs* r) {
+void __cdecl CarRecovery_UpdateMarshalPushAndCrane_ESI_EDI(gp4::Regs* r) {
     gp4::Regs s = *r;
     s.st_in = 0;
     s.st_out = 0;
@@ -223,4 +224,4 @@ done:
     r->ebp = s.ebp;
     r->eflags = s.eflags;
 }
-GP4_IMPL(0x00414cc2, FUN_00414cc2, "regs(eax:u32, ecx:u32, edx:u32, esi:ptr[0x2c4]:layout=car_00411109+rec_00414562+car_00414cc2, edi:ptr[0x300]:layout=rec_004132e5+body_0043ebc2+edi_00414cc2) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rows_00434044+state_00433ff8+flags_0066d909+state_00414cc2")
+GP4_IMPL(0x00414cc2, CarRecovery_UpdateMarshalPushAndCrane_ESI_EDI, "regs(eax:u32, ecx:u32, edx:u32, esi:ptr[0x2c4]:layout=car_00411109+rec_00414562+car_00414cc2, edi:ptr[0x300]:layout=rec_004132e5+body_0043ebc2+edi_00414cc2) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rows_00434044+state_00433ff8+flags_0066d909+state_00414cc2")

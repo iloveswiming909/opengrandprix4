@@ -18,8 +18,9 @@ static inline uint32_t comparisonFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00403d10
-void __cdecl FUN_00403d10(gp4::Regs* r) {
+void __cdecl Math_InvLerpQ14_CX_AX_DX_Clamp256(gp4::Regs* r) {
     const int32_t a = static_cast<int16_t>(r->eax);
     const int32_t b = static_cast<int16_t>(r->ecx);
     const int32_t c = static_cast<int16_t>(r->edx);
@@ -55,4 +56,4 @@ void __cdecl FUN_00403d10(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(remainder);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00403d10, FUN_00403d10, "regs(eax:u32, ecx:u32, edx:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00403d10, Math_InvLerpQ14_CX_AX_DX_Clamp256, "regs(eax:u32, ecx:u32, edx:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of)")

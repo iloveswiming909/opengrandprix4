@@ -14,11 +14,12 @@ static inline uint32_t subtractionFlags16(uint16_t left, uint16_t right) {
         | (left < right ? 1u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043b51c
 // Stores (angle - 0x14) to word 0x66d88a, where angle is the 11-bit word at (body->+0x1c)+0x1a, or,
 // when bit 2 of body byte +0x8d is set, the result of 0x405985 (with cx = sign-extended byte +0x67)
 // wrapped once by the word 0x868558. Leaves edi = [ebx+0x1c]; flags are those of the final sub.
-void __cdecl FUN_0043b51c(gp4::Regs* r) {
+void __cdecl Race_SetProgressOriginFromCarEBX(gp4::Regs* r) {
     uint8_t* body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
     uint8_t* link = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(GP4_FIELD(uint32_t, body, 0x1c)));
     r->edi = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(link));
@@ -51,4 +52,4 @@ void __cdecl FUN_0043b51c(gp4::Regs* r) {
     r->eax = (eax & 0xffff0000u) | result;
     r->eflags = (r->eflags & ~0x8d5u) | subtractionFlags16(angle, 0x14u);
 }
-GP4_IMPL(0x0043b51c, FUN_0043b51c, "regs(eax:u32, ebx:rec[0x66fef0,0x41c,0..21], ecx:u32, edx:u32) -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=layout=cars_0066fef0")
+GP4_IMPL(0x0043b51c, Race_SetProgressOriginFromCarEBX, "regs(eax:u32, ebx:rec[0x66fef0,0x41c,0..21], ecx:u32, edx:u32) -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=layout=cars_0066fef0")

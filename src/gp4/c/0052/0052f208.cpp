@@ -4,8 +4,9 @@
 // Translates al through the character table (0x0054d755), then classifies it: 'a'..'z' gives al - 0x61
 // and '0'..'5' gives al - 0x16 (CF clear, other flags those of the sub); anything else leaves al as
 // translated and sets CF (other flags those of the last compare). clc/stc replace CF only.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052f208
-void __cdecl FUN_0052f208(gp4::Regs* r) {
+void __cdecl FileExt_SlotCharToIndex_AL_CF(gp4::Regs* r) {
     gp4::Regs c = *r;
     gp4::call_regs(0x0054d755, c);
     const uint32_t al = c.eax & 0xffu;
@@ -38,4 +39,4 @@ void __cdecl FUN_0052f208(gp4::Regs* r) {
     r->eax = (c.eax & 0xffffff00u) | out;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0052f208, FUN_0052f208, "regs(eax:u32{0x30,0x31,0x33,0x35,0x2f,0x36,0x41,0x46,0x61,0x62,0x7a,0x7b,0x60,0x20,0x5a}) -> (eax, cf, pf, af, zf, sf, of); globals=layout=lower_00833e18")
+GP4_IMPL(0x0052f208, FileExt_SlotCharToIndex_AL_CF, "regs(eax:u32{0x30,0x31,0x33,0x35,0x2f,0x36,0x41,0x46,0x61,0x62,0x7a,0x7b,0x60,0x20,0x5a}) -> (eax, cf, pf, af, zf, sf, of); globals=layout=lower_00833e18")

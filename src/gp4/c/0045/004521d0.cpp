@@ -22,7 +22,7 @@ typedef int(__stdcall* HeapFree_t)(void* heap, uint32_t flags, void* mem);
 // two counters at 0x009fb0c4/c8 and the flag at 0x009fb0d0, and resets the six bounding-box floats
 // at 0x0063ede4..f8 to alternating FLT_MAX and -FLT_MAX bit patterns.
 // FUNCTION: GP4 0x004521d0
-void __cdecl FUN_004521d0() {
+void __cdecl CollisionMesh_FreeGrid() {
     const HeapFree_t heapFree = GP4_IAT(HeapFree_t, 0x005f02a0);
     const GetProcessHeap_t getHeap = GP4_IAT(GetProcessHeap_t, 0x005f02a4);
     DAT_009fb0d0 = 0;
@@ -55,4 +55,4 @@ void __cdecl FUN_004521d0() {
     DAT_0063edf4 = 0x7f7fffff;
     DAT_0063edf8 = 0xff7fffff;
 }
-GP4_IMPL(0x004521d0, FUN_004521d0, "cdecl() -> void; gfields={0x009fb0a0:nptr[0x20]:bytes, 0x009fb0a4:nptr[0x20]:bytes, 0x009fb0a8:nptr[0x20]:bytes, 0x009fb0bc:nptr[0x20]:bytes, 0x009fb0c0:nptr[0x20]:bytes}")
+GP4_IMPL(0x004521d0, CollisionMesh_FreeGrid, "cdecl() -> void; gfields={0x009fb0a0:nptr[0x20]:bytes, 0x009fb0a4:nptr[0x20]:bytes, 0x009fb0a8:nptr[0x20]:bytes, 0x009fb0bc:nptr[0x20]:bytes, 0x009fb0c0:nptr[0x20]:bytes}")

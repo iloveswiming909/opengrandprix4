@@ -7,8 +7,9 @@
 // (edi) and the byte +0x26 (dh) to the text-output set-up 0x005338ec; afterwards it replaces bit 7 of the item
 // flags (+0x1f) by bit 6. Commands 5 and 6 clear the dword [0x0082fd88]. edx comes back 0 for every command; the
 // flags are those of the last writer on the path taken.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005393c7
-void __cdecl FUN_005393c7(gp4::Regs* r) {
+void __cdecl MenuItem_EditText_Handler(gp4::Regs* r) {
     const uint32_t command = r->edx;
     const uint32_t item = r->esi;
 
@@ -62,4 +63,4 @@ void __cdecl FUN_005393c7(gp4::Regs* r) {
     r->eflags = gp4::flags::merge(r->eflags, arith);
     r->edx = 0u;
 }
-GP4_IMPL(0x005393c7, FUN_005393c7, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32{=1,2,2,2,5,6,0,7}, ebp:u32, edi:u32, esi:ptr[0x40]:{4:u16, 6:u16, 8:u16, 0xa:u16, 0xc:u8, 0xe:ptr[0x120]:bytes, 0x26:u8[1..255]}) -> (eax, ebx, ecx, edx, ebp, edi, esi, cf, pf, af, zf, sf, of); globals=layout=surf_0054a12a+list_00549db9+pend_0054ef46+pool_00538a24+tip_0054ee4f+pool_005389b9+script_all_00835846+textout_0054d211+box_0054efa4+lower_00833e18+name_0082471a+mode_007aafd3+anim_005282fb+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+pool_00549db9+menu_0084300a+state_0053d9a6+span_00533dc5+font_005339ed+chars_00828108+keys_00533ae7; gfields={0x00aa2d38:u32{=0}, 0x007ab020:u8{=0}, 0x007aafd3:u8{=0,1}, 0x0081e4fc:u8{=1}, 0x0082fd34:ptr[0x30]:{0:nptr[0x30]:{0xc:u8, 0xe:u32, 0x16:u32{=0x52bca4,0x52bca5,0x54e232,0x531b2e}, 0x1e:u8{0,0x10,0x11,0x30}, 0x1f:u8{0,0x40,0x40,0x80,0xff}, 0x26:ptr[16]:{4:u32{0,1,5,0xfffffffc,0x7fffffff,0x80000000}}}, 0x20:u32{=0x52bca4,0x52bca5,0x54e232,0x531b2e}}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x005393c7, MenuItem_EditText_Handler, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32{=1,2,2,2,5,6,0,7}, ebp:u32, edi:u32, esi:ptr[0x40]:{4:u16, 6:u16, 8:u16, 0xa:u16, 0xc:u8, 0xe:ptr[0x120]:bytes, 0x26:u8[1..255]}) -> (eax, ebx, ecx, edx, ebp, edi, esi, cf, pf, af, zf, sf, of); globals=layout=surf_0054a12a+list_00549db9+pend_0054ef46+pool_00538a24+tip_0054ee4f+pool_005389b9+script_all_00835846+textout_0054d211+box_0054efa4+lower_00833e18+name_0082471a+mode_007aafd3+anim_005282fb+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+pool_00549db9+menu_0084300a+state_0053d9a6+span_00533dc5+font_005339ed+chars_00828108+keys_00533ae7; gfields={0x00aa2d38:u32{=0}, 0x007ab020:u8{=0}, 0x007aafd3:u8{=0,1}, 0x0081e4fc:u8{=1}, 0x0082fd34:ptr[0x30]:{0:nptr[0x30]:{0xc:u8, 0xe:u32, 0x16:u32{=0x52bca4,0x52bca5,0x54e232,0x531b2e}, 0x1e:u8{0,0x10,0x11,0x30}, 0x1f:u8{0,0x40,0x40,0x80,0xff}, 0x26:ptr[16]:{4:u32{0,1,5,0xfffffffc,0x7fffffff,0x80000000}}}, 0x20:u32{=0x52bca4,0x52bca5,0x54e232,0x531b2e}}}; emu=skip:win32 PeekMessageA")

@@ -6,13 +6,14 @@ static inline int32_t mul32(int32_t x, int32_t y) {
 
 static inline int32_t negate32(int32_t v) { return static_cast<int32_t>(0u - static_cast<uint32_t>(v)); }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004016ba
 // Builds a 3x3 rotation matrix in 2.14 fixed point from three (sin, cos) pairs at
 // 0x00623ec4/c8 (cos, sin), 0x00623ecc/d0 and 0x00623ed4/d8 into 0x00623e3c..0x00623e5c.
 // Every term is the low dword of an imul, summed and then shifted right by 14 (sar eax, 14).
 // Leaves edx = high dword of the last imul, ebp = the previous imul's low dword and the flags of
 // the final sar.
-void __cdecl FUN_004016ba(gp4::Regs* r) {
+void __cdecl RotMatGround_BuildFromSinCos(gp4::Regs* r) {
     const int32_t a = GP4_GLOBAL(int32_t, 0x00623ec4);
     const int32_t b = GP4_GLOBAL(int32_t, 0x00623ec8);
     const int32_t c = GP4_GLOBAL(int32_t, 0x00623ecc);
@@ -52,4 +53,4 @@ void __cdecl FUN_004016ba(gp4::Regs* r) {
     r->ebp = static_cast<uint32_t>(ae);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004016ba, FUN_004016ba, "regs() -> (eax,edx,ebp,cf,pf,af,zf,sf,of); globals=fuzz:i32")
+GP4_IMPL(0x004016ba, RotMatGround_BuildFromSinCos, "regs() -> (eax,edx,ebp,cf,pf,af,zf,sf,of); globals=fuzz:i32")

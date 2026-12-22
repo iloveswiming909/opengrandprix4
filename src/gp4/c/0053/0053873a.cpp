@@ -12,8 +12,9 @@ struct Unknown_00829cac {
 // Resets the table of 0x400 24-byte entries at 0x829cac (index, zero, zero) and copies the dword at
 // 0x829868+0x14 to 0x82fcac. eax/edx are saved and restored by the original; the flags are those of
 // the final `cmp eax, 0x400`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053873a
-void __cdecl FUN_0053873a(gp4::Regs* r) {
+void __cdecl HandleHeap_ClearEntriesAndSetFillToBlockStart(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x0082fcac) = GP4_FIELD(uint32_t, GP4_ARRAY(uint8_t, 0x00829868), 0x14);
     Unknown_00829cac* entry = GP4_ARRAY(Unknown_00829cac, 0x00829cac);
     int32_t index = 0;
@@ -26,4 +27,4 @@ void __cdecl FUN_0053873a(gp4::Regs* r) {
     } while (index != 0x400);
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(static_cast<uint32_t>(index), 0x400u));
 }
-GP4_IMPL(0x0053873a, FUN_0053873a, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0053873a, HandleHeap_ClearEntriesAndSetFillToBlockStart, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

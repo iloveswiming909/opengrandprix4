@@ -3,8 +3,9 @@
 // Runs 0x0040b186 on each of the 22 car records at 0x0066fef0 (stride 0x41c); esi ends one record past the
 // array and ecx at 0. The flags are those of the final `dec ecx` (result 0: ZF and PF set, CF kept from
 // the preceding `add esi, 0x41c`, which does not carry).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040b24b
-void __cdecl FUN_0040b24b(gp4::Regs* r) {
+void __cdecl Cars_AllOffsetsToPointers(gp4::Regs* r) {
     gp4::Regs call = *r;
     call.esi = 0x0066fef0u;
     call.ecx = 0x16u;
@@ -16,4 +17,4 @@ void __cdecl FUN_0040b24b(gp4::Regs* r) {
     call.eflags = (call.eflags & ~0x8d5u) | 0x44u;
     *r = call;
 }
-GP4_IMPL(0x0040b24b, FUN_0040b24b, "regs() -> (ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040b24b, Cars_AllOffsetsToPointers, "regs() -> (ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

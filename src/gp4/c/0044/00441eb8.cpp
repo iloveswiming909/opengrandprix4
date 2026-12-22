@@ -59,8 +59,9 @@ struct Unknown_00441eb8_Car {
 // bit marked through 0x441c83, and the selection moves on). Moving on resets the car offset and advances the group
 // to the next one in use (at most three tries). pushal / popal restore every register; the flags are those of the
 // last flag writer.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00441eb8
-void __cdecl FUN_00441eb8(gp4::Regs* r) {
+void __cdecl FlagPost_UpdateClearCheck_RoundRobin(gp4::Regs* r) {
     const uint32_t groupCount = GP4_GLOBAL(uint16_t, 0x00868556);
     const uint32_t group = GP4_GLOBAL(uint16_t, 0x0066d890);
     const uint32_t tableOffset = (group << 2) & 0xffffu;
@@ -145,4 +146,4 @@ void __cdecl FUN_00441eb8(gp4::Regs* r) {
     GP4_GLOBAL(uint16_t, 0x0066d890) = static_cast<uint16_t>(ax);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00441eb8, FUN_00441eb8, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+carcc_0043a785+ring_008943a0+records_008943a0+segw_00441e25+state_00441eb8")
+GP4_IMPL(0x00441eb8, FlagPost_UpdateClearCheck_RoundRobin, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+carcc_0043a785+ring_008943a0+records_008943a0+segw_00441e25+state_00441eb8")

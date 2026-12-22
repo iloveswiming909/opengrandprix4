@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043d262
-void __cdecl FUN_0043d262(gp4::Regs* r) {
+void __cdecl Car_IsOnStartFinishLineSeg_EAX_CF(gp4::Regs* r) {
     // CF = 1 when eax is non-null and the byte at [[eax + 0x1c] + 0x12] has both bit 0 and bit 1 set.
     // Every other path ends with "clc" after a test/or whose result is zero: ZF|PF.
     // The successful path ends with "stc" after "test byte, 2" whose result is 2: only CF.
@@ -15,4 +16,4 @@ void __cdecl FUN_0043d262(gp4::Regs* r) {
     const uint32_t flags = both ? 0x01u : 0x44u;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043d262, FUN_0043d262, "regs(eax:nptr[0x20]:layout=blk_0043d262) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0043d262, Car_IsOnStartFinishLineSeg_EAX_CF, "regs(eax:nptr[0x20]:layout=blk_0043d262) -> (cf, pf, af, zf, sf, of)")

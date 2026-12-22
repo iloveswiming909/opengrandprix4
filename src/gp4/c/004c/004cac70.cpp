@@ -12,7 +12,7 @@ typedef void*(__stdcall* HeapAlloc_t)(void*, uint32_t, uint32_t);
 // (null when the allocation fails). Callers read eax (this), edx (left by 0x004d87e0, or by
 // HeapAlloc on the failure path) and ecx, the SEH prologue's saved chain head (gp4::seh_head()).
 // FUNCTION: GP4 0x004cac70
-void __cdecl FUN_004cac70(gp4::Regs* r, uint32_t arg) {
+void __cdecl F1AudioDataReceiver_Constructor(gp4::Regs* r, uint32_t arg) {
     const uint32_t seh = gp4::seh_head();
     Unknown_004cac70* self = reinterpret_cast<Unknown_004cac70*>(r->ecx);
     gp4::thiscall_<0x004caaf0, uint32_t>(self);
@@ -34,4 +34,4 @@ void __cdecl FUN_004cac70(gp4::Regs* r, uint32_t arg) {
     r->ecx = seh;
     r->edx = c.edx;
 }
-GP4_IMPL(0x004cac70, FUN_004cac70, "regs(ecx:ptr[0x10]:bytes, arg0:i32) -> (eax, ecx, edx); pop=4; allocfail=1")
+GP4_IMPL(0x004cac70, F1AudioDataReceiver_Constructor, "regs(ecx:ptr[0x10]:bytes, arg0:i32) -> (eax, ecx, edx); pop=4; allocfail=1")

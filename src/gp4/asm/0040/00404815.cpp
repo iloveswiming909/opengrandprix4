@@ -8,6 +8,7 @@ static inline uint32_t parityFlag8(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00404815
 // Inverse-style companion of 0x00404796: stores (eax, edx) in 0x623e30 / 0x623e38, lets 0x0040460a
 // translate and rotate them by the record at edi (result in 0x934df0 / 0x934df4), then derives
@@ -16,7 +17,7 @@ static inline uint32_t parityFlag8(uint32_t value) {
 //   edx  = ((y - (u >> 1)) << 14) / gain      (64-bit idiv, quotient)
 // and returns x in eax. The four working globals 0x934de8..0x934df4 are saved and restored; ebx,
 // ecx and ebp are preserved. The flags are those of the `shl eax, 14` feeding the idiv.
-void __cdecl FUN_00404815(gp4::Regs* r) {
+void __cdecl TrackSeg_WorldToCurvedLocal_EDI_EAXx_EDXz(gp4::Regs* r) {
     const uint32_t inX = r->eax;
     const uint32_t inY = r->edx;
     uint8_t* const rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
@@ -61,4 +62,4 @@ void __cdecl FUN_00404815(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(quotient);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00404815, FUN_00404815, "regs(eax:i32[-1048576..1048576], edx:i32[-1048576..1048576], edi:ptr[0x40]:i16[-3000..3000]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00404815, TrackSeg_WorldToCurvedLocal_EDI_EAXx_EDXz, "regs(eax:i32[-1048576..1048576], edx:i32[-1048576..1048576], edi:ptr[0x40]:i16[-3000..3000]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

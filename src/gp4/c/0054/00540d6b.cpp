@@ -4,8 +4,9 @@
 // `pushal`; stores the result of 0x005419ea in [0x0083080c], asks 0x00541ca5 for slot 1 and passes both
 // to the stdcall routine 0x004fd7d0 (pushed: the second value first, then [0x0083080c]); `popal`
 // restores every register but not the flags, which stay those the stdcall routine leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00540d6b
-void __cdecl FUN_00540d6b(gp4::Regs* r) {
+void __cdecl NetMenus_DrawReadyCountItem(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -19,4 +20,4 @@ void __cdecl FUN_00540d6b(gp4::Regs* r) {
     gp4::call_regs_stdcall(0x004fd7d0, c, args);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00540d6b, FUN_00540d6b, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a")
+GP4_IMPL(0x00540d6b, NetMenus_DrawReadyCountItem, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a")

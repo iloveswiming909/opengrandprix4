@@ -5,8 +5,9 @@
 // temporarily holds the low byte of eax; the original byte is put back before returning.
 // eax = the pointer, every other register is preserved by the push/pop pairs; the flags are those of
 // the last flag writer (the `add eax, 0x7adb4c` in 0x0052a260, reached through the final 0x0051f82c).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043bbad
-void __cdecl FUN_0043bbad(gp4::Regs* r) {
+void __cdecl CarSetup_GetRecordForSlot_ESI_EAX_RetEAX(gp4::Regs* r) {
     const uint32_t newByte = r->eax;
     const uint32_t record = r->esi;
 
@@ -43,4 +44,4 @@ void __cdecl FUN_0043bbad(gp4::Regs* r) {
     r->eax = pointer;
     r->eflags = (r->eflags & ~0x8d5u) | (step.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0043bbad, FUN_0043bbad, "regs(eax:u32, esi:i32[0..21]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=trk_007ad894+circ_007adb50+codes_0043ba12")
+GP4_IMPL(0x0043bbad, CarSetup_GetRecordForSlot_ESI_EAX_RetEAX, "regs(eax:u32, esi:i32[0..21]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=trk_007ad894+circ_007adb50+codes_0043ba12")

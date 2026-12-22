@@ -8,8 +8,9 @@
 // not restore flags, so the flags are those of the last flag writer: the byte
 // compare, or the flags 0x40e802 returned.
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051634b
-void __cdecl FUN_0051634b(gp4::Regs* r) {
+void __cdecl HudBridge_GetViewCarStateTimer_RaceOnly(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00a69878) = 0;
     const uint8_t mode = GP4_GLOBAL(uint8_t, 0x007c2ea9);
     uint32_t flags = gp4::flags::sub8(mode, 0x80u);
@@ -26,4 +27,4 @@ void __cdecl FUN_0051634b(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0051634b, FUN_0051634b, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0044334d+clock_0066d814+sel_0051634b")
+GP4_IMPL(0x0051634b, HudBridge_GetViewCarStateTimer_RaceOnly, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0044334d+clock_0066d814+sel_0051634b")

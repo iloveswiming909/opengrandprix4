@@ -26,6 +26,7 @@ static inline int32_t mulShift14(int32_t a, int32_t b) {
     return static_cast<int32_t>(static_cast<uint64_t>(static_cast<int64_t>(a) * static_cast<int64_t>(b)) >> 14);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00423048
 // Force components from the velocity vector at edi (i32 +0x0c, +0x10, +0x14, limit +0x1c, scale +0x18):
 //   [0x6080f4] = 0x4000, or (|v10 >> 5| * [0x6080ec] >> 14) + 0x4000 clamped to [0x6080f0] when
@@ -36,7 +37,7 @@ static inline int32_t mulShift14(int32_t a, int32_t b) {
 //   heading into [0x623e24] (the sine part, ebp) and [0x623e2c] (the cosine part, ecx restored).
 //   eax = [0x623e2c], edx = the high half of the last product, ebp = the sine word; the flags are
 //   those of the last shrd.
-void __cdecl FUN_00423048(gp4::Regs* r) {
+void __cdecl RigidBody_CalcGroundFrictionForce_EDI(gp4::Regs* r) {
     uint8_t* body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
     GP4_GLOBAL(int32_t, 0x006080f4) = 0x4000;
@@ -101,4 +102,4 @@ void __cdecl FUN_00423048(gp4::Regs* r) {
     r->ebp = static_cast<uint32_t>(sine);
     r->eflags = (r->eflags & ~0x8d5u) | shrd14Flags(static_cast<uint64_t>(last));
 }
-GP4_IMPL(0x00423048, FUN_00423048, "regs(edi:ptr[0x40]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00423048, RigidBody_CalcGroundFrictionForce_EDI, "regs(edi:ptr[0x40]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

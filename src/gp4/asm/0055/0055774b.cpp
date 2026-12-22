@@ -5,8 +5,9 @@
 // predecessor is edi - 0x160, wrapped by the ring length [0x00866ebc] when that address lies below
 // the ring start [0x00866ec0]. eax = (dword +0x2c of the record | dword +0x2c of the predecessor)
 // & 0x08007800. edx is pushed and popped; the flags are those of the final `and`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055774b
-void __cdecl FUN_0055774b(gp4::Regs* r) {
+void __cdecl TrackFeat_GetLeftKeyBitsWithPrev_EDI_RetEAX(gp4::Regs* r) {
     const uint32_t record = r->edi;
     uint32_t previous = record - 0x160u;
     if (previous < GP4_GLOBAL(uint32_t, 0x00866ec0)) {
@@ -16,4 +17,4 @@ void __cdecl FUN_0055774b(gp4::Regs* r) {
     r->eax = bits;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(bits));
 }
-GP4_IMPL(0x0055774b, FUN_0055774b, "regs(edi:rec[0x8943a0,0x160,0..29]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+bits_0055616f+flags2c_0055774b")
+GP4_IMPL(0x0055774b, TrackFeat_GetLeftKeyBitsWithPrev_EDI_RetEAX, "regs(edi:rec[0x8943a0,0x160,0..29]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+bits_0055616f+flags2c_0055774b")

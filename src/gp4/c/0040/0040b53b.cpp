@@ -18,8 +18,9 @@ static inline int32_t scaleDraw(uint32_t draw, int32_t factor) {
 // limit), a random draw is scaled into the high range or, when the draw is below twice the word
 // 0x62d248, into low + draw * (high - low). Both clamps are signed: below zero gives 0, above
 // limit - 1 gives limit - 1.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040b53b
-uint32_t __cdecl FUN_0040b53b() {
+uint32_t __cdecl WeatherPattern_ChooseIndexForSession_RetEAX() {
     gp4::Regs limits = {};
     gp4::call_regs(0x0051fbae, limits);
     const int32_t high = static_cast<int32_t>(limits.eax);
@@ -69,4 +70,4 @@ uint32_t __cdecl FUN_0040b53b() {
     }
     return static_cast<uint32_t>(value);
 }
-GP4_IMPL(0x0040b53b, FUN_0040b53b, "cdecl() -> u32; globals=fuzz:i32+layout=state_0066d8c0")
+GP4_IMPL(0x0040b53b, WeatherPattern_ChooseIndexForSession_RetEAX, "cdecl() -> u32; globals=fuzz:i32+layout=state_0066d8c0")

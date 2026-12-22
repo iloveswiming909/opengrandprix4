@@ -9,12 +9,14 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (value & 1u) == 0u ? 4u : 0u;
 }
 
-// Takes the +0x418 word of the record in esi (scaled by DAT_00603568 >> 14 unless bit 0 of +0xe5 is
-// set), clamps its magnitude to DAT_006013ac (unsigned), rounds it through DAT_0062ee80 with an
-// FILD/FMUL/FISTP via DAT_006f2bf4, then returns (value * DAT_00603468) >> 14 in eax. edx is saved and
+// Takes the +0x418 word of the record in esi (scaled by g_nCarDraw_SteerTrackModelScale_Fix14 >> 14 unless bit 0 of +0xe5 is
+// set), clamps its magnitude to g_nCarPhys_MaxSteerAngle (unsigned), rounds it through g_dCarDraw_SteerWheelRatio with an
+// FILD/FMUL/FISTP via g_nFpu_ScratchInt, then returns (value * g_nCarDraw_SteerWheelExtraScale_Fix14) >> 14 in eax. edx is saved and
 // restored; the flags are those of the final "shrd eax, edx, 14".
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dCarDraw_SteerWheelRatio, g_nCarDraw_SteerTrackModelScale_Fix14, g_nCarDraw_SteerWheelExtraScale_Fix14, g_nCarPhys_MaxSteerAngle, g_nFpu_ScratchInt.
 // FUNCTION: GP4 0x00409a47
-void __cdecl FUN_00409a47(gp4::Regs* r) {
+void __cdecl CarDraw_GetSteeringWheelAngle_ESI_RetEAX(gp4::Regs* r) {
     const uint8_t* record = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t recordFlags = record[0xe5];
     int32_t value = static_cast<int32_t>(*reinterpret_cast<const int16_t*>(record + 0x418));
@@ -55,4 +57,4 @@ void __cdecl FUN_00409a47(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00409a47, FUN_00409a47, "regs(esi:ptr[0x420]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00409a47, CarDraw_GetSteeringWheelAngle_ESI_RetEAX, "regs(esi:ptr[0x420]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

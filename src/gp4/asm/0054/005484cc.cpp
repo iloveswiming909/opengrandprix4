@@ -5,8 +5,9 @@
 // at once with `stc` (eax unchanged); otherwise eax = max(eax, edx) (signed) and `clc`. The other
 // flags are those of the last compare (`cmp ecx, edx` resp. `cmp eax, edx`, taken before eax is
 // raised to edx).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005484cc
-void __cdecl FUN_005484cc(gp4::Regs* r) {
+void __cdecl Range_ClampLowEnd_CF_Unreferenced(gp4::Regs* r) {
     const int32_t eax = static_cast<int32_t>(r->eax);
     const int32_t ecx = static_cast<int32_t>(r->ecx);
     const int32_t edx = static_cast<int32_t>(r->edx);
@@ -21,4 +22,4 @@ void __cdecl FUN_005484cc(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x005484cc, FUN_005484cc, "regs(eax:u32, ecx:u32, edx:u32) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x005484cc, Range_ClampLowEnd_CF_Unreferenced, "regs(eax:u32, ecx:u32, edx:u32) -> (eax, cf, pf, af, zf, sf, of)")

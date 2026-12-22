@@ -3,8 +3,9 @@
 // Entry of the 0xa8-byte table at 0x00625abc (22 entries); only the fields used here.
 struct Unknown_00625abc { uint32_t Flags00; uint8_t Unknown04[0x94]; uint32_t Unknown98; uint32_t Unknown9C; uint8_t UnknownA0[8]; };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00418d27
-void __cdecl FUN_00418d27(gp4::Regs* r) {
+void __cdecl CarSound_HoldWallScrapeAllCars(gp4::Regs* r) {
     uint8_t* record = GP4_ARRAY(uint8_t, 0x0066fef0);
     uint32_t eax = 0;
     Unknown_00625abc* entry = nullptr;
@@ -36,4 +37,4 @@ void __cdecl FUN_00418d27(gp4::Regs* r) {
     r->edi = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(entry));
     r->eflags = (r->eflags & ~0x8d5u) | 0x10u;
 }
-GP4_IMPL(0x00418d27, FUN_00418d27, "regs() -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=state_00418d27")
+GP4_IMPL(0x00418d27, CarSound_HoldWallScrapeAllCars, "regs() -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=state_00418d27")

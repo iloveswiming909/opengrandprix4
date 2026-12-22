@@ -2,12 +2,13 @@
 #include <gp4/flags.h>
 
 // pushal wrapper that refreshes the per-node flag bits of the two chains hanging off the block at
-// 0x00840fd2. First FUN_0053e58c gets the 96-bit mask ebx:edx:eax (esi = 0x840fd2): all zero when
+// 0x00840fd2. First Menu_SetItemsHiddenByMask96_ESI_EAX_EDX_EBX gets the 96-bit mask ebx:edx:eax (esi = 0x840fd2): all zero when
 // bit 7 of the byte 0x0081d22a is set, else 0x492:0x49249249:0x24924800; eax |= 3 when the byte
-// 0x007a8e0f is 0xff, otherwise ebx |= 0x8800. Then FUN_0053d1f4 gets edx:eax = 0:0x48 (0:0 when bit 7
-// is set). popal restores every register; the flags that escape are those left by FUN_0053d1f4.
+// 0x007a8e0f is 0xff, otherwise ebx |= 0x8800. Then StaticLabels_SetVisibleByMask64_ESI_EDXEAX gets edx:eax = 0:0x48 (0:0 when bit 7
+// is set). popal restores every register; the flags that escape are those left by StaticLabels_SetVisibleByMask64_ESI_EDXEAX.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00529bf5
-void __cdecl FUN_00529bf5(gp4::Regs* r) {
+void __cdecl QuicklapsDrvSel_ApplySimpleCustomHiddenMask(gp4::Regs* r) {
     uint32_t low = 0u;
     uint32_t high = 0u;
     uint32_t top = 0u;
@@ -38,4 +39,4 @@ void __cdecl FUN_00529bf5(gp4::Regs* r) {
     gp4::call_regs(0x0053d1f4, second);
     r->eflags = gp4::flags::merge(r->eflags, second.eflags);
 }
-GP4_IMPL(0x00529bf5, FUN_00529bf5, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=sel_00529bf5")
+GP4_IMPL(0x00529bf5, QuicklapsDrvSel_ApplySimpleCustomHiddenMask, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=sel_00529bf5")

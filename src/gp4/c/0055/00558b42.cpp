@@ -3,8 +3,9 @@
 
 // Skips one 16-bit entry at esi (esi += 2, flags of that `add esi, 2`). When the mode byte 0x0086857c is 2 it
 // also stores ebx at 0x00866f28 and the sign-extended word at [esi] in 0x00866f3c (and eax).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00558b42
-void __cdecl FUN_00558b42(gp4::Regs* r) {
+void __cdecl TrackCmd_OpD3_StoreSegAndCount_NoReader(gp4::Regs* r) {
     const uint32_t esi = r->esi;
     if (GP4_GLOBAL(uint8_t, 0x0086857c) == 2u) {
         GP4_GLOBAL(uint32_t, 0x00866f28) = r->ebx;
@@ -15,4 +16,4 @@ void __cdecl FUN_00558b42(gp4::Regs* r) {
     r->esi = esi + 2u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(esi, 2u));
 }
-GP4_IMPL(0x00558b42, FUN_00558b42, "regs(eax:u32, ebx:u32, esi:ptr[8]:u16{0,0,1,2,3,0x10,0x100,0x7fff,0x8000,0xffff}) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c")
+GP4_IMPL(0x00558b42, TrackCmd_OpD3_StoreSegAndCount_NoReader, "regs(eax:u32, ebx:u32, esi:ptr[8]:u16{0,0,1,2,3,0x10,0x100,0x7fff,0x8000,0xffff}) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c")

@@ -8,8 +8,9 @@
 // Each half is a `pushal ... popal` pair, so every register is restored; the second half loads eax
 // with [0x0081e5c0] before its pushal and so eax comes back as that dword. The flags are those the
 // last log write leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054bf31
-void __cdecl FUN_0054bf31(gp4::Regs* r) {
+void __cdecl DebugLog_WriteCmdLineAndProcessorType(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -50,4 +51,4 @@ void __cdecl FUN_0054bf31(gp4::Regs* r) {
     r->eax = number;
     r->eflags = gp4::flags::merge(r->eflags, d.eflags);
 }
-GP4_IMPL(0x0054bf31, FUN_0054bf31, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=items_0054d7c0; gfields={0x0081d390*48/1:u8{=0,0,0,0x41,0x61,0x20,0x30,0x39,1,2,5,0x13}, 0x0081e5c0:u32{=0,386,486,586,686,1,5,9,10,99,100,12345,0xfffffffb,0xffffffff}, 0x00829777:u8{=0,1,2,2}, 0x00829778:u8{=0xff,0xff,0}, 0x00829779:u8{=0xff,0,1}, 0x00829794:u32{=0x3000,0x3004,0x3008}, 0x008339ae:u8{=0,1,2,0xff}}")
+GP4_IMPL(0x0054bf31, DebugLog_WriteCmdLineAndProcessorType, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=items_0054d7c0; gfields={0x0081d390*48/1:u8{=0,0,0,0x41,0x61,0x20,0x30,0x39,1,2,5,0x13}, 0x0081e5c0:u32{=0,386,486,586,686,1,5,9,10,99,100,12345,0xfffffffb,0xffffffff}, 0x00829777:u8{=0,1,2,2}, 0x00829778:u8{=0xff,0xff,0}, 0x00829779:u8{=0xff,0,1}, 0x00829794:u32{=0x3000,0x3004,0x3008}, 0x008339ae:u8{=0,1,2,0xff}}")

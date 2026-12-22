@@ -1,9 +1,10 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051bf6a
 // A bare `ret`: every register and flag comes back as the caller passed it (the caller at
 // 0x51bf3e goes on to read eax).
-void __cdecl FUN_0051bf6a(gp4::Regs* r) {
+void __cdecl PalHsv_SelfTestMismatch_RetStub(gp4::Regs* r) {
     (void)r;
 }
-GP4_IMPL(0x0051bf6a, FUN_0051bf6a, "regs(eax:u32) -> (eax)")
+GP4_IMPL(0x0051bf6a, PalHsv_SelfTestMismatch_RetStub, "regs(eax:u32) -> (eax)")

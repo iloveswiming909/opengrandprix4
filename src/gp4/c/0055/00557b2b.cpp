@@ -6,8 +6,9 @@
 // 0x0088f052), x + width (16-bit sum, to 0x00852c8a), then words 2 and 3 to 0x00852c80 and
 // 0x00852c82. ax ends as word 3 and dx as the 16-bit sum (upper halves untouched). esi advances by
 // 8 in both cases and the flags are those of that `add esi, 8`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00557b2b
-void __cdecl FUN_00557b2b(gp4::Regs* r) {
+void __cdecl TrackCmd_OpF3_KerbPosSide(gp4::Regs* r) {
     const uint32_t esi_in = r->esi;
     if (GP4_GLOBAL(uint8_t, 0x0086857c) == 1u) {
         const uint16_t* words = reinterpret_cast<const uint16_t*>(static_cast<uintptr_t>(esi_in));
@@ -27,4 +28,4 @@ void __cdecl FUN_00557b2b(gp4::Regs* r) {
     r->esi = esi_in + 8u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(esi_in, 8u));
 }
-GP4_IMPL(0x00557b2b, FUN_00557b2b, "regs(eax:u32, edx:u32, esi:ptr[0x10]:bytes) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00557b2b, TrackCmd_OpF3_KerbPosSide, "regs(eax:u32, edx:u32, esi:ptr[0x10]:bytes) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

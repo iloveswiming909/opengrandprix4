@@ -48,8 +48,9 @@ struct Unknown_00427579_Pair {
 // byte at esi+0x71), clamped to +-0x1000. When the difference is zero eax is unchanged (the flags
 // then are those of the zero "sub"). The high half of eax holds the clamped term's high half.
 // edx is preserved.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00427579
-void __cdecl FUN_00427579(gp4::Regs* r) {
+void __cdecl TrackSeg_AddEdgeWidenAngle_AX_ESI_EDI(gp4::Regs* r) {
     const Unknown_00427579_Mode* mode = reinterpret_cast<const Unknown_00427579_Mode*>(static_cast<uintptr_t>(r->esi));
     const Unknown_00427579_Pair* pair = reinterpret_cast<const Unknown_00427579_Pair*>(static_cast<uintptr_t>(r->edi));
     const uint32_t savedEax = r->eax;
@@ -86,4 +87,4 @@ void __cdecl FUN_00427579(gp4::Regs* r) {
     r->eax = (static_cast<uint32_t>(term) & 0xffff0000u) | static_cast<uint16_t>(low + addend);
     r->eflags = (r->eflags & ~0x8d5u) | addFlags16(low, addend);
 }
-GP4_IMPL(0x00427579, FUN_00427579, "regs(eax:u32, esi:ptr[0x79]:bytes, edi:ptr[0x1cc]:bytes) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00427579, TrackSeg_AddEdgeWidenAngle_AX_ESI_EDI, "regs(eax:u32, esi:ptr[0x79]:bytes, edi:ptr[0x1cc]:bytes) -> (eax, cf, pf, af, zf, sf, of)")

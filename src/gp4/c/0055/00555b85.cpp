@@ -3,8 +3,9 @@
 // pushal; stores the ten dwords 0x00874dd8..0x00874dfc (four zeros at +8..+0x14, 0x200 twice at
 // +0/+4, 0x40 twice at +0x18/+0x1c, zeros at +0x20/+0x24); popal restores every register. The flags
 // are untouched (only movs in between).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00555b85
-void __cdecl FUN_00555b85(gp4::Regs* r) {
+void __cdecl TrackBuild_ResetEdgeStripRampValues(gp4::Regs* r) {
     (void)r;
     GP4_GLOBAL(uint32_t, 0x00874de0) = 0;
     GP4_GLOBAL(uint32_t, 0x00874de4) = 0;
@@ -17,4 +18,4 @@ void __cdecl FUN_00555b85(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00874df8) = 0;
     GP4_GLOBAL(uint32_t, 0x00874dfc) = 0;
 }
-GP4_IMPL(0x00555b85, FUN_00555b85, "regs() -> (); globals=fuzz:i32")
+GP4_IMPL(0x00555b85, TrackBuild_ResetEdgeStripRampValues, "regs() -> (); globals=fuzz:i32")

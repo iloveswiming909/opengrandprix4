@@ -19,12 +19,13 @@ static inline uint32_t subFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040cc58
 // pushal ... popal wrapper (all registers preserved; flags are those of the last cmp executed).
-// Splits the table byte 0x62eade[DAT_007ad894] << 8, divided by max(eax, 1) + 1, into six
+// Splits the table byte 0x62eade[trackIndex] << 8, divided by max(eax, 1) + 1, into six
 // dwords at edi+4..0x18: +8/+0x10/+0x18 = (q * 3 >> 4) + 0x80 >> 8 and +4/+0xc/+0x14 =
 // the same ramp q - (q*3 >> 5), then + q, + q (each (x + 0x80) >> 8, capped at 99).
-void __cdecl FUN_0040cc58(gp4::Regs* r) {
+void __cdecl AiStrategy_CalcDefaultStopWindows_EAXstops_EDI(gp4::Regs* r) {
     uint8_t* out = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
     int32_t divisor = static_cast<int32_t>(r->eax);
@@ -57,4 +58,4 @@ void __cdecl FUN_0040cc58(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | subFlags32(step, 0x63u);
 }
-GP4_IMPL(0x0040cc58, FUN_0040cc58, "regs(eax:i32, edi:ptr[0x20]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=scale_0062eade+trk_007ad894")
+GP4_IMPL(0x0040cc58, AiStrategy_CalcDefaultStopWindows_EAXstops_EDI, "regs(eax:i32, edi:ptr[0x20]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=scale_0062eade+trk_007ad894")

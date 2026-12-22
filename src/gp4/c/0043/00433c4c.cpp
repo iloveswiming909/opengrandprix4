@@ -36,6 +36,7 @@ static inline int32_t sineWord(uint16_t magnitude) {
     return GP4_ARRAY(int16_t, 0x007c5c5c)[(static_cast<uint32_t>(magnitude >> 2) & 0xfffeu) >> 1];
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00433c4c
 // Position of the car's reference point on its segment record edi (0x0043207c, +0x160 more from
 // 0x00432095 unless the mode byte 0x007c2ea9 is 0x80). Any other mode returns the lane position of
@@ -43,7 +44,7 @@ static inline int32_t sineWord(uint16_t magnitude) {
 // (0x00627874 << 8, mirrored by the sign of 0x00868582, and 0x00627878) through the Q14 table, and
 // eax / edx = record dwords +0xf0 / +0xf8 plus that rotated vector, ecx = record dword +0xe4. ebx,
 // ebp and edi are restored; the flags are those of the final `add edx, ebp`.
-void __cdecl FUN_00433c4c(gp4::Regs* r) {
+void __cdecl PitBox_CalcStopPointAndHeading_ESI_RetEAX_EDX_ECX(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -92,4 +93,4 @@ void __cdecl FUN_00433c4c(gp4::Regs* r) {
     r->ecx = static_cast<uint32_t>(record->UnknownE4);
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(static_cast<uint32_t>(record->UnknownF8), y);
 }
-GP4_IMPL(0x00433c4c, FUN_00433c4c, "regs(esi:ptr[0x273]:layout=car_00431ffb) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00431ffb+state_004059ef+geom_008943a0+rec_00433c4c")
+GP4_IMPL(0x00433c4c, PitBox_CalcStopPointAndHeading_ESI_RetEAX_EDX_ECX, "regs(esi:ptr[0x273]:layout=car_00431ffb) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00431ffb+state_004059ef+geom_008943a0+rec_00433c4c")

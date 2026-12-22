@@ -18,8 +18,9 @@ static inline void Lodsb(gp4::Regs& c) {
 // highlight colour (0x7c00 when bit 2 of [0x0081e5bc] is set and the latch is 0xff, else 0x7fff, via 0x0054cc96)
 // and the rest of the text with the colour restored (0x0054cd22 / 0x0054cc96). 0x0054cd61 releases the latch.
 // One register block is threaded through every call; the flags are those of the last callee.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00533e4b
-void __cdecl FUN_00533e4b(gp4::Regs* r) {
+void __cdecl TextInput_DrawText(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -117,4 +118,4 @@ void __cdecl FUN_00533e4b(gp4::Regs* r) {
     gp4::call_regs(0x0054cd61, c);
     *r = c;
 }
-GP4_IMPL(0x00533e4b, FUN_00533e4b, "regs(edx:u32) -> (eax, ebx, ecx, esi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=log_004fd730; gfields={0x008280ed:u32{=0,1,2,5,0x1f,0x20,0x20}, 0x008280f5:u32{=0x21,0x21,0x22,0x30,0x40}, 0x008280f9:u32{=0,4,0x40,0x7fffffff,0x80000000}, 0x00828101:u8{=0xff,0xff,0,1}, 0x0081e5bc:u32{=0,4,0xffffffff,0x10,0x14}, 0x00828113:u32{=0,0x20,0x100,0x7ffffff0}, 0x008280e5:u32{=0,0x10,0x40,0x200,0xffffffff}, 0x0082811f*0x41/1:u8, 0x00669ed8:u32{=0xffffffff,0xffffffff,0,1,2,7,0x40}}")
+GP4_IMPL(0x00533e4b, TextInput_DrawText, "regs(edx:u32) -> (eax, ebx, ecx, esi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=log_004fd730; gfields={0x008280ed:u32{=0,1,2,5,0x1f,0x20,0x20}, 0x008280f5:u32{=0x21,0x21,0x22,0x30,0x40}, 0x008280f9:u32{=0,4,0x40,0x7fffffff,0x80000000}, 0x00828101:u8{=0xff,0xff,0,1}, 0x0081e5bc:u32{=0,4,0xffffffff,0x10,0x14}, 0x00828113:u32{=0,0x20,0x100,0x7ffffff0}, 0x008280e5:u32{=0,0x10,0x40,0x200,0xffffffff}, 0x0082811f*0x41/1:u8, 0x00669ed8:u32{=0xffffffff,0xffffffff,0,1,2,7,0x40}}")

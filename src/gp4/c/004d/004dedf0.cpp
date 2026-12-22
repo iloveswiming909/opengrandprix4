@@ -5,7 +5,7 @@
 // four points' deltas, i.e. both coordinates strictly between DAT_005f0420 and DAT_005f0428.
 // Returns the last x87 status bits in the high half like the original (low byte is the result).
 // FUNCTION: GP4 0x004dedf0
-int32_t __stdcall FUN_004dedf0(float p1, float p2, float p3, float p4, float p5, float p6, float p7, float p8) {
+int32_t __stdcall Geom_PointInTriangle2D(float p1, float p2, float p3, float p4, float p5, float p6, float p7, float p8) {
     using namespace gp4::x87;
     Ext a = ext_f32(p3) - ext_f32(p1);
     Ext b = ext_f32(p8) - ext_f32(p6);
@@ -29,4 +29,4 @@ int32_t __stdcall FUN_004dedf0(float p1, float p2, float p3, float p4, float p5,
     if ((sw & 0x500) != 0x100) return sw;
     return (sw & 0xff00) | 1;
 }
-GP4_IMPL(0x004dedf0, FUN_004dedf0, "stdcall(f32[-4..4], f32[-4..4], f32[-4..4], f32[-4..4], f32[-4..4], f32[-4..4], f32[-4..4], f32[-4..4]) -> i32")
+GP4_IMPL(0x004dedf0, Geom_PointInTriangle2D, "stdcall(f32[-4..4], f32[-4..4], f32[-4..4], f32[-4..4], f32[-4..4], f32[-4..4], f32[-4..4], f32[-4..4]) -> i32")

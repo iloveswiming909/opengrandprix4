@@ -26,12 +26,14 @@ static inline uint32_t mulQ14(int32_t a, int32_t b) {
 }
 
 // After the per-record step table of 0x0041bb36 (esi), scales three Q14 products with its squared
-// outputs 0x00623b70 / 0x00623b74: DAT_00623b0c = DAT_006013a8 * s2, and DAT_00623b10 = DAT_00623ae4
-// * s2 + (DAT_00623ae8 + DAT_00623aec) * s3 + DAT_00623af0 (all >> 14). eax = the last shrd result,
+// outputs 0x00623b70 / 0x00623b74: g_nDrive_EngineInertiaAtWheels = g_nEngine_Inertia * s2, and g_nDrive_DrivelineInertiaAtWheels = g_nDrive_InertiaGearIn
+// * s2 + (g_nDrive_InertiaGearOut + g_nDrive_InertiaDiffIn) * s3 + g_nDrive_InertiaAxles (all >> 14). eax = the last shrd result,
 // edx = high half of the last product, ecx = the sum, ebp from the callee; the flags are those of
 // the final `add ecx, [0x623af0]`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nDrive_DrivelineInertiaAtWheels, g_nDrive_EngineInertiaAtWheels, g_nDrive_InertiaAxles, g_nDrive_InertiaDiffIn, g_nDrive_InertiaGearIn, g_nDrive_InertiaGearOut, g_nEngine_Inertia.
 // FUNCTION: GP4 0x0041bb95
-void __cdecl FUN_0041bb95(gp4::Regs* r) {
+void __cdecl Drivetrain_CalcInertias_ESI(gp4::Regs* r) {
     gp4::call_regs(0x0041bb36, *r);
 
     const int32_t angle = GP4_GLOBAL(int32_t, 0x006013a8);
@@ -55,4 +57,4 @@ void __cdecl FUN_0041bb95(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(static_cast<uint64_t>(product) >> 32);
     r->eflags = (r->eflags & ~0x8d5u) | additionFlags32(partial, offset);
 }
-GP4_IMPL(0x0041bb95, FUN_0041bb95, "regs(esi:ptr[0x250]:layout=rec_0041bb36) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0041bb95, Drivetrain_CalcInertias_ESI, "regs(esi:ptr[0x250]:layout=rec_0041bb36) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

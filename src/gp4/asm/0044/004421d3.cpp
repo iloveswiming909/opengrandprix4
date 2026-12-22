@@ -24,8 +24,9 @@ static inline uint32_t subtractFlags32(uint32_t left, uint32_t right) {
 // one byte from the stream at edi and stores it in byte 0 (category 1) or byte 1 (category 2) of dword i of
 // the entry table behind pointer global 0x0062ff68. The loop always runs at least once and ends with
 // `or ebp, ebp` on a zero ebp, so the flags are ZF|PF (the cmp eax,2 flags for any other category).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004421d3
-void __cdecl FUN_004421d3(gp4::Regs* r) {
+void __cdecl CarAnimFb_ReplayLog_ApplyEntry_EAXtype_EBPmask_EDI(gp4::Regs* r) {
     const uint32_t category = r->eax;
     uint32_t mask = r->ebp;
     const uint8_t* stream = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->edi));
@@ -61,4 +62,4 @@ void __cdecl FUN_004421d3(gp4::Regs* r) {
     r->ebp = 0;
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x004421d3, FUN_004421d3, "regs(eax:u32[0..8], edx:u32, ebp:u32, edi:ptr[0x40]:bytes) -> (ebx, ecx, edx, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=state_00433ff8")
+GP4_IMPL(0x004421d3, CarAnimFb_ReplayLog_ApplyEntry_EAXtype_EBPmask_EDI, "regs(eax:u32[0..8], edx:u32, ebp:u32, edi:ptr[0x40]:bytes) -> (ebx, ecx, edx, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=state_00433ff8")

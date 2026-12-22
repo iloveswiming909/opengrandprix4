@@ -8,8 +8,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040b503
-void __cdecl FUN_0040b503(gp4::Regs* r) {
+void __cdecl NetLink_FlipRemoteHumanBit_ESI_ECX(gp4::Regs* r) {
     uint32_t cursor = r->esi;
     uint32_t count = r->ecx;
     uint8_t value = static_cast<uint8_t>(r->eax);
@@ -36,4 +37,4 @@ void __cdecl FUN_0040b503(gp4::Regs* r) {
     r->ecx = count;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040b503, FUN_0040b503, "regs(esi:ptr[0x48]:bytes, ecx:u32[1..32], eax:u32) -> (eax, esi, ecx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0040b503, NetLink_FlipRemoteHumanBit_ESI_ECX, "regs(esi:ptr[0x48]:bytes, ecx:u32[1..32], eax:u32) -> (eax, esi, ecx, cf, pf, af, zf, sf, of)")

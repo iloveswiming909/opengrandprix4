@@ -5,8 +5,9 @@
 // +0x30, +0x38, +0x34, +0x40 and +0x3c (the bit-set dwords of a 0x160-byte ring record). After the eax bits
 // have been moved they are cleared from the +0x2c mask, so the ebx pass only moves ebx bits that are still
 // set. All registers are restored by popal; the flags are those of the last `or [edi+0x3c], eax`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00556414
-void __cdecl FUN_00556414(gp4::Regs* r) {
+void __cdecl TrackFeat_SwitchOffEAXbits_MarkEBXbits_EDI(gp4::Regs* r) {
     const uint32_t edi = r->edi;
 
     const uint32_t moved = r->eax & GP4_FIELD(uint32_t, edi, 0x2c);
@@ -27,4 +28,4 @@ void __cdecl FUN_00556414(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(last));
 }
-GP4_IMPL(0x00556414, FUN_00556414, "regs(eax:u32, ebx:u32, edi:ptr[0x48]:bytes) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00556414, TrackFeat_SwitchOffEAXbits_MarkEBXbits_EDI, "regs(eax:u32, ebx:u32, edi:ptr[0x48]:bytes) -> (cf, pf, af, zf, sf, of)")

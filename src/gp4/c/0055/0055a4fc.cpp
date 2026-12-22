@@ -5,8 +5,9 @@
 // followed by a second, unused word) to the byte table 0x0088f5ca, then copies the last byte
 // written to 0x0088f5c9. Leaves ebx = count, esi past the words, ax/cx/dx as the loop left them
 // and the flags of the last "sub cx, 1".
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055a4fc
-void __cdecl FUN_0055a4fc(gp4::Regs* r) {
+void __cdecl TrackHdr_ReadList12_ESI(gp4::Regs* r) {
     const uint16_t count = GP4_GLOBAL(uint16_t, 0x0088f5d0);
     uint32_t eax = r->eax;
     uint32_t edx = r->edx;
@@ -45,4 +46,4 @@ void __cdecl FUN_0055a4fc(gp4::Regs* r) {
     r->esi = esi;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0055a4fc, FUN_0055a4fc, "regs(esi:ptr[0x100]:u16{0x1f,0x1f,0x20,0x1e,0,0x41,0xff1f}, eax:u32, ecx:u32, edx:u32) -> (eax, ebx, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=layout=cnt_0055a4fc")
+GP4_IMPL(0x0055a4fc, TrackHdr_ReadList12_ESI, "regs(esi:ptr[0x100]:u16{0x1f,0x1f,0x20,0x1e,0,0x41,0xff1f}, eax:u32, ecx:u32, edx:u32) -> (eax, ebx, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=layout=cnt_0055a4fc")

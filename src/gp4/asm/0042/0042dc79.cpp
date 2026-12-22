@@ -48,8 +48,9 @@ static inline void leave(gp4::Regs* r, uint32_t eax, uint32_t ebx, uint32_t edi,
 // (edi + 1), recorded as the offset word [esi+0x23e] and leaves eax = that offset. The record
 // [0x00604280] is skipped over by following its own link. ecx is preserved; the flags are those
 // of the instruction that decided the exit.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042dc79
-void __cdecl FUN_0042dc79(gp4::Regs* r) {
+void __cdecl AiFollow_AddLaneSlotCarOrChain_EBX(gp4::Regs* r) {
     uint8_t* subject = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t bodyAddress = r->ebx;
     uint32_t eax = r->eax;
@@ -146,4 +147,4 @@ void __cdecl FUN_0042dc79(gp4::Regs* r) {
         }
     }
 }
-GP4_IMPL(0x0042dc79, FUN_0042dc79, "regs(eax:u32, ebx:rec[0x66fef0,0x41c,0..21], ebp:u32, esi:rec[0x66fef0,0x41c,0..21], edi:u32[0..7]) -> (eax, ebx, edi, cf, pf, af, zf, sf, of); globals=layout=cars_0066fef0+chain_0042dc79")
+GP4_IMPL(0x0042dc79, AiFollow_AddLaneSlotCarOrChain_EBX, "regs(eax:u32, ebx:rec[0x66fef0,0x41c,0..21], ebp:u32, esi:rec[0x66fef0,0x41c,0..21], edi:u32[0..7]) -> (eax, ebx, edi, cf, pf, af, zf, sf, of); globals=layout=cars_0066fef0+chain_0042dc79")

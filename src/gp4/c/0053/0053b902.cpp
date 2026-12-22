@@ -10,8 +10,9 @@ extern "C" void __cdecl __cpuid(int cpuInfo[4], int function_id);
 // terminated. popal restores every register and leaves the flags of the last flag writer,
 // `add edi, 0xc`; then the line is drawn with 0x53c135 (esi = the menu item record) and its
 // registers and flags come back.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053b902
-void __cdecl FUN_0053b902(gp4::Regs* r) {
+void __cdecl SysInfo_DrawProcessor(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -54,4 +55,4 @@ void __cdecl FUN_0053b902(gp4::Regs* r) {
     gp4::call_regs(0x0053c135, out);
     *r = out;
 }
-GP4_IMPL(0x0053b902, FUN_0053b902, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:ptr[0x20]:bytes, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_all_00835846+list_00549db9+pool_00549db9+textout_0054d211; gfields={0x0083392c:nptr[0x40]:u8{=0,1,2,3,5,6,7,8,9,0xa,0xb,0xc,0xd,0xe,0xf,0x10,0x11,0x12,0x13,0x14,0x20,0x41,0x7f,0x80,0xff}, 0x0083392b:u8{=0,1}}")
+GP4_IMPL(0x0053b902, SysInfo_DrawProcessor, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:ptr[0x20]:bytes, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_all_00835846+list_00549db9+pool_00549db9+textout_0054d211; gfields={0x0083392c:nptr[0x40]:u8{=0,1,2,3,5,6,7,8,9,0xa,0xb,0xc,0xd,0xe,0xf,0x10,0x11,0x12,0x13,0x14,0x20,0x41,0x7f,0x80,0xff}, 0x0083392b:u8{=0,1}}")

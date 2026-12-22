@@ -5,7 +5,7 @@
 // the end (0x005e448d, offset 0, origin 2), writes the string (strlen bytes) and the terminator (0x005e37f7) and
 // closes it (0x005e35b5).
 // FUNCTION: GP4 0x004ac2d0
-void __cdecl FUN_004ac2d0(const char* text) {
+void __cdecl Log_AppendLine(const char* text) {
     if (GP4_GLOBAL(uint32_t, 0x00a64f34) == 0) {
         gp4::cdecl_<0x005ddaa4, int>(GP4_ARRAY(const char, 0x0064bcf8));
         GP4_GLOBAL(uint32_t, 0x00a64f34) = 1;
@@ -21,4 +21,4 @@ void __cdecl FUN_004ac2d0(const char* text) {
     gp4::cdecl_<0x005e35b5, int>(file);
 }
 
-GP4_IMPL(0x004ac2d0, FUN_004ac2d0, "cdecl(ptr[0x20]:{0:u8{=0x61,0x62,0}, 1:u8{=0x63,0x64,0}, 2:u8{=0x65,0}}) -> void; gfields={0x00a64f34:u32{=0,1}}; emu=skip:win32 GetFileType")
+GP4_IMPL(0x004ac2d0, Log_AppendLine, "cdecl(ptr[0x20]:{0:u8{=0x61,0x62,0}, 1:u8{=0x63,0x64,0}, 2:u8{=0x65,0}}) -> void; gfields={0x00a64f34:u32{=0,1}}; emu=skip:win32 GetFileType")

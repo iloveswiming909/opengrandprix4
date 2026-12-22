@@ -4,9 +4,10 @@
 // Loads a pair of state values after the empty hook 0x0054d6f2: ebp = ebx = [0x00833cc5], then
 // ebx -= eax (the incoming eax, which the hook leaves alone); eax = [0x00833cc9] and
 // ecx = eax + [0x00833f58]. The flags are those of that final add.
-// FUN_0054e1f2 reads eax at entry, so the register convention is needed.
+// MenuText_CalcRightAlignedRect_Unreferenced reads eax at entry, so the register convention is needed.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054e1f2
-void __cdecl FUN_0054e1f2(gp4::Regs* r) {
+void __cdecl MenuText_CalcRightAlignedRect_Unreferenced(gp4::Regs* r) {
     gp4::Regs c = *r;
     gp4::call_regs(0x0054d6f2, c);
 
@@ -24,4 +25,4 @@ void __cdecl FUN_0054e1f2(gp4::Regs* r) {
     r->ebp = base;
     r->eflags = gp4::flags::merge(c.eflags, gp4::flags::add32(eax, addend));
 }
-GP4_IMPL(0x0054e1f2, FUN_0054e1f2, "regs(eax:u32) -> (eax, ebx, ecx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0054e1f2, MenuText_CalcRightAlignedRect_Unreferenced, "regs(eax:u32) -> (eax, ebx, ecx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

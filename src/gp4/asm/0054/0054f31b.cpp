@@ -7,8 +7,9 @@
 // preserving) screen refresh 0x0054f54b runs and bit 6 of byte esi+0x1f is set; the flags are those of that
 // final `or`. Code 1 only clears edx; any other code leaves everything alone. The flags of those two exits
 // are the `cmp edx, 1` / `cmp edx, 3` that decided them.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054f31b
-void __cdecl FUN_0054f31b(gp4::Regs* r) {
+void __cdecl TrackMap_ViewPlusWrap_Handler(gp4::Regs* r) {
     const uint32_t code = r->edx;
     if (code == 1u) {
         r->edx = 0;
@@ -38,4 +39,4 @@ void __cdecl FUN_0054f31b(gp4::Regs* r) {
     c.eflags = gp4::flags::merge(c.eflags, gp4::flags::logic8(flagsByte));
     *r = c;
 }
-GP4_IMPL(0x0054f31b, FUN_0054f31b, "regs(edx:u32{2,3,1,0,4,5}, ebx:ptr[8]:bytes, esi:ptr[0x40]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0054f31b, TrackMap_ViewPlusWrap_Handler, "regs(edx:u32{2,3,1,0,4,5}, ebx:ptr[8]:bytes, esi:ptr[0x40]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of)")

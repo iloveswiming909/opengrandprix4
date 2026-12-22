@@ -2,6 +2,7 @@
 
 #define g_nTyreMarks_DecalColumnCursor GP4_GLOBAL(uint32_t, 0x00948610)
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0050e1cc
 void __cdecl TyreMarks_NearRow_PaintTrackDecal_EDX_ESI_EDI(gp4::Regs* r) {
     const uint8_t* desc = reinterpret_cast<const uint8_t*>(r->edx);

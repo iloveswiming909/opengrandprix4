@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042e968
-void __cdecl FUN_0042e968(gp4::Regs* r) {
+void __cdecl AiTraffic_EitherCarRefHeadingTurnsFast_CF(gp4::Regs* r) {
     const uint8_t* first = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint8_t* second = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->ebx));
     uint32_t flags;
@@ -14,4 +15,4 @@ void __cdecl FUN_0042e968(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042e968, FUN_0042e968, "regs(esi:ptr[0x181]:bytes, ebx:ptr[0x181]:bytes) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0042e968, AiTraffic_EitherCarRefHeadingTurnsFast_CF, "regs(esi:ptr[0x181]:bytes, ebx:ptr[0x181]:bytes) -> (cf, pf, af, zf, sf, of)")

@@ -4,8 +4,9 @@
 // pushal/popal routine: [0x00a6987c] = 0, then esi = the selected car record [0x00679d30] and
 // 0x004081cc runs (CF = bit 0x40 of the car byte +0x162); with CF clear [0x00a6987c] becomes 1.
 // Every GPR is restored; the flags are those 0x004081cc leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00516553
-void __cdecl FUN_00516553(gp4::Regs* r) {
+void __cdecl HudBridge_IsViewCarOutLapFlagClear(gp4::Regs* r) {
     gp4::Regs c = *r;
     GP4_GLOBAL(uint32_t, 0x00a6987c) = 0u;
     c.esi = GP4_GLOBAL(uint32_t, 0x00679d30);
@@ -15,4 +16,4 @@ void __cdecl FUN_00516553(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00516553, FUN_00516553, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=ptr_00679d30")
+GP4_IMPL(0x00516553, HudBridge_IsViewCarOutLapFlagClear, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=ptr_00679d30")

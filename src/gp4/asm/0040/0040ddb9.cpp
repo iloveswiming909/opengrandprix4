@@ -9,10 +9,12 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (value & 1u) == 0u ? 4u : 0u;
 }
 
-// eax = round(-[edi+0x150] * DAT_006f2a04 * eax) + [edi+0xf4]. FILD/FCHS/FMUL/FILD/FMULP stay on the
-// x87 stack (80-bit) until the FISTP into DAT_006f2bf4. The flags are those of the final add.
+// eax = round(-[edi+0x150] * g_dTrackSeg_BankScale_2PowMinus28 * eax) + [edi+0xf4]. FILD/FCHS/FMUL/FILD/FMULP stay on the
+// x87 stack (80-bit) until the FISTP into g_nFpu_ScratchInt. The flags are those of the final add.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dTrackSeg_BankScale_2PowMinus28, g_nFpu_ScratchInt.
 // FUNCTION: GP4 0x0040ddb9
-void __cdecl FUN_0040ddb9(gp4::Regs* r) {
+void __cdecl TrackSeg_CalcHeightAtLateralOffset_EAX_EDI_RetEAX_Unused(gp4::Regs* r) {
     void* record = reinterpret_cast<void*>(static_cast<uintptr_t>(r->edi));
     const int32_t scale = GP4_FIELD(int32_t, record, 0x150);
     const uint32_t addend = GP4_FIELD(uint32_t, record, 0xf4);
@@ -36,4 +38,4 @@ void __cdecl FUN_0040ddb9(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040ddb9, FUN_0040ddb9, "regs(eax:i32, edi:ptr[0x158]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=layout=multiply_0040ce7b")
+GP4_IMPL(0x0040ddb9, TrackSeg_CalcHeightAtLateralOffset_EAX_EDI_RetEAX_Unused, "regs(eax:i32, edi:ptr[0x158]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=layout=multiply_0040ce7b")

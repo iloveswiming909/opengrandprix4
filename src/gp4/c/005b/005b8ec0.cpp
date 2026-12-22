@@ -6,7 +6,7 @@
 // Formats *value with "%6f", drops the fraction at '.', appends the optional
 // suffix over it, then widens each character through the mapper at 0x005b8eb0
 // into the u16 string at self+0xc. Returns self+0xc.
-uint16_t* __fastcall FUN_005b8ec0(uint8_t* self, void* /*edx*/,
+uint16_t* __fastcall MenuValue_FormatFloat(uint8_t* self, void* /*edx*/,
                                   const float* value, int /*unused*/, const char* suffix) {
     char buf[32];
     gp4::cdecl_<0x005db088, int>(buf, DAT_009ed62c, (double)*value);
@@ -37,4 +37,4 @@ uint16_t* __fastcall FUN_005b8ec0(uint8_t* self, void* /*edx*/,
     *dst = 0;
     return start;
 }
-GP4_IMPL(0x005b8ec0, FUN_005b8ec0, "thiscall(ptr[0x100]:bytes, ptr[8]:f32[-1000..1000], i32, nptr[0x14]:{*bytes, 0:u8{=0,0x61}, 0x10:u32{=0}}) -> i32")
+GP4_IMPL(0x005b8ec0, MenuValue_FormatFloat, "thiscall(ptr[0x100]:bytes, ptr[8]:f32[-1000..1000], i32, nptr[0x14]:{*bytes, 0:u8{=0,0x61}, 0x10:u32{=0}}) -> i32")

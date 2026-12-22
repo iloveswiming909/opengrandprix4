@@ -47,8 +47,9 @@ static inline int32_t clampMagnitude(int32_t value) {
 // ([0x6f2bf0] << 8) / [0x6013d8] and negated, to the accumulator 0x623e18. Which dword is chosen by the
 // mask dword +0x4c of the record in ebx: bit 0x10000 only (or with 0x8000), 0x4000 (or 0x2000),
 // 0x200 (or 0x100), 0x80 (or 0x40).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004248af
-void __cdecl FUN_004248af(gp4::Regs* r) {
+void __cdecl PhysBody_AddDetachedWheelSpin_EBX_ESI(gp4::Regs* r) {
     uint8_t* obj = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t mask = GP4_FIELD(uint32_t, obj, 0x4c);
@@ -85,4 +86,4 @@ void __cdecl FUN_004248af(gp4::Regs* r) {
     r->ebp = mask;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags32(before, negated);
 }
-GP4_IMPL(0x004248af, FUN_004248af, "regs(ebx:ptr[0x75]:layout=rec_0042453d, esi:ptr[0x3b0]:i32[-8000000..8000000]) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0041bce9")
+GP4_IMPL(0x004248af, PhysBody_AddDetachedWheelSpin_EBX_ESI, "regs(ebx:ptr[0x75]:layout=rec_0042453d, esi:ptr[0x3b0]:i32[-8000000..8000000]) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0041bce9")

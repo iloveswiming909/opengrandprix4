@@ -18,8 +18,9 @@ typedef void(__fastcall* Slot_005b7680)(Unknown_005b7680Obj*, void*, void*);
 // Clears the three output cells at +0x684/+0x688/+0x68c, looks up object `index` in the table at 0x00b471c4
 // and, by its kind (+4), fills the matching cell through the object's virtual method (+0x44, +0x40, +0x3c) or
 // calls 0x005cb4c0 (kind 3). Returns the cell address (or the callee's result), 0 if none.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005b7680
-uint32_t __fastcall FUN_005b7680(Unknown_005b7680* self, void* /*edx*/, int32_t index) {
+uint32_t __fastcall GuiMgr_GetControlValuePtr(Unknown_005b7680* self, void* /*edx*/, int32_t index) {
     uint32_t* cell4 = &self->Out684;
     uint32_t* cell8 = &self->Out688;
     uint8_t* cellc = &self->Out68c;
@@ -47,4 +48,4 @@ uint32_t __fastcall FUN_005b7680(Unknown_005b7680* self, void* /*edx*/, int32_t 
     }
     return 0;
 }
-GP4_IMPL(0x005b7680, FUN_005b7680, "thiscall(ptr[0x700]:bytes, i32[0..0x38]) -> u32; gfields={0x00b471c4:ptr[0x100]:{0x14*0x38/4:nptr[0x40]:{0:ptr[0x50]:{0x3c:u32{=0x0046b3c0},0x40:u32{=0x0046b3c0},0x44:u32{=0x0046b3c0}}, 4:u32[0..6]}}}")
+GP4_IMPL(0x005b7680, GuiMgr_GetControlValuePtr, "thiscall(ptr[0x700]:bytes, i32[0..0x38]) -> u32; gfields={0x00b471c4:ptr[0x100]:{0x14*0x38/4:nptr[0x40]:{0:ptr[0x50]:{0x3c:u32{=0x0046b3c0},0x40:u32{=0x0046b3c0},0x44:u32{=0x0046b3c0}}, 4:u32[0..6]}}}")

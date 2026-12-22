@@ -21,11 +21,13 @@ static inline uint32_t byteMaskFlags(uint32_t result) {
     return parityFlag(result) | (result == 0u ? 0x40u : 0u);
 }
 
-// Returns the byte at index eax of the table at esi + 0x199 when 0 <= eax < DAT_00601fb0, 0 for a
-// negative index, and the word DAT_007c2e96 otherwise. ecx is saved and restored; the flags are
+// Returns the byte at index eax of the table at esi + 0x199 when 0 <= eax < g_nPitStrat_PlannedStops, 0 for a
+// negative index, and the word g_wRace_TotalLaps otherwise. ecx is saved and restored; the flags are
 // those of the last cmp / and.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nPitStrat_PlannedStops, g_wRace_TotalLaps.
 // FUNCTION: GP4 0x00408936
-void __cdecl FUN_00408936(gp4::Regs* r) {
+void __cdecl Car_GetPlannedStopLap_EAX_RetEAX(gp4::Regs* r) {
     const int32_t index = static_cast<int32_t>(r->eax);
     uint32_t flags = subFlags32(static_cast<uint32_t>(index), 0u);
     uint32_t result;
@@ -45,4 +47,4 @@ void __cdecl FUN_00408936(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00408936, FUN_00408936, "regs(eax:i32[-4..40], esi:ptr[0x1d0]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00408936, Car_GetPlannedStopLap_EAX_RetEAX, "regs(eax:i32[-4..40], esi:ptr[0x1d0]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

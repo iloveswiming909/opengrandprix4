@@ -10,8 +10,9 @@
 //      stdcall 0x004fd260 (menu, 0, 0) inside pushal/popal.
 //   5, 6: clears the flag 0x0082fd88.
 // Always returns with edx = 0; the flags are those of the last flag writer on each path.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00538f2c
-void __cdecl FUN_00538f2c(gp4::Regs* r) {
+void __cdecl MenuItem_RadioValue_UnlockFirstItem_Handler(gp4::Regs* r) {
     const uint32_t event = r->edx;
     const uint32_t item = r->esi;
     gp4::Regs c = *r;
@@ -60,4 +61,4 @@ void __cdecl FUN_00538f2c(gp4::Regs* r) {
     r->edx = 0u;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00538f2c, FUN_00538f2c, "regs(eax:u32, edx:u32{1,2,5,6,0,3}, ebx:ptr[8]:{0:u32{=0,1,2,0x100,0x10000}}, esi:ptr[0x40]:{0xd:u8{=0,1,2,3}, 0x1f:u8, 0x26:u32{=0,1,2,0x100,0x10000}}) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x0082fd34:u32{=0x84d8ec,0x84f066,0x85008f,0x85158e}, 0x0084d8ec:ptr[0x40]:{0:nptr[0x40]:{0xc:u8, 0x1f:u8}, 0xc:u8, 0x1f:u8}, 0x0084f066:ptr[0x40]:{0:nptr[0x40]:{0xc:u8, 0x1f:u8}, 0xc:u8, 0x1f:u8}, 0x0085008f:ptr[0x40]:{0:nptr[0x40]:{0xc:u8, 0x1f:u8}, 0xc:u8, 0x1f:u8}, 0x0085158e:ptr[0x40]:{0:nptr[0x40]:{0xc:u8, 0x1f:u8}, 0xc:u8, 0x1f:u8}}")
+GP4_IMPL(0x00538f2c, MenuItem_RadioValue_UnlockFirstItem_Handler, "regs(eax:u32, edx:u32{1,2,5,6,0,3}, ebx:ptr[8]:{0:u32{=0,1,2,0x100,0x10000}}, esi:ptr[0x40]:{0xd:u8{=0,1,2,3}, 0x1f:u8, 0x26:u32{=0,1,2,0x100,0x10000}}) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x0082fd34:u32{=0x84d8ec,0x84f066,0x85008f,0x85158e}, 0x0084d8ec:ptr[0x40]:{0:nptr[0x40]:{0xc:u8, 0x1f:u8}, 0xc:u8, 0x1f:u8}, 0x0084f066:ptr[0x40]:{0:nptr[0x40]:{0xc:u8, 0x1f:u8}, 0xc:u8, 0x1f:u8}, 0x0085008f:ptr[0x40]:{0:nptr[0x40]:{0xc:u8, 0x1f:u8}, 0xc:u8, 0x1f:u8}, 0x0085158e:ptr[0x40]:{0:nptr[0x40]:{0xc:u8, 0x1f:u8}, 0xc:u8, 0x1f:u8}}")

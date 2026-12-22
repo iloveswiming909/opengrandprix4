@@ -14,8 +14,9 @@ static __declspec(noinline) void runNextSession(gp4::Regs& c) {
 // becomes 0xff and the byte [0x007ab1a0] + 1 is stored in [0x007aafdb] and [0x007c2ea7] (and left in al); a session byte of
 // 0xff runs 0x00535461, any other 0x00535538. The carry they return is the result (the exit flags are theirs; the
 // jb/clc/stc only restates CF).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053541d
-void __cdecl FUN_0053541d(gp4::Regs* r) {
+void __cdecl NetLink_ConnectDialogAndOpenSession_CF(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -48,4 +49,4 @@ void __cdecl FUN_0053541d(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x0053541d, FUN_0053541d, "regs(ebx:u32, ecx:u32, edx:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0053541d, NetLink_ConnectDialogAndOpenSession_CF, "regs(ebx:u32, ecx:u32, edx:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")

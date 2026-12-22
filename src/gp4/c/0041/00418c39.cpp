@@ -16,8 +16,9 @@ struct Unknown_00418c39 {
 // Marks the 0xa8-byte entry selected by 0x00418901: clears then sets bit 8 of its first dword (the
 // `cmp eax, -1` guard is always true) and stores byte +0x25d of the record at esi into the dword
 // at +0xa0. eax and edi are saved and restored; the flags are those of the final `or [edi], 0x100`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00418c39
-void __cdecl FUN_00418c39(gp4::Regs* r) {
+void __cdecl CarSound_SetPitStepFlag_ESI_Unused(gp4::Regs* r) {
     const Unknown_00418c39* record = reinterpret_cast<const Unknown_00418c39*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs callee = *r;
@@ -35,4 +36,4 @@ void __cdecl FUN_00418c39(gp4::Regs* r) {
     const uint32_t flags = parityFlag(bits) | ((bits & 0x80000000u) != 0u ? 0x80u : 0u);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00418c39, FUN_00418c39, "regs(esi:ptr[0x260]:layout=rec_00418c68) -> (cf, pf, af, zf, sf, of); globals=layout=state_00418c68")
+GP4_IMPL(0x00418c39, CarSound_SetPitStepFlag_ESI_Unused, "regs(esi:ptr[0x260]:layout=rec_00418c68) -> (cf, pf, af, zf, sf, of); globals=layout=state_00418c68")

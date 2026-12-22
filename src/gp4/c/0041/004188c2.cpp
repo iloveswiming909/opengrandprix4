@@ -3,8 +3,9 @@
 struct Unknown_00625abc { uint32_t Unknown00; uint8_t Unknown04[0xa0]; uint32_t UnknownA4; };
 struct Unknown_0063decc { uint32_t Unknown00; uint32_t Unknown04; uint8_t Unknown08[0x24]; };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004188c2
-void __cdecl FUN_004188c2(gp4::Regs* r) {
+void __cdecl CarSound_ResetRecordsAndEvents(gp4::Regs* r) {
     Unknown_00625abc* first = GP4_ARRAY(Unknown_00625abc, 0x00625abc);
     for (int i = 0; i < 0x16; i++) {
         first[i].Unknown00 = 0;
@@ -23,4 +24,4 @@ void __cdecl FUN_004188c2(gp4::Regs* r) {
     r->ecx = 0;
     r->eflags = r->eflags & ~0x8d5u;
 }
-GP4_IMPL(0x004188c2, FUN_004188c2, "regs() -> (eax, ecx, cf, pf, af, zf, sf, of); globals=layout=slots_0041891a")
+GP4_IMPL(0x004188c2, CarSound_ResetRecordsAndEvents, "regs() -> (eax, ecx, cf, pf, af, zf, sf, of); globals=layout=slots_0041891a")

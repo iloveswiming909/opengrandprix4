@@ -8,12 +8,13 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (p & 1u) == 0u ? 0x04u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0044205d
 // Writes one record into the buffer at edi: the mask dword (edx), the kind byte (eax) and, for kind 1 or 2, one
 // byte per set mask bit (lowest bit first): byte +0 (kind 1) or byte +1 (kind 2) of entry `bit` of the table
 // behind the pointer global 0x0062ff68. edi leaves rounded up to the next multiple of 4. The flags are those of
 // the final `and edi, -4` (CF = OF = AF = 0). eax, edx and every other register are restored.
-void __cdecl FUN_0044205d(gp4::Regs* r) {
+void __cdecl CarAnimFb_ReplayLog_WriteEntry_EAXtype_EDXmask_EDI(gp4::Regs* r) {
     const uint32_t kind = r->eax;
     const uint32_t mask = r->edx;
     uint8_t* out = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
@@ -44,4 +45,4 @@ void __cdecl FUN_0044205d(gp4::Regs* r) {
     r->edi = end;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0044205d, FUN_0044205d, "regs(eax:u32[0..3], edx:u32[0..0x3fffff], edi:ptr[0x40]:bytes) -> (edi, cf, pf, af, zf, sf, of); globals=layout=state_00433ff8")
+GP4_IMPL(0x0044205d, CarAnimFb_ReplayLog_WriteEntry_EAXtype_EDXmask_EDI, "regs(eax:u32[0..3], edx:u32[0..0x3fffff], edi:ptr[0x40]:bytes) -> (edi, cf, pf, af, zf, sf, of); globals=layout=state_00433ff8")

@@ -3,8 +3,9 @@
 
 // pushal wrapper: stores the sort key 0x00516daa returns for list index 0 / table selector 1 to
 // 0x00a6987c. popal restores every GPR; the flags are those 0x00516daa leaves (`cmp edx, 1`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005166ae
-void __cdecl FUN_005166ae(gp4::Regs* r) {
+void __cdecl HudBridge_GetFastestLapCarSplit2Ms(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.edx = 1u;
     c.eax = 0u;
@@ -12,4 +13,4 @@ void __cdecl FUN_005166ae(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00a6987c) = c.eax;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x005166ae, FUN_005166ae, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=order_00675958+keys_006759c8")
+GP4_IMPL(0x005166ae, HudBridge_GetFastestLapCarSplit2Ms, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=order_00675958+keys_006759c8")

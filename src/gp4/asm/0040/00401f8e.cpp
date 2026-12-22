@@ -11,8 +11,9 @@ struct Unknown_00401f8e_Esi {
 // Loads the angle dwords of the record in esi into the block at 0x00622dc8 (the +0x10 dword first,
 // so +0/+4/+8 = record +0x10/+0x0c/+0x14), then runs the angle conversion (0x00401d5c), the sin/cos
 // pairs (0x00401d80) and the rotation matrix (0x00401da2) on that block. edx = block, eax = last dword.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00401f8e
-void __cdecl FUN_00401f8e(gp4::Regs* r) {
+void __cdecl RotMatD_BuildCarWorldRec_ESI(gp4::Regs* r) {
     const Unknown_00401f8e_Esi* src = reinterpret_cast<const Unknown_00401f8e_Esi*>(static_cast<uintptr_t>(r->esi));
     uint32_t* block = GP4_ARRAY(uint32_t, 0x00622dc8);
 
@@ -33,4 +34,4 @@ void __cdecl FUN_00401f8e(gp4::Regs* r) {
     r->eax = last;
     r->edx = 0x00622dc8u;
 }
-GP4_IMPL(0x00401f8e, FUN_00401f8e, "regs(esi:ptr[0x18]:bytes) -> (eax, edx)")
+GP4_IMPL(0x00401f8e, RotMatD_BuildCarWorldRec_ESI, "regs(esi:ptr[0x18]:bytes) -> (eax, edx)")

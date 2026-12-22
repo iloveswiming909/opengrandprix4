@@ -8,8 +8,9 @@
 // byte that moved into the gap. It ends with esi one past the terminating NUL, al = 0 (eax = 0 when a
 // newline was removed, else the caller's eax with al cleared), edx = the last newline's address (or the
 // caller's) and the flags of `or al, al` on the NUL (ZF and PF only).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054dedb
-void __cdecl FUN_0054dedb(gp4::Regs* r) {
+void __cdecl XInput_RemoveSoftBreaks_EDI(gp4::Regs* r) {
     uint32_t* record = (uint32_t*)(uintptr_t)r->edi;
     uint32_t cursorSource = record[0];
     uint32_t lastNewline = r->edx;
@@ -44,4 +45,4 @@ void __cdecl FUN_0054dedb(gp4::Regs* r) {
     r->eax = removed ? 0u : (r->eax & 0xffffff00u);
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(0u));
 }
-GP4_IMPL(0x0054dedb, FUN_0054dedb, "regs(edi:ptr[0x10]:layout=txt_0054dedb, eax:u32, edx:u32) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=layout=txt_0054dedb")
+GP4_IMPL(0x0054dedb, XInput_RemoveSoftBreaks_EDI, "regs(edi:ptr[0x10]:layout=txt_0054dedb, eax:u32, edx:u32) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=layout=txt_0054dedb")

@@ -6,8 +6,9 @@
 // matching word of 0x00852de0. Leaves ebx = 0x00852de0, ecx = 0x00852dec, eax = the last shrd result,
 // edx = the high half of the last product; the flags are those of the final `cmp ebx, 0x852de0`
 // (equal).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051fc9d
-void __cdecl FUN_0051fc9d(gp4::Regs* r) {
+void __cdecl AnimStep_ScaleBaseRatesByTimeStep(gp4::Regs* r) {
     const int16_t* const src = GP4_ARRAY(const int16_t, 0x00852dd4);
     uint16_t* const dst = GP4_ARRAY(uint16_t, 0x00852de0);
     uint32_t eax = 0u;
@@ -26,4 +27,4 @@ void __cdecl FUN_0051fc9d(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(0x00852de0u, 0x00852de0u));
 }
-GP4_IMPL(0x0051fc9d, FUN_0051fc9d, "regs() -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0051fc9d, AnimStep_ScaleBaseRatesByTimeStep, "regs() -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

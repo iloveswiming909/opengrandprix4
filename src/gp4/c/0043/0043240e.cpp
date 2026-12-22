@@ -22,8 +22,9 @@ static inline uint32_t subFlags(uint32_t left, uint32_t right) {
 // pushal; call 0x00432372; [esi+0x1d8] += eax; the larger (unsigned) of [esi+0x1d8] and
 // [esi+0x1dc] is stored to [esi+0xf0]; popal. The registers all come back; the flags are those
 // of `cmp eax, [esi+0x1dc]`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043240e
-void __cdecl FUN_0043240e(gp4::Regs* r) {
+void __cdecl PitStop_ExtendRefuelDeadlineByFuel_EAX_ESI(gp4::Regs* r) {
     gp4::Regs inner = *r;
     gp4::call_regs(0x00432372, inner);
 
@@ -35,4 +36,4 @@ void __cdecl FUN_0043240e(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | subFlags(total, limit);
 }
-GP4_IMPL(0x0043240e, FUN_0043240e, "regs(eax:i32, esi:ptr[0x1e8]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=state_00432372")
+GP4_IMPL(0x0043240e, PitStop_ExtendRefuelDeadlineByFuel_EAX_ESI, "regs(eax:i32, esi:ptr[0x1e8]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=state_00432372")

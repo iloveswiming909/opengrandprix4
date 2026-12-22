@@ -8,8 +8,9 @@
 // `jb`/`jae` are taken on the carry of the `cmp byte, 0xff` and of the test; one register block is
 // threaded through every call, so registers and flags are those of the last callee (the final compare
 // when the loop is left on the mode byte).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054b056
-void __cdecl FUN_0054b056(gp4::Regs* r) {
+void __cdecl NetLink_WaitWhilePartnerInLocalDialog(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -46,4 +47,4 @@ void __cdecl FUN_0054b056(gp4::Regs* r) {
     gp4::call_regs(0x0054fb87, c);
     *r = c;
 }
-GP4_IMPL(0x0054b056, FUN_0054b056, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0054b978+case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+script_0054d798+list_00549db9; gfields={0x007aafd3:u8{=0,0xff,0xff,0x80}, 0x007aafe0:u8{=0,0xff,5}, 0x007aafe1:u8{=0,0xff,0xff}, 0x008334a7:i32{=-1,0,5,0x20,0x100}, 0x008334ab:i32{=-1,0,5,0x20,0x100}, 0x008334af:u32{=0,1,2,3,5,6,7}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0054b056, NetLink_WaitWhilePartnerInLocalDialog, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0054b978+case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+script_0054d798+list_00549db9; gfields={0x007aafd3:u8{=0,0xff,0xff,0x80}, 0x007aafe0:u8{=0,0xff,5}, 0x007aafe1:u8{=0,0xff,0xff}, 0x008334a7:i32{=-1,0,5,0x20,0x100}, 0x008334ab:i32{=-1,0,5,0x20,0x100}, 0x008334af:u32{=0,1,2,3,5,6,7}}; emu=skip:win32 PeekMessageA")

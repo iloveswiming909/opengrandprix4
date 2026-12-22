@@ -6,7 +6,7 @@ struct Unknown_005ae9b0 { const uint32_t* Vptr00; };
 
 typedef uint32_t (__fastcall* Unknown_005ae9b0_Method)(Unknown_005ae9b0*, void*, uint32_t);
 
-// FUN_005ac7a0 installs the real vtable at 0x005f9c80. Its +0x78 slot
+// CAAudioDriverDX8EAX_Constructor installs the real vtable at 0x005f9c80. Its +0x78 slot
 // is FUN_005b3cd0, which queries a channel through the table at self+0x25c.
 // FUNCTION: GP4 0x005ae9b0
 uint32_t __fastcall FUN_005ae9b0(Unknown_005ae9b0* self, void* /*edx*/, uint32_t channel) {

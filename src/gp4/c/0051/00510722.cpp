@@ -6,8 +6,9 @@
 // table entry; the double at +0x18 is rounded with fistp into [0x6f2bf8], whose value >> 8 goes to
 // [0xa69884], and [0x6f2c08] is copied to [0xa69888]. popal restores every GPR; the flags are those of
 // the final `sar eax, 8`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00510722
-void __cdecl FUN_00510722(gp4::Regs* r) {
+void __cdecl CockpitBridge_Dead_HeadMotionAndRoll(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -29,4 +30,4 @@ void __cdecl FUN_00510722(gp4::Regs* r) {
                            ((static_cast<uint32_t>(rounded) >> 7) & 1u);
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00510722, FUN_00510722, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptr_00679d30")
+GP4_IMPL(0x00510722, CockpitBridge_Dead_HeadMotionAndRoll, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptr_00679d30")

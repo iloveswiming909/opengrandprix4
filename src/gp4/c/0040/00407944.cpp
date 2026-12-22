@@ -25,10 +25,11 @@ static inline uint32_t scaledDifference(int32_t from, int32_t to) {
     return static_cast<uint32_t>(scratch);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00407944
 // Four interpolations by the factor at 0x00627958: dest = round((a - b) * scale) + b.
 // Leaves eax = the last dest and the flags of the final add.
-void __cdecl FUN_00407944(gp4::Regs* r) {
+void __cdecl TrackPos_CalcAlongLineAtAcrossFrac(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x0062799c) =
         scaledDifference(GP4_GLOBAL(int32_t, 0x006279b0), GP4_GLOBAL(int32_t, 0x006279ac)) + GP4_GLOBAL(uint32_t, 0x006279ac);
     GP4_GLOBAL(uint32_t, 0x006279a0) =
@@ -44,4 +45,4 @@ void __cdecl FUN_00407944(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | additionFlags32(scaled, base);
 }
-GP4_IMPL(0x00407944, FUN_00407944, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00407944, TrackPos_CalcAlongLineAtAcrossFrac, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

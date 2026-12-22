@@ -16,8 +16,9 @@ static inline uint32_t CompareFlags(uint32_t lhs, uint32_t rhs, uint32_t carry) 
     return (SubtractFlags(lhs, rhs, lhs - rhs) & ~1u) | carry;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043c54b
-void __cdecl FUN_0043c54b(gp4::Regs* r) {
+void __cdecl TyreChoice_IsChangeDueSinceLastDecision_EAXnew_ESI_CF(gp4::Regs* r) {
     uint8_t* self = reinterpret_cast<uint8_t*>(r->esi);
     const int32_t input = static_cast<int32_t>(r->eax);
 
@@ -70,4 +71,4 @@ void __cdecl FUN_0043c54b(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | CompareFlags(lhs, rhs, carry);
 }
-GP4_IMPL(0x0043c54b, FUN_0043c54b, "regs(eax:i32, esi:ptr[0x240]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0043c54b, TyreChoice_IsChangeDueSinceLastDecision_EAXnew_ESI_CF, "regs(eax:i32, esi:ptr[0x240]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

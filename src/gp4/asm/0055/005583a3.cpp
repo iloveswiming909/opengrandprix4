@@ -5,8 +5,9 @@
 // shares a bit with eax, the word [0x00875d78 + 2k] is or-ed into the record word +0x78. Then
 // eax is or-ed into five record dwords by 0x00559bc0 (eax and edi unchanged). popal restores every
 // register; the flags are those left by that routine.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005583a3
-void __cdecl FUN_005583a3(gp4::Regs* r) {
+void __cdecl TrackFeat_MarkGroupKeysAndMasks_EAXbits_EDI(gp4::Regs* r) {
     const uint32_t bits = r->eax;
     const uint32_t record = r->edi;
     const uint32_t* const slotMask = GP4_ARRAY(const uint32_t, 0x00875d50);
@@ -18,4 +19,4 @@ void __cdecl FUN_005583a3(gp4::Regs* r) {
     }
     gp4::call_regs(0x00559bc0, *r);
 }
-GP4_IMPL(0x005583a3, FUN_005583a3, "regs(eax:u32, edi:ptr[0x80]:bytes) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x005583a3, TrackFeat_MarkGroupKeysAndMasks_EAXbits_EDI, "regs(eax:u32, edi:ptr[0x80]:bytes) -> (cf, pf, af, zf, sf, of)")

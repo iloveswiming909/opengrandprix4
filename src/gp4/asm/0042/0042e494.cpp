@@ -26,13 +26,14 @@ static inline uint32_t subFlags16(uint32_t left, uint32_t right) {
         | ((((left ^ right) & (left ^ result)) & 0x8000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042e494
 // Returns +1/-1 in eax (otherwise leaves eax alone) when |dx| < word 0x603b58, where dx is the
 // difference of the word +0xe2 of the ebx and esi records (or the result of 0x0040dc8a when bit 1 of
 // byte +0x9c is set on either record), and the words 0x604404/0x604406 have different signs: -1 when
 // 0x604406 is negative. edx is restored; the flags are those of the last flag-setting instruction
 // executed (cmp, xor, test, or the neg of eax).
-void __cdecl FUN_0042e494(gp4::Regs* r) {
+void __cdecl AiTraffic_LatGapOrCrossingSign_EAX(gp4::Regs* r) {
     uint8_t* first = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* second = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
 
@@ -69,4 +70,4 @@ void __cdecl FUN_0042e494(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042e494, FUN_0042e494, "regs(eax:u32, ebx:ptr[0xea]:bytes, esi:ptr[0xea]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0042e494, AiTraffic_LatGapOrCrossingSign_EAX, "regs(eax:u32, ebx:ptr[0xea]:bytes, esi:ptr[0xea]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

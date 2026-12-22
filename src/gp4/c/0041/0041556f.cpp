@@ -22,8 +22,9 @@ static inline uint32_t subFlags(uint32_t left, uint32_t right) {
 // eax = 0x00426947(eax = [0x6247b8], esi); when that result is above [0x604118] and
 // [0x624850] >= [0x625890] (signed) it is replaced by 0x4000. edx holds [0x624850] in the
 // second case; the flags are those of the last compare.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041556f
-void __cdecl FUN_0041556f(gp4::Regs* r) {
+void __cdecl AutoBrake_CornerCmdOrFull_RetEAX_Dead(gp4::Regs* r) {
     r->eax = GP4_GLOBAL(uint32_t, 0x006247b8);
     gp4::call_regs(0x00426947, *r);
 
@@ -41,4 +42,4 @@ void __cdecl FUN_0041556f(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041556f, FUN_0041556f, "regs(esi:ptr[0xfe]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0041556f, AutoBrake_CornerCmdOrFull_RetEAX_Dead, "regs(esi:ptr[0xfe]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

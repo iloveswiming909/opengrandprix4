@@ -11,8 +11,9 @@ static inline uint32_t parityFlag(uint32_t value) {
 // Writes AL into byte edx of the 0x1c-byte record selected by ((byte [esi+0x7c] & 0x3f) - 1),
 // capped at 21, in the table at 0x0062ffac. ecx is preserved; the flags are those of the final
 // "add ecx, 0x62ffac" (the imul before it is overwritten).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00434090
-void __cdecl FUN_00434090(gp4::Regs* r) {
+void __cdecl CoreCarEvt_SetRecordByte_AL_EDXofs_ESI(gp4::Regs* r) {
     uint8_t* body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     int32_t index = static_cast<int32_t>(GP4_FIELD(uint8_t, body, 0x7c) & 0x3fu) - 1;
     if (index > 0x15) {
@@ -32,4 +33,4 @@ void __cdecl FUN_00434090(gp4::Regs* r) {
         | ((~(offset ^ base) & (offset ^ record) & 0x80000000u) != 0u ? 0x800u : 0u);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00434090, FUN_00434090, "regs(esi:ptr[0x84]:bytes, edx:u32[0..27], eax:u32) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00434090, CoreCarEvt_SetRecordByte_AL_EDXofs_ESI, "regs(esi:ptr[0x84]:bytes, edx:u32[0..27], eax:u32) -> (cf, pf, af, zf, sf, of)")

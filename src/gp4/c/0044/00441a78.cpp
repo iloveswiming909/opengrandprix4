@@ -19,8 +19,9 @@ static inline uint32_t logicFlags8(uint32_t result) {
 // block's words +4 / +6; block word +0 gets bit 10, word +2 is cleared; record word +0x1e becomes 0x10 and
 // its bytes +0x48 (0xc0), +0x34 and +0x38 (0x80) get flag bits. eax / ebx / edi are saved and restored; the
 // flags are those of the last `or byte [edi + 0x48], 0x40`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00441a78
-void __cdecl FUN_00441a78(gp4::Regs* r) {
+void __cdecl FinishFlag_PlaceObjDef16OnFirstMainSeg(gp4::Regs* r) {
     uint8_t* block = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(GP4_GLOBAL(uint32_t, 0x0086850c) + 0x100u));
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(GP4_GLOBAL(uint32_t, 0x00891504)));
 
@@ -41,4 +42,4 @@ void __cdecl FUN_00441a78(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | logicFlags8(record[0x48]);
 }
-GP4_IMPL(0x00441a78, FUN_00441a78, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+words_008943a0+ptr_0086850c")
+GP4_IMPL(0x00441a78, FinishFlag_PlaceObjDef16OnFirstMainSeg, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+words_008943a0+ptr_0086850c")

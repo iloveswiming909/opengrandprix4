@@ -7,8 +7,9 @@
 // count, ecx = 0, edi = first record below the run, and the flags of the final
 // `sub edi, 0x160`.
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005547e6
-void __cdecl FUN_005547e6(gp4::Regs* r) {
+void __cdecl PitLane_MarkApproachSegsBeforePitEntry(gp4::Regs* r) {
     const int32_t raw = (int32_t)gp4::cdecl_<0x0040b0a4, uint32_t>();
     int32_t count = raw;
     if (count < 1) count = 1;
@@ -26,4 +27,4 @@ void __cdecl FUN_005547e6(gp4::Regs* r) {
     r->edi = rec;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x005547e6, FUN_005547e6, "regs() -> (eax, ecx, edi, cf, pf, af, zf, sf, of); globals=layout=win_0042b10d+word_0062d22a")
+GP4_IMPL(0x005547e6, PitLane_MarkApproachSegsBeforePitEntry, "regs() -> (eax, ecx, edi, cf, pf, af, zf, sf, of); globals=layout=win_0042b10d+word_0062d22a")

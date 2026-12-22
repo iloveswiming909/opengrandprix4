@@ -42,8 +42,9 @@ static inline int32_t idiv64(int64_t dividend, int32_t divisor, int32_t* remaind
     return (int32_t)((negativeDividend != (divisor < 0)) ? 0u - q : q);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041eba5
-void __cdecl FUN_0041eba5(gp4::Regs* r) {
+void __cdecl TrackSurf_RescaleOuterCtrlPointsBySegLen(gp4::Regs* r) {
     const int32_t ref = GP4_GLOBAL(int32_t, 0x0062785c);
     int32_t remainder;
 
@@ -70,4 +71,4 @@ void __cdecl FUN_0041eba5(gp4::Regs* r) {
     // flags of the final "add [0x637ffc], eax"
     r->eflags = (r->eflags & ~0x8d5u) | addFlags((uint32_t)from2, (uint32_t)quotient2);
 }
-GP4_IMPL(0x0041eba5, FUN_0041eba5, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0041eba5")
+GP4_IMPL(0x0041eba5, TrackSurf_RescaleOuterCtrlPointsBySegLen, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0041eba5")

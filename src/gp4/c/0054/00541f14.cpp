@@ -6,8 +6,9 @@
 // 0x300-byte table with 0x00541f51 (counter still nonzero) or finishes: byte 0x007a9792 = 0 and
 // byte 0x007a9791 = ~[0x007a9790] (al gets that value). Leaves the registers and flags of the
 // last callee / compare.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00541f14
-void __cdecl FUN_00541f14(gp4::Regs* r) {
+void __cdecl ScreenFade_DoOneStep(gp4::Regs* r) {
     if (GP4_GLOBAL(uint32_t, 0x007a9780) != 0u) {
         gp4::Regs c = *r;
         gp4::call_regs(0x00541e39, c);
@@ -28,4 +29,4 @@ void __cdecl FUN_00541f14(gp4::Regs* r) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(0u, 0u));
     }
 }
-GP4_IMPL(0x00541f14, FUN_00541f14, "regs(eax:u32, ebx:u32, esi:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00541f51")
+GP4_IMPL(0x00541f14, ScreenFade_DoOneStep, "regs(eax:u32, ebx:u32, esi:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00541f51")

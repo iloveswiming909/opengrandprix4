@@ -19,8 +19,9 @@ static inline uint32_t logicFlags32(uint32_t result) {
 // quotient of the byte distance by 0x160) and ORs 1 (same), 4 (negative) or 2 (positive) into the
 // state word 0x0062793c. eax = 0x00629f04; ecx and edx are those left by the two calls; edi is
 // preserved; the flags are those of the final `or [0x0062793c], n`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040cfc9
-void __cdecl FUN_0040cfc9(gp4::Regs* r) {
+void __cdecl PitAdj_LocatePointOnMainTrack_SetRelBits(gp4::Regs* r) {
     gp4::Regs call = *r;
     call.edi = GP4_GLOBAL(uint32_t, 0x00627938);
     gp4::call_regs(0x00406ebc, call);
@@ -49,4 +50,4 @@ void __cdecl FUN_0040cfc9(gp4::Regs* r) {
     r->edx = call.edx;
     r->eflags = (r->eflags & ~0x8d5u) | logicFlags32(state);
 }
-GP4_IMPL(0x0040cfc9, FUN_0040cfc9, "regs(eax:u32, edx:u32, edi:rec[0x8943a0,0x160,0..25]) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+ptr_00627938+scan_00406d4b+lap_0040cf8c")
+GP4_IMPL(0x0040cfc9, PitAdj_LocatePointOnMainTrack_SetRelBits, "regs(eax:u32, edx:u32, edi:rec[0x8943a0,0x160,0..25]) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+ptr_00627938+scan_00406d4b+lap_0040cf8c")

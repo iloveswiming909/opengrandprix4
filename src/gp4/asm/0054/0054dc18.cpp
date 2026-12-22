@@ -3,8 +3,9 @@
 
 // Writes the three-byte control sequence 07 01 00 at the string cursor edi and leaves edi pointing at
 // the last byte written (edi += 2). Flags are those of the `add edi, 2`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054dc18
-void __cdecl FUN_0054dc18(gp4::Regs* r) {
+void __cdecl Text_AppendCtrl07Mode1_EDI(gp4::Regs* r) {
     uint8_t* cursor = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     cursor[0] = 7;
     cursor[1] = 1;
@@ -13,4 +14,4 @@ void __cdecl FUN_0054dc18(gp4::Regs* r) {
     r->edi = r->edi + 2u;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0054dc18, FUN_0054dc18, "regs(edi:ptr[0x40]:bytes) -> (edi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0054dc18, Text_AppendCtrl07Mode1_EDI, "regs(edi:ptr[0x40]:bytes) -> (edi, cf, pf, af, zf, sf, of)")

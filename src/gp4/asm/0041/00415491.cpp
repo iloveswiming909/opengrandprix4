@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00415491
-void __cdecl FUN_00415491(gp4::Regs* r) {
+void __cdecl AutoBrake_ScaleBySegFlags_EAX_EDI_Dead(gp4::Regs* r) {
     const int32_t value = static_cast<int32_t>(r->eax);
     uint8_t* body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
@@ -37,4 +38,4 @@ void __cdecl FUN_00415491(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00415491, FUN_00415491, "regs(eax:i32, edi:ptr[0x59]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00415491, AutoBrake_ScaleBySegFlags_EAX_EDI_Dead, "regs(eax:i32, edi:ptr[0x59]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

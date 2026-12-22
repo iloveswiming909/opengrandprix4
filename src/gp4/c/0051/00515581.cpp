@@ -8,8 +8,9 @@
 // 0x04 of [esi + 0x89] is cleared (esi is the caller's record pointer, which the callees preserve) and
 // [0x00954169] = 0xff. The registers are those the callee chain leaves; the flags are those of the final
 // `and byte`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00515581
-void __cdecl FUN_00515581(gp4::Regs* r) {
+void __cdecl LcdElem0D_StartRunningClock_ESI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -49,4 +50,4 @@ void __cdecl FUN_00515581(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00515581, FUN_00515581, "regs(eax:u32, esi:ptr[0xa0]:bytes, edi:ptr[0x100]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=readout_00515187+glyph_0051d329+order_00418f8f+state_0044334d+player_0040f8d9+disp_005141b8+events_00514152")
+GP4_IMPL(0x00515581, LcdElem0D_StartRunningClock_ESI, "regs(eax:u32, esi:ptr[0xa0]:bytes, edi:ptr[0x100]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=readout_00515187+glyph_0051d329+order_00418f8f+state_0044334d+player_0040f8d9+disp_005141b8+events_00514152")

@@ -7,8 +7,9 @@
 // item record in esi, ebx = the midpoint (word +4 + word +8) >> 1 is the text position, the text at 0x00823100 is
 // drawn with 0x0054d211 and the flag byte is reset to 0. popal restores every general register; the flags are
 // those 0x0054cb4a leaves, i.e. the last flag writer before it.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053b5fc
-void __cdecl FUN_0053b5fc(gp4::Regs* r) {
+void __cdecl MenuDraw_TitleTrackName(gp4::Regs* r) {
     const uint32_t item = r->esi;
 
     gp4::Regs c = *r;
@@ -56,4 +57,4 @@ void __cdecl FUN_0053b5fc(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0053b5fc, FUN_0053b5fc, "regs(ebx:u32, ecx:u32, edx:u32, esi:ptr[0x20]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=textout_0054d211+trk_007ad894+cname_00838236+script_0053b570")
+GP4_IMPL(0x0053b5fc, MenuDraw_TitleTrackName, "regs(ebx:u32, ecx:u32, edx:u32, esi:ptr[0x20]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=textout_0054d211+trk_007ad894+cname_00838236+script_0053b570")

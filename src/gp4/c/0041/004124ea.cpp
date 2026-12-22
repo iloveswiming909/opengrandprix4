@@ -12,8 +12,10 @@ static inline uint32_t Shl20Flags(uint32_t value) {
         | (((before ^ result) >> 31) << 11);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nTyre_RearCircumference.
 // FUNCTION: GP4 0x004124ea
-void __cdecl FUN_004124ea(gp4::Regs* r) {
+void __cdecl Sim_CalcTimeStepRates(gp4::Regs* r) {
     const uint32_t value = GP4_GLOBAL(uint32_t, 0x00603854);
     const int32_t value16 = static_cast<int16_t>(value);
     uint32_t rem;
@@ -46,7 +48,7 @@ void __cdecl FUN_004124ea(gp4::Regs* r) {
     if (blend > 0x4000) blend = 0x4000;
     GP4_GLOBAL(int32_t, 0x006039c4) = blend;
 
-    // (value << 20) / DAT_006013d8; the DIV leaves the flags of the SHL.
+    // (value << 20) / g_nTyre_RearCircumference; the DIV leaves the flags of the SHL.
     const uint32_t quotient = gp4::div64(static_cast<uint64_t>(value) << 20, GP4_GLOBAL(uint32_t, 0x006013d8), &rem);
     GP4_GLOBAL(uint32_t, 0x00601cc8) = quotient;
 
@@ -56,4 +58,4 @@ void __cdecl FUN_004124ea(gp4::Regs* r) {
     r->edx = rem;
     r->eflags = (r->eflags & ~0x8d5u) | Shl20Flags(value);
 }
-GP4_IMPL(0x004124ea, FUN_004124ea, "regs() -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=state_004124ea")
+GP4_IMPL(0x004124ea, Sim_CalcTimeStepRates, "regs() -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=state_004124ea")

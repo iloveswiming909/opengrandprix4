@@ -8,8 +8,9 @@
 // with eax = [0x007ad894] * 4 + [0x00838e94] + 0x27a, the page refreshes 0x00527f81 and 0x0053cd0f, and post the
 // redraw message with 0x00549d12. Other commands only leave the flags of `cmp edx, 3`. The registers and flags are
 // what the last callee on the path leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054f4f5
-void __cdecl FUN_0054f4f5(gp4::Regs* r) {
+void __cdecl TrackMapBig_ViewPlusWrap_Handler(gp4::Regs* r) {
     const uint32_t command = r->edx;
     const uint32_t item = r->esi;
 
@@ -53,4 +54,4 @@ void __cdecl FUN_0054f4f5(gp4::Regs* r) {
     c.edx = 0u;
     *r = c;
 }
-GP4_IMPL(0x0054f4f5, FUN_0054f4f5, "regs(eax:u32, ebx:ptr[8]:layout=cell_005292c0, edx:u32{=1,2,3,2,3,0,4}, edi:ptr[8]:bytes, esi:ptr[0x40]:{0xd:u8{0,0,0,1,2,3,0x80,0x41}, 0x26:u32{0,0,1,2,0x10,0x20}, 0x2a:u32{0,1,2,3,0x10,0x31,0x100,0xffffffff}}) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=surfcopy_00549d55+frame_0082fd70+slots_005388ed+cells_00527eae+slot8_005388ba+anim_0052822a+list_00549db9+pool_00549db9; gfields={0x007ad894:u32[0..20], 0x00838e94:u32[0..90]}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0054f4f5, TrackMapBig_ViewPlusWrap_Handler, "regs(eax:u32, ebx:ptr[8]:layout=cell_005292c0, edx:u32{=1,2,3,2,3,0,4}, edi:ptr[8]:bytes, esi:ptr[0x40]:{0xd:u8{0,0,0,1,2,3,0x80,0x41}, 0x26:u32{0,0,1,2,0x10,0x20}, 0x2a:u32{0,1,2,3,0x10,0x31,0x100,0xffffffff}}) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=surfcopy_00549d55+frame_0082fd70+slots_005388ed+cells_00527eae+slot8_005388ba+anim_0052822a+list_00549db9+pool_00549db9; gfields={0x007ad894:u32[0..20], 0x00838e94:u32[0..90]}; emu=skip:win32 PeekMessageA")

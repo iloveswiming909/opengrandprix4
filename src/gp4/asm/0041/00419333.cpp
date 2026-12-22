@@ -44,8 +44,9 @@ static inline Clamped clampMagnitude(uint32_t value, uint32_t limit) {
     return c;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00419333
-void __cdecl FUN_00419333(gp4::Regs* r) {
+void __cdecl SteerHelp_LimitSteerAngle_ESI_CF(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t keep = r->eflags & ~kArithFlags;
 
@@ -83,4 +84,4 @@ void __cdecl FUN_00419333(gp4::Regs* r) {
     // stc after the last neg/cmp: CF forced, the other flags stay.
     r->eflags = keep | c.flags | gp4::CF;
 }
-GP4_IMPL(0x00419333, FUN_00419333, "regs(eax:u32, edx:u32, ebp:u32, esi:ptr[0x273]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00419333, SteerHelp_LimitSteerAngle_ESI_CF, "regs(eax:u32, edx:u32, ebp:u32, esi:ptr[0x273]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

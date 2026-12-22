@@ -8,8 +8,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004069d2
-void __cdecl FUN_004069d2(gp4::Regs* r) {
+void __cdecl TrackSeg_NextMainSegWrap_EDI(gp4::Regs* r) {
     // edi += 0x160; wrap to the table start 0x8943a0 when it reaches [0x866ecc] (unsigned).
     // The wrap is a plain mov, so every flag is that of the cmp.
     const uint32_t left = r->edi + 0x160u;
@@ -24,4 +25,4 @@ void __cdecl FUN_004069d2(gp4::Regs* r) {
     r->edi = (left < right) ? left : 0x008943a0u;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004069d2, FUN_004069d2, "regs(edi:u32) -> (edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004069d2, TrackSeg_NextMainSegWrap_EDI, "regs(edi:u32) -> (edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

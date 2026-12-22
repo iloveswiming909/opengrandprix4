@@ -2,8 +2,9 @@
 #include <gp4/types/CarDynamicData.h>
 
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00409793
-void __cdecl FUN_00409793(gp4::Regs* r) {
+void __cdecl Car_SetJacksDown_ESI(gp4::Regs* r) {
     CarDynamicData* body = reinterpret_cast<CarDynamicData*>(r->esi);
     body->unk_280 = 0;
     body->unk_27e = 0;
@@ -13,4 +14,4 @@ void __cdecl FUN_00409793(gp4::Regs* r) {
     body->unk_27c = 0;
     r->eax = 0;
 }
-GP4_IMPL(0x00409793, FUN_00409793, "regs(esi:ptr[0x28a]:bytes) -> (eax)")
+GP4_IMPL(0x00409793, Car_SetJacksDown_ESI, "regs(esi:ptr[0x28a]:bytes) -> (eax)")

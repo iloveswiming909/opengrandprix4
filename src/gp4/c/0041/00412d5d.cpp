@@ -22,16 +22,18 @@ static inline uint8_t* bytesAt(uint32_t address) {
     return reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(address));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nCarBody_YawRelGround, g_nGroundUnderCar_YawAngle, g_nSteer_LookAheadAngle, g_nSteer_LookAheadDist, g_nSteer_LookAheadMax, g_nSteer_LookAheadMin, g_nSteer_LookAheadPerSpeed, g_wSteer_TargetBearing.
 // FUNCTION: GP4 0x00412d5d
 // One physics step of the working car: esi = the input car. 0x00412bd1 and 0x00412b88 first derive the
-// steering value from the car's speed word (+0x9a) times DAT_006038cc >> 14 (looked up in the table at
+// steering value from the car's speed word (+0x9a) times g_nSteer_LookAheadPerSpeed >> 14 (looked up in the table at
 // 0x00601c48 when bits +0x8d & 2 and +0x162 & 8 select a grid slot, else clamped to
-// [DAT_006038c8, DAT_006038c4]; negated when +0x71 & 4), stored in DAT_00601acc. Then the records
+// [g_nSteer_LookAheadMin, g_nSteer_LookAheadMax]; negated when +0x71 & 4), stored in g_nSteer_LookAheadDist. Then the records
 // 0x639204 (ebx) and 0x638de8 (esi) go through 0x00412a3d, 0x004129e0, 0x004129fa, 0x00412938,
 // 0x0041284a, 0x004035c3, 0x00412c29, 0x00404796, 0x00401315 and 0x00412eeb; the angle difference to the
-// working car, corrected by (DAT_00638030 + DAT_00638dd0) >> 16, is clamped to +-0x2000 into
-// DAT_00601c60. Returns DAT_006034f0 in eax; esi and edi are saved and restored.
-void __cdecl FUN_00412d5d(gp4::Regs* r) {
+// working car, corrected by (g_nCarBody_YawRelGround + g_nGroundUnderCar_YawAngle) >> 16, is clamped to +-0x2000 into
+// g_wSteer_TargetBearing. Returns g_nSteer_LookAheadAngle in eax; esi and edi are saved and restored.
+void __cdecl Steer_CalcLookAheadSteerAngle_ESI_RetEAX(gp4::Regs* r) {
     const Unknown_00412d5d_Car* car = reinterpret_cast<const Unknown_00412d5d_Car*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs c = *r;
@@ -146,4 +148,4 @@ void __cdecl FUN_00412d5d(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x00412d5d, FUN_00412d5d, "regs(eax:u32, edx:u32, esi:ptr[0x420]:layout=car_00438aac+rec_00412b88) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+widths_00852c44+state_004127b3+work_00639204+fixed_0041284a+ranges_004322a6+ring_00405a12+links_00405a12+sign_00639652+state_00412b88+state_00431ffb+state_00412c29")
+GP4_IMPL(0x00412d5d, Steer_CalcLookAheadSteerAngle_ESI_RetEAX, "regs(eax:u32, edx:u32, esi:ptr[0x420]:layout=car_00438aac+rec_00412b88) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+widths_00852c44+state_004127b3+work_00639204+fixed_0041284a+ranges_004322a6+ring_00405a12+links_00405a12+sign_00639652+state_00412b88+state_00431ffb+state_00412c29")

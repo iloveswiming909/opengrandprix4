@@ -8,8 +8,9 @@
 // 0x00679c0c, 0x00679c10 and 0x00679c14, and the words [+0xe], 0x00934de8 and 0x00934e88 in
 // 0x00679c18/1a/1c. eax ends with its upper half from the last sar and its low word from cx; the flags
 // are those of the last `sar eax, 5`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00526465
-void __cdecl FUN_00526465(gp4::Regs* r) {
+void __cdecl Cam_LoadFocusCarPosAndAngles_ESI(gp4::Regs* r) {
     const uint32_t record = GP4_GLOBAL(uint32_t, 0x00679d30);
     const uint32_t edi = GP4_FIELD(uint32_t, record, 0x1c);
 
@@ -54,4 +55,4 @@ void __cdecl FUN_00526465(gp4::Regs* r) {
     r->edi = edi;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00526465, FUN_00526465, "regs() -> (eax, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptr_00679d30")
+GP4_IMPL(0x00526465, Cam_LoadFocusCarPosAndAngles_ESI, "regs() -> (eax, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptr_00679d30")

@@ -15,8 +15,9 @@ static __declspec(noinline) void RunSessionCheck(gp4::Regs& c) {
 // those of `cmp byte, 0xff`). Otherwise the guard is set, 0x00541a0a compares the two session ids and the equal case
 // runs the stale-entry scan 0x0053fc08, the unequal one 0x0053fcdf (pushal/popal around both: every register is
 // restored); the guard is cleared again. The flags are those the callee leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053fbdb
-void __cdecl FUN_0053fbdb(gp4::Regs* r) {
+void __cdecl Net_CheckTimeouts_Guarded(gp4::Regs* r) {
     const uint32_t guard = GP4_GLOBAL(uint8_t, 0x00830000);
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(guard, 0xffu));
     if (guard == 0xffu) {
@@ -37,4 +38,4 @@ void __cdecl FUN_0053fbdb(gp4::Regs* r) {
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
     GP4_GLOBAL(uint8_t, 0x00830000) = 0u;
 }
-GP4_IMPL(0x0053fbdb, FUN_0053fbdb, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0053fbdb, Net_CheckTimeouts_Guarded, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")

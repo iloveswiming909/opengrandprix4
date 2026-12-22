@@ -41,6 +41,7 @@ static inline uint32_t scaleQ14(int32_t a, int32_t b) {
     return static_cast<uint32_t>(static_cast<uint64_t>(product) >> 14);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00418afe
 // pushal wrapper: fills the car's 0xa8-byte slot (0x00418901: 0x00625abc + byte[esi+0x202] * 0xa8)
 // from the car record in esi (position dwords +0 / +4 / +8 into +0x10 / +0x18 / +0x14, the clamped
@@ -49,7 +50,7 @@ static inline uint32_t scaleQ14(int32_t a, int32_t b) {
 // 0x0060309c into +0x38.., zeros elsewhere, words +0xee / +0x62 into +0x90 / +0x94 and dword +0x26c
 // into +0), then lets 0x00418ef6 rebuild the status dword. Every register is restored by popal; the
 // flags are those 0x00418ef6 leaves.
-void __cdecl FUN_00418afe(gp4::Regs* r) {
+void __cdecl CarSound_FillRecord_TrackModelKeepFlags_ESI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs find = *r;
@@ -112,4 +113,4 @@ void __cdecl FUN_00418afe(gp4::Regs* r) {
     gp4::call_regs(0x00418ef6, status);
     r->eflags = (r->eflags & ~0x8d5u) | (status.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00418afe, FUN_00418afe, "regs(esi:ptr[0x304]:layout=slot_00418942) -> (cf, pf, af, zf, sf, of); globals=layout=telem_00418942")
+GP4_IMPL(0x00418afe, CarSound_FillRecord_TrackModelKeepFlags_ESI, "regs(esi:ptr[0x304]:layout=slot_00418942) -> (cf, pf, af, zf, sf, of); globals=layout=telem_00418942")

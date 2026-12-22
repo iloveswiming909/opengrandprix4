@@ -40,8 +40,9 @@ struct Unknown_0042f7fb_Car {
 // target offset (taken from the track side, the lane state +0xea, or the lane offset of 0x0042b88b /
 // the scaled state) differs from the lateral word +0x90 by less than the threshold. The flags are those
 // of the final or / and on the byte; eax / edx hold the intermediate target (ax = |target - +0x90| ).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042f7fb
-void __cdecl FUN_0042f7fb(gp4::Regs* r) {
+void __cdecl AiLane_UpdateOutOfLaneFlag(gp4::Regs* r) {
     Unknown_0042f7fb_Car* const car = reinterpret_cast<Unknown_0042f7fb_Car*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs c = *r;
@@ -104,4 +105,4 @@ void __cdecl FUN_0042f7fb(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | logicFlags8(car->FlagsCE);
 }
-GP4_IMPL(0x0042f7fb, FUN_0042f7fb, "regs(eax:u32, edx:u32, esi:rec[0x66fef0,0x41c,0..21]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+pair_0042e8e6+cars_0066fef0+links_00405a12+div_00403bb6+ringw_004291f4+carf_004036ca+carea_0042f6ee")
+GP4_IMPL(0x0042f7fb, AiLane_UpdateOutOfLaneFlag, "regs(eax:u32, edx:u32, esi:rec[0x66fef0,0x41c,0..21]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+pair_0042e8e6+cars_0066fef0+links_00405a12+div_00403bb6+ringw_004291f4+carf_004036ca+carea_0042f6ee")

@@ -21,6 +21,7 @@ static inline uint32_t cmpFlags8(uint32_t a8, uint32_t b8) {
         | ((((a ^ b) & (a ^ result)) & 0x80u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043283f
 // Car (esi) start-of-race / reset step, pushal ... popal: every register is preserved and the flags
 // are those of the last flag writer. Clears +0xcd bit 1, runs 0x432436 and 0x432933, clears +0x25d and
@@ -31,7 +32,7 @@ static inline uint32_t cmpFlags8(uint32_t a8, uint32_t b8) {
 // the car in [0x0066d82c] (when [0x007c2e6c] is nonzero) or in both [0x0066d820] and [0x00679d2c].
 // 0x43247d runs next and 0x432799 follows when the mode byte is exactly 0x80; the flags are those
 // of that callee, or of "cmp byte [0x007c2ea9], 0x80".
-void __cdecl FUN_0043283f(gp4::Regs* r) {
+void __cdecl PitStop_BeginService_ESI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs w = *r;
@@ -88,4 +89,4 @@ void __cdecl FUN_0043283f(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043283f, FUN_0043283f, "regs(eax:u32, edx:u32, esi:ptr[0x420]:layout=rec_0043259c+car_00431ffb+rec_00410894+rec_004087aa) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0066d8c0+state_00410894+state_004087aa+trk_007ad894+circ_007adb50+codes_0043ba12+curves_0062ecb0+div_0060138c+state_0043c1ba+state_0043c4d9+state_004088c2+state_00408998+counter_0040f0dd+state_0043260e+state_004327cd+state_00432372+temp_00602b50+state_0040edc3+state_0040efa2")
+GP4_IMPL(0x0043283f, PitStop_BeginService_ESI, "regs(eax:u32, edx:u32, esi:ptr[0x420]:layout=rec_0043259c+car_00431ffb+rec_00410894+rec_004087aa) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0066d8c0+state_00410894+state_004087aa+trk_007ad894+circ_007adb50+codes_0043ba12+curves_0062ecb0+div_0060138c+state_0043c1ba+state_0043c4d9+state_004088c2+state_00408998+counter_0040f0dd+state_0043260e+state_004327cd+state_00432372+temp_00602b50+state_0040edc3+state_0040efa2")

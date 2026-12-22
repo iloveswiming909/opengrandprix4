@@ -19,13 +19,14 @@ static inline uint32_t cmpFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00406ebc
 // Settles a position (eax, edx = x, z; edi = a track segment, a pit record being replaced by its link
 // [edi + 0x44]) on the segment ring: [0x6278c0] / [0x6278c8] = position, 0x00406ac7 finds the record
 // (result in 0x00629f04 / 0x00629f0c) and 0x004067b7 (slot ebx = 0) refines it. Leaves edi = [0x629f0c]
 // and eax = [0x629f04]; when |eax| >= 2 the pair is passed through 0x00406d4b. edx = |eax|; ebx is
 // preserved.
-void __cdecl FUN_00406ebc(gp4::Regs* r) {
+void __cdecl TrackPos_FindMainSegForPoint_WithFullLapFallback(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x006278c0) = r->eax;
     GP4_GLOBAL(uint32_t, 0x006278c8) = r->edx;
 
@@ -57,4 +58,4 @@ void __cdecl FUN_00406ebc(gp4::Regs* r) {
     r->edi = s.edi;
     r->eflags = (r->eflags & ~0x8d5u) | (s.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00406ebc, FUN_00406ebc, "regs(eax:u32, edx:u32, edi:rec[0x8943a0,0x160,0..25]) -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+state_004381ab")
+GP4_IMPL(0x00406ebc, TrackPos_FindMainSegForPoint_WithFullLapFallback, "regs(eax:u32, edx:u32, edi:rec[0x8943a0,0x160,0..25]) -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+state_004381ab")

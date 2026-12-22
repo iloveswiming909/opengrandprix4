@@ -8,8 +8,9 @@
 // first part then receives a negated/copied arrangement of them. Register routine: ebx = block
 // base, esi = the bracketing record, ebp = t, edx = high half of the last product; flags from the
 // last neg.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054ffcf
-void __cdecl FUN_0054ffcf(gp4::Regs* r) {
+void __cdecl RainDrops_InterpSpawnQuadForCamStep(gp4::Regs* r) {
     int32_t* const out = &GP4_GLOBAL(int32_t, 0x009351fc);
     const int32_t* rec = &GP4_GLOBAL(int32_t, 0x00934f7c);
     if (GP4_GLOBAL(uint8_t, 0x00934f64) != 0) rec = &GP4_GLOBAL(int32_t, 0x009350bc);
@@ -47,4 +48,4 @@ void __cdecl FUN_0054ffcf(gp4::Regs* r) {
     r->ebp = t;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::neg32(a));
 }
-GP4_IMPL(0x0054ffcf, FUN_0054ffcf, "regs() -> (eax, ebx, edx, esi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=param_0054ffcf+vals_0054ffcf")
+GP4_IMPL(0x0054ffcf, RainDrops_InterpSpawnQuadForCamStep, "regs() -> (eax, ebx, edx, esi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=param_0054ffcf+vals_0054ffcf")

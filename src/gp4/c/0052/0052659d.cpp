@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/x87.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052659d
 // Hand-written register routine (ebx = a record of five signed words; esi becomes the car record
 // [0x679d30]). Sets the three angles 0x679b90/0x679b5c, 0x679b5e and 0x891510 from the words
@@ -13,7 +14,7 @@
 // [0x95417c]) give 0x7a8dd4/d8/dc, and 0x9e1794 = 0x7a8dd8 - 8 * word +6 of the car's segment record
 // (+0x1c). Finally 0x52652c adds the record words +6/+8/+0xa: eax, edx, ebp and the flags are its.
 // ecx is the slot address on the first path, else unchanged.
-void __cdecl FUN_0052659d(gp4::Regs* r) {
+void __cdecl CarCam_PlaceEyeFromRecord_EBX(gp4::Regs* r) {
     const uint8_t* rec = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->ebx));
     gp4::Regs c = *r;
     c.st_in = 0;
@@ -105,4 +106,4 @@ void __cdecl FUN_0052659d(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x0052659d, FUN_0052659d, "regs(ebx:ptr[0x10]:bytes, ecx:u32) -> (eax, ecx, edx, esi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x00679d30:ptr[0x420]:layout=car_0042ba87+slot_0041b3d9, 0x00679bdc:u32{=0,0,1}, 0x0095416a:u8{=0,1,2}, 0x00874fb4:u32{=0,1}, 0x006020b0*22/0x60:f64[-1000000..1000000], 0x006020b8*22/0x60:f64[-1000000..1000000], 0x006020c0*22/0x60:f64[-1000000..1000000], 0x006020c8*22/0x60:f64[-1000000..1000000], 0x006020d8*22/0x60:f64[-1000000..1000000], 0x00875200:u32, 0x00875204:u32}")
+GP4_IMPL(0x0052659d, CarCam_PlaceEyeFromRecord_EBX, "regs(ebx:ptr[0x10]:bytes, ecx:u32) -> (eax, ecx, edx, esi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x00679d30:ptr[0x420]:layout=car_0042ba87+slot_0041b3d9, 0x00679bdc:u32{=0,0,1}, 0x0095416a:u8{=0,1,2}, 0x00874fb4:u32{=0,1}, 0x006020b0*22/0x60:f64[-1000000..1000000], 0x006020b8*22/0x60:f64[-1000000..1000000], 0x006020c0*22/0x60:f64[-1000000..1000000], 0x006020c8*22/0x60:f64[-1000000..1000000], 0x006020d8*22/0x60:f64[-1000000..1000000], 0x00875200:u32, 0x00875204:u32}")

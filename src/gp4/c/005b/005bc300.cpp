@@ -25,7 +25,7 @@ struct Unknown_005bc300 {
 // for `count` lines and seeds it: one vertex (0, 0, 0.5) for mode <= 1, else two vertices offset by
 // -(mode * k / width) and -(mode * k / height).
 // FUNCTION: GP4 0x005bc300
-int32_t __fastcall FUN_005bc300(Unknown_005bc300* self, void* /*edx*/, int32_t count, int32_t a2, int32_t a3,
+int32_t __fastcall LineBuffer_Recreate(Unknown_005bc300* self, void* /*edx*/, int32_t count, int32_t a2, int32_t a3,
                                 uint32_t color, int32_t mode) {
     using namespace gp4::x87;
     self->Field0c = a2;
@@ -72,5 +72,5 @@ int32_t __fastcall FUN_005bc300(Unknown_005bc300* self, void* /*edx*/, int32_t c
     self->VertexBuffer->Unlock();
     return 0;
 }
-GP4_IMPL(0x005bc300, FUN_005bc300,
+GP4_IMPL(0x005bc300, LineBuffer_Recreate,
          "thiscall(ptr[0x30]:{*bytes, 0x20:nptr[16]:com=IDirect3DVertexBuffer8}, i32[0..64], i32, i32, u32, i32[-2..5]) -> i32; globals=layout=d3ddev_00b2e808; gfields={0x009ed5b8:i32, 0x009ed5bc:i32}; comfail=off:IDirect3DDevice8::CreateVertexBuffer")

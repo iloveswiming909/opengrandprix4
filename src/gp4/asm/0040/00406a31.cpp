@@ -8,8 +8,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00406a31
-void __cdecl FUN_00406a31(gp4::Regs* r) {
+void __cdecl PitSeg_NextInZone_EDI_CF(gp4::Regs* r) {
     // edi += 0x160; carry set when the advanced edi is above [0x866ed4] (unsigned)
     const uint32_t left = r->edi + 0x160u;
     const uint32_t right = GP4_GLOBAL(uint32_t, 0x00866ed4);
@@ -24,4 +25,4 @@ void __cdecl FUN_00406a31(gp4::Regs* r) {
     r->edi = left;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00406a31, FUN_00406a31, "regs(edi:u32) -> (edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00406a31, PitSeg_NextInZone_EDI_CF, "regs(edi:u32) -> (edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

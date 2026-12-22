@@ -3,12 +3,12 @@
 
 using gp4::x87::Ext;
 
-#define DAT_00a69878 GP4_GLOBAL(int32_t, 0x00a69878)
-#define DAT_00a6987c GP4_GLOBAL(int32_t, 0x00a6987c)
-#define DAT_00a69880 GP4_GLOBAL(int32_t, 0x00a69880)
-#define DAT_00a69884 GP4_GLOBAL(int32_t, 0x00a69884)
-#define DAT_00a69888 GP4_GLOBAL(int32_t, 0x00a69888)
-#define DAT_00a6988c GP4_GLOBAL(int32_t, 0x00a6988c)
+#define g_dwBridgeVar_878 GP4_GLOBAL(int32_t, 0x00a69878)
+#define g_dwBridgeVar_87C GP4_GLOBAL(int32_t, 0x00a6987c)
+#define g_dwBridgeVar_880 GP4_GLOBAL(int32_t, 0x00a69880)
+#define g_dwBridgeVar_884 GP4_GLOBAL(int32_t, 0x00a69884)
+#define g_dwBridgeVar_888 GP4_GLOBAL(int32_t, 0x00a69888)
+#define g_dwBridgeVar_88C GP4_GLOBAL(int32_t, 0x00a6988c)
 #define DAT_00a4f5ac GP4_GLOBAL(int32_t, 0x00a4f5ac)
 #define DAT_00a4f5b0 GP4_GLOBAL(int32_t, 0x00a4f5b0)
 #define DAT_00a4f5b4 GP4_GLOBAL(int32_t, 0x00a4f5b4)
@@ -36,10 +36,11 @@ static int32_t wrap16(int32_t v) {
 // Builds the view matrix from the integer camera position/angles (x, y, z, three 16-bit angles):
 // translation, then three rotations, multiplied into the caller's matrix. Cached: does nothing
 // when the six inputs equal the last applied ones.
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dwBridgeVar_878, g_dwBridgeVar_87C, g_dwBridgeVar_880, g_dwBridgeVar_884, g_dwBridgeVar_888, g_dwBridgeVar_88C.
 // FUNCTION: GP4 0x00494c30
 void __cdecl Camera_BuildViewMatrix(float* matrix) {
-    int32_t px = DAT_00a69878, py = DAT_00a6987c, pz = DAT_00a69880;
-    int32_t a0 = DAT_00a69884, a1 = DAT_00a69888, a2 = DAT_00a6988c;
+    int32_t px = g_dwBridgeVar_878, py = g_dwBridgeVar_87C, pz = g_dwBridgeVar_880;
+    int32_t a0 = g_dwBridgeVar_884, a1 = g_dwBridgeVar_888, a2 = g_dwBridgeVar_88C;
     DAT_00a4f5ac = px;
     DAT_00a4f5b0 = py;
     DAT_00a4f5b4 = pz;

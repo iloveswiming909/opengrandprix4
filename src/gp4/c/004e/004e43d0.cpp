@@ -17,7 +17,7 @@ struct Unknown_004e43d0 {
 // dwords from the process heap into +4 and zeroes them (only when the allocation succeeded), clears
 // the dword at +0xc; returns this.
 // FUNCTION: GP4 0x004e43d0
-Unknown_004e43d0* __fastcall FUN_004e43d0(Unknown_004e43d0* self, void* /*edx*/, int32_t count) {
+Unknown_004e43d0* __fastcall Class_005f0f80_Constructor(Unknown_004e43d0* self, void* /*edx*/, int32_t count) {
     self->Count08 = count;
     self->Vptr00 = 0x005f0f80;
     self->Items04 = static_cast<uint32_t*>(
@@ -31,4 +31,4 @@ Unknown_004e43d0* __fastcall FUN_004e43d0(Unknown_004e43d0* self, void* /*edx*/,
     self->Field0c = 0;
     return self;
 }
-GP4_IMPL(0x004e43d0, FUN_004e43d0, "thiscall(ptr[0x10]:bytes, i32[-2..20]) -> u32")
+GP4_IMPL(0x004e43d0, Class_005f0f80_Constructor, "thiscall(ptr[0x10]:bytes, i32[-2..20]) -> u32")

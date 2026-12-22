@@ -6,8 +6,9 @@
 // byte 0x007c2ea9 is 0x80 and 0x00933aa4 otherwise; each is replaced by its neighbour (+2) when the
 // word 0x00875e92 is negative. popal restores every register; the flags are those of
 // `test word [0x875e92], 0xffff`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052702d
-void __cdecl FUN_0052702d(gp4::Regs* r) {
+void __cdecl ViewDir_SelectUnusedOffset_NoReader(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.esi = GP4_GLOBAL(uint32_t, 0x00679d30);
     gp4::call_regs(0x00409a38, c);
@@ -32,4 +33,4 @@ void __cdecl FUN_0052702d(gp4::Regs* r) {
     GP4_GLOBAL(uint16_t, 0x00933a9a) = value;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic16(GP4_GLOBAL(uint16_t, 0x00875e92)));
 }
-GP4_IMPL(0x0052702d, FUN_0052702d, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=order_00418f8f+carea_0042f6ee+carno_0066ff6c")
+GP4_IMPL(0x0052702d, ViewDir_SelectUnusedOffset_NoReader, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=order_00418f8f+carea_0042f6ee+carno_0066ff6c")

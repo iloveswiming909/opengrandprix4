@@ -8,8 +8,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return ((value & 1u) == 0u) ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00425be8
-void __cdecl FUN_00425be8(gp4::Regs* r) {
+void __cdecl Math_AvgEAX_EDX_RetEAX(gp4::Regs* r) {
     const uint32_t left = r->eax;
     const uint32_t right = r->edx;
     const uint32_t sum = left + right;
@@ -20,4 +21,4 @@ void __cdecl FUN_00425be8(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00425be8, FUN_00425be8, "regs(eax:u32, edx:u32) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00425be8, Math_AvgEAX_EDX_RetEAX, "regs(eax:u32, edx:u32) -> (eax, cf, pf, af, zf, sf, of)")

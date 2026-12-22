@@ -8,8 +8,9 @@
 // 0x0054d211). Back in the outer frame eax += 0x12, 0x0054cbd1 runs again and the text with id
 // [0x007ad894] + 0xac0 is drawn the same way; finally the flag byte is reset to 0. popal restores every
 // general register; the flags are those of the last callee (0x0054cb4a).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054f29d
-void __cdecl FUN_0054f29d(gp4::Regs* r) {
+void __cdecl TrackSelect_DrawCircuitAndCountryName(gp4::Regs* r) {
     const uint32_t item = r->esi;
 
     gp4::Regs c = *r;
@@ -67,4 +68,4 @@ void __cdecl FUN_0054f29d(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0054f29d, FUN_0054f29d, "regs(ebx:u32, ecx:u32, edx:u32, esi:ptr[0x20]:{4:u16,6:u16,8:u16,0xa:u16}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+trk_007ad894+script_all_00835846+textout_0054d211; gfields={0x00822248:i32{=0,100,0x4000,0x8000,0x10000,0x10100}}")
+GP4_IMPL(0x0054f29d, TrackSelect_DrawCircuitAndCountryName, "regs(ebx:u32, ecx:u32, edx:u32, esi:ptr[0x20]:{4:u16,6:u16,8:u16,0xa:u16}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+trk_007ad894+script_all_00835846+textout_0054d211; gfields={0x00822248:i32{=0,100,0x4000,0x8000,0x10000,0x10100}}")

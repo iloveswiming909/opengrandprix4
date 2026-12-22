@@ -21,8 +21,9 @@ static inline uint32_t szpFlags(uint32_t result, uint32_t signBit) {
 //   index >= 6: bit 7 of bytes[k] = bit k of code, k = 0..5, where code = 0 for value 0
 //               else clamp(value, 0x12, 0x50) - 0x11 (the low 7 bits are kept).
 // eax, ecx and edx are preserved; the flags are those of the last shift/rotate.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00410b8c
-void __cdecl FUN_00410b8c(gp4::Regs* r) {
+void __cdecl CarSetup_EncodeGearValue_EAXval_ECXidx_EDX(gp4::Regs* r) {
     const int32_t value = static_cast<int32_t>(r->eax);
     const int32_t index = static_cast<int32_t>(r->ecx);
     uint8_t* const bytes = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edx));
@@ -61,4 +62,4 @@ void __cdecl FUN_00410b8c(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00410b8c, FUN_00410b8c, "regs(eax:i32[-4..100], ecx:i32[0..12], edx:ptr[0x40]:bytes) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00410b8c, CarSetup_EncodeGearValue_EAXval_ECXidx_EDX, "regs(eax:i32[-4..100], ecx:i32[0..12], edx:ptr[0x40]:bytes) -> (cf, pf, af, zf, sf, of)")

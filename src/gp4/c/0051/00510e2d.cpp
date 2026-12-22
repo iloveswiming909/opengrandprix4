@@ -7,8 +7,9 @@
 //   wanted set, state already set: nothing changes; cl = mask | 0x80
 //   wanted set, state clear: the state bit is set; cl = 0
 // Only cl changes; the flags are those of the final `and cl,0` / `or cl,0x80`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00510e2d
-void __cdecl FUN_00510e2d(gp4::Regs* r) {
+void __cdecl Input_IsKeyNewlyPressed_ZF(gp4::Regs* r) {
     const uint32_t bit = r->ecx & 0xffu;
     const uint32_t index = bit >> 3;
     const uint32_t mask = 1u << (bit & 7u);
@@ -28,4 +29,4 @@ void __cdecl FUN_00510e2d(gp4::Regs* r) {
     r->ecx = (r->ecx & 0xffffff00u) | cl;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(cl));
 }
-GP4_IMPL(0x00510e2d, FUN_00510e2d, "regs(ecx:u32) -> (ecx, cf, pf, af, zf, sf, of); globals=layout=bitmap_00510e2d")
+GP4_IMPL(0x00510e2d, Input_IsKeyNewlyPressed_ZF, "regs(ecx:u32) -> (ecx, cf, pf, af, zf, sf, of); globals=layout=bitmap_00510e2d")

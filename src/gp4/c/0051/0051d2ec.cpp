@@ -6,8 +6,9 @@
 // pushal/popal pair, the glyph writer 0x0051d319 runs, except when [0x0088fe12] and [0x0093251c]
 // are both 0xff, which selects the alternate 0x0051d47a. popal restores every register but not the
 // flags, which are those the chosen routine leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051d2ec
-void __cdecl FUN_0051d2ec(gp4::Regs* r) {
+void __cdecl HudText_PutChar_AL(gp4::Regs* r) {
     const uint8_t bufferMode = GP4_GLOBAL(uint8_t, 0x0089152b);
     if (bufferMode == 1u) {
         uint32_t cursor = r->edi;
@@ -34,4 +35,4 @@ void __cdecl FUN_0051d2ec(gp4::Regs* r) {
     gp4::call_regs(target, c);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0051d2ec, FUN_0051d2ec, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, edi:ptr[0x40]:bytes) -> (edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=readout_00515187+glyph_0051d329")
+GP4_IMPL(0x0051d2ec, HudText_PutChar_AL, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, edi:ptr[0x40]:bytes) -> (edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=readout_00515187+glyph_0051d329")

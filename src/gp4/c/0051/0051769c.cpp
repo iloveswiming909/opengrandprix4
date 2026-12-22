@@ -16,8 +16,9 @@ static inline void SetAl(gp4::Regs& c, uint32_t value) {
 // 0x88fda0 at edi (past the header), looks up the driver name of the car number (byte +0x7c of the
 // car record [0x66d824]) through 0x51f2af (remembered in [0xa4b35c]) and copies it (0x516d94) after
 // those two bytes. Every register is preserved; the flags are those the name copy left.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051769c
-void __cdecl FUN_0051769c(gp4::Regs* r) {
+void __cdecl HudMsg_BuildRaceWonMsg_Bit7(gp4::Regs* r) {
     gp4::Regs c = *r;
 
     c.eax = 7u;
@@ -56,4 +57,4 @@ void __cdecl FUN_0051769c(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, nameFlags);
 }
-GP4_IMPL(0x0051769c, FUN_0051769c, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptrs_0066d818+carsel_0051754b+carno_0066ff6c")
+GP4_IMPL(0x0051769c, HudMsg_BuildRaceWonMsg_Bit7, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptrs_0066d818+carsel_0051754b+carno_0066ff6c")

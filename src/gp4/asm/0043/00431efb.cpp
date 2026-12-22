@@ -37,11 +37,13 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
 // eax = index into the pointer table at 0x0062a970, edx = base of an array of 0x160-byte records.
 // The entry gives a byte offset (added to edx) and a count; for each of count records the three
 // source words (+6, +8, +4 of the 16-byte source records following the 8-byte header) are copied to
-// record +0x16, +0x18, +0xa6, the first two negated when byte DAT_00868582 is negative. Leaves
+// record +0x16, +0x18, +0xa6, the first two negated when byte g_bTrack_PitSideSignFlag is negative. Leaves
 // ecx = 0, edx past the last record, ax = the last +4 word (eax unchanged for an empty entry) and,
 // with records, the flags of the final "add edx, 0x160" (else those of "or ecx, ecx").
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bTrack_PitSideSignFlag.
 // FUNCTION: GP4 0x00431efb
-void __cdecl FUN_00431efb(gp4::Regs* r) {
+void __cdecl PitBox_WriteProfileToSegs_EAXmode_EDXseg(gp4::Regs* r) {
     const Unknown_0062a970_Entry* entry = GP4_ARRAY(Unknown_0062a970_Entry*, 0x0062a970)[r->eax];
     uint32_t edx = r->edx + static_cast<uint32_t>(entry->Unknown00);
     uint32_t count = entry->Unknown04;
@@ -79,4 +81,4 @@ void __cdecl FUN_00431efb(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00431efb, FUN_00431efb, "regs(eax:u32[0..3], edx:ptr[0x600]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=state_00431efb")
+GP4_IMPL(0x00431efb, PitBox_WriteProfileToSegs_EAXmode_EDXseg, "regs(eax:u32[0..3], edx:ptr[0x600]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=state_00431efb")

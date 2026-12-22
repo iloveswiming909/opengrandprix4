@@ -11,8 +11,9 @@ static __declspec(noinline) uint32_t SlotAddress(uint32_t index) {
 // to 0x009679a4) up in the slot table 0x009e1b20; unless the slot is 0xffff, the texture entry
 // 0x006975ec + slot is remapped in place by 0x0051c59a. A zero count runs 2^32 times (do-while).
 // popal restores every register; the flags are those of the final `cmp ebp, [0x96a368]` (equal).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051c5fd
-void __cdecl FUN_0051c5fd(gp4::Regs* r) {
+void __cdecl Jip_FadeMipLevelsForFlaggedTextures(gp4::Regs* r) {
     uint32_t record = GP4_GLOBAL(uint32_t, 0x009658fc);
     uint32_t index = 0u;
     uint32_t count;
@@ -37,4 +38,4 @@ void __cdecl FUN_0051c5fd(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(index, count));
 }
-GP4_IMPL(0x0051c5fd, FUN_0051c5fd, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_0051cc50+lut_0051c59a+recs_0051c5fd")
+GP4_IMPL(0x0051c5fd, Jip_FadeMipLevelsForFlaggedTextures, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_0051cc50+lut_0051c59a+recs_0051c5fd")

@@ -7,8 +7,9 @@
 // with 3, appends the 0xa5e-dword table copy of 0x0040b511 right behind the state bytes and finally
 // converts the pointers back with 0x005139ed. popal restores every GPR; the flags are those the
 // last callee leaves (the equal `cmp esi, ebx` of 0x005139ed).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00520b1b
-void __cdecl FUN_00520b1b(gp4::Regs* r) {
+void __cdecl ReplaySnap_StoreLiveStateToSlot(gp4::Regs* r) {
     const uint32_t slot_index = r->eax;
     GP4_GLOBAL(uint16_t, 0x0066d8ba) = GP4_GLOBAL(uint16_t, 0x007ad892);
 
@@ -39,4 +40,4 @@ void __cdecl FUN_00520b1b(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00520b1b, FUN_00520b1b, "regs(eax:u32[0..3]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slot_00520b1b+copy_0063b814+links_0066fef0")
+GP4_IMPL(0x00520b1b, ReplaySnap_StoreLiveStateToSlot, "regs(eax:u32[0..3]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slot_00520b1b+copy_0063b814+links_0066fef0")

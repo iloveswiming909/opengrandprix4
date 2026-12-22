@@ -7,8 +7,9 @@ struct Unknown_0047ec60 { uint8_t Unknown00[4]; const uint8_t* Data04; uint32_t 
 // Compares the substring [pos, pos + n) of the counted string at `self` (clamped to the string end) with the
 // first n2 bytes of `other`: the shape of std::string::compare(pos, n, const char*, n2). Throws (via
 // 0x005ec3ec, "invalid string position") when pos is past the end.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0047ec60
-int32_t __fastcall FUN_0047ec60(Unknown_0047ec60* self, void* /*edx*/, uint32_t pos, uint32_t n, const uint8_t* other, uint32_t n2) {
+int32_t __fastcall AnsiStr_CompareRange(Unknown_0047ec60* self, void* /*edx*/, uint32_t pos, uint32_t n, const uint8_t* other, uint32_t n2) {
     if (self->Length08 < pos) {
         gp4::cdecl_<0x005ec3ec, void>();
     }
@@ -42,4 +43,4 @@ int32_t __fastcall FUN_0047ec60(Unknown_0047ec60* self, void* /*edx*/, uint32_t 
     return result;
 }
 
-GP4_IMPL(0x0047ec60, FUN_0047ec60, "thiscall(ptr[0x10]:{4:ptr[0x40]:u8{=0x61,0x61,0x62}, 8:u32{=3,4,5,8}}, u32{=0,1,2,3,3,4,9}, u32{=0,1,2,3,5,0x10}, ptr[0x40]:u8{=0x61,0x61,0x62}, u32{=0,1,2,3,4,5,8}) -> i32; emu=skip:win32 RaiseException")
+GP4_IMPL(0x0047ec60, AnsiStr_CompareRange, "thiscall(ptr[0x10]:{4:ptr[0x40]:u8{=0x61,0x61,0x62}, 8:u32{=3,4,5,8}}, u32{=0,1,2,3,3,4,9}, u32{=0,1,2,3,5,0x10}, ptr[0x40]:u8{=0x61,0x61,0x62}, u32{=0,1,2,3,4,5,8}) -> i32; emu=skip:win32 RaiseException")

@@ -7,8 +7,9 @@
 // plain unsigned) and written with Log_Write (0x005373bf). Each half is wrapped in pushal/popal, so every
 // general register comes back as it was except eax, which holds the dword loaded from [edx + 0x14] after
 // the first half. The flags are those the last Log_Write call leaves (popal does not restore them).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00537b0d
-void __cdecl FUN_00537b0d(gp4::Regs* r) {
+void __cdecl MemBlocks_LogAllocSizeAndAddress_EDX(gp4::Regs* r) {
     const uint32_t record = r->edx;
     const uint32_t allocatedSize = GP4_FIELD(uint32_t, record, 0x10);
 
@@ -59,4 +60,4 @@ void __cdecl FUN_00537b0d(gp4::Regs* r) {
     r->eax = address;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x00537b0d, FUN_00537b0d, "regs(edx:ptr[0x40]:{0x10:u32{0,1,5,100,12345,0x7fffffff,0x80000000,0xffffffff}, 0x14:u32{0,1,9,1000,0x400000,0x00823100,0x7fffffff,0xffffffff}}) -> (eax, cf, pf, af, zf, sf, of); gfields={0x00829778:u8{=0xff,0xff,0xff,0}, 0x00829777:u8{=0,1,2,2}, 0x00829779:u8{=0xff,0xff,0,1}, 0x00829794:u32{=0x3000,0x3004,0x3008}, 0x008339ae:u8{=0,1,2,0xff}}")
+GP4_IMPL(0x00537b0d, MemBlocks_LogAllocSizeAndAddress_EDX, "regs(edx:ptr[0x40]:{0x10:u32{0,1,5,100,12345,0x7fffffff,0x80000000,0xffffffff}, 0x14:u32{0,1,9,1000,0x400000,0x00823100,0x7fffffff,0xffffffff}}) -> (eax, cf, pf, af, zf, sf, of); gfields={0x00829778:u8{=0xff,0xff,0xff,0}, 0x00829777:u8{=0,1,2,2}, 0x00829779:u8{=0xff,0xff,0,1}, 0x00829794:u32{=0x3000,0x3004,0x3008}, 0x008339ae:u8{=0,1,2,0xff}}")

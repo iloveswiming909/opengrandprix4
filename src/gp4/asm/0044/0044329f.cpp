@@ -28,8 +28,9 @@ static inline uint32_t testFlags8(uint8_t value) {
 
 // Tests whether slot (al & 0x3f) - 1 (clamped to 0) is unflagged and has both keys at 0x20000000; the
 // result is the carry flag, the other flags are those of the last compare/test.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0044329f
-void __cdecl FUN_0044329f(gp4::Regs* r) {
+void __cdecl Driver_HasNoTimeAndInGarage_AL_CF(gp4::Regs* r) {
     const uint32_t value = r->eax;
     const uint8_t code = static_cast<uint8_t>(value);
     uint32_t flags;
@@ -61,4 +62,4 @@ void __cdecl FUN_0044329f(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (flags & ~1u) | carry;
 }
-GP4_IMPL(0x0044329f, FUN_0044329f, "regs(eax:u32) -> (cf, pf, af, zf, sf, of); globals=layout=flags_0066d909+keys_0044329f")
+GP4_IMPL(0x0044329f, Driver_HasNoTimeAndInGarage_AL_CF, "regs(eax:u32) -> (cf, pf, af, zf, sf, of); globals=layout=flags_0066d909+keys_0044329f")

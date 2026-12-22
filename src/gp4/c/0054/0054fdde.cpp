@@ -5,8 +5,9 @@
 // flags of `or esi, esi`. Otherwise it runs the stdcall routine 0x00503980 (one argument: the record)
 // between a pushal/popal pair (the registers come back, the flags stay those the callee left), then
 // 0x0054fe11 and 0x00549e2c, which keep the registers; `popal` restores every register.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054fdde
-void __cdecl FUN_0054fdde(gp4::Regs* r) {
+void __cdecl ProgressWin_RefreshGuiAndBar(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -24,4 +25,4 @@ void __cdecl FUN_0054fdde(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0054fdde, FUN_0054fdde, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9; gfields={0x0083e69e:nptr[16]:layout=box_0054fe11}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0054fdde, ProgressWin_RefreshGuiAndBar, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9; gfields={0x0083e69e:nptr[16]:layout=box_0054fe11}; emu=skip:win32 PeekMessageA")

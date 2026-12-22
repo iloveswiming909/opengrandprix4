@@ -7,8 +7,9 @@
 // 0x00835846) and 0x0052f1f0 then advances the line counter. The advanced esi is restored at the end; the other
 // registers and the flags are whatever the last callee leaves. The flags handed to the first callee are those of
 // the last compare executed in the chain. Assumes DF clear for the lodsb.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052f0c6
-void __cdecl FUN_0052f0c6(gp4::Regs* r) {
+void __cdecl FileInfo_PrintSessionLine_ESI(gp4::Regs* r) {
     const uint32_t advanced = r->esi + 1u;
     const uint32_t al = *reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     GP4_GLOBAL(uint8_t, 0x00826e3e) = static_cast<uint8_t>(al);
@@ -48,4 +49,4 @@ void __cdecl FUN_0052f0c6(gp4::Regs* r) {
     c.esi = advanced;
     *r = c;
 }
-GP4_IMPL(0x0052f0c6, FUN_0052f0c6, "regs(eax:u32, esi:ptr[0x40]:u8{0,1,2,3,0x44,0x80,0x7f,0xff}) -> (eax, ebx, esi, cf, pf, af, zf, sf, of); globals=layout=tab_00835846+lim_0052f1f0")
+GP4_IMPL(0x0052f0c6, FileInfo_PrintSessionLine_ESI, "regs(eax:u32, esi:ptr[0x40]:u8{0,1,2,3,0x44,0x80,0x7f,0xff}) -> (eax, ebx, esi, cf, pf, af, zf, sf, of); globals=layout=tab_00835846+lim_0052f1f0")

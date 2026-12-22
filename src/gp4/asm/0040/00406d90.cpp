@@ -16,11 +16,13 @@ static inline uint32_t cmpFlagsNoCarry(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) >> 20);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_pPitSeg_ZoneEnd, g_pPitSeg_ZoneStart.
 // FUNCTION: GP4 0x00406d90
-// Tests whether edi lies in the 0x420-byte window starting at DAT_00866ed0 or the one ending at
-// DAT_00866ed4: CF set when it does, clear otherwise. The other flags are those of the last
+// Tests whether edi lies in the 0x420-byte window starting at g_pPitSeg_ZoneStart or the one ending at
+// g_pPitSeg_ZoneEnd: CF set when it does, clear otherwise. The other flags are those of the last
 // "cmp edi, ..." executed; eax is preserved.
-void __cdecl FUN_00406d90(gp4::Regs* r) {
+void __cdecl PitSeg_IsWithin3SegsOfZoneEnds_CF(gp4::Regs* r) {
     const uint32_t position = r->edi;
     uint32_t bound = GP4_GLOBAL(uint32_t, 0x00866ed0);
     uint32_t flags;
@@ -49,4 +51,4 @@ void __cdecl FUN_00406d90(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags | carry;
 }
-GP4_IMPL(0x00406d90, FUN_00406d90, "regs(edi:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00406d90, PitSeg_IsWithin3SegsOfZoneEnds_CF, "regs(edi:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

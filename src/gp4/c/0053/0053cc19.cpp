@@ -10,8 +10,9 @@
 // current item id again (then it takes the first item). The winner's id goes to [0x0082fd45].
 // pushal/popal around the reports; ecx ends 0, esi = the winner, dl = its id, the arithmetic flags
 // are always ZF | PF (the `test` that found it, or the equal `cmp` of the id).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053cc19
-void __cdecl FUN_0053cc19(gp4::Regs* r) {
+void __cdecl Menu_MoveFocusToFocusableExitItem(gp4::Regs* r) {
     const uint32_t header = GP4_GLOBAL(uint32_t, 0x0082fd34);
     uint32_t hops = GP4_GLOBAL(uint8_t, 0x0082fd45);
     if (hops < 1u) {
@@ -56,4 +57,4 @@ void __cdecl FUN_0053cc19(gp4::Regs* r) {
     r->esi = node;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0053cc19, FUN_0053cc19, "regs(edx:u32) -> (ecx, edx, esi, cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+sel_0053cc19")
+GP4_IMPL(0x0053cc19, Menu_MoveFocusToFocusableExitItem, "regs(edx:u32) -> (ecx, edx, esi, cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+sel_0053cc19")

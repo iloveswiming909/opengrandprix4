@@ -74,7 +74,7 @@ static void* NewParameter(uint32_t id, const char* label) {
 // (slot +0xbc) for a byte, then builds a 5-entry slot table and registers five labelled parameters
 // (A..E: enable, attenuation, frequency, loop, priority = the byte argument as a float).
 // FUNCTION: GP4 0x005aa160
-Unknown_005aa160* __fastcall FUN_005aa160(Unknown_005aa160* self, void* /*edx*/, uint32_t id, uint32_t value,
+Unknown_005aa160* __fastcall Class_005f9c08_Constructor(Unknown_005aa160* self, void* /*edx*/, uint32_t id, uint32_t value,
                                           void** owner, uint32_t priority) {
     gp4::thiscall_<0x005ab660, uint32_t>(self, id, value);
     self->Vptr00 = GP4_ARRAY(const uint8_t, 0x005f9c08);
@@ -153,4 +153,4 @@ Unknown_005aa160* __fastcall FUN_005aa160(Unknown_005aa160* self, void* /*edx*/,
     self->Unknown8C = 0xff;
     return self;
 }
-GP4_IMPL(0x005aa160, FUN_005aa160, "thiscall(ptr[0xb8]:bytes, i32, i32, ptr[8]:{0:ptr[0xc8]:{0xbc:u32{=0x005cb680}}}, i32{=0,1,5,0x1ff}) -> u32")
+GP4_IMPL(0x005aa160, Class_005f9c08_Constructor, "thiscall(ptr[0xb8]:bytes, i32, i32, ptr[8]:{0:ptr[0xc8]:{0xbc:u32{=0x005cb680}}}, i32{=0,1,5,0x1ff}) -> u32")

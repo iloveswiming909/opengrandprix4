@@ -19,8 +19,9 @@ static inline uint32_t subFlags(uint32_t left, uint32_t right) {
         | (left < right ? 1u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043ec1a
-void __cdecl FUN_0043ec1a(gp4::Regs* r) {
+void __cdecl TrackSpeed_SetSectionLineCurvatures(gp4::Regs* r) {
     // pushal ... popal: every register comes back, only the flags of the last cmp/test remain
     const int32_t first = GP4_GLOBAL(int32_t, 0x0062ac48);
     uint32_t flags = 0x44u;   // "test [count], -1" with count == 0: ZF and PF
@@ -61,4 +62,4 @@ void __cdecl FUN_0043ec1a(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043ec1a, FUN_0043ec1a, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=ring_0043ec1a")
+GP4_IMPL(0x0043ec1a, TrackSpeed_SetSectionLineCurvatures, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=ring_0043ec1a")

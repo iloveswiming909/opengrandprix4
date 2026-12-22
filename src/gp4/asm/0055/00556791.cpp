@@ -20,8 +20,9 @@ static inline uint32_t Lerp(uint32_t to, uint32_t from, uint32_t t) {
 // 0x005565f3 and stored at +0x100/+0x104/+0x108/+0x10a (ebx = 0) or +0x10c/+0x110/+0x114/+0x116: the
 // distance, the bearing, the callee's ecx >> 6 and the first lerp >> 6 (sar). Finally the end point
 // becomes the start point (0x852cac.. = 0x852c8c.., 0x852cc4 = 0x852ca4).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00556791
-void __cdecl FUN_00556791(gp4::Regs* r) {
+void __cdecl TrackBound_InterpolateSectionInWorld_EBXside(gp4::Regs* r) {
     const uint32_t side = r->ebx;
 
     gp4::Regs c = *r;
@@ -103,4 +104,4 @@ void __cdecl FUN_00556791(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00556791, FUN_00556791, "regs(ebx:u32{=0,1}, esi:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=multiply_0040ce7b+lerp_00556791")
+GP4_IMPL(0x00556791, TrackBound_InterpolateSectionInWorld_EBXside, "regs(ebx:u32{=0,1}, esi:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=multiply_0040ce7b+lerp_00556791")

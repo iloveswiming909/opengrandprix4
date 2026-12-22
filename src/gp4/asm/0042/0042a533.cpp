@@ -10,6 +10,7 @@ struct Unknown_0042a533_Body {
     uint16_t UnknownE2;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042a533
 // esi / ebx = the two bodies. ax = difference of their words +0xe2 (or the 0x0040dc8a value when
 // either has bit 1 of +0x9c set), minus word 0x00603b98 when bit 3 of [esi+0xcc] is set, minus word
@@ -20,7 +21,7 @@ struct Unknown_0042a533_Body {
 // the cap) times word [0x00603854] >> 16, capped at word 0x00623e04. cx is negated for a negative
 // delta, sign-extended into eax and passed through 0x00426100: eax = ecx = its result, edx and the
 // flags are those of 0x00426100.
-void __cdecl FUN_0042a533(gp4::Regs* r) {
+void __cdecl AiFollow_CalcSpeedChangeToMatchCarEBX_RelSpeed_RetECX(gp4::Regs* r) {
     const Unknown_0042a533_Body* self = reinterpret_cast<const Unknown_0042a533_Body*>(static_cast<uintptr_t>(r->esi));
     const Unknown_0042a533_Body* other = reinterpret_cast<const Unknown_0042a533_Body*>(static_cast<uintptr_t>(r->ebx));
 
@@ -111,4 +112,4 @@ void __cdecl FUN_0042a533(gp4::Regs* r) {
     r->edx = call.edx;
     r->eflags = (r->eflags & ~0x8d5u) | (call.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0042a533, FUN_0042a533, "regs(eax:u32, ecx:u32, esi:ptr[0x225]:layout=car_0042a533, ebx:ptr[0x225]:layout=car_0042a533) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00426091+gap_0042a533")
+GP4_IMPL(0x0042a533, AiFollow_CalcSpeedChangeToMatchCarEBX_RelSpeed_RetECX, "regs(eax:u32, ecx:u32, esi:ptr[0x225]:layout=car_0042a533, ebx:ptr[0x225]:layout=car_0042a533) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00426091+gap_0042a533")

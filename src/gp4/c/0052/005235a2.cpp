@@ -5,8 +5,9 @@
 // 0x00516c2b in turn, then 0x00517800 when the byte [0x00852d8c] is set and 0x00516bb2 when the byte
 // [0x007aafd4] is set. One register block is threaded through the callees; the flags are those of the
 // last byte test or of the last callee that ran.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005235a2
-void __cdecl FUN_005235a2(gp4::Regs* r) {
+void __cdecl Hud_UpdateOverlaysPerFrame(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -27,4 +28,4 @@ void __cdecl FUN_005235a2(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x005235a2, FUN_005235a2, "regs(eax:u32, ecx:u32) -> (eax, ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptr_00679d30+keys_008245a0+clock_0066d814+gfx_0051d1df; gfields={0x0066d7a4:u8{=0,0xff}, 0x0066d844:u32{=0,1,5}, 0x0066d854:u32{=0,1}, 0x0066d848:u32{=0,1,100}, 0x00679b4e:u8{=0,1}, 0x007aafd4:u8{=0,0,1}, 0x007c2e72:u8{=0,0xff,1}, 0x00852d8c:u8{=0,1}, 0x007a8e18:ptr[0x400]:bytes, 0x006975c4:u32[0..0x40], 0x00679b3c:i32[0..3], 0x00679b2c:i32[0..3], 0x00679ba4:i32[0..3], 0x0088ff45:u8{=0,0xff,1}, 0x007ad88e:u8{=0,0x80,0xff}, 0x0088ff40:u32{0,1,100,5000,0x8000,0xffff0000}}")
+GP4_IMPL(0x005235a2, Hud_UpdateOverlaysPerFrame, "regs(eax:u32, ecx:u32) -> (eax, ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptr_00679d30+keys_008245a0+clock_0066d814+gfx_0051d1df; gfields={0x0066d7a4:u8{=0,0xff}, 0x0066d844:u32{=0,1,5}, 0x0066d854:u32{=0,1}, 0x0066d848:u32{=0,1,100}, 0x00679b4e:u8{=0,1}, 0x007aafd4:u8{=0,0,1}, 0x007c2e72:u8{=0,0xff,1}, 0x00852d8c:u8{=0,1}, 0x007a8e18:ptr[0x400]:bytes, 0x006975c4:u32[0..0x40], 0x00679b3c:i32[0..3], 0x00679b2c:i32[0..3], 0x00679ba4:i32[0..3], 0x0088ff45:u8{=0,0xff,1}, 0x007ad88e:u8{=0,0x80,0xff}, 0x0088ff40:u32{0,1,100,5000,0x8000,0xffff0000}}")

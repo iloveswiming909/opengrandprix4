@@ -47,8 +47,9 @@ static __declspec(noinline) uint8_t* fixedBody() {
 // into 0x60822c/30/34 and 0x623e18/1c/20 (the last adjusted by 0x4239dc when byte 0x60827d is set); that vector is
 // rotated by the body 0x622e98 (0x401f02) into 0x623e24/28/2c = 0x6081d4/d8/dc. Otherwise all those outputs are zero.
 // Then 0x423987 runs. eax = [0x623e2c] and edx = 0x622e98 on the computing path.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00423a18
-void __cdecl FUN_00423a18(gp4::Regs* r) {
+void __cdecl RigidBody_CalcAccelFromForceSums(gp4::Regs* r) {
     using namespace gp4::x87;
     gp4::Regs s = *r;
     s.st_in = 0;
@@ -113,4 +114,4 @@ void __cdecl FUN_00423a18(gp4::Regs* r) {
     r->ebp = s.ebp;
     r->eflags = s.eflags;
 }
-GP4_IMPL(0x00423a18, FUN_00423a18, "regs(eax:u32, ecx:u32, edx:u32, ebp:u32) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=view_00609860+state_00423987")
+GP4_IMPL(0x00423a18, RigidBody_CalcAccelFromForceSums, "regs(eax:u32, ecx:u32, edx:u32, ebp:u32) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=view_00609860+state_00423987")

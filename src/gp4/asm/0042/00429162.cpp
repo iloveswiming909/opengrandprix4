@@ -14,8 +14,9 @@ static __declspec(noinline) void ratioBanded(gp4::Regs& s) { gp4::call_regs(0x00
 // feeds the offset (ecx) through 0x00403938 (mode 7) and finishes with the ratio routine
 // 0x00403ab9 or 0x00403bb6. ebx, edi and ebp are restored; ecx = 7 on return, eax / edx / flags
 // come from the last callee.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00429162
-void __cdecl FUN_00429162(gp4::Regs* r) {
+void __cdecl Lateral_ConvertRatioPitToMain_EAX_EDX_EDI(gp4::Regs* r) {
     gp4::Regs s = *r;
     s.st_in = 0;
     s.st_out = 0;
@@ -58,4 +59,4 @@ void __cdecl FUN_00429162(gp4::Regs* r) {
     r->edx = s.edx;
     r->eflags = s.eflags;
 }
-GP4_IMPL(0x00429162, FUN_00429162, "regs(eax:i32[-0x80000..0x80000], edx:i32, edi:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+widths_00852c44+ring_008943a0+records_008943a0+div_00403bb6+words_008943a0")
+GP4_IMPL(0x00429162, Lateral_ConvertRatioPitToMain_EAX_EDX_EDI, "regs(eax:i32[-0x80000..0x80000], edx:i32, edi:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+widths_00852c44+ring_008943a0+records_008943a0+div_00403bb6+words_008943a0")

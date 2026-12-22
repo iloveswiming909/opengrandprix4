@@ -6,8 +6,9 @@
 // callee's flags are kept, CF is forced by the epilogue: callee CF set -> clc, eax = the callee's
 // eax; callee CF clear -> stc, eax = 1 unless the callee's ZF is set (then 0). All registers but
 // eax are saved and restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051dd74
-void __cdecl FUN_0051dd74(gp4::Regs* r) {
+void __cdecl Joy_ReadExtraButton3_RetEAX_CF(gp4::Regs* r) {
     const uint8_t key = GP4_GLOBAL(uint8_t, 0x007ab569);
     if (key == 0u) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(key, 0u) & ~gp4::flags::CF);
@@ -24,4 +25,4 @@ void __cdecl FUN_0051dd74(gp4::Regs* r) {
     r->eax = (c.eflags & gp4::flags::ZF) != 0u ? 0u : 1u;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags | gp4::flags::CF);
 }
-GP4_IMPL(0x0051dd74, FUN_0051dd74, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=bits_006f2d90+codes_0051dd08")
+GP4_IMPL(0x0051dd74, Joy_ReadExtraButton3_RetEAX_CF, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=bits_006f2d90+codes_0051dd08")

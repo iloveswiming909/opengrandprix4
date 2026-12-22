@@ -5,8 +5,9 @@
 // (ecx = index, edx = source). The 7 bytes are then copied to edx's original value (rep movsb).
 // eax = the last result, ecx = 0, edx = the source pointer; esi/edi are saved and restored. The
 // loop ends on `cmp ecx, 7` with ecx = 7, so ZF = PF = 1 and the rest clear (rep movsb keeps them).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00410c1b
-void __cdecl FUN_00410c1b(gp4::Regs* r) {
+void __cdecl CarSetup_DecodeGears7_EAXsrc_EDXdst(gp4::Regs* r) {
     const uint32_t source = r->eax;
     uint8_t* destination = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edx));
     uint8_t* buffer = GP4_ARRAY(uint8_t, 0x00601258);
@@ -30,4 +31,4 @@ void __cdecl FUN_00410c1b(gp4::Regs* r) {
     r->edx = source;
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x00410c1b, FUN_00410c1b, "regs(eax:ptr[0x10]:bytes, edx:ptr[0x10]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00410c1b, CarSetup_DecodeGears7_EAXsrc_EDXdst, "regs(eax:ptr[0x10]:bytes, edx:ptr[0x10]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of)")

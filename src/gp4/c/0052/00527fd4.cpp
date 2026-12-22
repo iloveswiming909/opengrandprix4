@@ -6,8 +6,9 @@
 // dword +8. When that is nonzero it becomes edx and esi, ebx/eax/ebp/ecx are loaded from the four dwords at the
 // old esi (+0/+4/+8/+0xc) and the empty routine 0x00531b3b runs. The registers and flags are those of the last
 // instruction executed on the path taken.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00527fd4
-void __cdecl FUN_00527fd4(gp4::Regs* r) {
+void __cdecl BmpBank_DrawBitmapEAX_AtOwnRect_NeverOpen(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -45,4 +46,4 @@ void __cdecl FUN_00527fd4(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00527fd4, FUN_00527fd4, "regs(eax:u32[0..1000], esi:ptr[0x10]:bytes, edi:ptr[8]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_005388ed+cells_00527eae+slot8_005388ba")
+GP4_IMPL(0x00527fd4, BmpBank_DrawBitmapEAX_AtOwnRect_NeverOpen, "regs(eax:u32[0..1000], esi:ptr[0x10]:bytes, edi:ptr[8]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_005388ed+cells_00527eae+slot8_005388ba")

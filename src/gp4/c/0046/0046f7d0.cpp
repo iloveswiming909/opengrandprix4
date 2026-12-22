@@ -13,8 +13,9 @@ struct Unknown_0046f7d0 {
 // Eases element `index` of the float table at +0xc84 toward the limit 0x005f07a4: adds (limit - x) * rate, but at
 // least the minimum step 0x005f079c, and snaps to the constant 0x402e40f1 once it reaches the limit. Sets the
 // dirty flag at +0xc98. Returns the final compare status bit (0x100 while x is below the limit).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0046f7d0
-int32_t __fastcall FUN_0046f7d0(Unknown_0046f7d0* self, void* /*edx*/, int32_t index) {
+int32_t __fastcall HandleCockpitLookLeft(Unknown_0046f7d0* self, void* /*edx*/, int32_t index) {
     using namespace gp4::x87;
     self->Dirty0c98 = 1;
     const float limit = GP4_GLOBAL(float, 0x005f07a4);
@@ -30,4 +31,4 @@ int32_t __fastcall FUN_0046f7d0(Unknown_0046f7d0* self, void* /*edx*/, int32_t i
     }
     return status;
 }
-GP4_IMPL(0x0046f7d0, FUN_0046f7d0, "thiscall(ptr[0xca0]:{0xc84*4/4:f32[-10..10]}, i32[0..3]) -> i32")
+GP4_IMPL(0x0046f7d0, HandleCockpitLookLeft, "thiscall(ptr[0xca0]:{0xc84*4/4:f32[-10..10]}, i32[0..3]) -> i32")

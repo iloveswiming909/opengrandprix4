@@ -3,8 +3,9 @@
 struct Unknown_00679d30 { uint8_t Unknown00[0x7d]; uint8_t Unknown7D; };
 struct Unknown_0066fef0 { uint8_t Unknown00[0x7a]; uint8_t Flags7A; uint8_t Unknown7B[0x12]; uint8_t Flags8D; };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00418f8f
-void __cdecl FUN_00418f8f(gp4::Regs* r) {
+void __cdecl Car_FindCarBehindFocusNotInPits_CF(gp4::Regs* r) {
     const Unknown_00679d30* owner = GP4_GLOBAL(const Unknown_00679d30*, 0x00679d30);
     uint32_t index = owner->Unknown7D;
     for (;;) {
@@ -25,4 +26,4 @@ void __cdecl FUN_00418f8f(gp4::Regs* r) {
         return;
     }
 }
-GP4_IMPL(0x00418f8f, FUN_00418f8f, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=list_0066fe3c+order_00418f8f")
+GP4_IMPL(0x00418f8f, Car_FindCarBehindFocusNotInPits_CF, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=list_0066fe3c+order_00418f8f")

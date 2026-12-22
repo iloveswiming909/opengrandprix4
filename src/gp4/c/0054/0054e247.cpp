@@ -11,8 +11,9 @@ static __declspec(noinline) uint32_t TableSlot(uint32_t index) {
 // from [0x00833f58]; the pushal/popal pairs restore every register. Then eax = 1 after a final
 // 0x54cb71 call. The flags are those of `cmp eax, 0x20` (counter 0x21) after the loop, else of the
 // initial `cmp dword [0x81e5c4], 0x40`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054e247
-void __cdecl FUN_0054e247(gp4::Regs* r) {
+void __cdecl Font_CheckLargestHeights_Unreferenced(gp4::Regs* r) {
     const uint32_t count = GP4_GLOBAL(uint32_t, 0x0081e5c4);
     uint32_t flags = gp4::flags::sub32(count, 0x40u);
     if (count >= 0x40u) {
@@ -44,4 +45,4 @@ void __cdecl FUN_0054e247(gp4::Regs* r) {
     r->eax = 1u;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0054e247, FUN_0054e247, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tab_0054e247")
+GP4_IMPL(0x0054e247, Font_CheckLargestHeights_Unreferenced, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tab_0054e247")

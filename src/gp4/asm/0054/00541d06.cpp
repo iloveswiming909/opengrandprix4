@@ -13,8 +13,9 @@ static_assert(sizeof(Slot_00b1b8d8) == 0x1c, "slot size");
 // from the host id [0x00ae6b64] (0x00541a0a, flags of its `cmp`), an id equal to [0x00b1bb40] with a nonzero
 // byte [0x0082fffd] also runs the dialog routine 0x00540054 (pushal/popal). ebx and ecx are saved and
 // restored; the flags are those of the last compare/callee that ran.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00541d06
-void __cdecl FUN_00541d06(gp4::Regs* r) {
+void __cdecl Net_FindPlayerSlotById_EAX_RetPtr(gp4::Regs* r) {
     const uint32_t id = r->eax;
     const Slot_00b1b8d8* slot = GP4_ARRAY(Slot_00b1b8d8, 0x00b1b8d8);
 
@@ -45,4 +46,4 @@ void __cdecl FUN_00541d06(gp4::Regs* r) {
     r->eax = 0u;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x00541d06, FUN_00541d06, "regs(eax:u32{=0,1,7,0x1f1f,0xffffffff,5,0x12345678}) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a+kind_00541cdb+slotsel_00540884+host_00b1bb40")
+GP4_IMPL(0x00541d06, Net_FindPlayerSlotById_EAX_RetPtr, "regs(eax:u32{=0,1,7,0x1f1f,0xffffffff,5,0x12345678}) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a+kind_00541cdb+slotsel_00540884+host_00b1bb40")

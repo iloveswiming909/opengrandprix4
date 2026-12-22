@@ -50,6 +50,7 @@ static void CallMenuText(uint32_t eax, uint32_t id, const char* text) {
     gp4::call_regs_cdecl<2>(0x005b4b50, regs, args);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004fdec0
 void __stdcall MenuBridge_ShowMessageBox(Unknown_004fdec0* message) {
     char text[0x200];

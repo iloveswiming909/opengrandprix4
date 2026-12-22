@@ -32,8 +32,9 @@ static inline uint32_t orFlags32(uint32_t value) {
 // car when byte [0x7a90fc] is 0xff; then runs 0x00410a65 for the car [0x66d820] (if any) and, with
 // [0x7aafd4] set and byte [0x8914e3] == 0xff, for the car [0x66d828]. pushal / popal restores every
 // register; the flags are those of the last flag writer (the callee after a call).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00410abf
-void __cdecl FUN_00410abf(gp4::Regs* r) {
+void __cdecl CarSetup_ReapplyPlayerCarsAfterGarage(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -77,4 +78,4 @@ void __cdecl FUN_00410abf(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d5u);
 }
-GP4_IMPL(0x00410abf, FUN_00410abf, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=setup_007adb54+trk_007ad894+circ_007adb50+codes_0043ba12+curves_0062ecb0+div_0060138c+wheel_00410a1c+state_0040fbf3+state_00410a65+state_0040fa01+send_004453d1; gfields={0x007a90fc:u8{=0xff,0xff,0,1}, 0x008914e3:u8{=0xff,0xff,0,1}}")
+GP4_IMPL(0x00410abf, CarSetup_ReapplyPlayerCarsAfterGarage, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=setup_007adb54+trk_007ad894+circ_007adb50+codes_0043ba12+curves_0062ecb0+div_0060138c+wheel_00410a1c+state_0040fbf3+state_00410a65+state_0040fa01+send_004453d1; gfields={0x007a90fc:u8{=0xff,0xff,0,1}, 0x008914e3:u8{=0xff,0xff,0,1}}")

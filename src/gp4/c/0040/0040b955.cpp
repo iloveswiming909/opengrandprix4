@@ -1,11 +1,12 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040b955
 // Runs the stepping routine 0x0040b8cd over the four corner points (-0x400, -0x400),
 // (-0x400, 0x400), (0x400, 0x400) and (0x400, -0x400) of the square of half-width 0x400.
 // esi/edi (step) and ebp (pass count) are passed through; ebx/ecx are reloaded before each
 // call; eax, ebx, ecx, edx and the flags are those of the last call.
-void __cdecl FUN_0040b955(gp4::Regs* r) {
+void __cdecl WeatherFc_Simulate4StartPoints(gp4::Regs* r) {
     // Flags of "neg ebx" / "neg ecx" on +-0x400: CF, PF and SF set.
     const uint32_t kNegFlags = 0x85u;
     gp4::Regs call = *r;
@@ -35,4 +36,4 @@ void __cdecl FUN_0040b955(gp4::Regs* r) {
     r->edx = call.edx;
     r->eflags = call.eflags;
 }
-GP4_IMPL(0x0040b955, FUN_0040b955, "regs(esi:u32, edi:u32, ebp:u32[1..40]) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=map_0040c43b")
+GP4_IMPL(0x0040b955, WeatherFc_Simulate4StartPoints, "regs(esi:u32, edi:u32, ebp:u32[1..40]) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=map_0040c43b")

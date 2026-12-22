@@ -80,8 +80,9 @@ static inline uint32_t fraction14(uint32_t num, uint32_t den, uint32_t* ebp) {
     return static_cast<uint32_t>(gp4::idiv64(static_cast<int64_t>(n) << 14, d, &remainder));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040705f
-void __cdecl FUN_0040705f(gp4::Regs* r) {
+void __cdecl TrackPos_CalcRunoffPitEdgeHeight_EDXside_EDI(gp4::Regs* r) {
     using namespace gp4::x87;
     uint8_t* rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     uint32_t edx = r->edx;
@@ -164,4 +165,4 @@ void __cdecl FUN_0040705f(gp4::Regs* r) {
     r->ebp = ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040705f, FUN_0040705f, "regs(edi:u32[8995744..8995744], edx:u32, ebp:u32) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); cases=400; globals=layout=state_0040705f+frac_0040705f+zeros_0040705f")
+GP4_IMPL(0x0040705f, TrackPos_CalcRunoffPitEdgeHeight_EDXside_EDI, "regs(edi:u32[8995744..8995744], edx:u32, ebp:u32) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); cases=400; globals=layout=state_0040705f+frac_0040705f+zeros_0040705f")

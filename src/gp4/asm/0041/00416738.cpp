@@ -1,13 +1,15 @@
 #include <gp4/gp4.h>
 #include <gp4/x87.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dTyre_LoadToFz, g_nFpu_ScratchInt.
 // FUNCTION: GP4 0x00416738
 // For each of the four records (ebx walks 0x006380d8 .. 0x00638cd8 in steps of 0x300, ecx = 0..3)
-// takes the dword [esi + 0x2ec + ecx*4], clamps it to 1..0xfa000 (kept in DAT_006f2bf4), scales it
-// by -DAT_00601440 in 80-bit precision and hands that on the x87 stack to 0x00411a22 with ecx = the
+// takes the dword [esi + 0x2ec + ecx*4], clamps it to 1..0xfa000 (kept in g_nFpu_ScratchInt), scales it
+// by -g_dTyre_LoadToFz in 80-bit precision and hands that on the x87 stack to 0x00411a22 with ecx = the
 // index. All GPRs are preserved by the pushal/popal pair; the flags are those of the loop's last
 // `cmp ebx, 0x638cd8` (equal).
-void __cdecl FUN_00416738(gp4::Regs* r) {
+void __cdecl Tyre_PrepLoadTermsAllWheels_ESI(gp4::Regs* r) {
     uint8_t* owner = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     uint32_t index = 0;
@@ -37,4 +39,4 @@ void __cdecl FUN_00416738(gp4::Regs* r) {
     // last executed flag writer: cmp ebx, 0x638cd8 with ebx equal -> ZF = PF = 1
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x00416738, FUN_00416738, "regs(esi:ptr[0x304]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00416738, Tyre_PrepLoadTermsAllWheels_ESI, "regs(esi:ptr[0x304]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

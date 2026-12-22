@@ -5,8 +5,9 @@
 // table at 0x7c2a5e; when the result differs from the global at 0x893e08 it is stored there and
 // at 0x866084. eax is the translated value; the flags are those of
 // `cmp eax, [0x893e08]` (the stores do not touch them).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00514e1c
-void __cdecl FUN_00514e1c(gp4::Regs* r) {
+void __cdecl LcdElem0F_RaceNumber_ESI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const int32_t slot = static_cast<int32_t>(GP4_FIELD(uint8_t, record, 0x7c) & 0x3fu) - 1;
     const uint32_t value = GP4_ARRAY(uint8_t, 0x007c2a5e)[slot];
@@ -19,4 +20,4 @@ void __cdecl FUN_00514e1c(gp4::Regs* r) {
     r->eax = value;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00514e1c, FUN_00514e1c, "regs(esi:ptr[0x84]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00514e1c, LcdElem0F_RaceNumber_ESI, "regs(esi:ptr[0x84]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

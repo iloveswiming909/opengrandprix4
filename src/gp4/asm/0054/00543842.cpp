@@ -6,6 +6,7 @@ static __declspec(noinline) uint32_t SlotPointer(uint32_t block, uint32_t slot) 
     return *reinterpret_cast<uint32_t*>(static_cast<uintptr_t>(block + slot * 4u + 0xcu));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00543842
 // Only acts when edx == 2. esi points at an object whose dword at +0xe is a block; the block's
 // dword +4 (a count) must be non-zero and the block's pointer array at +0xc is indexed by
@@ -13,7 +14,7 @@ static __declspec(noinline) uint32_t SlotPointer(uint32_t block, uint32_t slot) 
 // called (it clears that bit in the forty 0x20-byte records at 0x830bb4) and the bit is then set
 // on the selected record. eax, ebx and edi keep the values the original leaves; the flags are
 // those of the last compare/test/or.
-void __cdecl FUN_00543842(gp4::Regs* r) {
+void __cdecl DatalogMenu_LapRowSelect_Handler(gp4::Regs* r) {
     const uint32_t kind = r->edx;
     uint32_t flags = gp4::flags::sub32(kind, 2u);
     if (kind == 2u) {
@@ -43,4 +44,4 @@ void __cdecl FUN_00543842(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00543842, FUN_00543842, "regs(eax:u32, ebx:u32, edi:u32, edx:u32{=2,2,2,0,1,3}, esi:ptr[0x20]:layout=obj_00543842) -> (eax, ebx, edi, cf, pf, af, zf, sf, of); globals=layout=sel_00543842+recs_005438a0")
+GP4_IMPL(0x00543842, DatalogMenu_LapRowSelect_Handler, "regs(eax:u32, ebx:u32, edi:u32, edx:u32{=2,2,2,0,1,3}, esi:ptr[0x20]:layout=obj_00543842) -> (eax, ebx, edi, cf, pf, af, zf, sf, of); globals=layout=sel_00543842+recs_005438a0")

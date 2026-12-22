@@ -33,7 +33,7 @@ static inline void store_u32(uint8_t* p, uint32_t v) {
 
 // Builds the two triangles of one grid cell into the locked vertex buffer.
 // FUNCTION: GP4 0x004af720
-void __fastcall FUN_004af720(Unknown_004af720* self, void* /*edx*/, uint32_t* rectInput) {
+void __fastcall VertexGrid_WriteCell(Unknown_004af720* self, void* /*edx*/, uint32_t* rectInput) {
     uint32_t rect[6];
     if (self->VertexBuffer == nullptr) {
         return;
@@ -193,4 +193,4 @@ void __fastcall FUN_004af720(Unknown_004af720* self, void* /*edx*/, uint32_t* re
     }
     self->VertexBuffer->Unlock();
 }
-GP4_IMPL(0x004af720, FUN_004af720, "thiscall(ptr[0x400]:{0xf0:ptr[16]:com=IDirect3DVertexBuffer8, 0xf4:u32{=1,2}, 0xf8:u32{=1,2}}, nptr[0x20]:u32[0..4]) -> void")
+GP4_IMPL(0x004af720, VertexGrid_WriteCell, "thiscall(ptr[0x400]:{0xf0:ptr[16]:com=IDirect3DVertexBuffer8, 0xf4:u32{=1,2}, 0xf8:u32{=1,2}}, nptr[0x20]:u32[0..4]) -> void")

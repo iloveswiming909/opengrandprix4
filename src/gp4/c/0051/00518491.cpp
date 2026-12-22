@@ -15,8 +15,9 @@ static inline bool KeyDown(gp4::Regs& c, uint32_t key) {
 // each of them sets the latch to 0x80 and returns the value in eax. ecx is the last key test's
 // result and the flags are those of the last flag writer: the key test, or the `sub`/`add` on the
 // value (the stores do not touch them).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00518491
-void __cdecl FUN_00518491(gp4::Regs* r) {
+void __cdecl Sound_DebugAdjustValueByNumpadKeys_Unused(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -52,4 +53,4 @@ void __cdecl FUN_00518491(gp4::Regs* r) {
     r->ecx = c.ecx;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00518491, FUN_00518491, "regs(eax:u32) -> (eax, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keys_008245a0")
+GP4_IMPL(0x00518491, Sound_DebugAdjustValueByNumpadKeys_Unused, "regs(eax:u32) -> (eax, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keys_008245a0")

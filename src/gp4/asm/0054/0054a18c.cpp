@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054a18c
 // Copies a rectangle of 16-bit pixels inside the surface pair whose first base is the dword at
 // 0x822258 and whose second base is the dword at 0x822260, row pitch = dword at 0x82224c: the
@@ -9,7 +10,7 @@
 // nothing). All registers are preserved (pushal/popal); the flags are those of the last flag
 // writer: `sub ebp, ebx` / `sub ecx, eax` on the early exits, else the final `dec ecx` (row
 // counter reaching zero) with CF left over from the `add edi, ebx` row advance.
-void __cdecl FUN_0054a18c(gp4::Regs* r) {
+void __cdecl MenuScreen_SaveRectToBuf1B_Unreferenced(gp4::Regs* r) {
     const uint32_t y0 = r->eax;
     const uint32_t x0 = r->ebx;
     const uint32_t y1 = r->ecx;
@@ -49,4 +50,4 @@ void __cdecl FUN_0054a18c(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::dec32(1u, addFlags));
 }
-GP4_IMPL(0x0054a18c, FUN_0054a18c, "regs(eax:u32[0..7], ebx:u32[0..15], ebp:rel[ebx,1,-3..15], ecx:rel[eax,1,-3..7]) -> (cf, pf, af, zf, sf, of); globals=layout=surf_0054a12a+surf2_0054a18c")
+GP4_IMPL(0x0054a18c, MenuScreen_SaveRectToBuf1B_Unreferenced, "regs(eax:u32[0..7], ebx:u32[0..15], ebp:rel[ebx,1,-3..15], ecx:rel[eax,1,-3..7]) -> (cf, pf, af, zf, sf, of); globals=layout=surf_0054a12a+surf2_0054a18c")

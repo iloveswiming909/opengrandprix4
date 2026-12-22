@@ -49,8 +49,9 @@ static inline void NextRecord(gp4::Regs* r) {
 // 0x559310 (ax = 6), and between repeats [0x874b59] - 1 records cleared by 0x559244. Then it clears
 // (0x559244) records until one has bit dl in +0x3c, and clears that record through 0x559253 unless
 // +0x2c has bit dl. Leaves ebx on the last record, dh = ~dl, eax from the last al/ax writer.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00557083
-void __cdecl FUN_00557083(gp4::Regs* r) {
+void __cdecl TrackFeat_LayRepeatedOnOffBlocks_EBX_DL(gp4::Regs* r) {
     const uint8_t dl = static_cast<uint8_t>(r->edx);
     r->edx = (r->edx & 0xffff00ffu) | (static_cast<uint32_t>(static_cast<uint8_t>(~dl)) << 8);
 
@@ -163,4 +164,4 @@ void __cdecl FUN_00557083(gp4::Regs* r) {
         Call559253(r);
     }
 }
-GP4_IMPL(0x00557083, FUN_00557083, "regs(eax:u32, ecx:u32, edx:u32{=0x10,0x20,0x40,0x80,0xabcd0040,0x5a5a0010}, ebx:rec[0x8943a0,0x160,0..25], edi:ptr[0x6a]:u8{=0,0,0,1,0x7f,0x80,0xff}) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=layout=ring_008943a0+bits_0055616f+flags_00874b3e+pan_0055933e+walk_00557083")
+GP4_IMPL(0x00557083, TrackFeat_LayRepeatedOnOffBlocks_EBX_DL, "regs(eax:u32, ecx:u32, edx:u32{=0x10,0x20,0x40,0x80,0xabcd0040,0x5a5a0010}, ebx:rec[0x8943a0,0x160,0..25], edi:ptr[0x6a]:u8{=0,0,0,1,0x7f,0x80,0xff}) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=layout=ring_008943a0+bits_0055616f+flags_00874b3e+pan_0055933e+walk_00557083")

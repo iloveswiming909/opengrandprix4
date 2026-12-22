@@ -5,8 +5,9 @@
 // bit 0x10 when the input selected by the byte at 0x7ab558 is NOT active; when the bytes at 0x7ab559 and 0x7ab558
 // differ, bits 0x80 and 0x10 when the input selected by the byte at 0x7ab559 is NOT active. cl is cleared and bl
 // holds the last selector read; the flags are those of the last flag writer (the callee's, an `or`, or the `cmp`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051e2e2
-void __cdecl FUN_0051e2e2(gp4::Regs* r) {
+void __cdecl ControlAxes_ApplyGearButtons_ESI(gp4::Regs* r) {
     uint8_t* const record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     r->ecx = r->ecx & 0xffffff00u;
@@ -35,4 +36,4 @@ void __cdecl FUN_0051e2e2(gp4::Regs* r) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(v2));
     }
 }
-GP4_IMPL(0x0051e2e2, FUN_0051e2e2, "regs(esi:ptr[0x80], ebx:u32, ecx:u32, eax:u32) -> (eax, ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=bits_006f2d90+ctl_007ab548+sel_0051e2e2")
+GP4_IMPL(0x0051e2e2, ControlAxes_ApplyGearButtons_ESI, "regs(esi:ptr[0x80], ebx:u32, ecx:u32, eax:u32) -> (eax, ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=bits_006f2d90+ctl_007ab548+sel_0051e2e2")

@@ -30,8 +30,9 @@ static inline uint8_t MapGlyph(uint8_t ch) {
 // (0x27), the driver name of that car number (0x51f2af -> [0xa4b354], copied by 0x516d94) and runs
 // the closing empty/reset routines. Every register is preserved; the flags are those the name copy
 // (0x516d94) left.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005175cc
-void __cdecl FUN_005175cc(gp4::Regs* r) {
+void __cdecl HudMsg_BuildFastestLapMsg_Bit8(gp4::Regs* r) {
     gp4::Regs c = *r;
 
     c.eax = 8u;
@@ -83,4 +84,4 @@ void __cdecl FUN_005175cc(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, nameFlags);
 }
-GP4_IMPL(0x005175cc, FUN_005175cc, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keys_00675970+bits_005174cb")
+GP4_IMPL(0x005175cc, HudMsg_BuildFastestLapMsg_Bit8, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keys_00675970+bits_005174cb")

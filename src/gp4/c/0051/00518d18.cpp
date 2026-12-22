@@ -4,8 +4,9 @@
 // A byte equal to 0x80 (claimed) is checked with 0x00518d01 (eax = channel number, returns 0 / -1);
 // when that returns 0 the channel's bit is cleared in both masks 0x0088f700 / 0x0088f704 and the status
 // byte is reset to 0.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00518d18
-void __cdecl FUN_00518d18() {
+void __cdecl Sound_ReleaseFinishedChannels() {
     if (GP4_GLOBAL(uint8_t, 0x0095404c) != 0u) {
         return;
     }
@@ -25,4 +26,4 @@ void __cdecl FUN_00518d18() {
         channel++;
     } while (channel != 0x10u);
 }
-GP4_IMPL(0x00518d18, FUN_00518d18, "cdecl() -> void; globals=fuzz:i32+layout=full_00518b09")
+GP4_IMPL(0x00518d18, Sound_ReleaseFinishedChannels, "cdecl() -> void; globals=fuzz:i32+layout=full_00518b09")

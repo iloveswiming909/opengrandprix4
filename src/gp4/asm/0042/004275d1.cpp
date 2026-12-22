@@ -25,6 +25,7 @@ static inline uint16_t mulShr14Word(int16_t a, int16_t b) {
     return static_cast<uint16_t>(static_cast<uint32_t>(product) >> 14);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004275d1
 // esi = driver record (pointer to a paired block at +0x1b8, word +0x66, flag bytes +0x9c/+0xfe/
 // +0x122/+0x163, dword +0x1a0), edi = pair of word arrays. Interpolates two target words (the
@@ -33,7 +34,7 @@ static inline uint16_t mulShr14Word(int16_t a, int16_t b) {
 // flag bytes and returns in ax the second value moved toward it by word [esi+0x1a0] (Q14).
 // ebx = P; ecx = (eax high half, 0x00427579's ax); edx = ([esi+0x1a0] high half, last Q14 step);
 // the flags are those of the final 16-bit add.
-void __cdecl FUN_004275d1(gp4::Regs* r) {
+void __cdecl Car_CalcRefHeadingAtLatPos_ESI_EDI_RetAX(gp4::Regs* r) {
     uint8_t* driver = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* pair = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     uint8_t* block = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(GP4_FIELD(uint32_t, driver, 0x1b8)));
@@ -82,4 +83,4 @@ void __cdecl FUN_004275d1(gp4::Regs* r) {
     r->edx = (rate & 0xffff0000u) | step;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags16(step, moved);
 }
-GP4_IMPL(0x004275d1, FUN_004275d1, "regs(eax:u32, edi:ptr[0x1c4]:bytes, esi:ptr[0x41e]:layout=rec_004275d1) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x004275d1, Car_CalcRefHeadingAtLatPos_ESI_EDI_RetAX, "regs(eax:u32, edi:ptr[0x1c4]:bytes, esi:ptr[0x41e]:layout=rec_004275d1) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of)")

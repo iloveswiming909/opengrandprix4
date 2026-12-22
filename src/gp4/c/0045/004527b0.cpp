@@ -38,7 +38,7 @@ static int FloorToInt_004527b0(double v) {
 // [0x9fb0ac]x[0x9fb0b0]; cb is then invoked once per covered cell. Returns the triangle
 // counter (the count at loop exit).
 // FUNCTION: GP4 0x004527b0
-int __cdecl FUN_004527b0(CellCallback_004527b0 cb) {
+int __cdecl CollisionMesh_MapTrianglesToCells(CellCallback_004527b0 cb) {
     using namespace gp4::x87;
     const Ext c0 = ext_f32(GP4_GLOBAL(float, 0x005f0420));
     uint32_t i = 0;
@@ -143,4 +143,4 @@ int __cdecl FUN_004527b0(CellCallback_004527b0 cb) {
     }
     return (int)i;
 }
-GP4_IMPL(0x004527b0, FUN_004527b0, "cdecl(u32{=0x00452c30,0x00452c60}) -> i32; gfields={0x009fb0a0:ptr[24]:{0*4/6:ptr[64]:bytes,4*4/6:u16[0..7]},0x009fb0ac:u32{=1,2},0x009fb0b0:u32{=1,2},0x009fb0b4:f32[1..80],0x009fb0b8:f32[1..80],0x009fb0bc:ptr[96]:{0*4/24:u16[0..2],2*4/24:u16[0..2],4*4/24:u16[0..2]},0x009fb0c0:ptr[36]:{0*3/12:f32[-30..30],4*3/12:f32[-1..1],8*3/12:f32[-30..30]},0x009fb0c4:u32[0..4],0x0063ede4:f32[-40..-20],0x0063ede8:f32[20..40],0x0063edf4:f32[-40..-20],0x0063edf8:f32[20..40]}")
+GP4_IMPL(0x004527b0, CollisionMesh_MapTrianglesToCells, "cdecl(u32{=0x00452c30,0x00452c60}) -> i32; gfields={0x009fb0a0:ptr[24]:{0*4/6:ptr[64]:bytes,4*4/6:u16[0..7]},0x009fb0ac:u32{=1,2},0x009fb0b0:u32{=1,2},0x009fb0b4:f32[1..80],0x009fb0b8:f32[1..80],0x009fb0bc:ptr[96]:{0*4/24:u16[0..2],2*4/24:u16[0..2],4*4/24:u16[0..2]},0x009fb0c0:ptr[36]:{0*3/12:f32[-30..30],4*3/12:f32[-1..1],8*3/12:f32[-30..30]},0x009fb0c4:u32[0..4],0x0063ede4:f32[-40..-20],0x0063ede8:f32[20..40],0x0063edf4:f32[-40..-20],0x0063edf8:f32[20..40]}")

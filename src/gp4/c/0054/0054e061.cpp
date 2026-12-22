@@ -5,8 +5,9 @@
 // eax = [0x838c1c], ebp = [0x838c20], ecx = [0x838c24]) and runs the four steps with that register
 // file: the list insert 0x00549db9, 0x00531b3d, the text-edit scan 0x0054e093 and 0x00549e2c.
 // Registers and flags come back as the last step leaves them.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054e061
-void __cdecl FUN_0054e061(gp4::Regs* r) {
+void __cdecl XInput_RedrawBoxAndWaitFrame(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -21,4 +22,4 @@ void __cdecl FUN_0054e061(gp4::Regs* r) {
     gp4::call_regs(0x00549e2c, c);
     *r = c;
 }
-GP4_IMPL(0x0054e061, FUN_0054e061, "regs(edx:u32, esi:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=text_0054e12a+log_004fd730+list_00549db9; gfields={0x00838c14:ptr[0x10]:u32{=0xa20000,0xa20004,0xa20010,0xa20020,0xa20030}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0054e061, XInput_RedrawBoxAndWaitFrame, "regs(edx:u32, esi:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=text_0054e12a+log_004fd730+list_00549db9; gfields={0x00838c14:ptr[0x10]:u32{=0xa20000,0xa20004,0xa20010,0xa20020,0xa20030}}; emu=skip:win32 PeekMessageA")

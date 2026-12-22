@@ -32,8 +32,9 @@ static __declspec(noinline) uint32_t offsetPairSum(const uint8_t* ebx) {
     return first + second;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041a265
-void __cdecl FUN_0041a265(gp4::Regs* r) {
+void __cdecl FFB_CalcAligningTorque_ESI(gp4::Regs* r) {
     const uint8_t* owner = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t test = owner[0xcf] & 8u;
     if (test == 0u) {
@@ -63,4 +64,4 @@ void __cdecl FUN_0041a265(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(static_cast<uint64_t>(second) >> 32);
     r->eflags = (r->eflags & ~0x8d5u) | additionFlags32(before, delta);
 }
-GP4_IMPL(0x0041a265, FUN_0041a265, "regs(esi:ptr[0xd7]:bytes) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0041a265, FFB_CalcAligningTorque_ESI, "regs(esi:ptr[0xd7]:bytes) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

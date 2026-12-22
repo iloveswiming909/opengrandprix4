@@ -7,8 +7,9 @@
 // span [0x866ebc] whenever it reaches the ring end [0x866eb8]. esi advances by two, ebx ends on the
 // next record, ecx is spent by `loop` (zero) and the flags are those of the last `cmp ebx, end` or the
 // `sub ebx, span` that follows it.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00558a88
-void __cdecl FUN_00558a88(gp4::Regs* r) {
+void __cdecl TrackCmd_OpCF_SetSeg64Bit8Range(gp4::Regs* r) {
     const uint32_t before = r->esi;
     if (GP4_GLOBAL(uint8_t, 0x0086857c) != 2u) {
         r->esi = before + 2u;
@@ -35,4 +36,4 @@ void __cdecl FUN_00558a88(gp4::Regs* r) {
     r->ecx = 0u;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00558a88, FUN_00558a88, "regs(ebx:rec[0x8943a0,0x160,0..29], esi:ptr[8]:u16[1..40]) -> (ebx, ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+mode_0086857c")
+GP4_IMPL(0x00558a88, TrackCmd_OpCF_SetSeg64Bit8Range, "regs(ebx:rec[0x8943a0,0x160,0..29], esi:ptr[8]:u16[1..40]) -> (ebx, ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+mode_0086857c")

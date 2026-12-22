@@ -8,8 +8,9 @@
 // edx the handler left. pushal/popal (and the push/pop of eax) keep every register; the flags are
 // those 0x0053dbbc leaves.
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053d2c1
-void __cdecl FUN_0053d2c1(gp4::Regs* r) {
+void __cdecl MenuBridge_SendPointerEventToItem(gp4::Regs* r) {
     const uint32_t item = GP4_GLOBAL(uint32_t, 0x00a69878);
     const uint32_t mode = GP4_GLOBAL(uint32_t, 0x00a69880);
     uint8_t* const record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(item));
@@ -36,4 +37,4 @@ void __cdecl FUN_0053d2c1(gp4::Regs* r) {
     gp4::call_regs(0x0053dbbc, c);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0053d2c1, FUN_0053d2c1, "regs(eax:u32) -> (cf, pf, af, zf, sf, of); globals=layout=cur_0053d2c1")
+GP4_IMPL(0x0053d2c1, MenuBridge_SendPointerEventToItem, "regs(eax:u32) -> (cf, pf, af, zf, sf, of); globals=layout=cur_0053d2c1")

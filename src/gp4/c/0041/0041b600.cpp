@@ -55,16 +55,18 @@ static inline int32_t position(const Unknown_0041b600_Car* car) {
     return value;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nEngine_RevLimitExcessQ14, g_nEngine_RevLimitPowerFactorQ14, g_nEngine_ThrottleUsedQ14.
 // FUNCTION: GP4 0x0041b600
-// esi = car. DAT_006247a4 = max(0, ((pos - start) << 14) / span) with (start, span) chosen by bits
+// esi = car. g_nEngine_RevLimitExcessQ14 = max(0, ((pos - start) << 14) / span) with (start, span) chosen by bits
 // 1/5 of +0x21c (0x006039e4/0x006039e8), byte 0x0062fb4a (0x0062fb7c/0x0062fb80, both offset by
-// the span) or 0x00601314/0x00601318; DAT_00602bf4 = 0x4000 - min(that, 0x4000). The curve
+// the span) or 0x00601314/0x00601318; g_nEngine_RevLimitPowerFactorQ14 = 0x4000 - min(that, 0x4000). The curve
 // 0x00411891 (table 0x0062ee98) of pos, times 0x34d (byte 0x007c2ea9 == 0x80) or 0x357, / 0x358,
-// times [0x006013f0], rounded and floored at [0x0062ee90], is multiplied in Q14 by DAT_006258c4
+// times [0x006013f0], rounded and floored at [0x0062ee90], is multiplied in Q14 by g_nEngine_ThrottleUsedQ14
 // (word +0xee, or the larger of it and the behind-ratio vs 0x00601328 / 0x006258a4), [0x00601e98],
-// DAT_00602bf4, word 0x0062d204 and word +0xf6: eax = the product, flags of the last shrd.
+// g_nEngine_RevLimitPowerFactorQ14, word 0x0062d204 and word +0xf6: eax = the product, flags of the last shrd.
 // ebx, ecx and edx are saved and restored.
-void __cdecl FUN_0041b600(gp4::Regs* r) {
+void __cdecl Engine_CalcPower_ESI_RetEAX(gp4::Regs* r) {
     using namespace gp4::x87;
     const Unknown_0041b600_Car* car = reinterpret_cast<const Unknown_0041b600_Car*>(static_cast<uintptr_t>(r->esi));
 
@@ -144,4 +146,4 @@ void __cdecl FUN_0041b600(gp4::Regs* r) {
     r->eax = value;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041b600, FUN_0041b600, "regs(esi:ptr[0x228]:bytes) -> (eax, cf, pf, af, zf, sf, of); cases=200; globals=fuzz:i32+layout=state_0041b950+state_00411109+state_0041b600")
+GP4_IMPL(0x0041b600, Engine_CalcPower_ESI_RetEAX, "regs(esi:ptr[0x228]:bytes) -> (eax, cf, pf, af, zf, sf, of); cases=200; globals=fuzz:i32+layout=state_0041b950+state_00411109+state_0041b600")

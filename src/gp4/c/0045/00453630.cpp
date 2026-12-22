@@ -39,7 +39,7 @@ static int32_t ftol_005daabc(const gp4::x87::Ext& v) {
 }
 
 // FUNCTION: GP4 0x00453630
-uint8_t __cdecl FUN_00453630(float param_1, float param_2, float param_3, int32_t param_4, float param_5) {
+uint8_t __cdecl CollisionMesh_BeginQuery(float param_1, float param_2, float param_3, int32_t param_4, float param_5) {
     using namespace gp4::x87;
 
     float* const s1 = caller_slot(&param_1);   // caller's arg-1 dword (x)
@@ -238,4 +238,4 @@ uint8_t __cdecl FUN_00453630(float param_1, float param_2, float param_3, int32_
         } while (i < cell->Count04);
     }
 }
-GP4_IMPL(0x00453630, FUN_00453630, "cdecl(f32[-41000..41000], f32[-100000..100000], f32[-41000..41000], i32{=0,1}, f32{=0.0,0.0,30000.0,-20000.0}) -> u8; globals=layout=mesh_00453330")
+GP4_IMPL(0x00453630, CollisionMesh_BeginQuery, "cdecl(f32[-41000..41000], f32[-100000..100000], f32[-41000..41000], i32{=0,1}, f32{=0.0,0.0,30000.0,-20000.0}) -> u8; globals=layout=mesh_00453330")

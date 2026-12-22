@@ -25,7 +25,7 @@ struct GadgetHolder {
 // otherwise a parent gadget (index +0x44 into the gadget table) is converted recursively through its holder and then
 // its own offsets are applied. The edx register is left holding the parent index when the parent branch runs.
 // FUNCTION: GP4 0x005c2210
-void __cdecl FUN_005c2210(gp4::Regs* r, float* x, float* y) {
+void __cdecl Gadget_ScreenToLocal(gp4::Regs* r, float* x, float* y) {
     using namespace gp4::x87;
     GadgetHolder* self = (GadgetHolder*)r->ecx;
     if (self->Mode10 == 2) {
@@ -46,4 +46,4 @@ void __cdecl FUN_005c2210(gp4::Regs* r, float* x, float* y) {
     *y = narrow_f32(fchs(ext((double)p2->OffsetY114)) - ext((double)p2->Top88) + ext((double)*y));
     r->edx = (uint32_t)self->Parent44;
 }
-GP4_IMPL(0x005c2210, FUN_005c2210, "regs(ecx:ptr[0x60]:{0x10:u32{=0,1,2}, 0x30:f32[-4..4], 0x34:f32[-4..4], 0x44:u32{=0,1,2}}, edx:u32, arg0:ptr[8]:f32[-4..4], arg1:ptr[8]:f32[-4..4]) -> (edx); pop=8; gfields={0x00b3d52c*4/4:ptr[0x120]:{0x2c:u32{=0,1}, 0x84:f32[-4..4], 0x88:f32[-4..4], 0x110:f32[-4..4], 0x114:f32[-4..4]}, 0x00b35afc*2/4:ptr[0x60]:{0x10:u32{=2}, 0x30:f32[-4..4], 0x34:f32[-4..4], 0x44:u32{=0}}}")
+GP4_IMPL(0x005c2210, Gadget_ScreenToLocal, "regs(ecx:ptr[0x60]:{0x10:u32{=0,1,2}, 0x30:f32[-4..4], 0x34:f32[-4..4], 0x44:u32{=0,1,2}}, edx:u32, arg0:ptr[8]:f32[-4..4], arg1:ptr[8]:f32[-4..4]) -> (edx); pop=8; gfields={0x00b3d52c*4/4:ptr[0x120]:{0x2c:u32{=0,1}, 0x84:f32[-4..4], 0x88:f32[-4..4], 0x110:f32[-4..4], 0x114:f32[-4..4]}, 0x00b35afc*2/4:ptr[0x60]:{0x10:u32{=2}, 0x30:f32[-4..4], 0x34:f32[-4..4], 0x44:u32{=0}}}")

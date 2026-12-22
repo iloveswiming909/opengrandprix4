@@ -9,8 +9,9 @@ static inline uint32_t rotateLeft3(uint32_t value) { return (value << 3) | (valu
 // rol(h, 3) + byte if bit 0 is set. The hash is compared with the dword that follows the data
 // (`cmp eax, [esi]`); the caller reads the flags (equal = ZF). Result registers: eax = ebx = hash,
 // ecx = the new length, esi = the address after the data.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054166e
-void __cdecl FUN_0054166e(gp4::Regs* r) {
+void __cdecl NetPkt_StripAndVerifyChecksum_ZF(gp4::Regs* r) {
     const uint32_t length = GP4_GLOBAL(uint32_t, 0x007a97ac) - 4u;
     GP4_GLOBAL(uint32_t, 0x007a97ac) = length;
     const uint8_t* cursor = GP4_ARRAY(uint8_t, 0x007a97b0);
@@ -35,4 +36,4 @@ void __cdecl FUN_0054166e(gp4::Regs* r) {
     r->esi = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(cursor));
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(hash, stored));
 }
-GP4_IMPL(0x0054166e, FUN_0054166e, "regs() -> (eax, ebx, ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=packet_0054166e")
+GP4_IMPL(0x0054166e, NetPkt_StripAndVerifyChecksum_ZF, "regs() -> (eax, ebx, ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=packet_0054166e")

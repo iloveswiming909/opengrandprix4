@@ -24,8 +24,9 @@ struct Unknown_008943a0 {
     uint8_t Unknown135[0x2b];
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043fcc9
-void __cdecl FUN_0043fcc9(gp4::Regs* r) {
+void __cdecl RLCorner_FillNextCornerIndex134_Main(gp4::Regs* r) {
     uint32_t address = GP4_GLOBAL(uint32_t, 0x00866ecc) - 0x160u;
     uint8_t carried = reinterpret_cast<const Unknown_008943a0*>(static_cast<uintptr_t>(address))->UnknownB6;
     address -= 0x160u;
@@ -41,4 +42,4 @@ void __cdecl FUN_0043fcc9(gp4::Regs* r) {
     // pushal/popal restore every register; only the final "cmp edi, 0x8943a0" flags survive.
     r->eflags = (r->eflags & ~0x8d5u) | subtractionFlags32(address, 0x008943a0u);
 }
-GP4_IMPL(0x0043fcc9, FUN_0043fcc9, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_0043fcc9")
+GP4_IMPL(0x0043fcc9, RLCorner_FillNextCornerIndex134_Main, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_0043fcc9")

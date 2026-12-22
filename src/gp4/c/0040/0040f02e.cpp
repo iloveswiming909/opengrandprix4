@@ -26,13 +26,14 @@ static inline uint32_t cmpFlags(uint32_t a, uint32_t b) {
            ((((a ^ b) & (a ^ result)) >> 31) != 0u ? kOF : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040f02e
 // Car block in esi, partner block pointer in edi (passed through to 0x0040e9ac). Unless the
 // mode byte 0x007c2ea9 has bit 7 set it marks the block (0x0040f439) and, when the dword
 // +0xc0 is not the 0xc0000000 sentinel, stores (clock - [+0xc0]) - ratio into the dword table
 // at +0x20 indexed by byte +0x74. The pushal/popal pairs keep every register; the flags are
 // those of the last flag writer (test / cmp / and).
-void __cdecl FUN_0040f02e(gp4::Regs* r) {
+void __cdecl Timing_RecordSplitTime(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     const uint32_t mode = GP4_GLOBAL(uint8_t, 0x007c2ea9);
@@ -56,4 +57,4 @@ void __cdecl FUN_0040f02e(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~kArithFlags) | flags;
 }
-GP4_IMPL(0x0040f02e, FUN_0040f02e, "regs(esi:ptr[0xc8]:layout=pair_0040ea7d, edi:ptr[0x40]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0040e9ac")
+GP4_IMPL(0x0040f02e, Timing_RecordSplitTime, "regs(esi:ptr[0xc8]:layout=pair_0040ea7d, edi:ptr[0x40]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0040e9ac")

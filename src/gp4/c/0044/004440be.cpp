@@ -21,8 +21,9 @@ static inline uint32_t mulShr(uint32_t a, uint32_t b, int n, uint32_t* high) {
 //    0x200 is set, and 0x00444008.
 // The callees see the registers the original leaves; popal restores them all and the flags are those of the
 // final `dec ecx` (ZF/PF set, CF clear from the last `add esi, 0xe0`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004440be
-void __cdecl FUN_004440be(gp4::Regs* r) {
+void __cdecl Particles_UpdateAll_PerFrame(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x0062d1b3) = GP4_GLOBAL(uint8_t, 0x0066d8bf);
     GP4_GLOBAL(uint8_t, 0x0062d1b4) = GP4_GLOBAL(uint8_t, 0x0066d8c0);
     GP4_GLOBAL(uint8_t, 0x0062d1b5) = GP4_GLOBAL(uint8_t, 0x0066d8c1);
@@ -115,4 +116,4 @@ void __cdecl FUN_004440be(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x004440be, FUN_004440be, "regs() -> (cf, pf, af, zf, sf, of); wall=1800; globals=layout=trackgeo_008943a0+tbl_00868598+state_0040705f+state_00407af6+state_0040759e+trackfar_008943a0+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+pit_00406dbb+segflag_004381ab+w6_008943a0+rate_00603854+state_0066d8c0+parts_00854414")
+GP4_IMPL(0x004440be, Particles_UpdateAll_PerFrame, "regs() -> (cf, pf, af, zf, sf, of); wall=1800; globals=layout=trackgeo_008943a0+tbl_00868598+state_0040705f+state_00407af6+state_0040759e+trackfar_008943a0+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+pit_00406dbb+segflag_004381ab+w6_008943a0+rate_00603854+state_0066d8c0+parts_00854414")

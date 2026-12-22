@@ -6,8 +6,9 @@
 // 0x0066d8a4 bit 0x80 is flipped and 0x004e89b0 runs (reported with CF = 1); an already-set toggle
 // reports "no" (CF = 0). All general registers are preserved (pushal/popal); the flags are those
 // of the last flag writer (`test`, `or cl, 0x80`, `and cl, 0` or the callee) with CF replaced.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051f184
-void __cdecl FUN_0051f184(gp4::Regs* r) {
+void __cdecl RaceKeys_ShiftQReturnToPits_CF(gp4::Regs* r) {
     const uint32_t cl = r->ecx & 0xffu;
     uint32_t arith;
     bool run = false;
@@ -42,4 +43,4 @@ void __cdecl FUN_0051f184(gp4::Regs* r) {
     }
     r->eflags = flags;
 }
-GP4_IMPL(0x0051f184, FUN_0051f184, "regs(ecx:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=save_00510309+carbg_0066fef0+slotcar_00510abf+view_00a4df50+player_004e89b0+flags_0062ffa8")
+GP4_IMPL(0x0051f184, RaceKeys_ShiftQReturnToPits_CF, "regs(ecx:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=save_00510309+carbg_0066fef0+slotcar_00510abf+view_00a4df50+player_004e89b0+flags_0062ffa8")

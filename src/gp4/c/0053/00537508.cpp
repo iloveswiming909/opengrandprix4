@@ -3,8 +3,9 @@
 // Runs the four memory-block routines in order (0x0053754c, 0x005375f0, 0x0053751d, 0x005376aa).
 // Each is pushal / popal wrapped, so one register block is threaded through the calls and only the
 // flags of the last one remain visible.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00537508
-void __cdecl FUN_00537508(gp4::Regs* r) {
+void __cdecl ReplaySnap_ReallocBufferAndInitLayout(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -14,4 +15,4 @@ void __cdecl FUN_00537508(gp4::Regs* r) {
     gp4::call_regs(0x005376aa, c);
     *r = c;
 }
-GP4_IMPL(0x00537508, FUN_00537508, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00537508, ReplaySnap_ReallocBufferAndInitLayout, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

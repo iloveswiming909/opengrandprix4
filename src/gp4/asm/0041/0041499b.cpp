@@ -21,8 +21,9 @@ static inline uint32_t setLow16(uint32_t reg, uint16_t v) {
 // set the work is done by 0x00414886; otherwise the sign of +0x90 (angle gap >= 0x4000) or of +0xb4
 // (gap smaller; [0x00603c34] = 0xff, no change when +0xb4 is zero) picks bit 4 (negative) or 8 of
 // the byte at +0x6f. The flags are those of that `or`, or of `test word [esi+0xb4], 0xffff` = 0.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041499b
-void __cdecl FUN_0041499b(gp4::Regs* r) {
+void __cdecl Car_AI_FreePhysics_SetSteerTowardsTrack(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint8_t* other = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->edi));
 
@@ -51,4 +52,4 @@ void __cdecl FUN_0041499b(gp4::Regs* r) {
     rec[0x6f] |= negative ? 4u : 8u;
     r->eflags = (r->eflags & ~0x8d5u) | flagsLogic8(rec[0x6f]);
 }
-GP4_IMPL(0x0041499b, FUN_0041499b, "regs(edi:ptr[8]:bytes, esi:ptr[0x169]:layout=car_0041499b, eax:u32, edx:u32, ebp:u32) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0041499b, Car_AI_FreePhysics_SetSteerTowardsTrack, "regs(edi:ptr[8]:bytes, esi:ptr[0x169]:layout=car_0041499b, eax:u32, edx:u32, ebp:u32) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

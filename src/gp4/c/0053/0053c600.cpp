@@ -111,8 +111,9 @@ static uint32_t key_step(gp4::Regs* r, uint32_t& flags) {
     return 2u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053c600
-void __cdecl FUN_0053c600(gp4::Regs* r) {
+void __cdecl MenuKeys_TranslateSelectKeysToEvent_CF(gp4::Regs* r) {
     uint32_t code = 0u;
     const uint32_t open = GP4_GLOBAL(uint8_t, 0x0082fd49);
     uint32_t flags = gp4::flags::sub8(open, 0xffu);
@@ -137,4 +138,4 @@ void __cdecl FUN_0053c600(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0053c600, FUN_0053c600, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keyq_008245c0+menu_0084300a+state_0053d9a6+mouse_0053c500+sel_0053d8c5+key_0053c600")
+GP4_IMPL(0x0053c600, MenuKeys_TranslateSelectKeysToEvent_CF, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keyq_008245c0+menu_0084300a+state_0053d9a6+mouse_0053c500+sel_0053d8c5+key_0053c600")

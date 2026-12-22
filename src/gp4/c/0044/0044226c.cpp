@@ -23,8 +23,9 @@ static inline uint32_t cmpFlags32(uint32_t left, uint32_t right) {
 // [0x00630230], both byte offsets) with 0x0044214c; when it is found the cursor moves to the next record
 // (0xc bytes after a key with bit 31, else the dword +4 further) and 0x00442219 plays that record.
 // pushal / popal restore every register; the flags are those of the failed search, or of the final cmp.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0044226c
-void __cdecl FUN_0044226c(gp4::Regs* r) {
+void __cdecl CarAnimFb_ReplayLog_PlayFrame(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -45,4 +46,4 @@ void __cdecl FUN_0044226c(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0044226c, FUN_0044226c, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=clock_0066d814+list_0044214c+state_00433ff8+cursor_0063022c")
+GP4_IMPL(0x0044226c, CarAnimFb_ReplayLog_PlayFrame, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=clock_0066d814+list_0044214c+state_00433ff8+cursor_0063022c")

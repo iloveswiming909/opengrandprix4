@@ -9,7 +9,7 @@
 // unchanged (the original saves them on the stack), ebx is left on the entry that was found, and
 // the flags are those of the last expansion.
 // FUNCTION: GP4 0x0054c70c
-void __cdecl FUN_0054c70c(gp4::Regs* r) {
+void __cdecl Ini_WriteKeyedValue(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -46,4 +46,4 @@ void __cdecl FUN_0054c70c(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0054c70c, FUN_0054c70c, "regs(eax:u32{=0,1,2,3,4,5,0xffffffff,0x80,0xffffff80}, ebx:u32{=0x833a2c,0x833a44,0x833a6c}, edx:u32, ebp:u32, esi:ptr[0x40]:u8{=0,0,0,0,0x41,0x61,0x20,0x30,0x39}, edi:ptr[0x200]:bytes) -> (ebx, ecx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0054c70c, Ini_WriteKeyedValue, "regs(eax:u32{=0,1,2,3,4,5,0xffffffff,0x80,0xffffff80}, ebx:u32{=0x833a2c,0x833a44,0x833a6c}, edx:u32, ebp:u32, esi:ptr[0x40]:u8{=0,0,0,0,0x41,0x61,0x20,0x30,0x39}, edi:ptr[0x200]:bytes) -> (ebx, ecx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

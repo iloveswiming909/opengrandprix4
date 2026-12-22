@@ -8,8 +8,9 @@
 // and the two renderer routines 0x0050ae8a and 0x0050b974 rebuild their tables from the new angles.
 // esi (record) and edi (clamped pointer) stay live; the other registers and the flags come from
 // the callee chain.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005263f3
-void __cdecl FUN_005263f3(gp4::Regs* r) {
+void __cdecl Cam_InitFromCockpitCar(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(GP4_GLOBAL(uint32_t, 0x00679d2c)));
 
     uint32_t pointer = GP4_FIELD(uint32_t, record, 0x1c);
@@ -43,4 +44,4 @@ void __cdecl FUN_005263f3(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x005263f3, FUN_005263f3, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x00679d2c:ptr[0xa8]:bytes}")
+GP4_IMPL(0x005263f3, Cam_InitFromCockpitCar, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x00679d2c:ptr[0xa8]:bytes}")

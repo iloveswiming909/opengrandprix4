@@ -6,8 +6,9 @@
 // +0x78, stores 0xff to [0x007a93bd] / [0x006f3b7c] / [0x006f3b7d], 0x80 to [0x00852d70] and, when the flipped
 // bit is set, clears bit 2 of dword [0x00852d64]. Registers are preserved; the flags are those of the last
 // flag-writing instruction on the path taken.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005221fa
-void __cdecl FUN_005221fa(gp4::Regs* r) {
+void __cdecl PitLcd_MainRow0_ExitToGarageOrLinkToggle_ESI(gp4::Regs* r) {
     gp4::Regs call = *r;
     call.st_in = 0;
     call.st_out = 0;
@@ -41,4 +42,4 @@ void __cdecl FUN_005221fa(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x005221fa, FUN_005221fa, "regs(esi:ptr[0x84]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x005221fa, PitLcd_MainRow0_ExitToGarageOrLinkToggle_ESI, "regs(esi:ptr[0x84]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -26,8 +26,9 @@ static inline FileRecord_00826d11* CurrentFileRecord() {
 // 0x18 = delete failed); a failure also shows the message record 0x008293c0 (text id 0x2e6 + code) through
 // 0x0053c8c8. Registers: edx = the file name pointer, edi = the record once it is loaded; ebx/ecx are
 // bracketed around the Win32 calls; eax/esi and the flags thread out of the callees.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00536679
-void __cdecl FUN_00536679(gp4::Regs* r) {
+void __cdecl File_DeleteSelectedFile_CheckSizeAndHeader(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -124,4 +125,4 @@ void __cdecl FUN_00536679(gp4::Regs* r) {
     gp4::call_regs(0x0053c8c8, c);
     *r = c;
 }
-GP4_IMPL(0x00536679, FUN_00536679, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x00826d11:ptr[0x60]:{0:u8{=0x61,0x62,0x2e},0x40:i32{=0,0x10,0x40,0x100,0x1000,0x7fffffff},0x44:i32{=0,0x10,0x40,0x1000,0x7fffffff},0x48:i32{=0,0x20,0x100,0x1000,0x7fffffff},0x53:u8{=0,0xff},0x54:u8{=0,0xff}}, 0x00a562e9:u8{=0}, 0x00826d25:u32{=0xabadfeed,0}, 0x00826d29:u8{=0,0x80}, 0x008293c4:i32{=-1,0}, 0x008293cc:u32[0..0x3ff], 0x00835846*0x400/4:ptr[64]:layout=msgtxt_00536920, 0x00b2cefc:u32{=0,1}, 0x00b2cf04:u32{=0,0x1234}}")
+GP4_IMPL(0x00536679, File_DeleteSelectedFile_CheckSizeAndHeader, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x00826d11:ptr[0x60]:{0:u8{=0x61,0x62,0x2e},0x40:i32{=0,0x10,0x40,0x100,0x1000,0x7fffffff},0x44:i32{=0,0x10,0x40,0x1000,0x7fffffff},0x48:i32{=0,0x20,0x100,0x1000,0x7fffffff},0x53:u8{=0,0xff},0x54:u8{=0,0xff}}, 0x00a562e9:u8{=0}, 0x00826d25:u32{=0xabadfeed,0}, 0x00826d29:u8{=0,0x80}, 0x008293c4:i32{=-1,0}, 0x008293cc:u32[0..0x3ff], 0x00835846*0x400/4:ptr[64]:layout=msgtxt_00536920, 0x00b2cefc:u32{=0,1}, 0x00b2cf04:u32{=0,0x1234}}")

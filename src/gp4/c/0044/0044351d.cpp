@@ -18,8 +18,9 @@ static inline uint32_t logicFlags8(uint32_t result) {
 // and the constant 0x00602ae4 in Q14 fixed point: 0x4000 - ((byte << 6) * table >> 14), times the
 // constant >> 14, stored as a word at +0x238 of the record in esi; bit 2 of byte +0xe5 sets bit 7 of
 // byte +0x203. eax / edx keep the last product; the flags are those of the final test / or.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0044351d
-void __cdecl FUN_0044351d(gp4::Regs* r) {
+void __cdecl Car_RollStartLaunchDriveScale_ESI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs call = *r;
@@ -56,4 +57,4 @@ void __cdecl FUN_0044351d(gp4::Regs* r) {
     r->edx = secondHigh;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0044351d, FUN_0044351d, "regs(esi:ptr[0x248]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0+state_0042595c")
+GP4_IMPL(0x0044351d, Car_RollStartLaunchDriveScale_ESI, "regs(esi:ptr[0x248]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0+state_0042595c")

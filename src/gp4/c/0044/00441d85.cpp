@@ -26,8 +26,9 @@ static inline uint32_t subFlags16(uint32_t left, uint32_t right) {
 // record [0x00866f04] is copied into the record [0x00866ef8] (esi / edi are left at those records). eax ends
 // as {high half of the start offset, 0xffff}; edx is saved and restored; the flags are those of the final
 // `sub ax, 1`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00441d85
-void __cdecl FUN_00441d85(gp4::Regs* r) {
+void __cdecl FlagPost_SetYellowZoneBits32Seg(gp4::Regs* r) {
     const uint32_t offset = static_cast<uint32_t>(static_cast<uint16_t>(r->ecx << 3)) * 0x160u;
     const bool clearBit = ((r->edx >> 8) & 0xffu) != 0u;
     uint32_t edi = GP4_GLOBAL(uint32_t, 0x00891504) + offset;
@@ -62,4 +63,4 @@ void __cdecl FUN_00441d85(gp4::Regs* r) {
     r->esi = target;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00441d85, FUN_00441d85, "regs(ecx:u32[0..1], edx:u32[0..511]) -> (eax, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+records_008943a0+w1a_008943a0")
+GP4_IMPL(0x00441d85, FlagPost_SetYellowZoneBits32Seg, "regs(ecx:u32[0..1], edx:u32[0..511]) -> (eax, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+records_008943a0+w1a_008943a0")

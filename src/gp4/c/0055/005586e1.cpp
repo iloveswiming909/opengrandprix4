@@ -11,8 +11,9 @@
 // record dword +0xac. 0x005583a3 then gets the bit for the record the walk ended on. A zero count
 // stops after loading eax = colour, ecx = 0, edx = id. ebx and edi are saved and restored; the
 // flags are those of the final `add esi, 6`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005586e1
-void __cdecl FUN_005586e1(gp4::Regs* r) {
+void __cdecl TrackCmd_OpE0_SetFeatBitRangeAndShadeNibble(gp4::Regs* r) {
     const uint32_t source = r->esi;
     r->esi = source + 6u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(source, 6u));
@@ -89,4 +90,4 @@ void __cdecl FUN_005586e1(gp4::Regs* r) {
     r->edx = (high << 8) | low;
     r->ebp = bit;
 }
-GP4_IMPL(0x005586e1, FUN_005586e1, "regs(eax:u32, ecx:u32, edx:u32, ebx:rec[0x8943a0,0x160,0..29], ebp:u32, esi:ptr[8]:u16{=0,1,2,3,5,8,10,15,24,31}) -> (eax, ecx, edx, esi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+mode_0086857c+wave_005587a0")
+GP4_IMPL(0x005586e1, TrackCmd_OpE0_SetFeatBitRangeAndShadeNibble, "regs(eax:u32, ecx:u32, edx:u32, ebx:rec[0x8943a0,0x160,0..29], ebp:u32, esi:ptr[8]:u16{=0,1,2,3,5,8,10,15,24,31}) -> (eax, ecx, edx, esi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+mode_0086857c+wave_005587a0")

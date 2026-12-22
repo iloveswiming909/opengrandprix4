@@ -8,8 +8,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00414595
-void __cdecl FUN_00414595(gp4::Regs* r) {
+void __cdecl Car_IsWithinEdgeMarginForAngle_CF_Dead(gp4::Regs* r) {
     uint8_t* other = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* self = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     const int16_t* costab = GP4_ARRAY(int16_t, 0x007c5c5c);
@@ -69,4 +70,4 @@ void __cdecl FUN_00414595(gp4::Regs* r) {
     r->ebp = limit;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00414595, FUN_00414595, "regs(edi:ptr[0x7e]:bytes, esi:ptr[0x98]:bytes) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00414595, Car_IsWithinEdgeMarginForAngle_CF_Dead, "regs(edi:ptr[0x7e]:bytes, esi:ptr[0x98]:bytes) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

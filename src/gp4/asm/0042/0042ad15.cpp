@@ -21,7 +21,7 @@ struct Unknown_0042ad15_Esi {
     int32_t Limit284;
 };
 
-// 0x4800 minus the Q14 ratio |(UnknownAC * DAT_00601b50 >> 14) + addend| / Limit284 (the numerator is
+// 0x4800 minus the Q14 ratio |(UnknownAC * g_nAiPassSide_YawRateShareQ14 >> 14) + addend| / Limit284 (the numerator is
 // clamped to the limit, a zero limit divides by one); flags = those of the final "add eax, 0x4800".
 static inline int32_t invertedRatio(const Unknown_0042ad15_Esi* self, int32_t addend, uint32_t* flags) {
     const int32_t limit = self->Limit284;
@@ -49,6 +49,7 @@ static inline int32_t invertedRatio(const Unknown_0042ad15_Esi* self, int32_t ad
     return static_cast<int32_t>(negated + 0x4800u);
 }
 
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nAiPassSide_YawRateShareQ14.
 // FUNCTION: GP4 0x0042ad15
 // Two independent normalised ratios from the same record in esi: edx receives the one for the incoming
 // edx, eax the one for the incoming eax. ecx and ebp are preserved; the flags are those of the second

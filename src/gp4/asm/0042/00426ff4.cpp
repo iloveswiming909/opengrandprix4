@@ -49,6 +49,7 @@ struct Unknown_00426ff4_Link {
     int16_t Unknown14;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00426ff4
 // Advances the point (esi+0, esi+4) along a circular arc. V = ([esi+0xac] * [0x603854]) >> 16 is the
 // turn angle (scaled by [0x6f2bcc]); [0x603d30] is the arc length D. For |V| >= 0x10000 the exact
@@ -58,7 +59,7 @@ struct Unknown_00426ff4_Link {
 // (edi = record) then maps it into [0x934df0]/[0x934df4]; their >> 8 go to words +0x90 / +0x92 and
 // +0x96 = +0x92 + (word [edi+0x14] * word +0x90 >> 15) (just +0x92 when that word is 0). The flags
 // are those of the final 16-bit add.
-void __cdecl FUN_00426ff4(gp4::Regs* r) {
+void __cdecl Car_TrackModel_MoveOnArc_SetPosAndLocal_ESI_EDI(gp4::Regs* r) {
     using namespace gp4::x87;
 
     Unknown_00426ff4_Body* body = reinterpret_cast<Unknown_00426ff4_Body*>(static_cast<uintptr_t>(r->esi));
@@ -160,4 +161,4 @@ void __cdecl FUN_00426ff4(gp4::Regs* r) {
     r->ebp = static_cast<uint32_t>(ebp);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00426ff4, FUN_00426ff4, "regs(esi:ptr[0xb4]:i16[-3..3], edi:ptr[0x20]:i16[-3..3]) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00405489")
+GP4_IMPL(0x00426ff4, Car_TrackModel_MoveOnArc_SetPosAndLocal_ESI_EDI, "regs(esi:ptr[0xb4]:i16[-3..3], edi:ptr[0x20]:i16[-3..3]) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00405489")

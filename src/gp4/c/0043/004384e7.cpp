@@ -16,8 +16,9 @@ static inline int32_t divideShifted14(uint32_t value, uint32_t divisor) {
     return static_cast<int32_t>(quotient);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004384e7
-void __cdecl FUN_004384e7(gp4::Regs* r) {
+void __cdecl WallHit_ReducePushOutByTolerance(gp4::Regs* r) {
     const int32_t stored = GP4_GLOBAL(int32_t, 0x00629ec4);
     int32_t divisor = stored;
     if (divisor < 1) {
@@ -58,4 +59,4 @@ void __cdecl FUN_004384e7(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(bits >> 32);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004384e7, FUN_004384e7, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004384e7, WallHit_ReducePushOutByTolerance, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

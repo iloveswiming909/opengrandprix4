@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00558e7b
 // Called eight times by 0x00558ece with ebx = a word offset into a 0x60-byte entry of the table at
 // 0x9559f8 (0xb..0xe, 0x14..0x17) and ebp = the matching attribute bit (0x800 .. 0x40000) of the
@@ -8,7 +9,7 @@
 // bit, when the entry word leads (via the 10-byte table at 0x961b9c and the word slots at
 // 0x9e1b20) to an empty slot (0xffff), or when the slot's 0x20-byte entry of the table at
 // 0x6975ec has bit 3 set in its word +0x14. eax and ebx are left holding the intermediate lookups.
-void __cdecl FUN_00558e7b(gp4::Regs* r) {
+void __cdecl TrackTex_TestFeatBitTexNotFlag8_EDI_EBX_EBP(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     const uint32_t bit = r->ebp;
     uint32_t ecx = r->ecx;
@@ -44,4 +45,4 @@ void __cdecl FUN_00558e7b(gp4::Regs* r) {
     r->ecx = ecx;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00558e7b, FUN_00558e7b, "regs(edi:ptr[0x60]:u16[0..7], ebp:u32{0x10000,0x20000,0x40000}, ebx:u32[0xb..0x17], ecx:u32) -> (eax, ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_0051cc50")
+GP4_IMPL(0x00558e7b, TrackTex_TestFeatBitTexNotFlag8_EDI_EBX_EBP, "regs(edi:ptr[0x60]:u16[0..7], ebp:u32{0x10000,0x20000,0x40000}, ebx:u32[0xb..0x17], ecx:u32) -> (eax, ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_0051cc50")

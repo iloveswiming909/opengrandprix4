@@ -7,13 +7,14 @@ static inline uint16_t packWords(uint8_t* p, uint32_t hiOff, uint32_t loOff) {
     return static_cast<uint16_t>(static_cast<uint16_t>(hi >> 8) + static_cast<uint16_t>(lo << 6));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040dc8a
 // ax = (value of the record in ebx) - word [esi+0xe2], where the value of ebx is its word +0xe2 or,
 // depending on bit 2 of [esi+0x21d]/bit 1 of [esi+0x9c] against bit 2 of [ebx+0x21d], the packed
 // pair (+0x14e >> 8) + (+0x14c << 6) or (+0x14a >> 8) + (+0x148 << 6). The upper half of eax is kept,
 // ecx and edx are restored, the flags are those of the 16-bit sub. (The word the original computes
 // from [esi+0x14c/0x14e] when [esi+0x9c] bit 1 is set is overwritten before use.)
-void __cdecl FUN_0040dc8a(gp4::Regs* r) {
+void __cdecl Car_CalcLongGapToCarEBX_PitAware_RetAX(gp4::Regs* r) {
     uint8_t* esi = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* ebx = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
 
@@ -48,4 +49,4 @@ void __cdecl FUN_0040dc8a(gp4::Regs* r) {
     r->eax = (r->eax & 0xffff0000u) | result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040dc8a, FUN_0040dc8a, "regs(eax:u32, ebx:ptr[0x225]:bytes, esi:ptr[0x225]:bytes) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0040dc8a, Car_CalcLongGapToCarEBX_PitAware_RetAX, "regs(eax:u32, ebx:ptr[0x225]:bytes, esi:ptr[0x225]:bytes) -> (eax, cf, pf, af, zf, sf, of)")

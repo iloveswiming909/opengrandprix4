@@ -20,8 +20,9 @@ static inline Unknown_008943a0* recordAt(uint32_t address) {
     return reinterpret_cast<Unknown_008943a0*>(static_cast<uintptr_t>(address));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040aec5
-void __cdecl FUN_0040aec5(gp4::Regs* r) {
+void __cdecl PitLane_ExtendPitJoinZoneFlag92_ByTrackCfg(gp4::Regs* r) {
     int32_t remaining = GP4_GLOBAL(uint16_t, 0x0062d22e);
     uint32_t cursor = GP4_GLOBAL(uint32_t, 0x00866f00);
     do {
@@ -60,4 +61,4 @@ void __cdecl FUN_0040aec5(gp4::Regs* r) {
     // pushal/popal restore every register; the final "or byte [ebx+0x92], 2" leaves the logic-op flags.
     r->eflags = (r->eflags & ~0x8d5u) | logicFlags8(last->Flags92);
 }
-GP4_IMPL(0x0040aec5, FUN_0040aec5, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=ring_0040aec5")
+GP4_IMPL(0x0040aec5, PitLane_ExtendPitJoinZoneFlag92_ByTrackCfg, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=ring_0040aec5")

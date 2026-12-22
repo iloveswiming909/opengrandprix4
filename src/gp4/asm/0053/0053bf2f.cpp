@@ -6,8 +6,9 @@
 // [esi + 0xd] & 3, from [ebx]), runs the interpreter again on the string id value + 0x491, and finishes
 // with the 0x0053c135 blit. esi is saved and restored around each call; registers and flags thread
 // through every callee, the flags of the last callee are the result.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053bf2f
-void __cdecl FUN_0053bf2f(gp4::Regs* r) {
+void __cdecl MenuDraw_LabelAndTyreCompoundName(gp4::Regs* r) {
     const uint32_t item = r->esi;
 
     gp4::Regs c = *r;
@@ -38,4 +39,4 @@ void __cdecl FUN_0053bf2f(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x0053bf2f, FUN_0053bf2f, "regs(eax:u32, ebx:ptr[8]:layout=cell_0053bf2f, ecx:u32, edx:u32, esi:ptr[0x40]:layout=item_0053bf2f, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+strs_0053bf2f+list_00549db9")
+GP4_IMPL(0x0053bf2f, MenuDraw_LabelAndTyreCompoundName, "regs(eax:u32, ebx:ptr[8]:layout=cell_0053bf2f, ecx:u32, edx:u32, esi:ptr[0x40]:layout=item_0053bf2f, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+strs_0053bf2f+list_00549db9")

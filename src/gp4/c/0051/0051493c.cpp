@@ -4,8 +4,9 @@
 // Marks entry (clamp([0x00894238], 1, 0x16) - 1) of the byte table 0x007c2a48 with bit 7 and
 // stores clamp([0x00894239], 1, 0x11) - 1 to [0x007ad894]. Leaves eax = that value and the flags
 // of the final `dec eax` (CF kept from the preceding `cmp eax, 0x11`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051493c
-void __cdecl FUN_0051493c(gp4::Regs* r) {
+void __cdecl LangPrefs_ApplyDefaultDriverAndTrack(gp4::Regs* r) {
     uint32_t first = GP4_GLOBAL(uint8_t, 0x00894238);
     if (first < 1u) {
         first = 1u;
@@ -30,4 +31,4 @@ void __cdecl FUN_0051493c(gp4::Regs* r) {
     r->eax = value;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::dec32(second, cmpFlags));
 }
-GP4_IMPL(0x0051493c, FUN_0051493c, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0051493c, LangPrefs_ApplyDefaultDriverAndTrack, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

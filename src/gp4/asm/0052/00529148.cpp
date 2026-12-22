@@ -8,7 +8,7 @@
 // stores, and the cell 0x0081d228 compares with the byte [0x0081d1f7] when [0x0081d228] is non-zero).
 // eax comes back as value - 1 on those paths; the flags are those of the last writer on the path.
 // FUNCTION: GP4 0x00529148
-void __cdecl FUN_00529148(gp4::Regs* r) {
+void __cdecl MenuItem_AdjustByte(gp4::Regs* r) {
     const uint32_t command = r->edx;
     const uint32_t item = r->esi;
     uint32_t arith;
@@ -76,4 +76,4 @@ void __cdecl FUN_00529148(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00529148, FUN_00529148, "regs(eax:u32, edx:u32{1,2,3,2,3,0,5}, ebx:u32{=0x81d1f2,0x81d1f3,0x81d1fc,0x81d1fd,0x81d1fe,0x81d1ff,0x81d224,0x81d225,0x81d226,0x81d227,0x81d228,0x81d228,0x81d228,0x81d228}, esi:ptr[0x40]:layout=item_00529148) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=lists_005295e0+vals_00529148")
+GP4_IMPL(0x00529148, MenuItem_AdjustByte, "regs(eax:u32, edx:u32{1,2,3,2,3,0,5}, ebx:u32{=0x81d1f2,0x81d1f3,0x81d1fc,0x81d1fd,0x81d1fe,0x81d1ff,0x81d224,0x81d225,0x81d226,0x81d227,0x81d228,0x81d228,0x81d228,0x81d228}, esi:ptr[0x40]:layout=item_00529148) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=lists_005295e0+vals_00529148")

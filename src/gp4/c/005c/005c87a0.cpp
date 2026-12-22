@@ -20,7 +20,7 @@ struct Obj_005c87a0 {
 // 0x005c0260 time, then dispatches the queued key record at +0x40 (kind +4:
 // 0x100/0x101/0x102, key +8) to the handler at this+8 and frees the record.
 // FUNCTION: GP4 0x005c87a0
-int __fastcall FUN_005c87a0(Obj_005c87a0* self, void* /*edx*/) {
+int __fastcall Input_NotifyKeyRecord(Obj_005c87a0* self, void* /*edx*/) {
     uint32_t guard[8];
     gp4::thiscall_<0x0050a0a0, uint32_t>(guard);
 
@@ -113,4 +113,4 @@ int __fastcall FUN_005c87a0(Obj_005c87a0* self, void* /*edx*/) {
     gp4::call_regs(0x005ae990, r);
     return (int)r.eax;
 }
-GP4_IMPL(0x005c87a0, FUN_005c87a0, "thiscall(ptr[0x100]:{8:i32[1..8], 0xc:ptr[0x200]:bytes, 0x10:i32[0..9], 0x18:i32[0..5], 0x26:u8{=0,1}, 0x40:nptr[0x40]:{4:u32{0x100,0x101,0x102}, 8:u32{=8,9,0xd,0x1b,0x20,0x25,0x26,0x27,0x28,0x2e,0xbe,0x41}}, 0x9c:f32{=-1.0,0.0,0.5,1.0,10.0}, 0xa0:f32{=-1000000.0,-1.0,0.0,1.0,1000000.0}}) -> i32")
+GP4_IMPL(0x005c87a0, Input_NotifyKeyRecord, "thiscall(ptr[0x100]:{8:i32[1..8], 0xc:ptr[0x200]:bytes, 0x10:i32[0..9], 0x18:i32[0..5], 0x26:u8{=0,1}, 0x40:nptr[0x40]:{4:u32{0x100,0x101,0x102}, 8:u32{=8,9,0xd,0x1b,0x20,0x25,0x26,0x27,0x28,0x2e,0xbe,0x41}}, 0x9c:f32{=-1.0,0.0,0.5,1.0,10.0}, 0xa0:f32{=-1000000.0,-1.0,0.0,1.0,1000000.0}}) -> i32")

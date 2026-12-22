@@ -22,8 +22,9 @@ static __declspec(noinline) void setTableEntry(uint32_t* base, uint32_t index, u
 //            esi is copied (rep movsb, direction from the incoming flags) into row L1 of the slot area
 //            (edi = area + L1 * pitch, the 64-bit product leaves its high half in edx), and 0x005138e9
 //            reads the two dwords after it (esi advanced) and leaves the registers and flags.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00513853
-void __cdecl FUN_00513853(gp4::Regs* r) {
+void __cdecl Savegame_UnpackReplayBlockD_ESI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -79,4 +80,4 @@ void __cdecl FUN_00513853(gp4::Regs* r) {
     gp4::call_regs(0x005138e9, c);
     *r = c;
 }
-GP4_IMPL(0x00513853, FUN_00513853, "regs(ebx:u32, ecx:u32, edx:u32, ebp:u32, esi:ptr[0x1a010]:u32{1,2,3,0}) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=ring_00512d68+rows_0051361e+rows_005137cb; gfields={0x0088f61c:i32[4..5], 0x0088f620:i32[5..7], 0x007c2e72:u8{=0xff,0xff,0,1}, 0x007c2ea5:u8{=0,0,1}, 0x00679ba0:i32[0..3], 0x00679bb0:i32[0..4], 0x007a8e28:u32{=0xa06000,0xa06001,0xa06013,0xa06040}, 0x007a8e2c:u32{=0xa06040,0xa06040,0xa06041,0xa0607f}}")
+GP4_IMPL(0x00513853, Savegame_UnpackReplayBlockD_ESI, "regs(ebx:u32, ecx:u32, edx:u32, ebp:u32, esi:ptr[0x1a010]:u32{1,2,3,0}) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=ring_00512d68+rows_0051361e+rows_005137cb; gfields={0x0088f61c:i32[4..5], 0x0088f620:i32[5..7], 0x007c2e72:u8{=0xff,0xff,0,1}, 0x007c2ea5:u8{=0,0,1}, 0x00679ba0:i32[0..3], 0x00679bb0:i32[0..4], 0x007a8e28:u32{=0xa06000,0xa06001,0xa06013,0xa06040}, 0x007a8e2c:u32{=0xa06040,0xa06040,0xa06041,0xa0607f}}")

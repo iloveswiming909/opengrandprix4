@@ -19,8 +19,9 @@ static __declspec(noinline) void clear_entries(gp4::Regs& c) {
     gp4::call_regs(0x005284d8, c);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005284fc
-void __cdecl FUN_005284fc(gp4::Regs* r) {
+void __cdecl MenuAnim_UpdateTeamLogoChannel2(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -45,4 +46,4 @@ void __cdecl FUN_005284fc(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x005284fc, FUN_005284fc, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keys_0052848b+frames_008174f8+mode_007aafd3+flag_007ab020+cell_0053ae38+drv22_0052d402")
+GP4_IMPL(0x005284fc, MenuAnim_UpdateTeamLogoChannel2, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keys_0052848b+frames_008174f8+mode_007aafd3+flag_007ab020+cell_0053ae38+drv22_0052d402")

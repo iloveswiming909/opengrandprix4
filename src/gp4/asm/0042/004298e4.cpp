@@ -76,8 +76,9 @@ static inline void rotate(const gp4::Regs& base, const Ext& x, const Ext& y, con
 // +0x71 bit 2 with word +0x9a >= 0x5e), r = max(|cos a| * d >> 14, 0x240) and the steering value
 // is 0x00429843 (byte [0x601ba8] set) or 2a * [0x601334] / r, scaled by [0x601ae8] >> 14 and clamped
 // to +-[0x6013ac]; it is stored in word +0xb4. ecx and edi are saved and restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004298e4
-void __cdecl FUN_004298e4(gp4::Regs* r) {
+void __cdecl SteerTM_CalcSteerAngle_ESI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     gp4::Regs c = *r;
     clearX87(c);
@@ -249,4 +250,4 @@ void __cdecl FUN_004298e4(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004298e4, FUN_004298e4, "regs(esi:ptr[0x420]:layout=car_004129fa+car_00431ffb+car_0040362e+car_00426fa5+rec_004295fe+car_004035c3+car_004035f7) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_00412af5+state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+state_004059ef+geom_008943a0+rec_00433c4c+state_0042882e+state_00435945+state_004295fe+ref_004298e4")
+GP4_IMPL(0x004298e4, SteerTM_CalcSteerAngle_ESI, "regs(esi:ptr[0x420]:layout=car_004129fa+car_00431ffb+car_0040362e+car_00426fa5+rec_004295fe+car_004035c3+car_004035f7) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_00412af5+state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+state_004059ef+geom_008943a0+rec_00433c4c+state_0042882e+state_00435945+state_004295fe+ref_004298e4")

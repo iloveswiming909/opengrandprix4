@@ -22,11 +22,12 @@ static inline int32_t absValue(int32_t v) {
     return v < 0 ? static_cast<int32_t>(0u - static_cast<uint32_t>(v)) : v;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00419220
 // Weighted average of two rounded products (|dword * qword| pairs from the
 // 0x006380d8 state) weighted by the dwords at esi+0x2f4 / esi+0x2f8; the divisor
 // is replaced by 1 when the weights sum to zero. Result stored at 0x0060351c.
-void __cdecl FUN_00419220(gp4::Regs* r) {
+void __cdecl SteerHelp_CalcFrontSideGripUse_ESI(gp4::Regs* r) {
     uint8_t* const self = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* const state = StateBase();
 
@@ -57,4 +58,4 @@ void __cdecl FUN_00419220(gp4::Regs* r) {
     // IDIV leaves the flags of the preceding TEST EBP,EBP (pinned oracle model).
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00419220, FUN_00419220, "regs(esi:ptr[0x2fc]:layout=rec_00419220) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_00419220")
+GP4_IMPL(0x00419220, SteerHelp_CalcFrontSideGripUse_ESI, "regs(esi:ptr[0x2fc]:layout=rec_00419220) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_00419220")

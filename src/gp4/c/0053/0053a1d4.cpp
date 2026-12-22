@@ -8,8 +8,9 @@
 // bit 7 of +0x1f is set, a second pass with the box moved right by 3 picks 0x1c (bit 5) or 0x14 (0x15 on the
 // id match, then 0x18 when [0x007aafd3] == 0xff and [0x007ab1a0], [0x007aafe0] are not 0xff) and calls the
 // hook again. popal does not restore the flags: they are those of the last flag writer on the path taken.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053a1d4
-void __cdecl FUN_0053a1d4(gp4::Regs* r) {
+void __cdecl MenuDraw_TickBoxGraphic(gp4::Regs* r) {
     const uint32_t record = r->esi;
     gp4::Regs c = *r;
     c.st_in = 0;
@@ -87,4 +88,4 @@ void __cdecl FUN_0053a1d4(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0053a1d4, FUN_0053a1d4, "regs(eax:u32, ebx:u32, ecx:u32, ebp:u32, esi:ptr[0x40]:u8{0,0x10,0x20,0x30,0x80,0x90,0xa0,0xff}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+sel_0053aab9")
+GP4_IMPL(0x0053a1d4, MenuDraw_TickBoxGraphic, "regs(eax:u32, ebx:u32, ecx:u32, ebp:u32, esi:ptr[0x40]:u8{0,0x10,0x20,0x30,0x80,0x90,0xa0,0xff}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+sel_0053aab9")

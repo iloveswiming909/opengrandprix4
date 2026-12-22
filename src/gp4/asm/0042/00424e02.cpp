@@ -8,8 +8,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00424e02
-void __cdecl FUN_00424e02(gp4::Regs* r) {
+void __cdecl PhysBody_GetPartMask_EAX_RetEAX(gp4::Regs* r) {
     const uint32_t index = r->eax;
     // imul eax, eax, 0x78 (its flags are replaced by the add below)
     const uint32_t offset = index * 0x78u;
@@ -25,4 +26,4 @@ void __cdecl FUN_00424e02(gp4::Regs* r) {
     r->eax = GP4_FIELD(uint32_t, reinterpret_cast<void*>(static_cast<uintptr_t>(record)), 0x4c);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00424e02, FUN_00424e02, "regs(eax:u32[0..15]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=recs_0063bd7c")
+GP4_IMPL(0x00424e02, PhysBody_GetPartMask_EAX_RetEAX, "regs(eax:u32[0..15]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=recs_0063bd7c")

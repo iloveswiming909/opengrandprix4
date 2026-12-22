@@ -30,9 +30,10 @@ static inline uint32_t cmpFlags8(uint32_t lhs, uint32_t rhs) {
         | ((((lhs ^ rhs) & (lhs ^ result)) & 0x80u) != 0u ? 0x800u : 0u);
 }
 
-// Stores a state byte at esi+0x294: 1 when the dword at esi+0x1c is not below DAT_00891500,
-// otherwise DAT_00601ba5 (with 1 mapped to 7). AL carries it out; edi is preserved. The flags
+// Stores a state byte at esi+0x294: 1 when the dword at esi+0x1c is not below g_dwTrackSeg_PitFirstSegPtr,
+// otherwise g_bLateral_SavedRefMode (with 1 mapped to 7). AL carries it out; edi is preserved. The flags
 // are those of the last compare executed.
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bLateral_SavedRefMode, g_dwTrackSeg_PitFirstSegPtr.
 // FUNCTION: GP4 0x004129bd
 void __cdecl FUN_004129bd(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));

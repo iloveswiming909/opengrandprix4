@@ -8,8 +8,9 @@ static __declspec(noinline) uint32_t slotIndex() {
 // Mode-0xd input setup (0x0051d160 clears the 16 flag bytes at 0x00866014 and runs the dispatcher),
 // then eax = entry 0x10 of the dword table at 0x00891bd0, the empty routine 0x00515b63, bit 2 of the
 // record byte [esi+0x8a] cleared and 0xff stored in 0x00954169. The flags are those of the final `and`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00515792
-void __cdecl FUN_00515792(gp4::Regs* r) {
+void __cdecl LcdElem16_OldDrawNewLapMessage_Unused(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -27,4 +28,4 @@ void __cdecl FUN_00515792(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(cleared));
 }
-GP4_IMPL(0x00515792, FUN_00515792, "regs(esi:ptr[0x92]:bytes, eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=player_0040f8d9+disp_005141b8+tab_00515a56")
+GP4_IMPL(0x00515792, LcdElem16_OldDrawNewLapMessage_Unused, "regs(esi:ptr[0x92]:bytes, eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=player_0040f8d9+disp_005141b8+tab_00515a56")

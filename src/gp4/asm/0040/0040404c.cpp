@@ -5,8 +5,9 @@ static inline uint16_t Abs16(uint16_t v) {
     return (v & 0x8000u) ? static_cast<uint16_t>(0u - v) : v;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040404c
-void __cdecl FUN_0040404c(gp4::Regs* r) {
+void __cdecl Car_LocalToWorld16_ToTmpPoint_ESI_EDI(gp4::Regs* r) {
     const uint8_t* src = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint8_t* xf = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->edi));
     const int16_t* table = GP4_ARRAY(const int16_t, 0x007c5c5c);
@@ -63,4 +64,4 @@ void __cdecl FUN_0040404c(gp4::Regs* r) {
     const uint32_t of = (((uv >> 3) ^ (uv >> 4)) & 1u) ? 0x800u : 0u;
     r->eflags = (r->eflags & ~0x8d5u) | pf | zf | sf | of;
 }
-GP4_IMPL(0x0040404c, FUN_0040404c, "regs(edi:ptr[0x10]:bytes, esi:ptr[0x9a]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0040404c, Car_LocalToWorld16_ToTmpPoint_ESI_EDI, "regs(edi:ptr[0x10]:bytes, esi:ptr[0x9a]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of)")

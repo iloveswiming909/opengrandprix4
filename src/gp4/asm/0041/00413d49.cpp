@@ -23,8 +23,9 @@ static inline uint32_t cmp16FlagsNoCarry(uint16_t left, uint16_t right) {
 // bounds are first recomputed from the words at edi+0x60/+0x62 and esi+0x90 scaled by [0x602090]
 // (>> 14). CF = 1 when all tests pass (stc), CF = 0 (clc) at the first failure; the other flags are
 // those of the last `cmp`, eax keeps the high word of the second bound product, ax the last value.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00413d49
-void __cdecl FUN_00413d49(gp4::Regs* r) {
+void __cdecl Car_IsAlignedWithTrack_CF(gp4::Regs* r) {
     uint8_t* other = reinterpret_cast<uint8_t*>(r->edi);
     uint8_t* body = reinterpret_cast<uint8_t*>(r->esi);
 
@@ -72,4 +73,4 @@ void __cdecl FUN_00413d49(gp4::Regs* r) {
     r->ebp = ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags | (failed ? 0u : 1u);
 }
-GP4_IMPL(0x00413d49, FUN_00413d49, "regs(edi:ptr[0x6a]:bytes, esi:ptr[0x98]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00413d49, Car_IsAlignedWithTrack_CF, "regs(edi:ptr[0x6a]:bytes, esi:ptr[0x98]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

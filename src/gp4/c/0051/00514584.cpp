@@ -14,8 +14,9 @@
 //   car did not run it, then the same event 0xc / +0x4c / +0x89 / 0x954169 updates.
 // clc when either car was accepted, else stc (other flags of `or edi, edi`). popal restores every
 // GPR; registers flow through the callees as in the original.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00514584
-void __cdecl FUN_00514584(gp4::Regs* r) {
+void __cdecl LcdGap_ShowGapsToCarsAheadBehind_CF(gp4::Regs* r) {
     const uint8_t mode = GP4_GLOBAL(uint8_t, 0x007c2ea9);
     if ((mode & 0x80u) == 0u) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(mode) | gp4::flags::CF);
@@ -102,4 +103,4 @@ void __cdecl FUN_00514584(gp4::Regs* r) {
     const uint32_t carry = c.edi == 0u ? gp4::flags::CF : 0u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(c.edi) | carry);
 }
-GP4_IMPL(0x00514584, FUN_00514584, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carno_0066ff6c+cars_004362a9+due_0066ffb0+player_0040f8d9+disp_005141b8+events_00514152+pair_00514584")
+GP4_IMPL(0x00514584, LcdGap_ShowGapsToCarsAheadBehind_CF, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carno_0066ff6c+cars_004362a9+due_0066ffb0+player_0040f8d9+disp_005141b8+events_00514152+pair_00514584")

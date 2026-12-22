@@ -40,6 +40,7 @@ static inline uint32_t mulShift14(int32_t a, int32_t b) {
     return static_cast<uint32_t>(product >> 14);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0044192c
 // Force/torque curve of one car: eax is a scaled input and ecx selects which byte of the packed position dword
 // +0x240 is the curve position. A1 = curve 0x00602dec at that position (0x0041efb5, record
@@ -49,7 +50,7 @@ static inline uint32_t mulShift14(int32_t a, int32_t b) {
 // interpolated (floor [0x00602c24 + 4 * record]); the result is that value plus (A1 * word [0x0062d1fa]) >> 14,
 // or only the latter when [0x007c2e75] is nonzero. Every register but eax is restored; the flags are those of
 // the final add (or of the compare of [0x007c2e75] with zero).
-void __cdecl FUN_0044192c(gp4::Regs* r) {
+void __cdecl Tyre_CalcWheelGripFactor_ESI_ECX_EAXwear(gp4::Regs* r) {
     const Unknown_0044192c_Car* car = reinterpret_cast<const Unknown_0044192c_Car*>(static_cast<uintptr_t>(r->esi));
     const int32_t input = static_cast<int32_t>(r->eax);
     const uint32_t level = car->Unknown7F;
@@ -131,4 +132,4 @@ void __cdecl FUN_0044192c(gp4::Regs* r) {
     r->eax = curve;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0044192c, FUN_0044192c, "regs(eax:i32[-0x10000..0x1000000], ecx:u32[0..3], esi:ptr[0x248]:layout=rec_0043259c) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0043c1ba+state_004320f2")
+GP4_IMPL(0x0044192c, Tyre_CalcWheelGripFactor_ESI_ECX_EAXwear, "regs(eax:i32[-0x10000..0x1000000], ecx:u32[0..3], esi:ptr[0x248]:layout=rec_0043259c) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0043c1ba+state_004320f2")

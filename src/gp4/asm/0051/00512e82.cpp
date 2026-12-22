@@ -5,8 +5,9 @@
 // buffer at edi, one byte per position of the buffer (ecx = end - start bytes, wrapping at the
 // end). Leaves ecx = 0, esi = the read position after the last byte and edi advanced by the
 // count; the flags are those of the last `cmp esi, end` (the wrap's `mov` does not change them).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00512e82
-void __cdecl FUN_00512e82(gp4::Regs* r) {
+void __cdecl Savegame_PackInputRingFromOldest_EDI(gp4::Regs* r) {
     const uint32_t start = GP4_GLOBAL(uint32_t, 0x007a8e28);
     const uint32_t end = GP4_GLOBAL(uint32_t, 0x007a8e2c);
     uint32_t source = start + GP4_GLOBAL(uint32_t, 0x0088f604);
@@ -28,4 +29,4 @@ void __cdecl FUN_00512e82(gp4::Regs* r) {
     r->edi = target;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00512e82, FUN_00512e82, "regs(edi:ptr[0x1128]:bytes) -> (ecx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=ring_00512e82")
+GP4_IMPL(0x00512e82, Savegame_PackInputRingFromOldest_EDI, "regs(edi:ptr[0x1128]:bytes) -> (ecx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=ring_00512e82")

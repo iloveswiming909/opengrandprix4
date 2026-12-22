@@ -6,8 +6,9 @@
 // (-1, -1, 0) triples at 0x7a9128.., 0x7a914c, and the 99-entry table at 0x7a9154 set to -1.
 // pushal/popal restore every GPR; the flags left behind are those of the last `inc eax` of the
 // 99-entry loop (eax 98 -> 99, CF kept from the last callee's compare).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005205cf
-void __cdecl FUN_005205cf(gp4::Regs* r) {
+void __cdecl ReplayData_ClearOtherCatsAndHotLapInput(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.eax = 0u;
     gp4::call_regs(0x00520584, c);
@@ -37,4 +38,4 @@ void __cdecl FUN_005205cf(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::inc32(98u, c.eflags));
 }
-GP4_IMPL(0x005205cf, FUN_005205cf, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rows_00520584")
+GP4_IMPL(0x005205cf, ReplayData_ClearOtherCatsAndHotLapInput, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rows_00520584")

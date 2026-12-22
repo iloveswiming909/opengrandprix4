@@ -6,8 +6,9 @@
 // (edi = keyword). On the first match eax = the matching entry, CF = 0 (esi advanced past the
 // keyword by the matcher). Otherwise edx steps by 8 until an entry whose +0 is zero, then CF = 1
 // with the flags of that last compare. edi is pushed and popped (unchanged on return).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052b2c0
-void __cdecl FUN_0052b2c0(gp4::Regs* r) {
+void __cdecl CmdLine_FindWordInPairTable_EDX_CF(gp4::Regs* r) {
     uint32_t entry = r->edx;
     gp4::Regs c = *r;
     uint32_t flags;
@@ -31,4 +32,4 @@ void __cdecl FUN_0052b2c0(gp4::Regs* r) {
     r->esi = c.esi;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0052b2c0, FUN_0052b2c0, "regs(eax:u32, edx:ptr[0x30]:layout=kwtab_0052b2c0, esi:ptr[0x40]:u8{0x61,0x62,0x63,0,0x20,0x7b}) -> (eax, edx, esi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0052b2c0, CmdLine_FindWordInPairTable_EDX_CF, "regs(eax:u32, edx:ptr[0x30]:layout=kwtab_0052b2c0, esi:ptr[0x40]:u8{0x61,0x62,0x63,0,0x20,0x7b}) -> (eax, edx, esi, cf, pf, af, zf, sf, of)")

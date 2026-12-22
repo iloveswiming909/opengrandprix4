@@ -154,6 +154,7 @@ static __declspec(noinline) void step(gp4::Regs& c) {
 static inline bool carry(const gp4::Regs& c) { return (c.eflags & gp4::CF) != 0u; }
 
 // (baseline spec re-run)
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004136b1
 // Per-car output stage on the car record in esi (edi = its track segment): runs the input
 // routines, then picks the value stored to word +0xb4 - the routine 0x004165c9, the current
@@ -161,7 +162,7 @@ static inline bool carry(const gp4::Regs& c) { return (c.eflags & gp4::CF) != 0u
 // 0x0040312c/0x00412f9b, Q14 products of the tuning words and dwords at 0x006038xx/0x006039xx,
 // clamped by 0x006013ac and finally passed through 0x0041362a when +0xe6 bit 3 is set). Byte
 // 0x00625a48 records the path taken; unless 0x00601ba7 was set, bit 5 of +0x1ce is set.
-void __cdecl FUN_004136b1(gp4::Regs* r) {
+void __cdecl Car_UpdateSteerAngle_FullModel_ESI_EDI(gp4::Regs* r) {
     Unknown_004136b1_Car* car = reinterpret_cast<Unknown_004136b1_Car*>(static_cast<uintptr_t>(r->esi));
     const Unknown_004136b1_Seg* seg = reinterpret_cast<const Unknown_004136b1_Seg*>(static_cast<uintptr_t>(r->edi));
 
@@ -495,4 +496,4 @@ store:
     }
     *r = c;
 }
-GP4_IMPL(0x004136b1, FUN_004136b1, "regs(ebx:u32, ecx:u32, edx:u32, ebp:u32, esi:ptr[0x420]:layout=car_00438aac+car_004129fa+rec_00412b88+car_004136b1, edi:rec[0x8943a0,0x160,0..11]) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00412af5+state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+widths_00852c44+state_004127b3+work_00639204+fixed_0041284a+ranges_004322a6+ring_00405a12+links_00405a12+flags_0042aa47+sign_00639652+state_00412b88+state_00431ffb+state_00412c29+words_00413090+engine_00413606+sel_0041b5b6+links_00405a12+state_004136b1")
+GP4_IMPL(0x004136b1, Car_UpdateSteerAngle_FullModel_ESI_EDI, "regs(ebx:u32, ecx:u32, edx:u32, ebp:u32, esi:ptr[0x420]:layout=car_00438aac+car_004129fa+rec_00412b88+car_004136b1, edi:rec[0x8943a0,0x160,0..11]) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00412af5+state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+widths_00852c44+state_004127b3+work_00639204+fixed_0041284a+ranges_004322a6+ring_00405a12+links_00405a12+flags_0042aa47+sign_00639652+state_00412b88+state_00431ffb+state_00412c29+words_00413090+engine_00413606+sel_0041b5b6+links_00405a12+state_004136b1")

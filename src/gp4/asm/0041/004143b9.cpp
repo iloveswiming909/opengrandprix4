@@ -24,13 +24,15 @@ struct Unknown_004143b9_Record {
     uint8_t Flags232;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nAiTurn_BrakeAtYawPred, g_nAiTurn_PredictedYaw.
 // FUNCTION: GP4 0x004143b9
 // Decides which of bits 2 and 3 to set in the byte at esi+0x6f (and mirrors that in bit 2 of
 // esi+0x232) from the sign and size of the word at 0x0063803e and the sign of
 // word[esi+0x90] ^ word[0x00934df8], then sets bit 0 or bit 1 of esi+0x6f depending on the signed
-// compare of DAT_00622508 with DAT_006224f0. Leaves dx = the last word handled, eax = DAT_00622508
+// compare of g_nAiTurn_PredictedYaw with g_nAiTurn_BrakeAtYawPred. Leaves dx = the last word handled, eax = g_nAiTurn_PredictedYaw
 // and the flags of the final OR.
-void __cdecl FUN_004143b9(gp4::Regs* r) {
+void __cdecl Car_AI_FreePhysics_TurnRound_SetInputs(gp4::Regs* r) {
     Unknown_004143b9_Record* record =
         reinterpret_cast<Unknown_004143b9_Record*>(static_cast<uintptr_t>(r->esi));
     bool takeAltTarget;  // 0x00414416 (true) or 0x00414409 (false)
@@ -67,4 +69,4 @@ void __cdecl FUN_004143b9(gp4::Regs* r) {
     record->Flags6F = static_cast<uint8_t>(record->Flags6F | (first < second ? 1u : 2u));
     r->eflags = (r->eflags & ~0x8d5u) | logicFlags8(record->Flags6F);
 }
-GP4_IMPL(0x004143b9, FUN_004143b9, "regs(esi:ptr[0x23a]:bytes, edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004143b9, Car_AI_FreePhysics_TurnRound_SetInputs, "regs(esi:ptr[0x23a]:bytes, edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

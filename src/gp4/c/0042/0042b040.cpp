@@ -47,8 +47,9 @@ static inline uint32_t testFlags8(uint32_t value) {
     return resultFlags(value, 8u, false, false, false);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042b040
-void __cdecl FUN_0042b040(gp4::Regs* r) {
+void __cdecl AiTraffic_ClampOtherCarLatToTrack(gp4::Regs* r) {
     const uint8_t* other = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->ebx));
     const uint8_t* record = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t eax = r->eax;
@@ -119,5 +120,5 @@ void __cdecl FUN_0042b040(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042b040, FUN_0042b040,
+GP4_IMPL(0x0042b040, AiTraffic_ClampOtherCarLatToTrack,
          "regs(eax:u32, ecx:u32, edx:u32, ebx:ptr[0x128]:bytes, esi:ptr[0xa8]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

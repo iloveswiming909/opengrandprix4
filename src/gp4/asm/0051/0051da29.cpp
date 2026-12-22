@@ -1,13 +1,14 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051da29
 // Looks up the 16-byte record of the control code in bl (6, 7, 0x20, 0x22, 0x23, 0x24, 8, 9,
 // 0x21, 0x25, 0x26, 0x27 -> records 0x7ab02c + k*0x10): ecx = the record address, edx = its dword
 // +8 and eax = its dword +4 or +0xc, the other one when bh is negative (codes 6 and 8 take +0xc
 // first). CF = 0 on a hit (other flags from `test bh, 0xff`); an unknown code leaves eax/ecx/edx
 // and returns CF = 1 with the flags of `cmp bl, 0x27`.
-void __cdecl FUN_0051da29(gp4::Regs* r) {
+void __cdecl JoyAxis_GetCalByAxisCode(gp4::Regs* r) {
     const uint8_t code = static_cast<uint8_t>(r->ebx);
     const uint8_t high = static_cast<uint8_t>(r->ebx >> 8);
     const bool alt = static_cast<int8_t>(high) < 0;
@@ -73,4 +74,4 @@ void __cdecl FUN_0051da29(gp4::Regs* r) {
     r->eax = a;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(high));
 }
-GP4_IMPL(0x0051da29, FUN_0051da29, "regs(eax:u32, ebx:u32{0x06,0x8006,0x1207,0x8007,0x20,0xff20,0x22,0x8022,0x7f23,0x8023,0x24,0x9024,0x08,0x8008,0x0109,0xc009,0x21,0x8021,0x25,0x8025,0x26,0x8026,0x27,0xa027,0x00,0x8028,0x05,0x7f1f,0xff}, ecx:u32, edx:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0051da29, JoyAxis_GetCalByAxisCode, "regs(eax:u32, ebx:u32{0x06,0x8006,0x1207,0x8007,0x20,0xff20,0x22,0x8022,0x7f23,0x8023,0x24,0x9024,0x08,0x8008,0x0109,0xc009,0x21,0x8021,0x25,0x8025,0x26,0x8026,0x27,0xa027,0x00,0x8028,0x05,0x7f1f,0xff}, ecx:u32, edx:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

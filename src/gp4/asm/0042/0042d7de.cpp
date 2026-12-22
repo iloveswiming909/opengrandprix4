@@ -42,13 +42,14 @@ static inline uint32_t cmp32Flags(uint32_t left, uint32_t right) {
         | (left < right ? 1u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042d7de
 // Carry-flag predicate on two car records (ebx, esi) and the globals 0x604153 (signed side byte),
 // 0x604404, 0x603e70/0x603b52, 0x603ae0, 0x6039ce/0x6039d0. CF = 0 when the signs of the side byte
 // and of [esi+0x90]-[ebx+0x90] agree or when the products compare "less" (signed), else CF = 1.
 // eax, ecx and edx keep the intermediate values of the original; the flags are those of the last
 // flag-writing instruction on the taken path with CF forced by stc/clc.
-void __cdecl FUN_0042d7de(gp4::Regs* r) {
+void __cdecl AiPassSide_CanReachDecidedSideInTime_CF(gp4::Regs* r) {
     uint8_t* ebx = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
     uint8_t* esi = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t ecxIn = r->ecx;
@@ -115,4 +116,4 @@ void __cdecl FUN_0042d7de(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042d7de, FUN_0042d7de, "regs(ecx:u32, edx:u32, ebx:ptr[0xa2]:bytes, esi:ptr[0x18c]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0042d7de, AiPassSide_CanReachDecidedSideInTime_CF, "regs(ecx:u32, edx:u32, ebx:ptr[0xa2]:bytes, esi:ptr[0x18c]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

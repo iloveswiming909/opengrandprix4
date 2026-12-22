@@ -43,8 +43,9 @@ static inline uint32_t ScaledVector(gp4::Regs& c, uint32_t base, const uint8_t* 
     return Shl3Flags(word);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00554ab1
-void __cdecl FUN_00554ab1(gp4::Regs* r) {
+void __cdecl TrackShade_CalcPointRow_EDI_ESIrow(gp4::Regs* r) {
     const uint32_t base = r->esi;
     const uint8_t* const record = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->edi));
     gp4::Regs c = *r;
@@ -84,4 +85,4 @@ void __cdecl FUN_00554ab1(gp4::Regs* r) {
     c.eflags = gp4::flags::merge(c.eflags, flags);
     *r = c;
 }
-GP4_IMPL(0x00554ab1, FUN_00554ab1, "regs(esi:u32{=0,0x38}, edi:rec[0x8943a0,0x160,0..7]) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=geom_008943a0+span_00551227+w6_008943a0+words_008943a0")
+GP4_IMPL(0x00554ab1, TrackShade_CalcPointRow_EDI_ESIrow, "regs(esi:u32{=0,0x38}, edi:rec[0x8943a0,0x160,0..7]) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=geom_008943a0+span_00551227+w6_008943a0+words_008943a0")

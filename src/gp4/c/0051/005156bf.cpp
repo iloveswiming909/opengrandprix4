@@ -28,8 +28,9 @@ static inline uint32_t markEntry(int32_t index) {
 // 0xff, it runs 0x0051d160 again (eax = the record index) and marks the record's own field +1.
 // Bytes 0x00893cf6, 0x00893cf7 and 0x00954169 become 0xff. popal restores every register; the
 // flags are those of the last compare executed.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005156bf
-void __cdecl FUN_005156bf(gp4::Regs* r) {
+void __cdecl LcdElem00_ScreenTextBlocks(gp4::Regs* r) {
     const uint8_t saved96 = GP4_GLOBAL(uint8_t, 0x0088fd96);
     const uint8_t saved97 = GP4_GLOBAL(uint8_t, 0x0088fd97);
 
@@ -71,4 +72,4 @@ void __cdecl FUN_005156bf(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x00954169) = 0xffu;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x005156bf, FUN_005156bf, "regs(eax:u32) -> (cf, pf, af, zf, sf, of); globals=layout=player_0040f8d9+disp_005141b8+recs_005156bf")
+GP4_IMPL(0x005156bf, LcdElem00_ScreenTextBlocks, "regs(eax:u32) -> (cf, pf, af, zf, sf, of); globals=layout=player_0040f8d9+disp_005141b8+recs_005156bf")

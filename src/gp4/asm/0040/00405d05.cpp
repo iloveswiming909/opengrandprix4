@@ -39,8 +39,9 @@ static inline void stepBack(gp4::Regs& c) {
 // Walks the record list from the record at edi, using the sign of the dot product at 0x405e19 for
 // the point (ecx, ebx) >> 11. Forward while the sign is clear, backward while it is set; ends with
 // edi on the last record before the sign changes. ecx is left shifted (callers restore it).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00405d05
-void __cdecl FUN_00405d05(gp4::Regs* r) {
+void __cdecl TrackSeg_WalkToSegContainingPoint_PitRoute_ECX_EBX_EDI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.ecx = static_cast<uint32_t>(static_cast<int32_t>(r->ecx) >> 11);
     c.ebx = static_cast<uint32_t>(static_cast<int32_t>(r->ebx) >> 11);
@@ -66,4 +67,4 @@ void __cdecl FUN_00405d05(gp4::Regs* r) {
     r->edi = c.edi;
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00405d05, FUN_00405d05, "regs(ebx:i32[-0x4000000..0x3fff7ff], ecx:i32[-0x4000000..0x3fff7ff], edi:rec[0x8943a0,0x160,0..11]) -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=layout=ring_00405a12")
+GP4_IMPL(0x00405d05, TrackSeg_WalkToSegContainingPoint_PitRoute_ECX_EBX_EDI, "regs(ebx:i32[-0x4000000..0x3fff7ff], ecx:i32[-0x4000000..0x3fff7ff], edi:rec[0x8943a0,0x160,0..11]) -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=layout=ring_00405a12")

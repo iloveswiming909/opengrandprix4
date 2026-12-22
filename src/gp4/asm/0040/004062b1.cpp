@@ -14,13 +14,15 @@ static inline uint32_t subFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dwTrackSeg_MainHalfLapOffset, g_dwTrackSeg_MainLastSegOffsetFromBase, g_dwTrackSeg_PitFirstSegPtr.
 // FUNCTION: GP4 0x004062b1
 // Signed distance eax - edx between two positions on a wrapping track. A value below
-// DAT_00891500 is dereferenced as a record (its dword +0x44) when the other operand is not below it.
-// The same-side case wraps the difference by DAT_00866ec4 when it reaches DAT_00866ed8
+// g_dwTrackSeg_PitFirstSegPtr is dereferenced as a record (its dword +0x44) when the other operand is not below it.
+// The same-side case wraps the difference by g_dwTrackSeg_MainLastSegOffsetFromBase when it reaches g_dwTrackSeg_MainHalfLapOffset
 // (the order is swapped and the result negated when eax < edx). edx is preserved; the flags are
 // those of the last arithmetic instruction (sub, cmp or neg) on each path.
-void __cdecl FUN_004062b1(gp4::Regs* r) {
+void __cdecl TrackSeg_SignedDistance_EAXminusEDX(gp4::Regs* r) {
     const uint32_t position = r->eax;
     uint32_t other = r->edx;
     const uint32_t boundary = GP4_GLOBAL(uint32_t, 0x00891500);
@@ -61,4 +63,4 @@ void __cdecl FUN_004062b1(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004062b1, FUN_004062b1, "regs(eax:u32, edx:ptr[0x48]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004062b1, TrackSeg_SignedDistance_EAXminusEDX, "regs(eax:u32, edx:ptr[0x48]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

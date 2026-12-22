@@ -8,8 +8,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return ((value & 1u) == 0u) ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004243cd
-void __cdecl FUN_004243cd(gp4::Regs* r) {
+void __cdecl Particle_SetPivotFromPhysBodyCoG_EAX(gp4::Regs* r) {
     void* record = reinterpret_cast<void*>(static_cast<uintptr_t>(r->eax));
     const uint8_t index = GP4_FIELD(uint8_t, record, 0xdc);
     // 0x78-byte entries of a table based at 0x0063bd7c; fields +0x30/+0x34/+0x38
@@ -31,4 +32,4 @@ void __cdecl FUN_004243cd(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004243cd, FUN_004243cd, "regs(eax:ptr[0xe8]:layout=obj_004243cd) -> (cf, pf, af, zf, sf, of); globals=layout=recs_0063bd7c")
+GP4_IMPL(0x004243cd, Particle_SetPivotFromPhysBodyCoG_EAX, "regs(eax:ptr[0xe8]:layout=obj_004243cd) -> (cf, pf, af, zf, sf, of); globals=layout=recs_0063bd7c")

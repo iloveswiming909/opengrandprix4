@@ -20,7 +20,7 @@ static inline bool signed_greater(uint32_t arith) {
 }
 
 // FUNCTION: GP4 0x005291e8
-void __cdecl FUN_005291e8(gp4::Regs* r) {
+void __cdecl MenuItem_AdjustOrdered(gp4::Regs* r) {
     const uint32_t command = r->edx;
 
     if (command == 1u) {
@@ -109,4 +109,4 @@ void __cdecl FUN_005291e8(gp4::Regs* r) {
     r->edx = c.edx;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x005291e8, FUN_005291e8, "regs(eax:u32, ebx:u32, edx:u32{1,2,3,5,6,0,4,2,3,2,3}, esi:u32{=0x84f79c,0x84f822,0x84f8a8,0x84f92e,0x84f9b4,0x84fa3a,0x84fb1f}) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cells_005291e8")
+GP4_IMPL(0x005291e8, MenuItem_AdjustOrdered, "regs(eax:u32, ebx:u32, edx:u32{1,2,3,5,6,0,4,2,3,2,3}, esi:u32{=0x84f79c,0x84f822,0x84f8a8,0x84f92e,0x84f9b4,0x84fa3a,0x84fb1f}) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cells_005291e8")

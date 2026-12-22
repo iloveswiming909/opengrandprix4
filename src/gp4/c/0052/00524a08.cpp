@@ -8,6 +8,7 @@
 // 0x2c, for at most [0x00679bce] steps, until a car whose +0x7a has neither 0x20 nor 0x80 and
 // whose +0x8d has no 0x40. Success sets 0x006f3b7a to 0xff and returns CF clear; failure
 // returns CF set. Both keep the other flags of the last flag writer.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00524a08
 static inline void Done(gp4::Regs* r, uint32_t flags) {
     GP4_GLOBAL(uint8_t, 0x006f3b7a) = 0xffu;
@@ -30,7 +31,7 @@ static inline uint32_t SessionFlags() {
     return gp4::flags::sub32(GP4_GLOBAL(uint32_t, 0x00645950), 1u);
 }
 
-void __cdecl FUN_00524a08(gp4::Regs* r) {
+void __cdecl View_ResolveRequestBits_ESIcar_CLmode_CF(gp4::Regs* r) {
     const uint8_t key = GP4_GLOBAL(uint8_t, 0x0066d7a6);
     if ((key & 0x01u) != 0u) {
         gp4::call_regs(0x005249ca, *r);
@@ -126,4 +127,4 @@ void __cdecl FUN_00524a08(gp4::Regs* r) {
         }
     }
 }
-GP4_IMPL(0x00524a08, FUN_00524a08, "regs(ecx:u32, esi:rec[0x66fef0,0x41c,0..21]) -> (eax, ebx, ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+key_00524a08")
+GP4_IMPL(0x00524a08, View_ResolveRequestBits_ESIcar_CLmode_CF, "regs(ecx:u32, esi:rec[0x66fef0,0x41c,0..21]) -> (eax, ebx, ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+key_00524a08")

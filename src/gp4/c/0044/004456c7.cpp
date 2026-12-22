@@ -26,8 +26,9 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
 // receives the slot's rank in +0x20d; if that slot's key equals the byte [0x007ab022] the rank is also kept in
 // [0x0062f8ef] and a rank of zero sets [0x007a8df8] to 0xff. Both bytes start as 0 / 0xff. pushal / popal restore
 // every register; the flags are those of the last `add esi, 0x41c`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004456c7
-void __cdecl FUN_004456c7(gp4::Regs* r) {
+void __cdecl NetSync_RecalcPeerOrderAndMaster(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x007a8df8) = 0;
     GP4_GLOBAL(uint8_t, 0x0062f8ef) = 0xff;
 
@@ -78,4 +79,4 @@ void __cdecl FUN_004456c7(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004456c7, FUN_004456c7, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004456c7, NetSync_RecalcPeerOrderAndMaster, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

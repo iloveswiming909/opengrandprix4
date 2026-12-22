@@ -34,8 +34,9 @@ static inline uint32_t decFlags32(uint32_t before) {
 // towards the previous value until two successive measurements differ by less than 0x4000 or the counter
 // [0x00622434] runs out. Returns the last measurement in eax (0x770000 when [0x00602d7c] is zero); ebx, ecx,
 // edx and edi are pushed and restored, the flags are those of the last cmp / dec.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004056c9
-void __cdecl FUN_004056c9(gp4::Regs* r) {
+void __cdecl CornerSpeed_SolveMaxSpeedIterative(gp4::Regs* r) {
     const int32_t scale = GP4_GLOBAL(int32_t, 0x00602d7c);
     if (scale == 0) {
         r->eax = 0x00770000u;
@@ -90,4 +91,4 @@ void __cdecl FUN_004056c9(gp4::Regs* r) {
     r->eax = c.eax;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004056c9, FUN_004056c9, "regs(esi:ptr[0x118]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00404ed0+state_00404f33+engine_00413606+drive_004054e6+lanes_00429fcd")
+GP4_IMPL(0x004056c9, CornerSpeed_SolveMaxSpeedIterative, "regs(esi:ptr[0x118]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00404ed0+state_00404f33+engine_00413606+drive_004054e6+lanes_00429fcd")

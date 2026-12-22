@@ -30,8 +30,9 @@ static inline uint32_t shl5Flags(uint32_t value) {
         | ((previous & 0x80000000u) != 0u ? 1u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00422397
-void __cdecl FUN_00422397(gp4::Regs* r) {
+void __cdecl PhysShape_AddBodyContactPoint_EAX(gp4::Regs* r) {
     uint8_t* block = (uint8_t*)GP4_GLOBAL(uint32_t, 0x006097b0);
     const uint32_t index = r->eax;
     const int32_t count = GP4_FIELD(int32_t, block, 0x18);
@@ -58,4 +59,4 @@ void __cdecl FUN_00422397(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00422397, FUN_00422397, "regs(eax:u32[0..63]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_00422397")
+GP4_IMPL(0x00422397, PhysShape_AddBodyContactPoint_EAX, "regs(eax:u32[0..63]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_00422397")

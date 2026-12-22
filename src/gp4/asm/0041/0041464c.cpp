@@ -18,6 +18,7 @@ static inline void setLow16(uint32_t& reg, uint32_t value) {
     reg = (reg & 0xffff0000u) | (value & 0xffffu);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041464c
 // Overtaking / yielding decision for the car in esi against the heading word [edi]. Stores the heading
 // error ax = word +0xe - [edi] in [0x00934df0], its magnitude class in [0x00934df8] (0x8000 when
@@ -26,7 +27,7 @@ static inline void setLow16(uint32_t& reg, uint32_t value) {
 // otherwise a small error (class 0) goes to 0x413f28, a large one to 0x413ea0 (ebp = 8) with the
 // follow-up flag edits in +0x6f / +0x203 / +0xe5 / +0x232 / +0x230 and 0x4142bb / 0x4143b9. The result
 // is CF = 1 (stc) or 0 (clc) on top of the flags of the last flag writer.
-void __cdecl FUN_0041464c(gp4::Regs* r) {
+void __cdecl Car_AI_FreePhysics_RecoveryManeuver_CF(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint16_t* heading = reinterpret_cast<const uint16_t*>(static_cast<uintptr_t>(r->edi));
 
@@ -161,4 +162,4 @@ done:
     r->ebp = w.ebp;
     r->eflags = (w.eflags & ~0x8d5u) | (flags & ~1u) | carry;
 }
-GP4_IMPL(0x0041464c, FUN_0041464c, "regs(eax:u32, edx:u32, ebp:u32, esi:ptr[0x240]:layout=car_0041416e+ptr_00414439+car_00413fb0+car_0041464c, edi:rec[0x8943a0,0x160,0..29]) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+state_0041416e+list_0066fe3c+state_00413f28+state_0041104f+hdg_008943a0+flags_00413ea0")
+GP4_IMPL(0x0041464c, Car_AI_FreePhysics_RecoveryManeuver_CF, "regs(eax:u32, edx:u32, ebp:u32, esi:ptr[0x240]:layout=car_0041416e+ptr_00414439+car_00413fb0+car_0041464c, edi:rec[0x8943a0,0x160,0..29]) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+state_0041416e+list_0066fe3c+state_00413f28+state_0041104f+hdg_008943a0+flags_00413ea0")

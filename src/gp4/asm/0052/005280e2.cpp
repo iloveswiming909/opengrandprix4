@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005280e2
 // Loads `ecx` consecutive frames starting at frame `eax`: stores them in 0x81cd58 / 0x81cd5c, then
 // calls 0x00527d03 (`stc; ret`) and leaves at once when CF is set (`jb`), else loops
@@ -8,7 +9,7 @@
 // the loop (0x5280f4..0x52810a) is never reached. Then the file is closed by 0x0053646a between
 // `pushfd` and `popfd`: the registers and flags are those before that call (CF set, the other
 // arithmetic flags as on entry).
-void __cdecl FUN_005280e2(gp4::Regs* r) {
+void __cdecl BmpBank_PreloadBitmapRange_EAX_ECXcount(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x0081cd58) = r->eax;
     GP4_GLOBAL(uint32_t, 0x0081cd5c) = r->ecx;
 
@@ -40,4 +41,4 @@ void __cdecl FUN_005280e2(gp4::Regs* r) {
 
     *r = c;
 }
-GP4_IMPL(0x005280e2, FUN_005280e2, "regs(eax:u32, ecx:u32) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x005280e2, BmpBank_PreloadBitmapRange_EAX_ECXcount, "regs(eax:u32, ecx:u32) -> (cf, pf, af, zf, sf, of)")

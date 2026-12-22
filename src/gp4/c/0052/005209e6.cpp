@@ -19,8 +19,9 @@ struct Car_66fef0 {
 // +0x1c lies within 0x2940 bytes (30 segments) behind [0x866ecc] and byte +0x70 is set, the
 // first time (bit 0x40 of +0x83) it shifts the event triple 0x7a9128..30 into 0x7a9134..3c,
 // records (+0x70 + 1, ring-1 position, [0x66d834]) and advances ring 1; otherwise clears bit 0x40.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005209e6
-void __cdecl FUN_005209e6(gp4::Regs* r) {
+void __cdecl ReplaySnap_UpdateSaveTriggers(gp4::Regs* r) {
     const uint8_t mode = GP4_GLOBAL(uint8_t, 0x00852d98);
     if (mode != 0) {
         if ((mode & 4) == 0) {
@@ -80,4 +81,4 @@ void __cdecl FUN_005209e6(gp4::Regs* r) {
     car->Flags83 = cleared;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(cleared));
 }
-GP4_IMPL(0x005209e6, FUN_005209e6, "regs() -> (eax, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carbg_0066fef0+slot_00520b1b+copy_0063b814+links_0066fef0+ptrs_0066d818+ring_008943a0+records_008943a0+segw_00441e25+words_008943a0+ptr_0086850c+idx_00520be3+ring_00512d68+event_005207a9+cars_00444d60+win_005209e6")
+GP4_IMPL(0x005209e6, ReplaySnap_UpdateSaveTriggers, "regs() -> (eax, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carbg_0066fef0+slot_00520b1b+copy_0063b814+links_0066fef0+ptrs_0066d818+ring_008943a0+records_008943a0+segw_00441e25+words_008943a0+ptr_0086850c+idx_00520be3+ring_00512d68+event_005207a9+cars_00444d60+win_005209e6")

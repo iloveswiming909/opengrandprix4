@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042257b
-void __cdecl FUN_0042257b(gp4::Regs* r) {
+void __cdecl PhysShape_AddContactPointsFromMesh(gp4::Regs* r) {
     // For each of [0x62a05c] entries of the dword table [0x62a048] whose bits intersect the mask
     // [0x62a054]: entries with any of 0x14280 set go to 0x4223ed (eax = index, edx = entry);
     // the others go to 0x422397 (eax = index) when their signed byte at 0x60932c[index] is >= 4.
@@ -47,4 +48,4 @@ void __cdecl FUN_0042257b(gp4::Regs* r) {
     r->edi = c.edi;
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0042257b, FUN_0042257b, "regs(eax:u32, edx:u32) -> (eax, ebx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=state_0042257b")
+GP4_IMPL(0x0042257b, PhysShape_AddContactPointsFromMesh, "regs(eax:u32, edx:u32) -> (eax, ebx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=state_0042257b")

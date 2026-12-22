@@ -6,8 +6,9 @@
 // ten-dword mode descriptor at 0x874f0c that the caller 0x525f6b copies in. Preserves every
 // GPR (push/pop eax, ebp, edx); the flags left are those of the final `shl eax, 0xf`
 // (the closing idiv leaves the flags untouched in the oracle).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005260cd
-void __cdecl FUN_005260cd(gp4::Regs* r) {
+void __cdecl ViewLayout_DeriveProjectionValues(gp4::Regs* r) {
     const uint32_t w = GP4_GLOBAL(uint32_t, 0x00874f0c);
     const uint32_t h = GP4_GLOBAL(uint32_t, 0x00874f10);
     const uint32_t a14 = GP4_GLOBAL(uint32_t, 0x00874f14);
@@ -89,4 +90,4 @@ void __cdecl FUN_005260cd(gp4::Regs* r) {
     if (((v << 14) ^ shifted) >> 31) arith |= gp4::flags::OF;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x005260cd, FUN_005260cd, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_00874f0c")
+GP4_IMPL(0x005260cd, ViewLayout_DeriveProjectionValues, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_00874f0c")

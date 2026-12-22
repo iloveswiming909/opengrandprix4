@@ -4,8 +4,9 @@
 // 0x0062f8b4 (or at the first record when it is -1), find the next record whose byte +0x7c has bit 7
 // clear. The record pointer is stored in 0x0062f8b4, or -1 when all 22 have bit 7 set. esi / ecx are left
 // as the loop ends; the flags are those of the last `test byte [esi+0x7c], 0x80`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00445e43
-void __cdecl FUN_00445e43(gp4::Regs* r) {
+void __cdecl NetSync_Master_PickNextAiCarToSend(gp4::Regs* r) {
     uint32_t esi = GP4_GLOBAL(uint32_t, 0x0062f8b4);
     uint32_t ecx = 0x16u;
     uint32_t flags;
@@ -33,4 +34,4 @@ void __cdecl FUN_00445e43(gp4::Regs* r) {
     r->esi = esi;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00445e43, FUN_00445e43, "regs() -> (ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0040fa51+cursor_0062f8b4")
+GP4_IMPL(0x00445e43, NetSync_Master_PickNextAiCarToSend, "regs() -> (ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0040fa51+cursor_0062f8b4")
