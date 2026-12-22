@@ -9,8 +9,9 @@
 // to 0x0086613c, 0x0086613d, 0x0086613e, 0x0086613f and again to 0x0088fd94..97 with [0x00866130] = 1,
 // before the (empty) redraw 0x0051d48a. Every register comes back; the flags are those of the last
 // `add eax, 4` (or of the early test/compare that skips the body).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00521a5a
-void __cdecl FUN_00521a5a(gp4::Regs* r) {
+void __cdecl PitLcd_DrawCursorHighlight(gp4::Regs* r) {
     const uint8_t locked = GP4_GLOBAL(uint8_t, 0x0066d7a4);
     if (locked != 0u) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(locked));
@@ -68,4 +69,4 @@ void __cdecl FUN_00521a5a(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(top, 4u));
 }
-GP4_IMPL(0x00521a5a, FUN_00521a5a, "regs(esi:u32{=0,1}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=links_00521d6f+carbg_0066fef0+state_004059ef+player_0040f8d9+car_0052197e+cursor_005219bb; gfields={0x00679d2c:u32{=0}, 0x0066d7a4:u8{=0,0,0,1}, 0x0088fec0:i32{=0,1,2,5,-1,100}}")
+GP4_IMPL(0x00521a5a, PitLcd_DrawCursorHighlight, "regs(esi:u32{=0,1}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=links_00521d6f+carbg_0066fef0+state_004059ef+player_0040f8d9+car_0052197e+cursor_005219bb; gfields={0x00679d2c:u32{=0}, 0x0066d7a4:u8{=0,0,0,1}, 0x0088fec0:i32{=0,1,2,5,-1,100}}")

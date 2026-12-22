@@ -10,8 +10,9 @@ static __declspec(noinline) uint32_t recordAddr(uint32_t scaledIndex, uint32_t b
 // Copies the three bytes +9, +10 and +11 of the current circuit's 12-byte record (table 0x007c3ae4, circuit number
 // [0x007ad894]) into the dwords 0x00a69878 / 0x00a6987c / 0x00a69880. Exit: eax = the record address, ebx = the
 // byte +11; the flags are those of the `add eax, 0x7c3ae4`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051bf6d
-void __cdecl FUN_0051bf6d(gp4::Regs* r) {
+void __cdecl TrackInfo_CopyBytes9to11ToBridgeVars(gp4::Regs* r) {
     const uint32_t scaled = GP4_GLOBAL(uint32_t, 0x007ad894) * 0xcu;
     const uint32_t record = recordAddr(scaled, 0x007c3ae4u);
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(scaled, 0x007c3ae4u));
@@ -26,4 +27,4 @@ void __cdecl FUN_0051bf6d(gp4::Regs* r) {
     r->eax = record;
     r->ebx = value;
 }
-GP4_IMPL(0x0051bf6d, FUN_0051bf6d, "regs() -> (eax, ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trk_007ad894")
+GP4_IMPL(0x0051bf6d, TrackInfo_CopyBytes9to11ToBridgeVars, "regs() -> (eax, ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trk_007ad894")

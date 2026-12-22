@@ -1,13 +1,14 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005174cb
 // Raises one request flag according to the mode byte [0x7c2ea9]: bit 7 sets [0xa4b368]; mode 2 and bit 0x40
 // first claim bit 6 of the bitmap through 0x0051d187 (eax = 6) and, when that succeeds (CF = 0), set [0xa4b374]
 // (mode 2) or [0xa4b378] (bit 0x40, after testing the gate byte [0x66d8a1]); every other mode sets [0xa4b36c]
 // when [0x7c2e75] is 0xff, else [0xa4b370]. eax is only changed by the claim call (it becomes 6); the flags are
 // those of the last flag writer on the taken path.
-void __cdecl FUN_005174cb(gp4::Regs* r) {
+void __cdecl HudMsg_SetSessionOverBridgeCell(gp4::Regs* r) {
     const uint8_t mode = GP4_GLOBAL(uint8_t, 0x007c2ea9);
     uint32_t arith = gp4::flags::logic8(mode);
     if ((mode & 0x80u) != 0u) {
@@ -52,4 +53,4 @@ void __cdecl FUN_005174cb(gp4::Regs* r) {
     }
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x005174cb, FUN_005174cb, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=bits_005174cb")
+GP4_IMPL(0x005174cb, HudMsg_SetSessionOverBridgeCell, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=bits_005174cb")

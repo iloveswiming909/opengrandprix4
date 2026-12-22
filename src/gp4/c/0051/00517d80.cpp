@@ -10,8 +10,9 @@
 // nonzero the overlay element is drawn (0x0051784d), the guard is cleared and, once the clock has reached the timer
 // (clock - timer >= 0), the timer is reset and the byte [0x006f3b7c] is set to 0xff. esi and ecx (cl = the key-bit
 // result) are left changed; the flags are those of the last flag writer on the path taken.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00517d80
-void __cdecl FUN_00517d80(gp4::Regs* r) {
+void __cdecl Hud_UpdatePenaltyIconAndTvDirectorKey(gp4::Regs* r) {
     const uint32_t car = GP4_GLOBAL(uint32_t, 0x00679d30);
     r->esi = car;
 
@@ -91,4 +92,4 @@ void __cdecl FUN_00517d80(gp4::Regs* r) {
     r->ecx = ecx;
     r->eflags = gp4::flags::merge(r->eflags, f);
 }
-GP4_IMPL(0x00517d80, FUN_00517d80, "regs(ecx:u32) -> (ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptr_00679d30+keys_008245a0+clock_0066d814+gfx_0051d1df; gfields={0x0088ff45:u8{=0,0xff,1}, 0x0088ff44:u8, 0x007ad88e:u8{=0,0x80,0xff}, 0x0088ff46:u8{=0,0xff}, 0x0088ff40:u32{0,1,100,5000,0x8000,0xffff0000}}")
+GP4_IMPL(0x00517d80, Hud_UpdatePenaltyIconAndTvDirectorKey, "regs(ecx:u32) -> (ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptr_00679d30+keys_008245a0+clock_0066d814+gfx_0051d1df; gfields={0x0088ff45:u8{=0,0xff,1}, 0x0088ff44:u8, 0x007ad88e:u8{=0,0x80,0xff}, 0x0088ff46:u8{=0,0xff}, 0x0088ff40:u32{0,1,100,5000,0x8000,0xffff0000}}")

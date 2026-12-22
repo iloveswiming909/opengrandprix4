@@ -7,8 +7,9 @@
 // clamp(((acc * 0x4000) / (count * rate)) * rate >> 14, 0x444, 0x2000). Leaves ebp = count * rate
 // (low dword), edx = high dword of the last product and eax = the clamped result; the flags are those
 // of the final `cmp eax, 0x2000`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00516c68
-void __cdecl FUN_00516c68(gp4::Regs* r) {
+void __cdecl Frame_UpdateAverageFrameTime(gp4::Regs* r) {
     const int32_t rate = GP4_GLOBAL(int32_t, 0x007ad8b8);
 
     const int32_t count = GP4_GLOBAL(int32_t, 0x0093243c) + 1;
@@ -40,4 +41,4 @@ void __cdecl FUN_00516c68(gp4::Regs* r) {
     r->ebp = static_cast<uint32_t>(divisor);
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00516c68, FUN_00516c68, "regs(ebp:u32{0,1,5}) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rate_007ad8b8+rate_00516c68")
+GP4_IMPL(0x00516c68, Frame_UpdateAverageFrameTime, "regs(ebp:u32{0,1,5}) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rate_007ad8b8+rate_00516c68")

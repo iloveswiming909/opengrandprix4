@@ -4,8 +4,9 @@
 // Copies the order list: [0x0066d8ec] bytes from 0x00675958 to 0x007c31f2 (`or ecx, ecx ; je` skips
 // an empty list, then a `loop`). ecx ends 0, al holds the last byte copied, ebx is saved and
 // restored. The flags are those of `or ecx, ecx`, or of the last `inc ebx` (CF kept from the `or`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00522bdf
-void __cdecl FUN_00522bdf(gp4::Regs* r) {
+void __cdecl Grid_StoreOrderAsStartGrid(gp4::Regs* r) {
     const uint32_t count = GP4_GLOBAL(uint32_t, 0x0066d8ec);
     uint32_t arith = gp4::flags::logic32(count);
     if (count != 0u) {
@@ -24,4 +25,4 @@ void __cdecl FUN_00522bdf(gp4::Regs* r) {
     r->ecx = 0u;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00522bdf, FUN_00522bdf, "regs(eax:u32) -> (eax, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=order_00675958+list_00443278")
+GP4_IMPL(0x00522bdf, Grid_StoreOrderAsStartGrid, "regs(eax:u32) -> (eax, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=order_00675958+list_00443278")

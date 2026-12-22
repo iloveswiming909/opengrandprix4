@@ -11,8 +11,9 @@
 // index, and the tables are then filled at index + 0x700; with the flag clear the stub is called
 // with [0x00a69878] = the circuit number only. The routine is a `pushal ... popal` pair: every register
 // is restored and the flags are those of the final `cmp dword [esi], -1` that found the terminator.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051c3af
-void __cdecl FUN_0051c3af(gp4::Regs* r) {
+void __cdecl TexId_RegisterBuiltinDescriptors(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -50,4 +51,4 @@ void __cdecl FUN_0051c3af(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(0xffffffffu, 0xffffffffu));
 }
-GP4_IMPL(0x0051c3af, FUN_0051c3af, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=map_0062aca4; gfields={0x006975dc:ptr[0x4000]:bytes, 0x007ad869:u8{=0,1}, 0x007ad894:u32[0..16]}")
+GP4_IMPL(0x0051c3af, TexId_RegisterBuiltinDescriptors, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=map_0062aca4; gfields={0x006975dc:ptr[0x4000]:bytes, 0x007ad869:u8{=0,1}, 0x007ad894:u32[0..16]}")

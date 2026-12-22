@@ -6,8 +6,9 @@
 // channel (0x00518ba7 with eax = -1, inside pushal / push ds,es,fs,gs) and clears the byte 0x00852d97.
 // All registers are restored (popal does not restore the flags), so only the flags change: those of
 // `test byte [0x88f6e1], 0xff`, of `cmp byte [0x7ad868], 0` or the ones the callee leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005188bc
-void __cdecl FUN_005188bc(gp4::Regs* r) {
+void __cdecl Sound_StopAll(gp4::Regs* r) {
     uint32_t flags = gp4::flags::logic8(GP4_GLOBAL(uint8_t, 0x0088f6e1));
     if (GP4_GLOBAL(uint8_t, 0x0088f6e1) == 0u) {
         const uint32_t mode = GP4_GLOBAL(uint8_t, 0x007ad868);
@@ -27,4 +28,4 @@ void __cdecl FUN_005188bc(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x005188bc, FUN_005188bc, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x0088f6e1:u8{=0,1}, 0x007ad868:u8{=0,1}}")
+GP4_IMPL(0x005188bc, Sound_StopAll, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x0088f6e1:u8{=0,1}, 0x007ad868:u8{=0,1}}")

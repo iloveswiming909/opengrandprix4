@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051de03
 // Register routine (esi = record from 0x0066d820). Selector byte 0x007ab54a:
 //   0            -> record+0x6f |= (~byte 0x00679d1b) & 0x0c
@@ -23,7 +24,7 @@ static inline int32_t clamp_3f80(int32_t q) {
     return static_cast<int32_t>(u);
 }
 
-void __cdecl FUN_0051de03(gp4::Regs* r) {
+void __cdecl ControlAxes_ApplySteering_ESI(gp4::Regs* r) {
     uint8_t* const rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint8_t sel = GP4_GLOBAL(uint8_t, 0x007ab54a);
     r->ebx = (r->ebx & ~0xffu) | sel;
@@ -96,4 +97,4 @@ void __cdecl FUN_0051de03(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, fl);
 }
-GP4_IMPL(0x0051de03, FUN_0051de03, "regs(esi:ptr[0x78]:bytes, eax:u32, ebx:u32, ecx:u32, edx:u32) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ctl_007ab548+axis_0051de03")
+GP4_IMPL(0x0051de03, ControlAxes_ApplySteering_ESI, "regs(esi:ptr[0x78]:bytes, eax:u32, ebx:u32, ecx:u32, edx:u32) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ctl_007ab548+axis_0051de03")

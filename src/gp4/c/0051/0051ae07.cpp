@@ -6,8 +6,9 @@
 // [0x954167] = 0, [0x95416a] takes [0x954164] when it was nonzero and [0x95416f] mirrors
 // [0x7ad869] (0xff / 0). pushal/popal keeps every register; the flags are those of the last
 // `cmp byte [0x7ad869], 0`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051ae07
-void __cdecl FUN_0051ae07(gp4::Regs* r) {
+void __cdecl Cockpit_SetDefaultViewTypeOnSessionEntry(gp4::Regs* r) {
     const uint8_t hw = GP4_GLOBAL(uint8_t, 0x007ad869);
     if (GP4_GLOBAL(uint8_t, 0x007ad81c) == 0xffu || hw != 0u) {
         GP4_GLOBAL(uint8_t, 0x00954164) = 2u;
@@ -25,4 +26,4 @@ void __cdecl FUN_0051ae07(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x0095416f) = hw2 != 0u ? 0xffu : 0u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(hw2, 0u));
 }
-GP4_IMPL(0x0051ae07, FUN_0051ae07, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0051ae07, Cockpit_SetDefaultViewTypeOnSessionEntry, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

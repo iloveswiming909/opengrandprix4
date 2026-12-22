@@ -4,8 +4,9 @@
 // Claims bit (eax & 0xf) of the bitmap dword 0x00852d64 unless the gate byte 0x0066d8a1 is set. CF = 1 when the
 // bit was already set (nothing changes), CF = 0 otherwise (the bit is set, or the gate is on). eax becomes
 // eax & 0xf when the gate is clear. The other flags are those of the `test`/`and` that ran last.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051d187
-void __cdecl FUN_0051d187(gp4::Regs* r) {
+void __cdecl HudMsg_TryActivateBit_CF(gp4::Regs* r) {
     const uint8_t gate = GP4_GLOBAL(uint8_t, 0x0066d8a1);
     uint32_t flags = gp4::flags::logic8(gate);
     if (gate == 0u) {
@@ -21,4 +22,4 @@ void __cdecl FUN_0051d187(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags & ~static_cast<uint32_t>(gp4::flags::CF));
 }
-GP4_IMPL(0x0051d187, FUN_0051d187, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0051d187, HudMsg_TryActivateBit_CF, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

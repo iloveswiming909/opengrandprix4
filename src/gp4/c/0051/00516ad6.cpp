@@ -27,8 +27,9 @@ static inline uint8_t MapGlyph(uint8_t al, uint32_t* arith) {
 // "S.hhh" (seconds, '.', three millisecond digits) at edi, in the game's glyph codes. edi is left
 // after the text; al is the last glyph (eax's upper bytes keep the packed value) and the flags are
 // those of the last glyph conversion.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00516ad6
-void __cdecl FUN_00516ad6(gp4::Regs* r) {
+void __cdecl HudText_PutTime_Short_EAXms_EDI(gp4::Regs* r) {
     gp4::call_regs(0x0051fd6f, *r);
     GP4_GLOBAL(uint32_t, 0x0088fde0) = r->eax;
 
@@ -64,4 +65,4 @@ void __cdecl FUN_00516ad6(gp4::Regs* r) {
     r->edi = reinterpret_cast<uint32_t>(out);
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00516ad6, FUN_00516ad6, "regs(eax:i32[-1000..100000], edi:ptr[0x40]:bytes) -> (eax, edx, edi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00516ad6, HudText_PutTime_Short_EAXms_EDI, "regs(eax:i32[-1000..100000], edi:ptr[0x40]:bytes) -> (eax, edx, edi, cf, pf, af, zf, sf, of)")

@@ -12,8 +12,9 @@ struct Unknown_0051eea7_Esi {
 // so +0/+4/+8 = record +0x10/+0x0c/+0x14), then runs the angle conversion (0x0051edd5), the sin/cos
 // pairs (0x0051edf9) and the rotation matrix (0x0051ee1b) on that block. edx = block, eax = last
 // dword. Same code as 0x00401f8e.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051eea7
-void __cdecl FUN_0051eea7(gp4::Regs* r) {
+void __cdecl CarMatrix_BuildFromCarAngles_ESI(gp4::Regs* r) {
     const Unknown_0051eea7_Esi* src = reinterpret_cast<const Unknown_0051eea7_Esi*>(static_cast<uintptr_t>(r->esi));
     uint32_t* block = GP4_ARRAY(uint32_t, 0x00854194);
 
@@ -34,4 +35,4 @@ void __cdecl FUN_0051eea7(gp4::Regs* r) {
     r->eax = last;
     r->edx = 0x00854194u;
 }
-GP4_IMPL(0x0051eea7, FUN_0051eea7, "regs(esi:ptr[0x18]:bytes) -> (eax, edx)")
+GP4_IMPL(0x0051eea7, CarMatrix_BuildFromCarAngles_ESI, "regs(esi:ptr[0x18]:bytes) -> (eax, edx)")

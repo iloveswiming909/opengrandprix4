@@ -11,8 +11,9 @@ static __declspec(noinline) uint32_t Span(uint32_t end, uint32_t start) {
 // 0x007c30a3 (the block the saver 0x00520cf4 stashed) and clears the flag. popal restores every register; the flags
 // are those of `cmp byte [0x0085306c], 0` when the flag is clear, else those of the `sub ecx, 0x7c30a3` that
 // builds the byte count.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00520d28
-void __cdecl FUN_00520d28(gp4::Regs* r) {
+void __cdecl ReplaySnap_RestoreSessionResultsBackup(gp4::Regs* r) {
     const uint8_t pending = GP4_GLOBAL(uint8_t, 0x0085306c);
     uint32_t arith = gp4::flags::sub8(pending, 0u);
     if (pending != 0u) {
@@ -30,4 +31,4 @@ void __cdecl FUN_00520d28(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00520d28, FUN_00520d28, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=once_00520cf4+stash_0085306d")
+GP4_IMPL(0x00520d28, ReplaySnap_RestoreSessionResultsBackup, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=once_00520cf4+stash_0085306d")

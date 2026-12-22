@@ -9,8 +9,9 @@
 // component advancing by its step, and [0x00933a62] counts the entries. Leaves esi past the
 // record, ecx = 0, edi past the last entry, the components in ax/bx/dx (upper halves: eax and edx
 // from the last scale product, ebx unchanged); the flags are those of the final `add edi, 6`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051b4d4
-void __cdecl FUN_0051b4d4(gp4::Regs* r) {
+void __cdecl Pal_AddRampRecordEntries_ESI(gp4::Regs* r) {
     const uint8_t* rec = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t count = rec[0];
     int32_t steps = static_cast<int32_t>(count) - 1;
@@ -64,4 +65,4 @@ void __cdecl FUN_0051b4d4(gp4::Regs* r) {
     r->edi = end;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(end - 6u, 6u));
 }
-GP4_IMPL(0x0051b4d4, FUN_0051b4d4, "regs(esi:ptr[0x10]:u8[1..255], ebx:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0051b4d4, Pal_AddRampRecordEntries_ESI, "regs(esi:ptr[0x10]:u8[1..255], ebx:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

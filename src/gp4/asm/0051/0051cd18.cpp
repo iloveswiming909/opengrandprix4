@@ -8,8 +8,9 @@
 // a zero result returns with the carry set and the flags of that compare. Otherwise (or when the loader cleared
 // the byte) the track index [0x007ad894] is stored in [0x00a69878] and 0x004aa530 runs. The routine returns with
 // the carry clear; every register comes back unchanged and only the flags of the last writer remain.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051cd18
-void __cdecl FUN_0051cd18(gp4::Regs* r) {
+void __cdecl Jam_PrepareLoadViaCpp_ESIname_CF(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00a69878) = r->esi;
 
     gp4::Regs c = *r;
@@ -70,4 +71,4 @@ void __cdecl FUN_0051cd18(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, arith & ~1u);
 }
-GP4_IMPL(0x0051cd18, FUN_0051cd18, "regs(esi:ptr[0x80]:{0:u32{=0x64697267,0x41414141,0x656d6167,0x656d6167,0x665f6376}, 4:u32{=0x656e696c,0x7466656c,0x41414141,0x736d616a,0x736d616a,0x61726572}, 8:u32{=0}}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=drv22_0052d402+trk_007ad894; gfields={0x007ad869:u8{=0,0,1}, 0x007c2ea9:u8{=0,1}}")
+GP4_IMPL(0x0051cd18, Jam_PrepareLoadViaCpp_ESIname_CF, "regs(esi:ptr[0x80]:{0:u32{=0x64697267,0x41414141,0x656d6167,0x656d6167,0x665f6376}, 4:u32{=0x656e696c,0x7466656c,0x41414141,0x736d616a,0x736d616a,0x61726572}, 8:u32{=0}}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=drv22_0052d402+trk_007ad894; gfields={0x007ad869:u8{=0,0,1}, 0x007c2ea9:u8{=0,1}}")

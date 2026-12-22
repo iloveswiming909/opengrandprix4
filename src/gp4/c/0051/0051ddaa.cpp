@@ -4,8 +4,9 @@
 // pushal/popal wrapper that inverts a 32-entry byte permutation: the table at 0x006f2d90 is first filled with
 // 0xff (256 bytes), then for k = 0..31 the byte at 0x006f2d90 + [0x006f2d70 + k] is set to k. Every GPR is
 // restored; the flags are those of the final `cmp ecx, 0x20` (equal).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051ddaa
-void __cdecl FUN_0051ddaa(gp4::Regs* r) {
+void __cdecl Joy_BuildFuncToButtonMap(gp4::Regs* r) {
     uint8_t* inverse = GP4_ARRAY(uint8_t, 0x006f2d90);
     const uint8_t* forward = GP4_ARRAY(const uint8_t, 0x006f2d70);
     for (uint32_t i = 0; i != 0x100u; ++i) {
@@ -16,4 +17,4 @@ void __cdecl FUN_0051ddaa(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(0x20u, 0x20u));
 }
-GP4_IMPL(0x0051ddaa, FUN_0051ddaa, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0051ddaa, Joy_BuildFuncToButtonMap, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

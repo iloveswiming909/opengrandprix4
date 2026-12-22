@@ -5,8 +5,9 @@
 // edx = last timer value when the mode byte 0x007aafdb is not 1) and, unless that byte is 1,
 // 0x0054e615 (stores the performance counter in the start stamp 0x00838c54; every register kept).
 // The flags are those of `cmp byte [0x7aafdb], 1`, which 0x0054e615 leaves alone.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051d9b4
-void __cdecl FUN_0051d9b4(gp4::Regs* r) {
+void __cdecl NetLinkFrame_WaitStep_HostRestartTimer(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -22,4 +23,4 @@ void __cdecl FUN_0051d9b4(gp4::Regs* r) {
     r->edx = c.edx;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0051d9b4, FUN_0051d9b4, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rate_007ad8b8")
+GP4_IMPL(0x0051d9b4, NetLinkFrame_WaitStep_HostRestartTimer, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rate_007ad8b8")

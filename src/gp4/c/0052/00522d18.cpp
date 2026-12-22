@@ -5,8 +5,9 @@
 // and both counts (eax: bit 7 set / bit 6 clear, edx: both bits set) are at most 1 it returns with
 // CF set (stc), otherwise with CF clear (clc). popal restores every register; the other flags are
 // those of the last `test`/`cmp`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00522d18
-void __cdecl FUN_00522d18(gp4::Regs* r) {
+void __cdecl QuickRace_IsOneHumanPerPC_CF(gp4::Regs* r) {
     const uint8_t enabled = GP4_GLOBAL(uint8_t, 0x007c2e74);
     uint32_t flags = gp4::flags::logic8(enabled);
     uint32_t carry = 0u;
@@ -27,4 +28,4 @@ void __cdecl FUN_00522d18(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, (flags & ~static_cast<uint32_t>(gp4::flags::CF)) | carry);
 }
-GP4_IMPL(0x00522d18, FUN_00522d18, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=neg22_00520023")
+GP4_IMPL(0x00522d18, QuickRace_IsOneHumanPerPC_CF, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=neg22_00520023")

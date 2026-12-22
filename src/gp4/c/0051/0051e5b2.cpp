@@ -26,12 +26,13 @@ static inline uint32_t scaleToByte(uint32_t x, uint32_t* flagsOut) {
     return d;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051e5b2
 // Builds a 3x3 Q14 matrix at 0x8752b8..0x8752b4 from the five Q14 terms at 0x8755d8..0x8755ec,
 // a signed byte copy of each element (~ value * 15/2048) at 0x8752d0..0x8752d8, and the first six
 // elements scaled by [0x875200] (three) and [0x875204] (three) into 0x875294..0x8752a8.
 // Same scheme as 0x0051e841, with 64-bit products for the two shared terms.
-void __cdecl FUN_0051e5b2(gp4::Regs* r) {
+void __cdecl Cam_BuildViewRotationMatrix(gp4::Regs* r) {
     const uint32_t d8 = GP4_GLOBAL(uint32_t, 0x008755d8);
     const uint32_t dc = GP4_GLOBAL(uint32_t, 0x008755dc);
     const uint32_t e0 = GP4_GLOBAL(uint32_t, 0x008755e0);
@@ -84,4 +85,4 @@ void __cdecl FUN_0051e5b2(gp4::Regs* r) {
     r->ebp = lastEbp;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0051e5b2, FUN_0051e5b2, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0051e5b2, Cam_BuildViewRotationMatrix, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

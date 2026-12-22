@@ -11,8 +11,9 @@ static inline uint32_t sar5Flags(uint32_t value) {
 //   [0x00a6987c] = eax >> 5 and [0x00a69884] = edx >> 5 (arithmetic) of 0x004045d3 (dwords +0, +4),
 //   [0x00a69880] = edx >> 5 of 0x00402f8a (dword +8), [0x00a69888] = eax of 0x00408fa2.
 // pushal/popal wrapper: every GPR is restored; the flags are those 0x00408fa2 leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051f924
-void __cdecl FUN_0051f924(gp4::Regs* r) {
+void __cdecl CarAnimBridge_GetCarPosAndValue_878(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -35,4 +36,4 @@ void __cdecl FUN_0051f924(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0051f924, FUN_0051f924, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptr_00a69878")
+GP4_IMPL(0x0051f924, CarAnimBridge_GetCarPosAndValue_878, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptr_00a69878")

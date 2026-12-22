@@ -15,8 +15,9 @@ struct SegmentRecord {
 // to a running sum (the sum is also passed to the lookup as its high selector word). The mean class
 // (sum / 25, clamped to 0..4) is returned in eax and [0x00937de0] becomes 1 when it is at least 3.
 // All registers are saved and restored by the original.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051fbc5
-int __cdecl FUN_0051fbc5() {
+int __cdecl Rain_CalcAvgLevelAroundFirstSeg_RetAL() {
     const SegmentRecord* record = reinterpret_cast<const SegmentRecord*>(static_cast<uintptr_t>(0x008943a0));
     uint32_t x = record->OriginX;
     uint32_t y = static_cast<uint32_t>(record->OriginY) - 0x140000u;
@@ -53,4 +54,4 @@ int __cdecl FUN_0051fbc5() {
     }
     return clamped;
 }
-GP4_IMPL(0x0051fbc5, FUN_0051fbc5, "cdecl() -> i32; globals=fuzz:i32+layout=map_0040c43b+geom_008943a0")
+GP4_IMPL(0x0051fbc5, Rain_CalcAvgLevelAroundFirstSeg_RetAL, "cdecl() -> i32; globals=fuzz:i32+layout=map_0040c43b+geom_008943a0")

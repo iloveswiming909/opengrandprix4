@@ -11,8 +11,9 @@
 // those of the last flag writer on the path taken. The test of [eax + 0x88fb28] after
 // `mov al, 0xff; cmp al, 0; jne` never runs (always jumps) and neither does the `jne` after
 // `cmp al, 0xff`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051ab9a
-void __cdecl FUN_0051ab9a(gp4::Regs* r) {
+void __cdecl Sound_StartCockpitCarSound16h_Unused(gp4::Regs* r) {
     const uint8_t armed = GP4_GLOBAL(uint8_t, 0x007c2ea9);
     if (static_cast<int8_t>(armed) >= 0) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(armed));
@@ -63,4 +64,4 @@ void __cdecl FUN_0051ab9a(gp4::Regs* r) {
     gp4::call_regs(0x0051f263, c);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0051ab9a, FUN_0051ab9a, "regs(esi:u32{=0,1,2,3}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=full_00518b09+chan_005188f5+chan_00518654+snd_00518758+sndsel_00518545; gfields={0x007c2ea9:u8{0x80,0xff,0x81,0x80,0,0x7f}, 0x00679d2c:u32{=0,1,2,3}, 0x007ad868:u8{0,1,1}, 0x00852d6a:u8{0,0,1}, 0x007ab185:u8{0xff,0,1}, 0x00b1cb50:u32{0,1,0x8000}}")
+GP4_IMPL(0x0051ab9a, Sound_StartCockpitCarSound16h_Unused, "regs(esi:u32{=0,1,2,3}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=full_00518b09+chan_005188f5+chan_00518654+snd_00518758+sndsel_00518545; gfields={0x007c2ea9:u8{0x80,0xff,0x81,0x80,0,0x7f}, 0x00679d2c:u32{=0,1,2,3}, 0x007ad868:u8{0,1,1}, 0x00852d6a:u8{0,0,1}, 0x007ab185:u8{0xff,0,1}, 0x00b1cb50:u32{0,1,0x8000}}")

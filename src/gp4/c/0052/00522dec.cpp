@@ -5,8 +5,9 @@
 // returns it in al (al = 1 when none qualifies); the rest of eax is preserved. ecx and esi are pushed
 // and popped. Flags: those of the `test byte [esi], 0x40` that found the byte, otherwise those of the
 // last `inc esi` (22nd hop, CF clear because a test always precedes it).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00522dec
-void __cdecl FUN_00522dec(gp4::Regs* r) {
+void __cdecl Entry_FindFirstRemoteHuman_RetAL(gp4::Regs* r) {
     const uint8_t* driver_flags = GP4_ARRAY(uint8_t, 0x007c2a48);
     uint32_t al = 1u;
     uint32_t flags = 0u;
@@ -25,4 +26,4 @@ void __cdecl FUN_00522dec(gp4::Regs* r) {
     r->eax = (r->eax & 0xffffff00u) | al;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00522dec, FUN_00522dec, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=drv_005117d3")
+GP4_IMPL(0x00522dec, Entry_FindFirstRemoteHuman_RetAL, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=drv_005117d3")

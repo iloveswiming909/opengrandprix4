@@ -9,8 +9,9 @@
 // x87 stack (80-bit) until the fistp. The scratch dword 0x006f2bf4 ends up holding the last fistp
 // result (index 0x80, before the -10000 bias). pushal/popal keep every register; the flags are those
 // of the final `cmp ecx, 0x81` (equal: ZF = PF = 1).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00518a9a
-void __cdecl FUN_00518a9a(gp4::Regs* r) {
+void __cdecl Sound_BuildVolumeToDsDbTable(gp4::Regs* r) {
     int32_t* table = GP4_ARRAY(int32_t, 0x007a8eec);
 
     table[0] = static_cast<int32_t>(0xffffd8f0u);
@@ -28,4 +29,4 @@ void __cdecl FUN_00518a9a(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(0x81u, 0x81u));
 }
-GP4_IMPL(0x00518a9a, FUN_00518a9a, "regs() -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00518a9a, Sound_BuildVolumeToDsDbTable, "regs() -> (cf, pf, af, zf, sf, of)")

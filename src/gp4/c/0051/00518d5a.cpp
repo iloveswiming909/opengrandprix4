@@ -11,8 +11,9 @@
 // `cmp byte [0x007ad868], 0`. Two branches of the original are dead: `mov al, 0xff; cmp al, 0; jne`
 // always jumps (so the test of [eax + 0x88fb28] never runs) and `cmp al, 0xff; jne` after
 // `mov al, 0xff` never jumps.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00518d5a
-void __cdecl FUN_00518d5a(gp4::Regs* r) {
+void __cdecl StartLights_StartSound20h_SetCppFlag(gp4::Regs* r) {
     const int64_t product = static_cast<int64_t>(GP4_GLOBAL(int32_t, 0x0088fc20)) *
                             static_cast<int64_t>(GP4_GLOBAL(int32_t, 0x0088f6f0));
     const uint32_t low = static_cast<uint32_t>(product);
@@ -50,4 +51,4 @@ void __cdecl FUN_00518d5a(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x00b1d3e0) = 1u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(quiet, 0u));
 }
-GP4_IMPL(0x00518d5a, FUN_00518d5a, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=full_00518b09+chan_005188f5+chan_00518654+snd_00518758+sndsel_00518545; gfields={0x00852d6a:u8{0,0,1}, 0x007ad868:u8{0,1}, 0x007ab185:u8{0xff,0,1}, 0x00b1cc68:u32{0,1,0x12345678}}")
+GP4_IMPL(0x00518d5a, StartLights_StartSound20h_SetCppFlag, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=full_00518b09+chan_005188f5+chan_00518654+snd_00518758+sndsel_00518545; gfields={0x00852d6a:u8{0,0,1}, 0x007ad868:u8{0,1}, 0x007ab185:u8{0xff,0,1}, 0x00b1cc68:u32{0,1,0x12345678}}")

@@ -8,8 +8,9 @@
 // (0x88f948[channel] == eax), the channel is released with 0x518ba7 (eax = channel, ebx = channel).
 // The lock is cleared and CF is cleared. pushal/popal and the segment register pushes restore
 // everything; popal leaves the flags of the last `cmp` (or of 0x518ba7), then `clc` / `stc`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00518816
-void __cdecl FUN_00518816(gp4::Regs* r) {
+void __cdecl Sound_StopById_EAX_CF(gp4::Regs* r) {
     const uint32_t sample = r->eax;
     const uint8_t lock = GP4_GLOBAL(uint8_t, 0x0095405c);
     uint32_t f = gp4::flags::sub8(lock, 0xffu);
@@ -36,4 +37,4 @@ void __cdecl FUN_00518816(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x0095405c) = 0u;
     r->eflags = gp4::flags::merge(r->eflags, f & ~static_cast<uint32_t>(gp4::flags::CF));
 }
-GP4_IMPL(0x00518816, FUN_00518816, "regs(eax:u32{=0,1,7,50,99,13,64}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=chan_005188f5+chan_00518654+rel_00518816")
+GP4_IMPL(0x00518816, Sound_StopById_EAX_CF, "regs(eax:u32{=0,1,7,50,99,13,64}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=chan_005188f5+chan_00518654+rel_00518816")

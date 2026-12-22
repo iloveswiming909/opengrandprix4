@@ -21,11 +21,12 @@ static inline int64_t shl11(uint32_t v) {
     return static_cast<int64_t>(static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))) << 11);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00518f17
 // pushal/popal routine on the object at ebx: angle of (x, z) relative to the point
 // (0x7a8dd4, 0x7a8ddc) via 0x401315, then the derived scale/distance terms 0x88fce4,
 // 0x88fce8, 0x88fc78 and 0x88fc74.
-void __cdecl FUN_00518f17(gp4::Regs* r) {
+void __cdecl Sound_CalcCarPosParamsVsCamera_EBX(gp4::Regs* r) {
     uint8_t* obj = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
     const uint32_t range = GP4_FIELD(uint32_t, obj, 0x8) >> 8;
     const uint32_t heading = GP4_FIELD(uint32_t, obj, 0xc);
@@ -123,4 +124,4 @@ void __cdecl FUN_00518f17(gp4::Regs* r) {
     // Flags of the final `shl eax, 8` with eax in 0..0x140: CF = OF = AF = SF = 0, PF = 1 (low byte 0).
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::PF | (pan == 0 ? gp4::flags::ZF : 0u));
 }
-GP4_IMPL(0x00518f17, FUN_00518f17, "regs(ebx:ptr[0x20]:layout=obj_00518f17) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cam_00518f17")
+GP4_IMPL(0x00518f17, Sound_CalcCarPosParamsVsCamera_EBX, "regs(ebx:ptr[0x20]:layout=obj_00518f17) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cam_00518f17")

@@ -4,8 +4,9 @@
 // pushal/popal: when the mode byte [0x7c2ea9] is 0x80 clears bit 3 of the flag byte at +0x83 of each
 // of the 22 car records (stride 0x41c) at 0x0066fef0. Registers are restored; the flags are those of
 // the last flag writer: `cmp byte [0x7c2ea9], 0x80` when skipped, else the final `add esi, 0x41c`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051734e
-void __cdecl FUN_0051734e(gp4::Regs* r) {
+void __cdecl Race_ClearCrossedLineInPitsFlagAllCars(gp4::Regs* r) {
     const uint8_t mode = GP4_GLOBAL(uint8_t, 0x007c2ea9);
     uint32_t arith = gp4::flags::sub8(mode, 0x80u);
     if (mode == 0x80u) {
@@ -18,4 +19,4 @@ void __cdecl FUN_0051734e(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0051734e, FUN_0051734e, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=carbg_0066fef0+bits_005174cb")
+GP4_IMPL(0x0051734e, Race_ClearCrossedLineInPitsFlagAllCars, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=carbg_0066fef0+bits_005174cb")

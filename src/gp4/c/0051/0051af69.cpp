@@ -9,8 +9,9 @@
 // 0x006f2c08 + 0x00891510 (16-bit adds). The high word of the dword +0x3c goes to 0x00954032 and the
 // result word of 0x00409a47 to 0x00876f1e. eax, ecx, edx come back from the callee chain; the flags are
 // those of the last callee (the moves keep them).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051af69
-void __cdecl FUN_0051af69(gp4::Regs* r) {
+void __cdecl CarBridge_StoreCockpitPosAndViewAngles(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -59,4 +60,4 @@ void __cdecl FUN_0051af69(gp4::Regs* r) {
     r->esi = c.esi;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0051af69, FUN_0051af69, "regs() -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x00679d2c:ptr[0x430]:bytes}")
+GP4_IMPL(0x0051af69, CarBridge_StoreCockpitPosAndViewAngles, "regs() -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x00679d2c:ptr[0x430]:bytes}")

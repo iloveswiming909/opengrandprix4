@@ -7,8 +7,9 @@
 // (pos - [0x7ab154]) * 0x4000 / ([0x7ab150] - [0x7ab154]) (a zero range divides by 1), clamped by
 // magnitude to 0x3f80 and stored >> 7 (sar) - eax, ecx (divisor) and edx (remainder) keep the
 // working values. Any other mode: nothing (flags of `cmp bl, 0x27`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051e1c4
-void __cdecl FUN_0051e1c4(gp4::Regs* r) {
+void __cdecl ControlAxes_ApplyClutch_ESI(gp4::Regs* r) {
     uint8_t* item = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint8_t mode = GP4_GLOBAL(uint8_t, 0x007ab556);
     r->ebx = (r->ebx & 0xffffff00u) | mode;
@@ -81,4 +82,4 @@ void __cdecl FUN_0051e1c4(gp4::Regs* r) {
     const uint32_t arith = gp4::flags::logic32(result) | ((level >> 6) & 1u);
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0051e1c4, FUN_0051e1c4, "regs(ebx:u32, esi:ptr[0x78]:bytes) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=axis_0051e1c4")
+GP4_IMPL(0x0051e1c4, ControlAxes_ApplyClutch_ESI, "regs(ebx:u32, esi:ptr[0x78]:bytes) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=axis_0051e1c4")

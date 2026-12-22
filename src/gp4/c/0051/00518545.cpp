@@ -28,8 +28,9 @@ static __declspec(noinline) void StartRamps(gp4::Regs& c) {
     GP4_GLOBAL(uint8_t, 0x0088fb8c) = 3u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00518545
-void __cdecl FUN_00518545(gp4::Regs* r) {
+void __cdecl Sound_UpdateRequestedSound(gp4::Regs* r) {
     const uint32_t off = GP4_GLOBAL(uint8_t, 0x0095404c);
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(off));
     if (off != 0u) {
@@ -92,4 +93,4 @@ void __cdecl FUN_00518545(gp4::Regs* r) {
     r->eax = index;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00518545, FUN_00518545, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=full_00518b09+chan_005188f5+chan_00518654+snd_00518758+sndsel_00518545")
+GP4_IMPL(0x00518545, Sound_UpdateRequestedSound, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=full_00518b09+chan_005188f5+chan_00518654+snd_00518758+sndsel_00518545")

@@ -11,8 +11,9 @@
 // the byte [0x007c2e74] is clear and [0x007c2e7f] is 1.
 // Registers: edi (see above), eax / edx as the last callee leaves them; the flags are those of the last
 // compare or callee.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00522e54
-void __cdecl FUN_00522e54(gp4::Regs* r) {
+void __cdecl Grid_SetupStartSegAndCarSpacing_RetEDI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -100,4 +101,4 @@ void __cdecl FUN_00522e54(gp4::Regs* r) {
     GP4_GLOBAL(uint16_t, 0x006f2c22) = 0u;
     *r = c;
 }
-GP4_IMPL(0x00522e54, FUN_00522e54, "regs(eax:u32) -> (eax, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=neg22_00520023+ring_008943a0")
+GP4_IMPL(0x00522e54, Grid_SetupStartSegAndCarSpacing_RetEDI, "regs(eax:u32) -> (eax, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=neg22_00520023+ring_008943a0")

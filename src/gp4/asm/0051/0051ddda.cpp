@@ -5,8 +5,9 @@
 // bit": CF = 1, eax = bl, the other flags are those of `cmp t, 0xff` (equal). Otherwise bit (t &
 // 0x1f) of the dword [0x007a979c] is tested: set gives eax = 0xff (flags of `or al, 0xff`), clear
 // gives eax = 0 (flags of `and al, 0`), CF = 0 both ways.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051ddda
-void __cdecl FUN_0051ddda(gp4::Regs* r) {
+void __cdecl Joy_IsFuncButtonPressed_CF(gp4::Regs* r) {
     const uint32_t index = r->ebx & 0xffu;
     const uint8_t entry = GP4_ARRAY(const uint8_t, 0x006f2d90)[index];
     if (entry == 0xffu) {
@@ -23,4 +24,4 @@ void __cdecl FUN_0051ddda(gp4::Regs* r) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(0u));
     }
 }
-GP4_IMPL(0x0051ddda, FUN_0051ddda, "regs(ebx:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0051ddda, Joy_IsFuncButtonPressed_CF, "regs(ebx:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

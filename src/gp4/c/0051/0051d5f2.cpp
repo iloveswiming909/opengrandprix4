@@ -4,8 +4,9 @@
 // pushal wrapper: asks the bit-set synchroniser 0x00510e2d about bit 0x78 (cl = 0x78). It reports ZF
 // when it just set the state bit (cl = 0); only then the byte 0x00852da5 is inverted. popal restores
 // every register; the flags are the synchroniser's, or those of the `xor byte [0x852da5], 0xff`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051d5f2
-void __cdecl FUN_0051d5f2(gp4::Regs* r) {
+void __cdecl Replay_ToggleControlBarHidden_F9(gp4::Regs* r) {
     gp4::Regs c = {};
     c.ecx = 0x78u;
     gp4::call_regs(0x00510e2d, c);
@@ -17,4 +18,4 @@ void __cdecl FUN_0051d5f2(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0051d5f2, FUN_0051d5f2, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=bits_0051d5f2")
+GP4_IMPL(0x0051d5f2, Replay_ToggleControlBarHidden_F9, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=bits_0051d5f2")

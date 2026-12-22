@@ -4,8 +4,9 @@
 // at 0x008910a9, 0x008910a7, 0x008910a5, 0x008910a3, 0x008910a1 and 0x00891099 (edi = 0x0089108d plus
 // 0x1c, 0x1a, 0x18, 0x16, 0x14 and 0xc). Exit: edi = 0x0089108d, the low word of eax = the last word read.
 // The flags are untouched.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051d4b5
-void __cdecl FUN_0051d4b5(gp4::Regs* r) {
+void __cdecl Input_ApplyDriveKeysFromControlSet_EBX(gp4::Regs* r) {
     const uint32_t ebx = r->ebx;
     const uint32_t edi = 0x0089108du;
 
@@ -25,4 +26,4 @@ void __cdecl FUN_0051d4b5(gp4::Regs* r) {
     r->eax = (r->eax & 0xffff0000u) | word;
     r->edi = edi;
 }
-GP4_IMPL(0x0051d4b5, FUN_0051d4b5, "regs(eax:u32, ebx:ptr[0x40]:bytes) -> (eax, edi)")
+GP4_IMPL(0x0051d4b5, Input_ApplyDriveKeysFromControlSet_EBX, "regs(eax:u32, ebx:ptr[0x40]:bytes) -> (eax, edi)")

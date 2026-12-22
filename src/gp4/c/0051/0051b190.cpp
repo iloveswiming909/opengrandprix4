@@ -5,8 +5,9 @@
 // second saved triple (0x00933a1a..), converts it (0x0051b2ea) into the 16-bit triple at
 // 0x00933a14.. and copies that to edi. The callees keep every register; the flags are those
 // 0x0051b2ea leaves (the copies touch none).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051b190
-void __cdecl FUN_0051b190(gp4::Regs* r) {
+void __cdecl PalHsv_ConvertHsvEntryToRgbWords_ESI_EDI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -15,4 +16,4 @@ void __cdecl FUN_0051b190(gp4::Regs* r) {
     gp4::call_regs(0x0051b094, c);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0051b190, FUN_0051b190, "regs(esi:ptr[0x10]:bytes, edi:ptr[0x10]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0051b190, PalHsv_ConvertHsvEntryToRgbWords_ESI_EDI, "regs(esi:ptr[0x10]:bytes, edi:ptr[0x10]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

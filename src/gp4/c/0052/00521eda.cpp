@@ -9,8 +9,9 @@
 // 0x00521d6f runs; otherwise, with the mode 0xff and flag 4 or 8 set, the gain routine 0x00431da8 runs with
 // eax = -1 (flag 4) or 1 (flag 8), bit 5 of +0x89 is set and [0x008914e4] becomes 0xff. eax holds the
 // table entry or the +-1 direction; the flags are those of the last compare / test / or.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00521eda
-void __cdecl FUN_00521eda(gp4::Regs* r) {
+void __cdecl PitLcd_SubScreenA_AdjustFuelLaps(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t eax = r->eax;
     uint32_t flags = gp4::flags::sub8(GP4_GLOBAL(uint8_t, 0x0066d8e6), 0xffu);
@@ -58,4 +59,4 @@ void __cdecl FUN_00521eda(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00521eda, FUN_00521eda, "regs(eax:u32, esi:ptr[0x1a4]:layout=rec_00431da8) -> (eax, cf, pf, af, zf, sf, of); globals=layout=links_00521d6f+state_004087aa+gain_00408790+sel_00522192")
+GP4_IMPL(0x00521eda, PitLcd_SubScreenA_AdjustFuelLaps, "regs(eax:u32, esi:ptr[0x1a4]:layout=rec_00431da8) -> (eax, cf, pf, af, zf, sf, of); globals=layout=links_00521d6f+state_004087aa+gain_00408790+sel_00522192")

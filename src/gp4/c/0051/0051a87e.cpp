@@ -25,8 +25,9 @@ static inline uint32_t SquareQ14(int32_t d) {
 // (CF): if so [0x88fbac] = 0, [0x88f6e0] = 0xff, [0x88f6d0] = value * 2, [0x88f6d4] = 0x100000,
 // [0x88f6d8] = 0xa000 and 0x51f263 starts it. popal restores every register; the flags are those
 // of the final `dec ecx` after `add ebx, 0x2c`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051a87e
-void __cdecl FUN_0051a87e(gp4::Regs* r) {
+void __cdecl Sound_PlaySoundEventsByDistance(gp4::Regs* r) {
     gp4::Regs c = *r;
     uint32_t rec = reinterpret_cast<uint32_t>(gp4::cdecl_<0x00418914, uint8_t*>());
     uint32_t counter = 0x10u;
@@ -88,4 +89,4 @@ void __cdecl FUN_0051a87e(gp4::Regs* r) {
     } while (counter != 0u);
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0051a87e, FUN_0051a87e, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=full_00518b09+chan_005188f5+chan_00518654+snd_00518758+sndsel_00518545+sndrec_0051a78d+sndgate_0051a78d")
+GP4_IMPL(0x0051a87e, Sound_PlaySoundEventsByDistance, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=full_00518b09+chan_005188f5+chan_00518654+snd_00518758+sndsel_00518545+sndrec_0051a78d+sndgate_0051a78d")

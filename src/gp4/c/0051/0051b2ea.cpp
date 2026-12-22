@@ -13,8 +13,9 @@ static inline uint16_t Scale14(uint32_t a, uint32_t b) {
 // differences); the sector picks (v,t,p) (q,v,p) (p,v,t) (p,q,v) (t,p,v) (v,p,q). pushal/popal keep
 // every register; the flags are those of `or ebx, ebx` (grey) or of the last sector compare
 // (`cmp bp, 1` below sector 3, `cmp bp, 4` from it).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051b2ea
-void __cdecl FUN_0051b2ea(gp4::Regs* r) {
+void __cdecl PalHsv_WorkHsvToRgb(gp4::Regs* r) {
     const uint32_t hue = GP4_GLOBAL(uint16_t, 0x00933a1a);
     const uint32_t saturation = GP4_GLOBAL(uint16_t, 0x00933a1c);
     const uint32_t value = GP4_GLOBAL(uint16_t, 0x00933a1e);
@@ -64,4 +65,4 @@ void __cdecl FUN_0051b2ea(gp4::Regs* r) {
     GP4_GLOBAL(uint16_t, 0x00933a18) = blue;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0051b2ea, FUN_0051b2ea, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0051b2ea, PalHsv_WorkHsvToRgb, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

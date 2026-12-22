@@ -7,8 +7,9 @@
 // comes back unchanged; edx ends up as the table value. The flags are those of the
 // `cmp byte [0x0088fbb4], 0xff` on the guarded path, else of the `cmp edx, 0x80` (the stub is a bare
 // `ret 8`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00518c3e
-void __cdecl FUN_00518c3e(gp4::Regs* r) {
+void __cdecl SoundChan_SetVolume_EAX_EDX(gp4::Regs* r) {
     const uint32_t guard = GP4_GLOBAL(uint8_t, 0x0088fbb4);
     if (guard == 0xffu) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(guard, 0xffu));
@@ -32,4 +33,4 @@ void __cdecl FUN_00518c3e(gp4::Regs* r) {
     r->edx = value;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00518c3e, FUN_00518c3e, "regs(eax:u32[0..15], edx:i32[-5..0x90]) -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=chan_005188f5")
+GP4_IMPL(0x00518c3e, SoundChan_SetVolume_EAX_EDX, "regs(eax:u32[0..15], edx:i32[-5..0x90]) -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=chan_005188f5")

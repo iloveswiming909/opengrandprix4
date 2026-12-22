@@ -1,11 +1,12 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051fd0c
 // Binary to packed BCD of the low word of eax: ten-thousands in bits 16..19, thousands in 12..15,
 // hundreds in 8..11, tens in 4..7, units in 0..3 (e.g. 0xffff -> 0x65535). edx is saved and
 // restored. Flags are those of the final `or dl, al`.
-void __cdecl FUN_0051fd0c(gp4::Regs* r) {
+void __cdecl Math_IntToBCD(gp4::Regs* r) {
     int32_t value = static_cast<int32_t>(r->eax & 0xffffu);
     uint32_t packed = 0;
 
@@ -31,4 +32,4 @@ void __cdecl FUN_0051fd0c(gp4::Regs* r) {
     r->eax = packed;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(low));
 }
-GP4_IMPL(0x0051fd0c, FUN_0051fd0c, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0051fd0c, Math_IntToBCD, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of)")

@@ -5,8 +5,9 @@
 // 0x00408359 searches the 22 car records for it. The dword 0x00a6987c receives the record address
 // when one is found (CF set) and 0 otherwise. Every GPR is restored; the flags are those 0x00408359
 // leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051f8de
-void __cdecl FUN_0051f8de(gp4::Regs* r) {
+void __cdecl CarAnimBridge_EntryIndexToCarPtr_878(gp4::Regs* r) {
     const uint32_t index = GP4_GLOBAL(uint32_t, 0x00a69878);
     gp4::Regs c = *r;
     c.st_in = 0;
@@ -21,4 +22,4 @@ void __cdecl FUN_0051f8de(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0051f8de, FUN_0051f8de, "regs(eax:u32) -> (cf, pf, af, zf, sf, of); globals=layout=carbg_0066fef0+carno_0066ff6c+idx_005162fd")
+GP4_IMPL(0x0051f8de, CarAnimBridge_EntryIndexToCarPtr_878, "regs(eax:u32) -> (cf, pf, af, zf, sf, of); globals=layout=carbg_0066fef0+carno_0066ff6c+idx_005162fd")

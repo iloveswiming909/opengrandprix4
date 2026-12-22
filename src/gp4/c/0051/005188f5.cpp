@@ -42,8 +42,9 @@ static void report(const gp4::Regs* r, uint32_t addr, uint32_t channel, uint32_t
     gp4::call_regs(addr, c);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005188f5
-void __cdecl FUN_005188f5(gp4::Regs* r) {
+void __cdecl Sound_UpdateChannelGlides_DeadTimerTick(gp4::Regs* r) {
     uint32_t flags = 0;
     if (GP4_GLOBAL(uint8_t, 0x007ad868) != 0) {
         if (GP4_GLOBAL(int32_t, 0x0088fba4) != 0x4000) {
@@ -124,4 +125,4 @@ void __cdecl FUN_005188f5(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x005188f5, FUN_005188f5, "regs(eax:u32, ebx:u32, edx:u32, ebp:u32) -> (eax, ebx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=chan_005188f5")
+GP4_IMPL(0x005188f5, Sound_UpdateChannelGlides_DeadTimerTick, "regs(eax:u32, ebx:u32, edx:u32, ebp:u32) -> (eax, ebx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=chan_005188f5")

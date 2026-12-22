@@ -7,8 +7,9 @@
 // comes out reversed. Leaves esi = source end, edi = destination end, ecx = ebp = 0, al = the last
 // byte read, and the flags of the final `dec ebp` (1 -> 0) with CF kept from the last
 // `add edi, 0x100`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051ca0e
-void __cdecl FUN_0051ca0e(gp4::Regs* r) {
+void __cdecl TexSlot_CopyMirroredX_EAX_EDX_Unused(gp4::Regs* r) {
     const uint32_t* const maps = GP4_ARRAY(const uint32_t, 0x00811928);
     const uint8_t* source = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(maps[r->edx]));
     uint32_t rowEnd = maps[r->eax];
@@ -30,4 +31,4 @@ void __cdecl FUN_0051ca0e(gp4::Regs* r) {
     r->edi = rowEnd;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::dec32(1u, carry));
 }
-GP4_IMPL(0x0051ca0e, FUN_0051ca0e, "regs(eax:u32[0..3], edx:u32[0..3]) -> (eax, ecx, ebp, esi, edi, cf, pf, af, zf, sf, of); globals=layout=buf_0051c9cb; wall=1800")
+GP4_IMPL(0x0051ca0e, TexSlot_CopyMirroredX_EAX_EDX_Unused, "regs(eax:u32[0..3], edx:u32[0..3]) -> (eax, ecx, ebp, esi, edi, cf, pf, af, zf, sf, of); globals=layout=buf_0051c9cb; wall=1800")

@@ -1,13 +1,14 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051e467
 // Force-feedback update for the car record in [0x66d820] (esi; null does nothing, flags of the
 // null test). The six force dwords 0x6f2d50/54/58/60/64/68 are zeroed, then 0x410cef (car byte
 // +0xcf bit 2 -> eax = 0/-1) and 0x51e319 (the car's steering word +0x5e, sign-extended, with that
 // value in edx) produce the force; when 0x51e319 leaves CF clear the effect gate 0x51e405 runs.
 // Registers and flags are whatever the last callee left (all three work through call_regs).
-void __cdecl FUN_0051e467(gp4::Regs* r) {
+void __cdecl FFB_UpdatePlayerCarSteeringForce(gp4::Regs* r) {
     const uint32_t car = GP4_GLOBAL(uint32_t, 0x0066d820);
     r->esi = car;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(car));
@@ -41,4 +42,4 @@ void __cdecl FUN_0051e467(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x0051e467, FUN_0051e467, "regs(ebx:u32) -> (eax, ebx, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=layout=state_0041104f+cf_0041a2b2")
+GP4_IMPL(0x0051e467, FFB_UpdatePlayerCarSteeringForce, "regs(ebx:u32) -> (eax, ebx, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=layout=state_0041104f+cf_0041a2b2")

@@ -12,8 +12,9 @@ static __declspec(noinline) uint32_t Word9e1b20(uint32_t index) {
 // first dword (the image buffer), plus 0x10000 when the entry's word +0x14 has bit 7 clear, is handed to
 // the row copier pair 0x0051c865 (ebx = the entry address). Every GPR comes back unchanged; the flags are
 // those the copier leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051c894
-void __cdecl FUN_0051c894(gp4::Regs* r) {
+void __cdecl TexRows_ApplyBlockShiftsToTex_EBXid(gp4::Regs* r) {
     const uint32_t offset = Word9e1b20(r->ebx);
     uint32_t f = gp4::flags::sub16(offset, 0xffffu);
     if (offset != 0xffffu) {
@@ -35,4 +36,4 @@ void __cdecl FUN_0051c894(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, f);
 }
-GP4_IMPL(0x0051c894, FUN_0051c894, "regs(ebx:u32{=0x43d,0x43e,0x43f,0x440}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=args_0051c865+slots_0051c894")
+GP4_IMPL(0x0051c894, TexRows_ApplyBlockShiftsToTex_EBXid, "regs(ebx:u32{=0x43d,0x43e,0x43f,0x440}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=args_0051c865+slots_0051c894")

@@ -11,8 +11,9 @@ static __declspec(noinline) uint32_t Word9e1b20(uint32_t index) {
 // 0xffff, the 0x2000-byte map at the entry's first dword is rewritten in place: each byte b becomes
 // ((0x10 - b) << 4) & 0xff (`neg al ; add al, 0x10 ; shl al, 4`). The flags are those of `cmp bx, -1`
 // when nothing is done, else those of the last `shl al, 4`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051c8e9
-void __cdecl FUN_0051c8e9(gp4::Regs* r) {
+void __cdecl TexSetup_Tex351_NegateShl4(gp4::Regs* r) {
     const uint32_t index = Word9e1b20(0x351u);
     uint32_t f = gp4::flags::sub16(index, 0xffffu);
     if (index != 0xffffu) {
@@ -33,4 +34,4 @@ void __cdecl FUN_0051c8e9(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, f);
 }
-GP4_IMPL(0x0051c8e9, FUN_0051c8e9, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=tex_0051c8e9")
+GP4_IMPL(0x0051c8e9, TexSetup_Tex351_NegateShl4, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=tex_0051c8e9")

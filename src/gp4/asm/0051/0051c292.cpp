@@ -18,6 +18,7 @@ struct Unknown_Rec20 {
 };
 #pragma pack(pop)
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051c292
 // pushal wrapper. Unless the first entry of [0x6975dc] has bit 4 in word +0x1a or +0x14, it clears the
 // [0x96a368] slot bytes at 0x965914, then repeatedly asks 0x0051c21b for the entry whose key is nearest
@@ -28,7 +29,7 @@ struct Unknown_Rec20 {
 // over the [0x96a368] entries rebases dword +0 by [0x6975e0] (minus 0x10000 for packed entries, whose
 // byte +0x1d becomes bits 8..15 of +0xc - +0) and [0x6975dc] advances past them. popal restores every
 // GPR; the flags are those of the final `dec ebp` (1 -> 0) with CF from the last `add ebx, 0x20`.
-void __cdecl FUN_0051c292(gp4::Regs* r) {
+void __cdecl JamPal_CopyPalettesIntoTexBuf(gp4::Regs* r) {
     const Unknown_Rec20* first =
         reinterpret_cast<const Unknown_Rec20*>(static_cast<uintptr_t>(GP4_GLOBAL(uint32_t, 0x006975dc)));
     if ((first->Flags1A & 4u) == 0u && (first->Flags14 & 4u) == 0u) {
@@ -92,4 +93,4 @@ void __cdecl FUN_0051c292(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x006975dc) = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(rec));
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::dec32(before, advance));
 }
-GP4_IMPL(0x0051c292, FUN_0051c292, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=count_0096a368+recs_0051c21b+pack_0051c292")
+GP4_IMPL(0x0051c292, JamPal_CopyPalettesIntoTexBuf, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=count_0096a368+recs_0051c21b+pack_0051c292")

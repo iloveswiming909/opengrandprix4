@@ -6,8 +6,9 @@
 // dispatcher 0x005141b8 with the caller's registers (ecx is restored by push/pop around the loop; the
 // loop's last `dec ecx` leaves ZF and the flags of 1 - 1, CF kept). popal restores every GPR; the
 // flags are those the dispatcher leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051d160
-void __cdecl FUN_0051d160(gp4::Regs* r) {
+void __cdecl HudLcd_ClearCellFlagsAndDrawBackground(gp4::Regs* r) {
     for (uint32_t i = 0x10u; i != 0u; i--) {
         *(uint32_t*)(uintptr_t)(0x00866014u + i) = 0u;
     }
@@ -21,4 +22,4 @@ void __cdecl FUN_0051d160(gp4::Regs* r) {
     gp4::call_regs(0x005141b8, c);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0051d160, FUN_0051d160, "regs(eax:u32) -> (cf, pf, af, zf, sf, of); globals=layout=player_0040f8d9+disp_005141b8")
+GP4_IMPL(0x0051d160, HudLcd_ClearCellFlagsAndDrawBackground, "regs(eax:u32) -> (cf, pf, af, zf, sf, of); globals=layout=player_0040f8d9+disp_005141b8")

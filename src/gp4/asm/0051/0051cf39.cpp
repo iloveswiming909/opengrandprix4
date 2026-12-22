@@ -7,8 +7,9 @@
 // ecx&3 trailing bytes are xored with the low byte of the key, shifting it right by 8 each time.
 // popal restores every register; the flags left are those of the last flag writer (`and ecx,3` when there
 // is no tail, otherwise the final `inc edx`), with CF forced clear by the `clc` epilogue.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051cf39
-void __cdecl FUN_0051cf39(gp4::Regs* r) {
+void __cdecl Jam_XorDescrambleBuffer_EDX_ECX(gp4::Regs* r) {
     const uint32_t length = r->ecx;
     uint8_t* data = reinterpret_cast<uint8_t*>(r->edx);
 
@@ -34,4 +35,4 @@ void __cdecl FUN_0051cf39(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith & ~gp4::flags::CF);
 }
-GP4_IMPL(0x0051cf39, FUN_0051cf39, "regs(ecx:u32[4..0x3f], edx:ptr[0x40]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0051cf39, Jam_XorDescrambleBuffer_EDX_ECX, "regs(ecx:u32[4..0x3f], edx:ptr[0x40]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -11,8 +11,9 @@
 // level into [0x9679e0]/[0x9679e4] (kept >= 1). The end of the table raises the high-water mark
 // [0x6975e0]. pushal/popal: registers are restored; flags are those of `cmp byte [0x9e1b1c], 10`
 // when skipped, else of the final `cmp edi, [0x6975e0]`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051c48d
-void __cdecl FUN_0051c48d(gp4::Regs* r) {
+void __cdecl Jip_BuildMipLevelPointerTables(gp4::Regs* r) {
     const uint8_t mode = GP4_GLOBAL(uint8_t, 0x009e1b1c);
     if (mode != 0x0au) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(mode, 0x0au));
@@ -63,4 +64,4 @@ void __cdecl FUN_0051c48d(gp4::Regs* r) {
         GP4_GLOBAL(uint32_t, 0x006975e0) = out;
     }
 }
-GP4_IMPL(0x0051c48d, FUN_0051c48d, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tex_0051c48d")
+GP4_IMPL(0x0051c48d, Jip_BuildMipLevelPointerTables, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tex_0051c48d")

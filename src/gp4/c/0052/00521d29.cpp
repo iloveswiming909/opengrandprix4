@@ -5,8 +5,9 @@
 // else bit 6 set -> (1, 3), else (0, 0). 0x008660a0 receives the second value as well. eax/edx
 // end as the pair; the flags are those of the last `test` (byte & 0xff on the negative path,
 // byte & 0x40 otherwise).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00521d29
-void __cdecl FUN_00521d29(gp4::Regs* r) {
+void __cdecl PitLcd_SelectRootScreenBySessionType(gp4::Regs* r) {
     const uint32_t mode = GP4_GLOBAL(uint8_t, 0x007c2ea9);
     uint32_t first;
     uint32_t second;
@@ -33,4 +34,4 @@ void __cdecl FUN_00521d29(gp4::Regs* r) {
     r->edx = second;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00521d29, FUN_00521d29, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00521d29, PitLcd_SelectRootScreenBySessionType, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

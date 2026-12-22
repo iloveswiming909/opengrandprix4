@@ -8,8 +8,9 @@ static __declspec(noinline) uint32_t AddressOf(const uint8_t* p) {
 // pushal wrapper with no memory effect: edi starts at 0x7c4d5c + 6*0x70*3/3... = 0x7c4d5c + 0x70*3*2
 // and the loop adds 6 twenty-four times. popal restores every register, so only the flags of the
 // last `add edi, 6` survive.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051b72f
-void __cdecl FUN_0051b72f(gp4::Regs* r) {
+void __cdecl Pal_EmptyLoopOverEntries70h_Unused(gp4::Regs* r) {
     uint32_t edi = 0x70u;
     edi = edi + edi * 2u;
     edi = edi << 1;
@@ -21,4 +22,4 @@ void __cdecl FUN_0051b72f(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(last, 6u));
 }
-GP4_IMPL(0x0051b72f, FUN_0051b72f, "regs() -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0051b72f, Pal_EmptyLoopOverEntries70h_Unused, "regs() -> (cf, pf, af, zf, sf, of)")

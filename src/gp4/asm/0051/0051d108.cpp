@@ -7,8 +7,9 @@
 // 0x009e1ac4 (first entry "JAM"; a code byte of 0xff ends the table). On a match the entry's code
 // byte is stored to 0x009e1b1c and CF is returned clear; otherwise CF is returned set. All GPRs are
 // preserved (pushal/popal); the other flags are those of the last compare executed.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051d108
-void __cdecl FUN_0051d108(gp4::Regs* r) {
+void __cdecl File_LookupExtensionType_EAXname_CF(gp4::Regs* r) {
     const uint8_t* name = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->eax));
     uint32_t count = 0x50u;
     uint32_t arith;
@@ -52,4 +53,4 @@ void __cdecl FUN_0051d108(gp4::Regs* r) {
     const uint32_t carry = found ? 0u : gp4::flags::CF;
     r->eflags = gp4::flags::merge(r->eflags, (arith & ~gp4::flags::CF) | carry);
 }
-GP4_IMPL(0x0051d108, FUN_0051d108, "regs(eax:ptr[0x60]:u32{0x78787878,0x79797979,0x7a7a7a7a,0x61616161,0x62626262,0x63636363,0x64646464,0x65656565,0x4d414a2e,0x5a5a5a2e}) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0051d108, File_LookupExtensionType_EAXname_CF, "regs(eax:ptr[0x60]:u32{0x78787878,0x79797979,0x7a7a7a7a,0x61616161,0x62626262,0x63636363,0x64646464,0x65656565,0x4d414a2e,0x5a5a5a2e}) -> (cf, pf, af, zf, sf, of)")

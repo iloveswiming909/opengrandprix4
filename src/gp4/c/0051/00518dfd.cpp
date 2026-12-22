@@ -5,8 +5,9 @@
 // register). Unless the byte [0x007ad868] is set, the stdcall no-op 0x0050a060 is then called with 0x20
 // inside a pushal/popal pair. The byte [0x00b1d3e0] is cleared. Registers come back unchanged; the flags
 // are those of the `cmp byte [0x007ad868], 0` (the call and push leave them alone).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00518dfd
-void __cdecl FUN_00518dfd(gp4::Regs* r) {
+void __cdecl StartLights_StopSound20h_ClearCppFlag(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x0088f6cc) = 0x20u;
     gp4::Regs c = *r;
     gp4::call_regs(0x0051f271, c);
@@ -17,4 +18,4 @@ void __cdecl FUN_00518dfd(gp4::Regs* r) {
     }
     GP4_GLOBAL(uint8_t, 0x00b1d3e0) = 0;
 }
-GP4_IMPL(0x00518dfd, FUN_00518dfd, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=full_00518b09+chan_005188f5+chan_00518654+snd_00518758")
+GP4_IMPL(0x00518dfd, StartLights_StopSound20h_ClearCppFlag, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=full_00518b09+chan_005188f5+chan_00518654+snd_00518758")

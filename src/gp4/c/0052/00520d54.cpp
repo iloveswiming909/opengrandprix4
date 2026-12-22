@@ -7,6 +7,7 @@ static __declspec(noinline) uint32_t Span(uint32_t end, uint32_t start) {
     return end - start;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00520d54
 // pushal wrapper that serialises the game state into the buffer [0x006975c8] (skipped when it is
 // null; the flags are then those of the null test). It copies the 0x7ad892 word to 0x66d8ba, runs
@@ -14,7 +15,7 @@ static __declspec(noinline) uint32_t Span(uint32_t end, uint32_t start) {
 // dwords of 0x40b511, [0x7a8e20] blocks of [0x6975c4] bytes read contiguously from [0x7a8e18], 0x20
 // bytes from 0x679b24 and 0x2c bytes from 0x7a9124, then runs 0x5139ed (offsets -> pointers) and
 // 0x520cf4. popal restores every register; the flags are those of the last callee (0x520cf4).
-void __cdecl FUN_00520d54(gp4::Regs* r) {
+void __cdecl ReplaySnap_SaveAllSlotsToExtBuffer(gp4::Regs* r) {
     const uint32_t buffer = GP4_GLOBAL(uint32_t, 0x006975c8);
     uint32_t f = gp4::flags::logic32(buffer);
     if (buffer != 0u) {
@@ -71,4 +72,4 @@ void __cdecl FUN_00520d54(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, f);
 }
-GP4_IMPL(0x00520d54, FUN_00520d54, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=links_0066fef0+ptrs_0066d818+copy_0063b814+save_00520d54+once_00520cf4")
+GP4_IMPL(0x00520d54, ReplaySnap_SaveAllSlotsToExtBuffer, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=links_0066fef0+ptrs_0066d818+copy_0063b814+save_00520d54+once_00520cf4")

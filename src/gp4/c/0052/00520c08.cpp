@@ -8,8 +8,9 @@
 // (flags of the last `add esi, pitch`, ebp = row index after the last row, ecx = 0). eax ends as
 // the first dword of the last row read; edx is the high half of the imul of row index * pitch
 // unless a row with first dword 3 was met.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00520c08
-void __cdecl FUN_00520c08(gp4::Regs* r) {
+void __cdecl ReplaySnap_HasRecentPeriodicSnapshot_CF(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00679b44) = 2u;
     uint32_t esi = GP4_GLOBAL(uint32_t, 0x007a8e18);
     uint32_t ebp = GP4_ARRAY(uint32_t, 0x00679b9c)[2];
@@ -47,4 +48,4 @@ void __cdecl FUN_00520c08(gp4::Regs* r) {
     r->esi = esi;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00520c08, FUN_00520c08, "regs() -> (eax, ebp, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rows_00520584+rows_00520c08+scan_00520c08")
+GP4_IMPL(0x00520c08, ReplaySnap_HasRecentPeriodicSnapshot_CF, "regs() -> (eax, ebp, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rows_00520584+rows_00520c08+scan_00520c08")

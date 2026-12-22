@@ -11,8 +11,9 @@
 // results are averaged: word 0 with a signed divide of the sum of the (sign-extended) first words, words 1 and 2
 // with unsigned divides of the sums of the second and third words, each by `samples`. The divisor and the target
 // of the interpolator are copied from [0x00933a6c] and the low word of [0x00933a00] first.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051bb70
-void __cdecl FUN_0051bb70(gp4::Regs* r) {
+void __cdecl Pal_BuildBlendedHazeEntriesA8toEF(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00933a70) = GP4_GLOBAL(uint32_t, 0x00933a6c);
     const uint32_t target = GP4_GLOBAL(uint32_t, 0x00933a00);
     GP4_GLOBAL(uint16_t, 0x00933a0a) = static_cast<uint16_t>(target);
@@ -69,4 +70,4 @@ void __cdecl FUN_0051bb70(gp4::Regs* r) {
     r->eax = target;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(0u));
 }
-GP4_IMPL(0x0051bb70, FUN_0051bb70, "regs(edi:ptr[0x800]:bytes) -> (eax, cf, pf, af, zf, sf, of); gfields={0x00933a6c:i32{=0x100,0x200,0x1000,0x4000,0x10000,-0x100,-0x4000}, 0x00933a00:u32, 0x007c49fc:u8{=0}, 0x007c49fd:u8{=1,2,3}, 0x007c49fe:u8{=1,2,3}, 0x007c49ff:u8{=0,1,0x40,0x80,0xff}, 0x007c4a00:u8{=0,1,2,3,7}, 0x007c4a01:u8{=1,2,3,4}, 0x007c4a02:u8{=1,2}, 0x007c4a03:u8{=0,0x40,0xff}, 0x007c4a04:u8{=0,3,5}, 0x007c4a05:u8{=1,2,5}, 0x007c4a06:u8{=0}, 0x007c4a07:u8{=0}}")
+GP4_IMPL(0x0051bb70, Pal_BuildBlendedHazeEntriesA8toEF, "regs(edi:ptr[0x800]:bytes) -> (eax, cf, pf, af, zf, sf, of); gfields={0x00933a6c:i32{=0x100,0x200,0x1000,0x4000,0x10000,-0x100,-0x4000}, 0x00933a00:u32, 0x007c49fc:u8{=0}, 0x007c49fd:u8{=1,2,3}, 0x007c49fe:u8{=1,2,3}, 0x007c49ff:u8{=0,1,0x40,0x80,0xff}, 0x007c4a00:u8{=0,1,2,3,7}, 0x007c4a01:u8{=1,2,3,4}, 0x007c4a02:u8{=1,2}, 0x007c4a03:u8{=0,0x40,0xff}, 0x007c4a04:u8{=0,3,5}, 0x007c4a05:u8{=1,2,5}, 0x007c4a06:u8{=0}, 0x007c4a07:u8{=0}}")

@@ -8,8 +8,9 @@
 // [0x7c4d58]. Then the 0x28 bytes at 0x7c4bd1 are copied as the third word (byte << 8) of the
 // 0x28 six-byte entries at 0x7c535c (the first two words cleared). pushal/popal keep every
 // register; the flags are those of the last `add edi, 6` (edi = 0x7c5446).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051b458
-void __cdecl FUN_0051b458(gp4::Regs* r) {
+void __cdecl Pal_BuildHsvPaletteFromRampRecords(gp4::Regs* r) {
     GP4_GLOBAL(uint16_t, 0x00933a62) = 0;
     uint32_t script = 0x007c4bf9u;
     uint32_t items = 0;
@@ -40,4 +41,4 @@ void __cdecl FUN_0051b458(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(0x007c5446u, 6u));
 }
-GP4_IMPL(0x0051b458, FUN_0051b458, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pal_0051b458")
+GP4_IMPL(0x0051b458, Pal_BuildHsvPaletteFromRampRecords, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pal_0051b458")

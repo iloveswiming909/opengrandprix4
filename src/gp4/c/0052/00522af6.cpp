@@ -7,8 +7,9 @@
 // window) and stored in its last slot (+0x15); a window without an unflagged byte (CF = 1) ends
 // the walk. pushal/popal: no register changes; the flags are those of the last flag writer, the
 // word-test of the count, the final `cmp esi, count`, or the failing 0x00522b2f.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00522af6
-void __cdecl FUN_00522af6(gp4::Regs* r) {
+void __cdecl Grid_CountHumansAndDropBeyondSlot22(gp4::Regs* r) {
     gp4::Regs c = *r;
     gp4::call_regs(0x00522a78, c);
 
@@ -36,4 +37,4 @@ void __cdecl FUN_00522af6(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00522af6, FUN_00522af6, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=walk_00522af6")
+GP4_IMPL(0x00522af6, Grid_CountHumansAndDropBeyondSlot22, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=walk_00522af6")

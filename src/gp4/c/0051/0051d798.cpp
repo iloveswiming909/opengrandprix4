@@ -7,8 +7,9 @@
 // second record is selected ([0x0066d828] != 0), the block 0x007ab56c is applied to that one. Then
 // [0x0095404e] = 0xff and 0x0040fa33 runs. popal restores every register; the flags are those left
 // by 0x0040fa33.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051d798
-void __cdecl FUN_0051d798(gp4::Regs* r) {
+void __cdecl Input_ApplyControlSetsToPlayerCars(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -34,4 +35,4 @@ void __cdecl FUN_0051d798(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0051d798, FUN_0051d798, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=flag_007a97a0+ctl_007ab548+ctl_007ab56c+cars_0040fa51+state_0040fa01+carcf_0051d798+ctlw_007ab55a")
+GP4_IMPL(0x0051d798, Input_ApplyControlSetsToPlayerCars, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=flag_007a97a0+ctl_007ab548+ctl_007ab56c+cars_0040fa51+state_0040fa01+carcf_0051d798+ctlw_007ab55a")

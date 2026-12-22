@@ -7,8 +7,9 @@
 // keep every register; the flags are those of the last compare (cmp ax,-1 / cmp dx,-1, or the final
 // `cmp ecx, 5` of the fill loops).
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051efa6
-void __cdecl FUN_0051efa6(gp4::Regs* r) {
+void __cdecl StartLights_SetLampTexturesByLitCount(gp4::Regs* r) {
     const int32_t limit = static_cast<int32_t>(GP4_GLOBAL(uint8_t, 0x0066d88d));
     const uint32_t base = GP4_GLOBAL(uint32_t, 0x0096a3b4);
     const uint16_t first = GP4_ARRAY(uint16_t, 0x009e22c2)[base];
@@ -29,4 +30,4 @@ void __cdecl FUN_0051efa6(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0051efa6, FUN_0051efa6, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=idx_0051efa6")
+GP4_IMPL(0x0051efa6, StartLights_SetLampTexturesByLitCount, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=idx_0051efa6")

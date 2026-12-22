@@ -5,8 +5,9 @@
 // clamp(dl - 1, 0, 0x15); the bytes from that slot upwards are shifted one place towards the end
 // (the last one is dropped). Register results: ebx = edx = the slot, ah = the byte last copied
 // (unchanged when no byte was shifted), flags = those of the final `cmp ebx, edx` (equal).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00522cda
-void __cdecl FUN_00522cda(gp4::Regs* r) {
+void __cdecl Grid_InsertCarAtPosition_AL_DL(gp4::Regs* r) {
     const uint32_t eax_in = r->eax;
     const uint8_t value = (uint8_t)eax_in;
     uint8_t carried = (uint8_t)(eax_in >> 8);
@@ -34,4 +35,4 @@ void __cdecl FUN_00522cda(gp4::Regs* r) {
     r->edx = limit;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(i, limit));
 }
-GP4_IMPL(0x00522cda, FUN_00522cda, "regs(eax:u32, edx:u32) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=layout=order_00675958")
+GP4_IMPL(0x00522cda, Grid_InsertCarAtPosition_AL_DL, "regs(eax:u32, edx:u32) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=layout=order_00675958")

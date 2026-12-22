@@ -3,8 +3,9 @@
 
 // Picks one of three dwords of the esi record by the signed selector edx: edx < 1 -> +0x20,
 // edx == 1 -> +0x24, edx > 1 -> +0x28. eax = the dword; the flags are those of `cmp edx, 1`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00516ddf
-void __cdecl FUN_00516ddf(gp4::Regs* r) {
+void __cdecl Car_GetSplitTimeBySector(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const int32_t kind = static_cast<int32_t>(r->edx);
 
@@ -20,4 +21,4 @@ void __cdecl FUN_00516ddf(gp4::Regs* r) {
     r->eax = value;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(static_cast<uint32_t>(kind), 1u));
 }
-GP4_IMPL(0x00516ddf, FUN_00516ddf, "regs(edx:i32[-1..3], esi:ptr[0x30]:bytes) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00516ddf, Car_GetSplitTimeBySector, "regs(edx:i32[-1..3], esi:ptr[0x30]:bytes) -> (eax, cf, pf, af, zf, sf, of)")

@@ -5,8 +5,9 @@
 // 0xffff (unused). The table has two banks 0x700 words apart; byte [0x007ad869] selects the second.
 // pushal/popal wrapper: every GPR is restored; the flags are those of the last flag writer
 // (popal does not restore them): "cmp ax,-1" when nothing is copied, else the final "cmp ecx,5".
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051cc96
-void __cdecl FUN_0051cc96(gp4::Regs* r) {
+void __cdecl StartLights_SetAllLampsOff(gp4::Regs* r) {
     uint32_t bank = 0u;
     if (GP4_GLOBAL(uint8_t, 0x007ad869) != 0u) {
         bank += 0x700u;
@@ -23,4 +24,4 @@ void __cdecl FUN_0051cc96(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0051cc96, FUN_0051cc96, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0051cc96, StartLights_SetAllLampsOff, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -21,13 +21,14 @@ static inline uint8_t MapDigitChar(uint8_t c, uint32_t* arith) {
     return c;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00517318
 // Writes the two characters of the byte in al to [edi], edi += 2 (direction flag clear): the high
 // nibble first (a leading 0 nibble is a space 0x20, otherwise nibble + 0x30), then the low nibble
 // (+0x30); each character then goes through the tail above, so digits map to 0x16..0x1f.
 // al's upper bits are kept; al ends as the second character. Flags are those of the last
 // compare/sub of the second character.
-void __cdecl FUN_00517318(gp4::Regs* r) {
+void __cdecl HudText_PutBcdByte2Digits_AL_EDI(gp4::Regs* r) {
     const uint32_t value = r->eax;
     uint8_t* out = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     uint32_t arith = 0;
@@ -47,4 +48,4 @@ void __cdecl FUN_00517318(gp4::Regs* r) {
     r->edi += 2;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00517318, FUN_00517318, "regs(eax:u32, edi:ptr[0x10]:bytes) -> (eax, edi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00517318, HudText_PutBcdByte2Digits_AL_EDI, "regs(eax:u32, edi:ptr[0x10]:bytes) -> (eax, edi, cf, pf, af, zf, sf, of)")
