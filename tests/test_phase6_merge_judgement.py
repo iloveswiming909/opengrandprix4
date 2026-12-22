@@ -1,6 +1,7 @@
 """Unit tests for tools/phase6_merge_judgement.py."""
 from __future__ import annotations
 
+import re
 import sqlite3
 import sys
 import tempfile
@@ -118,6 +119,8 @@ class CliTests(unittest.TestCase):
 ITEM23 = {0x00448e40, 0x00448fd0, 0x005a7b40, 0x005a7e50, 0x005b3b80, 0x005b7d80,
           0x005b9640, 0x005b96d0, 0x005bd350, 0x005bd540, 0x005cad60, 0x005cae50,
           0x005cb080, 0x005cb150, 0x005cb440, 0x005cb940, 0x005cb970}
+ITEM43_BATCH1 = {0x0040489c, 0x00409416, 0x00409754, 0x0040f175, 0x0040f19d,
+                 0x00405e19, 0x0040cee7}
 
 
 class Item23IntegrationTests(unittest.TestCase):
@@ -173,6 +176,60 @@ class Item23IntegrationTests(unittest.TestCase):
             self.assertEqual(failures, {})
 
 
+class Item43Batch1IntegrationTests(unittest.TestCase):
+    def test_merged_rows_generate_candidates_that_pass_readability_after_rename(self):
+        """The seven item-43 batch-1 fallback files lose the per-file Unknown structs.
+
+        The normal item-43 route runs rename_from_ledger before phase6_apply. These judgement rows
+        deliberately cover only the type substitution, so the test applies the ledger's own name in
+        memory before the readability check.
+        """
+        from gp4re import clusters, readability
+
+        subs = REPO / "docs" / "types" / "phase6-substitutions.tsv"
+        if not subs.exists():
+            self.skipTest("phase6-substitutions.tsv not present")
+        rows = merge.read_tsv(subs)
+        if {int(r["addr"], 16) for r in rows} & ITEM43_BATCH1 != ITEM43_BATCH1:
+            self.skipTest("item-43 batch-1 rows have left phase6-substitutions.tsv after re-acceptance")
+        with tempfile.TemporaryDirectory() as td:
+            outdir = Path(td) / "candidates"
+            res = phase6_apply.generate(subs, REPO, outdir, check_lint=True, only=ITEM43_BATCH1)
+            self.assertEqual(res["failed"], 0, res["errors"])
+            self.assertEqual(res["written"] + len(res["already_applied"]), len(ITEM43_BATCH1))
+
+            names = {}
+            for line in (REPO / "progress" / "symbols.txt").read_text(encoding="utf-8").splitlines():
+                parts = line.split()
+                if parts and not line.startswith("#") and int(parts[0], 16) in ITEM43_BATCH1:
+                    names[int(parts[0], 16)] = parts[1]
+            con = sqlite3.connect(":memory:")
+            con.execute("CREATE TABLE names(addr INTEGER, name TEXT)")
+            con.execute("CREATE TABLE func_imports(import TEXT)")
+            con.execute("CREATE TABLE func_globals(addr INTEGER, gaddr INTEGER)")
+            con.execute("CREATE TABLE functions(addr INTEGER, size INTEGER)")
+            con.executemany("INSERT INTO names(addr, name) VALUES (?, ?)", names.items())
+            con.executemany("INSERT INTO functions(addr, size) VALUES (?, 32)", [(a,) for a in ITEM43_BATCH1])
+
+            built = clusters.build(con)
+            real_build = clusters.build
+            clusters.build = lambda _con, *a, **k: built
+            try:
+                failures = {}
+                for addr in sorted(ITEM43_BATCH1):
+                    cand = outdir / f"{addr:08x}" / "cand.cpp"
+                    text = cand.read_text(encoding="utf-8")
+                    if addr in names:
+                        text = re.sub(rf"\bFUN_{addr:08x}\b", names[addr], text)
+                    probs = readability.check(con, addr, text)
+                    if probs:
+                        failures[f"{addr:#x}"] = probs
+            finally:
+                clusters.build = real_build
+                con.close()
+            self.assertEqual(failures, {})
+
+
 class RealTsvTests(unittest.TestCase):
     def test_real_merge_is_idempotent_for_item23_files(self):
         subs = REPO / "docs" / "types" / "phase6-substitutions.tsv"
@@ -188,6 +245,18 @@ class RealTsvTests(unittest.TestCase):
         self.assertEqual(stats2["superseded"], 0)
         self.assertEqual(stats2["added"], 0)
         self.assertGreater(stats["judgement_rows"], 0)
+
+    def test_real_merge_is_idempotent_for_item43_batch1_files(self):
+        subs = REPO / "docs" / "types" / "phase6-substitutions.tsv"
+        judge = REPO / "docs" / "types" / "phase6-judgement.tsv"
+        if not subs.exists() or not judge.exists():
+            self.skipTest("phase-6 TSVs not present")
+        rows, stats = merge.merge_rows(merge.read_tsv(subs), merge.read_tsv(judge), only=ITEM43_BATCH1)
+        rows2, stats2 = merge.merge_rows(rows, merge.read_tsv(judge), only=ITEM43_BATCH1)
+        self.assertEqual(rows, rows2)
+        self.assertEqual(stats2["superseded"], 0)
+        self.assertEqual(stats2["added"], 0)
+        self.assertEqual(stats["judgement_rows"], 96)
 
 
 if __name__ == "__main__":
