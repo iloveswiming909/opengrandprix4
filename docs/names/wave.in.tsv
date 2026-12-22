@@ -1128,4 +1128,14 @@ address	name	kind	evidence	confidence
 0x005d9fe0	Class_005fa850_Init	function	accepted; initialises the 0x160-byte gadget: flag 1 at +0x1c, ones at +0x38..+0x40, -1 at +0x20, 1.0f at +0x14c, +0x44 pointing at the embedded block +0x48; sole caller Class_005fa850_Constructor	medium
 0x005da5c0	Gadget_SetPair14	function	accepted; stores the two arguments at +0x14 and +0x18; sole caller Class_005fa850_SetOrigin	low
 0x005da5e0	Gadget_SetSizePair	function	accepted; stores the two arguments at +0xc and +0x10 then runs the todo follow-up 0x005da600; sole caller Class_005fa850_SetSize	low
+0x0044a280	CGP4DEVICE::RENDERBLIT	function	accepted; sole function referring to the binary string "CGP4DEVICE::RENDERBLIT" at 0x0063e320	high
+0x00474d90	CGP4Font::EndScene	function	accepted; sole function referring to "CGP4Font::EndScene() - vb too small" at 0x00642b60	high
+0x00472ee0	CGP4Font::GetTextExtent	function	accepted; sole function referring to "CGP4Font::GetTextExtent() - invalid input" at 0x00642a6c	high
+0x00451bb0	CGP4Manager::DebugBuffers	function	accepted; sole function referring to "CGP4Manager::DebugBuffers() :: ACTIVE BUFFERS LOADED AGAINST CGP4MANAG" at 0x0063ec78	high
+0x00451c90	CGP4Manager::DebugGenericEntities	function	accepted; sole function referring to "CGP4Manager::DebugGenericEntities() :: ACTIVE GENERIC ENTITIES LOADED" at 0x0063ed28	high
+0x00451b20	CGP4Manager::DebugTextures	function	accepted; sole function referring to "CGP4Manager::DebugTextures() :: ACTIVE TEXTURES LOADED AGAINST CGP4MAN" at 0x0063ebb8	high
+0x004ad170	CHWMouse::CHWMouse	function	accepted; sole function referring to four binary strings prefixed "CHWMouse::CHWMouse()" (first at 0x0064bdb8)	high
+0x0046e560	CSkyDome::SetupVertices	function	accepted; sole function referring to "CSkyDome::SetupVertices() - FAILED to unlock buffer number" and "FAILED to lock buffer number" at 0x006411f8/0x0064123c	high
+0x004d6730	GPAudio::To3D	function	accepted; sole function referring to the binary string "GPAudio::To3D()" at 0x0066052c	high
+0x004c7b50	WeatherFSM::StateTransition	function	accepted; sole function referring to "WeatherFSM::StateTransition - no possible weather states" at 0x006600c0	high
 0x00406175	Record_ReadByteFD	function	accepted; reads the byte at offset +0xfd from the record pointer in ESI into EAX; no string, import, vtable slot, or named neighbour anchor	low

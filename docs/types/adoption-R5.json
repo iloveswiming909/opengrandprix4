@@ -1,11 +1,11 @@
 {
  "files": 68,
- "files_without_struct": 21,
- "accesses": 243,
+ "files_without_struct": 25,
+ "accesses": 242,
  "files_raw": 5,
  "accesses_raw": 61,
  "files_member": 64,
- "accesses_member": 182,
+ "accesses_member": 181,
  "offsets": 95,
  "offsets_without_field": 45,
  "offsets_without_field_list": [
