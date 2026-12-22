@@ -15,15 +15,15 @@ id	lane	status	addrs	item	source	closed_by
 28	C	open	0x004dbb70	crt_filex_004dbb70: a valid .ssc scene-script FILE (lock storage, cnt/flag/base, _ptr/_base aliased to a script built from the keyword tables). gp4-decomp docs/formats may describe the format	p8 s6
 29	C	landed?	0x0048d8d0,0x00456190,0x004cb100,0x00493aa0,0x00504da0,0x004af720,0x00453ab0,0x0047c3b0,0x004ee7b0,0x004e9ad0,0x004edc30,0x0046ece0	driver strengthen requests (report 2026-12-20)	p8 s6	#150 (lead re-verify pending)
 30	A2	landed?		header adoption check: rebuild every accepted source that includes an adopted header (or a full link) at adoption time	p8 s1, s6	#173 (lead re-verify pending)
-31	A2	open	0x00446240	regs-adapter entry forwarding to the noinline body of v10.cpp, or a lint hint for return Helper(...) tail calls in arg-slot cases	p8 s5, s6
+31	A2	landed?	0x00446240	regs-adapter entry forwarding to the noinline body of v10.cpp, or a lint hint for return Helper(...) tail calls in arg-slot cases	p8 s5, s6	#172 (lead re-verify pending)
 34	A2	PR open	(CRT/D3DX runtime ranges)	runtime-state list for the unvaried-input warning, each range with its initialising instruction	p8 s6	#155 (open)
 35	A1	landed?	0x004ae2c0,0x004d9350	spec primitive for correlated nested inputs; 0x004d9350 shown a real break (Y6c -> Z70)	p8 s6; lanea-13	#144 (0x004d9350 source fix pending)
-36	A1	open	0x004c9060	vector-state schema: last/end/pos drawn as offsets of the generated first, empty vectors included	p8 s9
+36	A1	landed?	0x004c9060	vector-state schema: last/end/pos drawn as offsets of the generated first, empty vectors included	p8 s9	#159 (lane C spec adoption pending)
 37	A2	landed?	0x0046b360	FileTimeToLocalFileTime / FileTimeToSystemTime models	p8 s9	#148 (lead re-verify pending)
 38	C	open	0x0044ef50,0x00450b20	vec layouts with the field rows of lanea-5	p8 s9
 39	C	open	0x00471a80,0x00471ac0,0x005c2910,0x005d4400,0x005d4460,0x005cbe30,0x00532b6a,0x00532b91,0x00532bb8,0x005364c5	crt_filex follow-ups; ReadFile D2 rows need a pointer where ReadFile's result goes	p8 s9
-40	A1	open	0x0041ae6c,0x00444517,0x00443393,0x0041b0ed	capture-replay cost: materialize_heap/derive_captures past 3600 s or out of memory; profile one try, bound or cache the heaps	p8 s9
+40	A1	landed?	0x0041ae6c,0x00444517,0x00443393,0x0041b0ed	capture-replay cost: materialize_heap/derive_captures past 3600 s or out of memory; profile one try, bound or cache the heaps	p8 s9	#166 (phase-6 row reruns pending)
 41	A2	open	0x0044a280	GetDeviceCaps mocks (device and IDirect3D8) that write the whole D3DCAPS8; then build/scratch/0044a280/v7.cpp should pass	p8 s11
-42	A2	new		driver rate-limit budget: count Devin worker launches per rolling 24 h and stop at a set share of the count that hit the hidden limit on 20 Dec, so the lanes are never locked out for ~20 h again	REVIEW-2026-12-21
+42	A2	landed?		driver rate-limit budget: count Devin worker launches per rolling 24 h and stop at a set share of the count that hit the hidden limit on 20 Dec, so the lanes are never locked out for ~20 h again	REVIEW-2026-12-21	#171 (lead re-verify pending)
 43	lead	new		gp4decomp-import step 3 by tools/equiv_accept.py, in batches of 500 under state/INGAME (rename_from_ledger + phase6_apply first)	REVIEW-2026-12-21
 44	C	new		read gp4-decomp's docs/formats (circuit .dat, f1gstate.sav, f1system.txt, .wad, savegame) before writing FILE layouts for loaders (28, 39, 0x0054c2a3); credit as in the import task	REVIEW-2026-12-21
