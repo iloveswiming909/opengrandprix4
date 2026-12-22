@@ -9,8 +9,8 @@ from unittest import mock
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "tools"))
-import lane_split as S  # noqa: E402
 from gp4re import clusters, db as dbm, work  # noqa: E402
+import lane_split as S  # noqa: E402
 
 A, B, C, D = 0x401000, 0x402000, 0x403000, 0x404000      # open, open, reached by a capture, claimed by a PC worker
 

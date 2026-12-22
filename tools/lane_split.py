@@ -13,7 +13,7 @@ On the PC:
 On the other machine:
     python tools/lane_split.py results build/vm/results.json
 
-`reserve` takes only functions no captured game state reaches: the captures (10 GB) stay on the PC.
+It always works on the main checkout, also when run from a linked worktree. `reserve` takes only functions no captured game state reaches: the captures (10 GB) stay on the PC.
 """
 from __future__ import annotations
 
@@ -28,11 +28,20 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+
+def main_checkout() -> Path:
+    """The main checkout, also when this file is run from a linked worktree: the ledger, the captures `reserve` asks
+    about and the src/ that accepts go into are there."""
+    here = Path(__file__).resolve().parent.parent
+    r = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=here, capture_output=True, text=True)
+    common = Path(r.stdout.strip()) if r.returncode == 0 else here / ".git"
+    return common.parent.resolve() if common.name == ".git" else here
+
+
+ROOT = main_checkout()
 sys.path.insert(0, str(ROOT))
 
 from gp4re import db as dbm, work   # noqa: E402
-from gp4re.paths import main_root   # noqa: E402
 
 PC = "pc"
 FAR = 400 * 86400
@@ -180,9 +189,6 @@ def main(argv=None) -> int:
     ap.add_argument("--host", default="ogp4-worker", help="pull: ssh host")
     ap.add_argument("--folder", default="C:/ogp4", help="pull: the repository on that host")
     a = ap.parse_args(argv)
-    if ROOT != main_root():       # a linked worktree has the shared ledger but not the captures, nor the src/ to accept into
-        print(f"refused: run this from the main checkout ({main_root()})")
-        return 2
     con = dbm.connect()
     copy = con.execute("SELECT 1 FROM meta WHERE key=?", (SPLIT_KEY,)).fetchone() is not None
     if copy != (a.action == "results") and a.action != "status":
