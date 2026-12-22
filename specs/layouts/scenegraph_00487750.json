@@ -1,0 +1,310 @@
+{
+  "_evidence": "Coherent 25-record scene-node forest for 0x00487750/0x004877e0/0x0048b1f0. The image table at 0x006448c0 is 25 triples (parent,next-sibling,first-child), stride 0xc. CarModel_Ctor 0x00485c50 copies each triple in order into parent +0x168, first-child +0x16c and next-sibling +0x170 of the 0x2a0-byte records (the copy loop at 0x004863e8..0x00486400), proving both the column order and the record layout. The image triples form one acyclic tree rooted at record 0: its root-child chain is 1..7,12,17,19; nodes 8/21/23 hang below 7, nodes 13/15 hang below 12, and so on. The constructor first rewrites the compact table to a flat reset chain, so this deep image tree is not claimed as the post-constructor reset state; it is still direct evidence of the generic forest shape these scene-graph operations accept and is the bounded coherent state needed to exercise the recursive child walk. The layout then applies one evidenced runtime transition: 0x00489620 can detach the hard-coded group 8,9,11,10 through SceneNode_Reparent(...,0x19). Node 11 is shown in that detached state (parent/next 25), with node 10's child cleared; this keeps the deep recursive tree while also covering a childless root. Independent random links are not valid because they can cycle or make the sibling scan unbounded. Every other byte of the object varies as input, and the dirty byte draws both clear and set.",
+  "size": "0x5000",
+  "fill": "bytes",
+  "fields": [
+    {
+      "off": "0x168",
+      "type": "u32",
+      "values": [
+        0
+      ],
+      "count": 25,
+      "stride": "0x2a0"
+    },
+    {
+      "off": "0x16c",
+      "type": "u32",
+      "values": [
+        25
+      ],
+      "count": 25,
+      "stride": "0x2a0"
+    },
+    {
+      "off": "0x170",
+      "type": "u32",
+      "values": [
+        25
+      ],
+      "count": 25,
+      "stride": "0x2a0"
+    },
+    {
+      "off": "0x168",
+      "type": "u32",
+      "values": [
+        25
+      ]
+    },
+    {
+      "off": "0x16c",
+      "type": "u32",
+      "values": [
+        1
+      ]
+    },
+    {
+      "off": "0x410",
+      "type": "u32",
+      "values": [
+        2
+      ]
+    },
+    {
+      "off": "0x6b0",
+      "type": "u32",
+      "values": [
+        3
+      ]
+    },
+    {
+      "off": "0x950",
+      "type": "u32",
+      "values": [
+        4
+      ]
+    },
+    {
+      "off": "0xbf0",
+      "type": "u32",
+      "values": [
+        5
+      ]
+    },
+    {
+      "off": "0xe90",
+      "type": "u32",
+      "values": [
+        6
+      ]
+    },
+    {
+      "off": "0x1130",
+      "type": "u32",
+      "values": [
+        7
+      ]
+    },
+    {
+      "off": "0x13cc",
+      "type": "u32",
+      "values": [
+        8
+      ]
+    },
+    {
+      "off": "0x13d0",
+      "type": "u32",
+      "values": [
+        12
+      ]
+    },
+    {
+      "off": "0x1668",
+      "type": "u32",
+      "values": [
+        7
+      ]
+    },
+    {
+      "off": "0x166c",
+      "type": "u32",
+      "values": [
+        9
+      ]
+    },
+    {
+      "off": "0x1670",
+      "type": "u32",
+      "values": [
+        21
+      ]
+    },
+    {
+      "off": "0x1908",
+      "type": "u32",
+      "values": [
+        8
+      ]
+    },
+    {
+      "off": "0x1910",
+      "type": "u32",
+      "values": [
+        10
+      ]
+    },
+    {
+      "off": "0x1ba8",
+      "type": "u32",
+      "values": [
+        8
+      ]
+    },
+    {
+      "off": "0x1e48",
+      "type": "u32",
+      "values": [
+        25
+      ]
+    },
+    {
+      "off": "0x20ec",
+      "type": "u32",
+      "values": [
+        13
+      ]
+    },
+    {
+      "off": "0x20f0",
+      "type": "u32",
+      "values": [
+        17
+      ]
+    },
+    {
+      "off": "0x2388",
+      "type": "u32",
+      "values": [
+        12
+      ]
+    },
+    {
+      "off": "0x238c",
+      "type": "u32",
+      "values": [
+        14
+      ]
+    },
+    {
+      "off": "0x2628",
+      "type": "u32",
+      "values": [
+        13
+      ]
+    },
+    {
+      "off": "0x2630",
+      "type": "u32",
+      "values": [
+        15
+      ]
+    },
+    {
+      "off": "0x28c8",
+      "type": "u32",
+      "values": [
+        13
+      ]
+    },
+    {
+      "off": "0x28cc",
+      "type": "u32",
+      "values": [
+        16
+      ]
+    },
+    {
+      "off": "0x2b68",
+      "type": "u32",
+      "values": [
+        15
+      ]
+    },
+    {
+      "off": "0x2e0c",
+      "type": "u32",
+      "values": [
+        18
+      ]
+    },
+    {
+      "off": "0x2e10",
+      "type": "u32",
+      "values": [
+        19
+      ]
+    },
+    {
+      "off": "0x30a8",
+      "type": "u32",
+      "values": [
+        17
+      ]
+    },
+    {
+      "off": "0x334c",
+      "type": "u32",
+      "values": [
+        20
+      ]
+    },
+    {
+      "off": "0x35e8",
+      "type": "u32",
+      "values": [
+        19
+      ]
+    },
+    {
+      "off": "0x3888",
+      "type": "u32",
+      "values": [
+        7
+      ]
+    },
+    {
+      "off": "0x388c",
+      "type": "u32",
+      "values": [
+        22
+      ]
+    },
+    {
+      "off": "0x3890",
+      "type": "u32",
+      "values": [
+        23
+      ]
+    },
+    {
+      "off": "0x3b28",
+      "type": "u32",
+      "values": [
+        21
+      ]
+    },
+    {
+      "off": "0x3dc8",
+      "type": "u32",
+      "values": [
+        7
+      ]
+    },
+    {
+      "off": "0x3dcc",
+      "type": "u32",
+      "values": [
+        24
+      ]
+    },
+    {
+      "off": "0x4068",
+      "type": "u32",
+      "values": [
+        23
+      ]
+    },
+    {
+      "off": "0x4a07",
+      "type": "u8",
+      "values": [
+        0,
+        1,
+        1,
+        1
+      ]
+    }
+  ]
+}
