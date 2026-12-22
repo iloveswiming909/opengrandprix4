@@ -1,22 +1,15 @@
-## Now (2026-12-20 evening, branch desktop/production-8, PR #143)
+## Now (2026-12-22, branch desktop/production-9)
 
-Note `docs/SESSION-2026-12-20-desktop-p8.md` (sections 7-9). origin/main (#122-#141) merged under `state/INGAME`;
-the driver the owner restarted at 11:02 kept running (#130 changed only `--report` printing). Item 32 requeues done
-(15 deferrals); no-model re-accept batch, laptop names and module idioms in. **Tonight's nightly is a full regress**
-(emu.py changed): timeouts are real since #135, so read every timeout row again.
-
-**Next checkpoint list (p8 note, section 9):** A1 35, 36 (vector-state schema), 40 (capture-replay cost). A2 8, 11, 12, 18, 23, 30,
-31, 34, 37 (FileTimeToLocalFileTime). C 5, 7, 15, 19, 21, 22b, 24, 25, 28, 29, 38 (vec layouts 0x0044ef50,
-0x00450b20), 39 (crt_filex follow-ups, ReadFile D2 specs). Closed today: 6, 9, 10, 13, 14, 20, 22a, 26, 27, 32, 33.
-
-**gp4-decomp import** (`docs/tasks/GP4DECOMP-IMPORT.md`): steps 1, 2, 4, 6 and step 3's tool done; left: step 3's
-re-accept batch (lead, no model) and step 5 (laptop L10).
+Note `docs/SESSION-2026-12-22-desktop-p9.md`. Open items: `docs/ITEMS.tsv`. origin/main (#170-#177) merged under
+`state/INGAME`; 37 lane B accepts committed; names `docs/naming/laneb-2026-12-22.tsv` applied. The lane B driver
+was stopped to pick up #171 and **needs the owner to start it again**. Nightly 21 Dec (full, real timeouts):
+3 new gate mismatches requeued (0x004a6010, 0x0051d1a8, 0x00507a20); timeouts listed in the note, not requeued.
 
 ## Open decisions (owner)
 
 - Deleting anything in `build/captures/`.
-- 0x00536096 `FileRecord_Save` no longer probes clean (hidden-input timeouts in its success-path loops, lane C
-  batch 7 note section 4): change the budget, the noise model or its spec? Re-read after tonight's nightly first.
+- 0x00536096 `FileRecord_Save`: passes 200/200 on the 21 and 22 Dec nightlies; lead recommends no change and
+  closing the decision (p9 note, section 1).
 
 ## For weekly review (lead rulings)
 
