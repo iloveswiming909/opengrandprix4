@@ -7,8 +7,9 @@
 // set in the byte +4 of the record and the accepted id is stored in the dword +0x14 + 4k.
 // eax, ebx, ecx, edx and esi are saved and restored (push/pop); the flags are those of the closing
 // `cmp ecx, 7` (always 7 - 7).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00530b39
-void __cdecl FUN_00530b39(gp4::Regs* r) {
+void __cdecl GfxCalib_ProbeAvailableModes_EBX(gp4::Regs* r) {
     uint8_t* const rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
     const uint32_t* const list = reinterpret_cast<const uint32_t*>(static_cast<uintptr_t>(
         *reinterpret_cast<const uint32_t*>(static_cast<uintptr_t>(0x0082731bu + GP4_FIELD(uint32_t, rec, 0) * 4u))));
@@ -24,4 +25,4 @@ void __cdecl FUN_00530b39(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(7u, 7u));
 }
-GP4_IMPL(0x00530b39, FUN_00530b39, "regs(ebx:ptr[0x40]:{0:u32[0..3], 4:u8, 0x14*7/4:u32}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x0082731b*4/4:ptr[0x20]:u32[0..63], 0x0066b9d0*64/0x24:u8{=0,1}}")
+GP4_IMPL(0x00530b39, GfxCalib_ProbeAvailableModes_EBX, "regs(ebx:ptr[0x40]:{0:u32[0..3], 4:u8, 0x14*7/4:u32}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x0082731b*4/4:ptr[0x20]:u32[0..63], 0x0066b9d0*64/0x24:u8{=0,1}}")

@@ -7,8 +7,9 @@
 // do-while loops that stop only on equality. The step's state (ebp, ecx, ebx, eax) is carried through every call; ebp
 // and ecx are cleared before each walk. pushal/popal restore every register; the flags are those of the final
 // `cmp edi, [0x866ef8]` (equal).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055652b
-void __cdecl FUN_0055652b(gp4::Regs* r) {
+void __cdecl TrackFeat_SelectBits9_8_MainAndPitSegs(gp4::Regs* r) {
     gp4::Regs c = *r;
     uint32_t end;
 
@@ -41,4 +42,4 @@ void __cdecl FUN_0055652b(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(c.edi, end));
 }
-GP4_IMPL(0x0055652b, FUN_0055652b, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=bits_0055616f+ring_00555b28")
+GP4_IMPL(0x0055652b, TrackFeat_SelectBits9_8_MainAndPitSegs, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=bits_0055616f+ring_00555b28")

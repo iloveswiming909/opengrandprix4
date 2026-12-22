@@ -233,13 +233,14 @@ static uint32_t evaluate(gp4::Regs& s, uint8_t* car, uint8_t* segment) {
     return release(s, car, segment);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004349dc
 // Per-car flag update on the car esi against the reference record edi: decides between the
 // "engaged" state (bit 6 of +0xcc set, 0x0043488b then four 0x00441af6 effects with kinds in
 // [0x0062fc10]) and its release (bits of +0xe7/+0xcc/+0x25f cleared), gated by flags, the speed
 // word +0x9a, |dword +0xac|, the timers 0x00434930 / 0x004110dd (+0xf0 against the clock
 // 0x0066d814) and finally sets or clears bit 4 of +0xcc. The flags are the last flag writer's.
-void __cdecl FUN_004349dc(gp4::Regs* r) {
+void __cdecl Car_UpdateStuckState_HazardFlags(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* segment = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
@@ -256,4 +257,4 @@ void __cdecl FUN_004349dc(gp4::Regs* r) {
     r->edi = s.edi;
     r->eflags = (s.eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004349dc, FUN_004349dc, "regs(eax:u32, ecx:u32, edx:u32, esi:ptr[0x420]:layout=car_00434700+rec_00413dd5+car_004349dc+car_0043c677, edi:ptr[0xd0]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); cases=800; globals=fuzz:i32+layout=ring_008943a0+records_008943a0+segw_00441e25+state_00441c0c+seg_00441af6+lim_00434700+rows_00434044+state_0041e500+state_0040ee7b+gate_004349dc")
+GP4_IMPL(0x004349dc, Car_UpdateStuckState_HazardFlags, "regs(eax:u32, ecx:u32, edx:u32, esi:ptr[0x420]:layout=car_00434700+rec_00413dd5+car_004349dc+car_0043c677, edi:ptr[0xd0]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); cases=800; globals=fuzz:i32+layout=ring_008943a0+records_008943a0+segw_00441e25+state_00441c0c+seg_00441af6+lim_00434700+rows_00434044+state_0041e500+state_0040ee7b+gate_004349dc")

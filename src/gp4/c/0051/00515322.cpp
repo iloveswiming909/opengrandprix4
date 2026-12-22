@@ -10,8 +10,9 @@
 // the tens digit ([0x866114]). Finally [0x88fe14] = -1, bit 7 of car byte +0x89 is cleared and
 // [0x954169] = 0xff. Registers and flags come back from the last callee; the flags of the early return
 // are those of the cache compare, the flags of the full path those of the `and byte [esi + 0x89], 0x7f`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00515322
-void __cdecl FUN_00515322(gp4::Regs* r) {
+void __cdecl LcdElem1B_EngineTemp_ESI(gp4::Regs* r) {
     gp4::Regs c = *r;
     gp4::call_regs(0x0040826a, c);
     uint32_t value = c.eax >> 16;
@@ -62,4 +63,4 @@ void __cdecl FUN_00515322(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x00954169) = 0xffu;
     *r = c;
 }
-GP4_IMPL(0x00515322, FUN_00515322, "regs(esi:rec[0x66fef0,0x41c,0..21], edi:ptr[0x40]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carbg_0066fef0+readout_00515187+glyph_0051d329")
+GP4_IMPL(0x00515322, LcdElem1B_EngineTemp_ESI, "regs(esi:rec[0x66fef0,0x41c,0..21], edi:ptr[0x40]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carbg_0066fef0+readout_00515187+glyph_0051d329")

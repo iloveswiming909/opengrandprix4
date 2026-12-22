@@ -33,8 +33,9 @@ struct Unknown_0063bd7c {
 // Returns the 0x41c-byte body at 0x0066fef0 selected by byte +0x6c of record eax (0x78-byte
 // records at 0x0063bd7c) when the active flag byte [0x0063bcfc + eax] equals 1, else 0.
 // The flags are those of the cmp (no match) or of the final "add eax, 0x66fef0".
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043ae70
-void __cdecl FUN_0043ae70(gp4::Regs* r) {
+void __cdecl PhysBody_GetLoosePartOwnerCar_EAX_RetEAX(gp4::Regs* r) {
     const uint32_t index = r->eax;
     const uint32_t active = GP4_ARRAY(uint8_t, 0x0063bcfc)[index];
     uint32_t flags = cmpFlags8(active, 1u);
@@ -50,4 +51,4 @@ void __cdecl FUN_0043ae70(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043ae70, FUN_0043ae70, "regs(eax:u32[0..63]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=bytes_0063bcfc")
+GP4_IMPL(0x0043ae70, PhysBody_GetLoosePartOwnerCar_EAX_RetEAX, "regs(eax:u32[0..63]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=bytes_0063bcfc")

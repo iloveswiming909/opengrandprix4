@@ -8,8 +8,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004082f7
-void __cdecl FUN_004082f7(gp4::Regs* r) {
+void __cdecl Car_GetBrakeTempScaled_EDXwheel_RetEAX(gp4::Regs* r) {
     // esi = record, edx = index; byte at +0x2a4 is a level (0 = none)
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t value = GP4_FIELD(uint8_t, record, 0x2a4 + r->edx);
@@ -25,4 +26,4 @@ void __cdecl FUN_004082f7(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004082f7, FUN_004082f7, "regs(esi:ptr[0x2b8]:bytes, edx:u32[0..7]) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x004082f7, Car_GetBrakeTempScaled_EDXwheel_RetEAX, "regs(esi:ptr[0x2b8]:bytes, edx:u32[0..7]) -> (eax, cf, pf, af, zf, sf, of)")

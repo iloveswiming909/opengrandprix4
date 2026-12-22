@@ -9,8 +9,9 @@
 // outside the ring, the unchanged first result still in cx/ax) to 0x875e90 and 0x875e94; the
 // dwords 0x6f3ad0/0x6f3ad4 are cleared. Only ax/cx and edx change; the flags are those of the last
 // executed cmp/add/neg.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00526f21
-void __cdecl FUN_00526f21(gp4::Regs* r) {
+void __cdecl ViewDir_CalcVsTrackHeading_EDI(gp4::Regs* r) {
     uint32_t arith = 0;
 
     uint16_t cx = 0;
@@ -69,4 +70,4 @@ void __cdecl FUN_00526f21(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00526f21, FUN_00526f21, "regs(edi:ptr[0x40]:bytes, eax:u32, ecx:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_00555b28+ring2_00526f21")
+GP4_IMPL(0x00526f21, ViewDir_CalcVsTrackHeading_EDI, "regs(edi:ptr[0x40]:bytes, eax:u32, ecx:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_00555b28+ring2_00526f21")

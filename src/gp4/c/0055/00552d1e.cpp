@@ -40,8 +40,9 @@ static __declspec(noinline) int32_t ObjectLimit(uint32_t byteOffset) {
 // esi is set and the clock dword 0x00866db8 has not fallen below the limit of object 3 (+0x2a0 from
 // 0x008662b4). Registers and flags are what the last step leaves; the loop test leaves eax = 0x2a0,
 // edx = the clock and the flags of the `cmp`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00552d1e
-void __cdecl FUN_00552d1e(gp4::Regs* r) {
+void __cdecl Particles_SpawnPerWheel_Emitter3_Gravel_ESI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -90,4 +91,4 @@ void __cdecl FUN_00552d1e(gp4::Regs* r) {
 done:
     *r = c;
 }
-GP4_IMPL(0x00552d1e, FUN_00552d1e, "regs(esi:ptr[0xe0]:layout=fxowner_0055278a) -> (eax, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tbl_00854460+trackgeo_008943a0+tbl_00868598+state_0040705f+state_00407af6+state_0040759e+trackfar_008943a0+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+pit_00406dbb+segflag_004381ab+w6_008943a0+fx_00866248+chain_00552cfa")
+GP4_IMPL(0x00552d1e, Particles_SpawnPerWheel_Emitter3_Gravel_ESI, "regs(esi:ptr[0xe0]:layout=fxowner_0055278a) -> (eax, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tbl_00854460+trackgeo_008943a0+tbl_00868598+state_0040705f+state_00407af6+state_0040759e+trackfar_008943a0+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+pit_00406dbb+segflag_004381ab+w6_008943a0+fx_00866248+chain_00552cfa")

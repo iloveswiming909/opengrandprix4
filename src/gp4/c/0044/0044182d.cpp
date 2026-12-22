@@ -40,6 +40,7 @@ static inline uint32_t mulShift14(int32_t a, int32_t b) {
     return static_cast<uint32_t>(product >> 14);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0044182d
 // Force/torque curve of one car (the variant of 0x0044192c that takes the position from 0x00441758 and a per-car
 // scale from the 22 x 0x2c dword table 0x0066ec60): A1 = curve 0x00602dec at the position (0x0041efb5, record
@@ -49,7 +50,7 @@ static inline uint32_t mulShift14(int32_t a, int32_t b) {
 // record]); ecx is that value plus (A1 * word [0x0062d1fa]) >> 14 (eax = that second term, edx = its high half),
 // or only the latter when [0x007c2e75] is nonzero. ebx is the curve record, ebp the last divisor (or the scale);
 // edi is restored; the flags are those of the final add (or of the compare of [0x007c2e75] with zero).
-void __cdecl FUN_0044182d(gp4::Regs* r) {
+void __cdecl Tyre_CalcCarAvgGripFactor_ESI_RetECX(gp4::Regs* r) {
     const Unknown_0044182d_Car* car = reinterpret_cast<const Unknown_0044182d_Car*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs c = *r;
@@ -145,4 +146,4 @@ void __cdecl FUN_0044182d(gp4::Regs* r) {
     r->ebp = ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0044182d, FUN_0044182d, "regs(esi:ptr[0x248]:layout=rec_0043259c) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0043c1ba+state_004320f2+counter_0040f0dd+scale_0066ec60")
+GP4_IMPL(0x0044182d, Tyre_CalcCarAvgGripFactor_ESI_RetECX, "regs(esi:ptr[0x248]:layout=rec_0043259c) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0043c1ba+state_004320f2+counter_0040f0dd+scale_0066ec60")

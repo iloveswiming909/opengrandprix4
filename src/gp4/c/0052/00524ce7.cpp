@@ -8,8 +8,9 @@
 // is set, else 2. Then [0x00875278] = 0x100, mode descriptor 0x00525f6b, [0x00874f48] = 0, viewport 0x00526020,
 // [0x009e1778] = 0, command 0x3f through 0x00531f9c, [0x00852d94] = 0xc0 and [0x006f3b7a] = 0xff. popal restores
 // every register; the flags are those the 0x00531f9c call leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00524ce7
-void __cdecl FUN_00524ce7(gp4::Regs* r) {
+void __cdecl View_SwitchToCockpitOrOnCarCam(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -59,4 +60,4 @@ void __cdecl FUN_00524ce7(gp4::Regs* r) {
     // popal: every register comes back, the flags stay.
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x00524ce7, FUN_00524ce7, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_00874f0c+mode_00526020; gfields={0x00874f4c*10/8:ptr[0x40]:{*bytes, 0:u32[2..4096], 4:u32[2..300], 8:i32[2..65536], 0xc:i32[1..65536], 0x18:u32{=0xffffffff,0,1,0x100}}, 0x00874f50*10/8:u32{=0xffffffff,0,1}, 0x00679bdc:u32{=0,1}, 0x007ad869:u8{=0,1}, 0x007a8ea6:i32{=480,600,768,1200}, 0x007a8ea2:u32{=640,800,1024,1600}, 0x008751a8:i32{=-1,0,1,3,8}, 0x00954224:i32{=-1,0,5,0x20}, 0x007ad844:u8{=0,0xff}}")
+GP4_IMPL(0x00524ce7, View_SwitchToCockpitOrOnCarCam, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_00874f0c+mode_00526020; gfields={0x00874f4c*10/8:ptr[0x40]:{*bytes, 0:u32[2..4096], 4:u32[2..300], 8:i32[2..65536], 0xc:i32[1..65536], 0x18:u32{=0xffffffff,0,1,0x100}}, 0x00874f50*10/8:u32{=0xffffffff,0,1}, 0x00679bdc:u32{=0,1}, 0x007ad869:u8{=0,1}, 0x007a8ea6:i32{=480,600,768,1200}, 0x007a8ea2:u32{=640,800,1024,1600}, 0x008751a8:i32{=-1,0,1,3,8}, 0x00954224:i32{=-1,0,5,0x20}, 0x007ad844:u8{=0,0xff}}")

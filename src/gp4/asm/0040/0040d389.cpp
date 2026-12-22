@@ -49,6 +49,7 @@ struct Unknown_0040d389_Link {
     int16_t Result15A;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040d389
 // pushal/popal wrapper: for a link whose cursor +0x44 is set, whose cursor distance to [0x62d2d4]
 // is negative or exceeds the one from [0x62d2d8], and whose signed bytes +0x7c <= +0x7d, it
@@ -58,7 +59,7 @@ struct Unknown_0040d389_Link {
 // cursor + (+0x7c)*0x160 - 0x2c0 .. cursor + (+0x7d)*0x160 + 0x420 for both sides (byte [0x627808]
 // 0xff then 0), storing the (offset, scaled distance) word pairs at +0x154/+0x156 and +0x158/+0x15a.
 // All registers are restored; the flags are those of the last flag writer before popal.
-void __cdecl FUN_0040d389(gp4::Regs* r) {
+void __cdecl PitAdj_CalcRunoffPitEdgeHeights_EDI(gp4::Regs* r) {
     Unknown_0040d389_Link* link = reinterpret_cast<Unknown_0040d389_Link*>(static_cast<uintptr_t>(r->edi));
     uint32_t flags;
 
@@ -154,4 +155,4 @@ void __cdecl FUN_0040d389(gp4::Regs* r) {
     GP4_FIELD(uint16_t, target, 0x15a) = static_cast<uint16_t>(static_cast<int32_t>(c.edx) >> 6);
     r->eflags = (r->eflags & ~0x8d5u) | sar6Flags(c.edx);
 }
-GP4_IMPL(0x0040d389, FUN_0040d389, "regs(edi:rec[0x8943a0,0x160,0..7]) -> (cf, pf, af, zf, sf, of); globals=layout=state_0040d19f+state_0040d389")
+GP4_IMPL(0x0040d389, PitAdj_CalcRunoffPitEdgeHeights_EDI, "regs(edi:rec[0x8943a0,0x160,0..7]) -> (cf, pf, af, zf, sf, of); globals=layout=state_0040d19f+state_0040d389")

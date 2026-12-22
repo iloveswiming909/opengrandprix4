@@ -8,8 +8,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004354e7
-void __cdecl FUN_004354e7(gp4::Regs* r) {
+void __cdecl Car_WheelWetnessToAvgFix14_EAX(gp4::Regs* r) {
     const uint32_t packed = r->eax;
     // sum of the four bytes of eax (at most 4 * 255)
     const uint32_t sum = (packed & 0xffu) + ((packed >> 8) & 0xffu) + ((packed >> 16) & 0xffu) + (packed >> 24);
@@ -28,4 +29,4 @@ void __cdecl FUN_004354e7(gp4::Regs* r) {
     r->eax = (static_cast<int32_t>(quotient) > 0x4000) ? 0x4000u : quotient;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004354e7, FUN_004354e7, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x004354e7, Car_WheelWetnessToAvgFix14_EAX, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of)")

@@ -7,8 +7,9 @@
 // the difference taken the short way round (a span of at least [0x00866ed8] is wrapped by [0x00866ec4]) is
 // non-negative. ecx receives |eax - edx| (or the wrapped span) only on the below-limit path; every other register
 // effect is eax / ebx / edx. The flags are those of the last writer before the clc / stc.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00525018
-void __cdecl FUN_00525018(gp4::Regs* r) {
+void __cdecl TrackCam_FocusCarReachedSwitchSeg_CF(gp4::Regs* r) {
     const uint32_t index = GP4_GLOBAL(uint32_t, 0x00679bd8);
     const uint32_t edx = GP4_ARRAY(uint32_t, 0x006f326c)[index];
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(GP4_GLOBAL(uint32_t, 0x00679d30)));
@@ -56,4 +57,4 @@ void __cdecl FUN_00525018(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = gp4::flags::merge(r->eflags, (f & ~gp4::flags::CF) | carry);
 }
-GP4_IMPL(0x00525018, FUN_00525018, "regs(ecx:u32) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptrtab_00524fa4+state_0040f5f3")
+GP4_IMPL(0x00525018, TrackCam_FocusCarReachedSwitchSeg_CF, "regs(ecx:u32) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptrtab_00524fa4+state_0040f5f3")

@@ -16,7 +16,7 @@ struct Object_0045c290 {
 // Destructor-like routine: restores the vtable pointer 0x005f05cc and frees the two heap buffers
 // at +0x0c and +0x20 (when set), clearing each pointer.
 // FUNCTION: GP4 0x0045c290
-void __fastcall FUN_0045c290(Object_0045c290* self, void* /*edx*/) {
+void __fastcall Class_005f05cc_Destructor(Object_0045c290* self, void* /*edx*/) {
     self->Vptr00 = GP4_ARRAY(const uint32_t, 0x005f05cc);
     if (self->Buffer0C) {
         GP4_IAT(HeapFree_t, 0x005f02a0)(GP4_IAT(GetProcessHeap_t, 0x005f02a4)(), 0, self->Buffer0C);
@@ -27,4 +27,4 @@ void __fastcall FUN_0045c290(Object_0045c290* self, void* /*edx*/) {
         self->Buffer20 = 0;
     }
 }
-GP4_IMPL(0x0045c290, FUN_0045c290, "thiscall(ptr[0x28]:{0xc:nptr[0x20]:bytes, 0x20:nptr[0x20]:bytes}) -> void")
+GP4_IMPL(0x0045c290, Class_005f05cc_Destructor, "thiscall(ptr[0x28]:{0xc:nptr[0x20]:bytes, 0x20:nptr[0x20]:bytes}) -> void")

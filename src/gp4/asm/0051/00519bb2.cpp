@@ -19,8 +19,9 @@ static __declspec(noinline) uint32_t* slotOf(uint32_t base, uint32_t index) {
 // [0x88f6d0] = 2 * ([0x88f6f0], 0 on a restart), [0x88f6d4] = (c, or the entry ecx on a restart, 0 -> 1)
 // << 8, [0x88f6d8] = [0x88fc74] (0xa000 unless byte [0x7ab185] is 0xff) and 0x0051f263 starts it.
 // pushal/popal: every register is kept; the flags are those of the last flag writer on the path.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00519bb2
-void __cdecl FUN_00519bb2(gp4::Regs* r) {
+void __cdecl Sound_UpdateFlyBySound_EBX_ESI(gp4::Regs* r) {
     const uint32_t record = r->ebx;
     const uint32_t source = r->esi;
 
@@ -152,4 +153,4 @@ void __cdecl FUN_00519bb2(gp4::Regs* r) {
     gp4::call_regs(0x0051f263, c);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00519bb2, FUN_00519bb2, "regs(ebx:ptr[0x9c]:layout=car_00519bb2, ecx:u32{0,0,0x100,0x12345678,0xffffffff}, esi:u32, ebp:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=chan_005188f5+chan_00518654+gate_0051ae76+full_00518b09+snd_00518758+snd_0051ace6+eng_00519bb2")
+GP4_IMPL(0x00519bb2, Sound_UpdateFlyBySound_EBX_ESI, "regs(ebx:ptr[0x9c]:layout=car_00519bb2, ecx:u32{0,0,0x100,0x12345678,0xffffffff}, esi:u32, ebp:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=chan_005188f5+chan_00518654+gate_0051ae76+full_00518b09+snd_00518758+snd_0051ace6+eng_00519bb2")

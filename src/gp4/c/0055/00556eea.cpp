@@ -3,8 +3,9 @@
 
 // When the mode byte at 0x0086857c is 1 the flags are those of `cmp byte [0x86857c], 1`; for any
 // other mode the routine falls into `add esi, 0` and returns the flags of that add (esi unchanged).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00556eea
-void __cdecl FUN_00556eea(gp4::Regs* r) {
+void __cdecl TrackCmd_Op83_84_Empty(gp4::Regs* r) {
     const uint8_t mode = GP4_GLOBAL(uint8_t, 0x0086857c);
     uint32_t flags;
     if (mode == 1u) {
@@ -14,4 +15,4 @@ void __cdecl FUN_00556eea(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00556eea, FUN_00556eea, "regs(esi:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00556eea, TrackCmd_Op83_84_Empty, "regs(esi:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

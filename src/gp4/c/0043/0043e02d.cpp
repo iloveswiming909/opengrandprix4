@@ -19,12 +19,14 @@ static inline uint32_t compareFlags32(uint32_t left, uint32_t right) {
         | ((((left ^ right) & (left ^ result)) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
-// Sets bit 2 of byte +0x70 of the block at edi when |((DAT_00626964 + DAT_00626968) >> 1) *
-// DAT_0062ac48| (low 32 bits, signed) reaches 0x5000. eax and edx are saved and restored. The
+// Sets bit 2 of byte +0x70 of the block at edi when |((g_nTrackSpeed_SecCurvStart + g_nTrackSpeed_SecCurvEnd) >> 1) *
+// g_nRacingLine_SectionLenSegs| (low 32 bits, signed) reaches 0x5000. eax and edx are saved and restored. The
 // flags are those of the signed "cmp eax, 0x5000" when it falls through (the value is below
 // 0x5000) and those of the "or byte [edi+0x70], 4" otherwise.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nRacingLine_SectionLenSegs, g_nTrackSpeed_SecCurvEnd, g_nTrackSpeed_SecCurvStart.
 // FUNCTION: GP4 0x0043e02d
-void __cdecl FUN_0043e02d(gp4::Regs* r) {
+void __cdecl TrackSpeed_MarkBigTurnSeg70Bit4_EDI(gp4::Regs* r) {
     uint8_t* body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
     const int32_t sum = static_cast<int32_t>(GP4_GLOBAL(uint32_t, 0x00626964) + GP4_GLOBAL(uint32_t, 0x00626968));
@@ -44,4 +46,4 @@ void __cdecl FUN_0043e02d(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043e02d, FUN_0043e02d, "regs(edi:ptr[0x78]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0043e02d, TrackSpeed_MarkBigTurnSeg70Bit4_EDI, "regs(edi:ptr[0x78]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

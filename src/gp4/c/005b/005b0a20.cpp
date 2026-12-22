@@ -17,7 +17,7 @@ struct MixFile_005b0a20 {
 // Reads four 16-bit values from the file and compares each with the expected one (error code 10, 8, 6, 4 on the first mismatch);
 // when all match, reads a fifth and stores whether it equals 1 at +4, then reads one more value and drops it.
 // FUNCTION: GP4 0x005b0a20
-void __fastcall FUN_005b0a20(MixFile_005b0a20* self, void* /*edx*/) {
+void __fastcall MixFile_ReadExpected(MixFile_005b0a20* self, void* /*edx*/) {
     uint32_t file = self->File30;
     if (self->Expect08 != (gp4::cdecl_<0x005ac620, uint32_t>(file) & 0xffff)) {
         gp4::cdecl_<0x004d4720, int32_t>(self->File30, 10, 1);
@@ -39,5 +39,5 @@ void __fastcall FUN_005b0a20(MixFile_005b0a20* self, void* /*edx*/) {
     self->Result04 = (v == 1) ? 1 : 0;
     gp4::cdecl_<0x005ac620, uint32_t>(self->File30);
 }
-GP4_IMPL(0x005b0a20, FUN_005b0a20,
+GP4_IMPL(0x005b0a20, MixFile_ReadExpected,
          "thiscall(ptr[0x40]:{*bytes, 8:u32{=0,1,0x100,0x101}, 0xc:u32{=0,1,0x100,0x101}, 0x10:u32{=0,1,0x100,0x101}, 0x14:u32{=0,1,0x100,0x101}, 0x30:ptr[0x20]:{0:ptr[0x400]:u8{=0,1}, 4:i32{=0x400}, 0xc:u32{=9}, 0x10:u32{=0}, 0x18:i32{=0x1000}}}) -> void")

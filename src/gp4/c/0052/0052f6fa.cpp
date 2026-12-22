@@ -7,8 +7,9 @@
 // is deleted through the DeleteFileA thunk 0x005a4942 (ebx/ecx/edx bracketed around the call, eax = its result).
 // Then the follow-up routine 0x0052f8b9 runs and, when it leaves CF clear, the flag byte is set to 0xff.
 // Registers and flags thread through the callees; the exit flags are 0x0052f8b9's.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052f6fa
-void __cdecl FUN_0052f6fa(gp4::Regs* r) {
+void __cdecl GState_SaveOptionsToTmpBeforeLink(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -27,4 +28,4 @@ void __cdecl FUN_0052f6fa(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x0052f6fa, FUN_0052f6fa, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=surfcopy_00549d55+pool_005389b9; gfields={0x00a562e9:u8{=0}, 0x0082fcc0:u32{=0,1,0xffffffff}, 0x0082fcc8:u32[0..7], 0x0082fccc:u32[0..7], 0x00835846*0x400/4:ptr[64]:layout=msgtxt_00536920, 0x00b2cefc:u32{=0,1}, 0x00b2cf04:u32{=0,0x1234}, 0x007aafd3:u8{=0,0xff}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0052f6fa, GState_SaveOptionsToTmpBeforeLink, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=surfcopy_00549d55+pool_005389b9; gfields={0x00a562e9:u8{=0}, 0x0082fcc0:u32{=0,1,0xffffffff}, 0x0082fcc8:u32[0..7], 0x0082fccc:u32[0..7], 0x00835846*0x400/4:ptr[64]:layout=msgtxt_00536920, 0x00b2cefc:u32{=0,1}, 0x00b2cf04:u32{=0,0x1234}, 0x007aafd3:u8{=0,0xff}}; emu=skip:win32 PeekMessageA")

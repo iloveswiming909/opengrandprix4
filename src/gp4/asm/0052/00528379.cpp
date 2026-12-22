@@ -7,8 +7,9 @@
 // The running box lives in 0x81cd78 (min x, from 800), 0x81cd7c (min y, from 600), 0x81cd80
 // (max x) and 0x81cd84 (max y), and is copied to +0x20/+0x24/+0x28/+0x2c. eax ends as max y,
 // ebx one record past the last, ecx = 0, flags from the final `dec ecx` (CF of `add ebx, 0x18`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00528379
-void __cdecl FUN_00528379(gp4::Regs* r) {
+void __cdecl MenuAnim_CalcDefBoundingRect_EDI(gp4::Regs* r) {
     uint8_t* const obj = (uint8_t*)(uintptr_t)r->edi;
     const uint32_t first = *(const uint32_t*)(obj + 0x0c);
     const uint32_t last = *(const uint32_t*)(obj + 0x10);
@@ -67,4 +68,4 @@ void __cdecl FUN_00528379(gp4::Regs* r) {
     r->ecx = 0u;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00528379, FUN_00528379, "regs(edi:ptr[0x38]:layout=obj_00528379) -> (eax, ebx, ecx, cf, pf, af, zf, sf, of); globals=layout=frames_008174f8")
+GP4_IMPL(0x00528379, MenuAnim_CalcDefBoundingRect_EDI, "regs(edi:ptr[0x38]:layout=obj_00528379) -> (eax, ebx, ecx, cf, pf, af, zf, sf, of); globals=layout=frames_008174f8")

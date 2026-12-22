@@ -5,8 +5,9 @@
 // above 1 is stored (unaligned dword 0x00831a65). Otherwise (byte zero, or total 0/1) the count of
 // 0x00548ec5 is stored instead. eax = the stored value; edx is what 0x0052ceef left (unchanged when
 // it did not run); the flags are those of `cmp eax, 1` (total above 1) or of 0x00548ec5.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00548e9a
-void __cdecl FUN_00548e9a(gp4::Regs* r) {
+void __cdecl Results_SetNumQualiRows(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -27,4 +28,4 @@ void __cdecl FUN_00548e9a(gp4::Regs* r) {
     r->edx = c.edx;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00548e9a, FUN_00548e9a, "regs(edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=drv_005117d3+tabs_0043ced2+scan_00548e9a")
+GP4_IMPL(0x00548e9a, Results_SetNumQualiRows, "regs(edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=drv_005117d3+tabs_0043ced2+scan_00548e9a")

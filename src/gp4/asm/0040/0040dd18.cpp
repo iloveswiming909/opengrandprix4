@@ -23,11 +23,12 @@ static inline uint32_t mulShr14(int32_t a, int32_t b) {
     return static_cast<uint32_t>(static_cast<uint64_t>(product) >> 14);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040dd18
 // eax = isqrt((1024 - (Wa+Wb)*cos(t)>>14)^2 + ((Wa-Wb)*sin(t)>>14)^2) << 8, where t is the
 // angle word [edi+0x14] scaled by the global 0x006f2bf0, Wa = [edi+0x176], Wb = [edi+0x16].
 // ebp, ecx and edx are saved and restored; the flags are those of the final "shl eax, 8".
-void __cdecl FUN_0040dd18(gp4::Regs* r) {
+void __cdecl TrackSeg_CalcRacingLineStepLength_EDI_RetEAX_Unused(gp4::Regs* r) {
     uint8_t* body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
     const int32_t angleWord = GP4_FIELD(const int16_t, body, 0x14);
@@ -59,4 +60,4 @@ void __cdecl FUN_0040dd18(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040dd18, FUN_0040dd18, "regs(edi:ptr[0x17e]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040dd18, TrackSeg_CalcRacingLineStepLength_EDI_RetEAX_Unused, "regs(edi:ptr[0x17e]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

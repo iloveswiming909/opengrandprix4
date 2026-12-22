@@ -16,8 +16,9 @@ static __declspec(noinline) uint32_t tableEntry(const uint32_t* base, uint32_t i
 // edx = high half of row * pitch (2 on the early exit), edi = end of the row walk (end of the copy
 // on the early exit), esi = source + step + count. Flags: `sub eax, step` (`cmp step, 0` on the
 // early exit).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005137cb
-void __cdecl FUN_005137cb(gp4::Regs* r) {
+void __cdecl Savegame_UnpackInputRing_ESI(gp4::Regs* r) {
     const uint32_t row = tableEntry(GP4_ARRAY(const uint32_t, 0x00679b9c), 2u);
     GP4_GLOBAL(uint32_t, 0x0088f624) = row;
 
@@ -71,4 +72,4 @@ void __cdecl FUN_005137cb(gp4::Regs* r) {
     r->edi = edi;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x005137cb, FUN_005137cb, "regs(esi:ptr[0x400]:bytes) -> (eax, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=rows_005137cb")
+GP4_IMPL(0x005137cb, Savegame_UnpackInputRing_ESI, "regs(esi:ptr[0x400]:bytes) -> (eax, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=rows_005137cb")

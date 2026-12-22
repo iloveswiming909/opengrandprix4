@@ -7,8 +7,9 @@
 // 0x63. Only al changes (ebx and ecx are saved and restored); the flags are those of the last
 // executed flag writer: `or ebx, ebx` on the empty-mask exit, else `dec ecx` (CF kept from the
 // `shr ebx, 1` that set it).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052f408
-void __cdecl FUN_0052f408(gp4::Regs* r) {
+void __cdecl FileDlg_DriveLetterFromListIndex_EAX(gp4::Regs* r) {
     uint32_t count = r->eax + 1u;
     uint32_t mask = GP4_GLOBAL(uint32_t, 0x0081e5d4);
     uint32_t al = 0x60u;
@@ -34,4 +35,4 @@ void __cdecl FUN_0052f408(gp4::Regs* r) {
     r->eax = (r->eax & 0xffffff00u) | al;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0052f408, FUN_0052f408, "regs(eax:u32[0..20]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0052f408, FileDlg_DriveLetterFromListIndex_EAX, "regs(eax:u32[0..20]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

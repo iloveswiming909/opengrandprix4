@@ -95,13 +95,14 @@ static inline bool withinBand(const Unknown_0042fd08_Car* car, uint32_t& eax, ui
     return within;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042fd08
 // Hysteresis for bit 3 of car byte +0x230. Bit 0 of +0x1ce forces it clear. Otherwise the signed
 // word +0x90 is tested against a +/-0x200 band around the bounds in words +0x94/+0x11c/+0x11e.
 // Clear -> set: outside the band and word +0x9a >= [0x603be8]. Set -> clear: outside the band and
 // +0x9a < [0x603be8], or inside the band with |seg[0] + seg[0x18] - word +0xe| < [0x603bf0] or
 // +0x9a < [0x603bec] (seg = dword +0x1c). eax, edx (and edi in the set case) carry the last values.
-void __cdecl FUN_0042fd08(gp4::Regs* r) {
+void __cdecl AiLane_UpdateRunWideLiftFlag(gp4::Regs* r) {
     Unknown_0042fd08_Car* car = reinterpret_cast<Unknown_0042fd08_Car*>(static_cast<uintptr_t>(r->esi));
     uint32_t eax = r->eax;
     uint32_t edx = r->edx;
@@ -161,4 +162,4 @@ void __cdecl FUN_0042fd08(gp4::Regs* r) {
     r->edi = edi;
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d5u);
 }
-GP4_IMPL(0x0042fd08, FUN_0042fd08, "regs(eax:u32, edx:u32, esi:ptr[0x238]:layout=car_0043c677+rec_0042f450) -> (eax, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0042fd08, AiLane_UpdateRunWideLiftFlag, "regs(eax:u32, edx:u32, esi:ptr[0x238]:layout=car_0043c677+rec_0042f450) -> (eax, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

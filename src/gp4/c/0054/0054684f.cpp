@@ -7,8 +7,9 @@
 // record at esi = 0x008492e8; a result of 7 or more leaves, 0..6 call the handler stored at
 // 0x0054689c + 4 * result with eax pointing at that table entry.
 // Registers and flags thread through the callees; the exit flags are those of `cmp eax, 7`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054684f
-void __cdecl FUN_0054684f(gp4::Regs* r) {
+void __cdecl ResultsMenu_Op65_RaceWeekendResults(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -44,4 +45,4 @@ void __cdecl FUN_0054684f(gp4::Regs* r) {
 
     *r = c;
 }
-GP4_IMPL(0x0054684f, FUN_0054684f, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=drv_005117d3+tabs_0043ced2+trk_007ad894+order_00675958+time_0040ed93+circ_007c3ae8+case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+menu_0084300a+mitems_0053ddbb+save_0053ddbb+mode_007aafd3; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0054684f, ResultsMenu_Op65_RaceWeekendResults, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=drv_005117d3+tabs_0043ced2+trk_007ad894+order_00675958+time_0040ed93+circ_007c3ae8+case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+menu_0084300a+mitems_0053ddbb+save_0053ddbb+mode_007aafd3; emu=skip:win32 PeekMessageA")

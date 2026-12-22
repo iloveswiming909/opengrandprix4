@@ -7,8 +7,9 @@
 // lut = 0x00947e10). W and H halve after every level with a floor of 1. The count loops are
 // `loop` / `dec ebp; jne`, so a zero count runs 2^32 times (do-while on unsigned counters).
 // pushal/popal restore every register; the flags are those of the final `cmp ebx, 8` (equal).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051c59a
-void __cdecl FUN_0051c59a(gp4::Regs* r) {
+void __cdecl Jip_FadeMipLevelsToGrey_EAXdesc(gp4::Regs* r) {
     const uint32_t entry = r->eax;
     uint32_t width = GP4_FIELD(uint16_t, entry, 4);
     uint32_t height = GP4_FIELD(uint16_t, entry, 6);
@@ -41,4 +42,4 @@ void __cdecl FUN_0051c59a(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(8u, 8u));
 }
-GP4_IMPL(0x0051c59a, FUN_0051c59a, "regs(eax:ptr[0x20]:layout=tex_0051c59a) -> (cf, pf, af, zf, sf, of); globals=layout=lut_0051c59a")
+GP4_IMPL(0x0051c59a, Jip_FadeMipLevelsToGrey_EAXdesc, "regs(eax:ptr[0x20]:layout=tex_0051c59a) -> (cf, pf, af, zf, sf, of); globals=layout=lut_0051c59a")

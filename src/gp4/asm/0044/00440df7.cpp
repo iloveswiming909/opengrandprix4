@@ -28,8 +28,9 @@ static inline uint32_t cmpFlags32(uint32_t left, uint32_t right) {
 // When the high word of the dword at car +0x244 is at least 0x7d and bit 3 of the byte 0x007ab540 is set, sets bit 2
 // of the car bytes +0x161 and +0xcd and the mode byte +0x84 to 3. eax is the high word (its low byte becomes 3 in
 // the full path); the flags are those of the last flag-setting instruction executed.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00440df7
-void __cdecl FUN_00440df7(gp4::Regs* r) {
+void __cdecl CarFailure_CheckEngineOverheat_ESI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     uint32_t value = *reinterpret_cast<const uint32_t*>(car + 0x244) >> 16;
@@ -49,4 +50,4 @@ void __cdecl FUN_00440df7(gp4::Regs* r) {
     r->eax = value;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00440df7, FUN_00440df7, "regs(esi:ptr[0x24c]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00440df7, CarFailure_CheckEngineOverheat_ESI, "regs(esi:ptr[0x24c]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

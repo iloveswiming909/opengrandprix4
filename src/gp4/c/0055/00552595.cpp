@@ -8,8 +8,9 @@
 // [0x7a8ea2] (also stored in [0x88f6b8]) and shifted left by 2 into the high word dx; then
 // [0x934e38] = [0x8751a4] - (int16)(dx + [0x88f6ba]). eax is that value, edx keeps its high half and
 // takes the new dx; the flags are those of the final `add eax, [0x8751a4]`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00552595
-void __cdecl FUN_00552595(gp4::Regs* r) {
+void __cdecl PitLollipop_StepAnimAndCalcScreenY_ESI(gp4::Regs* r) {
     const uint16_t step = GP4_GLOBAL(uint16_t, 0x00852de4);
     const uint16_t phase = static_cast<uint16_t>(GP4_GLOBAL(uint16_t, 0x0066d886) + step);
     GP4_GLOBAL(uint16_t, 0x0066d886) = phase;
@@ -53,4 +54,4 @@ void __cdecl FUN_00552595(gp4::Regs* r) {
     r->edx = (r->edx & 0xffff0000u) | high;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(negated, base));
 }
-GP4_IMPL(0x00552595, FUN_00552595, "regs(esi:ptr[0xec]:u8{0,4,4,1,2,3}, edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00552595, PitLollipop_StepAnimAndCalcScreenY_ESI, "regs(esi:ptr[0xec]:u8{0,4,4,1,2,3}, edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

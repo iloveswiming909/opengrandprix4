@@ -6,8 +6,9 @@
 // buffer at edi with 0x0054db64 (edx = 3, ebx = the divisor with bh cleared), appends a space and then
 // expands the unit text of esi (0x0054d1ad looks the id up, 0x0054d7c0 interprets the script).
 // Registers and flags thread through the callees.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053afa7
-void __cdecl FUN_0053afa7(gp4::Regs* r) {
+void __cdecl TrackInfo_FormatLengthKmOrMiles_EAX_EDI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -43,4 +44,4 @@ void __cdecl FUN_0053afa7(gp4::Regs* r) {
     gp4::call_regs(0x0054d7c0, c);
     *r = c;
 }
-GP4_IMPL(0x0053afa7, FUN_0053afa7, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:ptr[0x400]:bytes, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=items_0054d7c0+script_0053afa7; gfields={0x007ad8ac:u16{=0,1,0xffff}}")
+GP4_IMPL(0x0053afa7, TrackInfo_FormatLengthKmOrMiles_EAX_EDI, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:ptr[0x400]:bytes, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=items_0054d7c0+script_0053afa7; gfields={0x007ad8ac:u16{=0,1,0xffff}}")

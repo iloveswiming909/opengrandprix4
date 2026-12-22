@@ -16,8 +16,9 @@ static inline uint32_t testFlags8(uint32_t result) {
 
 // Picks the leading car record into esi (0x0043b7eb); when bit 1 of its byte +0x8d is clear, runs 0x0044202c.
 // Otherwise only the flags of the `test` remain. Registers and flags flow through both callees.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00442018
-void __cdecl FUN_00442018(gp4::Regs* r) {
+void __cdecl FlagPost_WaveAheadOfLeaderIfNotInPitLane(gp4::Regs* r) {
     gp4::Regs call = *r;
     call.st_in = 0;
     call.st_out = 0;
@@ -32,4 +33,4 @@ void __cdecl FUN_00442018(gp4::Regs* r) {
     }
     *r = call;
 }
-GP4_IMPL(0x00442018, FUN_00442018, "regs() -> (eax, ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+lap_0043b482")
+GP4_IMPL(0x00442018, FlagPost_WaveAheadOfLeaderIfNotInPitLane, "regs() -> (eax, ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+lap_0043b482")

@@ -24,12 +24,13 @@ static inline uint32_t test32Flags(uint32_t value) {
     return parityFlag(value) | (value == 0u ? 0x40u : 0u) | ((value & 0x80000000u) != 0u ? 0x80u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043c0cd
 // Fraction (signed 8.8 fixed point, clamped to -0x100..0x100) of where ebp lies between eax and
 // edx: (edx - eax) * 256 / (2 * max(|ebp - eax|, |ebp - edx|)). Out-of-order samples saturate to
 // +-0x100. ebx, ecx and edi are saved and restored; edx is left as the remainder or ebp - (the
 // compared sample); flags are those of the last compare/neg.
-void __cdecl FUN_0043c0cd(gp4::Regs* r) {
+void __cdecl TyreChoice_PeakOffsetFrom3Values_X256(gp4::Regs* r) {
     const uint32_t a = r->eax;     // ebx
     const uint32_t d = r->edx;     // edi
     const uint32_t p = r->ebp;
@@ -81,4 +82,4 @@ void __cdecl FUN_0043c0cd(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043c0cd, FUN_0043c0cd, "regs(eax:i32[-8..8], ebp:i32[-8..8], edx:i32[-8..8]) -> (eax, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0043c0cd, TyreChoice_PeakOffsetFrom3Values_X256, "regs(eax:i32[-8..8], ebp:i32[-8..8], edx:i32[-8..8]) -> (eax, edx, cf, pf, af, zf, sf, of)")

@@ -10,8 +10,9 @@
 // 0x1194 and the empty routine 0x00531b2e runs. With bit 3 clear the empty routine 0x0054d709 runs,
 // the value of the cell [esi + 0xe] is loaded by 0x005399ab and mapped by 0x0053a978; with bit 3
 // set 0x3df1 goes through 0x00531af4 and 0x00531b2e runs again.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053a8f9
-void __cdecl FUN_0053a8f9(gp4::Regs* r) {
+void __cdecl MenuDraw_SliderBarSigned(gp4::Regs* r) {
     const uint32_t record = r->esi;
     const uint32_t bits = GP4_FIELD(uint8_t, record, 0x1f);
     uint32_t arith = gp4::flags::logic8(bits & 0x10u);
@@ -57,4 +58,4 @@ void __cdecl FUN_0053a8f9(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0053a8f9, FUN_0053a8f9, "regs(esi:u32{=0x843040,0x843066,0x84308c,0x8430b2,0x8430d8,0x8430fe,0x843128,0x843152,0x84317c,0x8431a6,0x8431d0,0x8431fa,0x843224}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0084300a+list_00549db9")
+GP4_IMPL(0x0053a8f9, MenuDraw_SliderBarSigned, "regs(esi:u32{=0x843040,0x843066,0x84308c,0x8430b2,0x8430d8,0x8430fe,0x843128,0x843152,0x84317c,0x8431a6,0x8431d0,0x8431fa,0x843224}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0084300a+list_00549db9")

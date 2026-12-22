@@ -4,7 +4,7 @@
 struct Unknown_004d8930 { uint8_t Unknown00[0x274]; };
 #pragma pack(pop)
 
-// Calls the empty routine 0x005ae990, then tail-jumps to FUN_004d77a0 (the sound manager's shutdown
+// Calls the empty routine 0x005ae990, then tail-jumps to GPAudio_Shutdown (the sound manager's shutdown
 // of its sound-system object) with the same object.
 // FUNCTION: GP4 0x004d8930
 void __fastcall FUN_004d8930(Unknown_004d8930* self, void* /*edx*/) {

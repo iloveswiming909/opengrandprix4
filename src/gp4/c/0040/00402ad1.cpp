@@ -37,12 +37,13 @@ static __declspec(noinline) void rotateOffsets(uint8_t* table) {
     GP4_GLOBAL(int32_t, 0x00622b50) = fistp32((zCross + xCross) + yScaled);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00402ad1
 // When byte 0x0062599c is 0xff this is a tail wrapper around 0x00402b4e. Otherwise it rotates the
 // offsets 0x00622b40/44/48 with the matrix at 0x00622e98 (rotateOffsets) and adds the results to
 // the angles: 0x00638034 += 0x00622b4c, 0x00638038 += 0x00622b50, 0x00638030 -= 0x00622b44. On exit
 // eax is -0x00622b44, edx the matrix address and the flags those of the last add.
-void __cdecl FUN_00402ad1(gp4::Regs* r) {
+void __cdecl CarBody_StepAnglesBySpin(gp4::Regs* r) {
     if (GP4_GLOBAL(uint8_t, 0x0062599c) == 0xffu) {
         gp4::call_regs(0x00402b4e, *r);
         return;
@@ -59,4 +60,4 @@ void __cdecl FUN_00402ad1(gp4::Regs* r) {
     r->edx = 0x00622e98u;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00402ad1, FUN_00402ad1, "regs() -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=view_00609860+trig_00622e98")
+GP4_IMPL(0x00402ad1, CarBody_StepAnglesBySpin, "regs() -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=view_00609860+trig_00622e98")

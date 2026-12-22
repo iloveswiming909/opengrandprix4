@@ -62,6 +62,7 @@ static bool KeyEdgeByte(uint8_t& key, uint8_t keyBit, uint8_t& latch, uint8_t& m
 // Per-frame driving-aid hotkeys. Works on view 2 first when the second view is active and back on
 // view 1 at the end. cl is threaded through the edge tests; eax ends as the raceClock value from
 // entry and the flags are those of `cmp <entry clock>, raceClock` with CF forced to "clock changed".
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052244b
 void __cdecl RaceKeys_HandleDrivingAidToggles(gp4::Regs* r) {
     const uint32_t savedClock = raceClock;

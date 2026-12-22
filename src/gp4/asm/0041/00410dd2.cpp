@@ -15,8 +15,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (low & 1u) == 0u ? 0x4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00410dd2
-void __cdecl FUN_00410dd2(gp4::Regs* r) {
+void __cdecl Car_ApplyControlSetSettings_ESI_EBX(gp4::Regs* r) {
     const uint8_t* src = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->ebx));
     uint8_t* dst = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
@@ -77,4 +78,4 @@ void __cdecl FUN_00410dd2(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | eflags;
 }
-GP4_IMPL(0x00410dd2, FUN_00410dd2, "regs(ebx:ptr[0x26]:bytes, esi:ptr[0x422]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=flag_007a97a0; cases=200")
+GP4_IMPL(0x00410dd2, Car_ApplyControlSetSettings_ESI_EBX, "regs(ebx:ptr[0x26]:bytes, esi:ptr[0x422]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=flag_007a97a0; cases=200")

@@ -13,8 +13,9 @@
 //    +0x1f bit 0x40 is set when the handler or 0x0053dbbc changed the byte, and 0x0053dc57 re-marks the
 //    other items.
 // Registers are whatever the callees leave (esi/ebx restored around the handler).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053daae
-void __cdecl FUN_0053daae(gp4::Regs* r) {
+void __cdecl Menu_SendMouseEventToCapturedItem(gp4::Regs* r) {
     const uint32_t pending = GP4_GLOBAL(uint8_t, 0x0082fd6a);
     if ((pending & 2u) == 0u) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(pending & 2u));
@@ -95,4 +96,4 @@ void __cdecl FUN_0053daae(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(cleared));
 }
-GP4_IMPL(0x0053daae, FUN_0053daae, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+state_0053d9a6+items_0053dc57+sel_0053d8c5+sel_0053daae+script_all_00835846")
+GP4_IMPL(0x0053daae, Menu_SendMouseEventToCapturedItem, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+state_0053d9a6+items_0053dc57+sel_0053d8c5+sel_0053daae+script_all_00835846")

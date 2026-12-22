@@ -16,8 +16,9 @@ static inline uint32_t resultFlags(uint32_t res) {
 // Sets the word at car +0xa2 to (curve value * word [0x0062d1fa]) >> 14, where the curve value is the first dword
 // of the 0x30-byte row 0x00602dec + 0x30 * [0x0062d1d8 + 4 * byte [0x007ad9fc]]. eax / ebx / edx are left as the
 // imul and `shrd eax, edx, 14` leave them (ebx = row offset, edx = high half of the product).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0044138b
-void __cdecl FUN_0044138b(gp4::Regs* r) {
+void __cdecl Tyre_SetRefCarGripFromTrackDefaultType_ESI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     const uint32_t level = GP4_GLOBAL(uint8_t, 0x007ad9fc);
@@ -43,4 +44,4 @@ void __cdecl FUN_0044138b(gp4::Regs* r) {
     r->edx = high;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0044138b, FUN_0044138b, "regs(esi:ptr[0xaa]:bytes) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=layout=state_0043c1ba")
+GP4_IMPL(0x0044138b, Tyre_SetRefCarGripFromTrackDefaultType_ESI, "regs(esi:ptr[0xaa]:bytes) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=layout=state_0043c1ba")

@@ -5,8 +5,9 @@
 // dword. In mode 3 it builds eax from the two words at esi (low word first), masks it with the
 // dword at record ebx + 0x2c and hands it to 0x005583a3 with edi = the record (a pushal wrapper, so
 // eax stays the masked value and edi is restored). The flags are those left by that routine.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005582fb
-void __cdecl FUN_005582fb(gp4::Regs* r) {
+void __cdecl TrackCmd_OpD0_MarkGroupKeysForFeatBits(gp4::Regs* r) {
     const uint32_t esi = r->esi;
     if (GP4_GLOBAL(uint8_t, 0x0086857c) != 3u) {
         r->esi = esi + 4u;
@@ -28,4 +29,4 @@ void __cdecl FUN_005582fb(gp4::Regs* r) {
     r->esi = c.esi;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x005582fb, FUN_005582fb, "regs(eax:u32, ebx:ptr[0x100]:bytes, esi:ptr[8]:bytes) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c")
+GP4_IMPL(0x005582fb, TrackCmd_OpD0_MarkGroupKeysForFeatBits, "regs(eax:u32, ebx:ptr[0x100]:bytes, esi:ptr[8]:bytes) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c")

@@ -26,8 +26,9 @@ static inline uint32_t orFlags32(uint32_t value) {
 // [0x007c2ea9] is negative, [0x007aafd4] is zero and the car exists with bit 5 of byte +0x7a;
 // otherwise 0, 1 (bit 5 of +0x81) or 2 (also bits 6 and 7 of +0x80). Registers are saved/restored
 // (pushal/popal), so only the flags of the last test/add remain.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00442ed6
-void __cdecl FUN_00442ed6(gp4::Regs* r) {
+void __cdecl Race_StorePlayerRetiredWingDamageCode(gp4::Regs* r) {
     uint16_t classification = 0x8000u;
     uint32_t flags;
 
@@ -69,4 +70,4 @@ void __cdecl FUN_00442ed6(gp4::Regs* r) {
     GP4_GLOBAL(uint16_t, 0x007c2e94) = classification;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00442ed6, FUN_00442ed6, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0040fa01+carno_0066ff6c+cur_00852d30")
+GP4_IMPL(0x00442ed6, Race_StorePlayerRetiredWingDamageCode, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0040fa01+carno_0066ff6c+cur_00852d30")

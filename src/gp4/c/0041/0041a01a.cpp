@@ -45,8 +45,9 @@ static inline StepResult Step(int32_t rate, uint32_t* position, uint32_t* fracti
     return out;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041a01a
-void __cdecl FUN_0041a01a(gp4::Regs* r) {
+void __cdecl CarPhys_IntegrateVelAndPosXZ(gp4::Regs* r) {
     Step(GP4_GLOBAL(int32_t, 0x00637f60), &GP4_GLOBAL(uint32_t, 0x0063804c),
          &GP4_GLOBAL(uint32_t, 0x00638d54), &GP4_GLOBAL(uint32_t, 0x00638040));
     const StepResult last = Step(GP4_GLOBAL(int32_t, 0x00637f64), &GP4_GLOBAL(uint32_t, 0x00638054),
@@ -56,4 +57,4 @@ void __cdecl FUN_0041a01a(gp4::Regs* r) {
     r->ebp = last.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | last.flags;
 }
-GP4_IMPL(0x0041a01a, FUN_0041a01a, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0041a01a, CarPhys_IntegrateVelAndPosXZ, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

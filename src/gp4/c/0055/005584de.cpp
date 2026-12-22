@@ -9,8 +9,9 @@ extern "C" void __cdecl __debugbreak(void);
 // last two to 0x86c59c/0x86c5a0 of the same row, each sign extended. The row counter [0x870598] is
 // post-incremented and must be below 0x3ff (else int3). Every register except esi is preserved
 // (pushal/popal); esi advances by 0xe in both modes and the flags are those of that final add.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005584de
-void __cdecl FUN_005584de(gp4::Regs* r) {
+void __cdecl KerbProfile_AddRecord_7Words(gp4::Regs* r) {
     const uint32_t src = r->esi;
     r->esi = src + 0xeu;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(src, 0xeu));
@@ -34,4 +35,4 @@ void __cdecl FUN_005584de(gp4::Regs* r) {
     GP4_FIELD(int32_t, off, 0x0086c59c) = words[5];
     GP4_FIELD(int32_t, off, 0x0086c5a0) = words[6];
 }
-GP4_IMPL(0x005584de, FUN_005584de, "regs(esi:ptr[0x20]:i16[0..200]) -> (esi, cf, pf, af, zf, sf, of); globals=layout=mode_0086857c+cnt_00870598")
+GP4_IMPL(0x005584de, KerbProfile_AddRecord_7Words, "regs(esi:ptr[0x20]:i16[0..200]) -> (esi, cf, pf, af, zf, sf, of); globals=layout=mode_0086857c+cnt_00870598")

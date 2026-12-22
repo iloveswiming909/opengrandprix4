@@ -6,8 +6,9 @@
 // [0x0095404e] becomes 0xff. ax / dx hold the last word computed (ax = the new [0x0066d8b4], dx = its
 // old value with bit 8 cleared); the upper halves of eax / edx are untouched. 0x00520190 keeps every
 // register, so the flags are the ones it leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005240e6
-void __cdecl FUN_005240e6(gp4::Regs* r) {
+void __cdecl Replay_RestoreBestLineAidAfterSnapshotLoad(gp4::Regs* r) {
     uint16_t ax = static_cast<uint16_t>(GP4_GLOBAL(uint16_t, 0x00866e92) & 0x100u);
     uint16_t dx = static_cast<uint16_t>(GP4_GLOBAL(uint16_t, 0x007ad892) & 0xfeffu);
     ax = static_cast<uint16_t>(ax | dx);
@@ -31,4 +32,4 @@ void __cdecl FUN_005240e6(gp4::Regs* r) {
     r->edx = c.edx;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x005240e6, FUN_005240e6, "regs(eax:u32, edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x005240e6, Replay_RestoreBestLineAidAfterSnapshotLoad, "regs(eax:u32, edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

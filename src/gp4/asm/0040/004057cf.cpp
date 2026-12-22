@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/x87.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004057cf
 // Iterates the drivetrain solver 0x00404f99 [0x00603078] times for the engine record in esi (pushal /
 // popal: every register is preserved, CF is the callee's last carry and ZF, PF are set by the final
@@ -10,7 +11,7 @@
 // with A = [0x00603084] (all on the x87 stack); between passes
 //   [0x00603088] = fistp((+0x284 * c(6f2bcc)) / (A * c(6f2b9c)) * c(6f2b5c)).
 // [0x00603088] starts as 0x147ae1; [0x006f2bf4] receives the zero-extended word +0xb2.
-void __cdecl FUN_004057cf(gp4::Regs* r) {
+void __cdecl CornerSpeed_CalcMaxYawRateAtCarSpeed_ESI(gp4::Regs* r) {
     using namespace gp4::x87;
     uint8_t* engine = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
@@ -61,4 +62,4 @@ void __cdecl FUN_004057cf(gp4::Regs* r) {
     // "dec ecx" to zero: ZF, PF set; CF is left as the callee returned it.
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u | carry;
 }
-GP4_IMPL(0x004057cf, FUN_004057cf, "regs(esi:ptr[0x28c]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=state_00404ed0+state_00404f33+engine_00413606+tune_004057cf")
+GP4_IMPL(0x004057cf, CornerSpeed_CalcMaxYawRateAtCarSpeed_ESI, "regs(esi:ptr[0x28c]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=state_00404ed0+state_00404f33+engine_00413606+tune_004057cf")

@@ -43,6 +43,7 @@ static inline uint32_t linkCmpFlags(uint32_t value) {
         | ((((value ^ 0xffu) & (value ^ result)) & 0x80u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004452a0
 // Receives and dispatches the incoming opcode stream. With the link up ([0x007aafd8] != 0xff) it fetches
 // the packet with 0x00445423 (which copies it to 0x0062c19a and sets the length [0x0062d1a4]; on failure
@@ -50,7 +51,7 @@ static inline uint32_t linkCmpFlags(uint32_t value) {
 // [0x0062d1ac], handing the low nibble of each opcode byte to the dispatcher 0x004452f1 (the handlers
 // advance the cursor). Returns with CF clear after a full walk, CF set when the link is down or no
 // bytes arrived (stc); the other flags are the last compare's.
-void __cdecl FUN_004452a0(gp4::Regs* r) {
+void __cdecl NetMsg_ReceiveAndProcessAll_CF(gp4::Regs* r) {
     gp4::Regs s = *r;
     s.st_in = 0;
     s.st_out = 0;
@@ -105,5 +106,5 @@ void __cdecl FUN_004452a0(gp4::Regs* r) {
     r->ebp = s.ebp;
     r->eflags = (r->eflags & ~kArithFlags) | (flags & kArithFlags & ~1u) | carry;
 }
-GP4_IMPL(0x004452a0, FUN_004452a0, "regs(eax:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=recv_00445423")
+GP4_IMPL(0x004452a0, NetMsg_ReceiveAndProcessAll_CF, "regs(eax:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=recv_00445423")
 // v2: diagnostics

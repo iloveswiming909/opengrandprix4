@@ -22,13 +22,14 @@ static inline int32_t low32(int32_t a, int32_t b) {
     return static_cast<int32_t>(static_cast<uint32_t>(a) * static_cast<uint32_t>(b));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040193c
 // Builds the Q14 3x3 rotation matrix at 0x00623e60 (rows of three dwords, 0x00623e60..0x00623e80)
 // from the sine/cosine pairs at 0x00623edc/e0, 0x00623ee4/e8 and 0x00623eec/f0 (A..F below).
 // Every product is truncated to 32 bits and shifted on its own (`imul m32; sar eax, 14`).
 // esi and edi are preserved; the original leaves eax = the last term, edx = the high half of
 // the last product (0x00623ee0 * 0x00623ee8), ebp = low32(A * E) and the flags of the final sar.
-void __cdecl FUN_0040193c(gp4::Regs* r) {
+void __cdecl RotMatBody_BuildFromSinCos(gp4::Regs* r) {
     const int32_t a = GP4_GLOBAL(int32_t, 0x00623edc);
     const int32_t b = GP4_GLOBAL(int32_t, 0x00623ee0);
     const int32_t c = GP4_GLOBAL(int32_t, 0x00623ee4);
@@ -58,4 +59,4 @@ void __cdecl FUN_0040193c(gp4::Regs* r) {
     r->ebp = static_cast<uint32_t>(low32(a, e));
     r->eflags = (r->eflags & ~0x8d5u) | sarFlags(last, 14u);
 }
-GP4_IMPL(0x0040193c, FUN_0040193c, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040193c, RotMatBody_BuildFromSinCos, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

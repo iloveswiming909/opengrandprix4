@@ -16,11 +16,13 @@ static inline uint32_t cmpFlags(uint32_t left, uint32_t right) {
         | ((((left ^ right) & (left ^ result)) & 0x80000000u) >> 20);
 }
 
-// Carry-flag predicate: edi lies inside the window [DAT_00891500, DAT_00866ed0 - 0x840) while
-// DAT_007ad894 == 9. eax is saved and restored; CF is the answer (stc / clc), the other
+// Carry-flag predicate: edi lies inside the window [g_dwTrackSeg_PitFirstSegPtr, g_pPitSeg_ZoneStart - 0x840) while
+// trackIndex == 9. eax is saved and restored; CF is the answer (stc / clc), the other
 // arithmetic flags are those of the last comparison executed.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dwTrackSeg_PitFirstSegPtr, g_pPitSeg_ZoneStart.
 // FUNCTION: GP4 0x00426ada
-void __cdecl FUN_00426ada(gp4::Regs* r) {
+void __cdecl PitEntry_IsTrack9PitSegBeforeZoneStart_CF(gp4::Regs* r) {
     const uint32_t ptr = r->edi;
     uint32_t flags;
     bool inside = false;
@@ -45,4 +47,4 @@ void __cdecl FUN_00426ada(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00426ada, FUN_00426ada, "regs(edi:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00426ada, PitEntry_IsTrack9PitSegBeforeZoneStart_CF, "regs(edi:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

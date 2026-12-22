@@ -34,8 +34,9 @@ static inline uint32_t SetDueAfter(uint32_t delay) {
 //   6: 0x4435a5; when due, 0x443565 and step 0.
 // cl holds the step byte; eax/edx/esi come back from the callees (eax = due + 4000 after step 2, the new
 // count in al or [0x679b1c] after step 4); the flags are those of the last flag writer on the path taken.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00443abb
-void __cdecl FUN_00443abb(gp4::Regs* r) {
+void __cdecl StartLights_UpdateSequence(gp4::Regs* r) {
     const uint8_t armed = GP4_GLOBAL(uint8_t, 0x007c2ea9);
     if (static_cast<int8_t>(armed) >= 0) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(armed));
@@ -137,4 +138,4 @@ void __cdecl FUN_00443abb(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00443abb, FUN_00443abb, "regs(eax:u32, ecx:u32, edx:u32) -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0066d8c0+state_0042595c+cars_0066fef0+carx_0042fe2f+carst_0040f6d0+flags_00408f7b+state_00413f28+cars_004436f9+cars_00443648+full_00518b09+chan_005188f5+chan_00518654+snd_00518758+sndsel_00518545+idx_0051efa6+clock_0066d814; gfields={0x007c2ea9:u8{0x80,0x80,0xff,0x81,0,0x7f}, 0x0066d88c:u8{=1,2,3,4,5,6,1,2,3,4,5,6,0,7,0xff}, 0x0066d844:u32{0,0,100,1000,30000,65536,0x80000000,0x7fffffff}, 0x0066d88d:u8{=0,1,2,3,4,4,4,5,6,0x7f,0xff}, 0x00852d6a:u8{0,0,1}, 0x007ad868:u8{0,1}, 0x007ab185:u8{0xff,0,1}, 0x00b1cc68:u32{0,1,0x12345678}, 0x0088f6f0:i32, 0x0088fc20:i32}")
+GP4_IMPL(0x00443abb, StartLights_UpdateSequence, "regs(eax:u32, ecx:u32, edx:u32) -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0066d8c0+state_0042595c+cars_0066fef0+carx_0042fe2f+carst_0040f6d0+flags_00408f7b+state_00413f28+cars_004436f9+cars_00443648+full_00518b09+chan_005188f5+chan_00518654+snd_00518758+sndsel_00518545+idx_0051efa6+clock_0066d814; gfields={0x007c2ea9:u8{0x80,0x80,0xff,0x81,0,0x7f}, 0x0066d88c:u8{=1,2,3,4,5,6,1,2,3,4,5,6,0,7,0xff}, 0x0066d844:u32{0,0,100,1000,30000,65536,0x80000000,0x7fffffff}, 0x0066d88d:u8{=0,1,2,3,4,4,4,5,6,0x7f,0xff}, 0x00852d6a:u8{0,0,1}, 0x007ad868:u8{0,1}, 0x007ab185:u8{0xff,0,1}, 0x00b1cc68:u32{0,1,0x12345678}, 0x0088f6f0:i32, 0x0088fc20:i32}")

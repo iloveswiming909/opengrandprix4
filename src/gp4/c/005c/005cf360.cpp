@@ -37,7 +37,7 @@ struct Unknown_005cf360 {
 // resolves a texture through 0x005cc420 (context +0x54, or +0x1c when null), sets the material at
 // node +0xc and draws (Last04-First00) 2-primitive triangle strips stepping 4 vertices.
 // FUNCTION: GP4 0x005cf360
-void __fastcall FUN_005cf360(Unknown_005cf360* self, void* /*edx*/) {
+void __fastcall Render_DrawBatchList(Unknown_005cf360* self, void* /*edx*/) {
     if (self->Vertices00 == nullptr) {
         return;
     }
@@ -82,5 +82,5 @@ void __fastcall FUN_005cf360(Unknown_005cf360* self, void* /*edx*/) {
     GP4_D3D_DEVICE->SetRenderState(0x89, 0);
     GP4_D3D_DEVICE->SetTexture(0, nullptr);
 }
-GP4_IMPL(0x005cf360, FUN_005cf360,
+GP4_IMPL(0x005cf360, Render_DrawBatchList,
     "thiscall(ptr[0x100]:{0:nptr[16]:com=IDirect3DVertexBuffer8, 8:nptr[0x58]:{0:i32{=0,1,2}, 4:i32{=0,1,2,3}, 0x48:f32{=-1.0,0.0,0.5,1.0,2.0}, 0x50:nptr[0x58]:{0:i32{=0,1}, 4:i32{=0,1,3}, 0x48:f32{=-1.0,0.0,0.5,1.0,2.0}, 0x50:nptr[0x58]:{0:i32{=0,1}, 4:i32{=0,2}, 0x48:f32{=-1.0,0.5,1.0,2.0}, 0x50:u32{=0}, 0x54:nptr[0x21498]:bytes}, 0x54:nptr[0x21498]:bytes}, 0x54:nptr[0x21498]:bytes}, 0x10:f32[-10..10], 0x14:f32[-10..10], 0x1c:ptr[0x21498]:bytes, 0x34:u8{=0,1}, 0x40:f32{=-1.0,0.0,0.5,1.0,2.0}}) -> void; globals=layout=d3ddev_00b2e808")

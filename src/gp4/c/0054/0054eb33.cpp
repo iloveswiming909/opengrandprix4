@@ -6,8 +6,9 @@
 // every round clears it): a set bit sets 0x10 in the flag byte +0x1f of that node, a clear bit clears
 // it; 0x40 is set in every visited node. Exit: eax shifted right by the node count, the flags are those
 // of the final `cmp esi, 0` (esi == 0). esi is saved and restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054eb33
-void __cdecl FUN_0054eb33(gp4::Regs* r) {
+void __cdecl IconBar_SetItemsHiddenByMask_EAX(gp4::Regs* r) {
     uint32_t bits = r->eax;
     uint8_t* node = GP4_ARRAY(uint8_t, 0x00838c94);
     while (node != nullptr) {
@@ -24,4 +25,4 @@ void __cdecl FUN_0054eb33(gp4::Regs* r) {
     r->eax = bits;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(0u, 0u));
 }
-GP4_IMPL(0x0054eb33, FUN_0054eb33, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=list_0054eaf7+links_0054eaf7+tail_0054eb10")
+GP4_IMPL(0x0054eb33, IconBar_SetItemsHiddenByMask_EAX, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=list_0054eaf7+links_0054eaf7+tail_0054eb10")

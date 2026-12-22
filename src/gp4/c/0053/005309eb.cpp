@@ -6,8 +6,9 @@
 // table) as the byte +5 of the record at ebx. The value 4 hands the rest of the line to the pair parser
 // 0x00530a14. eax is the value, esi is advanced by the matcher; the flags are those of `cmp eax, 4`, or the
 // parser's when it runs.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005309eb
-void __cdecl FUN_005309eb(gp4::Regs* r) {
+void __cdecl GConfig_ParseStatusWordForRecord_ESI_EBX(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -26,4 +27,4 @@ void __cdecl FUN_005309eb(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x005309eb, FUN_005309eb, "regs(ebx:ptr[0x440]:u32{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3}, edx:u32, esi:ptr[0x40]:{0:u8{=0x61,0x62,0x20}, 1:u8{=0x61,0x62,0x20}, 2:u8{=0x20,0x0d,0x00,0x41}, 3:u8{=0x20,0x31,0x32}}) -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x0082724b*2/8:ptr[2]:u8{=0x61,0x62}, 0x0082724f*2/8:u32{=1,2,3,4,4,0x100}}")
+GP4_IMPL(0x005309eb, GConfig_ParseStatusWordForRecord_ESI_EBX, "regs(ebx:ptr[0x440]:u32{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3}, edx:u32, esi:ptr[0x40]:{0:u8{=0x61,0x62,0x20}, 1:u8{=0x61,0x62,0x20}, 2:u8{=0x20,0x0d,0x00,0x41}, 3:u8{=0x20,0x31,0x32}}) -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x0082724b*2/8:ptr[2]:u8{=0x61,0x62}, 0x0082724f*2/8:u32{=1,2,3,4,4,0x100}}")

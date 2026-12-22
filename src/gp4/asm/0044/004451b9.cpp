@@ -18,8 +18,9 @@ static inline uint32_t logicFlags8(uint32_t result) {
 // Unpacks the control byte in al into five flag bits of the record in esi (the inverse of 0x00445185):
 // bit 3 -> +0x231 bit 5, bit 4 -> +0x71 bit 7, bit 5 -> +0xfe bit 2, bit 6 -> +0x230 bit 7, bit 7 -> +0x7b
 // bit 1 (each cleared first). al ends as the low nibble; the flags are those of `and al, 0xf`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004451b9
-void __cdecl FUN_004451b9(gp4::Regs* r) {
+void __cdecl NetMsg_UnpackCarStateBits_ESI_AL(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t bits = r->eax & 0xffu;
 
@@ -49,4 +50,4 @@ void __cdecl FUN_004451b9(gp4::Regs* r) {
     r->eax = (r->eax & 0xffffff00u) | nibble;
     r->eflags = (r->eflags & ~0x8d5u) | logicFlags8(nibble);
 }
-GP4_IMPL(0x004451b9, FUN_004451b9, "regs(eax:u32, esi:ptr[0x239]:bytes) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x004451b9, NetMsg_UnpackCarStateBits_ESI_AL, "regs(eax:u32, esi:ptr[0x239]:bytes) -> (eax, cf, pf, af, zf, sf, of)")

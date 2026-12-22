@@ -6,8 +6,9 @@
 // 0x007c2a48. eax, ecx, esi and edi are saved and restored; the flags are those of the final
 // `dec ecx` (1 -> 0) with CF kept from the last iteration (al < the last key byte, or 0 after a
 // match since `and` clears it).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00540698
-void __cdecl FUN_00540698(gp4::Regs* r) {
+void __cdecl Net_ReleaseCarsOfSlot_AL(gp4::Regs* r) {
     const uint8_t key = static_cast<uint8_t>(r->eax);
     uint8_t* const slotKeys = GP4_ARRAY(uint8_t, 0x007c2a1c);
     uint8_t* const driverFlags = GP4_ARRAY(uint8_t, 0x007c2a48);
@@ -22,4 +23,4 @@ void __cdecl FUN_00540698(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::dec32(1u, carry));
 }
-GP4_IMPL(0x00540698, FUN_00540698, "regs(eax:u32[0..255]) -> (cf, pf, af, zf, sf, of); globals=layout=blocks_0054045b+drv22_0052d402")
+GP4_IMPL(0x00540698, Net_ReleaseCarsOfSlot_AL, "regs(eax:u32[0..255]) -> (cf, pf, af, zf, sf, of); globals=layout=blocks_0054045b+drv22_0052d402")

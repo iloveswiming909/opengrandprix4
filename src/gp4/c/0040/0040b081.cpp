@@ -19,10 +19,11 @@ static inline uint32_t addFlags(uint32_t left, uint32_t right) {
         | ((~(left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040b081
 // Sets bit 2 of byte +0x12 in six consecutive 0x160-byte records starting 0x11300 bytes
 // before [0x00866ecc]. ecx/edi are preserved; the flags are those of the last `add edi, 0x160`.
-void __cdecl FUN_0040b081(gp4::Regs* r) {
+void __cdecl Timing_MarkFinishFlagTriggerSegs(gp4::Regs* r) {
     uint32_t address = GP4_GLOBAL(uint32_t, 0x00866ecc) - 0x11300u;
     uint32_t lastLeft = 0u;
     for (int remaining = 6; remaining != 0; --remaining) {
@@ -33,4 +34,4 @@ void __cdecl FUN_0040b081(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(lastLeft, 0x160u);
 }
-GP4_IMPL(0x0040b081, FUN_0040b081, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=records_008943a0")
+GP4_IMPL(0x0040b081, Timing_MarkFinishFlagTriggerSegs, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=records_008943a0")

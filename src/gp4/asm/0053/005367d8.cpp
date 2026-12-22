@@ -9,8 +9,9 @@
 // when it returns 0, the CD-drive search 0x005370bd (which rewrites the drive letter of the string). The guard
 // is lowered again; a zero result retries the directory change, a nonzero one ends with CF set (stc over
 // the flags of `or eax, eax`). Registers thread through the callees like 0x005367b9.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005367d8
-void __cdecl FUN_005367d8(gp4::Regs* r) {
+void __cdecl FileDir_SetCwdForInstallLevel_RetryCD_CF(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -66,4 +67,4 @@ void __cdecl FUN_005367d8(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x005367d8, FUN_005367d8, "regs(eax:u32, ecx:u32, edx:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x0081ea40:u32{=0,0,1}, 0x007aafd3:u8{=0,1,2}, 0x00a562e9:u8{=0}, 0x00835846*0x400/4:ptr[64]:layout=msgtxt_00536920, 0x008293ec:u32{=0xffffffff,0,1}, 0x008293f4:u32[0..0x3ff], 0x008293f8:u32[0..0x3ff], 0x0081ea08*26/1:u8{=0,1,2,3,4,6,7,8,9,10,11,12,13,14,15,5}}")
+GP4_IMPL(0x005367d8, FileDir_SetCwdForInstallLevel_RetryCD_CF, "regs(eax:u32, ecx:u32, edx:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x0081ea40:u32{=0,0,1}, 0x007aafd3:u8{=0,1,2}, 0x00a562e9:u8{=0}, 0x00835846*0x400/4:ptr[64]:layout=msgtxt_00536920, 0x008293ec:u32{=0xffffffff,0,1}, 0x008293f4:u32[0..0x3ff], 0x008293f8:u32[0..0x3ff], 0x0081ea08*26/1:u8{=0,1,2,3,4,6,7,8,9,10,11,12,13,14,15,5}}")

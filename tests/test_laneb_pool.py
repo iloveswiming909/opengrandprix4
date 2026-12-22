@@ -2,6 +2,7 @@
 standby drivers wait, and an auto driver switches pools and back."""
 import argparse
 import json
+import os
 import sqlite3
 import sys
 import tempfile
@@ -525,6 +526,37 @@ class Takeover(unittest.TestCase):
         self.assertEqual((killed, rec["timed_out"], rec["rate_limited"]), (["oc901"], False, True))
         self.assertTrue(drv.is_out("opencode/m1", time.time()))
         self.assertEqual(drv.next_model(drv.backends["opencode"]), "opencode/m2")
+
+    def test_a_model_whose_workers_keep_stopping_without_a_summary_is_benched(self):
+        drv = self.driver(oc_models="m1,m2", prefer="opencode")
+        drv.ensure_control(time.time())
+        for i in range(D.DEAD_WORKERS):
+            self.assertFalse(drv.is_out("opencode/m1", time.time()))
+            drv.finish(self.worker(drv, "opencode/m1", "thinking...", wid=f"oc92{i}"), 0, False)
+        self.assertTrue(drv.is_out("opencode/m1", time.time()))
+
+    def test_a_claim_line_is_not_a_summary(self):
+        claim = '{"agent": "oc901", "empty": false, "claimed": [{"addr": "0x00401000"}]}'
+        self.assertIsNone(D.parse_summary(claim))
+        done = '{"agent": "oc901", "accepted": [], "deferred": []}'
+        self.assertEqual(D.parse_summary(f"{done}\n{claim}")["accepted"], [])
+        self.assertTrue(D.parse_summary('{"agent": "oc901", "empty": true}')["empty"])        # rests the band
+        fence = '{"agent": "oc876", "write_blocked": true, "sweep_blocked": true}'            # the fence check's reply
+        self.assertTrue(D.parse_summary(f"\u2717 Write failed\n{fence}")["write_blocked"])
+
+    def test_workers_start_in_the_repository_whatever_pwd_was_inherited(self):
+        drv = self.driver(oc_models="m1", prefer="opencode")
+        drv.ensure_control(time.time())
+        seen, real, old = {}, D.subprocess.Popen, os.environ.get("PWD")
+        os.environ["PWD"] = "/somewhere/else"
+        try:
+            D.subprocess.Popen = lambda cmd, **kw: seen.update(kw) or _Proc()
+            w = drv.launch(D.Job("band", "", 1, 1, 4, "", "mid"))
+            w.fh.close()
+        finally:
+            D.subprocess.Popen = real
+            os.environ.pop("PWD") if old is None else os.environ.update(PWD=old)
+        self.assertEqual((seen["cwd"], seen["env"]["PWD"]), (drv.root, str(drv.root)))
 
     def test_devin_has_its_own_worker_cap(self):
         drv = self.driver(workers=6, max_workers=6, devin_max_workers=3)

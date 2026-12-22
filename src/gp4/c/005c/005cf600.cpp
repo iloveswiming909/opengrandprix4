@@ -20,7 +20,7 @@ struct Unknown_005cf600 {
 // Walks the node list at +8 (cursor kept at +0xc): stores `color` in each node's +8, unpacks it into the
 // colour block at +0xc via 0x005cf020 and copies this+0x1c to node +0x54.
 // FUNCTION: GP4 0x005cf600
-void __fastcall FUN_005cf600(Unknown_005cf600* self, void* /*edx*/, int32_t color) {
+void __fastcall MenuStyle_SetAllColors(Unknown_005cf600* self, void* /*edx*/, int32_t color) {
     self->Cursor0c = self->List08;
     while (self->Cursor0c != nullptr) {
         self->Cursor0c->Value08 = color;
@@ -31,4 +31,4 @@ void __fastcall FUN_005cf600(Unknown_005cf600* self, void* /*edx*/, int32_t colo
         self->Cursor0c = self->Cursor0c->Next50;
     }
 }
-GP4_IMPL(0x005cf600, FUN_005cf600, "thiscall(ptr[0x40]:{8:nptr[0x60]:{0x50:nptr[0x60]:{0x50:nptr[0x60]:{0x50:u32{=0}}}}}, i32) -> void")
+GP4_IMPL(0x005cf600, MenuStyle_SetAllColors, "thiscall(ptr[0x40]:{8:nptr[0x60]:{0x50:nptr[0x60]:{0x50:nptr[0x60]:{0x50:u32{=0}}}}}, i32) -> void")

@@ -16,6 +16,7 @@ static inline uint32_t addFlags(uint32_t left, uint32_t right) {
         | ((~(left ^ right) & (left ^ result) & 0x80000000u) >> 20);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040c566
 // Eases the surface grip level 0x0063b838 towards a target 0x0063b83c. The surface map cell under the
 // car (0x0040c43b at 0,0) selects the target: kinds 1 and 4 (kerb-like) draw it at random (an odd
@@ -24,7 +25,7 @@ static inline uint32_t addFlags(uint32_t left, uint32_t right) {
 // takes the base value 0x00622590[kind]. The level then moves by (target - level) * 0x00603854 >> 16.
 // pushal/popal restore every register; popal does not restore the flags, which are those of the
 // final `add [0x0063b838], eax`.
-void __cdecl FUN_0040c566(gp4::Regs* r) {
+void __cdecl SkyLight_UpdateFromRainAtOrigin(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -77,4 +78,4 @@ void __cdecl FUN_0040c566(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(level, step);
 }
-GP4_IMPL(0x0040c566, FUN_0040c566, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0066d8c0+map_0040c43b+tab_00622590+surf_0040c566")
+GP4_IMPL(0x0040c566, SkyLight_UpdateFromRainAtOrigin, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0066d8c0+map_0040c43b+tab_00622590+surf_0040c566")

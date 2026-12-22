@@ -11,8 +11,9 @@
 // The flags are those of the last compare/test that ran (the handler's own flags are overwritten by
 // the `or eax, eax` that follows).
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00540574
-void __cdecl FUN_00540574(gp4::Regs* r) {
+void __cdecl Net_DispatchMenuPacketByType(gp4::Regs* r) {
     const uint32_t command = (GP4_GLOBAL(uint32_t, 0x007a97b0) >> 24) & 0x7fu;
     uint32_t eax = command;
     uint32_t esi = 0x007a97b4u;
@@ -56,4 +57,4 @@ void __cdecl FUN_00540574(gp4::Regs* r) {
     r->esi = esi;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00540574, FUN_00540574, "regs(ecx:u32, edx:u32, ebx:u32, edi:u32, ebp:u32) -> (eax, ecx, edx, ebx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=cmd_00540574")
+GP4_IMPL(0x00540574, Net_DispatchMenuPacketByType, "regs(ecx:u32, edx:u32, ebx:u32, edi:u32, ebp:u32) -> (eax, ecx, edx, ebx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=cmd_00540574")

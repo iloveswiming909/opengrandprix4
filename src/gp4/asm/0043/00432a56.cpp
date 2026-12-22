@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00432a56
-void __cdecl FUN_00432a56(gp4::Regs* r) {
+void __cdecl PitStop_OnRelease_FreezeStopDuration_ESI(gp4::Regs* r) {
     uint8_t* body = (uint8_t*)r->esi;
     const uint32_t now = GP4_GLOBAL(uint32_t, 0x0066d814);
 
@@ -18,4 +19,4 @@ void __cdecl FUN_00432a56(gp4::Regs* r) {
     r->eax = elapsed;
     r->eflags = (r->eflags & ~0x8d5u) | (masked == 0u ? 0x44u : 0u);
 }
-GP4_IMPL(0x00432a56, FUN_00432a56, "regs(esi:ptr[0x284]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00432a56, PitStop_OnRelease_FreezeStopDuration_ESI, "regs(esi:ptr[0x284]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

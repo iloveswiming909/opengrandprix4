@@ -11,8 +11,9 @@ static inline uint32_t Dec8KeepCf(uint32_t value, uint32_t in_flags) {
     return (gp4::flags::sub8(value, 1u) & ~gp4::flags::CF) | (in_flags & gp4::flags::CF);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054faff
-void __cdecl FUN_0054faff(gp4::Regs* r) {
+void __cdecl WinStack_Push_ESIdef_ALtype(gp4::Regs* r) {
     gp4::Regs c = *r;
     const uint32_t saved_eax = r->eax;
     const uint32_t saved_esi = r->esi;
@@ -72,4 +73,4 @@ void __cdecl FUN_0054faff(gp4::Regs* r) {
     gp4::call_regs(0x00549d12, c);
     *r = c;
 }
-GP4_IMPL(0x0054faff, FUN_0054faff, "regs(eax:u32{=4,6,7,0x0c,0xfe,0xff,0x134}, ebx:u32, ecx:u32, edx:u32, esi:u32{=0x0054fd8c,0x0054fd98,0x0054e232,0x00527d03,0x00531741}, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70; wall=3600")
+GP4_IMPL(0x0054faff, WinStack_Push_ESIdef_ALtype, "regs(eax:u32{=4,6,7,0x0c,0xfe,0xff,0x134}, ebx:u32, ecx:u32, edx:u32, esi:u32{=0x0054fd8c,0x0054fd98,0x0054e232,0x00527d03,0x00531741}, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70; wall=3600")

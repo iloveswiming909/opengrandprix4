@@ -11,8 +11,9 @@ static __declspec(noinline) uint32_t tableEntry(const uint32_t* table, uint32_t 
 // table entry 0x42 of 0x00891bd0 (word 0x00891cd8) into [0x00852d38] and leaves it in eax. Otherwise
 // nothing happens and the flags are those of `cmp byte [0x7a8df9], 0xff`. After the call eax, ecx and
 // edx and the flags are whatever the compiled routine left.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00517373
-void __cdecl FUN_00517373(gp4::Regs* r) {
+void __cdecl SkyMess_ShowNetworkEscapeIfPromptOpen(gp4::Regs* r) {
     const uint8_t mode = GP4_GLOBAL(uint8_t, 0x007a8df9);
     if (mode == 0xffu) {
         gp4::Regs c = *r;
@@ -30,4 +31,4 @@ void __cdecl FUN_00517373(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(mode, 0xffu));
 }
-GP4_IMPL(0x00517373, FUN_00517373, "regs(eax:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); gfields={0x007a8df9:u8{0xff,0xff,0,1}, 0x00a4df50:i32[0..19], 0x00645950:i32[1..20], 0x007c2e6c:u8{=0,1}}")
+GP4_IMPL(0x00517373, SkyMess_ShowNetworkEscapeIfPromptOpen, "regs(eax:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); gfields={0x007a8df9:u8{0xff,0xff,0,1}, 0x00a4df50:i32[0..19], 0x00645950:i32[1..20], 0x007c2e6c:u8{=0,1}}")

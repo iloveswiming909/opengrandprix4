@@ -6,8 +6,9 @@
 // ax = 0), the 256-bit wanted-key bitmap at 0x008245a0 is cleared (0x0052d6d8), the item flags of the static
 // list 0x0084bc2a are set from the mask 1 (0x0053e4db), the flag byte [0x0082fd49] is cleared and
 // [0x00824649] set to 1. eax = 1 and esi = 0x0084bc2a stay; the flags are those the item walk leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052d8c1
-void __cdecl FUN_0052d8c1(gp4::Regs* r) {
+void __cdecl DriveKeys_BeginRedefine(gp4::Regs* r) {
     uint16_t* binding = GP4_ARRAY(uint16_t, 0x007ab55a);
     for (uint32_t i = 0u; i < 6u; ++i) {
         binding[i] = 0u;
@@ -36,4 +37,4 @@ void __cdecl FUN_0052d8c1(gp4::Regs* r) {
     r->edi = bindingEnd;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0052d8c1, FUN_0052d8c1, "regs(eax:u32) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keyq_008245c0+list_0052dba4")
+GP4_IMPL(0x0052d8c1, DriveKeys_BeginRedefine, "regs(eax:u32) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keyq_008245c0+list_0052dba4")

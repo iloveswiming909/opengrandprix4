@@ -19,10 +19,11 @@ static inline uint32_t addFlags(uint32_t left, uint32_t right) {
         | ((~(left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00436ecb
 // Adds [0x00629df8] to the dwords at +0xa4 of the esi and ebx records and [0x00629dfc] to the
 // dwords at +0xa8. Leaves eax = [0x00629dfc] and the flags of the final `add [ebx+0xa8], eax`.
-void __cdecl FUN_00436ecb(gp4::Regs* r) {
+void __cdecl CarColl_AddMeanVelocity_ESI_EBX(gp4::Regs* r) {
     uint8_t* first = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* second = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
 
@@ -38,4 +39,4 @@ void __cdecl FUN_00436ecb(gp4::Regs* r) {
     r->eax = delta;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(before, delta);
 }
-GP4_IMPL(0x00436ecb, FUN_00436ecb, "regs(ebx:ptr[0xb0]:bytes, esi:ptr[0xb0]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00436ecb, CarColl_AddMeanVelocity_ESI_EBX, "regs(ebx:ptr[0xb0]:bytes, esi:ptr[0xb0]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

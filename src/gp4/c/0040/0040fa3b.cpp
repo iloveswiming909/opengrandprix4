@@ -8,8 +8,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (low & 1u) == 0u ? 0x4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040fa3b
-void __cdecl FUN_0040fa3b(gp4::Regs* r) {
+void __cdecl DrvAid_CopyMaskToAllCarsIfPending(gp4::Regs* r) {
     const uint32_t value = GP4_GLOBAL(uint8_t, 0x0095404e);
     if (value != 0xffu) {
         // cmp byte [0x95404e], 0xff ; jne -> return with the flags of the cmp.
@@ -27,4 +28,4 @@ void __cdecl FUN_0040fa3b(gp4::Regs* r) {
     gp4::call_regs(0x0040fa51, *r);
     GP4_GLOBAL(uint8_t, 0x0095404e) = 0u;
 }
-GP4_IMPL(0x0040fa3b, FUN_0040fa3b, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=cars_0040fa51; cases=200")
+GP4_IMPL(0x0040fa3b, DrvAid_CopyMaskToAllCarsIfPending, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=cars_0040fa51; cases=200")

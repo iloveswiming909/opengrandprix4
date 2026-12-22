@@ -19,13 +19,14 @@ static inline uint32_t compare32Flags(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043c16a
 // Interpolates within the dword table at edx: the stage eax (clamped to 2..4, edi) selects the
 // samples around table[edi]; 0x43c0cd gives the fraction of ebp = table[edi] between the previous
 // sample (table[edi-2] when eax == 0, else table[edi-1]) and table[edi+1]. The result is the
 // fraction plus edi*256, clamped to 0x100..0x500. Leaves edi = edi*256, ebp = table[edi], edx from
 // 0x43c0cd and the flags of the final compare with 0x500.
-void __cdecl FUN_0043c16a(gp4::Regs* r) {
+void __cdecl TyreChoice_RefineBestTypeX256_EAXidx_EDXtab(gp4::Regs* r) {
     const uint32_t stageIn = r->eax;
     int32_t stage = static_cast<int32_t>(stageIn);
     if (stage < 2) stage = 2;
@@ -56,4 +57,4 @@ void __cdecl FUN_0043c16a(gp4::Regs* r) {
     r->ebp = current;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043c16a, FUN_0043c16a, "regs(eax:i32[-1..6], edx:ptr[0x20]:i32[-8..8]) -> (eax, edx, edi, ebp, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0043c16a, TyreChoice_RefineBestTypeX256_EAXidx_EDXtab, "regs(eax:i32[-1..6], edx:ptr[0x20]:i32[-8..8]) -> (eax, edx, edi, ebp, cf, pf, af, zf, sf, of)")

@@ -7,8 +7,9 @@
 // unchanged and returns CF = 1. The pit position [0x866f10] chooses the direction: both positions on one side give
 // eax - edx, otherwise the larger minus the smaller (edx = that difference, eax = its negation when edx is the larger
 // one). The flags are those of the last flag writer with CF replaced by the clc/stc epilogue.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00520116
-void __cdecl FUN_00520116(gp4::Regs* r) {
+void __cdecl TrackSeg_SignedMainSegDiff_EAXminusEDX_CF(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x00874e00) = 0;
     const uint32_t ringStart = 0x008943a0u;
     const uint32_t a = r->eax;
@@ -79,4 +80,4 @@ void __cdecl FUN_00520116(gp4::Regs* r) {
     r->edx = outEdx;
     r->eflags = gp4::flags::merge(r->eflags, flags & ~1u);
 }
-GP4_IMPL(0x00520116, FUN_00520116, "regs(eax:u32{0x100,0x894240,0x8943a0,0x894500,0x894660,0x8947c0,0x894920,0x894a80,0x894be0,0x894d40,0x894ea0,0x895000}, edx:u32{0x100,0x894240,0x8943a0,0x894500,0x894660,0x8947c0,0x894920,0x894a80,0x894be0,0x894d40,0x894ea0,0x895000}) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=lap_0040cf8c+f10_00520116+thr_00520116")
+GP4_IMPL(0x00520116, TrackSeg_SignedMainSegDiff_EAXminusEDX_CF, "regs(eax:u32{0x100,0x894240,0x8943a0,0x894500,0x894660,0x8947c0,0x894920,0x894a80,0x894be0,0x894d40,0x894ea0,0x895000}, edx:u32{0x100,0x894240,0x8943a0,0x894500,0x894660,0x8947c0,0x894920,0x894a80,0x894be0,0x894d40,0x894ea0,0x895000}) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=lap_0040cf8c+f10_00520116+thr_00520116")

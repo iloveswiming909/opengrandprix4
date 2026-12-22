@@ -45,8 +45,9 @@ static inline Axis solveAxis(int32_t a, int32_t b, int32_t origin, int32_t c, in
 // Computes the two projected positions at +0x2fc/+0x300 and +0x304/+0x308 of the esi block from
 // the fields at +0x2cc/+0x2dc/+0x2ec and +0x2d4/+0x2e4/+0x2f4 and the scale [0x00601dac]
 // with origins [0x00601d7c] and [0x00601d84]. Leaves the second axis in ecx/ebp/edx/eax.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004195e1
-void __cdecl FUN_004195e1(gp4::Regs* r) {
+void __cdecl Susp_CalcWheelHeightsFromAxleLoads_ESI(gp4::Regs* r) {
     uint8_t* block = reinterpret_cast<uint8_t*>(r->esi);
 
     const Axis x = solveAxis(GP4_FIELD(int32_t, block, 0x2cc), GP4_FIELD(int32_t, block, 0x2ec),
@@ -67,4 +68,4 @@ void __cdecl FUN_004195e1(gp4::Regs* r) {
     r->ebp = y.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | y.flags;
 }
-GP4_IMPL(0x004195e1, FUN_004195e1, "regs(esi:ptr[0x310]:layout=rec_004195e1) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_004195e1")
+GP4_IMPL(0x004195e1, Susp_CalcWheelHeightsFromAxleLoads_ESI, "regs(esi:ptr[0x310]:layout=rec_004195e1) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_004195e1")

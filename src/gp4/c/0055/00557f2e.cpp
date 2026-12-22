@@ -10,8 +10,9 @@
 // +0x30 / +0x34,+0x30 / +0x38,+0x34,+0x30 / +0x3c and reloads from 0x874a34, 0x874a48, 0x874a5c,
 // 0x874a84. Registers are restored by popal; the flags are those of the final `dec ecx` (1 -> 0),
 // with CF = 0 from the last test/or.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00557f2e
-void __cdecl FUN_00557f2e(gp4::Regs* r) {
+void __cdecl TrackFeat_Pass3PeriodicMarksStep_EDI(gp4::Regs* r) {
     const uint32_t record = r->edi;
     uint16_t* const count0 = &GP4_ARRAY(uint16_t, 0x00874a98)[0];
     uint16_t* const count1 = &GP4_ARRAY(uint16_t, 0x00874aac)[0];
@@ -65,4 +66,4 @@ void __cdecl FUN_00557f2e(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::dec32(1u, 0u));
 }
-GP4_IMPL(0x00557f2e, FUN_00557f2e, "regs(edi:rec[0x8943a0,0x160,0..29]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+ring_0043d30c+bits_0055616f+flags2c_0055774b+ctr_00557f2e")
+GP4_IMPL(0x00557f2e, TrackFeat_Pass3PeriodicMarksStep_EDI, "regs(edi:rec[0x8943a0,0x160,0..29]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+ring_0043d30c+bits_0055616f+flags2c_0055774b+ctr_00557f2e")

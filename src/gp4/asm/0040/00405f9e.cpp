@@ -37,13 +37,14 @@ static inline void takeResult(gp4::Regs* r, const gp4::Regs& call) {
     r->eflags = (r->eflags & ~0x8d5u) | (call.eflags & 0x8d5u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00405f9e
 // Track-segment ring step for the record in edi (records of 0x160 bytes at 0x8943a0, esi = the
 // car). Below the pit start [0x891500]: the lap end [0x866ecc] wraps to the first record, and the
 // pit entry [0x866f00] enters the pit through 0x405e6e when bit 7 of byte +0x71 of the car is set.
 // At or above it: the pit end [0x866ef8] leaves through 0x405efa to the pit exit [0x866f04]. The
 // flags are those of the last compare / test, or of the called routine.
-void __cdecl FUN_00405f9e(gp4::Regs* r) {
+void __cdecl TrackModel_HandleLapWrapAndPitArraySwitch_EDI(gp4::Regs* r) {
     const uint32_t segment = r->edi;
     const uint32_t pitStart = GP4_GLOBAL(uint32_t, 0x00891500);
 
@@ -86,4 +87,4 @@ void __cdecl FUN_00405f9e(gp4::Regs* r) {
     gp4::call_regs(0x00405efa, call);
     takeResult(r, call);
 }
-GP4_IMPL(0x00405f9e, FUN_00405f9e, "regs(esi:ptr[0x420]:bytes, edi:rec[0x8943a0,0x160,0..25]) -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=layout=state_00403800+ranges_004322a6+ring_00405a12+links_00405a12+state_004059ef+div_00403bb6")
+GP4_IMPL(0x00405f9e, TrackModel_HandleLapWrapAndPitArraySwitch_EDI, "regs(esi:ptr[0x420]:bytes, edi:rec[0x8943a0,0x160,0..25]) -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=layout=state_00403800+ranges_004322a6+ring_00405a12+links_00405a12+state_004059ef+div_00403bb6")

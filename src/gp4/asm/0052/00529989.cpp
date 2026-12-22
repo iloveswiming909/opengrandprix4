@@ -8,8 +8,9 @@
 // 0x0054d6f9 / 0x0054cc0a pairs): 0x1d5, [0x0081d1dc] + 0xa8d, a cursor step of 0x12, [0x0081d1e0] + 0x1ad,
 // 0x1d6, [0x007ad894] + 0xa9e, a cursor step of 0x12, the byte [0x0081d1d4] + 0x1ad and 0x1d7. Every
 // callee hands its registers and flags to the next one, so they come back as the last call left them.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00529989
-void __cdecl FUN_00529989(gp4::Regs* r) {
+void __cdecl CarSetupCopyConfirm_Text_Draw(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     gp4::Regs c = *r;
     c.st_in = 0;
@@ -66,4 +67,4 @@ void __cdecl FUN_00529989(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00529989, FUN_00529989, "regs(esi:ptr[0x40]:bytes, edx:u32) -> (eax, ebx, ecx, ebp, esi, cf, pf, af, zf, sf, of); globals=layout=textout_0054d211+list_00549db9; gfields={0x00822244:u32, 0x00822248:i32{=0,1,0x100,0x7fff,0x8000,0x10000}, 0x0081d1dc:u32{=0,1,2}, 0x0081d1e0:u32{=0,1,2}, 0x007ad894:u32{=0,1}, 0x0081d1d4:u8{=0,1,2}, 0x00835efa*43/4:ptr[0x40]:u8{=0,0x20,0x41,0x42}, 0x0083827a*19/4:ptr[0x40]:u8{=0,0x20,0x41,0x42}}")
+GP4_IMPL(0x00529989, CarSetupCopyConfirm_Text_Draw, "regs(esi:ptr[0x40]:bytes, edx:u32) -> (eax, ebx, ecx, ebp, esi, cf, pf, af, zf, sf, of); globals=layout=textout_0054d211+list_00549db9; gfields={0x00822244:u32, 0x00822248:i32{=0,1,0x100,0x7fff,0x8000,0x10000}, 0x0081d1dc:u32{=0,1,2}, 0x0081d1e0:u32{=0,1,2}, 0x007ad894:u32{=0,1}, 0x0081d1d4:u8{=0,1,2}, 0x00835efa*43/4:ptr[0x40]:u8{=0,0x20,0x41,0x42}, 0x0083827a*19/4:ptr[0x40]:u8{=0,0x20,0x41,0x42}}")

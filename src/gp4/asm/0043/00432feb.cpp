@@ -98,12 +98,13 @@ static inline bool carry(const gp4::Regs& c) { return (c.eflags & gp4::CF) != 0u
 static __declspec(noinline) void stepFixed(gp4::Regs& c) { gp4::call_regs(0x00432f18, c); }
 static __declspec(noinline) void stepOpen(gp4::Regs& c) { gp4::call_regs(0x00432e0e, c); }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00432feb
 // Per-car state machine on the car record in esi (edi = its track segment), driven by the low
 // nibble of byte +0xe4 (states 0..9). Each state runs its step routines through the original
 // addresses and may fall through into the next state. Clears byte 0x00622454 first so the first
 // 0x00432db9 in this pass runs. The registers and flags are those the last instruction left.
-void __cdecl FUN_00432feb(gp4::Regs* r) {
+void __cdecl PitStop_UpdateStateMachine_ESI(gp4::Regs* r) {
     Unknown_00432feb_Car* car = reinterpret_cast<Unknown_00432feb_Car*>(static_cast<uintptr_t>(r->esi));
     const Unknown_00432feb_Seg* seg = reinterpret_cast<const Unknown_00432feb_Seg*>(static_cast<uintptr_t>(r->edi));
 
@@ -550,4 +551,4 @@ state8:
 done:
     *r = c;
 }
-GP4_IMPL(0x00432feb, FUN_00432feb, "regs(eax:u32, edx:u32, ebp:u32, edi:ptr[0x40]:bytes, esi:ptr[0x420]:layout=rec_0043259c+car_004161fb+rec_00432f18+rec_00410894+rec_004087aa+car_00432feb) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); cases=600; globals=fuzz:i32+layout=rows_00434044+state_00432cc2+flag_00622454+state_00432f18+state_004327cd+state_0043260e+state_00432a8b+state_00410894+state_004087aa+state_0066d8c0+counter_0040f0dd+trk_007ad894+state_0040f112+div_0060138c+state_00411109+state_0040efa2")
+GP4_IMPL(0x00432feb, PitStop_UpdateStateMachine_ESI, "regs(eax:u32, edx:u32, ebp:u32, edi:ptr[0x40]:bytes, esi:ptr[0x420]:layout=rec_0043259c+car_004161fb+rec_00432f18+rec_00410894+rec_004087aa+car_00432feb) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); cases=600; globals=fuzz:i32+layout=rows_00434044+state_00432cc2+flag_00622454+state_00432f18+state_004327cd+state_0043260e+state_00432a8b+state_00410894+state_004087aa+state_0066d8c0+counter_0040f0dd+trk_007ad894+state_0040f112+div_0060138c+state_00411109+state_0040efa2")

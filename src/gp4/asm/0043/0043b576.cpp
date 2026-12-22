@@ -12,8 +12,9 @@ struct Unknown_006043f0 {
 // new byte offset 2*i. eax = end of the copy, ebx = end of the list, ecx = 0x2c, dx = 0xffff
 // (upper edx kept), esi = last word (sign extended), edi = read cursor; the flags are those of the
 // final "sub dx, 1" (CF AF PF SF set).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043b576
-void __cdecl FUN_0043b576(gp4::Regs* r) {
+void __cdecl RaceOrder_RotateToStartAtMaxGapCar(gp4::Regs* r) {
     uint16_t* const list = GP4_ARRAY(uint16_t, 0x0066fe3c);
     uint8_t* const recordPositions = GP4_ARRAY(uint8_t, 0x0066ff6d);
     const uint32_t buffer = GP4_GLOBAL(uint32_t, 0x008914f8);
@@ -49,4 +50,4 @@ void __cdecl FUN_0043b576(gp4::Regs* r) {
     // sub dx, 1 from 0: CF PF AF SF set, ZF OF clear
     r->eflags = (r->eflags & ~0x8d5u) | 0x95u;
 }
-GP4_IMPL(0x0043b576, FUN_0043b576, "regs(edx:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=cars_0066fef0")
+GP4_IMPL(0x0043b576, RaceOrder_RotateToStartAtMaxGapCar, "regs(edx:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=cars_0066fef0")

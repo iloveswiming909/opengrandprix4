@@ -10,8 +10,9 @@
 // the text through 0x0054d211, ebp moved up by 0x10 around the empty hook 0x0054a1d7 first. Then the node is
 // queued with 0x00549db9 and the colour is reset to 0x7fff. pushal/popal restore every register; the flags
 // are those the last 0x0054cc96 leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053a15d
-void __cdecl FUN_0053a15d(gp4::Regs* r) {
+void __cdecl MenuDraw_TickBoxLabelLeft(gp4::Regs* r) {
     const uint32_t record = r->esi;
     if ((GP4_FIELD(uint8_t, record, 0x1f) & 0x10u) != 0u) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(GP4_FIELD(uint8_t, record, 0x1f) & 0x10u));
@@ -69,4 +70,4 @@ void __cdecl FUN_0053a15d(gp4::Regs* r) {
 
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x0053a15d, FUN_0053a15d, "regs(edx:u32, esi:ptr[0x40]:{4:u16,6:u16,8:u16,0xa:u16,0xc:u8{=0,1,2},0x12:u32[0..0xc3f],0x1f:u8{=0,0x10,0x20,0x30,0x80,0x90,0xa0,0xb0}}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+textout_0054d211+script_all_00835846+sel_0053aab9; gfields={0x00822248:i32{=0,100,0x4000,0x8000,0x10000,0x10100}}")
+GP4_IMPL(0x0053a15d, MenuDraw_TickBoxLabelLeft, "regs(edx:u32, esi:ptr[0x40]:{4:u16,6:u16,8:u16,0xa:u16,0xc:u8{=0,1,2},0x12:u32[0..0xc3f],0x1f:u8{=0,0x10,0x20,0x30,0x80,0x90,0xa0,0xb0}}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+textout_0054d211+script_all_00835846+sel_0053aab9; gfields={0x00822248:i32{=0,100,0x4000,0x8000,0x10000,0x10100}}")

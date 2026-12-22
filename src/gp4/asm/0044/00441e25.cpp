@@ -37,6 +37,7 @@ static inline uint32_t cmpFlags16(uint32_t left, uint32_t right) {
         | ((((left ^ right) & (left ^ result)) & 0x8000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00441e25
 // Switches the track-segment record `(ax << 5) | (entry.Flags0 & 0x1f)` of the group `ax` on (si != 0) or off (si == 0):
 // ON stores 2 in word +0x1e, rewrites the bits of +0x48 (bit 6 from entry bit 7, bit 7 set) and sets bit 7 of +0x34 and
@@ -44,7 +45,7 @@ static inline uint32_t cmpFlags16(uint32_t left, uint32_t right) {
 // bits, zeroes the entry's active word and unmarks through 0x00441d6b. Nothing happens for an unused entry. ecx, ebx,
 // edx (low word), eax and edi are left as the code computes them (callers wrap it in pushal / popal); the flags are
 // those of the last compare or of the callee.
-void __cdecl FUN_00441e25(gp4::Regs* r) {
+void __cdecl FlagPost_ApplyOrRemoveSegMarks(gp4::Regs* r) {
     const uint16_t group = static_cast<uint16_t>(r->eax);
     const int32_t entryOffset = static_cast<int16_t>(static_cast<uint16_t>(group << 2));
     r->ecx = static_cast<uint32_t>(entryOffset);
@@ -97,4 +98,4 @@ void __cdecl FUN_00441e25(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d5u);
 }
-GP4_IMPL(0x00441e25, FUN_00441e25, "regs(eax:u32[0..1], edx:u32, esi:u32[0..1], edi:u32) -> (eax, ecx, edx, ebx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+records_008943a0+segw_00441e25")
+GP4_IMPL(0x00441e25, FlagPost_ApplyOrRemoveSegMarks, "regs(eax:u32[0..1], edx:u32, esi:u32[0..1], edi:u32) -> (eax, ecx, edx, ebx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+records_008943a0+segw_00441e25")

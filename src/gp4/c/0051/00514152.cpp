@@ -10,8 +10,9 @@
 // test. pushal/popal keep every register; the flags are those of the last compare/test (or
 // whatever the handler leaves).
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00514152
-void __cdecl FUN_00514152(gp4::Regs* r) {
+void __cdecl LcdElem_DispatchIfOnScreen(gp4::Regs* r) {
     const uint8_t master = GP4_GLOBAL(uint8_t, 0x0066d7a4);
     uint32_t flags = gp4::flags::sub8(master, 0u);
     if (master == 0u) {
@@ -52,4 +53,4 @@ void __cdecl FUN_00514152(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00514152, FUN_00514152, "regs(eax:u32, ebx:u32, ecx:u32, edi:u32) -> (cf, pf, af, zf, sf, of); globals=layout=player_0040f8d9+disp_005141b8+events_00514152")
+GP4_IMPL(0x00514152, LcdElem_DispatchIfOnScreen, "regs(eax:u32, ebx:u32, ecx:u32, edi:u32) -> (cf, pf, af, zf, sf, of); globals=layout=player_0040f8d9+disp_005141b8+events_00514152")

@@ -4,8 +4,9 @@
 // Clears the word 0x007c2e70 and the byte 0x0088f635, runs 0x00511053 (edx and edi pass through),
 // clears the dword/byte state 0x0066d820, 0x0066d896, 0x0066d828 and 0x0066d87d, then runs 0x0043ba68.
 // Registers are preserved; the flags are those left by 0x0043ba68 (its final compare: ZF and PF).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005117d3
-void __cdecl FUN_005117d3(gp4::Regs* r) {
+void __cdecl Session_CleanUpAfterSession(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -21,4 +22,4 @@ void __cdecl FUN_005117d3(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x005117d3, FUN_005117d3, "regs(edx:u32, edi:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=codes_0043ba12+ring_008943a0+records_008943a0+segw_00441e25+groups_00868556+w1a_008943a0+segbits_00441e25+drv_005117d3; cases=30; wall=3600")
+GP4_IMPL(0x005117d3, Session_CleanUpAfterSession, "regs(edx:u32, edi:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=codes_0043ba12+ring_008943a0+records_008943a0+segw_00441e25+groups_00868556+w1a_008943a0+segbits_00441e25+drv_005117d3; cases=30; wall=3600")

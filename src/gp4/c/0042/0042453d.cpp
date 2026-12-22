@@ -11,8 +11,9 @@ struct Unknown_0042453d_Esi {
 // pushal ... popal wrapper: runs the 0x0042458b setup for the record in esi, then stores the
 // dword at +0x4c into the dword table at 0x006098c0 indexed by the byte at +0x6d. All registers
 // are restored by popal; only the flags of the last flag writer inside (the callee) escape.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042453d
-void __cdecl FUN_0042453d(gp4::Regs* r) {
+void __cdecl PhysBody_RecalcMassPropsAndCacheMask_ESI(gp4::Regs* r) {
     const Unknown_0042453d_Esi* rec = reinterpret_cast<const Unknown_0042453d_Esi*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs callee = *r;
@@ -26,4 +27,4 @@ void __cdecl FUN_0042453d(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (callee.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0042453d, FUN_0042453d, "regs(esi:ptr[0x75]:layout=rec_0042453d) -> (cf, pf, af, zf, sf, of); globals=layout=state_0042458b")
+GP4_IMPL(0x0042453d, PhysBody_RecalcMassPropsAndCacheMask_ESI, "regs(esi:ptr[0x75]:layout=rec_0042453d) -> (cf, pf, af, zf, sf, of); globals=layout=state_0042458b")

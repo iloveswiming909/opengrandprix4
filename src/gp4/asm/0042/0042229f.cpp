@@ -21,8 +21,9 @@ static inline uint32_t subFlags(uint32_t left, uint32_t right) {
 // zero to +0x10/+0x18/+0x20 of the block 0x00622f68 and has 0x00401d80 / 0x00401da2 build the
 // sin/cos pairs and the rotation matrix there. eax = the last difference, edx = 0x00622f68, the flags
 // are those of the last `sub`; the three callees leave every register and flag alone.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042229f
-void __cdecl FUN_0042229f(gp4::Regs* r) {
+void __cdecl PhysShape_Dead_BuildMatrixTowardVertex_EAX(gp4::Regs* r) {
     const uint32_t* record = reinterpret_cast<const uint32_t*>(GP4_GLOBAL(uint32_t, 0x0062a058) + (r->eax << 4));
 
     uint32_t difference = record[0] - GP4_GLOBAL(uint32_t, 0x0062a064);
@@ -57,4 +58,4 @@ void __cdecl FUN_0042229f(gp4::Regs* r) {
     r->edx = 0x00622f68u;
     r->eflags = (r->eflags & ~0x8d5u) | subFlags(lastLeft, lastRight);
 }
-GP4_IMPL(0x0042229f, FUN_0042229f, "regs(eax:u32[0..15]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=list_0062a048")
+GP4_IMPL(0x0042229f, PhysShape_Dead_BuildMatrixTowardVertex_EAX, "regs(eax:u32[0..15]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=list_0062a048")

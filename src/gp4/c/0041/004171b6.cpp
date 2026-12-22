@@ -15,8 +15,9 @@ struct Unknown_004171b6 {
     uint8_t FlagsE5;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004171b6
-void __cdecl FUN_004171b6(gp4::Regs* r) {
+void __cdecl Tyre_SetRearAtLimitCarFlags_ESI(gp4::Regs* r) {
     Unknown_004171b6* self = reinterpret_cast<Unknown_004171b6*>(r->esi);
     const uint8_t* base = GP4_ARRAY(uint8_t, 0x006380d8);
     const uint8_t selector = base[0x2e] | base[0x32e];
@@ -37,4 +38,4 @@ void __cdecl FUN_004171b6(gp4::Regs* r) {
     r->eax = (r->eax & 0xffffff00u) | selector;
     r->eflags = (r->eflags & ~0x8d5u) | logicFlags8(value);
 }
-GP4_IMPL(0x004171b6, FUN_004171b6, "regs(esi:ptr[0xed]:bytes, eax:u32) -> (eax, ebx, cf, pf, af, zf, sf, of); globals=layout=bits_004171b6")
+GP4_IMPL(0x004171b6, Tyre_SetRearAtLimitCarFlags_ESI, "regs(esi:ptr[0xed]:bytes, eax:u32) -> (eax, ebx, cf, pf, af, zf, sf, of); globals=layout=bits_004171b6")

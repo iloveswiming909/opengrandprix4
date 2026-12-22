@@ -28,7 +28,7 @@ static __declspec(noinline) void DebugMsg() {
 // eight nodes are copied into the slots (word, word, six dwords) and freed with their extra block; any
 // further nodes are freed with a "Menu Event List Not Cleared" debug message each. The head is reset to 0.
 // FUNCTION: GP4 0x004caf30
-void __fastcall FUN_004caf30(Class_005f0d3c* self, void* /*edx*/) {
+void __fastcall Class_005f0cbc_ClearEventList(Class_005f0d3c* self, void* /*edx*/) {
     uint8_t* base = (uint8_t*)self;
     gp4::thiscall_<0x005ae990, void>(self);
     for (int i = 0; i < 8; i++) {
@@ -67,4 +67,4 @@ void __fastcall FUN_004caf30(Class_005f0d3c* self, void* /*edx*/) {
     }
     ((Unknown_004caf30_List*)self->field_004)->Head00 = nullptr;
 }
-GP4_IMPL(0x004caf30, FUN_004caf30, "thiscall(ptr[0x1700]:{4:nptr[0x10]:{0:nptr[0x28]:{0:nptr[0x28]:{0:nptr[0x28]:{0:nptr[0x28]:{0:nptr[0x28]:{0:nptr[0x28]:{0:nptr[0x28]:{0:nptr[0x28]:{0:nptr[0x28]:{0:nptr[0x28]:{0:nptr[0x28]:{0:u32{=0}, 0x20:nptr[0x10]:bytes}, 0x20:nptr[0x10]:bytes}, 0x20:nptr[0x10]:bytes}, 0x20:nptr[0x10]:bytes}, 0x20:nptr[0x10]:bytes}, 0x20:nptr[0x10]:bytes}, 0x20:nptr[0x10]:bytes}, 0x20:nptr[0x10]:bytes}, 0x20:nptr[0x10]:bytes}, 0x20:nptr[0x10]:bytes}, 0x20:nptr[0x10]:bytes}}}) -> void")
+GP4_IMPL(0x004caf30, Class_005f0cbc_ClearEventList, "thiscall(ptr[0x1700]:{4:nptr[0x10]:{0:nptr[0x28]:{0:nptr[0x28]:{0:nptr[0x28]:{0:nptr[0x28]:{0:nptr[0x28]:{0:nptr[0x28]:{0:nptr[0x28]:{0:nptr[0x28]:{0:nptr[0x28]:{0:nptr[0x28]:{0:nptr[0x28]:{0:u32{=0}, 0x20:nptr[0x10]:bytes}, 0x20:nptr[0x10]:bytes}, 0x20:nptr[0x10]:bytes}, 0x20:nptr[0x10]:bytes}, 0x20:nptr[0x10]:bytes}, 0x20:nptr[0x10]:bytes}, 0x20:nptr[0x10]:bytes}, 0x20:nptr[0x10]:bytes}, 0x20:nptr[0x10]:bytes}, 0x20:nptr[0x10]:bytes}, 0x20:nptr[0x10]:bytes}}}) -> void")

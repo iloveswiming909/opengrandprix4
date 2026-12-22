@@ -30,11 +30,13 @@ static __declspec(noinline) uint32_t offsetField(const uint8_t* ebx, uint32_t of
     return *reinterpret_cast<const uint32_t*>(ebx + offset);
 }
 
-// DAT_006035e4 = (-(f634 + f934) * DAT_006013b0 >> 14) + f874 + fb74 over the block at 0x006380d8.
+// g_nSteer_FrontAxleTorque_NoReader = (-(f634 + f934) * g_nCarGeo_FrontTrail >> 14) + f874 + fb74 over the block at 0x006380d8.
 // ebx is left at the block, edx holds the high half of the product; the flags are those of the
 // last add.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nCarGeo_FrontTrail, g_nSteer_FrontAxleTorque_NoReader.
 // FUNCTION: GP4 0x0041a236
-void __cdecl FUN_0041a236(gp4::Regs* r) {
+void __cdecl Steer_CalcFrontAxleTorque_NoReader(gp4::Regs* r) {
     const uint8_t* ebx = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(0x006380d8u));
 
     const int64_t product = static_cast<int64_t>(static_cast<int32_t>(negatedPairSum(ebx)))
@@ -49,4 +51,4 @@ void __cdecl FUN_0041a236(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(static_cast<uint64_t>(product) >> 32);
     r->eflags = (r->eflags & ~0x8d5u) | additionFlags32(partial, last);
 }
-GP4_IMPL(0x0041a236, FUN_0041a236, "regs() -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sums_0041a236")
+GP4_IMPL(0x0041a236, Steer_CalcFrontAxleTorque_NoReader, "regs() -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sums_0041a236")

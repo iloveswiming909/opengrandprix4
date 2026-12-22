@@ -7,8 +7,9 @@
 // 0x20000000. The stored value is eax after 0x0040eb1f (the compare routine rewrites eax).
 // pushal/popal wrapper: every GPR is restored; the flags are those of "test ebx,ebx" when nothing was
 // found, otherwise those 0x0040eb1f leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00516840
-void __cdecl FUN_00516840(gp4::Regs* r) {
+void __cdecl HudBridge_GetGapOfCarBehindViewCar(gp4::Regs* r) {
     const uint32_t selected = GP4_GLOBAL(uint32_t, 0x00679d30);
 
     gp4::Regs find = *r;
@@ -35,4 +36,4 @@ void __cdecl FUN_00516840(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00a6987c) = stored;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00516840, FUN_00516840, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=carbg_0066fef0+carno_0066ff6c+order_00418f8f")
+GP4_IMPL(0x00516840, HudBridge_GetGapOfCarBehindViewCar, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=carbg_0066fef0+carno_0066ff6c+order_00418f8f")

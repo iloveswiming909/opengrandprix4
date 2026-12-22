@@ -35,8 +35,9 @@ struct Unknown_0043c677_Segment {
 // [0x0062d250] and by the table factor 0x4000 + 16 * table[10 * word +0x7a of [0x00866ed0] + 1] (both
 // in Q14). Returns [0x0062d250] below [0x00891500] and 0 when bit 7 of +0x230 is set or the position
 // is at or beyond [0x00866f08]. ebx is saved and restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043c677
-void __cdecl FUN_0043c677(gp4::Regs* r) {
+void __cdecl PitTime_EstimatePitLaneToFirstBox_ESI_RetEAX(gp4::Regs* r) {
     const Unknown_0043c677_Record* record = reinterpret_cast<const Unknown_0043c677_Record*>(static_cast<uintptr_t>(r->esi));
 
     uint32_t eax = GP4_GLOBAL(uint32_t, 0x0062d250);
@@ -100,4 +101,4 @@ void __cdecl FUN_0043c677(gp4::Regs* r) {
     r->edi = static_cast<uint32_t>(span);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043c677, FUN_0043c677, "regs(esi:ptr[0x238]:layout=car_0043c677) -> (eax, edx, edi, cf, pf, af, zf, sf, of); globals=layout=state_0043c677")
+GP4_IMPL(0x0043c677, PitTime_EstimatePitLaneToFirstBox_ESI_RetEAX, "regs(esi:ptr[0x238]:layout=car_0043c677) -> (eax, edx, edi, cf, pf, af, zf, sf, of); globals=layout=state_0043c677")

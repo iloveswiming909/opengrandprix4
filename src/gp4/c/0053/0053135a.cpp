@@ -5,8 +5,9 @@
 // eax = 0x2de is passed to the bare `ret` 0x00527f80, esi = the record 0x008272f3 goes to the screen
 // runner 0x0053c8c8, and when that returns eax == 0 the pushal/popal routine 0x005313ed runs.
 // Registers and flags thread through the callees.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053135a
-void __cdecl FUN_0053135a(gp4::Regs* r) {
+void __cdecl GfxCalib_PromptIfCurrentModeUncalibrated(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -23,4 +24,4 @@ void __cdecl FUN_0053135a(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x0053135a, FUN_0053135a, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cb_00531648+bits_007ad844+sel_00531859+flag_007ab020+mask6_00531381+surfcopy_00549d55+script_all_00835846; gfields={0x007aafd3:u8{=0}, 0x007ab020:u8{=0}, 0x007ad848:u32{=0xffffffff}, 0x007ad87c:u32{=0}, 0x00827174:u32{=0}, 0x00827166*3/0x3c:u8{=0}, 0x008272f7:u32{=0xffffffff}, 0x008272ff:u32[0..7], 0x00827303:u32[0..7]}; emu=skip:win32 GetPrivateProfileStringA")
+GP4_IMPL(0x0053135a, GfxCalib_PromptIfCurrentModeUncalibrated, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cb_00531648+bits_007ad844+sel_00531859+flag_007ab020+mask6_00531381+surfcopy_00549d55+script_all_00835846; gfields={0x007aafd3:u8{=0}, 0x007ab020:u8{=0}, 0x007ad848:u32{=0xffffffff}, 0x007ad87c:u32{=0}, 0x00827174:u32{=0}, 0x00827166*3/0x3c:u8{=0}, 0x008272f7:u32{=0xffffffff}, 0x008272ff:u32[0..7], 0x00827303:u32[0..7]}; emu=skip:win32 GetPrivateProfileStringA")

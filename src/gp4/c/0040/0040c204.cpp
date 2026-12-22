@@ -16,8 +16,9 @@ struct Unknown_0040c204_Segment {
 // table 0x622658, clamped to 0..8) and stores it at 0x7a8ecf, then the byte of 0x51fbc5 at
 // 0x7a8ed0. [0x62ac99] is 0xff while running. popal restores every register; the flags that
 // escape are those left by 0x51fbc5.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040c204
-void __cdecl FUN_0040c204(gp4::Regs* r) {
+void __cdecl Weather_PreRun10MinAndSetPanelIcon(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -69,4 +70,4 @@ void __cdecl FUN_0040c204(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0040c204, FUN_0040c204, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0+map_0040c43b+ring_0040c0ae+state_0040bec7+state_0040bce6+twopass_0040c204")
+GP4_IMPL(0x0040c204, Weather_PreRun10MinAndSetPanelIcon, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0+map_0040c43b+ring_0040c0ae+state_0040bec7+state_0040bce6+twopass_0040c204")

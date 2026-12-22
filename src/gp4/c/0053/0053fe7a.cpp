@@ -6,8 +6,9 @@
 // 22 key bytes at 0x007c2a1c are scanned for the index's low byte (`repne scasb`): eax = -1 when it is
 // there, else 0. The flags are those of the last byte compare (all equal on a hit). ecx and edi are
 // saved and restored; every other register comes back as the two callees leave it.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053fe7a
-void __cdecl FUN_0053fe7a(gp4::Regs* r) {
+void __cdecl Net_PlayerOwnsAnyCar_EAXid_RetEAX(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -38,4 +39,4 @@ void __cdecl FUN_0053fe7a(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0053fe7a, FUN_0053fe7a, "regs(eax:u32{0,1,0x1f1f,0xffffffff,5}) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a+keys_007c2a1c")
+GP4_IMPL(0x0053fe7a, Net_PlayerOwnsAnyCar_EAXid_RetEAX, "regs(eax:u32{0,1,0x1f1f,0xffffffff,5}) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a+keys_007c2a1c")

@@ -34,8 +34,9 @@ static const uint32_t kArithFlags = 0x8d5u;
 // (+0x60 for negative x, +0x62 otherwise) the walk 0x405c9a (dot-product ring walk) is used, otherwise
 // the byte 0x603c78 is set to the sign of x (0 / 0xff) and the walk 0x405a12 (side test) is used.
 // ebx and ecx are preserved; edi, eax, edx and the flags are those left by the chosen walk.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00405c30
-void __cdecl FUN_00405c30(gp4::Regs* r) {
+void __cdecl PhysBody_FindSegForPos_EdgeAware_MainRoute_ESI_EDI(gp4::Regs* r) {
     const uint32_t* position = reinterpret_cast<const uint32_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t posX = position[0];
     const uint32_t posZ = position[2];
@@ -79,4 +80,4 @@ void __cdecl FUN_00405c30(gp4::Regs* r) {
     r->edi = c.edi;
     r->eflags = (r->eflags & ~kArithFlags) | (c.eflags & kArithFlags);
 }
-GP4_IMPL(0x00405c30, FUN_00405c30, "regs(esi:ptr[0x10]:i32[-0x4000000..0x3fff7ff], edi:rec[0x8943a0,0x160,0..11]) -> (eax, edx, edi, cf, pf, af, zf, sf, of); globals=layout=ring_00405a12")
+GP4_IMPL(0x00405c30, PhysBody_FindSegForPos_EdgeAware_MainRoute_ESI_EDI, "regs(esi:ptr[0x10]:i32[-0x4000000..0x3fff7ff], edi:rec[0x8943a0,0x160,0..11]) -> (eax, edx, edi, cf, pf, af, zf, sf, of); globals=layout=ring_00405a12")

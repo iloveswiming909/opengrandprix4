@@ -20,8 +20,9 @@ static inline Ext ExpNeg(const Ext& x, double k) {
     return p * (gp4::x87::f2xm1(f) + gp4::x87::ext_one());
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00411a22
-void __cdecl FUN_00411a22(gp4::Regs* r) {
+void __cdecl Tyre_Pacejka_PrepLoadTerms_ECX(gp4::Regs* r) {
     const uint32_t index = r->ecx;
     const Ext x = gp4::x87::in_st(r, 0);
     const bool upper = static_cast<int32_t>(index) >= 2;
@@ -83,4 +84,4 @@ void __cdecl FUN_00411a22(gp4::Regs* r) {
     r->eax = 0x00601510u + index * 0x158u;
     r->edx = reinterpret_cast<uint32_t>(t);
 }
-GP4_IMPL(0x00411a22, FUN_00411a22, "regs(ecx:u32[0..3], st0:f64) -> (eax, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00411a22, Tyre_Pacejka_PrepLoadTerms_ECX, "regs(ecx:u32[0..3], st0:f64) -> (eax, edx, cf, pf, af, zf, sf, of)")

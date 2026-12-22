@@ -20,8 +20,9 @@ struct Unknown_005317a5 {
 };
 
 // Sets the record at ebx to its "unset" state: six 0xffffffff dwords, then the byte fields.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005317a5
-void __cdecl FUN_005317a5(gp4::Regs* r) {
+void __cdecl GfxDetail_ResetProfileToDefaults_EBX_Unused(gp4::Regs* r) {
     Unknown_005317a5* rec = reinterpret_cast<Unknown_005317a5*>(r->ebx);
     for (int i = 0; i < 6; ++i) {
         rec->Unknown00[i] = 0xffffffffu;
@@ -38,4 +39,4 @@ void __cdecl FUN_005317a5(gp4::Regs* r) {
     rec->Unknown2A = 0u;
     rec->Unknown2B = 0u;
 }
-GP4_IMPL(0x005317a5, FUN_005317a5, "regs(ebx:ptr[0x40]:bytes) -> ()")
+GP4_IMPL(0x005317a5, GfxDetail_ResetProfileToDefaults_EBX_Unused, "regs(ebx:ptr[0x40]:bytes) -> ()")

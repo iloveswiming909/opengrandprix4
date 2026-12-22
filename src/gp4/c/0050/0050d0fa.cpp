@@ -12,8 +12,9 @@ static __declspec(noinline) uint32_t LoadWord(const uint16_t* base, uint32_t ind
     return base[index];
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0050d0fa
-void __cdecl FUN_0050d0fa(gp4::Regs* r) {
+void __cdecl TyreMarks_MidRow_FillBasePattern_EBX_EDI(gp4::Regs* r) {
     using namespace gp4::flags;
     const uint32_t entry = LoadWord(GP4_ARRAY(const uint16_t, 0x009e1b20), 0x34d);
     if (entry == 0xffffu) {
@@ -41,4 +42,4 @@ void __cdecl FUN_0050d0fa(gp4::Regs* r) {
     }
     r->eflags = merge(r->eflags, dec32(1u, add32(last, 0xc0u)));
 }
-GP4_IMPL(0x0050d0fa, FUN_0050d0fa, "regs(ebx:ptr[0x20], edi:ptr[0x400]) -> (cf, pf, af, zf, sf, of); gfields={0x009e21ba:u16{=0,4,0xffff}, 0x006975ec*2/4:ptr[0x10000]:bytes}")
+GP4_IMPL(0x0050d0fa, TyreMarks_MidRow_FillBasePattern_EBX_EDI, "regs(ebx:ptr[0x20], edi:ptr[0x400]) -> (cf, pf, af, zf, sf, of); gfields={0x009e21ba:u16{=0,4,0xffff}, 0x006975ec*2/4:ptr[0x10000]:bytes}")

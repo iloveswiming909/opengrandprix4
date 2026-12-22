@@ -6,8 +6,9 @@
 // and 0x007a8df9..0x007a8e00 are zeroed, 0x4456c7 ranks the slots, the selected-car pointer [0x0062f8b4] is set
 // to the car array 0x0066fef0, 0x44576b marks the participating cars and [0x007a8dfe] becomes 0.
 // pushal / popal restore every register; the flags are those of the last add in 0x44576b.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0044557c
-void __cdecl FUN_0044557c(gp4::Regs* r) {
+void __cdecl NetSync_ResetState(gp4::Regs* r) {
     if (GP4_GLOBAL(uint8_t, 0x007a8dfe) == 0xffu) {
         const uint8_t* source = GP4_ARRAY(const uint8_t, 0x007c2a1c);
         uint8_t* target = GP4_ARRAY(uint8_t, 0x0062f916);
@@ -57,4 +58,4 @@ void __cdecl FUN_0044557c(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x007a8dfe) = 0;
     r->eflags = (r->eflags & ~0x8d5u) | (call.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0044557c, FUN_0044557c, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carno_0066ff6c")
+GP4_IMPL(0x0044557c, NetSync_ResetState, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carno_0066ff6c")

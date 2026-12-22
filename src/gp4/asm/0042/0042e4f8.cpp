@@ -58,8 +58,9 @@ struct Unknown_0042e4f8_Car {
 // lookup 0x0042dd4b succeeds, runs 0x0042e494 and 0x0042e330 (their eax / edx go to 0x00603dc4 /
 // 0x00603dc8), picks the side and compares |+0xac + that value| with the limit +0x284: CF = 1 when it is
 // larger, 0 for every other exit. edi is saved around 0x0042dd4b; the flags are those of the last compare.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042e4f8
-void __cdecl FUN_0042e4f8(gp4::Regs* r) {
+void __cdecl AiFollow_CanSteerPastCarEBX_EDXside_CF(gp4::Regs* r) {
     const Unknown_0042e4f8_Car* const self = reinterpret_cast<const Unknown_0042e4f8_Car*>(static_cast<uintptr_t>(r->esi));
     const Unknown_0042e4f8_Car* const other = reinterpret_cast<const Unknown_0042e4f8_Car*>(static_cast<uintptr_t>(r->ebx));
 
@@ -126,4 +127,4 @@ void __cdecl FUN_0042e4f8(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d4u) | carry;
 }
-GP4_IMPL(0x0042e4f8, FUN_0042e4f8, "regs(eax:u32,ecx:u32,edx:i32[-1..1],edi:u32,ebp:u32,ebx:ptr[0x29c]:layout=car_00431ffb+car_004035c3+pos_00405cf8+car_0042b17e+car_0043c677,esi:ptr[0x29c]:layout=car_00431ffb+car_004035c3+pos_00405cf8+car_0042b17e+car_0043c677) -> (eax,ecx,edx,ebp,cf,pf,af,zf,sf,of); globals=fuzz:i32+layout=state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+bounds_0042e330")
+GP4_IMPL(0x0042e4f8, AiFollow_CanSteerPastCarEBX_EDXside_CF, "regs(eax:u32,ecx:u32,edx:i32[-1..1],edi:u32,ebp:u32,ebx:ptr[0x29c]:layout=car_00431ffb+car_004035c3+pos_00405cf8+car_0042b17e+car_0043c677,esi:ptr[0x29c]:layout=car_00431ffb+car_004035c3+pos_00405cf8+car_0042b17e+car_0043c677) -> (eax,ecx,edx,ebp,cf,pf,af,zf,sf,of); globals=fuzz:i32+layout=state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+bounds_0042e330")

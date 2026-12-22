@@ -10,8 +10,9 @@
 //                  (pos - [0x007ab144]) * 0x4000 / ([0x007ab140] - [0x007ab144]) (zero range
 //                  divides by 1), clamp |q| to 0x3f80 and store q >> 7 (sar) at +0x6e; a value of
 //                  0x40..0x7f also sets +0x6f bit 0. eax/ecx/edx keep the working values.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051dfb2
-void __cdecl FUN_0051dfb2(gp4::Regs* r) {
+void __cdecl ControlAxes_ApplyThrottle_ESI(gp4::Regs* r) {
     uint8_t* item = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint8_t mode = GP4_GLOBAL(uint8_t, 0x007ab550);
     r->ebx = (r->ebx & 0xffffff00u) | mode;
@@ -113,4 +114,4 @@ void __cdecl FUN_0051dfb2(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, fl);
 }
-GP4_IMPL(0x0051dfb2, FUN_0051dfb2, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:ptr[0x78]:bytes) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=bits_006f2d90+axis_0051dfb2")
+GP4_IMPL(0x0051dfb2, ControlAxes_ApplyThrottle_ESI, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:ptr[0x78]:bytes) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=bits_006f2d90+axis_0051dfb2")

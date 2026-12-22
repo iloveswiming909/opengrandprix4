@@ -8,8 +8,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004188a5
-void __cdecl FUN_004188a5(gp4::Regs* r) {
+void __cdecl CarSound_SetKerbFlag_TrackModel_ESI(gp4::Regs* r) {
     // The entry selected through esi by 0x418901 gets bit 2 of its first dword cleared,
     // then set again when the byte at 0x625aba is non-zero. edi keeps the entry address.
     // Flags: "cmp byte [0x625aba], 0" (zero: ZF|PF) or those of the "or dword [edi], 4" result.
@@ -38,4 +39,4 @@ void __cdecl FUN_004188a5(gp4::Regs* r) {
     r->edi = callee.eax;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004188a5, FUN_004188a5, "regs(esi:ptr[0x20a]:layout=rec_00418cdd) -> (eax, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00418c68")
+GP4_IMPL(0x004188a5, CarSound_SetKerbFlag_TrackModel_ESI, "regs(esi:ptr[0x20a]:layout=rec_00418cdd) -> (eax, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00418c68")

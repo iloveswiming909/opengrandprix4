@@ -5,8 +5,9 @@
 // is looked up (0x0054d1ad), its first word skipped (0x0052ec92) and up to 0x12 bytes are copied,
 // the terminating NUL included (lodsb / stosb / or al,al / loopne). Leaves esi/edi after the last
 // byte copied, ecx = 0x12 minus the count, al = the last byte copied; the flags are those of `or al, al`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052ec6c
-void __cdecl FUN_0052ec6c(gp4::Regs* r) {
+void __cdecl FileHdr_AppendLeaderSurname_EDI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -32,4 +33,4 @@ void __cdecl FUN_0052ec6c(gp4::Regs* r) {
     r->edi = (uint32_t)(uintptr_t)dst;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(ch));
 }
-GP4_IMPL(0x0052ec6c, FUN_0052ec6c, "regs(edi:ptr[0x20]:bytes, eax:u32) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=strs_0052ec6c")
+GP4_IMPL(0x0052ec6c, FileHdr_AppendLeaderSurname_EDI, "regs(edi:ptr[0x20]:bytes, eax:u32) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=strs_0052ec6c")

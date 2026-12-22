@@ -31,8 +31,9 @@ static inline uint32_t objectRecord(uint32_t index) {
 // and hands 0x0043ac7f the starting record in ebx and the selected record in edi. Each call sees the
 // registers the previous one left (0x0043ac7f clobbers ebx and ecx). All registers are restored; the
 // flags left are those of the final `cmp ecx, [0x006097ec]`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043acb6
-void __cdecl FUN_0043acb6(gp4::Regs* r) {
+void __cdecl PhysBodyColl_TestSlotEBXAgainstHigherSlots(gp4::Regs* r) {
     const uint32_t first = r->ebx;
     GP4_GLOBAL(uint32_t, 0x006097f0) = first;
 
@@ -79,4 +80,4 @@ void __cdecl FUN_0043acb6(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043acb6, FUN_0043acb6, "regs(ebx:u32[0..63]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0043acb6")
+GP4_IMPL(0x0043acb6, PhysBodyColl_TestSlotEBXAgainstHigherSlots, "regs(ebx:u32[0..63]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0043acb6")

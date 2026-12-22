@@ -4,8 +4,9 @@
 // Copies the car-code list: [0x0066d8ec] bytes from 0x0066d8f4 to 0x00675958 (`test ecx, ecx ; je`
 // skips an empty list, then a `loop`). esi, ebx and ecx are saved and restored; al holds the last byte
 // copied. The flags are those of the `test`, or of the last `inc esi` (CF kept from the `test`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00522bb8
-void __cdecl FUN_00522bb8(gp4::Regs* r) {
+void __cdecl Timing_InitOrderFromFieldList(gp4::Regs* r) {
     const uint32_t count = GP4_GLOBAL(uint32_t, 0x0066d8ec);
     uint32_t arith = gp4::flags::logic32(count);
     if (count != 0u) {
@@ -23,4 +24,4 @@ void __cdecl FUN_00522bb8(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00522bb8, FUN_00522bb8, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00443278")
+GP4_IMPL(0x00522bb8, Timing_InitOrderFromFieldList, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00443278")

@@ -5,8 +5,9 @@
 // (esi unchanged, flags of that add). In mode 1 the record edi is remembered in [0x866f04] when cl is
 // 7 (flags of `cmp cl, 7`); otherwise 0x00559636 runs first (it leaves ebx at its source end and sets
 // the flags) and edi goes to [0x866f00].
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00556f9f
-void __cdecl FUN_00556f9f(gp4::Regs* r) {
+void __cdecl TrackCmd_Op86_87_SetPitEntryExitJoinSeg(gp4::Regs* r) {
     if (GP4_GLOBAL(uint8_t, 0x0086857c) != 1u) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(r->esi, 0u));
         return;
@@ -25,4 +26,4 @@ void __cdecl FUN_00556f9f(gp4::Regs* r) {
     r->ebx = c.ebx;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00556f9f, FUN_00556f9f, "regs(ecx:u32{7,7,0,1,0x107,0xff}, esi:u32, edi:u32) -> (ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c+words_00559636")
+GP4_IMPL(0x00556f9f, TrackCmd_Op86_87_SetPitEntryExitJoinSeg, "regs(ecx:u32{7,7,0,1,0x107,0xff}, esi:u32, edi:u32) -> (ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c+words_00559636")

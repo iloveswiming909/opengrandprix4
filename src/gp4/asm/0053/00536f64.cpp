@@ -14,8 +14,9 @@ static __declspec(noinline) uint32_t record_address(uint32_t index) {
     return (((index - GP4_GLOBAL(uint32_t, 0x00829710)) & 0x1fffu) << 4) + GP4_GLOBAL(uint32_t, 0x00829278);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00536f64
-void __cdecl FUN_00536f64(gp4::Regs* r) {
+void __cdecl LzTree_FindPredecessor_EAX_RetEAX(gp4::Regs* r) {
     uint32_t record = record_address(r->eax);
     uint32_t index = *(const uint32_t*)(uintptr_t)(record + 4u);
     uint32_t link;
@@ -31,4 +32,4 @@ void __cdecl FUN_00536f64(gp4::Regs* r) {
     r->esi = record;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(link, 0xfffffffeu));
 }
-GP4_IMPL(0x00536f64, FUN_00536f64, "regs(eax:u32) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00829278")
+GP4_IMPL(0x00536f64, LzTree_FindPredecessor_EAX_RetEAX, "regs(eax:u32) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00829278")

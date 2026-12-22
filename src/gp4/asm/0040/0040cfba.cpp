@@ -8,8 +8,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040cfba
-void __cdecl FUN_0040cfba(gp4::Regs* r) {
+void __cdecl TrackSeg_SegDiff_EDXminusEAX_RetEAX(gp4::Regs* r) {
     // eax = (edx - eax) / 0x160, edx = remainder; the flags are those of the
     // add (idiv leaves them alone)
     const uint32_t left = 0u - r->eax;          // neg eax
@@ -27,4 +28,4 @@ void __cdecl FUN_0040cfba(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(dividend % 0x160);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040cfba, FUN_0040cfba, "regs(eax:i32, edx:i32) -> (eax, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0040cfba, TrackSeg_SegDiff_EDXminusEAX_RetEAX, "regs(eax:i32, edx:i32) -> (eax, edx, cf, pf, af, zf, sf, of)")

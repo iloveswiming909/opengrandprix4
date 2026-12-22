@@ -6,8 +6,9 @@
 // 0x7ab5c6; the key captions of that entry are then refreshed by 0x0052e131 (eax = the entry index, which is
 // preserved by its pushal/popal). esi / edi end just past the copied words, ecx at 0; the flags are the
 // callee's.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052d927
-void __cdecl FUN_0052d927(gp4::Regs* r) {
+void __cdecl DriveKeys_CommitToControlSet(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x0082fd49) = 0xffu;
     const uint32_t entry = GP4_GLOBAL(uint8_t, 0x007ab544);
     uint16_t* dst = reinterpret_cast<uint16_t*>(static_cast<uintptr_t>(entry * 0x34u + 0x007ab5c6u));
@@ -31,4 +32,4 @@ void __cdecl FUN_0052d927(gp4::Regs* r) {
     r->edi = c.edi;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0052d927, FUN_0052d927, "regs() -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=presets_007ab5b4+sel_007ab544+captions_0052e131")
+GP4_IMPL(0x0052d927, DriveKeys_CommitToControlSet, "regs() -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=presets_007ab5b4+sel_007ab544+captions_0052e131")

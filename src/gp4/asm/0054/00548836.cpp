@@ -6,8 +6,9 @@
 // ecx, edx and esi are saved and restored. The flags are those of `cmp edx, 0x16` for an invalid
 // row, else those of the last `inc esi` (pointer of the last byte examined), whose CF is kept from
 // the last `cmp bl, [esi]` (bl < that byte; `inc eax` does not touch it).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00548836
-void __cdecl FUN_00548836(gp4::Regs* r) {
+void __cdecl Champ_CountDriverFinishesAtPos(gp4::Regs* r) {
     const uint32_t row = r->edx;
     const uint8_t key = static_cast<uint8_t>(r->ebx);
     uint32_t count = 0u;
@@ -29,4 +30,4 @@ void __cdecl FUN_00548836(gp4::Regs* r) {
     r->eax = count;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00548836, FUN_00548836, "regs(ebx:u32{1,2,3,0x16}, edx:u32[0..0x1f]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=cnt_00548836")
+GP4_IMPL(0x00548836, Champ_CountDriverFinishesAtPos, "regs(ebx:u32{1,2,3,0x16}, edx:u32[0..0x1f]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=cnt_00548836")

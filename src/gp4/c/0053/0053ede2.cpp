@@ -6,12 +6,13 @@
 // the exit (byte == 0) leaves a zero-result compare: ZF/PF set, the rest clear. The byte (the
 // mouse-button state written by the window procedure) is zero in the image, so the oracle never
 // spins.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053ede2
-void __cdecl FUN_0053ede2(gp4::Regs* r) {
+void __cdecl Mouse_WaitForButtonsReleased_Unreferenced(gp4::Regs* r) {
     uint8_t value;
     do {
         value = GP4_GLOBAL(uint8_t, 0x007a9469);
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(value, 0u));
     } while (value != 0u);
 }
-GP4_IMPL(0x0053ede2, FUN_0053ede2, "regs() -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0053ede2, Mouse_WaitForButtonsReleased_Unreferenced, "regs() -> (cf, pf, af, zf, sf, of)")

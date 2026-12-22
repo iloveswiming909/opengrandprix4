@@ -22,12 +22,14 @@ static inline uint32_t subFlags8(uint32_t left, uint32_t right) {
 }
 
 // Mirror of 0x43e7bd: walks forward through the 0x160-byte record ring (wrapping at
-// DAT_00866ecc / DAT_00891500 / DAT_00866ef8) raising al and the byte at +0x6b of each visited
+// g_dwTrackSeg_MainLastSegPtr / g_dwTrackSeg_PitFirstSegPtr / g_dwTrackSeg_PitLastSegPtr) raising al and the byte at +0x6b of each visited
 // record until that byte minus al is negative or at most 1. al and dl hold the last level /
 // difference; ecx and edi are restored. The flags are those of the final "sub dl, al" (negative
 // exit) or "cmp dl, 1" (small exit).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dwTrackSeg_MainLastSegPtr, g_dwTrackSeg_PitFirstSegPtr, g_dwTrackSeg_PitLastSegPtr.
 // FUNCTION: GP4 0x0043e867
-void __cdecl FUN_0043e867(gp4::Regs* r) {
+void __cdecl TrackSeg_CapLineLevelRampFwd_EDI_AL(gp4::Regs* r) {
     uint32_t level = r->eax & 0xffu;
     uint32_t position = r->edi;
     uint32_t difference;
@@ -62,4 +64,4 @@ void __cdecl FUN_0043e867(gp4::Regs* r) {
     r->edx = (r->edx & 0xffffff00u) | difference;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043e867, FUN_0043e867, "regs(eax:u32, edx:u32, edi:rec[0x8943a0,0x160,0..29]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=ring_008943a0")
+GP4_IMPL(0x0043e867, TrackSeg_CapLineLevelRampFwd_EDI_AL, "regs(eax:u32, edx:u32, edi:rec[0x8943a0,0x160,0..29]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=ring_008943a0")

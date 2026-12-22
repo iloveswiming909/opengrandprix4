@@ -3,8 +3,9 @@
 // Resets the 0x00412708 timing setup: [0x006f2e90] = the value 0x0041276c returns, words/dwords
 // 0x0066d86c, 0x0066d814, 0x0066d86e, 0x0066d85c = 0, then runs 0x00412708 (a regs routine that leaves
 // ebp and the flags of its last shift). Every register as 0x00412708 leaves it is the result.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051fc67
-void __cdecl FUN_0051fc67(gp4::Regs* r) {
+void __cdecl Session_ResetGameClock(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -28,4 +29,4 @@ void __cdecl FUN_0051fc67(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x0051fc67, FUN_0051fc67, "regs() -> (eax, ebp, cf, pf, af, zf, sf, of); globals=layout=state_00412708")
+GP4_IMPL(0x0051fc67, Session_ResetGameClock, "regs() -> (eax, ebp, cf, pf, af, zf, sf, of); globals=layout=state_00412708")

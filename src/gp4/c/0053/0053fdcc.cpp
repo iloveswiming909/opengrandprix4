@@ -7,8 +7,9 @@
 // now - stamp is greater than 0x4446390 (signed high half above zero, or zero with the low
 // half above the limit, unsigned). eax ends as the record's absolute address, 0 when none is
 // stale; ecx and edx are restored by the original's pops, so they leave here unchanged.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053fdcc
-void __cdecl FUN_0053fdcc(gp4::Regs* r) {
+void __cdecl Net_FindFirstTimedOutPlayerSlot_RetEAX(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -39,4 +40,4 @@ void __cdecl FUN_0053fdcc(gp4::Regs* r) {
 
     r->eax = result;
 }
-GP4_IMPL(0x0053fdcc, FUN_0053fdcc, "regs() -> (eax, ecx, edx); globals=fuzz:i32+layout=stamps_0053fd63")
+GP4_IMPL(0x0053fdcc, Net_FindFirstTimedOutPlayerSlot_RetEAX, "regs() -> (eax, ecx, edx); globals=fuzz:i32+layout=stamps_0053fd63")

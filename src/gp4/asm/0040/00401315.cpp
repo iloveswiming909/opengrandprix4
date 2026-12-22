@@ -31,8 +31,9 @@ static inline uint32_t absolute(uint32_t value) {
 // Angle of the vector (edx, eax) in 16-bit angle units (0x10000 = full circle) from the arctangent
 // table at 0x007c7c60 (word per 1/2048 of the ratio of the smaller to the larger magnitude, 0..0x2000).
 // Returns eax = 0 when the larger magnitude is 0. ebx, ecx, edx, ebp, esi and edi are preserved.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00401315
-void __cdecl FUN_00401315(gp4::Regs* r) {
+void __cdecl Math_Atan2_EAXx_EDXz_RetAX(gp4::Regs* r) {
     const uint32_t first = r->eax;
     const uint32_t second = r->edx;
     const uint32_t signs = first ^ second;
@@ -73,4 +74,4 @@ void __cdecl FUN_00401315(gp4::Regs* r) {
     r->eax = static_cast<uint32_t>(static_cast<int32_t>(static_cast<int16_t>(angle)));
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00401315, FUN_00401315, "regs(eax:i32[-0x7fffffff..0x7fffffff], edx:i32[-0x7fffffff..0x7fffffff]) -> (eax, cf, pf, af, zf, sf, of); cases=1000")
+GP4_IMPL(0x00401315, Math_Atan2_EAXx_EDXz_RetAX, "regs(eax:i32[-0x7fffffff..0x7fffffff], edx:i32[-0x7fffffff..0x7fffffff]) -> (eax, cf, pf, af, zf, sf, of); cases=1000")

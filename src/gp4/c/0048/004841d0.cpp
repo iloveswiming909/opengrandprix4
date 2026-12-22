@@ -6,7 +6,7 @@
 // FUNCTION: GP4 0x004841d0
 static __declspec(noinline) uint32_t* Escape_004841d0(uint32_t* p) { return p; }
 
-void __cdecl FUN_004841d0(uint32_t argSlot) {
+void __cdecl RenderManager_DrainReleaseQueues(uint32_t argSlot) {
     uint8_t* self = reinterpret_cast<uint8_t*>(argSlot);
     uint32_t& arg = *Escape_004841d0(&argSlot);
     for (uint32_t outer = 0; outer < 0x24; outer += 0xc) {
@@ -32,4 +32,4 @@ void __cdecl FUN_004841d0(uint32_t argSlot) {
         }
     }
 }
-GP4_IMPL(0x004841d0, FUN_004841d0, "cdecl(ptr[0x40]:{0x24:ptr[0xa0]:{0*2/0x4c:u32{=0,1,2}, 4*2/0x4c:nptr[0x10]:bytes, 0x38*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}}}}) -> void; globals=layout=wheelqueues_00643b20")
+GP4_IMPL(0x004841d0, RenderManager_DrainReleaseQueues, "cdecl(ptr[0x40]:{0x24:ptr[0xa0]:{0*2/0x4c:u32{=0,1,2}, 4*2/0x4c:nptr[0x10]:bytes, 0x38*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}}}}) -> void; globals=layout=wheelqueues_00643b20")

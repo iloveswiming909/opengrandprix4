@@ -6,9 +6,10 @@ struct Unknown_0044427d_Esi {
     uint32_t Value240;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0044427d
-void __cdecl FUN_0044427d(gp4::Regs* r) {
+void __cdecl Car_GetWheelWetnessDword_ESI(gp4::Regs* r) {
     const Unknown_0044427d_Esi* record = reinterpret_cast<const Unknown_0044427d_Esi*>(static_cast<uintptr_t>(r->esi));
     r->eax = record->Value240;
 }
-GP4_IMPL(0x0044427d, FUN_0044427d, "regs(esi:ptr[0x248]:bytes) -> (eax)")
+GP4_IMPL(0x0044427d, Car_GetWheelWetnessDword_ESI, "regs(esi:ptr[0x248]:bytes) -> (eax)")

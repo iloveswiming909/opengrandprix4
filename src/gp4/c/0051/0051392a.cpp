@@ -8,8 +8,9 @@
 // (replay rows), then the offset-to-pointer rebase 0x005139ed and 0x0051ff93, and the dword [0x0066d814]
 // is copied to [0x00954058]. Registers and flags are whatever the last routine run leaves; the flags of
 // the skipped paths are those of the `cmp word [0x007c2e70], 3` / `4` that decided.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051392a
-void __cdecl FUN_0051392a(gp4::Regs* r) {
+void __cdecl Savegame_UnpackBufferToLiveState(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -35,4 +36,4 @@ void __cdecl FUN_0051392a(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x0051392a, FUN_0051392a, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=links_0066fef0+ptrs_0066d818+ring_00512d68+rows_0051361e+rows_005137cb; maxinsn=6000000; wall=1800; gfields={0x007a93e0:ptr[0x54000]:{0x155e0:u16{=0,1,3,3,4,4,5,8}, 0x155ec:u16[3..26], 0x162e0:u32{=0x100,0x200,0x300,0x400}, 0x22654:u32{=0,1,2,3}}, 0x00891504:u32, 0x0088f61c:i32[4..5], 0x0088f620:i32[5..7]}")
+GP4_IMPL(0x0051392a, Savegame_UnpackBufferToLiveState, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=links_0066fef0+ptrs_0066d818+ring_00512d68+rows_0051361e+rows_005137cb; maxinsn=6000000; wall=1800; gfields={0x007a93e0:ptr[0x54000]:{0x155e0:u16{=0,1,3,3,4,4,5,8}, 0x155ec:u16[3..26], 0x162e0:u32{=0x100,0x200,0x300,0x400}, 0x22654:u32{=0,1,2,3}}, 0x00891504:u32, 0x0088f61c:i32[4..5], 0x0088f620:i32[5..7]}")

@@ -15,8 +15,9 @@ static inline void MergeBits(uint32_t record, uint32_t offset, uint32_t bits) {
     }
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055616f
-void __cdecl FUN_0055616f(gp4::Regs* r) {
+void __cdecl TrackFeat_MarkBitChangesVsPrevSegInMasks(gp4::Regs* r) {
     uint32_t record = GP4_GLOBAL(uint32_t, 0x00866ec0) + 0x160u;
     uint32_t end;
     do {
@@ -35,4 +36,4 @@ void __cdecl FUN_0055616f(gp4::Regs* r) {
     } while (record != end);
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(record, end));
 }
-GP4_IMPL(0x0055616f, FUN_0055616f, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=bits_0055616f")
+GP4_IMPL(0x0055616f, TrackFeat_MarkBitChangesVsPrevSegInMasks, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=bits_0055616f")

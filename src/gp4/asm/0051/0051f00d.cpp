@@ -9,14 +9,16 @@ static __declspec(noinline) uint32_t slotMirror() {
     return 0x3du;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dwHudMsg_ActiveBits, g_nSkyMess_CountdownMs.
 // FUNCTION: GP4 0x0051f00d
-// Stores the time value eax in DAT_00a4b428 and converts it with 0x0051fd6f to packed BCD. The
+// Stores the time value eax in g_nSkyMess_CountdownMs and converts it with 0x0051fd6f to packed BCD. The
 // character '0' + the digit in bits 12..19 (low byte after shr 12) is written to the cell
 // pointed to by table[0x3b] + byte[0x89422c] and to its mirror table[0x3d] + byte[0x894230]
-// when it differs from the character already there, and bit 2 of DAT_00852d64 is cleared
+// when it differs from the character already there, and bit 2 of g_dwHudMsg_ActiveBits is cleared
 // (a redraw flag). Everything runs inside pushal/popal, so only the flags of the last flag
 // writer survive: the `cmp al, [esi]` when the cell is up to date, else the final `and`.
-void __cdecl FUN_0051f00d(gp4::Regs* r) {
+void __cdecl SkyMess_SetDriverSwitchCountdownDigit_EAXms(gp4::Regs* r) {
     const uint32_t time = r->eax;
 
     GP4_GLOBAL(uint32_t, 0x00a4b428) = time;
@@ -40,4 +42,4 @@ void __cdecl FUN_0051f00d(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0051f00d, FUN_0051f00d, "regs(eax:u32[0..30000000]) -> (cf, pf, af, zf, sf, of); globals=layout=state_00442d1f")
+GP4_IMPL(0x0051f00d, SkyMess_SetDriverSwitchCountdownDigit_EAXms, "regs(eax:u32[0..30000000]) -> (cf, pf, af, zf, sf, of); globals=layout=state_00442d1f")

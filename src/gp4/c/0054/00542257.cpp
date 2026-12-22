@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00542257
 // Bubble sort of the pointer table at 0x00830b0c (count = dword 0x00830b04) of the 0x20-byte
 // datalog records, with the order key (record a before record b):
@@ -9,7 +10,7 @@
 // A pass that swapped anything restarts from the top (dl == 0xff). pushal/popal restore every
 // register; the flags are those of the last flag writer: `sub ecx, 1` when fewer than two entries
 // remain (count <= 1, signed), otherwise the final `cmp dl, 0xff` of a pass without a swap (dl = 0).
-void __cdecl FUN_00542257(gp4::Regs* r) {
+void __cdecl DatalogMenu_SortByLapNumber(gp4::Regs* r) {
     int32_t* const table = GP4_ARRAY(int32_t, 0x00830b00);
     uint32_t arith;
     for (;;) {
@@ -54,4 +55,4 @@ void __cdecl FUN_00542257(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00542257, FUN_00542257, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=sort_00542224+sortkeys_005421e5")
+GP4_IMPL(0x00542257, DatalogMenu_SortByLapNumber, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=sort_00542224+sortkeys_005421e5")

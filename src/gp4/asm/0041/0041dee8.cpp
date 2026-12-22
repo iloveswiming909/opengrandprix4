@@ -24,8 +24,9 @@ static inline uint32_t subFlags(uint32_t left, uint32_t right) {
 // [0x00627ba8] (>> 14), divides by the tap count, clamps to a signed byte and stores it at
 // [ebx + edi + 0x00627bbc]. eax = clamped value, ecx = tap count, edx = remainder, esi = final row
 // offset; the flags are those of the last `cmp eax, -0x80`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041dee8
-void __cdecl FUN_0041dee8(gp4::Regs* r) {
+void __cdecl GroundNoise_BoxFilterZ_EBX_EDI(gp4::Regs* r) {
     const uint32_t x = r->ebx;
     const uint32_t y = r->edi;
 
@@ -59,4 +60,4 @@ void __cdecl FUN_0041dee8(gp4::Regs* r) {
     r->esi = pos;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041dee8, FUN_0041dee8, "regs(ebx:u32[0..63], edi:u32[0..0xfc0]) -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=layout=grid_00628bc0")
+GP4_IMPL(0x0041dee8, GroundNoise_BoxFilterZ_EBX_EDI, "regs(ebx:u32[0..63], edi:u32[0..0xfc0]) -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=layout=grid_00628bc0")

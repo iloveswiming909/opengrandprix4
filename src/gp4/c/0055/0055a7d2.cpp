@@ -11,8 +11,9 @@
 // the counter. The routine leaves al = the last +0x17 byte read, cx = 0x3c once any walk ran (else
 // 0), dx = 0xffff (the loop ends on the sign of `sub dx, 1`), edi = the record the pass ended on
 // and the flags of the last `sub dx, 1`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055a7d2
-void __cdecl FUN_0055a7d2(gp4::Regs* r) {
+void __cdecl TrackSeg20_SpreadSeg17Below3C_Forward(gp4::Regs* r) {
     uint32_t edi = GP4_GLOBAL(uint32_t, 0x00891504);
     uint16_t dx = static_cast<uint16_t>(GP4_GLOBAL(uint16_t, 0x008705e8) + 0x100u);
     uint16_t cx = 0;
@@ -63,4 +64,4 @@ void __cdecl FUN_0055a7d2(gp4::Regs* r) {
     r->edi = edi;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0055a7d2, FUN_0055a7d2, "regs(eax:u32, ecx:u32, edx:u32) -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+walk_0055a71c")
+GP4_IMPL(0x0055a7d2, TrackSeg20_SpreadSeg17Below3C_Forward, "regs(eax:u32, ecx:u32, edx:u32) -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+walk_0055a71c")

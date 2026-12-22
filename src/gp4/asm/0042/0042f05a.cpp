@@ -53,8 +53,9 @@ struct Unknown_0042f05a_Body {
 // 0x00603970 (or bit 7 set and 0x00603e94 at or above 0x00603974), 0x0042a533 supplies the new factor.
 // eax, ecx and edx are what the last helper (or the final scale) leaves; the flags are those of the
 // last compare / helper.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042f05a
-void __cdecl FUN_0042f05a(gp4::Regs* r) {
+void __cdecl AiFollow_SetFollowLimitToCarEBX(gp4::Regs* r) {
     Unknown_0042f05a_Body* self = reinterpret_cast<Unknown_0042f05a_Body*>(static_cast<uintptr_t>(r->esi));
     const Unknown_0042f05a_Body* other = reinterpret_cast<const Unknown_0042f05a_Body*>(static_cast<uintptr_t>(r->ebx));
 
@@ -143,4 +144,4 @@ void __cdecl FUN_0042f05a(gp4::Regs* r) {
     r->edx = s.edx;
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d5u);
 }
-GP4_IMPL(0x0042f05a, FUN_0042f05a, "regs(eax:u32, ecx:u32, edx:u32, esi:ptr[0x225]:layout=rec_0042a9cf+rec_0042efee, ebx:ptr[0x225]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00426091+state_0042efee+gap_0042a533+gain_004255d4")
+GP4_IMPL(0x0042f05a, AiFollow_SetFollowLimitToCarEBX, "regs(eax:u32, ecx:u32, edx:u32, esi:ptr[0x225]:layout=rec_0042a9cf+rec_0042efee, ebx:ptr[0x225]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00426091+state_0042efee+gap_0042a533+gain_004255d4")

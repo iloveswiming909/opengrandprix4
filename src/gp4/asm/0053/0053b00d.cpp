@@ -10,8 +10,9 @@
 // first dword of the table [esi + 0xe] (limit in its second dword, pointers from +0xc): drawn with
 // 0x0054d211 when that index is below the limit. The colour is then reset to 0x7fff. pushal/popal restore
 // every register; the flags are those the last 0x0054cc96 leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053b00d
-void __cdecl FUN_0053b00d(gp4::Regs* r) {
+void __cdecl MenuDraw_Unused_ListLineText(gp4::Regs* r) {
     const uint32_t record = r->esi;
     const uint32_t flagByte = GP4_FIELD(uint8_t, record, 0x1f);
     if ((flagByte & 0x10u) != 0u) {
@@ -68,4 +69,4 @@ void __cdecl FUN_0053b00d(gp4::Regs* r) {
 
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x0053b00d, FUN_0053b00d, "regs(ebx:u32, ecx:u32, edx:u32, esi:ptr[0x40]:{4:u16,6:u16,8:u16,0xa:u16,0xc:u8{=0,1,2},0xe:ptr[0x40]:{0:u32{=0,1,2},4:u32{=0,1,2,3,4},0xc*6/4:ptr[0x40]:u8{0x20,0x41,0x42,0}},0x1f:u8{=0,0x10,0x20,0x30,0x80,0x90,0xa0,0xb0},0x26:u32{=0,1,2}}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+textout_0054d211; gfields={0x0082fd45:u8{=0,1,2}}")
+GP4_IMPL(0x0053b00d, MenuDraw_Unused_ListLineText, "regs(ebx:u32, ecx:u32, edx:u32, esi:ptr[0x40]:{4:u16,6:u16,8:u16,0xa:u16,0xc:u8{=0,1,2},0xe:ptr[0x40]:{0:u32{=0,1,2},4:u32{=0,1,2,3,4},0xc*6/4:ptr[0x40]:u8{0x20,0x41,0x42,0}},0x1f:u8{=0,0x10,0x20,0x30,0x80,0x90,0xa0,0xb0},0x26:u32{=0,1,2}}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+textout_0054d211; gfields={0x0082fd45:u8{=0,1,2}}")

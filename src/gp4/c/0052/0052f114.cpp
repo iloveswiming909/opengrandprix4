@@ -7,8 +7,9 @@
 // esi ends advanced by two; eax/ebx and the flags are whatever 0x0052f1f0 leaves, the other registers
 // are untouched. Assumes DF clear for the lodsb. When the byte differs only the flags of
 // `cmp byte [0x826e3e], 0x80` change.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052f114
-void __cdecl FUN_0052f114(gp4::Regs* r) {
+void __cdecl FileInfo_PrintLapsIfRace_ESI(gp4::Regs* r) {
     const uint32_t tag = GP4_GLOBAL(uint8_t, 0x00826e3e);
     const uint32_t cmpFlags = gp4::flags::sub8(tag, 0x80u);
     if (tag != 0x80u) {
@@ -43,4 +44,4 @@ void __cdecl FUN_0052f114(gp4::Regs* r) {
     gp4::call_regs(0x0052f1f0, c);
     *r = c;
 }
-GP4_IMPL(0x0052f114, FUN_0052f114, "regs(esi:ptr[0x10]:bytes) -> (eax, ebx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_all_00835846+lim_0052f1f0+log_004fd730+textout_0054d211")
+GP4_IMPL(0x0052f114, FileInfo_PrintLapsIfRace_ESI, "regs(esi:ptr[0x10]:bytes) -> (eax, ebx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_all_00835846+lim_0052f1f0+log_004fd730+textout_0054d211")

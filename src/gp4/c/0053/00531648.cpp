@@ -7,8 +7,9 @@
 // For each entry the second routine runs first; when it returns with CF clear
 // the first routine runs too. ecx and esi are saved/restored around the loop.
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00531648
-void __cdecl FUN_00531648(gp4::Regs* r) {
+void __cdecl GfxDetailSteps_ApplyAll_Unused(gp4::Regs* r) {
     uint32_t count = GP4_GLOBAL(uint32_t, 0x008274ad);
     uint32_t entry = GP4_GLOBAL(uint8_t, 0x007ad869) ? 0x008274b1u : 0x00827505u;
     gp4::Regs c = *r;
@@ -29,4 +30,4 @@ void __cdecl FUN_00531648(gp4::Regs* r) {
     r->esi = savedEsi;
     r->eflags = gp4::flags::merge(c.eflags, gp4::flags::logic32(0));
 }
-GP4_IMPL(0x00531648, FUN_00531648, "regs(ebx:ptr[0x40]:bytes) -> (eax, ebx, edx, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=cb_00531648")
+GP4_IMPL(0x00531648, GfxDetailSteps_ApplyAll_Unused, "regs(ebx:ptr[0x40]:bytes) -> (eax, ebx, edx, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=cb_00531648")

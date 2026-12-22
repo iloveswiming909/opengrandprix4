@@ -19,11 +19,12 @@ static inline uint32_t subFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042fa30
 // Walks the dword table at 0x006077e4 from byte offset [0x006077dc]-4 down to 0 in steps of 4
 // and zeroes every entry equal to ebx. Leaves eax as the first negative offset and the flags of
 // the last `sub eax, 4`.
-void __cdecl FUN_0042fa30(gp4::Regs* r) {
+void __cdecl AiTraffic_RemoveCarFromNearbyList_EBX(gp4::Regs* r) {
     uint8_t* table = GP4_ARRAY(uint8_t, 0x006077e4);
     const uint32_t target = r->ebx;
     uint32_t offset = GP4_GLOBAL(uint32_t, 0x006077dc);
@@ -39,4 +40,4 @@ void __cdecl FUN_0042fa30(gp4::Regs* r) {
     r->eax = offset;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042fa30, FUN_0042fa30, "regs(ebx:u32[0..2]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0042fa52")
+GP4_IMPL(0x0042fa30, AiTraffic_RemoveCarFromNearbyList_EBX, "regs(ebx:u32[0..2]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0042fa52")

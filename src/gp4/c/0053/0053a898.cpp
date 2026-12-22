@@ -8,8 +8,9 @@
 // the string address with 0x0054d1ad; the empty routine 0x0054d707 runs and the text is drawn with 0x0054d211.
 // Finally 0x0054cb71 runs with eax = 1. popal restores every general register; the flags are those of the last
 // callee, or of the `test byte [esi + 0x1f], 0x10` when the item is hidden.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053a898
-void __cdecl FUN_0053a898(gp4::Regs* r) {
+void __cdecl MenuDraw_SliderWithTextFromList(gp4::Regs* r) {
     const uint32_t item = r->esi;
 
     gp4::Regs c = *r;
@@ -63,4 +64,4 @@ void __cdecl FUN_0053a898(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0053a898, FUN_0053a898, "regs(ebx:u32, ecx:u32, edx:u32, esi:u32{=0x843040,0x843066,0x84308c,0x8430b2,0x8430d8,0x8430fe,0x843128,0x843152,0x84317c,0x8431a6,0x8431d0,0x8431fa,0x843224}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0084300a+list_00549db9+script_all_00835846+textout_0054d211; gfields={0x007ab544:u32{=0,1,2,3,4,5,6,7}, 0x0081e4f8:u32{=0,1,2,3,4,5,6,7}}")
+GP4_IMPL(0x0053a898, MenuDraw_SliderWithTextFromList, "regs(ebx:u32, ecx:u32, edx:u32, esi:u32{=0x843040,0x843066,0x84308c,0x8430b2,0x8430d8,0x8430fe,0x843128,0x843152,0x84317c,0x8431a6,0x8431d0,0x8431fa,0x843224}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0084300a+list_00549db9+script_all_00835846+textout_0054d211; gfields={0x007ab544:u32{=0,1,2,3,4,5,6,7}, 0x0081e4f8:u32{=0,1,2,3,4,5,6,7}}")

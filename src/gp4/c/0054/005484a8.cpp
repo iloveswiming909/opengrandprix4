@@ -5,8 +5,9 @@
 // of 0x0052ceef (eax += edx) and sets 0x00831a97 = 0xff when the total is 2 or more. eax = the total
 // and edx = the second count in that case (both unchanged otherwise); the flags are those of
 // `cmp byte [0x7ad8b2], 0` or `cmp eax, 2`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005484a8
-void __cdecl FUN_005484a8(gp4::Regs* r) {
+void __cdecl Results_SetNamesOnlyForHumans(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x00831a97) = 0u;
     const uint8_t mode = GP4_GLOBAL(uint8_t, 0x007ad8b2);
     uint32_t flags = gp4::flags::sub8(mode, 0u);
@@ -25,4 +26,4 @@ void __cdecl FUN_005484a8(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x005484a8, FUN_005484a8, "regs(eax:u32, edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=drv_005117d3")
+GP4_IMPL(0x005484a8, Results_SetNamesOnlyForHumans, "regs(eax:u32, edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=drv_005117d3")

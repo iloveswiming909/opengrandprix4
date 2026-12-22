@@ -13,6 +13,7 @@ struct Unknown_0040cbf7_Entry {
     uint8_t Unknown1C[4];
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040cbf7
 // Copies a 64-byte block at esi into globals: three 16-byte groups of eight words, the first seven
 // sign-extended into the 0x20-byte entries at 0x00627a2c (the eighth word is skipped); when an
@@ -20,7 +21,7 @@ struct Unknown_0040cbf7_Entry {
 // entry. Then the last eight words go to 0x00627a8c. esi ends 0x40 past its start; eax is the last
 // sign-extended word (or 3 when the last entry called the helper); ecx and edi are preserved; the
 // flags are those of the last `add edi, 0x20` (0x627a6c + 0x20: all arithmetic flags clear).
-void __cdecl FUN_0040cbf7(gp4::Regs* r) {
+void __cdecl TrackCfg_UnpackAiStopPlansAndFailureWeights_FromESI(gp4::Regs* r) {
     const int16_t* src = reinterpret_cast<const int16_t*>(static_cast<uintptr_t>(r->esi));
     Unknown_0040cbf7_Entry* entry = reinterpret_cast<Unknown_0040cbf7_Entry*>(GP4_ARRAY(uint8_t, 0x00627a2c));
 
@@ -55,4 +56,4 @@ void __cdecl FUN_0040cbf7(gp4::Regs* r) {
     r->esi = r->esi + 0x40u;
     r->eflags = r->eflags & ~0x8d5u;
 }
-GP4_IMPL(0x0040cbf7, FUN_0040cbf7, "regs(esi:ptr[0x40]:bytes) -> (eax, esi, cf, pf, af, zf, sf, of); globals=layout=scale_0062eade+trk_007ad894")
+GP4_IMPL(0x0040cbf7, TrackCfg_UnpackAiStopPlansAndFailureWeights_FromESI, "regs(esi:ptr[0x40]:bytes) -> (eax, esi, cf, pf, af, zf, sf, of); globals=layout=scale_0062eade+trk_007ad894")

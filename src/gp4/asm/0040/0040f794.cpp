@@ -14,6 +14,7 @@ static inline uint32_t logicFlags8(uint32_t result) {
     return parityFlag(result) | (result == 0u ? 0x40u : 0u) | ((result & 0x80u) != 0u ? 0x80u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040f794
 // Re-seeds the car record in esi: the word +0xe is reduced by the Q24 products of the dword +0x28c
 // with 0x00603400 and with 0x00603854 and copied to +0x18; several state bits are cleared
@@ -21,7 +22,7 @@ static inline uint32_t logicFlags8(uint32_t result) {
 // +0x163 bit 7) and 0x0042785a runs. Unless +0x8d bit 2 or +0x163 bit 7 is set, more bits are then
 // cleared (+0xcc bit 4, +0x203 bit 1, +0xe5 bit 4, +0xff bit 3, +0x71 bit 0). eax / edx keep the
 // last imul / shrd results (the word +0xe replaces ax); the flags are those of the last test / and.
-void __cdecl FUN_0040f794(gp4::Regs* r) {
+void __cdecl Car_ReturnToTrackModel(gp4::Regs* r) {
     uint8_t* const car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint16_t* const heading = reinterpret_cast<uint16_t*>(car + 0xe);
 
@@ -74,4 +75,4 @@ void __cdecl FUN_0040f794(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040f794, FUN_0040f794, "regs(edi:ptr[0x1c4]:bytes, esi:ptr[0x420]:layout=rec_004275d1+rec_00409416) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800")
+GP4_IMPL(0x0040f794, Car_ReturnToTrackModel, "regs(edi:ptr[0x1c4]:bytes, esi:ptr[0x420]:layout=rec_004275d1+rec_00409416) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800")

@@ -9,8 +9,9 @@
 // Registers/flags are whatever the callees leave; otherwise edx = 0x0053d9dc + 4 * mode and the
 // flags are those of that `add`.
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053d9a6
-void __cdecl FUN_0053d9a6(gp4::Regs* r) {
+void __cdecl MenuMouse_TrackCaptureAndHoverState(gp4::Regs* r) {
     if ((GP4_GLOBAL(uint8_t, 0x0082fd6a) & 2u) == 0) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(GP4_GLOBAL(uint8_t, 0x0082fd6a) & 2u));
         return;
@@ -79,4 +80,4 @@ void __cdecl FUN_0053d9a6(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x0053d9a6, FUN_0053d9a6, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+state_0053d9a6")
+GP4_IMPL(0x0053d9a6, MenuMouse_TrackCaptureAndHoverState, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+state_0053d9a6")

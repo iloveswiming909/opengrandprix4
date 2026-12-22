@@ -7,8 +7,9 @@
 // 0x34-byte type descriptor (type - 1) * 0x34 + 0x0082736c is not above 0x800000, the default is scaled by
 // 150 / 100 (signed 64-bit product, unsigned division). The result is stored into the column. popal restores
 // every register; the flags are those of the final `cmp ecx, 7`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005312f6
-void __cdecl FUN_005312f6(gp4::Regs* r) {
+void __cdecl GfxCalib_FillMissingSlotsWithCpuEstimate_EBX(gp4::Regs* r) {
     uint32_t* record = reinterpret_cast<uint32_t*>(static_cast<uintptr_t>(r->ebx));
     gp4::Regs c = *r;
 
@@ -35,4 +36,4 @@ void __cdecl FUN_005312f6(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(7u, 7u));
 }
-GP4_IMPL(0x005312f6, FUN_005312f6, "regs(ebx:u32{=0x827160,0x82719c,0x8271d8}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=dev_0053106d+keys_00530f3f")
+GP4_IMPL(0x005312f6, GfxCalib_FillMissingSlotsWithCpuEstimate_EBX, "regs(ebx:u32{=0x827160,0x82719c,0x8271d8}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=dev_0053106d+keys_00530f3f")

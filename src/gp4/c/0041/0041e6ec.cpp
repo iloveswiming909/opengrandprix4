@@ -19,12 +19,14 @@ static inline uint32_t subFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
-// pushal ... popal routine: builds the camera-relative vector (DAT_00623e30, 0x00623e34, 0x00623e38)
-// from the two position dwords at esi and DAT_00637fe4 (scaled by 16), takes its dot product with
-// 0x0040185a and publishes the result, DAT_00638010 - the dword at 0x006224b9 and DAT_00638014 in
+// pushal ... popal routine: builds the camera-relative vector (g_nRotVec_World_X, 0x00623e34, 0x00623e38)
+// from the two position dwords at esi and g_nGroundUnderCar_Height (scaled by 16), takes its dot product with
+// 0x0040185a and publishes the result, g_nTrackSurf_SlopeAlong - the dword at 0x006224b9 and g_nTrackSurf_CurvatureAlong in
 // the record at ebx. Only the flags of the last "sub" escape; every register is restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nGroundUnderCar_Height, g_nRotVec_World_X, g_nTrackSurf_CurvatureAlong, g_nTrackSurf_SlopeAlong.
 // FUNCTION: GP4 0x0041e6ec
-void __cdecl FUN_0041e6ec(gp4::Regs* r) {
+void __cdecl Wheel_CalcRoadHeightAndSlopeRelGround_ESI_EBX_ECX(gp4::Regs* r) {
     uint8_t* source = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* target = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
     const uint32_t slot = r->ecx;
@@ -58,4 +60,4 @@ void __cdecl FUN_0041e6ec(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | subFlags32(left, right);
 }
-GP4_IMPL(0x0041e6ec, FUN_0041e6ec, "regs(ecx:u32[0..7], ebx:ptr[0x2d0]:bytes, esi:ptr[0x3c0]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0041e6ec, Wheel_CalcRoadHeightAndSlopeRelGround_ESI_EBX_ECX, "regs(ecx:u32[0..7], ebx:ptr[0x2d0]:bytes, esi:ptr[0x3c0]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

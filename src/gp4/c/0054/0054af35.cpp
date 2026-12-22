@@ -4,8 +4,9 @@
 // When the byte at 0x0082456b is not 0xff, pushes a menu level with 0x0054faff (al = 3, esi = the
 // record 0x008334b3; the new level reaches the message pump, PeekMessageA) and sets the byte back to
 // 0xff. Otherwise only the flags of `cmp byte, 0xff` change.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054af35
-void __cdecl FUN_0054af35(gp4::Regs* r) {
+void __cdecl NetLink_OpenRemoteTextWindow_Unreferenced(gp4::Regs* r) {
     const uint32_t cur = GP4_GLOBAL(uint8_t, 0x0082456b);
     const uint32_t cmpFlags = gp4::flags::sub8(cur, 0xffu);
     if (cur != 0xffu) {
@@ -22,4 +23,4 @@ void __cdecl FUN_0054af35(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, cmpFlags);
 }
-GP4_IMPL(0x0054af35, FUN_0054af35, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+list_00549db9+pool_00549db9+script_all_00835846+textout_0054d211; gfields={0x0082456b:u8{=0,0xff,1}}; wall=3600; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0054af35, NetLink_OpenRemoteTextWindow_Unreferenced, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+list_00549db9+pool_00549db9+script_all_00835846+textout_0054d211; gfields={0x0082456b:u8{=0,0xff,1}}; wall=3600; emu=skip:win32 PeekMessageA")

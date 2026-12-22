@@ -27,8 +27,9 @@ struct Unknown_00411891_Table {
     double Unknown10[1];    // samples
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00411891
-void __cdecl FUN_00411891(gp4::Regs* r) {
+void __cdecl Math_LerpDoubleTable_ST0_EDX(gp4::Regs* r) {
     const Unknown_00411891_Table* table = reinterpret_cast<const Unknown_00411891_Table*>(static_cast<uintptr_t>(r->edx));
     const gp4::x87::Ext input = gp4::x87::in_st(r, 0);
 
@@ -63,4 +64,4 @@ void __cdecl FUN_00411891(gp4::Regs* r) {
     gp4::x87::set_out_st(r, 0, result);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00411891, FUN_00411891, "regs(edx:ptr[0x100]:layout=table_00411891, st0:f64) -> (st0, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00411891, Math_LerpDoubleTable_ST0_EDX, "regs(edx:ptr[0x100]:layout=table_00411891, st0:f64) -> (st0, cf, pf, af, zf, sf, of)")

@@ -18,8 +18,9 @@ static __declspec(noinline) int32_t RowZ(uint32_t offset) { return *reinterpret_
 // pointer advances by 0x160 with the lap/pit wrap of 0x00552126. 0x0055200e follows the walk and
 // 0x005522f9 runs when it returns CF = 0. Registers are what the last step leaves; the flags are those of
 // the final `cmp esi, 10`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055218f
-void __cdecl FUN_0055218f(gp4::Regs* r) {
+void __cdecl StripPrecalc_MarkRowsPerPointLine_Removed(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -132,4 +133,4 @@ void __cdecl FUN_0055218f(gp4::Regs* r) {
 
     *r = c;
 }
-GP4_IMPL(0x0055218f, FUN_0055218f, "regs(edi:rec[0x8943a0,0x160,0..17]) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=geom_008943a0+span_00551227+mask_005520a0+ring_00555b28+state_00552126+rows_0055218f")
+GP4_IMPL(0x0055218f, StripPrecalc_MarkRowsPerPointLine_Removed, "regs(edi:rec[0x8943a0,0x160,0..17]) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=geom_008943a0+span_00551227+mask_005520a0+ring_00555b28+state_00552126+rows_0055218f")

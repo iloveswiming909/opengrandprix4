@@ -30,8 +30,9 @@ static inline uint16_t abs16(uint16_t v) {
     return (v & 0x8000u) ? (uint16_t)(0u - v) : v;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00413fb0
-void __cdecl FUN_00413fb0(gp4::Regs* r) {
+void __cdecl Car_AI_FreePhysics_ReverseAwayFromWall_CF(gp4::Regs* r) {
     uint8_t* self = (uint8_t*)r->esi;
     uint8_t* other = (uint8_t*)r->edi;
     uint32_t eax = r->eax;
@@ -136,4 +137,4 @@ void __cdecl FUN_00413fb0(gp4::Regs* r) {
     r->ebp = ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00413fb0, FUN_00413fb0, "regs(esi:ptr[0x240]:layout=car_00413fb0, edi:ptr[0x68]:bytes, eax:u32, edx:u32) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_0066fe3c+state_00413f28")
+GP4_IMPL(0x00413fb0, Car_AI_FreePhysics_ReverseAwayFromWall_CF, "regs(esi:ptr[0x240]:layout=car_00413fb0, edi:ptr[0x68]:bytes, eax:u32, edx:u32) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_0066fe3c+state_00413f28")

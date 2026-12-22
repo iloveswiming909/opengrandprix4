@@ -3,8 +3,9 @@
 // pushal wrapper: runs 0x00444917 for the 23 values ecx = 0 .. 22 (it averages the records selected by bit ecx of
 // every entry of the table [0x0062a048]). popal restores every register; the flags are those of the final
 // `cmp ecx, 0x17` (equal: ZF | PF).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00444a71
-void __cdecl FUN_00444a71(gp4::Regs* r) {
+void __cdecl CarParts_CalcAllPartPosFromHullVertices(gp4::Regs* r) {
     gp4::Regs call = *r;
     call.st_in = 0;
     call.st_out = 0;
@@ -14,4 +15,4 @@ void __cdecl FUN_00444a71(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x00444a71, FUN_00444a71, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_0062a048+state_00444a71")
+GP4_IMPL(0x00444a71, CarParts_CalcAllPartPosFromHullVertices, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_0062a048+state_00444a71")

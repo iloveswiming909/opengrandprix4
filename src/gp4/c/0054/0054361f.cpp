@@ -22,8 +22,9 @@ static __declspec(noinline) void MarkRecord(gp4::Regs c) {
     gp4::call_regs(0x00531af4, c);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054361f
-void __cdecl FUN_0054361f(gp4::Regs* r) {
+void __cdecl DatalogMenu_DrawLapListRow_ItemDraw(gp4::Regs* r) {
     gp4::Regs c = *r;
     gp4::call_regs(0x00543794, c);
 
@@ -56,4 +57,4 @@ void __cdecl FUN_0054361f(gp4::Regs* r) {
     r->edi = c.edi;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0054361f, FUN_0054361f, "regs(ebx:u32, ecx:u32, edx:u32, esi:ptr[0x48]:{4*9/1:u8{=0,1,0xff}, 0xe:ptr[0x30]:{0:u32{=0,1,2}, 4:u32{=1,2,3,4}, 0xc*4/4:u32{=0x830bb4,0x830bd4,0x830bf4,0x830c14}}, 0x26:u32{=0,1,2,3}}) -> (eax, ebx, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+script_0054d798+script_0052ad37+script_00543682+textout_0054d211+log_004fd730+chanrec_00830bb4+recs_005438a0; gfields={0x0082fd45:u8{=0,1,0xff}}")
+GP4_IMPL(0x0054361f, DatalogMenu_DrawLapListRow_ItemDraw, "regs(ebx:u32, ecx:u32, edx:u32, esi:ptr[0x48]:{4*9/1:u8{=0,1,0xff}, 0xe:ptr[0x30]:{0:u32{=0,1,2}, 4:u32{=1,2,3,4}, 0xc*4/4:u32{=0x830bb4,0x830bd4,0x830bf4,0x830c14}}, 0x26:u32{=0,1,2,3}}) -> (eax, ebx, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+script_0054d798+script_0052ad37+script_00543682+textout_0054d211+log_004fd730+chanrec_00830bb4+recs_005438a0; gfields={0x0082fd45:u8{=0,1,0xff}}")

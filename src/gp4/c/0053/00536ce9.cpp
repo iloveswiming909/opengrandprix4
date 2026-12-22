@@ -29,8 +29,9 @@ static __declspec(noinline) uint32_t lookup_flags(uint32_t index) {
     return gp4::flags::add32(scaled, GP4_GLOBAL(uint32_t, 0x00829278));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00536ce9
-void __cdecl FUN_00536ce9(gp4::Regs* r) {
+void __cdecl LzTree_InsertPos_ESI_EBPlen(gp4::Regs* r) {
     const uint32_t key = r->esi;
     const uint32_t count = r->ebp;
     const uint32_t step = ((r->eflags & 0x400u) != 0u) ? 0xffffffffu : 1u;
@@ -107,4 +108,4 @@ void __cdecl FUN_00536ce9(gp4::Regs* r) {
         return;
     }
 }
-GP4_IMPL(0x00536ce9, FUN_00536ce9, "regs(esi:u32{=0x823104,0x823118}, ebp:u32[0..3]) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x00823100*4/1:u8{=0x43}, 0x00823104*32/1:u8{=0x41,0x42}, 0x00829708:u32{=0x823108,0x823108,0x823100}, 0x00829704:u32{=0xfffffffe}, 0x00829710:u32{=0x823108}, 0x00829278:ptr[0x20000]:{4:u32{=0xfffffffe,0xfffffffe,0x823110,0x823100}, 8:u32{=0xfffffffe,0xfffffffe,0x823110}, 0x84:u32{=0xfffffffe,0x823100}, 0x88:u32{=0xfffffffe}}}")
+GP4_IMPL(0x00536ce9, LzTree_InsertPos_ESI_EBPlen, "regs(esi:u32{=0x823104,0x823118}, ebp:u32[0..3]) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x00823100*4/1:u8{=0x43}, 0x00823104*32/1:u8{=0x41,0x42}, 0x00829708:u32{=0x823108,0x823108,0x823100}, 0x00829704:u32{=0xfffffffe}, 0x00829710:u32{=0x823108}, 0x00829278:ptr[0x20000]:{4:u32{=0xfffffffe,0xfffffffe,0x823110,0x823100}, 8:u32{=0xfffffffe,0xfffffffe,0x823110}, 0x84:u32{=0xfffffffe,0x823100}, 0x88:u32{=0xfffffffe}}}")

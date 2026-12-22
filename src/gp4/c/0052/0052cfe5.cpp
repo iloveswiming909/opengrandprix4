@@ -10,7 +10,7 @@
 // is set, the buffer printed (0x0054d211) and the clip cleared (0x0054cd61). The whole body is wrapped
 // in pushal/popal, so every register comes back; the flags are those of the final colour setter.
 // FUNCTION: GP4 0x0052cfe5
-void __cdecl FUN_0052cfe5(gp4::Regs* r) {
+void __cdecl Menu_DrawTeamCaption(gp4::Regs* r) {
     const uint32_t rec = r->esi;
     const uint32_t team = GP4_GLOBAL(uint32_t, 0x00823690);
 
@@ -84,4 +84,4 @@ void __cdecl FUN_0052cfe5(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0052cfe5, FUN_0052cfe5, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32, esi:ptr[0x10]:{4:u16,6:u16,8:u16,0xa:u16}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+textout_0054d211; gfields={0x00823690:u32[0..10], 0x00822248:i32{=0,100,0x4000,0x8000,0x10000,0x10100}}")
+GP4_IMPL(0x0052cfe5, Menu_DrawTeamCaption, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32, esi:ptr[0x10]:{4:u16,6:u16,8:u16,0xa:u16}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+textout_0054d211; gfields={0x00823690:u32[0..10], 0x00822248:i32{=0,100,0x4000,0x8000,0x10000,0x10100}}")

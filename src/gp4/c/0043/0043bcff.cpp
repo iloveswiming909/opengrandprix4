@@ -5,8 +5,9 @@
 // ebx * 0xe4 + slot * 0x38), 0x0043d008 runs on it (ebx = record) and its four bytes +0x33..+0x36 are then copied
 // to the same bytes of the slot 1, 2 and 3 records. All registers come back through popal; the flags are those
 // of the final `cmp esi, 0x16` (equal: ZF and PF).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043bcff
-void __cdecl FUN_0043bcff(gp4::Regs* r) {
+void __cdecl PitStrat_GenerateAutoStrategyAllDrivers(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -51,4 +52,4 @@ void __cdecl FUN_0043bcff(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0043bcff, FUN_0043bcff, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0042595c+scale_0062eade+trk_007ad894+circ_007adb50+codes_0043ba12+adj_0066d802+codes_007adb54+state_0043bcd4")
+GP4_IMPL(0x0043bcff, PitStrat_GenerateAutoStrategyAllDrivers, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0042595c+scale_0062eade+trk_007ad894+circ_007adb50+codes_0043ba12+adj_0066d802+codes_007adb54+state_0043bcd4")

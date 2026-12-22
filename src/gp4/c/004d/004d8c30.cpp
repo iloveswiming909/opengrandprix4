@@ -39,7 +39,7 @@ struct Unknown_004d8c30 {
 // Resets every 0x88-byte entry of the table at +0x44 (Count38 entries) to its defaults; the index field
 // (+0x28) is the entry number unless the global byte at 0x00aa1b54 is set, then -1.
 // FUNCTION: GP4 0x004d8c30
-void __fastcall FUN_004d8c30(Unknown_004d8c30* self, void* /*edx*/) {
+void __fastcall ObjectTable_ResetDefaults(Unknown_004d8c30* self, void* /*edx*/) {
     int32_t i = 0;
     if (self->Count38 > 0) {
         do {
@@ -77,4 +77,4 @@ void __fastcall FUN_004d8c30(Unknown_004d8c30* self, void* /*edx*/) {
         } while (i < self->Count38);
     }
 }
-GP4_IMPL(0x004d8c30, FUN_004d8c30, "thiscall(ptr[0x50]:{0x38:i32[-1..4], 0x44:ptr[0x300]:bytes}) -> void; gfields={0x00aa1b54:u8{=0,1}}")
+GP4_IMPL(0x004d8c30, ObjectTable_ResetDefaults, "thiscall(ptr[0x50]:{0x38:i32[-1..4], 0x44:ptr[0x300]:bytes}) -> void; gfields={0x00aa1b54:u8{=0,1}}")

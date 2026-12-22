@@ -9,8 +9,9 @@
 // register ecx are then reduced by the first, third and second rotated component respectively:
 // [0x934df0] -= [0x8754ac], ecx -= [0x8754b0], [0x934df4] -= [0x8754b4]. eax = [0x8754b4]; edx and ebp
 // are the 0x0051eb1c results; the flags are those of the final subtraction in memory.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00552c61
-void __cdecl FUN_00552c61(gp4::Regs* r) {
+void __cdecl Particle_SubtractRotatedPivotFromPos_EBX(gp4::Regs* r) {
     const uint32_t record = r->ebx;
 
     GP4_GLOBAL(uint16_t, 0x007a8de2) = GP4_FIELD(uint16_t, record, 0xc2);
@@ -40,4 +41,4 @@ void __cdecl FUN_00552c61(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(before, z));
 }
-GP4_IMPL(0x00552c61, FUN_00552c61, "regs(ebx:ptr[0xd2]:bytes, ecx:u32) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00552c61, Particle_SubtractRotatedPivotFromPos_EBX, "regs(ebx:ptr[0xd2]:bytes, ecx:u32) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

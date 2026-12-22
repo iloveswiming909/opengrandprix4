@@ -12,13 +12,14 @@ static inline uint32_t sumSelected(uint32_t mask, const uint8_t* tab, uint32_t l
     return sum;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004372ca
 // pushal/popal routine: for each of the four lanes k, sums the bytes of two 32-entry x 4-byte tables
 // (0x00629be8 and 0x00629c28) selected by the bit masks in the record at edi (+0x18, +0x24 and
 // +0x10 masked by 0x00629be4 / 0x00629be0), scales the two differences by the 18.13 factors eax and
 // edx, clamps the sum to 0..0x7f and stores it at esi+0x1a8+k. Finally esi+0x1c4 = 0x20.
 // Registers are all restored; the flags left behind are those of the loop's final `cmp ebx, 4`.
-void __cdecl FUN_004372ca(gp4::Regs* r) {
+void __cdecl CarColl_CalcWheelKicksFromHits_ESI_EDI(gp4::Regs* r) {
     const int32_t scaleA = (int32_t)r->eax;
     const int32_t scaleB = (int32_t)r->edx;
     uint8_t* const rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
@@ -55,4 +56,4 @@ void __cdecl FUN_004372ca(gp4::Regs* r) {
     // Last flag writer: cmp ebx, 4 with ebx == 4 (popal restores no flags).
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x004372ca, FUN_004372ca, "regs(eax:u32, edx:u32, edi:ptr[0x40]:bytes, esi:ptr[0x1d0]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004372ca, CarColl_CalcWheelKicksFromHits_ESI_EDI, "regs(eax:u32, edx:u32, edi:ptr[0x40]:bytes, esi:ptr[0x1d0]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -8,8 +8,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004129e0
-void __cdecl FUN_004129e0(gp4::Regs* r) {
+void __cdecl Steer_MovePointAlongCarYaw_ESI_EAXdist(gp4::Regs* r) {
     uint32_t* target = reinterpret_cast<uint32_t*>(static_cast<uintptr_t>(r->esi));
     const int32_t value = static_cast<int32_t>(r->eax);
     // push eax ; imul [0x623ef4] ; sar eax, 6 ; add [esi], eax ; pop eax
@@ -32,4 +33,4 @@ void __cdecl FUN_004129e0(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(static_cast<uint64_t>(secondProduct) >> 32);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004129e0, FUN_004129e0, "regs(eax:u32, esi:ptr[0x40]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004129e0, Steer_MovePointAlongCarYaw_ESI_EAXdist, "regs(eax:u32, esi:ptr[0x40]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

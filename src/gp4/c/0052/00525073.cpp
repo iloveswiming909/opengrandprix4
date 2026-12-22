@@ -11,8 +11,9 @@
 // be negative. Every other path restores the old index (pop) and returns CF = 0 (clc).
 // The `add esp, 4` makes the other arithmetic flags of the CF = 1 exit a function of the stack
 // pointer (pinned oracle model: PF only).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00525073
-void __cdecl FUN_00525073(gp4::Regs* r) {
+void __cdecl TrackCam_TryStepBackToPrevCamera_CF(gp4::Regs* r) {
     const uint32_t saved = GP4_GLOBAL(uint32_t, 0x00679bd8);
     GP4_GLOBAL(uint8_t, 0x0066d7a6) = static_cast<uint8_t>(GP4_GLOBAL(uint8_t, 0x0066d7a6) | 0x40u);
     gp4::Regs c = *r;
@@ -77,4 +78,4 @@ void __cdecl FUN_00525073(gp4::Regs* r) {
         r->eflags = gp4::flags::merge(r->eflags, f & ~gp4::flags::CF);
     }
 }
-GP4_IMPL(0x00525073, FUN_00525073, "regs(ecx:u32) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptrtab_00524fa4+ring_00525205+pos_00525073")
+GP4_IMPL(0x00525073, TrackCam_TryStepBackToPrevCamera_CF, "regs(ecx:u32) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptrtab_00524fa4+ring_00525205+pos_00525073")

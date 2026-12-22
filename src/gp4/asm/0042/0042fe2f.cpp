@@ -49,6 +49,7 @@ struct Unknown_0042fe2f_Car {
     uint8_t Flags273;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042fe2f
 // Looks through the car-order list (words at 0x0066fe3c, starting 3 slots before the car's own
 // index +0x7d, at most 10 entries, a 0xffff word ends it) for a car ahead on the track that
@@ -59,7 +60,7 @@ struct Unknown_0042fe2f_Car {
 // when [0x7c2ea9] is 0x80) of its speed word +0x9a (>= 0x10). A hit sets bit 0 of +0x273 and
 // returns CF = 0, otherwise CF = 1. ebx is left at the last car examined; eax and edx carry the
 // last words computed; ecx and edi are restored.
-void __cdecl FUN_0042fe2f(gp4::Regs* r) {
+void __cdecl AiPit_CheckPitCarCloseBehind_CF(gp4::Regs* r) {
     Unknown_0042fe2f_Car* self = reinterpret_cast<Unknown_0042fe2f_Car*>(static_cast<uintptr_t>(r->esi));
     uint32_t eax = r->eax;
     uint32_t edx = r->edx;
@@ -140,4 +141,4 @@ void __cdecl FUN_0042fe2f(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | (exitFlags & 0x8d4u) | 1u;
 }
-GP4_IMPL(0x0042fe2f, FUN_0042fe2f, "regs(eax:u32, edx:u32, esi:rec[0x66fef0,0x41c,0..21]) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); cases=500; globals=fuzz:i32+layout=list_0066fe3c+cars_0066fef0+state_004059ef+carx_0042fe2f")
+GP4_IMPL(0x0042fe2f, AiPit_CheckPitCarCloseBehind_CF, "regs(eax:u32, edx:u32, esi:rec[0x66fef0,0x41c,0..21]) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); cases=500; globals=fuzz:i32+layout=list_0066fe3c+cars_0066fef0+state_004059ef+carx_0042fe2f")

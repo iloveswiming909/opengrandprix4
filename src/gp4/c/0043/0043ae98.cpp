@@ -27,13 +27,14 @@ struct Unknown_0063bd7c {
 };
 static_assert(sizeof(Unknown_0063bd7c) == 0x78, "record stride");
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043ae98
 // pushal/popal wrapper (every GPR is preserved). If the byte flag [0x0063bcfc + ecx] is
 // clear it returns CF = 0. Otherwise it measures the signed distance, via 0x004062b1,
 // between eax and the car record 0x008943a0 + rec[ecx].Unknown64 (rec = 0x0063bd7c +
 // ecx * 0x78) and returns CF = 1 when |distance| < edx (signed), else CF = 0. The other
 // flags are those of the last cmp (cmp byte [..], 0 for the clear case; cmp |distance|, edx).
-void __cdecl FUN_0043ae98(gp4::Regs* r) {
+void __cdecl PhysBody_IsSlotWithinSegDist_ECX_EAX_EDX_CF(gp4::Regs* r) {
     const uint32_t index = r->ecx;
     uint32_t flags;
     if (GP4_ARRAY(uint8_t, 0x0063bcfc)[index] == 0u) {
@@ -59,4 +60,4 @@ void __cdecl FUN_0043ae98(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043ae98, FUN_0043ae98, "regs(eax:u32, ecx:u32[0..63], edx:u32) -> (cf, pf, af, zf, sf, of); globals=layout=bytes_0063bcfc")
+GP4_IMPL(0x0043ae98, PhysBody_IsSlotWithinSegDist_ECX_EAX_EDX_CF, "regs(eax:u32, ecx:u32[0..63], edx:u32) -> (cf, pf, af, zf, sf, of); globals=layout=bytes_0063bcfc")

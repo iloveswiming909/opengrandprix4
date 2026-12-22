@@ -36,6 +36,7 @@ static inline uint32_t clampWeight(uint32_t value) {
     return value;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042adeb
 // pushal/popal wrapper (esi = car, ebx = the other car): looks ahead [0x603ea0] bytes of track
 // records from the car's segment [esi+0x1c] (lap wrap / pit end clamp), derives the two side
@@ -43,7 +44,7 @@ static inline uint32_t clampWeight(uint32_t value) {
 // 0x603d9c, scales one of them by [0x601b4c] when bit 5 of byte +0x51 is set, combines them with
 // the pair 0x0042e494 / 0x0042e330 / 0x0042ad15 leaves in 0x601b5c / 0x601b60 and stores 0 or
 // 0xff into 0x604155. Only the flags of the last compare escape.
-void __cdecl FUN_0042adeb(gp4::Regs* r) {
+void __cdecl AiTraffic_ChoosePassSideByFreeSpace(gp4::Regs* r) {
     gp4::Regs s = *r;
     s.st_in = 0;
     s.st_out = 0;
@@ -159,4 +160,4 @@ void __cdecl FUN_0042adeb(gp4::Regs* r) {
     // popal: every register comes back; the flags are those of the last compare.
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042adeb, FUN_0042adeb, "regs(esi:ptr[0x420]:layout=car_004129fa+rec_00412b88, ebx:ptr[0x225]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=ring_008943a0+ring_00405a12+links_00405a12+state_0042bb90+bounds_0042e330+state_0042adeb")
+GP4_IMPL(0x0042adeb, AiTraffic_ChoosePassSideByFreeSpace, "regs(esi:ptr[0x420]:layout=car_004129fa+rec_00412b88, ebx:ptr[0x225]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=ring_008943a0+ring_00405a12+links_00405a12+state_0042bb90+bounds_0042e330+state_0042adeb")

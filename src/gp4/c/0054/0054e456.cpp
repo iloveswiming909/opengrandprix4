@@ -9,8 +9,9 @@
 // whole register file is saved (pushal/popal); the flags are those of the loop-closing
 // `dec ecx` / the initial `or ecx, ecx`, i.e. a zero result with CF=0 (the preceding
 // `cmp byte ptr [edi], 0` never carries).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054e456
-void __cdecl FUN_0054e456(gp4::Regs* r) {
+void __cdecl Lang_NamesToDisplayCase(gp4::Regs* r) {
     uint32_t count = GP4_GLOBAL(uint32_t, 0x00838b91);
     const uint32_t* table = GP4_ARRAY(const uint32_t, 0x00838b99);
 
@@ -39,4 +40,4 @@ void __cdecl FUN_0054e456(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(0));
 }
-GP4_IMPL(0x0054e456, FUN_0054e456, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=strs_00838b91+xlat_00833d18")
+GP4_IMPL(0x0054e456, Lang_NamesToDisplayCase, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=strs_00838b91+xlat_00833d18")

@@ -5,8 +5,9 @@
 // bit is set. Output: eax = the group of parts reachable from the lowest set bit of ebp (CF clear),
 // or CF set with eax unchanged when ebp has no bit in 0..22. Every other register is preserved;
 // the flags always end as ZF|PF set, AF/SF/OF clear (the last flag writer produced zero).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004447b2
-void __cdecl FUN_004447b2(gp4::Regs* r) {
+void __cdecl CarParts_ExtractNextConnectedGroup_EBP_CF(gp4::Regs* r) {
     uint32_t pending = r->ebp;
     uint32_t group = r->eax;
     uint32_t carry = 1u;
@@ -39,4 +40,4 @@ void __cdecl FUN_004447b2(gp4::Regs* r) {
     r->eax = group;
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u | carry;
 }
-GP4_IMPL(0x004447b2, FUN_004447b2, "regs(eax:u32, ebp:u32) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x004447b2, CarParts_ExtractNextConnectedGroup_EBP_CF, "regs(eax:u32, ebp:u32) -> (eax, cf, pf, af, zf, sf, of)")

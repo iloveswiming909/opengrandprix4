@@ -45,8 +45,9 @@ static inline uint16_t adjust_0054eb99(const gp4::Regs* r, Level_0054eb99* level
 // Walks the item list of the header [0x0082fd34] (+0x1c, next at +0): every node with flag 0x80 is offset
 // by the level it names (+0x12 = depth along the header's parent chain) and the flag is cleared. Exit:
 // eax = 0, edi = 0, esi = the last level used (entry esi if none), flags of `or edi, edi`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054eb99
-void __cdecl FUN_0054eb99(gp4::Regs* r) {
+void __cdecl Tooltip_ResolveRelativeRegionsOfMenu(gp4::Regs* r) {
     Level_0054eb99* const header = GP4_GLOBAL(Level_0054eb99*, 0x0082fd34);
     uint32_t esi = r->esi;
     for (Node_0054eb99* node = static_cast<Node_0054eb99*>(header->Unknown1C); node != nullptr; node = node->Next) {
@@ -83,4 +84,4 @@ void __cdecl FUN_0054eb99(gp4::Regs* r) {
     r->edi = 0u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(0u));
 }
-GP4_IMPL(0x0054eb99, FUN_0054eb99, "regs(esi:u32) -> (eax, esi, edi, cf, pf, af, zf, sf, of); globals=layout=hdr_0054eb99")
+GP4_IMPL(0x0054eb99, Tooltip_ResolveRelativeRegionsOfMenu, "regs(esi:u32) -> (eax, esi, edi, cf, pf, af, zf, sf, of); globals=layout=hdr_0054eb99")

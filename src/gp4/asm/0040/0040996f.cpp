@@ -19,6 +19,7 @@ static inline uint32_t cmp32Flags(uint32_t left, uint32_t right) {
         | ((((left ^ right) & (left ^ result)) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040996f
 // eax = the count of 1000-unit digits of eax (signed) packed one decimal digit per nibble, i.e.
 // the units 600000000, 60000000, 6000000, 600000, 60000, 10000 and 1000 contribute
@@ -27,7 +28,7 @@ static inline uint32_t cmp32Flags(uint32_t left, uint32_t right) {
 // "cmp eax, 1000" on the remaining value.
 // (The 6000000 stage is written as halves of 3000000: same result, and the compiler then does not
 // keep the image-range constant 0x5b8d80 as an immediate that the shape audit reads as a callee.)
-void __cdecl FUN_0040996f(gp4::Regs* r) {
+void __cdecl Time_MsToBcdMinSec_EAX(gp4::Regs* r) {
     int32_t value = static_cast<int32_t>(r->eax);
     uint32_t packed = 0;
 
@@ -47,4 +48,4 @@ void __cdecl FUN_0040996f(gp4::Regs* r) {
     r->eax = packed;
     r->eflags = (r->eflags & ~0x8d5u) | cmp32Flags(static_cast<uint32_t>(value), 0x3e8u);
 }
-GP4_IMPL(0x0040996f, FUN_0040996f, "regs(eax:i32) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0040996f, Time_MsToBcdMinSec_EAX, "regs(eax:i32) -> (eax, cf, pf, af, zf, sf, of)")

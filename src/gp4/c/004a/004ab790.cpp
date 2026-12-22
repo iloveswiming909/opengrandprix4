@@ -53,7 +53,7 @@ static int32_t FToI(const Ext& v) {
 // reports below Cap, pushes the new scale through FUN_004874a0 and, when commit == 0,
 // mirrors it into the DAT_0064b358 table.
 // FUNCTION: GP4 0x004ab790
-void __fastcall FUN_004ab790(Obj_004ab790* self, void* /*edx*/, void** table, int32_t commit) {
+void __fastcall SceneParams_DistributeBudget(Obj_004ab790* self, void* /*edx*/, void** table, int32_t commit) {
     // CRT pow wrapper 0x005dbcd0: st0 = base, st1 = exponent -> st0 = base ^ exponent.
     gp4::Regs c = {};
     c.st_in = 2;
@@ -114,5 +114,5 @@ void __fastcall FUN_004ab790(Obj_004ab790* self, void* /*edx*/, void** table, in
         ++r;
     }
 }
-GP4_IMPL(0x004ab790, FUN_004ab790,
+GP4_IMPL(0x004ab790, SceneParams_DistributeBudget,
     "thiscall(ptr[0x46ac]:{0x08*8/0x1c:i32[0..24], 0x0c*8/0x1c:i32[0..3], 0x10*8/0x1c:f32{=0,0.25,1.0,8.0,64.0}, 0x14*8/0x1c:f32{=-64.0,-4.0,-0.5,0,0.5,2.0,64.0}, 0x20*8/0x1c:i32[-32..256], 0x3c30:i32[0..8], 0x3c3c:u32[0..64], 0x3c40:f32{=0.5,1.0,2.0,4.0}, 0x469c:ptr[0xec]:{0xe8:i32[0..256]}, 0x46a0:u8{=0,1}, 0x46a8:i32[0..256]}, ptr[0x68]:{0*25/4:ptr[0x4800]:{0x174*25/0x2a0:u8{=0,1}, 0x17c*25/0x2a0:u32{=0,0,1}, 0x194*0x400/4:u32[0..3], 0x1194*0x400/4:u32[0..3], 0x2194*0x400/4:u32[0..3], 0x3194*0x2d0/4:u32[0..3], 0x178:u32{=0x400000,0x500000,0x640000}, 0x418:u32{=0x400000,0x500000,0x640000}, 0x6b8:u32{=0x400000,0x500000,0x640000}, 0x958:u32{=0x400000,0x500000,0x640000}}}, i32{=0,1}) -> void; globals=fuzz:i32")

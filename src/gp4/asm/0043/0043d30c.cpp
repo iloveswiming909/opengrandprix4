@@ -50,8 +50,9 @@ static inline uint32_t stepBack(uint32_t position, uint32_t* flags) {
 // +0xca of the next record is at least 0xc0 above the previous one (signed), then [0x6269a8] more.
 // ebx ends on the record after the last visited and ecx on 0 (loop); eax and ebp are saved and
 // restored; the flags are those of the last wrap compare/add.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043d30c
-void __cdecl FUN_0043d30c(gp4::Regs* r) {
+void __cdecl TrackSeg_MarkNoRoomApproach_EDI_DL(gp4::Regs* r) {
     const uint8_t mask = static_cast<uint8_t>(r->edx);
     uint32_t position = r->edi;
     uint32_t flags = 0;
@@ -91,4 +92,4 @@ void __cdecl FUN_0043d30c(gp4::Regs* r) {
     r->ecx = 0u;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043d30c, FUN_0043d30c, "regs(edi:rec[0x8943a0,0x160,0..25], edx:u32) -> (ebx, ecx, cf, pf, af, zf, sf, of); globals=layout=ring_0043d30c")
+GP4_IMPL(0x0043d30c, TrackSeg_MarkNoRoomApproach_EDI_DL, "regs(edi:rec[0x8943a0,0x160,0..25], edx:u32) -> (ebx, ecx, cf, pf, af, zf, sf, of); globals=layout=ring_0043d30c")

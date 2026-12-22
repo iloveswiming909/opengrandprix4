@@ -39,23 +39,25 @@ struct MarshalCrewTemplateRecord {
 };
 #pragma pack(pop)
 
-#define DAT_00a96b20 GP4_GLOBAL(int32_t, 0x00a96b20)
-#define DAT_00a96b24 GP4_GLOBAL(int32_t, 0x00a96b24)
-#define DAT_00a96b28 GP4_GLOBAL(int32_t, 0x00a96b28)
-#define DAT_00aa1b28 GP4_GLOBAL(int32_t, 0x00aa1b28)
+#define g_nMarshalReq_QueueHead GP4_GLOBAL(int32_t, 0x00a96b20)
+#define g_nMarshalReq_QueueTail GP4_GLOBAL(int32_t, 0x00a96b24)
+#define g_nMarshalCrew_NextSearchStart GP4_GLOBAL(int32_t, 0x00a96b28)
+#define g_nCrewSys_NumMarshalCrews GP4_GLOBAL(int32_t, 0x00aa1b28)
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nCrewSys_NumMarshalCrews, g_nMarshalCrew_NextSearchStart, g_nMarshalReq_QueueHead, g_nMarshalReq_QueueTail.
 // FUNCTION: GP4 0x004e81a0
 int __cdecl MarshalCrew_AssignQueuedFlagPosts() {
     MarshalCrewTemplateRecord* templates = GP4_ARRAY(MarshalCrewTemplateRecord, 0x00a96288);
     int32_t* queue = GP4_ARRAY(int32_t, 0x00a95ad0);
 
-    int32_t head = DAT_00a96b20;
-    if (head == DAT_00a96b24) {
-        return DAT_00a96b24;
+    int32_t head = g_nMarshalReq_QueueHead;
+    if (head == g_nMarshalReq_QueueTail) {
+        return g_nMarshalReq_QueueTail;
     }
 
-    const int32_t numCrews = DAT_00aa1b28;
-    int32_t searchStart = DAT_00a96b28;
+    const int32_t numCrews = g_nCrewSys_NumMarshalCrews;
+    int32_t searchStart = g_nMarshalCrew_NextSearchStart;
 
     for (;;) {
         const int32_t post = queue[head];
@@ -76,7 +78,7 @@ int __cdecl MarshalCrew_AssignQueuedFlagPosts() {
 
         const int32_t foundQuotient = (crew + 1) / numCrews;
         searchStart = (crew + 1) % numCrews;
-        DAT_00a96b28 = searchStart;
+        g_nMarshalCrew_NextSearchStart = searchStart;
         if (crew == -1) {
             return foundQuotient;
         }
@@ -101,9 +103,9 @@ int __cdecl MarshalCrew_AssignQueuedFlagPosts() {
         GP4_ARRAY(MarshalCrewRecord, 0x00a94f70)[crew].Field38 = 0;
 
         head = (head + 1) % 51;
-        DAT_00a96b20 = head;
-        if (head == DAT_00a96b24) {
-            return DAT_00a96b24;
+        g_nMarshalReq_QueueHead = head;
+        if (head == g_nMarshalReq_QueueTail) {
+            return g_nMarshalReq_QueueTail;
         }
     }
 }

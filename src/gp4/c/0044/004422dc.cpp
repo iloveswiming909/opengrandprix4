@@ -24,8 +24,9 @@ static inline uint32_t incFlags32(uint32_t before) {
 // 0x0066d8c8, 0x007c2e9c, 0x0066d898, 0x0066d83c and copies the word 0x007c2eb8 to 0x0066d89a. ebx ends one
 // past the scanned bytes, ecx is 0 and dl holds the last byte stored to the two targets; the flags are those
 // of the final `inc ebx` (CF stays clear from the `test`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004422dc
-void __cdecl FUN_004422dc(gp4::Regs* r) {
+void __cdecl Players_AssignDriverIds_ResetDriverSwitch(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x0066d87d) = 0;
     GP4_GLOBAL(uint8_t, 0x0066d896) = 0;
 
@@ -70,4 +71,4 @@ void __cdecl FUN_004422dc(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | incFlags32(pointer - 1u);
 }
-GP4_IMPL(0x004422dc, FUN_004422dc, "regs(edx:u32) -> (eax, ebx, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=order_00675958")
+GP4_IMPL(0x004422dc, Players_AssignDriverIds_ResetDriverSwitch, "regs(edx:u32) -> (eax, ebx, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=order_00675958")

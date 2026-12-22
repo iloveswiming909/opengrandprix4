@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040857f
-void __cdecl FUN_0040857f() {
+void __cdecl Session_OnEntry_LimitLaunchCtrlAndResetHudState() {
     GP4_GLOBAL(uint8_t, 0x0062fb4b) = 0xff;
     if ((GP4_GLOBAL(uint16_t, 0x007ad892) & 0x40) == 0) {
         GP4_GLOBAL(uint8_t, 0x0062fb4b) = 0;
@@ -18,4 +19,4 @@ void __cdecl FUN_0040857f() {
     gp4::cdecl_<0x0040bcb9, void>();
     gp4::cdecl_<0x00433f30, void>();
 }
-GP4_IMPL(0x0040857f, FUN_0040857f, "cdecl() -> void; globals=fuzz:i32+layout=state_00433faa")
+GP4_IMPL(0x0040857f, Session_OnEntry_LimitLaunchCtrlAndResetHudState, "cdecl() -> void; globals=fuzz:i32+layout=state_00433faa")

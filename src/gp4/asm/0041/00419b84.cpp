@@ -49,8 +49,9 @@ static inline int32_t scaledQuotient(int32_t value, int32_t divisor, int32_t* re
 // divides both [0x637fc8] (cleared to zero first) and that sum by max(word at +0xb2, 0x200) in
 // 24.8 fixed point; the results go to [0x637f60] (plus [0x637f98]) and [0x637f64] / [0x638cec]
 // (plus [0x637fa0] unless the byte [0x622485] is set).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00419b84
-void __cdecl FUN_00419b84(gp4::Regs* r) {
+void __cdecl CarPerfTab_CalcLinearAccel_ESI(gp4::Regs* r) {
     const Unknown_00419b84* body = reinterpret_cast<const Unknown_00419b84*>(r->esi);
     uint8_t* records = GP4_ARRAY(uint8_t, 0x006380d8);
 
@@ -84,4 +85,4 @@ void __cdecl FUN_00419b84(gp4::Regs* r) {
     r->edx = (uint32_t)remainder;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00419b84, FUN_00419b84, "regs(esi:ptr[0xba]:bytes) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sums_00419f9e")
+GP4_IMPL(0x00419b84, CarPerfTab_CalcLinearAccel_ESI, "regs(esi:ptr[0xba]:bytes) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sums_00419f9e")

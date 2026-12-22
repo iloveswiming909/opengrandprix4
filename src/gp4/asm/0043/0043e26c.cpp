@@ -5,6 +5,7 @@ static inline uint32_t withLow16(uint32_t reg, uint16_t value) {
     return (reg & 0xffff0000u) | value;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043e26c
 // esi = car record, [esi+0x1c] = its track-segment record (0x160-byte ring at 0x008943a0).
 // Per-frame car update: resets the per-frame flags, publishes position/heading/speed to the
@@ -12,7 +13,7 @@ static inline uint32_t withLow16(uint32_t reg, uint16_t value) {
 // 0x415ef6; a down-change draws 0x401462 for bit 7 of +0x86), the segment walk 0x427396, then
 // derives +0x66 (clamped +-0x6000), the heading rate +0xac and the new position via 0x426ff4 /
 // 0x4046d1, finishing with 0x435aa4.
-void __cdecl FUN_0043e26c(gp4::Regs* r) {
+void __cdecl RefLap_StepCarOnRacingLine_ESI(gp4::Regs* r) {
     gp4::Regs s = *r;
     s.st_in = 0;
     s.st_out = 0;
@@ -143,4 +144,4 @@ void __cdecl FUN_0043e26c(gp4::Regs* r) {
     r->ebp = s.ebp;
     r->eflags = s.eflags;
 }
-GP4_IMPL(0x0043e26c, FUN_0043e26c, "regs(esi:ptr[0x420]:layout=car_004129fa+rec_00412b88+rec_00426947) -> (eax, ebx, ecx, edx, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=engine_00413606+state_0041e500+state_0041242f+state_0066d8c0+ring_008943a0+ring_00405a12+links_00405a12+bank_004279ab+state_00405489+state_00426947+state_00427880+frac_00624790+state_0043e26c")
+GP4_IMPL(0x0043e26c, RefLap_StepCarOnRacingLine_ESI, "regs(esi:ptr[0x420]:layout=car_004129fa+rec_00412b88+rec_00426947) -> (eax, ebx, ecx, edx, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=engine_00413606+state_0041e500+state_0041242f+state_0066d8c0+ring_008943a0+ring_00405a12+links_00405a12+bank_004279ab+state_00405489+state_00426947+state_00427880+frac_00624790+state_0043e26c")

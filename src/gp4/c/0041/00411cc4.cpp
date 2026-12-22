@@ -48,12 +48,13 @@ struct Unknown_Record_00601510 {
 };
 static_assert(sizeof(Unknown_Record_00601510) == 0x158, "record stride");
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00411cc4
 // ecx = record index, st0 = the angle-like input. When round(rec.+0x70 * K) (K = 0x00601450)
 // is below -2, the signed factor (1 - sign(st0) * rec.+0x18) * rec.+0x78 is stored to rec.+0xe0
 // and 0x00411e17 is run on the record's coefficient block (rec+0xc8); the result is
 // scaled by the integer table 0x0062f860[index] and by 0x006f2b9c. Otherwise the result is 0.
-void __cdecl FUN_00411cc4(gp4::Regs* r) {
+void __cdecl Tyre_Pacejka_PureLateralForce_ECX(gp4::Regs* r) {
     using namespace gp4::x87;
     const uint32_t index = r->ecx;
     const uint64_t product = static_cast<uint64_t>(0x158u) * index;   // mul ecx
@@ -100,4 +101,4 @@ void __cdecl FUN_00411cc4(gp4::Regs* r) {
     r->eflags = (r->eflags & ~0x8d5u) | flags;
     set_out_st(r, 0, result);
 }
-GP4_IMPL(0x00411cc4, FUN_00411cc4, "regs(ecx:u32[0..3], st0:f64) -> (eax, edx, st0, cf, pf, af, zf, sf, of); globals=layout=tyre_00601510")
+GP4_IMPL(0x00411cc4, Tyre_Pacejka_PureLateralForce_ECX, "regs(ecx:u32[0..3], st0:f64) -> (eax, edx, st0, cf, pf, af, zf, sf, of); globals=layout=tyre_00601510")

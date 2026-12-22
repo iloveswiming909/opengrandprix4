@@ -4,8 +4,9 @@
 // When the dword [0x838bc8] is nonzero, runs the command dispatcher 0x00531f9c with command 0x75 and
 // edx = [0x838bcc] (the dispatcher's eax/flags come back). edx holds the checked dword on every path;
 // the flags are those of `or edx, edx` when it is zero, else those the dispatcher leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054c91b
-void __cdecl FUN_0054c91b(gp4::Regs* r) {
+void __cdecl Lang_FreeStrFileBufferAtClosedown(gp4::Regs* r) {
     const uint32_t flag = GP4_GLOBAL(uint32_t, 0x00838bc8);
     const uint32_t arith = gp4::flags::logic32(flag);
     r->edx = flag;
@@ -22,4 +23,4 @@ void __cdecl FUN_0054c91b(gp4::Regs* r) {
     gp4::call_regs(0x00531f9c, c);
     *r = c;
 }
-GP4_IMPL(0x0054c91b, FUN_0054c91b, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x00838bc8:u32{=0,1,0xffffffff}}")
+GP4_IMPL(0x0054c91b, Lang_FreeStrFileBufferAtClosedown, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x00838bc8:u32{=0,1,0xffffffff}}")

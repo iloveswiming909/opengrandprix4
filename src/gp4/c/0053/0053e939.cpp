@@ -7,8 +7,9 @@
 // +0x10/+0x14 the words at node +8/+0xa, +0x18/+0x1c their averages ((+4 + +8) >> 1, (+6 + +0xa) >> 1).
 // The number of entries goes to [0x82fefb]. On exit esi is the last node, ebx the hop count, ecx the entry
 // count, edi the end of the table, eax/edx the last values loaded; the flags are those of `cmp dword [esi], 0`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053e939
-void __cdecl FUN_0053e939(gp4::Regs* r) {
+void __cdecl MenuNav_BuildFocusableItemTable_ESI(gp4::Regs* r) {
     uint32_t node = r->esi;
     uint32_t eax = r->eax;
     uint32_t edx = r->edx;
@@ -48,4 +49,4 @@ void __cdecl FUN_0053e939(gp4::Regs* r) {
     r->edi = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(entry));
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(0u, 0u));
 }
-GP4_IMPL(0x0053e939, FUN_0053e939, "regs(eax:u32, edx:u32, esi:ptr[0x28]:layout=lnode1_0053e612) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0053e939, MenuNav_BuildFocusableItemTable_ESI, "regs(eax:u32, edx:u32, esi:ptr[0x28]:layout=lnode1_0053e612) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of)")

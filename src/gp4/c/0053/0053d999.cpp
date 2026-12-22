@@ -3,8 +3,9 @@
 // push ecx / edi = [0x82fd34] / do edi = [edi] while (--ecx) / pop ecx: follows the pointer chain
 // starting at [0x82fd34] ecx times (ecx = 1: one dereference of the global's target) and returns
 // the last link in edi; ecx is restored by the pop and `loop` leaves the flags alone.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053d999
-void __cdecl FUN_0053d999(gp4::Regs* r) {
+void __cdecl Menu_GetItemByNo_ECX_RetEDI(gp4::Regs* r) {
     uint32_t edi = GP4_GLOBAL(uint32_t, 0x0082fd34);
     uint32_t count = r->ecx;
     do {
@@ -13,4 +14,4 @@ void __cdecl FUN_0053d999(gp4::Regs* r) {
     } while (count != 0u);
     r->edi = edi;
 }
-GP4_IMPL(0x0053d999, FUN_0053d999, "regs(ecx:u32[1..4]) -> (edi); globals=fuzz:i32+layout=chain_0082fd34")
+GP4_IMPL(0x0053d999, Menu_GetItemByNo_ECX_RetEDI, "regs(ecx:u32[1..4]) -> (edi); globals=fuzz:i32+layout=chain_0082fd34")

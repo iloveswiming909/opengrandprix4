@@ -6,8 +6,9 @@
 // Returns the word in ax (upper half of eax kept), or eax = 0 when the queue is
 // empty. Leaves the flags of the last compare; edi is preserved.
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052d7e2
-void __cdecl FUN_0052d7e2(gp4::Regs* r) {
+void __cdecl KeyQueue_PopEventWord(gp4::Regs* r) {
     uint32_t rd = GP4_GLOBAL(uint32_t, 0x008245c4);
     const uint32_t wr = GP4_GLOBAL(uint32_t, 0x008245c0);
     uint32_t arith;
@@ -23,4 +24,4 @@ void __cdecl FUN_0052d7e2(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0052d7e2, FUN_0052d7e2, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keyq_008245c0")
+GP4_IMPL(0x0052d7e2, KeyQueue_PopEventWord, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keyq_008245c0")

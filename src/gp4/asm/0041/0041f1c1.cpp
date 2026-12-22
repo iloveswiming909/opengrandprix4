@@ -12,8 +12,9 @@ struct Unknown_0041f1c1_Esi {
 
 // Calls 0x0041f02b with eax = sign-extended word +0x0e and edx = sign-extended word +0x90 of the
 // record in esi (edi holds the second record), and stores its result at +0x240.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041f1c1
-void __cdecl FUN_0041f1c1(gp4::Regs* r) {
+void __cdecl Car_UpdateWheelWetness_ESI_EDI(gp4::Regs* r) {
     Unknown_0041f1c1_Esi* rec = reinterpret_cast<Unknown_0041f1c1_Esi*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs callee = *r;
@@ -29,4 +30,4 @@ void __cdecl FUN_0041f1c1(gp4::Regs* r) {
     r->edx = callee.edx;
     r->eflags = (r->eflags & ~0x8d5u) | (callee.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0041f1c1, FUN_0041f1c1, "regs(esi:ptr[0x248]:bytes, edi:rec[0x8943a0,0x160,0..25]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=surf_0041f02b")
+GP4_IMPL(0x0041f1c1, Car_UpdateWheelWetness_ESI_EDI, "regs(esi:ptr[0x248]:bytes, edi:rec[0x8943a0,0x160,0..25]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=surf_0041f02b")

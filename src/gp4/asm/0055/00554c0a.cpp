@@ -12,11 +12,12 @@ static inline void copy14(uint32_t dstAddr, uint32_t srcAddr) {
     }
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00554c0a
-void __cdecl FUN_00554c0a(gp4::Regs* r) {
+void __cdecl TrackShade_ShiftNextRowToCurrent(gp4::Regs* r) {
     (void)r;
     copy14(0x00871cb0u, 0x00871ce8u);
     copy14(0x00872ab0u, 0x00872ae8u);
     copy14(0x008738b0u, 0x008738e8u);
 }
-GP4_IMPL(0x00554c0a, FUN_00554c0a, "regs() -> (); globals=fuzz:i32")
+GP4_IMPL(0x00554c0a, TrackShade_ShiftNextRowToCurrent, "regs() -> (); globals=fuzz:i32")

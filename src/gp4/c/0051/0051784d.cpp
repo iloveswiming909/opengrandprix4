@@ -10,8 +10,9 @@ static __declspec(noinline) uint32_t groupOffset(uint32_t group) {
 // the byte [0x88ff46] is 0xff), then draws element record 0xa through the gate 0x0051d25e with frame
 // 0 when bit 7 of [0x7ad88e] is set, else frame 1. pushal/popal restore every register, so only the
 // flags survive: those of the gate.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051784d
-void __cdecl FUN_0051784d(gp4::Regs* r) {
+void __cdecl HudIcon_DrawTvDirectorOnOffIcon(gp4::Regs* r) {
     const uint32_t buffer = GP4_GLOBAL(uint32_t, 0x00874ee4);
     const uint32_t group = 0xdu;
 
@@ -34,4 +35,4 @@ void __cdecl FUN_0051784d(gp4::Regs* r) {
     gp4::call_regs(0x0051d25e, c);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0051784d, FUN_0051784d, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=gfx_0051d1df; gfields={0x007ad88e:u8{=0,0x80,0xff}, 0x0088ff46:u8{=0,0xff}}")
+GP4_IMPL(0x0051784d, HudIcon_DrawTvDirectorOnOffIcon, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=gfx_0051d1df; gfields={0x007ad88e:u8{=0,0x80,0xff}, 0x0088ff46:u8{=0,0xff}}")

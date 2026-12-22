@@ -11,14 +11,16 @@ struct Unknown_006380d8 {
 };
 static_assert(sizeof(Unknown_006380d8) == 0x300, "record stride");
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_anRotMatBody_SinCos_6, g_dConst_1Div16384, g_dConst_2PowMinus14, g_nWheel_SideForceScaleQ14.
 // FUNCTION: GP4 0x00419ccf
 // For each of the four records: the complex product (via 0x00401d41, all in extended
 // precision on the x87 stack) of
-//   (rec.Unknown34 * DAT_00625a18 * DAT_006f2b9c  +  i * rec.Unknown3C)   and
-//   (DAT_00623ee0 * DAT_006f29f4  +  i * -(DAT_00623edc * DAT_006f29f4)),
+//   (rec.Unknown34 * g_nWheel_SideForceScaleQ14 * g_dConst_2PowMinus14  +  i * rec.Unknown3C)   and
+//   (DAT_00623ee0 * g_dConst_1Div16384  +  i * -(g_anRotMatBody_SinCos_6 * g_dConst_1Div16384)),
 // real part stored (rounded) back to rec.Unknown34, imaginary part to rec.Unknown3C.
 // Leaves ebx at the end of the array (0x00638cd8) and the flags of the final cmp (equal).
-void __cdecl FUN_00419ccf(gp4::Regs* r) {
+void __cdecl Wheel_RotateForcesToGroundFrame(gp4::Regs* r) {
     using namespace gp4::x87;
     Unknown_006380d8* const rec = GP4_ARRAY(Unknown_006380d8, 0x006380d8);
 
@@ -50,4 +52,4 @@ void __cdecl FUN_00419ccf(gp4::Regs* r) {
     r->ebx = 0x00638cd8u;
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x00419ccf, FUN_00419ccf, "regs() -> (ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00419ccf, Wheel_RotateForcesToGroundFrame, "regs() -> (ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

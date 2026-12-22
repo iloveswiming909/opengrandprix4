@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00430d07
-void __cdecl FUN_00430d07(gp4::Regs* r) {
+void __cdecl AiTraffic_ClearLaneTablesAndLists(gp4::Regs* r) {
     // Clear two groups of counters (one every 8 bytes) ...
     int32_t* groupA = GP4_ARRAY(int32_t, 0x006041a4);
     groupA[-4] = 0;
@@ -42,4 +43,4 @@ void __cdecl FUN_00430d07(gp4::Regs* r) {
     r->esi = reinterpret_cast<uintptr_t>(record);
     r->eflags = (r->eflags & ~0x8d5u) | 0x10u;
 }
-GP4_IMPL(0x00430d07, FUN_00430d07, "regs() -> (ebx, ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00430d07, AiTraffic_ClearLaneTablesAndLists, "regs() -> (ebx, ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -4,8 +4,9 @@
 // [0x008429c4] = 0x6fc and enters the front-end screen loop 0x0054f1a1, which waits through
 // 0x0053d350 / 0x0053c8af; the poll reaches the message pump 0x00509b50 (via 0x0054a2c3) and so
 // PeekMessageA. Registers and flags come back as the callee leaves them.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005331fb
-void __cdecl FUN_005331fb(gp4::Regs* r) {
+void __cdecl Menu_Op59_RunFreeTrackChoice(gp4::Regs* r) {
     gp4::call_regs(0x0054f0fc, *r);
 }
-GP4_IMPL(0x005331fb, FUN_005331fb, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x005331fb, Menu_Op59_RunFreeTrackChoice, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")

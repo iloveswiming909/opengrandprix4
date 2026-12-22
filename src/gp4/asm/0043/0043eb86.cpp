@@ -21,8 +21,9 @@ static inline uint32_t subFlags(uint32_t left, uint32_t right) {
 
 // Reciprocal-style scale: 0x1000000 / clamp(|x|, 0x240) with x's sign; 0 stays 0.
 // The idiv leaves the flags of the preceding cmp/neg; edx and ebp are preserved.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043eb86
-void __cdecl FUN_0043eb86(gp4::Regs* r) {
+void __cdecl Math_RadiusToCurvature_EAX_RetEAX(gp4::Regs* r) {
     const uint32_t in = r->eax;
     uint32_t flags;
     uint32_t out = in;
@@ -48,4 +49,4 @@ void __cdecl FUN_0043eb86(gp4::Regs* r) {
     r->eax = out;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043eb86, FUN_0043eb86, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0043eb86, Math_RadiusToCurvature_EAX_RetEAX, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of)")

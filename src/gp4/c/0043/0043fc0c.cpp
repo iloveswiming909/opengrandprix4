@@ -6,8 +6,9 @@
 // Each callee sees the registers and flags the previous one left (0x0043fd0f reads the flags);
 // popal then restores every general register to its entry value but leaves the flags of the last
 // callee's last flag writer.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043fc0c
-void __cdecl FUN_0043fc0c(gp4::Regs* r) {
+void __cdecl RLCorner_BuildCornerTable_Main(gp4::Regs* r) {
     const uint32_t eax = r->eax;
     const uint32_t ebx = r->ebx;
     const uint32_t ecx = r->ecx;
@@ -30,4 +31,4 @@ void __cdecl FUN_0043fc0c(gp4::Regs* r) {
     r->edi = edi;
     r->ebp = ebp;
 }
-GP4_IMPL(0x0043fc0c, FUN_0043fc0c, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_0043fcc9+ring_0043f40d; replay_maxinsn=80000000")
+GP4_IMPL(0x0043fc0c, RLCorner_BuildCornerTable_Main, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_0043fcc9+ring_0043f40d; replay_maxinsn=80000000")

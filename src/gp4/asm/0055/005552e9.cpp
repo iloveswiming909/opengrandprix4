@@ -28,8 +28,9 @@ static inline uint8_t ScaleClamp(int32_t c, int32_t b, uint32_t* arith) {
 // and the previous one (edi-0xf4/-0xf2) are averaged; the signed bytes +0x84 and +0x87 are rotated by
 // them into (+0x82, +0x84) and (+0x85, +0x87) with clamping to -0x80..0x7f. All registers are
 // restored; the flags are those of the last clamp compare.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005552e9
-void __cdecl FUN_005552e9(gp4::Regs* r) {
+void __cdecl TrackSeg_RotateEdgeVectorsByHeading_EDI(gp4::Regs* r) {
     uint8_t* const rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     uint32_t arith = 0;
 
@@ -53,4 +54,4 @@ void __cdecl FUN_005552e9(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x005552e9, FUN_005552e9, "regs(esi:ptr[0x2c0]:u16{0x8000,0x4000,0xc000,0x0080,0}, edi:rel[esi,0x160,1..1]) -> (cf, pf, af, zf, sf, of); cases=800")
+GP4_IMPL(0x005552e9, TrackSeg_RotateEdgeVectorsByHeading_EDI, "regs(esi:ptr[0x2c0]:u16{0x8000,0x4000,0xc000,0x0080,0}, edi:rel[esi,0x160,1..1]) -> (cf, pf, af, zf, sf, of); cases=800")

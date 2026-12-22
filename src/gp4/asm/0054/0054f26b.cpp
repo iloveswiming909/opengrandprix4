@@ -4,8 +4,9 @@
 // Message handler (pushal ... popal): esi points at a packet whose words at +4, +6, +8 and +0xa are queued as
 // ebx, eax, ebp and ecx through the sorted-pool insert 0x00549db9, then 0x0052800e is run with edx = 4 * [0x007ad894]
 // + [0x00838e94] + 0x236. Every register is restored; the flags are those the last callee (0x0052800e) leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054f26b
-void __cdecl FUN_0054f26b(gp4::Regs* r) {
+void __cdecl TrackSelect_DrawSmallTrackMap_BmpBankNeverOpen(gp4::Regs* r) {
     const uint8_t* packet = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     gp4::Regs c = *r;
     c.ebx = *reinterpret_cast<const uint16_t*>(packet + 4);
@@ -22,4 +23,4 @@ void __cdecl FUN_0054f26b(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0054f26b, FUN_0054f26b, "regs(esi:ptr[0x40]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+trk_007ad894+slots_005388ed+cells_00527eae+slot8_005388ba+file_0054f26b")
+GP4_IMPL(0x0054f26b, TrackSelect_DrawSmallTrackMap_BmpBankNeverOpen, "regs(esi:ptr[0x40]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+trk_007ad894+slots_005388ed+cells_00527eae+slot8_005388ba+file_0054f26b")

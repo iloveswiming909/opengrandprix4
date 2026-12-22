@@ -9,6 +9,7 @@
 // When the 64-bit quotient would not fit (divisor <= high dword) the divisor itself is used and
 // the remainder is 0. Results go to 0x0082fcd0..0x0082fcec (each twice), 0x0082fcf0 = 2.
 // Outputs: edx = the last remainder, flags of the last `add eax, [0x008310cc]`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005426d3
 
 static inline uint32_t unmap(int32_t pixel, int32_t origin, uint32_t width, uint32_t zoom,
@@ -30,7 +31,7 @@ static inline uint32_t unmap(int32_t pixel, int32_t origin, uint32_t width, uint
     return q + base;
 }
 
-void __cdecl FUN_005426d3(gp4::Regs* r) {
+void __cdecl DatalogGraph_SetZoomRectToPlotArea(gp4::Regs* r) {
     uint32_t rem = 0;
     uint32_t q = 0;
 
@@ -63,4 +64,4 @@ void __cdecl FUN_005426d3(gp4::Regs* r) {
     r->edx = rem;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(q, base_y));
 }
-GP4_IMPL(0x005426d3, FUN_005426d3, "regs() -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x005426d3, DatalogGraph_SetZoomRectToPlotArea, "regs() -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -26,7 +26,7 @@ static __declspec(noinline) void SeekBack(uint32_t stream) {
 // tables: reads a dword, then for every entry allocates 0x20 bytes, reads 0x20 bytes into it, frees
 // the old entry and stores the new block.
 // FUNCTION: GP4 0x005b0af0
-void __fastcall FUN_005b0af0(Unknown_5b0af0* self, void* /*edx*/) {
+void __fastcall MixFile_ReadNameTables(Unknown_5b0af0* self, void* /*edx*/) {
     uint32_t value;
     gp4::cdecl_<0x004d4790, uint32_t>(self->Stream30, (uint32_t)&value, 4);
     if (value != GP4_GLOBAL(uint32_t, 0x0063f1c8)) {
@@ -48,5 +48,5 @@ void __fastcall FUN_005b0af0(Unknown_5b0af0* self, void* /*edx*/) {
         }
     }
 }
-GP4_IMPL(0x005b0af0, FUN_005b0af0,
+GP4_IMPL(0x005b0af0, MixFile_ReadNameTables,
          "thiscall(ptr[0x40]:{8:i32[0..2], 0xc:i32[0..2], 0x14:i32[0..2], 0x24:ptr[0x10]:{0*3/4:ptr[0x10]:u32{=0,0x1000}}, 0x30:u32{=0x9edc80}}) -> void; globals=layout=crtw_009edc80; gfields={0x009edc80:ptr[0x1000]:{0:u32{=0x454d414e,0}}, 0x009edc84:u32{=0x1000}}")

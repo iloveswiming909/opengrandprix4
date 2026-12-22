@@ -8,8 +8,9 @@ static inline uint32_t parityFlag8(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043edd3
-void __cdecl FUN_0043edd3(gp4::Regs* r) {
+void __cdecl TrackSeg_AvgLineHeadingStep_EDI_RetEAX(gp4::Regs* r) {
     const uint32_t record = r->edi;
     const uint32_t lowerBound = GP4_GLOBAL(uint32_t, 0x00891500);
 
@@ -40,4 +41,4 @@ void __cdecl FUN_0043edd3(gp4::Regs* r) {
         | (result == 0u ? 0x40u : 0u)
         | ((result >> 31) << 7);
 }
-GP4_IMPL(0x0043edd3, FUN_0043edd3, "regs(edi:rec[0x8943a0,0x160,0..25]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=ring_0043edd3")
+GP4_IMPL(0x0043edd3, TrackSeg_AvgLineHeadingStep_EDI_RetEAX, "regs(edi:rec[0x8943a0,0x160,0..25]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=ring_0043edd3")

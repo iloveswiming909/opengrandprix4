@@ -2,6 +2,7 @@
 
 enum : uint32_t { kArithFlags = 0x8d5u };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040bce6
 // Track-surface warm-up (wrapped by the pushal / popal shell 0x0040bd57). Clears [0x0063b81c] / [0x0063b814],
 // forms the step scale [0x00622828] = ((word 0x868558 + word 0x86855a) * [0x00622820]) >> 14 and its rate
@@ -9,7 +10,7 @@ enum : uint32_t { kArithFlags = 0x8d5u };
 // positions from the generator 0x0040142d into [0x0063b828] / [0x0063b82c], then runs the warm-up routines
 // 0x0040c3c8, 0x0040b652, 0x0040c204, 0x0040b68c, 0x0040c566 and the empty hook 0x0051fc60. One register
 // block is threaded through every callee and handed back.
-void __cdecl FUN_0040bce6(gp4::Regs* r) {
+void __cdecl Weather_InitForSession(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x0063b81c) = 0u;
     GP4_GLOBAL(uint32_t, 0x0063b814) = 0u;
 
@@ -50,4 +51,4 @@ void __cdecl FUN_0040bce6(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~kArithFlags) | (c.eflags & kArithFlags);
 }
-GP4_IMPL(0x0040bce6, FUN_0040bce6, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0+map_0040c43b+ring_0040c0ae+state_0040bec7+state_0040bce6")
+GP4_IMPL(0x0040bce6, Weather_InitForSession, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0+map_0040c43b+ring_0040c0ae+state_0040bec7+state_0040bce6")

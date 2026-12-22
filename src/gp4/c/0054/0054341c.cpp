@@ -5,8 +5,9 @@
 // 4 * index) over the four current option bytes at 0x00831377, skipping every 0xff byte (an unchanged
 // option). The loop leaves al = the last byte read, ecx = 0, esi/edi advanced by four; the flags are
 // those of the last `inc edi` (CF kept from the last `cmp al, 0xff`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054341c
-void __cdecl FUN_0054341c(gp4::Regs* r) {
+void __cdecl DatalogGraph_ApplyPresetToChannels(gp4::Regs* r) {
     uint32_t esi = (GP4_GLOBAL(uint32_t, 0x00831357) << 2) + 0x0083135bu;
     uint32_t edi = 0x00831377u;
     uint32_t al = 0u;
@@ -28,4 +29,4 @@ void __cdecl FUN_0054341c(gp4::Regs* r) {
     r->edi = edi;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0054341c, FUN_0054341c, "regs(eax:u32) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=preset_0054341c")
+GP4_IMPL(0x0054341c, DatalogGraph_ApplyPresetToChannels, "regs(eax:u32) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=preset_0054341c")

@@ -9,8 +9,9 @@
 // per-band routine 0x0052cbc8 runs once per list node, 0x0053ee3a runs when [0x00822272] is 0xff and the surface is
 // unlocked (0x00505da0). The pool is rebuilt (0x00549d81), the guard byte [0x00822274] is 0xff while the routine runs
 // and 0 afterwards. popal restores every register; the flags are those 0x00549d81 leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00549e4a
-void __cdecl FUN_00549e4a(gp4::Regs* r) {
+void __cdecl Screen_PresentCopyRects_Dead(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -75,4 +76,4 @@ void __cdecl FUN_00549e4a(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00549e4a, FUN_00549e4a, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=split_00549f22+pool_00549db9; gfields={0x00a6e204:ptr[16]:com=IDirect3DSurface8, 0x00b1c8c8:u32{=0,1}, 0x00822272:u8{=0,0xff,0xff}, 0x00822273:u8{=0,0xff}, 0x00831d7d:u32{=0,1,2,16,0x7f}, 0x00823480:u32{=0,8,16}, 0x00823484:u32{=0,1,2}, 0x00823488:u32{=16,24,40}, 0x0082348c:u32{=4,6,8}}")
+GP4_IMPL(0x00549e4a, Screen_PresentCopyRects_Dead, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=split_00549f22+pool_00549db9; gfields={0x00a6e204:ptr[16]:com=IDirect3DSurface8, 0x00b1c8c8:u32{=0,1}, 0x00822272:u8{=0,0xff,0xff}, 0x00822273:u8{=0,0xff}, 0x00831d7d:u32{=0,1,2,16,0x7f}, 0x00823480:u32{=0,8,16}, 0x00823484:u32{=0,1,2}, 0x00823488:u32{=16,24,40}, 0x0082348c:u32{=4,6,8}}")

@@ -9,8 +9,9 @@ static inline uint32_t parityFlag(uint32_t value) {
 }
 
 // Clears five bytes of the record in esi (0x6a word, 0x6c..0x6f bytes); esi may be null.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040f9e6
-void __cdecl FUN_0040f9e6(gp4::Regs* r) {
+void __cdecl Car_ClearControlInputs_ESI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t value = r->esi;
     // or esi, esi: CF=OF=AF=0, ZF/SF/PF from esi (the stores leave the flags alone)
@@ -26,4 +27,4 @@ void __cdecl FUN_0040f9e6(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040f9e6, FUN_0040f9e6, "regs(esi:nptr[0x77]:bytes) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0040f9e6, Car_ClearControlInputs_ESI, "regs(esi:nptr[0x77]:bytes) -> (cf, pf, af, zf, sf, of)")

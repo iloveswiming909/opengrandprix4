@@ -33,7 +33,7 @@ static void trigger(Object_0046c810* obj, const Slot_0046c810& s) {
 // Advances the 50 timed slots by `elapsed`: slots in phase 0 fire on the first object until Duration28 passes, then
 // phase 1 fires on the second object until Duration2c passes, then the slot goes idle (-1).
 // FUNCTION: GP4 0x0046c810
-void __fastcall FUN_0046c810(Unknown_0046c810* self, void* /*edx*/, uint32_t elapsed) {
+void __fastcall TimedSlots_Advance(Unknown_0046c810* self, void* /*edx*/, uint32_t elapsed) {
     gp4::thiscall_<0x00457580, int32_t>(self->First04, 1.0f, -1);
     gp4::thiscall_<0x00457580, int32_t>(self->Second08, 1.0f, -1);
     for (int i = 0; i < 50; i++) {
@@ -59,4 +59,4 @@ void __fastcall FUN_0046c810(Unknown_0046c810* self, void* /*edx*/, uint32_t ela
         trigger(self->Second08, *s);
     }
 }
-GP4_IMPL(0x0046c810, FUN_0046c810, "thiscall(ptr[0x4e0]:{4:ptr[0x400]:{0:ptr[0x40]:{0x10:u32{=0x005a8350}}, 0x1b0:u32[0..3], 0x1b4:ptr[0x120]:{0x8*3/0x34:ptr[0x10]:{0:ptr[0x100]:f32, 4:ptr[0x100]:bytes, 8:ptr[0x300]:bytes}, 0xc*3/0x34:i32[0..3]}, 0x1c4:ptr[0x40]:{0*3/0xc:i32{=-1,0}}}, 8:ptr[0x400]:{0:ptr[0x40]:{0x10:u32{=0x005a8350}}, 0x1b0:u32[0..3], 0x1b4:ptr[0x120]:{0x8*3/0x34:ptr[0x10]:{0:ptr[0x100]:f32, 4:ptr[0x100]:bytes, 8:ptr[0x300]:bytes}, 0xc*3/0x34:i32[0..3]}, 0x1c4:ptr[0x40]:{0*3/0xc:i32{=-1,0}}}, 0x28:u32[1..0x20], 0x2c:u32[1..0x20], 0x30*50/0x18:u32[0..3], 0x34*50/0x18:u32[0..3], 0x38*50/0x18:u32[0..3], 0x3c*50/0x18:i32{=-1,0,1}, 0x40*50/0x18:u32[0..0x20]}, u32[0..8]) -> void")
+GP4_IMPL(0x0046c810, TimedSlots_Advance, "thiscall(ptr[0x4e0]:{4:ptr[0x400]:{0:ptr[0x40]:{0x10:u32{=0x005a8350}}, 0x1b0:u32[0..3], 0x1b4:ptr[0x120]:{0x8*3/0x34:ptr[0x10]:{0:ptr[0x100]:f32, 4:ptr[0x100]:bytes, 8:ptr[0x300]:bytes}, 0xc*3/0x34:i32[0..3]}, 0x1c4:ptr[0x40]:{0*3/0xc:i32{=-1,0}}}, 8:ptr[0x400]:{0:ptr[0x40]:{0x10:u32{=0x005a8350}}, 0x1b0:u32[0..3], 0x1b4:ptr[0x120]:{0x8*3/0x34:ptr[0x10]:{0:ptr[0x100]:f32, 4:ptr[0x100]:bytes, 8:ptr[0x300]:bytes}, 0xc*3/0x34:i32[0..3]}, 0x1c4:ptr[0x40]:{0*3/0xc:i32{=-1,0}}}, 0x28:u32[1..0x20], 0x2c:u32[1..0x20], 0x30*50/0x18:u32[0..3], 0x34*50/0x18:u32[0..3], 0x38*50/0x18:u32[0..3], 0x3c*50/0x18:i32{=-1,0,1}, 0x40*50/0x18:u32[0..0x20]}, u32[0..8]) -> void")

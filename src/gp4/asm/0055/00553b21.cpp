@@ -7,12 +7,13 @@ static __declspec(noinline) uint32_t tableDword(uint32_t offset) {
     return *reinterpret_cast<const uint32_t*>(static_cast<uintptr_t>(0x00868598u + offset));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00553b21
 // Two outputs from the record at edi: (1) the vector from 0x00553a5e with the length
 // -((word[+0x60] + 0x50 + table[ebx]) << 8), stored in 0x934df0/0x934df4; (2) ecx =
 // round(dword[+0x150] * f64[0x6f2a04] * ((word[+0x60] + 0x50) << 8)) + dword[+0xf4], with the flags
 // of that add. eax leaves holding (word + 0x50) << 8 and edx the y component of the vector.
-void __cdecl FUN_00553b21(gp4::Regs* r) {
+void __cdecl TrackSeg_CalcNegEdgePointAndHeightPlusExtra_EDI_EBX(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     const uint32_t word = GP4_FIELD(uint16_t, record, 0x60);
 
@@ -39,4 +40,4 @@ void __cdecl FUN_00553b21(gp4::Regs* r) {
     r->ecx = static_cast<uint32_t>(scaled) + height;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(static_cast<uint32_t>(scaled), height));
 }
-GP4_IMPL(0x00553b21, FUN_00553b21, "regs(ebx:u32[0..0x1fc], edi:ptr[0x15c]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=tbl_00868598+multiply_0040ce7b")
+GP4_IMPL(0x00553b21, TrackSeg_CalcNegEdgePointAndHeightPlusExtra_EDI_EBX, "regs(ebx:u32[0..0x1fc], edi:ptr[0x15c]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=tbl_00868598+multiply_0040ce7b")

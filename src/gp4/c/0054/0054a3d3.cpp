@@ -21,13 +21,14 @@ static void rejectPacket(gp4::Regs* r, uint32_t eax, uint32_t ebx, uint32_t ecx,
     r->eflags = gp4::flags::merge(r->eflags, arith | gp4::flags::CF);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054a3d3
 // Network packet dispatcher: [0x7a97ac] is the packet length (1..0x100) and the byte at 0x7a97b1 the command (bit
 // 0x80 sets the flag byte [0x7aafd9] to 0xff, the low 5 bits select the command). Commands 0x1a..0x1d share
 // handler 0x1a; the others must have the packet length (low byte) listed in the table at 0x83327d. A good
 // packet is handled by the routine at 0x833211[command] (registers and flags come back from it); a bad length, a
 // command above 0x1d or a length mismatch runs the empty stub 0x0054e232 and returns with CF set.
-void __cdecl FUN_0054a3d3(gp4::Regs* r) {
+void __cdecl NetLink_DispatchReceivedCommand_CF(gp4::Regs* r) {
     const uint32_t length = GP4_GLOBAL(uint32_t, 0x007a97ac);
     uint32_t arith = gp4::flags::sub32(length, 1u);
     if (length < 1u) {
@@ -80,4 +81,4 @@ void __cdecl FUN_0054a3d3(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x0054a3d3, FUN_0054a3d3, "regs(eax:u32, ebx:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=ctr_0054a678+pkt_0054a3d3")
+GP4_IMPL(0x0054a3d3, NetLink_DispatchReceivedCommand_CF, "regs(eax:u32, ebx:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=ctr_0054a678+pkt_0054a3d3")

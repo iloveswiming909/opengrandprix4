@@ -13,8 +13,9 @@ struct UnknownRecord_00409213 {
 // derives the slot byte +0x73 from the key table search (0x00409b17, plus one), fetches the
 // parallel table byte into +0x20c (0x00408f1c) and fills the index at +0xfd (0x0043b954).
 // eax and ebx are saved and restored; ecx and the flags are those left by the last calls.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00409213
-void __cdecl FUN_00409213(gp4::Regs* r) {
+void __cdecl Car_ClearAndAssignDriverId_ESI_AL(gp4::Regs* r) {
     UnknownRecord_00409213* record = (UnknownRecord_00409213*)r->esi;
     const uint32_t savedEax = r->eax;
     const uint32_t savedEbx = r->ebx;
@@ -34,4 +35,4 @@ void __cdecl FUN_00409213(gp4::Regs* r) {
     r->ebx = savedEbx;
     r->eax = savedEax;
 }
-GP4_IMPL(0x00409213, FUN_00409213, "regs(eax:u32, esi:ptr[0x41c]:bytes) -> (ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00409213, Car_ClearAndAssignDriverId_ESI_AL, "regs(eax:u32, esi:ptr[0x41c]:bytes) -> (ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

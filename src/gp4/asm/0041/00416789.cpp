@@ -10,12 +10,14 @@ struct Unknown_00416789 {
 };
 
 // For each of the four slots (ecx = 0..3, ebx walking the 0x300-byte records from 0x6380d8 to
-// 0x638cd8) clamps the dword at +0x2bc + ecx*4 to 1..0xfa000, parks it in DAT_006f2bf4 and calls
-// 0x00411a22 with -(value * DAT_00601440) on the x87 stack.
+// 0x638cd8) clamps the dword at +0x2bc + ecx*4 to 1..0xfa000, parks it in g_nFpu_ScratchInt and calls
+// 0x00411a22 with -(value * g_dTyre_LoadToFz) on the x87 stack.
 // pushal/popal restore every register; the flags left are those of the final
 // "cmp ebx, 0x638cd8" with ebx == 0x638cd8 (zero result: ZF | PF).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dTyre_LoadToFz, g_nFpu_ScratchInt.
 // FUNCTION: GP4 0x00416789
-void __cdecl FUN_00416789(gp4::Regs* r) {
+void __cdecl Tyre_PrepLoadTermsSmoothedLoads_ESI_Dead(gp4::Regs* r) {
     const Unknown_00416789* body = reinterpret_cast<const Unknown_00416789*>(r->esi);
 
     uint32_t slot = 0;
@@ -48,4 +50,4 @@ void __cdecl FUN_00416789(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x00416789, FUN_00416789, "regs(esi:ptr[0x2d0]:bytes) -> (cf, pf, af, zf, sf, of); globals=keep")
+GP4_IMPL(0x00416789, Tyre_PrepLoadTermsSmoothedLoads_ESI_Dead, "regs(esi:ptr[0x2d0]:bytes) -> (cf, pf, af, zf, sf, of); globals=keep")

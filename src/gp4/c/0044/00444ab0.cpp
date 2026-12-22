@@ -27,11 +27,12 @@ struct Unknown_0062a5ac {
     int32_t Unknown0C;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00444ab0
 // Pre-multiplies the 23 entries of the table at 0x0062a5ac by their weight (dword +0xc): the
 // components are written to 0x0062a7cc as component * weight (low 32 bits), the weight is copied.
 // pushal/popal restore every register; the flags are those of the final `add edi, 0x10`.
-void __cdecl FUN_00444ab0(gp4::Regs* r) {
+void __cdecl CarParts_PrecalcMassWeightedPositions(gp4::Regs* r) {
     const Unknown_0062a5ac* source = GP4_ARRAY(Unknown_0062a5ac, 0x0062a5ac);
     Unknown_0062a5ac* target = GP4_ARRAY(Unknown_0062a5ac, 0x0062a7cc);
     for (uint32_t i = 0; i != 0x17u; ++i) {
@@ -45,4 +46,4 @@ void __cdecl FUN_00444ab0(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | addFlags32(0x0062a7cc + 0x16u * 0x10u, 0x10u);
 }
-GP4_IMPL(0x00444ab0, FUN_00444ab0, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=parts_0062a5ac")
+GP4_IMPL(0x00444ab0, CarParts_PrecalcMassWeightedPositions, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=parts_0062a5ac")

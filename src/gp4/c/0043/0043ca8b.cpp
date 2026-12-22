@@ -58,6 +58,7 @@ static __declspec(noinline) void blendHighLow(gp4::Regs& call) { gp4::call_regs(
 static __declspec(noinline) void blendLowHigh(gp4::Regs& call) { gp4::call_regs(0x0043ca4a, call); }
 static __declspec(noinline) void blendLowLow(gp4::Regs& call) { gp4::call_regs(0x0043c9c9, call); }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043ca8b
 // Computes the gear bands of the two six-gear tables: 0x0043c1ba refreshes the table at 0x006227c4,
 // both tables are interpolated by 0x0043c16a into [0x006227e0] / [0x006227dc] and their bands
@@ -66,7 +67,7 @@ static __declspec(noinline) void blendLowLow(gp4::Regs& call) { gp4::call_regs(0
 // only the second is, else 0x0043c9c9); the blend, floored at 0, goes to [0x006227e4] and, snapped
 // by 0x0043c953, gives the band byte at 0x0063b861. ebx, ecx, edx, ebp, esi and edi are restored;
 // eax is that last band and the flags are those of its `cmp eax, 5`.
-void __cdecl FUN_0043ca8b(gp4::Regs* r) {
+void __cdecl TyreChoice_CalcRecommendedTypeFromWeather_RetAL(gp4::Regs* r) {
     gp4::Regs refresh = *r;
     refresh.st_in = 0;
     refresh.st_out = 0;
@@ -118,4 +119,4 @@ void __cdecl FUN_0043ca8b(gp4::Regs* r) {
     r->eax = last;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043ca8b, FUN_0043ca8b, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0043c1ba+state_0043c31b+state_0043ca8b")
+GP4_IMPL(0x0043ca8b, TyreChoice_CalcRecommendedTypeFromWeather_RetAL, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0043c1ba+state_0043c31b+state_0043ca8b")

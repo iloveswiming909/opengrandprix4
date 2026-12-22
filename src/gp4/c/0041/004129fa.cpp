@@ -5,8 +5,9 @@
 // contains the point at esi (0x00405d65 / 0x00405cf8), stores the resulting record pointer at
 // esi+0x1c and refreshes the dependent state (0x004352e0, 0x004322a6, 0x00409239, 0x00409416).
 // Registers and flags come straight back from the last call.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004129fa
-void __cdecl FUN_004129fa(gp4::Regs* r) {
+void __cdecl SteerProbe_FindSegAndUpdateTrackPos_ESI_EDI(gp4::Regs* r) {
     if (static_cast<int8_t>(GP4_GLOBAL(uint8_t, 0x00639652)) < 0) {
         uint8_t* source = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
         if ((GP4_FIELD(uint8_t, source, 0x1b) & 0x20u) == 0u) {
@@ -27,4 +28,4 @@ void __cdecl FUN_004129fa(gp4::Regs* r) {
     gp4::call_regs(0x00409239, *r);
     gp4::call_regs(0x00409416, *r);
 }
-GP4_IMPL(0x004129fa, FUN_004129fa, "regs(esi:ptr[0x420]:layout=car_004129fa, edi:rec[0x8943a0,0x160,0..11]) -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=layout=ranges_004322a6+ring_00405a12+links_00405a12+sign_00639652")
+GP4_IMPL(0x004129fa, SteerProbe_FindSegAndUpdateTrackPos_ESI_EDI, "regs(esi:ptr[0x420]:layout=car_004129fa, edi:rec[0x8943a0,0x160,0..11]) -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=layout=ranges_004322a6+ring_00405a12+links_00405a12+sign_00639652")

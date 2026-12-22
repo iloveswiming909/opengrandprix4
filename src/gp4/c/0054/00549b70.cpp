@@ -8,8 +8,9 @@
 // index 0..[0x007c2e96] (16-bit compare, unsigned): the rescaled index (0x00549cb5), the scaled positions 0x15
 // and 0 (0x00549cfb) drawn by 0x00546690 with (rescaled index, position 0, position 0x15). One register file is
 // threaded through every call, so eax, ebx, ecx, edx and the flags come back as the last callees leave them.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00549b70
-void __cdecl FUN_00549b70(gp4::Regs* r) {
+void __cdecl LapChartPrint_GridIfColourPrinter(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -60,4 +61,4 @@ void __cdecl FUN_00549b70(gp4::Regs* r) {
 
     *r = c;
 }
-GP4_IMPL(0x00549b70, FUN_00549b70, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=gdi_007ab53c; gfields={0x00831558:u8{=0,1,1,1}, 0x00b1bf40:u32{=0x50,0x40,0x80,1,0x100}, 0x00b1bf80:u32{=1,2,3,0x10,0x20,0x35}, 0x007c2e96:u16{=0,1,2,5,10,22,24}}")
+GP4_IMPL(0x00549b70, LapChartPrint_GridIfColourPrinter, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=gdi_007ab53c; gfields={0x00831558:u8{=0,1,1,1}, 0x00b1bf40:u32{=0x50,0x40,0x80,1,0x100}, 0x00b1bf80:u32{=1,2,3,0x10,0x20,0x35}, 0x007c2e96:u16{=0,1,2,5,10,22,24}}")

@@ -9,8 +9,9 @@
 // (SetFilePointer, thunk 0x005a4936, FILE_END). ebx/ecx/edx are saved and restored around each Win32
 // call; eax is the last API result (or untouched when the log is already open) and the flags are
 // those of the last compare / API return.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00537361
-void __cdecl FUN_00537361(gp4::Regs* r) {
+void __cdecl DebugLog_ReopenForAppend_SafeMode(gp4::Regs* r) {
     const uint8_t opened = GP4_GLOBAL(uint8_t, 0x00829779);
     if (opened == 0xffu) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(opened, 0xffu));
@@ -56,4 +57,4 @@ void __cdecl FUN_00537361(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x00537361, FUN_00537361, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x00829779:u8{0xff,0,1}, 0x008339ae:u8{0,1,2,0xff}}")
+GP4_IMPL(0x00537361, DebugLog_ReopenForAppend_SafeMode, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x00829779:u8{0xff,0,1}, 0x008339ae:u8{0,1,2,0xff}}")

@@ -11,8 +11,9 @@ static inline uint32_t byteParity(uint32_t value) {
 // Applies the flag byte in al of an opcode record: bit 1 sets 0x40 in the byte 0x0066d87c, bit 2 raises the
 // byte flag 0x0095404e, and the upper five bits (al & 0xf8) are OR-ed into the byte 0x007c2ead. al ends masked;
 // the flags are those of the byte `or`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00445248
-void __cdecl FUN_00445248(gp4::Regs* r) {
+void __cdecl NetMsg_UnpackStatusBits_AL(gp4::Regs* r) {
     const uint8_t flagsByte = static_cast<uint8_t>(r->eax);
 
     if ((flagsByte & 2u) != 0u) {
@@ -32,4 +33,4 @@ void __cdecl FUN_00445248(gp4::Regs* r) {
         | (result == 0u ? 0x40u : 0u)
         | ((result & 0x80u) != 0u ? 0x80u : 0u);
 }
-GP4_IMPL(0x00445248, FUN_00445248, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00445248, NetMsg_UnpackStatusBits_AL, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

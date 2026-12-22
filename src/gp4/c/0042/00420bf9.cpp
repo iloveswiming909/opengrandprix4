@@ -18,8 +18,9 @@ static inline uint32_t logicFlags8(uint32_t value) {
 // 0x00638034/30/38 to 0x00622e98.. and building the orientation sines/cosines (0x00401d5c/80/a2) before every step;
 // then 0x004209ae over the state 0x006380d8 and the mean of the per-step sums: [0x006228a4] / steps -> 0x00623e9c.
 // Marks bit 6 of the car byte +0x21c (esi). All registers flow from callee to callee.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00420bf9
-void __cdecl FUN_00420bf9(gp4::Regs* r) {
+void __cdecl CarPhys_RunPassSubSteps_ESI(gp4::Regs* r) {
     uint8_t* const car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     gp4::Regs c = *r;
     c.st_in = 0;
@@ -61,4 +62,4 @@ void __cdecl FUN_00420bf9(gp4::Regs* r) {
     c.eflags = (c.eflags & ~0x8d5u) | logicFlags8(flags21c);
     *r = c;
 }
-GP4_IMPL(0x00420bf9, FUN_00420bf9, "regs(esi:ptr[0x420]:layout=car_00420d3f, ecx:u32, ebp:u32, ebx:u32) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=view_00609860+recs_006380d8+state_004178e0+integ_004200a7+state_0041f489+spin_0041f28d+wheel_004205a0+lim_00420e6b+state_0041f613+state_004209ae+state_0042027f+state_00420e1d+wheels_00420d3f+lim_00420bf9")
+GP4_IMPL(0x00420bf9, CarPhys_RunPassSubSteps_ESI, "regs(esi:ptr[0x420]:layout=car_00420d3f, ecx:u32, ebp:u32, ebx:u32) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=view_00609860+recs_006380d8+state_004178e0+integ_004200a7+state_0041f489+spin_0041f28d+wheel_004205a0+lim_00420e6b+state_0041f613+state_004209ae+state_0042027f+state_00420e1d+wheels_00420d3f+lim_00420bf9")

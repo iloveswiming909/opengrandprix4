@@ -20,13 +20,14 @@ static inline uint32_t addFlags(uint32_t left, uint32_t right) {
     return flags;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040342a
 // Samples the record at [0x006278d0] twice (the record itself and the one 0x160 bytes further):
 // with edx == 3 through 0x0040ce7b, otherwise through 0x0040ceb0 (both take the record in edi and
 // return eax). The samples go to 0x006278a4 / 0x006278a8, and the result is
 // a + (((b - a) * [0x006278b4]) >> 14) with the 64-bit product shifted by SHRD. Returns eax = result
 // and edx = [0x006278d0]; edi is preserved. The flags are those of the final add.
-void __cdecl FUN_0040342a(gp4::Regs* r) {
+void __cdecl TrackSeg_LerpRoadEdgeHeight_EDX(gp4::Regs* r) {
     const uint32_t mode = r->edx;
     const uint32_t record = GP4_GLOBAL(uint32_t, 0x006278d0);
 
@@ -58,4 +59,4 @@ void __cdecl FUN_0040342a(gp4::Regs* r) {
     r->edx = record;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(shifted, first);
 }
-GP4_IMPL(0x0040342a, FUN_0040342a, "regs(edx:u32[0..4]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_0040342a")
+GP4_IMPL(0x0040342a, TrackSeg_LerpRoadEdgeHeight_EDX, "regs(edx:u32[0..4]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_0040342a")

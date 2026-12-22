@@ -20,6 +20,7 @@ static inline void mark(uint32_t address, uint8_t bit) {
     record->Flags92 |= bit;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040adc2
 // Marks the track-segment records (0x160 bytes at 0x008943a0) around the pit lane: bit 1 of bytes
 // +0x48 and +0x92 from the pit-entry record [0x00866f00] forward up to four records past
@@ -27,7 +28,7 @@ static inline void mark(uint32_t address, uint8_t bit) {
 // before [0x00866ef4] (lap records wrap by the lap length [0x00866ec4]; pit records clamp at the
 // pit end [0x00866ef8] / pit start [0x00891500]); then 0x0040aec5 marks the rest. Every register is
 // restored by the popal; the flags are those 0x0040aec5 leaves.
-void __cdecl FUN_0040adc2(gp4::Regs* r) {
+void __cdecl PitLane_MarkPitJoinZoneSegFlags(gp4::Regs* r) {
     uint32_t stop = GP4_GLOBAL(uint32_t, 0x00866ef0) + 0x580u;
     if (GP4_GLOBAL(uint32_t, 0x00866ef0) < GP4_GLOBAL(uint32_t, 0x00891500)) {
         if (stop >= GP4_GLOBAL(uint32_t, 0x00866ecc)) {
@@ -81,4 +82,4 @@ void __cdecl FUN_0040adc2(gp4::Regs* r) {
     gp4::call_regs(0x0040aec5, call);
     r->eflags = (r->eflags & ~0x8d5u) | (call.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0040adc2, FUN_0040adc2, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=pitwin_0040adc2")
+GP4_IMPL(0x0040adc2, PitLane_MarkPitJoinZoneSegFlags, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=pitwin_0040adc2")

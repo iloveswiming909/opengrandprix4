@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055906c
 // Linear search of the table at 0x00961b9c (entries of 10 bytes: dword, dword, word) for the key
 // stored at 0x00962f9c / 0x00962fa0 / 0x00962fa4. The count is the dword 0x009559f4 (the first entry
@@ -8,7 +9,7 @@
 // matches), edx = the key's second dword. esi/edi/ecx/ebp are saved and restored. CF reports the
 // result (clc = found, stc = not found); the other flags are those of the last compare (the equal
 // `cmp bp, [edi+8]` of the match, or `cmp eax, count` which ended the scan).
-void __cdecl FUN_0055906c(gp4::Regs* r) {
+void __cdecl TrackTex_FindTexRecordLikeE9_CF(gp4::Regs* r) {
     const uint32_t keyA = GP4_GLOBAL(uint32_t, 0x00962f9c);
     const uint32_t keyB = GP4_GLOBAL(uint32_t, 0x00962fa0);
     const uint16_t keyC = GP4_GLOBAL(uint16_t, 0x00962fa4);
@@ -39,4 +40,4 @@ void __cdecl FUN_0055906c(gp4::Regs* r) {
     r->edx = keyB;
     r->eflags = gp4::flags::merge(r->eflags, (arith & ~gp4::flags::CF) | carry);
 }
-GP4_IMPL(0x0055906c, FUN_0055906c, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=keys_0055906c")
+GP4_IMPL(0x0055906c, TrackTex_FindTexRecordLikeE9_CF, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=keys_0055906c")

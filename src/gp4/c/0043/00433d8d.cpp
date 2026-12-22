@@ -6,16 +6,18 @@ static inline void setBit(uint32_t* base, uint32_t bit) {
 }
 
 // For each of the 22 car records at 0x0066fef0 (stride 0x41c) that is not flagged out (+0x7a bits
-// 0x80 / 0x40), collects three car-number bit sets: DAT_0063b960 for a car in state +0xfe bit 4 that
+// 0x80 / 0x40), collects three car-number bit sets: g_dwCarAnimFb_PitCarsMask for a car in state +0xfe bit 4 that
 // passes the +0x8d/+0x71/+0x26b/+0x230 flag test (it also runs 0x00432719 once and latches +0x25f
-// bit 4; without +0xfe bit 4 the latch is cleared), DAT_0063b95c for a car on kind-1 (+0xe4)
-// whose signed +0x90 (negated when DAT_00868582 < 0) reaches DAT_00603b1a, whose 0x00432c21 index is
+// bit 4; without +0xfe bit 4 the latch is cleared), g_dwCarAnimFb_TeamArrivingMask_NoReader for a car on kind-1 (+0xe4)
+// whose signed +0x90 (negated when g_bTrack_PitSideSignFlag < 0) reaches g_wPitBox_ScaledLateralThreshold, whose 0x00432c21 index is
 // zero and whose word +0x9a is at least 0x3ab (bit = byte +0x73 - 1, clamped at 0), and
-// DAT_0063b964 for a car with +0x273 bit 0. The car-number bit is (byte +0x7c - 1) & 0x3f.
+// g_dwCarAnimFb_PitCloseBehindMask for a car with +0x273 bit 0. The car-number bit is (byte +0x7c - 1) & 0x3f.
 // Leaves ecx = 0, esi = the end of the car array, the flags of "dec ecx" reaching zero (ZF, PF) and
 // eax = the last value computed (low word only for the +0x90 compare).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bTrack_PitSideSignFlag, g_dwCarAnimFb_PitCarsMask, g_dwCarAnimFb_PitCloseBehindMask, g_dwCarAnimFb_TeamArrivingMask_NoReader, g_wPitBox_ScaledLateralThreshold.
 // FUNCTION: GP4 0x00433d8d
-void __cdecl FUN_00433d8d(gp4::Regs* r) {
+void __cdecl CarAnimFb_BuildPitCarMasksPerFrame(gp4::Regs* r) {
     uint32_t eax = r->eax;
     GP4_GLOBAL(uint32_t, 0x0063b95c) = 0;
     GP4_GLOBAL(uint32_t, 0x0063b960) = 0;
@@ -91,4 +93,4 @@ void __cdecl FUN_00433d8d(gp4::Regs* r) {
     // dec ecx reaching zero: ZF and PF set (CF keeps the carry of the last add esi, 0x41c = 0)
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x00433d8d, FUN_00433d8d, "regs(eax:u32) -> (eax, ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+state_00432330+state_0043c677+segw_0043c608+rows_00434044+state_0040e84e+state_0041104f+state_00432dcf+flags_00432dcf+carx_0042fe2f+state_00413f28+state_00433d8d+cars_00433d8d")
+GP4_IMPL(0x00433d8d, CarAnimFb_BuildPitCarMasksPerFrame, "regs(eax:u32) -> (eax, ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+state_00432330+state_0043c677+segw_0043c608+rows_00434044+state_0040e84e+state_0041104f+state_00432dcf+flags_00432dcf+carx_0042fe2f+state_00413f28+state_00433d8d+cars_00433d8d")

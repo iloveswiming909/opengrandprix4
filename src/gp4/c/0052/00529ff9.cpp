@@ -5,8 +5,9 @@
 // 0x7c2e75 is nonzero) its low byte is replaced by the table byte at 0x7c2b24[selector]. The result
 // is stored as 0x19b + v and 0x190 + v. eax/ebx are saved and restored by the original, so the only
 // register effect is the flags of the last `add ebx, eax`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00529ff9
-void __cdecl FUN_00529ff9(gp4::Regs* r) {
+void __cdecl CarSetup_SetCarPictureIdsForTeam(gp4::Regs* r) {
     const uint32_t selector = GP4_GLOBAL(uint32_t, 0x007c2f28);
     uint32_t v;
     if (GP4_GLOBAL(uint8_t, 0x007c2e75) == 0) {
@@ -18,4 +19,4 @@ void __cdecl FUN_00529ff9(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x0081d33a) = 0x190u + v;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(0x190u, v));
 }
-GP4_IMPL(0x00529ff9, FUN_00529ff9, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sel_007c2f28")
+GP4_IMPL(0x00529ff9, CarSetup_SetCarPictureIdsForTeam, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sel_007c2f28")

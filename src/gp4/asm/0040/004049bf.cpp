@@ -26,12 +26,13 @@ struct Unknown_004049bf {
     int16_t Unknown9A;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004049bf
 // [0x00623e30] = (table(0x4000 - w18) * w9a) << 2, [0x00623e38] = (table(w18) * w9a) << 2 and
 // [0x00623e34] = 0, where w18 / w9a are the signed words at esi+0x18 / esi+0x9a. Leaves eax = the
 // second value, edx = the high half of its 64-bit product and the flags of the final "shl eax, 2"
 // (CF = bit 30 of the product, OF = bit 30 ^ bit 29, AF = 0).
-void __cdecl FUN_004049bf(gp4::Regs* r) {
+void __cdecl Car_GetHorizVelocityToRotVec_ESI(gp4::Regs* r) {
     Unknown_004049bf* subject = reinterpret_cast<Unknown_004049bf*>(static_cast<uintptr_t>(r->esi));
     const int32_t scale = subject->Unknown9A;
 
@@ -55,4 +56,4 @@ void __cdecl FUN_004049bf(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(static_cast<uint64_t>(product) >> 32);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004049bf, FUN_004049bf, "regs(esi:ptr[0xa2]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004049bf, Car_GetHorizVelocityToRotVec_ESI, "regs(esi:ptr[0xa2]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

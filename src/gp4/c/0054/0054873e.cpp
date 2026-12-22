@@ -26,8 +26,9 @@ static __declspec(noinline) uint32_t PairBase() {
 // Registers of the final pass's last pair: ebx = the list end 0x007a9452 + 10, ecx = 0, edx keeps its upper
 // 24 bits (dl = 0), esi/edi the last pair's entries (doubled while only the words were compared, plain
 // once the counts were compared) and eax the last compared value. The flags are those of `or dl, dl`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054873e
-void __cdecl FUN_0054873e(gp4::Regs* r) {
+void __cdecl Champ_SortTeamStandings(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -90,4 +91,4 @@ void __cdecl FUN_0054873e(gp4::Regs* r) {
     r->edi = edi;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(0u));
 }
-GP4_IMPL(0x0054873e, FUN_0054873e, "regs(edx:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=words_0054888e+cnt_00548836+slots_005401a2")
+GP4_IMPL(0x0054873e, Champ_SortTeamStandings, "regs(edx:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=words_0054888e+cnt_00548836+slots_005401a2")

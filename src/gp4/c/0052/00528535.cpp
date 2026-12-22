@@ -10,8 +10,9 @@
 //    equal to 0x80; then the first driver byte (22 of them) with bit 7 set and bit 6 clear selects table[its
 //    index >> 1], and 0x0081ceac when there is none.
 // dl and ebx are only written on the last path (dl = the masked driver byte, ebx = the cell).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00528535
-void __cdecl FUN_00528535(gp4::Regs* r) {
+void __cdecl MenuAnim_SelectTeamLogoDef_RetEAX(gp4::Regs* r) {
     const uint32_t* const table = GP4_ARRAY(const uint32_t, 0x0081d11c);
 
     if (GP4_GLOBAL(uint32_t, 0x007ad898) == 5u) {
@@ -91,4 +92,4 @@ void __cdecl FUN_00528535(gp4::Regs* r) {
     r->eax = pointer;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00528535, FUN_00528535, "regs(edx:u32) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=text_005325bc+mode_007aafd3+flag_007ab020+cell_0053ae38+drv22_0052d402")
+GP4_IMPL(0x00528535, MenuAnim_SelectTeamLogoDef_RetEAX, "regs(edx:u32) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=text_005325bc+mode_007aafd3+flag_007ab020+cell_0053ae38+drv22_0052d402")

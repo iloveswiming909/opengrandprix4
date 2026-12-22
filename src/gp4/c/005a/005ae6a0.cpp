@@ -13,7 +13,7 @@ typedef int32_t(__fastcall* ChannelMethod_005ae6a0)(CAAudioDriverDX8EAX* self, v
 // virtual slot +0x3c (0x005ae8e0, releases the channel). Then it stores the new write position
 // modulo +0x28 back into +0x24 and the file position into +0x20.
 // FUNCTION: GP4 0x005ae6a0
-int32_t __fastcall FUN_005ae6a0(CAAudioDriverDX8EAX* self, void* /*edx*/, int32_t index) {
+int32_t __fastcall Channel_StreamRefill(CAAudioDriverDX8EAX* self, void* /*edx*/, int32_t index) {
     const uint32_t ch = (uint32_t)index & 0xffff;
     void** files = GP4_FIELD(void**, self, 0x1c);
     uint32_t* streamPos = GP4_FIELD(uint32_t*, self, 0x20);
@@ -74,4 +74,4 @@ int32_t __fastcall FUN_005ae6a0(CAAudioDriverDX8EAX* self, void* /*edx*/, int32_
     }
     return 0;
 }
-GP4_IMPL(0x005ae6a0, FUN_005ae6a0, "thiscall(ptr[0x290]:{*bytes, 0:ptr[0x40]:{0x3c:u32{=0x005a82b0}}, 0x1c:ptr[8]:layout=crt_filex_pair, 0x20:ptr[8]:u32[0..0x10000], 0x24:ptr[8]:u32{=0,4,0x1000,0x3ff8,0x3ffc}, 0x28:ptr[8]:u32{=0x4000}, 0x2c:ptr[2]:u8{=0,1,1}, 0x30:ptr[2]:u8{=0,1}, 0x36:u16{=0,1,2}, 0x25c:ptr[8]:{0:ptr[16]:com=IDirectSoundBuffer8{length=0x4000}, 4:ptr[16]:com=IDirectSoundBuffer8{length=0x4000}}}, i32{=0,1}) -> i32; comfail=off:IDirectSoundBuffer8::Lock")
+GP4_IMPL(0x005ae6a0, Channel_StreamRefill, "thiscall(ptr[0x290]:{*bytes, 0:ptr[0x40]:{0x3c:u32{=0x005a82b0}}, 0x1c:ptr[8]:layout=crt_filex_pair, 0x20:ptr[8]:u32[0..0x10000], 0x24:ptr[8]:u32{=0,4,0x1000,0x3ff8,0x3ffc}, 0x28:ptr[8]:u32{=0x4000}, 0x2c:ptr[2]:u8{=0,1,1}, 0x30:ptr[2]:u8{=0,1}, 0x36:u16{=0,1,2}, 0x25c:ptr[8]:{0:ptr[16]:com=IDirectSoundBuffer8{length=0x4000}, 4:ptr[16]:com=IDirectSoundBuffer8{length=0x4000}}}, i32{=0,1}) -> i32; comfail=off:IDirectSoundBuffer8::Lock")

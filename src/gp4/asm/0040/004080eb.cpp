@@ -18,8 +18,9 @@ static inline uint32_t cmp16FlagsNoCarry(uint16_t left, uint16_t right) {
         | (((left ^ right) & (left ^ result) & 0x8000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004080eb
-void __cdecl FUN_004080eb(gp4::Regs* r) {
+void __cdecl Car_IsInPitArea_ESI_CF(gp4::Regs* r) {
     // CF = 1 when byte [esi+0x8d] has bit 2, or (byte [esi+0x71] has bit 0x40, byte [esi+0x1ce]
     // has no bit 1 and, with the sign of word [esi+0x90] equal to the sign of the signed byte
     // [0x868582], |word [esi+0x90]| >= word [esi+0xb0] as signed words). eax is saved/restored.
@@ -47,4 +48,4 @@ void __cdecl FUN_004080eb(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004080eb, FUN_004080eb, "regs(esi:ptr[0x1d6]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004080eb, Car_IsInPitArea_ESI_CF, "regs(esi:ptr[0x1d6]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

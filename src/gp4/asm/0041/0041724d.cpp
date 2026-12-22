@@ -54,15 +54,17 @@ static inline Ext clampMagnitude(const Ext& x, const Ext& limit) {
     return x;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dTyre_ForceScale_LoadTimesGrip, g_dTyre_LastMagicFormulaCurveAngle, g_nTyre_AtLimitCurveAngleThreshold, g_nTyre_RollGripFactorQ14.
 // FUNCTION: GP4 0x0041724d
 // ebx = one of the four 0x300-byte wheel records at 0x006380d8, ecx = its index 0..3 (odd = mirrored
-// side). Stores the Q14 load product +0x1d8 * +0xe8 * DAT_0062f880 at +0x270 (and its scaled double
-// in DAT_00601478), clamps the two slip inputs (+0x290 * +0x288 signed by +0x40, and
+// side). Stores the Q14 load product +0x1d8 * +0xe8 * g_nTyre_RollGripFactorQ14 at +0x270 (and its scaled double
+// in g_dTyre_ForceScale_LoadTimesGrip), clamps the two slip inputs (+0x290 * +0x288 signed by +0x40, and
 // +0x290 * +0x280 * DAT_00601498 * DAT_006014d0[ecx]) to the limits 0x006f2afc / 0x006f2abc, runs the
 // tyre-force routines 0x00411d31 / 0x00411e69 / 0x00411f09 on them and stores the rounded forces at
 // +0x274, +0x34/+0xe0 and +0x3c/+0x1a0. +0x26c = the larger rounded |angle| * 0x006f29d4 of the two
-// DAT_00601480 snapshots; bit 7 of +0x2e is set when it reaches DAT_00601500.
-void __cdecl FUN_0041724d(gp4::Regs* r) {
+// g_dTyre_LastMagicFormulaCurveAngle snapshots; bit 7 of +0x2e is set when it reaches g_nTyre_AtLimitCurveAngleThreshold.
+void __cdecl Tyre_CalcPacejkaForces_Wheel_EBX_ECX(gp4::Regs* r) {
     using namespace gp4::x87;
     uint8_t* wheel = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
     const uint32_t index = r->ecx;
@@ -158,4 +160,4 @@ void __cdecl FUN_0041724d(gp4::Regs* r) {
     r->edx = (uint32_t)second;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041724d, FUN_0041724d, "regs(ebx:ptr[0x298]:f64, ecx:u32[0..3]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tyre_00601510+tyre_0041724d")
+GP4_IMPL(0x0041724d, Tyre_CalcPacejkaForces_Wheel_EBX_ECX, "regs(ebx:ptr[0x298]:f64, ecx:u32[0..3]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tyre_00601510+tyre_0041724d")

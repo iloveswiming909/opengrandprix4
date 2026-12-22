@@ -6,8 +6,9 @@
 // +0x14 + 0x1d4c00, or all four with -1 when not valid; descriptor 0x829890 (when valid) fills 0x82fd4a, 0x82fd38,
 // 0x82fd3c with its dword +0x14 and 0x82fd4e with +0x14 + its dword +0x10; descriptor 0x829868 (when valid) runs the
 // pool reset 0x0053872f. eax and edx are saved and restored; the flags are those of the last `test` or of the reset.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00538d70
-void __cdecl FUN_00538d70(gp4::Regs* r) {
+void __cdecl MemBlocks_PublishMenuBlockPointers(gp4::Regs* r) {
     uint8_t* const first = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(0x00829840u));
     if ((GP4_FIELD(uint8_t, first, 0xd) & 0x80u) != 0u) {
         uint32_t value = GP4_FIELD(uint32_t, first, 0x14);
@@ -41,4 +42,4 @@ void __cdecl FUN_00538d70(gp4::Regs* r) {
         gp4::call_regs(0x0053872f, *r);
     }
 }
-GP4_IMPL(0x00538d70, FUN_00538d70, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pool_00538a24+desc_00538d70")
+GP4_IMPL(0x00538d70, MemBlocks_PublishMenuBlockPointers, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pool_00538a24+desc_00538d70")

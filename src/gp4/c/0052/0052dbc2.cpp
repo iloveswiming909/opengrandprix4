@@ -18,8 +18,9 @@ static inline void finish(gp4::Regs* r, uint32_t eax, uint32_t flags, bool carry
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052dbc2
-void __cdecl FUN_0052dbc2(gp4::Regs* r) {
+void __cdecl DriveKeys_TakeNewKey_CF_RetAX(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -101,4 +102,4 @@ void __cdecl FUN_0052dbc2(gp4::Regs* r) {
         }
     }
 }
-GP4_IMPL(0x0052dbc2, FUN_0052dbc2, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keyq_008245c0+script_0054d798+keybindm_0052dbc2")
+GP4_IMPL(0x0052dbc2, DriveKeys_TakeNewKey_CF_RetAX, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keyq_008245c0+script_0054d798+keybindm_0052dbc2")

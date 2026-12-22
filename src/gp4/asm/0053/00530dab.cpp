@@ -5,8 +5,9 @@
 // [ebx+0xc] and whose dword at ebx+0x14+slot*4 is nonzero, and stores that slot number at [ebx+0x10].
 // CF = 0 when a slot was found, CF = 1 when none qualifies (the other flags are those of the final
 // `cmp ecx, 7`). eax and ecx are saved and restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00530dab
-void __cdecl FUN_00530dab(gp4::Regs* r) {
+void __cdecl GfxCalib_PickHighRefSlotAvailable_CF(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(r->ebx);
     const uint8_t* order = GP4_ARRAY(const uint8_t, 0x00827401);
 
@@ -27,4 +28,4 @@ void __cdecl FUN_00530dab(gp4::Regs* r) {
     const uint32_t arith = (gp4::flags::sub32(i, 7u) & ~gp4::flags::CF) | (found ? 0u : gp4::flags::CF);
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00530dab, FUN_00530dab, "regs(ebx:ptr[0x440]:u32{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00530dab, GfxCalib_PickHighRefSlotAvailable_CF, "regs(ebx:ptr[0x440]:u32{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

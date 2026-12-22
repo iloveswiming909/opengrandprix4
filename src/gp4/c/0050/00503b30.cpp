@@ -10,8 +10,9 @@ struct IdEntry {
 
 // Looks `id` up in a 12-byte-stride table terminated by id 0: 0 for id 0, the entry address when found,
 // -1 when the table has no such id.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00503b30
-IdEntry* __stdcall FUN_00503b30(int id, IdEntry* table) {
+IdEntry* __stdcall MenuVarTbl_FindEntryByControlId(int id, IdEntry* table) {
     if (id == 0) {
         return nullptr;
     }
@@ -30,4 +31,4 @@ IdEntry* __stdcall FUN_00503b30(int id, IdEntry* table) {
     }
     return reinterpret_cast<IdEntry*>(-1);
 }
-GP4_IMPL(0x00503b30, FUN_00503b30, "stdcall(u32{=0,0,1,2,3}, ptr[0x100]:u32{=0,0,1,2,3}) -> u32")
+GP4_IMPL(0x00503b30, MenuVarTbl_FindEntryByControlId, "stdcall(u32{=0,0,1,2,3}, ptr[0x100]:u32{=0,0,1,2,3}) -> u32")

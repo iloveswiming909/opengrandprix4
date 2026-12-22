@@ -25,16 +25,18 @@ struct Unknown_0040edc3_Esi {
     uint8_t Unknown7C;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bReplay_PlaybackMode, g_bTwoPlayer_SecondHumanEnabled, g_dwPlayer2Car_ControlledPtr, g_nHotLap_PrevLapNumber, g_nHotLap_StoredLapCount.
 // FUNCTION: GP4 0x0040edc3
-// Appends one entry to a 99-entry log (count DAT_007a9124) when logging is enabled
-// (byte DAT_00852d98 is zero or has bit 2 set), esi is one of the two records
-// DAT_0066d82c (only while byte DAT_007c2e6c is non-zero) / DAT_0066d820, and
-// DAT_007a9134 is not -1. Unless bit 2 of DAT_00852d98 is set it stores the byte
-// DAT_007a9134, eax and a byte looked up in 0x0066ec4a by the record's 6-bit field at
+// Appends one entry to a 99-entry log (count g_nHotLap_StoredLapCount) when logging is enabled
+// (byte g_bReplay_PlaybackMode is zero or has bit 2 set), esi is one of the two records
+// g_dwPlayer2Car_ControlledPtr (only while byte g_bTwoPlayer_SecondHumanEnabled is non-zero) / playerDynamicData, and
+// g_nHotLap_PrevLapNumber is not -1. Unless bit 2 of g_bReplay_PlaybackMode is set it stores the byte
+// g_nHotLap_PrevLapNumber, eax and a byte looked up in 0x0066ec4a by the record's 6-bit field at
 // +0x7c (1-based, clamped to 0x15). It then copies four dwords to 0x007a9140.. and
 // increments the count. ecx leaves holding the count (once read), edx the last copied
 // dword on a full pass; the flags are those of the last flag writer on each path.
-void __cdecl FUN_0040edc3(gp4::Regs* r) {
+void __cdecl HotLap_RecordFinishedLap_EAXlapTime(gp4::Regs* r) {
     const Unknown_0040edc3_Esi* rec = reinterpret_cast<const Unknown_0040edc3_Esi*>(static_cast<uintptr_t>(r->esi));
     const uint32_t keep = r->eflags & ~0x8d5u;
     const uint8_t mode = GP4_GLOBAL(uint8_t, 0x00852d98);
@@ -108,4 +110,4 @@ void __cdecl FUN_0040edc3(gp4::Regs* r) {
     r->edx = last;
     r->eflags = keep | flags;
 }
-GP4_IMPL(0x0040edc3, FUN_0040edc3, "regs(eax:u32, ecx:u32, edx:u32, esi:ptr[0x88]:bytes) -> (ecx, edx, cf, pf, af, zf, sf, of); globals=layout=state_0040edc3")
+GP4_IMPL(0x0040edc3, HotLap_RecordFinishedLap_EAXlapTime, "regs(eax:u32, ecx:u32, edx:u32, esi:ptr[0x88]:bytes) -> (ecx, edx, cf, pf, af, zf, sf, of); globals=layout=state_0040edc3")

@@ -9,8 +9,9 @@
 // of +8 clear sets flag 0x8000 and returns CF set (stc over the flags of the `or`); flag 0x4000 set builds
 // "Unable to load file: <name>" in the scratch buffer 0x00823100 with the string expander 0x0054d7c0, shows it with
 // GP_MessageBoxWarn ("Error") and jumps through the handler pointer stored (unaligned) at [0x008334d7].
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00537a49
-void __cdecl FUN_00537a49(gp4::Regs* r) {
+void __cdecl MemBlocks_LoadFileIntoBlock_EDX_CF(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -59,4 +60,4 @@ void __cdecl FUN_00537a49(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00537a49, FUN_00537a49, "regs(edx:ptr[0x40]:{0:u32{=0,0x10,0x100,0x1000}, 4:ptr[0x40]:u8{=0x41,0x42,0x2e,0x74,0x78,0x74,0x5c,0}, 8:u32{=0,0x2000,0x4000,0x6000,0x8000}, 0xc:u8{=0,1,0x7f,0x80,0xff}, 0x14:ptr[0x1100]:bytes}) -> (eax, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x008334d7:u32{=0x0054e232}, 0x008339ae:u8{=0,1,0x7f,0x80,0xff}, 0x0081ea2c:u8{=0,0xff}, 0x00b2cefc:u32{=0,1}, 0x00b2cf04:u32{=0,0x1234}, 0x0081ea40:u32{=0,0,1}, 0x007aafd3:u8{=0,1,2}, 0x00a562e9:u8{=0}, 0x00835846*0x400/4:ptr[64]:layout=msgtxt_00536920, 0x008293ec:u32{=0xffffffff,0,1}, 0x008293f4:u32[0..0x3ff], 0x008293f8:u32[0..0x3ff], 0x0081ea08*26/1:u8{=0,1,2,3,4,6,7,8,9,10,11,12,13,14,15}}")
+GP4_IMPL(0x00537a49, MemBlocks_LoadFileIntoBlock_EDX_CF, "regs(edx:ptr[0x40]:{0:u32{=0,0x10,0x100,0x1000}, 4:ptr[0x40]:u8{=0x41,0x42,0x2e,0x74,0x78,0x74,0x5c,0}, 8:u32{=0,0x2000,0x4000,0x6000,0x8000}, 0xc:u8{=0,1,0x7f,0x80,0xff}, 0x14:ptr[0x1100]:bytes}) -> (eax, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x008334d7:u32{=0x0054e232}, 0x008339ae:u8{=0,1,0x7f,0x80,0xff}, 0x0081ea2c:u8{=0,0xff}, 0x00b2cefc:u32{=0,1}, 0x00b2cf04:u32{=0,0x1234}, 0x0081ea40:u32{=0,0,1}, 0x007aafd3:u8{=0,1,2}, 0x00a562e9:u8{=0}, 0x00835846*0x400/4:ptr[64]:layout=msgtxt_00536920, 0x008293ec:u32{=0xffffffff,0,1}, 0x008293f4:u32[0..0x3ff], 0x008293f8:u32[0..0x3ff], 0x0081ea08*26/1:u8{=0,1,2,3,4,6,7,8,9,10,11,12,13,14,15}}")

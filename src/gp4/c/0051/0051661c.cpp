@@ -12,8 +12,9 @@ struct Unknown_0066fef0 {
 // is below 9 (signed compare of the zero-extended byte), else 0. pushal/popal wrapper: every GPR is
 // restored; the flags are those of "test byte [esi+0x8d],0x10" when that bit is clear, otherwise of
 // "cmp eax,9".
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051661c
-void __cdecl FUN_0051661c(gp4::Regs* r) {
+void __cdecl HudBridge_IsViewCarRetiredFailureBelow9(gp4::Regs* r) {
     const Unknown_0066fef0* car = reinterpret_cast<const Unknown_0066fef0*>(GP4_GLOBAL(uint32_t, 0x00679d30));
     GP4_GLOBAL(uint32_t, 0x00a6987c) = 0u;
     uint32_t arith = gp4::flags::logic8(car->Flags8D & 0x10u);
@@ -26,4 +27,4 @@ void __cdecl FUN_0051661c(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0051661c, FUN_0051661c, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=carbg_0066fef0+order_00418f8f")
+GP4_IMPL(0x0051661c, HudBridge_IsViewCarRetiredFailureBelow9, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=carbg_0066fef0+order_00418f8f")

@@ -6,8 +6,9 @@
 // receive dispatcher 0x004452a0 run. When the dispatcher leaves CF set (link down / nothing received)
 // [0x008914e0] is cleared and, if the link byte [0x007aafd8] is 0xff, set to 0x20 with bit 4 or-ed into
 // [0x007c2ead]. popal restores the registers; the flags are those of the last flag writer on the path taken.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0044535c
-void __cdecl FUN_0044535c(gp4::Regs* r) {
+void __cdecl NetMsg_ExchangePauseState(gp4::Regs* r) {
     const uint32_t savedWrite = GP4_GLOBAL(uint32_t, 0x0062d1a0);
     const uint32_t savedRead = GP4_GLOBAL(uint32_t, 0x0062d19c);
     GP4_GLOBAL(uint32_t, 0x0062d19c) = GP4_GLOBAL(uint32_t, 0x0062d1a0);
@@ -41,4 +42,4 @@ void __cdecl FUN_0044535c(gp4::Regs* r) {
 // Spec: recv_00445423 (last) adds the link-session byte [0x7aafd3] = 0xff cases in which 0x00445423 enters the
 // DirectPlay receive (external): the clc return of 0x004452a0 and its CF=1 return with the link still up
 // (length 0) exist only there.
-GP4_IMPL(0x0044535c, FUN_0044535c, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0040fa01+stream_0062d1a0+state_0044535c+recv_00445423")
+GP4_IMPL(0x0044535c, NetMsg_ExchangePauseState, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0040fa01+stream_0062d1a0+state_0044535c+recv_00445423")

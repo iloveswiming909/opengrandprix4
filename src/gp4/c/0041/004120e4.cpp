@@ -12,8 +12,10 @@ static inline uint32_t Shl8Flags(uint32_t value) {
         | (((before ^ result) >> 31) << 11);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nCarSpec_RefFuelMl, g_nCar_BaseMass, g_nFuel_LbPerMl_Q28.
 // FUNCTION: GP4 0x004120e4
-void __cdecl FUN_004120e4(gp4::Regs* r) {
+void __cdecl CarPhys_InitWheelStaticLoads(gp4::Regs* r) {
     uint8_t* state = GP4_ARRAY(uint8_t, 0x006380d8);
     const int32_t divisor = GP4_GLOBAL(int32_t, 0x00601334);
     int32_t rem;
@@ -28,7 +30,7 @@ void __cdecl FUN_004120e4(gp4::Regs* r) {
     GP4_FIELD(int32_t, state, 0x798) = q1;
     GP4_FIELD(int32_t, state, 0xa98) = q1;
 
-    // Common factor: (DAT_0062ee00 * DAT_00602a48) >> 28 plus DAT_00601388.
+    // Common factor: (g_nCarSpec_RefFuelMl * g_nFuel_LbPerMl_Q28) >> 28 plus g_nCar_BaseMass.
     const int64_t factorProduct = static_cast<int64_t>(GP4_GLOBAL(int32_t, 0x0062ee00))
         * static_cast<int64_t>(GP4_GLOBAL(int32_t, 0x00602a48));
     const uint32_t factor = static_cast<uint32_t>(static_cast<uint64_t>(factorProduct) >> 28)
@@ -67,4 +69,4 @@ void __cdecl FUN_004120e4(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(static_cast<uint64_t>(p1) >> 32);
     r->eflags = (r->eflags & ~0x8d5u) | Shl8Flags(s1);
 }
-GP4_IMPL(0x004120e4, FUN_004120e4, "regs() -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=state_004120e4")
+GP4_IMPL(0x004120e4, CarPhys_InitWheelStaticLoads, "regs() -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=state_004120e4")

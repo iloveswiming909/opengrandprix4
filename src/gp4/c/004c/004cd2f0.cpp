@@ -1,7 +1,7 @@
 #include <gp4/gp4.h>
 
 // Destructor body: stamps the two vptrs, releases the object at +0x108 through its vtable slot +0x2c
-// (argument 1), then runs the base destructor body FUN_004d4990.
+// (argument 1), then runs the base destructor body Class_005f0f38_Destructor.
 // FUNCTION: GP4 0x004cd2f0
 int __fastcall FUN_004cd2f0(void* self, void* /*edx*/) {
     typedef void (__stdcall *Slot2c)(int);

@@ -23,8 +23,9 @@ static inline int32_t segmentWord(uint32_t record) {
 // average of word +0x14 of four ring records (the current one, the next one and the two before it, stepped
 // with the pit / lap wrap rules), turned into 0x200000 / average and clamped to +-0x5000. All registers
 // are restored (pushal / popal); the flags are those of the last `test ebp, ebp`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043dda2
-void __cdecl FUN_0043dda2(gp4::Regs* r) {
+void __cdecl CornerTable_CalcEdgeLineCurvatures_EBX(gp4::Regs* r) {
     const uint32_t start = GP4_GLOBAL(uint32_t, 0x00603ed0);
     uint32_t flags = testFlags32(start);
 
@@ -127,4 +128,4 @@ void __cdecl FUN_0043dda2(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043dda2, FUN_0043dda2, "regs(ebx:ptr[0x10]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=ring_008943a0+rec_0043d38f+ptr_00603ed0")
+GP4_IMPL(0x0043dda2, CornerTable_CalcEdgeLineCurvatures_EBX, "regs(ebx:ptr[0x10]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=ring_008943a0+rec_0043d38f+ptr_00603ed0")

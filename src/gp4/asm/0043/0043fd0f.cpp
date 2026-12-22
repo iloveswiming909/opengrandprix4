@@ -19,17 +19,19 @@ static inline uint32_t atLeastOne(uint32_t count) {
 
 // Clears the 32 group entries (0x40 bytes each) at 0x00626fb8, then walks the 0x160-byte segment
 // records from 0x008943a0 up to the lap end [0x00866ecc] collecting the groups flagged in byte
-// +0x73: bit 0x40 starts a group (DAT_00627b48), the first bit-1 record ends run 1 (DAT_00627b50
-// records, figure sum DAT_00627b34; DAT_00603ed0 / DAT_00627b5c = that record; DAT_00627b65 = 0xff
+// +0x73: bit 0x40 starts a group (g_dwRLCorner_TurnInSegPtr), the first bit-1 record ends run 1 (g_nRLCorner_EntrySegs
+// records, figure sum g_nRLCorner_TurnEntry; g_dwTrackSpeed_CornerApexSegPtr / g_dwRLCorner_Apex2SegPtr = that record; g_bRLCorner_SideNeg = 0xff
 // with bit 2), bit 4 opens run 2 up to the next bit-1 record (bit 8 skips its first record;
-// DAT_00627b58, DAT_00627b38), and the first bit-0x80 record ends run 3 (DAT_00627b54,
-// DAT_00627b3c, DAT_00627b4c). Every record of the group gets the group number in +0xb6, entry
+// g_nRLCorner_MidSegs, g_nRLCorner_TurnMid), and the first bit-0x80 record ends run 3 (g_nRLCorner_ExitSegs,
+// g_nRLCorner_TurnExit, g_dwRLCorner_ExitSegPtr). Every record of the group gets the group number in +0xb6, entry
 // `group` of the table receives the bounds, counts, sums and per-run averages, 0x0043fc28 flags
 // the records and the scan goes on from the end record, for groups 1..31. The group count goes
-// to DAT_006269b4 and 0x0043fcc9 finishes. pushal/popal keep every register; the flags are the
+// to g_nRLCorner_CountPlus1_NoReader and 0x0043fcc9 finishes. pushal/popal keep every register; the flags are the
 // ones 0x0043fcc9 leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bRLCorner_SideNeg, g_dwRLCorner_Apex2SegPtr, g_dwRLCorner_ExitSegPtr, g_dwRLCorner_TurnInSegPtr, g_dwTrackSpeed_CornerApexSegPtr, g_nRLCorner_CountPlus1_NoReader, g_nRLCorner_EntrySegs, g_nRLCorner_ExitSegs, g_nRLCorner_MidSegs, g_nRLCorner_TurnEntry, g_nRLCorner_TurnExit, g_nRLCorner_TurnMid.
 // FUNCTION: GP4 0x0043fd0f
-void __cdecl FUN_0043fd0f(gp4::Regs* r) {
+void __cdecl RLCorner_FillCornerTableEntries_Main(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -160,4 +162,4 @@ done:
 
     r->eflags = (r->eflags & ~kArithFlags) | (c.eflags & kArithFlags);
 }
-GP4_IMPL(0x0043fd0f, FUN_0043fd0f, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0043fcc9+ring_0043f696+ring_0043faf5+groups_0043f987")
+GP4_IMPL(0x0043fd0f, RLCorner_FillCornerTableEntries_Main, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0043fcc9+ring_0043f696+ring_0043faf5+groups_0043f987")

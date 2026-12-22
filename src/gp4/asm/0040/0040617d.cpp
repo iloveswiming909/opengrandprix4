@@ -8,8 +8,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return ((value & 1u) == 0u) ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040617d
-void __cdecl FUN_0040617d(gp4::Regs* r) {
+void __cdecl PitBox_SegPtrFromFirstBoxOfs_AX_RetEAX(gp4::Regs* r) {
     const uint32_t left = static_cast<uint16_t>(r->eax);
     const uint32_t right = GP4_GLOBAL(uint32_t, 0x00866f08);
     const uint32_t value = left + right;
@@ -22,4 +23,4 @@ void __cdecl FUN_0040617d(gp4::Regs* r) {
     r->eax = value;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040617d, FUN_0040617d, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040617d, PitBox_SegPtrFromFirstBoxOfs_AX_RetEAX, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

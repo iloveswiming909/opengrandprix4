@@ -8,8 +8,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040cceb
-void __cdecl FUN_0040cceb(gp4::Regs* r) {
+void __cdecl TrackSeg_SetBumpLevelForRange_EDI_EBP_BL(gp4::Regs* r) {
     // fill the byte at +0x65 of every 0x160-byte record in [edi, ebp) with bl
     uint32_t record = r->edi;
     const uint32_t end = r->ebp;
@@ -28,4 +29,4 @@ void __cdecl FUN_0040cceb(gp4::Regs* r) {
     r->edi = record;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040cceb, FUN_0040cceb, "regs(edi:ptr[0x600]:bytes, ebp:rel[edi,0x160,-1..3], ebx:u32) -> (edi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0040cceb, TrackSeg_SetBumpLevelForRange_EDI_EBP_BL, "regs(edi:ptr[0x600]:bytes, ebp:rel[edi,0x160,-1..3], ebx:u32) -> (edi, cf, pf, af, zf, sf, of)")

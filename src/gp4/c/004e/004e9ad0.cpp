@@ -34,7 +34,7 @@ typedef void*(__stdcall* AllocFn)(void*, uint32_t, uint32_t);
 typedef int(__stdcall* FreeFn)(void*, uint32_t, void*);
 
 // FUNCTION: GP4 0x004e9ad0
-int32_t __fastcall FUN_004e9ad0(Unknown_004e9ad0* self, void* /*edx*/, int32_t flag) {
+int32_t __fastcall Mesh_BuildVertexRemap(Unknown_004e9ad0* self, void* /*edx*/, int32_t flag) {
     const GetHeapFn getHeap = GP4_IAT(GetHeapFn, 0x5f02a4);
     const AllocFn heapAlloc = GP4_IAT(AllocFn, 0x5f02a8);
     const FreeFn heapFree = GP4_IAT(FreeFn, 0x5f02a0);
@@ -135,4 +135,4 @@ int32_t __fastcall FUN_004e9ad0(Unknown_004e9ad0* self, void* /*edx*/, int32_t f
     heapFree(getHeap(), 0, rowFill);
     return heapFree(getHeap(), 0, eqKeys);
 }
-GP4_IMPL(0x004e9ad0, FUN_004e9ad0, "thiscall(ptr[0x100]:{0:i32{=4}, 4:i32{=1}, 8:i32[0..4], 0xc:ptr[0x40]:i32{=4}, 0x10:ptr[0x40]:{0:ptr[0x40]:bytes}, 0x14:ptr[0x40]:{0:ptr[0x40]:bytes}, 0x18:ptr[0x40]:i16[0..3], 0x34:ptr[0x80]:bytes, 0x3c:ptr[0x40]:{0:ptr[0x40]:{0:i32{=0}, 8:i32{=1}, 16:i32{=2}, 24:i32{=3}, 4:f32{=0.0,1.0,-1.0}, 12:f32{=0.0,1.0,-1.0}, 20:f32{=0.0,1.0,-1.0}, 28:f32{=0.0,1.0,-1.0}}}}, i32{=0,1}) -> i32")
+GP4_IMPL(0x004e9ad0, Mesh_BuildVertexRemap, "thiscall(ptr[0x100]:{0:i32{=4}, 4:i32{=1}, 8:i32[0..4], 0xc:ptr[0x40]:i32{=4}, 0x10:ptr[0x40]:{0:ptr[0x40]:bytes}, 0x14:ptr[0x40]:{0:ptr[0x40]:bytes}, 0x18:ptr[0x40]:i16[0..3], 0x34:ptr[0x80]:bytes, 0x3c:ptr[0x40]:{0:ptr[0x40]:{0:i32{=0}, 8:i32{=1}, 16:i32{=2}, 24:i32{=3}, 4:f32{=0.0,1.0,-1.0}, 12:f32{=0.0,1.0,-1.0}, 20:f32{=0.0,1.0,-1.0}, 28:f32{=0.0,1.0,-1.0}}}}, i32{=0,1}) -> i32")

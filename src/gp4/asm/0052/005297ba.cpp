@@ -6,8 +6,9 @@
 // 0x00503230 with the code 0x2d (the text built there is "%d%s" of the table entry at 0x7ad8e8 +
 // 4 * value). Both calls sit inside pushal/popal pairs, so every register comes back unchanged and
 // only the flags of the stdcall callee remain.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005297ba
-void __cdecl FUN_005297ba(gp4::Regs* r) {
+void __cdecl CarSetupAdv_FrontAntiRollBar_Draw(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -19,4 +20,4 @@ void __cdecl FUN_005297ba(gp4::Regs* r) {
     gp4::call_regs_stdcall(0x00503230, d, args);
     r->eflags = gp4::flags::merge(r->eflags, d.eflags);
 }
-GP4_IMPL(0x005297ba, FUN_005297ba, "regs(esi:ptr[0x40]:layout=rec_005297ba) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x005297ba, CarSetupAdv_FrontAntiRollBar_Draw, "regs(esi:ptr[0x40]:layout=rec_005297ba) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

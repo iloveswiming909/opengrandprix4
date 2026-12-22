@@ -3,8 +3,9 @@
 // Stores the outgoing packet of slot [0x007aafd0] with 0x0054b978 and re-reads it with 0x0054b910
 // (ax = the slot byte; the upper half of eax is whatever 0x0054b978 left). Registers and flags come
 // back as 0x0054b910 leaves them.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054b8fe
-void __cdecl FUN_0054b8fe(gp4::Regs* r) {
+void __cdecl NetLink_StoreAndSendCurrentPacket(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -13,4 +14,4 @@ void __cdecl FUN_0054b8fe(gp4::Regs* r) {
     gp4::call_regs(0x0054b910, c);
     *r = c;
 }
-GP4_IMPL(0x0054b8fe, FUN_0054b8fe, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0054b978+mode_007aafd3")
+GP4_IMPL(0x0054b8fe, NetLink_StoreAndSendCurrentPacket, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0054b978+mode_007aafd3")

@@ -1,10 +1,11 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00431da8
 // pushal wrapper: a non-negative eax raises the word at +0x60 of the record in esi by 0x40 (at most
 // 0x18c0), a negative eax lowers it by 0x40 (at least 0x40), then 0x00408783 refreshes the record.
 // popal restores every register but not the flags, which are those 0x00408783 leaves.
-void __cdecl FUN_00431da8(gp4::Regs* r) {
+void __cdecl Car_StepFuelLaps_EAXdir(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint16_t* word = reinterpret_cast<uint16_t*>(record + 0x60);
 
@@ -28,4 +29,4 @@ void __cdecl FUN_00431da8(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (call.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00431da8, FUN_00431da8, "regs(eax:i32, esi:ptr[0x1a4]:layout=rec_00431da8) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_004087aa+gain_00408790")
+GP4_IMPL(0x00431da8, Car_StepFuelLaps_EAXdir, "regs(eax:i32, esi:ptr[0x1a4]:layout=rec_00431da8) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_004087aa+gain_00408790")

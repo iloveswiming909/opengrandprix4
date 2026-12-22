@@ -18,10 +18,12 @@ static inline uint32_t shiftLeft8Flags(uint32_t value) {
 }
 
 // pushal ... popal around: 0x004154d5 (edi/esi records), then 0x00426a66 (esi), then
-// DAT_006247b4 = ((DAT_00603d48 * 4 - DAT_006037fc) << 8) / DAT_00603854 as a signed 64/32
+// g_nPedalCtl_PassiveAccel = ((g_nSlope_SpeedDeltaPerTickDiv4 * 4 - g_nCar_AeroDragSpeedLoss) << 8) / g_nSimTimeStep_fx16 as a signed 64/32
 // division. The registers are restored; the flags are those left by `shl eax, 8` (idiv keeps them).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nCar_AeroDragSpeedLoss, g_nPedalCtl_PassiveAccel, g_nSimTimeStep_fx16, g_nSlope_SpeedDeltaPerTickDiv4.
 // FUNCTION: GP4 0x00415595
-void __cdecl FUN_00415595(gp4::Regs* r) {
+void __cdecl AutoBrake_PrepPassiveAccelAndLimits_KeepRegs(gp4::Regs* r) {
     gp4::Regs live = *r;
     live.st_in = 0;
     live.st_out = 0;
@@ -35,4 +37,4 @@ void __cdecl FUN_00415595(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | shiftLeft8Flags(value);
 }
-GP4_IMPL(0x00415595, FUN_00415595, "regs(edi:ptr[0x40]:bytes, esi:ptr[0x2a0]:layout=rec_00427880) -> (cf, pf, af, zf, sf, of); globals=layout=state_00427880")
+GP4_IMPL(0x00415595, AutoBrake_PrepPassiveAccelAndLimits_KeepRegs, "regs(edi:ptr[0x40]:bytes, esi:ptr[0x2a0]:layout=rec_00427880) -> (cf, pf, af, zf, sf, of); globals=layout=state_00427880")

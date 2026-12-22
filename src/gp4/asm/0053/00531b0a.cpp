@@ -5,8 +5,9 @@
 // are exchanged), then calls the line routine 0x004fe1b0 with (ebx, eax, ebp, ecx, [0x00827559]) as
 // five stack arguments, inside a second pushal/popal pair. popal restores every register; the flags
 // are those the callee leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00531b0a
-void __cdecl FUN_00531b0a(gp4::Regs* r) {
+void __cdecl Gfx2D_FillRect_EBX_EAX_EBP_ECX(gp4::Regs* r) {
     uint32_t eax = r->eax;
     uint32_t ebx = r->ebx;
     uint32_t ecx = r->ecx;
@@ -29,4 +30,4 @@ void __cdecl FUN_00531b0a(gp4::Regs* r) {
     gp4::call_regs_stdcall(0x004fe1b0, c, args);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00531b0a, FUN_00531b0a, "regs(eax:i32, ebx:i32, ecx:i32, ebp:i32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00531b0a, Gfx2D_FillRect_EBX_EAX_EBP_ECX, "regs(eax:i32, ebx:i32, ecx:i32, ebp:i32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

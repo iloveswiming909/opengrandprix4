@@ -5,6 +5,7 @@ static inline uint32_t& Dword(uint32_t address) {
     return *reinterpret_cast<uint32_t*>(static_cast<uintptr_t>(address));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00527dee
 // Loads the frame number eax into its cache cell: [0x81cd58] = eax; fails (stc) when the frame
 // file is not open (byte 0x81cd90 == 0) or eax >= the frame count [0x8174f8 - 4]. The frame record
@@ -17,7 +18,7 @@ static inline uint32_t& Dword(uint32_t address) {
 // 0x81ea38). CF is set unless ReadFile returned 1 with the full count; a filled cell leaves CF
 // clear. eax/ebx/ecx/edx are restored (push/pop); esi and edi leave pointing at the record and
 // the cell, the flags are those of the last compare with CF replaced by the clc/stc epilogue.
-void __cdecl FUN_00527dee(gp4::Regs* r) {
+void __cdecl BmpBank_LoadBitmapToCache_EAX_CF(gp4::Regs* r) {
     const uint32_t frame = r->eax;
     GP4_GLOBAL(uint32_t, 0x0081cd58) = frame;
 
@@ -87,4 +88,4 @@ void __cdecl FUN_00527dee(gp4::Regs* r) {
     r->edi = c.edi;
     r->eflags = gp4::flags::merge(r->eflags, (flags & ~1u) | carry);
 }
-GP4_IMPL(0x00527dee, FUN_00527dee, "regs(eax:u32[0..16]) -> (esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=frames_008174f8+slots_005388ed+slot8_005388ba+cells_00527eae+pool_005387dc+serial_005387dc; emu=skip:win32 SetFilePointer")
+GP4_IMPL(0x00527dee, BmpBank_LoadBitmapToCache_EAX_CF, "regs(eax:u32[0..16]) -> (esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=frames_008174f8+slots_005388ed+slot8_005388ba+cells_00527eae+pool_005387dc+serial_005387dc; emu=skip:win32 SetFilePointer")

@@ -3,10 +3,11 @@
 
 // esi = (eax % 100) + 0x6e: the unsigned remainder of eax by 100 (the `div` of edx:eax, edx = 0) plus a
 // base of 0x6e. eax, ebx and edx are saved and restored; the flags are those of `add esi, 0x6e`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054d778
-void __cdecl FUN_0054d778(gp4::Regs* r) {
+void __cdecl Text_GetOrdinalSuffixIdSet2_EAX_RetESI(gp4::Regs* r) {
     const uint32_t remainder = r->eax % 100u;
     r->esi = remainder + 0x6eu;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(remainder, 0x6eu));
 }
-GP4_IMPL(0x0054d778, FUN_0054d778, "regs(eax:u32) -> (esi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0054d778, Text_GetOrdinalSuffixIdSet2_EAX_RetESI, "regs(eax:u32) -> (esi, cf, pf, af, zf, sf, of)")

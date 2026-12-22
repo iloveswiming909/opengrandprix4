@@ -36,8 +36,9 @@ struct Unknown_Car {
 // Carry set when the car record in esi has the flag at +0x6f bit 4 (flag at +0xe6 bit 4 clear) or the signed
 // byte +0x6d is >= 0x40 (flag at +0xe6 bit 4 set); clear otherwise. The other flags are those of the last
 // test / cmp. eax is saved and restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00443629
-void __cdecl FUN_00443629(gp4::Regs* r) {
+void __cdecl Car_IsClutchPressed_ESI_CF(gp4::Regs* r) {
     const Unknown_Car* car = reinterpret_cast<const Unknown_Car*>(static_cast<uintptr_t>(r->esi));
     uint32_t flags;
     uint32_t carry;
@@ -52,4 +53,4 @@ void __cdecl FUN_00443629(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | (flags & ~1u) | carry;
 }
-GP4_IMPL(0x00443629, FUN_00443629, "regs(esi:ptr[0xee]:bytes) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00443629, Car_IsClutchPressed_ESI_CF, "regs(esi:ptr[0xee]:bytes) -> (cf, pf, af, zf, sf, of)")

@@ -6,8 +6,9 @@
 // dword the pointer addresses when the pointer is not null. eax ends as the last pointer's target
 // value (or 0 when that pointer is null) and the flags are those of the final "or eax,eax"
 // (the movs leave them alone).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051dcc7
-void __cdecl FUN_0051dcc7(gp4::Regs* r) {
+void __cdecl ControlAxes_SampleRawValues(gp4::Regs* r) {
     uint32_t eax = GP4_GLOBAL(uint32_t, 0x006f2c0c);
     uint32_t arith = gp4::flags::logic32(eax);
     if (eax != 0u) {
@@ -35,4 +36,4 @@ void __cdecl FUN_0051dcc7(gp4::Regs* r) {
     r->eax = eax;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0051dcc7, FUN_0051dcc7, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=layout=srcs_006f2c0c")
+GP4_IMPL(0x0051dcc7, ControlAxes_SampleRawValues, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=layout=srcs_006f2c0c")

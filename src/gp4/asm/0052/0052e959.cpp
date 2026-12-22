@@ -6,8 +6,9 @@
 // the flags survive: CF = 0 when al lies in a range (the other flags are those of the `cmp al, high`),
 // CF = 1 when the end was reached (the other flags are those of `cmp byte [esi], 0` of a zero byte:
 // ZF = PF = 1).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052e959
-void __cdecl FUN_0052e959(gp4::Regs* r) {
+void __cdecl FileName_IsCharAllowed_AL_CF(gp4::Regs* r) {
     const uint8_t* entry = GP4_ARRAY(uint8_t, 0x00826cdb);
     const uint32_t al = r->eax & 0xffu;
     uint32_t arith;
@@ -25,4 +26,4 @@ void __cdecl FUN_0052e959(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0052e959, FUN_0052e959, "regs(eax:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0052e959, FileName_IsCharAllowed_AL_CF, "regs(eax:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

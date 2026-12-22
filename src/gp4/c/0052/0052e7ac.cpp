@@ -98,10 +98,11 @@ static uint32_t matchName(gp4::Regs& c) {
 // after the '.' in the name at 0x00826ba8 equal (case-folded) an enabled pattern of the 4-byte entries
 // from 0x00826dbe ('?' accepts a letter or digit, or the character derived from [0x007ad894]); CF set
 // otherwise. pushal/popal keep every register; the other flags are those of the last flag writer.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052e7ac
-void __cdecl FUN_0052e7ac(gp4::Regs* r) {
+void __cdecl FileDlg_FilterFoundFile_CF(gp4::Regs* r) {
     gp4::Regs c = *r;
     const uint32_t flags = matchName(c);
     r->eflags = F::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0052e7ac, FUN_0052e7ac, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=lower_00833e18; gfields={0x00826b9c:i32{=-40,0,4,0x20,0x24,100}, 0x00826d11:ptr[0x80]:{0x44:i32{=-100,-40,0,4,0x20}, 0x48:i32{=0x20,50,100,200}, 0x53:u8{=0,0xff}, 0x54:u8{=0,0xff}, 0x56:u8{=0,0xff}}, 0x00824b64:u32{=0,100,0x7ff,0x800,0x1000}, 0x00826ba8*16/1:u8{=0x2e,0x6e,0x6e,0x61,0x61,0x3f,0}, 0x00826cd2:u32, 0x00826cd6:u8{=0,0xff}, 0x00826dbe*128/1:u8{=0x6e,0x61,0x3f,0x6e,0x61}, 0x007ad894:u32}")
+GP4_IMPL(0x0052e7ac, FileDlg_FilterFoundFile_CF, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=lower_00833e18; gfields={0x00826b9c:i32{=-40,0,4,0x20,0x24,100}, 0x00826d11:ptr[0x80]:{0x44:i32{=-100,-40,0,4,0x20}, 0x48:i32{=0x20,50,100,200}, 0x53:u8{=0,0xff}, 0x54:u8{=0,0xff}, 0x56:u8{=0,0xff}}, 0x00824b64:u32{=0,100,0x7ff,0x800,0x1000}, 0x00826ba8*16/1:u8{=0x2e,0x6e,0x6e,0x61,0x61,0x3f,0}, 0x00826cd2:u32, 0x00826cd6:u8{=0,0xff}, 0x00826dbe*128/1:u8{=0x6e,0x61,0x3f,0x6e,0x61}, 0x007ad894:u32}")

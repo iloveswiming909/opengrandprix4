@@ -15,8 +15,9 @@ static inline uint32_t Percent(uint8_t value, uint32_t& flags) {
 // Q14 words: 0x88f6e4/e8/ec/f0 from 0x7ab182/186/187/189, 0x88f6f4 from 0x7ab18b and, when the
 // byte [0x7ad868] is zero, again from 0x7ab18a. Every register is preserved; the flags are those of
 // `cmp byte [0x7ad868], 0` when it is nonzero, otherwise those the last conversion leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00518407
-void __cdecl FUN_00518407(gp4::Regs* r) {
+void __cdecl Sound_CalcVolumeScalesFromSettings(gp4::Regs* r) {
     uint32_t flags = 0u;
     GP4_GLOBAL(uint32_t, 0x0088f6e4) = Percent(GP4_GLOBAL(uint8_t, 0x007ab182), flags);
     GP4_GLOBAL(uint32_t, 0x0088f6e8) = Percent(GP4_GLOBAL(uint8_t, 0x007ab186), flags);
@@ -31,4 +32,4 @@ void __cdecl FUN_00518407(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00518407, FUN_00518407, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00518407, Sound_CalcVolumeScalesFromSettings, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -32,7 +32,7 @@ static void queue(gp4::Regs* r, uint32_t id, const void* block) {
 // recomputed through 0x005bbea0 from the four floats; the result is queued (0x005b4500 id 0xd) and the active flag
 // at +0x28 follows whether it equals 0x2710 (ids 0xb / 0xc). A regs routine: callers read edx as left here.
 // FUNCTION: GP4 0x005bc080
-void __cdecl FUN_005bc080(gp4::Regs* r, int32_t count, uint8_t second, uint8_t notify) {
+void __cdecl MenuVolume_SetLevel(gp4::Regs* r, int32_t count, uint8_t second, uint8_t notify) {
     using namespace gp4::x87;
     Unknown_005bc080* self = reinterpret_cast<Unknown_005bc080*>(r->ecx);
     char text[0x100];
@@ -65,4 +65,4 @@ void __cdecl FUN_005bc080(gp4::Regs* r, int32_t count, uint8_t second, uint8_t n
     }
     queue(r, 0xd, &self->Result20);
 }
-GP4_IMPL(0x005bc080, FUN_005bc080, "regs(ecx:ptr[0x100]:{0:f32, 4:f32, 0x10:f32, 0x14:f32, 0x28:u8{=0,1}, 0x30:i32{=0,1,2,3}}, arg0:i32{=-1,0,1,2,0x100,0x301}, arg1:u8{=0,1}, arg2:u8{=0,1}) -> (edx); pop=12; gfields={0x00b471c4:ptr[0x100]:{0x14*3/4:ptr[0x40]:{0:u32{=0x005fa5b8}, 4:i32{=4,4,3}, 0x20:i32[-1..4], 0x28:nptr[0x20]:u32{=0,1,2,3,4,5,6,7}}}, 0x00b36b0c*8/4:nptr[0x10]:{0:u32{=0,0x12345678}}, 0x00b3ab10:i32[0..40], 0x00b2dce8:nptr[0x40]:{0:u32{=0}}, 0x00b2dce4:nptr[0x40]:{0:u32{=0}}}")
+GP4_IMPL(0x005bc080, MenuVolume_SetLevel, "regs(ecx:ptr[0x100]:{0:f32, 4:f32, 0x10:f32, 0x14:f32, 0x28:u8{=0,1}, 0x30:i32{=0,1,2,3}}, arg0:i32{=-1,0,1,2,0x100,0x301}, arg1:u8{=0,1}, arg2:u8{=0,1}) -> (edx); pop=12; gfields={0x00b471c4:ptr[0x100]:{0x14*3/4:ptr[0x40]:{0:u32{=0x005fa5b8}, 4:i32{=4,4,3}, 0x20:i32[-1..4], 0x28:nptr[0x20]:u32{=0,1,2,3,4,5,6,7}}}, 0x00b36b0c*8/4:nptr[0x10]:{0:u32{=0,0x12345678}}, 0x00b3ab10:i32[0..40], 0x00b2dce8:nptr[0x40]:{0:u32{=0}}, 0x00b2dce4:nptr[0x40]:{0:u32{=0}}}")

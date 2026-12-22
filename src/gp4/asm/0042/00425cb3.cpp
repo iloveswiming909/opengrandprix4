@@ -38,6 +38,7 @@ static inline void blendLane(gp4::Regs& st, uint8_t* car, uint8_t* lane, uint32_
     st.eax = withLow16(st.eax, mid + static_cast<uint32_t>(static_cast<uint16_t>(end)));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00425cb3
 // Steering-limit evaluation of the car at esi for lane entry eax & 0xff of the 16-byte table at 0x6269b8
 // (word +0 base offset, +2 reference, +4 / +6 lane bounds, dword +8 / +0xc segment records copied to
@@ -46,7 +47,7 @@ static inline void blendLane(gp4::Regs& st, uint8_t* car, uint8_t* lane, uint32_
 // 0x425c87 and 0x4056c9 (>> 8), by 0x40f833 for the player car and by 0x425b71, stored at +0x100 / +0x144 and
 // returned as dx:ax = (v - ref) * ((v + ref) >> 1) (16-bit imul). The word +0xa2 and dword +0x240 of the car are
 // restored; ebx keeps the table entry address.
-void __cdecl FUN_00425cb3(gp4::Regs* r) {
+void __cdecl CornerSpeed_CalcCarCornerMaxSpeed_AL_ESI(gp4::Regs* r) {
     uint8_t* const car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     gp4::Regs st = *r;
     st.st_in = 0;
@@ -116,4 +117,4 @@ void __cdecl FUN_00425cb3(gp4::Regs* r) {
     r->ebp = st.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | imulFlags16(product);
 }
-GP4_IMPL(0x00425cb3, FUN_00425cb3, "regs(eax:u32[0..95], edx:u32, esi:ptr[0x420]:layout=car_0042ba87+rec_00409416+car_00429fcd+gears_0041034e+rec_0043259c) -> (eax, ebx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0042595c+ring_008943a0+words_008943a0+words_00413090+engine_00413606+lanes_00429fcd+surf_0041f02b+state_0043c1ba+state_004320f2+counter_0040f0dd+scale_0066ec60")
+GP4_IMPL(0x00425cb3, CornerSpeed_CalcCarCornerMaxSpeed_AL_ESI, "regs(eax:u32[0..95], edx:u32, esi:ptr[0x420]:layout=car_0042ba87+rec_00409416+car_00429fcd+gears_0041034e+rec_0043259c) -> (eax, ebx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0042595c+ring_008943a0+words_008943a0+words_00413090+engine_00413606+lanes_00429fcd+surf_0041f02b+state_0043c1ba+state_004320f2+counter_0040f0dd+scale_0066ec60")

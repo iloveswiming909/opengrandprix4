@@ -16,7 +16,7 @@ struct Unknown_004e4430 {
 // Deleting destructor: stamps the vtable, frees every non-null item and the item array, and frees
 // the object itself when bit 0 of flags is set; returns this.
 // FUNCTION: GP4 0x004e4430
-Unknown_004e4430* __fastcall FUN_004e4430(Unknown_004e4430* self, void* /*edx*/, uint8_t flags) {
+Unknown_004e4430* __fastcall Class_005f0f80_DeletingDestructor(Unknown_004e4430* self, void* /*edx*/, uint8_t flags) {
     self->Vptr00 = 0x005f0f80;
     for (int32_t i = 0; i < self->Count08; i++) {
         void* p = self->Items04[i];
@@ -34,4 +34,4 @@ Unknown_004e4430* __fastcall FUN_004e4430(Unknown_004e4430* self, void* /*edx*/,
     }
     return self;
 }
-GP4_IMPL(0x004e4430, FUN_004e4430, "thiscall(ptr[0x10]:{4:ptr[0x40]:u32{=0,0x2000}, 8:i32[0..8]}, i32) -> u32")
+GP4_IMPL(0x004e4430, Class_005f0f80_DeletingDestructor, "thiscall(ptr[0x10]:{4:ptr[0x40]:u32{=0,0x2000}, 8:i32[0..8]}, i32) -> u32")

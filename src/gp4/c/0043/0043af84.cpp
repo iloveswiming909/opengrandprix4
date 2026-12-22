@@ -14,6 +14,7 @@ struct Unknown_0066fef0 {
 };
 static_assert(sizeof(Unknown_0066fef0) == 0x41c, "car stride");
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043af84
 // pushal/popal wrapper. 0x0043aed0 rebuilds the list of nearby segment records ([0x00607ba0], count
 // [0x00607b9c]). Then for each of the 22 cars that is active (+0x8d bit 1 clear, +0x7a bits 7 and 6
@@ -23,7 +24,7 @@ static_assert(sizeof(Unknown_0066fef0) == 0x41c, "car stride");
 // (when 0x004110dd accepts it and [0x007c2e75] is zero) or, when 0x004110dd refuses, checking the
 // tag with 0x0041902e and clearing it with 0x0041904e. A car that is not near has the bit cleared.
 // Every GPR is restored; the flags are those of the last `dec ecx` (ZF|PF, CF clear from the add).
-void __cdecl FUN_0043af84(gp4::Regs* r) {
+void __cdecl Debris_UpdateRadioWarningAllCars_PerTick(gp4::Regs* r) {
     gp4::Regs list = *r;
     list.st_in = 0;
     list.st_out = 0;
@@ -97,4 +98,4 @@ void __cdecl FUN_0043af84(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0043af84, FUN_0043af84, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+carx_0042fe2f+state_00437888+flags_00408f7b+ring_008943a0+words_008943a0+bytes_0063bcfc+list_0043aed0+state_0066d8c0+clock_0066d814+state_0043af84")
+GP4_IMPL(0x0043af84, Debris_UpdateRadioWarningAllCars_PerTick, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+carx_0042fe2f+state_00437888+flags_00408f7b+ring_008943a0+words_008943a0+bytes_0063bcfc+list_0043aed0+state_0066d8c0+clock_0066d814+state_0043af84")

@@ -19,7 +19,7 @@ struct HeapList {
 // Destructor body: stores the class vtable 0x005f0584 and frees every block of the list at +4
 // (HeapFree on the process heap), advancing +4 to the next block each time.
 // FUNCTION: GP4 0x00459a00
-void __fastcall FUN_00459a00(HeapList* self, void* /*edx*/) {
+void __fastcall Class_005f0584_Destructor(HeapList* self, void* /*edx*/) {
     HeapNode* node = self->First;
     self->Vtable = GP4_ARRAY(const uint8_t, 0x005f0584);
     if (node != nullptr) {
@@ -34,4 +34,4 @@ void __fastcall FUN_00459a00(HeapList* self, void* /*edx*/) {
         } while (next != nullptr);
     }
 }
-GP4_IMPL(0x00459a00, FUN_00459a00, "thiscall(ptr[0x10]:{4:nptr[0x6c]:{0x68:nptr[0x6c]:{0x68:nptr[0x6c]:{0x68:u32{=0}}}}}) -> void")
+GP4_IMPL(0x00459a00, Class_005f0584_Destructor, "thiscall(ptr[0x10]:{4:nptr[0x6c]:{0x68:nptr[0x6c]:{0x68:nptr[0x6c]:{0x68:u32{=0}}}}}) -> void")

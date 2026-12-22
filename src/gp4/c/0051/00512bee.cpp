@@ -6,8 +6,9 @@
 // the other bits of eax kept) and clears the dwords of 0x00512b11. [0x007a90fe] is then 0xff when
 // bit 7 of [0x007c2ead] is clear, else 0. eax is the dispatcher's (the handler's) leftover, the
 // flags are those of `test byte [0x007c2ead], 0x80`; every other register is preserved.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00512bee
-void __cdecl FUN_00512bee(gp4::Regs* r) {
+void __cdecl GameFlow_LeaveRaceToMenus(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x0088fdd7) = 0u;
     GP4_GLOBAL(uint8_t, 0x006975e8) = 0u;
 
@@ -27,4 +28,4 @@ void __cdecl FUN_00512bee(gp4::Regs* r) {
     r->eax = c.eax;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(masked));
 }
-GP4_IMPL(0x00512bee, FUN_00512bee, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00512bee, GameFlow_LeaveRaceToMenus, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

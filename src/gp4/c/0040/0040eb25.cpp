@@ -15,11 +15,12 @@ static inline uint32_t logicFlags8(uint32_t result) {
         | ((result & 0x80u) != 0u ? 0x80u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040eb25
 // pushal ... popal wrapper: every register is restored, only the flags of the
 // last flag writer remain. The record found by 0x0040ea46 (ebx) gets flag bits
 // 0x04 and 0x01 set at +0x82.
-void __cdecl FUN_0040eb25(gp4::Regs* r) {
+void __cdecl Car_RequestLcdGapUpdateOnCarAhead_ESI(gp4::Regs* r) {
     gp4::Regs saved = *r;
     gp4::call_regs(0x0040ea46, *r);
 
@@ -35,4 +36,4 @@ void __cdecl FUN_0040eb25(gp4::Regs* r) {
     saved.eflags = (saved.eflags & ~0x8d5u) | flags;
     *r = saved;
 }
-GP4_IMPL(0x0040eb25, FUN_0040eb25, "regs(esi:ptr[0x41d]:layout=car_0040ea09) -> (cf, pf, af, zf, sf, of); globals=layout=carno_0066ff6c")
+GP4_IMPL(0x0040eb25, Car_RequestLcdGapUpdateOnCarAhead_ESI, "regs(esi:ptr[0x41d]:layout=car_0040ea09) -> (cf, pf, af, zf, sf, of); globals=layout=carno_0066ff6c")

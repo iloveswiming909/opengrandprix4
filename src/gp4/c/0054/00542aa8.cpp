@@ -13,8 +13,9 @@
 //    ecx = 0x2db.
 // Outputs: eax = final t, edx = last imul/idiv result, ebx/ecx as left by the walks, flags of
 // the final `cmp eax, 0x67b23a`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00542aa8
-void __cdecl FUN_00542aa8(gp4::Regs* r) {
+void __cdecl DatalogGraph_DrawGridLines(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.eax = GP4_GLOBAL(uint32_t, 0x00831333);
     gp4::call_regs(0x00531af4, c);
@@ -83,4 +84,4 @@ void __cdecl FUN_00542aa8(gp4::Regs* r) {
     c.eflags = gp4::flags::merge(c.eflags, gp4::flags::sub32(t, 0x67b23au));
     *r = c;
 }
-GP4_IMPL(0x00542aa8, FUN_00542aa8, "regs() -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=bounds_00542c43+grid_00542aa8")
+GP4_IMPL(0x00542aa8, DatalogGraph_DrawGridLines, "regs() -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=bounds_00542c43+grid_00542aa8")

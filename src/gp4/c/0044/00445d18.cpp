@@ -34,8 +34,9 @@ static inline uint32_t subFlags32(uint32_t left, uint32_t right) {
 // case); a stamp after the clock sets byte 0x0062f8f9 and counts in 0x0062f944; an equal stamp clears byte
 // 0x0062f8f9. eax is the difference on the compared paths; the flags are those of the last sub / or / inc
 // (inc keeps CF).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00445d18
-void __cdecl FUN_00445d18(gp4::Regs* r) {
+void __cdecl NetSync_Client_CompareTimeWithMaster(gp4::Regs* r) {
     const uint32_t stamp = GP4_GLOBAL(uint32_t, 0x0062f930);
     uint32_t flags;
     if (stamp == 0xffffffffu) {
@@ -67,4 +68,4 @@ void __cdecl FUN_00445d18(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00445d18, FUN_00445d18, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00445d18, NetSync_Client_CompareTimeWithMaster, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

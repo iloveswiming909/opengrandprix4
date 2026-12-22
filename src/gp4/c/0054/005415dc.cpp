@@ -6,8 +6,9 @@
 // 0x00541a0a is run and, when it leaves ZF clear, 0x180 is ORed in as well. eax is pushed and popped around
 // the body (0x00541d06 and 0x00541a0a keep every other register); the flags are those of the last
 // compare / `or`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005415dc
-void __cdecl FUN_005415dc(gp4::Regs* r) {
+void __cdecl LastMinuteChanges_GetNetLockMask_RetEBX(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -51,4 +52,4 @@ void __cdecl FUN_005415dc(gp4::Regs* r) {
     c.eflags = gp4::flags::merge(r->eflags, flags);
     *r = c;
 }
-GP4_IMPL(0x005415dc, FUN_005415dc, "regs(eax:u32) -> (ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a+kind_00541cdb+slotsel_00540884+host_00b1bb40")
+GP4_IMPL(0x005415dc, LastMinuteChanges_GetNetLockMask_RetEBX, "regs(eax:u32) -> (ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a+kind_00541cdb+slotsel_00540884+host_00b1bb40")

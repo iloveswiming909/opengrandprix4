@@ -44,13 +44,15 @@ static inline uint32_t decFlags32(uint32_t value) {
         | (value == 0x80000000u ? 0x800u : 0u);
 }
 
-// edi = a ring record (below DAT_00891500). Scans the records from +0x44 + (signed byte +0x7c)*0x160
+// edi = a ring record (below g_dwTrackSeg_PitFirstSegPtr). Scans the records from +0x44 + (signed byte +0x7c)*0x160
 // (count = byte +0x7d - byte +0x7c + 1) for the first one for which 0x406303 sets CF, stopping
-// below DAT_00866ef8. A hit stores the record in DAT_00629f10 and clears DAT_00629f08 and returns
+// below g_dwTrackSeg_PitLastSegPtr. A hit stores the record in g_dwTrackPos_PitSegPtr and clears g_nTrackPos_PitSideCode and returns
 // CF=1; otherwise CF=0. A pushal ... popal wrapper: every register is restored and the flags are
 // those of the last flag writer with CF forced by clc / stc.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dwTrackPos_PitSegPtr, g_dwTrackSeg_PitFirstSegPtr, g_dwTrackSeg_PitLastSegPtr, g_nTrackPos_PitSideCode.
 // FUNCTION: GP4 0x00406b0a
-void __cdecl FUN_00406b0a(gp4::Regs* r) {
+void __cdecl TrackPos_FindAdjacentPitSegForPoint_CF(gp4::Regs* r) {
     const uint32_t start = r->edi;
     const uint32_t limit = GP4_GLOBAL(uint32_t, 0x00891500);
     uint32_t flags = subtractFlags32(start, limit);
@@ -93,4 +95,4 @@ void __cdecl FUN_00406b0a(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | ((flags & 0x8d4u) | (found ? 1u : 0u));
 }
-GP4_IMPL(0x00406b0a, FUN_00406b0a, "regs(edi:ptr[0x85]:layout=rec_00406b0a) -> (cf, pf, af, zf, sf, of); globals=layout=state_00406b0a")
+GP4_IMPL(0x00406b0a, TrackPos_FindAdjacentPitSegForPoint_CF, "regs(edi:ptr[0x85]:layout=rec_00406b0a) -> (cf, pf, af, zf, sf, of); globals=layout=state_00406b0a")

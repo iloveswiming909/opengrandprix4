@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00558c3e
 // Sibling of 0x00558c02/0x00558bd0: when the mode byte 0x0086857c is 2, reads three words at esi
 // (esi += 6): the first record index a, an end index b and a value v. Starting at the segment
@@ -10,7 +11,7 @@
 // ecx are saved and restored; eax = a * 0x160 + [0x00866ec0] and edx = v are left behind and the
 // flags are those of the last ring-end compare or wrap subtraction. In any other mode only
 // esi += 6 happens.
-void __cdecl FUN_00558c3e(gp4::Regs* r) {
+void __cdecl TrackCmd_OpDE_SetEdgeSpeedValueNegSide(gp4::Regs* r) {
     const uint32_t esi_in = r->esi;
     if (GP4_GLOBAL(uint8_t, 0x0086857c) != 2u) {
         r->esi = esi_in + 6u;
@@ -45,4 +46,4 @@ void __cdecl FUN_00558c3e(gp4::Regs* r) {
     r->esi = esi_in + 6u;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00558c3e, FUN_00558c3e, "regs(eax:u32, edx:u32, esi:ptr[8]:layout=words_00558c3e) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+ring_0043d30c+segs_00558d9b")
+GP4_IMPL(0x00558c3e, TrackCmd_OpDE_SetEdgeSpeedValueNegSide, "regs(eax:u32, edx:u32, esi:ptr[8]:layout=words_00558c3e) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+ring_0043d30c+segs_00558d9b")

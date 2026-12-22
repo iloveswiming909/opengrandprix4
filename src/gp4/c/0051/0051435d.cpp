@@ -29,8 +29,9 @@ static uint32_t step_cursor(uint32_t flags) {
 // 0x0051fd6f is stored at 0x0088fde0 and written one nibble per character - the high nibble of byte 2, the low
 // nibble of byte 2 (cursor step), the high and low nibble of byte 1 (cursor step), then both nibbles of byte
 // 0. Registers and flags are those of the last 0x0051f3bd call.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051435d
-void __cdecl FUN_0051435d(gp4::Regs* r) {
+void __cdecl LcdText_PutLapTime_EAXms(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -56,4 +57,4 @@ void __cdecl FUN_0051435d(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0051435d, FUN_0051435d, "regs(eax:i32[-100..599999], edi:ptr[0x40]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=readout_00515187+glyph_0051d329")
+GP4_IMPL(0x0051435d, LcdText_PutLapTime_EAXms, "regs(eax:i32[-100..599999], edi:ptr[0x40]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=readout_00515187+glyph_0051d329")

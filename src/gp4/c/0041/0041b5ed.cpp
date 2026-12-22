@@ -8,8 +8,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041b5ed
-void __cdecl FUN_0041b5ed(gp4::Regs* r) {
+void __cdecl CarPhys_Dead_IsCurCarFocusCar_ZF(gp4::Regs* r) {
     // eax is saved and restored; only the flags escape
     const uint32_t left = GP4_GLOBAL(uint32_t, 0x00601a74);
     const uint32_t right = GP4_GLOBAL(uint32_t, 0x00679d30);
@@ -30,4 +31,4 @@ void __cdecl FUN_0041b5ed(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041b5ed, FUN_0041b5ed, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0041b5ed, CarPhys_Dead_IsCurCarFocusCar_ZF, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

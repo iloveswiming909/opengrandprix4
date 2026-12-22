@@ -9,11 +9,12 @@ static inline bool carry(const gp4::Regs* r) {
     return (r->eflags & gp4::flags::CF) != 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00442988
 // Timed state machine over the state word [0x66d898] and the due time [0x66d83c] (compared with
 // the race clock [0x66d814]); register results are those of the callees, the flags those of
 // the last flag-writing instruction on each exit path.
-void __cdecl FUN_00442988(gp4::Regs* r) {
+void __cdecl DriverSwitch_UpdateNonRace(gp4::Regs* r) {
     using namespace gp4::flags;
     uint32_t& due = GP4_GLOBAL(uint32_t, 0x0066d83c);
     uint16_t& state = GP4_GLOBAL(uint16_t, 0x0066d898);
@@ -174,4 +175,4 @@ release:
     due = 0u;
     state = 0u;
 }
-GP4_IMPL(0x00442988, FUN_00442988, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trackgeo_008943a0+tbl_00868598+state_0041104f+flag_007a97a0+cars_0066fef0+list_0066fe3c+state_00412af5+state_00403800+state_0040f629+lanes_0040da62+pend_0040daeb+ranges_004322a6+state_0040705f+frac_0040705f+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+pit_00406dbb+state_0040759e+trackfar_008943a0+segflag_004381ab+ctl_007ab548+carst_0040f6d0+carf_00410d04+counter_0040f0dd+counts_0066ec49+state_004059ef+state_004094e3+div_00403bb6+trk_007ad894+circ_007adb50+lvl_007adb86+codes_0043ba12+curves_0062ecb0+wheel_00410a1c+state_0066d8c0+words_0062d210+state_0042595c+carno_0066ff6c+state_0040f112+gain_00408790+state_004087aa+div_0060138c+state_0040860a+state_00405f77+levels_006f2cc4+tbl_0066d94c+state_0043c1ba+state_0043c31b+state_0043ca8b+state_0043c4d9+tabs_0043ced2+state_00411109+scale_0066ec60+keys_00408c3e+state_00431ffb+start_004098fd+car_00442baa+state_0040fa01+lap_0043b482+clock_0066d814+list_00443278+order_00675958+stream_0062d1a0+state_00443996; cases=600")
+GP4_IMPL(0x00442988, DriverSwitch_UpdateNonRace, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trackgeo_008943a0+tbl_00868598+state_0041104f+flag_007a97a0+cars_0066fef0+list_0066fe3c+state_00412af5+state_00403800+state_0040f629+lanes_0040da62+pend_0040daeb+ranges_004322a6+state_0040705f+frac_0040705f+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+pit_00406dbb+state_0040759e+trackfar_008943a0+segflag_004381ab+ctl_007ab548+carst_0040f6d0+carf_00410d04+counter_0040f0dd+counts_0066ec49+state_004059ef+state_004094e3+div_00403bb6+trk_007ad894+circ_007adb50+lvl_007adb86+codes_0043ba12+curves_0062ecb0+wheel_00410a1c+state_0066d8c0+words_0062d210+state_0042595c+carno_0066ff6c+state_0040f112+gain_00408790+state_004087aa+div_0060138c+state_0040860a+state_00405f77+levels_006f2cc4+tbl_0066d94c+state_0043c1ba+state_0043c31b+state_0043ca8b+state_0043c4d9+tabs_0043ced2+state_00411109+scale_0066ec60+keys_00408c3e+state_00431ffb+start_004098fd+car_00442baa+state_0040fa01+lap_0043b482+clock_0066d814+list_00443278+order_00675958+stream_0062d1a0+state_00443996; cases=600")

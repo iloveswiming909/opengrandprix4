@@ -15,9 +15,10 @@ static inline uint32_t logicFlags32(uint32_t result) {
         | ((result & 0x80000000u) != 0u ? 0x80u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004014ed
 // Draws two bytes from the 0x004014ba generator: eax = (first << 8) | second.
-void __cdecl FUN_004014ed(gp4::Regs* r) {
+void __cdecl Rand2_NextWord_RetEAX_Unused(gp4::Regs* r) {
     const uint32_t savedEdx = r->edx;
 
     gp4::call_regs(0x004014ba, *r);
@@ -30,4 +31,4 @@ void __cdecl FUN_004014ed(gp4::Regs* r) {
     r->edx = savedEdx;
     r->eflags = (r->eflags & ~0x8d5u) | logicFlags32(result);
 }
-GP4_IMPL(0x004014ed, FUN_004014ed, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0062d1b4")
+GP4_IMPL(0x004014ed, Rand2_NextWord_RetEAX_Unused, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0062d1b4")

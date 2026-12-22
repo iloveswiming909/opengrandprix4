@@ -5,8 +5,9 @@
 // (`repe cmpsb`, direction flag clear). Stops at the first differing byte or when ecx reaches zero;
 // esi/edi are one past the last pair compared, ecx = the bytes left, and the flags are those of the
 // last `cmp [esi], [edi]`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054f8af
-void __cdecl FUN_0054f8af(gp4::Regs* r) {
+void __cdecl Records_CompareWithTemp_ZF(gp4::Regs* r) {
     const uint32_t other = GP4_GLOBAL(uint32_t, 0x0083e498);
     const uint8_t* a = GP4_ARRAY(uint8_t, 0x007ab760);
     const uint8_t* b = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(other));
@@ -26,4 +27,4 @@ void __cdecl FUN_0054f8af(gp4::Regs* r) {
     r->ecx = left;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0054f8af, FUN_0054f8af, "regs() -> (esi, edi, ecx, cf, pf, af, zf, sf, of); globals=layout=cmp_0054f8af")
+GP4_IMPL(0x0054f8af, Records_CompareWithTemp_ZF, "regs() -> (esi, edi, ecx, cf, pf, af, zf, sf, of); globals=layout=cmp_0054f8af")

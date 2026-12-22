@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051c690
 // Rescales a 64 KiB byte table in place: b = (uint8_t)(b - 0x0f) >> 2 for each of the 0x10000
 // bytes. The table is chosen by the 16-bit word at 0x9e1b20 + 0x34b * 2 (= 0x9e21b6): 0xffff means
@@ -11,7 +12,7 @@ static __declspec(noinline) uint32_t Word9e1b20(uint32_t index) {
     return GP4_ARRAY(uint16_t, 0x009e1b20)[index];
 }
 
-void __cdecl FUN_0051c690(gp4::Regs* r) {
+void __cdecl TexSetup_Tex34B_ToLevelIndex(gp4::Regs* r) {
     const uint32_t index = Word9e1b20(0x34bu);
     uint32_t f = gp4::flags::sub16(index, 0xffffu);
     if (index != 0xffffu) {
@@ -25,4 +26,4 @@ void __cdecl FUN_0051c690(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, f);
 }
-GP4_IMPL(0x0051c690, FUN_0051c690, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=tex_0051c690; wall=1800")
+GP4_IMPL(0x0051c690, TexSetup_Tex34B_ToLevelIndex, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=tex_0051c690; wall=1800")

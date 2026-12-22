@@ -30,8 +30,9 @@ static inline uint32_t& field(uint32_t record, uint32_t off) {
     return *reinterpret_cast<uint32_t*>(static_cast<uintptr_t>(record + off));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00536db1
-void __cdecl FUN_00536db1(gp4::Regs* r) {
+void __cdecl LzTree_ContractNode_EAX_EDXchild(gp4::Regs* r) {
     const uint32_t node_index = r->eax;
     const uint32_t replacement = r->edx;
     const uint32_t node = record_address(node_index);
@@ -58,4 +59,4 @@ void __cdecl FUN_00536db1(gp4::Regs* r) {
     field(node, 8) = 0xfffffffeu;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00536db1, FUN_00536db1, "regs(eax:u32{0x1000,0x1001,0x1005,0x2fff,0x3000,0,0xffffffff}, ebx:u32, ecx:u32, edx:u32{0xfffffffe,0xfffffffe,0xfffffffe,0x1000,0x1005}, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=kids_00536db1+sent_00536e63")
+GP4_IMPL(0x00536db1, LzTree_ContractNode_EAX_EDXchild, "regs(eax:u32{0x1000,0x1001,0x1005,0x2fff,0x3000,0,0xffffffff}, ebx:u32, ecx:u32, edx:u32{0xfffffffe,0xfffffffe,0xfffffffe,0x1000,0x1005}, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=kids_00536db1+sent_00536e63")

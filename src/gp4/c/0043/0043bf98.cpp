@@ -1,5 +1,6 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043bf98
 // Builds a histogram of the track's surface samples. For every eighth segment record of the
 // 0x160-byte array (0x8943a0, step 0xb00, up to the lap end 0x00866ecc) the sample selected by word
@@ -10,7 +11,7 @@
 // remainder. Bins are then scaled to Q14 of the sample count (x 16), and both sums become averages.
 // pushal/popal restore every register; popal does not restore the flags, which are those of the final
 // `xor edx, edx` ahead of the last `idiv` (the oracle's idiv keeps them): ZF and PF.
-void __cdecl FUN_0043bf98(gp4::Regs* r) {
+void __cdecl TrackWet_BuildWetnessHistogram12_Every8thSeg(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -61,4 +62,4 @@ void __cdecl FUN_0043bf98(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0043bf98, FUN_0043bf98, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_0040c0ae+lim_00937dd0")
+GP4_IMPL(0x0043bf98, TrackWet_BuildWetnessHistogram12_Every8thSeg, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_0040c0ae+lim_00937dd0")

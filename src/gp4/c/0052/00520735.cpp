@@ -9,8 +9,9 @@
 // and wraps to 0 once the cursor reaches the end. Reader twin of 0x005207a9. Registers: dl =
 // byte0 & 0x60, ax = (shifted word & 0xff00) | byte 6 (the high half of eax keeps the record
 // pointer), flags of the final `sub edi, [0x007a8e28]`; esi and edi are restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00520735
-void __cdecl FUN_00520735(gp4::Regs* r) {
+void __cdecl ReplayInput_ReadRingToPlayerCar(gp4::Regs* r) {
     const uint32_t record = GP4_GLOBAL(uint32_t, 0x0066d820);
     if (record == 0u) {
         r->eax = 0u;
@@ -44,4 +45,4 @@ void __cdecl FUN_00520735(gp4::Regs* r) {
     r->edx = (r->edx & 0xffffff00u) | high_bits;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00520735, FUN_00520735, "regs(edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00437888+fill_005204d0+event_005207a9+evbuf_00520735")
+GP4_IMPL(0x00520735, ReplayInput_ReadRingToPlayerCar, "regs(edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00437888+fill_005204d0+event_005207a9+evbuf_00520735")

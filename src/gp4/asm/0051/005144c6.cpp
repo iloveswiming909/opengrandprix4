@@ -30,8 +30,9 @@ static uint32_t skip_columns() {
 // (0x0051fe26, stored at 0x88fde0) is written as "m:ss.t" - the high nibble and low nibble of byte 0x88fde2,
 // ':', then the nibbles of byte 0x88fde1 around a '.'. esi is saved and restored; the flags are those of the
 // last callee, or of the final `add byte`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005144c6
-void __cdecl FUN_005144c6(gp4::Regs* r) {
+void __cdecl HudText_PutGapTimeOrLaps_EAX_Unused(gp4::Regs* r) {
     gp4::Regs c = *r;
     const uint32_t value = r->eax;
     if (static_cast<int32_t>(value) < 0) {
@@ -75,4 +76,4 @@ void __cdecl FUN_005144c6(gp4::Regs* r) {
     put_char(c, (GP4_GLOBAL(uint8_t, 0x0088fde1) & 0xfu) + 0x30u);
     *r = c;
 }
-GP4_IMPL(0x005144c6, FUN_005144c6, "regs(eax:u32{=0,1,0x7fffffff,0x80000000,0xffffffff,0xfffffffe,0xfffffff7,0xfffffff6,0xfffffff0,0x100,0x12345678,0xffffff00,100,99999,5999999}, edi:ptr[0x100]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=readout_00515187+glyph_0051d329+units_005144c6")
+GP4_IMPL(0x005144c6, HudText_PutGapTimeOrLaps_EAX_Unused, "regs(eax:u32{=0,1,0x7fffffff,0x80000000,0xffffffff,0xfffffffe,0xfffffff7,0xfffffff6,0xfffffff0,0x100,0x12345678,0xffffff00,100,99999,5999999}, edi:ptr[0x100]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=readout_00515187+glyph_0051d329+units_005144c6")

@@ -6,11 +6,12 @@
 // byte state at 0x852d9b..0x852da4 and calling 0x518890 / 0x5188a6 around it. Every GPR is
 // restored by popal; the flags are those of the last flag writer with CF replaced by the
 // clc (0x51d793) or stc (0x51d796) epilogue.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051d607
 static inline void set_cx(gp4::Regs& c, uint32_t v) { c.ecx = (c.ecx & 0xffff0000u) | v; }
 static inline void set_cl(gp4::Regs& c, uint32_t v) { c.ecx = (c.ecx & 0xffffff00u) | (v & 0xffu); }
 
-void __cdecl FUN_0051d607(gp4::Regs* r) {
+void __cdecl Replay_HandleControlKeys_F1toF8(gp4::Regs* r) {
     uint8_t& b9b = GP4_GLOBAL(uint8_t, 0x00852d9b);
     uint8_t& b9c = GP4_GLOBAL(uint8_t, 0x00852d9c);
     uint8_t& b9d = GP4_GLOBAL(uint8_t, 0x00852d9d);
@@ -150,4 +151,4 @@ keys:
 done:
     r->eflags = gp4::flags::merge(r->eflags, (fl & ~gp4::flags::CF) | carry);
 }
-GP4_IMPL(0x0051d607, FUN_0051d607, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=keys_0051d607")
+GP4_IMPL(0x0051d607, Replay_HandleControlKeys_F1toF8, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=keys_0051d607")

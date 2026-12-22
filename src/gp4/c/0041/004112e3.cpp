@@ -10,8 +10,9 @@
 // flags are those of the last integer instruction, `add eax, edx` of [0x00601360] = 0x0051fc61() + [0x006f2bf4].
 #define GP4_F64(addr) gp4::x87::ext(GP4_GLOBAL(double, addr))
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004112e3
-void __cdecl FUN_004112e3(gp4::Regs* r) {
+void __cdecl CarPhys_InitConstantsFromCarSpec(gp4::Regs* r) {
     using gp4::x87::Ext;
     using gp4::x87::fistp32;
     using gp4::x87::narrow;
@@ -133,4 +134,4 @@ void __cdecl FUN_004112e3(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(constant, offset));
 }
-GP4_IMPL(0x004112e3, FUN_004112e3, "regs() -> (cf, pf, af, zf, sf, of); gfields={0x0062ec20*9/8:f64, 0x0062ec68:u32, 0x0062ec6c:i32, 0x0062ec70*5/8:f64, 0x0062ed08*49/8:f64, 0x0062f230:f64, 0x00601400*15/8:f64, 0x00627b68*5/4:i32}")
+GP4_IMPL(0x004112e3, CarPhys_InitConstantsFromCarSpec, "regs() -> (cf, pf, af, zf, sf, of); gfields={0x0062ec20*9/8:f64, 0x0062ec68:u32, 0x0062ec6c:i32, 0x0062ec70*5/8:f64, 0x0062ed08*49/8:f64, 0x0062f230:f64, 0x00601400*15/8:f64, 0x00627b68*5/4:i32}")

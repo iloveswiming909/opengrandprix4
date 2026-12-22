@@ -3,8 +3,9 @@
 // Runs the mass-property model 0x00444517 over all 23 parts (mask 0x7fffff) and keeps a copy of its results
 // (centroid 0x0062a064..6c, inertias 0x0062a070..78, mass 0x0062a07c) as the full-car reference at
 // 0x0062a084..0x0062a09c. pushal / popal restore every register; the flags are those the callee left.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004446c2
-void __cdecl FUN_004446c2(gp4::Regs* r) {
+void __cdecl CarParts_CalcAndStoreFullCarReference(gp4::Regs* r) {
     gp4::Regs call = *r;
     call.eax = 0x007fffffu;
     gp4::call_regs(0x00444517, call);
@@ -19,4 +20,4 @@ void __cdecl FUN_004446c2(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (call.eflags & 0x8d5u);
 }
-GP4_IMPL(0x004446c2, FUN_004446c2, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_00444517")
+GP4_IMPL(0x004446c2, CarParts_CalcAndStoreFullCarReference, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_00444517")

@@ -8,6 +8,7 @@ static __declspec(noinline) void StoreWord(const gp4::Regs* context, uint32_t va
     gp4::call_regs(0x00531af4, c);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00543794
 // Registers a rectangle record (esi: words +4 x0, +6 key, +8 x1, +0xa y1, byte +0xc mode) in the
 // sorted pool list. First 0x54cc96 stores the colour 0x7fff, then 0x549db9 inserts
@@ -15,7 +16,7 @@ static __declspec(noinline) void StoreWord(const gp4::Regs* context, uint32_t va
 // the record's mode byte equals [0x82fd45], else 0x2108 followed by 0x2529. Leaves eax = key,
 // ebx = x0, ebp = x1, ecx = y1, dl = [0x82fd45] (callers push/pop eax); the flags are those of the
 // last `and eax, 0xffff` in 0x531af4 (the empty routines 0x531b2b/0x531b2e keep them).
-void __cdecl FUN_00543794(gp4::Regs* r) {
+void __cdecl DatalogMenu_DrawRowBackground_ESI(gp4::Regs* r) {
     const uint32_t record = r->esi;
 
     gp4::Regs colour = *r;
@@ -55,4 +56,4 @@ void __cdecl FUN_00543794(gp4::Regs* r) {
     r->edx = (r->edx & 0xffffff00u) | mode;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(tag));
 }
-GP4_IMPL(0x00543794, FUN_00543794, "regs(ebx:u32, ecx:u32, edx:u32, esi:ptr[0x10]:u8{=0,1,0xff}) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9")
+GP4_IMPL(0x00543794, DatalogMenu_DrawRowBackground_ESI, "regs(ebx:u32, ecx:u32, edx:u32, esi:ptr[0x10]:u8{=0,1,0xff}) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9")

@@ -1,13 +1,15 @@
 #include <gp4/gp4.h>
 #include <gp4/x87.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nAero_DragNoWings, g_nCarSetup_WingSteps, g_nFpu_ScratchInt.
 // FUNCTION: GP4 0x0040fb95
-// Without bit 0 of the byte at +0x8d of the record in esi: the index al, limited to [1, DAT_0062ec6c]
-// and reduced by one (kept in DAT_006f2bf4), is run through the two curve tables 0x0062ecd8 and
-// 0x0062ecb0 (FUN_00411891) and the first result divided by the second is rounded back into
-// DAT_006f2bf4 and eax; edx is left at 0x0062ecb0 and the flags come from the second table call.
-// With the bit set: eax = DAT_0062ec9c, flags of "test byte, 1" (all clear), edx untouched.
-void __cdecl FUN_0040fb95(gp4::Regs* r) {
+// Without bit 0 of the byte at +0x8d of the record in esi: the index al, limited to [1, g_nCarSetup_WingSteps]
+// and reduced by one (kept in g_nFpu_ScratchInt), is run through the two curve tables 0x0062ecd8 and
+// 0x0062ecb0 (Math_LerpDoubleTable_ST0_EDX) and the first result divided by the second is rounded back into
+// g_nFpu_ScratchInt and eax; edx is left at 0x0062ecb0 and the flags come from the second table call.
+// With the bit set: eax = g_nAero_DragNoWings, flags of "test byte, 1" (all clear), edx untouched.
+void __cdecl Aero_CalcDragFromWing_EAX_RetEAX(gp4::Regs* r) {
     uint8_t* body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     if ((GP4_FIELD(uint8_t, body, 0x8d) & 1u) != 0u) {
@@ -51,4 +53,4 @@ void __cdecl FUN_0040fb95(gp4::Regs* r) {
     r->edx = 0x0062ecb0u;
     r->eflags = (r->eflags & ~0x8d5u) | (second.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0040fb95, FUN_0040fb95, "regs(eax:u32, edx:u32, esi:ptr[0x98]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=curves_0062ecb0")
+GP4_IMPL(0x0040fb95, Aero_CalcDragFromWing_EAX_RetEAX, "regs(eax:u32, edx:u32, esi:ptr[0x98]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=curves_0062ecb0")

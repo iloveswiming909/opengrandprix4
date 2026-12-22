@@ -7,6 +7,7 @@ static __declspec(noinline) int32_t tableEntry(const int32_t* base, int32_t inde
     return base[index];
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00520b65
 // pushal wrapper that loads game-state slot eax (the counterpart of the saver 0x00520b1b): after switching the
 // groups off (0x00441a4f) and rebasing the pointer tables to offsets (0x00513982) it reads the dword at +4 of
@@ -16,7 +17,7 @@ static __declspec(noinline) int32_t tableEntry(const int32_t* base, int32_t inde
 // the bytes behind it (0x0040b526), copies the word [0x66d8ba] to [0x7ad892], converts the pointers back
 // (0x005139ed) and runs the setup 0x00441a5c with eax = the end of the slot, edx = the high half of
 // slot * pitch and edi = the end of the state block. popal restores every GPR; the flags are those 0x00441a5c leaves.
-void __cdecl FUN_00520b65(gp4::Regs* r) {
+void __cdecl ReplaySnap_RestoreSlotToLiveState(gp4::Regs* r) {
     const int32_t slotIndex = static_cast<int32_t>(r->eax);
 
     gp4::Regs c = *r;
@@ -56,4 +57,4 @@ void __cdecl FUN_00520b65(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00520b65, FUN_00520b65, "regs(eax:u32[0..3], edx:u32, edi:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slot_00520b1b+copy_0063b814+links_0066fef0+ptrs_0066d818+ring_008943a0+records_008943a0+segw_00441e25+words_008943a0+ptr_0086850c+idx_00520b65")
+GP4_IMPL(0x00520b65, ReplaySnap_RestoreSlotToLiveState, "regs(eax:u32[0..3], edx:u32, edi:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slot_00520b1b+copy_0063b814+links_0066fef0+ptrs_0066d818+ring_008943a0+records_008943a0+segw_00441e25+words_008943a0+ptr_0086850c+idx_00520b65")

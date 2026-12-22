@@ -7,8 +7,9 @@
 // pushes eax, whose low byte was loaded from the mode byte, and pops it back: eax leaves as the
 // masked value with its low byte replaced by the old mode). The refresh's register results (ecx,
 // edx, esi) and flags are kept.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053d964
-void __cdecl FUN_0053d964(gp4::Regs* r) {
+void __cdecl DrvAidsMenu_ToggleAidBits_EAX(gp4::Regs* r) {
     const uint32_t masked = r->eax & GP4_GLOBAL(uint32_t, 0x00827fd4);
     r->eax = masked;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(masked));
@@ -24,4 +25,4 @@ void __cdecl FUN_0053d964(gp4::Regs* r) {
     r->eax = saved;
     GP4_GLOBAL(uint8_t, 0x0082fd45) = mode;
 }
-GP4_IMPL(0x0053d964, FUN_0053d964, "regs(eax:u32{0,1,2,4,8,0x10,0x20,0x40,0x80,0xffffffff}, ecx:u32, edx:u32, esi:ptr[0x40]:bytes) -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0084300a+items_0053dc57")
+GP4_IMPL(0x0053d964, DrvAidsMenu_ToggleAidBits_EAX, "regs(eax:u32{0,1,2,4,8,0x10,0x20,0x40,0x80,0xffffffff}, ecx:u32, edx:u32, esi:ptr[0x40]:bytes) -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0084300a+items_0053dc57")

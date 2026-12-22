@@ -7,8 +7,9 @@
 // precision, a pi/2^31 scaled angle); otherwise st0 is left alone. eax is preserved
 // (push/pop); the flags are those of `cmp eax, 0xa6e2d`.
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00559dbf
-void __cdecl FUN_00559dbf(gp4::Regs* r) {
+void __cdecl TrackBuild_ScaleST0ByChordArcRatio(gp4::Regs* r) {
     using namespace gp4::x87;
     const int32_t value = GP4_GLOBAL(int32_t, 0x008705cc);
     uint32_t magnitude = static_cast<uint32_t>(value);
@@ -24,4 +25,4 @@ void __cdecl FUN_00559dbf(gp4::Regs* r) {
     }
     set_out_st(r, 0, st0);
 }
-GP4_IMPL(0x00559dbf, FUN_00559dbf, "regs(st0:f64) -> (st0, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00559dbf, TrackBuild_ScaleST0ByChordArcRatio, "regs(st0:f64) -> (st0, cf, pf, af, zf, sf, of); globals=fuzz:i32")

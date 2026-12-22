@@ -32,7 +32,7 @@ static __declspec(noinline) uint32_t carOfWord(uint32_t list) {
 // 0x438bd5, 0x42506e, 0x418d27, 0x43530b, 0x40c658, 0x41a2b2, 0x40f5f3, 0x443393 and 0x401462 (three
 // times) run; the frame counter [0x0063b830] is incremented. The network mode ends with 0x446058;
 // 0x51f1f7 and 0x436458 close every frame. Registers are threaded through the callees.
-void __cdecl FUN_004362cd(gp4::Regs* r) {
+void __cdecl Sim_Step(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -137,4 +137,4 @@ void __cdecl FUN_004362cd(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x004362cd, FUN_004362cd, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0")
+GP4_IMPL(0x004362cd, Sim_Step, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0")

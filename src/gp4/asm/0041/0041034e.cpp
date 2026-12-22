@@ -1,5 +1,6 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041034e
 // Copies the 6 bytes at ebx+2 to body+0x1c6 (body = esi), replacing them by the table bytes
 // 0x0062d1ba (0x0062d1ca in mode 1 or 3) when [0x00601f20] != 0xff and the mask byte [0x00601fab]
@@ -10,7 +11,7 @@
 // [0x0062ebe6 + min(((body+0x73) - 1) & 0x3f, 10)] == 7, 0x00410c70 ramps the block and the same
 // flag is set. 0x0041043d finishes. pushal/popal keep every register; the flags are those left
 // by 0x0041043d.
-void __cdecl FUN_0041034e(gp4::Regs* r) {
+void __cdecl CarSetup_ApplyGears_ESI_EBX(gp4::Regs* r) {
     uint8_t* source = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
     uint8_t* body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
@@ -66,4 +67,4 @@ void __cdecl FUN_0041034e(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (finish.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0041034e, FUN_0041034e, "regs(ebx:ptr[8]:bytes, esi:ptr[0x250]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0041034e, CarSetup_ApplyGears_ESI_EBX, "regs(ebx:ptr[8]:bytes, esi:ptr[0x250]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

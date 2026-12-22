@@ -14,8 +14,9 @@ static inline uint32_t subtractionFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00434044
-void __cdecl FUN_00434044(gp4::Regs* r) {
+void __cdecl CoreCarEvt_Raise_EAXtype_ESIcar(gp4::Regs* r) {
     uint8_t* body = (uint8_t*)r->esi;
     const uint32_t slot = r->eax;
 
@@ -35,4 +36,4 @@ void __cdecl FUN_00434044(gp4::Regs* r) {
     // bts replaces CF with the old bit and leaves the cmp result's other flags.
     r->eflags = (r->eflags & ~0x8d5u) | (cmpFlags & ~1u) | previous;
 }
-GP4_IMPL(0x00434044, FUN_00434044, "regs(esi:ptr[0x84]:bytes, eax:u32[0..31]) -> (cf, pf, af, zf, sf, of); globals=layout=rows_00434044")
+GP4_IMPL(0x00434044, CoreCarEvt_Raise_EAXtype_ESIcar, "regs(esi:ptr[0x84]:bytes, eax:u32[0..31]) -> (cf, pf, af, zf, sf, of); globals=layout=rows_00434044")

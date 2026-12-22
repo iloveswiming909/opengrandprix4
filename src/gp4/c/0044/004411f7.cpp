@@ -26,8 +26,9 @@ static inline uint32_t cmpFlags32(uint32_t left, uint32_t right) {
 // value in the 0x2c-dword row of the car (0x66ec60 + row * 0xb0) is below the best so far by more than 0x200000
 // (unsigned; the best starts at 0xffffffff). edx returns the winning column (or the first one when none wins);
 // all other registers are restored; the flags are those of the loop's last `cmp ecx, ebx`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004411f7
-void __cdecl FUN_004411f7(gp4::Regs* r) {
+void __cdecl TyreSet_PickLeastWornSetOfType_EAXdrv_EDXset_RetEDX(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -60,4 +61,4 @@ void __cdecl FUN_004411f7(gp4::Regs* r) {
     r->edx = best;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004411f7, FUN_004411f7, "regs(eax:u32[0..21], edx:u32[0..37]) -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=scale_0066ec60+state_004320f2")
+GP4_IMPL(0x004411f7, TyreSet_PickLeastWornSetOfType_EAXdrv_EDXset_RetEDX, "regs(eax:u32[0..21], edx:u32[0..37]) -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=scale_0066ec60+state_004320f2")

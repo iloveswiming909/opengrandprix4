@@ -39,8 +39,9 @@ struct Unknown_Car {
 // low byte first, +0x7f and the table 0x0066d936 entry for slot ((+0x7c & 0x3f) - 1, capped at 0x15) of the
 // car in esi) to the opcode stream whose write cursor is the pointer 0x0062d1a0 and advances the cursor by
 // 10. push / pop restore eax and ebx; only the flags of the final "add dword [cursor], 10" survive.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00444f84
-void __cdecl FUN_00444f84(gp4::Regs* r) {
+void __cdecl NetMsg_Write0D_PitPlanFuelTyres_ESI(gp4::Regs* r) {
     const Unknown_Car* car = reinterpret_cast<const Unknown_Car*>(static_cast<uintptr_t>(r->esi));
     uint8_t* cursor = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(GP4_GLOBAL(uint32_t, 0x0062d1a0)));
 
@@ -64,4 +65,4 @@ void __cdecl FUN_00444f84(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x0062d1a0) = before + 0x0au;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags32(before, 0x0au);
 }
-GP4_IMPL(0x00444f84, FUN_00444f84, "regs(esi:ptr[0x1a3]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=stream_0062d1a0+counter_0040f0dd")
+GP4_IMPL(0x00444f84, NetMsg_Write0D_PitPlanFuelTyres_ESI, "regs(esi:ptr[0x1a3]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=stream_0062d1a0+counter_0040f0dd")

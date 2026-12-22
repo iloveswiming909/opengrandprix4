@@ -5,8 +5,9 @@
 // gate 0x0051d1d0, counting ecx down from 4 until it goes negative, then copies the word [0x007ad89e]
 // (zero-extended, also left in edx) to the dword [0x008660c0]. Ends with eax = 0, ebx = 3, ebp = 5,
 // ecx = -1; the flags are those of the final `dec ecx` with the carry the last gate call left.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00515cb4
-void __cdecl FUN_00515cb4(gp4::Regs* r) {
+void __cdecl HudElemB05_DifficultyLevel(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -37,4 +38,4 @@ void __cdecl FUN_00515cb4(gp4::Regs* r) {
     r->ebp = 5u;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x00515cb4, FUN_00515cb4, "regs() -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=gfx_0051d1df; gfields={0x007ad89e:u16}")
+GP4_IMPL(0x00515cb4, HudElemB05_DifficultyLevel, "regs() -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=gfx_0051d1df; gfields={0x007ad89e:u16}")

@@ -8,8 +8,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return ((value & 1u) == 0u) ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00424553
-void __cdecl FUN_00424553(gp4::Regs* r) {
+void __cdecl PhysBody_SetBoundRadiusFromShape_ESI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     // 0x5d8-byte entries of a table based at 0x006099c0; field +0x1c
     const uint32_t entry = 0x006099c0u + static_cast<uint32_t>(GP4_FIELD(uint8_t, record, 0x6d)) * 0x5d8u;
@@ -27,4 +28,4 @@ void __cdecl FUN_00424553(gp4::Regs* r) {
         | ((((result >> 31) ^ carry) & 1u) != 0u ? 0x800u : 0u);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00424553, FUN_00424553, "regs(esi:ptr[0x75]:layout=rec_0042453d) -> (cf, pf, af, zf, sf, of); globals=layout=blk_00424553")
+GP4_IMPL(0x00424553, PhysBody_SetBoundRadiusFromShape_ESI, "regs(esi:ptr[0x75]:layout=rec_0042453d) -> (cf, pf, af, zf, sf, of); globals=layout=blk_00424553")

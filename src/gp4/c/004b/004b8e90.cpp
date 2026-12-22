@@ -18,12 +18,12 @@ using gp4::x87::narrow_f32;
 #define DAT_005f0b6c GP4_GLOBAL(float, 0x005f0b6c)
 #define DAT_005f0b78 GP4_GLOBAL(float, 0x005f0b78)
 #define DAT_0065e3d8 GP4_GLOBAL(float, 0x0065e3d8)
-#define DAT_0065e428 GP4_GLOBAL(int32_t, 0x0065e428)
+#define g_nTrackRender_SegsPerGroup GP4_GLOBAL(int32_t, 0x0065e428)
 #define DAT_0065e9e0 GP4_ARRAY(int32_t, 0x0065e9e0)
 #define currentView  GP4_GLOBAL(int32_t, 0x00645950)
-#define DAT_00868582 GP4_GLOBAL(int8_t, 0x00868582)
+#define g_bTrack_PitSideSignFlag GP4_GLOBAL(int8_t, 0x00868582)
 #define DAT_00a502e8 GP4_ARRAY(int32_t, 0x00a502e8)
-#define DAT_00a512b4 GP4_GLOBAL(void*, 0x00a512b4)
+#define g_pTrackModel GP4_GLOBAL(void*, 0x00a512b4)
 #define DAT_00a66978 GP4_GLOBAL(uint32_t, 0x00a66978)
 #define DAT_00a67668 GP4_GLOBAL(IDirect3DVertexBuffer8*, 0x00a67668)
 #define DAT_00a67678 GP4_GLOBAL(uint8_t*, 0x00a67678)
@@ -31,8 +31,8 @@ using gp4::x87::narrow_f32;
 #define DAT_00a67694 GP4_GLOBAL(int32_t*, 0x00a67694)
 #define DAT_00a676a0 GP4_GLOBAL(int32_t*, 0x00a676a0)
 #define DAT_00a676b8 GP4_GLOBAL(uint8_t*, 0x00a676b8)
-#define DAT_00a6784c GP4_ARRAY(uint8_t, 0x00a6784c)
-#define DAT_00a6e21c GP4_GLOBAL(uint8_t, 0x00a6e21c)
+#define g_abTyreMarks_RenderGroupValid_PitB GP4_ARRAY(uint8_t, 0x00a6784c)
+#define g_bView_ModeForRenderer GP4_GLOBAL(uint8_t, 0x00a6e21c)
 
 // Writes one 0xf0-byte record: six 4-dword groups at +0x18/+0x40/+0x68/
 // +0x90/+0xb8/+0xe0.  Each group is {base, col, base*S0, row}; the first
@@ -49,13 +49,14 @@ static void emit_rec(uint8_t* r, float X, float Y,
     g = reinterpret_cast<float*>(r + 0xe0); g[0] = X; g[1] = colR; g[2] = XS0; g[3] = rowR;
 }
 
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_abTyreMarks_RenderGroupValid_PitB, g_bTrack_PitSideSignFlag, g_bView_ModeForRenderer, g_nTrackRender_SegsPerGroup, g_pTrackModel.
 // FUNCTION: GP4 0x004b8e90
 void __cdecl FUN_004b8e90(uint32_t param_1, int32_t param_2, uint32_t param_3) {
     uint32_t elem = 0;           // esi/[esp+0x68]: running element index
     uint32_t pos6 = 0;           // ebp: 6 * display-record slots used
-    int32_t pos = 0;             // [esp+0x9c]: position counter fed to FUN_0050bd93
+    int32_t pos = 0;             // [esp+0x9c]: position counter fed to TyreMarksBridge_GetRowAndEdgeU_PitZoneSeg_Stdcall
     float X, Y;
-    if (DAT_00868582 < 0) {
+    if (g_bTrack_PitSideSignFlag < 0) {
         X = 0.0f;
         Y = narrow_f32(ext_f32(DAT_005f0428) - ext_f32(DAT_0065e3d8));
     } else {
@@ -73,7 +74,7 @@ void __cdecl FUN_004b8e90(uint32_t param_1, int32_t param_2, uint32_t param_3) {
         for (uint32_t k = 0; k < param_1; k++, table++) {
             int32_t count = DAT_00a676a0[k];
             if (param_1 == param_3) {
-                uint32_t r = gp4::thiscall_<0x00457790, uint32_t>(DAT_00a512b4, *table);
+                uint32_t r = gp4::thiscall_<0x00457790, uint32_t>(g_pTrackModel, *table);
                 if ((r & 0xff) != 0) {
                     DAT_0065e9e0[k] = 0xffffffff;
                     int32_t n = count;
@@ -93,7 +94,7 @@ void __cdecl FUN_004b8e90(uint32_t param_1, int32_t param_2, uint32_t param_3) {
             out_pair[1] = elem;             // [esp+0xd0]
             int32_t local_74 = 0;           // [esp+0x60]
             int32_t pos6_start;
-            if (DAT_00a6784c[k] == 1) {
+            if (g_abTyreMarks_RenderGroupValid_PitB[k] == 1) {
                 // compact section: copy per-element ints, no records emitted
                 if (count > 0) {
                     int32_t p_start = static_cast<int32_t>(pos6 / 6);
@@ -104,7 +105,7 @@ void __cdecl FUN_004b8e90(uint32_t param_1, int32_t param_2, uint32_t param_3) {
                     } while (i < count);
                     elem += count;
                 }
-                pos += DAT_0065e428;
+                pos += g_nTrackRender_SegsPerGroup;
                 local_74 = count * 6;
                 pos6 += local_74;
                 pos6_start = pos6 - local_74;
@@ -138,7 +139,7 @@ void __cdecl FUN_004b8e90(uint32_t param_1, int32_t param_2, uint32_t param_3) {
                                 Ext a = ext_f32(DAT_005f06e0);
                                 S3 = ext_i32(7 - v16) * a;
                                 S2 = ext_i32(8 - v16) * a;
-                                S1 = S0 = ext_f32(DAT_00a6e21c != 0 ? DAT_005f0a48
+                                S1 = S0 = ext_f32(g_bView_ModeForRenderer != 0 ? DAT_005f0a48
                                                                     : DAT_005f06e8);
                                 break;
                             }
@@ -159,7 +160,7 @@ void __cdecl FUN_004b8e90(uint32_t param_1, int32_t param_2, uint32_t param_3) {
                                 int32_t m64 = v16 % 64;
                                 S3 = ext_i32(63 - m64) * s;
                                 S2 = ext_i32(64 - m64) * s;
-                                if (DAT_00a6e21c != 0) {
+                                if (g_bView_ModeForRenderer != 0) {
                                     S1 = ext_f32(DAT_005f0b6c);
                                     S0 = ext_f32(3.0f);
                                 } else {

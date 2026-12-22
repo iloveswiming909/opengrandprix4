@@ -1,6 +1,7 @@
 // lead v1 -> v3: replay-only budget replay_maxinsn=250000000 for the real states of c4+c5; generated cases keep the default budget
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040ce15
 // Rebuilds the display/racing-line state with the alternate value [0x625a44] in [0x7ad8b8] (restored
 // afterwards): 0x00412604, then 0x00440516 with the byte [0x7c2ea9] forced to 0x44 (restored), then
@@ -8,7 +9,7 @@
 // pushal/popal restore every register; popal keeps the flags the last 0x00412604 left. The registers
 // flow from one callee to the next (eax = [0x625a44] at the first call, its low byte replaced by the
 // saved [0x7c2ea9] afterwards).
-void __cdecl FUN_0040ce15(gp4::Regs* r) {
+void __cdecl TrackSpeed_PrecomputeAllAtRefTimeStep(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -36,4 +37,4 @@ void __cdecl FUN_0040ce15(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0040ce15, FUN_0040ce15, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; replay_maxinsn=250000000")
+GP4_IMPL(0x0040ce15, TrackSpeed_PrecomputeAllAtRefTimeStep, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; replay_maxinsn=250000000")

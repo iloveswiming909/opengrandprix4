@@ -18,7 +18,7 @@ typedef void*(__stdcall* GetProcessHeap_t)();
 // Frees the renderer's heap buffers (+0x8c, +0x90, +0x98, +0x94, +0x84) and the table at +0x88 (0x5a
 // pointers, then the table itself).
 // FUNCTION: GP4 0x004ddfd0
-void __fastcall FUN_004ddfd0(Unknown_004ddfd0* self, void* /*edx*/) {
+void __fastcall RenderObject_FreeMemberBuffers(Unknown_004ddfd0* self, void* /*edx*/) {
     const HeapFree_t heapFree = GP4_IAT(HeapFree_t, 0x5f02a0);
     const GetProcessHeap_t getHeap = GP4_IAT(GetProcessHeap_t, 0x5f02a4);
     if (self->Buf8c != nullptr) {
@@ -57,4 +57,4 @@ void __fastcall FUN_004ddfd0(Unknown_004ddfd0* self, void* /*edx*/) {
         }
     }
 }
-GP4_IMPL(0x004ddfd0, FUN_004ddfd0, "thiscall(ptr[0x100]:{0x84:nptr[0x80]:bytes, 0x88:nptr[0x170]:{0*0x5a/4:nptr[0x20]:bytes}, 0x8c:nptr[0x80]:bytes, 0x90:nptr[0x80]:bytes, 0x94:nptr[0x80]:bytes, 0x98:nptr[0x80]:bytes}) -> void")
+GP4_IMPL(0x004ddfd0, RenderObject_FreeMemberBuffers, "thiscall(ptr[0x100]:{0x84:nptr[0x80]:bytes, 0x88:nptr[0x170]:{0*0x5a/4:nptr[0x20]:bytes}, 0x8c:nptr[0x80]:bytes, 0x90:nptr[0x80]:bytes, 0x94:nptr[0x80]:bytes, 0x98:nptr[0x80]:bytes}) -> void")

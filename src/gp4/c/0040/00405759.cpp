@@ -16,8 +16,9 @@ static inline uint32_t testFlags32(uint32_t value) {
     return parityFlag(value) | (value == 0u ? 0x40u : 0u) | ((value >> 31) != 0u ? 0x80u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00405759
-void __cdecl FUN_00405759(gp4::Regs* r) {
+void __cdecl CornerSpeed_SpeedFromGripAndCurvature(gp4::Regs* r) {
     const uint8_t* body = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     const int32_t scaleCount = GP4_GLOBAL(int32_t, 0x00602d7c);
 
@@ -52,4 +53,4 @@ void __cdecl FUN_00405759(gp4::Regs* r) {
     r->eax = static_cast<uint32_t>(result);
     r->eflags = (r->eflags & ~0x8d5u) | (call.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00405759, FUN_00405759, "regs(esi:ptr[0xba]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00405759, CornerSpeed_SpeedFromGripAndCurvature, "regs(esi:ptr[0xba]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

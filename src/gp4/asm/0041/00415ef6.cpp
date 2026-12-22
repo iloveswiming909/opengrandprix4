@@ -35,15 +35,17 @@ struct Unknown_00415ef6_Record {
     int8_t Unknown1CD;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nAutoGear_UpshiftRpm.
 // FUNCTION: GP4 0x00415ef6
-// Steps the signed byte at esi+0x72 up (when word[esi+0x62] >= DAT_0060131c, unless it is already
+// Steps the signed byte at esi+0x72 up (when word[esi+0x62] >= g_nAutoGear_UpshiftRpm, unless it is already
 // >= 1 and word[esi+0x9a] < 0x1255; the new value is clamped to the byte at +0x1cd) or down (when
-// it is below DAT_0060131c and the byte is >= 2 and word[esi+0x62] is below the word of the table at
+// it is below g_nAutoGear_UpshiftRpm and the byte is >= 2 and word[esi+0x62] is below the word of the table at
 // 0x007c28bc indexed by ((byte[+0x7c] & 0x3f) - 1, clamped to 0x15) * 16 + byte * 2; the new value
 // is at least 1 and bit 2 of +0x9c is set). Returns eax = ecx as it was with its low byte replaced
 // by the old byte, ecx/edx as left by the code, CF = 1 when the byte changed, and the other flags
 // of `cmp al, byte [esi+0x72]`.
-void __cdecl FUN_00415ef6(gp4::Regs* r) {
+void __cdecl Gearbox_AutoShiftDirect(gp4::Regs* r) {
     Unknown_00415ef6_Record* record =
         reinterpret_cast<Unknown_00415ef6_Record*>(static_cast<uintptr_t>(r->esi));
     const uint8_t oldValue = static_cast<uint8_t>(record->Unknown72);
@@ -91,4 +93,4 @@ void __cdecl FUN_00415ef6(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00415ef6, FUN_00415ef6, "regs(esi:ptr[0x1d5]:bytes, ecx:u32, edx:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00415ef6, Gearbox_AutoShiftDirect, "regs(esi:ptr[0x1d5]:bytes, ecx:u32, edx:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

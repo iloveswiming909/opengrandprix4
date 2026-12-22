@@ -50,6 +50,7 @@ struct Unknown_004142bb_Car {
     uint8_t Flags230;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004142bb
 // Per-car speed-window check. Bit 1 of +0x230 is set (and +0x6f bit 4) while word +0x62 is below
 // [0x006224e0] (or [0x006224e4] once set), else cleared. When |word +0x90| - 0x200 >= word +0xb0,
@@ -61,7 +62,7 @@ struct Unknown_004142bb_Car {
 // [0x00622508], must be >= [0x006224ec] for success (CF = 0). Failure clears +0xe5 bit 4, CF = 1.
 // Registers: eax = the last value computed, edx = the high dword of the last product, ebp = 8
 // once 0x00413ea0 was reached. The flags are those of the last byte op or of the final compare.
-void __cdecl FUN_004142bb(gp4::Regs* r) {
+void __cdecl Car_AI_FreePhysics_TurnRound_CheckDone_CF(gp4::Regs* r) {
     Unknown_004142bb_Car* car = reinterpret_cast<Unknown_004142bb_Car*>(static_cast<uintptr_t>(r->esi));
     uint32_t eax = r->eax;
     uint32_t edx = r->edx;
@@ -163,4 +164,4 @@ done:
     r->ebp = ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d4u) | carry;
 }
-GP4_IMPL(0x004142bb, FUN_004142bb, "regs(edx:u32, ebp:u32, esi:rec[0x66fef0,0x41c,0..21]) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_0066fe3c+state_00413f28+state_0041104f")
+GP4_IMPL(0x004142bb, Car_AI_FreePhysics_TurnRound_CheckDone_CF, "regs(edx:u32, ebp:u32, esi:rec[0x66fef0,0x41c,0..21]) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_0066fe3c+state_00413f28+state_0041104f")

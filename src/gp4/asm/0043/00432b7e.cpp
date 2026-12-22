@@ -33,8 +33,9 @@ static inline uint32_t subFlags8(uint32_t left, uint32_t right) {
 // Pit-stop timer driver for a car record (esi): byte +0x25c is the mode (0 = idle, 1 = start, 2 = timed,
 // 3 = done), byte +0x25d the step handed to 0x00432acb, dword +0x258 the clock ([0x66d814]) time at which
 // the next step is due. CF out is the carry of the last flag writer (0x00432acb's "not finished").
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00432b7e
-void __cdecl FUN_00432b7e(gp4::Regs* r) {
+void __cdecl PitCrew_UpdateStepSequence25C_ESI_Unused(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     gp4::Regs c = *r;
     c.st_in = 0;
@@ -86,4 +87,4 @@ void __cdecl FUN_00432b7e(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00432b7e, FUN_00432b7e, "regs(eax:u32, esi:ptr[0x268]:layout=pit_00432acb) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0+state_00418c68+clock_0066d814")
+GP4_IMPL(0x00432b7e, PitCrew_UpdateStepSequence25C_ESI_Unused, "regs(eax:u32, esi:ptr[0x268]:layout=pit_00432acb) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0+state_00418c68+clock_0066d814")

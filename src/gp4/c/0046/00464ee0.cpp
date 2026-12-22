@@ -11,7 +11,7 @@ struct Unknown_00464ee0 {
 // A regs routine (callers read ecx, left holding the entry count). Packs selected source floats (two vec3,
 // two scalars, then up to Count pairs from a table) into a vertex buffer; returns the new write pointer in eax.
 // FUNCTION: GP4 0x00464ee0
-void __cdecl FUN_00464ee0(gp4::Regs* r, const float* src, const float* table, float* dst) {
+void __cdecl VertexData_PackSelected(gp4::Regs* r, const float* src, const float* table, float* dst) {
     const Unknown_00464ee0* self = reinterpret_cast<const Unknown_00464ee0*>(r->ecx);
     if (self->Flags0c & 2) {
         dst[0] = src[0];
@@ -47,4 +47,4 @@ void __cdecl FUN_00464ee0(gp4::Regs* r, const float* src, const float* table, fl
     r->eax = reinterpret_cast<uint32_t>(dst);
     r->ecx = self->Count10;
 }
-GP4_IMPL(0x00464ee0, FUN_00464ee0, "regs(ecx:ptr[0x100]:{*bytes, 0xc:u32{0x02,0x10,0x40,0x80,0x300,0xf00}, 0x10:u32[0..8]}, arg0:ptr[0x40]:f32, arg1:ptr[0x100]:f32, arg2:ptr[0x100]:bytes) -> (eax, ecx); pop=12")
+GP4_IMPL(0x00464ee0, VertexData_PackSelected, "regs(ecx:ptr[0x100]:{*bytes, 0xc:u32{0x02,0x10,0x40,0x80,0x300,0xf00}, 0x10:u32[0..8]}, arg0:ptr[0x40]:f32, arg1:ptr[0x100]:f32, arg2:ptr[0x100]:bytes) -> (eax, ecx); pop=12")

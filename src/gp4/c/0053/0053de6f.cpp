@@ -13,8 +13,9 @@
 // Registers: ebx = 0 and edi = end of the snapshot data; esi/ecx/eax keep the values their last
 // cmps / loop / dispatch left. Flags: `cmp edx, 1; cmc`.
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053de6f
-void __cdecl FUN_0053de6f(gp4::Regs* r) {
+void __cdecl MenuPrsrv_CompareVars_CF(gp4::Regs* r) {
     uint32_t differences = 0u;
     uint32_t snapshot = GP4_GLOBAL(uint32_t, 0x0082fd38);
     uint32_t esi = r->esi;
@@ -107,4 +108,4 @@ void __cdecl FUN_0053de6f(gp4::Regs* r) {
     r->edi = snapshot;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(differences, 1u) ^ gp4::flags::CF);
 }
-GP4_IMPL(0x0053de6f, FUN_0053de6f, "regs(eax:u32, ecx:u32, esi:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+mitems_0053ddbb+snap_0053de6f")
+GP4_IMPL(0x0053de6f, MenuPrsrv_CompareVars_CF, "regs(eax:u32, ecx:u32, esi:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+mitems_0053ddbb+snap_0053de6f")

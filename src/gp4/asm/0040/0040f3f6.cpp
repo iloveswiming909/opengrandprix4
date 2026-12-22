@@ -30,11 +30,12 @@ static inline uint32_t cmpFlags(uint32_t a, uint32_t b) {
            ((((a ^ b) & (a ^ result)) >> 31) != 0u ? kOF : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040f3f6
 // Marks the record in esi (flag byte +0x82 bit 0). While the dword at +0x28 is below
 // 0x10000000 it also updates the flag bytes at +0x82 / +0x88 and, when the byte global
 // 0x007c2ea9 is 0x80, flags a record through 0x0040eb25.
-void __cdecl FUN_0040f3f6(gp4::Regs* r) {
+void __cdecl Timing_SetHudFlags_LapShown(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     rec[0x82] = static_cast<uint8_t>(rec[0x82] | 0x01u);
@@ -58,4 +59,4 @@ void __cdecl FUN_0040f3f6(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~kArithFlags) | flags;
 }
-GP4_IMPL(0x0040f3f6, FUN_0040f3f6, "regs(esi:ptr[0x41d]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=layout=carno_0066ff6c")
+GP4_IMPL(0x0040f3f6, Timing_SetHudFlags_LapShown, "regs(esi:ptr[0x41d]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=layout=carno_0066ff6c")

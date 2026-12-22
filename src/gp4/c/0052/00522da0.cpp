@@ -4,8 +4,9 @@
 // Counts the 22 per-driver bytes at 0x007c2a48: eax = those with bit 7 set and bit 6 clear, edx =
 // those with both bits set. ecx and esi are saved and restored; the flags are those of the last
 // `inc esi` of the scan (CF kept from the `test` before it, which clears it).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00522da0
-void __cdecl FUN_00522da0(gp4::Regs* r) {
+void __cdecl Entry_CountHumans_RetEAXlocal_EDXremote(gp4::Regs* r) {
     const uint8_t* const table = GP4_ARRAY(uint8_t, 0x007c2a48);
     const uint32_t base = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(table));
     uint32_t first = 0u;
@@ -28,4 +29,4 @@ void __cdecl FUN_00522da0(gp4::Regs* r) {
     r->edx = second;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00522da0, FUN_00522da0, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=neg22_00520023")
+GP4_IMPL(0x00522da0, Entry_CountHumans_RetEAXlocal_EDXremote, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=neg22_00520023")

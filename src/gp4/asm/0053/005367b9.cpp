@@ -5,7 +5,7 @@
 // (0x0081e5d9) when al is greater (signed byte compare) than the low byte of 0x008339ae, otherwise
 // "C:\" (0x0081e6ea). eax is the BOOL result and the flags are those 0x005368c3 leaves.
 // FUNCTION: GP4 0x005367b9
-void __cdecl FUN_005367b9(gp4::Regs* r) {
+void __cdecl Dir_SelectDrive(gp4::Regs* r) {
     const int8_t selector = static_cast<int8_t>(r->eax);
     const int8_t limit = static_cast<int8_t>(GP4_GLOBAL(uint8_t, 0x008339ae));
 
@@ -23,4 +23,4 @@ void __cdecl FUN_005367b9(gp4::Regs* r) {
     r->eax = c.eax;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x005367b9, FUN_005367b9, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x005367b9, Dir_SelectDrive, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

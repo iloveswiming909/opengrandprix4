@@ -24,8 +24,9 @@ static uint32_t countdown(uint16_t* counter, uint32_t flags, bool* fired) {
     return flags;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055a082
-void __cdecl FUN_0055a082(gp4::Regs* r) {
+void __cdecl TrackBuild_InitNewSegment_EDI(gp4::Regs* r) {
     uint8_t* const rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     gp4::Regs c = {};
     c.ebx = r->ebx;
@@ -238,4 +239,4 @@ void __cdecl FUN_0055a082(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0055a082, FUN_0055a082, "regs(edi:ptr[0x160]:bytes, ebx:u32) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mask_0055a082")
+GP4_IMPL(0x0055a082, TrackBuild_InitNewSegment_EDI, "regs(edi:ptr[0x160]:bytes, ebx:u32) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mask_0055a082")

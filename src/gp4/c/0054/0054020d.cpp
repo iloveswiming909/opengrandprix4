@@ -6,8 +6,9 @@
 // bit 7 of the first byte is set. al ends as the last tested (byte & 0xc0), ecx = 0 and esi = the end
 // of the table (found) or its start (none); the flags are those of the last `dec ecx` (found; CF
 // kept from the compare/and before it) or of `or byte [0x007c2a48], 0x80` (none).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054020d
-void __cdecl FUN_0054020d(gp4::Regs* r) {
+void __cdecl Entry_KeepOnlyFirstHumanCar(gp4::Regs* r) {
     uint8_t* const row = GP4_ARRAY(uint8_t, 0x007c2a48);
     uint32_t flags = 0u;
     uint32_t tag = 0u;
@@ -38,4 +39,4 @@ void __cdecl FUN_0054020d(gp4::Regs* r) {
     r->ecx = 0u;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0054020d, FUN_0054020d, "regs(eax:u32) -> (eax, ecx, esi, cf, pf, af, zf, sf, of); globals=layout=neg22_00520023")
+GP4_IMPL(0x0054020d, Entry_KeepOnlyFirstHumanCar, "regs(eax:u32) -> (eax, ecx, esi, cf, pf, af, zf, sf, of); globals=layout=neg22_00520023")

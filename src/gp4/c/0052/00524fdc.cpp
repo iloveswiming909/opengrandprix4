@@ -5,8 +5,9 @@
 // [0x66d7a6]: bit 0x80 moves forward (wrapping to 0 at the count), bit 0x40 moves back (wrapping to
 // count - 1 from 0), otherwise the index is unchanged. eax ends up holding the stored index and
 // the flags are those of the last flag writer on each path (test / cmp / dec after the cmp).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00524fdc
-void __cdecl FUN_00524fdc(gp4::Regs* r) {
+void __cdecl TrackCam_StepCameraIndexNextOrPrev(gp4::Regs* r) {
     uint32_t index = GP4_GLOBAL(uint32_t, 0x00679bd8);
     const uint32_t keys = GP4_GLOBAL(uint8_t, 0x0066d7a6);
     uint32_t f = gp4::flags::logic8(keys & 0x80u);
@@ -32,4 +33,4 @@ void __cdecl FUN_00524fdc(gp4::Regs* r) {
     r->eax = index;
     r->eflags = gp4::flags::merge(r->eflags, f);
 }
-GP4_IMPL(0x00524fdc, FUN_00524fdc, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00524fdc, TrackCam_StepCameraIndexNextOrPrev, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

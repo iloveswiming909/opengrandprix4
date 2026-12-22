@@ -6,8 +6,9 @@
 // countdown in edx; eax advances by 0x19 per call. Exit: eax = [0x81d1cc] + 0x10 + 5 * 0x19,
 // ebx = [0x81d1c8] + 0x28, ecx = ebx + 0xd0, edx = 0; the flags are those of the last `dec edx` (CF kept
 // from the last `add eax, 0x19`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052a78d
-void __cdecl FUN_0052a78d(gp4::Regs* r) {
+void __cdecl WeatherFcPanel_DrawGrid_Stub(gp4::Regs* r) {
     gp4::Regs c = {};
     c.eax = 0x4210u;
     gp4::call_regs(0x00531af4, c);
@@ -32,4 +33,4 @@ void __cdecl FUN_0052a78d(gp4::Regs* r) {
     r->edx = 0u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::dec32(1u, arith));
 }
-GP4_IMPL(0x0052a78d, FUN_0052a78d, "regs() -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0052a78d, WeatherFcPanel_DrawGrid_Stub, "regs() -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

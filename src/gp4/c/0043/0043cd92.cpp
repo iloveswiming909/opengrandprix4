@@ -1,11 +1,13 @@
 #include <gp4/gp4.h>
 
-// Fills the eleven entries of the per-index tables DAT_0066d7d6 / DAT_0066d7ec (words, the pair
-// returned by 0x0043cd21 for the index) and DAT_0066d802 (byte, the classification returned by
+// Fills the eleven entries of the per-index tables g_awPerf_TeamEngineFactor_11 / g_awPerf_TeamEngineFactorQual_11 (words, the pair
+// returned by 0x0043cd21 for the index) and g_abAiSetup_RearWingAddByTeam_11 (byte, the classification returned by
 // 0x0043cc82), then runs 0x0043cbac and 0x0043ccae. pushal / popal keep every register; the flags
 // are those the last callee leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_abAiSetup_RearWingAddByTeam_11, g_awPerf_TeamEngineFactorQual_11, g_awPerf_TeamEngineFactor_11.
 // FUNCTION: GP4 0x0043cd92
-void __cdecl FUN_0043cd92(gp4::Regs* r) {
+void __cdecl Event_RollTeamAndDriverPerformance(gp4::Regs* r) {
     gp4::Regs live = *r;
     live.st_in = 0;
     live.st_out = 0;
@@ -26,4 +28,4 @@ void __cdecl FUN_0043cd92(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (live.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0043cd92, FUN_0043cd92, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0")
+GP4_IMPL(0x0043cd92, Event_RollTeamAndDriverPerformance, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0")

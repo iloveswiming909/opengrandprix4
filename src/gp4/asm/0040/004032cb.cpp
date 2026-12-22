@@ -2,11 +2,13 @@
 
 // eax indexes the 16-byte entries of the table at 0x00868598 / 0x0086c598 and ecx is the position
 // looked up (interpolated by 0x4031ed): a position at or below the first limit uses entry slot +0,
-// one within 0x18 of the second limit slot +4, otherwise slot +8 (and DAT_00627848 receives the
-// fraction left in DAT_00627844). esi and ecx are saved and restored; eax and the flags are those
+// one within 0x18 of the second limit slot +4, otherwise slot +8 (and g_nKerbProfile_OuterSectionFrac receives the
+// fraction left in g_nKerbProfile_SectionFrac). esi and ecx are saved and restored; eax and the flags are those
 // of 0x4031ed, edx is 1 (slots +0 / +4) or 5 (slot +8).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nKerbProfile_OuterSectionFrac, g_nKerbProfile_SectionFrac.
 // FUNCTION: GP4 0x004032cb
-void __cdecl FUN_004032cb(gp4::Regs* r) {
+void __cdecl KerbProfile_CalcHeightAtDist_EAXidx_ECXdist_RetEDXtype(gp4::Regs* r) {
     const int32_t position = static_cast<int32_t>(r->ecx);
     const uint32_t entry = r->eax * 0x10u;
 
@@ -40,4 +42,4 @@ void __cdecl FUN_004032cb(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | (callee.eflags & 0x8d5u);
 }
-GP4_IMPL(0x004032cb, FUN_004032cb, "regs(eax:u32[0..0x3f], ecx:i32[-64..64]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004032cb, KerbProfile_CalcHeightAtDist_EAXidx_ECXdist_RetEDXtype, "regs(eax:u32[0..0x3f], ecx:i32[-64..64]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

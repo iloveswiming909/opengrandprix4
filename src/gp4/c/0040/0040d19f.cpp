@@ -36,12 +36,13 @@ static inline uint32_t mulShr14(uint32_t a, uint32_t b) {
     return (uint32_t)((uint64_t)p >> 14);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040d19f
 // Walks the 0x160-byte records from edi up to ebx, projecting each record's point
 // (0x0040d17c) onto the axis (0x0062780c, 0x00627810) about (0x006277f8, 0x00627800);
 // stops at the first non-negative distance and interpolates between it and the
 // previous record. Carry clear: no previous record. Callee-saved registers survive.
-void __cdecl FUN_0040d19f(gp4::Regs* r) {
+void __cdecl PitAdj_FindPitEdgeCrossing_EDI_EBX_CF(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -147,4 +148,4 @@ void __cdecl FUN_0040d19f(gp4::Regs* r) {
     r->edx = outEdx;
     r->eflags = (r->eflags & ~0x8d5u) | (flags & ~1u) | 1u;  // stc
 }
-GP4_IMPL(0x0040d19f, FUN_0040d19f, "regs(eax:u32, edx:u32, ebx:rec[0x8943a0,0x160,11..19], edi:rec[0x8943a0,0x160,0..7]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_0040d19f")
+GP4_IMPL(0x0040d19f, PitAdj_FindPitEdgeCrossing_EDI_EBX_CF, "regs(eax:u32, edx:u32, ebx:rec[0x8943a0,0x160,11..19], edi:rec[0x8943a0,0x160,0..7]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_0040d19f")

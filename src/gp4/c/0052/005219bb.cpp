@@ -6,8 +6,9 @@
 // cursor [0x66d8dc] is clamped between two per-column byte tables and stored back, and the four
 // bytes of the cell at (row - low) are copied to 0x893cf0/0x893cf2/0x893cf1/0x893cf3. pushal/popal
 // keeps every register; the flags are those of the final address add.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005219bb
-void __cdecl FUN_005219bb(gp4::Regs* r) {
+void __cdecl PitLcd_LookupCursorHighlight(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.ebx = GP4_GLOBAL(uint32_t, 0x0066d8d8);
     gp4::call_regs(0x0052197e, c);
@@ -49,4 +50,4 @@ void __cdecl FUN_005219bb(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x005219bb, FUN_005219bb, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=links_00521d6f+carbg_0066fef0+state_004059ef+player_0040f8d9+car_0052197e+cursor_005219bb")
+GP4_IMPL(0x005219bb, PitLcd_LookupCursorHighlight, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=links_00521d6f+carbg_0066fef0+state_004059ef+player_0040f8d9+car_0052197e+cursor_005219bb")

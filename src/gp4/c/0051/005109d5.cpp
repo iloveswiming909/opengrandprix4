@@ -7,8 +7,9 @@
 // word +0xca}, where (x, y, z) = (+0x18, +0x1c, +0x20) reduced by the record's rotated vector (0x00552c61
 // works on [0x00934df0], ecx and [0x00934df4]). The table ends with two zero dwords (the record at the
 // cursor is also cleared first). The loop's last flag writer is the closing `xor eax, eax`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005109d5
-void __cdecl FUN_005109d5(gp4::Regs* r) {
+void __cdecl ParticleBridge_ExportActiveParticleList(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -60,4 +61,4 @@ void __cdecl FUN_005109d5(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, c.edi + 4u) = 0u;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x005109d5, FUN_005109d5, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rec_005109d5")
+GP4_IMPL(0x005109d5, ParticleBridge_ExportActiveParticleList, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rec_005109d5")

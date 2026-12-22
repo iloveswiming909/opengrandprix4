@@ -19,8 +19,9 @@ static __declspec(noinline) void PartialReset(gp4::Regs& c) {
 // Resets the per-car tables: when the mode byte [0x007c2ea9] is 0x80 the full chain runs (including the
 // 0x882-byte clear and the 22-byte copy), otherwise only the copy/table reset and the count. Registers and
 // flags come from the last callee, 0x00522ab8 (eax, ebp = the two counts).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00522cb0
-void __cdecl FUN_00522cb0(gp4::Regs* r) {
+void __cdecl Session_ResetTimingAndHumanCounts(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -35,4 +36,4 @@ void __cdecl FUN_00522cb0(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x00522cb0, FUN_00522cb0, "regs() -> (eax, ebx, ecx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=copy_0066d8f4+list_00443278+bits_005174cb")
+GP4_IMPL(0x00522cb0, Session_ResetTimingAndHumanCounts, "regs() -> (eax, ebx, ecx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=copy_0066d8f4+list_00443278+bits_005174cb")

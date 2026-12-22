@@ -14,8 +14,9 @@ static inline uint8_t* copyBytes(uint8_t* dst, const uint8_t* src, uint32_t coun
 // (0x12435687, 0x66). The packet length (end - start, 50 + 24n bytes) is stored at [0x00830014] and
 // comes back in eax. On return ebx = end of the slot table, esi = end of the string table, ecx = 0,
 // edi = end of the packet and the flags are those of `sub eax, [0x00830010]` (length = end - start).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005401a2
-void __cdecl FUN_005401a2(gp4::Regs* r) {
+void __cdecl Net_BuildJoinRequestBlock(gp4::Regs* r) {
     const uint32_t start = GP4_GLOBAL(uint32_t, 0x00830010);
     uint8_t* out = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(start));
 
@@ -47,4 +48,4 @@ void __cdecl FUN_005401a2(gp4::Regs* r) {
     r->edi = end;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(end, GP4_GLOBAL(uint32_t, 0x00830010)));
 }
-GP4_IMPL(0x005401a2, FUN_005401a2, "regs() -> (eax, ebx, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pkt_00830010+slots_005401a2")
+GP4_IMPL(0x005401a2, Net_BuildJoinRequestBlock, "regs() -> (eax, ebx, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pkt_00830010+slots_005401a2")

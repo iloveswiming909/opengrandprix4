@@ -48,6 +48,7 @@ static inline void loadFlags(gp4::Regs& c, uint32_t flags) {
     c.eflags = (c.eflags & ~0x8d5u) | (flags & 0x8d5u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042da35
 // Decides whether car esi may follow/overtake car ebx given the input block edi: clears the three
 // steering-state bytes 0x00604150..52, stores the car gap word (+0xe2 difference, or 0x0040dc8a when either
@@ -55,7 +56,7 @@ static inline void loadFlags(gp4::Regs& c, uint32_t flags) {
 // cases (0x0042da03 steering byte, or the +0x94 - +0x90 byte) or tests the four side-probe callees
 // (0x0042d4e6 with ecx 0x10 / 0x50, 0x0042d782, 0x0042d7de, 0x0042eee3, 0x0042d883), recording which ones
 // passed in the bits 0x80 / 0x40 of 0x00604150..52. 0x00604156 = 0xff on success, 0 on failure.
-void __cdecl FUN_0042da35(gp4::Regs* r) {
+void __cdecl AiPassSide_ChooseForOvertake(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x00604151) = 0;
     GP4_GLOBAL(uint8_t, 0x00604152) = 0;
     GP4_GLOBAL(uint8_t, 0x00604150) = 0;
@@ -218,4 +219,4 @@ void __cdecl FUN_0042da35(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (fl & 0x8d5u);
 }
-GP4_IMPL(0x0042da35, FUN_0042da35, "regs(eax:u32,ecx:u32,edx:u32,ebp:u32,edi:ptr[0xb1]:bytes,ebx:ptr[0x29c]:layout=car_00431ffb+car_004035c3+pos_00405cf8+car_0042b17e+car_0043c677,esi:ptr[0x29c]:layout=car_00431ffb+car_004035c3+pos_00405cf8+car_0042b17e+car_0043c677) -> (eax,ebx,ecx,edx,esi,edi,ebp,cf,pf,af,zf,sf,of); globals=fuzz:i32+layout=state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+state_0042da35")
+GP4_IMPL(0x0042da35, AiPassSide_ChooseForOvertake, "regs(eax:u32,ecx:u32,edx:u32,ebp:u32,edi:ptr[0xb1]:bytes,ebx:ptr[0x29c]:layout=car_00431ffb+car_004035c3+pos_00405cf8+car_0042b17e+car_0043c677,esi:ptr[0x29c]:layout=car_00431ffb+car_004035c3+pos_00405cf8+car_0042b17e+car_0043c677) -> (eax,ebx,ecx,edx,esi,edi,ebp,cf,pf,af,zf,sf,of); globals=fuzz:i32+layout=state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+state_0042da35")

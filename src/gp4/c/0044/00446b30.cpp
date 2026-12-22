@@ -107,7 +107,7 @@ static void ClipCall_00446b30(gp4::Regs& c, uint32_t flag) {
 }
 
 // FUNCTION: GP4 0x00446b30
-int32_t __fastcall FUN_00446b30(Self_00446b30* self, void* edx_, int32_t* param_2,
+int32_t __fastcall CGP4AdvancedCarShader_SetupPass(Self_00446b30* self, void* edx_, int32_t* param_2,
                                int32_t param_3, int32_t param_4) {
     (void)edx_;
     using namespace gp4::x87;
@@ -511,5 +511,5 @@ L_00447fe0:
     }
     return static_cast<int32_t>(c.eax);
 }
-GP4_IMPL(0x00446b30, FUN_00446b30,
+GP4_IMPL(0x00446b30, CGP4AdvancedCarShader_SetupPass,
          "thiscall(ptr[0x70]:{0x5c:u32{=0,1,2,3}, 0x60:u8{=0,1}, 0x61:u8{=0,1}, 0x64:i32{=-1,0,1}, 0x68:i32{=-1,0,1}}, ptr[0x100]:{0:i32{=0,1}, 8:i32{=0,1}, 0x20:u32[0..2], 0x24:u32[0..3], 0x2c:i32[0..4], 0x30*2/0x40:i32[0..300], 0x34*2/0x40:i32[0..300], 0x38*2/0x40:i32[0..300]}, i32{=0,1,2}, i32{=0,1,2,3}) -> i32; cases=2500; comfail=off; gfields={0x009fb3e4:ptr[0x24a4]:{8:ptr[0x10]:com=IDirect3DDevice8, 0x534:i32, 0x1f7c:nptr[0x50]:bytes, 0x1f80:nptr[0x50]:bytes, 0x1f84:nptr[0x50]:bytes, 0x1f9c:u8{=0,1,0x80}, 0x1f9d:u8{=0,1,0x80}, 0x1f9e:u8{=0,1,0x80}, 0x1fa4:u8{=0,1,0x80}, 0x1fa8:nptr[0x50]:bytes, 0x1fac:u8{=0,1,0x80}, 0x2420*16/4:u32, 0x24a0:u32}, 0x009fb448:ptr[0x210]:{0x1b0:u32{=4,6}, 0x1b4:ptr[0x120]:{8*4/0x34:ptr[0x18]:{0x14:ptr[0xa0]:{0x10*24/4:f32[0..2]}}, 0xc*4/0x34:i32[0..2]}, 0x204:ptr[0x10]:{0*4/4:i32{=0,1,2}}, 0x20c:ptr[0x10]:{0*4/4:i32{=-1,0,1,2}}}, 0x009fb348:ptr[0x2c]:{0x24:ptr[0x140]:{0x38*4/0x4c:nptr[0x50]:bytes}, 0x28:ptr[0xe0]:{0x34*3/0x54:f32[-100..100]}}, 0x009f1850:u32{=0,1,2,3,4,5,7}, 0x009f1854:u8{=0,1}, 0x009f1856:u8{=0,1}, 0x009f180c:u8{=0,1}, 0x0063e190:u32{=0,1}, 0x0063e194:u32{=0,1}, 0x0063e198:f32[0..1]}")

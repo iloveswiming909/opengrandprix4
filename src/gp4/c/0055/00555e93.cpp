@@ -7,8 +7,9 @@ static __declspec(noinline) uint32_t ModeMatches(uint8_t mode) {
     return mode == 1u ? 1u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00555e93
-void __cdecl FUN_00555e93(gp4::Regs* r) {
+void __cdecl TrackCmd_OpE7_Removed_Skip24(gp4::Regs* r) {
     const uint32_t esi = r->esi;
     uint32_t flags = gp4::flags::add32(esi, 0x18u);
     if (ModeMatches(GP4_GLOBAL(uint8_t, 0x0086857c))) {
@@ -18,4 +19,4 @@ void __cdecl FUN_00555e93(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00555e93, FUN_00555e93, "regs(esi:u32) -> (esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00555e93, TrackCmd_OpE7_Removed_Skip24, "regs(esi:u32) -> (esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

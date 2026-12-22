@@ -33,8 +33,9 @@ static inline void dropLink(gp4::Regs& c, uint8_t* car) {
 // +0x273 bit 6, +0x29c = [0x66d814] + ((rng byte << 6) * [0x603c80] >> 14) + [0x603c84] (or [0x603c88]
 // when byte +0x12 of the car's segment +0x1c has bit 2). Registers are left as the callees and these steps
 // leave them; the flags are those of the final add or of the +0x273 test.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042fb30
-void __cdecl FUN_0042fb30(gp4::Regs* r) {
+void __cdecl AiTraffic_ProcessNearbyCars_ESI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -179,4 +180,4 @@ void __cdecl FUN_0042fb30(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0042fb30, FUN_0042fb30, "regs(eax:u32, ecx:u32, edx:u32, edi:rec[0x8943a0,0x160,0..25], ebp:u32, ebx:u32, esi:rec[0x66fef0,0x41c,0..21]) -> (eax, ebx, ecx, edx, edi, ebp, cf, pf, af, zf, sf, of); maxinsn=2000000; globals=fuzz:i32+layout=list_0066fe3c+pair_0042e8e6+cars_0066fef0+carf_004036ca+carea_0042f6ee+flags_00408f7b+cars_0042dd4b+state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+segw_0042b3fd+rel_0042c0c4+state_0042b740+state_0042bb90+bounds_0042e330+link_0042a120+state_0042b8bb+state_004059ef+eq_0042ba87+state_0066d8c0+cand_0042faf5+ring_0042c1f4+cars_0042fb30")
+GP4_IMPL(0x0042fb30, AiTraffic_ProcessNearbyCars_ESI, "regs(eax:u32, ecx:u32, edx:u32, edi:rec[0x8943a0,0x160,0..25], ebp:u32, ebx:u32, esi:rec[0x66fef0,0x41c,0..21]) -> (eax, ebx, ecx, edx, edi, ebp, cf, pf, af, zf, sf, of); maxinsn=2000000; globals=fuzz:i32+layout=list_0066fe3c+pair_0042e8e6+cars_0066fef0+carf_004036ca+carea_0042f6ee+flags_00408f7b+cars_0042dd4b+state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+segw_0042b3fd+rel_0042c0c4+state_0042b740+state_0042bb90+bounds_0042e330+link_0042a120+state_0042b8bb+state_004059ef+eq_0042ba87+state_0066d8c0+cand_0042faf5+ring_0042c1f4+cars_0042fb30")

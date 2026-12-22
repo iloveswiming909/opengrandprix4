@@ -21,11 +21,13 @@ static inline uint32_t shlFlags(uint32_t value, uint32_t count) {
 }
 
 // Rotates the coordinate pair (eax, edx) (>> 8, then >> 1 each) into sum +- scaled difference
-// (scale DAT_00629db8 in Q14), returns both results << 8 and tracks the largest |new - old|
-// in DAT_00629e08. The original compares the first deviation (edx) a second time, so the
+// (scale g_nCarColl_Restitution_Q14 in Q14), returns both results << 8 and tracks the largest |new - old|
+// in g_nCarColl_ImpactVelChangeMax. The original compares the first deviation (edx) a second time, so the
 // second deviation (eax) is stored whenever the first one was stored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nCarColl_ImpactVelChangeMax, g_nCarColl_Restitution_Q14.
 // FUNCTION: GP4 0x00436df3
-void __cdecl FUN_00436df3(gp4::Regs* r) {
+void __cdecl CarColl_ExchangeVelAxis_EAX_EDX(gp4::Regs* r) {
     const int32_t first8 = (int32_t)r->eax >> 8;
     const int32_t second8 = (int32_t)r->edx >> 8;
     const int32_t first = first8 >> 1;
@@ -60,4 +62,4 @@ void __cdecl FUN_00436df3(gp4::Regs* r) {
     r->ecx = (uint32_t)first8;
     r->eflags = (r->eflags & ~0x8d5u) | shlFlags(high, 8u);
 }
-GP4_IMPL(0x00436df3, FUN_00436df3, "regs(eax:u32, edx:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00436df3, CarColl_ExchangeVelAxis_EAX_EDX, "regs(eax:u32, edx:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

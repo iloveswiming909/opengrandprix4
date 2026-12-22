@@ -11,8 +11,9 @@ static __declspec(noinline) uint32_t LatchEntry(uint32_t index) {
     return value;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052068a
-void __cdecl FUN_0052068a(gp4::Regs* r) {
+void __cdecl HotLap_ResetLapMarkersAndCategory1(gp4::Regs* r) {
     r->edx = 1u;
     r->eax = LatchEntry(1u);
     GP4_GLOBAL(uint32_t, 0x007a9128) = 0xffffffffu;
@@ -27,4 +28,4 @@ void __cdecl FUN_0052068a(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x007a914c) = 0u;
     GP4_GLOBAL(uint32_t, 0x007a9124) = 0u;
 }
-GP4_IMPL(0x0052068a, FUN_0052068a, "regs() -> (eax, edx); globals=fuzz:i32+layout=val_0052068a")
+GP4_IMPL(0x0052068a, HotLap_ResetLapMarkersAndCategory1, "regs() -> (eax, edx); globals=fuzz:i32+layout=val_0052068a")

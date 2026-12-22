@@ -26,8 +26,9 @@ static inline uint8_t MapDigitChar(uint8_t c, uint32_t* arith) {
 // copies it to 0xa4b328 and prints its packed-BCD digits (0x51fd0c) as "dd.d" (0x517318 for the two high
 // digits, then '.', then the hundreds digit), then 0x516940 and 0x5142b4; 0x88fd9d is 1 during and 0x80
 // after. Otherwise the dwords 0x66d854 and 0x66d848 are cleared.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00517e98
-void __cdecl FUN_00517e98(gp4::Regs* r) {
+void __cdecl PitStopClock_BuildMsg_Bit4(gp4::Regs* r) {
     const uint8_t master = GP4_GLOBAL(uint8_t, 0x0066d7a4);
     uint32_t fl = gp4::flags::logic8(master);
     if (master == 0u) {
@@ -80,4 +81,4 @@ void __cdecl FUN_00517e98(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x0066d848) = 0;
     r->eflags = gp4::flags::merge(r->eflags, fl);
 }
-GP4_IMPL(0x00517e98, FUN_00517e98, "regs() -> (eax, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carno_0066ff6c")
+GP4_IMPL(0x00517e98, PitStopClock_BuildMsg_Bit4, "regs() -> (eax, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carno_0066ff6c")

@@ -16,15 +16,17 @@ static inline uint32_t subtractionFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dConst_Half, g_dTrackPos_QuadFracAlong, g_nFpu_ScratchInt, g_nTrackPos_QuadEdgeA_X, g_nTrackPos_QuadEdgeA_Z, g_nTrackPos_QuadEdgeB_X, g_nTrackPos_QuadEdgeB_Z, g_nTrackPos_QueryPosX, g_nTrackPos_QueryPosZ.
 // FUNCTION: GP4 0x00407a0d
-// Distance and fraction along a segment. With (A, B) = (DAT_006279a4 - DAT_0062799c,
-// DAT_006279a8 - DAT_006279a0), L = DAT_0062797c = round(sqrt(A*A + B*B)):
-//   L <  DAT_006279dc: DAT_00627950 = DAT_006f2a54 (double)
-//   otherwise          DAT_00627950 = clamp(round((DAT_006278c0 - DAT_0062799c) * sin(t) +
-//                                                  (DAT_006278c8 - DAT_006279a0) * cos(t)), 0, L) / L
+// Distance and fraction along a segment. With (A, B) = (g_nTrackPos_QuadEdgeB_X - g_nTrackPos_QuadEdgeA_X,
+// g_nTrackPos_QuadEdgeB_Z - g_nTrackPos_QuadEdgeA_Z), L = DAT_0062797c = round(sqrt(A*A + B*B)):
+//   L <  DAT_006279dc: g_dTrackPos_QuadFracAlong = g_dConst_Half (double)
+//   otherwise          g_dTrackPos_QuadFracAlong = clamp(round((g_nTrackPos_QueryPosX - g_nTrackPos_QuadEdgeA_X) * sin(t) +
+//                                                  (g_nTrackPos_QueryPosZ - g_nTrackPos_QuadEdgeA_Z) * cos(t)), 0, L) / L
 //                      with t = atan2(A, B).
-// DAT_006f2bf4 is the fild/fistp scratch dword. eax/edx/ebp are left as the routine leaves them.
-void __cdecl FUN_00407a0d(gp4::Regs* r) {
+// g_nFpu_ScratchInt is the fild/fistp scratch dword. eax/edx/ebp are left as the routine leaves them.
+void __cdecl TrackPos_ProjectOnAlongLine_SetFracAlong(gp4::Regs* r) {
     using namespace gp4::x87;
     int32_t& scratch = GP4_GLOBAL(int32_t, 0x006f2bf4);
 
@@ -80,4 +82,4 @@ void __cdecl FUN_00407a0d(gp4::Regs* r) {
     r->ebp = static_cast<uint32_t>(length);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00407a0d, FUN_00407a0d, "regs() -> (eax,edx,ebp,cf,pf,af,zf,sf,of); globals=fuzz:i32")
+GP4_IMPL(0x00407a0d, TrackPos_ProjectOnAlongLine_SetFracAlong, "regs() -> (eax,edx,ebp,cf,pf,af,zf,sf,of); globals=fuzz:i32")

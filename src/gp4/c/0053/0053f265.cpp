@@ -17,8 +17,9 @@ static inline uint32_t imulFlags32(int32_t value, int32_t factor) {
 // of index [0x7ab4a4]: the following slots (up to 12 slots of 0x40 bytes) move down by one slot
 // (`rep movsb`, ecx = (11 - index) * 0x40) and the two bytes after the moved block, at +0 and +0x20,
 // are cleared. eax ends as the slot address (case 0) or 0x53f2b8 + 4 (case 1).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053f265
-void __cdecl FUN_0053f265(gp4::Regs* r) {
+void __cdecl Phonebook_RemoveSelectedEntry(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -67,4 +68,4 @@ void __cdecl FUN_0053f265(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x0053f265, FUN_0053f265, "regs(edx:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+slots_007ab1a4; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0053f265, Phonebook_RemoveSelectedEntry, "regs(edx:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+slots_007ab1a4; emu=skip:win32 PeekMessageA")

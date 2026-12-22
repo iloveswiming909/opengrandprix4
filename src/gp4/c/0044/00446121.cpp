@@ -27,12 +27,13 @@ static inline uint32_t cmpFlags8(uint32_t left, uint32_t right) {
         | ((((left ^ right) & (left ^ result)) & 0x80u) << 4);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00446121
 // Selector byte [0x7a8dff] == 0xff forces the mask byte [0x7c2ead] to 0x40 (al is left 0x40).
 // Otherwise, when [0x7a8df8] == 0xff and bit 6 of [0x62f8fe] & [0x7c2ead] is set, the byte
 // [0x62f8ff] becomes 0xff (al is left holding the AND). The flags are those of the last
 // cmp / or / test.
-void __cdecl FUN_00446121(gp4::Regs* r) {
+void __cdecl NetSync_CheckRaceEndForAll(gp4::Regs* r) {
     uint32_t flags;
     if (GP4_GLOBAL(uint8_t, 0x007a8dff) == 0xffu) {
         r->eax = (r->eax & 0xffffff00u) | 0x40u;
@@ -52,4 +53,4 @@ void __cdecl FUN_00446121(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00446121, FUN_00446121, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00446121, NetSync_CheckRaceEndForAll, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

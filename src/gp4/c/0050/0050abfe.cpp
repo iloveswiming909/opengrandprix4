@@ -11,11 +11,13 @@ static inline uint32_t adcFlags32(uint32_t a, uint32_t b, uint32_t carryIn) {
          | ((~(a ^ b) & (a ^ r) & 0x80000000u) != 0u ? gp4::flags::OF : 0u);
 }
 
-// Length of the vector (DAT_009630b4, DAT_009630b8, DAT_009630bc): the 64-bit sum of the three signed
+// Length of the vector (g_nCam_LookVecX, g_nCam_LookVecY, g_nCam_LookVecZ): the 64-bit sum of the three signed
 // squares goes to the integer square root 0x0040113f in edx:eax. ebp leaves holding the low dword of the
 // first two squares' sum (the helper may change it), ebx is restored; the flags are those the helper leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nCam_LookVecX, g_nCam_LookVecY, g_nCam_LookVecZ.
 // FUNCTION: GP4 0x0050abfe
-void __cdecl FUN_0050abfe(gp4::Regs* r) {
+void __cdecl Cam_CalcLookVectorLength(gp4::Regs* r) {
     const int64_t x = static_cast<int32_t>(GP4_GLOBAL(uint32_t, 0x009630b4));
     const int64_t y = static_cast<int32_t>(GP4_GLOBAL(uint32_t, 0x009630b8));
     const int64_t z = static_cast<int32_t>(GP4_GLOBAL(uint32_t, 0x009630bc));
@@ -50,4 +52,4 @@ void __cdecl FUN_0050abfe(gp4::Regs* r) {
     r->ebp = call.ebp;
     r->eflags = call.eflags;
 }
-GP4_IMPL(0x0050abfe, FUN_0050abfe, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0050abfe, Cam_CalcLookVectorLength, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

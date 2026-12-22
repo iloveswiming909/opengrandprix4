@@ -5,8 +5,9 @@
 // kept), then sets bit 2 of the record byte +0x64 when the pending flag byte [0x00868584] is nonzero, and clears
 // both pending bytes [0x00868584] / [0x00868585] when the second one is 0xff. The flags are those of the final
 // `cmp byte [0x00868585], 0xff`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00556cf1
-void __cdecl FUN_00556cf1(gp4::Regs* r) {
+void __cdecl TrackBuild_Pass2SegStep_PendingBitsAndSeg64Bit4_EDI(gp4::Regs* r) {
     gp4::Regs c = *r;
     gp4::call_regs(0x00557f0e, c);
 
@@ -23,4 +24,4 @@ void __cdecl FUN_00556cf1(gp4::Regs* r) {
     r->edx = c.edx;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(second, 0xffu));
 }
-GP4_IMPL(0x00556cf1, FUN_00556cf1, "regs(edx:u32, edi:ptr[0x70]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=hwm_00557f0e+masks_008705f4")
+GP4_IMPL(0x00556cf1, TrackBuild_Pass2SegStep_PendingBitsAndSeg64Bit4_EDI, "regs(edx:u32, edi:ptr[0x70]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=hwm_00557f0e+masks_008705f4")

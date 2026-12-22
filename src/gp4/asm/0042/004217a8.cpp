@@ -20,8 +20,9 @@ struct Unknown_004217a8_Record {
 //   +0x104 = +0xfc + +0xf8
 //   +0x100 = t + +0xfc
 // pushal/popal keep every GPR; the flags are those of the last "cmp ebx, 0x638cd8" (equal).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004217a8
-void __cdecl FUN_004217a8(gp4::Regs* r) {
+void __cdecl Susp_CalcWheelIntegratorCoefs(gp4::Regs* r) {
     uintptr_t walker = 0x006380d8u;
     do {
         Unknown_004217a8_Record* record = reinterpret_cast<Unknown_004217a8_Record*>(walker);
@@ -45,4 +46,4 @@ void __cdecl FUN_004217a8(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x004217a8, FUN_004217a8, "regs(esi:u32) -> (cf, pf, af, zf, sf, of); globals=layout=state_004217a8")
+GP4_IMPL(0x004217a8, Susp_CalcWheelIntegratorCoefs, "regs(esi:u32) -> (cf, pf, af, zf, sf, of); globals=layout=state_004217a8")

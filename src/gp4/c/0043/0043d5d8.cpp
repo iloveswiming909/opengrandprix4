@@ -11,8 +11,9 @@
 // of +0x51 (and bit 3 while the flag is set) while the countdown, [0x006043d4] + |byte +0xa9| of
 // the first one, lasts. Every register is preserved (pushal/popal); the flags are those of the final
 // `cmp edi, 0x008943a0` (equal).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043d5d8
-void __cdecl FUN_0043d5d8(gp4::Regs* r) {
+void __cdecl TrackSeg_BuildCornerApproachRamps_Main(gp4::Regs* r) {
     const uint32_t lapEnd = GP4_GLOBAL(uint32_t, 0x00866ecc);
     uint32_t record = 0x008943a0u;
     uint32_t previous = 0xffffffffu;  // ecx
@@ -117,4 +118,4 @@ void __cdecl FUN_0043d5d8(gp4::Regs* r) {
     // cmp edi, 0x8943a0 (equal): ZF and PF set
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0043d5d8, FUN_0043d5d8, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_0043ec1a+ring_008943a0+surf_0041f02b+tab_0043d5d8")
+GP4_IMPL(0x0043d5d8, TrackSeg_BuildCornerApproachRamps_Main, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_0043ec1a+ring_008943a0+surf_0041f02b+tab_0043d5d8")

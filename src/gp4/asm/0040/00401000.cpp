@@ -1,5 +1,6 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00401000
 // Signed 32 x 32 -> 64-bit multiply built from 16-bit pieces: a = dx:ax, b = cx:bx (high words in dx and cx).
 // The magnitudes are multiplied (four 16-bit "mul"s with carry fix-ups) and the 64-bit product is negated when
@@ -8,7 +9,7 @@
 // low word dx_in ^ cx_in, edi receives the incoming ecx (pop esi / pop edi of the pushed values); ebp and esp
 // are restored. The closing "add esp, 0x20" makes the flags a function of the stack pointer: in the oracle
 // they are PF only (pinned oracle model, as 0x00409c44).
-void __cdecl FUN_00401000(gp4::Regs* r) {
+void __cdecl SMul32x32To64_RegABI(gp4::Regs* r) {
     const uint32_t a = (r->edx << 16) | (r->eax & 0xffffu);
     const uint32_t b = (r->ecx << 16) | (r->ebx & 0xffffu);
 
@@ -26,4 +27,4 @@ void __cdecl FUN_00401000(gp4::Regs* r) {
     r->edi = incomingEcx;
     r->eflags = r->eflags & ~0x8d5u;
 }
-GP4_IMPL(0x00401000, FUN_00401000, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00401000, SMul32x32To64_RegABI, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of)")

@@ -32,8 +32,9 @@ struct Unknown_0041e417_Record {
 // by half of it (and sets [0x00627818] = 1) when +0x394 - +0x38c < +0x398 - +0x390, otherwise shifts
 // the pair (+0x38c, +0x398) (and sets [0x00627818] = -1). ebp = the half step, ecx / edx = the two
 // differences; the flags are those of the last add into the record.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041e417
-void __cdecl FUN_0041e417(gp4::Regs* r) {
+void __cdecl GroundUnderCar_RemoveWheelHeightWarp_ESI(gp4::Regs* r) {
     Unknown_0041e417_Record* record = reinterpret_cast<Unknown_0041e417_Record*>(static_cast<uintptr_t>(r->esi));
 
     uint32_t ebp = static_cast<uint32_t>(record->Unknown394) - static_cast<uint32_t>(record->Unknown398);
@@ -72,4 +73,4 @@ void __cdecl FUN_0041e417(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041e417, FUN_0041e417, "regs(esi:ptr[0x3a0]:bytes) -> (ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0041e417, GroundUnderCar_RemoveWheelHeightWarp_ESI, "regs(esi:ptr[0x3a0]:bytes) -> (ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -5,8 +5,9 @@
 // w = word [0x007c2e96] (the first quotient is 0 when w is 0). Both divisions are idiv of the
 // zero-extended eax (edx is cleared first). eax/ecx/edx are saved and restored; the flags are those
 // of the final `shr ebx, 8` (CF = bit 7 of the pre-shift value, OF = AF = 0).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00549cb5
-void __cdecl FUN_00549cb5(gp4::Regs* r) {
+void __cdecl LapChartPrint_LapToX_EBX_RetEBX(gp4::Regs* r) {
     uint32_t scaled = (r->ebx << 8) * 0x36u;
     const uint32_t divisor = GP4_GLOBAL(uint16_t, 0x007c2e96);
     int32_t rem;
@@ -22,4 +23,4 @@ void __cdecl FUN_00549cb5(gp4::Regs* r) {
     r->ebx = result;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::szp(result, 32) | (((value >> 7) & 1u) ? gp4::flags::CF : 0u));
 }
-GP4_IMPL(0x00549cb5, FUN_00549cb5, "regs(ebx:u32[0..0xffff]) -> (ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0040ed29")
+GP4_IMPL(0x00549cb5, LapChartPrint_LapToX_EBX_RetEBX, "regs(ebx:u32[0..0xffff]) -> (ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0040ed29")

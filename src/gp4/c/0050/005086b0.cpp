@@ -9,8 +9,9 @@ typedef int(__stdcall* DispatchMessageA_t)(void* msg);
 // (returns on WM_QUIT, skips the error result -1), sets the flag byte 0x0066d0d9 when the message id (+4 of
 // the MSG, 0x00b1c7f8) equals the dword 0x00b1c7dc, then translates and dispatches it. Every exit leaves
 // eax = 0 (the failed Peek/Get result), which callers read.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005086b0
-int32_t __cdecl FUN_005086b0() {
+int32_t __cdecl Win_PumpPendingMessages() {
     void* msg = GP4_ARRAY(void, 0x00b1c7f4);
     PeekMessageA_t peekMessage = GP4_IAT(PeekMessageA_t, 0x005f0300);
     if (peekMessage(msg, 0, 0, 0, 0) != 0) {
@@ -33,4 +34,4 @@ int32_t __cdecl FUN_005086b0() {
     }
     return 0;
 }
-GP4_IMPL(0x005086b0, FUN_005086b0, "cdecl() -> i32; globals=fuzz:i32; emu=skip:win32 PeekMessageA+GetMessageA+TranslateMessage+DispatchMessageA")
+GP4_IMPL(0x005086b0, Win_PumpPendingMessages, "cdecl() -> i32; globals=fuzz:i32; emu=skip:win32 PeekMessageA+GetMessageA+TranslateMessage+DispatchMessageA")

@@ -14,8 +14,9 @@ static inline uint32_t parityFlag(uint32_t value) {
 // ebx is returned as |ebx|; ecx is preserved; the flags are those of the final sign fix-up.
 // ebx == 0 never terminates in the original (the shift loop compares against zero), so it is not
 // a valid input.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00402c7a
-void __cdecl FUN_00402c7a(gp4::Regs* r) {
+void __cdecl Math_SDiv64By32_EDXEAX_EBX_Unused(gp4::Regs* r) {
     uint32_t low = r->eax;
     uint32_t high = r->edx;
     uint32_t divisor = r->ebx;
@@ -81,4 +82,4 @@ void __cdecl FUN_00402c7a(gp4::Regs* r) {
     r->ebx = divisor;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00402c7a, FUN_00402c7a, "regs(eax:u32, ebx:u32[1..0xffffffff], edx:u32) -> (eax, ebx, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00402c7a, Math_SDiv64By32_EDXEAX_EBX_Unused, "regs(eax:u32, ebx:u32[1..0xffffffff], edx:u32) -> (eax, ebx, edx, cf, pf, af, zf, sf, of)")

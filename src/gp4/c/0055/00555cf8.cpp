@@ -6,8 +6,9 @@
 // pairs 9<->0x18 and 8<->0x17, 0x00555d42 then moves the partner slot (ecx = partner) onto the same
 // record. The work sits inside pushal/popal, so every GPR is restored. In both modes esi advances by 2
 // and the flags are those of that `add esi, 2`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00555cf8
-void __cdecl FUN_00555cf8(gp4::Regs* r) {
+void __cdecl TrackCmd_OpE2_FeatureBitOnFromHere(gp4::Regs* r) {
     const uint32_t cursor = r->esi;
     if (GP4_GLOBAL(uint8_t, 0x0086857c) == 2u) {
         gp4::Regs c = *r;
@@ -36,4 +37,4 @@ void __cdecl FUN_00555cf8(gp4::Regs* r) {
     r->esi = cursor + 2u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(cursor, 2u));
 }
-GP4_IMPL(0x00555cf8, FUN_00555cf8, "regs(esi:ptr[8]:u16{=8,8,9,9,0x17,0x17,0x18,0x18,0,1,2,7,0xa,0x10,0x16,0x19,0x1f}, ebx:rec[0x8943a0,0x160,1..25]) -> (esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=walk_00555c49+mode_0086857c")
+GP4_IMPL(0x00555cf8, TrackCmd_OpE2_FeatureBitOnFromHere, "regs(esi:ptr[8]:u16{=8,8,9,9,0x17,0x17,0x18,0x18,0,1,2,7,0xa,0x10,0x16,0x19,0x1f}, ebx:rec[0x8943a0,0x160,1..25]) -> (esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=walk_00555c49+mode_0086857c")

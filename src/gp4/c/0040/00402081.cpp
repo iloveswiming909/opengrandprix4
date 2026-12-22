@@ -11,8 +11,9 @@ struct Unknown_00402081_Source {
 // Copies the three angle dwords of the record at [0x0060982c] into the block at 0x006231d8, then
 // runs the angle conversion (0x00401d5c), the sin/cos pairs (0x00401d80) and the rotation matrix
 // (0x00401da2) on that block. edx = block, edi = the record, eax = the last dword copied.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00402081
-void __cdecl FUN_00402081(gp4::Regs* r) {
+void __cdecl RotMatD_BuildContactPlaneRec(gp4::Regs* r) {
     const uint32_t sourceAddress = GP4_GLOBAL(uint32_t, 0x0060982c);
     const Unknown_00402081_Source* src = reinterpret_cast<const Unknown_00402081_Source*>(static_cast<uintptr_t>(sourceAddress));
     uint32_t* block = GP4_ARRAY(uint32_t, 0x006231d8);
@@ -36,4 +37,4 @@ void __cdecl FUN_00402081(gp4::Regs* r) {
     r->edx = 0x006231d8u;
     r->edi = sourceAddress;
 }
-GP4_IMPL(0x00402081, FUN_00402081, "regs() -> (eax, edx, edi); globals=layout=view_00609860")
+GP4_IMPL(0x00402081, RotMatD_BuildContactPlaneRec, "regs() -> (eax, edx, edi); globals=layout=view_00609860")

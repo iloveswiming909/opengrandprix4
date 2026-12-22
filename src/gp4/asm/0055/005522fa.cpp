@@ -10,8 +10,9 @@
 // lap length [0x00866ec4] before the pit start [0x00891500], else clamped to the last pit record [0x00866ef8]),
 // goes to [0x009631e8]; the next chunk starts at the chunk end and the loop ends when it reaches ebx (flags of
 // that compare).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005522fa
-void __cdecl FUN_005522fa(gp4::Regs* r) {
+void __cdecl StripPrecalc_RunForSegRange_EDI_EBX(gp4::Regs* r) {
     uint32_t record = r->edi;
     GP4_GLOBAL(uint32_t, 0x009631ec) = r->edi;
     GP4_GLOBAL(uint32_t, 0x009631f0) = r->ebx;
@@ -69,4 +70,4 @@ void __cdecl FUN_005522fa(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x005522fa, FUN_005522fa, "regs(edi:rec[0x8943a0,0x160,0..6], ebx:rel[edi,0x160,2..8]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=geom_008943a0+span_00551227+mask_005520a0+ring_00555b28+state_00552126+rows_0055218f")
+GP4_IMPL(0x005522fa, StripPrecalc_RunForSegRange_EDI_EBX, "regs(edi:rec[0x8943a0,0x160,0..6], ebx:rel[edi,0x160,2..8]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=geom_008943a0+span_00551227+mask_005520a0+ring_00555b28+state_00552126+rows_0055218f")

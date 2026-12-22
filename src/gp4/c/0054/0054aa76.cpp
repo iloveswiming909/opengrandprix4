@@ -6,8 +6,9 @@
 // 0x0054eb70, the message record at 0x008331d4 is shown with 0x0053c8c8, and the state is restored
 // (0x0053c374, the depth byte decremented, 0x0054eb70). One register block is threaded through every call;
 // inc/dec leave CF alone. Registers and flags come back as the last callee leaves them.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054aa76
-void __cdecl FUN_0054aa76(gp4::Regs* r) {
+void __cdecl NetLink_CtrlR_GiveControlToPartner(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -35,4 +36,4 @@ void __cdecl FUN_0054aa76(gp4::Regs* r) {
     gp4::call_regs(0x0054eb70, c);
     *r = c;
 }
-GP4_IMPL(0x0054aa76, FUN_0054aa76, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0054b978+mode_007aafd3; gfields={0x008331d8:i32{=-1,0}, 0x008331e0:u32[0..0x3ff], 0x008331e4:u32[0..0x3ff], 0x00835846*0x400/4:ptr[64]:layout=msgtxt_00536920, 0x00a562e9:u8{=0}, 0x00b2cefc:u32{=0,1}, 0x00b2cf04:u32{=0,0x1234}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0054aa76, NetLink_CtrlR_GiveControlToPartner, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0054b978+mode_007aafd3; gfields={0x008331d8:i32{=-1,0}, 0x008331e0:u32[0..0x3ff], 0x008331e4:u32[0..0x3ff], 0x00835846*0x400/4:ptr[64]:layout=msgtxt_00536920, 0x00a562e9:u8{=0}, 0x00b2cefc:u32{=0,1}, 0x00b2cf04:u32{=0,0x1234}}; emu=skip:win32 PeekMessageA")

@@ -8,8 +8,9 @@
 // esi = item, ecx = the remaining count, eax/ebx as loaded and the other registers as they stand.
 // The item pointer and the count are pushed around the handler, so they are restored afterwards;
 // `dec ecx; jne` keeps CF from the handler and sets the other flags.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053d214
-void __cdecl FUN_0053d214(gp4::Regs* r) {
+void __cdecl Menu_SyncAndDrawAllItems(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -40,4 +41,4 @@ void __cdecl FUN_0053d214(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x0053d214, FUN_0053d214, "regs(eax:u32, edx:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x0082fd34:ptr[0x30]:{0:ptr[0x30]:{0x16:u32{=0x52bca4,0x54e232,0x52bebb}, 0:ptr[0x30]:{0x16:u32{=0x52bca4,0x54e232,0x52bebb}, 0:ptr[0x30]:{0x16:u32{=0x52bca4,0x54e232,0x52bebb}}}}}, 0x0082fd52:u32{=1,2,3}, 0x00aa2d38:u32{=0,0x667108}}")
+GP4_IMPL(0x0053d214, Menu_SyncAndDrawAllItems, "regs(eax:u32, edx:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x0082fd34:ptr[0x30]:{0:ptr[0x30]:{0x16:u32{=0x52bca4,0x54e232,0x52bebb}, 0:ptr[0x30]:{0x16:u32{=0x52bca4,0x54e232,0x52bebb}, 0:ptr[0x30]:{0x16:u32{=0x52bca4,0x54e232,0x52bebb}}}}}, 0x0082fd52:u32{=1,2,3}, 0x00aa2d38:u32{=0,0x667108}}")

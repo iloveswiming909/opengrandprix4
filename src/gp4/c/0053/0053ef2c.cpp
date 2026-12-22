@@ -4,8 +4,9 @@
 // pushal / popal wrapper: calls 0x004feae0(count = [0x0083055b], table = 0x008300db) (stdcall, two
 // arguments; the original pushes the table first, then the count). popal restores every register; the
 // flags are those the callee leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053ef2c
-void __cdecl FUN_0053ef2c(gp4::Regs* r) {
+void __cdecl ChatMenu_DrawSenderColumn(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -13,4 +14,4 @@ void __cdecl FUN_0053ef2c(gp4::Regs* r) {
     gp4::call_regs_stdcall(0x004feae0, c, args);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0053ef2c, FUN_0053ef2c, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0053ef2c, ChatMenu_DrawSenderColumn, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

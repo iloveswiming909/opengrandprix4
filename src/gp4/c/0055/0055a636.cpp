@@ -8,8 +8,9 @@
 // the matching value (0x00870604 also refreshes 0x0087060a = value + 0x50; 0x00870610 snaps to
 // 0x00870616 when its counter reaches zero). Register code: eax holds the last loaded value (ax
 // for the word parts) and the flags are those of the last test/add/sub.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055a636
-void __cdecl FUN_0055a636(gp4::Regs* r) {
+void __cdecl TrackBuild_AdvancePerSegmentCounters(gp4::Regs* r) {
     uint32_t eax = r->eax;
     uint32_t arith;
 
@@ -66,4 +67,4 @@ void __cdecl FUN_0055a636(gp4::Regs* r) {
     r->eax = eax;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0055a636, FUN_0055a636, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0055a636, TrackBuild_AdvancePerSegmentCounters, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

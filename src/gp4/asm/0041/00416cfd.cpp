@@ -53,15 +53,17 @@ static inline uint32_t mulHigh(uint32_t a, uint32_t b) {
     return static_cast<uint32_t>(static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(a)) * static_cast<int64_t>(static_cast<int32_t>(b))) >> 32);
 }
 
-// Picks the two Q14 output values DAT_00637f38 / DAT_00637f3c (eax / edx) from the car record in esi.
-// byte +0xe4 in 2..5 (signed): both = DAT_00601cac. Otherwise, with bit 5 of +0x7a set: both = DAT_00601ca4
-// when bit 1 of +0x6f is set, else the incoming eax / edx. Otherwise DAT_0060139c (or DAT_0062ecac when bit 0
-// of +0x8d) is scaled by max(DAT_00638d30, DAT_0062fbec) (also stored as a word at +0x24a) and blended with
+// Picks the two Q14 output values g_nBrake_AxleForceRear / g_nBrake_AxleForceFront (eax / edx) from the car record in esi.
+// byte +0xe4 in 2..5 (signed): both = g_nBrake_PitHoldForce. Otherwise, with bit 5 of +0x7a set: both = g_nBrake_RetiredHoldForce
+// when bit 1 of +0x6f is set, else the incoming eax / edx. Otherwise g_nBrake_ForceTotal (or g_nBrake_ForceTotal_Slot2 when bit 0
+// of +0x8d) is scaled by max(g_nBrake_InputQ14, g_nAutoBrake_BrakeForceQ14) (also stored as a word at +0x24a) and blended with
 // the word at +0x1e2 as a Q14 fraction. Finally, when bit 4 of +0x8d is set, bit 3 of +0x162 clear and
-// byte +0x84 == 9, both are multiplied by DAT_00601ff8 (Q14). ebp leaves holding the Q14 fraction state,
+// byte +0x84 == 9, both are multiplied by g_nBrake_FailureFactorQ14 (Q14). ebp leaves holding the Q14 fraction state,
 // ecx the unscaled reference; the flags are those of the last test/cmp/shrd.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nAutoBrake_BrakeForceQ14, g_nBrake_AxleForceFront, g_nBrake_AxleForceRear, g_nBrake_FailureFactorQ14, g_nBrake_ForceTotal, g_nBrake_ForceTotal_Slot2, g_nBrake_InputQ14, g_nBrake_PitHoldForce, g_nBrake_RetiredHoldForce.
 // FUNCTION: GP4 0x00416cfd
-void __cdecl FUN_00416cfd(gp4::Regs* r) {
+void __cdecl Brake_CalcAxleBrakeForces_ESI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t eax = r->eax;
     uint32_t ecx = r->ecx;
@@ -127,4 +129,4 @@ void __cdecl FUN_00416cfd(gp4::Regs* r) {
     r->ebp = ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00416cfd, FUN_00416cfd, "regs(esi:ptr[0x252]:bytes, eax:u32, ecx:u32, edx:u32) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00416cfd, Brake_CalcAxleBrakeForces_ESI, "regs(esi:ptr[0x252]:bytes, eax:u32, ecx:u32, edx:u32) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

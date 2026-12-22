@@ -8,8 +8,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return ((value & 1u) == 0u) ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00428ec6
-void __cdecl FUN_00428ec6(gp4::Regs* r) {
+void __cdecl Car_IsBeyondUsableWidthPlus300_ESI_CF(gp4::Regs* r) {
     uint8_t* block = (uint8_t*)r->esi;
     int32_t value = (int32_t)GP4_FIELD(int16_t, block, 0x90);
     uint32_t limitField;
@@ -36,4 +37,4 @@ void __cdecl FUN_00428ec6(gp4::Regs* r) {
     r->edx = (uint32_t)limit;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00428ec6, FUN_00428ec6, "regs(esi:ptr[0x128]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00428ec6, Car_IsBeyondUsableWidthPlus300_ESI_CF, "regs(esi:ptr[0x128]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of)")

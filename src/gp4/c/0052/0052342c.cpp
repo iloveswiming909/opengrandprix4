@@ -1,8 +1,9 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052342c
 // Clears the ten flag bytes 0x00852d9b..0x00852da4.
-void __cdecl FUN_0052342c() {
+void __cdecl Replay_ClearControlKeyFlags() {
     GP4_GLOBAL(uint8_t, 0x00852d9b) = 0;
     GP4_GLOBAL(uint8_t, 0x00852d9c) = 0;
     GP4_GLOBAL(uint8_t, 0x00852d9d) = 0;
@@ -14,4 +15,4 @@ void __cdecl FUN_0052342c() {
     GP4_GLOBAL(uint8_t, 0x00852da3) = 0;
     GP4_GLOBAL(uint8_t, 0x00852da4) = 0;
 }
-GP4_IMPL(0x0052342c, FUN_0052342c, "cdecl() -> void")
+GP4_IMPL(0x0052342c, Replay_ClearControlKeyFlags, "cdecl() -> void")

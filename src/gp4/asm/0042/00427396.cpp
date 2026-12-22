@@ -61,8 +61,9 @@ static inline uint32_t tableOffset(uint16_t angle) {
 // segment then advances (at most 4 records, with the lap/pit wrap) while the next record's side
 // test 0x00405e19 is clear, stored into +0x1b8 and +0x1c; 0x0040460a maps the point into that
 // segment's frame and words +0x92, +0x146 and +0x96 are derived from it and the segment word +0x14.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00427396
-void __cdecl FUN_00427396(gp4::Regs* r) {
+void __cdecl Car_TrackModel_AdvanceSegForStep_NoReverse_ESI_EDI(gp4::Regs* r) {
     Unknown_00427396_Car* car = reinterpret_cast<Unknown_00427396_Car*>(static_cast<uintptr_t>(r->esi));
 
     const uint32_t base = GP4_GLOBAL(uint32_t, 0x00603d38);
@@ -158,4 +159,4 @@ void __cdecl FUN_00427396(gp4::Regs* r) {
     r->eax = (r->eax & 0xffff0000u) | sum;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags16(value, offset);
 }
-GP4_IMPL(0x00427396, FUN_00427396, "regs(edi:rec[0x8943a0,0x160,0..14], esi:ptr[0x1c0]:bytes) -> (eax, ebx, ecx, edx, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+ring_00405a12+links_00405a12")
+GP4_IMPL(0x00427396, Car_TrackModel_AdvanceSegForStep_NoReverse_ESI_EDI, "regs(edi:rec[0x8943a0,0x160,0..14], esi:ptr[0x1c0]:bytes) -> (eax, ebx, ecx, edx, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+ring_00405a12+links_00405a12")

@@ -32,13 +32,15 @@ struct Unknown_00425321_Block {
     uint8_t* Body40;
 };
 
-// Subtracts the block's x/y/z (DAT_00609860 -> +0/+4/+8) from DAT_00607f28/2c/30 into
-// DAT_00623e24/28/2c, converts them to doubles at +0xa0/+0xa8/+0xb0 of the body at block+0x40,
+// Subtracts the block's x/y/z (g_dwRigidBody_CurContactPtr -> +0/+4/+8) from g_nRigidBody_Pos_X/2c/30 into
+// g_nRotVec_Ground_X/28/2c, converts them to doubles at +0xa0/+0xa8/+0xb0 of the body at block+0x40,
 // multiplies them with 0x00401e2e (results at +0xb8/+0xc0/+0xc8) and rounds the three results
 // into block+0x18/+0x1c/+0x20. Leaves ebx = block, edx = body, eax = the Z difference and the
 // flags of that last subtraction.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dwRigidBody_CurContactPtr, g_nRigidBody_Pos_X, g_nRotVec_Ground_X.
 // FUNCTION: GP4 0x00425321
-void __cdecl FUN_00425321(gp4::Regs* r) {
+void __cdecl RigidBody_CalcBodyPosInContactFrame(gp4::Regs* r) {
     Unknown_00425321_Block* block =
         reinterpret_cast<Unknown_00425321_Block*>(static_cast<uintptr_t>(GP4_GLOBAL(uint32_t, 0x00609860)));
 
@@ -65,4 +67,4 @@ void __cdecl FUN_00425321(gp4::Regs* r) {
     r->eax = lastDiff;
     r->eflags = (r->eflags & ~0x8d5u) | subFlags(lastLeft, lastRight);
 }
-GP4_IMPL(0x00425321, FUN_00425321, "regs() -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=layout=view_00609860")
+GP4_IMPL(0x00425321, RigidBody_CalcBodyPosInContactFrame, "regs() -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=layout=view_00609860")

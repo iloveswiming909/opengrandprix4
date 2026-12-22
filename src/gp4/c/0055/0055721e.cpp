@@ -7,8 +7,9 @@
 // upper limit [0x8705fc], clamped to [0x8705fa]. The clamped value is stored to the four words
 // 0x88f36a / 0x88f372 / 0x88f396 / 0x88f39e and left in ax (upper half of eax unchanged). Flags:
 // `add esi, 2` for any other mode, else the signed `cmp ax, word [limit]`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055721e
-void __cdecl FUN_0055721e(gp4::Regs* r) {
+void __cdecl TrackCmd_Op94_95_SetFeatGenBits10_20Length(gp4::Regs* r) {
     const uint32_t source = r->esi;
     r->esi = source + 2u;
     if (GP4_GLOBAL(uint8_t, 0x0086857c) != 1u) {
@@ -44,4 +45,4 @@ void __cdecl FUN_0055721e(gp4::Regs* r) {
     r->eax = (r->eax & 0xffff0000u) | value;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0055721e, FUN_0055721e, "regs(eax:u32, ecx:u32{0x15,0x15,0x00,0x57,0xffffff15}, esi:ptr[8]:bytes) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c")
+GP4_IMPL(0x0055721e, TrackCmd_Op94_95_SetFeatGenBits10_20Length, "regs(eax:u32, ecx:u32{0x15,0x15,0x00,0x57,0xffffff15}, esi:ptr[8]:bytes) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c")

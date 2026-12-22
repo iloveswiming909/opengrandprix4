@@ -26,8 +26,9 @@ static inline uint32_t mulShift14(int32_t a, int32_t b) {
 // +0x304/+0x308, limited by [0x6012f8]/[0x6012fc], minus [0x601300]/[0x601304]), scales the first by the
 // double [0x6012d8] (fild, fmul, fistp) and the cross sum with [0x601308]/[0x60130c] by the double [0x6012e8], and
 // stores both through the Q14 factor in ecx to [0x637f58] and [0x637f5c]. The second imul leaves eax and edx.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040fdfb
-void __cdecl FUN_0040fdfb(gp4::Regs* r) {
+void __cdecl Aero_CalcRideHeightTerms_ESI_ECX(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const int32_t factor = static_cast<int32_t>(r->ecx);
 
@@ -64,4 +65,4 @@ void __cdecl FUN_0040fdfb(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(static_cast<uint64_t>(product) >> 32);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040fdfb, FUN_0040fdfb, "regs(ecx:i32[-0x80000000..0x7fffffff], esi:ptr[0x310]:layout=car_0040fdfb) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=susp_0040fdfb")
+GP4_IMPL(0x0040fdfb, Aero_CalcRideHeightTerms_ESI_ECX, "regs(ecx:i32[-0x80000000..0x7fffffff], esi:ptr[0x310]:layout=car_0040fdfb) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=susp_0040fdfb")

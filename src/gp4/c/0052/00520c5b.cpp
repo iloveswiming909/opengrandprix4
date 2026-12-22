@@ -15,8 +15,9 @@ static __declspec(noinline) int32_t tableEntry(const int32_t* base, int32_t inde
 // eax ends as the last row tag (the row index after a call), edx as the last second dword (else the high
 // half of index * pitch), ebp as the row index, esi as the row address, ecx as the remaining count; the
 // flags are the last compare / the add of the row pitch, or those the callee leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00520c5b
-void __cdecl FUN_00520c5b(gp4::Regs* r) {
+void __cdecl ReplaySnap_SaveOrRestorePeriodicAtNow(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00679b44) = 2u;
     const uint32_t start = static_cast<uint32_t>(tableEntry(GP4_ARRAY(const int32_t, 0x00679b9c), 2));
     uint32_t ebp = start;
@@ -87,4 +88,4 @@ void __cdecl FUN_00520c5b(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00520c5b, FUN_00520c5b, "regs() -> (eax, ecx, edx, esi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slot_00520b1b+copy_0063b814+links_0066fef0+ptrs_0066d818+ring_008943a0+records_008943a0+segw_00441e25+words_008943a0+ptr_0086850c+idx_00520b65+rows_00520c5b")
+GP4_IMPL(0x00520c5b, ReplaySnap_SaveOrRestorePeriodicAtNow, "regs() -> (eax, ecx, edx, esi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slot_00520b1b+copy_0063b814+links_0066fef0+ptrs_0066d818+ring_008943a0+records_008943a0+segw_00441e25+words_008943a0+ptr_0086850c+idx_00520b65+rows_00520c5b")

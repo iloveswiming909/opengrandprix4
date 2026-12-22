@@ -16,7 +16,7 @@ struct Object_0045c230 {
 // Scalar deleting destructor: restores the vtable pointer 0x005f05cc, frees the two heap buffers
 // at +0x0c and +0x20 (when set), and frees the object itself when bit 0 of the flag is set.
 // FUNCTION: GP4 0x0045c230
-Object_0045c230* __fastcall FUN_0045c230(Object_0045c230* self, void* /*edx*/, uint8_t flags) {
+Object_0045c230* __fastcall Class_005f05cc_DeletingDestructor(Object_0045c230* self, void* /*edx*/, uint8_t flags) {
     self->Vptr00 = GP4_ARRAY(const uint32_t, 0x005f05cc);
     if (self->Buffer0C) {
         GP4_IAT(HeapFree_t, 0x005f02a0)(GP4_IAT(GetProcessHeap_t, 0x005f02a4)(), 0, self->Buffer0C);
@@ -31,4 +31,4 @@ Object_0045c230* __fastcall FUN_0045c230(Object_0045c230* self, void* /*edx*/, u
     }
     return self;
 }
-GP4_IMPL(0x0045c230, FUN_0045c230, "thiscall(ptr[0x28]:{0xc:nptr[0x20]:bytes, 0x20:nptr[0x20]:bytes}, u32{0,1,2,3}) -> i32")
+GP4_IMPL(0x0045c230, Class_005f05cc_DeletingDestructor, "thiscall(ptr[0x28]:{0xc:nptr[0x20]:bytes, 0x20:nptr[0x20]:bytes}, u32{0,1,2,3}) -> i32")

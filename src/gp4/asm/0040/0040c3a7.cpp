@@ -19,10 +19,12 @@ static inline uint32_t cmpFlags32(uint32_t lhs, uint32_t rhs) {
         | ((((lhs ^ rhs) & (lhs ^ result)) >> 31) != 0u ? 0x800u : 0u);
 }
 
-// Stores eax clamped to 0..11 in DAT_00622584 (-1 is stored unchanged); eax itself is preserved.
+// Stores eax clamped to 0..11 in g_nTrackWet_ForcedRainLevel_Debug (-1 is stored unchanged); eax itself is preserved.
 // The flags left behind are those of the last compare executed.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nTrackWet_ForcedRainLevel_Debug.
 // FUNCTION: GP4 0x0040c3a7
-void __cdecl FUN_0040c3a7(gp4::Regs* r) {
+void __cdecl Weather_SetForcedRainLevel_EAX_Unused(gp4::Regs* r) {
     int32_t value = static_cast<int32_t>(r->eax);
     uint32_t flags;
     if (value == -1) {
@@ -39,4 +41,4 @@ void __cdecl FUN_0040c3a7(gp4::Regs* r) {
     GP4_GLOBAL(int32_t, 0x00622584) = value;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040c3a7, FUN_0040c3a7, "regs(eax:i32[-4..20]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040c3a7, Weather_SetForcedRainLevel_EAX_Unused, "regs(eax:i32[-4..20]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

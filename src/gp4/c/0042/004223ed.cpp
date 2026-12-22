@@ -26,8 +26,9 @@ static inline uint32_t testFlags(uint32_t result) {
         | ((result & 0x80000000u) != 0u ? 0x80u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004223ed
-void __cdecl FUN_004223ed(gp4::Regs* r) {
+void __cdecl PhysShape_AddWheelContactPoint_EAX_EDXmask(gp4::Regs* r) {
     uint8_t* block = (uint8_t*)GP4_GLOBAL(uint32_t, 0x006097b0);
     const uint32_t index = r->eax;
     const uint32_t kind = r->edx;
@@ -58,4 +59,4 @@ void __cdecl FUN_004223ed(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004223ed, FUN_004223ed, "regs(eax:u32[0..63], edx:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_00422397+state_0042458b")
+GP4_IMPL(0x004223ed, PhysShape_AddWheelContactPoint_EAX_EDXmask, "regs(eax:u32[0..63], edx:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_00422397+state_0042458b")

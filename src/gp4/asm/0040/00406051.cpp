@@ -14,11 +14,13 @@ static inline uint32_t comparisonFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
-// Remaps the record pointer in edi: below DAT_00891500 the pointer equal to DAT_00866ecc becomes
-// the array base 0x008943a0; at or above it the pointer equal to DAT_00866ef8 becomes
-// DAT_00866f04. The flags are those of the last "cmp edi, ..." executed.
+// Remaps the record pointer in edi: below g_dwTrackSeg_PitFirstSegPtr the pointer equal to g_dwTrackSeg_MainLastSegPtr becomes
+// the array base 0x008943a0; at or above it the pointer equal to g_dwTrackSeg_PitLastSegPtr becomes
+// g_pTrackSeg_PitExitJoin. The flags are those of the last "cmp edi, ..." executed.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dwTrackSeg_MainLastSegPtr, g_dwTrackSeg_PitFirstSegPtr, g_dwTrackSeg_PitLastSegPtr, g_pTrackSeg_PitExitJoin.
 // FUNCTION: GP4 0x00406051
-void __cdecl FUN_00406051(gp4::Regs* r) {
+void __cdecl TrackSeg_FixupAfterStepFwd_MainRoute_EDI(gp4::Regs* r) {
     const uint32_t original = r->edi;
     const uint32_t limit = GP4_GLOBAL(uint32_t, 0x00891500);
     uint32_t flags = comparisonFlags32(original, limit);
@@ -37,4 +39,4 @@ void __cdecl FUN_00406051(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00406051, FUN_00406051, "regs(edi:u32[0..3]) -> (edi, cf, pf, af, zf, sf, of); globals=layout=remap_00406187")
+GP4_IMPL(0x00406051, TrackSeg_FixupAfterStepFwd_MainRoute_EDI, "regs(edi:u32[0..3]) -> (edi, cf, pf, af, zf, sf, of); globals=layout=remap_00406187")

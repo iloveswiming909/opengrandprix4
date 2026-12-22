@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00414a4e
-void __cdecl FUN_00414a4e(gp4::Regs* r) {
+void __cdecl CoreCarEvt_Raise0C_MarshalPushDirection_ESI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint8_t* other = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->edi));
     const uint32_t ebp = r->ebp;
@@ -55,4 +56,4 @@ void __cdecl FUN_00414a4e(gp4::Regs* r) {
     gp4::call_regs(0x00434044, call);
     *r = call;
 }
-GP4_IMPL(0x00414a4e, FUN_00414a4e, "regs(eax:u32, ecx:u32, edx:u32, ebp:u32[0..1], edi:ptr[0x10]:bytes, esi:ptr[0x23d]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00414a4e, CoreCarEvt_Raise0C_MarshalPushDirection_ESI, "regs(eax:u32, ecx:u32, edx:u32, ebp:u32[0..1], edi:ptr[0x10]:bytes, esi:ptr[0x23d]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

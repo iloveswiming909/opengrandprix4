@@ -10,21 +10,23 @@ static inline int32_t tableValue(uint16_t angle) {
     return static_cast<int32_t>(GP4_FIELD(int16_t, GP4_ARRAY(uint8_t, 0x007c5c5c), offset));
 }
 
-// (value * DAT_0062250c) >> 14 (imul + shrd 14) followed by sar 2.
+// (value * g_nWind_Speed) >> 14 (imul + shrd 14) followed by sar 2.
 static inline int32_t scaledStep(int32_t value) {
     const int64_t product = static_cast<int64_t>(value) * static_cast<int64_t>(GP4_GLOBAL(int32_t, 0x0062250c));
     return static_cast<int32_t>(static_cast<uint32_t>(static_cast<uint64_t>(product) >> 14)) >> 2;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nWind_Speed, g_wWeatherFc_ChanceDirSpread, g_wWeatherFc_ChanceDirStep.
 // FUNCTION: GP4 0x0040b68c
 // pushal / popal routine: every register is preserved, only memory and the flags of its last cmp
 // remain. Builds a histogram of the track surface map (0x0040c43b, values 0..5) sampled along
-// direction rays: for each angle from -DAT_00622516 up to +DAT_00622516 in steps of DAT_00622518
+// direction rays: for each angle from -g_wWeatherFc_ChanceDirSpread up to +g_wWeatherFc_ChanceDirSpread in steps of g_wWeatherFc_ChanceDirStep
 // and each of the 5 distance groups, 112 steps of (esi, edi) = the table cosine / sine scaled by
-// DAT_0062250c are walked from the origin. The counts per (group, value) go to 0x0062accc (6 dwords
+// g_nWind_Speed are walked from the origin. The counts per (group, value) go to 0x0062accc (6 dwords
 // per group), the per-group totals to 0x0062acb8, and the percentages (count * 100 / total) to the
 // bytes 0x007a8eb0.
-void __cdecl FUN_0040b68c(gp4::Regs* r) {
+void __cdecl WeatherFc_BuildRainChanceTable_5x6(gp4::Regs* r) {
     uint32_t* cells = GP4_ARRAY(uint32_t, 0x0062accc);
     uint32_t* totals = GP4_ARRAY(uint32_t, 0x0062acb8);
     for (uint32_t i = 0; i < 0x1eu; ++i) {
@@ -81,4 +83,4 @@ void __cdecl FUN_0040b68c(gp4::Regs* r) {
     // The final `cmp ebx, 5` with ebx == 5 (popal does not restore the flags): ZF and PF.
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0040b68c, FUN_0040b68c, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=map_0040c43b+state_0040bce6")
+GP4_IMPL(0x0040b68c, WeatherFc_BuildRainChanceTable_5x6, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=map_0040c43b+state_0040bce6")

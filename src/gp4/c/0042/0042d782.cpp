@@ -15,8 +15,9 @@ static inline uint32_t cmpFlags16(uint16_t left, uint16_t right) {
         | (left < right ? 1u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042d782
-void __cdecl FUN_0042d782(gp4::Regs* r) {
+void __cdecl AiPassSide_HasRoomBesideCar_CF(gp4::Regs* r) {
     uint8_t* body = reinterpret_cast<uint8_t*>(r->ebx);
     const uint32_t edxIn = r->edx;
     uint16_t dx;
@@ -51,4 +52,4 @@ void __cdecl FUN_0042d782(gp4::Regs* r) {
     r->edx = (edxIn & 0xffff0000u) | dx;
     r->eflags = (r->eflags & ~0x8d5u) | (flags & ~1u) | (fail ? 1u : 0u);
 }
-GP4_IMPL(0x0042d782, FUN_0042d782, "regs(ebx:ptr[0x128]:bytes, edx:u32) -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0042d782, AiPassSide_HasRoomBesideCar_CF, "regs(ebx:ptr[0x128]:bytes, edx:u32) -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

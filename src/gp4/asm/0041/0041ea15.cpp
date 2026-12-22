@@ -16,8 +16,9 @@ struct Unknown_0041ea15_Record {
 // Fills the four equal cells 0x00637ff0..0x00637ffc with the dword at +0xf4 and derives the next four
 // (0x00638000.. = 0, 0, 0, 6 * value) by the original's lea/sub chain, which cancels exactly.
 // eax ends 0, ebp = 3 * value, edx = 6 * value; the flags are those of the final `shl edx, 1`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041ea15
-void __cdecl FUN_0041ea15(gp4::Regs* r) {
+void __cdecl TrackSurf_SetFlatCubicAtSegHeight_EDI(gp4::Regs* r) {
     const Unknown_0041ea15_Record* record = reinterpret_cast<const Unknown_0041ea15_Record*>(static_cast<uintptr_t>(r->edi));
     const uint32_t value = record->UnknownF4;
 
@@ -47,4 +48,4 @@ void __cdecl FUN_0041ea15(gp4::Regs* r) {
     r->ebp = triple;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041ea15, FUN_0041ea15, "regs(edi:ptr[0xfc]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0041ea15, TrackSurf_SetFlatCubicAtSegHeight_EDI, "regs(edi:ptr[0xfc]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

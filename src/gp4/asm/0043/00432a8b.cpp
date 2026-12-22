@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00432a8b
-void __cdecl FUN_00432a8b(gp4::Regs* r) {
+void __cdecl PitStop_OnLeaveBox_ClearStopFlags_ESI(gp4::Regs* r) {
     uint8_t* body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t self = r->esi;
 
@@ -51,4 +52,4 @@ void __cdecl FUN_00432a8b(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | f;
 }
-GP4_IMPL(0x00432a8b, FUN_00432a8b, "regs(esi:ptr[0x16a]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=state_00432a8b")
+GP4_IMPL(0x00432a8b, PitStop_OnLeaveBox_ClearStopFlags_ESI, "regs(esi:ptr[0x16a]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=state_00432a8b")

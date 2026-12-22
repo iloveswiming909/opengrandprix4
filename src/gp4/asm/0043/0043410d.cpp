@@ -34,8 +34,9 @@ static inline uint32_t subFlags(uint32_t left, uint32_t right) {
 
 static const uint32_t kEqualFlags = 0x44u;   // ZF | PF of a compare that matched
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043410d
-void __cdecl FUN_0043410d(gp4::Regs* r) {
+void __cdecl CarAnimFb_StartSimTimersForCoreEvt_EAX_ESIdrv(gp4::Regs* r) {
     const uint32_t event = r->eax;
     const uint32_t car = r->esi;
     uint32_t eax = event;
@@ -150,4 +151,4 @@ void __cdecl FUN_0043410d(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043410d, FUN_0043410d, "regs(eax:u32[0..15], esi:u32[0..21], edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_00433ff8")
+GP4_IMPL(0x0043410d, CarAnimFb_StartSimTimersForCoreEvt_EAX_ESIdrv, "regs(eax:u32[0..15], esi:u32[0..21], edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_00433ff8")

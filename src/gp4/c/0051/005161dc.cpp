@@ -14,8 +14,9 @@ static __declspec(noinline) void CallOrderSearch(gp4::Regs& c) {
 // one); otherwise the low byte of the order-list search 0x516d07 (eax = 0 on entry) plus one (16-bit
 // add, so 0xff gives 0x100). Every register is preserved; the flags are those the chosen branch
 // leaves (the callee's, or the `add ax, 1`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005161dc
-void __cdecl FUN_005161dc(gp4::Regs* r) {
+void __cdecl HudBridge_GetViewCarPosition(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.esi = GP4_GLOBAL(uint32_t, 0x00679d30);
     uint32_t flags;
@@ -32,4 +33,4 @@ void __cdecl FUN_005161dc(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x005161dc, FUN_005161dc, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptr_00679d30+order_00675958")
+GP4_IMPL(0x005161dc, HudBridge_GetViewCarPosition, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptr_00679d30+order_00675958")

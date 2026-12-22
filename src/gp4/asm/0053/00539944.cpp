@@ -11,8 +11,9 @@ static __declspec(noinline) uint32_t SelectorOf(uint32_t record) {
 // of the esi record (0 byte, 1 word, 2 dword, 3 zero) through the jump table at 0x00539960; the
 // unreachable fifth entry runs the empty routine 0x0054e232 inside pushal/popal. edx is saved and
 // restored; the flags are those of the `add edx, 0x00539960` (edx = width * 4).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00539944
-void __cdecl FUN_00539944(gp4::Regs* r) {
+void __cdecl MenuItem_GetVarUnsigned_EBX_RetEAX(gp4::Regs* r) {
     uint32_t width = SelectorOf(r->esi);
     if (width >= 5u) {
         width = 4u;
@@ -38,4 +39,4 @@ void __cdecl FUN_00539944(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00539944, FUN_00539944, "regs(ebx:ptr[8]:bytes, esi:ptr[0x40]:bytes) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00539944, MenuItem_GetVarUnsigned_EBX_RetEAX, "regs(ebx:ptr[8]:bytes, esi:ptr[0x40]:bytes) -> (eax, cf, pf, af, zf, sf, of)")

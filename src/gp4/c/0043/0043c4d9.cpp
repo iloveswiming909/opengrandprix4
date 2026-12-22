@@ -8,8 +8,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043c4d9
-void __cdecl FUN_0043c4d9(gp4::Regs* r) {
+void __cdecl Car_StoreTyreDecisionMinute_ESI(gp4::Regs* r) {
     // Stores the rounded minute count from 0x43c4c1, clamped to 255, at [esi + 0x233].
     // eax is saved around the call; the flags left behind are those of "cmp eax, 0xff".
     uint8_t* const body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
@@ -35,4 +36,4 @@ void __cdecl FUN_0043c4d9(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043c4d9, FUN_0043c4d9, "regs(esi:ptr[0x240]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=state_0043c4d9")
+GP4_IMPL(0x0043c4d9, Car_StoreTyreDecisionMinute_ESI, "regs(esi:ptr[0x240]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=state_0043c4d9")

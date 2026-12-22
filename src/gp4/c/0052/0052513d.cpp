@@ -14,8 +14,9 @@ static __declspec(noinline) uint8_t* CarRecord(int32_t offset) {
 // [0x0088fb9c], and the first record whose +0x68 is smaller than the position stops the walk -
 // [0x0088fb98] = that record, [0x00679bec] = its list slot. [0x00679bec] otherwise holds the last slot visited.
 // popal restores every register; the flags are those of the last compare / test.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052513d
-void __cdecl FUN_0052513d(gp4::Regs* r) {
+void __cdecl TrackCam_FindCarsAroundCameraSeg(gp4::Regs* r) {
     const uint32_t index = GP4_GLOBAL(uint32_t, 0x00679bd8);
     uint8_t* object = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(GP4_ARRAY(uint32_t, 0x006f2f6c)[index]));
     uint32_t ax = GP4_FIELD(uint16_t, object, 0x1a) & 0x7ffu;
@@ -66,4 +67,4 @@ void __cdecl FUN_0052513d(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0052513d, FUN_0052513d, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptrtab_00524fa4+ptrs_006f2f6c+list_0066fe3c")
+GP4_IMPL(0x0052513d, TrackCam_FindCarsAroundCameraSeg, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptrtab_00524fa4+ptrs_006f2f6c+list_0066fe3c")

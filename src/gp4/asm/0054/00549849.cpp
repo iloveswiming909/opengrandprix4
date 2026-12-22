@@ -7,8 +7,9 @@
 // 0x831cfd + i is set to 0xff. Not found: the byte is stored at 0x831cfd + cursor and the cursor advances,
 // wrapping 6 -> 0. Then 0x831d64 = 4, 0x81e4fb = 0xff, 0x81e4fe = 0. Flags: the last compare of the
 // dispatch (`cmp edx, 1/5/6`), or on the 2 path the closing `add eax, 0x831cfd` (found) / `cmp eax, 6` (stored).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00549849
-void __cdecl FUN_00549849(gp4::Regs* r) {
+void __cdecl LapChart_NameItem_ToggleHighlight_Handler(gp4::Regs* r) {
     const uint32_t key = r->edx;
     uint32_t flags;
     if (key == 1u) {
@@ -64,4 +65,4 @@ void __cdecl FUN_00549849(gp4::Regs* r) {
     r->edx = 0u;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00549849, FUN_00549849, "regs(edx:u32{=1,2,5,6,0,3,7}, esi:ptr[0x40]:u8{1,2,3,4,0xff}) -> (eax, ebx, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cur_00549849")
+GP4_IMPL(0x00549849, LapChart_NameItem_ToggleHighlight_Handler, "regs(edx:u32{=1,2,5,6,0,3,7}, esi:ptr[0x40]:u8{1,2,3,4,0xff}) -> (eax, ebx, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cur_00549849")

@@ -32,8 +32,9 @@ static __declspec(noinline) void CheckSlot(gp4::Regs& c, uint32_t item) {
     c.eflags = gp4::flags::merge(c.eflags, gp4::flags::logic8(marked));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00540d05
-void __cdecl FUN_00540d05(gp4::Regs* r) {
+void __cdecl NetMenus_ReadyRadioHandler_ESI_EDX(gp4::Regs* r) {
     const uint32_t event = r->edx;
     const uint32_t item = r->esi;
 
@@ -71,4 +72,4 @@ void __cdecl FUN_00540d05(gp4::Regs* r) {
     r->edx = 0u;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x00540d05, FUN_00540d05, "regs(eax:u32, edx:u32{=0,1,2,3,5,6,0x80000000}, esi:ptr[0x40]:{0x1f:u8, 0x26:u32{=0,1,2,3}}) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a+kind_00541cdb+slotsel_00540884+host_00b1bb40; gfields={0x007ab014:u32, 0x0081e5bc:u32, 0x00b1b8ec*22/0x1c:u8{=0,1,2,3}}")
+GP4_IMPL(0x00540d05, NetMenus_ReadyRadioHandler_ESI_EDX, "regs(eax:u32, edx:u32{=0,1,2,3,5,6,0x80000000}, esi:ptr[0x40]:{0x1f:u8, 0x26:u32{=0,1,2,3}}) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a+kind_00541cdb+slotsel_00540884+host_00b1bb40; gfields={0x007ab014:u32, 0x0081e5bc:u32, 0x00b1b8ec*22/0x1c:u8{=0,1,2,3}}")

@@ -22,8 +22,9 @@ static inline uint32_t mulShift14(uint32_t left, int32_t right) {
     return (low >> 14) | (high << 18);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041e9ab
-void __cdecl FUN_0041e9ab(gp4::Regs* r) {
+void __cdecl TrackSurf_CalcSlopeAlongFromCubic(gp4::Regs* r) {
     const int32_t first = GP4_GLOBAL(int32_t, 0x00638000);
     const int32_t scale = GP4_GLOBAL(int32_t, 0x00637fec);
     const uint32_t second = GP4_GLOBAL(uint32_t, 0x00638004);
@@ -44,4 +45,4 @@ void __cdecl FUN_0041e9ab(gp4::Regs* r) {
     // idiv leaves the flags of the preceding add.
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041e9ab, FUN_0041e9ab, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0041e9ab, TrackSurf_CalcSlopeAlongFromCubic, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

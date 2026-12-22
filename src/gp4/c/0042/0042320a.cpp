@@ -18,6 +18,7 @@ static inline uint32_t SubtractFlags(uint32_t lhs, uint32_t rhs) {
         | (((lhs ^ rhs) & (lhs ^ result) & 0x80000000u) >> 20);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042320a
 // Walks ecx = 0 .. [0x006097cc]-1 over the 0x14-byte points behind [0x006097ac] (skipping those with
 // a nonzero dword +0xc while ecx < [0x006082b4]) and, from ecx == [0x006082b4], the fixed points at
@@ -31,7 +32,7 @@ static inline uint32_t SubtractFlags(uint32_t lhs, uint32_t rhs) {
 // (0x00623e24/28/2c) are summed and rotated by 0x00401e2e into 0x00623e18/1c/20, then 0x00422f77 and
 // 0x00421f53 accumulate them. Afterwards [0x00608104] counts up and, once it reaches [0x00608110],
 // 0x00421fc3 and 0x00421ef8 run.
-void __cdecl FUN_0042320a(gp4::Regs* r) {
+void __cdecl RigidBody_ApplyGroundContactForces(gp4::Regs* r) {
     using namespace gp4::x87;
 
     gp4::Regs s = *r;
@@ -146,4 +147,4 @@ void __cdecl FUN_0042320a(gp4::Regs* r) {
     r->edi = s.edi;
     r->eflags = (r->eflags & ~0x8d5u) | (s.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0042320a, FUN_0042320a, "regs(edx:u32, ebp:u32) -> (eax, ebx, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=view_00609860+state_00424011+state_00421fc3+state_0042320a")
+GP4_IMPL(0x0042320a, RigidBody_ApplyGroundContactForces, "regs(edx:u32, ebp:u32) -> (eax, ebx, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=view_00609860+state_00424011+state_00421fc3+state_0042320a")

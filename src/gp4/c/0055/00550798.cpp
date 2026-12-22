@@ -23,6 +23,7 @@ static inline uint32_t nextRandom() {
     return c.eax;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00550798
 // Initialises the 0x34-byte record at esi (callers walk the array at 0x93523c): a random point of
 // the box at 0x9351fc (two random Q14 weights), rotated by the cosine/sine pair 0x8755dc/0x8755d8
@@ -32,7 +33,7 @@ static inline uint32_t nextRandom() {
 // spread from 0x934f2c/0x934f30 (scaled 2^-13 when byte 0x7ad844 is 0xff, else 2^-14); +0x30 the
 // low two random bits and +0x2c a grey colour word. pushal/popal restore every GPR; the flags
 // are those of the final `or ebx, eax`.
-void __cdecl FUN_00550798(gp4::Regs* r) {
+void __cdecl RainDrops_SpawnDrop(gp4::Regs* r) {
     uint8_t* const rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const int32_t u = static_cast<int32_t>((nextRandom() & 0xffu) << 6);
     const int32_t v = static_cast<int32_t>((nextRandom() & 0xffu) << 6);
@@ -115,4 +116,4 @@ void __cdecl FUN_00550798(gp4::Regs* r) {
     *reinterpret_cast<uint32_t*>(rec + 0x2c) = colour;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(colour));
 }
-GP4_IMPL(0x00550798, FUN_00550798, "regs(esi:ptr[0x3c]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+box_00550798")
+GP4_IMPL(0x00550798, RainDrops_SpawnDrop, "regs(esi:ptr[0x3c]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+box_00550798")

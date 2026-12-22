@@ -13,6 +13,7 @@ static inline uint32_t bitLength(uint32_t value) {
     return count;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040bc4a
 // Reads the display/map size record through 0x0051f2d2 (eax = dword [0x0094c004], edx = height << 16 |
 // width) and stores it: [0x0062ac9c] = eax, width -> [0x0062aca4], height -> [0x0062aca8], the byte masks
@@ -20,7 +21,7 @@ static inline uint32_t bitLength(uint32_t value) {
 // (position of the top set bit, 0 for 0 and 1) -> [0x0062acac] / [0x0062acb0]. pushal / popal restore every
 // register; the flags that survive are those of the last `shr eax, 1` (of the height loop): its final pass
 // shifts 0 or 1 down to 0, so ZF and PF are set, CF is the shifted-out bit (set when height != 0).
-void __cdecl FUN_0040bc4a(gp4::Regs* r) {
+void __cdecl RainMap_InitFromTexture(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -40,4 +41,4 @@ void __cdecl FUN_0040bc4a(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~kArithFlags) | 0x44u | (height != 0u ? 1u : 0u);
 }
-GP4_IMPL(0x0040bc4a, FUN_0040bc4a, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040bc4a, RainMap_InitFromTexture, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

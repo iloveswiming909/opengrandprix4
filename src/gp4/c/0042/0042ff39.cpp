@@ -34,13 +34,14 @@ static __declspec(noinline) void tail4302e7(gp4::Regs* r) { gp4::call_regs(0x004
 static __declspec(noinline) void tail430329(gp4::Regs* r) { gp4::call_regs(0x00430329, *r); }
 static __declspec(noinline) void tail430335(gp4::Regs* r) { gp4::call_regs(0x00430335, *r); }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042ff39
 // Overtaking decision for the car esi against the car ebx that 0x0042e783 (else 0x0042e8e6) picks
 // (edi = the car's track segment). Stores the pair gap word in [0x603e70], the speed-dependent
 // values +0xe0/+0xc8/+0x102, links the cars (+0x122 bit 1, +0x124, due time +0xf0) when ebx is the
 // car [0x6043e0] just ahead, then runs the overtaking chain 0x42da35 / 0x42ac9c and the lane change
 // 0x42a354 (stc when it succeeds) or the follow-up 0x42ecbf / 0x42f05a (clc).
-void __cdecl FUN_0042ff39(gp4::Regs* r) {
+void __cdecl AiTraffic_FollowOrReactToCarAhead_CF(gp4::Regs* r) {
     gp4::call_regs(0x0042e783, *r);
     if (carry(r)) {
         gp4::call_regs(0x0042e8e6, *r);
@@ -247,4 +248,4 @@ void __cdecl FUN_0042ff39(gp4::Regs* r) {
     }
     tail430329(r);
 }
-GP4_IMPL(0x0042ff39, FUN_0042ff39, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32, esi:rec[0x66fef0,0x41c,0..21], edi:rec[0x8943a0,0x160,0..25]) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pair_0042e8e6+cars_0066fef0+carea_0042f6ee+flags_00408f7b+cars_0042dd4b+state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+segw_0042b3fd+bounds_0042e330+clock_0066d814+chain_0042dc79+list_0042dfd2+walk_0042e06a+walk_0042e191+link_0042e5bf+carf_00410d04+lap_0043b482+state_00426091+gap_0042a533+state_0042da35+state_0042fa52+state_0066d8c0+state_0042eee3+state_0042ecbf+state_0042efee+state_004059ef+state_0042f3c7+list_0066fe3c+cursor_006043fc+order_0042e97e; maxinsn=4000000; cases=2500; wall=1800")
+GP4_IMPL(0x0042ff39, AiTraffic_FollowOrReactToCarAhead_CF, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32, esi:rec[0x66fef0,0x41c,0..21], edi:rec[0x8943a0,0x160,0..25]) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pair_0042e8e6+cars_0066fef0+carea_0042f6ee+flags_00408f7b+cars_0042dd4b+state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+segw_0042b3fd+bounds_0042e330+clock_0066d814+chain_0042dc79+list_0042dfd2+walk_0042e06a+walk_0042e191+link_0042e5bf+carf_00410d04+lap_0043b482+state_00426091+gap_0042a533+state_0042da35+state_0042fa52+state_0066d8c0+state_0042eee3+state_0042ecbf+state_0042efee+state_004059ef+state_0042f3c7+list_0066fe3c+cursor_006043fc+order_0042e97e; maxinsn=4000000; cases=2500; wall=1800")

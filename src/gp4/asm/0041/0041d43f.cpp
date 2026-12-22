@@ -10,11 +10,12 @@ struct Unknown_0041d43f_Source {
 };
 
 // Copies three integers of the esi record (+0xa4, +0x150, +0xa8) as doubles into the vector at
-// +0xa0 / +0xa8 / +0xb0 of the body at 0x00622cf8, rotates it with FUN_00401e2e (results at +0xb8 /
+// +0xa0 / +0xa8 / +0xb0 of the body at 0x00622cf8, rotates it with RotMatD_MulVecOuterToLocal_EDX (results at +0xb8 /
 // +0xc0 / +0xc8) and rounds the three results into the dwords at 0x0063804c / 0x00638050 / 0x00638054.
 // edx is left holding the body address.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041d43f
-void __cdecl FUN_0041d43f(gp4::Regs* r) {
+void __cdecl CarPhys_VelWorldToGround_ESI(gp4::Regs* r) {
     const Unknown_0041d43f_Source* source = reinterpret_cast<const Unknown_0041d43f_Source*>(static_cast<uintptr_t>(r->esi));
     uint8_t* body = GP4_ARRAY(uint8_t, 0x00622cf8);
 
@@ -32,4 +33,4 @@ void __cdecl FUN_0041d43f(gp4::Regs* r) {
 
     r->edx = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(body));
 }
-GP4_IMPL(0x0041d43f, FUN_0041d43f, "regs(esi:ptr[0x158]:bytes) -> (edx); globals=fuzz:i32")
+GP4_IMPL(0x0041d43f, CarPhys_VelWorldToGround_ESI, "regs(esi:ptr[0x158]:bytes) -> (edx); globals=fuzz:i32")

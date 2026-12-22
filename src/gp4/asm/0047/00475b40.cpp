@@ -12,7 +12,7 @@ struct Unknown_00475b40 {
 
 // Appends count bytes from src to a counted string, reallocating or unsharing the buffer first.
 // FUNCTION: GP4 0x00475b40
-Unknown_00475b40* __fastcall FUN_00475b40(Unknown_00475b40* self, void* /*edx*/, const uint8_t* src, uint32_t count) {
+Unknown_00475b40* __fastcall CountedString_Append(Unknown_00475b40* self, void* /*edx*/, const uint8_t* src, uint32_t count) {
     if (!(0xffffffffu - self->Length08 > count)) {
         gp4::cdecl_<0x005ec1c0, int>();
     }
@@ -48,4 +48,4 @@ Unknown_00475b40* __fastcall FUN_00475b40(Unknown_00475b40* self, void* /*edx*/,
     base[newLen] = 0;
     return self;
 }
-GP4_IMPL(0x00475b40, FUN_00475b40, "thiscall(ptr[0x10]:{4:ptr[0x80]+1:u8{=0,1,2,0xff,0x10}, 8:u32[0..0x20], 0xc:u32[0..0x40]}, ptr[0x40]:bytes, u32[0..0x20]) -> i32")
+GP4_IMPL(0x00475b40, CountedString_Append, "thiscall(ptr[0x10]:{4:ptr[0x80]+1:u8{=0,1,2,0xff,0x10}, 8:u32[0..0x20], 0xc:u32[0..0x40]}, ptr[0x40]:bytes, u32[0..0x20]) -> i32")

@@ -9,8 +9,9 @@
 // +0x20 is not above the mark gets +0x20 = mark and the low six bits of its word +0xc replaced by the
 // remembered byte. The mark then counts down (floor 0). Records with +0x16 in 1..0x3b are skipped.
 // pushal/popal restore every GPR; the flags are those the final call to 0x0055a71c leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055a889
-void __cdecl FUN_0055a889(gp4::Regs* r) {
+void __cdecl TrackSeg20_SpreadSeg16From3C_Forward(gp4::Regs* r) {
     uint32_t edi = GP4_GLOBAL(uint32_t, 0x00891504);
     uint16_t dx = static_cast<uint16_t>(GP4_GLOBAL(uint16_t, 0x008705e8) + 0x100u);
     uint16_t cx = 0;
@@ -61,4 +62,4 @@ void __cdecl FUN_0055a889(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0055a889, FUN_0055a889, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+walk_0055a71c")
+GP4_IMPL(0x0055a889, TrackSeg20_SpreadSeg16From3C_Forward, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+walk_0055a71c")

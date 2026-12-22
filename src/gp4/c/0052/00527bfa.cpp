@@ -8,8 +8,9 @@
 // Each pass is a `pushal ... popal` pair: every register comes back, only the flags of the last
 // callee remain; they are then replaced by `add eax, 0x14 ; inc edx ; dec ecx` (CF from the add).
 // With a zero count only `or ecx, ecx` has run. On exit ecx = 0, ebx = 0xf1 (when the loop ran).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00527bfa
-void __cdecl FUN_00527bfa(gp4::Regs* r) {
+void __cdecl AccelTime_DrawPositionNumbersOld(gp4::Regs* r) {
     uint32_t count = GP4_GLOBAL(uint32_t, 0x008174a0);
     uint32_t flags = gp4::flags::merge(r->eflags, gp4::flags::logic32(count));
     if (count == 0u) {
@@ -55,4 +56,4 @@ void __cdecl FUN_00527bfa(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = flags;
 }
-GP4_IMPL(0x00527bfa, FUN_00527bfa, "regs(eax:u32, ebx:u32, edx:u32) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x008174a0:u32[0..3], 0x0083595e*3/4:ptr[64]:u8{=0,0x20,0x41,0x42}}")
+GP4_IMPL(0x00527bfa, AccelTime_DrawPositionNumbersOld, "regs(eax:u32, ebx:u32, edx:u32) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x008174a0:u32[0..3], 0x0083595e*3/4:ptr[64]:u8{=0,0x20,0x41,0x42}}")

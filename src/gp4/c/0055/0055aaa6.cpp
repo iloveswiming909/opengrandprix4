@@ -5,8 +5,9 @@
 // the eleven dwords at 0x8914a0 with 9 random bits each, taken from two successive draws of 0x004015dc (first draw
 // supplies the low byte, the second draw the bit above it). pushal/popal restores every register; the flags are those
 // of the final `cmp ebx, 0xb`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055aaa6
-void __cdecl FUN_0055aaa6(gp4::Regs* r) {
+void __cdecl PitBox_MarkBoxSegObjectsAndRandomTeamValues(gp4::Regs* r) {
     gp4::Regs c = *r;
 
     for (uint32_t i = 0; i != 0x10u; ++i) {
@@ -27,4 +28,4 @@ void __cdecl FUN_0055aaa6(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(0xbu, 0xbu));
 }
-GP4_IMPL(0x0055aaa6, FUN_0055aaa6, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_0040cb38+state_0062d1b4+flags_0055aae1")
+GP4_IMPL(0x0055aaa6, PitBox_MarkBoxSegObjectsAndRandomTeamValues, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_0040cb38+state_0062d1b4+flags_0055aae1")

@@ -38,8 +38,9 @@ static uint16_t bodyDistance(const gp4::Regs& live, uint8_t* ebx, uint8_t* esi) 
     return static_cast<uint16_t>(GP4_FIELD(uint16_t, ebx, 0xe2) - GP4_FIELD(uint16_t, esi, 0xe2));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00425473
-void __cdecl FUN_00425473(gp4::Regs* r) {
+void __cdecl AiFollow_CalcSpeedChangeForCarAhead_ESI_EBX_CF(gp4::Regs* r) {
     uint8_t* ebx = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
     uint8_t* esi = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
@@ -156,4 +157,4 @@ void __cdecl FUN_00425473(gp4::Regs* r) {
     // stc: the carry flag is set, the other flags are those of 0x426100
     r->eflags = (r->eflags & ~0x8d5u) | (call.eflags & 0x8d4u) | 1u;
 }
-GP4_IMPL(0x00425473, FUN_00425473, "regs(eax:u32, ecx:u32, edx:u32, ebp:u32, ebx:ptr[0x226]:layout=car_00425473, esi:ptr[0x226]:layout=rec_00426091+car_00425473) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00426091+cache_00426091+state_00425473")
+GP4_IMPL(0x00425473, AiFollow_CalcSpeedChangeForCarAhead_ESI_EBX_CF, "regs(eax:u32, ecx:u32, edx:u32, ebp:u32, ebx:ptr[0x226]:layout=car_00425473, esi:ptr[0x226]:layout=rec_00426091+car_00425473) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00426091+cache_00426091+state_00425473")

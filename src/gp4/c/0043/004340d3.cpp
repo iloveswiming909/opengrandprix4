@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004340d3
-void __cdecl FUN_004340d3(gp4::Regs* r) {
+void __cdecl FlagPost_ClearEventMasks(gp4::Regs* r) {
     uint32_t* table = GP4_ARRAY(uint32_t, 0x0062fc18);
     for (int i = 0; i < 2; ++i) {
         table[2 * i] = 0;
@@ -13,4 +14,4 @@ void __cdecl FUN_004340d3(gp4::Regs* r) {
     r->ecx = 0u;
     r->eflags = (r->eflags & ~0x8d5u) | 0x4u;
 }
-GP4_IMPL(0x004340d3, FUN_004340d3, "regs() -> (ecx, edi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x004340d3, FlagPost_ClearEventMasks, "regs() -> (ecx, edi, cf, pf, af, zf, sf, of)")

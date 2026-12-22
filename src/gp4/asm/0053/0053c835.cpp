@@ -6,8 +6,9 @@
 // multiplied by ebx as well, and its low word is added to the stored high word to give the
 // returned edx (the cross term of a signed 64 x 32 multiply). The flags are those of the final
 // `add edx, [0x0082fd2c]`; the first mul's flags are overwritten by the later writers.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053c835
-void __cdecl FUN_0053c835(gp4::Regs* r) {
+void __cdecl Math_MulU64ByU32_EDXEAX_EBX(gp4::Regs* r) {
     const uint32_t eax_in = r->eax;
     const uint32_t ebx = r->ebx;
     const uint32_t edx_in = r->edx;
@@ -25,4 +26,4 @@ void __cdecl FUN_0053c835(gp4::Regs* r) {
     r->eax = GP4_GLOBAL(uint32_t, 0x0082fd28);
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0053c835, FUN_0053c835, "regs(eax:u32, ebx:u32, edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0053c835, Math_MulU64ByU32_EDXEAX_EBX, "regs(eax:u32, ebx:u32, edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of)")

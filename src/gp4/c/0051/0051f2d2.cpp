@@ -10,8 +10,9 @@ struct Unknown_0094c004 {
 
 // Returns the record in edx:eax: eax = the dword at +0, edx = word +6 << 16 | word +4. ebx is
 // saved and restored; the flags are those of the final `or edx, eax`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051f2d2
-void __cdecl FUN_0051f2d2(gp4::Regs* r) {
+void __cdecl RainMap_GetTexDesc_RetEAXptr_EDXsize(gp4::Regs* r) {
     const Unknown_0094c004* rec = GP4_ARRAY(Unknown_0094c004, 0x0094c004);
     uint32_t edx = static_cast<uint32_t>(rec->Word06) << 16;
     const uint32_t low = rec->Word04;
@@ -20,4 +21,4 @@ void __cdecl FUN_0051f2d2(gp4::Regs* r) {
     r->eax = rec->Dword00;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(edx));
 }
-GP4_IMPL(0x0051f2d2, FUN_0051f2d2, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=rec_0051f2d2")
+GP4_IMPL(0x0051f2d2, RainMap_GetTexDesc_RetEAXptr_EDXsize, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=rec_0051f2d2")

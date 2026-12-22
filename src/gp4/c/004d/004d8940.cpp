@@ -35,7 +35,7 @@ typedef void(__stdcall* OutputDebugStringA_t)(const char*);
 
 // Sets up the animation replay storage: 40000 byte stream buffer (logged), per-car tables and the 0x16-entry table.
 // FUNCTION: GP4 0x004d8940
-void __fastcall FUN_004d8940(Unknown_004d8940* self, void* /*edx*/, uint32_t a, int32_t count, int32_t carCount) {
+void __fastcall AnimReplay_AllocStorage(Unknown_004d8940* self, void* /*edx*/, uint32_t a, int32_t count, int32_t carCount) {
     char text[80];
     self->Field04 = a;
     self->Field3c = (uint32_t)count;
@@ -66,4 +66,4 @@ void __fastcall FUN_004d8940(Unknown_004d8940* self, void* /*edx*/, uint32_t a, 
     self->Buf44 = alloc(getHeap(), 0, self->Count40 * 0x88);
     self->Buf48 = alloc(getHeap(), 0, self->Field0c * 0xa0);
 }
-GP4_IMPL(0x004d8940, FUN_004d8940, "thiscall(ptr[0x80]:bytes, i32, i32, i32[0..8]) -> void")
+GP4_IMPL(0x004d8940, AnimReplay_AllocStorage, "thiscall(ptr[0x80]:bytes, i32, i32, i32[0..8]) -> void")

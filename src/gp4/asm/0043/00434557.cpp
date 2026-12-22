@@ -28,8 +28,9 @@ static inline uint32_t subFlags32(uint32_t left, uint32_t right) {
 // CF = 1 when the bit is set. In that case, when eax == 4 it is replaced by the dword at the start
 // of car esi's 0x1c-byte record at 0x0062ffac. The flags are those of the last flag writer (the
 // row address add, or cmp eax, 4) with CF forced by clc / stc; ecx is saved and restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00434557
-void __cdecl FUN_00434557(gp4::Regs* r) {
+void __cdecl CoreCarEvt_TestRawEvent_EAXtype_ESIdrv_CF(gp4::Regs* r) {
     const uint32_t row = r->eax;
     const uint32_t car = r->esi;
 
@@ -56,4 +57,4 @@ void __cdecl FUN_00434557(gp4::Regs* r) {
     r->eax = eax;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00434557, FUN_00434557, "regs(eax:u32[0..15], esi:u32[0..21]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_00434557")
+GP4_IMPL(0x00434557, CoreCarEvt_TestRawEvent_EAXtype_ESIdrv_CF, "regs(eax:u32[0..15], esi:u32[0..21]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_00434557")

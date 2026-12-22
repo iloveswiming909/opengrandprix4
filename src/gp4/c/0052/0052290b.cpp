@@ -5,8 +5,9 @@
 // when none is) and tests the flag byte 0x007c2a48[index]: CF = 1 (stc) when its bit 7 is set, 0 (clc)
 // otherwise. pushal/popal wrapper: every GPR is restored; the other flags are those of
 // "test byte [ebx+0x7c2a48],0xff" (popal does not restore flags), only CF is replaced.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052290b
-void __cdecl FUN_0052290b(gp4::Regs* r) {
+void __cdecl Quali_IsFastestQualiCopyCarHuman_CF_NoCaller(gp4::Regs* r) {
     const uint32_t* keys = GP4_ARRAY(uint32_t, 0x007c3184);
     uint32_t best = 0x20000000u;
     uint32_t index = 0u;
@@ -20,4 +21,4 @@ void __cdecl FUN_0052290b(gp4::Regs* r) {
     const uint32_t carry = (flag & 0x80u) != 0u ? 1u : 0u;
     r->eflags = gp4::flags::merge(r->eflags, (gp4::flags::logic8(flag) & ~1u) | carry);
 }
-GP4_IMPL(0x0052290b, FUN_0052290b, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=keys_0044329f+state_0043bcd4")
+GP4_IMPL(0x0052290b, Quali_IsFastestQualiCopyCarHuman_CF_NoCaller, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=keys_0044329f+state_0043bcd4")

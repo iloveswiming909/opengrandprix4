@@ -9,8 +9,9 @@
 // loop (0x0053873a closes the screen), otherwise the handler number min(al - 2, 5) is called through the table
 // at 0x0052cd40 (ebx = the table entry address) and the loop starts again. One register block is threaded
 // through every call; the flags are those of the last callee.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052ccae
-void __cdecl FUN_0052ccae(gp4::Regs* r) {
+void __cdecl Menu_RunDriverSelect(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -67,4 +68,4 @@ void __cdecl FUN_0052ccae(gp4::Regs* r) {
     gp4::call_regs(0x0053873a, c);
     *r = c;
 }
-GP4_IMPL(0x0052ccae, FUN_0052ccae, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+menu_0084300a+mitems_0053ddbb+save_0053ddbb+script_all_00835846+mode_007aafd3; gfields={0x007ab020:u8{0,1}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0052ccae, Menu_RunDriverSelect, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+menu_0084300a+mitems_0053ddbb+save_0053ddbb+script_all_00835846+mode_007aafd3; gfields={0x007ab020:u8{0,1}}; emu=skip:win32 PeekMessageA")

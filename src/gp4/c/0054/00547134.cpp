@@ -6,8 +6,9 @@
 // eax - [0x00831a41] is not negative, a '+' (0x2b) is written at edi, edi advances and the
 // time is formatted after it by 0x0052ad57 with ebp = 0; a negative difference writes nothing. eax
 // keeps the difference on that path; the flags are those of the last flag writer executed.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00547134
-void __cdecl FUN_00547134(gp4::Regs* r) {
+void __cdecl ResultsScreen_BestLapTimeOrGapText_EAX_EDI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -42,4 +43,4 @@ void __cdecl FUN_00547134(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x00547134, FUN_00547134, "regs(eax:u32, edi:ptr[0x100]:bytes, ebp:u32) -> (eax, ebp, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+script_0052ad37; gfields={0x008222ec:u8{=0xff,0,1}, 0x00822280:u32{=0,1}}")
+GP4_IMPL(0x00547134, ResultsScreen_BestLapTimeOrGapText_EAX_EDI, "regs(eax:u32, edi:ptr[0x100]:bytes, ebp:u32) -> (eax, ebp, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+script_0052ad37; gfields={0x008222ec:u8{=0xff,0,1}, 0x00822280:u32{=0,1}}")

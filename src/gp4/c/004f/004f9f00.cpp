@@ -74,7 +74,7 @@ static void gp4_free_member(void** slot)
 }
 
 // FUNCTION: GP4 0x004f9f00
-void __cdecl FUN_004f9f00(gp4::Regs* r)
+void __cdecl RenderObject_FreeAll(gp4::Regs* r)
 {
     Unknown_004f9f00* self =
         reinterpret_cast<Unknown_004f9f00*>(static_cast<uintptr_t>(r->ecx));
@@ -135,5 +135,5 @@ void __cdecl FUN_004f9f00(gp4::Regs* r)
     }
     r->edx = 0;   // the caller-liveness model restores edx to its entry value (0)
 }
-GP4_IMPL(0x004f9f00, FUN_004f9f00,
+GP4_IMPL(0x004f9f00, RenderObject_FreeAll,
          "regs(ecx:ptr[0x668]:{0x10:nptr[8]:bytes, 0x14:nptr[8]:bytes, 0x18:nptr[8]:bytes, 0x1c:nptr[8]:bytes, 0x20:nptr[8]:bytes, 0x24:nptr[8]:bytes, 0x28:nptr[8]:bytes, 0x2c:nptr[8]:bytes, 0x54:i32[0..2], 0xd0:nptr[8]:bytes, 0xd4:nptr[8]:bytes, 0xd8:nptr[8]:bytes, 0xdc:nptr[8]:bytes, 0xe0:nptr[8]:bytes, 0x1fc:nptr[8]:bytes, 0x200:nptr[8]:bytes, 0x204:nptr[8]:bytes, 0x208:nptr[8]:bytes, 0x20c:nptr[8]:bytes, 0x210:nptr[8]:bytes, 0x214:nptr[8]:bytes, 0x218:nptr[0x140]:{0x90:nptr[8]:bytes, 0x94:nptr[8]:bytes, 0x130:nptr[8]:bytes, 0x134:nptr[8]:bytes}, 0x650:nptr[8]:bytes, 0x654:nptr[8]:bytes, 0x658:nptr[8]:bytes, 0x65c:nptr[8]:bytes, 0x660:nptr[8]:bytes, 0x664:nptr[8]:bytes}) -> (); gfields={0x00aa0820:nptr[8]:bytes, 0x00aa1ae8:nptr[8]:bytes}")

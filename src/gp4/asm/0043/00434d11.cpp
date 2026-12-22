@@ -16,8 +16,9 @@ static inline uint32_t LogicFlags8(uint32_t result) {
     return flags;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00434d11
-void __cdecl FUN_00434d11(gp4::Regs* r) {
+void __cdecl Car_StopMode_Enter_ESI(gp4::Regs* r) {
     void* record = reinterpret_cast<void*>(static_cast<uintptr_t>(r->esi));
 
     // test byte [esi+0x161], 2
@@ -38,4 +39,4 @@ void __cdecl FUN_00434d11(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00434d11, FUN_00434d11, "regs(esi:ptr[0x16b]:bytes) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00434d11, Car_StopMode_Enter_ESI, "regs(esi:ptr[0x16b]:bytes) -> (cf, pf, af, zf, sf, of)")

@@ -48,6 +48,7 @@ static inline uint32_t mulQ14(uint32_t a, uint32_t b) {
     return static_cast<uint32_t>(static_cast<uint64_t>(product) >> 14);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041befb
 // Lateral-offset limiter. ebp = (dword +0x31c + +0x340) - +0x1c - +0x40 of the body in ebx. When it
 // is nonzero the limit [0x00623b8c] (negated for a negative ebp) is turned into a Q14 blend
@@ -57,7 +58,7 @@ static inline uint32_t mulQ14(uint32_t a, uint32_t b) {
 // is half of (+0x55c - +0x25c), clamped to +-[0x00623b8c], blended with the limit by
 // weight/[0x0060384c]. The result is stored in [0x00623b90] and returned in eax; [0x00623b98]
 // receives the weight. edi and esi are preserved. Flags are those of the last flag writer.
-void __cdecl FUN_0041befb(gp4::Regs* r) {
+void __cdecl Diff_CalcLockTorque_EBX(gp4::Regs* r) {
     uint8_t* body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
     uint32_t eax;
     uint32_t ecx = 0;
@@ -176,4 +177,4 @@ done:
     r->ebp = ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041befb, FUN_0041befb, "regs(edx:u32, ebx:rec[0x6380d8,0x300,0..0]) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0041befb")
+GP4_IMPL(0x0041befb, Diff_CalcLockTorque_EBX, "regs(edx:u32, ebx:rec[0x6380d8,0x300,0..0]) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0041befb")

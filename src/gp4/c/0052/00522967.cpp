@@ -9,8 +9,9 @@
 // 0x004086e4(base) + base. The words are then bubble-sorted, descending (signed), with the list bytes swapped in
 // step, until a pass makes no swap. popal restores every register; the flags are those of the final `test bl, 0xff`
 // with bl = 0.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00522967
-void __cdecl FUN_00522967(gp4::Regs* r) {
+void __cdecl Grid_BuildStartOrderWithoutQualifying(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -87,4 +88,4 @@ void __cdecl FUN_00522967(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(0u));
 }
-GP4_IMPL(0x00522967, FUN_00522967, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=neg22_00520023+carno_0066ff6c+state_0042595c+state_0066d8c0; gfields={0x008914f8:u32{=0x0071f9a4}, 0x007ad8a0:u16{=0,1,1,2}, 0x007c2a74*22/1:u8{=0,1,1,1}, 0x007c2e74:u8{0,1}, 0x007c2a48*22/1:u8{=0,0,0,0,0,0,0,0x80,0xc0,0x40,0x7f}}")
+GP4_IMPL(0x00522967, Grid_BuildStartOrderWithoutQualifying, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=neg22_00520023+carno_0066ff6c+state_0042595c+state_0066d8c0; gfields={0x008914f8:u32{=0x0071f9a4}, 0x007ad8a0:u16{=0,1,1,2}, 0x007c2a74*22/1:u8{=0,1,1,1}, 0x007c2e74:u8{0,1}, 0x007c2a48*22/1:u8{=0,0,0,0,0,0,0,0x80,0xc0,0x40,0x7f}}")

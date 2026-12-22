@@ -45,14 +45,16 @@ static inline uint8_t randomInRange(const gp4::Regs* r, int32_t scale, int32_t o
     return static_cast<uint8_t>(call.eax);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_wRaceDistancePercent.
 // FUNCTION: GP4 0x0043d008
 // ebx = slot (pushal / popal: every register is preserved). Fills bytes +0x33..+0x36 from the
-// random generator and the table at 0x00627a2c, driven by the word DAT_007ad8a2: below 0x2d the
+// random generator and the table at 0x00627a2c, driven by the word g_wRaceDistancePercent: below 0x2d the
 // bytes are the 0x6e defaults and +0x33 is cleared (0x0043d187 draws); between 0x2d and 0x36 an
 // increasing chance (0x20 per step of 256) does the same through 0x0043d158; otherwise a table entry
 // is picked by a weighted draw (at most 1, 2 or 3 as the word grows) and its three ranges give the
 // bytes. The flags are those of the last callee.
-void __cdecl FUN_0043d008(gp4::Regs* r) {
+void __cdecl PitStrat_RollAutoStrategy_EBX(gp4::Regs* r) {
     Unknown_0043d008_Slot* slot = reinterpret_cast<Unknown_0043d008_Slot*>(static_cast<uintptr_t>(r->ebx));
     slot->Unknown34 = 0x6e;
     slot->Unknown35 = 0x6e;
@@ -125,4 +127,4 @@ void __cdecl FUN_0043d008(gp4::Regs* r) {
     slot->Unknown36 = randomInRange(r, entry->Scale3, entry->Offset3, &flags);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043d008, FUN_0043d008, "regs(ebx:ptr[0x40]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0042595c+trk_007ad894+scale_0062eade")
+GP4_IMPL(0x0043d008, PitStrat_RollAutoStrategy_EBX, "regs(ebx:ptr[0x40]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0042595c+trk_007ad894+scale_0062eade")

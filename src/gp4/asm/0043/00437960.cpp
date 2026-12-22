@@ -25,8 +25,9 @@ static inline uint32_t logicFlags8(uint8_t result) {
 }
 
 // Translates the state bits at +0x40 into the status bits at +0x80.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00437960
-void __cdecl FUN_00437960(gp4::Regs* r) {
+void __cdecl CarDamage_SetTyreWarnBitsFromPartBits_ESI(gp4::Regs* r) {
     CarDynamicData* body = reinterpret_cast<CarDynamicData*>(r->esi);
     const uint32_t state = body->missingCarParts;
     uint32_t flags = logicFlags32(state);
@@ -57,4 +58,4 @@ void __cdecl FUN_00437960(gp4::Regs* r) {
     r->eax = state;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00437960, FUN_00437960, "regs(esi:ptr[0x88]:bytes) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00437960, CarDamage_SetTyreWarnBitsFromPartBits_ESI, "regs(esi:ptr[0x88]:bytes) -> (eax, cf, pf, af, zf, sf, of)")

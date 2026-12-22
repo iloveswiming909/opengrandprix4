@@ -10,8 +10,9 @@ static inline uint32_t logicalFlags(uint32_t value) {
         | ((value & 0x80000000u) != 0u ? 0x80u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041de65
-void __cdecl FUN_0041de65(gp4::Regs* r) {
+void __cdecl GroundNoise_LookupByPosXZ(gp4::Regs* r) {
     const int32_t first = GP4_GLOBAL(int32_t, 0x00623e30);
     const int32_t second = GP4_GLOBAL(int32_t, 0x00623e38);
     const uint32_t mask = GP4_GLOBAL(uint32_t, 0x00627b90);
@@ -25,4 +26,4 @@ void __cdecl FUN_0041de65(gp4::Regs* r) {
     r->ecx = shift;
     r->eflags = (r->eflags & ~0x8d5u) | logicalFlags(index);
 }
-GP4_IMPL(0x0041de65, FUN_0041de65, "regs() -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=table_00627bbc")
+GP4_IMPL(0x0041de65, GroundNoise_LookupByPosXZ, "regs() -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=table_00627bbc")

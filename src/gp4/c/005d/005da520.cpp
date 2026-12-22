@@ -14,7 +14,7 @@ typedef void (__stdcall *OutputDebugStringA_t)(const char* text);
 
 // Closes the video objects: the Bink handle, the stream vertex buffer and the video texture.
 // FUNCTION: GP4 0x005da520
-void __fastcall FUN_005da520(Unknown_005da520* self, void* /*edx*/) {
+void __fastcall Video_Close(Unknown_005da520* self, void* /*edx*/) {
     GP4_D3D_DEVICE->SetTexture(0, nullptr);
     if (self->BinkHandle00 != 0) {
         GP4_IAT(BinkClose_t, 0x5f03c8)(self->BinkHandle00);
@@ -34,4 +34,4 @@ void __fastcall FUN_005da520(Unknown_005da520* self, void* /*edx*/) {
     }
     self->Texture08 = nullptr;
 }
-GP4_IMPL(0x005da520, FUN_005da520, "thiscall(ptr[0x100]:{0:u32{=0,1}, 4:nptr[16]:com=IDirect3DVertexBuffer8, 8:nptr[16]:com=IDirect3DTexture8}) -> void; globals=layout=d3ddev_00b2e808; emu=skip:win32 _BinkClose@4")
+GP4_IMPL(0x005da520, Video_Close, "thiscall(ptr[0x100]:{0:u32{=0,1}, 4:nptr[16]:com=IDirect3DVertexBuffer8, 8:nptr[16]:com=IDirect3DTexture8}) -> void; globals=layout=d3ddev_00b2e808; emu=skip:win32 _BinkClose@4")

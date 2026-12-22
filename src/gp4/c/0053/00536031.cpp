@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00536031
 // `pushal ... popal`: matches the extension of the current file record [0x826d11] (name from +0, a dword
 // of type bits at +0x4c) against the 4-byte extension table at 0x826dbe. If bit 18 of the type dword is set
@@ -11,7 +12,7 @@
 // 0x0052f208 classifies as a letter or digit. Three matching characters leave CF clear, running out of bits
 // leaves CF set. Registers are restored by the popal; the flags are those of the last compare / test / or
 // with CF replaced by clc / stc.
-void __cdecl FUN_00536031(gp4::Regs* r) {
+void __cdecl File_CheckExtensionMatchesTypeMask_CF(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(GP4_GLOBAL(uint32_t, 0x00826d11)));
     uint32_t bits = GP4_FIELD(uint32_t, record, 0x4c);
     uint32_t arith = gp4::flags::logic32(bits & 0x40000u);
@@ -96,4 +97,4 @@ void __cdecl FUN_00536031(gp4::Regs* r) {
         }
     }
 }
-GP4_IMPL(0x00536031, FUN_00536031, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=upper_00833d18+lower_00833e18+ext_00536031")
+GP4_IMPL(0x00536031, File_CheckExtensionMatchesTypeMask_CF, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=upper_00833d18+lower_00833e18+ext_00536031")

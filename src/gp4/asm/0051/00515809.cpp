@@ -19,8 +19,9 @@ static __declspec(noinline) uint32_t TableEntry(uint32_t k) {
 // edx counts the row bytes (the callee's edx is dropped by the pop). Finally bit 7 of byte +0x8a is cleared and
 // byte 0x00954169 becomes 0xff. The registers are whatever the last callee leaves (edx, ecx advanced by the
 // loop); the flags are those of the final `and`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00515809
-void __cdecl FUN_00515809(gp4::Regs* r) {
+void __cdecl LcdElem10_OldDrawTyreSetGrid_Unused(gp4::Regs* r) {
     uint8_t* const record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     gp4::Regs c = *r;
 
@@ -96,4 +97,4 @@ void __cdecl FUN_00515809(gp4::Regs* r) {
     c.eflags = gp4::flags::merge(c.eflags, gp4::flags::logic8(cleared));
     *r = c;
 }
-GP4_IMPL(0x00515809, FUN_00515809, "regs(esi:ptr[0x92]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=readout_00515187+glyph_0051d329+mode_0051f424")
+GP4_IMPL(0x00515809, LcdElem10_OldDrawTyreSetGrid_Unused, "regs(esi:ptr[0x92]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=readout_00515187+glyph_0051d329+mode_0051f424")

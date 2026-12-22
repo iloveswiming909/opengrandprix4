@@ -15,8 +15,9 @@ static __declspec(noinline) void run_reset_b(gp4::Regs* c) {
 // id 0x140 (0x141 when the bytes [0x0081d60a] and [0x0081d60b] differ) at the position the first expansion
 // left in edi, and finally blits the item with 0x0053c135 (esi = the item). Registers are what the
 // second expansion leaves, except esi (restored) and eax = 1; the flags are those of 0x0053c135.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053b7d0
-void __cdecl FUN_0053b7d0(gp4::Regs* r) {
+void __cdecl MenuDraw_GearThrottleLinkOnOff(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -54,4 +55,4 @@ void __cdecl FUN_0053b7d0(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0053b7d0, FUN_0053b7d0, "regs(ebx:u32, ecx:u32, edx:u32, esi:ptr[0x10]:bytes, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+list_00549db9+pool_00549db9+textout_0054d211+script_0053b7d0")
+GP4_IMPL(0x0053b7d0, MenuDraw_GearThrottleLinkOnOff, "regs(ebx:u32, ecx:u32, edx:u32, esi:ptr[0x10]:bytes, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+list_00549db9+pool_00549db9+textout_0054d211+script_0053b7d0")

@@ -7,8 +7,9 @@
 // k = min(((byte +0x7c) - 1) & 0x3f, 0x15). 0x00510e71 prints it as two digits at edi; then bit 6 of
 // byte +0x89 is cleared and 0x00954169 is set to 0xff. Registers come from the printing routine, the
 // flags are those of the final `and byte [esi+0x89], 0xbf`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005153db
-void __cdecl FUN_005153db(gp4::Regs* r) {
+void __cdecl LcdElem09_OldDrawTyreLapsDone_Unused(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -42,4 +43,4 @@ void __cdecl FUN_005153db(gp4::Regs* r) {
     c.eflags = gp4::flags::merge(c.eflags, gp4::flags::logic8(cleared));
     *r = c;
 }
-GP4_IMPL(0x005153db, FUN_005153db, "regs(esi:ptr[0x22e]:bytes, edi:ptr[0x40]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=readout_00515187+hudpos_00514def+ctabs_005153db")
+GP4_IMPL(0x005153db, LcdElem09_OldDrawTyreLapsDone_Unused, "regs(esi:ptr[0x22e]:bytes, edi:ptr[0x40]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=readout_00515187+hudpos_00514def+ctabs_005153db")

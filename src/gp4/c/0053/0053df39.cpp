@@ -20,6 +20,7 @@ static inline uint8_t* bytesAt(uint32_t address) {
     return reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(address));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053df39
 // Restores menu values from a saved stream: first the blocks listed at [[0x0082fd34] + 0x28]
 // (6-byte entries: word count, dword destination; copied byte by byte from the stream pointer
@@ -28,7 +29,7 @@ static inline uint8_t* bytesAt(uint32_t address) {
 // from the stream to the node's +0xe pointer. Stops when the stream pointer reaches [0x0082fd4e]
 // or the chain ends. The stream pointer is kept in esi (the global is not updated). The original's
 // jump table has a fifth, unreachable slot (type is masked with 3) that calls 0x54e232; omitted.
-void __cdecl FUN_0053df39(gp4::Regs* r) {
+void __cdecl MenuPrsrv_RestoreVars(gp4::Regs* r) {
     uint32_t eax = r->eax;
     uint32_t ecx = r->ecx;
     uint32_t edi = r->edi;
@@ -107,4 +108,4 @@ void __cdecl FUN_0053df39(gp4::Regs* r) {
     r->edi = edi;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0053df39, FUN_0053df39, "regs(eax:u32, ecx:u32, edi:u32) -> (eax, ebx, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+mitems_0053ddbb+restore_0053df39")
+GP4_IMPL(0x0053df39, MenuPrsrv_RestoreVars, "regs(eax:u32, ecx:u32, edi:u32) -> (eax, ebx, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+mitems_0053ddbb+restore_0053df39")

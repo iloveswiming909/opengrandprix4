@@ -16,8 +16,9 @@
 //   - when [0x007ad868] is set: 0x005188bc and 0x00518479; then 0x0051ff9e; [0x00852d5e] is cleared when it
 //     is set, its low two bits are clear and esi differs from [0x00852d34]; [0x006f3b7a] = 0xff and the word
 //     [0x0066d7a8] = 0.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00524b3d
-void __cdecl FUN_00524b3d(gp4::Regs* r) {
+void __cdecl View_ApplyRequestBits_RetSF(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -115,4 +116,4 @@ void __cdecl FUN_00524b3d(gp4::Regs* r) {
     // and eax, 0 ; popal ; ret
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(0u));
 }
-GP4_IMPL(0x00524b3d, FUN_00524b3d, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_00874f0c+mode_00526020+ptrtab_00524fa4+ptrs_006f2f6c+ring_00525205+pos_00525073+cars_0066fef0+key_00524a08; gfields={0x00874f4c*10/8:ptr[0x40]:{*bytes, 0:u32[2..4096], 4:u32[2..300], 8:i32[2..65536], 0xc:i32[1..65536], 0x18:u32{=0xffffffff,0,1,0x100}}, 0x00874f50*10/8:u32{=0xffffffff,0,1}, 0x007ad869:u8{=0,1}, 0x007a8ea6:i32{=480,600,768,1200}, 0x007a8ea2:u32{=640,800,1024,1600}, 0x008751a8:i32{=-1,0,1,3,8}, 0x00954224:i32{=-1,0,5,0x20}, 0x007ad844:u8{=0,0xff}, 0x0088f6e1:u8{=0,1}, 0x007ad868:u8{=0,1}, 0x00679d30:u32{=0x66fef0,0x67030c,0x670728,0x670b44}, 0x00852d34:u32{=0,0x66fef0,0x67030c,0x670728,0x670b44}, 0x0066d7a6:u8{=0,1,0x10,8,0x20,4,2,0x40,0x80,0xc0,0xff,0x30,0x84}, 0x0066d7a4:u8{=0,1,2,0x40,0x80,0xc0,0x20}, 0x00852d5e:u8{=0,1,2,3,4,0x10}, 0x0066d820:u32{=0x66fef0,0x67030c,0x670728,0x670b44}}")
+GP4_IMPL(0x00524b3d, View_ApplyRequestBits_RetSF, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_00874f0c+mode_00526020+ptrtab_00524fa4+ptrs_006f2f6c+ring_00525205+pos_00525073+cars_0066fef0+key_00524a08; gfields={0x00874f4c*10/8:ptr[0x40]:{*bytes, 0:u32[2..4096], 4:u32[2..300], 8:i32[2..65536], 0xc:i32[1..65536], 0x18:u32{=0xffffffff,0,1,0x100}}, 0x00874f50*10/8:u32{=0xffffffff,0,1}, 0x007ad869:u8{=0,1}, 0x007a8ea6:i32{=480,600,768,1200}, 0x007a8ea2:u32{=640,800,1024,1600}, 0x008751a8:i32{=-1,0,1,3,8}, 0x00954224:i32{=-1,0,5,0x20}, 0x007ad844:u8{=0,0xff}, 0x0088f6e1:u8{=0,1}, 0x007ad868:u8{=0,1}, 0x00679d30:u32{=0x66fef0,0x67030c,0x670728,0x670b44}, 0x00852d34:u32{=0,0x66fef0,0x67030c,0x670728,0x670b44}, 0x0066d7a6:u8{=0,1,0x10,8,0x20,4,2,0x40,0x80,0xc0,0xff,0x30,0x84}, 0x0066d7a4:u8{=0,1,2,0x40,0x80,0xc0,0x20}, 0x00852d5e:u8{=0,1,2,3,4,0x10}, 0x0066d820:u32{=0x66fef0,0x67030c,0x670728,0x670b44}}")

@@ -23,11 +23,12 @@ static __declspec(noinline) int32_t pairedField30(uint8_t* first) {
     return GP4_FIELD(int32_t, first, 0x30) + GP4_FIELD(int32_t, first, 0x330);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00416add
 // Runs the body update 0x004169c3 on the first two 0x300-byte bodies at 0x006380d8 (ecx = 0, 1) and
 // stores -((first.+0x30 + second.+0x30) >> 1) at 0x00601ab4. On exit eax is that value, ebx the
 // first body, ecx = 1, edx / ebp the last update's products; the flags are those of the NEG.
-void __cdecl FUN_00416add(gp4::Regs* r) {
+void __cdecl Wheel_CalcSlipRearAxle(gp4::Regs* r) {
     gp4::Regs call = *r;
     call.st_in = 0;
     call.st_out = 0;
@@ -51,4 +52,4 @@ void __cdecl FUN_00416add(gp4::Regs* r) {
     r->ebp = call.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | negFlags32(half, result);
 }
-GP4_IMPL(0x00416add, FUN_00416add, "regs() -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=floor_00603498+wheel_006380d8")
+GP4_IMPL(0x00416add, Wheel_CalcSlipRearAxle, "regs() -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=floor_00603498+wheel_006380d8")

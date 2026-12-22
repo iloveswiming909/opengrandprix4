@@ -11,8 +11,9 @@ extern "C" void __cdecl __debugbreak(void);
 // has more than 2 bytes of room: 0x0054e12a opens a one-byte gap, the byte [0x007ab00e] is stored there, the
 // cursor is advanced and 0x0054ded0 re-wraps the text; with 2 or less bytes of room the original beeps with
 // `int 0x10` (al = 7, ah = 0x0e), which cannot run in Windows.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054dd7a
-void __cdecl FUN_0054dd7a(gp4::Regs* r) {
+void __cdecl XInput_HandleKeyEvent_EDI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -100,4 +101,4 @@ void __cdecl FUN_0054dd7a(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0054dd7a, FUN_0054dd7a, "regs(eax:u32, edi:ptr[0x10]:layout=rec_0054defe) -> (eax, ebx, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=text_0054defe+kbd_0054dd7a+nul_00833d18")
+GP4_IMPL(0x0054dd7a, XInput_HandleKeyEvent_EDI, "regs(eax:u32, edi:ptr[0x10]:layout=rec_0054defe) -> (eax, ebx, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=text_0054defe+kbd_0054dd7a+nul_00833d18")

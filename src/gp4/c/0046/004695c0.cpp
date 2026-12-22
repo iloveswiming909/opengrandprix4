@@ -15,7 +15,7 @@ static void TSS_004695c0(gp4::Regs& c, uint32_t stage, uint32_t state, uint32_t 
 }
 
 // FUNCTION: GP4 0x004695c0
-int __cdecl FUN_004695c0(void) {
+int __cdecl D3DEngine_SetupRenderStates(void) {
     gp4::Regs c = {};
     c.eflags = 0x202;
     QRS_004695c0(c, 0x8d, 0);
@@ -62,5 +62,5 @@ int __cdecl FUN_004695c0(void) {
     QRS_004695c0(c, 7, 1);
     return static_cast<int32_t>(c.eax);
 }
-GP4_IMPL(0x004695c0, FUN_004695c0,
+GP4_IMPL(0x004695c0, D3DEngine_SetupRenderStates,
          "cdecl() -> i32; gfields={0x009fb3e4:ptr[0x2000]:{8:ptr[0x10]:com=IDirect3DDevice8, 0x34*8/4:i32{=0,1,2}, 0x8c:i32{=0,1,2,3}, 0x434*8/1:u8, 0x44a:u8{=0,0x80}, 0x554:u32{=0,1,2,3}, 0x56c:u8{=0,1}, 0x56d:u8{=0,1}, 0x574*8/1:u8{0xff,0xff,0,1,2}, 0x58a:u8{=0xff,0xff,3}, 0xe74:u8[0..200], 0xe78*256/4:u32{=0,1,2}, 0x1378*256/4:u32{=0xffffffff,0,1,2}}}")

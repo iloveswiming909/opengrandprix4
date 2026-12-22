@@ -5,6 +5,7 @@ static inline uint32_t withLow16(uint32_t entry, uint32_t low) {
     return (entry & 0xffff0000u) | (low & 0xffffu);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040a115
 // Cosine from a sine in 2.30 fixed point: [0x934dec] = sqrt(2^60 - [0x934de8]^2).
 // The dword [0x934de8] is squared with the 16-bit multiplier 0x00401000 (64-bit product in
@@ -16,7 +17,7 @@ static inline uint32_t withLow16(uint32_t entry, uint32_t low) {
 // that survives is the pair of "mov ax,[0x62ad50] / mov dx,[0x62ad52]" loads between them, which leave
 // ax = product bits 32..47 and dx = product bits 48..63 (upper halves unchanged). The flags are those
 // 0x00409cf2 leaves.
-void __cdecl FUN_0040a115(gp4::Regs* r) {
+void __cdecl Math_SqrtOneMinusSquare_At934DE8(gp4::Regs* r) {
     const uint32_t value = GP4_GLOBAL(uint32_t, 0x00934de8);
     GP4_GLOBAL(uint32_t, 0x00934dec) = value;
 
@@ -67,4 +68,4 @@ void __cdecl FUN_0040a115(gp4::Regs* r) {
     r->edx = withLow16(r->edx, highHigh);
     r->eflags = root.eflags;
 }
-GP4_IMPL(0x0040a115, FUN_0040a115, "regs(eax:u32, edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040a115, Math_SqrtOneMinusSquare_At934DE8, "regs(eax:u32, edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

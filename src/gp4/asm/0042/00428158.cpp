@@ -38,8 +38,9 @@ static inline uint32_t mulShift14(int32_t a, int32_t b) {
 //   [0x623e38] = word8 * 8 - (radius * cos(0x4000 - |a|) >> 14) - ([esi+4] >> 8)
 // returns the angle of that vector (0x00401315) minus the word at esi+0x18, sign-extended; ecx = cos(|a|),
 // ebp = cos(0x4000 - a) keep the two cosines, edx the second coordinate.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00428158
-void __cdecl FUN_00428158(gp4::Regs* r) {
+void __cdecl CornerLookahead_BearingToInnerEdgePt_Right_ESI_EDI_RetEAX(gp4::Regs* r) {
     const uint8_t* block = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->edi));
     const uint8_t* reference = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
 
@@ -85,4 +86,4 @@ void __cdecl FUN_00428158(gp4::Regs* r) {
     r->ebp = static_cast<uint32_t>(cosComplement);
     r->eflags = (r->eflags & ~0x8d5u) | subFlags16(heading, reference18);
 }
-GP4_IMPL(0x00428158, FUN_00428158, "regs(esi:ptr[0x20]:bytes, edi:ptr[0x6a]:bytes) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00428158, CornerLookahead_BearingToInnerEdgePt_Right_ESI_EDI_RetEAX, "regs(esi:ptr[0x20]:bytes, edi:ptr[0x6a]:bytes) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

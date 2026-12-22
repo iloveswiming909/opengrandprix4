@@ -19,8 +19,9 @@ static inline uint32_t subFlags32(uint32_t left, uint32_t right) {
 // Compares the incoming eax with a random 16-bit number (two bytes from the generator at
 // 0x401462, the first as the high byte): eax = 0xffffffff when eax >= number (signed), else 0.
 // edx is saved and restored; the flags are those of the cmp.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043269a
-void __cdecl FUN_0043269a(gp4::Regs* r) {
+void __cdecl Rand_ChanceQ16_EAX_RetEAXmask(gp4::Regs* r) {
     const uint32_t threshold = r->eax;
 
     gp4::Regs call = *r;
@@ -34,4 +35,4 @@ void __cdecl FUN_0043269a(gp4::Regs* r) {
     r->eax = static_cast<int32_t>(threshold) < static_cast<int32_t>(number) ? 0u : 0xffffffffu;
     r->eflags = (r->eflags & ~0x8d5u) | subFlags32(threshold, number);
 }
-GP4_IMPL(0x0043269a, FUN_0043269a, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0")
+GP4_IMPL(0x0043269a, Rand_ChanceQ16_EAX_RetEAXmask, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0")

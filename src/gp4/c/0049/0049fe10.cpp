@@ -14,8 +14,9 @@ struct Unknown_0049fe10 {
 
 // Clears the dword at +0x10 of each of the Count08 0x70-byte records at +0xc, then clears the dwords at +0x14
 // and +0x18 and sets the byte at +0x10 to 1. (The count is re-read on every pass, as the original does.)
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0049fe10
-void __fastcall FUN_0049fe10(Unknown_0049fe10* self, void* /*edx*/) {
+void __fastcall CDropletManager_ClearAll(Unknown_0049fe10* self, void* /*edx*/) {
     uint32_t i = 0;
     if (self->Count08 != 0) {
         uint32_t offset = 0;
@@ -29,4 +30,4 @@ void __fastcall FUN_0049fe10(Unknown_0049fe10* self, void* /*edx*/) {
     self->Value18 = 0;
     self->Flag10 = 1;
 }
-GP4_IMPL(0x0049fe10, FUN_0049fe10, "thiscall(ptr[0x40]:{8:u32[0..4], 0xc:ptr[0x300]:bytes}) -> void")
+GP4_IMPL(0x0049fe10, CDropletManager_ClearAll, "thiscall(ptr[0x40]:{8:u32[0..4], 0xc:ptr[0x300]:bytes}) -> void")

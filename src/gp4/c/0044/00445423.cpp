@@ -43,6 +43,7 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
         | ((~(left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00445423
 // Receives one packet. With the link up ([0x007aafd8] != 0xff) the service 0x4c (0x0051f0b8; carry set
 // means success) fills the packet buffer [0x007a97ac] = length + 1, bytes at 0x007a97b1; the payload
@@ -50,7 +51,7 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
 // 0x0062c19a and its size stored in [0x0062d1a4] (cleared first). Link down or a failed service marks the
 // link down (0x007aafd8 = 0xff) and raises bit 5 of 0x008914e0 and bit 4 of 0x007c2ead. pushal / popal
 // keep every register; the flags are those of the last flag writer on the path taken.
-void __cdecl FUN_00445423(gp4::Regs* r) {
+void __cdecl NetMsg_ReceiveIntoBuffer(gp4::Regs* r) {
     uint32_t flags;
     bool failed = false;
 
@@ -95,4 +96,4 @@ void __cdecl FUN_00445423(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~kArithFlags) | (flags & kArithFlags);
 }
-GP4_IMPL(0x00445423, FUN_00445423, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=recv_00445423")
+GP4_IMPL(0x00445423, NetMsg_ReceiveIntoBuffer, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=recv_00445423")

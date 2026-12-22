@@ -3,8 +3,9 @@
 
 // When the mode byte 0x0086857c is 2, stores ebx at 0x008684f4 (flags of the `cmp byte [..], 2`);
 // otherwise only the flags of the dead `add esi, 0` change.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055735a
-void __cdecl FUN_0055735a(gp4::Regs* r) {
+void __cdecl TrackCmd_Op9E_SetPitExitMergeSeg(gp4::Regs* r) {
     const uint8_t mode = GP4_GLOBAL(uint8_t, 0x0086857c);
     if (mode == 2u) {
         GP4_GLOBAL(uint32_t, 0x008684f4) = r->ebx;
@@ -13,4 +14,4 @@ void __cdecl FUN_0055735a(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(r->esi, 0u));
 }
-GP4_IMPL(0x0055735a, FUN_0055735a, "regs(ebx:u32, esi:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0055735a, TrackCmd_Op9E_SetPitExitMergeSeg, "regs(ebx:u32, esi:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

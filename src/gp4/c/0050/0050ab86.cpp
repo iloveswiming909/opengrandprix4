@@ -1,11 +1,13 @@
 #include <gp4/gp4.h>
 
-// Two-step angle decomposition of the vector (DAT_009630b4, DAT_009630b8, DAT_009630bc): eax returns the
+// Two-step angle decomposition of the vector (g_nCam_LookVecX, g_nCam_LookVecY, g_nCam_LookVecZ): eax returns the
 // 16-bit angle of (b4, bc) (0x00401315); the secondary angle is that of (cosine-or-sine of the folded first
 // angle * b8 >> 14, b4 or bc) taken in the half-octant the folded angle falls in, and goes to the low word of
 // edx. The flags are those the second 0x00401315 leaves; ecx and the other registers pass through.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nCam_LookVecX, g_nCam_LookVecY, g_nCam_LookVecZ.
 // FUNCTION: GP4 0x0050ab86
-void __cdecl FUN_0050ab86(gp4::Regs* r) {
+void __cdecl Cam_CalcYawPitchFromLookVector_RetAX_DX(gp4::Regs* r) {
     const int32_t x = static_cast<int32_t>(GP4_GLOBAL(uint32_t, 0x009630b4));
     const int32_t y = static_cast<int32_t>(GP4_GLOBAL(uint32_t, 0x009630b8));
     const int32_t z = static_cast<int32_t>(GP4_GLOBAL(uint32_t, 0x009630bc));
@@ -51,5 +53,5 @@ void __cdecl FUN_0050ab86(gp4::Regs* r) {
     c.eax = first;
     *r = c;
 }
-GP4_IMPL(0x0050ab86, FUN_0050ab86,
+GP4_IMPL(0x0050ab86, Cam_CalcYawPitchFromLookVector_RetAX_DX,
          "regs() -> (eax, edx, cf, pf, af, zf, sf, of); gfields={0x009630b4:i32[-0x7fffffff..0x7fffffff], 0x009630b8:i32[-0x7fffffff..0x7fffffff], 0x009630bc:i32[-0x7fffffff..0x7fffffff]}")

@@ -14,7 +14,7 @@ static int StrLen(const char* s) {
 // Like 0x004fb810 (file name without directory or extension, heap copy), and sets *isP2 when the
 // result ends in "_p2" (stripping that suffix).
 // FUNCTION: GP4 0x004fb8a0
-char* __fastcall FUN_004fb8a0(void* /*self*/, void* /*edx*/, const char* path, uint8_t* isP2) {
+char* __fastcall FileName_BaseP2(void* /*self*/, void* /*edx*/, const char* path, uint8_t* isP2) {
     int len = StrLen(path);
     void* heap = GP4_IAT(GetHeapFn, 0x5f02a4)();
     char* out = GP4_IAT(HeapAllocFn, 0x5f02a8)(heap, 0, 0x28);
@@ -52,4 +52,4 @@ char* __fastcall FUN_004fb8a0(void* /*self*/, void* /*edx*/, const char* path, u
     }
     return out;
 }
-GP4_IMPL(0x004fb8a0, FUN_004fb8a0, "thiscall(ptr[0x10]:bytes, ptr[0x20]:u8{0x5c,0x2e,0x5f,0x70,0x32,0x41,0,0}, ptr[8]:bytes) -> u32")
+GP4_IMPL(0x004fb8a0, FileName_BaseP2, "thiscall(ptr[0x10]:bytes, ptr[0x20]:u8{0x5c,0x2e,0x5f,0x70,0x32,0x41,0,0}, ptr[8]:bytes) -> u32")

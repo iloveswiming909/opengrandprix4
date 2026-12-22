@@ -10,6 +10,7 @@ static inline uint32_t Quotient_00548cec(uint64_t product, uint32_t divisor) {
     return divisor;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00548cec
 // pushal/popal routine. [0x831a5d] = 0xcd1 when word [0x7ad8ac] is set, else 0x14a0 (3281 / 5280: feet per
 // km / mile). [0x831a59] = 10 * word +4 of the 12-byte entry [0x7ad894] of 0x7c3ae4, [0x831a55] its 32-bit
@@ -18,7 +19,7 @@ static inline uint32_t Quotient_00548cec(uint64_t product, uint32_t divisor) {
 // dword itself when the quotient would not fit) / [0x831a5d]. The same with [0x831a59], the order byte
 // [0x675958] ([0x831a51]) and 0x675970[] gives [0x831a41] and [0x831a49]. Every GPR is restored; the flags
 // are those of the last `cmp [0x831a5d], 0` (div leaves them in the oracle).
-void __cdecl FUN_00548cec(gp4::Regs* r) {
+void __cdecl Results_CalcWinnerAndFastestLapSpeeds(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00831a5d) = (GP4_GLOBAL(uint16_t, 0x007ad8ac) != 0u) ? 0xcd1u : 0x14a0u;
 
     uint8_t* entry = GP4_ARRAY(uint8_t, 0x007c3ae4) + GP4_GLOBAL(uint32_t, 0x007ad894) * 0xcu;
@@ -56,4 +57,4 @@ void __cdecl FUN_00548cec(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(divisor, 0u));
 }
-GP4_IMPL(0x00548cec, FUN_00548cec, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trk_007ad894+order_00675958+time_0040ed93+circ_007c3ae8")
+GP4_IMPL(0x00548cec, Results_CalcWinnerAndFastestLapSpeeds, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trk_007ad894+order_00675958+time_0040ed93+circ_007c3ae8")

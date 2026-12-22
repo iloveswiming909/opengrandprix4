@@ -19,7 +19,7 @@ typedef int32_t(__fastcall* Slot2)(void* self, void* edx, void* a, int32_t b);
 typedef int32_t(__fastcall* Slot3)(void* self, void* edx, int32_t a, int32_t b, int32_t c);
 
 // FUNCTION: GP4 0x005ab120
-int32_t __fastcall FUN_005ab120(Unknown_005ab120* self, void* /*edx*/, int32_t flag) {
+int32_t __fastcall SoundSlot_BindVoice(Unknown_005ab120* self, void* /*edx*/, int32_t flag) {
     if (self->Done84 == 1) {
         return 0x1773;
     }
@@ -51,4 +51,4 @@ int32_t __fastcall FUN_005ab120(Unknown_005ab120* self, void* /*edx*/, int32_t f
     self->Resultac = local;
     return 0;
 }
-GP4_IMPL(0x005ab120, FUN_005ab120, "thiscall(ptr[0x100]:{0x1c:nptr[0x290]:{0:ptr[0x80]:{0x60:u32{=0x005a9d40,0x005a8350}, 0x70:u32{=0x005a8620}}, 0xc:ptr[0x10]:{0:ptr[0x40]:{0x14:u32{=0x005a82b0,0x005a8270}}}}, 0x7d:u8{=0,1}, 0x84:u8{=0,1}, 0xa4:i32{=0,1,5}, 0xa8:nptr[0x40]:bytes}, i32{=0,1,0x101}) -> i32")
+GP4_IMPL(0x005ab120, SoundSlot_BindVoice, "thiscall(ptr[0x100]:{0x1c:nptr[0x290]:{0:ptr[0x80]:{0x60:u32{=0x005a9d40,0x005a8350}, 0x70:u32{=0x005a8620}}, 0xc:ptr[0x10]:{0:ptr[0x40]:{0x14:u32{=0x005a82b0,0x005a8270}}}}, 0x7d:u8{=0,1}, 0x84:u8{=0,1}, 0xa4:i32{=0,1,5}, 0xa8:nptr[0x40]:bytes}, i32{=0,1,0x101}) -> i32")

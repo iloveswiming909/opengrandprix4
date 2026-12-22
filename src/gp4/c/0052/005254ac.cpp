@@ -11,8 +11,9 @@
 // [0x6f3b80, 0x6f3b84] and stored in 0x6f3b8c with 0x6f3c01 = 0xff.
 // pushal/popal keep every register; the flags are those of the last writer.
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005254ac
-void __cdecl FUN_005254ac(gp4::Regs* r) {
+void __cdecl TrackCam_ArmHoldForFollowers(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x006f3c00) = 0;
     GP4_GLOBAL(uint8_t, 0x006f3c01) = 0;
     GP4_GLOBAL(uint32_t, 0x006f3b8c) = 0;
@@ -69,4 +70,4 @@ void __cdecl FUN_005254ac(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x005254ac, FUN_005254ac, "regs(eax:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0044334d+list_0066fe3c+lap_0043b482+scan_00409aec+state_0062d1b4")
+GP4_IMPL(0x005254ac, TrackCam_ArmHoldForFollowers, "regs(eax:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0044334d+list_0066fe3c+lap_0043b482+scan_00409aec+state_0062d1b4")

@@ -6,8 +6,9 @@
 // bits. It calls the stdcall MoveToEx wrapper 0x005085e0 (y, x) inside an inner pushal/popal, then the stdcall
 // LineTo wrapper 0x00508610 (y, x + width) with the live registers. The outer popal restores every register;
 // the flags are those the LineTo wrapper leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005466ce
-void __cdecl FUN_005466ce(gp4::Regs* r) {
+void __cdecl Print_DrawVLineInGrid_EBXcol_EAXrow_ECXlen(gp4::Regs* r) {
     const uint32_t eax = r->eax;
     const uint32_t ebx = r->ebx;
     const uint32_t ecx = r->ecx;
@@ -37,4 +38,4 @@ void __cdecl FUN_005466ce(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x005466ce, FUN_005466ce, "regs(eax:i32, ebx:i32, ecx:i32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=gdi_007ab53c")
+GP4_IMPL(0x005466ce, Print_DrawVLineInGrid_EBXcol_EAXrow_ECXlen, "regs(eax:i32, ebx:i32, ecx:i32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=gdi_007ab53c")

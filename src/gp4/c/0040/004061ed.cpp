@@ -21,7 +21,7 @@ static inline uint8_t recordFlagsByte(uint32_t record) {
     return *reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(record) + 0x92u);
 }
 
-// 0x00405e19 for the record at `record` and the point (DAT_00623e30, DAT_00623e38): true when the
+// 0x00405e19 for the record at `record` and the point (g_nRotVec_World_X, g_nRotVec_World_Z): true when the
 // signed dot product is negative (CF); `flags` receives the call's arithmetic flags.
 static bool sideIsNegative(const gp4::Regs* r, uint32_t record, uint32_t* flags) {
     gp4::Regs call = *r;
@@ -57,11 +57,13 @@ static uint32_t stepBackRing(const gp4::Regs* r, uint32_t record, uint32_t* carr
 }
 
 // Walks the ring of 0x160-byte records from the record in edi until the sign of the dot product
-// computed by 0x00405e19 for the point (DAT_00623e30, DAT_00623e38) flips. eax = signed number of
+// computed by 0x00405e19 for the point (g_nRotVec_World_X, g_nRotVec_World_Z) flips. eax = signed number of
 // steps taken (the last step is taken back), edx = the record reached; edi, ebx, ecx are preserved.
 // The flags are those of the final `dec` (positive start) or of the last 0x00405e19 (negative start).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nRotVec_World_X, g_nRotVec_World_Z.
 // FUNCTION: GP4 0x004061ed
-void __cdecl FUN_004061ed(gp4::Regs* r) {
+void __cdecl TrackSeg_WalkToSegOfPoint_EDI_RetEDX_EAXsteps(gp4::Regs* r) {
     uint32_t record = r->edi;
     uint32_t count = 0;
     uint32_t flags;
@@ -100,4 +102,4 @@ void __cdecl FUN_004061ed(gp4::Regs* r) {
     r->edx = record;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004061ed, FUN_004061ed, "regs(edi:rec[0x8943a0,0x160,0..11]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=ring_00405a12")
+GP4_IMPL(0x004061ed, TrackSeg_WalkToSegOfPoint_EDI_RetEDX_EAXsteps, "regs(edi:rec[0x8943a0,0x160,0..11]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=ring_00405a12")

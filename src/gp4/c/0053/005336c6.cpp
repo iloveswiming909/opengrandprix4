@@ -5,8 +5,9 @@
 // when its first dword is zero). Success: edi = the record, CF = 0 and the flags of `or ecx, ecx`
 // on the number of slots left; none free: edi = 0, CF = 1 (stc over the flags of `or ecx, ecx` with
 // ecx = 0). ecx is saved and restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005336c6
-void __cdecl FUN_005336c6(gp4::Regs* r) {
+void __cdecl TempMem_FindFreeSlot_RetEDI_CF(gp4::Regs* r) {
     uint32_t edi = 0x00828020u;
     uint32_t left = 0x10u;
     while (left != 0u) {
@@ -27,4 +28,4 @@ void __cdecl FUN_005336c6(gp4::Regs* r) {
     r->edi = edi;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x005336c6, FUN_005336c6, "regs() -> (edi, cf, pf, af, zf, sf, of); globals=layout=slots_005336c6")
+GP4_IMPL(0x005336c6, TempMem_FindFreeSlot_RetEDI_CF, "regs() -> (edi, cf, pf, af, zf, sf, of); globals=layout=slots_005336c6")

@@ -14,8 +14,9 @@ static __declspec(noinline) void readSampleWord(uint32_t* slot, uint8_t* base, u
 // product shifted right by 12) and passes (ebp, scaled) to the empty stdcall stub 0x00509ec0.
 // eax is pushed and popped, so it comes back unchanged; edx ends up as the former ebp (`pop edx`).
 // The flags are those of the `cmp byte [0x0088fbb5], 0xff` on the guarded path, else of the shrd.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00518c83
-void __cdecl FUN_00518c83(gp4::Regs* r) {
+void __cdecl SoundSample_SetPitch_EBP_EDX(gp4::Regs* r) {
     const uint32_t guard = GP4_GLOBAL(uint8_t, 0x0088fbb5);
     if (guard == 0xffu) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(guard, 0xffu));
@@ -43,4 +44,4 @@ void __cdecl FUN_00518c83(gp4::Regs* r) {
     r->edx = index;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00518c83, FUN_00518c83, "regs(edx:u32, ebp:u32[0..99]) -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=chan_005188f5")
+GP4_IMPL(0x00518c83, SoundSample_SetPitch_EBP_EDX, "regs(edx:u32, ebp:u32[0..99]) -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=chan_005188f5")

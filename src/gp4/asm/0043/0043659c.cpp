@@ -36,8 +36,9 @@ static inline int findBand(const int32_t* bounds, int32_t value) {
     return j;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043659c
-void __cdecl FUN_0043659c(gp4::Regs* r) {
+void __cdecl CarColl_MarkPointsInsideOtherBox_ESI_EDI(gp4::Regs* r) {
     Unknown_0043659c_Block* const a = (Unknown_0043659c_Block*)r->edi;
     Unknown_0043659c_Block* const b = (Unknown_0043659c_Block*)r->esi;
 
@@ -86,4 +87,4 @@ void __cdecl FUN_0043659c(gp4::Regs* r) {
     // "cmp eax, -1" that found the terminator (equal: ZF and PF set).
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0043659c, FUN_0043659c, "regs(edi:ptr[0x40]:layout=obj_0043659c, esi:ptr[0x40]:layout=obj_0043659c) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0043659c, CarColl_MarkPointsInsideOtherBox_ESI_EDI, "regs(edi:ptr[0x40]:layout=obj_0043659c, esi:ptr[0x40]:layout=obj_0043659c) -> (cf, pf, af, zf, sf, of)")

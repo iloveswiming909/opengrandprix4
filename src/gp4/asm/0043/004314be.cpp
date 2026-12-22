@@ -15,6 +15,7 @@ static inline uint32_t LogicFlags8(uint8_t v) {
 
 static inline void SetLo16(uint32_t& reg, uint16_t v) { reg = (reg & 0xffff0000u) | v; }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004314be
 // esi is a car record (stride 0x41c at 0x0066fef0). Unless byte +0xe5 bit 2 is set, it stores
 //   [0x934df8] = max(word +0x9a, [0x6013e6]), [0x934df0] = min(that, [0x6079e8]), [0x934df4] = that >> 10
@@ -26,7 +27,7 @@ static inline void SetLo16(uint32_t& reg, uint16_t v) { reg = (reg & 0xffff0000u
 // (0x280 when its +0x8d bit 1 is set), slower ([0x934df8] - +0x9a > 0), on the same +0x8d bit 1 side, with
 // gap >= [0x6079e4] and closing*[0x6079e6] >= gap*[0x934df0] sets bit 4 of byte +0xff; otherwise the bit
 // is cleared. Flags are those of that final AND/OR; eax/ebx/ecx/edx keep the walk's working values.
-void __cdecl FUN_004314be(gp4::Regs* r) {
+void __cdecl HumanCar_UpdateSlipstreamAndClosingFlagFF10_ESI(gp4::Regs* r) {
     uint8_t* self = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t eax = r->eax;
     uint32_t ebx = r->ebx;
@@ -159,4 +160,4 @@ void __cdecl FUN_004314be(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | LogicFlags8(flagsByte);
 }
-GP4_IMPL(0x004314be, FUN_004314be, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:rec[0x66fef0,0x41c,0..21]) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+list_0066fe3c+pair_0042e8e6+gap_0043530b+carff_004314be")
+GP4_IMPL(0x004314be, HumanCar_UpdateSlipstreamAndClosingFlagFF10_ESI, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:rec[0x66fef0,0x41c,0..21]) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+list_0066fe3c+pair_0042e8e6+gap_0043530b+carff_004314be")

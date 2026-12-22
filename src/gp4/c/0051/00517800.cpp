@@ -5,8 +5,9 @@
 // 2-D overlay element draw gate 0x0051d25e inside pushal/popal. Every register is the caller's again;
 // the only caller (0x005235a2) tests [0x7aafd4] right after, so the flags are dead and this is modelled
 // as a plain call with no return value.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00517800
-void __cdecl FUN_00517800() {
+void __cdecl HudIcon_DrawReplayPlaybackIcon() {
     if (GP4_GLOBAL(uint8_t, 0x007c2e82) != 0xffu) {
         gp4::Regs c = {};
         c.edi = GP4_GLOBAL(uint32_t, 0x00874ee4);
@@ -17,4 +18,4 @@ void __cdecl FUN_00517800() {
         gp4::call_regs(0x0051d25e, c);
     }
 }
-GP4_IMPL(0x00517800, FUN_00517800, "cdecl() -> void; globals=layout=gfx_0051d1df; gfields={0x007c2e82:u8{0xff,0xff,0,1}}")
+GP4_IMPL(0x00517800, HudIcon_DrawReplayPlaybackIcon, "cdecl() -> void; globals=layout=gfx_0051d1df; gfields={0x007c2e82:u8{0xff,0xff,0,1}}")

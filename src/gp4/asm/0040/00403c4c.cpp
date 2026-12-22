@@ -21,13 +21,15 @@ static inline uint32_t addFlags(uint32_t left, uint32_t right) {
 
 // Blends eax toward a floor derived from the block at edi. edx < 0 selects the (+0x60, +0x1c0)
 // pair via 0x403b19, edx >= 0 the (+0x62, +0x1c2) pair via 0x403b3f; the interpolated value is
-// combined with eax, raised to at least DAT_00622358 (signed) and turned into the pivot ecx
+// combined with eax, raised to at least g_nLateral_AltMinEdgeGap (signed) and turned into the pivot ecx
 // (eax - max(interp + eax, floor) for edx < 0, max(interp - eax, floor) + eax otherwise). A
 // non-negative ebp then gives pivot + (((eax - pivot) * ebp) >> 14); a negative ebp uses
-// DAT_00622354 * ebp >> 14 instead (added for edx < 0, subtracted for edx >= 0). ecx and edx are
+// g_nLateral_AltBeyondEdgeUnit * ebp >> 14 instead (added for edx < 0, subtracted for edx >= 0). ecx and edx are
 // saved and restored; the flags are those of the final "add eax, ecx".
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nLateral_AltBeyondEdgeUnit, g_nLateral_AltMinEdgeGap.
 // FUNCTION: GP4 0x00403c4c
-void __cdecl FUN_00403c4c(gp4::Regs* r) {
+void __cdecl Lateral_CalcPosFromRatioAlt_EAXref_EDXside_EBPratio(gp4::Regs* r) {
     const uint32_t input = r->eax;
     const int32_t selector = static_cast<int32_t>(r->edx);
     const int32_t scale = static_cast<int32_t>(r->ebp);
@@ -65,4 +67,4 @@ void __cdecl FUN_00403c4c(gp4::Regs* r) {
     r->eax = term + pivot;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(term, pivot);
 }
-GP4_IMPL(0x00403c4c, FUN_00403c4c, "regs(eax:i32, edx:i32, ebp:i32, edi:ptr[0x1d0]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00403c4c, Lateral_CalcPosFromRatioAlt_EAXref_EDXside_EBPratio, "regs(eax:i32, edx:i32, ebp:i32, edi:ptr[0x1d0]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

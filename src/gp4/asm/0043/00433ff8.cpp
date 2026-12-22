@@ -14,12 +14,14 @@ static inline uint32_t subtractionFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dwCarAnimFb_EventMaskArrayPtr, g_dwCarAnimFb_JackIdxByDriverPtr.
 // FUNCTION: GP4 0x00433ff8
 // Tests bit (record byte +0x7c & 0x3f) - 1 (clamped to 21) of the bit mask dword
-// slot `eax` of the table at DAT_0062ff64. CF = 0 when clear. When set, CF = 1 and
-// for slot 1 / 2 eax becomes byte +0 / +1 of entry `bit` of the table at DAT_0062ff68.
+// slot `eax` of the table at g_dwCarAnimFb_EventMaskArrayPtr. CF = 0 when clear. When set, CF = 1 and
+// for slot 1 / 2 eax becomes byte +0 / +1 of entry `bit` of the table at g_dwCarAnimFb_JackIdxByDriverPtr.
 // edx is left holding the clamped bit index; ebx and ecx are preserved.
-void __cdecl FUN_00433ff8(gp4::Regs* r) {
+void __cdecl CarAnimFb_TestEventForCar_EAX_CF(gp4::Regs* r) {
     const uint32_t slot = r->eax;
     uint8_t* body = (uint8_t*)r->esi;
 
@@ -55,4 +57,4 @@ void __cdecl FUN_00433ff8(gp4::Regs* r) {
     // stc after the last cmp
     r->eflags = (r->eflags & ~0x8d5u) | (flags | 1u);
 }
-GP4_IMPL(0x00433ff8, FUN_00433ff8, "regs(eax:u32[0..8], esi:ptr[0x84]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_00433ff8")
+GP4_IMPL(0x00433ff8, CarAnimFb_TestEventForCar_EAX_CF, "regs(eax:u32[0..8], esi:ptr[0x84]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_00433ff8")

@@ -37,6 +37,7 @@ static inline uint32_t subFlags32(uint32_t left, uint32_t right) {
         | ((((left ^ right) & (left ^ result)) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041416e
 // Steering update of the car at esi (heading word +0xe, edi = its track segment). With a target
 // (byte +0x235 >= 2, 0x00414439 gives the bearing eax and distance edx) closer than dword 0x6224fc
@@ -48,7 +49,7 @@ static inline uint32_t subFlags32(uint32_t left, uint32_t right) {
 // clamped to +-dword 0x6013ac; byte 0x603c34 = 0xff and bit 4 / 8 of +0x6f is set for |steering| >= 0x80
 // by its sign; CF = 0. eax = steering, edx = |steering| (or the word-wise edx values of the early
 // exit), ebp = the bearing; ebx, ecx, esi, edi are preserved.
-void __cdecl FUN_0041416e(gp4::Regs* r) {
+void __cdecl Car_AI_FreePhysics_BackOffFromContactCar_CF(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t eax = r->eax;
     uint32_t edx = r->edx;
@@ -166,4 +167,4 @@ void __cdecl FUN_0041416e(gp4::Regs* r) {
     r->ebp = ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (flags & ~1u);
 }
-GP4_IMPL(0x0041416e, FUN_0041416e, "regs(eax:u32, edx:u32, ebp:u32, edi:rec[0x8943a0,0x160,0..29], esi:ptr[0x23d]:layout=car_0041416e+ptr_00414439) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=ring_008943a0+state_0041416e")
+GP4_IMPL(0x0041416e, Car_AI_FreePhysics_BackOffFromContactCar_CF, "regs(eax:u32, edx:u32, ebp:u32, edi:rec[0x8943a0,0x160,0..29], esi:ptr[0x23d]:layout=car_0041416e+ptr_00414439) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=ring_008943a0+state_0041416e")

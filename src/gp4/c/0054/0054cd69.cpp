@@ -6,8 +6,9 @@
 // one string per round); the next 0xb90 entries all get the esi that is left after the fifth string. Exit:
 // ecx = 0, esi = that final stream position, edi = one past the last entry; the flags are those of the final
 // `dec ecx` (it keeps the CF of the `add edi, 4` before it).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054cd69
-void __cdecl FUN_0054cd69(gp4::Regs* r) {
+void __cdecl Text_ResetPtrTableToBuiltinTexts(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.esi = 0x00835807u;
     c.edi = 0x00835846u;
@@ -33,4 +34,4 @@ void __cdecl FUN_0054cd69(gp4::Regs* r) {
     r->edi = c.edi;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::dec32(1u, lastAdd));
 }
-GP4_IMPL(0x0054cd69, FUN_0054cd69, "regs() -> (ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0054cd69, Text_ResetPtrTableToBuiltinTexts, "regs() -> (ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

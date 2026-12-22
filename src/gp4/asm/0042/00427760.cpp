@@ -31,8 +31,9 @@ static inline uint16_t scaledProduct(uint16_t a, uint16_t b) {
 // and the change (new - old) goes to [esi+0x184]. Leaves ebx = [esi+0x1b8], ecx = (eax high :
 // slope result), edx = (high word of [esi+0x1a0] : old [esi+0x142]) and eax = (high word left by
 // the callee : change); the flags are those of the final 16-bit sub.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00427760
-void __cdecl FUN_00427760(gp4::Regs* r) {
+void __cdecl Car_UpdateRefHeading142_AndDelta184_ESI_EDI(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* pair = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     const uint32_t blockAddress = GP4_FIELD(uint32_t, rec, 0x1b8);
@@ -83,4 +84,4 @@ void __cdecl FUN_00427760(gp4::Regs* r) {
     r->edx = (scale & 0xffff0000u) | previous;
     r->eflags = (r->eflags & ~0x8d5u) | subFlags16(result, previous);
 }
-GP4_IMPL(0x00427760, FUN_00427760, "regs(eax:u32, esi:ptr[1056]:layout=rec_004275d1, edi:ptr[0x1cc]:bytes) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00427760, Car_UpdateRefHeading142_AndDelta184_ESI_EDI, "regs(eax:u32, esi:ptr[1056]:layout=rec_004275d1, edi:ptr[0x1cc]:bytes) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of)")

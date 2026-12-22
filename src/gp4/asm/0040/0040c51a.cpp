@@ -18,8 +18,9 @@ static inline uint32_t subFlags(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040c51a
-void __cdecl FUN_0040c51a(gp4::Regs* r) {
+void __cdecl RainMap_SetScrollSpeedScale_EAX_Unused(gp4::Regs* r) {
     // Clamp eax to [0, 0x400000] (signed) and store it at 0x62ac74.
     // The flags left behind are those of "cmp eax, 0x400000" on the already floored value.
     int32_t value = static_cast<int32_t>(r->eax);
@@ -34,4 +35,4 @@ void __cdecl FUN_0040c51a(gp4::Regs* r) {
     r->eax = static_cast<uint32_t>(value);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040c51a, FUN_0040c51a, "regs(eax:i32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040c51a, RainMap_SetScrollSpeedScale_EAX_Unused, "regs(eax:i32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

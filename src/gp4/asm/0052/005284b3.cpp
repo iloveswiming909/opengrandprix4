@@ -7,8 +7,9 @@
 // (unchanged when no entry was live). Both exits follow an equal compare (`cmp [edx], ecx` on a
 // match, `cmp eax, 0x81ce71` at the end of the table), so the flags are those of a compare of equal
 // operands.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005284b3
-void __cdecl FUN_005284b3(gp4::Regs* r) {
+void __cdecl MenuAnim_FindUsedSlotByChannel_EAX_RetEAX(gp4::Regs* r) {
     const uint32_t key = r->eax;
     uint32_t pointer = r->edx;
     uint32_t found = 0u;
@@ -29,4 +30,4 @@ void __cdecl FUN_005284b3(gp4::Regs* r) {
     r->edx = pointer;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(key, key));
 }
-GP4_IMPL(0x005284b3, FUN_005284b3, "regs(eax:u32{0,1,2,3}, edx:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=keys_0052848b")
+GP4_IMPL(0x005284b3, MenuAnim_FindUsedSlotByChannel_EAX_RetEAX, "regs(eax:u32{0,1,2,3}, edx:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=keys_0052848b")

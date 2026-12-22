@@ -20,8 +20,9 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
 }
 
 // Appends one 10-byte record to the byte stream whose write cursor is the pointer at 0x0062d1a0.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00445070
-void __cdecl FUN_00445070(gp4::Regs* r) {
+void __cdecl NetMsg_Write0E_PitTimesBoardFlag_ESI(gp4::Regs* r) {
     const uint8_t* record = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* cursor = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(GP4_GLOBAL(uint32_t, 0x0062d1a0)));
 
@@ -41,4 +42,4 @@ void __cdecl FUN_00445070(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | addFlags32(before, 0x0au);
 }
-GP4_IMPL(0x00445070, FUN_00445070, "regs(esi:ptr[0x1e8]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=stream_0062d1a0")
+GP4_IMPL(0x00445070, NetMsg_Write0E_PitTimesBoardFlag_ESI, "regs(esi:ptr[0x1e8]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=stream_0062d1a0")

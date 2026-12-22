@@ -5,8 +5,9 @@
 // ebp and ecx through the sorted-pool insert 0x00549db9 (0x00531b3d is a bare `ret`), then the routine 0x004ff590
 // is run (stdcall, two arguments: the table at 0x0052de19 in the code segment and the count byte [0x00824649])
 // under a second pushal/popal. Every register is restored; the flags are those the callee leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052d959
-void __cdecl FUN_0052d959(gp4::Regs* r) {
+void __cdecl DriveKeys_PressKeyItem_Draw(gp4::Regs* r) {
     const uint32_t record = r->esi;
 
     gp4::Regs c = *r;
@@ -28,4 +29,4 @@ void __cdecl FUN_0052d959(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0052d959, FUN_0052d959, "regs(esi:ptr[0x10]:{4:u16,6:u16,8:u16,0xa:u16}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9; gfields={0x007ab55a*6/2:u16{=0}, 0x00824649:u8{=0,1,5,12,13,14,30}, 0x00836912:ptr[0x120]:u8{=0,0x20,0x41,0x14,0x15,0x0a,0x0e,0x01,0x05}}")
+GP4_IMPL(0x0052d959, DriveKeys_PressKeyItem_Draw, "regs(esi:ptr[0x10]:{4:u16,6:u16,8:u16,0xa:u16}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9; gfields={0x007ab55a*6/2:u16{=0}, 0x00824649:u8{=0,1,5,12,13,14,30}, 0x00836912:ptr[0x120]:u8{=0,0x20,0x41,0x14,0x15,0x0a,0x0e,0x01,0x05}}")

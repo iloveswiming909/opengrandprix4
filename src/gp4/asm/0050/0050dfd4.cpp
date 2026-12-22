@@ -1,6 +1,6 @@
 #include <gp4/gp4.h>
 
-#define DAT_00948610 GP4_GLOBAL(uint32_t, 0x00948610)
+#define g_nTyreMarks_DecalColumnCursor GP4_GLOBAL(uint32_t, 0x00948610)
 
 // Hand-written routine (pushal/popal wrapper, called from 0x0050e06d). When bit 2 of the record word at
 // +0x1a is set, blends a run of source bytes into the destination at edi through the 64K blend table at
@@ -8,8 +8,10 @@
 // (esi[0] + 0x80) >> 2 (kept in 0x00948610), spans (min(word[+4] >> 2 + start, 0x40) - start) / 2 pairs,
 // and is repeated esi[2] & 0x1f times with the column advanced by esi[3] >> 2 (mod 0x40) each time.
 // All registers are restored by popal; the global ends at the start column.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nTyreMarks_DecalColumnCursor.
 // FUNCTION: GP4 0x0050dfd4
-void __cdecl FUN_0050dfd4(gp4::Regs* r) {
+void __cdecl TyreMarks_SegRecord_PaintTrackDecal_EDX_ESI_EDI(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(r->edx);
     const int8_t* params = reinterpret_cast<const int8_t*>(r->esi);
     uint8_t* dest = reinterpret_cast<uint8_t*>(r->edi);
@@ -18,7 +20,7 @@ void __cdecl FUN_0050dfd4(gp4::Regs* r) {
         return;
     }
     const int32_t start = ((int32_t)params[0] + 0x80) >> 2;
-    DAT_00948610 = (uint32_t)start;
+    g_nTyreMarks_DecalColumnCursor = (uint32_t)start;
     int32_t end = (int32_t)(GP4_FIELD(uint16_t, rec, 4) >> 2) + start;
     if (end > 0x40) {
         end = 0x40;
@@ -42,9 +44,9 @@ void __cdecl FUN_0050dfd4(gp4::Regs* r) {
             d += 2;
         }
         col = (step + col) & 0x3f;
-        DAT_00948610 = col;
+        g_nTyreMarks_DecalColumnCursor = col;
         rows--;
     } while (rows >= 0);
-    DAT_00948610 = (uint32_t)start;
+    g_nTyreMarks_DecalColumnCursor = (uint32_t)start;
 }
-GP4_IMPL(0x0050dfd4, FUN_0050dfd4, "regs(ecx:u32, edx:ptr[0x20]:{0:ptr[0x20]:{0xc:ptr[0x40]:bytes}, 4:u32[0..0x100], 0x18:u32{0x40000,0,0x40000}}, esi:ptr[8]:bytes, edi:ptr[0x100]:bytes) -> (ecx)")
+GP4_IMPL(0x0050dfd4, TyreMarks_SegRecord_PaintTrackDecal_EDX_ESI_EDI, "regs(ecx:u32, edx:ptr[0x20]:{0:ptr[0x20]:{0xc:ptr[0x40]:bytes}, 4:u32[0..0x100], 0x18:u32{0x40000,0,0x40000}}, esi:ptr[8]:bytes, edi:ptr[0x100]:bytes) -> (ecx)")

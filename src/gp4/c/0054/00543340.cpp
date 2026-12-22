@@ -8,8 +8,9 @@
 // arithmetic), clamped below at 0 (signed overflow aware, as the `jge` after the add) and above at
 // limit - quotient, and goes back to +0. pushal/popal keeps every register; the flags are those of
 // the closing `cmp eax, ebx`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00543340
-void __cdecl FUN_00543340(gp4::Regs* r) {
+void __cdecl DatalogGraph_ApplyZoomFactorY(gp4::Regs* r) {
     const uint32_t previous = GP4_FIELD(uint32_t, 0x008310ccu, 8);
     const int32_t limit = GP4_FIELD(int32_t, 0x008310ccu, 4);
     const int64_t product = static_cast<int64_t>(limit) * 0x4000;
@@ -41,4 +42,4 @@ void __cdecl FUN_00543340(gp4::Regs* r) {
     GP4_FIELD(int32_t, 0x008310ccu, 0) = value;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00543340, FUN_00543340, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=scroll_00543340")
+GP4_IMPL(0x00543340, DatalogGraph_ApplyZoomFactorY, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=scroll_00543340")

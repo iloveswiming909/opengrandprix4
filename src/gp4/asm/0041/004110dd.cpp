@@ -32,8 +32,9 @@ static inline uint32_t logicFlags8(uint32_t result) {
 // Test on the record at esi: CF = 0 (clc) only when (+0x40 & 0x15000) == 0, (+0x40 & 0x280) != 0x280,
 // +0x7b bit 1 and +0xfe bit 5 are set; otherwise CF = 1 (stc). The other flags are those of the
 // last test / cmp executed. eax is saved and restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004110dd
-void __cdecl FUN_004110dd(gp4::Regs* r) {
+void __cdecl Car_IsStrandedNoDrive_CF(gp4::Regs* r) {
     const CarDynamicData* rec = reinterpret_cast<const CarDynamicData*>(static_cast<uintptr_t>(r->esi));
     const uint32_t state = rec->missingCarParts;
 
@@ -63,4 +64,4 @@ void __cdecl FUN_004110dd(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (flags & ~1u) | (refused ? 1u : 0u);
 }
-GP4_IMPL(0x004110dd, FUN_004110dd, "regs(esi:ptr[0x106]:bytes) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x004110dd, Car_IsStrandedNoDrive_CF, "regs(esi:ptr[0x106]:bytes) -> (cf, pf, af, zf, sf, of)")

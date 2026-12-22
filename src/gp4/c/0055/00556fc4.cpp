@@ -1,11 +1,12 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00556fc4
 // R3 stream handler: in mode 2 ([0x86857c]) remembers the record edi in [0x866f08] and stores the low 11 bits
 // of its word +0x1a in the word [0x868562] (ax carries them out). Either way esi advances by 2; the flags are
 // those of that final `add esi, 2`.
-void __cdecl FUN_00556fc4(gp4::Regs* r) {
+void __cdecl TrackCmd_Op88_89_SetFirstPitBoxSeg(gp4::Regs* r) {
     const uint32_t esi = r->esi;
     if (GP4_GLOBAL(uint8_t, 0x0086857c) == 2u) {
         GP4_GLOBAL(uint32_t, 0x00866f08) = r->edi;
@@ -17,4 +18,4 @@ void __cdecl FUN_00556fc4(gp4::Regs* r) {
     r->esi = esi + 2u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(esi, 2u));
 }
-GP4_IMPL(0x00556fc4, FUN_00556fc4, "regs(eax:u32, esi:u32, edi:ptr[0x40]:bytes) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c")
+GP4_IMPL(0x00556fc4, TrackCmd_Op88_89_SetFirstPitBoxSeg, "regs(eax:u32, esi:u32, edi:ptr[0x40]:bytes) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c")

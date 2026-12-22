@@ -6,8 +6,9 @@
 // (bl = ebx is its key; it keeps ebx/ecx/edx/esi) to eax, a larger row adds nothing. ebx, ecx, edx and esi
 // are saved and restored, so the outputs are eax and the flags of the last flag writer: `cmp edx, 0x16`
 // (row skipped) or the closing `add eax, edx` (count + sum so far) of the second byte.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054885d
-void __cdecl FUN_0054885d(gp4::Regs* r) {
+void __cdecl Champ_CountTeamFinishesAtPos_EDX_BL(gp4::Regs* r) {
     const uint32_t key = r->ebx;
     uint32_t cursor = 0x007c2a48u + (r->edx + r->edx);
     uint32_t total = 0u;
@@ -28,4 +29,4 @@ void __cdecl FUN_0054885d(gp4::Regs* r) {
     r->eax = total;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0054885d, FUN_0054885d, "regs(edx:u32[0..10], ebx:u32{1,2,3,0x16}) -> (eax, cf, pf, af, zf, sf, of); globals=layout=cnt_00548836+slots_005401a2")
+GP4_IMPL(0x0054885d, Champ_CountTeamFinishesAtPos_EDX_BL, "regs(edx:u32[0..10], ebx:u32{1,2,3,0x16}) -> (eax, cf, pf, af, zf, sf, of); globals=layout=cnt_00548836+slots_005401a2")

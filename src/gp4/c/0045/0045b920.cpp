@@ -47,7 +47,7 @@ struct SpriteFill_0045b920 {
 // DAT_005f0420, are replaced by the +0x28..+0x4c transform when Flag26 is set, then by
 // record-normalised values when Flag27 is clear.
 // FUNCTION: GP4 0x0045b920
-void __cdecl FUN_0045b920(SpriteFill_0045b920* p) {
+void __cdecl RenderQuad_WriteSpriteVertices(SpriteFill_0045b920* p) {
     IDirect3DVertexBuffer8* vb = p->Buffer0c;
     if (vb == 0)
         return;
@@ -115,5 +115,5 @@ void __cdecl FUN_0045b920(SpriteFill_0045b920* p) {
     v[40] = f12;            v[41] = f13;
     vb->Unlock();
 }
-GP4_IMPL(0x0045b920, FUN_0045b920,
+GP4_IMPL(0x0045b920, RenderQuad_WriteSpriteVertices,
     "cdecl(ptr[0x54]:{0:ptr[8]:{4:ptr[0x28]:{0x24:ptr[0x130]:{0x18*4/0x4c:u32{16,64,256,1024},0x1c*4/0x4c:u32{16,64,256,1024}}}},4:i32{=0,1,2,3},0xc:nptr[0xb0]:com=IDirect3DVertexBuffer8,0x10*4/4:i32[-200..800],0x20:u32,0x26:u8{0,1},0x27:u8{0,1},0x28*3/0x10:f32[-8.0..8.0],0x2c*3/0x10:f32[-8.0..8.0]}) -> void; comfail=off")

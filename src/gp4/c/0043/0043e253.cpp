@@ -4,8 +4,9 @@
 // pushal ... popal wrapper: runs 0x0043ff93 and then 0x0040563c with the dword at 0x00622434
 // saved before and restored after. All registers come back from popal; only the flags of the
 // last flag writer inside 0x0040563c escape.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043e253
-void __cdecl FUN_0043e253(gp4::Regs* r) {
+void __cdecl TrackSpeed_BuildProfileAndBrakeShareTable(gp4::Regs* r) {
     const uint32_t saved = GP4_GLOBAL(uint32_t, 0x00622434);
 
     gp4::Regs state = *r;
@@ -17,4 +18,4 @@ void __cdecl FUN_0043e253(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00622434) = saved;
     r->eflags = (r->eflags & ~0x8d5u) | (state.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0043e253, FUN_0043e253, "regs(esi:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; replay_maxinsn=60000000")
+GP4_IMPL(0x0043e253, TrackSpeed_BuildProfileAndBrakeShareTable, "regs(esi:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; replay_maxinsn=60000000")

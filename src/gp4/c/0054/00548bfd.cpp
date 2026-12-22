@@ -8,8 +8,9 @@
 // Exit registers: eax = the old eax with ax replaced by (last byte & mask) << 8 (al = 0), ebx keeps all but
 // bh = the mask, ecx = 0, edx = the count kept, esi / edi one past the source / destination lists. The
 // flags are those of `sub ecx, edx` (0x16 - count).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00548bfd
-void __cdecl FUN_00548bfd(gp4::Regs* r) {
+void __cdecl Results_BuildEntryOrder(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -52,4 +53,4 @@ void __cdecl FUN_00548bfd(gp4::Regs* r) {
     r->edi = 0x00831a69u + 0x16u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(0x16u, count));
 }
-GP4_IMPL(0x00548bfd, FUN_00548bfd, "regs(eax:u32, ebx:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=neg22_00520023")
+GP4_IMPL(0x00548bfd, Results_BuildEntryOrder, "regs(eax:u32, ebx:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=neg22_00520023")

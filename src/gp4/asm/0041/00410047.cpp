@@ -67,8 +67,9 @@ static __declspec(noinline) uint32_t factorFrom40fff2(const gp4::Regs& base, uin
 // 0x40fff2 selectors (factor in edx, Q14). The block is wrapped in pushal/popal, so only the flags
 // are visible: those of the last shrd, or of the last `test` (zero result: ZF = PF = 1) when no
 // scaling ran after it.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00410047
-void __cdecl FUN_00410047(gp4::Regs* r) {
+void __cdecl CarDamage_ApplyWingDamageToAero_ESI(gp4::Regs* r) {
     uint8_t* body = reinterpret_cast<uint8_t*>(r->esi);
     uint32_t flags;
 
@@ -95,4 +96,4 @@ void __cdecl FUN_00410047(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00410047, FUN_00410047, "regs(esi:ptr[0x172]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00410047, CarDamage_ApplyWingDamageToAero_ESI, "regs(esi:ptr[0x172]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

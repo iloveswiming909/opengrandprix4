@@ -25,8 +25,9 @@ static __declspec(noinline) uint8_t* CarRecords() { return GP4_ARRAY(uint8_t, 0x
 // (descending) and, when equal, +0x14a. Every swap stores the new list byte offsets in the records' byte +0x7d and,
 // when [0x007c2ea9] is negative, flags a change in 0x0060415e; the pass restarts while the swap count byte is nonzero,
 // and a flagged change runs 0x0043b689 at the end.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043b5d6
-void __cdecl FUN_0043b5d6(gp4::Regs* r) {
+void __cdecl RaceOrder_BubbleSortByTrackPos(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -103,4 +104,4 @@ leave:
     }
     *r = c;
 }
-GP4_IMPL(0x0043b5d6, FUN_0043b5d6, "regs(eax:u32, ecx:u32, edx:u32, esi:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+list_0066fe3c+state_004059ef+carx_0042fe2f+lap_0043b482+state_0044334d")
+GP4_IMPL(0x0043b5d6, RaceOrder_BubbleSortByTrackPos, "regs(eax:u32, ecx:u32, edx:u32, esi:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+list_0066fe3c+state_004059ef+carx_0042fe2f+lap_0043b482+state_0044334d")

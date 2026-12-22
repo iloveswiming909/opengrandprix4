@@ -7,8 +7,9 @@
 // 0x874f38, 0x874f40) in 18.14 fixed point, rounded (+2) down to a multiple of 4:
 // 0x875194, 0x87519c, 0x875198, 0x8751a0. pushal/popal restore every register; the flags are those of the last
 // `and eax, 0xfffffffc` (the idiv leaves them untouched in the oracle).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00526020
-void __cdecl FUN_00526020(gp4::Regs* r) {
+void __cdecl ViewClipRect_SelectAndScale_NoReader(gp4::Regs* r) {
     const uint32_t mode = GP4_GLOBAL(uint32_t, 0x00874f48);
     const uint32_t* source = reinterpret_cast<const uint32_t*>(GP4_GLOBAL(uint32_t, 0x00874f9cu + mode * 8u));
     uint32_t* block = GP4_ARRAY(uint32_t, 0x00874f34);
@@ -42,4 +43,4 @@ void __cdecl FUN_00526020(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(value));
 }
-GP4_IMPL(0x00526020, FUN_00526020, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_00526020")
+GP4_IMPL(0x00526020, ViewClipRect_SelectAndScale_NoReader, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_00526020")

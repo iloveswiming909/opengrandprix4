@@ -7,8 +7,9 @@
 // the cursor advances and 0x00533d9e inserts the character [0x828161] there (al). eax ends as the
 // cursor sum (its low byte replaced by the character when typing); the flags are those of the
 // `cmp eax, [0x8280f5]` when the buffer is full, else those 0x00533d9e leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00533c65
-void __cdecl FUN_00533c65(gp4::Regs* r) {
+void __cdecl TextInputKey_Right(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x00828101) = 0u;
     const uint32_t cursor = GP4_GLOBAL(uint32_t, 0x008280ed);
     uint32_t sum = cursor + 1u;
@@ -38,4 +39,4 @@ void __cdecl FUN_00533c65(gp4::Regs* r) {
     r->eax = c.eax;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00533c65, FUN_00533c65, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00533dc5+span_00533dc5")
+GP4_IMPL(0x00533c65, TextInputKey_Right, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00533dc5+span_00533dc5")

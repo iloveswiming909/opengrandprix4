@@ -8,8 +8,9 @@
 // when either call fails or fewer bytes than requested were read. Otherwise the block is copied in
 // memory (`rep movsb`) and CF = 0. pushal/popal keep every register; the flags are those of the last
 // compare, with CF replaced by the clc/stc epilogue.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00538162
-void __cdecl FUN_00538162(gp4::Regs* r) {
+void __cdecl Datalogging_ReadStorage_ESIoff_EDIdst_ECX_CF(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00829bb4) = r->esi;
     GP4_GLOBAL(uint32_t, 0x00829bb8) = r->edi;
     GP4_GLOBAL(uint32_t, 0x00829bbc) = r->ecx;
@@ -44,4 +45,4 @@ void __cdecl FUN_00538162(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, (flags & ~1u) | carry);
 }
-GP4_IMPL(0x00538162, FUN_00538162, "regs(ecx:u32[0..0x40], edi:ptr[0x40]:bytes, esi:ptr[0x40]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=fh_0081ea28")
+GP4_IMPL(0x00538162, Datalogging_ReadStorage_ESIoff_EDIdst_ECX_CF, "regs(ecx:u32[0..0x40], edi:ptr[0x40]:bytes, esi:ptr[0x40]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=fh_0081ea28")

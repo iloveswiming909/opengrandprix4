@@ -7,8 +7,9 @@
 // refilled by 0x005312f6 (a pushal wrapper) and its state byte is then set to 4. On return ebx is one record
 // past the table (0x00827214), ecx = 3, eax is the last record's mask bit count and the flags are those of the
 // final `cmp ecx, 3`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005312bd
-void __cdecl FUN_005312bd(gp4::Regs* r) {
+void __cdecl GfxCalib_FillEstimatesForThinRecords(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.ebx = 0x00827160u;
     c.ecx = 0u;
@@ -29,4 +30,4 @@ void __cdecl FUN_005312bd(gp4::Regs* r) {
     r->ecx = c.ecx;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(c.ecx, 3u));
 }
-GP4_IMPL(0x005312bd, FUN_005312bd, "regs() -> (eax, ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keys_00530f3f+dev_0053106d+mask6_00531381")
+GP4_IMPL(0x005312bd, GfxCalib_FillEstimatesForThinRecords, "regs() -> (eax, ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keys_00530f3f+dev_0053106d+mask6_00531381")

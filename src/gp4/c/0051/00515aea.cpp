@@ -7,8 +7,9 @@
 // [0x00866088], increments the byte [0x0088fd94], prints the value through 0x00510e71 (two digits at
 // edi), then clears bit 7 of byte +0x8b and sets 0x00954169 to 0xff. Registers come from the printing
 // routine, the flags are those of the final `and byte [esi+0x8b], 0x7f`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00515aea
-void __cdecl FUN_00515aea(gp4::Regs* r) {
+void __cdecl LcdElem19_LapsToGo_ESI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -40,4 +41,4 @@ void __cdecl FUN_00515aea(gp4::Regs* r) {
     c.eflags = gp4::flags::merge(c.eflags, gp4::flags::logic8(cleared));
     *r = c;
 }
-GP4_IMPL(0x00515aea, FUN_00515aea, "regs(esi:ptr[0x94]:bytes, edi:ptr[0x40]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=readout_00515187+hudpos_00514def+ctabs_005153db")
+GP4_IMPL(0x00515aea, LcdElem19_LapsToGo_ESI, "regs(esi:ptr[0x94]:bytes, edi:ptr[0x40]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=readout_00515187+hudpos_00514def+ctabs_005153db")

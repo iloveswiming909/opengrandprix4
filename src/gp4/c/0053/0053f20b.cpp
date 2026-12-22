@@ -8,8 +8,9 @@
 // one of two entries of the `jmp [eax]` table at 0x53f25c (result >= 2 counts as 1); both entries lead
 // to the `ret` at 0x53f264. eax thus ends as 0x53f25c + 4 * min(result, 1) and the flags are those
 // of the `add eax, 0x53f25c`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053f20b
-void __cdecl FUN_0053f20b(gp4::Regs* r) {
+void __cdecl Phonebook_EditSelectedEntry(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -41,4 +42,4 @@ void __cdecl FUN_0053f20b(gp4::Regs* r) {
     c.eax = index + 0x0053f25cu;
     *r = c;
 }
-GP4_IMPL(0x0053f20b, FUN_0053f20b, "regs(edx:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+slots_007ab1a4; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0053f20b, Phonebook_EditSelectedEntry, "regs(edx:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+slots_007ab1a4; emu=skip:win32 PeekMessageA")

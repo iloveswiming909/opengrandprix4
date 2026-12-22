@@ -9,8 +9,9 @@ static __declspec(noinline) uint32_t SlotWord(uint32_t index) {
 // pointer table 0x006975ec; the 64 KiB map it points to is copied (forward byte copy, rep movsb) to
 // 0x009bf394. Every GPR is restored; the flags are those of `cmp bx, -1` when the slot is empty,
 // otherwise of `add ebx, 0x6975ec`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051c746
-void __cdecl FUN_0051c746(gp4::Regs* r) {
+void __cdecl TexSetup_Tex350_CopyTo9bf394(gp4::Regs* r) {
     const uint32_t slot = SlotWord(0x350u);
     uint32_t flags = gp4::flags::sub16(slot, 0xffffu);
     if (slot != 0xffffu) {
@@ -23,4 +24,4 @@ void __cdecl FUN_0051c746(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0051c746, FUN_0051c746, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tex_0051c746; wall=1800")
+GP4_IMPL(0x0051c746, TexSetup_Tex350_CopyTo9bf394, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tex_0051c746; wall=1800")

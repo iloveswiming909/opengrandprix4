@@ -11,7 +11,7 @@ struct WideText_005bf6f0 {
 // character). Returns 1/2 (link), 3/4 (italic) or 5 (variable) for a closing '>',
 // the same code + 0x400 for a newline, and 0 when no known tag starts the string.
 // FUNCTION: GP4 0x005bf6f0
-int __stdcall FUN_005bf6f0(const WideText_005bf6f0* text) {
+int __stdcall Text_RecogniseMarkupTag(const WideText_005bf6f0* text) {
     const uint16_t* s = text->Chars00;
     const unsigned int skip = (s[1] == 0x5c) ? 1 : 0;
     const uint16_t first = s[skip + 1];
@@ -38,4 +38,4 @@ int __stdcall FUN_005bf6f0(const WideText_005bf6f0* text) {
     }
     return 0;
 }
-GP4_IMPL(0x005bf6f0, FUN_005bf6f0, "stdcall(ptr[0x8]:{0:ptr[0x20]:{2:u32{=0x0049004c,0x004c005c,0x00540049,0x0049005c,0x00410056}, 6:u32{=0x004b004e,0x004e0049,0x004c0041,0x00410054,0x00490052}, 10:u32{=0x0000003e,0x0000000a,0x003e004b,0x000a004b,0x00430049,0x0049004c,0x00420041}, 14:u32{=0x0000003e,0x0000000a,0x003e0043,0x000a0043,0x0045004c}, 18:u32{=0x0000003e,0x0000000a}}}) -> i32")
+GP4_IMPL(0x005bf6f0, Text_RecogniseMarkupTag, "stdcall(ptr[0x8]:{0:ptr[0x20]:{2:u32{=0x0049004c,0x004c005c,0x00540049,0x0049005c,0x00410056}, 6:u32{=0x004b004e,0x004e0049,0x004c0041,0x00410054,0x00490052}, 10:u32{=0x0000003e,0x0000000a,0x003e004b,0x000a004b,0x00430049,0x0049004c,0x00420041}, 14:u32{=0x0000003e,0x0000000a,0x003e0043,0x000a0043,0x0045004c}, 18:u32{=0x0000003e,0x0000000a}}}) -> i32")

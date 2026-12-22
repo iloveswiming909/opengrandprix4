@@ -4,8 +4,9 @@
 // Menu item handler for the event edx = 2 (activation): runs the record setup 0x0052d617 (esi = item), the
 // empty routine 0x0052d66f, the redraw 0x0052d670 and 0x0052d6d0, then returns edx = 5. Any other event
 // only leaves the flags of `cmp edx, 2`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052d5f8
-void __cdecl FUN_0052d5f8(gp4::Regs* r) {
+void __cdecl MenuChoice_RunGuiChoiceOnClick_EDX(gp4::Regs* r) {
     const uint32_t event = r->edx;
     if (event == 2u) {
         gp4::Regs c = *r;
@@ -20,4 +21,4 @@ void __cdecl FUN_0052d5f8(gp4::Regs* r) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(event, 2u));
     }
 }
-GP4_IMPL(0x0052d5f8, FUN_0052d5f8, "regs(edx:u32{=2,2,0,1,3}, esi:ptr[0x40]:layout=mitem1_0052d5f8) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0052d5f8")
+GP4_IMPL(0x0052d5f8, MenuChoice_RunGuiChoiceOnClick_EDX, "regs(edx:u32{=2,2,0,1,3}, esi:ptr[0x40]:layout=mitem1_0052d5f8) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0052d5f8")

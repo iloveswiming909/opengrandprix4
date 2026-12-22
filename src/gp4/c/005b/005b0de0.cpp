@@ -16,7 +16,7 @@ struct Unknown_005b0de0 {
 // flag pairs (CountA08 pairs into +0x28, CountB0c pairs into +0x2c), each flag one byte equal to 1.
 // A wrong tag seeks back four bytes.
 // FUNCTION: GP4 0x005b0de0
-void __fastcall FUN_005b0de0(Unknown_005b0de0* self, void* /*edx*/) {
+void __fastcall MixFile_ReadGlob(Unknown_005b0de0* self, void* /*edx*/) {
     int32_t tag = static_cast<int32_t>(reinterpret_cast<uint32_t>(self));
     gp4::cdecl_<0x004d4790, uint32_t>(self->File30, reinterpret_cast<uint32_t>(&tag), 4u);
     if (tag == GP4_GLOBAL(int32_t, 0x009ed534)) {
@@ -47,4 +47,4 @@ void __fastcall FUN_005b0de0(Unknown_005b0de0* self, void* /*edx*/) {
         gp4::cdecl_<0x004d4720, int32_t>(file, -4, 1);
     }
 }
-GP4_IMPL(0x005b0de0, FUN_005b0de0, "thiscall(ptr[0x40]:{8:i32[-1..4], 0xc:i32[-1..4], 0x28:ptr[0x40]:bytes, 0x2c:ptr[0x40]:bytes, 0x30:ptr[0x20]:{0:ptr[0x400]:{0:u32{=0x424f4c47,0}, 8*0x3f8/1:u8{=0,1}}, 4:i32{=0x400}, 0xc:u32{=9}, 0x10:u32{=0}, 0x18:i32{=0x1000}}}) -> void")
+GP4_IMPL(0x005b0de0, MixFile_ReadGlob, "thiscall(ptr[0x40]:{8:i32[-1..4], 0xc:i32[-1..4], 0x28:ptr[0x40]:bytes, 0x2c:ptr[0x40]:bytes, 0x30:ptr[0x20]:{0:ptr[0x400]:{0:u32{=0x424f4c47,0}, 8*0x3f8/1:u8{=0,1}}, 4:i32{=0x400}, 0xc:u32{=9}, 0x10:u32{=0}, 0x18:i32{=0x1000}}}) -> void")

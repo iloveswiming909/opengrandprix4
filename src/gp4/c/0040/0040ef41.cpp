@@ -33,11 +33,13 @@ struct Unknown_0040ef41 {
 
 // Starts the delayed sound/effect slot (0x00418fd0, delay 0x7d0, scale 0x1388) that belongs to the
 // kind stored in bits 1..7 of the byte at +0x415 (kind 0, 1, 2, 3..5 -> tags 0xe, 0xf, 0x10, 0x11),
-// unless byte 0x007c2e75 is set. Kinds 6 and above, or DAT_0066d824 == 0, do nothing. eax ends as the
+// unless byte 0x007c2e75 is set. Kinds 6 and above, or g_dwRace_WinnerCarPtr == 0, do nothing. eax ends as the
 // tag (or, for kinds >= 6, with its low byte replaced by the kind); ecx and edx are preserved and
 // the flags are those of the last compare, test or of the callee.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dwRace_WinnerCarPtr.
 // FUNCTION: GP4 0x0040ef41
-void __cdecl FUN_0040ef41(gp4::Regs* r) {
+void __cdecl Radio_RaceFinishPositionMessage_ESI(gp4::Regs* r) {
     if (GP4_GLOBAL(uint32_t, 0x0066d824) == 0u) {
         r->eflags = (r->eflags & ~0x8d5u) | testFlags32(0u);
         return;
@@ -76,4 +78,4 @@ void __cdecl FUN_0040ef41(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040ef41, FUN_0040ef41, "regs(eax:u32, esi:ptr[0x420]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0040e949")
+GP4_IMPL(0x0040ef41, Radio_RaceFinishPositionMessage_ESI, "regs(eax:u32, esi:ptr[0x420]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0040e949")

@@ -19,8 +19,9 @@ struct Unknown_0040ad35 {
     uint32_t Flags2C;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040ad35
-void __cdecl FUN_0040ad35(gp4::Regs* r) {
+void __cdecl TrackSeg_FindPitSideBoundaryRunBeforeLapEnd_RetEAX_Unused(gp4::Regs* r) {
     const uint32_t mask = GP4_GLOBAL(int8_t, 0x00868582) < 0 ? 0x20u : 0x10u;
     uint32_t record = GP4_GLOBAL(uint32_t, 0x00866ecc) - 0x580u;
     for (;;) {
@@ -35,4 +36,4 @@ void __cdecl FUN_0040ad35(gp4::Regs* r) {
     r->eax = record + 0x160u;
     r->eflags = (r->eflags & ~0x8d5u) | additionFlags32(record, 0x160u);
 }
-GP4_IMPL(0x0040ad35, FUN_0040ad35, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=layout=records_0040ad35")
+GP4_IMPL(0x0040ad35, TrackSeg_FindPitSideBoundaryRunBeforeLapEnd_RetEAX_Unused, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=layout=records_0040ad35")

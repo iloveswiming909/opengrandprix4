@@ -4,8 +4,9 @@
 // the word [+0xb4]) into the 0x638d20 / 0x638d30 / 0x638d34 input values (full-scale 0x4000) and the word
 // [esi+0xee]. When the byte at 0x603c34 is 0xff, 0x638d20 is [esi+0xb4] * [0x603c38] >> 14 clamped to +-0x4000.
 // Leaves eax/edx as the last computation set them and the flags of the final TEST [esi+0x6f], 0x10.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004153c8
-void __cdecl FUN_004153c8(gp4::Regs* r) {
+void __cdecl Car_ReadDigitalControlsQ14_ESI(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t eax = r->eax;
     uint32_t edx = r->edx;
@@ -58,4 +59,4 @@ void __cdecl FUN_004153c8(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | (last == 0u ? 0x44u : 0u);
 }
-GP4_IMPL(0x004153c8, FUN_004153c8, "regs(eax:u32, edx:u32, esi:ptr[0xf6]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004153c8, Car_ReadDigitalControlsQ14_ESI, "regs(eax:u32, edx:u32, esi:ptr[0xf6]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

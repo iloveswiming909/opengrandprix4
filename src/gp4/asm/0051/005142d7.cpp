@@ -13,8 +13,9 @@ static void put_char(gp4::Regs& c, uint32_t ch) {
 // (0x0051fd6f, stored at 0x88fde0) as "d.ddd": the thousands digit (high nibble of the byte 0x88fde1), '.',
 // the hundreds digit, then the tens and units digits (bytes 0x88fde0). Registers and flags are those of the
 // last 0x0051f3bd call.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005142d7
-void __cdecl FUN_005142d7(gp4::Regs* r) {
+void __cdecl HudText_PutSignedSecondsDelta_EAXms_Unused(gp4::Regs* r) {
     gp4::Regs c = *r;
     int32_t value = static_cast<int32_t>(r->eax);
     uint32_t sign = 0x2bu;
@@ -44,4 +45,4 @@ void __cdecl FUN_005142d7(gp4::Regs* r) {
     put_char(c, (GP4_GLOBAL(uint8_t, 0x0088fde0) & 0xfu) + 0x30u);
     *r = c;
 }
-GP4_IMPL(0x005142d7, FUN_005142d7, "regs(eax:i32[-10100..10100], edi:ptr[0x40]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=readout_00515187+glyph_0051d329")
+GP4_IMPL(0x005142d7, HudText_PutSignedSecondsDelta_EAXms_Unused, "regs(eax:i32[-10100..10100], edi:ptr[0x40]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=readout_00515187+glyph_0051d329")

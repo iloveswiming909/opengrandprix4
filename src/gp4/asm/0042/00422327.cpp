@@ -20,12 +20,14 @@ static inline uint32_t subFlags(uint32_t left, uint32_t right) {
         | (left < right ? 1u : 0u);
 }
 
-// eax = index of a 16-byte record (x, y, z, ...) in the table behind DAT_0062a058, edx = body.
+// eax = index of a 16-byte record (x, y, z, ...) in the table behind g_dwPhysShape_VertexPtr, edx = body.
 // Stores the record's offset from the origin (0x62a064/68/6c) as three doubles at body+0xa0/a8/b0,
 // lets 0x00401ed3 dot them into body+0xc8, and returns that double rounded to an int (fistp), also
-// left in DAT_006f2bf4. ebp keeps the last integer difference; the flags are those of its sub.
+// left in g_nFpu_ScratchInt. ebp keeps the last integer difference; the flags are those of its sub.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dwPhysShape_VertexPtr, g_nFpu_ScratchInt.
 // FUNCTION: GP4 0x00422327
-void __cdecl FUN_00422327(gp4::Regs* r) {
+void __cdecl PhysShape_CalcVertexDepth_EAX(gp4::Regs* r) {
     const int32_t* record = reinterpret_cast<const int32_t*>(
         static_cast<uintptr_t>(GP4_GLOBAL(uint32_t, 0x0062a058) + (r->eax << 4)));
     uint8_t* body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edx));
@@ -47,4 +49,4 @@ void __cdecl FUN_00422327(gp4::Regs* r) {
     r->ebp = static_cast<uint32_t>(dz);
     r->eflags = (r->eflags & ~0x8d5u) | subFlags(static_cast<uint32_t>(record[2]), GP4_GLOBAL(uint32_t, 0x0062a06c));
 }
-GP4_IMPL(0x00422327, FUN_00422327, "regs(eax:u32[0..63], edx:ptr[0xd0]:f64) -> (eax, ebp, cf, pf, af, zf, sf, of); globals=layout=state_00422397")
+GP4_IMPL(0x00422327, PhysShape_CalcVertexDepth_EAX, "regs(eax:u32[0..63], edx:ptr[0xd0]:f64) -> (eax, ebp, cf, pf, af, zf, sf, of); globals=layout=state_00422397")

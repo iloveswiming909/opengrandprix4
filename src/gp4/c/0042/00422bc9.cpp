@@ -36,8 +36,9 @@ static __declspec(noinline) uint8_t* viewBody() {
 // emits its points into 0x00620fc0 (esi counts them) through 0x004229b2, 0x004229f5 or 0x00422a65 by
 // comparing [0x006082d4] with [0x006082e0] / [0x006082e4], until 0x15 points, the budget or the
 // count is reached; the emitted count is added to [0x006097cc].
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00422bc9
-void __cdecl FUN_00422bc9(gp4::Regs* r) {
+void __cdecl RigidBody_AddWheelRimContactPoints(gp4::Regs* r) {
     using namespace gp4::x87;
 
     GP4_GLOBAL(uint32_t, 0x006080bc) = 0x4000u;
@@ -149,4 +150,4 @@ void __cdecl FUN_00422bc9(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(before, c.esi);
 }
-GP4_IMPL(0x00422bc9, FUN_00422bc9, "regs() -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=view_00609860+state_0042430b+state_00422ac2+state_00424011+state_00422bc9")
+GP4_IMPL(0x00422bc9, RigidBody_AddWheelRimContactPoints, "regs() -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=view_00609860+state_0042430b+state_00422ac2+state_00424011+state_00422bc9")

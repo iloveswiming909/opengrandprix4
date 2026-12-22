@@ -20,8 +20,9 @@ static inline uint32_t Clamp7ad818(int32_t value) {
 // [0x007ad81d] == 0xff and [0x00645950] <= 2 (for 2 also [0x00a53ad0] == 0 or [0x00645954] == 0).
 // Key 0xbb held in the key bitmap (0x00510e04) steps it down by 4, else key 0xbd steps it up by 4.
 // eax = [0x00679d30] after the car compare; ecx is the 0x00510e04 result.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051ae76
-void __cdecl FUN_0051ae76(gp4::Regs* r) {
+void __cdecl Cockpit_AdjustViewAngleByPlusMinusKeys(gp4::Regs* r) {
     uint32_t flags;
     const uint8_t a = GP4_GLOBAL(uint8_t, 0x0066d7a4);
     if (a != 0u) {
@@ -71,4 +72,4 @@ void __cdecl FUN_0051ae76(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0051ae76, FUN_0051ae76, "regs() -> (eax, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keys_008245a0+gate_0051ae76")
+GP4_IMPL(0x0051ae76, Cockpit_AdjustViewAngleByPlusMinusKeys, "regs() -> (eax, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keys_008245a0+gate_0051ae76")

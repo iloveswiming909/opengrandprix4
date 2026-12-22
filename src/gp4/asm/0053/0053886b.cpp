@@ -5,8 +5,9 @@
 // (eax = 0xffffffff) the slot is removed with 0x00538921 (eax = the slot's address). ebx keeps the
 // incoming eax. The flags are those of `cmp eax, -1` when the slot is not live, else whatever the removal
 // leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053886b
-void __cdecl FUN_0053886b(gp4::Regs* r) {
+void __cdecl HandleHeap_Free_EAXhandle(gp4::Regs* r) {
     const uint32_t id = r->eax;
     r->ebx = id;
     gp4::call_regs(0x0053888e, *r);
@@ -19,4 +20,4 @@ void __cdecl FUN_0053886b(gp4::Regs* r) {
     r->eax = offset + 0x00829cacu;
     gp4::call_regs(0x00538921, *r);
 }
-GP4_IMPL(0x0053886b, FUN_0053886b, "regs(eax:u32) -> (eax, ebx, cf, pf, af, zf, sf, of); globals=layout=slots_005388ed+pool_00538921")
+GP4_IMPL(0x0053886b, HandleHeap_Free_EAXhandle, "regs(eax:u32) -> (eax, ebx, cf, pf, af, zf, sf, of); globals=layout=slots_005388ed+pool_00538921")

@@ -4,8 +4,9 @@
 // the (empty) routines 0x00531b03 / 0x00531b2e are called in between with the rect-corner
 // registers prepared in ebx/ebp/eax/ecx). Every GPR is restored by popal; the flags are those the
 // last 0x00531af4 call leaves (`and eax, 0xffff` of the incoming eax).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052aad1
-void __cdecl FUN_0052aad1(gp4::Regs* r) {
+void __cdecl LastMinuteChanges_DrawCurrentDriverMark_Stub(gp4::Regs* r) {
     const uint32_t value = r->eax;
 
     gp4::cdecl_<0x00531b03, void>();
@@ -24,4 +25,4 @@ void __cdecl FUN_0052aad1(gp4::Regs* r) {
 
     r->eflags = second.eflags;
 }
-GP4_IMPL(0x0052aad1, FUN_0052aad1, "regs(eax:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0052aad1, LastMinuteChanges_DrawCurrentDriverMark_Stub, "regs(eax:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

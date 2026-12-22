@@ -102,8 +102,9 @@ static inline bool compareRecords(const Unknown_0040ea7d_Rec* other, const Unkno
 // (signed difference), or when esi's byte is above ebx's and ebx's dword +0x1c is below esi's with
 // the byte difference of -1. All registers but eax are restored; the other flags are those of the
 // last compare, test or subtraction.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040ea7d
-void __cdecl FUN_0040ea7d(gp4::Regs* r) {
+void __cdecl Car_CalcGapToCarEBX_RetEAXmsOrNegLaps_CF(gp4::Regs* r) {
     const Unknown_0040ea7d_Rec* other = reinterpret_cast<const Unknown_0040ea7d_Rec*>(static_cast<uintptr_t>(r->ebx));
     const Unknown_0040ea7d_Rec* self = reinterpret_cast<const Unknown_0040ea7d_Rec*>(static_cast<uintptr_t>(r->esi));
 
@@ -114,4 +115,4 @@ void __cdecl FUN_0040ea7d(gp4::Regs* r) {
     r->eax = eax;
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d4u) | (rejected ? 1u : 0u);
 }
-GP4_IMPL(0x0040ea7d, FUN_0040ea7d, "regs(eax:u32, ebx:ptr[0xc8]:layout=pair_0040ea7d, esi:ptr[0xc8]:layout=pair_0040ea7d) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0040ea7d, Car_CalcGapToCarEBX_RetEAXmsOrNegLaps_CF, "regs(eax:u32, ebx:ptr[0xc8]:layout=pair_0040ea7d, esi:ptr[0xc8]:layout=pair_0040ea7d) -> (eax, cf, pf, af, zf, sf, of)")

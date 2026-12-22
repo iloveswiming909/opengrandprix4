@@ -20,8 +20,9 @@ static __declspec(noinline) int32_t tableEntry(const int32_t* base, int32_t inde
 // chosen rows (then 0x00512d3f on the copy) else 8 bytes retagged 2; other tags copy nothing.
 // Finally 0x00512d3f runs on [0x0088f5f8] + (0x0066d810 - 0x0066d7a4).
 // Outputs: eax, edx = 2, esi/edi advanced, flags of the last 0x00512d3f.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00512d68
-void __cdecl FUN_00512d68(gp4::Regs* r) {
+void __cdecl Savegame_PackPeriodicSnapshots_Keep3_EDI(gp4::Regs* r) {
     gp4::Regs c = *r;
 
     gp4::call_regs(0x00512ca2, c);
@@ -99,4 +100,4 @@ void __cdecl FUN_00512d68(gp4::Regs* r) {
     r->edi = reinterpret_cast<uint32_t>(dst);
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x00512d68, FUN_00512d68, "regs(edi:ptr[0x4e100]:bytes) -> (eax, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=walk_00512cc1+idx_00520b65+ring_00512d68")
+GP4_IMPL(0x00512d68, Savegame_PackPeriodicSnapshots_Keep3_EDI, "regs(edi:ptr[0x4e100]:bytes) -> (eax, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=walk_00512cc1+idx_00520b65+ring_00512d68")

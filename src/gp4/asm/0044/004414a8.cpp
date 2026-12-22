@@ -47,8 +47,9 @@ static inline uint8_t scaledShare(uint32_t value, uint32_t total) {
 // record in esi into four byte tables (row stride 0x2c, column = byte [row + 0x0066d936]), and the largest
 // share scaled by the signed factor [0x00602a9c] >> 14 into the matching dword table at 0x0066ec60. Registers
 // are restored; the flags are those of the final `shl eax, 2` on row * 0x2c.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004414a8
-void __cdecl FUN_004414a8(gp4::Regs* r) {
+void __cdecl TyreSet_StoreWheelWearToCurrentSet_ESI(gp4::Regs* r) {
     Unknown_Car* car = reinterpret_cast<Unknown_Car*>(static_cast<uintptr_t>(r->esi));
 
     const int32_t row = tableRow(car->Number7C);
@@ -77,4 +78,4 @@ void __cdecl FUN_004414a8(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | shl2Flags32(rowOffset2);
 }
-GP4_IMPL(0x004414a8, FUN_004414a8, "regs(esi:ptr[0x19c]:layout=rec_004414a8) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004414a8, TyreSet_StoreWheelWearToCurrentSet_ESI, "regs(esi:ptr[0x19c]:layout=rec_004414a8) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

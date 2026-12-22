@@ -12,9 +12,10 @@ struct Unknown_0044cad0 {
 
 // Stores the viewport (6 dwords) at +0x1c of the object and applies it to the device held at +8
 // (device vtable +0xa0 = SetViewport, called with the caller's viewport pointer); returns its HRESULT.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0044cad0
-int32_t __fastcall FUN_0044cad0(Unknown_0044cad0* self, void* /*edx*/, const D3DVIEWPORT8* viewport) {
+int32_t __fastcall D3DEngine_SetViewport(Unknown_0044cad0* self, void* /*edx*/, const D3DVIEWPORT8* viewport) {
     self->Viewport1c = *viewport;
     return self->Device08->SetViewport(viewport);
 }
-GP4_IMPL(0x0044cad0, FUN_0044cad0, "thiscall(ptr[0x40]:{8:ptr[16]:com=IDirect3DDevice8}, ptr[0x20]:bytes) -> i32")
+GP4_IMPL(0x0044cad0, D3DEngine_SetViewport, "thiscall(ptr[0x40]:{8:ptr[16]:com=IDirect3DDevice8}, ptr[0x20]:bytes) -> i32")

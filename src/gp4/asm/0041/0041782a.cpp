@@ -9,13 +9,14 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (value & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041782a
 // Copies per-car values from the four records of 0x006380d8 (ebx, set by 0x0041774e) into the
 // record at esi and the per-slot arrays at 0x0066fb80/0x0066fbd8/0x0066fc30/0x0066fc88, and
 // rounds two entries of the 0x60-byte-stride double table at 0x006020d8/0x00602108 into the
 // record (+0x228/+0x22c). eax ends as (byte [esi+0x202]) * 0x60, edx as the slot index
 // ((byte [esi+0x7c] & 0x3f) - 1, at most 0x15); the flags are those of that imul.
-void __cdecl FUN_0041782a(gp4::Regs* r) {
+void __cdecl CarPhys_StoreWorkStateToCar_ESI(gp4::Regs* r) {
     uint8_t* const rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     GP4_FIELD(int16_t, rec, 0x62) = static_cast<int16_t>(GP4_GLOBAL(int32_t, 0x00623c34) >> 8);
@@ -51,4 +52,4 @@ void __cdecl FUN_0041782a(gp4::Regs* r) {
     call.eflags = (r->eflags & ~0x8d5u) | flags;
     *r = call;
 }
-GP4_IMPL(0x0041782a, FUN_0041782a, "regs(esi:ptr[0x380]:bytes) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0041782a, CarPhys_StoreWorkStateToCar_ESI, "regs(esi:ptr[0x380]:bytes) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

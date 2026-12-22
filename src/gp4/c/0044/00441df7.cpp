@@ -11,8 +11,9 @@ static inline uint32_t parityFlag(uint32_t value) {
 // Word-sized twin of 0x00441de4: ax = n - 1 (n is the word at 0x00868556) is passed to 0x00441e0b, decremented and
 // the loop repeats while ax stays non-negative (at least once). Only ax changes (the high half of eax is kept); the
 // flags are those of the final 16-bit `dec ax`, whose CF is the one 0x00441e0b left.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00441df7
-void __cdecl FUN_00441df7(gp4::Regs* r) {
+void __cdecl FlagPost_ReapplyAll(gp4::Regs* r) {
     uint32_t ax = (static_cast<uint32_t>(GP4_GLOBAL(uint16_t, 0x00868556)) - 1u) & 0xffffu;
     gp4::Regs call = *r;
     uint32_t before;
@@ -30,4 +31,4 @@ void __cdecl FUN_00441df7(gp4::Regs* r) {
     r->eax = (r->eax & 0xffff0000u) | ax;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00441df7, FUN_00441df7, "regs(eax:u32, edx:u32, edi:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+records_008943a0+segw_00441e25+groups_00868556")
+GP4_IMPL(0x00441df7, FlagPost_ReapplyAll, "regs(eax:u32, edx:u32, edi:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+records_008943a0+segw_00441e25+groups_00868556")

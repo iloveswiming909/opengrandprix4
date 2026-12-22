@@ -14,8 +14,9 @@ static inline int32_t tableAt(uint32_t table, uint32_t index) {
 // of both rows, 0x009630e4.. = half the sum of the two points' (current - previous) steps. Then the
 // cross product 0x0050a7e0, whose result 0x0050a952 packs into the three bytes stored at 0x00871ca8.
 // pushal/popal restore every register; the flags are those left by 0x0050a952.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00554c52
-void __cdecl FUN_00554c52(gp4::Regs* r) {
+void __cdecl TrackBuild_CalcStripNormal_EBX(gp4::Regs* r) {
     const uint32_t index = r->ebx;
     const uint32_t pointA = GP4_ARRAY(uint8_t, 0x00875928)[index * 2];
     const uint32_t pointB = GP4_ARRAY(uint8_t, 0x00875928)[index * 2 + 1];
@@ -61,4 +62,4 @@ void __cdecl FUN_00554c52(gp4::Regs* r) {
 
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x00554c52, FUN_00554c52, "regs(ebx:u32[0..15]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x00963104:u32, 0x00875928*32/1:u8[0..13], 0x00871cb0*28/4:i32[-0x400000..0x400000], 0x00872ab0*28/4:i32[-0x400000..0x400000], 0x008738b0*28/4:i32[-0x400000..0x400000]}")
+GP4_IMPL(0x00554c52, TrackBuild_CalcStripNormal_EBX, "regs(ebx:u32[0..15]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x00963104:u32, 0x00875928*32/1:u8[0..13], 0x00871cb0*28/4:i32[-0x400000..0x400000], 0x00872ab0*28/4:i32[-0x400000..0x400000], 0x008738b0*28/4:i32[-0x400000..0x400000]}")

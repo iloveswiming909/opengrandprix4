@@ -10,8 +10,9 @@
 // the text printed (0x0054d211); for id 0x89f the empty routine 0x0054cb71 is called around the printing
 // with eax = 5 (inside a pushal/popal) and eax = 1. The colour is reset to 0x7fff (0x0054cc96).
 // pushal/popal restore every register; the flags are those the last 0x0054cc96 leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00539f53
-void __cdecl FUN_00539f53(gp4::Regs* r) {
+void __cdecl MenuDraw_TextButton(gp4::Regs* r) {
     const uint32_t record = r->esi;
     const uint32_t bits = GP4_FIELD(uint8_t, record, 0x1f);
     if ((bits & 0x10u) != 0u) {
@@ -72,4 +73,4 @@ void __cdecl FUN_00539f53(gp4::Regs* r) {
 
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x00539f53, FUN_00539f53, "regs(ebx:u32, ecx:u32, edx:u32, esi:ptr[0x40]:{4:u16,6:u16,8:u16,0xa:u16,0xc:u8{=0,1,2},0x12:u32{=0x89f,0,1,2,0x100,0xc3f},0x1f:u8{=0,0x10,0x20,0x30,0x80,0x90,0xa0,0xb0}}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+textout_0054d211+script_all_00835846+sel_0053aab9; gfields={0x00822248:i32{=0,100,0x4000,0x8000,0x10000,0x10100}}")
+GP4_IMPL(0x00539f53, MenuDraw_TextButton, "regs(ebx:u32, ecx:u32, edx:u32, esi:ptr[0x40]:{4:u16,6:u16,8:u16,0xa:u16,0xc:u8{=0,1,2},0x12:u32{=0x89f,0,1,2,0x100,0xc3f},0x1f:u8{=0,0x10,0x20,0x30,0x80,0x90,0xa0,0xb0}}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+textout_0054d211+script_all_00835846+sel_0053aab9; gfields={0x00822248:i32{=0,100,0x4000,0x8000,0x10000,0x10100}}")

@@ -9,13 +9,14 @@ struct SortNode {
     int32_t Key08;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054a09f
 // One bubble pass over the list whose first pointer is stored at [ebx]: whenever a node's key is
 // greater than its successor's, the two nodes swap places. (The original clears dl and never sets
 // it, so its "repeat while swapped" jump back to the start is never taken: exactly one pass.)
 // pushal/popal restore every register; the last flag writer is `or esi,esi` (esi == 0) or
 // `or dl,dl` (dl == 0), so the arithmetic flags are always ZF|PF.
-void __cdecl FUN_0054a09f(gp4::Regs* r) {
+void __cdecl CopyRects_SortByTop_OnePass_EBX(gp4::Regs* r) {
     SortNode* cell = (SortNode*)(uintptr_t)r->ebx;
 
     if (cell->Next00 != 0) {
@@ -42,4 +43,4 @@ void __cdecl FUN_0054a09f(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(0u));
 }
-GP4_IMPL(0x0054a09f, FUN_0054a09f, "regs(ebx:ptr[0x10]:layout=head_0054a09f) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0054a09f, CopyRects_SortByTop_OnePass_EBX, "regs(ebx:ptr[0x10]:layout=head_0054a09f) -> (cf, pf, af, zf, sf, of)")

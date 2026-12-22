@@ -27,17 +27,19 @@ static inline uint32_t shrdFlags(uint64_t product, uint32_t count) {
     return (previous & 1u) | resultFlags(result) | ((((previous ^ result) >> 31) & 1u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nCarPhys_ExtraForceZ, g_nCarPhys_Speed, g_nCar_HoldDecel_25FBit2, g_nMarshalPush_ForceMax, g_nMarshalPush_GainQ14, g_nMarshalPush_GainSlowQ14, g_nMarshalPush_SlowSpeed, g_nMarshalPush_TargetSpeed.
 // FUNCTION: GP4 0x00419eeb
-// Computes the signed 32-bit value DAT_00601ac0 from the car record at esi and leaves the
+// Computes the signed 32-bit value g_nCarPhys_ExtraForceZ from the car record at esi and leaves the
 // last eax/edx/flags of the taken path in the registers. Chosen by the record bytes:
 //   [+0x7a] & 0x20 set (the car is in the controlled mode):
 //       [+0x6f] bit 0 clear -> 0 (the flags of that test are left).
-//       else q = (+-DAT_00601cbc - DAT_00638ce0) * (|DAT_00638ce0| < DAT_00601cb8 ? DAT_00601cb0
-//       : DAT_00601cb4) >> 14 (sign of DAT_00601cbc flipped when [+0x71] & 0x10), then limited to
-//       the magnitude DAT_00601ca8.
+//       else q = (+-g_nMarshalPush_TargetSpeed - g_nCarPhys_Speed) * (|g_nCarPhys_Speed| < g_nMarshalPush_SlowSpeed ? g_nMarshalPush_GainSlowQ14
+//       : g_nMarshalPush_GainQ14) >> 14 (sign of g_nMarshalPush_TargetSpeed flipped when [+0x71] & 0x10), then limited to
+//       the magnitude g_nMarshalPush_ForceMax.
 //   [+0x7a] & 0x20 clear: 0 when [+0xfe] & 0x20 or when [+0x25f] bit 1 is clear (the flags of the
-//       last test stay), else (DAT_0062786c * word[+0xb2]) >> 3.
-void __cdecl FUN_00419eeb(gp4::Regs* r) {
+//       last test stay), else (g_nCar_HoldDecel_25FBit2 * word[+0xb2]) >> 3.
+void __cdecl CarPhys_CalcMarshalPushForce_ESI(gp4::Regs* r) {
     uint8_t* const rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t flags = 0;
 
@@ -92,4 +94,4 @@ void __cdecl FUN_00419eeb(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00419eeb, FUN_00419eeb, "regs(esi:ptr[0x267]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00419eeb, CarPhys_CalcMarshalPushForce_ESI, "regs(esi:ptr[0x267]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

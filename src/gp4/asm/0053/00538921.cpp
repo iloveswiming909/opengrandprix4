@@ -16,13 +16,14 @@ static __declspec(noinline) uint8_t* advance_byte(uint8_t* p) {
     return p + 1;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00538921
 // Removes the block of slot eax from the pool ([0x82fcac] is the used end): the slot's length (+0x0c)
 // is cleared, the bytes after the block (start + length .. [0x82fcac]) are moved down over it with a
 // forward `rep movsb`, every in-use slot (+0x0c != 0) whose start (+0x08) is not below the removed
 // block's start moves down by the length, and [0x82fcac] shrinks by the length. All GPRs are saved
 // and restored; the flags are those of the final `sub [0x82fcac], ebx`.
-void __cdecl FUN_00538921(gp4::Regs* r) {
+void __cdecl HandleHeap_RemoveEntryAndCompact_EAXentry(gp4::Regs* r) {
     Unknown_00538921_Slot* const target = reinterpret_cast<Unknown_00538921_Slot*>(static_cast<uintptr_t>(r->eax));
     const uint32_t length = target->Unknown0C;
     const uint32_t start = target->Unknown08;
@@ -50,4 +51,4 @@ void __cdecl FUN_00538921(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x0082fcac) = end - length;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(end, length));
 }
-GP4_IMPL(0x00538921, FUN_00538921, "regs(eax:rec[0x829cac,0x18,0..1023]) -> (cf, pf, af, zf, sf, of); globals=layout=pool_00538921")
+GP4_IMPL(0x00538921, HandleHeap_RemoveEntryAndCompact_EAXentry, "regs(eax:rec[0x829cac,0x18,0..1023]) -> (cf, pf, af, zf, sf, of); globals=layout=pool_00538921")

@@ -5,8 +5,9 @@
 // edx becomes 0 (flags of that `and`); when it is 0xff and edx is 5, or any other value, edx is kept (flags of
 // `cmp edx, 5`, resp. `cmp edx, 1`). When the selector byte is not 0xff, edx is cleared (flags of the
 // selector compare).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054e9f8
-void __cdecl FUN_0054e9f8(gp4::Regs* r) {
+void __cdecl IconBar_Handler0_SendMessage_NoAction(gp4::Regs* r) {
     const uint8_t selector = GP4_GLOBAL(uint8_t, 0x007aafd3);
     uint32_t arith = gp4::flags::sub8(selector, 0xffu);
     if (selector == 0xffu) {
@@ -25,4 +26,4 @@ void __cdecl FUN_0054e9f8(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0054e9f8, FUN_0054e9f8, "regs(edx:u32{0,1,1,5,5,2,0xffffffff}, esi:ptr[0x40]:bytes) -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0054e9f8, IconBar_Handler0_SendMessage_NoAction, "regs(edx:u32{0,1,1,5,5,2,0xffffffff}, esi:ptr[0x40]:bytes) -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

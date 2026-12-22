@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004125ce
-void __cdecl FUN_004125ce(gp4::Regs* r) {
+void __cdecl Sim_CalcPhysicsSubStep(gp4::Regs* r) {
     const uint32_t source = GP4_GLOBAL(uint32_t, 0x00603854);
     uint32_t scaled = (source << 16) / 128u;
     if ((scaled & 0xffffu) != 0u) {
@@ -20,4 +21,4 @@ void __cdecl FUN_004125ce(gp4::Regs* r) {
     // retains the preceding XOR EDX,EDX flags.
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x004125ce, FUN_004125ce, "regs() -> (eax,ecx,edx,ebp,cf,pf,af,zf,sf,of); globals=layout=state_004125ce")
+GP4_IMPL(0x004125ce, Sim_CalcPhysicsSubStep, "regs() -> (eax,ecx,edx,ebp,cf,pf,af,zf,sf,of); globals=layout=state_004125ce")

@@ -9,8 +9,9 @@
 // index; on the early exits eax/edx/ebx hold the loaded values. The flags are those of the last
 // flag writer (idiv leaves them): `neg eax` when folded, else `cmp ecx, [0x00866ed8]`, or the
 // compare against the pit start on the early exits.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00525205
-void __cdecl FUN_00525205(gp4::Regs* r) {
+void __cdecl TrackCam_CalcSegDistTargetToCamera(gp4::Regs* r) {
     GP4_GLOBAL(int32_t, 0x006f3ae0) = -1;
     GP4_GLOBAL(int32_t, 0x006f3ae4) = 0x14;
 
@@ -58,4 +59,4 @@ void __cdecl FUN_00525205(gp4::Regs* r) {
     r->ecx = 0x160u;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00525205, FUN_00525205, "regs() -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptrtab_00524fa4+ptrs_006f2f6c+ring_00525205")
+GP4_IMPL(0x00525205, TrackCam_CalcSegDistTargetToCamera, "regs() -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptrtab_00524fa4+ptrs_006f2f6c+ring_00525205")

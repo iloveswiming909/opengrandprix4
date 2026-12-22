@@ -4,20 +4,20 @@
 
 using namespace gp4::x87;
 
-#define DAT_00645950 GP4_GLOBAL(int32_t, 0x00645950)
-#define DAT_00a69878 GP4_GLOBAL(uint32_t, 0x00a69878)
-#define DAT_00a6987c GP4_GLOBAL(uint32_t, 0x00a6987c)
-#define DAT_00a69880 GP4_GLOBAL(int32_t, 0x00a69880)
+#define currentView GP4_GLOBAL(int32_t, 0x00645950)
+#define g_dwBridgeVar_878 GP4_GLOBAL(uint32_t, 0x00a69878)
+#define g_dwBridgeVar_87C GP4_GLOBAL(uint32_t, 0x00a6987c)
+#define g_dwBridgeVar_880 GP4_GLOBAL(int32_t, 0x00a69880)
 #define DAT_00ae6620 GP4_GLOBAL(uint32_t, 0x00ae6620)
 #define DAT_00ae6624 GP4_GLOBAL(uint32_t, 0x00ae6624)
-#define DAT_00a6e21c GP4_GLOBAL(uint8_t, 0x00a6e21c)
-#define DAT_00679bdc GP4_GLOBAL(int32_t, 0x00679bdc)
-#define DAT_007c2e6c GP4_GLOBAL(uint8_t, 0x007c2e6c)
+#define g_bView_ModeForRenderer GP4_GLOBAL(uint8_t, 0x00a6e21c)
+#define g_nCarCam_PositionIndex GP4_GLOBAL(int32_t, 0x00679bdc)
+#define g_bTwoPlayer_SecondHumanEnabled GP4_GLOBAL(uint8_t, 0x007c2e6c)
 #define DAT_00a66380 GP4_GLOBAL(int32_t, 0x00a66380)
-#define DAT_0064594c GP4_GLOBAL(int32_t, 0x0064594c)
+#define g_nView_Count GP4_GLOBAL(int32_t, 0x0064594c)
 #define DAT_00645968 GP4_GLOBAL(float, 0x00645968)
 #define DAT_00645958 GP4_GLOBAL(float, 0x00645958)
-#define DAT_00a4dc28 GP4_GLOBAL(uint8_t*, 0x00a4dc28)
+#define g_pD3DEngine GP4_GLOBAL(uint8_t*, 0x00a4dc28)
 
 #define DAT_005f0a30 GP4_GLOBAL(float, 0x005f0a30)
 #define DAT_005f0640 GP4_GLOBAL(float, 0x005f0640)
@@ -85,13 +85,14 @@ static Ext pow_005dbcd0(const Ext& base, const Ext& exp) {
 // pow-based fallback), integrates the keyboard nudge counter, computes the a532xx camera
 // globals, builds the projection matrix at 0x00a50ac8, mirrors it into the renderer object
 // and calls SetTransform(3, ...). Returns the stored height dword.
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bTwoPlayer_SecondHumanEnabled, g_bView_ModeForRenderer, g_dwBridgeVar_878, g_dwBridgeVar_87C, g_dwBridgeVar_880, g_nCarCam_PositionIndex, g_nView_Count, g_pD3DEngine.
 // FUNCTION: GP4 0x00493aa0
 int32_t __cdecl FUN_00493aa0() {
-    const int32_t view = DAT_00645950;
+    const int32_t view = currentView;
     if (view == -1) return view;
-    const uint32_t w = DAT_00a69878;
-    const uint32_t h = DAT_00a6987c;
-    int32_t acc = DAT_00a69880;
+    const uint32_t w = g_dwBridgeVar_878;
+    const uint32_t h = g_dwBridgeVar_87C;
+    int32_t acc = g_dwBridgeVar_880;
     float fov = 80.0f;
     float aspect = 1.6f;
     const uint32_t esi0 = DAT_00ae6620;
@@ -130,17 +131,17 @@ compute:
     }
 have_angle:
     {
-        uint8_t bl = DAT_00a6e21c;
+        uint8_t bl = g_bView_ModeForRenderer;
         bool flag = false;
         if (bl == 0xc0) {
-            if (DAT_00679bdc == 0xb) {
+            if (g_nCarCam_PositionIndex == 0xb) {
                 flag = true;
                 acc = ftol_005daabc(ext_f32(DAT_005f0a1c) / ext_f32(angle));
-                if (DAT_007c2e6c != 0) fov = 115.0f;
+                if (g_bTwoPlayer_SecondHumanEnabled != 0) fov = 115.0f;
             } else {
-                if (DAT_00679bdc == 9) {
+                if (g_nCarCam_PositionIndex == 9) {
                     acc = ftol_005daabc(ext_f32(DAT_005f0a1c) / ext_f32(angle));
-                    if (DAT_007c2e6c != 0) fov = 115.0f;
+                    if (g_bTwoPlayer_SecondHumanEnabled != 0) fov = 115.0f;
                 }
                 aspect = 1.2f;
             }
@@ -155,7 +156,7 @@ have_angle:
                                    ext_f32(DAT_005f051c)) *
                                   ext_f32(DAT_005f04e4) * ext_f32(DAT_00645968)) /
                                  ext_f32(angle));
-            bl = DAT_00a6e21c;
+            bl = g_bView_ModeForRenderer;
         }
 
         const uint32_t ecx = DAT_00ae6624;
@@ -181,7 +182,7 @@ have_angle:
         const Ext x2 = x * ext_f32(DAT_005f0828);
         const Ext m1 = ((fcom(ext_f32(DAT_005f09fc), x2) & 0x4100) != 0)
                            ? x2 : ext_f32(DAT_005f09fc);
-        const int32_t edx = DAT_0064594c;
+        const int32_t edx = g_nView_Count;
         DAT_00a533f8 = 0x460ca000u;
         DAT_00a4fbc0 = narrow_f32(m1);                      // fst dword keeps st0
         if (edx == 2)
@@ -223,7 +224,7 @@ have_angle:
         const float nf = narrow_f32(nearfar);
         GP4_GLOBAL(uint32_t, 0x00a50af4) = 0x3f800000u;     // m[11] = 1.0f
         GP4_GLOBAL(float, 0x00a50af0) = nf;                 // m[10] = q
-        uint8_t* const obj = DAT_00a4dc28;
+        uint8_t* const obj = g_pD3DEngine;
         GP4_GLOBAL(float, 0x00a50ac8) = narrow_f32(
             ext(DAT_005f07c0) / fptan(ext_f32(DAT_00a532a0) * ext(DAT_005f07c8)));
         GP4_GLOBAL(float, 0x00a50adc) = narrow_f32(

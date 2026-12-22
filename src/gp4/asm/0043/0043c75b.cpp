@@ -19,11 +19,12 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
         | ((~(left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043c75b
 // eax = car record. Returns in eax the sum of the three position terms 0x0043c608 + 0x0043c677 +
 // 0x0043c6fb computed for that car (esi = eax, ebx accumulates). All other registers are restored by
 // the push/pop pairs; the flags are those of the final `add eax, ebx`.
-void __cdecl FUN_0043c75b(gp4::Regs* r) {
+void __cdecl PitTime_EstimateTimeToOwnBox_EAXcar_RetEAX(gp4::Regs* r) {
     gp4::Regs saved = *r;
     gp4::Regs call = *r;
     call.st_in = 0;
@@ -41,4 +42,4 @@ void __cdecl FUN_0043c75b(gp4::Regs* r) {
     saved.eax = call.eax + call.ebx;
     *r = saved;
 }
-GP4_IMPL(0x0043c75b, FUN_0043c75b, "regs(eax:ptr[0x238]:layout=car_0043c677) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00432330+state_0043c677+segw_0043c608")
+GP4_IMPL(0x0043c75b, PitTime_EstimateTimeToOwnBox_EAXcar_RetEAX, "regs(eax:ptr[0x238]:layout=car_0043c677) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00432330+state_0043c677+segw_0043c608")

@@ -5,8 +5,8 @@
 #define DAT_00aa3598 GP4_GLOBAL(int32_t, 0x00aa3598)   // cached FUN_005b4740(0x14af) block pointer
 #define DAT_0082fcf1 GP4_GLOBAL(int32_t, 0x0082fcf1)
 #define DAT_0082fcf5 GP4_GLOBAL(int32_t, 0x0082fcf5)
-#define DAT_0082fcd0 GP4_GLOBAL(int32_t, 0x0082fcd0)
-#define DAT_0082fcd8 GP4_GLOBAL(int32_t, 0x0082fcd8)
+#define g_nDatalogGraph_ZoomRectX1 GP4_GLOBAL(int32_t, 0x0082fcd0)
+#define g_nDatalogGraph_ZoomRectX2 GP4_GLOBAL(int32_t, 0x0082fcd8)
 
 // The CRT float-to-int routine (0x005daabc): fistp qword under a truncating control word.
 static int32_t FToI(const gp4::x87::Ext& v) {
@@ -23,6 +23,7 @@ static int32_t FToI(const gp4::x87::Ext& v) {
 // the arg1 bitfields: ((arg1 & 0x1f) + ((arg1 & 0x3e0) + (arg1 & 0x7c00) * 8 - 0x40000) * 8) * 8.
 // Spec pins the callee path: 0x00b2dd0c non-null and table[0x14af] non-null with +0x30 = 0xb
 // so FUN_005b4740/FUN_005b6520 return a readable block; their null/!=0xb branches stay untested.
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nDatalogGraph_ZoomRectX1, g_nDatalogGraph_ZoomRectX2.
 // FUNCTION: GP4 0x004fe210
 void __stdcall FUN_004fe210(int32_t p1, uint32_t p2) {
     using namespace gp4::x87;
@@ -35,8 +36,8 @@ void __stdcall FUN_004fe210(int32_t p1, uint32_t p2) {
         const Ext scale = ext_f32(DAT_00abbc8c);
         DAT_0082fcf1 = FToI(scale * ext_f32(block[0]));
         DAT_0082fcf5 = FToI(scale * ext_f32(block[1]));
-        DAT_0082fcd0 = FToI(scale * ext_f32(block[2]));
-        DAT_0082fcd8 = FToI(scale * ext_f32(block[3]));
+        g_nDatalogGraph_ZoomRectX1 = FToI(scale * ext_f32(block[2]));
+        g_nDatalogGraph_ZoomRectX2 = FToI(scale * ext_f32(block[3]));
     }
     const uint32_t mid = (p2 & 0x3e0) + (p2 & 0x7c00) * 8 - 0x40000;
     const uint32_t offset = ((p2 & 0x1f) + mid * 8) << 3;

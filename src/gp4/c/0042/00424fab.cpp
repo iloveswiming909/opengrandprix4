@@ -29,10 +29,12 @@ struct Unknown_00424fab_Record {
 
 // Builds the rotation block at 0x00622dc8 from the record in esi (0x00401f8e), then rotates the
 // three words +0x58/+0x5a/+0x5c of the record (sign-extended, shifted left by 5, via
-// DAT_00623e18/1c/20) with 0x00401f02 and rounds the result (FISTP) into DAT_00623e30/34/38.
+// g_nRotVec_Body_X/1c/20) with 0x00401f02 and rounds the result (FISTP) into g_nRotVec_World_X/34/38.
 // Leaves edx = 0x00622dc8, eax = the last shifted value and the flags of that shift.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nRotVec_Body_X, g_nRotVec_World_X.
 // FUNCTION: GP4 0x00424fab
-void __cdecl FUN_00424fab(gp4::Regs* r) {
+void __cdecl PhysBody_CalcCarCoGOffsetWorld_ESI(gp4::Regs* r) {
     const Unknown_00424fab_Record* record =
         reinterpret_cast<const Unknown_00424fab_Record*>(static_cast<uintptr_t>(r->esi));
     uint8_t* body = GP4_ARRAY(uint8_t, 0x00622dc8);
@@ -65,4 +67,4 @@ void __cdecl FUN_00424fab(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(body));
     r->eflags = (r->eflags & ~0x8d5u) | shl5Flags(static_cast<uint32_t>(thirdValue));
 }
-GP4_IMPL(0x00424fab, FUN_00424fab, "regs(esi:ptr[0x60]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00424fab, PhysBody_CalcCarCoGOffsetWorld_ESI, "regs(esi:ptr[0x60]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

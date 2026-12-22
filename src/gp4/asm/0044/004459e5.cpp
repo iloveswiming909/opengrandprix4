@@ -22,8 +22,9 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
 // Finds the car record (22 records of 0x41c bytes at 0x0066fef0) whose car number byte +0x7c equals al. Found: eax =
 // the record address, CF clear, other flags those of the equal compare (ZF, PF). Not found: eax unchanged, CF set,
 // other flags those of the last `add esi, 0x41c`. ecx and esi are saved and restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004459e5
-void __cdecl FUN_004459e5(gp4::Regs* r) {
+void __cdecl Car_FindByIdByte_AL_RetEAX_CF(gp4::Regs* r) {
     const uint8_t key = static_cast<uint8_t>(r->eax);
     uint32_t record = 0x0066fef0u;
     uint32_t flags = 0u;
@@ -41,4 +42,4 @@ void __cdecl FUN_004459e5(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | (flags & ~1u) | carry;
 }
-GP4_IMPL(0x004459e5, FUN_004459e5, "regs(eax:u32[0..63]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=carno_0066ff6c")
+GP4_IMPL(0x004459e5, Car_FindByIdByte_AL_RetEAX_CF, "regs(eax:u32[0..63]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=carno_0066ff6c")

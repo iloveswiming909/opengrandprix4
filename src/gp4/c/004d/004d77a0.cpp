@@ -19,7 +19,7 @@ struct Unknown_4d77a0 {
 #pragma pack(pop)
 
 // FUNCTION: GP4 0x004d77a0
-void __fastcall FUN_004d77a0(Unknown_4d77a0* self, void* /*edx*/) {
+void __fastcall GPAudio_Shutdown(Unknown_4d77a0* self, void* /*edx*/) {
     self->Flag08 = 0;
     if (self->Holder234 != nullptr) {
         self->Holder234->Method08();
@@ -27,4 +27,4 @@ void __fastcall FUN_004d77a0(Unknown_4d77a0* self, void* /*edx*/) {
         self->Holder234 = nullptr;
     }
 }
-GP4_IMPL(0x004d77a0, FUN_004d77a0, "thiscall(ptr[0x274]:layout=gpaudio_004d77a0) -> void")
+GP4_IMPL(0x004d77a0, GPAudio_Shutdown, "thiscall(ptr[0x274]:layout=gpaudio_004d77a0) -> void")

@@ -22,8 +22,9 @@ static __declspec(noinline) uint32_t record_address(uint32_t index) {
     return (((index - GP4_GLOBAL(uint32_t, 0x00829710)) & 0x1fffu) << 4) + GP4_GLOBAL(uint32_t, 0x00829278);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00536b33
-void __cdecl FUN_00536b33(gp4::Regs* r) {
+void __cdecl LzPack_Encode_ESI_ECX_ToEDI_CF(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -169,4 +170,4 @@ void __cdecl FUN_00536b33(gp4::Regs* r) {
     c.eflags = gp4::flags::merge(c.eflags, gp4::flags::sub32(dst, start) & ~gp4::flags::CF);
     *r = c;
 }
-GP4_IMPL(0x00536b33, FUN_00536b33, "regs(ecx:u32{=0,1,2,3,5,6,7,8,0xb,0xc,0x10,0x18,0x20,0x30,0x3f,0x40,0x40,0x40,0x80000000}, edx:u32, ebp:u32, esi:ptr[0x50]:u8{=0,0,0,1,2}, edi:ptr[0x100]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x00829278:ptr[0x20000]:bytes, 0x00829704:u32{=0xfffffffe}}")
+GP4_IMPL(0x00536b33, LzPack_Encode_ESI_ECX_ToEDI_CF, "regs(ecx:u32{=0,1,2,3,5,6,7,8,0xb,0xc,0x10,0x18,0x20,0x30,0x3f,0x40,0x40,0x40,0x80000000}, edx:u32, ebp:u32, esi:ptr[0x50]:u8{=0,0,0,1,2}, edi:ptr[0x100]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x00829278:ptr[0x20000]:bytes, 0x00829704:u32{=0xfffffffe}}")

@@ -19,8 +19,9 @@ static inline uint32_t subFlags(uint32_t left, uint32_t right) {
         | (left < right ? 1u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040fff2
-void __cdecl FUN_0040fff2(gp4::Regs* r) {
+void __cdecl WingDmg_GetBothWingsFrontShareFactor_RetEDX(gp4::Regs* r) {
     // 0x40ffaa picks edx from [esi+0x40]; 0x40ff8b then picks the second selector
     gp4::Regs call = *r;
     gp4::call_regs(0x0040ffaa, call);
@@ -46,4 +47,4 @@ void __cdecl FUN_0040fff2(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040fff2, FUN_0040fff2, "regs(esi:ptr[0x48]:bytes) -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040fff2, WingDmg_GetBothWingsFrontShareFactor_RetEDX, "regs(esi:ptr[0x48]:bytes) -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

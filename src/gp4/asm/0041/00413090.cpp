@@ -35,8 +35,9 @@ static inline int32_t absolute(int32_t value) {
     return value < 0 ? static_cast<int32_t>(0u - static_cast<uint32_t>(value)) : value;
 }
 
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dwTrackSeg_PitFirstSegPtr.
 // FUNCTION: GP4 0x00413090
-// edi is a 0x160-byte record pointer. Records below the pointer in DAT_00891500 hold a table index at
+// edi is a 0x160-byte record pointer. Records below the pointer in g_dwTrackSeg_PitFirstSegPtr hold a table index at
 // +0xb6: index 0 leaves eax untouched (CF clear, the flags of the "or"); otherwise eax = the largest
 // absolute value of the dwords +0x20/+0x24/+0x28 of the 0x40-byte entry 0x00626fb8 + index * 0x40 (edx =
 // the last absolute value, flags of the last cmp with CF set by stc). Other records give

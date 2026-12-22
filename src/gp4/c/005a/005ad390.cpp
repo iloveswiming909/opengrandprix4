@@ -49,7 +49,7 @@ typedef void(__fastcall* Method80_t)(CAAudioDriverDX8EAX*, void*, uint32_t);
 // property set (+0x278, the pEAXSource table) and resets the channel's 3D parameters (+0x218).
 // Called by PlayVoice (0x005acad0). The object vtable is a test stub at slot +0x80.
 // FUNCTION: GP4 0x005ad390
-int32_t __fastcall FUN_005ad390(CAAudioDriverDX8EAX* self, void* /*edx*/, uint32_t id,
+int32_t __fastcall CAAudioDriverDX8EAX_CreateChannelBuffer(CAAudioDriverDX8EAX* self, void* /*edx*/, uint32_t id,
         int32_t bufferBytes, int32_t bits, int32_t rate, int32_t /*unused*/,
         uint8_t flag7, uint8_t want3D, int32_t channels) {
     if (self->mode_04c == 0 || self->mode_04c == 1 || self->mode_04c == 2) {
@@ -156,4 +156,4 @@ int32_t __fastcall FUN_005ad390(CAAudioDriverDX8EAX* self, void* /*edx*/, uint32
     }
     return 0;
 }
-GP4_IMPL(0x005ad390, FUN_005ad390, "thiscall(ptr[0x290]:{0:ptr[0x84]:{0x80:u32{=0x0046b3c0}}, 0x36:u16[0..5], 0x39:u8{=0,1}, 0x4c:i32{=0,1,2,3,3,3}, 0x1a4:ptr[16]:com=IDirectSound8, 0x194:u8{=0,1}, 0x195:u8{=0,1}, 0x25c:ptr[0x40]:i32{=0,0,1}, 0x260:ptr[0x40]:bytes, 0x264:u32{=0,1}, 0x274:u8{=1,2}, 0x278:ptr[0x40]:i32{=0,0,0,1}, 0x284:u32{=0,1}, 0x288:u8{=1}}, i32[0..15], i32{0,0x400,0x1000,0x2000}, i32{8,16}, i32{8000,11025,22050,44100}, i32, i32{=0,1}, i32{=0,1}, i32{1,2}) -> i32")
+GP4_IMPL(0x005ad390, CAAudioDriverDX8EAX_CreateChannelBuffer, "thiscall(ptr[0x290]:{0:ptr[0x84]:{0x80:u32{=0x0046b3c0}}, 0x36:u16[0..5], 0x39:u8{=0,1}, 0x4c:i32{=0,1,2,3,3,3}, 0x1a4:ptr[16]:com=IDirectSound8, 0x194:u8{=0,1}, 0x195:u8{=0,1}, 0x25c:ptr[0x40]:i32{=0,0,1}, 0x260:ptr[0x40]:bytes, 0x264:u32{=0,1}, 0x274:u8{=1,2}, 0x278:ptr[0x40]:i32{=0,0,0,1}, 0x284:u32{=0,1}, 0x288:u8{=1}}, i32[0..15], i32{0,0x400,0x1000,0x2000}, i32{8,16}, i32{8000,11025,22050,44100}, i32, i32{=0,1}, i32{=0,1}, i32{1,2}) -> i32")

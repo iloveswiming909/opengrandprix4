@@ -24,11 +24,13 @@ static inline uint32_t cmpFlags8(uint32_t lhs, uint32_t rhs) {
         | ((((lhs ^ rhs) & (lhs ^ result)) & 0x80u) != 0u ? 0x800u : 0u);
 }
 
-// When either of the bytes 0x00639652 / 0x00639650 is set and DAT_00601ba5 is not 1, sets
-// DAT_00601ba5 to 7. AL carries the value read from DAT_00601ba5 (then 7) on those paths;
+// When either of the bytes 0x00639652 / 0x00639650 is set and g_bLateral_SavedRefMode is not 1, sets
+// g_bLateral_SavedRefMode to 7. AL carries the value read from g_bLateral_SavedRefMode (then 7) on those paths;
 // the flags are those of the last test or compare.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bLateral_SavedRefMode.
 // FUNCTION: GP4 0x0041368e
-void __cdecl FUN_0041368e(gp4::Regs* r) {
+void __cdecl SteerProbe_ForcePitRefModeIfPitRoute(gp4::Regs* r) {
     const uint32_t first = GP4_GLOBAL(uint8_t, 0x00639652);
     uint32_t flags = testFlags8(first);
     if (first == 0u) {
@@ -48,4 +50,4 @@ void __cdecl FUN_0041368e(gp4::Regs* r) {
     r->eax = (r->eax & 0xffffff00u) | state;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041368e, FUN_0041368e, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0041368e, SteerProbe_ForcePitRefModeIfPitRoute, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

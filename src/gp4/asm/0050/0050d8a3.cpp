@@ -45,8 +45,9 @@ static void shade_rows(uint8_t* dst, const uint8_t* src, const uint8_t* shades, 
     }
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0050d8a3
-void __cdecl FUN_0050d8a3(gp4::Regs* r) {
+void __cdecl TyreMarks_MidRow_ShadeTrackEdges_EBX_EDI(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
     uint8_t* dst = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     const uint16_t* slots = GP4_ARRAY(uint16_t, 0x009e1b20);
@@ -82,4 +83,4 @@ void __cdecl FUN_0050d8a3(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x0073d23c) = (uint32_t)(d >> 32);
     shade_rows(dst, data + 0x7d, shades, q, d);
 }
-GP4_IMPL(0x0050d8a3, FUN_0050d8a3, "regs(ebx:ptr[0x1d0]:bytes, edi:ptr[0x560]+0x70:bytes) -> (); gfields={0x009e239c:u16{=0,4,0xffff}, 0x009e23a0:u16{=0,4,0xffff}, 0x006975ec*5/4:ptr[0x11900]:bytes, 0x0073d198:i32[-300..300]}")
+GP4_IMPL(0x0050d8a3, TyreMarks_MidRow_ShadeTrackEdges_EBX_EDI, "regs(ebx:ptr[0x1d0]:bytes, edi:ptr[0x560]+0x70:bytes) -> (); gfields={0x009e239c:u16{=0,4,0xffff}, 0x009e23a0:u16{=0,4,0xffff}, 0x006975ec*5/4:ptr[0x11900]:bytes, 0x0073d198:i32[-300..300]}")

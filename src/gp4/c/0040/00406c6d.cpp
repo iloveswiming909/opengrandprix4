@@ -30,8 +30,9 @@ static inline void publish(gp4::Regs* r, const gp4::Regs& c, uint32_t flags) {
 // the closest refined candidate (smallest 0x00629edc) is remembered in 0x006278dc/e0/e4. When the
 // walk ends, CF = 1 with edi/eax = the remembered candidate, or CF = 0 when there was none. The
 // result of every success is also published in 0x00629f04 / 0x00629f0c.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00406c6d
-void __cdecl FUN_00406c6d(gp4::Regs* r) {
+void __cdecl TrackPos_ScanAllSegsBackward_BestMatch_CF(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x006278dc) = 0x7fffffffu;
     GP4_GLOBAL(uint32_t, 0x006278e4) = 0u;
     uint32_t counter = static_cast<uint32_t>(GP4_GLOBAL(uint16_t, 0x00868558)) + 2u;
@@ -103,4 +104,4 @@ void __cdecl FUN_00406c6d(gp4::Regs* r) {
     // best == 0: clc leaves the flags of the test with CF clear
     publish(r, c, flags);
 }
-GP4_IMPL(0x00406c6d, FUN_00406c6d, "regs(edi:rec[0x8943a0,0x160,0..14]) -> (eax, ebx, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_00406ac7+ring_0040aec5+state_004067ea+scan_00406d4b+state_0040bce6")
+GP4_IMPL(0x00406c6d, TrackPos_ScanAllSegsBackward_BestMatch_CF, "regs(edi:rec[0x8943a0,0x160,0..14]) -> (eax, ebx, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_00406ac7+ring_0040aec5+state_004067ea+scan_00406d4b+state_0040bce6")

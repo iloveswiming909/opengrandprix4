@@ -3,8 +3,9 @@
 
 // Sets the flags: `cmp ebx, 10`; when ebx == 10 they are replaced by those of `or eax, eax`
 // (CF = OF = AF = 0, ZF/SF/PF from eax). Only eflags changes.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00551809
-void __cdecl FUN_00551809(gp4::Regs* r) {
+void __cdecl RemovedCheck_EBXis0A_Unreferenced(gp4::Regs* r) {
     const uint32_t eax = r->eax;
     const uint32_t ebx = r->ebx;
     uint32_t f = gp4::flags::sub32(ebx, 0x0au);              // cmp ebx, 0xa
@@ -13,4 +14,4 @@ void __cdecl FUN_00551809(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, f);
 }
-GP4_IMPL(0x00551809, FUN_00551809, "regs(eax:u32, ebx:u32[0..15]) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00551809, RemovedCheck_EBXis0A_Unreferenced, "regs(eax:u32, ebx:u32[0..15]) -> (cf, pf, af, zf, sf, of)")

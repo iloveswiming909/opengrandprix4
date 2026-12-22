@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051c6c3
 // Builds a 6-bin histogram of a texture's row bytes. The word at 0x9e1b20 + 0x34d * 2 (= 0x9e21ba)
 // is 0xffff (none) or a byte offset of a 0x20-byte entry of the texture table at 0x6975ec; the
@@ -13,7 +14,7 @@ static __declspec(noinline) uint32_t SlotWord(uint32_t index) {
     return GP4_ARRAY(uint16_t, 0x009e1b20)[index];
 }
 
-void __cdecl FUN_0051c6c3(gp4::Regs* r) {
+void __cdecl TexSetup_Tex34D_CountValueShares(gp4::Regs* r) {
     uint32_t* bins = GP4_ARRAY(uint32_t, 0x00937de8);
     for (uint32_t i = 0; i < 6u; ++i) {
         bins[i] = 0u;
@@ -49,4 +50,4 @@ void __cdecl FUN_0051c6c3(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, f);
 }
-GP4_IMPL(0x0051c6c3, FUN_0051c6c3, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tex_0051c6c3")
+GP4_IMPL(0x0051c6c3, TexSetup_Tex34D_CountValueShares, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tex_0051c6c3")

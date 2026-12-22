@@ -5,8 +5,9 @@
 // found, esi advanced past the token, eax = the matching table entry). On a match eax becomes the dword
 // at entry +4 (the handler / value); on a miss (carry set) eax stays the entry pointer the matcher left.
 // The matcher keeps ebx/ecx/edi; the flags are the matcher's.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054c4c3
-void __cdecl FUN_0054c4c3(gp4::Regs* r) {
+void __cdecl SysCfg_ParseBoolWord_ESI_CF(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -20,4 +21,4 @@ void __cdecl FUN_0054c4c3(gp4::Regs* r) {
     r->esi = c.esi;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0054c4c3, FUN_0054c4c3, "regs(esi:ptr[0x40]:layout=kw_0054c4c3) -> (eax, esi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0054c4c3, SysCfg_ParseBoolWord_ESI_CF, "regs(esi:ptr[0x40]:layout=kw_0054c4c3) -> (eax, esi, cf, pf, af, zf, sf, of)")

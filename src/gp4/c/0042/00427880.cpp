@@ -25,12 +25,13 @@ static inline uint32_t logicFlags(uint32_t result) {
         | ((result & 0x80000000u) != 0u ? 0x80u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00427880
 // ecx = signed input, esi = record. Converts |ecx| << 18 / [0x603854] into a
 // quotient, compares it against |[esi+0x284] - quotient| scaled by the larger of
 // [esi+0x98] >> 8 and [0x6247b0], and stores a clamped, sign-restored result at
 // 0x006247b8. ebp is left holding the signed difference.
-void __cdecl FUN_00427880(gp4::Regs* r) {
+void __cdecl CornerAccelLimit_CalcFromTurnRateReserve(gp4::Regs* r) {
     const uint8_t* const rec = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     int32_t input = static_cast<int32_t>(r->ecx);
@@ -87,4 +88,4 @@ void __cdecl FUN_00427880(gp4::Regs* r) {
     r->ebp = ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00427880, FUN_00427880, "regs(ecx:i32[-0xffffff..0xffffff], esi:ptr[0x2a0]:layout=rec_00427880) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_00427880")
+GP4_IMPL(0x00427880, CornerAccelLimit_CalcFromTurnRateReserve, "regs(ecx:i32[-0xffffff..0xffffff], esi:ptr[0x2a0]:layout=rec_00427880) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_00427880")

@@ -15,8 +15,9 @@ static inline uint32_t addFlags(uint32_t left, uint32_t right, uint32_t result) 
         | ((~(left ^ right) & (left ^ result) & 0x80000000u) >> 20);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004031ed
-void __cdecl FUN_004031ed(gp4::Regs* r) {
+void __cdecl KerbProfile_LerpHeightInSection_ESI_ECXdist(gp4::Regs* r) {
     // ebp and edx are pushed and popped: eax and the flags of the final `add` are the outputs.
     // esi is a byte offset into the 16-byte-stride tables at 0x868598 and 0x86c598 (the two
     // interpolation endpoints are the dwords at +0 and +4 of each entry).
@@ -46,4 +47,4 @@ void __cdecl FUN_004031ed(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(scaled, base, result);
 }
-GP4_IMPL(0x004031ed, FUN_004031ed, "regs(ecx:i32, esi:u32[0..0x3f0]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004031ed, KerbProfile_LerpHeightInSection_ESI_ECXdist, "regs(ecx:i32, esi:u32[0..0x3f0]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

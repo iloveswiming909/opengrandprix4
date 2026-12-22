@@ -37,13 +37,15 @@ struct Unknown_0042a120_Record {
     uint32_t Unknown114;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bAiTraffic_NewPairSideFlags, g_wAiTraffic_NewLaneState.
 // FUNCTION: GP4 0x0042a120
 // esi = a car-like record whose word +0xea is a signed direction (0 = none), ebx = a second record. The result goes
-// to DAT_0060414c (byte) and DAT_0060414e (word, +-0x10 / +-8 / 0) and CF comes back clear. With a nonzero word
+// to g_bAiTraffic_NewPairSideFlags (byte) and g_wAiTraffic_NewLaneState (word, +-0x10 / +-8 / 0) and CF comes back clear. With a nonzero word
 // and ebx == dword +0x114 of esi nothing is stored and CF comes back set. The low words of edx and ecx change
 // (dx = the loaded word with dl cleared / the selector byte, cx = the stored word); the flags are those of the
 // last flag writer before the final "clc".
-void __cdecl FUN_0042a120(gp4::Regs* r) {
+void __cdecl AiTraffic_CalcLaneStateVsCarEBX_CF(gp4::Regs* r) {
     const Unknown_0042a120_Record* self = reinterpret_cast<const Unknown_0042a120_Record*>(static_cast<uintptr_t>(r->esi));
     const Unknown_0042a120_Record* other = reinterpret_cast<const Unknown_0042a120_Record*>(static_cast<uintptr_t>(r->ebx));
 
@@ -122,4 +124,4 @@ void __cdecl FUN_0042a120(gp4::Regs* r) {
     r->ecx = (r->ecx & 0xffff0000u) | wordOut;
     r->eflags = (r->eflags & ~0x8d5u) | (flags & ~1u);
 }
-GP4_IMPL(0x0042a120, FUN_0042a120, "regs(ebx:rec[0x66fef0,0x41c,0..21], ecx:u32, edx:u32, esi:rec[0x66fef0,0x41c,0..21]) -> (ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+link_0042a120")
+GP4_IMPL(0x0042a120, AiTraffic_CalcLaneStateVsCarEBX_CF, "regs(ebx:rec[0x66fef0,0x41c,0..21], ecx:u32, edx:u32, esi:rec[0x66fef0,0x41c,0..21]) -> (ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+link_0042a120")

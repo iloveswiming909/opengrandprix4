@@ -1,12 +1,13 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042a278
 // Picks which of two car-record routines to run for the record in esi: 0x0042ba87 when the target
 // car (dword +0x124, which also goes to ebx) has bit 6 of +0xfe set and bit 4 clear, or, with bit 6
 // clear, from the signed words +0x90 / +0x94 (|difference| >= 0x200 and moving away from zero, or
 // +0x94 negative); 0x0042bae4 otherwise. The callee's CF and flags are the result (the stc / clc
 // tails only copy its CF). dx keeps |+0x90 - +0x94| or +0x90 on the paths that reach the callee.
-void __cdecl FUN_0042a278(gp4::Regs* r) {
+void __cdecl AiTraffic_StartPairBesideCar124_CF(gp4::Regs* r) {
     uint8_t* const rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t target = GP4_FIELD(uint32_t, rec, 0x124);
     r->ebx = target;
@@ -42,4 +43,4 @@ void __cdecl FUN_0042a278(gp4::Regs* r) {
         *r = callee;
     }
 }
-GP4_IMPL(0x0042a278, FUN_0042a278, "regs(esi:ptr[0x420]:layout=car_0042ba87+car_0042a278, edx:u32) -> (ebx, edx, cf, pf, af, zf, sf, of); globals=layout=state_00403800+state_004059ef+eq_0042ba87")
+GP4_IMPL(0x0042a278, AiTraffic_StartPairBesideCar124_CF, "regs(esi:ptr[0x420]:layout=car_0042ba87+car_0042a278, edx:u32) -> (ebx, edx, cf, pf, af, zf, sf, of); globals=layout=state_00403800+state_004059ef+eq_0042ba87")

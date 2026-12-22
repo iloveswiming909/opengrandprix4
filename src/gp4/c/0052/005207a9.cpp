@@ -8,8 +8,9 @@
 // by 8 and wraps to 0 once the cursor reaches the buffer end. Registers: esi = the record, dl =
 // byte 0's record part, ax = (word & 0x7f00) | record[+0x6d], ebx = the new offset, flags of the
 // final `sub ebx, [0x007a8e28]`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005207a9
-void __cdecl FUN_005207a9(gp4::Regs* r) {
+void __cdecl ReplayInput_RecordPlayerCarToRing(gp4::Regs* r) {
     const uint32_t record = GP4_GLOBAL(uint32_t, 0x0066d820);
     if (record == 0u) {
         r->eax = 0u;
@@ -43,4 +44,4 @@ void __cdecl FUN_005207a9(gp4::Regs* r) {
     r->ebx = offset;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x005207a9, FUN_005207a9, "regs(edx:u32) -> (eax, edx, esi, ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00437888+fill_005204d0+event_005207a9")
+GP4_IMPL(0x005207a9, ReplayInput_RecordPlayerCarToRing, "regs(edx:u32) -> (eax, edx, esi, ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00437888+fill_005204d0+event_005207a9")

@@ -6,8 +6,9 @@
 // the pair 1/0), marks [0x009e7f14] = 1 and builds the four bounds 0x00934f54 = [0x008751e8] + o1,
 // 0x00934f58 = [0x008751e4] - o2, 0x00934f5c = [0x008751e0] + o3, 0x00934f60 = [0x008751dc] - o4.
 // eax is left with the last difference and the flags are those of the last `sub`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005500b0
-void __cdecl FUN_005500b0(gp4::Regs* r) {
+void __cdecl RainDrops_SetScreenClipRect(gp4::Regs* r) {
     uint32_t o1;
     uint32_t o2;
     uint32_t o3;
@@ -39,4 +40,4 @@ void __cdecl FUN_005500b0(gp4::Regs* r) {
     r->eax = last;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(top, o4));
 }
-GP4_IMPL(0x005500b0, FUN_005500b0, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x007ad844:u8{=0,1,0xff}}")
+GP4_IMPL(0x005500b0, RainDrops_SetScreenClipRect, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x007ad844:u8{=0,1,0xff}}")

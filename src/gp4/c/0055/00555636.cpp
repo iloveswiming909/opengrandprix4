@@ -11,8 +11,9 @@
 static __declspec(noinline) void Call553ab7(gp4::Regs* r) { gp4::call_regs(0x00553ab7, *r); }
 static __declspec(noinline) void Call553aef(gp4::Regs* r) { gp4::call_regs(0x00553aef, *r); }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00555636
-void __cdecl FUN_00555636(gp4::Regs* r) {
+void __cdecl TrackSeg_CalcNegBoundary_EDI_RetEAXdist_EBPinvCos(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     const uint32_t savedEcx = (r->ecx & ~0xffu) | 0x20u;
     r->ecx = savedEcx;
@@ -91,4 +92,4 @@ void __cdecl FUN_00555636(gp4::Regs* r) {
     r->eax = distance;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00555636, FUN_00555636, "regs(ecx:u32, edi:ptr[0x158]:bytes) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:f64+layout=multiply_0040ce7b")
+GP4_IMPL(0x00555636, TrackSeg_CalcNegBoundary_EDI_RetEAXdist_EBPinvCos, "regs(ecx:u32, edi:ptr[0x158]:bytes) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:f64+layout=multiply_0040ce7b")

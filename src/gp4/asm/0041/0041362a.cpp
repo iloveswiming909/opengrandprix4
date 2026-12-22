@@ -36,8 +36,9 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
 //   eax = (ecx * ebp >> 14) + (result of 0x00413606 * (0x4000 - ebp) >> 14)
 // where ecx is the incoming eax and both products are signed 64-bit (imul, shrd 14). edx leaves holding
 // the second term, ebp the fraction; the flags are those of the final add.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041362a
-void __cdecl FUN_0041362a(gp4::Regs* r) {
+void __cdecl SteerHelp_BlendWithAnalogByHelpPercent_ESI_EAX(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t percent = GP4_FIELD(uint8_t, record, 0x178);
     const uint32_t numerator = percent << 14;
@@ -67,4 +68,4 @@ void __cdecl FUN_0041362a(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags32(secondTerm, firstTerm);
 }
-GP4_IMPL(0x0041362a, FUN_0041362a, "regs(eax:u32, esi:ptr[0x242]:bytes, edi:rec[0x8943a0,0x160,0..29]) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=ring_008943a0+words_00413090+engine_00413606")
+GP4_IMPL(0x0041362a, SteerHelp_BlendWithAnalogByHelpPercent_ESI_EAX, "regs(eax:u32, esi:ptr[0x242]:bytes, edi:rec[0x8943a0,0x160,0..29]) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=ring_008943a0+words_00413090+engine_00413606")

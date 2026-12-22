@@ -15,8 +15,9 @@ struct Unknown_00471250 {
 // Releases the object's resources: closes the CRT FILE at +8 (0x005dc52c) and clears the pointer, then
 // frees the heap blocks at +0xc and +0x10 (HeapFree(GetProcessHeap(), 0, ...)) when they are set.
 // The original leaves eax = the last HeapFree result (0 when no block was freed); callers read it.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00471250
-int __fastcall FUN_00471250(Unknown_00471250* self, void* /*edx*/) {
+int __fastcall GP4FileWrapper_Close(Unknown_00471250* self, void* /*edx*/) {
     if (self->File08 != nullptr) {
         gp4::cdecl_<0x005dc52c, int>(self->File08);
     }
@@ -34,4 +35,4 @@ int __fastcall FUN_00471250(Unknown_00471250* self, void* /*edx*/) {
     }
     return result;
 }
-GP4_IMPL(0x00471250, FUN_00471250, "thiscall(ptr[0x20]:{8:nptr[0x20]:layout=iostrg_0046b580, 0xc:nptr[0x20]:bytes, 0x10:nptr[0x20]:bytes}) -> i32")
+GP4_IMPL(0x00471250, GP4FileWrapper_Close, "thiscall(ptr[0x20]:{8:nptr[0x20]:layout=iostrg_0046b580, 0xc:nptr[0x20]:bytes, 0x10:nptr[0x20]:bytes}) -> i32")

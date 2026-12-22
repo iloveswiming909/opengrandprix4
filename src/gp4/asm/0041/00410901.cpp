@@ -14,8 +14,9 @@ static inline uint32_t comparisonFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00410901
-void __cdecl FUN_00410901(gp4::Regs* r) {
+void __cdecl Race_CalcLapsForPercentAtTrack_EAX_EDX_RetEAX(gp4::Regs* r) {
     const uint32_t input = r->eax & 0xffu;
     const uint32_t index = r->edx < 17u ? r->edx : 0u;
     const uint32_t factor = GP4_ARRAY(uint8_t, 0x0062eade)[index];
@@ -23,4 +24,4 @@ void __cdecl FUN_00410901(gp4::Regs* r) {
     r->eax = quotient < 3u ? 3u : quotient;
     r->eflags = (r->eflags & ~0x8d5u) | comparisonFlags32(quotient, 3u);
 }
-GP4_IMPL(0x00410901, FUN_00410901, "regs(eax:u32, edx:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=scale_0062eade")
+GP4_IMPL(0x00410901, Race_CalcLapsForPercentAtTrack_EAX_EDX_RetEAX, "regs(eax:u32, edx:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=scale_0062eade")

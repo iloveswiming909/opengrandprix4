@@ -12,19 +12,20 @@ struct Manager_004adbe0 {
 };
 #pragma pack(pop)
 
-#define DAT_00a4dc28 GP4_GLOBAL(Manager_004adbe0*, 0x00a4dc28)
-#define DAT_00a66234 GP4_GLOBAL(uint32_t, 0x00a66234)
-#define DAT_00a66238 GP4_GLOBAL(uint32_t, 0x00a66238)
+#define g_pD3DEngine GP4_GLOBAL(Manager_004adbe0*, 0x00a4dc28)
+#define g_pRainStreakVB GP4_GLOBAL(uint32_t, 0x00a66234)
+#define g_pRainStreakVBData GP4_GLOBAL(uint32_t, 0x00a66238)
 #define DAT_00a661a0 GP4_GLOBAL(Object_004adbe0*, 0x00a661a0)
 #define DAT_00a70978 GP4_GLOBAL(Object_004adbe0*, 0x00a70978)
 
 // Releases the three global resources: the handle at 0x00a66234 (through the manager at 0x00a4dc28) and the two
 // objects at 0x00a661a0 and 0x00a70978 (vtable slot +8), clearing the globals.
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_pD3DEngine, g_pRainStreakVB, g_pRainStreakVBData.
 // FUNCTION: GP4 0x004adbe0
 int32_t __cdecl FUN_004adbe0() {
-    if (DAT_00a66234 != 0) {
-        gp4::thiscall_<0x0044f350, int>(DAT_00a4dc28->Handles04, &DAT_00a66234);
-        DAT_00a66238 = 0;
+    if (g_pRainStreakVB != 0) {
+        gp4::thiscall_<0x0044f350, int>(g_pD3DEngine->Handles04, &g_pRainStreakVB);
+        g_pRainStreakVBData = 0;
     }
     if (DAT_00a661a0 != nullptr) {
         DAT_00a661a0->Release(DAT_00a661a0);

@@ -23,10 +23,11 @@ static inline int16_t lookup16(const gp4::Regs* r, uint16_t angle) {
     return static_cast<int16_t>(callee.eax & 0xffffu);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040aa7c
 // pushal ... popal wrapper: every register is restored, the flags are those of the final
 // `add [0x62ac70], eax`.
-void __cdecl FUN_0040aa7c(gp4::Regs* r) {
+void __cdecl RacingLine_ShiftArcCentreForRadiusStep_ESI(gp4::Regs* r) {
     const uint8_t* body = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint16_t angle = *reinterpret_cast<const uint16_t*>(body + 0x18);
 
@@ -55,4 +56,4 @@ void __cdecl FUN_0040aa7c(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(before, step1, after);
 }
-GP4_IMPL(0x0040aa7c, FUN_0040aa7c, "regs(esi:ptr[0x40]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040aa7c, RacingLine_ShiftArcCentreForRadiusStep_ESI, "regs(esi:ptr[0x40]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

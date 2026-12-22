@@ -19,7 +19,7 @@ struct Unknown_005d2050 {
 
 // Allocates `count` 0x7c-byte nodes (constructed by 0x005d0890), links them into a list.
 // FUNCTION: GP4 0x005d2050
-uint8_t __fastcall FUN_005d2050(Unknown_005d2050* self, void* /*edx*/, int32_t arg, int32_t count) {
+uint8_t __fastcall MenuElement_InsertNode(Unknown_005d2050* self, void* /*edx*/, int32_t arg, int32_t count) {
     self->Nodes0c = nullptr;
     self->Count00 = count;
     if (count <= 0) {
@@ -45,4 +45,4 @@ uint8_t __fastcall FUN_005d2050(Unknown_005d2050* self, void* /*edx*/, int32_t a
     }
     return 1;
 }
-GP4_IMPL(0x005d2050, FUN_005d2050, "thiscall(ptr[0x100]:{0xc:u32{=0}, 0x10:nptr[0x40]:bytes}, i32[0..7], i32[-1..3]) -> u8")
+GP4_IMPL(0x005d2050, MenuElement_InsertNode, "thiscall(ptr[0x100]:{0xc:u32{=0}, 0x10:nptr[0x40]:bytes}, i32[0..7], i32[-1..3]) -> u8")

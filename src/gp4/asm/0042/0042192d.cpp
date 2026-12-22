@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042192d
-void __cdecl FUN_0042192d(gp4::Regs* r) {
+void __cdecl RigidBody_CopyShapeHeader(gp4::Regs* r) {
     // Copy 14 dwords from the block that [0x6097b0] points to into the area right after that
     // pointer (0x6097b4), then publish the dword at 0x6097cc (copy offset +0x18) in 0x6082b4.
     // "rep movsd" leaves esi/edi past the copied range and ecx at zero (direction flag clear).
@@ -18,4 +19,4 @@ void __cdecl FUN_0042192d(gp4::Regs* r) {
     r->esi = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(source + 0xe));
     r->edi = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(dest + 0xe));
 }
-GP4_IMPL(0x0042192d, FUN_0042192d, "regs() -> (eax, ecx, esi, edi); globals=layout=state_00422397")
+GP4_IMPL(0x0042192d, RigidBody_CopyShapeHeader, "regs() -> (eax, ecx, esi, edi); globals=layout=state_00422397")

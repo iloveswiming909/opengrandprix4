@@ -8,8 +8,9 @@
 // when WriteFile returned 1. Otherwise (memory mode) `rep movsb` copies ecx bytes from esi to edi
 // and CF is cleared. pushal/popal keeps every register; the flags are those of the last compare
 // (`cmp byte [0x829c68], 2`, `cmp eax, -1` or `cmp eax, 1`) with CF forced by clc/stc.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00538635
-void __cdecl FUN_00538635(gp4::Regs* r) {
+void __cdecl Hotlap_WriteDiskBuf_ESIsrc_EDIoff_ECX_CF(gp4::Regs* r) {
     const uint8_t mode = GP4_GLOBAL(uint8_t, 0x00829c68);
     uint32_t arith = gp4::flags::sub8(mode, 2u);
     if (mode == 2u) {
@@ -42,4 +43,4 @@ void __cdecl FUN_00538635(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00538635, FUN_00538635, "regs(esi:ptr[0x100]:bytes, edi:ptr[0x100]:bytes, ecx:u32[0..0x80]) -> (cf, pf, af, zf, sf, of); globals=layout=fh_0081ea28")
+GP4_IMPL(0x00538635, Hotlap_WriteDiskBuf_ESIsrc_EDIoff_ECX_CF, "regs(esi:ptr[0x100]:bytes, edi:ptr[0x100]:bytes, ecx:u32[0..0x80]) -> (cf, pf, af, zf, sf, of); globals=layout=fh_0081ea28")

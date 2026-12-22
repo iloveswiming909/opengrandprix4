@@ -23,7 +23,7 @@ static inline uint32_t cmpFlags8(uint32_t left, uint32_t right) {
 // byte 0x0088f63a is 0x80, then 0x004362cd. popal restores every register; the flags are those of the final
 // `cmp byte [0x007ab020], 2` (its `jne` falls through to the next instruction either way).
 // FUNCTION: GP4 0x0040f943
-void __cdecl FUN_0040f943(gp4::Regs* r) {
+void __cdecl Sim_Tick(gp4::Regs* r) {
     gp4::Regs call = *r;
     call.st_in = 0;
     call.st_out = 0;
@@ -34,4 +34,4 @@ void __cdecl FUN_0040f943(gp4::Regs* r) {
     gp4::call_regs(0x004362cd, call);
     r->eflags = (r->eflags & ~0x8d5u) | cmpFlags8(GP4_GLOBAL(uint8_t, 0x007ab020), 2u);
 }
-GP4_IMPL(0x0040f943, FUN_0040f943, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0040fa51")
+GP4_IMPL(0x0040f943, Sim_Tick, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0040fa51")

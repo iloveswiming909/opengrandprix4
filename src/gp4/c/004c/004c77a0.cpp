@@ -26,6 +26,7 @@
 #define g_fWdt_SkydomeDomeHeight GP4_GLOBAL(float, 0x00a71858)
 #define g_fWdt_SkydomeHorizonHeightForReflections GP4_GLOBAL(float, 0x00a7185c)
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004c77a0
 int __cdecl Weather_SetLightingConfigDefaults() {
     int track = trackIndex;

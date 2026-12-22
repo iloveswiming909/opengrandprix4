@@ -6,8 +6,9 @@
 // from 24 groups of three bits, from the top group down: a group is 7 when its number (24 .. 1) is at least
 // [0x0081d229] + 3, else 0. eax |= 3 when the byte 0x007a8e0f is 0xff, otherwise ebx |= 0x8800. popal restores every
 // register; the flags that escape are those 0x0053e526 leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00529c64
-void __cdecl FUN_00529c64(gp4::Regs* r) {
+void __cdecl QuicklapsDrvSel_LockRowsBeyondPlayerCount(gp4::Regs* r) {
     uint32_t low = 0u;
     uint32_t mid = 0u;
     uint32_t top = 0u;
@@ -44,4 +45,4 @@ void __cdecl FUN_00529c64(gp4::Regs* r) {
     gp4::call_regs(0x0053e526, c);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00529c64, FUN_00529c64, "regs() -> (cf, pf, af, zf, sf, of); gfields={0x007a8e0f:u8{=0xff,0xff,0,1,0xfe}, 0x0081d229:u8{=0,1,5,0x10,0x15,0x16,0x17,0x18,0x20,0xff}}")
+GP4_IMPL(0x00529c64, QuicklapsDrvSel_LockRowsBeyondPlayerCount, "regs() -> (cf, pf, af, zf, sf, of); gfields={0x007a8e0f:u8{=0xff,0xff,0,1,0xfe}, 0x0081d229:u8{=0,1,5,0x10,0x15,0x16,0x17,0x18,0x20,0xff}}")

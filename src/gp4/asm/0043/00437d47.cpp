@@ -25,8 +25,9 @@ static inline int32_t tableAt(uint16_t angle) {
 // divided by [0x629e6c] and subtracted from dword +0xac; times [0x629e6c] >> 14 it goes to +0x158
 // and negated to +0xac. Then it sets the vector 0x629dd4/d8/dc and calls 0x4389a5 with the entry's
 // mask (0x629fe4) while byte 0x629f30 is 0xff and 0x629f40 holds 0x629f38.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00437d47
-void __cdecl FUN_00437d47(gp4::Regs* r) {
+void __cdecl CarWall_ApplySpinAndDamageFromHit_ESI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     const uint16_t offset = (GP4_FIELD(int16_t, record, 0x90) < 0) ? 0xc000u : 0x4000u;
@@ -113,4 +114,4 @@ void __cdecl FUN_00437d47(gp4::Regs* r) {
     r->edx = call.edx;
     r->eflags = call.eflags;
 }
-GP4_IMPL(0x00437d47, FUN_00437d47, "regs(esi:ptr[0x41c]:bytes) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00437d47")
+GP4_IMPL(0x00437d47, CarWall_ApplySpinAndDamageFromHit_ESI, "regs(esi:ptr[0x41c]:bytes) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00437d47")

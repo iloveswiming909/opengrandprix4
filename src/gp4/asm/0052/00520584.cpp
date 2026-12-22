@@ -5,8 +5,9 @@
 // signed compare) of the surface at [0x007a8e18] with row pitch [0x006975c4], then sets
 // 0x00679b34[eax] = lo[eax] and 0x00679b24[eax] = -1. pushal/popal restore every GPR, so
 // only the flags of the final loop `cmp` remain.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00520584
-void __cdecl FUN_00520584(gp4::Regs* r) {
+void __cdecl ReplaySnap_ClearCategory_EAX(gp4::Regs* r) {
     const uint32_t slot = r->eax;
     const int32_t* lo = GP4_ARRAY(int32_t, 0x00679b9c);
     const int32_t* hi = GP4_ARRAY(int32_t, 0x00679bac);
@@ -29,4 +30,4 @@ void __cdecl FUN_00520584(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32((uint32_t)row, (uint32_t)limit));
 }
-GP4_IMPL(0x00520584, FUN_00520584, "regs(eax:u32[0..3]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rows_00520584")
+GP4_IMPL(0x00520584, ReplaySnap_ClearCategory_EAX, "regs(eax:u32[0..3]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rows_00520584")

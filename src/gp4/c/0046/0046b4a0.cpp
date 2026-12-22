@@ -12,7 +12,7 @@ typedef void*(__stdcall* HeapAlloc_t)(void* heap, uint32_t flags, uint32_t bytes
 
 // Builds "<cwd>\<name>", opens it (mode string at 0x0063ea60), reads a count and that many 0x88-byte records.
 // FUNCTION: GP4 0x0046b4a0
-void __cdecl FUN_0046b4a0(const char* name) {
+void __cdecl Track_LoadRecordTable(const char* name) {
     char path[1024];
     char* cwd = GP4_ARRAY(char, 0x00a03610);
     const HeapAlloc_t heapAlloc = GP4_IAT(HeapAlloc_t, 0x005f02a8);
@@ -33,4 +33,4 @@ void __cdecl FUN_0046b4a0(const char* name) {
         }
     }
 }
-GP4_IMPL(0x0046b4a0, FUN_0046b4a0, "cdecl(ptr[0x40]:bytes) -> void")
+GP4_IMPL(0x0046b4a0, Track_LoadRecordTable, "cdecl(ptr[0x40]:bytes) -> void")

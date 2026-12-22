@@ -8,8 +8,9 @@
 // loop again; 0 calls 0x0053f15c and the others (1, 7) just leave, both through 0x0054ad3c. eax holds
 // the address of the table slot while a handler runs and the flags are those of the `add eax, 0x53f10c`
 // before it; registers and flags otherwise thread through the callees.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053f0d6
-void __cdecl FUN_0053f0d6(gp4::Regs* r) {
+void __cdecl Phonebook_RunMenu(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -54,4 +55,4 @@ void __cdecl FUN_0053f0d6(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x0053f0d6, FUN_0053f0d6, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=slots_007ab1a4+case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+state_0054b978+mode_007aafd3; gfields={0x007aafd3:u8{=0,1}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0053f0d6, Phonebook_RunMenu, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=slots_007ab1a4+case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+state_0054b978+mode_007aafd3; gfields={0x007aafd3:u8{=0,1}}; emu=skip:win32 PeekMessageA")

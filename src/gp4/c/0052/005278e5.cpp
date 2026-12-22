@@ -10,8 +10,9 @@
 //   0x933a14/16/18, 0x51b645 returns the nearest flagged entry in al and 0x94b000[c] = 0x948858[al].
 // [0x95405e] is cleared at the end. pushal/popal keep every register; the flags are those of the
 // final `cmp ecx, 0x1000` (equal).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005278e5
-void __cdecl FUN_005278e5(gp4::Regs* r) {
+void __cdecl TyreMarkPal_BuildBlurRgbAndLookupTables(gp4::Regs* r) {
     gp4::Regs c = *r;
     GP4_GLOBAL(uint32_t, 0x0096a3d4) = 0x007c4d5cu;
     gp4::call_regs(0x0051b6d4, c);
@@ -55,4 +56,4 @@ void __cdecl FUN_005278e5(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x0095405e) = 0u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(0x1000u, 0x1000u));
 }
-GP4_IMPL(0x005278e5, FUN_005278e5, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=pal_00527787+lut_0051c59a; maxinsn=20000000; wall=3600")
+GP4_IMPL(0x005278e5, TyreMarkPal_BuildBlurRgbAndLookupTables, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=pal_00527787+lut_0051c59a; maxinsn=20000000; wall=3600")

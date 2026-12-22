@@ -3,8 +3,9 @@
 // Loads eax / ecx / edx / esi from the four dwords 0x006278c0..0x006278cc and calls 0x0051fb25 with them; the six
 // registers are pushed and popped around the call, so only eax survives. The only caller (0x0041d9eb) compares eax
 // and overwrites the flags with `cmp eax, 0`, so the flags the callee leaves are not an output.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041d96d
-int32_t __cdecl FUN_0041d96d() {
+int32_t __cdecl GroundContact_GetSurfaceCodeAtQueryPos_RetEAX() {
     gp4::Regs call = {};
     call.eax = GP4_GLOBAL(uint32_t, 0x006278c0);
     call.ecx = GP4_GLOBAL(uint32_t, 0x006278c4);
@@ -13,4 +14,4 @@ int32_t __cdecl FUN_0041d96d() {
     gp4::call_regs(0x0051fb25, call);
     return static_cast<int32_t>(call.eax);
 }
-GP4_IMPL(0x0041d96d, FUN_0041d96d, "cdecl() -> i32; globals=fuzz:i32")
+GP4_IMPL(0x0041d96d, GroundContact_GetSurfaceCodeAtQueryPos_RetEAX, "cdecl() -> i32; globals=fuzz:i32")

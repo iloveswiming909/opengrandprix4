@@ -58,12 +58,13 @@ static inline uint32_t sahfFlags(int cmp, int depth) {
     return flags;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00401d08
 // Entry stack: st0 = limit, st1 = numerator, st2 = denominator. Leaves
 // st0 = numerator/denominator unless its magnitude reaches the limit, in which
 // case it is +-limit with the sign of the quotient; a zero denominator gives
 // +-limit by the sign of the numerator. The caller's eax is preserved.
-void __cdecl FUN_00401d08(gp4::Regs* r) {
+void __cdecl Math_FpuDivClamp_SwappedArgs_Unused(gp4::Regs* r) {
     const Ext limit = gp4::x87::in_st(r, 0);
     const Ext numerator = gp4::x87::in_st(r, 1);
     const Ext denominator = gp4::x87::in_st(r, 2);
@@ -100,4 +101,4 @@ void __cdecl FUN_00401d08(gp4::Regs* r) {
     gp4::x87::set_out_st(r, 0, result);
     r->eflags = (r->eflags & ~0xd5u) | flags;
 }
-GP4_IMPL(0x00401d08, FUN_00401d08, "regs(st0:f64, st1:f64, st2:f64) -> (st0, cf, pf, af, zf, sf)")
+GP4_IMPL(0x00401d08, Math_FpuDivClamp_SwappedArgs_Unused, "regs(st0:f64, st1:f64, st2:f64) -> (st0, cf, pf, af, zf, sf)")

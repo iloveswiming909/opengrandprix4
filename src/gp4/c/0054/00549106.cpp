@@ -12,8 +12,9 @@
 // above -1000 in the dword table and for which 0x0054853f answers -1; [0x00831d64] is cleared, 0x005497e1 runs
 // and the dwords at 0x00831b65 get i * 0x140 / n for i = 1..n (0 when n is 0). One register block is threaded through
 // every call; the flags are those of the final `cmp cx, [0x007c2e96]`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00549106
-void __cdecl FUN_00549106(gp4::Regs* r) {
+void __cdecl LapChart_BuildChartData(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -174,4 +175,4 @@ void __cdecl FUN_00549106(gp4::Regs* r) {
     c.eflags = gp4::flags::merge(c.eflags, arith);
     *r = c;
 }
-GP4_IMPL(0x00549106, FUN_00549106, "regs(eax:u32, edx:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=drv_005117d3; gfields={0x007ad8b2:u8{=0,1,1}, 0x007c2e96:u16{=0,1,2,3,5,12,22}, 0x00831b61:ptr[0x200]:bytes, 0x007c31dc*44/1:u8{=0,1,2,3,5,0x16,0x17,0x3f,0x41,0x81,0xc2,0x15}, 0x007c3204*64/4:i32{=-2000,-1000,-999,-1,0,1,5,1000}, 0x007c3260*484/1:u8{=0,1,2,3,5,0x16,0x81,0x82,0x95,0xff}, 0x007c2a48*22/1:u8{=1,2,3,5,0x16,0x41,0x81,0xc1,0xc2,0x95}}")
+GP4_IMPL(0x00549106, LapChart_BuildChartData, "regs(eax:u32, edx:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=drv_005117d3; gfields={0x007ad8b2:u8{=0,1,1}, 0x007c2e96:u16{=0,1,2,3,5,12,22}, 0x00831b61:ptr[0x200]:bytes, 0x007c31dc*44/1:u8{=0,1,2,3,5,0x16,0x17,0x3f,0x41,0x81,0xc2,0x15}, 0x007c3204*64/4:i32{=-2000,-1000,-999,-1,0,1,5,1000}, 0x007c3260*484/1:u8{=0,1,2,3,5,0x16,0x81,0x82,0x95,0xff}, 0x007c2a48*22/1:u8{=1,2,3,5,0x16,0x41,0x81,0xc1,0xc2,0x95}}")

@@ -9,8 +9,9 @@
 // byte +0x1f and, when the low byte of [0x0082fd5a] equals [0x0081e4f8], compare the dword at item +0x26 with
 // the cell at [ebx] through 0x005398c4 (width from the item's byte +0xd); equal sets bit 7 of +0x1f again.
 // edx comes back 0 for both commands; any other command does nothing (the flags are those of `cmp edx, 2`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053f432
-void __cdecl FUN_0053f432(gp4::Regs* r) {
+void __cdecl PhonebookMenu_EntryRow_Handler(gp4::Regs* r) {
     const uint32_t command = r->edx;
     if (command != 1u && command != 2u) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(command, 2u));
@@ -64,4 +65,4 @@ void __cdecl FUN_0053f432(gp4::Regs* r) {
     c.eflags = gp4::flags::merge(c.eflags, arith);
     *r = c;
 }
-GP4_IMPL(0x0053f432, FUN_0053f432, "regs(ebx:ptr[8]:u8{0,0x1a,0x40,0x66,0x8c,0xb2,0xd8,0xfe,0x24,0x4a,0x70,6}, edx:u32{1,1,2,2,5,0}, esi:u32{=0x8481ce,0x8481f4,0x84821a,0x848240,0x848266,0x84828c,0x8482b2,0x8482d8,0x8482fe,0x848324,0x84834a,0x848370}) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+slots_007ab1a4+flag4_005394b1+sel_0053f432")
+GP4_IMPL(0x0053f432, PhonebookMenu_EntryRow_Handler, "regs(ebx:ptr[8]:u8{0,0x1a,0x40,0x66,0x8c,0xb2,0xd8,0xfe,0x24,0x4a,0x70,6}, edx:u32{1,1,2,2,5,0}, esi:u32{=0x8481ce,0x8481f4,0x84821a,0x848240,0x848266,0x84828c,0x8482b2,0x8482d8,0x8482fe,0x848324,0x84834a,0x848370}) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+slots_007ab1a4+flag4_005394b1+sel_0053f432")

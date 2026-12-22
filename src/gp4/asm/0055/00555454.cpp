@@ -7,8 +7,9 @@
 // saved and restored. The flags are those of the shrd: CF = bit 13 of the product, ZF/SF/PF of
 // eax, AF = 0 and OF = the sign change between the product shifted by 13 and by 14 (the pinned
 // oracle model for counts > 1).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00555454
-void __cdecl FUN_00555454(gp4::Regs* r) {
+void __cdecl TrackSeg_CalcPosEdgeBankHeight_EDI_RetEAX(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     const int32_t scale = static_cast<int32_t>(GP4_FIELD(uint32_t, record, 0x150)) >> 14;
     const int32_t length =
@@ -30,4 +31,4 @@ void __cdecl FUN_00555454(gp4::Regs* r) {
     r->eax = result;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00555454, FUN_00555454, "regs(edi:ptr[0x158]:bytes) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00555454, TrackSeg_CalcPosEdgeBankHeight_EDI_RetEAX, "regs(edi:ptr[0x158]:bytes) -> (eax, cf, pf, af, zf, sf, of)")

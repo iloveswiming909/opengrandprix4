@@ -34,8 +34,9 @@ static inline uint32_t additionFlags32(uint32_t left, uint32_t right) {
         | ((~(left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042637c
-void __cdecl FUN_0042637c(gp4::Regs* r) {
+void __cdecl AiSpeed_InterpSegMaxSpeedAtCar_ESI_EBX_RetECX(gp4::Regs* r) {
     const Unknown_0042637c_Owner* owner = reinterpret_cast<const Unknown_0042637c_Owner*>(r->esi);
     const Unknown_0042637c_Source* source = reinterpret_cast<const Unknown_0042637c_Source*>(r->ebx);
 
@@ -60,4 +61,4 @@ void __cdecl FUN_0042637c(gp4::Regs* r) {
     r->ebp = delta;
     r->eflags = (r->eflags & ~0x8d5u) | additionFlags32(base, scaled);
 }
-GP4_IMPL(0x0042637c, FUN_0042637c, "regs(esi:ptr[0x95]:bytes, ebx:ptr[0x210]:bytes) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0042637c, AiSpeed_InterpSegMaxSpeedAtCar_ESI_EBX_RetECX, "regs(esi:ptr[0x95]:bytes, ebx:ptr[0x210]:bytes) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of)")

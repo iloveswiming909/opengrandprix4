@@ -1,5 +1,6 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00409c44
 // Integer square root of the 32-bit value dx:ax (dx high), returned in ax (dx = 0). The value
 // is first normalised by shifting left two bits at a time (count) until dx >= 0x4000, then
@@ -9,7 +10,7 @@
 // registers are restored (push/pop). The routine ends with "add esp, 0x20", so its flags are a
 // function of the stack pointer, not of the data: with the five pushes of this prologue the
 // oracle's stack pointer leaves CF = AF = ZF = SF = OF = 0 and PF = 1 (pinned oracle model).
-void __cdecl FUN_00409c44(gp4::Regs* r) {
+void __cdecl Math_Sqrt32_DXAX_RetAX(gp4::Regs* r) {
     uint16_t di = static_cast<uint16_t>(r->eax);
     uint16_t si = static_cast<uint16_t>(r->edx);
     uint32_t count = 0;
@@ -46,4 +47,4 @@ void __cdecl FUN_00409c44(gp4::Regs* r) {
     r->edx = r->edx & 0xffff0000u;
     r->eflags = (r->eflags & ~0x8d5u) | 0x04u;
 }
-GP4_IMPL(0x00409c44, FUN_00409c44, "regs(eax:u32, edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00409c44, Math_Sqrt32_DXAX_RetAX, "regs(eax:u32, edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of)")

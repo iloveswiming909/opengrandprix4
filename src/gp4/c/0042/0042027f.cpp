@@ -34,6 +34,7 @@ static inline int64_t midpointProduct(uint32_t previous, uint32_t current, int32
     return static_cast<int64_t>(midpoint) * static_cast<int64_t>(gain);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042027f
 // Integrates one step with the time gain [0x006228ac]: the dword accumulator 0x00638050 advances by
 // 0x00637f78 * gain >> 8 and the 64-bit counter 0x00638044:0x00638d58 by the midpoint of its old and
@@ -41,7 +42,7 @@ static inline int64_t midpointProduct(uint32_t previous, uint32_t current, int32
 // 0x006228d0 / d4 / d8 times gain >> 8 and is clamped to the length [0x006080d8] by 0x00402cd0. The
 // midpoints of old and clamped vector times gain >> 8 go to 0x00622b40 / b44 / b48, and 0x00402ad1
 // applies them; its register state and flags are the result (ebp keeps the old 0x00623eb8).
-void __cdecl FUN_0042027f(gp4::Regs* r) {
+void __cdecl CarBody_IntegrateHeaveAndSpinSubStep(gp4::Regs* r) {
     const int32_t gain = GP4_GLOBAL(int32_t, 0x006228ac);
 
     const uint32_t oldAccumulator = GP4_GLOBAL(uint32_t, 0x00638050);
@@ -102,4 +103,4 @@ void __cdecl FUN_0042027f(gp4::Regs* r) {
     r->edi = apply.edi;
     r->eflags = apply.eflags;
 }
-GP4_IMPL(0x0042027f, FUN_0042027f, "regs() -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0042027f")
+GP4_IMPL(0x0042027f, CarBody_IntegrateHeaveAndSpinSubStep, "regs() -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0042027f")

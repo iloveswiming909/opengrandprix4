@@ -40,11 +40,12 @@ struct Unknown_00433689_Edi {
 };
 
 // Two byte flags are set from the 16-bit difference of the words at esi+0xe and edi+0:
-// DAT_00601baf = 0xff when its magnitude is >= 0x4000; DAT_00601bae = 0xff when that is not equal
-// to bit 2 of byte esi+0x71. The sign of byte DAT_00868582 then picks 0x40cf62 (eax = 0x7d) or
-// 0x40cf78 (eax = -0x7d, the result in DAT_00601bf8 negated); ecx = DAT_00601bf8 (negated if
-// DAT_00601bae is set) plus the dword at edi+0xe4. eax / edx come from the callee and the flags are
+// g_bPitGuide_FacingBackward = 0xff when its magnitude is >= 0x4000; g_bPitGuide_MovingAgainstTrack = 0xff when that is not equal
+// to bit 2 of byte esi+0x71. The sign of byte g_bTrack_PitSideSignFlag then picks 0x40cf62 (eax = 0x7d) or
+// 0x40cf78 (eax = -0x7d, the result in g_nPitGuide_WallHeadingOffset negated); ecx = g_nPitGuide_WallHeadingOffset (negated if
+// g_bPitGuide_MovingAgainstTrack is set) plus the dword at edi+0xe4. eax / edx come from the callee and the flags are
 // those of the final add.
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bPitGuide_FacingBackward, g_bPitGuide_MovingAgainstTrack, g_bTrack_PitSideSignFlag, g_nPitGuide_WallHeadingOffset.
 // FUNCTION: GP4 0x00433689
 void __cdecl FUN_00433689(gp4::Regs* r) {
     const Unknown_00433689_Esi* self = reinterpret_cast<const Unknown_00433689_Esi*>(static_cast<uintptr_t>(r->esi));

@@ -5,8 +5,9 @@
 // `cmp byte [0x82fd6c], 0`). Otherwise [0x0082fd6d] = 1 around the menu redraw 0x0054a78b, the key queue
 // 0x0053c374, the poll 0x0053c8af with esi = 0x0084aaf0 and the queue again; then [0x0082fd6d] = 0xff and
 // 0x0054a78b once more. The registers and flags come back as the last callee leaves them.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053d600
-void __cdecl FUN_0053d600(gp4::Regs* r) {
+void __cdecl MenuHotkey_CtrlI_ShowSystemInfo(gp4::Regs* r) {
     const uint8_t gate = GP4_GLOBAL(uint8_t, 0x0082fd6c);
     const uint32_t arith = gp4::flags::sub8(gate, 0u);
     if (gate != 0u) {
@@ -29,4 +30,4 @@ void __cdecl FUN_0053d600(gp4::Regs* r) {
     gp4::call_regs(0x0054a78b, c);
     *r = c;
 }
-GP4_IMPL(0x0053d600, FUN_0053d600, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); gfields={0x0082fd6c:u8{=0,0,1}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0053d600, MenuHotkey_CtrlI_ShowSystemInfo, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); gfields={0x0082fd6c:u8{=0,0,1}}; emu=skip:win32 PeekMessageA")

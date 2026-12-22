@@ -48,11 +48,12 @@ static inline int32_t recordTerm(uint8_t* rec) {
     return (cosine >> 5) + (sine >> 6);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00431165
 // Sum over the two records in esi and ebx of |T[|0x4000 - d|]| >> 5 plus |T[|d|]| >> 6, where T is the
 // Q14 word table at 0x007c5c5c and d = (word at *[rec+0x1c]) - (word at rec+0x0e). eax = the sum
 // (esi's term added to ebx's); the flags are those of the final "add eax, edx"; edx is preserved.
-void __cdecl FUN_00431165(gp4::Regs* r) {
+void __cdecl CarPair_CalcLatHalfExtentSum_ESI_EBX_RetEAX(gp4::Regs* r) {
     uint8_t* first = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* second = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
 
@@ -62,4 +63,4 @@ void __cdecl FUN_00431165(gp4::Regs* r) {
     r->eax = secondTerm + firstTerm;
     r->eflags = (r->eflags & ~0x8d5u) | additionFlags32(secondTerm, firstTerm);
 }
-GP4_IMPL(0x00431165, FUN_00431165, "regs(ebx:ptr[0xed]:layout=rec_00431838, esi:ptr[0xed]:layout=rec_00431838) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00431165, CarPair_CalcLatHalfExtentSum_ESI_EBX_RetEAX, "regs(ebx:ptr[0xed]:layout=rec_00431838, esi:ptr[0xed]:layout=rec_00431838) -> (eax, cf, pf, af, zf, sf, of)")

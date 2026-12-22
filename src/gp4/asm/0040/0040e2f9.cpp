@@ -32,6 +32,7 @@ static inline uint32_t squareRoot(const gp4::Regs* r, uint32_t value) {
     return c.eax;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040e2f9
 // Three angles of the 3D vector (ebx, ecx, edx) with the extra component eax:
 //   eax = angle of (edx, ebx)                      (first atan2)
@@ -40,7 +41,7 @@ static inline uint32_t squareRoot(const gp4::Regs* r, uint32_t value) {
 // edx comes back as the input eax; esi/edi are restored; the flags are those of the last
 // call to 0x00401315. The upper half of eax at the 0x0040119c call is the sign extension of
 // the first angle and is multiplied in unchanged on the second branch (as the original does).
-void __cdecl FUN_0040e2f9(gp4::Regs* r) {
+void __cdecl Quat14_ToAxisYawPitchAndHalfAngle_Dead(gp4::Regs* r) {
     const uint32_t a = r->eax;
     const uint32_t b = r->ebx;
     const uint32_t c = r->ecx;
@@ -89,4 +90,4 @@ void __cdecl FUN_0040e2f9(gp4::Regs* r) {
     r->edx = a;
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d5u);
 }
-GP4_IMPL(0x0040e2f9, FUN_0040e2f9, "regs(eax:i32[-0x7fffffff..0x7fffffff], ebx:i32[-0x7fffffff..0x7fffffff], ecx:u32, edx:i32[-0x7fffffff..0x7fffffff]) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0040e2f9, Quat14_ToAxisYawPitchAndHalfAngle_Dead, "regs(eax:i32[-0x7fffffff..0x7fffffff], ebx:i32[-0x7fffffff..0x7fffffff], ecx:u32, edx:i32[-0x7fffffff..0x7fffffff]) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of)")

@@ -14,13 +14,15 @@ static inline uint32_t addFlags(uint32_t a, uint32_t b, uint32_t res) {
         | ((((a ^ res) & (b ^ res)) >> 31) << 11);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dwCarAnimFb_EventMaskArrayPtr.
 // FUNCTION: GP4 0x00432dcf
 // Walks the 22 records (stride 0x41c) at 0x0066fef0. When the mask at
-// (DAT_0062ff64 + 0x10) is non-zero, each record whose index (byte +0x7c & 0x3f,
+// (g_dwCarAnimFb_EventMaskArrayPtr + 0x10) is non-zero, each record whose index (byte +0x7c & 0x3f,
 // minus 1, clamped to 21) selects a set bit of the mask gets bit 3 set in its
 // byte at +0x25f. Registers left behind: eax = last index, ebp = mask,
 // esi = end of the table, ecx = 0 (or the mask-zero early-out values).
-void __cdecl FUN_00432dcf(gp4::Regs* r) {
+void __cdecl CarAnimFb_ApplyEvt4ToAllCars_Flag25F_08(gp4::Regs* r) {
     const uint32_t mask = *reinterpret_cast<const uint32_t*>(static_cast<uintptr_t>(GP4_GLOBAL(uint32_t, 0x0062ff64) + 0x10u));
     r->ebp = mask;
     if (mask == 0u) {
@@ -48,4 +50,4 @@ void __cdecl FUN_00432dcf(gp4::Regs* r) {
     // flags of the final "add esi, 0x41c"
     r->eflags = (r->eflags & ~0x8D5u) | addFlags(esi - 0x41cu, 0x41cu, esi);
 }
-GP4_IMPL(0x00432dcf, FUN_00432dcf, "regs(ecx:u32, esi:u32) -> (eax, ecx, esi, ebp, cf, pf, af, zf, sf, of); globals=layout=state_00432dcf+flags_00432dcf")
+GP4_IMPL(0x00432dcf, CarAnimFb_ApplyEvt4ToAllCars_Flag25F_08, "regs(ecx:u32, esi:u32) -> (eax, ecx, esi, ebp, cf, pf, af, zf, sf, of); globals=layout=state_00432dcf+flags_00432dcf")

@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/x87.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00422ece
 // ebx = point (three i32), esi = record: i32 +0x2c/+0x30/+0x34 and a pointer at +0x44 to the
 // orientation body whose 3x3 matrix qwords start at +0x58 (rows of three, stride 0x18).
@@ -10,7 +11,7 @@
 // and the result is fistp32((i34 * k * [0x6082ac] - i30 * k * [0x6082b0]) + i2c) with
 // k = qword [0x6f2bcc]; it is stored through the scratch dword 0x6f2bf4 and returned in eax.
 // edx is left holding the body pointer.
-void __cdecl FUN_00422ece(gp4::Regs* r) {
+void __cdecl RigidBody_CalcObjPointNormalVel_EBX_ESI_RetEAX(gp4::Regs* r) {
     using namespace gp4::x87;
 
     const uint8_t* const point = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->ebx));
@@ -41,4 +42,4 @@ void __cdecl FUN_00422ece(gp4::Regs* r) {
     r->eax = GP4_GLOBAL(uint32_t, 0x006f2bf4);
     r->edx = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(body));
 }
-GP4_IMPL(0x00422ece, FUN_00422ece, "regs(ebx:ptr[0x40]:bytes, esi:ptr[0x48]:layout=obj_00609860) -> (eax, edx); globals=fuzz:i32")
+GP4_IMPL(0x00422ece, RigidBody_CalcObjPointNormalVel_EBX_ESI_RetEAX, "regs(ebx:ptr[0x40]:bytes, esi:ptr[0x48]:layout=obj_00609860) -> (eax, edx); globals=fuzz:i32")

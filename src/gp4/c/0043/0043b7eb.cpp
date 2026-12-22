@@ -25,8 +25,9 @@ static __declspec(noinline) uint32_t stepFlags(uint32_t after) {
 // +0x8d has bit 1 set); the first record wins ties because the update needs offset >= best, the
 // initial best being INT_MIN. Every other register is preserved; the flags are those of the final
 // `add esi, 0x41c` of the loop.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043b7eb
-void __cdecl FUN_0043b7eb(gp4::Regs* r) {
+void __cdecl Race_FindLeadingCarByProgress_RetESI(gp4::Regs* r) {
     uint32_t eax = r->eax;
     uint32_t edx = r->edx;
     uint32_t best = 0x80000000u;      // ebp
@@ -60,4 +61,4 @@ void __cdecl FUN_0043b7eb(gp4::Regs* r) {
     r->esi = bestRecord;
     r->eflags = (r->eflags & ~0x8d5u) | stepFlags(record);
 }
-GP4_IMPL(0x0043b7eb, FUN_0043b7eb, "regs() -> (esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+lap_0043b482")
+GP4_IMPL(0x0043b7eb, Race_FindLeadingCarByProgress_RetESI, "regs() -> (esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+lap_0043b482")

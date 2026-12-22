@@ -8,13 +8,14 @@ static inline bool InRange(uint32_t eax) {
     return value < 0x3e && value > -0x3e;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055ae30
 // Re-rolls two signed random bytes (draws of 0x004015dc until the byte lies in -61..61) depending
 // on the mode word at [edi]: mode 7 stores the draw in byte 0x008705fe, mode 6 in byte 0x00870600
 // (the two tests are independent, so each mode runs at most one loop). eax is left as the last
 // draw's result (the callee only changes ax); the flags are those of the last `cmp al, 0xc2` after
 // a mode 6 loop, otherwise those of `cmp word [edi], 6`.
-void __cdecl FUN_0055ae30(gp4::Regs* r) {
+void __cdecl TrackFeatGen_RandomLateralPosForBits7_6_EDI(gp4::Regs* r) {
     const uint16_t* mode = reinterpret_cast<const uint16_t*>(static_cast<uintptr_t>(r->edi));
     gp4::Regs call = *r;
     call.st_in = 0;
@@ -40,4 +41,4 @@ void __cdecl FUN_0055ae30(gp4::Regs* r) {
     r->eax = call.eax;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0055ae30, FUN_0055ae30, "regs(eax:u32, edi:ptr[8]:i16[5..8]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0062d1b4")
+GP4_IMPL(0x0055ae30, TrackFeatGen_RandomLateralPosForBits7_6_EDI, "regs(eax:u32, edi:ptr[8]:i16[5..8]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0062d1b4")

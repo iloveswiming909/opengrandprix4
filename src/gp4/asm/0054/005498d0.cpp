@@ -9,8 +9,9 @@
 // byte 0x831cfd + i is set to 0xff. Not found: the byte is stored at 0x831cfd + cursor and the cursor
 // advances, wrapping 6 -> 0. Then 0x831d64 = 4. Every path of key 2 past the zero test ends with
 // 0x81e4fb = 0xff. edx ends 0. Flags are those of the last flag writer of the path taken.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005498d0
-void __cdecl FUN_005498d0(gp4::Regs* r) {
+void __cdecl LapChart_FinishPosItem_ToggleHighlight_Handler(gp4::Regs* r) {
     const uint32_t key = r->edx;
     uint32_t flags;
     if (key == 1u) {
@@ -83,4 +84,4 @@ void __cdecl FUN_005498d0(gp4::Regs* r) {
     r->edx = 0u;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x005498d0, FUN_005498d0, "regs(edx:u32{=1,2,2,2,5,6,0,3,7}, esi:ptr[0x40]:layout=order_005498d0) -> (eax, ebx, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cur_00549849+keys_00831d67+order_005498d0")
+GP4_IMPL(0x005498d0, LapChart_FinishPosItem_ToggleHighlight_Handler, "regs(edx:u32{=1,2,2,2,5,6,0,3,7}, esi:ptr[0x40]:layout=order_005498d0) -> (eax, ebx, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cur_00549849+keys_00831d67+order_005498d0")

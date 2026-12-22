@@ -32,12 +32,13 @@ static inline void scaleEntry(int i) {
     GP4_ARRAY(int32_t, 0x006030f4)[i] = mulShift14(factor, GP4_ARRAY(int32_t, 0x006030f4)[i]);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00404bcf
-void __cdecl FUN_00404bcf() {
+void __cdecl CornerSpeed_ReduceWheelGripByLongForce() {
     if (GP4_GLOBAL(int32_t, 0x006030d0) == 0) return;
     scaleEntry(0);
     scaleEntry(1);
     scaleEntry(2);
     scaleEntry(3);
 }
-GP4_IMPL(0x00404bcf, FUN_00404bcf, "cdecl() -> void; globals=fuzz:i32")
+GP4_IMPL(0x00404bcf, CornerSpeed_ReduceWheelGripByLongForce, "cdecl() -> void; globals=fuzz:i32")

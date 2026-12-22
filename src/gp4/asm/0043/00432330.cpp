@@ -22,11 +22,13 @@ static inline uint8_t* asBytes(uint32_t address) {
     return reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(address));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nPitLimit_SpeedRampMaxSegs, g_nPitLimit_SpeedRampMinSegs.
 // FUNCTION: GP4 0x00432330
 // Tests whether the record linked at [esi+0x1c] is in range: the CF result is clear when
 // the 11-bit stamp at +0x1a of the (possibly linked) record, subtracted from the 16-bit
-// stamp at 0x00868564, lies in [DAT_0062a950, DAT_0062a954).
-void __cdecl FUN_00432330(gp4::Regs* r) {
+// stamp at 0x00868564, lies in [g_nPitLimit_SpeedRampMinSegs, g_nPitLimit_SpeedRampMaxSegs).
+void __cdecl PitLane_SegsToLimitZoneStart_ESI_RetEAX_CF(gp4::Regs* r) {
     uint8_t* body = asBytes(r->esi);
     const uint32_t edx = GP4_GLOBAL(uint16_t, 0x00868564);
     uint32_t eax = GP4_FIELD(uint32_t, body, 0x1c);
@@ -64,4 +66,4 @@ void __cdecl FUN_00432330(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00432330, FUN_00432330, "regs(esi:u32[0x66fef0..0x66fef0]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_00432330")
+GP4_IMPL(0x00432330, PitLane_SegsToLimitZoneStart_ESI_RetEAX_CF, "regs(esi:u32[0x66fef0..0x66fef0]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_00432330")

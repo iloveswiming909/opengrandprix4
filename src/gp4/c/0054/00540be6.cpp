@@ -4,8 +4,9 @@
 // pushal wrapper over the item-chain flag walk 0x0053e4db: esi = the item chain header 0x00848c6e and
 // eax = 1 when the four dwords at 0x00b1b8c8 are all zero, else 0 (the bits shifted into the item
 // flags). popal restores every register; the flags are those of the callee's last flag writer.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00540be6
-void __cdecl FUN_00540be6(gp4::Regs* r) {
+void __cdecl JoinMenu_LockJoinIfNoSessionSelected(gp4::Regs* r) {
     const uint32_t* cells = GP4_ARRAY(uint32_t, 0x00b1b8c8);
     gp4::Regs c = *r;
     c.st_in = 0;
@@ -22,4 +23,4 @@ void __cdecl FUN_00540be6(gp4::Regs* r) {
     gp4::call_regs(0x0053e4db, c);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00540be6, FUN_00540be6, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=cells_00540be6")
+GP4_IMPL(0x00540be6, JoinMenu_LockJoinIfNoSessionSelected, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=cells_00540be6")

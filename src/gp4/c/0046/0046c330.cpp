@@ -13,8 +13,9 @@ struct Unknown_46c330 {
 // the terminating -1, into the table at +0x358 and counts them at +0x04. The argument cursor
 // walks the pushed stack arguments directly and the current value is the stack slot of the first
 // one, as the original does.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0046c330
-void __cdecl FUN_0046c330(Unknown_46c330* obj, int value, ...) {
+void __cdecl CAnim_SetFrameSequence(Unknown_46c330* obj, int value, ...) {
     obj->Count04 = 0;
     if (value != -1) {
         const int* next = &value;
@@ -26,4 +27,4 @@ void __cdecl FUN_0046c330(Unknown_46c330* obj, int value, ...) {
         } while (value != -1);
     }
 }
-GP4_IMPL(0x0046c330, FUN_0046c330, "cdecl(ptr[0x380]:bytes, i32{-1,3,5,7}, i32{-1,2,6,9}, i32{-1,4,8}, i32{-1,1}, i32{=-1}) -> void")
+GP4_IMPL(0x0046c330, CAnim_SetFrameSequence, "cdecl(ptr[0x380]:bytes, i32{-1,3,5,7}, i32{-1,2,6,9}, i32{-1,4,8}, i32{-1,1}, i32{=-1}) -> void")

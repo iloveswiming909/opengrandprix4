@@ -9,8 +9,9 @@
 //   5, 6  clear the dword [0x0082fd88].
 // edx comes back 0 for every event; the flags are those of the last writer on the path, eax the dword
 // +0x26 for the events 1 and 2.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005352d0
-void __cdecl FUN_005352d0(gp4::Regs* r) {
+void __cdecl LinkMenu_ItemHandler_RadioJoin_EDX(gp4::Regs* r) {
     const uint32_t event = r->edx;
     const uint32_t item = r->esi;
     uint32_t arith;
@@ -50,4 +51,4 @@ void __cdecl FUN_005352d0(gp4::Regs* r) {
     c.eflags = gp4::flags::merge(c.eflags, arith);
     *r = c;
 }
-GP4_IMPL(0x005352d0, FUN_005352d0, "regs(eax:u32, edx:u32{1,2,5,6,0,1,2}, ebx:ptr[8]:u8{0,0,0,1,2}, esi:ptr[0x40]:u8{0,0,0,1,1,2,3,0x80}) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=idx_00535239+sel_0053aab9+mode_007aafd3")
+GP4_IMPL(0x005352d0, LinkMenu_ItemHandler_RadioJoin_EDX, "regs(eax:u32, edx:u32{1,2,5,6,0,1,2}, ebx:ptr[8]:u8{0,0,0,1,2}, esi:ptr[0x40]:u8{0,0,0,1,1,2,3,0x80}) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=idx_00535239+sel_0053aab9+mode_007aafd3")

@@ -63,8 +63,9 @@ static inline uint32_t tableValue(const gp4::Regs& s, uint16_t angle) {
 // then with [0x62ac64] == 0 stores the lateral word +0x90 from the car heading (+0x18) via
 // 0x4011e5 / 0x409e0b, otherwise the lateral offset from the root of K^2 - y^2 (0x409cf2) and the
 // heading +0x18 from the angle of the scaled pair (0x409f2a).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040a572
-void __cdecl FUN_0040a572(gp4::Regs* r) {
+void __cdecl RacingLine_CalcLineOffsetAndHeadingAtSeg(gp4::Regs* r) {
     uint8_t* const rec = (uint8_t*)r->edi;
     uint8_t* const car = (uint8_t*)r->esi;
 
@@ -198,4 +199,4 @@ void __cdecl FUN_0040a572(gp4::Regs* r) {
     r->edx = a.edx;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags16(heading, base);
 }
-GP4_IMPL(0x0040a572, FUN_0040a572, "regs(edi:ptr[0x28]:bytes, esi:ptr[0x98]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040a572, RacingLine_CalcLineOffsetAndHeadingAtSeg, "regs(edi:ptr[0x28]:bytes, esi:ptr[0x98]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -16,8 +16,9 @@ static inline uint32_t logicFlags8(uint32_t result) {
 
 // When the sign bit of the flag byte at 0x0066d87f is set, runs the control-block / segment-record setup
 // 0x00441a78; otherwise only the flags of `test byte [0x66d87f], 0xff` remain.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00441a69
-void __cdecl FUN_00441a69(gp4::Regs* r) {
+void __cdecl FinishFlag_ReplaceObjIfFlagShown(gp4::Regs* r) {
     const uint8_t value = GP4_GLOBAL(uint8_t, 0x0066d87f);
     if ((value & 0x80u) == 0u) {
         r->eflags = (r->eflags & ~0x8d5u) | logicFlags8(value);
@@ -38,4 +39,4 @@ void __cdecl FUN_00441a69(gp4::Regs* r) {
     r->ebp = call.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (call.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00441a69, FUN_00441a69, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+words_008943a0+ptr_0086850c")
+GP4_IMPL(0x00441a69, FinishFlag_ReplaceObjIfFlagShown, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+words_008943a0+ptr_0086850c")

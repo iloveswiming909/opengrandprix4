@@ -17,8 +17,9 @@ static __declspec(noinline) void pass_high_first(gp4::Regs& c) {
 // [0x007ab756] (a) and [0x007a93b2] (b): 0x00522e0e then 0x00522e31 when a < b, the reverse when a > b;
 // when they are equal the pair is reset to (1,2) if [0x007ab1a0] == 0xff, else (2,1), and compared again.
 // Registers and flags are those the last routine left; dl is reloaded from [0x007ab756].
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00522d39
-void __cdecl FUN_00522d39(gp4::Regs* r) {
+void __cdecl QuickRace_PlaceHumansAtChosenGridPositions(gp4::Regs* r) {
     gp4::Regs c = *r;
     gp4::call_regs(0x00522d18, c);
     if ((c.eflags & 1u) == 0u) {
@@ -59,4 +60,4 @@ void __cdecl FUN_00522d39(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x00522d39, FUN_00522d39, "regs() -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=neg22_00520023+order_00675958+state_00522d39")
+GP4_IMPL(0x00522d39, QuickRace_PlaceHumansAtChosenGridPositions, "regs() -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=neg22_00520023+order_00675958+state_00522d39")

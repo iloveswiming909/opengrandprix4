@@ -17,8 +17,9 @@ static inline void add_base(uint8_t& v, uint32_t base, uint32_t& flags) {
     v = (uint8_t)(v + base);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052b09d
-void __cdecl FUN_0052b09d(gp4::Regs* r) {
+void __cdecl Clock_SubtractPackedTime_CX_DX_minus_BX_AX(gp4::Regs* r) {
     const uint8_t al = (uint8_t)r->eax;
     const uint8_t ah = (uint8_t)(r->eax >> 8);
     const uint8_t bl = (uint8_t)r->ebx;
@@ -68,4 +69,4 @@ void __cdecl FUN_0052b09d(gp4::Regs* r) {
     r->edx = (r->edx & 0xffff0000u) | ((uint32_t)dh << 8) | dl;
     r->eflags = gp4::flags::merge(r->eflags, f);
 }
-GP4_IMPL(0x0052b09d, FUN_0052b09d, "regs(eax:u32{0,1,0x0101,0x0a05,0xff,0xffff,0x7f7f,0x3c3c,0x12345678}, ebx:u32{0,1,0x0100,0x0101,0x1700,0x0010,0x3b3b,0xffff,0x87654321}, ecx:u32{0,0,0,1,0x0100,0x0101,0x1700,0x3b3b,0xffffffff}, edx:u32{0,0,1,5,0x0101,0x0a00,0xff00,0x3c3c,0x12345678,0x80000080}) -> (ecx, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0052b09d, Clock_SubtractPackedTime_CX_DX_minus_BX_AX, "regs(eax:u32{0,1,0x0101,0x0a05,0xff,0xffff,0x7f7f,0x3c3c,0x12345678}, ebx:u32{0,1,0x0100,0x0101,0x1700,0x0010,0x3b3b,0xffff,0x87654321}, ecx:u32{0,0,0,1,0x0100,0x0101,0x1700,0x3b3b,0xffffffff}, edx:u32{0,0,1,5,0x0101,0x0a00,0xff00,0x3c3c,0x12345678,0x80000080}) -> (ecx, edx, cf, pf, af, zf, sf, of)")

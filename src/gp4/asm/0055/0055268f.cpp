@@ -10,8 +10,9 @@
 // then clamped: signed < 1 -> 1, unsigned > count -> 1. eax = the entry, ecx = the table pointer.
 // Flags at ret: `cmp ecx, -1` on the no-table path, `test [ebx+0x60], 2` (zero result) when the index
 // is the constant 1, otherwise the final `cmp eax, [ecx]`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055268f
-void __cdecl FUN_0055268f(gp4::Regs* r) {
+void __cdecl ParticleEmitter_PickListAEntry_EBXdef_EDIpart(gp4::Regs* r) {
     uint32_t table = GP4_FIELD(uint32_t, r->ebx, 0x50);
     uint32_t flags = gp4::flags::sub32(table, 0xffffffffu);
     r->ecx = table;
@@ -54,4 +55,4 @@ void __cdecl FUN_0055268f(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0055268f, FUN_0055268f, "regs(ebx:ptr[0x68]:layout=blk_0055268f, edi:ptr[0x98]:bytes) -> (eax, ecx, cf, pf, af, zf, sf, of); globals=layout=state_0062d1b4+tab_0055268f")
+GP4_IMPL(0x0055268f, ParticleEmitter_PickListAEntry_EBXdef_EDIpart, "regs(ebx:ptr[0x68]:layout=blk_0055268f, edi:ptr[0x98]:bytes) -> (eax, ecx, cf, pf, af, zf, sf, of); globals=layout=state_0062d1b4+tab_0055268f")

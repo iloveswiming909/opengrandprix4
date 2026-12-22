@@ -10,8 +10,9 @@
 // x - 1 and y - 1, and 0x00549db9 inserts the node into the sorted pool list. Items with bit 4 of the byte
 // +0x1f go to the empty routine 0x00531b3d (flags of that test); the others run the frame-cell hand-off
 // 0x0052800e with edx = the frame number, one more when bit 6 of +0x1e and bit 7 of +0x1f are both set.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053ae38
-void __cdecl FUN_0053ae38(gp4::Regs* r) {
+void __cdecl MenuDraw_BmpGraphicFromVar(gp4::Regs* r) {
     const uint32_t record = r->esi;
 
     gp4::Regs c = *r;
@@ -51,4 +52,4 @@ void __cdecl FUN_0053ae38(gp4::Regs* r) {
     gp4::call_regs(0x0052800e, c);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0053ae38, FUN_0053ae38, "regs(esi:u32{=0x8430fe,0x843128,0x843152,0x84317c,0x8431a6,0x8431d0,0x8431fa,0x843224,0x83ef4a,0x84050c,0x847696,0x84facb}, edi:ptr[8]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0084300a+mitems_0053ddbb+sel_007ab544+cell_0053ae38+list_00549db9+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba")
+GP4_IMPL(0x0053ae38, MenuDraw_BmpGraphicFromVar, "regs(esi:u32{=0x8430fe,0x843128,0x843152,0x84317c,0x8431a6,0x8431d0,0x8431fa,0x843224,0x83ef4a,0x84050c,0x847696,0x84facb}, edi:ptr[8]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0084300a+mitems_0053ddbb+sel_007ab544+cell_0053ae38+list_00549db9+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba")

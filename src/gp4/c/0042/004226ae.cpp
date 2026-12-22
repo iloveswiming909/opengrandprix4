@@ -6,6 +6,7 @@ static inline double scaledAngle(int32_t angle) {
     return gp4::x87::narrow(gp4::x87::ext_i32(angle) * gp4::x87::ext(GP4_GLOBAL(double, 0x006f2bdc)));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004226ae
 // Sweeps the sphere of directions for the bounding routine: the outer angle [0x00608304] starts at
 // 2^31 / ([0x00608318]) / 2 - 0x40000000 and advances by 2^32 / [0x00608318] for [0x00608318] / 2
@@ -16,7 +17,7 @@ static inline double scaledAngle(int32_t angle) {
 // 0x00401da2), and the entries measured and counted (0x00422463, 0x00422557). Registers carry
 // whatever the last calls left (esi, edi, ebx, ebp, edx = the body), eax = [0x00608310]; the flags
 // are those of the final `dec [0x00608320]` (ZF, PF) with CF from the last `add [0x00608304], eax`.
-void __cdecl FUN_004226ae(gp4::Regs* r) {
+void __cdecl PhysShape_SweepDirsCountExtremes(gp4::Regs* r) {
     gp4::Regs state = *r;
     state.st_in = 0;
     state.st_out = 0;
@@ -83,4 +84,4 @@ void __cdecl FUN_004226ae(gp4::Regs* r) {
     r->ebp = state.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u | carry;
 }
-GP4_IMPL(0x004226ae, FUN_004226ae, "regs(ebp:u32) -> (eax, ebx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0042458b+state_0042257b")
+GP4_IMPL(0x004226ae, PhysShape_SweepDirsCountExtremes, "regs(ebp:u32) -> (eax, ebx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0042458b+state_0042257b")

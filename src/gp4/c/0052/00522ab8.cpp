@@ -6,8 +6,9 @@
 // counted in eax -> word 0x007c2eb8. ebx/ecx are saved and restored. The flags are those of the last
 // flag writer: "or ecx,ecx" for an empty list, otherwise the "inc ebx" closing the last iteration
 // (loop leaves flags alone; CF comes from the preceding test/add, which is always 0).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00522ab8
-void __cdecl FUN_00522ab8(gp4::Regs* r) {
+void __cdecl Field_CountHumanCars(gp4::Regs* r) {
     const uint32_t count = GP4_GLOBAL(uint32_t, 0x0066d8ec);
     const uint8_t* list = GP4_ARRAY(uint8_t, 0x0066d8f4);
 
@@ -37,4 +38,4 @@ void __cdecl FUN_00522ab8(gp4::Regs* r) {
     r->ebp = flagged;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00522ab8, FUN_00522ab8, "regs() -> (eax, ebp, cf, pf, af, zf, sf, of); globals=layout=list_00443278")
+GP4_IMPL(0x00522ab8, Field_CountHumanCars, "regs() -> (eax, ebp, cf, pf, af, zf, sf, of); globals=layout=list_00443278")

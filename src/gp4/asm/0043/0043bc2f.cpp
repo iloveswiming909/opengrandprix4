@@ -16,6 +16,7 @@ static inline uint32_t addFlags(uint32_t left, uint32_t right) {
         | ((((left ^ result) & (right ^ result)) >> 31) << 11);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043bc2f
 // For the driver in esi (0..21) of the current circuit [0x7ad894]: stores the four code bytes
 // [0x601fa8], 0, 0xff, 0 at +0, +2, +1, +3 of its 0x7adb4c-based record (0x0051f82c: address
@@ -23,7 +24,7 @@ static inline uint32_t addFlags(uint32_t left, uint32_t right) {
 // entry number [0x601fa8] of the table at 0x7ad9f4 into the driver's slot 0x0051f837 returns
 // (driver * 0xf28 + circuit * 0xe4 + slot * 0x38 + 0x7adb54, slot = [0x601fa8]). pushal / popal: every
 // register is preserved; the flags are those of `add eax, edx` computing the table address.
-void __cdecl FUN_0043bc2f(gp4::Regs* r) {
+void __cdecl CarSetup_ResetAiSessionSlotToTrackDefault_ESI(gp4::Regs* r) {
     const uint32_t driver = r->esi;
     const uint32_t upper = r->ecx & 0xffffff00u;
 
@@ -69,4 +70,4 @@ void __cdecl FUN_0043bc2f(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(0x007ad9f4u, entry);
 }
-GP4_IMPL(0x0043bc2f, FUN_0043bc2f, "regs(esi:i32[0..21]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trk_007ad894+tmpl_007ad9f4")
+GP4_IMPL(0x0043bc2f, CarSetup_ResetAiSessionSlotToTrackDefault_ESI, "regs(esi:i32[0..21]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trk_007ad894+tmpl_007ad9f4")

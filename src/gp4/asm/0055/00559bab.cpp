@@ -3,8 +3,9 @@
 
 // ORs ax into five words of the record at edi (+0x3c, +0x30, +0x34, +0x38, +0x40). The flags are
 // those of the last `or word [edi + 0x40], ax`; the upper half of eax is untouched.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00559bab
-void __cdecl FUN_00559bab(gp4::Regs* r) {
+void __cdecl TrackFeat_MarkAXbitsInAllFiveMasks_EDI(gp4::Regs* r) {
     const uint16_t bits = static_cast<uint16_t>(r->eax);
 
     GP4_FIELD(uint16_t, r->edi, 0x3c) |= bits;
@@ -16,4 +17,4 @@ void __cdecl FUN_00559bab(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic16(last));
 }
-GP4_IMPL(0x00559bab, FUN_00559bab, "regs(eax:u32, edi:ptr[0x48]:bytes) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00559bab, TrackFeat_MarkAXbitsInAllFiveMasks_EDI, "regs(eax:u32, edi:ptr[0x48]:bytes) -> (cf, pf, af, zf, sf, of)")

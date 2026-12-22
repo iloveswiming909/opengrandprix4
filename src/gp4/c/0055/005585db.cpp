@@ -18,8 +18,9 @@ static __declspec(noinline) uint32_t RowField(uint32_t base, int32_t row) {
 // table at [0x0087059c + 4 * word0] and stores the five following words, sign-extended, in the row
 // fields 0x86859c/0x8685a0/0x8685a4 and 0x86c59c/0x86c5a0. Any other mode only skips the record.
 // Both ways end with esi += 0xc (popal restores the pointer first), with the flags of that add.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005585db
-void __cdecl FUN_005585db(gp4::Regs* r) {
+void __cdecl KerbProfile_AddRecord_6Words(gp4::Regs* r) {
     const uint32_t source = r->esi;
     if (GP4_GLOBAL(uint8_t, 0x0086857c) == 1u) {
         const int32_t row = GP4_GLOBAL(int32_t, 0x00870598);
@@ -38,4 +39,4 @@ void __cdecl FUN_005585db(gp4::Regs* r) {
     r->esi = source + 0xcu;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(source, 0xcu));
 }
-GP4_IMPL(0x005585db, FUN_005585db, "regs(esi:ptr[0x14]:i16[-32767..32767]) -> (esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c+cnt_00870598")
+GP4_IMPL(0x005585db, KerbProfile_AddRecord_6Words, "regs(esi:ptr[0x14]:i16[-32767..32767]) -> (esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c+cnt_00870598")

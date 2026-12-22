@@ -9,8 +9,9 @@
 // 0x7c3208[[0xa6987c]] go to [0xa69880] / [0xa69884] / [0xa69888]; otherwise [0xa6987c] = 99999 and the three
 // are cleared. popal restores every register; the flags are those of the last flag writer on the path (the
 // callee that failed, or the closing `and eax, 0xff`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051624b
-void __cdecl FUN_0051624b(gp4::Regs* r) {
+void __cdecl HudBridge_GetStandingsRowByPos(gp4::Regs* r) {
     const uint32_t index = GP4_GLOBAL(uint32_t, 0x00a69878);
     uint32_t key;
     uint32_t slot;
@@ -55,4 +56,4 @@ void __cdecl FUN_0051624b(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0051624b, FUN_0051624b, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carbg_0066fef0+carno_0066ff6c+idx_005162fd+order_00675958")
+GP4_IMPL(0x0051624b, HudBridge_GetStandingsRowByPos, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carbg_0066fef0+carno_0066ff6c+idx_005162fd+order_00675958")

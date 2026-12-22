@@ -8,8 +8,9 @@
 // left in esi (0x43 / 0x44) through 0x0054d1a2. Every callee preserves the registers it was not given a result in, so the
 // registers and flags that escape are those the chain leaves: eax = byte +0xe, ebx = (ebx & ~0xffff) | 0x4016,
 // ecx = (ecx & ~0xff) | 2, esi from 0x0054d1a2, the flags of the last callee.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054373b
-void __cdecl FUN_0054373b(gp4::Regs* r) {
+void __cdecl DatalogMenu_PrintLapClockTime_EDI(gp4::Regs* r) {
     const uint8_t* rec = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->edi));
 
     uint32_t value = rec[0xf];
@@ -41,4 +42,4 @@ void __cdecl FUN_0054373b(gp4::Regs* r) {
     gp4::call_regs(0x0054d1a2, c);
     *r = c;
 }
-GP4_IMPL(0x0054373b, FUN_0054373b, "regs(ebx:u32, ecx:u32, edi:ptr[0x40]:u8{=0,1,5,0xb,0xc,0xd,0x15,0x17,0x20,0x6f,0x70,0xff}) -> (eax, ebx, ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+script_all_00835846+log_004fd730+textout_0054d211")
+GP4_IMPL(0x0054373b, DatalogMenu_PrintLapClockTime_EDI, "regs(ebx:u32, ecx:u32, edi:ptr[0x40]:u8{=0,1,5,0xb,0xc,0xd,0x15,0x17,0x20,0x6f,0x70,0xff}) -> (eax, ebx, ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+script_all_00835846+log_004fd730+textout_0054d211")

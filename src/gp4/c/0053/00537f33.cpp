@@ -37,8 +37,9 @@ static inline void failClose(gp4::Regs* r, gp4::Regs& c) {
 // channel list with 0x005420a8, closes the file with 0x00538264 and returns CF = 0. A failed write
 // closes the file and resets the log mode through 0x0053826a (CF = 1). Registers and flags thread
 // through the callees.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00537f33
-void __cdecl FUN_00537f33(gp4::Regs* r) {
+void __cdecl Datalogging_StoreLapFromWorkspace_CF(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -125,4 +126,4 @@ void __cdecl FUN_00537f33(gp4::Regs* r) {
     c.eflags &= ~gp4::CF;
     commit(r, c);
 }
-GP4_IMPL(0x00537f33, FUN_00537f33, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=fh_0081ea28+sort_00542224+sortkeys_005421e5+recs_005438a0+cur_00543942+dl_005420a8; gfields={0x006975cc:ptr[0x100]:{*bytes,0:u32{=0,0,0,1,2,3,0xffffffff}}, 0x00829bac:u32{=0xffffffff,0xffffffff,0x00a06000,0x00a06100}, 0x00829ba8:u32{=0xffffffff,0xffffffff,0x00a06030,0x00a06160,0x00a06200}, 0x0081ea2c:u8{=0,0xff}, 0x00829bc4:u32{=0,1,0xffffffff}, 0x00829bcc:u32[0..7], 0x00829bd0:u32[0..7], 0x00835846*8/4:ptr[0x40]:u8{=0,0x11,0x20,0x41,0xff}}")
+GP4_IMPL(0x00537f33, Datalogging_StoreLapFromWorkspace_CF, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=fh_0081ea28+sort_00542224+sortkeys_005421e5+recs_005438a0+cur_00543942+dl_005420a8; gfields={0x006975cc:ptr[0x100]:{*bytes,0:u32{=0,0,0,1,2,3,0xffffffff}}, 0x00829bac:u32{=0xffffffff,0xffffffff,0x00a06000,0x00a06100}, 0x00829ba8:u32{=0xffffffff,0xffffffff,0x00a06030,0x00a06160,0x00a06200}, 0x0081ea2c:u8{=0,0xff}, 0x00829bc4:u32{=0,1,0xffffffff}, 0x00829bcc:u32[0..7], 0x00829bd0:u32[0..7], 0x00835846*8/4:ptr[0x40]:u8{=0,0x11,0x20,0x41,0xff}}")

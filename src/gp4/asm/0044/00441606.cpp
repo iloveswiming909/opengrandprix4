@@ -39,8 +39,9 @@ static inline int32_t clampedRate(uint8_t sample, uint32_t multiplier, int32_t r
 // 0x66e4ba / 0x66e882 at [row*0x2c + sel] times that multiplier divided by 0xf0, scaled by [0x601d54]
 // (rate, >> 14) and capped at 0xd70. pushal/popal keep every register; the flags are those of the last
 // cmp against 0xd70.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00441606
-void __cdecl FUN_00441606(gp4::Regs* r) {
+void __cdecl TyreGauge_CalcWearByWheelFromSet_ESI(gp4::Regs* r) {
     const uint8_t* rec = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     int32_t row = static_cast<int32_t>(rec[0x7c] & 0x3fu) - 1;
@@ -60,4 +61,4 @@ void __cdecl FUN_00441606(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00441606, FUN_00441606, "regs(esi:ptr[0x84]:layout=car_00441606) -> (cf, pf, af, zf, sf, of); globals=layout=counter_0040f0dd+tabs_004413b7+tabs_00441606")
+GP4_IMPL(0x00441606, TyreGauge_CalcWearByWheelFromSet_ESI, "regs(esi:ptr[0x84]:layout=car_00441606) -> (cf, pf, af, zf, sf, of); globals=layout=counter_0040f0dd+tabs_004413b7+tabs_00441606")

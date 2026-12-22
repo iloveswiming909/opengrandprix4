@@ -10,8 +10,9 @@
 //            by 0x005426d3, otherwise both view blocks are reset by 0x00543be3 and 0x00543c01.
 //  other edx: nothing happens.
 // The flags are those of the last flag writer on the taken path.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00543b5a
-void __cdecl FUN_00543b5a(gp4::Regs* r) {
+void __cdecl DatalogGraph_ZoomFull_Handler(gp4::Regs* r) {
     const uint32_t edx = r->edx;
     uint32_t arith = gp4::flags::sub32(edx, 1u);
 
@@ -91,4 +92,4 @@ void __cdecl FUN_00543b5a(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x00543b5a, FUN_00543b5a, "regs(edx:u32{1,5,1,5,0,2}, ebx:ptr[8]:u8{0,0,1,2,0xff}, esi:ptr[0x40]:u8{0,0,1,2,3,0x80,0xff}) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=scroll_00543340+view_00543b5a")
+GP4_IMPL(0x00543b5a, DatalogGraph_ZoomFull_Handler, "regs(edx:u32{1,5,1,5,0,2}, ebx:ptr[8]:u8{0,0,1,2,0xff}, esi:ptr[0x40]:u8{0,0,1,2,3,0x80,0xff}) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=scroll_00543340+view_00543b5a")

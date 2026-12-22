@@ -24,6 +24,7 @@ struct Unknown_00405efa_Segment {
     int16_t Word62;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00405efa
 // Entered with the car in esi and its new track segment in edi. When bit 1 of byte +0x8d is clear
 // it returns at once (flags of that `test`: zero result). Otherwise (pushal ... popal, so only the
@@ -31,7 +32,7 @@ struct Unknown_00405efa_Segment {
 // 0x10), adds the offset from 0x00405e45 to the word +0x90, stores the segment's words +0x60/+0x62
 // minus 0x100 into +0x11c/+0x11e, picks one of them (+0x11c when +0x90 is negative) for +0xb0, links
 // the car to the segment (+0x1c = edi) and runs 0x004322a6, 0x00409416, 0x004036ca and 0x00405f77.
-void __cdecl FUN_00405efa(gp4::Regs* r) {
+void __cdecl Car_LeavePitLaneArray_ClearFlag_ESI_EDI(gp4::Regs* r) {
     Unknown_00405efa_Car* car = reinterpret_cast<Unknown_00405efa_Car*>(static_cast<uintptr_t>(r->esi));
     const Unknown_00405efa_Segment* seg = reinterpret_cast<const Unknown_00405efa_Segment*>(static_cast<uintptr_t>(r->edi));
 
@@ -68,4 +69,4 @@ void __cdecl FUN_00405efa(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (call.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00405efa, FUN_00405efa, "regs(esi:ptr[0x420]:bytes, edi:rec[0x8943a0,0x160,0..25]) -> (cf, pf, af, zf, sf, of); globals=layout=state_00403800+ranges_004322a6+ring_00405a12+links_00405a12+state_004059ef+div_00403bb6")
+GP4_IMPL(0x00405efa, Car_LeavePitLaneArray_ClearFlag_ESI_EDI, "regs(esi:ptr[0x420]:bytes, edi:rec[0x8943a0,0x160,0..25]) -> (cf, pf, af, zf, sf, of); globals=layout=state_00403800+ranges_004322a6+ring_00405a12+links_00405a12+state_004059ef+div_00403bb6")

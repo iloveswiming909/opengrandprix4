@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/x87.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040233e
 // Camera/body setup chain on the body at 0x00622e98: 0x0040200c builds the rotation matrix from the
 // angle dwords, 0x00421887 rounds the transformed vector into 0x00607fd0.., the dwords 0x00607fd0..
@@ -8,7 +9,7 @@
 // 0x00609778.., which are copied to body +0xb8/+0xc0/+0xc8, 0x00401f02 rotates them into
 // +0xa0/+0xa8/+0xb0 and those are rounded (FISTP) into 0x006081e0.. . edx = the body address; eax
 // and the flags are those the callees left.
-void __cdecl FUN_0040233e(gp4::Regs* r) {
+void __cdecl RigidBody_CalcGyroTermToOuter(gp4::Regs* r) {
     using namespace gp4::x87;
     gp4::call_regs(0x0040200c, *r);
     gp4::call_regs(0x00421887, *r);
@@ -30,4 +31,4 @@ void __cdecl FUN_0040233e(gp4::Regs* r) {
     GP4_GLOBAL(int32_t, 0x006081e4) = fistp32(GP4_FIELD(double, body, 0xa8));
     GP4_GLOBAL(int32_t, 0x006081e8) = fistp32(GP4_FIELD(double, body, 0xb0));
 }
-GP4_IMPL(0x0040233e, FUN_0040233e, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040233e, RigidBody_CalcGyroTermToOuter, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

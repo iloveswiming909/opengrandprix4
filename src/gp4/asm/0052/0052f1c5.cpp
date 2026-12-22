@@ -7,8 +7,9 @@
 // loop stops after printing the overflow marker, text id 0x24e, through 0x0054d1a2 (esi saved and restored).
 // A NUL terminator, or ecx running out, also ends it. Registers and flags thread through the callees; the flags
 // are those of the last flag writer on the path taken.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052f1c5
-void __cdecl FUN_0052f1c5(gp4::Regs* r) {
+void __cdecl FileInfo_PrintCharsClipped_ESI_ECX(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -57,4 +58,4 @@ void __cdecl FUN_0052f1c5(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x0052f1c5, FUN_0052f1c5, "regs(eax:u32, ecx:u32[1..0x40], esi:ptr[0x40]:u8{0,1,2,0x20,0x41,0x7f,0x80,0xff}) -> (eax, ebx, ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=log_004fd730")
+GP4_IMPL(0x0052f1c5, FileInfo_PrintCharsClipped_ESI_ECX, "regs(eax:u32, ecx:u32[1..0x40], esi:ptr[0x40]:u8{0,1,2,0x20,0x41,0x7f,0x80,0xff}) -> (eax, ebx, ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=log_004fd730")

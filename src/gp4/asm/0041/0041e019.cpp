@@ -11,8 +11,9 @@ static inline uint32_t parityFlag(uint32_t value) {
 // Removes a bias from a signed value in eax: the bias is (word [edi+0x60 or +0x62] + 0x50) << 8,
 // the first word being used (and the value negated first) when eax is negative. edx is preserved;
 // the flags are those of the final "sub eax, edx".
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041e019
-void __cdecl FUN_0041e019(gp4::Regs* r) {
+void __cdecl TrackSeg_CalcLateralBeyondEdge_EAX_EDI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     uint32_t value = r->eax;
     uint32_t bias;
@@ -34,4 +35,4 @@ void __cdecl FUN_0041e019(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041e019, FUN_0041e019, "regs(eax:i32, edi:ptr[0x6c]:bytes) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0041e019, TrackSeg_CalcLateralBeyondEdge_EAX_EDI, "regs(eax:i32, edi:ptr[0x6c]:bytes) -> (eax, cf, pf, af, zf, sf, of)")

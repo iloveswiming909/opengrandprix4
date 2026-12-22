@@ -33,8 +33,9 @@ struct Unknown_Object {
 // the object's position (x, z << 5) from its current record, stores the record reached, then lets
 // 0x00407811 derive a value from the result and stores it >> 5 at +0x88. pushal/popal restore every
 // register; the flags are those of the final sar.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00443e26
-void __cdecl FUN_00443e26(gp4::Regs* r) {
+void __cdecl Particle_CalcGroundHeightViaTrackPos_ESI(gp4::Regs* r) {
     Unknown_Object* object = reinterpret_cast<Unknown_Object*>(static_cast<uintptr_t>(r->esi));
 
     GP4_GLOBAL(uint8_t, 0x00627945) = 0;
@@ -57,4 +58,4 @@ void __cdecl FUN_00443e26(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | sar5Flags32(value);
 }
-GP4_IMPL(0x00443e26, FUN_00443e26, "regs(esi:ptr[0x90]:layout=view_00443de9) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trackgeo_008943a0+tbl_00868598+state_0040705f+state_00407af6+state_0040759e+trackfar_008943a0+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+pit_00406dbb+segflag_004381ab")
+GP4_IMPL(0x00443e26, Particle_CalcGroundHeightViaTrackPos_ESI, "regs(esi:ptr[0x90]:layout=view_00443de9) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trackgeo_008943a0+tbl_00868598+state_0040705f+state_00407af6+state_0040759e+trackfar_008943a0+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+pit_00406dbb+segflag_004381ab")

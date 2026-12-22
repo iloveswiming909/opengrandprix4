@@ -58,7 +58,10 @@
           "tool_call": true,
           "limit": {
             "context": 64000,
-            "output": 8000
+            "output": 16000
+          },
+          "options": {
+            "reasoningEffort": "low"
           }
         },
         "inkling-2-small": {

@@ -30,6 +30,7 @@ static inline uint32_t subFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00425b71
 // Writes the car record word +0x13c from the signed 16-bit value in ax (x):
 //   x >= 0x6000          -> word +0x13c = 0
@@ -39,7 +40,7 @@ static inline uint32_t subFlags32(uint32_t left, uint32_t right) {
 //                           then ((blend + 0x4000) * x >> 14) is capped at 0x7700 and word +0x13c = that - x.
 // Registers left: eax = capped value (or x when x >= 0x6000), ecx = word +0x108 (or the 0x0042595c
 // output), edx = value - x, ebp as left by 0x0042595c, flags of the last add (or of cmp x, 0x6000).
-void __cdecl FUN_00425b71(gp4::Regs* r) {
+void __cdecl AI_ApplyRandomCornerSpeedVariance_ESI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const int32_t x = static_cast<int32_t>(static_cast<int16_t>(r->eax));
 
@@ -101,4 +102,4 @@ void __cdecl FUN_00425b71(gp4::Regs* r) {
     r->ebp = ebp;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags32(negated, eax);
 }
-GP4_IMPL(0x00425b71, FUN_00425b71, "regs(eax:u32, ecx:u32, edx:u32, ebp:u32, esi:ptr[0x423]:bytes) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0042595c")
+GP4_IMPL(0x00425b71, AI_ApplyRandomCornerSpeedVariance_ESI, "regs(eax:u32, ecx:u32, edx:u32, ebp:u32, esi:ptr[0x423]:bytes) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0042595c")

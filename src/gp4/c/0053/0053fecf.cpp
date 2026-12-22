@@ -10,8 +10,9 @@
 //   command 0x16, command 0x33 or nothing;
 //   6 -> return, leaving eax = 0x0053ff38 and the flags of the table-address `add`.
 // Every action then loops back to the start of the routine.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053fecf
-void __cdecl FUN_0053fecf(gp4::Regs* r) {
+void __cdecl NetOptionsMenu_Run(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -94,4 +95,4 @@ void __cdecl FUN_0053fecf(gp4::Regs* r) {
         }
     }
 }
-GP4_IMPL(0x0053fecf, FUN_0053fecf, "regs(ebx:u32, ecx:u32, edx:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0053fecf, NetOptionsMenu_Run, "regs(ebx:u32, ecx:u32, edx:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); emu=skip:win32 PeekMessageA")

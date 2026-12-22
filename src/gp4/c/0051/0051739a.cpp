@@ -17,8 +17,9 @@ static inline uint8_t MapDigitChar(uint8_t c) {
 // each call leaves carry into the next (a local copy of the register block); the caller gets its
 // registers back. The flags are those of the last flag writer: `test [0x852d48]`, then the
 // `neg/add` clock compare, then the `and [0x852d64], ~1` when the timer expired.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051739a
-void __cdecl FUN_0051739a(gp4::Regs* r) {
+void __cdecl HudMsg_BuildRidingWithMsg_Bit0(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -92,4 +93,4 @@ void __cdecl FUN_0051739a(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0051739a, FUN_0051739a, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptr_00679d30+bits_005174cb")
+GP4_IMPL(0x0051739a, HudMsg_BuildRidingWithMsg_Bit0, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptr_00679d30+bits_005174cb")

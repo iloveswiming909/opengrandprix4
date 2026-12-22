@@ -27,8 +27,9 @@ static uint32_t step_cursor(uint32_t flags) {
 
 // Writes six '-' placeholders to the readout (the "no time" display), advancing the cursor after the first
 // and after the third. Registers and flags are those the last 0x0051f3bd call leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051446b
-void __cdecl FUN_0051446b(gp4::Regs* r) {
+void __cdecl LcdText_PutDashesLapTime(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -51,4 +52,4 @@ void __cdecl FUN_0051446b(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0051446b, FUN_0051446b, "regs(eax:u32, edi:ptr[0x100]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=readout_00515187+glyph_0051d329")
+GP4_IMPL(0x0051446b, LcdText_PutDashesLapTime, "regs(eax:u32, edi:ptr[0x100]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=readout_00515187+glyph_0051d329")

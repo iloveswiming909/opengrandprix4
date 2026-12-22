@@ -8,13 +8,14 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00424e1b
 // pushal ... popal routine. esi = object record: +0x64 is its segment as a byte offset into the
 // 0x160-stride ring at 0x008943a0. The segment walker 0x00405c30 (edi = ring record) moves the
 // position to the segment that really contains the object; the new offset is written back to
 // +0x64, and +0x58 = (signed word at record+6) << 8. All registers are restored; the flags left
 // are those of the final "shl eax, 8" (CF = bit 24 of the sign-extended word).
-void __cdecl FUN_00424e1b(gp4::Regs* r) {
+void __cdecl PhysBody_CalcGroundHeightSimple_ESI(gp4::Regs* r) {
     uint8_t* object = reinterpret_cast<uint8_t*>(r->esi);
 
     gp4::Regs walk = *r;
@@ -37,4 +38,4 @@ void __cdecl FUN_00424e1b(gp4::Regs* r) {
         | ((((value << 7) ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00424e1b, FUN_00424e1b, "regs(esi:ptr[0x6c]:layout=obj_00424e1b) -> (cf, pf, af, zf, sf, of); globals=layout=ring_00405a12+seg_00424e1b")
+GP4_IMPL(0x00424e1b, PhysBody_CalcGroundHeightSimple_ESI, "regs(esi:ptr[0x6c]:layout=obj_00424e1b) -> (cf, pf, af, zf, sf, of); globals=layout=ring_00405a12+seg_00424e1b")

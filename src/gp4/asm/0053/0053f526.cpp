@@ -9,8 +9,9 @@
 // with the slot after it (esi/edi/ecx/eax are left as the byte-swap loop leaves them), then increment the
 // index byte, refresh the slot flags through 0x0053f3a7 and set [0x0081e4fb] = 0xff. Any other command does
 // nothing (the flags are those of `cmp edx, 5`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053f526
-void __cdecl FUN_0053f526(gp4::Regs* r) {
+void __cdecl PhonebookMenu_MoveDown_Handler(gp4::Regs* r) {
     const uint32_t command = r->edx;
     uint32_t arith;
 
@@ -66,4 +67,4 @@ void __cdecl FUN_0053f526(gp4::Regs* r) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(command, 5u));
     }
 }
-GP4_IMPL(0x0053f526, FUN_0053f526, "regs(ebx:ptr[8]:u8{0,0,0,1,2,3,4,5,6,7,8,9,10,11,12}, edx:u32{1,5,0,2,1,5,3}, esi:u32{=0x843040,0x843066,0x84308c,0x8430b2,0x8430d8,0x8430fe,0x843128,0x843152,0x84317c,0x8431a6,0x8431d0,0x8431fa,0x843224}) -> (eax, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+slots_007ab1a4+flag4_005394b1")
+GP4_IMPL(0x0053f526, PhonebookMenu_MoveDown_Handler, "regs(ebx:ptr[8]:u8{0,0,0,1,2,3,4,5,6,7,8,9,10,11,12}, edx:u32{1,5,0,2,1,5,3}, esi:u32{=0x843040,0x843066,0x84308c,0x8430b2,0x8430d8,0x8430fe,0x843128,0x843152,0x84317c,0x8431a6,0x8431d0,0x8431fa,0x843224}) -> (eax, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+slots_007ab1a4+flag4_005394b1")

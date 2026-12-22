@@ -6,8 +6,9 @@
 // stops at the first byte below 0x20 (flags of that `cmp al, 0x20`) or after eight characters (flags
 // of the last callee; `loop` writes no flag). esi ends one past the last byte read, ecx is the
 // remaining count and al the last byte read.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054377d
-void __cdecl FUN_0054377d(gp4::Regs* r) {
+void __cdecl DatalogMenu_PrintLapFileName_EDI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.esi = r->edi + 0x14u;
     c.ecx = 8u;
@@ -27,4 +28,4 @@ void __cdecl FUN_0054377d(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x0054377d, FUN_0054377d, "regs(eax:u32, ecx:u32, edi:ptr[0x40]:u8{=0x41,0x42,0x61,0x20,0x30,0x7a,0x05}) -> (eax, ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=log_004fd730")
+GP4_IMPL(0x0054377d, DatalogMenu_PrintLapFileName_EDI, "regs(eax:u32, ecx:u32, edi:ptr[0x40]:u8{=0x41,0x42,0x61,0x20,0x30,0x7a,0x05}) -> (eax, ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=log_004fd730")

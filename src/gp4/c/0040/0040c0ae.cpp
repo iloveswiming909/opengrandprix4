@@ -25,8 +25,9 @@ static inline uint16_t* entryAt(uint32_t offset) {
     return reinterpret_cast<uint16_t*>(static_cast<uintptr_t>(0x00675a82u + offset));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040c0ae
-void __cdecl FUN_0040c0ae(gp4::Regs* r) {
+void __cdecl TrackWet_SyncWrapNeighbourStates(gp4::Regs* r) {
     const uint32_t ringStart = 0x008943a0u;
 
     // Exchange the entries of the first record and of the record before the ring end.
@@ -58,4 +59,4 @@ void __cdecl FUN_0040c0ae(gp4::Regs* r) {
     // eax, ebx, edi and edx are restored; the flags are those of the last "add ebx, 0x675a82".
     r->eflags = (r->eflags & ~0x8d5u) | additionFlags32(lastOffset, 0x00675a82u);
 }
-GP4_IMPL(0x0040c0ae, FUN_0040c0ae, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=ring_0040c0ae")
+GP4_IMPL(0x0040c0ae, TrackWet_SyncWrapNeighbourStates, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=ring_0040c0ae")

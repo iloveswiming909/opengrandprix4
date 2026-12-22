@@ -8,8 +8,9 @@
 // 0x00549d12 and finally 0x00503460 inside pushal/popal (registers restored, the flags stay the callee's).
 // Modes 5 and 6 clear [0x0082fd88]; any other mode does nothing. edx is returned as 0; the other registers
 // and the flags are those of the last instruction executed on the path taken.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00529a57
-void __cdecl FUN_00529a57(gp4::Regs* r) {
+void __cdecl CarSetupAdv_LevelRadio_Handler(gp4::Regs* r) {
     const uint32_t mode = r->edx;
     gp4::Regs c = *r;
     c.st_in = 0;
@@ -62,4 +63,4 @@ void __cdecl FUN_00529a57(gp4::Regs* r) {
     c.edx = 0;
     *r = c;
 }
-GP4_IMPL(0x00529a57, FUN_00529a57, "regs(eax:u32, ebx:ptr[8]:u32{=0,1}, ecx:u32, edx:u32{0,1,2,5,6,7}, esi:ptr[0x40]:{0xd:u8{=0,1,2,3}, 0x1f:u8, 0x26:u32{=0,0x80}}, edi:ptr[8]:bytes, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+vals_00529148+menu_0083f0aa; gfields={0x0081d1fb:u8{=0,0x80,0x7f,0xff}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x00529a57, CarSetupAdv_LevelRadio_Handler, "regs(eax:u32, ebx:ptr[8]:u32{=0,1}, ecx:u32, edx:u32{0,1,2,5,6,7}, esi:ptr[0x40]:{0xd:u8{=0,1,2,3}, 0x1f:u8, 0x26:u32{=0,0x80}}, edi:ptr[8]:bytes, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+vals_00529148+menu_0083f0aa; gfields={0x0081d1fb:u8{=0,0x80,0x7f,0xff}}; emu=skip:win32 PeekMessageA")

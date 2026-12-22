@@ -32,13 +32,14 @@ static inline int32_t cosineOf(gp4::Regs* r, uint16_t angle) {
     return sineOf(r, static_cast<uint16_t>(0x4000u - angle));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041d8ab
 // Stores sin/cos (Q14) of the three angles at 0x00638032 / 0x00638036 / 0x0063803a into
 // 0x00623ee0/edc, 0x00623ee8/ee4 and 0x00623ef0/eec, builds the rotation matrix with 0x0040193c,
 // then stores sin/cos of the word at esi+0x0e into 0x00623ef8 / 0x00623ef4 and the negated
 // cosine into 0x00623f0c. Leaves eax = -cos, the flags of that neg, and edx/ebp as 0x0040193c
 // left them.
-void __cdecl FUN_0041d8ab(gp4::Regs* r) {
+void __cdecl CarPhys_CalcBodyAndYawSinCos_ESI(gp4::Regs* r) {
     uint8_t* body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     uint16_t angle = GP4_GLOBAL(uint16_t, 0x00638032);
@@ -73,4 +74,4 @@ void __cdecl FUN_0041d8ab(gp4::Regs* r) {
     r->eax = negated;
     r->eflags = (r->eflags & ~0x8d5u) | negFlags(static_cast<uint32_t>(cosine));
 }
-GP4_IMPL(0x0041d8ab, FUN_0041d8ab, "regs(esi:ptr[0x18]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0041d8ab, CarPhys_CalcBodyAndYawSinCos_ESI, "regs(esi:ptr[0x18]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

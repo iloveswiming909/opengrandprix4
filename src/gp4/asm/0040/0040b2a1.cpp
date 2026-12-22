@@ -12,8 +12,9 @@ static inline uint8_t flipBit6IfSigned(uint8_t value) {
     return (value & 0x80u) != 0u ? static_cast<uint8_t>(value ^ 0x40u) : value;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040b2a1
-void __cdecl FUN_0040b2a1(gp4::Regs* r) {
+void __cdecl NetLink_UnpackPartnerStateImage_SwapLocalRemote_ESI(gp4::Regs* r) {
     // Inverse of 0x0040b264: reload the three global blocks from the caller's
     // buffer (esi), keeping a set of fields at their current values.
     const uint32_t keep679d30 = GP4_GLOBAL(uint32_t, 0x00679d30);
@@ -135,4 +136,4 @@ void __cdecl FUN_0040b2a1(gp4::Regs* r) {
         | ((result & 0x80u) != 0u ? 0x80u : 0u);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040b2a1, FUN_0040b2a1, "regs(esi:ptr[176900]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; wall=1200")
+GP4_IMPL(0x0040b2a1, NetLink_UnpackPartnerStateImage_SwapLocalRemote_ESI, "regs(esi:ptr[176900]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; wall=1200")

@@ -4,8 +4,9 @@
 // Counts the nonzero words among the 11 at 0x007a9426 and stores the count in [0x008236b0]. Leaves
 // eax = the count, ebx = the end of the table (0x007a943c), ecx = 0 and the flags of the final
 // `add ebx, 2` (`loop` does not touch them).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005488ac
-void __cdecl FUN_005488ac(gp4::Regs* r) {
+void __cdecl Champ_CountScoringTeams(gp4::Regs* r) {
     uint32_t cursor = 0x007a9426u;
     uint32_t count = 0u;
     uint32_t flags = 0u;
@@ -22,4 +23,4 @@ void __cdecl FUN_005488ac(gp4::Regs* r) {
     r->ecx = 0u;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x005488ac, FUN_005488ac, "regs() -> (eax, ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=words_0054888e")
+GP4_IMPL(0x005488ac, Champ_CountScoringTeams, "regs() -> (eax, ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=words_0054888e")

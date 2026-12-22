@@ -26,11 +26,12 @@ struct Unknown_0042f9f8_Record {
     uint8_t Flags135;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042f9f8
 // Resets a record (esi): clears bit 6 of +0xfe, runs 0x0042784b (sets bit 3 of +0xfe), sets bit 2
 // of +0x135, clears bits 3 and 4 of +0x122, runs 0x0042e314, zeroes the dword at +0x114 and sets
 // bit 6 of +0x135. The registers are those left by the callees; the flags are those of the last OR.
-void __cdecl FUN_0042f9f8(gp4::Regs* r) {
+void __cdecl AiPair_EndPair_ESI(gp4::Regs* r) {
     Unknown_0042f9f8_Record* record =
         reinterpret_cast<Unknown_0042f9f8_Record*>(static_cast<uintptr_t>(r->esi));
 
@@ -44,4 +45,4 @@ void __cdecl FUN_0042f9f8(gp4::Regs* r) {
     record->Flags135 = static_cast<uint8_t>(record->Flags135 | 0x40u);
     r->eflags = (r->eflags & ~0x8d5u) | logicFlags8(record->Flags135);
 }
-GP4_IMPL(0x0042f9f8, FUN_0042f9f8, "regs(esi:ptr[0x420]:layout=rec_00409416) -> (cf, pf, af, zf, sf, of); globals=layout=state_00403800")
+GP4_IMPL(0x0042f9f8, AiPair_EndPair_ESI, "regs(esi:ptr[0x420]:layout=rec_00409416) -> (cf, pf, af, zf, sf, of); globals=layout=state_00403800")

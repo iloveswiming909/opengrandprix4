@@ -11,6 +11,7 @@ static inline uint32_t logicFlags8(uint32_t result) {
         | (result & 0x80u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00405e6e
 // Enters car record esi into the track segment edi (forward): if the "entered" bit 2 of byte +0x8d
 // is already set it returns at once (flags of that test); otherwise it sets the bit, clears bit 4 of
@@ -19,7 +20,7 @@ static inline uint32_t logicFlags8(uint32_t result) {
 // words (+0x60 / +0x62, minus 0x100) at +0x11c / +0x11e, picks one of them for +0xb0 by the sign of
 // +0x90, stores the segment at +0x1c and runs 0x004322a6, 0x00409416 and 0x004036ca. pushal/popal
 // restore every register; the flags are those 0x004036ca leaves.
-void __cdecl FUN_00405e6e(gp4::Regs* r) {
+void __cdecl Car_EnterPitLaneArray_SetFlag_ESI_EDI(gp4::Regs* r) {
     uint8_t* car = (uint8_t*)r->esi;
     const uint32_t segment = r->edi;
     uint8_t* seg = (uint8_t*)segment;
@@ -68,4 +69,4 @@ void __cdecl FUN_00405e6e(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00405e6e, FUN_00405e6e, "regs(esi:ptr[0x420]:bytes, edi:rec[0x8943a0,0x160,0..25]) -> (cf, pf, af, zf, sf, of); globals=layout=state_00403800+ranges_004322a6+ring_00405a12+links_00405a12+state_004059ef+div_00403bb6")
+GP4_IMPL(0x00405e6e, Car_EnterPitLaneArray_SetFlag_ESI_EDI, "regs(esi:ptr[0x420]:bytes, edi:rec[0x8943a0,0x160,0..25]) -> (cf, pf, af, zf, sf, of); globals=layout=state_00403800+ranges_004322a6+ring_00405a12+links_00405a12+state_004059ef+div_00403bb6")

@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00408708
-void __cdecl FUN_00408708(gp4::Regs* r) {
+void __cdecl CarRecovery_FinishParkedOffTrack_ESI(gp4::Regs* r) {
     uint8_t* body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     body[0x7a] |= 0x40;
@@ -28,4 +29,4 @@ void __cdecl FUN_00408708(gp4::Regs* r) {
     r->ebp = callee.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (callee.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00408708, FUN_00408708, "regs(esi:ptr[0x267]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=flags_0066d909")
+GP4_IMPL(0x00408708, CarRecovery_FinishParkedOffTrack_ESI, "regs(esi:ptr[0x267]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=flags_0066d909")

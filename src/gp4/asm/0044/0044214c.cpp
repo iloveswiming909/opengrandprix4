@@ -40,8 +40,9 @@ static inline uint32_t previousRecord(uint32_t record) {
 // end, the search starts from the record before it). Walks forward while the key is larger than the
 // record's, backward while it is smaller. CF = found (edi = the record, eax = the key, edx = its key);
 // CF clear leaves the flags of the last compare.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0044214c
-void __cdecl FUN_0044214c(gp4::Regs* r) {
+void __cdecl CarAnimFb_ReplayLog_FindRecordForNow_EDI_ESIend_CF(gp4::Regs* r) {
     const uint32_t listBase = 0x00630238u;
     const uint32_t end = r->esi;
     uint32_t cursor = r->edi;
@@ -104,4 +105,4 @@ void __cdecl FUN_0044214c(gp4::Regs* r) {
     r->edi = cursor;
     r->eflags = (r->eflags & ~0x8d5u) | (found ? (flags | 1u) : (flags & ~1u));
 }
-GP4_IMPL(0x0044214c, FUN_0044214c, "regs(esi:rec[0x630238,0x24,0..10], edi:rec[0x630238,0x24,0..10]) -> (eax, edx, edi, cf, pf, af, zf, sf, of); globals=layout=clock_0066d814+list_0044214c")
+GP4_IMPL(0x0044214c, CarAnimFb_ReplayLog_FindRecordForNow_EDI_ESIend_CF, "regs(esi:rec[0x630238,0x24,0..10], edi:rec[0x630238,0x24,0..10]) -> (eax, edx, edi, cf, pf, af, zf, sf, of); globals=layout=clock_0066d814+list_0044214c")

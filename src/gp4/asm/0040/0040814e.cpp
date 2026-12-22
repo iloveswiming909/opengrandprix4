@@ -19,10 +19,11 @@ static inline uint32_t addFlags(uint32_t left, uint32_t right) {
         | ((~(left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040814e
 // Carry set when dword [esi+0x1d4] is nonzero and ([0x0066d814] - that value) is negative.
 // eax is preserved (push/pop); the other flags come from the last flag writer.
-void __cdecl FUN_0040814e(gp4::Regs* r) {
+void __cdecl Car_IsAiTrafficTimerRunning_CF(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t stamp = GP4_FIELD(uint32_t, record, 0x1d4);
     uint32_t flags;
@@ -37,4 +38,4 @@ void __cdecl FUN_0040814e(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040814e, FUN_0040814e, "regs(esi:ptr[0x1dc]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040814e, Car_IsAiTrafficTimerRunning_CF, "regs(esi:ptr[0x1dc]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

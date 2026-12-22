@@ -1,9 +1,10 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00416387
 // Unless byte [esi+0x7c] is negative AND bit 8 of byte [esi+0x78] is set, marks the record
 // (bit 0x10 of the bytes at +0xcc and +0xce) and runs the record update at 0x418097.
-void __cdecl FUN_00416387(gp4::Regs* r) {
+void __cdecl Car_StopEngineOnHeavyImpact_ESI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint8_t flagsA = GP4_FIELD(uint8_t, record, 0x7c);
     const uint8_t flagsB = GP4_FIELD(uint8_t, record, 0x78);
@@ -18,4 +19,4 @@ void __cdecl FUN_00416387(gp4::Regs* r) {
     gp4::call_regs(0x00418097, call);
     r->eflags = call.eflags;
 }
-GP4_IMPL(0x00416387, FUN_00416387, "regs(esi:ptr[0x106]:bytes) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00416387, Car_StopEngineOnHeavyImpact_ESI, "regs(esi:ptr[0x106]:bytes) -> (cf, pf, af, zf, sf, of)")

@@ -25,8 +25,9 @@ struct Unknown_0040efa2_Car {
 // +0x34, that becomes the new +0x34 with +0x20 / +0x24 copied to +0x2c / +0x30 and
 // 0x0040f06c, 0x0040ee7b run (and bit 1 of +0x88 is set unless byte 0x007c2ea9 has its top bit set).
 // 0x0040f3f6 finishes every path but the first. All registers and the flags are what the last callee leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040efa2
-void __cdecl FUN_0040efa2(gp4::Regs* r) {
+void __cdecl Timing_RecordLapTimeAndCheckBest(gp4::Regs* r) {
     Unknown_0040efa2_Car* self = reinterpret_cast<Unknown_0040efa2_Car*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs s = *r;
@@ -71,4 +72,4 @@ void __cdecl FUN_0040efa2(gp4::Regs* r) {
     r->edx = s.edx;
     r->eflags = (r->eflags & ~0x8d5u) | (s.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0040efa2, FUN_0040efa2, "regs(eax:u32, ecx:u32, edx:u32, edi:ptr[0x40]:bytes, esi:ptr[0x420]:layout=car_004129fa+rec_0040e9ac+rec_0040ee7b+rec_0040efa2) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0040e9ac+state_0040edc3+state_0040ee7b+carno_0066ff6c+order_00675958+state_0040f06c+state_0040efa2")
+GP4_IMPL(0x0040efa2, Timing_RecordLapTimeAndCheckBest, "regs(eax:u32, ecx:u32, edx:u32, edi:ptr[0x40]:bytes, esi:ptr[0x420]:layout=car_004129fa+rec_0040e9ac+rec_0040ee7b+rec_0040efa2) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0040e9ac+state_0040edc3+state_0040ee7b+carno_0066ff6c+order_00675958+state_0040f06c+state_0040efa2")

@@ -9,8 +9,9 @@
 // 0x8246a2, 0x10) (thunk 0x5a4966) and at most fifteen characters of it are copied over the spaces.
 // pushal/popal restore every register; the flags are those of the closing `dec ecx` (ecx 1 -> 0, CF kept
 // from the `add ebx, 8` before it).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052e131
-void __cdecl FUN_0052e131(gp4::Regs* r) {
+void __cdecl ControlSet_BuildKeyNameStrings_EAX(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x0082469e) = r->eax;
     uint32_t entry = 0x008246b2u;
     uint32_t left = 6u;
@@ -51,4 +52,4 @@ void __cdecl FUN_0052e131(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0052e131, FUN_0052e131, "regs(eax:u32[0..7]) -> (cf, pf, af, zf, sf, of); globals=layout=captions_0052e131; gfields={0x007ab5b4*208/2:u16{0,0x1e,0x2130,0x41,0x1c}}")
+GP4_IMPL(0x0052e131, ControlSet_BuildKeyNameStrings_EAX, "regs(eax:u32[0..7]) -> (cf, pf, af, zf, sf, of); globals=layout=captions_0052e131; gfields={0x007ab5b4*208/2:u16{0,0x1e,0x2130,0x41,0x1c}}")

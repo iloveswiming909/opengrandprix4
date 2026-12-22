@@ -14,7 +14,7 @@ struct Unknown_005ca440 {
 // Grows the dword array at +0x3d4 to `newCount` entries (when larger than the count at +0x164): new entries
 // take the default value at +0x78, old entries are kept.
 // FUNCTION: GP4 0x005ca440
-void __fastcall FUN_005ca440(Unknown_005ca440* self, void* /*edx*/, int32_t newCount) {
+void __fastcall Gadget_GrowValues(Unknown_005ca440* self, void* /*edx*/, int32_t newCount) {
     uint32_t* old = nullptr;
     if (newCount > self->Count164) {
         if (self->Values3d4 != nullptr) {
@@ -41,4 +41,4 @@ void __fastcall FUN_005ca440(Unknown_005ca440* self, void* /*edx*/, int32_t newC
         self->Count164 = newCount;
     }
 }
-GP4_IMPL(0x005ca440, FUN_005ca440, "thiscall(ptr[0x3e0]:{0x164:i32[0..6], 0x3d4:nptr[0x40]:bytes}, i32[0..8]) -> void")
+GP4_IMPL(0x005ca440, Gadget_GrowValues, "thiscall(ptr[0x3e0]:{0x164:i32[0..6], 0x3d4:nptr[0x40]:bytes}, i32[0..8]) -> void")

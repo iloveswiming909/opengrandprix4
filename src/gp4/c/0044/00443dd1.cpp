@@ -10,8 +10,9 @@ static __declspec(noinline) void runAlternateView(gp4::Regs& c) {
 
 // Dispatches on the byte flag 0x0062794b: zero runs 0x00443de9, non-zero runs 0x00443e26 (both take the object
 // in esi). pushal / popal restore every register; only the flags left by the callee survive.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00443dd1
-void __cdecl FUN_00443dd1(gp4::Regs* r) {
+void __cdecl Particle_UpdateGroundHeight_ESI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -22,4 +23,4 @@ void __cdecl FUN_00443dd1(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00443dd1, FUN_00443dd1, "regs(esi:ptr[0x90]:layout=view_00443de9) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trackgeo_008943a0+tbl_00868598+state_0040705f+state_00407af6+state_0040759e+trackfar_008943a0+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+pit_00406dbb+segflag_004381ab+w6_008943a0")
+GP4_IMPL(0x00443dd1, Particle_UpdateGroundHeight_ESI, "regs(esi:ptr[0x90]:layout=view_00443de9) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trackgeo_008943a0+tbl_00868598+state_0040705f+state_00407af6+state_0040759e+trackfar_008943a0+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+pit_00406dbb+segflag_004381ab+w6_008943a0")

@@ -19,8 +19,9 @@ static inline uint32_t subFlags8(uint32_t left, uint32_t right) {
         | (left < right ? 1u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043e812
-void __cdecl FUN_0043e812(gp4::Regs* r) {
+void __cdecl TrackSeg_CapLineLevelRampBack_EDI_AL(gp4::Regs* r) {
     uint32_t rec = r->edi;
     uint8_t level = (uint8_t)r->eax;
     uint8_t diff;
@@ -58,4 +59,4 @@ void __cdecl FUN_0043e812(gp4::Regs* r) {
     r->edx = (r->edx & ~0xffu) | diff;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043e812, FUN_0043e812, "regs(eax:u32, edx:u32, edi:u32[0x8944e0..0x895000]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_0040705f")
+GP4_IMPL(0x0043e812, TrackSeg_CapLineLevelRampBack_EDI_AL, "regs(eax:u32, edx:u32, edi:u32[0x8944e0..0x895000]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_0040705f")

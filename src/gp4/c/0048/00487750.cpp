@@ -5,7 +5,7 @@
 // D3DX thunk 0x0055c3ee, then combined again with its parent's matrix. Callers read the edx the walk leaves
 // (the last node's +0x2d8 address, as the thunk keeps edx), so everything goes through call_regs.
 // FUNCTION: GP4 0x00487750
-void __cdecl FUN_00487750(gp4::Regs* r, int index) {
+void __cdecl SceneGraph_UpdateMatrices(gp4::Regs* r, int index) {
     uint8_t* self = reinterpret_cast<uint8_t*>(r->ecx);
     gp4::Regs c = *r;
     while (index != 0x19) {
@@ -27,4 +27,4 @@ void __cdecl FUN_00487750(gp4::Regs* r, int index) {
     }
     r->edx = c.edx;
 }
-GP4_IMPL(0x00487750, FUN_00487750, "regs(ecx:ptr[0x1200]:{0x168*4/0x2a0:u32{=0,1,2,3}, 0x16c:u32{=0x19,1}, 0x40c*3/0x2a0:u32{=0x19}, 0x170:u32{=0x19}, 0x410:u32{=0x19,2}, 0x6b0*2/0x2a0:u32{=0x19}}, edx:u32, arg0:i32{=0,1,2,0x19}) -> (edx); pop=4")
+GP4_IMPL(0x00487750, SceneGraph_UpdateMatrices, "regs(ecx:ptr[0x1200]:{0x168*4/0x2a0:u32{=0,1,2,3}, 0x16c:u32{=0x19,1}, 0x40c*3/0x2a0:u32{=0x19}, 0x170:u32{=0x19}, 0x410:u32{=0x19,2}, 0x6b0*2/0x2a0:u32{=0x19}}, edx:u32, arg0:i32{=0,1,2,0x19}) -> (edx); pop=4")

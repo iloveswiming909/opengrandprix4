@@ -11,8 +11,9 @@ static inline void SetFlags(gp4::Regs* r, uint32_t arith) {
 // byte +5 = 1 and stops. Otherwise the value goes to the dword at +0x28 + slot*4 and the slot's flag byte from
 // 0x8273de is or-ed into byte +6. After a normal end (end of text or seven pairs) with at least one pair parsed,
 // the slot-order scanners 0x00530d28/0x00530d52 pick the dwords +0xc and +0x10, swapped when +0xc is above +0x10.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00530a14
-void __cdecl FUN_00530a14(gp4::Regs* r) {
+void __cdecl GConfig_ParseSlotValuePairs_ESI_EBX(gp4::Regs* r) {
     uint8_t* const rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
 
     r->ecx = 0u;
@@ -81,4 +82,4 @@ void __cdecl FUN_00530a14(gp4::Regs* r) {
         }
     }
 }
-GP4_IMPL(0x00530a14, FUN_00530a14, "regs(esi:ptr[0x40]:layout=text_00530a14, ebx:ptr[0x440]:u32{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3}, edx:u32) -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00530a14, GConfig_ParseSlotValuePairs_ESI_EBX, "regs(esi:ptr[0x40]:layout=text_00530a14, ebx:ptr[0x440]:u32{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3}, edx:u32) -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

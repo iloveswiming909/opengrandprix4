@@ -8,8 +8,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040c680
-void __cdecl FUN_0040c680(gp4::Regs* r) {
+void __cdecl TrackWet_IsFirstMainSectorState_EDI_ZF_Unused(gp4::Regs* r) {
     // pushal ... popal restores every register but not the flags
     const uint32_t record = GP4_FIELD(uint16_t, GP4_ARRAY(uint8_t, 0x008943a0), 0x7a);
     const uint32_t expected = record * 0xau + 0x00675a82u;
@@ -30,4 +31,4 @@ void __cdecl FUN_0040c680(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040c680, FUN_0040c680, "regs(eax:u32, edi:u32[6773378..6773420]) -> (cf, pf, af, zf, sf, of); globals=layout=seg_0040c680")
+GP4_IMPL(0x0040c680, TrackWet_IsFirstMainSectorState_EDI_ZF_Unused, "regs(eax:u32, edi:u32[6773378..6773420]) -> (cf, pf, af, zf, sf, of); globals=layout=seg_0040c680")

@@ -25,8 +25,9 @@ static inline uint32_t Follow(uint32_t node, int hops) {
 // After 0x530774, items 7..11 get +0xe = &[0x7ad870 + 4 * slot], +0x26 = the record's key +0x14 + 4i,
 // bit 7 of +0x1f = (key == [0x7ad870 + 4 * slot]) and +0x12 = the table 0x52ffea entry 2i + (key ==
 // [0x7ad880 + 4 * slot]). popal restores every register; the flags are those of `cmp ecx, 5`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052fe95
-void __cdecl FUN_0052fe95(gp4::Regs* r) {
+void __cdecl GfxMenu_RefreshItems(gp4::Regs* r) {
     uint8_t* const status = GP4_ARRAY(uint8_t, 0x008270e3);
     gp4::stdcall_<0x005a4900, void>(status);
     const int32_t total = GP4_FIELD(int32_t, status, 8);
@@ -96,4 +97,4 @@ void __cdecl FUN_0052fe95(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(5u, 5u));
 }
-GP4_IMPL(0x0052fe95, FUN_0052fe95, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=dev_0053106d+cb_00531648+bits_007ad844+menu_0052fe95")
+GP4_IMPL(0x0052fe95, GfxMenu_RefreshItems, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=dev_0053106d+cb_00531648+bits_007ad844+menu_0052fe95")

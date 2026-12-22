@@ -6,8 +6,9 @@
 // 0x007ab56c is copied into the car (0x00410dd2), the control byte is unpacked into its flag bits (0x004451b9),
 // the words go to car +0xf6 / +0x10e, the byte to [0x0066d8b6], and CF is cleared. The read cursor always
 // advances by 10. ebx comes back as the old cursor; eax / ecx / esi are those of the callees (al = byte +9).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00445130
-void __cdecl FUN_00445130(gp4::Regs* r) {
+void __cdecl NetMsg_ReadCarHandover_CF(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -49,4 +50,4 @@ void __cdecl FUN_00445130(gp4::Regs* r) {
     r->esi = c.esi;
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d4u);    // clc keeps the flags of `and al, 0xf`
 }
-GP4_IMPL(0x00445130, FUN_00445130, "regs(eax:u32) -> (eax, ebx, ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carbg_0066fef0+carno_0066ff6c+stream_0062d1a8+flag_007a97a0+ctl_007ab56c")
+GP4_IMPL(0x00445130, NetMsg_ReadCarHandover_CF, "regs(eax:u32) -> (eax, ebx, ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carbg_0066fef0+carno_0066ff6c+stream_0062d1a8+flag_007a97a0+ctl_007ab56c")

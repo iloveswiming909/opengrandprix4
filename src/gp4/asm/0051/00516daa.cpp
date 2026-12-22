@@ -5,8 +5,9 @@
 // clamped to 21) select one of three 22-entry dword tables chosen by edx (signed compare with 1):
 // edx < 1 -> 0x006759c8, edx == 1 -> 0x00675a20, edx > 1 -> 0x00675970.
 // eax = the table entry; the flags are those of `cmp edx, 1`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00516daa
-void __cdecl FUN_00516daa(gp4::Regs* r) {
+void __cdecl Timing_GetBestLapSplitByOrderPos(gp4::Regs* r) {
     const uint32_t index = r->eax;
     const int32_t kind = (int32_t)r->edx;
 
@@ -28,4 +29,4 @@ void __cdecl FUN_00516daa(gp4::Regs* r) {
     r->eax = value;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32((uint32_t)kind, 1u));
 }
-GP4_IMPL(0x00516daa, FUN_00516daa, "regs(eax:u32[0..21], edx:i32[-1..3]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=order_00675958+keys_006759c8")
+GP4_IMPL(0x00516daa, Timing_GetBestLapSplitByOrderPos, "regs(eax:u32[0..21], edx:i32[-1..3]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=order_00675958+keys_006759c8")

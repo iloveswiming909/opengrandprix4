@@ -13,7 +13,7 @@ static inline uint32_t sarFlags1(uint32_t value, uint32_t result) {
     return (value & 1u) | parityFlag(result) | (result == 0u ? 0x40u : 0u) | ((result >> 24) & 0x80u);
 }
 
-// current + ((sum * DAT_00607fa0) >> 8), then clamped to +-DAT_0060972c (unsigned magnitude compare).
+// current + ((sum * g_nRigidBody_SubstepDt) >> 8), then clamped to +-g_nRigidBody_SpinAxisMax (unsigned magnitude compare).
 static inline uint32_t advanceClamped(uint32_t current, int32_t sum) {
     const int64_t product = static_cast<int64_t>(sum) * static_cast<int64_t>(GP4_GLOBAL(int32_t, 0x00607fa0));
     uint32_t value = static_cast<uint32_t>(product >> 8) + current;
@@ -30,14 +30,16 @@ static inline uint32_t advanceClamped(uint32_t current, int32_t sum) {
     return value;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nRigidBody_AngAccelOuter_X, g_nRigidBody_AngAccelOuter_Y, g_nRigidBody_AngAccelOuter_Z, g_nRigidBody_GyroTermOuter_X, g_nRigidBody_GyroTermOuter_Y, g_nRigidBody_GyroTermOuter_Z, g_nRigidBody_SpinAxisMax, g_nRigidBody_SpinForOrientStep_X, g_nRigidBody_SpinLengthLimitCur, g_nRigidBody_Spin_X, g_nRigidBody_Spin_Y, g_nRigidBody_Spin_Z, g_nRigidBody_SubstepDt.
 // FUNCTION: GP4 0x00423ea1
-// Integrates the vector (DAT_00607f40, DAT_00607f44, DAT_00607f48) by the sums
-// (DAT_006081e0 + DAT_006081d4, DAT_006081e4 + DAT_006081d8, DAT_006081e8 + DAT_006081dc) scaled by
-// DAT_00607fa0 >> 8, clamps each component to +-DAT_0060972c, limits the vector length to DAT_006080d4
-// with 0x00402cd0 and stores the mean of the old and new vector to DAT_006081ec/f0/f4.
+// Integrates the vector (g_nRigidBody_Spin_X, g_nRigidBody_Spin_Y, g_nRigidBody_Spin_Z) by the sums
+// (g_nRigidBody_GyroTermOuter_X + g_nRigidBody_AngAccelOuter_X, g_nRigidBody_GyroTermOuter_Y + g_nRigidBody_AngAccelOuter_Y, g_nRigidBody_GyroTermOuter_Z + g_nRigidBody_AngAccelOuter_Z) scaled by
+// g_nRigidBody_SubstepDt >> 8, clamps each component to +-g_nRigidBody_SpinAxisMax, limits the vector length to g_nRigidBody_SpinLengthLimitCur
+// with 0x00402cd0 and stores the mean of the old and new vector to g_nRigidBody_SpinForOrientStep_X/f0/f4.
 // Leaves eax = the last mean, ebp = new y, edx = new z (ecx is preserved); the flags are those of the
 // final `sar eax, 1`.
-void __cdecl FUN_00423ea1(gp4::Regs* r) {
+void __cdecl RigidBody_IntegrateSpin(gp4::Regs* r) {
     const uint32_t oldX = GP4_GLOBAL(uint32_t, 0x00607f40);
     const uint32_t oldY = GP4_GLOBAL(uint32_t, 0x00607f44);
     const uint32_t oldZ = GP4_GLOBAL(uint32_t, 0x00607f48);
@@ -74,4 +76,4 @@ void __cdecl FUN_00423ea1(gp4::Regs* r) {
     r->edx = limit.edx;
     r->eflags = (r->eflags & ~0x8d5u) | sarFlags1(sum, static_cast<uint32_t>(mean));
 }
-GP4_IMPL(0x00423ea1, FUN_00423ea1, "regs() -> (eax, ebp, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00423ea1, RigidBody_IntegrateSpin, "regs() -> (eax, ebp, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

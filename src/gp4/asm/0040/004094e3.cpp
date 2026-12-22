@@ -16,8 +16,9 @@ static inline uint32_t parityFlag8(uint32_t value) {
 // slope terms +0x96/+0x146/+0x66 (an idiv clamped to +-0x6000), the interpolated +0x94, runs the
 // original placement callees and copies the 0x60135c/0x601370 dwords into the record. The
 // register file is threaded through every callee; the flags are those of the final `shr`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004094e3
-void __cdecl FUN_004094e3(gp4::Regs* r) {
+void __cdecl Car_PlaceOnSegAndInitTrackState_ESI_EDI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* seg = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
@@ -165,4 +166,4 @@ void __cdecl FUN_004094e3(gp4::Regs* r) {
     r->ebp = s.ebp;
     r->eflags = (r->eflags & ~kArithFlags) | flags;
 }
-GP4_IMPL(0x004094e3, FUN_004094e3, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32, edi:rec[0x8943a0,0x160,0..11], esi:ptr[0x420]:bytes) -> (eax, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=layout=state_00412af5+state_00403800+ranges_004322a6+ring_00405a12+links_00405a12+state_004059ef+state_004094e3")
+GP4_IMPL(0x004094e3, Car_PlaceOnSegAndInitTrackState_ESI_EDI, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32, edi:rec[0x8943a0,0x160,0..11], esi:ptr[0x420]:bytes) -> (eax, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=layout=state_00412af5+state_00403800+ranges_004322a6+ring_00405a12+links_00405a12+state_004059ef+state_004094e3")

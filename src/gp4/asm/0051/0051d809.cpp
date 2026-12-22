@@ -6,8 +6,9 @@
 // bytes +0x6a (word), +0x6c, +0x6d, +0x6e are cleared and flag byte +0x6f is cleared, keeping only
 // its bit 4 when the byte 0x007c2ea9 is not 0x80, the record is [0x00679d30] and bit 4 was set.
 // Every exit leaves the flags of its last flag writer (test/call/cmp/or); no register changes.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051d809
-void __cdecl FUN_0051d809(gp4::Regs* r) {
+void __cdecl Car_ClearInputsWhileInPitStop_ESI(gp4::Regs* r) {
     uint8_t* rec = (uint8_t*)(uintptr_t)r->esi;
 
     const uint32_t sel = GP4_FIELD(uint8_t, rec, 0x7b) & 0x40u;
@@ -59,4 +60,4 @@ void __cdecl FUN_0051d809(gp4::Regs* r) {
     GP4_FIELD(uint8_t, rec, 0x6f) = 0x10;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(0x10u));
 }
-GP4_IMPL(0x0051d809, FUN_0051d809, "regs(esi:rec[0x66fef0,0x41c,0..21]) -> (cf, pf, af, zf, sf, of); globals=layout=sel_0051634b+cars_004436f9+flags_00432dcf+state_00413f28+sel_0051d809")
+GP4_IMPL(0x0051d809, Car_ClearInputsWhileInPitStop_ESI, "regs(esi:rec[0x66fef0,0x41c,0..21]) -> (cf, pf, af, zf, sf, of); globals=layout=sel_0051634b+cars_004436f9+flags_00432dcf+state_00413f28+sel_0051d809")

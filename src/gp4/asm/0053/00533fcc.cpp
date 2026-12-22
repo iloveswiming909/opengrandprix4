@@ -7,8 +7,9 @@
 // the table): pushal, set the text row from eax with 0x0054cbd1, esi = the table entry, store the counter
 // at [0x00669e58], draw the text with 0x0054d211, popal, eax += 0x12. pushal/popal restore every register;
 // the flags are those of the final `dec ecx` (CF kept from `add edi, 4`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00533fcc
-void __cdecl FUN_00533fcc(gp4::Regs* r) {
+void __cdecl JoyCal_DrawPromptLinesItem_ESI(gp4::Regs* r) {
     const uint32_t record = r->esi;
 
     gp4::Regs c = *r;
@@ -60,4 +61,4 @@ void __cdecl FUN_00533fcc(gp4::Regs* r) {
     // popal
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00533fcc, FUN_00533fcc, "regs(esi:ptr[0x40]:{4:u16,6:u16,8:u16,0xa:u16}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+textout_0054d211; gfields={0x00828214*8/4:ptr[0x40]:u8{=0x20,0x41,0x42,0}, 0x00822248:i32{=0,100,0x4000,0x8000,0x10000,0x10100}}")
+GP4_IMPL(0x00533fcc, JoyCal_DrawPromptLinesItem_ESI, "regs(esi:ptr[0x40]:{4:u16,6:u16,8:u16,0xa:u16}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+textout_0054d211; gfields={0x00828214*8/4:ptr[0x40]:u8{=0x20,0x41,0x42,0}, 0x00822248:i32{=0,100,0x4000,0x8000,0x10000,0x10100}}")

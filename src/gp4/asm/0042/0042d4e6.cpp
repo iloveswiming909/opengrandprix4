@@ -27,12 +27,13 @@ static inline uint32_t logicFlags8(uint32_t result) {
 
 static const uint32_t kStc = 1u;
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042d4e6
 // ecx = byte offset into the source record edi (0x10 or another entry of the same table), esi / ebx =
 // the two bodies. Returns with CF set when the source passes the checks (a sign shortcut, or the two
 // weighted comparisons fail) and CF clear when it fails the last ones; eax is saved and restored,
 // ebp and edx hold the last products, the flags are those of the final cmp with CF forced by clc/stc.
-void __cdecl FUN_0042d4e6(gp4::Regs* r) {
+void __cdecl AiPassZone_CanPassOnSide_ECX_CF(gp4::Regs* r) {
     uint8_t* source = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     uint8_t* self = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* other = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
@@ -162,4 +163,4 @@ void __cdecl FUN_0042d4e6(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042d4e6, FUN_0042d4e6, "regs(ecx:i32[8..24], edx:u32, edi:ptr[0xb1]:bytes, esi:ptr[0x225]:bytes, ebx:ptr[0x225]:bytes) -> (edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0")
+GP4_IMPL(0x0042d4e6, AiPassZone_CanPassOnSide_ECX_CF, "regs(ecx:i32[8..24], edx:u32, edi:ptr[0xb1]:bytes, esi:ptr[0x225]:bytes, ebx:ptr[0x225]:bytes) -> (edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0")

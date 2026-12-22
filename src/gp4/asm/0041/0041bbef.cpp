@@ -14,8 +14,9 @@ static inline uint32_t additionFlags32(uint32_t left, uint32_t right) {
         | ((~(left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041bbef
-void __cdecl FUN_0041bbef(gp4::Regs* r) {
+void __cdecl Drivetrain_CalcShaftTorque_EBX(gp4::Regs* r) {
     uint8_t* body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
     const int32_t sum = static_cast<int32_t>(static_cast<uint32_t>(GP4_FIELD(int32_t, body, 0x25c))
                                              + static_cast<uint32_t>(GP4_FIELD(int32_t, body, 0x55c)));
@@ -51,4 +52,4 @@ void __cdecl FUN_0041bbef(gp4::Regs* r) {
     r->ebp = divisor;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041bbef, FUN_0041bbef, "regs(ebx:ptr[0x564]:layout=rec_0041bbef) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0041bbef")
+GP4_IMPL(0x0041bbef, Drivetrain_CalcShaftTorque_EBX, "regs(ebx:ptr[0x564]:layout=rec_0041bbef) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0041bbef")

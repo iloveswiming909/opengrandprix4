@@ -66,8 +66,9 @@ struct Unknown_00430449_Car {
 // +0x110 and, with [0x00603e8c] held at 0x4000, 0x0042a6dc, 0x0042a533 and 0x0042f05a update the words
 // +0xc8 and +0x102 and the factor (the saved [0x00603e8c] is restored). eax, ebx, ecx, edx and the
 // flags are what the last executed step leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00430449
-void __cdecl FUN_00430449(gp4::Regs* r) {
+void __cdecl AiLane_HandleState20PitBox(gp4::Regs* r) {
     Unknown_00430449_Car* self = reinterpret_cast<Unknown_00430449_Car*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs s = *r;
@@ -163,4 +164,4 @@ finish:
     r->edx = s.edx;
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d5u);
 }
-GP4_IMPL(0x00430449, FUN_00430449, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:rec[0x66fef0,0x41c,0..21]) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); cases=800; globals=fuzz:i32+layout=list_0066fe3c+search_0066d82c+pair_0042e8e6+cars_0066fef0+state_004059ef+carx_0042fe2f+state_00426091+gap_0042a533+state_0042efee+flags_00432dcf+state_0041104f+flags_00430449")
+GP4_IMPL(0x00430449, AiLane_HandleState20PitBox, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:rec[0x66fef0,0x41c,0..21]) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); cases=800; globals=fuzz:i32+layout=list_0066fe3c+search_0066d82c+pair_0042e8e6+cars_0066fef0+state_004059ef+carx_0042fe2f+state_00426091+gap_0042a533+state_0042efee+flags_00432dcf+state_0041104f+flags_00430449")

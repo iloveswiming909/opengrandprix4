@@ -7,8 +7,9 @@
 // byte +4 is zero (bit n for record n; shl takes the count mod 32); the low 16 bits go to the word
 // +0x30. pushal/popal keep every register; the flags are those of the final `cmp ecx, eax` (equal:
 // ZF and PF).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052fe4b
-void __cdecl FUN_0052fe4b(gp4::Regs* r) {
+void __cdecl GfxMenu_SetupRenderDeviceItem(gp4::Regs* r) {
     uint32_t link = 0x00843404u;
     for (int hop = 0; hop < 12; ++hop) {
         link = *reinterpret_cast<const uint32_t*>(static_cast<uintptr_t>(link));
@@ -32,4 +33,4 @@ void __cdecl FUN_0052fe4b(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(index, limit));
 }
-GP4_IMPL(0x0052fe4b, FUN_0052fe4b, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=count_007a97a4+hop_00843404+flag_00827164")
+GP4_IMPL(0x0052fe4b, GfxMenu_SetupRenderDeviceItem, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=count_007a97a4+hop_00843404+flag_00827164")

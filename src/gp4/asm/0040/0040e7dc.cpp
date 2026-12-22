@@ -31,9 +31,10 @@ static inline uint32_t subtractFlags32(uint32_t left, uint32_t right, uint32_t r
 }
 
 // Returns the per-record value at +0x274 in eax; for modes 2..5 (signed byte at +0xe4) it is
-// DAT_0066d814 minus that value. The flags are those of the last compare/subtract executed.
+// raceClock minus that value. The flags are those of the last compare/subtract executed.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040e7dc
-void __cdecl FUN_0040e7dc(gp4::Regs* r) {
+void __cdecl Car_GetPitStopTime_ESI_RetEAX_Dead(gp4::Regs* r) {
     const UnknownRecord_0040e7dc* record = (const UnknownRecord_0040e7dc*)r->esi;
     const int32_t mode = record->ModeE4;
 
@@ -55,4 +56,4 @@ void __cdecl FUN_0040e7dc(gp4::Regs* r) {
     r->eax = value;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040e7dc, FUN_0040e7dc, "regs(esi:ptr[0x27c]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040e7dc, Car_GetPitStopTime_ESI_RetEAX_Dead, "regs(esi:ptr[0x27c]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

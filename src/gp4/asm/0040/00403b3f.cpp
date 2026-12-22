@@ -22,10 +22,12 @@ static inline uint32_t SubFlags(uint32_t lhs, uint32_t rhs, uint32_t result) {
 }
 
 // Interpolates the 16-bit pair (+0x62, +0x1c2) of the block at edi by the 14-bit fraction
-// DAT_00601b34 and returns edx = that value - 0x100. eax and ecx are preserved. The flags are
+// g_nTrackSeg_InterpFractionQ14 and returns edx = that value - 0x100. eax and ecx are preserved. The flags are
 // those of the final "sub edx, 0x100".
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nTrackSeg_InterpFractionQ14.
 // FUNCTION: GP4 0x00403b3f
-void __cdecl FUN_00403b3f(gp4::Regs* r) {
+void __cdecl TrackSeg_InterpWidthPosMinus100_EDI_RetEDX(gp4::Regs* r) {
     const UnknownBlock_00403b3f* block = (const UnknownBlock_00403b3f*)r->edi;
 
     const uint32_t low = block->Unknown62;
@@ -39,4 +41,4 @@ void __cdecl FUN_00403b3f(gp4::Regs* r) {
     r->edx = result;
     r->eflags = (r->eflags & ~0x8d5u) | SubFlags(value, 0x100u, result);
 }
-GP4_IMPL(0x00403b3f, FUN_00403b3f, "regs(edi:ptr[0x1ca]:bytes) -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00403b3f, TrackSeg_InterpWidthPosMinus100_EDI_RetEDX, "regs(edi:ptr[0x1ca]:bytes) -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

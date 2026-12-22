@@ -1,11 +1,12 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00431be8
 // `push eax ; sub ax,[esi+0x60] ; movsx eax,ax ; call 0x0043240e ; pop eax ; ret`: passes the
 // signed 16-bit difference between ax and the word at +0x60 to 0x0043240e (which adds the scaled
 // delta to +0x1d8 and stores the larger of that and +0x1dc at +0xf0). eax is restored; the flags
 // come straight back from the callee's final compare (pushal/popal keeps them).
-void __cdecl FUN_00431be8(gp4::Regs* r) {
+void __cdecl PitStop_AdjustRefuelTimeForNewFuel_AX_ESI(gp4::Regs* r) {
     const uint32_t savedEax = r->eax;
     const uint8_t* record = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint16_t word60 = *reinterpret_cast<const uint16_t*>(record + 0x60);
@@ -14,4 +15,4 @@ void __cdecl FUN_00431be8(gp4::Regs* r) {
     gp4::call_regs(0x0043240e, *r);
     r->eax = savedEax;
 }
-GP4_IMPL(0x00431be8, FUN_00431be8, "regs(eax:u32, esi:ptr[0x1e8]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00431be8, PitStop_AdjustRefuelTimeForNewFuel_AX_ESI, "regs(eax:u32, esi:ptr[0x1e8]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

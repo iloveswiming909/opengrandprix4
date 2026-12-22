@@ -21,8 +21,9 @@ static inline uint32_t cmpFlags(uint32_t left, uint32_t right) {
 // ecx past the last breakpoint returns eax = 0 with CF set (flags of the compare). Otherwise the
 // segment (offset, +4 or +8) is interpolated by 0x4031ed, ebx = 1, or 5 when ecx - 0x18 is also
 // beyond the third breakpoint, and the flag byte 0x625aba is set to 0xff in the other cases.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00403263
-void __cdecl FUN_00403263(gp4::Regs* r) {
+void __cdecl Kerb_CalcHeightAtDistThisSeg_EDI_EDXside_CF(gp4::Regs* r) {
     const uint8_t* block = reinterpret_cast<const uint8_t*>(r->edi);
     const uint32_t selector = r->edx;
     const int32_t value = static_cast<int32_t>(r->ecx);
@@ -68,4 +69,4 @@ void __cdecl FUN_00403263(gp4::Regs* r) {
     r->ebx = level;
     r->eflags = (r->eflags & ~0x8d5u) | (callee.eflags & 0x8d4u);
 }
-GP4_IMPL(0x00403263, FUN_00403263, "regs(edi:ptr[0x13a]:bytes, edx:u32[2..3], ecx:i32) -> (eax, ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00403263, Kerb_CalcHeightAtDistThisSeg_EDI_EDXside_CF, "regs(edi:ptr[0x13a]:bytes, edx:u32[2..3], ecx:i32) -> (eax, ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

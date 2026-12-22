@@ -13,7 +13,7 @@ struct Unknown_0040e735_Body {
     uint16_t UnknownCA;
 };
 
-// (value * DAT_00603854) >> 16 as `imul; shrd eax, edx, 16` leaves it: the low 32 bits of the signed
+// (value * g_nSimTimeStep_fx16) >> 16 as `imul; shrd eax, edx, 16` leaves it: the low 32 bits of the signed
 // 64-bit product shifted right by 16. The high half of the product is returned through `high`.
 static inline uint32_t scaleQ16(int32_t value, uint32_t* high) {
     const int64_t product = static_cast<int64_t>(value) * static_cast<int64_t>(GP4_GLOBAL(int32_t, 0x00603854));
@@ -21,13 +21,15 @@ static inline uint32_t scaleQ16(int32_t value, uint32_t* high) {
     return static_cast<uint32_t>(static_cast<uint64_t>(product) >> 16);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nSimTimeStep_fx16.
 // FUNCTION: GP4 0x0040e735
-// esi = body. The vector (+0x9c, +0xa0, +0xa4) scaled by DAT_00603854 (>> 16) is stored at
+// esi = body. The vector (+0x9c, +0xa0, +0xa4) scaled by g_nSimTimeStep_fx16 (>> 16) is stored at
 // 0x00623e30/34/38 and normalised by 0x0040e46e into the quaternion (0x00625a8c..98); the three
 // angle words (+0xc6, +0xc2, +0xca) are turned into an Euler quaternion by 0x0040e0e5, multiplied
 // with it by 0x0040dff6 and converted back to angles by 0x0040e230, which are stored to the same
 // words. Registers and flags come back as the last callee leaves them.
-void __cdecl FUN_0040e735(gp4::Regs* r) {
+void __cdecl Particle_StepOrientationBySpin_ESI(gp4::Regs* r) {
     Unknown_0040e735_Body* body = reinterpret_cast<Unknown_0040e735_Body*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs s = *r;
@@ -70,4 +72,4 @@ void __cdecl FUN_0040e735(gp4::Regs* r) {
     r->ebp = s.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (s.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0040e735, FUN_0040e735, "regs(esi:ptr[0xd2]:i32[-0x4000..0x4000]) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040e735, Particle_StepOrientationBySpin_ESI, "regs(esi:ptr[0xd2]:i32[-0x4000..0x4000]) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

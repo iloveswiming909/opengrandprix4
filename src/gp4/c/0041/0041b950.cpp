@@ -74,8 +74,9 @@ static inline int32_t SelectFactor(uint8_t* rec) {
     return factor;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041b950
-void __cdecl FUN_0041b950(gp4::Regs* r) {
+void __cdecl Clutch_UpdateEngagement_ESI(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const int32_t factor = SelectFactor(rec);
     GP4_GLOBAL(int32_t, 0x00638d50) = factor;
@@ -98,4 +99,4 @@ void __cdecl FUN_0041b950(gp4::Regs* r) {
         | ((((previous ^ result) & 0x80000000u) != 0u) ? 0x800u : 0u);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041b950, FUN_0041b950, "regs(esi:ptr[0x224]:layout=rec_0041b950) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_0041b950")
+GP4_IMPL(0x0041b950, Clutch_UpdateEngagement_ESI, "regs(esi:ptr[0x224]:layout=rec_0041b950) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_0041b950")

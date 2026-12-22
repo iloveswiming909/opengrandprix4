@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055998b
 // For each 0x160-byte record from edi up to (not including) ebp, walks the record ring cursor
 // (starting at [0x00866f00], advancing +0x160 and wrapping from [0x00866ecc] back to 0x008943a0)
@@ -9,7 +10,7 @@
 // The ring cursor is kept across records. Hand-written register code: eax = the final cursor,
 // edx = the last +0x44 value read, edi = ebp on return; the flags are those of the final
 // `cmp edi, ebp` (equal: ZF = PF = 1).
-void __cdecl FUN_0055998b(gp4::Regs* r) {
+void __cdecl PitSeg_MarkSegsWithoutMainBackLink_EDI_EBP(gp4::Regs* r) {
     uint32_t edi = r->edi;
     const uint32_t ebp = r->ebp;
     uint32_t eax = GP4_GLOBAL(uint32_t, 0x00866f00);
@@ -34,4 +35,4 @@ void __cdecl FUN_0055998b(gp4::Regs* r) {
     r->edi = edi;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(edi, ebp));
 }
-GP4_IMPL(0x0055998b, FUN_0055998b, "regs(edi:rec[0x8943a0,0x160,0..11], ebp:rel[edi,0x160,1..12]) -> (eax, edx, edi, cf, pf, af, zf, sf, of); globals=layout=records_008943a0+state_00412c29")
+GP4_IMPL(0x0055998b, PitSeg_MarkSegsWithoutMainBackLink_EDI_EBP, "regs(edi:rec[0x8943a0,0x160,0..11], ebp:rel[edi,0x160,1..12]) -> (eax, edx, edi, cf, pf, af, zf, sf, of); globals=layout=records_008943a0+state_00412c29")

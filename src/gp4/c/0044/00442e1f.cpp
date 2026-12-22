@@ -41,8 +41,9 @@ static inline gp4::Regs callWith(const gp4::Regs* r, uint32_t addr, uint32_t eax
 // car number byte +0x7c, +0x10e becomes 0x4000, 0x0040f6d0 runs, +0x83 gets bit 5, [0x0095404e] becomes 0xff,
 // and the reset is logged with opcode 5 (0x00444d4f, when [0x007aafd4] is set); CF = 0. pushal / popal restore
 // every register; the flags are those of the last flag writer with CF replaced.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00442e1f
-void __cdecl FUN_00442e1f(gp4::Regs* r) {
+void __cdecl DriverSwitch_NextPlayerTakesCar_CF(gp4::Regs* r) {
     const uint8_t requested = GP4_GLOBAL(uint8_t, 0x0066d897);
     if (requested == 0u) {
         r->eflags = (r->eflags & ~0x8d5u) | withCarry(logicFlags8(requested), 1u);
@@ -108,4 +109,4 @@ void __cdecl FUN_00442e1f(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | withCarry(flags, 0u);
 }
-GP4_IMPL(0x00442e1f, FUN_00442e1f, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trackgeo_008943a0+tbl_00868598+state_0041104f+flag_007a97a0+cars_0066fef0+state_00403800+div_00403bb6+state_0040f629+lanes_0040da62+pend_0040daeb+state_004094e3+ranges_004322a6+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+state_0040759e+trackfar_008943a0+segflag_004381ab+ctl_007ab590+carst_0040f6d0+flags_00408f7b+carx_0042fe2f+stream_0062d1a0+state_0066d8c0+state_0043b920+carno_0066ff6c")
+GP4_IMPL(0x00442e1f, DriverSwitch_NextPlayerTakesCar_CF, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trackgeo_008943a0+tbl_00868598+state_0041104f+flag_007a97a0+cars_0066fef0+state_00403800+div_00403bb6+state_0040f629+lanes_0040da62+pend_0040daeb+state_004094e3+ranges_004322a6+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+state_0040759e+trackfar_008943a0+segflag_004381ab+ctl_007ab590+carst_0040f6d0+flags_00408f7b+carx_0042fe2f+stream_0062d1a0+state_0066d8c0+state_0043b920+carno_0066ff6c")

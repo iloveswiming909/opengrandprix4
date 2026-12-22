@@ -15,7 +15,7 @@ struct MixFile_005b0970 {
 #pragma pack(pop)
 
 // FUNCTION: GP4 0x005b0970
-int __fastcall FUN_005b0970(MixFile_005b0970* self, void* /*edx*/) {
+int __fastcall MixFile_WriteGroupTables(MixFile_005b0970* self, void* /*edx*/) {
     uint32_t file = reinterpret_cast<uint32_t>(self->File30);
     gp4::cdecl_<0x004d47b0, uint32_t>(file, GP4_ARRAY(const char, 0x009ed534), 4);   // "GLOB"
     gp4::cdecl_<0x004d47b0, uint32_t>(file, GP4_ARRAY(const char, 0x009ed52c), 4);   // "GFAD"
@@ -34,5 +34,5 @@ int __fastcall FUN_005b0970(MixFile_005b0970* self, void* /*edx*/) {
     }
     return self->NumPairs0c;   // eax = the [esi+0xc] reload of the loop test / entry test
 }
-GP4_IMPL(0x005b0970, FUN_005b0970,
+GP4_IMPL(0x005b0970, MixFile_WriteGroupTables,
          "thiscall(ptr[0x40]:{*bytes, 8:i32[-1..4], 0xc:i32[-1..4], 0x28:ptr[0x20]:bytes, 0x2c:ptr[0x20]:bytes, 0x30:ptr[0x20]:{0:ptr[0x400]:bytes, 4:i32{=0x400}, 0xc:u32{=0x0a}, 0x10:u32{=0}, 0x18:i32{=0x1000}}}) -> i32")

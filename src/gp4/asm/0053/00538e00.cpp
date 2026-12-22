@@ -3,8 +3,9 @@
 
 // When edx is 5 or 6 clears dword 0x0082fd88; then edx = 0. The flags are those of the last compare:
 // `cmp edx, 5` when edx is 5, otherwise `cmp edx, 6`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00538e00
-void __cdecl FUN_00538e00(gp4::Regs* r) {
+void __cdecl MenuItem_PlainButton_Handler(gp4::Regs* r) {
     const uint32_t selector = r->edx;
     uint32_t flags;
     if (selector == 5u) {
@@ -18,4 +19,4 @@ void __cdecl FUN_00538e00(gp4::Regs* r) {
     r->edx = 0u;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00538e00, FUN_00538e00, "regs(edx:u32{5,6,0,7,4}) -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00538e00, MenuItem_PlainButton_Handler, "regs(edx:u32{5,6,0,7,4}) -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

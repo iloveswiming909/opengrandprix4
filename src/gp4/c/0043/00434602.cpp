@@ -21,10 +21,12 @@ static inline uint32_t cmpFlags(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) >> 20);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bReplaySnap_RestartPointPending, g_bReplay_PlaybackActive, g_bReplay_PlaybackMode.
 // FUNCTION: GP4 0x00434602
-// When DAT_00852d98 and DAT_00852d8c are both zero, esi is the record DAT_0066d820 and bit 1 of
-// byte [esi+0x71] is set, DAT_006f2f65 = 0xff. The flags are those of the last test/cmp executed.
-void __cdecl FUN_00434602(gp4::Regs* r) {
+// When g_bReplay_PlaybackMode and g_bReplay_PlaybackActive are both zero, esi is the record playerDynamicData and bit 1 of
+// byte [esi+0x71] is set, g_bReplaySnap_RestartPointPending = 0xff. The flags are those of the last test/cmp executed.
+void __cdecl ReplaySnap_RequestRestartPointOnMainTrack_ESI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t flags;
 
@@ -51,4 +53,4 @@ void __cdecl FUN_00434602(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00434602, FUN_00434602, "regs(esi:rec[0x66fef0,0x41c,0..21]) -> (cf, pf, af, zf, sf, of); globals=layout=state_00434602")
+GP4_IMPL(0x00434602, ReplaySnap_RequestRestartPointOnMainTrack_ESI, "regs(esi:rec[0x66fef0,0x41c,0..21]) -> (cf, pf, af, zf, sf, of); globals=layout=state_00434602")

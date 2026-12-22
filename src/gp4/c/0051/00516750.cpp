@@ -8,8 +8,9 @@
 // pushal/popal wrapper: every GPR is restored; the flags are those of the last flag writer: the
 // state 0x004080c1 leaves (call path) or the `imul eax, eax, 0x2c` (row * 0x2c never overflows:
 // ZF/SF/PF from the product, CF = OF = AF = 0).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00516750
-void __cdecl FUN_00516750(gp4::Regs* r) {
+void __cdecl HudBridge_GetViewCarTyreLapsDone(gp4::Regs* r) {
     const uint32_t record = GP4_GLOBAL(uint32_t, 0x00679d30);
     uint32_t value;
     uint32_t arith;
@@ -36,4 +37,4 @@ void __cdecl FUN_00516750(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00a6987c) = value;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00516750, FUN_00516750, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=carbg_0066fef0+carno_0066ff6c+order_00418f8f+counter_0040f0dd+tabs_004413b7")
+GP4_IMPL(0x00516750, HudBridge_GetViewCarTyreLapsDone, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=carbg_0066fef0+carno_0066ff6c+order_00418f8f+counter_0040f0dd+tabs_004413b7")

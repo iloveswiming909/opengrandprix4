@@ -7,8 +7,9 @@
 // +0 / +4..+7), which is read afterwards. edx ends as the last byte +4 loaded (else unchanged),
 // ebx = end of the table (0x827214), ecx = 0; the flags are those of the final `dec ecx` (1 -> 0)
 // with CF from the preceding `add ebx, 0x3c`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00530ae7
-void __cdecl FUN_00530ae7(gp4::Regs* r) {
+void __cdecl GfxCalib_SetDefaultFrameTimesForFailedRecords(gp4::Regs* r) {
     uint32_t record = 0x00827160u;
     uint32_t edx = r->edx;
     uint32_t arith = 0u;
@@ -38,4 +39,4 @@ void __cdecl FUN_00530ae7(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::dec32(1u, arith));
 }
-GP4_IMPL(0x00530ae7, FUN_00530ae7, "regs() -> (ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rec_00530ae7")
+GP4_IMPL(0x00530ae7, GfxCalib_SetDefaultFrameTimesForFailedRecords, "regs() -> (ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rec_00530ae7")

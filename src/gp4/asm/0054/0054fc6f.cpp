@@ -5,8 +5,9 @@
 // pushal; ecx = table + (al & 7) * 4; call [ecx]; popal. The handler sees every register as the caller
 // left it except ecx (the table slot address) and the flags of `add ecx, 0x54fc84`; popal restores the
 // registers, so only the flags the handler leaves are visible to the caller.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054fc6f
-void __cdecl FUN_0054fc6f(gp4::Regs* r) {
+void __cdecl WinStack_EnterByType_AL_ESI_EDI_DLmode(gp4::Regs* r) {
     const uint32_t index = r->eax & 7u;
     const uint32_t slot = index << 2;
     gp4::Regs c = *r;
@@ -17,4 +18,4 @@ void __cdecl FUN_0054fc6f(gp4::Regs* r) {
     gp4::call_regs(GP4_ARRAY(uint32_t, 0x0054fc84)[index], c);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0054fc6f, FUN_0054fc6f, "regs(eax:u32{=4,6,7,0x0c,0xfe,0xff,0x134}, esi:u32{=0x0054fd8c,0x0054fd98,0x0054e232,0x00527d03,0x00531741}) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0054fc6f, WinStack_EnterByType_AL_ESI_EDI_DLmode, "regs(eax:u32{=4,6,7,0x0c,0xfe,0xff,0x134}, esi:u32{=0x0054fd8c,0x0054fd98,0x0054e232,0x00527d03,0x00531741}) -> (cf, pf, af, zf, sf, of)")

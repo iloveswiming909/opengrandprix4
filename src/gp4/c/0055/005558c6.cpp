@@ -8,8 +8,9 @@ extern "C" void __cdecl __debugbreak(void);
 // scale ebp; the distance goes to the word +0x74 (+0x76) and the scale's low word to +0x94 (+0x96).
 // 0x00555474 runs between them and 0x00555555 last. popal restores every GPR; the flags are those
 // the last callee leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005558c6
-void __cdecl FUN_005558c6(gp4::Regs* r) {
+void __cdecl TrackSeg_CalcBoundaryAndCornerData_EDI(gp4::Regs* r) {
     uint8_t* const rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     gp4::Regs c = *r;
     c.st_in = 0;
@@ -33,4 +34,4 @@ void __cdecl FUN_005558c6(gp4::Regs* r) {
     gp4::call_regs(0x00555555, c);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x005558c6, FUN_005558c6, "regs(edi:ptr[0x158]:i16[-200..200], ecx:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:f64+layout=multiply_0040ce7b")
+GP4_IMPL(0x005558c6, TrackSeg_CalcBoundaryAndCornerData_EDI, "regs(edi:ptr[0x158]:i16[-200..200], ecx:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:f64+layout=multiply_0040ce7b")

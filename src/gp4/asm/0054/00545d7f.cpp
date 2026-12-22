@@ -13,8 +13,9 @@ static inline void PutByte(gp4::Regs& c, uint8_t value) {
     c.edi += 1u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00545d7f
-void __cdecl FUN_00545d7f(gp4::Regs* r) {
+void __cdecl Text_WriteRaceTime_EAXms_ToEDI(gp4::Regs* r) {
     gp4::Regs c = *r;
 
     c.eflags = gp4::flags::merge(c.eflags, gp4::flags::sub32(c.eax, 0x3e80000u));
@@ -97,4 +98,4 @@ void __cdecl FUN_00545d7f(gp4::Regs* r) {
     r->edi = c.edi;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x00545d7f, FUN_00545d7f, "regs(eax:u32{0,1,500,999,1000,1001,59999,60000,60001,3599999,3600000,3600001,3660000,3661000,3661001,0x3e7ffff,0x3e80000,0xffffffff,0x80000000}, ebx:u32, ecx:u32, edx:u32, esi:u32, ebp:u32{0,0,0,1,0xffffffff}, edi:ptr[0x200]:bytes) -> (edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+script_0052ad37")
+GP4_IMPL(0x00545d7f, Text_WriteRaceTime_EAXms_ToEDI, "regs(eax:u32{0,1,500,999,1000,1001,59999,60000,60001,3599999,3600000,3600001,3660000,3661000,3661001,0x3e7ffff,0x3e80000,0xffffffff,0x80000000}, ebx:u32, ecx:u32, edx:u32, esi:u32, ebp:u32{0,0,0,1,0xffffffff}, edi:ptr[0x200]:bytes) -> (edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+script_0052ad37")

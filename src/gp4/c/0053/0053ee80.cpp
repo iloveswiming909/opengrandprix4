@@ -4,8 +4,9 @@
 // then zeroes the dwords at 0x0083055b (= 0x8300db + 16*0x48), 0x0083059f and 0x008305a3.
 // Hand-written register code: leaves ebx = 0x0083055b (one past the last record), ecx = 0 and the
 // flags of the loop's final `or ecx, ecx` (ZF = PF = 1, CF = OF = SF = AF = 0).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053ee80
-void __cdecl FUN_0053ee80(gp4::Regs* r) {
+void __cdecl Chat_ClearLog(gp4::Regs* r) {
     uint32_t p = 0x008300dbu;
     for (int k = 0; k < 16; ++k) {
         GP4_GLOBAL(uint32_t, p) = 0u;
@@ -19,4 +20,4 @@ void __cdecl FUN_0053ee80(gp4::Regs* r) {
     r->ecx = 0u;
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;   // PF | ZF
 }
-GP4_IMPL(0x0053ee80, FUN_0053ee80, "regs() -> (ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0053ee80, Chat_ClearLog, "regs() -> (ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

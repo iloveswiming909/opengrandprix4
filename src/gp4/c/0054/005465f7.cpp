@@ -5,8 +5,9 @@
 // base pointer 0x831568 + x + (y - length) * row pitch 0xb1bf40, the length coming from the string
 // scanner 0x546249 (esi = text, length returned in eax); each byte advances by one pitch. eax, esi
 // and edi are saved and restored; the flags are never consumed.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005465f7
-void __stdcall FUN_005465f7(int x, int y, const uint8_t* text) {
+void __stdcall PrintFile_PutTextVertical_Stack(int x, int y, const uint8_t* text) {
     gp4::Regs scan = {};
     scan.esi = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(text));
     gp4::call_regs(0x00546249, scan);
@@ -23,4 +24,4 @@ void __stdcall FUN_005465f7(int x, int y, const uint8_t* text) {
         dst += GP4_GLOBAL(uint32_t, 0x00b1bf40);
     }
 }
-GP4_IMPL(0x005465f7, FUN_005465f7, "stdcall(i32[0..64], i32[0..8], ptr[0x200]:bytes) -> void; globals=fuzz:i32+layout=surf_0054654a")
+GP4_IMPL(0x005465f7, PrintFile_PutTextVertical_Stack, "stdcall(i32[0..64], i32[0..8], ptr[0x200]:bytes) -> void; globals=fuzz:i32+layout=surf_0054654a")

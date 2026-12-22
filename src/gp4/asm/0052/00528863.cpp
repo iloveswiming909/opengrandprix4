@@ -10,8 +10,9 @@
 //         (0x005287d3), then refresh the pages (0x00528927, 0x00529408, 0x0052a545, 0x005413e9);
 //   5, 6  clear the dword [0x0082fd88].
 // edx comes back 0 for every command; the flags are those of the last writer on the path.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00528863
-void __cdecl FUN_00528863(gp4::Regs* r) {
+void __cdecl CarSetupStart_UserSetupTick_Handler(gp4::Regs* r) {
     const uint32_t command = r->edx;
     const uint32_t item = r->esi;
 
@@ -70,4 +71,4 @@ void __cdecl FUN_00528863(gp4::Regs* r) {
     r->edx = 0u;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00528863, FUN_00528863, "regs(eax:u32, edx:u32{1,2,3,2,3,0,5,6}, ebx:ptr[8]:layout=cell_005292c0, esi:ptr[0x40]:layout=item_00529148) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=session_004fd1a0+cobj_0084e9bb+trk_007ad894+ramp_0081d1f2+menu_00529408")
+GP4_IMPL(0x00528863, CarSetupStart_UserSetupTick_Handler, "regs(eax:u32, edx:u32{1,2,3,2,3,0,5,6}, ebx:ptr[8]:layout=cell_005292c0, esi:ptr[0x40]:layout=item_00529148) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=session_004fd1a0+cobj_0084e9bb+trk_007ad894+ramp_0081d1f2+menu_00529408")

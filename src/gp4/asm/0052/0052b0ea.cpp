@@ -9,8 +9,9 @@
 // becomes 0x43 (before noon) or 0x44 (noon and after); with the flag set esi is 0 (no suffix). The script text in esi is
 // then expanded after the seconds by 0x0054d798 and the buffer is closed with a NUL byte. Registers and flags are what the
 // text interpreter leaves (the writer keeps all but edi, which moves past the digits).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052b0ea
-void __cdecl FUN_0052b0ea(gp4::Regs* r) {
+void __cdecl Text_WriteClockTime_EAXpacked_EDI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -67,4 +68,4 @@ void __cdecl FUN_0052b0ea(gp4::Regs* r) {
 
     *r = c;
 }
-GP4_IMPL(0x0052b0ea, FUN_0052b0ea, "regs(eax:u32{0x0c000000,0x0c3b3b63,0x0b0a0905,0,0x0d050509,0x17ffff00,0x0c0a0a00,0x05090a00,0x0b3c6400,0x18633c00,0xffffffff,0x0c636363,0x0c050009,0x0d3b3b00}, ebx:u32, ecx:u32, edx:u32, ebp:u32, edi:ptr[0x200]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_all_00835846; gfields={0x00829752:u8{=0,0,1}}")
+GP4_IMPL(0x0052b0ea, Text_WriteClockTime_EAXpacked_EDI, "regs(eax:u32{0x0c000000,0x0c3b3b63,0x0b0a0905,0,0x0d050509,0x17ffff00,0x0c0a0a00,0x05090a00,0x0b3c6400,0x18633c00,0xffffffff,0x0c636363,0x0c050009,0x0d3b3b00}, ebx:u32, ecx:u32, edx:u32, ebp:u32, edi:ptr[0x200]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_all_00835846; gfields={0x00829752:u8{=0,0,1}}")

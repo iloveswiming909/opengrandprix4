@@ -8,12 +8,14 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bTrackPos_OptCalcRoadHeight, g_nTrackPos_FracAlongSeg, g_nTrackPos_LateralOffset, g_nTrackPos_SegEffLength.
 // FUNCTION: GP4 0x0040759e
 // Runs 0x004074db (edi = the record it reads; returns eax/edx/ecx), stores the three results in
-// DAT_006278b0 / DAT_006278b4 / DAT_006278bc and, when byte DAT_0062794a is nonzero, hands
-// eax = DAT_006278b4 and edx = DAT_006278b0 to 0x0041ec08 and returns what it leaves. Otherwise
-// returns eax = DAT_006278b4 with the flags of "cmp byte [0x0062794a], 0".
-void __cdecl FUN_0040759e(gp4::Regs* r) {
+// g_nTrackPos_LateralOffset / g_nTrackPos_FracAlongSeg / g_nTrackPos_SegEffLength and, when byte g_bTrackPos_OptCalcRoadHeight is nonzero, hands
+// eax = g_nTrackPos_FracAlongSeg and edx = g_nTrackPos_LateralOffset to 0x0041ec08 and returns what it leaves. Otherwise
+// returns eax = g_nTrackPos_FracAlongSeg with the flags of "cmp byte [0x0062794a], 0".
+void __cdecl TrackPos_CalcLocal_SingleSeg_EDI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -40,4 +42,4 @@ void __cdecl FUN_0040759e(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0040759e, FUN_0040759e, "regs(edi:rec[0x8943a0,0x160,0..11]) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=state_0040759e")
+GP4_IMPL(0x0040759e, TrackPos_CalcLocal_SingleSeg_EDI, "regs(edi:rec[0x8943a0,0x160,0..11]) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=state_0040759e")

@@ -46,6 +46,7 @@ struct Unknown_004264c4_Source {
     int16_t UnknownDA;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004264c4
 // esi = source record, ebx = car record pointer inside the 0x160-byte record ring.
 // Computes a signed Q14 position delta from the source words (+0x9a, +0xda/2, +0x66) and the
@@ -53,7 +54,7 @@ struct Unknown_004264c4_Source {
 // complement), and ebx is advanced (delta >= 0) or moved back (delta < 0) by (delta >> 14) records
 // of 0x160 bytes with wrap-around between the two ring bounds. eax and ecx are preserved; the
 // flags are those of the last flag writer (or / cmp / add / sub).
-void __cdecl FUN_004264c4(gp4::Regs* r) {
+void __cdecl AiSpeed_FindLookAheadSeg_ESI_EBX_RetEDX(gp4::Regs* r) {
     const Unknown_004264c4_Source* source = reinterpret_cast<const Unknown_004264c4_Source*>(static_cast<uintptr_t>(r->esi));
     uint32_t ebx = r->ebx;
 
@@ -131,4 +132,4 @@ void __cdecl FUN_004264c4(gp4::Regs* r) {
     r->edx = remainder;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004264c4, FUN_004264c4, "regs(ebx:u32, esi:ptr[0xe4]:bytes) -> (ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004264c4, AiSpeed_FindLookAheadSeg_ESI_EBX_RetEDX, "regs(ebx:u32, esi:ptr[0xe4]:bytes) -> (ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

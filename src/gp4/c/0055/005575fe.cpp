@@ -11,8 +11,9 @@ extern "C" void __cdecl __debugbreak(void);
 // runs 0x0055776f and a nonzero second word 0x005577ac for the record. eax keeps its upper half and ends
 // with the second word, edx = the new index, ecx unchanged; the flags are those of the last `or ax, ax`
 // or of the last callee.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005575fe
-void __cdecl FUN_005575fe(gp4::Regs* r) {
+void __cdecl TrackCmd_OpAF_AddProfileKeyBothSides(gp4::Regs* r) {
     const uint32_t record = r->ebx;
     uint32_t esi = r->esi;
 
@@ -79,4 +80,4 @@ void __cdecl FUN_005575fe(gp4::Regs* r) {
     r->esi = esi;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x005575fe, FUN_005575fe, "regs(eax:u32, ebx:rec[0x8943a0,0x160,0..29], edx:u32, esi:ptr[8]:u16{=0,1,2,0x8000}) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c+stack_0055753f+ring_008943a0+bits_0055616f+flags2c_0055774b")
+GP4_IMPL(0x005575fe, TrackCmd_OpAF_AddProfileKeyBothSides, "regs(eax:u32, ebx:rec[0x8943a0,0x160,0..29], edx:u32, esi:ptr[8]:u16{=0,1,2,0x8000}) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c+stack_0055753f+ring_008943a0+bits_0055616f+flags2c_0055774b")

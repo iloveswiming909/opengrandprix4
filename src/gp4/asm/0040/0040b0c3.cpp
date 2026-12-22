@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040b0c3
-void __cdecl FUN_0040b0c3(gp4::Regs* r) {
+void __cdecl Savegame_UnpackBlock630224_FromESI(gp4::Regs* r) {
     const uint8_t* src = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* dst = GP4_ARRAY(uint8_t, 0x00630224);
     uint8_t* const end = GP4_ARRAY(uint8_t, 0x0063e18c);
@@ -13,4 +14,4 @@ void __cdecl FUN_0040b0c3(gp4::Regs* r) {
     // The flags are those of the constant `sub ecx, edi`: all six arithmetic flags clear
     r->eflags = r->eflags & ~0x8d5u;
 }
-GP4_IMPL(0x0040b0c3, FUN_0040b0c3, "regs(esi:ptr[0xdf70]:bytes) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0040b0c3, Savegame_UnpackBlock630224_FromESI, "regs(esi:ptr[0xdf70]:bytes) -> (eax, cf, pf, af, zf, sf, of)")

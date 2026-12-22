@@ -7,8 +7,9 @@
 // nearest-point search 0x0051b645 (with [0x0095405e] = 0, every entry measured, table pointer 0x0096a3d4 =
 // 0x007c4d5c) gives the entry stored at [0x00934cd8 + index]. pushal/popal restore every register; the flags
 // are those of the final `cmp edi, 0x100`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00550a1e
-void __cdecl FUN_00550a1e(gp4::Regs* r) {
+void __cdecl Pal_BuildDarkenedRemapTable_NoReader(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -41,4 +42,4 @@ void __cdecl FUN_00550a1e(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(0x100u, 0x100u));
 }
-GP4_IMPL(0x00550a1e, FUN_00550a1e, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; cases=24; wall=3400")
+GP4_IMPL(0x00550a1e, Pal_BuildDarkenedRemapTable_NoReader, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; cases=24; wall=3400")

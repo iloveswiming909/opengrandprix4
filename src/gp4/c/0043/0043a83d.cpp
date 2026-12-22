@@ -12,6 +12,7 @@ static inline void copyDouble(uint32_t to, uint32_t from) {
     GP4_GLOBAL(double, to) = GP4_GLOBAL(double, from);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043a83d
 // Resolves a collision between the two objects [0x607abc] (esi) and [0x607ac0] (ebx). 0x0043a05a
 // reserves a free slot of the 15-entry table 0x63db7c (CF clear when all are used: nothing to do).
@@ -20,7 +21,7 @@ static inline void copyDouble(uint32_t to, uint32_t from) {
 // 0x0043a81e record the contact in the object's slot table: first for ebx's side with
 // [0x6097fc] = 0xff, then (a second slot) for the opposite side with [0x6097fc] = 0.
 // Registers and flags are those the last called routine leaves.
-void __cdecl FUN_0043a83d(gp4::Regs* r) {
+void __cdecl PhysBodyColl_AddContactPlanesForPair(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -112,4 +113,4 @@ void __cdecl FUN_0043a83d(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0043a83d, FUN_0043a83d, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); cases=300; globals=fuzz:i32+layout=state_0043acb6+slots_0043a05a+carcc_0043a785+shape_006099c0+bounds_0043a295+view_00609860+ang_006231d8+objs_0043a83d+objs2_0043a83d")
+GP4_IMPL(0x0043a83d, PhysBodyColl_AddContactPlanesForPair, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); cases=300; globals=fuzz:i32+layout=state_0043acb6+slots_0043a05a+carcc_0043a785+shape_006099c0+bounds_0043a295+view_00609860+ang_006231d8+objs_0043a83d+objs2_0043a83d")

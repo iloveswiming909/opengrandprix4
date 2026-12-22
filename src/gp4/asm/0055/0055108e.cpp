@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055108e
 // Interpolates the position edi between two track segment records A (index ebx) and B (index
 // ecx), both looked up in the pointer table 0x875940 (pointers into the 0x160-byte records at
@@ -13,7 +14,7 @@
 // into 0x875e6c and 0x875e74: (((B - A) * q >> 14) + A) << 6. Same computation as 0x00550fc7
 // with the second set of globals. Leaves esi = offsetA, ebx = A, ecx = B, ebp = the summed
 // word/offset difference; the flags are those of the final `test` or `shl eax, 6`.
-void __cdecl FUN_0055108e(gp4::Regs* r) {
+void __cdecl TrackProfile_InterpKeysRight_EBX_ECX_EDI(gp4::Regs* r) {
     const uint32_t indexA = r->ebx;
     const uint32_t indexB = r->ecx;
     const uint32_t edi = r->edi;
@@ -94,4 +95,4 @@ void __cdecl FUN_0055108e(gp4::Regs* r) {
     r->ebp = ebp;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0055108e, FUN_0055108e, "regs(ebx:u32[0..7], ecx:u32[0..7], edi:rec[0x8943a0,0x160,0..7]) -> (eax, ebx, ecx, edx, esi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=geom_008943a0+span_00551227")
+GP4_IMPL(0x0055108e, TrackProfile_InterpKeysRight_EBX_ECX_EDI, "regs(ebx:u32[0..7], ecx:u32[0..7], edi:rec[0x8943a0,0x160,0..7]) -> (eax, ebx, ecx, edx, esi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=geom_008943a0+span_00551227")

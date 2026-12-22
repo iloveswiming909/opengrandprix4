@@ -18,8 +18,9 @@ static inline uint32_t subFlags(uint32_t left, uint32_t right, uint32_t result) 
 // If the dword at +0x4c differs from the dword table entry (0x006098c0, indexed by the byte at
 // +0x6d) runs 0x0042453d and then 0x00424553 with ebx = that index. ebx is saved and restored;
 // eax = the dword at +0x4c; the flags are those of the compare or of the last callee.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042456e
-void __cdecl FUN_0042456e(gp4::Regs* r) {
+void __cdecl PhysBody_RefreshShapeCacheIfChanged_ESI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t savedEbx = r->ebx;
     const uint32_t index = GP4_FIELD(uint8_t, record, 0x6d);
@@ -35,4 +36,4 @@ void __cdecl FUN_0042456e(gp4::Regs* r) {
     }
     r->ebx = savedEbx;
 }
-GP4_IMPL(0x0042456e, FUN_0042456e, "regs(esi:ptr[0x75]:layout=rec_0042453d, ebx:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0042458b+blk_00424553+tag_0042456e")
+GP4_IMPL(0x0042456e, PhysBody_RefreshShapeCacheIfChanged_ESI, "regs(esi:ptr[0x75]:layout=rec_0042453d, ebx:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0042458b+blk_00424553+tag_0042456e")

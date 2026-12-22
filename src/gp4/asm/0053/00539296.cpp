@@ -6,8 +6,9 @@
 // item when the signed result exceeds the signed dword +0x2a, write it back (0x00539a13) and set bit 0x40 of
 // the byte +0x1f of the item (the changed flag); the flags are then those of that `or`. Any other command
 // does nothing (flags of `cmp edx, 3`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00539296
-void __cdecl FUN_00539296(gp4::Regs* r) {
+void __cdecl MenuItem_IncWrapAround_Handler(gp4::Regs* r) {
     const uint32_t command = r->edx;
 
     if (command == 1u) {
@@ -39,4 +40,4 @@ void __cdecl FUN_00539296(gp4::Regs* r) {
     r->eax = c.eax;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(flagbyte));
 }
-GP4_IMPL(0x00539296, FUN_00539296, "regs(eax:u32, edx:u32{1,2,3,0,2,3,4}, ebx:ptr[8]:u8{0,0,0,1,2}, esi:ptr[0x40]:u8{0,0,0,0,0,0,1,2,3,0x80}) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00539296, MenuItem_IncWrapAround_Handler, "regs(eax:u32, edx:u32{1,2,3,0,2,3,4}, ebx:ptr[8]:u8{0,0,0,1,2}, esi:ptr[0x40]:u8{0,0,0,0,0,0,1,2,3,0x80}) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

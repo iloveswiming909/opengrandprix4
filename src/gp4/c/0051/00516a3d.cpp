@@ -19,8 +19,9 @@ static inline uint8_t MapGlyph(uint8_t al) {
 // Dash placeholder for a lap time that is not available (>= 10:00.000): the eight characters "-:--.---"
 // converted to glyph codes and stored at edi (the same glyph mapping the time writers use). edi is left after
 // the text, al is the last glyph (0x15) and the flags are those of that glyph's `cmp al, 0x30`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00516a3d
-void __cdecl FUN_00516a3d(gp4::Regs* r) {
+void __cdecl HudText_PutDashedTime_EDI(gp4::Regs* r) {
     uint8_t* out = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     uint8_t al = 0u;
 
@@ -38,4 +39,4 @@ void __cdecl FUN_00516a3d(gp4::Regs* r) {
     r->edi = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(out));
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(al, 0x30u));
 }
-GP4_IMPL(0x00516a3d, FUN_00516a3d, "regs(eax:u32, edi:ptr[0x10]:bytes) -> (eax, edi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00516a3d, HudText_PutDashedTime_EDI, "regs(eax:u32, edi:ptr[0x10]:bytes) -> (eax, edi, cf, pf, af, zf, sf, of)")

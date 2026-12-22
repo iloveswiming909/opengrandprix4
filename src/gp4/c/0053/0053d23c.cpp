@@ -7,8 +7,9 @@
 // nonzero dword at +4 advances the cursor by 4 (plus the dword it then points at when that is
 // negative) and gets bit 0x40 set in byte +0x1f. eax and esi are saved/restored; the flags are those
 // of `cmp eax, 4` when the tick gap is small, else of the final `cmp dword [esi], 0` (equal).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053d23c
-void __cdecl FUN_0053d23c(gp4::Regs* r) {
+void __cdecl Menu_AdvanceItemAnimations(gp4::Regs* r) {
     const int32_t gap = static_cast<int32_t>(GP4_GLOBAL(uint32_t, 0x007a9478) - GP4_GLOBAL(uint32_t, 0x0082fe80));
     uint32_t arith = gp4::flags::sub32(static_cast<uint32_t>(gap), 4u);
     if (gap > 4) {
@@ -39,4 +40,4 @@ void __cdecl FUN_0053d23c(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0053d23c, FUN_0053d23c, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mlist_0053d23c")
+GP4_IMPL(0x0053d23c, Menu_AdvanceItemAnimations, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mlist_0053d23c")

@@ -365,7 +365,8 @@ def own_group() -> dict:
 
 
 def parse_summary(text: str) -> dict | None:
-    """The worker's one JSON summary: the last line that parses as an object with "agent"."""
+    """The worker's one JSON summary: the last line that parses as an object with "agent".
+    Not the line `work claim` prints ("claimed"): a worker that stopped after claiming has no summary."""
     text = re.sub(r"\x1b\[[0-9;]*m", "", text)      # OpenCode colours its output
     for line in reversed(text.strip().splitlines()):
         line = line.strip().strip("`")
@@ -375,7 +376,7 @@ def parse_summary(text: str) -> dict | None:
             d = json.loads(line)
         except ValueError:
             continue
-        if isinstance(d, dict) and "agent" in d:
+        if isinstance(d, dict) and "agent" in d and "claimed" not in d:
             return d
     return None
 
@@ -943,7 +944,8 @@ class Driver:
         pf.parent.mkdir(parents=True, exist_ok=True)
         pf.write_text(build_prompt(self.root, wid, job, b.name), encoding="utf-8")
         cmd = b.command(self.root, pf, job.model)
-        env = dict(os.environ, **b.env, GP4RE_AGENT=wid)
+        # PWD: OpenCode works in the folder this names, not in cwd, when the driver's shell passed one on
+        env = dict(os.environ, **b.env, GP4RE_AGENT=wid, PWD=str(self.root))
         log = self.out / "logs" / f"{wid}.log"
         fh = log.open("w", encoding="utf-8", errors="replace")
         kw = own_group()
@@ -1082,7 +1084,7 @@ class Driver:
             self.out_key, until = known
             return until
         until = parse_rate_limit(text, now=now)
-        if until is None and oc and s is None and rc and not timed_out:
+        if until is None and oc and s is None and not timed_out:   # rc 0 too: cut off at its reply limit
             self.dead[key] = self.dead.get(key, 0) + 1
             if self.dead[key] >= DEAD_WORKERS:
                 until = now + RATE_LIMIT_FALLBACK_S + RATE_LIMIT_PAD_S
@@ -1297,7 +1299,7 @@ def check_models(a) -> int:
             with log.open("w", encoding="utf-8") as fh:       # a file: a killed wrapper leaves a pipe open for good
                 p = subprocess.Popen([b.exe, "run", "--print-logs", "--log-level", "ERROR", "--model", m, "--title",
                                       "model check", "Reply with the single word ok."], cwd=root, stdout=fh,
-                                     env=dict(os.environ, **b.env), stdin=subprocess.DEVNULL,
+                                     env=dict(os.environ, **b.env, PWD=str(root)), stdin=subprocess.DEVNULL,
                                      stderr=subprocess.STDOUT, **own_group())
                 while p.poll() is None:
                     limit = waiting_on_limit(read())
@@ -1433,15 +1435,15 @@ def main(argv=None) -> int:
     ap.add_argument("--root", default=str(REPO))
     ap.add_argument("--db", help="ledger path (default state/gp4re.sqlite)")
     a = ap.parse_args(argv)
+    try:
+        sys.stdout.reconfigure(errors="replace")   # cp1252 consoles cannot print every worker glyph
+    except (AttributeError, ValueError):
+        pass
     if a.report:
         text = report(Path(a.root))
         out = Path(a.root) / "build" / "laneb" / "report.md"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(text, encoding="utf-8")
-        try:
-            sys.stdout.reconfigure(errors="replace")   # cp1252 consoles cannot print every worker glyph
-        except (AttributeError, ValueError):
-            pass
         print(text)
         return 0
     if a.check_models:

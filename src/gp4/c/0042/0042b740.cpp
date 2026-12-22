@@ -46,6 +46,7 @@ static inline void finish(gp4::Regs* r, uint32_t eax, uint32_t ecx, uint32_t edx
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d5u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042b740
 // Car record in esi, signed steering-like word in cx. After the pit test 0x0042c0c4 (CF set: return),
 // bails out unless the sign of cx agrees with the words [0x603c92] and (when bit 3 of +0x162 is set)
@@ -56,7 +57,7 @@ static inline void finish(gp4::Regs* r, uint32_t eax, uint32_t ecx, uint32_t edx
 //   cx = -min(|cx|, bp) for a negative cx (else min(cx, bp)); if (cx - [0x604402]) ^ cx is negative
 //   and word +0x174 < 0x40, it is set to 0x40.
 // The 16-bit register halves are kept, the flags are those of the last test/cmp/xor/sub executed.
-void __cdecl FUN_0042b740(gp4::Regs* r) {
+void __cdecl AiTraffic_ClampLatTargetToEdgeLimit_CX(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t eax = r->eax;
     uint32_t ecx = r->ecx;
@@ -202,4 +203,4 @@ void __cdecl FUN_0042b740(gp4::Regs* r) {
     }
     finish(r, eax, ecx, edx, ebp, flags);
 }
-GP4_IMPL(0x0042b740, FUN_0042b740, "regs(esi:rec[0x66fef0,0x41c,0..21], eax:u32, ecx:u32, edx:u32, ebp:u32) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+rel_0042c0c4+state_0042b740")
+GP4_IMPL(0x0042b740, AiTraffic_ClampLatTargetToEdgeLimit_CX, "regs(esi:rec[0x66fef0,0x41c,0..21], eax:u32, ecx:u32, edx:u32, ebp:u32) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+rel_0042c0c4+state_0042b740")

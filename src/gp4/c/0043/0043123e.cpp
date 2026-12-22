@@ -44,6 +44,7 @@ static inline uint8_t carByte(uint32_t car, uint32_t offset) {
 
 enum Step { kNextPartner, kNextLead, kDistanceTest, kSideTest, kContact };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043123e
 // Car-pair scan over the order list that ends at [0x6043f8] (word entries: car byte offsets into
 // 0x66fef0, a negative word ends the list). First clears bits 7..5 of byte +0x134 of every listed
@@ -56,7 +57,7 @@ enum Step { kNextPartner, kNextLead, kDistanceTest, kSideTest, kContact };
 // |A.+0x90 - B.+0x90|, or the sign of A.+0x90 ^ B.+0x90); while the gap is within [0x603b06]
 // 0x431018 then runs for the pair. Registers end as the original leaves them; the flags are those
 // of the final `test ax` on the terminating word.
-void __cdecl FUN_0043123e(gp4::Regs* r) {
+void __cdecl Cars_CheckContactsAndSideBySideAllPairs(gp4::Regs* r) {
     gp4::Regs s = *r;
     s.st_in = 0;
     s.st_out = 0;
@@ -208,4 +209,4 @@ void __cdecl FUN_0043123e(gp4::Regs* r) {
         }
     }
 }
-GP4_IMPL(0x0043123e, FUN_0043123e, "regs(eax:u32, ecx:u32, edx:u32, esi:u32, edi:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=carbg_0066fef0+trackgeo_008943a0+tbl_00868598+state_00403800+div_00403bb6+state_0040f629+lanes_0040da62+pend_0040daeb+state_004094e3+pitw_00409467+ranges_004322a6+state_0040705f+frac_0040705f+state_00407af6+state_004381ab+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+pit_00406dbb+segflag_004381ab+state_0040759e+trackfar_008943a0+sel_004377a4+state_00437888+pair_00437859+carst_0040f6d0+cars_00444d60+state_00418756+list_0066fe3c")
+GP4_IMPL(0x0043123e, Cars_CheckContactsAndSideBySideAllPairs, "regs(eax:u32, ecx:u32, edx:u32, esi:u32, edi:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=carbg_0066fef0+trackgeo_008943a0+tbl_00868598+state_00403800+div_00403bb6+state_0040f629+lanes_0040da62+pend_0040daeb+state_004094e3+pitw_00409467+ranges_004322a6+state_0040705f+frac_0040705f+state_00407af6+state_004381ab+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+pit_00406dbb+segflag_004381ab+state_0040759e+trackfar_008943a0+sel_004377a4+state_00437888+pair_00437859+carst_0040f6d0+cars_00444d60+state_00418756+list_0066fe3c")

@@ -53,6 +53,7 @@ struct Unknown_Car {
     int16_t UnknownE2;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042dfd2
 // esi = the reference car, edi = the number of entries already in the pointer list 0x00604294,
 // bp = a 16-bit lap-distance limit. 0x0042df3a classifies the esi car (cl = class). The car-pointer
@@ -61,7 +62,7 @@ struct Unknown_Car {
 // null, [0x00604280], already in the list, or its +0xe2 word (or the 0x0040dc8a distance when either
 // car has bit 1 of +0x9c) minus the esi car's is below the word 0x00603b28. On exit eax, ebx, edx, edi
 // and the flags are those of the exit path taken; ecx and ebp are unchanged.
-void __cdecl FUN_0042dfd2(gp4::Regs* r) {
+void __cdecl AiFollow_AddNearestCarSameLaneIndex(gp4::Regs* r) {
     const Unknown_Car* reference = (const Unknown_Car*)(uintptr_t)r->esi;
     const int16_t limit = (int16_t)r->ebp;
     uint32_t eax = r->eax;
@@ -161,4 +162,4 @@ done:
     r->edi = edi;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042dfd2, FUN_0042dfd2, "regs(eax:u32, ebx:u32, esi:rec[0x66fef0,0x41c,0..21], edi:i32[0..8], ebp:i32[-4096..4096]) -> (eax, ebx, edx, edi, cf, pf, af, zf, sf, of); globals=layout=cars_0066fef0+pair_0042e8e6+list_0042dfd2")
+GP4_IMPL(0x0042dfd2, AiFollow_AddNearestCarSameLaneIndex, "regs(eax:u32, ebx:u32, esi:rec[0x66fef0,0x41c,0..21], edi:i32[0..8], ebp:i32[-4096..4096]) -> (eax, ebx, edx, edi, cf, pf, af, zf, sf, of); globals=layout=cars_0066fef0+pair_0042e8e6+list_0042dfd2")

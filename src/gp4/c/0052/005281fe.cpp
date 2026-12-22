@@ -6,8 +6,9 @@
 // al = 0: only the slots that advanced) and stepped (0x005282fb). eax is pushed and restored and both
 // callees are pushal/popal wrappers; the flags are those of `cmp eax, 1` when nothing runs, else those
 // the second callee leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005281fe
-void __cdecl FUN_005281fe(gp4::Regs* r) {
+void __cdecl MenuAnim_TickEvery2Ticks(gp4::Regs* r) {
     const int32_t elapsed = static_cast<int32_t>(GP4_GLOBAL(uint32_t, 0x007a9478) - GP4_GLOBAL(uint32_t, 0x0081ce71));
     uint32_t f = gp4::flags::sub32(static_cast<uint32_t>(elapsed), 1u);
     if (elapsed > 1) {
@@ -22,4 +23,4 @@ void __cdecl FUN_005281fe(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, f);
 }
-GP4_IMPL(0x005281fe, FUN_005281fe, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=anim_005282fb+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+list_00549db9+pool_00549db9")
+GP4_IMPL(0x005281fe, MenuAnim_TickEvery2Ticks, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=anim_005282fb+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+list_00549db9+pool_00549db9")

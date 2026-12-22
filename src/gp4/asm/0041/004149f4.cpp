@@ -18,8 +18,9 @@ static inline void setLogicFlags8(gp4::Regs* r, uint8_t res) {
 // is set - runs 0x0041464c (when +0x161 bit 1 is clear; carry set continues, carry clear skips),
 // clears bit 1 of +0x203 and runs 0x004147d6 and 0x0041499b. 0x00413dd5 always runs; a carry out of
 // it stores 0x80 in the byte at 0x00638d1c. Registers and flags are whatever the callees leave.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004149f4
-void __cdecl FUN_004149f4(gp4::Regs* r) {
+void __cdecl Car_AI_FreePhysics_SetInputsAndEvalReturn(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     rec[0x6f] &= 0x60u;
@@ -52,4 +53,4 @@ void __cdecl FUN_004149f4(gp4::Regs* r) {
         GP4_GLOBAL(uint8_t, 0x00638d1c) = 0x80;
     }
 }
-GP4_IMPL(0x004149f4, FUN_004149f4, "regs(eax:u32, ecx:u32, edx:u32, ebp:u32, esi:ptr[0x35c]:layout=rec_00413dd5+rec_00414562+car_004149f4, edi:rec[0x8943a0,0x160,0..25]) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+words_008943a0+geom_008943a0+state_00413dd5+state_00413d01+list_0066fe3c+state_00413f28+state_0041416e+state_00426091+cache_00426091+opt_00625a53")
+GP4_IMPL(0x004149f4, Car_AI_FreePhysics_SetInputsAndEvalReturn, "regs(eax:u32, ecx:u32, edx:u32, ebp:u32, esi:ptr[0x35c]:layout=rec_00413dd5+rec_00414562+car_004149f4, edi:rec[0x8943a0,0x160,0..25]) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+words_008943a0+geom_008943a0+state_00413dd5+state_00413d01+list_0066fe3c+state_00413f28+state_0041416e+state_00426091+cache_00426091+opt_00625a53")

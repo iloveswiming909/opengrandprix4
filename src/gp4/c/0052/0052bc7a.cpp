@@ -13,8 +13,9 @@ static inline uint32_t LoadLink(uint32_t addr) {
     return *reinterpret_cast<const uint32_t*>(static_cast<uintptr_t>(addr));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052bc7a
-void __cdecl FUN_0052bc7a(gp4::Regs* r) {
+void __cdecl ControlsMenu_RefreshClutchItems(gp4::Regs* r) {
     uint32_t node = 0x0084d8ecu;
     uint32_t count = 0x2bu;
     do {
@@ -47,4 +48,4 @@ void __cdecl FUN_0052bc7a(gp4::Regs* r) {
     r->esi = node;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0052bc7a, FUN_0052bc7a, "regs(eax:u32) -> (eax, ecx, esi, cf, pf, af, zf, sf, of); globals=layout=list_0084d8ec+set_0081d60f+tab_0081dc63")
+GP4_IMPL(0x0052bc7a, ControlsMenu_RefreshClutchItems, "regs(eax:u32) -> (eax, ecx, esi, cf, pf, af, zf, sf, of); globals=layout=list_0084d8ec+set_0081d60f+tab_0081dc63")

@@ -29,15 +29,17 @@ static inline uint32_t mulShr(uint32_t a, uint32_t b, int n) {
 }
 
 // Gives the four wheel corner positions of the state at 0x006380d8 their offsets from the car frame.
-// While DAT_00629bd0 is 0xff the two halves are the helpers 0x0041f1de (esi buffer, records at
+// While g_bCarBody_LargeTiltMode is 0xff the two halves are the helpers 0x0041f1de (esi buffer, records at
 // 0x006380d8) and 0x0041f28d. Otherwise the first half stores into the dwords +0x2fc..+0x308 of the
-// esi buffer (the corner sums of DAT_00638034/38 with the four coefficients DAT_00638da4..db0, offset
-// by DAT_00638044 - 0x6a00 and the top nibble of DAT_00638d58, minus +0x38c..+0x398) and the second
-// into +0xc4, +0x3c4, +0x6c4 and +0x9c4 of the state from DAT_00602fcc/d4 and DAT_00638050 >> 4.
+// esi buffer (the corner sums of g_nCarBody_PitchRelGround/38 with the four coefficients g_nCarPhys_RearArmHalfPi..db0, offset
+// by g_nCarPhys_PosGroundY - 0x6a00 and the top nibble of g_nCarPhys_PosGroundY_Frac, minus +0x38c..+0x398) and the second
+// into +0xc4, +0x3c4, +0x6c4 and +0x9c4 of the state from g_nCarPhys_GyroSpinIn_X/d4 and g_nCarPhys_VelGroundY >> 4.
 // ebx ends as 0x006380d8; eax, ecx, edx and ebp are the last values each half left; the flags are
 // those of the second half (its final add, or the helper's).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bCarBody_LargeTiltMode, g_nCarBody_PitchRelGround, g_nCarPhys_GyroSpinIn_X, g_nCarPhys_PosGroundY, g_nCarPhys_PosGroundY_Frac, g_nCarPhys_RearArmHalfPi, g_nCarPhys_VelGroundY.
 // FUNCTION: GP4 0x0042045e
-void __cdecl FUN_0042045e(gp4::Regs* r) {
+void __cdecl Susp_UpdateWheelHeightsAndVertVel_ESI(gp4::Regs* r) {
     uint8_t* const buffer = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* const state = StateBase();
 
@@ -93,4 +95,4 @@ void __cdecl FUN_0042045e(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x0042045e, FUN_0042045e, "regs(esi:ptr[0x3a8]:bytes, ecx:u32, ebp:u32) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=spin_0041f28d")
+GP4_IMPL(0x0042045e, Susp_UpdateWheelHeightsAndVertVel_ESI, "regs(esi:ptr[0x3a8]:bytes, ecx:u32, ebp:u32) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=spin_0041f28d")

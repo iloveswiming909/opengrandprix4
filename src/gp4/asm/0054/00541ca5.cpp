@@ -11,10 +11,11 @@ struct Slot_00b1b8d8 {
 };
 static_assert(sizeof(Slot_00b1b8d8) == 0x1c, "slot size");
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00541ca5
 // Counts the in-use slots whose byte at +0x14 equals the low byte of eax (eax = count). ebx, ecx
 // and edx are preserved; the flags are those of the final `or ecx, ecx` (ecx = 0).
-void __cdecl FUN_00541ca5(gp4::Regs* r) {
+void __cdecl Net_CountPlayersInState_EAX(gp4::Regs* r) {
     const uint8_t kind = (uint8_t)r->eax;
     const Slot_00b1b8d8* slot = GP4_ARRAY(Slot_00b1b8d8, 0x00b1b8d8);
     uint32_t count = 0;
@@ -28,4 +29,4 @@ void __cdecl FUN_00541ca5(gp4::Regs* r) {
     r->eax = count;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(0u));
 }
-GP4_IMPL(0x00541ca5, FUN_00541ca5, "regs(eax:u32[0..3]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a")
+GP4_IMPL(0x00541ca5, Net_CountPlayersInState_EAX, "regs(eax:u32[0..3]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a")

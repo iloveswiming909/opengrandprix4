@@ -6,8 +6,9 @@
 // when byte +4 is 0, else the key selected by the accepted routine 0x00530f75 (ebx = record).
 // Leaves ebx / edi one past the last record / dword, ecx = 0, eax = the last selected key (unchanged
 // when nothing was selected) and the flags of the final `dec ecx` (CF from `add ebx, 0x3c`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00530f3f
-void __cdecl FUN_00530f3f(gp4::Regs* r) {
+void __cdecl GfxCalib_RecommendModesForAllRecords(gp4::Regs* r) {
     uint32_t eax = r->eax;
     uint32_t record = 0x00827160u;
     uint32_t count = GP4_GLOBAL(uint32_t, 0x007a97a4) + 1u;
@@ -38,4 +39,4 @@ void __cdecl FUN_00530f3f(gp4::Regs* r) {
     r->edi = slot;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00530f3f, FUN_00530f3f, "regs(eax:u32) -> (eax, ebx, ecx, edi, cf, pf, af, zf, sf, of); globals=layout=count_007a97a4+keys_00530f3f+rec_00530ae7+flag_00827164")
+GP4_IMPL(0x00530f3f, GfxCalib_RecommendModesForAllRecords, "regs(eax:u32) -> (eax, ebx, ecx, edi, cf, pf, af, zf, sf, of); globals=layout=count_007a97a4+keys_00530f3f+rec_00530ae7+flag_00827164")

@@ -70,12 +70,13 @@ static inline void updateChannel(gp4::Regs* r, uint8_t* body, uint32_t slot, uin
     r->eflags = (r->eflags & ~0x8d5u) | sarFlags(static_cast<int32_t>(static_cast<uint64_t>(product) >> 32), 16u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00432cc2
 // Updates the two channels of the record at esi: slot 1 writes the words at +0x27a / +0x27c
 // (previous position at +0x278), slot 2 writes +0x280 / +0x282 (previous at +0x27e).
-void __cdecl FUN_00432cc2(gp4::Regs* r) {
+void __cdecl PitJack_StartFrontRearLiftFromFeedback_ESI(gp4::Regs* r) {
     uint8_t* body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     updateChannel(r, body, 1u, 0x27au, 0x278u, 0x27cu);
     updateChannel(r, body, 2u, 0x280u, 0x27eu, 0x282u);
 }
-GP4_IMPL(0x00432cc2, FUN_00432cc2, "regs(esi:ptr[0x290]:bytes, ebp:u32) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_00432cc2")
+GP4_IMPL(0x00432cc2, PitJack_StartFrontRearLiftFromFeedback_ESI, "regs(esi:ptr[0x290]:bytes, ebp:u32) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_00432cc2")

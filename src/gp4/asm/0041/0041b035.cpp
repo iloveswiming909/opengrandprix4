@@ -11,8 +11,9 @@ struct Unknown_0041b035 {
 // Everything between the loads and the stores stays in 80-bit x87 registers in the original.
 // The three coefficient dwords at 0x006028f4 / 0x00602900 / 0x00623ea0 are outside the 22-slot
 // table (0x006020b0..0x006028f0), so they do not change during the loop.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041b035
-void __cdecl FUN_0041b035(gp4::Regs* r) {
+void __cdecl HeadMotion_IntegrateLinear_ESI(gp4::Regs* r) {
     using namespace gp4::x87;
 
     const Unknown_0041b035* body = reinterpret_cast<const Unknown_0041b035*>(r->esi);
@@ -63,4 +64,4 @@ void __cdecl FUN_0041b035(gp4::Regs* r) {
     // last flag writer is "dec ecx" (1 -> 0); CF still comes from "cmp esi, 0xc" (equal): CF = 0
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0041b035, FUN_0041b035, "regs(esi:ptr[0x260]:layout=rec_00418c68) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=state_0041b035")
+GP4_IMPL(0x0041b035, HeadMotion_IntegrateLinear_ESI, "regs(esi:ptr[0x260]:layout=rec_00418c68) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=state_0041b035")

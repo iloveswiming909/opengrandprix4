@@ -25,8 +25,9 @@ static inline uint32_t entryValue(uint32_t address) {
 // Interpolates between the table value of the segment record at edi and that of the next record
 // (or, at the pit end [0x00866ef8], the same record plus 0x4000) by the signed word [esi+0x66]:
 // returns the 14-bit fraction in eax and the whole part in edx.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040daeb
-void __cdecl FUN_0040daeb(gp4::Regs* r) {
+void __cdecl Car_CalcMainTrackPosInPitLane_ESI_EDI_RetDX_AX(gp4::Regs* r) {
     const uint32_t record = r->edi;
     void* current = reinterpret_cast<void*>(static_cast<uintptr_t>(record));
     const uint32_t startAddress = 0x00604435u + static_cast<uint32_t>(GP4_FIELD(uint16_t, current, 0x7a)) * 8u;
@@ -61,4 +62,4 @@ void __cdecl FUN_0040daeb(gp4::Regs* r) {
     r->eax = interpolated & 0x3fffu;
     r->eflags = (r->eflags & ~0x8d5u) | logicFlags(r->eax);
 }
-GP4_IMPL(0x0040daeb, FUN_0040daeb, "regs(esi:ptr[0x70]:bytes, edi:rec[0x8943a0,0x160,0..24]) -> (eax, ebx, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=layout=lanes_0040da62+pend_0040daeb")
+GP4_IMPL(0x0040daeb, Car_CalcMainTrackPosInPitLane_ESI_EDI_RetDX_AX, "regs(esi:ptr[0x70]:bytes, edi:rec[0x8943a0,0x160,0..24]) -> (eax, ebx, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=layout=lanes_0040da62+pend_0040daeb")

@@ -5,8 +5,9 @@
 // [0x800, 0x35b4], looks up the Q14 cosine word at byte offset (angle >> 2) & 0xfffe of the table
 // 0x007c5c5c and stores 0x10000000 / cos in 0x00811924. eax = quotient, edx = remainder,
 // ebp = sign-extended cosine; the flags are those of `and eax, 0xfffe` (idiv leaves them).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00559186
-void __cdecl FUN_00559186(gp4::Regs* r) {
+void __cdecl Light_CalcShadeScaleFromSunElevation(gp4::Regs* r) {
     int16_t angle = GP4_GLOBAL(int16_t, 0x008911f8);
     if (angle > 0x35b4) {
         angle = 0x35b4;
@@ -28,4 +29,4 @@ void __cdecl FUN_00559186(gp4::Regs* r) {
     r->ebp = (uint32_t)cosine;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(offset));
 }
-GP4_IMPL(0x00559186, FUN_00559186, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00559186, Light_CalcShadeScaleFromSunElevation, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

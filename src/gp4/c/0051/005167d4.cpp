@@ -4,8 +4,9 @@
 // Stores min(max(([0x00675958] & 0x3f) - 1, 0), 0x15) in the dword 0x00a6987c (a 22-driver slot index).
 // pushal/popal keep every register; the flags are those of `cmp ecx, 0x15` on the index after the lower
 // clamp (the clamping `mov`s touch none).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005167d4
-void __cdecl FUN_005167d4(gp4::Regs* r) {
+void __cdecl HudBridge_GetFastestCarIndex(gp4::Regs* r) {
     int32_t index = static_cast<int32_t>(GP4_GLOBAL(uint8_t, 0x00675958) & 0x3fu) - 1;
     if (index < 0) {
         index = 0;
@@ -17,4 +18,4 @@ void __cdecl FUN_005167d4(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00a6987c) = static_cast<uint32_t>(index);
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x005167d4, FUN_005167d4, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x005167d4, HudBridge_GetFastestCarIndex, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

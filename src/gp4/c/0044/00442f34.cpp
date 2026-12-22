@@ -6,8 +6,9 @@
 // [0x0066d89a], and its byte +0x120 is summed into the word [0x0066d894]. All registers are saved/restored
 // (pushal/popal); the loop ends on `cmp ecx, [0x0066d8ec]` (or the initial `test` of a zero count), both
 // leaving ZF and PF set.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00442f34
-void __cdecl FUN_00442f34(gp4::Regs* r) {
+void __cdecl DriverSwitch_CountActiveHumansAndTurns(gp4::Regs* r) {
     uint32_t count = 0;
     uint32_t sum = 0;
     const uint32_t slots = GP4_GLOBAL(uint32_t, 0x0066d8ec);
@@ -35,4 +36,4 @@ void __cdecl FUN_00442f34(gp4::Regs* r) {
     // The last flag writer is `test [0x66d8ec], -1` (zero) or the final `cmp ecx, [0x66d8ec]` (equal): ZF and PF.
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x00442f34, FUN_00442f34, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=order_00675958+cars_0066fef0")
+GP4_IMPL(0x00442f34, DriverSwitch_CountActiveHumansAndTurns, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=order_00675958+cars_0066fef0")

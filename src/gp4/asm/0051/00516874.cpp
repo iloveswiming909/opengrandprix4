@@ -19,11 +19,12 @@ static inline uint32_t cmpFlags(uint32_t a, uint32_t b) {
         | ((((a ^ b) & (a ^ result)) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00516874
 // Record (esi) step/clamp: when the dword at +0x1c has reached the limit in 0x891500 the result
 // is 2; otherwise the byte counter at +0x74 is incremented and wraps to 0 once it reaches 3.
 // edx is saved and restored. Flags are those of the last cmp.
-void __cdecl FUN_00516874(gp4::Regs* r) {
+void __cdecl Car_GetCurrentSectorIndex_ESI_RetEAX(gp4::Regs* r) {
     const uint8_t* rec = (const uint8_t*)r->esi;
     const uint32_t counter = rec[0x74];
     const uint32_t value = *(const uint32_t*)(rec + 0x1c);
@@ -44,4 +45,4 @@ void __cdecl FUN_00516874(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00516874, FUN_00516874, "regs(esi:ptr[0x7c]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00516874, Car_GetCurrentSectorIndex_ESI_RetEAX, "regs(esi:ptr[0x7c]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

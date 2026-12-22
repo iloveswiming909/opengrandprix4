@@ -6,5 +6,5 @@ struct Unknown_004d39c0 { uint32_t Vtable00; uint8_t Unknown04[0xfc]; };
 
 // Stores the vtable pointer 0x005f0efc at +0 of the object.
 // FUNCTION: GP4 0x004d39c0
-void __fastcall FUN_004d39c0(Unknown_004d39c0* self, void* /*edx*/) { self->Vtable00 = 0x005f0efc; }
-GP4_IMPL(0x004d39c0, FUN_004d39c0, "thiscall(ptr[0x100]:bytes) -> void")
+void __fastcall Class_005f0efc_Destructor(Unknown_004d39c0* self, void* /*edx*/) { self->Vtable00 = 0x005f0efc; }
+GP4_IMPL(0x004d39c0, Class_005f0efc_Destructor, "thiscall(ptr[0x100]:bytes) -> void")

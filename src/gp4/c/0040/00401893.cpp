@@ -15,13 +15,14 @@ static inline uint32_t term(int32_t a, int32_t b, uint32_t* high) {
     return static_cast<uint32_t>(static_cast<uint64_t>(product) >> 14);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00401893
 // Q14 product of the vector (0x00623e24, 0x00623e28, 0x00623e2c) with the 3x3 block at 0x00623e3c..:
 // 0x00623e30 / 34 / 38 = e24*m[k][0] + e28*m[k][1] + e2c*m[k][2] for the columns 3c/48/54, 40/4c/58
 // and 44/50/5c; each product is shifted on its own.
 // The original leaves the last product's high half in edx, the first two terms' sum in ebp,
 // the result in eax and the flags of the final add.
-void __cdecl FUN_00401893(gp4::Regs* r) {
+void __cdecl RotMatGround_MulVecGroundToWorld(gp4::Regs* r) {
     const int32_t v0 = GP4_GLOBAL(int32_t, 0x00623e24);
     const int32_t v1 = GP4_GLOBAL(int32_t, 0x00623e28);
     const int32_t v2 = GP4_GLOBAL(int32_t, 0x00623e2c);
@@ -61,4 +62,4 @@ void __cdecl FUN_00401893(gp4::Regs* r) {
     r->ebp = partial;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00401893, FUN_00401893, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00401893, RotMatGround_MulVecGroundToWorld, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

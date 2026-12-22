@@ -12,8 +12,9 @@ static __declspec(noinline) uint8_t* driverTable() { return GP4_ARRAY(uint8_t, 0
 // below the table's, the 0xba bytes from +0x2e are copied. pushal/popal around each copy keeps the
 // registers, so the result registers are eax = the last source dword +0x54, ecx = 0 (loop), esi/edi
 // advanced past the 17 records; the flags are those of the last `add edi, 0xe8` (loop keeps them).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054fa80
-void __cdecl FUN_0054fa80(gp4::Regs* r) {
+void __cdecl Records_MergeLoadedKeepFaster(gp4::Regs* r) {
     const uint8_t* source = *reinterpret_cast<const uint8_t* const*>(recordsFile() + 0x38);
     uint8_t* table = driverTable();
     uint32_t last = 0u;
@@ -41,4 +42,4 @@ void __cdecl FUN_0054fa80(gp4::Regs* r) {
     r->edi = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(table));
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0054fa80, FUN_0054fa80, "regs() -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=recs_0054fa80")
+GP4_IMPL(0x0054fa80, Records_MergeLoadedKeepFaster, "regs() -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=recs_0054fa80")

@@ -9,8 +9,9 @@
 // answers 1 the cell is set to 0 (0x00539a13) and the page refreshed again, otherwise the busy byte
 // is set to 0xff. The screen redraw 0x00527f81 + 0x0053cd0f follows inside pushal/popal (registers
 // restored, flags kept) and edx comes back 2.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052fdd7
-void __cdecl FUN_0052fdd7(gp4::Regs* r) {
+void __cdecl GfxMenu_RenderDeviceItem_Handler(gp4::Regs* r) {
     const uint32_t event = r->edx;
     const uint32_t decide = gp4::flags::sub32(event, 2u);
     if (event != 2u) {
@@ -73,4 +74,4 @@ void __cdecl FUN_0052fdd7(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, d.eflags);
 }
-GP4_IMPL(0x0052fdd7, FUN_0052fdd7, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32{=2,2,0,1,3}, esi:ptr[0x40]:layout=mitem1_0052d5f8, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0052d5f8; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0052fdd7, GfxMenu_RenderDeviceItem_Handler, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32{=2,2,0,1,3}, esi:ptr[0x40]:layout=mitem1_0052d5f8, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0052d5f8; emu=skip:win32 PeekMessageA")

@@ -18,8 +18,9 @@ static inline void set_bit1(uint8_t* item, gp4::Regs* r) {
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(b));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051e0bb
-void __cdecl FUN_0051e0bb(gp4::Regs* r) {
+void __cdecl ControlAxes_ApplyBrake_ESI(gp4::Regs* r) {
     uint8_t* item = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint8_t mode = GP4_GLOBAL(uint8_t, 0x007ab553);
     r->ebx = (r->ebx & 0xffffff00u) | mode;
@@ -112,4 +113,4 @@ void __cdecl FUN_0051e0bb(gp4::Regs* r) {
     }
     set_bit1(item, r);
 }
-GP4_IMPL(0x0051e0bb, FUN_0051e0bb, "regs(esi:ptr[0x78]:bytes, eax:u32, ebx:u32, ecx:u32, edx:u32) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=bits_006f2d90+axis_0051e0bb")
+GP4_IMPL(0x0051e0bb, ControlAxes_ApplyBrake_ESI, "regs(esi:ptr[0x78]:bytes, eax:u32, ebx:u32, ecx:u32, edx:u32) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=bits_006f2d90+axis_0051e0bb")

@@ -21,8 +21,9 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
 
 // Fixed-point accumulate: [0x0062ad6c] += ([0x0062ad68] * [0x00603854]) >> 8 (the 64-bit product shifted right by 8,
 // low 32 bits kept). eax receives the new sum, edx the high half of the product; the flags are those of the add.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004437af
-void __cdecl FUN_004437af(gp4::Regs* r) {
+void __cdecl Sim_AdvanceUnusedPhase(gp4::Regs* r) {
     const uint64_t product = static_cast<uint64_t>(GP4_GLOBAL(uint32_t, 0x0062ad68)) * static_cast<uint64_t>(GP4_GLOBAL(uint32_t, 0x00603854));
     const uint32_t low = static_cast<uint32_t>(product);
     const uint32_t high = static_cast<uint32_t>(product >> 32);
@@ -35,4 +36,4 @@ void __cdecl FUN_004437af(gp4::Regs* r) {
     r->edx = high;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags32(shifted, before);
 }
-GP4_IMPL(0x004437af, FUN_004437af, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004437af, Sim_AdvanceUnusedPhase, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

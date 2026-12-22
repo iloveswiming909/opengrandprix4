@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043c31b
-void __cdecl FUN_0043c31b(gp4::Regs* r) {
+void __cdecl TyreChoice_CalcTimeGainOverLaps_EAXlaps_RetEAX(gp4::Regs* r) {
     const int32_t input = static_cast<int32_t>(r->eax);
     const int32_t* tableA = GP4_ARRAY(int32_t, 0x006227c4);
     const int32_t* tableB = GP4_ARRAY(int32_t, 0x0063b844);
@@ -38,4 +39,4 @@ void __cdecl FUN_0043c31b(gp4::Regs* r) {
     r->eax = low;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043c31b, FUN_0043c31b, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0043c31b")
+GP4_IMPL(0x0043c31b, TyreChoice_CalcTimeGainOverLaps_EAXlaps_RetEAX, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0043c31b")

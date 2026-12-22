@@ -6,8 +6,9 @@
 // 0xb3 and [0x007ad894] + 0xa7c are expanded at edi by the interpreter 0x0054d798 (esi = the id);
 // 0x0054dc27 closes the sequence, and the text (esi = 0x00823100) is measured by 0x0054d6f9 and
 // drawn by 0x0054d211. Registers and flags come back as the last callee leaves them.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00527c47
-void __cdecl FUN_00527c47(gp4::Regs* r) {
+void __cdecl AccelTime_DrawRaceTitleOld(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -41,4 +42,4 @@ void __cdecl FUN_00527c47(gp4::Regs* r) {
     gp4::call_regs(0x0054d211, c);
     *r = c;
 }
-GP4_IMPL(0x00527c47, FUN_00527c47, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x007ad894:u32[0..3], 0x008383ce*4/4:ptr[64]:u8{=0,0x20,0x41,0x42}, 0x0083620a:ptr[64]:u8{=0,0x20,0x41,0x42}, 0x0083862e*4/4:ptr[64]:u8{=0,0x20,0x41,0x42}, 0x00835b12:ptr[64]:u8{=0,0x20,0x41,0x42}, 0x00838236*4/4:ptr[64]:u8{=0,0x20,0x41,0x42}}")
+GP4_IMPL(0x00527c47, AccelTime_DrawRaceTitleOld, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x007ad894:u32[0..3], 0x008383ce*4/4:ptr[64]:u8{=0,0x20,0x41,0x42}, 0x0083620a:ptr[64]:u8{=0,0x20,0x41,0x42}, 0x0083862e*4/4:ptr[64]:u8{=0,0x20,0x41,0x42}, 0x00835b12:ptr[64]:u8{=0,0x20,0x41,0x42}, 0x00838236*4/4:ptr[64]:u8{=0,0x20,0x41,0x42}}")

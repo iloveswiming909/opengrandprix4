@@ -3,8 +3,9 @@
 
 // Tail wrapper: `mov al, 0x1b ; call 0x0052d738 ; ret`. Tests the bitmap bit of key code 0x1b (byte 3,
 // bit 3 of 0x008245a0); only al changes in eax, the flags are those of the callee's `and`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052d76e
-void __cdecl FUN_0052d76e(gp4::Regs* r) {
+void __cdecl Input_IsEscapeDown_ZF(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -13,4 +14,4 @@ void __cdecl FUN_0052d76e(gp4::Regs* r) {
     r->eax = c.eax;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0052d76e, FUN_0052d76e, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=bits_00510e2d")
+GP4_IMPL(0x0052d76e, Input_IsEscapeDown_ZF, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=bits_00510e2d")

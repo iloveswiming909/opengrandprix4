@@ -8,8 +8,9 @@
 // `add esi, eax` (esi = edx) on the copying path, else of the `sub ecx, eax` that decides the
 // branch (ecx = E - edx + 1 before it).
 // (v7 = v2, rerun after the oracle rep-movs flag fix)
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054e13f
-void __cdecl FUN_0054e13f(gp4::Regs* r) {
+void __cdecl XInput_DeleteBytes_EDXpos_EAXcount(gp4::Regs* r) {
     const uint32_t shift = r->eax;
     const uint32_t cursor = r->edx;
     const uint32_t oldEnd = GP4_FIELD(uint32_t, r->edi, 4);
@@ -31,4 +32,4 @@ void __cdecl FUN_0054e13f(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0054e13f, FUN_0054e13f, "regs(eax:i32[-8..8], edi:ptr[0x10]:layout=buf_0054e12a, edx:rec[0xa20000,1,0..64]) -> (cf, pf, af, zf, sf, of); globals=layout=text_0054e12a")
+GP4_IMPL(0x0054e13f, XInput_DeleteBytes_EDXpos_EAXcount, "regs(eax:i32[-8..8], edi:ptr[0x10]:layout=buf_0054e12a, edx:rec[0xa20000,1,0..64]) -> (cf, pf, af, zf, sf, of); globals=layout=text_0054e12a")

@@ -65,7 +65,7 @@ typedef void* (__stdcall* HeapAlloc_004727e0)(void* heap, uint32_t flags, uint32
 // 8x in place in the scratch DIB, then writes it to the locked texture in its
 // pixel format (0x15=A8R8G8B8, 0x1a=A4R4G4B4, else A8).
 // FUNCTION: GP4 0x004727e0
-int __fastcall FUN_004727e0(Unknown_004727e0* self, void* /*edx*/, int32_t font, int32_t arg2, int32_t arg3, int32_t arg4, int32_t arg5, int32_t arg6) {
+int __fastcall GlyphCache_RenderChars(Unknown_004727e0* self, void* /*edx*/, int32_t font, int32_t arg2, int32_t arg3, int32_t arg4, int32_t arg5, int32_t arg6) {
     BmpInfo_004727e0 bmi;
     uint32_t* zb = (uint32_t*)&bmi;
     for (int k = 0; k < 10; k++) zb[k] = 0;
@@ -184,4 +184,4 @@ int __fastcall FUN_004727e0(Unknown_004727e0* self, void* /*edx*/, int32_t font,
     GP4_IAT(SelectObject_004727e0, 0x5f0088)(hdc, oldFont);
     return GP4_IAT(DeleteDC_004727e0, 0x5f00b8)(hdc);
 }
-GP4_IMPL(0x004727e0, FUN_004727e0, "thiscall(ptr[0x490]:{0:ptr[16]:com=IDirect3DTexture8, 4:ptr[16]:com=IDirect3DTexture8, 0x480:u32}, i32, i32{=0,1}, i32{=255}, i32{=0x100}, i32{=0x100}, i32{=0x100}) -> i32; gfields={0x009fa994:u32{=0,1},0x009fa9e0:u32{=0,1,2}}; comfail=off; emu=skip:win32 CreateCompatibleDC+CreateDIBSection+GetTextExtentPoint32W+ExtTextOutW+SetTextAlign+SetMapMode+DeleteObject+DeleteDC")
+GP4_IMPL(0x004727e0, GlyphCache_RenderChars, "thiscall(ptr[0x490]:{0:ptr[16]:com=IDirect3DTexture8, 4:ptr[16]:com=IDirect3DTexture8, 0x480:u32}, i32, i32{=0,1}, i32{=255}, i32{=0x100}, i32{=0x100}, i32{=0x100}) -> i32; gfields={0x009fa994:u32{=0,1},0x009fa9e0:u32{=0,1,2}}; comfail=off; emu=skip:win32 CreateCompatibleDC+CreateDIBSection+GetTextExtentPoint32W+ExtTextOutW+SetTextAlign+SetMapMode+DeleteObject+DeleteDC")

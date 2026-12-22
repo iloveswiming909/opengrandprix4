@@ -4,8 +4,9 @@
 // Clamps a pair of values against the limits [0x866ed0]/[0x866ed4]: [0x868520] = the larger (unsigned) of
 // [0x868518] and [0x866ed0]; [0x868524] = the smaller (unsigned) of [0x86851c] and [0x866ed4]. eax ends as
 // the second result and the flags are those of the final `cmp eax, [0x866ed4]`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055aa77
-void __cdecl FUN_0055aa77(gp4::Regs* r) {
+void __cdecl PitLane_SetBoxAreaFromMarks96_97Clamped(gp4::Regs* r) {
     uint32_t value = GP4_GLOBAL(uint32_t, 0x00868518);
     if (value < GP4_GLOBAL(uint32_t, 0x00866ed0)) {
         value = GP4_GLOBAL(uint32_t, 0x00866ed0);
@@ -22,4 +23,4 @@ void __cdecl FUN_0055aa77(gp4::Regs* r) {
     r->eax = value;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0055aa77, FUN_0055aa77, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0055aa77, PitLane_SetBoxAreaFromMarks96_97Clamped, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -8,9 +8,10 @@ static inline uint32_t parityFlag8(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042593d
 // Two draws from the 0x00401462 generator: eax = ((second << 8 | first) + 1) >> 2.
-void __cdecl FUN_0042593d(gp4::Regs* r) {
+void __cdecl Rand_NextFrac14_EAX(gp4::Regs* r) {
     const uint32_t savedEdx = r->edx;
 
     gp4::call_regs(0x00401462, *r);
@@ -33,4 +34,4 @@ void __cdecl FUN_0042593d(gp4::Regs* r) {
     r->edx = savedEdx;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042593d, FUN_0042593d, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0")
+GP4_IMPL(0x0042593d, Rand_NextFrac14_EAX, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0")

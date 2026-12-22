@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005385df
 // `pushal ... popal`: when the file-mode byte [0x829c68] is 2, makes 0x005367b9 (eax = 1) set the
 // current directory, then CreateFileA("f1gptemp.tmp", GENERIC_READ | GENERIC_WRITE, 0, NULL,
@@ -8,7 +9,7 @@
 // stored at [0x81ea28] and [0x81ea2c] is set to 0xff. Registers are restored by the popal; the flags
 // are those of the last compare (`cmp byte [0x829c68], 2` or `cmp eax, -1`) with CF forced by
 // clc (success or other mode) / stc (INVALID_HANDLE_VALUE).
-void __cdecl FUN_005385df(gp4::Regs* r) {
+void __cdecl Hotlap_OpenTempFileIfDisk_CF(gp4::Regs* r) {
     const uint8_t mode = GP4_GLOBAL(uint8_t, 0x00829c68);
     uint32_t arith = gp4::flags::sub8(mode, 2u);
     if (mode == 2u) {
@@ -31,4 +32,4 @@ void __cdecl FUN_005385df(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x005385df, FUN_005385df, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x005385df, Hotlap_OpenTempFileIfDisk_CF, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

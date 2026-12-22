@@ -6,18 +6,20 @@ static inline gp4::x87::Ext loadQ(uint32_t base, uint32_t address) {
     return gp4::x87::ext(*reinterpret_cast<const double*>(static_cast<uintptr_t>(address + base)));
 }
 
-// Four doubles q0..q3 (at DAT_00622c00 + edx, stride 8; a quaternion) and the scale DAT_006f2a64 give three
+// Four doubles q0..q3 (at g_adQuat_Slot0 + edx, stride 8; a quaternion) and the scale g_dConst_Two give three
 // angles, all kept in extended precision until the qword stores:
-//   DAT_00622ca0 = atan2(K * (q1*q3 - q0*q2), (q0^2 - q1^2) - (q2^2 - q3^2))
-//   DAT_00622ca8 = atan2(K * (q0*q3 - q1*q2), (q0^2 - q1^2) + (q2^2 - q3^2))
-//   DAT_00622c98 = atan2(s, sqrt(1 - s^2))   with s = K * (q0*q1 + q2*q3); the radicand is replaced by 0
+//   g_dQuat_EulerYaw = atan2(K * (q1*q3 - q0*q2), (q0^2 - q1^2) - (q2^2 - q3^2))
+//   g_dQuat_EulerRoll = atan2(K * (q0*q3 - q1*q2), (q0^2 - q1^2) + (q2^2 - q3^2))
+//   g_dQuat_EulerPitch = atan2(s, sqrt(1 - s^2))   with s = K * (q0*q1 + q2*q3); the radicand is replaced by 0
 //                  unless it is strictly positive (an unordered compare keeps it).
 // The final `fucomp; fnstsw ax; sahf` leaves CF/PF/ZF from the compare of 0 with the radicand, AF = 1 (TOP = 6
 // with two values on the stack), SF = 0, and the status word in ax. The oracle (Unicorn/QEMU x87) keeps no sticky
 // precision-exception bit in the status word, so ax = TOP (6) | C3/C2/C0 of the compare; real hardware would also
 // show PE (0x20) there, but every caller overwrites eax right after the call.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_adQuat_Slot0, g_dConst_Two, g_dQuat_EulerPitch, g_dQuat_EulerRoll, g_dQuat_EulerYaw.
 // FUNCTION: GP4 0x00402777
-void __cdecl FUN_00402777(gp4::Regs* r) {
+void __cdecl Quat_ToEuler_EDXslot(gp4::Regs* r) {
     using namespace gp4::x87;
     const uint32_t offset = r->edx;
     const Ext q0 = loadQ(offset, 0x00622c00);
@@ -55,4 +57,4 @@ void __cdecl FUN_00402777(gp4::Regs* r) {
     r->eax = (r->eax & 0xffff0000u) | compare | 0x3000u;
     r->eflags = (r->eflags & ~0xd5u) | flags;
 }
-GP4_IMPL(0x00402777, FUN_00402777, "regs(eax:u32, edx:u32[0..0]) -> (eax, cf, pf, af, zf, sf); globals=fuzz:f64")
+GP4_IMPL(0x00402777, Quat_ToEuler_EDXslot, "regs(eax:u32, edx:u32[0..0]) -> (eax, cf, pf, af, zf, sf); globals=fuzz:f64")

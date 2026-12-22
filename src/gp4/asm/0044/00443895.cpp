@@ -51,13 +51,14 @@ static inline uint32_t withCarry(uint32_t writerFlags, uint32_t carry) {
     return (writerFlags & ~1u) | carry;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00443895
 // Decides whether the car in esi is skipped by the car loops of 0x004438f8 / 0x00443955: CF = 1 (stc) when
 // bit 7 of +0x25f or bit 4 of +0x7a is set, when the kind byte +0xe4 is 2..5, or (mode byte [0x7c2ea9] not
 // 0x80) when bit 0 of +0x25f is set, or (mode 0x80, bit 0 of +0x232 set, kind 1, segment +0x1c at or above the
 // pit start [0x891500]) when the slot index of 0x00432c21 is not positive. pushal / popal restore every
 // register; only the flags of the last writer, with CF replaced, remain.
-void __cdecl FUN_00443895(gp4::Regs* r) {
+void __cdecl Car_IsStoppedForSessionEnd_ESI_CF(gp4::Regs* r) {
     const Unknown_00443895_Car* car = reinterpret_cast<const Unknown_00443895_Car*>(static_cast<uintptr_t>(r->esi));
     const uint32_t segment = car->Unknown1C;
     const uint32_t kind = car->UnknownE4;
@@ -88,4 +89,4 @@ void __cdecl FUN_00443895(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00443895, FUN_00443895, "regs(esi:ptr[0x273]:layout=car_004168fd+rec_00432f18) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00432f18+state_004320f2+ring_008943a0")
+GP4_IMPL(0x00443895, Car_IsStoppedForSessionEnd_ESI_CF, "regs(esi:ptr[0x273]:layout=car_004168fd+rec_00432f18) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00432f18+state_004320f2+ring_008943a0")

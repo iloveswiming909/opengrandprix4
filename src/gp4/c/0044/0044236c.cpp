@@ -27,8 +27,9 @@ static inline uint32_t cmpFlags8(uint32_t left, uint32_t right) {
 // copies the word 0x007c2eb8 to 0x0066d89a. eax ends as the count of flagged slots with its low byte
 // replaced by the first pick, ebx one past the scanned bytes, ecx and edi 0, dl the last byte moved
 // through dl; the flags are those of `cmp al, [0x007c2e78]`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0044236c
-void __cdecl FUN_0044236c(gp4::Regs* r) {
+void __cdecl Players_AssignDriverIds_TwoPlayer_ResetDriverSwitch(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x0066d896) = 0;
     GP4_GLOBAL(uint8_t, 0x0066d87e) = 0;
 
@@ -76,4 +77,4 @@ void __cdecl FUN_0044236c(gp4::Regs* r) {
     r->edi = 0u;
     r->eflags = (r->eflags & ~0x8d5u) | cmpFlags8(first, expected);
 }
-GP4_IMPL(0x0044236c, FUN_0044236c, "regs(edx:u32) -> (eax, ebx, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=order_00675958")
+GP4_IMPL(0x0044236c, Players_AssignDriverIds_TwoPlayer_ResetDriverSwitch, "regs(edx:u32) -> (eax, ebx, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=order_00675958")

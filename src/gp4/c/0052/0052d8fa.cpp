@@ -11,8 +11,9 @@ static __declspec(noinline) uint32_t entryAddr(uint32_t scaledIndex, uint32_t ba
 // copy at 0x007ab55a (`rep movsw`; the reverse of 0x0052d927), then sets the flag byte [0x0082fd49] = 0xff and the
 // byte [0x00824649] = 0x0f. Exit: eax = the entry address, esi / edi just past the copied words, ecx = 0; the
 // flags are those of the `add eax, 0x7ab5c6`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052d8fa
-void __cdecl FUN_0052d8fa(gp4::Regs* r) {
+void __cdecl DriveKeys_CancelRestoreFromSet(gp4::Regs* r) {
     const uint32_t scaled = static_cast<uint32_t>(GP4_GLOBAL(uint8_t, 0x007ab544)) * 0x34u;
     const uint32_t entry = entryAddr(scaled, 0x007ab5c6u);
     uint32_t source = entry;
@@ -31,4 +32,4 @@ void __cdecl FUN_0052d8fa(gp4::Regs* r) {
     r->edi = target;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(scaled, 0x007ab5c6u));
 }
-GP4_IMPL(0x0052d8fa, FUN_0052d8fa, "regs() -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=presets_007ab5b4+sel_007ab544")
+GP4_IMPL(0x0052d8fa, DriveKeys_CancelRestoreFromSet, "regs() -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=presets_007ab5b4+sel_007ab544")

@@ -8,8 +8,9 @@
 // preserved; eax is the divisor of the last divide, ebx the last quotient with its low byte replaced by
 // the last byte step; the flags are those of `test bl, 0xff` when the second source is zero, else of the
 // `sub cl, bl`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055933e
-void __cdecl FUN_0055933e(gp4::Regs* r) {
+void __cdecl TrackFeatPat_CalcCode7CTables_EAX_CL_NoReader(gp4::Regs* r) {
     const uint32_t base = 0x006f3cd4u + (r->eax & 7u);
     gp4::Regs c = *r;
     c.st_in = 0;
@@ -42,4 +43,4 @@ void __cdecl FUN_0055933e(gp4::Regs* r) {
     r->ecx = c.ecx;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0055933e, FUN_0055933e, "regs(eax:u32, ebx:u32, ecx:u32, edi:ptr[0x6a]:u8{=0,0,0,1,0x7f,0x80,0xff}) -> (eax, ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pan_0055933e")
+GP4_IMPL(0x0055933e, TrackFeatPat_CalcCode7CTables_EAX_CL_NoReader, "regs(eax:u32, ebx:u32, ecx:u32, edi:ptr[0x6a]:u8{=0,0,0,1,0x7f,0x80,0xff}) -> (eax, ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pan_0055933e")

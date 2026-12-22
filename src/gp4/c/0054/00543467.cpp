@@ -20,8 +20,9 @@ static inline uint32_t imulFlags32(int64_t product) {
 // minute (+0xe). The cursor is advanced by 0x2a and 0x54 between the fields and handed to 0x54cbca. The colour
 // stack is closed again and the colour set to 0x7fff. popal restores every register; the flags are those the last
 // colour call leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00543467
-void __cdecl FUN_00543467(gp4::Regs* r) {
+void __cdecl DatalogGraph_DrawLapInfoBox_ItemDraw(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -137,4 +138,4 @@ void __cdecl FUN_00543467(gp4::Regs* r) {
     gp4::call_regs(0x0054cc96, c);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00543467, FUN_00543467, "regs(ebx:u32, ecx:u32, edx:u32, esi:u32{=0x8469ad,0x8469d3}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+chan_008312cc+recs_005438a0+chanrec_00830bb4+script_0054d798+script_0052ad37+script_00543682+textout_0054d211+log_004fd730")
+GP4_IMPL(0x00543467, DatalogGraph_DrawLapInfoBox_ItemDraw, "regs(ebx:u32, ecx:u32, edx:u32, esi:u32{=0x8469ad,0x8469d3}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+chan_008312cc+recs_005438a0+chanrec_00830bb4+script_0054d798+script_0052ad37+script_00543682+textout_0054d211+log_004fd730")

@@ -62,8 +62,9 @@ static inline uint32_t decFlags32(uint32_t before) {
 // number itself when there is none) is stored in 0x0066d897 and CF is cleared. CF is set (nothing stored)
 // when the number is unflagged, has bit 6, or is not in the list. al ends as the byte stored / loaded;
 // ebx / edx are saved and restored; the flags other than CF are those of the last flag writer.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00442468
-void __cdecl FUN_00442468(gp4::Regs* r) {
+void __cdecl DriverSwitch_FindNextLocalHumanId_CF(gp4::Regs* r) {
     const uint8_t* list = GP4_ARRAY(const uint8_t, 0x0066d8f4);
     uint8_t al = GP4_GLOBAL(uint8_t, 0x0066d896);
     uint32_t flags = logicFlags8(al);
@@ -123,4 +124,4 @@ void __cdecl FUN_00442468(gp4::Regs* r) {
     r->eax = (r->eax & 0xffffff00u) | al;
     r->eflags = (r->eflags & ~0x8d5u) | ((flags & 0x8d4u) | carry);
 }
-GP4_IMPL(0x00442468, FUN_00442468, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=order_00675958+tabs_0043ced2+list_00442468")
+GP4_IMPL(0x00442468, DriverSwitch_FindNextLocalHumanId_CF, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=order_00675958+tabs_0043ced2+list_00442468")

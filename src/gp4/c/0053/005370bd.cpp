@@ -9,8 +9,9 @@
 // eax = 1; with no CD-ROM entry it returns eax = 0. ecx and edi are saved and restored; edx is left as
 // the CreateFileA call leaves it on the found path (callers read it). Flags: those 0x0053646a leaves
 // (found) or the final `cmp ecx, 0x5a` (not found).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005370bd
-void __cdecl FUN_005370bd(gp4::Regs* r) {
+void __cdecl CdDrive_FindCdRomAndSetCdPathLetter(gp4::Regs* r) {
     const uint8_t* entry = GP4_ARRAY(const uint8_t, 0x0081ea08);
     uint32_t letter = 0x41u;
     for (;;) {
@@ -46,4 +47,4 @@ void __cdecl FUN_005370bd(gp4::Regs* r) {
     r->eax = 0u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(letter, 0x5au));
 }
-GP4_IMPL(0x005370bd, FUN_005370bd, "regs(ecx:u32, edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x0081ea08*26/1:u8{=0,1,2,3,4,6,7,8,9,10,11,12,13,14,15,5}}")
+GP4_IMPL(0x005370bd, CdDrive_FindCdRomAndSetCdPathLetter, "regs(ecx:u32, edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x0081ea08*26/1:u8{=0,1,2,3,4,6,7,8,9,10,11,12,13,14,15,5}}")

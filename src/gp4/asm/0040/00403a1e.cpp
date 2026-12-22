@@ -27,8 +27,9 @@ static inline uint32_t testFlags8(uint32_t result) {
         | ((result & 0x80u) != 0u ? 0x080u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00403a1e
-void __cdecl FUN_00403a1e(gp4::Regs* r) {
+void __cdecl Car_ClassifyLateralRefMode_ESI_EAXseg(gp4::Regs* r) {
     const uint32_t value = r->eax;
     const uint8_t* rec = (const uint8_t*)r->esi;
     const uint32_t limit = GP4_GLOBAL(uint32_t, 0x00891500);
@@ -74,4 +75,4 @@ void __cdecl FUN_00403a1e(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00403a1e, FUN_00403a1e, "regs(eax:u32, esi:ptr[0x188]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00403a1e, Car_ClassifyLateralRefMode_ESI_EAXseg, "regs(eax:u32, esi:ptr[0x188]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

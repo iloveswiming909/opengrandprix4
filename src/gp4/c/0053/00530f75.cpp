@@ -9,8 +9,9 @@
 // 0x1555 and one exists. eax = the present-flag dword of the final entry. ecx/edx are saved and
 // restored; the flags are those of the last compare (cmp ecx, 7 on the empty case, the backward
 // search's `cmp edx, 0` when it ran out, else `cmp eax, 0x1555`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00530f75
-void __cdecl FUN_00530f75(gp4::Regs* r) {
+void __cdecl GfxCalib_RecommendModeForRecord_EBX_RetEAX(gp4::Regs* r) {
     const uint8_t* const rec = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->ebx));
     uint32_t index = 1u;
     while (*reinterpret_cast<const uint32_t*>(rec + 0x14 + index * 4u) == 0u && index < 7u) {
@@ -63,4 +64,4 @@ void __cdecl FUN_00530f75(gp4::Regs* r) {
     r->eax = *reinterpret_cast<const uint32_t*>(rec + 0x14 + index * 4u);
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00530f75, FUN_00530f75, "regs(ebx:ptr[0x50]:u32{=0,0,0,1,0x800,0xa3d,0xa3e,0xccc,0xccd,0x1000,0x1555,0x1556,0x3000}) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00530f75, GfxCalib_RecommendModeForRecord_EBX_RetEAX, "regs(ebx:ptr[0x50]:u32{=0,0,0,1,0x800,0xa3d,0xa3e,0xccc,0xccd,0x1000,0x1555,0x1556,0x3000}) -> (eax, cf, pf, af, zf, sf, of)")

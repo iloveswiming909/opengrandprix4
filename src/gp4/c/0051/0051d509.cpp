@@ -19,8 +19,9 @@ static inline void ApplyAnswer(gp4::Regs& c, uint8_t* cell, uint8_t keep, uint32
 // queries 0x51dd08/0x51dd3e/0x51dd74 then override bit 5 of 0x679d1b and bits 2 and 0 of 0x679d1c
 // when they answer, and bit 6 of 0x679d1b is set unless key 0x10 is down (0x510e04). Every register
 // is preserved; the flags are those of the last 0x510e04 / `or byte [0x679d1b], 0x40`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051d509
-void __cdecl FUN_0051d509(gp4::Regs* r) {
+void __cdecl Input_BuildControlBits_KeysAndJoy(gp4::Regs* r) {
     gp4::Regs c = *r;
     gp4::call_regs(0x0051d801, c);
 
@@ -70,4 +71,4 @@ void __cdecl FUN_0051d509(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0051d509, FUN_0051d509, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=save_00510309+keys_008245a0+bits_006f2d90+codes_0051dd08")
+GP4_IMPL(0x0051d509, Input_BuildControlBits_KeysAndJoy, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=save_00510309+keys_008245a0+bits_006f2d90+codes_0051dd08")

@@ -6,8 +6,9 @@
 // signed length in the dword table 0x00833f98[opcode] and the routine returns (flags of that add).
 // Otherwise the one-, two- and three-byte opcodes are skipped until an "other" opcode is reached,
 // where esi stays and the flags are those of the last `cmp byte [esi], 5`. eax is saved and restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054d0e4
-void __cdecl FUN_0054d0e4(gp4::Regs* r) {
+void __cdecl Text_SkipOneWord_ESI_Unreferenced(gp4::Regs* r) {
     const uint8_t* p = (const uint8_t*)(uintptr_t)r->esi;
     uint32_t esi = r->esi;
     uint8_t op = *p;
@@ -35,4 +36,4 @@ void __cdecl FUN_0054d0e4(gp4::Regs* r) {
     r->esi = esi;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(op, 5u));
 }
-GP4_IMPL(0x0054d0e4, FUN_0054d0e4, "regs(esi:ptr[0x40]:u8{0,1,2,3,4,5,6,7,8,9,0x0a,0x13,0x14,0x20,0xff}) -> (esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0054d0e4, Text_SkipOneWord_ESI_Unreferenced, "regs(esi:ptr[0x40]:u8{0,1,2,3,4,5,6,7,8,9,0x0a,0x13,0x14,0x20,0xff}) -> (esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

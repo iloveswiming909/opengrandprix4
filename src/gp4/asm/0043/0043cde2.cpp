@@ -8,8 +8,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043cde2
-void __cdecl FUN_0043cde2(gp4::Regs* r) {
+void __cdecl Perf_AiDriverFactorFromTrackCfg_EAX_RetEAX(gp4::Regs* r) {
     // edx:eax = word[0x62d21a + index*2] * 0x83127 (signed), then shrd eax, edx, 14; edx is restored.
     const uint32_t entry = GP4_ARRAY(uint16_t, 0x0062d21a)[r->eax];
     const uint64_t product = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(entry)) * 0x83127);
@@ -27,4 +28,4 @@ void __cdecl FUN_0043cde2(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043cde2, FUN_0043cde2, "regs(eax:u32[0..4]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=words_0062d210")
+GP4_IMPL(0x0043cde2, Perf_AiDriverFactorFromTrackCfg_EAX_RetEAX, "regs(eax:u32[0..4]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=words_0062d210")

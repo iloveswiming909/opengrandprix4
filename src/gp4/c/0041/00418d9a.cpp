@@ -13,6 +13,7 @@ static inline uint32_t mulQ14(int32_t a, int32_t b) {
     return static_cast<uint32_t>(static_cast<uint64_t>(product) >> 14);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00418d9a
 // pushal/popal wrapper (every GPR restored; the flags are those 0x00418ef6 leaves). Fills the 0xa8-byte
 // telemetry slot (0x00625abc + byte[esi+0x202] * 0xa8, found by 0x00418901) from the car in esi:
@@ -24,7 +25,7 @@ static inline uint32_t mulQ14(int32_t a, int32_t b) {
 //   +0x90 = word +0xee       +0x94 = word +0x62
 // then 0x004188a5 refreshes the slot flags, the slot's first dword goes to car +0x26c and
 // 0x00418ef6 merges the car flag bits into the slot's status dword +4.
-void __cdecl FUN_00418d9a(gp4::Regs* r) {
+void __cdecl CarSound_FillRecord_TrackModel_ESI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs c = *r;
@@ -82,4 +83,4 @@ void __cdecl FUN_00418d9a(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00418d9a, FUN_00418d9a, "regs(esi:ptr[0x304]:layout=slot_00418942) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00418c68+state_00418d9a")
+GP4_IMPL(0x00418d9a, CarSound_FillRecord_TrackModel_ESI, "regs(esi:ptr[0x304]:layout=slot_00418942) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00418c68+state_00418d9a")

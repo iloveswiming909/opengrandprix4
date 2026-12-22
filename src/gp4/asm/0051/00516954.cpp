@@ -14,8 +14,9 @@ static __declspec(noinline) void run_dash_text(gp4::Regs* r) {
     gp4::call_regs(0x00516a3d, *r);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00516954
-void __cdecl FUN_00516954(gp4::Regs* r) {
+void __cdecl HudText_PutShortTimeOrDashes_EAXms_EDI(gp4::Regs* r) {
     const int32_t time = static_cast<int32_t>(r->eax);
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(r->eax, 0x000927c0u));
     if (time < 0x000927c0) {
@@ -24,4 +25,4 @@ void __cdecl FUN_00516954(gp4::Regs* r) {
         run_dash_text(r);
     }
 }
-GP4_IMPL(0x00516954, FUN_00516954, "regs(eax:i32[0..1200000], edi:ptr[0x40]:bytes) -> (eax, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00516954, HudText_PutShortTimeOrDashes_EAXms_EDI, "regs(eax:i32[0..1200000], edi:ptr[0x40]:bytes) -> (eax, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

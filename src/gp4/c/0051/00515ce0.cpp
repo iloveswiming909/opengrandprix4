@@ -4,8 +4,9 @@
 // Stores min([0x007ad8a0] & 0xf, 2) in the dword 0x008660bc and loads the constants ebx = 4, ebp = 7,
 // edx = 0. eax ends as the stored value; the flags are those of `cmp eax, 2` on the masked value
 // (the clamping `mov` touches none).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00515ce0
-void __cdecl FUN_00515ce0(gp4::Regs* r) {
+void __cdecl HudElemB06_CarPerformance(gp4::Regs* r) {
     uint32_t value = GP4_GLOBAL(uint16_t, 0x007ad8a0) & 0xfu;
     const uint32_t arith = gp4::flags::sub32(value, 2u);
     if (static_cast<int32_t>(value) > 2) {
@@ -18,4 +19,4 @@ void __cdecl FUN_00515ce0(gp4::Regs* r) {
     r->edx = 0u;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00515ce0, FUN_00515ce0, "regs() -> (eax, ebx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00515ce0, HudElemB06_CarPerformance, "regs() -> (eax, ebx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -16,8 +16,9 @@ static void __declspec(noinline) put_char(gp4::Regs& c, uint32_t ch) {
     gp4::call_regs(0x0054d3a1, c);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054d9ec
-void __cdecl FUN_0054d9ec(gp4::Regs* r) {
+void __cdecl MenuText_PrintFixedPoint_EAX_EDXdecimals_Unreferenced(gp4::Regs* r) {
     uint32_t value = r->eax;
     uint32_t mode = (r->ebx >> 8) & 0xffu;
     const uint32_t pad = r->ebx & 0xffu;
@@ -93,4 +94,4 @@ void __cdecl FUN_0054d9ec(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0054d9ec, FUN_0054d9ec, "regs(eax:u32{0,5,9,10,99,100,12345,999999,1000000000,0x7fffffff,0x80000000,0xffffffff,0xfffffff6,0xffffff9c,0xfffffc18,0xfffed4c7}, ebx:u32{0x16,0x20,0x4016,0x4020,0x8016,0x8020,0xc016,0xc020,0xa016,0xa020,0xe016,0xe020,0x2016,0x2020,0x6016,0x6020}, ecx:u32[0..14], edx:u32[0..4]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=log_004fd730")
+GP4_IMPL(0x0054d9ec, MenuText_PrintFixedPoint_EAX_EDXdecimals_Unreferenced, "regs(eax:u32{0,5,9,10,99,100,12345,999999,1000000000,0x7fffffff,0x80000000,0xffffffff,0xfffffff6,0xffffff9c,0xfffffc18,0xfffed4c7}, ebx:u32{0x16,0x20,0x4016,0x4020,0x8016,0x8020,0xc016,0xc020,0xa016,0xa020,0xe016,0xe020,0x2016,0x2020,0x6016,0x6020}, ecx:u32[0..14], edx:u32[0..4]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=log_004fd730")

@@ -8,8 +8,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040ad1a
-void __cdecl FUN_0040ad1a(gp4::Regs* r) {
+void __cdecl TrackSeg_MarkCurvedIfTurnAtLeastLimit_EAX_EDI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     // eax = |eax >> 16| (pop eax restores the register at the end)
     int32_t magnitude = static_cast<int32_t>(r->eax) >> 16;
@@ -37,4 +38,4 @@ void __cdecl FUN_0040ad1a(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040ad1a, FUN_0040ad1a, "regs(eax:u32, edi:ptr[0x1c]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040ad1a, TrackSeg_MarkCurvedIfTurnAtLeastLimit_EAX_EDI, "regs(eax:u32, edi:ptr[0x1c]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

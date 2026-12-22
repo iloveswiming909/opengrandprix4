@@ -9,8 +9,9 @@
 // warning box "Memory release failed" / "Error" (0x0054c257). Whatever happened, +0xd, +0x10 and +0x14 are
 // cleared. pushal/popal restore every register, so only the flags remain: those of the `test` that skipped
 // the record, of the last `or eax, eax`, or what the warning box routine leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00537918
-void __cdecl FUN_00537918(gp4::Regs* r) {
+void __cdecl MemBlocks_FreeBlock_EDX(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edx));
 
     const uint8_t state = GP4_FIELD(uint8_t, record, 0xd);
@@ -87,4 +88,4 @@ void __cdecl FUN_00537918(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00537918, FUN_00537918, "regs(edx:ptr[0x40]:{0xd:u8{=0,0x40,0x80,0xc0,0x80,0x80,0xff}, 0x10:u32, 0x14:u32{=0,1,2,0x1234}, 0x18*16/1:u8{=0x41,0x42,0x20,0x30,0}}) -> (cf, pf, af, zf, sf, of); gfields={0x00829778:u8{=0xff,0xff,0xff,0}, 0x00829777:u8{=0,1,2,2}, 0x00829779:u8{=0xff,0xff,0,1}, 0x00829794:u32{=0x3000,0x3004,0x3008}, 0x008339ae:u8{=0,1,2,0xff}, 0x00b2cefc:u32{=0,1}, 0x00b2cf04:u32{=0,0x1234}}")
+GP4_IMPL(0x00537918, MemBlocks_FreeBlock_EDX, "regs(edx:ptr[0x40]:{0xd:u8{=0,0x40,0x80,0xc0,0x80,0x80,0xff}, 0x10:u32, 0x14:u32{=0,1,2,0x1234}, 0x18*16/1:u8{=0x41,0x42,0x20,0x30,0}}) -> (cf, pf, af, zf, sf, of); gfields={0x00829778:u8{=0xff,0xff,0xff,0}, 0x00829777:u8{=0,1,2,2}, 0x00829779:u8{=0xff,0xff,0,1}, 0x00829794:u32{=0x3000,0x3004,0x3008}, 0x008339ae:u8{=0,1,2,0xff}, 0x00b2cefc:u32{=0,1}, 0x00b2cf04:u32{=0,0x1234}}")

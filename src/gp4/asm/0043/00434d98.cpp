@@ -28,13 +28,14 @@ struct Unknown_00434d98_Record {
     uint8_t Flags179;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00434d98
 // `pushal ... popal` wrapper: every register comes back unchanged; the flags are those of the last
 // flag writer, either the callee 0x0042784b or the `test byte [esi+0x163], 0x40` that exits early.
 // With bit 6 of +0x179 and bit 1 of +0x161 both clear it clears bits 7 and 6 of +0x163 and bit 7 of
 // +0x122; otherwise, unless bit 6 of +0x163 is set, it rebuilds bits 5 and 6 of +0x163 from the sign
 // of the word at +0x90 and clears bit 7 of +0x122. Both reset paths call 0x0042784b.
-void __cdecl FUN_00434d98(gp4::Regs* r) {
+void __cdecl Car_UpdateEdgeRefFlags_StopModeOrPitSide(gp4::Regs* r) {
     Unknown_00434d98_Record* record =
         reinterpret_cast<Unknown_00434d98_Record*>(static_cast<uintptr_t>(r->esi));
     gp4::Regs saved = *r;
@@ -62,4 +63,4 @@ void __cdecl FUN_00434d98(gp4::Regs* r) {
     saved.eflags = (saved.eflags & ~0x8d5u) | (flags & 0x8d5u);
     *r = saved;
 }
-GP4_IMPL(0x00434d98, FUN_00434d98, "regs(esi:ptr[0x420]:layout=car_0042ba87) -> (cf, pf, af, zf, sf, of); globals=layout=state_00403800+state_004059ef")
+GP4_IMPL(0x00434d98, Car_UpdateEdgeRefFlags_StopModeOrPitSide, "regs(esi:ptr[0x420]:layout=car_0042ba87) -> (cf, pf, af, zf, sf, of); globals=layout=state_00403800+state_004059ef")

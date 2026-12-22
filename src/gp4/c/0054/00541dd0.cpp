@@ -6,8 +6,9 @@
 // starting at 0x00830895 (the blocks 0x00541dfe copies back), then the byte [0x00830894] is set to 0xff.
 // eax, ebx, ecx, esi and edi are pushed and popped, so only the flags change: they are those of the
 // last `cmp dword [ebx + 4], 0` (zero against zero).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00541dd0
-void __cdecl FUN_00541dd0(gp4::Regs* r) {
+void __cdecl TrackVars_BackupToTemp(gp4::Regs* r) {
     const int32_t step = ((r->eflags & 0x400u) != 0u) ? -1 : 1;
     uint8_t* dest = &GP4_GLOBAL(uint8_t, 0x00830895);
     const uint32_t* entry = reinterpret_cast<const uint32_t*>(&GP4_GLOBAL(uint8_t, 0x00830ac8));
@@ -23,4 +24,4 @@ void __cdecl FUN_00541dd0(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x00830894) = 0xffu;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(0u, 0u));
 }
-GP4_IMPL(0x00541dd0, FUN_00541dd0, "regs() -> (cf, pf, af, zf, sf, of); gfields={0x00830894:u8{=0,1,0xff}, 0x00830895*563/1:u8}")
+GP4_IMPL(0x00541dd0, TrackVars_BackupToTemp, "regs() -> (cf, pf, af, zf, sf, of); gfields={0x00830894:u8{=0,1,0xff}, 0x00830895*563/1:u8}")

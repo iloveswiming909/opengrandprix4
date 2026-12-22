@@ -8,12 +8,13 @@ struct Slot_00b1b8d8 {
 };
 static_assert(sizeof(Slot_00b1b8d8) == 0x1c, "slot size");
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00541d5a
 // Finds the n-th (n = eax, 0-based) slot in use of the 22-slot table at 0x00b1b8d8.
 // Found: eax = slot address, CF = 0 (other flags from `cmp ebx, 0` with ebx = 0).
 // Not found (fewer than n+1 slots in use): eax = 0x00b1b8d8 (table base), CF = 1 (other flags
 // from the final `dec ecx` reaching 0). ebx and ecx are preserved.
-void __cdecl FUN_00541d5a(gp4::Regs* r) {
+void __cdecl Net_GetNthActivePlayerSlot_EAX_CF(gp4::Regs* r) {
     Slot_00b1b8d8* slot = GP4_ARRAY(Slot_00b1b8d8, 0x00b1b8d8);
     uint32_t skip = r->eax;
     uint32_t remaining = 22;
@@ -36,4 +37,4 @@ void __cdecl FUN_00541d5a(gp4::Regs* r) {
     r->eax = result;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00541d5a, FUN_00541d5a, "regs(eax:u32[0..30]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a")
+GP4_IMPL(0x00541d5a, Net_GetNthActivePlayerSlot_EAX_CF, "regs(eax:u32[0..30]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a")

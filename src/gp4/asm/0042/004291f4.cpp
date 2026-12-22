@@ -18,15 +18,17 @@ static __declspec(noinline) void compareWithFloor(gp4::Regs& s) {
     gp4::call_regs(0x00403ab9, s);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bLateral_UseAltEdgeRatio, g_bPitLine_SegInEntryPart.
 // FUNCTION: GP4 0x004291f4
 // eax = a scale (kept in ebp for the blends), ecx = the mode handed to 0x403938 as edx, edx is kept and used as
-// the selector of the blend. 0x403850 first refreshes the byte DAT_00601ba4; with it set the ring record
+// the selector of the blend. 0x403850 first refreshes the byte g_bPitLine_SegInEntryPart; with it set the ring record
 // [0x866f00] is used, otherwise [0x866f04] - 0x160. The sign-extended word +0x16 of that record goes through
-// 0x403938 (mode ecx), then the blend 0x403b65 (0x403c4c when DAT_00601ba6 is set) and the add 0x429100, and
-// the sum becomes ecx for the final 0x403ab9 (0x403bb6 when DAT_00601ba6 is set) with eax = 0 and edi = the ring
+// 0x403938 (mode ecx), then the blend 0x403b65 (0x403c4c when g_bLateral_UseAltEdgeRatio is set) and the add 0x429100, and
+// the sum becomes ecx for the final 0x403ab9 (0x403bb6 when g_bLateral_UseAltEdgeRatio is set) with eax = 0 and edi = the ring
 // record [0x891500] / [0x866ef8] - 0x160. ebx, ebp and edi are restored; eax and edx come from that last
 // call, ecx is 1, esi and the flags come out of the callees.
-void __cdecl FUN_004291f4(gp4::Regs* r) {
+void __cdecl Lateral_ConvertRatioMainToPit_EAX_EDX_ECXmode_EDI(gp4::Regs* r) {
     gp4::Regs s = *r;
     s.st_in = 0;
     s.st_out = 0;
@@ -77,4 +79,4 @@ void __cdecl FUN_004291f4(gp4::Regs* r) {
     r->esi = s.esi;
     r->eflags = (r->eflags & ~0x8d5u) | (s.eflags & 0x8d5u);
 }
-GP4_IMPL(0x004291f4, FUN_004291f4, "regs(eax:i32[-0x4000..0x4000], ebx:u32, ecx:u32[0..9], edx:i32[-0x40000..0x40000], esi:u32, edi:rec[0x8943a0,0x160,0..29]) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403850+ring_008943a0+records_008943a0+div_00403bb6+ringw_004291f4")
+GP4_IMPL(0x004291f4, Lateral_ConvertRatioMainToPit_EAX_EDX_ECXmode_EDI, "regs(eax:i32[-0x4000..0x4000], ebx:u32, ecx:u32[0..9], edx:i32[-0x40000..0x40000], esi:u32, edi:rec[0x8943a0,0x160,0..29]) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403850+ring_008943a0+records_008943a0+div_00403bb6+ringw_004291f4")

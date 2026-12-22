@@ -25,7 +25,7 @@ struct Unknown_00457710 {
 // unchecked). When the entry table is missing or the index is out of range the result is the index with
 // its low byte cleared.
 // FUNCTION: GP4 0x00457710
-uint32_t __fastcall FUN_00457710(Unknown_00457710* self, void* /*edx*/, int32_t index) {
+uint32_t __fastcall Class_005f0548_GetItemFlag(Unknown_00457710* self, void* /*edx*/, int32_t index) {
     if (index == -1) {
         const Unknown_00457710_Entry* entry = self->Entries1b4 + self->Current1fc;
         return (*(const uint32_t*)(entry->Block08->Items00 + entry->ItemIndex0c * 0x14) >> 3) & 1;
@@ -37,5 +37,5 @@ uint32_t __fastcall FUN_00457710(Unknown_00457710* self, void* /*edx*/, int32_t 
     }
     return (uint32_t)index & 0xffffff00u;
 }
-GP4_IMPL(0x00457710, FUN_00457710,
+GP4_IMPL(0x00457710, Class_005f0548_GetItemFlag,
          "thiscall(ptr[0x210]:{0x1b0:i32[0..4], 0x1b4:ptr[0xd8]:{8*4/0x34:ptr[0x20]:{0:ptr[0x100]:bytes}, 0xc*4/0x34:i32[0..5]}, 0x1fc:i32[0..3]}, i32{=-1,-2,0,1,2,3,4,5}) -> u32")

@@ -34,12 +34,13 @@ static inline uint32_t rebaseField(uint8_t* record, uint32_t offset) {
     return subFlags(before, 0x0066feecu);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040b0da
 // Converts the absolute pointers of a 0x41c-byte car record into offsets: the two fields at +0x1c
 // and +0x1b8 are rebased against 0x0089423c, the seven optional fields +0x114, +0x118, +0x110,
 // +0x128, +0x12c, +0x130, +0x124 (when non-zero) against 0x0066feec. Only the flags change in the
 // registers: they are those of the last test/sub (field +0x124).
-void __cdecl FUN_0040b0da(gp4::Regs* r) {
+void __cdecl Car_PointersToOffsets_ESI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     GP4_FIELD(uint32_t, record, 0x1c) -= 0x0089423cu;
@@ -54,4 +55,4 @@ void __cdecl FUN_0040b0da(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040b0da, FUN_0040b0da, "regs(esi:ptr[0x1c0]:i32[0..1]) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0040b0da, Car_PointersToOffsets_ESI, "regs(esi:ptr[0x1c0]:i32[0..1]) -> (cf, pf, af, zf, sf, of)")

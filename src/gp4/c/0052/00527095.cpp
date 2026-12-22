@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00527095
 // Takes the ring record pointer edi = [0x00679b78]. At or above the pit start [0x00891500]
 // (unsigned) it is stored in [0x00679d28] and [0x00679d20] gets the record's cursor from
@@ -8,7 +9,7 @@
 // 0x00405d74. [0x00679d24] then copies [0x00679d20] (also left in eax). Hand-written register
 // code: eax = [0x00679d20], edi = the record pointer; the flags are those of `cmp edi, [0x891500]`
 // on the 0x00405da5 path (that routine keeps them) and the flags 0x00405d74 leaves on the other.
-void __cdecl FUN_00527095(gp4::Regs* r) {
+void __cdecl Cam_ResolveMainAndPitSegFromCamSeg(gp4::Regs* r) {
     const uint32_t edi = GP4_GLOBAL(uint32_t, 0x00679b78);
     gp4::Regs c = {};
     c.edi = edi;
@@ -30,4 +31,4 @@ void __cdecl FUN_00527095(gp4::Regs* r) {
     r->edi = edi;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x00527095, FUN_00527095, "regs() -> (eax, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+lanes_0040da62+ptr_00679b78")
+GP4_IMPL(0x00527095, Cam_ResolveMainAndPitSegFromCamSeg, "regs() -> (eax, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+lanes_0040da62+ptr_00679b78")

@@ -14,8 +14,9 @@ static inline void CopyBit(uint32_t record, uint32_t offset, uint32_t test, uint
     }
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055625e
-void __cdecl FUN_0055625e(gp4::Regs* r) {
+void __cdecl TrackFeat_CopyBits4_5ToBits21_22_AllSegs(gp4::Regs* r) {
     uint32_t record = GP4_GLOBAL(uint32_t, 0x00866ec0);
     uint32_t end;
     do {
@@ -36,4 +37,4 @@ void __cdecl FUN_0055625e(gp4::Regs* r) {
     } while (record != end);
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(record, end));
 }
-GP4_IMPL(0x0055625e, FUN_0055625e, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=bits_0055616f")
+GP4_IMPL(0x0055625e, TrackFeat_CopyBits4_5ToBits21_22_AllSegs, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=bits_0055616f")

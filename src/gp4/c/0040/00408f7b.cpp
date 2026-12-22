@@ -18,8 +18,9 @@ static inline uint32_t addFlags(uint32_t left, uint32_t right, uint32_t result) 
 // Walks the 22 records at 0x66fef0 (stride 0x41c); every record whose byte at +0x7c is not
 // negative is run through 0x408742 and gets bit 3 set in the byte at +0x8d. pushal/popal restore
 // the registers, so only the flags of the final "add esi, 0x41c" survive.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00408f7b
-void __cdecl FUN_00408f7b(gp4::Regs* r) {
+void __cdecl Cars_RemoveComputerCarsForPlayersOnlyRace(gp4::Regs* r) {
     uint32_t record = 0x0066fef0u;
     uint32_t flags = 0u;
 
@@ -41,4 +42,4 @@ void __cdecl FUN_00408f7b(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00408f7b, FUN_00408f7b, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00408f7b, Cars_RemoveComputerCarsForPlayersOnlyRace, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

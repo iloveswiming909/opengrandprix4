@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040c43b
-void __cdecl FUN_0040c43b(gp4::Regs* r) {
+void __cdecl RainMap_GetRainLevelAtPoint_EAX_EDX(gp4::Regs* r) {
     const uint32_t x = r->eax;
     const uint32_t y = r->edx;
     const uint32_t hi = r->ebx;
@@ -29,4 +30,4 @@ void __cdecl FUN_0040c43b(gp4::Regs* r) {
     // AND: CF = OF = AF = SF(bit 31 of a byte result) = 0
     r->eflags = (r->eflags & ~0x8d5u) | ((~parity & 1u) << 2) | (result == 0u ? 0x40u : 0u);
 }
-GP4_IMPL(0x0040c43b, FUN_0040c43b, "regs(eax:u32, ebx:u32, edx:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=map_0040c43b")
+GP4_IMPL(0x0040c43b, RainMap_GetRainLevelAtPoint_EAX_EDX, "regs(eax:u32, ebx:u32, edx:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=map_0040c43b")

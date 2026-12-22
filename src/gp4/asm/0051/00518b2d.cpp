@@ -10,8 +10,9 @@
 // (+0x14) bit 0 is forced by [0x0088fbac] (1: keep, 0: clear, otherwise set); when it is set the channel
 // byte becomes 0x81 (looping). The back-end stub 0x0050a050 gets (index, flags) and the routine returns the
 // channel in eax with CF clear; the other flags are those of `test ecx, 1`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00518b2d
-void __cdecl FUN_00518b2d(gp4::Regs* r) {
+void __cdecl SoundChan_StartSample_EAXid_RetEAX_CF(gp4::Regs* r) {
     const uint32_t sample = r->eax;
     r->ebp = sample;
     uint8_t* record = GP4_ARRAY(uint8_t, 0x00b1c8e8) + sample * 0x1cu;
@@ -62,4 +63,4 @@ void __cdecl FUN_00518b2d(gp4::Regs* r) {
     r->eax = channel;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(flags & 1u) & ~static_cast<uint32_t>(gp4::flags::CF));
 }
-GP4_IMPL(0x00518b2d, FUN_00518b2d, "regs(eax:u32[0..99], ecx:u32, edx:i32[-5..0x90]) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=full_00518b09+chan_005188f5+chan_00518654+snd_00518758")
+GP4_IMPL(0x00518b2d, SoundChan_StartSample_EAXid_RetEAX_CF, "regs(eax:u32[0..99], ecx:u32, edx:i32[-5..0x90]) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=full_00518b09+chan_005188f5+chan_00518654+snd_00518758")

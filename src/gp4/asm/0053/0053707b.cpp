@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053707b
 // Verifier twin of 0x0053700e / 0x00537048: walks the same LZ-style stream (esi = stream, ecx =
 // its length, edi = the original data) and checks that expanding it reproduces the bytes at edi.
@@ -14,7 +15,7 @@
 // On exit eax = (esi+ecx) with al = last flag byte read, ebp = esi+ecx, ecx = remaining run count
 // (0 once a match ran) else the input length, dl/dh = remaining flag bits / items left in the
 // group, edi = end of compared data.  The direction flag is clear, as the game runs everywhere.
-void __cdecl FUN_0053707b(gp4::Regs* r) {
+void __cdecl LzPack_VerifyAgainstSource_ESI_ECX_EDI_CF(gp4::Regs* r) {
     const uint32_t length = r->ecx;
     uint32_t pos = r->esi;
     uint32_t out = r->edi;
@@ -85,4 +86,4 @@ done:
     r->edi = out;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0053707b, FUN_0053707b, "regs(ecx:u32[0..0x40], edx:u32, esi:ptr[0x48]:u8{0,0,0,0,0,0,0,1}, edi:rec[0x8943a0,1,8192..9216]) -> (eax, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0053707b, LzPack_VerifyAgainstSource_ESI_ECX_EDI_CF, "regs(ecx:u32[0..0x40], edx:u32, esi:ptr[0x48]:u8{0,0,0,0,0,0,0,1}, edi:rec[0x8943a0,1,8192..9216]) -> (eax, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of)")

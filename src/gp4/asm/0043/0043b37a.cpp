@@ -33,10 +33,11 @@ static inline int32_t tableLookup(uint16_t angle) {
     return static_cast<int32_t>(GP4_FIELD(int16_t, SineTable(), offset));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043b37a
 // Fills the six dwords at 0x00622455 from the record at esi and the Q16 scale in eax; returns
 // eax = 0x00622455 and the flags of the final add. All other registers are preserved.
-void __cdecl FUN_0043b37a(gp4::Regs* r) {
+void __cdecl Car_FillDeadRecord622455_ESI_EAX_Unused(gp4::Regs* r) {
     uint8_t* const rec = reinterpret_cast<uint8_t*>(r->esi);
     uint8_t* const out = OutBase();
     const int32_t scale = static_cast<int32_t>(r->eax);
@@ -85,4 +86,4 @@ void __cdecl FUN_0043b37a(gp4::Regs* r) {
     r->eax = 0x00622455u;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(second, offsetY);
 }
-GP4_IMPL(0x0043b37a, FUN_0043b37a, "regs(eax:i32[-65536..65536], esi:ptr[0xf0]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0041a2ec")
+GP4_IMPL(0x0043b37a, Car_FillDeadRecord622455_ESI_EAX_Unused, "regs(eax:i32[-65536..65536], esi:ptr[0xf0]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0041a2ec")

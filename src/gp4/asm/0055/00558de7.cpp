@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00558de7
 // Linear search of the table of 0x60-byte entries at 0x9559f8 (entry count in the dword at
 // 0x9559f0) for one equal to the 0x60-byte record at esi. Returns eax = index of the first equal
@@ -8,7 +9,7 @@
 // entry 0 first, so a zero count never terminates). Also leaves edx = esi and ecx = dwords left
 // uncompared by the final `repe cmpsd`. esi, edi and ebp are saved and restored. Flags are those
 // of the last cmpsd (found) or of `cmp eax, count` (not found), with CF forced by clc / stc.
-void __cdecl FUN_00558de7(gp4::Regs* r) {
+void __cdecl TrackTex_FindSlotSet_ESI_CF(gp4::Regs* r) {
     const uint32_t* probe = (const uint32_t*)r->esi;
     const uint32_t entryCount = GP4_GLOBAL(uint32_t, 0x009559f0);
 
@@ -48,4 +49,4 @@ void __cdecl FUN_00558de7(gp4::Regs* r) {
     r->edx = r->esi;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00558de7, FUN_00558de7, "regs(esi:rec[0x9559f8,0x60,0..5]) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00558de7, TrackTex_FindSlotSet_ESI_CF, "regs(esi:rec[0x9559f8,0x60,0..5]) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

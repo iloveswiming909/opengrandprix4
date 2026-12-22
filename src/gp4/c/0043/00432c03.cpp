@@ -28,8 +28,9 @@ static inline uint32_t additionFlags32(uint32_t left, uint32_t right) {
         | ((~(left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00432c03
-void __cdecl FUN_00432c03(gp4::Regs* r) {
+void __cdecl PitBox_ShiftBoxSegForGarageMode_EAX(gp4::Regs* r) {
     uint8_t* body = (uint8_t*)r->esi;
     uint32_t eax = r->eax;
     uint32_t flags;
@@ -49,4 +50,4 @@ void __cdecl FUN_00432c03(gp4::Regs* r) {
     r->eax = eax;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00432c03, FUN_00432c03, "regs(eax:u32, esi:ptr[0x88]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00432c03, PitBox_ShiftBoxSegForGarageMode_EAX, "regs(eax:u32, esi:ptr[0x88]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

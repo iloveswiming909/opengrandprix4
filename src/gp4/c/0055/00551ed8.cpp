@@ -4,8 +4,9 @@
 // Flags-only test: `cmp word [0x6f3c80], 0` and, when that word is zero, `cmp dword [0x874fb4], 0`;
 // when the dword is nonzero the final `or eax, eax` replaces the flags with the logic flags of eax.
 // No register or memory is written.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00551ed8
-void __cdecl FUN_00551ed8(gp4::Regs* r) {
+void __cdecl RemovedCheck_6f3c80ZeroAnd874fb4Set_Unreferenced(gp4::Regs* r) {
     const uint16_t word = GP4_GLOBAL(uint16_t, 0x006f3c80);
     uint32_t flags = gp4::flags::sub16(word, 0u);
     if (word == 0u) {
@@ -17,4 +18,4 @@ void __cdecl FUN_00551ed8(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00551ed8, FUN_00551ed8, "regs(eax:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00551ed8, RemovedCheck_6f3c80ZeroAnd874fb4Set_Unreferenced, "regs(eax:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

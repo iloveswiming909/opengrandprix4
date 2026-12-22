@@ -14,11 +14,13 @@ static inline uint32_t subtractionFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
-// Sets the byte DAT_00601ba4 to 0xff when the address in edi lies below the end of the
-// (possibly wrapped by DAT_00866ec4) window, else to 0. The flags left behind are those of the
+// Sets the byte g_bPitLine_SegInEntryPart to 0xff when the address in edi lies below the end of the
+// (possibly wrapped by g_dwTrackSeg_MainLastSegOffsetFromBase) window, else to 0. The flags left behind are those of the
 // final unsigned "cmp edi, limit". All registers are preserved.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bPitLine_SegInEntryPart, g_dwTrackSeg_MainLastSegOffsetFromBase.
 // FUNCTION: GP4 0x00403850
-void __cdecl FUN_00403850(gp4::Regs* r) {
+void __cdecl PitLine_SetEntryPartFlagForSeg_EDI(gp4::Regs* r) {
     uint32_t position = r->edi;
     uint32_t limit = GP4_GLOBAL(uint32_t, 0x00866ed4) - 0x2940u;
 
@@ -35,4 +37,4 @@ void __cdecl FUN_00403850(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x00601ba4) = (position < limit) ? 0xff : 0;
     r->eflags = (r->eflags & ~0x8d5u) | subtractionFlags32(position, limit);
 }
-GP4_IMPL(0x00403850, FUN_00403850, "regs(edi:u32) -> (cf, pf, af, zf, sf, of); globals=layout=state_00403850")
+GP4_IMPL(0x00403850, PitLine_SetEntryPartFlagForSeg_EDI, "regs(edi:u32) -> (cf, pf, af, zf, sf, of); globals=layout=state_00403850")

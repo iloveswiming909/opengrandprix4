@@ -1,5 +1,6 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042b6c2
 // Rotates the position pair at esi around a track segment record: edi starts as the segment pointer
 // [esi+0x1c], is stepped along its link by 0x00406123 (CF set = no link: take [ebx+0x1b8] instead), then
@@ -9,7 +10,7 @@
 // position dwords are rotated through 0x00403d57 using that segment record. Leaves ecx = (ecx after
 // 0x00406123 high : the rotated x word [0x934df0]), eax = (rotation eax high : word [ebx+0x90]);
 // edx and the flags are those of 0x00403d57; edi is restored.
-void __cdecl FUN_0042b6c2(gp4::Regs* r) {
+void __cdecl AiTraffic_CalcLatPos_MainCarInPitSegFrame_RetAX_CX(gp4::Regs* r) {
     uint8_t* point = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
 
@@ -57,4 +58,4 @@ void __cdecl FUN_0042b6c2(gp4::Regs* r) {
     r->edx = rotate.edx;
     r->eflags = (r->eflags & ~0x8d5u) | (rotate.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0042b6c2, FUN_0042b6c2, "regs(eax:u32, ecx:u32, edx:u32, ebx:ptr[0x1c0]:layout=other_0042b6c2, esi:ptr[0x238]:layout=car_0043c677+pos_00405cf8) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=ring_00405a12+links_00405a12+ahead_0042b6c2")
+GP4_IMPL(0x0042b6c2, AiTraffic_CalcLatPos_MainCarInPitSegFrame_RetAX_CX, "regs(eax:u32, ecx:u32, edx:u32, ebx:ptr[0x1c0]:layout=other_0042b6c2, esi:ptr[0x238]:layout=car_0043c677+pos_00405cf8) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=ring_00405a12+links_00405a12+ahead_0042b6c2")

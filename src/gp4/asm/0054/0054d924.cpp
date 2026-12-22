@@ -5,8 +5,9 @@
 // Found: eax = the address of the match, CF = 0 (other flags from the `cmp al, [esi]`, or from the
 // `inc esi` that wrapped esi to 0). Not found (the zero byte reached first): eax unchanged, CF = 1,
 // other flags from `cmp byte [esi], 0`. esi is preserved.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054d924
-void __cdecl FUN_0054d924(gp4::Regs* r) {
+void __cdecl Str_FindChar_AL_ESI_RetEAX_CF_Unreferenced(gp4::Regs* r) {
     const uint8_t target = static_cast<uint8_t>(r->eax);
     uint32_t pos = r->esi;
 
@@ -34,4 +35,4 @@ void __cdecl FUN_0054d924(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0054d924, FUN_0054d924, "regs(eax:u32[0..4], esi:ptr[0x40]:u8{0,1,2,3}) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0054d924, Str_FindChar_AL_ESI_RetEAX_CF_Unreferenced, "regs(eax:u32[0..4], esi:ptr[0x40]:u8{0,1,2,3}) -> (eax, cf, pf, af, zf, sf, of)")

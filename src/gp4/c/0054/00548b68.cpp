@@ -10,8 +10,9 @@
 // Exit registers: eax = that key, ebx = list + n - 1, ecx = 0, edx = the last right key tested,
 // esi = ((first & 0x3f) - 1) * 4, edi = the last right index * 4 (0 for a zero index), ebp = 0; the flags
 // are those of the final `shl esi, 2`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00548b68
-void __cdecl FUN_00548b68(gp4::Regs* r) {
+void __cdecl Results_SortEntriesByQualiBestLap(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -85,4 +86,4 @@ void __cdecl FUN_00548b68(gp4::Regs* r) {
     r->ebp = swapped;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00548b68, FUN_00548b68, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=neg22_00520023+sort_00548b68")
+GP4_IMPL(0x00548b68, Results_SortEntriesByQualiBestLap, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=neg22_00520023+sort_00548b68")

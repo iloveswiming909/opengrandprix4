@@ -25,8 +25,9 @@ static __declspec(noinline) uint32_t PairBase() {
 // esi/edi/eax/edx the last pair's indices (doubled byte offsets while only the words were compared,
 // edi doubled again once the mark was set) and compared values. The flags are those of the final
 // `inc ebx`, whose CF is that of the last pair's last flag writer.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005487cb
-void __cdecl FUN_005487cb(gp4::Regs* r) {
+void __cdecl Champ_MarkFullyTiedTeams(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -86,4 +87,4 @@ void __cdecl FUN_005487cb(gp4::Regs* r) {
     r->edi = edi;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::inc32(last, carry));
 }
-GP4_IMPL(0x005487cb, FUN_005487cb, "regs() -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=words_0054888e+cnt_00548836+slots_005401a2+pairs_005487cb")
+GP4_IMPL(0x005487cb, Champ_MarkFullyTiedTeams, "regs() -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=words_0054888e+cnt_00548836+slots_005401a2+pairs_005487cb")

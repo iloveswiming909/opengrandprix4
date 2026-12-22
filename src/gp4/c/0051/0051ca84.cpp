@@ -12,8 +12,9 @@ static __declspec(noinline) uint32_t SlotOffset(uint32_t index) {
     return GP4_ARRAY(uint16_t, 0x009e1b20)[index];
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051ca84
-void __cdecl FUN_0051ca84(gp4::Regs* r) {
+void __cdecl TexSetup_Tex322_CopyPalette(gp4::Regs* r) {
     const uint32_t offset = SlotOffset(0x322u);
     uint32_t arith;
     if ((uint16_t)offset == 0xffffu) {
@@ -35,4 +36,4 @@ void __cdecl FUN_0051ca84(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0051ca84, FUN_0051ca84, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0051ca84, TexSetup_Tex322_CopyPalette, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

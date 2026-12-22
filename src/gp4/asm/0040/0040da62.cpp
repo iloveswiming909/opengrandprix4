@@ -52,8 +52,9 @@ static inline void fallback(gp4::Regs* r, uint8_t* source, const Unknown_0040da6
 // end [0x00866ecc]) by the signed word [esi+0x66]: edx = whole part (>> 14), eax = fraction
 // (& 0x3fff). When the link at +0x44 is zero or either entry's word +4 is zero, eax/edx keep their
 // high words and take [esi+0x66] and the entry's first word instead.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040da62
-void __cdecl FUN_0040da62(gp4::Regs* r) {
+void __cdecl Car_CalcPitScalePosOnMainTrack_ESI_EDI_RetDX_AX(gp4::Regs* r) {
     uint8_t* source = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const Unknown_0040da62_Segment* segment =
         reinterpret_cast<const Unknown_0040da62_Segment*>(static_cast<uintptr_t>(r->edi));
@@ -98,4 +99,4 @@ void __cdecl FUN_0040da62(gp4::Regs* r) {
     r->eax = interpolated & 0x3fffu;
     r->eflags = (r->eflags & ~0x8d5u) | logicFlags(r->eax);
 }
-GP4_IMPL(0x0040da62, FUN_0040da62, "regs(esi:ptr[0x70]:bytes, edi:rec[0x8943a0,0x160,0..24], eax:u32, ebx:u32, edx:u32, ebp:u32) -> (eax, ebx, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=layout=lanes_0040da62")
+GP4_IMPL(0x0040da62, Car_CalcPitScalePosOnMainTrack_ESI_EDI_RetDX_AX, "regs(esi:ptr[0x70]:bytes, edi:rec[0x8943a0,0x160,0..24], eax:u32, ebx:u32, edx:u32, ebp:u32) -> (eax, ebx, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=layout=lanes_0040da62")

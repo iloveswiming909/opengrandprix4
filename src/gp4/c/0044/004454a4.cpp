@@ -22,8 +22,9 @@ static inline uint32_t logicFlags32(uint32_t result) {
 // Raises bit 6 of the byte 0x008914e0 when every non-null one of the two car record pointers [0x0066d820] and
 // [0x0066d828] has bit 7 of its byte +0x78 set and at least one of them is non-null. esi / ebx are loaded with the
 // pointers; the flags are those of the last test / or on the path taken.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004454a4
-void __cdecl FUN_004454a4(gp4::Regs* r) {
+void __cdecl NetLink_SetPauseFlagIfBothGarageRequests(gp4::Regs* r) {
     const uint32_t first = GP4_GLOBAL(uint32_t, 0x0066d820);
     const uint32_t second = GP4_GLOBAL(uint32_t, 0x0066d828);
     r->esi = first;
@@ -60,4 +61,4 @@ void __cdecl FUN_004454a4(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004454a4, FUN_004454a4, "regs() -> (ebx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0040fa01")
+GP4_IMPL(0x004454a4, NetLink_SetPauseFlagIfBothGarageRequests, "regs() -> (ebx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0040fa01")

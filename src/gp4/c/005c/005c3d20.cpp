@@ -17,7 +17,7 @@ struct Unknown_005c3d20 {
 // Constructor: builds the base at +0 and a member at +0x40, then stores its four
 // arguments at +0x620..+0x62d and clears +0x62c and +0x630. Returns this.
 // FUNCTION: GP4 0x005c3d20
-Unknown_005c3d20* __fastcall FUN_005c3d20(Unknown_005c3d20* self, void* /*edx*/,
+Unknown_005c3d20* __fastcall GadgetRecord_Construct(Unknown_005c3d20* self, void* /*edx*/,
                                         int32_t a, int32_t b, int32_t c, int32_t d) {
     gp4::thiscall_<0x005cd290, uint32_t>(self);
     gp4::thiscall_<0x005bd350, uint32_t>(self->Member40);
@@ -29,4 +29,4 @@ Unknown_005c3d20* __fastcall FUN_005c3d20(Unknown_005c3d20* self, void* /*edx*/,
     self->Flags62c = 0;
     return self;
 }
-GP4_IMPL(0x005c3d20, FUN_005c3d20, "thiscall(ptr[0x638]:bytes, i32, i32, i32, i32{=0,1}) -> u32")
+GP4_IMPL(0x005c3d20, GadgetRecord_Construct, "thiscall(ptr[0x638]:bytes, i32, i32, i32, i32{=0,1}) -> u32")

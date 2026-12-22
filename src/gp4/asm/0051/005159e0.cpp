@@ -13,8 +13,9 @@ static __declspec(noinline) uint32_t TableEntry(uint32_t k) {
 // 0x0040832b are written as two-digit readouts by 0x00510e71 (at [edi]), and when bit 5 of byte +0x8d is set
 // cell 0xd of the table goes to 0x00515b63 too. Finally bit 3 of byte +0x8a is cleared and byte 0x00954169
 // becomes 0xff. The registers are whatever the last callee leaves; the flags are those of the final `and`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005159e0
-void __cdecl FUN_005159e0(gp4::Regs* r) {
+void __cdecl LcdElem15_OldDrawRaceMainScreen_Unused(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     gp4::Regs c = *r;
 
@@ -54,4 +55,4 @@ void __cdecl FUN_005159e0(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x00954169) = 0xffu;
     *r = c;
 }
-GP4_IMPL(0x005159e0, FUN_005159e0, "regs(eax:u32, edx:u32, esi:ptr[0x1a0]:bytes, edi:ptr[0x40]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=readout_00515187+hudpos_00514def+glyph_005159e0")
+GP4_IMPL(0x005159e0, LcdElem15_OldDrawRaceMainScreen_Unused, "regs(eax:u32, edx:u32, esi:ptr[0x1a0]:bytes, edi:ptr[0x40]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=readout_00515187+hudpos_00514def+glyph_005159e0")

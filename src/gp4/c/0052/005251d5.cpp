@@ -6,8 +6,9 @@
 // leaves ecx = distance and CF = 1 when either position is beyond the lap limit; those indexes are skipped.
 // The best index (edi, starting at 0) goes to [0x00679bd8]. popal restores every GPR; the flags are those of
 // the last `cmp ebx, [0x006f3ad8]`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005251d5
-void __cdecl FUN_005251d5(gp4::Regs* r) {
+void __cdecl TrackCam_SelectCameraNearestToFocusCar(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -32,4 +33,4 @@ void __cdecl FUN_005251d5(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00679bd8) = found;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x005251d5, FUN_005251d5, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptrtab_00524fa4+ptrs_006f2f6c+ring_00525205+pos_00525073")
+GP4_IMPL(0x005251d5, TrackCam_SelectCameraNearestToFocusCar, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptrtab_00524fa4+ptrs_006f2f6c+ring_00525205+pos_00525073")

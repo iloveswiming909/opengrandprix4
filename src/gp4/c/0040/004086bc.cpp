@@ -22,8 +22,9 @@ static inline uint32_t addFlags(uint32_t left, uint32_t right) {
 // eax = (0x0043ce1d() >> 2) + (word table 0x0062eb20, 4-byte stride, indexed by (byte [ebx] - 1)
 // & 0x3f, sign-extended, >> 1 logical). All other registers are pushed and popped; the flags are
 // those of the final add.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004086bc
-void __cdecl FUN_004086bc(gp4::Regs* r) {
+void __cdecl Grid_CalcStartKeyFromCarPerf_AL_RetEAX(gp4::Regs* r) {
     gp4::Regs inner = *r;
     gp4::call_regs(0x0043ce1d, inner);
 
@@ -36,4 +37,4 @@ void __cdecl FUN_004086bc(gp4::Regs* r) {
     r->eax = scaled + part;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(scaled, part);
 }
-GP4_IMPL(0x004086bc, FUN_004086bc, "regs(eax:u32, ebx:ptr[8]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carno_0066ff6c+state_0042595c+state_0066d8c0")
+GP4_IMPL(0x004086bc, Grid_CalcStartKeyFromCarPerf_AL_RetEAX, "regs(eax:u32, ebx:ptr[8]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carno_0066ff6c+state_0042595c+state_0066d8c0")

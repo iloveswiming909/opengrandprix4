@@ -21,13 +21,14 @@ static inline uint32_t addFlags(uint32_t a, uint32_t b) {
            ((((~(a ^ b)) & (a ^ result)) >> 31) != 0u ? kOF : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040afb2
 // pushal ... popal routine over the 0x160-byte segment ring at [0x00891504]. Marks the lap-start
 // records with 1/2 in byte +0x12 together with the free group found by 0x0040af67 from record
 // (lap length >> 1), remembers that group (0x00866f10, offset 0x00866ed8, key 0x0086856c), then
 // marks byte +0x64 of the two groups found from lap length / 3 (bit 1, pointer 0x006279ec) and
 // twice that (bit 2, pointer 0x006279f0). Only the flags of the last "add edi, 0x160" escape.
-void __cdecl FUN_0040afb2(gp4::Regs* r) {
+void __cdecl Timing_PlaceLapAndSplitLines(gp4::Regs* r) {
     gp4::Regs call = *r;
     call.st_in = 0;
     call.st_out = 0;
@@ -75,4 +76,4 @@ void __cdecl FUN_0040afb2(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~kArithFlags) | addFlags(call.edi + 7u * 0x160u, 0x160u);
 }
-GP4_IMPL(0x0040afb2, FUN_0040afb2, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=ring_0040af67")
+GP4_IMPL(0x0040afb2, Timing_PlaceLapAndSplitLines, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=ring_0040af67")

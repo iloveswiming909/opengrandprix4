@@ -62,8 +62,9 @@ static inline uint32_t carryOf(const gp4::Regs& c) { return c.eflags & 1u; }
 // checks 0x0042d4e6 / 0x0042d782 / 0x0042d7de for the byte +0x10 (bit 0x80 of the flag bytes: passed) and,
 // when the amount +0x50 is at least 4, again for the flipped byte (bit 0x40). CF = 1 when the first
 // check or the final 0x0042d883 selection fails.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042d92e
-void __cdecl FUN_0042d92e(gp4::Regs* r) {
+void __cdecl AiPassSide_ChooseByPassZones_CF(gp4::Regs* r) {
     const Unknown_0042d92e_Car* const self = reinterpret_cast<const Unknown_0042d92e_Car*>(static_cast<uintptr_t>(r->esi));
     const Unknown_0042d92e_Car* const other = reinterpret_cast<const Unknown_0042d92e_Car*>(static_cast<uintptr_t>(r->ebx));
 
@@ -141,4 +142,4 @@ void __cdecl FUN_0042d92e(gp4::Regs* r) {
     gp4::call_regs(0x0042d883, c);
     finish(r, c, carryOf(c));
 }
-GP4_IMPL(0x0042d92e, FUN_0042d92e, "regs(ecx:u32,edx:u32,edi:ptr[0xb1]:bytes,ebx:ptr[0x29c]:layout=car_00431ffb+car_004035c3+pos_00405cf8+car_0042b17e+car_0043c677,esi:ptr[0x29c]:layout=car_00431ffb+car_004035c3+pos_00405cf8+car_0042b17e+car_0043c677) -> (ebx,ecx,edx,esi,ebp,cf,pf,af,zf,sf,of); globals=fuzz:i32+layout=state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e")
+GP4_IMPL(0x0042d92e, AiPassSide_ChooseByPassZones_CF, "regs(ecx:u32,edx:u32,edi:ptr[0xb1]:bytes,ebx:ptr[0x29c]:layout=car_00431ffb+car_004035c3+pos_00405cf8+car_0042b17e+car_0043c677,esi:ptr[0x29c]:layout=car_00431ffb+car_004035c3+pos_00405cf8+car_0042b17e+car_0043c677) -> (ebx,ecx,edx,esi,ebp,cf,pf,af,zf,sf,of); globals=fuzz:i32+layout=state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e")

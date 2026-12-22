@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053d8c5
 // Menu navigation: moves the selection (byte 0x0082fd45, 1-based index into the item chain that
 // starts at [[0x0082fd34]]) backwards to the previous item that can be selected, wrapping to the
@@ -9,7 +10,7 @@
 // low bits set and its byte +0x1e has bit 0x40. On success bit 0x40 of +0x1f is set on both
 // the item in esi (the previous one) and the new one (edi) and the selection byte is updated.
 // edi comes back from 0x0053d999 (the item reached by `ecx` hops); al ends as the last type&3.
-void __cdecl FUN_0053d8c5(gp4::Regs* r) {
+void __cdecl MenuHotkey_FocusPrevTextField_Unreachable(gp4::Regs* r) {
     uint32_t eax = r->eax;
     uint32_t edi = r->edi;
     const uint32_t esi = r->esi;
@@ -63,4 +64,4 @@ void __cdecl FUN_0053d8c5(gp4::Regs* r) {
     r->edi = edi;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0053d8c5, FUN_0053d8c5, "regs(eax:u32, edi:u32, esi:ptr[0x40]:bytes) -> (eax, ecx, edi, cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+sel_0053d8c5")
+GP4_IMPL(0x0053d8c5, MenuHotkey_FocusPrevTextField_Unreachable, "regs(eax:u32, edi:u32, esi:ptr[0x40]:bytes) -> (eax, ecx, edi, cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+sel_0053d8c5")

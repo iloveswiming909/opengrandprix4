@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005389b9
 // Allocates eax bytes from the top of the block pool: the request size is stored in [0x82fcb8]
 // and the free end [0x82fcb0] is lowered by it, provided the new end does not cross below the used
@@ -8,7 +9,7 @@
 // is repeated; when no slot is left the routine fails. On success eax = the new free end, CF = 0
 // and the other flags are those of `cmp eax, [0x82fcac]`; on failure eax = 0, CF = 1 and ZF = PF = 1
 // (the flags of `cmp eax, 0`). ebx, ecx, edx, esi and edi are saved and restored.
-void __cdecl FUN_005389b9(gp4::Regs* r) {
+void __cdecl ImmFixed_ReserveAtTop_EAXsize_RetEAX_CF(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x0082fcb8) = r->eax;
 
     for (;;) {
@@ -41,4 +42,4 @@ void __cdecl FUN_005389b9(gp4::Regs* r) {
         gp4::call_regs(0x00538921, evict);
     }
 }
-GP4_IMPL(0x005389b9, FUN_005389b9, "regs(eax:u32{0,1,0x10,0x20,0x3f,0x40,0x41,0x80,0xc0,0x100,0x140,0x180,0x200,0x280,0x300,0xa06100,0xa06200,0xa06301,0xffffffff,0x1000000}) -> (eax, cf, pf, af, zf, sf, of); globals=layout=pool_005389b9")
+GP4_IMPL(0x005389b9, ImmFixed_ReserveAtTop_EAXsize_RetEAX_CF, "regs(eax:u32{0,1,0x10,0x20,0x3f,0x40,0x41,0x80,0xc0,0x100,0x140,0x180,0x200,0x280,0x300,0xa06100,0xa06200,0xa06301,0xffffffff,0x1000000}) -> (eax, cf, pf, af, zf, sf, of); globals=layout=pool_005389b9")

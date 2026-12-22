@@ -7,8 +7,9 @@
 //   [0x83154b] = [0xb1bf40] - [0xb1bf1c]    [0x831543] = [0x83154b] - [0x831547]
 // Exit: eax = [0x831543], ebx = 0x30, edx = the remainder of the second division; the flags are those
 // of the final `sub eax, [0x831547]`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00543c42
-void __cdecl FUN_00543c42(gp4::Regs* r) {
+void __cdecl PerfPrint_CalcGraphRectOnPage(gp4::Regs* r) {
     const int32_t first = static_cast<int32_t>(GP4_GLOBAL(uint32_t, 0x00b1bf98) * 5u);
     GP4_GLOBAL(int32_t, 0x0083153b) = first / 0x30;
 
@@ -30,4 +31,4 @@ void __cdecl FUN_00543c42(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(remainder);
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(gap, GP4_GLOBAL(uint32_t, 0x00831547)));
 }
-GP4_IMPL(0x00543c42, FUN_00543c42, "regs() -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00543c42, PerfPrint_CalcGraphRectOnPage, "regs() -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

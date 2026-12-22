@@ -24,8 +24,9 @@ static inline uint32_t subFlags(uint32_t left, uint32_t right, uint32_t mask, ui
 // word +0x90 a lateral value. Each position is rotated into its segment's frame by 0x0042b3fd (CF = 0
 // when that fails). Stores the two results in [0x604402..] / [0x603d9c..], the difference in [0x604404],
 // and returns CF = 1 when both succeeded and the longitudinal gap is not below -0x160.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042b4b3
-void __cdecl FUN_0042b4b3(gp4::Regs* r) {
+void __cdecl AiTraffic_CalcLatPositionsInPitLaneFrame_CF(gp4::Regs* r) {
     uint8_t* first = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* second = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
     gp4::Regs c = *r;
@@ -96,4 +97,4 @@ void __cdecl FUN_0042b4b3(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d4u) | 1u;  // popal; stc
 }
-GP4_IMPL(0x0042b4b3, FUN_0042b4b3, "regs(esi:ptr[0x18e]:layout=car_00426fa5+pos_00405cf8, ebx:ptr[0x18e]:layout=car_00426fa5+pos_00405cf8) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_00405a12+links_0042b3c8")
+GP4_IMPL(0x0042b4b3, AiTraffic_CalcLatPositionsInPitLaneFrame_CF, "regs(esi:ptr[0x18e]:layout=car_00426fa5+pos_00405cf8, ebx:ptr[0x18e]:layout=car_00426fa5+pos_00405cf8) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_00405a12+links_0042b3c8")

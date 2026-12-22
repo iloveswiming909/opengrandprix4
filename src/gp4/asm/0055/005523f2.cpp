@@ -9,8 +9,9 @@
 // clamp at the pit start). A do-while: the walk ends when edi == ebp, so the last flag writer is
 // `cmp edi, ebp` with equal operands. ebx and ecx are what the last marked walk left (ebx its final
 // record pointer, ecx 0) or the entry values; ax is the last or-ed pair of words.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005523f2
-void __cdecl FUN_005523f2(gp4::Regs* r) {
+void __cdecl SegMarks_SetBit20000Near8EOr90_EDI_EBP(gp4::Regs* r) {
     uint32_t edi = r->edi;
     const uint32_t ebp = r->ebp;
     uint32_t ebx = r->ebx;
@@ -55,4 +56,4 @@ void __cdecl FUN_005523f2(gp4::Regs* r) {
     r->edi = edi;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(edi, ebp));
 }
-GP4_IMPL(0x005523f2, FUN_005523f2, "regs(eax:u32, ebx:u32, ecx:u32, edi:rec[0x8943a0,0x160,0..20], ebp:rel[edi,0x160,1..6]) -> (eax, ebx, ecx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+words_005523f2")
+GP4_IMPL(0x005523f2, SegMarks_SetBit20000Near8EOr90_EDI_EBP, "regs(eax:u32, ebx:u32, ecx:u32, edi:rec[0x8943a0,0x160,0..20], ebp:rel[edi,0x160,1..6]) -> (eax, ebx, ecx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+words_005523f2")

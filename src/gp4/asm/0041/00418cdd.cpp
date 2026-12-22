@@ -25,11 +25,12 @@ static inline uint32_t logicFlags32(uint32_t result) {
         | ((result & 0x80000000u) != 0u ? 0x80u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00418cdd
 // (dead tests in the original: cmp eax,0 after mov eax,-1 never branches)
 // eax and edx are two record pointers; the status word of the entry selected by eax's record gets
 // bit 0x200 set, and bit 0x400 too when either pointer equals the global at 0x00679d30.
-void __cdecl FUN_00418cdd(gp4::Regs* r) {
+void __cdecl CarSound_SetCarContact_EAX_EDX(gp4::Regs* r) {
     const uint32_t first = r->eax;
     const uint32_t second = r->edx;
 
@@ -54,4 +55,4 @@ void __cdecl FUN_00418cdd(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00418cdd, FUN_00418cdd, "regs(eax:ptr[0x20a]:layout=rec_00418cdd, edx:u32[0..1]) -> (cf, pf, af, zf, sf, of); globals=layout=state_00418cdd")
+GP4_IMPL(0x00418cdd, CarSound_SetCarContact_EAX_EDX, "regs(eax:ptr[0x20a]:layout=rec_00418cdd, edx:u32[0..1]) -> (cf, pf, af, zf, sf, of); globals=layout=state_00418cdd")

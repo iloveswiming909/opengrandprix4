@@ -18,12 +18,13 @@ static __declspec(noinline) void searchBackward(gp4::Regs& call) {
     gp4::call_regs(0x00406c6d, call);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00406d4b
 // Remembers the search start (edi, eax) in 0x006278e8 / 0x006278ec, runs the ring search 0x00406b6c
 // (when the byte 0x00627948 is nonzero) or 0x00406c6d, and publishes the result in 0x00629f0c /
 // 0x00629f04: the callee's edi/eax when it reports CF (a segment was found), else the remembered
 // start. ebp, ebx, ecx, edx and esi are saved and restored; the flags are the callee's.
-void __cdecl FUN_00406d4b(gp4::Regs* r) {
+void __cdecl TrackPos_FullLapRescan_KeepOldIfNoneFound(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x006278e8) = r->edi;
     GP4_GLOBAL(uint32_t, 0x006278ec) = r->eax;
 
@@ -55,4 +56,4 @@ void __cdecl FUN_00406d4b(gp4::Regs* r) {
     r->edi = edi;
     r->eflags = (r->eflags & ~0x8d5u) | (call.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00406d4b, FUN_00406d4b, "regs(eax:u32, edi:rec[0x8943a0,0x160,0..14]) -> (eax, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_00406ac7+ring_0040aec5+state_004067ea+scan_00406d4b")
+GP4_IMPL(0x00406d4b, TrackPos_FullLapRescan_KeepOldIfNoneFound, "regs(eax:u32, edi:rec[0x8943a0,0x160,0..14]) -> (eax, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_00406ac7+ring_0040aec5+state_004067ea+scan_00406d4b")

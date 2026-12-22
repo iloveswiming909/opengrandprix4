@@ -18,6 +18,7 @@ static inline int16_t tableWord(uint16_t angle) {
     return *reinterpret_cast<const int16_t*>(static_cast<uintptr_t>(0x007c5c5cu + offset));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004041dd
 // Inverse-direction twin of 0x00403ec6 / 0x00403d57: the 16.5 fixed-point pairs at [esi] / [esi + 2]
 // and [esi + 4] / [esi + 6] give the words (dx:ax << 5) >> 16; subtracting the words [edi + 4] / [edi + 8]
@@ -27,7 +28,7 @@ static inline int16_t tableWord(uint16_t angle) {
 // and (X >> 14), (Y >> 14) as words go to [esi + 0x90], [esi + 0x92] (and 0x00934df0 / 0x00934df4).
 // Leaves ax = low word of X << 2, dx = (X >> 14) as a word (high words of eax / edx kept), flags of
 // the last "rcl dx, 1"; ebx is saved and restored.
-void __cdecl FUN_004041dd(gp4::Regs* r) {
+void __cdecl Car_WorldToLocal16_ESI_EDI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* angleBlock = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
@@ -77,4 +78,4 @@ void __cdecl FUN_004041dd(gp4::Regs* r) {
     r->edx = (r->edx & 0xffff0000u) | rotated;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004041dd, FUN_004041dd, "regs(eax:u32, edx:u32, edi:ptr[0x10]:bytes, esi:ptr[0x9a]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004041dd, Car_WorldToLocal16_ESI_EDI, "regs(eax:u32, edx:u32, edi:ptr[0x10]:bytes, esi:ptr[0x9a]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

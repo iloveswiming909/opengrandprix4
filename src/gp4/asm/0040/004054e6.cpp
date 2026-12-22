@@ -26,8 +26,9 @@ static inline int32_t scaleByGain(int32_t value, int32_t gain) {
 // (scaled by [0x00603854] >> 24) divided by the car's +0x98 value likewise scaled (floored at
 // 0x1000), as (factor << 18) / divisor capped at 0x4000; edx = the idiv remainder. The dword +0x284
 // is restored to its entry value; the flags are those of `cmp eax, 0x4000`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004054e6
-void __cdecl FUN_004054e6(gp4::Regs* r) {
+void __cdecl CornerSpeed_CalcMaxCurvAtBrakeShare_ESI_RetEAX(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t savedFactor = GP4_FIELD(uint32_t, car, 0x284);
 
@@ -61,4 +62,4 @@ void __cdecl FUN_004054e6(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(remainder);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004054e6, FUN_004054e6, "regs(esi:rec[0x66fef0,0x41c,0..21], edi:rec[0x8943a0,0x160,0..25]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+bank_004279ab+state_00405489+engine_00413606+drive_00405552+seg_00405552+torque_00425e19+state_0041062a+drive_004054e6")
+GP4_IMPL(0x004054e6, CornerSpeed_CalcMaxCurvAtBrakeShare_ESI_RetEAX, "regs(esi:rec[0x66fef0,0x41c,0..21], edi:rec[0x8943a0,0x160,0..25]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+bank_004279ab+state_00405489+engine_00413606+drive_00405552+seg_00405552+torque_00425e19+state_0041062a+drive_004054e6")

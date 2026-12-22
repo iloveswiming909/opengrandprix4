@@ -7,13 +7,15 @@ struct Unknown_0041d4e5_Record {
     int32_t Unknown15C;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nCarBody_Spin_X, g_nRotMatD_IntVecLocal_X, g_nRotMatD_IntVecOuter_X.
 // FUNCTION: GP4 0x0041d4e5
-// Copies the three dwords at esi+0x154/0x158/0x15c to DAT_00622bdc/be0/be4, then runs the body
+// Copies the three dwords at esi+0x154/0x158/0x15c to g_nRotMatD_IntVecOuter_X/be0/be4, then runs the body
 // block at 0x00622cf8 through 0x00402246 (integers -> doubles at +0xa0..), 0x00401e2e (matrix
-// multiply into +0xb8..) and 0x0040226b (rounds +0xb8.. back to the integers DAT_00622be8/bec/bf0)
-// and copies those three results to DAT_00623eb8/ebc/ec0. Leaves edx = 0x00622cf8 and eax = the
+// multiply into +0xb8..) and 0x0040226b (rounds +0xb8.. back to the integers g_nRotMatD_IntVecLocal_X/bec/bf0)
+// and copies those three results to g_nCarBody_Spin_X/ebc/ec0. Leaves edx = 0x00622cf8 and eax = the
 // last copied value; the x87 stack is empty.
-void __cdecl FUN_0041d4e5(gp4::Regs* r) {
+void __cdecl CarPhys_SpinWorldToGround_ESI(gp4::Regs* r) {
     const Unknown_0041d4e5_Record* record =
         reinterpret_cast<const Unknown_0041d4e5_Record*>(static_cast<uintptr_t>(r->esi));
 
@@ -32,4 +34,4 @@ void __cdecl FUN_0041d4e5(gp4::Regs* r) {
     GP4_GLOBAL(int32_t, 0x00623ec0) = last;
     r->eax = static_cast<uint32_t>(last);
 }
-GP4_IMPL(0x0041d4e5, FUN_0041d4e5, "regs(esi:ptr[0x164]:bytes) -> (eax, edx); globals=fuzz:i32+layout=view_00609860")
+GP4_IMPL(0x0041d4e5, CarPhys_SpinWorldToGround_ESI, "regs(esi:ptr[0x164]:bytes) -> (eax, edx); globals=fuzz:i32+layout=view_00609860")

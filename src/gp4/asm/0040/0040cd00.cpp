@@ -8,8 +8,9 @@
 // following range. A segment index of 0xffff ends the stream with ebp = [0x00866ecc] instead.
 // Registers are restored by popal; the flags are those the last 0x0040cceb left (CF clear), or the
 // `cmp ax, -1` flags of an immediate 0xffff.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040cd00
-void __cdecl FUN_0040cd00(gp4::Regs* r) {
+void __cdecl TrackCfg_UnpackRoadBumpTable_FromESI(gp4::Regs* r) {
     const uint16_t* words = reinterpret_cast<const uint16_t*>(static_cast<uintptr_t>(r->esi));
 
     for (uint32_t slot = 0; slot != 4; ++slot) {
@@ -54,4 +55,4 @@ void __cdecl FUN_0040cd00(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (call.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0040cd00, FUN_0040cd00, "regs(esi:ptr[0x100]:layout=stream_0040cd00, ebx:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0")
+GP4_IMPL(0x0040cd00, TrackCfg_UnpackRoadBumpTable_FromESI, "regs(esi:ptr[0x100]:layout=stream_0040cd00, ebx:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0")

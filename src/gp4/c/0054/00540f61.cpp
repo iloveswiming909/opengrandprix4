@@ -26,8 +26,9 @@ static inline void Commit(gp4::Regs* r, const gp4::Regs& c, uint32_t flags) {
 // (0x80e / 0x810) of the chain and marks them refreshed (flag 0x40). Hand-written register use: eax, ebx, edx and
 // esi are scratch (the callees keep ebx/ecx/edx), no register is saved. The final flags are those of the last
 // flag writer: the first compare, the `or esi, esi` that ends the second walk, or the `or [esi+0x1f], 0x40`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00540f61
-void __cdecl FUN_00540f61(gp4::Regs* r) {
+void __cdecl NetMenus_BlinkChatAndReadyButtons(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -91,4 +92,4 @@ void __cdecl FUN_00540f61(gp4::Regs* r) {
     c.esi = 0u;
     Commit(r, c, gp4::flags::logic32(0u));
 }
-GP4_IMPL(0x00540f61, FUN_00540f61, "regs(eax:u32, ebx:u32, edx:u32, esi:u32) -> (eax, ebx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a+kind_00541cdb+slotsel_00540884+host_00b1bb40; gfields={0x0082fd34:nptr[0x10]:{0:nptr[0x28]:{0:nptr[0x28]:{0:nptr[0x28]:{0:u32{=0},0x12:u32{0x812,0x813,0x92b,0x80e,0x810},0x1f:u8},0x12:u32{0x812,0x813,0x92b,0x80e,0x810},0x1f:u8},0x12:u32{0x812,0x813,0x92b,0x80e,0x810},0x1f:u8}}, 0x0083059f:u32{=0,1}, 0x008305a3:u32{=0,1}, 0x00b1b8ec*22/0x1c:u8{=0,1,2}, 0x00b1bb40:u32{=0,0,1,0x1f1f,5}}")
+GP4_IMPL(0x00540f61, NetMenus_BlinkChatAndReadyButtons, "regs(eax:u32, ebx:u32, edx:u32, esi:u32) -> (eax, ebx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a+kind_00541cdb+slotsel_00540884+host_00b1bb40; gfields={0x0082fd34:nptr[0x10]:{0:nptr[0x28]:{0:nptr[0x28]:{0:nptr[0x28]:{0:u32{=0},0x12:u32{0x812,0x813,0x92b,0x80e,0x810},0x1f:u8},0x12:u32{0x812,0x813,0x92b,0x80e,0x810},0x1f:u8},0x12:u32{0x812,0x813,0x92b,0x80e,0x810},0x1f:u8}}, 0x0083059f:u32{=0,1}, 0x008305a3:u32{=0,1}, 0x00b1b8ec*22/0x1c:u8{=0,1,2}, 0x00b1bb40:u32{=0,0,1,0x1f1f,5}}")

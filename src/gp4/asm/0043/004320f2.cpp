@@ -38,6 +38,7 @@ static inline uint32_t logicFlags8(uint32_t result) {
     return parityFlag(result) | (result == 0u ? 0x40u : 0u) | (result & 0x80u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004320f2
 // Per-car steering/pit-lane state: decides from the record at esi (bit 1 of +0x8d, bit 4 of +0x9c,
 // the global byte 0x7c2e75 and the distance between the car's segment +0x1c and 0x0043207c's
@@ -46,7 +47,7 @@ static inline uint32_t logicFlags8(uint32_t result) {
 // set from the car flags, and the 0x004320b2 offset (stored in 0x627868) compared with the signed
 // word +0x90 sets bit 3 / bit 4 of +0x26b. eax, ecx, edx and the flags are whatever the last
 // instructions of the taken path leave (the flags are those of the last and / or on a record byte).
-void __cdecl FUN_004320f2(gp4::Regs* r) {
+void __cdecl PitBox_UpdateApproachModeAndFlags_ESI(gp4::Regs* r) {
     Unknown_004320f2_Car* car = reinterpret_cast<Unknown_004320f2_Car*>(static_cast<uintptr_t>(r->esi));
     uint32_t eax = r->eax;
     uint32_t ecx = r->ecx;
@@ -151,4 +152,4 @@ void __cdecl FUN_004320f2(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | logicFlags8(last);
 }
-GP4_IMPL(0x004320f2, FUN_004320f2, "regs(esi:ptr[0x273]:layout=car_0043c677+car_00431ffb, edi:ptr[0x118]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00431ffb+state_004059ef+rec_00433c4c+state_004320f2")
+GP4_IMPL(0x004320f2, PitBox_UpdateApproachModeAndFlags_ESI, "regs(esi:ptr[0x273]:layout=car_0043c677+car_00431ffb, edi:ptr[0x118]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00431ffb+state_004059ef+rec_00433c4c+state_004320f2")

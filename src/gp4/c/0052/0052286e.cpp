@@ -14,8 +14,9 @@ static inline int32_t OrderKey(uint8_t entry) {
 // whole pass makes no swap. The scratch globals 0x934df0 (key) and 0x934df4 (swap counter) are
 // saved and restored; the registers come back unchanged and the flags are those of the final
 // "test word [0x934df4], 0xffff" with a zero counter.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052286e
-void __cdecl FUN_0052286e(gp4::Regs* r) {
+void __cdecl Timing_SortOrderByBestLap(gp4::Regs* r) {
     const uint32_t savedKey = GP4_GLOBAL(uint32_t, 0x00934df0);
     const uint32_t savedCount = GP4_GLOBAL(uint32_t, 0x00934df4);
     uint8_t* list = GP4_ARRAY(uint8_t, 0x00675958);
@@ -38,4 +39,4 @@ void __cdecl FUN_0052286e(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00934df0) = savedKey;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic16(0u));
 }
-GP4_IMPL(0x0052286e, FUN_0052286e, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=order_00675958+keys_00675970")
+GP4_IMPL(0x0052286e, Timing_SortOrderByBestLap, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=order_00675958+keys_00675970")

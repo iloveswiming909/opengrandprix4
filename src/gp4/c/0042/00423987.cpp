@@ -11,13 +11,15 @@ struct Unknown_00621aa0 {
 };
 static_assert(sizeof(Unknown_00621aa0) == 0x64, "record stride");
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dConst_1024, g_nFpu_ScratchInt, g_nRigidBody_ContactCount, g_nRigidBody_LinAccelMax.
 // FUNCTION: GP4 0x00423987
-// For each of the DAT_00609864 records: divisor = max(rec.Unknown54, 8) (also left in
-// DAT_006f2bf4 and in ebp); rec.Unknown50 = fistp of 0x00401ccc(limit = DAT_00608028,
-// divisor, dividend = rec.Unknown4C * DAT_006f2b2c). With a zero count nothing happens.
+// For each of the g_nRigidBody_ContactCount records: divisor = max(rec.Unknown54, 8) (also left in
+// g_nFpu_ScratchInt and in ebp); rec.Unknown50 = fistp of 0x00401ccc(limit = g_nRigidBody_LinAccelMax,
+// divisor, dividend = rec.Unknown4C * g_dConst_1024). With a zero count nothing happens.
 // ecx ends equal to the count, ebp holds the last divisor; flags are those of the final
 // compare (equal), which is also what the zero-count test leaves.
-void __cdecl FUN_00423987(gp4::Regs* r) {
+void __cdecl RigidBody_CalcContactObjAccel(gp4::Regs* r) {
     using namespace gp4::x87;
     if (GP4_GLOBAL(uint32_t, 0x00609864) == 0u) {
         r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
@@ -56,4 +58,4 @@ void __cdecl FUN_00423987(gp4::Regs* r) {
     r->ecx = i;
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x00423987, FUN_00423987, "regs(ebp:u32, ecx:u32) -> (ebp, ecx, cf, pf, af, zf, sf, of); globals=layout=state_00423987")
+GP4_IMPL(0x00423987, RigidBody_CalcContactObjAccel, "regs(ebp:u32, ecx:u32) -> (ebp, ecx, cf, pf, af, zf, sf, of); globals=layout=state_00423987")

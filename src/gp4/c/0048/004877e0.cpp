@@ -5,7 +5,7 @@
 // the pair at +0x2d8/+0x334 into it through the D3DX thunk, and updates the root's children. Clears the flag.
 // Callers read edx, which the thunk and the child walk leave as they got it, so calls go through call_regs.
 // FUNCTION: GP4 0x004877e0
-void __cdecl FUN_004877e0(gp4::Regs* r) {
+void __cdecl SceneGraph_UpdateDirtyMatrices(gp4::Regs* r) {
     uint8_t* base = reinterpret_cast<uint8_t*>(r->ecx);
     if (base[0x4a07] == 0) {
         return;
@@ -34,4 +34,4 @@ void __cdecl FUN_004877e0(gp4::Regs* r) {
     base[0x4a07] = 0;
     r->edx = c.edx;
 }
-GP4_IMPL(0x004877e0, FUN_004877e0, "regs(ecx:ptr[0x5000]:{0x4a07:u8{=0,1}, 0x168*25/0x2a0:u32{=0x19,0x19,0,1,2}, 0x16c*24/0x2a0:u32{=0x19,24}, 0x406c:u32{=0x19}, 0x170*25/0x2a0:u32{=0x19}}, edx:u32) -> (edx)")
+GP4_IMPL(0x004877e0, SceneGraph_UpdateDirtyMatrices, "regs(ecx:ptr[0x5000]:{0x4a07:u8{=0,1}, 0x168*25/0x2a0:u32{=0x19,0x19,0,1,2}, 0x16c*24/0x2a0:u32{=0x19,24}, 0x406c:u32{=0x19}, 0x170*25/0x2a0:u32{=0x19}}, edx:u32) -> (edx)")

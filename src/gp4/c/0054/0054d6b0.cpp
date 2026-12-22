@@ -6,8 +6,9 @@
 // coordinates, k = [0x00833f80], scale = [0x0082224c], base = [0x00822258]. edx receives the high
 // half of the product; eax and ebx are saved around the maths so they end as y and x. The flags
 // are those of the final "add edi, [0x822258]".
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054d6b0
-void __cdecl FUN_0054d6b0(gp4::Regs* r) {
+void __cdecl MenuText_CalcGlyphScreenAddrDiag_RetEDI_Unreferenced(gp4::Regs* r) {
     gp4::call_regs(0x0054d6f1, *r);
 
     const uint32_t delta = r->ebx;
@@ -29,4 +30,4 @@ void __cdecl FUN_0054d6b0(gp4::Regs* r) {
     r->edi = low + base;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(low, base));
 }
-GP4_IMPL(0x0054d6b0, FUN_0054d6b0, "regs(ebx:u32) -> (eax, ebx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0054d6b0, MenuText_CalcGlyphScreenAddrDiag_RetEDI_Unreferenced, "regs(ebx:u32) -> (eax, ebx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -19,7 +19,7 @@ struct Unknown_00465c70 {
 #pragma pack(pop)
 
 // FUNCTION: GP4 0x00465c70
-uint32_t __fastcall FUN_00465c70(Unknown_00465c70* self, void* /*edx*/, int32_t shaderIndex) {
+uint32_t __fastcall ShaderParams_SetShader(Unknown_00465c70* self, void* /*edx*/, int32_t shaderIndex) {
     self->Field28 = 0;
     uint32_t shader = gp4::cdecl_<0x0045ee70, uint32_t>(shaderIndex);   // GetShader
     uint32_t format = *reinterpret_cast<uint32_t*>(shader + 0xc);
@@ -41,4 +41,4 @@ uint32_t __fastcall FUN_00465c70(Unknown_00465c70* self, void* /*edx*/, int32_t 
     self->Flag16c = 0;
     return shader;
 }
-GP4_IMPL(0x00465c70, FUN_00465c70, "thiscall(ptr[0x174]:bytes, i32[14..14]) -> i32; globals=layout=obj_004a4660")
+GP4_IMPL(0x00465c70, ShaderParams_SetShader, "thiscall(ptr[0x174]:bytes, i32[14..14]) -> i32; globals=layout=obj_004a4660")

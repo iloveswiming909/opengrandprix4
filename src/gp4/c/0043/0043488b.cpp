@@ -16,8 +16,9 @@ static inline uint32_t additionFlags32(uint32_t left, uint32_t right) {
 }
 
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043488b
-void __cdecl FUN_0043488b(gp4::Regs* r) {
+void __cdecl Car_SetStuckFollowupTimer(gp4::Regs* r) {
     CarDynamicData* body = reinterpret_cast<CarDynamicData*>(static_cast<uintptr_t>(r->esi));
     uint32_t addend = 15000u;
     if (GP4_GLOBAL(uint8_t, 0x007c2e75) != 0) {
@@ -40,4 +41,4 @@ void __cdecl FUN_0043488b(gp4::Regs* r) {
     r->eflags = (r->eflags & ~0x8d5u) | additionFlags32(base, addend);
     body->timerPitSeq += addend;
 }
-GP4_IMPL(0x0043488b, FUN_0043488b, "regs(esi:ptr[0x240]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0043488b, Car_SetStuckFollowupTimer, "regs(esi:ptr[0x240]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -7,8 +7,9 @@
 // 0x00852d8c is forced to 0x80 for the 0x00433faa call (a word store, so 0x00852d8d is cleared) and
 // then restored. eax leaves with the low byte replaced by the old selector (push/pop eax), edx is
 // the second rounded value; the flags are those left by 0x00433faa.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00433ea1
-void __cdecl FUN_00433ea1(gp4::Regs* r) {
+void __cdecl CarAnimFb_InitPtrs_StartWithLocalBufs(gp4::Regs* r) {
     using namespace gp4::x87;
 
     gp4::Regs c = *r;
@@ -52,4 +53,4 @@ void __cdecl FUN_00433ea1(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x00433ea1, FUN_00433ea1, "regs() -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00433faa")
+GP4_IMPL(0x00433ea1, CarAnimFb_InitPtrs_StartWithLocalBufs, "regs() -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00433faa")

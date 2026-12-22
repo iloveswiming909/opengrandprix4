@@ -68,13 +68,14 @@ static __declspec(noinline) void markEqual(gp4::Regs& call) { gp4::call_regs(0x0
 static __declspec(noinline) void markLower(gp4::Regs& call) { gp4::call_regs(0x0040ecc4, call); }
 static __declspec(noinline) void markHigher(gp4::Regs& call) { gp4::call_regs(0x0040ec92, call); }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040eb6b
 // Decides from the mode byte [0x007c2ea9] (0x80: nothing, 0: quiet start, bit 0x40: the flagged
 // branch, else a random draw) and the car's state whether to flag the car in esi (bit 5 of +0x162,
 // bit 7 of +0x71, bit 7 of +0x230 cleared, bit 2 of +0xfe). Leaves eax = the level compared with the
 // car's byte +0x70 and edx = the car's word +0x60 (or the gate value on the flagged branch); the
 // flags are those of the last compare, test or OR.
-void __cdecl FUN_0040eb6b(gp4::Regs* r) {
+void __cdecl Session_OnLapCompleted_DecideComeIn_ESI(gp4::Regs* r) {
     Unknown_0040eb6b_Car* car = reinterpret_cast<Unknown_0040eb6b_Car*>(static_cast<uintptr_t>(r->esi));
     const uint8_t mode = GP4_GLOBAL(uint8_t, 0x007c2ea9);
     if (mode == 0x80u) {
@@ -169,4 +170,4 @@ void __cdecl FUN_0040eb6b(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | logicFlags8(car->FlagsFE);
 }
-GP4_IMPL(0x0040eb6b, FUN_0040eb6b, "regs(eax:u32, edx:u32, esi:ptr[0x238]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0040ee7b+order_00675958+state_0040ed29+state_0040f112+state_0040eb6b")
+GP4_IMPL(0x0040eb6b, Session_OnLapCompleted_DecideComeIn_ESI, "regs(eax:u32, edx:u32, esi:ptr[0x238]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0040ee7b+order_00675958+state_0040ed29+state_0040f112+state_0040eb6b")

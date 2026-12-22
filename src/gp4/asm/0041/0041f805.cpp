@@ -78,8 +78,9 @@ static inline uint32_t mulShr14(uint32_t a, int32_t b) {
     return (uint32_t)((uint64_t)((int64_t)(int32_t)a * (int64_t)b) >> 14);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041f805
-void __cdecl FUN_0041f805(gp4::Regs* r) {
+void __cdecl Susp_PrepForceTermsAndPlankContact_ESI(gp4::Regs* r) {
     Unknown_0041f805_esi* const car = (Unknown_0041f805_esi*)r->esi;
     Unknown_006380d8* const rec = GP4_ARRAY(Unknown_006380d8, 0x006380d8);
 
@@ -220,4 +221,4 @@ void __cdecl FUN_0041f805(gp4::Regs* r) {
     r->ebx = 0x006380d8u;
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0041f805, FUN_0041f805, "regs(esi:ptr[0x3f8]:bytes) -> (eax, ecx, edx, ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_004178e0+integ_004200a7+wheel_004205a0+lim_00420e6b")
+GP4_IMPL(0x0041f805, Susp_PrepForceTermsAndPlankContact_ESI, "regs(esi:ptr[0x3f8]:bytes) -> (eax, ecx, edx, ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_004178e0+integ_004200a7+wheel_004205a0+lim_00420e6b")

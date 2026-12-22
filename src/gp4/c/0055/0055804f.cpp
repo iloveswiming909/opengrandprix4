@@ -5,8 +5,9 @@
 // of the `add`). In mode 1 it reads the word at esi (esi += 2), sets its bits in the dword
 // 0x00870634 and clears them in 0x00870630; eax ends as the complement of the zero-extended word and
 // the flags are those of the last `and`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055804f
-void __cdecl FUN_0055804f(gp4::Regs* r) {
+void __cdecl TrackCmd_OpB2_ClearFlagsBBits(gp4::Regs* r) {
     if (GP4_GLOBAL(uint8_t, 0x0086857c) != 1u) {
         const uint32_t before = r->esi;
         r->esi = before + 2u;
@@ -21,4 +22,4 @@ void __cdecl FUN_0055804f(gp4::Regs* r) {
     r->eax = ~word;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(cleared));
 }
-GP4_IMPL(0x0055804f, FUN_0055804f, "regs(eax:u32, esi:ptr[8]:bytes) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c")
+GP4_IMPL(0x0055804f, TrackCmd_OpB2_ClearFlagsBBits, "regs(eax:u32, esi:ptr[8]:bytes) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c")

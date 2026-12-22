@@ -7,8 +7,9 @@
 //  - 0x00922504: 16 rows of 32 bytes, column col holds ((step * k) >> 12) + col for k = 1..16 down the
 //    column (rows 0x20 apart) where step = (((byte [0x00922500] >> 3) - col) << 12) / 16.
 // The flags are those of the final `cmp ecx, 0x20` (equal).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051bc7b
-void __cdecl FUN_0051bc7b(gp4::Regs* r) {
+void __cdecl PalShade_BuildD3D5BitTables_NoReader(gp4::Regs* r) {
     uint32_t scale = 0x1a80u;
     for (uint32_t row = 0u; row != 0x10u; ++row) {
         for (int32_t col = 0x1f; col >= 0; --col) {
@@ -43,4 +44,4 @@ void __cdecl FUN_0051bc7b(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(0x20u, 0x20u));
 }
-GP4_IMPL(0x0051bc7b, FUN_0051bc7b, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0051bc7b, PalShade_BuildD3D5BitTables_NoReader, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -31,8 +31,9 @@ static inline int32_t Scale15_0050ba49(int32_t value, int32_t bias) {
 // scales the words +0x60/+0x62 of the next record and of this one (+0x50 when flag word
 // +0x48 has 0x200/0x100) into 0xa69878..0xa69884, then picks a 16-bit id from +0x88,
 // +0x9c/+0x138 or +0x8a/+0x13e and stores (id << 16) | kind in *out (1) or -1 (0).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0050ba49
-int __stdcall FUN_0050ba49(int index, uint32_t* out) {
+int __stdcall TyreMarksBridge_GetRowAndEdgeU_MainSeg_Stdcall(int index, uint32_t* out) {
     Rec_0050ba49* rec = (Rec_0050ba49*)0x008943a0 + index;
     if ((uint32_t)rec >= GP4_GLOBAL(uint32_t, 0x00866ecc)) {
         rec = (Rec_0050ba49*)0x008943a0;
@@ -71,4 +72,4 @@ int __stdcall FUN_0050ba49(int index, uint32_t* out) {
     *out = result;
     return 1;
 }
-GP4_IMPL(0x0050ba49, FUN_0050ba49, "stdcall(i32[0..30], ptr[8]:bytes) -> i32; globals=layout=records_008943a0; gfields={0x0073d198:i32, 0x00a53ad0:u32{=0,1}, 0x0064594c:i32{=-1,0,1,2}, 0x00645950:u32{=0,1,2}, 0x008943e8*32/0x160:u16, 0x00894400*32/0x160:u16, 0x00894402*32/0x160:u16, 0x00894428*32/0x160:u16{0xffff,0x7fff}, 0x0089442a*32/0x160:u16{0xffff,0x7fff}, 0x0089443c*32/0x160:u16{0xffff,0x7fff}, 0x008944d8*32/0x160:u16{0xffff,0x7fff}, 0x008944de*32/0x160:u16{0xffff,0x7fff}}")
+GP4_IMPL(0x0050ba49, TyreMarksBridge_GetRowAndEdgeU_MainSeg_Stdcall, "stdcall(i32[0..30], ptr[8]:bytes) -> i32; globals=layout=records_008943a0; gfields={0x0073d198:i32, 0x00a53ad0:u32{=0,1}, 0x0064594c:i32{=-1,0,1,2}, 0x00645950:u32{=0,1,2}, 0x008943e8*32/0x160:u16, 0x00894400*32/0x160:u16, 0x00894402*32/0x160:u16, 0x00894428*32/0x160:u16{0xffff,0x7fff}, 0x0089442a*32/0x160:u16{0xffff,0x7fff}, 0x0089443c*32/0x160:u16{0xffff,0x7fff}, 0x008944d8*32/0x160:u16{0xffff,0x7fff}, 0x008944de*32/0x160:u16{0xffff,0x7fff}}")

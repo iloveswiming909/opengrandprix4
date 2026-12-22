@@ -30,6 +30,7 @@ struct Unknown_0063decc {
     uint32_t Unknown28;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00423160
 // Registers a new entry in the 16-entry table at 0x0063decc for the pair (dword esi+0x48, byte
 // [0x00609744]+0x6d), unless an active entry (dword +0 or +4 nonzero) already holds the same pair
@@ -39,7 +40,7 @@ struct Unknown_0063decc {
 // +0xc/+0x10/+0x14/+0x20, and bit 0 of dword +0. pushal/popal keep every register; the flags are
 // the last flag writer's: the matching compare (ZF|PF), 0x0041891a's when the table is full, or
 // the final "or".
-void __cdecl FUN_00423160(gp4::Regs* r) {
+void __cdecl SoundEvt_AddObjectHit_EAXforce_ESI(gp4::Regs* r) {
     const uint32_t weight = r->eax;
     uint8_t* source = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(GP4_GLOBAL(uint32_t, 0x00609744)));
@@ -97,4 +98,4 @@ void __cdecl FUN_00423160(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00423160, FUN_00423160, "regs(eax:u32, esi:ptr[0x68]:layout=key_00423160) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_0041891a+match_00423160")
+GP4_IMPL(0x00423160, SoundEvt_AddObjectHit_EAXforce_ESI, "regs(eax:u32, esi:ptr[0x68]:layout=key_00423160) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_0041891a+match_00423160")

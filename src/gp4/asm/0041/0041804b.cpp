@@ -24,8 +24,9 @@ static inline uint32_t cmpFlags32(uint32_t a, uint32_t b) {
 // when the record's byte +0x1ce bit 0 is set, the walk succeeded (CF clear) and edi lies in (pit start +
 // [0x62d24a]*0x160, pit end - [0x62d24c]*0x160]; otherwise the record's own link dword +0x1c. edi is
 // preserved for the caller.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041804b
-void __cdecl FUN_0041804b(gp4::Regs* r) {
+void __cdecl CarPhys_SelectGroundContactSeg_ESI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t entryEdi = r->edi;
 
@@ -59,4 +60,4 @@ void __cdecl FUN_0041804b(gp4::Regs* r) {
     r->edi = entryEdi;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041804b, FUN_0041804b, "regs(esi:ptr[0x1d8]:i32[-67108864..67106815], edi:rec[0x8943a0,0x160,0..25]) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=ring_00405a12+links_00405a12")
+GP4_IMPL(0x0041804b, CarPhys_SelectGroundContactSeg_ESI, "regs(esi:ptr[0x1d8]:i32[-67108864..67106815], edi:rec[0x8943a0,0x160,0..25]) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=ring_00405a12+links_00405a12")

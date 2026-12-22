@@ -3,8 +3,9 @@
 
 // Clears bit 7 of byte +9 in each of the forty 0x20-byte records starting at 0x00830bb4. ecx and edi are
 // saved and restored; `loop` writes no flag, so the flags are those of the last `add edi, 0x20`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005438a0
-void __cdecl FUN_005438a0(gp4::Regs* r) {
+void __cdecl Datalogging_ClearAllSelectFlags(gp4::Regs* r) {
     uint8_t* record = GP4_ARRAY(uint8_t, 0x00830bb4);
     uint32_t flags = 0u;
     for (uint32_t remaining = 0x28u; remaining != 0u; --remaining) {
@@ -14,4 +15,4 @@ void __cdecl FUN_005438a0(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x005438a0, FUN_005438a0, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=recs_005438a0")
+GP4_IMPL(0x005438a0, Datalogging_ClearAllSelectFlags, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=recs_005438a0")

@@ -18,8 +18,9 @@ static inline uint32_t cmpFlagsNoCarry(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00413d01
-void __cdecl FUN_00413d01(gp4::Regs* r) {
+void __cdecl Car_CheckWheelValuesOutOfRange_CF(gp4::Regs* r) {
     // Checks four pairs of dwords (|[+0x34c+4i]| <= [0x602084] and [0x602088] <= [+0x2ec+4i] <
     // [0x60208c], all signed). The first violation returns CF = 1 with the flags of the failing
     // cmp and eax = the compared value. If all four pass, bit 4 of byte [esi+0x203] is cleared
@@ -60,4 +61,4 @@ void __cdecl FUN_00413d01(gp4::Regs* r) {
     r->eax = eax;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00413d01, FUN_00413d01, "regs(esi:ptr[0x35c]:layout=rec_00413d01) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_00413d01")
+GP4_IMPL(0x00413d01, Car_CheckWheelValuesOutOfRange_CF, "regs(esi:ptr[0x35c]:layout=rec_00413d01) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_00413d01")

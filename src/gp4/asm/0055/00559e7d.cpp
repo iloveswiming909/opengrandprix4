@@ -8,8 +8,9 @@
 // 0x852c9c/0x852ca4, then runs the side-0 interpolation 0x00556791 (ebx = 0). The four globals it
 // borrowed (0x852cd4, 0x852ccc, 0x852d20, 0x852d24) are restored; pushal/popal returns every register,
 // so only the flags (the `or eax, eax` on the count, or the callee's when it runs) are an output.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00559e7d
-void __cdecl FUN_00559e7d(gp4::Regs* r) {
+void __cdecl TrackBound_InterpolateNegGap_EBX_EDI(gp4::Regs* r) {
     const uint32_t first = r->ebx;
     const uint32_t last = r->edi;
 
@@ -58,4 +59,4 @@ void __cdecl FUN_00559e7d(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00852d20) = savedCount;
     GP4_GLOBAL(uint32_t, 0x00852d24) = savedCursor;
 }
-GP4_IMPL(0x00559e7d, FUN_00559e7d, "regs(eax:u32, ebx:rec[0x8943a0,0x160,0..8], ecx:u32, edx:u32, esi:u32, edi:rel[ebx,0x160,-1..5], ebp:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=multiply_0040ce7b+lerp_00556791+ring_00555b28+geo_005558c6")
+GP4_IMPL(0x00559e7d, TrackBound_InterpolateNegGap_EBX_EDI, "regs(eax:u32, ebx:rec[0x8943a0,0x160,0..8], ecx:u32, edx:u32, esi:u32, edi:rel[ebx,0x160,-1..5], ebp:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=multiply_0040ce7b+lerp_00556791+ring_00555b28+geo_005558c6")

@@ -22,8 +22,9 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
 // Walks the 22 car records (stride 0x41c) at 0x0066fef0; every record whose byte at +0x25e is
 // 0xff goes through 0x00424cf5. The loop ends with ecx = 0 and esi one record past the array; the
 // flags are those of the last `add esi, 0x41c` (loop leaves them alone).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042504d
-void __cdecl FUN_0042504d(gp4::Regs* r) {
+void __cdecl PhysBody_EnsureCarBodySlotsAllCars(gp4::Regs* r) {
     gp4::Regs state = *r;
     state.st_in = 0;
     state.st_out = 0;
@@ -50,4 +51,4 @@ void __cdecl FUN_0042504d(gp4::Regs* r) {
     r->ebp = state.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042504d, FUN_0042504d, "regs() -> (ecx, esi, cf, pf, af, zf, sf, of); wall=1200; globals=layout=cars_0042504d+state_0042458b+state_00420e1d+blk_00424553+state_0066d8c0+state_0041bce9+state_00444517+state_00424a21+state_0043c4d9")
+GP4_IMPL(0x0042504d, PhysBody_EnsureCarBodySlotsAllCars, "regs() -> (ecx, esi, cf, pf, af, zf, sf, of); wall=1200; globals=layout=cars_0042504d+state_0042458b+state_00420e1d+blk_00424553+state_0066d8c0+state_0041bce9+state_00444517+state_00424a21+state_0043c4d9")

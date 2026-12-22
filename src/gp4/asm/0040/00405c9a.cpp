@@ -42,8 +42,9 @@ static inline void stepBack(gp4::Regs& c) {
 // then steps back once; a negative product walks backward until the product is non-negative.
 // ecx and ebx are returned shifted; eax/edx are those of the last 0x405e19; the flags are those
 // of the final instruction executed.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00405c9a
-void __cdecl FUN_00405c9a(gp4::Regs* r) {
+void __cdecl TrackSeg_WalkToSegContainingPoint_MainRoute_ECX_EBX_EDI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.ecx = static_cast<uint32_t>(static_cast<int32_t>(c.ecx) >> 11);
     c.ebx = static_cast<uint32_t>(static_cast<int32_t>(c.ebx) >> 11);
@@ -72,4 +73,4 @@ void __cdecl FUN_00405c9a(gp4::Regs* r) {
     r->edi = c.edi;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x00405c9a, FUN_00405c9a, "regs(ebx:i32[-0x4000000..0x3fff7ff], ecx:i32[-0x4000000..0x3fff7ff], edi:rec[0x8943a0,0x160,0..11]) -> (eax, ebx, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=layout=ring_00405a12")
+GP4_IMPL(0x00405c9a, TrackSeg_WalkToSegContainingPoint_MainRoute_ECX_EBX_EDI, "regs(ebx:i32[-0x4000000..0x3fff7ff], ecx:i32[-0x4000000..0x3fff7ff], edi:rec[0x8943a0,0x160,0..11]) -> (eax, ebx, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=layout=ring_00405a12")

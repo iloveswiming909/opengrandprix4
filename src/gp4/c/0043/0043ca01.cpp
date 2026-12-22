@@ -28,8 +28,9 @@ static inline uint32_t additionFlags32(uint32_t left, uint32_t right) {
         | ((~(left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043ca01
-void __cdecl FUN_0043ca01(gp4::Regs* r) {
+void __cdecl TyreChoice_Blend_ForecastWetTrackDry(gp4::Regs* r) {
     const uint32_t end = GP4_GLOBAL(uint32_t, 0x006227e0);
     const uint32_t start = GP4_GLOBAL(uint32_t, 0x006227dc);
     uint32_t result;
@@ -54,4 +55,4 @@ void __cdecl FUN_0043ca01(gp4::Regs* r) {
     r->edx = start;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043ca01, FUN_0043ca01, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0043ca01, TyreChoice_Blend_ForecastWetTrackDry, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

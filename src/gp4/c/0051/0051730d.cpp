@@ -4,8 +4,9 @@
 // (0x0051fcdb), then writes it as two display characters at [edi] (0x00517318, edi += 2).
 // The registers each call leaves carry into the next; registers and flags come back from the
 // second call.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051730d
-void __cdecl FUN_0051730d(gp4::Regs* r) {
+void __cdecl HudText_PutByteAsBcd2Digits_AL_EDI(gp4::Regs* r) {
     gp4::Regs state = *r;
     state.st_in = 0;
     state.st_out = 0;
@@ -21,4 +22,4 @@ void __cdecl FUN_0051730d(gp4::Regs* r) {
     r->ebp = state.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (state.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0051730d, FUN_0051730d, "regs(eax:u32, edi:ptr[0x10]:bytes) -> (eax, edi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0051730d, HudText_PutByteAsBcd2Digits_AL_EDI, "regs(eax:u32, edi:ptr[0x10]:bytes) -> (eax, edi, cf, pf, af, zf, sf, of)")

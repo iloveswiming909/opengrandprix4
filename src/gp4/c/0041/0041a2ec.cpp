@@ -40,8 +40,9 @@ static inline int32_t clampMagnitude(int32_t value, uint32_t limit) {
     return static_cast<int32_t>(magnitude);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041a2ec
-void __cdecl FUN_0041a2ec(gp4::Regs* r) {
+void __cdecl FFB_CalcSteeringForceAlt_ESI_Dead(gp4::Regs* r) {
     UnknownRecord_0041a2ec* self = reinterpret_cast<UnknownRecord_0041a2ec*>(static_cast<uintptr_t>(r->esi));
 
     GP4_GLOBAL(int32_t, 0x00603780) = 0x4a00 - GP4_GLOBAL(int32_t, 0x00603854);
@@ -107,4 +108,4 @@ void __cdecl FUN_0041a2ec(gp4::Regs* r) {
     r->eax = (static_cast<uint32_t>(clamped) & 0xffff0000u) | GP4_GLOBAL(uint16_t, 0x00638d20);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041a2ec, FUN_0041a2ec, "regs(esi:ptr[0x308]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0041a2ec")
+GP4_IMPL(0x0041a2ec, FFB_CalcSteeringForceAlt_ESI_Dead, "regs(esi:ptr[0x308]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0041a2ec")

@@ -30,8 +30,9 @@ static inline uint32_t addFlags(uint32_t left, uint32_t right) {
         | (result < left ? 1u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041ef48
-void __cdecl FUN_0041ef48(gp4::Regs* r) {
+void __cdecl TrackWet_WetnessForLaneColumn_RetEAX(gp4::Regs* r) {
     const uint32_t input = r->ebp;
     uint32_t result;
     uint32_t flags;
@@ -66,4 +67,4 @@ void __cdecl FUN_0041ef48(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041ef48, FUN_0041ef48, "regs(ebp:i32[-64..300]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0041ef48")
+GP4_IMPL(0x0041ef48, TrackWet_WetnessForLaneColumn_RetEAX, "regs(ebp:i32[-64..300]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0041ef48")

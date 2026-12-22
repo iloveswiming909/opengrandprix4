@@ -3,8 +3,9 @@
 
 // Runs 0x00524f0f only while the byte [0x00852d94] is nonzero. The flags are those of
 // `test byte [0x852d94], 0xff` when it is zero, else those 0x00524f0f leaves; every register is kept.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005249bb
-void __cdecl FUN_005249bb(gp4::Regs* r) {
+void __cdecl View_RunOneShotIfViewChanged(gp4::Regs* r) {
     const uint32_t value = GP4_GLOBAL(uint8_t, 0x00852d94);
     const uint32_t arith = gp4::flags::logic8(value);
     if (value == 0u) {
@@ -18,4 +19,4 @@ void __cdecl FUN_005249bb(gp4::Regs* r) {
     gp4::call_regs(0x00524f0f, c);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x005249bb, FUN_005249bb, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0040f5f3+order_00418f8f+gate_00524f0f")
+GP4_IMPL(0x005249bb, View_RunOneShotIfViewChanged, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0040f5f3+order_00418f8f+gate_00524f0f")

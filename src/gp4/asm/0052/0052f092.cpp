@@ -6,8 +6,9 @@
 // (clamped to 0x10, esi advanced by one) and the entries 0xa7c + n, 0xb3 and 0xac0 + n are drawn in that order,
 // then 0x0052f1f0 advances the line counter. The advanced esi is restored at the end; every other register and
 // the flags are whatever the last callee (0x0052f1f0) leaves. Assumes DF clear for the lodsb.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052f092
-void __cdecl FUN_0052f092(gp4::Regs* r) {
+void __cdecl FileInfo_PrintTrackLine_ESI(gp4::Regs* r) {
     const uint32_t advanced = r->esi + 1u;
     uint32_t count = *reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
 
@@ -34,4 +35,4 @@ void __cdecl FUN_0052f092(gp4::Regs* r) {
     c.esi = advanced;
     *r = c;
 }
-GP4_IMPL(0x0052f092, FUN_0052f092, "regs(esi:ptr[0x40]:u8[0..0x30]) -> (eax, ebx, esi, cf, pf, af, zf, sf, of); globals=layout=tab_00835846+lim_0052f1f0")
+GP4_IMPL(0x0052f092, FileInfo_PrintTrackLine_ESI, "regs(esi:ptr[0x40]:u8[0..0x30]) -> (eax, ebx, esi, cf, pf, af, zf, sf, of); globals=layout=tab_00835846+lim_0052f1f0")

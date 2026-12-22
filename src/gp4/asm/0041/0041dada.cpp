@@ -18,11 +18,13 @@ static inline uint32_t cmpZeroFlags32(uint32_t value) {
 // edi = a 0x160-byte track-segment record of the ring at 0x008943a0; edx = 3 selects the signed
 // step-count byte [edi+0x136], any other value [edi+0x137]. Steps along the ring (forward while the
 // 0x004074db ratio edx is >= 0x4000 and the count is positive, backward while it is negative and the
-// count is negative; the count in DAT_00627828 moves towards zero) and returns the final record in
+// count is negative; the count in g_nTrackSeg_StepBudget moves towards zero) and returns the final record in
 // edi, the last 0x004074db eax/ecx and the ratio edx clamped to 0..0x4000 with the flags of
 // "cmp edx, 0".
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nTrackSeg_StepBudget.
 // FUNCTION: GP4 0x0041dada
-void __cdecl FUN_0041dada(gp4::Regs* r) {
+void __cdecl TrackSeg_StepToSegContainingPoint_EDI(gp4::Regs* r) {
     uint32_t record = r->edi;
     const uint32_t selector = r->edx;
 
@@ -92,4 +94,4 @@ void __cdecl FUN_0041dada(gp4::Regs* r) {
     r->edi = record;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041dada, FUN_0041dada, "regs(edx:u32[2..3], edi:rec[0x8943a0,0x160,0..11]) -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=layout=ring_008943a0+state_0040759e+steps_0041dada")
+GP4_IMPL(0x0041dada, TrackSeg_StepToSegContainingPoint_EDI, "regs(edx:u32[2..3], edi:rec[0x8943a0,0x160,0..11]) -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=layout=ring_008943a0+state_0040759e+steps_0041dada")

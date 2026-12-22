@@ -3,8 +3,9 @@
 
 // Clears the bits of eax from the six mask dwords +0x2c..+0x40 of a record (the bit-set dwords of a
 // 0x160-byte ring record). eax is left as ~eax; the flags are those of the last `and [edi+0x3c], eax`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00556442
-void __cdecl FUN_00556442(gp4::Regs* r) {
+void __cdecl TrackFeat_ClearEAXbitsInAllSixWords_EDI(gp4::Regs* r) {
     const uint32_t keep = ~r->eax;
     const uint32_t edi = r->edi;
 
@@ -19,4 +20,4 @@ void __cdecl FUN_00556442(gp4::Regs* r) {
     r->eax = keep;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(last));
 }
-GP4_IMPL(0x00556442, FUN_00556442, "regs(eax:u32, edi:ptr[0x48]:bytes) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00556442, TrackFeat_ClearEAXbitsInAllSixWords_EDI, "regs(eax:u32, edi:ptr[0x48]:bytes) -> (eax, cf, pf, af, zf, sf, of)")

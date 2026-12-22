@@ -26,8 +26,9 @@ struct Unknown_Record {
 // Copies the high words of four per-slot tables (0x0066fb80 / 0x0066fbd8 / 0x0066fc30 / 0x0066fc88, one dword
 // per slot) for slot (byte +0x7c of the record in esi) - 1, wrapped to 0..63, into 0x007a9104..0x007a9110.
 // eax ends as the last value, edx as the slot index; the flags are those of the last shr.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00441706
-void __cdecl FUN_00441706(gp4::Regs* r) {
+void __cdecl Car_CopyPlankThicknessToGauge_ESI(gp4::Regs* r) {
     const Unknown_Record* record = reinterpret_cast<const Unknown_Record*>(static_cast<uintptr_t>(r->esi));
     const uint32_t slot = static_cast<uint8_t>(record->Index7C - 1u) & 0x3fu;
 
@@ -41,4 +42,4 @@ void __cdecl FUN_00441706(gp4::Regs* r) {
     r->edx = slot;
     r->eflags = (r->eflags & ~0x8d5u) | shr16Flags32(last);
 }
-GP4_IMPL(0x00441706, FUN_00441706, "regs(esi:ptr[0x84]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=slots_0066fb80")
+GP4_IMPL(0x00441706, Car_CopyPlankThicknessToGauge_ESI, "regs(esi:ptr[0x84]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=slots_0066fb80")

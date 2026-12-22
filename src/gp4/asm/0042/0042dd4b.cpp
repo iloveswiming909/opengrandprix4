@@ -64,6 +64,7 @@ static inline void finish(gp4::Regs* r, uint32_t eax, uint32_t flags) {
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042dd4b
 // Car pair esi / ebx (ebx, ecx, edx, ebp, esi, edi are saved and restored). The gap word [0x603e70] is
 // the +0xe2 difference of the two cars (or 0x0040dc8a when either has bit 1 of +0x9c). CF = 1 (stc) when
@@ -73,7 +74,7 @@ static inline void finish(gp4::Regs* r, uint32_t eax, uint32_t flags) {
 // negative), P = (min(+0x9a, 0x1000) * 4) * folded(+0x18 - +0x142) >> 14, plus the word [0x604404], moved
 // [0x603e5e] towards zero and clamped there (sign extended). CF = 0 (clc); the other flags are those of
 // the last cmp / test.
-void __cdecl FUN_0042dd4b(gp4::Regs* r) {
+void __cdecl AiTraffic_CalcLatClearanceToCarEBX_RetEAX_CF(gp4::Regs* r) {
     gp4::Regs s = *r;
     s.st_in = 0;
     s.st_out = 0;
@@ -138,4 +139,4 @@ void __cdecl FUN_0042dd4b(gp4::Regs* r) {
     }
     finish(r, static_cast<uint32_t>(result), flags);
 }
-GP4_IMPL(0x0042dd4b, FUN_0042dd4b, "regs(eax:u32, ebx:ptr[0x29c]:layout=car_00431ffb+car_004035c3+pos_00405cf8+car_0042b17e+car_0043c677+car_0042dd4b, ecx:u32, edx:u32, esi:ptr[0x29c]:layout=car_00431ffb+car_004035c3+pos_00405cf8+car_0042b17e+car_0043c677+car_0042dd4b, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+segw_0042b3fd")
+GP4_IMPL(0x0042dd4b, AiTraffic_CalcLatClearanceToCarEBX_RetEAX_CF, "regs(eax:u32, ebx:ptr[0x29c]:layout=car_00431ffb+car_004035c3+pos_00405cf8+car_0042b17e+car_0043c677+car_0042dd4b, ecx:u32, edx:u32, esi:ptr[0x29c]:layout=car_00431ffb+car_004035c3+pos_00405cf8+car_0042b17e+car_0043c677+car_0042dd4b, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+segw_0042b3fd")

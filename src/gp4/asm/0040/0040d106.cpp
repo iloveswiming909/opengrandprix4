@@ -6,6 +6,7 @@ struct Unknown_0040d106_Body {
     uint32_t Unknown44;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040d106
 // Scans the segment records esi, esi + 0x160, ... up to (excluding) ebx. For each record it clears
 // [0x62793c] / [0x627940] and runs the corner test 0x0040d01b (which sets CF when the record has to be
@@ -13,7 +14,7 @@ struct Unknown_0040d106_Body {
 // updates the maximum [0x627904] and the minimum [0x627900]. Bytes 0x627945 / 0x627947 are cleared once.
 // pushal / popal: every register is preserved; the loop ends with esi == ebx, so the flags are those of
 // the final equal compare (ZF = PF = 1).
-void __cdecl FUN_0040d106(gp4::Regs* r) {
+void __cdecl PitAdj_ScanPitSegRangeForOverlap_ESI_EBX(gp4::Regs* r) {
     const Unknown_0040d106_Body* body = reinterpret_cast<const Unknown_0040d106_Body*>(static_cast<uintptr_t>(r->edi));
     uint32_t segment = r->esi;
     const uint32_t end = r->ebx;
@@ -50,4 +51,4 @@ void __cdecl FUN_0040d106(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0040d106, FUN_0040d106, "regs(edi:rec[0x8943a0,0x160,0..27], esi:rec[0x8943a0,0x160,0..13], ebx:rel[esi,0x160,1..11]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+ptr_00627938+scan_00406d4b+lap_0040cf8c")
+GP4_IMPL(0x0040d106, PitAdj_ScanPitSegRangeForOverlap_ESI_EBX, "regs(edi:rec[0x8943a0,0x160,0..27], esi:rec[0x8943a0,0x160,0..13], ebx:rel[esi,0x160,1..11]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+ptr_00627938+scan_00406d4b+lap_0040cf8c")

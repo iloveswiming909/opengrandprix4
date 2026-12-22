@@ -17,8 +17,9 @@ static inline uint32_t shr1Flags(uint32_t value) {
 // (0x0053afa7) + ")". The result is drawn (0x0054d707, 0x0054d211) and the colours are restored (al = 0,
 // 0x7fff). One register block is threaded through every call; the push/pop pairs keep the cell
 // position (ebx) and the value (esi) across calls.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053ba4d
-void __cdecl FUN_0053ba4d(gp4::Regs* r) {
+void __cdecl MenuDraw_TrackListEntryWithLength(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -85,4 +86,4 @@ void __cdecl FUN_0053ba4d(gp4::Regs* r) {
     gp4::call_regs(0x0054cc96, c);
     *r = c;
 }
-GP4_IMPL(0x0053ba4d, FUN_0053ba4d, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:ptr[0x40]:{4:u16,6:u16,8:u16,0xa:u16,0xd:u8,0xe:ptr[8]:{0:u32{=0,1,2,3,4,5}}}, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+script_all_00835846+list_00549db9+pool_00549db9+textout_0054d211+items_0054d7c0+script_0053afa7+script_0054dab4; gfields={0x007ad8ac:u16{=0,1,0xffff}}")
+GP4_IMPL(0x0053ba4d, MenuDraw_TrackListEntryWithLength, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:ptr[0x40]:{4:u16,6:u16,8:u16,0xa:u16,0xd:u8,0xe:ptr[8]:{0:u32{=0,1,2,3,4,5}}}, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+script_all_00835846+list_00549db9+pool_00549db9+textout_0054d211+items_0054d7c0+script_0053afa7+script_0054dab4; gfields={0x007ad8ac:u16{=0,1,0xffff}}")

@@ -1,10 +1,12 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bCarBody_LargeTiltMode, g_nCarBody_LargeTiltLimit_NeverSet, g_nCarBody_PitchRelGround, g_nCarBody_RollRelGround.
 // FUNCTION: GP4 0x00420880
-// Sets byte DAT_00629bd0 to 0xff when max(|DAT_00638034|, |DAT_00638038|) is at
-// least DAT_00629bd8 (signed compare), else to 0. eax leaves holding the maximum
-// absolute value, edx |DAT_00638038| and the flags are those of the final compare.
-void __cdecl FUN_00420880(gp4::Regs* r) {
+// Sets byte g_bCarBody_LargeTiltMode to 0xff when max(|g_nCarBody_PitchRelGround|, |g_nCarBody_RollRelGround|) is at
+// least g_nCarBody_LargeTiltLimit_NeverSet (signed compare), else to 0. eax leaves holding the maximum
+// absolute value, edx |g_nCarBody_RollRelGround| and the flags are those of the final compare.
+void __cdecl CarBody_UpdateLargeTiltMode(gp4::Regs* r) {
     int32_t a = GP4_GLOBAL(int32_t, 0x00638034);
     if (a < 0) {
         a = (int32_t)(0u - (uint32_t)a);
@@ -37,4 +39,4 @@ void __cdecl FUN_00420880(gp4::Regs* r) {
     r->edx = (uint32_t)b;
     r->eflags = fl;
 }
-GP4_IMPL(0x00420880, FUN_00420880, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00420880, CarBody_UpdateLargeTiltMode, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

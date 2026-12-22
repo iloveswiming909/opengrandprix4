@@ -22,8 +22,9 @@ static inline uint32_t wrappedRow(uint8_t number) {
 // in [0x006227a0]; otherwise it is the byte +0x7f. 0x004411f7 then searches the column for the car row from
 // the level table entry [0x006f2cc4 + 4 * level], the column byte is stored in 0x0066d936[row] and 0x004415c9
 // refreshes the car. Registers are restored; the flags are those 0x004415c9 leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00441304
-void __cdecl FUN_00441304(gp4::Regs* r) {
+void __cdecl TyreSet_ChooseSetAtNonRacePitStop_ESI(gp4::Regs* r) {
     Unknown_Car* car = reinterpret_cast<Unknown_Car*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs c = *r;
@@ -63,4 +64,4 @@ void __cdecl FUN_00441304(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00441304, FUN_00441304, "regs(esi:ptr[0x240]:layout=lvl_00431d1f) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=levels_006f2cc4+tbl_0066d94c+trk_007ad894+circ_007adb50+state_0043c1ba+state_0043c31b+state_0043ca8b+state_0043c4d9+counter_0040f0dd+tabs_004413b7+scale_0066ec60")
+GP4_IMPL(0x00441304, TyreSet_ChooseSetAtNonRacePitStop_ESI, "regs(esi:ptr[0x240]:layout=lvl_00431d1f) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=levels_006f2cc4+tbl_0066d94c+trk_007ad894+circ_007adb50+state_0043c1ba+state_0043c31b+state_0043ca8b+state_0043c4d9+counter_0040f0dd+tabs_004413b7+scale_0066ec60")

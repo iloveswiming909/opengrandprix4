@@ -11,8 +11,9 @@
 // edx comes back 0; the flags are those of the last writer on the path.
 static __declspec(noinline) bool IsEvent5Or6(uint32_t event) { return event == 5u || event == 6u; }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053ef65
-void __cdecl FUN_0053ef65(gp4::Regs* r) {
+void __cdecl ChatMenu_Send_Handler(gp4::Regs* r) {
     const uint32_t event = r->edx;
     const uint32_t item = r->esi;
     uint32_t arith;
@@ -49,4 +50,4 @@ void __cdecl FUN_0053ef65(gp4::Regs* r) {
     c.eflags = gp4::flags::merge(c.eflags, arith);
     *r = c;
 }
-GP4_IMPL(0x0053ef65, FUN_0053ef65, "regs(eax:u32, edx:u32{1,5,6,0,1,5,6}, ebx:ptr[8]:layout=cell_005292c0, esi:ptr[0x40]:layout=item_00529148) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0053ef65, ChatMenu_Send_Handler, "regs(eax:u32, edx:u32{1,5,6,0,1,5,6}, ebx:ptr[8]:layout=cell_005292c0, esi:ptr[0x40]:layout=item_00529148) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

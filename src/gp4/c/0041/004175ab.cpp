@@ -15,14 +15,16 @@ static inline uint32_t subtractionFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nPhys_Dead_MinSubsteps, g_nPhys_Dead_SubstepInput, g_nPhys_StepDt, g_wPhys_Dead_SubstepCount, g_wPhys_Dead_SubstepScale, g_wPhys_Dead_SubstepTerm.
 // FUNCTION: GP4 0x004175ab
-// Computes DAT_00602080 (a small positive count, stored as a word) as the maximum of
-//   1, (DAT_0060384c + 0x2aa) / 0x555, (if record flag 8) (DAT_0060384c + 0x200) / 0x400,
-//   a clamped 16-bit fixed-point chain on DAT_00637f68 / DAT_0060384c / DAT_00602c10 (+1, low byte),
-//   DAT_00601d1c
+// Computes g_wPhys_Dead_SubstepCount (a small positive count, stored as a word) as the maximum of
+//   1, (g_nPhys_StepDt + 0x2aa) / 0x555, (if record flag 8) (g_nPhys_StepDt + 0x200) / 0x400,
+//   a clamped 16-bit fixed-point chain on g_nPhys_Dead_SubstepInput / g_nPhys_StepDt / g_wPhys_Dead_SubstepScale (+1, low byte),
+//   g_nPhys_Dead_MinSubsteps
 // where every 16x16 imul keeps dx:ax shifted left (3 or 2 bits) and then only dx.
-// DAT_00602c0c receives the intermediate magnitude word.
-void __cdecl FUN_004175ab(gp4::Regs* r) {
+// g_wPhys_Dead_SubstepTerm receives the intermediate magnitude word.
+void __cdecl Phys_Dead_CalcSubstepCount_ESI(gp4::Regs* r) {
     void* record = reinterpret_cast<void*>(static_cast<uintptr_t>(r->esi));
 
     int32_t ecx = 1;
@@ -79,4 +81,4 @@ void __cdecl FUN_004175ab(gp4::Regs* r) {
     r->ebp = ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004175ab, FUN_004175ab, "regs(esi:ptr[0xf0]:bytes) -> (eax,ecx,edx,ebp,cf,pf,af,zf,sf,of); globals=fuzz:i32")
+GP4_IMPL(0x004175ab, Phys_Dead_CalcSubstepCount_ESI, "regs(esi:ptr[0xf0]:bytes) -> (eax,ecx,edx,ebp,cf,pf,af,zf,sf,of); globals=fuzz:i32")

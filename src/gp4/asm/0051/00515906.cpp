@@ -11,8 +11,9 @@ static __declspec(noinline) uint32_t TableEntry(const uint32_t* table, uint32_t 
     return table[index];
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00515906
-void __cdecl FUN_00515906(gp4::Regs* r) {
+void __cdecl LcdElem13_SplitOrBestRefTime_ESI(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     uint32_t idx = rec[0x74];
@@ -51,4 +52,4 @@ void __cdecl FUN_00515906(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(cleared));
 }
-GP4_IMPL(0x00515906, FUN_00515906, "regs(esi:ptr[0x430]:u32{0,1,2,0x20000000,0x20000,0xffffffff}) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00515906, LcdElem13_SplitOrBestRefTime_ESI, "regs(esi:ptr[0x430]:u32{0,1,2,0x20000000,0x20000,0xffffffff}) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -35,6 +35,7 @@ static inline int32_t clampMagnitude(int32_t value) {
     return static_cast<int32_t>(magnitude);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041f353
 // Uses the four dwords +0x174, +0x474, +0x774, +0xa74 of the 0x006380d8 block (two pairs).
 // Subtracts from 0x00638044, 0x00638034 and 0x00638038 quotients of the pair sums/differences
@@ -42,7 +43,7 @@ static inline int32_t clampMagnitude(int32_t value) {
 // 0x00638dac and 0x00638db0. Leaves ebx = 0x006380d8, ecx = second pair average,
 // ebp = clamped second difference, edx = third quotient, eax = last sum and the flags of
 // the final "sub [0x00638038], eax".
-void __cdecl FUN_0041f353(gp4::Regs* r) {
+void __cdecl CarBody_ShiftByWheelHeightChanges(gp4::Regs* r) {
     uint8_t* block = GP4_ARRAY(uint8_t, 0x006380d8);
     int32_t rem;
 
@@ -79,4 +80,4 @@ void __cdecl FUN_0041f353(gp4::Regs* r) {
     r->ebp = static_cast<uint32_t>(diffZ);
     r->eflags = (r->eflags & ~0x8d5u) | subtractFlags32(before, total);
 }
-GP4_IMPL(0x0041f353, FUN_0041f353, "regs() -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=recs_006380d8")
+GP4_IMPL(0x0041f353, CarBody_ShiftByWheelHeightChanges, "regs() -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=recs_006380d8")

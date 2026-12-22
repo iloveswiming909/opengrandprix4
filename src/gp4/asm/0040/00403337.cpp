@@ -36,6 +36,7 @@ static inline uint32_t mulQ14(uint32_t a, uint32_t b) {
     return static_cast<uint32_t>(static_cast<uint64_t>(product) >> 14);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00403337
 // Interpolates (weight eax, Q14) between two lookups of 0x004032cb on the 0x160-byte segment
 // record in edi (word +0xaa / +0x132 and the next record's +0xaa / +0x132 = +0x20a / +0x292,
@@ -46,7 +47,7 @@ static inline uint32_t mulQ14(uint32_t a, uint32_t b) {
 // (record values blended by [0x00627830], plus a second blend by [0x00627834] when the last
 // lookup was slot +8, i.e. edx == 5), edx = the last 0x004032cb's edx. The flags are those of
 // "cmp edx, 5" or of the final "add ecx, eax".
-void __cdecl FUN_00403337(gp4::Regs* r) {
+void __cdecl Kerb_CalcHeightAtLateralDist_EDI(gp4::Regs* r) {
     const uint32_t weight = r->eax;
     const uint32_t mode = r->edx;
     const uint32_t record = r->edi;
@@ -113,4 +114,4 @@ void __cdecl FUN_00403337(gp4::Regs* r) {
     r->edx = lookupEdx;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00403337, FUN_00403337, "regs(eax:u32, ecx:i32[-64..64], edx:u32[2..4], edi:ptr[0x2b8]:i16[0..63]) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=multiply_0040ce7b")
+GP4_IMPL(0x00403337, Kerb_CalcHeightAtLateralDist_EDI, "regs(eax:u32, ecx:i32[-64..64], edx:u32[2..4], edi:ptr[0x2b8]:i16[0..63]) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=multiply_0040ce7b")

@@ -18,8 +18,9 @@ static inline uint32_t StreamSWord(uint32_t s) {
 // slot 0x6f316c), bit 0x40 three more. More than 33 entries or none at all is an assertion (int3).
 // The entry count goes to 0x6f3ad8 (and ebx); esi ends after the terminator, eax holds 0xffff in ax,
 // edi/edx are those of the last 0x0055ac8a; the flags are those of `cmp ebx, 0`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055ab0e
-void __cdecl FUN_0055ab0e(gp4::Regs* r) {
+void __cdecl TrackCam_ParseCameraRecords_ESI(gp4::Regs* r) {
     gp4::Regs c = *r;
     uint32_t s = r->esi;
     uint32_t eax = r->eax;
@@ -133,4 +134,4 @@ void __cdecl FUN_0055ab0e(gp4::Regs* r) {
     r->esi = s;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(n, 0u));
 }
-GP4_IMPL(0x0055ab0e, FUN_0055ab0e, "regs(esi:ptr[0x600]:layout=stream_0055ab0e) -> (eax, ebx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=stream_0055ab0e")
+GP4_IMPL(0x0055ab0e, TrackCam_ParseCameraRecords_ESI, "regs(esi:ptr[0x600]:layout=stream_0055ab0e) -> (eax, ebx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=stream_0055ab0e")

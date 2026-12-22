@@ -3,12 +3,13 @@
 
 using gp4::x87::Ext;
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00431e58
 // For every group in the pointer table at 0x0062a970 (ends at 0xffffffff), each 16-byte record
 // at group+8 (count at group+4) gets +6 = (word0 * [627894]) >> 14 and +8 = a scaled arctangent
 // of tan(clamp(word1, +-0x3800) * k1) * [627894] * k2.
 // pushal ... popal restores every register; the exit is the `cmp ebx, -1` that found the sentinel.
-void __cdecl FUN_00431e58(gp4::Regs* r) {
+void __cdecl PitBox_ScaleAllProfilesForTrack(gp4::Regs* r) {
     const int32_t scale = GP4_GLOBAL(int32_t, 0x00627894);
 
     for (uint32_t index = 0;; ++index) {
@@ -55,4 +56,4 @@ void __cdecl FUN_00431e58(gp4::Regs* r) {
     // cmp ebx, -1 found the sentinel: result 0 -> ZF = PF = 1, CF = AF = SF = OF = 0
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x00431e58, FUN_00431e58, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_00431e58")
+GP4_IMPL(0x00431e58, PitBox_ScaleAllProfilesForTrack, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_00431e58")

@@ -24,13 +24,14 @@ static __declspec(noinline) uint8_t* WorkRecord() {
     return GP4_ARRAY(uint8_t, 0x00639204);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00412938
 // Copies the state of the working record (ebx = 0x00639204: bit 3 of +0x71 -> edx = -1/0, dword
 // +0x1a0 -> eax, byte +0x294 -> ecx) into the car record at esi through 0x00429284, with eax forced
 // to 0x4000 when byte 0x0063964a is set or the working record has +0x8d bit 1 without +0x9c bit 1.
 // [0x00601ba6] is 0xff and [0x00601b34] the car's word +0x66 during the call. Stores eax to dword
 // +0x1a0, cl to byte +0x294 and bit 3 of +0x71 from the sign of edx.
-void __cdecl FUN_00412938(gp4::Regs* r) {
+void __cdecl SteerProbe_CopyLineRatioToTarget_ESI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* work = WorkRecord();
 
@@ -76,4 +77,4 @@ void __cdecl FUN_00412938(gp4::Regs* r) {
     r->edx = call.edx;
     r->eflags = (r->eflags & ~kArithFlags) | flags;
 }
-GP4_IMPL(0x00412938, FUN_00412938, "regs(esi:ptr[0x2a0]:bytes, edi:u32) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+widths_00852c44+work_00639204")
+GP4_IMPL(0x00412938, SteerProbe_CopyLineRatioToTarget_ESI, "regs(esi:ptr[0x2a0]:bytes, edi:u32) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+widths_00852c44+work_00639204")

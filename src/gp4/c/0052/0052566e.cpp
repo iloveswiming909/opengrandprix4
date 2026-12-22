@@ -11,8 +11,9 @@
 //     the pointer chain [[0x00679d30] + 0x1c] addresses from [0x00679b5c] - 0x8000 is taken as an
 //     absolute value: below [0x006f3bfc] it sets [0x006f3c00] = 0xff and [0x006f3b88] =
 //     [0x0066d814] + [0x006f3b8c], else it clears [0x006f3c01]; CF = 1 either way.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052566e
-void __cdecl FUN_0052566e(gp4::Regs* r) {
+void __cdecl TrackCam_IsTargetFar_ArmHold_CF(gp4::Regs* r) {
     const int32_t sign = GP4_GLOBAL(int32_t, 0x006f3ae0);
     uint32_t fl = gp4::flags::logic32(static_cast<uint32_t>(sign));
     uint32_t carry = 1u;
@@ -80,4 +81,4 @@ void __cdecl FUN_0052566e(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, (fl & ~1u) | carry);
 }
-GP4_IMPL(0x0052566e, FUN_0052566e, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x006f3ae0:i32{=-1,0,1,-5}, 0x006f3ae4:i32{=0,4,8,12,20,30}, 0x006f3990:i32{=0,4,8,12,20}, 0x006f399c:i32{=0,4,8,12,20,30}, 0x006f3b90:i32{=0,3,8,15,40}, 0x006f3c00:u8{=0,0xff}, 0x006f3c01:u8{=0,0xff,0xff}, 0x006f3c03:u8{=0,0xff}, 0x00679b5c:u16{=0,1,0xffff,2}, 0x006f3bfc:u16{=0,1,3,4,0x100,0x200}, 0x00679d30:ptr[0x40]:{0x1c:ptr[8]:{0:u16{=0x8000,0x8003,0x7ffd,0x8100,0}}}}")
+GP4_IMPL(0x0052566e, TrackCam_IsTargetFar_ArmHold_CF, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x006f3ae0:i32{=-1,0,1,-5}, 0x006f3ae4:i32{=0,4,8,12,20,30}, 0x006f3990:i32{=0,4,8,12,20}, 0x006f399c:i32{=0,4,8,12,20,30}, 0x006f3b90:i32{=0,3,8,15,40}, 0x006f3c00:u8{=0,0xff}, 0x006f3c01:u8{=0,0xff,0xff}, 0x006f3c03:u8{=0,0xff}, 0x00679b5c:u16{=0,1,0xffff,2}, 0x006f3bfc:u16{=0,1,3,4,0x100,0x200}, 0x00679d30:ptr[0x40]:{0x1c:ptr[8]:{0:u16{=0x8000,0x8003,0x7ffd,0x8100,0}}}}")

@@ -118,9 +118,9 @@ static __declspec(noinline) void emitQuads_0047c3b0(Vertex_0047c3b0** cursor, ui
 }
 
 // FUNCTION: GP4 0x0047c3b0
-int __cdecl FUN_0047c3b0(Vertex_0047c3b0** cursor, uint8_t* obj, const void* matrix, int frame) {
+int __cdecl Sprite_EmitJitteredQuads(Vertex_0047c3b0** cursor, uint8_t* obj, const void* matrix, int frame) {
     emitQuads_0047c3b0(cursor, obj, matrix, frame, (float*)&obj, (int*)&cursor);
     return 4;
 }
-GP4_IMPL(0x0047c3b0, FUN_0047c3b0,
+GP4_IMPL(0x0047c3b0, Sprite_EmitJitteredQuads,
          "cdecl(ptr[0x10]:{0:ptr[0x140]:bytes}, ptr[0x70]:bytes, ptr[0x48]:f32, i32) -> i32")

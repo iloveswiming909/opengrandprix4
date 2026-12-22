@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005486f7
 // Sums per-car score words in pairs. The 22 per-car entries are visited in order (esi = 0..21):
 // an entry whose state byte 0x007c2a74[esi] is 1 and whose car number (0x007c2a48[esi] & 0x3f) - 1
@@ -9,7 +10,7 @@
 // Register interface: ebx keeps the last car-number based value computed (the caller's ebx when no
 // entry qualified), esi ends at 0x16, edi one word past the sums, ecx 0, edx the last pair's sum.
 // The flags that escape are those of the final `add edi, 2`.
-void __cdecl FUN_005486f7(gp4::Regs* r) {
+void __cdecl Champ_CalcTeamPoints(gp4::Regs* r) {
     uint32_t ebx = r->ebx;
     uint32_t esi = 0u;
     uint32_t edx = 0u;
@@ -42,4 +43,4 @@ void __cdecl FUN_005486f7(gp4::Regs* r) {
     r->edi = edi;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x005486f7, FUN_005486f7, "regs(ebx:u32) -> (ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=state_0040dfe9+tabs_0043ced2")
+GP4_IMPL(0x005486f7, Champ_CalcTeamPoints, "regs(ebx:u32) -> (ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=state_0040dfe9+tabs_0043ced2")

@@ -1,5 +1,6 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043d38f
 // edi = 0x160-byte track-segment record. Two vector lengths (0x0043d27c -> word 0x006077d8,
 // 0x0043d2c4 -> word 0x006077da) are negated/scaled by 8, then two running counters
@@ -11,7 +12,7 @@
 // ebp ends as the step, ecx keeps its upper half and holds +0x16 + 0x340 in cx, eax is the 16-bit
 // +0x16 - 0x340, edx is the mask, ebx is only changed by 0x0043d30c; the flags are those of
 // "or dl, dl" (mask zero) or of 0x0043d30c.
-void __cdecl FUN_0043d38f(gp4::Regs* r) {
+void __cdecl TrackSeg_CalcPassZoneBytes_EDI(gp4::Regs* r) {
     uint8_t* const rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
     gp4::call_regs(0x0043d27c, *r);
@@ -81,4 +82,4 @@ void __cdecl FUN_0043d38f(gp4::Regs* r) {
         r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
     }
 }
-GP4_IMPL(0x0043d38f, FUN_0043d38f, "regs(edi:rec[0x8943a0,0x160,0..25], ebx:u32, ecx:u32) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_0043d30c+words_008943a0+tab_0043d5d8+rec_0043d38f")
+GP4_IMPL(0x0043d38f, TrackSeg_CalcPassZoneBytes_EDI, "regs(edi:rec[0x8943a0,0x160,0..25], ebx:u32, ecx:u32) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_0043d30c+words_008943a0+tab_0043d5d8+rec_0043d38f")

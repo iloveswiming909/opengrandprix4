@@ -25,8 +25,9 @@ static inline uint32_t cmpFlags(uint32_t left, uint32_t right) {
 // at 0x0062f410 / 0x0062f510 / 0x0062f4a0, the other at 0x0062f638 / 0x0062f738 / 0x0062f6c8.
 // The stack value x stays in 80 bits through every product and sum; x*x is formed once from the
 // 80-bit value. eax = the record address, edx = the last table, flags those of `cmp ecx, 2`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00411922
-void __cdecl FUN_00411922(gp4::Regs* r) {
+void __cdecl Tyre_Pacejka_PrepCamberTerms_ECX(gp4::Regs* r) {
     using namespace gp4::x87;
 
     const uint32_t index = r->ecx;
@@ -65,4 +66,4 @@ void __cdecl FUN_00411922(gp4::Regs* r) {
     r->edx = low ? 0x0062f4a0u : 0x0062f6c8u;
     r->eflags = (r->eflags & ~0x8d5u) | cmpFlags(index, 2u);
 }
-GP4_IMPL(0x00411922, FUN_00411922, "regs(ecx:u32[0..3], st0:f64) -> (eax, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00411922, Tyre_Pacejka_PrepCamberTerms_ECX, "regs(ecx:u32[0..3], st0:f64) -> (eax, edx, cf, pf, af, zf, sf, of)")

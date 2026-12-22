@@ -25,8 +25,9 @@ static inline uint32_t cmpFlags32(uint32_t left, uint32_t right) {
 // 0x0066fef0 + byte(+0x202) * 0x41c and finishes that copy with 0x418af8. CF is clear on success (esi ends
 // at the end of the source copy). On failure CF is set, eax holds the offending pointer and the other flags
 // are those of the failed compare.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0044580c
-void __cdecl FUN_0044580c(gp4::Regs* r) {
+void __cdecl NetSync_UnpackCarRecord_ESI_CF(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs rebase = *r;
@@ -91,4 +92,4 @@ void __cdecl FUN_0044580c(gp4::Regs* r) {
     r->esi = r->esi + count * 4u;
     r->eflags = (r->eflags & ~0x8d5u) | (finish.eflags & 0x8d4u);
 }
-GP4_IMPL(0x0044580c, FUN_0044580c, "regs(esi:ptr[0x41c]:u32[0x100..0x2000]) -> (eax, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=state_00418c68+ring_008943a0")
+GP4_IMPL(0x0044580c, NetSync_UnpackCarRecord_ESI_CF, "regs(esi:ptr[0x41c]:u32[0x100..0x2000]) -> (eax, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=state_00418c68+ring_008943a0")

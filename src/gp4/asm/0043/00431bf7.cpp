@@ -31,6 +31,7 @@ static inline int32_t clampInt(int32_t value, int32_t lo, int32_t hi) {
     return value;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00431bf7
 // Driver-assist step of the car at esi (pushal/popal: every register is preserved, the flags are those of the
 // last flag writer). eax < 0 steps down, otherwise up; edx selects what moves: 1 = the word +0x60 by +-0x40
@@ -38,7 +39,7 @@ static inline int32_t clampInt(int32_t value, int32_t lo, int32_t hi) {
 // 2 = the level byte +0x7f (up: max(level, 1) + 1 below 6; down: level - 1, replaced by 0x43c475's choice
 // below 2) followed by the stage bytes of 0x66d936 chosen through 0x4411f7 for the car's slot, any other
 // value = the 0..3 offset (+0x198 - +0x136 +- 1) via 0x431a5a.
-void __cdecl FUN_00431bf7(gp4::Regs* r) {
+void __cdecl PitLcd_ChangeStrategyRow_EAXdir_EDXrow_ESI(gp4::Regs* r) {
     uint8_t* const car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     gp4::Regs st = *r;
     st.st_in = 0;
@@ -132,4 +133,4 @@ void __cdecl FUN_00431bf7(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00431bf7, FUN_00431bf7, "regs(eax:i32[-3..3], edx:u32[0..3], esi:ptr[0x1e8]:layout=lvl_00431d1f) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=counter_0040f0dd+tbl_0066d94c+levels_006f2cc4+trk_007ad894+circ_007adb50")
+GP4_IMPL(0x00431bf7, PitLcd_ChangeStrategyRow_EAXdir_EDXrow_ESI, "regs(eax:i32[-3..3], edx:u32[0..3], esi:ptr[0x1e8]:layout=lvl_00431d1f) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=counter_0040f0dd+tbl_0066d94c+levels_006f2cc4+trk_007ad894+circ_007adb50")

@@ -13,8 +13,9 @@ static inline uint32_t* MaskWord(uint32_t* base, uint32_t bit) {
     return base + (static_cast<int32_t>(bit) >> 5);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00518ba7
-void __cdecl FUN_00518ba7(gp4::Regs* r) {
+void __cdecl SoundChan_Stop_EAX(gp4::Regs* r) {
     const uint32_t channel = r->eax;
 
     if (channel == 0xffffffffu) {
@@ -40,4 +41,4 @@ void __cdecl FUN_00518ba7(gp4::Regs* r) {
     const uint32_t flags = (gp4::flags::sub32(channel, 0xffffffffu) & ~static_cast<uint32_t>(gp4::flags::CF)) | old_bit;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00518ba7, FUN_00518ba7, "regs(eax:i32[-1..15]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00518ba7, SoundChan_Stop_EAX, "regs(eax:i32[-1..15]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

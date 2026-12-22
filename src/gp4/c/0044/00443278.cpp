@@ -32,8 +32,9 @@ static inline uint32_t incFlags32(uint32_t value) {
 // Scans the [0x0066d8ec] key bytes at 0x0066d8f4 (a set bit 7 skips the entry) and hands each to 0x0044329f until
 // one reports carry. Returns CF set when found (flags of that call), otherwise CF clear with the flags of the
 // last `inc esi` (or of `or ecx, ecx` when the count is zero). pushal / popal restore every register.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00443278
-void __cdecl FUN_00443278(gp4::Regs* r) {
+void __cdecl Field_AnyAiDriverWithoutTime_CF(gp4::Regs* r) {
     uint32_t count = GP4_GLOBAL(uint32_t, 0x0066d8ec);
     uint32_t flags = logicFlags32(count);
     uint32_t carry = 0u;
@@ -65,4 +66,4 @@ void __cdecl FUN_00443278(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | (flags & ~1u) | carry;
 }
-GP4_IMPL(0x00443278, FUN_00443278, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=flags_0066d909+keys_0044329f+list_00443278")
+GP4_IMPL(0x00443278, Field_AnyAiDriverWithoutTime_CF, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=flags_0066d909+keys_0044329f+list_00443278")

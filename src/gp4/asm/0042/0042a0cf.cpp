@@ -19,11 +19,13 @@ static inline uint32_t compareFlags32(uint32_t left, uint32_t right) {
         | ((((left ^ right) & (left ^ result)) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
-// Adds eax to the signed word at esi+0xb6, clamps the sum to [DAT_006223f4, 0x7fff] (upper clamp
+// Adds eax to the signed word at esi+0xb6, clamps the sum to [g_nAiMistakePressure_Min, 0x7fff] (upper clamp
 // first, then the lower bound wins) and stores the low word back. eax = the clamped value; edx is
 // saved and restored; the flags are those of the final `cmp eax, [0x6223f4]`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nAiMistakePressure_Min.
 // FUNCTION: GP4 0x0042a0cf
-void __cdecl FUN_0042a0cf(gp4::Regs* r) {
+void __cdecl Car_AddAiMistakePressure_EAX(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     int32_t value = static_cast<int32_t>(r->eax) + static_cast<int32_t>(GP4_FIELD(int16_t, record, 0xb6));
     if (value > 0x7fff) {
@@ -39,4 +41,4 @@ void __cdecl FUN_0042a0cf(gp4::Regs* r) {
     r->eax = static_cast<uint32_t>(value);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042a0cf, FUN_0042a0cf, "regs(eax:i32, esi:ptr[0xbe]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0042a0cf, Car_AddAiMistakePressure_EAX, "regs(eax:i32, esi:ptr[0xbe]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

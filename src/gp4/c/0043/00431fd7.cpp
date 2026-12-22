@@ -19,11 +19,13 @@ static inline uint32_t cmpFlags32(uint32_t lhs, uint32_t rhs) {
         | ((((lhs ^ rhs) & (lhs ^ result)) >> 31) != 0u ? 0x800u : 0u);
 }
 
-// When DAT_0062a96c is not -1, runs the group reset 0x00431f6e with eax = DAT_0062a96c (the group
-// index) and edx = DAT_0062a968 (the record base), then marks it done with -1. With -1 the flags
+// When g_nPitBox_LastWrittenMode is not -1, runs the group reset 0x00431f6e with eax = g_nPitBox_LastWrittenMode (the group
+// index) and edx = g_dwPitBox_LastWrittenBoxSegPtr (the record base), then marks it done with -1. With -1 the flags
 // are those of the compare (equal).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dwPitBox_LastWrittenBoxSegPtr, g_nPitBox_LastWrittenMode.
 // FUNCTION: GP4 0x00431fd7
-void __cdecl FUN_00431fd7(gp4::Regs* r) {
+void __cdecl PitBox_RestoreLastWrittenProfileSegs(gp4::Regs* r) {
     const uint32_t group = GP4_GLOBAL(uint32_t, 0x0062a96c);
     r->eflags = (r->eflags & ~0x8d5u) | cmpFlags32(group, 0xffffffffu);
     if (group == 0xffffffffu) {
@@ -34,4 +36,4 @@ void __cdecl FUN_00431fd7(gp4::Regs* r) {
     gp4::call_regs(0x00431f6e, *r);
     GP4_GLOBAL(uint32_t, 0x0062a96c) = 0xffffffffu;
 }
-GP4_IMPL(0x00431fd7, FUN_00431fd7, "regs() -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=state_00431fd7")
+GP4_IMPL(0x00431fd7, PitBox_RestoreLastWrittenProfileSegs, "regs() -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=state_00431fd7")

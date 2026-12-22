@@ -7,13 +7,15 @@ static inline int32_t mulShr(int32_t a, int32_t b) {
     return static_cast<int32_t>(static_cast<uint32_t>(static_cast<uint64_t>(product) >> N));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nBrakeTemp_HeatGainQ14, g_nSimTimeStep_fx16.
 // FUNCTION: GP4 0x004351c2
 // Updates the four saturating bytes at +0x2a4..+0x2a7 from the dwords at +0x2ec..+0x2f8, the word at
 // +0x1e2 (taken as 0x4000 - w for the first two entries), the word at +0x9a and the word at +0x24a
-// (limited to 0x3800), scaled by DAT_00601c78/7c/80 and DAT_00603854. On exit ecx = 4, edx = the old
+// (limited to 0x3800), scaled by g_nBrakeTemp_HeatGainQ14/7c/80 and g_nSimTimeStep_fx16. On exit ecx = 4, edx = the old
 // byte at +0x2a7, ebp = the word at +0x1e2, eax = the last stored byte and the flags are those of
 // the final "cmp ecx, 4" (ZF and PF set). ebx and edi are preserved.
-void __cdecl FUN_004351c2(gp4::Regs* r) {
+void __cdecl BrakeTemp_UpdateWheels_FullModel_ESI(gp4::Regs* r) {
     uint8_t* body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     const int32_t speed = GP4_FIELD(int16_t, body, 0x9a);
@@ -59,4 +61,4 @@ void __cdecl FUN_004351c2(gp4::Regs* r) {
     r->ebp = blend;
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x004351c2, FUN_004351c2, "regs(esi:ptr[0x304]:bytes) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004351c2, BrakeTemp_UpdateWheels_FullModel_ESI, "regs(esi:ptr[0x304]:bytes) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

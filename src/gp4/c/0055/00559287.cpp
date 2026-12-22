@@ -8,8 +8,9 @@
 // << 4 into +0x25) or to +0x1c (low nibble); dl is also or-ed into +0x92. Finally 0x00874b54 += the
 // word 0x00874b56. pushal/popal keeps every register except the low word of eax (= 0x00874b56); the
 // flags are those of the final `add word [0x874b54], ax` (or of 0x0055926c).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00559287
-void __cdecl FUN_00559287(gp4::Regs* r) {
+void __cdecl TrackFeatPat_SetSegValuesAndStepLevel_EBX_DL(gp4::Regs* r) {
     if (GP4_GLOBAL(uint8_t, 0x00874b3e) == 0u) {
         gp4::call_regs(0x0055926c, *r);
         return;
@@ -45,4 +46,4 @@ void __cdecl FUN_00559287(gp4::Regs* r) {
     r->eax = (r->eax & 0xffff0000u) | step;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add16(before, step));
 }
-GP4_IMPL(0x00559287, FUN_00559287, "regs(eax:u32, edx:u32{0x40,0x20,0,0xff,0x141}, ebx:ptr[0xa0]:u16{0,0,1,2,0x40,0x100,0x7fff,0xffff}) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00559287, TrackFeatPat_SetSegValuesAndStepLevel_EBX_DL, "regs(eax:u32, edx:u32{0x40,0x20,0,0xff,0x141}, ebx:ptr[0xa0]:u16{0,0,1,2,0x40,0x100,0x7fff,0xffff}) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

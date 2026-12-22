@@ -11,8 +11,9 @@
 // match count and text 0x81b; at x = [0x00830018] + 0x1b4 text 0x884 (+ the slot byte +0x15 unless +0x14 is 1)
 // follows. The cursor is then advanced by (0, 0x10) (0x0054cc0a). ecx is saved and restored; every other
 // register and the flags are what the callees leave.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054098f
-void __cdecl FUN_0054098f(gp4::Regs* r) {
+void __cdecl LinkMenu_DrawPlayerRow(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -94,4 +95,4 @@ void __cdecl FUN_0054098f(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x0054098f, FUN_0054098f, "regs(ecx:u32, edx:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a+kind_00541cdb+slotsel_00540884+host_00b1bb40+script_all_00835846+textout_0054d211+log_004fd730; gfields={0x00830810:u32[0..24], 0x007c2a1c*22/1:u8[0..21], 0x007c2a48*22/1:u8}")
+GP4_IMPL(0x0054098f, LinkMenu_DrawPlayerRow, "regs(ecx:u32, edx:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a+kind_00541cdb+slotsel_00540884+host_00b1bb40+script_all_00835846+textout_0054d211+log_004fd730; gfields={0x00830810:u32[0..24], 0x007c2a1c*22/1:u8[0..21], 0x007c2a48*22/1:u8}")

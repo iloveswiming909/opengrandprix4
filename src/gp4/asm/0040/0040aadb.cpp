@@ -26,8 +26,9 @@ static inline int32_t readValue(const uint16_t*& p, uint32_t header) {
 // a word that becomes 0x0062ac58 (scaled by 4) or 0x0062ac5a, a start value (0x0062ac64) and an
 // optional end value giving the per-step delta (0x0062ac68). CF = 1 and nothing else decoded
 // when the header is zero. esi advances past the record; ebp's low word holds the header.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040aadb
-void __cdecl FUN_0040aadb(gp4::Regs* r) {
+void __cdecl RacingLine_DecodeNextSection_ESI_CF(gp4::Regs* r) {
     const uint16_t* p = reinterpret_cast<const uint16_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t header = *p++;
     const uint32_t count = header & 0x7ffu;
@@ -89,4 +90,4 @@ void __cdecl FUN_0040aadb(gp4::Regs* r) {
     r->esi = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(p));
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040aadb, FUN_0040aadb, "regs(esi:ptr[0x40]:layout=stream_0040aadb, ebp:u32, edx:u32) -> (eax, edx, esi, ebp, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0040aadb, RacingLine_DecodeNextSection_ESI_CF, "regs(esi:ptr[0x40]:layout=stream_0040aadb, ebp:u32, edx:u32) -> (eax, edx, esi, ebp, cf, pf, af, zf, sf, of)")

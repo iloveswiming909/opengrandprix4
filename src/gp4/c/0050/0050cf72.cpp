@@ -7,8 +7,9 @@
 //   (((int16)[edi+0x176] + (int16)[edi+0x16]) >> 1) * [0x0073d198] >> 14
 // in 0x00948b58 (edx keeps the high half of the product) and loads edi from the dword table entry
 // [0x6975ec + idx]; the flags are those of the shrd with CF cleared (clc).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0050cf72
-void __cdecl FUN_0050cf72(gp4::Regs* r) {
+void __cdecl TrackWet_GetDryLineBrushAndLineColumn_CF(gp4::Regs* r) {
     const uint32_t index = GP4_GLOBAL(uint16_t, 0x009e239c);
     if (index == 0xffffu) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(index, 0xffffu) | gp4::flags::CF);
@@ -41,4 +42,4 @@ void __cdecl FUN_0050cf72(gp4::Regs* r) {
     r->edi = nextEdi;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0050cf72, FUN_0050cf72, "regs(eax:u32, edx:u32, edi:ptr[0x180]:i16[-3000..3000]) -> (eax, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x009e239c:u32{0xffff,0,1,2,3,5,9,17}}")
+GP4_IMPL(0x0050cf72, TrackWet_GetDryLineBrushAndLineColumn_CF, "regs(eax:u32, edx:u32, edi:ptr[0x180]:i16[-3000..3000]) -> (eax, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x009e239c:u32{0xffff,0,1,2,3,5,9,17}}")

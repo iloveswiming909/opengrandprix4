@@ -15,8 +15,9 @@ static inline uint32_t term(int32_t a, int32_t b, uint32_t* high) {
 // product is shifted right by 14, biased by 2 and rounded down to a multiple of 4. The dividends are
 // zero-extended (xor edx, edx). eax is the last result, edx the high half of the last product, ecx / ebp
 // the two scales; the flags are those of the last `and eax, 0xfffffffc`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00525eba
-void __cdecl FUN_00525eba(gp4::Regs* r) {
+void __cdecl ViewLayout_ScaleFrom640x480ToScreen(gp4::Regs* r) {
     int32_t remainder;
     const int32_t scaleX = gp4::idiv64(static_cast<int64_t>(GP4_GLOBAL(uint32_t, 0x007a8ea2) << 14), 0x280, &remainder);
     const int32_t scaleY = gp4::idiv64(static_cast<int64_t>(GP4_GLOBAL(uint32_t, 0x007a8ea6) << 14), 0x1e0, &remainder);
@@ -42,4 +43,4 @@ void __cdecl FUN_00525eba(gp4::Regs* r) {
     r->ebp = static_cast<uint32_t>(scaleY);
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(value));
 }
-GP4_IMPL(0x00525eba, FUN_00525eba, "regs() -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00525eba, ViewLayout_ScaleFrom640x480ToScreen, "regs() -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

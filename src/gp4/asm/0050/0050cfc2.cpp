@@ -8,8 +8,9 @@
 // where ebx is the table entry [0x6975ec + [0x9e21ba]] plus ((word [edi+0x1a] ^ 0x3f) & 0x3f) * 0x400;
 // dword k+4 becomes 0x10 - byte [edi' + byte [edi' + 0x10000 + d] + [0x9e7d94]] when the low byte
 // of d = q*4 + 0xc0 - [0x948b58] is negative, else 0 (edi' = the helper's new edi).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0050cfc2
-void __cdecl FUN_0050cfc2(gp4::Regs* r) {
+void __cdecl TrackWet_SampleBasePatternAndDryLinePerWheel_EAX_EDI(gp4::Regs* r) {
     using namespace gp4::flags;
     int32_t* const out = reinterpret_cast<int32_t*>(static_cast<uintptr_t>(r->eax));
     r->esi = r->eax;
@@ -67,4 +68,4 @@ void __cdecl FUN_0050cfc2(gp4::Regs* r) {
     for (int k = 0; k < 8; k++)
         out[k] = 0;
 }
-GP4_IMPL(0x0050cfc2, FUN_0050cfc2, "regs(eax:ptr[0x20]:i32[-12288..12288], edi:ptr[0x180]:i16[-64..64]) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); gfields={0x009e21ba:u16{=0,4,0xffff}, 0x009e239c:u16{=0,4,0xffff}, 0x006975ec*2/4:ptr[0x10800]:bytes, 0x00697609*2/4:i8[-3..0], 0x0073d198:i32[32768..65536]}")
+GP4_IMPL(0x0050cfc2, TrackWet_SampleBasePatternAndDryLinePerWheel_EAX_EDI, "regs(eax:ptr[0x20]:i32[-12288..12288], edi:ptr[0x180]:i16[-64..64]) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); gfields={0x009e21ba:u16{=0,4,0xffff}, 0x009e239c:u16{=0,4,0xffff}, 0x006975ec*2/4:ptr[0x10800]:bytes, 0x00697609*2/4:i8[-3..0], 0x0073d198:i32[32768..65536]}")

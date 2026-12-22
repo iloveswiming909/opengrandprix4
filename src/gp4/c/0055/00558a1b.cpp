@@ -9,8 +9,9 @@
 // saved and restored; ecx ends at 0 and edx holds the offset. The flags are those of the last
 // `dec ecx` (CF kept from the last cmp / sub), or of `or ecx, ecx` for an empty walk. In any other
 // mode only esi += 6 happens (flags of that add).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00558a1b
-void __cdecl FUN_00558a1b(gp4::Regs* r) {
+void __cdecl TrackCmd_OpB8_SetSegB4orB5ByteRange(gp4::Regs* r) {
     if (GP4_GLOBAL(uint8_t, 0x0086857c) != 2) {
         const uint32_t before = r->esi;
         r->esi = before + 6u;
@@ -40,4 +41,4 @@ void __cdecl FUN_00558a1b(gp4::Regs* r) {
     r->esi += 6u;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00558a1b, FUN_00558a1b, "regs(esi:ptr[8]:u16{0x8000,0,1,2,3,7,12,25,40}, ebx:rec[0x8943a0,0x160,0..29]) -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0")
+GP4_IMPL(0x00558a1b, TrackCmd_OpB8_SetSegB4orB5ByteRange, "regs(esi:ptr[8]:u16{0x8000,0,1,2,3,7,12,25,40}, ebx:rec[0x8943a0,0x160,0..29]) -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0")

@@ -3,8 +3,9 @@
 
 // strlen-like scan of a control-code-terminated string: counts the bytes >= 0x14 starting at esi
 // and returns the count in eax (esi unchanged). Flags are those of the final `sub eax, esi`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00546249
-void __cdecl FUN_00546249(gp4::Regs* r) {
+void __cdecl Text_SegmentLength_ESI_RetEAX(gp4::Regs* r) {
     const uint32_t start = r->esi;
     const uint8_t* cursor = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(start));
     while (*cursor >= 0x14u) {
@@ -14,4 +15,4 @@ void __cdecl FUN_00546249(gp4::Regs* r) {
     r->eax = end - start;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(end, start));
 }
-GP4_IMPL(0x00546249, FUN_00546249, "regs(esi:ptr[0x200]:bytes) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00546249, Text_SegmentLength_ESI_RetEAX, "regs(esi:ptr[0x200]:bytes) -> (eax, cf, pf, af, zf, sf, of)")

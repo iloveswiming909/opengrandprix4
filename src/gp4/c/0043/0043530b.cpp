@@ -25,8 +25,9 @@ static inline uint32_t parityFlag(uint32_t value) {
 // 0x62255c keeps the maximum (starting at 0x622564). Finally 0x622568 = clamp(0x62255c *
 // 0x622560 >> 14, 0, 0x4000). pushal/popal keep every register; the flags are those of the final
 // "cmp eax, 0" on the value already clamped to at most 0x4000.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043530b
-void __cdecl FUN_0043530b(gp4::Regs* r) {
+void __cdecl Spray_CalcFocusCarSprayFromCarsAhead(gp4::Regs* r) {
     GP4_GLOBAL(int32_t, 0x00622568) = 0;
     GP4_GLOBAL(int32_t, 0x00622570) = 0;
     GP4_GLOBAL(int32_t, 0x0062255c) = GP4_GLOBAL(int32_t, 0x00622564);
@@ -138,4 +139,4 @@ void __cdecl FUN_0043530b(gp4::Regs* r) {
     GP4_GLOBAL(int32_t, 0x00622568) = level;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043530b, FUN_0043530b, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+list_0066fe3c+gap_0043530b")
+GP4_IMPL(0x0043530b, Spray_CalcFocusCarSprayFromCarsAhead, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+list_0066fe3c+gap_0043530b")

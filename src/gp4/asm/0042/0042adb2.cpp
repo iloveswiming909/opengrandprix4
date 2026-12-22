@@ -35,8 +35,9 @@ static inline int32_t signedDivide64By32(uint32_t high, uint32_t low, int32_t di
     return static_cast<int32_t>((negativeDividend != negativeDivisor) ? 0u - quotient : quotient);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042adb2
-void __cdecl FUN_0042adb2(gp4::Regs* r) {
+void __cdecl Math_RelDiffAbsQ14_EAX_EDX_RetEAX(gp4::Regs* r) {
     uint32_t first = r->eax;
     uint32_t second = r->edx;
 
@@ -73,4 +74,4 @@ void __cdecl FUN_0042adb2(gp4::Regs* r) {
     r->eax = static_cast<uint32_t>(signedDivide64By32(high, low, static_cast<int32_t>(divisor)));
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042adb2, FUN_0042adb2, "regs(eax:u32, edx:u32) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0042adb2, Math_RelDiffAbsQ14_EAX_EDX_RetEAX, "regs(eax:u32, edx:u32) -> (eax, cf, pf, af, zf, sf, of)")

@@ -7,8 +7,9 @@
 // return the source addresses in eax. On exit eax is the last callee's result, esi/edi are one past
 // the last source/destination byte, ecx is 0 after a `rep movsb` (else unchanged) and the flags are
 // those of the last callee, or of the equal `cmp word [0x7aafe8], 3|4` on the early exit.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005359c8
-void __cdecl FUN_005359c8(gp4::Regs* r) {
+void __cdecl Savegame_LinkedLoad_BuildCompareRecord(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -59,4 +60,4 @@ void __cdecl FUN_005359c8(gp4::Regs* r) {
     r->edi = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(dst));
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x005359c8, FUN_005359c8, "regs(ecx:u32) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=save_005359c8")
+GP4_IMPL(0x005359c8, Savegame_LinkedLoad_BuildCompareRecord, "regs(ecx:u32) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=save_005359c8")

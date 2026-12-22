@@ -11,8 +11,9 @@
 // Registers on exit: esi = one past the terminating NUL, ebx = the line's column, ecx = the row + 0x12,
 // ebp = [0x00838c20], edx = [0x00838c18], eax = the last colour/row source with al = 0, edi unchanged. The flags
 // are those of the final `or al, al` (ZF = PF = 1).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054e093
-void __cdecl FUN_0054e093(gp4::Regs* r) {
+void __cdecl XInput_DrawTextWithCursor_EDI(gp4::Regs* r) {
     const uint32_t record = r->edi;
     gp4::Regs c = *r;
     c.st_in = 0;
@@ -65,4 +66,4 @@ void __cdecl FUN_0054e093(gp4::Regs* r) {
     c.eflags = gp4::flags::merge(c.eflags, gp4::flags::logic8(0u));
     *r = c;
 }
-GP4_IMPL(0x0054e093, FUN_0054e093, "regs(ebx:u32, ecx:u32, edi:ptr[0x10]:u32{=0xa20000,0xa20004,0xa20010,0xa20020,0xa20030}) -> (eax, ebx, ecx, edx, esi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=text_0054e12a+log_004fd730")
+GP4_IMPL(0x0054e093, XInput_DrawTextWithCursor_EDI, "regs(ebx:u32, ecx:u32, edi:ptr[0x10]:u32{=0xa20000,0xa20004,0xa20010,0xa20020,0xa20030}) -> (eax, ebx, ecx, edx, esi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=text_0054e12a+log_004fd730")

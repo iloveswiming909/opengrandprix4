@@ -30,8 +30,9 @@ static inline uint32_t logicFlags8(uint32_t result) {
 // Builds the opcode flag byte in al: the top five bits of the mask byte 0x007c2ead, bit 1 when bit 7 of 0x0066d87c
 // is set, bit 2 when the byte 0x0095404e is 0xff. eax keeps its upper 24 bits; the flags are those of the last
 // cmp (or of the `or al, 4` when that bit was added).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00445218
-void __cdecl FUN_00445218(gp4::Regs* r) {
+void __cdecl NetMsg_PackStatusBits_RetAL(gp4::Regs* r) {
     uint32_t flag = GP4_GLOBAL(uint8_t, 0x007c2ead) & 0xf8u;
     if ((GP4_GLOBAL(uint8_t, 0x0066d87c) & 0x80u) != 0u) {
         flag |= 2u;
@@ -45,4 +46,4 @@ void __cdecl FUN_00445218(gp4::Regs* r) {
     r->eax = (r->eax & 0xffffff00u) | flag;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00445218, FUN_00445218, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00445218, NetMsg_PackStatusBits_RetAL, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

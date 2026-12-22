@@ -53,8 +53,9 @@ static inline const uint8_t* segOf(gp4::Regs* r) {
 // when bit 0x135.2 is pending or the segment byte +0x51 bit 0 starts it, stores a word to +0x140 (one of
 // [0x603e24], [0x603e28] or the clamped dword +0x1a0), runs 0x00429fcd and stores the steering-like word
 // +0x13e = +-(max(+0x1a0, -0x4000) >> 1) -/+ 0x2000; bit 0x135.2 is cleared on the way out.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00429dca
-void __cdecl FUN_00429dca(gp4::Regs* r) {
+void __cdecl CornerSpeed_UpdateOffLineBlendAndRecalc_ESI_EDI(gp4::Regs* r) {
     uint8_t* car = carOf(r);
 
     // 0x429dca .. 0x429e5c
@@ -174,4 +175,4 @@ void __cdecl FUN_00429dca(gp4::Regs* r) {
     car[0x135] &= 0xfbu;
     setFlags(r, logicFlags8(car[0x135]));
 }
-GP4_IMPL(0x00429dca, FUN_00429dca, "regs(eax:u32, ecx:u32, edx:u32, edi:ptr[0x9a]:layout=seg51_00429dca, esi:ptr[0x420]:layout=car_0042ba87+other_0042f16d+lane_0042df3a+rec_00409416+car_00429fcd+gears_0041034e+car_00426320+car_0043c677+car_00429dca) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0042595c+ring_008943a0+ring_0040c0ae+words_008943a0+words_00413090+engine_00413606+lanes_00429fcd+look_00426320")
+GP4_IMPL(0x00429dca, CornerSpeed_UpdateOffLineBlendAndRecalc_ESI_EDI, "regs(eax:u32, ecx:u32, edx:u32, edi:ptr[0x9a]:layout=seg51_00429dca, esi:ptr[0x420]:layout=car_0042ba87+other_0042f16d+lane_0042df3a+rec_00409416+car_00429fcd+gears_0041034e+car_00426320+car_0043c677+car_00429dca) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0042595c+ring_008943a0+ring_0040c0ae+words_008943a0+words_00413090+engine_00413606+lanes_00429fcd+look_00426320")

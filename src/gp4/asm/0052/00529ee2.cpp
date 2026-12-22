@@ -7,8 +7,9 @@
 // selection byte [0x0081d1eb] is 0xff the same value is also stored into the second cell (+0x36, returned
 // in ebx). Commands 5 and 6 clear the dword [0x0082fd88]. edx comes back 0 for every command; the flags
 // are those of the last writer on the path.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00529ee2
-void __cdecl FUN_00529ee2(gp4::Regs* r) {
+void __cdecl CarSetupAdv_SliderValue_Symmetric_Handler(gp4::Regs* r) {
     const uint32_t command = r->edx;
     const uint32_t item = r->esi;
     uint32_t arith;
@@ -60,4 +61,4 @@ void __cdecl FUN_00529ee2(gp4::Regs* r) {
     r->edx = 0u;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00529ee2, FUN_00529ee2, "regs(eax:u32, ebx:u32, edx:u32{1,2,3,4,5,6,0,4,2,3}, esi:ptr[0x40]:layout=rec_00529ee2) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0084300a+rec_00529ee2")
+GP4_IMPL(0x00529ee2, CarSetupAdv_SliderValue_Symmetric_Handler, "regs(eax:u32, ebx:u32, edx:u32{1,2,3,4,5,6,0,4,2,3}, esi:ptr[0x40]:layout=rec_00529ee2) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0084300a+rec_00529ee2")

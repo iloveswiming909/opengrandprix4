@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052b96d
 // pushal/popal wrapper: selects entry eax of the 0x34-byte preset table at 0x7ab5b4 and scatters
 // 22 of its bytes (+0x00..+0x11, +0x1e, +0x1f, +0x32, +0x33) to the current-preset bytes at
@@ -8,7 +9,7 @@
 // +8 to 0x81d610, +0xb to 0x81d611, +0xe to 0x81d612, +0x10 to 0x81d613, +0x11 to 0x81d614, the
 // rest to 0x81d615..0x81d620). popal restores every register; the flags stay those of
 // `add eax, 0x7ab5b4` (eax = index * 0x34).
-void __cdecl FUN_0052b96d(gp4::Regs* r) {
+void __cdecl ControlSet_CopyToMenuEditFields_EAX(gp4::Regs* r) {
     const uint32_t offset = r->eax * 0x34u;
     const uint8_t* entry = reinterpret_cast<const uint8_t*>(offset + 0x007ab5b4u);
 
@@ -37,4 +38,4 @@ void __cdecl FUN_0052b96d(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(offset, 0x007ab5b4u));
 }
-GP4_IMPL(0x0052b96d, FUN_0052b96d, "regs(eax:u32[0..7]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=presets_007ab5b4")
+GP4_IMPL(0x0052b96d, ControlSet_CopyToMenuEditFields_EAX, "regs(eax:u32[0..7]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=presets_007ab5b4")

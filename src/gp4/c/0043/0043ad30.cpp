@@ -57,13 +57,14 @@ static __forceinline uint32_t resetSlotCarIfNeeded(gp4::Regs* r, uint32_t slot) 
     return flags;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043ad30
 // For the two object slots [0x006097f0] and [0x006097f4]: if the slot's state byte is 2 and its car
 // (0x41c-byte records at 0x0066fef0, index byte at 0x0063bd3c + slot) is not yet reset, runs the car
 // reset 0x0040f6d0. ebx/esi are saved; the flags are those of the last cmp / test / callee.
-void __cdecl FUN_0043ad30(gp4::Regs* r) {
+void __cdecl PhysBodyColl_SwitchHitOwnerCarsToFreePhysics(gp4::Regs* r) {
     resetSlotCarIfNeeded(r, GP4_GLOBAL(uint32_t, 0x006097f0));
     const uint32_t flags = resetSlotCarIfNeeded(r, GP4_GLOBAL(uint32_t, 0x006097f4));
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043ad30, FUN_0043ad30, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=trackgeo_008943a0+tbl_00868598+bytes_0063bcfc+flags_00408f7b+cars_0066fef0+state_00403800+div_00403bb6+state_0040f629+lanes_0040da62+pend_0040daeb+state_004094e3+ranges_004322a6+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+state_0040759e+trackfar_008943a0+segflag_004381ab+slots_0043ad30+carst_0040f6d0")
+GP4_IMPL(0x0043ad30, PhysBodyColl_SwitchHitOwnerCarsToFreePhysics, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=trackgeo_008943a0+tbl_00868598+bytes_0063bcfc+flags_00408f7b+cars_0066fef0+state_00403800+div_00403bb6+state_0040f629+lanes_0040da62+pend_0040daeb+state_004094e3+ranges_004322a6+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+state_0040759e+trackfar_008943a0+segflag_004381ab+slots_0043ad30+carst_0040f6d0")

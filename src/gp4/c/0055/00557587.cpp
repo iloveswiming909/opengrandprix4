@@ -1,5 +1,6 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00557587
 // pushal/pushf ... popf/popal: registers and flags are restored, only the two history tables change.
 // Walks the stack slots of the byte tables 0x00875b46 and 0x00875c4a downwards from the top index
@@ -8,7 +9,7 @@
 // source table (a run-length "what came before" pass: bh/ch keep the value before the latest change, bl/cl the
 // latest). When the carry flag the caller entered with is set, the top slot [0x871c80] is stored once more
 // with the final bh/ch values.
-void __cdecl FUN_00557587(gp4::Regs* r) {
+void __cdecl TrackProfile_FillNextKeyIndices_CFring(gp4::Regs* r) {
     const int32_t top = GP4_GLOBAL(int32_t, 0x00871c80);
     const int32_t bottom = GP4_GLOBAL(int32_t, 0x00871c7c);
     if (top < bottom) {
@@ -43,4 +44,4 @@ void __cdecl FUN_00557587(gp4::Regs* r) {
         GP4_ARRAY(uint8_t, 0x00875ccc)[topIndex] = beforeB;
     }
 }
-GP4_IMPL(0x00557587, FUN_00557587, "regs(cf:u32[0..1]) -> (); globals=layout=stack_0055753f+bound_00557587")
+GP4_IMPL(0x00557587, TrackProfile_FillNextKeyIndices_CFring, "regs(cf:u32[0..1]) -> (); globals=layout=stack_0055753f+bound_00557587")

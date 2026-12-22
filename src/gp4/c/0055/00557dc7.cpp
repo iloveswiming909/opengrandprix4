@@ -2,13 +2,14 @@
 #include <gp4/x87.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00557dc7
 // Distance between the first track-segment record (0x008943a0) and the previous one of the lap end
 // [0x00866ecc] (dwords +0xf0 and +0xf8): sqrt(dx*dx + dz*dz), computed on the x87 stack (fild,
 // fmul st(0), faddp, fsqrt) and stored with fistp to [0x006f2bf4]. The record before the lap end gets
 // the distance >> 4 as a word at +0x130. Registers: ebx = 0x8943a0, edi = that record, eax = distance
 // >> 4, edx = dz; the flags are those of `sar eax, 4`.
-void __cdecl FUN_00557dc7(gp4::Regs* r) {
+void __cdecl TrackSeg_CalcLastMainSegHorizLength(gp4::Regs* r) {
     uint8_t* first = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(0x008943a0));
     uint8_t* prev = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(GP4_GLOBAL(uint32_t, 0x00866ecc) - 0x160u));
 
@@ -31,4 +32,4 @@ void __cdecl FUN_00557dc7(gp4::Regs* r) {
                          | ((static_cast<uint32_t>(distance) >> 3) & 1u);       // CF = last bit shifted out
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00557dc7, FUN_00557dc7, "regs() -> (eax, ebx, edx, edi, cf, pf, af, zf, sf, of); globals=layout=ring_00406ac7")
+GP4_IMPL(0x00557dc7, TrackSeg_CalcLastMainSegHorizLength, "regs() -> (eax, ebx, edx, edi, cf, pf, af, zf, sf, of); globals=layout=ring_00406ac7")

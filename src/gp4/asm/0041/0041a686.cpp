@@ -11,8 +11,9 @@ static inline uint32_t absWord(uint32_t value) {
     return (static_cast<int32_t>(value) < 0) ? 0u - value : value;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041a686
-void __cdecl FUN_0041a686(gp4::Regs* r) {
+void __cdecl TyreWear_AddWearHumanCar_ESI(gp4::Regs* r) {
     uint8_t* body = reinterpret_cast<uint8_t*>(r->esi);
 
     if ((GP4_FIELD(uint8_t, body, 0xe5) & 4u) != 0u) {
@@ -49,4 +50,4 @@ void __cdecl FUN_0041a686(gp4::Regs* r) {
     r->edx = lastHigh;
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0041a686, FUN_0041a686, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:ptr[0x300]:bytes) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=wheels_0041a686")
+GP4_IMPL(0x0041a686, TyreWear_AddWearHumanCar_ESI, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:ptr[0x300]:bytes) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=wheels_0041a686")

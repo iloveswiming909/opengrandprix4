@@ -11,8 +11,9 @@ static inline uint8_t* rec_at(uint32_t addr) {
 // (-0x160) and of [0x00866ef8], and copies words +0x60/+0x62 from [0x00891500] to the record before it
 // and from the record before [0x00866ef8] to [0x00866ef8]. Leaves al = byte +0xa6 of [0x00866f04],
 // ebx = [0x00866ef8], edi = [0x00866ef8] - 0x160 and the flags of that last `sub edi, 0x160`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00559591
-void __cdecl FUN_00559591(gp4::Regs* r) {
+void __cdecl PitLane_MatchEndSegsToJoinSegs(gp4::Regs* r) {
     uint8_t* src = rec_at(GP4_GLOBAL(uint32_t, 0x00866f00));
     uint8_t* dst = rec_at(GP4_GLOBAL(uint32_t, 0x00891500));
     GP4_FIELD(uint16_t, dst, 0x00) = GP4_FIELD(uint16_t, src, 0x00);
@@ -48,4 +49,4 @@ void __cdecl FUN_00559591(gp4::Regs* r) {
     r->edi = prev_addr;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(GP4_GLOBAL(uint32_t, 0x00866ef8), 0x160u));
 }
-GP4_IMPL(0x00559591, FUN_00559591, "regs(eax:u32) -> (eax, ebx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pit_0055a9f8+copy_00559571")
+GP4_IMPL(0x00559591, PitLane_MatchEndSegsToJoinSegs, "regs(eax:u32) -> (eax, ebx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pit_0055a9f8+copy_00559571")

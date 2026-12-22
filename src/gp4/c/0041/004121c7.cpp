@@ -13,8 +13,9 @@ static inline uint32_t MulShr14(int32_t a, int32_t b) {
     return static_cast<uint32_t>(static_cast<uint64_t>(p) >> 14);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004121c7
-void __cdecl FUN_004121c7(gp4::Regs* r) {
+void __cdecl CarPhys_InitWheelGeometryAndSuspConsts(gp4::Regs* r) {
     uint8_t* const base = GP4_ARRAY(uint8_t, 0x006380d8);
 
     const int32_t g334 = GP4_GLOBAL(int32_t, 0x00601334);
@@ -100,4 +101,4 @@ void __cdecl FUN_004121c7(gp4::Regs* r) {
         | ((((before ^ shifted) & 0x80000000u) != 0u) ? 0x800u : 0u);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004121c7, FUN_004121c7, "regs() -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_004121c7")
+GP4_IMPL(0x004121c7, CarPhys_InitWheelGeometryAndSuspConsts, "regs() -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_004121c7")

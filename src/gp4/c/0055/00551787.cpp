@@ -4,8 +4,9 @@
 // Tests the word at 0x009679a4 against 0x26. When equal it tests the byte at 0x00875e85 against 0xff;
 // when that differs too the routine ends with `or eax, eax`. The flags are those of the last of these
 // instructions executed.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00551787
-void __cdecl FUN_00551787(gp4::Regs* r) {
+void __cdecl RemovedCheck_9679a4Is26_Unreferenced(gp4::Regs* r) {
     const uint16_t value = GP4_GLOBAL(uint16_t, 0x009679a4);
     uint32_t flags = gp4::flags::sub16(value, 0x26u);
     if (value == 0x26u) {
@@ -17,4 +18,4 @@ void __cdecl FUN_00551787(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00551787, FUN_00551787, "regs(eax:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00551787, RemovedCheck_9679a4Is26_Unreferenced, "regs(eax:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

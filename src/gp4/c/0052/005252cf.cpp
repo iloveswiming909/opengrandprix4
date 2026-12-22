@@ -6,8 +6,9 @@
 // 0x006f37ec / 0x006f386c / 0x006f38ec is copied; in every other state they are reset to 0, 0, 0xffff.
 // eax/ebx/esi are saved and restored; the flags are those of the last `test byte [0x66d7a4], mask`
 // executed (0x80, then 0x40, then 0x20 on the path taken).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005252cf
-void __cdecl FUN_005252cf(gp4::Regs* r) {
+void __cdecl TrackCam_PublishRecordValues20to24_NoReader(gp4::Regs* r) {
     const uint32_t state = GP4_GLOBAL(uint8_t, 0x0066d7a4);
     uint32_t mask = 0x80u;
     bool copy = false;
@@ -31,4 +32,4 @@ void __cdecl FUN_005252cf(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(state & mask));
 }
-GP4_IMPL(0x005252cf, FUN_005252cf, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptrtab_00524fa4")
+GP4_IMPL(0x005252cf, TrackCam_PublishRecordValues20to24_NoReader, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptrtab_00524fa4")

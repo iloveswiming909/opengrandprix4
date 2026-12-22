@@ -7,8 +7,9 @@
 // of the host id itself, otherwise 1 when 0x0053fe7a finds no key for the slot id and 0 when it does.
 // popal restores every GPR and keeps the flags of the last writer: those of the call when the ids differ,
 // else of the closing `or ecx, ecx` (ecx = 0).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053fe36
-void __cdecl FUN_0053fe36(gp4::Regs* r) {
+void __cdecl Net_Host_ResetReadyStatesAfterStart(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -42,4 +43,4 @@ void __cdecl FUN_0053fe36(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(0u));
 }
-GP4_IMPL(0x0053fe36, FUN_0053fe36, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a+keys_007c2a1c+host_00b1bb40")
+GP4_IMPL(0x0053fe36, Net_Host_ResetReadyStatesAfterStart, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a+keys_007c2a1c+host_00b1bb40")

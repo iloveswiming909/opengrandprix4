@@ -6,8 +6,9 @@
 // from 0x00514def) as two digits at edi through 0x00510e71, then clears bit 3 of record byte +0x88 and sets
 // 0x00954169 to 0xff. Registers come from the printing routine (esi is read back from it); the flags are
 // those of the final `and byte [esi+0x88], 0xf7`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00515072
-void __cdecl FUN_00515072(gp4::Regs* r) {
+void __cdecl LcdElem04_OldDrawTotalLaps_Unused(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -27,4 +28,4 @@ void __cdecl FUN_00515072(gp4::Regs* r) {
     c.eflags = gp4::flags::merge(c.eflags, gp4::flags::logic8(cleared));
     *r = c;
 }
-GP4_IMPL(0x00515072, FUN_00515072, "regs(esi:ptr[0x22e]:bytes, edi:ptr[0x40]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=readout_00515187")
+GP4_IMPL(0x00515072, LcdElem04_OldDrawTotalLaps_Unused, "regs(esi:ptr[0x22e]:bytes, edi:ptr[0x40]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=readout_00515187")

@@ -3,12 +3,13 @@
 
 
 // For each of the three pending slots (+0x2b8) of the record at esi whose deadline (+0x2ac) is
-// non-zero and not after DAT_0066d814 (sign of limit - deadline clear): sets bit
+// non-zero and not after raceClock (sign of limit - deadline clear): sets bit
 // min(pending - 1, 31) in dword +0xa4 of the 0xa8-byte entry returned by 0x418901 and clears the
 // slot. eax is the last entry address (unchanged when no slot fired), ecx the last bit number,
 // ebx = 3; the flags are those of the final "cmp ebx, 3" (ZF and PF).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00419070
-void __cdecl FUN_00419070(gp4::Regs* r) {
+void __cdecl Radio_DeliverDueMessagesToSoundRecord_ESI(gp4::Regs* r) {
     CarDynamicData* record = reinterpret_cast<CarDynamicData*>(static_cast<uintptr_t>(r->esi));
     uint32_t entryAddress = r->eax;
     uint32_t bitNumber = r->ecx;
@@ -41,4 +42,4 @@ void __cdecl FUN_00419070(gp4::Regs* r) {
     r->ecx = bitNumber;
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x00419070, FUN_00419070, "regs(eax:u32, ecx:u32, esi:ptr[0x2c2]:bytes) -> (eax, ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00419070, Radio_DeliverDueMessagesToSoundRecord_ESI, "regs(eax:u32, ecx:u32, esi:ptr[0x2c2]:bytes) -> (eax, ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

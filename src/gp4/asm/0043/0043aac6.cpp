@@ -30,8 +30,9 @@ static inline int32_t divShift14(uint32_t absA, uint32_t absD) {
     return (int32_t)q;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043aac6
-void __cdecl FUN_0043aac6(gp4::Regs* r) {
+void __cdecl PhysBodyColl_MoveEBXToClosestApproachRelESI(gp4::Regs* r) {
     int32_t* target = (int32_t*)r->ebx;
     const int32_t* origin = (const int32_t*)r->esi;
 
@@ -93,4 +94,4 @@ void __cdecl FUN_0043aac6(gp4::Regs* r) {
         | (((~(partial ^ addend) & (partial ^ result)) & 0x80000000u) ? 0x800u : 0u);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043aac6, FUN_0043aac6, "regs(ebx:ptr[0x2c]:bytes, esi:ptr[0x2c]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0043aac6, PhysBodyColl_MoveEBXToClosestApproachRelESI, "regs(ebx:ptr[0x2c]:bytes, esi:ptr[0x2c]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

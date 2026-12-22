@@ -4,8 +4,9 @@
 // Selects a record: ebx = 0x007ad810, ecx = 4, 0x0054b6ff, dl = 0x1b, 0x0054b10c; unless that returned
 // CF = 1 or the byte [0x007ab1a0] is 0xff, 0x00531803 picks the current record (ebx = its address) and
 // the dword [0x007ad810] is stored in dword +0x18 of it. Registers and flags thread through the callees.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00530745
-void __cdecl FUN_00530745(gp4::Regs* r) {
+void __cdecl GfxLink_TransferFrameRateToPartner(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -25,4 +26,4 @@ void __cdecl FUN_00530745(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x00530745, FUN_00530745, "regs(eax:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sel_00531859; gfields={0x007aafd3:u8{=0xff}, 0x007ab1a0:u8{=0xff,0,1,2}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x00530745, GfxLink_TransferFrameRateToPartner, "regs(eax:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sel_00531859; gfields={0x007aafd3:u8{=0xff}, 0x007ab1a0:u8{=0xff,0,1,2}}; emu=skip:win32 PeekMessageA")

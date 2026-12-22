@@ -25,10 +25,12 @@ static inline uint32_t subFlags(uint32_t left, uint32_t right, uint32_t result) 
 
 // pushal ... popal routine: every register comes back unchanged; only the dword at
 // record->Result33c[index] is written, and the flags are those of the last "sub eax, [mem]".
-// target = DAT_00601df4[i] - (-eax + (DAT_00601d7c[i] << 10) / DAT_00601d9c[i]
-//          + ((DAT_00601d7c[i] << 6) / record->Divisor2cc[i]) * 16) - record->Subtrahend2dc[i]
+// target = g_anSusp_RefLength_4[i] - (-eax + (g_anSusp_RefLoad_4[i] << 10) / g_anSusp_TyreStiffness_4[i]
+//          + ((g_anSusp_RefLoad_4[i] << 6) / record->Divisor2cc[i]) * 16) - record->Subtrahend2dc[i]
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_anSusp_RefLength_4, g_anSusp_RefLoad_4, g_anSusp_TyreStiffness_4.
 // FUNCTION: GP4 0x00410841
-void __cdecl FUN_00410841(gp4::Regs* r) {
+void __cdecl Susp_SetSpringOffsetWithDrop_EAX_ECXwheel(gp4::Regs* r) {
     const uint32_t offset = r->eax;
     const uint32_t index = r->ecx;
     Unknown_00410841_Record* record = reinterpret_cast<Unknown_00410841_Record*>(static_cast<uintptr_t>(r->esi));
@@ -48,4 +50,4 @@ void __cdecl FUN_00410841(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | subFlags(partial, subtrahend, result);
 }
-GP4_IMPL(0x00410841, FUN_00410841, "regs(eax:u32, ecx:u32[0..3], esi:ptr[0x358]:layout=rec_004105c7) -> (cf, pf, af, zf, sf, of); globals=layout=state_004105c7")
+GP4_IMPL(0x00410841, Susp_SetSpringOffsetWithDrop_EAX_ECXwheel, "regs(eax:u32, ecx:u32[0..3], esi:ptr[0x358]:layout=rec_004105c7) -> (cf, pf, af, zf, sf, of); globals=layout=state_004105c7")

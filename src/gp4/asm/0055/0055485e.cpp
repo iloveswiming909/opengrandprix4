@@ -10,8 +10,9 @@
 //   value = clamp((r >> 7) + [0x891218], 0, 15)
 // Leaves eax = value, edx = the high half of the second 64-bit product, and the flags of the final
 // `or bl, al`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055485e
-void __cdecl FUN_0055485e(gp4::Regs* r) {
+void __cdecl TrackShade_LevelFromCos_AX_ESIsurf_ShlEBX(gp4::Regs* r) {
     const uint32_t index = r->esi;
     const int16_t scale = GP4_ARRAY(int16_t, 0x0089123e)[index];
     const int16_t bias = GP4_ARRAY(int16_t, 0x00891236)[index];
@@ -46,4 +47,4 @@ void __cdecl FUN_0055485e(gp4::Regs* r) {
     r->ebx = (ebx & 0xffffff00u) | bl;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(bl));
 }
-GP4_IMPL(0x0055485e, FUN_0055485e, "regs(eax:u32, esi:u32[0..3], ebx:u32) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0055485e, TrackShade_LevelFromCos_AX_ESIsurf_ShlEBX, "regs(eax:u32, esi:u32[0..3], ebx:u32) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

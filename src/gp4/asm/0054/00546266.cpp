@@ -4,8 +4,9 @@
 // Writes the word ax as four upper-case hex digits at edi (high byte first) through the byte writer
 // 0x00546275 (`xchg al, ah` brings ah into al for the first call and back for the second); edi
 // advances by four, eax comes back as the caller passed it and the flags are those of the second run.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00546266
-void __cdecl FUN_00546266(gp4::Regs* r) {
+void __cdecl Text_WriteHexWord_AX_ToEDI(gp4::Regs* r) {
     const uint32_t eax = r->eax;
     gp4::Regs c = *r;
     c.st_in = 0;
@@ -17,4 +18,4 @@ void __cdecl FUN_00546266(gp4::Regs* r) {
     r->edi = c.edi;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00546266, FUN_00546266, "regs(eax:u32, edi:ptr[0x40]:bytes) -> (edi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00546266, Text_WriteHexWord_AX_ToEDI, "regs(eax:u32, edi:ptr[0x40]:bytes) -> (edi, cf, pf, af, zf, sf, of)")

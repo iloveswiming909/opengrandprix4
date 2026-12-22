@@ -68,8 +68,9 @@ static inline void checkDeadline(gp4::Regs* r, const Unknown_0042a9cf_Subject* s
     finish(r, flags, (flags & 0x80u) == 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042a9cf
-void __cdecl FUN_0042a9cf(gp4::Regs* r) {
+void __cdecl Car_CheckLateralHoldTimerGate_CF(gp4::Regs* r) {
     const Unknown_0042a9cf_Subject* subject =
         reinterpret_cast<const Unknown_0042a9cf_Subject*>(static_cast<uintptr_t>(r->esi));
 
@@ -102,4 +103,4 @@ void __cdecl FUN_0042a9cf(gp4::Regs* r) {
     }
     checkDeadline(r, subject);
 }
-GP4_IMPL(0x0042a9cf, FUN_0042a9cf, "regs(esi:ptr[0x2a4]:layout=rec_0042a9cf) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0042a9cf, Car_CheckLateralHoldTimerGate_CF, "regs(esi:ptr[0x2a4]:layout=rec_0042a9cf) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

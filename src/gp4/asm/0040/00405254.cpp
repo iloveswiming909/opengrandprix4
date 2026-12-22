@@ -19,13 +19,14 @@ static inline uint32_t parityFlag8(uint32_t value) {
     return (p & 1u) == 0u ? 0x04u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00405254
 // Engine record in esi: [0x00603088] = (|+0xac| * [0x006f2bec] << 6) / max(|+0x98| >> 8, 0x80000),
 // then the drivetrain 0x00404f99 (eax = that divisor, edx = the quotient) fills the four dwords at
 // 0x0060309c, each of which is divided (<< 6) by the divisor dword +0x2cc+4i and stored << 4 at
 // +0x32c+4i. Finally [0x00623f10] = ((((+0x98 >> 8)^2) >> 14) * [0x00603088]) >> 28. eax is that
 // result, ebp the divisor, ecx 4, edx the high dword of the last product, flags those of the last shrd.
-void __cdecl FUN_00405254(gp4::Regs* r) {
+void __cdecl Car_TrackModel_UpdateSpringDeflectAndLatAccel_ESI(gp4::Regs* r) {
     Unknown_00405254_Engine* engine = reinterpret_cast<Unknown_00405254_Engine*>(static_cast<uintptr_t>(r->esi));
 
     const uint32_t speed = static_cast<uint32_t>(engine->Value98);
@@ -81,4 +82,4 @@ void __cdecl FUN_00405254(gp4::Regs* r) {
     out.eflags = (r->eflags & ~0x8d5u) | flags;
     *r = out;
 }
-GP4_IMPL(0x00405254, FUN_00405254, "regs(esi:ptr[0x358]:layout=rec_00405254) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_00404ed0+state_00404f33+engine_00413606")
+GP4_IMPL(0x00405254, Car_TrackModel_UpdateSpringDeflectAndLatAccel_ESI, "regs(esi:ptr[0x358]:layout=rec_00405254) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_00404ed0+state_00404f33+engine_00413606")

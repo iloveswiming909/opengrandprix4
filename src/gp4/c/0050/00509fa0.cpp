@@ -9,8 +9,9 @@ struct Object_00509fa0 { Object_00509fa0_Slot11* Vtable00; };
 
 // Sets the flag at 0x00b1d3e4 if it is clear, then, if the audio data transfer object at 0x00b1d3dc
 // (vtable 0x5f0d78) is set, calls its virtual slot 11 (vtable +0x2c, no arguments); returns 1.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00509fa0
-uint8_t __cdecl FUN_00509fa0() {
+uint8_t __cdecl Audio_TimerTickIfTransferExists() {
     if (GP4_GLOBAL(int32_t, 0x00b1d3e4) == 0) {
         GP4_GLOBAL(int32_t, 0x00b1d3e4) = 1;
     }
@@ -20,4 +21,4 @@ uint8_t __cdecl FUN_00509fa0() {
     }
     return 1;
 }
-GP4_IMPL(0x00509fa0, FUN_00509fa0, "cdecl() -> u8; globals=fuzz:i32; gfields={0x00b1d3dc:nptr[0x17d8]:layout=owner_004cb890, 0x00b1d3e4:u32{=0,1}}")
+GP4_IMPL(0x00509fa0, Audio_TimerTickIfTransferExists, "cdecl() -> u8; globals=fuzz:i32; gfields={0x00b1d3dc:nptr[0x17d8]:layout=owner_004cb890, 0x00b1d3e4:u32{=0,1}}")

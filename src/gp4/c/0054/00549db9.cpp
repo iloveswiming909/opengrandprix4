@@ -13,8 +13,9 @@ static __declspec(noinline) uint32_t codeAddr(uint32_t base, uint32_t offset) {
 // use; at 0x100 the routine only calls the (empty) failure stub 0x0054e232 with esi = 0x00549dcc. pushal/popal keep
 // every register; the flags are those of `cmp count, 0x100` on the failure path, otherwise those of the last
 // `or esi, esi` / `cmp eax, [esi + 8]` of the list walk.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00549db9
-void __cdecl FUN_00549db9(gp4::Regs* r) {
+void __cdecl Screen_AddCopyRect_EBX_EAX_EBP_ECX(gp4::Regs* r) {
     const uint32_t count = GP4_GLOBAL(uint32_t, 0x00831d7d);
     uint32_t f = gp4::flags::sub32(count, 0x100u);
     if (count >= 0x100u) {
@@ -52,4 +53,4 @@ void __cdecl FUN_00549db9(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, f);
 }
-GP4_IMPL(0x00549db9, FUN_00549db9, "regs(eax:u32, ebx:u32, ebp:u32, ecx:u32) -> (cf, pf, af, zf, sf, of); globals=layout=list_00549db9")
+GP4_IMPL(0x00549db9, Screen_AddCopyRect_EBX_EAX_EBP_ECX, "regs(eax:u32, ebx:u32, ebp:u32, ecx:u32) -> (cf, pf, af, zf, sf, of); globals=layout=list_00549db9")

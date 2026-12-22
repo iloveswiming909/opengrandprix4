@@ -25,8 +25,9 @@ struct Unknown_0042db77 {
     uint16_t Unknown11E;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042db77
-void __cdecl FUN_0042db77(gp4::Regs* r) {
+void __cdecl AiLaneFree_CalcNewLaneOffsetAtCarEBX_RetAX_CF(gp4::Regs* r) {
     const Unknown_0042db77* body = reinterpret_cast<const Unknown_0042db77*>(static_cast<uintptr_t>(r->ebx));
     const int16_t selector = GP4_GLOBAL(int16_t, 0x0060414e);
     uint16_t ax;
@@ -73,4 +74,4 @@ void __cdecl FUN_0042db77(gp4::Regs* r) {
     // "sub ax, [ebx+0x90]" then clc
     r->eflags = (r->eflags & ~0x8d5u) | (subFlags16(left, body->Unknown90) & ~1u);
 }
-GP4_IMPL(0x0042db77, FUN_0042db77, "regs(eax:u32, edx:u32, ebx:ptr[0x130]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0042db77, AiLaneFree_CalcNewLaneOffsetAtCarEBX_RetAX_CF, "regs(eax:u32, edx:u32, ebx:ptr[0x130]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

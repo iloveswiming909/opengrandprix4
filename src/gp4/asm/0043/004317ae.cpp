@@ -19,8 +19,9 @@ static inline uint32_t cmpFlags16(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x8000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004317ae
-void __cdecl FUN_004317ae(gp4::Regs* r) {
+void __cdecl Track_HasNegTurnIn20SegsAhead_ESI_CF(gp4::Regs* r) {
     const uint8_t* block = reinterpret_cast<const uint8_t*>(r->esi);
     uint32_t record = *reinterpret_cast<const uint32_t*>(block + 0x1c);
     uint32_t remaining = 0x14;
@@ -54,4 +55,4 @@ void __cdecl FUN_004317ae(gp4::Regs* r) {
     flags = (flags & ~1u) | (found ? 1u : 0u);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004317ae, FUN_004317ae, "regs(esi:u32[0x66fef0..0x66fef0]) -> (eax, ecx, cf, pf, af, zf, sf, of); globals=layout=ring_004317ae")
+GP4_IMPL(0x004317ae, Track_HasNegTurnIn20SegsAhead_ESI_CF, "regs(esi:u32[0x66fef0..0x66fef0]) -> (eax, ecx, cf, pf, af, zf, sf, of); globals=layout=ring_004317ae")

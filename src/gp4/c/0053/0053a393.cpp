@@ -5,8 +5,9 @@
 // [esi + 0x1f] is set; unless bit 4 is set, the text/bar is drawn from the record's words +4/+8 (their
 // mean is kept in ebx across the calls), the pointer at +0xe and the string id at +0x12. pushal/popal
 // restore every register; the flags are those the last 0x0054cc96 leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053a393
-void __cdecl FUN_0053a393(gp4::Regs* r) {
+void __cdecl MenuDraw_SliderWithNumber(gp4::Regs* r) {
     const uint32_t record = r->esi;
     const uint32_t bits = GP4_FIELD(uint8_t, record, 0x1f);
 
@@ -46,4 +47,4 @@ void __cdecl FUN_0053a393(gp4::Regs* r) {
 
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x0053a393, FUN_0053a393, "regs(ebx:u32, ecx:u32, edx:u32, esi:ptr[0x40]:{4:u16,8:u16,0xe:ptr[8]:bytes,0x12:u32[0..0xc3f],0x1f:u8{=0,0x10,0x20,0x30,0x80,0x90,0xa0,0xb0}}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+textout_0054d211+script_all_00835846; gfields={0x00822248:i32{=0,100,0x4000,0x8000,0x10000,0x10100}}")
+GP4_IMPL(0x0053a393, MenuDraw_SliderWithNumber, "regs(ebx:u32, ecx:u32, edx:u32, esi:ptr[0x40]:{4:u16,8:u16,0xe:ptr[8]:bytes,0x12:u32[0..0xc3f],0x1f:u8{=0,0x10,0x20,0x30,0x80,0x90,0xa0,0xb0}}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+textout_0054d211+script_all_00835846; gfields={0x00822248:i32{=0,100,0x4000,0x8000,0x10000,0x10100}}")

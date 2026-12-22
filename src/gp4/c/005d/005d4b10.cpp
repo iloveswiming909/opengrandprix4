@@ -4,7 +4,7 @@
 
 #define DAT_009ed5b8 GP4_GLOBAL(int32_t, 0x009ed5b8)
 #define DAT_009ed5bc GP4_GLOBAL(int32_t, 0x009ed5bc)
-#define DAT_00b2ec24 GP4_GLOBAL(int32_t, 0x00b2ec24)
+#define g_nMenuGpm_FileVersion GP4_GLOBAL(int32_t, 0x00b2ec24)
 
 typedef void(__fastcall* Slot30Fn)(void* self, void* edx);
 
@@ -13,6 +13,7 @@ typedef void(__fastcall* Slot30Fn)(void* self, void* edx);
 // the stream reader 0x005c2890, runs vtable slot 0x30 (12), stores +0x1c4 scaled by DAT_009ed5b8 and
 // DAT_009ed5bc as floats at +0x1a8/+0x1ac, and finishes with Gadget_SplitRect 0x005d5140 and 0x005d50e0.
 // The file version is the global 0x00b2ec24.
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nMenuGpm_FileVersion.
 // FUNCTION: GP4 0x005d4b10
 void __fastcall FUN_005d4b10(Class_005fa8cc* self, void* /*edx*/, int32_t handle) {
     uint8_t* base = reinterpret_cast<uint8_t*>(self);
@@ -25,10 +26,10 @@ void __fastcall FUN_005d4b10(Class_005fa8cc* self, void* /*edx*/, int32_t handle
     gp4::cdecl_<0x005c2890, uint32_t>(base + 0x1b8, 4, 1, handle);
     gp4::cdecl_<0x005c2890, uint32_t>(base + 0x1b4, 4, 1, handle);
     gp4::cdecl_<0x005c2890, uint32_t>(base + 0x168, 4, 1, handle);
-    if (DAT_00b2ec24 >= 0x424) {
+    if (g_nMenuGpm_FileVersion >= 0x424) {
         gp4::cdecl_<0x005c2890, uint32_t>(&self->field_170, 4, 1, handle);
     }
-    if (DAT_00b2ec24 >= 0x44a) {
+    if (g_nMenuGpm_FileVersion >= 0x44a) {
         gp4::cdecl_<0x005c2890, uint32_t>(base + 0x16c, 4, 1, handle);
     }
     reinterpret_cast<Slot30Fn>(reinterpret_cast<const uint32_t*>(self->vtable)[0x30 / 4])(self, nullptr);

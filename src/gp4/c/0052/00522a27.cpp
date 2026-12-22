@@ -6,8 +6,9 @@
 // entries drift to the front. pushal/popal wrapper: every GPR is restored, the flags are those of
 // the last flag writer (popal does not restore them): "cmp ebp,2" for a count below 2 (signed),
 // otherwise the closing "or edx,edx" of the final swap-free pass (edx = 0).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00522a27
-void __cdecl FUN_00522a27(gp4::Regs* r) {
+void __cdecl Grid_MoveHumansToFront(gp4::Regs* r) {
     const int32_t count = GP4_GLOBAL(int32_t, 0x0066d8ec);
     uint32_t arith;
     if (count < 2) {
@@ -32,4 +33,4 @@ void __cdecl FUN_00522a27(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00522a27, FUN_00522a27, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=order_00675958+list_00443278")
+GP4_IMPL(0x00522a27, Grid_MoveHumansToFront, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=order_00675958+list_00443278")

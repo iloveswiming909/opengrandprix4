@@ -14,13 +14,14 @@ static inline uint32_t additionFlags32(uint32_t left, uint32_t right) {
         | ((~(left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041e910
 // edi = one of the 0x160-byte records at 0x008943a0 (the first, the one 0x2c0 bytes before the
 // pointer at 0x00866ecc, or any other); esi = the factor given to 0x0041eaa7. The record kind picks a
 // 16-byte row of four dwords at 0x006279fc; each row dword plus the 0x0041eaa7 result (taken for the
 // first record) is stored to 0x00637ff0..0x00637ffc, and 0x00627858/5c/60 are set to 0x40000.
 // edx = the 0x0041eaa7 result; eax and the flags are those of the last "add".
-void __cdecl FUN_0041e910(gp4::Regs* r) {
+void __cdecl TrackSurf_GetHeightCtrlPoints_LapSeam_EDI(gp4::Regs* r) {
     const uint32_t record = r->edi;
     const uint32_t factor = r->esi;
 
@@ -56,4 +57,4 @@ void __cdecl FUN_0041e910(gp4::Regs* r) {
     r->edx = offset;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041e910, FUN_0041e910, "regs(edi:rec[0x8943a0,0x160,0..25], esi:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=records_008943a0+multiply_0040ce7b+dvar_0041eacf")
+GP4_IMPL(0x0041e910, TrackSurf_GetHeightCtrlPoints_LapSeam_EDI, "regs(edi:rec[0x8943a0,0x160,0..25], esi:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=records_008943a0+multiply_0040ce7b+dvar_0041eacf")

@@ -5,8 +5,9 @@
 // word [0x0088f633] (clamped to 8), plus 4 when either link byte [0x007aafd3] / [0x007aafd8]
 // is 0xff. Leaves ecx = shift, ebx = 0x9e00 (link) or 0x841e0, and the flags of the last
 // cmp / add / shl.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00535c13
-void __cdecl FUN_00535c13(gp4::Regs* r) {
+void __cdecl Savegame_GetFileTypeBitAndMasks(gp4::Regs* r) {
     uint32_t index = GP4_GLOBAL(uint16_t, 0x0088f633);
     if (index > 8u) {
         index = 8u;
@@ -42,4 +43,4 @@ void __cdecl FUN_00535c13(gp4::Regs* r) {
     r->ecx = shift;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00535c13, FUN_00535c13, "regs() -> (eax, ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=recv_00445423")
+GP4_IMPL(0x00535c13, Savegame_GetFileTypeBitAndMasks, "regs() -> (eax, ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=recv_00445423")

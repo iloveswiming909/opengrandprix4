@@ -31,8 +31,9 @@ static inline uint32_t orFlags(uint32_t value) {
 
 // Clamps the signed 64-bit value edx:eax to the range [-ebp, ebp] and returns the low dword in
 // eax. The flags are those of the last flag-setting instruction executed (cmp, or, neg).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00423883
-void __cdecl FUN_00423883(gp4::Regs* r) {
+void __cdecl Math_ClampInt64_EDXEAX_EBPmax_RetEAX(gp4::Regs* r) {
     const uint32_t high = r->edx;
     const uint32_t low = r->eax;
     const uint32_t limit = r->ebp;
@@ -73,4 +74,4 @@ void __cdecl FUN_00423883(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00423883, FUN_00423883, "regs(eax:u32, edx:i32[-2..2], ebp:u32) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00423883, Math_ClampInt64_EDXEAX_EBPmax_RetEAX, "regs(eax:u32, edx:i32[-2..2], ebp:u32) -> (eax, cf, pf, af, zf, sf, of)")

@@ -11,6 +11,7 @@ static inline int32_t absNeg(int32_t value) {
     return value < 0 ? static_cast<int32_t>(0u - static_cast<uint32_t>(value)) : value;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004158a8
 // esi = the record the three helpers work on. The largest magnitude m of the signed dwords
 // 0x00638cd8 / 0x00638cdc / 0x00638ce0 is scaled: 0x00637f6c = (m * [0x0062d28c]) >> 14. The Q-format
@@ -20,7 +21,7 @@ static inline int32_t absNeg(int32_t value) {
 //   0x00638d08 = -(((((y * 0x00637f6c) >> 23) * [0x006037b0]) >> 14)
 // with x = [0x638cd8], y = [0x638cdc], z = [0x638ce0]; 0x004124a4 and 0x0040febd (ecx = the
 // (z * 0x00637f6c) >> 23 factor) follow and leave eax/edx/ebp/flags.
-void __cdecl FUN_004158a8(gp4::Regs* r) {
+void __cdecl CarPhys_CalcAeroDragForces_ESI(gp4::Regs* r) {
     int32_t largest = absNeg(GP4_GLOBAL(int32_t, 0x00638cd8));
     const int32_t second = absNeg(GP4_GLOBAL(int32_t, 0x00638cdc));
     const int32_t third = absNeg(GP4_GLOBAL(int32_t, 0x00638ce0));
@@ -47,4 +48,4 @@ void __cdecl FUN_004158a8(gp4::Regs* r) {
     gp4::call_regs(0x004124a4, *r);
     gp4::call_regs(0x0040febd, *r);
 }
-GP4_IMPL(0x004158a8, FUN_004158a8, "regs(esi:ptr[0x310]:bytes) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0041246e")
+GP4_IMPL(0x004158a8, CarPhys_CalcAeroDragForces_ESI, "regs(esi:ptr[0x310]:bytes) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0041246e")

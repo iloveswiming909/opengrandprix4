@@ -7,8 +7,9 @@
 // every register (edi is loaded from [0x874ee4] once and passed to each call), so only the flags
 // survive: those of the last call, then `test edx, -1` of the count, then the `dec edx` of the last
 // loop step (CF kept) when the count is nonzero.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00517d36
-void __cdecl FUN_00517d36(gp4::Regs* r) {
+void __cdecl StartLights_DrawHudLamps(gp4::Regs* r) {
     const uint32_t buffer = GP4_GLOBAL(uint32_t, 0x00874ee4);
 
     gp4::Regs c = *r;
@@ -50,4 +51,4 @@ void __cdecl FUN_00517d36(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, eflags);
 }
-GP4_IMPL(0x00517d36, FUN_00517d36, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=gfx_0051d1df; gfields={0x0066d88d:u8{=0,1,2,3,16}}")
+GP4_IMPL(0x00517d36, StartLights_DrawHudLamps, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=gfx_0051d1df; gfields={0x0066d88d:u8{=0,1,2,3,16}}")

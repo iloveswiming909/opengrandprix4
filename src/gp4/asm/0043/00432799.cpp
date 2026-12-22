@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00432799
-void __cdecl FUN_00432799(gp4::Regs* r) {
+void __cdecl CoreCarEvt_Raise05_RefuelDuration_ESI(gp4::Regs* r) {
     // push ebx / push edi ... pop edi / pop ebx: both are restored; eax, flags and every other
     // register come back from the 0x434044 call.
     const uint8_t* body = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
@@ -20,4 +21,4 @@ void __cdecl FUN_00432799(gp4::Regs* r) {
     call.edi = r->edi;
     *r = call;
 }
-GP4_IMPL(0x00432799, FUN_00432799, "regs(esi:ptr[0x84]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00432799, CoreCarEvt_Raise05_RefuelDuration_ESI, "regs(esi:ptr[0x84]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

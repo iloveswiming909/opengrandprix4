@@ -23,8 +23,9 @@ static __declspec(noinline) const uint32_t* tableBase() {
     return reinterpret_cast<const uint32_t*>(GP4_ARRAY(uint8_t, 0x006380d8));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00419f9e
-void __cdecl FUN_00419f9e(gp4::Regs* r) {
+void __cdecl CarPhys_SumForcesGroundXZ(gp4::Regs* r) {
     const uint32_t* t = tableBase();
     GP4_GLOBAL(uint32_t, 0x00637fc8) = t[0x634 / 4] + t[0x934 / 4] + t[0x34 / 4] + t[0x334 / 4]
         + GP4_GLOBAL(uint32_t, 0x00601fec) + GP4_GLOBAL(uint32_t, 0x00601fe8)
@@ -44,4 +45,4 @@ void __cdecl FUN_00419f9e(gp4::Regs* r) {
     r->eax = total;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags32(partial, last);
 }
-GP4_IMPL(0x00419f9e, FUN_00419f9e, "regs() -> (eax, ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sums_00419f9e")
+GP4_IMPL(0x00419f9e, CarPhys_SumForcesGroundXZ, "regs() -> (eax, ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sums_00419f9e")

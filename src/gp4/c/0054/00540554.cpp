@@ -5,8 +5,9 @@
 // hit it stores the performance counter (kernel32 QueryPerformanceCounter through the thunk 0x005a48be) in the
 // qword 0x0083002b + 8 * index. popal restores every register; the flags are those of `cmp eax, -1` on a miss,
 // otherwise of the `add eax, 0x83002b` that forms the destination address.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00540554
-void __cdecl FUN_00540554(gp4::Regs* r) {
+void __cdecl Net_MarkSenderHeardNow(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -21,4 +22,4 @@ void __cdecl FUN_00540554(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00540554, FUN_00540554, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a")
+GP4_IMPL(0x00540554, Net_MarkSenderHeardNow, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a")

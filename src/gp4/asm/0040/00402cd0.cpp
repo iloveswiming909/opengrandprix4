@@ -29,10 +29,12 @@ static inline int32_t absWrap(int32_t value) {
 // Clamps the vector (eax, ebp, edx) to length ecx. When the largest |component| is at least ecx / 2
 // the length is computed on the x87 stack as the rounded sqrt(edx^2 + ebp^2 + eax^2) (all in
 // extended precision), and when it exceeds ecx every component is scaled by ecx / length (each
-// product rounded back to an integer with fistp). DAT_006f2bf4 is the scratch dword every fild/fistp
+// product rounded back to an integer with fistp). g_nFpu_ScratchInt is the scratch dword every fild/fistp
 // goes through. ebx and edi are preserved; the flags are those of the last compare.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nFpu_ScratchInt.
 // FUNCTION: GP4 0x00402cd0
-void __cdecl FUN_00402cd0(gp4::Regs* r) {
+void __cdecl Vec3_ClampLength_EAX_EBP_EDX_ECXmax(gp4::Regs* r) {
     const int32_t x = static_cast<int32_t>(r->eax);
     const int32_t y = static_cast<int32_t>(r->ebp);
     const int32_t z = static_cast<int32_t>(r->edx);
@@ -88,4 +90,4 @@ void __cdecl FUN_00402cd0(gp4::Regs* r) {
     r->ebp = static_cast<uint32_t>(scaledY);
     r->edx = static_cast<uint32_t>(scaledZ);
 }
-GP4_IMPL(0x00402cd0, FUN_00402cd0, "regs(eax:i32[-70000..70000], ebp:i32[-70000..70000], edx:i32[-70000..70000], ecx:i32[1..100000]) -> (eax, ebp, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00402cd0, Vec3_ClampLength_EAX_EBP_EDX_ECXmax, "regs(eax:i32[-70000..70000], ebp:i32[-70000..70000], edx:i32[-70000..70000], ecx:i32[1..100000]) -> (eax, ebp, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

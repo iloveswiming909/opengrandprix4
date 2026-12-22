@@ -5,8 +5,9 @@
 // -1). For a hit it reads the performance counter into the qword stamp 0x0083002b + 8 * index (thunk 0x005a48be,
 // kernel32!QueryPerformanceCounter) and adds 0x18 to the stamp's upper dword. popal restores every register, so
 // only the flags escape: those of the final `add dword [stamp + 4], 0x18` on a hit, or of `cmp eax, -1`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054052e
-void __cdecl FUN_0054052e(gp4::Regs* r) {
+void __cdecl Net_OnRacePacket_HoldOffSenderTimeout(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -25,4 +26,4 @@ void __cdecl FUN_0054052e(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0054052e, FUN_0054052e, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=stamps_0053fd63+slots_00541d5a+kind_00541cdb+slotsel_00540884")
+GP4_IMPL(0x0054052e, Net_OnRacePacket_HoldOffSenderTimeout, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=stamps_0053fd63+slots_00541d5a+kind_00541cdb+slotsel_00540884")

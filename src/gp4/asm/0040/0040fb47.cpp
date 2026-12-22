@@ -1,13 +1,15 @@
 #include <gp4/gp4.h>
 #include <gp4/x87.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nFpu_ScratchInt.
 // FUNCTION: GP4 0x0040fb47
 // esi = a record whose byte +0x8d bit 0 disables the lookup (eax = 0, flags of the "test": all clear).
 // Otherwise the low byte of eax is clamped to 1..[0x62ec6c] (signed, limit applied first), decremented,
-// stored in DAT_006f2bf4, loaded with fild and interpolated through the curve table 0x62ecd8 by 0x411891
-// (edx = 0x62ecd8 on return); the result is stored back with fistp into DAT_006f2bf4 and returned in eax.
+// stored in g_nFpu_ScratchInt, loaded with fild and interpolated through the curve table 0x62ecd8 by 0x411891
+// (edx = 0x62ecd8 on return); the result is stored back with fistp into g_nFpu_ScratchInt and returned in eax.
 // The flags are those the table lookup left.
-void __cdecl FUN_0040fb47(gp4::Regs* r) {
+void __cdecl Aero_CalcDownforceFromWing_EAX_RetEAX(gp4::Regs* r) {
     const uint8_t* record = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     int32_t count = static_cast<int32_t>(r->eax & 0xffu);
 
@@ -41,4 +43,4 @@ void __cdecl FUN_0040fb47(gp4::Regs* r) {
     r->edx = 0x0062ecd8u;
     r->eflags = (r->eflags & ~0x8d5u) | (callee.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0040fb47, FUN_0040fb47, "regs(eax:u32, esi:ptr[0x95]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=curves_0062ecb0")
+GP4_IMPL(0x0040fb47, Aero_CalcDownforceFromWing_EAX_RetEAX, "regs(eax:u32, esi:ptr[0x95]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=curves_0062ecb0")

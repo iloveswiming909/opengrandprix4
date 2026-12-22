@@ -35,13 +35,15 @@ static inline uint32_t additionFlags32(uint32_t left, uint32_t right) {
         | ((~(left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nCarPhys_RearArmDivIy, g_nCarPhys_RotAccelBodyX, g_nCarPhys_RotAccelBodyY, g_nCarPhys_RotAccelBodyZ.
 // FUNCTION: GP4 0x00419d76
 // Combines the vectors (Unknown80/84/88) of the four records at 0x006380d8 with the nine Q12
-// coefficients DAT_00638d6c..8c into DAT_006228ec, DAT_006228f0 and DAT_006228e8. Each term is
+// coefficients g_nCarPhys_RearArmDivIy..8c into g_nCarPhys_RotAccelBodyY, g_nCarPhys_RotAccelBodyZ and g_nCarPhys_RotAccelBodyX. Each term is
 // (sum * coefficient) >> 12 with the low dword of the product. Leaves ebx = 0x006380d8,
-// eax = DAT_006228e8, ebp = the partial sum, edx = the high dword of the last imul and the flags of
+// eax = g_nCarPhys_RotAccelBodyX, ebp = the partial sum, edx = the high dword of the last imul and the flags of
 // the final add.
-void __cdecl FUN_00419d76(gp4::Regs* r) {
+void __cdecl CarPhys_CalcRotAccelFromWheelForces(gp4::Regs* r) {
     const Unknown_006380d8* rec = GP4_ARRAY(Unknown_006380d8, 0x006380d8);
     uint32_t high = 0;
 
@@ -71,4 +73,4 @@ void __cdecl FUN_00419d76(gp4::Regs* r) {
     r->ebp = ebp;
     r->eflags = (r->eflags & ~0x8d5u) | additionFlags32(last, ebp);
 }
-GP4_IMPL(0x00419d76, FUN_00419d76, "regs() -> (eax,ebx,edx,ebp,cf,pf,af,zf,sf,of); globals=fuzz:i32+layout=dw_00419d76")
+GP4_IMPL(0x00419d76, CarPhys_CalcRotAccelFromWheelForces, "regs() -> (eax,ebx,edx,ebp,cf,pf,af,zf,sf,of); globals=fuzz:i32+layout=dw_00419d76")

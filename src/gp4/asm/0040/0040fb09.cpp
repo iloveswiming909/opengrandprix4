@@ -15,11 +15,12 @@ static inline uint32_t logicFlags(uint32_t result, uint32_t signBit) {
         | ((result & signBit) != 0u ? 0x80u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040fb09
 // Car record at esi: 0x0043bb15 selects the car's data pointer 0x00601f24 for index (byte +0x7c - 1) & 0x3f
 // (it keeps every register); when the sign bit of byte +0x7c is clear and byte 0x00601f20 is non-zero, the
 // pointer is replaced by 0x007ad9f4 (also left in eax). The flags are those of the last test / cmp.
-void __cdecl FUN_0040fb09(gp4::Regs* r) {
+void __cdecl CarSetup_SelectSetupRecordForCar_ESI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     r->eax = (static_cast<uint32_t>(GP4_FIELD(uint8_t, car, 0x7c)) - 1u) & 0x3fu;
@@ -41,4 +42,4 @@ void __cdecl FUN_0040fb09(gp4::Regs* r) {
     r->eax = 0x007ad9f4u;
     GP4_GLOBAL(uint32_t, 0x00601f24) = r->eax;
 }
-GP4_IMPL(0x0040fb09, FUN_0040fb09, "regs(esi:ptr[0x84]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trk_007ad894+circ_007adb50+codes_0043ba12")
+GP4_IMPL(0x0040fb09, CarSetup_SelectSetupRecordForCar_ESI, "regs(esi:ptr[0x84]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trk_007ad894+circ_007adb50+codes_0043ba12")

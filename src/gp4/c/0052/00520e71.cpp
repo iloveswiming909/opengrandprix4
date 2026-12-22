@@ -23,8 +23,9 @@ static void selectDefault(gp4::Regs& c) {
 //       d >= 0xf230: 0x005210c0; d >= 0x4e20: 0x0052109b (phase [0x00852d9b] = 2); else the byte
 //       [0x00852da4] = 0xff and [0x00852d9b] = 0.
 // eax holds the last difference computed, the flags are those of the last compare or callee.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00520e71
-void __cdecl FUN_00520e71(gp4::Regs* r) {
+void __cdecl Replay_HandleJumpKeysF1F2(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -91,4 +92,4 @@ void __cdecl FUN_00520e71(gp4::Regs* r) {
     selectDefault(c);
     *r = c;
 }
-GP4_IMPL(0x00520e71, FUN_00520e71, "regs(eax:u32, edi:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slot_00520b1b+copy_0063b814+links_0066fef0+ptrs_0066d818+ring_008943a0+records_008943a0+segw_00441e25+words_008943a0+ptr_0086850c+idx_00520b65+idx_00520be3; gfields={0x007a8e18:ptr[0x24000]:bytes, 0x007a8e1c:u32[1..8], 0x007c2e82:u8{=0,1}, 0x00852d8c:u8{=0,1,1,1}, 0x00852d9c:u8{=1,1,2}, 0x00852d9b:u8{=1,1,0,2}, 0x0066d814:u32{=0,1000,5000,5000}, 0x00679b08:u32{=0,2000,10000,20000,30000,60000,70000,100000}}")
+GP4_IMPL(0x00520e71, Replay_HandleJumpKeysF1F2, "regs(eax:u32, edi:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slot_00520b1b+copy_0063b814+links_0066fef0+ptrs_0066d818+ring_008943a0+records_008943a0+segw_00441e25+words_008943a0+ptr_0086850c+idx_00520b65+idx_00520be3; gfields={0x007a8e18:ptr[0x24000]:bytes, 0x007a8e1c:u32[1..8], 0x007c2e82:u8{=0,1}, 0x00852d8c:u8{=0,1,1,1}, 0x00852d9c:u8{=1,1,2}, 0x00852d9b:u8{=1,1,0,2}, 0x0066d814:u32{=0,1000,5000,5000}, 0x00679b08:u32{=0,2000,10000,20000,30000,60000,70000,100000}}")

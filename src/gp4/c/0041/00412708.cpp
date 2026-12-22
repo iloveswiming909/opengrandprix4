@@ -30,8 +30,9 @@ static inline int32_t idiv64(int64_t dividend, int32_t divisor) {
     return (int32_t)((negativeDividend != (divisor < 0)) ? 0u - q : q);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00412708
-void __cdecl FUN_00412708(gp4::Regs* r) {
+void __cdecl Sim_CalcPerStepTimeIncrements(gp4::Regs* r) {
     const uint32_t value = GP4_GLOBAL(uint32_t, 0x00603854);
 
     // 16x16 -> 32 unsigned multiply of the low word by 1000
@@ -60,4 +61,4 @@ void __cdecl FUN_00412708(gp4::Regs* r) {
         | (shifted == 0u ? 0x40u : 0u)
         | ((quotient >> 15) & 1u);
 }
-GP4_IMPL(0x00412708, FUN_00412708, "regs() -> (ebp, cf, pf, af, zf, sf, of); globals=layout=state_00412708")
+GP4_IMPL(0x00412708, Sim_CalcPerStepTimeIncrements, "regs() -> (ebp, cf, pf, af, zf, sf, of); globals=layout=state_00412708")

@@ -11,8 +11,9 @@ static inline uint32_t SubtractFlags(uint32_t lhs, uint32_t rhs, uint32_t result
         | (((lhs ^ rhs) & (lhs ^ result) & 0x80000000u) >> 20);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00437888
-void __cdecl FUN_00437888(gp4::Regs* r) {
+void __cdecl CarDamage_TooManyDamagedAiCarsNear_ESI_CF(gp4::Regs* r) {
     uint8_t* self = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* rec = GP4_ARRAY(uint8_t, 0x0066fef0);
     int32_t count = 0;
@@ -34,4 +35,4 @@ void __cdecl FUN_00437888(gp4::Regs* r) {
     if (count >= static_cast<int32_t>(limit)) flags |= 1u;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00437888, FUN_00437888, "regs(esi:rec[0x66fef0,0x41c,0..21]) -> (cf, pf, af, zf, sf, of); globals=layout=state_00437888")
+GP4_IMPL(0x00437888, CarDamage_TooManyDamagedAiCarsNear_ESI_CF, "regs(esi:rec[0x66fef0,0x41c,0..21]) -> (cf, pf, af, zf, sf, of); globals=layout=state_00437888")

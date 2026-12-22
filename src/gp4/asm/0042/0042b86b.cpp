@@ -32,8 +32,9 @@ static inline uint32_t cmpFlags32(uint32_t lhs, uint32_t rhs) {
 
 // When the word at esi+0xea is 8 and ebx equals the dword at esi+0x114, that word becomes 0xfff8 (-8).
 // dx is loaded with the old word; the flags are those of the last compare.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042b86b
-void __cdecl FUN_0042b86b(gp4::Regs* r) {
+void __cdecl AiTraffic_FlipLaneStatePos8ToNeg8_IfTargetEBX(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t word = GP4_FIELD(uint16_t, record, 0xea);
     r->edx = (r->edx & 0xffff0000u) | word;
@@ -47,4 +48,4 @@ void __cdecl FUN_0042b86b(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042b86b, FUN_0042b86b, "regs(esi:ptr[0x11c]:layout=rec_0042b84b, ebx:u32[0..3], edx:u32) -> (edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0042b86b, AiTraffic_FlipLaneStatePos8ToNeg8_IfTargetEBX, "regs(esi:ptr[0x11c]:layout=rec_0042b84b, ebx:u32[0..3], edx:u32) -> (edx, cf, pf, af, zf, sf, of)")

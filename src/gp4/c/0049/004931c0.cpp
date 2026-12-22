@@ -40,7 +40,7 @@ static int32_t Ftol_004931c0(const Ext& v) {
 // at +0x10/+0x14+8k of each of the six rows. A strip ends when the column count reaches
 // DAT_00a4db40[i] (cursor advances 6*stride, i++) or the element count runs out.
 // FUNCTION: GP4 0x004931c0
-int __fastcall FUN_004931c0(Obj_004931c0* self, void* /*edx*/, float arg0) {
+int __fastcall CCarDynamicTexture_FillVertexGrid(Obj_004931c0* self, void* /*edx*/, float arg0) {
     const float d420 = GP4_GLOBAL(float, 0x005f0420);
     const float d424 = GP4_GLOBAL(float, 0x005f0424);
     const float d428 = GP4_GLOBAL(float, 0x005f0428);
@@ -172,5 +172,5 @@ int __fastcall FUN_004931c0(Obj_004931c0* self, void* /*edx*/, float arg0) {
     }
     return vb->Unlock();
 }
-GP4_IMPL(0x004931c0, FUN_004931c0,
+GP4_IMPL(0x004931c0, CCarDynamicTexture_FillVertexGrid,
     "thiscall(ptr[0x4e0]:{0x4d4:ptr[16]:com=IDirect3DVertexBuffer8, 0x4d8:u32{=36}}, f32{=-4.0,0.0,0.5,1.0,2.0,4.0,16.0,256.0,1000000.0}) -> i32; gfields={0x00a4db40*37/4:u32[0..4], 0x00a4dbd4:u32{=0x28}}")

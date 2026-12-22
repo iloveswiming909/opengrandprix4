@@ -11,8 +11,9 @@ static inline uint32_t parityFlag(uint32_t value) {
 // pushal wrapper: when the signed byte at +0x7c of the record in esi is negative, stores a table
 // word ((index & 0xff) << 6) at +0x60 and refreshes the derived values with 0x00408783. popal restores
 // every register but not the flags (those of the last flag writer: the byte test, or 0x00408783).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00408892
-void __cdecl FUN_00408892(gp4::Regs* r) {
+void __cdecl Car_RefuelHumanCarOutsideRace_ESI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t flagByte = GP4_FIELD(uint8_t, record, 0x7c);
     // test byte [esi+0x7c], 0xff
@@ -31,4 +32,4 @@ void __cdecl FUN_00408892(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00408892, FUN_00408892, "regs(esi:ptr[0x1a4]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00408892, Car_RefuelHumanCarOutsideRace_ESI, "regs(esi:ptr[0x1a4]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

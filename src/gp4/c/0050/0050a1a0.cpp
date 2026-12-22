@@ -14,8 +14,9 @@ static __declspec(noinline) int ShowCursorStep() {
 // (IDC_ARROW = 0x7f00) from the instance 0x00b1c888 and makes it the cursor, calls user32 ShowCursor(TRUE)
 // until the display counter is no longer negative, restores the cursor saved at 0x00b2cf04 (when set) and
 // sets the "cursor shown" flag 0x00b2cefc. Returns whether that flag was set on entry (al).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0050a1a0
-uint8_t __cdecl FUN_0050a1a0() {
+uint8_t __cdecl Win_ShowSystemCursorForDialog() {
     const bool wasShown = GP4_GLOBAL(uint32_t, 0x00b2cefc) != 0;
     IDirect3DDevice8* device = GP4_GLOBAL(IDirect3DDevice8*, 0x00a6c0fc);
     if (device != 0) {
@@ -38,4 +39,4 @@ uint8_t __cdecl FUN_0050a1a0() {
     GP4_GLOBAL(uint32_t, 0x00b2cefc) = 1;
     return wasShown ? 1 : 0;
 }
-GP4_IMPL(0x0050a1a0, FUN_0050a1a0, "cdecl() -> u8; gfields={0x00a6c0fc:nptr[16]:com=IDirect3DDevice8, 0x00abc148:u32{=0,1}, 0x00a6fe68:u32{=0,1}, 0x00b1c888:u32{=0,0x400000}, 0x00b2cefc:u32{=0,1}, 0x00b2cf04:u32{=0,0x1234}}")
+GP4_IMPL(0x0050a1a0, Win_ShowSystemCursorForDialog, "cdecl() -> u8; gfields={0x00a6c0fc:nptr[16]:com=IDirect3DDevice8, 0x00abc148:u32{=0,1}, 0x00a6fe68:u32{=0,1}, 0x00b1c888:u32{=0,0x400000}, 0x00b2cefc:u32{=0,1}, 0x00b2cf04:u32{=0,0x1234}}")

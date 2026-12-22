@@ -19,8 +19,9 @@ static inline uint32_t AdvanceCursor(uint32_t step) {
 static __declspec(noinline) void DrawTime(gp4::Regs& c) { gp4::call_regs(0x0054373b, c); }
 static __declspec(noinline) void DrawName(gp4::Regs& c) { gp4::call_regs(0x0054377d, c); }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00543682
-void __cdecl FUN_00543682(gp4::Regs* r) {
+void __cdecl DatalogMenu_PrintLapRowText_EDI(gp4::Regs* r) {
     const uint32_t record = r->edi;
     if (record == 0xffffffffu) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(record, 0xffffffffu));
@@ -84,4 +85,4 @@ void __cdecl FUN_00543682(gp4::Regs* r) {
 
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x00543682, FUN_00543682, "regs(ebx:u32, ecx:u32, edi:u32{=0xffffffff,0x830bb4,0x830bd4,0x830bf4,0x830c14,0x830c34}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+script_0052ad37+script_00543682+textout_0054d211+log_004fd730+chanrec_00830bb4+recs_005438a0")
+GP4_IMPL(0x00543682, DatalogMenu_PrintLapRowText_EDI, "regs(ebx:u32, ecx:u32, edi:u32{=0xffffffff,0x830bb4,0x830bd4,0x830bf4,0x830c14,0x830c34}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+script_0052ad37+script_00543682+textout_0054d211+log_004fd730+chanrec_00830bb4+recs_005438a0")

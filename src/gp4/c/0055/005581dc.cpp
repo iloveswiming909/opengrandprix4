@@ -11,8 +11,9 @@ extern "C" void __cdecl __debugbreak(void);
 // stores m2, m3 & ~m2... into the dword tables 0x874c14/0x874c54/0x874c94/0x874cd4 and, with the
 // 0x200 bit, word 6 into 0x874bf4 + index * 4. ecx is saved/restored; edx = index, ebp = the first
 // mask, eax = the last mask (low word replaced by word 6 with the 0x200 bit).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005581dc
-void __cdecl FUN_005581dc(gp4::Regs* r) {
+void __cdecl TrackCmd_OpC5_AddUnreadMaskRecord(gp4::Regs* r) {
     if ((GP4_GLOBAL(uint16_t, 0x0086855c) & 0x200u) != 0u) {
         if (GP4_GLOBAL(uint8_t, 0x0086857c) != 2u) {
             r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(r->esi, 0xeu));
@@ -72,4 +73,4 @@ void __cdecl FUN_005581dc(gp4::Regs* r) {
     r->esi = esi;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x005581dc, FUN_005581dc, "regs(esi:ptr[0x18]) -> (eax, edx, ebp, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slot_005581dc")
+GP4_IMPL(0x005581dc, TrackCmd_OpC5_AddUnreadMaskRecord, "regs(esi:ptr[0x18]) -> (eax, edx, ebp, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slot_005581dc")

@@ -8,8 +8,9 @@
 // 0x0052a545 and 0x005413e9 run and the byte [0x0081e4fb] becomes 0xff. Commands 5 and 6 clear the dword [0x0082fd88];
 // other commands do nothing. The command-2 path is wrapped in pushal/popal, so every register comes back as it was;
 // edx is then set to 0 and the flags are those of the last compare (or of the last callee).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052a9d1
-void __cdecl FUN_0052a9d1(gp4::Regs* r) {
+void __cdecl LastMinuteChanges_DriverRowItem_Handler(gp4::Regs* r) {
     const uint32_t command = r->edx;
     uint32_t arith;
 
@@ -54,4 +55,4 @@ void __cdecl FUN_0052a9d1(gp4::Regs* r) {
     r->edx = 0u;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0052a9d1, FUN_0052a9d1, "regs(eax:u32, ebx:u32{=0x0081d314}, ecx:u32, edx:u32{=2,2,2,2,0,1,3,4,5,6,7}, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=session_004fd1a0+trk_007ad894+ramp_0081d1f2+menu_00529408+ent_0052a0ec+drv_0052aa3f; gfields={0x00abc088:u32[0..21]}")
+GP4_IMPL(0x0052a9d1, LastMinuteChanges_DriverRowItem_Handler, "regs(eax:u32, ebx:u32{=0x0081d314}, ecx:u32, edx:u32{=2,2,2,2,0,1,3,4,5,6,7}, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=session_004fd1a0+trk_007ad894+ramp_0081d1f2+menu_00529408+ent_0052a0ec+drv_0052aa3f; gfields={0x00abc088:u32[0..21]}")

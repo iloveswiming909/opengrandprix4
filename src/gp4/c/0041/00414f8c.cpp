@@ -99,6 +99,7 @@ static inline uint32_t signedByte(uint8_t value) {
     return static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(value)));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00414f8c
 // Control inputs of the record at esi (mode bits in byte +0xe6, digital bits in +0x6f): the
 // analogue word +0x6a (<< 2) and bytes +0x6e/+0x6c/+0x6d (<< 7) are scaled by 0x4082 >> 14 to
@@ -107,7 +108,7 @@ static inline uint32_t signedByte(uint8_t value) {
 // (after the 0x00414f29 floor, same curve) and [0x638d34] (0x00414f79 when analogue mode is off),
 // which is copied to [0x6258bc]. With [0x622424] set, +0x7a bit 0x20 or +0xe5 bit 4, 0x004153c8
 // fills them instead.
-void __cdecl FUN_00414f8c(gp4::Regs* r) {
+void __cdecl Car_ReadDriverControlsQ14_ESI(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     gp4::Regs cpu = *r;
     cpu.st_in = 0;
@@ -189,4 +190,4 @@ void __cdecl FUN_00414f8c(gp4::Regs* r) {
     r->ebp = cpu.ebp;
     r->eflags = cpu.eflags;
 }
-GP4_IMPL(0x00414f8c, FUN_00414f8c, "regs(eax:u32, ecx:u32, edx:u32, ebp:u32, esi:ptr[0x280]:layout=car_00414f8c) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0041b950")
+GP4_IMPL(0x00414f8c, Car_ReadDriverControlsQ14_ESI, "regs(eax:u32, ecx:u32, edx:u32, ebp:u32, esi:ptr[0x280]:layout=car_00414f8c) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0041b950")

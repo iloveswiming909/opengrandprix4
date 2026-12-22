@@ -8,8 +8,9 @@
 // (0xb0, 0xbd, 0x26f, 0x215); colour 0x7fff and line y = 0xe7 with text id 0x269; colour 0x1f1f and line y = 0xcd with
 // the circuit line 0x00527c47; colour 0x7fff and the driver lines 0x00527bfa; line y = 0x1eb with text id 0x5df and
 // the empty rectangle hook 0x00531b2c (0xbf, 0x11a, 0x260, 0x1e4).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00527b1e
-void __cdecl FUN_00527b1e(gp4::Regs* r) {
+void __cdecl AccelTime_DrawPositionsScreenOld_ESItitle(gp4::Regs* r) {
     const uint32_t item = r->esi;
 
     gp4::Regs c = *r;
@@ -65,4 +66,4 @@ void __cdecl FUN_00527b1e(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00527b1e, FUN_00527b1e, "regs(ebx:u32, ecx:u32, edx:u32, esi:u32[0..7]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+textout_0054d211; gfields={0x007ad894:u32[0..3], 0x008174a0:u32[0..3], 0x00835b12:ptr[64]:u8{=0,0x20,0x41,0x42}, 0x0083595e*3/4:ptr[64]:u8{=0,0x20,0x41,0x42}, 0x008361ea:ptr[64]:u8{=0,0x20,0x41,0x42}, 0x0083620a:ptr[64]:u8{=0,0x20,0x41,0x42}, 0x00836fc2:ptr[64]:u8{=0,0x20,0x41,0x42}, 0x00838236*4/4:ptr[64]:u8{=0,0x20,0x41,0x42}, 0x008383ce*4/4:ptr[64]:u8{=0,0x20,0x41,0x42}, 0x0083862e*4/4:ptr[64]:u8{=0,0x20,0x41,0x42}}")
+GP4_IMPL(0x00527b1e, AccelTime_DrawPositionsScreenOld_ESItitle, "regs(ebx:u32, ecx:u32, edx:u32, esi:u32[0..7]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+textout_0054d211; gfields={0x007ad894:u32[0..3], 0x008174a0:u32[0..3], 0x00835b12:ptr[64]:u8{=0,0x20,0x41,0x42}, 0x0083595e*3/4:ptr[64]:u8{=0,0x20,0x41,0x42}, 0x008361ea:ptr[64]:u8{=0,0x20,0x41,0x42}, 0x0083620a:ptr[64]:u8{=0,0x20,0x41,0x42}, 0x00836fc2:ptr[64]:u8{=0,0x20,0x41,0x42}, 0x00838236*4/4:ptr[64]:u8{=0,0x20,0x41,0x42}, 0x008383ce*4/4:ptr[64]:u8{=0,0x20,0x41,0x42}, 0x0083862e*4/4:ptr[64]:u8{=0,0x20,0x41,0x42}}")

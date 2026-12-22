@@ -8,13 +8,14 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043679c
 // pushal ... popal routine. Clears the three OR words (+0xc, +0x14, +0x20) of the two 0x28-byte
 // collision objects at 0x00629e0c and 0x00629e34, lets 0x0043659c compare them in both orders and
 // copies each object's three results into the "previous" words (+0x10, +0x18, +0x24 relative to the
 // object: 0x629e1c/24/30 and 0x629e44/4c/58) when its first word is nonzero. Returns
 // eax = first | second and carry set (stc) when either collided; the other flags are those of the OR.
-void __cdecl FUN_0043679c(gp4::Regs* r) {
+void __cdecl CarColl_TestBoxOverlapBothWays_CF(gp4::Regs* r) {
     uint8_t* first = GP4_ARRAY(uint8_t, 0x00629e0c);
     uint8_t* second = GP4_ARRAY(uint8_t, 0x00629e34);
     GP4_FIELD(uint32_t, second, 0xc) = 0;
@@ -57,4 +58,4 @@ void __cdecl FUN_0043679c(gp4::Regs* r) {
         | (combined != 0u ? 1u : 0u);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043679c, FUN_0043679c, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0043679c, CarColl_TestBoxOverlapBothWays_CF, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

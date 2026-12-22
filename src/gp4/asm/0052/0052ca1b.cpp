@@ -6,8 +6,9 @@
 // The loop runs on ecx = n, so n = 0 would wrap to 4G iterations (callers never pass it). ebx, ecx
 // and edx are pushed and restored. Flags: found = the equal `cmp al, [key]`; not found = the final
 // `dec ecx` (CF kept from the `add ebx, 2` just before it).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052ca1b
-void __cdecl FUN_0052ca1b(gp4::Regs* r) {
+void __cdecl ByteTable_LookupPair_AL_EBX_RetEAX(gp4::Regs* r) {
     const uint8_t key = static_cast<uint8_t>(r->eax);
     const uint32_t table = r->ebx;
     const uint8_t* bytes = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(table));
@@ -34,4 +35,4 @@ void __cdecl FUN_0052ca1b(gp4::Regs* r) {
     r->eax = result;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0052ca1b, FUN_0052ca1b, "regs(eax:u32[1..8], ebx:ptr[0x40]:u8[1..8]) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0052ca1b, ByteTable_LookupPair_AL_EBX_RetEAX, "regs(eax:u32[1..8], ebx:ptr[0x40]:u8[1..8]) -> (eax, cf, pf, af, zf, sf, of)")

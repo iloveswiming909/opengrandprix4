@@ -35,6 +35,7 @@ struct Unknown_00416bbb {
     int32_t Unknown2AC;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00416bbb
 // Splits a velocity (+0x18, +0x40) into its magnitude and direction ratios: the clamp |[+0x1c]|
 // (at least [0x603498]) is stored at +0x2ac and in the global 0x006034a4; +0x180 = the 64-bit
@@ -42,7 +43,7 @@ struct Unknown_00416bbb {
 // +0x18c = ([+0x40] << 22) / root (root 1 when zero); +0x17c = min(0x400000, (|root| << 18) /
 // max(clamp, (|root| >> 14) + 1)). eax, ecx (= [+0x40]), edx (division remainder) and ebp (final
 // divisor) keep their last values; the flags are those of the final "cmp eax, 0x400000".
-void __cdecl FUN_00416bbb(gp4::Regs* r) {
+void __cdecl WheelOld_CalcSlipVectorInt_EBX_Dead(gp4::Regs* r) {
     Unknown_00416bbb* body = reinterpret_cast<Unknown_00416bbb*>(static_cast<uintptr_t>(r->ebx));
 
     int32_t clamp = body->Unknown1C;
@@ -93,4 +94,4 @@ void __cdecl FUN_00416bbb(gp4::Regs* r) {
     r->ebp = bound;
     r->eflags = (r->eflags & ~0x8d5u) | cmp32Flags(quotient, 0x400000u);
 }
-GP4_IMPL(0x00416bbb, FUN_00416bbb, "regs(ebx:ptr[0x2b4]:layout=vec_00416bbb) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=floor_00603498")
+GP4_IMPL(0x00416bbb, WheelOld_CalcSlipVectorInt_EBX_Dead, "regs(ebx:ptr[0x2b4]:layout=vec_00416bbb) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=floor_00603498")

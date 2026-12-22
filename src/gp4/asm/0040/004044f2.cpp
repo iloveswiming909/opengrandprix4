@@ -40,14 +40,16 @@ static inline int32_t trigWord(gp4::Regs* r, uint32_t angle) {
     return static_cast<int16_t>(call.eax);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bTrackFeatPat_OffLeft.
 // FUNCTION: GP4 0x004044f2
 // Rotates the 2-D point (words +0x90 and +0x92 of the record in esi, each << 8) by the angle word at
 // [edi] (Q14: cos = f(angle), sin = f(0x4000 - angle), via 0x0040119c), then adds the offsets
 // ((word +4 of edi << 3 | low 3 bits of byte +0x21) << 8, (word +8 << 3 | high nibble of +0x21) << 8)
-// and stores the result at [esi] and [esi+4]. The working values stay in DAT_00934de8/ec/f0/f4.
+// and stores the result at [esi] and [esi+4]. The working values stay in g_bTrackFeatPat_OffLeft/ec/f0/f4.
 // On exit eax = the new Y, edx = the high half of the last imul (x * -sin) and the flags are those of
 // the final "add eax, ebp"; ecx and ebp are preserved.
-void __cdecl FUN_004044f2(gp4::Regs* r) {
+void __cdecl Car_LocalToWorldFine_ESI_EDI(gp4::Regs* r) {
     uint8_t* target = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* rotation = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
@@ -85,4 +87,4 @@ void __cdecl FUN_004044f2(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(edx);
     r->eflags = (r->eflags & ~0x8d5u) | additionFlags32(newY, static_cast<uint32_t>(rotatedY));
 }
-GP4_IMPL(0x004044f2, FUN_004044f2, "regs(edi:ptr[0x40]:bytes, esi:ptr[0xa0]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x004044f2, Car_LocalToWorldFine_ESI_EDI, "regs(edi:ptr[0x40]:bytes, esi:ptr[0xa0]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of)")

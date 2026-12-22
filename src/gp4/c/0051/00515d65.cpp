@@ -1,13 +1,14 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00515d65
 // Builds a five-entry threshold test for a car record (esi). 0x0041ae0e returns a base value in eax
 // (from the record's +0x72 and +0x1cd bytes); records whose signed byte +0x72 is below 2 lose 0xaf0.
 // Entry 0 of the dword array 0x0088ff1c becomes eax - 0x180a; then bit i of the mask 0x00866138 is
 // set when the record's word +0x62 minus 0x180a is not below entry i (signed compare). eax ends as
 // the mask, edx as 5 and the flags are those of the final `cmp edx, 5`; esi is restored.
-void __cdecl FUN_00515d65(gp4::Regs* r) {
+void __cdecl HudElemB0B_RevLights_ESI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -34,4 +35,4 @@ void __cdecl FUN_00515d65(gp4::Regs* r) {
     r->edx = 5u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(5u, 5u));
 }
-GP4_IMPL(0x00515d65, FUN_00515d65, "regs(esi:ptr[0x1d5]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00515d65, HudElemB0B_RevLights_ESI, "regs(esi:ptr[0x1d5]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

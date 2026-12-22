@@ -1,8 +1,9 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004081a1
 // Carry set when bits 1 and 4 of byte [esi+0xe5] are both set, or bit 0x40 of byte [esi+0xcc] is set.
-void __cdecl FUN_004081a1(gp4::Regs* r) {
+void __cdecl Car_IsInIncident_CF(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint8_t modeBits = GP4_FIELD(uint8_t, record, 0xe5);
     const uint8_t stateBits = GP4_FIELD(uint8_t, record, 0xcc);
@@ -12,4 +13,4 @@ void __cdecl FUN_004081a1(gp4::Regs* r) {
     const uint32_t flags = set ? 1u : 0x44u;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004081a1, FUN_004081a1, "regs(esi:ptr[0xed]:bytes) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x004081a1, Car_IsInIncident_CF, "regs(esi:ptr[0xed]:bytes) -> (cf, pf, af, zf, sf, of)")

@@ -29,8 +29,9 @@ static inline bool Stage(gp4::Regs& c, uint32_t key, uint32_t& arith) {
 // Checks the three control selector bytes 0x7ab54a, 0x7ab550 and 0x7ab553 in turn: CF = 1 as soon as one stage fails,
 // CF = 0 when all three pass. pushal/popal restore every register; the other flags are those of the last flag writer
 // (the `cmp eax,-1`, the `or ebx,ebx` or the `test` of the deciding stage).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005345dc
-void __cdecl FUN_005345dc(gp4::Regs* r) {
+void __cdecl JoyCal_AreActiveAxesCalibrated_CF(gp4::Regs* r) {
     gp4::Regs c = *r;
     uint32_t arith = 0u;
     uint32_t carry = 1u;
@@ -43,4 +44,4 @@ void __cdecl FUN_005345dc(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, (arith & ~static_cast<uint32_t>(gp4::flags::CF)) | carry);
 }
-GP4_IMPL(0x005345dc, FUN_005345dc, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ctl_007ab548")
+GP4_IMPL(0x005345dc, JoyCal_AreActiveAxesCalibrated_CF, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ctl_007ab548")

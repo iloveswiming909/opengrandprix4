@@ -4,8 +4,9 @@
 // 0x0060828c), runs 0x0042320a unless the byte 0x0060827f is set, then the view-record pass
 // 0x004233dd. Registers flow through both routines (push esi / pop esi keeps esi); the flags
 // and registers left by 0x004233dd are the result.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004236f1
-void __cdecl FUN_004236f1(gp4::Regs* r) {
+void __cdecl RigidBody_CalcSubstepContactForces(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00608278) = 0;
     GP4_GLOBAL(uint32_t, 0x00608274) = 0;
     GP4_GLOBAL(uint32_t, 0x0060828c) = 0;
@@ -37,4 +38,4 @@ void __cdecl FUN_004236f1(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x004236f1, FUN_004236f1, "regs(edx:u32, ebp:u32) -> (eax, ebx, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=view_00609860+state_00424011+state_00421fc3+state_0042320a")
+GP4_IMPL(0x004236f1, RigidBody_CalcSubstepContactForces, "regs(edx:u32, ebp:u32) -> (eax, ebx, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=view_00609860+state_00424011+state_00421fc3+state_0042320a")

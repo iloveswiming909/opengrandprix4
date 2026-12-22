@@ -19,10 +19,12 @@ static inline uint32_t parityFlag(uint32_t value) {
 }
 
 // Mirrors bit 7 of the byte at ebx + 0xb into bit 4 of the byte at esi + 0xcf and into the byte
-// global DAT_00601f1f (0xff when set, else 0). The flags are those of the final "or"/"and" on
+// global g_bCarSetup_AdvancedLevel2 (0xff when set, else 0). The flags are those of the final "or"/"and" on
 // the esi byte (CF = OF = AF = 0).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bCarSetup_AdvancedLevel2.
 // FUNCTION: GP4 0x00410a40
-void __cdecl FUN_00410a40(gp4::Regs* r) {
+void __cdecl CarSetup_ApplyAdvancedLevel_ESI_EBX(gp4::Regs* r) {
     const UnknownSource_00410a40* source = (const UnknownSource_00410a40*)r->ebx;
     UnknownTarget_00410a40* target = (UnknownTarget_00410a40*)r->esi;
 
@@ -40,4 +42,4 @@ void __cdecl FUN_00410a40(gp4::Regs* r) {
     const uint32_t flags = parityFlag(result) | (result == 0u ? 0x40u : 0u) | (result & 0x80u);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00410a40, FUN_00410a40, "regs(ebx:ptr[0x40]:bytes, esi:ptr[0xd8]:bytes) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00410a40, CarSetup_ApplyAdvancedLevel_ESI_EBX, "regs(ebx:ptr[0x40]:bytes, esi:ptr[0xd8]:bytes) -> (cf, pf, af, zf, sf, of)")

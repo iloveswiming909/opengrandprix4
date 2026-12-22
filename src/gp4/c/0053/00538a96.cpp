@@ -11,8 +11,9 @@ static __declspec(noinline) uint32_t addrSpan(const uint8_t* end, const uint8_t*
 // 0x829980), the block size 0x829958 (0x504d10), re-runs the block sizer 0x5375f0 (and 0x537508
 // when the block size [0x8299a8] changed) and stores the 0x833ff0 table entries + 2. Every GPR
 // is restored; the flags are those of the final `add eax, 2`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00538a96
-void __cdecl FUN_00538a96(gp4::Regs* r) {
+void __cdecl MemBlocks_CalcSizesForCurrentSettings(gp4::Regs* r) {
     gp4::Regs c = *r;
     gp4::call_regs(0x00512c27, c);
     GP4_GLOBAL(uint32_t, 0x008298b8) = GP4_GLOBAL(uint32_t, 0x007a93d8);
@@ -75,4 +76,4 @@ void __cdecl FUN_00538a96(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(second, 2u));
 }
-GP4_IMPL(0x00538a96, FUN_00538a96, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cb_00531648")
+GP4_IMPL(0x00538a96, MemBlocks_CalcSizesForCurrentSettings, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cb_00531648")

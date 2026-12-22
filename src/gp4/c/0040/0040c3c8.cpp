@@ -12,8 +12,9 @@ static inline int32_t TableWord(uint16_t angle) {
     return GP4_FIELD(int16_t, GP4_ARRAY(uint8_t, 0x007c5c5c), byteOffset);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040c3c8
-void __cdecl FUN_0040c3c8(gp4::Regs* r) {
+void __cdecl Wind_CalcDriftVector(gp4::Regs* r) {
     const uint64_t wide = static_cast<uint64_t>(GP4_GLOBAL(uint32_t, 0x00603854)) * GP4_GLOBAL(uint32_t, 0x0062250c);
     const uint32_t scaled = static_cast<uint32_t>(wide >> 8);
 
@@ -45,4 +46,4 @@ void __cdecl FUN_0040c3c8(gp4::Regs* r) {
     r->ebp = scaled;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040c3c8, FUN_0040c3c8, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040c3c8, Wind_CalcDriftVector, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

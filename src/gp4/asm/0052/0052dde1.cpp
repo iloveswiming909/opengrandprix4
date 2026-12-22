@@ -6,8 +6,9 @@
 // 0x005a496c), builds the GetKeyNameText lParam ((scan | (code & 0x2100)) << 16 | 1), writes the
 // name (up to 0x20 chars) at edi through thunk 0x005a4966 and advances edi by the returned length.
 // ebx/ecx/edx/esi are preserved; flags are those of the final `add edi, eax`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052dde1
-void __cdecl FUN_0052dde1(gp4::Regs* r) {
+void __cdecl KeyName_AppendKeyName_EAX_EDI(gp4::Regs* r) {
     const uint32_t code = r->eax;
     char* const cursor = (char*)(uintptr_t)r->edi;
     const uint32_t modifiers = code & 0x2100u;
@@ -22,4 +23,4 @@ void __cdecl FUN_0052dde1(gp4::Regs* r) {
     r->edi = r->edi + len;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32((uint32_t)(uintptr_t)cursor, len));
 }
-GP4_IMPL(0x0052dde1, FUN_0052dde1, "regs(eax:u32, edi:ptr[0x40]) -> (eax, edi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0052dde1, KeyName_AppendKeyName_EAX_EDI, "regs(eax:u32, edi:ptr[0x40]) -> (eax, edi, cf, pf, af, zf, sf, of)")

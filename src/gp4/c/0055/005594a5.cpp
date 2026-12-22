@@ -17,8 +17,9 @@ static __declspec(noinline) uint32_t VectorBlock() {
 // 0x00553d5f writes the vector back to the record. esi is saved and restored; eax is the last
 // 0x00553d5f result (the unit when no record is walked), ebx = 0x00870640, edi = the first value past
 // the end and the flags are those of the final `cmp edi, [0x00874b14]`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005594a5
-void __cdecl FUN_005594a5(gp4::Regs* r) {
+void __cdecl TrackJoin_SpreadClosingErrorOverSegs(gp4::Regs* r) {
     const uint32_t block = VectorBlock();
     uint32_t edi = GP4_GLOBAL(uint32_t, 0x00874b10);
 
@@ -79,4 +80,4 @@ void __cdecl FUN_005594a5(gp4::Regs* r) {
     c.eflags = gp4::flags::merge(c.eflags, gp4::flags::sub32(edi, GP4_GLOBAL(uint32_t, 0x00874b14)));
     *r = c;
 }
-GP4_IMPL(0x005594a5, FUN_005594a5, "regs() -> (eax, ebx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x008705e8:u16{=1,2,0x10,0x100,0x1000,0x7fff}, 0x00874b10:u32{=0x8943a0,0x894500,0x894660,0x8947c0}, 0x00874b14:u32{=0x8943a0,0x894500,0x894660,0x8947c0,0x894920,0x894a80,0x894be0,0x894d40}, 0x0087064c*3/4:i32[-16384..16384], 0x008943a0*3168/1:u8}")
+GP4_IMPL(0x005594a5, TrackJoin_SpreadClosingErrorOverSegs, "regs() -> (eax, ebx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x008705e8:u16{=1,2,0x10,0x100,0x1000,0x7fff}, 0x00874b10:u32{=0x8943a0,0x894500,0x894660,0x8947c0}, 0x00874b14:u32{=0x8943a0,0x894500,0x894660,0x8947c0,0x894920,0x894a80,0x894be0,0x894d40}, 0x0087064c*3/4:i32[-16384..16384], 0x008943a0*3168/1:u8}")

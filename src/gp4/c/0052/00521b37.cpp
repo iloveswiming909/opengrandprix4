@@ -8,8 +8,9 @@
 // highs[eax] (both signed compares). ebp, ebx and ecx are saved and restored; the flags are those of
 // the final `cmp edx, high`.
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00521b37
-void __cdecl FUN_00521b37(gp4::Regs* r) {
+void __cdecl PitLcd_ClampCursorRowCol(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.ebx = GP4_GLOBAL(uint32_t, 0x0066d8d8);
     gp4::call_regs(0x0052197e, c);
@@ -43,4 +44,4 @@ void __cdecl FUN_00521b37(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(value);
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00521b37, FUN_00521b37, "regs(eax:i32, edx:i32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=carbg_0066fef0+state_004059ef+player_0040f8d9+car_0052197e+links_00521d6f")
+GP4_IMPL(0x00521b37, PitLcd_ClampCursorRowCol, "regs(eax:i32, edx:i32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=carbg_0066fef0+state_004059ef+player_0040f8d9+car_0052197e+links_00521d6f")

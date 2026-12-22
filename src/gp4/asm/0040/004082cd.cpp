@@ -14,8 +14,9 @@ static inline uint32_t comparisonFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004082cd
-void __cdecl FUN_004082cd(gp4::Regs* r) {
+void __cdecl Car_GetWheelRotAngleByte_EDXwheel_EBXbody_RetEAX(gp4::Regs* r) {
     const uint32_t selector = r->ebx;
     const uint32_t index = r->edx;
     const uint8_t* base = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
@@ -27,4 +28,4 @@ void __cdecl FUN_004082cd(gp4::Regs* r) {
     r->eax = static_cast<uint32_t>(value);
     r->eflags = (r->eflags & ~0x8d5u) | comparisonFlags32(selector, 0xffffffffu);
 }
-GP4_IMPL(0x004082cd, FUN_004082cd, "regs(ebx:i32[-1..1], edx:i32[0..11], esi:ptr[0x228]:bytes) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x004082cd, Car_GetWheelRotAngleByte_EDXwheel_EBXbody_RetEAX, "regs(ebx:i32[-1..1], edx:i32[0..11], esi:ptr[0x228]:bytes) -> (eax, cf, pf, af, zf, sf, of)")

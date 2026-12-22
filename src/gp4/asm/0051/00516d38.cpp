@@ -7,8 +7,9 @@
 // its first character of the string, a '.', and at most 10 further characters; any other name as at most 12
 // characters, both ending at the NUL. esi, ecx and edx are saved and restored; eax, edi and the other registers
 // come from the last callee. The flags are those of the final `test al, 0xff` (NUL) or of the last callee.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00516d38
-void __cdecl FUN_00516d38(gp4::Regs* r) {
+void __cdecl HudText_PutShortDriverName_ESI_Unused(gp4::Regs* r) {
     const uint8_t* const start = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     gp4::Regs c = *r;
 
@@ -70,4 +71,4 @@ void __cdecl FUN_00516d38(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00516d38, FUN_00516d38, "regs(eax:u32, esi:ptr[0x40]:u32{=0x75686353,0x75686353,0x75686353,0x75686353,0x41686353,0x41416353,0x41414153,0x41414141,0x20202020,0}, edi:ptr[0x100]:bytes) -> (eax, ebx, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=readout_00515187+glyph_0051d329")
+GP4_IMPL(0x00516d38, HudText_PutShortDriverName_ESI_Unused, "regs(eax:u32, esi:ptr[0x40]:u32{=0x75686353,0x75686353,0x75686353,0x75686353,0x41686353,0x41416353,0x41414153,0x41414141,0x20202020,0}, edi:ptr[0x100]:bytes) -> (eax, ebx, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=readout_00515187+glyph_0051d329")

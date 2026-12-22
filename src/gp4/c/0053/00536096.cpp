@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00536096
 // Save-machine writer for the current file record (pointer at [0x826d11], the name at +0).
 // Record bytes select the layout: +0x53 == 0xff prepends the 0x20-byte header at 0x826d25
@@ -31,7 +32,7 @@ static void Win32Call(gp4::Regs& c, uint32_t addr, const uint32_t* args, uint32_
     c.edx = edx;
 }
 
-void __cdecl FUN_00536096(gp4::Regs* r) {
+void __cdecl File_WriteFromDescriptor(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -292,4 +293,4 @@ void __cdecl FUN_00536096(gp4::Regs* r) {
     c.eflags = savedFlags;
     *r = c;
 }
-GP4_IMPL(0x00536096, FUN_00536096, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pool_005389b9+drv_005117d3+strs_0052ec6c+msg_0052eb52; gfields={0x00826d11:ptr[0x80]:{0*0x14/1:u8{0x41,0x42,0x43}, 0x34:u32[0..0x3ff], 0x38:ptr[0x100]:u8{=0,0,0,1,2}, 0x3c:u32[1..0x40], 0x44:i32[-0x100..0x100], 0x48:i32[-0x100..0x100], 0x50:u8[0..0x24], 0x53:u8{=0xff,0,1}, 0x54:u8{=0xff,0,1}, 0x55:u8{0,1,2,3,4,5,6,7,8,0xff}, 0x56:u8{=0xff,0,1}}, 0x0082fcb0:u32{=0xa06100,0xa06300,0xa27000,0xa27200,0xa28000}, 0x00826d25*8/4:u32, 0x00829298:u32{=0xffffffff,0,1}, 0x008292a0:u32[0..0x3ff], 0x008292a4:u32[0..0x3ff], 0x0082939c:u32{=0xffffffff,0,1}, 0x008293a4:u32[0..0x3ff], 0x008293a8:u32[0..0x3ff], 0x00a562e9:u8{=0}, 0x00835846*0x400/4:ptr[64]:layout=msgtxt_00536920, 0x00829704:u32{=0xfffffffe}}")
+GP4_IMPL(0x00536096, File_WriteFromDescriptor, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pool_005389b9+drv_005117d3+strs_0052ec6c+msg_0052eb52; gfields={0x00826d11:ptr[0x80]:{0*0x14/1:u8{0x41,0x42,0x43}, 0x34:u32[0..0x3ff], 0x38:ptr[0x100]:u8{=0,0,0,1,2}, 0x3c:u32[1..0x40], 0x44:i32[-0x100..0x100], 0x48:i32[-0x100..0x100], 0x50:u8[0..0x24], 0x53:u8{=0xff,0,1}, 0x54:u8{=0xff,0,1}, 0x55:u8{0,1,2,3,4,5,6,7,8,0xff}, 0x56:u8{=0xff,0,1}}, 0x0082fcb0:u32{=0xa06100,0xa06300,0xa27000,0xa27200,0xa28000}, 0x00826d25*8/4:u32, 0x00829298:u32{=0xffffffff,0,1}, 0x008292a0:u32[0..0x3ff], 0x008292a4:u32[0..0x3ff], 0x0082939c:u32{=0xffffffff,0,1}, 0x008293a4:u32[0..0x3ff], 0x008293a8:u32[0..0x3ff], 0x00a562e9:u8{=0}, 0x00835846*0x400/4:ptr[64]:layout=msgtxt_00536920, 0x00829704:u32{=0xfffffffe}}")

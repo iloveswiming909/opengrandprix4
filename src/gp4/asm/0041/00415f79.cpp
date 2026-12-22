@@ -21,12 +21,14 @@ static inline uint32_t compareFlags16(uint32_t left, uint32_t right) {
         | ((((left ^ right) & (left ^ result)) & 0x8000u) != 0u ? 0x800u : 0u);
 }
 
-// Scaled 16.16 value (DAT_006039f4, or the negated DAT_006039f8 for a record with bit 0x80 at +0xe5)
-// times DAT_0060384c, plus the word DAT_00638d6a, clamped to 0..0x4000 and to the word at +0xee of the
+// Scaled 16.16 value (g_nThrottle_RampUpRate, or the negated g_nThrottle_RampDownRate for a record with bit 0x80 at +0xe5)
+// times g_nPhys_StepDt, plus the word g_wThrottle_PrevStep, clamped to 0..0x4000 and to the word at +0xee of the
 // record in esi. Early exit (eax, edx and the flags of "test byte [esi+0x230], 0x40" unchanged) when
 // +0xe5 has bits 0x80 and 4, byte +0x51 of the edi record has bit 0x80 and +0x230 has bit 0x40.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nPhys_StepDt, g_nThrottle_RampDownRate, g_nThrottle_RampUpRate, g_wThrottle_PrevStep.
 // FUNCTION: GP4 0x00415f79
-void __cdecl FUN_00415f79(gp4::Regs* r) {
+void __cdecl Throttle_RampFromPrevStep(gp4::Regs* r) {
     const uint8_t* record = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint8_t* other = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->edi));
     const uint32_t eaxIn = r->eax;
@@ -66,4 +68,4 @@ void __cdecl FUN_00415f79(gp4::Regs* r) {
     r->edx = offset;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00415f79, FUN_00415f79, "regs(esi:ptr[0x238]:bytes, edi:ptr[0x59]:bytes, eax:u32, edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00415f79, Throttle_RampFromPrevStep, "regs(esi:ptr[0x238]:bytes, edi:ptr[0x59]:bytes, eax:u32, edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

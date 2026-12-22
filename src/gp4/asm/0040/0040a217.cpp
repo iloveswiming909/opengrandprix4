@@ -74,6 +74,7 @@ static inline uint32_t scaledProduct(const gp4::Regs& state, uint32_t aAddr, uin
     return scaled;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040a217
 // esi = car record, [esi+0x1c] = its track segment record (left in edi). Word +0x92 of the car
 // becomes the Q14 product of word +0x90 and the segment's word +0x14 (halved). The pair
@@ -82,7 +83,7 @@ static inline uint32_t scaledProduct(const gp4::Regs& state, uint32_t aAddr, uin
 // word [0x62ac58] along the car heading +0x18; the results go to [0x62ac6c] / [0x62ac70] (and
 // 0x934df4 / 0x934df0). A nonzero dword [0x62ac64] then adds its magnitude times the sine/cosine
 // pair (0x0040a006) of heading +-0x4000 (bits 30..61 of the 0x00401000 products).
-void __cdecl FUN_0040a217(gp4::Regs* r) {
+void __cdecl RacingLine_SetRefPointOrArcCentre_ESI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t segAddr = GP4_FIELD(uint32_t, car, 0x1c);
     const uint8_t* seg = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(segAddr));
@@ -170,4 +171,4 @@ void __cdecl FUN_0040a217(gp4::Regs* r) {
     r->ebp = pair.ebp;
     r->eflags = (pair.eflags & ~0x8d5u) | addFlags32(oldX, addX);
 }
-GP4_IMPL(0x0040a217, FUN_0040a217, "regs(ecx:u32, edx:u32, esi:ptr[0x420]:layout=car_0042ba87) -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040a217, RacingLine_SetRefPointOrArcCentre_ESI, "regs(ecx:u32, edx:u32, esi:ptr[0x420]:layout=car_0042ba87) -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

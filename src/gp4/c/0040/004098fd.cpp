@@ -40,8 +40,9 @@ static inline uint32_t parityFlag8(uint32_t value) {
 // eax = sx word [edi+0x16], edx = sx word [edi+0x18], ecx = 0 and the entry esi/ebx/ebp; then sets
 // flags in the car record at esi and marks the car's slot in the byte table at 0x0066d909; popal.
 // The flags that escape are those of the last "or byte [ebx+0x66d90a], 0x80".
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004098fd
-void __cdecl FUN_004098fd(gp4::Regs* r) {
+void __cdecl Car_PlaceOnTrackForQuicklapsRun_ESI(gp4::Regs* r) {
     const uint32_t index = GP4_GLOBAL(uint16_t, 0x0062d256);
     const uint32_t ringAddr = GP4_GLOBAL(uint32_t, 0x00866ecc) - index * 0x160u;
     const Unknown_004098fd_Ring* ring = reinterpret_cast<const Unknown_004098fd_Ring*>(ringAddr);
@@ -71,4 +72,4 @@ void __cdecl FUN_004098fd(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | parityFlag8(marked) | 0x80u;
 }
-GP4_IMPL(0x004098fd, FUN_004098fd, "regs(ebx:u32, ebp:u32, esi:ptr[0x420]:layout=rec_0040882a+rec_004087aa+lvl_00431d1f) -> (cf, pf, af, zf, sf, of); globals=layout=cars_0066fef0+list_0066fe3c+state_00412af5+state_00403800+ranges_004322a6+ring_00405a12+links_00405a12+state_004059ef+state_004094e3+div_00403bb6+trk_007ad894+circ_007adb50+lvl_007adb86+codes_0043ba12+curves_0062ecb0+wheel_00410a1c+state_0066d8c0+words_0062d210+state_0042595c+carno_0066ff6c+state_0040f112+gain_00408790+state_004087aa+div_0060138c+state_0040860a+state_00405f77+levels_006f2cc4+tbl_0066d94c+state_0043c1ba+state_0043c31b+state_0043ca8b+state_0043c4d9+tabs_0043ced2+state_00411109+scale_0066ec60+keys_00408c3e+start_004098fd")
+GP4_IMPL(0x004098fd, Car_PlaceOnTrackForQuicklapsRun_ESI, "regs(ebx:u32, ebp:u32, esi:ptr[0x420]:layout=rec_0040882a+rec_004087aa+lvl_00431d1f) -> (cf, pf, af, zf, sf, of); globals=layout=cars_0066fef0+list_0066fe3c+state_00412af5+state_00403800+ranges_004322a6+ring_00405a12+links_00405a12+state_004059ef+state_004094e3+div_00403bb6+trk_007ad894+circ_007adb50+lvl_007adb86+codes_0043ba12+curves_0062ecb0+wheel_00410a1c+state_0066d8c0+words_0062d210+state_0042595c+carno_0066ff6c+state_0040f112+gain_00408790+state_004087aa+div_0060138c+state_0040860a+state_00405f77+levels_006f2cc4+tbl_0066d94c+state_0043c1ba+state_0043c31b+state_0043ca8b+state_0043c4d9+tabs_0043ced2+state_00411109+scale_0066ec60+keys_00408c3e+start_004098fd")

@@ -39,16 +39,18 @@ struct Unknown_0063bd7c {
 };
 static_assert(sizeof(Unknown_0063bd7c) == 0x78, "record stride");
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nRotVec_World_X, g_nRotVec_World_Y, g_nRotVec_World_Z.
 // FUNCTION: GP4 0x00424eea
 // Copies one car record (esi; byte +0x25e is its slot, 0xff = none) into slot `slot` of the
 // 0x78-byte records at 0x0063bd7c after 0x00424fab has rotated its position into
-// DAT_00623e30/34/38: position (+0 = x + DAT_00623e30, +4 = z + DAT_00623e34, +8 = y +
-// DAT_00623e38), three direct dwords, three velocity dwords >> 8, the segment offset (+0x64 =
+// g_nRotVec_World_X/34/38: position (+0 = x + g_nRotVec_World_X, +4 = z + g_nRotVec_World_Y, +8 = y +
+// g_nRotVec_World_Z), three direct dwords, three velocity dwords >> 8, the segment offset (+0x64 =
 // [esi+0x1c] - 0x008943a0) and, when bit 0 of [esi+0xe5] is set, three more dwords (+0x24..+0x2c);
 // otherwise +0x24 and +0x28 are cleared. Leaves ebx = the slot record, edx from the callee and eax / the
 // flags of the last instruction of the taken path. An empty slot (0xff) leaves ebx = 0xff and
 // the flags of "cmp bl, 0xff".
-void __cdecl FUN_00424eea(gp4::Regs* r) {
+void __cdecl PhysBody_SyncCarBodySlotFromCar_ESI(gp4::Regs* r) {
     uint8_t* const car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t slot = GP4_FIELD(uint8_t, car, 0x25e);
 
@@ -94,4 +96,4 @@ void __cdecl FUN_00424eea(gp4::Regs* r) {
     call.eflags = (r->eflags & ~0x8d5u) | flags;
     *r = call;
 }
-GP4_IMPL(0x00424eea, FUN_00424eea, "regs(esi:ptr[0x266]:bytes) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00424eea, PhysBody_SyncCarBodySlotFromCar_ESI, "regs(esi:ptr[0x266]:bytes) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

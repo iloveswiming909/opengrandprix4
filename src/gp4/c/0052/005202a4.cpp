@@ -32,6 +32,7 @@ static inline uint32_t slotKey(uint8_t flags) {
     return (static_cast<uint32_t>(hi) << 16) | lo;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005202a4
 // pushal / popal. Calls 0x43b689 (which ranks the cars and copies their flag bytes +0x7c into
 // the order bytes 0x7c31dc..), then, with the threshold t = ((byte [0x66d8c8] * 0x3999) >> 14) + 1
@@ -42,7 +43,7 @@ static inline uint32_t slotKey(uint8_t flags) {
 // [0x934de0]). A final pass stores -(byte +0x84 + 1000) for cars below t with bit 4 of +0x8d,
 // the negative count difference for the others, and 0x80000000 for any zero dword (through the
 // last slot used, as the original's edi). The flags that escape are those of the last `dec ecx`.
-void __cdecl FUN_005202a4(gp4::Regs* r) {
+void __cdecl Race_ClassifyFieldAtRaceEnd(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -114,4 +115,4 @@ void __cdecl FUN_005202a4(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::dec32(1u, 0u));
 }
-GP4_IMPL(0x005202a4, FUN_005202a4, "regs(eax:u32, edx:u32) -> (cf, pf, af, zf, sf, of); globals=layout=carbg_0066fef0+state_0040e84e+carno_0066ff6c+cars_0066fef0+lap_0043b482+state_0044334d+state_0040dfe9")
+GP4_IMPL(0x005202a4, Race_ClassifyFieldAtRaceEnd, "regs(eax:u32, edx:u32) -> (cf, pf, af, zf, sf, of); globals=layout=carbg_0066fef0+state_0040e84e+carno_0066ff6c+cars_0066fef0+lap_0043b482+state_0044334d+state_0040dfe9")

@@ -4,8 +4,9 @@
 // Writes two bytes at edi (stosb twice, edi advances by 2): the lower (signed) of the words
 // [0x007c2e9c] and [0x007c2e96], then the low byte of [0x007c2e96]. ax ends as [0x007c2e96] (the high
 // half of eax is kept) and the flags are those of `cmp ax, [0x007c2e96]` with ax = [0x007c2e9c].
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052ecb0
-void __cdecl FUN_0052ecb0(gp4::Regs* r) {
+void __cdecl FileHdr_AppendLapsDoneAndTotal_EDI(gp4::Regs* r) {
     uint8_t* out = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     const uint16_t first = GP4_GLOBAL(uint16_t, 0x007c2e9c);
     const uint16_t second = GP4_GLOBAL(uint16_t, 0x007c2e96);
@@ -20,4 +21,4 @@ void __cdecl FUN_0052ecb0(gp4::Regs* r) {
     r->eax = (r->eax & 0xffff0000u) | last;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub16(first, second));
 }
-GP4_IMPL(0x0052ecb0, FUN_0052ecb0, "regs(eax:u32, edi:ptr[0x40]:bytes) -> (eax, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0052ecb0, FileHdr_AppendLapsDoneAndTotal_EDI, "regs(eax:u32, edi:ptr[0x40]:bytes) -> (eax, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -131,8 +131,9 @@ static inline bool measureRun(gp4::Regs& s) {
 // (signed speed, engine figures from 0x004056c9, segment, [0x00602d88]), run the per-run updates
 // and the backward braking walk 0x0043e0bc, and continue from the run end [0x00626994]. The
 // flags left are those of the final `cmp word [0x0062698a], 0x60`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043ff93
-void __cdecl FUN_0043ff93(gp4::Regs* r) {
+void __cdecl TrackSpeed_BuildSegmentSpeedProfile(gp4::Regs* r) {
     gp4::Regs s = *r;
     s.st_in = 0;
     s.st_out = 0;
@@ -303,4 +304,4 @@ void __cdecl FUN_0043ff93(gp4::Regs* r) {
     *r = s;
     r->eflags = gp4::flags::merge(s.eflags, gp4::flags::sub16(GP4_GLOBAL(uint16_t, 0x0062698a), 0x60u));
 }
-GP4_IMPL(0x0043ff93, FUN_0043ff93, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); wall=1800; globals=fuzz:i32+layout=cars_0066fef0+trk_007ad894+circ_007adb50+codes_0043ba12+curves_0062ecb0+div_0060138c+state_0040fbf3+wheel_00410a1c+state_0043c1ba+state_00404ed0+state_00404f33+engine_00413606+drive_004054e6+lanes_00429fcd+bank_004279ab+ring_008943a0+state_00405489+drive_00405552+search_00405552+seg_00405552+ring_0043faf5+tab_00425f41+rec_0043d38f+ptr_00603ed0+state_0043e0bc+list_0066fe3c+run_0043ff93")
+GP4_IMPL(0x0043ff93, TrackSpeed_BuildSegmentSpeedProfile, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); wall=1800; globals=fuzz:i32+layout=cars_0066fef0+trk_007ad894+circ_007adb50+codes_0043ba12+curves_0062ecb0+div_0060138c+state_0040fbf3+wheel_00410a1c+state_0043c1ba+state_00404ed0+state_00404f33+engine_00413606+drive_004054e6+lanes_00429fcd+bank_004279ab+ring_008943a0+state_00405489+drive_00405552+search_00405552+seg_00405552+ring_0043faf5+tab_00425f41+rec_0043d38f+ptr_00603ed0+state_0043e0bc+list_0066fe3c+run_0043ff93")

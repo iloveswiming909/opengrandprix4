@@ -11,8 +11,9 @@ struct Unknown_00402225_Esi {
 // Copies the three angle dwords of the record in esi to edx+0/+4/+8, then runs the angle
 // conversion (0x00401d5c), the sin/cos pairs (0x00401d80) and the rotation matrix (0x00401da2) on
 // the edx block. eax keeps the last dword copied.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00402225
-void __cdecl FUN_00402225(gp4::Regs* r) {
+void __cdecl RotMatD_BuildFromObjAngles0C_ESI_EDX(gp4::Regs* r) {
     const Unknown_00402225_Esi* src = reinterpret_cast<const Unknown_00402225_Esi*>(static_cast<uintptr_t>(r->esi));
     uint32_t* block = reinterpret_cast<uint32_t*>(static_cast<uintptr_t>(r->edx));
 
@@ -31,4 +32,4 @@ void __cdecl FUN_00402225(gp4::Regs* r) {
 
     r->eax = last;
 }
-GP4_IMPL(0x00402225, FUN_00402225, "regs(edx:ptr[0xa0]:f64, esi:ptr[0x18]:bytes) -> (eax)")
+GP4_IMPL(0x00402225, RotMatD_BuildFromObjAngles0C_ESI_EDX, "regs(edx:ptr[0xa0]:f64, esi:ptr[0x18]:bytes) -> (eax)")

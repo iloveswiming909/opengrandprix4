@@ -7,8 +7,9 @@
 // registers come back unchanged; only the flags survive. The last flag writer is the `inc ebx` that
 // reads the terminating zero byte (inc keeps CF, which is the carry of the last `add esi, eax`, or the
 // incoming CF when the list is empty).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00529b54
-void __cdecl FUN_00529b54(gp4::Regs* r) {
+void __cdecl Menu_PatchItemBytesFromList_ESI_EBX(gp4::Regs* r) {
     const uint8_t* cursor = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->ebx));
     const uint32_t root = r->esi;
     uint32_t carry = r->eflags & static_cast<uint32_t>(gp4::flags::CF);
@@ -34,4 +35,4 @@ void __cdecl FUN_00529b54(gp4::Regs* r) {
     r->eflags = gp4::flags::merge(
         r->eflags, gp4::flags::inc32(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(cursor)), carry));
 }
-GP4_IMPL(0x00529b54, FUN_00529b54, "regs(ebx:ptr[0x3c]:u8{=0x10,0x20,0x30}, esi:ptr[4669]:layout=chain_0084d8ec, cf:u32[0..1]) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00529b54, Menu_PatchItemBytesFromList_ESI_EBX, "regs(ebx:ptr[0x3c]:u8{=0x10,0x20,0x30}, esi:ptr[4669]:layout=chain_0084d8ec, cf:u32[0..1]) -> (cf, pf, af, zf, sf, of)")

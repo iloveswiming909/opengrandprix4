@@ -17,11 +17,12 @@ static inline uint32_t cmpFlags(uint32_t left, uint32_t right) {
 }
 
 // If the record at esi has bit 1 of [+0x8d] and bit 4 of [+0x9c] set and its link [+0x1c] is at or above the
-// limit 0x00891500, the link's own pointer at +0x44 is run through FUN_0040460a with (esi[0], esi[4]) as the input
+// limit 0x00891500, the link's own pointer at +0x44 is run through TrackSeg_WorldToLocal32_RotVecToTmpPoint_EDI with (esi[0], esi[4]) as the input
 // vector and the word [esi+0x186] becomes the high 24 bits of the rotated x (0x934df0 >> 8); otherwise it
 // copies the word [esi+0x90].
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00426fa5
-void __cdecl FUN_00426fa5(gp4::Regs* r) {
+void __cdecl Car_UpdateLatPos186_PitLaneToMainTrack_ESI(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t mask = 0x8d5u;
 
@@ -56,4 +57,4 @@ void __cdecl FUN_00426fa5(gp4::Regs* r) {
     r->eax = eax;
     r->eflags = (r->eflags & ~mask) | flags;
 }
-GP4_IMPL(0x00426fa5, FUN_00426fa5, "regs(eax:u32, esi:ptr[0x18e]:layout=car_00426fa5) -> (eax, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pit_00426fa5")
+GP4_IMPL(0x00426fa5, Car_UpdateLatPos186_PitLaneToMainTrack_ESI, "regs(eax:u32, esi:ptr[0x18e]:layout=car_00426fa5) -> (eax, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pit_00426fa5")

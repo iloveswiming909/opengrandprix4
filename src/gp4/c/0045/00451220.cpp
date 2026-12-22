@@ -38,8 +38,9 @@ static void ReleaseObject(gp4::Regs& c, ReleasableObject* obj) {
 // slot's three objects, frees its buffer and remembers the index as free (+0x30).
 // Written as a regs routine: callers read the leftover eax/ecx/edx (index*0x4c, slot pointer,
 // slot table, or what the release calls left).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00451220
-void __cdecl FUN_00451220(gp4::Regs* r, int32_t index) {
+void __cdecl TexMgr_ReleaseTexture(gp4::Regs* r, int32_t index) {
     Unknown_00451220* self = reinterpret_cast<Unknown_00451220*>(r->ecx);
     if (index == -1) {
         return;
@@ -98,4 +99,4 @@ void __cdecl FUN_00451220(gp4::Regs* r, int32_t index) {
     r->ecx = c.ecx;
     r->edx = c.edx;
 }
-GP4_IMPL(0x00451220, FUN_00451220, "regs(ecx:ptr[0x40]:{0x24:ptr[0xa0]:{0*2/0x4c:u32{=0,1,2}, 4*2/0x4c:nptr[0x10]:bytes, 0x38*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}}, 0x40*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}}, 0x44*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}}}}, eax:u32, edx:u32, arg0:i32{=0xffffffff,0,1}) -> (eax, ecx, edx); pop=4")
+GP4_IMPL(0x00451220, TexMgr_ReleaseTexture, "regs(ecx:ptr[0x40]:{0x24:ptr[0xa0]:{0*2/0x4c:u32{=0,1,2}, 4*2/0x4c:nptr[0x10]:bytes, 0x38*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}}, 0x40*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}}, 0x44*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}}}}, eax:u32, edx:u32, arg0:i32{=0xffffffff,0,1}) -> (eax, ecx, edx); pop=4")

@@ -6,8 +6,9 @@
 // end` and edx holds the cursor reached). Otherwise the character at the new position is deleted (0x0054e13f
 // with eax = 1, edx = the position), the cursor is stored and the text is re-wrapped (0x0054ded0); registers and
 // flags come back from that call.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054de9c
-void __cdecl FUN_0054de9c(gp4::Regs* r) {
+void __cdecl XInputKey_Delete(gp4::Regs* r) {
     const uint32_t record = r->edi;
     uint32_t cursor = GP4_FIELD(uint32_t, record, 8);
     uint32_t arith;
@@ -48,4 +49,4 @@ void __cdecl FUN_0054de9c(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0054de9c, FUN_0054de9c, "regs(edi:ptr[0x10]:layout=rec_0054defe, eax:u32, ebx:u32, esi:u32) -> (eax, ebx, edx, esi, cf, pf, af, zf, sf, of); globals=layout=text_0054defe")
+GP4_IMPL(0x0054de9c, XInputKey_Delete, "regs(edi:ptr[0x10]:layout=rec_0054defe, eax:u32, ebx:u32, esi:u32) -> (eax, ebx, edx, esi, cf, pf, af, zf, sf, of); globals=layout=text_0054defe")

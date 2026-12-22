@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 
 // Empty routine: a single `ret`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052cbc8
-void __cdecl FUN_0052cbc8() {}
-GP4_IMPL(0x0052cbc8, FUN_0052cbc8, "cdecl() -> void")
+void __cdecl Screen_RemovedCopyRectRetStub() {}
+GP4_IMPL(0x0052cbc8, Screen_RemovedCopyRectRetStub, "cdecl() -> void")

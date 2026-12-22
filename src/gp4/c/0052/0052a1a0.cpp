@@ -8,7 +8,7 @@
 // pushal/popal block, so the registers are unchanged and the flags are those of the closing
 // 0x0052ab04.
 // FUNCTION: GP4 0x0052a1a0
-void __cdecl FUN_0052a1a0(gp4::Regs* r) {
+void __cdecl MenuSync_CheckEntry(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -47,4 +47,4 @@ void __cdecl FUN_0052a1a0(gp4::Regs* r) {
     gp4::call_regs(0x0052ab04, c);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0052a1a0, FUN_0052a1a0, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trk_007ad894+ent_0052a0ec")
+GP4_IMPL(0x0052a1a0, MenuSync_CheckEntry, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trk_007ad894+ent_0052a0ec")

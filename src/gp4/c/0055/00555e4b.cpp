@@ -4,8 +4,9 @@
 // Advances esi by 4 past a two-word entry {a, b} (flags of that add) in every mode. When the mode
 // byte 0x0086857c is 1 it also stores a (zero-extended) in [0x00874df0] and b (sign-extended) in
 // [0x00874df8]; the body is a pushal/popal pair, so eax and the other registers are unchanged.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00555e4b
-void __cdecl FUN_00555e4b(gp4::Regs* r) {
+void __cdecl TrackCmd_OpE5_SetNegEdgeVector(gp4::Regs* r) {
     const uint32_t esi = r->esi;
     if (GP4_GLOBAL(uint8_t, 0x0086857c) == 1u) {
         GP4_GLOBAL(uint32_t, 0x00874df0) = GP4_FIELD(uint16_t, esi, 0);
@@ -14,4 +15,4 @@ void __cdecl FUN_00555e4b(gp4::Regs* r) {
     r->esi = esi + 4u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(esi, 4u));
 }
-GP4_IMPL(0x00555e4b, FUN_00555e4b, "regs(esi:ptr[0x10]:bytes) -> (esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c")
+GP4_IMPL(0x00555e4b, TrackCmd_OpE5_SetNegEdgeVector, "regs(esi:ptr[0x10]:bytes) -> (esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c")

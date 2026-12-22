@@ -10,8 +10,9 @@ static __declspec(noinline) void run_00510eda(gp4::Regs& c) { gp4::call_regs(0x0
 // dword [0x00679bdc] is zero. Either way the byte [0x00852d94] is then shifted left by two. The flags
 // are those of that `shl byte, 2` (CF = bit 6 of the old value, AF = 0, OF = bit 7 of the value
 // shifted by one xor the result - the pinned oracle model); the callees keep every register.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00524f0f
-void __cdecl FUN_00524f0f(gp4::Regs* r) {
+void __cdecl View_RunOneShotAfterViewChange(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -40,4 +41,4 @@ void __cdecl FUN_00524f0f(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00524f0f, FUN_00524f0f, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0040f5f3+order_00418f8f+gate_00524f0f")
+GP4_IMPL(0x00524f0f, View_RunOneShotAfterViewChange, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0040f5f3+order_00418f8f+gate_00524f0f")

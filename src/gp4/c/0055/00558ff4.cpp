@@ -4,8 +4,9 @@
 // Under pushal/popal: tests the flag word 0x0096548c against 0x7f800 and, when none of those bits is set, runs
 // the ring-record bit clearing pass 0x00558f50. Every register is kept; the flags are those of the test or of
 // the callee's last compare.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00558ff4
-void __cdecl FUN_00558ff4(gp4::Regs* r) {
+void __cdecl TrackFeat_ClearBitsWithoutFlag8Tex_Unreferenced(gp4::Regs* r) {
     const uint32_t bits = GP4_GLOBAL(uint32_t, 0x0096548c) & 0x7f800u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(bits));
     if (bits == 0u) {
@@ -16,4 +17,4 @@ void __cdecl FUN_00558ff4(gp4::Regs* r) {
         r->eflags = gp4::flags::merge(r->eflags, c.eflags);
     }
 }
-GP4_IMPL(0x00558ff4, FUN_00558ff4, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_0051cc50+attr_00558e7b+ring_00558f50")
+GP4_IMPL(0x00558ff4, TrackFeat_ClearBitsWithoutFlag8Tex_Unreferenced, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_0051cc50+attr_00558e7b+ring_00558f50")

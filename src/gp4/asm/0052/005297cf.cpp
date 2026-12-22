@@ -4,8 +4,9 @@
 // Twin of 0x005297ba with the code 0x2e (the table at 0x7ad8bc instead of 0x7ad8e8 in 0x00503230):
 // reads the value of the record's cell through 0x00539944 and hands (0x2e, value) to the stdcall
 // routine 0x00503230 inside pushal/popal pairs, so only its flags remain.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005297cf
-void __cdecl FUN_005297cf(gp4::Regs* r) {
+void __cdecl CarSetupAdv_RearAntiRollBar_Draw(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -17,4 +18,4 @@ void __cdecl FUN_005297cf(gp4::Regs* r) {
     gp4::call_regs_stdcall(0x00503230, d, args);
     r->eflags = gp4::flags::merge(r->eflags, d.eflags);
 }
-GP4_IMPL(0x005297cf, FUN_005297cf, "regs(esi:ptr[0x40]:layout=rec_005297ba) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x005297cf, CarSetupAdv_RearAntiRollBar_Draw, "regs(esi:ptr[0x40]:layout=rec_005297ba) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

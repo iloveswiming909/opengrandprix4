@@ -4,8 +4,9 @@
 // Checksum accumulator over ecx bytes at esi (ecx >= 1): for each byte, bx = rol16(bx, 3) + byte,
 // dx += byte, bp |= byte (all 16-bit; upper halves kept). Leaves esi past the data, ecx = 0, eax's
 // low word = the last byte. The flags are those of the final `dec ecx` (CF kept from `or bp, ax`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00536437
-void __cdecl FUN_00536437(gp4::Regs* r) {
+void __cdecl File_ChecksumAddBytes_ESI_ECX(gp4::Regs* r) {
     const uint8_t* data = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t count = r->ecx;
 
@@ -34,4 +35,4 @@ void __cdecl FUN_00536437(gp4::Regs* r) {
     r->esi = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(data));
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::dec32(prev, orFlags));
 }
-GP4_IMPL(0x00536437, FUN_00536437, "regs(eax:u32, ebx:u32, ecx:u32[1..0x40], edx:u32, ebp:u32, esi:ptr[0x48]:bytes) -> (eax, ebx, ecx, edx, ebp, esi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00536437, File_ChecksumAddBytes_ESI_ECX, "regs(eax:u32, ebx:u32, ecx:u32[1..0x40], edx:u32, ebp:u32, esi:ptr[0x48]:bytes) -> (eax, ebx, ecx, edx, ebp, esi, cf, pf, af, zf, sf, of)")

@@ -22,8 +22,9 @@ static inline uint32_t Scaled(uint32_t value, uint32_t count, uint32_t divisor) 
 // ebp = B * ebp / divisor + ebx clamped to the word +8; eax and ecx are the words +6 and +0xa. The
 // empty routine 0x00531b37 then runs with eax + 1 and edx = 0x34 (bit 5 of +0x1f) or 0x28. The
 // flags are those of `test byte [esi + 0x1f], 0x20`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053b330
-void __cdecl FUN_0053b330(gp4::Regs* r) {
+void __cdecl MenuDraw_ScrollBarHorizontalThumb(gp4::Regs* r) {
     const uint32_t record = r->esi;
     const uint32_t word4 = GP4_FIELD(uint16_t, record, 4);
     const uint32_t word6 = GP4_FIELD(uint16_t, record, 6);
@@ -78,4 +79,4 @@ void __cdecl FUN_0053b330(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0053b330, FUN_0053b330, "regs(esi:u32{=0x843040,0x843066,0x84308c,0x8430b2,0x8430d8,0x8430fe,0x843128,0x843152,0x84317c,0x8431a6,0x8431d0,0x8431fa,0x843224}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0084300a+list_00549db9+cell_0053b298")
+GP4_IMPL(0x0053b330, MenuDraw_ScrollBarHorizontalThumb, "regs(esi:u32{=0x843040,0x843066,0x84308c,0x8430b2,0x8430d8,0x8430fe,0x843128,0x843152,0x84317c,0x8431a6,0x8431d0,0x8431fa,0x843224}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0084300a+list_00549db9+cell_0053b298")

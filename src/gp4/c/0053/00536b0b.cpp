@@ -6,8 +6,9 @@
 // (esi = [0x829718], the compressed data, edi = [0x829710], the original) and CF flags a mismatch. On
 // success ecx = compressed length ([0x82971c] - [0x829718]) and CF is cleared; on either failure the
 // registers and flags are whatever the failing callee left.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00536b0b
-void __cdecl FUN_00536b0b(gp4::Regs* r) {
+void __cdecl LzPack_PackAndVerify_ESI_ECX_ToEDI_RetECX_CF(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -26,4 +27,4 @@ void __cdecl FUN_00536b0b(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x00536b0b, FUN_00536b0b, "regs(ecx:u32[0..0x40], esi:ptr[0x48]:u8{=0,0,0,1,2}, edi:ptr[0x100]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x00829278:ptr[0x20000]:bytes, 0x00829704:u32{=0xfffffffe}}")
+GP4_IMPL(0x00536b0b, LzPack_PackAndVerify_ESI_ECX_ToEDI_RetECX_CF, "regs(ecx:u32[0..0x40], esi:ptr[0x48]:u8{=0,0,0,1,2}, edi:ptr[0x100]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x00829278:ptr[0x20000]:bytes, 0x00829704:u32{=0xfffffffe}}")

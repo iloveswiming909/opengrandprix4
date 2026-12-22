@@ -11,8 +11,9 @@
 // 0x00823100, the cursor x moves right by 0xa6 again and the date (0x0052ae3a, a word; 0xffff means none) is
 // drawn. The flag byte is reset to 0 and eax = 1 is passed to the empty routine 0x0054cb71.
 // Registers and flags come back as the last callee leaves them (the flags are the date's).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053baff
-void __cdecl FUN_0053baff(gp4::Regs* r) {
+void __cdecl MenuDraw_TrackQualiRecord(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -96,4 +97,4 @@ void __cdecl FUN_0053baff(gp4::Regs* r) {
     gp4::call_regs(0x0054cb71, c);
     *r = c;
 }
-GP4_IMPL(0x0053baff, FUN_0053baff, "regs(edx:u32, esi:ptr[0x20]:{4:u16[0..300], 6:u16[0..300], 8:u16[0..300], 0xa:u16[0..300]}) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+script_all_00835846+script_0052ad37+list_00549db9+pool_00549db9+textout_0054d211+trk_007ad894; gfields={0x007ab788*17/0xe8:u32{=0,1,100,5000,12345,0x10000,0xffffff}, 0x007ab78c*17/0xe8:u16{=0xffff,0,1,100,5000,12345,20000}}")
+GP4_IMPL(0x0053baff, MenuDraw_TrackQualiRecord, "regs(edx:u32, esi:ptr[0x20]:{4:u16[0..300], 6:u16[0..300], 8:u16[0..300], 0xa:u16[0..300]}) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+script_all_00835846+script_0052ad37+list_00549db9+pool_00549db9+textout_0054d211+trk_007ad894; gfields={0x007ab788*17/0xe8:u32{=0,1,100,5000,12345,0x10000,0xffffff}, 0x007ab78c*17/0xe8:u16{=0xffff,0,1,100,5000,12345,20000}}")

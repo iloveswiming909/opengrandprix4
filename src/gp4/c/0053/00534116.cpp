@@ -5,8 +5,9 @@
 // esi each raised by one (`inc` keeps CF, so the flags it hands to the second run are those of the
 // first run with the inc flags merged in). eax and esi come back raised by one; the flags are the
 // second run's.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00534116
-void __cdecl FUN_00534116(gp4::Regs* r) {
+void __cdecl JoyCal_SetPromptTwoLines_EAX_ESI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -26,4 +27,4 @@ void __cdecl FUN_00534116(gp4::Regs* r) {
     r->esi = c.esi;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x00534116, FUN_00534116, "regs(eax:u32[0..14], esi:u32[0..0x3fe]) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=head_00852837+tab_00835846")
+GP4_IMPL(0x00534116, JoyCal_SetPromptTwoLines_EAX_ESI, "regs(eax:u32[0..14], esi:u32[0..0x3fe]) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=head_00852837+tab_00835846")

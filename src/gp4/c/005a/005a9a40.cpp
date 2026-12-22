@@ -4,7 +4,7 @@
 // Transforms the point (x, y, z) by the 4x3 matrix (rows at +0, +0x10, +0x20, +0x30), outputs its length and
 // the x and z components divided by it. Returns 1 in al on success; the upper eax bits are the leftover pointer.
 // FUNCTION: GP4 0x005a9a40
-int32_t __stdcall FUN_005a9a40(float x, float y, float z, const float* m, float* outX, float* outZ, float* outLen) {
+int32_t __stdcall Matrix_TransformPointNorm(float x, float y, float z, const float* m, float* outX, float* outZ, float* outLen) {
     using namespace gp4::x87;
     if (m == 0 || outX == 0 || outLen == 0) {
         return (int32_t)((uint32_t)(uintptr_t)m & ~0xffu);
@@ -20,4 +20,4 @@ int32_t __stdcall FUN_005a9a40(float x, float y, float z, const float* m, float*
     *outZ = narrow_f32(ext_f32(tzf) / ext_f32(*outLen));
     return (int32_t)(((uint32_t)(uintptr_t)outZ & ~0xffu) | 1u);
 }
-GP4_IMPL(0x005a9a40, FUN_005a9a40, "stdcall(f32[-100..100], f32[-100..100], f32[-100..100], nptr[0x40]:f32[-10..10], nptr[8]:bytes, ptr[8]:bytes, nptr[8]:bytes) -> i32")
+GP4_IMPL(0x005a9a40, Matrix_TransformPointNorm, "stdcall(f32[-100..100], f32[-100..100], f32[-100..100], nptr[0x40]:f32[-10..10], nptr[8]:bytes, ptr[8]:bytes, nptr[8]:bytes) -> i32")

@@ -19,15 +19,17 @@ static inline uint32_t subFlags32(uint32_t left, uint32_t right) {
         | ((((left ^ right) & (left ^ result)) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
-// Slew-rate limiter for a pair of values (DAT_00622784 = target-following value, DAT_00622788 = level).
-// eax = the new requested value, edx (ebx) = the step class. DAT_00622784 moves towards eax by at most a
-// table step: up by DAT_00622688[class], down by DAT_006226a0[min(cur >> 12, 11)] when eax is 0 and by
-// DAT_006226e0[...] otherwise. Then, for class >= 3, DAT_00622788 decays by DAT_00622760[class] (floor 0);
-// below 3 it grows by DAT_00622720[min(cur >> 12, 11)] capped at cur + 0x2000 and 0x7000. Returns the new
+// Slew-rate limiter for a pair of values (g_nWeatherFc_SimWaterLevel = target-following value, g_nWeatherFc_SimDryline = level).
+// eax = the new requested value, edx (ebx) = the step class. g_nWeatherFc_SimWaterLevel moves towards eax by at most a
+// table step: up by g_anWeatherFc_SimRisePerStep_6[class], down by g_anWeatherFc_SimDryNoRain_13[min(cur >> 12, 11)] when eax is 0 and by
+// g_anWeatherFc_SimDryInRain_13[...] otherwise. Then, for class >= 3, g_nWeatherFc_SimDryline decays by g_anWeatherFc_SimDrylineLossPerStep_6[class] (floor 0);
+// below 3 it grows by g_anWeatherFc_SimDrylineGainPerStep_13[min(cur >> 12, 11)] capped at cur + 0x2000 and 0x7000. Returns the new
 // level in eax with the flags of the last compare (the one against 0 or against 0x7000); ebx/ecx/edx are
 // preserved.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_anWeatherFc_SimDryInRain_13, g_anWeatherFc_SimDryNoRain_13, g_anWeatherFc_SimDrylineGainPerStep_13, g_anWeatherFc_SimDrylineLossPerStep_6, g_anWeatherFc_SimRisePerStep_6, g_nWeatherFc_SimDryline, g_nWeatherFc_SimWaterLevel.
 // FUNCTION: GP4 0x0040b7e8
-void __cdecl FUN_0040b7e8(gp4::Regs* r) {
+void __cdecl WeatherFc_StepWaterAndDryline_EAXtarget_EDXlevel(gp4::Regs* r) {
     int32_t value = static_cast<int32_t>(r->eax);
     const int32_t cls = static_cast<int32_t>(r->edx);
 
@@ -82,4 +84,4 @@ void __cdecl FUN_0040b7e8(gp4::Regs* r) {
     r->eax = static_cast<uint32_t>(level);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040b7e8, FUN_0040b7e8, "regs(eax:i32, edx:i32[0..8]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040b7e8, WeatherFc_StepWaterAndDryline_EAXtarget_EDXlevel, "regs(eax:i32, edx:i32[0..8]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

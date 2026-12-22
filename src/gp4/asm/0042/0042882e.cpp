@@ -28,8 +28,9 @@ static inline uint32_t clampMagnitude(uint32_t value, uint32_t limit) {
     return value;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042882e
-void __cdecl FUN_0042882e(gp4::Regs* r) {
+void __cdecl Car_TrackModel_SetYawRateFromSteer_ESI_EDI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint8_t* other = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->edi));
 
@@ -96,4 +97,4 @@ void __cdecl FUN_0042882e(gp4::Regs* r) {
     r->ebp = limit;
     r->eflags = (r->eflags & ~0x8d5u) | logicFlags8(flags);
 }
-GP4_IMPL(0x0042882e, FUN_0042882e, "regs(esi:ptr[0x290]:layout=rec_0042882e, edi:ptr[0x60]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0042882e")
+GP4_IMPL(0x0042882e, Car_TrackModel_SetYawRateFromSteer_ESI_EDI, "regs(esi:ptr[0x290]:layout=rec_0042882e, edi:ptr[0x60]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0042882e")

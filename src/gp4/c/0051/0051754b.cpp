@@ -17,8 +17,9 @@ static inline void SetAl(gp4::Regs& c, uint32_t value) {
 // (0x516927) and the name (0x516d94, copied to 0x891531...), then appends the bytes 2 and
 // 0x88fda0 (0x27 after the callee-set 0x4f) at edi and runs the closing empty/reset routines. Every
 // register is preserved; the flags are those the name copy (0x516d94) left.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051754b
-void __cdecl FUN_0051754b(gp4::Regs* r) {
+void __cdecl HudMsg_BuildCarIsOutMsg_Bit3(gp4::Regs* r) {
     gp4::Regs c = *r;
 
     c.eax = 3u;
@@ -56,4 +57,4 @@ void __cdecl FUN_0051754b(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, nameFlags);
 }
-GP4_IMPL(0x0051754b, FUN_0051754b, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptrs_0066d818+carsel_0051754b+carno_0066ff6c")
+GP4_IMPL(0x0051754b, HudMsg_BuildCarIsOutMsg_Bit3, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptrs_0066d818+carsel_0051754b+carno_0066ff6c")

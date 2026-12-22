@@ -49,11 +49,12 @@ struct Unknown_Record_00601510 {
 };
 static_assert(sizeof(Unknown_Record_00601510) == 0x158, "record stride");
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00411d31
 // Sibling of 0x00411cc4 using another coefficient set of the same record: the stored factor is
 // (1 - sign(st0) * rec.+0x48) * rec.+0x80 / rec.+0x50 at rec.+0x110, and 0x00411e17 runs on the
 // block at rec+0xf8.
-void __cdecl FUN_00411d31(gp4::Regs* r) {
+void __cdecl Tyre_Pacejka_AligningMoment_ECX(gp4::Regs* r) {
     using namespace gp4::x87;
     const uint32_t index = r->ecx;
     const uint64_t product = static_cast<uint64_t>(0x158u) * index;   // mul ecx
@@ -100,4 +101,4 @@ void __cdecl FUN_00411d31(gp4::Regs* r) {
     r->eflags = (r->eflags & ~0x8d5u) | flags;
     set_out_st(r, 0, result);
 }
-GP4_IMPL(0x00411d31, FUN_00411d31, "regs(ecx:u32[0..3], st0:f64) -> (eax, edx, st0, cf, pf, af, zf, sf, of); globals=layout=tyre_00601510")
+GP4_IMPL(0x00411d31, Tyre_Pacejka_AligningMoment_ECX, "regs(ecx:u32[0..3], st0:f64) -> (eax, edx, st0, cf, pf, af, zf, sf, of); globals=layout=tyre_00601510")

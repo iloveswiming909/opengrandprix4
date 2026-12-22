@@ -7,8 +7,9 @@
 // Register effects: ecx = the zero-extended byte, edx = high half of the (always non-negative,
 // < 2^31) imul product = 0, eax = (+0x110 value & 0xffff0000) | (shifted word). The flags are those
 // of the final `shl ax, 2` (CF = bit 14, OF = bit14 ^ bit13, AF = 0).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00559e3a
-void __cdecl FUN_00559e3a(gp4::Regs* r) {
+void __cdecl TrackBound_SetDefaultPosSide_EDI(gp4::Regs* r) {
     uint8_t* rec = (uint8_t*)r->edi;
 
     const uint32_t mult = GP4_FIELD(uint8_t, rec, 0x29);
@@ -33,4 +34,4 @@ void __cdecl FUN_00559e3a(gp4::Regs* r) {
     r->edx = (uint32_t)(prod >> 32);
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00559e3a, FUN_00559e3a, "regs(edi:ptr[0x120]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00559e3a, TrackBound_SetDefaultPosSide_EDI, "regs(edi:ptr[0x120]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of)")

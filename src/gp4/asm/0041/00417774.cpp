@@ -9,13 +9,14 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (value & 1u) == 0u ? 4u : 0u;
 }
 
-// Copies words of the record at esi into the corner table at 0x006380d8 (after FUN_00417688 has
+// Copies words of the record at esi into the corner table at 0x006380d8 (after PitJacks_LoadStepIntoWheels_ESI has
 // built its interpolation columns), picks four table entries by the clamped index (byte [esi+0x7c] & 0x3f) - 1,
 // and stores two dword values (as doubles) into the 0x60-byte records at 0x006020d8 / 0x00602108.
-// Leaves ebx = 0x006380d8, ebp from FUN_00417688, edx = clamped index, eax = byte [esi+0x202] * 0x60 and
+// Leaves ebx = 0x006380d8, ebp from PitJacks_LoadStepIntoWheels_ESI, edx = clamped index, eax = byte [esi+0x202] * 0x60 and
 // the flags of that IMUL.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00417774
-void __cdecl FUN_00417774(gp4::Regs* r) {
+void __cdecl CarPhys_LoadCarStateIntoWork_ESI(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     GP4_GLOBAL(uint32_t, 0x00623c34) = (uint32_t)(int32_t)GP4_FIELD(const int16_t, rec, 0x62) << 8;
@@ -50,4 +51,4 @@ void __cdecl FUN_00417774(gp4::Regs* r) {
     r->edx = (uint32_t)index;
     r->ebp = c.ebp;
 }
-GP4_IMPL(0x00417774, FUN_00417774, "regs(esi:ptr[0x380]:bytes) -> (eax, ebx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00417774, CarPhys_LoadCarStateIntoWork_ESI, "regs(esi:ptr[0x380]:bytes) -> (eax, ebx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

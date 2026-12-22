@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00410cef
-void __cdecl FUN_00410cef(gp4::Regs* r) {
+void __cdecl Car_GetFFBSignedForceFlag_ESI_RetEAX(gp4::Regs* r) {
     const uint8_t* body = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     const bool flagSet = (body[0xcf] & 4u) != 0u;
 
@@ -12,4 +13,4 @@ void __cdecl FUN_00410cef(gp4::Regs* r) {
     r->eax = flagSet ? 0xffffffffu : 0u;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00410cef, FUN_00410cef, "regs(esi:ptr[0xd7]:bytes) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00410cef, Car_GetFFBSignedForceFlag_ESI_RetEAX, "regs(esi:ptr[0xd7]:bytes) -> (eax, cf, pf, af, zf, sf, of)")

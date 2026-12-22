@@ -7,8 +7,9 @@
 // CF = 1 and esi is restored to its entry value (edi stays where the comparison stopped). eax and
 // ebx are pushed and popped. The other flags are those of the last compare: pattern byte vs text byte
 // on a mismatch, else text byte vs 0x61 or 0x7a; clc/stc replace CF.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052b2db
-void __cdecl FUN_0052b2db(gp4::Regs* r) {
+void __cdecl CmdLine_MatchWord_ESI_EDI_CF(gp4::Regs* r) {
     const uint32_t text_start = r->esi;
     const uint8_t* pattern = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->edi));
     const uint8_t* text = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
@@ -39,4 +40,4 @@ void __cdecl FUN_0052b2db(gp4::Regs* r) {
     r->esi = failed ? text_start : static_cast<uint32_t>(reinterpret_cast<uintptr_t>(text));
     r->eflags = gp4::flags::merge(r->eflags, (flags & ~1u) | (failed ? 1u : 0u));
 }
-GP4_IMPL(0x0052b2db, FUN_0052b2db, "regs(edi:ptr[0x40]:u8{0x61,0x62,0,0x61,0x62}, esi:ptr[0x40]:u8{0x61,0x62,0,0x20,0x7b,0x61,0x62}) -> (edi, esi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0052b2db, CmdLine_MatchWord_ESI_EDI_CF, "regs(edi:ptr[0x40]:u8{0x61,0x62,0,0x61,0x62}, esi:ptr[0x40]:u8{0x61,0x62,0,0x20,0x7b,0x61,0x62}) -> (edi, esi, cf, pf, af, zf, sf, of)")

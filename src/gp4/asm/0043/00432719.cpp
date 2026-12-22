@@ -6,8 +6,9 @@
 // the clock [0x0066d814]. Then 0x00434044 (eax = 9) sets the same car's bit in row 9 of the car-bit
 // masks. Registers are restored by popal; the flags are those 0x00434044 leaves (it rewrites all
 // six arithmetic flags itself, so nothing earlier reaches the caller).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00432719
-void __cdecl FUN_00432719(gp4::Regs* r) {
+void __cdecl CoreCarEvt_Raise09_PitStopTaskMask_ESI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     int32_t index = static_cast<int32_t>(GP4_FIELD(uint8_t, car, 0x7c) & 0x3fu) - 1;
@@ -38,4 +39,4 @@ void __cdecl FUN_00432719(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (callee.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00432719, FUN_00432719, "regs(esi:ptr[0x238]:layout=car_0043c677) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00432330+state_0043c677+segw_0043c608+rows_00434044")
+GP4_IMPL(0x00432719, CoreCarEvt_Raise09_PitStopTaskMask_ESI, "regs(esi:ptr[0x238]:layout=car_0043c677) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00432330+state_0043c677+segw_0043c608+rows_00434044")

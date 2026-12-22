@@ -6,8 +6,9 @@
 // sets al = 0xff (upper bits of eax are kept). ecx and edi are pushed and popped. The flags are
 // those of the last flag writer on the taken exit: `and al, 0x3f` (zero), `sub eax, ecx` (hit) or
 // the final scasb compare (miss).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00549976
-void __cdecl FUN_00549976(gp4::Regs* r) {
+void __cdecl LapChart_RowFromCarId_AL_RetAL(gp4::Regs* r) {
     const uint32_t key = r->eax & 0x3fu;
     if (key == 0u) {
         r->eax = (r->eax & 0xffffff00u) | 0xffu;
@@ -36,4 +37,4 @@ void __cdecl FUN_00549976(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00549976, FUN_00549976, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keys_00831d67")
+GP4_IMPL(0x00549976, LapChart_RowFromCarId_AL_RetAL, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keys_00831d67")

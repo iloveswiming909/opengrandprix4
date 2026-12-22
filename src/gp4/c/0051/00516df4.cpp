@@ -5,8 +5,9 @@
 // [0x0089151c] (0x00516daa) and reports through the carry flag whether it equals 0x20000000:
 // `cmp eax, 0x20000000` / `stc` when equal, else `clc`. eax = the key, edx = the selector; the other
 // flags are those of the compare.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00516df4
-void __cdecl FUN_00516df4(gp4::Regs* r) {
+void __cdecl SplitHud_GetFastestCarSplit_CF(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -20,4 +21,4 @@ void __cdecl FUN_00516df4(gp4::Regs* r) {
     r->edx = c.edx;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00516df4, FUN_00516df4, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=order_00675958+keys_006759c8")
+GP4_IMPL(0x00516df4, SplitHud_GetFastestCarSplit_CF, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=order_00675958+keys_006759c8")

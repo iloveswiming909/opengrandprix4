@@ -45,6 +45,7 @@ static inline void callWalker(uintptr_t address, const gp4::Regs* entry, uint32_
     gp4::call_regs(address, call);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043e8bc
 // Banking level of every track segment between 0x008943a0 and the lap end [0x00866ecc], then smoothing.
 // 1) Level +0x6b = min(6, |word +0xcc| clamped to 0x4000, * 6 >> 14); when the word +0xce is below
@@ -55,7 +56,7 @@ static inline void callWalker(uintptr_t address, const gp4::Regs* entry, uint32_
 // 3) A segment and its neighbour that both have a level, no flag bit and word +0xcc of opposite sign: the
 //    segment's level is cleared and 0x0043e812 / 0x0043e867 re-run from it.
 // pushal/popal around everything; the flags are those of the final `cmp edi, [0x866ecc]` (equal).
-void __cdecl FUN_0043e8bc(gp4::Regs* r) {
+void __cdecl RefLap_CalcLineMarkLevels_Main(gp4::Regs* r) {
     uint32_t position = 0x008943a0u;
     do {
         Unknown_0043e8bc_Segment* segment = segmentAt(position);
@@ -128,4 +129,4 @@ void __cdecl FUN_0043e8bc(gp4::Regs* r) {
     // cmp edi, [0x866ecc] with equal operands: PF | ZF
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0043e8bc, FUN_0043e8bc, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+segw_0043c608+segflag_00510b48+seg_0043e8bc")
+GP4_IMPL(0x0043e8bc, RefLap_CalcLineMarkLevels_Main, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+segw_0043c608+segflag_00510b48+seg_0043e8bc")

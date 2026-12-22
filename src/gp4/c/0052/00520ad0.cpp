@@ -6,8 +6,9 @@
 // 0x00679b24[index] to that position when it is above it, then steps the position by one, wrapping to
 // the lower bound 0x00679b9c[index] once it passes the limit 0x00679bac[index]. pushal/popal keeps every
 // register; the flags are those of the `cmp position + 1, limit`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00520ad0
-void __cdecl FUN_00520ad0(gp4::Regs* r) {
+void __cdecl ReplaySnap_SaveToSelectedCategoryRing(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -35,4 +36,4 @@ void __cdecl FUN_00520ad0(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00520ad0, FUN_00520ad0, "regs(eax:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slot_00520b1b+copy_0063b814+links_0066fef0+ptrs_0066d818+ring_008943a0+records_008943a0+segw_00441e25+words_008943a0+ptr_0086850c+ring_00520ad0")
+GP4_IMPL(0x00520ad0, ReplaySnap_SaveToSelectedCategoryRing, "regs(eax:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slot_00520b1b+copy_0063b814+links_0066fef0+ptrs_0066d818+ring_008943a0+records_008943a0+segw_00441e25+words_008943a0+ptr_0086850c+ring_00520ad0")

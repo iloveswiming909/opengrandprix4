@@ -36,8 +36,9 @@ static inline int32_t scaledQuotient(int32_t value, int32_t divisor, int32_t* re
 // rounded into [0x00638ce4] and [0x00638cec]. ecx = first sum, ebp = eax = second sum, edx = the
 // remainder of the second division, ebx as left by 0x00419f9e; the flags are those of the last
 // `add eax, [0x00607b08]`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00419c10
-void __cdecl FUN_00419c10(gp4::Regs* r) {
+void __cdecl CarPhys_CalcLinearAccel_ESI(gp4::Regs* r) {
     using namespace gp4::x87;
 
     gp4::Regs c = *r;
@@ -101,4 +102,4 @@ void __cdecl FUN_00419c10(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00419c10, FUN_00419c10, "regs(esi:ptr[0x267]:bytes) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sums_00419f9e")
+GP4_IMPL(0x00419c10, CarPhys_CalcLinearAccel_ESI, "regs(esi:ptr[0x267]:bytes) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sums_00419f9e")

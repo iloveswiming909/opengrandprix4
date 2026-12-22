@@ -7,8 +7,9 @@
 // edi are pushed and popped, so every register comes back unchanged (eax is the caller's value,
 // which the wrapper 0x005461b9 hands straight back); the flags are those of the final
 // `cmp al, 0x14` against the terminating byte.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054657d
-void __cdecl FUN_0054657d(gp4::Regs* r, int32_t arg0, int32_t arg1, const uint8_t* arg2) {
+void __cdecl PrintFile_PutTextCentred_Stack(gp4::Regs* r, int32_t arg0, int32_t arg1, const uint8_t* arg2) {
     gp4::Regs measure = {};
     measure.esi = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(arg2));
     gp4::call_regs(0x00546249, measure);
@@ -29,4 +30,4 @@ void __cdecl FUN_0054657d(gp4::Regs* r, int32_t arg0, int32_t arg1, const uint8_
     }
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(al, 0x14u));
 }
-GP4_IMPL(0x0054657d, FUN_0054657d, "regs(eax:u32, arg0:i32[0..64], arg1:i32[0..8], arg2:ptr[0x200]:bytes) -> (eax, cf, pf, af, zf, sf, of); pop=12; globals=fuzz:i32+layout=surf_0054654a")
+GP4_IMPL(0x0054657d, PrintFile_PutTextCentred_Stack, "regs(eax:u32, arg0:i32[0..64], arg1:i32[0..8], arg2:ptr[0x200]:bytes) -> (eax, cf, pf, af, zf, sf, of); pop=12; globals=fuzz:i32+layout=surf_0054654a")

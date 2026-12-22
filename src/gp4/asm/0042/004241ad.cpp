@@ -8,10 +8,11 @@ static inline uint32_t parityFlag(uint32_t value) {
     return ((value & 1u) == 0u) ? 4u : 0u;
 }
 
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nPhysShape_SweepPitch.
 // FUNCTION: GP4 0x004241ad
 void __cdecl FUN_004241ad(gp4::Regs* r) {
     const uint32_t ebx = r->ebx;
-    // cmp ebx, 1 sets the flags; when ebx == 1 the later cmp of DAT_00608304 replaces them
+    // cmp ebx, 1 sets the flags; when ebx == 1 the later cmp of g_nPhysShape_SweepPitch replaces them
     uint32_t lhs = ebx;
     uint32_t rhs = 1u;
     if (ebx == 1u) {

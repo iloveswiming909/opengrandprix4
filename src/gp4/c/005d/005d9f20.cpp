@@ -23,7 +23,7 @@ struct Unknown_005d9f20 {
 // exits and 0 after the modelled Lock/Unlock stubs; the __int64 return puts
 // exactly those values in edx:eax.
 // FUNCTION: GP4 0x005d9f20
-int64_t __fastcall FUN_005d9f20(Unknown_005d9f20* self, void* edx_in, float m0, float m1, int32_t fill) {
+int64_t __fastcall VertexBuffer_FillRange(Unknown_005d9f20* self, void* edx_in, float m0, float m1, int32_t fill) {
     if (self->Flag30 == 0)
         return static_cast<int64_t>(static_cast<uint64_t>(reinterpret_cast<uint32_t>(edx_in)) << 32);
     const uint32_t count = self->Count34;
@@ -57,4 +57,4 @@ int64_t __fastcall FUN_005d9f20(Unknown_005d9f20* self, void* edx_in, float m0, 
     } while (--k != 0);
     return static_cast<int64_t>(static_cast<uint32_t>(vb->Unlock()));
 }
-GP4_IMPL(0x005d9f20, FUN_005d9f20, "thiscall(ptr[0x40]:{0x8:nptr[16]:com=IDirect3DVertexBuffer8, 0x30:u8{=0,1}, 0x34:u32[0..8]}, f32{=-2.0,-1.0,-0.5,0.0,0.5,1.0,2.0}, f32{=-2.0,-1.0,-0.5,0.0,0.5,1.0,2.0}, i32) -> i32")
+GP4_IMPL(0x005d9f20, VertexBuffer_FillRange, "thiscall(ptr[0x40]:{0x8:nptr[16]:com=IDirect3DVertexBuffer8, 0x30:u8{=0,1}, 0x34:u32[0..8]}, f32{=-2.0,-1.0,-0.5,0.0,0.5,1.0,2.0}, f32{=-2.0,-1.0,-0.5,0.0,0.5,1.0,2.0}, i32) -> i32")

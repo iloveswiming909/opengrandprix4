@@ -16,8 +16,9 @@ static inline uint32_t CompareFlags8(uint8_t lhs, uint8_t rhs) {
         | (((lhs ^ rhs) & (lhs ^ result) & 0x80u) << 4);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040e914
-void __cdecl FUN_0040e914(gp4::Regs* r) {
+void __cdecl Race_CheckWinnerAndChequeredFlag_ESI(gp4::Regs* r) {
     const uint32_t incomingEax = r->eax;
     void* record = reinterpret_cast<void*>(static_cast<uintptr_t>(r->esi));
     const uint32_t force = GP4_GLOBAL(uint32_t, 0x0066d824);
@@ -38,4 +39,4 @@ void __cdecl FUN_0040e914(gp4::Regs* r) {
     GP4_FIELD(uint8_t, record, 0xcc) = lastFlags;
     r->eflags = (r->eflags & ~0x8d5u) | LogicFlags8(lastFlags);
 }
-GP4_IMPL(0x0040e914, FUN_0040e914, "regs(eax:u32,esi:ptr[0xd4]:bytes) -> (eax,cf,pf,af,zf,sf,of); globals=layout=state_0040e949")
+GP4_IMPL(0x0040e914, Race_CheckWinnerAndChequeredFlag_ESI, "regs(eax:u32,esi:ptr[0xd4]:bytes) -> (eax,cf,pf,af,zf,sf,of); globals=layout=state_0040e949")

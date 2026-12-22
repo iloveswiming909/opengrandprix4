@@ -7,8 +7,9 @@
 // the header's byte 2 is nonzero). Ends with eax = address of the last sub-record, esi = its end,
 // ebx = the circuit, ecx = 0, edx = 0x16, edi = 0x528 (bytes written) and the flags of
 // `cmp edi, 0x528` (equal).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054b7c3
-void __cdecl FUN_0054b7c3(gp4::Regs* r) {
+void __cdecl NetLink_PackCarSetupsToBuf(gp4::Regs* r) {
     uint8_t* out = GP4_ARRAY(uint8_t, 0x00822300);
     uint32_t driver = 0;
     uint32_t sub_record = 0;
@@ -51,4 +52,4 @@ void __cdecl FUN_0054b7c3(gp4::Regs* r) {
     r->edi = written;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(written, 0x528u));
 }
-GP4_IMPL(0x0054b7c3, FUN_0054b7c3, "regs() -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=trk_007ad894+circ_007adb50")
+GP4_IMPL(0x0054b7c3, NetLink_PackCarSetupsToBuf, "regs() -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=trk_007ad894+circ_007adb50")

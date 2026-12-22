@@ -5,8 +5,9 @@
 // (max(0, byte[+0x198] - byte[+0x136])), 0x0086609c = byte [+0x7f], 0x008660f4 = word [+0x60] >> 6,
 // 0x00865fc4 = 1 when bit 5 of byte [+0x8d] is set. eax ends as that last 0/1; the flags are those of
 // "test byte [esi+0x8d],0x20". esi and the other registers are unchanged.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005159a2
-void __cdecl FUN_005159a2(gp4::Regs* r) {
+void __cdecl LcdElem15_RaceMainScreenValues_ESI(gp4::Regs* r) {
     const uint8_t* record = (const uint8_t*)r->esi;
 
     gp4::Regs call = *r;
@@ -23,4 +24,4 @@ void __cdecl FUN_005159a2(gp4::Regs* r) {
     r->eax = bit;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(flagsByte & 0x20u));
 }
-GP4_IMPL(0x005159a2, FUN_005159a2, "regs(esi:ptr[0x1a0]:bytes) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x005159a2, LcdElem15_RaceMainScreenValues_ESI, "regs(esi:ptr[0x1a0]:bytes) -> (eax, cf, pf, af, zf, sf, of)")

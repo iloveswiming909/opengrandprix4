@@ -7,8 +7,9 @@
 // (`lodsd` takes the dword and leaves esi on it; `rep movsb` follows the direction flag). The count is then
 // added to the dword at 0x00828e7c, 0x0054fdde and the 3-bit counter step 0x0054ba6b run, and `clc` clears the
 // carry of the flags 0x0054ba6b leaves. eax, ebx, ecx, esi and edi come back as the original leaves them.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054a74c
-void __cdecl FUN_0054a74c(gp4::Regs* r) {
+void __cdecl NetLinkCmd1A_1D_ReceiveBlockChunk(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -55,4 +56,4 @@ void __cdecl FUN_0054a74c(gp4::Regs* r) {
     c.eflags &= ~gp4::flags::CF;                                              // clc
     *r = c;
 }
-GP4_IMPL(0x0054a74c, FUN_0054a74c, "regs() -> (eax, ebx, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x007a97ac:u32{=9,10,12,16,0x20,0x40}, 0x007a97b1:u8{=0x1a,0x1b,0x1c,0x1d,0x1e,0x1f,0x3a,0xda}, 0x007a97b2:u32{=0,1,2,3,4,8,0x10}, 0x007a97b6*0x40/1:u8, 0x00824570*6/4:ptr[0x100]:bytes, 0x0083e69e:u32{=0}, 0x007aafd0:u8{=0,1,2,6,7,0xff}}")
+GP4_IMPL(0x0054a74c, NetLinkCmd1A_1D_ReceiveBlockChunk, "regs() -> (eax, ebx, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x007a97ac:u32{=9,10,12,16,0x20,0x40}, 0x007a97b1:u8{=0x1a,0x1b,0x1c,0x1d,0x1e,0x1f,0x3a,0xda}, 0x007a97b2:u32{=0,1,2,3,4,8,0x10}, 0x007a97b6*0x40/1:u8, 0x00824570*6/4:ptr[0x100]:bytes, 0x0083e69e:u32{=0}, 0x007aafd0:u8{=0,1,2,6,7,0xff}}")

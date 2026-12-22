@@ -31,6 +31,7 @@ static inline uint32_t cmpZeroFlags16(uint16_t value) {
     return parityFlag(value) | (value == 0u ? 0x40u : 0u) | ((value & 0x8000u) != 0u ? 0x80u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042e6fc
 // Compares two cars (ebx and edx) against the subject car esi through 0x0042dd4b (CF = not comparable;
 // eax = signed distance): CF = 1 means ebx has to be rejected. pushal / popal: every register is
@@ -39,7 +40,7 @@ static inline uint32_t cmpZeroFlags16(uint16_t value) {
 //   * with d1 = |distance to ebx| and d2 = |distance to edx|: both beyond 0xbd -> CF = (d2 > d1);
 //     d2 > 0xbd and d1 <= 0xbd -> CF = 1; d2 <= 0xbd and d1 > 0xbd -> CF = 0;
 //     both within 0xbd -> CF = (the word difference [ebx+0xe2] - [edx+0xe2], or 0x0040dc8a's, is negative).
-void __cdecl FUN_0042e6fc(gp4::Regs* r) {
+void __cdecl AiFollow_TieBreakCarEBXvsEDX_CF(gp4::Regs* r) {
     const Unknown_0042e6fc_Car* subject = reinterpret_cast<const Unknown_0042e6fc_Car*>(static_cast<uintptr_t>(r->esi));
     const uint32_t other = r->ebx;
     const uint32_t first = r->edx;
@@ -111,4 +112,4 @@ void __cdecl FUN_0042e6fc(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d4u) | (reject ? 1u : 0u);
 }
-GP4_IMPL(0x0042e6fc, FUN_0042e6fc, "regs(edx:ptr[0x29c]:layout=car_00431ffb+car_004035c3+pos_00405cf8+car_0042b17e+car_0043c677+car_0042e6fc, ebx:ptr[0x29c]:layout=car_00431ffb+car_004035c3+pos_00405cf8+car_0042b17e+car_0043c677+car_0042e6fc, esi:ptr[0x29c]:layout=car_00431ffb+car_004035c3+pos_00405cf8+car_0042b17e+car_0043c677+car_0042e6fc) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+narrow_0042e6fc")
+GP4_IMPL(0x0042e6fc, AiFollow_TieBreakCarEBXvsEDX_CF, "regs(edx:ptr[0x29c]:layout=car_00431ffb+car_004035c3+pos_00405cf8+car_0042b17e+car_0043c677+car_0042e6fc, ebx:ptr[0x29c]:layout=car_00431ffb+car_004035c3+pos_00405cf8+car_0042b17e+car_0043c677+car_0042e6fc, esi:ptr[0x29c]:layout=car_00431ffb+car_004035c3+pos_00405cf8+car_0042b17e+car_0043c677+car_0042e6fc) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+narrow_0042e6fc")

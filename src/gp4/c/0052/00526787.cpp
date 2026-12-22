@@ -15,8 +15,9 @@ static inline int32_t scaled(int32_t a, int32_t b, int shift) {
 // view scale from the zoom; the selected car [0x00679d30] gives [0x00679b78] = car +0x1c and is stored in
 // [0x00679d2c] (mode 0) or [0x00679be4], and 0x00526465, 0x0052659d (ebx = 0x00679c28 + 0x14 * mode) and
 // 0x0051e5b2 refresh the HUD state. popal restores every register; the flags are the last callee's.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00526787
-void __cdecl FUN_00526787(gp4::Regs* r) {
+void __cdecl CarCam_UpdateView_CockpitOrOnCar(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -121,4 +122,4 @@ void __cdecl FUN_00526787(gp4::Regs* r) {
     // popal: every register comes back, the flags stay.
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00526787, FUN_00526787, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x00679d30:ptr[0x420]:{*bytes, 0x1c:ptr[464]:bytes, 0x114:u32{=0,0,0,0,1,0x8943a0,0x80000000,0xffffffff}, 0x202:u8[0..21], 0xe4:u8{=0,3,4,3,4,1}, 0x25f:u8{=0,8,0x10}}, 0x00679bdc:u32{=0,0,1,0xb}, 0x0095416a:u8{=0,1,2,2}, 0x007ad81d:u8{=0xff,0xff,0}, 0x00954170:u32{=0x14,0x100,0x80,0x200,0x1f00}, 0x007ad818:u32{=0x100,0x180,0x14,0x1000,0x80}, 0x006f2e90:i32{=0x1000,0x4000,-0x1000,0x100}, 0x00954174:i32{=0x400,0x4000,-0x400}, 0x00954178:i32{=1,0x10,0x40}, 0x00874fb4:u32{=0,1}, 0x006020b0*22/0x60:f64[-1000000..1000000], 0x006020b8*22/0x60:f64[-1000000..1000000], 0x006020c0*22/0x60:f64[-1000000..1000000], 0x006020c8*22/0x60:f64[-1000000..1000000], 0x006020d8*22/0x60:f64[-1000000..1000000], 0x00875200:u32, 0x00875204:u32}")
+GP4_IMPL(0x00526787, CarCam_UpdateView_CockpitOrOnCar, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x00679d30:ptr[0x420]:{*bytes, 0x1c:ptr[464]:bytes, 0x114:u32{=0,0,0,0,1,0x8943a0,0x80000000,0xffffffff}, 0x202:u8[0..21], 0xe4:u8{=0,3,4,3,4,1}, 0x25f:u8{=0,8,0x10}}, 0x00679bdc:u32{=0,0,1,0xb}, 0x0095416a:u8{=0,1,2,2}, 0x007ad81d:u8{=0xff,0xff,0}, 0x00954170:u32{=0x14,0x100,0x80,0x200,0x1f00}, 0x007ad818:u32{=0x100,0x180,0x14,0x1000,0x80}, 0x006f2e90:i32{=0x1000,0x4000,-0x1000,0x100}, 0x00954174:i32{=0x400,0x4000,-0x400}, 0x00954178:i32{=1,0x10,0x40}, 0x00874fb4:u32{=0,1}, 0x006020b0*22/0x60:f64[-1000000..1000000], 0x006020b8*22/0x60:f64[-1000000..1000000], 0x006020c0*22/0x60:f64[-1000000..1000000], 0x006020c8*22/0x60:f64[-1000000..1000000], 0x006020d8*22/0x60:f64[-1000000..1000000], 0x00875200:u32, 0x00875204:u32}")

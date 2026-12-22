@@ -5,8 +5,9 @@
 // al = kind byte of the top record (edi = its address), dl = 1, esi = its operand dword (+4), runs the
 // kind dispatcher 0x0054fc6f and then the stack redraw 0x0054fbfb. Registers and flags come back as the
 // last callee leaves them; with an empty stack only the flags of `cmp byte [0x83e55c], 0` change.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054ff55
-void __cdecl FUN_0054ff55(gp4::Regs* r) {
+void __cdecl WinStack_ResumeTopAndRedrawAll(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -25,4 +26,4 @@ void __cdecl FUN_0054ff55(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x0054ff55, FUN_0054ff55, "regs(eax:u32, edx:u32, esi:ptr[0x10]:bytes, edi:ptr[8]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+case_0054fd4d+list_00549db9+tbl_0054fbfb; wall=3600")
+GP4_IMPL(0x0054ff55, WinStack_ResumeTopAndRedrawAll, "regs(eax:u32, edx:u32, esi:ptr[0x10]:bytes, edi:ptr[8]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+case_0054fd4d+list_00549db9+tbl_0054fbfb; wall=3600")

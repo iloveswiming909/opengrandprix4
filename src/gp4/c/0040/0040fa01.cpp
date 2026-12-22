@@ -29,9 +29,10 @@ static inline uint32_t releaseRecord(const gp4::Regs* r, uint8_t* record) {
     return logicFlags8(value);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040fa01
 // pushal ... popal: every register is restored, only the flags of the last flag writer survive.
-void __cdecl FUN_0040fa01(gp4::Regs* r) {
+void __cdecl Player_ClearInputsAndLinkGarageRequest(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(GP4_GLOBAL(uint32_t, 0x0066d820));
     uint32_t flags = logicFlags32(reinterpret_cast<uint32_t>(record));
     if (record != 0) {
@@ -50,4 +51,4 @@ void __cdecl FUN_0040fa01(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040fa01, FUN_0040fa01, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_0040fa01")
+GP4_IMPL(0x0040fa01, Player_ClearInputsAndLinkGarageRequest, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_0040fa01")

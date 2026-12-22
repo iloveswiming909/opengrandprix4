@@ -63,6 +63,7 @@ static __declspec(noinline) int32_t __fastcall UpdateAudioBridgeBody(F1AudioData
 // calls are the empty base-slot routine. 0x004cb100 copies its partly written merge buffer, whose
 // unwritten tail is the caller stack fill at the original's [ebp-0x40] (entry esp - 0x6c): copy that
 // residue into the slot the callee will read (current esp - 0x48).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004cae00
 int32_t __fastcall CF1AudioDataTransfer_UpdatePerFrame(F1AudioDataTransfer* self, void* /*edx*/) {
     uint8_t residue[0x16];

@@ -42,7 +42,7 @@ static void CallSlot(gp4::Regs& c, Gadget* g, uint32_t slotOffset, bool loadEdx,
 // event (slot 0x54) and its state is not 0, 1, 10 or 11. The old current gadget gets slot 0x60(6) first; the new one
 // gets slot 0x60(5) unless it declines slot 0x48 and is already current. Returns al = 1 when the gadget was taken.
 // FUNCTION: GP4 0x005c1f20
-void __cdecl FUN_005c1f20(gp4::Regs* r, Gadget* gadget, uint32_t a, uint32_t b) {
+void __cdecl GadgetHolder_TrySelect(gp4::Regs* r, Gadget* gadget, uint32_t a, uint32_t b) {
     GadgetHolder* self = (GadgetHolder*)r->ecx;
     uint32_t result = 0;
     uint32_t eax = (uint32_t)gadget->Enabled38;
@@ -94,4 +94,4 @@ void __cdecl FUN_005c1f20(gp4::Regs* r, Gadget* gadget, uint32_t a, uint32_t b) 
     }
     r->eax = (eax & 0xffffff00u) | result;
 }
-GP4_IMPL(0x005c1f20, FUN_005c1f20, "regs(ecx:ptr[0x40]:{0x1c:nptr[0x200]:layout=gadget_005ce930}, edx:u32, arg0:ptr[0x200]:{0*4/4:u32{=0x5fa138}, 0x30:u32{=0,3,4}, 0x38:u32{=0,1}, 0x4c:u32{=0,1,5,6,10,11}, 0x50:u32{=0,1}, 0x84:f32[-4..4], 0x88:f32[-4..4], 0x8c:f32[0..4], 0x90:f32[0..4]}, arg1:f32[-4..4], arg2:f32[-4..4]) -> (eax, edx); pop=12; gfields={0x009ed5b4:u32{=0,1}}")
+GP4_IMPL(0x005c1f20, GadgetHolder_TrySelect, "regs(ecx:ptr[0x40]:{0x1c:nptr[0x200]:layout=gadget_005ce930}, edx:u32, arg0:ptr[0x200]:{0*4/4:u32{=0x5fa138}, 0x30:u32{=0,3,4}, 0x38:u32{=0,1}, 0x4c:u32{=0,1,5,6,10,11}, 0x50:u32{=0,1}, 0x84:f32[-4..4], 0x88:f32[-4..4], 0x8c:f32[0..4], 0x90:f32[0..4]}, arg1:f32[-4..4], arg2:f32[-4..4]) -> (eax, edx); pop=12; gfields={0x009ed5b4:u32{=0,1}}")

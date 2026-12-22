@@ -1,11 +1,6 @@
 #include <gp4/gp4.h>
+#include <gp4/types/CarDynamicData.h>
 
-struct Unknown_0041ae6c {
-    uint8_t Unknown00[0xa0];
-    uint16_t UnknownA0;
-    uint8_t UnknownA2[0x1ae - 0xa2];
-    uint16_t Unknown1AE;
-};
 
 static inline uint32_t parityFlag(uint32_t value) {
     uint32_t parity = value & 0xffu;
@@ -29,29 +24,29 @@ static inline uint32_t subFlags(uint32_t left, uint32_t right) {
 // Consumes `step` (edx) from the counter at +0x1ae; when the counter runs out, the
 // remainder fraction (in 1/0x4000 units) of the step is stored at +0xa0.
 // FUNCTION: GP4 0x0041ae6c
-void __cdecl FUN_0041ae6c(gp4::Regs* r) {
-    Unknown_0041ae6c* body = reinterpret_cast<Unknown_0041ae6c*>(r->esi);
+void __cdecl Gearbox_CountDownDriveCut_ESI_EDX(gp4::Regs* r) {
+    CarDynamicData* body = reinterpret_cast<CarDynamicData*>(r->esi);
     const uint32_t step = r->edx;
-    const uint32_t counter = body->Unknown1AE;
+    const uint32_t counter = body->unk_1ae;
     uint32_t flags;
 
     if ((int32_t)counter < (int32_t)step) {
-        body->Unknown1AE = 0;
+        body->unk_1ae = 0;
         const uint32_t numerator = (step - counter) << 14;
         const uint32_t quotient = numerator / step;
         const uint32_t remainder = numerator % step;
-        body->UnknownA0 = (uint16_t)quotient;
+        body->unk_0a0 = (uint16_t)quotient;
         r->ebp = step;
         r->eax = quotient;
         r->edx = remainder;
         flags = 0x44u;   // xor edx, edx; div leaves them
     } else {
         const uint32_t left = counter - step;
-        body->Unknown1AE = (uint16_t)left;
-        body->UnknownA0 = 0;
+        body->unk_1ae = (uint16_t)left;
+        body->unk_0a0 = 0;
         r->eax = left;
         flags = subFlags(counter, step);
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041ae6c, FUN_0041ae6c, "regs(edx:i32, esi:ptr[0x1b6]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0041ae6c, Gearbox_CountDownDriveCut_ESI_EDX, "regs(edx:i32, esi:ptr[0x1b6]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of)")

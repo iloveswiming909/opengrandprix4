@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/x87.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004024b5
 // Three cross-product-like terms kept on the x87 stack at extended precision:
 //   a = (D6097a0 - D609798) * D609770 * D609768 * D6f2bdc / D609790   -> D609778
@@ -9,7 +10,7 @@
 // and, when the vector length is not below the int32 at 0x609758, the vector is
 // rescaled to that length.  The final "ficom; fnstsw ax; sahf" leaves CF/PF/ZF
 // (the original never touches OF; AF/SF come from the TOP/B bits, always 0).
-void __cdecl FUN_004024b5(gp4::Regs* r) {
+void __cdecl Gyro_CalcEulerTermClamped(gp4::Regs* r) {
     using namespace gp4::x87;
     Ext a = (((ext(GP4_GLOBAL(double, 0x006097a0)) - ext(GP4_GLOBAL(double, 0x00609798)))
         * ext(GP4_GLOBAL(double, 0x00609770))) * ext(GP4_GLOBAL(double, 0x00609768)))
@@ -39,4 +40,4 @@ void __cdecl FUN_004024b5(gp4::Regs* r) {
         | ((status & 0x4000u) != 0u ? 0x40u : 0u);
     r->eflags = (r->eflags & ~0xd5u) | flags;
 }
-GP4_IMPL(0x004024b5, FUN_004024b5, "regs() -> (cf, pf, af, zf, sf); globals=fuzz:f64")
+GP4_IMPL(0x004024b5, Gyro_CalcEulerTermClamped, "regs() -> (cf, pf, af, zf, sf); globals=fuzz:f64")

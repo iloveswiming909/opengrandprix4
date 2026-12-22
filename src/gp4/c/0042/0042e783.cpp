@@ -43,6 +43,7 @@ static inline const Unknown_0042e783_Car* carAt(uint32_t address) {
     return reinterpret_cast<const Unknown_0042e783_Car*>(static_cast<uintptr_t>(address));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042e783
 // Collects the cars that esi has to watch into the pointer list 0x00604294 (count [0x00604290]) and
 // picks the best one. 0x42e5bf refreshes the target [0x00604280]; the lap-distance limit bp is
@@ -56,7 +57,7 @@ static inline const Unknown_0042e783_Car* carAt(uint32_t address) {
 // by 0x42a792 (cx; capped at word 0x00623e04) and the lowest wins, ties going to the one 0x42e6fc
 // does not reject. edi is restored; ebx/ecx/edx/eax/ebp leak out of the callees and the flags are
 // those of the last compare with CF replaced.
-void __cdecl FUN_0042e783(gp4::Regs* r) {
+void __cdecl AiFollow_FindCarToFollow_CF_RetEBX(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -179,4 +180,4 @@ void __cdecl FUN_0042e783(gp4::Regs* r) {
     // The last compare was equal (ZF | PF); clc leaves CF clear.
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0042e783, FUN_0042e783, "regs(ecx:u32, edi:u32, ebp:u32, esi:rec[0x66fef0,0x41c,0..21]) -> (eax, ebx, ecx, edx, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pair_0042e8e6+cars_0066fef0+carf_004036ca+carea_0042f6ee+flags_00408f7b+cars_0042dd4b+state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+segw_0042b3fd+bounds_0042e330+clock_0066d814+link_0042e5bf+chain_0042dc79+list_0042dfd2+walk_0042e06a+walk_0042e191+state_00426091+gap_0042a533+cand_0042e783; maxinsn=400000; cases=300")
+GP4_IMPL(0x0042e783, AiFollow_FindCarToFollow_CF_RetEBX, "regs(ecx:u32, edi:u32, ebp:u32, esi:rec[0x66fef0,0x41c,0..21]) -> (eax, ebx, ecx, edx, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pair_0042e8e6+cars_0066fef0+carf_004036ca+carea_0042f6ee+flags_00408f7b+cars_0042dd4b+state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+win_0042b10d+ring_00405a12+links_0042b3c8+links_00405a12+step_0042b17e+segw_0042b3fd+bounds_0042e330+clock_0066d814+link_0042e5bf+chain_0042dc79+list_0042dfd2+walk_0042e06a+walk_0042e191+state_00426091+gap_0042a533+cand_0042e783; maxinsn=400000; cases=300")

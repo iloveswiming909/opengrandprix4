@@ -35,12 +35,13 @@ static inline uint32_t tableProduct(uint16_t angle, int16_t factor) {
     return (uint32_t)((int32_t)entry * (int32_t)factor);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004377a4
 // Projects the two factors [0x934df4] and [0x934df0] on the angle word at +0xe of the record in esi
 // (sin and cos from the Q14 table, summed and scaled by 4), zeroing results whose magnitude is
 // below 0x100. The word goes to [0x629df4] when esi equals [0x629e00], else to [0x629df6].
 // pushal/popal restores every register; the flags left are those of "cmp esi, [0x629e00]".
-void __cdecl FUN_004377a4(gp4::Regs* r) {
+void __cdecl CarColl_StoreLongOffset_NoReader_ESI(gp4::Regs* r) {
     const Unknown_004377a4* body = reinterpret_cast<const Unknown_004377a4*>(r->esi);
     const uint16_t angle = body->Unknown0E;
 
@@ -65,4 +66,4 @@ void __cdecl FUN_004377a4(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004377a4, FUN_004377a4, "regs(esi:rec[0x66fef0,0x41c,0..21]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sel_004377a4")
+GP4_IMPL(0x004377a4, CarColl_StoreLongOffset_NoReader_ESI, "regs(esi:rec[0x66fef0,0x41c,0..21]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sel_004377a4")

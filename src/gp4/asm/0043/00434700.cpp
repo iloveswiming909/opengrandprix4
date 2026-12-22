@@ -57,8 +57,8 @@ struct Unknown_00434700_Target {
     uint16_t Unknown18;
 };
 
-// Clamps the signed word `value` to +-DAT_0060381c (the magnitude compare is unsigned), scales it by
-// the signed word DAT_0060384c (imul word: the high half is kept) and subtracts that from word +0xe.
+// Clamps the signed word `value` to +-g_wDrvAidAutoRight_MaxTurnErr (the magnitude compare is unsigned), scales it by
+// the signed word g_nPhys_StepDt (imul word: the high half is kept) and subtracts that from word +0xe.
 // ax and the low half of edx hold the high half afterwards; the flags are those of the final sub.
 static inline void applyCorrection(Unknown_00434700_Car* car, uint16_t value, uint32_t* eax, uint32_t* edx, uint32_t* flags) {
     const uint16_t limit = GP4_GLOBAL(uint16_t, 0x0060381c);
@@ -81,15 +81,17 @@ static inline void applyCorrection(Unknown_00434700_Car* car, uint16_t value, ui
     *flags = cmpFlags16(before, high);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nPhys_StepDt, g_wCar_LowSpeedThreshold3, g_wDrvAidAutoRight_MaxTurnErr, g_wDrvAidAutoRight_OffBelowErr.
 // FUNCTION: GP4 0x00434700
 // esi = car record, edi = the car's reference word pair ([edi] and [edi+0x18]). The lateral error
 // D = word +0xe - [edi] - [edi+0x18] is pulled back: while the correction flag (bit 0 of +0xfe) is set
-// it is clamped by +-DAT_0060381c, scaled by DAT_0060384c (>> 16) and subtracted from +0xe (the flag
-// clears once |D| < DAT_00603820); otherwise, for cars below DAT_006013e4 in +0x9a with |D| >= 0x800
+// it is clamped by +-g_wDrvAidAutoRight_MaxTurnErr, scaled by g_nPhys_StepDt (>> 16) and subtracted from +0xe (the flag
+// clears once |D| < g_wDrvAidAutoRight_OffBelowErr); otherwise, for cars below g_wCar_LowSpeedThreshold3 in +0x9a with |D| >= 0x800
 // and enough error plus steering term (+0x90, +0xb0), the flag is raised and the same correction is
 // applied. eax / ecx / edx are changed in their low words (edx wholly after the +0xac test); the flags are
 // those of the last compare / test / sub.
-void __cdecl FUN_00434700(gp4::Regs* r) {
+void __cdecl DrvAid_AutoRight_TurnCarToTrackDir_ESI_EDI(gp4::Regs* r) {
     Unknown_00434700_Car* car = reinterpret_cast<Unknown_00434700_Car*>(static_cast<uintptr_t>(r->esi));
     const Unknown_00434700_Target* target = reinterpret_cast<const Unknown_00434700_Target*>(static_cast<uintptr_t>(r->edi));
     uint32_t eax = r->eax;
@@ -188,4 +190,4 @@ done:
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00434700, FUN_00434700, "regs(eax:u32, ecx:u32, edx:u32, esi:ptr[0x273]:layout=car_00434700, edi:ptr[0x22]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); cases=400; globals=fuzz:i32+layout=lim_00434700")
+GP4_IMPL(0x00434700, DrvAid_AutoRight_TurnCarToTrackDir_ESI_EDI, "regs(eax:u32, ecx:u32, edx:u32, esi:ptr[0x273]:layout=car_00434700, edi:ptr[0x22]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); cases=400; globals=fuzz:i32+layout=lim_00434700")

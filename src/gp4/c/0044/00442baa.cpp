@@ -28,8 +28,9 @@ static inline uint32_t testFlags8(uint8_t value) {
 // 0x410d04 run on the car (0x410d04 leaves a new esi/ebx), +0x7b bit 1 and +0xfe bit 5 are set when
 // 0x7c2e75 is nonzero, 0x852d3c takes 0x679d30, and 0x444c89 runs when 0x7aafd4 is nonzero.
 // The flags that escape are those of "test byte [0x7aafd4], 0xff" or of 0x444c89.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00442baa
-void __cdecl FUN_00442baa(gp4::Regs* r) {
+void __cdecl DriverSwitch_StartRunForNextDriver(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.esi = GP4_GLOBAL(uint32_t, 0x00679d34);
 
@@ -80,4 +81,4 @@ void __cdecl FUN_00442baa(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x00442baa, FUN_00442baa, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, cf, pf, af, zf, sf, of); cases=300; globals=fuzz:i32+layout=trackgeo_008943a0+tbl_00868598+state_0041104f+flag_007a97a0+cars_0066fef0+state_00403800+div_00403bb6+state_0040f629+lanes_0040da62+pend_0040daeb+state_004094e3+ranges_004322a6+state_0040705f+frac_0040705f+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+pit_00406dbb+state_0040759e+trackfar_008943a0+segflag_004381ab+ctl_007ab548+carst_0040f6d0+carf_00410d04+list_0066fe3c+state_00412af5+state_004059ef+trk_007ad894+circ_007adb50+lvl_007adb86+codes_0043ba12+curves_0062ecb0+wheel_00410a1c+state_0066d8c0+words_0062d210+state_0042595c+carno_0066ff6c+state_0040f112+gain_00408790+state_004087aa+div_0060138c+state_0040860a+state_00405f77+levels_006f2cc4+tbl_0066d94c+state_0043c1ba+state_0043c31b+state_0043ca8b+state_0043c4d9+tabs_0043ced2+state_00411109+scale_0066ec60+keys_00408c3e+state_00431ffb+start_004098fd+counter_0040f0dd+counts_0066ec49+flags_00408f7b+carx_0042fe2f+stream_0062d1a0+rec_004450e5+car_00442baa+win_0041e069+place_00442baa")
+GP4_IMPL(0x00442baa, DriverSwitch_StartRunForNextDriver, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, cf, pf, af, zf, sf, of); cases=300; globals=fuzz:i32+layout=trackgeo_008943a0+tbl_00868598+state_0041104f+flag_007a97a0+cars_0066fef0+state_00403800+div_00403bb6+state_0040f629+lanes_0040da62+pend_0040daeb+state_004094e3+ranges_004322a6+state_0040705f+frac_0040705f+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+pit_00406dbb+state_0040759e+trackfar_008943a0+segflag_004381ab+ctl_007ab548+carst_0040f6d0+carf_00410d04+list_0066fe3c+state_00412af5+state_004059ef+trk_007ad894+circ_007adb50+lvl_007adb86+codes_0043ba12+curves_0062ecb0+wheel_00410a1c+state_0066d8c0+words_0062d210+state_0042595c+carno_0066ff6c+state_0040f112+gain_00408790+state_004087aa+div_0060138c+state_0040860a+state_00405f77+levels_006f2cc4+tbl_0066d94c+state_0043c1ba+state_0043c31b+state_0043ca8b+state_0043c4d9+tabs_0043ced2+state_00411109+scale_0066ec60+keys_00408c3e+state_00431ffb+start_004098fd+counter_0040f0dd+counts_0066ec49+flags_00408f7b+carx_0042fe2f+stream_0062d1a0+rec_004450e5+car_00442baa+win_0041e069+place_00442baa")

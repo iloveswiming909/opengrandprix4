@@ -17,8 +17,9 @@ static void Finish(gp4::Regs* r, const gp4::Regs& c, uint32_t arith, uint32_t ca
 // found record. CF = 0 (clc) only when every step passes; otherwise CF = 1 (stc) with the other flags
 // of the last flag writer. eax, ebx, ecx and edx are those left by the callees (and by the final
 // `mov ecx, edx; mov eax, 1; shl eax, cl`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00531381
-void __cdecl FUN_00531381(gp4::Regs* r) {
+void __cdecl GfxCalib_IsCurrentModeUncalibrated_CF(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -51,4 +52,4 @@ void __cdecl FUN_00531381(gp4::Regs* r) {
     const uint32_t arith = gp4::flags::logic8(GP4_FIELD(uint8_t, c.ebx, 6) & (c.eax & 0xffu));
     Finish(r, c, arith, (GP4_FIELD(uint8_t, c.ebx, 6) & (c.eax & 0xffu)) != 0u ? gp4::flags::CF : 0u);
 }
-GP4_IMPL(0x00531381, FUN_00531381, "regs() -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cb_00531648+bits_007ad844+sel_00531859+flag_007ab020+mask6_00531381")
+GP4_IMPL(0x00531381, GfxCalib_IsCurrentModeUncalibrated_CF, "regs() -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cb_00531648+bits_007ad844+sel_00531859+flag_007ab020+mask6_00531381")

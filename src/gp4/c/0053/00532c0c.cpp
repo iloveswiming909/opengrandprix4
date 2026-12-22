@@ -3,8 +3,9 @@
 // Opens the screen record 0x00827f9b: the dword at record +0x10 becomes [0x00824566] + 0x2e6 (a text id), then the
 // screen runner 0x0053c8c8 runs with esi = the record (0x00527f80 is a bare ret and leaves the 0x2ff in eax
 // alone). Registers and flags come back as the callee leaves them.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00532c0c
-void __cdecl FUN_00532c0c(gp4::Regs* r) {
+void __cdecl Menu_Op3D_ShowFileErrorBox_RetryAbort(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -18,4 +19,4 @@ void __cdecl FUN_00532c0c(gp4::Regs* r) {
     gp4::call_regs(0x0053c8c8, c);
     *r = c;
 }
-GP4_IMPL(0x00532c0c, FUN_00532c0c, "regs(ebx:u32, ecx:u32, edx:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_all_00835846; gfields={0x00a562e9:u8{=0}}")
+GP4_IMPL(0x00532c0c, Menu_Op3D_ShowFileErrorBox_RetryAbort, "regs(ebx:u32, ecx:u32, edx:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_all_00835846; gfields={0x00a562e9:u8{=0}}")

@@ -5,8 +5,9 @@
 // "b", then a blank (space or tab). CF = 0 when it does (esi is left on the blank), CF = 1 otherwise (esi is
 // then on the byte before the one that failed). al holds the byte 0x005146e8 returned, or the second letter
 // read by `lodsb`. The other flags are those of the last compare (or of the `dec`/`sub esi` before `stc`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00514705
-void __cdecl FUN_00514705(gp4::Regs* r) {
+void __cdecl Lang3d_CheckDbKeyword_ESI_CF(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -52,4 +53,4 @@ void __cdecl FUN_00514705(gp4::Regs* r) {
     r->esi = esi;
     r->eflags = gp4::flags::merge(r->eflags, (arith & ~static_cast<uint32_t>(gp4::flags::CF)) | carry);
 }
-GP4_IMPL(0x00514705, FUN_00514705, "regs(eax:u32, esi:ptr[0x40]:u8{=0x44,0x64,0x42,0x62,0x20,0x09,0x44,0x42,0x20,0x41}) -> (eax, esi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00514705, Lang3d_CheckDbKeyword_ESI_CF, "regs(eax:u32, esi:ptr[0x40]:u8{=0x44,0x64,0x42,0x62,0x20,0x09,0x44,0x42,0x20,0x41}) -> (eax, esi, cf, pf, af, zf, sf, of)")

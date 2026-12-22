@@ -7,8 +7,9 @@
 // pushal/popal wrapper: every GPR is restored; the flags are those of the last flag writer:
 // "sub ecx,1" when the table has fewer than two entries, otherwise the final "cmp dl,0xff" of a
 // pass that swapped nothing (dl = 0).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005421e5
-void __cdecl FUN_005421e5(gp4::Regs* r) {
+void __cdecl DatalogMenu_SortByDateTime(gp4::Regs* r) {
     int32_t* const table = GP4_ARRAY(int32_t, 0x00830b00);
     uint32_t arith;
     for (;;) {
@@ -41,4 +42,4 @@ void __cdecl FUN_005421e5(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x005421e5, FUN_005421e5, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=sort_00542224+sortkeys_005421e5")
+GP4_IMPL(0x005421e5, DatalogMenu_SortByDateTime, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=sort_00542224+sortkeys_005421e5")

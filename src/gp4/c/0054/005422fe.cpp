@@ -4,8 +4,9 @@
 // Shows one of two dialog records through 0x0053c8c8: [0x00830bac] == 0 shows the record 0x00831453 and
 // is done; otherwise the record 0x00831467 is shown and, when the answer is 0 (`or eax, eax`), the
 // datalog list is rebuilt with 0x00541f89 and 0x005420a8. Registers and flags thread through the callees.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005422fe
-void __cdecl FUN_005422fe(gp4::Regs* r) {
+void __cdecl DatalogMenu_RemoveAllLapsAsk(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -25,4 +26,4 @@ void __cdecl FUN_005422fe(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x005422fe, FUN_005422fe, "regs(ebx:u32, ecx:u32, edx:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=dlog_00537f02; gfields={0x00835846*0x7ff/4:ptr[0x80]:u8{=0x41,0x61,0x20,0x30,0}}")
+GP4_IMPL(0x005422fe, DatalogMenu_RemoveAllLapsAsk, "regs(ebx:u32, ecx:u32, edx:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=dlog_00537f02; gfields={0x00835846*0x7ff/4:ptr[0x80]:u8{=0x41,0x61,0x20,0x30,0}}")

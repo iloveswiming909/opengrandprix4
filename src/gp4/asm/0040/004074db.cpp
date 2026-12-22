@@ -23,15 +23,17 @@ static inline uint32_t shlFlags32(uint32_t value, uint32_t count) {
         | (((previous ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dAngle32ToRad_PiDiv2Pow31, g_nFpu_ScratchInt, g_nTrackPos_QueryPosX, g_nTrackPos_QueryPosZ.
 // FUNCTION: GP4 0x004074db
-// edi = record. Rotates the offset (DAT_006278c0 - [edi+0xf0], DAT_006278c8 - [edi+0xf8]) by the angle
-// [edi+0xe4] (scaled by DAT_006f2bdc) through the complex product 0x00401d41, rounds both parts to
-// integers (DAT_006f2bf4 is the scratch dword) and derives a Q14 ratio:
+// edi = record. Rotates the offset (g_nTrackPos_QueryPosX - [edi+0xf0], g_nTrackPos_QueryPosZ - [edi+0xf8]) by the angle
+// [edi+0xe4] (scaled by g_dAngle32ToRad_PiDiv2Pow31) through the complex product 0x00401d41, rounds both parts to
+// integers (g_nFpu_ScratchInt is the scratch dword) and derives a Q14 ratio:
 //   eax = rounded x part, ecx = max(0x40000 - (x * word [edi+0x14] >> 14), 0x1000),
 //   edx = (clamp(y - (x * word [edi+0x14] >> 15), +-0x400000) << 14) / ecx.
 // ebx, esi and ebp are preserved. The flags are those of the "shl eax, 14" before the idiv
 // (idiv leaves them untouched).
-void __cdecl FUN_004074db(gp4::Regs* r) {
+void __cdecl TrackSeg_WorldPosToSegLocal_EDI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
     const Ext angle = gp4::x87::ext_i32(GP4_FIELD(int32_t, record, 0xe4)) * gp4::x87::ext(GP4_GLOBAL(double, 0x006f2bdc));
@@ -92,4 +94,4 @@ void __cdecl FUN_004074db(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(quotient);
     r->eflags = (r->eflags & ~0x8d5u) | shlFlags32(numerator, 14);
 }
-GP4_IMPL(0x004074db, FUN_004074db, "regs(edi:ptr[0x104]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004074db, TrackSeg_WorldPosToSegLocal_EDI, "regs(edi:ptr[0x104]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

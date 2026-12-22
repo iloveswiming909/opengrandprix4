@@ -16,7 +16,7 @@ struct Args_004ab6e0 {
 
 // Search for the scale that brings the callee's result below the target; stops after 8 scalings.
 // FUNCTION: GP4 0x004ab6e0
-int __cdecl FUN_004ab6e0(Args_004ab6e0 a) {
+int __cdecl SceneParam_ScaleToTarget(Args_004ab6e0 a) {
     void* const self = a.Obj;
     const uint32_t key = a.Key;
     int first = gp4::thiscall_<0x0048aa70, int>(self, key, a.Scale);
@@ -42,5 +42,5 @@ int __cdecl FUN_004ab6e0(Args_004ab6e0 a) {
     *a.OutScale = a.Scale;
     return r;
 }
-GP4_IMPL(0x004ab6e0, FUN_004ab6e0,
+GP4_IMPL(0x004ab6e0, SceneParam_ScaleToTarget,
          "cdecl(ptr[0x4800]:{0x174*25/0x2a0:u8{=0,1}, 0x17c*25/0x2a0:u32{=0,0,1}, 0x194*0x400/4:u32[0..3], 0x1194*0x400/4:u32[0..3], 0x2194*0x400/4:u32[0..3], 0x3194*0x2d0/4:u32[0..3]}, u32[0..3], i32[-3..3], f32[-0.5..1.5], ptr[16]:bytes) -> i32")

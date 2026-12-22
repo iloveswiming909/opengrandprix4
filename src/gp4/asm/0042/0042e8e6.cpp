@@ -105,8 +105,9 @@ static bool run(gp4::Regs& regs, uint32_t& flags) {
 // by bit 2 of +0xe5 nor by bit 6 of +0xfe (in either record), lies ahead of the record in esi
 // by a +0x68 word difference in [0, [0x00603afc]), has +0xea clear in both, and has a +0xe2
 // separation (via 0x0040dc8a when bit 1 of +0x9c is set in either) of at least [0x00603b28]
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042e8e6
-void __cdecl FUN_0042e8e6(gp4::Regs* r) {
+void __cdecl AiFollow_UseRaceOrderCarAhead_CF(gp4::Regs* r) {
     gp4::Regs regs = *r;
     uint32_t flags;
     const bool pass = run(regs, flags);
@@ -117,4 +118,4 @@ void __cdecl FUN_0042e8e6(gp4::Regs* r) {
     r->edx = regs.edx;
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d5u);
 }
-GP4_IMPL(0x0042e8e6, FUN_0042e8e6, "regs(eax:u32, edx:u32, esi:rec[0x66fef0,0x41c,0..21]) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=layout=pair_0042e8e6")
+GP4_IMPL(0x0042e8e6, AiFollow_UseRaceOrderCarAhead_CF, "regs(eax:u32, edx:u32, esi:rec[0x66fef0,0x41c,0..21]) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=layout=pair_0042e8e6")

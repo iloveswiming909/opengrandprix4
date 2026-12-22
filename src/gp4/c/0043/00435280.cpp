@@ -24,8 +24,9 @@ static inline uint32_t cmpFlags32(uint32_t left, uint32_t right) {
 // of ecx (from 0x0044182d) and [0x00602fb0], 0x004414a8 runs unless bit 2 of byte +0xe5 is set, and the cursor
 // advances one record (wrapping to the first at the end 0x00675958). esi leaves as the new cursor, the flags are
 // those of the final `sub esi, 0x66fef0`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00435280
-void __cdecl FUN_00435280(gp4::Regs* r) {
+void __cdecl Cars_RoundRobinUpdateOneCar(gp4::Regs* r) {
     uint32_t car = GP4_GLOBAL(uint16_t, 0x0066d88e) + 0x0066fef0u;
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(car));
 
@@ -63,4 +64,4 @@ void __cdecl FUN_00435280(gp4::Regs* r) {
     r->esi = car;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00435280, FUN_00435280, "regs() -> (eax, ebx, ecx, edx, ebp, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=search_0066d82c+state_004087aa+state_0043c1ba+state_004320f2+counter_0040f0dd+scale_0066ec60")
+GP4_IMPL(0x00435280, Cars_RoundRobinUpdateOneCar, "regs() -> (eax, ebx, ecx, edx, ebp, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=search_0066d82c+state_004087aa+state_0043c1ba+state_004320f2+counter_0040f0dd+scale_0066ec60")

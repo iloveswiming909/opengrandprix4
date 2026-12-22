@@ -8,8 +8,9 @@
 // set, which also moves y = word +6 down by one) and is set with 0x0054cb7e; the text at edx is drawn with
 // 0x0054d211; finally the colour is reset to 0x7fff. pushal/popal restore every register; the flags are those
 // the last 0x0054cc96 leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053bf57
-void __cdecl FUN_0053bf57(gp4::Regs* r) {
+void __cdecl MenuDraw_BoxButtonWithText_EDX(gp4::Regs* r) {
     const uint32_t record = r->esi;
     if ((GP4_FIELD(uint8_t, record, 0x1f) & 0x10u) != 0u) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(GP4_FIELD(uint8_t, record, 0x1f) & 0x10u));
@@ -61,4 +62,4 @@ void __cdecl FUN_0053bf57(gp4::Regs* r) {
 
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x0053bf57, FUN_0053bf57, "regs(ebx:u32, ecx:u32, edx:ptr[0x40]:u8{=0x20,0x41,0x42,0}, esi:ptr[0x40]:{4:u16,6:u16,8:u16,0xa:u16,0xc:u8{=0,1,2},0x1f:u8{=0,0x10,0x20,0x30,0x80,0x90,0xa0,0xb0}}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+textout_0054d211; gfields={0x00822248:i32{=0,100,0x4000,0x8000,0x10000,0x10100}}")
+GP4_IMPL(0x0053bf57, MenuDraw_BoxButtonWithText_EDX, "regs(ebx:u32, ecx:u32, edx:ptr[0x40]:u8{=0x20,0x41,0x42,0}, esi:ptr[0x40]:{4:u16,6:u16,8:u16,0xa:u16,0xc:u8{=0,1,2},0x1f:u8{=0,0x10,0x20,0x30,0x80,0x90,0xa0,0xb0}}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+textout_0054d211; gfields={0x00822248:i32{=0,100,0x4000,0x8000,0x10000,0x10100}}")

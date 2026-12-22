@@ -33,8 +33,9 @@ static inline uint32_t mulShr(int32_t a, int32_t b, unsigned count) {
     return static_cast<uint32_t>(product >> count);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00404aa3
-void __cdecl FUN_00404aa3(gp4::Regs* r) {
+void __cdecl CornerSpeed_CalcWheelLongForces_ESI(gp4::Regs* r) {
     uint8_t* body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const int32_t selector = GP4_GLOBAL(int32_t, 0x006030d0);
     uint32_t flags;
@@ -105,4 +106,4 @@ void __cdecl FUN_00404aa3(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00404aa3, FUN_00404aa3, "regs(eax:u32, edx:u32, esi:ptr[0xe0]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00404aa3, CornerSpeed_CalcWheelLongForces_ESI, "regs(eax:u32, edx:u32, esi:ptr[0xe0]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

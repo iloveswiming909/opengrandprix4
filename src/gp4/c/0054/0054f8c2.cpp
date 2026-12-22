@@ -41,8 +41,9 @@ static inline void CopyDriverAndTeam(gp4::Regs* r, uint8_t* rec, uint32_t driver
 // takes driver [0x7c2f1c] and time [0x7c2f20] when [0x7c2e7f] >= 1 and the time is below the
 // stored one (unsigned); slot 2 (+0x2e, +0x46, +0x53, +0x54, +0x58) takes driver [0x7c2f1e] and
 // time [0x7c2f24] when the word [0x7ad8a2] >= 100 and that time is below the stored one.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054f8c2
-void __cdecl CircuitRecords_UpdateBestTimes(gp4::Regs* r) {
+void __cdecl Records_UpdateFromSessionResults(gp4::Regs* r) {
     gp4::call_regs(0x0052ceef, *r);
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(r->eax, 1u));
     if (r->eax > 1u) {
@@ -95,4 +96,4 @@ void __cdecl CircuitRecords_UpdateBestTimes(gp4::Regs* r) {
     GP4_FIELD(uint16_t, rec, 0x58) = date;
     GP4_FIELD(uint8_t, rec, 0x53) = 0xffu;
 }
-GP4_IMPL(0x0054f8c2, CircuitRecords_UpdateBestTimes, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trk_007ad894+neg22_00520023")
+GP4_IMPL(0x0054f8c2, Records_UpdateFromSessionResults, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trk_007ad894+neg22_00520023")

@@ -1,5 +1,6 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053728e
 // Copies the language setting bytes: [0x82974f] -> [0x7ab17c] and the sign-extended byte [0x829751] ->
 // the word [0x7ad8ac]. Unless [0x826e60] is 0xff, the 12 bytes at 0x82973e are copied (rep movsw, 6 words)
@@ -7,7 +8,7 @@
 // end of the last copy (esi = 0x82974a, edi = end of entry 7's field, ecx = 0). Finally preset
 // [0x7ab544] is selected with 0x52b942 (eax = that byte), which restores every register and leaves
 // the flags of its `add`.
-void __cdecl FUN_0053728e(gp4::Regs* r) {
+void __cdecl Locale_ApplyLocRecord(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -34,4 +35,4 @@ void __cdecl FUN_0053728e(gp4::Regs* r) {
     gp4::call_regs(0x0052b942, c);
     *r = c;
 }
-GP4_IMPL(0x0053728e, FUN_0053728e, "regs(ecx:u32, esi:u32, edi:u32) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=presets_007ab5b4; gfields={0x0082973e*3/4:u32, 0x007ab544:u8[0..7], 0x00826e60:u8{0xff,0,1}}")
+GP4_IMPL(0x0053728e, Locale_ApplyLocRecord, "regs(ecx:u32, esi:u32, edi:u32) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=presets_007ab5b4; gfields={0x0082973e*3/4:u32, 0x007ab544:u8[0..7], 0x00826e60:u8{0xff,0,1}}")

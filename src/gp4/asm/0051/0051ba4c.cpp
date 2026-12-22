@@ -9,8 +9,9 @@
 // register (eax = the nearest index, the upper bits as left by 0x0051b645), so the registers flow from one
 // call to the next as in the original. The flags are those of the last iteration: CF of
 // `sub bh, 1`, the others of `inc word [0x00933a0c]`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051ba4c
-void __cdecl FUN_0051ba4c(gp4::Regs* r) {
+void __cdecl PalHaze_BuildFadeColumnForEntry_EAX(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.edi = static_cast<uint32_t>(GP4_GLOBAL(uint16_t, 0x00933a62)) + r->eax;
     GP4_GLOBAL(uint16_t, 0x00933a0c) = 1u;
@@ -42,4 +43,4 @@ void __cdecl FUN_0051ba4c(gp4::Regs* r) {
     r->edi = c.edi;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0051ba4c, FUN_0051ba4c, "regs(eax:ptr[0x800]:bytes) -> (eax, ebx, ecx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pts_0051b645; gfields={0x00933a62:u16[0..255], 0x00933a0a:u16, 0x00933a70:i32{=0x100,0x200,0x1000,0x4000,0x10000,-0x100,-0x4000}}")
+GP4_IMPL(0x0051ba4c, PalHaze_BuildFadeColumnForEntry_EAX, "regs(eax:ptr[0x800]:bytes) -> (eax, ebx, ecx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pts_0051b645; gfields={0x00933a62:u16[0..255], 0x00933a0a:u16, 0x00933a70:i32{=0x100,0x200,0x1000,0x4000,0x10000,-0x100,-0x4000}}")

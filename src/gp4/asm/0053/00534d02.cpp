@@ -7,8 +7,9 @@
 // reset to 0xba, otherwise it is incremented.
 // Leaves ecx = the entry address, eax = |difference| and the flags of the final cmp / add.
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00534d02
-void __cdecl FUN_00534d02(gp4::Regs* r) {
+void __cdecl JoyCalOp_CheckAxisRange(gp4::Regs* r) {
     const uint32_t row = GP4_FIELD(uint32_t, r->ebx, 4);
     const uint32_t column = GP4_FIELD(uint32_t, r->ebx, 8);
     const uint32_t entry = (row * 6u + column) * 0x10u + 0x007ab02cu;
@@ -29,4 +30,4 @@ void __cdecl FUN_00534d02(gp4::Regs* r) {
     r->ecx = entry;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00534d02, FUN_00534d02, "regs(ebx:ptr[0x40]:i32[0..50]) -> (eax, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00534d02, JoyCalOp_CheckAxisRange, "regs(ebx:ptr[0x40]:i32[0..50]) -> (eax, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

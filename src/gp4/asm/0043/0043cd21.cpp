@@ -12,8 +12,9 @@ static inline uint32_t parityFlag(uint32_t value) {
 // or is lowered by a random nibble) applied to the value of 0x0043cdf8 and rescaled by their nominal
 // 0x34d / 0x357. eax = first result, edx = second; ebx ecx edi esi ebp are preserved.
 // The flags are those of the second `mul` (the `div` after it leaves them alone).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043cd21
-void __cdecl FUN_0043cd21(gp4::Regs* r) {
+void __cdecl Team_CalcEngineFactors_EAX_RetEAX_EDX(gp4::Regs* r) {
     const uint32_t index = r->eax;
     uint32_t first = 0x34du;
     uint32_t second = 0x357u;
@@ -56,4 +57,4 @@ void __cdecl FUN_0043cd21(gp4::Regs* r) {
     r->edx = secondResult;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043cd21, FUN_0043cd21, "regs(eax:u32[0..10]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0043cd21, Team_CalcEngineFactors_EAX_RetEAX_EDX, "regs(eax:u32[0..10]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

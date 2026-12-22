@@ -6,8 +6,9 @@
 // default 0x6f396c/0x6f3974/0x6f3970/0x6f3978/0x6f397c/0x6f3980/0x6f3984 when its entry is
 // nonzero, and the result goes to 0x6f3988/0x6f3990/0x6f398c/0x6f3994/0x6f3998/0x6f399c/0x6f39a0.
 // ebx ends as the index, eax as the last value, flags from the last `test entry, -1`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00525595
-void __cdecl FUN_00525595(gp4::Regs* r) {
+void __cdecl TrackCam_LoadZoomParamsForCurrentCamera(gp4::Regs* r) {
     const uint32_t index = GP4_GLOBAL(uint32_t, 0x00679bd8);
     uint32_t value;
     uint32_t entry;
@@ -51,4 +52,4 @@ void __cdecl FUN_00525595(gp4::Regs* r) {
     r->ebx = index;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(entry));
 }
-GP4_IMPL(0x00525595, FUN_00525595, "regs() -> (eax, ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptrtab_00524fa4+tabs_00525595")
+GP4_IMPL(0x00525595, TrackCam_LoadZoomParamsForCurrentCamera, "regs() -> (eax, ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptrtab_00524fa4+tabs_00525595")

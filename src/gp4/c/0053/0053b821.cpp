@@ -21,8 +21,9 @@ static inline uint32_t Shr1Flags(uint32_t value) {
 // the centre x = (ebx + ebp) / 2 is kept while 0x0052ae53 expands the text selected by the word
 // [0x0082459c] into the buffer, and the text (esi = 0x00823100) is drawn by 0x0054d707 / 0x0054d211
 // with ebx = the centre.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053b821
-void __cdecl FUN_0053b821(gp4::Regs* r) {
+void __cdecl MenuDraw_Unused_TodayDate(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -67,4 +68,4 @@ void __cdecl FUN_0053b821(gp4::Regs* r) {
     // popal: registers back, flags from the last callee
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0053b821, FUN_0053b821, "regs(ebx:u32, ecx:u32, edx:u32, ebp:u32, esi:ptr[0x10]:{4:u16[0..300], 6:u16[0..300], 8:u16[0..300], 0xa:u16[0..300]}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+script_all_00835846+textsel_00528c98+script_00545c84+list_00549db9+pool_00549db9+textout_0054d211")
+GP4_IMPL(0x0053b821, MenuDraw_Unused_TodayDate, "regs(ebx:u32, ecx:u32, edx:u32, ebp:u32, esi:ptr[0x10]:{4:u16[0..300], 6:u16[0..300], 8:u16[0..300], 0xa:u16[0..300]}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+script_all_00835846+textsel_00528c98+script_00545c84+list_00549db9+pool_00549db9+textout_0054d211")

@@ -20,8 +20,9 @@ static inline uint32_t logicFlags32(uint32_t result) {
 // Clears bit 7 of byte +0x78 of the car records whose pointers sit in 0x0066d820 and 0x0066d828 (each skipped
 // when null). esi ends as [0x0066d828]; flags are those of the last flag writer (the `or esi, esi` test or the
 // byte AND).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004454d2
-void __cdecl FUN_004454d2(gp4::Regs* r) {
+void __cdecl NetLink_ClearGarageRequestsBothCars(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(GP4_GLOBAL(uint32_t, 0x0066d820));
     uint32_t flags = logicFlags32(reinterpret_cast<uint32_t>(record));
     if (record != 0) {
@@ -41,4 +42,4 @@ void __cdecl FUN_004454d2(gp4::Regs* r) {
     r->esi = reinterpret_cast<uint32_t>(record);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004454d2, FUN_004454d2, "regs() -> (esi, cf, pf, af, zf, sf, of); globals=layout=state_0040fa01")
+GP4_IMPL(0x004454d2, NetLink_ClearGarageRequestsBothCars, "regs() -> (esi, cf, pf, af, zf, sf, of); globals=layout=state_0040fa01")

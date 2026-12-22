@@ -10,8 +10,9 @@ static inline uint32_t parityFlag(uint32_t value) {
 
 // Stores the three register arguments (eax, edx, ecx) into 0x0062a044 / 0x0062a048 / 0x0062a04c; the flags
 // are those of the final `cmp ecx, 0x400` (both jl directions reach the same ret).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00444899
-void __cdecl FUN_00444899(gp4::Regs* r) {
+void __cdecl CarColl_StoreMeshData_EAXrec_EDXlist_ECXcount(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x0062a044) = r->eax;
     GP4_GLOBAL(uint32_t, 0x0062a048) = r->edx;
     GP4_GLOBAL(uint32_t, 0x0062a04c) = r->ecx;
@@ -27,4 +28,4 @@ void __cdecl FUN_00444899(gp4::Regs* r) {
         | ((((left ^ right) & (left ^ result)) & 0x80000000u) != 0u ? 0x800u : 0u);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00444899, FUN_00444899, "regs(eax:u32, ecx:u32, edx:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00444899, CarColl_StoreMeshData_EAXrec_EDXlist_ECXcount, "regs(eax:u32, ecx:u32, edx:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

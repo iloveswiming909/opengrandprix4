@@ -27,8 +27,9 @@ static __declspec(noinline) void SleepMs(uint32_t ms) {
 // Message pump: until the quit flag at 0x00b1c8c8 is set, drains the window message queue into the
 // MSG at 0x00b1c7f4 (flagging 0x0066d0d9 when the message id equals the global at 0x00b1c7dc),
 // then sleeps 250 ms. Returns the flag in eax.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00509b50
-void __cdecl FUN_00509b50(gp4::Regs* r) {
+void __cdecl Win_WaitWhileInactive_PumpMessages(gp4::Regs* r) {
     while (QUIT_FLAG == 0) {
         void* msg = MSG_BUFFER;
         int32_t pending = PeekQueue(msg);
@@ -48,4 +49,4 @@ void __cdecl FUN_00509b50(gp4::Regs* r) {
     }
     r->eax = (uint32_t)QUIT_FLAG;
 }
-GP4_IMPL(0x00509b50, FUN_00509b50, "regs(ecx:u32, edx:u32) -> (eax, ecx, edx); globals=fuzz:i32; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x00509b50, Win_WaitWhileInactive_PumpMessages, "regs(ecx:u32, edx:u32) -> (eax, ecx, edx); globals=fuzz:i32; emu=skip:win32 PeekMessageA")

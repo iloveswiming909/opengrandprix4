@@ -6,8 +6,9 @@
 // [0x00a69880] = 1 if it is 4. pushal/popal wrapper: every GPR is restored, the flags are those of
 // the last flag writer (popal does not restore them): "test byte [esi+0x82],0x20" when the bit is
 // clear, otherwise "cmp eax,4".
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005165cd
-void __cdecl FUN_005165cd(gp4::Regs* r) {
+void __cdecl HudBridge_GetViewCarPitMsgCode5And4Flags(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00a6987c) = 0u;
     GP4_GLOBAL(uint32_t, 0x00a69880) = 0u;
     const uint8_t* car = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(GP4_GLOBAL(uint32_t, 0x00679d30)));
@@ -25,4 +26,4 @@ void __cdecl FUN_005165cd(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x005165cd, FUN_005165cd, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=carbg_0066fef0+state_0044334d+kind_005165cd")
+GP4_IMPL(0x005165cd, HudBridge_GetViewCarPitMsgCode5And4Flags, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=carbg_0066fef0+state_0044334d+kind_005165cd")

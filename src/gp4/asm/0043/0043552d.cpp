@@ -109,6 +109,7 @@ static void checkLateralOffset(gp4::Regs* r) {
     restartCar(r);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043552d
 // Decides whether the car in esi (edi = the track segment it is on) must be reset by 0x0040f6d0.
 // With bit 7 of +0x26b set the cosine band of the heading difference (word +0xe against the
@@ -118,7 +119,7 @@ static void checkLateralOffset(gp4::Regs* r) {
 // +0x71 is set, or armed (+0x1f0 = clock + 3000) and restarted while the segment's byte +0x71 lies
 // in [0x602b44, 0x602b48]; everything else goes through the lateral-offset test above.
 // eax / edx / edi and the flags are those of the last operation on the taken path.
-void __cdecl FUN_0043552d(gp4::Regs* r) {
+void __cdecl Car_TrackModel_CheckSwitchToFreePhysics_ESI_EDI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* segment = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
@@ -191,4 +192,4 @@ void __cdecl FUN_0043552d(gp4::Regs* r) {
     }
     checkLateralOffset(r);
 }
-GP4_IMPL(0x0043552d, FUN_0043552d, "regs(eax:u32, edx:u32, esi:ptr[0x420]:layout=car_004129fa+rec_00412b88, edi:rec[0x8943a0,0x160,0..25]) -> (eax, edx, edi, cf, pf, af, zf, sf, of); cases=400; globals=fuzz:i32+layout=trackgeo_008943a0+tbl_00868598+state_00403800+div_00403bb6+state_0040f629+lanes_0040da62+pend_0040daeb+state_004094e3+ranges_004322a6+state_0040705f+frac_0040705f+state_00407af6+state_004381ab+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+pit_00406dbb+segflag_004381ab+state_0040759e+trackfar_008943a0+flag_00604418")
+GP4_IMPL(0x0043552d, Car_TrackModel_CheckSwitchToFreePhysics_ESI_EDI, "regs(eax:u32, edx:u32, esi:ptr[0x420]:layout=car_004129fa+rec_00412b88, edi:rec[0x8943a0,0x160,0..25]) -> (eax, edx, edi, cf, pf, af, zf, sf, of); cases=400; globals=fuzz:i32+layout=trackgeo_008943a0+tbl_00868598+state_00403800+div_00403bb6+state_0040f629+lanes_0040da62+pend_0040daeb+state_004094e3+ranges_004322a6+state_0040705f+frac_0040705f+state_00407af6+state_004381ab+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+pit_00406dbb+segflag_004381ab+state_0040759e+trackfar_008943a0+flag_00604418")

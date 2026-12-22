@@ -6,8 +6,9 @@
 // bl = 0x20, cl = 4). When the mode byte 0x0082974e is 0xff the three numbers dl, dh, ecx are printed
 // bare, the first two followed by the separator character [0x00829750]. Registers and flags come
 // back as the last callee leaves them (edi is the output cursor).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00545c84
-void __cdecl FUN_00545c84(gp4::Regs* r) {
+void __cdecl Text_WriteDate_DayMonthYear_EDI(gp4::Regs* r) {
     const uint32_t saved_ecx = r->ecx;
     const uint32_t saved_edx = r->edx;
     gp4::Regs c = *r;
@@ -61,4 +62,4 @@ void __cdecl FUN_00545c84(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x00545c84, FUN_00545c84, "regs(ebx:u32, ecx:u32, edx:u32, esi:u32, edi:ptr[0x200]:bytes, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+script_00545c84")
+GP4_IMPL(0x00545c84, Text_WriteDate_DayMonthYear_EDI, "regs(ebx:u32, ecx:u32, edx:u32, esi:u32, edi:ptr[0x200]:bytes, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+script_00545c84")

@@ -22,10 +22,12 @@ static inline uint32_t addFlags(uint32_t left, uint32_t right, uint32_t result) 
 }
 
 // eax += (the value 0x403800 derives from edi, differenced against the owner's 16-bit field + 0x50):
-// the sign of byte DAT_00868582 selects Unknown60 + 0x50 - offset or offset - (Unknown62 + 0x50).
+// the sign of byte g_bTrack_PitSideSignFlag selects Unknown60 + 0x50 - offset or offset - (Unknown62 + 0x50).
 // ecx and edx are preserved; the flags are those of the final "add eax, ecx".
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bTrack_PitSideSignFlag.
 // FUNCTION: GP4 0x00429100
-void __cdecl FUN_00429100(gp4::Regs* r) {
+void __cdecl PitLine_MainLatToPitLat_EAX_EDI_RetEAX(gp4::Regs* r) {
     const uint32_t addend = r->eax;
     const Unknown_00429100_Owner* owner = reinterpret_cast<const Unknown_00429100_Owner*>(static_cast<uintptr_t>(r->edi));
 
@@ -44,4 +46,4 @@ void __cdecl FUN_00429100(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(partial, addend, result);
 }
-GP4_IMPL(0x00429100, FUN_00429100, "regs(eax:u32, edi:ptr[0x70]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00429100, PitLine_MainLatToPitLat_EAX_EDI_RetEAX, "regs(eax:u32, edi:ptr[0x70]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

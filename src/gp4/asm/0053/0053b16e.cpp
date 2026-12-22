@@ -13,8 +13,9 @@
 // while the cursor + 0x10 stays below the right edge; at the edge the ellipsis string is drawn through
 // 0x0054d1a2 and the loop ends. The text flag is cleared (0x0054cd61) and the colour reset to 0x7fff.
 // pushal/popal restore every register; the flags are those the last 0x0054cc96 leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053b16e
-void __cdecl FUN_0053b16e(gp4::Regs* r) {
+void __cdecl MenuDraw_FolderPathShortened(gp4::Regs* r) {
     uint8_t* item = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     gp4::Regs c = *r;
     c.st_in = 0;
@@ -115,4 +116,4 @@ void __cdecl FUN_0053b16e(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0053b16e, FUN_0053b16e, "regs(esi:ptr[0x40]:{*bytes, 0xc:u8{=0,1,2}, 0xe:ptr[0x40]:u8{=0x41,0x5c,0x5c,0x42,0x20,0x5c,0x43,0}}, ebx:u32, ecx:u32, edx:u32) -> (cf, pf, af, zf, sf, of); globals=layout=textout_0054d211+log_004fd730+list_00549db9; gfields={0x0082fd45:u8{=0,1,2}, 0x00669ed8:u32{=0xffffffff,0xffffffff,0,1,2,7,0x40}, 0x0083617e:ptr[0x40]:u8{=0x20,0x41,0x42,0}}")
+GP4_IMPL(0x0053b16e, MenuDraw_FolderPathShortened, "regs(esi:ptr[0x40]:{*bytes, 0xc:u8{=0,1,2}, 0xe:ptr[0x40]:u8{=0x41,0x5c,0x5c,0x42,0x20,0x5c,0x43,0}}, ebx:u32, ecx:u32, edx:u32) -> (cf, pf, af, zf, sf, of); globals=layout=textout_0054d211+log_004fd730+list_00549db9; gfields={0x0082fd45:u8{=0,1,2}, 0x00669ed8:u32{=0xffffffff,0xffffffff,0,1,2,7,0x40}, 0x0083617e:ptr[0x40]:u8{=0x20,0x41,0x42,0}}")

@@ -54,6 +54,7 @@ static inline int32_t clampMagnitude(int32_t value, uint32_t limit) {
     return static_cast<int32_t>(magnitude);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041a463
 // Runs 0x0041a619, then the same rate-scaled blend as 0x0041a2ec: level = min(max(|[0x638ce0]|,
 // |[0x638cd8]|) >> 8, 0x4000), q1 = (0x4000 - min(level * [0x60377c] >> 14, 0x4000)) *
@@ -64,7 +65,7 @@ static inline int32_t clampMagnitude(int32_t value, uint32_t limit) {
 // [0x603780] >> 14 * byte esi+0x173 / 100, +-10000) * [0x60373c] >> 14, with [0x603780] = 0x4a00 -
 // [0x603854]; word esi+0x23c takes [0x638d20]. eax = high half of the last product | word
 // [0x638d20], edx = its high dword, ebp = 100, flags of the last shrd.
-void __cdecl FUN_0041a463(gp4::Regs* r) {
+void __cdecl FFB_CalcSteeringForce_ESI(gp4::Regs* r) {
     UnknownRecord_0041a463* self = reinterpret_cast<UnknownRecord_0041a463*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs call = *r;
@@ -126,4 +127,4 @@ void __cdecl FUN_0041a463(gp4::Regs* r) {
     r->ebp = 0x64u;
     r->eflags = (r->eflags & ~0x8d5u) | shrd14Flags(product);
 }
-GP4_IMPL(0x0041a463, FUN_0041a463, "regs(esi:ptr[0x308]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0041a2ec+state_0041a619")
+GP4_IMPL(0x0041a463, FFB_CalcSteeringForce_ESI, "regs(esi:ptr[0x308]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0041a2ec+state_0041a619")

@@ -6,8 +6,9 @@
 // esi is left holding the last car pointer loaded; the flags are those of the last flag writer (the
 // hook's on a call, otherwise the last test / cmp / or). Each hook is entered with the flags of the
 // `test byte [esi+0xcf], 8` before it.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041a2b2
-void __cdecl FUN_0041a2b2(gp4::Regs* r) {
+void __cdecl FFB_UpdateHumanCarsSteeringForce(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -47,4 +48,4 @@ void __cdecl FUN_0041a2b2(gp4::Regs* r) {
     r->esi = esi;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0041a2b2, FUN_0041a2b2, "regs() -> (esi, cf, pf, af, zf, sf, of); globals=layout=state_0041104f+cf_0041a2b2")
+GP4_IMPL(0x0041a2b2, FFB_UpdateHumanCarsSteeringForce, "regs() -> (esi, cf, pf, af, zf, sf, of); globals=layout=state_0041104f+cf_0041a2b2")

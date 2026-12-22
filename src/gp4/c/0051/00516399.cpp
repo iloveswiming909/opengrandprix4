@@ -9,8 +9,9 @@
 // +0x28 / +0x38 pair. pushal/popal keep every register; popal does not restore
 // flags, so the flags are those of the last flag writer on each path.
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00516399
-void __cdecl FUN_00516399(gp4::Regs* r) {
+void __cdecl HudTiming_PrepareLapOrSplitDisplay(gp4::Regs* r) {
     const uint8_t mode = GP4_GLOBAL(uint8_t, 0x007c2ea9);
     uint32_t flags = gp4::flags::sub8(mode, 0x80u);
     if (mode == 0x80) {
@@ -64,4 +65,4 @@ void __cdecl FUN_00516399(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00516399, FUN_00516399, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0044334d+cars_0042504d+sel_0051634b+lap_00516399")
+GP4_IMPL(0x00516399, HudTiming_PrepareLapOrSplitDisplay, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0044334d+cars_0042504d+sel_0051634b+lap_00516399")

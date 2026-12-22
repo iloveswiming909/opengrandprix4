@@ -105,8 +105,9 @@ struct Unknown_00408c3e_Car {
 // into +0x34 / +0x2c / +0x30, then 0x00408659 and the closing flag updates. A car whose table byte
 // 0x007c2a73[number] is 2 gets bit 0 of +0x8d. Registers and flags are whatever the last callee and the
 // final "or [esi+0x78], 0x20" leave.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00408c3e
-void __cdecl FUN_00408c3e(gp4::Regs* r) {
+void __cdecl Car_InitDefaults(gp4::Regs* r) {
     Unknown_00408c3e_Car* car = reinterpret_cast<Unknown_00408c3e_Car*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs s = *r;
@@ -186,4 +187,4 @@ void __cdecl FUN_00408c3e(gp4::Regs* r) {
     r->ebp = s.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (s.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00408c3e, FUN_00408c3e, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32, edi:rec[0x8943a0,0x160,0..11], esi:ptr[0x420]:layout=rec_0040882a+rec_004087aa+lvl_00431d1f) -> (eax, ebx, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); cases=400; globals=layout=cars_0066fef0+list_0066fe3c+state_00412af5+state_00403800+ranges_004322a6+ring_00405a12+links_00405a12+state_004059ef+state_004094e3+div_00403bb6+trk_007ad894+circ_007adb50+lvl_007adb86+codes_0043ba12+curves_0062ecb0+wheel_00410a1c+state_0066d8c0+words_0062d210+state_0042595c+carno_0066ff6c+state_0040f112+gain_00408790+state_004087aa+div_0060138c+state_0040860a+state_00405f77+levels_006f2cc4+tbl_0066d94c+state_0043c1ba+state_0043c31b+state_0043ca8b+state_0043c4d9+tabs_0043ced2+state_00411109+scale_0066ec60+keys_00408c3e")
+GP4_IMPL(0x00408c3e, Car_InitDefaults, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32, edi:rec[0x8943a0,0x160,0..11], esi:ptr[0x420]:layout=rec_0040882a+rec_004087aa+lvl_00431d1f) -> (eax, ebx, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); cases=400; globals=layout=cars_0066fef0+list_0066fe3c+state_00412af5+state_00403800+ranges_004322a6+ring_00405a12+links_00405a12+state_004059ef+state_004094e3+div_00403bb6+trk_007ad894+circ_007adb50+lvl_007adb86+codes_0043ba12+curves_0062ecb0+wheel_00410a1c+state_0066d8c0+words_0062d210+state_0042595c+carno_0066ff6c+state_0040f112+gain_00408790+state_004087aa+div_0060138c+state_0040860a+state_00405f77+levels_006f2cc4+tbl_0066d94c+state_0043c1ba+state_0043c31b+state_0043ca8b+state_0043c4d9+tabs_0043ced2+state_00411109+scale_0066ec60+keys_00408c3e")

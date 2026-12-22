@@ -8,8 +8,9 @@
 // renderer switch [0x007ad869] to 0 (software path): with it set, the callee chain ends in the compiled
 // renderer 0x004a96a0 whose last flag writer is stack-pointer arithmetic (PF/AF follow the stack address,
 // which differs between the original and the reconstruction); no caller reads these flags.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005146b3
-void __cdecl FUN_005146b3(gp4::Regs* r) {
+void __cdecl HudSprite_DrawSheet3Frame_EAX_CockpitView(gp4::Regs* r) {
     const uint8_t mode = GP4_GLOBAL(uint8_t, 0x0066d7a4);
     if (mode != 0u) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(mode));
@@ -31,4 +32,4 @@ void __cdecl FUN_005146b3(gp4::Regs* r) {
     gp4::call_regs(0x0051d1d0, c);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x005146b3, FUN_005146b3, "regs(eax:u32) -> (cf, pf, af, zf, sf, of); globals=layout=gfx_0051d1df; gfields={0x0066d7a4:u8{=0,1}, 0x007ad869:u8{=0}}")
+GP4_IMPL(0x005146b3, HudSprite_DrawSheet3Frame_EAX_CockpitView, "regs(eax:u32) -> (cf, pf, af, zf, sf, of); globals=layout=gfx_0051d1df; gfields={0x0066d7a4:u8{=0,1}, 0x007ad869:u8{=0}}")

@@ -13,7 +13,7 @@ struct Unknown_005f0ed4 {
 typedef void(__fastcall* DeleteFn)(void* self, void* edx, int flags);
 
 // FUNCTION: GP4 0x004d2470
-void __fastcall FUN_004d2470(Unknown_005f0ed4* self) {
+void __fastcall Class_005f0ed4_Destructor(Unknown_005f0ed4* self) {
     self->Vptr00 = 0x005f0ed4;
     self->Vptr0c = 0x005f0ecc;
     if (self->Child8c != nullptr) {
@@ -21,4 +21,4 @@ void __fastcall FUN_004d2470(Unknown_005f0ed4* self) {
     }
     gp4::thiscall_<0x004d4990, int>(self);
 }
-GP4_IMPL(0x004d2470, FUN_004d2470, "thiscall(ptr[0xa0]:{0x8c:nptr[0x40]:{0:ptr[0x40]:{0:u32{=0x0046b3c0}}}}) -> void")
+GP4_IMPL(0x004d2470, Class_005f0ed4_Destructor, "thiscall(ptr[0xa0]:{0x8c:nptr[0x40]:{0:ptr[0x40]:{0:u32{=0x0046b3c0}}}}) -> void")

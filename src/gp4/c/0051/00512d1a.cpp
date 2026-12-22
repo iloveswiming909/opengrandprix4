@@ -9,8 +9,9 @@ static __declspec(noinline) uint32_t addrOf(const uint8_t* p) {
 // Reads the dword at row [0x0088f624] of the slot area: index * pitch [0x006975c4] + base [0x007a8e18]
 // + (0x0066d830 - 0x0066d810) goes to [0x0088f604] and eax. edx is saved and restored (the 64-bit
 // product's high half); the flags are those of the final `sub eax, 0x0066d810`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00512d1a
-void __cdecl FUN_00512d1a(gp4::Regs* r) {
+void __cdecl SavePack_GetOldestSlotInputRingPos(gp4::Regs* r) {
     const int32_t index = GP4_GLOBAL(int32_t, 0x0088f624);
     const uint32_t pitch = GP4_GLOBAL(uint32_t, 0x006975c4);
     uint32_t address = static_cast<uint32_t>(index) * pitch;
@@ -24,4 +25,4 @@ void __cdecl FUN_00512d1a(gp4::Regs* r) {
     r->eax = value;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00512d1a, FUN_00512d1a, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slot_00520b1b+idx_00512d1a")
+GP4_IMPL(0x00512d1a, SavePack_GetOldestSlotInputRingPos, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slot_00520b1b+idx_00512d1a")
