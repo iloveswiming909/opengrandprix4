@@ -1008,7 +1008,7 @@ class Driver:
             self.out_key, until = known
             return until
         until = parse_rate_limit(text, now=now)
-        if until is None and oc and s is None and rc and not timed_out:
+        if until is None and oc and s is None and not timed_out:   # rc 0 too: cut off at its reply limit
             self.dead[key] = self.dead.get(key, 0) + 1
             if self.dead[key] >= DEAD_WORKERS:
                 until = now + RATE_LIMIT_FALLBACK_S + RATE_LIMIT_PAD_S
