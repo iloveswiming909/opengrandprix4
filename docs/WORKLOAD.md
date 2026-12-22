@@ -219,7 +219,8 @@ Mistral-provider Vibe sessions. The lane B driver uses Vibe's documented `--prom
 starts independent Vibe processes, all drawing from that account allowance. `--backend vibe --workers 4
 --max-workers 4` starts up to four workers, subject to the driver's memory adjustment and Mistral's account limits.
 The hook fences worker writes and shell commands to the same rules as Devin and OpenCode; it is inert for ordinary
-interactive Vibe sessions.
+interactive Vibe sessions. Vibe's startup fence check calls the guard directly with representative tool payloads,
+so it does not ask the model to violate the worker protocol as a probe.
 
 Models, best first (`OC_MODELS` and `OC_RESERVE` in the driver; checked 2026-12-22, the lists change). Score: points
 of 100 on aicodingdaily.com/leaderboard, run with OpenCode at each model's best listed effort; "-" = not listed.
