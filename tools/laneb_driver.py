@@ -44,6 +44,10 @@ Two pools (owner request, 2026-12-21; docs/WORKLOAD.md section 8):
 - OpenCode takes medium and small functions first and large ones when those run out, stops a worker after
   `--oc-worker-timeout` (30 minutes) and leaves what it could not do deferred. Devin's `swe-2-1-max` gives those
   their second pass when Devin has lane B (read back from driver.jsonl, so a restart keeps the list).
+- `--claude-fill`: slots the pool in control cannot fill (its models are out, or Devin's cap) go to headless Claude
+  workers (`claude -p --agent gp4-worker`, ids cc###) on the owner's plan. They need no lease, take the bands in
+  Devin's order (large functions first), and stop at the plan's limit; a worker that would run on paid usage credits is
+  stopped at once. After a limit one worker tries again every 30 minutes, so a reset by hand is noticed.
 - Each pool gets its own fence check the first time it takes lane B. In auto mode a pool that fails it is
   marked out for 24 hours and the other pool carries on; a single-pool driver stops, as before.
 
@@ -90,6 +94,8 @@ OC_RESERVE = ("openrouter/nvidia/nemotron-3-ultra-550b-a55b:free", "opencode/nem
               "opencode/nemotron-3.5-lightning-free")
 KEYED = ("openrouter", "cerebras", "mistral", "nvidia")   # providers that need the owner's key: one worker, one function each
 DEVIN_MAX_WORKERS = 3
+CLAUDE_MAX_WORKERS = 5
+CLAUDE_RETRY_S = 1800     # after a plan limit: try again this often (the owner may use a reset)
 MIN_FREE_GB = 2.0         # under this: no launch, and one worker fewer at the next budget check
 MORE_FREE_GB = 3.0        # one worker more at a budget check needs this much free
 DAY_S = 24 * 3600
@@ -213,6 +219,13 @@ class Backend:
         return self.max_model if job.kind == "max" else self.model
 
     def command(self, root: Path, prompt_file: Path, model: str) -> list[str]:
+        if self.name == "claude":
+            rel = prompt_file.resolve().relative_to(root.resolve()).as_posix()
+            # dontAsk: only the listed tools run, and the agent's PreToolUse hook (guard.py) fences those
+            return [self.exe, "-p", "--agent", "gp4-worker", "--model", model, "--permission-mode", "dontAsk",
+                    "--allowedTools", "Read,Write,Edit,Glob,Grep,Bash", "--strict-mcp-config",
+                    "--no-session-persistence", "--output-format", "stream-json", "--verbose",
+                    f"Read the file {rel} and do exactly what it says. That file is your whole task."]
         if self.name == "opencode":
             rel = prompt_file.resolve().relative_to(root.resolve()).as_posix()
             # --title: without one, OpenCode spends a request on naming the session, on OpenRouter with a paid model
@@ -278,7 +291,35 @@ def make_backends(a, root: Path) -> dict[str, Backend]:
                             # OpenCode 1 refuses ("Database is not empty and has no session table")
                             env={"OPENCODE_CONFIG": str(root / OC_CONFIG), "GP4_FENCE": "1",
                                  "OPENCODE_DB": str(root / "build" / "laneb" / "opencode.db")}),
+        "claude": Backend("claude", "cc", getattr(a, "claude", None) or shutil.which("claude") or "claude",
+                          getattr(a, "claude_model", None) or "sonnet", "", getattr(a, "claude_model", None) or "sonnet"),
     }
+
+
+def worker_env(b: Backend, wid: str, root: Path) -> dict:
+    """PWD: OpenCode works in the folder this names, not in cwd, when the driver's shell passed one on. A Claude
+    worker gets none of the variables of a Claude session the driver was started from, and no API key: it runs on
+    the plan login."""
+    env = {k: v for k, v in os.environ.items()
+           if b.name != "claude" or not k.upper().startswith(("CLAUDE", "ANTHROPIC"))}
+    return dict(env, **b.env, GP4RE_AGENT=wid, PWD=str(root))
+
+
+def claude_log(text: str) -> tuple[str, dict, dict]:
+    """(final text, last rate-limit info, result record) of a `claude -p --output-format stream-json` run."""
+    final, limits, result = "", {}, {}
+    for line in text.splitlines():
+        if '"rate_limit_event"' not in line and '"result"' not in line:
+            continue
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(d, dict) and d.get("type") == "rate_limit_event":
+            limits = d.get("rate_limit_info") or {}
+        elif isinstance(d, dict) and d.get("type") == "result":
+            result, final = d, str(d.get("result") or "")
+    return final, limits, result
 
 
 def backend_order(a) -> list[str]:
@@ -398,6 +439,11 @@ OPENCODE_NOTE = (
 
 
 def build_prompt(root: Path, wid: str, job: Job, backend: str = "devin") -> str:
+    if backend == "claude" and job.kind != "fence":          # the protocol is its agent file, .claude/agents/gp4-worker.md
+        filters = f"--addr {job.addr}" if job.addr else job.filters
+        return ("You are running headless (claude -p): nobody reads anything but your final JSON line, so do the whole "
+                "run and end with it.\n\nFollow your gp4-worker protocol. "
+                f"ID={wid} FILTERS={filters} N={job.n} COUNT={job.count} CAP={job.cap}")
     text = _build_prompt(root, wid, job)
     if backend == "opencode" and job.kind != "fence":
         head, sep, tail = text.rpartition("\n\nFollow your gp4-worker protocol.")
@@ -634,6 +680,13 @@ class Driver:
         self.out_key: str | None = None       # what the last limit put out, when not just the model
         self.fenced: set[str] = set(self.backends) if getattr(a, "skip_fence_check", False) else set()
         self._standby_note = ""
+        self.claude_probing = False           # after a plan limit: one Claude worker until the plan answers
+        self.filler: Backend | None = None
+        if getattr(a, "claude_fill", False):
+            if shutil.which(self.backends["claude"].exe):
+                self.filler = self.backends["claude"]
+            else:
+                print("claude: cannot find its CLI; no Claude workers. Pass --claude <full path>", flush=True)
         py = self.root / ".venv" / "Scripts" / "python.exe"
         self.py = str(py if py.exists() else Path(sys.executable))
         self.bands = bands(a.goal_only)
@@ -821,15 +874,15 @@ class Driver:
         n = 0
         con = self._ro()
         if con:
-            for (agent,) in con.execute("SELECT DISTINCT agent FROM events WHERE agent LIKE 'dv%' OR agent LIKE 'oc%'"):
-                m = re.fullmatch(r"(?:dv|oc)(\d+)", agent or "")
+            for (agent,) in con.execute("SELECT DISTINCT agent FROM events WHERE agent LIKE 'dv%' OR agent LIKE 'oc%' OR agent LIKE 'cc%'"):
+                m = re.fullmatch(r"(?:dv|oc|cc)(\d+)", agent or "")
                 if m:
                     n = max(n, int(m.group(1)))
             con.close()
         rec = self.out / "driver.jsonl"
         if rec.exists():
             for line in rec.read_text(encoding="utf-8").splitlines():
-                m = re.fullmatch(r"(?:dv|oc)(\d+)", json.loads(line).get("id", ""))
+                m = re.fullmatch(r"(?:dv|oc|cc)(\d+)", json.loads(line).get("id", ""))
                 if m:
                     n = max(n, int(m.group(1)))
         return n + 1
@@ -903,15 +956,16 @@ class Driver:
             print(f"peek probe failed for {job.band} ({e}); launching without it", flush=True)
             return None
 
-    def pick(self) -> Job | None:
+    def pick(self, backend: Backend | None = None) -> Job | None:
         """Ladder and recovery passes first (at most a third of the slots), then the first band not resting."""
+        backend = backend or self.backend
         ladder_running = sum(1 for w in self.running if w.job.kind in ("max", "recover"))
         if ladder_running < max(1, self.target // 3):
-            job = self.from_queue()
+            job = self.from_queue(backend)
             if job:
                 return job
         now = time.time()
-        for b in bands_for(self.backend.name, self.bands):
+        for b in bands_for(backend.name, self.bands):
             if self.rest_until.get(b.name, 0) > now:
                 continue
             job = Job("band", b.filters, b.n, b.count, b.cap, self.a.model, b.name)
@@ -921,22 +975,53 @@ class Driver:
                 print(f"{time.strftime('%H:%M:%S')} peek {b.name}: empty; resting 30 min", flush=True)
                 continue
             return job
-        return self.from_queue()
+        return self.from_queue(backend)
 
-    def waiting(self) -> list[Job]:
-        """Queued jobs the pool in control may run."""
-        return [j for j in self.queue if j.pool in ("", self.backend.name)]
+    def waiting(self, backend: Backend | None = None) -> list[Job]:
+        """Queued jobs the pool in control (or `backend`) may run."""
+        return [j for j in self.queue if j.pool in ("", (backend or self.backend).name)]
 
-    def from_queue(self) -> Job | None:
-        for j in self.waiting():
+    def from_queue(self, backend: Backend | None = None) -> Job | None:
+        for j in self.waiting(backend):
             self.queue.remove(j)
             if j.addr in self.second and self.ledger_state(j.addr) not in (None, "deferred"):
                 continue                      # accepted, requeued or claimed since OpenCode deferred it
             return j
         return None
 
-    def launch(self, job: Job) -> Worker:
-        b = self.backend
+    def running_on(self, name: str) -> int:
+        return sum(1 for w in self.running if w.backend == name)
+
+    def fill_with_claude(self) -> None:
+        """Give the slots the pool in control could not fill to Claude workers (--claude-fill)."""
+        b, now = self.filler, time.time()
+        if not b or now >= getattr(self.a, "claude_until", float("inf")) or self.limited.get("claude", 0) > now \
+                or (not self.in_control and self.pool.holder(now)):      # another driver has lane B
+            return
+        while len(self.running) < self.target and self.running_on("claude") < self.a.claude_max_workers \
+                and free_gb() >= MIN_FREE_GB and not self.paused() and self.limited.get("claude", 0) <= time.time():
+            if "claude" not in self.fenced:
+                prev = self.backend
+                try:
+                    ok = self.fence_check(b)
+                finally:
+                    self.backend = prev
+                if not ok:
+                    self.limited["claude"] = max(self.limited.get("claude", 0), now + (
+                        FENCE_FAIL_S if self.fence_leaked else CLAUDE_RETRY_S))
+                    return
+                self.fenced.add("claude")
+            elif self.running_on("claude") and self.claude_probing:
+                return                        # after a limit: one worker shows whether the plan is back
+            job = self.pick(b)
+            if job is None:
+                return
+            self.launch(job, b)
+            time.sleep(LAUNCH_GAP_S)
+            self.reap()
+
+    def launch(self, job: Job, backend: Backend | None = None) -> Worker:
+        b = backend or self.backend
         wid = f"{b.prefix}{self.next_n:03d}"
         self.next_n += 1
         job.model = (self.next_model(b) or b.models[0]) if b.models else b.model_for(job)
@@ -946,12 +1031,11 @@ class Driver:
         pf.parent.mkdir(parents=True, exist_ok=True)
         pf.write_text(build_prompt(self.root, wid, job, b.name), encoding="utf-8")
         cmd = b.command(self.root, pf, job.model)
-        # PWD: OpenCode works in the folder this names, not in cwd, when the driver's shell passed one on
-        env = dict(os.environ, **b.env, GP4RE_AGENT=wid, PWD=str(self.root))
+        env = worker_env(b, wid, self.root)
         log = self.out / "logs" / f"{wid}.log"
         fh = log.open("w", encoding="utf-8", errors="replace")
         kw = own_group()
-        if b.name == "opencode":
+        if b.name != "devin":
             kw["stdin"] = subprocess.DEVNULL      # `opencode run` reads stdin to its end when it is not a console
         proc = subprocess.Popen(cmd, cwd=self.root, env=env, stdout=fh, stderr=subprocess.STDOUT, **kw)
         w = Worker(wid, job, proc, log, time.time(), round(free_gb(), 2), fh, b.name)
@@ -968,7 +1052,15 @@ class Driver:
         kill_tree(w.proc)
 
     def stuck_on_limit(self, w: Worker) -> bool:
-        """An OpenCode worker that has shown only a usage limit for LIMIT_GRACE_S."""
+        """An OpenCode worker that has shown only a usage limit for LIMIT_GRACE_S, or a Claude worker that has gone
+        over the plan's limit onto paid usage credits."""
+        if w.backend == "claude":
+            info = claude_log(w.log.read_text(encoding="utf-8", errors="replace"))[1]
+            if not info.get("isUsingOverage"):
+                self.claude_probing = self.claude_probing and not info       # the plan answers again
+                return False
+            w.limit_since = time.time()
+            return True
         if w.backend != "opencode" or not waiting_on_limit(w.log.read_text(encoding="utf-8", errors="replace")):
             w.limit_since = 0.0
             return False
@@ -988,7 +1080,8 @@ class Driver:
     def finish(self, w: Worker, rc: int | None, timed_out: bool) -> dict:
         w.fh.close()
         text = w.log.read_text(encoding="utf-8", errors="replace")
-        s = parse_summary(text)
+        final, _, result = claude_log(text) if w.backend == "claude" else (text, {}, {})
+        s = parse_summary(final)
         enrich_deferral_hotspots(s, self.db, w.wid)
         rl_until = self.limit_from(w, rc, s, text, timed_out)
         limited = rl_until is not None        # this worker was cut short by a limit
@@ -998,6 +1091,8 @@ class Driver:
                "filters": w.job.filters, "start": round(w.started), "wall_s": round(time.time() - w.started),
                "rc": rc, "timed_out": timed_out, "free_gb_start": w.free_gb, "free_gb_end": round(free_gb(), 2),
                "summary": s}
+        if result:
+            rec["list_price_usd"] = round(result.get("total_cost_usd") or 0, 3)      # what the API would charge; on a plan nothing
         if limited:
             rec["rate_limited"] = True
         if rl_until is not None:
@@ -1007,9 +1102,12 @@ class Driver:
                 until_s = datetime.fromtimestamp(rl_until, tz=timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
                 wait_m = max(1, round((rl_until - time.time()) / 60))
                 print(f"{time.strftime('%H:%M:%S')} RATE LIMIT hit by {w.wid} on {w.backend}; that pool is out until "
-                      f"{until_s} (~{wait_m} min); lane B goes to the other pool if one is ready", flush=True)
+                      f"{until_s} (~{wait_m} min)" + ("" if w.backend == "claude" else
+                                                      "; lane B goes to the other pool if one is ready"), flush=True)
+                self.claude_probing = self.claude_probing or w.backend == "claude"
                 try:
-                    self.pool.mark_exhausted(w.backend, rl_until, f"rate limit hit by {w.wid}")
+                    if w.backend != "claude":     # no lease for the filler
+                        self.pool.mark_exhausted(w.backend, rl_until, f"rate limit hit by {w.wid}")
                 except Exception as e:   # the lease must never crash the driver; the local pause still holds
                     print(f"lease: could not mark {w.backend} exhausted ({e})", flush=True)
                 if w.backend == self.backend.name:
@@ -1047,7 +1145,7 @@ class Driver:
             if w.backend == "opencode":
                 for addr in deferred_addrs(rec):
                     self.queue_second_pass(addr, w.job.band)
-            elif w.job.kind != "max":
+            elif w.job.kind != "max" and w.backend != "claude":      # Claude's deferrals are the lead's
                 for d in dfr:
                     addr = d.get("addr") if isinstance(d, dict) else d
                     if addr and addr not in self.laddered:
@@ -1073,6 +1171,12 @@ class Driver:
         until a worker gets through. A limit, or a model id the CLI does not know, can also show as a generic
         server error, so DEAD_WORKERS failures in a row on one model count as one."""
         now = time.time()
+        if w.backend == "claude":
+            _, info, result = claude_log(text)
+            over = info.get("isUsingOverage") or info.get("status") == "rejected"
+            if over or (s is None and re.search(r"\b(?:hit|reached) your\b.{0,40}\blimit", str(result.get("result")), re.I)):
+                return min(float(info.get("resetsAt") or 0) or now + CLAUDE_RETRY_S, now + CLAUDE_RETRY_S)
+            return None
         oc = w.backend == "opencode"
         key, out = (w.job.model, self.model_out) if oc else (w.backend, self.limited)
         if oc and s is not None and rc == 0:
@@ -1238,7 +1342,8 @@ class Driver:
                 print(f"{time.strftime('%H:%M:%S')} rolling 24h Devin launches below budget "
                       f"({launch_count}/{self.launch_budget_24h}); resuming launches", flush=True)
             if not idle and not tok_paused and not launch_paused:
-                while len(self.running) < self.worker_cap() and free_gb() >= MIN_FREE_GB:
+                while len(self.running) < self.target and free_gb() >= MIN_FREE_GB and \
+                        (self.backend.name != "devin" or self.running_on("devin") < self.worker_cap()):
                     # the lease guard: a launch only while this driver holds lane B for this pool
                     if self.paused() or self.rate_limited_until > time.time() or not self.in_control \
                             or not self.pool.holds(self.backend.name):
@@ -1254,6 +1359,7 @@ class Driver:
                     self.launch(job)
                     time.sleep(LAUNCH_GAP_S)
                     self.reap()
+            self.fill_with_claude()
             if self.a.once and not idle and not tok_paused and not launch_paused and not self.running \
                     and not self.waiting() and \
                     all(self.rest_until.get(b.name, 0) > time.time() for b in self.bands):
@@ -1371,7 +1477,7 @@ def report(root: Path) -> str:
         names += [dict(n, agent=r["id"]) for n in s.get("names") or [] if isinstance(n, dict)]
         needs += [f"{r['id']}: {n}" for n in s.get("needs") or []]
         idioms += [f"{r['id']}: {n}" for n in s.get("idioms") or []]
-        if r["kind"] == "max" and r.get("backend", "devin") == "devin":
+        if (r["kind"] == "max" and r.get("backend", "devin") == "devin") or r.get("backend") == "claude":
             deferred += [d for d in s.get("deferred") or [] if isinstance(d, dict)]
     L = ["# Lane B driver report", "", f"Generated {time.strftime('%Y-%m-%d %H:%M')} from build/laneb/driver.jsonl "
          f"({len(rows)} workers).", "", "## D11 measures", "",
@@ -1434,6 +1540,13 @@ def main(argv=None) -> int:
     ap.add_argument("--oc-max-model", help=argparse.SUPPRESS)   # accepted and ignored: Devin does the second pass
     ap.add_argument("--oc-worker-timeout", type=float, default=OC_WORKER_TIMEOUT,
                     help="minutes before an OpenCode worker is stopped and its function deferred to Devin")
+    ap.add_argument("--claude-fill", action="store_true",
+                    help="give slots the pool in control cannot fill to `claude -p` workers on the plan login")
+    ap.add_argument("--claude", help="path of the claude CLI (default: on PATH)")
+    ap.add_argument("--claude-model", default="sonnet")
+    ap.add_argument("--claude-max-workers", type=int, default=CLAUDE_MAX_WORKERS)
+    ap.add_argument("--claude-until", type=lambda x: datetime.fromisoformat(x).astimezone().timestamp(), default=float("inf"),
+                    help="no Claude workers from this local time on, e.g. 2027-01-04T00:00")
     ap.add_argument("--root", default=str(REPO))
     ap.add_argument("--db", help="ledger path (default state/gp4re.sqlite)")
     a = ap.parse_args(argv)
