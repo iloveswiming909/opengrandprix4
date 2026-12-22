@@ -5,6 +5,7 @@
 // ("com1", ...) against the string at 0x0082471a: CF = 1 when the string starts with a listed
 // name followed by '.'. Registers are saved and restored (pushal/popal); only the flags remain:
 // those of `cmp ah, 0` with CF set (match) or of the final `cmp esi, 0x00826e2e` with CF clear.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052f578
 static uint8_t foldChar(uint8_t c) {
     gp4::Regs fold = {};
@@ -13,7 +14,7 @@ static uint8_t foldChar(uint8_t c) {
     return static_cast<uint8_t>(fold.eax);
 }
 
-void __cdecl FUN_0052f578(gp4::Regs* r) {
+void __cdecl FileName_IsReservedDeviceName_CF(gp4::Regs* r) {
     const uint8_t* entry = GP4_ARRAY(const uint8_t, 0x00826e0e);
     const uint8_t* const listEnd = GP4_ARRAY(const uint8_t, 0x00826e2e);
     uint32_t arith;
@@ -54,4 +55,4 @@ void __cdecl FUN_0052f578(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0052f578, FUN_0052f578, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=lower_00833e18+name_0082471a")
+GP4_IMPL(0x0052f578, FileName_IsReservedDeviceName_CF, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=lower_00833e18+name_0082471a")

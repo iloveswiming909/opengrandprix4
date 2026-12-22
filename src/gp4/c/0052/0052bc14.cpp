@@ -19,8 +19,9 @@ struct MenuNode {
 // - when [0x0081d61e] ends up zero, the next three nodes get bit 0x20 set in their flag byte.
 // al = the option byte, ecx = 0, dx = the stored word, esi = the last node reached. The flags are
 // those of `cmp byte [0x81d61e], 0` (nonzero) or of the last `dec ecx` (CF kept from that compare).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052bc14
-void __cdecl FUN_0052bc14(gp4::Regs* r) {
+void __cdecl ControlsMenu_RefreshBrakeItems(gp4::Regs* r) {
     const uint32_t high = r->eax & 0xffffff00u;
     uint8_t option = GP4_GLOBAL(uint8_t, 0x0081d611);
     if (option != GP4_GLOBAL(uint8_t, 0x0081d636)) {
@@ -73,4 +74,4 @@ void __cdecl FUN_0052bc14(gp4::Regs* r) {
     r->esi = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(node));
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0052bc14, FUN_0052bc14, "regs(eax:u32, edx:u32) -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=layout=list_0084d8ec+set_0081d60f+tab_0081dc63")
+GP4_IMPL(0x0052bc14, ControlsMenu_RefreshBrakeItems, "regs(eax:u32, edx:u32) -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=layout=list_0084d8ec+set_0081d60f+tab_0081dc63")

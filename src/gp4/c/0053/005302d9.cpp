@@ -23,8 +23,9 @@ static __declspec(noinline) uint32_t RebindAfterClear(gp4::Regs* c, uint32_t fla
 //             any other record is filled (dword +0x10 |= 0x99e7ff3c, dword +0x14 |= 0x14, bit 7 set);
 //             either way the static menu items are rebound by 0x00530022.
 // edx is cleared on exit; eax keeps the last masked value and the flags are those of the last flag writer.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005302d9
-void __cdecl FUN_005302d9(gp4::Regs* r) {
+void __cdecl GfxDetailMenu_AllMirrorsItem_Handler(gp4::Regs* r) {
     gp4::Regs c = *r;
     gp4::call_regs(0x00531803, c);
 
@@ -80,4 +81,4 @@ void __cdecl FUN_005302d9(gp4::Regs* r) {
     *r = c;
     r->eflags = gp4::flags::merge(c.eflags, flags);
 }
-GP4_IMPL(0x005302d9, FUN_005302d9, "regs(eax:u32, edx:u32{=0,1,2,3}, esi:ptr[0x40]:bytes) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=layout=sel_00531859+rsrec_007ad638")
+GP4_IMPL(0x005302d9, GfxDetailMenu_AllMirrorsItem_Handler, "regs(eax:u32, edx:u32{=0,1,2,3}, esi:ptr[0x40]:bytes) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=layout=sel_00531859+rsrec_007ad638")

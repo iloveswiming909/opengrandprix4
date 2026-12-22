@@ -24,8 +24,9 @@ static inline void ClearFlagBits(uint32_t node, uint32_t keep) {
 // byte [0x7ab020], else [0x7aafd3] == 0xff and [0x7ab1a0]); the name pointer (+0xe of the first node) is
 // 0x7c2b3c + ((option & 0x3f) - 1) * 0x18. popal restores every register; the flags are those of the loop's
 // final `dec ecx` (CF kept from the last compare / add of the second step), then 0x0052d30a leaves them.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052d20d
-void __cdecl FUN_0052d20d(gp4::Regs* r) {
+void __cdecl DriverSelect_RefreshTeamItems(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -96,4 +97,4 @@ void __cdecl FUN_0052d20d(gp4::Regs* r) {
     gp4::call_regs(0x0052d30a, c);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0052d20d, FUN_0052d20d, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=keys_0052848b+frames_008174f8+mode_007aafd3+flag_007ab020+cell_0053ae38+menu_0052d57f; gfields={0x0082fd5e:u8{=0}, 0x007ab1a0:u8{0xff,0,1}, 0x00823690:u32[0..21], 0x007c2a48*44/1:u8, 0x007c2a74*44/1:u8{0,1,1,1,2}}")
+GP4_IMPL(0x0052d20d, DriverSelect_RefreshTeamItems, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=keys_0052848b+frames_008174f8+mode_007aafd3+flag_007ab020+cell_0053ae38+menu_0052d57f; gfields={0x0082fd5e:u8{=0}, 0x007ab1a0:u8{0xff,0,1}, 0x00823690:u32[0..21], 0x007c2a48*44/1:u8, 0x007c2a74*44/1:u8{0,1,1,1,2}}")

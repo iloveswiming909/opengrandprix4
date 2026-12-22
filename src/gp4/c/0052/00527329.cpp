@@ -13,8 +13,9 @@
 // b = [0x00679b68], c = [0x008755f4], e = [0x00875278], K1/K2/K3 the doubles 0x006f2b9c, 0x006f2ae4,
 // 0x006f2b7c (80-bit intermediates); [0x009e7f18] = that + [0x00875244].
 // edi keeps the record, eax the sum, ecx |d|, edx d; flags of the final add.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00527329
-void __cdecl FUN_00527329(gp4::Regs* r) {
+void __cdecl Cam_CalcHorizonScreenY_NoReader(gp4::Regs* r) {
     using namespace gp4::x87;
 
     uint32_t rec = GP4_GLOBAL(uint32_t, 0x00679d20);
@@ -90,4 +91,4 @@ void __cdecl FUN_00527329(gp4::Regs* r) {
     r->edx = den;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(static_cast<uint32_t>(value), base));
 }
-GP4_IMPL(0x00527329, FUN_00527329, "regs() -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+box_00550798+step_00527329")
+GP4_IMPL(0x00527329, Cam_CalcHorizonScreenY_NoReader, "regs() -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+box_00550798+step_00527329")

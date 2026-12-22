@@ -7,8 +7,9 @@
 // a {first row << 4 (+0), last row count << 4 (+4)} descriptor and the 0xc-byte table entry
 // 0x0052de19 + 0xc * (descriptor[0] >> 4)) runs under a second pushal/popal. The ecx/edx/eax arithmetic between is
 // dead (popal). Every register is restored; the flags are those the callee leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052dca3
-void __cdecl FUN_0052dca3(gp4::Regs* r) {
+void __cdecl KeyList_Item_Draw(gp4::Regs* r) {
     const uint32_t record = r->esi;
 
     gp4::Regs c = *r;
@@ -32,4 +33,4 @@ void __cdecl FUN_0052dca3(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0052dca3, FUN_0052dca3, "regs(esi:ptr[0x20]:{4:u16,6:u16,8:u16,0xa:u16,0xe:ptr[0x10]:{0:u32{=0,0x10,0x20,0x50,0xa0}, 4:u32{=0,0x10,0x20,0x50}}}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+script_all_00835846; gfields={0x007ab55a*6/2:u16{=0}, 0x0082464c*35/2:u16{=0}}")
+GP4_IMPL(0x0052dca3, KeyList_Item_Draw, "regs(esi:ptr[0x20]:{4:u16,6:u16,8:u16,0xa:u16,0xe:ptr[0x10]:{0:u32{=0,0x10,0x20,0x50,0xa0}, 4:u32{=0,0x10,0x20,0x50}}}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+script_all_00835846; gfields={0x007ab55a*6/2:u16{=0}, 0x0082464c*35/2:u16{=0}}")

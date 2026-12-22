@@ -5,8 +5,9 @@
 // { key, a, b, c }. Found: eax/ebx/ecx = sign-extended a/b/c of the entry, flags of the matching
 // `cmp al, [key]` (equal). Not found: eax = -1, ebx = ecx = 0, flags of the final `dec ecx`
 // (result 0, CF kept from the preceding `add edx, 4`). edx is preserved.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052c689
-void __cdecl FUN_0052c689(gp4::Regs* r) {
+void __cdecl ControlCode_LookupJoyAxisInfo(gp4::Regs* r) {
     const uint8_t key = (uint8_t)r->eax;
     const uint8_t* table = GP4_ARRAY(uint8_t, 0x0081d891);
     uint32_t remaining = table[0];
@@ -33,4 +34,4 @@ void __cdecl FUN_0052c689(gp4::Regs* r) {
     r->ebx = 0u;
     r->ecx = 0u;
 }
-GP4_IMPL(0x0052c689, FUN_0052c689, "regs(eax:u32) -> (eax, ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0052c689, ControlCode_LookupJoyAxisInfo, "regs(eax:u32) -> (eax, ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

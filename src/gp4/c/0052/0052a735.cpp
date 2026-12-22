@@ -6,8 +6,9 @@
 // 0x8c for the (empty) routine 0x00531b2e. The first rectangle spans x + 0 .. x + 0x100, the second x + 0x108 ..
 // x + 0x108 + 0x66. It leaves eax = [0x0081d1cc], ebx = [0x0081d1c8] + 0x108, ebp = ebx + 0x66,
 // ecx = eax + 0x8c, and the flags of the final `add ecx, 0x8c`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052a735
-void __cdecl FUN_0052a735(gp4::Regs* r) {
+void __cdecl WeatherFcPanel_DrawBackground_Stub(gp4::Regs* r) {
     gp4::Regs call = *r;
     call.st_in = 0;
     call.st_out = 0;
@@ -42,4 +43,4 @@ void __cdecl FUN_0052a735(gp4::Regs* r) {
     r->ebp = call.ebp;
     r->eflags = gp4::flags::merge(r->eflags, call.eflags);
 }
-GP4_IMPL(0x0052a735, FUN_0052a735, "regs() -> (eax, ebx, ecx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0052a735, WeatherFcPanel_DrawBackground_Stub, "regs() -> (eax, ebx, ecx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -4,8 +4,9 @@
 // eax = number of set bits among bits 0..6 of the byte [ebx+6] (`shr dl,1; adc eax,0` seven times).
 // ecx/edx are saved and restored. The flags are those of the last `dec ecx` (1 -> 0) with CF kept
 // from the last `adc` (never a carry): CF=0 AF=0 OF=0 SF=0, ZF=PF=1.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00531340
-void __cdecl FUN_00531340(gp4::Regs* r) {
+void __cdecl GfxCalib_CountMeasuredSlots_EBX_RetEAX(gp4::Regs* r) {
     const uint8_t* record = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->ebx));
     uint32_t bits = record[6];
     uint32_t count = 0;
@@ -16,4 +17,4 @@ void __cdecl FUN_00531340(gp4::Regs* r) {
     r->eax = count;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::dec32(1u, 0u));
 }
-GP4_IMPL(0x00531340, FUN_00531340, "regs(ebx:ptr[0x40]:bytes) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00531340, GfxCalib_CountMeasuredSlots_EBX_RetEAX, "regs(ebx:ptr[0x40]:bytes) -> (eax, cf, pf, af, zf, sf, of)")

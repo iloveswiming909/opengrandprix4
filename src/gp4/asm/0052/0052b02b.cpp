@@ -6,8 +6,9 @@
 // 1.. with the month lengths of 0x0052b056 (selector dh, year ecx). On return ecx = year, dh = month,
 // dl = remaining days + 1, ebx = remaining days, eax = the last month length. The flags are those of the
 // final `inc dl` with CF still set from the `cmp ebx, eax` that left the loop (ebx < eax).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052b02b
-void __cdecl FUN_0052b02b(gp4::Regs* r) {
+void __cdecl Date_DayNumberToYMD_EAX_RetECX_DH_DL(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -42,4 +43,4 @@ void __cdecl FUN_0052b02b(gp4::Regs* r) {
     r->edx = (r->edx & 0xffffff00u) | ((day + 1u) & 0xffu);
     r->eflags = gp4::flags::merge(r->eflags, (gp4::flags::add8(day, 1u) & ~gp4::flags::CF) | gp4::flags::CF);
 }
-GP4_IMPL(0x0052b02b, FUN_0052b02b, "regs(eax:u32[0..0x20000], edx:u32) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0052b02b, Date_DayNumberToYMD_EAX_RetECX_DH_DL, "regs(eax:u32[0..0x20000], edx:u32) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of)")

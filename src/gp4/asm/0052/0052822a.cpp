@@ -33,8 +33,9 @@ struct Unknown_AnimDesc {
 // the frame record's fields are combined with the descriptor offsets and handed to 0x00531b3b. A slot with
 // flag bit 0 then clears it and reloads its countdown from the descriptor (+4). popal restores every GPR; the
 // flags are those of the final equal `cmp edx, 0x81ce71`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052822a
-void __cdecl FUN_0052822a(gp4::Regs* r) {
+void __cdecl MenuAnim_DrawSlots_ALforceAll(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x0081ce79) = (uint8_t)r->eax;
 
     gp4::Regs c = *r;
@@ -93,4 +94,4 @@ void __cdecl FUN_0052822a(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(0x0081ce71u, 0x0081ce71u));
 }
-GP4_IMPL(0x0052822a, FUN_0052822a, "regs(eax:u32{=0,1,0x100,0xffffffff}) -> (cf, pf, af, zf, sf, of); globals=layout=anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+list_00549db9+pool_00549db9")
+GP4_IMPL(0x0052822a, MenuAnim_DrawSlots_ALforceAll, "regs(eax:u32{=0,1,0x100,0xffffffff}) -> (cf, pf, af, zf, sf, of); globals=layout=anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+list_00549db9+pool_00549db9")

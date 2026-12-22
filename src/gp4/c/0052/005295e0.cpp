@@ -27,8 +27,9 @@ static inline uint32_t raiseRun(uint8_t* p, uint32_t count) {
     return carry | gp4::flags::ZF | gp4::flags::PF;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005295e0
-void __cdecl FUN_005295e0(gp4::Regs* r) {
+void __cdecl CarSetup_FixStopLapOrder_CustomAndAuto(gp4::Regs* r) {
     uint32_t count = GP4_GLOBAL(uint8_t, 0x0081d1fa);
     if (count >= 2u) {
         raiseRun(GP4_ARRAY(uint8_t, 0x0081d1fd), count);
@@ -42,4 +43,4 @@ void __cdecl FUN_005295e0(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x005295e0, FUN_005295e0, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=lists_005295e0")
+GP4_IMPL(0x005295e0, CarSetup_FixStopLapOrder_CustomAndAuto, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=lists_005295e0")

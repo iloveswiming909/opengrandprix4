@@ -4,8 +4,9 @@
 // Returns in eax 0 when bit 0x10 of the state dword [0x006f3adc] is set, else 1 when bit 0x20 is set;
 // eax is unchanged when neither is. The flags are those of the last `test dword [0x6f3adc], mask`
 // executed.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00525a19
-void __cdecl FUN_00525a19(gp4::Regs* r) {
+void __cdecl TrackCam_OverrideNearVariant01ByModeFlags_EAX(gp4::Regs* r) {
     const uint32_t state = GP4_GLOBAL(uint32_t, 0x006f3adc);
     uint32_t arith;
     if ((state & 0x10u) != 0u) {
@@ -19,4 +20,4 @@ void __cdecl FUN_00525a19(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00525a19, FUN_00525a19, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00525a19, TrackCam_OverrideNearVariant01ByModeFlags_EAX, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -24,8 +24,9 @@ static __declspec(noinline) uint32_t ExpandRows(const uint32_t* source, uint32_t
     return flags;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00527853
-void __cdecl FUN_00527853(gp4::Regs* r) {
+void __cdecl TyreMarkPal_BuildStepTables_1And2(gp4::Regs* r) {
     const uint8_t* remap = GP4_ARRAY(const uint8_t, 0x00948958);
     const uint8_t* indexA = GP4_ARRAY(const uint8_t, 0x00948bc0);
     const uint8_t* indexB = GP4_ARRAY(const uint8_t, 0x00948be0);
@@ -40,4 +41,4 @@ void __cdecl FUN_00527853(gp4::Regs* r) {
     const uint32_t flags = ExpandRows(GP4_ARRAY(const uint32_t, 0x00948758), GP4_ARRAY(uint32_t, 0x00948778));
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00527853, FUN_00527853, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00527853, TyreMarkPal_BuildStepTables_1And2, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

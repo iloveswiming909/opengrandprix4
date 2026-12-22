@@ -6,8 +6,9 @@
 // 0x0052b930 when the selector [0x007ab1a0] is 0xff. Only runs when the byte [0x007aafd3] is 0xff; a smaller
 // byte returns with the flags of `cmp byte [0x7aafd3], 0xff`. Registers and flags come back as the last
 // callee leaves them.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052b8eb
-void __cdecl FUN_0052b8eb(gp4::Regs* r) {
+void __cdecl ControlSet_NetExchangeActive_B(gp4::Regs* r) {
     const uint8_t gate = GP4_GLOBAL(uint8_t, 0x007aafd3);
     const uint32_t arith = gp4::flags::sub8(gate, 0xffu);
     if (gate < 0xffu) {
@@ -33,4 +34,4 @@ void __cdecl FUN_0052b8eb(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x0052b8eb, FUN_0052b8eb, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x007aafd3:u8{=0xff,0xff,0xfe,0}, 0x007ab1a0:u8{=0xff,0xff,0,1}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0052b8eb, ControlSet_NetExchangeActive_B, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x007aafd3:u8{=0xff,0xff,0xfe,0}, 0x007ab1a0:u8{=0xff,0xff,0,1}}; emu=skip:win32 PeekMessageA")

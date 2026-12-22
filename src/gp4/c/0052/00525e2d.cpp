@@ -9,8 +9,9 @@
 // [0x008751dc]; when the byte [0x0095416a] is set and [0x00954224] is not -1 the latter replaces
 // [0x00875248]. popal restores every register; the flags are those of the final `cmp byte`
 // (or `cmp eax, -1`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00525e2d
-void __cdecl FUN_00525e2d(gp4::Regs* r) {
+void __cdecl ViewLayout_FinishApply_ScreenPtrClipZoom(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -56,4 +57,4 @@ void __cdecl FUN_00525e2d(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00525e2d, FUN_00525e2d, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x008751a8:i32{=-1,0,1,3,8}, 0x00874f44:u32{=0,1,1,2}, 0x007ad869:u8{=0,1}, 0x0095416a:u8{=0,1}, 0x00954224:i32{=-1,0,5,0x20}, 0x007ad844:u8{=0,0xff}}")
+GP4_IMPL(0x00525e2d, ViewLayout_FinishApply_ScreenPtrClipZoom, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x008751a8:i32{=-1,0,1,3,8}, 0x00874f44:u32{=0,1,1,2}, 0x007ad869:u8{=0,1}, 0x0095416a:u8{=0,1}, 0x00954224:i32{=-1,0,5,0x20}, 0x007ad844:u8{=0,0xff}}")

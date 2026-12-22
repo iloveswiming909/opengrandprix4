@@ -7,8 +7,9 @@
 // dwords 0x0081e4c0 / c4 / c8 / d0 / cc; then [0x0081e4dc] = dword +0x12, [0x0081e4e0] = word +0x30, the bytes
 // [0x0081e4e4] = +0x32 and [0x0081e4e8] = +0x34, and [0x0081e4e7] = 0. eax ends as word +0x30 with its low byte
 // replaced by byte +0x34; the flags are those 0x00539944 leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052d617
-void __cdecl FUN_0052d617(gp4::Regs* r) {
+void __cdecl MenuChoice_BeginForItem_ESI(gp4::Regs* r) {
     const uint32_t item = r->esi;
     GP4_GLOBAL(uint32_t, 0x0081e49c) = item;
 
@@ -43,4 +44,4 @@ void __cdecl FUN_0052d617(gp4::Regs* r) {
     r->eax = (word & 0xffffff00u) | last;
     r->eflags = d.eflags;
 }
-GP4_IMPL(0x0052d617, FUN_0052d617, "regs(eax:u32, ebx:ptr[8]:bytes, esi:ptr[0x40]:layout=mitem1_0052d5f8) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0052d5f8; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0052d617, MenuChoice_BeginForItem_ESI, "regs(eax:u32, ebx:ptr[8]:bytes, esi:ptr[0x40]:layout=mitem1_0052d5f8) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0052d5f8; emu=skip:win32 PeekMessageA")

@@ -13,8 +13,9 @@ static inline uint32_t LoadLink(uint32_t addr) {
     return *reinterpret_cast<const uint32_t*>(static_cast<uintptr_t>(addr));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052bb48
-void __cdecl FUN_0052bb48(gp4::Regs* r) {
+void __cdecl ControlsMenu_RefreshSteeringItems(gp4::Regs* r) {
     const uint32_t setting = GP4_GLOBAL(uint8_t, 0x0081d60f);
     if (setting != GP4_GLOBAL(uint8_t, 0x0081d634)) {
         GP4_GLOBAL(uint8_t, 0x0081d634) = static_cast<uint8_t>(setting);
@@ -52,4 +53,4 @@ void __cdecl FUN_0052bb48(gp4::Regs* r) {
     r->esi = node;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::dec32(1u, gp4::flags::logic8(0u)));
 }
-GP4_IMPL(0x0052bb48, FUN_0052bb48, "regs(eax:u32) -> (eax, ecx, esi, cf, pf, af, zf, sf, of); globals=layout=list_0084d8ec+set_0081d60f+tab_0081dc63")
+GP4_IMPL(0x0052bb48, ControlsMenu_RefreshSteeringItems, "regs(eax:u32) -> (eax, ecx, esi, cf, pf, af, zf, sf, of); globals=layout=list_0084d8ec+set_0081d60f+tab_0081dc63")

@@ -11,8 +11,9 @@
 //              items of 0x0052ecdc / 0x0052ecb0 / 0x0052ec6c;
 //   1, 2, 4, 0x10-0x12  nothing.
 // pushal/popal restore every register; the flags are those of the last flag writer on the path.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052eb52
-void __cdecl FUN_0052eb52(gp4::Regs* r) {
+void __cdecl FileHdr_Build_ALtype(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -121,4 +122,4 @@ void __cdecl FUN_0052eb52(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0052eb52, FUN_0052eb52, "regs(eax:u32[0..0x24]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=drv_005117d3+strs_0052ec6c+msg_0052eb52")
+GP4_IMPL(0x0052eb52, FileHdr_Build_ALtype, "regs(eax:u32[0..0x24]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=drv_005117d3+strs_0052ec6c+msg_0052eb52")

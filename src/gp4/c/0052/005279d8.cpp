@@ -22,10 +22,11 @@ static void ScaleRecord(uint32_t record) {
     } while (cursor != end);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005279d8
-void __cdecl FUN_005279d8(gp4::Regs* r) {
+void __cdecl Shapes_ScaleBuiltinShapes0And8_x200(gp4::Regs* r) {
     ScaleRecord(TableEntry(3));
     ScaleRecord(TableEntry(-5));
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(0u, 0u));
 }
-GP4_IMPL(0x005279d8, FUN_005279d8, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x005279d8, Shapes_ScaleBuiltinShapes0And8_x200, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

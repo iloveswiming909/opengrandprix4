@@ -3,8 +3,9 @@
 // pushal; call 0x00531803; popal; ret
 // The callee gets the entry registers; popal then restores every general register to its entry
 // value but leaves the flags of the callee's last flag writer.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005317fb
-void __cdecl FUN_005317fb(gp4::Regs* r) {
+void __cdecl GfxDetail_SelectActiveProfile_SaveRegs(gp4::Regs* r) {
     const uint32_t eax = r->eax;
     const uint32_t ebx = r->ebx;
     const uint32_t ecx = r->ecx;
@@ -23,4 +24,4 @@ void __cdecl FUN_005317fb(gp4::Regs* r) {
     r->edi = edi;
     r->ebp = ebp;
 }
-GP4_IMPL(0x005317fb, FUN_005317fb, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sel_00531859")
+GP4_IMPL(0x005317fb, GfxDetail_SelectActiveProfile_SaveRegs, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sel_00531859")

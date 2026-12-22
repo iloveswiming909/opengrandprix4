@@ -36,8 +36,9 @@ static bool KeyAbove(const uint8_t* key, const uint8_t* element) {
 // further is inserted into the sorted run before it, shifting larger-or-equal entries up. Nothing
 // is sorted below two entries. pushal/popal keep every register; the flags are those of the final
 // `cmp esi, 0x826e5f` (equal) or, for a short table, of `cmp dword [ebx + 4], 2`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052f506
-void __cdecl FUN_0052f506(gp4::Regs* r) {
+void __cdecl FileDlg_SortEntryList_Shell_EBX(gp4::Regs* r) {
     uint8_t* const table = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
     const uint32_t count = GP4_FIELD(uint32_t, table, 4);
     uint32_t flags = gp4::flags::sub32(count, 2u);
@@ -74,4 +75,4 @@ void __cdecl FUN_0052f506(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0052f506, FUN_0052f506, "regs(ebx:ptr[0x10c]:layout=list_0052f506) -> (cf, pf, af, zf, sf, of); globals=layout=xlat_00833d18+mode_0052f506")
+GP4_IMPL(0x0052f506, FileDlg_SortEntryList_Shell_EBX, "regs(ebx:ptr[0x10c]:layout=list_0052f506) -> (cf, pf, af, zf, sf, of); globals=layout=xlat_00833d18+mode_0052f506")

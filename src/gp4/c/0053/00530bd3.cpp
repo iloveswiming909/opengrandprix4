@@ -5,8 +5,9 @@
 // dwords +0xc and +0x10 = -1 and the seven dwords at +0x28..+0x43 cleared (the clear runs 8 bytes
 // into the next record, whose +5 is then set again). pushal/popal restore every register; the
 // flags are those of the final `dec ecx` (1 -> 0) with CF kept from the last `add ebx, 0x3c`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00530bd3
-void __cdecl FUN_00530bd3(gp4::Regs* r) {
+void __cdecl GfxCalib_ResetAllRecordsAndFrameTimes(gp4::Regs* r) {
     uint32_t count = GP4_GLOBAL(uint32_t, 0x007a97a4) + 1u;
     uint32_t record = 0x00827160u;
     uint32_t carry_flags = r->eflags;
@@ -24,4 +25,4 @@ void __cdecl FUN_00530bd3(gp4::Regs* r) {
     } while (count != 0u);
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::dec32(1u, carry_flags));
 }
-GP4_IMPL(0x00530bd3, FUN_00530bd3, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=count_007a97a4")
+GP4_IMPL(0x00530bd3, GfxCalib_ResetAllRecordsAndFrameTimes, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=count_007a97a4")

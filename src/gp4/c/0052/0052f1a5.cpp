@@ -4,8 +4,9 @@
 // When the byte [0x826e3e] is 0x80: draws the text with id 0x4b9 (0x0054d1a2; esi is saved around it),
 // then runs the one-character-at-a-time string drawer 0x0052f1c5 on the caller's string esi with at
 // most ecx = 0x12 characters. Otherwise only the flags of `cmp byte [0x826e3e], 0x80` change.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052f1a5
-void __cdecl FUN_0052f1a5(gp4::Regs* r) {
+void __cdecl FileInfo_PrintLeaderIfRace_ESI(gp4::Regs* r) {
     const uint8_t mode = GP4_GLOBAL(uint8_t, 0x00826e3e);
     if (mode != 0x80u) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(mode, 0x80u));
@@ -32,4 +33,4 @@ void __cdecl FUN_0052f1a5(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0052f1a5, FUN_0052f1a5, "regs(eax:u32, ecx:u32, esi:ptr[0x40]:u8{0,1,2,0x20,0x41,0x7f,0x80,0xff}) -> (eax, ebx, ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=log_004fd730+textout_0054d211")
+GP4_IMPL(0x0052f1a5, FileInfo_PrintLeaderIfRace_ESI, "regs(eax:u32, ecx:u32, esi:ptr[0x40]:u8{0,1,2,0x20,0x41,0x7f,0x80,0xff}) -> (eax, ebx, ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=log_004fd730+textout_0054d211")

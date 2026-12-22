@@ -6,8 +6,9 @@
 // [0x007ab544] is below 4, else 0), then runs the screen 0x0053c8af. While it answers 1 the screen
 // 0x0052d897 runs and the loop starts again; any other answer ends it. One register block is
 // threaded through every call; the flags are those of `cmp eax, 1`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052d860
-void __cdecl FUN_0052d860(gp4::Regs* r) {
+void __cdecl Menu_RunKeyboardSetup(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -26,4 +27,4 @@ void __cdecl FUN_0052d860(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x0052d860, FUN_0052d860, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=keyq_008245c0+list_0052dba4+presets_007ab5b4+sel_007ab544+case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+menu_0084300a+mitems_0053ddbb+save_0053ddbb+mode_007aafd3; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0052d860, Menu_RunKeyboardSetup, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=keyq_008245c0+list_0052dba4+presets_007ab5b4+sel_007ab544+case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+menu_0084300a+mitems_0053ddbb+save_0053ddbb+mode_007aafd3; emu=skip:win32 PeekMessageA")

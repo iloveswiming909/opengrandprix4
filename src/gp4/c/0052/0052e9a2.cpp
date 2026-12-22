@@ -12,8 +12,9 @@
 // (2 s units doubled) at 0x00826d1c..0x00826d20, [0x00826d15] = 0xff and ReadFile reads 0x20 bytes
 // to 0x00826d25 (count at 0x0081ea38). Any failure stores 0x250 at [0x00826d16]. The file is then
 // closed by 0x0053646a, whose flags (`cmp byte [0x81ea2c], 0`) are the ones returned.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052e9a2
-void __cdecl FUN_0052e9a2(gp4::Regs* r) {
+void __cdecl FileInfo_ReadSelectedFileHeader(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -66,4 +67,4 @@ void __cdecl FUN_0052e9a2(gp4::Regs* r) {
     gp4::call_regs(0x0053646a, c);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0052e9a2, FUN_0052e9a2, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=lower_00833e18+name_0082471a")
+GP4_IMPL(0x0052e9a2, FileInfo_ReadSelectedFileHeader, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=lower_00833e18+name_0082471a")

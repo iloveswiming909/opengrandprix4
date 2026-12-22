@@ -12,8 +12,9 @@ static __declspec(noinline) uint32_t TableAt(const uint32_t* base, uint32_t inde
 // (signed), and its high half (sar 16) goes to the words 0x875e90/92; 0x875e94/96 are cleared and
 // the dwords 0x6f336c[i], 0x6f32ec[i] are copied to 0x6f3ad0, 0x6f3ad4. pushal/popal keep every
 // register; the flags are those of the final `sar edx, 16`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00526fae
-void __cdecl FUN_00526fae(gp4::Regs* r) {
+void __cdecl ViewDir_CalcVsTrackForTrackCam(gp4::Regs* r) {
     const uint32_t index = GP4_GLOBAL(uint32_t, 0x00679bd8);
     uint32_t a = TableAt(GP4_ARRAY(uint32_t, 0x006f2f6c), index);
     uint32_t b = GP4_GLOBAL(uint32_t, 0x00679be0);
@@ -44,4 +45,4 @@ void __cdecl FUN_00526fae(gp4::Regs* r) {
     const uint32_t flags = gp4::flags::logic32(static_cast<uint32_t>(shifted)) | ((diff >> 15) & 1u);
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00526fae, FUN_00526fae, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptrtab_00524fa4+ring_00525205+ptrs_00526fae")
+GP4_IMPL(0x00526fae, ViewDir_CalcVsTrackForTrackCam, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptrtab_00524fa4+ring_00525205+ptrs_00526fae")

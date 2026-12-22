@@ -16,8 +16,9 @@ static __declspec(noinline) uint32_t EntryFromCircuit() {
 // [0x007ad894] (the current circuit). The array walker 0x0052ab04 runs before and after; the middle part is
 // a pushal/popal block, so the registers are unchanged and the flags are those of the closing
 // 0x0052ab04.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052a0ec
-void __cdecl FUN_0052a0ec(gp4::Regs* r) {
+void __cdecl CarSetup_StoreTrackHeaderFromWork(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -46,4 +47,4 @@ void __cdecl FUN_0052a0ec(gp4::Regs* r) {
     gp4::call_regs(0x0052ab04, c);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0052a0ec, FUN_0052a0ec, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trk_007ad894+ent_0052a0ec")
+GP4_IMPL(0x0052a0ec, CarSetup_StoreTrackHeaderFromWork, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trk_007ad894+ent_0052a0ec")

@@ -6,8 +6,9 @@
 // restored to its entry value. eax and ebx are saved and restored. The flags are those of the last
 // `cmp al, 0` (ZF = PF = 1 on the restore path) or, when a next word is found, of the `dec esi` that
 // follows a `cmp al, 0` with a nonzero al (CF = 0).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052ec92
-void __cdecl FUN_0052ec92(gp4::Regs* r) {
+void __cdecl Str_SkipFirstWord_ESI(gp4::Regs* r) {
     const uint32_t start = r->esi;
     uint32_t cursor = start;
     uint32_t ch;
@@ -38,4 +39,4 @@ void __cdecl FUN_0052ec92(gp4::Regs* r) {
     r->esi = cursor - 1u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::dec32(cursor, gp4::flags::sub8(ch, 0u)));
 }
-GP4_IMPL(0x0052ec92, FUN_0052ec92, "regs(esi:ptr[0x40]:u8{=0,0x20,0x41,0x42}) -> (esi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0052ec92, Str_SkipFirstWord_ESI, "regs(esi:ptr[0x40]:u8{=0,0x20,0x41,0x42}) -> (esi, cf, pf, af, zf, sf, of)")

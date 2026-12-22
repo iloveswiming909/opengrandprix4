@@ -10,8 +10,9 @@ static __declspec(noinline) uint32_t RecordAddress(uint32_t index) {
 // device [0x007ad86c] has bit 3 set in its flag dword (+8): CF = 1 (stc) when it does or when the
 // renderer byte [0x007ad869] is zero, CF = 0 (clc) otherwise. The other flags are those of
 // `cmp byte [0x7ad869], 0` or of the `test dword [record + 8], 8`. eax is saved and restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053177b
-void __cdecl FUN_0053177b(gp4::Regs* r) {
+void __cdecl GfxDetailStepCheck_DevCapsBit8Clear_CF(gp4::Regs* r) {
     const uint8_t enabled = GP4_GLOBAL(uint8_t, 0x007ad869);
     uint32_t arith = gp4::flags::sub8(enabled, 0u);
     uint32_t carry = 1u;
@@ -23,4 +24,4 @@ void __cdecl FUN_0053177b(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, (arith & ~static_cast<uint32_t>(gp4::flags::CF)) | carry);
 }
-GP4_IMPL(0x0053177b, FUN_0053177b, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cb_00531648")
+GP4_IMPL(0x0053177b, GfxDetailStepCheck_DevCapsBit8Clear_CF, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cb_00531648")

@@ -7,8 +7,9 @@
 // constant / pi) and stored as a qword: 0x6f2be4 = [0x6f2b64] / pi and the four unit scales
 // 0x6f2bbc / 0x6f2bc4 / 0x6f2bcc / 0x6f2bd4 = pi / [0x6f2b34], [0x6f2b44], [0x6f2b4c], [0x6f2b5c] and
 // 0x6f2bdc = pi / [0x6f2b64]. popal restores every GPR; the flags are those 0x00527453 leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00527476
-void __cdecl FUN_00527476(gp4::Regs* r) {
+void __cdecl Math_InitAngleConversionConsts(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -23,4 +24,4 @@ void __cdecl FUN_00527476(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00527476, FUN_00527476, "regs() -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00527476, Math_InitAngleConversionConsts, "regs() -> (cf, pf, af, zf, sf, of)")

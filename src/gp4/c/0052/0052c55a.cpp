@@ -9,12 +9,13 @@ struct Unknown_0052c55a_Node {
     uint8_t Flags1F;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052c55a
 // Walks the list from [0x84300a] for ten links, then for the next four nodes sets bit 0x20 of the
 // node's byte +0x1f when the matching byte of the 0x34-stride array at 0x7ab684 equals 4, clears
 // it otherwise. pushal/popal keep every register; the flags are those of the final `dec ecx`
 // (1 -> 0) with CF still clear from `add ebx, 0x34`: ZF = PF = 1.
-void __cdecl FUN_0052c55a(gp4::Regs* r) {
+void __cdecl ControlsMenu_LockEmptyUserSetItems(gp4::Regs* r) {
     uint32_t link = 0x0084300au;
     for (int i = 0; i < 10; ++i) {
         link = *reinterpret_cast<const uint32_t*>(static_cast<uintptr_t>(link));
@@ -32,4 +33,4 @@ void __cdecl FUN_0052c55a(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::dec32(1u, 0u));
 }
-GP4_IMPL(0x0052c55a, FUN_0052c55a, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+flags_0052c55a")
+GP4_IMPL(0x0052c55a, ControlsMenu_LockEmptyUserSetItems, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+flags_0052c55a")

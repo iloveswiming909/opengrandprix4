@@ -1,11 +1,12 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0053090c
 // Marks [0x7a97a4] + 1 records of 0x3c bytes from 0x00827160: byte +5 = 1 and the dwords +0xc and +0x10
 // = -1. Leaves ebx at the first record past the last one and ecx = 0; the flags are those of the final
 // `dec ecx` (1 -> 0), carrying the CF of the last `add ebx, 0x3c`.
-void __cdecl FUN_0053090c(gp4::Regs* r) {
+void __cdecl GfxCalib_ResetRecordsToUntested(gp4::Regs* r) {
     uint32_t count = GP4_GLOBAL(uint32_t, 0x007a97a4) + 1u;
     uint8_t* rec = GP4_ARRAY(uint8_t, 0x00827160);
     uint32_t ebx = 0x00827160u;
@@ -24,4 +25,4 @@ void __cdecl FUN_0053090c(gp4::Regs* r) {
     r->ecx = 0u;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0053090c, FUN_0053090c, "regs() -> (ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=count_007a97a4")
+GP4_IMPL(0x0053090c, GfxCalib_ResetRecordsToUntested, "regs() -> (ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=count_007a97a4")

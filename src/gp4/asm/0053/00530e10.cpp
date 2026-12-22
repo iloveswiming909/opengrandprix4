@@ -11,8 +11,9 @@
 // of at least 0x200). Columns outside the [+0xc, +0x10] range then take the larger of that value and the
 // speed-dependent default from 0x00531445. popal restores every register; the flags are those of the final
 // `cmp ecx, 7` (or of the equal compare on the early exit): a zero-difference compare either way.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00530e10
-void __cdecl FUN_00530e10(gp4::Regs* r) {
+void __cdecl GfxCalib_FitLineAndEstimateMissingSlots_EBX(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
     const uint32_t from = *reinterpret_cast<uint32_t*>(record + 0x0c);
     const uint32_t to = *reinterpret_cast<uint32_t*>(record + 0x10);
@@ -83,4 +84,4 @@ void __cdecl FUN_00530e10(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(7u, 7u));
 }
-GP4_IMPL(0x00530e10, FUN_00530e10, "regs(ebx:ptr[0x44]:layout=dev_00530e10) -> (cf, pf, af, zf, sf, of); globals=layout=rate_00530e10")
+GP4_IMPL(0x00530e10, GfxCalib_FitLineAndEstimateMissingSlots_EBX, "regs(ebx:ptr[0x44]:layout=dev_00530e10) -> (cf, pf, af, zf, sf, of); globals=layout=rate_00530e10")

@@ -9,8 +9,9 @@
 // (palette table 0x007a8eb0, the bytes [0x007a8ecf] and [0x007a8ed0] in the low byte of eax) inside its
 // own pushal/popal, five swatches 0x0052a919 for the 6-byte entries at 0x007a8eb0 + 6 * k, and finally
 // 0x0054cc96 with eax = 0x7fff, whose flags are the result.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052a6c3
-void __cdecl FUN_0052a6c3(gp4::Regs* r) {
+void __cdecl WeatherFcPanel_ItemDraw(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -53,4 +54,4 @@ void __cdecl FUN_0052a6c3(gp4::Regs* r) {
     gp4::call_regs(0x0054cc96, c);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0052a6c3, FUN_0052a6c3, "regs(esi:ptr[0x40]:bytes, edi:ptr[8]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+slots_005388ed+cells_00527eae+slot8_005388ba+script_0054d798+textout_0054d211; gfields={0x00837be2*3/4:ptr[0x40]:u8{0x20,0x41,0x42,0}, 0x00837eba*5/4:ptr[0x40]:u8{0x20,0x41,0x42,0}, 0x00822248:i32, 0x00aa2d48:i32, 0x007a8eb0*32/1:u8{0,0,0,1,0x40,0x7f,0xff}, 0x0081cd90:u8{=0,1}}")
+GP4_IMPL(0x0052a6c3, WeatherFcPanel_ItemDraw, "regs(esi:ptr[0x40]:bytes, edi:ptr[8]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+slots_005388ed+cells_00527eae+slot8_005388ba+script_0054d798+textout_0054d211; gfields={0x00837be2*3/4:ptr[0x40]:u8{0x20,0x41,0x42,0}, 0x00837eba*5/4:ptr[0x40]:u8{0x20,0x41,0x42,0}, 0x00822248:i32, 0x00aa2d48:i32, 0x007a8eb0*32/1:u8{0,0,0,1,0x40,0x7f,0xff}, 0x0081cd90:u8{=0,1}}")

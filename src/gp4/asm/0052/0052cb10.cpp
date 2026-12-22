@@ -6,8 +6,9 @@
 // routine 0x00549e2c while the signed counter is above zero (the counter is counted down outside this
 // loop, e.g. by the message handlers). popal restores every register; the flags are those of the last
 // `cmp word [0x007a9470], 0`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052cb10
-void __cdecl FUN_0052cb10(gp4::Regs* r) {
+void __cdecl MenuWait_AXticks_PumpAndUpdate(gp4::Regs* r) {
     gp4::Regs c = *r;
     GP4_GLOBAL(uint16_t, 0x007a9470) = static_cast<uint16_t>(r->eax);
     uint32_t counter;
@@ -20,4 +21,4 @@ void __cdecl FUN_0052cb10(gp4::Regs* r) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub16(counter, 0u));
     } while (static_cast<int16_t>(counter) > 0);
 }
-GP4_IMPL(0x0052cb10, FUN_0052cb10, "regs(eax:u32{=0,0xffff,0xfff0,0x8000}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0052cb10, MenuWait_AXticks_PumpAndUpdate, "regs(eax:u32{=0,0xffff,0xfff0,0x8000}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")

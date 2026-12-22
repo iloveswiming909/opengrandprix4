@@ -6,8 +6,9 @@
 // cell is still live -> CF clear and return), then stc (0x00527d03). The `jb` that follows is therefore
 // always taken, so the reload through 0x00527dee never runs; the flags are saved around the file-close
 // helper 0x0053646a (pushfd/popfd).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005280ac
-void __cdecl FUN_005280ac(gp4::Regs* r) {
+void __cdecl BmpBank_EnsureBitmapLoaded_EAX_RetESI_EDI_CF(gp4::Regs* r) {
     const uint32_t frame = r->eax;
     const uint32_t enabled = GP4_GLOBAL(uint8_t, 0x0081cd90);
     if (enabled == 0u) {
@@ -38,4 +39,4 @@ void __cdecl FUN_005280ac(gp4::Regs* r) {
     c.eflags = saved;
     *r = c;
 }
-GP4_IMPL(0x005280ac, FUN_005280ac, "regs(eax:u32[0..807]) -> (eax, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_005388ed+cells_00527eae")
+GP4_IMPL(0x005280ac, BmpBank_EnsureBitmapLoaded_EAX_RetESI_EDI_CF, "regs(eax:u32[0..807]) -> (eax, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_005388ed+cells_00527eae")

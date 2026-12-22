@@ -7,8 +7,9 @@
 // and put back, [0x0081d1e8] is cleared, 0x0052a1a0 and 0x00529408 refresh the page, the byte [0x0081e4fb] becomes
 // 0xff and the dword [0x0082fd88] is cleared. edx comes back as it was; the other registers and the flags are what
 // the last callee (or the compare of the command / of al) leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00529928
-void __cdecl FUN_00529928(gp4::Regs* r) {
+void __cdecl CarSetupMain_CopySetup_Handler(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -46,4 +47,4 @@ void __cdecl FUN_00529928(gp4::Regs* r) {
     c.edx = command;
     *r = c;
 }
-GP4_IMPL(0x00529928, FUN_00529928, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32{=5,5,5,0,1,2,3,4,6,7}, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70; gfields={0x0081d1d4:u8, 0x0081d1d6:u8}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x00529928, CarSetupMain_CopySetup_Handler, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32{=5,5,5,0,1,2,3,4,6,7}, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70; gfields={0x0081d1d4:u8, 0x0081d1d6:u8}; emu=skip:win32 PeekMessageA")

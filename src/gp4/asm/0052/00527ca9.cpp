@@ -5,8 +5,9 @@
 // leading zero nibbles skipped (the last nibble is always written), followed by a zero byte. edi is left at
 // the terminating zero. eax, ebx and ecx are saved and restored; the flags are those of the final
 // `add al, 0x30` on the last nibble.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00527ca9
-void __cdecl FUN_00527ca9(gp4::Regs* r) {
+void __cdecl Text_WriteBcdWordNoLeadZeros_EAX_EDI(gp4::Regs* r) {
     const uint32_t value = r->eax;
     uint8_t* out = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     bool started = false;
@@ -25,4 +26,4 @@ void __cdecl FUN_00527ca9(gp4::Regs* r) {
     r->edi = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(out));
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add8(last, 0x30u));
 }
-GP4_IMPL(0x00527ca9, FUN_00527ca9, "regs(eax:u32, edi:ptr[0x10]:bytes) -> (edi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00527ca9, Text_WriteBcdWordNoLeadZeros_EAX_EDI, "regs(eax:u32, edi:ptr[0x10]:bytes) -> (edi, cf, pf, af, zf, sf, of)")

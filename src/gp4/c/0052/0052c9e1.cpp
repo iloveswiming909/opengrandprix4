@@ -7,8 +7,9 @@
 // id 0xa12 (ebx != 0) or 0xa02 (ebx == 0) plus ecx (0x0054d798), then the fixed string at 0x0081d959.
 // ebx and ecx are saved and restored; eax, edx, esi, edi, ebp and the flags are left as the last callee
 // leaves them (the flags of the `cmp eax, -1` on a miss).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052c9e1
-void __cdecl FUN_0052c9e1(gp4::Regs* r) {
+void __cdecl ControlsMenu_AppendJoyInputName_AL_EDI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -38,4 +39,4 @@ void __cdecl FUN_0052c9e1(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0052c9e1, FUN_0052c9e1, "regs(eax:u32[0..255], esi:u32, edi:ptr[0x400]:bytes) -> (eax, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_all_00835846")
+GP4_IMPL(0x0052c9e1, ControlsMenu_AppendJoyInputName_AL_EDI, "regs(eax:u32[0..255], esi:u32, edi:ptr[0x400]:bytes) -> (eax, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_all_00835846")

@@ -8,8 +8,9 @@
 // strings 0x99d..0x9a1 are set at x = [0x0081d1c8] + 0x30 stepping 0x28 (0x0054cbca stores x as the
 // cursor, 0x0054d1a2 looks up and draws). Exit: eax = [0x0081d1cc] + 0x76, ebx = [0x0081d1c8] + 0xf8,
 // edx = 0, esi = 0x9a2; the flags are those of the last `dec edx` (CF kept from `add esi, 1`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052a7e7
-void __cdecl FUN_0052a7e7(gp4::Regs* r) {
+void __cdecl WeatherFcPanel_DrawAxisTexts(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -73,4 +74,4 @@ void __cdecl FUN_0052a7e7(gp4::Regs* r) {
 
     *r = c;
 }
-GP4_IMPL(0x0052a7e7, FUN_0052a7e7, "regs(ebx:u32, ecx:u32, edx:u32) -> (eax, ebx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+textout_0054d211; gfields={0x00837be2*3/4:ptr[0x40]:u8{0x20,0x41,0x42,0}, 0x00837eba*5/4:ptr[0x40]:u8{0x20,0x41,0x42,0}, 0x00822248:i32, 0x00aa2d48:i32}")
+GP4_IMPL(0x0052a7e7, WeatherFcPanel_DrawAxisTexts, "regs(ebx:u32, ecx:u32, edx:u32) -> (eax, ebx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+textout_0054d211; gfields={0x00837be2*3/4:ptr[0x40]:u8{0x20,0x41,0x42,0}, 0x00837eba*5/4:ptr[0x40]:u8{0x20,0x41,0x42,0}, 0x00822248:i32, 0x00aa2d48:i32}")

@@ -9,11 +9,12 @@ struct Record827160 {
 };
 static_assert(sizeof(Record827160) == 0x3c, "record size");
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005308e4
 // Resets the 3-record table at 0x827160: clears all 0xb4 bytes (rep stosb, direction flag clear),
 // then stamps record k with index k and byte +5 = 2. Leaves edi = ebx = 0x827214, ecx = 3,
 // al = 0 and the flags of the final `cmp ecx, 3`.
-void __cdecl FUN_005308e4(gp4::Regs* r) {
+void __cdecl GfxCalib_InitRecordsUnavailable(gp4::Regs* r) {
     uint8_t* bytes = GP4_ARRAY(uint8_t, 0x00827160);
     for (uint32_t i = 0; i < 0xb4u; ++i) {
         bytes[i] = 0;
@@ -35,4 +36,4 @@ void __cdecl FUN_005308e4(gp4::Regs* r) {
     // cmp ecx, 3 with ecx == 3: result 0 -> ZF = 1, PF = 1, all other arithmetic flags clear.
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x005308e4, FUN_005308e4, "regs(eax:u32) -> (eax, ebx, ecx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x005308e4, GfxCalib_InitRecordsUnavailable, "regs(eax:u32) -> (eax, ebx, ecx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -9,8 +9,9 @@
 //         are set in it;
 //   5, 6  clear the dword [0x0082fd88].
 // edx comes back 0 for every command; the flags are those of the last writer on the path.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052f3b7
-void __cdecl FUN_0052f3b7(gp4::Regs* r) {
+void __cdecl FileDlg_Item_IgnoreCase_Handler(gp4::Regs* r) {
     const uint32_t command = r->edx;
     const uint32_t item = r->esi;
     uint32_t arith;
@@ -64,4 +65,4 @@ void __cdecl FUN_0052f3b7(gp4::Regs* r) {
     r->edx = 0u;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0052f3b7, FUN_0052f3b7, "regs(eax:u32, edx:u32{1,2,5,6,0,1,2}, ebx:ptr[8]:u8{0,0,0,1,2}, esi:ptr[0x40]:u8{0,0,0,1,1,2,3,0x80}) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0052f3b7, FileDlg_Item_IgnoreCase_Handler, "regs(eax:u32, edx:u32{1,2,5,6,0,1,2}, ebx:ptr[8]:u8{0,0,0,1,2}, esi:ptr[0x40]:u8{0,0,0,1,1,2,3,0x80}) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

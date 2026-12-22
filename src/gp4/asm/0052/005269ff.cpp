@@ -12,6 +12,7 @@ static inline uint32_t Q14(int64_t product) {
     return static_cast<uint32_t>(static_cast<uint64_t>(product) >> 14);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005269ff
 // Projects a car onto its track segment: the segment record edi = [esi + 0x1c] and its successor
 // (+0x160) give two interpolated words, both blended by the car's Q14 fraction word [esi + 0x66]:
@@ -21,7 +22,7 @@ static inline uint32_t Q14(int64_t product) {
 // the result is (Q14(cos(x') * cos(y')) * (word [0x679c08] << 3) >> 14) + eax, returned in eax.
 // ecx leaves holding y, ebp the sign-extended first word, edx the entry eax (push/pop), edi the
 // record; the flags are those of the final add.
-void __cdecl FUN_005269ff(gp4::Regs* r) {
+void __cdecl ChaseCam_CalcHeightWithTrackSlope_ESI(gp4::Regs* r) {
     const uint32_t entryEax = r->eax;
     const uint32_t car = r->esi;
     const uint32_t record = GP4_FIELD(uint32_t, car, 0x1c);
@@ -76,4 +77,4 @@ void __cdecl FUN_005269ff(gp4::Regs* r) {
     r->ebp = static_cast<uint32_t>(x0);
     r->edi = record;
 }
-GP4_IMPL(0x005269ff, FUN_005269ff, "regs(eax:u32, esi:ptr[0x238]:layout=car_0043c677) -> (eax, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=geom_008943a0+trackgeo_008943a0")
+GP4_IMPL(0x005269ff, ChaseCam_CalcHeightWithTrackSlope_ESI, "regs(eax:u32, esi:ptr[0x238]:layout=car_0043c677) -> (eax, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=geom_008943a0+trackgeo_008943a0")

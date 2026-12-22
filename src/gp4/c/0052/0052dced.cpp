@@ -9,8 +9,9 @@
 // the single character +3 when the kind byte +2 is nonzero, otherwise the key-combination name of the code word
 // (0x0052dda1) unless the code is 0 - and drawn by 0x0054d211. popal restores every general register; the flags
 // are those of the last flag writer / callee on each path.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052dced
-void __cdecl FUN_0052dced(gp4::Regs* r) {
+void __cdecl KeyList_DrawRowOld_Unreferenced(gp4::Regs* r) {
     const uint32_t rec = r->edx;
 
     gp4::Regs c = *r;
@@ -70,4 +71,4 @@ void __cdecl FUN_0052dced(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0052dced, FUN_0052dced, "regs(eax:i32, ebx:u32, ecx:u32, edx:ptr[0x10]:{2:u8{=0,1}, 3:u8, 4:nptr[8]:{0:u16{=0,1,0x41,0x1b,0x4041,0x8041,0xc000,0xc020}}, 8:u32[0..7]}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+textout_0054d211")
+GP4_IMPL(0x0052dced, KeyList_DrawRowOld_Unreferenced, "regs(eax:i32, ebx:u32, ecx:u32, edx:ptr[0x10]:{2:u8{=0,1}, 3:u8, 4:nptr[8]:{0:u16{=0,1,0x41,0x1b,0x4041,0x8041,0xc000,0xc020}}, 8:u32[0..7]}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+textout_0054d211")

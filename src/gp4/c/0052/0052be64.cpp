@@ -8,8 +8,9 @@
 // Exit registers: eax = the last iteration's value (1 << cl when b was nonzero, else a), ebx = 0x0081d615,
 // ecx = 0, edx = the mask. The flags are those of the closing `dec ecx` (1 -> 0) with CF clear (the
 // `or` in every iteration cleared it and inc keeps it).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052be64
-void __cdecl FUN_0052be64(gp4::Regs* r) {
+void __cdecl ControlSet_GetRequiredAxisMask_EDX(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -46,4 +47,4 @@ void __cdecl FUN_0052be64(gp4::Regs* r) {
     r->edx = mask;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::dec32(1u, 0u));
 }
-GP4_IMPL(0x0052be64, FUN_0052be64, "regs() -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=captions_0052e131+presets_007ab5b4")
+GP4_IMPL(0x0052be64, ControlSet_GetRequiredAxisMask_EDX, "regs() -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=captions_0052e131+presets_007ab5b4")

@@ -10,8 +10,9 @@
 // +8) and bit 0 of +0x18. An object without bit 7 in its flag dword +0x14 gets its frame bounding box computed
 // (0x00528379) and the bit set; with bit 6 the frame file is closed (0x00528450). The registers and flags are
 // whatever the last callee or flag writer leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00528140
-void __cdecl FUN_00528140(gp4::Regs* r) {
+void __cdecl MenuAnim_Start_EAXdef(gp4::Regs* r) {
     const uint32_t object = r->eax;
     gp4::Regs c = *r;
     c.edi = object;
@@ -84,4 +85,4 @@ void __cdecl FUN_00528140(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x00528140, FUN_00528140, "regs(eax:ptr[0x38]:layout=obj_00528379+key_0052848b) -> (eax, ebx, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keys_0052848b+frames_008174f8")
+GP4_IMPL(0x00528140, MenuAnim_Start_EAXdef, "regs(eax:ptr[0x38]:layout=obj_00528379+key_0052848b) -> (eax, ebx, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keys_0052848b+frames_008174f8")

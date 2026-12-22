@@ -1,13 +1,14 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00530162
 // `pushal ... popal`: builds a render-state flag word in eax from the current device record (ebx is
 // the record 0x00531803 selects, esi = 0x00843849 on entry to it) and leaves only the flags of the
 // last flag writer: the `cmp` of [0x7aafd3] / [0x7ab020] against 0, or the final `or eax, 0xc`.
 // The registers themselves are restored by the popal. The code after 0x005301d8 is the same routine
 // (the lead excluded that tail as a separate function).
-void __cdecl FUN_00530162(gp4::Regs* r) {
+void __cdecl GfxDetailMenu_CalcLockMask_Dead(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.esi = 0x00843849u;
     gp4::call_regs(0x00531803, c);
@@ -48,4 +49,4 @@ void __cdecl FUN_00530162(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00530162, FUN_00530162, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sel_00531859+rsrec_007ad638+flag_007ab020")
+GP4_IMPL(0x00530162, GfxDetailMenu_CalcLockMask_Dead, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sel_00531859+rsrec_007ad638+flag_007ab020")

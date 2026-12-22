@@ -7,8 +7,9 @@
 // reset to "<char>" with a terminating 0 at +3 (0x0081e7f5). eax keeps the high half, ah = translated
 // key, al = last translated record byte; esi/edi/ecx are left by the copy or the scan.
 // The flags are those of the final "cmp ah,al" on a match, else of the last "dec ecx".
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052f4b8
-void __cdecl FUN_0052f4b8(gp4::Regs* r) {
+void __cdecl FileDlg_RestoreRememberedPathForDrive_AL(gp4::Regs* r) {
     uint32_t eax = r->eax;
 
     gp4::Regs first = *r;
@@ -56,4 +57,4 @@ void __cdecl FUN_0052f4b8(gp4::Regs* r) {
     r->esi = (uint32_t)(uintptr_t)record;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0052f4b8, FUN_0052f4b8, "regs(eax:u32) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=drives_0082474b+xlat_00833e18")
+GP4_IMPL(0x0052f4b8, FileDlg_RestoreRememberedPathForDrive_AL, "regs(eax:u32) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=drives_0082474b+xlat_00833e18")

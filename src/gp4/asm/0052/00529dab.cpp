@@ -7,8 +7,9 @@
 // store it back (0x00539a13). When the selection byte [0x0081d1eb] is 0xff the value is also stored through the
 // pointer at +0x2e of the record (ebx = that pointer). Other modes leave the flags of `cmp edx, 3`; the flags
 // otherwise are those of the last compare or of the last store routine.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00529dab
-void __cdecl FUN_00529dab(gp4::Regs* r) {
+void __cdecl CarSetupAdv_DecValue_Symmetric_Handler(gp4::Regs* r) {
     const uint32_t mode = r->edx;
     if (mode == 1u) {
         r->edx = 0u;
@@ -48,4 +49,4 @@ void __cdecl FUN_00529dab(gp4::Regs* r) {
     r->ebx = c.ebx;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00529dab, FUN_00529dab, "regs(eax:u32, edx:u32{1,2,3,2,3,0,4}, ebx:ptr[8]:bytes, esi:ptr[0x40]:layout=rec_00529dab) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rec_00529dab")
+GP4_IMPL(0x00529dab, CarSetupAdv_DecValue_Symmetric_Handler, "regs(eax:u32, edx:u32{1,2,3,2,3,0,4}, ebx:ptr[8]:bytes, esi:ptr[0x40]:layout=rec_00529dab) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rec_00529dab")

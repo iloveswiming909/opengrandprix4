@@ -29,8 +29,9 @@ static inline void putNumber(gp4::Regs& c, uint32_t value) {
 // where the type name is entry [record + 5] of the string list at 0x827218 and a pair
 // "<k> <dword at record + 0x28 + 4 * k>" follows for every bit k of the mask byte [record + 6].
 // Registers and flags are what the callees leave.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005311fb
-void __cdecl FUN_005311fb(gp4::Regs* r) {
+void __cdecl GConfig_BuildFileText_ToEDI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -111,4 +112,4 @@ void __cdecl FUN_005311fb(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x005311fb, FUN_005311fb, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=items_0054d7c0; gfields={0x007a97a4:u32{=0,1,2,3}, 0x00838786*8/4:ptr[0x40]:u8{=0,1,2,3,5,6,7,8,9,0xa,0xb,0xc,0xd,0xe,0xf,0x10,0x11,0x12,0x13,0x14,0x20,0x41,0x7f,0x80,0xff}, 0x00827165*4/0x3c:u8{=0,1,2,3}, 0x00827166*4/0x3c:u8, 0x00827164*4/0x3c:u8, 0x00827167*4/0x3c:u8, 0x00827188*4/0x3c:u32, 0x0082718c*4/0x3c:u32, 0x00827190*4/0x3c:u32, 0x00827194*4/0x3c:u32, 0x00827198*4/0x3c:u32, 0x0082719c*4/0x3c:u32}")
+GP4_IMPL(0x005311fb, GConfig_BuildFileText_ToEDI, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=items_0054d7c0; gfields={0x007a97a4:u32{=0,1,2,3}, 0x00838786*8/4:ptr[0x40]:u8{=0,1,2,3,5,6,7,8,9,0xa,0xb,0xc,0xd,0xe,0xf,0x10,0x11,0x12,0x13,0x14,0x20,0x41,0x7f,0x80,0xff}, 0x00827165*4/0x3c:u8{=0,1,2,3}, 0x00827166*4/0x3c:u8, 0x00827164*4/0x3c:u8, 0x00827167*4/0x3c:u8, 0x00827188*4/0x3c:u32, 0x0082718c*4/0x3c:u32, 0x00827190*4/0x3c:u32, 0x00827194*4/0x3c:u32, 0x00827198*4/0x3c:u32, 0x0082719c*4/0x3c:u32}")

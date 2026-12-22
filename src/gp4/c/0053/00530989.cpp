@@ -7,8 +7,9 @@
 // compared with the copy by 0x0054e581). When one matches, ebx = its record (0x827160 + 0x3c * index)
 // and the rest of the line is handed to 0x005309eb; otherwise nothing more happens. Registers and
 // flags are what the loop and the callees leave.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00530989
-void __cdecl FUN_00530989(gp4::Regs* r) {
+void __cdecl GConfig_ParseDeviceLine_ESI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -84,4 +85,4 @@ void __cdecl FUN_00530989(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x00530989, FUN_00530989, "regs(edx:u32, esi:ptr[0x40]:{0:u8{=0x5d,0x5d,0x41,0x42,0x61}, 1*15/1:u8{=0x20,0x61,0x62,0x0d,0x00,0x41,0x41,0x42,0x42,0x61,0x62,0x20,0x5d}}) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x007a97a4:u32{=0,1,2,3,5}, 0x00838786*8/4:ptr[0x40]:u8{=0,0x41,0x42}, 0x0082724b*2/8:ptr[2]:u8{=0x61,0x62}, 0x0082724f*2/8:u32{=1,2,3,4,4,0x100}}")
+GP4_IMPL(0x00530989, GConfig_ParseDeviceLine_ESI, "regs(edx:u32, esi:ptr[0x40]:{0:u8{=0x5d,0x5d,0x41,0x42,0x61}, 1*15/1:u8{=0x20,0x61,0x62,0x0d,0x00,0x41,0x41,0x42,0x42,0x61,0x62,0x20,0x5d}}) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x007a97a4:u32{=0,1,2,3,5}, 0x00838786*8/4:ptr[0x40]:u8{=0,0x41,0x42}, 0x0082724b*2/8:ptr[2]:u8{=0x61,0x62}, 0x0082724f*2/8:u32{=1,2,3,4,4,0x100}}")

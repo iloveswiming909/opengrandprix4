@@ -27,8 +27,9 @@ static inline uint32_t NextNode(uint32_t node) { return GP4_FIELD(uint32_t, node
 // its type mask; an empty or '.' name sets the cancel byte 0x81e4f8. The pool block is released
 // (0x538a24) and CF = cancel (also stored at 0x824566). The final pushal block restores the
 // directory and [0x7ad894] and keeps the mode byte when +0x51 is 0xff.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052e1bc
-void __cdecl FUN_0052e1bc(gp4::Regs* r) {
+void __cdecl FileDlg_RunDialog_ESI(gp4::Regs* r) {
     using namespace gp4::flags;
     gp4::Regs s = *r;
 
@@ -287,4 +288,4 @@ void __cdecl FUN_0052e1bc(gp4::Regs* r) {
     r->ebp = s.ebp;
     r->eflags = s.eflags;
 }
-GP4_IMPL(0x0052e1bc, FUN_0052e1bc, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:ptr[0x60]:layout=recbuf_0052e42f, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pool_005389b9+cell_00845192+rec_0052e42f+lower_00833e18+name_0082471a; emu=skip:win32 SetCurrentDirectoryA")
+GP4_IMPL(0x0052e1bc, FileDlg_RunDialog_ESI, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:ptr[0x60]:layout=recbuf_0052e42f, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pool_005389b9+cell_00845192+rec_0052e42f+lower_00833e18+name_0082471a; emu=skip:win32 SetCurrentDirectoryA")

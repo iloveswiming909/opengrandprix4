@@ -9,8 +9,9 @@
 // row[ecx] + (((next[ecx] - row[ecx]) * parameter + 0x2000) >> 14) with the 64-bit shift keeping only the
 // low 32 bits (the +0x2000 rounding is added to the low dword alone). eax, ebx, ecx, esi and edi are
 // restored; the flags are those of the final `add edx, eax`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00531445
-void __cdecl FUN_00531445(gp4::Regs* r) {
+void __cdecl GfxCalib_EstimateFrameTimeFromCpu_EBX_ECX_RetEDX(gp4::Regs* r) {
     const uint32_t selector = r->ebx;
     const uint32_t column = r->ecx;
 
@@ -48,4 +49,4 @@ void __cdecl FUN_00531445(gp4::Regs* r) {
     r->edx = base + scaled;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(base, scaled));
 }
-GP4_IMPL(0x00531445, FUN_00531445, "regs(ebx:ptr[8]:u32{=0,1,2,0x80000000,0xffffffff}, ecx:u32[0..4]) -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00531445, GfxCalib_EstimateFrameTimeFromCpu_EBX_ECX_RetEDX, "regs(ebx:ptr[8]:u32{=0,1,2,0x80000000,0xffffffff}, ecx:u32[0..4]) -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

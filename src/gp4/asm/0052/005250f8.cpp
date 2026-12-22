@@ -7,8 +7,9 @@
 // difference is taken and, when it reaches the half-lap threshold [0x00866ed8] (signed), is
 // replaced by [0x00866ec4] - |difference| (the way round the other side of the lap); the result
 // goes to eax and ecx and CF is cleared (the other flags are those of the last flag writer).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005250f8
-void __cdecl FUN_005250f8(gp4::Regs* r) {
+void __cdecl TrackCam_SegDistFocusCarToCameraEBX_CF(gp4::Regs* r) {
     const uint32_t table_value = GP4_ARRAY(uint32_t, 0x006f2f6c)[r->ebx];
     const uint32_t car = GP4_GLOBAL(uint32_t, 0x00679d30);
     uint32_t eax = GP4_FIELD(uint32_t, (uint8_t*)car, 0x1c);
@@ -45,4 +46,4 @@ void __cdecl FUN_005250f8(gp4::Regs* r) {
     r->ecx = ecx;
     r->eflags = gp4::flags::merge(r->eflags, f & ~gp4::flags::CF);
 }
-GP4_IMPL(0x005250f8, FUN_005250f8, "regs(ebx:u32[0..63]) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0044334d")
+GP4_IMPL(0x005250f8, TrackCam_SegDistFocusCarToCameraEBX_CF, "regs(ebx:u32[0..63]) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0044334d")

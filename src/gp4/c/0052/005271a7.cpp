@@ -7,8 +7,9 @@
 // [0x00891510] then gives [0x008755ec] = table(angle) and [0x008755e8] = table(0x4000 - angle) via
 // 0x0040119c. Register routine: eax/edx = those two (sign-extended), ebx = l (or 1), ebp = high
 // half of q*q; the flags are those of the last 0x0040119c call.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005271a7
-void __cdecl FUN_005271a7(gp4::Regs* r) {
+void __cdecl Cam_CalcLookDirUnitVectorAndRollSinCos(gp4::Regs* r) {
     const int32_t x = GP4_GLOBAL(int32_t, 0x009630b4);
     const int32_t z = GP4_GLOBAL(int32_t, 0x009630bc);
     const uint64_t horiz = static_cast<uint64_t>(static_cast<int64_t>(z) * z) +
@@ -59,4 +60,4 @@ void __cdecl FUN_005271a7(gp4::Regs* r) {
     r->ebp = static_cast<uint32_t>(static_cast<uint64_t>(qq) >> 32);
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x005271a7, FUN_005271a7, "regs() -> (eax, ebx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x005271a7, Cam_CalcLookDirUnitVectorAndRollSinCos, "regs() -> (eax, ebx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

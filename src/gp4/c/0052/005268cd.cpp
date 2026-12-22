@@ -9,8 +9,9 @@
 // ebx = the step and ebp = the (new) value are left behind, ecx is the last key probe (body only); edi is
 // pushed and popped. The flags are those of the mode compare / test that skipped the body, or of the final
 // lower-limit compare.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005268cd
-void __cdecl FUN_005268cd(gp4::Regs* r) {
+void __cdecl ChaseCam_AdjustZoomByKeys_Unreferenced(gp4::Regs* r) {
     const uint32_t index = (GP4_GLOBAL(uint8_t, 0x0066d7a4) == 0xa0u) ? 1u : 0u;
     r->ebx = GP4_GLOBAL(uint32_t, 0x006f2e90) >> 8;
     r->ebp = GP4_ARRAY(uint32_t, 0x00852dc4)[index];
@@ -62,4 +63,4 @@ void __cdecl FUN_005268cd(gp4::Regs* r) {
     GP4_ARRAY(uint32_t, 0x00852dc4)[index] = r->ebp;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x005268cd, FUN_005268cd, "regs(ecx:u32) -> (ebx, ecx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=gate_0051ae76+keys_008245a0")
+GP4_IMPL(0x005268cd, ChaseCam_AdjustZoomByKeys_Unreferenced, "regs(ecx:u32) -> (ebx, ecx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=gate_0051ae76+keys_008245a0")

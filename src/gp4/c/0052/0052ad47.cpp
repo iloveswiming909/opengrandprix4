@@ -5,8 +5,9 @@
 // hours:minutes:seconds.milliseconds with the script fragments 0x3d/0x3e/0x3f) into the buffer at
 // 0x00823100 with ebp = 0 (no leading zero fields). 0x0052ad57 saves and restores every register but
 // edi, which ends at the terminating NUL; the flags are those it leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052ad47
-void __cdecl FUN_0052ad47(gp4::Regs* r) {
+void __cdecl Text_WriteTimeHMS_EAXms_ToNumBuf(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -17,4 +18,4 @@ void __cdecl FUN_0052ad47(gp4::Regs* r) {
     r->edi = c.edi;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0052ad47, FUN_0052ad47, "regs(eax:u32) -> (ebp, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+script_0052ad37")
+GP4_IMPL(0x0052ad47, Text_WriteTimeHMS_EAXms_ToNumBuf, "regs(eax:u32) -> (ebp, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+script_0052ad37")

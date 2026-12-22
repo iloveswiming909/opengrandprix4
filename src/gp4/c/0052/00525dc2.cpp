@@ -20,13 +20,14 @@ static __declspec(noinline) uint32_t TableByte(uint32_t row, uint32_t column) {
     return GP4_ARRAY(uint8_t, 0x006f3a3c)[column + row * 16u];
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00525dc2
 // pushal wrapper. Unless bit 0x40 of the byte 0x66d7a4 is set, draws a random byte (0x4015dc);
 // below 0x68 it sets 0x852d57 = 0xc0, 0x852d5c = 1 and loads 0x6f3a34 with the table byte at
 // 0x6f3a3c[ecx * 16 + (second draw & 0xf)] (flags: `shl edx, 4` of ecx). Otherwise it sets bit 4
 // of 0x6f3adc, 0x852d57 = 0x80 and 0x852d5c = 0x20 (flags: those of `or byte [0x852d5c], 0x20`).
 // popal restores every GPR; it does not restore flags.
-void __cdecl FUN_00525dc2(gp4::Regs* r) {
+void __cdecl TvDirector_ChooseCameraForShot_ECXcat(gp4::Regs* r) {
     const uint32_t ecx = r->ecx;
     uint32_t flags = 0u;
     bool fallback = true;
@@ -54,4 +55,4 @@ void __cdecl FUN_00525dc2(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00525dc2, FUN_00525dc2, "regs(eax:u32, ecx:u32[0..9]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0062d1b4")
+GP4_IMPL(0x00525dc2, TvDirector_ChooseCameraForShot_ECXcat, "regs(eax:u32, ecx:u32[0..9]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0062d1b4")

@@ -7,8 +7,9 @@
 // nothing, the drive table is searched (0x005370bd); in the other modes the message state byte 0x007aafe0 is forced to
 // 0xff around a pair of 0x0054b0ea calls and 0x0053c8c8 (esi = 0x0081cd60) and then restored; eax is set to 1.
 // The busy byte is lowered again, the handle closed and `cmp eax, 1 ; cmc` leaves CF = (eax >= 1) (unsigned).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00527f12
-void __cdecl FUN_00527f12(gp4::Regs* r) {
+void __cdecl BmpBank_OpenFailedPromptRetry_CF_DeadCode(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -46,4 +47,4 @@ void __cdecl FUN_00527f12(gp4::Regs* r) {
     c.eflags = gp4::flags::merge(c.eflags, arith);
     *r = c;
 }
-GP4_IMPL(0x00527f12, FUN_00527f12, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0054b978+mode_007aafd3+case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+tab_00835846; gfields={0x0081ea40:u32{=0,0,0,1}, 0x008339ae:u8{=0,1,2,3}, 0x00a562e9:u8{=0}, 0x00835846*0x400/4:ptr[64]:layout=msgtxt_00536920, 0x00b2cefc:u32{=0,1}, 0x00b2cf04:u32{=0,0x1234}, 0x008293ec:u32{=0xffffffff,0,1}, 0x008293f4:u32[0..0x3ff], 0x008293f8:u32[0..0x3ff], 0x0081ea08*26/1:u8{=0,1,2,3,4,6,7,8,9,10,11,12,13,14,15,5}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x00527f12, BmpBank_OpenFailedPromptRetry_CF_DeadCode, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0054b978+mode_007aafd3+case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+tab_00835846; gfields={0x0081ea40:u32{=0,0,0,1}, 0x008339ae:u8{=0,1,2,3}, 0x00a562e9:u8{=0}, 0x00835846*0x400/4:ptr[64]:layout=msgtxt_00536920, 0x00b2cefc:u32{=0,1}, 0x00b2cf04:u32{=0,0x1234}, 0x008293ec:u32{=0xffffffff,0,1}, 0x008293f4:u32[0..0x3ff], 0x008293f8:u32[0..0x3ff], 0x0081ea08*26/1:u8{=0,1,2,3,4,6,7,8,9,10,11,12,13,14,15,5}}; emu=skip:win32 PeekMessageA")

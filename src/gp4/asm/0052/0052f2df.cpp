@@ -6,8 +6,9 @@
 // 5 or 6: clears the dword 0x82fd88. Every other value does nothing. All registers come back unchanged
 // (popal does not restore flags): the flags are those of `or ecx,ecx` on the 2 path and of the last
 // compare (`cmp edx,5` for 5, else `cmp edx,6`) on the others.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052f2df
-void __cdecl FUN_0052f2df(gp4::Regs* r) {
+void __cdecl FileDlg_Item_ParentFolder_Handler(gp4::Regs* r) {
     const uint32_t key = r->edx;
     uint32_t flags;
     if (key == 2u) {
@@ -29,4 +30,4 @@ void __cdecl FUN_0052f2df(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0052f2df, FUN_0052f2df, "regs(edx:u32{=2,5,6,0,1,3,7}) -> (cf, pf, af, zf, sf, of); globals=layout=kind_0052f44d")
+GP4_IMPL(0x0052f2df, FileDlg_Item_ParentFolder_Handler, "regs(edx:u32{=2,5,6,0,1,3,7}) -> (cf, pf, af, zf, sf, of); globals=layout=kind_0052f44d")

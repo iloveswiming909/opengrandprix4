@@ -5,8 +5,9 @@
 // the byte 0x008245a2 sets bit 15 of the stored word. The cursor wraps to the ring start at
 // 0x00824648; when the advanced cursor would meet the read cursor the queue is full and the word
 // is dropped.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052d777
-void __stdcall FUN_0052d777(int key) {
+void __stdcall KeyQueue_PushEventWord(int key) {
     if (GP4_GLOBAL(uint8_t, 0x00824648) != 0xffu) {
         return;
     }
@@ -24,4 +25,4 @@ void __stdcall FUN_0052d777(int key) {
         GP4_GLOBAL(uint32_t, 0x008245c0) = next;
     }
 }
-GP4_IMPL(0x0052d777, FUN_0052d777, "stdcall(i32) -> void; globals=fuzz:i32+layout=keyq_008245c0")
+GP4_IMPL(0x0052d777, KeyQueue_PushEventWord, "stdcall(i32) -> void; globals=fuzz:i32+layout=keyq_008245c0")

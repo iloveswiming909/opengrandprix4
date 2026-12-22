@@ -9,12 +9,13 @@ struct Unknown_006f306c {
     int16_t W08;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00524fa4
 // Selects entry [0x00679bd8] of the pointer table at 0x006f306c, remembers it in 0x00679be0 and
 // scales three of its words: [0x006f3b00] = W04 << 6, [0x006f3b04] = W06 << 3,
 // [0x006f3b08] = W08 << 6. Hand-written register code: ebx = the index, edi = the entry pointer,
 // eax = the last scaled value, flags are those of the final `shl eax, 6`.
-void __cdecl FUN_00524fa4(gp4::Regs* r) {
+void __cdecl TrackCam_SetLookTargetToFixedSeg(gp4::Regs* r) {
     const uint32_t index = GP4_GLOBAL(uint32_t, 0x00679bd8);
     const Unknown_006f306c* entry = GP4_ARRAY(Unknown_006f306c*, 0x006f306c)[index];
     GP4_GLOBAL(const Unknown_006f306c*, 0x00679be0) = entry;
@@ -36,4 +37,4 @@ void __cdecl FUN_00524fa4(gp4::Regs* r) {
     r->edi = (uint32_t)(uintptr_t)entry;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00524fa4, FUN_00524fa4, "regs() -> (eax, ebx, edi, cf, pf, af, zf, sf, of); globals=layout=ptrtab_00524fa4")
+GP4_IMPL(0x00524fa4, TrackCam_SetLookTargetToFixedSeg, "regs() -> (eax, ebx, edi, cf, pf, af, zf, sf, of); globals=layout=ptrtab_00524fa4")

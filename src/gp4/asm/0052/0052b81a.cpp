@@ -8,8 +8,9 @@
 // 0xff around the poll: with [0x007ab0f1] == 0xff by 0x00534bbb alone, else by 0x00534b79 then 0x00534b9a.
 // The byte 0x00828168 is cleared again. Every register is restored; the flags are those the last callee (or
 // the `or edx, edx`) leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052b81a
-void __cdecl FUN_0052b81a(gp4::Regs* r) {
+void __cdecl JoyCal_RunCalibrationForAxisMask_EDX(gp4::Regs* r) {
     const uint32_t mask = r->edx;
     GP4_GLOBAL(uint32_t, 0x00828164) = mask;
     GP4_GLOBAL(uint32_t, 0x007a93c8) = 0xfffu;
@@ -48,4 +49,4 @@ void __cdecl FUN_0052b81a(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0052b81a, FUN_0052b81a, "regs(edx:u32{=0,0x1000,0x2000,0x40}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tab_00835846; gfields={0x007ab0f1:u8{=0,1,0xff}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0052b81a, JoyCal_RunCalibrationForAxisMask_EDX, "regs(edx:u32{=0,0x1000,0x2000,0x40}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tab_00835846; gfields={0x007ab0f1:u8{=0,1,0xff}}; emu=skip:win32 PeekMessageA")

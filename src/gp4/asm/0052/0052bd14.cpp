@@ -5,8 +5,9 @@
 // 0x0081d62e: CF = 1 when it is (`stc`), CF = 0 otherwise (`clc`). The other flags are those of the last
 // compare: `cmp al, [ebx]` for a hit in the six bytes, `cmp byte [0x81d62e], 0` when that byte is zero,
 // else `cmp al, [0x81d62e]`. ebx and ecx are saved and restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052bd14
-void __cdecl FUN_0052bd14(gp4::Regs* r) {
+void __cdecl ControlSet_IsCodeInUseByEditFields_AL_CF(gp4::Regs* r) {
     const uint32_t al = r->eax & 0xffu;
     const uint8_t* options = GP4_ARRAY(const uint8_t, 0x0081d60f);
     uint32_t arith;
@@ -31,4 +32,4 @@ void __cdecl FUN_0052bd14(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, (arith & ~static_cast<uint32_t>(gp4::flags::CF)) | carry);
 }
-GP4_IMPL(0x0052bd14, FUN_0052bd14, "regs(eax:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=set_0081d60f")
+GP4_IMPL(0x0052bd14, ControlSet_IsCodeInUseByEditFields_AL_CF, "regs(eax:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=set_0081d60f")

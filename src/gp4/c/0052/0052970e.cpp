@@ -6,8 +6,9 @@
 // 0x00823100: script id 0x1aa (0x0054d798), the space terminator (0x0054da9d), and script id
 // [[esi + 0xe]] + 0xaaf (0x0054d798). popal restores every register, then the menu-item blit 0x0053c135
 // draws the item at esi; the flags are those it leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052970e
-void __cdecl FUN_0052970e(gp4::Regs* r) {
+void __cdecl CarSetupAdv_TrackTitle_Draw(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.eax = 0x7fffu;
     gp4::call_regs(0x0054cc96, c);
@@ -27,4 +28,4 @@ void __cdecl FUN_0052970e(gp4::Regs* r) {
     gp4::call_regs(0x0053c135, f);
     r->eflags = gp4::flags::merge(r->eflags, f.eflags);
 }
-GP4_IMPL(0x0052970e, FUN_0052970e, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32, esi:ptr[0x40]:layout=rec_005297ba+item_0053a393) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+script_0054d798+script_all_00835846")
+GP4_IMPL(0x0052970e, CarSetupAdv_TrackTitle_Draw, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32, esi:ptr[0x40]:layout=rec_005297ba+item_0053a393) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+script_0054d798+script_all_00835846")

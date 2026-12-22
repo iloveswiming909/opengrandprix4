@@ -21,8 +21,9 @@ struct Record {
 // +8 (or zeroed when the byte +0x1d is not 0xff), then the 0x38 record bytes are copied to
 // 0x007ad7f8 (`rep movsb`) and 0x00530012 refreshes the reciprocal. popal restores every general
 // register; the flags are those 0x00530012 leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005303f7
-void __cdecl FUN_005303f7(gp4::Regs* r) {
+void __cdecl GfxDetail_CopyProfileToActiveSettings(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -59,4 +60,4 @@ void __cdecl FUN_005303f7(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x005303f7, FUN_005303f7, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sel_00531859+rsrec_007ad638")
+GP4_IMPL(0x005303f7, GfxDetail_CopyProfileToActiveSettings, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sel_00531859+rsrec_007ad638")

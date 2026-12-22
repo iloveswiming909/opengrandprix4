@@ -5,8 +5,9 @@
 // saved on entry and restored on exit). A record whose byte +5 is 1 is handed (ebx, ecx) to 0x00530c2d,
 // which leaves the other registers and the flags as it likes. The flags on return are those of the
 // final `dec ecx` (CF kept from the last `add ebx, 0x3c`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00530c0d
-void __cdecl FUN_00530c0d(gp4::Regs* r) {
+void __cdecl GfxCalib_AutoTestAllUntestedRecords(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -30,4 +31,4 @@ void __cdecl FUN_00530c0d(gp4::Regs* r) {
     r->ebx = savedEbx;
     r->ecx = savedEcx;
 }
-GP4_IMPL(0x00530c0d, FUN_00530c0d, "regs() -> (eax, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x00827165*3/0x3c:u8{=0,1,5}}")
+GP4_IMPL(0x00530c0d, GfxCalib_AutoTestAllUntestedRecords, "regs() -> (eax, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x00827165*3/0x3c:u8{=0,1,5}}")

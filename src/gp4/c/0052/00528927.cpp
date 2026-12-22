@@ -5,8 +5,9 @@
 // ebx = 0xb when bit [0x0081d1d4] of the mask byte [0x0081d1d7] is set (`1 << cl` is an 8-bit shift), else 0;
 // eax = ebx, plus 0x1dc00 when the byte [0x0081d1d6] is nonzero and plus 0x20000 when the byte [0x0081d1e9]
 // is zero. popal restores every register, so only the flags 0x0053e4db leaves survive.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00528927
-void __cdecl FUN_00528927(gp4::Regs* r) {
+void __cdecl CarSetupStart_UpdateItemLocks(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -30,4 +31,4 @@ void __cdecl FUN_00528927(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00528927, FUN_00528927, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=menu_00529408+mask_0081d1d7")
+GP4_IMPL(0x00528927, CarSetupStart_UpdateItemLocks, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=menu_00529408+mask_0081d1d7")

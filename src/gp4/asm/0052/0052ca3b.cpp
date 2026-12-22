@@ -11,8 +11,9 @@
 // while kinds 1 and 2 call the empty routines 0x0054d707 / 0x0054d708; then the text is printed with
 // 0x0054d211. pushal/popal restore every register; the flags are those of the loop's final
 // `cmp byte [edi], 3`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0052ca3b
-void __cdecl FUN_0052ca3b(gp4::Regs* r) {
+void __cdecl Credits_ScrollListItemDraw(gp4::Regs* r) {
     const uint32_t record = r->esi;
 
     gp4::Regs c = *r;
@@ -65,4 +66,4 @@ void __cdecl FUN_0052ca3b(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(kind, 3u));
 }
-GP4_IMPL(0x0052ca3b, FUN_0052ca3b, "regs(esi:ptr[0x10]:{4:u16,6:u16,8:u16,0xa:u16}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+textout_0054d211+script_all_00835846; gfields={0x0081dca5*5/0x10:u8{=0,1,2,3}, 0x0081dcf5:u8{=3}, 0x0081dca7*5/0x10:u16{=0x7fff,0x1234,0}, 0x0081dca9*5/0x10:i32{=0,5,-5,0x20}, 0x0081dcad*5/0x10:i32{=-0x30,-0x10,0,0x10,0x30,0x100}, 0x0081dcb1*5/0x10:u32{=0,1,2,0x100,0xc3f}, 0x0081e2b9:i32{=0,0x10,-0x10,0x40}, 0x00822248:i32{=0,100,0x4000,0x8000,0x10000,0x10100}}")
+GP4_IMPL(0x0052ca3b, Credits_ScrollListItemDraw, "regs(esi:ptr[0x10]:{4:u16,6:u16,8:u16,0xa:u16}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9+textout_0054d211+script_all_00835846; gfields={0x0081dca5*5/0x10:u8{=0,1,2,3}, 0x0081dcf5:u8{=3}, 0x0081dca7*5/0x10:u16{=0x7fff,0x1234,0}, 0x0081dca9*5/0x10:i32{=0,5,-5,0x20}, 0x0081dcad*5/0x10:i32{=-0x30,-0x10,0,0x10,0x30,0x100}, 0x0081dcb1*5/0x10:u32{=0,1,2,0x100,0xc3f}, 0x0081e2b9:i32{=0,0x10,-0x10,0x40}, 0x00822248:i32{=0,100,0x4000,0x8000,0x10000,0x10100}}")
