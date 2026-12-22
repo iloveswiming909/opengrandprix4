@@ -607,6 +607,23 @@ class Takeover(unittest.TestCase):
         self.assertEqual(D.parse_summary(D.claude_log(log)[0])["accepted"], ["0x1"])
         self.assertIn("CAP=4", D.build_prompt(self.root, "cc1", D.Job("band", "", 1, 1, 4, "sonnet", "big"), "claude"))
 
+    def test_a_model_back_from_a_limit_gets_one_worker_until_it_is_proven(self):
+        drv = self.driver(oc_models="m1", prefer="opencode")
+        now = time.time()
+        drv.ensure_control(now)
+        b = drv.backends["opencode"]
+        drv.model_out["opencode/m1"] = now - 1
+        self.assertEqual(drv.next_model(b), "opencode/m1")
+        w = self.worker(drv, "opencode/m1", '{"agent": "oc901", "accepted": []}')
+        drv.running = [w]
+        self.assertIsNone(drv.next_model(b))                       # the slot can go to Claude
+        w.started -= D.PROVEN_S + 1
+        self.assertEqual(drv.next_model(b), "opencode/m1")
+        w.started, drv.running = now, []
+        drv.finish(w, 0, False)
+        drv.running = [self.worker(drv, "opencode/m1")]
+        self.assertEqual(drv.next_model(b), "opencode/m1")
+
     def test_a_claim_line_is_not_a_summary(self):
         claim = '{"agent": "oc901", "empty": false, "claimed": [{"addr": "0x00401000"}]}'
         self.assertIsNone(D.parse_summary(claim))
