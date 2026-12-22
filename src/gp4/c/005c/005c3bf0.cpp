@@ -1,6 +1,6 @@
 #include <gp4/gp4.h>
 
-#define DAT_00b2ec24 GP4_GLOBAL(int32_t, 0x00b2ec24)
+#define g_nMenuGpm_FileVersion GP4_GLOBAL(int32_t, 0x00b2ec24)
 #define DAT_00b47610 GP4_GLOBAL(int32_t, 0x00b47610)
 #define DAT_00b47614 GP4_GLOBAL(uint32_t, 0x00b47614)
 
@@ -19,16 +19,17 @@ struct Unknown_005c3bf0 {
 };
 #pragma pack(pop)
 
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nMenuGpm_FileVersion.
 // FUNCTION: GP4 0x005c3bf0
 uint8_t __fastcall FUN_005c3bf0(Unknown_005c3bf0* self, void* /*edx*/, int32_t handle, int32_t count, int32_t value) {
     self->Field20 = static_cast<uint32_t>(value);
-    if (count != 0 && DAT_00b2ec24 >= 0x40d) {
+    if (count != 0 && g_nMenuGpm_FileVersion >= 0x40d) {
         gp4::cdecl_<0x005c2890, uint32_t>(reinterpret_cast<uint8_t*>(&self->Field1c), 4, 1, handle);
     }
     int32_t remaining = count;
     while (remaining > 0) {
         Item_005c3bf0* item;
-        if (DAT_00b2ec24 < 0x443) {
+        if (g_nMenuGpm_FileVersion < 0x443) {
             int32_t alloc = gp4::cdecl_<0x00446a40, int32_t>(0xf0);
             if (alloc == 0) {
                 item = nullptr;

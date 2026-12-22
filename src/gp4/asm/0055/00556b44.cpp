@@ -74,8 +74,9 @@ inline void DecodeSegment(gp4::Regs& c) {
 
 }  // namespace
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00556b44
-void __cdecl FUN_00556b44(gp4::Regs* r) {
+void __cdecl TrackBuild_ParseSectorAndCmdStream(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -139,4 +140,4 @@ void __cdecl FUN_00556b44(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(c.eflags, gp4::flags::sub16(0xffffu, 0xffffu));
 }
-GP4_IMPL(0x00556b44, FUN_00556b44, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32, esi:ptr[0x20]:{0:u16{=0x8300,0x8301,0x8340,0x83ff,0x8400,0x84c5}, 2:u16{=1,2,3}, 4*4/2:u16, 12:u16{=1,2,3,0xffff}, 14*4/2:u16, 22:u16{=0xffff}}, edi:rec[0x8943a0,0x160,0..26]) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=seed_0062d1b4+nib_00870618+chan_0055ae63+mask_0055a082+multiply_0040ce7b+lerp_00556791+ring_008943a0+ring_0043d30c+bits_0055616f+flags2c_0055774b+ctr_00557f2e+rec2b_00556d1b+ptr_0086850c+hwm_00557f0e+masks_008705f4; gfields={0x0086857c:u8{=1,2,3}, 0x00852c38:u8{=0,1}, 0x00874b64:u8{0xff,0,1}, 0x00874b65:u8{0xff,0,1}}")
+GP4_IMPL(0x00556b44, TrackBuild_ParseSectorAndCmdStream, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32, esi:ptr[0x20]:{0:u16{=0x8300,0x8301,0x8340,0x83ff,0x8400,0x84c5}, 2:u16{=1,2,3}, 4*4/2:u16, 12:u16{=1,2,3,0xffff}, 14*4/2:u16, 22:u16{=0xffff}}, edi:rec[0x8943a0,0x160,0..26]) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=seed_0062d1b4+nib_00870618+chan_0055ae63+mask_0055a082+multiply_0040ce7b+lerp_00556791+ring_008943a0+ring_0043d30c+bits_0055616f+flags2c_0055774b+ctr_00557f2e+rec2b_00556d1b+ptr_0086850c+hwm_00557f0e+masks_008705f4; gfields={0x0086857c:u8{=1,2,3}, 0x00852c38:u8{=0,1}, 0x00874b64:u8{0xff,0,1}, 0x00874b65:u8{0xff,0,1}}")

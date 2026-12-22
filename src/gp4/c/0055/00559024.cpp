@@ -9,8 +9,9 @@ extern "C" void __cdecl __debugbreak(void);
 // int3. eax returns the slot used (the old counter); edx is the staging dword 0x00962fa0 with its
 // low word replaced by the word 0x00962fa4 (`mov dx, ...`); the flags are those of `mul edx`
 // (index * 10): CF = OF = high half nonzero, AF = 0, ZF/SF/PF of the low half.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00559024
-void __cdecl FUN_00559024(gp4::Regs* r) {
+void __cdecl TrackTex_AddTexRecordFromE9_RetEAX(gp4::Regs* r) {
     const uint32_t index = GP4_GLOBAL(uint32_t, 0x009559f4);
     if (index + 1u >= 0x200u) {
         __debugbreak();
@@ -35,4 +36,4 @@ void __cdecl FUN_00559024(gp4::Regs* r) {
     r->edx = (middle & 0xffff0000u) | tail;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00559024, FUN_00559024, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=count_009559f4")
+GP4_IMPL(0x00559024, TrackTex_AddTexRecordFromE9_RetEAX, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=count_009559f4")

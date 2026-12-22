@@ -16,8 +16,9 @@ static inline uint32_t Span(uint32_t start, uint32_t end, uint32_t bits) {
     return record;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005561d3
-void __cdecl FUN_005561d3(gp4::Regs* r) {
+void __cdecl PitLane_SetSeg48SideBitsByZoneAndMarks96_97(gp4::Regs* r) {
     const uint32_t b1 = GP4_GLOBAL(uint32_t, 0x00866ed0);
     const uint32_t b2 = GP4_GLOBAL(uint32_t, 0x00868518);
     const uint32_t b3 = GP4_GLOBAL(uint32_t, 0x0086851c);
@@ -32,4 +33,4 @@ void __cdecl FUN_005561d3(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(last, b5));
 }
-GP4_IMPL(0x005561d3, FUN_005561d3, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=pit_0055a9f8+state_004154d5+bounds_00406a57+lane48_005561d3")
+GP4_IMPL(0x005561d3, PitLane_SetSeg48SideBitsByZoneAndMarks96_97, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=pit_0055a9f8+state_004154d5+bounds_00406a57+lane48_005561d3")

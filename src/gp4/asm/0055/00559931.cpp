@@ -8,8 +8,9 @@
 // with count) overflows count. Wrapped in pushal/popal, so every register is preserved; popal does
 // not restore the flags, which stay those of the last `cmp edi, [0x00866ecc]` (or of `or ecx,ecx`
 // when count is zero).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00559931
-void __cdecl FUN_00559931(gp4::Regs* r) {
+void __cdecl TrackSeg_LinkRangesProportional_Seg44(gp4::Regs* r) {
     const uint32_t count = r->eax;
     const uint32_t step = r->edx;
     uint32_t ebx = r->ebx;
@@ -48,4 +49,4 @@ void __cdecl FUN_00559931(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00559931, FUN_00559931, "regs(eax:u32[0..40], edx:u32[0..40], ebx:rec[0x8943a0,0x160,0..3], edi:rec[0x8943a0,0x160,0..3]) -> (cf, pf, af, zf, sf, of); globals=layout=records_008943a0")
+GP4_IMPL(0x00559931, TrackSeg_LinkRangesProportional_Seg44, "regs(eax:u32[0..40], edx:u32[0..40], ebx:rec[0x8943a0,0x160,0..3], edi:rec[0x8943a0,0x160,0..3]) -> (cf, pf, af, zf, sf, of); globals=layout=records_008943a0")

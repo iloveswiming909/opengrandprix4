@@ -25,7 +25,7 @@ struct Unknown_005a9190 {
 typedef void(__fastcall* Slot_t)(Unknown_005a9190*, void*);
 
 // FUNCTION: GP4 0x005a9190
-void __fastcall FUN_005a9190(Unknown_005a9190* self, void* /*edx*/) {
+void __fastcall SoundBank_RefreshEntry(Unknown_005a9190* self, void* /*edx*/) {
     reinterpret_cast<Slot_t>(self->Vtable[0xc / 4])(self, nullptr);
     void* obj = self->Sub08->Obj04;
     if (obj == nullptr) {
@@ -63,4 +63,4 @@ void __fastcall FUN_005a9190(Unknown_005a9190* self, void* /*edx*/) {
         reinterpret_cast<Slot_t>(self->Vtable[0x13c / 4])(self, nullptr);
     }
 }
-GP4_IMPL(0x005a9190, FUN_005a9190, "thiscall(ptr[0x100]:{0:ptr[0x200]:{4:u32{=0x005cb680}, 0xc:u32{=0x005cb680}, 0x14:u32{=0x005cb680}, 0x13c:u32{=0x005cb680}}, 8:ptr[8]:{4:nptr[0x20]:{8:ptr[0x18]:{0:u32{=0x005f9a10}, 4:u16[0..8], 6:u16[1..3], 8:ptr[0x10]:{0*4/4:nptr[0x100]:{*bytes, 0x54:u16{=0xffff,0,1,2}}}, 0xc:ptr[0x20]:u16[1..4]}, 0xc:nptr[0x18]:{0:u32{=0x005f9a10}, 4:u16[0..8], 6:u16[1..3], 8:ptr[0x10]:{0*4/4:nptr[0x100]:{*bytes, 0x54:u16{=0xffff,0,1,2}}}, 0xc:ptr[0x20]:u16[1..4]}}}, 0x18:ptr[0x80]:{0*4/4:nptr[0x40]:{4:u16{0,1,2}}}, 0xe8:u8{0,1}}) -> void")
+GP4_IMPL(0x005a9190, SoundBank_RefreshEntry, "thiscall(ptr[0x100]:{0:ptr[0x200]:{4:u32{=0x005cb680}, 0xc:u32{=0x005cb680}, 0x14:u32{=0x005cb680}, 0x13c:u32{=0x005cb680}}, 8:ptr[8]:{4:nptr[0x20]:{8:ptr[0x18]:{0:u32{=0x005f9a10}, 4:u16[0..8], 6:u16[1..3], 8:ptr[0x10]:{0*4/4:nptr[0x100]:{*bytes, 0x54:u16{=0xffff,0,1,2}}}, 0xc:ptr[0x20]:u16[1..4]}, 0xc:nptr[0x18]:{0:u32{=0x005f9a10}, 4:u16[0..8], 6:u16[1..3], 8:ptr[0x10]:{0*4/4:nptr[0x100]:{*bytes, 0x54:u16{=0xffff,0,1,2}}}, 0xc:ptr[0x20]:u16[1..4]}}}, 0x18:ptr[0x80]:{0*4/4:nptr[0x40]:{4:u16{0,1,2}}}, 0xe8:u8{0,1}}) -> void")

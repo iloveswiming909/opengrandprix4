@@ -9,8 +9,9 @@
 // first copy is subtracted from it componentwise (0x0087064c.. = new - old). eax/ebx/ecx/edi are left as the
 // loop leaves them (ebx = 0x0087064c, ecx = 0, edi = [0x00874b20]); the flags are those of the last
 // `add ebx, 4`, a constant.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00559411
-void __cdecl FUN_00559411(gp4::Regs* r) {
+void __cdecl TrackJoin_CalcClosingErrorEndToTarget(gp4::Regs* r) {
     uint32_t* vec = &GP4_GLOBAL(uint32_t, 0x00870640);
 
     const uint16_t* src = reinterpret_cast<const uint16_t*>(static_cast<uintptr_t>(GP4_GLOBAL(uint32_t, 0x00874b1c)));
@@ -44,4 +45,4 @@ void __cdecl FUN_00559411(gp4::Regs* r) {
     r->ecx = 0;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(vec)) + 8u, 4u));
 }
-GP4_IMPL(0x00559411, FUN_00559411, "regs() -> (eax, ebx, ecx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=recs_00554817")
+GP4_IMPL(0x00559411, TrackJoin_CalcClosingErrorEndToTarget, "regs() -> (eax, ebx, ecx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=recs_00554817")

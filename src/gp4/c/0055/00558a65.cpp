@@ -7,8 +7,9 @@ extern "C" void __cdecl __debugbreak(void);
 // two (flags of that add). In mode 2 the word at esi is read into ax (the rest of eax is kept), esi
 // advances by two and the word must be 4 (cmp ax, 4: the flags of that compare): 0x868584 is then set
 // to 0xff; any other word runs into the int3 assertion.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00558a65
-void __cdecl FUN_00558a65(gp4::Regs* r) {
+void __cdecl TrackCmd_OpCE_SetSeg64Bit4FromHere(gp4::Regs* r) {
     const uint32_t before = r->esi;
     if (GP4_GLOBAL(uint8_t, 0x0086857c) != 2) {
         r->esi = before + 2u;
@@ -25,4 +26,4 @@ void __cdecl FUN_00558a65(gp4::Regs* r) {
     }
     GP4_GLOBAL(uint8_t, 0x00868584) = 0xffu;
 }
-GP4_IMPL(0x00558a65, FUN_00558a65, "regs(eax:u32, esi:ptr[8]:u16{=4}) -> (eax, esi, cf, pf, af, zf, sf, of); globals=layout=mode_0086857c")
+GP4_IMPL(0x00558a65, TrackCmd_OpCE_SetSeg64Bit4FromHere, "regs(eax:u32, esi:ptr[8]:u16{=4}) -> (eax, esi, cf, pf, af, zf, sf, of); globals=layout=mode_0086857c")

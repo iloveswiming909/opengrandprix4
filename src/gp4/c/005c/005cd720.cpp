@@ -20,7 +20,7 @@ typedef void(__stdcall* OutputDebugStringA_fn)(const char*);
 
 // Releases an image's vertex buffer and its owned buffer.
 // FUNCTION: GP4 0x005cd720
-int32_t __fastcall FUN_005cd720(Unknown_005cd720* self, void* /*edx*/) {
+int32_t __fastcall ImageBuffer_Release(Unknown_005cd720* self, void* /*edx*/) {
     gp4::thiscall_<0x005b7f30, int32_t>((void*)0x00b2e5b0, self->Texture14);
     GP4_D3D_DEVICE->SetStreamSource(0, nullptr, 0);
     if (self->Vertices00 != nullptr) {
@@ -40,4 +40,4 @@ int32_t __fastcall FUN_005cd720(Unknown_005cd720* self, void* /*edx*/) {
     self->Buffer1c = nullptr;
     return result;
 }
-GP4_IMPL(0x005cd720, FUN_005cd720, "thiscall(ptr[0x100]:{0*4/4:nptr[16]:com=IDirect3DVertexBuffer8, 0x14:u32{=0,1,2}, 0x1c:nptr[0x40]:bytes}) -> i32; globals=layout=d3ddev_00b2e808; comfail=off")
+GP4_IMPL(0x005cd720, ImageBuffer_Release, "thiscall(ptr[0x100]:{0*4/4:nptr[16]:com=IDirect3DVertexBuffer8, 0x14:u32{=0,1,2}, 0x1c:nptr[0x40]:bytes}) -> i32; globals=layout=d3ddev_00b2e808; comfail=off")

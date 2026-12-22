@@ -10,8 +10,9 @@
 //               [0x866ec0]; the byte goes to record + 0x16.
 // ebx keeps the wrapped record, ax holds w. The flags are those of the last cmp / sub / add
 // (`add esi, 2` alone in any other mode).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00556e7c
-void __cdecl FUN_00556e7c(gp4::Regs* r) {
+void __cdecl TrackCmd_Op90_91_SetSeg16or17ByteAtDistance(gp4::Regs* r) {
     if (GP4_GLOBAL(uint8_t, 0x0086857c) != 2) {
         const uint32_t before = r->esi;
         r->esi = before + 2u;
@@ -45,4 +46,4 @@ void __cdecl FUN_00556e7c(gp4::Regs* r) {
     r->ebx = rec;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00556e7c, FUN_00556e7c, "regs(eax:u32, ecx:u32{0x11,0x10,0x12,0}, ebx:rec[0x8943a0,0x160,0..29], esi:ptr[8]:u16[0..31]) -> (eax, edx, ebx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+ring_0043d30c+end_00556e7c")
+GP4_IMPL(0x00556e7c, TrackCmd_Op90_91_SetSeg16or17ByteAtDistance, "regs(eax:u32, ecx:u32{0x11,0x10,0x12,0}, ebx:rec[0x8943a0,0x160,0..29], esi:ptr[8]:u16[0..31]) -> (eax, edx, ebx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+ring_0043d30c+end_00556e7c")

@@ -3,6 +3,7 @@
 
 extern "C" void __cdecl __debugbreak(void);
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005576e8
 // Mirror of 0x00557685 with the two counters swapped: when the mode byte 0x86857c is 3 (else only
 // esi += 2) the stack counter 0x871c80 is incremented (>= 0x80 is an int3 assertion) and copied to
@@ -12,7 +13,7 @@ extern "C" void __cdecl __debugbreak(void);
 // the word table 0x871b72 and esi advances by 2. The status bits are then spread by 0x5577ac.
 // eax ends as (dword 0x871c84 & 0xffff0000) | the word, edx as the counter; ecx is pushed/popped;
 // the flags are the callee's (or those of `add esi, 2` when the mode is not 3).
-void __cdecl FUN_005576e8(gp4::Regs* r) {
+void __cdecl TrackCmd_OpC1_AddProfileKeyRight(gp4::Regs* r) {
     if (GP4_GLOBAL(uint8_t, 0x0086857c) != 3u) {
         const uint32_t before = r->esi;
         r->esi = before + 2u;
@@ -50,4 +51,4 @@ void __cdecl FUN_005576e8(gp4::Regs* r) {
     r->esi = c.esi;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x005576e8, FUN_005576e8, "regs(ebx:rec[0x8943a0,0x160,0..29], esi:ptr[0x10]:bytes) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+bits_0055616f+mode_0086857c+stack_0055753f")
+GP4_IMPL(0x005576e8, TrackCmd_OpC1_AddProfileKeyRight, "regs(ebx:rec[0x8943a0,0x160,0..29], esi:ptr[0x10]:bytes) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+bits_0055616f+mode_0086857c+stack_0055753f")

@@ -10,8 +10,9 @@
 // (dl) for odd k, the high nibble (dh) for even k. ebx and edi are restored; ecx = 0x10, ebp = 0, ax
 // = the mask, dx = dh:dl and the flags are those of the last `dec ebp` (CF kept from the final
 // compare / subtraction of the ring wrap).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055866c
-void __cdecl FUN_0055866c(gp4::Regs* r) {
+void __cdecl TrackCmd_OpCD_SetShadeNibblesForRange(gp4::Regs* r) {
     const uint32_t source = r->esi;
     r->esi = source + 6u;
     if (GP4_GLOBAL(uint8_t, 0x0086857c) != 2u) {
@@ -60,4 +61,4 @@ void __cdecl FUN_0055866c(gp4::Regs* r) {
     r->ebp = 0u;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0055866c, FUN_0055866c, "regs(eax:u32, ebx:rec[0x8943a0,0x160,0..29], edx:u32, esi:ptr[8]:layout=stream_0055866c) -> (eax, ecx, edx, esi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+mode_0086857c+stream_0055866c")
+GP4_IMPL(0x0055866c, TrackCmd_OpCD_SetShadeNibblesForRange, "regs(eax:u32, ebx:rec[0x8943a0,0x160,0..29], edx:u32, esi:ptr[8]:layout=stream_0055866c) -> (eax, ecx, edx, esi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+mode_0086857c+stream_0055866c")

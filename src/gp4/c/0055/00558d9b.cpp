@@ -10,8 +10,9 @@ extern "C" void __cdecl __debugbreak(void);
 // assertion fires when it reaches 0x738fe4) and its length from 0x6f6dc4 to [0x9559ec].
 // pushal/popal wrapper: every GPR is restored; the flags are those of the closing
 // `sub edi, 0x6f6dc4`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00558d9b
-void __cdecl FUN_00558d9b(gp4::Regs* r) {
+void __cdecl TrackTex_FillPerSegSlotTableFromDefaultSets(gp4::Regs* r) {
     uint32_t dest = 0x006f6dc4u;
     uint32_t rec = GP4_GLOBAL(uint32_t, 0x00866ec0);
     do {
@@ -32,4 +33,4 @@ void __cdecl FUN_00558d9b(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x009559ec) = dest - 0x006f6dc4u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(dest, 0x006f6dc4u));
 }
-GP4_IMPL(0x00558d9b, FUN_00558d9b, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+ring_0043d30c+segs_00558d9b+src_00558d9b")
+GP4_IMPL(0x00558d9b, TrackTex_FillPerSegSlotTableFromDefaultSets, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+ring_0043d30c+segs_00558d9b+src_00558d9b")

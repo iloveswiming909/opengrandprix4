@@ -5,8 +5,9 @@
 // "word pairs swapped into a dword" values (first word in the high half) at 0x00852d0c,
 // 0x00852d10 and 0x00852d14; eax is left holding the last of them. esi advances by 0xc in
 // both cases and the flags are those of that `add esi, 0xc`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00557c78
-void __cdecl FUN_00557c78(gp4::Regs* r) {
+void __cdecl TrackCmd_OpF6_SetSegAbsCentreXYZ(gp4::Regs* r) {
     const uint32_t esi_in = r->esi;
     if (GP4_GLOBAL(uint8_t, 0x0086857c) == 1u) {
         const uint16_t* words = reinterpret_cast<const uint16_t*>(static_cast<uintptr_t>(esi_in));
@@ -21,4 +22,4 @@ void __cdecl FUN_00557c78(gp4::Regs* r) {
     r->esi = esi_in + 0xcu;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(esi_in, 0xcu));
 }
-GP4_IMPL(0x00557c78, FUN_00557c78, "regs(eax:u32, esi:ptr[0x14]:bytes) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00557c78, TrackCmd_OpF6_SetSegAbsCentreXYZ, "regs(eax:u32, esi:ptr[0x14]:bytes) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -7,8 +7,9 @@
 // ax, so a count of 0 runs 65536 times), wrapping by the ring wrap length [0x866ebc] once ebx
 // reaches the ring end [0x866eb8]. Leaves ax = 0; the flags are those of the last `dec ax`
 // (CF kept from the last cmp / sub). In any other mode only esi += 4 happens.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00558c02
-void __cdecl FUN_00558c02(gp4::Regs* r) {
+void __cdecl TrackCmd_OpDD_SetSeg64Bit40RangeAndValue(gp4::Regs* r) {
     if (GP4_GLOBAL(uint8_t, 0x0086857c) != 2) {
         const uint32_t before = r->esi;
         r->esi = before + 4u;
@@ -39,4 +40,4 @@ void __cdecl FUN_00558c02(gp4::Regs* r) {
     r->ebx = rec;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00558c02, FUN_00558c02, "regs(eax:u32, edx:u32, esi:ptr[8]:u16[0..40], ebx:rec[0x8943a0,0x160,0..29]) -> (eax, edx, esi, ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0")
+GP4_IMPL(0x00558c02, TrackCmd_OpDD_SetSeg64Bit40RangeAndValue, "regs(eax:u32, edx:u32, esi:ptr[8]:u16[0..40], ebx:rec[0x8943a0,0x160,0..29]) -> (eax, edx, esi, ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0")

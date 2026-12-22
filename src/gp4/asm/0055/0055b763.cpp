@@ -7,8 +7,9 @@
 // adjusted by 0x0055b74b, and sets bit k, k+8, k+16, k+24 of the result when its low 2, 3, 4, 5 bits are zero.
 // The ORed result goes to dword [edi+0xa0]. Leaves esi = result, ebx = 0, ecx = 8, ebp / edx / eax from the
 // last set bit (unchanged when none), and the flags of the final `cmp ecx, 8`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055b763
-void __cdecl FUN_0055b763(gp4::Regs* r) {
+void __cdecl TrackTex_CalcTileRepeatBitsSegA0_EDI(gp4::Regs* r) {
     uint8_t* const rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     uint32_t bits = rec[0x67];
     uint32_t result = 0u;
@@ -58,4 +59,4 @@ void __cdecl FUN_0055b763(gp4::Regs* r) {
     r->ebp = ebp;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(8u, 8u));
 }
-GP4_IMPL(0x0055b763, FUN_0055b763, "regs(eax:u32, edx:u32, ebp:u32, edi:ptr[0xa8]:u32{=0,1,2,3,0x10000,0x20000,0x30000,0x40000,0x80000,0x1000000,0x3000000,0x10000000}) -> (eax, ebx, ecx, edx, esi, ebp, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0055b763, TrackTex_CalcTileRepeatBitsSegA0_EDI, "regs(eax:u32, edx:u32, ebp:u32, edi:ptr[0xa8]:u32{=0,1,2,3,0x10000,0x20000,0x30000,0x40000,0x80000,0x1000000,0x3000000,0x10000000}) -> (eax, ebx, ecx, edx, esi, ebp, cf, pf, af, zf, sf, of)")

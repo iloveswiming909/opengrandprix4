@@ -6,8 +6,9 @@
 // words 2:3 packed as (w2 << 16) | w3 (to 0x00852d18) and words 4:5 packed as (w4 << 16) | w5
 // (to 0x00852d1c). eax ends as the last packed dword in that case and is untouched otherwise. esi
 // advances by 0xc in both cases and the flags are those of that `add esi, 0xc`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00557a80
-void __cdecl FUN_00557a80(gp4::Regs* r) {
+void __cdecl TrackCmd_OpF0_SetSegAbsHeadingAndFracBits(gp4::Regs* r) {
     const uint32_t esi_in = r->esi;
     if (GP4_GLOBAL(uint8_t, 0x0086857c) == 1u) {
         const uint16_t* words = reinterpret_cast<const uint16_t*>(static_cast<uintptr_t>(esi_in));
@@ -21,4 +22,4 @@ void __cdecl FUN_00557a80(gp4::Regs* r) {
     r->esi = esi_in + 0xcu;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(esi_in, 0xcu));
 }
-GP4_IMPL(0x00557a80, FUN_00557a80, "regs(eax:u32, esi:ptr[0x10]:bytes) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00557a80, TrackCmd_OpF0_SetSegAbsHeadingAndFracBits, "regs(eax:u32, esi:ptr[0x10]:bytes) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

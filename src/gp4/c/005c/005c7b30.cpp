@@ -54,7 +54,7 @@ typedef void*(__stdcall* CreateMutexA_t)(void*, int, const char*);
 // stamps two clock() times, hides the cursor, centres it at (400,300) and creates
 // "MENU_INPUT_MUTEX". Returns this.
 // FUNCTION: GP4 0x005c7b30
-Unknown_005c7b30* __fastcall FUN_005c7b30(Unknown_005c7b30* self, void* /*edx*/) {
+Unknown_005c7b30* __fastcall MenuInput_Constructor(Unknown_005c7b30* self, void* /*edx*/) {
     gp4::thiscall_<0x005c7920, uint32_t>(self->Sub08);
     gp4::thiscall_<0x005c0250, int32_t>(self->Sub3c);
     gp4::thiscall_<0x0050a0a0, uint32_t>(self->Sub50);
@@ -128,4 +128,4 @@ Unknown_005c7b30* __fastcall FUN_005c7b30(Unknown_005c7b30* self, void* /*edx*/)
     self->Mutex98 = GP4_IAT(CreateMutexA_t, 0x005f028c)(nullptr, 0, "MENU_INPUT_MUTEX");
     return self;
 }
-GP4_IMPL(0x005c7b30, FUN_005c7b30, "thiscall(ptr[0xa8]:bytes) -> i32; gfields={0x00b2e80c:ptr[16]:com=IDirectInput8A, 0x00ae6adc:u32{=0,0x1234}, 0x00b47728:nptr[16]:com=IDirectInputDevice8A, 0x00b2dd10:u32{=0,0x5678}}")
+GP4_IMPL(0x005c7b30, MenuInput_Constructor, "thiscall(ptr[0xa8]:bytes) -> i32; gfields={0x00b2e80c:ptr[16]:com=IDirectInput8A, 0x00ae6adc:u32{=0,0x1234}, 0x00b47728:nptr[16]:com=IDirectInputDevice8A, 0x00b2dd10:u32{=0,0x5678}}")

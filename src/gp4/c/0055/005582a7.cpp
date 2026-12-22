@@ -11,8 +11,9 @@ extern "C" void __cdecl __debugbreak(void);
 // the wrap `if (ebx >= [0x866eb8]) ebx -= [0x866ebc]`. edx = new counter | 0x80, ax ends at 0
 // (a zero count loops 65536 times), the upper half of eax stays that of [0x874d28]; the flags are
 // those of the last `dec ax` (CF kept from the last compare/subtract of the wrap).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005582a7
-void __cdecl FUN_005582a7(gp4::Regs* r) {
+void __cdecl TrackCmd_OpC6_SetSeg6AToLastC5Record(gp4::Regs* r) {
     if (GP4_GLOBAL(uint8_t, 0x0086857c) != 2u) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(r->esi, 2u));
         r->esi += 2u;
@@ -52,4 +53,4 @@ void __cdecl FUN_005582a7(gp4::Regs* r) {
     r->esi = esi;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x005582a7, FUN_005582a7, "regs(esi:ptr[8]:i16[1..24], ebx:rec[0x8943a0,0x160,0..25]) -> (eax, ebx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+slot_005582a7")
+GP4_IMPL(0x005582a7, TrackCmd_OpC6_SetSeg6AToLastC5Record, "regs(esi:ptr[8]:i16[1..24], ebx:rec[0x8943a0,0x160,0..25]) -> (eax, ebx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+slot_005582a7")

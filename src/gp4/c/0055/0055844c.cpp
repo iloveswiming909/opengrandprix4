@@ -7,8 +7,9 @@
 // and the six following words are stored as bytes at 0x007c4d52... Any other mode just skips the
 // 0x10-byte record (esi += 0x10, flags of that add). In mode 1 ax ends as the last word read, dx as
 // the span, ecx as 0, esi 0x10 past the start; the flags are those of `inc edi` (edi = 0x007c4d51) keeping CF of `cmp dx, 1`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055844c
-void __cdecl FUN_0055844c(gp4::Regs* r) {
+void __cdecl TrackCmd_OpC9_SetIndexRangeAndSixBytes(gp4::Regs* r) {
     const uint32_t src = r->esi;
     if (GP4_GLOBAL(uint8_t, 0x0086857c) != 1u) {
         r->esi = src + 0x10u;
@@ -43,4 +44,4 @@ void __cdecl FUN_0055844c(gp4::Regs* r) {
     r->esi = src + 0x10u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::inc32(0x007c4d51u, cmp_flags));
 }
-GP4_IMPL(0x0055844c, FUN_0055844c, "regs(esi:ptr[0x20]:i16[-300..600], eax:u32, edx:u32) -> (eax, edx, ecx, esi, cf, pf, af, zf, sf, of); globals=layout=mode_0086857c")
+GP4_IMPL(0x0055844c, TrackCmd_OpC9_SetIndexRangeAndSixBytes, "regs(esi:ptr[0x20]:i16[-300..600], eax:u32, edx:u32) -> (eax, edx, ecx, esi, cf, pf, af, zf, sf, of); globals=layout=mode_0086857c")

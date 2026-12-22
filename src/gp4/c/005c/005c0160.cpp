@@ -34,7 +34,7 @@ struct Widget_005c0160 {
 // the colour with 0x44 in the top byte and marks the node active, nonzero restores the colour and
 // clears it. Regs routine: callers read the eax/edx left behind.
 // FUNCTION: GP4 0x005c0160
-void __cdecl FUN_005c0160(gp4::Regs* r, int32_t key, int32_t highlight) {
+void __cdecl Menu_FindKeyAndStyle(gp4::Regs* r, int32_t key, int32_t highlight) {
     Widget_005c0160* self = (Widget_005c0160*)r->ecx;
     IdNode_005c0160* node = self->Nodes174;
     while (node != nullptr && node->Key04 != (uint32_t)key) {
@@ -73,4 +73,4 @@ void __cdecl FUN_005c0160(gp4::Regs* r, int32_t key, int32_t highlight) {
     }
     node->Active0c = 1;
 }
-GP4_IMPL(0x005c0160, FUN_005c0160, "regs(ecx:ptr[0x180]:{0xfc:nptr[0x60]:{0:u32{=1,2}, 0x50:nptr[0x60]:{0:u32{=1,2}, 0x50:nptr[0x60]:{0:u32{=1,2}, 0x50:u32{=0}}}}, 0x170:nptr[0x30]:{0:u32{=1,2,3}, 0x14:u32{=1,2,3}, 0x20:nptr[0x30]:{0:u32{=1,2,3}, 0x14:u32{=1,2,3}, 0x20:u32{=0}}}, 0x174:nptr[0x20]:{0:u32{=1,2,3}, 4:u32{=1,2,3}, 0x18:nptr[0x20]:{0:u32{=1,2,3}, 4:u32{=1,2,3}, 0x18:u32{=0}}}}, edx:u32, arg0:i32{=1,2,3}, arg1:u32{=0,1,0x101}) -> (eax, edx); pop=8")
+GP4_IMPL(0x005c0160, Menu_FindKeyAndStyle, "regs(ecx:ptr[0x180]:{0xfc:nptr[0x60]:{0:u32{=1,2}, 0x50:nptr[0x60]:{0:u32{=1,2}, 0x50:nptr[0x60]:{0:u32{=1,2}, 0x50:u32{=0}}}}, 0x170:nptr[0x30]:{0:u32{=1,2,3}, 0x14:u32{=1,2,3}, 0x20:nptr[0x30]:{0:u32{=1,2,3}, 0x14:u32{=1,2,3}, 0x20:u32{=0}}}, 0x174:nptr[0x20]:{0:u32{=1,2,3}, 4:u32{=1,2,3}, 0x18:nptr[0x20]:{0:u32{=1,2,3}, 4:u32{=1,2,3}, 0x18:u32{=0}}}}, edx:u32, arg0:i32{=1,2,3}, arg1:u32{=0,1,0x101}) -> (eax, edx); pop=8")

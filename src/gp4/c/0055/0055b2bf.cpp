@@ -84,8 +84,9 @@ static inline Ext Angle(uint32_t value) {
 // [0x6f2bec], and the position 0x870640/48/44 advances by sin/cos(heading) and sin(pitch) * 2^18 through the
 // filter 0x559dbf (or the Q14 table values << 8 when the byte [0x852c38] is clear). 0x55a636 then steps the
 // counters and the rates take the pending deltas 0x874b5c/60 when 0x874b64/65 are 0xff.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055b2bf
-void __cdecl FUN_0055b2bf(gp4::Regs* r) {
+void __cdecl TrackBuild_CreateSegmentsForSection(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -227,4 +228,4 @@ void __cdecl FUN_0055b2bf(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0055b2bf, FUN_0055b2bf, "regs(edx:u32, ebp:u32, esi:u32, edi:ptr[0x800]+0x160:bytes) -> (eax, ebx, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=seed_0062d1b4+nib_00870618+chan_0055ae63+mask_0055a082; gfields={0x00934dfc:u16{=0,1,2,3,0xffff}, 0x00852c38:u8{0,0,1}, 0x00874b64:u8{0xff,0,1}, 0x00874b65:u8{0xff,0,1}}")
+GP4_IMPL(0x0055b2bf, TrackBuild_CreateSegmentsForSection, "regs(edx:u32, ebp:u32, esi:u32, edi:ptr[0x800]+0x160:bytes) -> (eax, ebx, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=seed_0062d1b4+nib_00870618+chan_0055ae63+mask_0055a082; gfields={0x00934dfc:u16{=0,1,2,3,0xffff}, 0x00852c38:u8{0,0,1}, 0x00874b64:u8{0xff,0,1}, 0x00874b65:u8{0xff,0,1}}")

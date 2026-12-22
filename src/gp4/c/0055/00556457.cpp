@@ -7,8 +7,9 @@
 // cleared by 0x00556442. Then the same with ecx and the bits 0x100 / 0x800000. Leaves ebp = ecx = -1,
 // eax = the mask (0x100) or its complement, ebx = the last mask loaded (0x800000, else 0x1000000
 // when only the first branch loaded one, else the input) and the flags of the last callee.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00556457
-void __cdecl FUN_00556457(gp4::Regs* r) {
+void __cdecl TrackFeat_SelectBits9_8ByStripWidth_EDI_WidthTestSkipped(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -41,4 +42,4 @@ void __cdecl FUN_00556457(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00556457, FUN_00556457, "regs(ebx:u32, ebp:u32{0xffffffff,0xffffffff,0,1}, ecx:u32{0xffffffff,0xffffffff,0,1}, edi:ptr[0x48]:bytes) -> (eax, ebx, ecx, ebp, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00556457, TrackFeat_SelectBits9_8ByStripWidth_EDI_WidthTestSkipped, "regs(ebx:u32, ebp:u32{0xffffffff,0xffffffff,0,1}, ecx:u32{0xffffffff,0xffffffff,0,1}, edi:ptr[0x48]:bytes) -> (eax, ebx, ecx, ebp, cf, pf, af, zf, sf, of)")

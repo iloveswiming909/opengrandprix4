@@ -4,8 +4,9 @@
 // Sets the bits dl in the flag bytes of the record at ebx: [+0x2c], [+0x30], [+0x3c] and, when the
 // byte at 0x00874b3e is zero, also [+0x34] and [+0x38]. The flags are those of the
 // `test byte [0x874b3e], 0xff` or, when it is zero, of the last `or byte [ebx+0x38], dl`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00559212
-void __cdecl FUN_00559212(gp4::Regs* r) {
+void __cdecl TrackFeatPat_SegBitOnMarkChange_EBX_DL(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
     const uint8_t dl = static_cast<uint8_t>(r->edx);
 
@@ -22,4 +23,4 @@ void __cdecl FUN_00559212(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00559212, FUN_00559212, "regs(ebx:ptr[0x44]:bytes, edx:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00559212, TrackFeatPat_SegBitOnMarkChange_EBX_DL, "regs(ebx:ptr[0x44]:bytes, edx:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

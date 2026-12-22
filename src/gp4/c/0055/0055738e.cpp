@@ -6,8 +6,9 @@
 // when the slot's bit (2 for slots 0..1, 8 for slots 2..3) of the byte [0x0086855c] is clear.
 // Leaves eax = slot * 4, edx = the record pointer, ebx = 0x006f3dbc and the flags of the final
 // `or byte [ebx + 0x92], dl`; otherwise only the flags of the dead `add esi, 0`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055738e
-void __cdecl FUN_0055738e(gp4::Regs* r) {
+void __cdecl TrackCmd_OpA1_A4_MarkSeg92AndStorePtr(gp4::Regs* r) {
     if (GP4_GLOBAL(uint8_t, 0x0086857c) != 2u) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(r->esi, 0u));
         return;
@@ -25,4 +26,4 @@ void __cdecl FUN_0055738e(gp4::Regs* r) {
     r->ebx = 0x006f3dbcu;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(flagsByte));
 }
-GP4_IMPL(0x0055738e, FUN_0055738e, "regs(eax:u32, ecx:u32{0x21,0x22,0x23,0x24,0x00,0xffffff23}, edx:u32, ebx:ptr[0xa0]:bytes, esi:u32) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0055738e, TrackCmd_OpA1_A4_MarkSeg92AndStorePtr, "regs(eax:u32, ecx:u32{0x21,0x22,0x23,0x24,0x00,0xffffff23}, edx:u32, ebx:ptr[0xa0]:bytes, esi:u32) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -9,8 +9,9 @@ static __declspec(noinline) uint32_t destinationStart(uint32_t destinationEnd, u
 // Copies the 0x64 bytes (50 words, the last at 0x87064a -> 0x92205e) 0x008705e8..0x0087064c to 0x00921ffc,
 // word by word. The loop test is `cmp ebx, 0x87064c; jb`, so the word at 0x87064a is still copied; edi is
 // saved and restored; ebx ends at the source end and the flags are those of the final cmp (equal).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00559636
-void __cdecl FUN_00559636(gp4::Regs* r) {
+void __cdecl TrackBuild_SaveStateAtPitEntryJoin(gp4::Regs* r) {
     uint16_t* out = reinterpret_cast<uint16_t*>(static_cast<uintptr_t>(destinationStart(0x00922060u, 0x0087064cu, 0x008705e8u)));
     const uint16_t* in = reinterpret_cast<const uint16_t*>(static_cast<uintptr_t>(0x008705e8u));
     do {
@@ -21,4 +22,4 @@ void __cdecl FUN_00559636(gp4::Regs* r) {
     r->ebx = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(in));
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(r->ebx, 0x0087064cu));
 }
-GP4_IMPL(0x00559636, FUN_00559636, "regs() -> (ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=words_00559636")
+GP4_IMPL(0x00559636, TrackBuild_SaveStateAtPitEntryJoin, "regs() -> (ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=words_00559636")

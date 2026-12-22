@@ -12,7 +12,7 @@ struct Unknown_005b7730 { uint8_t Unknown00[4]; int32_t Kind04; int32_t Index08;
 // its per-index globals (9999 / 1) and calls 0x005bb130 on the object at 0x00b348f8. Returns 1, else 0.
 // A regs routine: callers read eax, ecx and edx, which the lookup and 0x005bb130 leave behind.
 // FUNCTION: GP4 0x005b7730
-void __cdecl FUN_005b7730(gp4::Regs* r, int32_t index, int32_t arg1, int32_t arg2) {
+void __cdecl Menu_SetObjectSlot(gp4::Regs* r, int32_t index, int32_t arg1, int32_t arg2) {
     gp4::Regs lr = {};
     lr.edx = r->edx;
     lr.ecx = GP4_GLOBAL(uint32_t, 0x00b471c4);
@@ -39,4 +39,4 @@ void __cdecl FUN_005b7730(gp4::Regs* r, int32_t index, int32_t arg1, int32_t arg
     r->ecx = br.ecx;
     r->edx = br.edx;
 }
-GP4_IMPL(0x005b7730, FUN_005b7730, "regs(edx:u32, arg0:i32[0..0x38], arg1:i32[-1..8], arg2:i32) -> (eax, ecx, edx); pop=12; gfields={0x00b471c4:ptr[0x100]:{0x10*57/4:nptr[0x40]:{0:u32{=0x005fa5b8}, 4:u32{=4,4,5}, 8:i32[0..40], 0x18:i32[0..5], 0x20:i32[-1..4], 0x28:nptr[0x40]:i32[0..31], 0x30:u8}}, 0x00b36b0c*0x80/4:nptr[0x10]:{0:u32{=0,0x12345678}}, 0x00b3aacc*0x10/4:nptr[0x10]:{0:u32{=0}}, 0x00b36ac8:i32{=0,1,2,3,5,40,0xffd,0xffe,0xfff}, 0x00b3ab10:i32{=0,1,2,3,5,40,0xffd,0xffe,0xfff},0x00b308e0*4/4:nptr[0x20]:{0x10:nptr[0x10]:{0:nptr[0x10]:{0:nptr[0x10]:{0:u32{=0}}}}}}")
+GP4_IMPL(0x005b7730, Menu_SetObjectSlot, "regs(edx:u32, arg0:i32[0..0x38], arg1:i32[-1..8], arg2:i32) -> (eax, ecx, edx); pop=12; gfields={0x00b471c4:ptr[0x100]:{0x10*57/4:nptr[0x40]:{0:u32{=0x005fa5b8}, 4:u32{=4,4,5}, 8:i32[0..40], 0x18:i32[0..5], 0x20:i32[-1..4], 0x28:nptr[0x40]:i32[0..31], 0x30:u8}}, 0x00b36b0c*0x80/4:nptr[0x10]:{0:u32{=0,0x12345678}}, 0x00b3aacc*0x10/4:nptr[0x10]:{0:u32{=0}}, 0x00b36ac8:i32{=0,1,2,3,5,40,0xffd,0xffe,0xfff}, 0x00b3ab10:i32{=0,1,2,3,5,40,0xffd,0xffe,0xfff},0x00b308e0*4/4:nptr[0x20]:{0x10:nptr[0x10]:{0:nptr[0x10]:{0:nptr[0x10]:{0:u32{=0}}}}}}")

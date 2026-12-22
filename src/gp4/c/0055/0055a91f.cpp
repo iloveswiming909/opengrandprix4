@@ -10,8 +10,9 @@
 // replaced by the remembered byte. The mark then counts down (floor 0). Records with +0x17 in 1..0x3b
 // are skipped. The pass ends with the walk 0x0055a7d2 (pushal/popal restore every GPR; the flags are
 // those that routine leaves).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055a91f
-void __cdecl FUN_0055a91f(gp4::Regs* r) {
+void __cdecl TrackSeg20_SpreadSeg17From3C_Backward(gp4::Regs* r) {
     uint32_t edi = GP4_GLOBAL(uint32_t, 0x00891504);
     uint16_t dx = static_cast<uint16_t>(GP4_GLOBAL(uint16_t, 0x008705e8) + 0x100u);
     uint16_t cx = 0;
@@ -65,4 +66,4 @@ void __cdecl FUN_0055a91f(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0055a91f, FUN_0055a91f, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+walk_0055a71c; gfields={0x008943b9*32/352:u8, 0x008943ac*32/352:u16}")
+GP4_IMPL(0x0055a91f, TrackSeg20_SpreadSeg17From3C_Backward, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+walk_0055a71c; gfields={0x008943b9*32/352:u8, 0x008943ac*32/352:u16}")

@@ -15,8 +15,9 @@ static inline uint8_t setFlag08(uint32_t record) {
 // Sets bit 3 of byte +0x92 in the four track-segment records referenced by [0x00891500],
 // [0x00866f00], [0x00866f04] and [0x00866ef8] (in that order, so aliased pointers behave as in the
 // original). Leaves ebx = [0x00866ef8] and the flags of the last "or byte [ebx+0x92], 8".
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055a9c3
-void __cdecl FUN_0055a9c3(gp4::Regs* r) {
+void __cdecl TrackSeg_MarkPitJunctionNodesFlag92_8(gp4::Regs* r) {
     setFlag08(GP4_GLOBAL(uint32_t, 0x00891500));
     setFlag08(GP4_GLOBAL(uint32_t, 0x00866f00));
     setFlag08(GP4_GLOBAL(uint32_t, 0x00866f04));
@@ -25,4 +26,4 @@ void __cdecl FUN_0055a9c3(gp4::Regs* r) {
     r->ebx = last;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(value));
 }
-GP4_IMPL(0x0055a9c3, FUN_0055a9c3, "regs() -> (ebx, cf, pf, af, zf, sf, of); globals=layout=ring_0040aec5")
+GP4_IMPL(0x0055a9c3, TrackSeg_MarkPitJunctionNodesFlag92_8, "regs() -> (ebx, cf, pf, af, zf, sf, of); globals=layout=ring_0040aec5")

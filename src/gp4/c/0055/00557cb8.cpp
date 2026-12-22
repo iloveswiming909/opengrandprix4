@@ -6,8 +6,9 @@
 // +0x14e (words 2 and 6 are stored as bytes). ax ends as the last word read (upper half kept). esi
 // advances by 0x10 in both cases. The flags are those of that `add esi, 0x10` when the mode is
 // not 2, else those of the `cmp byte [0x0086857c], 2` (equal).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00557cb8
-void __cdecl FUN_00557cb8(gp4::Regs* r) {
+void __cdecl TrackCmd_OpF7_SetEdgeStripExtraValues(gp4::Regs* r) {
     const uint32_t esi_in = r->esi;
     const uint32_t mode = GP4_GLOBAL(uint8_t, 0x0086857c);
     if (mode != 2u) {
@@ -30,4 +31,4 @@ void __cdecl FUN_00557cb8(gp4::Regs* r) {
     r->esi = esi_in + 0x10u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(mode, 2u));
 }
-GP4_IMPL(0x00557cb8, FUN_00557cb8, "regs(eax:u32, esi:ptr[0x18]:bytes, edi:ptr[0x160]:bytes) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00557cb8, TrackCmd_OpF7_SetEdgeStripExtraValues, "regs(eax:u32, esi:ptr[0x18]:bytes, edi:ptr[0x160]:bytes) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

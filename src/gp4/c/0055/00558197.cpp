@@ -4,8 +4,9 @@
 // Stream handler (mode byte 0x0086857c == 1, else only esi += 2): reads one word w at esi (esi += 2),
 // stores w << 16 in 0x00874b60 and sets the byte 0x00874b65 to 0xff. eax ends as w << 16 (the word
 // replaces ax, then `shl eax, 0x10`); the flags are those of that shift (other modes: the `add esi, 2`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00558197
-void __cdecl FUN_00558197(gp4::Regs* r) {
+void __cdecl TrackCmd_OpB7_AddGradientRateForSection(gp4::Regs* r) {
     const uint32_t source = r->esi;
     r->esi = source + 2u;
     if (GP4_GLOBAL(uint8_t, 0x0086857c) != 1u) {
@@ -25,4 +26,4 @@ void __cdecl FUN_00558197(gp4::Regs* r) {
     r->eax = result;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00558197, FUN_00558197, "regs(eax:u32, esi:ptr[0x10]:bytes) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c")
+GP4_IMPL(0x00558197, TrackCmd_OpB7_AddGradientRateForSection, "regs(eax:u32, esi:ptr[0x10]:bytes) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c")

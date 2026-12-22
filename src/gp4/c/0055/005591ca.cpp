@@ -5,8 +5,9 @@
 // `add esi, 4`). In mode 2 two words are read from esi: the first (masked with 0x3f, left in edx) and
 // the second (left in ax). With cl == 0x3f they are stored in the record ebx at +0x19 and +0x17,
 // otherwise at +0x18 and +0x16 (low bytes). The flags are those of `cmp cl, 0x3f`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005591ca
-void __cdecl FUN_005591ca(gp4::Regs* r) {
+void __cdecl TrackCmd_OpBE_BF_SetSeg16to19Bytes(gp4::Regs* r) {
     const uint32_t esi = r->esi;
     if (GP4_GLOBAL(uint8_t, 0x0086857c) != 2u) {
         r->esi = esi + 4u;
@@ -28,4 +29,4 @@ void __cdecl FUN_005591ca(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(kind, 0x3fu));
 }
-GP4_IMPL(0x005591ca, FUN_005591ca, "regs(eax:u32, ecx:u32{0x3f,0x3f,0,1,0x13f,0xff}, ebx:ptr[0x20]:bytes, esi:ptr[8]:bytes) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c")
+GP4_IMPL(0x005591ca, TrackCmd_OpBE_BF_SetSeg16to19Bytes, "regs(eax:u32, ecx:u32{0x3f,0x3f,0,1,0x13f,0xff}, ebx:ptr[0x20]:bytes, esi:ptr[8]:bytes) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c")

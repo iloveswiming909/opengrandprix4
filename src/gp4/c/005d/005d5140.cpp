@@ -28,11 +28,11 @@ static void Split(Unknown_005d5140* self, float* first, float* second, float a, 
 }
 
 // FUNCTION: GP4 0x005d5140
-void __fastcall FUN_005d5140(Unknown_005d5140* self) {
+void __fastcall Gadget_SplitRect(Unknown_005d5140* self) {
     if (self->Flag170 == 0) {
         Split(self, &self->Value1a0, &self->Value1a4, self->Value8c, self->Value1a8, self->Value90, self->Value1ac);
     } else {
         Split(self, &self->Value1a4, &self->Value1a0, self->Value90, self->Value1ac, self->Value8c, self->Value1a8);
     }
 }
-GP4_IMPL(0x005d5140, FUN_005d5140, "thiscall(ptr[0x1c0]:{0x8c:f32, 0x90:f32, 0x170:i32{=0,1}, 0x1a8:f32, 0x1ac:f32, 0x1b4:f32, 0x1b8:f32}) -> void")
+GP4_IMPL(0x005d5140, Gadget_SplitRect, "thiscall(ptr[0x1c0]:{0x8c:f32, 0x90:f32, 0x170:i32{=0,1}, 0x1a8:f32, 0x1ac:f32, 0x1b4:f32, 0x1b8:f32}) -> void")

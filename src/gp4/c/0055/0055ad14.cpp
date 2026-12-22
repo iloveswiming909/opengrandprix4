@@ -7,8 +7,9 @@
 // 0x008705b8 and clears 0x008705d4. Registers end as ebx = 0x00874b92 (past the table),
 // edx = 0xffffffc3, eax = the new bits (word 0x008705ec >> 8) & 0x3c, ecx = the new 0x00870630;
 // the flags are those of the final `or ecx, eax`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055ad14
-void __cdecl FUN_0055ad14(gp4::Regs* r) {
+void __cdecl TrackFeatGen_BeginSection_ResetStatesAndEnableBits(gp4::Regs* r) {
     const uint16_t mask = static_cast<uint16_t>(GP4_GLOBAL(uint16_t, 0x008705ea) & GP4_GLOBAL(uint16_t, 0x008705ec));
     uint16_t* cell = GP4_ARRAY(uint16_t, 0x00874b72);
     for (uint32_t i = 0u; i != 0x10u; ++i) {
@@ -32,4 +33,4 @@ void __cdecl FUN_0055ad14(gp4::Regs* r) {
     r->edx = 0xffffffc3u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(value));
 }
-GP4_IMPL(0x0055ad14, FUN_0055ad14, "regs() -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0055ad14, TrackFeatGen_BeginSection_ResetStatesAndEnableBits, "regs() -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

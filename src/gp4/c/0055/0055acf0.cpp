@@ -4,8 +4,9 @@
 // Clears two parallel tables of 16 words, 0x00874b72.. and the one 0x20 bytes after it, and the word
 // [0x008705ea]. The register loop leaves ebx at the end of the first table (0x00874b92), ecx = 0 and
 // the flags of its last `add ebx, 2`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055acf0
-void __cdecl FUN_0055acf0(gp4::Regs* r) {
+void __cdecl TrackFeatGen_ResetAllStates(gp4::Regs* r) {
     uint16_t* cell = GP4_ARRAY(uint16_t, 0x00874b72);
     for (uint32_t i = 0u; i < 16u; ++i) {
         cell[i] = 0u;
@@ -18,4 +19,4 @@ void __cdecl FUN_0055acf0(gp4::Regs* r) {
     r->ecx = 0u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(end - 2u, 2u));
 }
-GP4_IMPL(0x0055acf0, FUN_0055acf0, "regs() -> (ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0055acf0, TrackFeatGen_ResetAllStates, "regs() -> (ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

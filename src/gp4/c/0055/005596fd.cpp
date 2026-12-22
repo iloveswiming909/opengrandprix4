@@ -15,8 +15,9 @@ static __declspec(noinline) uint32_t move_source(uint32_t src_end, uint32_t dst_
     return src_end - dst_end + dst;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005596fd
-void __cdecl FUN_005596fd(gp4::Regs* r) {
+void __cdecl PitLane_PrepareBuildFromEntryJoin(gp4::Regs* r) {
     uint16_t* src = reinterpret_cast<uint16_t*>(move_source(0x00922060u, 0x0087064cu, 0x008705e8u));
     uint16_t* dst = GP4_ARRAY(uint16_t, 0x008705e8);
     do {
@@ -102,4 +103,4 @@ void __cdecl FUN_005596fd(gp4::Regs* r) {
     r->esi = d.esi;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(b48));
 }
-GP4_IMPL(0x005596fd, FUN_005596fd, "regs() -> (eax, ebx, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=records_008943a0+hdg_00428216+ringf_005596fd")
+GP4_IMPL(0x005596fd, PitLane_PrepareBuildFromEntryJoin, "regs() -> (eax, ebx, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=records_008943a0+hdg_00428216+ringf_005596fd")

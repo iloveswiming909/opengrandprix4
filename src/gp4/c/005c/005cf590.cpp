@@ -21,7 +21,7 @@ struct Unknown_005cf590 {
 // before each free), then unbinds stream 0 and releases the vertex buffer at +0, logging
 // "Failed To Release Text VB!" when references remain.
 // FUNCTION: GP4 0x005cf590
-void __fastcall FUN_005cf590(Unknown_005cf590* self, void* /*edx*/) {
+void __fastcall TextBuffer_Release(Unknown_005cf590* self, void* /*edx*/) {
     Unknown_005cf590_Node* node = self->List08;
     self->Cursor0c = node;
     while (node != nullptr) {
@@ -39,5 +39,5 @@ void __fastcall FUN_005cf590(Unknown_005cf590* self, void* /*edx*/) {
         self->VertexBuffer00 = nullptr;
     }
 }
-GP4_IMPL(0x005cf590, FUN_005cf590,
+GP4_IMPL(0x005cf590, TextBuffer_Release,
          "thiscall(ptr[0x20]:{0:nptr[16]:com=IDirect3DVertexBuffer8, 8:nptr[0x58]:{0x50:nptr[0x58]:{0x50:nptr[0x58]:{0x50:u32{=0}}}}}) -> void; globals=layout=d3ddev_00b2e808")

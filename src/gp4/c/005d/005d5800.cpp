@@ -5,7 +5,7 @@
 // constructor 0x005ce0c0, the two embedded 0x005cd290 members and the five Class_005fa138 members, stores the
 // vtable 0x005fa958 and clears its own fields. Fields the header leaves as padding are reached with GP4_FIELD.
 // FUNCTION: GP4 0x005d5800
-int32_t __fastcall FUN_005d5800(Class_005fa958* self, void* /*edx*/) {
+int32_t __fastcall Class_005fa958_Constructor(Class_005fa958* self, void* /*edx*/) {
     gp4::thiscall_<0x005ce0c0, int>(self);
     gp4::thiscall_<0x005cd290, uint32_t>(&self->member_0e0);
     gp4::thiscall_<0x005cd290, uint32_t>(&self->member_120);
@@ -45,4 +45,4 @@ int32_t __fastcall FUN_005d5800(Class_005fa958* self, void* /*edx*/) {
     GP4_FIELD(uint32_t, self, 0x1ecc) = 0x1a5ef393;
     return reinterpret_cast<int32_t>(self);
 }
-GP4_IMPL(0x005d5800, FUN_005d5800, "thiscall(ptr[0x1f60]:bytes) -> i32")
+GP4_IMPL(0x005d5800, Class_005fa958_Constructor, "thiscall(ptr[0x1f60]:bytes) -> i32")

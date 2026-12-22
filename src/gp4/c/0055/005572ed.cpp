@@ -6,8 +6,9 @@
 // (word - 1) & 7. cl == 0x19 selects the second target: al << 3 is stored in the byte 0x00868580
 // (flags of that 8-bit shift, CF = OF = 0 since al <= 7); any other cl stores al in the byte
 // 0x0086857e (flags of `cmp cl, 0x19`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005572ed
-void __cdecl FUN_005572ed(gp4::Regs* r) {
+void __cdecl TrackCmd_Op98_99_SetSeg0EIndexBits(gp4::Regs* r) {
     const uint32_t esi = r->esi;
     if (GP4_GLOBAL(uint8_t, 0x0086857c) != 1u) {
         r->esi = esi + 2u;
@@ -29,4 +30,4 @@ void __cdecl FUN_005572ed(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x00868580) = static_cast<uint8_t>(shifted);
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(shifted));
 }
-GP4_IMPL(0x005572ed, FUN_005572ed, "regs(eax:u32, ecx:u32{0x19,0x19,0,1,0x119,0xff}, esi:ptr[8]:bytes) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c")
+GP4_IMPL(0x005572ed, TrackCmd_Op98_99_SetSeg0EIndexBits, "regs(eax:u32, ecx:u32{0x19,0x19,0,1,0x119,0xff}, esi:ptr[8]:bytes) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c")

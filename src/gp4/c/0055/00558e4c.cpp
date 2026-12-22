@@ -6,8 +6,9 @@
 // (esi). 0x00558de7 searches the table; when it finds nothing (CF set) 0x00558e19 appends the key.
 // The resulting index (eax) is stored as the word +0x56 of the segment record. pushal/popal keep every
 // register; the flags are those of the final `cmp edi, [0x866eb8]` (equal).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00558e4c
-void __cdecl FUN_00558e4c(gp4::Regs* r) {
+void __cdecl TrackTex_DedupPerSegSlotSets_SetSeg56(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.edi = GP4_GLOBAL(uint32_t, 0x00866ec0);
     c.esi = 0x006f6dc4u;
@@ -25,4 +26,4 @@ void __cdecl FUN_00558e4c(gp4::Regs* r) {
     } while (c.edi != end);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00558e4c, FUN_00558e4c, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=segs_00558d9b+recs_00558e4c")
+GP4_IMPL(0x00558e4c, TrackTex_DedupPerSegSlotSets_SetSeg56, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=segs_00558d9b+recs_00558e4c")

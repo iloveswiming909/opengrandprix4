@@ -31,7 +31,7 @@ struct Vertex_005da600 {               // FVF 0x142 = XYZ|DIFFUSE|TEX1
 // Releases the old vertex buffer, creates a fresh 4-vertex quad buffer and fills it:
 // a Width0c x Height10 quad in Colour20, UV scaled by the two source-size ratios.
 // FUNCTION: GP4 0x005da600
-int32_t __fastcall FUN_005da600(VideoQuad_005da600* self, void* /*edx*/) {
+int32_t __fastcall Video_RebuildQuadVertices(VideoQuad_005da600* self, void* /*edx*/) {
     if (self->Vertices04 != nullptr) {
         GP4_D3D_DEVICE->SetStreamSource(0, nullptr, 0);
         if (self->Vertices04->Release() != 0) {
@@ -62,7 +62,7 @@ int32_t __fastcall FUN_005da600(VideoQuad_005da600* self, void* /*edx*/) {
     memcpy(locked, v, 0x60);
     return vb->Unlock();
 }
-GP4_IMPL(0x005da600, FUN_005da600,
+GP4_IMPL(0x005da600, Video_RebuildQuadVertices,
          "thiscall(ptr[0x100]:{4:nptr[16]:com=IDirect3DVertexBuffer8, 0x28:i32[1..100], "
          "0x2c:i32[1..100], 0x30:i32[1..100], 0x34:i32[1..100]}) -> i32; "
          "globals=layout=d3ddev_00b2e808; comfail=off:IDirect3DVertexBuffer8::Lock")

@@ -23,7 +23,7 @@ static inline void ReadField(void* dst, int32_t handle) {
 
 // Reads the list header (version, count) from the stream, then count nodes, appending each at the tail.
 // FUNCTION: GP4 0x005bac50
-void __fastcall FUN_005bac50(List_005bac50* self, void* /*edx*/, int32_t handle) {
+void __fastcall Menu_ReadNodeList(List_005bac50* self, void* /*edx*/, int32_t handle) {
     ReadField(&self->Version08, handle);
     if (self->Version08 == 0x5ea) {
         self->Version08 = 0x5ea;
@@ -47,4 +47,4 @@ void __fastcall FUN_005bac50(List_005bac50* self, void* /*edx*/, int32_t handle)
         }
     }
 }
-GP4_IMPL(0x005bac50, FUN_005bac50, "thiscall(ptr[0x40]:{0x14:u32{=0}}, i32[0..7]) -> void; gfields={0x00b47670*32/4:ptr[0x100]:i32{=0,1,2,3,0x5ea}, 0x00b476b0*32/4:i32{=4,5,8,16,40}, 0x00b476d0*32/4:i32{=0,1,2,3}, 0x00b4771b*8/1:u8{=0,0,1}}")
+GP4_IMPL(0x005bac50, Menu_ReadNodeList, "thiscall(ptr[0x40]:{0x14:u32{=0}}, i32[0..7]) -> void; gfields={0x00b47670*32/4:ptr[0x100]:i32{=0,1,2,3,0x5ea}, 0x00b476b0*32/4:i32{=4,5,8,16,40}, 0x00b476d0*32/4:i32{=0,1,2,3}, 0x00b4771b*8/1:u8{=0,0,1}}")

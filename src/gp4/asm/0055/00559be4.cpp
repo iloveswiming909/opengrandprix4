@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00559be4
 // For the five dword attribute fields +0x30, +0x34, +0x38, +0x40, +0x3c (in that order): turns bit
 // 0x400 of the source record's (eax) field into the sign bit (via 0x00559bd0) and ORs it into the
@@ -14,7 +15,7 @@ static void MergeAttribute(const uint8_t* src, uint8_t* dst, uint32_t off, uint3
     *reinterpret_cast<uint32_t*>(dst + off) = *value;
 }
 
-void __cdecl FUN_00559be4(gp4::Regs* r) {
+void __cdecl TrackFeat_CopyMaskBit400ToBit31_EAXsrc_EDIdst(gp4::Regs* r) {
     const uint8_t* src = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->eax));
     uint8_t* dst = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
@@ -27,4 +28,4 @@ void __cdecl FUN_00559be4(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(value));
 }
-GP4_IMPL(0x00559be4, FUN_00559be4, "regs(eax:ptr[0x48]:u32{0,0x400,0x80000000,0x400,0x1,0xffffffff,0x12345678}, edi:ptr[0x48]:u32{0,0,0x80000000,0x1,0xffffffff,0x12345678}) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00559be4, TrackFeat_CopyMaskBit400ToBit31_EAXsrc_EDIdst, "regs(eax:ptr[0x48]:u32{0,0x400,0x80000000,0x400,0x1,0xffffffff,0x12345678}, edi:ptr[0x48]:u32{0,0,0x80000000,0x1,0xffffffff,0x12345678}) -> (cf, pf, af, zf, sf, of)")

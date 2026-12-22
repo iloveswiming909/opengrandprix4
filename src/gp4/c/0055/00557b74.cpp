@@ -8,8 +8,9 @@
 // sign-extended and shifted left by 6, go to 0x852cbc[slot] and 0x852cc4[slot]. In mode 2 eax ends
 // as the last value, ecx as the slot and edx as the first dword. Both ways end with esi += 0xe and
 // the flags of that add.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00557b74
-void __cdecl FUN_00557b74(gp4::Regs* r) {
+void __cdecl TrackCmd_OpF4_SetBoundaryLineStart(gp4::Regs* r) {
     const uint32_t source = r->esi;
     if (GP4_GLOBAL(uint8_t, 0x0086857c) == 2u) {
         const int16_t* words = reinterpret_cast<const int16_t*>(static_cast<uintptr_t>(source));
@@ -39,4 +40,4 @@ void __cdecl FUN_00557b74(gp4::Regs* r) {
     r->esi = source + 0xeu;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(source, 0xeu));
 }
-GP4_IMPL(0x00557b74, FUN_00557b74, "regs(eax:u32, ecx:u32, edx:u32, esi:ptr[0x10]:u16{0,0,1,2,0x100,0x554,0x555,0x8000,0xffff}, edi:ptr[0xf8]:bytes) -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c")
+GP4_IMPL(0x00557b74, TrackCmd_OpF4_SetBoundaryLineStart, "regs(eax:u32, ecx:u32, edx:u32, esi:ptr[0x10]:u16{0,0,1,2,0x100,0x554,0x555,0x8000,0xffff}, edi:ptr[0xf8]:bytes) -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c")

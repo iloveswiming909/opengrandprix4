@@ -6,8 +6,9 @@
 // byte mask [0x0087062f] into its +0x67, and the mark moves up to edi. On that path eax = the dword
 // mask and dl = the byte mask (the upper bits of edx are kept). Flags: `cmp edi, [mark]` when the
 // record is not above the mark, else those of the final `or byte [edi + 0x67], dl`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00557f0e
-void __cdecl FUN_00557f0e(gp4::Regs* r) {
+void __cdecl TrackBuild_ApplyPendingFeatBitsToSeg_EDI(gp4::Regs* r) {
     const uint32_t record = r->edi;
     uint32_t arith = gp4::flags::sub32(record, GP4_GLOBAL(uint32_t, 0x00871ca4));
     if (record > GP4_GLOBAL(uint32_t, 0x00871ca4)) {
@@ -23,4 +24,4 @@ void __cdecl FUN_00557f0e(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00557f0e, FUN_00557f0e, "regs(edx:u32, edi:ptr[0x70]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=hwm_00557f0e")
+GP4_IMPL(0x00557f0e, TrackBuild_ApplyPendingFeatBitsToSeg_EDI, "regs(edx:u32, edi:ptr[0x70]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=hwm_00557f0e")

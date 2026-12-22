@@ -21,7 +21,7 @@ struct MixFile_005b05f0 {
 #pragma pack(pop)
 
 // FUNCTION: GP4 0x005b05f0
-void __fastcall FUN_005b05f0(MixFile_005b05f0* self, void* /*edx*/) {
+void __fastcall MixFile_WriteMixr(MixFile_005b05f0* self, void* /*edx*/) {
     gp4::cdecl_<0x004d47b0, uint32_t>(self->File30, GP4_ARRAY(const char, 0x009ecfb4), 4u);
     gp4::cdecl_<0x005ac540, uint32_t>(self->File30, self->NumFaders08);
     gp4::cdecl_<0x005ac540, uint32_t>(self->File30, self->NumGroups0c);
@@ -30,5 +30,5 @@ void __fastcall FUN_005b05f0(MixFile_005b05f0* self, void* /*edx*/) {
     gp4::cdecl_<0x005ac540, uint32_t>(self->File30, self->Unknown04);
     gp4::cdecl_<0x005ac540, uint32_t>(self->File30, 0xffffu);
 }
-GP4_IMPL(0x005b05f0, FUN_005b05f0,
+GP4_IMPL(0x005b05f0, MixFile_WriteMixr,
          "thiscall(ptr[0x100]:{*bytes, 0x30:ptr[0x20]:{0:ptr[0x400]:bytes, 4:i32{=0x400}, 0xc:u32{=0x0a}, 0x10:u32{=0}, 0x18:i32{=0x1000}}}) -> void")

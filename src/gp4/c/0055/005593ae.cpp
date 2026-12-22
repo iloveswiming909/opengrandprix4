@@ -6,8 +6,9 @@
 // dl = 0x40 (the test uses the original al, which 0x00559391 does not touch); then 0x005593d9 ors
 // a mask derived from al into five bytes of the ebx record. Registers and flags are those the last
 // routine left (al = 3, dl/dh from 0x00559391, flags of its last `or`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005593ae
-void __cdecl FUN_005593ae(gp4::Regs* r) {
+void __cdecl TrackJoin_ClearBits80_40BeforeLastAndMarkTarget(gp4::Regs* r) {
     r->edi = GP4_GLOBAL(uint32_t, 0x00874b18);
     r->ebx = GP4_GLOBAL(uint32_t, 0x00874b1c);
     const uint8_t flagsByte = GP4_FIELD(uint8_t, r->edi, 0x2c);
@@ -31,4 +32,4 @@ void __cdecl FUN_005593ae(gp4::Regs* r) {
     gp4::call_regs(0x005593d9, c);
     *r = c;
 }
-GP4_IMPL(0x005593ae, FUN_005593ae, "regs(eax:u32, edx:u32) -> (eax, ebx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rec_005593ae")
+GP4_IMPL(0x005593ae, TrackJoin_ClearBits80_40BeforeLastAndMarkTarget, "regs(eax:u32, edx:u32) -> (eax, ebx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rec_005593ae")

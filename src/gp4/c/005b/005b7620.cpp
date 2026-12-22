@@ -10,7 +10,7 @@ struct Unknown_005b7620_Obj { const uint32_t* Vptr00; };
 // Callers read eax, ecx, edx afterwards: they are threaded through the callees via call_regs.
 // The 0x00b36aa4 child is pinned null (skips todo 0x005ccf40): strengthen when it is accepted.
 // FUNCTION: GP4 0x005b7620
-void __cdecl FUN_005b7620(gp4::Regs* r, int32_t index, int32_t arg) {
+void __cdecl Menu_ActivateObject(gp4::Regs* r, int32_t index, int32_t arg) {
     gp4::Regs c = *r;
     c.ecx = GP4_GLOBAL(uint32_t, 0x00b471c4);
     {
@@ -45,4 +45,4 @@ void __cdecl FUN_005b7620(gp4::Regs* r, int32_t index, int32_t arg) {
     c.eax = (c.eax & ~0xffu) | 1u;
     *r = c;
 }
-GP4_IMPL(0x005b7620, FUN_005b7620, "regs(edx:u32, arg0:i32[0..0x38], arg1:i32) -> (eax, ecx, edx); pop=8; gfields={0x00b471c4:ptr[0x100]:{0x10*57/4:nptr[0x40]:{0:u32{=0x005fa5b8}, 4:u32{=0,1,2,3,4,5}, 0x20:i32[-1..4], 0x28:ptr[0x20]:u32{=0,1,2,3,4,5,6,7}}}, 0x00b36aa4:u32{=0}, 0x00b348f8*64/4:u32}")
+GP4_IMPL(0x005b7620, Menu_ActivateObject, "regs(edx:u32, arg0:i32[0..0x38], arg1:i32) -> (eax, ecx, edx); pop=8; gfields={0x00b471c4:ptr[0x100]:{0x10*57/4:nptr[0x40]:{0:u32{=0x005fa5b8}, 4:u32{=0,1,2,3,4,5}, 0x20:i32[-1..4], 0x28:ptr[0x20]:u32{=0,1,2,3,4,5,6,7}}}, 0x00b36aa4:u32{=0}, 0x00b348f8*64/4:u32}")

@@ -20,8 +20,9 @@ static __declspec(noinline) uint32_t EntryAddr(uint32_t off) {
 // byte +2 = (word 6 & 0x7f) | 0x80, byte +3 = (word 6 >> 8) | 3. In mode 1 eax ends as the entry
 // address (upper half) with ax = the last two bytes written, edx as the table span 0x19a. Both ways
 // end with esi += 0xe and the flags of that add.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005583cb
-void __cdecl FUN_005583cb(gp4::Regs* r) {
+void __cdecl TrackCmd_OpC8_SetTexRecordFields(gp4::Regs* r) {
     const uint32_t source = r->esi;
     if (GP4_GLOBAL(uint8_t, 0x0086857c) == 1u) {
         const uint16_t* words = reinterpret_cast<const uint16_t*>(static_cast<uintptr_t>(source));
@@ -54,4 +55,4 @@ void __cdecl FUN_005583cb(gp4::Regs* r) {
     r->esi = source + 0xeu;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(source, 0xeu));
 }
-GP4_IMPL(0x005583cb, FUN_005583cb, "regs(eax:u32, edx:u32, esi:ptr[0x10]:u16{=0,1,5,0x28,0x100,0x101,0x7f00,0x8000,0xff00}) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c")
+GP4_IMPL(0x005583cb, TrackCmd_OpC8_SetTexRecordFields, "regs(eax:u32, edx:u32, esi:ptr[0x10]:u16{=0,1,5,0x28,0x100,0x101,0x7f00,0x8000,0xff00}) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c")

@@ -9,8 +9,9 @@ static __declspec(noinline) void StoreSlotWord(uint32_t index, uint16_t value) {
 // value is stored in word ((slot - 1) & 0xf) of the 16-word table 0x006f3d94, leaving eax = byte
 // offset of that word and ebx = 0x006f3d94. Either way esi advances by 4; the flags are those of that
 // `add esi, 4`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055731c
-void __cdecl FUN_0055731c(gp4::Regs* r) {
+void __cdecl TrackCmd_Op9A_SetSegBCValueTableEntry(gp4::Regs* r) {
     const uint32_t esi = r->esi;
     if (GP4_GLOBAL(uint8_t, 0x0086857c) == 1u) {
         const uint16_t slot = GP4_FIELD(uint16_t, esi, 0);
@@ -23,4 +24,4 @@ void __cdecl FUN_0055731c(gp4::Regs* r) {
     r->esi = esi + 4u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(esi, 4u));
 }
-GP4_IMPL(0x0055731c, FUN_0055731c, "regs(eax:u32, ebx:u32, esi:ptr[8]:bytes) -> (eax, ebx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0055731c, TrackCmd_Op9A_SetSegBCValueTableEntry, "regs(eax:u32, ebx:u32, esi:ptr[8]:bytes) -> (eax, ebx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

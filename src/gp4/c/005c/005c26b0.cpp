@@ -24,7 +24,7 @@ struct Unknown_005c26b0 {
 static int32_t Bits(const float* p) { return *reinterpret_cast<const int32_t*>(p); }
 
 // FUNCTION: GP4 0x005c26b0
-uint32_t __fastcall FUN_005c26b0(Unknown_005c26b0* self, void* /*edx*/, int x, int y) {
+uint32_t __fastcall Gadget_TrackPointerDelta(Unknown_005c26b0* self, void* /*edx*/, int x, int y) {
     using namespace gp4::x87;
     uint8_t changed = 0;
     uint32_t r;
@@ -57,4 +57,4 @@ uint32_t __fastcall FUN_005c26b0(Unknown_005c26b0* self, void* /*edx*/, int x, i
     }
     return (r & ~0xffu) | changed;
 }
-GP4_IMPL(0x005c26b0, FUN_005c26b0, "thiscall(ptr[0x100]:bytes, i32, i32) -> i32")
+GP4_IMPL(0x005c26b0, Gadget_TrackPointerDelta, "thiscall(ptr[0x100]:bytes, i32, i32) -> i32")

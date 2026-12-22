@@ -5,8 +5,9 @@
 // difference is taken in 16 bits (`sub ax, [esi+k]`), squared with the signed 16-bit `imul ax`, and the
 // two 32-bit products are summed. eax = the sum, flags those of the final add. edx keeps its upper half
 // and holds the high word of the second product in dx; ebx is saved and restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00559894
-void __cdecl FUN_00559894(gp4::Regs* r) {
+void __cdecl TrackSeg_HorizDistSqPacked_EDI_ESI(gp4::Regs* r) {
     uint8_t* a = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     uint8_t* b = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
@@ -20,4 +21,4 @@ void __cdecl FUN_00559894(gp4::Regs* r) {
     r->eax = second + first;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(second, first));
 }
-GP4_IMPL(0x00559894, FUN_00559894, "regs(edx:u32, edi:ptr[0x10]:bytes, esi:ptr[0x10]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00559894, TrackSeg_HorizDistSqPacked_EDI_ESI, "regs(edx:u32, edi:ptr[0x10]:bytes, esi:ptr[0x10]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of)")

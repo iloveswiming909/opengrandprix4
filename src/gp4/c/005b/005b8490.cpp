@@ -10,7 +10,7 @@ struct Unknown_005b8490 { uint8_t Unknown00[4]; int32_t Mode04; };
 // through a shared tail call) and ends by setting stage 1 types 1 and 4 to 1; any other mode is
 // only recorded.
 // FUNCTION: GP4 0x005b8490
-void __fastcall FUN_005b8490(Unknown_005b8490* self, void* /*edx*/, int32_t mode) {
+void __fastcall Video_SetTextureStageMode(Unknown_005b8490* self, void* /*edx*/, int32_t mode) {
     if (mode == self->Mode04) return;
     switch (mode) {
     case 0:
@@ -90,4 +90,4 @@ void __fastcall FUN_005b8490(Unknown_005b8490* self, void* /*edx*/, int32_t mode
     GP4_D3D_DEVICE->SetTextureStageState(1, 4, 1);
     self->Mode04 = mode;
 }
-GP4_IMPL(0x005b8490, FUN_005b8490, "thiscall(ptr[0x10]:{4:i32{=0,1,2,3,4,5,6,99}}, i32{=0,1,2,3,4,5,6,7,99}) -> void; globals=layout=d3ddev_00b2e808; comfail=off")
+GP4_IMPL(0x005b8490, Video_SetTextureStageMode, "thiscall(ptr[0x10]:{4:i32{=0,1,2,3,4,5,6,99}}, i32{=0,1,2,3,4,5,6,7,99}) -> void; globals=layout=d3ddev_00b2e808; comfail=off")

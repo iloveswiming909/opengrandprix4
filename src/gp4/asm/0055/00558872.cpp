@@ -23,8 +23,9 @@ static inline void PairBits(uint8_t* rec, int off, uint32_t a, uint32_t b, uint3
 // +0x38 and +0x40 gets the other bit of the pair whenever it has one of them; done for the pairs
 // (0x100000, 0x20) and then (0x80000, 0x10). eax = ebp | [edi+0x2c]; the flags are those of the
 // last test/or.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00558872
-void __cdecl FUN_00558872(gp4::Regs* r) {
+void __cdecl TrackFeat_CoupleBitPairsInMasks_EDI_EBP(gp4::Regs* r) {
     uint8_t* const rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     static const int kFields[5] = {0x3c, 0x30, 0x34, 0x38, 0x40};
     static const uint32_t kPairs[2][2] = {{0x100000u, 0x20u}, {0x80000u, 0x10u}};
@@ -49,4 +50,4 @@ void __cdecl FUN_00558872(gp4::Regs* r) {
     r->eax = mask;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00558872, FUN_00558872, "regs(ebp:u32, edi:ptr[0x48]:bytes) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00558872, TrackFeat_CoupleBitPairsInMasks_EDI_EBP, "regs(ebp:u32, edi:ptr[0x48]:bytes) -> (eax, cf, pf, af, zf, sf, of)")

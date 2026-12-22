@@ -21,8 +21,9 @@ static __declspec(noinline) void RecordPositiveSide(gp4::Regs& c) {
 // rounded with fistp through [0x006f2bf4]): eax = round(sin * edx) + [0x00934df0],
 // edx = round(cos * edx) + [0x00934df4], ecx = the incoming ecx + the ecx left by the record routine.
 // ebp is saved and restored; the flags are those of the final `add eax, ecx` (incoming ecx + callee ecx).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055669e
-void __cdecl FUN_0055669e(gp4::Regs* r) {
+void __cdecl TrackSeg_EdgePolarToWorld_EBXside_RetEAXx_EDXz_ECXh(gp4::Regs* r) {
     const uint32_t angleIn = r->eax;
     const uint32_t lengthIn = r->edx;
     const uint32_t ecxIn = r->ecx;
@@ -59,4 +60,4 @@ void __cdecl FUN_0055669e(gp4::Regs* r) {
     r->ecx = ecxIn + c.ecx;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(ecxIn, c.ecx));
 }
-GP4_IMPL(0x0055669e, FUN_0055669e, "regs(eax:u32, ebx:u32{0,1}, ecx:u32, edx:i32[-1000000..1000000], edi:ptr[0x158]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:f64+layout=multiply_0040ce7b")
+GP4_IMPL(0x0055669e, TrackSeg_EdgePolarToWorld_EBXside_RetEAXx_EDXz_ECXh, "regs(eax:u32, ebx:u32{0,1}, ecx:u32, edx:i32[-1000000..1000000], edi:ptr[0x158]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:f64+layout=multiply_0040ce7b")

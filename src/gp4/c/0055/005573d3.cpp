@@ -5,8 +5,9 @@
 // bytes. In mode 1 the six words at esi are copied into entry [0x007ad894] (circuit number) of the
 // 12-byte-per-circuit table at 0x006f2e94 (`rep movsw`, esi advances by 12). Leaves eax = the table
 // offset (circuit * 12), ecx = 0 and the flags of `add edi, eax` (edi is restored).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005573d3
-void __cdecl FUN_005573d3(gp4::Regs* r) {
+void __cdecl TrackCmd_Op9C_OverridePitLineValues(gp4::Regs* r) {
     const uint32_t esi = r->esi;
     if (GP4_GLOBAL(uint8_t, 0x0086857c) != 1u) {
         r->esi = esi + 12u;
@@ -23,4 +24,4 @@ void __cdecl FUN_005573d3(gp4::Regs* r) {
     r->esi = esi + 12u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(0x006f2e94u, offset));
 }
-GP4_IMPL(0x005573d3, FUN_005573d3, "regs(eax:u32, ecx:u32, esi:ptr[0x14]:bytes) -> (eax, ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c+trk_007ad894")
+GP4_IMPL(0x005573d3, TrackCmd_Op9C_OverridePitLineValues, "regs(eax:u32, ecx:u32, esi:ptr[0x14]:bytes) -> (eax, ecx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c+trk_007ad894")

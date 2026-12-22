@@ -5,7 +5,7 @@
 // Unpacks a 0xAARRGGBB colour into float channels (scaled by DAT_005fa134): R/G/B/A land at +0x30..+0x3c
 // (byte0 first), and the colour block is copied to +0x00 and +0x20.
 // FUNCTION: GP4 0x005cf020
-void __cdecl FUN_005cf020(gp4::Regs* r, float* p, uint32_t color) {
+void __cdecl MenuStyle_UnpackColor(gp4::Regs* r, float* p, uint32_t color) {
     p[0xe] = (float)(color & 0xff) * DAT_005fa134;
     p[0xd] = (float)((color >> 8) & 0xff) * DAT_005fa134;
     p[4] = 0.0f;
@@ -27,4 +27,4 @@ void __cdecl FUN_005cf020(gp4::Regs* r, float* p, uint32_t color) {
     r->ecx = *(uint32_t*)&p[0xf];
     r->edx = *(uint32_t*)&p[0xe];
 }
-GP4_IMPL(0x005cf020, FUN_005cf020, "regs(arg0:ptr[0x100]:bytes, arg1:u32) -> (eax, ecx, edx); pop=8")
+GP4_IMPL(0x005cf020, MenuStyle_UnpackColor, "regs(arg0:ptr[0x100]:bytes, arg1:u32) -> (eax, ecx, edx); pop=8")

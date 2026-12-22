@@ -14,7 +14,7 @@ static void FreeNode(ListNode_005bb260* n) {
 // Nodes after the old tail are freed first. A regs routine: callers read edx, which is what the
 // last call left (constructor or free) or the old tail; eax is likewise path-dependent.
 // FUNCTION: GP4 0x005bb260
-void __cdecl FUN_005bb260(gp4::Regs* r, uint32_t value) {
+void __cdecl MenuList_AppendBounded(gp4::Regs* r, uint32_t value) {
     List_005bb260* self = reinterpret_cast<List_005bb260*>(static_cast<uintptr_t>(r->ecx));
     gp4::Regs ar = *r;
     const uint32_t size[1] = {0x10};
@@ -63,4 +63,4 @@ void __cdecl FUN_005bb260(gp4::Regs* r, uint32_t value) {
     r->eax = eax;
     r->edx = edx;
 }
-GP4_IMPL(0x005bb260, FUN_005bb260, "regs(ecx:ptr[0x20]:{0:nptr[0x10]:{8:nptr[0x10]:bytes}, 4:nptr[0x10]:{8:nptr[0x10]:{8:nptr[0x10]:{8:u32{=0}}}}, 0xc:i32[0xfd..0x103]}, eax:u32, edx:u32, arg0:i32) -> (eax, edx); pop=4")
+GP4_IMPL(0x005bb260, MenuList_AppendBounded, "regs(ecx:ptr[0x20]:{0:nptr[0x10]:{8:nptr[0x10]:bytes}, 4:nptr[0x10]:{8:nptr[0x10]:{8:nptr[0x10]:{8:u32{=0}}}}, 0xc:i32[0xfd..0x103]}, eax:u32, edx:u32, arg0:i32) -> (eax, edx); pop=4")

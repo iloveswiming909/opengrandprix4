@@ -102,6 +102,7 @@ static inline void TickOn(gp4::Regs& s, Rec* rec, uint16_t* state) {
     setLow16(s.eax, rec->Unknown02);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055ae63
 // pushal/popal wrapper over 16 channels (state words 0x874b72[i], bank offsets 0x874b92[i] = 0 or
 // 0x2c0, records 0x88eff2 + 0x2c*i + bank). A channel whose id is not 0xffff and whose bit is set
@@ -109,7 +110,7 @@ static inline void TickOn(gp4::Regs& s, Rec* rec, uint16_t* state) {
 // 2 on (random length, masks raised), 3 delay, 4 on, 5 delay, then back to 2. The accumulated
 // masks 0x8705d8/d4/dc/e0 are published to 0x874b40/0x8705f0/0x874b44/0x874b48 and cleared.
 // All GPRs are restored; the flags are those of the final `sub word [0x934df0], 1`.
-void __cdecl FUN_0055ae63(gp4::Regs* r) {
+void __cdecl TrackFeatGen_RunAllGeneratorsForNewSeg_EDI(gp4::Regs* r) {
     gp4::Regs s;
     uint16_t* state;
     Rec* rec;
@@ -287,4 +288,4 @@ void __cdecl FUN_0055ae63(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0055ae63, FUN_0055ae63, "regs(eax:u32, ecx:u32, edx:u32, edi:u32{0x8b2a60,0x8b2a5c,0x8b2b00}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=seed_0062d1b4+nib_00870618+chan_0055ae63")
+GP4_IMPL(0x0055ae63, TrackFeatGen_RunAllGeneratorsForNewSeg_EDI, "regs(eax:u32, ecx:u32, edx:u32, edi:u32{0x8b2a60,0x8b2a5c,0x8b2b00}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=seed_0062d1b4+nib_00870618+chan_0055ae63")

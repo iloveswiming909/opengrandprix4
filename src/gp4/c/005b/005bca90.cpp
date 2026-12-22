@@ -10,7 +10,7 @@ struct Unknown_005bca90 { uint32_t Field00; uint8_t Unknown04[0x1c]; IDirect3DVe
 // Clears the dword at +0, unbinds stream 0 of the Direct3D device (SetStreamSource(0, NULL, 0)), releases the
 // vertex buffer at +0x20 (logging "Failed To Release Line VB!" when Release leaves references) and nulls it.
 // FUNCTION: GP4 0x005bca90
-void __fastcall FUN_005bca90(Unknown_005bca90* self, void* /*edx*/) {
+void __fastcall LineBuffer_Release(Unknown_005bca90* self, void* /*edx*/) {
     self->Field00 = 0;
     GP4_D3D_DEVICE->SetStreamSource(0, nullptr, 0);
     if (self->Buffer20 != nullptr) {
@@ -20,4 +20,4 @@ void __fastcall FUN_005bca90(Unknown_005bca90* self, void* /*edx*/) {
     }
     self->Buffer20 = nullptr;
 }
-GP4_IMPL(0x005bca90, FUN_005bca90, "thiscall(ptr[0x30]:{0:u32, 0x20:nptr[16]:com=IDirect3DVertexBuffer8}) -> void; globals=fuzz:i32; gfields={0x00b2e808:ptr[16]:com=IDirect3DDevice8}")
+GP4_IMPL(0x005bca90, LineBuffer_Release, "thiscall(ptr[0x30]:{0:u32, 0x20:nptr[16]:com=IDirect3DVertexBuffer8}) -> void; globals=fuzz:i32; gfields={0x00b2e808:ptr[16]:com=IDirect3DDevice8}")

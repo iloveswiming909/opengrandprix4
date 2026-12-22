@@ -5,8 +5,9 @@
 // dword. In mode 1 it reads two words at esi (ax then dx, esi advances by 2 each), keeps them in
 // ax/dx and stores them at 0x0086855e (ax) and 0x00868560 (dx). The flags are those of the last
 // `add esi, ...` in both paths.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005572c6
-void __cdecl FUN_005572c6(gp4::Regs* r) {
+void __cdecl TrackCmd_OpAB_StoreUnreadWords(gp4::Regs* r) {
     const uint32_t esi = r->esi;
     if (GP4_GLOBAL(uint8_t, 0x0086857c) != 1u) {
         r->esi = esi + 4u;
@@ -22,4 +23,4 @@ void __cdecl FUN_005572c6(gp4::Regs* r) {
     r->esi = esi + 4u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(esi + 2u, 2u));
 }
-GP4_IMPL(0x005572c6, FUN_005572c6, "regs(eax:u32, edx:u32, esi:ptr[8]:bytes) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c")
+GP4_IMPL(0x005572c6, TrackCmd_OpAB_StoreUnreadWords, "regs(eax:u32, edx:u32, esi:ptr[8]:bytes) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_0086857c")

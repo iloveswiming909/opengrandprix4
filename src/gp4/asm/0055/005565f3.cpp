@@ -21,8 +21,9 @@ static __declspec(noinline) void CallLaneB(gp4::Regs* c) {
 // edx = round(sqrt(dx^2 + dz^2)). Closer than 0x555 the angle is replaced by [edi+0xec] -/+ 0x40000000
 // (ebx == 0 / != 0). ecx = ecx - (the callee's ecx); ebp is saved and restored; the flags are those of
 // that `sub eax, ecx`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005565f3
-void __cdecl FUN_005565f3(gp4::Regs* r) {
+void __cdecl TrackSeg_WorldToEdgePolar_EBXside_RetEAXang_EDXdist_ECXh(gp4::Regs* r) {
     const uint32_t x_in = r->eax;
     const uint32_t z_in = r->edx;
     const uint32_t count_in = r->ecx;
@@ -70,4 +71,4 @@ void __cdecl FUN_005565f3(gp4::Regs* r) {
     r->ecx = count_in - c.ecx;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(count_in, c.ecx));
 }
-GP4_IMPL(0x005565f3, FUN_005565f3, "regs(eax:i32{-0x5000,0x5000,-0x5200,0x5200,-0x4e00,0x4e00,-0x5100,0x5100,0,0x7fffffff,-0x80000000}, ebx:u32{=0,0,1,0xffffffff}, ecx:u32, edx:i32[-0x500..0x500], esi:u32, ebp:u32, edi:ptr[0x158]:layout=lane_005565f3) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=multiply_0040ce7b; cases=400")
+GP4_IMPL(0x005565f3, TrackSeg_WorldToEdgePolar_EBXside_RetEAXang_EDXdist_ECXh, "regs(eax:i32{-0x5000,0x5000,-0x5200,0x5200,-0x4e00,0x4e00,-0x5100,0x5100,0,0x7fffffff,-0x80000000}, ebx:u32{=0,0,1,0xffffffff}, ecx:u32, edx:i32[-0x500..0x500], esi:u32, ebp:u32, edi:ptr[0x158]:layout=lane_005565f3) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=multiply_0040ce7b; cases=400")

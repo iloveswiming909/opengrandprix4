@@ -6,8 +6,9 @@
 // record (arrays 0x852cb0.. and 0x852c90..), and the interpolation 0x00556791 runs on side ebx = 1.
 // The borrowed globals (0x852cd4, 0x852ccc, 0x852d20, 0x852d24) are restored; pushal/popal returns every
 // register, so only the flags (`or eax, eax` on the record count, or the callee's) are an output.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00559f4d
-void __cdecl FUN_00559f4d(gp4::Regs* r) {
+void __cdecl TrackBound_InterpolatePosGap_ESI_EDI(gp4::Regs* r) {
     const uint32_t first = r->esi;
     const uint32_t last = r->edi;
 
@@ -56,4 +57,4 @@ void __cdecl FUN_00559f4d(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00852d20) = savedCount;
     GP4_GLOBAL(uint32_t, 0x00852d24) = savedCursor;
 }
-GP4_IMPL(0x00559f4d, FUN_00559f4d, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:rec[0x8943a0,0x160,0..8], edi:rel[esi,0x160,-1..5], ebp:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=multiply_0040ce7b+lerp_00556791+ring_00555b28+geo_005558c6")
+GP4_IMPL(0x00559f4d, TrackBound_InterpolatePosGap_ESI_EDI, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:rec[0x8943a0,0x160,0..8], edi:rel[esi,0x160,-1..5], ebp:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=multiply_0040ce7b+lerp_00556791+ring_00555b28+geo_005558c6")

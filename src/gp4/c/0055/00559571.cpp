@@ -4,8 +4,9 @@
 // Copies the 0x160-byte ring record that precedes [0x00866f00] over the record that precedes
 // [0x00891500] (`rep movsb`, forward). edi and esi end at the two pointers, ecx = 0 and the flags are
 // those of `sub edi, 0x160`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00559571
-void __cdecl FUN_00559571(gp4::Regs* r) {
+void __cdecl PitLane_CopyMainSegBeforeEntryJoinToGuard(gp4::Regs* r) {
     const uint32_t dst_end = GP4_GLOBAL(uint32_t, 0x00891500);
     const uint32_t src_end = GP4_GLOBAL(uint32_t, 0x00866f00);
     const uint8_t* src = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(src_end - 0x160u));
@@ -18,4 +19,4 @@ void __cdecl FUN_00559571(gp4::Regs* r) {
     r->ecx = 0u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(dst_end, 0x160u));
 }
-GP4_IMPL(0x00559571, FUN_00559571, "regs() -> (ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=copy_00559571")
+GP4_IMPL(0x00559571, PitLane_CopyMainSegBeforeEntryJoinToGuard, "regs() -> (ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=copy_00559571")

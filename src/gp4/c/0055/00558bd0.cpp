@@ -8,8 +8,9 @@
 // ecx = 0; the flags are those of the last flag writer (add esi,2 / or ecx,ecx /
 // the last cmp or sub).
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00558bd0
-void __cdecl FUN_00558bd0(gp4::Regs* r) {
+void __cdecl TrackCmd_OpD9_SetSeg70Bit2Range(gp4::Regs* r) {
     const uint16_t* cursor = reinterpret_cast<const uint16_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t rec = r->ebx;
     uint32_t flags;
@@ -36,4 +37,4 @@ void __cdecl FUN_00558bd0(gp4::Regs* r) {
     r->ebx = rec;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00558bd0, FUN_00558bd0, "regs(esi:ptr[8]:u16[0..40], ebx:rec[0x8943a0,0x160,0..29]) -> (esi, ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0")
+GP4_IMPL(0x00558bd0, TrackCmd_OpD9_SetSeg70Bit2Range, "regs(esi:ptr[8]:u16[0..40], ebx:rec[0x8943a0,0x160,0..29]) -> (esi, ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0")

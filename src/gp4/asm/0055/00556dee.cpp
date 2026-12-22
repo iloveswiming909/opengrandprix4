@@ -9,8 +9,9 @@
 //   no 0x800 -> +0x34 |= 0x80, then no 0x1000 -> +0x38 |= 0x80, then no 0x2000 -> +0x40 |= 0x80.
 // pushal/popal restore every register except eax and esi; the flags are those of the last test
 // (the 0x800, 0x1000 or 0x2000 one that stopped the cascade) or of the final `or` on +0x40.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00556dee
-void __cdecl FUN_00556dee(gp4::Regs* r) {
+void __cdecl TrackSideObj_AttachDefToSeg_ESI_EBX(gp4::Regs* r) {
     const uint32_t stream = r->esi;
     const uint16_t word = *reinterpret_cast<const uint16_t*>(static_cast<uintptr_t>(stream));
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
@@ -51,4 +52,4 @@ void __cdecl FUN_00556dee(gp4::Regs* r) {
     r->esi = stream + 2u;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00556dee, FUN_00556dee, "regs(ebx:ptr[0xa0]:bytes, esi:ptr[0x40]:u16[0..0x10f]) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptr_0086850c")
+GP4_IMPL(0x00556dee, TrackSideObj_AttachDefToSeg_ESI_EBX, "regs(ebx:ptr[0xa0]:bytes, esi:ptr[0x40]:u16[0..0x10f]) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptr_0086850c")
