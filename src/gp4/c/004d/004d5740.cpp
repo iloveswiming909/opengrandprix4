@@ -24,7 +24,7 @@ static uint32_t StrLen(const char* s) {
 }
 
 // FUNCTION: GP4 0x004d5740
-int __fastcall FUN_004d5740(uint8_t* self, void* /*edx*/, int /*a*/, int /*b*/, int /*c*/) {
+int __fastcall Audio_SaveDeviceSettings(uint8_t* self, void* /*edx*/, int /*a*/, int /*b*/, int /*c*/) {
     uint32_t software;
     uint32_t infogrames;
     uint32_t gp4;
@@ -75,5 +75,5 @@ int __fastcall FUN_004d5740(uint8_t* self, void* /*edx*/, int /*a*/, int /*b*/, 
     RegCloseKey(audio);
     return 0;
 }
-GP4_IMPL(0x004d5740, FUN_004d5740,
+GP4_IMPL(0x004d5740, Audio_SaveDeviceSettings,
          "thiscall(ptr[0x150]:{*bytes, 0x13c:ptr[0x20]:bytes, 0x140:ptr[0x20]:bytes, 0x144:ptr[0x10]:bytes, 0x148:u8{=0,1,2}}, i32, i32, i32) -> i32")

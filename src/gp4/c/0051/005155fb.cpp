@@ -10,8 +10,9 @@
 // -1, bit 0x02 of [esi + 0x89] is cleared and [0x00954169] = 0xff. The registers are those the glyph
 // routine leaves; the flags are those of the final `and byte` (or of the initial compare when the
 // value is not below the limit).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005155fb
-void __cdecl FUN_005155fb(gp4::Regs* r) {
+void __cdecl LcdElem0E_RunningClockDigits(gp4::Regs* r) {
     const int32_t value = GP4_GLOBAL(int32_t, 0x0066d860);
     if (value >= 0x959000) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(static_cast<uint32_t>(value), 0x959000u));
@@ -70,4 +71,4 @@ void __cdecl FUN_005155fb(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(cleared));
 }
-GP4_IMPL(0x005155fb, FUN_005155fb, "regs(eax:u32, esi:ptr[0xa0]:bytes, edi:ptr[0x100]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=readout_00515187+glyph_0051d329")
+GP4_IMPL(0x005155fb, LcdElem0E_RunningClockDigits, "regs(eax:u32, esi:ptr[0xa0]:bytes, edi:ptr[0x100]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=readout_00515187+glyph_0051d329")

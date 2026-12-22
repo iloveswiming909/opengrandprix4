@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005157b7
 // Looks up three values from the record in esi: byte +0x7f indexes the byte table at 0x6f2c38
 // (stored to [0x866098], also left in edi); byte +0x7c minus one, masked to 6 bits and clamped to
@@ -9,7 +10,7 @@
 // 0x7c2ea9. Leaves eax = that byte, ebx = index * 0x2c, edx = the 0x6f2c6a offset, edi = the first
 // lookup. The flags are those of `imul ebx, ebx, 0x2c` (index <= 0x15 never overflows: CF = OF = 0,
 // the rest follow the result).
-void __cdecl FUN_005157b7(gp4::Regs* r) {
+void __cdecl LcdElem10_TyreSetInfo_ESI(gp4::Regs* r) {
     const uint8_t* const record = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     const uint32_t first = GP4_ARRAY(uint8_t, 0x006f2c38)[record[0x7f]];
@@ -34,4 +35,4 @@ void __cdecl FUN_005157b7(gp4::Regs* r) {
     r->edi = first;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(entryOffset));
 }
-GP4_IMPL(0x005157b7, FUN_005157b7, "regs(esi:ptr[0x88]:bytes) -> (eax, ebx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x005157b7, LcdElem10_TyreSetInfo_ESI, "regs(esi:ptr[0x88]:bytes) -> (eax, ebx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

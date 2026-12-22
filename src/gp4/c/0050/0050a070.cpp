@@ -9,12 +9,13 @@ struct Object_0050a070 { VirtualSlot1* Vtable00; };
 
 // If the audio data transfer object at 0x00b1d3dc (vtable 0x5f0d78, built by 0x509f00) is set, calls
 // its virtual slot 1 (vtable +4); returns 1.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0050a070
-uint8_t __cdecl FUN_0050a070() {
+uint8_t __cdecl Audio_StopAllIfTransferExists() {
     Object_0050a070* obj = GP4_GLOBAL(Object_0050a070*, 0x00b1d3dc);
     if (obj != nullptr) {
         obj->Vtable00[1](obj);
     }
     return 1;
 }
-GP4_IMPL(0x0050a070, FUN_0050a070, "cdecl() -> u8; gfields={0x00b1d3dc:nptr[0x17d8]:layout=owner_004cb890}")
+GP4_IMPL(0x0050a070, Audio_StopAllIfTransferExists, "cdecl() -> u8; gfields={0x00b1d3dc:nptr[0x17d8]:layout=owner_004cb890}")

@@ -33,8 +33,9 @@ static uint32_t car_value(const gp4::Regs* r, uint8_t* car, uint32_t eax, bool m
     return (movzx ? 0u : (eax & 0xffff0000u)) | GP4_FIELD(uint16_t, car, 0x60);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00515187
-void __cdecl FUN_00515187(gp4::Regs* r) {
+void __cdecl LcdElem08_FuelLaps_ESI(gp4::Regs* r) {
     uint8_t* const car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* const other = GP4_GLOBAL(uint8_t*, 0x0066d820);
 
@@ -127,4 +128,4 @@ void __cdecl FUN_00515187(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x00954169) = 0xff;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(b89));
 }
-GP4_IMPL(0x00515187, FUN_00515187, "regs(esi:rec[0x66fef0,0x41c,0..21], edi:ptr[0x10], eax:u32) -> (eax, edi, cf, pf, af, zf, sf, of); globals=layout=readout_00515187")
+GP4_IMPL(0x00515187, LcdElem08_FuelLaps_ESI, "regs(esi:rec[0x66fef0,0x41c,0..21], edi:ptr[0x10], eax:u32) -> (eax, edi, cf, pf, af, zf, sf, of); globals=layout=readout_00515187")

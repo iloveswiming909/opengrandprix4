@@ -14,8 +14,9 @@ static const uint32_t kTables[3] = {0x00511248u, 0x00511270u, 0x00511298u};
 // eax is the clamped selector * 4 + the table address (the `add eax, table` that feeds the jump), and
 // the other flags are those of that add; the early exits keep eax and the flags of the last compare
 // with CF cleared.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005111fc
-void __cdecl FUN_005111fc(gp4::Regs* r) {
+void __cdecl Session_RunPreSessionWeatherMenu_CF(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -87,4 +88,4 @@ void __cdecl FUN_005111fc(gp4::Regs* r) {
     r->eax = eax;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x005111fc, FUN_005111fc, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x005111fc, Session_RunPreSessionWeatherMenu_CF, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -53,14 +53,14 @@ struct Unknown_004d9350 {
 
 #define DAT_00a955bc GP4_ARRAY(int32_t, 0x00a955bc)
 #define arrCars GP4_ARRAY(Rec48_004d9350*, 0x00a51fd8)
-#define DAT_00a69878 GP4_GLOBAL(int32_t, 0x00a69878)
-#define DAT_00a6987c GP4_GLOBAL(int32_t, 0x00a6987c)
-#define DAT_00a69880 GP4_GLOBAL(int32_t, 0x00a69880)
-#define DAT_00a69884 GP4_GLOBAL(int32_t, 0x00a69884)
-#define DAT_00a69888 GP4_GLOBAL(int32_t, 0x00a69888)
-#define DAT_00a96a88 GP4_GLOBAL(uint32_t, 0x00a96a88)
-#define DAT_00a96a8c GP4_GLOBAL(uint8_t, 0x00a96a8c)
-#define DAT_00aa1b54 GP4_GLOBAL(uint8_t, 0x00aa1b54)
+#define g_dwBridgeVar_878 GP4_GLOBAL(int32_t, 0x00a69878)
+#define g_dwBridgeVar_87C GP4_GLOBAL(int32_t, 0x00a6987c)
+#define g_dwBridgeVar_880 GP4_GLOBAL(int32_t, 0x00a69880)
+#define g_dwBridgeVar_884 GP4_GLOBAL(int32_t, 0x00a69884)
+#define g_dwBridgeVar_888 GP4_GLOBAL(int32_t, 0x00a69888)
+#define g_nCrewSys_FrameDeltaMs GP4_GLOBAL(uint32_t, 0x00a96a88)
+#define g_bCrewSys_TimeWentBackwards GP4_GLOBAL(uint8_t, 0x00a96a8c)
+#define g_bCrewSys_TeamPitCrewMode GP4_GLOBAL(uint8_t, 0x00aa1b54)
 #define DAT_005f0428 GP4_GLOBAL(float, 0x005f0428)
 #define DAT_005f04bc GP4_GLOBAL(float, 0x005f04bc)
 #define DAT_005f0828 GP4_GLOBAL(float, 0x005f0828)
@@ -69,10 +69,11 @@ struct Unknown_004d9350 {
 #define DAT_005f0b64 GP4_GLOBAL(float, 0x005f0b64)
 #define DAT_005f0f74 GP4_GLOBAL(float, 0x005f0f74)
 
-// Per-car update: refreshes each 0xa0 record's position from the channels FUN_0051f924 leaves in
+// Per-car update: refreshes each 0xa0 record's position from the channels CarAnimBridge_GetCarPosAndValue_878 leaves in
 // 0x00a6987c..0x00a69888 (enabled by the 0x00a955bc table), rebuilds the 25-bit slot mask through
 // FUN_0048e020 over arrCars[i], derives kind fields on a mask change and raises flags/timers from
 // squared-distance thresholds. Then copies positions into the 0x88-byte listener array.
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bCrewSys_TeamPitCrewMode, g_bCrewSys_TimeWentBackwards, g_dwBridgeVar_878, g_dwBridgeVar_87C, g_dwBridgeVar_880, g_dwBridgeVar_884, g_dwBridgeVar_888, g_nCrewSys_FrameDeltaMs.
 // FUNCTION: GP4 0x004d9350
 int32_t __fastcall FUN_004d9350(Unknown_004d9350* self, void* /*edx*/) {
     using namespace gp4::x87;
@@ -83,8 +84,8 @@ int32_t __fastcall FUN_004d9350(Unknown_004d9350* self, void* /*edx*/) {
         rec->OldX74 = rec->X68;
         rec->OldY78 = rec->Y6c;
         rec->OldZ7c = rec->Z70;
-        DAT_00a69878 = DAT_00a955bc[i];
-        if (DAT_00a69878 == 0) {
+        g_dwBridgeVar_878 = DAT_00a955bc[i];
+        if (g_dwBridgeVar_878 == 0) {
             continue;
         }
         {
@@ -93,10 +94,10 @@ int32_t __fastcall FUN_004d9350(Unknown_004d9350* self, void* /*edx*/) {
         }
         // fild 0xa6987c/80/84; fstp f32 for C; fild 0xa69888; fstp f32 for D; fxch; A,B used at
         // full precision, C and D reloaded as f32.
-        const float chC = narrow_f32(ext_i32(DAT_00a69884));
-        const float chD = narrow_f32(ext_i32(DAT_00a69888));
-        const Ext chA = ext_i32(DAT_00a6987c);
-        const Ext chB = ext_i32(DAT_00a69880);
+        const float chC = narrow_f32(ext_i32(g_dwBridgeVar_884));
+        const float chD = narrow_f32(ext_i32(g_dwBridgeVar_888));
+        const Ext chA = ext_i32(g_dwBridgeVar_87C);
+        const Ext chB = ext_i32(g_dwBridgeVar_880);
         rec->X68 = narrow_f32(chA * scaleC * scale8);
         rec->Y6c = narrow_f32(chB * scaleC * scale8);
         rec->Z70 = narrow_f32(ext_f32(chC) * scaleC * scale8);
@@ -116,7 +117,7 @@ int32_t __fastcall FUN_004d9350(Unknown_004d9350* self, void* /*edx*/) {
             bit += bit;
         }
         rec->Mask08 = mask;
-        if (DAT_00a96a8c == 0) {
+        if (g_bCrewSys_TimeWentBackwards == 0) {
             if (rec->Mask08 != rec->Mask0c) {
                 rec->Kind14 = (rec->Mask08 & 0x1000) ? 0 : 1;
                 const uint32_t m = rec->Mask08;
@@ -150,7 +151,7 @@ int32_t __fastcall FUN_004d9350(Unknown_004d9350* self, void* /*edx*/) {
                 const Ext d2 = ext_f32(rec->F9c) - ext_f32(rec->Z70);
                 const Ext sum = ext_f32(narrow_f32(d1 * d1)) + d2 * d2;
                 if ((fcom(sum, ext_f32(DAT_005f0428)) & 0x4100) != 0) {
-                    rec->Timer94 += DAT_00a96a88;
+                    rec->Timer94 += g_nCrewSys_FrameDeltaMs;
                     if (rec->Timer94 > 10000) {
                         rec->Flag91 = 1;
                     }
@@ -164,7 +165,7 @@ int32_t __fastcall FUN_004d9350(Unknown_004d9350* self, void* /*edx*/) {
     }
     for (int32_t j = 0; j < self->Count34; j++) {
         Rec44_004d9350* out = self->Arr44 + j;
-        if (out->Gate4e == 0 || out->Done4f != 0 || DAT_00a96a8c != 0) {
+        if (out->Gate4e == 0 || out->Done4f != 0 || g_bCrewSys_TimeWentBackwards != 0) {
             continue;
         }
         const Rec48_004d9350* src = (const Rec48_004d9350*)((const uint8_t*)self->Arr48 + out->Index28 * 0xa0);
@@ -172,7 +173,7 @@ int32_t __fastcall FUN_004d9350(Unknown_004d9350* self, void* /*edx*/) {
         out->V64 = src->Y6c;
         out->V68 = src->Z70;
         out->V6c = src->F80;
-        if (DAT_00aa1b54 != 0) {
+        if (g_bCrewSys_TeamPitCrewMode != 0) {
             Ext v = ext_f32(out->V6c);
             if (self->Object04->Flag23c == 0) {
                 v = fchs(v);

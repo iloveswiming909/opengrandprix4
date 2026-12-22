@@ -5,8 +5,9 @@
 // marks the flag byte 0x00866014[clamp(slot, 0, 0x3f)], loads eax = 0x00891bd0[slot]
 // (the UNclamped slot), calls the empty routine 0x00515b63, clears bit 1 of byte
 // [esi+0x8a] and stores 0xff at 0x00954169. The flags are those of the final `and`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00515a56
-void __cdecl FUN_00515a56(gp4::Regs* r) {
+void __cdecl LcdElem17_FailureMessage_ESI(gp4::Regs* r) {
     uint8_t* rec = (uint8_t*)(uintptr_t)r->esi;
 
     const int32_t slot = GP4_ARRAY(int32_t, 0x00893ff0)[rec[0x84]];
@@ -24,4 +25,4 @@ void __cdecl FUN_00515a56(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(cleared));
 }
-GP4_IMPL(0x00515a56, FUN_00515a56, "regs(esi:ptr[0x92]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tab_00515a56")
+GP4_IMPL(0x00515a56, LcdElem17_FailureMessage_ESI, "regs(esi:ptr[0x92]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tab_00515a56")

@@ -12,8 +12,9 @@ static __declspec(noinline) void parse_tyre_record(gp4::Regs& c) {
     gp4::call_regs(0x00514848, c);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00514877
-void __cdecl FUN_00514877(gp4::Regs* r) {
+void __cdecl Lang3d_ParseLcdpOrHlightLine(gp4::Regs* r) {
     const uint8_t first = *reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     gp4::Regs c = *r;
     if (first == 0x68u) {
@@ -23,4 +24,4 @@ void __cdecl FUN_00514877(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x00514877, FUN_00514877, "regs(eax:u32, esi:ptr[0x100]:layout=text_00514877, edi:ptr[0x20]:bytes) -> (eax, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00514877, Lang3d_ParseLcdpOrHlightLine, "regs(eax:u32, esi:ptr[0x100]:layout=text_00514877, edi:ptr[0x20]:bytes) -> (eax, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

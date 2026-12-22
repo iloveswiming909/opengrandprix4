@@ -15,7 +15,7 @@ static inline int32_t DeleteObject(uint32_t obj, int32_t prev) {
 // releases the object at +0x204 through vtable slot 0x2c and clears +0x238. The result is whatever
 // the last call left in eax (the destructor callers read it).
 // FUNCTION: GP4 0x004d6620
-int32_t __fastcall FUN_004d6620(uint8_t* self, void* /*edx*/) {
+int32_t __fastcall GPAudio_Destructor(uint8_t* self, void* /*edx*/) {
     *reinterpret_cast<uint32_t*>(self) = 0x005f0f4c;
     int32_t r = gp4::cdecl_<0x005ae990, int32_t>();
     r = DeleteObject(*reinterpret_cast<uint32_t*>(self + 0x208), r);
@@ -33,4 +33,4 @@ int32_t __fastcall FUN_004d6620(uint8_t* self, void* /*edx*/) {
     *reinterpret_cast<uint32_t*>(self + 0x238) = 0;
     return r;
 }
-GP4_IMPL(0x004d6620, FUN_004d6620, "thiscall(ptr[0x280]:{0x26c:u8[0..8], 0x204:nptr[0x10]:{0:ptr[0x40]:{0:u32{=0x0046b3c0}, 0x2c:u32{=0x0046b3c0}}}, 0x208:nptr[0x10]:{0:ptr[0x40]:{0:u32{=0x0046b3c0}}}, 0x20c*6/4:nptr[0x10]:{0:ptr[0x40]:{0:u32{=0x0046b3c0}}}, 0x224:nptr[0x10]:{0:ptr[0x40]:{0:u32{=0x0046b3c0}}}, 0x228:nptr[0x10]:{0:ptr[0x40]:{0:u32{=0x0046b3c0}}}, 0x22c:nptr[0x10]:{0:ptr[0x40]:{0:u32{=0x0046b3c0}}}}) -> i32")
+GP4_IMPL(0x004d6620, GPAudio_Destructor, "thiscall(ptr[0x280]:{0x26c:u8[0..8], 0x204:nptr[0x10]:{0:ptr[0x40]:{0:u32{=0x0046b3c0}, 0x2c:u32{=0x0046b3c0}}}, 0x208:nptr[0x10]:{0:ptr[0x40]:{0:u32{=0x0046b3c0}}}, 0x20c*6/4:nptr[0x10]:{0:ptr[0x40]:{0:u32{=0x0046b3c0}}}, 0x224:nptr[0x10]:{0:ptr[0x40]:{0:u32{=0x0046b3c0}}}, 0x228:nptr[0x10]:{0:ptr[0x40]:{0:u32{=0x0046b3c0}}}, 0x22c:nptr[0x10]:{0:ptr[0x40]:{0:u32{=0x0046b3c0}}}}) -> i32")

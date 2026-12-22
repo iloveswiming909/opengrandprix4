@@ -20,8 +20,9 @@ static inline int32_t scaledQuotient(int32_t value, int32_t length, int32_t* rem
 // becomes (component << 14) / length (signed 64/32 division). ebp leaves holding the length, edx
 // the remainder of the last division; the flags are those of the final "shl eax, 0xe" (applied to
 // the original ecx), since idiv leaves them untouched.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0050ac27
-void __cdecl FUN_0050ac27(gp4::Regs* r) {
+void __cdecl Vec_Normalize_EAX_EBX_ECX_RetEBPlen(gp4::Regs* r) {
     const int32_t x = static_cast<int32_t>(r->eax);
     const int32_t y = static_cast<int32_t>(r->ebx);
     const int32_t z = static_cast<int32_t>(r->ecx);
@@ -59,4 +60,4 @@ void __cdecl FUN_0050ac27(gp4::Regs* r) {
     r->ebp = static_cast<uint32_t>(length);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0050ac27, FUN_0050ac27, "regs(eax:i32[-0x1000000..0x1000000], ebx:i32[-0x1000000..0x1000000], ecx:i32[-0x1000000..0x1000000]) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0050ac27, Vec_Normalize_EAX_EBX_ECX_RetEBPlen, "regs(eax:i32[-0x1000000..0x1000000], ebx:i32[-0x1000000..0x1000000], ecx:i32[-0x1000000..0x1000000]) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of)")

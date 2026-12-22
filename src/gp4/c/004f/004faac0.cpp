@@ -19,7 +19,7 @@ struct Unknown_004faac0 {
 // after the call, so this is a regs routine: edx is threaded through the callee and the (modelled)
 // HeapFree exactly like the original.
 // FUNCTION: GP4 0x004faac0
-void __cdecl FUN_004faac0(gp4::Regs* r) {
+void __cdecl RenderObject_FreeRecord(gp4::Regs* r) {
     Unknown_004faac0* self = reinterpret_cast<Unknown_004faac0*>(r->ecx);
     HeapFree_t heapFree = GP4_IAT(HeapFree_t, 0x5f02a0);
     GetProcessHeap_t getHeap = GP4_IAT(GetProcessHeap_t, 0x5f02a4);
@@ -49,4 +49,4 @@ void __cdecl FUN_004faac0(gp4::Regs* r) {
         }
     }
 }
-GP4_IMPL(0x004faac0, FUN_004faac0, "regs(ecx:ptr[0x230]:{0x54:i32[0..3], 0x1f8:nptr[0xa0]:{8:nptr[0x80]:bytes, 0xc:nptr[0x80]:bytes, 0x84:nptr[0x80]:bytes, 0x88:nptr[0x170]:{0*0x5a/4:nptr[0x20]:bytes}, 0x8c:nptr[0x80]:bytes, 0x90:nptr[0x80]:bytes, 0x94:nptr[0x80]:bytes, 0x98:nptr[0x80]:bytes}, 0x218:nptr[0x1000]:{0x90:nptr[0x20]:bytes, 0x130:nptr[0x20]:bytes, 0x1d0:nptr[0x20]:bytes}}, edx:u32) -> (edx); gfields={0x00a94c18:nptr[0x20]:u32{=0}}")
+GP4_IMPL(0x004faac0, RenderObject_FreeRecord, "regs(ecx:ptr[0x230]:{0x54:i32[0..3], 0x1f8:nptr[0xa0]:{8:nptr[0x80]:bytes, 0xc:nptr[0x80]:bytes, 0x84:nptr[0x80]:bytes, 0x88:nptr[0x170]:{0*0x5a/4:nptr[0x20]:bytes}, 0x8c:nptr[0x80]:bytes, 0x90:nptr[0x80]:bytes, 0x94:nptr[0x80]:bytes, 0x98:nptr[0x80]:bytes}, 0x218:nptr[0x1000]:{0x90:nptr[0x20]:bytes, 0x130:nptr[0x20]:bytes, 0x1d0:nptr[0x20]:bytes}}, edx:u32) -> (edx); gfields={0x00a94c18:nptr[0x20]:u32{=0}}")

@@ -22,7 +22,7 @@ struct Unknown_004fcc30 {
 // then all four are scaled by DAT_005f0428 / |normal| and the scale is negated
 // when the normal's B component compares below DAT_005f0420.
 // FUNCTION: GP4 0x004fcc30
-void __fastcall FUN_004fcc30(Unknown_004fcc30* self, void* /*edx*/,
+void __fastcall Plane_BuildFromPoints(Unknown_004fcc30* self, void* /*edx*/,
                              int index,
                              float p3, float p4, float p5,
                              float p6, float p7, float p8,
@@ -65,5 +65,5 @@ void __fastcall FUN_004fcc30(Unknown_004fcc30* self, void* /*edx*/,
     plane->C = narrow_f32(nC * scale);
     plane->D = narrow_f32(nD * scale);
 }
-GP4_IMPL(0x004fcc30, FUN_004fcc30,
+GP4_IMPL(0x004fcc30, Plane_BuildFromPoints,
     "thiscall(ptr[0x4a0]:f32, i32[0..7], f32, f32, f32, f32, f32, f32, f32, f32, f32) -> void")

@@ -4,8 +4,9 @@
 // Builds the 256-entry colour conversion table at 0x006e2568: entry i is the packed 16-bit colour of
 // palette entry i (0x00510c88) in both halves of the dword. pushal/popal restore every GPR but not the
 // flags, which are those of the final `cmp ecx, 0x100` (equal: ZF and PF).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00510cd5
-void __cdecl FUN_00510cd5(gp4::Regs* r) {
+void __cdecl Pal_BuildRgb565Palette256(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -22,4 +23,4 @@ void __cdecl FUN_00510cd5(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(0x100u, 0x100u));
 }
-GP4_IMPL(0x00510cd5, FUN_00510cd5, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00510cd5, Pal_BuildRgb565Palette256, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

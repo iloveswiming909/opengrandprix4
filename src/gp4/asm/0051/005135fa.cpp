@@ -5,8 +5,9 @@
 // skips 8, kind 3 skips the stride held in the dword at 0x6975c4, any other kind leaves esi alone.
 // eax is the kind. The flags are those of the last writer: the `add esi, ...` of kinds 1-3, else
 // the `cmp eax, 3`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005135fa
-void __cdecl FUN_005135fa(gp4::Regs* r) {
+void __cdecl SaveUnpack_SkipPackedSnapSlot_ESI(gp4::Regs* r) {
     const uint32_t kind = *reinterpret_cast<const uint32_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t cursor = r->esi;
     uint32_t arith;
@@ -27,4 +28,4 @@ void __cdecl FUN_005135fa(gp4::Regs* r) {
     r->esi = cursor;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x005135fa, FUN_005135fa, "regs(esi:ptr[0x40]:u32{=1,2,3,0,7}) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x005135fa, SaveUnpack_SkipPackedSnapSlot_ESI, "regs(esi:ptr[0x40]:u32{=1,2,3,0,7}) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

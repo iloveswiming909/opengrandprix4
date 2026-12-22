@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00512b10
-void __cdecl FUN_00512b10() {
+void __cdecl GameFlow_EnterRace_RetStub() {
 }
-GP4_IMPL(0x00512b10, FUN_00512b10, "cdecl() -> void")
+GP4_IMPL(0x00512b10, GameFlow_EnterRace_RetStub, "cdecl() -> void")

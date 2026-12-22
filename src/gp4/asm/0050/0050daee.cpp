@@ -20,8 +20,9 @@ static uint64_t scaled(int32_t value) {
     return ((uint64_t)(uint32_t)hi << 32) | lo;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0050daee
-void __cdecl FUN_0050daee(gp4::Regs* r) {
+void __cdecl TyreMarks_NearRow_DrawDryRacingLine_EBX_EDI(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
     uint8_t* image = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     const uint16_t* slots = GP4_ARRAY(uint16_t, 0x009e1b20);
@@ -87,4 +88,4 @@ void __cdecl FUN_0050daee(gp4::Regs* r) {
         pos += step;
     }
 }
-GP4_IMPL(0x0050daee, FUN_0050daee, "regs(ebx:ptr[0x180]:{*bytes, 0x16:i16[-2000..2000], 0x176:i16[-2000..2000], 0xcc:i16[-5..5]}, edi:ptr[0x2200]+0xd0:bytes) -> (); gfields={0x009e239a:u16{=0,4,8,0xffff}, 0x009e239e:u16{=0,4,8,0xffff}, 0x006975ec*3/4:ptr[0x2000]:bytes, 0x0073d198:i32[-4096..4096], 0x00948b5d:u8[0..12], 0x00948b5e:u8[0..255]}")
+GP4_IMPL(0x0050daee, TyreMarks_NearRow_DrawDryRacingLine_EBX_EDI, "regs(ebx:ptr[0x180]:{*bytes, 0x16:i16[-2000..2000], 0x176:i16[-2000..2000], 0xcc:i16[-5..5]}, edi:ptr[0x2200]+0xd0:bytes) -> (); gfields={0x009e239a:u16{=0,4,8,0xffff}, 0x009e239e:u16{=0,4,8,0xffff}, 0x006975ec*3/4:ptr[0x2000]:bytes, 0x0073d198:i32[-4096..4096], 0x00948b5d:u8[0..12], 0x00948b5e:u8[0..255]}")

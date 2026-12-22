@@ -13,8 +13,9 @@ static __declspec(noinline) void RunSessionReset(gp4::Regs& c) {
 //   1: the bytes [0x007c2ead] = 0, the word [0x007c2e70] = 0 and the byte [0x007a93b6] = 0xff are stored
 //      and CF is set (`stc`).
 // The other flags are those of the `add eax, 0x513a78` (or, in arm 0, whatever 0x00513aa0 leaves).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00513a58
-void __cdecl FUN_00513a58(gp4::Regs* r) {
+void __cdecl NetLink_AskRecoverOrAbandonOnDataMismatch_CF(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -39,4 +40,4 @@ void __cdecl FUN_00513a58(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x00513a58, FUN_00513a58, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00513a58, NetLink_AskRecoverOrAbandonOnDataMismatch_CF, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

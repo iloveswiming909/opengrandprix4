@@ -7,8 +7,9 @@
 //   ((x >> 8) * [0x0073d198] + 0x2000) >> 14) + 0x80  is below 0x100 (unsigned):
 // CF = 0 when it is, CF = 1 when it is not (clc / stc after the cmp). Returns eax = that sum and
 // edx = (y + 0x100) >> 9 (arithmetic); the other registers come back from the callee.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0050c8d2
-void __cdecl FUN_0050c8d2(gp4::Regs* r) {
+void __cdecl TyreMarks_WorldPointToRowColumn_CF(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.eax = GP4_GLOBAL(uint32_t, 0x008754ac);
     c.edx = GP4_GLOBAL(uint32_t, 0x008754b4);
@@ -39,4 +40,4 @@ void __cdecl FUN_0050c8d2(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(c.eflags, arith);
 }
-GP4_IMPL(0x0050c8d2, FUN_0050c8d2, "regs(edi:ptr[0x40]:i16[-3000..3000]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x008754ac:i32[-1048576..1048576], 0x008754b4:i32[-1048576..1048576]}")
+GP4_IMPL(0x0050c8d2, TyreMarks_WorldPointToRowColumn_CF, "regs(edi:ptr[0x40]:i16[-3000..3000]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x008754ac:i32[-1048576..1048576], 0x008754b4:i32[-1048576..1048576]}")

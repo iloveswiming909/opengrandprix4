@@ -9,8 +9,9 @@
 // is only walked (ebx += 0x20 per row): the original sets ebp = 0 before testing it, so its add/sub
 // blend loops (0x0050d349, 0x0050d39b; exempt blocks) are unreachable. popal restores every register; the flags
 // left are those of the last writer.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0050d221
-void __cdecl FUN_0050d221(gp4::Regs* r) {
+void __cdecl TyreMarks_NearRow_AddGrainFromTex34B_EBX_EDI(gp4::Regs* r) {
     using namespace gp4::flags;
     const uint32_t first = GP4_GLOBAL(uint16_t, 0x009e21b6);
     if (first == 0xffffu) {
@@ -41,4 +42,4 @@ void __cdecl FUN_0050d221(gp4::Regs* r) {
     }
     r->eflags = merge(r->eflags, dec32(1u, add32(other - 0x20u, 0x20u)));
 }
-GP4_IMPL(0x0050d221, FUN_0050d221, "regs(ebx:ptr[0x20], edi:ptr[0x2000]) -> (cf, pf, af, zf, sf, of); gfields={0x009e21b6:u16{=0,4,0xffff}, 0x009e21c2:u16{=0,4,0xffff}, 0x006975ec*2/4:ptr[0x10000]:bytes}")
+GP4_IMPL(0x0050d221, TyreMarks_NearRow_AddGrainFromTex34B_EBX_EDI, "regs(ebx:ptr[0x20], edi:ptr[0x2000]) -> (cf, pf, af, zf, sf, of); gfields={0x009e21b6:u16{=0,4,0xffff}, 0x009e21c2:u16{=0,4,0xffff}, 0x006975ec*2/4:ptr[0x10000]:bytes}")

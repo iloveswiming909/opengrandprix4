@@ -6,8 +6,9 @@
 // runs the command-0x4f wrapper 0x00510fa3 with ecx = the span length and esi = the start. edi
 // then advances past the two dwords and by the span length; edx = 0. The registers the wrapper
 // leaves are kept; the flags are those of the final `add edi, ecx`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00512eef
-void __cdecl FUN_00512eef(gp4::Regs* r) {
+void __cdecl Savegame_PackHotLapInputRange_EDI(gp4::Regs* r) {
     uint32_t ecx = GP4_GLOBAL(uint32_t, 0x007a914c);
     const uint32_t esi = GP4_GLOBAL(uint32_t, 0x007a9148);
     ecx -= esi;
@@ -40,4 +41,4 @@ void __cdecl FUN_00512eef(gp4::Regs* r) {
     r->edi = c.edi + c.ecx;
     r->eflags = gp4::flags::merge(eflags, arith);
 }
-GP4_IMPL(0x00512eef, FUN_00512eef, "regs(edi:ptr[0x10]:bytes) -> (eax, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00512eef, Savegame_PackHotLapInputRange_EDI, "regs(edi:ptr[0x10]:bytes) -> (eax, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

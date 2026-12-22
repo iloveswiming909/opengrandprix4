@@ -8,7 +8,7 @@ typedef int32_t(__thiscall* Release_t)(void* self, int32_t arg);
 // Callers read eax/edx afterwards: they are the HeapFree result and its leftover edx (0x00446a60 is
 // cdecl, so it is called with call_regs_cdecl; candidate by b08, cdecl call by the lead).
 // FUNCTION: GP4 0x004d4990
-void __cdecl FUN_004d4990(gp4::Regs* r) {
+void __cdecl Class_005f0f38_Destructor(gp4::Regs* r) {
     uint8_t* self = reinterpret_cast<uint8_t*>(r->ecx);
     *reinterpret_cast<uint32_t*>(self) = 0x005f0f38;
     *reinterpret_cast<uint32_t*>(self + 0x0c) = 0x005f0f30;
@@ -43,4 +43,4 @@ void __cdecl FUN_004d4990(gp4::Regs* r) {
     r->eax = c.eax;
     r->edx = c.edx;
 }
-GP4_IMPL(0x004d4990, FUN_004d4990, "regs(ecx:ptr[0x100]:{0x54:nptr[0x40]:{0:ptr[0x40]:{0x2c:u32{=0x0046b3c0}}}, 0x5c:nptr[0x40]:{0:u32{=0x005f9c4c}, 4:u16[0..3], 6:u16[0..3], 8:ptr[0x40]:{0*8/4:nptr[0x40]:{0:ptr[0x40]:{0:u32{=0x0046b3c0}}}}, 0xc:ptr[0x20]:bytes}, 0x60:u32{=0}}, eax:u32, edx:u32) -> (eax, edx)")
+GP4_IMPL(0x004d4990, Class_005f0f38_Destructor, "regs(ecx:ptr[0x100]:{0x54:nptr[0x40]:{0:ptr[0x40]:{0x2c:u32{=0x0046b3c0}}}, 0x5c:nptr[0x40]:{0:u32{=0x005f9c4c}, 4:u16[0..3], 6:u16[0..3], 8:ptr[0x40]:{0*8/4:nptr[0x40]:{0:ptr[0x40]:{0:u32{=0x0046b3c0}}}}, 0xc:ptr[0x20]:bytes}, 0x60:u32{=0}}, eax:u32, edx:u32) -> (eax, edx)")

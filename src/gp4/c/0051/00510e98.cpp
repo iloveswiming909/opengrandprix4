@@ -7,8 +7,9 @@
 // writes the remaining value (as ah:al, packed BCD) as two more characters. The first and last `push
 // eax`/`pop eax` pairs restore eax, so it comes back unchanged; the other registers and the flags are
 // what the last callee leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00510e98
-void __cdecl FUN_00510e98(gp4::Regs* r) {
+void __cdecl HudText_PutByteDec3_AL(gp4::Regs* r) {
     const uint32_t original = r->eax;
     uint32_t al = original & 0xffu;
     uint32_t ah = 0u;
@@ -34,4 +35,4 @@ void __cdecl FUN_00510e98(gp4::Regs* r) {
     c.eax = original;
     *r = c;
 }
-GP4_IMPL(0x00510e98, FUN_00510e98, "regs(eax:u32, edi:ptr[0x40]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=readout_00515187+glyph_0051d329")
+GP4_IMPL(0x00510e98, HudText_PutByteDec3_AL, "regs(eax:u32, edi:ptr[0x40]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=readout_00515187+glyph_0051d329")

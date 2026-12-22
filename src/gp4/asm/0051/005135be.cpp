@@ -5,8 +5,9 @@
 // (direction flag clear), then copies the first word of the block to 0x007a8e02 and overwrites it with
 // 0x53. Leaves esi one past the source, edi = edx = 0x007c3ae4 and the flags of the final
 // `cmp edi, edx` (equal operands).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005135be
-void __cdecl FUN_005135be(gp4::Regs* r) {
+void __cdecl Savegame_UnpackGlobalBlock_FromESI(gp4::Regs* r) {
     const uint8_t* src = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* dst = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(0x007ad890u));
     const uint8_t* const end = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(0x007c3ae4u));
@@ -22,4 +23,4 @@ void __cdecl FUN_005135be(gp4::Regs* r) {
     r->edx = 0x007c3ae4u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(0x007c3ae4u, 0x007c3ae4u));
 }
-GP4_IMPL(0x005135be, FUN_005135be, "regs(esi:ptr[0x16260]:bytes) -> (esi, edi, edx, cf, pf, af, zf, sf, of); wall=1800")
+GP4_IMPL(0x005135be, Savegame_UnpackGlobalBlock_FromESI, "regs(esi:ptr[0x16260]:bytes) -> (esi, edi, edx, cf, pf, af, zf, sf, of); wall=1800")

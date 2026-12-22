@@ -6,8 +6,9 @@
 // minus one, and its low byte is replaced by the byte of the table at 0x007c2b24 at that index (the
 // upper 24 bits keep the index, which is 0xffffff when the number is zero). pushal/popal keep every
 // register; the flags are those of the `dec eax` (CF is 0 from the preceding `cmp byte, 0` / `and al, 0x3f`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00510aee
-void __cdecl FUN_00510aee(gp4::Regs* r) {
+void __cdecl ViewBridge_GetFocusCarTeamIndex(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(GP4_GLOBAL(uint32_t, 0x00679d30)));
     uint32_t before;
     uint32_t value;
@@ -22,4 +23,4 @@ void __cdecl FUN_00510aee(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00a69878) = value;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::dec32(before, 0u));
 }
-GP4_IMPL(0x00510aee, FUN_00510aee, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptr_00679d30")
+GP4_IMPL(0x00510aee, ViewBridge_GetFocusCarTeamIndex, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptr_00679d30")

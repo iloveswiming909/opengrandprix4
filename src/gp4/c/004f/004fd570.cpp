@@ -7,8 +7,9 @@ struct IdValue { uint32_t Id; int32_t Value; };
 // Looks `id` up in a table of {id, value} dword pairs that ends at the first pair whose id is zero.
 // Returns the value of the matching pair, -1 when there is no match (or the table is empty), and 0 when
 // the table pointer or the id is null.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004fd570
-int __stdcall FUN_004fd570(const IdValue* table, uint32_t id) {
+int __stdcall MenuBridge_LookupControlMapping(const IdValue* table, uint32_t id) {
     if (table == nullptr || id == 0u) {
         return 0;
     }
@@ -27,4 +28,4 @@ int __stdcall FUN_004fd570(const IdValue* table, uint32_t id) {
     }
     return -1;
 }
-GP4_IMPL(0x004fd570, FUN_004fd570, "stdcall(nptr[0x100]:u32{=0,0,1,2,3}, u32{=0,1,2,3}) -> i32")
+GP4_IMPL(0x004fd570, MenuBridge_LookupControlMapping, "stdcall(nptr[0x100]:u32{=0,0,1,2,3}, u32{=0,1,2,3}) -> i32")

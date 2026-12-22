@@ -24,6 +24,7 @@ static uint64_t scaled(uint32_t value, uint32_t bias, int32_t* clamped) {
     return ((uint64_t)(uint32_t)hi << 32) | lo;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0050d3ed
 void __cdecl TyreMarks_SegRecord_DrawDryRacingLine_EBX_EDI(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));

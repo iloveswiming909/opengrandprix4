@@ -10,8 +10,9 @@ static __declspec(noinline) uint32_t addrSpan(const uint8_t* end, const uint8_t*
 // [0x007a93d8]: region size from 0x0040809b + that size + (0x006975bc - 0x0066d7a4) + 3 * [0x006975c4] + 0x3840 +
 // 0x002835c0 + 6 + 0x0001c200. ebx is saved and restored, edx ends as the block size (the popped argument).
 // The flags are those of the final `add eax, 0x1c200`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00512c27
-void __cdecl FUN_00512c27(gp4::Regs* r) {
+void __cdecl Savegame_CalcBufferSizes(gp4::Regs* r) {
     const uint32_t blockSize = addrSpan(GP4_ARRAY(uint8_t, 0x007c3ae4), GP4_ARRAY(uint8_t, 0x007ad890));
     GP4_GLOBAL(uint32_t, 0x007a93d4) = blockSize;
 
@@ -33,4 +34,4 @@ void __cdecl FUN_00512c27(gp4::Regs* r) {
     r->edx = blockSize;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00512c27, FUN_00512c27, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00512c27, Savegame_CalcBufferSizes, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

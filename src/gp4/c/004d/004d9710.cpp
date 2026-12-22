@@ -20,16 +20,17 @@ struct Record_004d9710 {
 #pragma pack(pop)
 
 #define arrCars GP4_ARRAY(void*, 0x00a51fd8)
-#define DAT_00aa1b54 GP4_GLOBAL(uint8_t, 0x00aa1b54)
+#define g_bCrewSys_TeamPitCrewMode GP4_GLOBAL(uint8_t, 0x00aa1b54)
 
 // For every active record, pulls six vec3s out of FUN_0048e060 (selectors 0x12, 0x16, 0x18,
 // 0x14, 0xc, 8; each call leaves the result triple at buf+0x30) and stores them into the
 // record's slots at +0x20..+0x67. OrderSource[+0x183] != 0 fills the first four slots in
 // descending order (0x44, 0x38, 0x2c, 0x20), otherwise ascending (0x20, 0x2c, 0x38, 0x44);
 // the last two (+0x50, +0x5c) are the same either way.
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bCrewSys_TeamPitCrewMode.
 // FUNCTION: GP4 0x004d9710
-void __fastcall FUN_004d9710(Unknown_004d9710* self, void* /*edx*/) {
-    if (DAT_00aa1b54 == 0) {
+void __fastcall CarGfx_RefreshSlotVectors(Unknown_004d9710* self, void* /*edx*/) {
+    if (g_bCrewSys_TeamPitCrewMode == 0) {
         return;
     }
     void** slot = arrCars;
@@ -78,4 +79,4 @@ void __fastcall FUN_004d9710(Unknown_004d9710* self, void* /*edx*/) {
         rec++;
     } while ((uintptr_t)slot < 0xa52030);
 }
-GP4_IMPL(0x004d9710, FUN_004d9710, "thiscall(ptr[0x100]:{0x4:ptr[0x190]:bytes, 0x48:ptr[0xd90]:bytes}) -> void; gfields={0x00aa1b54:u8{=0,1}, 0x00a51fd8*22/4:ptr[0x4a00]:f32}")
+GP4_IMPL(0x004d9710, CarGfx_RefreshSlotVectors, "thiscall(ptr[0x100]:{0x4:ptr[0x190]:bytes, 0x48:ptr[0xd90]:bytes}) -> void; gfields={0x00aa1b54:u8{=0,1}, 0x00a51fd8*22/4:ptr[0x4a00]:f32}")

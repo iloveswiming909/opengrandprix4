@@ -10,12 +10,13 @@ static __declspec(noinline) uint32_t SourceAt(uint32_t record, uint32_t index) {
     return *reinterpret_cast<uint32_t*>(static_cast<uintptr_t>(record + index * 4u + 0x20u));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00513fc2
 // Raises event 3 through the dispatcher 0x514152, then (unless the record's dword +0x2c[i] is the
 // 0x20000000 "none" marker, i = byte +0x74) publishes it in 0x893cec and raises event 0x12 (with
 // 0x866078 = +0x20[i] - +0x2c[i], unless +0x20[i] is the 0x10000000 marker) and event 0x13.
 // 0x893cec is cleared on exit. eax and ebx are left as the original leaves them.
-void __cdecl FUN_00513fc2(gp4::Regs* r) {
+void __cdecl LcdScreen_ShowSplitTimeDelta_ESI(gp4::Regs* r) {
     const uint32_t record = r->esi;
     const uint32_t index = GP4_FIELD(uint8_t, record, 0x74);
     r->ebx = index;
@@ -55,4 +56,4 @@ void __cdecl FUN_00513fc2(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00893cec) = 0u;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00513fc2, FUN_00513fc2, "regs(eax:u32, ebx:u32, ecx:u32, edi:u32, esi:ptr[0x7c]:u32{=0x20000000,0x10000000,1,2,3,5,7,0x1000,0xfffff000}) -> (eax, ebx, cf, pf, af, zf, sf, of); globals=layout=player_0040f8d9+disp_005141b8+events_00514152")
+GP4_IMPL(0x00513fc2, LcdScreen_ShowSplitTimeDelta_ESI, "regs(eax:u32, ebx:u32, ecx:u32, edi:u32, esi:ptr[0x7c]:u32{=0x20000000,0x10000000,1,2,3,5,7,0x1000,0xfffff000}) -> (eax, ebx, cf, pf, af, zf, sf, of); globals=layout=player_0040f8d9+disp_005141b8+events_00514152")

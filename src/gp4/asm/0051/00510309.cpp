@@ -9,13 +9,14 @@ static inline void copyBytes(uint8_t* dst, const uint8_t* src, uint32_t n) {
     }
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00510309
 // Copies the current state into slot eax (1..3) of the per-slot tables at 0x853ac2..0x85408c:
 // 0x50 bytes from 0x73d1bc, 0xc bytes from 0x679d20, and (when byte 0x7c2e6c is set) 0x48 bytes
 // from 0x89108d and 0xc4 bytes from 0x7ab02c, then a list of dword/word/byte scalars. Some dword
 // tables are indexed with a stride of 2 (as in the original). pushal/popal restore every GPR; the
 // flags are those of the second `cmp byte [0x7c2e6c], 0`.
-void __cdecl FUN_00510309(gp4::Regs* r) {
+void __cdecl ViewCtx_StoreLiveToSlot(gp4::Regs* r) {
     const uint32_t i = r->eax - 1u;
     const uint8_t enabled = GP4_GLOBAL(uint8_t, 0x007c2e6c);
 
@@ -74,4 +75,4 @@ void __cdecl FUN_00510309(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(enabledAgain, 0u));
 }
-GP4_IMPL(0x00510309, FUN_00510309, "regs(eax:u32[1..3]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00510309, ViewCtx_StoreLiveToSlot, "regs(eax:u32[1..3]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -5,8 +5,9 @@
 // the selected car's number minus one, clamped to 0x15, in the dword 0x00a69878:
 // min((byte [0x00679d30] + 0x7c & 0x3f) - 1, 0x15) as a signed compare. Every register comes back
 // unchanged and the callers ignore the flags, so this is a plain stdcall with a void result.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00510abf
-void __stdcall FUN_00510abf(int slot) {
+void __stdcall ViewCtx_LoadForView_RetFocusDriverIdx_Stdcall(int slot) {
     gp4::Regs c = {};
     c.eax = static_cast<uint32_t>(slot) + 1u;
     gp4::call_regs(0x0051006c, c);
@@ -17,4 +18,4 @@ void __stdcall FUN_00510abf(int slot) {
     }
     GP4_GLOBAL(int32_t, 0x00a69878) = index;
 }
-GP4_IMPL(0x00510abf, FUN_00510abf, "stdcall(i32[0..2]) -> void; globals=layout=save_00510309+carbg_0066fef0+slotcar_00510abf")
+GP4_IMPL(0x00510abf, ViewCtx_LoadForView_RetFocusDriverIdx_Stdcall, "stdcall(i32[0..2]) -> void; globals=layout=save_00510309+carbg_0066fef0+slotcar_00510abf")

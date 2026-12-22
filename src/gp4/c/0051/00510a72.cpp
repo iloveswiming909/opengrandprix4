@@ -6,8 +6,9 @@
 // 0x00408271 with ebx = [0x009beb90], 0x004082cd) go to 0xa69884, 0xa69888, 0xa6988c and 0xa69890.
 // pushal/popal wrapper: every GPR is restored, the flags are those of the last flag writer (popal
 // does not restore them): the "cmp ebx,-1" inside 0x004082cd.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00510a72
-void __cdecl FUN_00510a72(gp4::Regs* r) {
+void __cdecl RenderBridge_FetchWheelData(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.ecx = GP4_GLOBAL(uint32_t, 0x00a69878);
     gp4::call_regs(0x005106f6, c);
@@ -30,4 +31,4 @@ void __cdecl FUN_00510a72(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00510a72, FUN_00510a72, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carbg_0066fef0+state_00408271+idx_00510a72")
+GP4_IMPL(0x00510a72, RenderBridge_FetchWheelData, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carbg_0066fef0+state_00408271+idx_00510a72")

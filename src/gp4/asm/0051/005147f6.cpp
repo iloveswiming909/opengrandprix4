@@ -6,8 +6,9 @@
 // past the byte compared with the terminator), a mismatch rewinds esi to the start and skips to the next
 // entry. eax = the entry index (10 when nothing matched). Either exit leaves the flags of an equal compare
 // (cmp ah,0 with ah = 0, or cmp ebp,10 with ebp = 10): ZF and PF set. edx and ebp are saved and restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005147f6
-void __cdecl FUN_005147f6(gp4::Regs* r) {
+void __cdecl Lang3d_FindNameIndexInList_EBX(gp4::Regs* r) {
     const uint8_t* start = reinterpret_cast<const uint8_t*>(r->esi);
     const uint8_t* text = start;
     const uint8_t* entry = reinterpret_cast<const uint8_t*>(r->ebx);
@@ -37,4 +38,4 @@ void __cdecl FUN_005147f6(gp4::Regs* r) {
     r->esi = reinterpret_cast<uint32_t>(text);
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(index, index));
 }
-GP4_IMPL(0x005147f6, FUN_005147f6, "regs(ebx:ptr[0x200]:u8{=0x41,0x42,0x43,0x00}, esi:ptr[0x40]:u8{=0x41,0x42,0x43,0x00}) -> (eax, ebx, esi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x005147f6, Lang3d_FindNameIndexInList_EBX, "regs(ebx:ptr[0x200]:u8{=0x41,0x42,0x43,0x00}, esi:ptr[0x40]:u8{=0x41,0x42,0x43,0x00}) -> (eax, ebx, esi, cf, pf, af, zf, sf, of)")

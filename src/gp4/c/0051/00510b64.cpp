@@ -6,8 +6,9 @@
 // ((+0x7c & 0x3f) - 1), merged into the low byte of that (possibly 0xffffffff) index. The row
 // indexes the word table 0x7c2acc (4 bytes per row): 0xa69878 = word - 0x334; 0xa6987c = record
 // byte +0x7f. pushal/popal keeps every register.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00510b64
-void __stdcall FUN_00510b64(int index) {
+void __stdcall CarBridge_GetTyreSupplierAndType_Stdcall(int index) {
     gp4::Regs c = {};
     c.ecx = static_cast<uint32_t>(index);
     gp4::call_regs(0x005106f6, c);
@@ -25,4 +26,4 @@ void __stdcall FUN_00510b64(int index) {
     GP4_GLOBAL(uint32_t, 0x00a69878) = word - 0x334u;
     GP4_GLOBAL(uint32_t, 0x00a6987c) = GP4_FIELD(uint8_t, record, 0x7f);
 }
-GP4_IMPL(0x00510b64, FUN_00510b64, "stdcall(i32[-8..40]) -> void; globals=fuzz:i32+layout=carbg_0066fef0")
+GP4_IMPL(0x00510b64, CarBridge_GetTyreSupplierAndType_Stdcall, "stdcall(i32[-8..40]) -> void; globals=fuzz:i32+layout=carbg_0066fef0")

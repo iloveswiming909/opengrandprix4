@@ -4,8 +4,9 @@
 // Range test on the words 0x00891210 (0x1000 <= v < 0x3000) and 0x0089120e (0 <= v <= 0x2000);
 // both outcomes load al with 8, so the two byte tables indexed by edi receive 8 either way.
 // The flags left behind are those of the last compare executed.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0050b651
-void __cdecl FUN_0050b651(gp4::Regs* r) {
+void __cdecl Light_Dead_FillSpecTablesConst8_EDI(gp4::Regs* r) {
     const uint32_t index = r->edi;
     const int16_t a = GP4_GLOBAL(int16_t, 0x00891210);
     const int16_t b = GP4_GLOBAL(int16_t, 0x0089120e);
@@ -27,4 +28,4 @@ void __cdecl FUN_0050b651(gp4::Regs* r) {
     r->eax = (r->eax & 0xffffff00u) | al;
     r->eflags = gp4::flags::merge(r->eflags, f);
 }
-GP4_IMPL(0x0050b651, FUN_0050b651, "regs(eax:u32, edi:u32[0..0xff]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0050b651, Light_Dead_FillSpecTablesConst8_EDI, "regs(eax:u32, edi:u32[0..0xff]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

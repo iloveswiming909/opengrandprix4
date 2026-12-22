@@ -19,8 +19,9 @@ struct Unknown_004beae0 {
 // 0x005166ae and 0x005167ab leave in 0x00a6987c at +0x14..+0x20; +0x10 takes the value at +0xd80, or the
 // first argument when that is the 99999 sentinel. (The compiler keeps the dead store of 0x10 to +8 for
 // arguments above 0x11.)
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004beae0
-void __fastcall FUN_004beae0(Unknown_004beae0* self, void* /*edx*/, int32_t first, int32_t second) {
+void __fastcall CGP4TVOverlay_SetModeAndCar(Unknown_004beae0* self, void* /*edx*/, int32_t first, int32_t second) {
     if (second > 0x11) {
         self->Field08 = 0x10;
     }
@@ -41,5 +42,5 @@ void __fastcall FUN_004beae0(Unknown_004beae0* self, void* /*edx*/, int32_t firs
         self->Field10 = self->Field0c;
     }
 }
-GP4_IMPL(0x004beae0, FUN_004beae0,
+GP4_IMPL(0x004beae0, CGP4TVOverlay_SetModeAndCar,
          "thiscall(ptr[0xe00]:{0xd80:i32{=99999,0,5}}, i32, i32{=-1,0,1,0x10,0x11,0x12,0x20}) -> void; globals=fuzz:i32+layout=order_00675958+keys_006759c8")

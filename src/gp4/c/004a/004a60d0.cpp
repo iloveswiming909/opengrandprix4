@@ -3,8 +3,9 @@
 
 // When the flag byte at 0x0064ab24 is set, sets Direct3D render state 0x16 to 3 on the device at
 // 0x00a6c0fc (if there is one) and clears the flag. Returns 0.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004a60d0
-int32_t __cdecl FUN_004a60d0() {
+int32_t __cdecl D3D_SetCullModeCCW_Cached() {
     if (GP4_GLOBAL(uint8_t, 0x0064ab24) != 0) {
         IDirect3DDevice8* device = GP4_GLOBAL(IDirect3DDevice8*, 0x00a6c0fc);
         if (device != nullptr) {
@@ -14,4 +15,4 @@ int32_t __cdecl FUN_004a60d0() {
     }
     return 0;
 }
-GP4_IMPL(0x004a60d0, FUN_004a60d0, "cdecl() -> i32; globals=fuzz:i32; gfields={0x00a6c0fc:nptr[16]:com=IDirect3DDevice8, 0x0064ab24:u8{=0,1}}")
+GP4_IMPL(0x004a60d0, D3D_SetCullModeCCW_Cached, "cdecl() -> i32; globals=fuzz:i32; gfields={0x00a6c0fc:nptr[16]:com=IDirect3DDevice8, 0x0064ab24:u8{=0,1}}")

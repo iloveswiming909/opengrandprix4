@@ -8,8 +8,9 @@
 // [0x0088ff34] and its index (`mov edx, -1; inc edx; shr eax, 1; jne`, 0 for a zero word) to
 // [0x0088ff38]; eax ends 0 and edx = the index. Flags: the early-out `test`/`cmp`, else those of
 // the final `shr eax, 1` (ZF/PF set, CF = the shifted-out bit, OF = AF = 0).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00514981
-void __cdecl FUN_00514981(gp4::Regs* r) {
+void __cdecl LcdScreen_SelectScreenForCar_ESI(gp4::Regs* r) {
     const uint8_t master = GP4_GLOBAL(uint8_t, 0x0066d7a4);
     if (master != 0u) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(master));
@@ -85,4 +86,4 @@ void __cdecl FUN_00514981(gp4::Regs* r) {
     r->eflags = gp4::flags::merge(r->eflags,
         gp4::flags::ZF | gp4::flags::PF | (event != 0u ? gp4::flags::CF : 0u));
 }
-GP4_IMPL(0x00514981, FUN_00514981, "regs(esi:ptr[0xf0]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=player_0040f8d9+bits_005174cb+state_00432a8b+links_00521d6f")
+GP4_IMPL(0x00514981, LcdScreen_SelectScreenForCar_ESI, "regs(esi:ptr[0xf0]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=player_0040f8d9+bits_005174cb+state_00432a8b+links_00521d6f")

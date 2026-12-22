@@ -7,8 +7,9 @@
 // every other path stores 0x10 there. pushal/popal keeps every register; the flags are those of
 // the last writer: `cmp [0x7c2ea9], 0x80`, the flags 0x408359 returned (not found), or the
 // closing `test byte [esi+0x8d], 2`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005162fd
-void __cdecl FUN_005162fd(gp4::Regs* r) {
+void __cdecl HudBridge_GetRaceOrderDriverAndPitMode(gp4::Regs* r) {
     const uint8_t mode = GP4_GLOBAL(uint8_t, 0x007c2ea9);
     uint32_t flags = gp4::flags::sub8(mode, 0x80u);
     bool found = false;
@@ -31,4 +32,4 @@ void __cdecl FUN_005162fd(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00a6987c) = found ? 0x0eu : 0x10u;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x005162fd, FUN_005162fd, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carbg_0066fef0+carno_0066ff6c+idx_005162fd")
+GP4_IMPL(0x005162fd, HudBridge_GetRaceOrderDriverAndPitMode, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carbg_0066fef0+carno_0066ff6c+idx_005162fd")

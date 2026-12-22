@@ -20,8 +20,9 @@ static inline void ReleaseAndClear_004aba40(IUnknown_** slot) {
 // the two 13-entry tables 0xa67900 / 0xa6c5c8 and 0xa70a30, resets 0xa70988/0xa7098c through
 // their setters, frees the global block 0xa709e4, clears the bytes 0xa64c0c / 0xa662ac, sets
 // D3DRS_ZFUNC (0x4b22a0) and HeapFrees the 16 blocks of 0xa6c588.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004aba40
-void __cdecl FUN_004aba40() {
+void __cdecl D3D_ReleaseAllResources() {
     GP4_GLOBAL(IDirect3DDevice8*, 0x00a6c0fc)->SetTexture(0, nullptr);
     GP4_GLOBAL(IDirect3DDevice8*, 0x00a6c0fc)->SetTexture(1, nullptr);
     GP4_GLOBAL(uint32_t, 0x006f3c1e) = 0;
@@ -62,4 +63,4 @@ void __cdecl FUN_004aba40() {
         if (*p != nullptr) heapFree(getProcessHeap(), 0, *p);
     }
 }
-GP4_IMPL(0x004aba40, FUN_004aba40, "cdecl() -> void; gfields={0x00a6c0fc:ptr[16]:com=IDirect3DDevice8, 0x00a6c600*1792/4:i32{=-1}, 0x00a6c600*64/4:ptr[16]:com=IDirect3DTexture8, 0x00a6d280*16/4:ptr[16]:com=IDirect3DTexture8, 0x00a6d6a8*24/4:ptr[16]:com=IDirect3DTexture8, 0x00a6d7a4*20/4:ptr[16]:com=IDirect3DTexture8, 0x00a6e1c0*16/4:ptr[16]:com=IDirect3DTexture8, 0x00a66288*5/4:nptr[16]:com=IDirect3DTexture8, 0x00a64c08:nptr[16]:com=IDirect3DTexture8, 0x00a67900*13/4:nptr[16]:com=IDirect3DTexture8, 0x00a6c5c8*13/4:nptr[16]:com=IDirect3DTexture8, 0x00a70a30:nptr[16]:com=IDirect3DTexture8, 0x00a709e4:u32{=0,0x00150000,0x12345678}, 0x00a6c588*16/4:nptr[0x40]:bytes}")
+GP4_IMPL(0x004aba40, D3D_ReleaseAllResources, "cdecl() -> void; gfields={0x00a6c0fc:ptr[16]:com=IDirect3DDevice8, 0x00a6c600*1792/4:i32{=-1}, 0x00a6c600*64/4:ptr[16]:com=IDirect3DTexture8, 0x00a6d280*16/4:ptr[16]:com=IDirect3DTexture8, 0x00a6d6a8*24/4:ptr[16]:com=IDirect3DTexture8, 0x00a6d7a4*20/4:ptr[16]:com=IDirect3DTexture8, 0x00a6e1c0*16/4:ptr[16]:com=IDirect3DTexture8, 0x00a66288*5/4:nptr[16]:com=IDirect3DTexture8, 0x00a64c08:nptr[16]:com=IDirect3DTexture8, 0x00a67900*13/4:nptr[16]:com=IDirect3DTexture8, 0x00a6c5c8*13/4:nptr[16]:com=IDirect3DTexture8, 0x00a70a30:nptr[16]:com=IDirect3DTexture8, 0x00a709e4:u32{=0,0x00150000,0x12345678}, 0x00a6c588*16/4:nptr[0x40]:bytes}")

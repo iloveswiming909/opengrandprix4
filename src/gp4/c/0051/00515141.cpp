@@ -7,8 +7,9 @@
 // 0x0051fd0c and stores the result in 0x00a6987c. The byte 0x0088fda6 ends as 0x7c ('add byte [..],1'
 // is overwritten by the following `mov byte [..], 0x7c`). popal restores every register; the flags are
 // those the BCD routine leaves (`or dl, al`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00515141
-void __cdecl FUN_00515141(gp4::Regs* r) {
+void __cdecl HUD_CalcViewCarSpeedBCD(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x0088fda6) = 0x7cu;
 
     gp4::Regs magnitude = *r;
@@ -27,4 +28,4 @@ void __cdecl FUN_00515141(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00a6987c) = bcd.eax;
     r->eflags = gp4::flags::merge(r->eflags, bcd.eflags);
 }
-GP4_IMPL(0x00515141, FUN_00515141, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=order_00418f8f+carst_0040f6d0")
+GP4_IMPL(0x00515141, HUD_CalcViewCarSpeedBCD, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=order_00418f8f+carst_0040f6d0")

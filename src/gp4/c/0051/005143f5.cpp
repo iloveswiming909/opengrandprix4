@@ -13,8 +13,9 @@ static void put_char(gp4::Regs& c, uint32_t ch) {
 // digits ('0' + nibble) - byte 2 high nibble, ':', byte 2 low nibble, byte 1 high nibble, '.', byte 1 low
 // nibble, byte 0 high nibble, byte 0 low nibble. Registers and flags are those the last 0x0051f3bd call
 // leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005143f5
-void __cdecl FUN_005143f5(gp4::Regs* r) {
+void __cdecl HudText_PutLapTime_EAXms(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -39,4 +40,4 @@ void __cdecl FUN_005143f5(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x005143f5, FUN_005143f5, "regs(eax:i32[-100..30000000], edi:ptr[0x100]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=readout_00515187+glyph_0051d329")
+GP4_IMPL(0x005143f5, HudText_PutLapTime_EAXms, "regs(eax:i32[-100..30000000], edi:ptr[0x100]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=readout_00515187+glyph_0051d329")

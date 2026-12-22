@@ -6,8 +6,9 @@
 // three dwords at +0xf0/+0xf4/+0xf8 of that record to 0x870640/44/48 and then stores those three in
 // 0xa6987c/0xa69880/0xa69884. popal restores every register, so the only output is the flags of
 // the last flag writer, the `add edi, [base]`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00510c25
-void __cdecl FUN_00510c25(gp4::Regs* r) {
+void __cdecl TrackSegBridge_Dead_GetSegCentre(gp4::Regs* r) {
     const uint32_t record_offset = GP4_GLOBAL(uint32_t, 0x00a69878) * 0x160u;
     uint32_t base;
     if (GP4_GLOBAL(uint32_t, 0x00a6987c) == 0u) {
@@ -23,4 +24,4 @@ void __cdecl FUN_00510c25(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00a69884) = GP4_GLOBAL(uint32_t, 0x00870648);
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(record_offset, base));
 }
-GP4_IMPL(0x00510c25, FUN_00510c25, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+idx_005162fd+idx_00510a72")
+GP4_IMPL(0x00510c25, TrackSegBridge_Dead_GetSegCentre, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+idx_005162fd+idx_00510a72")

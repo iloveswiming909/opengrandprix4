@@ -11,7 +11,7 @@ static void copyStr(char* dst, const char* src) {
 }
 
 // FUNCTION: GP4 0x004acb50
-void __cdecl FUN_004acb50(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e) {
+void __cdecl Display_SelectStatusText(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e) {
     GP4_GLOBAL(uint32_t, 0x00a64f3c) = a;
     GP4_GLOBAL(uint32_t, 0x00a64f40) = b;
     GP4_GLOBAL(uint32_t, 0x00a64f38) = c;
@@ -37,4 +37,4 @@ void __cdecl FUN_004acb50(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32
     GP4_GLOBAL(uint32_t, 0x00a65f48) = 0xffffffff;
     GP4_GLOBAL(uint32_t, 0x00a66154) = 0;
 }
-GP4_IMPL(0x004acb50, FUN_004acb50, "cdecl(u32, u32, u32, u32, u32) -> void")
+GP4_IMPL(0x004acb50, Display_SelectStatusText, "cdecl(u32, u32, u32, u32, u32) -> void")

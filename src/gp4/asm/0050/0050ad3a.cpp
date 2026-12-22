@@ -22,8 +22,9 @@ static inline uint32_t scaleComponent(uint32_t v, uint32_t* absOut) {
 // Scales the three signed components in eax, ebx and ecx (|v| * 15 >> 11, at most 120, sign kept). ebp ends holding
 // the original ecx, edx the absolute value of the original ecx; the flags come from the final sign test (or the
 // negation) of the ecx component.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0050ad3a
-void __cdecl FUN_0050ad3a(gp4::Regs* r) {
+void __cdecl Vec_ScaleToByte120_EAX_EBX_ECX(gp4::Regs* r) {
     uint32_t absX, absY, absZ;
     const uint32_t z = r->ecx;
     const uint32_t outX = scaleComponent(r->eax, &absX);
@@ -42,4 +43,4 @@ void __cdecl FUN_0050ad3a(gp4::Regs* r) {
     r->edx = absZ;
     r->ebp = z;
 }
-GP4_IMPL(0x0050ad3a, FUN_0050ad3a, "regs(eax:i32, ebx:i32, ecx:i32) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0050ad3a, Vec_ScaleToByte120_EAX_EBX_ECX, "regs(eax:i32, ebx:i32, ecx:i32) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of)")

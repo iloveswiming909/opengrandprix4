@@ -17,8 +17,9 @@ static inline void RemapCell(uint8_t* p) {
     p[5] = tableA[p[5]];
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0050c5e4
-void __cdecl Map_MarkLineCells(gp4::Regs* r) {
+void __cdecl TyreMarks_DrawLineIntoNearRow_EDI(gp4::Regs* r) {
     const uint32_t packed = r->eax;
     const uint8_t* record = reinterpret_cast<const uint8_t*>(r->edi);
 
@@ -74,4 +75,4 @@ void __cdecl Map_MarkLineCells(gp4::Regs* r) {
         --steps;
     } while (steps != 0);
 }
-GP4_IMPL(0x0050c5e4, Map_MarkLineCells, "regs(eax:u32, edi:ptr[0x90]:bytes) -> (edx); gfields={0x0073d258:ptr[0x10200]:bytes, 0x00948658*128/4:u32}")
+GP4_IMPL(0x0050c5e4, TyreMarks_DrawLineIntoNearRow_EDI, "regs(eax:u32, edi:ptr[0x90]:bytes) -> (edx); gfields={0x0073d258:ptr[0x10200]:bytes, 0x00948658*128/4:u32}")

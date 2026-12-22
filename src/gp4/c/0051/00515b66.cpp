@@ -6,8 +6,9 @@
 // is 1 when the signed detail word [0x00852df0] is greater than 0, 1 and 2 respectively, else 0.
 // ebx = 6 and ebp = 9 are left set, eax / edx hold the last call's inputs (frame, 0) and the flags are
 // those the last gate call leaves (ecx, esi, edi are untouched).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00515b66
-void __cdecl FUN_00515b66(gp4::Regs* r) {
+void __cdecl HudElemB01_OldDrawThreeLamps_Unused(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -34,4 +35,4 @@ void __cdecl FUN_00515b66(gp4::Regs* r) {
 
     *r = c;
 }
-GP4_IMPL(0x00515b66, FUN_00515b66, "regs() -> (eax, ebx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=gfx_0051d1df; gfields={0x00852df0:u16{0,1,2,3,0xffff}}")
+GP4_IMPL(0x00515b66, HudElemB01_OldDrawThreeLamps_Unused, "regs() -> (eax, ebx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=gfx_0051d1df; gfields={0x00852df0:u16{0,1,2,3,0xffff}}")

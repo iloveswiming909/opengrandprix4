@@ -59,7 +59,7 @@ struct Renderer_ee7b0 {
 #pragma pack(pop)
 
 // FUNCTION: GP4 0x004ee7b0
-int __fastcall FUN_004ee7b0(Renderer_ee7b0* self, void* /*edx*/) {
+int __fastcall Overlay_RenderSlots(Renderer_ee7b0* self, void* /*edx*/) {
     int8_t enabled[11];
     int count = 0;
     for (int i = 0; i < 0xb; i++) {
@@ -192,5 +192,5 @@ int __fastcall FUN_004ee7b0(Renderer_ee7b0* self, void* /*edx*/) {
     }
     return 0;
 }
-GP4_IMPL(0x004ee7b0, FUN_004ee7b0,
+GP4_IMPL(0x004ee7b0, Overlay_RenderSlots,
          "thiscall(ptr[0x8a10]:{0x20:ptr[0x2060]:{8:ptr[16]:com=IDirect3DDevice8, 0x1f7c:u32{=0,1}, 0x1f80:u32{=0,1}, 0x1f9c:u8{=0,0x80}, 0x1f9d:u8{=0,0x80}, 0x1fa8:u32{=0,1}, 0x1fac:u8{=0,0x80}, 0x1fb0:u32{=0,1}, 0x1fc0:u32{=0,0x20}, 0x1fd0:u32{=0,1}, 0x1fd4:u32{=0,1}}, 0x28:ptr[8]:{0:nptr[16]:com=IDirect3DTexture8}, 0x89f0:ptr[0x28]:{4:ptr[16]:com=IDirect3DVertexBuffer8, 0x14:u32{=0x672}, 0x18:u32{=0}, 0x1c:u32{=0,0x672}}, 0x89f8:ptr[0x200]:i16[0..29]}) -> i32; gfields={0x00a97bdc*11/1:u8{0,1}, 0x00a96bc4*11/1:u8{0,1}}")

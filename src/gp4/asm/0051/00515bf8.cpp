@@ -12,8 +12,9 @@
 // of slot i is done (the original's `sub eax, 9` is dead there: i < 9). It then calls the overlay gate
 // 0x0051d1d0 with ebp = ebx = 0 and edx = i and stores 0xff in the byte 0x00954169. The slot update sits
 // between pushal and popal; the flags are those the gate leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00515bf8
-void __cdecl FUN_00515bf8(gp4::Regs* r) {
+void __cdecl HudElemB04_DrivingAidIcon_AL(gp4::Regs* r) {
     const uint32_t key = r->eax & 0xfu;
     const uint8_t* table = GP4_ARRAY(const uint8_t, 0x0088ff47);
 
@@ -94,4 +95,4 @@ void __cdecl FUN_00515bf8(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00515bf8, FUN_00515bf8, "regs(eax:u32{=0,1,2,3,4,5,5,5,6,7,8,9,0x15,0x35,0xf}) -> (eax, ecx, edx, ebx, esi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=gfx_0051d1df; gfields={0x0088ff47*9/1:u8{=0,1,2,3,4,5,5,6,7,8,9,10,15}, 0x0066d820:nptr[0xee]:bytes, 0x007ad892:u16, 0x00679b5a:u16}")
+GP4_IMPL(0x00515bf8, HudElemB04_DrivingAidIcon_AL, "regs(eax:u32{=0,1,2,3,4,5,5,5,6,7,8,9,0x15,0x35,0xf}) -> (eax, ecx, edx, ebx, esi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=gfx_0051d1df; gfields={0x0088ff47*9/1:u8{=0,1,2,3,4,5,5,6,7,8,9,10,15}, 0x0066d820:nptr[0xee]:bytes, 0x007ad892:u16, 0x00679b5a:u16}")

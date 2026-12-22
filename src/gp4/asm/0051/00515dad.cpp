@@ -11,8 +11,9 @@
 // whole ecx in [0x008660c4]) and redraws six elements (frame eax = 4..9, with bit 0 replaced by the next bit
 // of cl; element record edx = 0..5, group ebp = 0x1e, ebx = 3) through the gate 0x0051d1d0, then marks
 // [0x00954169] = 0xff. Otherwise nothing is redrawn.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00515dad
-void __cdecl FUN_00515dad(gp4::Regs* r) {
+void __cdecl HUD_UpdateFlagLamps(gp4::Regs* r) {
     const uint32_t record = r->esi;
 
     gp4::Regs c = *r;
@@ -104,4 +105,4 @@ void __cdecl FUN_00515dad(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00515dad, FUN_00515dad, "regs(ecx:u32, esi:ptr[0x12a]:{0x82:u8{=0,0x20,0xff},0x83:u8{=0,0x10,0xff},0x8d:u8{=0,0x10,0xff},0x122:u8{=0,2,0xff}}) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=gfx_0051d1df; gfields={0x00852d4c:u32{=0,100,200}, 0x0066d814:u32{=0,100,150,300}, 0x00852d56:u8{=0,1}, 0x0066d8ab:u8{=0,8,0x10,0x18,4,0x24,0x3f,0x3c,0x34,0x30,0xff}}")
+GP4_IMPL(0x00515dad, HUD_UpdateFlagLamps, "regs(ecx:u32, esi:ptr[0x12a]:{0x82:u8{=0,0x20,0xff},0x83:u8{=0,0x10,0xff},0x8d:u8{=0,0x10,0xff},0x122:u8{=0,2,0xff}}) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=gfx_0051d1df; gfields={0x00852d4c:u32{=0,100,200}, 0x0066d814:u32{=0,100,150,300}, 0x00852d56:u8{=0,1}, 0x0066d8ab:u8{=0,8,0x10,0x18,4,0x24,0x3f,0x3c,0x34,0x30,0xff}}")

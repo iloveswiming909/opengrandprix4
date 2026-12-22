@@ -13,7 +13,7 @@ typedef int32_t(__fastcall* DeleteFn)(void* self, void* edx, int32_t flags);
 // (flag 1), then runs the base body 0x004cab40 (which keeps eax). eax on exit, read by the caller,
 // is the virtual call's result, or the SEH prologue's saved chain head when there is no owned object.
 // FUNCTION: GP4 0x004cad20
-int32_t __fastcall FUN_004cad20(Unknown_004cad20* self, void* /*edx*/) {
+int32_t __fastcall F1AudioDataReceiver_Destructor(Unknown_004cad20* self, void* /*edx*/) {
     int32_t result = static_cast<int32_t>(gp4::seh_head());
     self->Vptr00 = 0x005f0d14;
     if (self->Owned04 != nullptr) {
@@ -23,4 +23,4 @@ int32_t __fastcall FUN_004cad20(Unknown_004cad20* self, void* /*edx*/) {
     gp4::thiscall_<0x004cab40, void>(self);
     return result;
 }
-GP4_IMPL(0x004cad20, FUN_004cad20, "thiscall(ptr[0x10]:{4:nptr[0x20]:{0:u32{=0x005f0d14}}}) -> i32")
+GP4_IMPL(0x004cad20, F1AudioDataReceiver_Destructor, "thiscall(ptr[0x10]:{4:nptr[0x20]:{0:u32{=0x005f0d14}}}) -> i32")

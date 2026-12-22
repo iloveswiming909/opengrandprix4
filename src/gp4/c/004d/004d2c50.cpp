@@ -49,7 +49,7 @@ static int32_t ftol_005daabc(const gp4::x87::Ext& v) {
 // DAT_005f0428/DAT_005f0ddc into one of them, both bumped by +0x68, and pushed to entry 1 of
 // each list (+0x9c gets the 6e-70 band, +0xa0 the 7c-7e band).
 // FUNCTION: GP4 0x004d2c50
-void __fastcall FUN_004d2c50(Unknown_004d2c50* self, void* /*edx*/, int32_t arg1, int32_t arg2) {
+void __fastcall Gadget_FillBandSlots(Unknown_004d2c50* self, void* /*edx*/, int32_t arg1, int32_t arg2) {
     gp4::cdecl_<0x005ae990, void>();
     const uint16_t v = static_cast<uint16_t>(arg1);
     self->Unknown6a = v;
@@ -134,4 +134,4 @@ void __fastcall FUN_004d2c50(Unknown_004d2c50* self, void* /*edx*/, int32_t arg1
     }
     gp4::cdecl_<0x005ae990, void>();
 }
-GP4_IMPL(0x004d2c50, FUN_004d2c50, "thiscall(ptr[0x100]:{*bytes, 0x98:f32, 0x88*8/2:u16{0,1,4000}, 0x9c:ptr[0x20]:{0x14:ptr[0x20]:{0:u32{=0x005f9c4c}, 4:u16, 6:u16{=34}, 8:ptr[0x88]:{4:nptr[0x100]:bytes, 0x18:nptr[0x100]:bytes, 0x30:nptr[0x100]:bytes, 0x4c:nptr[0x100]:bytes, 0x68:nptr[0x100]:bytes, 0x84:nptr[0x100]:bytes}, 0xc:ptr[0x44]:bytes}}, 0xa0:ptr[0x20]:{0x14:ptr[0x20]:{0:u32{=0x005f9c4c}, 4:u16, 6:u16{=34}, 8:ptr[0x88]:{4:nptr[0x100]:bytes, 0x18:nptr[0x100]:bytes, 0x30:nptr[0x100]:bytes, 0x4c:nptr[0x100]:bytes, 0x68:nptr[0x100]:bytes, 0x84:nptr[0x100]:bytes}, 0xc:ptr[0x44]:bytes}}}, i32, i32[0..600]) -> void")
+GP4_IMPL(0x004d2c50, Gadget_FillBandSlots, "thiscall(ptr[0x100]:{*bytes, 0x98:f32, 0x88*8/2:u16{0,1,4000}, 0x9c:ptr[0x20]:{0x14:ptr[0x20]:{0:u32{=0x005f9c4c}, 4:u16, 6:u16{=34}, 8:ptr[0x88]:{4:nptr[0x100]:bytes, 0x18:nptr[0x100]:bytes, 0x30:nptr[0x100]:bytes, 0x4c:nptr[0x100]:bytes, 0x68:nptr[0x100]:bytes, 0x84:nptr[0x100]:bytes}, 0xc:ptr[0x44]:bytes}}, 0xa0:ptr[0x20]:{0x14:ptr[0x20]:{0:u32{=0x005f9c4c}, 4:u16, 6:u16{=34}, 8:ptr[0x88]:{4:nptr[0x100]:bytes, 0x18:nptr[0x100]:bytes, 0x30:nptr[0x100]:bytes, 0x4c:nptr[0x100]:bytes, 0x68:nptr[0x100]:bytes, 0x84:nptr[0x100]:bytes}, 0xc:ptr[0x44]:bytes}}}, i32, i32[0..600]) -> void")

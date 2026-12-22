@@ -32,7 +32,7 @@ struct FanFill_004afbd0 {
 // inner iteration, overflowing the 8-deep stack for quot >= 3, so only 1 and 2 are
 // valid inputs.
 // FUNCTION: GP4 0x004afbd0
-int __fastcall FUN_004afbd0(FanFill_004afbd0* self) {
+int __fastcall VertexBuffer_WriteQuads(FanFill_004afbd0* self) {
     IDirect3DVertexBuffer8* vb = self->Buffer58;
     uint8_t* pb = 0;
     const HRESULT_ hr = vb->Lock(0, 0, &pb, 0);
@@ -137,5 +137,5 @@ int __fastcall FUN_004afbd0(FanFill_004afbd0* self) {
     }
     return vb->Unlock();
 }
-GP4_IMPL(0x004afbd0, FUN_004afbd0,
+GP4_IMPL(0x004afbd0, VertexBuffer_WriteQuads,
     "thiscall(ptr[0x100]:{8:u32{=0,1}, 0x44:u32[1..64], 0x48:u32[0..1024], 0x54:u32{=1,2}, 0x58:ptr[0xb0]:com=IDirect3DVertexBuffer8}) -> i32")

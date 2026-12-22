@@ -14,8 +14,9 @@ static void RunMode(gp4::Regs& c, uint32_t mode) {
 // 0xff), 0xc (byte 0x0066d8ab = 0x80), 0 (0x0088ff3c = -1), mode 4 nine times with al = the key byte
 // 0x0088ff47[ecx] (ecx = 0..8) and mode 1. Finally bit 5 of car byte +0x83 is cleared. pushal/popal
 // restore every GPR; the flags are those of the final `and` (or of the master-byte test).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051402a
-void __cdecl FUN_0051402a(gp4::Regs* r) {
+void __cdecl LcdScreen_RedrawAllCockpitElements(gp4::Regs* r) {
     const uint32_t master = GP4_GLOBAL(uint8_t, 0x0066d7a4);
     if (master != 0u) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(master));
@@ -75,4 +76,4 @@ void __cdecl FUN_0051402a(gp4::Regs* r) {
     record[0x83] = cleared;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(cleared));
 }
-GP4_IMPL(0x0051402a, FUN_0051402a, "regs(eax:u32, ecx:u32, edi:ptr[0x40]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=readout_00515187+glyph_0051d329+carbg_0066fef0+order_00418f8f+state_0040f898+engine_00413606+state_00404ed0+state_00404f33+drive_004054e6+lanes_00429fcd+state_0041242f+player_0040f8d9+disp_005141b8+h4_005223fe")
+GP4_IMPL(0x0051402a, LcdScreen_RedrawAllCockpitElements, "regs(eax:u32, ecx:u32, edi:ptr[0x40]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=readout_00515187+glyph_0051d329+carbg_0066fef0+order_00418f8f+state_0040f898+engine_00413606+state_00404ed0+state_00404f33+drive_004054e6+lanes_00429fcd+state_0041242f+player_0040f8d9+disp_005141b8+h4_005223fe")

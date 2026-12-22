@@ -8,8 +8,9 @@
 // Afterwards [0x0088fe14] = -1, bit 6 of the record byte +0x88 is cleared and the byte [0x00954169] is
 // set to 0xff. Only al of eax is changed (the byte +0x70); the flags are those of the `and byte
 // [esi + 0x88], 0xbf`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00514fb3
-void __cdecl FUN_00514fb3(gp4::Regs* r) {
+void __cdecl LcdElem01_LapsCompleted_ESI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     GP4_GLOBAL(uint8_t, 0x0088fd94) = 0u;
@@ -46,4 +47,4 @@ void __cdecl FUN_00514fb3(gp4::Regs* r) {
     r->eax = eax;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(cleared));
 }
-GP4_IMPL(0x00514fb3, FUN_00514fb3, "regs(eax:u32, esi:ptr[0x90]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00514fb3, LcdElem01_LapsCompleted_ESI, "regs(eax:u32, esi:ptr[0x90]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

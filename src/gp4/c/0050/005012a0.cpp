@@ -3,8 +3,9 @@
 // Copies six flag bytes (0x00a66388, 0x00a663cc, 0x00a663ac, 0x00a66368, 0x00a663bc, 0x00a664b4) to
 // 0x007ad835..3a and clears the dword 0x00abc0f0. The original leaves al/cl/dl as the last
 // three bytes read (0x00a66368, 0x00a663bc, 0x00a664b4); the upper register bytes stay as passed.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005012a0
-void __cdecl FUN_005012a0(gp4::Regs* r) {
+void __cdecl GfxMenu_CopyCfgTogglesToMenuBytes(gp4::Regs* r) {
     uint8_t a = GP4_GLOBAL(uint8_t, 0x00a66388);
     uint8_t c = GP4_GLOBAL(uint8_t, 0x00a663cc);
     uint8_t d = GP4_GLOBAL(uint8_t, 0x00a663ac);
@@ -22,4 +23,4 @@ void __cdecl FUN_005012a0(gp4::Regs* r) {
     r->ecx = (r->ecx & 0xffffff00u) | c;
     r->edx = (r->edx & 0xffffff00u) | d;
 }
-GP4_IMPL(0x005012a0, FUN_005012a0, "regs(eax:u32, ecx:u32, edx:u32) -> (eax, ecx, edx); globals=fuzz:i32")
+GP4_IMPL(0x005012a0, GfxMenu_CopyCfgTogglesToMenuBytes, "regs(eax:u32, ecx:u32, edx:u32) -> (eax, ecx, edx); globals=fuzz:i32")

@@ -13,8 +13,9 @@ static __declspec(noinline) int32_t tableEntry(const int32_t* base, int32_t inde
 // after eax steps, or -1 when eax is zero / above [0x007a8e1c], when the walk aborts, or when a
 // step lands on the marker position [0x0088f624] (which also sets the flag byte [0x0088f5fc] to 0xff).
 // ecx and edx are saved/restored; the flags are those of the last compare executed.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00512cc1
-void __cdecl FUN_00512cc1(gp4::Regs* r) {
+void __cdecl ReplaySnap_GetPeriodicSlotNBack_EAX_RetEAX(gp4::Regs* r) {
     const int32_t steps = static_cast<int32_t>(r->eax);
     uint32_t arith = gp4::flags::sub32(static_cast<uint32_t>(steps), GP4_GLOBAL(uint32_t, 0x007a8e1c));
     uint32_t result = 0xffffffffu;
@@ -58,4 +59,4 @@ void __cdecl FUN_00512cc1(gp4::Regs* r) {
     r->eax = result;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00512cc1, FUN_00512cc1, "regs(eax:u32[0..12]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=walk_00512cc1")
+GP4_IMPL(0x00512cc1, ReplaySnap_GetPeriodicSlotNBack_EAX_RetEAX, "regs(eax:u32[0..12]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=walk_00512cc1")

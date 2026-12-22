@@ -13,8 +13,9 @@ static __declspec(noinline) uint32_t RowAddress() {
 // 0x00512d68 and then the circular byte buffer with 0x00512e82 (esi starts at the slot area). edx is
 // saved and restored; the other registers and the flags are those the last callee leaves (when
 // [0x007c2ea5] is set only esi changes and the flags are those of `cmp byte [0x007c2ea5], 0`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00512eac
-void __cdecl FUN_00512eac(gp4::Regs* r) {
+void __cdecl Savegame_PackReplayBlockD_EDI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -50,4 +51,4 @@ void __cdecl FUN_00512eac(gp4::Regs* r) {
     r->edi = c.edi;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x00512eac, FUN_00512eac, "regs(edi:ptr[0x50000]:bytes) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=walk_00512cc1+idx_00520b65+ring_00512d68+ring_00512e82+cache_0053832b+save_00512eac")
+GP4_IMPL(0x00512eac, Savegame_PackReplayBlockD_EDI, "regs(edi:ptr[0x50000]:bytes) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=walk_00512cc1+idx_00520b65+ring_00512d68+ring_00512e82+cache_0053832b+save_00512eac")

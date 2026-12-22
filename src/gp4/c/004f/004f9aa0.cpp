@@ -3,7 +3,7 @@
 typedef void* (__stdcall* GetProcessHeap_t)(void);
 typedef void* (__stdcall* HeapAlloc_t)(void* heap, uint32_t flags, uint32_t bytes);
 
-#define DAT_00aa1b54 GP4_GLOBAL(uint8_t, 0x00aa1b54)
+#define g_bCrewSys_TeamPitCrewMode GP4_GLOBAL(uint8_t, 0x00aa1b54)
 
 #pragma pack(push, 1)
 struct Unknown_004f9aa0 {
@@ -12,7 +12,7 @@ struct Unknown_004f9aa0 {
     int32_t* Weights14;    // n30 dwords: per-slot weight
     int32_t* Offsets18;    // n30 dwords: prefix sums of Weights14
     int32_t* Indices1c;    // n54 dwords: slot index per expanded entry
-    int32_t* Kinds20;      // n30 dwords: 0 / 1 / (2 if DAT_00aa1b54 else 1)
+    int32_t* Kinds20;      // n30 dwords: 0 / 1 / (2 if g_bCrewSys_TeamPitCrewMode else 1)
     void* Ptr24;
     void* Ptr28;
     void* Ptr2c;
@@ -55,8 +55,9 @@ struct Unknown_004f9aa0 {
 // weight/offset/index/kind tables from the three group counts and seeds the
 // n54 records at Recs218/Recs650/Recs654. Returns the last HeapAlloc result
 // (Table10), which the caller reads.
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bCrewSys_TeamPitCrewMode.
 // FUNCTION: GP4 0x004f9aa0
-int32_t __fastcall FUN_004f9aa0(Unknown_004f9aa0* self, void* /*edx*/) {
+int32_t __fastcall RenderObject_AllocAll(Unknown_004f9aa0* self, void* /*edx*/) {
     const GetProcessHeap_t getHeap = GP4_IAT(GetProcessHeap_t, 0x5f02a4);
     const HeapAlloc_t heapAlloc = GP4_IAT(HeapAlloc_t, 0x5f02a8);
     const int32_t n = self->Count30;
@@ -102,7 +103,7 @@ int32_t __fastcall FUN_004f9aa0(Unknown_004f9aa0* self, void* /*edx*/) {
             self->Kinds20[i] = 1;
         }
         if (used <= i) {
-            self->Kinds20[i] = (DAT_00aa1b54 != 0) ? 2 : 1;
+            self->Kinds20[i] = (g_bCrewSys_TeamPitCrewMode != 0) ? 2 : 1;
         }
     }
 
@@ -159,5 +160,5 @@ int32_t __fastcall FUN_004f9aa0(Unknown_004f9aa0* self, void* /*edx*/) {
     self->Table10 = static_cast<uint8_t*>(heapAlloc(getHeap(), 0, n));
     return reinterpret_cast<int32_t>(self->Table10);
 }
-GP4_IMPL(0x004f9aa0, FUN_004f9aa0,
+GP4_IMPL(0x004f9aa0, RenderObject_AllocAll,
          "thiscall(ptr[0x670]:{0x30:i32[6..10], 0x34:i32[0..2], 0x38:i32[0..2], 0x3c:i32[0..2], 0x44:i32[0..1], 0x48:i32[0..1], 0x4c:i32[0..1], 0x50:i32[0..1], 0x54:i32[10..14]}) -> i32; gfields={0x00aa1b54:u8{=0,1}}")

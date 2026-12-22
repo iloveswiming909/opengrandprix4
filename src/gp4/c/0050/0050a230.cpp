@@ -16,8 +16,9 @@ static __declspec(noinline) int HideCursorStep() {
 // hand-written callers read the flags (those of the last `test eax, eax` on the ShowCursor count) and
 // edx afterwards; ecx and edx are caller-saved registers the import calls leave behind (0 in the
 // oracle's model of the imports).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0050a230
-void __cdecl FUN_0050a230(gp4::Regs* r) {
+void __cdecl Win_HideSystemCursorAfterDialog(gp4::Regs* r) {
     const uint32_t shownFlag = GP4_GLOBAL(uint32_t, 0x00b2cefc);
     IDirect3DDevice8* device = GP4_GLOBAL(IDirect3DDevice8*, 0x00a6c0fc);
     if (device != 0) {
@@ -35,4 +36,4 @@ void __cdecl FUN_0050a230(gp4::Regs* r) {
     r->edx = 0;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(static_cast<uint32_t>(count)));
 }
-GP4_IMPL(0x0050a230, FUN_0050a230, "regs() -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=d3ddev_00a6c0fc")
+GP4_IMPL(0x0050a230, Win_HideSystemCursorAfterDialog, "regs() -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=d3ddev_00a6c0fc")

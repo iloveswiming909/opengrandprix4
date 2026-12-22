@@ -7,8 +7,9 @@
 // set while mode != 7 and car byte +0x84 == 7. The handler runs with edx = mode, esi = car and the
 // caller's other registers. pushal/popal/pop esi restore every GPR; the flags are those of the last
 // flag writer: the handler's flags when it ran, else the test/cmp that made the routine skip it.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005141b8
-void __cdecl FUN_005141b8(gp4::Regs* r) {
+void __cdecl HUD_DispatchElemTableB_PlayerView(gp4::Regs* r) {
     uint32_t arith = gp4::flags::sub8(GP4_GLOBAL(uint8_t, 0x0066d7a4), 0u);
     if (GP4_GLOBAL(uint8_t, 0x0066d7a4) == 0u) {
         const uint32_t car = GP4_GLOBAL(uint32_t, 0x00679d30);
@@ -39,4 +40,4 @@ void __cdecl FUN_005141b8(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x005141b8, FUN_005141b8, "regs(eax:u32) -> (cf, zf, sf, of); globals=layout=player_0040f8d9+disp_005141b8")
+GP4_IMPL(0x005141b8, HUD_DispatchElemTableB_PlayerView, "regs(eax:u32) -> (cf, zf, sf, of); globals=layout=player_0040f8d9+disp_005141b8")

@@ -31,7 +31,7 @@ static gp4::x87::Ext call_f32_ext_4d7920(uint32_t addr, float arg) {
 // to vtable slots 0xf8/0x100/0x108 (listener set-position/velocity/orientation), or into the
 // pending-entry stores at 0x110/0x114/0x118 when idx != 0 and the flag at +0x86 is clear.
 // FUNCTION: GP4 0x004d7920
-void __fastcall FUN_004d7920(uint8_t* self, void* /*edx*/, uint32_t arg) {
+void __fastcall GPAudio_UpdateListener3D(uint8_t* self, void* /*edx*/, uint32_t arg) {
     using namespace gp4::x87;
     gp4::cdecl_<0x005ae990, void>();
     uint8_t* blk = *reinterpret_cast<uint8_t**>(self + 0x258);
@@ -124,4 +124,4 @@ void __fastcall FUN_004d7920(uint8_t* self, void* /*edx*/, uint32_t arg) {
         gp4::call_regs_stdcall(vt[0x108 / 4], c, a108);
     }
 }
-GP4_IMPL(0x004d7920, FUN_004d7920, "thiscall(ptr[0x260]:{*bytes, 0x238:ptr[0x290]:{*bytes, 0:u32{=0x005f9c80}, 0x4c:i32{=0,4}, 0x1d0:nptr[16]:com=IDirectSound3DListener, 0x264:i32}, 0x258:ptr[0x320]:{*bytes, 0x14*2/4:u32{0,0x80,0xa0,0xb0,0xc0,0x40,0x1000}, 0x1c*9/4:f32[-1000..1000], 0x34*4/2:i16[-720..720], 0x3c*4/2:i16[0..12], 0x74*4/1:u8{=0,1,2,3}, 0x86:u8{=0,1}, 0xbc*6/4:f32[-1000..1000], 0x17c*6/4:f32[-1000..1000], 0x23c*6/4:f32[-1000..1000], 0x2fc*6/4:f32[-1000..1000]}}, u32{=0,1,2,3}) -> void")
+GP4_IMPL(0x004d7920, GPAudio_UpdateListener3D, "thiscall(ptr[0x260]:{*bytes, 0x238:ptr[0x290]:{*bytes, 0:u32{=0x005f9c80}, 0x4c:i32{=0,4}, 0x1d0:nptr[16]:com=IDirectSound3DListener, 0x264:i32}, 0x258:ptr[0x320]:{*bytes, 0x14*2/4:u32{0,0x80,0xa0,0xb0,0xc0,0x40,0x1000}, 0x1c*9/4:f32[-1000..1000], 0x34*4/2:i16[-720..720], 0x3c*4/2:i16[0..12], 0x74*4/1:u8{=0,1,2,3}, 0x86:u8{=0,1}, 0xbc*6/4:f32[-1000..1000], 0x17c*6/4:f32[-1000..1000], 0x23c*6/4:f32[-1000..1000], 0x2fc*6/4:f32[-1000..1000]}}, u32{=0,1,2,3}) -> void")

@@ -21,14 +21,14 @@ struct Unknown_004ae2c0 {
 };
 #pragma pack(pop)
 
-#define DAT_00679bdc GP4_GLOBAL(int32_t, 0x00679bdc)
-#define DAT_009fa960 GP4_GLOBAL(int32_t, 0x009fa960)
-#define DAT_00a4dc28 GP4_GLOBAL(Unknown_004ae2c0*, 0x00a4dc28)
-#define DAT_00a66230 GP4_GLOBAL(int32_t, 0x00a66230)
-#define DAT_00a66234 GP4_GLOBAL(IDirect3DVertexBuffer8*, 0x00a66234)
-#define DAT_00a66238 GP4_GLOBAL(uint32_t, 0x00a66238)
-#define DAT_00a69878 GP4_GLOBAL(int32_t, 0x00a69878)
-#define DAT_00a6e21c GP4_GLOBAL(int8_t, 0x00a6e21c)
+#define g_nCarCam_PositionIndex GP4_GLOBAL(int32_t, 0x00679bdc)
+#define g_dwGpuSupportsLineList GP4_GLOBAL(int32_t, 0x009fa960)
+#define g_pD3DEngine GP4_GLOBAL(Unknown_004ae2c0*, 0x00a4dc28)
+#define g_nRainStreakVertexCount GP4_GLOBAL(int32_t, 0x00a66230)
+#define g_pRainStreakVB GP4_GLOBAL(IDirect3DVertexBuffer8*, 0x00a66234)
+#define g_pRainStreakVBData GP4_GLOBAL(uint32_t, 0x00a66238)
+#define g_dwBridgeVar_878 GP4_GLOBAL(int32_t, 0x00a69878)
+#define g_bView_ModeForRenderer GP4_GLOBAL(int8_t, 0x00a6e21c)
 #define DAT_00a70978 GP4_GLOBAL(void*, 0x00a70978)
 #define DAT_00a661e8 GP4_GLOBAL(uint32_t, 0x00a661e8)
 
@@ -40,36 +40,37 @@ static int QueueTextureStage_004ae2c0(Unknown_004ae2c0* cache, int32_t stage, in
     return gp4::thiscall_<0x0044d310, int>(cache, stage, state, value);
 }
 
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bView_ModeForRenderer, g_dwBridgeVar_878, g_dwGpuSupportsLineList, g_nCarCam_PositionIndex, g_nRainStreakVertexCount, g_pD3DEngine, g_pRainStreakVB, g_pRainStreakVBData.
 // FUNCTION: GP4 0x004ae2c0
 int __cdecl R2_DrawQueuedStream() {
-    if (DAT_00a66238 != 0) {
-        DAT_00a66234->Unlock();
-        DAT_00a66238 = 0;
+    if (g_pRainStreakVBData != 0) {
+        g_pRainStreakVB->Unlock();
+        g_pRainStreakVBData = 0;
     }
     gp4::cdecl_<0x0051646c, int>();
 
     bool highDetail = false;
-    if (DAT_00a69878 == 1 && DAT_00a6e21c != static_cast<int8_t>(0x80)) {
-        if (DAT_00a6e21c == static_cast<int8_t>(0xb0)) {
+    if (g_dwBridgeVar_878 == 1 && g_bView_ModeForRenderer != static_cast<int8_t>(0x80)) {
+        if (g_bView_ModeForRenderer == static_cast<int8_t>(0xb0)) {
             return 0;
         }
-        if (DAT_00a6e21c == static_cast<int8_t>(0xc0)) {
-            if (DAT_00679bdc == 1 || DAT_00679bdc == 4 || DAT_00679bdc == 5 ||
-                DAT_00679bdc == 6 || DAT_00679bdc == 8) {
+        if (g_bView_ModeForRenderer == static_cast<int8_t>(0xc0)) {
+            if (g_nCarCam_PositionIndex == 1 || g_nCarCam_PositionIndex == 4 || g_nCarCam_PositionIndex == 5 ||
+                g_nCarCam_PositionIndex == 6 || g_nCarCam_PositionIndex == 8) {
                 return 0;
             }
         }
         highDetail = true;
     }
-    if (DAT_00a66230 == 0) {
+    if (g_nRainStreakVertexCount == 0) {
         return 1;
     }
 
-    Unknown_004ae2c0* cache = DAT_00a4dc28;
-    if (cache->StreamSource1fb0 != DAT_00a66234 || cache->StreamStride1fc0 != 0x20) {
-        cache->StreamSource1fb0 = DAT_00a66234;
+    Unknown_004ae2c0* cache = g_pD3DEngine;
+    if (cache->StreamSource1fb0 != g_pRainStreakVB || cache->StreamStride1fc0 != 0x20) {
+        cache->StreamSource1fb0 = g_pRainStreakVB;
         cache->StreamStride1fc0 = 0x20;
-        cache->Device->SetStreamSource(0, DAT_00a66234, 0x20);
+        cache->Device->SetStreamSource(0, g_pRainStreakVB, 0x20);
     }
     cache->Device->SetVertexShader(0x1c4);
 
@@ -139,12 +140,12 @@ int __cdecl R2_DrawQueuedStream() {
     QueueRenderState_004ae2c0(cache, 0x89, 0);
     cache->Unknown24a0 = 0;
 
-    if (DAT_009fa960 != 0) {
-        int32_t count = (DAT_00a66230 - (DAT_00a66230 < 0 ? -1 : 0)) >> 1;
+    if (g_dwGpuSupportsLineList != 0) {
+        int32_t count = (g_nRainStreakVertexCount - (g_nRainStreakVertexCount < 0 ? -1 : 0)) >> 1;
         gp4::thiscall_<0x0044d440, int>(cache);
         cache->Device->DrawPrimitive(2, 0, count);
     } else {
-        int32_t count = DAT_00a66230 / 3;
+        int32_t count = g_nRainStreakVertexCount / 3;
         gp4::thiscall_<0x0044d440, int>(cache);
         cache->Device->DrawPrimitive(4, 0, count);
     }

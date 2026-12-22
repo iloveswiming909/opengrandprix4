@@ -34,7 +34,7 @@ struct Unknown_004d6330 {
 // edx are the values the original leaves (edx keeps its entry value on the early
 // return, otherwise the last output pointers loaded into them).
 // FUNCTION: GP4 0x004d6330
-void __cdecl FUN_004d6330(gp4::Regs* r) {
+void __cdecl Sound_GetAutoConfigFields(gp4::Regs* r) {
     Unknown_004d6330* self = reinterpret_cast<Unknown_004d6330*>(static_cast<uintptr_t>(r->ecx));
     const uint32_t entry_eax = r->eax;
     const uint32_t entry_edx = r->edx;
@@ -91,7 +91,7 @@ void __cdecl FUN_004d6330(gp4::Regs* r) {
     r->ecx = reinterpret_cast<uint32_t>(out5);
     r->edx = (reinterpret_cast<uint32_t>(out4) & 0xffffff00u) | (self->Value134 == 0 ? 1u : 0u);
 }
-GP4_IMPL(0x004d6330, FUN_004d6330,
+GP4_IMPL(0x004d6330, Sound_GetAutoConfigFields,
          "regs(eax:u32, ecx:ptr[0x154]:{0x12c:u8{=0,1}, 0x12d:u8{=0,1}, 0x134:u32{=0,1}, "
          "0x138:u32{=0,1}, 0x148:u8{=0,1}, 0x14c:u32{=0,1}}, edx:u32, arg0:ptr[4]:bytes, "
          "arg1:ptr[4]:bytes, arg2:ptr[4]:bytes, arg3:ptr[4]:bytes, arg4:ptr[4]:bytes, "

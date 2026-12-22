@@ -15,8 +15,9 @@ static inline void RaiseEvent(const gp4::Regs* r, uint32_t& flags) {
 // record is the 0x10000000 "none" marker, publishes it in [0x893cec], stores +0x28 - +0x38 in
 // [0x866078] (also left in eax) and raises events 0x12 and 0x13. [0x893cec] is cleared on exit; the
 // flags are those of the last compare/subtract or dispatcher result.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00513f45
-void __cdecl FUN_00513f45(gp4::Regs* r) {
+void __cdecl LcdScreen_ShowLapTimeDelta_ESI(gp4::Regs* r) {
     const uint32_t record = r->esi;
     const uint8_t mode = GP4_GLOBAL(uint8_t, 0x007c2ea9);
     uint32_t flags = gp4::flags::logic8(mode);
@@ -46,4 +47,4 @@ void __cdecl FUN_00513f45(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00893cec) = 0u;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00513f45, FUN_00513f45, "regs(eax:u32, ebx:u32, ecx:u32, edi:u32, esi:ptr[0x40]:u32{=0x10000000,1,2,3,5,7,0x1000,0xfffff000}) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=player_0040f8d9+disp_005141b8+events_00514152+times_00513f45")
+GP4_IMPL(0x00513f45, LcdScreen_ShowLapTimeDelta_ESI, "regs(eax:u32, ebx:u32, ecx:u32, edi:u32, esi:ptr[0x40]:u32{=0x10000000,1,2,3,5,7,0x1000,0xfffff000}) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=player_0040f8d9+disp_005141b8+events_00514152+times_00513f45")

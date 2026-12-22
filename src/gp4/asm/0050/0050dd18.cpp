@@ -51,8 +51,9 @@ static void strip(uint8_t* image, const uint8_t* src, uint64_t pos, uint64_t ste
     }
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0050dd18
-void __cdecl FUN_0050dd18(gp4::Regs* r) {
+void __cdecl TyreMarks_NearRow_ShadeTrackEdges_EBX_EDI(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
     uint8_t* image = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     const uint16_t* slots = GP4_ARRAY(uint16_t, 0x009e1b20);
@@ -77,4 +78,4 @@ void __cdecl FUN_0050dd18(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x0073d23c) = (uint32_t)(step >> 32);
     strip(image, src + 0x7c, pos, step);
 }
-GP4_IMPL(0x0050dd18, FUN_0050dd18, "regs(ebx:ptr[0x1d0]:{*bytes, 0x48:u16{=0,0x100,0x200,0x300}, 0x60:u16[0..2000], 0x62:u16[0..2000], 0xcc:i16[-5..5], 0x1a8:u16{=0,0x100,0x200,0x300}, 0x1c0:u16[0..2000], 0x1c2:u16[0..2000]}, edi:ptr[0x2200]+0xd0:bytes) -> (); gfields={0x009e239a:u16{=0,4,8,0xffff}, 0x009e239e:u16{=0,4,8,0xffff}, 0x006975ec*3/4:ptr[0x2000]:bytes, 0x0073d198:i32[-4096..4096]}")
+GP4_IMPL(0x0050dd18, TyreMarks_NearRow_ShadeTrackEdges_EBX_EDI, "regs(ebx:ptr[0x1d0]:{*bytes, 0x48:u16{=0,0x100,0x200,0x300}, 0x60:u16[0..2000], 0x62:u16[0..2000], 0xcc:i16[-5..5], 0x1a8:u16{=0,0x100,0x200,0x300}, 0x1c0:u16[0..2000], 0x1c2:u16[0..2000]}, edi:ptr[0x2200]+0xd0:bytes) -> (); gfields={0x009e239a:u16{=0,4,8,0xffff}, 0x009e239e:u16{=0,4,8,0xffff}, 0x006975ec*3/4:ptr[0x2000]:bytes, 0x0073d198:i32[-4096..4096]}")

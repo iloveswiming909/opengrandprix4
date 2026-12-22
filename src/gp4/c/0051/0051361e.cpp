@@ -18,8 +18,9 @@ static __declspec(noinline) uint32_t* tableSlot(uint32_t* base, uint32_t index) 
 // + skipped - new first row, lower bound = [0x88f614], wrap end = [0x88f618], position = limit + 1
 // (the lower bound past the wrap end). ecx is saved and restored, edx = 2, ebp = 3; the flags are those
 // of the final `cmp position, wrap end`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0051361e
-void __cdecl FUN_0051361e(gp4::Regs* r) {
+void __cdecl Savegame_UnpackPeriodicSnapshots_ESI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -139,4 +140,4 @@ void __cdecl FUN_0051361e(gp4::Regs* r) {
     r->ebp = 3u;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0051361e, FUN_0051361e, "regs(ecx:u32, esi:ptr[0x1a010]:u32{1,2,3,0}, edi:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=ring_00512d68+rows_0051361e")
+GP4_IMPL(0x0051361e, Savegame_UnpackPeriodicSnapshots_ESI, "regs(ecx:u32, esi:ptr[0x1a010]:u32{1,2,3,0}, edi:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=ring_00512d68+rows_0051361e")

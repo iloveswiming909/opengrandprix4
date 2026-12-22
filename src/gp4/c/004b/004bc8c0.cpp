@@ -58,7 +58,7 @@ static void FreeBuffer(gp4::Regs& c, uint32_t* slot) {
     }
 }
 
-// Drops a resource reference through FUN_00451220: the index is pushed and also left
+// Drops a resource reference through TexMgr_ReleaseTexture: the index is pushed and also left
 // in eax, the owner goes in ecx.
 static void ReleaseIndex(gp4::Regs& c, int32_t index, uint32_t owner) {
     c.eax = static_cast<uint32_t>(index);
@@ -68,7 +68,7 @@ static void ReleaseIndex(gp4::Regs& c, int32_t index, uint32_t owner) {
 }
 
 // FUNCTION: GP4 0x004bc8c0
-void __cdecl FUN_004bc8c0(gp4::Regs* r, Unknown_004bc8c0* arg0) {
+void __cdecl RendererResources_ReleaseAll(gp4::Regs* r, Unknown_004bc8c0* arg0) {
     gp4::Regs c = *r;  // edx flows through to the first callee, like the original
     const uint32_t owner = reinterpret_cast<uint32_t>(arg0->Owner04);
 
@@ -125,4 +125,4 @@ void __cdecl FUN_004bc8c0(gp4::Regs* r, Unknown_004bc8c0* arg0) {
         }
     }
 }
-GP4_IMPL(0x004bc8c0, FUN_004bc8c0, "regs(edx:u32, arg0:ptr[8]:{4:ptr[0xba0]:{0x24:ptr[0xa0]:{0*2/0x4c:u32{=0,1,2}, 4*2/0x4c:nptr[0x10]:bytes, 0x38*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}}, 0x40*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}}, 0x44*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}}}, 0xb80:u32{=0,1,2,3}, 0xb90:ptr[0x40]:{0x8*3/0xc:u32{=0x00a80100,0x00a80200,0}}}}) -> (); gfields={0x00a67660:u32{=0x00a80100,0x00a80200,0x00a80400,0}, 0x00a67664:u32{=0x00a80100,0x00a80200,0x00a80400,0}, 0x00a67668:u32{=0x00a80100,0x00a80200,0x00a80400,0}, 0x00a6766c:nptr[0x40]:bytes, 0x00a67670:nptr[0x40]:bytes, 0x00a67674:nptr[0x40]:bytes, 0x00a67678:nptr[0x40]:bytes, 0x00a6767c:nptr[0x40]:bytes, 0x00a67680:nptr[0x40]:bytes, 0x00a67684:nptr[0x40]:bytes, 0x00a67688:nptr[0x40]:bytes, 0x00a6768c:nptr[0x40]:bytes, 0x00a67690:nptr[0x40]:bytes, 0x00a67694:nptr[0x40]:bytes, 0x00a67698:nptr[0x40]:bytes, 0x00a6769c:nptr[0x40]:bytes, 0x00a676a0:nptr[0x40]:bytes, 0x00a676b0:nptr[0x40]:bytes, 0x00a676b4:nptr[0x40]:bytes, 0x00a676b8:nptr[0x40]:bytes, 0x00a66d40:i32{=-1,0,1}, 0x00a6763c:i32{=-1,0,1}, 0x0065e430*25/4:i32{=-1,0,1}, 0x0065e498*25/4:i32{=-1,0,1}, 0x0065e500*25/4:i32{=-1,0,1}, 0x0065e568*25/4:i32{=-1,0,1}, 0x00a80000*0x500/1:u8, 0x00a80100:u32{=0x00a80300}, 0x00a80200:u32{=0x00a80300}, 0x00a80308:u32{=0x0046b3c0}}")
+GP4_IMPL(0x004bc8c0, RendererResources_ReleaseAll, "regs(edx:u32, arg0:ptr[8]:{4:ptr[0xba0]:{0x24:ptr[0xa0]:{0*2/0x4c:u32{=0,1,2}, 4*2/0x4c:nptr[0x10]:bytes, 0x38*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}}, 0x40*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}}, 0x44*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}}}, 0xb80:u32{=0,1,2,3}, 0xb90:ptr[0x40]:{0x8*3/0xc:u32{=0x00a80100,0x00a80200,0}}}}) -> (); gfields={0x00a67660:u32{=0x00a80100,0x00a80200,0x00a80400,0}, 0x00a67664:u32{=0x00a80100,0x00a80200,0x00a80400,0}, 0x00a67668:u32{=0x00a80100,0x00a80200,0x00a80400,0}, 0x00a6766c:nptr[0x40]:bytes, 0x00a67670:nptr[0x40]:bytes, 0x00a67674:nptr[0x40]:bytes, 0x00a67678:nptr[0x40]:bytes, 0x00a6767c:nptr[0x40]:bytes, 0x00a67680:nptr[0x40]:bytes, 0x00a67684:nptr[0x40]:bytes, 0x00a67688:nptr[0x40]:bytes, 0x00a6768c:nptr[0x40]:bytes, 0x00a67690:nptr[0x40]:bytes, 0x00a67694:nptr[0x40]:bytes, 0x00a67698:nptr[0x40]:bytes, 0x00a6769c:nptr[0x40]:bytes, 0x00a676a0:nptr[0x40]:bytes, 0x00a676b0:nptr[0x40]:bytes, 0x00a676b4:nptr[0x40]:bytes, 0x00a676b8:nptr[0x40]:bytes, 0x00a66d40:i32{=-1,0,1}, 0x00a6763c:i32{=-1,0,1}, 0x0065e430*25/4:i32{=-1,0,1}, 0x0065e498*25/4:i32{=-1,0,1}, 0x0065e500*25/4:i32{=-1,0,1}, 0x0065e568*25/4:i32{=-1,0,1}, 0x00a80000*0x500/1:u8, 0x00a80100:u32{=0x00a80300}, 0x00a80200:u32{=0x00a80300}, 0x00a80308:u32{=0x0046b3c0}}")
