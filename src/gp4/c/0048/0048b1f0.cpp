@@ -32,4 +32,4 @@ void __fastcall SceneNode_Reset(Unknown_0048b1f0* self, void* /*edx*/, int index
     rec->Flag190 = 1;
 }
 GP4_IMPL(0x0048b1f0, SceneNode_Reset,
-         "thiscall(ptr[0x4e00]:{0x168*25/0x2a0:u32{=0,1,2,0x19}, 0x16c*25/0x2a0:u32{=0,1,2}, 0x170:u32{=1}, 0x410:u32{=2}, 0x6b0:u32{=0}}, i32[0..2]) -> void; maxinsn=3000")
+         "thiscall(ptr[0x5000]:layout=scenegraph_00487750, i32[0..24]) -> void; globals=layout=sceneparents_0048b1f0; maxinsn=3000")

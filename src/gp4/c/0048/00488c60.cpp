@@ -100,5 +100,5 @@ static __declspec(noinline) void FUN_00488c60_Body(uint32_t* levelSlot, int32_t 
 // Sets light 0 (direction and diffuse colour) and the ambient render state (0x8b) from a source
 // object, or from default intensities chosen by `mode` when there is no usable source; enables light 0.
 // FUNCTION: GP4 0x00488c60
-void __cdecl FUN_00488c60(uint32_t source, int32_t mode) { FUN_00488c60_Body(&source, mode); }
-GP4_IMPL(0x00488c60, FUN_00488c60, "cdecl(nptr[0x40]:{*bytes, 0x24:f32, 0x28:f32, 0x2c:f32, 0x30:u32{=0,0x404040,0x7f}, 0x34:u32{=0,0x00ff8040,0x123456}}, i32{=0x14,0x12,0x16,0x18,0x19,3}) -> void; gfields={0x00a4dc28:ptr[0x2150]:{*bytes, 8:ptr[16]:com=IDirect3DDevice8, 0x20d8:u8{=0,1}}, 0x00644ba8:i32{=0x19,0x14}, 0x00a4c998*26/4:u32}")
+void __cdecl RenderState_SelectDiffuseSource(uint32_t source, int32_t mode) { FUN_00488c60_Body(&source, mode); }
+GP4_IMPL(0x00488c60, RenderState_SelectDiffuseSource, "cdecl(nptr[0x40]:{*bytes, 0x24:f32, 0x28:f32, 0x2c:f32, 0x30:u32{=0,0x404040,0x7f}, 0x34:u32{=0,0x00ff8040,0x123456}}, i32{=0x14,0x12,0x16,0x18,0x19,3}) -> void; gfields={0x00a4dc28:ptr[0x2150]:{*bytes, 8:ptr[16]:com=IDirect3DDevice8, 0x20d8:u8{=0,1}}, 0x00644ba8:i32{=0x19,0x14}, 0x00a4c998*26/4:u32}")

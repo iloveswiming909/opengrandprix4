@@ -1,23 +1,22 @@
-# STATE (generated 2026-12-22 11:36 by `tools/state.py`; edit `docs/STATE.in.md`)
+# STATE (generated 2026-12-22 17:51 by `tools/state.py`; edit `docs/STATE.in.md`)
 
-- Ledger: accepted 6,611, accepted-runtime 320, deferred 259, todo 1,350, excluded 4,324; 46.568% of game code bytes.
-- Active goal `race`: todo 371, deferred 198, accepted 3,894.
-- Todo by size: <=48 159, 49-128 223, 129-256 330, 257-512 267, >512 371 (size in bytes: count).
-- Names 11238 (135 confirmed); 0 proposals open.
-- Last regress verdicts: pass 6499, fail 330, pass-pending-runtime 99.
+- Ledger: accepted 6,660, accepted-runtime 320, deferred 247, todo 1,309, excluded 4,324; 48.951% of game code bytes.
+- Active goal `race`: todo 331, deferred 186, accepted 3,942.
+- Todo by size: <=48 165, 49-128 226, 129-256 326, 257-512 238, >512 354 (size in bytes: count).
+- Names 11246 (135 confirmed); 0 proposals open.
+- Last regress verdicts: pass 6512, fail 331, pass-pending-runtime 99.
 
-## Now (2026-12-22, branch desktop/production-9)
+## Now (2026-12-22 night, branch desktop/production-9)
 
-Note `docs/SESSION-2026-12-22-desktop-p9.md`. Open items: `docs/ITEMS.tsv`. origin/main (#170-#177) merged under
-`state/INGAME`; 37 lane B accepts committed; names `docs/naming/laneb-2026-12-22.tsv` applied. The lane B driver
-was stopped to pick up #171 and **needs the owner to start it again**. Nightly 21 Dec (full, real timeouts):
-3 new gate mismatches requeued (0x004a6010, 0x0051d1a8, 0x00507a20); timeouts listed in the note, not requeued.
+Note `docs/SESSION-2026-12-22-desktop-p9.md` (sections 7 and 8: checkpoints p9b and p9c). Open items: `docs/ITEMS.tsv`.
+PR #195 open (origin/main up to #196 merged). Lane B runs up to 8 workers incl. Claude Sonnet fill (`cc`), which share
+the plan limit (measures in `progress/laneb.md`). p9c: lanec-19's three re-accepted; gate mismatches 0x00507a20
+(accepted) and 0x0051d1a8 (accepted-runtime, nightly confirms); deferral sweep requeued 12 and ranked the rest
+(rows 47-52). Item 40 waits on lane A1's capture-read fix. Renamed files need about three nights of nightly regress.
 
 ## Open decisions (owner)
 
 - Deleting anything in `build/captures/`.
-- 0x00536096 `FileRecord_Save`: passes 200/200 on the 21 and 22 Dec nightlies; lead recommends no change and
-  closing the decision (p9 note, section 1).
 
 ## For weekly review (lead rulings)
 

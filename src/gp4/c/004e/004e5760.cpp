@@ -70,8 +70,9 @@ static __declspec(noinline) void FUN_004e5760_Body(int index, float x, float z, 
 // lets 0x0051fa72 copy its linked record's two integer coordinate pairs to 0x00a6987c..0x00a69888,
 // converts both pairs to floats (scale, wrap, unit scale) and writes to out the pair nearer to
 // (x, z) followed by the unit-scaled offset of that pair from (x, z).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004e5760
-void __cdecl FUN_004e5760(int index, float x, float z, float* out) {
+void __cdecl Crew_PickNearerSegBoundaryPointAndDir(int index, float x, float z, float* out) {
     FUN_004e5760_Body(index, x, z, out, reinterpret_cast<float*>(&index));
 }
-GP4_IMPL(0x004e5760, FUN_004e5760, "cdecl(i32[0..21], f32[-1000..1000], f32[-1000..1000], ptr[0x10]:bytes) -> void; gfields={0x00a955bc*22/4:ptr[0x24]:{*bytes, 0x1c:ptr[0x130]:{*bytes, 0x118*4/4:i32{0x7fffffff,0x7fffffc0,0x7fffff00,0x7ffff000,0x7fff0000,0x7ff00000,0x7f000000,0x70000000,0x40000000,-2147483648,-2147483647,-1073741824}}}}")
+GP4_IMPL(0x004e5760, Crew_PickNearerSegBoundaryPointAndDir, "cdecl(i32[0..21], f32[-1000..1000], f32[-1000..1000], ptr[0x10]:bytes) -> void; gfields={0x00a955bc*22/4:ptr[0x24]:{*bytes, 0x1c:ptr[0x130]:{*bytes, 0x118*4/4:i32{0x7fffffff,0x7fffffc0,0x7fffff00,0x7ffff000,0x7fff0000,0x7ff00000,0x7f000000,0x70000000,0x40000000,-2147483648,-2147483647,-1073741824}}}}")

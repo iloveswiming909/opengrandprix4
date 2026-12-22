@@ -20,7 +20,7 @@ static uint32_t CallStd(gp4::Regs& c, uint32_t addr, const uint32_t (&args)[N]) 
 void __cdecl FUN_00507a20(gp4::Regs* r) {
     gp4::Regs c = *r;
     gp4::call_regs(0x00507bc0, c);
-    c = *r;
+
     gp4::call_regs(0x005448eb, c);
     uint32_t name = c.eax;
     if (name != 0) {
@@ -42,4 +42,4 @@ void __cdecl FUN_00507a20(gp4::Regs* r) {
     }
     r->edx = c.edx;
 }
-GP4_IMPL(0x00507a20, FUN_00507a20, "regs() -> (edx); pop=0; emu=skip:win32 GetVersion")
+GP4_IMPL(0x00507a20, FUN_00507a20, "regs() -> (edx); pop=0; globals=layout=pool_005389b9+lang_005448eb; gfields={0x007ab538:u32[0..7], 0x00838766*8/4:u32{=0x00835807,0x00831584}, 0x0082fcb0:u32{=0xa06100}, 0x00829cb8*3/24:u32{=0,0x10,0x3f}, 0x00829d00:u32{=0}}")

@@ -21,8 +21,9 @@ static inline int32_t q14_scale(int32_t a, int32_t b) {
 // many scale it down by [0x006f3bb4] (floored at 0x80); five rounds at the cap/floor also end it. The result
 // goes to [0x009e1754], [0x006f3ba0] and [0x006f3bbc]. popal restores every register and leaves the flags of the
 // last compare/dec.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00551b64
-void __cdecl FUN_00551b64(gp4::Regs* r) {
+void __cdecl TrackCam_AutoZoomForTargetCarCount(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -138,4 +139,4 @@ void __cdecl FUN_00551b64(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x006f3bbc) = result;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00551b64, FUN_00551b64, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x00875278:i32{=0x80,0x100,0x400,0x1f00}, 0x006f3bc0:u32[1..6], 0x006f3bd4:u32[0..22], 0x006f3bb0:i32{=0x4400,0x5000,0x8000}, 0x006f3bb4:i32{=0x3000,0x3c00,0x2000}, 0x0066fef0*22/0x41c:i32[-0x1000000..0x1000000], 0x0066fef4*22/0x41c:i32[-0x1000000..0x1000000], 0x00875294*9/4:i32{=0,0,0x4000,0x2000,-0x2000,0x1000}, 0x00875240:i32{=0,0x4000,-0x4000}, 0x007a8dd4:i32[-0x1000..0x1000], 0x007a8ddc:i32[-0x1000..0x1000], 0x0066ff6a*22/0x41c:u8{=0,0x80,0x7f,0xff}, 0x00876ef0:i32[-1000..1000], 0x007f9af8:i32[0..200000]}")
+GP4_IMPL(0x00551b64, TrackCam_AutoZoomForTargetCarCount, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x00875278:i32{=0x80,0x100,0x400,0x1f00}, 0x006f3bc0:u32[1..6], 0x006f3bd4:u32[0..22], 0x006f3bb0:i32{=0x4400,0x5000,0x8000}, 0x006f3bb4:i32{=0x3000,0x3c00,0x2000}, 0x0066fef0*22/0x41c:i32[-0x1000000..0x1000000], 0x0066fef4*22/0x41c:i32[-0x1000000..0x1000000], 0x00875294*9/4:i32{=0,0,0x4000,0x2000,-0x2000,0x1000}, 0x00875240:i32{=0,0x4000,-0x4000}, 0x007a8dd4:i32[-0x1000..0x1000], 0x007a8ddc:i32[-0x1000..0x1000], 0x0066ff6a*22/0x41c:u8{=0,0x80,0x7f,0xff}, 0x00876ef0:i32[-1000..1000], 0x007f9af8:i32[0..200000]}")
