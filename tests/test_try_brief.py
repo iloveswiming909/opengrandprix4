@@ -27,6 +27,26 @@ class BriefTests(unittest.TestCase):
         self.assertIn("caller-owned", first)
         self.assertEqual(more, 0)
 
+    def test_inconclusive_why_includes_timeout_hotspots(self):
+        res = {"gates": [{"gate": "emu", "status": "inconclusive", "invalid": 2, "cases": 2,
+                          "invalid_reasons": {"timeout": 2},
+                          "invalid_sites": {"timeout@0x00401020": 2},
+                          "invalid_hotspots": {"timeout@0x00401020": "hotspot samples: fn 0x00401020~100%"}}]}
+        why = work._why(res)
+        self.assertIn("timeout@0x00401020", why)
+        self.assertIn("hotspot samples: fn 0x00401020", why)
+
+    def test_brief_keeps_structured_timeout_hotspots_for_the_driver(self):
+        payload = {"samples": 8, "functions": [{"addr": "0x00401020", "samples": 8, "pct": 100.0}],
+                   "eips": [{"addr": "0x00401020", "samples": 8, "pct": 100.0}]}
+        res = {"gates": [{"gate": "emu", "status": "inconclusive", "invalid": 2, "cases": 2,
+                          "invalid_sites": {"timeout@0x00401020": 2},
+                          "invalid_hotspots": {"timeout@0x00401020": "hotspot samples: fn 0x00401020~100%"},
+                          "invalid_hotspot_data": {"timeout@0x00401020": payload}}]}
+        emu = work._brief(res)["emu"]
+        self.assertEqual(emu["invalid_hotspot_data"]["timeout@0x00401020"], payload)
+        self.assertEqual(emu["invalid_sites"], {"timeout@0x00401020": 2})
+
     def test_build_errors(self):
         log = "a.cpp(3): error C2065: x\nnoise\nb.cpp(9): error C2143: y\n"
         self.assertEqual(work._build_errors(log).count("error"), 2)

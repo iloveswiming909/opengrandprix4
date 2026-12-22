@@ -1,15 +1,15 @@
 id	lane	status	addrs	item	source	closed_by
 5	C	closed	0x005d42c0	cursor-increment correction and crt_filex_nul pointee; lead re-verifies the replacement source as a no-model batch	p8 s6; lanec-9	#145; lead re-verify 22 Dec ACCEPTED (accepted-runtime -> accepted)
 7	C	open	0x005c7b30	8 unvaried bytes 0x00b477b0+8: a layout, or rule them constants	p8 s6
-8	A2	partly landed	0x00454550,0x004544c0,0x0045e130,0x004acc30,0x0044ef50,0x00450b20	heap model: spec/layout form for emulator-heap-owned pointers (HeapReAlloc/HeapFree of a spec block)	p8 s6	#147 (vector states); rest open
-11	A2	open	0x005ce020,0x00466ca0,0x004d8020	COM models: IDirect3DVertexBuffer8::Lock 0x60/0x240 + probe hang guard; ID3DXMesh::GetAttributeTable; fake-file model behind fopen wrapper 0x46b1a0	p8 s6
+8	A2	landed?	0x00454550,0x004544c0,0x0045e130,0x004acc30,0x0044ef50,0x00450b20	heap model: spec/layout form for emulator-heap-owned pointers (HeapReAlloc/HeapFree of a spec block)	p8 s6	#126, #147, #176 (lead requeue/re-verify pending)
+11	A2	partly landed	0x005ce020,0x00466ca0,0x004d8020	COM models: IDirect3DVertexBuffer8::Lock 0x60/0x240 + probe hang guard; ID3DXMesh::GetAttributeTable; fake-file model behind fopen wrapper 0x46b1a0	p8 s6	#109 (COM/file models); 0x004d8020 layout/coverage open
 12	A2	closed	0x00507a20	printer path model (winspool OpenPrinter/DocumentProperties/ClosePrinter thunks 0x005a4996/90/8a, 0x00507bc0, 0x005448eb) so it leaves accepted-runtime	p8 s2, s6	#160; emu now runs; 0x00507a20 edx gate mismatch requeued for lane B 22 Dec
 15	C	open	(22, wave j list)	strengthen wave j list	p6 note
 18	A2	closed		layout_gen: D3D8 structs of include/gp4/d3d8.h, multi-declarator lines	p7	#113; tests pass 22 Dec
 19	C	open	0x0044cc80,0x0044d290,0x0044d310,0x00463160	a: layouts for Class_005f04b8 at 0x00a4dc28; b: coherent surface/texture layout for 0x00463160 (null surface output at 0x004634e2)	p7; p8 s6
 21	C	open	0x004bc8c0,0x004eb480,0x004e8b50,0x004fab60,0x004545e0,0x004d9350,0x00494690,0x00524568,0x004ae2c0	lane B strengthen requests (p7 text)	p7
 22b	C	open	(50 D2 functions)	specs that reach the body of the 50 zero-coverage D2 functions	p7 s2
-23	A2	open	0x005bd350,0x005bd540,0x0041ae6c,0x00444517,0x00443393,0x0041b0ed	phase 6 TSV: lint failures (Unknown_<addr> -> adopted types) and the remaining timeout rows (see 40)	p8 s6, s8
+23	A2	landed?	0x005bd350,0x005bd540,0x0041ae6c,0x00444517,0x00443393,0x0041b0ed	phase 6 TSV: lint failures (Unknown_<addr> -> adopted types) and the remaining timeout rows (see 40)	p8 s6, s8	#180 (lint rows regenerated; timeout re-runs pending)
 24	C	open	0x004fcb60,0x0054c39b,0x0054c2a3,0x0055379f	wave k batch 1 layouts and strengthen list (p8 s6 item 24)	p8 s6
 25	C	open	0x0044ef50,0x00450b20,0x00503c50	wave k batch 2: paired null/capacity fill; non-empty 0x5b7920 list; strengthen list	p8 s6
 28	C	open	0x004dbb70	crt_filex_004dbb70: a valid .ssc scene-script FILE (lock storage, cnt/flag/base, _ptr/_base aliased to a script built from the keyword tables). gp4-decomp docs/formats may describe the format	p8 s6

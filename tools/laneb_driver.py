@@ -531,6 +531,81 @@ def free_gb() -> float:
     return 99.0
 
 
+def latest_attempt_hotspots(db_path: Path, addr: str, agent: str | None = None) -> dict:
+    """The structured timeout-hotspot payload of the newest recorded try of ``addr``.
+
+    Workers report deferrals in their own final JSON, but the oracle's detailed result lives in the
+    ledger's attempt row. Reading it here keeps the worker prompt small and makes old workers
+    forward-compatible: no protocol change is needed for the driver.jsonl row to carry the data.
+    """
+    try:
+        a = int(str(addr), 0)
+    except (TypeError, ValueError):
+        return {}
+    if not Path(db_path).is_file():
+        return {}
+    con = None
+    try:
+        con = sqlite3.connect(f"{Path(db_path).resolve().as_uri()}?mode=ro", uri=True, timeout=5)
+        con.row_factory = sqlite3.Row
+        con.execute("PRAGMA query_only=ON")
+        cols = {r[1] for r in con.execute("PRAGMA table_info(attempts)")}
+        if agent and "agent" in cols:
+            rows = con.execute("SELECT summary FROM attempts WHERE addr=? AND agent=? ORDER BY id DESC LIMIT 1", (a, agent))
+        else:
+            rows = con.execute("SELECT summary FROM attempts WHERE addr=? ORDER BY id DESC LIMIT 1", (a,))
+        for row in rows:
+            try:
+                summary = json.loads(row["summary"] or "{}")
+            except (TypeError, ValueError):
+                continue
+            emu = (summary.get("gates") or {}).get("emu") or {}
+            hot = emu.get("invalid_hotspot_data")
+            if hot:
+                return hot
+    except (sqlite3.Error, OSError):
+        return {}
+    finally:
+        if con is not None:
+            con.close()
+    return {}
+
+
+def enrich_deferral_hotspots(summary: dict | None, db_path: Path, agent: str) -> dict | None:
+    """Add machine-readable oracle hotspot rows to a worker summary's deferred entries, in place."""
+    if not summary:
+        return summary
+    for d in summary.get("deferred") or []:
+        if not isinstance(d, dict) or not d.get("addr") or d.get("timeout_hotspots"):
+            continue
+        hot = latest_attempt_hotspots(db_path, d["addr"], agent)
+        if hot:
+            d["timeout_hotspots"] = hot
+    return summary
+
+
+def hotspot_suffix(data: dict | None) -> str:
+    """Short report rendering of one timeout_hotspots payload (the data row stays machine-readable)."""
+    if not isinstance(data, dict) or not data:
+        return ""
+    def samples(kv):
+        return (kv[1] or {}).get("samples", 0) if isinstance(kv[1], dict) else 0
+    site, payload = sorted(data.items(), key=lambda kv: (-samples(kv), kv[0]))[0]
+    if not isinstance(payload, dict):
+        return ""
+    functions = payload.get("functions") or []
+    eips = payload.get("eips") or []
+    rows, label = (functions, "fn") if functions else (eips, "eip")
+    if not rows:
+        return ""
+    row = rows[0]
+    try:
+        pct = f"{float(row.get('pct', 0)):.0f}%"
+    except (TypeError, ValueError):
+        pct = "?%"
+    return f" [hotspot {site}: {label} {row.get('addr')}~{pct}]"
+
+
 # ------------------------------------------------------------------ the driver
 
 class Driver:
@@ -912,6 +987,7 @@ class Driver:
         w.fh.close()
         text = w.log.read_text(encoding="utf-8", errors="replace")
         s = parse_summary(text)
+        enrich_deferral_hotspots(s, self.db, w.wid)
         rl_until = self.limit_from(w, rc, s, text, timed_out)
         limited = rl_until is not None        # this worker was cut short by a limit
         if limited and w.backend == "opencode":
@@ -1305,7 +1381,7 @@ def report(root: Path) -> str:
                  f"{b['acc'] / b['hours'] if b['hours'] else 0:.1f} | "
                  f"{100 * b['acc'] / handled if handled else 0:.0f}% |")
     L += ["", "## For the lead", "", "### Deferred after the free ladder (Claude Opus retry, layout, model or ruling)", ""]
-    L += [f"- {d.get('addr')}: {d.get('why', '')}" for d in deferred] or ["- none"]
+    L += [f"- {d.get('addr')}: {d.get('why', '')}{hotspot_suffix(d.get('timeout_hotspots'))}" for d in deferred] or ["- none"]
     L += ["", "### Deferred by OpenCode, waiting for Devin's second pass (not yet for the lead)", ""]
     L += [f"- {a} ({band})" for a, band in awaiting_second_pass(rows).items()] or ["- none"]
     L += ["", "### Needs", ""] + ([f"- {n}" for n in needs] or ["- none"])

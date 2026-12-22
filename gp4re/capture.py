@@ -603,7 +603,7 @@ def synth_session(session_dir: Path, addr: int, spec, gp4: Binary, dll: Binary |
 
     session_dir.mkdir(parents=True, exist_ok=True)
     cw = spec.fpucw if getattr(spec, "fpucw", None) is not None else fpucw
-    m = Machine(gp4, dll, fpucw=cw)
+    m = Machine(gp4, dll, fpucw=cw, function_starts=function_starts)
     m.run_init(list(oracle("init_calls")))
     base_pages = {va: bytes(m.uc.mem_read(va, PAGE)) for va in _pages()}
     write_base(session_dir / "base.bin", base_pages)
@@ -1169,7 +1169,8 @@ def replay_differential(gp4: Binary, dll: Binary, rec, spec, sessions, *, fpucw:
                       GPRS, CANARY)
     from .config import oracle
 
-    m = Machine(gp4, dll, fpucw=spec.fpucw if spec.fpucw is not None else fpucw)
+    m = Machine(gp4, dll, fpucw=spec.fpucw if spec.fpucw is not None else fpucw,
+                function_starts=function_starts)
     m.drop_data_input_tracking()
     m.stub_returns = dict(REPLAY_STUBS)          # output-only bridges return at once (both runs)
     m.stubs.com.failures = spec.comfail
@@ -1893,7 +1894,7 @@ def derive_index(sess: Session, gp4: Binary, *, fpucw: int, function_starts: set
     from unicorn import UC_HOOK_BLOCK
     from .emu import Machine
     from .config import oracle
-    m = Machine(gp4, None, fpucw=fpucw)
+    m = Machine(gp4, None, fpucw=fpucw, function_starts=function_starts)
     m.drop_data_input_tracking()
     m.stub_returns = dict(REPLAY_STUBS)
     if m.run_init(list(oracle("init_calls"))):

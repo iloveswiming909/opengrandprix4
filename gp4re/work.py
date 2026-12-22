@@ -803,7 +803,8 @@ def _brief(res: dict) -> dict:
         if k == "emu":
             out[k] = {x: g.get(x) for x in ("status", "passed", "invalid", "cases", "mismatch", "reason", "coverage",
                                              "non_interference", "tier", "replay_cases", "replay_passed",
-                                             "union_coverage", "note", "obligations", "waivers") if g.get(x) is not None}
+                                             "union_coverage", "note", "obligations", "waivers", "invalid_sites",
+                                             "invalid_hotspots", "invalid_hotspot_data") if g.get(x) is not None}
         elif k == "shape":
             out[k] = {"tier": g.get("tier"), "missing_callees": g.get("missing_callees"),
                       "extra_callees": g.get("extra_callees"), "globals_jaccard": g.get("globals_jaccard")}
@@ -833,8 +834,11 @@ def _why(res: dict) -> str:
             return "emu inconclusive: " + e["reason"]
         sites = sorted((e.get("invalid_sites") or {}).items(), key=lambda kv: -kv[1])[:4]
         where = (" at " + ", ".join(f"{k} x{v}" for k, v in sites)) if sites else ""
+        hot_rows = sorted((e.get("invalid_hotspots") or {}).items(),
+                          key=lambda kv: -(e.get("invalid_sites") or {}).get(kv[0], 0))[:2]
+        hot = ("; " + "; ".join(f"{k}: {v}" for k, v in hot_rows)) if hot_rows else ""
         return f"emu inconclusive: {e.get('invalid')} of {e.get('cases')} cases invalid for the ORIGINAL " \
-               f"({e.get('invalid_reasons')}{where}) - improve the spec (pointer sizes/fills, ranges)"
+               f"({e.get('invalid_reasons')}{where}{hot}) - improve the spec (pointer sizes/fills, ranges)"
     return ""
 
 

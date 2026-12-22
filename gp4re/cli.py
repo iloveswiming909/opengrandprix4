@@ -212,6 +212,9 @@ def cmd_probe(a):
         print(f"  invalid {v:4}  {k}")
     for k, v in sorted(emu.get("invalid_sites", {}).items(), key=lambda kv: -kv[1])[:8]:
         print(f"  stopped {v:4}  at {k}")
+        hot = (emu.get("invalid_hotspots") or {}).get(k)
+        if hot:
+            print(f"           {hot}")
     if emu.get("reason"):
         print(f"  {emu['reason']}")
     cov = emu.get("coverage") or {}

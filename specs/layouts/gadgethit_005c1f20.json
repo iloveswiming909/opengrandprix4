@@ -1,0 +1,21 @@
+{
+  "_evidence": "0x005bd350 constructs the 0x5e0-byte Class_005fa138 gadget and stores vtable 0x005fa138. 0x005c1f20 reads Enabled38, State4c and Flags50 directly, calls hit-test slot +0x54 (0x005ce1f0), move-handler slot +0x48 (0x005bfc30), and state slot +0x60 (0x005ce930). The first 0x200 bytes cover every field those three methods and their accepted callees read here. The geometry is the valid positive rectangle origin (0,0), size 4x4, with coordinates 1 (inside) and 5 (outside). The hit-node and id-node chains are the shapes already validated for 0x005bfc30 and 0x005c0200: rectangle nodes at +0x170 (next +0x20) and id nodes at +0x174 (next +0x18). The self dword at +0x1fc is outside every read used by this batch; it exists only so corr= can make the holder's current gadget alias this argument in some cases, expressing the real already-current state that independent allocations cannot express.",
+  "size": "0x200",
+  "fill": "zero",
+  "fields": [
+    {"off": 0, "type": "u32", "values": ["0x5fa138"]},
+    {"off": "0x30", "type": "u32", "values": ["0x0", "0x3", "0x4", "0x4", "0x4"]},
+    {"off": "0x38", "type": "u32", "values": ["0x0", "0x1"]},
+    {"off": "0x4c", "type": "u32", "values": ["0x0", "0x1", "0x5", "0x5", "0x5", "0x6", "0x6", "0x6", "0xa", "0xb"]},
+    {"off": "0x50", "type": "u32", "values": ["0x0", "0x1"]},
+    {"off": "0x84", "type": "f32", "lo": 0.0, "hi": 0.0},
+    {"off": "0x88", "type": "f32", "lo": 0.0, "hi": 0.0},
+    {"off": "0x8c", "type": "f32", "lo": 4.0, "hi": 4.0},
+    {"off": "0x90", "type": "f32", "lo": 4.0, "hi": 4.0},
+    {"off": "0xfc", "type": "u32", "values": ["0x0"]},
+    {"off": "0x14c", "type": "ptr", "size": "0x40", "fill": "bytes", "nullable": true},
+    {"off": "0x170", "type": "ptr", "size": "0x30", "fill": "{0:u32{=1,2,3}, 4:f32{=0,1,2}, 8:f32{=0,1,2}, 0xc:f32{=3,4,5}, 0x10:f32{=3,4,5}, 0x20:nptr[0x30]:{0:u32{=1,2,3}, 4:f32{=0,1,2}, 8:f32{=0,1,2}, 0xc:f32{=3,4,5}, 0x10:f32{=3,4,5}, 0x20:u32{=0}}}", "nullable": true},
+    {"off": "0x174", "type": "ptr", "size": "0x20", "fill": "{0:u32{=1,2,3}, 0xc:u8{=0,1}, 0x14:ptr[0x20]:{0xc:u32{=0}}, 0x18:nptr[0x20]:{0:u32{=1,2,3}, 0xc:u8{=0,1}, 0x14:ptr[0x20]:{0xc:u32{=0}}, 0x18:u32{=0}}}", "nullable": true},
+    {"off": "0x1fc", "type": "self"}
+  ]
+}
