@@ -20,6 +20,8 @@ broken). It holds:
   takes over on its next poll. Expired marks are dropped on read.
 - `standby`: {driver: {backend, heartbeat}}: drivers waiting for lane B. A driver asks `standby_for` before
   it gives up its pool for a soft reason (the token budget), so it never pauses lane B for nobody.
+- `models`: {model: {until, why}}. OpenCode's free models have limits of their own: a model that hit one is out
+  until `until`, and the pool is exhausted only when every model in use is out.
 - `log`: the last LOG_KEEP takeovers, handovers and marks, for `--status`.
 
 Rules (`try_acquire`): a pool that is exhausted is never acquired. Lane B is free when nobody holds it, the
@@ -96,6 +98,7 @@ class Pool:
         d.setdefault("exhausted", {})
         d.setdefault("standby", {})
         d.setdefault("log", [])
+        d["models"] = {m: e for m, e in (d.get("models") or {}).items() if float(e.get("until", 0)) > now}
         d["exhausted"] = {b: e for b, e in d["exhausted"].items() if float(e.get("until", 0)) > now}
         d["standby"] = {k: s for k, s in d["standby"].items()
                         if now - float(s.get("heartbeat", 0)) <= HEARTBEAT_STALE_S}
@@ -202,10 +205,23 @@ class Pool:
                 d["holder"] = None
             self._save(d)
 
+    def mark_model(self, model: str, until: float, why: str, now: float | None = None) -> None:
+        now = time.time() if now is None else now
+        with self._locked():
+            d = self._load(now)
+            d["models"][model] = {"until": until, "why": why}
+            self._event(d, now, f"{model} out until {time.strftime('%Y-%m-%d %H:%M', time.localtime(until))}: {why}")
+            self._save(d)
+
+    def models_out(self, now: float | None = None) -> dict[str, float]:
+        return {m: float(e["until"]) for m, e in self.read(now)["models"].items()}
+
     def clear(self, backend: str, now: float | None = None) -> None:
         now = time.time() if now is None else now
         with self._locked():
             d = self._load(now)
+            if backend == "opencode":
+                d["models"] = {}
             if d["exhausted"].pop(backend, None):
                 self._event(d, now, f"{backend} exhaustion cleared by hand [{self.me}]")
             self._save(d)
@@ -233,6 +249,8 @@ def status(root: Path, now: float | None = None) -> str:
         e = d["exhausted"].get(b)
         L.append(f"  {b}: " + (f"exhausted until {time.strftime('%Y-%m-%d %H:%M', time.localtime(e['until']))} "
                                f"({e['why']})" if e else "available"))
+    for m, e in sorted(d["models"].items()):
+        L.append(f"    {m}: out until {time.strftime('%Y-%m-%d %H:%M', time.localtime(e['until']))} ({e['why']})")
     for k, s in d["standby"].items():
         L.append(f"  standby: {s['backend']} ({k})")
     L += ["recent:"] + [f"  {e['at']}  {e['event']}" for e in d["log"][-10:]]

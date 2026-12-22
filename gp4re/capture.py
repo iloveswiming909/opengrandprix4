@@ -33,6 +33,7 @@ from pathlib import Path
 from .binary import Binary
 
 PAGE = 0x1000
+_ZERO_PAGE = bytes(PAGE)
 WRITABLE_LO = 0x601000          # first writable image page (.data); shared with the hook
 WRITABLE_HI = 0xB52000          # one past the last image page
 N_BASE_PAGES = (WRITABLE_HI - WRITABLE_LO) // PAGE      # 1361
@@ -67,8 +68,9 @@ class Capture:
       v2     : u32 heap_base (k: heap_base_<k>.bin in the same directory; 0 = none), u32 n,
                n x { u32 va, u32 size }: the heap regions present. A v2 heap record's va has
                bit 0 set when its pages are XORed against the heap base; the regions' pages
-               no record covers come from the base. read_capture rebuilds the full regions
-               into ``heap``, so a v2 capture replays exactly like a v1 one.
+               no record covers come from the base. read_capture represents the regions in
+               ``heap`` as page-composed lazy bytes, so a v2 capture replays exactly like a v1
+               one without duplicating the shared heap base per capture.
     """
     func: int
     seq: int
@@ -77,7 +79,7 @@ class Capture:
     mxcsr: int = 0x1F80
     stack: bytes = b""               # bytes from [esp, esp+n)
     delta: dict = field(default_factory=dict)   # page_va -> 4096 raw bytes
-    heap: list = field(default_factory=list)    # (va, raw bytes)
+    heap: list = field(default_factory=list)    # (va, bytes or a page-composed LazyHeapRegion)
     tid: int = 0
     step: int = 0
     qpc: int = 0
@@ -148,8 +150,10 @@ def read_heap_base(path: Path) -> dict[int, bytes]:
             raise CaptureError(f"{path.name}: record {va:#x}+{raw_len:#x} is not whole pages")
         data = _zlib_one(raw[o:o + comp_len], raw_len, f"{path.name} {va:#x}")
         o += comp_len
+        view = memoryview(data)
         for k in range(0, raw_len, PAGE):
-            pages[va + k] = data[k:k + PAGE]
+            page = view[k:k + PAGE]
+            pages[va + k] = _ZERO_PAGE if page == _ZERO_PAGE else bytes(page)
     _HEAP_BASE_CACHE.clear()
     _HEAP_BASE_CACHE[key] = pages
     return pages
@@ -159,50 +163,144 @@ def _xor(a: bytes, b: bytes) -> bytes:
     return (int.from_bytes(a, "little") ^ int.from_bytes(b, "little")).to_bytes(len(a), "little")
 
 
-def materialize_heap(path: Path, records: list, base_k: int, regions: list, *, strict: bool = True) -> list:
-    """The full heap regions of a v2 capture: base pages, then the records over them (XOR ones
-    against the base). Returns [(va, bytes)] in region order."""
-    base = {}
+class LazyHeapRegion:
+    """A v2 heap region composed on demand from the shared heap base and this capture's changed
+    pages. It implements the small bytes interface the replay needs (len, slicing, equality)
+    without duplicating over 100 MiB of mostly unchanged process heap into every capture."""
+
+    __slots__ = ("va", "size", "base", "overlays", "base_key")
+
+    def __init__(self, va: int, size: int, base: dict[int, bytes], overlays: dict[int, bytes], base_key):
+        self.va, self.size, self.base, self.overlays, self.base_key = va, size, base, overlays, base_key
+
+    def __len__(self) -> int:
+        return self.size
+
+    def __repr__(self) -> str:
+        return f"LazyHeapRegion({self.va:#x}+{self.size:#x}, {len(self.overlays)} changed pages)"
+
+    def _page(self, pg: int) -> bytes:
+        raw = self.overlays.get(pg)
+        if raw is not None:
+            return raw
+        return self.base.get(pg, _ZERO_PAGE)
+
+    def read(self, offset: int = 0, size: int | None = None, *, share: bool = False) -> bytes:
+        if size is None:
+            size = self.size - offset
+        if offset < 0 or size < 0 or offset + size > self.size:
+            raise IndexError(f"heap region slice {offset:#x}+{size:#x} outside {self.size:#x}")
+        if not size:
+            return b""
+        start, end = self.va + offset, self.va + offset + size
+        pg = start & ~(PAGE - 1)
+        if share and start == pg and size == PAGE:
+            return self._page(pg)
+        out = bytearray()
+        pos = start
+        while pos < end:
+            pg = pos & ~(PAGE - 1)
+            page = self._page(pg)
+            off = pos - pg
+            n = min(PAGE - off, end - pos)
+            out += page[off:off + n]
+            pos += n
+        return bytes(out)
+
+    def materialize(self) -> bytes:
+        return self.read(0, self.size)
+
+    def state_key(self):
+        return (self.va, self.size, self.base_key,
+                frozenset((pg, hash(raw)) for pg, raw in self.overlays.items()))
+
+    def __getitem__(self, key):
+        if isinstance(key, slice):
+            start, stop, step = key.indices(self.size)
+            if step == 1:
+                return self.read(start, max(0, stop - start))
+            return self.materialize()[key]
+        if not isinstance(key, int):
+            raise TypeError(key)
+        if key < 0:
+            key += self.size
+        if key < 0 or key >= self.size:
+            raise IndexError(key)
+        return self.read(key, 1)[0]
+
+    def __eq__(self, other) -> bool:
+        if isinstance(other, LazyHeapRegion):
+            return self.materialize() == other.materialize()
+        if isinstance(other, (bytes, bytearray)):
+            return self.materialize() == bytes(other)
+        return NotImplemented
+
+
+def _heap_base_and_overlays(path: Path, records: list, base_k: int, regions: list, *, strict: bool):
+    base, base_key = {}, 0
     if base_k:
         bp = path.parent / f"heap_base_{base_k}.bin"
         if not bp.exists():
             raise CaptureError(f"{path.name}: heap base {bp.name} missing")
         base = read_heap_base(bp)
-    bufs = []
-    for va, size in sorted(regions):
-        buf = bytearray(size)
-        for pg in range(va, va + size, PAGE):
-            b = base.get(pg)
-            if b is not None:
-                buf[pg - va:pg - va + PAGE] = b
-        bufs.append((va, buf))
-    starts = [va for va, _ in bufs]
+        base_key = (str(bp), bp.stat().st_mtime_ns)
+    regions = sorted(regions)
+    starts = [va for va, _ in regions]
+    overlays = [{} for _ in regions]
     import bisect
     # page by page: the hook merges contiguous pages into one record even across two adjacent
     # regions (c1b, 2026-12-10), so a record may span regions
     for tag, data in records:
         va, xor = tag & ~1, tag & 1
+        if strict and len(data) % PAGE:
+            raise CaptureError(f"{path.name}: heap record {va:#x}+{len(data):#x} is not whole pages")
         for k in range(0, len(data), PAGE):
             pg = va + k
             i = bisect.bisect_right(starts, pg) - 1
-            if i < 0 or pg + PAGE > bufs[i][0] + len(bufs[i][1]):
+            if i < 0 or pg + PAGE > regions[i][0] + regions[i][1]:
                 if strict:
                     raise CaptureError(f"{path.name}: heap record page {pg:#x} outside the region list")
                 continue
-            rva, buf = bufs[i]
-            d = data[k:k + PAGE]
+            if len(data) < k + PAGE:
+                if strict:
+                    raise CaptureError(f"{path.name}: heap record page {pg:#x} is short")
+                continue
+            d = memoryview(data)[k:k + PAGE]
             if xor:
                 b = base.get(pg)
                 if b is None:
                     raise CaptureError(f"{path.name}: XOR record page {pg:#x} has no base page")
                 d = _xor(d, b)
-            buf[pg - rva:pg - rva + PAGE] = d
-    return [(va, bytes(buf)) for va, buf in bufs]
+            overlays[i][pg] = _ZERO_PAGE if d == _ZERO_PAGE else bytes(d)
+    return base, base_key, regions, overlays
+
+
+def materialize_heap(path: Path, records: list, base_k: int, regions: list, *, strict: bool = True) -> list:
+    """The full heap regions of a v2 capture as bytes, kept for validation and small tests."""
+    base, _key, regions, overlays = _heap_base_and_overlays(path, records, base_k, regions, strict=strict)
+    out = []
+    for (va, size), overlay in zip(regions, overlays):
+        buf = bytearray(size)
+        for pg in range(va, va + size, PAGE):
+            raw = overlay.get(pg) or base.get(pg)
+            if raw is not None:
+                buf[pg - va:pg - va + PAGE] = raw
+        out.append((va, bytes(buf)))
+    return out
+
+
+def lazy_heap(path: Path, records: list, base_k: int, regions: list, *, strict: bool = True) -> list:
+    """A v2 capture's heap regions in replay form: unchanged pages stay shared heap-base objects
+    and only the capture's changed pages belong to the region."""
+    base, base_key, regions, overlays = _heap_base_and_overlays(path, records, base_k, regions, strict=strict)
+    return [(va, LazyHeapRegion(va, size, base, overlay, base_key))
+            for (va, size), overlay in zip(regions, overlays)]
 
 
 def read_capture(path: Path, *, expect_func: int | None = None, strict: bool = True,
                  materialize: bool = True) -> Capture:
-    """``materialize=False`` leaves a v2 capture's heap as its raw records (validation, stats)."""
+    """``materialize=False`` leaves a v2 capture's heap as its raw records (validation, stats).
+    Otherwise v2 regions are lazy page-composed bytes, not one copy of the whole process heap."""
     raw = path.read_bytes()
     o = 0
 
@@ -255,7 +353,7 @@ def read_capture(path: Path, *, expect_func: int | None = None, strict: bool = T
         heap_base, n_reg = struct.unpack("<II", take(8))
         regions = [struct.unpack("<II", take(8)) for _ in range(n_reg)]
         if materialize and (regions or heap):
-            heap = materialize_heap(path, heap, heap_base, regions, strict=strict)
+            heap = lazy_heap(path, heap, heap_base, regions, strict=strict)
     if strict and o != len(raw):
         raise CaptureError(f"{path.name}: {len(raw) - o} trailing bytes after the last record")
     return Capture(func=func, seq=seq, regs=regs, fnsave=fnsave, mxcsr=mxcsr, stack=stack,
@@ -551,8 +649,32 @@ def synth_session(session_dir: Path, addr: int, spec, gp4: Binary, dll: Binary |
 
 
 # ---------------------------------------------------------------- replay driver
+_REGION_SORT_CACHE = {}
+
+
 def _in_any(regions, va, n) -> bool:
-    return any(a <= va and va + n <= a + sz for a, sz in regions)
+    import bisect
+    key = (id(regions), len(regions))
+    indexed = _REGION_SORT_CACHE.get(key)
+    if indexed is None:
+        ordered = sorted(regions)
+        starts = [a for a, _sz in ordered]
+        max_end = []
+        end = 0
+        for a, sz in ordered:
+            end = max(end, a + sz)
+            max_end.append(end)
+        indexed = (starts, ordered, max_end, regions)
+        _REGION_SORT_CACHE.clear()
+        _REGION_SORT_CACHE[key] = indexed
+    starts, ordered, max_end = indexed[:3]
+    i = bisect.bisect_right(starts, va) - 1
+    while i >= 0 and max_end[i] > va:
+        a, sz = ordered[i]
+        if a <= va and va + n <= a + sz:
+            return True
+        i -= 1
+    return False
 
 
 ARENA_LO, ARENA_HI = 0x10000, 0x400000    # free address space below the image, for real thread stacks
@@ -591,7 +713,6 @@ def _ensure_stack(m, esp: int, n: int, stack_regions: list) -> tuple[int, str | 
     except Exception as e:
         return 0, f"cannot map the low-stack arena [{ARENA_LO:#x},{ARENA_HI:#x}): {e}"
     m.regions.append((ARENA_LO, ARENA_HI - ARENA_LO))
-    m.pristine[ARENA_LO] = bytes(ARENA_HI - ARENA_LO)
     stack_regions.append((ARENA_LO, ARENA_HI - ARENA_LO))
     return window_top, None
 
@@ -629,7 +750,6 @@ def _ensure_heap(m, cap: Capture) -> list[str]:
                 run += _P
             m.uc.mem_map(page, run - page, UC_PROT_ALL)
             m.regions.append((page, run - page))
-            m.pristine[page] = bytes(run - page)
             page = run
     return problems
 
@@ -655,15 +775,20 @@ def _pristine_page(m, pg: int) -> bytes:
     from .emu import PAGE as _P
     for a, n in m.regions:
         if a <= pg < a + n:
-            return m.pristine[a][pg - a: pg - a + _P]
+            data = m.pristine.get(a)
+            return data[pg - a: pg - a + _P] if data is not None else _ZERO_PAGE
     return bytes(_P)
+
+
+def _uc_write(uc, addr: int, data) -> None:
+    uc.mem_write(addr, data.tobytes() if isinstance(data, memoryview) else data)
 
 
 def _drop_applied(m) -> None:
     """Undo a previously applied capture state (pages it wrote that are no longer in m.dirty)."""
     applied = getattr(m, "applied_pages", None) or {}
     for pg in set(applied) | set(getattr(m, "cur_overlay", None) or {}):
-        m.uc.mem_write(pg, _pristine_page(m, pg))
+        _uc_write(m.uc, pg, _pristine_page(m, pg))
     m.applied_pages, m.applied_key, m.parent_pages, m.cur_overlay = {}, None, {}, {}
 
 
@@ -679,11 +804,11 @@ def _apply_once(m, base_pages, cap) -> list[str]:
         parent = m.parent_pages
         for pg in set(m.dirty) | set(m.cur_overlay):
             if _in_any(m.regions, pg, _P):
-                m.uc.mem_write(pg, parent.get(pg) or _pristine_page(m, pg))
+                _uc_write(m.uc, pg, parent.get(pg) or _pristine_page(m, pg))
         m.dirty.clear()
         m.fault, m.external = None, []
         for pg, raw in cap.overlay.items():
-            m.uc.mem_write(pg, raw)
+            _uc_write(m.uc, pg, raw)
         m.cur_overlay = cap.overlay
         m.applied_pages = ChainMap(cap.overlay, parent)
         return list(m.parent_problems)
@@ -693,8 +818,15 @@ def _apply_once(m, base_pages, cap) -> list[str]:
     if build is not None:                       # a derived capture applied from scratch: full images first
         build()
         cap.materialize = None
-    problems = _apply_state(m, base_pages, cap)
-    m.applied_pages = {pg: bytes(m.uc.mem_read(pg, _P)) for pg in m.dirty}
+    desired: dict[int, bytes] = {}
+    problems = _apply_state(m, base_pages, cap, desired)
+    applied = {}
+    for pg in m.dirty:
+        raw = desired.get(pg)
+        if raw is None or len(raw) != _P:
+            raw = bytes(m.uc.mem_read(pg, _P))
+        applied[pg] = raw
+    m.applied_pages = applied
     m.dirty.clear()
     m.applied_key, m.parent_pages, m.cur_overlay, m.parent_problems = None, m.applied_pages, {}, problems
     return problems
@@ -706,7 +838,7 @@ def _restore_run(m) -> None:
     applied = getattr(m, "applied_pages", None) or {}
     for pg in m.dirty:
         if _in_any(m.regions, pg, _P):
-            m.uc.mem_write(pg, applied.get(pg) or _pristine_page(m, pg))
+            _uc_write(m.uc, pg, applied.get(pg) or _pristine_page(m, pg))
     m.dirty.clear()
     m.fault = None
     m.external = []
@@ -883,14 +1015,23 @@ def _stack_run_lo(heap, esp: int) -> int | None:
     return lo
 
 
+def _heap_state_token(va: int, raw):
+    if isinstance(raw, LazyHeapRegion):
+        return raw.state_key()
+    return (va, len(raw), hash(raw))
+
+
 def _state_key(cap) -> int:
     """Identity of a replay state: entry registers, x87 image, stack window and (derived) the pages
     laid over the parent, or (captured) its own delta and heap - two equal keys are one state."""
     pages = getattr(cap, "overlay", None)
-    if pages is None:
-        pages = {**cap.delta, **{va: raw for va, raw in cap.heap}}
+    if pages is not None:
+        memory_key = frozenset((pg, hash(raw)) for pg, raw in pages.items())
+    else:
+        memory_key = (frozenset((pg, hash(raw)) for pg, raw in cap.delta.items()),
+                      frozenset(_heap_state_token(va, raw) for va, raw in cap.heap))
     return hash((tuple(sorted(cap.regs.items())), cap.fnsave, cap.stack, getattr(cap, "parent_key", None) is None,
-                 frozenset((pg, hash(raw)) for pg, raw in pages.items())))
+                 memory_key))
 
 
 def _materializer(dc, pcap, pages, base_pages):
@@ -909,36 +1050,78 @@ def _materializer(dc, pcap, pages, base_pages):
         heap = []
         for va, raw in pcap.heap:              # chunks the parent wrote before the call: current bytes
             lo, hi = va & ~(_P - 1), va + len(raw)
-            if any(pg in pages for pg in range(lo, hi, _P)):
+            touched = [pg for pg in range(lo, hi, _P) if pg in pages]
+            if touched and isinstance(raw, LazyHeapRegion):
+                overlay = dict(raw.overlays)
+                for pg in touched:
+                    a, b = max(pg, va), min(pg + _P, hi)
+                    if a == pg and b == pg + _P:
+                        overlay[pg] = pages[pg]
+                    else:
+                        page = bytearray(raw._page(pg))
+                        page[a - pg: b - pg] = pages[pg][a - pg: b - pg]
+                        overlay[pg] = bytes(page)
+                raw = LazyHeapRegion(va, len(raw), raw.base, overlay, raw.base_key)
+            elif touched:
                 buf = bytearray(raw)
-                for pg in range(lo, hi, _P):
-                    if pg in pages:
-                        a, b = max(pg, va), min(pg + _P, hi)
-                        buf[a - va: b - va] = pages[pg][a - pg: b - pg]
+                for pg in touched:
+                    a, b = max(pg, va), min(pg + _P, hi)
+                    buf[a - va: b - va] = pages[pg][a - pg: b - pg]
                 raw = bytes(buf)
             heap.append((va, raw))
         dc.delta, dc.heap = delta, heap
     return build
 
 
-def _apply_state(m, base_pages: dict[int, bytes], cap: Capture) -> list[str]:
+def _heap_slice(raw, offset: int, size: int) -> bytes:
+    if isinstance(raw, LazyHeapRegion):
+        return raw.read(offset, size, share=True)
+    return raw[offset:offset + size]
+
+
+def _apply_state(m, base_pages: dict[int, bytes], cap: Capture,
+                 desired_pages: dict[int, bytes] | None = None) -> list[str]:
     """Overlay base+delta onto the writable image and restore heap regions. Returns a list of
-    out-of-image heap regions that are not mapped (reported, not applied)."""
+    out-of-image heap regions that are not mapped (reported, not applied). When desired_pages is
+    given it receives the already-existing immutable bytes of every whole page written here."""
     from .emu import PAGE as _P
     problems = _ensure_heap(m, cap)
+    partial = set()
+
+    def remember(pg: int, pos: int, data: bytes) -> None:
+        if desired_pages is None:
+            return
+        if pos == pg and len(data) == _P and pg not in partial:
+            desired_pages[pg] = data
+        else:
+            partial.add(pg)
+            desired_pages.pop(pg, None)
+
     for va in _pages():
         desired = cap.delta.get(va) or base_pages.get(va)
         if desired is None:
             continue
         if bytes(m.uc.mem_read(va, _P)) != desired:
-            m.uc.mem_write(va, desired)
+            _uc_write(m.uc, va, desired)
             m.dirty.add(va)
+            if desired_pages is not None:
+                desired_pages[va] = desired
     for va, raw in cap.heap:
         # page by page: a chunk may straddle two mapped regions (adjacent heap allocations, or
         # game memory next to the oracle's own stack area, which a real-stack replay never uses)
         if all(_in_any(m.regions, pg, _P) for pg in range(va & ~(_P - 1), va + len(raw), _P)):
-            m.uc.mem_write(va, raw)
-            m.dirty.update(range(va & ~(_P - 1), (va + len(raw) + _P - 1) & ~(_P - 1), _P))
+            pos, end = va, va + len(raw)
+            while pos < end:
+                pg = pos & ~(_P - 1)
+                nxt = min(pg + _P, end)
+                off = pos - pg
+                data = _heap_slice(raw, pos - va, nxt - pos)
+                cur = bytes(m.uc.mem_read(pg, _P))
+                if cur[off:off + len(data)] != data:
+                    _uc_write(m.uc, pos, data)
+                    m.dirty.add(pg)
+                    remember(pg, pos, data)
+                pos = nxt
         elif not any(p.startswith(f"heap region {va:#010x}") for p in problems):
             problems.append(f"heap region {va:#010x}+{len(raw):#x} not mapped")
     # Captured heap regions are pre-existing process-heap allocations. A replayed target may
@@ -1155,7 +1338,8 @@ def replay_differential(gp4: Binary, dll: Binary, rec, spec, sessions, *, fpucw:
                     return m.applied_pages[p]
                 for a, sz in m.regions:
                     if a <= p < a + sz:
-                        return m.pristine[a][p - a: p - a + PAGE]
+                        data = m.pristine.get(a)
+                        return data[p - a: p - a + PAGE] if data is not None else bytes(PAGE)
                 return bytes(PAGE)
 
             m.trace_original = True

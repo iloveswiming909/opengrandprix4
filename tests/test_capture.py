@@ -577,5 +577,173 @@ class ReplayBookkeeping(unittest.TestCase):
         self.assertIsNone(capture._stack_run_lo(heap, 0x200000))
 
 
+class LazyHeapFormatTests(unittest.TestCase):
+    def test_v2_capture_reads_lazy_heap_bytes_matching_the_eager_layout(self):
+        va = 0x20000000
+        base = [bytes([0x11]) * capture.PAGE, bytes([0x22]) * capture.PAGE,
+                bytes([0x33]) * capture.PAGE]
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            hb = bytearray()
+            for i, page in enumerate(base):
+                comp = capture.zlib.compress(page, capture.BASE_ZLIB_LEVEL)
+                hb += struct.pack("<III", va + i * capture.PAGE, capture.PAGE, len(comp)) + comp
+            (root / "heap_base_1.bin").write_bytes(bytes(hb))
+
+            over0 = bytearray(base[0])
+            over0[3] = 0xEE
+            over1 = bytes([0x44]) * capture.PAGE
+            records = [(va | 1, capture._xor(bytes(over0), base[0])), (va + capture.PAGE, over1)]
+            cap = capture.Capture(func=0x401000, seq=0,
+                                  regs={r: 0 for r in capture.REG_ORDER}, fnsave=bytes(108),
+                                  stack=b"\0" * 4, heap=records)
+            p = root / "00401000_000000.cap"
+            capture.write_capture(p, cap)
+            data = bytearray(p.read_bytes())
+            struct.pack_into("<I", data, 4, 2)
+            data += struct.pack("<II", 1, 1) + struct.pack("<II", va, 3 * capture.PAGE)
+            p.write_bytes(bytes(data))
+
+            back = capture.read_capture(p, expect_func=0x401000)
+            self.assertEqual(len(back.heap), 1)
+            rva, raw = back.heap[0]
+            self.assertEqual(rva, va)
+            self.assertIsInstance(raw, capture.LazyHeapRegion)
+            expected = bytes(over0) + over1 + base[2]
+            self.assertEqual(len(raw), len(expected))
+            self.assertEqual(raw.materialize(), expected)
+            self.assertEqual(raw[:], expected)
+            self.assertEqual(raw[capture.PAGE - 2:capture.PAGE + 2],
+                             expected[capture.PAGE - 2:capture.PAGE + 2])
+            self.assertEqual(raw, expected)
+
+            eager = capture.materialize_heap(p, records, 1, [(va, 3 * capture.PAGE)])
+            self.assertEqual(eager, [(va, expected)])
+
+    def test_heap_state_tokens_use_changed_pages_not_full_materialization(self):
+        va = 0x20000000
+        base = {va: bytes([1]) * capture.PAGE}
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            page = base[va]
+            comp = capture.zlib.compress(page, capture.BASE_ZLIB_LEVEL)
+            (root / "heap_base_1.bin").write_bytes(
+                struct.pack("<III", va, capture.PAGE, len(comp)) + comp)
+            p = root / "x.cap"
+            regions = [(va, capture.PAGE)]
+            one = capture.lazy_heap(p, [], 1, regions)[0][1].state_key()
+            two = capture.lazy_heap(p, [], 1, regions)[0][1].state_key()
+            self.assertEqual(one, two)
+
+
+    def test_derived_materializer_patches_lazy_pages_without_copying_the_region(self):
+        va, size = 0x20000123, 0x2000
+        pg0, pg1, pg2 = 0x20000000, 0x20001000, 0x20002000
+        base = {pg0: bytes([0x10]) * capture.PAGE, pg1: bytes([0x11]) * capture.PAGE,
+                pg2: bytes([0x12]) * capture.PAGE}
+        raw = capture.LazyHeapRegion(va, size, base, {}, "base")
+        regs = {r: 0 for r in capture.REG_ORDER}
+        pcap = capture.Capture(func=0x401000, seq=0, regs=regs, fnsave=bytes(108), heap=[(va, raw)])
+        dc = capture.Capture(func=0x402000, seq=0, regs=regs, fnsave=bytes(108))
+        patches = {pg0: bytes([0x90]) * capture.PAGE, pg1: bytes([0x91]) * capture.PAGE,
+                   pg2: bytes([0x92]) * capture.PAGE}
+
+        capture._materializer(dc, pcap, patches, {})()
+        out_va, out = dc.heap[0]
+        self.assertEqual(out_va, va)
+        self.assertIsInstance(out, capture.LazyHeapRegion)
+        self.assertIs(out.overlays[pg1], patches[pg1])
+        self.assertEqual(len(out.overlays), 3)
+
+        expected = bytearray(raw.materialize())
+        for pg, patch in patches.items():
+            a, b = max(pg, va), min(pg + capture.PAGE, va + size)
+            expected[a - va:b - va] = patch[a - pg:b - pg]
+        self.assertEqual(out.materialize(), bytes(expected))
+
+
+class ApplyStateTests(unittest.TestCase):
+    def test_region_lookup_sees_outer_overlaps_and_appended_regions(self):
+        regions = [(0x1000, 0x5000), (0x2000, 0x1000)]
+        self.assertTrue(capture._in_any(regions, 0x5000, 0x1000))
+        self.assertFalse(capture._in_any(regions, 0x6000, 0x1000))
+        regions.append((0x6000, 0x1000))
+        self.assertTrue(capture._in_any(regions, 0x6000, 0x1000))
+
+    class PageUc:
+        def __init__(self):
+            self.pages = {}
+            self.writes = []
+
+        def mem_map(self, addr, size, perms):
+            for pg in range(addr, addr + size, capture.PAGE):
+                self.pages.setdefault(pg, bytearray(capture.PAGE))
+
+        def mem_read(self, addr, size):
+            out = bytearray()
+            pos, end = addr, addr + size
+            while pos < end:
+                pg = pos & ~(capture.PAGE - 1)
+                page = self.pages.setdefault(pg, bytearray(capture.PAGE))
+                off = pos - pg
+                n = min(capture.PAGE - off, end - pos)
+                out += page[off:off + n]
+                pos += n
+            return bytes(out)
+
+        def mem_write(self, addr, data):
+            data = bytes(data)
+            self.writes.append((addr, data))
+            pos, end = addr, addr + len(data)
+            while pos < end:
+                pg = pos & ~(capture.PAGE - 1)
+                page = self.pages.setdefault(pg, bytearray(capture.PAGE))
+                off = pos - pg
+                n = min(capture.PAGE - off, end - pos)
+                page[off:off + n] = data[pos - addr:pos - addr + n]
+                pos += n
+
+    def machine(self):
+        from types import SimpleNamespace
+        return SimpleNamespace(uc=self.PageUc(), regions=[], pristine={}, dirty=set(),
+                               gp4=SimpleNamespace(base=0x00400000, image=bytes(0x1000)), dll=None,
+                               stubs=SimpleNamespace(input_blocks={}))
+
+    def test_unaligned_heap_applies_exactly_and_unchanged_pages_are_not_rewritten(self):
+        m = self.machine()
+        va, size = 0x20000123, 0x1000
+        data = bytes((i * 37 + 11) & 0xFF for i in range(size))
+        cap = capture.Capture(func=0x401000, seq=0,
+                              regs={r: 0 for r in capture.REG_ORDER}, fnsave=bytes(108),
+                              heap=[(va, data)])
+        self.assertEqual(capture._apply_state(m, {}, cap), [])
+        self.assertEqual(m.uc.mem_read(va, size), data)
+        self.assertEqual(m.dirty, {0x20000000, 0x20001000})
+
+        m.dirty.clear()
+        m.uc.writes.clear()
+        self.assertEqual(capture._apply_state(m, {}, cap), [])
+        self.assertEqual(m.uc.writes, [])
+        self.assertEqual(m.dirty, set())
+
+    def test_changed_slices_restore_both_pages_of_an_unaligned_heap(self):
+        m = self.machine()
+        va, size = 0x20000123, 0x1000
+        data = bytes((i * 19 + 5) & 0xFF for i in range(size))
+        cap = capture.Capture(func=0x401000, seq=0,
+                              regs={r: 0 for r in capture.REG_ORDER}, fnsave=bytes(108),
+                              heap=[(va, data)])
+        capture._apply_state(m, {}, cap)
+        m.dirty.clear()
+        m.uc.writes.clear()
+        m.uc.mem_write(va, b"XX")
+        m.uc.mem_write(va + size - 2, b"YY")
+        m.uc.writes.clear()
+        capture._apply_state(m, {}, cap)
+        self.assertEqual(m.uc.mem_read(va, size), data)
+        self.assertEqual(len(m.uc.writes), 2)
+        self.assertEqual(m.dirty, {0x20000000, 0x20001000})
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
