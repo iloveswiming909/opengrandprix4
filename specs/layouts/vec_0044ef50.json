@@ -1,0 +1,8 @@
+{
+  "_evidence": "Object state for 0x0044ef50. The function reads the cached free index at +0xbac; when it is -1 it scans up to the capacity dword at +0xba0 through the 0xc-byte records pointed to by +0xba8, treating a zero dword at record +4 as free. If the scan reaches capacity it raises capacity by 0x400 and uses HeapAlloc when the entries pointer is null or HeapReAlloc when it is non-null, then zero-fills the new records. It writes the three argument dwords into the selected record and caches the following index only when the guarded next record marker is zero. The vec field is the required coherent state: the entries pointer is null only for capacity zero; a positive-capacity pointer is a heap-owned block of exactly capacity*0xc bytes, while the rarer non-null zero-capacity state is a valid 4-byte heap block, so every growth HeapReAlloc is a valid heap operation rather than an external wild pointer. Leading records have nonzero +4 markers and the rest zero markers, so the scan ends exactly at the generated count: full vectors reach growth and partial vectors reuse a free slot. The generated cached index is -1 or inside capacity, covering both the scan and cached-slot entries; even a cached occupied slot is memory-safe input because the original deliberately trusts and overwrites the cached slot. The read of the next record marker is guarded by index < capacity-1, and every write index is inside the generated or reallocated backing store. Bytes outside +0xba0/+0xba8/+0xbac are not read by this function.",
+  "size": 2992,
+  "fill": "zero",
+  "fields": [
+    {"off": "0xba8", "type": "vec", "record": "0xc", "capacity_off": "0xba0", "index_off": "0xbac", "free_off": 4, "fill": "bytes"}
+  ]
+}
