@@ -1,0 +1,8 @@
+{
+  "_evidence": "Object state for 0x00450b20, the material-bin append/overwrite helper. The function reads the pending index at +0x34, the count at +0xc, the records pointer at +0x28 and the capacity at +0x40. A pending index other than -1 is trusted as the destination and cleared back to -1; otherwise the destination is the count. When destination == count and count reaches capacity, capacity is raised by 0x800 and the backing store is grown with HeapAlloc for a null pointer or HeapReAlloc for an existing pointer, the new 0x54-byte records are zeroed, and the growth path emits the static 'Extending Material bin' debug string. The function then copies the caller's 0x54-byte source record into the destination slot and stores 1 in its first dword. The vec field supplies the coherent state independent dwords could not: pointer null only with capacity zero, a positive-capacity allocation of exactly capacity*0x54 bytes (or a valid 4-byte heap block for non-null zero capacity), count bounded by capacity, and pending index either -1 or inside capacity. That reaches the null-vector HeapAlloc path, the full-vector HeapReAlloc path, the append path and the trusted pending-index overwrite path without wild heap operations. Every generated destination is below capacity or is grown before the copy, so the layout itself introduces no out-of-bounds access. Bytes outside the four vector-state fields are not read by this function.",
+  "size": 68,
+  "fill": "zero",
+  "fields": [
+    {"off": "0x28", "type": "vec", "record": "0x54", "capacity_off": "0x40", "count_off": "0xc", "index_off": "0x34", "fill": "bytes"}
+  ]
+}

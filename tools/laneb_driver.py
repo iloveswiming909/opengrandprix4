@@ -115,6 +115,13 @@ RATE_LIMIT_FALLBACK_S = 1800   # backoff when a rate-limit error has no parseabl
 RATE_LIMIT_PAD_S = 60          # safety buffer past the server's reported reset time
 TOKEN_BUDGET_WINDOW_S = 3 * 3600
 TOKEN_BUDGET_3H = 180_000_000  # soft 3h rolling SWE input-token budget (~70% of measured ~256M cap)
+# 20 Dec 2026: dv154 was the first worker the hidden free-model limit cut off; when it launched, 74 lane B
+# worker launches sat in the preceding 24 h (build/laneb/driver.jsonl; 76 by the time its error printed).
+# Keep lane B to 70% of that count. The window sees only lane B launches, never the interactive lanes',
+# which is part of what the 30% headroom covers.
+DEVIN_LAUNCHES_AT_LIMIT_24H = 74
+DEVIN_LAUNCH_BUDGET_SHARE = 0.70
+DEVIN_LAUNCH_BUDGET_24H = int(DEVIN_LAUNCHES_AT_LIMIT_24H * DEVIN_LAUNCH_BUDGET_SHARE)  # 51
 
 _RATE_LIMIT_RE = re.compile(
     r"reached\b.*?\brate\s+limit|rate\s+limit\b.*?\breset|quota\s+exceeded|too\s+many\s+requests"
@@ -284,6 +291,32 @@ def backend_order(a) -> list[str]:
 
 def read_records(path: Path) -> list[dict]:
     return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()] if path.exists() else []
+
+
+def devin_launch_times(out_dir: Path, now: float, window_s: float = DAY_S) -> list[float]:
+    """Sorted start times of Devin worker launches inside the rolling window.
+
+    ``launches.jsonl`` is written at launch time (so in-flight workers count); ``driver.jsonl`` rows are the
+    historical record written at finish (pre-journal runs exist only there). The two are deduplicated by
+    (id, start). Rows without a backend field count as Devin only when their id starts with ``dv``."""
+    cutoff = now - window_s
+    seen: set[tuple[str, int]] = set()
+    times: list[float] = []
+    for name in ("launches.jsonl", "driver.jsonl"):
+        for rec in read_records(out_dir / name):
+            backend = rec.get("backend") or ("devin" if str(rec.get("id", "")).startswith("dv") else "")
+            if backend != "devin":
+                continue
+            try:
+                start = float(rec.get("start", 0))
+            except (TypeError, ValueError):
+                continue
+            key = (str(rec.get("id", "")), int(start))
+            if key in seen or not cutoff < start <= now:
+                continue
+            seen.add(key)
+            times.append(start)
+    return sorted(times)
 
 
 def deferred_addrs(rec: dict) -> list[str]:
@@ -533,9 +566,11 @@ class Driver:
         self.target = a.workers
         self.last_adjust = 0.0
         self._token_paused = False
+        self._launch_paused = False
         sdb = getattr(a, "sessions_db", None)
         self.sessions_db = Path(sdb) if sdb else default_sessions_db()
         self.token_budget_3h = getattr(a, "token_budget_3h", TOKEN_BUDGET_3H)
+        self.launch_budget_24h = getattr(a, "devin_launch_budget_24h", DEVIN_LAUNCH_BUDGET_24H)
         self.next_n = self._first_id()
 
     @property
@@ -560,16 +595,23 @@ class Driver:
                 pref = self.order[0]
                 if not (self.failback and self.backend is not pref and self.limited.get(pref.name, 0) <= now
                         and self.pool.exhausted_until(pref.name, now) <= now
-                        and not self.reserve_yields(pref, now)):
+                        and not self.reserve_yields(pref, now)
+                        and (pref.name != "devin" or not self.devin_launch_budget_exceeded(now)[0])):
                     return None
                 print(f"{time.strftime('%H:%M:%S')} failback: {pref.name} is available again", flush=True)
             else:
                 print(f"{time.strftime('%H:%M:%S')} lane B lease lost by {self.backend.name}; no new launches on it",
                       flush=True)
             self.in_control = False
+        budget_block: tuple[int, float] | None = None
         for b in self.order:
             if self.limited.get(b.name, 0) > now or self.reserve_yields(b, now):
                 continue
+            if b.name == "devin":
+                over, count, resume = self.devin_launch_budget_exceeded(now)
+                if over:
+                    budget_block = (count, resume)
+                    continue                      # not even the fence check: it is a launch too
             if not self.pool.try_acquire(b.name, now):
                 continue
             prev, self.backend = self.backend, b
@@ -604,8 +646,14 @@ class Driver:
                  and self.limited.get(b.name, 0) <= now]
         self.pool.stand_by((avail or self.order)[0].name, now)
         h = self.pool.holder(now)
-        note = (f"standby: lane B held by {h['backend']} ({h['driver']})" if h else
-                "standby: every pool this driver may use is exhausted (tools/laneb_pool.py for reset times)")
+        if h:
+            note = f"standby: lane B held by {h['backend']} ({h['driver']})"
+        elif budget_block:
+            when = datetime.fromtimestamp(budget_block[1], tz=timezone.utc).strftime("%H:%M UTC")
+            note = (f"standby: rolling 24h Devin launch budget reached ({budget_block[0]}/{self.launch_budget_24h}); "
+                    f"the oldest launch leaves the window at {when}")
+        else:
+            note = "standby: every pool this driver may use is exhausted (tools/laneb_pool.py for reset times)"
         if note != self._standby_note:
             self._standby_note = note
             print(f"{time.strftime('%H:%M:%S')} {note}", flush=True)
@@ -643,7 +691,8 @@ class Driver:
         if not full or any(not self.is_out(m, now) for m in full):
             return False
         mine = any(x.name == "devin" and self.limited.get("devin", 0) <= now
-                   and self.pool.exhausted_until("devin", now) <= now for x in self.order)
+                   and self.pool.exhausted_until("devin", now) <= now
+                   and not self.devin_launch_budget_exceeded(now)[0] for x in self.order)
         return mine or "devin" in self.pool.standby_for("opencode", now)
 
     def model_limited(self, w: Worker, until: float, what: str | None = None) -> float | None:
@@ -668,16 +717,17 @@ class Driver:
         self.second.add(addr)
         self.queue.append(Job("max", "", 1, 1, 10, self.a.max_model, band, addr, "devin"))
 
-    def hand_over_for_budget(self, now: float, used: int) -> bool:
+    def hand_over_for_budget(self, now: float, used: int, reason: str | None = None,
+                             until: float | None = None, label: str = "soft token budget") -> bool:
         """Soft budget reached on this pool: hand lane B over only if another pool can take it now."""
         others = [b.name for b in self.order if b is not self.backend
                   and self.pool.exhausted_until(b.name, now) <= now and self.limited.get(b.name, 0) <= now]
         if not others and not self.pool.standby_for(self.backend.name, now):
             return False
-        self.pool.mark_exhausted(self.backend.name, now + TOKEN_RECHECK_S,
-                                 f"3h SWE token budget ({used / 1e6:.0f}M)", now)
+        self.pool.mark_exhausted(self.backend.name, until or now + TOKEN_RECHECK_S,
+                                 reason or f"3h SWE token budget ({used / 1e6:.0f}M)", now)
         self.in_control = False
-        print(f"{time.strftime('%H:%M:%S')} {self.backend.name} soft token budget reached; handing lane B over",
+        print(f"{time.strftime('%H:%M:%S')} {self.backend.name} {label} reached; handing lane B over",
               flush=True)
         return True
 
@@ -827,6 +877,10 @@ class Driver:
         proc = subprocess.Popen(cmd, cwd=self.root, env=env, stdout=fh, stderr=subprocess.STDOUT, **kw)
         w = Worker(wid, job, proc, log, time.time(), round(free_gb(), 2), fh, b.name)
         self.running.append(w)
+        if b.name == "devin":
+            # at launch, not finish: in-flight workers count toward the rolling 24h launch budget
+            with (self.out / "launches.jsonl").open("a", encoding="utf-8") as jf:
+                jf.write(json.dumps({"id": wid, "backend": "devin", "kind": job.kind, "start": round(w.started)}) + "\n")
         print(f"{time.strftime('%H:%M:%S')} launch {wid} [{b.name}] {job.kind} {job.band} {job.addr or job.filters} "
               f"model={job.model} target={self.target}", flush=True)
         return w
@@ -1028,6 +1082,20 @@ class Driver:
         used = swe_tokens_in_window(self.sessions_db, TOKEN_BUDGET_WINDOW_S, now)
         return used >= self.token_budget_3h, used
 
+    def devin_launch_budget_exceeded(self, now: float | None = None) -> tuple[bool, int, float]:
+        """(exceeded, launches in window, resume time). The rolling 24h cap on Devin worker launches.
+
+        With n launches in the window and a budget of b, the count drops back below b when the
+        (n - b)-th oldest launch leaves the window."""
+        now = time.time() if now is None else now
+        if self.launch_budget_24h <= 0:
+            return False, 0, 0.0
+        times = devin_launch_times(self.out, now)
+        n = len(times)
+        if n < self.launch_budget_24h:
+            return False, n, 0.0
+        return True, n, times[n - self.launch_budget_24h] + DAY_S
+
     def run(self) -> int:
         try:
             return self._run()
@@ -1073,11 +1141,30 @@ class Driver:
                 self._token_paused = False
                 print(f"{time.strftime('%H:%M:%S')} 3h SWE token usage below budget "
                       f"({tok_used / 1e6:.1f}M / {self.token_budget_3h / 1e6:.0f}M); resuming launches", flush=True)
-            if not idle and not tok_paused:
+            launch_paused, launch_count, launch_resume = (False, 0, 0.0) \
+                if (idle or self.backend.name != "devin") else self.devin_launch_budget_exceeded(now)
+            if launch_paused and self.hand_over_for_budget(
+                    now, launch_count, reason=f"24h Devin launch budget ({launch_count}/{self.launch_budget_24h})",
+                    until=launch_resume, label="rolling 24h launch budget"):
+                launch_paused, idle, self._launch_paused = False, True, False
+            if launch_paused and not self._launch_paused:
+                self._launch_paused = True
+                when = datetime.fromtimestamp(launch_resume, tz=timezone.utc).strftime("%H:%M UTC")
+                print(f"{time.strftime('%H:%M:%S')} rolling 24h Devin launch budget reached "
+                      f"({launch_count}/{self.launch_budget_24h}); pausing new launches until launches age out "
+                      f"(first slot ~{when})", flush=True)
+            elif not launch_paused and self._launch_paused and not idle:
+                self._launch_paused = False
+                print(f"{time.strftime('%H:%M:%S')} rolling 24h Devin launches below budget "
+                      f"({launch_count}/{self.launch_budget_24h}); resuming launches", flush=True)
+            if not idle and not tok_paused and not launch_paused:
                 while len(self.running) < self.worker_cap() and free_gb() >= MIN_FREE_GB:
                     # the lease guard: a launch only while this driver holds lane B for this pool
                     if self.paused() or self.rate_limited_until > time.time() or not self.in_control \
                             or not self.pool.holds(self.backend.name):
+                        break
+                    # a launch mid-burst can itself cross the budget: count it before picking the next job
+                    if self.backend.name == "devin" and self.devin_launch_budget_exceeded(time.time())[0]:
                         break
                     if self.backend.models and not self.next_model(self.backend):
                         break                 # every model still available has all the workers it may have
@@ -1087,7 +1174,8 @@ class Driver:
                     self.launch(job)
                     time.sleep(LAUNCH_GAP_S)
                     self.reap()
-            if self.a.once and not idle and not tok_paused and not self.running and not self.waiting() and \
+            if self.a.once and not idle and not tok_paused and not launch_paused and not self.running \
+                    and not self.waiting() and \
                     all(self.rest_until.get(b.name, 0) > time.time() for b in self.bands):
                 return 0
             time.sleep(POLL_S)
@@ -1235,6 +1323,10 @@ def main(argv=None) -> int:
     ap.add_argument("--worker-timeout", type=float, default=60, help="minutes before a worker is killed")
     ap.add_argument("--token-budget-3h", type=int, default=TOKEN_BUDGET_3H,
                     help="soft 3h rolling SWE input-token budget before pausing launches (0 disables; default 180M)")
+    ap.add_argument("--devin-launch-budget-24h", type=int, default=DEVIN_LAUNCH_BUDGET_24H,
+                    help=f"rolling 24h cap on Devin worker launches before pausing (0 disables; default "
+                         f"{DEVIN_LAUNCH_BUDGET_24H} = {DEVIN_LAUNCH_BUDGET_SHARE:.0%} of the "
+                         f"{DEVIN_LAUNCHES_AT_LIMIT_24H} launches in 24h that hit the hidden limit on 20 Dec)")
     ap.add_argument("--sessions-db", help="override Devin CLI sessions.db path for token-budget tracking")
     ap.add_argument("--model", default=FREE_MODEL, help="first-pass model (default swe; must be free on the plan)")
     ap.add_argument("--max-model", default=MAX_MODEL, help="ladder second-pass model (default swe-2-1-max)")

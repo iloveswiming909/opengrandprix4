@@ -9,6 +9,8 @@ The field status words stay in each member's comment, as the laptop's evidence w
 include/gp4/types/ADOPTED.md records per field: offset, width, the laptop's status and the
 desktop's check today (exact uses by accepted, class-tied methods). Then
 `python -m gp4re.layout_gen gen` writes specs/layouts/type_<Struct>.json for every adopted struct.
+Finally (item 30) the whole accepted set is rebuilt and linked, so a renamed or retyped field
+fails at adoption time and not at the next accept; --skip-link-check opts out.
 """
 from __future__ import annotations
 
@@ -50,6 +52,8 @@ def main() -> None:
     ap.add_argument("--phase", default="phase 3")
     ap.add_argument("--ruled", action="append", default=[], metavar='NAME="why"',
                     help="adopt a header check_types failed on a straddle the lead read by hand and ruled out")
+    ap.add_argument("--skip-link-check", action="store_true",
+                    help="do not rebuild and link the whole accepted set after adopting (item 30 check)")
     a = ap.parse_args()
     ruled = dict(x.split("=", 1) for x in a.ruled)
     checks = {r["header"]: r for r in json.loads(Path(a.check).read_text())}
@@ -103,7 +107,23 @@ def main() -> None:
             fh.write(ln + "\n")
         for n, sname, off, span, fname, st, today in rows:
             fh.write(f"| {n} | {sname} | 0x{off:x} | {span if span is not None else ''} | `{fname}` | {st} | {today} |\n")
+    if done and not a.skip_link_check:
+        # Item 30 (p8 s1): a renamed or retyped field must fail here, at adoption, not at the next
+        # accept - 0x005a7f80's unk_010/object_010 rename broke every commit-time full link and cost
+        # lane B two passing accepts. The object cache makes this cheap: only sources whose included
+        # material changed recompile.
+        print("link check: rebuilding the whole accepted set so a renamed field fails at adoption time...",
+              flush=True)
+        from gp4re import msvc
+        b = msvc.build_recon(files=None, root=REPO, out_name="adopt-link")
+        if b["status"] != "pass":
+            print(f"LINK CHECK FAILED ({b.get('file')}): the accepted set no longer builds after adopting "
+                  f"{', '.join(sorted(done))}. Fix the source or the header before merging.\n"
+                  f"{(b.get('log') or '')[-1500:]}")
+            return 1
+        print(f"link check: the whole accepted set builds and links ({b.get('objects', 0)} objects)")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
