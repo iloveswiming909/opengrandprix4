@@ -53,7 +53,7 @@ static uint32_t sign_of_00453ab0(float v) {
 }
 
 // FUNCTION: GP4 0x00453ab0
-int __cdecl FUN_00453ab0(float* param_1)
+int __cdecl SurfaceGrid_FindTri(float* param_1)
 {
     using namespace gp4::x87;
 
@@ -203,4 +203,4 @@ hit:
     return reinterpret_cast<int>(
         reinterpret_cast<Unknown_00453ab0_Tri*>(DAT_009fb0bc) + cell->Tris00[ti - 1]);
 }
-GP4_IMPL(0x00453ab0, FUN_00453ab0, "cdecl(nptr[4]:f32) -> i32; gfields={0x009fb038:u32{=0,1},0x009fb040:u32{=0xffffffff},0x009fb058:u32{=0,1},0x009fb044:u32{=0},0x009fb04c:u32{=2},0x009fb05c:u32{=0},0x009fb080:u32{=0},0x009fb094:u32{=0},0x009fb0ac:u32{=1},0x009fb054:u32{=0},0x009fb07c:u32{=0},0x009fb050:f32{=50.0,10.0,-5.0},0x009fb060:f32{=-50.0,-10.0,5.0},0x009fb068:f32{=50.0,10.0,-5.0},0x009fb09c:f32{=-50.0,-10.0,5.0},0x009fb070:f32{=0.0,25.0,-25.0},0x009fb074:f32{=0.0,50.0,-50.0},0x009fb078:f32{=0.0,25.0,-25.0},0x009fb0a0:ptr[18]:{0*3/6:ptr[8]:u16[0..3],4*3/6:u16[0..4]},0x009fb0bc:ptr[96]:{0*4/24:u16[0..11],2*4/24:u16[0..11],4*4/24:u16[0..11],8*4/24:f32,12*4/24:f32{=0.0,9.5,-3.25},16*4/24:f32,20*4/24:f32},0x009fb0c0:ptr[144]:f32{=-100.0,100.0,-3.0,3.0,0.0}}")
+GP4_IMPL(0x00453ab0, SurfaceGrid_FindTri, "cdecl(nptr[4]:f32) -> i32; globals=layout=spatialgrid_009fb0a0; gfields={0x009fb050:f32{=50.0,10.0,-5.0},0x009fb060:f32{=-50.0,-10.0,5.0},0x009fb068:f32{=50.0,10.0,-5.0},0x009fb09c:f32{=-50.0,-10.0,5.0},0x009fb070:f32{=0.0,25.0,-25.0},0x009fb074:f32{=0.0,50.0,-50.0},0x009fb078:f32{=0.0,25.0,-25.0}}; corr={0x009fb0a4:copy_always[0x009fb0a0*+0x40],0x009fb0a8:copy_always[0x009fb0a0*+0x44]}")
