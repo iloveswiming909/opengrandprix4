@@ -131,3 +131,45 @@ rename, so they go through the ordinary route later.
 - Lane B re-accepted 0x004a6010 (oc865) the same afternoon.
 - Left for the next checkpoint: the 12 "object differs" fallbacks from item 43 (ordinary route, at most 4 at
   once); the 85 readability fallbacks wait on type adoption (phase 6).
+
+## 7. Checkpoint p9b (15:00-17:30)
+
+- `state/INGAME` 15:00. 8 lane B accepts (oc858-oc896) committed; `origin/main` (#179-#191) merged (3a6d4f0a):
+  `docs/ITEMS.tsv` took main's rows 8 and 11 and kept the lead's closure of 12 (row 23 merged clean). Pushed, PR #192.
+  The owner's other session removed INGAME at about 16:05, restarted lane B (5 workers, then up to 8 with Claude
+  Sonnet `cc` workers) and merged #193 here (1f4375ff); its later driver commits are 8f328ac5, 0ad53684 (PR #194).
+- **Item 40** (one row at a time, 60-min cap, runner `build/lead-20261222b/try_cap.py`, summary beside it):
+
+  | Row | Result | Wall | Peak | Min free |
+  |---|---|---|---|---|
+  | 0x00444517 | stopped at the 60-min cap, no verdict printed | 3600 s | 0.71 GB | 2.94 GB |
+  | 0x00443393 | Python `MemoryError` in `capture.read_capture` (derive_captures reading one .cap) | 1147 s | 0.80 GB | 2.21 GB |
+  | 0x0041b0ed | killed at about 16:43 (~21 min) when Claude Code reaped the runner on critically low system memory, lane B running beside it; the runner died before writing its line | ~1250 s | not recorded | - |
+
+  The 0x00443393 MemoryError came with 2.2 GB of system memory free: the replay process itself fails on a large
+  capture (read_bytes of the whole file), not the machine. The same reap killed the 0x00435b61 try. Item 40 stays open for lane A1; neither run was restarted.
+- **Lane C no-model batch** (only the `GP4_IMPL` spec changed in the live file, names kept; replacement sources
+  not pasted): 0x004fb030 (lanec-13), 0x005bc080 (15), 0x004d4dc0 (16), 0x005c1f20 (17) all ACCEPTED.
+  0x0048aa70 and 0x004a1e40 not re-accepted (none needed).
+- **0x00503c50** new accept: lane B's `build/scratch/00503c50/cand.cpp` + lanec-12's spec + ledger name
+  `MenuBridge_RefreshScreenControlsFromVars` (credit line): ACCEPTED (deferred -> accepted).
+- **Phase 6 / item 43**: lanea2-5's 17 + lanea2-6's 7 through `phase6_apply` (judgement rows), then
+  `rename_from_ledger` on that output (the 7 needed impl/credit renames; the 17 got their ledger names from the
+  judgement rows), then `equiv_accept`: 24/24 object-equivalent, committed. The 12 "object differs" files through
+  `work try --accept`: 10 ACCEPTED (0x00488c60, 0x00499dc0, 0x004b2e60, 0x004e5760, 0x0051b1f9, 0x005372de,
+  0x0053733f, 0x005373bf, 0x00551b64, 0x00553065); 0x00418138 emu inconclusive (coverage 33/38, 4.5 MB of unvaried
+  game data) so its old source stays; 0x00435b61 was killed by the same low-memory reap (not retried). Item 43 closed; the 63 readability fallbacks left are the
+  new A2 row 45 (`docs/types/item43-readability-fallbacks.txt`).
+- **Requeues / ledger**: item 8's 0x00454550, 0x004544c0, 0x0045e130, 0x004acc30 requeued for lane B (priority 1,
+  `@heap` note); 0x0044ef50 is with lane B (oc906). Item 36 moved to lane C. 0x0051d1a8 is still `todo` (not yet
+  claimed); 0x00507a20 was claimed by lane B (oc865) and deferred as emu inconclusive (printer paths' coverage),
+  so its edx mismatch is not yet confronted.
+- **Opus retries** ("Deferred after the free ladder", smallest first): 0x004515f0 ACCEPTED (p9o01: memo every
+  0x5daabc value incl. R5G6B5; carried channels), 0x004a61a0 ACCEPTED (p9o02: spec only; strengthen note for the
+  0x6e2568 palette), 0x004b5ba0 ACCEPTED on a second retry (p9o04 deferred at the cap after fixing the arguments;
+  p9o05 added the fourth mode-3 quad and the merge-path step), 0x004623a0 deferred after two (p9o03 cap, p9o06):
+  one DXT1 block from the D3DX blit differs, A1 row 46. 0x005ab8d0 needed no model: 32 lead fault waivers (null
+  HeapAlloc paths, as 0x005aa160's; probe allocfail=@1..@60) and spec `allocfail=@1`: ACCEPTED as `VoiceBank_Init`.
+  Not retried: 0x004a9500 (needs start 0x004a93d0 registered, boundary work), 0x004dbb70 (FILE layout, item 28);
+  the rest of the list was already accepted or back with lane B.
+- Names: `docs/naming/laneb-2026-12-22b.tsv` (4 rows), approved provisional and applied. Export, STATE.

@@ -1,17 +1,19 @@
-# STATE (generated 2026-12-22 11:36 by `tools/state.py`; edit `docs/STATE.in.md`)
+# STATE (generated 2026-12-22 16:44 by `tools/state.py`; edit `docs/STATE.in.md`)
 
-- Ledger: accepted 6,611, accepted-runtime 320, deferred 259, todo 1,350, excluded 4,324; 46.568% of game code bytes.
-- Active goal `race`: todo 371, deferred 198, accepted 3,894.
-- Todo by size: <=48 159, 49-128 223, 129-256 330, 257-512 267, >512 371 (size in bytes: count).
-- Names 11238 (135 confirmed); 0 proposals open.
-- Last regress verdicts: pass 6499, fail 330, pass-pending-runtime 99.
+- Ledger: accepted 6,628, accepted-runtime 319, deferred 251, todo 1,338, excluded 4,324; 47.415% of game code bytes.
+- Active goal `race`: todo 359, deferred 190, accepted 3,910.
+- Todo by size: <=48 159, 49-128 223, 129-256 329, 257-512 259, >512 368 (size in bytes: count).
+- Names 11242 (135 confirmed); 0 proposals open.
+- Last regress verdicts: pass 6512, fail 331, pass-pending-runtime 99.
 
-## Now (2026-12-22, branch desktop/production-9)
+## Now (2026-12-22 evening, branch desktop/production-9)
 
-Note `docs/SESSION-2026-12-22-desktop-p9.md`. Open items: `docs/ITEMS.tsv`. origin/main (#170-#177) merged under
-`state/INGAME`; 37 lane B accepts committed; names `docs/naming/laneb-2026-12-22.tsv` applied. The lane B driver
-was stopped to pick up #171 and **needs the owner to start it again**. Nightly 21 Dec (full, real timeouts):
-3 new gate mismatches requeued (0x004a6010, 0x0051d1a8, 0x00507a20); timeouts listed in the note, not requeued.
+Note `docs/SESSION-2026-12-22-desktop-p9.md` (section 7 is checkpoint p9b). Open items: `docs/ITEMS.tsv`. origin/main
+(#179-#191) merged, PR #192; #193 merged here by the owner's session, driver changes in PR #194. Lane B runs again
+(5-8 workers incl. Claude Sonnet `cc` workers). p9b: lane C batch 4/4, 0x00503c50, 24 phase 6 equiv, 10/12
+object-differs, Opus retries 3 accepted + 0x005ab8d0 by waivers; item 43 closed (63 readability fallbacks -> row 45).
+Item 40 still open: 0x00444517 cap, 0x00443393 MemoryError in capture reads, 0x0041b0ed killed on low memory.
+The renamed files take about three nights of nightly regress (4 h cap, ~10 h pass).
 
 ## Open decisions (owner)
 
