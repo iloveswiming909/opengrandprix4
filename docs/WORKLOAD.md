@@ -177,9 +177,10 @@ Rules, enforced by `tools/laneb_pool.py` (lease file `state/laneb-pool.json`, un
    ready to take it; otherwise Devin just pauses, as before.
 3. **Sticky.** The pool that took over keeps lane B until it runs out, then control goes back. `--failback`
    returns lane B to the `--prefer` pool as soon as that pool is available again.
-4. **OpenCode's models.** Workers are spread over the models in `--oc-models`, one each before any gets two. Each
-   model has its own limit, so one that hits it sits out alone and the rest carry on. Only when all are out does
-   the pool hand lane B over. `tools/laneb_pool.py` lists the models that are out.
+4. **OpenCode's models.** Each worker gets the available model with the fewest workers, then the best ranked (table
+   below). A model that hits its own limit sits out alone; one that hits an account limit takes that provider's
+   models with it. Reserve models run only while every ranked model and Devin are out. When only reserve and
+   one-worker accounts (OpenRouter, Cerebras) are left and Devin is available, lane B goes to Devin. `tools/laneb_pool.py` lists what is out and until when.
 5. **Who does what.** OpenCode takes medium and small functions first, across all goals, and large ones (over 512
    bytes) only when those run out. It stops a worker after 30 minutes (`--oc-worker-timeout`) and defers the
    function. Its deferrals get one `swe-2-1-max` pass when Devin next takes lane B, and reach the lead only after
@@ -207,15 +208,48 @@ OpenCode setup (once): the desktop app does not need to be open, but the driver 
 PATH (`npm i -g opencode-ai@1.19.6`, or `--opencode <path>`). The game folders are never sent (the fence refuses
 them). If the first fence check on OpenCode fails, read the worker output it prints.
 
-Models (terms from opencode.ai/en/docs/zen, 2026-12-21; the list changes):
+Models, best first (`OC_MODELS` and `OC_RESERVE` in the driver; checked 2026-12-22, the lists change). Score: points
+of 100 on aicodingdaily.com/leaderboard, run with OpenCode at each model's best listed effort; "-" = not listed.
 
-| Default | Data terms |
-|---|---|
-| `deepseek-v4.1-flash-free`, `hy4-flash-free`, `mimo-v2.6-flash-free` | zero-retention, not used for training |
-| `flint-v1.1-free` (added in `config/opencode-laneb.json`; CLI 1.19.6 does not list it) | kept 30 days, may be used to improve the model |
+| # | Model | Score | Limit | Data terms |
+|---|---|---|---|---|
+| 1 | `opencode/deepseek-v4.1-flash-free` | 84.9 | not published | zero-retention |
+| 2 | `opencode/muse-ember-1.1-free` | 83.0 | not published; certain regions only | no training, kept 30 days |
+| 3 | `opencode/subq-savant-1.4-free` | 80.1 (slow, 11 min a prompt) | its own daily limit | no training, may be reviewed for misuse |
+| 4 | `cerebras/inkling-2-small` | 69.8 | one worker; 1M tokens a day, 15 requests a minute; $5 credit, expires 30 days after it is granted | see Cerebras |
+| 5 | `openrouter/z-ai/glm-5.3:free` | 72.4 | 50 requests a day over all OpenRouter `:free` models, failed ones included | per provider |
+| 6 | `opencode/hy4-flash-free` | 69.2 | not published | zero-retention |
+| 7 | `opencode/mimo-v2.6-flash-free` | 68.8 (slow, 19 min a prompt) | not published | zero-retention |
+| 8 | `opencode/flint-v1.1-free` | - | not published | may be used for training, kept 30 days |
+| 9 | `opencode/iceman-free` | - | not published | kept and used for training |
+| R | `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free` | - | shares OpenRouter's 50 | NVIDIA trial: logged |
+| R | `opencode/nemotron-3.5-super-vl-free` | 44.2 | not published | NVIDIA trial: logged |
+| R | `opencode/nemotron-3.5-lightning-free` | - (6 on the Artificial Analysis index, DeepSeek 32-41) | not published | NVIDIA trial: logged |
 
-Not in the default list: `big-pickle` and the stealth models (data used to improve them) and the Nemotron models
-(trial terms, usage logged).
+These are general coding scores, not decompilation: reorder from `--report` once each model has 10 or more functions.
+
+Off by default, added with `--oc-models default,<id>`:
+
+- **Mistral** (`mistral/mistral-5-flash`, 83.1): Free mode has no API usage; requests fail with HTTP 402 until
+  pay-as-you-go is on (docs.mistral.ai/admin/billing-usage/usage-limits). With billing on it costs money.
+- **Mistral's own CLI (Vibe)** has a separate free allowance, of unpublished size and described as limited coding
+  sessions; it does not extend to other tools. Not a lane B pool: it would need its own launcher and fence for an
+  unknown number of functions.
+- **`cerebras/qwen-3.8-27b`** (60.2): no daily cap but about five times Inkling's input price. Add it if credit would
+  otherwise expire. `gpt-oss-120b` allows 5 requests a minute, too few for an agent.
+- **`opencode/big-pickle`**: left for the owner's own sessions, so they and the workers do not share a limit.
+
+Inkling sits above its score because the owner wants the credit used before it expires (2026-12-22). At its 1M
+tokens a day it spends roughly $0.20-0.40, so most of the $5 over 30 days. When the credit is gone, requests fail and
+the provider sits out; Cerebras charges nothing until credit is bought.
+
+Workers: `--max-workers 6` for OpenCode, whose limits are mostly per model. Devin's limit covers the whole account, so
+at most 3 run while it has lane B (`--devin-max-workers`). Free memory and emu timeouts still lower both.
+
+OpenRouter, Cerebras and Mistral need a key the CLI can see (`opencode auth login -p openrouter`); a provider without
+one is left out at start. They get one worker at a time and one function per worker. `--check-models` sends every
+model one request and prints which answer. Sessions are given a title because OpenCode otherwise spends an extra
+request naming each one, on OpenRouter with a paid model.
 
 Limits: the docs give no figures. Seen by the owner on 2026-12-21: Big Pickle stopped after one session of 137
 commands, and Flint 1.1 carried the same session on, so limits differ per model. OpenCode's support bot also
