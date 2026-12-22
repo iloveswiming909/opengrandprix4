@@ -266,6 +266,9 @@ the pool in control cannot fill go to `claude -p --agent gp4-worker` workers (id
 before the first worker. The plan's limit stops new ones, and one worker tries again every 30 minutes; a worker that
 would run on paid usage credits is stopped. What they defer goes to the lead. `--claude-until 2027-01-04T00:00` ends it.
 
+**A rented machine** (owner, 2026-12-22) runs Claude workers alone (`--backend claude`) on functions the ledger shows as claimed
+by `vm1`; `tools/lane_split.py` brings its results back through the gates. See `docs/VM.md`.
+
 Limits: DeepSeek, Muse Ember, Hy4, MiMo and Flint ran out together on 2026-12-22, about 40 minutes into a 6-worker run, and
 were still out at 11:10: they share one free allowance. SubQ and Iceman still answered. The CLI then retries without a word,
 so the driver reads its log (`--print-logs`), stops the worker after a minute and benches the model.

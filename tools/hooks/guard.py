@@ -51,7 +51,7 @@ DENY_BASH = [
     (r"\bGP4RE_(HOME|EXE|GAME_DIR|VCVARS)\s*=", "the GP4RE_* paths are fixed"),
     (r"Grand-Prix-4|runtime[\\/]GP4", "the game folders are off limits"),
     (r"\b(curl|wget|Invoke-WebRequest|iwr)\b", "network access"),
-    (r"\btools[\\/](twin_retry|wave_freeze|state|equiv_accept)\.py\b", "lead-only tool script"),
+    (r"\btools[\\/](twin_retry|wave_freeze|state|equiv_accept|lane_split)\.py\b", "lead-only tool script"),
 ]
 WRITERS = {"tee", "touch", "truncate", "rm", "rmdir", "cp", "mv", "ln", "install", "mkdir", "chmod", "del",
            "copy", "move", "xcopy", "robocopy", "set-content", "out-file", "new-item", "rename-item"}
