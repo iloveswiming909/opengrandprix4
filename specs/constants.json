@@ -185,6 +185,16 @@
    "lo": "0x009e8668",
    "hi": "0x009e874c",
    "evidence": "57-dword default matrix/math implementation table copied (never written) by the CPU-dispatch initialiser 0x578fad with 'rep movsd' from 0x9e8668 to the active table 0x9e8580; the entries are image code pointers to the x87 implementations (entry +0x28 is 0x55e712). A byte-reference scan of 0x9e8668..0x9e874b followed by function-aware Capstone decoding found zero write operands (lane C, 2026-12-20)."
+  },
+  {
+   "lo": "0x009ed72c",
+   "hi": "0x009ed73b",
+   "evidence": "NUL-terminated game format string \"Volume = %d - \" (14 characters plus its NUL). The two byte references in executable code are both reads/pushes of the string address as a sprintf-style argument: 0x005bc002 in 0x005bbf70 and 0x005bc0e5 in 0x005bc080. A byte-reference scan of 0x009ed72c..0x009ed73a followed by function-aware Capstone decoding found exactly those two non-write references and zero write operands (lane C, 2026-12-22)."
+  },
+  {
+   "lo": "0x009f0600",
+   "hi": "0x009f0802",
+   "evidence": "CRT static C-locale ctype/wctype table, exactly 0x202 bytes: the EOF word plus 256 unsigned-short entries. The C-locale path of locale updater 0x005e83f1 sets the runtime ctype pointers to base+2 (0x009f0602) at 0x005e8604..0x005e8613; its non-C path allocates and fills separate heap tables instead. A one-pass byte-reference scan of the whole table found only two references to base+2. Decoding both owner functions shows that the immediate use only stores the table address into the runtime pointers and that the direct memory use is the read-only movzx word ptr [eax*2 + 0x9f0602] at 0x005eada5; neither owner writes through the table pointer, and there are zero memory-write operands into the range (lane C, 2026-12-22)."
   }
  ]
 }

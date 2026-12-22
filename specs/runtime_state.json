@@ -35,6 +35,11 @@
    "lo": "0x00b47c40",
    "hi": "0x00b47c48",
    "evidence": "CRT heap handle and heap implementation type. CRT heap initialiser 0x5e1f0c stores the HeapCreate result with 'mov dword ptr [0xb47c40],eax' at 0x5e1f25 and the 0x5e1dc4 implementation type with 'mov dword ptr [0xb47c44],eax' at 0x5e1f34; malloc/free/lowio paths read them as CRT allocator state. The oracle's modelled heap is seeded separately, so these bytes must not be treated as input shape."
+  },
+  {
+   "lo": "0x009f05f8",
+   "hi": "0x009f0600",
+   "evidence": "CRT ctype table pointer pair (_pctype/_pwctype). Locale updater 0x005e83f1 writes the pair to newly allocated locale tables at 0x005e8591/0x005e859a on a non-C locale path and resets both to the static C table base+2 (0x009f0602) at 0x005e8609/0x005e860e on the C-locale path. CRT number/format/string classification readers load 0x009f05f8 and index the selected table; this is coherent CRT locale state, not game input (lane C, 2026-12-22)."
   }
  ]
 }
