@@ -537,6 +537,76 @@ class Takeover(unittest.TestCase):
             drv.finish(self.worker(drv, "opencode/m1", "thinking...", wid=f"oc92{i}"), 0, False)
         self.assertTrue(drv.is_out("opencode/m1", time.time()))
 
+    # --- Claude workers fill the slots the pool in control cannot
+    def filler(self, **kw):
+        drv = self.driver(oc_models="m1", prefer="opencode", claude=sys.executable, claude_fill=True,
+                          claude_max_workers=2, workers=4, max_workers=4, **kw)
+        drv.ensure_control(time.time())
+        drv.fenced.add("claude")
+        drv.peek_count = lambda job: 1
+        n = iter(range(100, 200))
+
+        def launch(job, b=None):
+            w = self.worker(drv, "sonnet", backend=(b or drv.backend).name, wid=f"cc{next(n)}")
+            w.proc.poll = lambda: None
+            drv.running.append(w)
+            return w
+        drv.launch = launch
+        return drv
+
+    def test_claude_fills_free_slots_up_to_its_cap_and_stops_at_the_plan_limit(self):
+        gap, D.LAUNCH_GAP_S = D.LAUNCH_GAP_S, 0
+        try:
+            drv = self.filler()
+            drv.fill_with_claude()
+            self.assertEqual([w.backend for w in drv.running], ["claude", "claude"])
+            self.assertEqual(drv.backend.name, "opencode")
+            info = {"type": "rate_limit_event", "rate_limit_info": {"status": "rejected", "resetsAt": time.time() + 9e5}}
+            w = self.worker(drv, "sonnet", json.dumps(info), backend="claude", wid="cc300")
+            rec = drv.finish(w, 1, False)
+            self.assertTrue(rec["rate_limited"])
+            self.assertLess(rec["rate_limit_until"], time.time() + D.CLAUDE_RETRY_S + 5)   # a reset by hand is noticed
+            self.assertTrue(drv.in_control)                                               # the pool in control goes on
+            drv.running = []
+            drv.fill_with_claude()
+            self.assertEqual(drv.running, [])
+            drv.limited["claude"] = 0
+            drv.fill_with_claude()
+            self.assertEqual(len(drv.running), 1)                                         # one worker tries the plan
+            (self.root / "state" / "STOP").write_text("")
+            drv.running, drv.claude_probing = [], False
+            drv.fill_with_claude()
+            self.assertEqual(drv.running, [])
+        finally:
+            D.LAUNCH_GAP_S = gap
+
+    def test_a_claude_worker_on_paid_credits_is_stopped(self):
+        drv = self.filler()
+        ok = {"type": "rate_limit_event", "rate_limit_info": {"status": "allowed", "isUsingOverage": False}}
+        paid = {"type": "rate_limit_event", "rate_limit_info": {"status": "allowed", "isUsingOverage": True}}
+        self.assertFalse(drv.stuck_on_limit(self.worker(drv, "sonnet", json.dumps(ok), backend="claude", wid="cc301")))
+        w = self.worker(drv, "sonnet", json.dumps(paid), backend="claude", wid="cc302")
+        self.assertTrue(drv.stuck_on_limit(w))
+        self.assertTrue(drv.finish(w, 1, False)["rate_limited"])
+
+    def test_claude_worker_command_env_and_summary(self):
+        b = self.filler().backends["claude"]
+        os.environ["ANTHROPIC_API_KEY"], os.environ["CLAUDECODE"] = "x", "1"
+        try:
+            env = D.worker_env(b, "cc1", self.root)
+        finally:
+            del os.environ["ANTHROPIC_API_KEY"], os.environ["CLAUDECODE"]
+        self.assertFalse([k for k in env if k.upper().startswith(("ANTHROPIC", "CLAUDE"))])     # the plan, never an API key
+        pf = self.root / "build" / "scratch" / "cc1-prompt.txt"
+        pf.parent.mkdir(parents=True, exist_ok=True)
+        pf.write_text("x")
+        cmd = b.command(self.root, pf, "sonnet")
+        self.assertEqual(cmd[1:4], ["-p", "--agent", "gp4-worker"])
+        self.assertNotIn("--dangerously-skip-permissions", cmd)
+        log = json.dumps({"type": "result", "result": 'done\n{"agent": "cc1", "accepted": ["0x1"], "deferred": []}'})
+        self.assertEqual(D.parse_summary(D.claude_log(log)[0])["accepted"], ["0x1"])
+        self.assertIn("CAP=4", D.build_prompt(self.root, "cc1", D.Job("band", "", 1, 1, 4, "sonnet", "big"), "claude"))
+
     def test_a_claim_line_is_not_a_summary(self):
         claim = '{"agent": "oc901", "empty": false, "claimed": [{"addr": "0x00401000"}]}'
         self.assertIsNone(D.parse_summary(claim))

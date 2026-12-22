@@ -260,6 +260,12 @@ one is left out at start. They get one worker at a time and one function per wor
 model one request and prints which answer. Sessions are given a title because OpenCode otherwise spends an extra
 request naming each one, on OpenRouter with a paid model.
 
+**Claude fills the gaps** (owner, 2026-12-22, for the holiday double usage until 3 January): with `--claude-fill`, slots
+the pool in control cannot fill go to `claude -p --agent gp4-worker` workers (ids cc###, Sonnet, at most
+`--claude-max-workers`, 5) on the plan login; large functions first. No lease. Its fence is the agent's own hook, checked
+before the first worker. The plan's limit stops new ones, and one worker tries again every 30 minutes; a worker that
+would run on paid usage credits is stopped. What they defer goes to the lead. `--claude-until 2027-01-04T00:00` ends it.
+
 Limits: DeepSeek, Muse Ember, Hy4, MiMo and Flint ran out together on 2026-12-22, about 40 minutes into a 6-worker run, and
 were still out at 11:10: they share one free allowance. SubQ and Iceman still answered. The CLI then retries without a word,
 so the driver reads its log (`--print-logs`), stops the worker after a minute and benches the model.
