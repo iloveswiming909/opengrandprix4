@@ -1,24 +1,25 @@
 {
- "files": 31,
- "files_without_struct": 7,
- "accesses": 85,
- "files_raw": 11,
- "accesses_raw": 12,
- "files_member": 21,
- "accesses_member": 73,
- "offsets": 51,
- "offsets_without_field": 2,
+ "files": 36,
+ "files_without_struct": 10,
+ "accesses": 111,
+ "files_raw": 15,
+ "accesses_raw": 16,
+ "files_member": 23,
+ "accesses_member": 95,
+ "offsets": 65,
+ "offsets_without_field": 3,
  "offsets_without_field_list": [
   "Class_005f04b8+0x56c",
-  "Class_005f04b8+0x56d"
+  "Class_005f04b8+0x56d",
+  "Class_005f0504+0x2430"
  ],
- "header_fields_used": 36,
+ "header_fields_used": 49,
  "header_fields": 90,
- "files_with_mismatch": 12,
+ "files_with_mismatch": 13,
  "mismatches": {
   "multi-field": 9,
   "narrower": 10,
-  "no field": 2
+  "no field": 3
  },
  "header": "Class_005f04b8.h, Class_005f0504.h"
 }
