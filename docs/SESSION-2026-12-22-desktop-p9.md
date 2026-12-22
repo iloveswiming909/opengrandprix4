@@ -85,9 +85,29 @@ Runner: `build/lead-20261222/try4.sh`, logs beside it.
 Setup under `state/INGAME`: `rename_from_ledger.py` (4,823 files, 15,360 rows: impl 9,538, credit 4,492, global
 1,252, callee 80; 7 skipped), `phase6_apply.py` (4,823 candidates, 0 failed, 61 s).
 
-| Batch | Compare | Equivalent | Fallback | Commit |
+Each batch re-runs `rename_from_ledger.py` and `phase6_apply.py` first, so a batch's 500 include the earlier
+fallbacks again; "new fallback" counts only those first seen in that batch. Runner `build/lead-20261222/equiv_batch.sh`.
+
+| Batch | Compare | Commit (link + ledger) | Equivalent, committed | New fallback |
 |---|---|---|---|---|
-| 1 | 117 s | 493 | 7 (1.4%) | |
+| 1 | 117 s | 441 s | 493 | 7 |
+| 2 | 100 s | 442 s | 478 | 15 |
+| 3 | 105 s | 478 s | 464 | 14 |
+| 4 | 105 s | 496 s | 443 | 21 |
+| 5 | 106 s | 423 s | 427 | 16 |
+| 6 | 95 s | 447 s | 425 | 2 |
+| 7 | ~100 s | ~420 s | 425 | 0 |
+| 8 | ~100 s | ~420 s | 421 | 4 |
+| 9 | ~100 s | ~420 s | 420 | 1 |
+| 10 | ~100 s | ~420 s | 416 | 4 |
+| 11 | 66 s | ~400 s | 308 | 19 |
+| **total** | | about 1 h 40 min | **4,720 of 4,823** | **103 (2.1%)** |
+
+The 103 fallbacks (`build/lead-20261222/equiv-fallback.txt`): 85 readability lint (a per-file `Unknown_<addr>`
+struct that redeclares a shared type, mostly `CarDynamicData` and `TrackSector`, also `Rec300_006380d8`), 12
+"object differs" (relocations differ, e.g. 0x00418138, 0x00435b61, 0x00488c60, 0x00499dc0, 0x004b2e60,
+0x004e5760, 0x0051b1f9), 6 rows now todo (the requeued ones; lane B names them at accept). Tonight's nightly
+regress re-runs the gates on every renamed file.
 
 Batch 1's fallbacks are all the readability lint, not the rename: a per-file `Unknown_<addr>` struct that
 redeclares fields of `CarDynamicData` (0x0040489c, 0x00409416, 0x00409754, 0x0040f175, 0x0040f19d) or
