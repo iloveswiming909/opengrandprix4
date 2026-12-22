@@ -51,6 +51,98 @@ def impl_pattern(addr: int) -> re.Pattern:
     return re.compile(rf"GP4_IMPL\(\s*0x0*{addr:x}\b", re.I)
 
 
+def _strip_comments(text: str) -> str:
+    return re.sub(r"//[^\n]*|/\*.*?\*/", "", text, flags=re.S)
+
+
+def _match_brace(text: str, open_at: int) -> int:
+    """Index just past the '}' matching text[open_at] ('{'), skipping comments and string/char literals."""
+    depth, i = 0, open_at
+    while i < len(text):
+        c = text[i]
+        if c in "\"'":
+            j = i + 1
+            while j < len(text) and text[j] != c:
+                j += 2 if text[j] == "\\" else 1
+            i = j + 1
+            continue
+        if text.startswith("//", i):
+            i = text.find("\n", i)
+            if i < 0:
+                return len(text)
+            continue
+        if text.startswith("/*", i):
+            i = text.find("*/", i + 2) + 2
+            if i < 2:
+                return len(text)
+            continue
+        if c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth == 0:
+                return i + 1
+        i += 1
+    return len(text)
+
+
+def _split_args(text: str) -> list[str]:
+    """Top-level comma split of a call argument list (nested parens do not split)."""
+    out, depth, cur = [], 0, ""
+    for c in text:
+        if c in "([":
+            depth += 1
+        elif c in ")]":
+            depth -= 1
+        if c == "," and depth == 0:
+            out.append(cur)
+            cur = ""
+        else:
+            cur += c
+    if cur.strip():
+        out.append(cur)
+    return out
+
+
+def tail_call_hints(addr: int, txt: str) -> list[str]:
+    """Non-fatal lint hint (item 31): a GP4_IMPL entry whose whole body is one `return Helper(params...)`
+    forwarding exactly its own parameters, with stack arguments, is a tail-call candidate - MSVC compiles
+    it to a jmp, the helper then runs in the entry frame, and its locals/spills can land in the original
+    caller-owned incoming arg slots (entry esp+4, ...), which the original never writes. 0x00446240's
+    v10.cpp failed exactly so. Forwarding through computed extra arguments cannot reuse the incoming
+    slots that way, and GP4_IAT/GP4_GLOBAL or gp4::cdecl_<addr> bodies are intentional thunks: neither
+    is flagged."""
+    m = re.search(rf"//\s*FUNCTION:\s*GP4\s+0x0*{addr:x}\b", txt, re.I)
+    if not m:
+        return []
+    sig = re.search(r"[A-Za-z_][\w:<>,\*&\s]*?\b(__cdecl|__stdcall|__fastcall)\s+([A-Za-z_]\w*)\s*"
+                    r"\(([^()]*(?:\([^()]*\)[^()]*)*)\)\s*\{", txt[m.end():])
+    if not sig:
+        return []
+    conv, fname, params_txt = sig.groups()
+    decls = [p.strip() for p in _split_args(_strip_comments(params_txt)) if p.strip() and p.strip() != "void"]
+    names = []
+    for d in decls:
+        word = re.search(r"([A-Za-z_]\w*)\s*(?:\[[^\]]*\])?\s*$", d.split("=")[0])
+        names.append(word.group(1) if word else "")
+    n_stack = len(decls) - (2 if conv == "__fastcall" else 0)    # ecx/edx never occupy arg slots
+    if n_stack < 1:
+        return []
+    open_at = m.end() + sig.end() - 1
+    body = _strip_comments(txt[open_at + 1:_match_brace(txt, open_at) - 1])
+    call = re.fullmatch(r"\s*return\s+([A-Za-z_]\w*(?:::[A-Za-z_]\w*)*)\s*\((.*)\)\s*;\s*", body, re.S)
+    if not call or call.group(1).startswith("gp4::") or call.group(1).isupper():
+        return []                    # gp4::cdecl_<addr> forwarders and macro bodies are intentional thunks
+    args = [a.strip() for a in _split_args(call.group(2))]
+    if not args or not all(a in names and a for a in args):
+        return []                    # literals or computed arguments: the incoming slots cannot be reused
+    return [f"the entry {fname} is a single 'return {call.group(1)}(...)' delegation with {n_stack} stack "
+            f"argument(s): MSVC can compile that to a tail-call jmp, so the callee's frame writes land in the "
+            f"original caller-owned incoming arg slots (entry esp+4, ...) - the 0x00446240 v10 failure. Write "
+            f"the entry as __cdecl(gp4::Regs*) copying inputs through GP4_REGS_ARG and forwarding to the "
+            f"noinline body (include/gp4/gp4.h), or make the call non-tail"]
+
+
 def lint_candidate(addr: int, cand: Path) -> list[str]:
     txt = cand.read_text(errors="replace")
     probs = []
@@ -415,7 +507,12 @@ def run(addr: int, candidate: Path | None = None, root: Path = REPO, agent: str 
         probs += lint_coverage_waivers()
         source = hits[0] if hits else None
         replay = effective_replay(replay, accepted_replay(con, addr))   # the accepted verdict's sessions too
-    gates.append({"gate": "lint", "status": "fail" if probs else "pass", "problems": probs})
+    lint_gate = {"gate": "lint", "status": "fail" if probs else "pass", "problems": probs}
+    if source is not None:
+        hints = tail_call_hints(addr, source.read_text(errors="replace"))
+        if hints:
+            lint_gate["warnings"] = hints
+    gates.append(lint_gate)
     if probs:
         return _summary(addr, gates)
     out_dir = build_dir() / "try" / re.sub(r"[^\w.-]", "_", agent) / f"{addr:08x}.{os.getpid()}"
