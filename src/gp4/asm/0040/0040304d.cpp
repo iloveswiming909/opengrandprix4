@@ -30,12 +30,13 @@ static inline int32_t tableValue(uint32_t word) {
     return static_cast<int32_t>(GP4_FIELD(int16_t, GP4_ARRAY(uint8_t, 0x007c5c5c), index));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040304d
 // Stores table(0x4000 - word +0x18) * word +0x9a * 4 at +0xa4 and table(word +0x18) * word +0x9a * 4
 // at +0xa8 (table = the signed words at 0x007c5c5c indexed by (|angle| >> 2) & 0xfffe), then ends
 // with 0x403041. edx / eax / flags handed to the callee are those of the second product's
 // shld/shl by 2.
-void __cdecl FUN_0040304d(gp4::Regs* r) {
+void __cdecl Car_CalcVelocityFromSpeedHeading_TrackModel_ESI_EDI(gp4::Regs* r) {
     Unknown_0040304d_Esi* rec = reinterpret_cast<Unknown_0040304d_Esi*>(static_cast<uintptr_t>(r->esi));
 
     const uint32_t angle = static_cast<uint16_t>(rec->Unknown18);
@@ -61,4 +62,4 @@ void __cdecl FUN_0040304d(gp4::Regs* r) {
     r->eflags = (r->eflags & ~0x8d5u) | flags;
     gp4::call_regs(0x00403041, *r);
 }
-GP4_IMPL(0x0040304d, FUN_0040304d, "regs(esi:ptr[0x158]:bytes, edi:ptr[0x16a]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0040304d, Car_CalcVelocityFromSpeedHeading_TrackModel_ESI_EDI, "regs(esi:ptr[0x158]:bytes, edi:ptr[0x16a]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of)")

@@ -18,8 +18,9 @@ static inline uint32_t subFlags(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004069e6
-void __cdecl FUN_004069e6(gp4::Regs* r) {
+void __cdecl TrackSeg_PrevMainSegWrap_EDI(gp4::Regs* r) {
     // Step edi back by one 0x160-byte record; below the table start 0x8943a0 wrap to
     // [0x866ecc] - 0x160. The flags are those of the cmp, or of the wrap's sub.
     uint32_t edi = r->edi - 0x160u;
@@ -32,4 +33,4 @@ void __cdecl FUN_004069e6(gp4::Regs* r) {
     r->edi = edi;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004069e6, FUN_004069e6, "regs(edi:u32) -> (edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004069e6, TrackSeg_PrevMainSegWrap_EDI, "regs(edi:u32) -> (edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

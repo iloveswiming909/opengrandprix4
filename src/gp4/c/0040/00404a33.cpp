@@ -1,8 +1,9 @@
 #include <gp4/gp4.h>
 #include <gp4/x87.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00404a33
-void __cdecl FUN_00404a33() {
+void __cdecl CornerSpeed_BuildFrictionCircleTable() {
     using namespace gp4::x87;
     uint16_t* table = GP4_ARRAY(uint16_t, 0x00603140);
     for (int i = 0; i <= 0x100; ++i) {
@@ -22,4 +23,4 @@ void __cdecl FUN_00404a33() {
         table[i] = static_cast<uint16_t>(v);
     }
 }
-GP4_IMPL(0x00404a33, FUN_00404a33, "cdecl() -> void; globals=fuzz:f64")
+GP4_IMPL(0x00404a33, CornerSpeed_BuildFrictionCircleTable, "cdecl() -> void; globals=fuzz:f64")

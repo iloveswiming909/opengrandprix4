@@ -1,12 +1,14 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nRotVec_Body_X, g_nRotVec_Ground_Y.
 // FUNCTION: GP4 0x00401b85
-// Scales three Q14 fixed-point values by DAT_00623e28:
-// DAT_00623e18/1c/20 = (DAT_00623e28 * DAT_00623e64/70/7c) >> 14, each product a
+// Scales three Q14 fixed-point values by g_nRotVec_Ground_Y:
+// g_nRotVec_Body_X/1c/20 = (g_nRotVec_Ground_Y * DAT_00623e64/70/7c) >> 14, each product a
 // signed 64-bit value shifted with SHRD (low 32 bits only). The original leaves
 // the last shrd result in eax, the last product's high half in edx and the
 // flags of the last shrd.
-void __cdecl FUN_00401b85(gp4::Regs* r) {
+void __cdecl RotMatBody_MulGroundYOnlyToBody_Unused(gp4::Regs* r) {
     const int64_t scale = (int64_t)GP4_GLOBAL(int32_t, 0x00623e28);
     const int64_t p0 = scale * (int64_t)GP4_GLOBAL(int32_t, 0x00623e64);
     const int64_t p1 = scale * (int64_t)GP4_GLOBAL(int32_t, 0x00623e70);
@@ -33,4 +35,4 @@ void __cdecl FUN_00401b85(gp4::Regs* r) {
     r->edx = (uint32_t)((uint64_t)p2 >> 32);
     r->eflags = fl;
 }
-GP4_IMPL(0x00401b85, FUN_00401b85, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00401b85, RotMatBody_MulGroundYOnlyToBody_Unused, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

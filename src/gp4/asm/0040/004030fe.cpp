@@ -28,8 +28,9 @@ static inline uint32_t addFlags16(uint32_t left, uint32_t right) {
 // ax = word[edi+0x16] + (((word[edi+0x176] - word[edi+0x16]) * word[esi+0x66]) >> 14), the high
 // 16 bits of the product scaled by 4 (the two shl/rcl pairs); 0 when esi's flag 0x9c&0x10 is set.
 // dx is left as the shifted high half.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004030fe
-void __cdecl FUN_004030fe(gp4::Regs* r) {
+void __cdecl Car_InterpRacingLineOffset_Unused(gp4::Regs* r) {
     void* state = reinterpret_cast<void*>(static_cast<uintptr_t>(r->esi));
     void* record = reinterpret_cast<void*>(static_cast<uintptr_t>(r->edi));
 
@@ -55,4 +56,4 @@ void __cdecl FUN_004030fe(gp4::Regs* r) {
     r->edx = (r->edx & 0xffff0000u) | shifted;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags16(shifted, base);
 }
-GP4_IMPL(0x004030fe, FUN_004030fe, "regs(esi:ptr[0xa4]:bytes, edi:ptr[0x17e]:bytes, edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x004030fe, Car_InterpRacingLineOffset_Unused, "regs(esi:ptr[0xa4]:bytes, edi:ptr[0x17e]:bytes, edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of)")

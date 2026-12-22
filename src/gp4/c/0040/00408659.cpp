@@ -26,6 +26,7 @@ static inline uint32_t cmpFlags(uint32_t a, uint32_t b) {
            ((((a ^ b) & (a ^ result)) >> 31) != 0u ? kOF : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00408659
 // Car record in esi (22 records of 0x41c bytes from 0x0066fef0). When the mode byte 0x007c2ea9 has
 // bit 7 clear it only stores the word 0x28 at +0xea. Otherwise it sets flag 0x40 of byte +0xfe,
@@ -33,7 +34,7 @@ static inline uint32_t cmpFlags(uint32_t a, uint32_t b) {
 // (0x004036ca, registers preserved by its pushal/popal) and stores into dword +0x114 the pointer
 // to the neighbouring record (next, or previous when bit 1 of byte +0x7d is set), not below the
 // first record. eax is left holding that pointer; the flags are those of the last cmp.
-void __cdecl FUN_00408659(gp4::Regs* r) {
+void __cdecl Car_InitSessionStartFlagsAndGridPartner_ESI(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     const uint32_t mode = GP4_GLOBAL(uint8_t, 0x007c2ea9);
@@ -67,4 +68,4 @@ void __cdecl FUN_00408659(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~kArithFlags) | flags;
 }
-GP4_IMPL(0x00408659, FUN_00408659, "regs(esi:rec[0x66fef0,0x41c,0..21]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+links_00405a12+state_00403800+div_00403bb6")
+GP4_IMPL(0x00408659, Car_InitSessionStartFlagsAndGridPartner_ESI, "regs(esi:rec[0x66fef0,0x41c,0..21]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+links_00405a12+state_00403800+div_00403bb6")

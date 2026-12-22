@@ -30,13 +30,14 @@ static __forceinline void finish(gp4::Regs* r, uint32_t* slots, uint32_t slot, u
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004067b7
 // Tries the perpendicular foot of slot ebx (dword at 0x00629f04[ebx]): a zero slot fails at once;
 // a negative one asks 0x004065c3, a positive one 0x004066be. On success (CF = 1 from the callee)
 // the slot is doubled (shl 1) and CF = 1 is returned with eax = the doubled value; otherwise
 // CF = 0 with the flags the callee (or `or eax, eax` for a zero slot) left and eax = the slot.
 // All registers but eax are preserved.
-void __cdecl FUN_004067b7(gp4::Regs* r) {
+void __cdecl TrackPos_CheckBeyondBoundaryLine_EBX_CF(gp4::Regs* r) {
     uint32_t* slots = GP4_ARRAY(uint32_t, 0x00629f04);
     const uint32_t slot = r->ebx;
     const uint32_t eax = slots[slot];
@@ -60,4 +61,4 @@ void __cdecl FUN_004067b7(gp4::Regs* r) {
         finish(r, slots, slot, eax, call.eflags);
     }
 }
-GP4_IMPL(0x004067b7, FUN_004067b7, "regs(edi:ptr[0x136]:bytes, ebx:u32[0..0]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_004067ea")
+GP4_IMPL(0x004067b7, TrackPos_CheckBeyondBoundaryLine_EBX_CF, "regs(edi:ptr[0x136]:bytes, ebx:u32[0..0]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_004067ea")

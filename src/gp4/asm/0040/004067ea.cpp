@@ -89,8 +89,9 @@ static inline int32_t angleTo(int16_t coarseA, int32_t fineA, int16_t coarseB, i
     return angle;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004067ea
-void __cdecl FUN_004067ea(gp4::Regs* r) {
+void __cdecl TrackSeg_ClassifyPointAgainstSeg_CF(gp4::Regs* r) {
     uint8_t* rec = (uint8_t*)r->edi;
     const int32_t base0f0 = GP4_FIELD(int32_t, rec, 0xf0);
     const int32_t base0f8 = GP4_FIELD(int32_t, rec, 0xf8);
@@ -134,4 +135,4 @@ void __cdecl FUN_004067ea(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | (st.flags & ~0x01u) | (carry ? 0x01u : 0u);
 }
-GP4_IMPL(0x004067ea, FUN_004067ea, "regs(edi:ptr[0x160]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=state_004067ea")
+GP4_IMPL(0x004067ea, TrackSeg_ClassifyPointAgainstSeg_CF, "regs(edi:ptr[0x160]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=state_004067ea")

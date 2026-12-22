@@ -24,8 +24,9 @@ static inline uint32_t incByteFlags(uint8_t old) {
 // Advances the counter at +0x70 and tallies the record's 6-bit kind (1-based, clamped to 0x15)
 // in the byte table at 0x66ec4a; when +0x415 is clear it also records the counter's old value
 // (if not above the word at 0x7c2e96) in 0x66d8c8 / 0x7c2e9c.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040ed29
-void __cdecl FUN_0040ed29(gp4::Regs* r) {
+void __cdecl Car_IncrementLapCounter(gp4::Regs* r) {
     CarDynamicData* body = reinterpret_cast<CarDynamicData*>(r->esi);
 
     if (body->racePos == 0u) {
@@ -51,4 +52,4 @@ void __cdecl FUN_0040ed29(gp4::Regs* r) {
     r->eax = (uint32_t)index;
     r->eflags = (r->eflags & ~0x8d5u) | incByteFlags(old);
 }
-GP4_IMPL(0x0040ed29, FUN_0040ed29, "regs(esi:ptr[0x41d]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_0040ed29")
+GP4_IMPL(0x0040ed29, Car_IncrementLapCounter, "regs(esi:ptr[0x41d]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_0040ed29")

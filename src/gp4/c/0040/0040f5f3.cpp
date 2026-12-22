@@ -1,11 +1,12 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040f5f3
 // Walks the 22 records (stride 0x41c) at 0x0066fef0 and runs 0x0040f458 on every record whose byte
 // +0x7a has neither bit 7 nor bit 6 set (esi = the record, ecx = the remaining count), then calls
 // 0x0040f898 with esi one past the last record and ecx = 0. Everything it leaves is what that last
 // call leaves.
-void __cdecl FUN_0040f5f3(gp4::Regs* r) {
+void __cdecl LcdMsg_TickAllCarsAndSuggestedGear(gp4::Regs* r) {
     gp4::Regs call = *r;
     call.st_in = 0;
     call.st_out = 0;
@@ -34,4 +35,4 @@ void __cdecl FUN_0040f5f3(gp4::Regs* r) {
     r->ebp = call.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (call.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0040f5f3, FUN_0040f5f3, "regs(eax:u32, edi:u32) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=state_0040f5f3")
+GP4_IMPL(0x0040f5f3, LcdMsg_TickAllCarsAndSuggestedGear, "regs(eax:u32, edi:u32) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=state_0040f5f3")

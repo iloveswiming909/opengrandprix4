@@ -10,6 +10,7 @@ static inline uint32_t withLow16(uint32_t reg, uint32_t value) {
     return (reg & 0xffff0000u) | (value & 0xffffu);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040abc1
 // Replays a packed key-frame stream at esi on car record 0 (0x66fef0): every record is decoded by 0x40aadb
 // (header in bp, count at 0x62ac44), the car's lateral/heading words (+0x90, +0x18) are updated from it,
@@ -19,7 +20,7 @@ static inline uint32_t withLow16(uint32_t reg, uint32_t value) {
 // [0x62ac68] is added to the running value [0x62ac64] (0x40aa7c). A zero header (CF) ends the walk.
 // Returns eax = the stream cursor after the last record; every other register is restored (the callees'
 // register results are threaded through the same register file as the original).
-void __cdecl FUN_0040abc1(gp4::Regs* r) {
+void __cdecl RacingLine_BuildIntoSegments_FromTrackData_ESI(gp4::Regs* r) {
     gp4::Regs st = *r;
     st.st_in = 0;
     st.st_out = 0;
@@ -102,4 +103,4 @@ void __cdecl FUN_0040abc1(gp4::Regs* r) {
     r->eax = st.ebx;                        // 0x40acff: xchg esi, ebx; mov eax, esi
     r->eflags = (r->eflags & ~0x8d5u) | (st.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0040abc1, FUN_0040abc1, "regs(esi:ptr[0x40]:layout=stream_0040abc1) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+words_008943a0+cars_0066fef0")
+GP4_IMPL(0x0040abc1, RacingLine_BuildIntoSegments_FromTrackData_ESI, "regs(esi:ptr[0x40]:layout=stream_0040abc1) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+words_008943a0+cars_0066fef0")

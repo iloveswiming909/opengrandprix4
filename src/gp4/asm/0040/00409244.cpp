@@ -22,8 +22,9 @@ static inline uint32_t logicFlags16(uint16_t value) {
 // [edi+0x60]/[edi+0x62] - 0x100 and [esi+0xb0] = [esi+0x11e], or [esi+0x11c] when x is negative.
 // Leaves eax = (high word of the clamped +0x66 value : word stored at +0xb0), ecx = the divisor,
 // edx = the remainder; the flags are those of `test word [esi+0x90], 0xffff`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00409244
-void __cdecl FUN_00409244(gp4::Regs* r) {
+void __cdecl Car_DeriveSegFractionFromLateralAndSegPos_ESI_EDI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* block = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
@@ -78,4 +79,4 @@ void __cdecl FUN_00409244(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(remainder);
     r->eflags = (r->eflags & ~0x8d5u) | logicFlags16(static_cast<uint16_t>(GP4_FIELD(int16_t, record, 0x90)));
 }
-GP4_IMPL(0x00409244, FUN_00409244, "regs(edi:ptr[0x6a]:bytes, esi:ptr[0x150]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00409244, Car_DeriveSegFractionFromLateralAndSegPos_ESI_EDI, "regs(edi:ptr[0x6a]:bytes, esi:ptr[0x150]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of)")

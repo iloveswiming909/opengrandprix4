@@ -18,8 +18,9 @@ static inline uint32_t resultFlags(uint32_t result) {
 // the 32-bit root at 0x004010f3. Otherwise the value is normalised by shifts of 2 until its top
 // two bits are not both clear, halved, and refined by four Newton steps (each a 64/32 division
 // by the running estimate), then shifted back. Every register except eax is preserved.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040113f
-void __cdecl FUN_0040113f(gp4::Regs* r) {
+void __cdecl Math_ISqrt64(gp4::Regs* r) {
     uint32_t high = r->edx;
     uint32_t low = r->eax;
 
@@ -72,4 +73,4 @@ void __cdecl FUN_0040113f(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040113f, FUN_0040113f, "regs(eax:u32, edx:u32) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0040113f, Math_ISqrt64, "regs(eax:u32, edx:u32) -> (eax, cf, pf, af, zf, sf, of)")

@@ -31,8 +31,9 @@ static inline int32_t magnitude(int32_t value) {
 // magnitude of the two dwords at +0x24/+0x28 of record ebx in the 0x78-byte table at 0x0063bd7c,
 // scaled by [0x006f2bec] >> 22. ebx and edx are preserved; the flags are those of the final
 // shift (SHL by 16 or SHRD by 22).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00408271
-void __cdecl FUN_00408271(gp4::Regs* r) {
+void __cdecl Car_GetWheelSpinRate_EDXwheel_EBXbody_RetEAX(gp4::Regs* r) {
     const int32_t index = static_cast<int32_t>(r->ebx);
     uint32_t result;
     uint32_t flags;
@@ -74,4 +75,4 @@ void __cdecl FUN_00408271(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00408271, FUN_00408271, "regs(ebx:i32[-1..21], edx:u32[0..32], esi:ptr[0x260]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_00408271")
+GP4_IMPL(0x00408271, Car_GetWheelSpinRate_EDXwheel_EBXbody_RetEAX, "regs(ebx:i32[-1..21], edx:u32[0..32], esi:ptr[0x260]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_00408271")

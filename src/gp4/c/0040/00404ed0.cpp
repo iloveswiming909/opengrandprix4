@@ -39,8 +39,9 @@ static inline uint32_t testFlags8(uint8_t result) {
     return parityFlag8(result) | (result == 0u ? 0x40u : 0u) | ((result & 0x80u) != 0u ? 0x80u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00404ed0
-void __cdecl FUN_00404ed0(gp4::Regs* r) {
+void __cdecl CornerSpeed_CalcBankingSinSigned(gp4::Regs* r) {
     uint8_t* obj = reinterpret_cast<uint8_t*>(GP4_GLOBAL(uint32_t, 0x00602d84));
     uint32_t result = 0;
     uint32_t flags = zeroLogicFlags();
@@ -88,4 +89,4 @@ void __cdecl FUN_00404ed0(gp4::Regs* r) {
     r->edi = edi;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00404ed0, FUN_00404ed0, "regs(edi:u32, edx:u32) -> (eax, edx, edi, cf, pf, af, zf, sf, of); globals=layout=state_00404ed0")
+GP4_IMPL(0x00404ed0, CornerSpeed_CalcBankingSinSigned, "regs(edi:u32, edx:u32) -> (eax, edx, edi, cf, pf, af, zf, sf, of); globals=layout=state_00404ed0")

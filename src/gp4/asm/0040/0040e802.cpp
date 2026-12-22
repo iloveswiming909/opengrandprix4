@@ -22,10 +22,11 @@ static inline uint32_t subtractionFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040e802
 // Returns eax = a per-record value (dword +0x274, or global 0x66d814 minus it) with CF = 1 when the
 // record qualifies (flag 0x80 in byte +0x26b and mode byte +0xe4 is not 1); otherwise eax = 0, CF = 0.
-void __cdecl FUN_0040e802(gp4::Regs* r) {
+void __cdecl PitStop_GetStopwatchTimeForHud_CF(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t kClearedFlags = ~0x8d5u;
 
@@ -63,4 +64,4 @@ void __cdecl FUN_0040e802(gp4::Regs* r) {
     r->eax = value;
     r->eflags = (r->eflags & kClearedFlags) | flags;
 }
-GP4_IMPL(0x0040e802, FUN_0040e802, "regs(esi:ptr[0x27c]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040e802, PitStop_GetStopwatchTimeForHud_CF, "regs(esi:ptr[0x27c]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

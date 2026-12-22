@@ -9,9 +9,11 @@ struct UnknownBody_004022b5 {
 };
 
 // Reads three doubles from the body block at edx + 0xa0 / 0xa8 / 0xb0 and stores them rounded
-// (FISTP, current rounding mode) to the integer globals DAT_00622bdc/be0/be4.
+// (FISTP, current rounding mode) to the integer globals g_nRotMatD_IntVecOuter_X/be0/be4.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nRotMatD_IntVecOuter_X.
 // FUNCTION: GP4 0x004022b5
-void __cdecl FUN_004022b5(gp4::Regs* r) {
+void __cdecl RotMatD_StoreOuterVecToInt_EDX(gp4::Regs* r) {
     const UnknownBody_004022b5* body = (const UnknownBody_004022b5*)r->edx;
 
     const double a = body->UnknownA0;
@@ -22,4 +24,4 @@ void __cdecl FUN_004022b5(gp4::Regs* r) {
     GP4_GLOBAL(int32_t, 0x00622be0) = gp4::x87::fistp32(b);
     GP4_GLOBAL(int32_t, 0x00622be4) = gp4::x87::fistp32(c);
 }
-GP4_IMPL(0x004022b5, FUN_004022b5, "regs(edx:ptr[0xb8]:f64) -> (); globals=fuzz:i32")
+GP4_IMPL(0x004022b5, RotMatD_StoreOuterVecToInt_EDX, "regs(edx:ptr[0xb8]:f64) -> (); globals=fuzz:i32")

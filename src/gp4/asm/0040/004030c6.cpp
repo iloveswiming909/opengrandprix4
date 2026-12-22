@@ -34,8 +34,9 @@ static inline uint32_t additionFlags32(uint32_t left, uint32_t right) {
         | ((~(left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004030c6
-void __cdecl FUN_004030c6(gp4::Regs* r) {
+void __cdecl Car_InterpRacingLineHeading_ESI_EDI(gp4::Regs* r) {
     Unknown_004030c6_Record* record = reinterpret_cast<Unknown_004030c6_Record*>(r->esi);
     const int16_t* pair = reinterpret_cast<const int16_t*>(r->edi);
     const Unknown_004030c6_Source* source = record->Unknown1B8;
@@ -58,4 +59,4 @@ void __cdecl FUN_004030c6(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(static_cast<uint64_t>(product) >> 32);
     r->eflags = (r->eflags & ~0x8d5u) | additionFlags32(scaled, static_cast<uint32_t>(start));
 }
-GP4_IMPL(0x004030c6, FUN_004030c6, "regs(edi:ptr[0x168]:bytes, esi:ptr[0x41e]:layout=rec_004030c6) -> (eax, ecx, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x004030c6, Car_InterpRacingLineHeading_ESI_EDI, "regs(edi:ptr[0x168]:bytes, esi:ptr[0x41e]:layout=rec_004030c6) -> (eax, ecx, edx, cf, pf, af, zf, sf, of)")

@@ -6,8 +6,9 @@
 // from [0x00891500] up to [0x00866ef8] (stride 0x160) fills its 8-byte row at
 // 0x00604435 + 8 * word[rec+0x7a]: word +4 = the track position (word[rec+0x1a] & 0x7ff) mapped by
 // 0x00405985, minus the lap length [0x00868558] when it is not below it (signed), word +6 = cx << 8.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040d9e6
-void __cdecl FUN_0040d9e6(gp4::Regs* r) {
+void __cdecl PitLane_BuildPitScalePosTable(gp4::Regs* r) {
     gp4::Regs s = *r;
     GP4_GLOBAL(uint32_t, 0x00604424) = GP4_GLOBAL(uint32_t, 0x00891500);
     s.eax = GP4_GLOBAL(uint32_t, 0x00866f00);
@@ -41,4 +42,4 @@ void __cdecl FUN_0040d9e6(gp4::Regs* r) {
     // cmp edi, [0x00866ef8] with equal operands
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0040d9e6, FUN_0040d9e6, "regs(edx:u32) -> (cf, pf, af, zf, sf, of); globals=layout=state_0040d8a5+pit_0040d9e6")
+GP4_IMPL(0x0040d9e6, PitLane_BuildPitScalePosTable, "regs(edx:u32) -> (cf, pf, af, zf, sf, of); globals=layout=state_0040d8a5+pit_0040d9e6")

@@ -1,9 +1,10 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040baa8
 // Saves and restores eax/ebp/edx; the flags that escape are those of the
 // "cmp eax, 0x12c" after the upper clamp.
-void __cdecl FUN_0040baa8(gp4::Regs* r) {
+void __cdecl WeatherFc_CalcHorizonTime_300to1800(gp4::Regs* r) {
     const int32_t factor = GP4_GLOBAL(int32_t, 0x0062d238);
     const uint32_t index = GP4_GLOBAL(uint16_t, 0x007ad89e);
     const int32_t firstScale = static_cast<int32_t>((4u - index) * 0x140u + 0x4200u);
@@ -44,4 +45,4 @@ void __cdecl FUN_0040baa8(gp4::Regs* r) {
         | ((((value ^ 0x12cu) & (value ^ result)) >> 31) << 11);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040baa8, FUN_0040baa8, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040baa8, WeatherFc_CalcHorizonTime_300to1800, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -38,12 +38,14 @@ static inline uint32_t addFlags16(uint32_t left, uint32_t right) {
 }
 
 // ax = a 16-bit target value, esi = record. Tries the slots cl = 1..byte[esi+0x1cd]: each slot's
-// 0x41242f ratio times the target (Q14) minus DAT_00603834, absolute value, and keeps the slot
-// with the smallest result (the first on ties). DAT_0062fbfc = best slot (or 9 when the target is
+// 0x41242f ratio times the target (Q14) minus g_wDrvAid_SuggestedGearTargetRpm, absolute value, and keeps the slot
+// with the smallest result (the first on ties). g_nDrvAid_SuggestedGearCalc = best slot (or 9 when the target is
 // outside [-0x8000, 0x6000) or at least 0x7700). A pushal ... popal wrapper: every register is
 // restored; the flags are those of the last flag writer (compare of ax, or the final add ax, 1).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nDrvAid_SuggestedGearCalc, g_wDrvAid_SuggestedGearTargetRpm.
 // FUNCTION: GP4 0x0040f833
-void __cdecl FUN_0040f833(gp4::Regs* r) {
+void __cdecl DrvAid_CalcSuggestedGear(gp4::Regs* r) {
     const Unknown_0040f833* body = reinterpret_cast<const Unknown_0040f833*>(static_cast<uintptr_t>(r->esi));
     const int16_t target = static_cast<int16_t>(r->eax & 0xffffu);
 
@@ -82,4 +84,4 @@ void __cdecl FUN_0040f833(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x0062fbfc) = static_cast<uint32_t>(bestSlot) + 1u;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags16(bestSlot, 1u);
 }
-GP4_IMPL(0x0040f833, FUN_0040f833, "regs(eax:u32, esi:ptr[0x258]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040f833, DrvAid_CalcSuggestedGear, "regs(eax:u32, esi:ptr[0x258]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

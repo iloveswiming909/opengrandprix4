@@ -1,14 +1,16 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bMath_Div64_OverflowByte, g_wMath_Div64_ResultSign, g_wMath_Div64_SignedMode.
 // FUNCTION: GP4 0x00409e29
 // 64-bit / 32-bit unsigned or signed division with 16-bit registers: dividend cx:bx:dx:ax (ax lowest),
-// divisor si:di. Signed mode when the word at DAT_00623e14 is negative (the sign of the quotient is
-// kept in DAT_00623e10 = si ^ cx). Quotient in dx:ax, remainder in cx:bx. When the high dword of the
+// divisor si:di. Signed mode when the word at g_wMath_Div64_SignedMode is negative (the sign of the quotient is
+// kept in g_wMath_Div64_ResultSign = si ^ cx). Quotient in dx:ax, remainder in cx:bx. When the high dword of the
 // dividend (cx:bx) is >= the divisor the quotient does not fit and the routine returns early with
-// the byte DAT_00623e16 = 0xe0 and the (sign-corrected) operands unchanged otherwise.
+// the byte g_bMath_Div64_OverflowByte = 0xe0 and the (sign-corrected) operands unchanged otherwise.
 // The routine ends with `add esp, 0x20`, so the flags it returns (all clear except PF) come from
 // the stack pointer, not from the data.
-void __cdecl FUN_00409e29(gp4::Regs* r) {
+void __cdecl Math_Div64by32_Core(gp4::Regs* r) {
     uint16_t ax = static_cast<uint16_t>(r->eax);
     uint16_t dx = static_cast<uint16_t>(r->edx);
     uint16_t bx = static_cast<uint16_t>(r->ebx);
@@ -77,4 +79,4 @@ void __cdecl FUN_00409e29(gp4::Regs* r) {
     r->edi = (r->edi & 0xffff0000u) | di;
     r->eflags = r->eflags & ~0x8d5u;
 }
-GP4_IMPL(0x00409e29, FUN_00409e29, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32) -> (eax,ebx,ecx,edx,esi,edi,cf,pf,af,zf,sf,of); globals=fuzz:i32")
+GP4_IMPL(0x00409e29, Math_Div64by32_Core, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32) -> (eax,ebx,ecx,edx,esi,edi,cf,pf,af,zf,sf,of); globals=fuzz:i32")

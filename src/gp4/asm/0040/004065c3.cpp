@@ -40,8 +40,9 @@ static inline int32_t wrapAdd(int32_t a, int32_t b) {
 // line, with the opposite sign, stored at 0x00629edc[ebx]; when it is not negative the foot of the
 // perpendicular goes to 0x00629ee4/0x00629eec[ebx] and the difference vector to 0x00629ef4/0x00629efc[ebx],
 // CF = 1. A negative distance stores nothing more and gives CF = 0. All registers are restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004065c3
-void __cdecl FUN_004065c3(gp4::Regs* r) {
+void __cdecl TrackSeg_DistBeyondBoundaryLine_NegSide_CF(gp4::Regs* r) {
     const Unknown_004065c3* body = reinterpret_cast<const Unknown_004065c3*>(static_cast<uintptr_t>(r->edi));
     const uint32_t slot = r->ebx;
 
@@ -91,4 +92,4 @@ void __cdecl FUN_004065c3(gp4::Regs* r) {
         | ((((left ^ right) & (left ^ diff)) & 0x80000000u) != 0u ? 0x800u : 0u);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004065c3, FUN_004065c3, "regs(edi:ptr[0x136]:bytes, ebx:u32[0..1]) -> (cf, pf, af, zf, sf, of); globals=layout=state_004067ea")
+GP4_IMPL(0x004065c3, TrackSeg_DistBeyondBoundaryLine_NegSide_CF, "regs(edi:ptr[0x136]:bytes, ebx:u32[0..1]) -> (cf, pf, af, zf, sf, of); globals=layout=state_004067ea")

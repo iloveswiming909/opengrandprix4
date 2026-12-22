@@ -37,8 +37,9 @@ static inline void setFlags(gp4::Regs& s, uint32_t flags) {
 // Dispatches on the segment flag bits +0x12 (bit 0, bit 1) and +0x64 (bits 0, 1) and the car flag
 // bytes, running the original car-event routines. The register file is threaded through every
 // callee; the flags at the end are those of the last flag writer (here or in the last callee).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040f1d1
-void __cdecl FUN_0040f1d1(gp4::Regs* r) {
+void __cdecl Timing_CheckTimingLinesForCar(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint8_t* seg = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->edi));
 
@@ -226,4 +227,4 @@ void __cdecl FUN_0040f1d1(gp4::Regs* r) {
     r->ebp = s.ebp;
     r->eflags = (r->eflags & ~kArithFlags) | (s.eflags & kArithFlags);
 }
-GP4_IMPL(0x0040f1d1, FUN_0040f1d1, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:ptr[0x420]:layout=car_004129fa+rec_0040e84e+rec_0040e9ac+rec_0040ee7b+rec_0040f112+rec_0040efa2+body_link_0040f19d, edi:ptr[0x6c]:bytes) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0040e9ac+state_0040edc3+state_0040ee7b+carno_0066ff6c+order_00675958+state_0040f06c+state_0040efa2+state_0040e949+state_0040e84e+state_004327cd+state_0040eb6b+state_0040ed29+state_0040f112+counter_0040f0dd+ring_008943a0+words_008943a0+ptr_0086850c+geom_008943a0")
+GP4_IMPL(0x0040f1d1, Timing_CheckTimingLinesForCar, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:ptr[0x420]:layout=car_004129fa+rec_0040e84e+rec_0040e9ac+rec_0040ee7b+rec_0040f112+rec_0040efa2+body_link_0040f19d, edi:ptr[0x6c]:bytes) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0040e9ac+state_0040edc3+state_0040ee7b+carno_0066ff6c+order_00675958+state_0040f06c+state_0040efa2+state_0040e949+state_0040e84e+state_004327cd+state_0040eb6b+state_0040ed29+state_0040f112+counter_0040f0dd+ring_008943a0+words_008943a0+ptr_0086850c+geom_008943a0")

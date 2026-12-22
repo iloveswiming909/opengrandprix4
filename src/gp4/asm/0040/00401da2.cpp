@@ -1,12 +1,13 @@
 #include <gp4/gp4.h>
 #include <gp4/x87.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00401da2
 // Takes the block in EDX filled by 0x00401d80 (sin/cos pairs of three angles at +0x28/+0x30,
 // +0x38/+0x40, +0x48/+0x50) and stores the nine rotation-matrix entries at +0x58..+0x80 followed by
 // +0x88 = c*b, +0x90 = a (copy of +0x28) and +0x98 = d*b. Two products (e*a and a*f) stay on the
 // x87 stack at 80 bits and feed several outputs; every output is stored as a double.
-void __cdecl FUN_00401da2(gp4::Regs* r) {
+void __cdecl RotMatD_BuildMatrixFromSinCos_EDX(gp4::Regs* r) {
     using namespace gp4::x87;
     uint8_t* o = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edx));
 
@@ -30,4 +31,4 @@ void __cdecl FUN_00401da2(gp4::Regs* r) {
     GP4_FIELD(double, o, 0x90) = narrow(a);
     GP4_FIELD(double, o, 0x98) = narrow(d * b);
 }
-GP4_IMPL(0x00401da2, FUN_00401da2, "regs(edx:ptr[0xa0]:f64) -> ()")
+GP4_IMPL(0x00401da2, RotMatD_BuildMatrixFromSinCos_EDX, "regs(edx:ptr[0xa0]:f64) -> ()")

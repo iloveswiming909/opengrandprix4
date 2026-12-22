@@ -28,8 +28,9 @@ static inline uint32_t cmpFlags8(uint32_t left, uint32_t right) {
 // bit and asks 0x00409b38 for the partner record (CF = 0, ebx = record); the partner's byte +0x230
 // gets bit 0 as well. eax = the dword at +0x240; ebx is saved and restored. Flags are those of the
 // last flag writer on the path taken.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040b5f1
-void __cdecl FUN_0040b5f1(gp4::Regs* r) {
+void __cdecl Car_LatchRainLightIfWheelWet_ESI(gp4::Regs* r) {
     uint8_t* body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t value = GP4_FIELD(uint32_t, body, 0x240);
     r->eax = value;
@@ -58,4 +59,4 @@ void __cdecl FUN_0040b5f1(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040b5f1, FUN_0040b5f1, "regs(esi:ptr[0x248]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=layout=search_0066d82c")
+GP4_IMPL(0x0040b5f1, Car_LatchRainLightIfWheelWet_ESI, "regs(esi:ptr[0x248]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=layout=search_0066d82c")

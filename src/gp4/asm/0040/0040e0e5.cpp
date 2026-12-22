@@ -40,8 +40,9 @@ static inline int32_t sineQ14(const gp4::Regs& base, uint16_t angle) {
 //   eax = cosC*cosA*cosB + sinC*sinA*sinB   ebx = sinC*sinA*cosB + cosC*cosA*sinB
 //   ecx = cosC*sinA*cosB - sinC*cosA*sinB   edx = cosC*sinA*sinB - sinC*cosA*cosB
 // are returned in the registers (each shrd 14 step truncates); the flags are those of the last add.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040e0e5
-void __cdecl FUN_0040e0e5(gp4::Regs* r) {
+void __cdecl Quat14_FromEuler_AXyaw_BXpitch_CXroll(gp4::Regs* r) {
     const uint16_t halfA = static_cast<uint16_t>(static_cast<int16_t>(r->eax & 0xffffu) >> 1);
     const uint16_t halfB = static_cast<uint16_t>(static_cast<int16_t>(r->ebx & 0xffffu) >> 1);
     const uint16_t halfC = static_cast<uint16_t>(static_cast<int16_t>(r->ecx & 0xffffu) >> 1);
@@ -76,4 +77,4 @@ void __cdecl FUN_0040e0e5(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(third);
     r->eflags = (r->eflags & ~0x8d5u) | addFlags32(lastLeft, lastRight);
 }
-GP4_IMPL(0x0040e0e5, FUN_0040e0e5, "regs(eax:u32, ebx:u32, ecx:u32) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0040e0e5, Quat14_FromEuler_AXyaw_BXpitch_CXroll, "regs(eax:u32, ebx:u32, ecx:u32) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of)")

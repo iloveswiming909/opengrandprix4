@@ -16,8 +16,9 @@ static inline uint32_t subFlags32(uint32_t left, uint32_t right) {
         | ((((left ^ right) & (left ^ result)) & 0x80000000u) >> 20);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004088c2
-void __cdecl FUN_004088c2(gp4::Regs* r) {
+void __cdecl PitStrategy_ShiftRemainingStopLaps_EAX(gp4::Regs* r) {
     // pushal ... popal restores every register; only the byte table at esi + 0x199 and the flags
     // of the last flag writer remain.
     uint8_t* body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
@@ -64,4 +65,4 @@ void __cdecl FUN_004088c2(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004088c2, FUN_004088c2, "regs(eax:i32[-100000..100000], esi:ptr[0x1a0]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=state_004088c2")
+GP4_IMPL(0x004088c2, PitStrategy_ShiftRemainingStopLaps_EAX, "regs(eax:i32[-100000..100000], esi:ptr[0x1a0]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=state_004088c2")

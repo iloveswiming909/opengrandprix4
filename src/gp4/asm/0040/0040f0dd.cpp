@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040f0dd
-void __cdecl FUN_0040f0dd(gp4::Regs* r) {
+void __cdecl TyreSet_IncrementLapCountForCurrentSet_ESI(gp4::Regs* r) {
     const uint8_t* body = reinterpret_cast<const uint8_t*>(r->esi);
     const uint32_t rawRow = (static_cast<uint32_t>(body[0x7c]) - 1u) & 0x3fu;
     const uint32_t row = rawRow > 21u ? 21u : rawRow;
@@ -23,4 +24,4 @@ void __cdecl FUN_0040f0dd(gp4::Regs* r) {
     // IMUL of the bounded row by 44 cleared CF before the byte INC.
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040f0dd, FUN_0040f0dd, "regs(esi:ptr[0x84]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=counter_0040f0dd")
+GP4_IMPL(0x0040f0dd, TyreSet_IncrementLapCountForCurrentSet_ESI, "regs(esi:ptr[0x84]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=counter_0040f0dd")

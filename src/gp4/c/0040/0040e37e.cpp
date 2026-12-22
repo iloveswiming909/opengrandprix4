@@ -21,11 +21,12 @@ static inline uint32_t signExtend16(uint32_t v) {
     return static_cast<uint32_t>(static_cast<int32_t>(static_cast<int16_t>(v)));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040e37e
 // Three 16-bit angles (ax = a, bx = b, cx = c) through the table at 0x0040119c:
 // products of the form S/C(a) * S/C(b) * S/C(c) >> 28 come back in ebx, ecx, edx,
 // and the last table value (of c) in eax.
-void __cdecl FUN_0040e37e(gp4::Regs* r) {
+void __cdecl Quat14_FromAxisYawPitchAndHalfAngle_Dead(gp4::Regs* r) {
     const uint32_t a = r->eax & 0xffffu;
     const uint32_t b = r->ebx & 0xffffu;
     const uint32_t c = r->ecx & 0xffffu;
@@ -48,4 +49,4 @@ void __cdecl FUN_0040e37e(gp4::Regs* r) {
     r->edx = p3;
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d5u);
 }
-GP4_IMPL(0x0040e37e, FUN_0040e37e, "regs(eax:u32, ebx:u32, ecx:u32) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0040e37e, Quat14_FromAxisYawPitchAndHalfAngle_Dead, "regs(eax:u32, ebx:u32, ecx:u32) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of)")

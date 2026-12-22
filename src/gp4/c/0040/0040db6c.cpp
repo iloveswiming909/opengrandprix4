@@ -15,7 +15,7 @@ static inline uint32_t compareFlags16(uint16_t left, uint16_t right) {
         | (left < right ? 1u : 0u);
 }
 
-// Subtracts DAT_0066d88a from a word and wraps it into 0 .. DAT_00868558 (one add, one subtract).
+// Subtracts g_wRace_ProgressOriginSegIndex from a word and wraps it into 0 .. g_wTrack_MainSegLastIndex (one add, one subtract).
 // Returns the wrapped word; `flags` receives the flags of the last compare / subtract.
 static inline uint16_t wrapWord(uint16_t value, uint32_t* flags) {
     const uint16_t period = GP4_GLOBAL(uint16_t, 0x00868558);
@@ -31,14 +31,16 @@ static inline uint16_t wrapWord(uint16_t value, uint32_t* flags) {
 }
 
 // Fills the four lane words of the car at esi: +0x148/+0x14a (left lane position, fraction) and
-// +0x14c/+0x14e (right lane). With DAT_00604430 clear they are the car's words +0x68/+0x66. Otherwise
+// +0x14c/+0x14e (right lane). With g_bTrackSeg_MainTrackPosTableValid clear they are the car's words +0x68/+0x66. Otherwise
 // they come from the lane table of the car's current segment (+0x1c): behind the pit end
 // [0x00891500] from 0x00405985 (position folded by the scale) and 0x0040daeb, in front of it from the
-// table entry and 0x0040da62. Both positions are then moved by DAT_0066d88a into 0 .. DAT_00868558.
-// pushal/popal keep every register; the flags are those of the last compare (DAT_00604430 compared
+// table entry and 0x0040da62. Both positions are then moved by g_wRace_ProgressOriginSegIndex into 0 .. g_wTrack_MainSegLastIndex.
+// pushal/popal keep every register; the flags are those of the last compare (g_bTrackSeg_MainTrackPosTableValid compared
 // with zero when the lane words are plain copies).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bTrackSeg_MainTrackPosTableValid, g_wRace_ProgressOriginSegIndex, g_wTrack_MainSegLastIndex.
 // FUNCTION: GP4 0x0040db6c
-void __cdecl FUN_0040db6c(gp4::Regs* r) {
+void __cdecl Car_UpdateMainAndPitScalePositions_ESI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t flags;
 
@@ -89,4 +91,4 @@ void __cdecl FUN_0040db6c(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040db6c, FUN_0040db6c, "regs(esi:rec[0x66fef0,0x41c,0..21]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+lanes_0040da62+pend_0040daeb+state_004094e3")
+GP4_IMPL(0x0040db6c, Car_UpdateMainAndPitScalePositions_ESI, "regs(esi:rec[0x66fef0,0x41c,0..21]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+lanes_0040da62+pend_0040daeb+state_004094e3")

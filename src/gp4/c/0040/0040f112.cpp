@@ -42,8 +42,9 @@ static inline uint32_t decFlags32(uint32_t before, uint32_t result) {
         | (before == 0x80000000u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040f112
-void __cdecl FUN_0040f112(gp4::Regs* r) {
+void __cdecl LapChart_RecordCarAtLapEnd_ESI(gp4::Regs* r) {
     const uint8_t* body = reinterpret_cast<const uint8_t*>(r->esi);
     uint8_t* table = GP4_ARRAY(uint8_t, 0x007c3260);
     uint32_t eax = r->eax;
@@ -103,4 +104,4 @@ void __cdecl FUN_0040f112(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040f112, FUN_0040f112, "regs(esi:ptr[0x428]:layout=rec_0040f112, eax:u32, ecx:u32, edx:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=state_0040f112")
+GP4_IMPL(0x0040f112, LapChart_RecordCarAtLapEnd_ESI, "regs(esi:ptr[0x428]:layout=rec_0040f112, eax:u32, ecx:u32, edx:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=state_0040f112")

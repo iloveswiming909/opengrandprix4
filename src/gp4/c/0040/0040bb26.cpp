@@ -1,5 +1,6 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040bb26
 // pushal ... popal routine. After 0x0040baa8 (which sets the clamped factor 0x00622778) the grid
 // size n = ((0x0062250c * 0x00622778) >> 17 + 1) >> 1 (at least 1) is stored to 0x006227ac and
@@ -9,7 +10,7 @@
 // (ebp = 2n passes). The accumulators are then divided by n << 10 and clamped to 0xb0 (pair at
 // 0x0063b8a0) and 0x70 (pair at 0x0063b8a8). Registers are restored by popal; only the flags of
 // the final "cmp ecx, 2" (equal: ZF and PF) escape.
-void __cdecl FUN_0040bb26(gp4::Regs* r) {
+void __cdecl WeatherFc_ForecastTrackWetness_2Windows(gp4::Regs* r) {
     gp4::Regs c = *r;
 
     gp4::call_regs(0x0040baa8, c);
@@ -77,4 +78,4 @@ void __cdecl FUN_0040bb26(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0040bb26, FUN_0040bb26, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_0040b99a+map_0040c43b+state_0040bb26")
+GP4_IMPL(0x0040bb26, WeatherFc_ForecastTrackWetness_2Windows, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_0040b99a+map_0040c43b+state_0040bb26")

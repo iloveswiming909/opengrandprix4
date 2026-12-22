@@ -30,8 +30,9 @@ static inline int32_t polynomialQ14(int32_t m) {
 // Q14 series evaluated at the angle-like argument in eax: for |eax| < 0x1000 the polynomial of eax, otherwise
 // the polynomial of eax & 0xfff times the table entry [0x623cbc + 4*(clamp(eax >> 12, -40, 31) + 40)].
 // ebp/ecx/edx are saved and restored; the result is left in eax.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00401bc2
-void __cdecl FUN_00401bc2(gp4::Regs* r) {
+void __cdecl Math_Exp_Fix14_EAX_RetEAX_Unused(gp4::Regs* r) {
     const int32_t arg = static_cast<int32_t>(r->eax);
     const uint32_t magnitude = arg < 0 ? 0u - static_cast<uint32_t>(arg) : static_cast<uint32_t>(arg);
 
@@ -64,4 +65,4 @@ void __cdecl FUN_00401bc2(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00401bc2, FUN_00401bc2, "regs(eax:i32[-0x40000..0x40000]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00401bc2, Math_Exp_Fix14_EAX_RetEAX_Unused, "regs(eax:i32[-0x40000..0x40000]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

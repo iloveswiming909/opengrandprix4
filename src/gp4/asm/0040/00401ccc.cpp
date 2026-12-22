@@ -29,11 +29,12 @@ static inline uint32_t fucomFlags(bool unordered, bool less, bool equal) {
     return 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00401ccc
 // st0 = limit, st1 = divisor, st2 = dividend on entry; one value on exit:
 // dividend / divisor when its magnitude is below the limit, else the limit
 // carrying the sign of the ratio (of the dividend when the divisor is zero).
-void __cdecl FUN_00401ccc(gp4::Regs* r) {
+void __cdecl Math_FpuDivClamp(gp4::Regs* r) {
     const Ext limit = gp4::x87::in_st(r, 0);
     const Ext divisor = gp4::x87::in_st(r, 1);
     const Ext dividend = gp4::x87::in_st(r, 2);
@@ -74,4 +75,4 @@ void __cdecl FUN_00401ccc(gp4::Regs* r) {
     gp4::x87::set_out_st(r, 0, result);
     r->eflags = (r->eflags & ~0xd5u) | flags;
 }
-GP4_IMPL(0x00401ccc, FUN_00401ccc, "regs(st0:f64, st1:f64, st2:f64) -> (st0, cf, pf, af, zf, sf)")
+GP4_IMPL(0x00401ccc, Math_FpuDivClamp, "regs(st0:f64, st1:f64, st2:f64) -> (st0, cf, pf, af, zf, sf)")

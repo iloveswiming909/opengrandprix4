@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00408438
-void __cdecl FUN_00408438(gp4::Regs* r) {
+void __cdecl Car_IsTiltedOver30DegInFreeMode_RetEAX_Unused(gp4::Regs* r) {
     const uint8_t* record = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t flags;
     uint32_t result;
@@ -38,4 +39,4 @@ void __cdecl FUN_00408438(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00408438, FUN_00408438, "regs(esi:ptr[0xed]:bytes) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00408438, Car_IsTiltedOver30DegInFreeMode_RetEAX_Unused, "regs(esi:ptr[0xed]:bytes) -> (eax, cf, pf, af, zf, sf, of)")

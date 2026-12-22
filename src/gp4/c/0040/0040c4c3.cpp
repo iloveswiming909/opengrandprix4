@@ -14,8 +14,9 @@ static inline uint32_t subtractionFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040c4c3
-void __cdecl FUN_0040c4c3(gp4::Regs* r) {
+void __cdecl RainMap_GetWrappedScrollOffset_RetEAX_EDX(gp4::Regs* r) {
     const uint32_t base = GP4_GLOBAL(uint32_t, 0x0062aca4) << 23;
     const uint32_t maskX = (GP4_GLOBAL(uint32_t, 0x0062aca4) << 24) - 1u;
     const uint32_t maskY = (GP4_GLOBAL(uint32_t, 0x0062aca8) << 24) - 1u;
@@ -29,4 +30,4 @@ void __cdecl FUN_0040c4c3(gp4::Regs* r) {
     r->edx = shiftedY - 0x1000000u;
     r->eflags = (r->eflags & ~0x8d5u) | subtractionFlags32(shiftedY, 0x1000000u);
 }
-GP4_IMPL(0x0040c4c3, FUN_0040c4c3, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=map_0062aca4")
+GP4_IMPL(0x0040c4c3, RainMap_GetWrappedScrollOffset_RetEAX_EDX, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=map_0062aca4")

@@ -26,11 +26,13 @@ static inline uint32_t subFlags(uint32_t left, uint32_t right) {
 
 
 // Distance of the position computed by 0x403800 (edi) from a window edge of the record at edi:
-// sign bit set in DAT_00868582: eax = position - (word(+0x60) + 0x50); otherwise
+// sign bit set in g_bTrack_PitSideSignFlag: eax = position - (word(+0x60) + 0x50); otherwise
 // eax = (word(+0x62) + 0x50) - position. edx is saved and restored; the flags are those of the
 // final add / sub.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bTrack_PitSideSignFlag.
 // FUNCTION: GP4 0x00405e45
-void __cdecl FUN_00405e45(gp4::Regs* r) {
+void __cdecl PitLane_CalcLateralShiftMainToPitLine_EDI_RetEAX(gp4::Regs* r) {
     const TrackSector* rec = reinterpret_cast<const TrackSector*>(static_cast<uintptr_t>(r->edi));
 
     gp4::Regs callee = *r;
@@ -54,4 +56,4 @@ void __cdecl FUN_00405e45(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00405e45, FUN_00405e45, "regs(edi:ptr[0x70]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00405e45, PitLane_CalcLateralShiftMainToPitLine_EDI_RetEAX, "regs(edi:ptr[0x70]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -29,6 +29,7 @@ static __declspec(noinline) void updateWithStep(gp4::Regs& c) {
     gp4::call_regs(0x0040bd5f, c);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040bfcf
 // Advances the track-surface warm-up by ([0x0063b818] + [0x0062282c]) >> 16 segments: the 16-bit
 // remainder stays in [0x0063b818]; the segment offset [0x0063b814] walks the 0x160-byte records at
@@ -39,7 +40,7 @@ static __declspec(noinline) void updateWithStep(gp4::Regs& c) {
 // [0x0062ac99] != 0xff; every segment ends with 0x40c0ae. Registers are threaded through the
 // callees exactly like the original (ebx/ebp/edx/eax leak out); the flags that escape are those of
 // the final "sub edi, 0x8943a0" (or of "shr ecx, 0x10" when no segment is due).
-void __cdecl FUN_0040bfcf(gp4::Regs* r) {
+void __cdecl TrackWet_SweepSegmentsForStep(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -103,4 +104,4 @@ void __cdecl FUN_0040bfcf(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040bfcf, FUN_0040bfcf, "regs(ebx:u32, ebp:u32) -> (eax, ebx, ecx, edx, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0+map_0040c43b+ring_0040c0ae+state_0040bec7+state_0040bd5f+state_0040bce6+step_0040bfcf")
+GP4_IMPL(0x0040bfcf, TrackWet_SweepSegmentsForStep, "regs(ebx:u32, ebp:u32) -> (eax, ebx, ecx, edx, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0+map_0040c43b+ring_0040c0ae+state_0040bec7+state_0040bd5f+state_0040bce6+step_0040bfcf")

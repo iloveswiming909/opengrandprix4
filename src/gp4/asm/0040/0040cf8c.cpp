@@ -21,11 +21,13 @@ static inline uint32_t logicFlags32(uint32_t result) {
     return parityFlag(result) | (result == 0u ? 0x40u : 0u) | ((result >> 24) & 0x80u);
 }
 
-// Signed distance (edx - eax) with the dead zone DAT_00866ec4 removed beyond DAT_00866ed8,
+// Signed distance (edx - eax) with the dead zone g_dwTrackSeg_MainLastSegOffsetFromBase removed beyond g_dwTrackSeg_MainHalfLapOffset,
 // divided by 0x160 (quotient in eax, remainder in edx). The flags are those of the last or / neg
 // before the idiv, which leaves them untouched; ebp is saved and restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dwTrackSeg_MainHalfLapOffset, g_dwTrackSeg_MainLastSegOffsetFromBase.
 // FUNCTION: GP4 0x0040cf8c
-void __cdecl FUN_0040cf8c(gp4::Regs* r) {
+void __cdecl TrackSeg_MainSegDiff_EDXminusEAX_Wrapped_RetEAX(gp4::Regs* r) {
     const uint32_t difference = r->edx - r->eax;
     uint32_t magnitude = difference;
     if (static_cast<int32_t>(difference) < 0) {
@@ -50,4 +52,4 @@ void __cdecl FUN_0040cf8c(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(remainder);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040cf8c, FUN_0040cf8c, "regs(eax:u32, edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040cf8c, TrackSeg_MainSegDiff_EDXminusEAX_Wrapped_RetEAX, "regs(eax:u32, edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

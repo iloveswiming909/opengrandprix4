@@ -10,8 +10,9 @@ static inline uint32_t parityFlag(uint32_t value) {
 
 // Clamps the index in eax to 0..21 and returns the address of that 0x41c-byte record of the
 // table at 0x0066fef0. The flags left behind are those of the final "add eax, 0x66fef0".
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040838c
-void __cdecl FUN_0040838c(gp4::Regs* r) {
+void __cdecl Cars_GetElementPtrByIndex(gp4::Regs* r) {
     int32_t index = static_cast<int32_t>(r->eax);
     if (index < 0) index = 0;
     if (index > 0x15) index = 0x15;
@@ -30,4 +31,4 @@ void __cdecl FUN_0040838c(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040838c, FUN_0040838c, "regs(eax:i32[-8..40]) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0040838c, Cars_GetElementPtrByIndex, "regs(eax:i32[-8..40]) -> (eax, cf, pf, af, zf, sf, of)")

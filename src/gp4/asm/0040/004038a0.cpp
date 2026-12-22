@@ -44,8 +44,9 @@ static inline uint32_t interpolate(uint32_t start, uint32_t end, int32_t factor)
     return static_cast<uint32_t>(static_cast<uint64_t>(product) >> 14) + start;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004038a0
-void __cdecl FUN_004038a0(gp4::Regs* r) {
+void __cdecl TrackSeg_CalcPitSideEdgeLat_EntryMargin_EDI_EAXfrac(gp4::Regs* r) {
     // push ebp/ecx/edx ... pop: only eax and the flags of the final add/sub change.
     const Unknown_004038a0_Owner* owner = reinterpret_cast<const Unknown_004038a0_Owner*>(static_cast<uintptr_t>(r->edi));
     const int32_t factor = static_cast<int32_t>(r->eax);
@@ -68,4 +69,4 @@ void __cdecl FUN_004038a0(gp4::Regs* r) {
     r->eax = value;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004038a0, FUN_004038a0, "regs(eax:i32, edi:ptr[0x1d0]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004038a0, TrackSeg_CalcPitSideEdgeLat_EntryMargin_EDI_EAXfrac, "regs(eax:i32, edi:ptr[0x1d0]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

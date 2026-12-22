@@ -32,8 +32,9 @@ static inline int32_t mulQ14(int32_t a, int32_t b) {
 // storing the signed distance at 0x00629edc[ebx], the foot at 0x00629ee4/0x00629eec[ebx] and
 // the difference vector at 0x00629ef4/0x00629efc[ebx]. CF = 1 when the foot was stored; CF = 0
 // (and nothing else stored) when the distance is negative. All registers are restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004066be
-void __cdecl FUN_004066be(gp4::Regs* r) {
+void __cdecl TrackSeg_DistBeyondBoundaryLine_PosSide_CF(gp4::Regs* r) {
     const Unknown_004066be* body = reinterpret_cast<const Unknown_004066be*>(static_cast<uintptr_t>(r->edi));
     const uint32_t slot = r->ebx;
 
@@ -87,4 +88,4 @@ void __cdecl FUN_004066be(gp4::Regs* r) {
         | ((((left ^ right) & (left ^ diff)) & 0x80000000u) != 0u ? 0x800u : 0u);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004066be, FUN_004066be, "regs(edi:ptr[0x136]:bytes, ebx:u32[0..1]) -> (cf, pf, af, zf, sf, of); globals=layout=state_004067ea")
+GP4_IMPL(0x004066be, TrackSeg_DistBeyondBoundaryLine_PosSide_CF, "regs(edi:ptr[0x136]:bytes, ebx:u32[0..1]) -> (cf, pf, af, zf, sf, of); globals=layout=state_004067ea")

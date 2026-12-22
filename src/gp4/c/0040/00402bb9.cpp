@@ -14,8 +14,9 @@ static inline uint32_t scaledProduct(int32_t a, int32_t b, uint32_t* high) {
 // at the end. With an all-zero vector eax = 0 and edx = the high dword of the last product, the
 // flags are those of `or eax, [0x00622b48]` (zero). Otherwise the registers and flags are those the
 // last callee leaves, with eax = the last angle.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00402bb9
-void __cdecl FUN_00402bb9(gp4::Regs* r) {
+void __cdecl RigidBody_StepOrientationBySpin(gp4::Regs* r) {
     const int32_t scale = GP4_GLOBAL(int32_t, 0x00607fa0);
     uint32_t high = 0u;
     GP4_GLOBAL(uint32_t, 0x00622b40) = scaledProduct(GP4_GLOBAL(int32_t, 0x006081ec), scale, &high);
@@ -70,4 +71,4 @@ void __cdecl FUN_00402bb9(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00402bb9, FUN_00402bb9, "regs() -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00402bb9, RigidBody_StepOrientationBySpin, "regs() -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

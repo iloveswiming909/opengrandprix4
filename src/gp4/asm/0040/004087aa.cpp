@@ -36,8 +36,9 @@ struct Unknown_004087aa_Record {
 // [0x00601388]) [+ [0x0062eca8] when bit 0 of +0x8d], [0x0062a0a0]) and +0xd6 = clamp(
 // ([0x0060138c] << 14) / +0xb2, 0x2000, 0x7000). eax = the clamped quotient, edx = the remainder,
 // ebp = the +0xb2 value; the flags are those of the final `cmp eax, 0x2000`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004087aa
-void __cdecl FUN_004087aa(gp4::Regs* r) {
+void __cdecl Car_CalcMassFromFuelWeight_ESI(gp4::Regs* r) {
     Unknown_004087aa_Record* record = reinterpret_cast<Unknown_004087aa_Record*>(static_cast<uintptr_t>(r->esi));
 
     // imul dword [0x602b4c] ; shrd eax, edx, 0x1c
@@ -78,4 +79,4 @@ void __cdecl FUN_004087aa(gp4::Regs* r) {
     r->ebp = ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004087aa, FUN_004087aa, "regs(esi:ptr[0x1a4]:layout=rec_004087aa) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_004087aa")
+GP4_IMPL(0x004087aa, Car_CalcMassFromFuelWeight_ESI, "regs(esi:ptr[0x1a4]:layout=rec_004087aa) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_004087aa")

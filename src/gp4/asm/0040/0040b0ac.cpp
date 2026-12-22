@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040b0ac
-void __cdecl FUN_0040b0ac(gp4::Regs* r) {
+void __cdecl Savegame_PackBlock630224_ToEDI(gp4::Regs* r) {
     // rep movsb: copies the block 0x630224..0x63e18c to [edi]; eax is the advanced destination.
     // The flags are those of `sub ecx, esi` (0x63e18c - 0x630224 = 0xdf68):
     // CF = AF = ZF = SF = OF = 0 and PF = 0 (0x68 has three bits set).
@@ -14,4 +15,4 @@ void __cdecl FUN_0040b0ac(gp4::Regs* r) {
     r->eax = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(destination));
     r->eflags = r->eflags & ~0x8d5u;
 }
-GP4_IMPL(0x0040b0ac, FUN_0040b0ac, "regs(edi:ptr[0xdf70]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=layout=copy_00630224; wall=900")
+GP4_IMPL(0x0040b0ac, Savegame_PackBlock630224_ToEDI, "regs(edi:ptr[0xdf70]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=layout=copy_00630224; wall=900")

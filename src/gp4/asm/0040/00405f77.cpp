@@ -37,11 +37,12 @@ static inline uint32_t cmpFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00405f77
 // al = byte +0x48 of the edi record & 3. Unless it is 1: sets bit 2 of byte +0xce and clears bit 5 of byte
 // +0xff of the esi car, then 0x0051fb4f (mode byte 0x7c2ea9 -> 0..5) and, for the value 3, 0x00441a1b.
 // The registers and flags are those the last executed instruction or callee left.
-void __cdecl FUN_00405f77(gp4::Regs* r) {
+void __cdecl Car_OnLeavePitLane_ResetFlagsAndLockTyre_ESI_EDI(gp4::Regs* r) {
     uint8_t* shape = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
@@ -62,4 +63,4 @@ void __cdecl FUN_00405f77(gp4::Regs* r) {
         gp4::call_regs(0x00441a1b, *r);
     }
 }
-GP4_IMPL(0x00405f77, FUN_00405f77, "regs(eax:u32, esi:ptr[0x100]:bytes, edi:ptr[0x50]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=state_0040ee7b+tbl_0066d94c+state_00405f77")
+GP4_IMPL(0x00405f77, Car_OnLeavePitLane_ResetFlagsAndLockTyre_ESI_EDI, "regs(eax:u32, esi:ptr[0x100]:bytes, edi:ptr[0x50]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=state_0040ee7b+tbl_0066d94c+state_00405f77")

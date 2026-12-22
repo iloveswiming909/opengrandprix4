@@ -8,7 +8,7 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
-// Sub-record at +0x18c0 of the structure pointed to by DAT_00866f08 (only the words this
+// Sub-record at +0x18c0 of the structure pointed to by g_dwPitBox_FirstBoxSegPtr (only the words this
 // routine reads).
 struct Unknown_00866f08_18c0 {
     uint8_t Unknown00[0x60];
@@ -19,15 +19,17 @@ struct Unknown_00866f08_18c0 {
     uint16_t Unknown76;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bTrack_PitSideSignFlag, g_dwPitBox_FirstBoxSegPtr, g_nPitBox_BoxDepth, g_nPitBox_BoxDepthClamped, g_nPitBox_DepthReserve, g_nPitBox_DepthScaleQ14, g_nPitBox_LateralThresholdBase, g_nPitBox_MinBoxDepth, g_nPitBox_ProfileDepthCut, g_nTrackCfg_PitBoxDepthClampedOverride, g_nTrackCfg_PitBoxDepthOverride, g_wPitBox_ScaledLateralThreshold.
 // FUNCTION: GP4 0x0040cb38
 // pushal/popal wrapper (every GPR is preserved). Derives, from the sum of two words of the
-// record (which pair is chosen by the sign of byte DAT_00868582), the value
-// DAT_00627870 = word sum + 0x50 - 0xbd - DAT_00627890 (or the override DAT_0062d2b4 when
-// non-zero), then DAT_00627894 = (DAT_00627870 << 14) / 0x5a4, the word DAT_00603b1a =
-// DAT_00603b1c * DAT_00627894 >> 14, DAT_00627874 = max(DAT_00627870, DAT_0062788c)
-// (override DAT_0062d2b8 when non-zero) and DAT_00627888 = max(0x5a4 - DAT_00627874, 0).
-// The flags are those of the final "cmp eax, 0" on 0x5a4 - DAT_00627874.
-void __cdecl FUN_0040cb38(gp4::Regs* r) {
+// record (which pair is chosen by the sign of byte g_bTrack_PitSideSignFlag), the value
+// g_nPitBox_BoxDepth = word sum + 0x50 - 0xbd - g_nPitBox_DepthReserve (or the override g_nTrackCfg_PitBoxDepthOverride when
+// non-zero), then g_nPitBox_DepthScaleQ14 = (g_nPitBox_BoxDepth << 14) / 0x5a4, the word g_wPitBox_ScaledLateralThreshold =
+// g_nPitBox_LateralThresholdBase * g_nPitBox_DepthScaleQ14 >> 14, g_nPitBox_BoxDepthClamped = max(g_nPitBox_BoxDepth, g_nPitBox_MinBoxDepth)
+// (override g_nTrackCfg_PitBoxDepthClampedOverride when non-zero) and g_nPitBox_ProfileDepthCut = max(0x5a4 - g_nPitBox_BoxDepthClamped, 0).
+// The flags are those of the final "cmp eax, 0" on 0x5a4 - g_nPitBox_BoxDepthClamped.
+void __cdecl PitBox_CalcBoxDepthAndScaleForTrack(gp4::Regs* r) {
     const Unknown_00866f08_18c0* rec = reinterpret_cast<const Unknown_00866f08_18c0*>(
         static_cast<uintptr_t>(GP4_GLOBAL(uint32_t, 0x00866f08) + 0x18c0u));
 
@@ -71,4 +73,4 @@ void __cdecl FUN_0040cb38(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040cb38, FUN_0040cb38, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_0040cb38")
+GP4_IMPL(0x0040cb38, PitBox_CalcBoxDepthAndScaleForTrack, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_0040cb38")

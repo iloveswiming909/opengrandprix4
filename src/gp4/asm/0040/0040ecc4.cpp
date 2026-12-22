@@ -12,13 +12,14 @@ struct Unknown_0040ecc4_Car {
     uint8_t Flags162;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040ecc4
 // pushal ... popal wrapper on the car record in esi: sets bit 4 of byte +0x162, stores 0x20000000
 // (0x10000000 for +0x28) into the dwords +0x28..+0x34, and fills the entry of the car number
 // ((byte +0x7c & 0x3f) - 1, at most 0x15) in the three 22-dword tables 0x00675970 / 0x006759c8 /
 // 0x00675a20, then re-sorts the order list through 0x0051ef71 and sets byte 0x00852d70 to 0x80.
 // popal restores every register; the flags are those 0x0051ef71 leaves.
-void __cdecl FUN_0040ecc4(gp4::Regs* r) {
+void __cdecl Quali_DisqualifyCarLapTimes_ESI(gp4::Regs* r) {
     Unknown_0040ecc4_Car* car = reinterpret_cast<Unknown_0040ecc4_Car*>(static_cast<uintptr_t>(r->esi));
 
     car->Flags162 = static_cast<uint8_t>(car->Flags162 | 0x10u);
@@ -43,4 +44,4 @@ void __cdecl FUN_0040ecc4(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x00852d70) = 0x80;
     r->eflags = (r->eflags & ~0x8d5u) | (call.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0040ecc4, FUN_0040ecc4, "regs(esi:ptr[0x16a]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0040ee7b+order_00675958")
+GP4_IMPL(0x0040ecc4, Quali_DisqualifyCarLapTimes_ESI, "regs(esi:ptr[0x16a]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0040ee7b+order_00675958")

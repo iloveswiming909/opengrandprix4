@@ -37,6 +37,7 @@ static inline int16_t tableWord(uint16_t angle) {
     return *reinterpret_cast<const int16_t*>(static_cast<uintptr_t>(0x007c5c5cu + offset));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00403d57
 // Rotates the point held in the two dwords 0x00934df0 (x) and 0x00934df4 (y): each is taken as
 // (dword >> 11) - the record's word (+4 / +8), times 8 (16-bit), then multiplied with the cosine and
@@ -44,7 +45,7 @@ static inline int16_t tableWord(uint16_t angle) {
 // complement 0x4000 - angle. The 32-bit rotated sums are stored back shifted right by 14 into the low
 // words (the high words keep the unshifted sums). Leaves ax = low word << 2, dx = the stored x word
 // (high words of eax/edx are kept) and the flags of the last rcl.
-void __cdecl FUN_00403d57(gp4::Regs* r) {
+void __cdecl TrackSeg_WorldToLocal16_TmpPoint_EDI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     uint16_t& xLow = GP4_GLOBAL(uint16_t, 0x00934df0);
     uint16_t& xHigh = GP4_GLOBAL(uint16_t, 0x00934df2);
@@ -107,4 +108,4 @@ void __cdecl FUN_00403d57(gp4::Regs* r) {
     r->edx = (r->edx & 0xffff0000u) | dx;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00403d57, FUN_00403d57, "regs(eax:u32, edx:u32, edi:ptr[0x40]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00403d57, TrackSeg_WorldToLocal16_TmpPoint_EDI, "regs(eax:u32, edx:u32, edi:ptr[0x40]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

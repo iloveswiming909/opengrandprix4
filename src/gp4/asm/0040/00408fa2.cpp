@@ -28,10 +28,12 @@ static inline uint32_t addFlags(uint32_t left, uint32_t right, uint32_t result) 
 
 // Returns the word at +0xe of the body at esi plus a correction, which is zero when bit 0 of the
 // byte at +0xe5 is set or the body is the one at DAT_00679be4. Otherwise the correction is
-// (min(word(+0x9a) * DAT_006039d4 >> 14, 0x4000) * ((int)(+0x28c * DAT_006033fc >> 24))) >> 14.
+// (min(word(+0x9a) * g_nCarDraw_SlipSpeedScale_Fix14 >> 14, 0x4000) * ((int)(+0x28c * g_nCarDraw_SlipYawScale >> 24))) >> 14.
 // edx is saved and restored; the flags are those of the final "add eax, edx".
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nCarDraw_SlipSpeedScale_Fix14, g_nCarDraw_SlipYawScale.
 // FUNCTION: GP4 0x00408fa2
-void __cdecl FUN_00408fa2(gp4::Regs* r) {
+void __cdecl CarDraw_GetYawWithSlipOffset_ESI_RetEAX(gp4::Regs* r) {
     const UnknownBody_00408fa2* body = (const UnknownBody_00408fa2*)r->esi;
 
     uint32_t correction = 0;
@@ -55,4 +57,4 @@ void __cdecl FUN_00408fa2(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(correction, base, result);
 }
-GP4_IMPL(0x00408fa2, FUN_00408fa2, "regs(esi:ptr[0x294]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00408fa2, CarDraw_GetYawWithSlipOffset_ESI_RetEAX, "regs(esi:ptr[0x294]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

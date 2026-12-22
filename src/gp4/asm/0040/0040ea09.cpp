@@ -29,8 +29,9 @@ static inline uint32_t additionFlags32(uint32_t left, uint32_t right) {
         | ((~(left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040ea09
-void __cdecl FUN_0040ea09(gp4::Regs* r) {
+void __cdecl Car_FindCarBehindInRace_ESI_RetEBX(gp4::Regs* r) {
     const Unknown_0040ea09* body = reinterpret_cast<const Unknown_0040ea09*>(r->esi);
     const uint32_t key = static_cast<uint32_t>(body->Unknown415) >> 1;
     const uint16_t limit = static_cast<uint16_t>(GP4_GLOBAL(uint16_t, 0x0066d89c) - 1u);
@@ -62,4 +63,4 @@ void __cdecl FUN_0040ea09(gp4::Regs* r) {
     r->ebx = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040ea09, FUN_0040ea09, "regs(esi:ptr[0x41d]:layout=car_0040ea09) -> (ebx, cf, pf, af, zf, sf, of); globals=layout=carno_0066ff6c")
+GP4_IMPL(0x0040ea09, Car_FindCarBehindInRace_ESI_RetEBX, "regs(esi:ptr[0x41d]:layout=car_0040ea09) -> (ebx, cf, pf, af, zf, sf, of); globals=layout=carno_0066ff6c")

@@ -65,6 +65,7 @@ static inline uint32_t mulShr6(int32_t a, int32_t b) {
     return static_cast<uint32_t>(static_cast<uint64_t>(product) >> 6);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00402db6
 // Interpolates the segment at edi and the next one (+0x160) by the car's Q14 blend word +0x66 and
 // returns: edx = height-like value (lerp of +6 << 8, + 0x7200, + (+0x278 + +0x27e) * 32, minus the
@@ -74,7 +75,7 @@ static inline uint32_t mulShr6(int32_t a, int32_t b) {
 // 0x625a9c/0x625aa0): ebp = cos*a + sin*b, eax = cos*b - sin*a (+ 0x00401315 of
 // ((+0x278 - +0x27e) << 6, [0x601334]) when the two words differ). Byte 0x625aba is cleared.
 // ebx, esi and edi are preserved; the flags are those of the final add (or of the equal compare).
-void __cdecl FUN_00402db6(gp4::Regs* r) {
+void __cdecl Car_CalcHeightPitchRollOnTrack_ESI_EDI(gp4::Regs* r) {
     const Unknown_00402db6_Car* car =
         reinterpret_cast<const Unknown_00402db6_Car*>(static_cast<uintptr_t>(r->esi));
     const Unknown_00402db6_Segment* seg =
@@ -156,4 +157,4 @@ void __cdecl FUN_00402db6(gp4::Regs* r) {
     r->ebp = first;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00402db6, FUN_00402db6, "regs(esi:ptr[0x286]:layout=car_00402db6, edi:ptr[0x18e]:layout=seg_00402db6) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tbl_00868598+gain_00403497")
+GP4_IMPL(0x00402db6, Car_CalcHeightPitchRollOnTrack_ESI_EDI, "regs(esi:ptr[0x286]:layout=car_00402db6, edi:ptr[0x18e]:layout=seg_00402db6) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tbl_00868598+gain_00403497")

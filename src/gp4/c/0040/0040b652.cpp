@@ -23,8 +23,9 @@ static inline uint32_t subFlags(uint32_t left, uint32_t right) {
 // range (from 0x00894240 up to and including the end pointer 0x00866ecc) and of the second
 // range (from the record before 0x00891500 up to and including 0x00866ef8).
 // A pushal/popal routine: only the flags of the last cmp survive.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040b652
-void __cdecl FUN_0040b652(gp4::Regs* r) {
+void __cdecl TrackWet_ResetAllSegStates(gp4::Regs* r) {
     uint32_t edi = 0x00894240u;
     do {
         gp4::Regs callee = *r;
@@ -45,4 +46,4 @@ void __cdecl FUN_0040b652(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040b652, FUN_0040b652, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=records_008943a0")
+GP4_IMPL(0x0040b652, TrackWet_ResetAllSegStates, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=records_008943a0")

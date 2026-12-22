@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040837c
-void __cdecl FUN_0040837c(gp4::Regs* r) {
+void __cdecl Car_IsOnTrackNotParkedOrRemoved_CF(gp4::Regs* r) {
     const uint8_t* record = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint8_t state = record[0x7a];
     uint32_t flags;
@@ -17,4 +18,4 @@ void __cdecl FUN_0040837c(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040837c, FUN_0040837c, "regs(esi:ptr[0x82]:bytes) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0040837c, Car_IsOnTrackNotParkedOrRemoved_CF, "regs(esi:ptr[0x82]:bytes) -> (cf, pf, af, zf, sf, of)")

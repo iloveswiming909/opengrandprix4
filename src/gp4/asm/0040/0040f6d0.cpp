@@ -24,6 +24,7 @@ static inline uint32_t scaledValue(int32_t value, int32_t factor, uint32_t* high
     return (lo >> 24) | (hi << 8);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040f6d0
 // One-shot car reset, guarded by bit 0 of byte +0xe5 (already set: return, flags of that test).
 // Otherwise it sets the bit, clears +0xac / +0x288 / word +0x23c, runs the placement step
@@ -32,7 +33,7 @@ static inline uint32_t scaledValue(int32_t value, int32_t factor, uint32_t* high
 // 0x4036ca, advances the word at +0xe by (+0x28c * [0x603400]) >> 24, runs 0x40f680 and sets the
 // flag bits +0x162 |= 2, +0x203 |= 0x40, +0xce |= 0x10, +0x203 &= 0xfd, +0x2bb = 0. pushal/popal
 // restore every register; the flags are those of the final `and`.
-void __cdecl FUN_0040f6d0(gp4::Regs* r) {
+void __cdecl Car_SwitchToFreePhysicsMode(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     const uint32_t state = GP4_FIELD(uint8_t, car, 0xe5);
@@ -86,4 +87,4 @@ void __cdecl FUN_0040f6d0(gp4::Regs* r) {
     GP4_FIELD(uint8_t, car, 0x203) &= 0xfd;
     r->eflags = (r->eflags & ~0x8d5u) | logicFlags8(GP4_FIELD(uint8_t, car, 0x203));
 }
-GP4_IMPL(0x0040f6d0, FUN_0040f6d0, "regs(esi:ptr[0x420]:layout=car_004129fa+rec_00412b88) -> (cf, pf, af, zf, sf, of); cases=400; globals=fuzz:i32+layout=trackgeo_008943a0+tbl_00868598+state_00403800+div_00403bb6+state_0040f629+lanes_0040da62+pend_0040daeb+state_004094e3+ranges_004322a6+state_0040705f+frac_0040705f+state_00407af6+state_004381ab+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+pit_00406dbb+segflag_004381ab+state_0040759e+trackfar_008943a0")
+GP4_IMPL(0x0040f6d0, Car_SwitchToFreePhysicsMode, "regs(esi:ptr[0x420]:layout=car_004129fa+rec_00412b88) -> (cf, pf, af, zf, sf, of); cases=400; globals=fuzz:i32+layout=trackgeo_008943a0+tbl_00868598+state_00403800+div_00403bb6+state_0040f629+lanes_0040da62+pend_0040daeb+state_004094e3+ranges_004322a6+state_0040705f+frac_0040705f+state_00407af6+state_004381ab+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+pit_00406dbb+segflag_004381ab+state_0040759e+trackfar_008943a0")

@@ -18,6 +18,7 @@ static inline uint32_t additionFlags32(uint32_t left, uint32_t right) {
         | ((~(left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00401c74
 // With x = eax (Q14 angle-like argument), s = 0x401bc2(x) (the Q14 series, 1.0 = 0x4000):
 //   |x| >= 0x1000: eax = ((s - 0x4000) << 14) / x, the flags are those of "shl eax, 14" (the idiv
@@ -25,7 +26,7 @@ static inline uint32_t additionFlags32(uint32_t left, uint32_t right) {
 //   |x| <  0x1000: eax = (((((x >> 2) + 0x4000) * x / 0xc000 + 0x4000) * x >> 14) >> 1) + 0x4000, the
 //                   first stages of the 0x401bc2 polynomial; the flags are those of the final add.
 // ebp, ecx and edx are saved and restored.
-void __cdecl FUN_00401c74(gp4::Regs* r) {
+void __cdecl Math_ExpM1DivX_Fix14_EAX_RetEAX_Unused(gp4::Regs* r) {
     const int32_t x = static_cast<int32_t>(r->eax);
     const uint32_t magnitude = x < 0 ? 0u - static_cast<uint32_t>(x) : static_cast<uint32_t>(x);
 
@@ -64,4 +65,4 @@ void __cdecl FUN_00401c74(gp4::Regs* r) {
     r->eax = before + 0x4000u;
     r->eflags = (r->eflags & ~0x8d5u) | additionFlags32(before, 0x4000u);
 }
-GP4_IMPL(0x00401c74, FUN_00401c74, "regs(eax:i32[-0x6000..0x6000]) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00401c74, Math_ExpM1DivX_Fix14_EAX_RetEAX_Unused, "regs(eax:i32[-0x6000..0x6000]) -> (eax, cf, pf, af, zf, sf, of)")

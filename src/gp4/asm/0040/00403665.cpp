@@ -29,8 +29,9 @@ struct Unknown_00403665 {
 // -(max(max(-word +0x16, 0), word +0x60 - 0x100) + 0x100). With both scaled by 256 the result is
 // bound + (((word +0x16 << 8) - bound) * eax >> 14). edx = high half of the 64-bit product;
 // ecx and ebp are saved and restored; the flags are those of the final "add eax, ecx".
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00403665
-void __cdecl FUN_00403665(gp4::Regs* r) {
+void __cdecl Lateral_CalcPosFromRatioAroundRacingLine_Unused(gp4::Regs* r) {
     const Unknown_00403665* block = reinterpret_cast<const Unknown_00403665*>(static_cast<uintptr_t>(r->edi));
     const int32_t current = block->Unknown16;
 
@@ -63,4 +64,4 @@ void __cdecl FUN_00403665(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(static_cast<uint64_t>(product) >> 32);
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(shifted, scaledBound, result);
 }
-GP4_IMPL(0x00403665, FUN_00403665, "regs(eax:i32, edx:i32, edi:ptr[0x70]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00403665, Lateral_CalcPosFromRatioAroundRacingLine_Unused, "regs(eax:i32, edx:i32, edi:ptr[0x70]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -21,8 +21,9 @@ static inline uint32_t negFlags32(uint32_t v) {
     return f;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040f680
-void __cdecl FUN_0040f680(gp4::Regs* r) {
+void __cdecl Car_InitAngularVelocityFromYawRate_ESI(gp4::Regs* r) {
     uint8_t* body = (uint8_t*)r->esi;
 
     uint32_t value = GP4_FIELD(uint32_t, body, 0x28c);
@@ -44,4 +45,4 @@ void __cdecl FUN_0040f680(gp4::Regs* r) {
     r->eax = 0u;
     r->eflags = (r->eflags & ~0x8d5u) | negFlags32(value);
 }
-GP4_IMPL(0x0040f680, FUN_0040f680, "regs(esi:ptr[0x294]:bytes) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0040f680, Car_InitAngularVelocityFromYawRate_ESI, "regs(esi:ptr[0x294]:bytes) -> (eax, cf, pf, af, zf, sf, of)")

@@ -20,14 +20,16 @@ static inline uint32_t compareFlags32(uint32_t left, uint32_t right) {
         | ((((left ^ right) & (left ^ result)) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dwTrackSeg_MainLastSegOffsetFromBase, g_dwTrackSeg_NearestOppositeSegPtr, g_nTrackSeg_NearestOppositeDist.
 // FUNCTION: GP4 0x0040dde6
 // pushal ... popal routine. edi = a car/ring record. Starting 50 records (0x44c0 bytes) behind the
-// ring position at edi+0x44 (wrapped by DAT_00866ec4), walks 100 records of 0x160 bytes and finds the
+// ring position at edi+0x44 (wrapped by g_dwTrackSeg_MainLastSegOffsetFromBase), walks 100 records of 0x160 bytes and finds the
 // one whose position pair (+0x118/+0x11c or +0x120/+0x124, depending on the sign of
 // byte 0x00868582, the opposite pair of the one read from edi) is nearest to edi's pair.
-// DAT_0062d2cc = nearest record, DAT_0062d2d0 = its rounded distance (also returned in eax: the pointer);
+// g_dwTrackSeg_NearestOppositeSegPtr = nearest record, g_nTrackSeg_NearestOppositeDist = its rounded distance (also returned in eax: the pointer);
 // the flags are those of "cmp [0x0062d2d0], 0x100".
-void __cdecl FUN_0040dde6(gp4::Regs* r) {
+void __cdecl TrackSeg_FindNearestOppositeSeg_EDI(gp4::Regs* r) {
     using namespace gp4::x87;
     uint8_t* self = reinterpret_cast<uint8_t*>(r->edi);
     const bool negative = static_cast<int8_t>(GP4_GLOBAL(uint8_t, 0x00868582)) < 0;
@@ -91,4 +93,4 @@ void __cdecl FUN_0040dde6(gp4::Regs* r) {
     r->eax = GP4_GLOBAL(uint32_t, 0x0062d2cc);
     r->eflags = (r->eflags & ~0x8d5u) | compareFlags32(GP4_GLOBAL(uint32_t, 0x0062d2d0), 0x100u);
 }
-GP4_IMPL(0x0040dde6, FUN_0040dde6, "regs(edi:rec[0x8943a0,0x160,0..3]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=ring_0040dde6")
+GP4_IMPL(0x0040dde6, TrackSeg_FindNearestOppositeSeg_EDI, "regs(edi:rec[0x8943a0,0x160,0..3]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=ring_0040dde6")

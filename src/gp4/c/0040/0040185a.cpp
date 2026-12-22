@@ -1,12 +1,14 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nRotVec_Ground_Y.
 // FUNCTION: GP4 0x0040185a
 // Fixed-point (Q14) dot product of two 3-vectors of 32-bit integers:
-// DAT_00623e28 = (a0*b0 >> 14) + (a1*b1 >> 14) + (a2*b2 >> 14), each product taken
+// g_nRotVec_Ground_Y = (a0*b0 >> 14) + (a1*b1 >> 14) + (a2*b2 >> 14), each product taken
 // as a signed 64-bit value and shifted with SHRD (low 32 bits only).
 // The original leaves the last product's high half in edx, the partial sum of
 // the first two terms in ebp and the flags of the final add.
-void __cdecl FUN_0040185a(gp4::Regs* r) {
+void __cdecl RotMatGround_MulVecWorldToGround_YOnly(gp4::Regs* r) {
     const int64_t p0 = (int64_t)GP4_GLOBAL(int32_t, 0x00623e30) * (int64_t)GP4_GLOBAL(int32_t, 0x00623e48);
     const int64_t p1 = (int64_t)GP4_GLOBAL(int32_t, 0x00623e34) * (int64_t)GP4_GLOBAL(int32_t, 0x00623e4c);
     const int64_t p2 = (int64_t)GP4_GLOBAL(int32_t, 0x00623e38) * (int64_t)GP4_GLOBAL(int32_t, 0x00623e50);
@@ -36,4 +38,4 @@ void __cdecl FUN_0040185a(gp4::Regs* r) {
     r->ebp = partial;
     r->eflags = fl;
 }
-GP4_IMPL(0x0040185a, FUN_0040185a, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040185a, RotMatGround_MulVecWorldToGround_YOnly, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

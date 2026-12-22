@@ -37,8 +37,9 @@ static __declspec(noinline) void rightEdge(gp4::Regs& s) { gp4::call_regs(0x0040
 // (0..3) of the state dword 0x00627940. Carry is set (stc) when the four bits are not all set and
 // either bit 0 of the state dword 0x0062793c is set or its bits 1 and 2 both are; the flags are the
 // ones of the last compare / test, with CF forced.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040d01b
-void __cdecl FUN_0040d01b(gp4::Regs* r) {
+void __cdecl PitAdj_PitSegOverlapsMainSeg_ESI_EDI_CF(gp4::Regs* r) {
     const uint32_t record = r->esi;
     const uint32_t callerEdi = r->edi;
 
@@ -93,4 +94,4 @@ void __cdecl FUN_0040d01b(gp4::Regs* r) {
     r->ebp = s.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d5u);
 }
-GP4_IMPL(0x0040d01b, FUN_0040d01b, "regs(esi:rec[0x8943a0,0x160,0..24], edi:rec[0x8943a0,0x160,0..25]) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+ptr_00627938")
+GP4_IMPL(0x0040d01b, PitAdj_PitSegOverlapsMainSeg_ESI_EDI_CF, "regs(esi:rec[0x8943a0,0x160,0..24], edi:rec[0x8943a0,0x160,0..25]) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+ptr_00627938")

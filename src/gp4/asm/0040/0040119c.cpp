@@ -8,9 +8,10 @@ static inline uint32_t parityFlag8(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040119c
 // ax = 16-bit angle: linear interpolation between neighbouring words of the table at 0x007c5c5c.
-void __cdecl FUN_0040119c(gp4::Regs* r) {
+void __cdecl Math_GetCos_BAM(gp4::Regs* r) {
     uint32_t angle = r->eax & 0xffffu;
     if ((angle & 0x8000u) != 0u) angle = (0u - angle) & 0xffffu;
 
@@ -38,4 +39,4 @@ void __cdecl FUN_0040119c(gp4::Regs* r) {
     r->eax = (r->eax & 0xffff0000u) | result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040119c, FUN_0040119c, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0040119c, Math_GetCos_BAM, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of)")

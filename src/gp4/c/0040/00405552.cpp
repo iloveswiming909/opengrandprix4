@@ -38,6 +38,7 @@ static __declspec(noinline) uint32_t probe(const gp4::Regs* entry, uint32_t ebx,
     return call.eax;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00405552
 // Binary search for the scale [0x00604124] (starting from the word [0x00604116], step half of it) at
 // which the response of 0x004054e6 for the car in esi reaches the target in ecx: the scale is
@@ -46,7 +47,7 @@ static __declspec(noinline) uint32_t probe(const gp4::Regs* entry, uint32_t ebx,
 // below [0x00604130], when two responses differ by no more than [0x0060412c], or when the response
 // is within [0x00604128] of the target. Returns the scale in eax and the last step in ebp; ebx, ecx,
 // edx, edi and [0x006030d0] are restored, the flags are those of the comparison that ended the search.
-void __cdecl FUN_00405552(gp4::Regs* r) {
+void __cdecl CornerSpeed_FindBrakeShareForCurvature_ECX_RetEAX(gp4::Regs* r) {
     const uint32_t target = r->ecx;
     const uint32_t savedBias = GP4_GLOBAL(uint32_t, 0x006030d0);
 
@@ -98,4 +99,4 @@ void __cdecl FUN_00405552(gp4::Regs* r) {
     r->ebp = step;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00405552, FUN_00405552, "regs(ecx:i32[0..0x4400], esi:rec[0x66fef0,0x41c,0..21], edi:rec[0x8943a0,0x160,0..25]) -> (eax, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+bank_004279ab+state_00405489+engine_00413606+drive_00405552+search_00405552+seg_00405552")
+GP4_IMPL(0x00405552, CornerSpeed_FindBrakeShareForCurvature_ECX_RetEAX, "regs(ecx:i32[0..0x4400], esi:rec[0x66fef0,0x41c,0..21], edi:rec[0x8943a0,0x160,0..25]) -> (eax, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+bank_004279ab+state_00405489+engine_00413606+drive_00405552+search_00405552+seg_00405552")

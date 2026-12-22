@@ -6,8 +6,9 @@
 // chosen by comparing the remaining pass count with [0x6227ac].
 // ebp, esi and edi are preserved; ebx and ecx advance; eax = the last [0x622784]; edx = the
 // last class. The last flag writer is "dec ebp" (1 -> 0) with CF from the final "add ecx, edi".
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040b8cd
-void __cdecl FUN_0040b8cd(gp4::Regs* r) {
+void __cdecl WeatherFc_SimulateUpwindPath_EBX_ECX_Step_ESI_EDI(gp4::Regs* r) {
     uint32_t x = r->ebx;
     uint32_t y = r->ecx;
     const uint32_t stepX = r->esi;
@@ -60,4 +61,4 @@ void __cdecl FUN_0040b8cd(gp4::Regs* r) {
     // dec ebp (1 -> 0): ZF = PF = 1, SF = AF = OF = 0; CF kept from "add ecx, edi".
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u | carry;
 }
-GP4_IMPL(0x0040b8cd, FUN_0040b8cd, "regs(ebx:u32, ecx:u32, esi:u32, edi:u32, ebp:u32[1..40]) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=map_0040c43b")
+GP4_IMPL(0x0040b8cd, WeatherFc_SimulateUpwindPath_EBX_ECX_Step_ESI_EDI, "regs(ebx:u32, ecx:u32, esi:u32, edi:u32, ebp:u32[1..40]) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=map_0040c43b")

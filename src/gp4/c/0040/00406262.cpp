@@ -34,11 +34,12 @@ static inline bool recordFlagged(uint32_t record) {
     return (reinterpret_cast<const Unknown_00406262*>(static_cast<uintptr_t>(record))->Flags92 & 8u) != 0u;
 }
 
-// Decides on which side of the record at edi the point (DAT_00623e30, DAT_00623e38) lies (carry from
+// Decides on which side of the record at edi the point (g_nRotVec_World_X, g_nRotVec_World_Z) lies (carry from
 // 0x00405e19) and returns the neighbouring record in edx: the next one when the point is on the far
 // side of it, the previous one otherwise. Records whose byte +0x92 has bit 3 set are stepped with
 // the wrapping helpers 0x00406051 / 0x00406077. eax is the last dot-product sum; the flags are those
 // of the last flag-writing instruction. ebx, ecx, edi and ebp are saved and restored.
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nRotVec_World_X, g_nRotVec_World_Z.
 // FUNCTION: GP4 0x00406262
 void __cdecl FUN_00406262(gp4::Regs* r) {
     gp4::Regs s = *r;

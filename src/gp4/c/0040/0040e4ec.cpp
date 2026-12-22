@@ -26,6 +26,7 @@ static inline uint32_t scaleByRate(int32_t value, int32_t rate) {
     return static_cast<uint32_t>(static_cast<uint64_t>(static_cast<int64_t>(value) * static_cast<int64_t>(rate)) >> 16);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040e4ec
 // Integrates the angular rates 0x00623eb8 / ec / c0 over the step 0x0060384c (Q16) into the
 // vector 0x00623e30 / 34 / 38, turns it into a quaternion with 0x0040e46e (stored at 0x00625a8c..98),
@@ -33,7 +34,7 @@ static inline uint32_t scaleByRate(int32_t value, int32_t rate) {
 // and converts the product back into three angles with 0x0040e230, which are stored as the
 // high words of 0x00638030 / 34 / 38 (shifted left by 16). The registers on exit are the shifted
 // angles in eax / ebx / ecx, the root in edx, ebp from 0x0040dff6 and the flags of the last shl.
-void __cdecl FUN_0040e4ec(gp4::Regs* r) {
+void __cdecl CarBody_StepAnglesBySpin_Quat14_Dead(gp4::Regs* r) {
     const int32_t rate = GP4_GLOBAL(int32_t, 0x0060384c);
     GP4_GLOBAL(uint32_t, 0x00623e30) = scaleByRate(GP4_GLOBAL(int32_t, 0x00623eb8), rate);
     GP4_GLOBAL(uint32_t, 0x00623e34) = scaleByRate(GP4_GLOBAL(int32_t, 0x00623ebc), GP4_GLOBAL(int32_t, 0x0060384c));
@@ -74,4 +75,4 @@ void __cdecl FUN_0040e4ec(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | shl16Flags(c.ecx);
 }
-GP4_IMPL(0x0040e4ec, FUN_0040e4ec, "regs() -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040e4ec, CarBody_StepAnglesBySpin_Quat14_Dead, "regs() -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -6,8 +6,9 @@
 //   edx = (a*a - b*b) - (c*c - d*d) (real part)
 // i.e. the angle of the product of two complex squares. ebx = a*a - b*b and
 // ecx = c*c - d*d stay in place; the flags and eax are those left by the callee.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040e418
-void __cdecl FUN_0040e418(gp4::Regs* r) {
+void __cdecl Quat14_ToYawOnly_Dead(gp4::Regs* r) {
     const uint32_t a = r->eax;
     const uint32_t b = r->ebx;
     const uint32_t c = r->ecx;
@@ -37,4 +38,4 @@ void __cdecl FUN_0040e418(gp4::Regs* r) {
     r->edx = realLeft - realRight;
     r->eflags = (r->eflags & ~0x8d5u) | (callee.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0040e418, FUN_0040e418, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040e418, Quat14_ToYawOnly_Dead, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

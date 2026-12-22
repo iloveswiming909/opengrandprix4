@@ -26,13 +26,15 @@ static inline uint32_t mulQ14(uint32_t value, uint32_t factor) {
     return static_cast<uint32_t>(static_cast<uint64_t>(product) >> 14);
 }
 
-// Multiplies the quaternion (g0, g1, g2, g3) = (DAT_00625a8c, a90, a94, a98) (Q14) by the quaternion
+// Multiplies the quaternion (g0, g1, g2, g3) = (g_nQuat14_Slot_W, a90, a94, a98) (Q14) by the quaternion
 // (eax, ebx, ecx, edx) = (a, b, c, d) and returns the product in (eax, ebx, ecx, edx); ebp is left holding
 // the last component and the flags are those of the final add. esi and edi are restored.
 //   eax = a*g0 - b*g1 - c*g2 - d*g3     ebx = a*g1 + b*g0 + c*g3 - d*g2
 //   ecx = a*g2 - b*g3 + c*g0 + d*g1     edx = a*g3 + b*g2 - c*g1 + d*g0
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nQuat14_Slot_W.
 // FUNCTION: GP4 0x0040dff6
-void __cdecl FUN_0040dff6(gp4::Regs* r) {
+void __cdecl Quat14_MulBySlot_EAX_EBX_ECX_EDX(gp4::Regs* r) {
     const uint32_t a = r->eax;
     const uint32_t b = r->ebx;
     const uint32_t c = r->ecx;
@@ -56,4 +58,4 @@ void __cdecl FUN_0040dff6(gp4::Regs* r) {
     r->ebp = fourth;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags32(partial, last);
 }
-GP4_IMPL(0x0040dff6, FUN_0040dff6, "regs(eax:i32, ebx:i32, ecx:i32, edx:i32) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040dff6, Quat14_MulBySlot_EAX_EBX_ECX_EDX, "regs(eax:i32, ebx:i32, ecx:i32, edx:i32) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

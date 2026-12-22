@@ -10,8 +10,9 @@ static inline uint32_t parityFlag(uint32_t value) {
 
 // pushal wrapper: when the byte at 0x007ab020 equals 2, 0x0044557c resets the renderer state. popal
 // restores every register but not the flags (those of `cmp byte [0x7ab020], 2`, or of 0x0044557c).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004085f9
-void __cdecl FUN_004085f9(gp4::Regs* r) {
+void __cdecl NetSync_ResetIfSessionState2(gp4::Regs* r) {
     const uint32_t left = GP4_GLOBAL(uint8_t, 0x007ab020);
     const uint32_t result = (left - 2u) & 0xffu;
     uint32_t flags = (left < 2u ? 1u : 0u)
@@ -27,4 +28,4 @@ void __cdecl FUN_004085f9(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004085f9, FUN_004085f9, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004085f9, NetSync_ResetIfSessionState2, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -20,15 +20,17 @@ static inline uint32_t compareFlags32(uint32_t left, uint32_t right) {
         | ((((left ^ right) & (left ^ result)) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_anTrackPos_QuadCornerX_4, g_anTrackPos_QuadCornerZ_4, g_dRadToAngle32_2Pow31DivPi.
 // FUNCTION: GP4 0x00407839
-// Two integer vectors (dx, dz) = (DAT_006279b0 - DAT_006279ac, DAT_006279d0 - DAT_006279cc) and
+// Two integer vectors (dx, dz) = (DAT_006279b0 - g_anTrackPos_QuadCornerX_4, DAT_006279d0 - g_anTrackPos_QuadCornerZ_4) and
 // (DAT_006279b4 - DAT_006279b8, DAT_006279d4 - DAT_006279d8) are turned into a length
-// (round(sqrt(dx*dx + dz*dz))) and an angle (round(atan2(dx, dz) * DAT_006f2be4)).
+// (round(sqrt(dx*dx + dz*dz))) and an angle (round(atan2(dx, dz) * g_dRadToAngle32_2Pow31DivPi)).
 // The shorter of the two lengths is checked against the limit DAT_006279dc: carry set
 // (stc) when the longer one is below the limit, otherwise carry clear (clc) and, when
 // only the shorter one is below the limit, its angle is replaced by the longer one's.
 // The last cmp's other flags escape, eax/edx hold the two lengths (eax possibly the copied angle).
-void __cdecl FUN_00407839(gp4::Regs* r) {
+void __cdecl TrackPos_CalcQuadCrossEdges_CF(gp4::Regs* r) {
     using namespace gp4::x87;
     const int32_t dx1 = static_cast<int32_t>(static_cast<uint32_t>(GP4_GLOBAL(int32_t, 0x006279b0)) - static_cast<uint32_t>(GP4_GLOBAL(int32_t, 0x006279ac)));
     const int32_t dz1 = static_cast<int32_t>(static_cast<uint32_t>(GP4_GLOBAL(int32_t, 0x006279d0)) - static_cast<uint32_t>(GP4_GLOBAL(int32_t, 0x006279cc)));
@@ -82,4 +84,4 @@ void __cdecl FUN_00407839(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(second);
     r->eflags = (r->eflags & ~0x8d5u) | (flags & ~1u) | carry;
 }
-GP4_IMPL(0x00407839, FUN_00407839, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00407839, TrackPos_CalcQuadCrossEdges_CF, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

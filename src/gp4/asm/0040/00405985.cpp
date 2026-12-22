@@ -14,11 +14,12 @@ static inline uint32_t comparisonFlags16(uint16_t left, uint16_t right) {
         | (left < right ? 1u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00405985
 // 16-bit fixed-point position split: ax = ((ax - base) * scale) with the top bits folded back
 // onto base; the fraction bits of the product are added to cx and every 0x40 in cx carries one
 // into ax. Only ax, cx and dx change (upper halves are preserved); ebx is saved and restored.
-void __cdecl FUN_00405985(gp4::Regs* r) {
+void __cdecl PitLane_MapSegIndexToMainTrack_AX_CX(gp4::Regs* r) {
     const uint16_t base = GP4_GLOBAL(uint16_t, 0x0086856a);
     const uint16_t scale = GP4_GLOBAL(uint16_t, 0x00868568);
 
@@ -46,4 +47,4 @@ void __cdecl FUN_00405985(gp4::Regs* r) {
     r->edx = (r->edx & 0xffff0000u) | folded;
     r->eflags = (r->eflags & ~0x8d5u) | comparisonFlags16(sub, 0x40u);
 }
-GP4_IMPL(0x00405985, FUN_00405985, "regs(eax:u32, ecx:u32, edx:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00405985, PitLane_MapSegIndexToMainTrack_AX_CX, "regs(eax:u32, ecx:u32, edx:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

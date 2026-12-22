@@ -8,10 +8,11 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040c6b6
 // Compares edi with 0x00675a82 + 10 * word [record+0x7a], where record is the 0x160-byte record
 // before [0x00866ecc]. pushal/popal keep every register but not the flags.
-void __cdecl FUN_0040c6b6(gp4::Regs* r) {
+void __cdecl TrackWet_IsLastMainSectorState_EDI_ZF_Unused(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(GP4_GLOBAL(uint32_t, 0x00866ecc) - 0x160u));
     const uint32_t expected = static_cast<uint32_t>(GP4_FIELD(uint16_t, record, 0x7a)) * 0xau + 0x00675a82u;
     const uint32_t left = r->edi;
@@ -31,4 +32,4 @@ void __cdecl FUN_0040c6b6(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040c6b6, FUN_0040c6b6, "regs(eax:u32, edi:u32[6773378..6773420]) -> (cf, pf, af, zf, sf, of); globals=layout=records_008943a0")
+GP4_IMPL(0x0040c6b6, TrackWet_IsLastMainSectorState_EDI_ZF_Unused, "regs(eax:u32, edi:u32[6773378..6773420]) -> (cf, pf, af, zf, sf, of); globals=layout=records_008943a0")

@@ -28,8 +28,9 @@ static inline uint32_t subFlags16(uint32_t left, uint32_t right) {
 // When byte 0x7c2ea9 has bit 0x40 set, dword 0x66d8cc is zero and the signed word 0x7c2eb8 is
 // below 2, flags the record in esi: byte +0x8d |= 4 and byte +0xcc |= 0x10. The flags are those
 // of the last flag writer on the path taken.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040e97d
-void __cdecl FUN_0040e97d(gp4::Regs* r) {
+void __cdecl Quali_MarkCarFinishedWhenTimeUp_ESI(gp4::Regs* r) {
     void* record = reinterpret_cast<void*>(static_cast<uintptr_t>(r->esi));
     uint32_t flags;
 
@@ -51,4 +52,4 @@ void __cdecl FUN_0040e97d(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040e97d, FUN_0040e97d, "regs(esi:ptr[0xd4]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040e97d, Quali_MarkCarFinishedWhenTimeUp_ESI, "regs(esi:ptr[0xd4]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

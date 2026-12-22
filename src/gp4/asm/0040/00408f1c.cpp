@@ -9,8 +9,9 @@ struct UnknownBlock_00408f1c {
 // matching byte of the parallel table at 0x007c2a1c in al (entry 0 when nothing matches).
 // ecx is left as the remaining loop count; edx is preserved. The flags are those of the matching
 // "cmp" when found, else CF of the last "cmp" with the other flags of the last "inc edx" (22).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00408f1c
-void __cdecl FUN_00408f1c(gp4::Regs* r) {
+void __cdecl Entry_GetOwnerNodeIdForCar_ESI_RetAL(gp4::Regs* r) {
     const UnknownBlock_00408f1c* block = (const UnknownBlock_00408f1c*)r->esi;
     const uint8_t key = block->Key7C;
     const uint8_t* const keys = GP4_ARRAY(uint8_t, 0x007c2a48);
@@ -44,4 +45,4 @@ void __cdecl FUN_00408f1c(gp4::Regs* r) {
     r->ecx = remaining;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00408f1c, FUN_00408f1c, "regs(eax:u32, esi:ptr[0x84]:bytes) -> (eax, ecx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00408f1c, Entry_GetOwnerNodeIdForCar_ESI_RetAL, "regs(eax:u32, esi:ptr[0x84]:bytes) -> (eax, ecx, cf, pf, af, zf, sf, of)")

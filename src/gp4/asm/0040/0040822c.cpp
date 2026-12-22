@@ -18,8 +18,9 @@ static inline uint32_t cmp8FlagsNoCarry(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040822c
-void __cdecl FUN_0040822c(gp4::Regs* r) {
+void __cdecl Car_IsJackedUpInPitBox_CF(gp4::Regs* r) {
     const uint8_t* record = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     const int32_t value = static_cast<int8_t>(record[0xe4]);
     uint32_t flags;
@@ -38,4 +39,4 @@ void __cdecl FUN_0040822c(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040822c, FUN_0040822c, "regs(esi:ptr[0xed]:bytes) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0040822c, Car_IsJackedUpInPitBox_CF, "regs(esi:ptr[0xed]:bytes) -> (cf, pf, af, zf, sf, of)")

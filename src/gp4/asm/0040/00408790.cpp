@@ -8,8 +8,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00408790
-void __cdecl FUN_00408790(gp4::Regs* r) {
+void __cdecl Car_CalcFuelWeight_ESI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     // movzx word -> eax ; mul dword [0x602a4c] ; shrd eax, edx, 6
     const uint64_t product = static_cast<uint64_t>(GP4_FIELD(uint16_t, record, 0x60))
@@ -30,4 +31,4 @@ void __cdecl FUN_00408790(gp4::Regs* r) {
     r->edx = high;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00408790, FUN_00408790, "regs(esi:ptr[0x1a4]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00408790, Car_CalcFuelWeight_ESI, "regs(esi:ptr[0x1a4]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

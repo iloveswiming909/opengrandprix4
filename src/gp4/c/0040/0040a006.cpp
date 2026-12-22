@@ -35,6 +35,7 @@ static inline uint16_t tableWord(uint16_t angle) {
     return *reinterpret_cast<const uint16_t*>(GP4_ARRAY(const uint8_t, 0x007c5c5c) + offset);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040a006
 // Sine/cosine pair of the 16-bit angle word at [0x934de8] (0x4000 = a quarter turn). The routine
 // 0x004011e5 interpolates the table into a 32-bit value; 0x0040a115 turns a value v into
@@ -43,7 +44,7 @@ static inline uint16_t tableWord(uint16_t angle) {
 // [0x934de8] = interpolated(angle) and [0x934dec] = root of that. The root's sign follows the table word
 // of the angle (resp. its complement). The leftover registers: eax = the 0x0040a115 leftover (or the low
 // root word), edx = the sign table word (or the high root word).
-void __cdecl FUN_0040a006(gp4::Regs* r) {
+void __cdecl Math_CalcCosSinPrecise_BAM_At934DE8(gp4::Regs* r) {
     const uint16_t angle = GP4_GLOBAL(uint16_t, 0x00934de8);
     const uint16_t complement = static_cast<uint16_t>(0x4000u - angle);
     uint16_t bound = tableWord(complement);
@@ -100,4 +101,4 @@ void __cdecl FUN_0040a006(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040a006, FUN_0040a006, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040a006, Math_CalcCosSinPrecise_BAM_At934DE8, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

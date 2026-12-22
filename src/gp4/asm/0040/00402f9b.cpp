@@ -32,8 +32,9 @@ static inline uint32_t subFlags(uint32_t left, uint32_t right) {
     return flags;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00402f9b
-void __cdecl FUN_00402f9b(gp4::Regs* r) {
+void __cdecl Car_GetBodyHeightAndAngles_Unused(gp4::Regs* r) {
     void* record = reinterpret_cast<void*>(static_cast<uintptr_t>(r->esi));
     uint32_t flags;
 
@@ -53,4 +54,4 @@ void __cdecl FUN_00402f9b(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00402f9b, FUN_00402f9b, "regs(esi:ptr[0x1ca]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00402f9b, Car_GetBodyHeightAndAngles_Unused, "regs(esi:ptr[0x1ca]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of)")

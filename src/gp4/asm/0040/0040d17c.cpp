@@ -3,8 +3,9 @@
 // Picks the rotated point of the body at edi: when bit 7 of (al ^ byte 0x00868582) is set it takes
 // 0x40ce7b then (ecx = its eax) 0x40cf40, otherwise 0x40ceb0 then (ecx = its eax) 0x40cf52.
 // eax / edx / flags are the second call's results; ecx = the first call's eax.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040d17c
-void __cdecl FUN_0040d17c(gp4::Regs* r) {
+void __cdecl TrackSeg_EdgePointAndHeightPlus50_ALside_EDI(gp4::Regs* r) {
     const uint32_t selector = (r->eax ^ GP4_GLOBAL(uint8_t, 0x00868582)) & 0xffu;
 
     gp4::Regs callee = *r;
@@ -26,4 +27,4 @@ void __cdecl FUN_0040d17c(gp4::Regs* r) {
     r->edx = callee.edx;
     r->eflags = (r->eflags & ~0x8d5u) | (callee.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0040d17c, FUN_0040d17c, "regs(eax:u32, edi:ptr[0x158]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:f64")
+GP4_IMPL(0x0040d17c, TrackSeg_EdgePointAndHeightPlus50_ALside_EDI, "regs(eax:u32, edi:ptr[0x158]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:f64")

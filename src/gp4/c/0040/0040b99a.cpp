@@ -6,11 +6,13 @@ static inline uint32_t scaleDown14(int32_t value, int32_t factor) {
     return static_cast<uint32_t>(static_cast<uint64_t>(product) >> 14);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nTrackWet_SweepsPerSecond_fx14, g_nWeatherFc_HorizonTime, g_nWeatherFc_StepsTotal.
 // FUNCTION: GP4 0x0040b99a
 // pushal ... popal routine: rebuilds several scaled tables from the factor
-// DAT_00622820 * DAT_00622778 / DAT_006227b0. Only the flags of the final
+// g_nTrackWet_SweepsPerSecond_fx14 * g_nWeatherFc_HorizonTime / g_nWeatherFc_StepsTotal. Only the flags of the final
 // "cmp ecx, 0xd" (equal: ZF and PF set) escape.
-void __cdecl FUN_0040b99a(gp4::Regs* r) {
+void __cdecl WeatherFc_PrepareRatesPerSimStep(gp4::Regs* r) {
     int32_t rem;
     const int32_t factor = gp4::idiv64(static_cast<int64_t>(GP4_GLOBAL(int32_t, 0x00622820)) * GP4_GLOBAL(int32_t, 0x00622778),
                                        GP4_GLOBAL(int32_t, 0x006227b0), &rem);
@@ -65,4 +67,4 @@ void __cdecl FUN_0040b99a(gp4::Regs* r) {
     // popal restores the registers; the flags are those of the last "cmp ecx, 0xd" (0xd - 0xd)
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0040b99a, FUN_0040b99a, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_0040b99a")
+GP4_IMPL(0x0040b99a, WeatherFc_PrepareRatesPerSimStep, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_0040b99a")

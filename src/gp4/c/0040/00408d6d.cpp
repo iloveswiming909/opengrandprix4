@@ -34,6 +34,7 @@ static inline void call(uint32_t addr, gp4::Regs& c) {
     gp4::call_regs(addr, c);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00408d6d
 // Race-start placement of the 22 cars: starting at the segment record returned by 0x0051f1da (edi),
 // each car record (0x66fef0 + k*0x41c) is initialised by 0x00408c3e (and 0x00408742 outside the
@@ -43,7 +44,7 @@ static inline void call(uint32_t addr, gp4::Regs& c) {
 // the lap distance +0x68 (segment word +0x1a & 0x7ff, through 0x00405985 when bit 1 of +0x8d is set,
 // wrapped by 0x868558) and +0xe2 = (+0x68 << 6) + lane are set before 0x0040db6c. The flags are those
 // of the final `sub word [0x62ad64], 1`.
-void __cdecl FUN_00408d6d(gp4::Regs* r) {
+void __cdecl Cars_InitializeAll22(gp4::Regs* r) {
     gp4::Regs c = *r;
 
     GP4_GLOBAL(uint16_t, 0x0066d88a) = 0u;
@@ -146,4 +147,4 @@ void __cdecl FUN_00408d6d(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00408d6d, FUN_00408d6d, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); cases=200; maxinsn=40000000; wall=3600; globals=layout=cars_0066fef0+list_0066fe3c+lanes_0040da62+pend_0040daeb+state_00412af5+state_00403800+ranges_004322a6+ring_00405a12+links_00405a12+state_004059ef+state_004094e3+div_00403bb6+trk_007ad894+circ_007adb50+lvl_007adb86+codes_0043ba12+curves_0062ecb0+wheel_00410a1c+state_0066d8c0+words_0062d210+state_0042595c+carno_0066ff6c+state_0040f112+gain_00408790+state_004087aa+div_0060138c+state_0040860a+state_00405f77+levels_006f2cc4+tbl_0066d94c+state_0043c1ba+state_0043c31b+state_0043ca8b+state_0043c4d9+tabs_0043ced2+state_00411109+scale_0066ec60+keys_00408c3e+start_004098fd+grid_00408d6d")
+GP4_IMPL(0x00408d6d, Cars_InitializeAll22, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); cases=200; maxinsn=40000000; wall=3600; globals=layout=cars_0066fef0+list_0066fe3c+lanes_0040da62+pend_0040daeb+state_00412af5+state_00403800+ranges_004322a6+ring_00405a12+links_00405a12+state_004059ef+state_004094e3+div_00403bb6+trk_007ad894+circ_007adb50+lvl_007adb86+codes_0043ba12+curves_0062ecb0+wheel_00410a1c+state_0066d8c0+words_0062d210+state_0042595c+carno_0066ff6c+state_0040f112+gain_00408790+state_004087aa+div_0060138c+state_0040860a+state_00405f77+levels_006f2cc4+tbl_0066d94c+state_0043c1ba+state_0043c31b+state_0043ca8b+state_0043c4d9+tabs_0043ced2+state_00411109+scale_0066ec60+keys_00408c3e+start_004098fd+grid_00408d6d")

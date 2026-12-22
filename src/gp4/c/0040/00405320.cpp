@@ -7,12 +7,14 @@ static inline uint32_t shiftedProduct(int32_t left, int32_t right, uint32_t* hig
     return static_cast<uint32_t>(static_cast<uint64_t>(product) >> 14);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nCornerSpeed_LoadRad0, g_nCornerSpeed_LongForceRad0, g_nTrackCfg_BlkA0_x20.
 // FUNCTION: GP4 0x00405320
-// Fills DAT_00603104/08/0c/10 with 0x00411c75(DAT_0060309c/a0/a4/a8, 0..3), then derives
+// Fills g_nCornerSpeed_LongForceRad0/08/0c/10 with 0x00411c75(g_nCornerSpeed_LoadRad0/a0/a4/a8, 0..3), then derives
 // DAT_00602d78 and DAT_00602d74 from the pair sums scaled by record fields (+0xa2, +0x10e) and,
-// unless record flag +0xe5 bit 0 is set, by (1 - [+0xba] * DAT_0062d29c) in 18.14 fixed point.
+// unless record flag +0xe5 bit 0 is set, by (1 - [+0xba] * g_nTrackCfg_BlkA0_x20) in 18.14 fixed point.
 // edx is left with the high dword of the final product, flags with the final shrd.
-void __cdecl FUN_00405320(gp4::Regs* r) {
+void __cdecl CornerSpeed_CalcAxleLongGrip_ESI(gp4::Regs* r) {
     void* record = reinterpret_cast<void*>(static_cast<uintptr_t>(r->esi));
     gp4::Regs call = *r;
     call.st_in = 0;
@@ -82,4 +84,4 @@ void __cdecl FUN_00405320(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(bits >> 32);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00405320, FUN_00405320, "regs(esi:ptr[0x118]:bytes) -> (eax,ecx,edx,cf,pf,af,zf,sf,of); globals=fuzz:i32")
+GP4_IMPL(0x00405320, CornerSpeed_CalcAxleLongGrip_ESI, "regs(esi:ptr[0x118]:bytes) -> (eax,ecx,edx,cf,pf,af,zf,sf,of); globals=fuzz:i32")

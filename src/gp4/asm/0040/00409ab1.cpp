@@ -8,8 +8,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return ((value & 1u) == 0u) ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00409ab1
-void __cdecl FUN_00409ab1(gp4::Regs* r) {
+void __cdecl Car_GetHeadMotionRecordPtr_RetEAX(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     // imul eax, eax, 0x60 (cannot overflow: the index is a byte)
     const uint32_t product = static_cast<uint32_t>(GP4_FIELD(uint8_t, record, 0x202)) * 0x60u;
@@ -21,4 +22,4 @@ void __cdecl FUN_00409ab1(gp4::Regs* r) {
     r->eax = product + 0x006020b0u;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00409ab1, FUN_00409ab1, "regs(esi:ptr[0x20a]:bytes) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00409ab1, Car_GetHeadMotionRecordPtr_RetEAX, "regs(esi:ptr[0x20a]:bytes) -> (eax, cf, pf, af, zf, sf, of)")

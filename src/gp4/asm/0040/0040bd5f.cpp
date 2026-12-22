@@ -58,16 +58,18 @@ static inline void finish(gp4::Regs* r, uint32_t eax, uint32_t ebx, uint32_t edx
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bTrackWet_SegStateChanged.
 // FUNCTION: GP4 0x0040bd5f
 // Per-slot update of the 10-byte record at 0x00675a82 + 10 * word[edi + 0x7a] (edi and ecx are kept),
-// skipped when bit 1 of [edi + 0x70] is set. Sets the byte DAT_0062ac98 to 0xff when it changed the
+// skipped when bit 1 of [edi + 0x70] is set. Sets the byte g_bTrackWet_SegStateChanged to 0xff when it changed the
 // record. Tables indexed by the dword [0x0062258c]: step 0x006225c0, limit 0x006225a8. The record's
 // byte +4 is lowered by 4 * step (floored at 0); byte +0 moves toward +2 by the step and byte +1
 // toward the limit (down through the byte pair table 0x006225d8, masked by [0x0063b81c], when above
 // it), both only while the neighbouring records (-0xa/-9 and +0xa/+0xb) stay within 0x10 of the new
 // values; byte +3 follows byte +0 by [0x0062257c]. Exits leave eax/ebx/edx/ebp and the flags of the
 // last compare, which differ per exit.
-void __cdecl FUN_0040bd5f(gp4::Regs* r) {
+void __cdecl TrackWet_ApplyRainToSeg_EDI(gp4::Regs* r) {
     uint8_t* source = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     uint32_t eax = r->eax;
     uint32_t ebx = r->ebx;
@@ -177,4 +179,4 @@ void __cdecl FUN_0040bd5f(gp4::Regs* r) {
     }
     finish(r, eax, ebx, edx, ebp, flags);
 }
-GP4_IMPL(0x0040bd5f, FUN_0040bd5f, "regs(edi:ptr[0x84]:layout=rec_0040bd5f, eax:u32, ebx:u32, edx:u32, ebp:u32) -> (eax, ebx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0040bec7+state_0040bd5f")
+GP4_IMPL(0x0040bd5f, TrackWet_ApplyRainToSeg_EDI, "regs(edi:ptr[0x84]:layout=rec_0040bd5f, eax:u32, ebx:u32, edx:u32, ebp:u32) -> (eax, ebx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0040bec7+state_0040bd5f")

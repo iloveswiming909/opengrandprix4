@@ -16,8 +16,9 @@ static inline uint32_t ParityFlag(uint32_t v) {
     return (b & 1u) ? 0u : 4u;  // PF set when the low byte has an even number of 1 bits
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040460a
-void __cdecl FUN_0040460a(gp4::Regs* r) {
+void __cdecl TrackSeg_WorldToLocal32_RotVecToTmpPoint_EDI(gp4::Regs* r) {
     const uint8_t* rec = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->edi));
 
     const uint32_t x = GP4_GLOBAL(uint32_t, 0x00623e30) - ((uint32_t)(int32_t)*reinterpret_cast<const int16_t*>(rec + 4) << 11);
@@ -62,4 +63,4 @@ void __cdecl FUN_0040460a(gp4::Regs* r) {
     r->eax = ys;
     r->edx = (uint32_t)((uint64_t)xs >> 32);
 }
-GP4_IMPL(0x0040460a, FUN_0040460a, "regs(edi:ptr[0x40]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040460a, TrackSeg_WorldToLocal32_RotVecToTmpPoint_EDI, "regs(edi:ptr[0x40]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

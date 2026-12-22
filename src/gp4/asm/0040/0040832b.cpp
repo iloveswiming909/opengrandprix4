@@ -17,8 +17,9 @@ static inline uint32_t parityFlag(uint32_t value) {
 
 // eax = max(0, byte[esi + 0x198] - byte[esi + 0x136]). edx is preserved. The flags are those of
 // "cmp eax, 0" on the unclamped difference (CF = OF = AF = 0): the clamping mov leaves them.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040832b
-void __cdecl FUN_0040832b(gp4::Regs* r) {
+void __cdecl Car_GetPitStopsRemaining_RetEAX(gp4::Regs* r) {
     const UnknownBlock_0040832b* block = (const UnknownBlock_0040832b*)r->esi;
 
     const int32_t difference = (int32_t)block->Unknown198 - (int32_t)block->Unknown136;
@@ -28,4 +29,4 @@ void __cdecl FUN_0040832b(gp4::Regs* r) {
     r->eax = difference < 0 ? 0u : value;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040832b, FUN_0040832b, "regs(esi:ptr[0x1a0]:bytes) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0040832b, Car_GetPitStopsRemaining_RetEAX, "regs(esi:ptr[0x1a0]:bytes) -> (eax, cf, pf, af, zf, sf, of)")

@@ -48,8 +48,9 @@ static inline bool carry(const gp4::Regs& s) {
 // the main ring) or 0x00406a57 (pit window [0x866ed0, 0x866ed4)), followed by 0x004067b7 for slot
 // ebx = 0 / 1; success picks the pit-lane pair 0x629f08 / 0x629f10, failure the main pair
 // 0x629f04 / 0x629f0c (and tries 0x00406b0a when [0x627945] is set). ebx is preserved.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00406dbb
-void __cdecl FUN_00406dbb(gp4::Regs* r) {
+void __cdecl TrackPos_FindSegForPoint_MainOrPit(gp4::Regs* r) {
     gp4::Regs s = *r;
     s.st_in = 0;
     s.st_out = 0;
@@ -155,4 +156,4 @@ void __cdecl FUN_00406dbb(gp4::Regs* r) {
     r->edi = s.edi;
     r->eflags = (r->eflags & ~0x8d5u) | (s.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00406dbb, FUN_00406dbb, "regs(eax:u32, edx:u32, edi:rec[0x8943a0,0x160,0..25]) -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); cases=1000; globals=fuzz:i32+layout=state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+pit_00406dbb+segflag_004381ab")
+GP4_IMPL(0x00406dbb, TrackPos_FindSegForPoint_MainOrPit, "regs(eax:u32, edx:u32, edi:rec[0x8943a0,0x160,0..25]) -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); cases=1000; globals=fuzz:i32+layout=state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+pit_00406dbb+segflag_004381ab")

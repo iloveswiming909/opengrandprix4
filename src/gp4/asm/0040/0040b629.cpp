@@ -23,8 +23,9 @@ struct Unknown_0040b629 {
 // Resets the 6-byte entry (10-byte stride, base 0x675a82) selected by the word at edi+0x7a:
 // bytes +0, +1, +3, +4, +5 become 0 and byte +2 becomes 0x3f. eax and edi are saved and restored;
 // the flags are those of the "add edi, 0x675a82" (the stores do not touch them).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040b629
-void __cdecl FUN_0040b629(gp4::Regs* r) {
+void __cdecl TrackWet_ResetSegState_EDI(gp4::Regs* r) {
     const Unknown_0040b629* rec = reinterpret_cast<const Unknown_0040b629*>(static_cast<uintptr_t>(r->edi));
     const uint32_t offset = static_cast<uint32_t>(rec->Unknown7A) * 10u;
     const uint32_t entry = offset + 0x00675a82u;
@@ -39,4 +40,4 @@ void __cdecl FUN_0040b629(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(offset, 0x00675a82u, entry);
 }
-GP4_IMPL(0x0040b629, FUN_0040b629, "regs(edi:ptr[0x82]:bytes) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0040b629, TrackWet_ResetSegState_EDI, "regs(edi:ptr[0x82]:bytes) -> (cf, pf, af, zf, sf, of)")

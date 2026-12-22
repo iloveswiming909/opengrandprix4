@@ -20,10 +20,12 @@ static inline uint32_t subtractFlags32(uint32_t left, uint32_t right) {
 }
 
 // Steps the record pointer in edi back one 0x160-byte record, wrapping at the array ends: below
-// DAT_00891500 the array base 0x008943a0 wraps to DAT_00866ecc, and the pointer equal to
-// DAT_00891500 wraps to DAT_00866f00. The flags are those of the final "sub edi, 0x160".
+// g_dwTrackSeg_PitFirstSegPtr the array base 0x008943a0 wraps to g_dwTrackSeg_MainLastSegPtr, and the pointer equal to
+// g_dwTrackSeg_PitFirstSegPtr wraps to g_pTrackSeg_PitEntryJoin. The flags are those of the final "sub edi, 0x160".
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dwTrackSeg_MainLastSegPtr, g_dwTrackSeg_PitFirstSegPtr, g_pTrackSeg_PitEntryJoin.
 // FUNCTION: GP4 0x00406077
-void __cdecl FUN_00406077(gp4::Regs* r) {
+void __cdecl TrackSeg_StepBack_MainRoute_EDI(gp4::Regs* r) {
     uint32_t record = r->edi;
     const uint32_t limit = GP4_GLOBAL(uint32_t, 0x00891500);
     if (record < limit) {
@@ -38,4 +40,4 @@ void __cdecl FUN_00406077(gp4::Regs* r) {
     r->edi = record - 0x160u;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00406077, FUN_00406077, "regs(edi:u32[0x8943a0..0x8943a3]) -> (edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00406077, TrackSeg_StepBack_MainRoute_EDI, "regs(edi:u32[0x8943a0..0x8943a3]) -> (edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

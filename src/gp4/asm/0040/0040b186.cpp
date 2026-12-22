@@ -23,8 +23,9 @@ static inline uint32_t add32Flags(uint32_t left, uint32_t right) {
 // into the 0x160-byte segment table (base 0x89423c), and the seven optional links
 // (+0x114, +0x118, +0x110, +0x128, +0x12c, +0x130, +0x124; zero stays zero) are offsets into the
 // car array (base 0x66feec). The flags are those of the last link: its test (zero) or its add.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040b186
-void __cdecl FUN_0040b186(gp4::Regs* r) {
+void __cdecl Car_OffsetsToPointers_ESI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     GP4_FIELD(uint32_t, car, 0x1c) += 0x0089423cu;
@@ -45,4 +46,4 @@ void __cdecl FUN_0040b186(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040b186, FUN_0040b186, "regs(esi:ptr[0x1c4]:layout=links_0040b186) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0040b186, Car_OffsetsToPointers_ESI, "regs(esi:ptr[0x1c4]:layout=links_0040b186) -> (cf, pf, af, zf, sf, of)")

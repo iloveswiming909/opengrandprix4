@@ -12,13 +12,14 @@ static inline int32_t clampNonNegative(int32_t value) {
     return value < 0 ? 0 : value;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00404f99
 // Drivetrain step for the car record in esi: eax/edx are stored to 0x006030b4/0x006030bc, the
 // helpers 0x404aa3/0x404ed0/0x404f33 refresh their state, four clamped Q14 terms are written to
 // 0x0060309c..0x006030a8 and mapped through 0x411c26 into 0x006030f4..0x00603100, 0x404bcf
 // rescales them, and their combined, gain-scaled sum goes through 0x404e9c into 0x00602d70.
 // ebx/ecx/edi/ebp are preserved; eax, edx and the flags are those 0x404e9c leaves.
-void __cdecl FUN_00404f99(gp4::Regs* r) {
+void __cdecl CornerSpeed_CalcLateralGripAtSpeed(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     gp4::Regs c = *r;
     c.st_in = 0;
@@ -146,4 +147,4 @@ void __cdecl FUN_00404f99(gp4::Regs* r) {
     r->edx = c.edx;
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00404f99, FUN_00404f99, "regs(eax:u32, edx:u32, esi:ptr[0x118]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_00404ed0+state_00404f33+engine_00413606+drive_004054e6")
+GP4_IMPL(0x00404f99, CornerSpeed_CalcLateralGripAtSpeed, "regs(eax:u32, edx:u32, esi:ptr[0x118]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_00404ed0+state_00404f33+engine_00413606+drive_004054e6")

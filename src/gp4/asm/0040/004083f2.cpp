@@ -24,8 +24,9 @@ static inline uint32_t subFlags16(uint32_t left, uint32_t right) {
 // ends the list. Returns the first record (other than esi itself) whose flag byte +0x7a has bit 7
 // clear with CF clear and the flags of the 16-bit difference of the word at +0x68; otherwise esi
 // with CF set. ebx, edi and edx are saved and restored by the original.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004083f2
-void __cdecl FUN_004083f2(gp4::Regs* r) {
+void __cdecl Car_FindCarBehindInRaceOrder_ESI_CF(gp4::Regs* r) {
     const uint32_t self = r->esi;
     const uint8_t* body = reinterpret_cast<const uint8_t*>(self);
     uint32_t cursor = 0x0066fe3cu + body[0x7d];
@@ -59,4 +60,4 @@ void __cdecl FUN_004083f2(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004083f2, FUN_004083f2, "regs(esi:u32[6750988..6750988]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=list_004083f2")
+GP4_IMPL(0x004083f2, Car_FindCarBehindInRaceOrder_ESI_CF, "regs(esi:u32[6750988..6750988]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=list_004083f2")

@@ -1,13 +1,14 @@
 #include <gp4/gp4.h>
 #include <gp4/x87.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00402906
 // Composes the two orientations (esi+0xc/+0x10/+0x14 into slot 0x40, and the global angle triple
 // at 0x00638dd0.. into slot 0x20), negates the slot-0x20 quaternion vector part, multiplies the
 // two slots (0x00402564), rotates the result vector through the 3x3 matrix block at 0x00622cf8
 // (0x00401e2e), then turns the product back into three binary angles
 // (0x00402777 + 0x00402a9a) and stores them at 0x00638034 / 0x00638030 / 0x00638038.
-void __cdecl FUN_00402906(gp4::Regs* r) {
+void __cdecl CarBody_CalcAnglesRelToGround_ESI(gp4::Regs* r) {
     using namespace gp4::x87;
 
     uint8_t* const src = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
@@ -63,4 +64,4 @@ void __cdecl FUN_00402906(gp4::Regs* r) {
     r->edx = rg.edx;
     r->eflags = rg.eflags;
 }
-GP4_IMPL(0x00402906, FUN_00402906, "regs(esi:ptr[0x40]:bytes) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=view_00609860")
+GP4_IMPL(0x00402906, CarBody_CalcAnglesRelToGround_ESI, "regs(esi:ptr[0x40]:bytes) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=view_00609860")

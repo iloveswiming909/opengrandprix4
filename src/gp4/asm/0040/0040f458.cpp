@@ -35,8 +35,9 @@ static inline int FirstStage(uint8_t state, int from) {
     return 5;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040f458
-void __cdecl FUN_0040f458(gp4::Regs* r) {
+void __cdecl LcdMsg_TickCarMessageTimer_ESI(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t* timer = reinterpret_cast<uint32_t*>(rec + 0x4c);
     const uint32_t now = GP4_GLOBAL(uint32_t, 0x0066d814);
@@ -95,4 +96,4 @@ void __cdecl FUN_0040f458(gp4::Regs* r) {
     }
     SetArithFlags(r, flags);
 }
-GP4_IMPL(0x0040f458, FUN_0040f458, "regs(esi:ptr[0x90]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040f458, LcdMsg_TickCarMessageTimer_ESI, "regs(esi:ptr[0x90]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

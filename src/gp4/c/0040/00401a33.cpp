@@ -24,23 +24,25 @@ static inline uint32_t shifted(int64_t p) {
     return static_cast<uint32_t>(static_cast<uint64_t>(p) >> 14);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nRotVec_Body_X, g_nRotVec_Body_Y, g_nRotVec_Body_Z.
 // FUNCTION: GP4 0x00401a33
-void __cdecl FUN_00401a33(gp4::Regs* r) {
-    // DAT_00623e18 = e24*e60 + e28*e64 + e2c*e68 (Q14)
+void __cdecl RotMatBody_MulVecGroundToBody(gp4::Regs* r) {
+    // g_nRotVec_Body_X = e24*e60 + e28*e64 + e2c*e68 (Q14)
     {
         const uint32_t partial = shifted(product(GP4_GLOBAL(int32_t, 0x00623e24), GP4_GLOBAL(int32_t, 0x00623e60)))
             + shifted(product(GP4_GLOBAL(int32_t, 0x00623e28), GP4_GLOBAL(int32_t, 0x00623e64)));
         GP4_GLOBAL(uint32_t, 0x00623e18) =
             shifted(product(GP4_GLOBAL(int32_t, 0x00623e2c), GP4_GLOBAL(int32_t, 0x00623e68))) + partial;
     }
-    // DAT_00623e1c = e24*e6c + e28*e70 + e2c*e74
+    // g_nRotVec_Body_Y = e24*e6c + e28*e70 + e2c*e74
     {
         const uint32_t partial = shifted(product(GP4_GLOBAL(int32_t, 0x00623e24), GP4_GLOBAL(int32_t, 0x00623e6c)))
             + shifted(product(GP4_GLOBAL(int32_t, 0x00623e28), GP4_GLOBAL(int32_t, 0x00623e70)));
         GP4_GLOBAL(uint32_t, 0x00623e1c) =
             shifted(product(GP4_GLOBAL(int32_t, 0x00623e2c), GP4_GLOBAL(int32_t, 0x00623e74))) + partial;
     }
-    // DAT_00623e20 = e24*e78 + e28*e7c + e2c*e80; the original leaves the last
+    // g_nRotVec_Body_Z = e24*e78 + e28*e7c + e2c*e80; the original leaves the last
     // sum in eax, the partial sum in ebp, the last product's high half in edx
     // and the flags of the final "add eax, ebp".
     const uint32_t partial = shifted(product(GP4_GLOBAL(int32_t, 0x00623e24), GP4_GLOBAL(int32_t, 0x00623e78)))
@@ -55,4 +57,4 @@ void __cdecl FUN_00401a33(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(static_cast<uint64_t>(lastProduct) >> 32);
     r->eflags = (r->eflags & ~0x8d5u) | additionFlags32(last, partial);
 }
-GP4_IMPL(0x00401a33, FUN_00401a33, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00401a33, RotMatBody_MulVecGroundToBody, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

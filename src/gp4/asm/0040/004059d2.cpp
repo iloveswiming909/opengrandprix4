@@ -8,8 +8,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return ((value & 1u) == 0u) ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004059d2
-void __cdecl FUN_004059d2(gp4::Regs* r) {
+void __cdecl TrackSeg_SwitchToLinkedSegOtherArray_EDI_CF(gp4::Regs* r) {
     const uint32_t current = r->edi;
     const uint32_t limit = GP4_GLOBAL(uint32_t, 0x00891500);
     void* record = reinterpret_cast<void*>(static_cast<uintptr_t>(current));
@@ -37,4 +38,4 @@ void __cdecl FUN_004059d2(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004059d2, FUN_004059d2, "regs(edi:ptr[0x4c]:layout=link_004059d2) -> (edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004059d2, TrackSeg_SwitchToLinkedSegOtherArray_EDI_CF, "regs(edi:ptr[0x4c]:layout=link_004059d2) -> (edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

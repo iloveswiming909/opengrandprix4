@@ -15,18 +15,20 @@ static inline uint32_t subtractionFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
-// product * DAT_00603854 >> 13 (edx:eax, arithmetic), divided by the word at +0xb2, floored at 0x10.
+// product * g_nSimTimeStep_fx16 >> 13 (edx:eax, arithmetic), divided by the word at +0xb2, floored at 0x10.
 static inline int32_t scaledQuotient(int32_t value, int32_t divisor, int32_t* remainder) {
     const int64_t product = static_cast<int64_t>(value) * static_cast<int64_t>(GP4_GLOBAL(int32_t, 0x00603854));
     return gp4::idiv64(product >> 13, divisor, remainder);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nSimTimeStep_fx16.
 // FUNCTION: GP4 0x00405489
 // Runs 0x00405320 first (which fills DAT_00602d74/78 from the record), then stores two 16-bit values
-//   [record+0x24c] = max(0x10, (DAT_00602d78 * DAT_00603854 >> 13) / word[record+0xb2])
-//   [record+0x24e] = max(0x10, ((DAT_00602d74 + DAT_00602d78) * DAT_00603854 >> 13) / word[record+0xb2])
+//   [record+0x24c] = max(0x10, (DAT_00602d78 * g_nSimTimeStep_fx16 >> 13) / word[record+0xb2])
+//   [record+0x24e] = max(0x10, ((DAT_00602d74 + DAT_00602d78) * g_nSimTimeStep_fx16 >> 13) / word[record+0xb2])
 // eax = last stored value, ecx = the divisor, edx = the last idiv remainder, flags = last cmp eax, 0x10.
-void __cdecl FUN_00405489(gp4::Regs* r) {
+void __cdecl Car_TrackModel_SetDriveBrakeLimits_ESI(gp4::Regs* r) {
     void* record = reinterpret_cast<void*>(static_cast<uintptr_t>(r->esi));
     gp4::Regs call = *r;
     call.st_in = 0;
@@ -56,4 +58,4 @@ void __cdecl FUN_00405489(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(remainder);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00405489, FUN_00405489, "regs(esi:ptr[0x258]:layout=rec_00405489) -> (eax,ecx,edx,cf,pf,af,zf,sf,of); globals=layout=state_00405489")
+GP4_IMPL(0x00405489, Car_TrackModel_SetDriveBrakeLimits_ESI, "regs(esi:ptr[0x258]:layout=rec_00405489) -> (eax,ecx,edx,cf,pf,af,zf,sf,of); globals=layout=state_00405489")

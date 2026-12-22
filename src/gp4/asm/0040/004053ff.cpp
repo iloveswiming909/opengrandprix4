@@ -6,13 +6,15 @@ static inline uint32_t mulShift14(int32_t left, int32_t right) {
     return static_cast<uint32_t>(static_cast<uint64_t>(product) >> 14);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_anSurface_RollResistDry_ByType, g_nCornerSpeed_LoadRad0, g_nSimTimeStep_fx16, g_nTrackCfg_Blk9C_x100.
 // FUNCTION: GP4 0x004053ff
 // Stores a 0..0x4000 value at record word +0x176: zero when dword +0x240 is zero, otherwise
-// (((dDAT_00602dd4 - DAT_00602dbc) * sum of the four DAT_0060309c/a0/a8/a4) >> 14, * word +0xba >> 14,
-// * DAT_0062d294 >> 14, * DAT_00603854 >> 9) / max(sword +0xb2, 0x200), clamped to 0x4000.
+// (((dDAT_00602dd4 - g_anSurface_RollResistDry_ByType) * sum of the four g_nCornerSpeed_LoadRad0/a0/a8/a4) >> 14, * word +0xba >> 14,
+// * g_nTrackCfg_Blk9C_x100 >> 14, * g_nSimTimeStep_fx16 >> 9) / max(sword +0xb2, 0x200), clamped to 0x4000.
 // Registers left behind: eax = stored value, ecx = divisor, edx = idiv remainder, flags of
 // cmp eax, 0x4000 (or of the test when +0x240 is zero: eax = 0, ecx and edx untouched).
-void __cdecl FUN_004053ff(gp4::Regs* r) {
+void __cdecl Car_TrackModel_CalcWetRollResist_ESI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t flags;
     uint32_t value = 0;
@@ -64,4 +66,4 @@ void __cdecl FUN_004053ff(gp4::Regs* r) {
     r->eax = value;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004053ff, FUN_004053ff, "regs(esi:ptr[0x248]:layout=rec_004053ff) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=state_00405489+state_004053ff")
+GP4_IMPL(0x004053ff, Car_TrackModel_CalcWetRollResist_ESI, "regs(esi:ptr[0x248]:layout=rec_004053ff) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=state_00405489+state_004053ff")

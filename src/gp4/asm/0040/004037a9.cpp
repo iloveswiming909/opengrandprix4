@@ -27,13 +27,14 @@ struct Unknown_004037a9_Record {
     uint8_t Unknown272;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004037a9
 // esi = record. Temporarily replaces the global 0x00601b34 with the signed word at +0x66, then
 // classifies the position +0x1c (0x00403a1e -> byte +0x272), runs the mode adjustment of eax
 // (0x00403938, edi = +0x1c) and the ratio computation (0x00403ab9). The ratio goes to +0x1a4 and
 // bit 7 of +0xfe is set when the ratio call returned edx = -1, else cleared. eax and edx are the
 // outputs of 0x00403ab9; ecx, edi and ebp are preserved; the flags come from the or / and.
-void __cdecl FUN_004037a9(gp4::Regs* r) {
+void __cdecl Car_UpdateLatRatio1A4_ESI_EAXref_ECXpos(gp4::Regs* r) {
     Unknown_004037a9_Record* record = reinterpret_cast<Unknown_004037a9_Record*>(static_cast<uintptr_t>(r->esi));
 
     const int32_t saved = GP4_GLOBAL(int32_t, 0x00601b34);
@@ -72,4 +73,4 @@ void __cdecl FUN_004037a9(gp4::Regs* r) {
     r->edx = call.edx;
     r->eflags = (r->eflags & ~0x8d5u) | logicFlags8(flagsByte);
 }
-GP4_IMPL(0x004037a9, FUN_004037a9, "regs(eax:i32[-40000..40000], ecx:i32[-40000..40000], esi:ptr[0x420]:layout=rec_00409416) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800")
+GP4_IMPL(0x004037a9, Car_UpdateLatRatio1A4_ESI_EAXref_ECXpos, "regs(eax:i32[-40000..40000], ecx:i32[-40000..40000], esi:ptr[0x420]:layout=rec_00409416) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800")

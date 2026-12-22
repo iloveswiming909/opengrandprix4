@@ -14,12 +14,14 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
         | ((~(left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dwTrackSeg_MainHalfLapSegPtr, g_dwTrackSeg_MainLastSegOffsetFromBase, g_dwTrackSeg_PitFirstSegPtr, g_nPitLine_EntryEdgeMargin, g_nPitLine_ExitEdgeMargin, g_pPitSeg_ZoneEnd.
 // FUNCTION: GP4 0x00403800
-// edi is a position in a wrapping array whose wrap threshold is DAT_00866f10 and wrap length
-// DAT_00866ec4; the block at DAT_00866ed4 - 0x2940 holds the other bound at +0x44. eax is
-// DAT_00852c44 + 0x50 when edi lies before that bound (or before the block itself when edi is at
-// or past DAT_00891500), else DAT_00852c48 + 0x50. Flags are those of the final add; edi is preserved.
-void __cdecl FUN_00403800(gp4::Regs* r) {
+// edi is a position in a wrapping array whose wrap threshold is g_dwTrackSeg_MainHalfLapSegPtr and wrap length
+// g_dwTrackSeg_MainLastSegOffsetFromBase; the block at g_pPitSeg_ZoneEnd - 0x2940 holds the other bound at +0x44. eax is
+// g_nPitLine_EntryEdgeMargin + 0x50 when edi lies before that bound (or before the block itself when edi is at
+// or past g_dwTrackSeg_PitFirstSegPtr), else g_nPitLine_ExitEdgeMargin + 0x50. Flags are those of the final add; edi is preserved.
+void __cdecl PitLine_GetEdgeMarginPlus50ForSeg_EDI(gp4::Regs* r) {
     uint32_t position = r->edi;
     const uint32_t block = GP4_GLOBAL(uint32_t, 0x00866ed4) - 0x2940u;
 
@@ -41,4 +43,4 @@ void __cdecl FUN_00403800(gp4::Regs* r) {
     r->eax = value + 0x50u;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags32(value, 0x50u);
 }
-GP4_IMPL(0x00403800, FUN_00403800, "regs(edi:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_00403800")
+GP4_IMPL(0x00403800, PitLine_GetEdgeMarginPlus50ForSeg_EDI, "regs(edi:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_00403800")

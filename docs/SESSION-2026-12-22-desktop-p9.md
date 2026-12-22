@@ -51,12 +51,52 @@ Nothing else requeued: timeouts, inconclusive and skip rows are not gate mismatc
 Its unvaried-data warning (4,115 bytes of game data at 0x007ad894 and 0x00829878.., never varied) is ordinary lane C
 layout work, not a blocker.
 
-## 2. 0x004d9350 (real break)
+## 2. 0x004d9350 (real break): fixed
 
-## 3. "landed?" re-verifies
+lanec-10 section 5 applied exactly: `d2 = F8c - Z70` (was `Y6c`; the original is `fld [ecx+0x8c]; fsub
+[ecx+0x70]`) and its `GP4_IMPL` spec (`carptrs_00a955bc` layout, the `0x679be4` correlation). `work try --accept`
+as lead: **ACCEPTED**, tier A, 200/200, 44/44 blocks, 50/50 directions, and T1r 43 real captured states
+bit-exact.
+
+## 3. "landed?" re-verifies (no model, at most 4 at once)
+
+| Item | Result |
+|---|---|
+| 5 | 0x005d42c0: lanec-9's replacement source ACCEPTED; accepted-runtime -> accepted. Closed |
+| 12 | #160's printer models let 0x00507a20's emu run; it then shows an edx gate mismatch (section 1): requeued for lane B. Closed |
+| 18, 30, 34, 42 | tool items: `tests.test_layout_gen`, `test_adopt_types_link`, `test_emu_soundness`, `test_laneb_driver`, `test_laneb_pool`, `test_tail_call_hint`: 160 tests OK (6 skipped). 34's `specs/runtime_state.json` covers item 7's 0x00b477b0 bytes. 42 is live once the driver restarts. Closed |
+| 29 | #150 covered only 0x00453ab0: spec + rename to `SurfaceGrid_FindTri` ACCEPTED. The 11 other rows: back to open |
+| 31 | #172's hint landed. 0x00446240 v10 with the ledger name (`ViewFrustum_BuildFromViewProj`) still fails emu at case 0: requeued for lane B with the hint in the note. Closed |
+| 35 | 0x004d9350 (section 2) and 0x004ae2c0 (lanec-10 section 4 spec, name `R2_DrawQueuedStream`) ACCEPTED. Closed |
+| 36 | #159's schema landed; lane C's 0x004c9060 spec replacement is still to come: back to open |
+| 37 | 0x0046b360 with lane C's spec (lanea2-2): ACCEPTED, accepted-runtime -> accepted. Closed |
+| 38 (was open) | #176's layouts landed: 0x0044ef50 and 0x00450b20 requeued for lane B with lanec-11's spec strings. Closed |
+| 41 | 0x0044a280 v7: ACCEPTED (`CGP4DEVICE_RENDERBLIT`). Closed |
+| 40 | after the 22 Dec nightly, one row at a time (section 4b) |
+
+Runner: `build/lead-20261222/try4.sh`, logs beside it.
 
 ## 4. Item 43: equiv_accept batches
 
+Setup under `state/INGAME`: `rename_from_ledger.py` (4,823 files, 15,360 rows: impl 9,538, credit 4,492, global
+1,252, callee 80; 7 skipped), `phase6_apply.py` (4,823 candidates, 0 failed, 61 s).
+
+| Batch | Compare | Equivalent | Fallback | Commit |
+|---|---|---|---|---|
+| 1 | 117 s | 493 | 7 (1.4%) | |
+
+Batch 1's fallbacks are all the readability lint, not the rename: a per-file `Unknown_<addr>` struct that
+redeclares fields of `CarDynamicData` (0x0040489c, 0x00409416, 0x00409754, 0x0040f175, 0x0040f19d) or
+`TrackSector` (0x00405e19, 0x0040cee7). They need the shared type adopted, which is phase 6 work, not a
+rename, so they go through the ordinary route later.
+
 ## 5. Lane B pools and measures
+
+- Pool (`tools/laneb_pool.py`, `state/laneb-pool.json`): OpenCode held lane B from 00:56 until the driver exited
+  at 11:32; Devin was marked out 00:24-01:02 by its rate limit. While the driver is stopped no pool holds it.
+- Accept rate per model: `progress/laneb.md` (copied there). In short: OpenCode's muse-ember 15/15 (6.8
+  accepts per worker-hour), subq-savant 12/12 (5.0), deepseek-flash 14/16 (1.7); Devin SWE 51/75 of the
+  workers that returned a summary (0.8 per worker-hour, 574 of 652 launches without a summary, mostly the
+  rate limit); SWE Max 1/13. cerebras/inkling-2-small and glm-5.3 produced no summary in 17 launches.
 
 ## 6. Notes

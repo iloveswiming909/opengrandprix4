@@ -19,8 +19,9 @@ static inline uint32_t cmp32Flags(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00403721
-void __cdecl FUN_00403721(gp4::Regs* r) {
+void __cdecl Lateral_FixModeForSegArray_EAX_EDI(gp4::Regs* r) {
     const uint32_t position = r->edi;
     const uint32_t limit = GP4_GLOBAL(uint32_t, 0x00891500);
     const uint32_t value = r->eax;
@@ -38,4 +39,4 @@ void __cdecl FUN_00403721(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00403721, FUN_00403721, "regs(eax:i32[0..2], edi:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00403721, Lateral_FixModeForSegArray_EAX_EDI, "regs(eax:i32[0..2], edi:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

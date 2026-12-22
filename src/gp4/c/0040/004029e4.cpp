@@ -20,8 +20,9 @@ static __declspec(noinline) void loadVector(uint8_t* block) {
 // (0x00401f02) and back, finishes the frame (0x00402564, 0x00402777 with slot 0x60) and stores the
 // three binary angles left at 0x00622bd0/bd4/bd8 (0x00402a9a) into esi +0x10/+0x0c/+0x14. Every
 // register and flag is whatever the last callee leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004029e4
-void __cdecl FUN_004029e4(gp4::Regs* r) {
+void __cdecl CarBody_CalcWorldAnglesFromRelGround_ESI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -65,4 +66,4 @@ void __cdecl FUN_004029e4(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x004029e4, FUN_004029e4, "regs(esi:ptr[0x20]:bytes) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:f64")
+GP4_IMPL(0x004029e4, CarBody_CalcWorldAnglesFromRelGround_ESI, "regs(esi:ptr[0x20]:bytes) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:f64")

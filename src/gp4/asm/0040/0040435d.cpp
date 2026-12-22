@@ -36,6 +36,7 @@ static inline uint16_t tableWord(uint16_t angle) {
 static inline uint16_t lowWord(int32_t v) { return static_cast<uint16_t>(v); }
 static inline uint16_t highWord(int32_t v) { return static_cast<uint16_t>(static_cast<uint32_t>(v) >> 16); }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040435d
 // Rotates the offset (esi point words) from the position in edi by the angle at edi+0: each point
 // coordinate is a 32-bit value whose bits 11..26 (dx after shl 5) minus the word at edi+4 / edi+8 is
@@ -44,7 +45,7 @@ static inline uint16_t highWord(int32_t v) { return static_cast<uint16_t>(static
 // 0x00934df0/f2 and 0x00934df4/f6 and shifted left by 2; the upper word of each is stored back at
 // 0x00934df0 and 0x00934df4. eax:dx hold the last pair (the difference) in ax/dx with their
 // high halves unchanged. Flags are those of the last `shl ax, 1; rcl dx, 1`.
-void __cdecl FUN_0040435d(gp4::Regs* r) {
+void __cdecl Car_WorldToLocal16_ToTmpPoint_ESI_EDI(gp4::Regs* r) {
     const Unknown_0040435d_Esi* point = reinterpret_cast<const Unknown_0040435d_Esi*>(static_cast<uintptr_t>(r->esi));
     const Unknown_0040435d_Edi* origin = reinterpret_cast<const Unknown_0040435d_Edi*>(static_cast<uintptr_t>(r->edi));
 
@@ -106,4 +107,4 @@ void __cdecl FUN_0040435d(gp4::Regs* r) {
     r->edx = (r->edx & 0xffff0000u) | dx2;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040435d, FUN_0040435d, "regs(eax:u32, edx:u32, esi:ptr[0x10]:bytes, edi:ptr[0x10]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0040435d, Car_WorldToLocal16_ToTmpPoint_ESI_EDI, "regs(eax:u32, edx:u32, esi:ptr[0x10]:bytes, edi:ptr[0x10]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of)")

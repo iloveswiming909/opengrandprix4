@@ -24,8 +24,9 @@ static inline uint32_t testFlags8(uint8_t result) {
     return parityFlag8(result) | (result == 0u ? 0x40u : 0u) | ((result & 0x80u) != 0u ? 0x80u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040f898
-void __cdecl FUN_0040f898(gp4::Regs* r) {
+void __cdecl DrvAid_UpdateSuggestedGearShown(gp4::Regs* r) {
     uint8_t* root = reinterpret_cast<uint8_t*>(GP4_GLOBAL(uint32_t, 0x00679d30));
     const uint32_t other = GP4_GLOBAL(uint32_t, 0x00679d2c);
     uint32_t flags = cmpFlags32(reinterpret_cast<uint32_t>(root), other);
@@ -47,4 +48,4 @@ void __cdecl FUN_0040f898(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040f898, FUN_0040f898, "regs(eax:u32, edi:u32) -> (eax, esi, edi, cf, pf, af, zf, sf, of); globals=layout=state_0040f898")
+GP4_IMPL(0x0040f898, DrvAid_UpdateSuggestedGearShown, "regs(eax:u32, edi:u32) -> (eax, esi, edi, cf, pf, af, zf, sf, of); globals=layout=state_0040f898")

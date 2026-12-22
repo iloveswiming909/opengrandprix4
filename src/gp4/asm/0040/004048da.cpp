@@ -38,8 +38,9 @@ static inline int32_t tableValue(uint32_t angle) {
 // restored; ax of eax is restored from the angle (eax is pushed after "mov ax, [esi+0x18]"), edx is
 // the high dword of the last product and the flags are those of the last "shrd eax, edx, 14"
 // (pinned oracle model: AF = 0, CF = bit 13 of the product, OF = bit31(product>>13 ^ product>>14)).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004048da
-void __cdecl FUN_004048da(gp4::Regs* r) {
+void __cdecl Car_CalcVelocityVectorFromSpeed(gp4::Regs* r) {
     Unknown_004048da_Subject* subject =
         reinterpret_cast<Unknown_004048da_Subject*>(static_cast<uintptr_t>(r->esi));
     const uint32_t savedEax = (r->eax & 0xffff0000u) | subject->Angle18;
@@ -68,4 +69,4 @@ void __cdecl FUN_004048da(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(second >> 32);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004048da, FUN_004048da, "regs(eax:u32, esi:ptr[0xed]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x004048da, Car_CalcVelocityVectorFromSpeed, "regs(eax:u32, esi:ptr[0xed]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of)")

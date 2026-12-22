@@ -11,8 +11,9 @@ static inline uint32_t AddFlags(uint32_t lhs, uint32_t rhs, uint32_t result) {
         | ((~(lhs ^ rhs) & (lhs ^ result) & 0x80000000u) >> 20);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00404e9c
-void __cdecl FUN_00404e9c(gp4::Regs* r) {
+void __cdecl CornerSpeed_AddDriveForceGripBonus_EAX(gp4::Regs* r) {
     const uint32_t incomingEax = r->eax;
     const uint32_t a = GP4_GLOBAL(uint32_t, 0x00603104);
     const uint32_t b = GP4_GLOBAL(uint32_t, 0x00603108);
@@ -37,4 +38,4 @@ void __cdecl FUN_00404e9c(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00404e9c, FUN_00404e9c, "regs(eax:i32) -> (eax,edx,ebp,cf,pf,af,zf,sf,of); globals=layout=state_00404e9c")
+GP4_IMPL(0x00404e9c, CornerSpeed_AddDriveForceGripBonus_EAX, "regs(eax:i32) -> (eax,edx,ebp,cf,pf,af,zf,sf,of); globals=layout=state_00404e9c")

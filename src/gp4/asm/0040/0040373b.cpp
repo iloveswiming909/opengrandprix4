@@ -16,14 +16,16 @@ static inline uint32_t logicFlags8(uint32_t result) {
 
 // esi = car-like record; [esi+0x1c] = its track-segment record (the next segment is 0x160 bytes
 // further: words +0x16 / +0x176 are the pair interpolated by the fraction word [esi+0x66]). With
-// DAT_00601b34 temporarily set to that fraction it runs
-//   0x00403721 (eax = byte DAT_00601ba5, edi = segment) -> byte [esi+0x294] and the mode,
+// g_nTrackSeg_InterpFractionQ14 temporarily set to that fraction it runs
+//   0x00403721 (eax = byte g_bLateral_SavedRefMode, edi = segment) -> byte [esi+0x294] and the mode,
 //   0x00403938 (eax = the interpolated word, edx = mode),
 //   0x00403bb6 (ecx = word [esi+0x90]) -> dword [esi+0x1a0],
 // and sets bit 3 of byte [esi+0x71] when 0x00403bb6 left edx == -1, clears it otherwise. All registers
-// and DAT_00601b34 are restored (pushal / popal); only the flags of the byte and/or survive.
+// and g_nTrackSeg_InterpFractionQ14 are restored (pushal / popal); only the flags of the byte and/or survive.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bLateral_SavedRefMode, g_nTrackSeg_InterpFractionQ14.
 // FUNCTION: GP4 0x0040373b
-void __cdecl FUN_0040373b(gp4::Regs* r) {
+void __cdecl Car_UpdateLatRatio1A0_RacingLineAlt_ESI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t savedFraction = GP4_GLOBAL(uint32_t, 0x00601b34);
 
@@ -64,4 +66,4 @@ void __cdecl FUN_0040373b(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00601b34) = savedFraction;
     r->eflags = (r->eflags & ~0x8d5u) | logicFlags8(flagsByte);
 }
-GP4_IMPL(0x0040373b, FUN_0040373b, "regs(esi:ptr[0x420]:layout=rec_00409416) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+div_00403bb6")
+GP4_IMPL(0x0040373b, Car_UpdateLatRatio1A0_RacingLineAlt_ESI, "regs(esi:ptr[0x420]:layout=rec_00409416) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+div_00403bb6")

@@ -9,8 +9,9 @@ static uint32_t ResultFlags(uint32_t value) {
         | (value & 0x80000000u ? 0x80u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00405d74
-void __cdecl FUN_00405d74(gp4::Regs* r) {
+void __cdecl TrackSeg_GetPitSegOrVirtualForMainSeg_EDI_RetEAX_CF(gp4::Regs* r) {
     void* record = reinterpret_cast<void*>(static_cast<uintptr_t>(r->edi));
     const uint32_t stored = GP4_FIELD(const uint32_t, record, 0x44);
     uint32_t value = stored;
@@ -27,4 +28,4 @@ void __cdecl FUN_00405d74(gp4::Regs* r) {
     r->eax = value;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00405d74, FUN_00405d74, "regs(edi:ptr[0x4c]:layout=unknown_edi_00405d74) -> (eax,cf,pf,af,zf,sf,of); globals=fuzz:i32")
+GP4_IMPL(0x00405d74, TrackSeg_GetPitSegOrVirtualForMainSeg_EDI_RetEAX_CF, "regs(edi:ptr[0x4c]:layout=unknown_edi_00405d74) -> (eax,cf,pf,af,zf,sf,of); globals=fuzz:i32")

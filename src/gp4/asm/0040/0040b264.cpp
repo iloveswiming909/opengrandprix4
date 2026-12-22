@@ -15,8 +15,9 @@ static inline uint32_t SubFlags32(uint32_t lhs, uint32_t rhs, uint32_t result) {
         | (((lhs ^ rhs) & (lhs ^ result) & 0x80000000u) >> 20);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040b264
-void __cdecl FUN_0040b264(gp4::Regs* r) {
+void __cdecl NetLink_PackStateImageForPartner_EDI_RetEAX(gp4::Regs* r) {
     uint8_t* const start = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     uint8_t* out = start;
 
@@ -38,4 +39,4 @@ void __cdecl FUN_0040b264(gp4::Regs* r) {
     r->eax = written;
     r->eflags = (r->eflags & ~0x8d5u) | SubFlags32(end, begin, written);
 }
-GP4_IMPL(0x0040b264, FUN_0040b264, "regs(edi:ptr[176900]:bytes) -> (eax, cf, pf, af, zf, sf, of); wall=1200")
+GP4_IMPL(0x0040b264, NetLink_PackStateImageForPartner_EDI_RetEAX, "regs(edi:ptr[176900]:bytes) -> (eax, cf, pf, af, zf, sf, of); wall=1200")
