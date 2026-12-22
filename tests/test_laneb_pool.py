@@ -150,7 +150,8 @@ class Takeover(unittest.TestCase):
         pf = self.root / "build" / "scratch" / "oc052-prompt.txt"
         cmd = b.command(self.root, pf, "opencode/free-a")
         self.assertEqual(cmd[:4], ["opencode", "run", "--model", "opencode/free-a"])
-        self.assertIn("build/scratch/oc052-prompt.txt", cmd[4])
+        self.assertEqual(cmd[4:6], ["--title", "oc052-prompt"])
+        self.assertIn("build/scratch/oc052-prompt.txt", cmd[6])
         self.assertEqual(b.env["GP4_FENCE"], "1")
         self.assertEqual(Path(b.env["OPENCODE_DB"]), self.root.resolve() / "build" / "laneb" / "opencode.db")
         p = D.build_prompt(self.root, "oc052", D.Job("band", "--max-size 256", 3, 3, 8, "", "small"), "opencode")
@@ -301,13 +302,12 @@ class Takeover(unittest.TestCase):
         picks = []
         for i in range(4):
             m = drv.next_model(b)
-            drv.model_used[m] = i + 1
             drv.running.append(self.worker(drv, m, wid=f"oc91{i}"))
             picks.append(m[-2:])
         self.assertEqual(picks, ["m1", "m2", "m3", "m1"])
         drv.running = []
         drv.model_out["opencode/m2"] = time.time() + 900
-        self.assertEqual(drv.next_model(b), "opencode/m3")
+        self.assertEqual(drv.next_model(b), "opencode/m1")     # the best ranked that is up
 
     def test_one_limited_model_keeps_the_pool_running_until_all_are_out(self):
         drv = self.multi(prefer="opencode")
@@ -399,6 +399,93 @@ class Takeover(unittest.TestCase):
             drv.fence_check = check
             self.assertEqual(drv.ensure_control(time.time()), 2)
             self.assertEqual(len(calls), want)
+
+    # --- ranked models from several providers
+    def test_default_list_is_ranked_with_the_reserve_last(self):
+        b = self.driver(oc_model=None).backends["opencode"]
+        self.assertEqual(b.models, D.OC_MODELS + D.OC_RESERVE)
+        self.assertEqual(b.reserve, D.OC_RESERVE)
+        b = self.driver(oc_models="default,cerebras/qwen-3.8-27b").backends["opencode"]
+        self.assertEqual(b.models[len(D.OC_MODELS)], "cerebras/qwen-3.8-27b")
+
+    def test_paid_or_trial_providers_are_not_used_by_default(self):
+        self.assertFalse([m for m in D.OC_MODELS + D.OC_RESERVE if D.provider(m) in ("mistral", "cerebras")])
+        self.assertTrue(all(m.endswith(":free") for m in D.OC_MODELS + D.OC_RESERVE if m.startswith("openrouter/")))
+
+    def test_errors_say_what_is_out_and_for_how_long(self):
+        now = 1_800_000_000.0
+        glm = "openrouter/z-ai/glm-5.3:free"
+        day = D.next_utc_midnight(now) + D.RATE_LIMIT_PAD_S
+        for model, text, want in (       # texts as the 1.19.6 CLI prints them
+            (glm, "Error: Rate limit exceeded: free-models-per-day. Add 10 credits", ("openrouter/*", day)),
+            (glm, "Error: Rate limit exceeded: free-models-per-min.", ("openrouter/*", now + 120)),
+            (glm, "Error: Provider returned error", (glm, now + 1800)),
+            (glm, "\x1b[91mError: \x1b[0mInvalid API key", ("openrouter/*", now + 86400)),
+            ("mistral/x", "Error: Payment Required: You need to enable pay-as-you-go", ("mistral/*", now + 86400)),
+            ("mistral/x", "Error: Forbidden: This model is not available in your subscription tier.",
+             ("mistral/x", now + 86400)),
+            ("cerebras/x", "Error: Too Many Requests: Tokens per day limit exceeded", ("cerebras/x", day)),
+            ("cerebras/x", "Error: Too Many Requests: Tokens per minute limit exceeded", ("cerebras/x", now + 120)),
+            ("opencode/x", "Error: Rate limit exceeded. Please try again later.", None),
+            ("opencode/muse", "Error: This model is not available in your region", ("opencode/muse", now + 86400)),
+        ):
+            self.assertEqual(D.oc_error(model, text, now), want, text)
+
+    def test_a_keyed_provider_gets_one_worker_and_an_account_limit_takes_all_its_models(self):
+        drv = self.driver(oc_models="openrouter/a:free,openrouter/b:free,m1", prefer="opencode")
+        drv.ensure_control(time.time())
+        b = drv.backends["opencode"]
+        w = self.worker(drv, drv.next_model(b), "Error: Rate limit exceeded: free-models-per-day.")
+        self.assertEqual(w.job.model, "openrouter/a:free")
+        drv.running.append(w)
+        self.assertEqual(drv.next_model(b), "opencode/m1")
+        drv.running = []
+        drv.finish(w, 1, False)
+        self.assertTrue(drv.is_out("openrouter/b:free", time.time()))
+        self.assertTrue(drv.in_control)
+        self.assertEqual(drv.next_model(b), "opencode/m1")
+        self.assertIn("openrouter/*: out until", P.status(self.root))
+
+    def test_no_model_free_for_another_worker(self):
+        drv = self.driver(oc_models="openrouter/a:free")
+        drv.running = [self.worker(drv, "openrouter/a:free")]
+        self.assertIsNone(drv.next_model(drv.backends["opencode"]))
+
+    def test_reserve_models_run_only_while_devin_is_out(self):
+        drv = self.driver(oc_models="m1,nemotron-3.5-lightning-free", prefer="opencode")
+        now = time.time()
+        drv.ensure_control(now)
+        b = drv.backends["opencode"]
+        self.assertEqual(b.reserve, ("opencode/nemotron-3.5-lightning-free",))
+        drv.running = [self.worker(drv, "opencode/m1")]
+        self.assertEqual(drv.next_model(b), "opencode/m1")     # a second worker, not the reserve
+        drv.running = []
+        drv.model_out["opencode/m1"] = now + 3600
+        drv.ensure_control(now)
+        self.assertEqual(drv.backend.name, "devin")
+        drv.limited["devin"] = now + 3600
+        drv.pool.mark_exhausted("devin", now + 3600, "rate limit")
+        drv.in_control = False
+        drv.ensure_control(now)
+        self.assertEqual((drv.backend.name, drv.next_model(b)), ("opencode", "opencode/nemotron-3.5-lightning-free"))
+
+    def test_models_without_a_key_are_left_out(self):
+        a = self.setup_args(oc_models="m1,openrouter/a:free,cerebras/b")
+        b = D.make_backends(a, self.root)["opencode"]
+        saved = D.keys_seen
+        try:
+            D.keys_seen = lambda *x: {"openrouter"}
+            self.assertEqual(D.drop_keyless(a, b, self.root), ("opencode/m1", "openrouter/a:free"))
+            self.assertEqual(D.oc_models(a), ("opencode/m1", "openrouter/a:free"))
+            D.keys_seen = lambda *x: None                      # cannot tell: keep them, errors decide
+            self.assertEqual(D.drop_keyless(a, b, self.root), b.models)
+        finally:
+            D.keys_seen = saved
+
+    def test_config_adds_the_models_the_cli_does_not_know(self):
+        cfg = json.loads((REPO / D.OC_CONFIG).read_text())["provider"]
+        self.assertIn("z-ai/glm-5.3:free", cfg["openrouter"]["models"])
+        self.assertEqual(cfg["opencode"]["models"]["muse-ember-1.1-free"]["provider"]["npm"], "@ai-sdk/openai")
 
     def setup_args(self, **kw):
         ns = dict(root=str(self.root), devin=sys.executable, opencode=sys.executable, model="swe",
