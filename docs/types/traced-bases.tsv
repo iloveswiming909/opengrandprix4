@@ -497,8 +497,8 @@ func	reg	kind	status	evidence	struct
 0x004168b6	esi	car	traced	0x004193fa@0x00419464: entry of 0x004193fa <- 0x0041b5b6@0x0041b5c2: entry of 0x0041b5b6 <- 0x0041a1a0@0x0041a204: entry of 0x0041a1a0 <- 0x004198c7@0x00419a0b: entry of 0x004198c7 <- 0x00418138@0x004186da: entry of 0x00418138 <- 0x00435b61@0x00435dd8: entry of 0x00435b61 <- 0x004362cd@0x0043635c: 0x00436349 add esi, 0x66fef0 (car array)	
 0x004168fd	esi	car	traced	0x00418138@0x0041867a: entry of 0x00418138 <- 0x00435b61@0x00435dd8: entry of 0x00435b61 <- 0x004362cd@0x0043635c: 0x00436349 add esi, 0x66fef0 (car array)	Unknown_004168fd
 0x004168fd	esi	sector	untraced	stopped at 0x00436349 add esi, 0x66fef0	Unknown_004168fd
-0x00416981	ebx	car	untraced	stopped at 0x00416add mov ebx, 0x6380d8	Unknown_00416981
-0x00416981	ebx	sector	untraced	stopped at 0x00416add mov ebx, 0x6380d8	Unknown_00416981
+0x00416981	ebx	car	untraced	stopped at 0x00416add mov ebx, 0x6380d8	Rec300_006380d8
+0x00416981	ebx	sector	untraced	stopped at 0x00416add mov ebx, 0x6380d8	Rec300_006380d8
 0x004169c3	ebx	car	untraced	stopped at 0x00416add mov ebx, 0x6380d8	
 0x00416bbb	ebx	car	untraced	no callers	Unknown_00416bbb
 0x00416bbb	ebx	sector	untraced	no callers	Unknown_00416bbb
@@ -553,8 +553,8 @@ func	reg	kind	status	evidence	struct
 0x00418fd0	esi	sector	untraced	stopped at 0x004362b1 add esi, 0x66fef0	CarDynamicData
 0x0041902e	esi	car	traced	0x00411109@0x00411118: entry of 0x00411109 <- 0x00435b61@0x00436226: entry of 0x00435b61 <- 0x004362cd@0x0043635c: 0x00436349 add esi, 0x66fef0 (car array)	
 0x0041904e	esi	car	traced	0x00411109@0x00411136: entry of 0x00411109 <- 0x00435b61@0x00436226: entry of 0x00435b61 <- 0x004362cd@0x0043635c: 0x00436349 add esi, 0x66fef0 (car array)	
-0x00419070	esi	car	traced	0x00435b61@0x0043622b: entry of 0x00435b61 <- 0x004362cd@0x0043635c: 0x00436349 add esi, 0x66fef0 (car array)	Unknown_00419070
-0x00419070	esi	sector	untraced	stopped at 0x00436349 add esi, 0x66fef0	Unknown_00419070
+0x00419070	esi	car	traced	0x00435b61@0x0043622b: entry of 0x00435b61 <- 0x004362cd@0x0043635c: 0x00436349 add esi, 0x66fef0 (car array)	CarDynamicData
+0x00419070	esi	sector	untraced	stopped at 0x00436349 add esi, 0x66fef0	CarDynamicData
 0x004190d7	esi	car	untraced	stopped at 0x004186da call 0x4198c7	
 0x00419220	esi	car	traced	0x004193fa@0x00419524: entry of 0x004193fa <- 0x0041b5b6@0x0041b5c2: entry of 0x0041b5b6 <- 0x0041a1a0@0x0041a204: entry of 0x0041a1a0 <- 0x004198c7@0x00419a0b: entry of 0x004198c7 <- 0x00418138@0x004186da: entry of 0x00418138 <- 0x00435b61@0x00435dd8: entry of 0x00435b61 <- 0x004362cd@0x0043635c: 0x00436349 add esi, 0x66fef0 (car array)	
 0x00419333	esi	car	traced	0x004193fa@0x004195a9: entry of 0x004193fa <- 0x0041b5b6@0x0041b5c2: entry of 0x0041b5b6 <- 0x0041a1a0@0x0041a204: entry of 0x0041a1a0 <- 0x004198c7@0x00419a0b: entry of 0x004198c7 <- 0x00418138@0x004186da: entry of 0x00418138 <- 0x00435b61@0x00435dd8: entry of 0x00435b61 <- 0x004362cd@0x0043635c: 0x00436349 add esi, 0x66fef0 (car array)	
