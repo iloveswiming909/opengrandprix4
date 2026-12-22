@@ -38,7 +38,7 @@ Two pools (owner request, 2026-12-21; docs/WORKLOAD.md section 8):
   token budget hands over too, but only when another pool is ready to take it. Control stays with the new
   pool until it runs out (`--failback` returns to the `--prefer` pool as soon as it is available again).
 - OpenCode runs several free models at once (`--oc-models`, best first): each worker gets the available model with
-  the fewest workers, then the best ranked. A model that hits its own limit sits out alone; one that hits an
+  the fewest workers, then the best ranked; second choices (OC_SECOND) only when no other can. A model that hits its own limit sits out alone; one that hits an
   account's limit (OpenRouter's 50 requests a day) takes that provider's models with it. Reserve models run only
   while every ranked one and Devin are out. `--check-models` sends each model one small request.
 - OpenCode takes medium and small functions first and large ones when those run out, stops a worker after
@@ -79,13 +79,17 @@ MAX_MODEL = "swe-2-1-max"
 # checked 2026-12-22, the lists change). Workers fill the list from the top. OC_CONFIG adds the ids CLI 1.19.6
 # does not know. "provider/*" in the lease stands for a whole account.
 OC_MODELS = ("opencode/deepseek-v4.1-flash-free", "opencode/muse-ember-1.1-free", "opencode/subq-savant-1.4-free",
-             "cerebras/inkling-2-small", "openrouter/z-ai/glm-5.3:free", "opencode/hy4-flash-free", "opencode/mimo-v2.6-flash-free",
-             "opencode/flint-v1.1-free", "opencode/iceman-free")
+             "cerebras/qwen-3.8-27b", "openrouter/z-ai/glm-5.3:free", "opencode/hy4-flash-free",
+             "opencode/iceman-free")
+# second choice: only while no model above can take another worker, but before Devin takes over
+OC_SECOND = ("opencode/mimo-v2.6-flash-free", "opencode/flint-v1.1-free")
 # weak at coding: used only while no model above and no Devin is available
 OC_RESERVE = ("openrouter/nvidia/nemotron-3-ultra-550b-a55b:free", "opencode/nemotron-3.5-super-vl-free",
               "opencode/nemotron-3.5-lightning-free")
 KEYED = ("openrouter", "cerebras", "mistral")   # providers that need the owner's key: one worker, one function each
 DEVIN_MAX_WORKERS = 3
+MIN_FREE_GB = 2.0         # under this: no launch, and one worker fewer at the next budget check
+MORE_FREE_GB = 3.0        # one worker more at a budget check needs this much free
 DAY_S = 24 * 3600
 _ACCOUNT_RE = re.compile(r"payment required|enable pay-as-you-go|insufficient (?:credits?|balance|funds)|"
                          r"(?:invalid|incorrect|missing) api key|unauthori[sz]ed|credits? (?:have |has )?(?:expired|run out)", re.I)
@@ -98,6 +102,8 @@ OC_WORKER_TIMEOUT = 30   # minutes
 OC_CONFIG = "config/opencode-laneb.json"
 TOKEN_RECHECK_S = 900    # a pool handed over for its soft token budget is re-checked after this
 NO_RESET_MAX_S = 4 * 3600  # longest wait when a limit message gives no reset time (doubles from 30 min)
+LIMIT_GRACE_S = 60        # an OpenCode worker that shows nothing but a usage limit for this long is stopped
+CHECK_TIMEOUT_S = 90      # --check-models: the longest wait for one model
 DEAD_WORKERS = 2          # this many workers in a row dying without a summary on one OpenCode model benches it
 FENCE_TIMEOUT_S = 600     # a fence check that hangs is stopped after this
 FENCE_FAIL_S = 24 * 3600  # auto mode: a pool whose fence check fails sits out this long
@@ -174,6 +180,7 @@ class Worker:
     free_gb: float
     fh: object = None
     backend: str = "devin"
+    limit_since: float = 0.0
 
 
 @dataclass
@@ -188,6 +195,7 @@ class Backend:
     permission_mode: str = "dangerous"
     env: dict = field(default_factory=dict)
     models: tuple[str, ...] = ()   # opencode: the models workers are spread over, best first
+    second: tuple[str, ...] = ()   # opencode: of those, the ones for when no first choice can take a worker
     reserve: tuple[str, ...] = ()  # opencode: of those, the ones for when nothing else is available
 
     def model_for(self, job: Job) -> str:
@@ -199,7 +207,8 @@ class Backend:
         if self.name == "opencode":
             rel = prompt_file.resolve().relative_to(root.resolve()).as_posix()
             # --title: without one, OpenCode spends a request on naming the session, on OpenRouter with a paid model
-            return [self.exe, "run", "--model", model, "--title", prompt_file.stem,
+            # --print-logs: on a used-up free allowance OpenCode retries without a word; only its log says so
+            return [self.exe, "run", "--model", model, "--title", prompt_file.stem, "--print-logs", "--log-level", "ERROR",
                     f"Read the file {rel} and do exactly what it says. That file is your whole task."]
         return [self.exe, "-p", "--model", model, "--permission-mode", self.permission_mode,
                 "--respect-workspace-trust", "false", "--prompt-file", str(prompt_file)]
@@ -207,12 +216,12 @@ class Backend:
 
 def oc_models(a) -> tuple[str, ...]:
     """--oc-models (or the single --oc-model) as full ids, in order, without repeats. "default" in the list stands
-    for the ranked default and the reserve."""
+    for the ranked default, the second choices and the reserve."""
     raw = getattr(a, "oc_models", None) or getattr(a, "oc_model", None) or "default"
     ids = [m.strip() for m in raw.split(",") if m.strip()] or ["default"]
-    full = [x for m in ids for x in (OC_MODELS + OC_RESERVE if m == "default" else
+    full = [x for m in ids for x in (OC_MODELS + OC_SECOND + OC_RESERVE if m == "default" else
                                      (m if "/" in m else f"opencode/{m}",))]
-    return tuple(sorted(dict.fromkeys(full), key=lambda m: m in OC_RESERVE and "default" in ids))
+    return tuple(sorted(dict.fromkeys(full), key=lambda m: ((m in OC_SECOND) + 2 * (m in OC_RESERVE)) * ("default" in ids)))
 
 
 def provider(model: str) -> str:
@@ -254,6 +263,7 @@ def make_backends(a, root: Path) -> dict[str, Backend]:
                          getattr(a, "max_model", MAX_MODEL), FREE_MODEL,
                          getattr(a, "permission_mode", "dangerous")),
         "opencode": Backend("opencode", "oc", oc, models[0], models[0], models[0], models=models,
+                            second=tuple(m for m in models if m in OC_SECOND and len(models) > 1),
                             reserve=tuple(m for m in models if m in OC_RESERVE and len(models) > 1),
                             # own database: OpenCode 2 (the desktop app) migrates the shared one to a layout
                             # OpenCode 1 refuses ("Database is not empty and has no session table")
@@ -296,6 +306,29 @@ def awaiting_second_pass(rows: list[dict]) -> dict[str, str]:
 def bands_for(backend: str, bs: list[Band]) -> list[Band]:
     """OpenCode: large functions last. Devin: the order of BANDS."""
     return sorted(bs, key=lambda b: b.name.startswith("big")) if backend == "opencode" else bs
+
+
+def waiting_on_limit(text: str) -> bool:
+    """True when the last thing an OpenCode run printed is its log line for a usage limit: it retries silently from
+    there, for hours if need be, and never exits."""
+    lines = [x for x in re.sub(r"\x1b\[[0-9;]*m", "", text[-4000:]).splitlines() if x.strip()]
+    return bool(lines and 'message="stream error"' in lines[-1] and re.search(r"usage limit", lines[-1], re.I))
+
+
+def kill_tree(proc: subprocess.Popen) -> None:
+    """Stop a CLI and what it started: on Windows the CLI is a .cmd wrapper around the real process."""
+    try:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True)
+        else:
+            os.killpg(proc.pid, signal.SIGKILL)
+    except (OSError, ProcessLookupError):
+        pass
+
+
+def own_group() -> dict:
+    """Popen arguments that let kill_tree stop a CLI without stopping this script."""
+    return {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
 
 
 def parse_summary(text: str) -> dict | None:
@@ -436,9 +469,9 @@ def swe_tokens_in_window(sessions_db: Path | None, window_s: float = TOKEN_BUDGE
 def adjust(target: int, free_gb: float, timeouts: int, lo: int, hi: int,
            tokens_3h: int = 0, token_budget_3h: int = 0) -> int:
     """One budget step: down on low memory, emu timeouts or high 3h token burn; up when all are clean."""
-    if free_gb < 3.0 or timeouts >= 2 or (token_budget_3h > 0 and tokens_3h >= int(token_budget_3h * 0.8)):
+    if free_gb < MIN_FREE_GB or timeouts >= 2 or (token_budget_3h > 0 and tokens_3h >= int(token_budget_3h * 0.8)):
         return max(lo, target - 1)
-    if free_gb >= 4.5 and timeouts == 0 and (token_budget_3h <= 0 or tokens_3h < int(token_budget_3h * 0.6)):
+    if free_gb >= MORE_FREE_GB and timeouts == 0 and (token_budget_3h <= 0 or tokens_3h < int(token_budget_3h * 0.6)):
         return min(hi, target + 1)
     return target
 
@@ -526,7 +559,8 @@ class Driver:
             if self.pool.heartbeat(self.backend.name, now):
                 pref = self.order[0]
                 if not (self.failback and self.backend is not pref and self.limited.get(pref.name, 0) <= now
-                        and self.pool.exhausted_until(pref.name, now) <= now):
+                        and self.pool.exhausted_until(pref.name, now) <= now
+                        and not self.reserve_yields(pref, now)):
                     return None
                 print(f"{time.strftime('%H:%M:%S')} failback: {pref.name} is available again", flush=True)
             else:
@@ -585,14 +619,16 @@ class Driver:
         return self.out_until(m) > now
 
     def next_model(self, b: Backend) -> str | None:
-        """The available model with the fewest workers on it, then the best ranked; a reserve model only when no
-        ranked one is available. None: nothing can take another worker now."""
+        """The available model with the fewest workers on it, then the best ranked; a second choice only when no
+        first choice can take another worker, a reserve model only when none of those is available. None: nothing
+        can take another worker now."""
         now = time.time()
         busy = [w.job.model for w in self.running]
         used = [provider(m) for m in busy]
         up = [m for m in b.models if not self.is_out(m, now) and m not in self.fence_skip]
         up = [m for m in up if m not in b.reserve] or up
         up = [m for m in up if provider(m) not in KEYED or provider(m) not in used]
+        up = [m for m in up if m not in b.second] or up
         return min(up, key=lambda m: (busy.count(m), b.models.index(m))) if up else None
 
     def worker_cap(self) -> int:
@@ -785,7 +821,7 @@ class Driver:
         env = dict(os.environ, **b.env, GP4RE_AGENT=wid)
         log = self.out / "logs" / f"{wid}.log"
         fh = log.open("w", encoding="utf-8", errors="replace")
-        kw = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
+        kw = own_group()
         if b.name == "opencode":
             kw["stdin"] = subprocess.DEVNULL      # `opencode run` reads stdin to its end when it is not a console
         proc = subprocess.Popen(cmd, cwd=self.root, env=env, stdout=fh, stderr=subprocess.STDOUT, **kw)
@@ -796,13 +832,15 @@ class Driver:
         return w
 
     def kill(self, w: Worker) -> None:
-        try:
-            if os.name == "nt":
-                subprocess.run(["taskkill", "/T", "/F", "/PID", str(w.proc.pid)], capture_output=True)
-            else:
-                os.killpg(w.proc.pid, signal.SIGKILL)
-        except (OSError, ProcessLookupError):
-            pass
+        kill_tree(w.proc)
+
+    def stuck_on_limit(self, w: Worker) -> bool:
+        """An OpenCode worker that has shown only a usage limit for LIMIT_GRACE_S."""
+        if w.backend != "opencode" or not waiting_on_limit(w.log.read_text(encoding="utf-8", errors="replace")):
+            w.limit_since = 0.0
+            return False
+        w.limit_since = w.limit_since or time.time()
+        return time.time() - w.limit_since >= LIMIT_GRACE_S
 
     def release(self, wid: str, addrs: list[str], why: str) -> None:
         for addr in addrs:
@@ -931,7 +969,8 @@ class Driver:
         for w in list(self.running):
             rc = w.proc.poll()
             timed_out = rc is None and time.time() - w.started > self.timeout_min(w) * 60
-            if timed_out:
+            if timed_out or (rc is None and self.stuck_on_limit(w)):
+                timed_out = timed_out and not w.limit_since      # a limit is not the function's fault
                 self.kill(w)
                 rc = w.proc.wait()
             if rc is not None:
@@ -946,6 +985,10 @@ class Driver:
         w = self.launch(Job("fence", "", 0, 0, 0, self.backend.fence_model, "fence"))
         timed_out = False
         while w.proc.poll() is None:
+            if self.stuck_on_limit(w):
+                self.kill(w)
+                w.proc.wait()
+                break
             if time.time() - w.started > FENCE_TIMEOUT_S:
                 timed_out = True
                 print(f"fence worker {w.wid} still running after {FENCE_TIMEOUT_S // 60} min; stopping it", flush=True)
@@ -1031,7 +1074,7 @@ class Driver:
                 print(f"{time.strftime('%H:%M:%S')} 3h SWE token usage below budget "
                       f"({tok_used / 1e6:.1f}M / {self.token_budget_3h / 1e6:.0f}M); resuming launches", flush=True)
             if not idle and not tok_paused:
-                while len(self.running) < self.worker_cap() and free_gb() >= 2.5:
+                while len(self.running) < self.worker_cap() and free_gb() >= MIN_FREE_GB:
                     # the lease guard: a launch only while this driver holds lane B for this pool
                     if self.paused() or self.rate_limited_until > time.time() or not self.in_control \
                             or not self.pool.holds(self.backend.name):
@@ -1084,17 +1127,25 @@ def check_models(a) -> int:
     (root / "build" / "laneb").mkdir(parents=True, exist_ok=True)
 
     def ask(m: str) -> str:
-        t = time.time()
+        t, log = time.time(), root / "build" / "laneb" / f"check-{re.sub(r'[^A-Za-z0-9.-]', '_', m)}.log"
+        read = lambda: log.read_text(encoding="utf-8", errors="replace")  # noqa: E731
         try:
-            r = subprocess.run([b.exe, "run", "--model", m, "--title", "model check", "Reply with the single word ok."], cwd=root,
-                               env=dict(os.environ, **b.env), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                               stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", timeout=180)
-        except subprocess.TimeoutExpired:
-            return "no answer in 180 s"
+            with log.open("w", encoding="utf-8") as fh:       # a file: a killed wrapper leaves a pipe open for good
+                p = subprocess.Popen([b.exe, "run", "--print-logs", "--log-level", "ERROR", "--model", m, "--title",
+                                      "model check", "Reply with the single word ok."], cwd=root, stdout=fh,
+                                     env=dict(os.environ, **b.env), stdin=subprocess.DEVNULL,
+                                     stderr=subprocess.STDOUT, **own_group())
+                while p.poll() is None:
+                    limit = waiting_on_limit(read())
+                    if limit or time.time() - t > CHECK_TIMEOUT_S:
+                        kill_tree(p)
+                        p.wait()
+                        return "FAILED: free usage limit reached" if limit else f"no answer in {CHECK_TIMEOUT_S} s"
+                    time.sleep(1)
         except OSError as e:
             return f"cannot start opencode: {e}"
-        out = [x.strip() for x in re.sub(r"\x1b\[[0-9;]*m", "", r.stdout).splitlines() if x.strip()]
-        return f"ok ({time.time() - t:.0f} s)" if r.returncode == 0 else f"FAILED: {(out or ['no output'])[-1][:160]}"
+        out = [x.strip() for x in re.sub(r"\x1b\[[0-9;]*m", "", read()).splitlines() if x.strip()]
+        return f"ok ({time.time() - t:.0f} s)" if p.returncode == 0 else f"FAILED: {(out or ['no output'])[-1][:160]}"
 
     models = drop_keyless(a, b, root)
     with ThreadPoolExecutor(3) as ex:

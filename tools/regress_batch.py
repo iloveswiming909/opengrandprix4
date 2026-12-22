@@ -14,10 +14,15 @@ ledger state. Regress never changes the ledger.
 --rss writes, after every function, the resident memory (MB) of the parent and of each worker
 process, and each worker's peak so far (psutil; peak is Windows-only). --maxtasks replaces a worker after that many functions (see docs/HANDOFF.md,
 "Regress memory").
+--oldest-first runs never-checked functions first, then those whose last regress is longest ago; with
+--max-hours N (stop N hours after the start; what is left keeps its old record) successive nights work
+through the whole set.
 """
 import argparse
 import csv
 import json
+import os
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -34,7 +39,25 @@ def done_addrs(out: Path) -> set[int]:
     return {int(json.loads(line)["addr"], 16) for line in out.open() if line.strip()}
 
 
+def oldest_first(con, addrs: list[int]) -> list[int]:
+    """Never-checked functions first, then by the time of the last regress, oldest first."""
+    ts = dict(con.execute("SELECT addr, ts FROM regress_fp"))
+    return sorted(addrs, key=lambda a: (ts.get(a) or 0, a))
+
+
+def until(results, stop_at: float | None, clock=time.time):
+    """Pass results on until stop_at, then close the source (its worker pool ends with it)."""
+    try:
+        for r in results:
+            yield r
+            if stop_at is not None and clock() >= stop_at:
+                return
+    finally:
+        results.close()
+
+
 def main() -> None:
+    started = time.time()
     ap = argparse.ArgumentParser()
     ap.add_argument("--first", nargs="*", default=[], help="addresses to run first, in order")
     ap.add_argument("--above", help="then every accepted function above this address")
@@ -47,6 +70,8 @@ def main() -> None:
     ap.add_argument("--changed", action="store_true",
                     help="keep only functions whose dependency fingerprint changed since their last regress")
     ap.add_argument("--all", action="store_true", help="every accepted function, ascending (the nightly run)")
+    ap.add_argument("--oldest-first", action="store_true", help="longest since the last regress first (after --first)")
+    ap.add_argument("--max-hours", type=float, help="stop this many hours after the start")
     a = ap.parse_args()
 
     con = dbm.connect()
@@ -68,6 +93,9 @@ def main() -> None:
         keep = set(changed)
         print(f"--changed: {len(keep)} of {len(todo)} changed since their last regress", flush=True)
         todo = [x for x in todo if x in keep]
+    if a.oldest_first:
+        head = set(first)
+        todo = [x for x in todo if x in head] + oldest_first(con, [x for x in todo if x not in head])
     if a.limit:
         todo = todo[:a.limit]
     print(f"{len(todo)} to run ({len(skip)} already in {out.name}; "
@@ -84,8 +112,9 @@ def main() -> None:
     first_set = set(first)
     t0, n = time.time(), 0
     with out.open("a") as fh:
-        for addr, res in verify.regress(todo, a.cases, a.jobs, maxtasks=a.maxtasks,
-                                        chunksize=1 if a.maxtasks else 4):
+        for addr, res in until(verify.regress(todo, a.cases, a.jobs, maxtasks=a.maxtasks,
+                                              chunksize=1 if a.maxtasks else 4),
+                               started + a.max_hours * 3600 if a.max_hours else None):
             n += 1
             res["set"] = "first" if addr in first_set else "above"
             res["state"] = acc.get(addr)
@@ -108,6 +137,10 @@ def main() -> None:
                 rss_fh.flush()
             if n % 50 == 0:
                 print(f"{n}/{len(todo)} {time.time() - t0:.0f}s", flush=True)
+    if n < len(todo):          # verify.regress removes its build only when it ran to the end
+        for d in (verify.build_dir() / "regress").glob(f"{os.getpid()}-*"):
+            shutil.rmtree(d, ignore_errors=True)
+        print(f"stopped at the {a.max_hours:g} h limit: {len(todo) - n} left for the next run", flush=True)
     print(f"done {n} in {time.time() - t0:.0f}s", flush=True)
 
 

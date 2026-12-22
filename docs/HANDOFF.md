@@ -41,7 +41,7 @@ switching machines. Backups: `state/backups/`.
 - Goal (2026-12-08): behaviourally exact, readable source; byte matching (T3) dropped. Function ID
   databases not wanted.
 - Nightly: Windows task "GP4RE nightly", 03:00, `tools/nightly.cmd` (regress: full on Sundays or with `--full`,
-  `--changed` on other nights; Ghidra re-export; probe). `build/nightly/RUNNING` exists while it runs.
+  `--changed` on other nights, oldest check first, stopping after 4 h; Ghidra re-export; probe). `build/nightly/RUNNING` exists while it runs.
 - Regress: `tools/regress_batch.py` (resumable, `--rss`); 4 jobs safe (one R3 function near
   `0x5378xx`-`0x5384xx` peaks at 4.3 GB).
 

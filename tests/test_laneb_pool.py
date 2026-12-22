@@ -151,7 +151,8 @@ class Takeover(unittest.TestCase):
         cmd = b.command(self.root, pf, "opencode/free-a")
         self.assertEqual(cmd[:4], ["opencode", "run", "--model", "opencode/free-a"])
         self.assertEqual(cmd[4:6], ["--title", "oc052-prompt"])
-        self.assertIn("build/scratch/oc052-prompt.txt", cmd[6])
+        self.assertIn("--print-logs", cmd)                           # shows a silent usage limit
+        self.assertIn("build/scratch/oc052-prompt.txt", cmd[-1])
         self.assertEqual(b.env["GP4_FENCE"], "1")
         self.assertEqual(Path(b.env["OPENCODE_DB"]), self.root.resolve() / "build" / "laneb" / "opencode.db")
         p = D.build_prompt(self.root, "oc052", D.Job("band", "--max-size 256", 3, 3, 8, "", "small"), "opencode")
@@ -403,10 +404,11 @@ class Takeover(unittest.TestCase):
     # --- ranked models from several providers
     def test_default_list_is_ranked_with_the_reserve_last(self):
         b = self.driver(oc_model=None).backends["opencode"]
-        self.assertEqual(b.models, D.OC_MODELS + D.OC_RESERVE)
+        self.assertEqual(b.models, D.OC_MODELS + D.OC_SECOND + D.OC_RESERVE)
+        self.assertEqual(b.second, D.OC_SECOND)
         self.assertEqual(b.reserve, D.OC_RESERVE)
-        b = self.driver(oc_models="default,cerebras/qwen-3.8-27b").backends["opencode"]
-        self.assertEqual(b.models[len(D.OC_MODELS)], "cerebras/qwen-3.8-27b")
+        b = self.driver(oc_models="default,cerebras/inkling-2-small").backends["opencode"]
+        self.assertEqual(b.models[len(D.OC_MODELS)], "cerebras/inkling-2-small")
 
     def test_pay_as_you_go_providers_are_not_used_by_default(self):
         self.assertFalse([m for m in D.OC_MODELS + D.OC_RESERVE if D.provider(m) == "mistral"])
@@ -476,6 +478,53 @@ class Takeover(unittest.TestCase):
         drv.model_out["opencode/m1"] = now + 3600
         drv.ensure_control(now)
         self.assertEqual(drv.backend.name, "devin")
+
+    def test_second_choices_run_only_when_no_first_choice_can_and_before_devin(self):
+        drv = self.driver(oc_models="m1,flint-v1.1-free,openrouter/a:free", prefer="opencode")
+        now = time.time()
+        drv.ensure_control(now)
+        b = drv.backends["opencode"]
+        drv.running = [self.worker(drv, "opencode/m1"), self.worker(drv, "opencode/m1")]
+        self.assertEqual(drv.next_model(b), "openrouter/a:free")
+        drv.running.append(self.worker(drv, "openrouter/a:free"))
+        self.assertEqual(drv.next_model(b), "opencode/m1")            # doubled up, not demoted Flint
+        drv.model_out["opencode/m1"] = now + 3600
+        self.assertEqual(drv.next_model(b), "opencode/flint-v1.1-free")
+        drv.ensure_control(now)
+        self.assertEqual(drv.backend.name, "opencode")                # Devin waits while Flint can run
+
+    def test_failback_waits_until_opencode_has_a_real_model_again(self):
+        drv = self.driver(oc_models="m1,nemotron-3.5-lightning-free", prefer="opencode", failback=True)
+        now = time.time()
+        drv.ensure_control(now)
+        drv.model_out["opencode/m1"] = now + 3600
+        drv.ensure_control(now)
+        self.assertEqual((drv.backend.name, drv.in_control), ("devin", True))
+        released = []
+        real, drv.pool.try_acquire = drv.pool.try_acquire, lambda *x: released.append(x) or real(*x)
+        drv.ensure_control(now)
+        self.assertEqual((drv.backend.name, released), ("devin", []))  # no swinging between the pools
+        drv.model_out.clear()
+        drv.ensure_control(now)
+        self.assertEqual(drv.backend.name, "opencode")
+
+    def test_a_worker_silently_retrying_on_a_usage_limit_is_stopped_and_its_model_benched(self):
+        line = ('timestamp=2026-12-22T11:10:09Z level=ERROR message="stream error" modelID=m1 '
+                'error.error="AI_APICallError: Free usage limit reached. subscribe to keep going"')
+        self.assertTrue(D.waiting_on_limit(f"work\n{line}\n"))
+        self.assertFalse(D.waiting_on_limit(f"{line}\nand it went on\n"))
+        drv = self.driver(oc_models="m1,m2", prefer="opencode")
+        drv.ensure_control(time.time())
+        w = self.worker(drv, "opencode/m1", line, addr="0x00401000")
+        w.proc.poll, w.proc.wait = lambda: None, lambda: 1
+        killed, drv.kill = [], lambda x: killed.append(x.wid)
+        drv.running = [w]
+        self.assertEqual(drv.reap(), [])                              # one sighting is not enough
+        w.limit_since -= D.LIMIT_GRACE_S
+        rec = drv.reap()[0]
+        self.assertEqual((killed, rec["timed_out"], rec["rate_limited"]), (["oc901"], False, True))
+        self.assertTrue(drv.is_out("opencode/m1", time.time()))
+        self.assertEqual(drv.next_model(drv.backends["opencode"]), "opencode/m2")
 
     def test_devin_has_its_own_worker_cap(self):
         drv = self.driver(workers=6, max_workers=6, devin_max_workers=3)

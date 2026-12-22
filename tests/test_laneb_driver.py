@@ -54,12 +54,13 @@ class Pure(unittest.TestCase):
         self.assertIsNone(D.parse_summary("no json here\n{not json}\n"))
 
     def test_adjust(self):
-        self.assertEqual(D.adjust(6, 2.5, 0, 2, 8), 5)
+        self.assertEqual(D.adjust(6, 1.9, 0, 2, 8), 5)
         self.assertEqual(D.adjust(6, 8.0, 2, 2, 8), 5)
         self.assertEqual(D.adjust(6, 8.0, 0, 2, 8), 7)
         self.assertEqual(D.adjust(8, 8.0, 0, 2, 8), 8)
         self.assertEqual(D.adjust(2, 1.0, 5, 2, 8), 2)
         self.assertEqual(D.adjust(6, 4.0, 1, 2, 8), 6)
+        self.assertEqual(D.adjust(6, 2.5, 0, 2, 8), 6)     # between the two memory marks: hold
 
     def test_adjust_respects_token_budget(self):
         budget = 180_000_000

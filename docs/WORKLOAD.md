@@ -179,7 +179,8 @@ Rules, enforced by `tools/laneb_pool.py` (lease file `state/laneb-pool.json`, un
    returns lane B to the `--prefer` pool as soon as that pool is available again.
 4. **OpenCode's models.** Each worker gets the available model with the fewest workers, then the best ranked (table
    below). A model that hits its own limit sits out alone; one that hits an account limit takes that provider's
-   models with it. Reserve models run only while every ranked model and Devin are out. When only reserve and
+   models with it. Second choices (MiMo, Flint) run only while no first choice can take another worker, but before
+   Devin takes over. Reserve models run only while every ranked model and Devin are out. When only reserve and
    one-worker accounts (OpenRouter, Cerebras) are left and Devin is available, lane B goes to Devin. `tools/laneb_pool.py` lists what is out and until when.
 5. **Who does what.** OpenCode takes medium and small functions first, across all goals, and large ones (over 512
    bytes) only when those run out. It stops a worker after 30 minutes (`--oc-worker-timeout`) and defers the
@@ -193,8 +194,9 @@ Rules, enforced by `tools/laneb_pool.py` (lease file `state/laneb-pool.json`, un
 How to run it on the desktop:
 
 ```
-# one driver, both pools (recommended)
-.venv\Scripts\python.exe tools/laneb_driver.py --backend auto --prefer devin
+# one driver, both pools (owner, 2026-12-22: OpenCode does the worker runs; Devin steps in only while no OpenCode
+# model can, and hands back; Claude and Devin's sessions do the engineering)
+.venv\Scripts\python.exe tools/laneb_driver.py --backend auto --prefer opencode --failback --workers 8 --max-workers 8
 
 # or two drivers side by side: one works, the other stands by
 .venv\Scripts\python.exe tools/laneb_driver.py --backend devin
@@ -216,15 +218,19 @@ of 100 on aicodingdaily.com/leaderboard, run with OpenCode at each model's best 
 | 1 | `opencode/deepseek-v4.1-flash-free` | 84.9 | not published | zero-retention |
 | 2 | `opencode/muse-ember-1.1-free` | 83.0 | not published; certain regions only | no training, kept 30 days |
 | 3 | `opencode/subq-savant-1.4-free` | 80.1 (slow, 11 min a prompt) | its own daily limit | no training, may be reviewed for misuse |
-| 4 | `cerebras/inkling-2-small` | 69.8 | one worker; 1M tokens a day, 15 requests a minute; $5 credit, expires 30 days after it is granted | see Cerebras |
+| 4 | `cerebras/qwen-3.8-27b` | 60.2 | one worker; 150K uncached tokens and 300 requests a minute, no daily cap, 64K context on the trial; $5 credit, expires 30 days after it is granted | see Cerebras |
 | 5 | `openrouter/z-ai/glm-5.3:free` | 72.4 | 50 requests a day over all OpenRouter `:free` models, failed ones included | per provider |
 | 6 | `opencode/hy4-flash-free` | 69.2 | not published | zero-retention |
-| 7 | `opencode/mimo-v2.6-flash-free` | 68.8 (slow, 19 min a prompt) | not published | zero-retention |
-| 8 | `opencode/flint-v1.1-free` | - | not published | may be used for training, kept 30 days |
-| 9 | `opencode/iceman-free` | - | not published | kept and used for training |
+| 7 | `opencode/iceman-free` | - | not published | kept and used for training |
+| 2nd | `opencode/mimo-v2.6-flash-free` | 68.8 (slow, 19 min a prompt) | not published | zero-retention |
+| 2nd | `opencode/flint-v1.1-free` | - | not published | may be used for training, kept 30 days |
 | R | `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free` | - | shares OpenRouter's 50 | NVIDIA trial: logged |
 | R | `opencode/nemotron-3.5-super-vl-free` | 44.2 | not published | NVIDIA trial: logged |
 | R | `opencode/nemotron-3.5-lightning-free` | - (6 on the Artificial Analysis index, DeepSeek 32-41) | not published | NVIDIA trial: logged |
+
+First run (2026-12-22, 00:56-03:17, accepts / workers): Muse Ember 15/19, SubQ Savant 12/15, DeepSeek 8/11, Hy4 2/6,
+Flint 0/5, MiMo 0/4; so Flint and MiMo are second choices (`OC_SECOND`). From about 01:37 most timeouts, theirs too, were
+a used-up free allowance, so the low counts of Hy4, Flint and MiMo rest on two or three real tries each.
 
 These are general coding scores, not decompilation: reorder from `--report` once each model has 10 or more functions.
 
@@ -235,15 +241,15 @@ Off by default, added with `--oc-models default,<id>`:
 - **Mistral's own CLI (Vibe)** has a separate free allowance, of unpublished size and described as limited coding
   sessions; it does not extend to other tools. Not a lane B pool: it would need its own launcher and fence for an
   unknown number of functions.
-- **`cerebras/qwen-3.8-27b`** (60.2): no daily cap but about five times Inkling's input price. Add it if credit would
-  otherwise expire. `gpt-oss-120b` allows 5 requests a minute, too few for an agent.
+- **`cerebras/inkling-2-small`** (69.8): on the trial 30K uncached tokens a minute, 1M a day; all 13 workers of its first
+  run hit the minute limit within 25 seconds. `gpt-oss-120b` allows 5 requests a minute, too few for an agent.
 - **`opencode/big-pickle`**: left for the owner's own sessions, so they and the workers do not share a limit.
 
-Inkling sits above its score because the owner wants the credit used before it expires (2026-12-22). At its 1M
-tokens a day it spends roughly $0.20-0.40, so most of the $5 over 30 days. When the credit is gone, requests fail and
+Qwen sits above its score because the owner wants the credit used before it expires (2026-12-22). It costs about five
+times Inkling's input price and has no daily cap, so the $5 may go quickly. When the credit is gone, requests fail and
 the provider sits out; Cerebras charges nothing until credit is bought.
 
-Workers: `--max-workers 6` for OpenCode, whose limits are mostly per model. Devin's limit covers the whole account, so
+Workers: `--max-workers 8` for OpenCode, whose limits are mostly per model. Devin's limit covers the whole account, so
 at most 3 run while it has lane B (`--devin-max-workers`). Free memory and emu timeouts still lower both.
 
 OpenRouter, Cerebras and Mistral need a key the CLI can see (`opencode auth login -p openrouter`); a provider without
@@ -251,7 +257,10 @@ one is left out at start. They get one worker at a time and one function per wor
 model one request and prints which answer. Sessions are given a title because OpenCode otherwise spends an extra
 request naming each one, on OpenRouter with a paid model.
 
-Limits: the docs give no figures. Seen by the owner on 2026-12-21: Big Pickle stopped after one session of 137
+Limits: DeepSeek, Muse Ember, Hy4, MiMo and Flint ran out together on 2026-12-22, about 40 minutes into a 6-worker run, and
+were still out at 11:10: they share one free allowance. SubQ and Iceman still answered. The CLI then retries without a word,
+so the driver reads its log (`--print-logs`), stops the worker after a minute and benches the model.
+The docs give no figures. Seen by the owner on 2026-12-21: Big Pickle stopped after one session of 137
 commands, and Flint 1.1 carried the same session on, so limits differ per model. OpenCode's support bot also
 mentions limits per account and network, so all models may still run out together. A limit message has no reset
 time: a model waits 30 minutes, then doubles up to 4 hours until a worker gets through.
