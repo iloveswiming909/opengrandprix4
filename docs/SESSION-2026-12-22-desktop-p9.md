@@ -106,8 +106,9 @@ fallbacks again; "new fallback" counts only those first seen in that batch. Runn
 The 103 fallbacks (`build/lead-20261222/equiv-fallback.txt`): 85 readability lint (a per-file `Unknown_<addr>`
 struct that redeclares a shared type, mostly `CarDynamicData` and `TrackSector`, also `Rec300_006380d8`), 12
 "object differs" (relocations differ, e.g. 0x00418138, 0x00435b61, 0x00488c60, 0x00499dc0, 0x004b2e60,
-0x004e5760, 0x0051b1f9), 6 rows now todo (the requeued ones; lane B names them at accept). Tonight's nightly
-regress re-runs the gates on every renamed file.
+0x004e5760, 0x0051b1f9), 6 rows now todo (the requeued ones; lane B names them at accept). The nightly
+`regress --changed` re-runs the gates on every renamed file, but **not in one night** (corrected later on 22 Dec):
+the weeknight cap is 4 hours and a full pass takes about 10, so expect about three nights.
 
 Batch 1's fallbacks are all the readability lint, not the rename: a per-file `Unknown_<addr>` struct that
 redeclares fields of `CarDynamicData` (0x0040489c, 0x00409416, 0x00409754, 0x0040f175, 0x0040f19d) or
