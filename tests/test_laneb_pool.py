@@ -538,7 +538,9 @@ class Takeover(unittest.TestCase):
         self.assertTrue(drv.is_out("opencode/m1", time.time()))
 
     # --- Claude workers fill the slots the pool in control cannot
-    def filler(self, **kw):
+    def filler(self, free=8.0, **kw):
+        real, D.free_gb = D.free_gb, lambda: free          # not this PC's memory
+        self.addCleanup(setattr, D, "free_gb", real)
         drv = self.driver(oc_models="m1", prefer="opencode", claude=sys.executable, claude_fill=True,
                           claude_max_workers=2, workers=4, max_workers=4, **kw)
         drv.ensure_control(time.time())
@@ -579,6 +581,11 @@ class Takeover(unittest.TestCase):
             self.assertEqual(drv.running, [])
         finally:
             D.LAUNCH_GAP_S = gap
+
+    def test_claude_does_not_launch_on_low_memory(self):
+        drv = self.filler(free=1.9)
+        drv.fill_with_claude()
+        self.assertEqual(drv.running, [])
 
     def test_a_claude_worker_on_paid_credits_is_stopped(self):
         drv = self.filler()
