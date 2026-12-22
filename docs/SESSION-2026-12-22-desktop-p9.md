@@ -76,7 +76,7 @@ bit-exact.
 | 37 | 0x0046b360 with lane C's spec (lanea2-2): ACCEPTED, accepted-runtime -> accepted. Closed |
 | 38 (was open) | #176's layouts landed: 0x0044ef50 and 0x00450b20 requeued for lane B with lanec-11's spec strings. Closed |
 | 41 | 0x0044a280 v7: ACCEPTED (`CGP4DEVICE_RENDERBLIT`). Closed |
-| 40 | after the 22 Dec nightly, one row at a time (section 4b) |
+| 40 | run alone after the nightly. 0x0041ae6c (phase 6 candidate + ledger names) ACCEPTED: 34 min, peak 0.95 GB, 517 real states bit-exact, no MemoryError. Then the owner restarted lane B (6 workers) beside the runs; 0x00444517 was killed by Claude Code on low system memory. 0x00444517, 0x00443393, 0x0041b0ed stay open, for a window with lane B paused. Candidates with ledger names: `build/scratch/<addr>/cand.cpp`; runner `build/lead-20261222/try_peak.py` |
 
 Runner: `build/lead-20261222/try4.sh`, logs beside it.
 
@@ -124,3 +124,9 @@ rename, so they go through the ordinary route later.
   rate limit); SWE Max 1/13. cerebras/inkling-2-small and glm-5.3 produced no summary in 17 launches.
 
 ## 6. Notes
+
+- Lane B: the owner's other session restarted the driver at about 14:20 (6 workers, `state/INGAME` removed) and
+  committed a driver fix on this branch (3a8c279e). The lead started no driver.
+- Lane B re-accepted 0x004a6010 (oc865) the same afternoon.
+- Left for the next checkpoint: the 12 "object differs" fallbacks from item 43 (ordinary route, at most 4 at
+  once); the 85 readability fallbacks wait on type adoption (phase 6).
