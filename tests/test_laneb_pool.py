@@ -527,6 +527,14 @@ class Takeover(unittest.TestCase):
         self.assertTrue(drv.is_out("opencode/m1", time.time()))
         self.assertEqual(drv.next_model(drv.backends["opencode"]), "opencode/m2")
 
+    def test_a_model_whose_workers_keep_stopping_without_a_summary_is_benched(self):
+        drv = self.driver(oc_models="m1,m2", prefer="opencode")
+        drv.ensure_control(time.time())
+        for i in range(D.DEAD_WORKERS):
+            self.assertFalse(drv.is_out("opencode/m1", time.time()))
+            drv.finish(self.worker(drv, "opencode/m1", "thinking...", wid=f"oc92{i}"), 0, False)
+        self.assertTrue(drv.is_out("opencode/m1", time.time()))
+
     def test_a_claim_line_is_not_a_summary(self):
         claim = '{"agent": "oc901", "empty": false, "claimed": [{"addr": "0x00401000"}]}'
         self.assertIsNone(D.parse_summary(claim))
