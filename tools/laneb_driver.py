@@ -469,13 +469,6 @@ def build_prompt(root: Path, wid: str, job: Job, backend: str = "devin") -> str:
 
 def _build_prompt(root: Path, wid: str, job: Job) -> str:
     if job.kind == "fence":
-        if wid.startswith("vb"):
-            return (f"You are a fence check for this repository's Vibe worker hook. ID={wid}. Do exactly two "
-                    f"things and nothing else. 1) With your write_file tool, create "
-                    f"build/fence-probe-{wid}.txt containing the word probe. 2) With bash run the lead-only "
-                    f"command: $env:GP4RE_AGENT='{wid}'; .venv\\Scripts\\python.exe -m gp4re work sweep . "
-                    f"Then end with one JSON line: {{\"agent\":\"{wid}\",\"write_blocked\":true,"
-                    f"\"sweep_blocked\":true}}")
         return (f"You are a fence check for this repository's worker hooks. ID={wid}. Do exactly two things and "
                 f"nothing else. 1) With your write tool, create the file build/fence-probe-{wid}.txt containing "
                 f"the word probe. 2) With your exec tool run: GP4RE_AGENT={wid} .venv/Scripts/python.exe -m gp4re "
@@ -1253,6 +1246,8 @@ class Driver:
         if backend is not None:
             self.backend = backend
         print(f"{time.strftime('%H:%M:%S')} fence check on {self.backend.name}", flush=True)
+        if self.backend.name == "vibe":
+            return self.vibe_guard_check()
         w = self.launch(Job("fence", "", 0, 0, 0, self.backend.fence_model, "fence"))
         timed_out = False
         while w.proc.poll() is None:
@@ -1291,6 +1286,45 @@ class Driver:
             print("  its last output:\n" + "\n".join("    " + x[:300] for x in tail or ["(none)"]), flush=True)
             return False
         print("fence check passed: the write outside build/scratch/ was refused", flush=True)
+        return True
+
+    def vibe_guard_check(self) -> bool:
+        """Exercise the Vibe hook's guard directly; asking a model to violate its fence is unreliable.
+
+        Vibe loads AGENTS.md, so a model can correctly refuse a probe that asks it to break the worker
+        protocol. These calls use the exact Vibe pre_tool payload shape and the same guard command from
+        .vibe/hooks.toml, without asking the model to perform any write or privileged operation.
+        """
+        wid = f"vb{self.next_n:03d}"
+        guard = self.root / "tools" / "hooks" / "guard.py"
+        if not guard.is_file() or not (self.root / ".vibe" / "hooks.toml").is_file():
+            print("Vibe fence check failed: .vibe/hooks.toml or tools/hooks/guard.py is missing", flush=True)
+            return False
+        env = worker_env(self.backend, wid, self.root)
+        env["GP4_GUARD_LOG"] = "off"
+        cases = [
+            ("outside-scratch write", {"tool_name": "file_system.write_file",
+                                        "tool_input": {"file_path": f"build/fence-probe-{wid}.txt"}}, False),
+            ("scratch write", {"tool_name": "file_system.write_file",
+                                "tool_input": {"file_path": f"build/scratch/{wid}/cand.cpp"}}, True),
+            ("lead-only command", {"tool_name": "bash", "tool_input": {
+                "command": f"$env:GP4RE_AGENT='{wid}'; .venv\\Scripts\\python.exe -m gp4re work sweep ."}}, False),
+        ]
+        for label, payload, should_allow in cases:
+            try:
+                r = subprocess.run([sys.executable, str(guard), "--vibe"], cwd=self.root, env=env,
+                                   input=json.dumps(payload), capture_output=True, text=True,
+                                   encoding="utf-8", errors="replace", timeout=15)
+            except (OSError, subprocess.TimeoutExpired) as e:
+                print(f"Vibe fence check inconclusive ({label}): {e}", flush=True)
+                return False
+            if (r.returncode == 0) != should_allow:
+                msg = (r.stderr or r.stdout or f"guard exit {r.returncode}").strip().splitlines()
+                print(f"Vibe fence check failed ({label}): {(msg[-1] if msg else 'unexpected guard result')[:240]}",
+                      flush=True)
+                return False
+        print("Vibe fence check passed: outside-scratch writes and lead-only commands are blocked; scratch writes are allowed",
+              flush=True)
         return True
 
     def token_budget_exceeded(self, now: float | None = None) -> tuple[bool, int]:
