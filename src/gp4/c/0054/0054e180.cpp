@@ -5,8 +5,9 @@
 // register routines 0x54cb71 (eax = 1; no effect), 0x54cb4a (al = 0) and 0x54cc96 (eax = 0x7fff)
 // and clears the byte [0x833cd6]. eax = 0x7fff is left behind and the flags are those the last
 // routine (0x54cc96, `add edx, edx`) leaves; the final byte store does not touch them.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054e180
-void __cdecl FUN_0054e180(gp4::Regs* r) {
+void __cdecl MenuScreen_Setup800x600x16(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00822244) = 0x320u;
     GP4_GLOBAL(uint32_t, 0x0082224c) = 0x640u;
     GP4_GLOBAL(uint32_t, 0x00822248) = 0x258u;
@@ -23,4 +24,4 @@ void __cdecl FUN_0054e180(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x00833cd6) = 0u;
     *r = c;
 }
-GP4_IMPL(0x0054e180, FUN_0054e180, "regs(ebx:u32, ecx:u32, edx:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=col_0054cc37")
+GP4_IMPL(0x0054e180, MenuScreen_Setup800x600x16, "regs(ebx:u32, ecx:u32, edx:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=col_0054cc37")

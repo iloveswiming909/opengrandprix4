@@ -1,13 +1,15 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bNetLink_SeqNo, g_nNetPacketLen.
 // FUNCTION: GP4 0x0054b978
-// Builds one network/packet slot: slot = DAT_007aafd0 & 7 selects one of eight 0x104-byte records
-// at 0x7aa7b0. The record gets the length dword DAT_007a97ac, a tag byte (0xe0 | slot) and then
+// Builds one network/packet slot: slot = g_bNetLink_SeqNo & 7 selects one of eight 0x104-byte records
+// at 0x7aa7b0. The record gets the length dword g_nNetPacketLen, a tag byte (0xe0 | slot) and then
 // length-1 bytes copied from 0x7a97b1 (the byte at 0x7a97b0 is skipped).
 // Ends with esi/edi advanced, ecx = 0, eax = length with its low byte replaced by the tag; the
 // flags are those of `dec ecx` (CF kept clear by the preceding `or al, 0xe0`).
-void __cdecl FUN_0054b978(gp4::Regs* r) {
+void __cdecl NetLink_StorePacketInHistory(gp4::Regs* r) {
     const uint32_t length = GP4_GLOBAL(uint32_t, 0x007a97ac);
     const uint32_t slot = GP4_GLOBAL(uint8_t, 0x007aafd0) & 7u;
     const uint32_t tag = slot | 0xe0u;
@@ -30,4 +32,4 @@ void __cdecl FUN_0054b978(gp4::Regs* r) {
     r->edi = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(dst));
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::dec32(length, 0u));
 }
-GP4_IMPL(0x0054b978, FUN_0054b978, "regs() -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0054b978")
+GP4_IMPL(0x0054b978, NetLink_StorePacketInHistory, "regs() -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0054b978")

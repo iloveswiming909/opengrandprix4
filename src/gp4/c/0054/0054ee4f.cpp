@@ -20,8 +20,9 @@ struct Hotspot_54ede8 {
 // by the node's vertical midline, and clamps the far corner [0x00838e58]/[0x00838e5c] (from the
 // cursor x [0x00838e40], at least 8) to the screen size [0x00822244]/[0x00822248] - 8, storing
 // the extents [0x00838e50]/[0x00838e54]. The flags are those of `cmp [0x838e70], 1`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054ee4f
-void __cdecl FUN_0054ee4f(gp4::Regs* r) {
+void __cdecl Tooltip_CalcBoxRectNearMouse(gp4::Regs* r) {
     if (GP4_GLOBAL(uint32_t, 0x00838e48) == 0u) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(0u, 0u));
         return;
@@ -86,4 +87,4 @@ void __cdecl FUN_0054ee4f(gp4::Regs* r) {
         gp4::call_regs(0x0054cb71, *r);
     }
 }
-GP4_IMPL(0x0054ee4f, FUN_0054ee4f, "regs(ebx:u32) -> (eax, ebx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tip_0054ee4f+pool_00538a24")
+GP4_IMPL(0x0054ee4f, Tooltip_CalcBoxRectNearMouse, "regs(ebx:u32) -> (eax, ebx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tip_0054ee4f+pool_00538a24")

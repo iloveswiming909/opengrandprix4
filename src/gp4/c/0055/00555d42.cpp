@@ -13,13 +13,14 @@ struct Unknown_00555d42_Record {
     uint8_t Unknown44[0x160 - 0x44];
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00555d42
 // pushal wrapper (every GPR restored; the flags are those of the final `and [ebx+0x2c], eax`).
 // Slot ecx (0..31) takes record ebx: 0x555c49 first clears bit ecx from the records between the slot's
 // old record and ebx; then the mark byte 0x874db8[ecx] is cleared, the record pointer 0x874d38[ecx]
 // is set to ebx, and the bits of ecx that were set in the record's +0x2c mask move into the masks
 // +0x30, +0x38, +0x34, +0x40 and +0x3c and out of +0x2c.
-void __cdecl FUN_00555d42(gp4::Regs* r) {
+void __cdecl TrackFeat_StartOffRange_EBX_ECXbit(gp4::Regs* r) {
     const uint32_t address = r->ebx;
     const uint32_t index = r->ecx;
 
@@ -42,4 +43,4 @@ void __cdecl FUN_00555d42(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(record->Mask2C));
 }
-GP4_IMPL(0x00555d42, FUN_00555d42, "regs(ebx:rec[0x8943a0,0x160,1..25], ecx:i32[0..31]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=walk_00555c49")
+GP4_IMPL(0x00555d42, TrackFeat_StartOffRange_EBX_ECXbit, "regs(ebx:rec[0x8943a0,0x160,1..25], ecx:i32[0..31]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=walk_00555c49")

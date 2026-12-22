@@ -7,8 +7,9 @@
 // sub-record to the one (0x0052a279) selected by snapshot byte 0 (reduced with `and 1` when
 // snapshot byte 2 is nonzero). Each iteration is a pushal/popal pair, so only the loop counters
 // survive: ebx = 0x007c2a5e, edx = 0x16, esi = 0x528 and the flags of `cmp esi, 0x528` (equal).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054b81c
-void __cdecl FUN_0054b81c(gp4::Regs* r) {
+void __cdecl NetLink_UnpackRemoteCarSetupsFromBuf(gp4::Regs* r) {
     const uint8_t* flag_bytes = GP4_ARRAY(const uint8_t, 0x007c2a48);
     const uint8_t* snapshot = GP4_ARRAY(const uint8_t, 0x00822300);
     uint32_t driver = 0;
@@ -45,4 +46,4 @@ void __cdecl FUN_0054b81c(gp4::Regs* r) {
     r->esi = consumed;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(consumed, 0x528u));
 }
-GP4_IMPL(0x0054b81c, FUN_0054b81c, "regs() -> (ebx, edx, esi, cf, pf, af, zf, sf, of); globals=layout=drv22_0052d402+trk_007ad894+circ_007adb50+stamp_00535a20")
+GP4_IMPL(0x0054b81c, NetLink_UnpackRemoteCarSetupsFromBuf, "regs() -> (ebx, edx, esi, cf, pf, af, zf, sf, of); globals=layout=drv22_0052d402+trk_007ad894+circ_007adb50+stamp_00535a20")

@@ -3,8 +3,9 @@
 
 // cmp bp, 4 ; jne ret ; test word [esi+0x14], 0xffff ; ret. Only eflags changes: those of the
 // 16-bit compare, replaced by those of the word test when bp == 4.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005517ee
-void __cdecl FUN_005517ee(gp4::Regs* r) {
+void __cdecl RemovedCheck_BP4AndEsi14_B_Unreferenced(gp4::Regs* r) {
     const uint32_t bp = r->ebp & 0xffffu;
     uint32_t f = gp4::flags::sub16(bp, 4u);                      // cmp bp, 4
     if (bp == 4u) {
@@ -13,4 +14,4 @@ void __cdecl FUN_005517ee(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, f);
 }
-GP4_IMPL(0x005517ee, FUN_005517ee, "regs(ebp:u32[0..8], esi:ptr[0x40]:bytes) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x005517ee, RemovedCheck_BP4AndEsi14_B_Unreferenced, "regs(ebp:u32[0..8], esi:ptr[0x40]:bytes) -> (cf, pf, af, zf, sf, of)")

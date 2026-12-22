@@ -36,8 +36,9 @@ static __declspec(noinline) void CallText(gp4::Regs& c) {
 // [0x838e6c]), the text cursor (x0 + 4, y0 + 4) with 0x54cb7e and draws the node's script string
 // (+0xc) with 0x54d1a2. popal restores every register; the flags are those of the last writer
 // (the mode compare, `or esi, esi`, the failed allocation or `cmp [0x838e70], 1`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054efa4
-void __cdecl FUN_0054efa4(gp4::Regs* r) {
+void __cdecl Tooltip_DrawBoxIfShowing(gp4::Regs* r) {
     const uint8_t mode = GP4_GLOBAL(uint8_t, 0x00838e3e);
     if (mode != 2u) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(mode, 2u));
@@ -128,4 +129,4 @@ void __cdecl FUN_0054efa4(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0054efa4, FUN_0054efa4, "regs(edx:u32) -> (cf, pf, af, zf, sf, of); globals=layout=tip_0054ee4f+pend_0054ef46+pool_005389b9+list_00549db9+script_all_00835846+textout_0054d211+box_0054efa4")
+GP4_IMPL(0x0054efa4, Tooltip_DrawBoxIfShowing, "regs(edx:u32) -> (cf, pf, af, zf, sf, of); globals=layout=tip_0054ee4f+pend_0054ef46+pool_005389b9+list_00549db9+script_all_00835846+textout_0054d211+box_0054efa4")

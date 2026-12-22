@@ -6,8 +6,9 @@
 // (or the 255th byte) falls on the name's NUL and the token byte there is <= 0x20. A match leaves esi on that
 // token byte, eax on the entry and CF clear; a miss restarts from the token at the next entry, and running off
 // the table leaves esi at the token start, eax on the terminating entry and CF set. ebx, ecx and edi are kept.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054c4d3
-void __cdecl FUN_0054c4d3(gp4::Regs* r) {
+void __cdecl NameTable_FindEntryByWord_ESI_CF(gp4::Regs* r) {
     const uint32_t start = r->esi;
     uint32_t entry = r->eax;
     for (;;) {
@@ -41,4 +42,4 @@ void __cdecl FUN_0054c4d3(gp4::Regs* r) {
         }
     }
 }
-GP4_IMPL(0x0054c4d3, FUN_0054c4d3, "regs(eax:u32{=0x833a2c}, esi:ptr[0x40]:layout=kw_0054c4c3) -> (eax, esi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0054c4d3, NameTable_FindEntryByWord_ESI_CF, "regs(eax:u32{=0x833a2c}, esi:ptr[0x40]:layout=kw_0054c4c3) -> (eax, esi, cf, pf, af, zf, sf, of)")

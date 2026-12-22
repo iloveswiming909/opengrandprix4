@@ -19,8 +19,9 @@ static inline uint16_t mulQ14(int16_t a, int16_t b) {
 // word list 0x89122c up to its 0x8000 terminator and stores, for each entry B, the Q14 products
 // cos(0x4000 - B) * s at 0x891236 + 2i and cos(B) * c at 0x89123e + 2i. Registers are restored;
 // the flags are those of the terminating `cmp ax, 0x8000`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00554fdd
-void __cdecl FUN_00554fdd(gp4::Regs* r) {
+void __cdecl Light_CalcSurfaceShadeTerms(gp4::Regs* r) {
     const uint16_t angle = GP4_GLOBAL(uint16_t, 0x008911f8);
     const int16_t c = cosQ14(angle);
     const int16_t s = cosQ14((uint16_t)(0x4000u - angle));
@@ -34,4 +35,4 @@ void __cdecl FUN_00554fdd(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub16(0x8000u, 0x8000u));
 }
-GP4_IMPL(0x00554fdd, FUN_00554fdd, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=angles_0089122c")
+GP4_IMPL(0x00554fdd, Light_CalcSurfaceShadeTerms, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=angles_0089122c")

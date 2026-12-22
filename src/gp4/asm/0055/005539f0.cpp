@@ -7,8 +7,9 @@
 // rounded with fistp into [0x6f2bf4] and the dword at +0xf4 is added.
 // Leaves eax = (word + 0x50) << 8 and ecx = fistp + [edi+0xf4] with the flags of the add.
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005539f0
-void __cdecl FUN_005539f0(gp4::Regs* r) {
+void __cdecl TrackSeg_CalcNegEdgeHeightPlus50_EDI_RetECX(gp4::Regs* r) {
     void* record = reinterpret_cast<void*>(static_cast<uintptr_t>(r->edi));
     const int32_t slope = GP4_FIELD(int32_t, record, 0x150);
     const uint32_t width = GP4_FIELD(uint16_t, record, 0x60);
@@ -31,4 +32,4 @@ void __cdecl FUN_005539f0(gp4::Regs* r) {
     r->ecx = static_cast<uint32_t>(scaled) + height;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x005539f0, FUN_005539f0, "regs(edi:ptr[0x158]:bytes) -> (eax, ecx, cf, pf, af, zf, sf, of); globals=layout=multiply_0040ce7b")
+GP4_IMPL(0x005539f0, TrackSeg_CalcNegEdgeHeightPlus50_EDI_RetECX, "regs(edi:ptr[0x158]:bytes) -> (eax, ecx, cf, pf, af, zf, sf, of); globals=layout=multiply_0040ce7b")

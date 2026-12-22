@@ -5,8 +5,9 @@
 // past one zero-terminated entry per call. ecx is pushed around the loop (restored at the end); a zero
 // count (jecxz) leaves every register and flag untouched. Flags are those of the last `dec ecx`
 // (result zero) with the CF left by the final skipper call.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054d0ac
-void __cdecl FUN_0054d0ac(gp4::Regs* r) {
+void __cdecl StrList_SkipEntries_ESI(gp4::Regs* r) {
     const uint32_t count = r->ecx;
     if (count == 0u) {
         return;
@@ -20,4 +21,4 @@ void __cdecl FUN_0054d0ac(gp4::Regs* r) {
     c.ecx = count;
     *r = c;
 }
-GP4_IMPL(0x0054d0ac, FUN_0054d0ac, "regs(ecx:u32[0..4], esi:ptr[0x100]:u8{=0,0,0x14,0x20,0x41,0xff}, cf:u32[0..1], pf:u32[0..1], af:u32[0..1], zf:u32[0..1], sf:u32[0..1], of:u32[0..1]) -> (esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0054d0ac, StrList_SkipEntries_ESI, "regs(ecx:u32[0..4], esi:ptr[0x100]:u8{=0,0,0x14,0x20,0x41,0xff}, cf:u32[0..1], pf:u32[0..1], af:u32[0..1], zf:u32[0..1], sf:u32[0..1], of:u32[0..1]) -> (esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

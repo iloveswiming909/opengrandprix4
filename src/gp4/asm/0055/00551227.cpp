@@ -32,6 +32,7 @@ static inline uint32_t High(int64_t product) {
     return static_cast<uint32_t>(static_cast<uint64_t>(product) >> 32);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00551227
 // Point of a (radius, angle) pair in the per-entry word tables 0x870670 (radius) and 0x871070
 // (height), indexed by esi (2 * slot) + 0x14 * entry. eax >= 0 uses entry [0x871c9c] (refreshed by
@@ -41,7 +42,7 @@ static inline uint32_t High(int64_t product) {
 // and the angle is 0x874afe / 0x874afc. Stores x = cos * r + base in 0x934df0 and y = sin * r + base
 // in 0x934df4 (bases 0x875e6c/0x875e74 or 0x875e60/0x875e68) and returns ecx = height << 3 +
 // ((x ^ y) & [0x875e78]) + [0x875e70] / [0x875e64]; eax = the masked xor; flags of the final add.
-void __cdecl FUN_00551227(gp4::Regs* r) {
+void __cdecl TrackProfile_CalcPoint_EAXside_ESIidx_EDI(gp4::Regs* r) {
     gp4::Regs s = *r;
     s.st_in = 0;
     s.st_out = 0;
@@ -143,4 +144,4 @@ void __cdecl FUN_00551227(gp4::Regs* r) {
     r->ebp = s.ebp;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00551227, FUN_00551227, "regs(eax:i32, esi:u32{=0,2,4,6,8,10,12,14,16,18}, edi:rec[0x8943a0,0x160,0..7]) -> (eax, ecx, edx, ebx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=geom_008943a0+span_00551227")
+GP4_IMPL(0x00551227, TrackProfile_CalcPoint_EAXside_ESIidx_EDI, "regs(eax:i32, esi:u32{=0,2,4,6,8,10,12,14,16,18}, edi:rec[0x8943a0,0x160,0..7]) -> (eax, ecx, edx, ebx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=geom_008943a0+span_00551227")

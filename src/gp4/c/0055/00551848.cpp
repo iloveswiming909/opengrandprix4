@@ -5,8 +5,9 @@
 // 0x006f6ddc, 0x008914f4 -> 0x006f4dc0, 0x00876f78 -> 0x00852e04) and stores [0x0087549c] << 3 in
 // 0x008754a0. eax is left as that product; the flags are those of the final `shl eax, 3`.
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00551848
-void __cdecl FUN_00551848(gp4::Regs* r) {
+void __cdecl TrackBuild_SetBufferPtrs_NoReader(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x008914ec) = 0x006f3fb0u;
     GP4_GLOBAL(uint32_t, 0x008914f0) = 0x006f6ddcu;
     GP4_GLOBAL(uint32_t, 0x008914f4) = 0x006f4dc0u;
@@ -22,4 +23,4 @@ void __cdecl FUN_00551848(gp4::Regs* r) {
     r->eax = result;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x00551848, FUN_00551848, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00551848, TrackBuild_SetBufferPtrs_NoReader, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

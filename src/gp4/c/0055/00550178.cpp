@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00550178
 // Initialises [0x934eac] consecutive 0x34-byte records from 0x93523c. Each record is filled by
 // 0x550798, gets bit 0 set in its first dword, and its +8 dword is advanced by
@@ -8,7 +9,7 @@
 // Exit state: esi = end of the records, ecx = 0, ebx = the last record's +0x14, edx:eax = the last
 // signed product; the flags are those of the final `dec ecx` (CF kept from `add esi, 0x34`).
 // Afterwards the byte 0x6f3b7b is cleared.
-void __cdecl FUN_00550178(gp4::Regs* r) {
+void __cdecl RainDrops_ReseedAll(gp4::Regs* r) {
     uint32_t record = 0x0093523cu;
     uint32_t remaining = GP4_GLOBAL(uint32_t, 0x00934eac);
     uint32_t low = r->eax;
@@ -48,4 +49,4 @@ void __cdecl FUN_00550178(gp4::Regs* r) {
     r->esi = record;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00550178, FUN_00550178, "regs() -> (eax, ebx, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+box_00550798+cnt_00550178")
+GP4_IMPL(0x00550178, RainDrops_ReseedAll, "regs() -> (eax, ebx, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+box_00550798+cnt_00550178")

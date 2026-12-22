@@ -6,8 +6,9 @@
 // (point.z - [+0xf8]/32)/8. 0x8754ac/0x8754b4 = word*8 + dword/32 for (+0xb8, +0xf0) and (+0xc0, +0xf8).
 // ebp = the larger magnitude of their offsets from the point; below 0x400 the word +0xd0 = word +0xa,
 // else the angle of the offset (0x00401315) + 0x4000. eax/edx keep the offsets (ax replaced).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00555474
-void __cdecl FUN_00555474(gp4::Regs* r) {
+void __cdecl TrackSeg_CalcNegEdgeCornerOffsets_EDI(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     gp4::call_regs(0x00553ab7, *r);
 
@@ -56,4 +57,4 @@ void __cdecl FUN_00555474(gp4::Regs* r) {
     GP4_FIELD(uint16_t, rec, 0xd0) = static_cast<uint16_t>(r->eax);
     r->eflags = gp4::flags::merge(r->eflags, fl);
 }
-GP4_IMPL(0x00555474, FUN_00555474, "regs(edi:ptr[0x158]:i16[-200..200]) -> (eax, edx, ebp, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00555474, TrackSeg_CalcNegEdgeCornerOffsets_EDI, "regs(edi:ptr[0x158]:i16[-200..200]) -> (eax, edx, ebp, cf, pf, af, zf, sf, of)")

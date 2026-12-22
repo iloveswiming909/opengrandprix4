@@ -4,8 +4,9 @@
 // Returns the (unaligned) dword at 0x00833cd7 in eax. When the byte flag at 0x00ae6740 is clear the
 // value is repacked: bits 0..4 stay, bits 6..15 move down one place (bit 5 and the high half are
 // dropped). Flags: those of `cmp byte [0xae6740], 0` when the flag is set, of the final `or` otherwise.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054cd22
-void __cdecl FUN_0054cd22(gp4::Regs* r) {
+void __cdecl MenuText_GetColour15_RetEAX(gp4::Regs* r) {
     uint32_t value = GP4_GLOBAL(uint32_t, 0x00833cd7);
     const uint8_t mode = GP4_GLOBAL(uint8_t, 0x00ae6740);
     uint32_t arith = gp4::flags::sub8(mode, 0u);
@@ -17,4 +18,4 @@ void __cdecl FUN_0054cd22(gp4::Regs* r) {
     r->eax = value;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0054cd22, FUN_0054cd22, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0054cd22, MenuText_GetColour15_RetEAX, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

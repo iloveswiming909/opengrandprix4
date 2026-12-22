@@ -6,8 +6,9 @@
 // whichever edge is nearer (a tie goes to hi + 1), i.e. lo - 1 or hi + 1; cl outside is kept. Then
 // cl = min(cl, 15) (signed), the flags are those of `cmp cl, 0`, and a negative cl becomes 0.
 // eax is saved/restored; only cl of ecx changes.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005548cf
-void __cdecl FUN_005548cf(gp4::Regs* r) {
+void __cdecl TrackShade_PushOutOfBand_CL(gp4::Regs* r) {
     int8_t cl = static_cast<int8_t>(r->ecx);
     const int8_t lo = GP4_GLOBAL(int8_t, 0x00874edc);
     if (!(cl < lo)) {
@@ -38,4 +39,4 @@ void __cdecl FUN_005548cf(gp4::Regs* r) {
     r->ecx = (r->ecx & 0xffffff00u) | static_cast<uint8_t>(cl);
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x005548cf, FUN_005548cf, "regs(ecx:u32) -> (ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x005548cf, TrackShade_PushOutOfBand_CL, "regs(ecx:u32) -> (ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

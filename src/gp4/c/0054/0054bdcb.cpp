@@ -10,8 +10,9 @@
 // for every fixed drive (type 3). [0x0081e5d8] is set to 0xff and the routine returns -1 in eax. ecx, esi,
 // edi and ebp come back as passed in; the Win32 calls keep ebx/ecx/edx around them where the original pushes
 // them. The flags are those of the final `dec ecx` (ZF set), with the carry of the last drive-type compare or call.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054bdcb
-void __cdecl FUN_0054bdcb(gp4::Regs* r) {
+void __cdecl FileDir_InitGameAndSaveFoldersAndDriveTypes_RetOk(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -89,4 +90,4 @@ void __cdecl FUN_0054bdcb(gp4::Regs* r) {
     c.ebp = entryEbp;
     *r = c;
 }
-GP4_IMPL(0x0054bdcb, FUN_0054bdcb, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); emu=skip:win32 GetVolumeInformationA")
+GP4_IMPL(0x0054bdcb, FileDir_InitGameAndSaveFoldersAndDriveTypes_RetOk, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); emu=skip:win32 GetVolumeInformationA")

@@ -51,8 +51,9 @@ static uint32_t RatioFlags(uint32_t eax, uint32_t ecx) {
 // 0x00875278 (at least 0x80) must reach the limit [0x007f9af8], and so must the same ratio of |eax| >> 2 (which
 // must still be >= ecx). No register or memory is written; the flags are those of the last compare, or of
 // the final `or eax, eax` (the second quotient).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00551eee
-void __cdecl FUN_00551eee(gp4::Regs* r) {
+void __cdecl RemovedCheck_ProjectedSizeInLodRange_Unreferenced(gp4::Regs* r) {
     r->eflags = gp4::flags::merge(r->eflags, RatioFlags(r->eax, r->ecx));
 }
-GP4_IMPL(0x00551eee, FUN_00551eee, "regs(eax:u32, ecx:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00551eee, RemovedCheck_ProjectedSizeInLodRange_Unreferenced, "regs(eax:u32, ecx:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

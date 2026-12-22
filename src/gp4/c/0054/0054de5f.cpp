@@ -5,8 +5,9 @@
 // reached), moves one line further (dh + 1) and walks the text back to that line and column with
 // 0x0054e020; the position reached (esi) becomes the record's cursor (+8). eax, edx, esi and the
 // flags are those the second walk leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054de5f
-void __cdecl FUN_0054de5f(gp4::Regs* r) {
+void __cdecl XInputKey_Down(gp4::Regs* r) {
     gp4::Regs c = *r;
     gp4::call_regs(0x0054e045, c);
     c.edx = (c.edx & 0xffff00ffu) | ((((c.edx >> 8) + 1u) & 0xffu) << 8);
@@ -17,4 +18,4 @@ void __cdecl FUN_0054de5f(gp4::Regs* r) {
     r->esi = c.esi;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0054de5f, FUN_0054de5f, "regs(eax:u32, edx:u32, edi:ptr[0x10]:u32{=0xa20000,0xa20004,0xa20010,0xa20020,0xa20030}) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=layout=text_0054e12a")
+GP4_IMPL(0x0054de5f, XInputKey_Down, "regs(eax:u32, edx:u32, edi:ptr[0x10]:u32{=0xa20000,0xa20004,0xa20010,0xa20020,0xa20030}) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=layout=text_0054e12a")

@@ -5,8 +5,9 @@
 // steps esi past the terminator byte, turns eax into the script id esi = (eax % 100) + 0x45 (0x0054d763, so
 // the id is always 0x45) and runs the script interpreter 0x0054d798 on it (its output goes to edi). The
 // registers and flags are those the interpreter leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054d884
-void __cdecl FUN_0054d884(gp4::Regs* r) {
+void __cdecl TextInsert_Op2_OrdinalSuffix(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -23,4 +24,4 @@ void __cdecl FUN_0054d884(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0054d884, FUN_0054d884, "regs(esi:ptr[0x40]:u8{=0x30,0x31,0x32,0x33,0x34,0x35,0x36,0x37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0x20}, edi:ptr[0x100]:bytes) -> (eax, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+script_all_00835846")
+GP4_IMPL(0x0054d884, TextInsert_Op2_OrdinalSuffix, "regs(esi:ptr[0x40]:u8{=0x30,0x31,0x32,0x33,0x34,0x35,0x36,0x37,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0x20}, edi:ptr[0x100]:bytes) -> (eax, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+script_all_00835846")

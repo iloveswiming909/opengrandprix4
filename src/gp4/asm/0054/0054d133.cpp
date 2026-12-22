@@ -8,8 +8,9 @@
 // the empty routine 0x00531b34, then raises eax (0 at entry) to ecx if ecx is above it. esi, edx, ecx
 // and ebp are restored on exit (push/pop), so only eax, ebx (table path) and the flags are results;
 // the flags are those of the last `cmp byte [esi], 5` (or of the table `add`).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054d133
-void __cdecl FUN_0054d133(gp4::Regs* r) {
+void __cdecl Text_GetWordGraphicHeight_ESI_RetEAX_Unreferenced(gp4::Regs* r) {
     uint32_t esi = r->esi;
     uint32_t eax = 0u;
     uint8_t op = *reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(esi));
@@ -42,4 +43,4 @@ void __cdecl FUN_0054d133(gp4::Regs* r) {
     r->eax = eax;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(op, 5u));
 }
-GP4_IMPL(0x0054d133, FUN_0054d133, "regs(ebx:u32, ecx:u32{0,1,2,0x10,0x7fffffff,0xffffffff}, esi:ptr[0x40]:u8{0,1,2,3,4,5,6,7,8,9,0x0a,0x13,0x14,0x20,0xff}) -> (eax, ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0054d133, Text_GetWordGraphicHeight_ESI_RetEAX_Unreferenced, "regs(ebx:u32, ecx:u32{0,1,2,0x10,0x7fffffff,0xffffffff}, esi:ptr[0x40]:u8{0,1,2,3,4,5,6,7,8,9,0x0a,0x13,0x14,0x20,0xff}) -> (eax, ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

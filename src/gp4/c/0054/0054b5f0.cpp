@@ -18,8 +18,9 @@ static inline void CopyBytes(uint32_t src, uint32_t dst, uint32_t count) {
 // eax = the last slot's value (low byte), ebx = slots + 22, ecx = 0, esi / edi = the end of the last copy; the
 // flags are those of the final `inc ebx` (carry kept from the previous writer: 1 only after an odd position's
 // `shr eax, 1`). Disabled: only the flags of `cmp byte [0x007aafdb], 0` change.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054b5f0
-void __cdecl FUN_0054b5f0(gp4::Regs* r) {
+void __cdecl NetLink_RestoreOwnHumanNamesFromBackup(gp4::Regs* r) {
     const uint8_t enabled = GP4_GLOBAL(uint8_t, 0x007aafdb);
     if (enabled == 0u) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(enabled, 0u));
@@ -83,4 +84,4 @@ void __cdecl FUN_0054b5f0(gp4::Regs* r) {
     r->ecx = 0u;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::inc32(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(slots)) + 0x15u, carry));
 }
-GP4_IMPL(0x0054b5f0, FUN_0054b5f0, "regs(eax:u32, ebx:u32, ecx:u32, esi:u32, edi:u32) -> (eax, ebx, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pairs_005487cb+ptr_0054b5f0")
+GP4_IMPL(0x0054b5f0, NetLink_RestoreOwnHumanNamesFromBackup, "regs(eax:u32, ebx:u32, ecx:u32, esi:u32, edi:u32) -> (eax, ebx, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pairs_005487cb+ptr_0054b5f0")

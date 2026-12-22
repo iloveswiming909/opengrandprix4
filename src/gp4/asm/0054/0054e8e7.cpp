@@ -8,8 +8,9 @@
 // (bit 0x20), or, otherwise, by 1 when the id byte +0xc equals the selection byte [0x82fd45] (ebx/eax are bumped by
 // one first when bit 0x80 is set), and the empty stub 0x531b35 is called. The flags are those of the last flag
 // writer; the stc/clc epilogue only replaces CF of the `cmp ah, [0x82fd45]`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054e8e7
-void __cdecl FUN_0054e8e7(gp4::Regs* r) {
+void __cdecl IconBar_DrawIconButton_ESI_EDX(gp4::Regs* r) {
     const uint8_t* rec = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t flags = gp4::flags::logic8(static_cast<uint32_t>(rec[0x1f] & 0x10u));
     if ((rec[0x1f] & 0x10u) == 0u) {
@@ -60,4 +61,4 @@ void __cdecl FUN_0054e8e7(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0054e8e7, FUN_0054e8e7, "regs(esi:ptr[0x40]:layout=item_0054e8e7, eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=list_00549db9+item_0054e8e7")
+GP4_IMPL(0x0054e8e7, IconBar_DrawIconButton_ESI_EDX, "regs(esi:ptr[0x40]:layout=item_0054e8e7, eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=list_00549db9+item_0054e8e7")

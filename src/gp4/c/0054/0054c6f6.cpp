@@ -4,8 +4,9 @@
 // Writes the script text at esi to the buffer at edi (0x0054d7c0) and pads it with spaces up to 0x20
 // characters counted from the source length: ecx = 0x20 - strlen(esi) (0x0054d8d0), `rep stosb` of 0x20
 // at the new edi. esi ends past the source terminator, edi past the padding, ecx = 0, al = 0x20.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054c6f6
-void __cdecl FUN_0054c6f6(gp4::Regs* r) {
+void __cdecl SysCfg_WriteKeyPaddedTo32_ESI_EDI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -24,4 +25,4 @@ void __cdecl FUN_0054c6f6(gp4::Regs* r) {
     c.eax = (c.eax & 0xffffff00u) | 0x20u;
     *r = c;
 }
-GP4_IMPL(0x0054c6f6, FUN_0054c6f6, "regs(ebx:u32, edx:u32, ebp:u32, esi:ptr[0x40]:u8{0,0x41,0x61,0x20,0x30,0x39}, edi:ptr[0x200]:bytes) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0054c6f6, SysCfg_WriteKeyPaddedTo32_ESI_EDI, "regs(ebx:u32, edx:u32, ebp:u32, esi:ptr[0x40]:u8{0,0x41,0x61,0x20,0x30,0x39}, edi:ptr[0x200]:bytes) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

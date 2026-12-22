@@ -4,8 +4,9 @@
 // Parses an unsigned decimal number at esi: eax = the value (32-bit wraparound), esi advanced past the digits.
 // Carry clear when at least one digit was read; carry set (eax = 0, esi unchanged) when the first byte is not
 // an ASCII digit. The other flags are those of the last comparison against '0' or '9'. ebx is preserved.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054c495
-void __cdecl FUN_0054c495(gp4::Regs* r) {
+void __cdecl Str_ParseDecimalU32_ESI_CF(gp4::Regs* r) {
     uint32_t esi = r->esi;
     uint32_t eax = 0u;
     uint32_t arith;
@@ -36,4 +37,4 @@ void __cdecl FUN_0054c495(gp4::Regs* r) {
     r->esi = esi;
     r->eflags = gp4::flags::merge(r->eflags, (arith & ~gp4::flags::CF) | carry);
 }
-GP4_IMPL(0x0054c495, FUN_0054c495, "regs(esi:ptr[0x40]:u8{0x30,0x31,0x32,0x33,0x34,0x35,0x36,0x37,0x38,0x39,0x39,0x30,0x35,0x20,0x2f,0x3a,0x00,0x41}) -> (eax, esi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0054c495, Str_ParseDecimalU32_ESI_CF, "regs(esi:ptr[0x40]:u8{0x30,0x31,0x32,0x33,0x34,0x35,0x36,0x37,0x38,0x39,0x39,0x30,0x35,0x20,0x2f,0x3a,0x00,0x41}) -> (eax, esi, cf, pf, af, zf, sf, of)")

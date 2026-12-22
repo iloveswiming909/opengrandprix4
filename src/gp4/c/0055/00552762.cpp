@@ -5,8 +5,9 @@
 // in use when bit 0 of its first dword is set. Returns eax = the index and edx = index * 0xe0, with
 // CF clear when a free entry was found and CF set (index 0x140) when all are in use. The other flags
 // are those of the last `test`/`cmp` (ZF and PF set in both cases).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00552762
-void __cdecl FUN_00552762(gp4::Regs* r) {
+void __cdecl Particles_FindFreeSlot_RetEAX_EDX_CF(gp4::Regs* r) {
     uint32_t index = 0u;
     uint32_t offset = 0u;
     uint8_t* rec = GP4_ARRAY(uint8_t, 0x00854460);
@@ -30,4 +31,4 @@ void __cdecl FUN_00552762(gp4::Regs* r) {
     r->edx = offset;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00552762, FUN_00552762, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=tbl_00854460")
+GP4_IMPL(0x00552762, Particles_FindFreeSlot_RetEAX_EDX_CF, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=tbl_00854460")

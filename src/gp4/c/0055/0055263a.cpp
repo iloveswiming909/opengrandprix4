@@ -15,8 +15,9 @@ static __declspec(noinline) void CallPhaseStep(gp4::Regs& c) {
 // it returns at once, else the phase is reloaded from [0x88f6be] first. esi keeps the record pointer;
 // eax, edx and the flags are what the last step left (eax = the table value, the flags of the
 // `test byte [esi+0x7b], 0x20` / of 0x4081fc / of 0x552595).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055263a
-void __cdecl FUN_0055263a(gp4::Regs* r) {
+void __cdecl PitLollipop_UpdateForFocusCar(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.esi = GP4_GLOBAL(uint32_t, 0x00679d30);
     int32_t kind = GP4_FIELD(uint8_t, c.esi, 0x73);
@@ -45,4 +46,4 @@ void __cdecl FUN_0055263a(gp4::Regs* r) {
     r->esi = c.esi;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x0055263a, FUN_0055263a, "regs(edx:u32) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptr_00679d30")
+GP4_IMPL(0x0055263a, PitLollipop_UpdateForFocusCar, "regs(edx:u32) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ptr_00679d30")

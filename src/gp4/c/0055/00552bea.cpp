@@ -8,8 +8,9 @@
 // pointer 0x00424e02 gives for the slot ecx, and bit 0 of +0x4c is set (active). The whole body is a
 // pushal/popal block, so the registers are unchanged; the exit is stc when no record was free (flags of
 // 0x00552762 with CF set) and otherwise clc after the final `or dword [edi+0x4c], 1`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00552bea
-void __cdecl FUN_00552bea(gp4::Regs* r) {
+void __cdecl Particles_SpawnLoosePartTracker_ESIcar_ECXslot_CF(gp4::Regs* r) {
     const uint32_t slot = r->ecx;
     GP4_GLOBAL(uint32_t, 0x00866e88) = slot;
 
@@ -46,4 +47,4 @@ void __cdecl FUN_00552bea(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(active));
 }
-GP4_IMPL(0x00552bea, FUN_00552bea, "regs(ecx:u32[0..15], esi:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tbl_00854460+recs_0063bd7c")
+GP4_IMPL(0x00552bea, Particles_SpawnLoosePartTracker_ESIcar_ECXslot_CF, "regs(ecx:u32[0..15], esi:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tbl_00854460+recs_0063bd7c")

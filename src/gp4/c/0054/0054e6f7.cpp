@@ -14,8 +14,9 @@ static __declspec(noinline) uint64_t counterDelta() {
 // the high dword of the difference is overwritten) and divides the 64-bit product by 119318; the quotient
 // is returned in eax. ebx, ecx and edx are saved and restored. The flags are those of the `mul` (DIV leaves
 // them): CF = OF = high half nonzero, ZF/SF/PF from the low half, AF = 0.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054e6f7
-void __cdecl FUN_0054e6f7(gp4::Regs* r) {
+void __cdecl Timer_QPC_ElapsedSinceStart_PitMicrosec_RetEAX(gp4::Regs* r) {
     gp4::stdcall_<0x005a48be, int>(&GP4_GLOBAL(uint32_t, 0x00838c5c));
     const uint32_t low = static_cast<uint32_t>(counterDelta());
 
@@ -28,4 +29,4 @@ void __cdecl FUN_0054e6f7(gp4::Regs* r) {
     r->eax = gp4::div64(product, 0x1d216u, &remainder);
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0054e6f7, FUN_0054e6f7, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=qpc_0054e733")
+GP4_IMPL(0x0054e6f7, Timer_QPC_ElapsedSinceStart_PitMicrosec_RetEAX, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=qpc_0054e733")

@@ -2,6 +2,7 @@
 
 // A single `ret`: every register and flag is left as the caller set it
 // (callers read eax afterwards, so this is a regs routine, not a void cdecl).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054d6f3
-void __cdecl FUN_0054d6f3(gp4::Regs*) {}
-GP4_IMPL(0x0054d6f3, FUN_0054d6f3, "regs() -> ()")
+void __cdecl MenuText_RemovedRetStub_54d6f3(gp4::Regs*) {}
+GP4_IMPL(0x0054d6f3, MenuText_RemovedRetStub_54d6f3, "regs() -> ()")

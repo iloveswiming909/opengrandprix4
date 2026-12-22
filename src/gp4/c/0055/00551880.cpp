@@ -15,12 +15,13 @@ static inline int32_t tableWord(uint32_t offset) {
     return *reinterpret_cast<const int16_t*>(table + offset);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00551880
 // For the three 16-bit angles at 0x007a8de0/2/4 stores the Q14 table value of the angle and of
 // 0x4000 - angle (cosine and sine) as dwords: 0x008755ac/0x008755a8, 0x008755b4/0x008755b0,
 // 0x008755bc/0x008755b8. Leaves eax/edx as the last pair (sign-extended) and the flags of the final
 // `and edx, 0xfffe`.
-void __cdecl FUN_00551880(gp4::Regs* r) {
+void __cdecl Rot_CalcSinCosOf3Angles(gp4::Regs* r) {
     const uint16_t a0 = GP4_GLOBAL(uint16_t, 0x007a8de0);
     GP4_GLOBAL(int32_t, 0x008755ac) = tableWord(tableOffset(a0));
     GP4_GLOBAL(int32_t, 0x008755a8) = tableWord(tableOffset(static_cast<uint16_t>(0x4000u - a0)));
@@ -40,4 +41,4 @@ void __cdecl FUN_00551880(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(second);
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(offset));
 }
-GP4_IMPL(0x00551880, FUN_00551880, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00551880, Rot_CalcSinCosOf3Angles, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

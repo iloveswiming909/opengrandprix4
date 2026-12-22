@@ -9,8 +9,9 @@
 // ecx = the table, eax = ([ebx+0x38] & 0xffff0000) | word [ebx+0x32] (the `mov ax` stores only touch ax).
 // Flags at ret: `cmp ecx, -1` when there is no table (nothing else changes), `test [ebx+0x60], 8` (zero) when the
 // index is the constant 1, otherwise the final `cmp eax, [ecx]`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005526eb
-void __cdecl FUN_005526eb(gp4::Regs* r) {
+void __cdecl ParticleEmitter_PickListBEntryAndCopyParams_EBXdef_EDIpart(gp4::Regs* r) {
     uint32_t table = GP4_FIELD(uint32_t, r->ebx, 0x54);
     uint32_t flags = gp4::flags::sub32(table, 0xffffffffu);
     r->ecx = table;
@@ -55,4 +56,4 @@ void __cdecl FUN_005526eb(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x005526eb, FUN_005526eb, "regs(ebx:ptr[0x68]:layout=blk_005526eb, edi:ptr[0x98]:bytes, eax:u32) -> (eax, ecx, cf, pf, af, zf, sf, of); globals=layout=state_0062d1b4+tab_0055268f")
+GP4_IMPL(0x005526eb, ParticleEmitter_PickListBEntryAndCopyParams_EBXdef_EDIpart, "regs(ebx:ptr[0x68]:layout=blk_005526eb, edi:ptr[0x98]:bytes, eax:u32) -> (eax, ecx, cf, pf, af, zf, sf, of); globals=layout=state_0062d1b4+tab_0055268f")

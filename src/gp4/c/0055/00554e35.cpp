@@ -6,8 +6,9 @@
 // the triple is then loaded as a packed value into 0x00554db8, whose brightness byte is stored to
 // [0x00933ab2] and returned in eax. The other pushed registers (ebx, ecx, edx, ebp, esi, edi) are
 // restored; the flags are those of the final call.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00554e35
-void __cdecl FUN_00554e35(gp4::Regs* r) {
+void __cdecl TrackBuild_CalcStripShade0to15_EBX(gp4::Regs* r) {
     gp4::Regs c = *r;
     gp4::call_regs(0x00554c52, c);
 
@@ -22,4 +23,4 @@ void __cdecl FUN_00554e35(gp4::Regs* r) {
     r->eax = c.eax;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x00554e35, FUN_00554e35, "regs(ebx:u32[0..15]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00554e35, TrackBuild_CalcStripShade0to15_EBX, "regs(ebx:u32[0..15]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

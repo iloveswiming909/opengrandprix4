@@ -3,8 +3,9 @@
 
 // strlen: eax = length of the NUL-terminated string at esi (esi is preserved). The flags are those
 // of the final `sub eax, esi` (end pointer minus start pointer).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054d8d0
-void __cdecl FUN_0054d8d0(gp4::Regs* r) {
+void __cdecl Str_Length_ESI_RetEAX(gp4::Regs* r) {
     const uint8_t* start = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint8_t* end = start;
     while (*end != 0u) {
@@ -14,4 +15,4 @@ void __cdecl FUN_0054d8d0(gp4::Regs* r) {
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(r->esi + length, r->esi));
     r->eax = length;
 }
-GP4_IMPL(0x0054d8d0, FUN_0054d8d0, "regs(esi:ptr[0x40]:u8[0..3]) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0054d8d0, Str_Length_ESI_RetEAX, "regs(esi:ptr[0x40]:u8[0..3]) -> (eax, cf, pf, af, zf, sf, of)")

@@ -3,13 +3,15 @@
 
 // Fills free slots of the 0x140-entry, 0xe0-byte table at 0x00854414 with per-tick records
 // copied from the emitter record eax selects at 0x00866248 (+ eax*0xe0) and the car record
-// in esi, plus jitter drawn through the FUN_004015dc generator. Repeats while the countdown
-// DAT_00866dc0 (seeded from rec+0x2c) lasts and rec+0x60 bit 0x40 is set; stops early with
-// CF=1 when DAT_00866db8 < rec+0x6c, car+0x7a bit 0x80 is set, or the table has no free slot.
-// DAT_00866e45 becomes 0xff once a slot was filled. pushal/popal preserve every GPR; the
+// in esi, plus jitter drawn through the Rand2_NextByte_AL generator. Repeats while the countdown
+// g_nParticleEmitter_SpawnCountLeft (seeded from rec+0x2c) lasts and rec+0x60 bit 0x40 is set; stops early with
+// CF=1 when g_nParticles_FrameEndTime < rec+0x6c, car+0x7a bit 0x80 is set, or the table has no free slot.
+// g_bParticleEmitter_SpawnedAny becomes 0xff once a slot was filled. pushal/popal preserve every GPR; the
 // flags are those of `cmp byte [0x866e45],0xff` with CF replaced (clc completed, stc early).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bParticleEmitter_SpawnedAny, g_nParticleEmitter_SpawnCountLeft, g_nParticles_FrameEndTime.
 // FUNCTION: GP4 0x0055278a
-void __cdecl FUN_0055278a(gp4::Regs* r) {
+void __cdecl ParticleEmitter_SpawnParticles_EAX(gp4::Regs* r) {
     const uint32_t car = r->esi;
     uint8_t* const carP = GP4_ARRAY(uint8_t, car);
 
@@ -236,7 +238,7 @@ void __cdecl FUN_0055278a(gp4::Regs* r) {
     const uint32_t f = gp4::flags::sub8(GP4_GLOBAL(uint8_t, 0x00866e45), 0xffu);
     r->eflags = gp4::flags::merge(r->eflags, (f & ~gp4::flags::CF) | carry);
 }
-GP4_IMPL(0x0055278a, FUN_0055278a,
+GP4_IMPL(0x0055278a, ParticleEmitter_SpawnParticles_EAX,
          "regs(eax:u32[0..12], esi:ptr[0xe0]:layout=fxowner_0055278a)"
          " -> (ecx, edx, cf, zf)"
          "; globals=layout=tbl_00854460+trackgeo_008943a0+tbl_00868598+state_0040705f"

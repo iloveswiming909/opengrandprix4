@@ -7,8 +7,9 @@
 // NUL); then it advances dl printable bytes, stopping early on a control byte or NUL. esi = the
 // position reached, al = the last byte read, dh/dl = what is left of the counters (eax and edx
 // keep their other bits). The flags are those of the last compare/test on the taken exit.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054e020
-void __cdecl FUN_0054e020(gp4::Regs* r) {
+void __cdecl XInput_FindPosOfLineCol_DH_DL_RetESI(gp4::Regs* r) {
     uint32_t esi = GP4_FIELD(uint32_t, r->edi, 0);
     uint32_t al = r->eax & 0xffu;
     uint32_t dh = (r->edx >> 8) & 0xffu;
@@ -63,4 +64,4 @@ void __cdecl FUN_0054e020(gp4::Regs* r) {
     r->edx = (r->edx & 0xffff0000u) | (dh << 8) | dl;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0054e020, FUN_0054e020, "regs(eax:u32, edx:u32{0,1,2,3,5,0x108,0x100,0x101,0x102,0x103,0x105,0x200,0x201,0x202,0x203,0x300,0x301,0x302,0x305}, edi:ptr[0x10]:u32{=0xa20000,0xa20004,0xa20010,0xa20020,0xa20030}) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=layout=text_0054e12a")
+GP4_IMPL(0x0054e020, XInput_FindPosOfLineCol_DH_DL_RetESI, "regs(eax:u32, edx:u32{0,1,2,3,5,0x108,0x100,0x101,0x102,0x103,0x105,0x200,0x201,0x202,0x203,0x300,0x301,0x302,0x305}, edi:ptr[0x10]:u32{=0xa20000,0xa20004,0xa20010,0xa20020,0xa20030}) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=layout=text_0054e12a")

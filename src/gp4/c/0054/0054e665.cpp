@@ -9,8 +9,9 @@
 // delta is >= frequency (the quotient would overflow 32 bits). ebx, ecx and edx are saved on
 // entry and restored on exit, so the remainder never leaves; the flags are those of
 // `cmp ebx, edx` (frequency against the upper half) - div and the pops leave them alone.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054e665
-void __cdecl FUN_0054e665(gp4::Regs* r) {
+void __cdecl Timer_QPC_GetElapsed256thSec_Unreferenced(gp4::Regs* r) {
     gp4::stdcall_<0x005a48be, int>(&GP4_GLOBAL(uint32_t, 0x00838c5c));
 
     uint32_t low = GP4_GLOBAL(uint32_t, 0x00838c5c);
@@ -37,4 +38,4 @@ void __cdecl FUN_0054e665(gp4::Regs* r) {
     r->eax = result;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(frequency, upper));
 }
-GP4_IMPL(0x0054e665, FUN_0054e665, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0054e665, Timer_QPC_GetElapsed256thSec_Unreferenced, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

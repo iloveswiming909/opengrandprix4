@@ -11,8 +11,9 @@ static __declspec(noinline) uint32_t TableAt(uint32_t index) {
 // the remaining 0x1a - ecx entries get the address 0x00835807 (the empty entry). Exit: edi past the table,
 // ecx = 0, esi past the skipped entries. The flags are those of `add ecx, 0x1a` when the table was filled
 // by the stream alone, else of the last `add edi, 4`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054cfbd
-void __cdecl FUN_0054cfbd(gp4::Regs* r) {
+void __cdecl Text_SetDriveListPtrs_Id0xBD2_ESI_ECX(gp4::Regs* r) {
     const uint32_t count = r->ecx;
     uint32_t edi = TableAt(0xbd2u);
     gp4::Regs c = *r;
@@ -43,4 +44,4 @@ void __cdecl FUN_0054cfbd(gp4::Regs* r) {
     c.eflags = gp4::flags::merge(c.eflags, arith);
     *r = c;
 }
-GP4_IMPL(0x0054cfbd, FUN_0054cfbd, "regs(ecx:u32[1..26], esi:ptr[0x800]:u8{=0,0,0x14,0x20,0x41,0xff}) -> (ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0054cfbd, Text_SetDriveListPtrs_Id0xBD2_ESI_ECX, "regs(ecx:u32[1..26], esi:ptr[0x800]:u8{=0,0,0x14,0x20,0x41,0xff}) -> (ecx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -7,8 +7,9 @@
 // 0x160 and wraps: at or past the lap end [0x00866ecc] it goes back by [0x00866ec4] while still below the
 // pit start [0x00891500], or is clamped to the last pit record [0x00866ef8] - 0x160 once at or past the
 // pit end. Leaves edi (record), esi (0x38 * last index), eax (counter) and the flags of the final compare.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00552126
-void __cdecl FUN_00552126(gp4::Regs* r) {
+void __cdecl StripPrecalc_CalcRowsForChunk(gp4::Regs* r) {
     gp4::Regs c = *r;
     uint32_t record = GP4_GLOBAL(uint32_t, 0x009631fc);
     GP4_GLOBAL(uint32_t, 0x009631f4) = 0u;
@@ -35,4 +36,4 @@ void __cdecl FUN_00552126(gp4::Regs* r) {
     c.eflags = gp4::flags::merge(c.eflags, gp4::flags::sub32(counter, GP4_GLOBAL(uint32_t, 0x009631f8)));
     *r = c;
 }
-GP4_IMPL(0x00552126, FUN_00552126, "regs() -> (eax, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=geom_008943a0+span_00551227+mask_005520a0+ring_00555b28+state_00552126")
+GP4_IMPL(0x00552126, StripPrecalc_CalcRowsForChunk, "regs() -> (eax, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=geom_008943a0+span_00551227+mask_005520a0+ring_00555b28+state_00552126")

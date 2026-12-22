@@ -8,8 +8,9 @@
 // 5 - min(entry[4] >> 4, table 0x00937dd0[entry[1] >> 4]), or 5 - [0x009328d8] when that dword is
 // not negative; 0x00948b5e = (entry[3] & 0x70) << 1. Every register is restored; the flags are those
 // of the final 8-bit `shl al, 1` (CF = AF = 0 since al <= 0x70, OF = bit 7 of the result).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00550be1
-void __cdecl FUN_00550be1(gp4::Regs* r) {
+void __cdecl TyreMarks_CalcShadeCodesFromSectorWetness_EBX(gp4::Regs* r) {
     const uint8_t* const record = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->ebx));
     const uint32_t index = *reinterpret_cast<const uint16_t*>(record + 0x7a);
     const uint8_t* const entry = GP4_ARRAY(const uint8_t, 0x00675a82) + index * 10u;
@@ -55,4 +56,4 @@ void __cdecl FUN_00550be1(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00550be1, FUN_00550be1, "regs(ebx:ptr[0x82]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00550be1, TyreMarks_CalcShadeCodesFromSectorWetness_EBX, "regs(ebx:ptr[0x82]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

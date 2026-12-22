@@ -2,6 +2,7 @@
 
 // Builds "ldata\<language>.str" at 0x008389fc, reads it through the seeded Win32 file API and
 // rebuilds the text table; on any failure it closes the file and shows the built-in warning text.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054c936
 void __cdecl Lang_LoadStrFileAndBuildTextTable(gp4::Regs* r) {
     gp4::Regs c = *r;

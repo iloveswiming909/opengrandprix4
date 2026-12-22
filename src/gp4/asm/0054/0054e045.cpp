@@ -7,8 +7,9 @@
 // scan stops when esi reaches the cursor (esi = cursor), or at a NUL byte (esi = the record's end
 // pointer +4). al ends as the last byte read; eax's other bits and edx's upper half are kept. Both
 // exits leave ZF = PF = 1 (cmp of equal values / `or al, al` with al = 0), everything else clear.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054e045
-void __cdecl FUN_0054e045(gp4::Regs* r) {
+void __cdecl XInput_GetCursorLineCol_RetDH_DL(gp4::Regs* r) {
     const uint32_t record = r->edi;
     uint32_t esi = GP4_FIELD(uint32_t, record, 0);
     uint32_t line = 0xffu;
@@ -46,4 +47,4 @@ void __cdecl FUN_0054e045(gp4::Regs* r) {
     r->eax = (r->eax & 0xffffff00u) | al;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(al));
 }
-GP4_IMPL(0x0054e045, FUN_0054e045, "regs(eax:u32, edx:u32, edi:ptr[0x10]:u32{=0xa20000,0xa20004,0xa20010,0xa20020,0xa20030}) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=layout=text_0054e12a")
+GP4_IMPL(0x0054e045, XInput_GetCursorLineCol_RetDH_DL, "regs(eax:u32, edx:u32, edi:ptr[0x10]:u32{=0xa20000,0xa20004,0xa20010,0xa20020,0xa20030}) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=layout=text_0054e12a")

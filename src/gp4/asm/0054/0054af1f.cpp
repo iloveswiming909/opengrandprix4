@@ -5,8 +5,9 @@
 // bytes), then writes a terminating zero at the end. eax's low byte = the last byte read, esi = past
 // the last byte read, edi = past the last byte stored (the terminator slot), ecx = 0x100 - bytes
 // stored. The flags are those of the last `or al, al`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054af1f
-void __cdecl FUN_0054af1f(gp4::Regs* r) {
+void __cdecl NetLink_CopyStringToPacketBuf_Unreferenced(gp4::Regs* r) {
     const uint8_t* src = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* dst = GP4_ARRAY(uint8_t, 0x007a97b0);
 
@@ -28,4 +29,4 @@ void __cdecl FUN_0054af1f(gp4::Regs* r) {
     r->edi = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(dst));
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(ch));
 }
-GP4_IMPL(0x0054af1f, FUN_0054af1f, "regs(eax:u32, esi:ptr[0x108]:bytes) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0054af1f, NetLink_CopyStringToPacketBuf_Unreferenced, "regs(eax:u32, esi:ptr[0x108]:bytes) -> (eax, ecx, esi, edi, cf, pf, af, zf, sf, of)")

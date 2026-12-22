@@ -5,8 +5,9 @@
 // ebx, ecx, edx and their doubles into six consecutive unaligned dwords at 0x00833cd7.. .
 // All registers come back unchanged; the flags are those of the last `add edx, edx`.
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054cce5
-void __cdecl FUN_0054cce5(gp4::Regs* r) {
+void __cdecl MenuText_SetColourRaw_EAX_Unreferenced(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00833cd7) = r->eax;
 
     gp4::Regs c = *r;
@@ -26,4 +27,4 @@ void __cdecl FUN_0054cce5(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(c.eflags, flags);
 }
-GP4_IMPL(0x0054cce5, FUN_0054cce5, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0054cce5, MenuText_SetColourRaw_EAX_Unreferenced, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32) -> (cf, pf, af, zf, sf, of)")

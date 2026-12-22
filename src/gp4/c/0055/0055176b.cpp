@@ -4,8 +4,9 @@
 // Per-frame effects tail: when the byte [0x007ad869] is nonzero the stub 0x004a60c0 (`xor eax, eax`) runs
 // first, then 0x00510bf3 (pushal wrapper) and 0x005501ae (pushal wrapper). One register block is threaded
 // through the calls; the flags are those of `cmp byte [0x7ad869], 0` until a callee overwrites them.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0055176b
-void __cdecl FUN_0055176b(gp4::Regs* r) {
+void __cdecl Frame_RenderRaceFrameAndRain(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -19,4 +20,4 @@ void __cdecl FUN_0055176b(gp4::Regs* r) {
     gp4::call_regs(0x005501ae, c);
     *r = c;
 }
-GP4_IMPL(0x0055176b, FUN_0055176b, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=box_00550798")
+GP4_IMPL(0x0055176b, Frame_RenderRaceFrameAndRain, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=box_00550798")

@@ -8,8 +8,9 @@
 // dword[+0x11c] to 0x934df4. Then edx = i16[+0xd8] << 8, eax = i16[+0x146] << 6 and
 // ecx = ((i16[+0x108] << 6) * fraction >> 14) + edx + dword[+0xf4] + eax (flags of that last add).
 // ebp is saved and restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00553bd1
-void __cdecl FUN_00553bd1(gp4::Regs* r) {
+void __cdecl TrackSeg_InterpNegEdgeToBoundary_Unreferenced(gp4::Regs* r) {
     const uint32_t record = r->edi;
 
     uint32_t reach = static_cast<uint32_t>(GP4_FIELD(uint16_t, record, 0x144)) << 6;
@@ -47,4 +48,4 @@ void __cdecl FUN_00553bd1(gp4::Regs* r) {
     r->edx = base;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(lift, trim));
 }
-GP4_IMPL(0x00553bd1, FUN_00553bd1, "regs(edi:ptr[0x14e]:u8{0,0,0,0,0,0,1,0x40,0x80,0xff}) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00553bd1, TrackSeg_InterpNegEdgeToBoundary_Unreferenced, "regs(edi:ptr[0x14e]:u8{0,0,0,0,0,0,1,0x40,0x80,0xff}) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -7,8 +7,9 @@
 // position); then 0x00552bea allocates a record for the slot (ecx = slot, esi = the body) and, when it
 // found a free one (CF clear), the mark byte is set to 0xff. The registers carry from one slot to the next;
 // the flags are those of the final `cmp ecx, 0x40`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x005538a0
-void __cdecl FUN_005538a0(gp4::Regs* r) {
+void __cdecl Particles_AttachTrackersToNearLooseParts(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -46,4 +47,4 @@ void __cdecl FUN_005538a0(gp4::Regs* r) {
     r->esi = c.esi;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x005538a0, FUN_005538a0, "regs(eax:u32, edx:u32, esi:u32) -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=recs_0063bd7c+tbl_00854460")
+GP4_IMPL(0x005538a0, Particles_AttachTrackersToNearLooseParts, "regs(eax:u32, edx:u32, esi:u32) -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=recs_0063bd7c+tbl_00854460")

@@ -5,8 +5,9 @@
 // (n >> 1) + [0x00833cc5] and ebx = [0x00833cc5] - (n >> 1); eax = [0x00833cc9] and ecx = eax +
 // [0x00833f58]. The flags are those of that final add. Reads eax at entry, so the register
 // convention is needed.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054e20f
-void __cdecl FUN_0054e20f(gp4::Regs* r) {
+void __cdecl MenuText_CalcCentredRect_Unreferenced(gp4::Regs* r) {
     gp4::Regs c = *r;
     gp4::call_regs(0x0054d6f2, c);
 
@@ -22,4 +23,4 @@ void __cdecl FUN_0054e20f(gp4::Regs* r) {
     r->ecx = eax + addend;
     r->eflags = gp4::flags::merge(c.eflags, gp4::flags::add32(eax, addend));
 }
-GP4_IMPL(0x0054e20f, FUN_0054e20f, "regs(eax:u32) -> (eax, ebx, ecx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0054e20f, MenuText_CalcCentredRect_Unreferenced, "regs(eax:u32) -> (eax, ebx, ecx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

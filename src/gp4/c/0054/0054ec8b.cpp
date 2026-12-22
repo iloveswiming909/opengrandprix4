@@ -7,8 +7,9 @@
 // 0x0054ede8 and steps the state byte [0x00838e3e] (jump table 0x0054ecdc, states >= 4 use case 3),
 // tracking the hovered node [0x00838e48] and the counter [0x00838e74] (the node's byte +0x11), and
 // placing the tooltip box with 0x0054ee4f (ebx = the jump-table slot address, as in the original).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054ec8b
-void __cdecl FUN_0054ec8b(gp4::Regs* r) {
+void __cdecl Tooltip_UpdateHoverState(gp4::Regs* r) {
     const uint32_t cx = GP4_GLOBAL(uint32_t, 0x007a9460);
     const uint32_t cy = GP4_GLOBAL(uint32_t, 0x007a9464);
     GP4_GLOBAL(uint32_t, 0x00838e40) = cx;
@@ -113,4 +114,4 @@ void __cdecl FUN_0054ec8b(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0054ec8b, FUN_0054ec8b, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=hot_0054ede8+tip_0054ee4f+pool_00538a24+hover_0054ec8b")
+GP4_IMPL(0x0054ec8b, Tooltip_UpdateHoverState, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=hot_0054ede8+tip_0054ee4f+pool_00538a24+hover_0054ec8b")

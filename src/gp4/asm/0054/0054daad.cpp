@@ -3,8 +3,9 @@
 
 // Appends the character in al to a string cursor: stores al at [edi], advances edi by one and
 // stores the NUL terminator there. Flags are those of the `inc edi` (CF unchanged).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054daad
-void __cdecl FUN_0054daad(gp4::Regs* r) {
+void __cdecl Text_AppendChar_AL_EDI(gp4::Regs* r) {
     uint8_t* cursor = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     cursor[0] = static_cast<uint8_t>(r->eax);
     cursor[1] = 0;
@@ -12,4 +13,4 @@ void __cdecl FUN_0054daad(gp4::Regs* r) {
     r->edi = r->edi + 1u;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0054daad, FUN_0054daad, "regs(eax:u32, edi:ptr[0x40]:bytes, cf:u32[0..1]) -> (edi, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0054daad, Text_AppendChar_AL_EDI, "regs(eax:u32, edi:ptr[0x40]:bytes, cf:u32[0..1]) -> (edi, cf, pf, af, zf, sf, of)")

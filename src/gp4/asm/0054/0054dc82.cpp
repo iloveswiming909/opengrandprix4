@@ -5,8 +5,9 @@
 // dialog 0x0054dcad with ebx / eax / ebp / ecx = the words [esi + 4 / 6 / 8 / 0xa] and edi = the dword
 // [esi + 0xe] (esi saved and restored around it), then also sets bit 6. The flags are those of the last
 // `and`/`or` on the flag byte.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054dc82
-void __cdecl FUN_0054dc82(gp4::Regs* r) {
+void __cdecl XInput_ItemHandler_CF_Unreferenced(gp4::Regs* r) {
     const uint32_t item = r->esi;
 
     if ((r->eflags & gp4::CF) == 0u) {
@@ -38,4 +39,4 @@ void __cdecl FUN_0054dc82(gp4::Regs* r) {
     r->edi = c.edi;
     r->eflags = gp4::flags::merge(c.eflags, gp4::flags::logic8(marked));
 }
-GP4_IMPL(0x0054dc82, FUN_0054dc82, "regs(esi:ptr[0x40]:bytes, cf:u32[0..1]) -> (eax, ebx, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0054dc82, XInput_ItemHandler_CF_Unreferenced, "regs(esi:ptr[0x40]:bytes, cf:u32[0..1]) -> (eax, ebx, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")

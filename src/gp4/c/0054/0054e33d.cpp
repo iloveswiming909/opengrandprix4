@@ -11,8 +11,9 @@ typedef int(__stdcall* SetCurrentDirectoryA_t)(const char*);
 // packed name buffer 0x00823300 and the pointer stored in the table 0x00838b99[count]; at most 11
 // names ([0x00838b91]). The find handle [0x00838a4b] is closed (thunk 0x005a4948) and reset to -1. The
 // registers and flags the two unbracketed/last Win32 calls leave are taken from those calls.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054e33d
-void __cdecl FUN_0054e33d(gp4::Regs* r) {
+void __cdecl Lang_ScanLdataForStrFiles(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -112,4 +113,4 @@ void __cdecl FUN_0054e33d(gp4::Regs* r) {
     r->edi = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(names));
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0054e33d, FUN_0054e33d, "regs() -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0054e33d, Lang_ScanLdataForStrFiles, "regs() -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

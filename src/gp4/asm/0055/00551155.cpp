@@ -1,13 +1,14 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00551155
 // Loads the per-segment values of the 0x160-byte record at edi into the globals of the drawing
 // code: clears byte 0x871c79, stores the byte +0x2b in 0x871c90, the word +0 in 0x875e7c, the
 // signed word +4 << 6 in 0x875e60/0x875e6c, the signed word +8 << 6 in 0x875e68/0x875e74 and the
 // signed word +6 << 3 in 0x875e64/0x875e70. esi leaves holding the byte +0x2b, eax the last value
 // (word +6 << 3); the flags are those of that final `shl eax, 3`.
-void __cdecl FUN_00551155(gp4::Regs* r) {
+void __cdecl TrackProfile_BeginSeg_EDI(gp4::Regs* r) {
     const uint8_t* record = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->edi));
 
     GP4_GLOBAL(uint8_t, 0x00871c79) = 0u;
@@ -40,4 +41,4 @@ void __cdecl FUN_00551155(gp4::Regs* r) {
     r->esi = flagByte;
     r->eflags = gp4::flags::merge(r->eflags, shiftFlags);
 }
-GP4_IMPL(0x00551155, FUN_00551155, "regs(edi:ptr[0x40]:bytes) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00551155, TrackProfile_BeginSeg_EDI, "regs(edi:ptr[0x40]:bytes) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

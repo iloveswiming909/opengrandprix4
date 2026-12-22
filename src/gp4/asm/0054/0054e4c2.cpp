@@ -22,6 +22,7 @@ static bool stringAbove(const uint8_t* a, const uint8_t* b) {
     return false;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054e4c2
 // Shell sort of the pointer array of the string table in ebx (count at +4, pointers from +0xc) by
 // the first 0x30 bytes of each string, using the gap sequence of seven dwords at 0x838c2e. An
@@ -29,7 +30,7 @@ static bool stringAbove(const uint8_t* a, const uint8_t* b) {
 // while it is not above the one before. pushal/popal restore every GPR; the flags are those of
 // `cmp [ebx+4], 2` when the count is below 2, else of the final `cmp esi, 0x838c4a` (equal).
 // The only caller passes ebx = 0x838b8d (count 0x838b91, pointers 0x838b99).
-void __cdecl FUN_0054e4c2(gp4::Regs* r) {
+void __cdecl StrPtrList_ShellSortAscending_EBX(gp4::Regs* r) {
     Unknown_0054e4c2_Table* const table = reinterpret_cast<Unknown_0054e4c2_Table*>(static_cast<uintptr_t>(r->ebx));
     const uint32_t count = table->Count04;
     if (count < 2u) {
@@ -76,4 +77,4 @@ void __cdecl FUN_0054e4c2(gp4::Regs* r) {
     } while (gapCursor < gapEnd);
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(gapCursor, gapEnd));
 }
-GP4_IMPL(0x0054e4c2, FUN_0054e4c2, "regs(ebx:u32[0x838b8d..0x838b8d]) -> (cf, pf, af, zf, sf, of); globals=layout=strs_00838b91")
+GP4_IMPL(0x0054e4c2, StrPtrList_ShellSortAscending_EBX, "regs(ebx:u32[0x838b8d..0x838b8d]) -> (cf, pf, af, zf, sf, of); globals=layout=strs_00838b91")

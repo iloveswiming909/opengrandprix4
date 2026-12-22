@@ -13,8 +13,9 @@ static __declspec(noinline) uint64_t counterDelta() {
 // (`shld edx, eax, 10; shl eax, 10`) and divides it by the frequency dword [0x00838c4c]; the quotient is
 // returned in eax. ebx, ecx and edx are saved and restored. The flags are those of the `shl eax, 10`
 // (DIV leaves them): CF = bit 22 of the low dword, OF = bit31((low << 9) ^ (low << 10)), AF = 0.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054e628
-void __cdecl FUN_0054e628(gp4::Regs* r) {
+void __cdecl Timer_QPC_GetElapsed1024thSec_RetEAX(gp4::Regs* r) {
     gp4::stdcall_<0x005a48be, int>(&GP4_GLOBAL(uint32_t, 0x00838c5c));
     const uint64_t delta = counterDelta();
     const uint32_t low = static_cast<uint32_t>(delta);
@@ -33,4 +34,4 @@ void __cdecl FUN_0054e628(gp4::Regs* r) {
     r->eax = gp4::div64(delta << 10, GP4_GLOBAL(uint32_t, 0x00838c4c), &remainder);
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0054e628, FUN_0054e628, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=timer_00838c4c")
+GP4_IMPL(0x0054e628, Timer_QPC_GetElapsed1024thSec_RetEAX, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=timer_00838c4c")

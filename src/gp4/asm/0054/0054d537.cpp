@@ -36,6 +36,7 @@ static inline void SkipMask(uint32_t count, uint32_t& eax, uint32_t& ebx, uint32
     ebx >>= (eax & 31u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0054d537
 // Clipped version of 0x0054d4ee: expands a 2-bits-per-pixel mask stream (esi) of [0x833f7c] rows by
 // [0x833f78] pixels, placed at (eax, ebx) in the clip window rows [0x833d00, 0x833d04] and columns
@@ -45,7 +46,7 @@ static inline void SkipMask(uint32_t count, uint32_t& eax, uint32_t& ebx, uint32
 // intersection leaves at once. The skipped pixels are consumed from the mask stream. Then the empty
 // routine 0x0054d6f0 is called; registers and flags are those of the last executed instruction
 // of the chosen path (a `cmp` for an early exit, the `dec ecx` of the row loop otherwise).
-void __cdecl FUN_0054d537(gp4::Regs* r) {
+void __cdecl MenuText_DrawGlyph2bppClipped_Unreferenced(gp4::Regs* r) {
     uint32_t eax = r->eax;
     uint32_t ebx = r->ebx;
     uint32_t ecx = r->ecx;
@@ -178,4 +179,4 @@ void __cdecl FUN_0054d537(gp4::Regs* r) {
     r->edi = edi;
     r->eflags = gp4::flags::merge(r->eflags, fl);
 }
-GP4_IMPL(0x0054d537, FUN_0054d537, "regs(eax:i32[-8..44], ebx:i32[-40..44], esi:ptr[0x400]:bytes, edi:ptr[0x2000]:bytes) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=clip_0054d537")
+GP4_IMPL(0x0054d537, MenuText_DrawGlyph2bppClipped_Unreferenced, "regs(eax:i32[-8..44], ebx:i32[-40..44], esi:ptr[0x400]:bytes, edi:ptr[0x2000]:bytes) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=clip_0054d537")
