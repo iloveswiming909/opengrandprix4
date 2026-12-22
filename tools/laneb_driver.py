@@ -79,12 +79,13 @@ MAX_MODEL = "swe-2-1-max"
 # checked 2026-12-22, the lists change). Workers fill the list from the top. OC_CONFIG adds the ids CLI 1.19.6
 # does not know. "provider/*" in the lease stands for a whole account.
 OC_MODELS = ("opencode/deepseek-v4.1-flash-free", "opencode/muse-ember-1.1-free", "opencode/subq-savant-1.4-free",
-             "openrouter/z-ai/glm-5.3:free", "opencode/hy4-flash-free", "opencode/mimo-v2.6-flash-free",
+             "cerebras/inkling-2-small", "openrouter/z-ai/glm-5.3:free", "opencode/hy4-flash-free", "opencode/mimo-v2.6-flash-free",
              "opencode/flint-v1.1-free", "opencode/iceman-free")
 # weak at coding: used only while no model above and no Devin is available
 OC_RESERVE = ("openrouter/nvidia/nemotron-3-ultra-550b-a55b:free", "opencode/nemotron-3.5-super-vl-free",
               "opencode/nemotron-3.5-lightning-free")
 KEYED = ("openrouter", "cerebras", "mistral")   # providers that need the owner's key: one worker, one function each
+DEVIN_MAX_WORKERS = 3
 DAY_S = 24 * 3600
 _ACCOUNT_RE = re.compile(r"payment required|enable pay-as-you-go|insufficient (?:credits?|balance|funds)|"
                          r"(?:invalid|incorrect|missing) api key|unauthori[sz]ed|credits? (?:have |has )?(?:expired|run out)", re.I)
@@ -517,7 +518,7 @@ class Driver:
     def ensure_control(self, now: float) -> int | None:
         """Hold the lease for a pool this driver may run, or stand by. Returns an exit code to stop with."""
         if self.in_control and self.reserve_yields(self.backend, now):
-            print(f"{time.strftime('%H:%M:%S')} only OpenCode's reserve models are left and Devin is available; "
+            print(f"{time.strftime('%H:%M:%S')} only OpenCode's reserve and one-worker models are left and Devin is available; "
                   "handing lane B over", flush=True)
             self.pool.release()
             self.in_control = False
@@ -594,9 +595,16 @@ class Driver:
         up = [m for m in up if provider(m) not in KEYED or provider(m) not in used]
         return min(up, key=lambda m: (busy.count(m), b.models.index(m))) if up else None
 
+    def worker_cap(self) -> int:
+        """Workers in flight now: the budget, and on Devin at most --devin-max-workers (its limit is per account)."""
+        if self.backend.name != "devin":
+            return self.target
+        return min(self.target, getattr(self.a, "devin_max_workers", None) or self.target)
+
     def reserve_yields(self, b: Backend, now: float) -> bool:
-        """True when b is OpenCode with only reserve models left while Devin could run."""
-        if not b.reserve or any(not self.is_out(m, now) for m in b.models if m not in b.reserve):
+        """True when b is OpenCode with only reserve models and one-worker accounts left while Devin could run."""
+        full = [m for m in b.models if m not in b.reserve and provider(m) not in KEYED]
+        if not full or any(not self.is_out(m, now) for m in full):
             return False
         mine = any(x.name == "devin" and self.limited.get("devin", 0) <= now
                    and self.pool.exhausted_until("devin", now) <= now for x in self.order)
@@ -1023,7 +1031,7 @@ class Driver:
                 print(f"{time.strftime('%H:%M:%S')} 3h SWE token usage below budget "
                       f"({tok_used / 1e6:.1f}M / {self.token_budget_3h / 1e6:.0f}M); resuming launches", flush=True)
             if not idle and not tok_paused:
-                while len(self.running) < self.target and free_gb() >= 2.5:
+                while len(self.running) < self.worker_cap() and free_gb() >= 2.5:
                     # the lease guard: a launch only while this driver holds lane B for this pool
                     if self.paused() or self.rate_limited_until > time.time() or not self.in_control \
                             or not self.pool.holds(self.backend.name):
@@ -1170,6 +1178,9 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--workers", type=int, default=4, help="workers in flight to start with (default 4)")
     ap.add_argument("--max-workers", type=int, default=6)
+    ap.add_argument("--devin-max-workers", type=int, default=DEVIN_MAX_WORKERS,
+                    help=f"workers in flight while Devin has lane B (default {DEVIN_MAX_WORKERS}; its rate limit "
+                         "covers the whole account, so more workers only reach it sooner)")
     ap.add_argument("--worker-timeout", type=float, default=60, help="minutes before a worker is killed")
     ap.add_argument("--token-budget-3h", type=int, default=TOKEN_BUDGET_3H,
                     help="soft 3h rolling SWE input-token budget before pausing launches (0 disables; default 180M)")

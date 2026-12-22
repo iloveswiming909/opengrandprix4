@@ -408,8 +408,8 @@ class Takeover(unittest.TestCase):
         b = self.driver(oc_models="default,cerebras/qwen-3.8-27b").backends["opencode"]
         self.assertEqual(b.models[len(D.OC_MODELS)], "cerebras/qwen-3.8-27b")
 
-    def test_paid_or_trial_providers_are_not_used_by_default(self):
-        self.assertFalse([m for m in D.OC_MODELS + D.OC_RESERVE if D.provider(m) in ("mistral", "cerebras")])
+    def test_pay_as_you_go_providers_are_not_used_by_default(self):
+        self.assertFalse([m for m in D.OC_MODELS + D.OC_RESERVE if D.provider(m) == "mistral"])
         self.assertTrue(all(m.endswith(":free") for m in D.OC_MODELS + D.OC_RESERVE if m.startswith("openrouter/")))
 
     def test_errors_say_what_is_out_and_for_how_long(self):
@@ -468,6 +468,21 @@ class Takeover(unittest.TestCase):
         drv.in_control = False
         drv.ensure_control(now)
         self.assertEqual((drv.backend.name, drv.next_model(b)), ("opencode", "opencode/nemotron-3.5-lightning-free"))
+
+    def test_a_one_worker_account_alone_does_not_keep_lane_b_from_devin(self):
+        drv = self.driver(oc_models="m1,cerebras/inkling-2-small", prefer="opencode")
+        now = time.time()
+        drv.ensure_control(now)
+        drv.model_out["opencode/m1"] = now + 3600
+        drv.ensure_control(now)
+        self.assertEqual(drv.backend.name, "devin")
+
+    def test_devin_has_its_own_worker_cap(self):
+        drv = self.driver(workers=6, max_workers=6, devin_max_workers=3)
+        drv.backend = drv.backends["opencode"]
+        self.assertEqual(drv.worker_cap(), 6)
+        drv.backend = drv.backends["devin"]
+        self.assertEqual(drv.worker_cap(), 3)
 
     def test_models_without_a_key_are_left_out(self):
         a = self.setup_args(oc_models="m1,openrouter/a:free,cerebras/b")
