@@ -144,10 +144,10 @@ applies this table itself:
 
 | Situation | Lane B workers |
 |---|---|
-| Start | 6 |
-| Every 10 minutes: free memory under 3 GB, or 2 or more emu wall-clock timeouts in the last hour | one fewer, down to 2 |
-| Every 10 minutes: 4.5 GB or more free and no timeout in the last hour | one more, up to `--max-workers` (8) |
-| Free memory under 2.5 GB at a launch | no launch |
+| Start | 8 on OpenCode (`--workers 8`); at most 3 on Devin |
+| Every 10 minutes: free memory under 2 GB, or 2 or more emu wall-clock timeouts in the last hour | one fewer, down to 2 |
+| Every 10 minutes: 3 GB or more free and no timeout in the last hour | one more, up to `--max-workers` (8) |
+| Free memory under 2 GB at a launch | no launch |
 | `state/INGAME` exists (an in-game step, or the lead merging at a checkpoint) | no launch; running workers finish |
 | `build/nightly/RUNNING` exists | no launch; running workers finish |
 | `state/STOP` exists | no launch; the driver exits when the pool is empty |

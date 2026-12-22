@@ -8,8 +8,9 @@ launches no workers while it does (docs/DEVIN-TASKS.md, machine budget).
 
 In order, each logging to build/nightly/<YYYYMMDD>/:
 1. regress: on Sundays, or with --full, of every accepted function (tools/regress_batch.py --all,
-   about 4.75 h); on other nights only of what changed (--all --changed: the functions whose inputs
-   changed since their last pass). --jobs 4 (the safe setting on this PC) -> regress.jsonl,
+   6 h or more); on other nights of what changed (--all --changed: the functions whose inputs changed
+   since their last pass), longest unchecked first and for at most WEEKNIGHT_HOURS, so lane B gets the
+   PC back; what is left comes first the next night. --jobs 4 (the safe setting on this PC) -> regress.jsonl,
    regress.log. Regress never changes ledger states.
 2. Ghidra re-export of the pseudocode for the functions still to do (`gp4re ghidra export`), so
    the next packets start from the current names -> ghidra.log.
@@ -31,6 +32,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 PY = REPO / ".venv" / "Scripts" / "python.exe"
 MIN_FREE = 5 << 30
+WEEKNIGHT_HOURS = 4        # owner, 2026-12-22
 RUNNING = REPO / "build" / "nightly" / "RUNNING"
 
 
@@ -66,7 +68,7 @@ def main() -> None:
                 cmd = [py, "tools/regress_batch.py", "--all", "--jobs", "4", "--maxtasks", "50",
                        "--out", str(out / "regress.jsonl")]
                 if not full:
-                    cmd.insert(3, "--changed")
+                    cmd[3:3] = ["--changed", "--oldest-first", "--max-hours", str(WEEKNIGHT_HOURS)]
                 summary["steps"]["regress"] = run(cmd, out / "regress.log")
             if "ghidra" not in skip:
                 summary["steps"]["ghidra"] = run([py, "-m", "gp4re", "ghidra", "export"], out / "ghidra.log")
