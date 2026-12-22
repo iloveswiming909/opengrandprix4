@@ -1,6 +1,7 @@
 #include <gp4/gp4.h>
 #include <gp4/x87.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00422db7
 // ebx = point (three i32), edi = result block (six i32). The point relative to the origin
 // [0x6097b4/b8/bc] is rotated by the two matrix columns at 0x00622e98 + (0x58, 0x70, 0x88) and
@@ -8,7 +9,7 @@
 // edi[0] and edi[2]. edi[3..5] are the cross product of the vector ([0x607f44], [0x607f48] ...)
 // scaled by qword [0x6f2bcc] with edi[0..2], plus [0x607f34/38/3c]. Every value goes through the
 // scratch dword 0x006f2bf4; eax holds the last one and edx the matrix base 0x00622e98.
-void __cdecl FUN_00422db7(gp4::Regs* r) {
+void __cdecl RigidBody_CalcPointOffsetXZAndVel_EBX_EDI(gp4::Regs* r) {
     using namespace gp4::x87;
 
     uint8_t* const point = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
@@ -50,4 +51,4 @@ void __cdecl FUN_00422db7(gp4::Regs* r) {
     r->eax = GP4_GLOBAL(uint32_t, 0x006f2bf4);
     r->edx = 0x00622e98u;
 }
-GP4_IMPL(0x00422db7, FUN_00422db7, "regs(ebx:ptr[0x10]:i32[-1000000..1000000], edi:ptr[0x1c]:i32[-1000000..1000000]) -> (eax, edx); globals=fuzz:i32+layout=view_00609860")
+GP4_IMPL(0x00422db7, RigidBody_CalcPointOffsetXZAndVel_EBX_EDI, "regs(ebx:ptr[0x10]:i32[-1000000..1000000], edi:ptr[0x1c]:i32[-1000000..1000000]) -> (eax, edx); globals=fuzz:i32+layout=view_00609860")

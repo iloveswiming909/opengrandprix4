@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00424234
-void __cdecl FUN_00424234(gp4::Regs* r) {
+void __cdecl PhysBody_CopySlotStateToCarPhys_ESI(gp4::Regs* r) {
     // Copies the 12-dword record at esi into the staged globals at 0x00638030..0x00638054 and
     // 0x00623eb8..0x00623ec0 (three of the fields are scaled by 256), rearranging the field order.
     uint8_t* source = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
@@ -30,4 +31,4 @@ void __cdecl FUN_00424234(gp4::Regs* r) {
         | ((((lastScaled << 7) ^ shifted) & 0x80000000u) != 0u ? 0x800u : 0u);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00424234, FUN_00424234, "regs(esi:ptr[0x40]:bytes) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00424234, PhysBody_CopySlotStateToCarPhys_ESI, "regs(esi:ptr[0x40]:bytes) -> (eax, cf, pf, af, zf, sf, of)")

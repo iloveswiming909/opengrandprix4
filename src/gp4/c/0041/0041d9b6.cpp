@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041d9b6
-void __cdecl FUN_0041d9b6(gp4::Regs* r) {
+void __cdecl GroundNoise_CalcRoadBump_EDI(gp4::Regs* r) {
     void* record = reinterpret_cast<void*>(static_cast<uintptr_t>(r->edi));
     gp4::call_regs(0x0041de65, *r);
     const int64_t firstProduct = static_cast<int64_t>(static_cast<int32_t>(r->eax))
@@ -30,6 +31,6 @@ void __cdecl FUN_0041d9b6(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(static_cast<uint64_t>(product) >> 32);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041d9b6, FUN_0041d9b6, "regs(edi:ptr[0x6d]:bytes) -> (eax,ecx,edx,cf,pf,af,zf,sf,of); globals=layout=state_0041d9b6")
+GP4_IMPL(0x0041d9b6, GroundNoise_CalcRoadBump_EDI, "regs(edi:ptr[0x6d]:bytes) -> (eax,ecx,edx,cf,pf,af,zf,sf,of); globals=layout=state_0041d9b6")
 
 

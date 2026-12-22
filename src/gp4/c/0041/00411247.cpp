@@ -27,13 +27,14 @@ static inline uint32_t logicFlags(uint32_t result, uint32_t signBit) {
     return parityFlag8(result) | (result == 0u ? 0x40u : 0u) | ((result & signBit) != 0u ? 0x80u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00411247
 // Teammate-proximity event for the car record in esi. Runs only while [0x007c2ea9] is 0x80, the
 // frame counter [0x0063b830] is a multiple of 32 and bit 0 of byte +0xcd is set; then 0x0043c784
 // (CF = 1: "close", nothing more) decides; otherwise, unless [0x007c2e75] is set, it queues the
 // 0x00418fd0 event (ecx = 0xa, eax = edx = 0x1f4) and clears bit 0 of byte +0xcd. eax is left holding
 // the masked frame counter (zero once it passes the gate); ecx and edx come back.
-void __cdecl FUN_00411247(gp4::Regs* r) {
+void __cdecl Radio_PitClearMessage_ESI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     const uint8_t mode = GP4_GLOBAL(uint8_t, 0x007c2ea9);
@@ -74,4 +75,4 @@ void __cdecl FUN_00411247(gp4::Regs* r) {
     GP4_FIELD(uint8_t, car, 0xcd) = cleared;
     r->eflags = (r->eflags & ~0x8d5u) | logicFlags(cleared, 0x80u);
 }
-GP4_IMPL(0x00411247, FUN_00411247, "regs(eax:u32, esi:ptr[0x2c4]:layout=car_0043c677) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00411109+cars_0066fef0+state_00411017+lap_0043b482+state_0041104f+state_00432330+state_0043c677+segw_0043c608+state_0066d8c0")
+GP4_IMPL(0x00411247, Radio_PitClearMessage_ESI, "regs(eax:u32, esi:ptr[0x2c4]:layout=car_0043c677) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00411109+cars_0066fef0+state_00411017+lap_0043b482+state_0041104f+state_00432330+state_0043c677+segw_0043c608+state_0066d8c0")

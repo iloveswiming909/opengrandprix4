@@ -22,8 +22,9 @@ struct Unknown_00417fc5_Wheel {   // 0x300-byte records at 0x006380d8
 // and, when it reaches the unsigned threshold [0x00627b80], scales the excess by [0x00627b84] >> 28
 // (capped at [0x00627b88]) and runs 0x00417f6b with ebx = that record. All registers are restored by
 // popal; the flags are those of the final `cmp ebx, 0x638cd8` (equal: ZF and PF set).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00417fc5
-void __cdecl FUN_00417fc5(gp4::Regs* r) {
+void __cdecl TyreMarks_UpdateSlidingWheels_ESI(gp4::Regs* r) {
     const Unknown_00417fc5_Car* car = reinterpret_cast<const Unknown_00417fc5_Car*>(static_cast<uintptr_t>(r->esi));
     uint32_t mask = car->Unknown240;
     Unknown_00417fc5_Wheel* wheel = GP4_ARRAY(Unknown_00417fc5_Wheel, 0x006380d8);
@@ -69,4 +70,4 @@ void __cdecl FUN_00417fc5(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x00417fc5, FUN_00417fc5, "regs(esi:ptr[0x248]:layout=rec_00417fc5, edi:rec[0x8943a0,0x160,0..11]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_004178e0+ring_00405a12+state_00417fc5")
+GP4_IMPL(0x00417fc5, TyreMarks_UpdateSlidingWheels_ESI, "regs(esi:ptr[0x248]:layout=rec_00417fc5, edi:rec[0x8943a0,0x160,0..11]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_004178e0+ring_00405a12+state_00417fc5")

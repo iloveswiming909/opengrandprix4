@@ -33,6 +33,7 @@ static inline uint32_t mulShift14(int32_t a, int32_t b, uint32_t* high) {
     return static_cast<uint32_t>(static_cast<uint64_t>(product) >> 14);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041b286
 // Piecewise response curve of the value eax (|eax| against the thresholds 0x602948 / 0x60294c, which
 // it first recomputes): the factor 0x601264 = max(0x4000 - (max(|word [[esi+0x1c]+0x26]| - [0x60293c],
@@ -42,7 +43,7 @@ static inline uint32_t mulShift14(int32_t a, int32_t b, uint32_t* high) {
 // (0x4000 - ((min(|eax|, 0x4000) - t1) << 14) / (0x4000 - t1)) * (t2 + t0) >> 14. Both are negated when
 // the word 0x679c1c is negative. ebp = the divisor (or the factor), edx = the high dword of the last
 // product (|eax| when unchanged); the flags are those of the last compare / neg.
-void __cdecl FUN_0041b286(gp4::Regs* r) {
+void __cdecl CockpitRoll_CalcLevelCorrection_EAX_ESI_RetEAX(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* segment = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(GP4_FIELD(uint32_t, car, 0x1c)));
 
@@ -118,4 +119,4 @@ void __cdecl FUN_0041b286(gp4::Regs* r) {
     r->ebp = divisor;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041b286, FUN_0041b286, "regs(eax:i32, esi:ptr[0x40]:layout=car_0042ba87) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0041b286, CockpitRoll_CalcLevelCorrection_EAX_ESI_RetEAX, "regs(eax:i32, esi:ptr[0x40]:layout=car_0042ba87) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

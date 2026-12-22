@@ -75,12 +75,13 @@ static inline uint32_t scaledRatio(uint32_t value, uint32_t word, uint32_t* edx,
     return static_cast<uint32_t>(quotient);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004155c7
 // esi = car, edi = its track segment. Clears 0x62fbec / 0x62fb49, then (unless bit 4 of +0xe5 is
 // set or none of +0x9c bit 0, +0xe5 bit 2, +0x78 bit 0 is) rates the car through 0x415595,
 // 0x426b00 and 0x426947 into 0x62fbc8 / 0x62fb49, and stores either the non-negative rating word
 // into 0x638dbc or, for a negative rating, the clamped 0..0x4000 product into 0x62fbec.
-void __cdecl FUN_004155c7(gp4::Regs* r) {
+void __cdecl AutoBrake_CalcBrakeAndThrottleLimit(gp4::Regs* r) {
     uint8_t* const car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* const seg = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
@@ -275,4 +276,4 @@ void __cdecl FUN_004155c7(gp4::Regs* r) {
     r->edi = s.edi;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004155c7, FUN_004155c7, "regs(esi:ptr[0x420]:layout=car_004129fa+rec_00412b88+rec_00426947, edi:rec[0x8943a0,0x160,0..26], eax:u32, edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=cars_0066fef0+rel_0042c0c4+state_0043c677+pit_0040d9e6+trk_007ad894+state_00427880+state_00426947+frac_00624790+state_004155c7")
+GP4_IMPL(0x004155c7, AutoBrake_CalcBrakeAndThrottleLimit, "regs(esi:ptr[0x420]:layout=car_004129fa+rec_00412b88+rec_00426947, edi:rec[0x8943a0,0x160,0..26], eax:u32, edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=cars_0066fef0+rel_0042c0c4+state_0043c677+pit_0040d9e6+trk_007ad894+state_00427880+state_00426947+frac_00624790+state_004155c7")

@@ -1,10 +1,11 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041a0d0
 // Resets the two Q14 factors [0x62f880] / [0x62fb54] to 1.0 (0x4000), then runs the eight
 // per-step routines in a fixed order. esi (the car record) is passed through unchanged; the other
 // registers flow from one routine to the next, so the caller sees what the last one left.
-void __cdecl FUN_0041a0d0(gp4::Regs* r) {
+void __cdecl CarPerfTab_CalcWheelForces_ESI(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x0062f880) = 0x4000u;
     GP4_GLOBAL(uint32_t, 0x0062fb54) = 0x4000u;
 
@@ -29,4 +30,4 @@ void __cdecl FUN_0041a0d0(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0041a0d0, FUN_0041a0d0, "regs(esi:ptr[0x300]:layout=car_00416ec9) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00416dec+state_00416fce")
+GP4_IMPL(0x0041a0d0, CarPerfTab_CalcWheelForces_ESI, "regs(esi:ptr[0x300]:layout=car_00416ec9) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00416dec+state_00416fce")

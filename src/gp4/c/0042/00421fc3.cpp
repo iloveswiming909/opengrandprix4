@@ -19,8 +19,9 @@ static inline uint32_t subFlags32(uint32_t a, uint32_t b) {
         | (((((a ^ b) & (a ^ r)) >> 31) != 0u) ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00421fc3
-void __cdecl FUN_00421fc3(gp4::Regs* r) {
+void __cdecl RigidBody_EndContactLoadWindow(gp4::Regs* r) {
     const int32_t limit = GP4_GLOBAL(int32_t, 0x00608104);
     const uint32_t sumLo = GP4_GLOBAL(uint32_t, 0x006080fc);
     int32_t sumHi = GP4_GLOBAL(int32_t, 0x00608100);
@@ -69,4 +70,4 @@ void __cdecl FUN_00421fc3(gp4::Regs* r) {
     r->ebp = ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00421fc3, FUN_00421fc3, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_00421fc3+pairs_00421fc3")
+GP4_IMPL(0x00421fc3, RigidBody_EndContactLoadWindow, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_00421fc3+pairs_00421fc3")

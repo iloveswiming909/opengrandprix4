@@ -18,6 +18,7 @@ static inline void setLow16(uint32_t& reg, uint32_t value) {
     reg = (reg & 0xffff0000u) | (value & 0xffffu);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004147d6
 // Car-ahead braking flags in the body esi (byte +0x6f: bit 0 = 1, bit 1 = 2 are cleared first).
 // Unless byte +0x161 bit 1 is set: [0x00934df4] = word +0xd8 - word +0x9a, limited by 0x4257c9.
@@ -26,7 +27,7 @@ static inline void setLow16(uint32_t& reg, uint32_t value) {
 // CF set -> bit 1 when the target body (dword +0x128) has byte +0xff bit 3. Byte +0xff bit 3 -> bit 0.
 // 0x41ac8b always runs last; byte +0x161 bit 1 then clears bit 0 again.
 // The flags are those of that last "and" (or "test" of +0x161, ZF and PF, when the bit is clear).
-void __cdecl FUN_004147d6(gp4::Regs* r) {
+void __cdecl Car_AI_FreePhysics_SetThrottleBrakeToTargetSpeed(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs w = *r;
@@ -86,4 +87,4 @@ void __cdecl FUN_004147d6(gp4::Regs* r) {
     r->ebp = w.ebp;
     r->eflags = (w.eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004147d6, FUN_004147d6, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32, esi:ptr[0x240]:layout=rec_00414562+rec_00426091+car_00425473+car_004149f4+car_004147d6+car_004257c9) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00426091+cache_00426091+state_00425473+opt_00625a53+tune_00425473")
+GP4_IMPL(0x004147d6, Car_AI_FreePhysics_SetThrottleBrakeToTargetSpeed, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32, esi:ptr[0x240]:layout=rec_00414562+rec_00426091+car_00425473+car_004149f4+car_004147d6+car_004257c9) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00426091+cache_00426091+state_00425473+opt_00625a53+tune_00425473")

@@ -51,6 +51,7 @@ static inline uint32_t codeFirst(const uint8_t* data) {
     return code;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040fbf3
 // pushal/popal around: selects the car's data entry (0x40fb09 -> [0x601f24]), stores the two code
 // bytes (+0x227, +0x26a), the 0x40fb47 curve value scaled by [0x602fe0] (+0x164, low word also +0xb8),
@@ -58,7 +59,7 @@ static inline uint32_t codeFirst(const uint8_t* data) {
 // h = [0x62ec6c] >> 1 (+0x16a, then rescaled by 0x410047), the 0x40fb95 ratio scaled by [0x602fe0]
 // (+0x16c) and ((+0x16c << 13) / [0x60138c] * [0x603854]) >> 16 (+0xc4). Every register comes
 // back; the flags are those of the final shrd.
-void __cdecl FUN_0040fbf3(gp4::Regs* r) {
+void __cdecl Aero_InitCarFromSetupWings_ESI(gp4::Regs* r) {
     uint8_t* const car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs s = *r;
@@ -123,4 +124,4 @@ void __cdecl FUN_0040fbf3(gp4::Regs* r) {
         | (((previous ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040fbf3, FUN_0040fbf3, "regs(esi:ptr[0x278]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=trk_007ad894+circ_007adb50+codes_0043ba12+curves_0062ecb0+div_0060138c+state_0040fbf3")
+GP4_IMPL(0x0040fbf3, Aero_InitCarFromSetupWings_ESI, "regs(esi:ptr[0x278]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=trk_007ad894+circ_007adb50+codes_0043ba12+curves_0062ecb0+div_0060138c+state_0040fbf3")

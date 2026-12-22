@@ -5,12 +5,13 @@ static inline uint32_t absWord(uint32_t value) {
     return (value & 0x80000000u) != 0u ? 0u - value : value;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041d645
 // Per-frame update of the car record in esi: refresh the rotation of the three angle blocks, then (unless
 // 0x00622424 is set) either latch the "far from the grid slot" flags (bit 2 of +0xcc clear: both position
 // deltas 0x638034 / 0x638038 reach their limits) or clear the flag again and run 0x0042283b when the car is
 // back inside the slot limits; finally the tail routines run on the sine/cosine tables.
-void __cdecl FUN_0041d645(gp4::Regs* r) {
+void __cdecl CarPhys_EnterGroundFrame_ESI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs c = *r;
@@ -61,4 +62,4 @@ void __cdecl FUN_0041d645(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0041d645, FUN_0041d645, "regs(esi:ptr[0x41c]:layout=car_0041e500+rec_00420e1d+car_00424878+car_00424cf5+rec_00413dd5+rec_0041d645) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0042458b+state_00420e1d+blk_00424553+state_0066d8c0+state_0041bce9+state_00444517+state_00424a21+recs_0063bd7c+view_00609860+tilt_0041d645")
+GP4_IMPL(0x0041d645, CarPhys_EnterGroundFrame_ESI, "regs(esi:ptr[0x41c]:layout=car_0041e500+rec_00420e1d+car_00424878+car_00424cf5+rec_00413dd5+rec_0041d645) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0042458b+state_00420e1d+blk_00424553+state_0066d8c0+state_0041bce9+state_00444517+state_00424a21+recs_0063bd7c+view_00609860+tilt_0041d645")

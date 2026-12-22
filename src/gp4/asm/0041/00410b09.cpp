@@ -1,11 +1,12 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00410b09
 // Refreshes the table entry selected by byte +0x7c of the record in esi through 0x43bb15 (index
 // (byte - 1) & 0x3f), then stores byte +0x7f of the record, capped at 5, at +0x32 of the block
 // that call leaves in [0x601f24]. eax and ebx are saved and restored and 0x43bb15 is a
 // pushal/popal wrapper, so the flags are the ones it leaves.
-void __cdecl FUN_00410b09(gp4::Regs* r) {
+void __cdecl CarSetup_StoreTyreTypeInSetup_ESI(gp4::Regs* r) {
     const uint8_t* record = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     uint32_t level = *(record + 0x7f);
@@ -24,4 +25,4 @@ void __cdecl FUN_00410b09(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (call.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00410b09, FUN_00410b09, "regs(esi:ptr[0x87]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00410b09, CarSetup_StoreTyreTypeInSetup_ESI, "regs(esi:ptr[0x87]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

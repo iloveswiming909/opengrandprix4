@@ -19,8 +19,9 @@ static inline uint32_t addFlags(uint32_t left, uint32_t right, uint32_t result) 
 // the record: three words >> 5 to +0x18/+0x1c/+0x20, three words to +0xc0/+0xc4/+0xc8, and the
 // entry's +0x64 offset rebased on 0x008943a0 to +0x84. eax/ebx/esi are restored; the flags are
 // those of the final "add eax, 0x8943a0".
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00424371
-void __cdecl FUN_00424371(gp4::Regs* r) {
+void __cdecl Particle_CopyPosAnglesSegFromPhysBody_EAX(gp4::Regs* r) {
     void* record = reinterpret_cast<void*>(static_cast<uintptr_t>(r->eax));
     const uint8_t index = GP4_FIELD(uint8_t, record, 0xdc);
     const uint32_t entry = 0x0063bd7cu + static_cast<uint32_t>(index) * 0x78u;
@@ -38,4 +39,4 @@ void __cdecl FUN_00424371(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(offset, 0x008943a0u, sum);
 }
-GP4_IMPL(0x00424371, FUN_00424371, "regs(eax:ptr[0xe8]:bytes) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00424371, Particle_CopyPosAnglesSegFromPhysBody_EAX, "regs(eax:ptr[0xe8]:bytes) -> (cf, pf, af, zf, sf, of)")

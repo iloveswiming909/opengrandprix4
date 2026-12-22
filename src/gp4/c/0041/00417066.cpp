@@ -36,17 +36,19 @@ static inline Product multiply(uint32_t a, uint32_t b, int n) {
     return result;
 }
 
-// After 0x00416dec (which refreshes DAT_0062fba8/ac), stores into the four wheel records of the state
+// After 0x00416dec (which refreshes g_nBrake_AxleForceRearFinal/ac), stores into the four wheel records of the state
 // at 0x006380d8 (+0x48, +0x348, +0x648, +0x948) the dwords +0x2ec..+0x2f8 of the esi buffer times
-// the record's +0xe4 / +0x3e4 / +0x6e4 / +0x9e4 gains (>> 14) plus half of DAT_0062fba8 (first two) or
-// DAT_0062fbac (last two), negated when the record's +0x1c / +0x31c / +0x61c / +0x91c is not negative.
-// With DAT_00622424 set it then leaves DAT_00637fd4 = the four values + DAT_0062fbac + DAT_0062fba8;
-// otherwise with DAT_00622485 set it adds the scaled word +0xb2 (zero for the flagged cases) times the
+// the record's +0xe4 / +0x3e4 / +0x6e4 / +0x9e4 gains (>> 14) plus half of g_nBrake_AxleForceRearFinal (first two) or
+// g_nBrake_AxleForceFrontFinal (last two), negated when the record's +0x1c / +0x31c / +0x61c / +0x91c is not negative.
+// With g_bCarPerfTab_PrecomputeActive set it then leaves g_nWheel_ResistSumPrecompute_NoReader = the four values + g_nBrake_AxleForceFrontFinal + g_nBrake_AxleForceRearFinal;
+// otherwise with g_bCarPhys_SlopeViaWheels set it adds the scaled word +0xb2 (zero for the flagged cases) times the
 // +0x198 / +0x798 gains to those four records. ebx ends as 0x006380d8, ebp as the last half or
 // scaled value, eax / edx as the last value and product high half; the flags are the last add (or
-// the compare of DAT_00622485 with zero).
+// the compare of g_bCarPhys_SlopeViaWheels with zero).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bCarPerfTab_PrecomputeActive, g_bCarPhys_SlopeViaWheels, g_nBrake_AxleForceFrontFinal, g_nBrake_AxleForceRearFinal, g_nWheel_ResistSumPrecompute_NoReader.
 // FUNCTION: GP4 0x00417066
-void __cdecl FUN_00417066(gp4::Regs* r) {
+void __cdecl Wheel_CalcResistForces_ESI(gp4::Regs* r) {
     uint8_t* const buffer = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* const state = StateBase();
 
@@ -122,4 +124,4 @@ void __cdecl FUN_00417066(gp4::Regs* r) {
     r->ebp = half;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00417066, FUN_00417066, "regs(esi:ptr[0x300]:bytes, ebx:u32, ebp:u32) -> (eax, ebx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00416dec+state_00416fce")
+GP4_IMPL(0x00417066, Wheel_CalcResistForces_ESI, "regs(esi:ptr[0x300]:bytes, ebx:u32, ebp:u32) -> (eax, ebx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00416dec+state_00416fce")

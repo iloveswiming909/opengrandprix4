@@ -1,5 +1,6 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004102df
 // Stores a Q14 fraction ((value + 400) << 14) / 800 into the word at esi+0x1e2. value is the byte
 // at ebx+9, unless [0x00601f20] != 0xff and the mask byte [0x00601fab] hits the (low byte of the)
@@ -7,7 +8,7 @@
 // then it is the byte [0x0062d1d1] (mode 1 or 3) or [0x0062d1c1].
 // Leaves eax = quotient, edx = remainder, ebp = 0x320; DIV keeps the flags of "xor edx, edx"
 // (ZF and PF set, the rest clear).
-void __cdecl FUN_004102df(gp4::Regs* r) {
+void __cdecl CarSetup_ApplyBrakeBalance_ESI_EBX(gp4::Regs* r) {
     uint8_t* source = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
     uint8_t* dest = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
@@ -38,4 +39,4 @@ void __cdecl FUN_004102df(gp4::Regs* r) {
     r->ebp = 0x320u;
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x004102df, FUN_004102df, "regs(ebx:ptr[0x40]:bytes, esi:ptr[0x1ea]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004102df, CarSetup_ApplyBrakeBalance_ESI_EBX, "regs(ebx:ptr[0x40]:bytes, esi:ptr[0x1ea]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

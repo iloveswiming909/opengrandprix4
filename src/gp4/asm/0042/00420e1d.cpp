@@ -29,10 +29,12 @@ static inline uint32_t shrd14Flags(uint32_t low, uint32_t high) {
         | (((previous ^ result) & 0x80000000u) ? 0x800u : 0u);
 }
 
-// Scales the sum of four counters at +0x2ec..+0x2f8 (capped by DAT_00608154) by
-// DAT_006228ac / (eax << 10) and DAT_00608150 in Q14 fixed point.
+// Scales the sum of four counters at +0x2ec..+0x2f8 (capped by g_nPhysBody_LaunchLoadLimit) by
+// g_nPhys_SubStepDt / (eax << 10) and g_nPhysBody_LaunchSpeedScaleQ14 in Q14 fixed point.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nPhysBody_LaunchLoadLimit, g_nPhysBody_LaunchSpeedScaleQ14, g_nPhys_SubStepDt.
 // FUNCTION: GP4 0x00420e1d
-void __cdecl FUN_00420e1d(gp4::Regs* r) {
+void __cdecl PhysBody_CalcLaunchSpeedFromCarLoads_EAX_RetEAX(gp4::Regs* r) {
     const Unknown_00420e1d* body = reinterpret_cast<const Unknown_00420e1d*>(r->esi);
     uint32_t scale = r->eax;
     if (scale == 0) {
@@ -57,4 +59,4 @@ void __cdecl FUN_00420e1d(gp4::Regs* r) {
     r->eax = (low >> 14) | (high << 18);
     r->eflags = (r->eflags & ~0x8d5u) | shrd14Flags(low, high);
 }
-GP4_IMPL(0x00420e1d, FUN_00420e1d, "regs(eax:u32[0..0x3ff], esi:ptr[0x300]:layout=rec_00420e1d) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_00420e1d")
+GP4_IMPL(0x00420e1d, PhysBody_CalcLaunchSpeedFromCarLoads_EAX_RetEAX, "regs(eax:u32[0..0x3ff], esi:ptr[0x300]:layout=rec_00420e1d) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_00420e1d")

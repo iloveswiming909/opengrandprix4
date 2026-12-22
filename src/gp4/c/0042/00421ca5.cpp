@@ -38,6 +38,7 @@ static __declspec(noinline) int32_t sumWheelRecords(uint8_t* base) {
         + GP4_FIELD(int32_t, base, 0x9e8);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00421ca5
 // Runs the "contact point" evaluation for the car at esi (pushal / popal: only memory and the
 // flags change). The mean of the four wheel-record values at +0xe8 (>> 2, + 0x4000, >> 1) goes to
@@ -46,7 +47,7 @@ static __declspec(noinline) int32_t sumWheelRecords(uint8_t* base) {
 // (0x63bd7c + byte +0x25e * 0x78) go through 0x4241c4, 0x424462 and, by [0x60827f], either
 // 0x401fe0 + 0x4238ac or 0x424234; with [0x60827f] clear 0x422056 runs last and [0x60827c] is
 // stored at +0x200.
-void __cdecl FUN_00421ca5(gp4::Regs* r) {
+void __cdecl Car_RunRigidBodyStepViaBodySlot_ESI(gp4::Regs* r) {
     Unknown_00421ca5_Car* car = reinterpret_cast<Unknown_00421ca5_Car*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs c = *r;
@@ -118,4 +119,4 @@ void __cdecl FUN_00421ca5(gp4::Regs* r) {
     // popal restores every register; the flags stay those of the last flag writer.
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d5u);
 }
-GP4_IMPL(0x00421ca5, FUN_00421ca5, "regs(esi:ptr[0x300]:layout=car_0041d795) -> (cf, pf, af, zf, sf, of); cases=300; globals=fuzz:i32+layout=objv_0063bd7c+recs_0063bd7c+state_00422056+state_004238ac+trackgeo_008943a0+tbl_00868598+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+gridlinks_008943a0+state_0040759e+trackfar_008943a0+seg_00424e1b+seg_0043b127+rate_00603854+state_0042458b+blk_00424553+tag_0042456e+view_00609860+state_0042430b+state_00422ac2+state_00424011+state_00422397+recs_00621aa0+state_004250b9+state_004250f1+state_00422bc9+state_00421fc3+state_0042320a+divide_00609834+state_004240ff+gain_004240ff+state_00421a06+objs_00424e7f")
+GP4_IMPL(0x00421ca5, Car_RunRigidBodyStepViaBodySlot_ESI, "regs(esi:ptr[0x300]:layout=car_0041d795) -> (cf, pf, af, zf, sf, of); cases=300; globals=fuzz:i32+layout=objv_0063bd7c+recs_0063bd7c+state_00422056+state_004238ac+trackgeo_008943a0+tbl_00868598+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+gridlinks_008943a0+state_0040759e+trackfar_008943a0+seg_00424e1b+seg_0043b127+rate_00603854+state_0042458b+blk_00424553+tag_0042456e+view_00609860+state_0042430b+state_00422ac2+state_00424011+state_00422397+recs_00621aa0+state_004250b9+state_004250f1+state_00422bc9+state_00421fc3+state_0042320a+divide_00609834+state_004240ff+gain_004240ff+state_00421a06+objs_00424e7f")

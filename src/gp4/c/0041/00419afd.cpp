@@ -30,8 +30,9 @@ static inline int32_t idiv64by32(int64_t dividend, int32_t divisor) {
     return static_cast<int32_t>(negative ? 0u - quot : quot);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00419afd
-void __cdecl FUN_00419afd(gp4::Regs* r) {
+void __cdecl CarPhys_AddAligningMomentsToYawAccel(gp4::Regs* r) {
     // Sum of four per-slot values (ebx = 0x6380d8; +0x274/+0x574/+0x874/+0xb74), clamped to +-0x1000000.
     uint32_t sum = GP4_GLOBAL(uint32_t, 0x0063834c) + GP4_GLOBAL(uint32_t, 0x0063864c)
         + GP4_GLOBAL(uint32_t, 0x0063894c) + GP4_GLOBAL(uint32_t, 0x00638c4c);
@@ -72,4 +73,4 @@ void __cdecl FUN_00419afd(gp4::Regs* r) {
     r->edx = before;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00419afd, FUN_00419afd, "regs() -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=layout=state_00419afd")
+GP4_IMPL(0x00419afd, CarPhys_AddAligningMomentsToYawAccel, "regs() -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=layout=state_00419afd")

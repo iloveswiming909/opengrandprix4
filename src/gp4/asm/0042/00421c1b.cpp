@@ -33,8 +33,9 @@ static inline int32_t scaledQuotient(int32_t value, int32_t divisor, int32_t* re
 // Converts the six fixed-point values at 0x00637f98..0x00637fac to 0x00607fc4..0x00607fe4:
 // the first three are divided by 32; the last three are divided by max(word at +0xb2, 0x200)
 // in 24.8 fixed point and then by 32.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00421c1b
-void __cdecl FUN_00421c1b(gp4::Regs* r) {
+void __cdecl CarBody_SetRigidBodyGravityAndDrag_ESI(gp4::Regs* r) {
     const Unknown_00421c1b* body = reinterpret_cast<const Unknown_00421c1b*>(r->esi);
 
     GP4_GLOBAL(int32_t, 0x00607fc4) = GP4_GLOBAL(int32_t, 0x00637f98) >> 5;
@@ -61,4 +62,4 @@ void __cdecl FUN_00421c1b(gp4::Regs* r) {
     r->edx = (uint32_t)remainder;
     r->eflags = (r->eflags & ~0x8d5u) | sar5Flags(quotient);
 }
-GP4_IMPL(0x00421c1b, FUN_00421c1b, "regs(esi:ptr[0xba]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00421c1b, CarBody_SetRigidBodyGravityAndDrag_ESI, "regs(esi:ptr[0xba]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

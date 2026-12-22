@@ -31,14 +31,16 @@ static inline uint32_t drawByte(const gp4::Regs* r) {
     return call.eax & 0xffu;
 }
 
-// Randomised steering value stored as a word at [esi+0x264] (clamped to 4000..DAT_00601314) and a
-// randomised dword at [esi+0x260] (DAT_0066d814 plus a scaled random byte). When bit 6 of the byte
-// [esi+0x232] is clear the first value blends DAT_00603a90/DAT_00603a94/DAT_00603a98 terms (ebp is
-// left as 0x4000 - DAT_00603a98); otherwise it is DAT_00603ab0 * random + DAT_00603ab4. eax is the
+// Randomised steering value stored as a word at [esi+0x264] (clamped to 4000..g_nEngine_RevLimitRpm) and a
+// randomised dword at [esi+0x260] (raceClock plus a scaled random byte). When bit 6 of the byte
+// [esi+0x232] is clear the first value blends g_nGridRev_TargetBase/g_nGridRev_TargetRand/g_nGridRev_LevelWeightQ14 terms (ebp is
+// left as 0x4000 - g_nGridRev_LevelWeightQ14); otherwise it is g_nGridRev_FirstTargetRand * random + g_nGridRev_FirstTarget. eax is the
 // second scaled value, edx the high dword of its 64-bit product, the flags those of the final
 // `add [esi+0x260], eax`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nEngine_RevLimitRpm, g_nGridRev_FirstTarget, g_nGridRev_FirstTargetRand, g_nGridRev_LevelWeightQ14, g_nGridRev_TargetBase, g_nGridRev_TargetRand.
 // FUNCTION: GP4 0x00415bde
-void __cdecl FUN_00415bde(gp4::Regs* r) {
+void __cdecl EngineRev_PickNewTargetRpm_ESI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t value;
 
@@ -74,4 +76,4 @@ void __cdecl FUN_00415bde(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(static_cast<uint64_t>(product) >> 32);
     r->eflags = (r->eflags & ~0x8d5u) | addFlags32(base, scaled);
 }
-GP4_IMPL(0x00415bde, FUN_00415bde, "regs(ebp:u32, esi:ptr[0x26c]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0066d8c0")
+GP4_IMPL(0x00415bde, EngineRev_PickNewTargetRpm_ESI, "regs(ebp:u32, esi:ptr[0x26c]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0066d8c0")

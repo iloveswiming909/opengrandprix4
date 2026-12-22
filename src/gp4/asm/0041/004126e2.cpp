@@ -18,8 +18,9 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right, uint32_t result
 // Fixed-point reciprocal: eax = (0x10000 + divisor/2) / divisor, rounded to nearest, with a zero
 // divisor treated as one. ecx and edx are preserved. The flags are those of "add eax, edx"
 // (div leaves them alone in the oracle).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004126e2
-void __cdecl FUN_004126e2(gp4::Regs* r) {
+void __cdecl Math_Reciprocal16_Rounded(gp4::Regs* r) {
     uint32_t divisor = r->eax;
     if (divisor == 0u) {
         divisor = 1u;
@@ -30,4 +31,4 @@ void __cdecl FUN_004126e2(gp4::Regs* r) {
     r->eax = dividend / divisor;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags32(0x10000u, half, dividend);
 }
-GP4_IMPL(0x004126e2, FUN_004126e2, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x004126e2, Math_Reciprocal16_Rounded, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of)")

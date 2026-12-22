@@ -38,9 +38,11 @@ static inline void div64by32(uint32_t hi, uint32_t lo, uint32_t divisor, uint32_
 }
 
 // Looks up a per-index byte (index = |signed al|, 1-based) in the table at edx and turns its
-// low 7 bits, clamped to 0x10..0x50, into a divisor of DAT_00679b48 << 6.
+// low 7 bits, clamped to 0x10..0x50, into a divisor of g_nGearbox_RpmPerSpeedBase << 6.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nGearbox_RpmPerSpeedBase.
 // FUNCTION: GP4 0x0041242f
-void __cdecl FUN_0041242f(gp4::Regs* r) {
+void __cdecl Gearbox_CalcRpmPerSpeedFactor(gp4::Regs* r) {
     const uint8_t* table = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->edx));
     int32_t index = (int8_t)(r->eax & 0xffu);
     if (index < 0) {
@@ -69,4 +71,4 @@ void __cdecl FUN_0041242f(gp4::Regs* r) {
     r->eax = quotient;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041242f, FUN_0041242f, "regs(eax:u32, edx:ptr[0x88]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_0041242f; cases=200")
+GP4_IMPL(0x0041242f, Gearbox_CalcRpmPerSpeedFactor, "regs(eax:u32, edx:ptr[0x88]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_0041242f; cases=200")

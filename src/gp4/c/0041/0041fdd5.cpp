@@ -63,8 +63,9 @@ static inline void project(Unknown_006380d8* rec, int32_t bias, const double* ta
     rec->Unknown248 = gp4::x87::fistp32(v * gp4::x87::ext(table[0x90 / 8]));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041fdd5
-void __cdecl FUN_0041fdd5(gp4::Regs* r) {
+void __cdecl Susp_CalcBodyRotAccelFromWheelForces(gp4::Regs* r) {
     Unknown_006380d8* const rec = GP4_ARRAY(Unknown_006380d8, 0x006380d8);
     const double* const table = GP4_ARRAY(const double, 0x00622e98);
 
@@ -120,4 +121,4 @@ void __cdecl FUN_0041fdd5(gp4::Regs* r) {
     r->ebp = ebp3;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041fdd5, FUN_0041fdd5, "regs() -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=recs_006380d8")
+GP4_IMPL(0x0041fdd5, Susp_CalcBodyRotAccelFromWheelForces, "regs() -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=recs_006380d8")

@@ -42,8 +42,9 @@ static inline uint32_t accumulate(uint32_t next, uint32_t state, int32_t scale, 
     return static_cast<uint32_t>(product >> 16);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00423c93
-void __cdecl FUN_00423c93(gp4::Regs* r) {
+void __cdecl RigidBody_IntegrateVelAndPos(gp4::Regs* r) {
     uint32_t high = 0;
 
     uint32_t state = GP4_GLOBAL(uint32_t, 0x00607f34);
@@ -82,4 +83,4 @@ void __cdecl FUN_00423c93(gp4::Regs* r) {
     r->ebp = state;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(before, delta, after);
 }
-GP4_IMPL(0x00423c93, FUN_00423c93, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00423c93, RigidBody_IntegrateVelAndPos, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

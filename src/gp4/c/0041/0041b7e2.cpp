@@ -31,11 +31,12 @@ static inline uint32_t shrd14Flags(uint32_t high, uint32_t low) {
            ((result >> 31) != 0u ? kSF : 0u) | ((((previous ^ result) >> 31) != 0u) ? kOF : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041b7e2
 // Clears 0x00623c1c. level = [0x00623c34] >> 8 (ecx). When level >= [0x00601310] and
 // [0x006258c4] < [0x00624790], factor = 0x4000 - (([0x006258c4] << 14) / [0x00624790]) (ebp) and
 // [0x00623c1c] = (fistp(table(level) * [0x006013f8]) * factor) >> 14 (low 32 bits).
-void __cdecl FUN_0041b7e2(gp4::Regs* r) {
+void __cdecl Engine_CalcOverrunTorque(gp4::Regs* r) {
     using namespace gp4::x87;
     GP4_GLOBAL(uint32_t, 0x00623c1c) = 0;
 
@@ -78,4 +79,4 @@ void __cdecl FUN_0041b7e2(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~kArithFlags) | flags;
 }
-GP4_IMPL(0x0041b7e2, FUN_0041b7e2, "regs() -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=frac_00624790")
+GP4_IMPL(0x0041b7e2, Engine_CalcOverrunTorque, "regs() -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=frac_00624790")

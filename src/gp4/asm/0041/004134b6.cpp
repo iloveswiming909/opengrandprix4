@@ -8,11 +8,13 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (value & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nCarPhys_Speed, g_nSteer_MovingBackwardsSign.
 // FUNCTION: GP4 0x004134b6
-// DAT_006036dc = sign-extended(min-clamped |word [esi+0xe] - word [edi]|) ^ DAT_00638ce0, where a
+// g_nSteer_MovingBackwardsSign = sign-extended(min-clamped |word [esi+0xe] - word [edi]|) ^ g_nCarPhys_Speed, where a
 // magnitude above 0x4000 becomes 0x8000. eax holds the result and the flags are those of the final
 // "xor" (CF = OF = AF = 0).
-void __cdecl FUN_004134b6(gp4::Regs* r) {
+void __cdecl Steer_CalcMovingBackwardsSign_ESI_EDI(gp4::Regs* r) {
     uint8_t* from = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t* to = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
@@ -30,4 +32,4 @@ void __cdecl FUN_004134b6(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | parityFlag(result) | (result == 0u ? 0x40u : 0u) | ((result >> 24) & 0x80u);
 }
-GP4_IMPL(0x004134b6, FUN_004134b6, "regs(esi:ptr[0x18]:bytes, edi:ptr[0x8]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004134b6, Steer_CalcMovingBackwardsSign_ESI_EDI, "regs(esi:ptr[0x18]:bytes, edi:ptr[0x8]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

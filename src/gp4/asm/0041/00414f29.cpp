@@ -24,12 +24,14 @@ static inline uint32_t testFlags(uint32_t result) {
     return parityFlag(result) | (result == 0u ? 0x40u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nBrakeMin_Flag273_Q14, g_nBrakeMin_FlagCA_Q14, g_nBrakeMin_FlagCB_Q14.
 // FUNCTION: GP4 0x00414f29
 // Raises eax (signed) to a lower bound chosen by the body's flag bits: when bit 1 of +0x232 is set,
-// the bound is DAT_006247dc if bit 1 of +0xca is set, else DAT_006247d8 if bit 1 of +0xcb is set,
-// else DAT_006247d4 if bit 1 of +0x273 is set; with no bound eax is unchanged. The flags are those
+// the bound is g_nBrakeMin_FlagCA_Q14 if bit 1 of +0xca is set, else g_nBrakeMin_FlagCB_Q14 if bit 1 of +0xcb is set,
+// else g_nBrakeMin_Flag273_Q14 if bit 1 of +0x273 is set; with no bound eax is unchanged. The flags are those
 // of the last compare or test executed.
-void __cdecl FUN_00414f29(gp4::Regs* r) {
+void __cdecl Input_ApplyBrakeMinimumByFlags_ESI_EAX(gp4::Regs* r) {
     uint8_t* body = (uint8_t*)r->esi;
     const int32_t value = static_cast<int32_t>(r->eax);
 
@@ -62,4 +64,4 @@ void __cdecl FUN_00414f29(gp4::Regs* r) {
     r->eax = static_cast<uint32_t>(value < bound ? bound : value);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00414f29, FUN_00414f29, "regs(eax:i32, esi:ptr[0x27b]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00414f29, Input_ApplyBrakeMinimumByFlags_ESI_EAX, "regs(eax:i32, esi:ptr[0x27b]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

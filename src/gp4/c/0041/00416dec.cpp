@@ -28,8 +28,9 @@ static inline uint32_t Shrd14Flags(uint64_t product, uint32_t result) {
         | (((previous ^ result) >> 31) << 11);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00416dec
-void __cdecl FUN_00416dec(gp4::Regs* r) {
+void __cdecl Brake_ReliefOnFrontWheelLock(gp4::Regs* r) {
     uint8_t* state = GP4_ARRAY(uint8_t, 0x006380d8);
 
     int32_t gate = GP4_GLOBAL(int32_t, 0x00638d30);
@@ -99,4 +100,4 @@ void __cdecl FUN_00416dec(gp4::Regs* r) {
     if (blended) r->ebp = static_cast<uint32_t>(weight);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00416dec, FUN_00416dec, "regs(ebx:u32, ebp:u32) -> (eax, edx, ebx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_00416dec")
+GP4_IMPL(0x00416dec, Brake_ReliefOnFrontWheelLock, "regs(ebx:u32, ebp:u32) -> (eax, edx, ebx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_00416dec")

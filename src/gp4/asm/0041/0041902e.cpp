@@ -19,10 +19,11 @@ static inline uint32_t cmpFlags8(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041902e
 // Carry set when (cl + 1) equals one of the three bytes at [esi+0x2b8..0x2ba]; ecx is preserved.
 // The other flags are those of the last compare executed (clc/stc only touch CF).
-void __cdecl FUN_0041902e(gp4::Regs* r) {
+void __cdecl Radio_IsMessageQueued_ECX_CF(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t value = (r->ecx + 1u) & 0xffu;
     uint32_t flags = cmpFlags8(value, GP4_FIELD(uint8_t, record, 0x2b8));
@@ -38,4 +39,4 @@ void __cdecl FUN_0041902e(gp4::Regs* r) {
     flags = (flags & ~1u) | (found ? 1u : 0u);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041902e, FUN_0041902e, "regs(ecx:u32, esi:ptr[0x2c2]:bytes) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0041902e, Radio_IsMessageQueued_ECX_CF, "regs(ecx:u32, esi:ptr[0x2c2]:bytes) -> (cf, pf, af, zf, sf, of)")

@@ -10,8 +10,9 @@ static inline uint32_t parityFlag(uint32_t value) {
 
 // Passes the 16-bit sum of the words +0x18 and +0x00 (eax, sign-extended) and the word +0x16 (edx,
 // sign-extended) of the record in edi to 0x0041f02b. The flags are those of the 16-bit add.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041f1ad
-void __cdecl FUN_0041f1ad(gp4::Regs* r) {
+void __cdecl TrackWet_CalcWetnessFromSeg_EDI_RetEAX(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     const uint32_t left = GP4_FIELD(uint16_t, record, 0x18);
     const uint32_t right = GP4_FIELD(uint16_t, record, 0);
@@ -30,4 +31,4 @@ void __cdecl FUN_0041f1ad(gp4::Regs* r) {
     gp4::call_regs(0x0041f02b, call);
     *r = call;
 }
-GP4_IMPL(0x0041f1ad, FUN_0041f1ad, "regs(edi:rec[0x8943a0,0x160,0..25]) -> (eax, ebx, ecx, edx, esi, ebp, cf, pf, af, zf, sf, of); globals=layout=surf_0041f02b")
+GP4_IMPL(0x0041f1ad, TrackWet_CalcWetnessFromSeg_EDI_RetEAX, "regs(edi:rec[0x8943a0,0x160,0..25]) -> (eax, ebx, ecx, edx, esi, ebp, cf, pf, af, zf, sf, of); globals=layout=surf_0041f02b")

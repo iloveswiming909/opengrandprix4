@@ -41,12 +41,13 @@ static inline int32_t absValue(int32_t v) {
     return v < 0 ? static_cast<int32_t>(0u - static_cast<uint32_t>(v)) : v;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00416ec9
 // Computes a 0x4000-based scale factor at 0x0062fb54 from the state at 0x006380d8: it stays
 // 0x4000 when the record's word at +0xee is zero or the two averaged sign tests disagree, or
 // when the larger magnitude of +0x28 / +0x328 is below the threshold [0x62fb68]. The slope
 // [0x62fb6c] and a blend of [0x62fb50] (kept in ebp) shape the result.
-void __cdecl FUN_00416ec9(gp4::Regs* r) {
+void __cdecl ThrottleHelp_CalcWheelspinFactor_ESI(gp4::Regs* r) {
     uint8_t* const rec = reinterpret_cast<uint8_t*>(r->esi);
     uint8_t* const state = StateBase();
     GP4_GLOBAL(int32_t, 0x0062fb54) = 0x4000;
@@ -115,4 +116,4 @@ void __cdecl FUN_00416ec9(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(negated, 0x4000u);
 }
-GP4_IMPL(0x00416ec9, FUN_00416ec9, "regs(esi:ptr[0xf6]:layout=car_00416ec9, ebx:u32, ebp:u32, edx:u32) -> (eax, edx, ebx, ebp, cf, pf, af, zf, sf, of); cases=500; globals=fuzz:i32+layout=state_00416fce")
+GP4_IMPL(0x00416ec9, ThrottleHelp_CalcWheelspinFactor_ESI, "regs(esi:ptr[0xf6]:layout=car_00416ec9, ebx:u32, ebp:u32, edx:u32) -> (eax, edx, ebx, ebp, cf, pf, af, zf, sf, of); cases=500; globals=fuzz:i32+layout=state_00416fce")

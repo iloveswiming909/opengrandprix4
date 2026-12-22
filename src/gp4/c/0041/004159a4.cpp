@@ -14,8 +14,9 @@ static inline uint32_t additionFlags32(uint32_t left, uint32_t right) {
         | ((~(left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004159a4
-void __cdecl FUN_004159a4(gp4::Regs* r) {
+void __cdecl EngineRev_TimeScaledRandB_RetEAX_Dead(gp4::Regs* r) {
     gp4::Regs callee = *r;
     gp4::call_regs(0x00401462, callee);
 
@@ -36,4 +37,4 @@ void __cdecl FUN_004159a4(gp4::Regs* r) {
     r->eax = shifted + offset;
     r->eflags = (r->eflags & ~0x8d5u) | additionFlags32(shifted, offset);
 }
-GP4_IMPL(0x004159a4, FUN_004159a4, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0066d8c0")
+GP4_IMPL(0x004159a4, EngineRev_TimeScaledRandB_RetEAX_Dead, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0066d8c0")

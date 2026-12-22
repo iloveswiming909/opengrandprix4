@@ -12,8 +12,9 @@ static inline uint32_t parityFlag8(uint32_t value) {
 // with the high and low nibbles of the bytes at +0x266 and +0x267 of the record in esi, and
 // stores them at 0x00623be0, 0x00623be8, 0x00623be4 and 0x00623bec. eax leaves holding the last
 // value; the flags are those of the final "and eax, 0xf" (CF = OF = AF = 0).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004104b8
-void __cdecl FUN_004104b8(gp4::Regs* r) {
+void __cdecl Diff_LoadCoefsFromCar_ESI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t first = GP4_FIELD(uint8_t, record, 0x266);
     const uint32_t second = GP4_FIELD(uint8_t, record, 0x267);
@@ -28,4 +29,4 @@ void __cdecl FUN_004104b8(gp4::Regs* r) {
     r->eax = value;
     r->eflags = (r->eflags & ~0x8d5u) | parityFlag8(index) | (index == 0u ? 0x40u : 0u);
 }
-GP4_IMPL(0x004104b8, FUN_004104b8, "regs(esi:ptr[0x270]:bytes) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x004104b8, Diff_LoadCoefsFromCar_ESI, "regs(esi:ptr[0x270]:bytes) -> (eax, cf, pf, af, zf, sf, of)")

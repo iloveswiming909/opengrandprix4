@@ -15,9 +15,10 @@ static inline uint32_t testFlags32(uint32_t result) {
         | ((result & 0x80000000u) != 0u ? 0x80u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0040ffaa
 // edx = one of four globals picked by the 0x10/0x04/0x20/0x08 bits of [esi+0x40].
-void __cdecl FUN_0040ffaa(gp4::Regs* r) {
+void __cdecl WingDmg_GetFrontFrontShareFactor_RetEDX(gp4::Regs* r) {
     void* body = reinterpret_cast<void*>(static_cast<uintptr_t>(r->esi));
     const uint32_t mode = GP4_FIELD(uint32_t, body, 0x40);
 
@@ -45,4 +46,4 @@ void __cdecl FUN_0040ffaa(gp4::Regs* r) {
     r->edx = value;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040ffaa, FUN_0040ffaa, "regs(esi:ptr[0x48]:bytes) -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040ffaa, WingDmg_GetFrontFrontShareFactor_RetEDX, "regs(esi:ptr[0x48]:bytes) -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

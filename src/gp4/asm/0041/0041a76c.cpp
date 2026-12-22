@@ -70,6 +70,7 @@ static inline uint32_t PositionByte(uint32_t segment, uint32_t off) {
     return ClampByte(value >> 8);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041a76c
 // Telemetry recorder for the player's car: with esi == [0x66d820], byte [0x623ada] == 0xff and a datalog
 // buffer [0x6975cc], it either closes the log ([0x6f2f64] == 0xff: header +0x10 = 0x10000000, 0x0051f2a1, flags
@@ -81,7 +82,7 @@ static inline uint32_t PositionByte(uint32_t segment, uint32_t off) {
 // (0x0041a6f5). The sample holds the track distance, speed, steering, the inputs, scaled wheel / load bytes
 // (masked by the +0x40 wheel bits), two angle bytes and the segment's position bytes; the header count is then
 // incremented. Registers and flags are those the original leaves on the path taken.
-void __cdecl FUN_0041a76c(gp4::Regs* r) {
+void __cdecl Datalog_RecordPlayerCarSample_ESI_EDI(gp4::Regs* r) {
     gp4::Regs s = *r;
     s.st_in = 0;
     s.st_out = 0;
@@ -293,4 +294,4 @@ done:
 // [0x6975d0] is 0 (every bound check exits) or above both (samples are written). The segment edi is a ring
 // record below or above the pit start [0x891500] (record 9 / 10); the lap byte +0x70 matches [0x623ad9] in some
 // draws; the car segment +0x1c is a buffer for its two position words.
-GP4_IMPL(0x0041a76c, FUN_0041a76c, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32, esi:ptr[0x3b0]:{*bytes, 0x1c:ptr[0x10]:bytes, 0x70:u8{=0,1,2}}, edi:rec[0x8943a0,0x160,0..25]) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); cases=800; globals=layout=state_0043260e+fill_00541fad; gfields={0x00623ada:u8{=0xff,0xff,0}, 0x006975cc:nptr[0x1000]:bytes, 0x006f2f64:u8{=0xff,0,0,1}, 0x00891500:u32{=0x8950c0,0x895220}, 0x00623ad9:u8{=0,1,2,0xff}, 0x00623adb:u8{=0xff,0}, 0x006f2f68:u8{=0xff,0}, 0x006975d0:u32{=0,0xfffffff0,0xfffffff0}, 0x00623ae0:ptr[0x40]:bytes, 0x00601d50:i32, 0x00601e40*4/4:i32, 0x00623ea0:i32, 0x00623ea8:i32}")
+GP4_IMPL(0x0041a76c, Datalog_RecordPlayerCarSample_ESI_EDI, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32, esi:ptr[0x3b0]:{*bytes, 0x1c:ptr[0x10]:bytes, 0x70:u8{=0,1,2}}, edi:rec[0x8943a0,0x160,0..25]) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); cases=800; globals=layout=state_0043260e+fill_00541fad; gfields={0x00623ada:u8{=0xff,0xff,0}, 0x006975cc:nptr[0x1000]:bytes, 0x006f2f64:u8{=0xff,0,0,1}, 0x00891500:u32{=0x8950c0,0x895220}, 0x00623ad9:u8{=0,1,2,0xff}, 0x00623adb:u8{=0xff,0}, 0x006f2f68:u8{=0xff,0}, 0x006975d0:u32{=0,0xfffffff0,0xfffffff0}, 0x00623ae0:ptr[0x40]:bytes, 0x00601d50:i32, 0x00601e40*4/4:i32, 0x00623ea0:i32, 0x00623ea8:i32}")

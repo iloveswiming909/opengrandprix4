@@ -35,8 +35,9 @@ static inline uint32_t mulQ14(int32_t value, int32_t weight) {
 // 0x80..0x10 mark wheels with code 4 (when byte 0x00625ab8 is 0xff), +0x8f bit 0x80 marks a nonzero
 // code on wheel 0 and bits 0x40..0x10 a zero code on wheels 1..3. When 0x00601eb0 equals the previous
 // +0x2bb and is 0 or 0xf, 0x0041e417 runs and byte 0x006228c1 = 0xff (else 0); +0x2bb = 0x00601eb0.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041e192
-void __cdecl FUN_0041e192(gp4::Regs* r) {
+void __cdecl Car_UpdateWheelGroundContacts_ESI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     uint32_t clockSlot;
@@ -176,4 +177,4 @@ void __cdecl FUN_0041e192(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0041e192, FUN_0041e192, "regs(esi:ptr[0x420]:layout=car_00420d3f+car_0041e500+car_0041e192) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0041befb+state_0041e500+ring_008943a0+records_008943a0+state_004094e3+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+pit_00406dbb+segflag_004381ab+state_004381ab+trackgeo_008943a0+state_0040705f+frac_0040705f+state_00407af6+state_0040759e+trackfar_008943a0+state_0041dbb0+state_0040342a+tbl_00868598+steps_0041dada+state_0041d996+state_0041d9b6+mesh_00453330+state_0041d9eb+state_0041da34+ptr_00602008+ptr_00602008+win_0041e069+mesh_0041e192+step_0041e192; maxinsn=16000000; wall=1800")
+GP4_IMPL(0x0041e192, Car_UpdateWheelGroundContacts_ESI, "regs(esi:ptr[0x420]:layout=car_00420d3f+car_0041e500+car_0041e192) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0041befb+state_0041e500+ring_008943a0+records_008943a0+state_004094e3+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+pit_00406dbb+segflag_004381ab+state_004381ab+trackgeo_008943a0+state_0040705f+frac_0040705f+state_00407af6+state_0040759e+trackfar_008943a0+state_0041dbb0+state_0040342a+tbl_00868598+steps_0041dada+state_0041d996+state_0041d9b6+mesh_00453330+state_0041d9eb+state_0041da34+ptr_00602008+ptr_00602008+win_0041e069+mesh_0041e192+step_0041e192; maxinsn=16000000; wall=1800")

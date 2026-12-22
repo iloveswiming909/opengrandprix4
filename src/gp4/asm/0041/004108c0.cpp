@@ -25,8 +25,9 @@ static inline uint32_t scaleShift14(int32_t entry, int32_t scale, uint32_t& high
     return result;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004108c0
-void __cdecl FUN_004108c0(gp4::Regs* r) {
+void __cdecl CarSetup_ApplyAntiRollBars_ESI_EBX(gp4::Regs* r) {
     uint8_t* src = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
     uint8_t* dst = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
@@ -45,4 +46,4 @@ void __cdecl FUN_004108c0(gp4::Regs* r) {
     r->edx = high;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004108c0, FUN_004108c0, "regs(ebx:ptr[0x40]:bytes, esi:ptr[0x418]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004108c0, CarSetup_ApplyAntiRollBars_ESI_EBX, "regs(ebx:ptr[0x40]:bytes, esi:ptr[0x418]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

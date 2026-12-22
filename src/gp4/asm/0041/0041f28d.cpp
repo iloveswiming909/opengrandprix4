@@ -13,13 +13,15 @@ struct Unknown_006380d8 {
 static_assert(sizeof(Unknown_006380d8) == 0x300, "record size");
 
 // For each of the four 0x300-byte records at 0x6380d8:
-//   t = (DAT_00623eb8 * K) * rec.Unknown254 - (DAT_00623ec0 * K) * rec.Unknown24C   (K = qword 0x6f2bcc)
-// evaluated on the x87 stack (80-bit), rounded by fistp into DAT_00623e18, then
-//   rec.UnknownC4 = DAT_00623e18 + (DAT_00638050 >> 4).
-// eax holds DAT_00638050 >> 4, edx the last record's result, ebx is reset to 0x6380d8 and esi is
+//   t = (g_nCarBody_Spin_X * K) * rec.Unknown254 - (g_nCarBody_Spin_Z * K) * rec.Unknown24C   (K = qword 0x6f2bcc)
+// evaluated on the x87 stack (80-bit), rounded by fistp into g_nRotVec_Body_X, then
+//   rec.UnknownC4 = g_nRotVec_Body_X + (g_nCarPhys_VelGroundY >> 4).
+// eax holds g_nCarPhys_VelGroundY >> 4, edx the last record's result, ebx is reset to 0x6380d8 and esi is
 // saved and restored; the flags are those of the final "cmp ebx, 0x638cd8" (equal: ZF and PF set).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nCarBody_Spin_X, g_nCarBody_Spin_Z, g_nCarPhys_VelGroundY, g_nRotVec_Body_X.
 // FUNCTION: GP4 0x0041f28d
-void __cdecl FUN_0041f28d(gp4::Regs* r) {
+void __cdecl Susp_CalcWheelPointVertVel_Rotated(gp4::Regs* r) {
     using gp4::x87::Ext;
     uint32_t result = 0;
     uint32_t shifted = 0;
@@ -42,4 +44,4 @@ void __cdecl FUN_0041f28d(gp4::Regs* r) {
     // cmp ebx, 0x638cd8 with equal operands: ZF and PF set, everything else clear
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0041f28d, FUN_0041f28d, "regs() -> (eax, edx, ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=spin_0041f28d")
+GP4_IMPL(0x0041f28d, Susp_CalcWheelPointVertVel_Rotated, "regs() -> (eax, edx, ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=spin_0041f28d")

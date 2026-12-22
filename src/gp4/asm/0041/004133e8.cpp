@@ -117,14 +117,16 @@ static Outcome Evaluate(const Unknown_004133e8_Car* car, uint32_t eax, uint32_t 
     return Done(eax, edx, subFlags(ax, bound, 16u), static_cast<int16_t>(ax) < static_cast<int16_t>(bound));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bSteerHelp_Active, g_nCarPhys_Speed, g_nSteerHelp_OffTrackMaxSpeed, g_wCar_LowSpeedThreshold, g_wSteerHelp_MaxHeadingDev.
 // FUNCTION: GP4 0x004133e8
-// Sets the byte DAT_006036d7 to 0xff when a car qualifies (state byte +0xe4 outside 2..5, the
-// forward-speed word of DAT_00638ce0 >> 8 not below DAT_006013e0, and then one of: byte +0x232 bit 0,
+// Sets the byte g_bSteerHelp_Active to 0xff when a car qualifies (state byte +0xe4 outside 2..5, the
+// forward-speed word of g_nCarPhys_Speed >> 8 not below g_wCar_LowSpeedThreshold, and then one of: byte +0x232 bit 0,
 // byte +0xe5 bit 2, byte +0x162 bit 3, byte +0x1ce bit 0, a large |word +0x90| with word +0x9a >=
-// DAT_00601ef8, or a small angular difference of words +0xe / +0x142 below DAT_00603574; the
+// g_nSteerHelp_OffTrackMaxSpeed, or a small angular difference of words +0xe / +0x142 below g_wSteerHelp_MaxHeadingDev; the
 // forward-speed sign and byte +0x78 bit 5 can veto it); otherwise it is 0. eax, edx and the flags are
 // those of the last instructions executed on each path.
-void __cdecl FUN_004133e8(gp4::Regs* r) {
+void __cdecl SteerHelp_UpdateActiveFlag_ESI(gp4::Regs* r) {
     const Unknown_004133e8_Car* car = reinterpret_cast<const Unknown_004133e8_Car*>(static_cast<uintptr_t>(r->esi));
 
     GP4_GLOBAL(uint8_t, 0x006036d7) = 0;
@@ -137,4 +139,4 @@ void __cdecl FUN_004133e8(gp4::Regs* r) {
     r->edx = o.edx;
     r->eflags = (r->eflags & ~0x8d5u) | o.flags;
 }
-GP4_IMPL(0x004133e8, FUN_004133e8, "regs(eax:u32, edx:u32, esi:ptr[0x23a]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004133e8, SteerHelp_UpdateActiveFlag_ESI, "regs(eax:u32, edx:u32, esi:ptr[0x23a]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

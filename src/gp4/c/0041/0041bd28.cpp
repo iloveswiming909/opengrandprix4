@@ -8,12 +8,14 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (value & 1u) == 0u ? 4u : 0u;
 }
 
-// (DAT_0062474c - DAT_006258ac) << 19 divided by DAT_006013a8 (idiv), scaled by DAT_0060384c
-// (shrd 16) and DAT_00601e84 (shrd 20). edx keeps the high half of the last product; the flags are
+// (g_nEngine_DriveTorque_x256 - g_nClutch_Torque) << 19 divided by g_nEngine_Inertia (idiv), scaled by g_nPhys_StepDt
+// (shrd 16) and g_nUnit_RpmPerRadPerSecQ14 (shrd 20). edx keeps the high half of the last product; the flags are
 // those of the final shrd under the pinned oracle model (CF = bit 19 of the product, AF = 0,
 // OF = bit 31 of the product shifted by 19 xor the product shifted by 20).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nClutch_Torque, g_nEngine_DriveTorque_x256, g_nEngine_Inertia, g_nPhys_StepDt, g_nUnit_RpmPerRadPerSecQ14.
 // FUNCTION: GP4 0x0041bd28
-void __cdecl FUN_0041bd28(gp4::Regs* r) {
+void __cdecl Engine_CalcRpmChangePerStep_RetEAX(gp4::Regs* r) {
     const int32_t difference = static_cast<int32_t>(GP4_GLOBAL(uint32_t, 0x0062474c) - GP4_GLOBAL(uint32_t, 0x006258ac));
     const int64_t dividend = static_cast<int64_t>(static_cast<uint64_t>(static_cast<int64_t>(difference)) << 19);
 
@@ -36,4 +38,4 @@ void __cdecl FUN_0041bd28(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(bits >> 32);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041bd28, FUN_0041bd28, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_0041bd28")
+GP4_IMPL(0x0041bd28, Engine_CalcRpmChangePerStep_RetEAX, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_0041bd28")

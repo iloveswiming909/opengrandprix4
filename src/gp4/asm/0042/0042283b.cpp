@@ -10,8 +10,9 @@ static inline uint32_t logicalFlags8(uint8_t value) {
         | ((value & 0x80u) != 0u ? 0x80u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042283b
-void __cdecl FUN_0042283b(gp4::Regs* r) {
+void __cdecl CarPhys_LeaveTumbleMode_ESI(gp4::Regs* r) {
     uint8_t* body = reinterpret_cast<uint8_t*>(r->esi);
     body[0x200] = 0;
     body[0xcd] &= 0x9fu;
@@ -21,4 +22,4 @@ void __cdecl FUN_0042283b(gp4::Regs* r) {
     body[0x2bb] = 0;
     r->eflags = (r->eflags & ~0x8d5u) | logicalFlags8(body[0x21d]);
 }
-GP4_IMPL(0x0042283b, FUN_0042283b, "regs(esi:ptr[0x2c3]:bytes) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0042283b, CarPhys_LeaveTumbleMode_ESI, "regs(esi:ptr[0x2c3]:bytes) -> (cf, pf, af, zf, sf, of)")

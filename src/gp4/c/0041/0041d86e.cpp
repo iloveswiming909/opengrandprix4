@@ -1,12 +1,14 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nCarPhys_GravityX, g_nPhys_GravityY.
 // FUNCTION: GP4 0x0041d86e
-// Scales three Q14 fixed-point values by DAT_00602fd8:
-// DAT_00637f98/9c/a0 = (DAT_00602fd8 * DAT_00623e40/4c/58) >> 14, each product a
+// Scales three Q14 fixed-point values by g_nPhys_GravityY:
+// g_nCarPhys_GravityX/9c/a0 = (g_nPhys_GravityY * DAT_00623e40/4c/58) >> 14, each product a
 // signed 64-bit value shifted with SHRD (low 32 bits only). The original leaves
 // the last shrd result in eax, the last product's high half in edx and the
 // flags of the last shrd.
-void __cdecl FUN_0041d86e(gp4::Regs* r) {
+void __cdecl CarPhys_CalcGravityInGroundFrame(gp4::Regs* r) {
     const int64_t scale = (int64_t)GP4_GLOBAL(int32_t, 0x00602fd8);
     const int64_t p0 = scale * (int64_t)GP4_GLOBAL(int32_t, 0x00623e40);
     const int64_t p1 = scale * (int64_t)GP4_GLOBAL(int32_t, 0x00623e4c);
@@ -33,4 +35,4 @@ void __cdecl FUN_0041d86e(gp4::Regs* r) {
     r->edx = (uint32_t)((uint64_t)p2 >> 32);
     r->eflags = fl;
 }
-GP4_IMPL(0x0041d86e, FUN_0041d86e, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0041d86e, CarPhys_CalcGravityInGroundFrame, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -56,16 +56,18 @@ static inline uint32_t callHelper(gp4::Regs* r, uint32_t addr, uint32_t& eax, ui
     return call.eflags & 0x8d5u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nAutoGear_MinUpshiftSpeed, g_nAutoGear_UpshiftRpm, g_nGearShiftDir.
 // FUNCTION: GP4 0x0041aea9
 // Decides whether the car record in esi should raise bit 0x10 of the byte at +0x6f (and record the cause
-// in DAT_00638dc4: 0x40 for the speed test, 0x80 for the table test). Does nothing when bit 1 of +0xe5 is
+// in g_nGearShiftDir: 0x40 for the speed test, 0x80 for the table test). Does nothing when bit 1 of +0xe5 is
 // set. With +0x72 == 0 the bit is raised when +0x6f bit 0 is set and +0x7b bit 0x20 is clear. Otherwise,
-// with the word +0x62 at or above DAT_0060131c: a helper (0x41afb1) may veto when +0xe5 bit 7 is set,
-// then |word +0x9a| >= word DAT_0060383c and +0x72 != +0x1cd raise it (cause 0x40). Below the limit:
+// with the word +0x62 at or above g_nAutoGear_UpshiftRpm: a helper (0x41afb1) may veto when +0xe5 bit 7 is set,
+// then |word +0x9a| >= word g_nAutoGear_MinUpshiftSpeed and +0x72 != +0x1cd raise it (cause 0x40). Below the limit:
 // word +0x62 against the table at 0x7c28bc (row (+0x7c & 0x3f) - 1 clamped to 0x15, column |+0x72|),
 // then +0x6f bit 1 / +0xe5 bit 7, +0x72 != 1 and helper 0x41af84 (CF clear) raise it (cause 0x80).
 // eax, ebx, edx and the flags are exactly what the original leaves at each of its exits.
-void __cdecl FUN_0041aea9(gp4::Regs* r) {
+void __cdecl AutoGear_DecideShiftRequest(gp4::Regs* r) {
     uint8_t* body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t eax = r->eax;
     uint32_t ebx = r->ebx;
@@ -180,4 +182,4 @@ void __cdecl FUN_0041aea9(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x00638dc4) = 0x80;
     finish(r, eax, ebx, edx, logicFlags<8>(raised));
 }
-GP4_IMPL(0x0041aea9, FUN_0041aea9, "regs(eax:u32, ebx:u32, edx:u32, esi:ptr[0x250]:layout=car_0041aea9) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0041242f+thr_007c28bc")
+GP4_IMPL(0x0041aea9, AutoGear_DecideShiftRequest, "regs(eax:u32, ebx:u32, edx:u32, esi:ptr[0x250]:layout=car_0041aea9) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0041242f+thr_007c28bc")

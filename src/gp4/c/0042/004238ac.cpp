@@ -31,13 +31,14 @@ static inline int32_t clampPair(gp4::Regs* r, uint32_t low, uint32_t high, uint3
     return static_cast<int32_t>(callee.eax);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004238ac
 // ratio = (min(0x00608164, limit) << 14) / limit, with limit = 0x0060384c (1 when zero) in Q14.
 // The six dword pairs at 0x00607ad0.. are each clamped (0x00423883) to +-0x00607ac8 (the first
 // three) or +-0x00607acc (the last three), multiplied by the ratio and stored shifted right by 9
 // (0x00607b00/04/08) or by 14 (0x00607b0c/10/14). Leaves eax = the last stored value, edx = the
 // high half of the last product, ebp = 0x00607acc and the flags of the last shrd.
-void __cdecl FUN_004238ac(gp4::Regs* r) {
+void __cdecl RigidBody_CalcCarObjContactAccelMean(gp4::Regs* r) {
     int32_t value = GP4_GLOBAL(int32_t, 0x00608164);
     int32_t limit = GP4_GLOBAL(int32_t, 0x0060384c);
     if (limit == 0) {
@@ -87,4 +88,4 @@ void __cdecl FUN_004238ac(gp4::Regs* r) {
     r->eflags = (r->eflags & ~0x8d5u)
         | shrdFlags(static_cast<uint32_t>(product), static_cast<uint32_t>(static_cast<uint64_t>(product) >> 32), 14u);
 }
-GP4_IMPL(0x004238ac, FUN_004238ac, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_004238ac")
+GP4_IMPL(0x004238ac, RigidBody_CalcCarObjContactAccelMean, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_004238ac")

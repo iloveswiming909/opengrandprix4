@@ -16,10 +16,12 @@ static inline uint32_t subFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) >> 20);
 }
 
-// DAT_00601ffc = 0x4000, or 0 when bit 8 of byte [esi+0xce] is set and a random byte from
-// 0x401462 is (signed) below DAT_00602000. eax holds that byte on the drawn paths.
+// g_nEngine_MisfireFactorQ14 = 0x4000, or 0 when bit 8 of byte [esi+0xce] is set and a random byte from
+// 0x401462 is (signed) below g_nEngine_MisfireChance. eax holds that byte on the drawn paths.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nEngine_MisfireChance, g_nEngine_MisfireFactorQ14.
 // FUNCTION: GP4 0x00416457
-void __cdecl FUN_00416457(gp4::Regs* r) {
+void __cdecl Engine_UpdateMisfireFactor_ESI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     GP4_GLOBAL(uint32_t, 0x00601ffc) = 0x4000u;
 
@@ -40,4 +42,4 @@ void __cdecl FUN_00416457(gp4::Regs* r) {
     r->eax = value;
     r->eflags = (r->eflags & ~0x8d5u) | subFlags32(value, static_cast<uint32_t>(limit));
 }
-GP4_IMPL(0x00416457, FUN_00416457, "regs(eax:u32, esi:ptr[0xd6]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0")
+GP4_IMPL(0x00416457, Engine_UpdateMisfireFactor_ESI, "regs(eax:u32, esi:ptr[0xd6]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0")

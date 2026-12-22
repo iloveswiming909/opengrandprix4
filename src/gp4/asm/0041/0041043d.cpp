@@ -21,11 +21,13 @@ static inline uint32_t cmpFlags8(uint32_t left, uint32_t right) {
 
 // Fills one row of the word table at 0x007c28bc (16 bytes per row, row chosen by the clamped
 // (body[+0x7c] - 1) & 0x3f) for the columns 2..body[+0x1cd]: each word is
-// f(col) * (DAT_0060131c << 14) / max(f(col - 1), 1) >> 14 minus DAT_00601324, where f is the
+// f(col) * (g_nAutoGear_UpshiftRpm << 14) / max(f(col - 1), 1) >> 14 minus g_nAutoGear_DownshiftMarginRpm, where f is the
 // per-index lookup 0x0041242f on the table at body+0x1c6. pushal/popal keep every register; the
 // flags are those of the final "cmp cl, [esi+0x1cd]".
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nAutoGear_DownshiftMarginRpm, g_nAutoGear_UpshiftRpm.
 // FUNCTION: GP4 0x0041043d
-void __cdecl FUN_0041043d(gp4::Regs* r) {
+void __cdecl AutoGear_CalcDownshiftRpmsForCar_ESI(gp4::Regs* r) {
     uint8_t* body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     uint32_t row = static_cast<uint32_t>(static_cast<uint8_t>(GP4_FIELD(uint8_t, body, 0x7c) - 1u)) & 0x3fu;
@@ -70,4 +72,4 @@ void __cdecl FUN_0041043d(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041043d, FUN_0041043d, "regs(esi:ptr[0x250]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0041043d, AutoGear_CalcDownshiftRpmsForCar_ESI, "regs(esi:ptr[0x250]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

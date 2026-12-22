@@ -49,8 +49,9 @@ static __declspec(noinline) uint32_t addFrameTime(uint32_t* eaxOut) {
 // <<13 * [0x629e60] >> 14, is added to dword +0x38 of the four 0x300-byte records at 0x6380d8;
 // then 0x4208f3 and 0x4205a0, [0x6228a4] += [0x637f78], and 0x420ed6, 0x4200a7, 0x42027f.
 // Registers and flags flow through the callees, so the result is the state 0x42027f leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00420d3f
-void __cdecl FUN_00420d3f(gp4::Regs* r) {
+void __cdecl CarPhys_RunSuspSubStep_ESI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -106,4 +107,4 @@ void __cdecl FUN_00420d3f(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x00420d3f, FUN_00420d3f, "regs(esi:ptr[0x420]:layout=car_00420d3f, ecx:u32[0..8], ebp:u32[0..8], edx:u32[0..8]) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); cases=300; globals=fuzz:i32+layout=view_00609860+recs_006380d8+state_004178e0+integ_004200a7+state_0041f489+spin_0041f28d+wheel_004205a0+lim_00420e6b+state_0041f613+state_004209ae+state_0042027f+state_00420e1d+wheels_00420d3f")
+GP4_IMPL(0x00420d3f, CarPhys_RunSuspSubStep_ESI, "regs(esi:ptr[0x420]:layout=car_00420d3f, ecx:u32[0..8], ebp:u32[0..8], edx:u32[0..8]) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); cases=300; globals=fuzz:i32+layout=view_00609860+recs_006380d8+state_004178e0+integ_004200a7+state_0041f489+spin_0041f28d+wheel_004205a0+lim_00420e6b+state_0041f613+state_004209ae+state_0042027f+state_00420e1d+wheels_00420d3f")

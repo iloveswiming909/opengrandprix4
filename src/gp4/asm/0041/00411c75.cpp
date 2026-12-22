@@ -19,11 +19,13 @@ static inline uint32_t subtractionFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nFpu_ScratchInt.
 // FUNCTION: GP4 0x00411c75
-// DAT_006f2bf4 = eax = round(|a * (c1 * a + c2)| * K2 * scale[ecx] * K3) with a = -(double)eax * K1,
+// g_nFpu_ScratchInt = eax = round(|a * (c1 * a + c2)| * K2 * scale[ecx] * K3) with a = -(double)eax * K1,
 // (c1, c2) the coefficient pair at +8/+0x10 of the double table 0x0062f4a0 (ecx < 2) or 0x0062f6c8,
 // scale = int table at 0x0062f870. The whole chain stays in 80-bit registers up to the FISTP.
-void __cdecl FUN_00411c75(gp4::Regs* r) {
+void __cdecl Tyre_LongGripFromLoad_Axle(gp4::Regs* r) {
     const uint32_t input = r->eax;
     const uint32_t index = r->ecx;
 
@@ -43,4 +45,4 @@ void __cdecl FUN_00411c75(gp4::Regs* r) {
     r->eax = static_cast<uint32_t>(result);
     r->eflags = (r->eflags & ~0x8d5u) | subtractionFlags32(index, 2u);
 }
-GP4_IMPL(0x00411c75, FUN_00411c75, "regs(eax:u32, ecx:u32[0..3]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00411c75, Tyre_LongGripFromLoad_Axle, "regs(eax:u32, ecx:u32[0..3]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

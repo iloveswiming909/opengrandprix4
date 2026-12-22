@@ -11,8 +11,9 @@ static inline uint32_t SubtractFlags(uint32_t lhs, uint32_t rhs, uint32_t result
         | (((lhs ^ rhs) & (lhs ^ result) & 0x80000000u) >> 20);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004208f3
-void __cdecl FUN_004208f3(gp4::Regs* r) {
+void __cdecl WheelLoad_PushSubStepToWindow(gp4::Regs* r) {
     uint8_t* state = GP4_ARRAY(uint8_t, 0x006380d8);
     int32_t* ring0 = GP4_ARRAY(int32_t, 0x00622940);
     int32_t* ring1 = GP4_ARRAY(int32_t, 0x006229c0);
@@ -60,4 +61,4 @@ void __cdecl FUN_004208f3(gp4::Regs* r) {
     r->ecx = next;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004208f3, FUN_004208f3, "regs(edx:u32) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=recs_006380d8")
+GP4_IMPL(0x004208f3, WheelLoad_PushSubStepToWindow, "regs(edx:u32) -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=recs_006380d8")

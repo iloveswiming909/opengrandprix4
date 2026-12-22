@@ -4,8 +4,9 @@
 // [esi+0xe] and [edi+0x0]: |difference| (16-bit) doubled has its sign set -> bit 0x02, else bit
 // 0x01. CF = 1 when the chosen bit is set (then ZF = PF = 0), CF = 0 when clear (ZF = PF = 1);
 // the test leaves SF = OF = AF = 0. eax is saved and restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00413064
-void __cdecl FUN_00413064(gp4::Regs* r) {
+void __cdecl Car_IsInPitJoinZoneAhead_ESI_EDI_CF(gp4::Regs* r) {
     const uint8_t* other = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint8_t* body = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->edi));
 
@@ -19,4 +20,4 @@ void __cdecl FUN_00413064(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (set ? 0x01u : 0x44u);
 }
-GP4_IMPL(0x00413064, FUN_00413064, "regs(esi:ptr[0x10]:bytes, edi:ptr[0x9a]:bytes) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00413064, Car_IsInPitJoinZoneAhead_ESI_EDI_CF, "regs(esi:ptr[0x10]:bytes, edi:ptr[0x9a]:bytes) -> (cf, pf, af, zf, sf, of)")

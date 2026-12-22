@@ -29,13 +29,14 @@ static inline void Store(Unknown_00422f77_Accumulator* acc, uint64_t value) {
     acc->High = static_cast<uint32_t>(value >> 32);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00422f77
 // Cross-products of the point at ebx (three i32) relative to the origin 0x6097b4/b8/bc with the
 // three gains 0x623e18 / 0x623e1c / 0x623e20, each (gain * delta) >> 5 as a 64-bit value, added to /
 // subtracted from the three 64-bit accumulators:
 //   [0x608168] += g1c * dz - g20 * dy     [0x608170] += g20 * dx - g18 * dz     [0x608178] += g18 * dy - g1c * dx
 // eax/edx hold the last product (low / high), the flags are those of the final adc.
-void __cdecl FUN_00422f77(gp4::Regs* r) {
+void __cdecl RigidBody_AccumTorqueFromPointForce_EBX(gp4::Regs* r) {
     const int32_t* point = reinterpret_cast<const int32_t*>(static_cast<uintptr_t>(r->ebx));
     Unknown_00422f77_Accumulator* accA = reinterpret_cast<Unknown_00422f77_Accumulator*>(GP4_ARRAY(uint8_t, 0x00608168));
     Unknown_00422f77_Accumulator* accB = reinterpret_cast<Unknown_00422f77_Accumulator*>(GP4_ARRAY(uint8_t, 0x00608170));
@@ -82,4 +83,4 @@ void __cdecl FUN_00422f77(gp4::Regs* r) {
     r->edx = lastHigh;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00422f77, FUN_00422f77, "regs(ebx:ptr[0x10]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00422f77, RigidBody_AccumTorqueFromPointForce_EBX, "regs(ebx:ptr[0x10]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

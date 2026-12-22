@@ -23,8 +23,9 @@ struct Unknown_00415cac {
     uint8_t Flags232;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00415cac
-void __cdecl FUN_00415cac(gp4::Regs* r) {
+void __cdecl EngineRev_EndFirstBlipNearStart_ESI(gp4::Regs* r) {
     Unknown_00415cac* self = reinterpret_cast<Unknown_00415cac*>(r->esi);
 
     gp4::Regs callee = *r;
@@ -50,4 +51,4 @@ void __cdecl FUN_00415cac(gp4::Regs* r) {
     r->eax = static_cast<uint32_t>(limit);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00415cac, FUN_00415cac, "regs(esi:ptr[0x23a]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0066d8c0")
+GP4_IMPL(0x00415cac, EngineRev_EndFirstBlipNearStart_ESI, "regs(esi:ptr[0x23a]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0066d8c0")

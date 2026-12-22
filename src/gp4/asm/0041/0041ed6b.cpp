@@ -13,13 +13,14 @@ static inline uint32_t logicFlags8(uint32_t result) {
     return ((p & 1u) == 0u ? 0x04u : 0u) | ((result & 0xffu) == 0u ? 0x40u : 0u) | (result & 0x80u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041ed6b
 // ebx = a track segment record. Looks up the surface class of its position (words +4 / +8 >> 3 through
 // 0x0040c43b); when the class has no entry in the table 0x006225c0 it advances the segment's 10-byte entry at
 // 0x00675a82 + 10 * word(+0x7a): the counter byte +5 gains a table step (0x006227fc[b1 >> 4]) and, on a carry,
 // the bytes +3 / +4 are moved by the 0x0062280d table (+3 down to 0, +4 capped at b1 + 0x20 and 0x70). Any
 // change sets 0x0062ac98 = 0xff, which then runs 0x0051f2e9 on the segment (edi, restored afterwards).
-void __cdecl FUN_0041ed6b(gp4::Regs* r) {
+void __cdecl TrackWet_GrowDrylineFromCarPass_EBX(gp4::Regs* r) {
     const uint32_t segmentAddress = r->ebx;
     uint8_t* const segment = bytesAt(segmentAddress);
 
@@ -91,4 +92,4 @@ void __cdecl FUN_0041ed6b(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d5u);
 }
-GP4_IMPL(0x0041ed6b, FUN_0041ed6b, "regs(ebx:rec[0x8943a0,0x160,0..25]) -> (eax,ecx,edx,cf,pf,af,zf,sf,of); globals=fuzz:i32+layout=map_0040c43b+ring_008943a0+ring_0040c0ae+surf_0041f02b")
+GP4_IMPL(0x0041ed6b, TrackWet_GrowDrylineFromCarPass_EBX, "regs(ebx:rec[0x8943a0,0x160,0..25]) -> (eax,ecx,edx,cf,pf,af,zf,sf,of); globals=fuzz:i32+layout=map_0040c43b+ring_008943a0+ring_0040c0ae+surf_0041f02b")

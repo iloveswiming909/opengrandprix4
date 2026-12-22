@@ -8,8 +8,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00418c68
-void __cdecl FUN_00418c68(gp4::Regs* r) {
+void __cdecl CarSound_SetWallHit_ESI(gp4::Regs* r) {
     // pushal ... popal: every register comes back, only the flags of the last "or [edi], 0x40" remain
     gp4::Regs call = *r;
     gp4::call_regs(0x00418901, call);
@@ -36,4 +37,4 @@ void __cdecl FUN_00418c68(gp4::Regs* r) {
         | ((bits & 0x80000000u) != 0u ? 0x80u : 0u);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00418c68, FUN_00418c68, "regs(esi:ptr[0x260]:layout=rec_00418c68) -> (cf, pf, af, zf, sf, of); globals=layout=state_00418c68")
+GP4_IMPL(0x00418c68, CarSound_SetWallHit_ESI, "regs(esi:ptr[0x260]:layout=rec_00418c68) -> (cf, pf, af, zf, sf, of); globals=layout=state_00418c68")

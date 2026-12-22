@@ -20,12 +20,13 @@ static inline uint32_t additionFlags32(uint32_t left, uint32_t right) {
         | ((~(left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00418fd0
 // Claims the first free (tag 0) of three slots at esi+0x2b8 for tag cl+1 and schedules it at
 // [0x66d814] + eax + ((random byte << 6) * edx >> 14). If a slot already holds the tag, or all three
 // are taken, nothing changes and CF is set. All registers are preserved (pushal/popal); the
 // flags are those of the last compare (equal: ZF|PF) or of the final add, with CF set/cleared.
-void __cdecl FUN_00418fd0(gp4::Regs* r) {
+void __cdecl Radio_QueueMessageForCar_ECXcode_CF(gp4::Regs* r) {
     CarDynamicData* rec = reinterpret_cast<CarDynamicData*>(static_cast<uintptr_t>(r->esi));
     const uint8_t tag = static_cast<uint8_t>(r->ecx + 1u);
     const uint32_t delay = r->eax;
@@ -56,4 +57,4 @@ void __cdecl FUN_00418fd0(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00418fd0, FUN_00418fd0, "regs(eax:u32, ecx:u32[0..3], edx:i32, esi:ptr[0x2c4]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0")
+GP4_IMPL(0x00418fd0, Radio_QueueMessageForCar_ECXcode_CF, "regs(eax:u32, ecx:u32[0..3], edx:i32, esi:ptr[0x2c4]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0")

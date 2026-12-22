@@ -35,12 +35,13 @@ static inline uint32_t toggleRecord(uint8_t* rec) {
     return logicFlags8(rec[0x231]);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041104f
 // Toggles the flag bits (+0x71 bit 7, +0xfe bit 2, +0x230 / +0x231) of the record
 // at pointer global 0x0066d820 and, when byte 0x007c2e6c is set, of the record at
 // 0x0066d82c, skipping null pointers and records with +0x8d bit 1 set.
 // eax and esi are saved and restored; only the flags escape.
-void __cdecl FUN_0041104f(gp4::Regs* r) {
+void __cdecl Player_TogglePitRequest(gp4::Regs* r) {
     uint8_t* const first = GP4_GLOBAL(uint8_t*, 0x0066d820);
     if (first != nullptr && (first[0x8d] & 0x02u) == 0u) {
         toggleRecord(first);
@@ -60,4 +61,4 @@ void __cdecl FUN_0041104f(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041104f, FUN_0041104f, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_0041104f")
+GP4_IMPL(0x0041104f, Player_TogglePitRequest, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_0041104f")

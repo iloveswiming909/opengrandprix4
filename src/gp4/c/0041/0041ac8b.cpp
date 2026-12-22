@@ -52,10 +52,12 @@ static inline void callHelper(gp4::Regs* r, uint32_t address) {
 }
 
 // After the lane change was considered: sets bit 4 of byte +0x6f ("wants to change") or moves the
-// level at +0x72 by one step and clears it, depending on byte DAT_00622424. Both end with the
+// level at +0x72 by one step and clears it, depending on byte g_bCarPerfTab_PrecomputeActive. Both end with the
 // flags of the last "or"/"and" on +0x6f.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bCarPerfTab_PrecomputeActive.
 // FUNCTION: GP4 0x0041ac8b
-void __cdecl FUN_0041ac8b(gp4::Regs* r) {
+void __cdecl AutoGear_DecideShiftAiOrPerfTab_ESI(gp4::Regs* r) {
     uint8_t* self = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint8_t& flags6f = GP4_FIELD(uint8_t, self, 0x6f);
     int8_t& level = GP4_FIELD(int8_t, self, 0x72);
@@ -210,4 +212,4 @@ void __cdecl FUN_0041ac8b(gp4::Regs* r) {
         setFlags(r, logicFlags(flags6f, 8));
     }
 }
-GP4_IMPL(0x0041ac8b, FUN_0041ac8b, "regs(eax:u32, edx:u32, ebx:u32, esi:ptr[0x250]:bytes) -> (eax, edx, ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0041ac8b, AutoGear_DecideShiftAiOrPerfTab_ESI, "regs(eax:u32, edx:u32, ebx:u32, esi:ptr[0x250]:bytes) -> (eax, edx, ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

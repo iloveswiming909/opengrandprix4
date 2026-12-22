@@ -19,10 +19,11 @@ static inline uint32_t cmpFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00414f09
 // Clamps eax to a three-way step: >= 0x2000 -> 0x4000, >= -0x2000 -> 0, else -0x4000.
 // The flags left behind are those of the last compare executed (the movs keep them).
-void __cdecl FUN_00414f09(gp4::Regs* r) {
+void __cdecl Input_QuantizeToSwitched_EAX(gp4::Regs* r) {
     const int32_t value = static_cast<int32_t>(r->eax);
     uint32_t result;
     uint32_t flags;
@@ -39,4 +40,4 @@ void __cdecl FUN_00414f09(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00414f09, FUN_00414f09, "regs(eax:i32[-0x4000..0x4000]) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00414f09, Input_QuantizeToSwitched_EAX, "regs(eax:i32[-0x4000..0x4000]) -> (eax, cf, pf, af, zf, sf, of)")

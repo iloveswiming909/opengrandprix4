@@ -25,12 +25,14 @@ static inline uint32_t mulShift14(int32_t a, int32_t b, uint32_t* high) {
     return static_cast<uint32_t>(static_cast<uint64_t>(product) >> 14);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nSteerHelpOld_GripFactor_NoReader, g_nSteerHelpOld_GripUseMaxCut, g_nSteerHelpOld_GripUseSlope, g_nSteerHelpOld_GripUseStart, g_nSteerHelp_FrontSideGripUse.
 // FUNCTION: GP4 0x0041b433
 // Runs 0x00419220 (esi = the record it expects; it leaves eax/edx/ebp and the weighted
-// average in DAT_0060351c), then DAT_0060352c = 0x4000 - min(((max(DAT_0060351c - DAT_00603520, 0))^2 >> 14)
-// * DAT_00603524 >> 14, DAT_00603528). Leaves eax = that value, edx = high dword of the last
+// average in g_nSteerHelp_FrontSideGripUse), then g_nSteerHelpOld_GripFactor_NoReader = 0x4000 - min(((max(g_nSteerHelp_FrontSideGripUse - g_nSteerHelpOld_GripUseStart, 0))^2 >> 14)
+// * g_nSteerHelpOld_GripUseSlope >> 14, g_nSteerHelpOld_GripUseMaxCut). Leaves eax = that value, edx = high dword of the last
 // product, ebp from the callee and the flags of the final "add eax, 0x4000".
-void __cdecl FUN_0041b433(gp4::Regs* r) {
+void __cdecl SteerHelpOld_Dead_GripUseFactor(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -56,4 +58,4 @@ void __cdecl FUN_0041b433(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | additionFlags32(negated, 0x4000u);
 }
-GP4_IMPL(0x0041b433, FUN_0041b433, "regs(esi:ptr[0x2fc]:layout=rec_00419220) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_00419220")
+GP4_IMPL(0x0041b433, SteerHelpOld_Dead_GripUseFactor, "regs(esi:ptr[0x2fc]:layout=rec_00419220) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_00419220")

@@ -40,13 +40,14 @@ static inline int32_t maxAbs3(int32_t a, int32_t b, int32_t c, int32_t* last) {
     return best;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00421b34
 // Sets the byte at 0x0060827c to 1 when at least three entries are present (0x00608274) and the
 // largest |component| of each of three signed triples (0x00607f34.., 0x00607f40.., 0x006081d4..)
 // is below its limit (0x0060805c, 0x00608060, 0x00608064); otherwise 3.
 // Leaves eax = the last tested maximum (or the count), edx = the last |component| and the flags
 // of the last cmp.
-void __cdecl FUN_00421b34(gp4::Regs* r) {
+void __cdecl RigidBody_UpdateSleepStateFromVelocities(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x0060827c) = 3;
 
     const int32_t count = GP4_GLOBAL(int32_t, 0x00608274);
@@ -84,4 +85,4 @@ void __cdecl FUN_00421b34(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00421b34, FUN_00421b34, "regs(edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00421b34, RigidBody_UpdateSleepStateFromVelocities, "regs(edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -5,8 +5,9 @@
 // 0x425431, 0x4236f1, 0x423a18, 0x423816 (only when 0x60827f is nonzero), 0x423ff7 until the byte
 // 0x62596b is 0xff or the counter 0x607fa8 runs out, and finishes with 0x4233ab. Registers and
 // flags flow from routine to routine, so the final state is that left by 0x4233ab.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004240ff
-void __cdecl FUN_004240ff(gp4::Regs* r) {
+void __cdecl RigidBody_RunSubstepLoop(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -56,4 +57,4 @@ void __cdecl FUN_004240ff(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x004240ff, FUN_004240ff, "regs(edx:u32, ebp:u32) -> (eax, ebx, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=layout=view_00609860+state_00424011+state_00421fc3+state_0042320a+divide_00609834+state_004240ff+gain_004240ff")
+GP4_IMPL(0x004240ff, RigidBody_RunSubstepLoop, "regs(edx:u32, ebp:u32) -> (eax, ebx, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=layout=view_00609860+state_00424011+state_00421fc3+state_0042320a+divide_00609834+state_004240ff+gain_004240ff")

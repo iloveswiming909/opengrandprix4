@@ -39,8 +39,9 @@ static __declspec(noinline) uint32_t addToRecord(uint8_t* records, uint32_t inde
 // at zero) and each byte, scaled by <<13 * [0x629e60] >> 14, is added to dword +0x38 of the four
 // 0x300-byte records at 0x6380d8; then 0x4208f3 and 0x4209ae. Registers and flags flow through
 // the callees, so the result is the state 0x4209ae leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00420c87
-void __cdecl FUN_00420c87(gp4::Regs* r) {
+void __cdecl Susp_RecalcForcesAndLoadsAtStepEnd_ESI(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -85,4 +86,4 @@ void __cdecl FUN_00420c87(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x00420c87, FUN_00420c87, "regs(esi:ptr[0x420]:bytes, ecx:u32, ebp:u32, edx:u32) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=spin_0041f28d+state_0041f613+recs_006380d8+state_004209ae")
+GP4_IMPL(0x00420c87, Susp_RecalcForcesAndLoadsAtStepEnd_ESI, "regs(esi:ptr[0x420]:bytes, ecx:u32, ebp:u32, edx:u32) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=spin_0041f28d+state_0041f613+recs_006380d8+state_004209ae")

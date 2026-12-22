@@ -19,11 +19,12 @@ static inline uint32_t compareFlags16(uint32_t left, uint32_t right) {
         | ((((left ^ right) & (left ^ result)) & 0x8000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00416559
 // Writes the word at +0x18 of the record in esi: the word at +0x0e when |word +0x9a| < 0x3ab, else the
-// angle FUN_00401240 returns for the dwords (x = +0xa4, y = +0xa8). In the first case eax keeps its high
+// angle Math_Atan2Fine_EAXx_EDXz_RetAX returns for the dwords (x = +0xa4, y = +0xa8). In the first case eax keeps its high
 // half and the flags are those of "cmp ax, 0x3ab"; in the second eax/edx/flags come from the callee.
-void __cdecl FUN_00416559(gp4::Regs* r) {
+void __cdecl Car_UpdateTravelHeading_ESI(gp4::Regs* r) {
     uint8_t* body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     uint32_t magnitude = GP4_FIELD(uint16_t, body, 0x9a);
@@ -51,4 +52,4 @@ void __cdecl FUN_00416559(gp4::Regs* r) {
     r->edx = angle.edx;
     r->eflags = (r->eflags & ~0x8d5u) | (angle.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00416559, FUN_00416559, "regs(eax:u32, edx:u32, esi:ptr[0xb0]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00416559, Car_UpdateTravelHeading_ESI, "regs(eax:u32, edx:u32, esi:ptr[0xb0]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of)")

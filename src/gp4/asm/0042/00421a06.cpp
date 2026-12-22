@@ -30,6 +30,7 @@ static inline void setFlags(gp4::Regs& st, uint32_t flags) {
     st.eflags = (st.eflags & ~0x8d5u) | flags;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00421a06
 // Runs one pass of the render/projection pipeline for the object at esi (pushal/popal: every register is
 // preserved, the flags are those of the last flag writer). eax / edx are the two stage callbacks (stored at
@@ -37,7 +38,7 @@ static inline void setFlags(gp4::Regs& st, uint32_t flags) {
 // of the step count [0x607fa4] = (ecx + [0x608164] / 2) / max([0x608164], 1). The pass is skipped when the
 // mode byte [0x60827d] is zero, [0x60827c] == 2 and the object's dword +0x74 is -1. Every callee is run
 // with the register file (and the flags of the last compare) the original leaves it.
-void __cdecl FUN_00421a06(gp4::Regs* r) {
+void __cdecl RigidBody_RunSolver_EAXload_EDXstore(gp4::Regs* r) {
     gp4::Regs st = *r;
     st.st_in = 0;
     st.st_out = 0;
@@ -105,4 +106,4 @@ void __cdecl FUN_00421a06(gp4::Regs* r) {
     gp4::call_regs(GP4_GLOBAL(uint32_t, 0x00607fb4), st);
     r->eflags = (r->eflags & ~0x8d5u) | (st.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00421a06, FUN_00421a06, "regs(eax:u32[0x42429d..0x42429d], ecx:u32[0..0x100], edx:u32[0x42430b..0x42430b], ebp:ptr[0x5d8]:layout=blk_00421a06, esi:ptr[0x7c]:layout=rec_00421a06) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=view_00609860+state_0042430b+state_00422ac2+state_00424011+state_00422397+recs_00621aa0+state_004250f1+state_00422bc9+state_00421fc3+state_0042320a+divide_00609834+state_004240ff+gain_004240ff+state_00421a06")
+GP4_IMPL(0x00421a06, RigidBody_RunSolver_EAXload_EDXstore, "regs(eax:u32[0x42429d..0x42429d], ecx:u32[0..0x100], edx:u32[0x42430b..0x42430b], ebp:ptr[0x5d8]:layout=blk_00421a06, esi:ptr[0x7c]:layout=rec_00421a06) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=view_00609860+state_0042430b+state_00422ac2+state_00424011+state_00422397+recs_00621aa0+state_004250f1+state_00422bc9+state_00421fc3+state_0042320a+divide_00609834+state_004240ff+gain_004240ff+state_00421a06")

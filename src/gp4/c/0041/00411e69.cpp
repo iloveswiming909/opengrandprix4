@@ -22,14 +22,15 @@ static inline uint32_t cmpFlags(uint32_t a, uint32_t b) {
            ((((a ^ b) & (a ^ result)) >> 31) != 0u ? kOF : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00411e69
 // ecx = wheel index (0x158-byte records at 0x00601510; 0/1 use the front table 0x0062f5e0, 2/3 the
 // rear table 0x0062f808). st0 = A, st1 = B on entry. With t = the table and rec the record:
 //   rec+0xa0 = sin(atan(t.f48 * B) * [0x006f2a5c]) * (cos(atan(t.f50 * A)) * rec.f98)
 //   rec+0xa8 = cos(atan((A - t.f28) * t.f20)) * t.f18
 //   rec+0xb0 = cos(atan((B + t.f10) * rec.a8) * t.f08) / cos(atan(rec.a8 * t.f10) * t.f08)
-// and returns FUN_00411cc4(A) * rec.b0 + rec.a0 in st0.
-void __cdecl FUN_00411e69(gp4::Regs* r) {
+// and returns Tyre_Pacejka_PureLateralForce_ECX(A) * rec.b0 + rec.a0 in st0.
+void __cdecl Tyre_Pacejka_LateralForceCombined_ECX(gp4::Regs* r) {
     using namespace gp4::x87;
     const uint32_t index = r->ecx;
     const uint32_t rec = static_cast<uint32_t>(static_cast<uint64_t>(index) * 0x158u) + 0x00601510u;
@@ -69,4 +70,4 @@ void __cdecl FUN_00411e69(gp4::Regs* r) {
     r->edx = call.edx;
     r->eflags = call.eflags;
 }
-GP4_IMPL(0x00411e69, FUN_00411e69, "regs(ecx:u32[0..3], st0:f64, st1:f64) -> (eax, edx, st0, cf, pf, af, zf, sf, of); globals=layout=tyre_00601510")
+GP4_IMPL(0x00411e69, Tyre_Pacejka_LateralForceCombined_ECX, "regs(ecx:u32[0..3], st0:f64, st1:f64) -> (eax, edx, st0, cf, pf, af, zf, sf, of); globals=layout=tyre_00601510")

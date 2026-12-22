@@ -36,10 +36,11 @@ static inline void div64by32(uint32_t hi, uint32_t lo, uint32_t divisor, uint32_
     *remainder = rem;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004192a8
 // Returns eax = signed ratio |a * k| * |b| / |c| (clamped to 0x200, sign from the three operands)
 // with CF set when the clamped magnitude is below the threshold [0x6034c0].
-void __cdecl FUN_004192a8(gp4::Regs* r) {
+void __cdecl SteerHelp_CalcNewtonStep_RetEAX_CF(gp4::Regs* r) {
     // eax = ([0x6036a8] - [0x6036ac]) * [0x60368c] >> 14
     const uint32_t delta = GP4_GLOBAL(uint32_t, 0x006036a8) - GP4_GLOBAL(uint32_t, 0x006036ac);
     const int64_t product = static_cast<int64_t>(static_cast<int32_t>(delta)) * GP4_GLOBAL(int32_t, 0x0060368c);
@@ -103,4 +104,4 @@ void __cdecl FUN_004192a8(gp4::Regs* r) {
     r->ebp = ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004192a8, FUN_004192a8, "regs() -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004192a8, SteerHelp_CalcNewtonStep_RetEAX_CF, "regs() -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

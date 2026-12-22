@@ -15,14 +15,16 @@ static inline uint32_t sarBy8Flags(int32_t value) {
         | (result == 0u ? 0x40u : 0u) | ((result & 0x80000000u) != 0u ? 0x80u : 0u);
 }
 
-// Steps the position DAT_00623c34 by a correction towards the target DAT_006258a8 (computed by
-// 0x0041bce9), limited to DAT_00623c2c..DAT_00623c30, and stores position >> 8 as a word at +0x62
-// of the record in esi. DAT_006258c8 is the pending offset (position - target); 0x0041bd28
+// Steps the position g_nEngine_RpmWork_x256 by a correction towards the target g_nDrive_WheelSideRpm_x256 (computed by
+// 0x0041bce9), limited to g_nEngine_MinRpm_x256..g_nEngine_MaxRpm_x256, and stores position >> 8 as a word at +0x62
+// of the record in esi. g_nEngine_RpmDiffWork_x256 is the pending offset (position - target); 0x0041bd28
 // supplies a correction that is added with overflow protection to a non-zero offset (or plainly
-// when DAT_006258dc is 0xff and the offset is zero). eax = position >> 8, edx and ebx are what the
+// when g_bClutch_Slipping is 0xff and the offset is zero). eax = position >> 8, edx and ebx are what the
 // last callee left (or the xor tests of the overflow check); the flags are those of the final sar.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bClutch_Slipping, g_nDrive_WheelSideRpm_x256, g_nEngine_MaxRpm_x256, g_nEngine_MinRpm_x256, g_nEngine_RpmDiffWork_x256, g_nEngine_RpmWork_x256.
 // FUNCTION: GP4 0x0041bd56
-void __cdecl FUN_0041bd56(gp4::Regs* r) {
+void __cdecl Engine_UpdateRpmFullModel_ESI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     gp4::call_regs(0x0041bce9, *r);
 
@@ -83,4 +85,4 @@ void __cdecl FUN_0041bd56(gp4::Regs* r) {
     GP4_FIELD(uint16_t, record, 0x62) = static_cast<uint16_t>(r->eax);
     r->eflags = (r->eflags & ~0x8d5u) | sarBy8Flags(position);
 }
-GP4_IMPL(0x0041bd56, FUN_0041bd56, "regs(esi:ptr[0x6a]:bytes) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=layout=state_0041bce9+state_0041bd28+state_0041bd56")
+GP4_IMPL(0x0041bd56, Engine_UpdateRpmFullModel_ESI, "regs(esi:ptr[0x6a]:bytes) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=layout=state_0041bce9+state_0041bd28+state_0041bd56")

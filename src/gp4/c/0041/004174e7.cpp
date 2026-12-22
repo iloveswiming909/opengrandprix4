@@ -1,14 +1,16 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nAero_DragForceGround_X, g_nAero_DragForceX, g_nAero_DragForceY, g_nAero_DragForceZ, g_nAero_FrontAxleForce, g_nAero_FrontAxleForceGround_X, g_nAero_RearAxleForce, g_nAero_RearAxleForceGround_X, g_nRotVec_Body_X, g_nRotVec_Ground_X.
 // FUNCTION: GP4 0x004174e7
-// Runs the 3x3 transform 0x00401adc (input vector DAT_00623e18/1c/20, result
-// DAT_00623e24/28/2c) on three vectors and stores the results:
-//   (DAT_00638d04, DAT_00638d08, DAT_00638d0c) -> DAT_00637fa4/a8/ac
-//   (0, DAT_00637f40, 0)                       -> DAT_00637fb0/b4/b8
-//   (0, DAT_00637f44, 0)                       -> DAT_00637fbc/c0/c4
+// Runs the 3x3 transform 0x00401adc (input vector g_nRotVec_Body_X/1c/20, result
+// g_nRotVec_Ground_X/28/2c) on three vectors and stores the results:
+//   (g_nAero_DragForceX, g_nAero_DragForceY, g_nAero_DragForceZ) -> g_nAero_DragForceGround_X/a8/ac
+//   (0, g_nAero_RearAxleForce, 0)                       -> g_nAero_RearAxleForceGround_X/b4/b8
+//   (0, g_nAero_FrontAxleForce, 0)                       -> g_nAero_FrontAxleForceGround_X/c0/c4
 // eax, edx, ebp and the flags are left as the last 0x00401adc call leaves them (eax is
 // the last result dword).
-void __cdecl FUN_004174e7(gp4::Regs* r) {
+void __cdecl Aero_RotateForcesToGroundFrame(gp4::Regs* r) {
     gp4::Regs call = *r;
     call.st_in = 0;
     call.st_out = 0;
@@ -43,4 +45,4 @@ void __cdecl FUN_004174e7(gp4::Regs* r) {
     r->ebp = call.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (call.eflags & 0x8d5u);
 }
-GP4_IMPL(0x004174e7, FUN_004174e7, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004174e7, Aero_RotateForcesToGroundFrame, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -1,9 +1,10 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042430b
 // Copies twelve dwords of staged state (0x00607f28..0x00607f54) into the record whose pointer
 // is stored at 0x00609744, rearranging the field order.
-void __cdecl FUN_0042430b(gp4::Regs* r) {
+void __cdecl PhysBody_StoreSolverStateIntoSlot_Callback(gp4::Regs* r) {
     uint8_t* dest = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(GP4_GLOBAL(uint32_t, 0x00609744)));
     GP4_FIELD(uint32_t, dest, 0x00) = GP4_GLOBAL(uint32_t, 0x00607f28);
     GP4_FIELD(uint32_t, dest, 0x04) = GP4_GLOBAL(uint32_t, 0x00607f2c);
@@ -20,4 +21,4 @@ void __cdecl FUN_0042430b(gp4::Regs* r) {
     r->esi = reinterpret_cast<uintptr_t>(dest);
     r->eax = GP4_GLOBAL(uint32_t, 0x00607f48);
 }
-GP4_IMPL(0x0042430b, FUN_0042430b, "regs() -> (eax, esi); globals=layout=state_0042430b")
+GP4_IMPL(0x0042430b, PhysBody_StoreSolverStateIntoSlot_Callback, "regs() -> (eax, esi); globals=layout=state_0042430b")

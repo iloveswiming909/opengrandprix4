@@ -36,6 +36,7 @@ static __declspec(noinline) const Unknown_00639204* workingRecord() {
     return GP4_ARRAY(Unknown_00639204, 0x00639204);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00412c29
 // Re-places the car in esi (and its segment pointers +0x1c/+0x1b8) on the track when the pending
 // advance [0x00601c28] is nonzero and the working record's segment [0x00639220] lies below the pit
@@ -46,7 +47,7 @@ static __declspec(noinline) const Unknown_00639204* workingRecord() {
 // (with the lap wrap [0x00866ec4] / pit end [0x00866ef8] rules), the remainder is stored at +0x66 and
 // the blend 0x004035c3 recomputes +0x90; eax/edx are the two words, ecx the saved ecx. ebx is
 // restored; ebp = [0x00639220]; flags are those of the last compare or of 0x004035c3.
-void __cdecl FUN_00412c29(gp4::Regs* r) {
+void __cdecl SteerAI_EnforceMinTargetDist_EDI(gp4::Regs* r) {
     const uint32_t advance = GP4_GLOBAL(uint32_t, 0x00601c28);
     if (advance == 0u) {
         r->eflags = (r->eflags & ~0x8d5u) | logicFlags32(advance);
@@ -139,4 +140,4 @@ void __cdecl FUN_00412c29(gp4::Regs* r) {
     r->ebp = blend.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (blend.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00412c29, FUN_00412c29, "regs(eax:u32, ecx:u32, edx:u32, ebp:u32, esi:ptr[0x29c]:layout=car_00431ffb+car_004035c3, edi:rec[0x8943a0,0x160,0..17]) -> (eax, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+state_00412c29")
+GP4_IMPL(0x00412c29, SteerAI_EnforceMinTargetDist_EDI, "regs(eax:u32, ecx:u32, edx:u32, ebp:u32, esi:ptr[0x29c]:layout=car_00431ffb+car_004035c3, edi:rec[0x8943a0,0x160,0..17]) -> (eax, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00403800+ring_008943a0+records_008943a0+div_00403bb6+side_00601ba6+words_008943a0+state_00431ffb+widths_00852c44+state_00412c29")

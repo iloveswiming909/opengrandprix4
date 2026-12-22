@@ -37,12 +37,14 @@ struct Unknown_00417d32_Source {
     uint32_t Unknown40;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bWheels_AnyBrokenOrMissing, g_nWheel_MissingDropOffset.
 // FUNCTION: GP4 0x00417d32
 // For each of four bits in the dword at esi+0x40 (0x10000, 0x4000, 0x200, 0x80, in that order) that
-// is set: stores the stamp DAT_00601e14 into the matching slot of the record array at 0x006380d8,
-// sets bit 5 of that slot's status byte and sets DAT_00601f1d to 0xff. Leaves ebx = 0x006380d8,
+// is set: stores the stamp g_nWheel_MissingDropOffset into the matching slot of the record array at 0x006380d8,
+// sets bit 5 of that slot's status byte and sets g_bWheels_AnyBrokenOrMissing to 0xff. Leaves ebx = 0x006380d8,
 // eax = the stamp, ecx = the dword; the flags are those of the last OR/TEST executed.
-void __cdecl FUN_00417d32(gp4::Regs* r) {
+void __cdecl CarParts_SetMissingWheelOffsetAndNoContact_ESI(gp4::Regs* r) {
     static const uint32_t masks[4] = {0x10000u, 0x4000u, 0x200u, 0x80u};
     const Unknown_00417d32_Source* source =
         reinterpret_cast<const Unknown_00417d32_Source*>(static_cast<uintptr_t>(r->esi));
@@ -69,4 +71,4 @@ void __cdecl FUN_00417d32(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00417d32, FUN_00417d32, "regs(esi:ptr[0x48]:bytes) -> (eax, ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00417d32, CarParts_SetMissingWheelOffsetAndNoContact_ESI, "regs(esi:ptr[0x48]:bytes) -> (eax, ebx, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

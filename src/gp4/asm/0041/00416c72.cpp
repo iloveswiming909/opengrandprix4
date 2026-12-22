@@ -9,12 +9,14 @@ struct Unknown_00416c72 {
     int32_t Unknown30;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nWheel_SlipRefSpeed.
 // FUNCTION: GP4 0x00416c72
-// Stores min((|[ebx+0x18]| << 18) / max(DAT_006034a4, (|[ebx+0x18]| >> 14) + 1), 0x400000) at [ebx+0x20]
+// Stores min((|[ebx+0x18]| << 18) / max(g_nWheel_SlipRefSpeed, (|[ebx+0x18]| >> 14) + 1), 0x400000) at [ebx+0x20]
 // and the angle (0x00401240) of the vector (x = [ebx+0x18], y = +-divisor, negated when [ebx+0x1c] is
 // negative) as a sign-extended word at [ebx+0x30]. eax = that angle, edx = y, ebp = divisor; the flags
 // are those the angle routine leaves.
-void __cdecl FUN_00416c72(gp4::Regs* r) {
+void __cdecl WheelOld_CalcSideSlipInt_EBX_Dead(gp4::Regs* r) {
     Unknown_00416c72* body = reinterpret_cast<Unknown_00416c72*>(static_cast<uintptr_t>(r->ebx));
 
     const uint32_t x = body->Unknown18;
@@ -55,4 +57,4 @@ void __cdecl FUN_00416c72(gp4::Regs* r) {
     r->ebp = divisor;
     r->eflags = (r->eflags & ~0x8d5u) | (call.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00416c72, FUN_00416c72, "regs(ebx:ptr[0x40]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00416c72, WheelOld_CalcSideSlipInt_EBX_Dead, "regs(ebx:ptr[0x40]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

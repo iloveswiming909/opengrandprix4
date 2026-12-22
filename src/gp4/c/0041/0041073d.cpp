@@ -37,16 +37,18 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
         | ((~(left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_anSusp_RefLength_4, g_anSusp_TyreStiffness_4, g_nCarBody_PitchRelGround, g_nCarPhys_FrontArmHalfPi, g_nCarPhys_RearArmHalfPi.
 // FUNCTION: GP4 0x0041073d
 // esi = wheel body. 0x0041062a refreshes the four loads at +0x2ec; then for wheel w = 0..3:
-//   [+0x31c+4w] = (load << 10) / DAT_00601d9c[w]
+//   [+0x31c+4w] = (load << 10) / g_anSusp_TyreStiffness_4[w]
 //   [+0x32c+4w] = ((load << 6) / [+0x2cc+4w]) << 4
-//   [+0x2fc+4w] = DAT_00601df4[w] - [+0x32c+4w] - [+0x31c+4w] - [+0x33c+4w] + [+0x37c+4w]
+//   [+0x2fc+4w] = g_anSusp_RefLength_4[w] - [+0x32c+4w] - [+0x31c+4w] - [+0x33c+4w] + [+0x37c+4w]
 //                 + (+0x2c4 of the 0x300-byte record w at 0x006380d8)
 // and +0x30c, +0x34c are cleared. The mean of wheels 2/3 minus the mean of wheels 0/1 is clamped to
-// +-0x80000, shifted left 26 and divided by DAT_00638da8 + DAT_00638da4; the quotient is added to
-// DAT_00638034. pushal/popal around everything: registers unchanged, flags of that final add.
-void __cdecl FUN_0041073d(gp4::Regs* r) {
+// +-0x80000, shifted left 26 and divided by g_nCarPhys_FrontArmHalfPi + g_nCarPhys_RearArmHalfPi; the quotient is added to
+// g_nCarBody_PitchRelGround. pushal/popal around everything: registers unchanged, flags of that final add.
+void __cdecl Susp_SettleCarOnSuspension_ESI(gp4::Regs* r) {
     Unknown_0041073d* body = reinterpret_cast<Unknown_0041073d*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs refresh = *r;
@@ -93,4 +95,4 @@ void __cdecl FUN_0041073d(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | addFlags32(before, quotient);
 }
-GP4_IMPL(0x0041073d, FUN_0041073d, "regs(esi:ptr[0x3a0]:layout=rec_004105c7+rec_004195e1+car_00402db6, edi:rec[0x8943a0,0x160,0..25]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00405489+state_004105c7+recs_006380d8+integ_004200a7+engine_00413606+ring_008943a0+bank_004279ab+state_0041062a+tune_004057cf")
+GP4_IMPL(0x0041073d, Susp_SettleCarOnSuspension_ESI, "regs(esi:ptr[0x3a0]:layout=rec_004105c7+rec_004195e1+car_00402db6, edi:rec[0x8943a0,0x160,0..25]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00405489+state_004105c7+recs_006380d8+integ_004200a7+engine_00413606+ring_008943a0+bank_004279ab+state_0041062a+tune_004057cf")

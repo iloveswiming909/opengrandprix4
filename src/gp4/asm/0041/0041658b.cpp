@@ -18,12 +18,14 @@ static inline uint32_t additionFlags32(uint32_t left, uint32_t right) {
         | ((~(left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_wCarPhys_BodySlipAngle.
 // FUNCTION: GP4 0x0041658b
-// Stores into the word at DAT_00639642 the difference (high word of the dword at 0x638030, sign extended)
+// Stores into the word at g_wCarPhys_BodySlipAngle the difference (high word of the dword at 0x638030, sign extended)
 // minus an angle: that same high word when |word +0x9a of the record in esi| < 0x3ab (difference 0), else
-// the angle FUN_00401240 returns for the dwords at 0x63804c / 0x638054. Leaves eax = the difference,
+// the angle Math_Atan2Fine_EAXx_EDXz_RetAX returns for the dwords at 0x63804c / 0x638054. Leaves eax = the difference,
 // ebp = the high word, edx = 0x638054 in the second case (else unchanged), flags of the final "add eax, ebp".
-void __cdecl FUN_0041658b(gp4::Regs* r) {
+void __cdecl CarPhys_CalcBodySlipAngle(gp4::Regs* r) {
     uint8_t* body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t reference = static_cast<uint32_t>(GP4_GLOBAL(int32_t, 0x00638030) >> 16);
 
@@ -54,4 +56,4 @@ void __cdecl FUN_0041658b(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | additionFlags32(negated, reference);
 }
-GP4_IMPL(0x0041658b, FUN_0041658b, "regs(edx:u32, esi:ptr[0xa4]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0041658b, CarPhys_CalcBodySlipAngle, "regs(edx:u32, esi:ptr[0xa4]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

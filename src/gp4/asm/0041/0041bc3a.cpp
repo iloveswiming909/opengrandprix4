@@ -36,15 +36,17 @@ struct Unknown_0041bc3a_Ebx {
     int32_t Unknown55C;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bClutch_Slipping, g_bLaunch_Active, g_nClutch_LockedTorque, g_nClutch_MaxTorque, g_nClutch_Torque, g_nDrive_DrivelineInertiaAtWheels, g_nDrive_EngineInertiaAtWheels, g_nDrive_RearWheelInertia, g_nEngine_DriveTorque_x256, g_nGear_TotalRatioQ14, g_nThrottleHelp_FactorQ14.
 // FUNCTION: GP4 0x0041bc3a
-// Weighted mean of two terms stored to DAT_006258b0 and, clamped to +-DAT_006258b4, to DAT_006258ac
-// (DAT_006258dc = 0xff when the clamp applied, else 0):
-//   q1 = ((ebx[0x25c] + ebx[0x55c]) << 14) / DAT_00623b6c         (ecx = high dword of q1 * DAT_00623b0c)
-//   v  = DAT_0062474c, scaled by DAT_0062fb54 (Q14) when byte DAT_0062fb4a == 0
-//   q2 = (v * (2*DAT_00623af4 + DAT_00623b10) - q1 * DAT_00623b0c) / (2*DAT_00623af4 + DAT_00623b0c + DAT_00623b10)
+// Weighted mean of two terms stored to g_nClutch_LockedTorque and, clamped to +-g_nClutch_MaxTorque, to g_nClutch_Torque
+// (g_bClutch_Slipping = 0xff when the clamp applied, else 0):
+//   q1 = ((ebx[0x25c] + ebx[0x55c]) << 14) / g_nGear_TotalRatioQ14         (ecx = high dword of q1 * g_nDrive_EngineInertiaAtWheels)
+//   v  = g_nEngine_DriveTorque_x256, scaled by g_nThrottleHelp_FactorQ14 (Q14) when byte g_bLaunch_Active == 0
+//   q2 = (v * (2*g_nDrive_RearWheelInertia + g_nDrive_DrivelineInertiaAtWheels) - q1 * g_nDrive_EngineInertiaAtWheels) / (2*g_nDrive_RearWheelInertia + g_nDrive_EngineInertiaAtWheels + g_nDrive_DrivelineInertiaAtWheels)
 // eax = q2 or the signed clamp, edx = |q2|, ebp = the divisor. The flags are those of the last cmp,
 // or of the test/neg of the clamp path.
-void __cdecl FUN_0041bc3a(gp4::Regs* r) {
+void __cdecl Clutch_CalcTorque_EBX(gp4::Regs* r) {
     const Unknown_0041bc3a_Ebx* body = reinterpret_cast<const Unknown_0041bc3a_Ebx*>(static_cast<uintptr_t>(r->ebx));
 
     const int32_t sum = static_cast<int32_t>(static_cast<uint32_t>(body->Unknown25C) + static_cast<uint32_t>(body->Unknown55C));
@@ -103,4 +105,4 @@ void __cdecl FUN_0041bc3a(gp4::Regs* r) {
     r->ebp = divisor;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041bc3a, FUN_0041bc3a, "regs(ebx:ptr[0x564]:layout=rec_0041bbef) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0041bbef+state_0041bd28+state_0041b950+div_0041bc3a")
+GP4_IMPL(0x0041bc3a, Clutch_CalcTorque_EBX, "regs(ebx:ptr[0x564]:layout=rec_0041bbef) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0041bbef+state_0041bd28+state_0041b950+div_0041bc3a")

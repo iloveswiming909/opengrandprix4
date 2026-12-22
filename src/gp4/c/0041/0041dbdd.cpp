@@ -32,8 +32,9 @@ enum PathKind { PathOutside, PathFull, PathPartial };
 // 0x00403337 blend, plus a 0x0041d9eb term when its code is 5). The result is clamped to
 // +-[0x627840] (the excess goes to 0x623e34), shifted left by 4 into 0x602004, and the low byte
 // of the path's code goes to 0x601f1e. edi is saved and restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041dbdd
-void __cdecl FUN_0041dbdd(gp4::Regs* r) {
+void __cdecl GroundContact_CalcSurfaceTypeAndBumpOffset_EDI(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00623e30) = GP4_GLOBAL(uint32_t, 0x006278c0);
     GP4_GLOBAL(uint32_t, 0x00623e38) = GP4_GLOBAL(uint32_t, 0x006278c8);
     GP4_GLOBAL(uint32_t, 0x00627834) = GP4_GLOBAL(uint32_t, 0x00623e34);
@@ -160,4 +161,4 @@ void __cdecl FUN_0041dbdd(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | shlFlags32(value, 4u);
 }
-GP4_IMPL(0x0041dbdd, FUN_0041dbdd, "regs(edi:rec[0x8943a0,0x160,0..11]) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0041dbb0+records_008943a0+state_0040342a+tbl_00868598+trackgeo_008943a0+ring_008943a0+state_0040759e+steps_0041dada+state_0041d996+state_0041d9b6+mesh_00453330+state_0041d9eb+state_0041da34")
+GP4_IMPL(0x0041dbdd, GroundContact_CalcSurfaceTypeAndBumpOffset_EDI, "regs(edi:rec[0x8943a0,0x160,0..11]) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0041dbb0+records_008943a0+state_0040342a+tbl_00868598+trackgeo_008943a0+ring_008943a0+state_0040759e+steps_0041dada+state_0041d996+state_0041d9b6+mesh_00453330+state_0041d9eb+state_0041da34")

@@ -24,8 +24,9 @@ static inline uint32_t subFlags(uint32_t left, uint32_t right) {
 // new = (old * (0x4000 - w) + q * w) / 2^14 rounded, with w = ([0x60384c] * [0x006030dc]) >> 14,
 // clamped to [[0x006030e0], [0x006030e4]] (signed). eax = result, ecx = 0x4000 - w, edx/ebp = high
 // halves of the 64-bit sums; the flags are those of the last `cmp eax, [0x006030e4]`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041325b
-void __cdecl FUN_0041325b(gp4::Regs* r) {
+void __cdecl CarPhys_UpdateSmoothedFrontLoadShare_ESI(gp4::Regs* r) {
     uint8_t* body = reinterpret_cast<uint8_t*>(r->esi);
 
     const uint32_t numerator = GP4_FIELD(uint32_t, body, 0x2f4) + GP4_FIELD(uint32_t, body, 0x2f8);
@@ -65,4 +66,4 @@ void __cdecl FUN_0041325b(gp4::Regs* r) {
     r->ebp = static_cast<uint32_t>(towards >> 32);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041325b, FUN_0041325b, "regs(esi:ptr[0x300]:layout=rec_0041325b) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0041325b, CarPhys_UpdateSmoothedFrontLoadShare_ESI, "regs(esi:ptr[0x300]:layout=rec_0041325b) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

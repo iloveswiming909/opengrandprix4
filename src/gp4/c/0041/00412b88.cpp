@@ -27,8 +27,9 @@ struct Unknown_00412b88 {
 // Finds the first of the two (0x00601c38[k], 0x00601c40[k]) thresholds that the record's slot
 // index (0x00432c21) and its word at +0x96 fall under; edx = k, or -1 when none does. eax and ecx
 // are saved and restored; the flags are those of the last compare.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00412b88
-void __cdecl FUN_00412b88(gp4::Regs* r) {
+void __cdecl PitBox_GetApproachDistClass_ESI_RetEDX(gp4::Regs* r) {
     const Unknown_00412b88* body = reinterpret_cast<const Unknown_00412b88*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs callee = *r;
@@ -63,4 +64,4 @@ void __cdecl FUN_00412b88(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(slot);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00412b88, FUN_00412b88, "regs(esi:ptr[0x105]:layout=rec_00412b88) -> (edx, cf, pf, af, zf, sf, of); globals=layout=state_00412b88")
+GP4_IMPL(0x00412b88, PitBox_GetApproachDistClass_ESI_RetEDX, "regs(esi:ptr[0x105]:layout=rec_00412b88) -> (edx, cf, pf, af, zf, sf, of); globals=layout=state_00412b88")

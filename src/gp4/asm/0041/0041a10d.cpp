@@ -26,12 +26,13 @@ static inline uint32_t cmpFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041a10d
 // Angle (0x401315) of the vector (half the signed sum of the two groups of four dwords at
 // +0x2fc / +0x37c, [0x601348] << 4), stored at [0x62f890]; |angle| clamped to 0x4000 gives
 // [0x62f880] = 0x4000 below the threshold [0x62f884], else 0x4000 minus the scaled excess
 // ((|angle| - [0x62f884]) * [0x62f88c] >> 14), not below the floor [0x62f888].
-void __cdecl FUN_0041a10d(gp4::Regs* r) {
+void __cdecl Tyre_CalcRollGripFactor_ESI(gp4::Regs* r) {
     const Unknown_0041a10d* body = reinterpret_cast<const Unknown_0041a10d*>(r->esi);
 
     uint32_t sum = (uint32_t)body->Unknown2FC[0] - (uint32_t)body->Unknown37C[0];
@@ -81,4 +82,4 @@ void __cdecl FUN_0041a10d(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041a10d, FUN_0041a10d, "regs(esi:ptr[0x390]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0041a10d, Tyre_CalcRollGripFactor_ESI, "regs(esi:ptr[0x390]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

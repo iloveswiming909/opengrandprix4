@@ -19,8 +19,9 @@ static inline uint32_t logicFlags8(uint32_t value) {
 // value from 0x0041be40 is below [0x62fb7c] - [0x62fb80] - [0x62fb8c] and either bit 1 of +0x179 is already set or
 // the value is below [0x62fb90]; it then sets that bit and 0x0062fb4a = 0xff. Every other path (a too-large value
 // sets 0x007a8e01 through 0x0051f2c2 first) resets 0x0062fb78 = 0x4000, clears the bit and 0x0062fb4a.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041be61
-void __cdecl FUN_0041be61(gp4::Regs* r) {
+void __cdecl LaunchControl_UpdateStartPhase_ESI(gp4::Regs* r) {
     uint8_t* const car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     gp4::Regs c = *r;
     c.st_in = 0;
@@ -61,4 +62,4 @@ void __cdecl FUN_0041be61(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x0041be61, FUN_0041be61, "regs(eax:u32, esi:ptr[0x250]:layout=car_0041aea9) -> (eax, edx, ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0041b950+state_00416fce+state_0041242f")
+GP4_IMPL(0x0041be61, LaunchControl_UpdateStartPhase_ESI, "regs(eax:u32, esi:ptr[0x250]:layout=car_0041aea9) -> (eax, edx, ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0041b950+state_00416fce+state_0041242f")

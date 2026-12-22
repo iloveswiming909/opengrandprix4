@@ -20,13 +20,15 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
         | ((((left ^ result) & (right ^ result)) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
-// eax = angle (2^31/pi units). Rotates the vector (DAT_006082c8, 0) by that angle into DAT_006082d0 =
-// round(r cos) and DAT_006082cc = round(r sin), then fills a 0x28-byte record at edi (two 5-dword
-// halves) from the 5-dword point at ebx: x -/+ DAT_006082c4 at +0/+0x14, y + round(r cos) at
+// eax = angle (2^31/pi units). Rotates the vector (g_nWheelRim_Radius, 0) by that angle into g_nWheelRim_OffsY =
+// round(r cos) and g_nWheelRim_OffsZ = round(r sin), then fills a 0x28-byte record at edi (two 5-dword
+// halves) from the 5-dword point at ebx: x -/+ g_nWheelRim_HalfWidth at +0/+0x14, y + round(r cos) at
 // +4/+0x18, z + round(r sin) at +8/+0x1c, and dword +0x10 at +0x10/+0x24. Advances esi by 2 and edi
 // by 0x28; the flags are those of the final "add edi, 0x28"; eax ends as the dword at ebx+0x10.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nWheelRim_HalfWidth, g_nWheelRim_OffsY, g_nWheelRim_OffsZ, g_nWheelRim_Radius.
 // FUNCTION: GP4 0x0042286d
-void __cdecl FUN_0042286d(gp4::Regs* r) {
+void __cdecl RigidBody_WheelRim_AddPointPair_EAX(gp4::Regs* r) {
     const int32_t angle = static_cast<int32_t>(r->eax);
     uint8_t* source = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
@@ -61,4 +63,4 @@ void __cdecl FUN_0042286d(gp4::Regs* r) {
     r->edi += 0x28u;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags32(static_cast<uint32_t>(r->edi - 0x28u), 0x28u);
 }
-GP4_IMPL(0x0042286d, FUN_0042286d, "regs(eax:i32, ebx:ptr[0x18]:bytes, edi:ptr[0x30]:bytes, esi:u32) -> (eax, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0042286d, RigidBody_WheelRim_AddPointPair_EAX, "regs(eax:i32, ebx:ptr[0x18]:bytes, edi:ptr[0x30]:bytes, esi:u32) -> (eax, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

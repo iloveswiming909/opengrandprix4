@@ -8,11 +8,13 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (p & 1u) == 0u ? 0x04u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nRigidBody_ContactPointLoadMax, g_nRotVec_Body_Y.
 // FUNCTION: GP4 0x00421f53
-void __cdecl FUN_00421f53(gp4::Regs* r) {
+void __cdecl RigidBody_AccumContactLoad_EBX(gp4::Regs* r) {
     const int32_t* src = reinterpret_cast<const int32_t*>(static_cast<uintptr_t>(r->ebx));
 
-    // |DAT_00623e1c| clamped to DAT_00608038 (signed compare)
+    // |g_nRotVec_Body_Y| clamped to g_nRigidBody_ContactPointLoadMax (signed compare)
     int32_t step = GP4_GLOBAL(int32_t, 0x00623e1c);
     if (step < 0) step = static_cast<int32_t>(0u - static_cast<uint32_t>(step));
     if (step > GP4_GLOBAL(int32_t, 0x00608038)) step = GP4_GLOBAL(int32_t, 0x00608038);
@@ -58,5 +60,5 @@ void __cdecl FUN_00421f53(gp4::Regs* r) {
     r->ebp = static_cast<uint32_t>(step);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00421f53, FUN_00421f53,
+GP4_IMPL(0x00421f53, RigidBody_AccumContactLoad_EBX,
          "regs(ebx:ptr[0x10]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

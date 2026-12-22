@@ -4,8 +4,9 @@
 // upper half of eax is kept; the flags are those of the `test` that gave zero: ZF = PF = 1).
 // Otherwise the result and the flags are those of 0x00413170. Everything else is pushed and
 // popped, so only eax and the flags leave.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00413606
-void __cdecl FUN_00413606(gp4::Regs* r) {
+void __cdecl Steer_GetDriverSteerAngle_ESI_RetAX(gp4::Regs* r) {
     const uint8_t* record = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     if ((record[0xe6] & 8u) == 0u) {
         const uint32_t word = *reinterpret_cast<const uint16_t*>(record + 0x23a);
@@ -19,4 +20,4 @@ void __cdecl FUN_00413606(gp4::Regs* r) {
     r->eax = inner.eax;
     r->eflags = (r->eflags & ~0x8d5u) | (inner.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00413606, FUN_00413606, "regs(eax:u32, esi:ptr[0x242]:bytes, edi:rec[0x8943a0,0x160,0..29]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=ring_008943a0+words_00413090+engine_00413606")
+GP4_IMPL(0x00413606, Steer_GetDriverSteerAngle_ESI_RetAX, "regs(eax:u32, esi:ptr[0x242]:bytes, edi:rec[0x8943a0,0x160,0..29]) -> (eax, cf, pf, af, zf, sf, of); globals=layout=ring_008943a0+words_00413090+engine_00413606")

@@ -13,16 +13,18 @@ static inline uint32_t mulShr14(int32_t a, int32_t b) {
     return static_cast<uint32_t>(static_cast<uint64_t>(static_cast<int64_t>(a) * b) >> 14);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nAero_DownforceScaleQ14, g_nAero_FrontAxleForce, g_nAero_FrontRideHeightTerm, g_nAero_FrontShareOverride_NoWriter, g_nAero_LastDownforce_NoReader, g_nAero_RearAxleForce, g_nAero_RearRideHeightTerm.
 // FUNCTION: GP4 0x0040febd
-// Computes the two Q14 offsets DAT_00637f40 / DAT_00637f44 from the record at esi and the Q14
-// factor in ecx: after 0x0040fdfb has produced DAT_00637f58/5c from ecx, with V = dword [esi+0x164]
-// (also copied to DAT_006258e8) and W = word [esi+0x16a] (replaced first by the low word of
-// DAT_006258e4 when that is nonzero):
-//   DAT_00637f40 = (DAT_00637f58 - (((V * (0x4000 - W)) >> 14) * ecx >> 14)) * DAT_00601c74 >> 14
-//   DAT_00637f44 = (DAT_00637f5c - (((V * W) >> 14) * ecx >> 14)) * DAT_00601c74 >> 14
+// Computes the two Q14 offsets g_nAero_RearAxleForce / g_nAero_FrontAxleForce from the record at esi and the Q14
+// factor in ecx: after 0x0040fdfb has produced g_nAero_RearRideHeightTerm/5c from ecx, with V = dword [esi+0x164]
+// (also copied to g_nAero_LastDownforce_NoReader) and W = word [esi+0x16a] (replaced first by the low word of
+// g_nAero_FrontShareOverride_NoWriter when that is nonzero):
+//   g_nAero_RearAxleForce = (g_nAero_RearRideHeightTerm - (((V * (0x4000 - W)) >> 14) * ecx >> 14)) * g_nAero_DownforceScaleQ14 >> 14
+//   g_nAero_FrontAxleForce = (g_nAero_FrontRideHeightTerm - (((V * W) >> 14) * ecx >> 14)) * g_nAero_DownforceScaleQ14 >> 14
 // With bit 0 of [esi+0x8d] set both are cleared instead. eax/edx/flags are those of the last shrd
 // (or of the bit test in the cleared case); ebx, ebp and ecx are preserved.
-void __cdecl FUN_0040febd(gp4::Regs* r) {
+void __cdecl Aero_CalcAxleForces_ESI_ECX(gp4::Regs* r) {
     uint8_t* const rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     if ((GP4_FIELD(uint8_t, rec, 0x8d) & 1u) != 0u) {
@@ -66,4 +68,4 @@ void __cdecl FUN_0040febd(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(static_cast<uint64_t>(product) >> 32);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0040febd, FUN_0040febd, "regs(ecx:i32, esi:ptr[0x310]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0040febd, Aero_CalcAxleForces_ESI_ECX, "regs(ecx:i32, esi:ptr[0x310]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

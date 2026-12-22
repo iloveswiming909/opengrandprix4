@@ -14,6 +14,7 @@ static inline uint32_t mulShift(int32_t a, int32_t b, int shift) {
     return static_cast<uint32_t>(static_cast<uint64_t>(product) >> shift);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00415b00
 // Steering/pedal style rate limiter on a car record: d = word +0x264 - word +0x62 (target minus
 // current) is limited to +-(rate * 0x603854 >> 16), where the rate is picked by the signs and the
@@ -21,7 +22,7 @@ static inline uint32_t mulShift(int32_t a, int32_t b, int shift) {
 // 0x603abc / 0x603ab8). Returns eax = limited d + word +0x62 and edx = that sum scaled by
 // 0x603aa4 (Q14, at most 0x4000, divided by 8 while bit 0x10 is set). ebp is saved and restored;
 // the flags are those of the last test of bit 0x10 or of the sar by 3.
-void __cdecl FUN_00415b00(gp4::Regs* r) {
+void __cdecl EngineRev_StepTowardTargetRpm_ESI_RetEAX_EDX(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     int32_t rate = GP4_GLOBAL(int32_t, 0x00603a6c);
@@ -73,4 +74,4 @@ void __cdecl FUN_00415b00(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(scaled);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00415b00, FUN_00415b00, "regs(esi:ptr[0x26c]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00415b00, EngineRev_StepTowardTargetRpm_ESI_RetEAX_EDX, "regs(esi:ptr[0x26c]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

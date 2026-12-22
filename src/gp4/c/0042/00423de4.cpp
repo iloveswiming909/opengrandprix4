@@ -14,14 +14,16 @@ struct Unknown_00621aa0 {
 };
 static_assert(sizeof(Unknown_00621aa0) == 0x64, "record size");
 
-// For each of the DAT_00609864 records (0x64 bytes) at 0x00621aa0: advances the value at +0x3c by
-// (+0x50 * DAT_00607fa0) >> 11, averages old and new, scales that by DAT_00607fa0 >> 16 into
-// DAT_00608298 and rotates (DAT_0060829c, DAT_0060829c, DAT_00608298) with 0x00401f02 through the
+// For each of the g_nRigidBody_ContactCount records (0x64 bytes) at 0x00621aa0: advances the value at +0x3c by
+// (+0x50 * g_nRigidBody_SubstepDt) >> 11, averages old and new, scales that by g_nRigidBody_SubstepDt >> 16 into
+// g_nRigidBody_TmpVec_Z and rotates (g_nRigidBody_Zero_NoWriter, g_nRigidBody_Zero_NoWriter, g_nRigidBody_TmpVec_Z) with 0x00401f02 through the
 // body pointed to by +0x40; the rounded results are added to the record's x/y/z (+0/+4/+8).
-// Leaves eax = the last DAT_00623e2c, ecx = the count, edx = the last body, ebp = the last old +0x3c;
+// Leaves eax = the last g_nRotVec_Ground_Z, ecx = the count, edx = the last body, ebp = the last old +0x3c;
 // the flags are ZF|PF in every case (test of a zero count, or the final equal cmp).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nRigidBody_ContactCount, g_nRigidBody_SubstepDt, g_nRigidBody_TmpVec_Z, g_nRigidBody_Zero_NoWriter, g_nRotVec_Ground_Z.
 // FUNCTION: GP4 0x00423de4
-void __cdecl FUN_00423de4(gp4::Regs* r) {
+void __cdecl RigidBody_MoveContactObjects(gp4::Regs* r) {
     const uint32_t count = GP4_GLOBAL(uint32_t, 0x00609864);
     if (count != 0u) {
         Unknown_00621aa0* record = GP4_ARRAY(Unknown_00621aa0, 0x00621aa0);
@@ -63,4 +65,4 @@ void __cdecl FUN_00423de4(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x00423de4, FUN_00423de4, "regs() -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_00423de4")
+GP4_IMPL(0x00423de4, RigidBody_MoveContactObjects, "regs() -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_00423de4")

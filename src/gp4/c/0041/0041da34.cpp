@@ -34,8 +34,9 @@ struct Unknown_0041da34 {
     int16_t Unknown25E;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041da34
-void __cdecl FUN_0041da34(gp4::Regs* r) {
+void __cdecl Kerb_GetFracAlongKerb_EAX_CF(gp4::Regs* r) {
     const Unknown_0041da34* body = reinterpret_cast<const Unknown_0041da34*>(static_cast<uintptr_t>(r->edi));
     const bool selectorIsThree = r->edx == 3u;
     const int32_t input = static_cast<int32_t>(r->eax);
@@ -101,4 +102,4 @@ void __cdecl FUN_0041da34(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(remainder);
     r->eflags = (r->eflags & ~0x8d5u) | compareFlags | 1u;
 }
-GP4_IMPL(0x0041da34, FUN_0041da34, "regs(eax:i32[-0x6000..0x6000], edx:u32[0..5], edi:ptr[0x270]:layout=body_0041da34) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_0041da34")
+GP4_IMPL(0x0041da34, Kerb_GetFracAlongKerb_EAX_CF, "regs(eax:i32[-0x6000..0x6000], edx:u32[0..5], edi:ptr[0x270]:layout=body_0041da34) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_0041da34")

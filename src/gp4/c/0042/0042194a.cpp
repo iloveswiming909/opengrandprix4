@@ -25,13 +25,14 @@ static inline int32_t low32(int32_t a, int32_t b) {
     return static_cast<int32_t>(static_cast<uint32_t>(a) * static_cast<uint32_t>(b));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0042194a
 // Scales a set of limits by the factor at 0x00639630: three Q14 products (scale << 8) into
 // 0x00608088/8c/90, and three clamped products into 0x00608010 (= 0x00608014, upper bound only),
 // 0x00608080 and 0x00608084 (lower and upper bounds).
 // Leaves eax = the last clamped value, edx = the high half of the last product and the flags of
 // the last cmp (before the upper clamp).
-void __cdecl FUN_0042194a(gp4::Regs* r) {
+void __cdecl RigidBody_CalcMassScaledContactRates(gp4::Regs* r) {
     const int32_t scale = GP4_GLOBAL(int32_t, 0x00639630);
     const int32_t shifted = static_cast<int32_t>(static_cast<uint32_t>(scale) << 8);
 
@@ -70,4 +71,4 @@ void __cdecl FUN_0042194a(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(static_cast<uint64_t>(product) >> 32);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0042194a, FUN_0042194a, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0042194a, RigidBody_CalcMassScaledContactRates, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -18,8 +18,9 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
         | (((~(left ^ right) & (left ^ result)) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041eff0
-void __cdecl FUN_0041eff0(gp4::Regs* r) {
+void __cdecl Tyre_WearRateByTyreTypeAndWetness_EBX_EDX(gp4::Regs* r) {
     const uint32_t recordOffset = r->ebx * 0x30u;
     uint32_t position = r->edx;
     if ((int32_t)position > 0xb0) {
@@ -48,4 +49,4 @@ void __cdecl FUN_0041eff0(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041eff0, FUN_0041eff0, "regs(ebx:u32[0..21], edx:u32[0..300]) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0041eff0, Tyre_WearRateByTyreTypeAndWetness_EBX_EDX, "regs(ebx:u32[0..21], edx:u32[0..300]) -> (eax, cf, pf, af, zf, sf, of)")

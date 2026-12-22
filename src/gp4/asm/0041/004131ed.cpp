@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004131ed
-void __cdecl FUN_004131ed(gp4::Regs* r) {
+void __cdecl Susp_SmoothWheelLoads_ESI(gp4::Regs* r) {
     // Blends the four dwords at esi+0x2bc towards the four at esi+0x2ec (14-bit fixed point):
     // new = (old * (0x4000 - w) + target * w) >> 14, with w = min(0x4000, (rate * [0x60384c]) >> 10)
     // and rate chosen by whether the target is below the old value.
@@ -33,4 +34,4 @@ void __cdecl FUN_004131ed(gp4::Regs* r) {
     // cmp ecx, 4 with ecx == 4: ZF = PF = 1, the rest clear (ebx is pushed and popped)
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x004131ed, FUN_004131ed, "regs(esi:ptr[0x300]:bytes) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004131ed, Susp_SmoothWheelLoads_ESI, "regs(esi:ptr[0x300]:bytes) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

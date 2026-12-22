@@ -21,8 +21,9 @@ static inline int64_t idiv64by32(int64_t dividend, int32_t divisor) {
     return negative ? static_cast<int64_t>(0 - quotient) : static_cast<int64_t>(quotient);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041bce9
-void __cdecl FUN_0041bce9(gp4::Regs* r) {
+void __cdecl Drivetrain_CalcWheelSideRpm(gp4::Regs* r) {
     const int32_t sum = static_cast<int32_t>(GP4_GLOBAL(uint32_t, 0x00638118) + GP4_GLOBAL(uint32_t, 0x00638418));
     const int32_t value = (sum >> 1) + GP4_GLOBAL(int32_t, 0x00638ce0);
     const int32_t divisor = GP4_GLOBAL(int32_t, 0x006013d8);
@@ -57,4 +58,4 @@ void __cdecl FUN_0041bce9(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(bits >> 32);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041bce9, FUN_0041bce9, "regs() -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=layout=state_0041bce9")
+GP4_IMPL(0x0041bce9, Drivetrain_CalcWheelSideRpm, "regs() -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=layout=state_0041bce9")

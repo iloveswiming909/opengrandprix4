@@ -14,11 +14,13 @@ static inline uint32_t subtractionFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nCarPhys_MaxSteerAngle, g_nPhys_StepDt, g_nSteer_DigitalRate, g_nSteer_InputQ14.
 // FUNCTION: GP4 0x004134df
-// Blends the signed word at [esi+0x23a] with a term built from DAT_00638d20, DAT_00603578 and
-// DAT_0060384c (Q14 / Q16 fixed point), clamps the magnitude to DAT_006013ac and stores the
+// Blends the signed word at [esi+0x23a] with a term built from g_nSteer_InputQ14, g_nSteer_DigitalRate and
+// g_nPhys_StepDt (Q14 / Q16 fixed point), clamps the magnitude to g_nCarPhys_MaxSteerAngle and stores the
 // signed result back. Registers eax/edx/ebp and the flags of the final neg/cmp are left behind.
-void __cdecl FUN_004134df(gp4::Regs* r) {
+void __cdecl Steer_UpdateDigitalSteerAngle_ESI(gp4::Regs* r) {
     uint8_t* body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     uint32_t ebp = static_cast<uint32_t>(static_cast<int32_t>(GP4_FIELD(int16_t, body, 0x23a)));
@@ -84,4 +86,4 @@ void __cdecl FUN_004134df(gp4::Regs* r) {
     r->ebp = ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004134df, FUN_004134df, "regs(edx:u32, esi:ptr[0x242]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004134df, Steer_UpdateDigitalSteerAngle_ESI, "regs(edx:u32, esi:ptr[0x242]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

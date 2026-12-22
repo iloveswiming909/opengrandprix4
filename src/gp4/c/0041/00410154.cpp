@@ -17,16 +17,18 @@ static inline uint32_t mulShrd(int32_t left, int32_t right, unsigned count, uint
     return (*low >> count) | (*high << (32u - count));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nDamper_BumpFactorQ14, g_nDamper_KneeSpeedBump, g_nDamper_KneeSpeedRebound, g_nSusp_DamperUnitQ14.
 // FUNCTION: GP4 0x00410154
 // Per-wheel (ecx = wheel) filter coefficients written into the dword groups esi[0x3ac..0x3fc + ecx*4]
 // from the setup bytes at ebx[ecx + 0x14 / 0x18 / 0x1c / 0x20]. When byte 0x00601f1f is 0xff the
-// full computation runs here: the byte +0x20 (+8, at most 0x20) times DAT_00601d6c (Q14) goes to
+// full computation runs here: the byte +0x20 (+8, at most 0x20) times g_nSusp_DamperUnitQ14 (Q14) goes to
 // +0x3ac; (min(byte +0x18, 8) + 8) * 0x400 times that to +0x3bc; byte +0x1c (+8, at most 0x20)
-// times DAT_00601d6c times DAT_00601e60 to +0x3cc and (min(byte +0x14, 8) + 8) * 0x400 times that to
-// +0x3dc; -DAT_00601e50 times +0x3ac and -DAT_00601e54 times +0x3cc, shifted by 10, to +0x3ec /
+// times g_nSusp_DamperUnitQ14 times g_nDamper_BumpFactorQ14 to +0x3cc and (min(byte +0x14, 8) + 8) * 0x400 times that to
+// +0x3dc; -g_nDamper_KneeSpeedRebound times +0x3ac and -g_nDamper_KneeSpeedBump times +0x3cc, shifted by 10, to +0x3ec /
 // +0x3fc. Any other value runs 0x00410242. On the full path ebp = the +0x3cc value, eax / edx =
 // the last product (shifted / high dword) and the flags are those of the last shrd.
-void __cdecl FUN_00410154(gp4::Regs* r) {
+void __cdecl CarSetup_ApplyDampers_ECXwheel(gp4::Regs* r) {
     if (GP4_GLOBAL(uint8_t, 0x00601f1f) != 0xffu) {
         gp4::Regs c = *r;
         c.st_in = 0;
@@ -97,4 +99,4 @@ void __cdecl FUN_00410154(gp4::Regs* r) {
     r->ebp = third;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00410154, FUN_00410154, "regs(ebx:ptr[0x40]:layout=setup_00410a1c, ecx:u32[0..3], esi:ptr[0x410]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=wheel_00410a1c")
+GP4_IMPL(0x00410154, CarSetup_ApplyDampers_ECXwheel, "regs(ebx:ptr[0x40]:layout=setup_00410a1c, ecx:u32[0..3], esi:ptr[0x410]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=wheel_00410a1c")

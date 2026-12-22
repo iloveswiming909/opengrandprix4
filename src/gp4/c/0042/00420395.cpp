@@ -19,13 +19,15 @@ static inline uint32_t addFlags(uint32_t left, uint32_t right) {
         | (result < left ? 1u : 0u);
 }
 
-// Converts the integers DAT_006228f4/f8/fc to doubles at +0xb8/+0xc0/+0xc8 of the body at
+// Converts the integers g_nSusp_RotAccelBody_X/f8/fc to doubles at +0xb8/+0xc0/+0xc8 of the body at
 // 0x00622e98, rotates them with 0x00401f02 (results at +0xa0/+0xa8/+0xb0), rounds the results
-// into DAT_00622bdc/be0/be4 with 0x004022b5 and stores each plus the matching pair of
-// DAT_006228dc/e0/e4 and DAT_00601d44/48/4c into DAT_006228d0/d4/d8. Leaves edx = the body address,
+// into g_nRotMatD_IntVecOuter_X/be0/be4 with 0x004022b5 and stores each plus the matching pair of
+// g_nCarPhys_RotAccelGroundX/e0/e4 and g_nCarPhys_GyroTerm_X/48/4c into g_nCarBody_RotAccelTotal_X/d4/d8. Leaves edx = the body address,
 // eax = the last sum and the flags of its final add.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nCarBody_RotAccelTotal_X, g_nCarPhys_GyroTerm_X, g_nCarPhys_RotAccelGroundX, g_nRotMatD_IntVecOuter_X, g_nSusp_RotAccelBody_X.
 // FUNCTION: GP4 0x00420395
-void __cdecl FUN_00420395(gp4::Regs* r) {
+void __cdecl CarBody_SumRotAccelToGround(gp4::Regs* r) {
     uint8_t* body = GP4_ARRAY(uint8_t, 0x00622e98);
 
     GP4_FIELD(double, body, 0xb8) = static_cast<double>(GP4_GLOBAL(int32_t, 0x006228f4));
@@ -49,4 +51,4 @@ void __cdecl FUN_00420395(gp4::Regs* r) {
     r->eax = sum;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(partial, last);
 }
-GP4_IMPL(0x00420395, FUN_00420395, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00420395, CarBody_SumRotAccelToGround, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

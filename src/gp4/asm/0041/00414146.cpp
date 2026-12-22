@@ -15,11 +15,12 @@ static inline uint32_t logicFlags8(uint32_t result) {
         | ((result & 0x80u) != 0u ? 0x80u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00414146
 // Returns CF = 0 only when bit 7 of byte +0xcc is clear, word 0x934df8 is negative and 0x0041416e
 // (steering update of the esi car) returns CF = 0; every other path clears bit 3 of byte +0xff and
 // returns CF = 1 (stc). The registers are those 0x0041416e leaves, the flags those of the last writer.
-void __cdecl FUN_00414146(gp4::Regs* r) {
+void __cdecl Car_AI_FreePhysics_UpdateBackOffMode_CF(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t flags = 0;                                              // set below on every path
     bool carry = true;
@@ -40,4 +41,4 @@ void __cdecl FUN_00414146(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00414146, FUN_00414146, "regs(eax:u32, edx:u32, ebp:u32, edi:rec[0x8943a0,0x160,0..29], esi:ptr[0x23d]:layout=car_0041416e+ptr_00414439) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=ring_008943a0+state_0041416e")
+GP4_IMPL(0x00414146, Car_AI_FreePhysics_UpdateBackOffMode_CF, "regs(eax:u32, edx:u32, ebp:u32, edi:rec[0x8943a0,0x160,0..29], esi:ptr[0x23d]:layout=car_0041416e+ptr_00414439) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=ring_008943a0+state_0041416e")

@@ -20,11 +20,13 @@ static inline uint32_t subFlags(uint32_t left, uint32_t right) {
 }
 
 // Largest distance (0x004224be: integer square root of the squared distance to record i)
-// over the entries i of the dword table behind DAT_0062a048 that match the mask DAT_0062a054;
+// over the entries i of the dword table behind g_dwCarColl_MeshListPtr that match the mask g_dwPhysShape_PartMask;
 // entries with any of the 0x14280 bits get +0x300. Starts from 0 and returns it in eax;
 // the final flags are those of "cmp result, 0x80". All other registers are preserved.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dwCarColl_MeshListPtr, g_dwPhysShape_PartMask.
 // FUNCTION: GP4 0x00422501
-void __cdecl FUN_00422501(gp4::Regs* r) {
+void __cdecl PhysShape_CalcBoundRadius_RetEAX(gp4::Regs* r) {
     const uint32_t* entries = reinterpret_cast<const uint32_t*>(static_cast<uintptr_t>(GP4_GLOBAL(uint32_t, 0x0062a048)));
     const uint32_t mask = GP4_GLOBAL(uint32_t, 0x0062a054);
 
@@ -49,4 +51,4 @@ void __cdecl FUN_00422501(gp4::Regs* r) {
     r->eax = (uint32_t)best;
     r->eflags = (r->eflags & ~0x8d5u) | subFlags((uint32_t)best, 0x80u);
 }
-GP4_IMPL(0x00422501, FUN_00422501, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=layout=list_0062a048")
+GP4_IMPL(0x00422501, PhysShape_CalcBoundRadius_RetEAX, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=layout=list_0062a048")

@@ -16,13 +16,14 @@ struct Unknown_006380d8 {
 };
 static_assert(sizeof(Unknown_006380d8) == 0x300, "record stride");
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00419d1c
 // For each of the four records: feeds (Unknown34 + Unknown1F0, 0, Unknown3C) to the
 // Q14 3x3 matrix transform 0x00401a33 (input at 0x00623e24.., result at 0x00623e18..)
 // and stores the result vector at Unknown80/84/88.
 // Leaves ebx at the end of the array, eax = the last z result, edx/ebp as the last
 // call to 0x00401a33 left them, and the flags of the final cmp ebx (equal).
-void __cdecl FUN_00419d1c(gp4::Regs* r) {
+void __cdecl Wheel_CalcForcesInBodyFrame(gp4::Regs* r) {
     Unknown_006380d8* rec = GP4_ARRAY(Unknown_006380d8, 0x006380d8);
     Unknown_006380d8* const end = GP4_ARRAY(Unknown_006380d8, 0x00638cd8);
 
@@ -45,4 +46,4 @@ void __cdecl FUN_00419d1c(gp4::Regs* r) {
     // cmp ebx, 0x638cd8 with ebx == 0x638cd8: ZF | PF
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x00419d1c, FUN_00419d1c, "regs() -> (eax, ebx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00419d1c, Wheel_CalcForcesInBodyFrame, "regs() -> (eax, ebx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -14,8 +14,9 @@ static inline uint32_t scaledQuotient(uint32_t value, uint32_t divisor, uint32_t
     return gp4::div64(product >> 8, divisor, remainder);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00411f9f
-void __cdecl FUN_00411f9f(gp4::Regs* r) {
+void __cdecl CarPhys_CalcLeverPerInertiaFactors(gp4::Regs* r) {
     uint32_t remainder = 0;
     uint32_t quotient = 0;
 
@@ -43,4 +44,4 @@ void __cdecl FUN_00411f9f(gp4::Regs* r) {
     r->ebx = 0x00638058u;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00411f9f, FUN_00411f9f, "regs() -> (eax, edx, ebx, cf, pf, af, zf, sf, of); globals=layout=state_00411f9f")
+GP4_IMPL(0x00411f9f, CarPhys_CalcLeverPerInertiaFactors, "regs() -> (eax, edx, ebx, cf, pf, af, zf, sf, of); globals=layout=state_00411f9f")

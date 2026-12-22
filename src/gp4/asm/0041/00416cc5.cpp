@@ -25,9 +25,11 @@ static inline uint32_t comparisonFlags32(uint32_t left, uint32_t right) {
         | (((left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nWheel_SlipRefSpeed.
 // FUNCTION: GP4 0x00416cc5
-// Stores min((|[ebx+0x40]| << 18) / max(DAT_006034a4, (|[ebx+0x40]| >> 14) + 1), 0x400000) at [ebx+0x28].
-void __cdecl FUN_00416cc5(gp4::Regs* r) {
+// Stores min((|[ebx+0x40]| << 18) / max(g_nWheel_SlipRefSpeed, (|[ebx+0x40]| >> 14) + 1), 0x400000) at [ebx+0x28].
+void __cdecl WheelOld_CalcLongSlipInt_EBX_Dead(gp4::Regs* r) {
     Unknown_00416cc5* body = reinterpret_cast<Unknown_00416cc5*>(static_cast<uintptr_t>(r->ebx));
 
     uint32_t magnitude = static_cast<uint32_t>(body->Unknown40);
@@ -56,4 +58,4 @@ void __cdecl FUN_00416cc5(gp4::Regs* r) {
     r->ebp = divisor;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00416cc5, FUN_00416cc5, "regs(ebx:ptr[0x48]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00416cc5, WheelOld_CalcLongSlipInt_EBX_Dead, "regs(ebx:ptr[0x48]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -18,11 +18,13 @@ static inline uint32_t compareFlagsNoCarry(uint32_t left, uint32_t right) {
         | ((((left ^ right) & (left ^ result)) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
-// Compares the word at +0x62 with min(word at +0x264 + DAT_00603aac, DAT_00601314) (signed): CF = 1
+// Compares the word at +0x62 with min(word at +0x264 + g_nGridRev_BlipOverTarget, g_nEngine_RevLimitRpm) (signed): CF = 1
 // when the first is not below the second (stc), else 0 (clc); the other flags are those of that
 // "cmp eax, edx". eax and edx are saved and restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nEngine_RevLimitRpm, g_nGridRev_BlipOverTarget.
 // FUNCTION: GP4 0x00415cef
-void __cdecl FUN_00415cef(gp4::Regs* r) {
+void __cdecl EngineRev_IsAtBlipPeak_ESI_CF(gp4::Regs* r) {
     const uint8_t* record = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     const int32_t current = static_cast<int32_t>(*reinterpret_cast<const uint16_t*>(record + 0x62));
     int32_t limit = static_cast<int32_t>(static_cast<uint32_t>(*reinterpret_cast<const uint16_t*>(record + 0x264))
@@ -35,4 +37,4 @@ void __cdecl FUN_00415cef(gp4::Regs* r) {
         | (current >= limit ? 1u : 0u);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00415cef, FUN_00415cef, "regs(esi:ptr[0x26c]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00415cef, EngineRev_IsAtBlipPeak_ESI_CF, "regs(esi:ptr[0x26c]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -8,13 +8,15 @@ static inline uint32_t parityFlag(uint32_t value) {
     return ((value & 1u) == 0u) ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nSusp_SpringUnitQ14.
 // FUNCTION: GP4 0x004100ff
-void __cdecl FUN_004100ff(gp4::Regs* r) {
+void __cdecl CarSetup_ApplySpring_ECXwheel(gp4::Regs* r) {
     const uint8_t* source = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->ebx));
     uint8_t* dest = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t index = r->ecx;
 
-    // mov al, [ecx+ebx+0x24] ; and eax, 0xff ; imul dword [DAT_00601d68] -> edx:eax
+    // mov al, [ecx+ebx+0x24] ; and eax, 0xff ; imul dword [g_nSusp_SpringUnitQ14] -> edx:eax
     const int32_t sample = static_cast<int32_t>(source[index + 0x24u]);
     const int32_t scale = GP4_GLOBAL(int32_t, 0x00601d68);
     const int64_t product = static_cast<int64_t>(sample) * static_cast<int64_t>(scale);
@@ -38,4 +40,4 @@ void __cdecl FUN_004100ff(gp4::Regs* r) {
     r->edx = high;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004100ff, FUN_004100ff, "regs(ebx:ptr[0x40]:bytes, ecx:u32[0..15], esi:ptr[0x320]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004100ff, CarSetup_ApplySpring_ECXwheel, "regs(ebx:ptr[0x40]:bytes, ecx:u32[0..15], esi:ptr[0x320]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

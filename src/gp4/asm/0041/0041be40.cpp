@@ -9,12 +9,14 @@ static inline uint32_t parityFlag(uint32_t value) {
 }
 
 // Takes the signed byte at esi+0x72 (at least 1), looks it up in the table at esi+0x1c6 through
-// 0x0041242f (which returns a scaled divisor quotient in eax), multiplies by DAT_00638ce0 and
+// 0x0041242f (which returns a scaled divisor quotient in eax), multiplies by g_nCarPhys_Speed and
 // returns the product >> 22 in eax. edx and ecx are preserved; the flags are those of the final
 // "shrd eax, edx, 22" (pinned oracle model: AF = 0, CF = bit 21 of the product,
 // OF = bit31(product>>21 ^ product>>22)).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nCarPhys_Speed.
 // FUNCTION: GP4 0x0041be40
-void __cdecl FUN_0041be40(gp4::Regs* r) {
+void __cdecl Gearbox_CalcSpeedRpmInGear1Min_ESI_RetEAX(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     int32_t index = static_cast<int8_t>(GP4_FIELD(uint8_t, record, 0x72));
     if (index < 1) {
@@ -40,4 +42,4 @@ void __cdecl FUN_0041be40(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041be40, FUN_0041be40, "regs(esi:ptr[0x250]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0041be40, Gearbox_CalcSpeedRpmInGear1Min_ESI_RetEAX, "regs(esi:ptr[0x250]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

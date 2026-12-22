@@ -47,8 +47,9 @@ static void gearScale(gp4::Regs& c, const Unknown_00416487_Car* car) {
 // and 0x02 of +0xe5 are cleared, otherwise 0x004161fb runs and the scaled value is recomputed; then
 // 0x0041bb95, 0x0041ae14 (unless [0x00622424] is nonzero), [0x006034ac] = 0 and 0x0041bee6, whose registers
 // and flags are what is left.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00416487
-void __cdecl FUN_00416487(gp4::Regs* r) {
+void __cdecl Gearbox_UpdatePerPhysicsStep(gp4::Regs* r) {
     Unknown_00416487_Car* const car = reinterpret_cast<Unknown_00416487_Car*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs c = *r;
@@ -83,4 +84,4 @@ void __cdecl FUN_00416487(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00416487, FUN_00416487, "regs(eax:u32,ecx:u32,edi:rec[0x8943a0,0x160,0..26],esi:ptr[0x420]:layout=rec_00412b88+rec_0041b950+rec_0041bb36+rec_00426947+car_0041aea9) -> (eax,ebx,ecx,edx,ebp,cf,pf,af,zf,sf,of); globals=fuzz:i32+layout=state_0041bce9+state_0041b950+cars_0066fef0+rel_0042c0c4+state_0043c677+pit_0040d9e6+trk_007ad894+state_00427880+state_00426947+frac_00624790+state_0041242f+thr_007c28bc")
+GP4_IMPL(0x00416487, Gearbox_UpdatePerPhysicsStep, "regs(eax:u32,ecx:u32,edi:rec[0x8943a0,0x160,0..26],esi:ptr[0x420]:layout=rec_00412b88+rec_0041b950+rec_0041bb36+rec_00426947+car_0041aea9) -> (eax,ebx,ecx,edx,ebp,cf,pf,af,zf,sf,of); globals=fuzz:i32+layout=state_0041bce9+state_0041b950+cars_0066fef0+rel_0042c0c4+state_0043c677+pit_0040d9e6+trk_007ad894+state_00427880+state_00426947+frac_00624790+state_0041242f+thr_007c28bc")

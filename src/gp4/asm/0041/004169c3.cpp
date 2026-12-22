@@ -19,6 +19,7 @@ static inline uint32_t shrd14Flags(uint64_t product, uint32_t result) {
         | (((previous ^ result) >> 31) << 11);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004169c3
 // ebx = car body. Rotates the pair (+0x190, +0x194) by the angle +0x00 (2^31 = pi) into
 // (+0x18, +0x1c), stores the angle's sine / cosine scaled by [0x6f2b04] at +0x78 / +0x7c, clamps
@@ -26,7 +27,7 @@ static inline uint32_t shrd14Flags(uint64_t product, uint32_t result) {
 // vector length +0x2b0 = sqrt(+0x40^2 + +0x18^2), the ratio +0x2b4 (0x4000, or (length << 14) /
 // [0x60349c] below it, kept in ebp) and the scaled values +0x30 (atan2) and +0x28 (0x00401ccc).
 // eax / edx hold the last product (imul ebp; shrd 14); the flags are those of that shrd.
-void __cdecl FUN_004169c3(gp4::Regs* r) {
+void __cdecl Wheel_CalcSlipFromVelocity_EBX_ECX(gp4::Regs* r) {
     using namespace gp4::x87;
 
     uint8_t* const body = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
@@ -108,4 +109,4 @@ void __cdecl FUN_004169c3(gp4::Regs* r) {
     r->ebp = static_cast<uint32_t>(ratio);
     r->eflags = (r->eflags & ~0x8d5u) | shrd14Flags(static_cast<uint64_t>(second), result);
 }
-GP4_IMPL(0x004169c3, FUN_004169c3, "regs(ebx:ptr[0x2bc]:layout=body_004169c3) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=floor_00603498")
+GP4_IMPL(0x004169c3, Wheel_CalcSlipFromVelocity_EBX_ECX, "regs(ebx:ptr[0x2bc]:layout=body_004169c3) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=floor_00603498")

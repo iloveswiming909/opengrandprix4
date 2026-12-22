@@ -1,11 +1,12 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00412604
 // Copies the rate dword 0x007ad8b8 into 0x00603854 / 0x0060384c and derives the fixed-point
 // constants that depend on it (reciprocal word, 8000*S>>16, 0x147ae14/S, (S<<14)/0xa00,
 // (0xa00<<14)/S, a clamped table lookup and 0x006247bc*S>>16), then runs the table builders
 // 0x004124ea and 0x004125ce. The registers on exit are the ones those two leave behind.
-void __cdecl FUN_00412604(gp4::Regs* r) {
+void __cdecl Sim_ApplyTimeStepAndDerivedConsts(gp4::Regs* r) {
     const uint32_t rate = GP4_GLOBAL(uint32_t, 0x007ad8b8);
     GP4_GLOBAL(uint32_t, 0x00603854) = rate;
     GP4_GLOBAL(uint32_t, 0x0060384c) = rate;
@@ -45,4 +46,4 @@ void __cdecl FUN_00412604(gp4::Regs* r) {
     r->ebp = callee.ebp;
     r->eflags = callee.eflags;
 }
-GP4_IMPL(0x00412604, FUN_00412604, "regs() -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_004124ea+state_004125ce+rate_007ad8b8")
+GP4_IMPL(0x00412604, Sim_ApplyTimeStepAndDerivedConsts, "regs() -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=state_004124ea+state_004125ce+rate_007ad8b8")

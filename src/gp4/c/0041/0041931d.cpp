@@ -3,8 +3,9 @@
 // idiv with edx = 0 divides the zero-extended 32-bit value (a << 14) by the signed divisor.
 // It is written with 32-bit unsigned division so no 64-bit helper call is emitted; the
 // results are identical whenever the original idiv does not fault.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041931d
-int32_t __cdecl FUN_0041931d() {
+int32_t __cdecl SteerHelp_CalcPeakScale() {
     const uint32_t scaled = static_cast<uint32_t>(GP4_GLOBAL(int32_t, 0x0060150c)) << 14;
     const int32_t divisor = GP4_GLOBAL(int32_t, 0x0060351c);
     uint32_t magnitude;
@@ -17,4 +18,4 @@ int32_t __cdecl FUN_0041931d() {
     GP4_GLOBAL(int32_t, 0x00603518) = quotient;
     return quotient;
 }
-GP4_IMPL(0x0041931d, FUN_0041931d, "cdecl() -> i32; globals=layout=state_0041931d")
+GP4_IMPL(0x0041931d, SteerHelp_CalcPeakScale, "cdecl() -> i32; globals=layout=state_0041931d")

@@ -16,8 +16,9 @@ static inline uint32_t parityFlag(uint32_t value) {
 // Clears the 12 qwords (0x60 bytes) of the slot selected by the byte at +0x202 in the
 // 0x60-byte record table starting at 0x006020b0. The last flag writer is
 // "imul eax, eax, 0x60" on a byte-sized index, so it cannot overflow (CF = OF = 0).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041afde
-void __cdecl FUN_0041afde(gp4::Regs* r) {
+void __cdecl CarHeadMotion_ClearRecord_ESI(gp4::Regs* r) {
     const Unknown_0041afde* body = reinterpret_cast<const Unknown_0041afde*>(r->esi);
     const uint32_t offset = (uint32_t)body->Slot202 * 0x60u;
 
@@ -37,4 +38,4 @@ void __cdecl FUN_0041afde(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | parityFlag(offset) | (offset == 0u ? 0x40u : 0u);
 }
-GP4_IMPL(0x0041afde, FUN_0041afde, "regs(esi:ptr[0x20a]:bytes) -> (cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0041afde, CarHeadMotion_ClearRecord_ESI, "regs(esi:ptr[0x20a]:bytes) -> (cf, pf, af, zf, sf, of)")

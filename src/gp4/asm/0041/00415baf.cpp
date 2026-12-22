@@ -16,11 +16,13 @@ static inline uint32_t subFlags32(uint32_t left, uint32_t right) {
         | ((((left ^ right) & (left ^ result)) & 0x80000000u) >> 20);
 }
 
-// Piecewise response of the signed value in eax: below DAT_00601314 it is returned unchanged;
-// above it, (eax - DAT_00601314) * DAT_00603a7c >> 14 is added back to DAT_00601314 and the sum is
-// capped at DAT_00601314 + 0x190. edx is saved and restored; the flags are those of the last cmp.
+// Piecewise response of the signed value in eax: below g_nEngine_RevLimitRpm it is returned unchanged;
+// above it, (eax - g_nEngine_RevLimitRpm) * g_nRevLimit_OverFactorQ14 >> 14 is added back to g_nEngine_RevLimitRpm and the sum is
+// capped at g_nEngine_RevLimitRpm + 0x190. edx is saved and restored; the flags are those of the last cmp.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nEngine_RevLimitRpm, g_nRevLimit_OverFactorQ14.
 // FUNCTION: GP4 0x00415baf
-void __cdecl FUN_00415baf(gp4::Regs* r) {
+void __cdecl EngineRev_SoftRevLimit_EAX(gp4::Regs* r) {
     const uint32_t value = r->eax;
     const uint32_t knee = GP4_GLOBAL(uint32_t, 0x00601314);
     uint32_t flags = subFlags32(value, knee);
@@ -37,4 +39,4 @@ void __cdecl FUN_00415baf(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00415baf, FUN_00415baf, "regs(eax:i32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00415baf, EngineRev_SoftRevLimit_EAX, "regs(eax:i32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

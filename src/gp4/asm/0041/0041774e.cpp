@@ -8,11 +8,12 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (value & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041774e
 // With ebx = 0x006380d8 (left holding that value): stores (dword [ebx+0x2c4] >> 10) as a word at
 // [esi+0x27e] and (dword [ebx+0x8c4] >> 10) as a word at [esi+0x278]. eax is the last shifted value;
 // the flags are those of the last "sar eax, 10".
-void __cdecl FUN_0041774e(gp4::Regs* r) {
+void __cdecl PitJacks_StoreFromWheels_ESI(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     r->ebx = 0x006380d8u;
@@ -30,4 +31,4 @@ void __cdecl FUN_0041774e(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041774e, FUN_0041774e, "regs(esi:ptr[0x286]:bytes) -> (eax, ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=integ_004200a7")
+GP4_IMPL(0x0041774e, PitJacks_StoreFromWheels_ESI, "regs(esi:ptr[0x286]:bytes) -> (eax, ebx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=integ_004200a7")

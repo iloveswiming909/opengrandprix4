@@ -37,8 +37,9 @@ static inline uint32_t mulShr12(uint32_t a, int32_t b) {
     return (uint32_t)((uint64_t)p >> 12);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041fbef
-void __cdecl FUN_0041fbef(gp4::Regs* r) {
+void __cdecl Plank_CalcBodyRotAccelFromForces(gp4::Regs* r) {
     Unknown_006380d8* const rec = GP4_ARRAY(Unknown_006380d8, 0x006380d8);
     const double* const table = GP4_ARRAY(const double, 0x00622e98);
 
@@ -87,4 +88,4 @@ void __cdecl FUN_0041fbef(gp4::Regs* r) {
     r->ebp = ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041fbef, FUN_0041fbef, "regs() -> (eax, ebx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=recs_006380d8")
+GP4_IMPL(0x0041fbef, Plank_CalcBodyRotAccelFromForces, "regs() -> (eax, ebx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=recs_006380d8")

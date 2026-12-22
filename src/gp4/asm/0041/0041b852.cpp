@@ -21,6 +21,7 @@ static inline uint32_t shrdFlags(uint32_t low, uint32_t high, uint32_t n) {
         | (((previous ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041b852
 // Per-car drive-force step for the body in esi. Clears [0x00601ead]. When byte +0x7b bit 1 is clear
 // [0x0062474c] = 0 and nothing else happens (flags of "test": ZF, PF). Otherwise
@@ -31,7 +32,7 @@ static inline uint32_t shrdFlags(uint32_t low, uint32_t high, uint32_t n) {
 // is set and signed word +0x9a >= 0x755; [0x0062474c] = (((sum * word) >> 14) * [0x00601ffc]) >> 14, times
 // [0x0062eca0] (>> 14) again when byte +0x8d bit 0 is set. eax = [0x0062474c], edx = high half of the
 // last product, ecx/ebp from 0x41b7e2; the flags are those of the last shrd, or of "test +0x8d,1" (ZF, PF).
-void __cdecl FUN_0041b852(gp4::Regs* r) {
+void __cdecl Engine_CalcDriveTorque_ESI(gp4::Regs* r) {
     const uint8_t* car = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     GP4_GLOBAL(uint8_t, 0x00601ead) = 0;
@@ -112,4 +113,4 @@ void __cdecl FUN_0041b852(gp4::Regs* r) {
     r->ebp = w.ebp;
     r->eflags = (w.eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041b852, FUN_0041b852, "regs(esi:ptr[0x228]:bytes) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0041b950+state_00411109+state_0041b600+frac_00624790+state_0041b7e2")
+GP4_IMPL(0x0041b852, Engine_CalcDriveTorque_ESI, "regs(esi:ptr[0x228]:bytes) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0041b950+state_00411109+state_0041b600+frac_00624790+state_0041b7e2")

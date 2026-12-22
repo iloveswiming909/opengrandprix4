@@ -47,6 +47,7 @@ static inline uint32_t limitMagnitude(uint32_t value) {
     return value;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041c31e
 // Runs 1 << [0x6228c4] sub-steps with the time step [0x60384c] >> [0x6228c4] (restored on exit). Each
 // sub-step calls 0x41c228 and then updates dword +0x40 of the four wheel records at 0x6380d8 against
@@ -54,7 +55,7 @@ static inline uint32_t limitMagnitude(uint32_t value) {
 // magnitude by [0x601c88], and stores +0x40 + +0x1c (through 0x41c300 when |+0x1c| < [0x601c8c] and
 // |+0x40| < [0x601c90]) to the dword esi+0x39c+4k. Exit: ebx = 0x6380d8, ecx = 0, ebp = the old +0x40
 // of wheel 3, eax/edx from wheel 3, flags of the final "dec ecx" reaching 0 (CF from the equal cmp).
-void __cdecl FUN_0041c31e(gp4::Regs* r) {
+void __cdecl Wheels_IntegrateSpin_ESI(gp4::Regs* r) {
     gp4::Regs c = *r;
 
     const uint32_t savedStep = GP4_GLOBAL(uint32_t, 0x0060384c);
@@ -208,4 +209,4 @@ void __cdecl FUN_0041c31e(gp4::Regs* r) {
     // dec ecx 1 -> 0: ZF = PF = 1, SF = OF = AF = 0; CF = 0 from the equal "cmp ebx, 0x638cd8"
     r->eflags = (r->eflags & ~0x8d5u) | 0x044u;
 }
-GP4_IMPL(0x0041c31e, FUN_0041c31e, "regs(esi:ptr[0x3b0]:bytes) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=curves_0062ecb0+dw_0041c027+state_0041bce9+state_0041b950+state_0041bd56+state_0041bbef+state_0041bd28+div_0041bc3a+state_0041befb+state_0041c145")
+GP4_IMPL(0x0041c31e, Wheels_IntegrateSpin_ESI, "regs(esi:ptr[0x3b0]:bytes) -> (eax, ebx, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=curves_0062ecb0+dw_0041c027+state_0041bce9+state_0041b950+state_0041bd56+state_0041bbef+state_0041bd28+div_0041bc3a+state_0041befb+state_0041c145")

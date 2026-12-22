@@ -38,6 +38,7 @@ static inline uint32_t mulShift14(uint32_t a, uint32_t b, uint32_t* high, uint32
     return (lo >> 14) | (hi << 18);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00413170
 // edi = the track-segment record (also stored to the pair 0x00602d84/0x00602d88 the drivetrain reads),
 // esi = the engine record. ebp = the low word of the 0x004058cf result, limited (signed) to [0x006224c5];
@@ -45,7 +46,7 @@ static inline uint32_t mulShift14(uint32_t a, uint32_t b, uint32_t* high, uint32
 // and s2 = (max(0x4000 - s1, 0) * [0x006224c5]) >> 14, the result is
 // ((((s1 * ebp) >> 14) + s2) << 3) * r >> 14 * [0x00638d20] >> 14. ecx comes back as r, edx as the high
 // dword of the last product and the flags are those of the last shrd.
-void __cdecl FUN_00413170(gp4::Regs* r) {
+void __cdecl Steer_CalcAnalogSteerAngle_ESI_RetEAX(gp4::Regs* r) {
     const Unknown_00413170_Engine* engine = reinterpret_cast<const Unknown_00413170_Engine*>(static_cast<uintptr_t>(r->esi));
 
     GP4_GLOBAL(uint32_t, 0x00602d88) = r->edi;
@@ -87,4 +88,4 @@ void __cdecl FUN_00413170(gp4::Regs* r) {
     out.eflags = (r->eflags & ~0x8d5u) | flags;
     *r = out;
 }
-GP4_IMPL(0x00413170, FUN_00413170, "regs(esi:ptr[0x242]:bytes, edi:rec[0x8943a0,0x160,0..29]) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=ring_008943a0+words_00413090+engine_00413606")
+GP4_IMPL(0x00413170, Steer_CalcAnalogSteerAngle_ESI_RetEAX, "regs(esi:ptr[0x242]:bytes, edi:rec[0x8943a0,0x160,0..29]) -> (eax, ecx, edx, ebp, cf, pf, af, zf, sf, of); globals=layout=ring_008943a0+words_00413090+engine_00413606")

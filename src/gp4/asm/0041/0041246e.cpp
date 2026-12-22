@@ -37,8 +37,9 @@ static inline void idiv64(uint32_t numHi, uint32_t numLo, int32_t divisor,
     *remainder = numNegative ? (int32_t)(0u - rem) : (int32_t)rem;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041246e
-void __cdecl FUN_0041246e(gp4::Regs* r) {
+void __cdecl Aero_CalcSlipstreamDragDelta_ESI(gp4::Regs* r) {
     uint8_t* body = (uint8_t*)r->esi;
     const int32_t scale = (int32_t)GP4_FIELD(int16_t, body, 0xe0);
 
@@ -79,4 +80,4 @@ void __cdecl FUN_0041246e(gp4::Regs* r) {
     r->edx = (uint32_t)remainder;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041246e, FUN_0041246e, "regs(esi:ptr[0xe8]:layout=rec_0041246e) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_0041246e")
+GP4_IMPL(0x0041246e, Aero_CalcSlipstreamDragDelta_ESI, "regs(esi:ptr[0xe8]:layout=rec_0041246e) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_0041246e")

@@ -41,12 +41,13 @@ static inline int32_t absValue(int32_t v) {
     return v < 0 ? static_cast<int32_t>(0u - static_cast<uint32_t>(v)) : v;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00416fce
 // Computes a 0x4000-based scale factor at 0x0062fb78 from two pairs of values in the
 // 0x006380d8 state (+0x28 / +0x328 magnitudes against threshold [0x62fb70], slope
 // [0x62fb74]); it stays 0x4000 when the two averaged sign tests disagree or the
 // larger magnitude is below the threshold. ebx is left holding the state base.
-void __cdecl FUN_00416fce(gp4::Regs* r) {
+void __cdecl Clutch_CalcStartWheelspinFactor_ESI(gp4::Regs* r) {
     uint8_t* const state = StateBase();
     GP4_GLOBAL(int32_t, 0x0062fb78) = 0x4000;
 
@@ -82,4 +83,4 @@ void __cdecl FUN_00416fce(gp4::Regs* r) {
     r->ebx = 0x006380d8u;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00416fce, FUN_00416fce, "regs(esi:ptr[0xed]:bytes) -> (eax, edx, ebx, cf, pf, af, zf, sf, of); globals=layout=state_00416fce")
+GP4_IMPL(0x00416fce, Clutch_CalcStartWheelspinFactor_ESI, "regs(esi:ptr[0xed]:bytes) -> (eax, edx, ebx, cf, pf, af, zf, sf, of); globals=layout=state_00416fce")

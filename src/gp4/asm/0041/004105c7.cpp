@@ -31,14 +31,16 @@ static inline uint32_t subtractFlags32(uint32_t left, uint32_t right) {
         | ((((left ^ right) & (left ^ result)) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
-// ecx = slot (0..3), esi = record. For slot i: value = DAT_00601d7c[i];
-//   [+0x31c + 4i] = (value << 10) / DAT_00601d9c[i]
+// ecx = slot (0..3), esi = record. For slot i: value = g_anSusp_RefLoad_4[i];
+//   [+0x31c + 4i] = (value << 10) / g_anSusp_TyreStiffness_4[i]
 //   [+0x32c + 4i] = ((value << 6) / [+0x2cc + 4i]) << 4
-//   [+0x33c + 4i] = DAT_00601df4[i] - [+0x32c + 4i] - [+0x31c + 4i] - [+0x2dc + 4i]
+//   [+0x33c + 4i] = g_anSusp_RefLength_4[i] - [+0x32c + 4i] - [+0x31c + 4i] - [+0x2dc + 4i]
 // Leaves eax = the last result, edx = the remainder of the second division and the flags of the
 // final subtraction.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_anSusp_RefLength_4, g_anSusp_RefLoad_4, g_anSusp_TyreStiffness_4.
 // FUNCTION: GP4 0x004105c7
-void __cdecl FUN_004105c7(gp4::Regs* r) {
+void __cdecl CarSetup_CalcSpringOffset_ECXwheel(gp4::Regs* r) {
     Unknown_004105c7* record = reinterpret_cast<Unknown_004105c7*>(static_cast<uintptr_t>(r->esi));
     const uint32_t slot = r->ecx;
 
@@ -61,4 +63,4 @@ void __cdecl FUN_004105c7(gp4::Regs* r) {
     r->edx = remainder;
     r->eflags = (r->eflags & ~0x8d5u) | subtractFlags32(step2, divisor3);
 }
-GP4_IMPL(0x004105c7, FUN_004105c7, "regs(ecx:u32[0..3], esi:ptr[0x350]:layout=rec_004105c7) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_004105c7")
+GP4_IMPL(0x004105c7, CarSetup_CalcSpringOffset_ECXwheel, "regs(ecx:u32[0..3], esi:ptr[0x350]:layout=rec_004105c7) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_004105c7")

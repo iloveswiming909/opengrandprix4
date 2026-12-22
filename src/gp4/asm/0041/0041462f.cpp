@@ -8,8 +8,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return ((value & 1u) == 0u) ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041462f
-void __cdecl FUN_0041462f(gp4::Regs* r) {
+void __cdecl Car_IsBeyondEdgeLimit_CF_Dead(gp4::Regs* r) {
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     // mov ax, [esi+0x90] ; test ax, ax ; neg ax if negative: the 16-bit magnitude
     uint32_t magnitude = GP4_FIELD(uint16_t, record, 0x90);
@@ -30,4 +31,4 @@ void __cdecl FUN_0041462f(gp4::Regs* r) {
     r->eax = (r->eax & 0xffff0000u) | magnitude;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041462f, FUN_0041462f, "regs(eax:u32, esi:ptr[0xb8]:bytes) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0041462f, Car_IsBeyondEdgeLimit_CF_Dead, "regs(eax:u32, esi:ptr[0xb8]:bytes) -> (eax, cf, pf, af, zf, sf, of)")

@@ -29,8 +29,9 @@ struct Unknown_00414439_Record {
 // of dx*dx + dz*dz through 0x0040113f) from the position at the start of the record in esi to the
 // position its pointer at +0x128 refers to. CF = 1 (eax and edx untouched) when there is no target;
 // otherwise CF = 0 and the other flags are those left by the square root. ebp, ebx and ecx are saved.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00414439
-void __cdecl FUN_00414439(gp4::Regs* r) {
+void __cdecl Car_GetBearingDistToContactCar_ESI_RetAX_EDX_CF(gp4::Regs* r) {
     const Unknown_00414439_Record* self = reinterpret_cast<const Unknown_00414439_Record*>(static_cast<uintptr_t>(r->esi));
     const Unknown_00414439_Position* target = self->Target128;
     if (target == nullptr) {
@@ -59,4 +60,4 @@ void __cdecl FUN_00414439(gp4::Regs* r) {
     r->edx = root.eax;
     r->eflags = (r->eflags & ~0x8d5u) | (root.eflags & 0x8d4u);
 }
-GP4_IMPL(0x00414439, FUN_00414439, "regs(eax:u32, edx:u32, esi:ptr[0x130]:layout=ptr_00414439) -> (eax, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00414439, Car_GetBearingDistToContactCar_ESI_RetAX_EDX_CF, "regs(eax:u32, edx:u32, esi:ptr[0x130]:layout=ptr_00414439) -> (eax, edx, cf, pf, af, zf, sf, of)")

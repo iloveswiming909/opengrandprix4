@@ -92,6 +92,7 @@ static inline uint32_t scaledExcess(int32_t value, int32_t offset, double factor
     return scaled < 0 ? 0u - static_cast<uint32_t>(scaled) : static_cast<uint32_t>(scaled);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00418942
 // Fills the 0xa8-byte entry of the car at esi (0x00418901) with a snapshot of its state:
 // position dwords, word +0x18, the >> 8 values of +0xa4/+0x150/+0xa8 and of max(+0x98, 0), the
@@ -100,7 +101,7 @@ static inline uint32_t scaledExcess(int32_t value, int32_t offset, double factor
 // same with [0x626930] / +0x288, the car dwords +0x2ec.., words +0xee/+0x62; then rebuilds the
 // status bits (0x004187d3), copies the entry's first dword to +0x26c and calls 0x00418ef6.
 // pushal/popal: every register is preserved; the flags are those left by 0x00418ef6.
-void __cdecl FUN_00418942(gp4::Regs* r) {
+void __cdecl CarSound_FillRecord_FullModel_ESI(gp4::Regs* r) {
     Unknown_00418942_Car* car = reinterpret_cast<Unknown_00418942_Car*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs s = *r;
@@ -149,4 +150,4 @@ void __cdecl FUN_00418942(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (t.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00418942, FUN_00418942, "regs(esi:ptr[0x304]:layout=slot_00418942) -> (cf, pf, af, zf, sf, of); globals=layout=recs_006380d8+telem_00418942")
+GP4_IMPL(0x00418942, CarSound_FillRecord_FullModel_ESI, "regs(esi:ptr[0x304]:layout=slot_00418942) -> (cf, pf, af, zf, sf, of); globals=layout=recs_006380d8+telem_00418942")

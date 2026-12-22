@@ -28,8 +28,9 @@ static inline uint32_t mulQ14(uint32_t a, int32_t b) {
 
 // One Hermite/B-spline style cubic step over the four samples 0x637ff0..0x637ffc (filled by 0x41eacf and
 // advanced by 0x41eba5) for the segment record in edi; eax = Q14 parameter, edx = lateral offset.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041ec08
-void __cdecl FUN_0041ec08(gp4::Regs* r) {
+void __cdecl TrackSurf_CalcRoadHeightCubic_EDI(gp4::Regs* r) {
     const int32_t param = (int32_t)r->eax;
     int32_t offset = (int32_t)r->edx;
     const uint32_t record = r->edi;
@@ -113,4 +114,4 @@ void __cdecl FUN_0041ec08(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041ec08, FUN_0041ec08, "regs(eax:i32, edx:i32, edi:rec[0x8943a0,0x160,0..25]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+records_008943a0+multiply_0040ce7b+words_008943a0+dsmall_0041ec08")
+GP4_IMPL(0x0041ec08, TrackSurf_CalcRoadHeightCubic_EDI, "regs(eax:i32, edx:i32, edi:rec[0x8943a0,0x160,0..25]) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+records_008943a0+multiply_0040ce7b+words_008943a0+dsmall_0041ec08")

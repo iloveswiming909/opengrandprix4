@@ -9,10 +9,12 @@ static inline uint32_t parityFlag(uint32_t value) {
 }
 
 // Copies a 0x14-byte source record (ebx) into the destination (edi): the first dword gets
-// DAT_006082c4 added, then dwords +4, +8 and +0x10 are copied as is. esi counts up and edi
+// g_nWheelRim_HalfWidth added, then dwords +4, +8 and +0x10 are copied as is. esi counts up and edi
 // advances to the next record; the flags are those of the final "add edi, 0x14".
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nWheelRim_HalfWidth.
 // FUNCTION: GP4 0x00422991
-void __cdecl FUN_00422991(gp4::Regs* r) {
+void __cdecl RigidBody_WheelRim_AddHubPointEdge(gp4::Regs* r) {
     const uint32_t* source = reinterpret_cast<const uint32_t*>(static_cast<uintptr_t>(r->ebx));
     uint32_t* target = reinterpret_cast<uint32_t*>(static_cast<uintptr_t>(r->edi));
 
@@ -36,4 +38,4 @@ void __cdecl FUN_00422991(gp4::Regs* r) {
     r->edi = after;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00422991, FUN_00422991, "regs(ebx:ptr[0x20]:bytes, edi:ptr[0x20]:bytes, esi:u32) -> (eax, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00422991, RigidBody_WheelRim_AddHubPointEdge, "regs(ebx:ptr[0x20]:bytes, edi:ptr[0x20]:bytes, esi:u32) -> (eax, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")

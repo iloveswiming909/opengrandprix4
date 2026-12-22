@@ -24,6 +24,7 @@ static inline uint32_t setLow16(uint32_t reg, uint32_t value) {
     return (reg & 0xffff0000u) | (value & 0xffffu);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004160f2
 // Picks the 16-bit value stored to word +0xee of the car record in esi (ax on entry to the final
 // store). The 0x0062fb48 marker is cleared first. With [0x00622424] set the value is 0 or 0x4000
@@ -33,7 +34,7 @@ static inline uint32_t setLow16(uint32_t reg, uint32_t value) {
 // +0x84 combination, to 0 by +0x230 bit 3 and, while +0xe5 bit 2 and +0x8d bit 2 are set and word
 // +0x9a >= [0x00603d58], capped at [0x00603d5c] (the sign-extended value, eax, is what is capped).
 // Flags are those of the last test / cmp of the final +0xe5 / +0x8d / +0x9a block.
-void __cdecl FUN_004160f2(gp4::Regs* r) {
+void __cdecl Car_UpdateThrottleOutput(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     uint32_t eax = r->eax;
     uint32_t ecx = r->ecx;
@@ -112,4 +113,4 @@ void __cdecl FUN_004160f2(gp4::Regs* r) {
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004160f2, FUN_004160f2, "regs(esi:ptr[0x273]:bytes, edi:ptr[0x59]:bytes, eax:u32, ecx:u32, edx:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004160f2, Car_UpdateThrottleOutput, "regs(esi:ptr[0x273]:bytes, edi:ptr[0x59]:bytes, eax:u32, ecx:u32, edx:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

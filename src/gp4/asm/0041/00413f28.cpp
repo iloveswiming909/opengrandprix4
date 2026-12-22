@@ -16,11 +16,12 @@ static inline uint32_t logicFlags8(uint32_t result) {
         | ((result & 0x80u) != 0u ? 0x080u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00413f28
-// CF set = the car is in the overtaking-band checks and FUN_00413ea0 found a
+// CF set = the car is in the overtaking-band checks and Car_AI_IsRejoinGapClear_EBP_CF found a
 // qualifying record (bit 1 of +0x203 / +0x6f raised); CF clear = bit 1 of +0x203
 // cleared.
-void __cdecl FUN_00413f28(gp4::Regs* r) {
+void __cdecl Car_AI_FreePhysics_WaitForGapAtEdge_CF(gp4::Regs* r) {
     uint8_t* const self = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint32_t edxHigh = r->edx & 0xffff0000u;
 
@@ -73,4 +74,4 @@ void __cdecl FUN_00413f28(gp4::Regs* r) {
     r->ebp = ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00413f28, FUN_00413f28, "regs(edx:u32, esi:rec[0x66fef0,0x41c,0..21]) -> (edx, ebp, cf, pf, af, zf, sf, of); globals=layout=list_0066fe3c+state_00413f28")
+GP4_IMPL(0x00413f28, Car_AI_FreePhysics_WaitForGapAtEdge_CF, "regs(edx:u32, esi:rec[0x66fef0,0x41c,0..21]) -> (edx, ebp, cf, pf, af, zf, sf, of); globals=layout=list_0066fe3c+state_00413f28")

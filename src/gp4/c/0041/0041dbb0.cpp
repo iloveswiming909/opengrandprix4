@@ -16,12 +16,14 @@ static inline uint32_t subFlags32(uint32_t left, uint32_t right) {
         | ((((left ^ right) & (left ^ result)) & 0x80000000u) >> 20);
 }
 
-// When the index DAT_0062789c is below 4 (signed), sets its bit in the bit string at 0x00601eb0 if
-// DAT_0062783c >= DAT_00891500 (unsigned) and clears it otherwise (bts / btr with a register bit
+// When the index g_nGround_QueryWheelIndex is below 4 (signed), sets its bit in the bit string at 0x00601eb0 if
+// g_dwGround_QuerySegPtr >= g_dwTrackSeg_PitFirstSegPtr (unsigned) and clears it otherwise (bts / btr with a register bit
 // offset, which addresses dword index >> 5). eax and edx are saved and restored; the flags are those
 // of the last cmp with CF replaced by the bit's previous value.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_dwGround_QuerySegPtr, g_dwTrackSeg_PitFirstSegPtr, g_nGround_QueryWheelIndex.
 // FUNCTION: GP4 0x0041dbb0
-void __cdecl FUN_0041dbb0(gp4::Regs* r) {
+void __cdecl GroundContact_SetWheelOnPitSegBit(gp4::Regs* r) {
     const uint32_t index = GP4_GLOBAL(uint32_t, 0x0062789c);
     uint32_t flags = subFlags32(index, 4u);
     if (static_cast<int32_t>(index) < 4) {
@@ -41,4 +43,4 @@ void __cdecl FUN_0041dbb0(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0041dbb0, FUN_0041dbb0, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_0041dbb0")
+GP4_IMPL(0x0041dbb0, GroundContact_SetWheelOnPitSegBit, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_0041dbb0")
