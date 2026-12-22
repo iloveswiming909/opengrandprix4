@@ -35,7 +35,7 @@ static void HeapFreeOld(uint8_t* data) {
 // releases the buffer entirely. Callers read the leftover eax/ecx/edx, so this is a regs
 // routine: the outputs mirror the original's register state on each path.
 // FUNCTION: GP4 0x00471f00
-void __cdecl FUN_00471f00(gp4::Regs* r, uint32_t len, uint32_t mode) {
+void __cdecl CountedString_Resize(gp4::Regs* r, uint32_t len, uint32_t mode) {
     const uint32_t self_addr = r->ecx;
     const uint32_t edx_in = r->edx;
     RefString* self = reinterpret_cast<RefString*>(self_addr);
@@ -129,4 +129,4 @@ void __cdecl FUN_00471f00(gp4::Regs* r, uint32_t len, uint32_t mode) {
     }
     ReallocBuffer(r, self_addr, len);
 }
-GP4_IMPL(0x00471f00, FUN_00471f00, "regs(ecx:ptr[0x40]:{4:ptr[0x80]+1:u8{=0,1,2,0xff,0x10}, 8:u32[0..0x40], 0xc:u32[0..0x40]}, arg0:u32{=0,1,2,0x10,0x20,0x40}, arg1:u32{=0,1}) -> (eax, ecx, edx); pop=8")
+GP4_IMPL(0x00471f00, CountedString_Resize, "regs(ecx:ptr[0x40]:{4:ptr[0x80]+1:u8{=0,1,2,0xff,0x10}, 8:u32[0..0x40], 0xc:u32[0..0x40]}, arg0:u32{=0,1,2,0x10,0x20,0x40}, arg1:u32{=0,1}) -> (eax, ecx, edx); pop=8")

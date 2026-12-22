@@ -47,8 +47,9 @@ struct Unknown_Car {
 
 // When the option byte 0x00625ab8 is 0xff, the car's word at +0x9a is at least 0x1d5 and bit 1 of its byte +0x7a is
 // clear, sets bits 0x40 and 0x20 in its byte +0x86. Flags are those of the last flag-setting instruction executed.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004442c6
-void __cdecl FUN_004442c6(gp4::Regs* r) {
+void __cdecl Car_SetGravelEffectBits_ESI(gp4::Regs* r) {
     Unknown_Car* car = reinterpret_cast<Unknown_Car*>(static_cast<uintptr_t>(r->esi));
     uint32_t flags;
 
@@ -70,4 +71,4 @@ void __cdecl FUN_004442c6(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004442c6, FUN_004442c6, "regs(esi:ptr[0xa8]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004442c6, Car_SetGravelEffectBits_ESI, "regs(esi:ptr[0xa8]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

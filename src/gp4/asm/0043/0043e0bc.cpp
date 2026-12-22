@@ -59,6 +59,7 @@ static inline uint32_t stepBack(uint32_t seg) {
     return seg;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043e0bc
 // Walks back along the segment ring from edi while the car's word +0x9a (esi) stays below the target
 // [0x62ac50]: each step either (word below target) rescales the word with 0x0043dbdc from the angle
@@ -67,7 +68,7 @@ static inline uint32_t stepBack(uint32_t seg) {
 // 0xff) in byte +0x71, then 0x0043e02d runs, bit 3 of byte +0x12 is set when the word is still below
 // 0x4800 with [0x622426] == 0 and [0x626998] >= [0x62699c], and 0x0043d76b (CF = done) closes the
 // step. eax, edx, edi and the flags are what the last calls leave.
-void __cdecl FUN_0043e0bc(gp4::Regs* r) {
+void __cdecl TrackSpeed_PropagateBrakingZoneBackward(gp4::Regs* r) {
     Unknown_0043e0bc_Car* car = reinterpret_cast<Unknown_0043e0bc_Car*>(static_cast<uintptr_t>(r->esi));
     uint32_t edi = r->edi;
 
@@ -143,4 +144,4 @@ void __cdecl FUN_0043e0bc(gp4::Regs* r) {
     r->edi = edi;
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0043e0bc, FUN_0043e0bc, "regs(esi:rec[0x66fef0,0x41c,0..21], edi:rec[0x8943a0,0x160,0..25]) -> (eax, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+bank_004279ab+ring_008943a0+state_00405489+engine_00413606+drive_00405552+search_00405552+seg_00405552+tab_00425f41+state_0043e0bc+list_0066fe3c")
+GP4_IMPL(0x0043e0bc, TrackSpeed_PropagateBrakingZoneBackward, "regs(esi:rec[0x66fef0,0x41c,0..21], edi:rec[0x8943a0,0x160,0..25]) -> (eax, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+bank_004279ab+ring_008943a0+state_00405489+engine_00413606+drive_00405552+search_00405552+seg_00405552+tab_00425f41+state_0043e0bc+list_0066fe3c")

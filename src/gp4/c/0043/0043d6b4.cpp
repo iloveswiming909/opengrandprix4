@@ -15,13 +15,14 @@ static inline uint32_t subFlags16(uint16_t left, uint16_t right) {
         | (left < right ? 1u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043d6b4
 // Walks the ring of 0x160-byte records starting at [0x00891504], (word [0x00868558] + 0x100 + 1)
 // records long (the ring wraps at [0x00866eb8] by subtracting [0x00866ebc]). For each record
 // sets or clears bit 2 of byte +0x12 depending on whether (byte +0x10 & 0x7f) is below a
 // threshold built from +0x10, +0x14 and +0xa6.
 // Register results are those of the last record.
-void __cdecl FUN_0043d6b4(gp4::Regs* r) {
+void __cdecl TrackSeg_MarkShortPassZones_Main(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(GP4_GLOBAL(uint32_t, 0x00891504));
     uint16_t si = static_cast<uint16_t>(GP4_GLOBAL(uint16_t, 0x00868558) + 0x100);
 
@@ -101,4 +102,4 @@ void __cdecl FUN_0043d6b4(gp4::Regs* r) {
     r->edi = reinterpret_cast<uintptr_t>(rec);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043d6b4, FUN_0043d6b4, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=ring_008943a0")
+GP4_IMPL(0x0043d6b4, TrackSeg_MarkShortPassZones_Main, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=layout=ring_008943a0")

@@ -21,8 +21,9 @@ static inline uint32_t additionFlags32(uint32_t left, uint32_t right) {
 // Gives each of the 22 car records at 0x66fef0 (stride 0x41c) a random start delay: +0xf0 =
 // [0x66d814] + (((random byte << 6) * 2000) >> 14), and clears the byte +0x237. All registers are
 // preserved (pushal/popal); the flags are those of the final `add esi, 0x41c`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004436b3
-void __cdecl FUN_004436b3(gp4::Regs* r) {
+void __cdecl StartLights_ScheduleEngineStarts(gp4::Regs* r) {
     uint8_t* car = GP4_ARRAY(uint8_t, 0x0066fef0);
     uint32_t flags = 0;
 
@@ -44,4 +45,4 @@ void __cdecl FUN_004436b3(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004436b3, FUN_004436b3, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rng_0066d8c0")
+GP4_IMPL(0x004436b3, StartLights_ScheduleEngineStarts, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=rng_0066d8c0")

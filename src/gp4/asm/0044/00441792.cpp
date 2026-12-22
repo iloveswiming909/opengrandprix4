@@ -59,13 +59,14 @@ static inline uint32_t mulShift14(int32_t a, int32_t b, uint32_t* flags) {
     return result;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00441792
 // Piecewise-linear remap of eax (a distance in 0..0xa00): returned unchanged at 0xa00 and above, when the car's
 // byte +0x7c has bit 7 set, when edx >= 2 (signed) or when the per-car flag byte [0x62ebf0 + car number] is
 // clear. Otherwise the three segments use the Q14 factor f = [0x62ebfc]: eax * f below 0x280; above that
 // (eax - 0x280) * (0x8000 - f) plus 0x280 * f up to 0x780; and (eax - 0x780) * f plus 0xa00 - 0x280 * f beyond.
 // ebp and edx are saved and restored; the flags are those of the last instruction on the taken path.
-void __cdecl FUN_00441792(gp4::Regs* r) {
+void __cdecl Tyre_ReshapeWearCurve_DryCompounds_EAX_EDX(gp4::Regs* r) {
     const Unknown_00441792_Car* car = reinterpret_cast<const Unknown_00441792_Car*>(static_cast<uintptr_t>(r->esi));
     const int32_t value = static_cast<int32_t>(r->eax);
     const int32_t selector = static_cast<int32_t>(r->edx);
@@ -110,4 +111,4 @@ void __cdecl FUN_00441792(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00441792, FUN_00441792, "regs(eax:i32[-1000..3000], edx:i32[-3..3], esi:ptr[0x84]:layout=team_00441792) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=team_0062ebf1")
+GP4_IMPL(0x00441792, Tyre_ReshapeWearCurve_DryCompounds_EAX_EDX, "regs(eax:i32[-1000..3000], edx:i32[-3..3], esi:ptr[0x84]:layout=team_00441792) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=team_0062ebf1")

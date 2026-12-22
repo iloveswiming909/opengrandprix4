@@ -36,8 +36,9 @@ static inline void setFlags(gp4::Regs& c, uint32_t flags) {
 // 0x0066d8cc, counter ax against 14 and the word 0x0066d8f0, flag byte 0x0066d90a+k, level 0x0066ec4a+k + 2 below
 // [0x007c2e98], 0x0043b920, and 0x004432db when [0x007c2ea9] == 0x44), handed to 0x004097c7 in al.
 // All registers and flags flow from callee to callee.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004431cf
-void __cdecl FUN_004431cf(gp4::Regs* r) {
+void __cdecl AiRun_MaybeSendCarOut_NonRace(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -131,4 +132,4 @@ void __cdecl FUN_004431cf(gp4::Regs* r) {
     gp4::call_regs(0x004097c7, c);
     *r = c;
 }
-GP4_IMPL(0x004431cf, FUN_004431cf, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32, edi:u32) -> (eax, ebx, ecx, edx, esi, cf, pf, af, zf, sf, of); cases=400; globals=fuzz:i32+layout=flags_00408f7b+cars_004436f9+cars_0044303b+state_0043b920+order_00675958+flags_0066d909+keys_0044329f+list_00443278+cars_0066fef0+list_0066fe3c+state_00412af5+state_00403800+ranges_004322a6+ring_00405a12+links_00405a12+state_004059ef+state_004094e3+div_00403bb6+trk_007ad894+circ_007adb50+lvl_007adb86+codes_0043ba12+curves_0062ecb0+wheel_00410a1c+state_0066d8c0+words_0062d210+state_0042595c+carno_0066ff6c+state_0040f112+gain_00408790+state_004087aa+div_0060138c+state_0040860a+state_00405f77+levels_006f2cc4+tbl_0066d94c+state_0043c1ba+state_0043c31b+state_0043ca8b+state_0043c4d9+tabs_0043ced2+state_00411109+scale_0066ec60+keys_00408c3e+state_00431ffb+start_004098fd+keys_0044329f+gate_004431cf")
+GP4_IMPL(0x004431cf, AiRun_MaybeSendCarOut_NonRace, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, ebp:u32, edi:u32) -> (eax, ebx, ecx, edx, esi, cf, pf, af, zf, sf, of); cases=400; globals=fuzz:i32+layout=flags_00408f7b+cars_004436f9+cars_0044303b+state_0043b920+order_00675958+flags_0066d909+keys_0044329f+list_00443278+cars_0066fef0+list_0066fe3c+state_00412af5+state_00403800+ranges_004322a6+ring_00405a12+links_00405a12+state_004059ef+state_004094e3+div_00403bb6+trk_007ad894+circ_007adb50+lvl_007adb86+codes_0043ba12+curves_0062ecb0+wheel_00410a1c+state_0066d8c0+words_0062d210+state_0042595c+carno_0066ff6c+state_0040f112+gain_00408790+state_004087aa+div_0060138c+state_0040860a+state_00405f77+levels_006f2cc4+tbl_0066d94c+state_0043c1ba+state_0043c31b+state_0043ca8b+state_0043c4d9+tabs_0043ced2+state_00411109+scale_0066ec60+keys_00408c3e+state_00431ffb+start_004098fd+keys_0044329f+gate_004431cf")

@@ -32,11 +32,12 @@ static inline uint32_t shr1Flags(uint32_t value) {
         | ((value & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043eb10
 // Steps the ring-buffer cursor 0x00602d84 (record stride 0x160) half of
 // 0x0062ac48 times, wrapping at the ring limits, unless 0x00603ed0 is set.
 // pushal/popal wrapper: only the flags of the last flag writer escape.
-void __cdecl FUN_0043eb10(gp4::Regs* r) {
+void __cdecl TrackSpeed_SelectCornerRefSeg_ApexOrMiddle(gp4::Regs* r) {
     uint32_t cursor = GP4_GLOBAL(uint32_t, 0x00603ed0);
     uint32_t flags = logicFlags(cursor);
     if (cursor == 0u) {
@@ -80,4 +81,4 @@ void __cdecl FUN_0043eb10(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x00602d84) = cursor;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043eb10, FUN_0043eb10, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=ring_0043eb10")
+GP4_IMPL(0x0043eb10, TrackSpeed_SelectCornerRefSeg_ApexOrMiddle, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=ring_0043eb10")

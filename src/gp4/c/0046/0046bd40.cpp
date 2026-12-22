@@ -15,7 +15,7 @@ struct Unknown_0046bd40 {
 // from the dwords at +0xc, +8 and +4, or the placeholder "-:--.---" when the time at +0x2c is zero or
 // above 600000. Returns sprintf's result.
 // FUNCTION: GP4 0x0046bd40
-int __fastcall FUN_0046bd40(Unknown_0046bd40* self, void* /*edx*/, char* buffer) {
+int __fastcall Class_005f0818_FormatLapTime(Unknown_0046bd40* self, void* /*edx*/, char* buffer) {
     if (self->Time2c > 600000u) {
         return gp4::cdecl_<0x005db088, int>(buffer, GP4_ARRAY(const char, 0x0063e910), GP4_ARRAY(const char, 0x006408b4));
     }
@@ -24,4 +24,4 @@ int __fastcall FUN_0046bd40(Unknown_0046bd40* self, void* /*edx*/, char* buffer)
     }
     return gp4::cdecl_<0x005db088, int>(buffer, GP4_ARRAY(const char, 0x006408a4), self->Value0c, self->Value08, self->Value04);
 }
-GP4_IMPL(0x0046bd40, FUN_0046bd40, "thiscall(ptr[0x40]:{4:i32[0..999], 8:i32[0..59], 0xc:i32[0..9], 0x2c:u32{0,1,5000,599999,600000,600001,0x7fffffff}}, ptr[0x80]:bytes) -> i32")
+GP4_IMPL(0x0046bd40, Class_005f0818_FormatLapTime, "thiscall(ptr[0x40]:{4:i32[0..999], 8:i32[0..59], 0xc:i32[0..9], 0x2c:u32{0,1,5000,599999,600000,600001,0x7fffffff}}, ptr[0x80]:bytes) -> i32")

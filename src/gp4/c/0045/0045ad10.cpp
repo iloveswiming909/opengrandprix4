@@ -92,7 +92,7 @@ static void Identity4x4_0045ad10(Mat4_0045ad10& m) {
 // matrices plus a self-pointer and flags in the 0x94 record, an identity copy in the 0x88
 // record, and sentinel/scalar defaults elsewhere; also clears the object's own +0x10..+0x18.
 // FUNCTION: GP4 0x0045ad10
-void __fastcall FUN_0045ad10(Unknown_0045afc0* self, void* /*edx*/) {
+void __fastcall Slot_ResetTransform(Unknown_0045afc0* self, void* /*edx*/) {
     SlotArrays_0045ad10* t = self->Table08;
     const int i = self->Index0c;
 
@@ -136,4 +136,4 @@ void __fastcall FUN_0045ad10(Unknown_0045afc0* self, void* /*edx*/) {
     self->f14 = 0;
     self->f18 = 0;
 }
-GP4_IMPL(0x0045ad10, FUN_0045ad10, "thiscall(ptr[0x20]:{0x8:ptr[0x20]:{0:ptr[0x70]:bytes, 4:ptr[0x140]:bytes, 8:ptr[0x300]:bytes, 0xc:ptr[0x40]:bytes, 0x10:ptr[0x60]:bytes, 0x14:ptr[0xa0]:bytes, 0x18:ptr[0x2c0]:bytes}, 0xc:i32[0..3]}) -> void")
+GP4_IMPL(0x0045ad10, Slot_ResetTransform, "thiscall(ptr[0x20]:{0x8:ptr[0x20]:{0:ptr[0x70]:bytes, 4:ptr[0x140]:bytes, 8:ptr[0x300]:bytes, 0xc:ptr[0x40]:bytes, 0x10:ptr[0x60]:bytes, 0x14:ptr[0xa0]:bytes, 0x18:ptr[0x2c0]:bytes}, 0xc:i32[0..3]}) -> void")

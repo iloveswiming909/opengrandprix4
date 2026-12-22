@@ -13,8 +13,9 @@ static inline uint32_t parityFlag(uint32_t value) {
 // pushal/popal restore every register, so only the generator state and the flags remain; popal
 // does not restore the flags, which are those of the final `shl eax, 6` on the fourth byte
 // (CF = OF = AF = 0 as the byte is shifted by only 6, SF = 0).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043d158
-void __cdecl FUN_0043d158(gp4::Regs* r) {
+void __cdecl Rand_Skip4Bytes(gp4::Regs* r) {
     gp4::Regs call = *r;
     gp4::call_regs(0x00401462, call);
     gp4::call_regs(0x00401462, call);
@@ -27,4 +28,4 @@ void __cdecl FUN_0043d158(gp4::Regs* r) {
     const uint32_t flags = parityFlag(scaled) | (scaled == 0u ? 0x40u : 0u);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043d158, FUN_0043d158, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0")
+GP4_IMPL(0x0043d158, Rand_Skip4Bytes, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0")

@@ -21,8 +21,9 @@ struct Unknown_004707e0 {
 
 // Stores a six-bit mask at +0xc70 and rebuilds six one-byte flags from it (bit 0 -> +0xa95, bit 1 -> +0xa9b,
 // bit 2 -> +0xa97, bit 3 -> +0xa9d, bit 4 -> +0xa99, bit 5 -> +0xa9f). A mask of -1 leaves them all cleared. `ret 4`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004707e0
-void __fastcall FUN_004707e0(Unknown_004707e0* self, void* /*edx*/, uint32_t mask) {
+void __fastcall Cockpit_SetFlagLampMeshes(Unknown_004707e0* self, void* /*edx*/, uint32_t mask) {
     self->Mask0c70 = mask;
     self->Flag0Bit0a95 = 0;
     self->Flag2Bit2a97 = 0;
@@ -51,4 +52,4 @@ void __fastcall FUN_004707e0(Unknown_004707e0* self, void* /*edx*/, uint32_t mas
         }
     }
 }
-GP4_IMPL(0x004707e0, FUN_004707e0, "thiscall(ptr[0xc80]:bytes, u32{0xffffffff,0,1,2,4,8,0x10,0x20,0x3f,0x15,0x2a}) -> void")
+GP4_IMPL(0x004707e0, Cockpit_SetFlagLampMeshes, "thiscall(ptr[0xc80]:bytes, u32{0xffffffff,0,1,2,4,8,0x10,0x20,0x3f,0x15,0x2a}) -> void")

@@ -6,8 +6,9 @@
 // records through 0x004459e5 (CF clear = found, eax = record), the record's byte +0x20c is set to 0xff and the
 // car is retired through 0x00445fb4 (esi = record). Registers are restored; the flags are those of the final
 // `cmp ecx, 0x20` (equal: ZF and PF).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00445f75
-void __cdecl FUN_00445f75(gp4::Regs* r) {
+void __cdecl NetSync_ReleaseCarsOfLeavingPeers_EAX(gp4::Regs* r) {
     uint32_t mask = r->eax;
 
     gp4::Regs c = *r;
@@ -39,4 +40,4 @@ void __cdecl FUN_00445f75(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x00445f75, FUN_00445f75, "regs(eax:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trackgeo_008943a0+tbl_00868598+state_0041104f+flag_007a97a0+cars_0066fef0+state_00403800+div_00403bb6+state_0040f629+lanes_0040da62+pend_0040daeb+state_004094e3+ranges_004322a6+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+state_0040759e+trackfar_008943a0+segflag_004381ab+ctl_007ab590+carst_0040f6d0+carno_0066ff6c+state_00434602+state_00412b88+slots_0062f916+selcar_0062f8b0")
+GP4_IMPL(0x00445f75, NetSync_ReleaseCarsOfLeavingPeers_EAX, "regs(eax:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=trackgeo_008943a0+tbl_00868598+state_0041104f+flag_007a97a0+cars_0066fef0+state_00403800+div_00403bb6+state_0040f629+lanes_0040da62+pend_0040daeb+state_004094e3+ranges_004322a6+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+state_0040759e+trackfar_008943a0+segflag_004381ab+ctl_007ab590+carst_0040f6d0+carno_0066ff6c+state_00434602+state_00412b88+slots_0062f916+selcar_0062f8b0")

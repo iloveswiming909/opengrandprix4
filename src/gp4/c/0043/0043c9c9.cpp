@@ -18,8 +18,9 @@ static inline uint32_t additionFlags32(uint32_t left, uint32_t right) {
         | ((~(left ^ right) & (left ^ result) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043c9c9
-void __cdecl FUN_0043c9c9(gp4::Regs* r) {
+void __cdecl TyreChoice_Blend_BothDry(gp4::Regs* r) {
     // start + ((end - start) * scale >> 14): linear interpolation with a 2.14 fixed-point factor.
     // edx is saved around the imul and ends up holding start; flags are those of the final add.
     const uint32_t end = GP4_GLOBAL(uint32_t, 0x006227e0);
@@ -31,4 +32,4 @@ void __cdecl FUN_0043c9c9(gp4::Regs* r) {
     r->edx = start;
     r->eflags = (r->eflags & ~0x8d5u) | additionFlags32(shifted, start);
 }
-GP4_IMPL(0x0043c9c9, FUN_0043c9c9, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0043c9c9, TyreChoice_Blend_BothDry, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

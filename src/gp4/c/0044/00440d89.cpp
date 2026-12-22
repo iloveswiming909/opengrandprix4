@@ -24,8 +24,9 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
 // the object's byte +0x84 (low word of the product plus the entry selected by the high word), halved
 // when byte +0x87 has bit 2, and added to the clock [0x0066d814] into dword +0x1e4. edx is left
 // holding the high half of the product; flags are those of the final add into memory.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00440d89
-void __cdecl FUN_00440d89(gp4::Regs* r) {
+void __cdecl CarFailure_SetStageTimerByCode_ESI(gp4::Regs* r) {
     uint8_t* object = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs call = *r;
@@ -59,4 +60,4 @@ void __cdecl FUN_00440d89(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(high);
     r->eflags = (r->eflags & ~0x8d5u) | addFlags32(clock, result);
 }
-GP4_IMPL(0x00440d89, FUN_00440d89, "regs(eax:u32, esi:ptr[0x1ec]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0066d8c0")
+GP4_IMPL(0x00440d89, CarFailure_SetStageTimerByCode_ESI, "regs(eax:u32, esi:ptr[0x1ec]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0066d8c0")

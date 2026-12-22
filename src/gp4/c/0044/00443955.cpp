@@ -24,8 +24,9 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
 // cleared (clc, the other flags are the callee's) when such a car exists and set (stc, the other flags those of
 // the final `add esi, 0x41c`) when none does. esi and ecx are saved and restored; every other register is
 // untouched.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00443955
-void __cdecl FUN_00443955(gp4::Regs* r) {
+void __cdecl Field_AllCarsOnTrackStopped_CF(gp4::Regs* r) {
     uint32_t esi = 0x0066fef0u;
     uint32_t before = esi;
     for (int remaining = 0x16; remaining != 0; --remaining) {
@@ -46,4 +47,4 @@ void __cdecl FUN_00443955(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | (addFlags32(before, 0x41cu) | 1u);
 }
-GP4_IMPL(0x00443955, FUN_00443955, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carbg_0066fef0+cars_0066fef0+cars_00433d8d+flags_00432dcf+state_00432f18+state_004320f2+ring_008943a0")
+GP4_IMPL(0x00443955, Field_AllCarsOnTrackStopped_CF, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carbg_0066fef0+cars_0066fef0+cars_00433d8d+flags_00432dcf+state_00432f18+state_004320f2+ring_008943a0")

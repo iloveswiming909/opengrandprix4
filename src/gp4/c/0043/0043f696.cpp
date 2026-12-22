@@ -71,8 +71,9 @@ static inline int32_t clampByte(int32_t v) {
     return v;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043f696
-void __cdecl FUN_0043f696(gp4::Regs* r) {
+void __cdecl RLCorner_FillPhaseAndApexDist_Corner(gp4::Regs* r) {
     uint32_t fl = 0;
 
     uint32_t mag = GP4_GLOBAL(uint32_t, 0x00627b30);
@@ -167,4 +168,4 @@ void __cdecl FUN_0043f696(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | fl;
 }
-GP4_IMPL(0x0043f696, FUN_0043f696, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=ring_0043f696")
+GP4_IMPL(0x0043f696, RLCorner_FillPhaseAndApexDist_Corner, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=ring_0043f696")

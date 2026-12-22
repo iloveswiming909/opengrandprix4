@@ -87,8 +87,9 @@ static uint32_t scanCars(const gp4::Regs* r) {
 // by +0x7a bit 5 / +0x8d bit 2 it asks 0x00443895 (CF = 1: keep scanning) unless [0x0066d824] is zero, and
 // stops at the first car that answers CF = 0. If all of them pass, [0x0066d87c] = 0x80. ecx and esi are
 // saved/restored; the flags are those of the last flag writer.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004438f8
-void __cdecl FUN_004438f8(gp4::Regs* r) {
+void __cdecl Race_CheckSessionEndReady(gp4::Regs* r) {
     r->eflags = (r->eflags & ~0x8d5u) | scanCars(r);
 }
-GP4_IMPL(0x004438f8, FUN_004438f8, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0040e949+cars_0066fef0+flags_00432dcf+cars_00433d8d+state_00432f18+state_004320f2")
+GP4_IMPL(0x004438f8, Race_CheckSessionEndReady, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0040e949+cars_0066fef0+flags_00432dcf+cars_00433d8d+state_00432f18+state_004320f2")

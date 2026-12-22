@@ -17,7 +17,7 @@ typedef void(__stdcall* DebugStringFn)(const char*);
 // Copies a 64x64 byte window of the wrapped bitmap (m_bmpData) at offset (x, y) into the light map
 // buffer at +0x404b8 (rows of 0x40 bytes).
 // FUNCTION: GP4 0x00483bf0
-int32_t __fastcall FUN_00483bf0(Unknown_00483bf0* self, void* /*edx*/, int32_t x, int32_t y) {
+int32_t __fastcall gp_cloud_UpdateTrackLightMap(Unknown_00483bf0* self, void* /*edx*/, int32_t x, int32_t y) {
     if (self->BmpData40494 == nullptr) {
         if (GP4_GLOBAL(uint8_t, 0x0064399a) != 0) {
             GP4_GLOBAL(uint8_t, 0x0064399a) = 0;
@@ -40,4 +40,4 @@ int32_t __fastcall FUN_00483bf0(Unknown_00483bf0* self, void* /*edx*/, int32_t x
     } while (off < 0x1000);
     return 1;
 }
-GP4_IMPL(0x00483bf0, FUN_00483bf0, "thiscall(ptr[0x404c4]:{0x80:i32[1..16], 0x84:i32[1..16], 0x40494:nptr[0x400]:bytes, 0x404b8:ptr[0x1000]:bytes}, i32[0..100], i32[0..100]) -> i32")
+GP4_IMPL(0x00483bf0, gp_cloud_UpdateTrackLightMap, "thiscall(ptr[0x404c4]:{0x80:i32[1..16], 0x84:i32[1..16], 0x40494:nptr[0x400]:bytes, 0x404b8:ptr[0x1000]:bytes}, i32[0..100], i32[0..100]) -> i32")

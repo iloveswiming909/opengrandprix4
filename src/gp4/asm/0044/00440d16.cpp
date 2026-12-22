@@ -31,8 +31,9 @@ struct Unknown_Object {
 // For an object in mode 1 (byte +0x84): picks a random selector 0..3 (generator 0x00401462) into byte +0x75,
 // sets bit 3 of byte +0x87 and lets 0x00440d37 act on the selector. eax is the selector (unchanged in other
 // modes); flags are those of the cmp or of 0x00440d37.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00440d16
-void __cdecl FUN_00440d16(gp4::Regs* r) {
+void __cdecl CarFailure_SetupCode1_LooseWheel_RandomWheel(gp4::Regs* r) {
     Unknown_Object* object = reinterpret_cast<Unknown_Object*>(static_cast<uintptr_t>(r->esi));
     uint32_t flags = cmpFlags8(object->Mode84, 1u);
 
@@ -55,4 +56,4 @@ void __cdecl FUN_00440d16(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00440d16, FUN_00440d16, "regs(eax:u32, esi:ptr[0x8f]:layout=rec_0041b950) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0")
+GP4_IMPL(0x00440d16, CarFailure_SetupCode1_LooseWheel_RandomWheel, "regs(eax:u32, esi:ptr[0x8f]:layout=rec_0041b950) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0")

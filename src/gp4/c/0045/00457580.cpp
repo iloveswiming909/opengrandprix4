@@ -27,7 +27,7 @@ struct Unknown_00457580 {
 // flags when the value is below the limit DAT_005f0428, else clears it. eax at the end is what callers
 // may read: the last flags word, the entry count after the -1 loop, or the index when nothing was done.
 // FUNCTION: GP4 0x00457580
-uint32_t __fastcall FUN_00457580(Unknown_00457580* self, void* /*edx*/, float value, int32_t index) {
+uint32_t __fastcall ItemTable_SetValue(Unknown_00457580* self, void* /*edx*/, float value, int32_t index) {
     if (index == -1) {
         uint32_t result = self->Count1b0;
         if (result != 0) {
@@ -63,4 +63,4 @@ uint32_t __fastcall FUN_00457580(Unknown_00457580* self, void* /*edx*/, float va
     }
     return static_cast<uint32_t>(index);
 }
-GP4_IMPL(0x00457580, FUN_00457580, "thiscall(ptr[0x200]:{0x1b0:u32[0..4], 0x1b4:ptr[0x100]:{8*4/0x34:ptr[0x10]:{0:ptr[0x100]:f32}, 0xc*4/0x34:i32[0..4]}}, f32{=0.0,0.5,1.0,-1.0}, i32{=0xffffffff,0,1,2,3,-2}) -> u32; globals=fuzz:i32")
+GP4_IMPL(0x00457580, ItemTable_SetValue, "thiscall(ptr[0x200]:{0x1b0:u32[0..4], 0x1b4:ptr[0x100]:{8*4/0x34:ptr[0x10]:{0:ptr[0x100]:f32}, 0xc*4/0x34:i32[0..4]}}, f32{=0.0,0.5,1.0,-1.0}, i32{=0xffffffff,0,1,2,3,-2}) -> u32; globals=fuzz:i32")

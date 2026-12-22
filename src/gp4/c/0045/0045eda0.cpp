@@ -15,7 +15,7 @@ struct Unknown_0045eda0 {
 
 // Looks up a shader slot (of 20) by key and type; otherwise returns a default per type and sets *isDefault.
 // FUNCTION: GP4 0x0045eda0
-int __cdecl FUN_0045eda0(int key, uint32_t type, uint8_t* isDefault) {
+int __cdecl CGP4Shader_AllocateDefaultShader(int key, uint32_t type, uint8_t* isDefault) {
     uint32_t i = 0;
     do {
         Unknown_0045eda0* s = GP4_ARRAY(Unknown_0045eda0*, 0x009fb3f8)[i];
@@ -49,4 +49,4 @@ int __cdecl FUN_0045eda0(int key, uint32_t type, uint8_t* isDefault) {
     dbg(GP4_ARRAY(const char, 0x0063e31c));
     return GP4_GLOBAL(int, 0x009fb3f8);
 }
-GP4_IMPL(0x0045eda0, FUN_0045eda0, "cdecl(i32{=0,1,2,3}, u32{=0,1,2,3,4}, ptr[8]:bytes) -> i32; gfields={0x009fb3f8*20/4:nptr[0x20]:{0xc:i32{=0,1,2,3}, 5:u8{=0,1,2,3,4}}}")
+GP4_IMPL(0x0045eda0, CGP4Shader_AllocateDefaultShader, "cdecl(i32{=0,1,2,3}, u32{=0,1,2,3,4}, ptr[8]:bytes) -> i32; gfields={0x009fb3f8*20/4:nptr[0x20]:{0xc:i32{=0,1,2,3}, 5:u8{=0,1,2,3,4}}}")

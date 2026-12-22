@@ -44,7 +44,7 @@ static uint32_t TexOf_00449070(int32_t idx) {
 // shader changes, caches the single texture, then draws the accumulated 0x40-byte
 // records with one DrawIndexedPrimitive (slot +0x11c on the device at block+8).
 // FUNCTION: GP4 0x00449070
-int32_t __fastcall FUN_00449070(CGP4CarShadowShader* self, void* edx_, int32_t* param_2,
+int32_t __fastcall CGP4CarShadowShader_Draw(CGP4CarShadowShader* self, void* edx_, int32_t* param_2,
                                int32_t param_3, uint32_t param_4) {
     (void)edx_;
     gp4::Regs c = {};
@@ -125,5 +125,5 @@ int32_t __fastcall FUN_00449070(CGP4CarShadowShader* self, void* edx_, int32_t* 
     }
     return static_cast<int32_t>(dev);
 }
-GP4_IMPL(0x00449070, FUN_00449070,
+GP4_IMPL(0x00449070, CGP4CarShadowShader_Draw,
          "thiscall(ptr[0x70]:{0x5c:u32{=0,1,2,3}, 0x60:i32{=-1,0,1,2}}, ptr[0x80]:{0x2c:i32[0..4], 0x30*2/0x40:i32[0..300], 0x34*2/0x40:i32[0..300], 0x38*2/0x40:i32[0..300]}, i32{=0,1,2}, i32{=0,1,2,3}) -> i32; comfail=off; gfields={0x009fb3e4:ptr[0x24a4]:{8:ptr[0x10]:com=IDirect3DDevice8, 0x1f7c:u32{=0,0x1234,0x5678}, 0x1f80:u32{=0,0x1234}, 0x1f9c:u8{=0,1,0x80}, 0x1f9d:u8{=0,1,0x80}, 0x1fa4:u8{=0,1,0x80}, 0x1fa8:u32{=0x009fa500,0x1234}, 0x1fac:u8{=0,1,0x80}, 0x24a0:u32}, 0x009fb348:ptr[0x28]:{0x24:ptr[0xe0]:{0x38*3/0x4c:u32{=0,0x1234,0x5678}}}}")

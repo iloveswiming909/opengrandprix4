@@ -23,7 +23,7 @@ struct Unknown_004505f0 {
 // the formats that report as one flag and +0x21 for the other (mode at +0x34 can force the choice).
 // ecx is a hidden input, left as the original leaves it.
 // FUNCTION: GP4 0x004505f0
-void __cdecl FUN_004505f0(gp4::Regs* r, Unknown_004505f0* self) {
+void __cdecl Texture_ReadLevelDesc(gp4::Regs* r, Unknown_004505f0* self) {
     if (self->Texture38 != nullptr) {
         D3DSURFACE_DESC desc = {};
         self->Texture38->GetLevelDesc(0, &desc);
@@ -73,4 +73,4 @@ void __cdecl FUN_004505f0(gp4::Regs* r, Unknown_004505f0* self) {
         }
     }
 }
-GP4_IMPL(0x004505f0, FUN_004505f0, "regs(ecx:u32, arg0:ptr[0x40]:{0x28:u32{=0,0x100}, 0x34:u8{=0xff,0xff,1,0,2}, 0x38:nptr[16]:com=IDirect3DTexture8}) -> (ecx); pop=4; globals=layout=d3ddev_00b2e808")
+GP4_IMPL(0x004505f0, Texture_ReadLevelDesc, "regs(ecx:u32, arg0:ptr[0x40]:{0x28:u32{=0,0x100}, 0x34:u8{=0xff,0xff,1,0,2}, 0x38:nptr[16]:com=IDirect3DTexture8}) -> (ecx); pop=4; globals=layout=d3ddev_00b2e808")

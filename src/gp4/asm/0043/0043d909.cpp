@@ -7,6 +7,7 @@ struct Unknown_0043d909 {
     uint16_t UnknownEe;
 };
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043d909
 // Clamps the word at esi+0x9a to 0x5800, runs 0x00426a66 and 0x00425eca (the latter with the word at
 // +0xee in 0x00603d40) and updates the dword at +0x98 with (result * 4 - [0x006037fc]), floored at 0.
@@ -15,7 +16,7 @@ struct Unknown_0043d909 {
 // half) and the quotient is combined with the square of the old word; 0x00409c44 turns that dx:ax
 // pair into the new word at +0x9a. ebx, ecx and ebp are restored; eax, edx and the flags are the
 // 0x00409c44 results.
-void __cdecl FUN_0043d909(gp4::Regs* r) {
+void __cdecl TrackSpeed_RefCarDriveStepBack_ESI(gp4::Regs* r) {
     Unknown_0043d909* rec = reinterpret_cast<Unknown_0043d909*>(static_cast<uintptr_t>(r->esi));
     gp4::Regs rg = *r;
     rg.st_in = 0;
@@ -101,4 +102,4 @@ void __cdecl FUN_0043d909(gp4::Regs* r) {
     r->edx = rg.edx;
     r->eflags = rg.eflags;
 }
-GP4_IMPL(0x0043d909, FUN_0043d909, "regs(esi:ptr[0x267]:layout=car_0043d7be) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0043d7be+torque_00425e19+frac_00624790")
+GP4_IMPL(0x0043d909, TrackSpeed_RefCarDriveStepBack_ESI, "regs(esi:ptr[0x267]:layout=car_0043d7be) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0043d7be+torque_00425e19+frac_00624790")

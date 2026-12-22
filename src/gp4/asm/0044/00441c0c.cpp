@@ -7,8 +7,9 @@
 //   +2  0xff when word [ebx + 2] < 0        +3  0 when bit 7 of byte [ebx] is set, else 0xff
 //   +4/+8  eax / edx returned by 0x00404796 (rotation seeded with ((word [edi + 0x60 or 0x62] + 0x50) *
 //          word [ebx + 2]) >> 8)            +0xc  the object pointer edi
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00441c0c
-void __cdecl FUN_00441c0c(gp4::Regs* r) {
+void __cdecl FlagPost_WriteEventRecord(gp4::Regs* r) {
     uint8_t* flagRecord = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->ebx));
     uint8_t* object = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
 
@@ -52,4 +53,4 @@ void __cdecl FUN_00441c0c(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (mark.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00441c0c, FUN_00441c0c, "regs(ebx:ptr[0x40]:bytes, edi:ptr[0x6a]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00441c0c")
+GP4_IMPL(0x00441c0c, FlagPost_WriteEventRecord, "regs(ebx:ptr[0x40]:bytes, edi:ptr[0x6a]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00441c0c")

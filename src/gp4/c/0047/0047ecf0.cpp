@@ -19,7 +19,7 @@ struct Unknown_0047ecf0 {
 // the pointers: a null mesh or a null font manager is reported through OutputDebugStringA and the
 // entry stays inactive, otherwise +0x5c is cleared and the active flag at +8 is set. Returns this.
 // FUNCTION: GP4 0x0047ecf0
-Unknown_0047ecf0* __fastcall FUN_0047ecf0(Unknown_0047ecf0* self, void* /*edx*/, int32_t first, int32_t second,
+Unknown_0047ecf0* __fastcall GP4ScreenObjectManager_InitEntry(Unknown_0047ecf0* self, void* /*edx*/, int32_t first, int32_t second,
                                           void* mesh, void* fontManager) {
     self->Value04 = second;
     self->Value00 = first;
@@ -39,4 +39,4 @@ Unknown_0047ecf0* __fastcall FUN_0047ecf0(Unknown_0047ecf0* self, void* /*edx*/,
     }
     return self;
 }
-GP4_IMPL(0x0047ecf0, FUN_0047ecf0, "thiscall(ptr[0x70]:bytes, i32{-1,0,1,2}, i32, u32{0,0x1000,0x2000}, u32{0,0x1000,0x2000}) -> u32")
+GP4_IMPL(0x0047ecf0, GP4ScreenObjectManager_InitEntry, "thiscall(ptr[0x70]:bytes, i32{-1,0,1,2}, i32, u32{0,0x1000,0x2000}, u32{0,0x1000,0x2000}) -> u32")

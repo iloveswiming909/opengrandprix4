@@ -34,8 +34,9 @@ static inline uint32_t Flags16Sub(uint32_t a, uint32_t b) {
 // start [0x891500]). While the record's masked word +0x1a is not below the limit word [0x868566], the
 // destination takes the second cursor's word +0xa6 (and +0x15c) when that is smaller; the walk stops at the
 // first record that is not updated, at the limit, or after 0x3d steps.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00440474
-void __cdecl FUN_00440474(gp4::Regs* r) {
+void __cdecl TrackSpeed_CopyMainLimitToPitExitSegs(gp4::Regs* r) {
     uint32_t eax = r->eax;
     uint32_t esi = r->esi;
     uint32_t ebp = r->ebp;
@@ -93,4 +94,4 @@ void __cdecl FUN_00440474(gp4::Regs* r) {
     r->ebp = ebp;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00440474, FUN_00440474, "regs(eax:u32, edx:u32, esi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pitw_00409467+ring_008943a0+records_008943a0")
+GP4_IMPL(0x00440474, TrackSpeed_CopyMainLimitToPitExitSegs, "regs(eax:u32, edx:u32, esi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pitw_00409467+ring_008943a0+records_008943a0")

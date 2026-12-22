@@ -30,7 +30,7 @@ struct TexCtx_00463160 {
 // (device->CreateTexture forwarder) whose level-0 surface takes the pixels instead (the original
 // still unlocks and releases only the real texture's surface).
 // FUNCTION: GP4 0x00463160
-int __fastcall FUN_00463160(TexRec_00463160* self, void* /*edx*/, TexCtx_00463160* ctx) {
+int __fastcall Texture_FillSphereMap(TexRec_00463160* self, void* /*edx*/, TexCtx_00463160* ctx) {
     using namespace gp4::x87;
     uint32_t flags = self->Flags28;
     if (flags & 0x100)
@@ -147,7 +147,7 @@ int __fastcall FUN_00463160(TexRec_00463160* self, void* /*edx*/, TexCtx_0046316
     }
     return surf->Release();
 }
-GP4_IMPL(0x00463160, FUN_00463160,
+GP4_IMPL(0x00463160, Texture_FillSphereMap,
          "thiscall(ptr[0x4c]:{0x28:u32{=0,0x100}, 0x38:ptr[0x10]:com=IDirect3DTexture8}, "
          "ptr[0x10]:{0x4:u32, 0x8:ptr[0x10]:com=IDirect3DDevice8}) -> i32; "
          "comfail=off:IDirect3DDevice8::GetDeviceCaps+IDirect3DDevice8::GetDisplayMode"

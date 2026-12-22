@@ -17,7 +17,7 @@ struct Object_0045c200 {
 // Constructor: sets the vtable pointer 0x005f05cc (same class as the destructor 0x0045c230), zeroes the
 // fields at +4, +8, +0xc, +0x20, +0x26, sets +0x10 to -1 and returns the object.
 // FUNCTION: GP4 0x0045c200
-Object_0045c200* __fastcall FUN_0045c200(Object_0045c200* self, void* /*edx*/) {
+Object_0045c200* __fastcall Class_005f05cc_Constructor(Object_0045c200* self, void* /*edx*/) {
     self->Vptr00 = GP4_ARRAY(const uint32_t, 0x005f05cc);
     self->Unknown04 = 0;
     self->Unknown08 = 0;
@@ -27,4 +27,4 @@ Object_0045c200* __fastcall FUN_0045c200(Object_0045c200* self, void* /*edx*/) {
     self->Unknown26 = 0;
     return self;
 }
-GP4_IMPL(0x0045c200, FUN_0045c200, "thiscall(ptr[0x30]:bytes) -> i32")
+GP4_IMPL(0x0045c200, Class_005f05cc_Constructor, "thiscall(ptr[0x30]:bytes) -> i32")

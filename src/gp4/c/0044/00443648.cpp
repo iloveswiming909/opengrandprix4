@@ -25,8 +25,9 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
 // nonzero, bit 5 of +0xfe is set, bit 0 of +0x162 cleared and 0x0044351d is called; otherwise 0x00443629 decides,
 // and without its carry bit 2 of +0x21c is set. ecx is saved and restored; esi ends one past the array;
 // eax / edx hold the results of the last callee; the flags are those of the final `add esi, 0x41c`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00443648
-void __cdecl FUN_00443648(gp4::Regs* r) {
+void __cdecl StartLights_CheckHumansRevvingOnGrid(gp4::Regs* r) {
     uint32_t eax = r->eax;
     uint32_t edx = r->edx;
     uint32_t esi = 0x0066fef0u;
@@ -73,4 +74,4 @@ void __cdecl FUN_00443648(gp4::Regs* r) {
     r->esi = esi;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags32(before, 0x41cu);
 }
-GP4_IMPL(0x00443648, FUN_00443648, "regs(eax:u32, edx:u32) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0066d8c0+state_0042595c+cars_0066fef0+carst_0040f6d0+flags_00408f7b+state_00413f28+cars_004436f9+cars_00443648")
+GP4_IMPL(0x00443648, StartLights_CheckHumansRevvingOnGrid, "regs(eax:u32, edx:u32) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0066d8c0+state_0042595c+cars_0066fef0+carst_0040f6d0+flags_00408f7b+state_00413f28+cars_004436f9+cars_00443648")

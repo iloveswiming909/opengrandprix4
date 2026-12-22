@@ -46,6 +46,7 @@ static inline uint32_t negateFlags32(uint32_t a) {
     return flags;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043c784
 // pushal ... popal ... clc/stc: every register comes back; the result is the carry flag (set =
 // "the two cars are close") on top of the flags of the last flag writer.
@@ -53,7 +54,7 @@ static inline uint32_t negateFlags32(uint32_t a) {
 // (ebx, found and free: CF = 1). That record must have +0x71 bit 7 set, a segment pointer +0x1c at or
 // above the pit start [0x00891500] and +0x230 bit 7 clear. Then the position sums (0x0043c75b) of
 // the teammate and of this car must differ by less than 20000 (signed magnitude, 0x4e20).
-void __cdecl FUN_0043c784(gp4::Regs* r) {
+void __cdecl Car_IsTeammatePitBusy_CF(gp4::Regs* r) {
     uint32_t flags;
     bool close = false;
 
@@ -101,4 +102,4 @@ void __cdecl FUN_0043c784(gp4::Regs* r) {
     flags = (flags & ~1u) | (close ? 1u : 0u);
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d5u);
 }
-GP4_IMPL(0x0043c784, FUN_0043c784, "regs(esi:ptr[0x238]:layout=car_0043c677) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+state_00411017+lap_0043b482+state_0041104f+state_00432330+state_0043c677+segw_0043c608")
+GP4_IMPL(0x0043c784, Car_IsTeammatePitBusy_CF, "regs(esi:ptr[0x238]:layout=car_0043c677) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+state_00411017+lap_0043b482+state_0041104f+state_00432330+state_0043c677+segw_0043c608")

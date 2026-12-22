@@ -8,8 +8,8 @@ using gp4::x87::fcom;
 using gp4::x87::fchs;
 using gp4::x87::fsqrt;
 
-#define DAT_00a6e21c GP4_GLOBAL(uint8_t, 0x00a6e21c)
-#define DAT_00679bdc GP4_GLOBAL(int32_t, 0x00679bdc)
+#define g_bView_ModeForRenderer GP4_GLOBAL(uint8_t, 0x00a6e21c)
+#define g_nCarCam_PositionIndex GP4_GLOBAL(int32_t, 0x00679bdc)
 #define DAT_00a4df50 GP4_GLOBAL(int32_t, 0x00a4df50)
 #define DAT_00a51f58 GP4_GLOBAL(uint8_t, 0x00a51f58)
 #define DAT_00a53378 GP4_GLOBAL(uint8_t, 0x00a53378)
@@ -25,10 +25,11 @@ using gp4::x87::fsqrt;
 // Float bit pattern for the u32 args FUN_00494ab0 takes.
 static uint32_t fbits(float f) { union { float f; uint32_t u; } c; c.f = f; return c.u; }
 
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_bView_ModeForRenderer, g_nCarCam_PositionIndex.
 // FUNCTION: GP4 0x00494690
 uint8_t __cdecl Spray_UpdateCameraEmitter()
 {
-    uint8_t mode = DAT_00a6e21c;
+    uint8_t mode = g_bView_ModeForRenderer;
     if (mode == 0x80) return 0;
 
     // Locals mirror the original's 0x50-byte frame: F[k] == dword at esp+4k.
@@ -48,7 +49,7 @@ uint8_t __cdecl Spray_UpdateCameraEmitter()
     if (r == -1 || r == 1) return 0;
     float t = F[1];
 
-    bool bVar2 = (mode == 0) || (mode == 0xc0 && DAT_00679bdc == 0xb);
+    bool bVar2 = (mode == 0) || (mode == 0xc0 && g_nCarCam_PositionIndex == 0xb);
 
     // tp = f32(t + C424); continue only while the 80-bit sum is above V.y.
     Ext s = ext_f32(t) + ext_f32(DAT_005f0424);

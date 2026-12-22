@@ -1,5 +1,6 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043d7be
 // Re-integrates the speed word +0x9a of a car record (esi): the word is clamped to 0x5800, the
 // dword +0x98 (whose high half overlaps +0x9a) is advanced by the two update routines
@@ -8,7 +9,7 @@
 // overlapping word and [0x603854]. ebx, ecx and ebp are saved and restored; eax and edx are left
 // by the square-root routine. Its closing "add esp, 0x20" makes the flags a function of the
 // stack pointer: PF only in the pinned oracle model (as 0x409c44).
-void __cdecl FUN_0043d7be(gp4::Regs* r) {
+void __cdecl TrackSpeed_RefCarDriveStepForward_ESI(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     const int32_t original = GP4_FIELD(int16_t, rec, 0x9a);   // movsx eax, word [esi+0x9a]
@@ -83,4 +84,4 @@ void __cdecl FUN_0043d7be(gp4::Regs* r) {
     r->edx = s.edx;
     r->eflags = (r->eflags & ~0x8d5u) | 0x04u;
 }
-GP4_IMPL(0x0043d7be, FUN_0043d7be, "regs(esi:ptr[0x267]:layout=car_0043d7be) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0043d7be+torque_00425e19+frac_00624790")
+GP4_IMPL(0x0043d7be, TrackSpeed_RefCarDriveStepForward_ESI, "regs(esi:ptr[0x267]:layout=car_0043d7be) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0043d7be+torque_00425e19+frac_00624790")

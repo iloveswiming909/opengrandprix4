@@ -25,8 +25,9 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
 // +0x7c set); while the byte [0x007a8dfe] is 0xff it also clears bit 2 of +0xe5. Every other car has bits 7, 6
 // and 5 of +0x414 cleared. eax, ecx and esi are saved/restored; the flags are those of the final
 // `add esi, 0x41c`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0044576b
-void __cdecl FUN_0044576b(gp4::Regs* r) {
+void __cdecl NetSync_AssignNetCarRoles(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x0062f8b0) = 0u;
 
     uint8_t* car = GP4_ARRAY(uint8_t, 0x0066fef0);
@@ -65,4 +66,4 @@ void __cdecl FUN_0044576b(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0044576b, FUN_0044576b, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carno_0066ff6c")
+GP4_IMPL(0x0044576b, NetSync_AssignNetCarRoles, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carno_0066ff6c")

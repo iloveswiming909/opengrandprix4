@@ -34,8 +34,9 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
 // esi is the record, or 0 when none matches. ecx is the number of records left (0x16 - index of the match, 0 for
 // no match); ah ends as the last compared number. Flags are those of the matching cmp, or of the last
 // `add esi, 0x41c` when the search runs out.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00445267
-void __cdecl FUN_00445267(gp4::Regs* r) {
+void __cdecl Car_FindByDriverId_AL_RetESIorNull(gp4::Regs* r) {
     const uint8_t key = static_cast<uint8_t>(r->eax & 0x3fu);
     const uint8_t* car = GP4_ARRAY(uint8_t, 0x0066fef0);
     uint32_t count = 0x16u;
@@ -63,4 +64,4 @@ void __cdecl FUN_00445267(gp4::Regs* r) {
     r->esi = found;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00445267, FUN_00445267, "regs(eax:u32) -> (eax, ecx, esi, cf, pf, af, zf, sf, of); globals=layout=carno_0066ff6c")
+GP4_IMPL(0x00445267, Car_FindByDriverId_AL_RetESIorNull, "regs(eax:u32) -> (eax, ecx, esi, cf, pf, af, zf, sf, of); globals=layout=carno_0066ff6c")

@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043ecff
-void __cdecl FUN_0043ecff(gp4::Regs* r) {
+void __cdecl RLBand_ClassifyLineOffset_EAX_EDI(gp4::Regs* r) {
     // Clamp check for a signed value in eax against a per-body limit:
     //   sign flag byte 0x627b61 = 0xff when eax < 0 (then eax is negated);
     //   limit = ((word[edi+0x60 or +0x62] + 0x50) * [0x627a9c]) >> 14;
@@ -45,4 +46,4 @@ void __cdecl FUN_0043ecff(gp4::Regs* r) {
     r->edx = limit;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043ecff, FUN_0043ecff, "regs(eax:i32, edi:ptr[0x70]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0043ecff, RLBand_ClassifyLineOffset_EAX_EDI, "regs(eax:i32, edi:ptr[0x70]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

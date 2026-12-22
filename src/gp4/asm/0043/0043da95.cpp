@@ -6,8 +6,9 @@
 // 16-bit quotient is only taken when it provably fits (the 0x43db53.. range checks against half the
 // divisor); otherwise it counts as 0. eax and edx leave as 0x00409c44 left them (their upper halves come
 // from the speed update), every other register and the flags of 0x00409c44 are what the caller sees.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043da95
-void __cdecl FUN_0043da95(gp4::Regs* r) {
+void __cdecl TrackSpeed_RefCarBrakeStepBack_ESI(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
     gp4::Regs c = *r;
     c.st_in = 0;
@@ -82,4 +83,4 @@ void __cdecl FUN_0043da95(gp4::Regs* r) {
     r->edx = c.edx;
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0043da95, FUN_0043da95, "regs(esi:ptr[0x252]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tab_00425f41")
+GP4_IMPL(0x0043da95, TrackSpeed_RefCarBrakeStepBack_ESI, "regs(esi:ptr[0x252]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tab_00425f41")

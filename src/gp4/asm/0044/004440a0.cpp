@@ -22,8 +22,9 @@ static inline uint32_t cmpFlags8(uint8_t left, uint8_t right) {
 // Debris slot eax (flag byte 0x0063bcfc[eax], owning car number 0x0063bd3c[eax]): CF is set when the slot is in
 // state 1 and its car number equals the car byte +0x202 of the record in esi. The other flags are those of the
 // last cmp; edx is saved and restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004440a0
-void __cdecl FUN_004440a0(gp4::Regs* r) {
+void __cdecl PhysBody_IsSlotLiveOwnedByCar_EAXslot_ESIcar_CF_Unused(gp4::Regs* r) {
     const uint32_t slot = r->eax;
     const uint8_t* car = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
     const uint8_t state = GP4_ARRAY(uint8_t, 0x0063bcfc)[slot];
@@ -40,4 +41,4 @@ void __cdecl FUN_004440a0(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | (flags & ~1u) | carry;
 }
-GP4_IMPL(0x004440a0, FUN_004440a0, "regs(eax:u32[0..63], esi:ptr[0x20a]:layout=car_00424cf5) -> (cf, pf, af, zf, sf, of); globals=layout=slots_0043ad30")
+GP4_IMPL(0x004440a0, PhysBody_IsSlotLiveOwnedByCar_EAXslot_ESIcar_CF_Unused, "regs(eax:u32[0..63], esi:ptr[0x20a]:layout=car_00424cf5) -> (cf, pf, af, zf, sf, of); globals=layout=slots_0043ad30")

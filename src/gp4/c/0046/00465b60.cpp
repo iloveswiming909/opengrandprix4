@@ -22,7 +22,7 @@ struct Unknown_00465b60 {
 // heap block and fills it with n tokens. Ends with an index read and the line-end skip; returns
 // 0 on a wrong leading index (low byte of eax cleared, as the original's xor al,al), else 1.
 // FUNCTION: GP4 0x00465b60
-int __fastcall FUN_00465b60(Unknown_00465b60* self, void* /*edx*/) {
+int __fastcall MeshBin_ReadDwordArrays(Unknown_00465b60* self, void* /*edx*/) {
     void* const parser = self->Parser1c4;
     // eax/ecx/edx leftovers flow through the register calls exactly like the original's registers.
     gp4::Regs c = {};
@@ -63,5 +63,5 @@ int __fastcall FUN_00465b60(Unknown_00465b60* self, void* /*edx*/) {
     gp4::call_regs(0x0045a2c0, c);
     return static_cast<int>((c.eax & 0xffffff00u) | 1u);
 }
-GP4_IMPL(0x00465b60, FUN_00465b60,
+GP4_IMPL(0x00465b60, MeshBin_ReadDwordArrays,
          "thiscall(ptr[0x1c8]:{4:ptr[0x1c0]:{0x1b0:u32{=4}, 0x1b4:ptr[0xd0]:{0x08:ptr[0x10]:{0:ptr[0x60]:bytes}, 0x0c:i32[0..3], 0x18:nptr[0x20]:bytes, 0x3c:ptr[0x10]:{0:ptr[0x60]:bytes}, 0x40:i32[0..3], 0x4c:nptr[0x20]:bytes, 0x70:ptr[0x10]:{0:ptr[0x60]:bytes}, 0x74:i32[0..3], 0x80:nptr[0x20]:bytes, 0xa4:ptr[0x10]:{0:ptr[0x60]:bytes}, 0xa8:i32[0..3], 0xb4:nptr[0x20]:bytes}}, 8:i32, 0x1c4:ptr[0x60]:{8:ptr[0x100]:{0:u32{=0x11,0x22}, 4*0x3f/4:u32{=0,1,2}}, 0x10:u8{=1}, 0x11:u8{=1}}}) -> i32")

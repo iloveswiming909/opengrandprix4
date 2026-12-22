@@ -20,7 +20,7 @@ struct HeapList {
 // frees every block of the list at +4 (HeapFree on the process heap), advancing +4 to the next
 // block each time, then frees the object itself when bit 0 of the flag argument is set.
 // FUNCTION: GP4 0x004599b0
-HeapList* __fastcall FUN_004599b0(HeapList* self, void* /*edx*/, uint8_t flags) {
+HeapList* __fastcall Class_005f0584_DeletingDestructor(HeapList* self, void* /*edx*/, uint8_t flags) {
     HeapFreeFn heapFree = GP4_IAT(HeapFreeFn, 0x005f02a0);
     GetProcessHeapFn getProcessHeap = GP4_IAT(GetProcessHeapFn, 0x005f02a4);
     HeapNode* node = self->First;
@@ -39,4 +39,4 @@ HeapList* __fastcall FUN_004599b0(HeapList* self, void* /*edx*/, uint8_t flags) 
     }
     return self;
 }
-GP4_IMPL(0x004599b0, FUN_004599b0, "thiscall(ptr[0x10]:{4:nptr[0x6c]:{0x68:nptr[0x6c]:{0x68:nptr[0x6c]:{0x68:u32{=0}}}}}, i32) -> u32")
+GP4_IMPL(0x004599b0, Class_005f0584_DeletingDestructor, "thiscall(ptr[0x10]:{4:nptr[0x6c]:{0x68:nptr[0x6c]:{0x68:nptr[0x6c]:{0x68:u32{=0}}}}}, i32) -> u32")

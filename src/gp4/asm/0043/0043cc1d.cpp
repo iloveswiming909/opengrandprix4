@@ -1,7 +1,8 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043cc1d
-void __cdecl FUN_0043cc1d(gp4::Regs* r) {
+void __cdecl TyreSet_ResetOtherSetsOfDriver_ESI(gp4::Regs* r) {
     // pushal ... popal restores every register; only the memory clears and the flags of the
     // last flag writer (cmp edx, 0x2c with edx == 0x2c: ZF = PF = 1, the rest clear) remain.
     const uint8_t* body = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(r->esi));
@@ -22,4 +23,4 @@ void __cdecl FUN_0043cc1d(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0043cc1d, FUN_0043cc1d, "regs(esi:ptr[0x84]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=counter_0040f0dd")
+GP4_IMPL(0x0043cc1d, TyreSet_ResetOtherSetsOfDriver_ESI, "regs(esi:ptr[0x84]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=counter_0040f0dd")

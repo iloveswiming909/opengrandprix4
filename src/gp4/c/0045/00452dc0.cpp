@@ -105,12 +105,12 @@ static __declspec(noinline) void MarkNeighbors_00452dc0(int32_t* sRow, int32_t* 
 // bounds at 0x63ede4..0x63edf8 are kept and the counts come from them; otherwise the bounds
 // become +/-extent*0.5 ([0x5f0424]) and the counts are extent/cellSize. Allocates the
 // 6-byte-per-cell grid at [0x9fb0a0] ([0x9fb0ac] x [0x9fb0b0] cells), counts per cell via
-// FUN_004527b0(0x452c30), carves the slot pool [0x9fb0a4] and the 2-bit-per-slot mask
-// [0x9fb0a8], refills via FUN_004527b0(0x452c60), sorts every cell's slots with CRT qsort
+// CollisionMesh_MapTrianglesToCells(0x452c30), carves the slot pool [0x9fb0a4] and the 2-bit-per-slot mask
+// [0x9fb0a8], refills via CollisionMesh_MapTrianglesToCells(0x452c60), sorts every cell's slots with CRT qsort
 // (comparator 0x452ca0) and sets mask bits 2/1 where a slot's triangle also sits in the
 // west (idx-1) / north (idx-cols) cell.
 // FUNCTION: GP4 0x00452dc0
-int32_t __cdecl FUN_00452dc0(float cellW, float cellH, float extentW, float extentH) {
+int32_t __cdecl CollisionMesh_BuildGrid(float cellW, float cellH, float extentW, float extentH) {
     using namespace gp4::x87;
     // The original leaves argument slots it never overwrites holding the incoming floats;
     // keep their bit patterns so the marking helper can put them back.
@@ -221,4 +221,4 @@ int32_t __cdecl FUN_00452dc0(float cellW, float cellH, float extentW, float exte
                            reinterpret_cast<int32_t*>(&extentH), in1, in2, in3);
     return *reinterpret_cast<int32_t*>(&cellW);
 }
-GP4_IMPL(0x00452dc0, FUN_00452dc0, "cdecl(f32[1..80], f32[1..80], f32[-40..80], f32[-40..80]) -> i32; gfields={0x009fb0bc:ptr[96]:{0*4/24:u16[0..2],2*4/24:u16[0..2],4*4/24:u16[0..2]},0x009fb0c0:ptr[36]:{0*3/12:f32[-30..30],4*3/12:f32[-1..1],8*3/12:f32[-30..30]},0x009fb0c4:u32[0..4],0x0063ede4:f32[-40..-20],0x0063ede8:f32[20..40],0x0063edf4:f32[-40..-20],0x0063edf8:f32[20..40]}")
+GP4_IMPL(0x00452dc0, CollisionMesh_BuildGrid, "cdecl(f32[1..80], f32[1..80], f32[-40..80], f32[-40..80]) -> i32; gfields={0x009fb0bc:ptr[96]:{0*4/24:u16[0..2],2*4/24:u16[0..2],4*4/24:u16[0..2]},0x009fb0c0:ptr[36]:{0*3/12:f32[-30..30],4*3/12:f32[-1..1],8*3/12:f32[-30..30]},0x009fb0c4:u32[0..4],0x0063ede4:f32[-40..-20],0x0063ede8:f32[20..40],0x0063edf4:f32[-40..-20],0x0063edf8:f32[20..40]}")

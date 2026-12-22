@@ -39,11 +39,12 @@ static inline int32_t levelOf(uint32_t record) {
     return static_cast<int32_t>(GP4_FIELD(int16_t, reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(record)), 0x14));
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043ee18
 // edi = track-segment record. Sums the signed words +0x14 of the record, the three before it and
 // the two after it along the ring: edx = that sum / 6, eax = (record + previous) >> 1. ebx is
 // preserved; the flags are those of the final "sar eax, 1".
-void __cdecl FUN_0043ee18(gp4::Regs* r) {
+void __cdecl TrackSeg_AvgCurvature2And6_EDI_RetEAX_EDX(gp4::Regs* r) {
     const uint32_t start = r->edi;
     int32_t sum = levelOf(start);
 
@@ -71,4 +72,4 @@ void __cdecl FUN_0043ee18(gp4::Regs* r) {
         | (mean == 0u ? 0x40u : 0u)
         | ((mean >> 31) << 7);
 }
-GP4_IMPL(0x0043ee18, FUN_0043ee18, "regs(edi:rec[0x8943a0,0x160,0..29]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=ring_008943a0")
+GP4_IMPL(0x0043ee18, TrackSeg_AvgCurvature2And6_EDI_RetEAX_EDX, "regs(edi:rec[0x8943a0,0x160,0..29]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=ring_008943a0")

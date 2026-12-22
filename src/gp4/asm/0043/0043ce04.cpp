@@ -8,8 +8,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043ce04
-void __cdecl FUN_0043ce04(gp4::Regs* r) {
+void __cdecl Perf_SubRandomLossIfComputer_EAX_DL(gp4::Regs* r) {
     const uint32_t incomingEax = r->eax;
     const uint32_t incomingEdx = r->edx;
     const uint32_t low = incomingEdx & 0xffu;
@@ -35,4 +36,4 @@ void __cdecl FUN_0043ce04(gp4::Regs* r) {
     r->edx = incomingEdx;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043ce04, FUN_0043ce04, "regs(eax:u32, edx:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0")
+GP4_IMPL(0x0043ce04, Perf_SubRandomLossIfComputer_EAX_DL, "regs(eax:u32, edx:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0")

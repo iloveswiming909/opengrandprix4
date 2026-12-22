@@ -5,8 +5,9 @@
 // below 0xc0 gives -1, otherwise 1. Its only caller (0x0043cd92) keeps its loop counter in ecx across
 // the call, so this is written in the registers convention: the other registers pass through, eax
 // holds the class and the flags are those of the last compare.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043cc82
-void __cdecl FUN_0043cc82(gp4::Regs* r) {
+void __cdecl AiSetup_RollRearWingAdd_RetEAX(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -26,4 +27,4 @@ void __cdecl FUN_0043cc82(gp4::Regs* r) {
     c.eflags = gp4::flags::merge(c.eflags, flags);
     *r = c;
 }
-GP4_IMPL(0x0043cc82, FUN_0043cc82, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0")
+GP4_IMPL(0x0043cc82, AiSetup_RollRearWingAdd_RetEAX, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0")

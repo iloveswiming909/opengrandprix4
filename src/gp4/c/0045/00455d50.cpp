@@ -32,7 +32,7 @@ struct MatrixEntry_00455d50 {
 // (+8, +0x10, +0xc), expects index 0x36 and reads the 16 floats of the matrix at +0x14. Returns 0 on
 // a wrong index (low byte of eax cleared, as the original's xor al,al), 1 at the end.
 // FUNCTION: GP4 0x00455d50
-int __fastcall FUN_00455d50(Unknown_00455d50* self, void* /*edx*/) {
+int __fastcall MeshFile_ReadMatrixSection(Unknown_00455d50* self, void* /*edx*/) {
     void* const parser = self->Parser21c;
     // eax/ecx/edx leftovers flow through the register calls exactly like the original's registers.
     gp4::Regs c = {};
@@ -101,4 +101,4 @@ int __fastcall FUN_00455d50(Unknown_00455d50* self, void* /*edx*/) {
     gp4::call_regs(0x0045a2c0, c);
     return static_cast<int>((c.eax & 0xffffff00u) | 1u);
 }
-GP4_IMPL(0x00455d50, FUN_00455d50, "thiscall(ptr[0x228]:{0x1dc:u32, 0x1e0:u32, 0x21c:ptr[0x20]:{8:ptr[0x100]:{0:u32{=0x11,0x22}, 4:u32{=0,1,2}, 8:u32{=5,59}, 0xc:u32, 0x10:u32, 0x14:u32{=0x36,0x10}, 0x18*16/4:f32, 0x58:u32{=5,59}, 0x5c:u32, 0x60:u32, 0x64:u32{=0x36,0x10}, 0x68*16/4:f32, 0xa8:u32[0..59]}, 0x10:u8{=1}, 0x11:u8{=1}}}) -> i32")
+GP4_IMPL(0x00455d50, MeshFile_ReadMatrixSection, "thiscall(ptr[0x228]:{0x1dc:u32, 0x1e0:u32, 0x21c:ptr[0x20]:{8:ptr[0x100]:{0:u32{=0x11,0x22}, 4:u32{=0,1,2}, 8:u32{=5,59}, 0xc:u32, 0x10:u32, 0x14:u32{=0x36,0x10}, 0x18*16/4:f32, 0x58:u32{=5,59}, 0x5c:u32, 0x60:u32, 0x64:u32{=0x36,0x10}, 0x68*16/4:f32, 0xa8:u32[0..59]}, 0x10:u8{=1}, 0x11:u8{=1}}}) -> i32")

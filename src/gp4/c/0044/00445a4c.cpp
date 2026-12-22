@@ -8,8 +8,9 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (parity & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00445a4c
-void __cdecl FUN_00445a4c(gp4::Regs* r) {
+void __cdecl NetSync_IsOwnPeerRemoved_CF(gp4::Regs* r) {
     const uint32_t left = GP4_GLOBAL(uint8_t, 0x0062f8ee);
     const uint32_t right = 0xffu;
     const uint32_t result = (left - right) & 0xffu;
@@ -22,4 +23,4 @@ void __cdecl FUN_00445a4c(gp4::Regs* r) {
         | (left == right ? 1u : 0u);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00445a4c, FUN_00445a4c, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00445a4c, NetSync_IsOwnPeerRemoved_CF, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

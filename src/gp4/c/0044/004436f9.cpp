@@ -23,8 +23,9 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
 // dword +0xf0 is a nonzero due time already reached by the clock [0x0066d814], unless byte +0x7b has
 // bit 1 or +0x237 is already set. The registers are saved/restored; the flags left are those of the
 // final `add esi, 0x41c`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004436f9
-void __cdecl FUN_004436f9(gp4::Regs* r) {
+void __cdecl StartLights_StartEnginesWhenDue(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(0x0066fef0u));
     for (int remaining = 0x16; remaining != 0; --remaining) {
         if ((car[0x7b] & 2u) == 0u && car[0x237] == 0u) {
@@ -41,4 +42,4 @@ void __cdecl FUN_004436f9(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | addFlags32(0x0067553cu, 0x41cu);
 }
-GP4_IMPL(0x004436f9, FUN_004436f9, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carx_0042fe2f+cars_004436f9+clock_0066d814")
+GP4_IMPL(0x004436f9, StartLights_StartEnginesWhenDue, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carx_0042fe2f+cars_004436f9+clock_0066d814")

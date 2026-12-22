@@ -25,8 +25,9 @@ struct AnimList_0046ded0 {
 // when the clock did not move forward), then, for each frame entry whose object is enabled, looks up the
 // current frame's texture handle (an out-of-range frame logs "CAnim::GetTextureHandle Maximum frames per
 // animation exceeded" and falls back to frame 0) and passes it to the material routine 0x00459290.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0046ded0
-void __fastcall FUN_0046ded0(AnimList_0046ded0* self, void* /*edx*/) {
+void __fastcall CFlagManager_UpdateAnimation(AnimList_0046ded0* self, void* /*edx*/) {
     if (self->Enabled51 == 0 || self->Count5c == 0) {
         return;
     }
@@ -61,4 +62,4 @@ void __fastcall FUN_0046ded0(AnimList_0046ded0* self, void* /*edx*/) {
         }
     }
 }
-GP4_IMPL(0x0046ded0, FUN_0046ded0, "thiscall(ptr[0x520]:{0x51:u8{=0,1}, 0x54:u32{=0,1,2}, 0x5c:u32{=0,1,2}, 0*2/4:ptr[0x370]:{0:u32{=0,1,2,3,4}, 4:u32{=1,2,3}, 0x228*15/0x14:f32, 0x234*15/0x14:u32[0..3], 0x238*15/0x14:u32[0..3000], 0x354:u8{=0,1,1,1}, 0x358*4/4:u32[0..3], 8*4/0x24:i32{=-1,0,1}}, 0x60*2/0xc:i32[0..3], 0x64*2/0xc:u32[0..1], 0x68*2/0xc:u32[0..16], 0x510:ptr[0x210]:{0x1ac:ptr[0x10]:{4:ptr[0x40]:{0x24:ptr[0xa0]:{0*2/0x4c:u32{=0,1,2}, 4*2/0x4c:nptr[0x10]:bytes, 0x38*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}}, 0x40*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}}, 0x44*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}}}}}, 0x20c:ptr[0x20]:{0*4/4:i32{=-1,0,1}}}}) -> void")
+GP4_IMPL(0x0046ded0, CFlagManager_UpdateAnimation, "thiscall(ptr[0x520]:{0x51:u8{=0,1}, 0x54:u32{=0,1,2}, 0x5c:u32{=0,1,2}, 0*2/4:ptr[0x370]:{0:u32{=0,1,2,3,4}, 4:u32{=1,2,3}, 0x228*15/0x14:f32, 0x234*15/0x14:u32[0..3], 0x238*15/0x14:u32[0..3000], 0x354:u8{=0,1,1,1}, 0x358*4/4:u32[0..3], 8*4/0x24:i32{=-1,0,1}}, 0x60*2/0xc:i32[0..3], 0x64*2/0xc:u32[0..1], 0x68*2/0xc:u32[0..16], 0x510:ptr[0x210]:{0x1ac:ptr[0x10]:{4:ptr[0x40]:{0x24:ptr[0xa0]:{0*2/0x4c:u32{=0,1,2}, 4*2/0x4c:nptr[0x10]:bytes, 0x38*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}}, 0x40*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}}, 0x44*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}}}}}, 0x20c:ptr[0x20]:{0*4/4:i32{=-1,0,1}}}}) -> void")

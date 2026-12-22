@@ -19,8 +19,9 @@ static inline uint32_t testFlags8(uint8_t value) {
 // clear or whose byte +0x8d bit 2 is set into the word [0x0066d89c], sets bit 2 of the byte at 0x00675958 + 0x88
 // (the esi left after the walk) and runs 0x0043b689. pushal / popal restore every register; the flags are those
 // the callee leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00443d5e
-void __cdecl FUN_00443d5e(gp4::Regs* r) {
+void __cdecl Race_CountRunnersAndRecalcPositions(gp4::Regs* r) {
     const uint8_t mode = GP4_GLOBAL(uint8_t, 0x007c2ea9);
     if ((mode & 0x80u) == 0u) {
         r->eflags = (r->eflags & ~0x8d5u) | testFlags8(mode);
@@ -48,4 +49,4 @@ void __cdecl FUN_00443d5e(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x00443d5e, FUN_00443d5e, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+lap_0043b482+state_004059ef+state_0044334d")
+GP4_IMPL(0x00443d5e, Race_CountRunnersAndRecalcPositions, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+lap_0043b482+state_004059ef+state_0044334d")

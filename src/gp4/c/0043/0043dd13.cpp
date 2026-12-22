@@ -44,8 +44,9 @@ static inline uint32_t testFlags8(uint32_t result) {
         | (result & 0x80u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043dd13
-void __cdecl FUN_0043dd13(gp4::Regs* r) {
+void __cdecl CornerTable_FindApexSegForCorner_EDI(gp4::Regs* r) {
     // pushal ... popal: every register comes back, only the flags of the last flag writer remain
     uint8_t* record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
     uint32_t remaining = GP4_GLOBAL(uint32_t, 0x0062ac48);
@@ -110,4 +111,4 @@ void __cdecl FUN_0043dd13(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043dd13, FUN_0043dd13, "regs(edi:rec[0x8943a0,0x160,0..29]) -> (cf, pf, af, zf, sf, of); globals=layout=ring_008943a0")
+GP4_IMPL(0x0043dd13, CornerTable_FindApexSegForCorner_EDI, "regs(edi:rec[0x8943a0,0x160,0..29]) -> (cf, pf, af, zf, sf, of); globals=layout=ring_008943a0")

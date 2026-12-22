@@ -8,9 +8,11 @@ static inline uint32_t parityFlag(uint32_t value) {
     return ((value & 1u) == 0u) ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nRacingLine_SectionLenSegs, g_nTrackSpeed_RefCarSpeedAddPerSegX2.
 // FUNCTION: GP4 0x0043e237
-void __cdecl FUN_0043e237(gp4::Regs* r) {
-    // imul dword [DAT_0062ed00] on eax = DAT_0062ac48 -> edx:eax ; shrd eax, edx, 1
+void __cdecl TrackSpeed_CalcRefCarCornerSpeed(gp4::Regs* r) {
+    // imul dword [g_nTrackSpeed_RefCarSpeedAddPerSegX2] on eax = g_nRacingLine_SectionLenSegs -> edx:eax ; shrd eax, edx, 1
     const int64_t product = static_cast<int64_t>(GP4_GLOBAL(int32_t, 0x0062ac48))
         * static_cast<int64_t>(GP4_GLOBAL(int32_t, 0x0062ed00));
     const uint32_t high = static_cast<uint32_t>(static_cast<uint64_t>(product) >> 32);
@@ -29,4 +31,4 @@ void __cdecl FUN_0043e237(gp4::Regs* r) {
     r->edx = high;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043e237, FUN_0043e237, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0043e237, TrackSpeed_CalcRefCarCornerSpeed, "regs() -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

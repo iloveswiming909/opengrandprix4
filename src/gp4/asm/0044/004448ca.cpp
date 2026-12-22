@@ -22,8 +22,9 @@ static inline uint32_t squareShr6(int32_t v, uint32_t* high) {
 // 0x0062a290 / 0x0062a294 and the sample count 0x0062a2b0. esi and ebx are preserved; eax / edx end as the
 // last shrd result and the high half of the last square; CF is the carry of the last sum-of-squares add
 // (the final inc leaves it alone), the other flags are those of the inc.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004448ca
-void __cdecl FUN_004448ca(gp4::Regs* r) {
+void __cdecl CarParts_AddMeshVertexToSums_ESIvert_EBXrecs(gp4::Regs* r) {
     const int32_t* sample = reinterpret_cast<const int32_t*>(static_cast<uintptr_t>(r->ebx) + (r->esi << 4));
     uint32_t high = 0;
     uint32_t squared = 0;
@@ -57,4 +58,4 @@ void __cdecl FUN_004448ca(gp4::Regs* r) {
     r->edx = high;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004448ca, FUN_004448ca, "regs(ebx:ptr[0x108]:bytes, esi:u32[0..15]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004448ca, CarParts_AddMeshVertexToSums_ESIvert_EBXrecs, "regs(ebx:ptr[0x108]:bytes, esi:u32[0..15]) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

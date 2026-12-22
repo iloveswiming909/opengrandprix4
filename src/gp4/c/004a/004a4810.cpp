@@ -33,7 +33,7 @@ typedef int32_t(__stdcall* ReleaseFn)(void* object);
 // Destructor body: stamps the vptr, frees the 22 owned heap blocks, releases the global object and
 // the two handles. Returns the last eax the original leaves behind (callers read it).
 // FUNCTION: GP4 0x004a4810
-int32_t __fastcall FUN_004a4810(Unknown_004a4810* self) {
+int32_t __fastcall Class_005f0ae4_Destructor(Unknown_004a4810* self) {
     const HeapFree_t heapFree = GP4_IAT(HeapFree_t, 0x005f02a0);
     *(uint32_t*)self = 0x005f0ae4;
     uint8_t* flags = (uint8_t*)self + 0x1c;
@@ -78,4 +78,4 @@ int32_t __fastcall FUN_004a4810(Unknown_004a4810* self) {
     DAT_00a58b94 = 0;
     return result;
 }
-GP4_IMPL(0x004a4810, FUN_004a4810, "thiscall(ptr[0xd0]:{0x1c*22/8:u8{=0,1}, 0x20*22/8:nptr[8]:bytes, 4:ptr[0x10]:{4:ptr[0xba0]:{0xb80:u32{=0,1,2,3}, 0xb84:u32{=0,1,2,3}, 0xb90:ptr[0x40]:{0x8*3/0xc:u32{=0x00a80100,0x00a80200,0}}, 0xb94:ptr[0x40]:{0x8*3/0xc:u32{=0x00a80100,0x00a80200,0}}}}, 0xcc:u8[0..22]}) -> i32; gfields={0x00a58b38:nptr[8]:{0:ptr[0x10]:{8:u32{=0x0046b3c0}}}, 0x00a58b84:u32{=0x00a80100,0x00a80200,0}, 0x00a58b88:u32{=0x00a80100,0x00a80200,0}, 0x00a80000*0x500/1:u8, 0x00a80100:u32{=0x00a80300}, 0x00a80200:u32{=0x00a80300}, 0x00a80308:u32{=0x0046b3c0}}")
+GP4_IMPL(0x004a4810, Class_005f0ae4_Destructor, "thiscall(ptr[0xd0]:{0x1c*22/8:u8{=0,1}, 0x20*22/8:nptr[8]:bytes, 4:ptr[0x10]:{4:ptr[0xba0]:{0xb80:u32{=0,1,2,3}, 0xb84:u32{=0,1,2,3}, 0xb90:ptr[0x40]:{0x8*3/0xc:u32{=0x00a80100,0x00a80200,0}}, 0xb94:ptr[0x40]:{0x8*3/0xc:u32{=0x00a80100,0x00a80200,0}}}}, 0xcc:u8[0..22]}) -> i32; gfields={0x00a58b38:nptr[8]:{0:ptr[0x10]:{8:u32{=0x0046b3c0}}}, 0x00a58b84:u32{=0x00a80100,0x00a80200,0}, 0x00a58b88:u32{=0x00a80100,0x00a80200,0}, 0x00a80000*0x500/1:u8, 0x00a80100:u32{=0x00a80300}, 0x00a80200:u32{=0x00a80300}, 0x00a80308:u32{=0x0046b3c0}}")

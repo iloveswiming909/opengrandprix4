@@ -101,6 +101,7 @@ static inline uint32_t shl16By5Flags(uint32_t value) {
         | ((result & 0x8000u) != 0u ? 0x80u : 0u) | (((previous ^ result) & 0x8000u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004442ef
 // Recomputes the status bits of a car after a physics step. Byte +0x86 bit 2 is cleared; when the packed per-wheel
 // dword +0x240 is nonzero, byte +0x8f bits 0..3 are cleared and, with the speed word +0x9a at least 0x40, every
@@ -111,7 +112,7 @@ static inline uint32_t shl16By5Flags(uint32_t value) {
 // state 3 (+0x84) with +0x8d bit 4 set and none of +0x7b bit 7, +0x7a bits 6, 3, 1. eax keeps its high half and
 // takes the saved word [0x66d8be]; edx is [0x603854] >> 8 when the generator ran; the flags are those of the last
 // flag-setting instruction on the taken path.
-void __cdecl FUN_004442ef(gp4::Regs* r) {
+void __cdecl Car_SetSpraySparksEngineSmokeBits_ESI_EDI(gp4::Regs* r) {
     Unknown_004442ef_Car* car = reinterpret_cast<Unknown_004442ef_Car*>(static_cast<uintptr_t>(r->esi));
     const Unknown_004442ef_Segment* segment = reinterpret_cast<const Unknown_004442ef_Segment*>(static_cast<uintptr_t>(r->edi));
 
@@ -207,4 +208,4 @@ void __cdecl FUN_004442ef(gp4::Regs* r) {
     r->eax = (incomingEax & 0xffff0000u) | saved0;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004442ef, FUN_004442ef, "regs(eax:u32, edx:u32, esi:ptr[0x248]:layout=car_00411109+rec_004053ff, edi:ptr[0x16c]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0066d8c0+state_0041246e")
+GP4_IMPL(0x004442ef, Car_SetSpraySparksEngineSmokeBits_ESI_EDI, "regs(eax:u32, edx:u32, esi:ptr[0x248]:layout=car_00411109+rec_004053ff, edi:ptr[0x16c]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0066d8c0+state_0041246e")

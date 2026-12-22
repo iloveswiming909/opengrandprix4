@@ -48,8 +48,9 @@ static inline uint32_t cmpFlags32(uint32_t left, uint32_t right) {
 // the flag bits 0x80/0x40/0x10 in byte +0x7a, or has byte +0x70 >= 2 and the clock [0x0066d814] is at
 // least 6000 past the dword +0xc0. The other flags are those of the last test/compare; eax and esi
 // are saved and restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0044330d
-void __cdecl FUN_0044330d(gp4::Regs* r) {
+void __cdecl Quicklaps_IsPlayerRunOver_CF(gp4::Regs* r) {
     const uint8_t* car = reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(GP4_GLOBAL(uint32_t, 0x0066d820)));
     uint32_t flags = orFlags32(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(car)));
     uint32_t carry = 1u;
@@ -79,4 +80,4 @@ void __cdecl FUN_0044330d(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (flags & ~1u) | carry;
 }
-GP4_IMPL(0x0044330d, FUN_0044330d, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0040fa01+flags_00408f7b+lap_0043b482+clock_0066d814+due_0066ffb0")
+GP4_IMPL(0x0044330d, Quicklaps_IsPlayerRunOver_CF, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0040fa01+flags_00408f7b+lap_0043b482+clock_0066d814+due_0066ffb0")

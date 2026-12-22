@@ -29,7 +29,7 @@ static int FloorToInt_0048aa70(double v) {
 // Looks up the amount stored in the pool's table for (index, level step) and, for index 0, hands it out slot by
 // slot: each free slot (no owner, not busy) takes min(remaining, its table entry). Returns what is left.
 // FUNCTION: GP4 0x0048aa70
-uint32_t __fastcall FUN_0048aa70(Pool_0048aa70* self, void* /*edx*/, uint32_t index, float t) {
+uint32_t __fastcall ScenePool_LookupAmount(Pool_0048aa70* self, void* /*edx*/, uint32_t index, float t) {
     using namespace gp4::x87;
     const uint32_t group = GP4_ARRAY(uint8_t, 0x006444d0)[index * 4];
     const uint32_t n = GP4_ARRAY(uint32_t, 0x00644294)[group];
@@ -70,4 +70,4 @@ uint32_t __fastcall FUN_0048aa70(Pool_0048aa70* self, void* /*edx*/, uint32_t in
     }
     return left;
 }
-GP4_IMPL(0x0048aa70, FUN_0048aa70, "thiscall(ptr[0x4800]:{0x174*25/0x2a0:u8{=0,1}, 0x17c*25/0x2a0:u32{=0,0,1}, 0x194*0x400/4:u32[0..3], 0x1194*0x400/4:u32[0..3], 0x2194*0x400/4:u32[0..3], 0x3194*0x2d0/4:u32[0..3]}, u32[0..3], f32[-0.5..1.5]) -> i32; gfields={0x006444d0*4/4:u32[0..3], 0x00644294*4/4:u32[0..4], 0x00a4d5e8*24/4:f32[-0.5..1.5]}")
+GP4_IMPL(0x0048aa70, ScenePool_LookupAmount, "thiscall(ptr[0x4800]:{0x174*25/0x2a0:u8{=0,1}, 0x17c*25/0x2a0:u32{=0,0,1}, 0x194*0x400/4:u32[0..3], 0x1194*0x400/4:u32[0..3], 0x2194*0x400/4:u32[0..3], 0x3194*0x2d0/4:u32[0..3]}, u32[0..3], f32[-0.5..1.5]) -> i32; gfields={0x006444d0*4/4:u32[0..3], 0x00644294*4/4:u32[0..4], 0x00a4d5e8*24/4:f32[-0.5..1.5]}")

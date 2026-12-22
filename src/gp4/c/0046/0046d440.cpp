@@ -22,8 +22,9 @@ struct MeshSet_0046d440 {
 // through the group's owner: +0x224 -> +0x1ac -> +4), then removes the four meshes of the holder at +0 (0x00450e90
 // on the object's +4) and frees the holder. A regs routine: the caller reads eax, which is 0 without a holder,
 // else the result of the last HeapFree.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0046d440
-void __cdecl FUN_0046d440(gp4::Regs* r) {
+void __cdecl CCrowdManager_Dtor(gp4::Regs* r) {
     MeshSet_0046d440* self = reinterpret_cast<MeshSet_0046d440*>(r->ecx);
     for (int g = 0; g < 20; g++) {
         uint8_t* group = reinterpret_cast<uint8_t*>(self->Groups04[g]);
@@ -55,4 +56,4 @@ void __cdecl FUN_0046d440(gp4::Regs* r) {
     }
     r->eax = static_cast<uint32_t>(GP4_IAT(HeapFree_t, 0x005f02a0)(GP4_IAT(GetProcessHeap_t, 0x005f02a4)(), 0, holder));
 }
-GP4_IMPL(0x0046d440, FUN_0046d440, "regs(eax:u32, ecx:ptr[0x60]:{0:nptr[0x40]:{0:ptr[0x40]:{4:ptr[0x40]:{0x2c:ptr[0x40]:{0*8/4:nptr[0x40]:{0:u32{=0x005f0d14}, 4:ptr[0x20]:{0:u32{=0x005f0d14}}}}}}, 0x18*4/4:u32[0..7]}, 4*20/4:nptr[0x240]:{0:u32{=0,1,2}, 8*2/0x24:u32{=0xffffffff,0,1}, 0x224:ptr[0x1b0]:{0x1ac:ptr[8]:{4:ptr[0x40]:{0x24:ptr[0xa0]:{0*2/0x4c:u32{=0,1,2}, 4*2/0x4c:nptr[0x10]:bytes, 0x38*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}}, 0x40*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}}, 0x44*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}}}}}}}}) -> (eax)")
+GP4_IMPL(0x0046d440, CCrowdManager_Dtor, "regs(eax:u32, ecx:ptr[0x60]:{0:nptr[0x40]:{0:ptr[0x40]:{4:ptr[0x40]:{0x2c:ptr[0x40]:{0*8/4:nptr[0x40]:{0:u32{=0x005f0d14}, 4:ptr[0x20]:{0:u32{=0x005f0d14}}}}}}, 0x18*4/4:u32[0..7]}, 4*20/4:nptr[0x240]:{0:u32{=0,1,2}, 8*2/0x24:u32{=0xffffffff,0,1}, 0x224:ptr[0x1b0]:{0x1ac:ptr[8]:{4:ptr[0x40]:{0x24:ptr[0xa0]:{0*2/0x4c:u32{=0,1,2}, 4*2/0x4c:nptr[0x10]:bytes, 0x38*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}}, 0x40*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}}, 0x44*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}}}}}}}}) -> (eax)")

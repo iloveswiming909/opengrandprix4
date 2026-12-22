@@ -24,7 +24,7 @@ static inline uint32_t testFlags8(uint32_t value) {
 // For the selected car [0x679d30] equal to [0x679d2c] it refreshes the lap-time digits through 0x0044334d and sets
 // bit 1 of the car's byte +0x89 when [0x66d860] changed (eax then holds the old [0x66d860]). [0x7c2e80] becomes 0xff
 // while [0x852d8c] is zero. esi = [0x679d30]; the flags are those of the final `test byte [0x852d8c], 0xff`.
-void __cdecl FUN_00443393(gp4::Regs* r) {
+void __cdecl Race_AdvanceClock(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x0066d85c) += GP4_GLOBAL(uint32_t, 0x00679b14);
     {
         const uint16_t delta = GP4_GLOBAL(uint16_t, 0x00679b56);
@@ -118,4 +118,4 @@ void __cdecl FUN_00443393(gp4::Regs* r) {
     r->esi = esi;
     r->eflags = (r->eflags & ~0x8d5u) | testFlags8(gate);
 }
-GP4_IMPL(0x00443393, FUN_00443393, "regs() -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0040f898+state_0044334d+order_00418f8f+state_004320f2")
+GP4_IMPL(0x00443393, Race_AdvanceClock, "regs() -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0040f898+state_0044334d+order_00418f8f+state_004320f2")

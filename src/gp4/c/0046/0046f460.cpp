@@ -13,7 +13,7 @@ struct Unknown_0046f460 {
 // two pi/2 angles at words 0x321/0x323..0x325, resets the counters and stores 0x126 in
 // the global 0x00a4a210. Returns this.
 // FUNCTION: GP4 0x0046f460
-Unknown_0046f460* __fastcall FUN_0046f460(Unknown_0046f460* self, void* /*edx*/, uint32_t a, uint32_t b, uint32_t c) {
+Unknown_0046f460* __fastcall SessionRecord_Init(Unknown_0046f460* self, void* /*edx*/, uint32_t a, uint32_t b, uint32_t c) {
     uint32_t* w = self->Words;
     w[0x13] = a;
     w[0x14] = b;
@@ -56,4 +56,4 @@ Unknown_0046f460* __fastcall FUN_0046f460(Unknown_0046f460* self, void* /*edx*/,
     DAT_00a4a210 = 0x126;
     return self;
 }
-GP4_IMPL(0x0046f460, FUN_0046f460, "thiscall(ptr[0xe00]:bytes, i32, i32, i32) -> i32")
+GP4_IMPL(0x0046f460, SessionRecord_Init, "thiscall(ptr[0xe00]:bytes, i32, i32, i32) -> i32")

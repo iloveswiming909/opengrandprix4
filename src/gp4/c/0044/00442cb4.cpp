@@ -21,11 +21,12 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
 
 // Arms the 24-hour deadline: [0x0066d83c] = clock [0x0066d814] + 86400000 (24 h in milliseconds) and the
 // word [0x0066d898] is cleared. The flags are those of the 32-bit add.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00442cb4
-void __cdecl FUN_00442cb4(gp4::Regs* r) {
+void __cdecl DriverSwitch_SetTimerNever(gp4::Regs* r) {
     const uint32_t clock = GP4_GLOBAL(uint32_t, 0x0066d814);
     GP4_GLOBAL(uint32_t, 0x0066d83c) = clock + 0x05265c00u;
     GP4_GLOBAL(uint16_t, 0x0066d898) = 0u;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags32(clock, 0x05265c00u);
 }
-GP4_IMPL(0x00442cb4, FUN_00442cb4, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00442cb4, DriverSwitch_SetTimerNever, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

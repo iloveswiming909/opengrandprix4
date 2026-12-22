@@ -38,8 +38,9 @@ static inline uint32_t blend(int32_t target, int32_t mean, int32_t weight, uint3
 // blends mean + (spread - mean) * weight >> 14 with the weights at 0x0062a2b4 + ecx * 16 into the entry
 // 0x0062a5ac + ecx * 16. pushal / popal restore every register; the flags are those of the last add (or of
 // the compare of the count with zero).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00444917
-void __cdecl FUN_00444917(gp4::Regs* r) {
+void __cdecl CarParts_CalcPartPosFromHullVertices_ECXpart(gp4::Regs* r) {
     const uint32_t selector = r->ecx;
 
     GP4_GLOBAL(uint32_t, 0x0062a270) = 0;
@@ -98,4 +99,4 @@ void __cdecl FUN_00444917(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00444917, FUN_00444917, "regs(ecx:u32[0..22]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0042458b+count_0062a04c")
+GP4_IMPL(0x00444917, CarParts_CalcPartPosFromHullVertices_ECXpart, "regs(ecx:u32[0..22]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0042458b+count_0062a04c")

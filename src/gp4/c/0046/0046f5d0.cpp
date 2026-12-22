@@ -23,6 +23,7 @@ enum : uint16_t { X87_C0 = 0x0100, X87_C2 = 0x0400, X87_C3 = 0x4000 };
 // Decays the cockpit look angles at Values0c84[index] (pitch) and
 // Values0c8c[index] (yaw, the same array two slots on) toward the centre,
 // clamping the pitch to pi/2. Does nothing while Enabled0c7c is clear.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0046f5d0
 void __fastcall HandleCockpitLookCenter(Unknown_0046f5d0* self, void* /*edx*/, int32_t index)
 {

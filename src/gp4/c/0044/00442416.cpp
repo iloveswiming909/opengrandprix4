@@ -4,8 +4,9 @@
 // (stride 0x41c) whose byte +0x7c has bit 7 set and bit 6 clear and whose byte +0x7a has bit 5 clear
 // (the car itself is tried last). Stores that car's byte +0x7c at 0x0066d897. CF is set when there is
 // no current car or no car qualifies; the other flags are those of the last `or`/`test`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00442416
-void __cdecl FUN_00442416(gp4::Regs* r) {
+void __cdecl DriverSwitch_FindNextHumanCar_CF(gp4::Regs* r) {
     const uint32_t current = GP4_GLOBAL(uint32_t, 0x0066d81c);
     r->eax = current;
     if (current == 0u) {
@@ -43,4 +44,4 @@ void __cdecl FUN_00442416(gp4::Regs* r) {
     GP4_GLOBAL(uint32_t, 0x0066d81c) = car;
     r->eflags = (r->eflags & ~0x8d5u) | 0x044u;
 }
-GP4_IMPL(0x00442416, FUN_00442416, "regs(esi:u32) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+ring_00405a12+links_00405a12+flags_00408f7b+cur_0066d81c")
+GP4_IMPL(0x00442416, DriverSwitch_FindNextHumanCar_CF, "regs(esi:u32) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cars_0066fef0+ring_00405a12+links_00405a12+flags_00408f7b+cur_0066d81c")

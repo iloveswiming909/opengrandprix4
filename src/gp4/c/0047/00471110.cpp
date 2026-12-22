@@ -4,6 +4,7 @@ typedef void* (__stdcall *fn_GetProcessHeap)(void);
 typedef void* (__stdcall *fn_HeapAlloc)(void*, uint32_t, uint32_t);
 typedef int   (__stdcall *fn_HeapFree)(void*, uint32_t, void*);
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00471110
 int __fastcall GP4FileWrapper_ctor(uint8_t* self, void* /*edx*/,
     int a1, uint8_t* src, uint32_t len, int a4, int a5, uint8_t* mode,

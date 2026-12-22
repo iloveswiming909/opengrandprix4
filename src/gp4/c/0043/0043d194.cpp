@@ -21,6 +21,7 @@ static inline uint32_t scaleQ14(int32_t value, int32_t factor) {
     return static_cast<uint32_t>(static_cast<uint64_t>(static_cast<int64_t>(value) * static_cast<int64_t>(factor)) >> 14);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043d194
 // Resets the suspension-style words of the car record at esi: +0x10e takes the Q14 factor of
 // 0x0043ced2, +0x10a becomes 0x4000, bit 1 of +0xff is cleared and byte +0x295 takes the pit-lane
@@ -29,7 +30,7 @@ static inline uint32_t scaleQ14(int32_t value, int32_t factor) {
 // gains 0x006223f8 / 0x006223fc, and +0x182 is word +0xf6 rescaled around 0x4000 by 0x006223bc.
 // pushal/popal restore every register; popal does not restore the flags, which are those of the final
 // `add eax, 0x4000`.
-void __cdecl FUN_0043d194(gp4::Regs* r) {
+void __cdecl Car_InitSkillAndCornerSpread_ESI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs call = *r;
@@ -64,4 +65,4 @@ void __cdecl FUN_0043d194(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(scaled, 0x4000u);
 }
-GP4_IMPL(0x0043d194, FUN_0043d194, "regs(edx:u32, esi:ptr[0x29c]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0066d8c0+words_0062d210+state_0042595c")
+GP4_IMPL(0x0043d194, Car_InitSkillAndCornerSpread_ESI, "regs(edx:u32, esi:ptr[0x29c]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0066d8c0+words_0062d210+state_0042595c")

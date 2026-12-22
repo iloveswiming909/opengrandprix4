@@ -37,6 +37,7 @@ static inline bool scaledReciprocal(int32_t value, int32_t* out) {
     return true;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043df22
 // Decodes the next key-frame record at esi (0x0040aadb); CF = 1 from the decoder (empty record)
 // returns its registers with CF cleared. Otherwise it derives the reciprocal-style values
@@ -45,7 +46,7 @@ static inline bool scaledReciprocal(int32_t value, int32_t* out) {
 // as 1; edx = remainder) and the signed copies 0x0062695c / 0x00626960 (negated while the start
 // value is negative). Returns eax = slope, ecx = 0x00626964, CF = 1; the other flags are those of
 // the last test (start value zero or positive) or neg (negative start value).
-void __cdecl FUN_0043df22(gp4::Regs* r) {
+void __cdecl TrackSpeed_DecodeNextSectionCurvatures_ESI_CF(gp4::Regs* r) {
     gp4::Regs decoded = *r;
     decoded.st_in = 0;
     decoded.st_out = 0;
@@ -107,4 +108,4 @@ void __cdecl FUN_0043df22(gp4::Regs* r) {
     r->edx = static_cast<uint32_t>(remainder);
     r->eflags = (r->eflags & ~0x8d5u) | (flags & 0x8d4u) | 1u;  // stc
 }
-GP4_IMPL(0x0043df22, FUN_0043df22, "regs(esi:ptr[0x40]:layout=stream_0040aadb, ebp:u32, ecx:u32, edx:u32) -> (eax, ecx, edx, esi, ebp, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x0043df22, TrackSpeed_DecodeNextSectionCurvatures_ESI_CF, "regs(esi:ptr[0x40]:layout=stream_0040aadb, ebp:u32, ecx:u32, edx:u32) -> (eax, ecx, edx, esi, ebp, cf, pf, af, zf, sf, of)")

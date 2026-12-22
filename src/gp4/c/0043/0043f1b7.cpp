@@ -21,6 +21,7 @@ static inline uint32_t cmpFlags32(uint32_t left, uint32_t right) {
         | ((((left ^ right) & (left ^ result)) >> 31) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043f1b7
 // Scans the 0x160-byte track-segment records from 0x8943a0 up to the lap end [0x866ecc]. Each record's
 // signed word +0x16 goes through the clamp test 0x43ecff (bytes [0x627b61] sign, [0x627b62] inside the
@@ -31,7 +32,7 @@ static inline uint32_t cmpFlags32(uint32_t left, uint32_t right) {
 // follow the sign / inside bytes of each record. Registers on return: ecx = record count, edi = the
 // pointer past the last record, eax / edx = the last clamp results (al replaced by the sign byte);
 // the flags are those of `cmp edi, [0x866ecc]`.
-void __cdecl FUN_0043f1b7(gp4::Regs* r) {
+void __cdecl RLCorner_ScanSideRunsAndMarkApexes_Main(gp4::Regs* r) {
     gp4::Regs s = *r;
     s.st_in = 0;
     s.st_out = 0;
@@ -90,4 +91,4 @@ void __cdecl FUN_0043f1b7(gp4::Regs* r) {
     r->edi = s.edi;
     r->eflags = (r->eflags & ~kArithFlags) | cmpFlags32(s.edi, GP4_GLOBAL(uint32_t, 0x00866ecc));
 }
-GP4_IMPL(0x0043f1b7, FUN_0043f1b7, "regs() -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0043ed48+ring_0043edd3+ring_008943a0+words_008943a0+idx_0043ef49")
+GP4_IMPL(0x0043f1b7, RLCorner_ScanSideRunsAndMarkApexes_Main, "regs() -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0043ed48+ring_0043edd3+ring_008943a0+words_008943a0+idx_0043ef49")

@@ -12,8 +12,9 @@ static inline uint32_t parityFlag(uint32_t value) {
 // runs at least once: eax = n - 1 is decremented after the call and the loop repeats while it stays non-negative).
 // Leaves eax = -1 (-2 when n = 0); the flags are those of the final `dec eax`, whose CF is the one
 // 0x00441e18 left.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00441de4
-void __cdecl FUN_00441de4(gp4::Regs* r) {
+void __cdecl FlagPost_RemoveAll(gp4::Regs* r) {
     uint32_t eax = static_cast<uint32_t>(GP4_GLOBAL(uint16_t, 0x00868556)) - 1u;
     gp4::Regs call = *r;
     uint32_t before;
@@ -31,4 +32,4 @@ void __cdecl FUN_00441de4(gp4::Regs* r) {
     r->eax = eax;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00441de4, FUN_00441de4, "regs(edx:u32, edi:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+records_008943a0+segw_00441e25+groups_00868556")
+GP4_IMPL(0x00441de4, FlagPost_RemoveAll, "regs(edx:u32, edi:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_008943a0+records_008943a0+segw_00441e25+groups_00868556")

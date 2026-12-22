@@ -23,8 +23,9 @@ static inline uint32_t subFlags(uint32_t left, uint32_t right) {
 // esi and the 0x160-byte ring record edi, then edi advances to the next ring record, wrapping at
 // the ring bounds exactly like the forward walk of 0x0043dd13. The flags are those of the last
 // compare or subtraction (the loop instruction does not touch them).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043e059
-void __cdecl FUN_0043e059(gp4::Regs* r) {
+void __cdecl TrackSpeed_ApplyCoastLimit3SegsForward_EDI(gp4::Regs* r) {
     uint32_t flags = 0u;
     r->ecx = 3u;
     do {
@@ -64,4 +65,4 @@ void __cdecl FUN_0043e059(gp4::Regs* r) {
     } while (r->ecx != 0u);
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043e059, FUN_0043e059, "regs(eax:u32, esi:ptr[0xf6]:bytes, edi:rec[0x8943a0,0x160,0..29]) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=ring_008943a0")
+GP4_IMPL(0x0043e059, TrackSpeed_ApplyCoastLimit3SegsForward_EDI, "regs(eax:u32, esi:ptr[0xf6]:bytes, edi:rec[0x8943a0,0x160,0..29]) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=ring_008943a0")

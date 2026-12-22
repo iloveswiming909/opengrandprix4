@@ -43,6 +43,7 @@ static inline uint32_t cmpFlags8(uint32_t a8, uint32_t b8) {
         | ((((a ^ b) & (a ^ result)) & 0x80u) != 0u ? 0x800u : 0u);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043c7d2
 // Gear-change request for the car in esi (pushal / popal: every register is preserved, the flags are
 // those of the last flag writer). Nothing happens when byte +0xfe bit 2 or byte +0x231 bit 5 is set,
@@ -53,7 +54,7 @@ static inline uint32_t cmpFlags8(uint32_t a8, uint32_t b8) {
 // The wanted gear index 0x43ca8b is compared with byte +0x7f; 0x43c54b / 0x43c475 / 0x43c28a / 0x43c36e
 // accept it, and the car's byte +0x160 = gear, +0x230 |= 4 (then bit 7 cleared), +0xfe |= 4, +0x71 |= 0x80
 // are set; 0x418fd0 follows unless [0x007c2e75] is nonzero. [0x006227a0], [0x006227e8], [0x006227ec] are stored.
-void __cdecl FUN_0043c7d2(gp4::Regs* r) {
+void __cdecl Car_CheckWeatherTyreChangePitRequest_ESI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs w = *r;
@@ -203,4 +204,4 @@ void __cdecl FUN_0043c7d2(gp4::Regs* r) {
 done:
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043c7d2, FUN_0043c7d2, "regs(esi:ptr[0x2a0]:layout=car_0043c677+car_0043c7d2) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=search_0066d82c+list_0066fe3c+state_00432330+state_0043c677+segw_0043c608+state_0043c1ba+state_0043c31b+state_0043c28a+trk_007ad894+circ_007adb50+tbl_0066d94c+state_0066d8c0+gate_0043c7d2; cases=800")
+GP4_IMPL(0x0043c7d2, Car_CheckWeatherTyreChangePitRequest_ESI, "regs(esi:ptr[0x2a0]:layout=car_0043c677+car_0043c7d2) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=search_0066d82c+list_0066fe3c+state_00432330+state_0043c677+segw_0043c608+state_0043c1ba+state_0043c31b+state_0043c28a+trk_007ad894+circ_007adb50+tbl_0066d94c+state_0066d8c0+gate_0043c7d2; cases=800")

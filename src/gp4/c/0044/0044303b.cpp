@@ -27,8 +27,9 @@ static inline uint32_t cmpFlags16(uint32_t left, uint32_t right) {
 // without bit 1 of +0x8d is also counted into the word [0x0066d86a]. When that word differs from the previous
 // value [0x0066d874] the flag byte [0x00852d70] becomes 0x80; the previous value is then updated. ebx, ecx and
 // esi are saved/restored; ax = the count; the flags are those of the final `cmp cx, [0x0066d874]`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0044303b
-void __cdecl FUN_0044303b(gp4::Regs* r) {
+void __cdecl Session_CountCarsOnTrack_RemoveFinishedAi_RetAX(gp4::Regs* r) {
     uint32_t counted = 0;
     GP4_GLOBAL(uint16_t, 0x0066d86a) = 0;
 
@@ -68,4 +69,4 @@ void __cdecl FUN_0044303b(gp4::Regs* r) {
     r->eax = (r->eax & 0xffff0000u) | (counted & 0xffffu);
     r->eflags = (r->eflags & ~0x8d5u) | cmpFlags16(present, previous);
 }
-GP4_IMPL(0x0044303b, FUN_0044303b, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=flags_00408f7b+cars_004436f9+cars_0044303b")
+GP4_IMPL(0x0044303b, Session_CountCarsOnTrack_RemoveFinishedAi_RetAX, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=flags_00408f7b+cars_004436f9+cars_0044303b")

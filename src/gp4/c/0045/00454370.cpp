@@ -4,7 +4,7 @@
 // Initialises the object: owner and mode from the arguments, the four values_22c to 3, the vtable
 // 0x005f0548 and every other field to zero (scales to 1.0f, flag_294 to 1). Returns this.
 // FUNCTION: GP4 0x00454370
-Class_005f0548* __fastcall FUN_00454370(Class_005f0548* self, void* /*edx*/, void* owner, int32_t mode) {
+Class_005f0548* __fastcall CGP4Mesh_Constructor(Class_005f0548* self, void* /*edx*/, void* owner, int32_t mode) {
     self->owner = owner;
     self->mode = mode;
     self->values_22c[0] = 3;
@@ -47,4 +47,4 @@ Class_005f0548* __fastcall FUN_00454370(Class_005f0548* self, void* /*edx*/, voi
     self->field_1f4 = 0;
     return self;
 }
-GP4_IMPL(0x00454370, FUN_00454370, "thiscall(ptr[0x2a0]:bytes, u32, i32) -> u32")
+GP4_IMPL(0x00454370, CGP4Mesh_Constructor, "thiscall(ptr[0x2a0]:bytes, u32, i32) -> u32")

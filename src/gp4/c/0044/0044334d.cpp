@@ -23,8 +23,9 @@ static inline uint32_t cmp32Flags(uint32_t left, uint32_t right) {
 // into decimal digits by 0x0040996f, clamped to 0x40000 and stored shifted left by 12 at [0x66d860].
 // eax and edx are preserved (push/pop); the flags are those of `cmp [car+0xc0], 0xc0000000` with CF
 // forced: set (stc) unless the stamp is the sentinel, cleared (clc) when it is.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0044334d
-void __cdecl FUN_0044334d(gp4::Regs* r) {
+void __cdecl View_CalcFocusCarRunningLapTimeBCD_CF(gp4::Regs* r) {
     uint8_t* car = GP4_GLOBAL(uint8_t*, 0x00679d30);
 
     gp4::Regs digits = *r;
@@ -44,4 +45,4 @@ void __cdecl FUN_0044334d(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | (flags & ~1u) | carry;
 }
-GP4_IMPL(0x0044334d, FUN_0044334d, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=order_00418f8f+state_0044334d")
+GP4_IMPL(0x0044334d, View_CalcFocusCarRunningLapTimeBCD_CF, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=order_00418f8f+state_0044334d")

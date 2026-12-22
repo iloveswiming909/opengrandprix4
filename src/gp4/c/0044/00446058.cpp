@@ -1,5 +1,6 @@
 #include <gp4/gp4.h>
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00446058
 // When bit 0 of [0x62f8bc] is set: raises the four running maxima 0x62f968/6c/70/74 to the matching samples
 // 0x62f958/5c/60/64 (signed), marks bit [0x7ab022] of the bitmap 0x62f8e0 when [0x7a8df8] and [0x7a8dfa] are both
@@ -7,7 +8,7 @@
 // (0x445f75) and re-ranks the slots (0x4456c7); then refreshes the selection flags (0x445a2c, 0x446121).
 // [0x7a8e00] is cleared in every case. eax / edx are the registers the original leaves (edx = the previous
 // 0x62f8c8, eax from 0x446121); the flags are those 0x446121 leaves, or the failed `test` of the first line.
-void __cdecl FUN_00446058(gp4::Regs* r) {
+void __cdecl NetSync_EndTick_RemoveLeavingPeers(gp4::Regs* r) {
     uint32_t flags;
     if ((GP4_GLOBAL(uint32_t, 0x0062f8bc) & 1u) == 0u) {
         flags = 0x44u;  // test dword, 1 with a zero result: ZF | PF
@@ -52,4 +53,4 @@ void __cdecl FUN_00446058(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x007a8e00) = 0;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00446058, FUN_00446058, "regs(eax:u32, edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carno_0066ff6c+cars_0066fef0+state_00403800+div_00403bb6+state_0040f629+lanes_0040da62+pend_0040daeb+state_004094e3+ranges_004322a6+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+state_0040759e+state_00434602+sel_0062f8b0")
+GP4_IMPL(0x00446058, NetSync_EndTick_RemoveLeavingPeers, "regs(eax:u32, edx:u32) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=carno_0066ff6c+cars_0066fef0+state_00403800+div_00403bb6+state_0040f629+lanes_0040da62+pend_0040daeb+state_004094e3+ranges_004322a6+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+state_0040759e+state_00434602+sel_0062f8b0")

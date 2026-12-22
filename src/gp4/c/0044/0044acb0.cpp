@@ -28,8 +28,9 @@ struct Unknown_0044acb0 {
 };
 #pragma pack(pop)
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0044acb0
-void __fastcall FUN_0044acb0(Unknown_0044acb0* self, void* /*edx*/) {
+void __fastcall D3DEngine_ResetStateCacheToDefaults(Unknown_0044acb0* self, void* /*edx*/) {
     self->Zero1fd0[0] = 0;
     self->Zero1fd0[1] = 0;
     for (int i = 0; i < 4; i++) {
@@ -49,4 +50,4 @@ void __fastcall FUN_0044acb0(Unknown_0044acb0* self, void* /*edx*/) {
     self->Zero1fa8 = 0;
     self->Byte1fac = 0x80;
 }
-GP4_IMPL(0x0044acb0, FUN_0044acb0, "thiscall(ptr[0x24b0]:bytes) -> void")
+GP4_IMPL(0x0044acb0, D3DEngine_ResetStateCacheToDefaults, "thiscall(ptr[0x24b0]:bytes) -> void")

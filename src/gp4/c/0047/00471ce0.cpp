@@ -13,7 +13,7 @@ struct Unknown_00471ce0 {
 // Constructs a counted string object from a C string: copies the first byte of the second
 // argument's object, then assigns the string body, sharing/reallocating the buffer as needed.
 // FUNCTION: GP4 0x00471ce0
-Unknown_00471ce0* __fastcall FUN_00471ce0(Unknown_00471ce0* self, void* /*edx*/, const char* str, const uint8_t* src) {
+Unknown_00471ce0* __fastcall CountedString_Assign(Unknown_00471ce0* self, void* /*edx*/, const char* str, const uint8_t* src) {
     self->Unknown00 = *src;
     self->Data04 = nullptr;
     self->Length08 = 0;
@@ -48,4 +48,4 @@ copy:
     }
     return self;
 }
-GP4_IMPL(0x00471ce0, FUN_00471ce0, "thiscall(ptr[0x20]:bytes, ptr[0x40]:u8{=0x41,0x42,0x43,0}, ptr[0x10]:bytes) -> i32")
+GP4_IMPL(0x00471ce0, CountedString_Assign, "thiscall(ptr[0x20]:bytes, ptr[0x40]:u8{=0x41,0x42,0x43,0}, ptr[0x10]:bytes) -> i32")

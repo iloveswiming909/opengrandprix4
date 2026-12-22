@@ -25,8 +25,9 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
 // otherwise the delay is 0, or the constant 0x006039ec when bit 2 of byte +0x21c was set (the bit is then
 // cleared). ecx is saved and restored; esi ends one past the array; eax / edx keep the last delay and
 // product high half; the flags are those of the final `add esi, 0x41c`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00443742
-void __cdecl FUN_00443742(gp4::Regs* r) {
+void __cdecl StartLights_SetReactionTimesAtLightsOut(gp4::Regs* r) {
     uint32_t eax = 0u;
     uint32_t edx = r->edx;
     uint32_t esi = 0x0066fef0u;
@@ -63,4 +64,4 @@ void __cdecl FUN_00443742(gp4::Regs* r) {
     r->esi = esi;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags32(before, 0x41cu);
 }
-GP4_IMPL(0x00443742, FUN_00443742, "regs(edx:u32) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0066d8c0+state_0042595c+clock_0066d814+cars_0066fef0+carst_0040f6d0+flags_00408f7b")
+GP4_IMPL(0x00443742, StartLights_SetReactionTimesAtLightsOut, "regs(edx:u32) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0066d8c0+state_0042595c+clock_0066d814+cars_0066fef0+carst_0040f6d0+flags_00408f7b")

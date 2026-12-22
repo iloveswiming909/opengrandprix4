@@ -27,8 +27,9 @@ static inline uint32_t logicFlags32(uint32_t result) {
 // When the car pointer 0x0066d820 is set, appends the two-byte record {8, [0x007a90fc]} to the opcode stream
 // whose write cursor is the pointer 0x0062d1a0 and advances the cursor by 2. pushal / popal restore every
 // register; the flags are those of the `or esi, esi` test (no car) or of the final add.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00444e3a
-void __cdecl FUN_00444e3a(gp4::Regs* r) {
+void __cdecl NetMsg_Write08_GarageFlag(gp4::Regs* r) {
     const uint32_t car = GP4_GLOBAL(uint32_t, 0x0066d820);
     uint32_t flags = logicFlags32(car);
 
@@ -43,4 +44,4 @@ void __cdecl FUN_00444e3a(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00444e3a, FUN_00444e3a, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0040fa01+stream_0062d1a0")
+GP4_IMPL(0x00444e3a, NetMsg_Write08_GarageFlag, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0040fa01+stream_0062d1a0")

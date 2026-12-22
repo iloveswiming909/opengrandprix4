@@ -67,12 +67,13 @@ static uint32_t scanRecords(const gp4::Regs* r) {
     }
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043fb76
 // pushal / popal wrapper. For each record whose flag byte +0x73 has bit 0 set (and not both bits 2
 // and 3), it sums the 16-bit deltas of 0x0043fab0 over the records up to the next one with bit 7
 // set, averages them and, when the average magnitude reaches [0x00627ac4], lets 0x0043faf5 mark
 // the walk; the scan stops as soon as that routine reports CF = 1. Only the flags and memory change.
-void __cdecl FUN_0043fb76(gp4::Regs* r) {
+void __cdecl RLCorner_ExtendExitsOfTurningCorners_Main(gp4::Regs* r) {
     r->eflags = (r->eflags & ~0x8d5u) | scanRecords(r);
 }
-GP4_IMPL(0x0043fb76, FUN_0043fb76, "regs() -> (cf, pf, af, zf, sf, of); cases=1500; globals=layout=ring_0043faf5+ring_008943a0")
+GP4_IMPL(0x0043fb76, RLCorner_ExtendExitsOfTurningCorners_Main, "regs() -> (cf, pf, af, zf, sf, of); cases=1500; globals=layout=ring_0043faf5+ring_008943a0")

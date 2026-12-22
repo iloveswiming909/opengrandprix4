@@ -64,8 +64,9 @@ static inline uint32_t drawWord(gp4::Regs& c) {
 // category (+0x84), sets bit 2 of +0x161, a random count (+0x9e) and a scaled random byte (+0x9f). A miss clears
 // bit 2 of +0x161. Registers are restored; the flags are those of the last flag-writing instruction: the
 // byte `and` on a miss, the final `shrd` on a hit.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00440b67
-void __cdecl FUN_00440b67(gp4::Regs* r) {
+void __cdecl CarFailure_MaybeScheduleRandomFailure_ESI(gp4::Regs* r) {
     Unknown_Object* object = reinterpret_cast<Unknown_Object*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs c = *r;
@@ -141,4 +142,4 @@ void __cdecl FUN_00440b67(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | shrd14Flags(product);
 }
-GP4_IMPL(0x00440b67, FUN_00440b67, "regs(esi:ptr[0x169]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0066d8c0+carno_0066ff6c+weights_00627a8c")
+GP4_IMPL(0x00440b67, CarFailure_MaybeScheduleRandomFailure_ESI, "regs(esi:ptr[0x169]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0066d8c0+carno_0066ff6c+weights_00627a8c")

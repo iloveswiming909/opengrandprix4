@@ -21,8 +21,9 @@ struct Unknown_0046c370 {
 // to the entry's timer (+0x10); when the new timer exceeds __ftol(0x005f0770 / rate) (CRT 0x005daabc on the
 // extended quotient) the timer restarts at 0 and the frame (+0xc) advances by one, wrapping to 0 at Limit04.
 // The enable byte is at +0x354, beyond the entry array, so it is read through a byte pointer.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0046c370
-void __fastcall FUN_0046c370(Unknown_0046c370* self, void* /*edx*/, uint32_t elapsed) {
+void __fastcall CAnim_AdvanceChannels(Unknown_0046c370* self, void* /*edx*/, uint32_t elapsed) {
     using namespace gp4::x87;
     if (*(reinterpret_cast<const uint8_t*>(self) + 0x354) == 0) {
         return;
@@ -48,4 +49,4 @@ void __fastcall FUN_0046c370(Unknown_0046c370* self, void* /*edx*/, uint32_t ela
         }
     }
 }
-GP4_IMPL(0x0046c370, FUN_0046c370, "thiscall(ptr[0x370]:{0:u32{=0,1,2,3,4}, 4:u32{=1,2,3}, 0x228*4/0x14:f32, 0x234*4/0x14:u32[0..3], 0x238*4/0x14:u32[0..3000], 0x354:u8{=0,1,1,1}}, u32[0..3000]) -> void")
+GP4_IMPL(0x0046c370, CAnim_AdvanceChannels, "thiscall(ptr[0x370]:{0:u32{=0,1,2,3,4}, 4:u32{=1,2,3}, 0x228*4/0x14:f32, 0x234*4/0x14:u32[0..3], 0x238*4/0x14:u32[0..3000], 0x354:u8{=0,1,1,1}}, u32[0..3000]) -> void")

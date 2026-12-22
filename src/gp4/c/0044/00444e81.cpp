@@ -23,8 +23,9 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
 // [0x008914e2] & 0xf} to the opcode stream whose write cursor is the pointer at 0x0062d1a0 and advances the
 // cursor by 5. pushal / popal restore every register; only the flags of the final
 // "add dword [cursor], 5" survive.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00444e81
-void __cdecl FUN_00444e81(gp4::Regs* r) {
+void __cdecl NetMsg_Write09_NoCarStatus(gp4::Regs* r) {
     uint8_t* cursor = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(GP4_GLOBAL(uint32_t, 0x0062d1a0)));
     cursor[0] = 9u;
     const uint8_t mode = static_cast<uint8_t>(GP4_GLOBAL(uint8_t, 0x008914e0) & 0x60u);
@@ -44,4 +45,4 @@ void __cdecl FUN_00444e81(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | addFlags32(before, 5u);
 }
-GP4_IMPL(0x00444e81, FUN_00444e81, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=stream_0062d1a0+flags_00445218")
+GP4_IMPL(0x00444e81, NetMsg_Write09_NoCarStatus, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=stream_0062d1a0+flags_00445218")

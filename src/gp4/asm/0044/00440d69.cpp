@@ -45,8 +45,9 @@ struct Unknown_Object {
 // For an object in mode 3 (byte +0x84), a random byte from the generator 0x00401462 below 0x5a sets bit 2 of
 // byte +0x87. eax is the random byte (or unchanged when the mode differs); flags are those of the last
 // cmp / or.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00440d69
-void __cdecl FUN_00440d69(gp4::Regs* r) {
+void __cdecl CarFailure_SetupCode3_Engine_MaybeTwoStage(gp4::Regs* r) {
     Unknown_Object* object = reinterpret_cast<Unknown_Object*>(static_cast<uintptr_t>(r->esi));
     uint32_t flags = cmpFlags8(object->Mode84, 3u);
 
@@ -66,4 +67,4 @@ void __cdecl FUN_00440d69(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00440d69, FUN_00440d69, "regs(eax:u32, esi:ptr[0x8f]:layout=car_00411109) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0")
+GP4_IMPL(0x00440d69, CarFailure_SetupCode3_Engine_MaybeTwoStage, "regs(eax:u32, esi:ptr[0x8f]:layout=car_00411109) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0")

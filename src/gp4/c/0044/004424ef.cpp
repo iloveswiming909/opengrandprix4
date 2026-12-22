@@ -27,8 +27,9 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
 // both from 0x442f34) and shifted by 10, minus 0x6605 (plus 0x4268 when the byte 0x0062ad78 is set). With
 // the byte set the word 0x007ad89c is decremented until the estimate reaches 0x798d or the word is 1.
 // pushal / popal restore every register; the flags are those of the final add.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004424ef
-void __cdecl FUN_004424ef(gp4::Regs* r) {
+void __cdecl DriverSwitch_SetTurnEndTime(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -91,4 +92,4 @@ void __cdecl FUN_004424ef(gp4::Regs* r) {
     GP4_GLOBAL(uint16_t, 0x0066d898) = 0;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags32(clock, delay);
 }
-GP4_IMPL(0x004424ef, FUN_004424ef, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=order_00675958+cars_0066fef0+lap_0043b482+carno_0066ff6c+state_0040d8a5")
+GP4_IMPL(0x004424ef, DriverSwitch_SetTurnEndTime, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=order_00675958+cars_0066fef0+lap_0043b482+carno_0066ff6c+state_0040d8a5")

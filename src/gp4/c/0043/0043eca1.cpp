@@ -30,8 +30,9 @@ static inline uint32_t absWrap(uint32_t value) {
     return (value & 0x80000000u) != 0u ? 0u - value : value;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043eca1
-void __cdecl FUN_0043eca1(gp4::Regs* r) {
+void __cdecl TrackSpeed_CheckSecNotTighterThanPrev(gp4::Regs* r) {
     const uint32_t a = GP4_GLOBAL(uint32_t, 0x0062695c);
     uint32_t flags = logicFlags(a);
     uint8_t result;
@@ -57,4 +58,4 @@ void __cdecl FUN_0043eca1(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x0062698c) = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043eca1, FUN_0043eca1, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0043eca1, TrackSpeed_CheckSecNotTighterThanPrev, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

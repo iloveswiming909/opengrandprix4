@@ -39,8 +39,9 @@ static inline uint32_t shlFlags32(uint32_t value, uint32_t count) {
 // the car (+0x58.., +0x204.. = inertia >> 8, +0xb2 = max(mass + [+0x19c]*[0x602b4c] >> 28, [0x62a0a0]),
 // +0x168 = mass); when the car has an object slot (+0x25e != 0xff) the 0x78-byte object record at
 // 0x63bd7c + slot*0x78 gets the same values (centroid << 5, inertias, +0x48 = word +0xb2, +0x4c = mask).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00444419
-void __cdecl FUN_00444419(gp4::Regs* r) {
+void __cdecl Car_RecalcMassCoGInertiaFromRemainingParts_ESI(gp4::Regs* r) {
     uint8_t* const car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     const uint32_t mask = ~GP4_FIELD(uint32_t, car, 0x40) & 0x007fffffu;
@@ -96,4 +97,4 @@ void __cdecl FUN_00444419(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00444419, FUN_00444419, "regs(esi:ptr[0x266]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00444517")
+GP4_IMPL(0x00444419, Car_RecalcMassCoGInertiaFromRemainingParts_ESI, "regs(esi:ptr[0x266]:bytes) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00444517")

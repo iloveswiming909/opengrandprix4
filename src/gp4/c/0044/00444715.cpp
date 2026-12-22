@@ -5,8 +5,9 @@
 // every other value = value * scale (0x00601370/74/78/88) / reference (0x0062a090/94/98/9c).
 // pushal / popal restore every register. popal does not restore the flags: they stay those of the last
 // flag writer, the 'imul dword ptr [0x601388]' of the mass term (idiv leaves the flags alone).
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00444715
-void __cdecl FUN_00444715(gp4::Regs* r) {
+void __cdecl CarParts_ScaleResultToRealCarRef(gp4::Regs* r) {
     GP4_GLOBAL(int32_t, 0x0062a064) =
         (int32_t)((uint32_t)GP4_GLOBAL(int32_t, 0x0060135c) + (uint32_t)GP4_GLOBAL(int32_t, 0x0062a064) -
                   (uint32_t)GP4_GLOBAL(int32_t, 0x0062a084));
@@ -44,4 +45,4 @@ void __cdecl FUN_00444715(gp4::Regs* r) {
     if (low & 0x80000000u) flags |= 0x080u;                                // SF
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00444715, FUN_00444715, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_00444517")
+GP4_IMPL(0x00444715, CarParts_ScaleResultToRealCarRef, "regs() -> (cf, pf, af, zf, sf, of); globals=layout=state_00444517")

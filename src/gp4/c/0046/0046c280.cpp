@@ -24,8 +24,9 @@ struct Unknown_0046c280 {
 #define DAT_005f0768 GP4_GLOBAL(float, 0x005f0768)
 #define DAT_005f076c GP4_GLOBAL(float, 0x005f076c)
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0046c280
-Unknown_0046c280* __fastcall FUN_0046c280(Unknown_0046c280* self, void* /*edx*/, int32_t param, uint8_t mode) {
+Unknown_0046c280* __fastcall CAnim_Ctor(Unknown_0046c280* self, void* /*edx*/, int32_t param, uint8_t mode) {
     self->Param224 = param;
     self->Mode355 = mode;
     for (int i = 0; i < 15; i++) {
@@ -46,4 +47,4 @@ Unknown_0046c280* __fastcall FUN_0046c280(Unknown_0046c280* self, void* /*edx*/,
     self->Flag356 = 0;
     return self;
 }
-GP4_IMPL(0x0046c280, FUN_0046c280, "thiscall(ptr[0x360]:bytes, i32, u8{0,1,2}) -> u32")
+GP4_IMPL(0x0046c280, CAnim_Ctor, "thiscall(ptr[0x360]:bytes, i32, u8{0,1,2}) -> u32")

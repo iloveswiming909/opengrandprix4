@@ -22,8 +22,9 @@ static inline uint32_t logicFlags32(uint32_t result) {
 // When the gate byte 0x00852d8c is zero and the car record pointer [0x0066d820] is non-null with bit 7 of its byte
 // +0x78 set, raises bit 0 of the byte 0x008914e0. esi is loaded with the pointer once the gate passes; the flags are
 // those of the last test / or on the path taken.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00445483
-void __cdecl FUN_00445483(gp4::Regs* r) {
+void __cdecl NetLink_SetKeyFlag1IfGarageRequest(gp4::Regs* r) {
     const uint32_t gate = GP4_GLOBAL(uint8_t, 0x00852d8c);
     uint32_t flags = logicFlags8(gate);
     if (gate == 0u) {
@@ -42,4 +43,4 @@ void __cdecl FUN_00445483(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00445483, FUN_00445483, "regs() -> (esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0040fa01")
+GP4_IMPL(0x00445483, NetLink_SetKeyFlag1IfGarageRequest, "regs() -> (esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0040fa01")

@@ -23,8 +23,9 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
 // bit 5 are clear and whose byte +0x7b bit 1 is set gets bit 0 of byte +0x162 cleared and bit 5 of byte
 // +0xfe set, then 0x0044351d (esi = record) is called. ecx is saved and restored; esi ends one past the
 // array; eax / edx hold the results of the last call; the flags are those of the final `add esi, 0x41c`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00443565
-void __cdecl FUN_00443565(gp4::Regs* r) {
+void __cdecl StartLights_ReleaseAllCarsWithEngineRunning(gp4::Regs* r) {
     uint32_t eax = r->eax;
     uint32_t edx = r->edx;
     uint32_t esi = 0x0066fef0u;
@@ -50,4 +51,4 @@ void __cdecl FUN_00443565(gp4::Regs* r) {
     r->esi = esi;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags32(before, 0x41cu);
 }
-GP4_IMPL(0x00443565, FUN_00443565, "regs(eax:u32, edx:u32) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0+state_0042595c+cars_0066fef0+carst_0040f6d0+flags_00408f7b")
+GP4_IMPL(0x00443565, StartLights_ReleaseAllCarsWithEngineRunning, "regs(eax:u32, edx:u32) -> (eax, edx, esi, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0+state_0042595c+cars_0066fef0+carst_0040f6d0+flags_00408f7b")

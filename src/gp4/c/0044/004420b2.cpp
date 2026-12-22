@@ -31,8 +31,9 @@ static inline uint32_t cmpZeroFlags8(uint32_t left) {
 // for a five-dword record (a single bare entry), the second dword gets the fourth and the stamp and third
 // dwords get bit 31 and the record is shortened by two dwords. [0x00630234] is the "nothing written yet"
 // marker (0xff until the first entry). When the buffer is full (used >= 0x7c28) the routine stops at once.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004420b2
-void __cdecl FUN_004420b2(gp4::Regs* r) {
+void __cdecl CarAnimFb_ReplayLog_RecordFrame(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x00630234) = 0xffu;
     const uint32_t masks = GP4_GLOBAL(uint32_t, 0x0062ff64);
 
@@ -108,4 +109,4 @@ void __cdecl FUN_004420b2(gp4::Regs* r) {
     r->edi = length;
     r->eflags = (r->eflags & ~0x8d5u) | cmpFlags32(top, 0x00630238u);
 }
-GP4_IMPL(0x004420b2, FUN_004420b2, "regs(eax:u32, edx:u32, esi:u32, edi:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_004420b2")
+GP4_IMPL(0x004420b2, CarAnimFb_ReplayLog_RecordFrame, "regs(eax:u32, edx:u32, esi:u32, edi:u32) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_004420b2")

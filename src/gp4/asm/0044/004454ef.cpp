@@ -32,8 +32,9 @@ static inline uint32_t subFlags16(uint16_t left, uint16_t right) {
 
 // al/ah are two successive samples. A change arms a countdown (0x1c ticks); while they stay equal the
 // countdown runs down and disarms the flag at 0x007a93b7 once it goes negative.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004454ef
-void __cdecl FUN_004454ef(gp4::Regs* r) {
+void __cdecl NetLink_CompareSyncChecksums_AL_AH(gp4::Regs* r) {
     const uint8_t low = static_cast<uint8_t>(r->eax);
     const uint8_t high = static_cast<uint8_t>(r->eax >> 8);
     uint32_t flags;
@@ -60,4 +61,4 @@ void __cdecl FUN_004454ef(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004454ef, FUN_004454ef, "regs(eax:u32[0..15]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004454ef, NetLink_CompareSyncChecksums_AL_AH, "regs(eax:u32[0..15]) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

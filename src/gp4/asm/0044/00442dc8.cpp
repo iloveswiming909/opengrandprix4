@@ -32,8 +32,9 @@ static inline uint32_t cmpFlags32(uint32_t a, uint32_t b) {
 // car pointer 0x0066d820, and also 0x0066d828 when byte 0x007aafd4 is nonzero (after appending the
 // opcode 0x0b to the stream with 0x00444f1e). A null esi does nothing. Registers are untouched; the
 // flags are those of the last flag writer on the path taken.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00442dc8
-void __cdecl FUN_00442dc8(gp4::Regs* r) {
+void __cdecl Player_ReleaseCarPointerIfMatch(gp4::Regs* r) {
     const uint32_t record = r->esi;
     uint32_t flags = logicFlags32(record);              // or esi, esi
     if (record != 0u) {
@@ -65,4 +66,4 @@ void __cdecl FUN_00442dc8(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00442dc8, FUN_00442dc8, "regs(esi:nptr[0x77]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=state_0043260e+stream_0062d1a0")
+GP4_IMPL(0x00442dc8, Player_ReleaseCarPointerIfMatch, "regs(esi:nptr[0x77]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=state_0043260e+stream_0062d1a0")

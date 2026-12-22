@@ -8,8 +8,9 @@
 //     more) asks 0x004411f7 for the best column of the level group [0x6f2cc4 + 4 * level].
 // row = ((+0x7c - 1) & 0x3f) clamped to 0x15. eax ends as the row, edx as the stored column (or the value returned
 // by 0x004411f7); the flags are those the final 0x004415c9 leaves.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0044126d
-void __cdecl FUN_0044126d(gp4::Regs* r) {
+void __cdecl TyreSet_ChooseSetAtRacePitStop_ESI(gp4::Regs* r) {
     uint8_t* car = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     gp4::Regs c = *r;
@@ -64,4 +65,4 @@ void __cdecl FUN_0044126d(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = (r->eflags & ~0x8d5u) | (c.eflags & 0x8d5u);
 }
-GP4_IMPL(0x0044126d, FUN_0044126d, "regs(esi:ptr[1056]:layout=rec_0043259c) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0+state_00410894+state_004087aa+trk_007ad894+circ_007adb50+codes_0043ba12+curves_0062ecb0+div_0060138c+state_0043c1ba+state_0043c4d9+state_004088c2+state_00408998+state_0043260e+state_004327cd+state_00432372+temp_00602b50+state_0040edc3+state_0040efa2+counter_0040f0dd+tabs_004413b7+scale_0066ec60")
+GP4_IMPL(0x0044126d, TyreSet_ChooseSetAtRacePitStop_ESI, "regs(esi:ptr[1056]:layout=rec_0043259c) -> (eax, edx, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0+state_00410894+state_004087aa+trk_007ad894+circ_007adb50+codes_0043ba12+curves_0062ecb0+div_0060138c+state_0043c1ba+state_0043c4d9+state_004088c2+state_00408998+state_0043260e+state_004327cd+state_00432372+temp_00602b50+state_0040edc3+state_0040efa2+counter_0040f0dd+tabs_004413b7+scale_0066ec60")

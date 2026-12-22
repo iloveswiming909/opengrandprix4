@@ -3,7 +3,7 @@
 // Sets the object's rect-slot count to 14 and fills each slot (via FUN_0048ed40)
 // with a hardcoded rectangle: corner coords and texture coords.
 // FUNCTION: GP4 0x0048ef70
-void __fastcall FUN_0048ef70(uint8_t* self, void* /*edx*/) {
+void __fastcall CCarDynamicTexture_FillRectTable(uint8_t* self, void* /*edx*/) {
     GP4_FIELD(uint32_t, self, 0x8b24) = 0xe;
     gp4::thiscall_<0x0048ed40, void>(self, 0x0, 0x00, 0x20, 0x00, 0x3d, 0x2d, 0x31, 0x22, 0x4e, 0x4f);
     gp4::thiscall_<0x0048ed40, void>(self, 0x1, 0x07, 0x02, 0x2f, 0x17, 0x56, 0x35, 0x41, 0x4a, 0x68);
@@ -20,4 +20,4 @@ void __fastcall FUN_0048ef70(uint8_t* self, void* /*edx*/) {
     gp4::thiscall_<0x0048ed40, void>(self, 0xc, 0x12, 0x2d, 0x61, 0x3a, 0x73, 0x2b, 0x21, 0x38, 0x33);
     gp4::thiscall_<0x0048ed40, void>(self, 0xd, 0x14, 0x2d, 0x61, 0x3a, 0x73, 0x46, 0x21, 0x53, 0x33);
 }
-GP4_IMPL(0x0048ef70, FUN_0048ef70, "thiscall(ptr[0x8b28]:bytes) -> void")
+GP4_IMPL(0x0048ef70, CCarDynamicTexture_FillRectTable, "thiscall(ptr[0x8b28]:bytes) -> void")

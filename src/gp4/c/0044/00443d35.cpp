@@ -21,8 +21,9 @@ static inline uint32_t addFlags32(uint32_t left, uint32_t right) {
 
 // Sets the flag byte 0x0066d88c, draws a random byte from the generator 0x00401462 and stores 1000 + 16 * byte in
 // 0x00679b1c, then sets 0x0066d844 to 1500. eax ends as the stored value; the flags are those of the final add.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00443d35
-void __cdecl FUN_00443d35(gp4::Regs* r) {
+void __cdecl StartLights_ArmSequence(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x0066d88c) = 1u;
 
     gp4::Regs call = *r;
@@ -38,4 +39,4 @@ void __cdecl FUN_00443d35(gp4::Regs* r) {
     r->eax = value;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags32(scaled, 0x3e8u);
 }
-GP4_IMPL(0x00443d35, FUN_00443d35, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0")
+GP4_IMPL(0x00443d35, StartLights_ArmSequence, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=state_0066d8c0")

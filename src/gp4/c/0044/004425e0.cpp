@@ -39,6 +39,7 @@ static inline void StartTimer(uint32_t delay) {
     GP4_GLOBAL(uint32_t, 0x0066d83c) += delay;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004425e0
 // Timed state machine on the word [0x66d898] (timer [0x66d83c] against the clock [0x66d814]); does nothing
 // when byte [0x7c2e6c] is set. State 0: unless byte [0x66d8aa] is negative or the car [0x66d820] has neither
@@ -52,7 +53,7 @@ static inline void StartTimer(uint32_t delay) {
 // (link permitting) 0x00442e1f: CF set re-enters the state-0 expiry pick, else 0x00442cdf, 0x004424e2 and
 // state 0; states 8 and above go straight to 0. Bit 2 of [0x852d64] is cleared unless the state is 3 or 6.
 // One register block is threaded through the callees; the flags are those of the final compare / and.
-void __cdecl FUN_004425e0(gp4::Regs* r) {
+void __cdecl DriverSwitch_UpdateSequence(gp4::Regs* r) {
     gp4::Regs s = *r;
     s.st_in = 0;
     s.st_out = 0;
@@ -295,4 +296,4 @@ finish:
 // the key [0x66d896] (0x81 = a car number byte 0x00442416 can pick from carno_0066ff6c); the lap length word
 // [0x868558] (state_004094e3: any i16) is nonzero, as on every track: 0x0043b862 (state 7 -> 0x004424e2 ->
 // 0x004424ef) divides by it.
-GP4_IMPL(0x004425e0, FUN_004425e0, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); cases=600; globals=fuzz:i32+layout=trackgeo_008943a0+tbl_00868598+state_0040d8a5+state_0041104f+flag_007a97a0+cars_0066fef0+state_00403800+div_00403bb6+state_0040f629+lanes_0040da62+pend_0040daeb+state_004094e3+ranges_004322a6+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+state_0040759e+trackfar_008943a0+segflag_004381ab+ctl_007ab590+carst_0040f6d0+flags_00408f7b+carx_0042fe2f+stream_0062d1a0+state_0066d8c0+state_0043b920+carno_0066ff6c+words_0062d210+cars_00443648+state_0040fa01+order_00675958+lap_0043b482+gap_0043530b+scan_00409aec+clock_0066d814+view_00a4df50+dw_00532d48+state_0043260e+state_00442d1f+cur_0066d81c; gfields={0x0066d898:i16{=0,0,1,2,3,4,5,6,7,7,8,9,-1}, 0x0066d83c:u32{=0,1,0x7fffffff,0x80000000,0xffffffff}, 0x0066d8aa:u8{=0,1,0x80}, 0x0066d820:u32{=0,0x66fef0,0x67030c,0x670728}, 0x007aafd4:u8{=0,1}, 0x0088f63a:u8{=0,1}, 0x00866e8c:u16{=0,1,2}, 0x0066d896:u8{=0x81,0x81,0x80,0}, 0x007c2e6c:u8{=0,0,0,1}, 0x00868558:u16[1..0xffff]}")
+GP4_IMPL(0x004425e0, DriverSwitch_UpdateSequence, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); cases=600; globals=fuzz:i32+layout=trackgeo_008943a0+tbl_00868598+state_0040d8a5+state_0041104f+flag_007a97a0+cars_0066fef0+state_00403800+div_00403bb6+state_0040f629+lanes_0040da62+pend_0040daeb+state_004094e3+ranges_004322a6+state_00406b0a+ring_00406ac7+bounds_00406a57+ring_00405a12+links_00405a12+state_0040759e+trackfar_008943a0+segflag_004381ab+ctl_007ab590+carst_0040f6d0+flags_00408f7b+carx_0042fe2f+stream_0062d1a0+state_0066d8c0+state_0043b920+carno_0066ff6c+words_0062d210+cars_00443648+state_0040fa01+order_00675958+lap_0043b482+gap_0043530b+scan_00409aec+clock_0066d814+view_00a4df50+dw_00532d48+state_0043260e+state_00442d1f+cur_0066d81c; gfields={0x0066d898:i16{=0,0,1,2,3,4,5,6,7,7,8,9,-1}, 0x0066d83c:u32{=0,1,0x7fffffff,0x80000000,0xffffffff}, 0x0066d8aa:u8{=0,1,0x80}, 0x0066d820:u32{=0,0x66fef0,0x67030c,0x670728}, 0x007aafd4:u8{=0,1}, 0x0088f63a:u8{=0,1}, 0x00866e8c:u16{=0,1,2}, 0x0066d896:u8{=0x81,0x81,0x80,0}, 0x007c2e6c:u8{=0,0,0,1}, 0x00868558:u16[1..0xffff]}")

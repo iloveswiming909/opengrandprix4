@@ -71,8 +71,9 @@ static inline uint32_t scaledQuotient(uint32_t sample, uint32_t multiplier, uint
 // [0x66ec60 + row*0xb0 + sel*4], each ratio from one of the byte tables 0x66dd2a / 0x66e0f2 / 0x66e4ba /
 // 0x66e882 at [row*0x2c + sel], divided by 0xf0 * [0x602a9c]. pushal/popal keep every register; the flags
 // are those the last DIV inherited.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004413b7
-void __cdecl FUN_004413b7(gp4::Regs* r) {
+void __cdecl TyreSet_LoadWheelWearFromCurrentSet_ESI(gp4::Regs* r) {
     uint8_t* rec = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->esi));
 
     int32_t row = static_cast<int32_t>(rec[0x7c] & 0x3fu) - 1;
@@ -96,4 +97,4 @@ void __cdecl FUN_004413b7(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004413b7, FUN_004413b7, "regs(esi:ptr[0x19c]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=counter_0040f0dd+tabs_004413b7")
+GP4_IMPL(0x004413b7, TyreSet_LoadWheelWearFromCurrentSet_ESI, "regs(esi:ptr[0x19c]:bytes) -> (cf, pf, af, zf, sf, of); globals=layout=counter_0040f0dd+tabs_004413b7")
