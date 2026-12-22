@@ -95,6 +95,7 @@ OC_RESERVE = ("openrouter/nvidia/nemotron-3-ultra-550b-a55b:free", "opencode/nem
 KEYED = ("openrouter", "cerebras", "mistral", "nvidia")   # providers that need the owner's key: one worker, one function each
 DEVIN_MAX_WORKERS = 3
 CLAUDE_MAX_WORKERS = 5
+PROVEN_S = 150            # a worker that has run this long without a limit shows its model is back
 CLAUDE_RETRY_S = 1800     # after a plan limit: try again this often (the owner may use a reset)
 MIN_FREE_GB = 2.0         # under this: no launch, and one worker fewer at the next budget check
 MORE_FREE_GB = 3.0        # one worker more at a budget check needs this much free
@@ -797,6 +798,12 @@ class Driver:
     def is_out(self, m: str, now: float) -> bool:
         return self.out_until(m) > now
 
+    def unproven(self, m: str) -> bool:
+        """m is back from a limit and its one worker has not shown yet that the limit is over."""
+        mine = [w for w in self.running if w.job.model == m]
+        return self.out_until(m) > 0 and bool(mine) and \
+            not any(time.time() - w.started > PROVEN_S and not w.limit_since for w in mine)
+
     def next_model(self, b: Backend) -> str | None:
         """The available model with the fewest workers on it, then the best ranked; a second choice only when no
         first choice can take another worker, a reserve model only when none of those is available. None: nothing
@@ -807,6 +814,7 @@ class Driver:
         up = [m for m in b.models if not self.is_out(m, now) and m not in self.fence_skip]
         up = [m for m in up if m not in b.reserve] or up
         up = [m for m in up if provider(m) not in KEYED or provider(m) not in used]
+        up = [m for m in up if not self.unproven(m)]
         up = [m for m in up if m not in b.second] or up
         return min(up, key=lambda m: (busy.count(m), b.models.index(m))) if up else None
 
@@ -1181,6 +1189,7 @@ class Driver:
         key, out = (w.job.model, self.model_out) if oc else (w.backend, self.limited)
         if oc and s is not None and rc == 0:
             self.strikes[key] = self.dead[key] = 0
+            out.pop(key, None)                # proven: no more one-worker trial
             return None                       # it finished: any limit wording is only text it printed
         if oc:
             text = text[-3000:]               # the error that ended it, not what it read on the way
