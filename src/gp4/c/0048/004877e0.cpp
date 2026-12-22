@@ -34,4 +34,4 @@ void __cdecl SceneGraph_UpdateDirtyMatrices(gp4::Regs* r) {
     base[0x4a07] = 0;
     r->edx = c.edx;
 }
-GP4_IMPL(0x004877e0, SceneGraph_UpdateDirtyMatrices, "regs(ecx:ptr[0x5000]:{0x4a07:u8{=0,1}, 0x168*25/0x2a0:u32{=0x19,0x19,0,1,2}, 0x16c*24/0x2a0:u32{=0x19,24}, 0x406c:u32{=0x19}, 0x170*25/0x2a0:u32{=0x19}}, edx:u32) -> (edx)")
+GP4_IMPL(0x004877e0, SceneGraph_UpdateDirtyMatrices, "regs(ecx:ptr[0x5000]:layout=scenegraph_00487750, edx:u32) -> (edx)")

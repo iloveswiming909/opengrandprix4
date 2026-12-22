@@ -173,3 +173,44 @@ rename, so they go through the ordinary route later.
   Not retried: 0x004a9500 (needs start 0x004a93d0 registered, boundary work), 0x004dbb70 (FILE layout, item 28);
   the rest of the list was already accepted or back with lane B.
 - Names: `docs/naming/laneb-2026-12-22b.tsv` (4 rows), approved provisional and applied. Export, STATE.
+
+## 8. Checkpoint p9c (17:37-)
+
+- `state/INGAME` 17:37. 26 lane B accepts committed (cc965-cc1014, oc933, oc953, dv938). `origin/main` (#194, #196)
+  merged (05a4f944); git resolved `tools/laneb_driver.py` and `tests/test_laneb_pool.py` itself, and both equal
+  main's version. Driver tests: 85 OK (6 skipped). Pushed to PR #195 (still open).
+- Tries: at most 2 at once (10 lane B claims live at the start). lanec-19's three with only the `GP4_IMPL` line
+  changed: 0x00487750, 0x004877e0, 0x0048b1f0 ACCEPTED. 0x00435b61 retried under INGAME from 17:38 (it ran ~97 min without a verdict this afternoon); a waiter removes `state/INGAME` when the try ends, or at 19:35 at the latest, and its result is committed with the next checkpoint's lane B accepts.
+  Item 40's rows are not rerun until lane A1 fixes the capture read.
+- Gate mismatches, Opus: 0x0051d1a8 re-accepted by p9o07 as `Frame_PresentToScreen`. The original is pushal/popal,
+  so it is now `regs(eax, ecx, edx) -> (eax, ecx, edx)` and leaves r alone; spec adds the D3D device gfield.
+  Its emu gate is skipped (`emu=skip:win32 PeekMessageA`), so only the nightly confirms case 3. 0x00507a20 ACCEPTED by p9o08, fully emulated (no win32 skip), 200/200, 6/6 blocks. The edx bug: the source reset its Regs copy between 0x00507bc0 and 0x005448eb, losing Printer_Enumerate's edx. oc865's coverage drop came from a missing pool layout (`globals=layout=pool_005389b9+lang_005448eb`). The spec caps pool space, because the original hangs in 0x0054d04c when level-4 EnumPrintersA returns more than 8 printers (no clamp after the second enum): a real bug in the game. GlobalAlloc has no failure model, so 0x507a75:taken stays uncovered.
+- **Deferral sweep** against the live ledger: 260 deferred at the start (251 at p9). Requeued 11 whose recorded
+  blockers are all cleared, each with a note: 0x0044a310, 0x00474c80, 0x004778c0, 0x00477b80, 0x004a6130,
+  0x0050a020, 0x00509c80, 0x005ae660, 0x005cd6f0, 0x005d41b0 (their callee is accepted), and 0x0050b5f7 (the lead
+  added its `specs/heavy.json` entry, as its callee 0x0050b27e: a five-instruction wrapper with immediate stores
+  only). 0x005c20b0 has its callee 0x005bf8f0 but still needs the vtable layout of its object at +0x1c, so it
+  stays deferred, and 0x005c12c0 and 0x005b6ee0 wait on it (row 50).
+
+  Remaining blockers (247 deferred after the requeues), ranked by functions held:
+
+  | Blocker | Functions | Row |
+  |---|---|---|
+  | an unaccepted callee (top: 0x0046b1a0 File_OpenFromWadOrDisk 8, 0x005cd2c0 4, 0x0044054e 3; the rest 1-2 each) | 88 | 48 for 0x0046b1a0; the others clear as lane B accepts them |
+  | legacy deferral seeded from the 20 Oct snapshot, no reason recorded, no attempt since | 86 | 47 (A2) |
+  | emulator model (CRT time/rand, GetCurrentDirectoryA, adapter identifier, D3DX state, ...) | 15 | 49 (A2; 0x004623a0 is row 46) |
+  | object/global layout | 14 | 50 (C) |
+  | lead coverage waiver (dead or fault paths, proofs in needs) | 14 | 52 (lead) |
+  | waits on Devin's second pass | 7 | lane B |
+  | esp/stack-slot handling | 6 | 51 (A1) |
+  | heavy/budget | 5 | - |
+  | register a function start / tail-call target | 4 | - |
+  | FILE/loader layout | 4 | 28, 39, 44 |
+  | other (model/spec iteration) | 4 | - |
+
+- 0x00536096: decided by the owner, no change; removed from the open decisions.
+- Sonnet fill workers: measures in `progress/laneb.md` (26 accepted of 34, 76%; 13.59M tokens, about 523K per
+  accept, mostly cache reads). Their 8 deferrals were read: 0x00473b20 requeued for the free ladder, and the other 7
+  need waivers, models or layouts (no Opus retry for them).
+- Names `docs/naming/laneb-2026-12-22c.tsv` (4 applied provisional, 1 refused: FUN_ placeholder). Export: 6,660
+  accepted, 48.95% of game code. STATE.

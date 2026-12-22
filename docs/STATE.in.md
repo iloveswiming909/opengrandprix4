@@ -1,17 +1,14 @@
-## Now (2026-12-22 evening, branch desktop/production-9)
+## Now (2026-12-22 night, branch desktop/production-9)
 
-Note `docs/SESSION-2026-12-22-desktop-p9.md` (section 7 is checkpoint p9b). Open items: `docs/ITEMS.tsv`. origin/main
-(#179-#191) merged, PR #192; #193 merged here by the owner's session, driver changes in PR #194. Lane B runs again
-(5-8 workers incl. Claude Sonnet `cc` workers). p9b: lane C batch 4/4, 0x00503c50, 24 phase 6 equiv, 10/12
-object-differs, Opus retries 3 accepted + 0x005ab8d0 by waivers; item 43 closed (63 readability fallbacks -> row 45).
-Item 40 still open: 0x00444517 cap, 0x00443393 MemoryError in capture reads, 0x0041b0ed killed on low memory.
-The renamed files take about three nights of nightly regress (4 h cap, ~10 h pass).
+Note `docs/SESSION-2026-12-22-desktop-p9.md` (sections 7 and 8: checkpoints p9b and p9c). Open items: `docs/ITEMS.tsv`.
+PR #195 open (origin/main up to #196 merged). Lane B runs up to 8 workers incl. Claude Sonnet fill (`cc`), which share
+the plan limit (measures in `progress/laneb.md`). p9c: lanec-19's three re-accepted; gate mismatches 0x00507a20
+(accepted) and 0x0051d1a8 (accepted-runtime, nightly confirms); deferral sweep requeued 12 and ranked the rest
+(rows 47-52). Item 40 waits on lane A1's capture-read fix. Renamed files need about three nights of nightly regress.
 
 ## Open decisions (owner)
 
 - Deleting anything in `build/captures/`.
-- 0x00536096 `FileRecord_Save`: passes 200/200 on the 21 and 22 Dec nightlies; lead recommends no change and
-  closing the decision (p9 note, section 1).
 
 ## For weekly review (lead rulings)
 

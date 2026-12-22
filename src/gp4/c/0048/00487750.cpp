@@ -27,4 +27,4 @@ void __cdecl SceneGraph_UpdateMatrices(gp4::Regs* r, int index) {
     }
     r->edx = c.edx;
 }
-GP4_IMPL(0x00487750, SceneGraph_UpdateMatrices, "regs(ecx:ptr[0x1200]:{0x168*4/0x2a0:u32{=0,1,2,3}, 0x16c:u32{=0x19,1}, 0x40c*3/0x2a0:u32{=0x19}, 0x170:u32{=0x19}, 0x410:u32{=0x19,2}, 0x6b0*2/0x2a0:u32{=0x19}}, edx:u32, arg0:i32{=0,1,2,0x19}) -> (edx); pop=4")
+GP4_IMPL(0x00487750, SceneGraph_UpdateMatrices, "regs(ecx:ptr[0x5000]:layout=scenegraph_00487750, edx:u32, arg0:i32{=1,7,8,9,24,0x19}) -> (edx); pop=4")

@@ -48,17 +48,17 @@ refuses any other `GP4.exe` unless given `--allow-other-exe`.
 
 <!-- status:begin -->
 
-![code](https://img.shields.io/badge/code-47.41%25-blue) ![verified](https://img.shields.io/badge/verified-6%2C628_functions-brightgreen) ![pending in-game](https://img.shields.io/badge/pending_in--game-319-yellow) ![deferred](https://img.shields.io/badge/deferred-251-orange) ![todo](https://img.shields.io/badge/todo-1%2C338-lightgrey)
+![code](https://img.shields.io/badge/code-48.95%25-blue) ![verified](https://img.shields.io/badge/verified-6%2C660_functions-brightgreen) ![pending in-game](https://img.shields.io/badge/pending_in--game-320-yellow) ![deferred](https://img.shields.io/badge/deferred-247-orange) ![todo](https://img.shields.io/badge/todo-1%2C309-lightgrey)
 
-**47.41%** of GP4.exe's game code (811,956 of 1,712,439 bytes) is reconstructed and accepted: **6,628** functions verified by differential emulation, **319** accepted pending the in-game check, 251 deferred with a recorded blocker, 1,338 still to do.
+**48.95%** of GP4.exe's game code (838,258 of 1,712,439 bytes) is reconstructed and accepted: **6,660** functions verified by differential emulation, **320** accepted pending the in-game check, 247 deferred with a recorded blocker, 1,309 still to do.
 
 | Region | Address range | Verified | Pending in-game | Deferred | To do | Code accepted |
 |---|---|---:|---:|---:|---:|---:|
 | Simulation core (hand-written x87 assembly) | `0x00401000`-`0x00446160` | 1,873 | 3 | 16 | 4 | 98.5% |
-| Renderer and front end (Direct3D 8 C++) | `0x00446160`-`0x00510000` | 1,140 | 50 | 101 | 695 | 28.0% |
-| Game logic (GP3-heritage C and assembly) | `0x00510000`-`0x00560000` | 2,574 | 250 | 91 | 370 | 71.4% |
+| Renderer and front end (Direct3D 8 C++) | `0x00446160`-`0x00510000` | 1,166 | 50 | 100 | 670 | 30.3% |
+| Game logic (GP3-heritage C and assembly) | `0x00510000`-`0x00560000` | 2,574 | 251 | 91 | 369 | 71.4% |
 | Libraries: D3DX, libpng, zlib (excluded) | `0x00560000`-`0x005a4000` | 0 | 0 | 0 | 0 | excluded |
-| Mixed C++ and DirectX error tables | `0x005a4000`-`0x005da800` | 1,041 | 16 | 43 | 269 | 47.6% |
+| Mixed C++ and DirectX error tables | `0x005a4000`-`0x005da800` | 1,047 | 16 | 40 | 266 | 51.5% |
 | Visual C++ 6 runtime | `0x005da800`-`0x005f0000` | 0 | 0 | 0 | 0 | excluded |
 
 <sub>Generated 2026-12-22 from the ledger by `python tools/readme_status.py`; per-function state is in [progress/ledger.txt](progress/ledger.txt).</sub>
