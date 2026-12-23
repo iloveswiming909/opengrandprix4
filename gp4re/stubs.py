@@ -178,6 +178,7 @@ class ImportStubs:
             if HEAP_BASE <= p < HEAP_BASE + HEAP_SIZE:
                 self.heap_next = max(self.heap_next, self._next_block(p, size))
         self.log: list[tuple] = []
+        self.trace_log: list[tuple] = []   # (name, args, eax): diagnostics, not comparison input
         self.clock = 0x01000000 + self.rng.randrange(1 << 24)
         self.qpc = (1 << 32) + self.rng.randrange(1 << 40)
         self.files: dict[int, _File] = {}
@@ -1097,7 +1098,10 @@ class ImportStubs:
             raise Unsupported("stack frame is not mapped")
         self._cur_ret, self._cur_esp = ret, esp + 4 + 4 * nargs
         eax, logged = fn(self, *args)
-        self.log.append((name.split("!", 1)[-1],) + tuple(logged))
+        short = name.split("!", 1)[-1]
+        self.log.append((short,) + tuple(logged))
+        result = None if eax is CALLBACK_PENDING else eax & 0xFFFFFFFF
+        self.trace_log.append((short, tuple(logged), result))
         uc.reg_write(X.UC_X86_REG_ECX, 0)                    # volatile registers: a fixed clobber
         uc.reg_write(X.UC_X86_REG_EDX, 0)
         if eax is CALLBACK_PENDING:

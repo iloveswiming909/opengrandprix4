@@ -244,6 +244,40 @@ class MeshAttributeTableTests(unittest.TestCase):
         self.assertEqual(self.r.method(self.mesh, "ID3DXMesh", "UnlockAttributeBuffer"), 0)
 
 
+class GetContainerTests(unittest.TestCase):
+    def setUp(self):
+        self.r = Rig()
+        self.r.reset(7)
+        self.r.s.com.failures = False
+        self.cube = self.r.s.com.new("IDirect3DCubeTexture8", w=16, h=16, levels=1, fmt=21, usage=0, pool=1)
+        cell = self.r.out()
+        self.assertEqual(self.r.method(self.cube, "IDirect3DCubeTexture8", "GetCubeMapSurface", 2, 0, cell), 0)
+        self.surface = self.r.u32(cell)
+        self.iid = self.r.data(bytes(16))
+        self.out = self.r.out()
+
+    def container(self):
+        return self.r.method(self.surface, "IDirect3DSurface8", "GetContainer", self.iid, self.out)
+
+    def write_iid(self, iface):
+        raw = next(k for k, v in com.D3D_IIDS.items() if v == iface)
+        self.r.uc.mem_write(self.iid, raw)
+
+    def test_cube_surface_returns_its_parent_for_the_cube_texture_iid(self):
+        self.write_iid("IDirect3DCubeTexture8")
+        self.assertEqual(self.container(), 0)
+        self.assertEqual(self.r.u32(self.out), self.cube)
+
+    def test_other_iids_and_standalone_surfaces_are_invalid(self):
+        self.write_iid("IDirect3DTexture8")
+        self.assertEqual(self.container(), com.D3DERR_INVALIDCALL)
+        self.assertEqual(self.r.u32(self.out), 0)
+        lone = self.r.s.com.new("IDirect3DSurface8", w=4, h=4, fmt=21, usage=0, pool=1)
+        self.write_iid("IDirect3DCubeTexture8")
+        self.assertEqual(self.r.method(lone, "IDirect3DSurface8", "GetContainer", self.iid, self.out),
+                         com.D3DERR_INVALIDCALL)
+
+
 class VertexBufferPinnedLengthTests(unittest.TestCase):
     def test_pinned_vertex_buffer_length_is_enforced(self):
         r = Rig()
