@@ -60,10 +60,14 @@ for the lead's normal accept/reuse route; lane A2 did not use ledger authority f
 
 ## Validation after merging the checkpoint
 
-- `tests.test_emu_soundness tests.test_input_layouts tests.test_stubs_module
-  tests.test_com_d3d_lock tests.test_com_dsound_lock tests.test_correlated_inputs
-  tests.test_phase6_merge_judgement`: **176/176 OK**;
-- `verify.run(0x004b3f60, build/scratch/004b3f60/cand.cpp)` after the merge: **overall pass**;
+- the oracle/model subset before stacking lane A1 (`tests.test_emu_soundness`,
+  `tests.test_input_layouts`, `tests.test_stubs_module`, `tests.test_com_d3d_lock`,
+  `tests.test_com_dsound_lock`, `tests.test_correlated_inputs`,
+  `tests.test_phase6_merge_judgement`): **176/176 OK**;
+- the post-stack suite with `tests.test_capture` added: **224/224 OK in 68.056 s**;
+- `verify.run(0x004b3f60, build/scratch/004b3f60/cand.cpp)` after the checkpoint merge and again
+  after the final lane-A1 stack merge: **overall pass**, emu 200/200 valid;
+- `python -m compileall -q gp4re tools tests` and `git diff --check`: pass;
 - item-45 merge dry run: idempotent as above.
 
 ## For the lead
