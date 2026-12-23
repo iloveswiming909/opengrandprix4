@@ -95,11 +95,11 @@ When few functions are left, or when changed gates or headers should reach the m
 ```
 python tools/lane_split.py pull
 python tools/lane_split.py reserve --until 2027-01-04T00:00 --leave-every 4
-python tools/lane_split.py snapshot build/vm/gp4re.sqlite
+python tools/lane_split.py snapshot
 git bundle create ../opengrandprix4/build/vm/repo.bundle <branch>
 ```
 
-(`build/vm` is in the main checkout.) Copy both files to `C:/setup/`, replace `C:\ogp4\state\gp4re.sqlite` with the new
+(Both files are in `build/vm` of the main checkout; a path given to `snapshot` is relative to where you run it.) Copy both files to `C:/setup/`, replace `C:\ogp4\state\gp4re.sqlite` with the new
 copy, fetch the bundle into `C:\ogp4`, and start the driver. Always `pull` before replacing the ledger copy: results not
 fetched by then are lost. 747 functions were left to the PC; those a capture reaches are not offered to the machine.
 
