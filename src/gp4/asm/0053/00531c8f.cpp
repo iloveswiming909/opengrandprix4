@@ -1,37 +1,29 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
-// Message handler keyed by edx. Code 2: loads the dword [0x00abc088] (the list selection index), passes it to
-// the stdcall routine 0x004ff500 inside a pushal/popal pair (every register comes back, the flags are the
-// callee's) and stores the saved value (popal restored eax) to [0x00827d6d]. Codes 5 and 6: clears
-// [0x0082fd88] (the flags are those of the matching `cmp edx, 5` / `cmp edx, 6`). Any other code changes
-// nothing but the flags of `cmp edx, 6`. Always returns with edx = 0.
+#define g_nHotLapMenu_SelectedRow GP4_GLOBAL(uint32_t, 0x00827d6d)
+#define g_nMenuMouse_CapturedItemNo GP4_GLOBAL(uint32_t, 0x0082fd88)
+#define g_nGuiList_ClickedRowIndex GP4_GLOBAL(uint32_t, 0x00abc088)
+
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00531c8f
-void __cdecl FUN_00531c8f(gp4::Regs* r) {
-    const uint32_t code = r->edx;
-    uint32_t flags;
-    if (code == 2u) {
-        const uint32_t value = GP4_GLOBAL(uint32_t, 0x00abc088);
+void __cdecl HotLapMenu_LapRowItem_Handler(gp4::Regs* r) {
+    const uint32_t message = r->edx;
+    if (message == 2) {
+        const uint32_t row = g_nGuiList_ClickedRowIndex;
         gp4::Regs c = *r;
-        c.eflags = gp4::flags::merge(c.eflags, gp4::flags::sub32(code, 2u));
-        c.eax = value;
-        const uint32_t args[1] = {value};
+        c.eax = row;
+        const uint32_t args[1] = {row};
         gp4::call_regs_stdcall(0x004ff500, c, args);
-        GP4_GLOBAL(uint32_t, 0x00827d6d) = value;
-        r->eax = value;
-        flags = c.eflags;
+        r->eflags = gp4::flags::merge(r->eflags, c.eflags);
+        r->eax = row;
+        g_nHotLapMenu_SelectedRow = row;
+    } else if (message == 5 || message == 6) {
+        r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(message, message));
+        g_nMenuMouse_CapturedItemNo = 0;
     } else {
-        if (code == 5u) {
-            flags = gp4::flags::sub32(code, 5u);
-            GP4_GLOBAL(uint32_t, 0x0082fd88) = 0;
-        } else {
-            flags = gp4::flags::sub32(code, 6u);
-            if (code == 6u) {
-                GP4_GLOBAL(uint32_t, 0x0082fd88) = 0;
-            }
-        }
+        r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(message, 6));
     }
     r->edx = 0;
-    r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00531c8f, FUN_00531c8f, "regs(edx:u32{2,5,6,0,1,3,4,7}) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sel_00543842")
+GP4_IMPL(0x00531c8f, HotLapMenu_LapRowItem_Handler, "regs(edx:u32{2,5,6}) -> (eax, edx, cf, pf, af, zf, sf, of)")
