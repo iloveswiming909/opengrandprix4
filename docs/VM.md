@@ -11,7 +11,9 @@ everything the agent that looks after it needs.
 - The machine works on a copy of the ledger in which only those functions are open. The PC never hands them out.
 - Its accepts come back as candidates. The PC runs every gate again (`work try --accept`, agents `vm1-cc###`) before
   `src/` changes. One that fails there goes back to the PC's queue. Deferrals come with their tries.
-- It has no captures (10 GB), so it only gets functions that no captured game state reaches.
+- It has no captures (10 GB), so it only gets functions without captured or derived entry states: the gates replay
+  nothing for those, on either machine. On 2026-12-23 that left out only 32 of 649 open functions, so the captures are
+  not worth sending (the upload takes about 50 minutes).
 - It has no GitHub access and pushes nothing.
 
 ## Everyday work
@@ -92,7 +94,7 @@ When few functions are left, or when changed gates or headers should reach the m
 
 ```
 python tools/lane_split.py pull
-python tools/lane_split.py reserve --until 2027-01-04T00:00
+python tools/lane_split.py reserve --until 2027-01-04T00:00 --leave-every 4
 python tools/lane_split.py snapshot build/vm/gp4re.sqlite
 git bundle create ../opengrandprix4/build/vm/repo.bundle <branch>
 ```
