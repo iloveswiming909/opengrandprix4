@@ -121,6 +121,21 @@ class ParseComFillTests(unittest.TestCase):
                          ("IDirectSoundBuffer8", {"length": 0x4000}))
         self.assertEqual(parse_com_fill("com=IDirectSoundBuffer8{length=0x4000,flags=24,primary=1}"),
                          ("IDirectSoundBuffer8", {"length": 0x4000, "flags": 24, "primary": 1}))
+        self.assertEqual(parse_com_fill("com=IDirect3DTexture8{fmt=23|24}"),
+                         ("IDirect3DTexture8", {"fmt": (23, 24)}))
+
+    def test_choice_pin_is_resolved_per_case(self):
+        spec = parse("cdecl(ptr[16]:com=IDirect3DTexture8{w=256,h=256,levels=1,fmt=23|24}) -> void")
+        seen = set()
+        for seed in range(8):
+            g = CaseGen(spec, 0x1000 + seed)
+            kind, obj = g.value(spec.args[0])
+            self.assertEqual(kind, "int")
+            pin = g.com_pins[obj]
+            self.assertEqual((pin["w"], pin["h"], pin["levels"]), (256, 256, 1))
+            self.assertIn(pin["fmt"], (23, 24))
+            seen.add(pin["fmt"])
+        self.assertEqual(seen, {23, 24})
 
     def test_bad_syntax(self):
         for bad in ("IDirectSoundBuffer8", "com=", "com=IDirectSoundBuffer8{}",

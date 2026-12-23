@@ -29,7 +29,9 @@ Validation:
 
 ## Item 46 closeout
 
-The cube-surface parent-container model and aligned-DXT retry evidence are in lanea1-1. The live
+The cube-surface parent-container model and aligned-DXT retry evidence are in lanea1-1. This branch
+also carries the small generic spec/emulator piece the retry needed: `com=<iface>{key=int|int}` now
+resolves each alternative per case instead of requiring one fixed dimensions/format choice. The live
 ledger now has `0x004623a0` as `accepted-runtime` (attempt 9), so the item is closed. The lane's
 last pre-runtime try (`try-004623a0-aligneddxt`) had reached 178 matching cases rather than the old
 case-127 DXT-noise mismatch.

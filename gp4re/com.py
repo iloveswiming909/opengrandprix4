@@ -725,9 +725,10 @@ def vtable(name: str) -> int:
     return COM_VTABLES + NAMES.index(name) * STRIDE
 
 
-def parse_com_fill(fill: str) -> tuple[str, dict[str, int]]:
+def parse_com_fill(fill: str) -> tuple[str, dict[str, int | tuple[int, ...]]]:
     """A ptr fill ``com=<iface>`` or ``com=<iface>{key=value,...}``: the interface name plus the
-    state entries the layout pins on the seeded object (emu.py records them as ComModel.pinned)."""
+    state entries the layout pins on the seeded object (emu.py records them as ComModel.pinned).
+    ``value`` may be ``int|int|...`` for a per-case choice from a constrained set."""
     if not fill.startswith("com="):
         raise ValueError(f"expected a com=<Interface> fill, got {fill!r}")
     m = re.fullmatch(r"com=([A-Za-z0-9_]+)(?:\{([^}]*)\})?", fill)
@@ -736,7 +737,7 @@ def parse_com_fill(fill: str) -> tuple[str, dict[str, int]]:
     iface = m.group(1)
     if iface not in IFACES:
         raise ValueError(f"unknown COM interface {iface!r} (modelled: {', '.join(IFACES)})")
-    pin: dict[str, int] = {}
+    pin: dict[str, int | tuple[int, ...]] = {}
     body = m.group(2)
     if body is not None:
         if not body.strip():
@@ -744,11 +745,12 @@ def parse_com_fill(fill: str) -> tuple[str, dict[str, int]]:
         for item in body.split(","):
             key, sep, val = (p.strip() for p in item.partition("="))
             if not sep or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key):
-                raise ValueError(f"bad pinned state item {item!r} in {fill!r} (key=int)")
+                raise ValueError(f"bad pinned state item {item!r} in {fill!r} (key=int or key=int|int)")
             try:
-                pin[key] = int(val, 0)
+                vals = tuple(int(part, 0) for part in val.split("|"))
             except ValueError:
                 raise ValueError(f"bad pinned state value {val!r} in {fill!r}") from None
+            pin[key] = vals[0] if len(vals) == 1 else vals
     return iface, pin
 
 

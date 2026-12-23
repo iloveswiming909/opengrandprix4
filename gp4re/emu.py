@@ -761,7 +761,8 @@ class CaseGen:
             a = self.next_buf
             self.next_buf = _align(a + len(data) + PAGE)  # guard gap between buffers
         if pin := getattr(data, "com_pin", None):
-            self.com_pins[a] = dict(pin)
+            self.com_pins[a] = {k: (self.rng.choice(v) if isinstance(v, tuple) else v)
+                                for k, v in pin.items()}
         refs = getattr(data, "self_refs", ())
         if refs:                                      # layout "self" fields: this buffer's own address
             data = bytearray(data)

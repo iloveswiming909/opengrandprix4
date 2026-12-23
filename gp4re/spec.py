@@ -13,7 +13,7 @@ Grammar (whitespace-insensitive)::
              | rec "[" base "," stride "," lo ".." hi "]"   # base + k*stride, k in lo..hi
              | vecpos "[" (argN | reg) "]"               # insertion cursor of an earlier msvcvec input
     fill    := f32 | f64 | i32 | bytes | zero | layout=<name> | com=<Interface>   # gp4re/com.py
-             | com=<Interface>{key=int,...}   # pins those state keys on the seeded object
+             | com=<Interface>{key=int,...}   # pins state keys; int|int is a per-case choice
              | "{" ["*bytes" ","] field ("," field)* "}"     # inline buffer, unlisted bytes zero
              | msvcvec "[" record=...,first=...,last=...,end=...,size=lo..hi,spare=lo..hi "]"
                                                       # MSVC _First/_Last/_End vector state
