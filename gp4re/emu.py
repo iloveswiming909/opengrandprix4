@@ -2189,7 +2189,10 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
             for r in cmp_set.restore:       # the hook puts back the scratch registers the original keeps
                 recon.regs[r] = regs.get(r, CANARY[r])
         if recon.status != "ok":
-            return _fail(rec, i, desc, f"reconstruction {recon.status}: {recon.detail}", passed, invalid)
+            failed = _fail(rec, i, desc, f"reconstruction {recon.status}: {recon.detail}", passed, invalid)
+            failed["input_dump"] = generated_input_dump(bufs, input_roots)
+            failed["import_trace"] = import_trace_dump(orig.stub_trace, recon.stub_trace)
+            return failed
         recon.dirty = m.snapshot_dirty(exclude)
 
         # ---- compare
