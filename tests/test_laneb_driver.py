@@ -204,6 +204,104 @@ class Pure(unittest.TestCase):
             rep = D.report(root)
         self.assertIn("0x00402000: emu inconclusive [hotspot timeout@0x00401020: fn 0x00401020~100%]", rep)
 
+    def test_claude_command_carries_effort_and_budget(self):
+        b = D.Backend("claude", "cc", "claude", "sonnet", "", "sonnet")
+        cmd = b.command(REPO, REPO / "build" / "scratch" / "cc999-prompt.txt", "sonnet", "low", 0.75)
+        self.assertEqual(cmd[cmd.index("--effort") + 1], "low")
+        self.assertEqual(cmd[cmd.index("--max-budget-usd") + 1], "0.75")
+        cmd = b.command(REPO, REPO / "build" / "scratch" / "cc999-prompt.txt", "sonnet")
+        self.assertNotIn("--effort", cmd)
+        self.assertNotIn("--max-budget-usd", cmd)
+
+    def test_claude_prompt_carries_budget_and_shell_discipline(self):
+        job = D.Job("band", "--max-size 256", 3, 3, 8, "sonnet", "small-ready", budget_usd=0.75)
+        p = D.build_prompt(REPO, "cc100", job, "claude")
+        self.assertIn("hard list-cost budget of about $0.75", p)
+        self.assertIn("Never use Bash to create or edit files", p)
+        self.assertIn("do not retry the same operation", p)
+
+    def test_claude_partial_usage_dedupes_stream_rows(self):
+        def assistant(mid, out, thinking):
+            return json.dumps({"type": "assistant", "uuid": mid + "u", "message": {"id": mid, "usage": {
+                "input_tokens": 10, "output_tokens": out, "cache_creation_input_tokens": 3,
+                "cache_read_input_tokens": 30, "output_tokens_details": {"thinking_tokens": thinking}}}},
+                separators=(",", ":"))
+        text = "\n".join([assistant("m1", 5, 2), assistant("m1", 8, 4), assistant("m2", 7, 3)])
+        u = D.claude_partial_usage(text)
+        self.assertEqual(u["output_tokens"], 15)
+        self.assertEqual(u["thinking_tokens"], 7)
+        self.assertEqual(u["input_tokens"], 20)
+        self.assertEqual(u["cache_read_input_tokens"], 60)
+
+    @staticmethod
+    def bare_claude_driver():
+        d = object.__new__(D.Driver)
+        d.a = D.argparse.Namespace(claude_max_workers=6, claude_effort_low_share=0.5,
+                                   claude_budget_small_usd=0.75, claude_budget_mid_usd=0.75,
+                                   claude_budget_big_usd=1.25)
+        d.target = 6
+        d.claude_window = {}
+        d.second = set()
+        return d
+
+    def test_claude_launch_cap_is_full_early_floored_then_full_in_endgame(self):
+        d = self.bare_claude_driver()
+        now = 1_800_000_000
+        d.claude_window = {"utilization": 0.40, "resets_at": now + 4 * 3600, "status": "allowed"}
+        self.assertEqual(d.claude_launch_cap(now), 6)
+        d.claude_window["utilization"] = 0.80
+        self.assertEqual(d.claude_launch_cap(now), 2)       # paced, but never a one-worker trickle
+        d.claude_window["utilization"] = 0.98
+        self.assertEqual(d.claude_launch_cap(now), 0)
+        d.claude_window["resets_at"] = now + 10 * 60
+        self.assertEqual(d.claude_launch_cap(now), 6)       # endgame: do not strand allowance
+
+    def test_claude_near_cap_shape_takes_one_small_only(self):
+        d = self.bare_claude_driver()
+        now = 1_800_000_000
+        d.claude_window = {"utilization": 0.85, "resets_at": now + 2 * 3600, "status": "allowed"}
+        small = D.Job("band", "--max-size 256", 3, 3, 8, "sonnet", "small-ready")
+        shaped = d.shape_claude_job(small, now)
+        self.assertEqual((shaped.n, shaped.count), (1, 1))
+        big = D.Job("band", "--min-size 513", 1, 1, 4, "sonnet", "big-ready")
+        self.assertIsNone(d.shape_claude_job(big, now))
+        d.claude_window["resets_at"] = now + 10 * 60
+        self.assertEqual(d.shape_claude_job(big, now), big)
+
+    def test_small_only_queue_filter_does_not_eat_a_big_recovery(self):
+        d = self.bare_claude_driver()
+        big = D.Job("recover", "", 1, 1, 6, "sonnet", "big-all", "0x00401000")
+        small = D.Job("recover", "", 1, 1, 6, "sonnet", "small-all", "0x00402000")
+        d.queue = [big, small]
+        backend = D.Backend("claude", "cc", "claude", "sonnet", "", "sonnet")
+        self.assertEqual(d.from_queue(backend, small_only=True), small)
+        self.assertEqual(d.queue, [big])
+
+    def test_claude_effort_ab_uses_only_small_mid_band_workers(self):
+        d = self.bare_claude_driver()
+        small = D.Job("band", "--max-size 256", 3, 3, 8, "sonnet", "small-ready")
+        arms = [d.claude_effort(small, f"cc{n:03d}") for n in range(100, 200)]
+        self.assertGreater(len([x for x in arms if x == "low"]), 20)
+        self.assertLess(len([x for x in arms if x == "low"]), 80)
+        self.assertTrue(all(x in (None, "low") for x in arms))
+        big = D.Job("band", "--min-size 513", 1, 1, 4, "sonnet", "big-ready")
+        self.assertIsNone(d.claude_effort(big, "cc100"))
+        d.a.claude_effort_low_share = 1.0
+        self.assertEqual(d.claude_effort(small, "cc100"), "low")
+
+    def test_allowed_claude_utilisation_event_clears_the_post_limit_probe(self):
+        d = self.bare_claude_driver()
+        d.claude_probing = True
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "cc100.log"
+            row = {"type": "rate_limit_event", "rate_limit_info": {"status": "allowed", "resetsAt": 1798050000,
+                   "unifiedWindows": {"five_hour": {"utilization": 0.05, "resetsAt": 1798050000}}}}
+            log.write_text(json.dumps(row, separators=(",", ":")) + "\n", encoding="utf-8")
+            w = D.Worker("cc100", D.Job("band", "--max-size 256", 1, 1, 8, "sonnet", "small-ready"),
+                         None, log, time.time(), 8.0, backend="claude")
+            self.assertFalse(d.stuck_on_limit(w))
+        self.assertFalse(d.claude_probing)
+
 
 class Run(unittest.TestCase):
     def setUp(self):
