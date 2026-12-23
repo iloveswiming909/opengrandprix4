@@ -892,6 +892,13 @@ def render_verdict(res: dict, brief: bool = False) -> str:
                     L.append(f"emu    FAIL at case {g['case']} inputs={g.get('inputs')}\n       {g.get('mismatch') or g.get('reason')}")
                 else:
                     L.append(f"emu    FAIL {g.get('reason') or g.get('problems')}")
+                if not brief:
+                    if g.get("input_dump"):
+                        L.append("       generated inputs:")
+                        L += ["         " + x for x in g["input_dump"]]
+                    if g.get("import_trace"):
+                        L.append("       modelled imports (arguments -> result):")
+                        L += ["         " + x for x in g["import_trace"]]
             else:
                 L.append(f"emu    {s.upper()} {g.get('reason') or g.get('invalid_reasons')}")
             coverage = g.get("coverage")

@@ -420,6 +420,37 @@ def lock_buffer(out_arg):
 
 
 # ---------------------------------------------------------------- interfaces
+def _guid(d1, d2, d3, *b):
+    return struct.pack("<IHH8B", d1, d2, d3, *b)
+
+
+D3D_IIDS = {
+    _guid(0xE4CDD575, 0x2866, 0x4F01, 0xB1, 0x2E, 0x7E, 0xEC, 0xE1, 0xEC, 0x93, 0x58): "IDirect3DTexture8",
+    _guid(0x3EE5B968, 0x2ACA, 0x4C34, 0x8B, 0xB5, 0x7E, 0x0C, 0x3D, 0x19, 0xB7, 0x50): "IDirect3DCubeTexture8",
+    _guid(0x4B8AAAFA, 0x140F, 0x42BA, 0x91, 0x31, 0x59, 0x7E, 0xAF, 0xAA, 0x2E, 0xAD): "IDirect3DVolumeTexture8",
+}
+
+
+def get_container(model, this, a, ok):
+    """IDirect3DSurface8/Volume8::GetContainer: surfaces handed out for a texture level know
+    their persistent parent object. The real call is a narrow QueryInterface of that container:
+    a matching IID returns the parent, another IID (or a stand-alone surface) is an invalid call."""
+    riid_p, out_p = a
+    if not riid_p or not out_p:
+        return D3DERR_INVALIDCALL
+    st = model.state(this)
+    parent = st.get("parent")
+    riid = model.read(riid_p, 16)
+    if not ok:
+        model.put(out_p, bytes(4))
+        return None
+    if parent is None or D3D_IIDS.get(riid) != model.state(parent[0])["iface"]:
+        model.put(out_p, bytes(4))
+        return D3DERR_INVALIDCALL
+    model.put(out_p, struct.pack("<I", parent[0]))
+    return None
+
+
 IUNKNOWN = [M("QueryInterface", 2, unsupported="QueryInterface results are not modelled"),
             M("AddRef", 0, ret="ulong"), M("Release", 0, ret="ulong")]
 
@@ -605,7 +636,7 @@ _SURF_COMMON = IUNKNOWN + [
     M("SetPrivateData", 4, ins=((0, 16), (1, lambda a: 0 if a[3] & 1 else a[2]))),
     M("GetPrivateData", 3, unsupported="private data reads are not modelled"),
     M("FreePrivateData", 1, ins=((0, 16),)),
-    M("GetContainer", 2, unsupported="GetContainer results are not modelled")]
+    M("GetContainer", 2, ins=((0, 16),), eff=get_container, fails=())]
 SURFACE = _SURF_COMMON + [
     M("GetDesc", 1, eff=put_bytes_always(0, lambda m, t, a: surface_desc(m.state(t), m.state(t)["w"], m.state(t)["h"]))),
     M("LockRect", 3, ins=((1, 16),), eff=lock_rect(None, 0, 1), fails=(D3DERR_INVALIDCALL, D3DERR_WASSTILLDRAWING)),
