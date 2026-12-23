@@ -99,6 +99,19 @@ class TextureLockTests(unittest.TestCase):
         self.assertGreaterEqual(pitch, 32 * 4)
         self.r.uc.mem_write(pbits, b"\xff" * min(pitch * 4, 512))
 
+    def test_com_calls_join_the_diagnostic_import_trace(self):
+        tex = self.r.s.com.new("IDirect3DTexture8", w=4, h=4, levels=1, fmt=21, usage=0, pool=2)
+        out = self.r.out(8)
+        rect = self.r.data(struct.pack("<4i", 0, 0, 2, 2))
+        hr = self.r.method(tex, "IDirect3DTexture8", "LockRect", 0, out, rect, 0)
+        self.assertEqual(hr, 0)
+        name, args, result = self.r.s.trace_log[-1]
+        self.assertEqual(name, "IDirect3DTexture8::LockRect")
+        self.assertEqual(result, 0)
+        self.assertEqual(args[0], tex)
+        self.assertEqual(args[1], 0)          # level
+        self.assertTrue(any(isinstance(x, str) and x.startswith("mem:") for x in args))
+
     def test_malformed_rect_is_still_invalid(self):
         tex = self.r.s.com.new("IDirect3DTexture8", w=4, h=4, levels=1, fmt=21, usage=0, pool=2)
         out = self.r.out(8)
