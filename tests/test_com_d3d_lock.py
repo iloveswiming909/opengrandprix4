@@ -356,6 +356,8 @@ class VertexBufferSeededLengthTests(unittest.TestCase):
             lengths.add(r.s.com.state(obj)["length"])
         self.assertIn(0x60, lengths)
         self.assertIn(0x240, lengths)
+
+
 class GetContainerTests(unittest.TestCase):
     def setUp(self):
         self.r = Rig()

@@ -131,6 +131,65 @@ def _zlib_one(blob: bytes, want: int, where: str) -> bytes:
     return raw
 
 
+class _PagedData:
+    """A decompressed record held as whole pages plus a short tail, so a large v2 heap record
+    is never duplicated as one contiguous bytes object before its pages are classified."""
+
+    __slots__ = ("pages", "tail")
+
+    def __init__(self, pages: list[bytes], tail: bytes = b""):
+        self.pages, self.tail = pages, tail
+
+    def __len__(self) -> int:
+        return len(self.pages) * PAGE + len(self.tail)
+
+    def contiguous(self) -> bytes:
+        return b"".join(self.pages) + self.tail
+
+
+def _zlib_stream_paged(f, comp_len: int, where: str) -> _PagedData:
+    """Decompress one framed zlib stream straight into page objects. ``f`` is positioned at the
+    stream's first byte and exactly ``comp_len`` compressed bytes are consumed. The strict length
+    checks match ``_zlib_one`` without keeping either the compressed record or its whole output."""
+    d = zlib.decompressobj()
+    left = comp_len
+    pages: list[bytes] = []
+    pending = bytearray()
+    trailing = 0
+    while left:
+        chunk = f.read(min(left, 1 << 20))
+        if not chunk:
+            raise CaptureError(f"{where}: compressed data truncated ({left} bytes missing)")
+        left -= len(chunk)
+        if d.eof:
+            trailing += len(chunk)
+            continue
+        try:
+            out = d.decompress(chunk)
+        except zlib.error as e:
+            raise CaptureError(f"{where}: zlib error ({e})")
+        if d.unused_data:
+            trailing += len(d.unused_data)
+        pending += out
+        while len(pending) >= PAGE:
+            page = bytes(pending[:PAGE])
+            pages.append(_ZERO_PAGE if page == _ZERO_PAGE else page)
+            del pending[:PAGE]
+    try:
+        pending += d.flush()
+    except zlib.error as e:
+        raise CaptureError(f"{where}: zlib error ({e})")
+    while len(pending) >= PAGE:
+        page = bytes(pending[:PAGE])
+        pages.append(_ZERO_PAGE if page == _ZERO_PAGE else page)
+        del pending[:PAGE]
+    if not d.eof:
+        raise CaptureError(f"{where}: comp_len {comp_len} does not hold a complete zlib stream")
+    if trailing:
+        raise CaptureError(f"{where}: {trailing} trailing bytes after the zlib stream")
+    return _PagedData(pages, bytes(pending))
+
+
 _HEAP_BASE_CACHE: dict = {}
 
 
@@ -140,20 +199,25 @@ def read_heap_base(path: Path) -> dict[int, bytes]:
     key = (str(path), path.stat().st_mtime_ns)
     if key in _HEAP_BASE_CACHE:
         return _HEAP_BASE_CACHE[key]
-    raw, o, pages = path.read_bytes(), 0, {}
-    while o < len(raw):
-        if o + 12 > len(raw):
-            raise CaptureError(f"{path.name}: truncated record header at {o}")
-        va, raw_len, comp_len = struct.unpack_from("<III", raw, o)
-        o += 12
-        if va & (PAGE - 1) or raw_len % PAGE:
-            raise CaptureError(f"{path.name}: record {va:#x}+{raw_len:#x} is not whole pages")
-        data = _zlib_one(raw[o:o + comp_len], raw_len, f"{path.name} {va:#x}")
-        o += comp_len
-        view = memoryview(data)
-        for k in range(0, raw_len, PAGE):
-            page = view[k:k + PAGE]
-            pages[va + k] = _ZERO_PAGE if page == _ZERO_PAGE else bytes(page)
+    pages = {}
+    with path.open("rb") as f:
+        o = 0
+        while True:
+            hdr = f.read(12)
+            if not hdr:
+                break
+            if len(hdr) != 12:
+                raise CaptureError(f"{path.name}: truncated record header at {o}")
+            va, raw_len, comp_len = struct.unpack("<III", hdr)
+            o += 12
+            if va & (PAGE - 1) or raw_len % PAGE:
+                raise CaptureError(f"{path.name}: record {va:#x}+{raw_len:#x} is not whole pages")
+            data = _zlib_stream_paged(f, comp_len, f"{path.name} {va:#x}")
+            o += comp_len
+            if len(data) != raw_len:
+                raise CaptureError(f"{path.name} {va:#x}: decompressed {len(data)} bytes, expected {raw_len}")
+            for k, page in enumerate(data.pages):
+                pages[va + k * PAGE] = _ZERO_PAGE if page == _ZERO_PAGE else page
     _HEAP_BASE_CACHE.clear()
     _HEAP_BASE_CACHE[key] = pages
     return pages
@@ -265,7 +329,13 @@ def _heap_base_and_overlays(path: Path, records: list, base_k: int, regions: lis
                 if strict:
                     raise CaptureError(f"{path.name}: heap record page {pg:#x} is short")
                 continue
-            d = memoryview(data)[k:k + PAGE]
+            if isinstance(data, _PagedData):
+                idx = k // PAGE
+                if idx >= len(data.pages):
+                    continue
+                d = data.pages[idx]
+            else:
+                d = memoryview(data)[k:k + PAGE]
             if xor:
                 b = base.get(pg)
                 if b is None:
@@ -301,61 +371,66 @@ def read_capture(path: Path, *, expect_func: int | None = None, strict: bool = T
                  materialize: bool = True) -> Capture:
     """``materialize=False`` leaves a v2 capture's heap as its raw records (validation, stats).
     Otherwise v2 regions are lazy page-composed bytes, not one copy of the whole process heap."""
-    raw = path.read_bytes()
-    o = 0
+    size = path.stat().st_size
+    with path.open("rb") as f:
+        o = 0
 
-    def take(n):
-        nonlocal o
-        b = raw[o:o + n]
-        if len(b) != n:
-            raise CaptureError(f"{path.name}: truncated (wanted {n} bytes at {o})")
-        o += n
-        return b
+        def take(n):
+            nonlocal o
+            b = f.read(n)
+            if len(b) != n:
+                raise CaptureError(f"{path.name}: truncated (wanted {n} bytes at {o})")
+            o += n
+            return b
 
-    if take(4) != MAGIC:
-        raise CaptureError(f"{path.name}: bad magic")
-    version, func, seq, tid, step = struct.unpack("<IIIII", take(20))
-    (qpc,) = struct.unpack("<Q", take(8))
-    if strict and version not in VERSIONS:
-        raise CaptureError(f"{path.name}: version {version} not in {VERSIONS}")
-    if strict and expect_func is not None and func != expect_func:
-        raise CaptureError(f"{path.name}: header func {func:#010x} != {expect_func:#010x}")
-    regs = dict(zip(REG_ORDER, struct.unpack("<9I", take(36))))
-    fnsave = take(108)
-    (mxcsr,) = struct.unpack("<I", take(4))
-    (n,) = struct.unpack("<I", take(4))
-    stack = take(n)
-    delta = {}
-    (count,) = struct.unpack("<I", take(4))
-    for _ in range(count):
-        page_va, comp_len = struct.unpack("<II", take(8))
-        if strict and (page_va & (PAGE - 1)):
-            raise CaptureError(f"{path.name}: delta page {page_va:#x} is not page-aligned")
-        if strict and not (WRITABLE_LO <= page_va < WRITABLE_HI):
-            raise CaptureError(f"{path.name}: delta page {page_va:#x} outside the writable range")
-        delta[page_va] = _zlib_one(take(comp_len), PAGE, f"{path.name} delta {page_va:#x}")
-    # heap records: {u32 va, u32 comp_len, zlib(raw)} - comp_len framing, as delta (v1 writes none).
-    heap = []
-    (count,) = struct.unpack("<I", take(4))
-    for _ in range(count):
-        va, comp_len = struct.unpack("<II", take(8))
-        blob = take(comp_len)
-        d = zlib.decompressobj()
-        try:
-            data = d.decompress(blob) + d.flush()
-        except zlib.error as e:
-            raise CaptureError(f"{path.name}: heap {va:#x}: zlib error ({e})")
-        if strict and (not d.eof or d.unused_data):
-            raise CaptureError(f"{path.name}: heap {va:#x}: comp_len is not a single complete zlib stream")
-        heap.append((va, data))
-    heap_base, regions = 0, []
-    if version >= 2:
-        heap_base, n_reg = struct.unpack("<II", take(8))
-        regions = [struct.unpack("<II", take(8)) for _ in range(n_reg)]
-        if materialize and (regions or heap):
-            heap = lazy_heap(path, heap, heap_base, regions, strict=strict)
-    if strict and o != len(raw):
-        raise CaptureError(f"{path.name}: {len(raw) - o} trailing bytes after the last record")
+        if take(4) != MAGIC:
+            raise CaptureError(f"{path.name}: bad magic")
+        version, func, seq, tid, step = struct.unpack("<IIIII", take(20))
+        (qpc,) = struct.unpack("<Q", take(8))
+        if strict and version not in VERSIONS:
+            raise CaptureError(f"{path.name}: version {version} not in {VERSIONS}")
+        if strict and expect_func is not None and func != expect_func:
+            raise CaptureError(f"{path.name}: header func {func:#010x} != {expect_func:#010x}")
+        regs = dict(zip(REG_ORDER, struct.unpack("<9I", take(36))))
+        fnsave = take(108)
+        (mxcsr,) = struct.unpack("<I", take(4))
+        (n,) = struct.unpack("<I", take(4))
+        stack = take(n)
+        delta = {}
+        (count,) = struct.unpack("<I", take(4))
+        for _ in range(count):
+            page_va, comp_len = struct.unpack("<II", take(8))
+            if strict and (page_va & (PAGE - 1)):
+                raise CaptureError(f"{path.name}: delta page {page_va:#x} is not page-aligned")
+            if strict and not (WRITABLE_LO <= page_va < WRITABLE_HI):
+                raise CaptureError(f"{path.name}: delta page {page_va:#x} outside the writable range")
+            delta[page_va] = _zlib_one(take(comp_len), PAGE, f"{path.name} delta {page_va:#x}")
+        # heap records: {u32 va, u32 comp_len, zlib(raw)} - comp_len framing, as delta (v1 writes none).
+        heap = []
+        (count,) = struct.unpack("<I", take(4))
+        for _ in range(count):
+            va, comp_len = struct.unpack("<II", take(8))
+            if strict:
+                data = _zlib_stream_paged(f, comp_len, f"{path.name} heap {va:#x}")
+                o += comp_len
+                if version < 2:
+                    data = data.contiguous()
+            else:
+                blob = take(comp_len)
+                d = zlib.decompressobj()
+                try:
+                    data = d.decompress(blob) + d.flush()
+                except zlib.error as e:
+                    raise CaptureError(f"{path.name}: heap {va:#x}: zlib error ({e})")
+            heap.append((va, data))
+        heap_base, regions = 0, []
+        if version >= 2:
+            heap_base, n_reg = struct.unpack("<II", take(8))
+            regions = [struct.unpack("<II", take(8)) for _ in range(n_reg)]
+            if materialize and (regions or heap):
+                heap = lazy_heap(path, heap, heap_base, regions, strict=strict)
+    if strict and o != size:
+        raise CaptureError(f"{path.name}: {size - o} trailing bytes after the last record")
     return Capture(func=func, seq=seq, regs=regs, fnsave=fnsave, mxcsr=mxcsr, stack=stack,
                    delta=delta, heap=heap, tid=tid, step=step, qpc=qpc, version=version,
                    heap_base=heap_base, heap_regions=regions)
@@ -758,6 +833,34 @@ DERIVE_PER_PARENT = 22       # entry states taken from one parent run (one per c
 DERIVE_MAX = 400             # derived cases per function and session
 
 
+class _DirtyPageCache:
+    """Incremental snapshot of a Machine's dirty pages during one parent run.
+
+    A sim parent can dirty thousands of heap/data pages before reaching a per-car target dozens of
+    times. Reading every dirty page at every entry multiplied the capture derivation by the hit count
+    (and was the item-40 hour-long profile). Machine.write_marks revisions let each page be reread
+    only after a write; equal page contents share one bytes object through ``versions``.
+    """
+
+    def __init__(self, uc, machine):
+        self.uc, self.machine = uc, machine
+        self.pages: dict[int, bytes] = {}
+        self.marks: dict[int, int] = {}
+        self.versions: dict[bytes, bytes] = {}
+
+    def snapshot(self) -> dict[int, bytes]:
+        out = {}
+        marks = getattr(self.machine, "write_marks", {})
+        for pg in self.machine.dirty:
+            mark = marks.get(pg, 0)
+            if pg not in self.pages or self.marks.get(pg) != mark:
+                raw = bytes(self.uc.mem_read(pg, PAGE))
+                self.pages[pg] = self.versions.setdefault(raw, raw)
+                self.marks[pg] = mark
+            out[pg] = self.pages[pg]
+        return out
+
+
 def _fnsave_of(m, ctx) -> bytes:
     """The exact 108-byte FNSAVE image of a saved CPU context: restore it and run fnsave/frstor in
     the emulator (Unicorn's register API drops the 80-bit exponents)."""
@@ -885,7 +988,7 @@ def derive_captures(m, parent_caps, base_pages, target: int, *, maxinsn: int, pe
         m.applied_key = str(cap_path)              # derived cases below reuse this applied state
         hits = []
         tick, in_tick, full = [0], [0], [False]
-        versions: dict[bytes, bytes] = {}          # one copy of each page version (forward runs repeat most pages)
+        dirty_pages = _DirtyPageCache(m.uc, m)
         bridged = [False]                          # a stubbed bridge ran earlier in this parent run
 
         def on_entry(uc, address, size, user):
@@ -894,11 +997,7 @@ def derive_captures(m, parent_caps, base_pages, target: int, *, maxinsn: int, pe
             regs = {r: uc.reg_read(GPR_ID[r]) for r in GPR_ID}
             regs["esp"] = uc.reg_read(X.UC_X86_REG_ESP)
             regs["eflags"] = uc.reg_read(X.UC_X86_REG_EFLAGS)
-            pages = {}
-            for pg in m.dirty:
-                raw = bytes(uc.mem_read(pg, _P))
-                pages[pg] = versions.setdefault(raw, raw)
-            hits.append((regs, uc.context_save(), pages, tick[0], bridged[0] or m.stubbed_calls > 0))
+            hits.append((regs, uc.context_save(), dirty_pages.snapshot(), tick[0], bridged[0] or m.stubbed_calls > 0))
             in_tick[0] += 1
             if produced + len(hits) >= limit:
                 full[0] = True
@@ -939,7 +1038,7 @@ def derive_captures(m, parent_caps, base_pages, target: int, *, maxinsn: int, pe
                          stack=stack, delta={}, heap=[], tid=pcap.tid, step=pcap.step, qpc=pcap.qpc)
             dc.parent_key, dc.overlay, dc.forward = str(cap_path), pages, at_tick
             dc.after_bridge, dc.stack_lo = after_bridge, run_lo
-            dc.materialize = _materializer(dc, pcap, pages, base_pages)
+            dc.materialize = _materializer(dc, cap_path, pages, base_pages)
             produced += 1
             yield dc
 
@@ -1034,12 +1133,15 @@ def _state_key(cap) -> int:
                  memory_key))
 
 
-def _materializer(dc, pcap, pages, base_pages):
+def _materializer(dc, parent, pages, base_pages):
     """A derived capture's full delta and heap images, built only when it must be applied from
-    scratch (the replay normally lays its page overlay on the parent's applied state)."""
+    scratch (the replay normally lays its page overlay on the parent's applied state). ``parent``
+    is the parent Capture in tests, or its path in production: the rare scratch application rereads
+    it instead of every derived case keeping tens of megabytes of parent heap alive."""
     from .emu import PAGE as _P
 
     def build():
+        pcap = read_capture(parent) if isinstance(parent, Path) else parent
         delta = dict(pcap.delta)
         for pg, raw in pages.items():
             if WRITABLE_LO <= pg < WRITABLE_HI:

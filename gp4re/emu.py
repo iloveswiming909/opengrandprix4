@@ -301,8 +301,9 @@ class Machine:
         self._setup_fs()
         self.pristine = {a: bytes(uc.mem_read(a, n)) for a, n in self.regions}
         self.dirty: set[int] = set()
-        self.stubs = ImportStubs(uc, lambda a, n: self.dirty.update(range(a & ~(PAGE - 1), _align(a + n), PAGE)),
-                                 (STACK_LO, STACK_LO + STACK_SIZE))
+        self.write_seq = 0
+        self.write_marks: dict[int, int] = {}   # dirty page -> the write event that last changed it
+        self.stubs = ImportStubs(uc, self.mark_dirty, (STACK_LO, STACK_LO + STACK_SIZE))
         self.fault: str | None = None
         self.external: list[str] = []
         self.fpucw = fpucw
@@ -418,11 +419,19 @@ class Machine:
         except UcError:
             self.fs_ok = False
 
+    def mark_dirty(self, address: int, n: int) -> None:
+        """Record one write event over [address, address+n): every covered page is dirty, and its
+        revision mark lets capture derivation reread only pages written since the last snapshot."""
+        self.write_seq += 1
+        lo = address & ~(PAGE - 1)
+        hi = _align(address + max(n, 1))
+        for pg in range(lo, hi, PAGE):
+            self.dirty.add(pg)
+            self.write_marks[pg] = self.write_seq
+
     # ------------------------------------------------------------ hooks
     def _on_write(self, uc, access, address, size, value, user):
-        self.dirty.add(address & ~(PAGE - 1))
-        if (address + size - 1) & ~(PAGE - 1) != address & ~(PAGE - 1):
-            self.dirty.add((address + size - 1) & ~(PAGE - 1))
+        self.mark_dirty(address, size)
 
     def _on_data_read(self, uc, access, address, size, value, user):
         if self.trace_original:
@@ -497,7 +506,7 @@ class Machine:
         lo = max(STACK_LO, esp - PAGE)
         if lo < esp:
             self.uc.mem_write(lo, _uninit_stack_bytes(lo, esp))
-            self.dirty.update(range(lo & ~(PAGE - 1), esp, PAGE))
+            self.mark_dirty(lo, esp - lo)
 
     def _sample_exec(self, address: int) -> None:
         if not any(a <= address < b for a, b in self.sample_ranges):
@@ -714,14 +723,14 @@ class Machine:
         esp = stack_top - 0x1000 - _align(len(stack), 16) if esp_at is None else esp_at   # [capture-replay patch]
         lo = esp - PAGE   # [capture-replay patch]
         uc.mem_write(lo, _uninit_stack_bytes(lo, esp))
-        self.dirty.update(range(lo & ~(PAGE - 1), esp, PAGE))
+        self.mark_dirty(lo, esp - lo)
         if stack_noise is not None:
             # Vary undeclared caller-stack slots while retaining the supplied arguments,
             # the stub's return address and the fixed uninitialised-frame bytes below them.
             noise = stack_noise[PAGE:PAGE + stack_top - esp]
             if noise:
                 uc.mem_write(esp, noise)
-            self.dirty.update(range(esp & ~(PAGE - 1), stack_top, PAGE))
+            self.mark_dirty(esp, stack_top - esp)
         uc.mem_write(esp, stack)
         caller_stack_before = bytes(uc.mem_read(esp, stack_top - esp))   # [capture-replay patch]
         for r in GPRS:
@@ -732,7 +741,7 @@ class Machine:
         self.pending_branch, self.insns = None, 0
         self.exec_eip_hits, self.exec_func_hits = {}, {}
         self.run_written = set()
-        self.dirty.update(range(esp & ~(PAGE - 1), stack_top, PAGE))   # [capture-replay patch]
+        self.mark_dirty(esp, stack_top - esp)   # [capture-replay patch]
         res = RunResult(status="ok", entry_esp=esp)
         try:
             if timeout_ms is None:
@@ -2082,7 +2091,7 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
         def load_inputs():
             for a, data in bufs:
                 m.uc.mem_write(a, data)
-                m.dirty.update(range(a & ~(PAGE - 1), _align(a + len(data)), PAGE))
+                m.mark_dirty(a, len(data))
 
         # ---- original
         m.stubs.com.pinned = dict(g.com_pins)   # com=<iface>{k=v} pins this case's object state
