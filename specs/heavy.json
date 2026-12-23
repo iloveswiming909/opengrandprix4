@@ -29,5 +29,15 @@
   "cases": 2,
   "ni_cases": 0,
   "evidence": "Five-instruction wrapper of the heavy 0x0050b27e (entry above): stores the immediates 2 -> [0x98675c], 0xff -> [0x9beb69], 0 -> [0x9beb6a], calls 0x50b27e, ret. Its own body reads no register, flag, stack or memory input (only immediate stores), so the call tree's inputs are exactly 0x50b27e's (whose evidence shows none besides varied gfields and constant image data); one run is the same ~16.5M instructions, so the callee's budget applies (2 cases, ni_cases 0). The two byte flags are fixed here, so no seed is needed for their directions. Lead p9c, 22 Dec."
+ },
+ "0x00483660": {
+  "cases": 4,
+  "ni_cases": 0,
+  "evidence": "Noise-tile builder: the seed sweep is exactly 16 rows x 16 columns (row counter 15..0, column values 0x357 stepping -0x39); the declared levels input [-1..3] then doubles the tile at most three times (maximum size 128) through the accepted bounded doubling/smoothing sweeps 0x004835b0/0x00483380, and the declared Size80 input [0..80] bounds the final tiling copy. One original run is dominated by 0x00483380 (probe hotspots about 92 percent); the seed*131 candidate reached 148 bit-exact passes before the whole-gate 1800 s wall at case 149, so the default 200 cases plus hidden-input variation runs cannot fit. Hidden-input checking can be zero because the only entry inputs are declared: ecx is the this pointer and the three stack arguments are dst, levels and tile; eax starts with an immediate, edx is loaded from the declared seed before use, ebx/ebp/esi/edi are pushed then initialised, no entry flags are tested, and the memory read is limited to the declared self fields 0x80/0x88, the declared dst/tile data and initialised local copies in the two callees. Every other input is constant image data. Lane A2 item 49, 23 Dec."
+ },
+ "0x004a92c0": {
+  "cases": 8,
+  "ni_cases": 0,
+  "evidence": "Lightmap texture upload: one fixed 0x10000-pixel sweep (the counter starts at the immediate 0x10000 and decrements to zero), each pixel converting one declared source byte and writing one u16 to the locked texture. The first eight deterministic cases include three null-this early exits and both the format-0x17 0x841 path (case 5) and ordinary 16-bit-format 0x421 paths; the com state is pinned to w=h=256, levels=1, fmt=23|24|25|26 so LockRect owns at least the 0x10000 u16 bytes the sweep writes. A full sweep is far too slow for 200 cases plus the default six hidden-input cases: each hidden-input variation is another fixed sweep. ni_cases 0 is sound because the cdecl arguments are exactly the declared texture, source table and scale; ebx/esi/edi are pushed then initialised, ebp/eax/ecx/edx are loaded or overwritten before use, no entry flags are tested, the only memory inputs are the declared COM object and byte table, and the caller-owned argument slots the original reuses are the declared slots themselves. Lane A2 item 49, 23 Dec."
  }
 }
