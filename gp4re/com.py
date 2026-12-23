@@ -938,7 +938,8 @@ class ComModel:
             raise Unsupported(f"{name} on a NULL object")
         hashes = tuple(self._hash_in(a, i, size) for i, size in m.ins)
         norm = self.stubs._norm
-        self.stubs.log.append((name, norm(this)) + tuple(norm(v) for v in a) + hashes)
+        logged = (norm(this),) + tuple(norm(v) for v in a) + hashes
+        self.stubs.log.append((name,) + logged)
         rng = self.rng
         if m.ret == "hr":
             inject = (self.failures if isinstance(self.failures, bool)
@@ -965,11 +966,13 @@ class ComModel:
         if m.eff is not None:
             override = m.eff(self, this, a, ok)
             if override is CALLBACK_PENDING:
+                self.stubs.trace_log.append((name, logged, None))
                 uc.reg_write(X.UC_X86_REG_ECX, 0)             # volatile registers: a fixed clobber
                 uc.reg_write(X.UC_X86_REG_EDX, 0)
                 return                                        # redirected into a callback frame
             if override is not None:
                 eax = override
+        self.stubs.trace_log.append((name, logged, eax & 0xFFFFFFFF))
         uc.reg_write(X.UC_X86_REG_EAX, eax & 0xFFFFFFFF)
         uc.reg_write(X.UC_X86_REG_ECX, 0)                     # volatile registers: a fixed clobber
         uc.reg_write(X.UC_X86_REG_EDX, 0)
