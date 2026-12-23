@@ -55,6 +55,12 @@ FLAGS_SLOT = TRAP + 0x0A00
 IMPORT_TRAPS = TRAP + 0x1000
 GDT_ADDR, TIB_ADDR = 0x7FFC0000, 0x7FFD0000
 SEH_HEAD = TIB_ADDR + 0x800                      # fs:[0] at entry: see _setup_fs
+# GP4 statically links the VC6 CRT. rand/srand are excluded library code, but game functions
+# call them directly; intercepting their entries models the CRT LCG instead of executing the
+# thread-data helper chain (and its TLS/heap imports) inside every target run.
+CRT_SRAND = 0x005DB0DA
+CRT_RAND = 0x005DB0E7
+
 REGS_SIZE = 0x110
 CANARY = {r: 0xC0DE0000 | (i << 8) for i, r in enumerate(GPRS)}
 GPR_ID = {"eax": X.UC_X86_REG_EAX, "ebx": X.UC_X86_REG_EBX, "ecx": X.UC_X86_REG_ECX,
@@ -344,11 +350,23 @@ class Machine:
             self.uc.hook_del(h)
         self._data_hooks = []
 
-    def run_init(self, addrs: list[int]) -> list[str]:
-        """Run GP4's own initialisers once and make the result the pristine state."""
+    def run_init(self, addrs: list[int | dict]) -> list[str]:
+        """Run GP4/CRT/D3DX initialisers once and make the result the pristine state.
+
+        Entries are normally bare addresses. An entry may instead be a table
+        {"addr": a, "args": [...]} for a stdcall initialiser: the dword arguments are placed
+        after the return address exactly as its first caller places them (D3DX's CPU-dispatch
+        initialiser 0x578fad needs the first-use wrapper's argument 1).
+        """
         problems = []
-        for a in addrs:
-            r = self.call(a, regs={}, stack=b"", st_in=[], n_st_out=0, capture_flags=False, maxinsn=2_000_000)
+        for entry in addrs:
+            if isinstance(entry, dict):
+                a = int(entry["addr"])
+                args = [int(x) & 0xFFFFFFFF for x in entry.get("args", ())]
+            else:
+                a, args = int(entry), []
+            stack = struct.pack(f"<{len(args)}I", *args) if args else b""
+            r = self.call(a, regs={}, stack=stack, st_in=[], n_st_out=0, capture_flags=False, maxinsn=2_000_000)
             if r.status != "ok":
                 problems.append(f"init {a:#x}: {r.status} {r.detail}")
             s = self.stubs            # what an initialiser allocated is part of every case's start state
@@ -459,8 +477,50 @@ class Machine:
     def _hotspot_summary(self) -> str:
         return _format_hotspot_payload(_hotspot_payload(self.exec_eip_hits, self.exec_func_hits))
 
+    def _crt_intercept(self, uc, address: int) -> bool:
+        """Run one excluded CRT rand/srand call at its entry address.
+
+        The real routines keep their LCG state in the CRT thread-data block. The oracle keeps
+        the same state in ImportStubs.crt_rand_state (seeded once per case), applies MSVC's
+        state = state*214013 + 2531011 and returns bits 16..30. Both are cdecl functions, so
+        the intercept returns through the caller's return address without removing arguments.
+        """
+        if address not in (CRT_SRAND, CRT_RAND):
+            return False
+        esp = uc.reg_read(X.UC_X86_REG_ESP)
+        ret = struct.unpack("<I", bytes(uc.mem_read(esp, 4)))[0]
+        if self.stubs.crt_ptd == 0:
+            self.stubs.crt_ptd = self.stubs._alloc(0x74, True) or self.stubs.floor
+        ptd = self.stubs.crt_ptd
+        if address == CRT_SRAND:
+            seed = struct.unpack("<I", bytes(uc.mem_read(esp + 4, 4)))[0]
+            self.stubs.crt_rand_state = seed
+            self.stubs._write(ptd + 0x14, struct.pack("<I", seed))
+            uc.reg_write(X.UC_X86_REG_EAX, ptd)            # _getptd's result, as in the CRT body
+            uc.reg_write(X.UC_X86_REG_ECX, seed)
+        else:
+            state = (self.stubs.crt_rand_state * 214013 + 2531011) & 0xFFFFFFFF
+            self.stubs.crt_rand_state = state
+            self.stubs._write(ptd + 0x14, struct.pack("<I", state))
+            result = (state >> 16) & 0x7FFF
+            uc.reg_write(X.UC_X86_REG_EAX, result)
+            uc.reg_write(X.UC_X86_REG_ECX, state)
+            # The body's final flag writer is `and eax,0x7fff`: CF/OF clear, SF/ZF/PF from
+            # the result. AF is architecturally undefined; keep the caller's bit.
+            flags = uc.reg_read(X.UC_X86_REG_EFLAGS) & ~0x8D1
+            if result == 0:
+                flags |= 0x40
+            if bin(result & 0xFF).count("1") % 2 == 0:
+                flags |= 0x04
+            uc.reg_write(X.UC_X86_REG_EFLAGS, flags)
+        uc.reg_write(X.UC_X86_REG_ESP, esp + 4)
+        uc.reg_write(X.UC_X86_REG_EIP, ret)
+        return True
+
     def _on_code(self, uc, address, size, user):
         self.insns += 1
+        if self._crt_intercept(uc, address):
+            return
         if self.insns & 63 == 1:
             self._sample_exec(address)
         pop = self.stub_returns.get(address)
@@ -756,6 +816,16 @@ class CaseGen:
             return b"".join(struct.pack("<d", r.uniform(-100, 100)) for _ in range(size // 8)).ljust(size, b"\0")
         if fill == "i32":
             return b"".join(struct.pack("<i", r.randint(-1000, 1000)) for _ in range(size // 4)).ljust(size, b"\0")
+        if fill == "bink":
+            # An already-open video handle as input: the public BINK prefix is coherent and
+            # small enough for BinkCopyToBuffer's bounded model; the private tail is zero.
+            width, height = r.choice(((320, 240), (640, 480), (512, 256), (256, 256)))
+            frames = r.choice((1, 2, 15, 60, 300))
+            frame = r.choice((1, 1, max(1, frames // 2), frames, frames + 1))
+            frame = min(max(1, frame), frames + 1)
+            rate, div = r.choice(((15, 1), (25, 1), (30, 1), (30000, 1000)))
+            header = struct.pack("<7I", width, height, frames, frame, max(0, frame - 1), rate, div)
+            return header.ljust(size, bytes(1))
         if fill.startswith("layout="):
             return self.layout(fill.split("=", 1)[1], size)
         if fill.startswith("{"):        # inline buffer (spec.struct_fill): typed fields, nested pointers
@@ -1129,6 +1199,10 @@ def _apply_correlations(g: CaseGen, spec: Spec, roots: dict) -> None:
                 source_value = struct.unpack("<I", image.read(source, 4))[0]
                 if source_value == 0:
                     image.write(target, bytes(rule.width))
+            elif rule.op in ("const_if_zero", "const_if_nonzero"):
+                source_value = struct.unpack("<I", image.read(source, 4))[0]
+                if (source_value == 0) == (rule.op == "const_if_zero"):
+                    image.write(target, rule.value.to_bytes(rule.width, "little"))
             elif rule.op == "near_fixed":
                 raw = image.read(source, 4)
                 base = struct.unpack("<i", raw)[0] * rule.scale
@@ -1790,6 +1864,7 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
     invalid_sites: dict[str, int] = {}
     invalid_hotspots: dict[str, str] = {}
     invalid_hotspot_data: dict[str, dict] = {}
+    invalid_call_tails: dict[str, list] = {}
     hotspot_acc: dict[str, dict[str, dict[int, int]]] = {}
     warnings: set[str] = set()
     if narrow_unchecked:
@@ -1980,6 +2055,8 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
             if orig.status in ("fault", "timeout"):   # where the ORIGINAL stopped: points at the callee to bound
                 site_key = f"{orig.status}@{orig.site:#010x}"
                 invalid_sites[site_key] = invalid_sites.get(site_key, 0) + 1
+                if orig.stub_log and len(invalid_call_tails.setdefault(site_key, [])) < 2:
+                    invalid_call_tails[site_key].append([repr(x)[:180] for x in orig.stub_log[-5:]])
                 if orig.status == "timeout" and orig.hotspots:
                     agg = hotspot_acc.setdefault(site_key, {"eip": {}, "fn": {}})
                     for key, rows in (("eip", orig.hot_eips), ("fn", orig.hot_funcs)):
@@ -2191,6 +2268,7 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
             "passed": passed, "invalid": invalid, "coverage": coverage, "ni_checked": ni_checked,
             "invalid_reasons": invalid_reasons, "invalid_sites": invalid_sites,
             "invalid_hotspots": invalid_hotspots, "invalid_hotspot_data": invalid_hotspot_data,
+            **({"invalid_call_tails": invalid_call_tails} if invalid_call_tails else {}),
             "warnings": sorted(warnings), "fs_ok": m.fs_ok,
             "unvaried_inputs": [[hex(a), n] for a, n in unvaried],
             **({"import_models": import_models} if import_models else {}),

@@ -12,6 +12,7 @@ modelled APIs have no effect outside memory the oracle already compares:
             GlobalAlloc (fixed memory), GlobalFree, GlobalHandle, GlobalMemoryStatus,
             GetLocalTime, GetSystemTime, GetVersion/GetVersionExA (fixed Windows XP SP3),
             FileTimeToLocalFileTime (UTC-local identity) / FileTimeToSystemTime (pure conversion),
+            GetTimeZoneInformation (fixed UTC, coherent with the identity conversion),
             CreateFileA, ReadFile, WriteFile, SetFilePointer, GetFileSize, CloseHandle,
             FindFirstFileA, FindNextFileA, FindClose, DeleteFileA, MoveFileA, GetFileAttributesA,
             CreateDirectoryA, SetCurrentDirectoryA, GetCurrentDirectoryA, GetLogicalDrives,
@@ -34,6 +35,8 @@ modelled APIs have no effect outside memory the oracle already compares:
   d3d8      Direct3DCreate8 (the IDirect3D8 it returns and every object made from it: gp4re/com.py)
   dinput8   DirectInput8Create (IDirectInput8A and its devices/effects: gp4re/com_dx.py)
   dsound    #2 DirectSoundEnumerateA, #11 DirectSoundCreate8 (IDirectSound8 and its buffers: gp4re/com_dx.py)
+  binkw32   BinkOpen/Close/Wait/DoFrame/NextFrame/Goto/CopyToBuffer/Service/SetVolume
+            (seeded video handles with the public width/height/frame header layout)
 
 Enumeration APIs (DirectSoundEnumerateA, the EnumDevices/EnumObjects COM methods) redirect
 execution into the caller's callback: the model pushes a frame on _cb_stack, writes a callback
@@ -168,8 +171,25 @@ class ImportStubs:
             self.alloc_fail_at = alloc_rng.choice(pin) if alloc_rng.random() < 0.5 else 0
         elif pin:                                     # allocfail=@<k>: same stream, fixed call
             self.alloc_fail_at = pin if alloc_rng.random() < 0.5 else 0
-        # GetAsyncKeyState: a stream of its own (every other random draw unchanged)
+        # GetAsyncKeyState and the process current directory: streams of their own (every other
+        # random draw unchanged). Roots occur often enough to cover the CRT _getcwd's
+        # ends-in-backslash special case; ordinary directories never end in one.
         self.key_rng = random.Random((self.seed * 0x9E3779B1 ^ 0xA57C4B59) & 0xFFFFFFFFFFFF)
+        cwd_rng = random.Random((self.seed * 0x9E3779B1 ^ 0xC07D1A) & 0xFFFFFFFFFFFF)
+        pick = cwd_rng.randrange(100)
+        if pick < 12:
+            self.cwd = "C:\\"
+        elif pick < 20:
+            self.cwd = "D:\\"
+        elif pick < 35:
+            self.cwd = "C:\\GP4"
+        elif pick < 50:
+            self.cwd = "C:\\Games"
+        else:
+            self.cwd = "C:\\Games\\GP4"
+        self.crt_rand_state = cwd_rng.getrandbits(32) if cwd_rng.randrange(4) else 1
+        self.crt_ptd = 0
+        self.bink_rng = random.Random((self.seed * 0x9E3779B1 ^ 0xB11C) & 0xFFFFFFFFFFFF)
         self._wall_reset()
         self.heap_next = self.floor
         self.blocks: dict[int, int] = dict(self.floor_blocks)
@@ -443,6 +463,15 @@ class ImportStubs:
         self._write(dst, struct.pack("<8H", *_systemtime_fields(value)))
         return 1, (self._norm(src), self._norm(dst))
 
+    def timezone_information(self, p):
+        """TIME_ZONE_INFORMATION for the oracle's fixed UTC zone (172 bytes).
+
+        TIME_ZONE_ID_UNKNOWN means UTC with no daylight-saving transitions. That is coherent
+        with FileTimeToLocalFileTime's identity conversion above and gives the CRT's time()
+        the bias fields it reads on its first call."""
+        self._write(p, struct.pack("<i", 0) + bytes(168))
+        return 0, (self._norm(p),)
+
     # fake file system
     def _file(self, h) -> "_File | None":
         f = self.files.get(h)
@@ -668,8 +697,16 @@ class ImportStubs:
         # data), so a rename has no later effect to model; both paths are logged for the comparison
         return (0 if self.rng.randrange(7) == 0 else 1), (self._cstring(src), self._cstring(dst))
 
+    def set_current_directory(self, path):
+        text = self._cstring(path)
+        ok = self.rng.randrange(7) != 0
+        if ok and len(text) >= 3 and text[1:3] in (":\\", ":/"):
+            norm = text.replace("/", "\\")
+            self.cwd = norm if len(norm) == 3 else norm.rstrip("\\")
+        return (1 if ok else 0), (text,)
+
     def current_directory(self, n, buf):
-        s = b"C:\\Games\\GP4"
+        s = self.cwd.encode("latin1")
         if n > len(s):
             self._write(buf, s + b"\0")
             return len(s), (n, self._norm(buf))
@@ -1070,6 +1107,110 @@ class ImportStubs:
         self._write(pp, struct.pack("<I", self.com.new("IDirectSound8") if ok else 0))
         return (0 if ok else DSERR_NODRIVER), (device, self._norm(pp))
 
+    # ---------------------------------------------------------------- Bink video
+    def _bink_fields(self, h: int) -> tuple[int, int, int, int, int, int, int]:
+        """The public prefix of a Bink 1 handle: width, height, frames, current and last frame,
+        frame-rate numerator and denominator. GP4 reads these fields straight out of the handle."""
+        if not h or h & 3:
+            raise Unsupported(f"Bink handle {h:#010x} is invalid")
+        try:
+            return struct.unpack("<7I", bytes(self.uc.mem_read(h, 28)))
+        except UcError:
+            raise Unsupported(f"Bink handle {h:#010x} is not mapped")
+
+    def _bink_write_frame(self, h: int, frame: int, last: int) -> None:
+        self._write(h + 0x0C, struct.pack("<II", frame & 0xFFFFFFFF, last & 0xFFFFFFFF))
+
+    def bink_open(self, name_p, flags):
+        """Open a seeded valid video, or fail in about one case in eight. The fake handle is a
+        heap block because game code reads the public BINK header directly from it."""
+        name = self._cstring(name_p)
+        logged = (name, flags)
+        if self.bink_rng.randrange(8) == 0:
+            return 0, logged
+        h = self._alloc(0x100, True)
+        if not h:
+            return 0, logged
+        width, height = self.bink_rng.choice(((320, 240), (640, 480), (512, 256), (256, 256)))
+        frames = self.bink_rng.choice((1, 2, 15, 60, 300))
+        rate = self.bink_rng.choice((15, 25, 30))
+        # Width, Height, Frames, FrameNum=1, LastFrameNum=0, FrameRate, FrameRateDiv.
+        self._write(h, struct.pack("<7I", width, height, frames, 1, 0, rate, 1))
+        return h, logged
+
+    def bink_close(self, h):
+        self._bink_fields(h)                         # an invalid/closed handle is outside the model
+        return 0, (self._norm(h),)
+
+    def bink_wait(self, h):
+        self._bink_fields(h)
+        # BinkWait is the timing gate: nonzero means the next frame is not due. Keep both
+        # outcomes common so mode-1 playback covers the service and decode branches.
+        return (1 if self.bink_rng.randrange(8) < 3 else 0), (self._norm(h),)
+
+    def bink_service(self, h):
+        self._bink_fields(h)
+        return 0, (self._norm(h),)
+
+    def bink_do_frame(self, h):
+        width, height, frames, frame, last, rate, div = self._bink_fields(h)
+        self._bink_write_frame(h, frame, frame)      # the current frame has been decoded
+        return 0, (self._norm(h),)
+
+    def bink_next_frame(self, h):
+        width, height, frames, frame, last, rate, div = self._bink_fields(h)
+        self._bink_write_frame(h, frame + 1, frame)  # one past Frames is the finished state
+        return 0, (self._norm(h),)
+
+    def bink_goto(self, h, frame, flags):
+        self._bink_fields(h)
+        self._bink_write_frame(h, frame, (frame - 1) & 0xFFFFFFFF)
+        return 0, (self._norm(h), frame, flags)
+
+    def bink_copy_to_buffer(self, h, dest, pitch_raw, destheight, destx, desty, flags):
+        """Copy a deterministic stand-in frame into the destination rectangle.
+
+        The return is 0 (the measured Bink 1 convention even for a successful copy), while the
+        memory effect matters: Width/Height come from the public handle, the low surface selector
+        picks 16/24/32-bit pixels, and the signed pitch and x/y clip the rows. Absurd input
+        dimensions are outside the model rather than a silent multi-gigabyte write.
+        """
+        logged = (self._norm(h), self._norm(dest), pitch_raw, destheight, destx, desty, flags)
+        width, height, frames, frame, last, rate, div = self._bink_fields(h)
+        if not dest:
+            return 0, logged
+        if not (0 < width <= 4096 and 0 < height <= 4096 and destheight <= 4096):
+            raise Unsupported(f"Bink frame geometry {width}x{height} into height {destheight}")
+        pitch = struct.unpack("<i", struct.pack("<I", pitch_raw))[0]
+        if pitch == 0 or abs(pitch) > MAX_IO:
+            raise Unsupported(f"Bink destination pitch {pitch}")
+        selector = flags & 0xFF
+        bpp = 4 if selector == 3 else 3 if selector == 1 else 2
+        avail_rows = destheight - desty if desty < destheight else 0
+        rows = min(height, avail_rows)
+        avail_cols = max(0, abs(pitch) - destx * bpp) // bpp
+        cols = min(width, avail_cols)
+        if rows and cols:
+            rowbytes = cols * bpp
+            if rows * rowbytes > MAX_IO:
+                raise Unsupported(f"Bink copy of {rows * rowbytes:#x} bytes")
+            seed = hashlib.sha256(struct.pack("<6I", width, height, frame, flags, bpp, self.seed)).digest()
+            row = bytes(seed[k % len(seed)] for k in range(rowbytes))
+            for y in range(rows):
+                off = (desty + y) * pitch + destx * bpp
+                self._write(dest + off, row)
+        return 0, logged
+
+    def bink_set_volume(self, h, track, volume):
+        self._bink_fields(h)
+        return 0, (self._norm(h), track, volume)
+
+    def bink_set_sound_system(self, open_fn, param):
+        return 1, (open_fn, param)
+
+    def bink_open_direct_sound(self, param):
+        return self._alloc(16, True), (param,)
+
     def direct_sound_enumerate(self, cb, ctx):
         """DirectSoundEnumerateA: 1-in-8 no driver at all (DSERR_NODRIVER, the callback
         never runs); otherwise 0..3 stub-heap devices - the primary driver first, then
@@ -1127,6 +1268,7 @@ STUBS = {
     "kernel32.dll!GetSystemTime": (1, ImportStubs.local_time),
     "kernel32.dll!FileTimeToLocalFileTime": (2, ImportStubs.file_time_to_local_file_time),
     "kernel32.dll!FileTimeToSystemTime": (2, ImportStubs.file_time_to_system_time),
+    "kernel32.dll!GetTimeZoneInformation": (1, ImportStubs.timezone_information),
     "kernel32.dll!CreateFileA": (7, ImportStubs.create_file),
     "kernel32.dll!ReadFile": (5, ImportStubs.read_file),
     "kernel32.dll!WriteFile": (5, ImportStubs.write_file),
@@ -1138,7 +1280,7 @@ STUBS = {
     "kernel32.dll!FindClose": (1, ImportStubs.find_close),
     "kernel32.dll!DeleteFileA": (1, ImportStubs.path_op),
     "kernel32.dll!MoveFileA": (2, ImportStubs.move_file),
-    "kernel32.dll!SetCurrentDirectoryA": (1, ImportStubs.path_op),
+    "kernel32.dll!SetCurrentDirectoryA": (1, ImportStubs.set_current_directory),
     "kernel32.dll!CreateDirectoryA": (2, ImportStubs.create_directory),
     "kernel32.dll!GetFileAttributesA": (1, ImportStubs.file_attributes),
     "kernel32.dll!GetCurrentDirectoryA": (2, ImportStubs.current_directory),
@@ -1204,6 +1346,17 @@ STUBS = {
     "ole32.dll!CoCreateInstance": (5, ImportStubs.co_create_instance),
     "d3d8.dll!Direct3DCreate8": (1, ImportStubs.direct3d_create),
     "dinput8.dll!DirectInput8Create": (5, ImportStubs.direct_input_create),
+    "binkw32.dll!_BinkOpen@8": (2, ImportStubs.bink_open),
+    "binkw32.dll!_BinkClose@4": (1, ImportStubs.bink_close),
+    "binkw32.dll!_BinkWait@4": (1, ImportStubs.bink_wait),
+    "binkw32.dll!_BinkService@4": (1, ImportStubs.bink_service),
+    "binkw32.dll!_BinkDoFrame@4": (1, ImportStubs.bink_do_frame),
+    "binkw32.dll!_BinkNextFrame@4": (1, ImportStubs.bink_next_frame),
+    "binkw32.dll!_BinkGoto@12": (3, ImportStubs.bink_goto),
+    "binkw32.dll!_BinkCopyToBuffer@28": (7, ImportStubs.bink_copy_to_buffer),
+    "binkw32.dll!_BinkSetVolume@12": (3, ImportStubs.bink_set_volume),
+    "binkw32.dll!_BinkSetSoundSystem@8": (2, ImportStubs.bink_set_sound_system),
+    "binkw32.dll!_BinkOpenDirectSound@4": (1, ImportStubs.bink_open_direct_sound),
     "dsound.dll!#2": (2, ImportStubs.direct_sound_enumerate),     # DirectSoundEnumerateA
     "dsound.dll!#11": (3, ImportStubs.direct_sound_create),       # DirectSoundCreate8
 }

@@ -15,6 +15,7 @@ Grammar (whitespace-insensitive)::
     fill    := f32 | f64 | i32 | bytes | zero | layout=<name> | com=<Interface>   # gp4re/com.py
              | com=<Interface>{key=int,...}   # pins those state keys on the seeded object
              | "{" ["*bytes" ","] field ("," field)* "}"     # inline buffer, unlisted bytes zero
+             | bink                                 # a coherent public BINK header (gp4re/stubs.py)
              | msvcvec "[" record=...,first=...,last=...,end=...,size=lo..hi,spare=lo..hi "]"
                                                       # MSVC _First/_Last/_End vector state
     field   := off ["*" count ["/" stride]] ":" type          # e.g. {8:ptr[0x40]:bytes, 0xc:u32[0..15]}
@@ -38,7 +39,7 @@ Grammar (whitespace-insensitive)::
              | gfields={addr:type, addr*count/stride:type, ...}   # fixed-address game data, applied
                # after globals= (same field grammar as an inline buffer; addresses in writable data)
              | corr={path:op[path,...], ...}   # post-generation correlations between declared inputs;
-               # see CorrPath below (copy/copy_always, nonzero_if, near/near64, near_fixed)
+               # see CorrPath below (copy/copy_always, nonzero_if, const_if_zero/nonzero, near/near64, near_fixed)
 
 Examples::
 
@@ -113,11 +114,12 @@ class CorrPath:
 @dataclass(frozen=True)
 class CorrRule:
     target: CorrPath
-    op: str                 # copy | copy_always | nonzero_if | near | near64 | near_fixed
+    op: str                 # copy | copy_always | nonzero_if | const_if_zero/nonzero | near | near64 | near_fixed
     source: CorrPath
     width: int = 4          # copy/nonzero_if width in bytes
     radius: float = 0.0     # near/near64/near_fixed maximum added delta
     scale: float = 1.0      # near_fixed float units per signed fixed-point unit
+    value: int = 0            # const_if_zero/nonzero constant, masked to width
 
 
 @dataclass
@@ -258,7 +260,7 @@ def _type(tok: str) -> ArgType:
                 parse_com_fill(fill)
             except ValueError as e:
                 raise SpecError(str(e)) from None
-        elif not (fill in ("f32", "f64", "i32", "bytes", "zero") or fill.startswith("layout=")):
+        elif not (fill in ("f32", "f64", "i32", "bytes", "zero", "bink") or fill.startswith("layout=")):
             raise SpecError(f"bad ptr fill {fill!r}")
         size = int(m.group(1), 0)
         if size <= 0:
@@ -405,10 +407,10 @@ def _corr_rules(text: str) -> list[CorrRule]:
         target_text, sep, call = part.partition(":")
         if not sep:
             raise SpecError(f"bad corr rule {part!r} (want target:op[source,...])")
-        mop = re.fullmatch(r"(copy|copy_always|nonzero_if|near|near64|near_fixed)\[(.*)\]", call.strip(), re.S)
+        mop = re.fullmatch(r"(copy|copy_always|nonzero_if|const_if_zero|const_if_nonzero|near|near64|near_fixed)\[(.*)\]", call.strip(), re.S)
         if not mop:
             raise SpecError(f"bad corr operation in {part!r} "
-                            "(copy, copy_always, nonzero_if, near, near64 or near_fixed)")
+                            "(copy, copy_always, nonzero_if, const_if_zero/nonzero, near, near64 or near_fixed)")
         op, args_text = mop.group(1), mop.group(2)
         args = [a.strip() for a in _split_args(args_text)]
         if not args or not args[0]:
@@ -416,7 +418,7 @@ def _corr_rules(text: str) -> list[CorrRule]:
         target, source = _corr_path(target_text), _corr_path(args[0])
         if source.count not in (1, target.count):
             raise SpecError(f"corr rule {part!r}: source repeat count must be 1 or the target count")
-        width, radius, scale = 4, 0.0, 1.0
+        width, radius, scale, value = 4, 0.0, 1.0, 0
         if op in ("copy", "copy_always", "nonzero_if"):
             if len(args) > 2:
                 raise SpecError(f"corr {op} takes {op}[source] or {op}[source,width]")
@@ -427,6 +429,21 @@ def _corr_rules(text: str) -> list[CorrRule]:
                     raise SpecError(f"corr {op} width must be an integer") from None
                 if width not in (1, 2, 4, 8):
                     raise SpecError(f"corr {op} width must be 1, 2, 4 or 8")
+        elif op in ("const_if_zero", "const_if_nonzero"):
+            if len(args) not in (2, 3):
+                raise SpecError(f"corr {op} takes {op}[source,value] or {op}[source,value,width]")
+            try:
+                value = int(args[1], 0)
+                if len(args) == 3:
+                    width = int(args[2], 0)
+            except ValueError:
+                raise SpecError(f"corr {op} value and width must be integers") from None
+            if width not in (1, 2, 4, 8):
+                raise SpecError(f"corr {op} width must be 1, 2, 4 or 8")
+            bits = width * 8
+            if value < -(1 << (bits - 1)) or value >= (1 << bits):
+                raise SpecError(f"corr {op} value does not fit {width} bytes")
+            value &= (1 << bits) - 1
         elif op == "near_fixed":
             if len(args) != 3:
                 raise SpecError("corr near_fixed takes near_fixed[source,scale,radius]")
@@ -445,7 +462,7 @@ def _corr_rules(text: str) -> list[CorrRule]:
                 raise SpecError(f"corr {op} radius must be a float") from None
             if not math.isfinite(radius) or radius < 0:
                 raise SpecError(f"corr {op} radius must be finite and nonnegative")
-        rules.append(CorrRule(target, op, source, width, radius, scale))
+        rules.append(CorrRule(target, op, source, width, radius, scale, value))
     if not rules:
         raise SpecError("corr needs at least one rule")
     return rules
