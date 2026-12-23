@@ -40,6 +40,7 @@ ROLE_WRITE_GLOBS = {"worker": (), "layout": (), "laptop": ("tools/laptop_*.py",)
 ROLE_DENY = {"worker": (), "layout": ("include/gp4/types/proposed/",), "laptop": ()}
 ROLE = "worker"
 DEVIN = False
+VIBE = False
 LEAD_ONLY = ("analyze", "exclude", "include", "requeue", "sweep", "names", "goal", "export", "fpucw",
              "runtime", "ghidra", "regress", "capture")
 DENY_BASH = [
@@ -243,6 +244,13 @@ def main() -> None:
     ev = json.loads(sys.stdin.buffer.read().decode("utf-8", "replace") or "{}")
     EVENT = ev
     tool = ev.get("tool_name", "")
+    if VIBE:
+        # Vibe hooks are project-wide, but the fence is for driver-launched workers only.
+        if os.environ.get("GP4_VIBE_WORKER") != "1":
+            return
+        tool = str(tool).rsplit(".", 1)[-1].lower()
+        tool = {"write_file": "write", "edit": "edit", "bash": "exec",
+                "windows_shell": "exec", "process_start": "exec"}.get(tool, tool)
     data = ev.get("tool_input") or {}
     here = Path(os.getcwd()).resolve()
     env_dir = os.environ.get("CLAUDE_PROJECT_DIR") or os.environ.get("DEVIN_PROJECT_DIR")
@@ -312,6 +320,7 @@ if __name__ == "__main__":
         pass
     try:
         DEVIN = "--devin" in sys.argv
+        VIBE = "--vibe" in sys.argv
         if DEVIN and os.environ.get("GP4_ROLE"):
             ROLE = os.environ["GP4_ROLE"]
         if "--role" in sys.argv:

@@ -20,9 +20,11 @@ g:0x005b4740	0x0	1	const float:1	r:1	0x004fe210
 g:0x005b4740	0x4	1	const float:1	r:1	0x004fe210
 g:0x005b4740	0x8	1	const float:1	r:1	0x004fe210
 g:0x005b4740	0xc	1	const float:1	r:1	0x004fe210
+g:0x005b4d20	0x0	1	const uint32_t:1	r:1	0x00503c50
+g:0x005b4d20	0x4	1	const uint32_t:1	r:1	0x00503c50
 g:0x005b8f60	0x0	1	const uint8_t[?]:1	r:1	0x005cb4d0
 g:0x005bcd00	0x0	9	const uint32_t*:9,uint32_t**:4,void **:1,Virt *:1,void*:1,Slot44 *:1	r:17	0x005b7680,0x005bba20,0x005bbf70,0x005bc080,0x005bc180,0x005ca5e0,0x005cd180,0x005d6fe0
-g:0x005bcd00	0x4	5	int32_t:3,uint32_t:3	r:6	0x005b7680,0x005b77b0,0x005b7980,0x005c9c20,0x005d7140
+g:0x005bcd00	0x4	6	int32_t:4,uint32_t:3	r:7	0x005b7680,0x005b77b0,0x005b7980,0x005ba130,0x005c9c20,0x005d7140
 g:0x005bcd00	0x8	1	int:1	r:1	0x005d6fe0
 g:0x005bcd00	0x18	2	uint32_t:2,int:1	r:3	0x005d6fe0,0x005d7140
 g:0x005bcd00	0x1c	2	uint32_t:3,int32_t:1	r:4	0x005ca5e0,0x005d7140
@@ -659,6 +661,7 @@ g:0x0065e430	0x0	1	int32_t[?]:3	r:2,w:1	0x004bc8c0
 g:0x0065e498	0x0	1	int32_t[?]:3	r:2,w:1	0x004bc8c0
 g:0x0065e500	0x0	1	int32_t[?]:3	r:2,w:1	0x004bc8c0
 g:0x0065e568	0x0	1	int32_t[?]:3	r:2,w:1	0x004bc8c0
+g:0x0065e698	0x0	1	int32_t[?]:3	r:1,w:2	0x004b5ba0
 g:0x00662340	0x0	1	const Vec2f_004debd0[?]:8	r:8	0x004debd0
 g:0x00662360	0x0	1	const Vec2f_004debd0[?]:4	r:4	0x004debd0
 g:0x00666ab4	0x0	1	const char[?]:1	r:1	0x004fb8a0
@@ -761,8 +764,8 @@ g:0x00675a82	0x2	1	uint8_t:1	r:1	0x0040bd5f
 g:0x00675a82	0x3	3	uint8_t:7,const uint8_t:1	r:6,w:2	0x0040bd5f,0x0040bec7,0x00550be1
 g:0x00675a82	0x4	2	uint8_t:3,const uint8_t:1	r:3,w:1	0x0040bd5f,0x00550be1
 g:0x00675a82	0x5	1	uint8_t:1	w:1	0x0040bd5f
-g:0x00675a82	0x6	2	uint16_t:4	w:4	0x0050c05d,0x0050c0fb
-g:0x00675a82	0x8	2	uint16_t:4	w:4	0x0050c05d,0x0050c0fb
+g:0x00675a82	0x6	3	uint16_t:9	r:2,w:7	0x0050c05d,0x0050c0fb,0x0050c18a
+g:0x00675a82	0x8	3	uint16_t:11,int16_t:1	r:4,w:8	0x0050c05d,0x0050c0fb,0x0050c18a
 g:0x00675a82	0xa	2	uint8_t:2	r:2	0x0040bd5f,0x0040bec7
 g:0x00675a82	0xb	2	uint8_t:2	r:2	0x0040bd5f,0x0040bec7
 g:0x00679b24	0x0	1	int32_t[?]:1	w:1	0x00520584
@@ -826,7 +829,8 @@ g:0x00679d30	0xcd	1	uint8_t:1	rw:1	0x00411295
 g:0x00679d30	0xe2	1	uint16_t:1	r:1	0x0043530b
 g:0x00679d30	0xfe	1	uint8_t:1	r:1	0x00411295
 g:0x00679d30	0x234	1	uint8_t:1	r:1	0x0040f8d9
-g:0x00679d3c	0x0	1	uint8_t[?]:1	w:1	0x0050c05d
+g:0x00679d3c	0x0	2	uint32_t:1,uint8_t[?]:1	a:1,w:1	0x0050c05d,0x0050c18a
+g:0x00679d3c	0x3e80	1	uint32_t:1	a:1	0x0050c18a
 g:0x006975dc	0x0	1	uint32_t:1	r:1	0x0051c21b
 g:0x006975dc	0x12	1	uint16_t:1	r:1	0x0051c3af
 g:0x006975dc	0x14	2	uint16_t:2	r:2	0x0051c21b,0x0051c292
@@ -839,8 +843,8 @@ g:0x006975ec	0x6	1	uint16_t:1	r:1	0x0051f555
 g:0x006975ec	0xc	1	uint32_t:1	r:1	0x0051ccd6
 g:0x006975ec	0x10	1	uint16_t:1	r:1	0x0051ccd6
 g:0x006975ec	index	2	uint32_t:2	r:2	0x0050cf72,0x0050cfc2
-g:0x006975ec	entry	8	uint32_t:8	r:8	0x0050d083,0x0050d0fa,0x0050d178,0x0050d3ed,0x0050d530,0x0050d8a3,0x0050daee,0x0050dd18
-g:0x006975ec	entry+0xc	3	uint32_t:3	r:3	0x0050d3ed,0x0050d530,0x0050d8a3
+g:0x006975ec	entry	9	uint32_t:9	r:9	0x0050d083,0x0050d0fa,0x0050d178,0x0050d3ed,0x0050d530,0x0050d745,0x0050d8a3,0x0050daee
+g:0x006975ec	entry+0xc	4	uint32_t:4	r:4	0x0050d3ed,0x0050d530,0x0050d745,0x0050d8a3
 g:0x006975ec	first	1	uint32_t:1	r:1	0x0050d221
 g:0x006975ec	second	1	uint32_t:1	r:1	0x0050d221
 g:0x006e2404	0x17	1	uint8_t:1	w:1	0x0050c05d
@@ -1373,9 +1377,9 @@ g:0x009e1b20	0x0	3	uint16_t[?]:7,uint32_t:1	r:5,w:3	0x0051b5a5,0x0051c058,0x0051
 g:0x009e1b20	0x6	1	uint16_t:1	r:1	0x0051b5a5
 g:0x009e1b20	0x14	1	uint16_t:1	r:1	0x0051b5a5
 g:0x009e1b20	0x87a	2	const uint16_t:2	r:2	0x0050daee,0x0050dd18
-g:0x009e1b20	0x87c	3	const uint16_t:3	r:3	0x0050d3ed,0x0050d530,0x0050d8a3
+g:0x009e1b20	0x87c	4	const uint16_t:4	r:4	0x0050d3ed,0x0050d530,0x0050d745,0x0050d8a3
 g:0x009e1b20	0x87e	2	const uint16_t:2	r:2	0x0050daee,0x0050dd18
-g:0x009e1b20	0x880	3	const uint16_t:3	r:3	0x0050d3ed,0x0050d530,0x0050d8a3
+g:0x009e1b20	0x880	4	const uint16_t:4	r:4	0x0050d3ed,0x0050d530,0x0050d745,0x0050d8a3
 g:0x009ed678	0x0	1	const char[?]:1	r:1	0x005cbda0
 g:0x009ed8d0	0x0	1	const char[?]:2	r:2	0x005cada0
 g:0x009fafac	0x0	1	Unknown_0044c030_Item[?]:2	a:2	0x0044c030
@@ -1396,6 +1400,7 @@ g:0x009fb3a0	0x0	1	uint32_t[?]:2	w:2	0x00457060
 g:0x009fb3f8	0x0	2	void[?]:1,Slot_t *:1	r:1,w:1	0x0045e7e0,0x0045ebc0
 g:0x009fb3f8	0x5	1	uint8_t:1	r:1	0x0045eda0
 g:0x009fb3f8	0xc	1	int32_t:1	r:1	0x0045eda0
+g:0x00a035b8	0x0	1	uint8_t:1,uint32_t[?]:1	a:1,w:1	0x0046a700
 g:0x00a03610	0x0	1	char[?]:1	r:1	0x0046b4a0
 g:0x00a0370c	0x80	2	int32_t:3	r:3	0x0046b310,0x0046b3d0
 g:0x00a0370c	0x84	2	int32_t:2	r:2	0x0046b310,0x0046b3d0
@@ -1414,12 +1419,21 @@ g:0x00a4bfd8	0x0	1	const uint8_t:1	r:1	0x00482df0
 g:0x00a4bfd8	0x3	1	const uint8_t:1	r:1	0x00482df0
 g:0x00a4d5e8	0x0	1	const float[?]:1	r:1	0x0048ab70
 g:0x00a4dc28	0x0	1	uint32_t:1	r:1	0x00495ee0
-g:0x00a4dc28	0x4	2	uint8_t*:4,void*:1	r:5	0x0046e000,0x0048d8d0
+g:0x00a4dc28	0x4	4	uint8_t*:5,void*:1,void *:1	r:7	0x0046e000,0x0048d8d0,0x00495aa0,0x004a61a0
 g:0x00a4dc28	0x8	1	Object_00495ee0*:1	r:1	0x00495ee0
+g:0x00a4dc28	0x28	1	uint8_t*:1	r:1	0x00495aa0
 g:0x00a4f55c	0x3c48	1	uint32_t:1	r:1	0x0048b390
 g:0x00a4f55c	0x3c4c	1	WheelLodRecord[8]:1	a:1	0x0048b390
+g:0x00a502e8	0x0	1	uint32_t[?]:1	r:1	0x004b5ba0
 g:0x00a50ac8	0x0	3	float[?]:5,D3DMATRIX:3,uint32_t:1,float:1	a:4,r:2,w:4	0x004939e0,0x00493aa0,0x00493fe0
 g:0x00a50ac8	0x14	1	float:1	w:1	0x00493fe0
+g:0x00a512b4	0x0	1	void:1	a:1	0x004b5ba0
+g:0x00a512b4	0x1b0	2	uint32_t:3	r:3	0x00495aa0,0x004b5ba0
+g:0x00a512b4	0x1b4	2	Unknown_00495aa0_Mesh*:1,Rec34_004b5ba0*:1	r:2	0x00495aa0,0x004b5ba0
+g:0x00a512b4	0x1ec	1	uint32_t:1	r:1	0x00495aa0
+g:0x00a512b4	0x1f0	1	Unknown_00495aa0_Object*:1	r:1	0x00495aa0
+g:0x00a512b4	0x200	1	uint32_t:1	r:1	0x00495aa0
+g:0x00a512b4	0x204	1	int32_t*:1	r:1	0x00495aa0
 g:0x00a512b4	0x280	1	float:1	w:1	0x00499fc0
 g:0x00a512b4	0x284	1	float:1	w:1	0x00499fc0
 g:0x00a512b4	0x28c	1	float:1	w:1	0x00499fc0
@@ -1510,6 +1524,38 @@ g:0x00a647a0	0x17	1	uint8_t:1	w:1	0x004a9f60
 g:0x00a647a0	0x18	1	uint8_t:1	w:1	0x004a9f60
 g:0x00a647a0	0x19	1	uint8_t:1	w:1	0x004a9f60
 g:0x00a64e68	0x0	2	float[?]:2	w:2	0x004aa580,0x004aa6c0
+g:0x00a64f54	0x0	1	Record_004acc30[?]:3	r:2,w:1	0x004acc30
+g:0x00a66dc8	0x0	1	uint32_t[?]:5,uint8_t:1	a:1,r:5	0x004b5ba0
+g:0x00a66dcc	0x0	1	uint32_t:2,uint32_t[?]:1	w:3	0x004b5ba0
+g:0x00a66dcc	0x4	1	uint32_t:2	w:2	0x004b5ba0
+g:0x00a67670	0x18	1	float:7	w:7	0x004b5ba0
+g:0x00a67670	0x1c	1	float:7	w:7	0x004b5ba0
+g:0x00a67670	0x20	1	float:7	w:7	0x004b5ba0
+g:0x00a67670	0x24	1	float:7	w:7	0x004b5ba0
+g:0x00a67670	0x40	1	float:7	w:7	0x004b5ba0
+g:0x00a67670	0x44	1	float:7	w:7	0x004b5ba0
+g:0x00a67670	0x48	1	float:7	w:7	0x004b5ba0
+g:0x00a67670	0x4c	1	float:7	w:7	0x004b5ba0
+g:0x00a67670	0x68	1	float:7	w:7	0x004b5ba0
+g:0x00a67670	0x6c	1	float:7	w:7	0x004b5ba0
+g:0x00a67670	0x70	1	float:7	w:7	0x004b5ba0
+g:0x00a67670	0x74	1	float:7	w:7	0x004b5ba0
+g:0x00a67670	0x90	1	float:7	w:7	0x004b5ba0
+g:0x00a67670	0x94	1	float:7	w:7	0x004b5ba0
+g:0x00a67670	0x98	1	float:7	w:7	0x004b5ba0
+g:0x00a67670	0x9c	1	float:7	w:7	0x004b5ba0
+g:0x00a67670	0xb8	1	float:7	w:7	0x004b5ba0
+g:0x00a67670	0xbc	1	float:7	w:7	0x004b5ba0
+g:0x00a67670	0xc0	1	float:7	w:7	0x004b5ba0
+g:0x00a67670	0xc4	1	float:7	w:7	0x004b5ba0
+g:0x00a67670	0xe0	1	float:7	w:7	0x004b5ba0
+g:0x00a67670	0xe4	1	float:7	w:7	0x004b5ba0
+g:0x00a67670	0xe8	1	float:7	w:7	0x004b5ba0
+g:0x00a67670	0xec	1	float:7	w:7	0x004b5ba0
+g:0x00a6767c	0x0	1	int32_t[?]:19	r:6,w:13	0x004b5ba0
+g:0x00a67698	0x0	1	int32_t[?]:4	r:4	0x004b5ba0
+g:0x00a676c0	0x0	1	uint8_t[?]:3	r:2,w:1	0x004b5ba0
+g:0x00a67778	0x0	1	uint8_t[?]:3	r:2,w:1	0x004b5ba0
 g:0x00a69878	0x118	2	uint32_t:2	r:2	0x0051f9fb,0x0051fa3b
 g:0x00a69878	0x11c	2	uint32_t:2	r:2	0x0051f9fb,0x0051fa3b
 g:0x00a69878	0x120	2	uint32_t:2	r:2	0x0051fa1b,0x0051fa3b
@@ -1735,7 +1781,7 @@ name:R1:body	0x10	2	uint8_t:3,int32_t:1	r:4	0x00423048,0x0042d883
 name:R1:body	0x14	5	int16_t:2,const int16_t:1,uint32_t:1,int32_t:1,uint16_t:1	r:6	0x0040dd18,0x0041ea89,0x00423048,0x004295e0,0x0043ebc2
 name:R1:body	0x16	1	const int16_t:1	r:1	0x0040dd18
 name:R1:body	0x18	11	int32_t:7,uint16_t:5,uint32_t:1,int16_t:1	r:11,w:3	0x0040aa7c,0x0040f19d,0x00413d49,0x00416559,0x00416981,0x004169c3,0x00416bbb,0x00416c72
-name:R1:body	0x1c	13	int32_t:7,uint32_t:5,const uint16_t*:1,const int16_t*:1,const uint8_t:1	a:1,r:13,w:1	0x0040f19d,0x004169c3,0x00416bbb,0x00416c72,0x0041befb,0x0041c300,0x00423048,0x00424404
+name:R1:body	0x1c	13	int32_t:7,uint32_t:5,TrackSector*:1,const int16_t*:1,const uint8_t:1	a:2,r:12,w:1	0x0040f19d,0x004169c3,0x00416bbb,0x00416c72,0x0041befb,0x0041c300,0x00423048,0x00424404
 name:R1:body	0x20	2	uint32_t:1,int32_t:1	r:1,w:1	0x00416c72,0x00424404
 name:R1:body	0x28	2	uint32_t:2	w:2	0x004169c3,0x00416cc5
 name:R1:body	0x30	2	uint32_t:1,int32_t:1	w:2	0x004169c3,0x00416c72
@@ -1750,7 +1796,7 @@ name:R1:body	0x54	3	int32_t:2,uint16_t:2	r:2,w:2	0x0041e156,0x00424404,0x0043ebc
 name:R1:body	0x58	4	double:4	r:4	0x00401e2e,0x00401f02,0x00422bc9,0x00422ece
 name:R1:body	0x60	10	uint16_t:6,double:4	r:10	0x00401e2e,0x00401f02,0x0040931e,0x0040cf40,0x0040cf62,0x00422bc9,0x00422ece,0x00432654
 name:R1:body	0x62	6	uint16_t:5,int16_t:1	r:6	0x0040931e,0x0040cf52,0x0040cf78,0x0041aea9,0x0043ebc2,0x0043ecff
-name:R1:body	0x66	3	int16_t:3	r:3	0x00409416,0x00426147,0x00426261
+name:R1:body	0x66	3	int16_t:2,uint16_t:1	r:3	0x00409416,0x00426147,0x00426261
 name:R1:body	0x67	1	int8_t:1	r:1	0x0043b51c
 name:R1:body	0x68	7	double:4,int16_t:3,uint16_t:1	r:8	0x00401e2e,0x00401f02,0x004083f2,0x00422bc9,0x004233dd,0x0042dc79,0x0042e06a
 name:R1:body	0x6a	1	int16_t:1	r:1	0x00435945
@@ -1775,12 +1821,12 @@ name:R1:body	0x8c	1	uint8_t:2	r:1,w:1	0x0043fac9
 name:R1:body	0x8d	8	uint8_t:7,const uint8_t:1	r:7,rw:1	0x004080eb,0x00408f7b,0x0040f112,0x0040fb95,0x00425fdc,0x00426947,0x00434875,0x0043b51c
 name:R1:body	0x90	16	int16_t:10,uint16_t:8,double:6	r:23,w:1	0x00401e2e,0x00401ed3,0x00401f02,0x00403497,0x00405bde,0x004080eb,0x00412bd1,0x00413d49
 name:R1:body	0x92	2	int16_t:3,const uint8_t:1	r:3,w:1	0x00413064,0x00426ff4
-name:R1:body	0x94	3	uint16_t:3,int16_t:1	r:3,w:1	0x00409416,0x0042db77,0x0042e06a
+name:R1:body	0x94	2	uint16_t:3	r:3	0x0042db77,0x0042e06a
 name:R1:body	0x96	2	uint16_t:1,int16_t:1	r:1,w:1	0x00412b88,0x00426ff4
-name:R1:body	0x98	9	double:4,int32_t:4,uint32_t:2	r:9,w:1	0x00401e2e,0x00401ed3,0x00401f02,0x0040489c,0x0040f629,0x004233dd,0x00425fdc,0x00426947
-name:R1:body	0x9a	15	int16_t:9,uint16_t:6	r:14,w:1	0x00408fa2,0x0040f19d,0x00413597,0x00413dd5,0x00416559,0x0041658b,0x004180b0,0x00419c10
-name:R1:body	0x9c	4	uint8_t:3,int32_t:1	r:4	0x00409416,0x0040e735,0x0042dc79,0x0042e06a
-name:R1:body	0xa0	19	double:23,uint16_t:3,int32_t:1	r:15,w:12	0x00401e2e,0x00401eaa,0x00401ed3,0x00401f02,0x00402246,0x004022b5,0x0040e735,0x0041ae14
+name:R1:body	0x98	8	double:4,int32_t:4,uint32_t:1	r:9	0x00401e2e,0x00401ed3,0x00401f02,0x0040f629,0x004233dd,0x00425fdc,0x00426947,0x00426a66
+name:R1:body	0x9a	14	int16_t:9,uint16_t:5	r:13,w:1	0x00408fa2,0x00413597,0x00413dd5,0x00416559,0x0041658b,0x004180b0,0x00419c10,0x0041aea9
+name:R1:body	0x9c	4	uint8_t:2,uint16_t:1,int32_t:1	a:1,r:3	0x00409416,0x0040e735,0x0042dc79,0x0042e06a
+name:R1:body	0xa0	18	double:23,int32_t:1,uint16_t:1	r:15,w:10	0x00401e2e,0x00401eaa,0x00401ed3,0x00401f02,0x00402246,0x004022b5,0x0040e735,0x0041ae14
 name:R1:body	0xa2	1	uint16_t:1	r:1	0x00426261
 name:R1:body	0xa4	4	int32_t:3,uint32_t:2	r:4,w:1	0x0040489c,0x0040e735,0x00416559,0x0043350c
 name:R1:body	0xa8	20	double:24,int32_t:2,uint32_t:2	r:17,w:11	0x00401e2e,0x00401eaa,0x00401ed3,0x00401f02,0x00401f7e,0x00402246,0x004022b5,0x0040489c
@@ -1809,10 +1855,10 @@ name:R1:body	0xe4	1	int8_t:1	r:1	0x00435945
 name:R1:body	0xe5	10	uint8_t:10	r:9,rw:1	0x00408742,0x00408fa2,0x00408ff6,0x00412bd1,0x00413dd5,0x0041a686,0x0041aea9,0x00431838
 name:R1:body	0xe6	2	uint8_t:2	r:2	0x00413597,0x00435945
 name:R1:body	0xea	1	uint16_t:1	w:1	0x00408742
-name:R1:body	0xec	1	int32_t:1	r:1	0x0040cee7
-name:R1:body	0xf0	3	int32_t:6,uint32_t:2	r:4,rw:1,w:3	0x0040cee7,0x0043488b,0x00434930
+name:R1:body	0xec	1	uint32_t:1	r:1	0x0040cee7
+name:R1:body	0xf0	3	int32_t:5,uint32_t:3	r:4,rw:1,w:3	0x0040cee7,0x0043488b,0x00434930
 name:R1:body	0xf6	1	int16_t:1	r:1	0x00426947
-name:R1:body	0xf8	1	int32_t:1	r:1	0x0040cee7
+name:R1:body	0xf8	1	uint32_t:1	r:1	0x0040cee7
 name:R1:body	0xfc	1	int16_t:1	r:1	0x0041da34
 name:R1:body	0xfd	1	const uint8_t:1	r:1	0x004322d9
 name:R1:body	0xfe	6	uint8_t:6,int16_t:1	r:4,rw:2,w:1	0x00408708,0x00408742,0x00413dd5,0x0041da34,0x0042da03,0x00432a8b
@@ -1856,9 +1902,9 @@ name:R1:body	0x198	1	uint8_t[0x100]:2,uint8_t:1	r:3	0x0043c36e
 name:R1:body	0x19c	2	int32_t:2	r:2	0x004261cc,0x00426216
 name:R1:body	0x1a0	2	uint32_t:1,int32_t:1	r:2	0x00413dd5,0x00426147
 name:R1:body	0x1a8	1	uint32_t:1	w:1	0x004373fe
-name:R1:body	0x1ae	2	uint16_t:5	r:2,w:3	0x0041ae14,0x0041ae6c
+name:R1:body	0x1ae	1	uint16_t:2	r:1,w:1	0x0041ae14
 name:R1:body	0x1b6	2	uint16_t:3	r:2,w:1	0x0041325b,0x004132e5
-name:R1:body	0x1b8	2	Unknown_00409416_Source*:1,uint32_t:1	r:1,w:1	0x00409416,0x004322a6
+name:R1:body	0x1b8	2	uint32_t:2	a:1,w:1	0x00409416,0x004322a6
 name:R1:body	0x1c4	1	uint8_t:1	w:1	0x004373fe
 name:R1:body	0x1cc	1	uint8_t:1	r:1	0x0041034e
 name:R1:body	0x1cd	5	uint8_t:5,int8_t:1,const uint8_t:1	r:4,w:3	0x0040f833,0x0041034e,0x0041043d,0x0041adbd,0x0041aea9
@@ -1898,12 +1944,12 @@ name:R1:body	0x26b	3	uint8_t:3	r:3	0x00413dd5,0x00426261,0x00432271
 name:R1:body	0x26c	1	int32_t:1	r:1	0x00406f05
 name:R1:body	0x273	1	uint8_t:1	r:1	0x00414f29
 name:R1:body	0x274	1	uint32_t:2	r:1,w:1	0x00432a56
-name:R1:body	0x278	3	int16_t:1,uint16_t:1,double:1	w:3	0x00409754,0x00409793,0x00416981
-name:R1:body	0x27a	2	int16_t:1,uint16_t:1	w:2	0x00409754,0x00409793
-name:R1:body	0x27c	2	int16_t:1,uint16_t:1	w:2	0x00409754,0x00409793
-name:R1:body	0x27e	3	uint16_t:4,int16_t:3	r:5,w:2	0x00409754,0x00409793,0x0041062a
-name:R1:body	0x280	3	int16_t:1,uint16_t:1,double:1	w:3	0x00409754,0x00409793,0x00416981
-name:R1:body	0x282	2	int16_t:1,uint16_t:1	w:2	0x00409754,0x00409793
+name:R1:body	0x278	3	uint16_t:2,double:1	w:3	0x00409754,0x00409793,0x00416981
+name:R1:body	0x27a	2	uint16_t:2	w:2	0x00409754,0x00409793
+name:R1:body	0x27c	2	uint16_t:2	w:2	0x00409754,0x00409793
+name:R1:body	0x27e	3	uint16_t:5,int16_t:2	r:5,w:2	0x00409754,0x00409793,0x0041062a
+name:R1:body	0x280	3	uint16_t:2,double:1	w:3	0x00409754,0x00409793,0x00416981
+name:R1:body	0x282	2	uint16_t:2	w:2	0x00409754,0x00409793
 name:R1:body	0x288	3	int32_t:3,double:1,uint32_t:1	r:3,w:2	0x00408ff6,0x00416981,0x00435aa4
 name:R1:body	0x28c	3	int32_t:2,uint32_t:2	r:3,w:1	0x00408fa2,0x0040f680,0x00435aa4
 name:R1:body	0x290	1	double:1	w:1	0x00416981
@@ -2952,14 +2998,14 @@ name:R1:r4	0x280	1	double:1	r:1	0x00418942
 name:R1:r4	0x288	1	double:1	r:1	0x00418942
 name:R1:rec	0x0	29	uint8_t[?]:10,uint32_t:5,uint16_t:4,const uint8_t[?]:3,Unknown_006380d8:3,int32_t:2,double:1,void[?]:1,Unknown_0041f1c1_Esi[?]:1,const uint32_t:1,const Unknown_00433d52[?]:1,const Unknown_00418942_Record:1	a:1,r:29,w:3	0x004036ca,0x0040460a,0x004046d1,0x0040729a,0x004075d0,0x00408659,0x004094e3,0x0040a572
 name:R1:rec	0x1	1	uint8_t:2	r:1,w:1	0x0043cb8f
-name:R1:rec	0x4	14	int16_t:5,uint32_t:3,int32_t:3,Unknown_006380d8:2,uint16_t:1,const uint32_t:1,const Unknown_00418942_Record:1	a:1,r:13,w:2	0x0040460a,0x004046d1,0x00405e19,0x0040a572,0x00414c1a,0x004178e0,0x00418942,0x0041a6f5
+name:R1:rec	0x4	14	int16_t:4,uint32_t:3,int32_t:3,uint16_t:2,Unknown_006380d8:2,const uint32_t:1,const Unknown_00418942_Record:1	a:1,r:13,w:2	0x0040460a,0x004046d1,0x00405e19,0x0040a572,0x00414c1a,0x004178e0,0x00418942,0x0041a6f5
 name:R1:rec	0x6	2	uint8_t:1,int16_t:1	r:1,w:1	0x0041a6f5,0x0041c838
 name:R1:rec	0x7	1	uint8_t:1	w:1	0x0041a6f5
-name:R1:rec	0x8	11	int16_t:5,int32_t:2,double:1,Unknown_006380d8:1,uint8_t:1,uint32_t:1,const Unknown_00418942_Record:1	a:1,r:9,w:2	0x0040460a,0x004046d1,0x00405e19,0x0040a572,0x00411922,0x004178e0,0x00418942,0x0041a6f5
+name:R1:rec	0x8	11	int16_t:4,int32_t:2,uint16_t:1,double:1,Unknown_006380d8:1,uint8_t:1,uint32_t:1,const Unknown_00418942_Record:1	a:1,r:9,w:2	0x0040460a,0x004046d1,0x00405e19,0x0040a572,0x00411922,0x004178e0,0x00418942,0x0041a6f5
 name:R1:rec	0x9	1	uint8_t:1	w:1	0x0041a6f5
 name:R1:rec	0xa	1	uint16_t:1	w:1	0x0041a6f5
-name:R1:rec	0xc	6	int16_t:2,Unknown_006380d8:1,uint32_t:1,const Unknown_00418942_Record:1,int32_t:1	a:1,r:4,w:1	0x00405e19,0x004178e0,0x00418942,0x0041a6f5,0x00424625,0x0043d2c4
-name:R1:rec	0xe	10	int16_t:5,uint16_t:5	r:10	0x00405e19,0x0040e643,0x00411109,0x00413666,0x00414562,0x00414886,0x0041499b,0x0041f1c1
+name:R1:rec	0xc	6	uint16_t:1,Unknown_006380d8:1,uint32_t:1,int16_t:1,const Unknown_00418942_Record:1,int32_t:1	a:1,r:4,w:1	0x00405e19,0x004178e0,0x00418942,0x0041a6f5,0x00424625,0x0043d2c4
+name:R1:rec	0xe	10	uint16_t:6,int16_t:4	r:10	0x00405e19,0x0040e643,0x00411109,0x00413666,0x00414562,0x00414886,0x0041499b,0x0041f1c1
 name:R1:rec	0x10	4	uint32_t:3,double:1,uint8_t:1	r:2,w:3	0x00411922,0x0041a6f5,0x004372ca,0x0043d38f
 name:R1:rec	0x11	2	int8_t:1,uint8_t:1	r:2	0x0043d27c,0x0043d2c4
 name:R1:rec	0x12	1	uint16_t:1	r:1	0x0040e643
@@ -2988,7 +3034,7 @@ name:R1:rec	0x51	3	uint8_t:5,const uint8_t:1	r:6	0x0041447e,0x0042bb90,0x0043d4f
 name:R1:rec	0x54	2	uint32_t:2,int32_t:1	r:2,w:1	0x00417e2b,0x00423987
 name:R1:rec	0x58	2	double:1,uint16_t:1	w:2	0x00411922,0x00444008
 name:R1:rec	0x5a	1	int16_t:1	r:1	0x00444008
-name:R1:rec	0x60	11	uint16_t:7,int16_t:5,int32_t:2,double:1	r:13,w:2	0x00405e45,0x0040729a,0x0040f175,0x00411922,0x0041c622,0x0041c838,0x0041ec08,0x004320b2
+name:R1:rec	0x60	11	uint16_t:10,int16_t:2,int32_t:2,double:1	r:13,w:2	0x00405e45,0x0040729a,0x0040f175,0x00411922,0x0041c622,0x0041c838,0x0041ec08,0x004320b2
 name:R1:rec	0x62	12	uint16_t:10,int16_t:3,const int16_t:1	r:13,w:1	0x00405e45,0x004075d0,0x00415a43,0x004161fb,0x00417774,0x0041782a,0x0041c622,0x0041c838
 name:R1:rec	0x64	1	int32_t:1	r:1	0x00444008
 name:R1:rec	0x66	5	int16_t:6,uint16_t:2	r:6,w:2	0x004036ca,0x00427695,0x00427760,0x00429c7f,0x0042b88b
@@ -4227,6 +4273,15 @@ name:R2:Groups04	0x50	1	Group_0046d440:1	r:1	0x0046d440
 name:R2:Items00	0x10	1	void:1	r:1	0x00472df0
 name:R2:Items08	0x54	1	Unknown_0047f330_Item:1	r:1	0x0047f330
 name:R2:Items0c	0x50	2	Unknown_0047f3a0_Item:1,Unknown_0047f3c0_Item:1	r:2	0x0047f3a0,0x0047f3c0
+name:R2:L	0x0	1	float:3	r:2,w:1	0x00446240
+name:R2:L	0x4	1	float:2	a:1,r:1	0x00446240
+name:R2:L	0x8	1	float:5	a:1,r:3,w:1	0x00446240
+name:R2:L	0x24	1	float:3	r:2,w:1	0x00446240
+name:R2:L	0x28	1	float:1	a:1	0x00446240
+name:R2:L	0x68	1	float:1	a:1	0x00446240
+name:R2:L	0x74	1	float:1	a:1	0x00446240
+name:R2:L	0x80	1	float:1	a:1	0x00446240
+name:R2:Models	0x8	1	CockpitModel:1	r:1	0x0046ff30
 name:R2:Objects	0x68	1	Tex_004727e0:1	r:1	0x004727e0
 name:R2:Objects00	0x14	1	uint8_t:1	r:1	0x0046ded0
 name:R2:P1	0x0	1	float:4	r:3,w:1	0x00494690
@@ -4250,9 +4305,9 @@ name:R2:Textures30	0x200	1	Object_0046e000:1	r:1	0x0046e000
 name:R2:V	0x0	1	float:6	r:4,w:2	0x00494690
 name:R2:V	0x4	1	float:15	r:10,w:5	0x00494690
 name:R2:V	0x8	1	float:8	r:5,w:3	0x00494690
-name:R2:a	0x0	6	uint32_t:3,void*:3,const int32_t:2,float:1,const uint32_t[?]:1	a:1,r:8,w:1	0x0048ac10,0x004aa960,0x004ab6e0,0x004e9ad0,0x00504d50,0x00507740
-name:R2:a	0x4	8	uint32_t:6,float:5,const int32_t:2,Unknown_00449410_TexMgr*:1,SlotTable_0046a6b0*:1	r:13,w:2	0x00449410,0x0046a6b0,0x0048ac10,0x004a6f60,0x004aa960,0x004ab6e0,0x004e9ad0,0x00504d50
-name:R2:a	0x8	4	float:3,const int32_t:2,int:1	r:6	0x0048ac10,0x004aa920,0x004ab6e0,0x004e9ad0
+name:R2:a	0x0	8	uint32_t:4,void*:3,const int32_t:2,const float:1,float:1,const uint32_t[?]:1	a:1,r:10,w:1	0x00446240,0x0048ac10,0x004aa960,0x004ab6e0,0x004b5ba0,0x004e9ad0,0x00504d50,0x00507740
+name:R2:a	0x4	10	uint32_t:6,float:5,const int32_t:2,const float:1,Unknown_00449410_TexMgr*:1,SlotTable_0046a6b0*:1,int32_t:1	r:15,w:2	0x00446240,0x00449410,0x0046a6b0,0x0048ac10,0x004a6f60,0x004aa960,0x004ab6e0,0x004b5ba0
+name:R2:a	0x8	6	float:3,const int32_t:2,const float:1,int:1,uint32_t:1	r:8	0x00446240,0x0048ac10,0x004aa920,0x004ab6e0,0x004b5ba0,0x004e9ad0
 name:R2:a	0xc	4	float:5,uint32_t:2,int32_t:2,uint8_t:1	r:9,w:1	0x0045f1d0,0x004ab6e0,0x004f4070,0x00504d50
 name:R2:a	0x10	3	uint32_t:2,float*:1,const Entry20_004f3ff0:1	r:3,w:1	0x0045f1d0,0x004ab6e0,0x004f3ff0
 name:R2:a	0x14	1	const Entry20_004f3ff0:2	r:2	0x004f3ff0
@@ -4269,19 +4324,21 @@ name:R2:arg0	0x4	1	void*:1	r:1	0x004bc8c0
 name:R2:argX0	0x0	1	float:2	a:1,r:1	0x004a7f40
 name:R2:args	0x0	2	uint32_t:2,const uint32_t:2	r:4	0x00446b30,0x00449070
 name:R2:arr	0x0	1	void[?]:4	r:4	0x004f9840
-name:R2:b	0x0	7	uint32_t:4,const int32_t:2,uint32_t*:1,float:1,const uint32_t[?]:1	r:8,rw:1	0x00457410,0x0048ac10,0x004aa960,0x004d4990,0x004e9ad0,0x00504d50,0x00507740
-name:R2:b	0x4	7	float:5,const int32_t:2,uint32_t:2,Unknown_00449410_Owner*:1,IndexMap_0046a6b0*:1	r:11	0x00449410,0x0046a6b0,0x0048ac10,0x004a6f60,0x004aa960,0x004e9ad0,0x00504d50
-name:R2:b	0x8	3	float:3,const int32_t:2	r:5	0x0048ac10,0x004aa920,0x004e9ad0
+name:R2:b	0x0	8	uint32_t:4,const int32_t:2,const float:1,uint32_t*:1,float:1,const uint32_t[?]:1	r:9,rw:1	0x00446240,0x00457410,0x0048ac10,0x004aa960,0x004d4990,0x004e9ad0,0x00504d50,0x00507740
+name:R2:b	0x4	8	float:5,const int32_t:2,uint32_t:2,const float:1,Unknown_00449410_Owner*:1,IndexMap_0046a6b0*:1	r:12	0x00446240,0x00449410,0x0046a6b0,0x0048ac10,0x004a6f60,0x004aa960,0x004e9ad0,0x00504d50
+name:R2:b	0x8	4	float:3,const int32_t:2,const float:1	r:6	0x00446240,0x0048ac10,0x004aa920,0x004e9ad0
 name:R2:b	0xc	3	uint32_t:2,int32_t:2,uint8_t:1	r:5	0x0045f1d0,0x004f4070,0x00504d50
 name:R2:b	0x10	2	uint32_t:2,const Entry18_004f3ff0:2	r:4	0x0045f1d0,0x004f3ff0
 name:R2:b	0x14	2	const Entry18_004f3ff0:2,uint32_t*:1	r:2,w:1	0x00457410,0x004f3ff0
 name:R2:b	0x18	2	uint8_t*:2,const Entry18_004f3ff0:2	r:4	0x00457410,0x004f3ff0
 name:R2:b	0x1c	1	const Entry18_004f3ff0:2	r:2	0x004f3ff0
 name:R2:b	0x24	1	uint8_t:1	r:1	0x004f4070
+name:R2:b	0x28	1	const float:3	r:3	0x00446240
+name:R2:b	0x38	1	const float:1	r:1	0x00446240
 name:R2:b	0x6d	1	uint8_t:1	r:1	0x004aa960
 name:R2:b	0x174	1	uint8_t:1	r:1	0x004f3f90
 name:R2:b	0x18c	1	uint8_t:1	r:1	0x004f3f90
-name:R2:bank	0x0	1	BankGet_t *:1	r:1	0x004d4a60
+name:R2:bank	0x0	2	BankGet_t *:1,void **:1	r:2	0x004d4a60,0x004d6e30
 name:R2:bank	0x10	1	uint8_t:2	a:2	0x004d4a60
 name:R2:base	0x0	7	uint32_t:3,const uint16_t[?]:3,uint8_t[?]:2	a:1,r:3,w:4	0x00475b40,0x004cb050,0x004cd2f0,0x004ef790,0x0050d083,0x0050d0fa,0x0050d178
 name:R2:base	0x1	2	const char:2	a:2	0x004513b0,0x00459330
@@ -4299,6 +4356,17 @@ name:R2:base	0x1578	1	uint8_t:1	a:1	0x004cb050
 name:R2:base	0x16c4	1	uint8_t:2	a:2	0x004caf30
 name:R2:base	0x4a07	1	uint8_t:2	r:1,w:1	0x004877e0
 name:R2:base24	0x0	1	uint8_t[?]:2	r:2	0x0044e7e0
+name:R2:batch	0x0	3	int32_t:5,uint8_t:1	a:1,r:5	0x00460f10,0x00468ef0,0x00469c80
+name:R2:batch	0x4	2	DrawBatch:1,int32_t:1	a:1,r:1	0x004608f0,0x00469c80
+name:R2:batch	0x20	2	int32_t:4	r:4	0x00460f10,0x00468ef0
+name:R2:batch	0x24	3	uint32_t:3,int32_t:3	r:6	0x00460f10,0x00468ef0,0x00469c80
+name:R2:batch	0x2c	1	uint32_t:1	r:1	0x0046a700
+name:R2:batch	0x30	2	int32_t:1,uint32_t:1	r:2	0x004608f0,0x0046a700
+name:R2:batch	0x34	2	uint32_t:5	r:5	0x004608f0,0x0046a700
+name:R2:batch	0x38	2	uint32_t:4	r:4	0x004608f0,0x0046a700
+name:R2:batches	0x0	2	int32_t:1,uint32_t:1	r:2	0x004608f0,0x0046a700
+name:R2:batches	0x20	2	int32_t:1,uint32_t:1	r:2	0x004608f0,0x0046a700
+name:R2:batches	0x24	1	uint32_t:1	r:1	0x0046a700
 name:R2:big	0x0	1	uint32_t[?]:1	w:1	0x004f9aa0
 name:R2:binding	0x0	1	uint32_t:1	r:1	0x00503f70
 name:R2:binding	0x4	1	uint8_t*:1	r:1	0x00503f70
@@ -4362,34 +4430,40 @@ name:R2:bmi	0xe	1	uint16_t:1	w:1	0x004727e0
 name:R2:bmi	0x10	1	uint32_t:1	w:1	0x004727e0
 name:R2:buf	0x0	1	uint16_t[?]:1	w:1	0x00474c00
 name:R2:buffer	0x0	2	uint32_t:2,uint8_t[?]:1	a:1,w:2	0x00471110,0x004d8a40
+name:R2:buffer	0x140	1	void:1	r:1	0x004608f0
 name:R2:bytes	0x0	1	uint8_t[?]:2	w:2	0x00470580
 name:R2:c	0x8	2	IDirect3DDevice8*:4	r:4	0x0046ece0,0x004ef790
 name:R2:c	0x534	1	uint32_t:1	w:1	0x004ef790
-name:R2:c	0x1f7c	2	uint32_t:4	r:2,w:2	0x0046ece0,0x004ef790
-name:R2:c	0x1f80	2	uint32_t:6	r:3,w:3	0x0046ece0,0x004ef790
-name:R2:c	0x1f84	1	uint32_t:2	r:1,w:1	0x0046ece0
-name:R2:c	0x1f9c	2	int8_t:4	r:2,w:2	0x0046ece0,0x004ef790
-name:R2:c	0x1f9d	2	int8_t:6	r:3,w:3	0x0046ece0,0x004ef790
-name:R2:c	0x1f9e	1	int8_t:2	r:1,w:1	0x0046ece0
-name:R2:c	0x1fa4	2	uint8_t:6	w:6	0x0046ece0,0x004ef790
-name:R2:c	0x1fa8	2	void*:4	r:2,w:2	0x0046ece0,0x004ef790
-name:R2:c	0x1fac	2	int8_t:4	r:2,w:2	0x0046ece0,0x004ef790
+name:R2:c	0x1f7c	3	uint32_t:4,int32_t:2	r:3,w:3	0x00460f10,0x0046ece0,0x004ef790
+name:R2:c	0x1f80	3	uint32_t:6,int32_t:2	r:4,w:4	0x00460f10,0x0046ece0,0x004ef790
+name:R2:c	0x1f84	2	int32_t:2,uint32_t:2	r:2,w:2	0x00460f10,0x0046ece0
+name:R2:c	0x1f9c	3	int8_t:5,uint8_t:1	r:3,w:3	0x00460f10,0x0046ece0,0x004ef790
+name:R2:c	0x1f9d	3	int8_t:7,uint8_t:1	r:4,w:4	0x00460f10,0x0046ece0,0x004ef790
+name:R2:c	0x1f9e	2	int8_t:3,uint8_t:1	r:2,w:2	0x00460f10,0x0046ece0
+name:R2:c	0x1fa4	3	uint8_t:9	w:9	0x00460f10,0x0046ece0,0x004ef790
+name:R2:c	0x1fa8	3	void*:4,uint8_t *:2	r:3,w:3	0x00460f10,0x0046ece0,0x004ef790
+name:R2:c	0x1fac	3	int8_t:5,uint8_t:1	r:3,w:3	0x00460f10,0x0046ece0,0x004ef790
 name:R2:c	0x1fb0	2	IDirect3DVertexBuffer8*:4	r:2,w:2	0x0046ece0,0x004ef790
 name:R2:c	0x1fc0	2	uint32_t:4	r:2,w:2	0x0046ece0,0x004ef790
 name:R2:c	0x1fd0	1	IDirect3DIndexBuffer8*:2	r:1,w:1	0x004ef790
 name:R2:c	0x1fd4	1	uint32_t:2	r:1,w:1	0x004ef790
 name:R2:c	0x2018	2	float[16]:2	r:1,w:1	0x0046ece0,0x004ef790
 name:R2:c	0x24a0	1	uint32_t:1	w:1	0x0046ece0
-name:R2:cache	0x8	1	IDirect3DDevice8*:4	r:4	0x004ae2c0
-name:R2:cache	0x1f7c	1	void*[8]:4	r:2,w:2	0x004ae2c0
-name:R2:cache	0x1f9c	1	int8_t:2	r:1,w:1	0x004ae2c0
-name:R2:cache	0x1f9d	1	int8_t:2	r:1,w:1	0x004ae2c0
-name:R2:cache	0x1fa4	1	uint8_t:2	w:2	0x004ae2c0
-name:R2:cache	0x1fa8	1	uint32_t*:2	r:1,w:1	0x004ae2c0
-name:R2:cache	0x1fac	1	uint8_t:2	r:1,w:1	0x004ae2c0
+name:R2:cache	0x0	3	uint16_t[?]:2,uint16_t:2,uint8_t[?]:1,void:1	a:2,r:2,w:2	0x004515f0,0x00468ef0,0x00469c80
+name:R2:cache	0x2	1	uint16_t:1	r:1	0x004515f0
+name:R2:cache	0x4	1	uint16_t:1	r:1	0x004515f0
+name:R2:cache	0x6	1	uint16_t:1	r:1	0x004515f0
+name:R2:cache	0x8	4	IDirect3DDevice8*:4,IDirect3DDevice8 *:2,uint16_t:1	r:7	0x004515f0,0x00468ef0,0x00469c80,0x004ae2c0
+name:R2:cache	0x1f7c	2	void*[8]:4,uint8_t:2	a:2,r:2,w:2	0x00469c80,0x004ae2c0
+name:R2:cache	0x1f80	1	uint32_t:2	r:1,w:1	0x00468ef0
+name:R2:cache	0x1f9c	2	uint8_t:2,int8_t:2	a:2,r:1,w:1	0x00469c80,0x004ae2c0
+name:R2:cache	0x1f9d	2	int8_t:3,uint8_t:1	r:2,w:2	0x00468ef0,0x004ae2c0
+name:R2:cache	0x1fa4	3	uint8_t:5	w:5	0x00468ef0,0x00469c80,0x004ae2c0
+name:R2:cache	0x1fa8	3	uint32_t:4,uint32_t*:2	r:3,w:3	0x00468ef0,0x00469c80,0x004ae2c0
+name:R2:cache	0x1fac	3	uint8_t:4,int8_t:2	r:3,w:3	0x00468ef0,0x00469c80,0x004ae2c0
 name:R2:cache	0x1fb0	1	IDirect3DVertexBuffer8*:2	r:1,w:1	0x004ae2c0
 name:R2:cache	0x1fc0	1	uint32_t:2	r:1,w:1	0x004ae2c0
-name:R2:cache	0x24a0	1	uint32_t:1	w:1	0x004ae2c0
+name:R2:cache	0x24a0	3	CGP4Shader *:2,uint8_t *:2,uint32_t:1	r:2,w:3	0x00460f10,0x00468ef0,0x004ae2c0
 name:R2:caps	0x0	1	uint32_t:1	r:1	0x0050a0c0
 name:R2:caps	0x4	1	uint32_t:1	r:1	0x0050a0c0
 name:R2:car	0x364	1	float:1	r:1	0x00494690
@@ -4398,8 +4472,16 @@ name:R2:car	0x36c	1	float:1	r:1	0x00494690
 name:R2:cell	0x0	2	uint16_t*:6	r:6	0x00453630,0x00453ab0
 name:R2:cell	0x4	2	uint16_t:7	r:7	0x00453630,0x00453ab0
 name:R2:cells	0x0	1	uint8_t[?]:1	w:1	0x0045df90
+name:R2:center	0x0	1	float:1	w:1	0x00457f60
+name:R2:center	0x4	1	float:1	w:1	0x00457f60
+name:R2:center	0x8	1	float:1	w:1	0x00457f60
+name:R2:centre	0x364	1	float:1	r:1	0x00490e40
+name:R2:centre	0x368	1	float:1	r:1	0x00490e40
+name:R2:centre	0x36c	1	float:1	r:1	0x00490e40
 name:R2:channel	0x0	2	uint32_t*:2	r:2	0x004ce290,0x004ce2e0
 name:R2:channel	0xb8	1	uint32_t:1	r:1	0x004ce290
+name:R2:checked	0x8	1	ObjectState_0046a700**:1	r:1	0x0046a700
+name:R2:checked	0xc	1	uint32_t:1	r:1	0x0046a700
 name:R2:child	0x0	7	const VirtualFn*:2,ChildMethod_004ccc10*:1,uint32_t *:1,ChildCall_t *:1,void**:1,const Unknown_004d6ab0_Slot3*:1	r:7	0x004cb8d0,0x004cb8e0,0x004ccc10,0x004d4990,0x004d4a60,0x004d4b00,0x004d6ab0
 name:R2:child	0x4	1	uint16_t:1	r:1	0x004d4b50
 name:R2:child	0x58	1	void*:1	w:1	0x004d4b50
@@ -4409,6 +4491,8 @@ name:R2:config	0x183	1	uint8_t:1	r:1	0x004edc30
 name:R2:config2	0x188	1	uint32_t:1	r:1	0x004edc30
 name:R2:cont	0x1b0	1	uint32_t:1	r:1	0x004c6550
 name:R2:cont	0x1b4	1	Rec_004c6550*:1	r:1	0x004c6550
+name:R2:context	0x8	1	IDirect3DDevice8*:1	r:1	0x0046ff30
+name:R2:context	0x534	1	uint32_t:1	w:1	0x0046ff30
 name:R2:counts	0x0	1	int32_t[?]:2	rw:1,w:1	0x004ea0b0
 name:R2:cp	0xd7c	1	float:1	r:1	0x00485080
 name:R2:cp	0xd80	1	float:1	r:1	0x00485080
@@ -4439,6 +4523,8 @@ name:R2:cur	0x24	1	int32_t:5	r:3,rw:1,w:1	0x004b3a10
 name:R2:cur	0x28	1	int32_t:4	r:3,rw:1	0x004b3a10
 name:R2:cur	0x2c	1	const uint16_t*:4	r:1,w:3	0x004b3a10
 name:R2:cur	0x30	1	int32_t:4	r:2,rw:1,w:1	0x004b3a10
+name:R2:current	0x28	1	uint32_t:1	r:1	0x004515f0
+name:R2:current	0x38	1	IDirect3DBaseTexture8*:2	r:2	0x004515f0
 name:R2:cursor	0x0	2	uint32_t:1,float:1	a:1,r:1	0x0046e560,0x004931c0
 name:R2:cursor	0x2	1	uint8_t:4	a:4	0x004931c0
 name:R2:cursor	0x3	1	uint8_t:4	a:4	0x004931c0
@@ -4446,6 +4532,7 @@ name:R2:cursor	0x4	1	uint8_t:4,float:1	a:4,r:1	0x004931c0
 name:R2:cursor	0x5	1	uint8_t:4	a:4	0x004931c0
 name:R2:cursor	0x8	1	float:1,uint8_t:1	a:1,r:1	0x004931c0
 name:R2:cursor	0xc	1	float:1	r:1	0x004931c0
+name:R2:cursor	0x10	1	uint32_t:3	r:3	0x00490e40
 name:R2:d	0x0	11	uint8_t[?]:5,uint32_t[?]:4,uint8_t:2,DelegateMethod_004cb890*:1,DelegateMethod_004cb8a0*:1,DelegateMethod_004cb8b0*:1,DelegateMethod_004cb8c0*:1,uint32_t:1	a:1,r:6,w:9	0x00471110,0x00472030,0x004727e0,0x004cb890,0x004cb8a0,0x004cb8b0,0x004cb8c0,0x004dea30
 name:R2:d	0x1	1	uint8_t:1	w:1	0x0050dfd4
 name:R2:d	0x4	1	uint32_t:1	w:1	0x004dea30
@@ -4460,7 +4547,7 @@ name:R2:d	0xec	1	uint32_t:1	w:1	0x00504da0
 name:R2:d	0xf0	1	uint32_t:4	r:2,w:2	0x00504da0
 name:R2:data	0x0	9	uint8_t[?]:26,uint8_t:2	r:16,w:12	0x00471ce0,0x00471da0,0x00471df0,0x00471ee0,0x00471f00,0x00472030,0x00475a60,0x00475b40
 name:R2:data	0x4	1	const uint8_t:1	a:1	0x005039a0
-name:R2:data	0x10	1	const uint8_t:1	a:1	0x0050d3ed
+name:R2:data	0x10	2	const uint8_t:2	a:2	0x0050d3ed,0x0050d745
 name:R2:data	0x7d	1	const uint8_t:1	a:1	0x0050d8a3
 name:R2:data	0x7f	1	const uint8_t:1	a:1	0x0050d530
 name:R2:data	0x238	1	uint32_t:1	r:1	0x004ce890
@@ -4502,9 +4589,10 @@ name:R2:dib	0x0	1	uint32_t[?]:6	r:4,w:2	0x004727e0
 name:R2:dir	0x0	2	float:7,Vec2_004dea30:1	a:1,r:3,w:4	0x0048ac10,0x004dea30
 name:R2:dir	0x4	2	float:8	r:3,w:5	0x0048ac10,0x004dea30
 name:R2:dir	0x8	1	float:5	r:3,w:2	0x0048ac10
+name:R2:driver	0x8	1	uint8_t *:1	r:1	0x004d6e30
 name:R2:drv	0x0	1	uint32_t *:1	r:1	0x004d7920
 name:R2:dst	-0x1	1	uint16_t:1	w:1	0x004fd820
-name:R2:dst	0x0	23	uint32_t:10,char[?]:8,uint32_t[?]:7,uint8_t[?]:5,float:3,uint8_t:2,int32_t:2,uint16_t:1	a:3,rw:1,w:34	0x0045b070,0x00464ee0,0x00464fb0,0x00471ce0,0x004727e0,0x00475a60,0x00475b40,0x00483bf0
+name:R2:dst	0x0	25	uint32_t:10,uint32_t[?]:8,char[?]:8,uint8_t[?]:6,float:3,uint8_t:2,int32_t:2,uint16_t:1	a:3,rw:1,w:36	0x00450b20,0x0045b070,0x00464ee0,0x00464fb0,0x00471ce0,0x004727e0,0x00475a60,0x00475b40
 name:R2:dst	0x1	3	uint8_t:2,char:1	a:1,w:2	0x004b2e60,0x004d5af0,0x004d5b70
 name:R2:dst	0x2	2	uint8_t:2	w:2	0x004d5af0,0x004d5b70
 name:R2:dst	0x3	2	uint8_t:2	w:2	0x004d5af0,0x004d5b70
@@ -4524,11 +4612,14 @@ name:R2:dst	0x10	2	uint32_t:1,int32_t:1	w:2	0x004c6550,0x004e9ad0
 name:R2:dst	0x14	2	uint32_t:1,int32_t:1	w:2	0x004c6550,0x004e9ad0
 name:R2:dst	0x18	2	uint32_t:1,int32_t:1	w:2	0x004c6550,0x004e9ad0
 name:R2:dst	0x1c	1	int32_t:1	w:1	0x004e9ad0
+name:R2:dst	0x300	1	uint8_t:1	a:1	0x0050d745
 name:R2:dst	0x400	1	uint8_t:1	a:1	0x0050d8a3
 name:R2:dst	0x570	1	uint32_t:1	w:1	0x004ad6b0
 name:R2:dst0	0x0	1	uint32_t[?]:1	w:1	0x0046ff00
 name:R2:dst1	0x0	1	uint32_t[?]:1	w:1	0x0046ff00
-name:R2:e	0x0	6	int32_t:6,FontSub_00474d90[20]:2,uint8_t:1	a:2,r:6,w:1	0x00451b20,0x00451bb0,0x00451c90,0x00474d90,0x004d8c30,0x004dfaf0
+name:R2:dstBytes	0x0	1	uint8_t[?]:1	w:1	0x00450b20
+name:R2:dstRec	0x0	1	uint32_t[?]:1	w:1	0x00450b20
+name:R2:e	0x0	7	int32_t:6,uint32_t:3,FontSub_00474d90[20]:2,uint8_t:1	a:2,r:9,w:1	0x00451b20,0x00451bb0,0x00451c90,0x00474d90,0x004d8c30,0x004dfaf0,0x00503c50
 name:R2:e	0x1	1	uint8_t:1	w:1	0x004d8c30
 name:R2:e	0x2	1	uint8_t:1	w:1	0x004d8c30
 name:R2:e	0x3	1	uint8_t:1	w:1	0x004d8c30
@@ -4562,6 +4653,11 @@ name:R2:elem	0x94	1	void*:1	a:1	0x004f9f00
 name:R2:elem	0x30b4	1	uint8_t:1	r:1	0x00492e20
 name:R2:elem	0x3338	1	float:1	r:1	0x00492e20
 name:R2:elem	0x3878	1	float:1	r:1	0x00492e20
+name:R2:element	0x0	1	uint8_t:1	a:1	0x00460f10
+name:R2:element	0x2c	1	uint32_t:1	r:1	0x00460f10
+name:R2:element	0x30	1	uint32_t:1	r:1	0x00460f10
+name:R2:element	0x34	1	uint32_t:1	r:1	0x00460f10
+name:R2:element	0x38	1	uint32_t:1	r:1	0x00460f10
 name:R2:eng	0x8	2	IDirect3DDevice8 *:2	r:2	0x0044e7e0,0x0045fb70
 name:R2:eng	0x1f7c	2	int32_t:4	r:2,w:2	0x0044e7e0,0x0045fb70
 name:R2:eng	0x1f80	2	int32_t:4	r:2,w:2	0x0044e7e0,0x0045fb70
@@ -4572,21 +4668,37 @@ name:R2:eng	0x1fa8	2	uint32_t:4	r:2,w:2	0x0044e7e0,0x0045fb70
 name:R2:eng	0x1fac	2	uint8_t:4	r:2,w:2	0x0044e7e0,0x0045fb70
 name:R2:eng	0x24a0	2	uint8_t *:4	r:2,w:2	0x0044e7e0,0x0045fb70
 name:R2:engine	0x0	1	uint32_t*:2	r:2	0x004d4ec0
+name:R2:engine	0x8	2	IDirect3DDevice8*:4	r:4	0x004608f0,0x0046a700
+name:R2:engine	0x534	1	uint32_t:2	w:2	0x0046a700
+name:R2:engine	0x1f7c	2	void*:2,uint32_t:2	r:2,w:2	0x004608f0,0x0046a700
+name:R2:engine	0x1f80	2	void*:2,uint32_t:2	r:2,w:2	0x004608f0,0x0046a700
+name:R2:engine	0x1f84	1	void*:2	r:1,w:1	0x004608f0
+name:R2:engine	0x1f9c	2	uint8_t:4	r:2,w:2	0x004608f0,0x0046a700
+name:R2:engine	0x1f9d	2	uint8_t:2,int8_t:2	r:2,w:2	0x004608f0,0x0046a700
+name:R2:engine	0x1f9e	1	uint8_t:2	r:1,w:1	0x004608f0
+name:R2:engine	0x1fa4	2	uint8_t:5	w:5	0x004608f0,0x0046a700
+name:R2:engine	0x1fa8	2	const void*:3,void*:2	r:2,w:3	0x004608f0,0x0046a700
+name:R2:engine	0x1fac	2	uint8_t:5	r:2,w:3	0x004608f0,0x0046a700
 name:R2:entries	0x0	4	Entry_0044f050[?]:2,Entry_00459530[?]:2,int32_t[?]:1,Unknown_00457580_Entry[?]:1	a:2,r:4	0x0044f050,0x00457580,0x00459430,0x00459530
-name:R2:entry	0x0	11	uint32_t:5,uint8_t:3,float:2,const uint8_t:1,const uint32_t[?]:1,int32_t:1	r:9,w:4	0x00458360,0x0046c370,0x0046ded0,0x00474d40,0x0047dae0,0x0048aa70,0x004b2e60,0x004d8d10
+name:R2:entry	0x0	14	uint32_t:7,uint8_t:3,float:2,int32_t:2,const uint8_t:1,const uint32_t[?]:1	r:11,w:5	0x00458360,0x0046c370,0x0046ded0,0x00474d40,0x0047dae0,0x0048aa70,0x004b2e60,0x004bd4d0
 name:R2:entry	0x1	3	uint8_t:2,const uint8_t:1	r:1,w:2	0x004d8d10,0x004ed320,0x0050e1cc
 name:R2:entry	0x2	2	const uint8_t:1,uint8_t:1	r:1,w:1	0x004d8d10,0x0050e1cc
 name:R2:entry	0x3	2	const uint8_t:1,uint8_t:1	r:1,w:1	0x004d8d10,0x0050e1cc
 name:R2:entry	0x4	3	int32_t:2,uint32_t:1,Unknown_00503ba0_Entry:1	a:1,r:3	0x0046ded0,0x004b2e60,0x00503ba0
 name:R2:entry	0x8	9	Unknown_00457580_Item**:4,Unknown_00457510_Block*:2,Unknown_00457710_Block*:2,Unknown_00457790_Block*:2,uint32_t:2,void**:1,Table_00494e60*:1,float:1	r:14,w:1	0x0044f3d0,0x00457510,0x00457580,0x00457710,0x00457790,0x0046ded0,0x00494e60,0x004b2e60
 name:R2:entry	0xc	7	int32_t:11,uint32_t:4	r:12,w:3	0x00457510,0x00457580,0x00457710,0x00457790,0x0046c370,0x00494e60,0x004d8d10
-name:R2:entry	0x10	2	uint32_t:3,uint8_t:1	r:1,w:3	0x0046c370,0x004d8d10
+name:R2:entry	0x10	3	uint32_t:3,int64_t:1,uint8_t:1	r:1,w:4	0x0046c370,0x004bd4d0,0x004d8d10
 name:R2:entry	0x14	1	uint32_t:1	w:1	0x004d8d10
 name:R2:entry	0x18	1	uint32_t:1	w:1	0x004d8d10
 name:R2:entry	0x1c	1	uint8_t:1	w:1	0x004d8d10
 name:R2:entry	0x1d	1	uint8_t:1	w:1	0x004d8d10
-name:R2:entry	0x20	1	int32_t:1	w:1	0x00459600
+name:R2:entry	0x20	2	int32_t:1,uint8_t:1	r:1,w:1	0x00459600,0x004608f0
+name:R2:entry	0x21	1	uint8_t:1	r:1	0x004608f0
 name:R2:entry	0x24	1	int32_t:1	r:1	0x00459600
+name:R2:entry	0x2c	1	uint32_t:1	r:1	0x00468ef0
+name:R2:entry	0x30	1	uint32_t:1	r:1	0x00468ef0
+name:R2:entry	0x34	1	uint32_t:1	r:1	0x00468ef0
+name:R2:entry	0x38	1	uint32_t:1	r:1	0x00468ef0
 name:R2:entry	0x68	1	uint32_t:1	w:1	0x004d8d10
 name:R2:entry	0x6c	1	uint32_t:1	w:1	0x004d8d10
 name:R2:entry	0x70	1	uint32_t:1	w:1	0x004d8d10
@@ -4609,6 +4721,8 @@ name:R2:entry	0x132	1	uint32_t:1	w:1	0x00474d40
 name:R2:entry	0x136	1	uint32_t:1	w:1	0x00474d40
 name:R2:entry	0x13a	1	uint32_t:1	w:1	0x00474d40
 name:R2:entry	0x13e	1	uint32_t:1	r:1	0x00474d40
+name:R2:entryObject	0x170	1	int32_t:1	r:1	0x00495aa0
+name:R2:entryObject	0x174	1	uint8_t*:1	r:1	0x00495aa0
 name:R2:eqKeys	0x0	1	int32_t[?]:2	r:1,w:1	0x004e9ad0
 name:R2:ev	0x8	1	int32_t:1	r:1	0x004d9f30
 name:R2:ev	0xc	1	int32_t:1	r:1	0x004d9f30
@@ -4618,6 +4732,11 @@ name:R2:farr	0x0	2	float[?]:1,const float[?]:1	r:2	0x0044e7e0,0x0045fb70
 name:R2:fieldStart	0x0	1	char[?]:1	r:1	0x004d7e50
 name:R2:firstMatrix	0x0	1	uint32_t[?]:1	r:1	0x0046fdc0
 name:R2:flags	0x0	1	uint8_t[?]:2	r:1,w:1	0x004a4810
+name:R2:frame	0x1b0	1	uint32_t:1	r:1	0x0046a700
+name:R2:frame	0x1b4	1	Object_0046a700*:1	a:1	0x0046a700
+name:R2:frame	0x204	1	int32_t*:1	r:1	0x0046a700
+name:R2:frame	0x20c	1	int32_t*:1	r:1	0x0046a700
+name:R2:frame	0x23c	1	uint8_t:1	r:1	0x0046a700
 name:R2:from	0x0	1	const uint8_t[?]:1	r:1	0x00475a60
 name:R2:fv	0x0	1	float:1	r:1	0x0048afa0
 name:R2:fv	0x4	1	float:1	r:1	0x0048afa0
@@ -4626,6 +4745,8 @@ name:R2:g	0x8	1	float:1	r:1	0x00472ee0
 name:R2:g	0x10	1	float:1	r:1	0x00472ee0
 name:R2:g	0x170	1	uint32_t:1	r:1	0x004594d0
 name:R2:g	0x174	1	Entry_004594d0*:2	r:2	0x004594d0
+name:R2:g	0x1b0	1	uint32_t:1	r:1	0x00490e40
+name:R2:g	0x1b4	1	Link_00490e40*:1	a:1	0x00490e40
 name:R2:gc	0x4	1	float:1	r:1	0x00472ee0
 name:R2:gc	0xc	1	float:1	r:1	0x00472ee0
 name:R2:glyph	0x0	1	uint8_t:1	r:1	0x00472fc0
@@ -4709,16 +4830,21 @@ name:R2:job	0x0	2	int32_t:2	r:2	0x0044e7e0,0x0045fb70
 name:R2:job	0x20	2	int32_t:2	r:2	0x0044e7e0,0x0045fb70
 name:R2:job	0x24	2	uint32_t:2	r:2	0x0044e7e0,0x0045fb70
 name:R2:k2	0x0	1	float:2	r:1,w:1	0x004e4150
-name:R2:key	0xc	1	float:2	r:1,w:1	0x004e4150
-name:R2:key	0x10	1	float:1	r:1	0x004e4150
-name:R2:key	0x14	1	float:1	r:1	0x004e4150
-name:R2:key	0x18	1	float:1	r:1	0x004e4150
+name:R2:key	0x0	1	int32_t:2	r:2	0x00460f10
+name:R2:key	0x4	1	uint32_t:1	r:1	0x00460f10
+name:R2:key	0x8	1	uint32_t:1	r:1	0x00460f10
+name:R2:key	0xc	2	float:2,uint32_t:1	r:2,w:1	0x00460f10,0x004e4150
+name:R2:key	0x10	2	uint32_t:1,float:1	r:2	0x00460f10,0x004e4150
+name:R2:key	0x14	2	uint32_t:1,float:1	r:2	0x00460f10,0x004e4150
+name:R2:key	0x18	2	uint32_t:1,float:1	r:2	0x00460f10,0x004e4150
 name:R2:l	0x4	1	uint16_t:2	r:2	0x004d6b60
+name:R2:lightTable	0x0	1	int32_t[?]:1	r:1	0x00495aa0
 name:R2:line	0x0	2	uint8_t[?]:2	w:2	0x00483380,0x004835b0
 name:R2:link	0x0	1	int32_t:1	r:1	0x004ad3e0
 name:R2:link	0x4	1	int32_t:1	r:1	0x004ad3e0
-name:R2:link	0x8	1	Table_0045b260*:1	a:1	0x0045b260
-name:R2:link	0xc	1	int32_t:1	r:1	0x0045b260
+name:R2:link	0x8	2	Table_0045b260*:1,Node_00490e40*:1	a:1,r:1	0x0045b260,0x00490e40
+name:R2:link	0xc	2	int32_t:2	r:2	0x0045b260,0x00490e40
+name:R2:link	0x14	1	int32_t:1	r:1	0x00490e40
 name:R2:link	0x6c	3	uint8_t*:2,uint32_t:1	r:3	0x004cc4d0,0x004ce890,0x004d43b0
 name:R2:link	0x74	1	uint8_t *:1	r:1	0x004c9e80
 name:R2:link	0x8c	1	uint8_t:1	r:1	0x004cc4d0
@@ -4730,27 +4856,30 @@ name:R2:listener	0x0	1	const uint32_t*:1	r:1	0x004cb830
 name:R2:lo	0x0	1	float:1	r:1	0x004468a0
 name:R2:lo	0x4	1	float:1	r:1	0x004468a0
 name:R2:lo	0x8	1	float:1	r:1	0x004468a0
+name:R2:loader	0x0	1	void **:1	r:1	0x004d6e30
+name:R2:lockOut	0x0	1	int32_t:3	r:3	0x004a61a0
+name:R2:lockOut	0x4	1	uint8_t*:3	r:3	0x004a61a0
 name:R2:locked	0x0	2	void:1,uint32_t:1	a:1,r:1	0x004727e0,0x004ee7b0
 name:R2:locked	0x4	1	void:1	r:1	0x004727e0
 name:R2:locked	0x8	1	void:1	r:1	0x004727e0
 name:R2:lod	0x3c48	1	uint32_t:1	r:1	0x0047dae0
 name:R2:lod	0x3c4c	1	uint8_t:1	a:1	0x0047dae0
-name:R2:m	0x0	4	uint32_t:3,float[16]:1,float:1,uint32_t[?]:1	a:1,r:1,w:4	0x0045ad10,0x00485bc0,0x0048afa0,0x004fc700
-name:R2:m	0x4	2	uint32_t:2	w:2	0x00485bc0,0x004fc700
-name:R2:m	0x8	2	uint32_t:2	w:2	0x00485bc0,0x004fc700
-name:R2:m	0xc	2	uint32_t:2	w:2	0x00485bc0,0x004fc700
-name:R2:m	0x10	3	uint32_t:6,float:1	r:5,w:2	0x00485bc0,0x0048afa0,0x004fc700
-name:R2:m	0x14	4	uint32_t:6,float:2	r:5,w:3	0x0045ad10,0x00485bc0,0x0048afa0,0x004fc700
-name:R2:m	0x18	3	uint32_t:5,float:1	r:4,w:2	0x00485bc0,0x0048afa0,0x004fc700
-name:R2:m	0x1c	2	uint32_t:2	w:2	0x00485bc0,0x004fc700
-name:R2:m	0x20	2	uint32_t:2	w:2	0x00485bc0,0x004fc700
-name:R2:m	0x24	2	uint32_t:2	w:2	0x00485bc0,0x004fc700
-name:R2:m	0x28	3	uint32_t:2,float:1	w:3	0x0045ad10,0x00485bc0,0x004fc700
-name:R2:m	0x2c	2	uint32_t:2	w:2	0x00485bc0,0x004fc700
-name:R2:m	0x30	4	float:2,uint32_t:2	r:1,w:3	0x0045b260,0x00485bc0,0x0048afa0,0x004fc700
-name:R2:m	0x34	4	float:2,uint32_t:2	r:1,w:3	0x0045b260,0x00485bc0,0x0048afa0,0x004fc700
-name:R2:m	0x38	4	float:2,uint32_t:2	r:1,w:3	0x0045b260,0x00485bc0,0x0048afa0,0x004fc700
-name:R2:m	0x3c	3	uint32_t:2,float:1	w:3	0x0045ad10,0x00485bc0,0x004fc700
+name:R2:m	0x0	5	float:3,uint32_t:3,float[16]:1,uint32_t[?]:1	a:1,r:3,w:4	0x00446240,0x0045ad10,0x00485bc0,0x0048afa0,0x004fc700
+name:R2:m	0x4	3	float:2,uint32_t:2	r:2,w:2	0x00446240,0x00485bc0,0x004fc700
+name:R2:m	0x8	3	float:2,uint32_t:2	r:2,w:2	0x00446240,0x00485bc0,0x004fc700
+name:R2:m	0xc	3	float:5,uint32_t:2	r:5,w:2	0x00446240,0x00485bc0,0x004fc700
+name:R2:m	0x10	4	uint32_t:6,float:3	r:7,w:2	0x00446240,0x00485bc0,0x0048afa0,0x004fc700
+name:R2:m	0x14	5	uint32_t:6,float:4	r:7,w:3	0x00446240,0x0045ad10,0x00485bc0,0x0048afa0,0x004fc700
+name:R2:m	0x18	4	uint32_t:5,float:3	r:6,w:2	0x00446240,0x00485bc0,0x0048afa0,0x004fc700
+name:R2:m	0x1c	3	float:5,uint32_t:2	r:5,w:2	0x00446240,0x00485bc0,0x004fc700
+name:R2:m	0x20	3	float:2,uint32_t:2	r:2,w:2	0x00446240,0x00485bc0,0x004fc700
+name:R2:m	0x24	3	float:2,uint32_t:2	r:2,w:2	0x00446240,0x00485bc0,0x004fc700
+name:R2:m	0x28	4	float:3,uint32_t:2	r:2,w:3	0x00446240,0x0045ad10,0x00485bc0,0x004fc700
+name:R2:m	0x2c	3	float:5,uint32_t:2	r:5,w:2	0x00446240,0x00485bc0,0x004fc700
+name:R2:m	0x30	5	float:4,uint32_t:2	r:3,w:3	0x00446240,0x0045b260,0x00485bc0,0x0048afa0,0x004fc700
+name:R2:m	0x34	5	float:4,uint32_t:2	r:3,w:3	0x00446240,0x0045b260,0x00485bc0,0x0048afa0,0x004fc700
+name:R2:m	0x38	5	float:4,uint32_t:2	r:3,w:3	0x00446240,0x0045b260,0x00485bc0,0x0048afa0,0x004fc700
+name:R2:m	0x3c	4	float:6,uint32_t:2	r:5,w:3	0x00446240,0x0045ad10,0x00485bc0,0x004fc700
 name:R2:m2	0x0	1	float:1	w:1	0x00455200
 name:R2:m2	0x4	1	float:1	w:1	0x00455200
 name:R2:m2	0x8	1	float:1	w:1	0x00455200
@@ -4769,9 +4898,20 @@ name:R2:m2	0x38	1	float:1	w:1	0x00455200
 name:R2:m2	0x3c	1	float:1	w:1	0x00455200
 name:R2:m348	0x24	1	uint8_t *:2	r:2	0x0044e7e0
 name:R2:m348	0x28	1	uint8_t *:1	r:1	0x0044e7e0
+name:R2:manager	0x0	1	uint8_t:1	a:1	0x004a61a0
 name:R2:map	0x0	1	int32_t[?]:7	r:4,w:3	0x004e9ad0
 name:R2:mask	0x0	1	const uint8_t[?]:2	r:2	0x00453ab0
 name:R2:match	0x0	1	const char[?]:1	r:1	0x004b2e60
+name:R2:material	0x0	1	uint32_t:1	r:1	0x00468ef0
+name:R2:material	0x4	1	uint32_t:1	a:1	0x00468ef0
+name:R2:material	0x8	2	uint32_t:2	r:2	0x00468ef0,0x00469c80
+name:R2:material	0xc	2	uint32_t:2	a:1,r:1	0x00468ef0,0x00469c80
+name:R2:material	0x10	1	uint32_t:1	r:1	0x00468ef0
+name:R2:material	0x14	1	uint32_t:1	r:1	0x00468ef0
+name:R2:material	0x30	1	float:1	r:1	0x0046a700
+name:R2:material	0x34	1	uint32_t:1	r:1	0x0046a700
+name:R2:material	0x38	1	float:1	r:1	0x0046a700
+name:R2:materialMap	0x0	2	int32_t[?]:2	r:2	0x00460f10,0x0046a700
 name:R2:matrix	0x0	2	uint32_t:2,uint32_t[?]:1,D3DMATRIX:1,const uint32_t[?]:1	a:3,r:1,w:1	0x00471050,0x00474d90
 name:R2:matrix	0x14	1	uint32_t:1	a:1	0x00471050
 name:R2:matrix	0x28	1	uint32_t:1	w:1	0x00471050
@@ -4780,11 +4920,13 @@ name:R2:matrix	0x38	1	uint32_t:1	w:1	0x00471050
 name:R2:matrixOwner	0x38	1	uint32_t:1	r:1	0x004edc30
 name:R2:mdst	0x0	1	uint32_t[?]:1	w:1	0x0048b390
 name:R2:menu	0x4	1	uint32_t:1	r:1	0x004ff550
+name:R2:mesh	0x8	1	Unknown_00495aa0_Group*:2	r:2	0x00495aa0
+name:R2:mesh	0xc	1	int32_t:2	r:2	0x00495aa0
 name:R2:mesh	0x1b0	1	uint32_t:1	r:1	0x00485080
 name:R2:mesh	0x1b4	1	Entry_00485080*:1	a:1	0x00485080
-name:R2:message	0x0	1	int32_t:3	r:3	0x004fdec0
+name:R2:message	0x0	2	int32_t:6	r:6	0x004bd4d0,0x004fdec0
 name:R2:message	0x4	1	int32_t:3	r:3	0x004fdec0
-name:R2:message	0x8	1	int32_t:3	r:3	0x004fdec0
+name:R2:message	0x8	2	int32_t:6	r:6	0x004bd4d0,0x004fdec0
 name:R2:message	0xc	1	int32_t:1	r:1	0x004fdec0
 name:R2:message	0x10	1	int32_t:1	r:1	0x004fdec0
 name:R2:mgr	0x4	1	void*:2	r:2	0x00472df0
@@ -4794,6 +4936,7 @@ name:R2:mn	0x0	1	float:14	r:7,w:7	0x0046e560
 name:R2:mn	0x4	1	float:14	r:7,w:7	0x0046e560
 name:R2:mn	0x8	1	float:14	r:7,w:7	0x0046e560
 name:R2:mode	0x0	1	uint8_t[?]:2	r:1,w:1	0x00471110
+name:R2:model	0x0	1	void**:1	r:1	0x0046ff30
 name:R2:module	0x0	1	uint8_t:1	a:1	0x004d5740
 name:R2:msrc	0x0	1	const uint32_t[?]:1	r:1	0x0048b390
 name:R2:mtx	0x0	1	float:2	w:2	0x00455200
@@ -4815,22 +4958,24 @@ name:R2:mtx	0x3c	1	float:1	w:1	0x00455200
 name:R2:mx	0x0	1	float:14	r:7,w:7	0x0046e560
 name:R2:mx	0x4	1	float:14	r:7,w:7	0x0046e560
 name:R2:mx	0x8	1	float:14	r:7,w:7	0x0046e560
-name:R2:n	0x0	3	int32_t:2,const float:2	r:4	0x00456ea0,0x00456fb0,0x0048afa0
-name:R2:n	0x4	3	Node_00456ea0*:3,Node_00456fb0*:3,const float:2	r:8	0x00456ea0,0x00456fb0,0x0048afa0
+name:R2:n	0x0	4	int32_t:2,const float:2,uint32_t:1	r:4,w:1	0x00454ab0,0x00456ea0,0x00456fb0,0x0048afa0
+name:R2:n	0x4	4	Node_00456ea0*:3,Node_00456fb0*:3,const float:2,MatNode_00454ab0*:1	r:8,w:1	0x00454ab0,0x00456ea0,0x00456fb0,0x0048afa0
 name:R2:n	0x8	1	const float:2	r:2	0x0048afa0
 name:R2:name	0x0	2	const char[?]:2	r:2	0x004513b0,0x00459330
 name:R2:name	0x3f	1	char:1	w:1	0x00455200
 name:R2:name	0x100	2	uint8_t:2	r:2	0x00481660,0x00481720
+name:R2:newSlots	0x0	1	uint8_t:1	a:1	0x0044f220
 name:R2:next	0x14	1	float:1	r:1	0x004df340
 name:R2:next	0x48	3	uint16_t:6	r:6	0x0050ba49,0x0050bbe1,0x0050bd93
 name:R2:next	0x60	3	uint16_t:3	r:3	0x0050ba49,0x0050bbe1,0x0050bd93
 name:R2:next	0x62	3	uint16_t:3	r:3	0x0050ba49,0x0050bbe1,0x0050bd93
-name:R2:node	0x0	5	Vertex_00459a40:8,Unknown_004caf30_Node*:2,SortNode_004df340*:2,uint32_t:2	r:12,w:2	0x00459a40,0x004caf30,0x004df340,0x004fd260,0x004fd3f0
+name:R2:node	0x0	8	Vertex_00459a40:8,Record_004acc30:2,Unknown_004caf30_Node*:2,SortNode_004df340*:2,uint32_t:2,uint8_t:1,MatNode_00454ab0:1	a:1,r:14,w:3	0x00454ab0,0x00459a40,0x00486dc0,0x004acc30,0x004caf30,0x004df340,0x004fd260,0x004fd3f0
 name:R2:node	0x4	3	ListNode_004545e0*:2,int32_t:2,uint16_t:1	r:5	0x004545e0,0x004caf30,0x004df470
 name:R2:node	0x6	1	uint16_t:1	r:1	0x004caf30
-name:R2:node	0x8	2	int32_t:4,uint32_t[6]:1	r:5	0x004caf30,0x004df470
-name:R2:node	0xc	2	uint8_t:4	r:4	0x004fd260,0x004fd3f0
+name:R2:node	0x8	3	int32_t:4,uint8_t*:2,uint32_t[6]:1	r:7	0x00460f10,0x004caf30,0x004df470
+name:R2:node	0xc	3	uint8_t:4,int32_t:2	r:6	0x00460f10,0x004fd260,0x004fd3f0
 name:R2:node	0x14	2	float:2,int32_t:1	r:3	0x0049f300,0x004df340
+name:R2:node	0x1c	1	uint8_t:1	w:1	0x00486dc0
 name:R2:node	0x20	2	TexCoords_00459a40:2,void*:1	r:3	0x00459a40,0x004caf30
 name:R2:node	0x24	1	Node_00464180*:1	w:1	0x00464180
 name:R2:node	0x44	2	ListNode*:2	r:2	0x00459830,0x00459880
@@ -4838,9 +4983,12 @@ name:R2:node	0x60	1	int32_t:1	r:1	0x00459a40
 name:R2:node	0x64	1	int32_t:4	r:2,w:2	0x00459a40
 name:R2:node	0x68	4	Node_0049f300*:4,HeapNode*:2,VertexNode_00459a40*:2	a:1,r:7	0x004599b0,0x00459a00,0x00459a40,0x0049f300
 name:R2:node	0x6c	1	Node_0049f300*:5	r:5	0x0049f300
+name:R2:node	0x160	1	uint8_t:1	w:1	0x00486dc0
 name:R2:node	0x168	1	int32_t:1	r:1	0x00487750
 name:R2:node	0x16c	1	int32_t:1	r:1	0x00487750
 name:R2:node	0x170	1	int32_t:1	r:1	0x00487750
+name:R2:node	0x1c0	1	uint32_t:1,uint32_t[?]:1	a:1,w:1	0x00486dc0
+name:R2:node	0x230	1	Node_004acc30*:2	r:2	0x004acc30
 name:R2:node	0x2d8	1	uint8_t:2	a:2	0x00487750
 name:R2:node	0x334	1	uint8_t:1	a:1	0x00487750
 name:R2:node	0x374	1	uint8_t:1	a:1	0x00487750
@@ -4849,7 +4997,7 @@ name:R2:north	0x0	1	uint16_t*:1	r:1	0x00452dc0
 name:R2:north	0x4	1	uint16_t:1	r:1	0x00452dc0
 name:R2:np	0x16c	1	int32_t:2	r:1,w:1	0x00487650
 name:R2:ns	0x0	1	const uint16_t[?]:1	r:1	0x00452dc0
-name:R2:o	0x0	3	void**:5,uint32_t*:4	r:9	0x00450ec0,0x00450ff0,0x004d4f80
+name:R2:o	0x0	4	void**:5,uint32_t*:4,int32_t[?]:2	r:9,w:2	0x00450ec0,0x00450ff0,0x004b5ba0,0x004d4f80
 name:R2:o	0x8	1	float:1	w:1	0x004cb6c0
 name:R2:o	0x10	1	float:1	w:1	0x004cb6c0
 name:R2:o	0x14	1	float:1	w:1	0x004cb6c0
@@ -4925,35 +5073,41 @@ name:R2:old	0x0	2	uint8_t[?]:2,uint32_t:1	r:2,w:1	0x00472030,0x004dc1e0
 name:R2:other	0x0	1	const float:1	r:1	0x00494ad0
 name:R2:other	0x4	1	const float:1	r:1	0x00494ad0
 name:R2:other	0x8	1	const float:1	r:1	0x00494ad0
-name:R2:out	0x0	15	float:17,uint32_t:13,char[?]:5,int32_t[?]:4,uint8_t[?]:4,uint16_t[?]:3,char:2,uint32_t[0x2a]:2,uint8_t:1	a:3,r:4,w:44	0x00446160,0x00453330,0x004585a0,0x00458640,0x0046e290,0x004715c0,0x00471890,0x00494ad0
-name:R2:out	0x4	9	float:15,uint32_t:11,int32_t:5,uint8_t:1	a:1,r:2,w:29	0x00446160,0x004585a0,0x00458640,0x0046e290,0x00494ad0,0x004af720,0x004c88c0,0x004df470
-name:R2:out	0x8	6	float:17,int32_t*:3,uint8_t:1	a:1,r:1,w:19	0x0046e290,0x00494ad0,0x004af720,0x004c88c0,0x004df470,0x004e5760
-name:R2:out	0xc	3	float:13,uint8_t:1	a:1,w:13	0x004af720,0x004c88c0,0x004e5760
-name:R2:out	0x10	3	float:12,uint8_t:1	a:1,w:12	0x0046e290,0x004af720,0x004c88c0
-name:R2:out	0x14	3	float:12,uint8_t:1	a:1,w:12	0x0046e290,0x004af720,0x004c88c0
-name:R2:out	0x18	1	uint8_t:1	a:1	0x004af720
-name:R2:out	0x1c	1	uint8_t:1	a:1	0x004af720
-name:R2:out	0x20	1	uint8_t:1	a:1	0x004af720
-name:R2:out	0x24	1	uint8_t:1	a:1	0x004af720
-name:R2:out	0x28	2	uint8_t:1,int32_t:1	a:1,r:1	0x004af720,0x004d9350
-name:R2:out	0x2c	1	uint8_t:1	a:1	0x004af720
-name:R2:out	0x30	1	uint8_t:1	a:1	0x004af720
-name:R2:out	0x34	1	uint8_t:1	a:1	0x004af720
-name:R2:out	0x38	1	uint8_t:1	a:1	0x004af720
-name:R2:out	0x3c	1	uint8_t:1	a:1	0x004af720
-name:R2:out	0x40	1	uint8_t:1	a:1	0x004af720
-name:R2:out	0x44	1	uint8_t:1	a:1	0x004af720
-name:R2:out	0x48	1	uint8_t:1	a:1	0x004af720
-name:R2:out	0x4c	1	uint8_t:1	a:1	0x004af720
-name:R2:out	0x50	1	uint8_t:1	a:1	0x004af720
+name:R2:otherTable	0x0	1	int32_t[?]:1	r:1	0x00468ef0
+name:R2:out	0x0	16	float:20,uint32_t:14,char[?]:5,int32_t[?]:4,uint8_t[?]:4,uint16_t[?]:3,char:2,uint32_t[0x2a]:2,uint8_t:1	a:4,r:4,w:47	0x00446160,0x00446240,0x00453330,0x004585a0,0x00458640,0x0046e290,0x004715c0,0x00471890
+name:R2:out	0x4	10	float:18,uint32_t:11,int32_t:5,uint8_t:1	a:1,r:2,w:32	0x00446160,0x00446240,0x004585a0,0x00458640,0x0046e290,0x00494ad0,0x004af720,0x004c88c0
+name:R2:out	0x8	7	float:19,int32_t*:3,uint8_t:1	a:1,r:1,w:21	0x00446240,0x0046e290,0x00494ad0,0x004af720,0x004c88c0,0x004df470,0x004e5760
+name:R2:out	0xc	4	float:14,uint8_t:1	a:1,w:14	0x00446240,0x004af720,0x004c88c0,0x004e5760
+name:R2:out	0x10	4	float:16,uint8_t:1	a:4,w:13	0x00446240,0x0046e290,0x004af720,0x004c88c0
+name:R2:out	0x14	4	float:13,uint8_t:1	a:1,w:13	0x00446240,0x0046e290,0x004af720,0x004c88c0
+name:R2:out	0x18	2	float:1,uint8_t:1	a:1,w:1	0x00446240,0x004af720
+name:R2:out	0x1c	2	float:1,uint8_t:1	a:1,w:1	0x00446240,0x004af720
+name:R2:out	0x20	2	float:4,uint8_t:1	a:4,w:1	0x00446240,0x004af720
+name:R2:out	0x24	2	float:1,uint8_t:1	a:1,w:1	0x00446240,0x004af720
+name:R2:out	0x28	3	float:1,uint8_t:1,int32_t:1	a:1,r:1,w:1	0x00446240,0x004af720,0x004d9350
+name:R2:out	0x2c	2	float:1,uint8_t:1	a:1,w:1	0x00446240,0x004af720
+name:R2:out	0x30	2	float:4,uint8_t:1	a:4,w:1	0x00446240,0x004af720
+name:R2:out	0x34	2	float:1,uint8_t:1	a:1,w:1	0x00446240,0x004af720
+name:R2:out	0x38	2	float:1,uint8_t:1	a:1,w:1	0x00446240,0x004af720
+name:R2:out	0x3c	2	float:1,uint8_t:1	a:1,w:1	0x00446240,0x004af720
+name:R2:out	0x40	2	float:4,uint8_t:1	a:4,w:1	0x00446240,0x004af720
+name:R2:out	0x44	2	float:1,uint8_t:1	a:1,w:1	0x00446240,0x004af720
+name:R2:out	0x48	2	float:1,uint8_t:1	a:1,w:1	0x00446240,0x004af720
+name:R2:out	0x4c	2	float:1,uint8_t:1	a:1,w:1	0x00446240,0x004af720
+name:R2:out	0x50	2	float:3,uint8_t:1	a:3,w:1	0x00446240,0x004af720
+name:R2:out	0x54	1	float:1	w:1	0x00446240
+name:R2:out	0x58	1	float:1	w:1	0x00446240
+name:R2:out	0x5c	1	float:1	w:1	0x00446240
 name:R2:out	0x5e	1	float:3	r:1,w:2	0x004d9350
 name:R2:out	0x8c	1	uint8_t:1	a:1	0x004af720
-name:R2:out	0x90	1	uint8_t:1	a:1	0x004af720
-name:R2:out	0x94	1	uint8_t:1	a:1	0x004af720
-name:R2:out	0x98	1	uint8_t:1	a:1	0x004af720
-name:R2:out	0x9c	1	uint8_t:1	a:1	0x004af720
-name:R2:out	0xa0	1	uint8_t:1	a:1	0x004af720
-name:R2:out	0xa4	1	uint8_t:1	a:1	0x004af720
+name:R2:out	0x90	2	float:1,uint8_t:1	a:1,w:1	0x00446240,0x004af720
+name:R2:out	0x94	2	float:1,uint8_t:1	a:1,w:1	0x00446240,0x004af720
+name:R2:out	0x98	2	float:1,uint8_t:1	a:1,w:1	0x00446240,0x004af720
+name:R2:out	0x9c	2	float:1,uint8_t:1	a:1,w:1	0x00446240,0x004af720
+name:R2:out	0xa0	2	float:1,uint8_t:1	a:1,w:1	0x00446240,0x004af720
+name:R2:out	0xa4	2	float:1,uint8_t:1	a:2	0x00446240,0x004af720
+name:R2:out	0xac	1	float:1	a:1	0x00446240
+name:R2:out	0xb8	1	float:3	a:3	0x00446240
 name:R2:out	0x200	1	uint16_t:1	w:1	0x00471890
 name:R2:out1	0x0	2	float:5	r:1,w:4	0x00492dc0,0x004de9c0
 name:R2:out1	0x4	2	float:3,uint32_t:2	r:1,w:4	0x00492dc0,0x004de9c0
@@ -4977,10 +5131,12 @@ name:R2:outMatrix	0x30	1	float:1	w:1	0x0048ae60
 name:R2:outMatrix	0x34	1	float:1	w:1	0x0048ae60
 name:R2:outMatrix	0x38	1	float:1	w:1	0x0048ae60
 name:R2:outMatrix	0x3c	1	float:1	w:1	0x0048ae60
+name:R2:outRow	0x0	1	uint8_t:1	a:1	0x004a61a0
 name:R2:outVec	0x0	1	float:1	w:1	0x0045b260
 name:R2:outVec	0x4	1	float:1	w:1	0x0045b260
 name:R2:outVec	0x8	1	float:1	w:1	0x0045b260
 name:R2:owner	0x4	2	void*:4	r:4	0x004a84b0,0x004b3f00
+name:R2:owner	0x8	1	IDirect3DDevice8*:1	r:1	0x0044f220
 name:R2:owner	0x74	3	uint8_t*:2,uint8_t *:1	r:3	0x004cd6f0,0x004ce290,0x004ce2e0
 name:R2:owner	0x1ac	2	void*:2	r:2	0x0046d440,0x0046de50
 name:R2:owner	0x1b0	1	uint32_t:1	r:1	0x00494e60
@@ -5031,17 +5187,19 @@ name:R2:p	0x6c	2	float:1,uint8_t*:1	r:1,w:1	0x0045b920,0x004cd4d0
 name:R2:p	0x70	1	float:1	w:1	0x0045b920
 name:R2:p	0x74	1	float:1	w:1	0x0045b920
 name:R2:p	0x78	1	float:1	w:1	0x0045b920
+name:R2:p	0x7a	1	uint16_t:1	r:1	0x0050ea5b
 name:R2:p	0x7c	1	float:1	w:1	0x0045b920
 name:R2:p	0x80	1	uint32_t:1	w:1	0x0045b920
 name:R2:p	0x84	1	float:1	w:1	0x0045b920
-name:R2:p	0x88	1	float:1	w:1	0x0045b920
+name:R2:p	0x88	2	float:1,uint16_t:1	w:2	0x0045b920,0x0050ea5b
 name:R2:p	0x8c	1	float:1	w:1	0x0045b920
 name:R2:p	0x90	1	float:1	w:1	0x0045b920
 name:R2:p	0x94	1	float:1	w:1	0x0045b920
 name:R2:p	0x98	1	float:1	w:1	0x0045b920
-name:R2:p	0x9c	1	uint32_t:1	w:1	0x0045b920
+name:R2:p	0x9c	2	uint32_t:1,uint16_t:1	w:2	0x0045b920,0x0050ea5b
 name:R2:p	0xa0	1	float:1	w:1	0x0045b920
 name:R2:p	0xa4	2	float:1,uint32_t:1	r:1,w:1	0x0045b920,0x004cd360
+name:R2:p	0x138	1	uint16_t:1	w:1	0x0050ea5b
 name:R2:p	0x2224	1	uint32_t:1	w:1	0x0048ed40
 name:R2:p	0x2228	1	uint32_t:1	w:1	0x0048ed40
 name:R2:p	0x222c	1	float:1	w:1	0x0048ed40
@@ -5138,6 +5296,8 @@ name:R2:params	0x18	1	const uint32_t:1	r:1	0x004e3850
 name:R2:params	0x1c	1	const uint32_t:1	r:1	0x004e3850
 name:R2:parent	0x16c	1	int32_t:2	r:1,w:1	0x00487650
 name:R2:parser	0x0	2	char:4	a:4	0x00455200,0x00456190
+name:R2:part	0x0	1	uint32_t:1	r:1	0x00495aa0
+name:R2:part	0x4	1	uint32_t:1	r:1	0x00495aa0
 name:R2:path	0x0	2	const char[?]:6	r:6	0x004fb810,0x004fb8a0
 name:R2:pb	0x0	2	uint32_t[?]:8,float:5,uint32_t:1	a:2,r:5,w:7	0x0048ac10,0x004afbd0
 name:R2:pb	0x4	2	float:4	r:1,w:3	0x0048ac10,0x004afbd0
@@ -5167,7 +5327,7 @@ name:R2:pb	0x98	1	float:2	w:2	0x004afbd0
 name:R2:pb	0x9c	1	uint32_t:2	w:2	0x004afbd0
 name:R2:pb	0xa0	1	float:2	w:2	0x004afbd0
 name:R2:pb	0xa4	1	float:2	w:2	0x004afbd0
-name:R2:pixel	0x0	3	uint32_t:4,uint8_t[?]:2	r:3,w:3	0x0050d3ed,0x0050daee,0x0050dd18
+name:R2:pixel	0x0	4	uint32_t:6,uint8_t[?]:2,uint16_t:2	r:5,w:5	0x004515f0,0x0050d3ed,0x0050daee,0x0050dd18
 name:R2:plane	0x0	3	float:3	r:2,w:1	0x004468a0,0x004fcc30,0x004fcd40
 name:R2:plane	0x4	3	float:4	r:3,w:1	0x004468a0,0x004fcc30,0x004fcd40
 name:R2:plane	0x8	3	float:3	r:2,w:1	0x004468a0,0x004fcc30,0x004fcd40
@@ -5261,31 +5421,40 @@ name:R2:rec	0x0	16	int32_t:12,uint8_t:7,uint32_t:4,void*:2	r:12,rw:3,w:10	0x0045
 name:R2:rec	0x1	2	uint8_t:2	r:1,w:1	0x004cb050,0x004d8e20
 name:R2:rec	0x2	3	uint8_t:6	r:2,w:4	0x00455200,0x004cb050,0x004d8e20
 name:R2:rec	0x3	2	uint8_t:3	w:3	0x00455200,0x004cb050
-name:R2:rec	0x4	17	int32_t:7,float:4,uint32_t:3,const char*:2,uint16_t:1,ObjRec_004ad3e0:1,Rec_0050ba49:1,Rec_0050bbe1:1,Rec_0050bd93:1	a:4,r:9,w:8	0x004513b0,0x004523d0,0x00455200,0x004727e0,0x0048b390,0x00492e20,0x004ad3e0,0x004c7b50
-name:R2:rec	0x8	16	ObjBlock_004ad3e0*:8,uint32_t:7,Sub_4b2e60*:7,int32_t:5,float:4,Inner_00457300*:4,uint8_t:3,float[3]:1,uint8_t*:1	a:1,r:28,w:11	0x004523d0,0x00455200,0x00457300,0x0045b260,0x004727e0,0x00472fc0,0x00492e20,0x004ad3e0
+name:R2:rec	0x4	18	int32_t:7,float:6,uint32_t:3,const char*:2,float[3]:2,uint16_t:1,ObjRec_004ad3e0:1,Rec_0050ba49:1,Rec_0050bbe1:1,Rec_0050bd93:1	a:6,r:10,w:9	0x004513b0,0x004523d0,0x00454ab0,0x00455200,0x004727e0,0x0048b390,0x00492e20,0x004ad3e0
+name:R2:rec	0x8	17	ObjBlock_004ad3e0*:8,uint32_t:7,Sub_4b2e60*:7,float:6,int32_t:5,Inner_00457300*:4,uint8_t:3,float[3]:1,uint8_t*:1	a:1,r:29,w:12	0x004523d0,0x00454ab0,0x00455200,0x00457300,0x0045b260,0x004727e0,0x00472fc0,0x00492e20
 name:R2:rec	0x9	1	uint8_t:3	r:1,w:2	0x00472fc0
 name:R2:rec	0xa	1	uint8_t:4	r:2,w:2	0x00472fc0
-name:R2:rec	0xc	11	int32_t:20,uint32_t:5,float:3,void*:1	r:23,w:6	0x004523d0,0x00457300,0x004727e0,0x00492e20,0x004ad3e0,0x004b2e60,0x004c6550,0x004cb050
-name:R2:rec	0x10	9	float:7,int32_t:2,uint32_t:1,uint8_t:1,void*:1	r:6,w:6	0x00457060,0x00458d50,0x004727e0,0x00492e20,0x004cb050,0x004ccc70,0x004e1660,0x004ea740
-name:R2:rec	0x14	3	float:3,int32_t:1	r:2,w:2	0x00492e20,0x004ccc70,0x004d9350
-name:R2:rec	0x16	3	int16_t:3	r:3	0x0050cf72,0x0050d3ed,0x0050daee
-name:R2:rec	0x18	4	int32_t:4,float:3,uint32_t:1	r:3,w:5	0x0045b920,0x00492e20,0x004ccc70,0x004d9350
+name:R2:rec	0xc	12	int32_t:20,uint32_t:5,float:5,void*:1	r:24,w:7	0x004523d0,0x00454ab0,0x00457300,0x004727e0,0x00492e20,0x004ad3e0,0x004b2e60,0x004c6550
+name:R2:rec	0x10	10	float:8,int32_t:2,uint32_t:1,uint8_t:1,void*:1	r:6,w:7	0x00454ab0,0x00457060,0x00458d50,0x004727e0,0x00492e20,0x004cb050,0x004ccc70,0x004e1660
+name:R2:rec	0x14	4	float:4,float[3]:2,int32_t:1	a:2,r:2,w:3	0x00454ab0,0x00492e20,0x004ccc70,0x004d9350
+name:R2:rec	0x16	4	int16_t:4	r:4	0x0050cf72,0x0050d3ed,0x0050d745,0x0050daee
+name:R2:rec	0x18	5	float:4,int32_t:4,uint32_t:1	r:3,w:6	0x00454ab0,0x0045b920,0x00492e20,0x004ccc70,0x004d9350
 name:R2:rec	0x1a	3	uint16_t:3	r:3	0x0050cfc2,0x0050d221,0x0050dfd4
-name:R2:rec	0x1c	4	float:2,uint8_t:2,uint32_t:1,int32_t:1	r:5,w:1	0x0045b920,0x00492e20,0x004ccc70,0x004d9710
+name:R2:rec	0x1c	5	float:3,uint8_t:2,uint32_t:1,int32_t:1	r:5,w:2	0x00454ab0,0x0045b920,0x00492e20,0x004ccc70,0x004d9710
 name:R2:rec	0x1d	1	uint8_t:2	w:2	0x004d9710
-name:R2:rec	0x20	3	float:4,int32_t:1	r:2,w:3	0x00492e20,0x004ccc70,0x004d9710
-name:R2:rec	0x24	5	uint32_t:3,float:2,float*:2,int32_t:1	r:5,w:3	0x00458360,0x00492e20,0x004ccc70,0x004d9710,0x004e1660
-name:R2:rec	0x28	2	int32_t:4,float:2	r:2,w:4	0x00492e20,0x004d9710
-name:R2:rec	0x2c	2	float:2,float[3]:1	a:1,w:2	0x0045b260,0x004d9710
-name:R2:rec	0x30	2	float:2,uint8_t:1	w:3	0x00492e20,0x004d9710
-name:R2:rec	0x34	1	float:2	w:2	0x004d9710
-name:R2:rec	0x38	1	float:2	w:2	0x004d9710
-name:R2:rec	0x3c	1	float:2	w:2	0x004d9710
-name:R2:rec	0x40	1	float:2	w:2	0x004d9710
-name:R2:rec	0x44	1	float:2	w:2	0x004d9710
-name:R2:rec	0x48	6	uint16_t:10,float:2	r:10,w:2	0x004d9710,0x0050ba49,0x0050bbe1,0x0050bd93,0x0050d530,0x0050d8a3
-name:R2:rec	0x4c	1	float:2	w:2	0x004d9710
-name:R2:rec	0x50	1	float:2	w:2	0x004d9710
+name:R2:rec	0x20	4	float:5,int32_t:1	r:2,w:4	0x00454ab0,0x00492e20,0x004ccc70,0x004d9710
+name:R2:rec	0x24	6	float:5,uint32_t:3,float[3]:2,float*:2,int32_t:1	a:2,r:6,w:5	0x00454ab0,0x00458360,0x00492e20,0x004ccc70,0x004d9710,0x004e1660
+name:R2:rec	0x28	3	float:7,int32_t:4	r:4,w:7	0x00454ab0,0x00492e20,0x004d9710
+name:R2:rec	0x2c	3	float:7,float[3]:1	a:1,r:2,w:5	0x00454ab0,0x0045b260,0x004d9710
+name:R2:rec	0x30	3	float:3,uint8_t:1	w:4	0x00454ab0,0x00492e20,0x004d9710
+name:R2:rec	0x34	2	float:8,float[3]:1	a:1,r:2,w:6	0x00454ab0,0x004d9710
+name:R2:rec	0x38	2	float:8	r:2,w:6	0x00454ab0,0x004d9710
+name:R2:rec	0x3c	2	float:7	r:1,w:6	0x00454ab0,0x004d9710
+name:R2:rec	0x40	2	float:2,uint32_t:1	w:3	0x00454ab0,0x004d9710
+name:R2:rec	0x44	2	float:4	w:4	0x00454ab0,0x004d9710
+name:R2:rec	0x48	7	uint16_t:10,float:2,uint8_t:1,uint8_t[8]:1	r:10,w:4	0x00454ab0,0x004d9710,0x0050ba49,0x0050bbe1,0x0050bd93,0x0050d530,0x0050d8a3
+name:R2:rec	0x49	1	uint8_t:1	w:1	0x00454ab0
+name:R2:rec	0x4a	1	uint8_t:1	w:1	0x00454ab0
+name:R2:rec	0x4b	1	uint8_t:1	w:1	0x00454ab0
+name:R2:rec	0x4c	2	float:2,uint8_t:1	w:3	0x00454ab0,0x004d9710
+name:R2:rec	0x4d	1	uint8_t:1	w:1	0x00454ab0
+name:R2:rec	0x4e	1	uint8_t:1	w:1	0x00454ab0
+name:R2:rec	0x4f	1	uint8_t:1	w:1	0x00454ab0
+name:R2:rec	0x50	2	uint8_t:2,float:2	w:4	0x00454ab0,0x004d9710
+name:R2:rec	0x51	1	uint8_t:1	w:1	0x00454ab0
+name:R2:rec	0x52	1	uint8_t:1	w:1	0x00454ab0
+name:R2:rec	0x53	1	uint8_t:1	w:1	0x00454ab0
 name:R2:rec	0x54	1	float:2	w:2	0x004d9710
 name:R2:rec	0x58	1	float:2	w:2	0x004d9710
 name:R2:rec	0x5c	1	float:2	w:2	0x004d9710
@@ -5293,7 +5462,7 @@ name:R2:rec	0x60	6	uint16_t:5,float:2	r:5,w:2	0x004d9710,0x0050ba49,0x0050bbe1,0
 name:R2:rec	0x62	5	uint16_t:5	r:5	0x0050ba49,0x0050bbe1,0x0050bd93,0x0050d530,0x0050d8a3
 name:R2:rec	0x64	1	float:2	w:2	0x004d9710
 name:R2:rec	0x68	1	float:1	w:1	0x004d9350
-name:R2:rec	0x6b	2	uint8_t:2	r:2	0x0050d3ed,0x0050daee
+name:R2:rec	0x6b	3	uint8_t:3	r:3	0x0050d3ed,0x0050d745,0x0050daee
 name:R2:rec	0x6f	1	uint32_t:3	r:1,rw:1,w:1	0x004d9350
 name:R2:rec	0x74	1	uint8_t:1	r:1	0x0048b390
 name:R2:rec	0x7a	1	uint16_t:2	r:2	0x0050c0fb
@@ -5302,7 +5471,7 @@ name:R2:rec	0x88	3	uint16_t:6	r:6	0x0050ba49,0x0050bbe1,0x0050bd93
 name:R2:rec	0x8a	3	uint16_t:3	r:3	0x0050ba49,0x0050bbe1,0x0050bd93
 name:R2:rec	0x90	1	int32_t:1	w:1	0x004c2c70
 name:R2:rec	0x9c	3	uint16_t:3	r:3	0x0050ba49,0x0050bbe1,0x0050bd93
-name:R2:rec	0xcc	5	int16_t:5	r:5	0x0050d3ed,0x0050d530,0x0050d8a3,0x0050daee,0x0050dd18
+name:R2:rec	0xcc	6	int16_t:6	r:6	0x0050d3ed,0x0050d530,0x0050d745,0x0050d8a3,0x0050daee,0x0050dd18
 name:R2:rec	0xfc	1	int32_t:1	w:1	0x004c2c70
 name:R2:rec	0x100	1	int32_t:1	w:1	0x004c2c70
 name:R2:rec	0x138	3	uint16_t:3	r:3	0x0050ba49,0x0050bbe1,0x0050bd93
@@ -5312,7 +5481,7 @@ name:R2:rec	0x158	1	uint32_t:2	r:2	0x00458270
 name:R2:rec	0x168	1	int32_t:2	r:1,w:1	0x00487650
 name:R2:rec	0x170	1	int32_t:4	r:2,w:2	0x00487650
 name:R2:rec	0x174	1	uint8_t:1	w:1	0x0048b1f0
-name:R2:rec	0x176	3	int16_t:3	r:3	0x0050cf72,0x0050d3ed,0x0050daee
+name:R2:rec	0x176	4	int16_t:4	r:4	0x0050cf72,0x0050d3ed,0x0050d745,0x0050daee
 name:R2:rec	0x178	1	uint8_t *:1	r:1	0x0048aba0
 name:R2:rec	0x180	1	uint32_t:1	r:1	0x00458270
 name:R2:rec	0x190	1	uint8_t:1	w:1	0x0048b1f0
@@ -5328,11 +5497,12 @@ name:R2:record	0x0	11	uint32_t:19,uint16_t:1,uint32_t[?]:1	a:1,r:17,rw:1,w:2	0x0
 name:R2:record	0x2	1	uint16_t:1	r:1	0x00452ca0
 name:R2:record	0x3	1	uint8_t:8	r:1,rw:6,w:1	0x004d8fe0
 name:R2:record	0x4	12	Unknown_0066b188:7,const char*:3,uint8_t:2,uint16_t:1,Unknown_0066b2f0:1,uint32_t:1	a:8,r:5,w:2	0x00452ca0,0x00459330,0x004d4fd0,0x00502e90,0x00502ec0,0x00502ef0,0x00502f20,0x00503040
-name:R2:record	0x8	2	uint32_t:2	r:1,w:1	0x004d8fe0,0x0050a280
-name:R2:record	0xc	1	uint32_t:1	w:1	0x0050a280
+name:R2:record	0x8	3	uint32_t:2,uint8_t *:1	r:2,w:1	0x00468ef0,0x004d8fe0,0x0050a280
+name:R2:record	0xc	2	int32_t:1,uint32_t:1	r:1,w:1	0x00468ef0,0x0050a280
 name:R2:record	0x1a	3	uint16_t:3	r:3	0x0050d083,0x0050d0fa,0x0050d178
+name:R2:record	0x28	1	uint32_t:1	r:1	0x004515f0
 name:R2:record	0x34	1	uint32_t:1	w:1	0x0050a280
-name:R2:record	0x38	1	uint32_t:1	w:1	0x0050a280
+name:R2:record	0x38	2	IDirect3DBaseTexture8*:1,uint32_t:1	r:1,w:1	0x004515f0,0x0050a280
 name:R2:record	0x3c	1	uint32_t:1	w:1	0x0050a280
 name:R2:record	0x40	1	uint8_t[0xc]:1	a:1	0x0050a280
 name:R2:record	0x4c	1	uint32_t:1	w:1	0x0050a280
@@ -5345,9 +5515,15 @@ name:R2:record	0x170	1	uint32_t:1	r:1	0x00459600
 name:R2:record	0x174	1	Entry_00459600*:1	a:1	0x00459600
 name:R2:record	0x198	1	uint32_t:1	rw:1	0x00454290
 name:R2:records	0x0	1	const WeatherStateRecord[?]:3	r:3	0x004c7b50
+name:R2:recp	0x8	1	uint32_t:1	r:1	0x004b5ba0
+name:R2:recp	0xc	1	int32_t:1	r:1	0x004b5ba0
 name:R2:recs	0x0	1	uint32_t[16]:3	a:1,r:2	0x00467b50
 name:R2:recs	0x20	1	uint32_t:1	r:1	0x00467b50
 name:R2:recs	0x24	1	uint32_t:2	r:2	0x00467b50
+name:R2:rect	0x0	1	int32_t:1	w:1	0x004a61a0
+name:R2:rect	0x4	1	int32_t:1	w:1	0x004a61a0
+name:R2:rect	0x8	1	int32_t:2	w:2	0x004a61a0
+name:R2:rect	0xc	1	int32_t:2	w:2	0x004a61a0
 name:R2:rectInput	0x0	1	uint32_t[?]:1	r:1	0x004af720
 name:R2:renderer	0x8	2	IDirect3DDevice8*:4	r:4	0x00488c60,0x004c86d0
 name:R2:renderer	0x534	2	int32_t:1,uint32_t:1	w:2	0x00488c60,0x004c86d0
@@ -5358,6 +5534,9 @@ name:R2:res	0x0	1	const float:1	r:1	0x00494690
 name:R2:res	0x4	1	const float:1	r:1	0x00494690
 name:R2:res	0x8	1	const float:1	r:1	0x00494690
 name:R2:residue	0x0	1	const uint8_t[?]:1	r:1	0x004cb100
+name:R2:rgb	0x0	1	float:7	r:3,w:4	0x00454ab0
+name:R2:rgb	0x4	1	float:7	r:3,w:4	0x00454ab0
+name:R2:rgb	0x8	1	float:7	r:3,w:4	0x00454ab0
 name:R2:rj	0x8	1	TabSub_00467b50*:3	r:3	0x00467b50
 name:R2:rj	0xc	1	uint32_t:1	r:1	0x00467b50
 name:R2:root	0x1b0	2	uint32_t:2	r:2	0x0044e7e0,0x0045fb70
@@ -5378,6 +5557,8 @@ name:R2:row2	0xc	1	uint32_t:1	w:1	0x00485080
 name:R2:row2	0x10	1	uint32_t:1	w:1	0x00485080
 name:R2:row2	0x14	1	uint32_t:1	w:1	0x00485080
 name:R2:row2	0x18	1	uint32_t:1	w:1	0x00485080
+name:R2:rowA	0x0	1	uint16_t:1	w:1	0x004a61a0
+name:R2:rowB	0x0	1	uint16_t:1	w:1	0x004a61a0
 name:R2:rowFill	0x0	1	int32_t[?]:3	r:1,w:2	0x004e9ad0
 name:R2:rp	0xbc	1	float:1	r:1	0x004d7920
 name:R2:rp	0xc0	1	float:1	r:1	0x004d7920
@@ -5408,67 +5589,73 @@ name:R2:s0	0x8	1	uint8_t:1	r:1	0x00472fc0
 name:R2:s0	0xa	1	uint8_t:2	r:2	0x00472fc0
 name:R2:s32	0x0	1	const uint32_t[?]:1	r:1	0x00474d90
 name:R2:s5	0x0	1	uint32_t:1	w:1	0x00453630
+name:R2:scene	0x1b0	2	uint32_t:2	r:2	0x00460f10,0x00468ef0
+name:R2:scene	0x1b4	2	Node_00460f10 *:1,uint8_t *:1	r:2	0x00460f10,0x00468ef0
+name:R2:scene	0x204	2	int32_t *:2	r:2	0x00460f10,0x00468ef0
+name:R2:scene	0x20c	2	int32_t *:2	r:2	0x00460f10,0x00468ef0
 name:R2:secondMatrix	0x0	1	uint32_t[?]:1	r:1	0x0046fdc0
-name:R2:self	0x0	182	const void*:60,uint32_t:60,uint32_t[?]:32,int32_t:27,uint8_t:24,Unknown_004bea10_Owner*:10,void*[0x10]:9,IDirectInputDevice8A*:8,Unknown_00487650_Rec[0x19]:6,uint8_t[?]:3,void*:2,Node_00464180*:2,float:2,uint8_t*:2,Slot_0048de30[25]:2,Slot_0048e020[25]:2,uint8_t *:2,uint32_t[8]:1,uint32_t[10]:1,const uint8_t*:1,MeshHolder_0046d440*:1,Group_0046de50*[20]:1,uint8_t*[20]:1,uint32_t[0x362]:1,Tex_004727e0*[26]:1,void:1,uint32_t[4]:1,uint32_t[3]:1,const uint32_t*:1	a:23,r:71,w:171	0x00446a80,0x00446b20,0x00448090,0x00448120,0x00448fd0,0x00449060,0x00449380,0x00449400
-name:R2:self	0x4	114	int32_t:59,uint32_t:27,uint8_t*:25,uint8_t:20,void*:14,void**:10,uint32_t*:6,Owner_00466820*:4,CountedString:4,uint32_t[?]:4,Renderer_004c86d0*:4,ListNode*:3,HeapNode*:3,Unknown_004a4810_Link*:3,Unknown_004b0a0Owner*:3,VertexNode_00459a40*:2,Object_0046c810*:2,float:2,const uint8_t*:2,Owner_0049f270*:2,Rec12_004c9060*:2,Owner_0045b260*:1,Unknown_00464fb0_State*:1,Unknown_00465b60_Table*:1,Unknown_00465e00_Inner*:1,Table_00467b50*:1,Group_0046d440*[20]:1,Unknown_00485ae0Obj*[1]:1,Unknown_004d8e20_Mode*:1,Obj_004d9350*:1	a:2,r:129,w:79	0x00446a80,0x00448090,0x00448fd0,0x00449380,0x0044e0a0,0x0044e6f0,0x0044e750,0x00459400
+name:R2:seg	0x7a	1	uint16_t:1,const uint8_t:1	a:1,r:1	0x0050c18a
+name:R2:self	0x0	184	const void*:60,uint32_t:60,uint32_t[?]:32,int32_t:29,uint8_t:25,uint8_t[?]:10,Unknown_004bea10_Owner*:10,void*[0x10]:9,IDirectInputDevice8A*:8,Unknown_00487650_Rec[0x19]:6,void*:2,Node_00464180*:2,float:2,uint8_t*:2,Slot_0048de30[25]:2,Slot_0048e020[25]:2,uint8_t *:2,uint32_t[8]:1,uint32_t[10]:1,const uint8_t*:1,MeshHolder_0046d440*:1,Group_0046de50*[20]:1,uint8_t*[20]:1,uint32_t[0x362]:1,Tex_004727e0*[26]:1,void:1,uint32_t[4]:1,uint32_t[3]:1,const uint32_t*:1	a:25,r:72,w:178	0x00446a80,0x00446b20,0x00448090,0x00448120,0x00448fd0,0x00449060,0x00449380,0x00449400
+name:R2:self	0x4	117	int32_t:60,uint32_t:27,uint8_t*:25,uint8_t:20,void*:16,void**:10,uint32_t*:6,Owner_00466820*:4,CountedString:4,uint32_t[?]:4,Renderer_004c86d0*:4,ListNode*:3,HeapNode*:3,Unknown_004a4810_Link*:3,Unknown_004b0a0Owner*:3,VertexNode_00459a40*:2,Object_0046c810*:2,float:2,const uint8_t*:2,Owner_0049f270*:2,Rec12_004c9060*:2,Owner_0045b260*:1,Unknown_00464fb0_State*:1,Unknown_00465b60_Table*:1,Unknown_00465e00_Inner*:1,Table_00467b50*:1,Group_0046d440*[20]:1,Unknown_00485ae0Obj*[1]:1,Unknown_004d8e20_Mode*:1,Obj_004d9350*:1	a:2,r:131,w:80	0x00446a80,0x00448090,0x00448fd0,0x00449380,0x0044a280,0x0044e0a0,0x0044e6f0,0x0044e750
 name:R2:self	0x5	19	uint8_t:19	w:19	0x00446a80,0x00448090,0x00448fd0,0x00449380,0x0044e0a0,0x0044e750,0x0045a6e0,0x0045ac90
 name:R2:self	0x6	1	uint16_t:1	w:1	0x004d6460
-name:R2:self	0x8	127	uint32_t:93,const char*:33,int32_t:31,const uint8_t*:18,void*:18,Table_0045b260*:13,IDirect3DDevice8*:11,void**:6,Table_0045b1e0*:5,Unknown_004715c0_File*:4,Stream_00471890*:4,uint8_t:4,Rec12_004c9060*:4,Unknown_0045b070_Tables*:3,float:3,Table_0045b190*:3,Rec_004aa890[0x226]:3,uint8_t**:2,Object_0046c810*:2,Unknown_0047f330_Item*[21]:2,uint32_t*:2,float[16]:1,SlotArrays_0045ad10*:1,Unknown_0045b000_Record**:1,Unknown_0045b4a0_Table*:1,int:1,Rec_004ab790[8]:1,uint32_t[0x15]:1	a:5,r:147,rw:4,w:115	0x00446a80,0x00448090,0x00448fd0,0x00449380,0x0044a510,0x0044c480,0x0044cad0,0x0044cb20
+name:R2:self	0x8	128	uint32_t:93,const char*:33,int32_t:31,void*:19,const uint8_t*:18,Table_0045b260*:13,IDirect3DDevice8*:11,void**:6,Table_0045b1e0*:5,Unknown_004715c0_File*:4,Stream_00471890*:4,uint8_t:4,Rec12_004c9060*:4,Unknown_0045b070_Tables*:3,float:3,Table_0045b190*:3,Rec_004aa890[0x226]:3,uint8_t**:2,Object_0046c810*:2,Unknown_0047f330_Item*[21]:2,uint32_t*:2,float[16]:1,SlotArrays_0045ad10*:1,Unknown_0045b000_Record**:1,Unknown_0045b4a0_Table*:1,int:1,Rec_004ab790[8]:1,uint32_t[0x15]:1	a:5,r:147,rw:4,w:116	0x00446a80,0x00448090,0x00448fd0,0x00449380,0x0044a510,0x0044c480,0x0044cad0,0x0044cb20
 name:R2:self	0x9	1	uint8_t:5	r:3,w:2	0x00481980
 name:R2:self	0xa	1	uint8_t:5	r:2,w:3	0x00481980
-name:R2:self	0xc	121	uint32_t:81,int32_t:58,void*:11,TreeNode*:10,Node_0049f300*:7,uint8_t*:7,Unknown_0048ec40_Owner*:4,int32_t*:3,Unknown_0045e790_Entry*:2,IUnknown_*:2,Rec12_004c9060*:2,const void*:2,Unknown_464b00_Inner*:1,uint8_t *:1,uint8_t:1,Unknown_0047f3a0_Item*[20]:1,Unknown_0047f3c0_Item*[20]:1	a:4,r:104,rw:1,w:85	0x00446a80,0x00448090,0x00448fd0,0x00449380,0x0044c480,0x0044e0a0,0x0044e750,0x00450ff0
+name:R2:self	0xc	123	uint32_t:86,int32_t:58,void*:12,TreeNode*:10,Node_0049f300*:7,uint8_t*:7,Unknown_0048ec40_Owner*:4,int32_t*:3,Unknown_0045e790_Entry*:2,IUnknown_*:2,Rec12_004c9060*:2,const void*:2,Unknown_464b00_Inner*:1,uint8_t *:1,uint8_t:1,Unknown_0047f3a0_Item*[20]:1,Unknown_0047f3c0_Item*[20]:1	a:4,r:108,rw:1,w:87	0x00446a80,0x00448090,0x00448fd0,0x00449380,0x0044c480,0x0044e0a0,0x0044e750,0x00450b20
 name:R2:self	0xd	1	uint8_t:1	w:1	0x004d5030
 name:R2:self	0xe	2	uint8_t:2	r:1,w:1	0x004d4f20,0x004d4f80
 name:R2:self	0xf	1	char[0x80]:1	a:1	0x004d5030
-name:R2:self	0x10	67	uint32_t:31,int32_t:18,uint8_t:16,void*:7,uint8_t*:4,IUnknown_*:2,int:1,void**:1,int32_t**:1,uint16_t:1	a:2,r:31,w:49	0x00446a80,0x00448090,0x00448fd0,0x00449380,0x0044a4f0,0x0044a510,0x0044e0a0,0x0044e750
+name:R2:self	0x10	69	uint32_t:31,int32_t:19,uint8_t:17,void*:7,uint8_t*:4,IUnknown_*:2,int:1,void**:1,int32_t**:1,uint16_t:1	a:2,r:31,w:51	0x00446a80,0x00448090,0x00448fd0,0x00449380,0x0044a280,0x0044a4f0,0x0044a510,0x0044e0a0
 name:R2:self	0x11	2	uint8_t:2	r:1,w:1	0x0045a070,0x0045a330
 name:R2:self	0x12	2	char[1]:5,uint8_t:1,char:1	a:3,w:4	0x0045a070,0x0045a490
-name:R2:self	0x14	52	const char*:19,uint32_t:16,int32_t:8,int32_t*:8,void*:5,Item_004e3850*:5,uint8_t:4,IUnknown_*:2,int32_t**:2,float[3]:1,float:1,uint8_t*:1,void**:1	a:3,r:27,w:43	0x00446a80,0x00448090,0x00448fd0,0x00449380,0x0044a4f0,0x0044a510,0x0044e0a0,0x0044e750
-name:R2:self	0x18	39	uint32_t:13,int32_t*:11,void*:8,int32_t:7,uint8_t*:2,int16_t*:2,uint32_t[16]:1,float:1,uint8_t *:1,Rec_004e1660*:1,uint8_t:1	a:3,r:17,w:28	0x004505f0,0x00454370,0x00459730,0x0045ad10,0x0045afe0,0x0045b000,0x0045c120,0x0045df90
-name:R2:self	0x1c	32	uint32_t:18,int32_t*:14,uint16_t:6,int32_t:4,void*:4,BlockSlot[22]:3,float:2,int32_t[5]:2,Slot_004a4b50[22]:2,uint32_t[6]:1,void**:1	a:4,r:24,rw:1,w:28	0x0044cb00,0x0044e6f0,0x004505f0,0x00454370,0x00459730,0x0045c120,0x0045df90,0x0045e4b0
-name:R2:self	0x20	34	uint32_t:16,Key_004e4150**:11,uint8_t:9,void**:9,void*:6,uint32_t*:6,int32_t*:4,int32_t:3,uint32_t[8]:2,int:2,StateCache_ee7b0*:2,const int32_t*:1,Cache_004ef790*:1	a:4,r:33,w:35	0x004505f0,0x00459750,0x004597f0,0x0045c120,0x0045c200,0x0045c290,0x0045e4b0,0x00465c70
+name:R2:self	0x14	56	uint32_t:26,const char*:19,int32_t:9,int32_t*:8,void*:5,Item_004e3850*:5,uint8_t:4,IUnknown_*:2,int32_t**:2,float[3]:1,float:1,uint8_t *:1,uint8_t*:1,void**:1	a:4,r:31,w:50	0x00446a80,0x00448090,0x00448fd0,0x00449380,0x0044a280,0x0044a4f0,0x0044a510,0x0044e0a0
+name:R2:self	0x18	41	uint32_t:13,int32_t*:11,int32_t:8,void*:8,uint8_t*:2,WeatherParams:2,int16_t*:2,uint32_t[16]:1,float:1,uint8_t *:1,Rec_004e1660*:1,uint8_t:1	a:3,r:19,w:29	0x0044a280,0x004505f0,0x00454370,0x00459730,0x0045ad10,0x0045afe0,0x0045b000,0x0045c120
+name:R2:self	0x1c	33	uint32_t:18,int32_t*:14,uint16_t:6,int32_t:4,void*:4,BlockSlot[22]:3,float:2,int32_t[5]:2,Slot_004a4b50[22]:2,uint32_t[6]:1,uint8_t:1,void**:1	a:5,r:24,rw:1,w:28	0x0044cb00,0x0044e6f0,0x004505f0,0x00454370,0x00459730,0x0045c120,0x0045df90,0x0045e4b0
+name:R2:self	0x20	36	uint32_t:16,Key_004e4150**:11,uint8_t:9,void**:9,void*:6,uint32_t*:6,int32_t:4,int32_t*:4,uint32_t[8]:2,int:2,StateCache_ee7b0*:2,char[0x1fc]:1,const int32_t*:1,Cache_004ef790*:1	a:5,r:34,w:35	0x004505f0,0x00454800,0x00459750,0x004597f0,0x0045c120,0x0045c200,0x0045c290,0x0045e4b0
 name:R2:self	0x21	1	uint8_t:5	w:5	0x004505f0
 name:R2:self	0x22	1	uint8_t:2	w:2	0x004505f0
-name:R2:self	0x24	35	void*:15,uint32_t:13,int32_t:8,Unknown_00450ec0_Entry*:7,ResourceSlot*:2,TexRec_004513b0*:2,TextureManager*:2,uint8_t*:2,float:2,uint8_t *:2,uint8_t[0x60]:1,float*:1	a:5,r:35,w:17	0x00450ec0,0x00450ff0,0x00451220,0x004513b0,0x004514f0,0x00451540,0x00451b20,0x004597f0
+name:R2:self	0x24	37	void*:15,uint32_t:13,int32_t:9,Unknown_00450ec0_Entry*:7,ResourceSlot*:2,TexRec_004513b0*:2,TextureManager*:2,TCM_Record*:2,uint8_t*:2,float:2,uint8_t *:2,uint8_t[0x60]:1,float*:1	a:5,r:38,w:17	0x00450ec0,0x00450ff0,0x00451220,0x004513b0,0x004514f0,0x00451540,0x004515f0,0x00451b20
 name:R2:self	0x26	1	uint8_t:1	w:1	0x0045c200
-name:R2:self	0x28	34	uint32_t:12,float:9,void*:6,Rec_004e8b50*:6,int32_t:4,FreeElem38_004dfaf0*:4,TextureRef*:3,uint32_t*:3,uint8_t*:3,Releasable_004eb480**:3,const char*:1,void *:1,Source_004ef790*:1	a:1,r:35,w:20	0x004505f0,0x00450ff0,0x00451370,0x0045c120,0x00463160,0x00465c70,0x0046c810,0x0046dfd0
-name:R2:self	0x2c	23	uint32_t:8,uint32_t*:7,FreeElem38_004dfaf0*:4,int32_t*:3,void*:3,Releasable**:2,SkyCache_0046ece0*:2,uint32_t[0x40]:1,uint8_t:1,void *:1,int32_t:1,float:1	a:2,r:15,w:17	0x00450e90,0x00450ec0,0x00450ff0,0x00459770,0x0045c120,0x00465c70,0x0046c810,0x0046ece0
-name:R2:self	0x30	27	float:11,int32_t:10,uint32_t:6,IUnknown_*:2,Slot_0046c810[50]:1,uint32_t[0x80]:1,Object_0046e000*[0x80]:1,uint32_t[16]:1,uint8_t:1,uint32_t[25]:1,void:1,void*:1	a:6,r:17,w:14	0x0044e6f0,0x00450ff0,0x00451220,0x0045c120,0x0046c810,0x0046dfd0,0x0046e000,0x0046ece0
-name:R2:self	0x34	23	int32_t:18,uint32_t:6,uint32_t[0x100]:3,float:3,IUnknown_*:2,int32_t[0x100]:1,int8_t:1,void*:1,int32_t*:1	a:1,r:24,w:11	0x0044d290,0x0044d3b0,0x0044d440,0x004505f0,0x00450ff0,0x00451370,0x0045c120,0x00485000
-name:R2:self	0x38	24	int32_t:15,uint32_t:7,float:5,IDirect3DTexture8*:4,uint32_t*:3,CountedTable_004dfaf0*:3,IUnknown_*:2,uint8_t*:1,void*[21]:1,void*:1	a:4,r:24,w:14	0x004505f0,0x00450e90,0x00450ff0,0x0045c120,0x00462b00,0x00463160,0x004726f0,0x0047fac0
-name:R2:self	0x3c	20	uint32_t:7,float:4,int32_t:4,uint32_t*:3,CountedTable_004dfaf0*:3,int32_t**:2,int32_t*:2,Record_004eb480*:2,uint8_t[4]:1,void**:1,float**:1	a:4,r:14,w:12	0x00450ff0,0x0045c120,0x004726f0,0x00485000,0x004bea10,0x004cb100,0x004d4800,0x004d4c50
-name:R2:self	0x40	16	int32_t:22,uint32_t:4,uint16_t:2,uint8_t*:2,uint8_t[4]:1,void*:1	a:1,r:15,rw:2,w:14	0x00450ff0,0x0045c120,0x0045df90,0x0045e740,0x004726f0,0x004bea10,0x004cb100,0x004d4800
-name:R2:self	0x42	3	uint8_t:2,uint16_t:1	r:1,w:2	0x004cb100,0x004d4800,0x004d4d50
-name:R2:self	0x44	23	Unknown_004d8c30Entry*:23,uint32_t:9,void*:6,uint32_t*:6,int32_t:5,uint16_t:3,float:2,int32_t*:2,uint8_t[1]:1,Rec44_004d9350*:1	a:6,r:30,rw:1,w:21	0x0044e6f0,0x00450ec0,0x00450ff0,0x0045c120,0x0045e740,0x0046fdc0,0x004afbd0,0x004bea10
+name:R2:self	0x28	36	uint32_t:12,float:10,uint8_t*:7,void*:6,Rec_004e8b50*:6,int32_t:4,FreeElem38_004dfaf0*:4,TextureRef*:3,uint32_t*:3,Releasable_004eb480**:3,const char*:1,void *:1,Source_004ef790*:1	a:1,r:38,w:22	0x004505f0,0x00450b20,0x00450ff0,0x00451370,0x0045c120,0x00463160,0x00465c70,0x0046c810
+name:R2:self	0x2c	24	uint32_t:8,uint32_t*:7,FreeElem38_004dfaf0*:4,int32_t*:3,void*:3,Releasable**:2,SkyCache_0046ece0*:2,float:2,uint32_t[0x40]:1,uint8_t:1,void *:1,int32_t:1	a:2,r:15,w:18	0x00450e90,0x00450ec0,0x00450ff0,0x00459770,0x0045c120,0x00465c70,0x0046c810,0x0046ece0
+name:R2:self	0x30	29	float:12,int32_t:10,uint32_t:6,float[25]:4,IUnknown_*:2,Slot_0046c810[50]:1,uint32_t[0x80]:1,Object_0046e000*[0x80]:1,uint32_t[16]:1,uint8_t:1,uint32_t[25]:1,void:1,void*:1	a:7,r:18,w:17	0x0044e6f0,0x00450ff0,0x00451220,0x0045c120,0x0046c810,0x0046dfd0,0x0046e000,0x0046ece0
+name:R2:self	0x34	25	int32_t:18,uint32_t:8,uint32_t[0x100]:3,float:3,IUnknown_*:2,uint8_t:2,int32_t[0x100]:1,int8_t:1,void*:1,int32_t*:1	a:1,r:26,w:13	0x0044d290,0x0044d3b0,0x0044d440,0x004505f0,0x00450b20,0x00450ff0,0x00451370,0x0045c120
+name:R2:self	0x38	25	int32_t:16,uint32_t:7,float:5,IDirect3DTexture8*:4,uint32_t*:3,CountedTable_004dfaf0*:3,IUnknown_*:2,uint8_t*:1,void*[21]:1,void*:1	a:4,r:24,w:15	0x004505f0,0x00450e90,0x00450ff0,0x0045c120,0x00462b00,0x00463160,0x004726f0,0x0047fac0
+name:R2:self	0x3c	21	uint32_t:7,int32_t:5,float:4,uint32_t*:3,CountedTable_004dfaf0*:3,int32_t**:2,int32_t*:2,Record_004eb480*:2,uint8_t[4]:1,void**:1,float**:1	a:4,r:14,w:13	0x00450ff0,0x0045c120,0x004726f0,0x00485000,0x004bea10,0x004cb100,0x004d4800,0x004d4c50
+name:R2:self	0x40	18	int32_t:22,uint32_t:6,uint16_t:2,uint8_t*:2,uint8_t[4]:1,uint8_t:1,void*:1	a:1,r:16,rw:2,w:16	0x00450b20,0x00450ff0,0x0045c120,0x0045df90,0x0045e740,0x004726f0,0x004bea10,0x004cb100
+name:R2:self	0x41	1	uint8_t:1	w:1	0x004ddcf0
+name:R2:self	0x42	4	uint8_t:3,uint16_t:1	r:1,w:3	0x004cb100,0x004d4800,0x004d4d50,0x004ddcf0
+name:R2:self	0x44	25	Unknown_004d8c30Entry*:23,uint32_t:9,void*:9,int32_t:6,uint32_t*:6,uint16_t:3,float:2,int32_t*:2,uint8_t[1]:1,Rec44_004d9350*:1	a:6,r:31,rw:1,w:24	0x0044e6f0,0x00450ec0,0x00450ff0,0x0045c120,0x0045e740,0x0046fdc0,0x00470910,0x004afbd0
 name:R2:self	0x46	3	uint16_t:3	r:1,w:2	0x004cb100,0x004d4800,0x004d4d70
-name:R2:self	0x48	27	Unknown_004d8e20_Rec*:16,uint32_t*:14,void*:6,float:5,uint8_t*:4,int32_t:4,int32_t*:4,uint32_t:3,uint16_t:3,Unknown_004d9f30_Rec*:3,char:2,Rec48_004d9350*:2,char[3]:1	a:2,r:43,w:22	0x0044f4f0,0x0045c120,0x004726f0,0x004afbd0,0x004bea10,0x004c86d0,0x004cb100,0x004d4800
+name:R2:self	0x48	28	Unknown_004d8e20_Rec*:16,uint32_t*:14,void*:6,float:5,uint8_t*:4,int32_t:4,void**:4,int32_t*:4,uint32_t:3,uint16_t:3,Unknown_004d9f30_Rec*:3,char:2,Rec48_004d9350*:2,char[3]:1	a:2,r:44,w:25	0x0044f4f0,0x0045c120,0x004726f0,0x004afbd0,0x004bea10,0x004c86d0,0x004cb100,0x004d4800
 name:R2:self	0x49	1	char:1	w:1	0x0044f4f0
 name:R2:self	0x4a	4	uint16_t:3,char:1	r:1,w:3	0x0044f4f0,0x004cb100,0x004d4800,0x004d4d70
 name:R2:self	0x4b	1	char[0x100]:4	a:2,r:2	0x0044f4f0
-name:R2:self	0x4c	16	uint32_t:8,uint32_t*:6,int32_t:3,uint16_t:2,int32_t*:2,uint8_t:1,void*:1	a:1,r:12,w:10	0x0045c120,0x0046f540,0x004726f0,0x004bea10,0x004cb100,0x004d4800,0x004d4d70,0x004d8940
+name:R2:self	0x4c	18	uint32_t:8,uint32_t*:6,int32_t:3,void*:3,CockpitRenderContext*:2,uint16_t:2,int32_t*:2,uint8_t:1	a:1,r:14,w:12	0x0045c120,0x0046f540,0x0046ff30,0x004726f0,0x004bea10,0x004cb100,0x004d4800,0x004d4d70
 name:R2:self	0x4e	3	uint16_t:2,uint8_t:1	r:1,w:2	0x004cb100,0x004d4800,0x004d4d70
-name:R2:self	0x50	14	int32_t:5,float:5,void*:4,int32_t**:4,uint32_t:3,uint8_t*:2,uint8_t:1,void**:1	a:1,r:13,w:11	0x0045c120,0x004726f0,0x004bea10,0x004cb100,0x004d4800,0x004d8940,0x004d8a40,0x004db960
+name:R2:self	0x50	15	int32_t:5,void*:5,float:5,int32_t**:4,uint32_t:3,uint8_t*:2,uint8_t:1,void**:1	a:1,r:13,w:12	0x0045c120,0x004726f0,0x004bea10,0x004cb100,0x004d4800,0x004d8940,0x004d8a40,0x004db960
 name:R2:self	0x51	2	uint8_t:2	r:2	0x0046de50,0x0046ded0
-name:R2:self	0x54	18	int32_t:12,uint32_t:6,int32_t**:4,uint8_t:2,Obj_004d4bc0*:2,Unknown_004d4dc0_List*:2,Unknown_004d4b50Sink*:1,void**:1	a:1,r:21,w:8	0x0046de50,0x0046ded0,0x0046fda0,0x004afbd0,0x004bea10,0x004d4800,0x004d4b50,0x004d4bc0
-name:R2:self	0x58	18	uint32_t:9,void*:5,int32_t:4,int32_t**:4,uint8_t*:1,IDirect3DVertexBuffer8*:1,Owner_004ce290*:1,Owner_004ce2e0*:1,int32_t*:1,void**:1	a:2,r:11,w:15	0x0045eeb0,0x0046a610,0x0046ded0,0x004726f0,0x004afbd0,0x004b00a0,0x004bea10,0x004cae00
-name:R2:self	0x5c	19	int32_t:11,uint32_t:10,int32_t**:7,uint8_t:2,uint8_t[4]:1,uint16_t[0x15]:1,void**:1	a:2,r:15,w:16	0x00446a80,0x0045eeb0,0x00468e60,0x0046a610,0x0046ded0,0x004726f0,0x0047ecf0,0x0047ed50
-name:R2:self	0x60	29	uint32_t:9,uint8_t:7,int32_t*:6,void*:4,float:2,uint32_t*:2,int32_t:1,AnimFrame_0046ded0[1]:1,uint8_t[4]:1,Unknown_004d4dc0_Child**:1,uint8_t*:1	a:3,r:6,w:26	0x00446a80,0x00448090,0x00448fd0,0x00449380,0x0044e0a0,0x0044e750,0x0045d930,0x0045fa70
+name:R2:self	0x54	20	int32_t:13,uint32_t:6,int32_t**:4,uint8_t:2,Obj_004d4bc0*:2,Unknown_004d4dc0_List*:2,void*:2,Unknown_004d4b50Sink*:1,void**:1	a:1,r:22,w:10	0x0046de50,0x0046ded0,0x0046fda0,0x0046ff30,0x004afbd0,0x004bea10,0x004d4800,0x004d4b50
+name:R2:self	0x58	19	uint32_t:9,void*:7,int32_t:4,int32_t**:4,uint8_t*:1,IDirect3DVertexBuffer8*:1,Owner_004ce290*:1,Owner_004ce2e0*:1,int32_t*:1,void**:1	a:2,r:11,w:17	0x0045eeb0,0x0046a610,0x0046ded0,0x004726f0,0x004afbd0,0x004b00a0,0x004bea10,0x004cae00
+name:R2:self	0x5c	20	int32_t:12,uint32_t:10,int32_t**:7,uint8_t:2,uint8_t[4]:1,uint16_t[0x15]:1,void**:1	a:2,r:15,w:17	0x00446a80,0x0045eeb0,0x00468e60,0x0046a610,0x0046ded0,0x004726f0,0x0047ecf0,0x0047ed50
+name:R2:self	0x60	29	uint32_t:8,uint8_t:7,int32_t*:6,void*:4,int32_t:2,float:2,uint32_t*:2,AnimFrame_0046ded0[1]:1,uint8_t[4]:1,Unknown_004d4dc0_Child**:1,uint8_t*:1	a:3,r:6,w:26	0x00446a80,0x00448090,0x00448fd0,0x00449380,0x0044e0a0,0x0044e750,0x0045d930,0x0045fa70
 name:R2:self	0x61	3	uint8_t:3	w:3	0x00446a80,0x00448090,0x0046a610
 name:R2:self	0x62	1	uint8_t:1	w:1	0x0046a610
 name:R2:self	0x64	16	uint32_t:10,uint8_t:5,int32_t:2,float[16]:1,void*:1	a:2,r:5,w:12	0x00446a80,0x00448090,0x0045d930,0x0045fa70,0x0045fb20,0x004697f0,0x0047ecf0,0x004cb100
 name:R2:self	0x65	3	uint8_t:6	r:3,w:3	0x004d4800,0x004d4b80,0x004d4bc0
 name:R2:self	0x66	2	uint8_t:3	r:1,w:2	0x004d4800,0x004d4dc0
-name:R2:self	0x68	24	uint32_t:8,uint16_t:5,int32_t:4,DrawGlyph*[0x101]:3,uint32_t**:3,uint8_t*[0x101]:2,uint32_t[26]:2,GlyphRec_004727e0*[256]:1,void:1,uint8_t[0x16]:1,uint8_t:1,float:1	a:4,r:12,w:16	0x00446a80,0x00464140,0x0046a610,0x004727e0,0x00472df0,0x00472ee0,0x00472fc0,0x00482c20
-name:R2:self	0x6a	4	uint16_t:5	r:2,w:3	0x004d2330,0x004d2810,0x004d2980,0x004d2c50
-name:R2:self	0x6c	13	uint32_t:6,uint16_t:4,uint32_t**:3,int32_t:1,void*:1	a:1,r:4,w:10	0x00464140,0x00482c20,0x004ca200,0x004d1310,0x004d2330,0x004d2920,0x004d2980,0x004d2c50
-name:R2:self	0x6e	3	uint16_t:4	r:2,w:2	0x004d2330,0x004d2980,0x004d2c50
-name:R2:self	0x70	9	uint16_t:5,uint32_t:3,uint32_t**:3,void**:1,float:1	r:8,w:5	0x00482c20,0x004ccb50,0x004d2330,0x004d2980,0x004d2c50,0x004d3af0,0x004d3c50,0x004de9c0
+name:R2:self	0x68	25	uint32_t:8,uint16_t:6,int32_t:4,DrawGlyph*[0x101]:3,uint32_t**:3,uint8_t*[0x101]:2,uint32_t[26]:2,GlyphRec_004727e0*[256]:1,void:1,uint8_t[0x16]:1,uint8_t:1,float:1	a:4,r:13,w:16	0x00446a80,0x00464140,0x0046a610,0x004727e0,0x00472df0,0x00472ee0,0x00472fc0,0x00482c20
+name:R2:self	0x6a	5	uint16_t:7	r:3,w:4	0x004d2330,0x004d2510,0x004d2810,0x004d2980,0x004d2c50
+name:R2:self	0x6c	14	uint32_t:6,uint16_t:6,uint32_t**:3,int32_t:1,void*:1	a:1,r:6,w:10	0x00464140,0x00482c20,0x004ca200,0x004d1310,0x004d2330,0x004d2510,0x004d2920,0x004d2980
+name:R2:self	0x6e	4	uint16_t:5	r:3,w:2	0x004d2330,0x004d2510,0x004d2980,0x004d2c50
+name:R2:self	0x70	10	uint16_t:6,uint32_t:3,uint32_t**:3,void**:1,float:1	r:9,w:5	0x00482c20,0x004ccb50,0x004d2330,0x004d2510,0x004d2980,0x004d2c50,0x004d3af0,0x004d3c50
 name:R2:self	0x72	1	uint16_t:1	w:1	0x004d2960
-name:R2:self	0x74	8	uint16_t:4,uint32_t:2,void**:1,int32_t:1	r:2,w:6	0x00482c20,0x004ccb50,0x004d1310,0x004d2330,0x004d2930,0x004d2980,0x004d2c50,0x004d3af0
-name:R2:self	0x76	4	uint16_t:4	r:1,w:3	0x004d2330,0x004d2930,0x004d2980,0x004d2c50
-name:R2:self	0x78	8	uint16_t:4,uint8_t:2,uint32_t:1,void**:1	a:1,r:2,w:5	0x00482c20,0x004ccb50,0x004cd5f0,0x004d1310,0x004d2330,0x004d2950,0x004d2980,0x004d2c50
+name:R2:self	0x74	9	uint16_t:5,uint32_t:2,void**:1,int32_t:1	r:3,w:6	0x00482c20,0x004ccb50,0x004d1310,0x004d2330,0x004d2510,0x004d2930,0x004d2980,0x004d2c50
+name:R2:self	0x76	5	uint16_t:5	r:2,w:3	0x004d2330,0x004d2510,0x004d2930,0x004d2980,0x004d2c50
+name:R2:self	0x78	9	uint16_t:5,uint8_t:2,uint32_t:1,void**:1	a:1,r:3,w:5	0x00482c20,0x004ccb50,0x004cd5f0,0x004d1310,0x004d2330,0x004d2510,0x004d2950,0x004d2980
 name:R2:self	0x79	1	uint8_t:1	w:1	0x004d1310
-name:R2:self	0x7a	5	uint16_t:4,uint32_t:1	a:1,r:2,w:2	0x004d2330,0x004d2810,0x004d2980,0x004d2c50,0x0050e4c4
+name:R2:self	0x7a	6	uint16_t:4,uint16_t[2]:2,uint32_t:1	a:1,r:4,w:2	0x004d2330,0x004d2510,0x004d2810,0x004d2980,0x004d2c50,0x0050e4c4
 name:R2:self	0x7c	8	uint16_t:3,uint32_t:2,int32_t:2,Record_004c24d0[22]:1,void**:1	r:6,w:3	0x00482c20,0x00482df0,0x004c24d0,0x004ccb50,0x004d1310,0x004d2980,0x004d2c50,0x004dea30
 name:R2:self	0x7e	4	uint16_t:4,uint8_t:1,uint32_t:1	r:3,w:3	0x004cb100,0x004d2330,0x004d2980,0x004d2c50
 name:R2:self	0x7f	1	uint8_t:1	w:1	0x004cb100
@@ -5482,7 +5669,7 @@ name:R2:self	0x86	8	uint16_t:3,uint16_t[0x80]:2,uint8_t:1,uint32_t:1,uint16_t[0x
 name:R2:self	0x87	1	uint8_t:1	w:1	0x004cb100
 name:R2:self	0x88	8	uint8_t**:14,uint16_t:2,void**:1,uint32_t:1,uint16_t[8]:1,void*:1	a:1,r:7,w:12	0x004cb100,0x004cb8f0,0x004ccb50,0x004d2980,0x004d2c50,0x004ddee0,0x004ddfd0,0x004debd0
 name:R2:self	0x8a	2	uint16_t:2	w:2	0x004cb100,0x004cb8f0
-name:R2:self	0x8c	22	void*:18,void**:3,uint32_t:2,uint16_t:2,Vec2f_004debd0*:2,int32_t:1,uint8_t:1,Unknown_004d28f0_Sink*:1	a:1,r:23,w:6	0x0044cb50,0x0047fac0,0x00482c20,0x004cb100,0x004cb8f0,0x004ccb50,0x004d2330,0x004d2470
+name:R2:self	0x8c	23	void*:21,void**:3,uint32_t:2,uint16_t:2,Vec2f_004debd0*:2,int32_t:1,uint8_t:1,Unknown_004d28f0_Sink*:1	a:1,r:26,w:6	0x0044cb50,0x0047fac0,0x00482c20,0x004cb100,0x004cb8f0,0x004ccb50,0x004d2330,0x004d2470
 name:R2:self	0x8e	2	uint16_t:2	w:2	0x004cb100,0x004cb8f0
 name:R2:self	0x8f	1	char[0x81]:1	a:1	0x004d5030
 name:R2:self	0x90	6	void*:4,Vec2f_004debd0*:2,uint8_t:1,uint16_t:1,uint32_t:1	a:1,r:4,w:4	0x004cb100,0x004cb8f0,0x004d2980,0x004ddee0,0x004ddfd0,0x004debd0
@@ -5490,12 +5677,12 @@ name:R2:self	0x92	1	uint8_t:1	w:1	0x004cb100
 name:R2:self	0x93	1	uint8_t:1	w:1	0x004cb100
 name:R2:self	0x94	7	void*:4,uint8_t:2,uint16_t:1,uint32_t:1,Vec2f_004debd0*:1	a:1,r:4,w:4	0x004cb100,0x004ccd10,0x004ccd20,0x004d2980,0x004ddee0,0x004ddfd0,0x004debd0
 name:R2:self	0x96	1	uint16_t:1	w:1	0x004cb100
-name:R2:self	0x98	11	Vec2f_004debd0*:5,void*:4,uint16_t:3,float:3,uint8_t:2,uint32_t:1,int32_t:1	a:1,r:13,w:5	0x004c9460,0x004cb100,0x004d2980,0x004d2c50,0x004d3910,0x004ddee0,0x004ddfd0,0x004debd0
+name:R2:self	0x98	13	Vec2f_004debd0*:5,int32_t[0x126]:4,void*:4,uint16_t:3,float:3,uint32_t:2,uint8_t:2,int32_t:1	a:1,r:17,w:6	0x0046ff30,0x00486dc0,0x004c9460,0x004cb100,0x004d2980,0x004d2c50,0x004d3910,0x004ddee0
 name:R2:self	0x99	1	uint8_t:1	w:1	0x004cb100
 name:R2:self	0x9a	5	uint16_t:4,uint8_t:1	r:3,w:2	0x004c9460,0x004cb100,0x0050e06d,0x0050e185,0x0050e2da
 name:R2:self	0x9b	1	uint8_t[0x16]:1	w:1	0x004cb100
-name:R2:self	0x9c	6	uint32_t:7,void*:4,uint32_t**:3,Sink_004d2f70*:1	r:13,w:2	0x004c9460,0x004d2980,0x004d2b80,0x004d2c00,0x004d2c50,0x004d2f70
-name:R2:self	0xa0	8	uint32_t:6,CountedString:4,void*:4,uint32_t**:3,uint8_t:1,uint16_t:1,Sink_004d2f70*:1	r:17,w:3	0x00454370,0x0047dcd0,0x004c9460,0x004d2980,0x004d2b80,0x004d2c00,0x004d2c50,0x004d2f70
+name:R2:self	0x9c	7	uint32_t:8,void*:4,uint32_t**:3,Sink_004d2f70*:1	r:13,w:3	0x00486dc0,0x004c9460,0x004d2980,0x004d2b80,0x004d2c00,0x004d2c50,0x004d2f70
+name:R2:self	0xa0	9	uint32_t:6,CountedString:4,void*:4,uint32_t**:3,float:1,uint8_t:1,uint16_t:1,Sink_004d2f70*:1	r:17,w:4	0x00454370,0x0047dcd0,0x00486dc0,0x004c9460,0x004d2980,0x004d2b80,0x004d2c00,0x004d2c50
 name:R2:self	0xa2	1	uint16_t:1	w:1	0x004c9460
 name:R2:self	0xa4	3	uint32_t:2,float:1	r:1,w:2	0x004694d0,0x004697f0,0x004c9460
 name:R2:self	0xa8	3	int32_t:3,uint16_t:1	r:2,w:2	0x004694d0,0x004871f0,0x004c9460
@@ -5508,22 +5695,25 @@ name:R2:self	0xb8	1	uint8_t:1	a:1	0x004cae00
 name:R2:self	0xc0	3	void*:2,uint32_t[3]:1	w:3	0x0047de20,0x0047e680,0x00486d40
 name:R2:self	0xc4	1	uint32_t:1	w:1	0x0047e680
 name:R2:self	0xc8	1	void*:2	r:1,w:1	0x004fab60
-name:R2:self	0xcc	4	uint8_t:5,void*:2,int32_t:1	a:1,r:3,w:4	0x0048a5a0,0x004a4810,0x004a5430,0x004fab60
-name:R2:self	0xd0	4	void*:2,int32_t:1,int32_t*:1	a:1,w:3	0x0048a5b0,0x004f9840,0x004f9aa0,0x004f9f00
-name:R2:self	0xd4	3	void*:2,int32_t*:1	a:1,w:2	0x004f9840,0x004f9aa0,0x004f9f00
+name:R2:self	0xcc	5	uint8_t:5,int32_t:2,void*:2	a:1,r:3,w:5	0x00486dc0,0x0048a5a0,0x004a4810,0x004a5430,0x004fab60
+name:R2:self	0xd0	5	int32_t:2,void*:2,int32_t*:1	a:1,w:4	0x00486dc0,0x0048a5b0,0x004f9840,0x004f9aa0,0x004f9f00
+name:R2:self	0xd4	4	uint32_t:3,void*:2,int32_t*:1	a:1,r:1,w:4	0x004c8af0,0x004f9840,0x004f9aa0,0x004f9f00
 name:R2:self	0xd8	3	void*:2,int32_t*:1	a:1,w:2	0x004f9840,0x004f9aa0,0x004f9f00
 name:R2:self	0xdc	3	void*:2,uint8_t*:1	a:1,w:2	0x004f9840,0x004f9aa0,0x004f9f00
 name:R2:self	0xe0	3	void*:2,uint8_t*:1	a:1,w:2	0x004f9840,0x004f9aa0,0x004f9f00
 name:R2:self	0xe3	1	uint8_t[26]:1	w:1	0x0048a750
-name:R2:self	0xe8	3	uint32_t*:6	r:6	0x004fab60,0x004fcdb0,0x004fce10
-name:R2:self	0xf0	2	IDirect3DVertexBuffer8*:3,uint32_t:2	a:1,r:4	0x004af720,0x004b00a0
-name:R2:self	0xf4	1	uint32_t:4	r:3,w:1	0x004af720
+name:R2:self	0xe4	1	uint8_t[25]:5	r:1,w:4	0x0048a5c0
+name:R2:self	0xe8	4	uint32_t*:6,uint8_t:3	r:7,w:2	0x004c8af0,0x004fab60,0x004fcdb0,0x004fce10
+name:R2:self	0xec	1	uint32_t:2	w:2	0x004c8af0
+name:R2:self	0xf0	3	uint32_t:4,IDirect3DVertexBuffer8*:3	a:1,r:4,w:2	0x004af720,0x004b00a0,0x004c8af0
+name:R2:self	0xf4	2	uint32_t:4,WeatherParams:2	r:3,w:3	0x004af720,0x004c8af0
 name:R2:self	0xf8	1	uint32_t:4	r:3,w:1	0x004af720
-name:R2:self	0x100	3	uint8_t:2,void*:2,uint32_t[26]:1	a:2,r:2,w:1	0x004874a0,0x0048a750,0x004b00a0
+name:R2:self	0x100	4	float[25]:5,uint8_t:2,void*:2,uint32_t[26]:1	a:3,r:2,w:5	0x004874a0,0x0048a5c0,0x0048a750,0x004b00a0
 name:R2:self	0x104	1	uint8_t:1	w:1	0x0045df90
 name:R2:self	0x108	2	uint32_t:5	r:2,w:3	0x0045df90,0x004cd220
 name:R2:self	0x10c	2	uint32_t:4,uint16_t:1	r:2,w:3	0x0045df90,0x004cd220
 name:R2:self	0x110	2	void*:1,uint32_t[4]:1	r:1,w:1	0x0045df90,0x004d5030
+name:R2:self	0x118	1	WeatherParams:2	w:2	0x004c8af0
 name:R2:self	0x120	2	void*:2,uint8_t:1	a:1,r:2	0x0046f540,0x004b00a0
 name:R2:self	0x124	2	void*:2,uint8_t:1	r:3	0x004b00a0,0x004d5030
 name:R2:self	0x125	1	uint8_t:1	r:1	0x004d6330
@@ -5541,14 +5731,14 @@ name:R2:self	0x130	6	Unknown_00466410_Mesh*:4,SoundBufferObj_00468790*:4,uint32_
 name:R2:self	0x131	2	uint8_t:3	r:1,w:2	0x004d4f20,0x004d4f80
 name:R2:self	0x134	4	uint32_t:4,int:2,void*:2	a:1,r:6,w:1	0x00464d60,0x00466820,0x004b00a0,0x004d6330
 name:R2:self	0x138	4	uint32_t:4,void*:3,int:2	a:1,r:6,w:2	0x00464d60,0x00464e60,0x00466820,0x004d6330
-name:R2:self	0x13c	5	int:3,uint8_t*:2,uint32_t:1,void*:1,const char*:1	r:6,w:2	0x00464d60,0x00466410,0x00466820,0x004d5030,0x004d5740
-name:R2:self	0x140	4	uint8_t*:2,uint32_t:1,void*:1,const char*:1	r:4,w:1	0x00464d60,0x00466410,0x004d5030,0x004d5740
+name:R2:self	0x13c	6	int32_t:5,int:3,uint8_t*:2,uint32_t:1,void*:1,const char*:1	r:9,w:4	0x00464d60,0x00466410,0x00466820,0x004c8af0,0x004d5030,0x004d5740
+name:R2:self	0x140	5	uint8_t[0x14]:2,uint8_t*:2,uint32_t:1,void*:1,const char*:1	a:2,r:4,w:1	0x00464d60,0x00466410,0x004c8af0,0x004d5030,0x004d5740
 name:R2:self	0x144	4	uint32_t:2,uint32_t*:2,int32_t:1	r:4,w:1	0x00464d60,0x00466410,0x004d5030,0x004d5740
 name:R2:self	0x148	4	uint32_t:4,uint8_t:4,void*:2	r:5,w:5	0x00468790,0x004c8020,0x004d5740,0x004d6330
 name:R2:self	0x14b	2	char[0x100]:4,char[0x104]:1	a:5	0x0044f4f0,0x0044f5c0
 name:R2:self	0x14c	7	uint32_t:6,Unknown_004d4f80_Obj*:4,void*:2	r:8,w:4	0x00464d60,0x00468790,0x004c8020,0x004d4f20,0x004d4f80,0x004d5030,0x004d6330
 name:R2:self	0x150	3	float:1,uint32_t:1,void *:1	r:1,w:2	0x00468790,0x004c8020,0x004d4990
-name:R2:self	0x154	1	uint32_t:5	r:5	0x00468790
+name:R2:self	0x154	2	uint32_t:5,uint8_t:1	r:6	0x00468790,0x004c8af0
 name:R2:self	0x158	2	uint32_t:4,void*:3	r:6,w:1	0x00466820,0x00468790
 name:R2:self	0x160	1	uint32_t:1	w:1	0x00464d60
 name:R2:self	0x164	1	uint8_t:1	a:1	0x004871f0
@@ -5556,7 +5746,7 @@ name:R2:self	0x168	3	uint32_t:3,GroupObj_00467b50*:2	r:2,w:3	0x00464d60,0x00465c
 name:R2:self	0x16c	4	int32_t:4,uint8_t:1	a:1,r:3,w:1	0x00465c70,0x004f9840,0x004fab60,0x004fb030
 name:R2:self	0x170	7	int32_t:4,void *:3,int:2,uint32_t:1,uint8_t:1	a:1,r:7,w:3	0x00464d60,0x00464e60,0x00485bc0,0x004d4990,0x004f9840,0x004fab60,0x004fb030
 name:R2:self	0x171	1	uint8_t:1	w:1	0x00485bc0
-name:R2:self	0x174	4	void*:2,Slot_0048aa70[25]:2,int32_t:2,uint32_t:1	r:5,w:2	0x00464d60,0x00464e60,0x0048aa70,0x004fab60
+name:R2:self	0x174	5	void*:2,Slot_0048aa70[25]:2,int32_t:2,uint8_t:1,uint32_t:1	a:1,r:5,w:2	0x00464d60,0x00464e60,0x00486dc0,0x0048aa70,0x004fab60
 name:R2:self	0x178	1	uint32_t:1	w:1	0x00464d60
 name:R2:self	0x17c	2	int32_t:2,uint32_t:1	r:2,w:1	0x00464d60,0x004f9840
 name:R2:self	0x180	3	uint32_t:2,uint8_t:1	r:1,w:2	0x00464d60,0x004d4990,0x004f9680
@@ -5574,9 +5764,9 @@ name:R2:self	0x19c	3	uint8_t:1,void*[40]:1,float:1	r:1,w:2	0x00464d60,0x0047a840
 name:R2:self	0x1a0	2	float:3,float[3]:1	a:1,r:1,w:2	0x00464fb0,0x004f2cf0
 name:R2:self	0x1a4	3	float:3,uint32_t:1	r:1,w:3	0x00454370,0x00464fb0,0x004f2cf0
 name:R2:self	0x1a8	3	float:3,uint32_t:1	r:1,w:3	0x00454370,0x00464fb0,0x004f2cf0
-name:R2:self	0x1ac	10	Owner_004545e0*:4,void*:2,Pool_00459290*:2,float:2,Owner_00456e40*:1,Owner_00456f50*:1,ResourcePool_00459330*:1,Unknown_004595b0_Mgr*:1	a:1,r:10,w:3	0x00454370,0x004545e0,0x00456e40,0x00456f50,0x00458360,0x00459290,0x00459330,0x004595b0
-name:R2:self	0x1b0	21	uint32_t:39,int32_t:5,float:2	r:41,w:5	0x00454370,0x004545e0,0x00455200,0x00457200,0x00457260,0x00457300,0x00457410,0x00457510
-name:R2:self	0x1b4	17	uint8_t*:10,Unknown_00457660_Entry*:3,Unknown_00457810_Entry*:3,Entry_00458d50*:3,Releasable_004545e0*:2,Rec_00457300*:2,Unknown_00457410_Entry*:2,Unknown_00457510_Entry*:2,Unknown_00457580_Entry*:2,Unknown_00457710_Entry*:2,Unknown_00457790_Entry*:2,float:2,void*:1	a:2,r:29,w:5	0x00454370,0x004545e0,0x00455200,0x00457260,0x00457300,0x00457410,0x00457510,0x00457580
+name:R2:self	0x1ac	11	Owner_004545e0*:4,void*:2,Pool_00459290*:2,float:2,MatBinOwner_00454ab0*:1,Owner_00456e40*:1,Owner_00456f50*:1,ResourcePool_00459330*:1,Unknown_004595b0_Mgr*:1	a:1,r:11,w:3	0x00454370,0x004545e0,0x00454ab0,0x00456e40,0x00456f50,0x00458360,0x00459290,0x00459330
+name:R2:self	0x1b0	22	uint32_t:40,int32_t:5,float:2	r:42,w:5	0x00454370,0x004545e0,0x00455200,0x00457200,0x00457260,0x00457300,0x00457410,0x00457510
+name:R2:self	0x1b4	18	uint8_t*:10,Unknown_00457660_Entry*:3,Unknown_00457810_Entry*:3,Entry_00458d50*:3,Releasable_004545e0*:2,Rec_00457300*:2,Unknown_00457410_Entry*:2,Unknown_00457510_Entry*:2,Unknown_00457580_Entry*:2,Unknown_00457710_Entry*:2,Unknown_00457790_Entry*:2,float:2,void*:1,Link34_00457f60*:1	a:2,r:30,w:5	0x00454370,0x004545e0,0x00455200,0x00457260,0x00457300,0x00457410,0x00457510,0x00457580
 name:R2:self	0x1b8	7	Unknown_00458360_Entry*:5,uint8_t*:4,RecFlags_00458d50*:4,float:2,void*:1	a:1,r:12,w:3	0x004545e0,0x00455200,0x00458360,0x004586f0,0x00458d50,0x00464fb0,0x004f2cf0
 name:R2:self	0x1bc	4	uint8_t*:2,void*:1,WideRec_00458d50*:1,float:1	r:3,w:2	0x004545e0,0x00455200,0x00458d50,0x00464fb0
 name:R2:self	0x1c0	4	uint8_t*:4,void*:1,float:1	r:3,w:3	0x004545e0,0x00455200,0x00457f10,0x00464fb0
@@ -5597,31 +5787,32 @@ name:R2:self	0x1f8	6	void*:7,uint8_t:4	r:9,w:2	0x00454370,0x004578c0,0x00457e70,
 name:R2:self	0x1fc	11	int32_t:9,void*:2,uint32_t:1,uint16_t:1	a:1,r:7,w:5	0x00454370,0x00455200,0x00457510,0x00457710,0x00457790,0x004578c0,0x00457e70,0x00457f10
 name:R2:self	0x1fe	1	uint8_t:1	w:1	0x004d6460
 name:R2:self	0x1ff	1	uint8_t:1	w:1	0x004d6460
-name:R2:self	0x200	7	uint32_t:7,void*:2,int32_t:1,uint8_t:1	a:1,r:4,w:6	0x00454370,0x00454550,0x004545e0,0x00456fb0,0x004d6460,0x004f9aa0,0x004f9f00
-name:R2:self	0x204	9	int32_t*:12,uint32_t *:3,uint32_t:2,void*:2,uint32_t*:1	a:1,r:9,w:10	0x00454370,0x00454550,0x004545e0,0x00456fb0,0x004595b0,0x004d6460,0x004d6620,0x004f9aa0
+name:R2:self	0x200	7	uint32_t:10,void*:2,int32_t:1,uint8_t:1	a:1,r:7,w:6	0x00454370,0x00454550,0x004545e0,0x00456fb0,0x004d6460,0x004f9aa0,0x004f9f00
+name:R2:self	0x204	9	int32_t*:12,uint32_t*:6,uint32_t:2,void*:2	a:1,r:9,w:12	0x00454370,0x00454550,0x004545e0,0x00456fb0,0x004595b0,0x004d6460,0x004d6620,0x004f9aa0
 name:R2:self	0x208	10	uint32_t:11,Vtbl_Simple*:2,void*:2,int32_t:1	a:1,r:9,w:6	0x00454370,0x004544c0,0x004545e0,0x00456ea0,0x00459330,0x004d6460,0x004d6620,0x004d7680
 name:R2:self	0x20c	11	int32_t*:16,uint32_t *:3,void*:2,uint32_t[6]:1,uint8_t:1,Vtbl_Simple*[6]:1	a:2,r:11,w:11	0x00454370,0x004544c0,0x004545e0,0x00456ea0,0x00459290,0x00459330,0x004d6460,0x004d6620
 name:R2:self	0x210	7	Node_00456ea0*:5,void*:3,ListNode_004545e0*:3,Node_00456e40*:2,uint32_t:1	a:2,r:7,w:5	0x00454370,0x004545e0,0x00456e40,0x00456ea0,0x00485bc0,0x004f9aa0,0x004f9f00
-name:R2:self	0x214	6	Node_00456fb0*:5,void*:3,ListNode_004545e0*:3,Node_00456f50*:2	a:1,r:7,w:5	0x00454370,0x004545e0,0x00456f50,0x00456fb0,0x004f9aa0,0x004f9f00
+name:R2:self	0x214	7	Node_00456fb0*:5,void*:3,ListNode_004545e0*:3,MatNode_00454ab0*:2,Node_00456f50*:2	a:1,r:8,w:6	0x00454370,0x004545e0,0x00454ab0,0x00456f50,0x00456fb0,0x004f9aa0,0x004f9f00
 name:R2:self	0x218	4	uint8_t*:5,Elem_004f9f00*:3,int32_t:2	a:1,r:8,w:1	0x004f9840,0x004f9aa0,0x004f9f00,0x004faac0
-name:R2:self	0x21c	3	void*:3	r:3	0x00455200,0x00455d50,0x00456190
-name:R2:self	0x220	1	uint32_t:1	w:1	0x00454370
-name:R2:self	0x224	6	uint32_t:2,Vtbl_Simple*:2,float:1,int32_t:1,uint8_t*:1	r:4,w:3	0x00454370,0x0046c280,0x004d6460,0x004d6620,0x004d6b60,0x004d7680
-name:R2:self	0x228	7	uint32_t:3,Vtbl_Simple*:2,Unknown_0046c280_Point[15]:1,Entry_0046c370[1]:1,Unknown_004d6ab0_Child*:1	a:2,r:4,w:2	0x00454370,0x0046c280,0x0046c370,0x004d6460,0x004d6620,0x004d6ab0,0x004d7680
-name:R2:self	0x22c	4	uint32_t:2,Vtbl_Simple*:2,int32_t:1	r:3,w:2	0x00454370,0x004d6460,0x004d6620,0x004d7680
-name:R2:self	0x230	3	uint32_t:2,int32_t:1	w:3	0x00454370,0x004d6460,0x004d6730
-name:R2:self	0x234	3	uint32_t:2,int32_t:1	r:1,w:2	0x00454370,0x004d6460,0x004d6730
-name:R2:self	0x238	7	uint32_t:3,uint8_t*:3,Vtbl_Manager*:3,int32_t:1,uint8_t *:1	r:8,w:3	0x00454370,0x004d6460,0x004d6620,0x004d6730,0x004d6b60,0x004d7680,0x004d7920
+name:R2:self	0x21c	5	Parser_00454800*:12,void*:4	r:16	0x00454800,0x00454ab0,0x00455200,0x00455d50,0x00456190
+name:R2:self	0x220	2	float:2,uint32_t:1	r:2,w:1	0x00454370,0x00454ab0
+name:R2:self	0x224	7	float:2,uint32_t:2,Vtbl_Simple*:2,int32_t:1,uint8_t*:1	r:5,w:3	0x00454370,0x00454ab0,0x0046c280,0x004d6460,0x004d6620,0x004d6b60,0x004d7680
+name:R2:self	0x228	8	uint32_t:3,float:3,Vtbl_Simple*:2,Unknown_0046c280_Point[15]:1,Entry_0046c370[1]:1,Unknown_004d6ab0_Child*:1	a:2,r:7,w:2	0x00454370,0x00454ab0,0x0046c280,0x0046c370,0x004d6460,0x004d6620,0x004d6ab0,0x004d7680
+name:R2:self	0x22c	5	uint32_t:3,Vtbl_Simple*:2,int32_t:1	r:4,w:2	0x00454370,0x00454ab0,0x004d6460,0x004d6620,0x004d7680
+name:R2:self	0x230	4	uint32_t:3,int32_t:1	r:1,w:3	0x00454370,0x00454ab0,0x004d6460,0x004d6730
+name:R2:self	0x234	4	uint32_t:3,int32_t:1	r:2,w:2	0x00454370,0x00454ab0,0x004d6460,0x004d6730
+name:R2:self	0x238	9	uint32_t:4,uint8_t*:3,Vtbl_Manager*:3,uint8_t *:2,int32_t:1	r:10,w:3	0x00454370,0x00454ab0,0x004d6460,0x004d6620,0x004d6730,0x004d6b60,0x004d6e30,0x004d7680
 name:R2:self	0x23c	3	int32_t:2,uint8_t:1,uint32_t:1	a:1,r:1,w:2	0x00454370,0x004d6460,0x004fa220
 name:R2:self	0x240	2	uint32_t:1,char[0x50]:1	a:1,w:1	0x004d6460,0x004fa220
-name:R2:self	0x248	3	Vtbl_Resource*:5,uint8_t*:2,uint32_t:1	r:6,w:2	0x004d6460,0x004d6b60,0x004d7680
+name:R2:self	0x244	1	void *:1	r:1	0x004d6e30
+name:R2:self	0x248	4	Vtbl_Resource*:5,void *:4,uint8_t*:2,uint32_t:1	r:9,w:3	0x004d6460,0x004d6b60,0x004d6e30,0x004d7680
 name:R2:self	0x24c	2	uint32_t:4	r:2,w:2	0x004d6460,0x004d6730
 name:R2:self	0x24f	2	char[0x104]:2	a:2	0x0044f5c0,0x0044f5e0
 name:R2:self	0x250	2	Vtbl_Resource*:5,uint32_t:1	r:4,w:2	0x004d6460,0x004d7680
 name:R2:self	0x254	3	Vtbl_Resource*:5,uint32_t:2	r:4,w:3	0x00454370,0x004d6460,0x004d7680
 name:R2:self	0x258	4	uint32_t:2,uint8_t *:2,Unknown_004d8620_Tbl*:1	r:3,w:2	0x00454370,0x004d6460,0x004d7920,0x004d8620
 name:R2:self	0x25c	1	uint32_t:1	w:1	0x004d6ab0
-name:R2:self	0x260	2	uint32_t:1,int32_t:1	w:2	0x004d6460,0x004d6730
+name:R2:self	0x260	3	uint32_t:1,int32_t:1,uint8_t *:1	r:1,w:2	0x004d6460,0x004d6730,0x004d6e30
 name:R2:self	0x264	1	uint16_t:1	w:1	0x004d6460
 name:R2:self	0x266	1	uint8_t:1	w:1	0x004d6460
 name:R2:self	0x267	1	uint8_t:3	r:1,w:2	0x004d6460
@@ -5683,7 +5874,13 @@ name:R2:self	0x4d4	2	uint32_t:2,IDirect3DVertexBuffer8*:1	a:1,r:2	0x0048ec40,0x0
 name:R2:self	0x4d7	2	char[0x10]:2	a:2	0x0044f450,0x0044f4a0
 name:R2:self	0x4d8	1	uint32_t:1	r:1	0x004931c0
 name:R2:self	0x4e8	2	int32_t:7	r:5,w:2	0x0044f450,0x0044f4a0
+name:R2:self	0x4ec	1	int32_t:1	r:1	0x0046ff30
+name:R2:self	0x4f0	1	int32_t:1	r:1	0x0046ff30
+name:R2:self	0x510	1	int32_t:1	r:1	0x0046ff30
+name:R2:self	0x530	1	int32_t[0x126]:2	r:2	0x0046ff30
 name:R2:self	0x554	1	int32_t:1	r:1	0x0044cb50
+name:R2:self	0x558	1	uint8_t:1	w:1	0x0044a280
+name:R2:self	0x559	1	uint8_t:1	w:1	0x0044a280
 name:R2:self	0x55c	1	uint32_t:1	w:1	0x0044cfd0
 name:R2:self	0x560	1	uint32_t:1	w:1	0x0044cfd0
 name:R2:self	0x564	1	uint32_t:1	w:1	0x0044cfd0
@@ -5717,6 +5914,10 @@ name:R2:self	0x664	2	void*:2	a:1,w:1	0x004f9aa0,0x004f9f00
 name:R2:self	0x670	1	uint8_t:1	a:1	0x004f2cf0
 name:R2:self	0x674	3	Unknown_0044d290_Pending[0x100]:3,Entry_0044d3b0[0x100]:1,Queued_0044d440[0x100]:1	a:1,r:4	0x0044d290,0x0044d3b0,0x0044d440
 name:R2:self	0x678	1	uint8_t:5	r:4,w:1	0x0044cb50
+name:R2:self	0x984	1	int32_t:1	r:1	0x0046ff30
+name:R2:self	0x988	1	int32_t:1	r:1	0x0046ff30
+name:R2:self	0x9a8	1	int32_t:1	r:1	0x0046ff30
+name:R2:self	0x9c8	2	uint8_t[0x126]:2,uint8_t:1	r:2,w:1	0x0046fc40,0x0046ff30
 name:R2:self	0x9c9	1	uint8_t:1	w:1	0x004710c0
 name:R2:self	0x9ca	1	uint8_t:1	w:1	0x004710c0
 name:R2:self	0x9cb	1	uint8_t[0x15]:3,uint8_t:1	w:4	0x004704c0
@@ -5732,6 +5933,10 @@ name:R2:self	0xa33	1	uint8_t[10]:1	w:1	0x004703a0
 name:R2:self	0xa3d	1	uint8_t:1	w:1	0x004703a0
 name:R2:self	0xa3e	1	uint8_t[10]:1	w:1	0x004703a0
 name:R2:self	0xa48	1	uint8_t:1	w:1	0x004703a0
+name:R2:self	0xa49	2	uint32_t:1,uint8_t[0xe]:1,uint8_t:1	w:3	0x0046fc40,0x00470910
+name:R2:self	0xa4d	1	uint32_t:1	w:1	0x0046fc40
+name:R2:self	0xa51	1	uint32_t:1	w:1	0x0046fc40
+name:R2:self	0xa55	1	uint16_t:1	w:1	0x0046fc40
 name:R2:self	0xa57	1	uint8_t:1	w:1	0x004710c0
 name:R2:self	0xa58	1	uint8_t:1	w:1	0x004710c0
 name:R2:self	0xa59	1	uint8_t:1	w:1	0x004710c0
@@ -5752,6 +5957,28 @@ name:R2:self	0xa99	1	uint8_t:2	w:2	0x004707e0
 name:R2:self	0xa9b	1	uint8_t:2	w:2	0x004707e0
 name:R2:self	0xa9d	1	uint8_t:2	w:2	0x004707e0
 name:R2:self	0xa9f	1	uint8_t:2	w:2	0x004707e0
+name:R2:self	0xaa1	2	uint8_t:1,uint8_t[9]:1	w:2	0x0046fc40,0x00470910
+name:R2:self	0xaa2	1	uint8_t:1	w:1	0x0046fc40
+name:R2:self	0xaa3	1	uint8_t:1	w:1	0x0046fc40
+name:R2:self	0xaa4	1	uint8_t:1	w:1	0x0046fc40
+name:R2:self	0xaa5	1	uint8_t:1	w:1	0x0046fc40
+name:R2:self	0xaa6	1	uint8_t:1	w:1	0x0046fc40
+name:R2:self	0xaa7	1	uint8_t:1	w:1	0x0046fc40
+name:R2:self	0xaa8	1	uint8_t:1	w:1	0x0046fc40
+name:R2:self	0xaa9	1	uint8_t:1	w:1	0x0046fc40
+name:R2:self	0xaaa	2	uint32_t[6]:1,uint32_t:1	a:1,w:1	0x0046fc40,0x00470910
+name:R2:self	0xac2	2	uint8_t:2	w:2	0x0046fc40,0x00470910
+name:R2:self	0xac3	2	uint8_t:3	w:3	0x0046fc40,0x00470910
+name:R2:self	0xac4	2	uint8_t:3	w:3	0x0046fc40,0x00470910
+name:R2:self	0xac5	2	uint8_t:3	w:3	0x0046fc40,0x00470910
+name:R2:self	0xac6	2	uint8_t:1,uint8_t[8]:1	w:2	0x0046fc40,0x00470910
+name:R2:self	0xac7	1	uint8_t:1	w:1	0x0046fc40
+name:R2:self	0xac8	1	uint8_t:1	w:1	0x0046fc40
+name:R2:self	0xac9	1	uint8_t:1	w:1	0x0046fc40
+name:R2:self	0xaca	1	uint8_t:1	w:1	0x0046fc40
+name:R2:self	0xacb	1	uint8_t:1	w:1	0x0046fc40
+name:R2:self	0xacc	1	uint8_t:1	w:1	0x0046fc40
+name:R2:self	0xacd	2	uint8_t:2	w:2	0x0046fc40,0x00470910
 name:R2:self	0xace	1	uint8_t:2	w:2	0x00470200
 name:R2:self	0xacf	1	uint8_t:2	w:2	0x00470200
 name:R2:self	0xad0	1	uint8_t:2	w:2	0x00470200
@@ -5762,10 +5989,13 @@ name:R2:self	0xad4	1	uint8_t:2	w:2	0x00470200
 name:R2:self	0xad5	1	uint8_t:2	w:2	0x00470200
 name:R2:self	0xad6	1	uint8_t:2	w:2	0x00470200
 name:R2:self	0xad7	1	uint8_t:2	w:2	0x00470200
+name:R2:self	0xad8	2	uint8_t:3	w:3	0x0046fc40,0x00470910
+name:R2:self	0xad9	2	uint8_t:3	w:3	0x0046fc40,0x00470910
+name:R2:self	0xada	2	uint8_t:2	w:2	0x0046fc40,0x00470910
 name:R2:self	0xadb	1	uint8_t:1	w:1	0x00470130
 name:R2:self	0xadc	1	uint8_t:2	w:2	0x00470130
-name:R2:self	0xadd	1	uint8_t:2	w:2	0x00470130
-name:R2:self	0xade	1	uint8_t:2	w:2	0x00470130
+name:R2:self	0xadd	2	uint8_t:3	r:1,w:2	0x0046ff30,0x00470130
+name:R2:self	0xade	2	uint8_t:3	r:1,w:2	0x0046ff30,0x00470130
 name:R2:self	0xadf	1	uint8_t:2	w:2	0x00470130
 name:R2:self	0xae0	1	uint8_t:1	w:1	0x00470130
 name:R2:self	0xae1	1	uint8_t:1	w:1	0x00470130
@@ -5773,15 +6003,21 @@ name:R2:self	0xae2	1	uint8_t:2	w:2	0x00470130
 name:R2:self	0xae3	1	uint8_t:2	w:2	0x00470130
 name:R2:self	0xae4	1	uint8_t:2	w:2	0x00470130
 name:R2:self	0xae5	1	uint8_t:2	w:2	0x00470130
-name:R2:self	0xae6	1	uint8_t:2	w:2	0x00470130
+name:R2:self	0xae6	2	uint8_t:3	r:1,w:2	0x0046ff30,0x00470130
 name:R2:self	0xae7	1	uint8_t:2	w:2	0x00470130
+name:R2:self	0xae8	2	uint8_t:2	w:2	0x0046fc40,0x00470910
+name:R2:self	0xae9	2	uint8_t:3	w:3	0x0046fc40,0x00470910
+name:R2:self	0xaea	2	uint8_t:3	w:3	0x0046fc40,0x00470910
+name:R2:self	0xaeb	1	uint8_t:1	w:1	0x0046fc40
+name:R2:self	0xaec	1	uint8_t:1	w:1	0x0046fc40
+name:R2:self	0xaed	1	uint8_t:1	w:1	0x0046fc40
 name:R2:self	0xb7c	1	uint8_t:4	r:3,w:1	0x00450ff0
 name:R2:self	0xb80	3	uint32_t:7	r:5,w:2	0x0044f350,0x00450ff0,0x00451bb0
-name:R2:self	0xb84	3	uint32_t:7	r:5,w:2	0x0044f3d0,0x00450ff0,0x00451bb0
+name:R2:self	0xb84	4	uint32_t:10	r:7,w:3	0x0044f220,0x0044f3d0,0x00450ff0,0x00451bb0
 name:R2:self	0xb90	3	Slot_0044f350*:5,void*:5,uint8_t*:1	a:1,r:9,w:1	0x0044f350,0x00450ff0,0x00451bb0
-name:R2:self	0xb94	3	void*:5,SlotEntry_0044f3d0*:4,uint8_t*:1	r:9,w:1	0x0044f3d0,0x00450ff0,0x00451bb0
+name:R2:self	0xb94	4	void*:9,SlotEntry_0044f3d0*:4,uint8_t*:1	r:12,w:2	0x0044f220,0x0044f3d0,0x00450ff0,0x00451bb0
 name:R2:self	0xb98	2	uint32_t:2	w:2	0x0044f350,0x00450ff0
-name:R2:self	0xb9c	2	uint32_t:1,int32_t:1	w:2	0x0044f3d0,0x00450ff0
+name:R2:self	0xb9c	3	int32_t:5,uint32_t:1	r:2,w:4	0x0044f220,0x0044f3d0,0x00450ff0
 name:R2:self	0xba0	3	uint32_t:5	r:3,w:2	0x0044f050,0x00450ff0,0x00451c90
 name:R2:self	0xba8	3	void*:3,Entry_0044f050*:1,uint8_t*:1	r:4,w:1	0x0044f050,0x00450ff0,0x00451c90
 name:R2:self	0xbac	2	uint32_t:1,int32_t:1	w:2	0x0044f050,0x00450ff0
@@ -5801,9 +6037,13 @@ name:R2:self	0xc40	1	int32_t:4	r:3,w:1	0x004704c0
 name:R2:self	0xc44	1	int32_t:2	r:1,w:1	0x00470580
 name:R2:self	0xc48	1	int32_t:3	r:2,w:1	0x00470580
 name:R2:self	0xc4c	1	int32_t:4	r:3,w:1	0x00470580
+name:R2:self	0xc68	2	int32_t:4,uint32_t:1	r:3,w:2	0x0046fc40,0x00470910
+name:R2:self	0xc6c	2	uint32_t:1,int32_t:1	w:2	0x0046fc40,0x00470910
 name:R2:self	0xc70	1	uint32_t:1	w:1	0x004707e0
 name:R2:self	0xc74	1	int32_t:1	w:1	0x00470200
+name:R2:self	0xc78	2	uint32_t:1,int32_t:1	w:2	0x0046fc40,0x00470910
 name:R2:self	0xc7c	2	uint8_t:2	r:1,w:1	0x0046f590,0x0046f5d0
+name:R2:self	0xc80	2	uint32_t:1,int32_t:1	w:2	0x0046fc40,0x00470910
 name:R2:self	0xc84	4	float[4]:7,uint32_t[18]:2,float[11]:1,float[16]:1	a:2,r:5,w:4	0x0046f5d0,0x0046f720,0x0046f730,0x0046f7d0
 name:R2:self	0xc94	1	int32_t:2	w:2	0x00470110
 name:R2:self	0xc98	1	uint32_t:1	w:1	0x0046f7d0
@@ -5815,7 +6055,7 @@ name:R2:self	0xcfc	1	uint32_t[16]:1	w:1	0x0046fdc0
 name:R2:self	0xd7c	1	float:2	w:2	0x00470fa0
 name:R2:self	0xd80	3	int32_t:4,float:2,int32_t[?]:2	a:1,r:3,w:4	0x00470fa0,0x004beae0,0x004c2c70
 name:R2:self	0xd84	2	float:4	r:1,w:3	0x00470f40,0x00471050
-name:R2:self	0xd88	2	uint32_t:1,uint8_t*:1	r:2	0x0046f540,0x0046fdc0
+name:R2:self	0xd88	3	CockpitModel*[2]:9,uint32_t:1,uint8_t*:1	r:11	0x0046f540,0x0046fdc0,0x0046ff30
 name:R2:self	0xd8c	2	uint32_t:1,uint8_t*:1	r:2	0x0046f540,0x0046fdc0
 name:R2:self	0xe30	1	uint32_t:1	w:1	0x004c24d0
 name:R2:self	0xe74	3	uint8_t:9	r:6,w:3	0x0044acb0,0x0044d290,0x0044d440
@@ -5828,9 +6068,15 @@ name:R2:self	0x15c0	1	uint32_t:2	a:1,r:1	0x0048ec40
 name:R2:self	0x15c8	1	int32_t:1	a:1	0x0048ec40
 name:R2:self	0x15cc	1	int32_t:1	a:1	0x0048ec40
 name:R2:self	0x15d0	1	int32_t:1	a:1	0x0048ec40
-name:R2:self	0x15f8	1	Elem_00492e20**:1	r:1	0x00492e20
+name:R2:self	0x15f0	1	Grid_00490e40 *:2	r:1,w:1	0x00490e40
+name:R2:self	0x15f4	1	Grid_00490e40 **:1	r:1	0x00490e40
+name:R2:self	0x15f8	2	Centre_00490e40 **:1,Elem_00492e20**:1	r:2	0x00490e40,0x00492e20
 name:R2:self	0x1778	3	Unknown_0044d310_Pending[0x100]:4,Entry_0044d3f0[0x100]:1,Queued_0044d440[0x100]:1	a:1,r:5	0x0044d310,0x0044d3f0,0x0044d440
 name:R2:self	0x17d4	1	uint32_t:1	w:1	0x004cb7d0
+name:R2:self	0x1b40	1	DriverMessage_004bd4d0[16]:7	a:3,r:4	0x004bd4d0
+name:R2:self	0x1cc4	1	int32_t:2	r:1,w:1	0x004bd4d0
+name:R2:self	0x1cd8	1	int64_t[22]:2	r:1,w:1	0x004bd4d0
+name:R2:self	0x1d88	1	int64_t[22]:2	r:1,w:1	0x004bd4d0
 name:R2:self	0x1eec	1	uint8_t:1	w:1	0x004bcfd0
 name:R2:self	0x1f78	3	uint8_t:11	r:8,w:3	0x0044acb0,0x0044d310,0x0044d440
 name:R2:self	0x1f7c	1	uint32_t[8]:1	r:1	0x0044d440
@@ -5847,6 +6093,9 @@ name:R2:self	0x2430	2	Unknown_00450ec0:2,Class_005f0504:2	a:4	0x00450ec0,0x00450
 name:R2:self	0x24a0	1	uint32_t:1	w:1	0x0044acb0
 name:R2:self	0x24b9	2	uint8_t:2	w:2	0x0044c970,0x0044c980
 name:R2:self	0x26b0	2	Rec48_004ea5a0[0x15f]:1,Unknown_004ed320_Entry[0x15f]:1	a:2	0x004ea5a0,0x004ed320
+name:R2:self	0x2ac8	1	int32_t:2	a:1,r:1	0x0044a280
+name:R2:self	0x2b60	1	uint32_t:1	r:1	0x0044a280
+name:R2:self	0x2b64	1	uint32_t:1	r:1	0x0044a280
 name:R2:self	0x2df0	1	Unknown_00450ec0:1	a:1	0x00450ec0
 name:R2:self	0x32f0	1	const uint32_t:1	a:1	0x0046ff00
 name:R2:self	0x33f0	1	const uint32_t:1	a:1	0x0046ff00
@@ -5854,13 +6103,14 @@ name:R2:self	0x3c30	2	int32_t:2,uint32_t:1	r:2,w:1	0x004aa890,0x004ab790
 name:R2:self	0x3c3c	2	uint32_t:3	r:2,w:1	0x004aa890,0x004ab790
 name:R2:self	0x3c40	1	float:1	r:1	0x004ab790
 name:R2:self	0x3ca4	1	Mark_004aa890[0x16]:1	r:1	0x004aa890
-name:R2:self	0x4368	1	uint8_t:1	a:1	0x0048b1f0
+name:R2:self	0x4368	2	uint32_t:1,const uint32_t[?]:1,uint8_t:1	a:2,r:1	0x00486dc0,0x0048b1f0
 name:R2:self	0x469c	1	Sub_004ab790*:1	r:1	0x004ab790
 name:R2:self	0x46a0	1	uint8_t:1	r:1	0x004ab790
 name:R2:self	0x46a4	1	uint32_t:1	w:1	0x004aa890
 name:R2:self	0x46a8	1	int32_t:1	r:1	0x004ab790
 name:R2:self	0x49e4	1	float[256]:1	w:1	0x004875a0
-name:R2:self	0x4a07	3	uint8_t:4	w:4	0x00487530,0x00487650,0x0048b1f0
+name:R2:self	0x4a04	1	uint8_t:1	w:1	0x00486dc0
+name:R2:self	0x4a07	4	uint8_t:5	w:5	0x00486dc0,0x00487530,0x00487650,0x0048b1f0
 name:R2:self	0x4a14	2	Vec3_0048ac10:1,float:1	r:1,w:1	0x0048ac10,0x0048ae60
 name:R2:self	0x4a1c	1	float:1	r:1	0x0048ae60
 name:R2:self	0x4a20	1	float:2	w:2	0x0048ac10
@@ -5871,6 +6121,8 @@ name:R2:self	0x4a40	1	uint32_t:4	w:4	0x0048afa0
 name:R2:self	0x4a44	1	uint32_t:4	w:4	0x0048afa0
 name:R2:self	0x4a48	1	uint32_t:1	w:1	0x0048afa0
 name:R2:self	0x4a4c	1	uint8_t:1	w:1	0x0048afa0
+name:R2:self	0x4a54	1	uint8_t:1	w:1	0x00486dc0
+name:R2:self	0x4b5c	1	int32_t:1	w:1	0x00486dc0
 name:R2:self	0x8968	2	int32_t*:2,void*:1	r:1,w:2	0x004ea5a0,0x004eb480
 name:R2:self	0x896c	2	int32_t*:2,void*:1	r:1,w:2	0x004ea5a0,0x004eb480
 name:R2:self	0x8970	2	int32_t*:2,void*:1	r:1,w:2	0x004ea5a0,0x004eb480
@@ -5912,31 +6164,35 @@ name:R2:self->Elements1e0+off	0x4	1	Unknown_00455d50*:1	w:1	0x00455d50
 name:R2:self->arg_0e8	0x264	1	uint16_t:1	r:1	0x004ce890
 name:R2:set	0x1b0	1	uint32_t:5	r:5	0x004ad3e0
 name:R2:set	0x1b4	1	ObjRec_004ad3e0*:3	r:3	0x004ad3e0
+name:R2:settings	0x15	1	char:1	a:1	0x004d6e30
+name:R2:shader	0x60	1	int32_t:2	w:2	0x0046ff30
 name:R2:shader	0xa4	1	float:1	w:1	0x0048ac10
-name:R2:shades	0x0	2	const uint8_t[?]:3	r:3	0x0050d3ed,0x0050d8a3
+name:R2:shades	0x0	3	const uint8_t[?]:5	r:5	0x0050d3ed,0x0050d745,0x0050d8a3
 name:R2:sink	0x0	3	const uint32_t*:2,uint32_t*:1	r:3	0x004cb850,0x004cb870,0x004d4b50
-name:R2:slot	0x0	3	uint32_t:4,int32_t[?]:1,uint8_t:1	r:5,w:1	0x00451220,0x004a1d70,0x004a4b50
+name:R2:slot	0x0	4	uint32_t:5,int32_t[?]:1,uint8_t:1	r:5,w:2	0x0044f220,0x00451220,0x004a1d70,0x004a4b50
 name:R2:slot	0x2	1	uint8_t:1	a:1	0x004caf30
-name:R2:slot	0x4	4	void*:2,Target_004a4b50*:2,uint32_t:1,uint8_t:1	a:2,r:3,w:1	0x00451220,0x004545e0,0x004a4b50,0x004caf30
+name:R2:slot	0x4	5	uint32_t:2,void*:2,Target_004a4b50*:2,uint8_t:1	a:2,r:3,w:2	0x0044f220,0x00451220,0x004545e0,0x004a4b50,0x004caf30
+name:R2:slot	0x8	1	IDirect3DIndexBuffer8*:2	a:1,r:1	0x0044f220
 name:R2:slot	0x38	1	ReleasableObject*:2	r:1,w:1	0x00451220
 name:R2:slot	0x40	1	ReleasableObject*:2	r:1,w:1	0x00451220
 name:R2:slot	0x44	1	ReleasableObject*:2	r:1,w:1	0x00451220
-name:R2:slots	0x0	2	ResourceSlot[?]:1,Slot_004e0ef0[?]:1	a:2	0x00451220,0x004e0ef0
+name:R2:slots	0x0	3	IndexBufferSlot_0044f220[?]:2,ResourceSlot[?]:1,Slot_004e0ef0[?]:1	a:2,r:2	0x0044f220,0x00451220,0x004e0ef0
 name:R2:slots	0x8	1	void*:1	r:1	0x004cc4d0
+name:R2:source	0x0	1	const uint32_t[?]:1	r:1	0x0046a700
 name:R2:sp	0x10	1	int:1	r:1	0x00471110
 name:R2:span	0x0	1	const uint8_t:1	r:1	0x0050e0b4
 name:R2:span	0x1	1	const uint8_t:1	r:1	0x0050e0b4
 name:R2:span	0x2	1	const uint8_t:1	r:1	0x0050e0b4
 name:R2:span	0x3	1	const uint8_t:1	r:1	0x0050e0b4
-name:R2:src	0x0	28	const uint32_t[?]:9,uint32_t:6,const uint8_t[?]:5,uint8_t[?]:4,const uint8_t:3,const float:1,const uint32_t:1,char[?]:1,const char[?]:1,uint32_t[0x2a]:1,uint16_t:1	a:2,r:29,w:2	0x00457060,0x0045b070,0x00464ee0,0x00464fb0,0x004697f0,0x0046aee0,0x00470e10,0x00471110
+name:R2:src	0x0	31	const uint32_t[?]:10,uint32_t:6,const uint8_t[?]:5,uint8_t[?]:4,const uint8_t:3,const uint32_t:2,const int32_t[?]:2,const float:1,char[?]:1,const char[?]:1,uint32_t[0x2a]:1,uint16_t:1	a:2,r:33,w:2	0x00450b20,0x00457060,0x0045b070,0x00464ee0,0x00464fb0,0x004697f0,0x0046aee0,0x00470e10
 name:R2:src	0x1	4	const uint8_t:3,const char:1	a:1,r:3	0x004b2e60,0x004d5af0,0x004d5b70,0x0050d0fa
 name:R2:src	0x2	4	const uint8_t:2,uint8_t:1,uint16_t:1	r:4	0x004d5af0,0x004d5b70,0x004e81a0,0x0050c05d
 name:R2:src	0x3	3	const uint8_t:2,uint8_t:1	r:3	0x004d5af0,0x004d5b70,0x004e81a0
-name:R2:src	0x4	10	uint32_t:3,const uint8_t:2,uint32_t[10]:1,const float:1,const uint32_t:1,uint8_t*:1,uint8_t:1	r:10	0x00464ee0,0x00464fb0,0x0046bbc0,0x00475a60,0x00491c50,0x004c93e0,0x004c9420,0x004d5af0
+name:R2:src	0x4	11	uint32_t:3,const uint32_t:2,const uint8_t:2,uint32_t[10]:1,const float:1,uint8_t*:1,uint8_t:1	r:11	0x00464ee0,0x00464fb0,0x0046bbc0,0x00475a60,0x00490e40,0x00491c50,0x004c93e0,0x004c9420
 name:R2:src	0x5	3	const uint8_t:2,uint8_t:1	r:3	0x004d5af0,0x004d5b70,0x004e81a0
 name:R2:src	0x6	2	const uint8_t:2	r:2	0x004d5af0,0x004d5b70
 name:R2:src	0x7	2	const uint8_t:2	r:2	0x004d5af0,0x004d5b70
-name:R2:src	0x8	10	uint32_t:6,const uint8_t:2,int32_t:2,const float:1,const uint32_t:1	r:12	0x00464ee0,0x00464fb0,0x00475a60,0x00491c50,0x004c93e0,0x004c9420,0x004cb6c0,0x004d5af0
+name:R2:src	0x8	11	uint32_t:6,const uint32_t:2,const uint8_t:2,int32_t:2,const float:1	r:13	0x00464ee0,0x00464fb0,0x00475a60,0x00490e40,0x00491c50,0x004c93e0,0x004c9420,0x004cb6c0
 name:R2:src	0x9	2	const uint8_t:2	r:2	0x004d5af0,0x004d5b70
 name:R2:src	0xa	2	const uint8_t:2	r:2	0x004d5af0,0x004d5b70
 name:R2:src	0xb	2	const uint8_t:2	r:2	0x004d5af0,0x004d5b70
@@ -5989,11 +6245,16 @@ name:R2:src0	0x0	1	const uint32_t[?]:1	r:1	0x0046ff00
 name:R2:src1	0x0	1	const uint32_t[?]:1	r:1	0x0046ff00
 name:R2:srow	x*4	1	uint32_t:1	r:1	0x0050daee
 name:R2:srow	0x80+x*4	1	uint32_t:1	r:1	0x0050daee
+name:R2:state	0x8	1	IDirect3DDevice8 *:1	r:1	0x00460f10
+name:R2:state	0x30	1	float:1,uint32_t:1	r:2	0x00495aa0
+name:R2:state	0x34	1	uint32_t:1	r:1	0x00495aa0
+name:R2:state	0x38	1	float:1	r:1	0x00495aa0
 name:R2:str	0x0	2	const char[?]:2,const uint8_t[?]:2	r:4	0x00471ce0,0x00474c00
 name:R2:sub	0x0	1	void **:1	r:1	0x004d2f40
-name:R2:t	0x0	2	Slot14_0045ad10*:3,uint32_t*:1	r:4	0x0045ad10,0x004d4ab0
-name:R2:t	0x4	2	Slot3c_0045ad10*:5,uint16_t:1	r:6	0x0045ad10,0x004d4ab0
-name:R2:t	0x8	1	Slot94_0045ad10*:1	a:1	0x0045ad10
+name:R2:surfaceTable	0x0	1	int32_t[?]:3	r:3	0x00468ef0
+name:R2:t	0x0	3	Slot14_0045ad10*:3,float:1,uint32_t*:1	r:5	0x00446240,0x0045ad10,0x004d4ab0
+name:R2:t	0x4	3	Slot3c_0045ad10*:5,float:1,uint16_t:1	r:7	0x00446240,0x0045ad10,0x004d4ab0
+name:R2:t	0x8	2	float:1,Slot94_0045ad10*:1	a:1,r:1	0x00446240,0x0045ad10
 name:R2:t	0xc	1	Slot0c_0045ad10*:3	r:3	0x0045ad10
 name:R2:t	0x10	1	Slot10_0045ad10*:3	r:3	0x0045ad10
 name:R2:t	0x14	2	Slot24_0045ad10*:1,uint32_t[256]:1	r:1,w:1	0x0045ad10,0x004d8620
@@ -6009,13 +6270,15 @@ name:R2:table	0x8	1	uint16_t[1]:1	r:1	0x004b3a10
 name:R2:table	0x1b0	1	uint32_t:1	r:1	0x00465b60
 name:R2:table	0x1b4	1	uint8_t*:1	r:1	0x00465b60
 name:R2:tables	0x4	1	uint8_t*:2	r:1,w:1	0x0045b070
+name:R2:tables	0x20	1	Entry_00503c50:1	r:1	0x00503c50
 name:R2:tag	0x0	1	const uint8_t[?]:2	r:2	0x004ef790
 name:R2:tail	0x0	1	char[?]:1	r:1	0x004fb8a0
 name:R2:tblA	0x0	1	int32_t[?]:1	r:1	0x0044e7e0
 name:R2:tblB	0x0	1	int32_t[?]:1	r:1	0x0044e7e0
 name:R2:temp	0x0	1	uint8_t[?]:1	w:1	0x004ea0b0
-name:R2:tex	0x0	1	float[8]:1	r:1	0x00459a40
+name:R2:tex	0x0	2	const uint8_t:1,float[8]:1	r:2	0x00459a40,0x0050d745
 name:R2:tex	0x20	1	float[8]:1	r:1	0x00459a40
+name:R2:tex	0x80	1	const uint8_t:1	r:1	0x0050d745
 name:R2:texel	0x80	1	const uint8_t:1	r:1	0x0050d3ed
 name:R2:texrec	0x20	1	uint8_t:1	r:1	0x0045fb70
 name:R2:texrec	0x21	1	uint8_t:1	r:1	0x0045fb70
@@ -6023,6 +6286,10 @@ name:R2:text	0x0	5	const uint8_t[?]:4,const uint16_t:1,const char[?]:1,char:1	a:
 name:R2:text	0xc8	1	const char:1	r:1	0x005058f0
 name:R2:text	0x100	1	const char:1	r:1	0x004e61d0
 name:R2:text	0x200	3	uint16_t:2,const char:1	r:3	0x00481660,0x00481720,0x004fdec0
+name:R2:textureIndex	0x0	1	int32_t[?]:1	r:1	0x004608f0
+name:R2:textureMap	0x0	2	int32_t[?]:2	r:2	0x00460f10,0x0046a700
+name:R2:textureRecord	0x14	1	int32_t:1	r:1	0x004a61a0
+name:R2:textureSlots	0x0	1	int32_t[?]:3	r:3	0x00469c80
 name:R2:tmp	0x0	2	uint32_t:2	r:2	0x0047de20,0x0047e680
 name:R2:tmp	0x4	2	uint32_t:2	r:2	0x0047de20,0x0047e680
 name:R2:tmp	0x8	2	uint32_t:2	r:2	0x0047de20,0x0047e680
@@ -6038,11 +6305,11 @@ name:R2:tri	0x10	1	float:1	r:1	0x00453ab0
 name:R2:tri	0x14	1	float:1	r:1	0x00453ab0
 name:R2:tris_idx	0x0	1	const uint16_t[?]:1	r:1	0x00453ab0
 name:R2:used	0x0	1	uint8_t[?]:2	r:1,w:1	0x004e8b00
-name:R2:v	0x0	5	float:6,const int8_t:1,uint32_t:1	a:1,r:5,w:2	0x00446160,0x00459a40,0x0046e560,0x004e3bf0,0x0050aa00
+name:R2:v	0x0	6	float:8,const int8_t:1,uint32_t:1	a:1,r:5,w:4	0x00446160,0x00446240,0x00459a40,0x0046e560,0x004e3bf0,0x0050aa00
 name:R2:v	0x1	1	const int8_t:1	r:1	0x0050aa00
 name:R2:v	0x2	1	const int8_t:1	r:1	0x0050aa00
-name:R2:v	0x4	3	float:7	r:5,w:2	0x00446160,0x00459a40,0x004e3bf0
-name:R2:v	0x8	2	float:2	r:2	0x00446160,0x00459a40
+name:R2:v	0x4	4	float:9	r:5,w:4	0x00446160,0x00446240,0x00459a40,0x004e3bf0
+name:R2:v	0x8	3	float:4	r:2,w:2	0x00446160,0x00446240,0x00459a40
 name:R2:v	0xc	1	float:1	r:1	0x00459a40
 name:R2:v	0x10	1	float:1	r:1	0x00459a40
 name:R2:v	0x14	1	float:1	r:1	0x00459a40
@@ -6078,11 +6345,12 @@ name:R2:vec	0x8	1	const float:1	r:1	0x0045b260
 name:R2:vec	0xc	1	int32_t:1	r:1	0x004cb050
 name:R2:vert	0x0	3	uint32_t:3	w:3	0x0047c3b0,0x0047c940,0x0047d160
 name:R2:vert	0x4	3	Vertex_0047c3b0:1,Vertex_0047c940:1,Vertex_0047d160:1	a:3	0x0047c3b0,0x0047c940,0x0047d160
+name:R2:vertexBufferIndex	0x0	1	int32_t[?]:1	r:1	0x004608f0
 name:R2:verts	0x0	1	const Unknown_00453ab0_Vert[?]:9	r:9	0x00453ab0
 name:R2:vt	0x0	1	const uint32_t[?]:6	r:6	0x004d7920
 name:R2:vt	0x18	1	const uint32_t:1	r:1	0x004d2330
-name:R2:vtable	0x0	5	void:5	a:4,r:1	0x0046bbe0,0x004cb830,0x004cb850,0x004cb870,0x004d2f40
-name:R2:vtable	0x4	1	const uint32_t:1	r:1	0x004cb830
+name:R2:vtable	0x0	6	void:6	a:4,r:2	0x0046bbe0,0x004cb830,0x004cb850,0x004cb870,0x004d2f40,0x004d6e30
+name:R2:vtable	0x4	2	const uint32_t:1,void:1	r:2	0x004cb830,0x004d6e30
 name:R2:vtable	0x8	1	const uint32_t:1	r:1	0x004cb850
 name:R2:vtable	0xc	3	const uint32_t:3	r:3	0x0046bbe0,0x004cae00,0x004cb870
 name:R2:vtable	0x34	2	const uint32_t:1,void:1	r:2	0x004cae00,0x00507740
@@ -7326,11 +7594,13 @@ name:R5:Slot08	0x20	1	void:1	r:1	0x005baeb0
 name:R5:Slot4c	0x10	1	Unknown_005b90c0_Entry:1	r:1	0x005b90c0
 name:R5:Slots08	0x4	1	Node_005badf0:1	r:1	0x005badf0
 name:R5:Slots4c	0x4004	2	void:1,Unknown_005b8d30_Entry:1	r:2	0x005b8cf0,0x005b8d30
+name:R5:Table10	0x4	1	Unknown_005bcd20_Item:1	r:1	0x005bcd20
 name:R5:Unknown0c	0x138	1	void:1	r:1	0x005a87d0
-name:R5:a	0x0	2	uint8_t:1,Slot *:1	r:2	0x005aed80,0x005d6560
-name:R5:a	0x2	1	uint8_t:2	r:2	0x005aed80
-name:R5:a	0x3	1	uint8_t:1	r:1	0x005aed80
-name:R5:a	0x4	1	uint16_t:2	r:2	0x005b17b0
+name:R5:a	0x0	3	uint8_t:2,Slot *:1	r:2,w:1	0x005aed80,0x005b0c50,0x005d6560
+name:R5:a	0x1	1	uint8_t:1	w:1	0x005b0c50
+name:R5:a	0x2	2	uint8_t:3	r:2,w:1	0x005aed80,0x005b0c50
+name:R5:a	0x3	2	uint8_t:2	r:1,w:1	0x005aed80,0x005b0c50
+name:R5:a	0x4	2	uint16_t:2,uint8_t:1	r:2,w:1	0x005b0c50,0x005b17b0
 name:R5:a	0x18	1	uint8_t *:1	r:1	0x005b1990
 name:R5:args	0x0	1	const uint32_t:2	r:2	0x005d80d0
 name:R5:args	0x4	1	const uint32_t:1	r:1	0x005d80d0
@@ -7342,16 +7612,19 @@ name:R5:arr24	0x0	1	uint32_t[?]:1	w:1	0x005a7f80
 name:R5:arr28	0x0	1	uint32_t[?]:1	w:1	0x005a7f80
 name:R5:arr30	0x0	1	uint8_t[?]:1	w:1	0x005a7f80
 name:R5:array	-0x4	2	int32_t:2	r:2	0x005c79e0,0x005d1dd0
-name:R5:b	0x0	2	uint8_t:1,Slot *:1	r:2	0x005aed80,0x005d6560
-name:R5:b	0x1	1	uint8_t:2	r:2	0x005aed80
-name:R5:b	0x2	1	uint8_t:1	r:1	0x005aed80
+name:R5:b	0x0	3	uint8_t:2,Slot *:1	r:2,w:1	0x005aed80,0x005b0c50,0x005d6560
+name:R5:b	0x1	2	uint8_t:3	r:2,w:1	0x005aed80,0x005b0c50
+name:R5:b	0x2	2	uint8_t:2	r:1,w:1	0x005aed80,0x005b0c50
+name:R5:b	0x3	1	uint8_t:1	w:1	0x005b0c50
 name:R5:b	0x4	1	uint16_t:2	r:2	0x005b17b0
 name:R5:b	0x28	1	uint8_t *:1	r:1	0x005b1990
-name:R5:base	0x0	1	int32_t:1	r:1	0x005d2af0
+name:R5:base	0x0	2	uint16_t[?]:3,int32_t:1	r:1,w:3	0x005b8f60,0x005d2af0
+name:R5:bink	0x0	1	int32_t:2	r:2	0x005da020
+name:R5:bink	0x4	1	int32_t:2	r:2	0x005da020
 name:R5:block	0x0	3	const uint32_t[?]:1,int32_t:1,uint16_t:1,uint32_t:1	a:1,r:2,w:1	0x005b4500,0x005c9b70,0x005cb870
 name:R5:block	0x4	2	uint32_t:1,Node_005d2050:1	a:2	0x005c7960,0x005d2050
 name:R5:buf	0x0	1	uint32_t:1	w:1	0x005cef00
-name:R5:buffer	0x0	2	uint32_t*:3	r:3	0x005adb30,0x005b3930
+name:R5:buffer	0x0	3	uint32_t*:3,uint16_t[?]:1	r:3,w:1	0x005adb30,0x005b3930,0x005beaa0
 name:R5:buffers	0x0	1	IDirectSoundBuffer8[?]:5	r:4,w:1	0x005ad9f0
 name:R5:buffers3d	0x0	1	IUnknown_[?]:3	r:2,w:1	0x005ad9f0
 name:R5:bytes	0x0	6	uint8_t:4,const uint8_t:2	r:2,w:4	0x005ac540,0x005ac570,0x005b14a0,0x005b14c0,0x005b14e0,0x005b1510
@@ -7398,9 +7671,12 @@ name:R5:destination	0xc	1	int32_t:1	w:1	0x005c7850
 name:R5:dev	0x0	3	uint32_t*:3,void **:1	r:4	0x005aaef0,0x005aafc0,0x005b8b10
 name:R5:driver	0x0	1	const uint32_t*:1	r:1	0x005a7460
 name:R5:driver	0x10	1	Unknown_005a7460_Table*:2	r:2	0x005a7460
-name:R5:dst	0x0	2	uint8_t[?]:2	w:2	0x005cb4d0,0x005d42f0
+name:R5:dst	0x0	3	uint8_t[?]:2,uint32_t:1	w:3	0x005b7c40,0x005cb4d0,0x005d42f0
 name:R5:dst	0x1	1	uint8_t:1	a:1	0x005cb620
 name:R5:dst	0x2	2	uint16_t:2	a:2	0x005cb550,0x005cb5b0
+name:R5:dst	0x4	1	uint32_t:1	w:1	0x005b7c40
+name:R5:dst	0x8	1	uint32_t:1	w:1	0x005b7c40
+name:R5:dst	0xc	1	uint32_t:1	w:1	0x005b7c40
 name:R5:e	0xc	1	uint8_t:1	r:1	0x005b8e10
 name:R5:e	0x10	1	Entry_005b8e10*:1	w:1	0x005b8e10
 name:R5:eaxSource	0x0	1	IUnknown_[?]:3	a:1,r:1,w:1	0x005ad390
@@ -7445,9 +7721,10 @@ name:R5:inUse	0x0	1	uint32_t[?]:2	r:1,w:1	0x005b1f80
 name:R5:indices	0x0	1	const int32_t[?]:6	r:6	0x005ca5e0
 name:R5:inner	0x0	2	const uint32_t*:1,int32_t:1	r:2	0x005a8620,0x005bb390
 name:R5:inner	0x20	1	int32_t:1	r:1	0x005b6d90
-name:R5:item	0x0	1	uint32_t:1	r:1	0x005bfc30
+name:R5:item	0x0	2	int32_t:1,uint32_t:1	r:1,w:1	0x005bcd20,0x005bfc30
+name:R5:item	0x4	1	int32_t:1	r:1	0x005bcd20
 name:R5:item	0xc	1	float:1	r:1	0x005c3cc0
-name:R5:item	0x10	1	float:1	r:1	0x005c3cc0
+name:R5:item	0x10	2	Unknown_005bcd20_Item*:1,float:1	r:1,w:1	0x005bcd20,0x005c3cc0
 name:R5:item	0x14	1	uint32_t:1	r:1	0x005bfc30
 name:R5:item	0x18	1	IdNode_005bfc30*:1	r:1	0x005bfc30
 name:R5:item	0x20	1	uint32_t:1	r:1	0x005b6f80
@@ -7547,8 +7824,8 @@ name:R5:out	0x30	1	float:1	w:1	0x005a9950
 name:R5:out	0x34	1	float:1	w:1	0x005a9950
 name:R5:out	0x38	1	float:1	w:1	0x005a9950
 name:R5:owner	0x0	2	const uint32_t*:3	r:3	0x005ab390,0x005b1f80
-name:R5:p	0x0	2	int32_t:1,float:1	r:1,w:1	0x005c26b0,0x005cf020
-name:R5:p	0x2	1	uint16_t:1	a:1	0x005cb8f0
+name:R5:p	0x0	3	uint16_t:1,int32_t:1,float:1	r:2,w:1	0x005beaa0,0x005c26b0,0x005cf020
+name:R5:p	0x2	2	uint16_t:2	a:1,r:1	0x005beaa0,0x005cb8f0
 name:R5:p	0x4	1	float:1	w:1	0x005cf020
 name:R5:p	0x8	2	ListNode_005bb260*:1,float:1	r:1,w:1	0x005bb260,0x005cf020
 name:R5:p	0xc	2	float:1,int32_t:1	w:2	0x005cf020,0x005d9f20
@@ -7589,9 +7866,20 @@ name:R5:ptr1	0x0	1	uint32_t:1,uint8_t:1	a:2	0x005acad0
 name:R5:raw	0x0	1	int32_t:1,uint8_t:1	a:1,w:1	0x005d2af0
 name:R5:rec	-0x18	1	int32_t:1	r:1	0x005b8140
 name:R5:rec	-0x14	1	int32_t:1	w:1	0x005b8140
-name:R5:rec	0x0	1	uint32_t[?]:1	w:1	0x005c8740
-name:R5:rec	0x4	1	uint32_t:1	r:1	0x005c87a0
-name:R5:rec	0x8	1	uint32_t:3	r:3	0x005c87a0
+name:R5:rec	0x0	2	uint32_t:1,uint32_t[?]:1	a:1,w:1	0x005b7c40,0x005c8740
+name:R5:rec	0x4	2	uint8_t:3,uint32_t:1	a:1,r:3	0x005b7c40,0x005c87a0
+name:R5:rec	0x5	1	uint8_t:1	a:1	0x005b7c40
+name:R5:rec	0x8	2	uint32_t:4	a:1,r:3	0x005b7c40,0x005c87a0
+name:R5:rec	0xc	1	uint32_t:1	a:1	0x005b7c40
+name:R5:rec	0x10	1	uint32_t:1	a:1	0x005b7c40
+name:R5:rec	0x14	1	uint32_t:1	w:1	0x005b7c40
+name:R5:rec	0x18	1	uint32_t:1	w:1	0x005b7c40
+name:R5:rec	0x1c	1	uint32_t:1	a:1	0x005b7c40
+name:R5:rec	0x20	1	uint32_t:1	a:1	0x005b7c40
+name:R5:rec	0x24	1	uint32_t:1	a:1	0x005b7c40
+name:R5:rec	0x28	1	uint8_t:1	w:1	0x005b7c40
+name:R5:record	0x0	1	Unknown_5b0c50_A*:1	a:1	0x005b0c50
+name:R5:record	0x4	1	Unknown_5b0c50_B*:1	a:1	0x005b0c50
 name:R5:reinterpret_cast<void*>(self)	0x4	1	uint32_t:1	w:1	0x005b94d0
 name:R5:row	0x0	1	void:1,uint32_t:1	a:1,r:1	0x005aec30
 name:R5:s	0x0	1	const uint16_t[?]:11	r:11	0x005bf6f0
@@ -7633,29 +7921,29 @@ name:R5:sample	0xa4	1	uint32_t:2	r:2	0x005acad0
 name:R5:sample	0xa8	1	const uint8_t*:1	r:1	0x005acad0
 name:R5:sel	0x14	2	uint32_t:4	r:4	0x005bf8f0,0x005bf9a0
 name:R5:sel	0x18	2	uint32_t:2	r:2	0x005bf8f0,0x005bf9a0
-name:R5:self	0x0	181	uint32_t:40,int32_t:33,IDirect3DVertexBuffer8*:33,const void*:29,const uint32_t*:29,uint8_t:15,uint8_t*:10,Object_005c4d00*:7,uint32_t*:6,IDirectInputDevice8A*:6,IUnknown_*:6,float:5,int16_t[0x10000]:5,void*:4,Node_005b8cb0*:4,uint32_t[?]:4,Node_005badb0*:4,Node_005badf0*:4,Node_005b94e0*:3,Unknown_005b96d0_Font*:3,Unknown_005bb130_Node*:3,ListNode_005bb260*:3,Object_005c4900*:3,Unknown_005cd250_Node*:3,Unknown_005a84f0_Slot*:2,uint16_t*:2,Unknown_005b8d30_Entry*:2,Node_005b9560*:2,Node_005bb190*:2,Unknown_005bb3d0_Node*:2,Unknown_005ac770_Method *:1,Unknown_005b9520_Node*:1,Unknown_005bb100_Node*:1,float[8]:1,uint32_t[0x7fff]:1,Unknown_005cd180_Node*:1,void**:1	a:18,r:109,w:154	0x005a7360,0x005a7390,0x005a73a0,0x005a73d0,0x005a7ab0,0x005a7b40,0x005a7f80,0x005a83c0
-name:R5:self	0x4	130	int32_t:43,void*:41,uint32_t:27,IDirectInputDevice8A*:11,uint16_t:10,uint8_t*:8,float:8,IDirect3DVertexBuffer8*:8,Unknown_005b9520_Node*:7,Object_005c4d00*:7,Unknown_005b1f80_Owner*:6,int32_t[1]:6,Entry_005c7a20*:6,ListNode_005bb260*:4,Entry_005b8e10*:3,Unknown_005bb350_Node*:3,Node_005bb3b0*:3,Unknown_005c1ad0_Node*:3,Object_005c4900*:3,IDirect3DBaseTexture8*:3,Unknown_005b81e0Node*:2,Unknown_005bb370_Inner*:2,Unknown_005b21f0_Target*:1,uint8_t:1,Unknown_005bb390_Mid*:1,Unknown_005bb3d0_Node*:1,void**:1	a:3,r:128,rw:1,w:87	0x005a73a0,0x005a73e0,0x005a7420,0x005a7460,0x005a7540,0x005a75c0,0x005a7600,0x005a7640
+name:R5:self	0x0	184	uint32_t:38,const void*:36,int32_t:35,IDirect3DVertexBuffer8*:33,const uint32_t*:23,uint8_t:17,uint8_t*:10,void*:8,Object_005c4d00*:7,uint32_t*:6,IDirectInputDevice8A*:6,IUnknown_*:6,float:5,int16_t[0x10000]:5,Node_005b8cb0*:4,FontNode*:4,uint32_t[?]:4,Node_005badb0*:4,Node_005badf0*:4,Node_005b94e0*:3,Unknown_005bb130_Node*:3,ListNode_005bb260*:3,Object_005c4900*:3,Unknown_005cd250_Node*:3,Unknown_005a84f0_Slot*:2,uint16_t*:2,Unknown_005b8d30_Entry*:2,Node_005b9560*:2,Node_005bb190*:2,Unknown_005bb3d0_Node*:2,Unknown_005ac770_Method *:1,Unknown_005b9520_Node*:1,Unknown_005bb100_Node*:1,float[8]:1,uint32_t[0x7fff]:1,Unknown_005cd180_Node*:1,void**:1	a:32,r:112,w:145	0x005a7360,0x005a7390,0x005a73a0,0x005a73d0,0x005a7ab0,0x005a7b40,0x005a7f80,0x005a83c0
+name:R5:self	0x4	131	int32_t:44,void*:41,uint32_t:24,IDirectInputDevice8A*:11,uint16_t:10,uint8_t*:8,float:8,IDirect3DVertexBuffer8*:8,Unknown_005b9520_Node*:7,Object_005c4d00*:7,Unknown_005b1f80_Owner*:6,int32_t[1]:6,Entry_005c7a20*:6,ListNode_005bb260*:4,Entry_005b8e10*:3,Unknown_005bb350_Node*:3,Node_005bb3b0*:3,Unknown_005c1ad0_Node*:3,Object_005c4900*:3,IDirect3DBaseTexture8*:3,Unknown_005b81e0Node*:2,FontNode*:2,Unknown_005bb370_Inner*:2,Unknown_005b21f0_Target*:1,ResourceBlock*:1,uint8_t:1,Unknown_005bb390_Mid*:1,Unknown_005bb3d0_Node*:1,void**:1	a:7,r:128,rw:1,w:84	0x005a73a0,0x005a73e0,0x005a7420,0x005a7460,0x005a7540,0x005a75c0,0x005a7600,0x005a7640
 name:R5:self	0x6	5	uint16_t:9	r:6,w:3	0x005a7ab0,0x005a7cf0,0x005b1e40,0x005b1e60,0x005b44d0
-name:R5:self	0x8	110	int32_t:69,uint32_t:32,float:18,uint8_t:8,uint8_t*:8,void*:5,Unknown_005b81e0Node*:5,uint32_t*:3,Item_005b6f80*:3,uint8_t[0x14]:3,IDirect3DTexture8*:3,const Unknown_005b6510_Value*:2,Unknown_005b96d0_Entry*:2,Unknown_005c41a0_Node*:2,Unknown_005cef00_Node*:2,Node_005cf100*:2,Node_005cf360*:2,Unknown_005cf590_Node*:2,Unknown_005a9190_Sub*:1,uint16_t:1,Unknown_005b1b70_Object*:1,Unknown_005b1b90_Object*:1,Unknown_005b7320_Cam*:1,Node_005badf0*[1]:1,void*[8]:1,uint8_t[0x20]:1,uint8_t[0x34]:1,Node_005cf600*:1,Node_005cf650*:1,IDirect3DVertexBuffer8*:1	a:7,r:95,w:81	0x005a7ab0,0x005a7b40,0x005a7cf0,0x005a7f80,0x005a83c0,0x005a9190,0x005aa490,0x005ac6b0
+name:R5:self	0x8	114	int32_t:72,uint32_t:29,float:18,uint8_t:8,uint8_t*:8,Unknown_005b81e0Node*:5,IDirect3DTexture8*:5,uint32_t*:4,void*:4,Item_005b6f80*:3,FontListEntry*:3,uint8_t[0x14]:3,const Unknown_005b6510_Value*:2,Unknown_005c41a0_Node*:2,Unknown_005cef00_Node*:2,Node_005cf100*:2,Node_005cf360*:2,Unknown_005cf590_Node*:2,Unknown_005a9190_Sub*:1,uint16_t:1,Unknown_005b1b70_Object*:1,Unknown_005b1b90_Object*:1,Unknown_005b7320_Cam*:1,ResourceBlock*:1,Node_005badf0*[1]:1,void*[8]:1,Unknown_005bcd20_Item*:1,uint8_t[0x20]:1,uint8_t[0x34]:1,Node_005cf600*:1,Node_005cf650*:1,IDirect3DVertexBuffer8*:1	a:13,r:95,w:80	0x005a7ab0,0x005a7b40,0x005a7cf0,0x005a7f80,0x005a83c0,0x005a9190,0x005aa490,0x005ac6b0
 name:R5:self	0x9	4	uint8_t:4	r:1,w:3	0x005c0440,0x005c0a10,0x005c1f20,0x005d1fa0
 name:R5:self	0xa	6	uint16_t:7,uint8_t:5	r:7,w:5	0x005b1eb0,0x005b1f80,0x005c0440,0x005c1b10,0x005c1bb0,0x005d1fa0
-name:R5:self	0xc	100	int32_t:43,uint32_t:29,float:18,Node_005cf650*:11,void*:9,Node_005cf600*:7,const uint32_t*:6,Unknown_005b1bc0_Object*:6,uint32_t*:6,Node_005cf100*:5,uint8_t*:4,Unknown_005cef00_Node*:4,Unknown_005cf590_Node*:4,uint16_t:3,uint8_t:3,Node_005cf360*:3,Node_005d2050*:3,uint16_t*:2,int32_t*:2,Unknown_005b4290_Target*:2,const void*:1,Unknown_005b1c50_Object*:1,const Unknown_005b1ca0_Value*:1,uint32_t[0x80]:1,uint8_t[1]:1,const uint8_t:1,Unknown_005d1e10_Node*:1,Node_005d1f80*:1,Node_005d2020*:1	a:9,r:82,rw:3,w:85	0x005a7ab0,0x005a7b40,0x005a7f80,0x005aa160,0x005aa490,0x005ab4c0,0x005ab560,0x005ab660
+name:R5:self	0xc	103	int32_t:45,uint32_t:30,float:18,Node_005cf650*:11,void*:8,Node_005cf600*:7,const uint32_t*:6,Unknown_005b1bc0_Object*:6,uint32_t*:6,Node_005cf100*:5,Unknown_005bcd20_Item*:4,uint8_t*:4,Unknown_005cef00_Node*:4,Unknown_005cf590_Node*:4,uint16_t*:3,uint16_t:3,uint8_t:3,Node_005cf360*:3,Node_005d2050*:3,int32_t*:2,Unknown_005b4290_Target*:2,const void*:1,Unknown_005b1c50_Object*:1,const Unknown_005b1ca0_Value*:1,uint8_t[1]:1,FontListEntry*:1,const uint8_t:1,Unknown_005d1e10_Node*:1,Node_005d1f80*:1,Node_005d2020*:1	a:11,r:87,rw:3,w:85	0x005a7ab0,0x005a7b40,0x005a7f80,0x005aa160,0x005aa490,0x005ab4c0,0x005ab560,0x005ab660
 name:R5:self	0xd	1	uint8_t:1	w:1	0x005cad60
-name:R5:self	0x10	74	int32_t:39,uint32_t:17,float:9,uint8_t*:7,Node_005bab90*:4,Item_005c3bf0*:4,Node_005d2050*:4,void*:3,void**:3,Node_005babd0*:2,Class_005f9e28*:1,uint16_t:1,Node_005bac20*:1,Node_005bac50*:1,Node_005bad20*:1,Node_005bad50*:1,uint32_t[0x400]:1,int32_t[1]:1,const Item_005c3cc0*:1,uint8_t:1,uint8_t[0x2c]:1	a:4,r:47,w:52	0x005a7f80,0x005ab5c0,0x005ab5e0,0x005ab600,0x005ab610,0x005ab630,0x005ab660,0x005ab780
-name:R5:self	0x14	58	int32_t:37,uint32_t:15,void*:10,uint16_t:8,void**:6,uint8_t:5,Node_005bac50*:5,uint8_t *:3,float:3,uint32_t*:2,Gadget*:2	a:2,r:49,w:45	0x005a7f80,0x005a83c0,0x005aa160,0x005aa490,0x005ab0e0,0x005ab5c0,0x005ab5e0,0x005ab600
-name:R5:self	0x18	50	int32_t:23,uint32_t:21,uint8_t:4,Unknown_005a9190_Item**:3,float:3,void*:3,void**:2,uint16_t:2,Unknown_005c0490_Node*:2,Unknown_005ae9c0_Row*:1,uint8_t*:1,int32_t**:1,Unknown_005c1200_Node*:1,Unknown_005c1250_Node*:1,Node_005c2360*:1	a:4,r:31,w:34	0x005a7f80,0x005a83c0,0x005a9190,0x005aa160,0x005ab4c0,0x005ae9c0,0x005aed60,0x005aed80
-name:R5:self	0x1c	78	int32_t:28,uint32_t:25,void*:25,QuadUV_005cd790*:9,uint8_t:8,int32_t**:5,Gadget*:5,uint32_t**:4,Unknown_005c1b10_Voice*:4,uint32_t*:3,void**:3,Gadget_005c2010*:3,uint8_t*:3,float:2,Target_005ab070*:2,Unknown_005ab3c0_Owner*:2,const Target_005c2390*:2,Voice_005aad10*:1,Voice_005aada0*:1,Device_005aaef0*:1,Device_005aafc0*:1,Unknown_005ab000_Target*:1,Sound_005ab360*:1,Unknown_005ab390_Owner*:1,const uint8_t:1,Object_005c11e0*:1,uint8_t[0x40]:1,char:1	a:5,r:87,w:52	0x005a7f80,0x005a83c0,0x005aa160,0x005aa660,0x005aa930,0x005aad10,0x005aada0,0x005aaef0
-name:R5:self	0x20	60	int32_t:44,Unknown_005ae9c0_Row*:16,uint32_t:14,IDirect3DVertexBuffer8*:11,float:8,uint32_t**:5,uint8_t:4,uint32_t*:2,uint32_t[6]:1,uint8_t*:1,Unknown_005aee40_Record*:1,Unknown_005aee60_Record*:1,Unknown_005b2210_Source*:1,Unknown_005bae70:1,Unknown_005bae90:1,Table_005baee0:1,Table_005baf00:1,uint8_t[4]:1	a:14,r:55,w:45	0x005a7f80,0x005a83c0,0x005aa160,0x005aa660,0x005ab4c0,0x005ae6a0,0x005ae9c0,0x005aec30
-name:R5:self	0x24	48	uint32_t:12,int32_t:12,uint16_t*:12,float:11,uint32_t**:9,Unknown_005ae9c0_Tables*:8,Node_005b9e60*:4,MixNames_005b0660*:3,Unknown_005b9fe0_Node*:3,uint32_t*:2,Rec40_00b475c8_Node*:2,void*:2,uint8_t[0x5e0]:2,uint8_t[1]:1,uint16_t:1	a:8,r:47,w:29	0x005a7f80,0x005a83c0,0x005aa660,0x005ae6a0,0x005ae9c0,0x005aec30,0x005b0660,0x005b0af0
+name:R5:self	0x10	76	int32_t:40,uint32_t:17,float:9,uint8_t*:7,Node_005bab90*:4,Item_005c3bf0*:4,Node_005d2050*:4,void*:3,void**:3,Node_005babd0*:2,Class_005f9e28*:1,uint16_t:1,Node_005bac20*:1,Node_005bac50*:1,Node_005bad20*:1,Node_005bad50*:1,uint32_t[0x400]:1,int32_t[1]:1,Unknown_005bcd20_Item*[1]:1,const Item_005c3cc0*:1,uint8_t:1,uint8_t[0x2c]:1	a:4,r:47,w:54	0x005a7f80,0x005ab5c0,0x005ab5e0,0x005ab600,0x005ab610,0x005ab630,0x005ab660,0x005ab780
+name:R5:self	0x14	60	int32_t:39,uint32_t:15,void*:10,uint16_t:8,void**:6,uint8_t:5,Node_005bac50*:5,uint8_t *:3,float:3,uint32_t*:2,Gadget*:2	a:2,r:50,w:46	0x005a7f80,0x005a83c0,0x005aa160,0x005aa490,0x005ab0e0,0x005ab5c0,0x005ab5e0,0x005ab600
+name:R5:self	0x18	51	int32_t:26,uint32_t:18,uint8_t:4,float:4,Unknown_005a9190_Item**:3,void*:3,void**:2,uint16_t:2,Unknown_005c0490_Node*:2,Unknown_005ae9c0_Row*:1,uint8_t*:1,int32_t**:1,Unknown_005c1200_Node*:1,Unknown_005c1250_Node*:1,Node_005c2360*:1	a:5,r:31,w:34	0x005a7f80,0x005a83c0,0x005a9190,0x005aa160,0x005ab4c0,0x005ae9c0,0x005aed60,0x005aed80
+name:R5:self	0x1c	78	int32_t:31,void*:25,uint32_t:21,QuadUV_005cd790*:9,uint8_t:8,int32_t**:5,Gadget*:5,uint32_t**:4,Unknown_005c1b10_Voice*:4,uint32_t*:3,float:3,void**:3,Gadget_005c2010*:3,uint8_t*:3,Target_005ab070*:2,Unknown_005ab3c0_Owner*:2,const Target_005c2390*:2,Voice_005aad10*:1,Voice_005aada0*:1,Device_005aaef0*:1,Device_005aafc0*:1,Unknown_005ab000_Target*:1,Sound_005ab360*:1,Unknown_005ab390_Owner*:1,const uint8_t:1,Object_005c11e0*:1,uint8_t[0x40]:1,char:1	a:6,r:87,w:51	0x005a7f80,0x005a83c0,0x005aa160,0x005aa660,0x005aa930,0x005aad10,0x005aada0,0x005aaef0
+name:R5:self	0x20	62	int32_t:47,Unknown_005ae9c0_Row*:16,uint32_t:11,IDirect3DVertexBuffer8*:11,float:9,uint32_t**:5,uint8_t:4,uint32_t*:2,uint32_t[6]:1,uint8_t*:1,Unknown_005aee40_Record*:1,Unknown_005aee60_Record*:1,Unknown_5b0c50_Record*:1,Unknown_005b2210_Source*:1,Unknown_005bae70:1,Unknown_005bae90:1,Table_005baee0:1,Table_005baf00:1,uint8_t[4]:1	a:16,r:55,w:45	0x005a7f80,0x005a83c0,0x005aa160,0x005aa660,0x005ab4c0,0x005ae6a0,0x005ae9c0,0x005aec30
+name:R5:self	0x24	49	int32_t:14,uint16_t*:13,float:11,uint32_t:10,uint32_t**:9,Unknown_005ae9c0_Tables*:8,Node_005b9e60*:4,MixNames_005b0660*:3,Unknown_005b9fe0_Node*:3,uint32_t*:2,Rec40_00b475c8_Node*:2,void*:2,uint8_t[0x5e0]:2,uint8_t[1]:1,uint16_t:1	a:9,r:47,w:29	0x005a7f80,0x005a83c0,0x005aa660,0x005ae6a0,0x005ae9c0,0x005aec30,0x005b0660,0x005b0af0
 name:R5:self	0x26	1	uint8_t:3	r:1,w:2	0x005c87a0
-name:R5:self	0x28	41	uint8_t:17,uint32_t:12,int32_t:12,uint8_t*:8,uint32_t*:7,float:7,int32_t*:5,Unknown_005bcbf0_Node*:3,const uint8_t:1,uint8_t[1]:1,void*:1,const uint32_t*:1	a:4,r:36,w:35	0x005a7f80,0x005a83c0,0x005ae6a0,0x005ae9c0,0x005aec30,0x005aed80,0x005b0970,0x005b0de0
+name:R5:self	0x28	42	uint8_t:17,int32_t:13,uint32_t:11,uint8_t*:8,uint32_t*:7,float:7,int32_t*:5,Unknown_005bcbf0_Node*:3,void*:2,const uint8_t:1,uint8_t[1]:1,const uint32_t*:1	a:5,r:36,w:35	0x005a7f80,0x005a83c0,0x005ae6a0,0x005ae9c0,0x005aec30,0x005aed80,0x005b0970,0x005b0de0
 name:R5:self	0x29	2	uint8_t:3	r:1,w:2	0x005b1e30,0x005b1e60
 name:R5:self	0x2a	3	uint16_t:6	r:4,w:2	0x005b1d00,0x005b1d70,0x005b1e60
-name:R5:self	0x2c	35	float:16,uint32_t:13,uint8_t*:12,int32_t:12,float*:8,uint8_t:4,const uint8_t:1,uint8_t[4]:1	a:5,r:27,rw:4,w:31	0x005a7f80,0x005a83c0,0x005aa930,0x005ae9c0,0x005aec30,0x005aed80,0x005b0970,0x005b0de0
-name:R5:self	0x30	41	uint32_t:32,void*:15,float:10,uint8_t:9,int32_t:9,uint8_t*:3,uint8_t[4]:1	a:2,r:54,w:23	0x005a7f80,0x005a83c0,0x005aa930,0x005ae6a0,0x005b05f0,0x005b0660,0x005b0970,0x005b0a20
+name:R5:self	0x2c	36	float:16,uint32_t:13,int32_t:13,uint8_t*:12,float*:8,uint8_t:4,const uint8_t:1,uint8_t[4]:1	a:5,r:27,rw:4,w:32	0x005a7f80,0x005a83c0,0x005aa930,0x005ae9c0,0x005aec30,0x005aed80,0x005b0970,0x005b0de0
+name:R5:self	0x30	43	uint32_t:45,void*:15,int32_t:15,float:10,uint8_t:9,uint8_t*:3,uint8_t[4]:1	a:2,r:70,w:26	0x005a7f80,0x005a83c0,0x005aa930,0x005ae6a0,0x005b05f0,0x005b0660,0x005b0970,0x005b0a20
 name:R5:self	0x31	3	uint8_t:4	r:1,w:3	0x005b1d00,0x005b1e60,0x005c7b30
 name:R5:self	0x32	4	uint16_t:5,uint8_t:1	r:2,w:4	0x005b1d00,0x005b1d70,0x005b1e60,0x005c7b30
-name:R5:self	0x34	32	uint32_t:12,int32_t:11,uint8_t:7,float:4,uint16_t:3,void*:3,uint8_t[4]:1,uint8_t*:1	a:1,r:15,w:26	0x005a7f80,0x005a84f0,0x005aa930,0x005b1d00,0x005b1d70,0x005b1e60,0x005b5600,0x005b9ea0
+name:R5:self	0x34	33	int32_t:17,uint32_t:12,uint8_t:7,float:4,uint16_t:3,void*:3,uint8_t[4]:1,uint8_t*:1	a:1,r:18,w:29	0x005a7f80,0x005a84f0,0x005aa930,0x005b1d00,0x005b1d70,0x005b1e60,0x005b5600,0x005b9ea0
 name:R5:self	0x36	5	uint16_t:11	r:10,w:1	0x005a7f80,0x005a9dd0,0x005ac7a0,0x005adc30,0x005b2b70
 name:R5:self	0x37	1	uint8_t:1	r:1	0x005aa600
 name:R5:self	0x38	35	uint32_t:17,int32_t:17,uint16_t:3,float:3,uint8_t:1,const uint8_t:1,uint8_t[4]:1	a:3,r:6,w:34	0x005a7f80,0x005aa160,0x005aad10,0x005ab320,0x005b1d00,0x005b1d70,0x005b5600,0x005b9ea0
@@ -7665,9 +7953,9 @@ name:R5:self	0x3b	7	uint8_t:8	r:5,w:3	0x005a7f80,0x005aa160,0x005aad10,0x005aaf7
 name:R5:self	0x3c	20	uint8_t:7,uint32_t:6,int32_t:6,float:3,const uint8_t:1,uint8_t[1]:1,uint8_t[0x14]:1	a:4,r:1,w:20	0x005aa160,0x005ab250,0x005ac8a0,0x005b1d00,0x005b1d70,0x005b2b70,0x005b2cd0,0x005b9ea0
 name:R5:self	0x3d	2	uint8_t:2	w:2	0x005a7f80,0x005c7b30
 name:R5:self	0x40	20	uint32_t*:9,int32_t:8,float:4,uint32_t:2,uint8_t[1]:1,uint8_t[0x5e0]:1,const uint8_t*:1,uint8_t:1	a:4,r:9,w:14	0x005a7f80,0x005ab250,0x005bb900,0x005c02d0,0x005c24e0,0x005c26b0,0x005c3d20,0x005c3e90
-name:R5:self	0x44	12	int32_t:14,uint32_t:5,float:3,void*:1	a:3,r:9,w:11	0x005a7f80,0x005aa160,0x005ab270,0x005c0280,0x005c0440,0x005c2210,0x005c24e0,0x005c26b0
+name:R5:self	0x44	13	int32_t:14,uint32_t:5,float:3,char*:2,void*:1	a:3,r:11,w:11	0x005a7f80,0x005aa160,0x005ab270,0x005c0280,0x005c0440,0x005c2210,0x005c24e0,0x005c26b0
 name:R5:self	0x48	14	int32_t:8,uint8_t:5,uint32_t:3,float:1,uint8_t[0x104]:1	a:2,r:5,w:11	0x005a7f80,0x005aa160,0x005ab2a0,0x005ab2b0,0x005c0330,0x005c0440,0x005c24e0,0x005c2590
-name:R5:self	0x4c	18	float:10,int32_t:6,uint8_t:6,Unknown_005b8d30_Entry*[0x1001]:5,Entry_005b8e10*[0x1000]:3,uint32_t:2,void*[0x1001]:2,uint32_t[0x1000]:1,int:1	a:3,r:15,w:18	0x005a7f80,0x005aa160,0x005ad390,0x005b5b80,0x005b8c80,0x005b8cf0,0x005b8d30,0x005b8e10
+name:R5:self	0x4c	19	float:10,uint8_t:7,int32_t:6,Unknown_005b8d30_Entry*[0x1001]:5,Entry_005b8e10*[0x1000]:3,uint32_t:2,void*[0x1001]:2,uint32_t[0x1000]:1,int:1	a:4,r:15,w:18	0x005a7f80,0x005aa160,0x005ad390,0x005b5b80,0x005b8c80,0x005b8cf0,0x005b8d30,0x005b8e10
 name:R5:self	0x4d	2	uint8_t:2	w:2	0x005c7b30,0x005c8c40
 name:R5:self	0x4e	2	uint8_t:2	w:2	0x005c7b30,0x005c8c40
 name:R5:self	0x50	17	uint16_t:8,float:8,uint32_t:6,int16_t:5,int32_t:2,int32_t*:1,int:1,uint8_t[0x14]:1,uint8_t[0x30]:1	a:5,r:16,w:12	0x005a7f80,0x005a9d90,0x005a9dd0,0x005aa160,0x005aa600,0x005aa660,0x005ab3f0,0x005c0440
@@ -7675,7 +7963,7 @@ name:R5:self	0x52	2	uint8_t:2	r:1,w:1	0x005aa600,0x005aa660
 name:R5:self	0x54	21	uint16_t:14,int16_t:3,uint8_t:3,uint32_t:2,uint16_t*:2,void*:1,uint32_t[8]:1	a:2,r:18,w:6	0x005a7f80,0x005a83c0,0x005a9d90,0x005a9dd0,0x005aa160,0x005aa930,0x005aad10,0x005aada0
 name:R5:self	0x56	11	uint8_t:15	r:13,w:2	0x005aa160,0x005aa930,0x005aad10,0x005aada0,0x005aae10,0x005aae40,0x005aaef0,0x005aaf70
 name:R5:self	0x57	3	uint8_t:3	r:1,w:2	0x005aa160,0x005ab360,0x005ab390
-name:R5:self	0x58	12	uint32_t:8,uint8_t*:3,int32_t:2	a:2,r:2,w:9	0x005a7f80,0x005a83c0,0x005a9dd0,0x005aa160,0x005aada0,0x005ab2e0,0x005c0440,0x005c2a20
+name:R5:self	0x58	13	uint32_t:9,uint8_t*:3,int32_t:2	a:2,r:3,w:9	0x005a7f80,0x005a83c0,0x005a9dd0,0x005aa160,0x005aada0,0x005ab2e0,0x005beaa0,0x005c0440
 name:R5:self	0x5c	11	uint32_t:5,uint8_t*:2,uint8_t:2,int32_t:2	a:2,r:1,w:8	0x005a7f80,0x005a83c0,0x005a9dd0,0x005aa160,0x005aaea0,0x005c0440,0x005c2a20,0x005c2ad0
 name:R5:self	0x60	10	uint32_t:4,Vec3_005a9dd0*:3,int32_t:2,void*:1,void:1,uint8_t:1	a:3,r:4,w:5	0x005a7f80,0x005a83c0,0x005a9dd0,0x005aa160,0x005aaed0,0x005b5b60,0x005b5b90,0x005c0440
 name:R5:self	0x64	12	uint32_t:11,Vec3_005a9dd0*:3,int32_t:3,uint8_t:2,void*:1	a:2,r:11,w:7	0x005a7f80,0x005a83c0,0x005a9dd0,0x005aa160,0x005aaef0,0x005c0440,0x005c7b30,0x005c7eb0
@@ -7686,16 +7974,16 @@ name:R5:self	0x70	11	uint8_t:5,uint16_t:5,int32_t:1,uint32_t:1	a:2,r:4,w:6	0x005
 name:R5:self	0x71	1	uint8_t:1	w:1	0x005a7f80
 name:R5:self	0x72	6	uint8_t:6,uint16_t:1	r:4,w:3	0x005a7f80,0x005aa160,0x005aad10,0x005aada0,0x005ab040,0x005ab070
 name:R5:self	0x73	3	uint8_t:3	r:1,w:2	0x005aa160,0x005aa490,0x005ab340
-name:R5:self	0x74	9	uint32_t:4,uint16_t:2,int32_t:2,int16_t:1,uint32_t[4]:1	a:2,r:4,w:4	0x005aa160,0x005ab070,0x005ab300,0x005c3730,0x005ce0c0,0x005d0890,0x005d0910,0x005d1ae0
+name:R5:self	0x74	10	uint32_t:6,uint16_t:2,int32_t:2,int16_t:1,uint32_t[4]:1	a:2,r:6,w:4	0x005aa160,0x005ab070,0x005ab300,0x005beaa0,0x005c3730,0x005ce0c0,0x005d0890,0x005d0910
 name:R5:self	0x76	4	uint8_t:4	r:2,w:2	0x005aa160,0x005aad10,0x005aada0,0x005ab0d0
-name:R5:self	0x78	9	uint32_t:10,uint8_t:2	a:1,r:9,w:2	0x005aa160,0x005bf820,0x005bf9a0,0x005bfba0,0x005c0160,0x005ca440,0x005d0890,0x005d1ae0
+name:R5:self	0x78	10	uint32_t:12,uint8_t:2	a:1,r:11,w:2	0x005aa160,0x005beaa0,0x005bf820,0x005bf9a0,0x005bfba0,0x005c0160,0x005ca440,0x005d0890
 name:R5:self	0x79	1	uint8_t:1	w:1	0x005d0890
 name:R5:self	0x7c	5	uint32_t:10,uint8_t:1	r:10,w:1	0x005aa160,0x005bf820,0x005bf8f0,0x005bf9a0,0x005d2af0
 name:R5:self	0x7d	3	uint8_t:3	r:2,w:1	0x005aa160,0x005aa490,0x005ab120
 name:R5:self	0x7e	1	uint16_t:1	w:1	0x005aa160
 name:R5:self	0x80	3	uint32_t:1,Unknown_005b9ca0*:1,uint8_t:1	a:1,w:2	0x005aa160,0x005b9ca0,0x005baf20
-name:R5:self	0x84	11	float:9,uint8_t:4,Unknown_005b9cc0_Node*:3,uint32_t:2,Unknown_005b9d10_Node*:2,Node_005b9d80*:1	r:14,w:7	0x005aa160,0x005ab120,0x005ab1f0,0x005b9ca0,0x005b9cc0,0x005b9d10,0x005b9d80,0x005be970
-name:R5:self	0x88	8	float:14,uint32_t:3,int8_t:2,int32_t:1	a:1,r:16,w:3	0x005aa660,0x005be970,0x005c2a20,0x005c2ad0,0x005c3730,0x005d2af0,0x005d50e0,0x005d55e0
+name:R5:self	0x84	12	float:9,uint8_t:4,Unknown_005b9cc0_Node*:3,uint32_t:2,Unknown_005b9d10_Node*:2,Node_005b9d80*:1,int32_t:1	r:15,w:7	0x005aa160,0x005ab120,0x005ab1f0,0x005b9ca0,0x005b9cc0,0x005b9d10,0x005b9d80,0x005be970
+name:R5:self	0x88	9	float:16,uint32_t:3,int8_t:2,int32_t:1	a:1,r:18,w:3	0x005aa660,0x005be970,0x005beaa0,0x005c2a20,0x005c2ad0,0x005c3730,0x005d2af0,0x005d50e0
 name:R5:self	0x8c	8	float:9,int8_t:3,uint32_t:2,uint8_t:1	r:12,w:3	0x005aa160,0x005aa930,0x005c2a20,0x005c2ad0,0x005d2af0,0x005d4fa0,0x005d5140,0x005d55e0
 name:R5:self	0x8d	3	uint8_t:3	r:1,w:2	0x005aa160,0x005ab070,0x005ab400
 name:R5:self	0x8e	2	uint8_t:2	r:1,w:1	0x005aa160,0x005ab400
@@ -7729,7 +8017,7 @@ name:R5:self	0xe8	6	uint8_t:3,uint32_t:2,Member_005bb210:1,uint8_t[0x10]:1	a:2,r
 name:R5:self	0xea	3	uint16_t:7	r:3,w:4	0x005a7f80,0x005a84f0,0x005a9190
 name:R5:self	0xec	3	uint32_t:2,uint8_t:1	w:3	0x005a7f80,0x005c2a20,0x005c2ad0
 name:R5:self	0xf0	1	uint32_t:1	w:1	0x005a7f80
-name:R5:self	0xf4	6	Member_005ceed0:2,uint8_t[0x44]:2,int32_t:1,uint8_t[0x48]:1	a:5,w:1	0x005a7f80,0x005bd350,0x005bd470,0x005bf820,0x005bf8f0,0x005bf9a0
+name:R5:self	0xf4	7	uint32_t:3,Member_005ceed0:2,uint8_t[0x44]:2,int32_t:1,uint8_t[0x48]:1	a:8,w:1	0x005a7f80,0x005bd350,0x005bd470,0x005beaa0,0x005bf820,0x005bf8f0,0x005bf9a0
 name:R5:self	0xf8	3	uint16_t[3]:2,uint32_t:1,uint8_t:1	r:1,w:3	0x005a7f80,0x005a84f0,0x005d83b0
 name:R5:self	0xfc	2	uint16_t:1,uint32_t:1	w:2	0x005a7f80,0x005d83b0
 name:R5:self	0xfe	2	uint16_t:4	r:2,w:2	0x005a7f80,0x005a84f0
@@ -7748,22 +8036,22 @@ name:R5:self	0x12c	2	int32_t:2	w:2	0x005d83b0,0x005d8da0
 name:R5:self	0x130	3	int32_t:1,Unknown_005b90c0:1,uint8_t:1	a:1,w:2	0x005a7f80,0x005b90c0,0x005d83b0
 name:R5:self	0x131	1	uint8_t:1	w:1	0x005d83b0
 name:R5:self	0x134	2	int32_t:2	w:2	0x005a7f80,0x005c0230
-name:R5:self	0x138	10	uint32_t:7,void*:2,int32_t:1,uint8_t:1	r:7,w:4	0x005a7f80,0x005bd350,0x005be2c0,0x005be970,0x005bf820,0x005bf9a0,0x005bfba0,0x005c00e0
+name:R5:self	0x138	11	void*:13,uint32_t:7,int32_t:1,uint8_t:1	r:18,w:4	0x005a7f80,0x005bd350,0x005be2c0,0x005be970,0x005beaa0,0x005bf820,0x005bf9a0,0x005bfba0
 name:R5:self	0x13c	5	uint32_t:4,int32_t:1	r:3,w:2	0x005a7f80,0x005be970,0x005bf820,0x005bf8f0,0x005bf9a0
-name:R5:self	0x140	3	int32_t:2,uint32_t:1	w:3	0x005a7f80,0x005bd350,0x005be2f0
+name:R5:self	0x140	3	int32_t:3	w:3	0x005a7f80,0x005bd350,0x005be2f0
 name:R5:self	0x144	1	int32_t:1	w:1	0x005a7f80
-name:R5:self	0x148	2	int32_t:1,uint32_t:1	w:2	0x005a7f80,0x005bd350
-name:R5:self	0x14c	8	Node_005bf9a0*:11,Node_005bf8f0*:7,Node_005bf820*:5,Entry_005bfba0*:2,int32_t:1,void*:1,const int32_t*:1,uint32_t:1	r:18,w:11	0x005a7f80,0x005bd350,0x005bf820,0x005bf8f0,0x005bf9a0,0x005bfba0,0x005bfbf0,0x005d9fe0
-name:R5:self	0x150	3	int32_t:1,uint32_t:1,uint8_t:1	w:3	0x005a7f80,0x005bd350,0x005d9fe0
+name:R5:self	0x148	4	Span_005beaa0*:4,int32_t:2,uint32_t:1	r:2,w:5	0x005a7f80,0x005bd350,0x005beaa0,0x005da020
+name:R5:self	0x14c	9	Node_005bf9a0*:11,Node_005bf8f0*:7,Node_005bf820*:5,Entry_005bfba0*:2,int32_t:1,void*:1,const int32_t*:1,uint32_t:1,float:1	r:18,w:12	0x005a7f80,0x005bd350,0x005bf820,0x005bf8f0,0x005bf9a0,0x005bfba0,0x005bfbf0,0x005d9fe0
+name:R5:self	0x150	4	uint8_t:2,int32_t:1,void*:1	w:4	0x005a7f80,0x005bd350,0x005d9fe0,0x005da020
 name:R5:self	0x154	2	int32_t:1,void*:1	w:2	0x005a7f80,0x005bd350
-name:R5:self	0x158	3	int32_t:1,uint32_t:1,void*:1	r:1,w:2	0x005a7f80,0x005bd350,0x005c0140
+name:R5:self	0x158	3	void*:2,int32_t:1	r:1,w:2	0x005a7f80,0x005bd350,0x005c0140
 name:R5:self	0x15c	2	int32_t:1,uint8_t:1	w:2	0x005a7f80,0x005bd350
-name:R5:self	0x160	7	Class_005fa138[5]:6,uint32_t:4,int32_t:1	a:6,w:5	0x005a7f80,0x005bd350,0x005c0230,0x005c9060,0x005d44f0,0x005d5800,0x005d5980
-name:R5:self	0x164	7	int32_t:5,uint32_t:4,uint8_t[0x40]:2,Member_005cd290:1	a:3,r:4,w:5	0x005a7f80,0x005bd350,0x005c9060,0x005ca440,0x005d27f0,0x005d2af0,0x005d44f0
-name:R5:self	0x168	5	uint32_t:3,Member_005cd290:2	a:2,w:3	0x005a7f80,0x005bd350,0x005c4d50,0x005c4fb0,0x005d44f0
-name:R5:self	0x16c	3	uint32_t:3	w:3	0x005a7f80,0x005bd350,0x005d44f0
-name:R5:self	0x170	12	int32_t:5,uint32_t:3,Node_005bf820*:1,Node_005bf8f0*:1,Node_005bf9a0*:1,StyleNode_005c0160*:1	r:8,w:4	0x005a7f80,0x005bd350,0x005bf820,0x005bf8f0,0x005bf9a0,0x005c0160,0x005c9060,0x005d44f0
-name:R5:self	0x174	15	float:5,void*:3,uint32_t:2,Node2_005bf820*:1,Node2_005bf8f0*:1,Node2_005bf9a0*:1,const Node_005bfbf0*:1,const Node_005bfd80*:1,IdNode_005c0160*:1,Node_005c0200*:1,uint8_t:1	r:13,w:5	0x005a7f80,0x005bd350,0x005bd470,0x005bf820,0x005bf8f0,0x005bf9a0,0x005bfbf0,0x005bfd80
+name:R5:self	0x160	8	Class_005fa138[5]:6,uint32_t:3,int32_t:2,struct Target_005d86b0*:2	a:6,r:2,w:5	0x005a7f80,0x005bd350,0x005c0230,0x005c9060,0x005d44f0,0x005d4c80,0x005d5800,0x005d5980
+name:R5:self	0x164	9	int32_t:5,uint32_t:3,float:2,uint8_t[0x40]:2,struct Target_005d86b0*:2,Member_005cd290:1	a:4,r:6,w:5	0x005a7f80,0x005bd350,0x005beaa0,0x005c9060,0x005ca440,0x005d27f0,0x005d2af0,0x005d44f0
+name:R5:self	0x168	5	uint32_t:2,Member_005cd290:2,float:1	a:3,w:2	0x005a7f80,0x005bd350,0x005c4d50,0x005c4fb0,0x005d44f0
+name:R5:self	0x16c	3	uint32_t:2,float:1	a:1,w:2	0x005a7f80,0x005bd350,0x005d44f0
+name:R5:self	0x170	14	int32_t:5,uint32_t:4,Span_005beaa0*:2,void*:1,Node_005bf820*:1,Node_005bf8f0*:1,Node_005bf9a0*:1,StyleNode_005c0160*:1	r:11,w:5	0x005a7f80,0x005bd350,0x005beaa0,0x005bf820,0x005bf8f0,0x005bf9a0,0x005c0160,0x005c9060
+name:R5:self	0x174	16	float:8,void*:3,uint32_t:2,Node2_005bf820*:1,Node2_005bf8f0*:1,Node2_005bf9a0*:1,const Node_005bfbf0*:1,const Node_005bfd80*:1,IdNode_005c0160*:1,Node_005c0200*:1,uint8_t:1	a:2,r:14,w:5	0x005a7f80,0x005bd350,0x005bd470,0x005bf820,0x005bf8f0,0x005bf9a0,0x005bfbf0,0x005bfd80
 name:R5:self	0x175	1	uint8_t:1	w:1	0x005c9060
 name:R5:self	0x178	2	uint32_t:2	w:2	0x005a7f80,0x005c9060
 name:R5:self	0x17c	3	uint32_t:2,uint8_t:1	w:3	0x005a7f80,0x005c9060,0x005d44f0
@@ -7772,27 +8060,28 @@ name:R5:self	0x180	3	Class_005fa8cc:2,uint32_t:1	a:2,w:1	0x005a7f80,0x005c9060,0
 name:R5:self	0x184	2	uint32_t:2	w:2	0x005a7f80,0x005d44f0
 name:R5:self	0x188	1	uint32_t:1	w:1	0x005a7f80
 name:R5:self	0x18c	2	uint32_t:1,int32_t:1	w:2	0x005a7f80,0x005d44f0
-name:R5:self	0x190	3	uint8_t:2,uint32_t:1	a:1,w:2	0x005a7f80,0x005aaf50,0x005bd350
-name:R5:self	0x194	5	uint8_t:3,uint32_t:1,int32_t:1	r:1,w:4	0x005ac7a0,0x005ad390,0x005b2b70,0x005bd350,0x005d44f0
+name:R5:self	0x190	3	uint8_t:2,int32_t:1	a:1,w:2	0x005a7f80,0x005aaf50,0x005bd350
+name:R5:self	0x194	5	uint8_t:3,int32_t:2	r:1,w:4	0x005ac7a0,0x005ad390,0x005b2b70,0x005bd350,0x005d44f0
 name:R5:self	0x195	3	uint8_t:3	r:1,w:2	0x005ac7a0,0x005ad390,0x005b2b70
-name:R5:self	0x198	5	float:6,uint8_t:4,int32_t:2	r:6,w:6	0x005b2b70,0x005be970,0x005d50e0,0x005d53e0,0x005d55e0
-name:R5:self	0x199	1	uint8_t:2	w:2	0x005be970
-name:R5:self	0x19c	6	float:6,uint32_t:4,int32_t*:2,int32_t:1	r:8,rw:1,w:4	0x005b2b70,0x005b2cd0,0x005be970,0x005d50e0,0x005d53e0,0x005d55e0
-name:R5:self	0x1a0	6	int32_t:4,float:4,uint8_t:1,uint32_t:1	a:2,r:5,w:3	0x005b2b70,0x005bd350,0x005be970,0x005d5140,0x005d53e0,0x005d55e0
-name:R5:self	0x1a4	7	int32_t:4,float:4,IDirectSound8*:1,uint32_t:1	a:2,r:5,w:3	0x005ad390,0x005ae370,0x005be970,0x005d2af0,0x005d5140,0x005d53e0,0x005d55e0
-name:R5:self	0x1a8	10	float:9,uint32_t:5,Member_005bc2e0:2,Class_005fa138:1,uint8_t:1	a:7,r:10,w:1	0x005be970,0x005c4d50,0x005c4fb0,0x005d27f0,0x005d2980,0x005d2af0,0x005d4fa0,0x005d50e0
-name:R5:self	0x1ac	5	float:9,uint32_t:1	r:9,w:1	0x005be970,0x005d4fa0,0x005d50e0,0x005d5140,0x005d55e0
-name:R5:self	0x1b0	2	float:3,int32_t:1	r:2,w:2	0x005be970,0x005d5140
-name:R5:self	0x1b4	5	float:5,uint32_t:1,int32_t:1	r:5,w:2	0x005bd350,0x005be2e0,0x005d5140,0x005d53e0,0x005d57b0
-name:R5:self	0x1b8	3	float:4,int32_t:1	r:4,w:1	0x005d5140,0x005d53e0,0x005d57b0
-name:R5:self	0x1bc	4	float:3,uint32_t:1	r:2,w:2	0x005be2c0,0x005be970,0x005d4fe0,0x005d5140
+name:R5:self	0x198	7	uint8_t:15,float:6,int32_t:4	r:12,w:13	0x005b2b70,0x005be970,0x005beaa0,0x005d4c80,0x005d50e0,0x005d53e0,0x005d55e0
+name:R5:self	0x199	2	uint8_t:3	r:1,w:2	0x005be970,0x005beaa0
+name:R5:self	0x19c	8	float:6,uint32_t:4,int32_t:4,int32_t*:2	r:11,rw:1,w:4	0x005b2b70,0x005b2cd0,0x005be970,0x005beaa0,0x005d4c80,0x005d50e0,0x005d53e0,0x005d55e0
+name:R5:self	0x1a0	7	int32_t:15,float:4,uint8_t:1	a:2,r:10,rw:4,w:4	0x005b2b70,0x005bd350,0x005be970,0x005beaa0,0x005d5140,0x005d53e0,0x005d55e0
+name:R5:self	0x1a4	8	float:11,int32_t:4,IDirectSound8*:1,uint32_t:1	a:2,r:8,w:7	0x005ad390,0x005ae370,0x005be970,0x005beaa0,0x005d2af0,0x005d5140,0x005d53e0,0x005d55e0
+name:R5:self	0x1a8	11	float:9,uint32_t:5,Member_005bc2e0:2,int32_t:1,Class_005fa138:1,uint8_t:1	a:7,r:10,w:2	0x005be970,0x005beaa0,0x005c4d50,0x005c4fb0,0x005d27f0,0x005d2980,0x005d2af0,0x005d4fa0
+name:R5:self	0x1ac	6	float:12,uint32_t:1	r:10,w:3	0x005be970,0x005beaa0,0x005d4fa0,0x005d50e0,0x005d5140,0x005d55e0
+name:R5:self	0x1b0	3	int32_t:7,float:3	r:2,rw:5,w:3	0x005be970,0x005beaa0,0x005d5140
+name:R5:self	0x1b4	7	float:11,uint32_t:1,int32_t:1	r:8,w:5	0x005bd350,0x005be2e0,0x005beaa0,0x005d4c80,0x005d5140,0x005d53e0,0x005d57b0
+name:R5:self	0x1b8	5	int32_t:17,float:5	r:13,rw:6,w:3	0x005beaa0,0x005d4c80,0x005d5140,0x005d53e0,0x005d57b0
+name:R5:self	0x1bc	6	float:14,uint32_t:1	r:13,w:2	0x005be2c0,0x005be970,0x005beaa0,0x005d4c80,0x005d4fe0,0x005d5140
+name:R5:self	0x1c0	1	float[0x101]:7,float:1	a:1,r:1,w:6	0x005beaa0
 name:R5:self	0x1c8	1	uint32_t:1	w:1	0x005d44f0
 name:R5:self	0x1cc	3	int32_t:8	w:8	0x005b2b70,0x005d44f0,0x005d55e0
 name:R5:self	0x1d4	3	Member_005bc2e0:2,uint8_t[0x88]:1	a:3	0x005ad390,0x005c4d50,0x005c4fb0
-name:R5:self	0x1d9	1	uint8_t:1	w:1	0x005d44f0
+name:R5:self	0x1d9	2	uint8_t:2	r:1,w:1	0x005d44f0,0x005d4c80
 name:R5:self	0x200	2	Member_005bc2e0:2	a:2	0x005c4d50,0x005c4fb0
 name:R5:self	0x20c	1	int32_t:1	r:1	0x005b81e0
-name:R5:self	0x210	6	uint8_t*:11,uint32_t:1	r:10,w:2	0x005b7d80,0x005b8140,0x005b8180,0x005b81a0,0x005b81c0,0x005b81e0
+name:R5:self	0x210	6	uint8_t*:11,ResourceRecord*:1	a:1,r:10,w:1	0x005b7d80,0x005b8140,0x005b8180,0x005b81a0,0x005b81c0,0x005b81e0
 name:R5:self	0x22c	2	Member_005bc2e0:2	a:2	0x005c4d50,0x005c4fb0
 name:R5:self	0x238	2	uint32_t:1,int32_t:1	w:2	0x005d40b0,0x005d42a0
 name:R5:self	0x258	1	uint8_t:1	w:1	0x005b2b70
@@ -7861,13 +8150,13 @@ name:R5:self	0x3d4	5	uint32_t*:7,float:1,uint32_t:1,void*:1,int32_t *:1	r:5,w:6	
 name:R5:self	0x3d8	3	uint32_t:5,float:1	r:3,w:3	0x005c4d50,0x005c9060,0x005c9e90
 name:R5:self	0x3dc	1	float:1	w:1	0x005c4d50
 name:R5:self	0x5c1	1	uint8_t:2	w:2	0x005be970
-name:R5:self	0x5c4	2	uint32_t:1,int32_t:1	w:2	0x005bd350,0x005be2f0
-name:R5:self	0x5c8	1	uint32_t:1	w:1	0x005bd350
+name:R5:self	0x5c4	3	int32_t:5	r:2,rw:1,w:2	0x005bd350,0x005be2f0,0x005beaa0
+name:R5:self	0x5c8	1	void*:1	w:1	0x005bd350
 name:R5:self	0x5cc	2	const Unknown_005bfd80*:2,void*:1	r:2,w:1	0x005bd350,0x005bfd80
 name:R5:self	0x5d0	1	uint8_t:1	w:1	0x005bd350
 name:R5:self	0x5d1	1	uint8_t:1	w:1	0x005bd350
-name:R5:self	0x5d4	2	uint32_t:3	r:2,w:1	0x005bd350,0x005be1d0
-name:R5:self	0x5d8	2	uint32_t:1,int32_t:1	r:1,w:1	0x005bd350,0x005bfc20
+name:R5:self	0x5d4	2	uint32_t:2,int32_t:1	r:2,w:1	0x005bd350,0x005be1d0
+name:R5:self	0x5d8	2	int32_t:2	r:1,w:1	0x005bd350,0x005bfc20
 name:R5:self	0x5dc	1	uint8_t:1	w:1	0x005bd350
 name:R5:self	0x5e0	1	int32_t:1	w:1	0x005c8c60
 name:R5:self	0x604	2	uint8_t[0x5e0]:2	a:2	0x005cfd20,0x005cfd90
@@ -7970,6 +8259,7 @@ name:R5:self	0x26cc	1	int32_t:2	w:2	0x005b6d90
 name:R5:self	0x26d0	2	uint8_t:2	a:2	0x005b5a60,0x005b7b00
 name:R5:self	0x404c	1	uint32_t:1	w:1	0x005b8c80
 name:R5:self	0x4050	3	int32_t:10,uint32_t:1	r:6,w:5	0x005b8c80,0x005b8cf0,0x005b8d30
+name:R5:self	0x4054	1	uint16_t:1,uint8_t:1	a:2	0x005b8f60
 name:R5:self	0x9b40	3	void:3	a:3	0x005b7900,0x005b7aa0,0x005b7ac0
 name:R5:self	0x1fffc	1	uint16_t:1	w:1	0x005cc280
 name:R5:self	0x20000	5	uint32_t[0x500]:1,Entry_005cc360[0x8000]:1,Unknown_005cc390_Record[1]:1,Unknown_005cc3c0_Record[1]:1,Unknown_005cc3f0_Record[1]:1	r:4,w:1	0x005cc280,0x005cc360,0x005cc390,0x005cc3c0,0x005cc3f0
@@ -7983,11 +8273,21 @@ name:R5:self	0x21518	1	uint32_t:1	w:1	0x005cc280
 name:R5:self	0x3ac+i*4	1	uint32_t:1	w:1	0x005c4d50
 name:R5:self	off	2	uint32_t:2	w:2	0x005c9060,0x005d27f0
 name:R5:sink	0x0	1	const uint32_t*:2	r:2	0x005a9ef0
+name:R5:slot	0x0	1	uint16_t *:1	r:1	0x005b8f60
 name:R5:sound	0x0	1	const uint32_t*:1	r:1	0x005ab360
 name:R5:source	0x0	4	const uint8_t[?]:2,uint32_t:1,const int8_t[?]:1	r:4	0x005b8be0,0x005b8c30,0x005ba0d0,0x005cf710
 name:R5:source	0x8	1	uint32_t:1	r:1	0x005b2210
+name:R5:span	0x24	1	Span_005beaa0*:1	w:1	0x005beaa0
 name:R5:src	0x0	5	const char[?]:3,const uint8_t[?]:3,const uint32_t[?]:2,uint8_t:1,uint32_t:1	a:2,r:8	0x005acad0,0x005b0660,0x005c2890,0x005c8740,0x005d42f0
-name:R5:src	0x2	1	const int16_t:1	a:1	0x005cb620
+name:R5:src	0x2	2	uint16_t:1,const int16_t:1	a:1,r:1	0x005b8f60,0x005cb620
+name:R5:src	0x4	1	uint16_t:1	r:1	0x005b8f60
+name:R5:src	0x6	1	uint16_t:1	r:1	0x005b8f60
+name:R5:src	0x8	1	uint16_t:1	r:1	0x005b8f60
+name:R5:src	0xa	1	uint16_t:1	r:1	0x005b8f60
+name:R5:src	0xc	1	uint16_t:1	r:1	0x005b8f60
+name:R5:src	0xe	1	uint16_t:1	r:1	0x005b8f60
+name:R5:src	0x10	1	uint16_t:1	r:1	0x005b8f60
+name:R5:src	0x12	1	uint16_t:1	r:1	0x005b8f60
 name:R5:streamPos	0x0	1	uint32_t[?]:1	w:1	0x005ae6a0
 name:R5:streamSize	0x0	1	uint32_t[?]:2	r:2	0x005ae6a0
 name:R5:style	0x0	1	uint32_t:1	r:1	0x005c0160
@@ -8007,9 +8307,10 @@ name:R5:tail	0x0	1	QueueNode_005b4500*:1	w:1	0x005b4500
 name:R5:tail	0x8	1	ListNode_005bb260*:2	r:1,w:1	0x005bb260
 name:R5:target	0x0	21	uint32_t*:12,const uint32_t*:10	r:22	0x005a8650,0x005a8670,0x005ab070,0x005adc80,0x005b21f0,0x005b22a0,0x005b2b40,0x005b3b20
 name:R5:target	0x4c	1	int32_t:1	r:1	0x005ab070
-name:R5:text	0x0	3	const uint16_t*:1,const uint8_t[?]:1,const uint16_t:1,const uint16_t[?]:1	r:4	0x005bf6f0,0x005cb5b0,0x005cb7d0
+name:R5:text	0x0	5	const uint16_t[?]:4,const char:2,const uint16_t*:1,const uint8_t[?]:1,const uint16_t:1	a:2,r:7	0x005ba130,0x005beaa0,0x005bf6f0,0x005cb5b0,0x005cb7d0
 name:R5:text	0x1	1	uint8_t:1	r:1	0x005ba100
 name:R5:text	0x2	2	uint8_t:1,const uint16_t:1	a:1,w:1	0x005ba100,0x005cb550
+name:R5:text	0x40	1	const char:1	w:1	0x005ba130
 name:R5:texture	0x0	1	void **:1	r:1	0x005b8b10
 name:R5:uv	0x0	1	float:7	r:7	0x005cd790
 name:R5:uv	0x4	1	float:9	r:9	0x005cd790
@@ -8045,8 +8346,8 @@ vt:0x005f0430	0x61	1	uint8_t:3	r:3	0x00446b30
 vt:0x005f0430	0x64	1	int32_t:1	r:1	0x00446b30
 vt:0x005f0430	0x68	1	int32_t:2	r:2	0x00446b30
 vt:0x005f044c	0x18	1	int32_t:2	r:2	0x004596b0
-vt:0x005f044c	0x58	1	int32_t:5	r:3,w:2	0x00448e40
-vt:0x005f044c	0x5c	1	int32_t:2	w:2	0x00448e40
+vt:0x005f044c	0x58	1	uint32_t:5	r:3,w:2	0x00448e40
+vt:0x005f044c	0x5c	1	uint32_t:2	w:2	0x00448e40
 vt:0x005f044c	0x1ac	1	void*:1	r:1	0x00457060
 vt:0x005f044c	0x1b0	1	uint32_t:1	r:1	0x00457060
 vt:0x005f044c	0x1b4	1	uint8_t*:2	r:2	0x00457060
@@ -8083,13 +8384,23 @@ vt:0x005f05d8	0x14	1	void*:2	r:2	0x0045e0a0
 vt:0x005f05d8	0x110	1	void*:2	r:2	0x0045e0a0
 vt:0x005f0644	0x5c	1	uint32_t:1	r:1	0x0045fb70
 vt:0x005f0644	0x64	1	float:1	r:1	0x0045fb70
+vt:0x005f0664	0x5c	1	uint32_t:1	r:1	0x00460f10
 vt:0x005f06f8	0x0	1	const uint32_t*:1	r:1	0x0046bbe0
 vt:0x005f06f8	0x4	1	uint32_t[10]:1	w:1	0x0046bbc0
-vt:0x005f06f8	0x8	1	int32_t:1	r:1	0x0046bc80
-vt:0x005f06f8	0xc	1	int32_t:1	r:1	0x0046bc80
+vt:0x005f06f8	0x8	2	ObjectState_0046a700**:1,int32_t:1	r:2	0x0046a700,0x0046bc80
+vt:0x005f06f8	0xc	2	uint32_t:1,int32_t:1	r:2	0x0046a700,0x0046bc80
 vt:0x005f06f8	0x2c	1	int32_t:1	w:1	0x0046bbe0
 vt:0x005f06f8	0x58	1	int32_t:1	r:1	0x0046a600
-vt:0x005f06f8	0x5c	1	int32_t:1	w:1	0x0046a600
+vt:0x005f06f8	0x5c	4	uint32_t:4,int32_t:1	r:3,w:2	0x00468ef0,0x00469c80,0x0046a600,0x0046a700
+vt:0x005f06f8	0x61	1	uint8_t:3	r:3	0x0046a700
+vt:0x005f06f8	0x62	1	uint8_t:1	r:1	0x0046a700
+vt:0x005f06f8	0x68	1	uint32_t:5	a:3,r:2	0x0046a700
+vt:0x005f06f8	0xa8	1	int32_t:2	r:2	0x00469c80
+vt:0x005f06f8	0xac	1	uint32_t:1	r:1	0x00469c80
+vt:0x005f06f8	0xb4	1	uint8_t:1	r:1	0x00469c80
+vt:0x005f06f8	0xb8	1	uint32_t:1	r:1	0x00469c80
+vt:0x005f06f8	0xbc	1	uint32_t:1	r:1	0x00469c80
+vt:0x005f06f8	0xc0	1	uint32_t:1	r:1	0x00469c80
 vt:0x005f0818	0x4	1	int32_t:1	r:1	0x0046bd40
 vt:0x005f0818	0x8	1	int32_t:1	r:1	0x0046bd40
 vt:0x005f0818	0xc	1	int32_t:1	r:1	0x0046bd40
@@ -8223,7 +8534,7 @@ vt:0x005f9a04	0x0	10	const uint32_t*:10,Unknown_005a87d0_Vtbl*:3,void**:1,uint8_
 vt:0x005f9a04	0x4	5	uint16_t:13	r:7,w:6	0x005a7b60,0x005a7bc0,0x005a7c60,0x005a7d20,0x005a7f40
 vt:0x005f9a04	0x6	9	uint16_t:13	r:13	0x005a7b60,0x005a7bc0,0x005a7c10,0x005a7c60,0x005a7d20,0x005a7d60,0x005a7e20,0x005a7e50
 vt:0x005f9a04	0x8	8	uint32_t*:11,Unknown_005a8710_Link*:2	r:6,w:7	0x005a7b60,0x005a7bc0,0x005a7c10,0x005a7c60,0x005a7d20,0x005a7d60,0x005a7f40,0x005a8710
-vt:0x005f9a04	0xc	16	uint16_t*:10,Link_005a8650*:2,Link_005a8670*:2,Unknown_005a8690_Link*:2,Unknown_005a86d0_Link*:2,Unknown_005a9ef0_Sink*:2,int16_t*:1,Unknown_005a8620_Inner*:1,void*:1	a:1,r:16,w:6	0x005a7b60,0x005a7bc0,0x005a7c10,0x005a7c60,0x005a7d20,0x005a7d60,0x005a7e20,0x005a7e50
+vt:0x005f9a04	0xc	16	uint16_t*:11,Link_005a8650*:2,Link_005a8670*:2,Unknown_005a8690_Link*:2,Unknown_005a86d0_Link*:2,Unknown_005a9ef0_Sink*:2,Unknown_005a8620_Inner*:1,void*:1	a:2,r:15,w:6	0x005a7b60,0x005a7bc0,0x005a7c10,0x005a7c60,0x005a7d20,0x005a7d60,0x005a7e20,0x005a7e50
 vt:0x005f9a04	0x14	6	uint32_t*:3,Item_005a9560**:1,const int32_t*:1,int32_t*:1	r:3,w:3	0x005a94c0,0x005a9560,0x005a95a0,0x005a9b10,0x005a9b40,0x005a9d50
 vt:0x005f9a04	0x36	2	uint16_t:4	r:4	0x005a84a0,0x005a94c0
 vt:0x005f9a04	0x3b	1	uint8_t:1	w:1	0x005a85f0
@@ -8266,8 +8577,10 @@ vt:0x005f9a04	0x184	2	Unknown_005a9fb0_Entry[1]:1,Unknown_005aa0a0_Entry[1]:1	a:
 vt:0x005f9a04	0x190	2	uint8_t[0x80]:2	r:1,w:1	0x005a8310,0x005a8330
 vt:0x005f9c00	0x0	1	uint8_t:1	a:1	0x005b22c0
 vt:0x005f9c00	0x8	1	void*:1	r:1	0x005b22c0
-vt:0x005f9c00	0x1a	1	uint8_t:1	w:1	0x005ac000
-vt:0x005f9c00	0x1c	2	Unknown_005ac000_Table*:2,Object_005b22a0*:1	r:3	0x005ac000,0x005b22a0
+vt:0x005f9c00	0x14	1	void*:16	r:15,w:1	0x005ab8d0
+vt:0x005f9c00	0x18	1	uint16_t:3	r:3	0x005ab8d0
+vt:0x005f9c00	0x1a	2	uint8_t:2	w:2	0x005ab8d0,0x005ac000
+vt:0x005f9c00	0x1c	3	Unknown_005ac000_Table*:2,void*:1,Object_005b22a0*:1	r:3,w:1	0x005ab8d0,0x005ac000,0x005b22a0
 vt:0x005f9c00	0x24	1	void*:1	r:1	0x005ac000
 vt:0x005f9c80	0x0	17	const uint32_t*:13,uint32_t*:8,Method_005ad990*:2,void:2,void**:1	a:1,r:25	0x005ac930,0x005acad0,0x005ad930,0x005ad990,0x005ad9f0,0x005adba0,0x005ae2c0,0x005ae530
 vt:0x005f9c80	0x4	2	void*:2	r:2	0x005acad0,0x005ad9f0
@@ -8282,7 +8595,7 @@ vt:0x005f9c80	0x3b	2	uint8_t:2	w:2	0x005ac930,0x005ae2c0
 vt:0x005f9c80	0x40	3	int32_t:2,uint32_t:1	r:3	0x005acad0,0x005b4090,0x005b40e0
 vt:0x005f9c80	0x44	2	uint32_t:2	r:1,w:1	0x005b4090,0x005b40e0
 vt:0x005f9c80	0x48	2	int32_t:2	r:1,w:1	0x005b40b0,0x005b40e0
-vt:0x005f9c80	0x4c	9	int32_t:10,uint32_t:3	r:13	0x005acad0,0x005ad7b0,0x005ad830,0x005adba0,0x005b3b20,0x005b3b80,0x005b3be0,0x005b4090
+vt:0x005f9c80	0x4c	9	int32_t:11,uint32_t:2	r:13	0x005acad0,0x005ad7b0,0x005ad830,0x005adba0,0x005b3b20,0x005b3b80,0x005b3be0,0x005b4090
 vt:0x005f9c80	0x58	1	uint8_t*:1	w:1	0x005ae940
 vt:0x005f9c80	0x5c	1	uint8_t*:1	r:1	0x005ae940
 vt:0x005f9c80	0x70	1	uint8_t:1	r:1	0x005acad0
@@ -8354,7 +8667,7 @@ vt:0x005fa138	0xe0	2	Member_005c0250:5	a:4,r:1	0x005bdff0,0x005be210
 vt:0x005fa138	0xf4	7	Member_005ceed0:8,uint8_t[0x60]:1	a:9	0x005bde80,0x005bdef0,0x005bdff0,0x005be620,0x005be6e0,0x005be7b0,0x005be8a0
 vt:0x005fa138	0x138	4	uint32_t:6	r:6	0x005be0e0,0x005be620,0x005bfc30,0x005bff30
 vt:0x005fa138	0x13c	1	uint32_t:1	r:1	0x005bfc30
-vt:0x005fa138	0x140	5	uint32_t:4,int32_t:1	r:5	0x005bd540,0x005bdef0,0x005be6e0,0x005be7b0,0x005be8a0
+vt:0x005fa138	0x140	5	uint32_t:3,int32_t:2	r:5	0x005bd540,0x005bdef0,0x005be6e0,0x005be7b0,0x005be8a0
 vt:0x005fa138	0x14c	5	void*:7,const int32_t*:2	r:6,w:3	0x005bd540,0x005bde00,0x005be0e0,0x005bfc30,0x005bfec0
 vt:0x005fa138	0x150	3	void*:6	r:4,w:2	0x005bd540,0x005bdff0,0x005be0e0
 vt:0x005fa138	0x154	6	void*:12	r:10,w:2	0x005bd540,0x005bde80,0x005bdef0,0x005bdff0,0x005be0e0,0x005be620
@@ -8367,7 +8680,7 @@ vt:0x005fa138	0x16c	1	float:1	w:1	0x005bfc30
 vt:0x005fa138	0x170	3	uint8_t*:2,uint32_t:2,Node_005be620*:2,HitNode_005bfc30*:2	r:6,w:2	0x005be0e0,0x005be620,0x005bfc30
 vt:0x005fa138	0x174	6	void*:7,Node_005bff00*:1	r:7,w:1	0x005bd9c0,0x005bdb20,0x005bde00,0x005bfc30,0x005bfe80,0x005bff00
 vt:0x005fa138	0x178	8	int32_t:9	a:2,r:7	0x005bd540,0x005bd9c0,0x005bdb20,0x005bdda0,0x005bdef0,0x005be6e0,0x005be7b0,0x005be8a0
-vt:0x005fa138	0x17c	7	uint32_t:4,int32_t:3	a:2,r:5	0x005bd540,0x005bd9c0,0x005bdb20,0x005bdef0,0x005be6e0,0x005be7b0,0x005be8a0
+vt:0x005fa138	0x17c	7	int32_t:4,uint32_t:3	a:2,r:5	0x005bd540,0x005bd9c0,0x005bdb20,0x005bdef0,0x005be6e0,0x005be7b0,0x005be8a0
 vt:0x005fa138	0x180	4	uint32_t:4	a:2,r:1,w:1	0x005bd9c0,0x005bdb20,0x005be7b0,0x005be880
 vt:0x005fa138	0x184	7	float:7,uint32_t:1	r:6,w:2	0x005bd540,0x005bdef0,0x005be6e0,0x005be7b0,0x005be880,0x005be8a0,0x005be950
 vt:0x005fa138	0x188	4	uint32_t:4	a:2,r:1,w:1	0x005bd9c0,0x005bdb20,0x005be6e0,0x005be880
@@ -8377,12 +8690,12 @@ vt:0x005fa138	0x194	3	int32_t:3	a:2,r:1	0x005bd540,0x005bd9c0,0x005bdb20
 vt:0x005fa138	0x1a0	1	int32_t:1	w:1	0x005bd540
 vt:0x005fa138	0x1bc	1	uint32_t:1	r:1	0x005bff30
 vt:0x005fa138	0x3d0	2	uint8_t:1,Class_005fa138:1	a:2	0x005be0e0,0x005bfc30
-vt:0x005fa138	0x5c4	6	uint32_t:6,int32_t:1	r:5,w:2	0x005bd540,0x005bdef0,0x005be0e0,0x005be6e0,0x005be7b0,0x005be8a0
+vt:0x005fa138	0x5c4	6	uint32_t:5,int32_t:2	r:5,w:2	0x005bd540,0x005bdef0,0x005be0e0,0x005be6e0,0x005be7b0,0x005be8a0
 vt:0x005fa138	0x5c8	5	uint32_t:6,void*:2	r:8	0x005bd540,0x005bdef0,0x005be6e0,0x005be7b0,0x005be8a0
 vt:0x005fa138	0x5cc	3	void*:2,Unknown_005bfec0*:2	r:3,w:1	0x005bd540,0x005be0e0,0x005bfec0
 vt:0x005fa138	0x5d0	2	uint8_t:2	a:2	0x005bd9c0,0x005bdb20
 vt:0x005fa138	0x5d1	2	uint8_t:2	a:2	0x005bd9c0,0x005bdb20
-vt:0x005fa138	0x5d4	4	int32_t:5,uint32_t:1	a:2,r:4	0x005bd540,0x005bd9c0,0x005bdb20,0x005be210
+vt:0x005fa138	0x5d4	4	int32_t:6	a:2,r:4	0x005bd540,0x005bd9c0,0x005bdb20,0x005be210
 vt:0x005fa138	0x5d8	2	int32_t:2	a:2	0x005bd9c0,0x005bdb20
 vt:0x005fa138	0x5dc	2	uint8_t:2	a:2	0x005bd9c0,0x005bdb20
 vt:0x005fa228	0x0	1	const void*:1	r:1	0x005ced00
@@ -8446,15 +8759,26 @@ vt:0x005fa2f8	0x3bc	1	float:1	r:1	0x005caad0
 vt:0x005fa2f8	0x3c4	7	int32_t:10	r:10	0x005c9630,0x005c9920,0x005c9b70,0x005ca5e0,0x005ca790,0x005caad0,0x005cace0
 vt:0x005fa2f8	0x3c8	2	uint32_t*:1,void*:1	r:2	0x005c9920,0x005ca5e0
 vt:0x005fa2f8	0x3d8	5	uint8_t*:9,uint32_t:1	r:9,w:1	0x005c9630,0x005c9b70,0x005ca790,0x005caad0,0x005cace0
+vt:0x005fa6b0	0x14	1	uint32_t:1	a:1	0x005ce4e0
+vt:0x005fa6b0	0x18	1	uint32_t:1	a:1	0x005ce4e0
+vt:0x005fa6b0	0x1c	1	uint32_t:1	a:1	0x005ce4e0
+vt:0x005fa6b0	0x20	1	uint32_t:1	a:1	0x005ce4e0
+vt:0x005fa6b0	0x24	1	uint32_t:1	a:1	0x005ce4e0
+vt:0x005fa6b0	0x28	1	int32_t:4	a:1,r:3	0x005ce4e0
+vt:0x005fa6b0	0x2c	1	int32_t:1	a:1	0x005ce4e0
+vt:0x005fa6b0	0x34	1	uint32_t:1	a:1	0x005ce4e0
+vt:0x005fa6b0	0x38	1	uint32_t:1	a:1	0x005ce4e0
+vt:0x005fa6b0	0x48	1	uint32_t:1	a:1	0x005ce4e0
 vt:0x005fa6b0	0x4c	1	uint32_t:8	r:3,w:5	0x005ce880
-vt:0x005fa6b0	0x54	1	uint32_t:1	r:1	0x005cecc0
-vt:0x005fa6b0	0x58	1	uint32_t:1	r:1	0x005cecc0
-vt:0x005fa6b0	0x5c	1	uint32_t:1	r:1	0x005cecc0
-vt:0x005fa6b0	0x60	1	uint32_t:1	r:1	0x005cecc0
-vt:0x005fa6b0	0x64	1	uint32_t:1	r:1	0x005cecc0
-vt:0x005fa6b0	0x68	1	uint32_t:1	r:1	0x005cecc0
-vt:0x005fa6b0	0x6c	1	uint32_t:1	r:1	0x005cecc0
-vt:0x005fa6b0	0x70	1	uint32_t:1	r:1	0x005cecc0
+vt:0x005fa6b0	0x50	1	uint32_t:1	a:1	0x005ce4e0
+vt:0x005fa6b0	0x54	2	uint32_t:2	a:1,r:1	0x005ce4e0,0x005cecc0
+vt:0x005fa6b0	0x58	2	uint32_t:2	a:1,r:1	0x005ce4e0,0x005cecc0
+vt:0x005fa6b0	0x5c	2	uint32_t:2	a:1,r:1	0x005ce4e0,0x005cecc0
+vt:0x005fa6b0	0x60	2	uint32_t:2	a:1,r:1	0x005ce4e0,0x005cecc0
+vt:0x005fa6b0	0x64	2	uint32_t:2	a:1,r:1	0x005ce4e0,0x005cecc0
+vt:0x005fa6b0	0x68	2	uint32_t:2	a:1,r:1	0x005ce4e0,0x005cecc0
+vt:0x005fa6b0	0x6c	2	uint32_t:2	a:1,r:1	0x005ce4e0,0x005cecc0
+vt:0x005fa6b0	0x70	2	uint32_t:2	a:1,r:1	0x005ce4e0,0x005cecc0
 vt:0x005fa6b0	0x74	1	uint32_t:1	w:1	0x005cecc0
 vt:0x005fa6b0	0x78	1	uint32_t:1	w:1	0x005cecc0
 vt:0x005fa6b0	0x7c	1	uint32_t:1	w:1	0x005cecc0
@@ -8463,7 +8787,10 @@ vt:0x005fa6b0	0x84	1	uint32_t:1	w:1	0x005cecc0
 vt:0x005fa6b0	0x88	1	uint32_t:1	w:1	0x005cecc0
 vt:0x005fa6b0	0x8c	1	uint32_t:1	w:1	0x005cecc0
 vt:0x005fa6b0	0x90	1	uint32_t:1	w:1	0x005cecc0
-vt:0x005fa6b0	0x9c	1	uint32_t[13]:3	r:3	0x005ce880
+vt:0x005fa6b0	0x94	1	uint32_t:1	a:1	0x005ce4e0
+vt:0x005fa6b0	0x98	1	uint8_t:1	a:1	0x005ce4e0
+vt:0x005fa6b0	0x9c	2	uint32_t[13]:5	r:3,w:2	0x005ce4e0,0x005ce880
+vt:0x005fa6b0	0xd0	1	void*[4]:4	w:4	0x005ce4e0
 vt:0x005fa754	0x0	1	const void*:1	r:1	0x005d22a0
 vt:0x005fa754	0x64	1	uint32_t:1	w:1	0x005d2360
 vt:0x005fa754	0x68	1	uint32_t:1	w:1	0x005d2360
@@ -8553,7 +8880,7 @@ vt:0x005fa7d4	0x808	1	uint8_t:1	a:1	0x005d3420
 vt:0x005fa7d4	0x810	1	uint8_t:1	a:1	0x005d3420
 vt:0x005fa7d4	0x814	2	int32_t:2,uint32_t:1	r:3	0x005d3ac0,0x005d3b50
 vt:0x005fa7d4	0x818	1	uint8_t:1	a:1	0x005d3420
-vt:0x005fa958	0x0	12	uint8_t:7,const void*:5,Slot *:1,uint32_t *:1,uint32_t:1,const uint32_t*:1	a:7,r:9	0x005d6320,0x005d6560,0x005d65a0,0x005d6c90,0x005d7360,0x005d79e0,0x005d80d0,0x005d8520
+vt:0x005fa958	0x0	13	uint8_t:7,const void*:5,Slot *:1,uint32_t *:1,void **:1,uint32_t:1,const uint32_t*:1	a:7,r:10	0x005d6320,0x005d6560,0x005d65a0,0x005d6c90,0x005d7360,0x005d79e0,0x005d7e10,0x005d80d0
 vt:0x005fa958	0x28	5	int32_t:10,uint32_t:1	r:11	0x005d6fa0,0x005d6fe0,0x005d80d0,0x005d8520,0x005d9260
 vt:0x005fa958	0x44	1	uint32_t:2	w:2	0x005d80d0
 vt:0x005fa958	0x54	3	uint32_t[8]:2,int32_t[8]:1	w:3	0x005d6c90,0x005d7f60,0x005d8700
@@ -8579,7 +8906,7 @@ vt:0x005fa958	0x110	3	uint32_t:3	a:1,r:1,w:1	0x005d8500,0x005d8520,0x005d8610
 vt:0x005fa958	0x114	3	uint32_t:3	a:1,r:1,w:1	0x005d8500,0x005d8520,0x005d8610
 vt:0x005fa958	0x118	1	uint8_t:2	w:2	0x005d8520
 vt:0x005fa958	0x11c	3	void*:6	r:5,w:1	0x005d8520,0x005d8d60,0x005d8d90
-vt:0x005fa958	0x120	13	Class_005fa138:7,Member_005cd290:4,uint32_t:3,const uint32_t*:2,int32_t:2,Unknown_005d7a10_Sub:1,uint32_t*:1	a:16,r:3,w:1	0x005d6560,0x005d65a0,0x005d6c90,0x005d79e0,0x005d7a10,0x005d7b80,0x005d7cd0,0x005d7f60
+vt:0x005fa958	0x120	14	Class_005fa138:8,Member_005cd290:4,uint32_t:3,const uint32_t*:2,int32_t:2,Unknown_005d7a10_Sub:1,uint32_t*:1	a:16,r:4,w:1	0x005d6560,0x005d65a0,0x005d6c90,0x005d79e0,0x005d7a10,0x005d7b80,0x005d7cd0,0x005d7e10
 vt:0x005fa958	0x124	3	int32_t:2,uint32_t:1	a:1,w:2	0x005d8750,0x005d8b90,0x005d9210
 vt:0x005fa958	0x128	5	int32_t:4,uint32_t:1	a:2,r:1,w:2	0x005d8720,0x005d8b90,0x005d9080,0x005d9140,0x005d9210
 vt:0x005fa958	0x12c	5	int32_t:4,uint32_t:1	a:1,r:1,w:3	0x005d8750,0x005d8b90,0x005d9080,0x005d9200,0x005d9210
@@ -8590,21 +8917,23 @@ vt:0x005fa958	0x138	1	uint8_t:1	a:1	0x005d9140
 vt:0x005fa958	0x160	4	Class_005fa138[5]:6,uint8_t:2	a:7,r:1	0x005d6320,0x005d6560,0x005d65a0,0x005d6c90
 vt:0x005fa958	0x380	1	uint8_t:1	a:1	0x005d90b0
 vt:0x005fa958	0x480	2	uint8_t:1,Unknown_005d8310:1	a:2	0x005d80a0,0x005d8310
-vt:0x005fa958	0x700	1	uint8_t:1	r:1	0x005d80d0
-vt:0x005fa958	0x708	2	uint32_t:1,float:1	r:1,w:1	0x005d7ff0,0x005d8310
+vt:0x005fa958	0x700	2	uint8_t:2	a:1,r:1	0x005d7e10,0x005d80d0
+vt:0x005fa958	0x704	1	int32_t:1	a:1	0x005d7e10
+vt:0x005fa958	0x708	3	float:2,uint32_t:1	a:1,r:1,w:1	0x005d7e10,0x005d7ff0,0x005d8310
 vt:0x005fa958	0x70c	3	float:2,uint32_t:1	r:1,w:2	0x005d7ff0,0x005d8310,0x005d8360
-vt:0x005fa958	0x710	4	int32_t:6	r:6	0x005d7a30,0x005d7b80,0x005d80d0,0x005d8300
+vt:0x005fa958	0x710	5	int32_t:7	a:1,r:6	0x005d7a30,0x005d7b80,0x005d7e10,0x005d80d0,0x005d8300
 vt:0x005fa958	0x714	2	float:2	r:2	0x005d7a30,0x005d7b80
-vt:0x005fa958	0x718	2	uint32_t:1,int32_t:1	r:1,w:1	0x005d7ff0,0x005d80a0
+vt:0x005fa958	0x718	3	int32_t:2,uint32_t:1	a:1,r:1,w:1	0x005d7e10,0x005d7ff0,0x005d80a0
 vt:0x005fa958	0x71c	2	uint32_t:1,int32_t:1	w:2	0x005d7ff0,0x005d80a0
-vt:0x005fa958	0x720	2	int32_t:1,uint32_t:1	r:1,w:1	0x005d7360,0x005d7ff0
+vt:0x005fa958	0x720	3	int32_t:2,uint32_t:1	a:1,r:1,w:1	0x005d7360,0x005d7e10,0x005d7ff0
 vt:0x005fa958	0x724	2	int32_t:1,uint32_t:1	w:2	0x005d7360,0x005d7ff0
-vt:0x005fa958	0x728	2	int32_t:1,uint32_t:1	r:1,w:1	0x005d7fb0,0x005d7ff0
+vt:0x005fa958	0x728	3	int32_t:2,uint32_t:1	a:1,r:1,w:1	0x005d7e10,0x005d7fb0,0x005d7ff0
 vt:0x005fa958	0x72c	3	int32_t:2,uint32_t:1	r:1,w:2	0x005d7fb0,0x005d7fe0,0x005d7ff0
-vt:0x005fa958	0x734	2	int32_t:2	r:2	0x005d7a30,0x005d7b80
-vt:0x005fa958	0x738	2	uint32_t:15	r:15	0x005d7cd0,0x005d80d0
-vt:0x005fa958	0x73c	1	uint32_t:2	r:2	0x005d80d0
-vt:0x005fa958	0x740	3	uint8_t:3	a:2,r:1	0x005d6560,0x005d65a0,0x005d80d0
+vt:0x005fa958	0x730	1	int32_t:1	a:1	0x005d7e10
+vt:0x005fa958	0x734	3	int32_t:3	a:1,r:2	0x005d7a30,0x005d7b80,0x005d7e10
+vt:0x005fa958	0x738	3	uint32_t:16	a:1,r:15	0x005d7cd0,0x005d7e10,0x005d80d0
+vt:0x005fa958	0x73c	2	uint32_t:2,int32_t:1	a:1,r:2	0x005d7e10,0x005d80d0
+vt:0x005fa958	0x740	4	uint8_t:4	a:3,r:1	0x005d6560,0x005d65a0,0x005d7e10,0x005d80d0
 vt:0x005fa958	0xd20	1	uint8_t:1	a:1	0x005d65a0
 vt:0x005fa958	0x1300	1	uint8_t:1	a:1	0x005d65a0
 vt:0x005fa958	0x18e0	1	uint8_t:1	a:1	0x005d65a0

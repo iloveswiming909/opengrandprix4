@@ -31,9 +31,11 @@ src/gp4/c/0048/0048d8d0.cpp	0x0048d8d0	Class_005f04b8	raw	0x0:ResMgrOwner_0048d8
 src/gp4/c/0049/004939e0.cpp	0x004939e0	Class_005f04b8	raw	0x0:uint8_t*:r	vtable (4 B, provisional)		no
 src/gp4/c/0049/00493aa0.cpp	0x00493aa0	Class_005f04b8	raw	0x0:uint8_t*:r	vtable (4 B, provisional)		no
 src/gp4/c/0049/00493fe0.cpp	0x00493fe0	Class_005f04b8	raw	0x0:uint8_t*:r	vtable (4 B, provisional)		no
+src/gp4/c/0049/00495aa0.cpp	0x00495aa0	Class_005f04b8	raw	0x0:uint8_t*:r	vtable (4 B, provisional)		no
 src/gp4/c/0049/00495ee0.cpp	0x00495ee0	Class_005f04b8	raw	0x0:Holder_00495ee0*:r; 0x0:uint32_t:r	vtable (4 B, provisional); vtable (4 B, provisional)		yes
 src/gp4/c/0049/00499dc0.cpp	0x00499dc0	Class_005f04b8	raw	0x0:uint8_t*:r	vtable (4 B, provisional)		no
 src/gp4/c/0049/0049a110.cpp	0x0049a110	Class_005f04b8	raw	0x0:uint32_t:r	vtable (4 B, provisional)		no
+src/gp4/c/004a/004a61a0.cpp	0x004a61a0	Class_005f04b8	raw	0x0:void*:r	vtable (4 B, provisional)		no
 src/gp4/c/004a/004adbe0.cpp	0x004adbe0	Class_005f04b8	raw	0x0:Manager_004adbe0*:r	vtable (4 B, provisional)		yes
 src/gp4/c/004a/004ae2c0.cpp	0x004ae2c0	Class_005f04b8	raw	0x0:Unknown_004ae2c0*:r	vtable (4 B, provisional)		no
 src/gp4/c/004c/004c86d0.cpp	0x004c86d0	Class_005f04b8	member	0x4:Renderer_004c86d0*:r; 0x48:int32_t:r; 0x68:uint32_t[26]:ar	handles_004 (4 B, confirmed); stateCurrent_034+0x14 (1024 B, confirmed); stateCurrent_034+0x34 (1024 B, confirmed)	0x68 narrower (uint32_t[26] in stateCurrent_034, 4 B)	yes

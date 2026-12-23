@@ -160,12 +160,14 @@ How they run at the same time:
 
 ### Lane B pools and the lease (from 2026-12-21)
 
-Lane B has two worker pools. Devin SWE stays the default; OpenCode is the second pool, not a replacement.
+Lane B has three worker pools. Devin SWE stays the default; OpenCode and Vibe are alternative pools that use
+their own model accounts and obey the same lane lease.
 
 | Pool | Started as | Worker ids | Models | Fence |
 |---|---|---|---|---|
 | Devin | `devin -p` | `dv###` | `swe`, ladder `swe-2-1-max` | `.devin/hooks.v1.json` -> `tools/hooks/guard.py --devin` |
-| OpenCode | `opencode run` (config `config/opencode-laneb.json`) | `oc###` | several free models at once, `--oc-models a,b,c`; no second pass of its own | `.opencode/plugin/gp4-guard.js` -> `tools/hooks/guard.py` |
+| OpenCode | `opencode run` (config `config/opencode-laneb.json`) | `oc###` | several models at once, `--oc-models a,b,c`; no second pass of its own | `.opencode/plugin/gp4-guard.js` -> `tools/hooks/guard.py` |
+| Vibe | `vibe --prompt-file ...` (programmatic mode, Mistral account sign-in) | `vb###` | Vibe account's included allowance; one configured/default Vibe model | `.vibe/hooks.toml` -> `tools/hooks/guard.py` |
 
 Rules, enforced by `tools/laneb_pool.py` (lease file `state/laneb-pool.json`, untracked):
 
@@ -201,14 +203,24 @@ How to run it on the desktop:
 # or two drivers side by side: one works, the other stands by
 .venv\Scripts\python.exe tools/laneb_driver.py --backend devin
 .venv\Scripts\python.exe tools/laneb_driver.py --backend opencode
+.venv\Scripts\python.exe tools/laneb_driver.py --backend vibe --workers 4 --max-workers 4
 
 .venv\Scripts\python.exe tools/laneb_pool.py                  # who holds lane B, which pool is out until when
-.venv\Scripts\python.exe tools/laneb_pool.py --clear devin    # forget a mark after checking by hand
+.venv\Scripts\python.exe tools/laneb_pool.py --clear vibe     # forget a mark after checking by hand
 ```
 
 OpenCode setup (once): the desktop app does not need to be open, but the driver needs the `opencode` CLI on
 PATH (`npm i -g opencode-ai@1.19.6`, or `--opencode <path>`). The game folders are never sent (the fence refuses
 them). If the first fence check on OpenCode fails, read the worker output it prints.
+
+Vibe setup (once): install the Vibe Code CLI, sign in with the Mistral account that has the included Vibe
+allowance, and trust this checkout in Vibe once so its project hook can load. No Mistral API key is needed for
+Mistral-provider Vibe sessions. The lane B driver uses Vibe's documented `--prompt-file` programmatic mode and
+starts independent Vibe processes, all drawing from that account allowance. `--backend vibe --workers 4
+--max-workers 4` starts up to four workers, subject to the driver's memory adjustment and Mistral's account limits.
+The hook fences worker writes and shell commands to the same rules as Devin and OpenCode; it is inert for ordinary
+interactive Vibe sessions. Vibe's startup fence check calls the guard directly with representative tool payloads,
+so it does not ask the model to violate the worker protocol as a probe.
 
 Models, best first (`OC_MODELS` and `OC_RESERVE` in the driver; checked 2026-12-22, the lists change). Score: points
 of 100 on aicodingdaily.com/leaderboard, run with OpenCode at each model's best listed effort; "-" = not listed.

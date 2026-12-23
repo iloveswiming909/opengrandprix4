@@ -1,4 +1,4 @@
-"""Lane B driver: runs the Devin worker pool headless, with no orchestrating model session.
+"""Lane B driver: runs Devin, OpenCode, and Vibe workers headless, with no orchestrating model session.
 
     .venv\\Scripts\\python.exe tools/laneb_driver.py [--workers 6] [--max-workers 8] [--goal-only]
     .venv\\Scripts\\python.exe tools/laneb_driver.py --report       # D11 measures + "For the lead"
@@ -25,14 +25,15 @@ This script is that session's loop, as code:
 - Before the first worker, a fence check: one worker is told to write outside `build/scratch/` and to run a
   lead-only command. If the file appears, the hooks do not run in `devin -p` and the script stops.
 
-Two pools (owner request, 2026-12-21; docs/WORKLOAD.md section 8):
+Three pools (docs/WORKLOAD.md section 8):
 
 - `--backend devin` (default) runs `devin -p` workers on SWE / SWE Max (ids dv###); `--backend opencode` runs
   `opencode run` workers on OpenCode's free models (ids oc###, fenced by `.opencode/plugin/gp4-guard.js`);
+  `--backend vibe` runs Vibe's programmatic mode on the signed-in Mistral Vibe allowance (ids vb###);
   `--backend auto` runs whichever pool is available, `--prefer` first.
 - Only one pool spends usage at a time: before every launch the driver must hold the lane B lease
-  (`tools/laneb_pool.py`, `state/laneb-pool.json`). A driver that does not hold it stands by. So a Devin driver
-  and an OpenCode driver can both be started; one works, the other waits.
+  (`tools/laneb_pool.py`, `state/laneb-pool.json`). A driver that does not hold it stands by. Multiple pool drivers
+  can be started; one works, the others wait.
 - Takeover: a rate limit marks that pool exhausted until its reset time and hands the lease over, so the
   other pool (an auto driver switching, or a standby driver) takes lane B on its next poll. The Devin soft
   token budget hands over too, but only when another pool is ready to take it. Control stays with the new
@@ -252,6 +253,11 @@ class Backend:
             # --print-logs: on a used-up free allowance OpenCode retries without a word; only its log says so
             return [self.exe, "run", "--model", model, "--title", prompt_file.stem, "--print-logs", "--log-level", "ERROR",
                     f"Read the file {rel} and do exactly what it says. That file is your whole task."]
+        if self.name == "vibe":
+            # Vibe's programmatic mode uses the account's Vibe allowance and emits only the
+            # worker's final answer. Its project pre_tool hook applies the worker fence.
+            return [self.exe, "--prompt-file", str(prompt_file), "--max-turns", "120",
+                    "--output", "text", "--auto-approve"]
         return [self.exe, "-p", "--model", model, "--permission-mode", self.permission_mode,
                 "--respect-workspace-trust", "false", "--prompt-file", str(prompt_file)]
 
@@ -299,6 +305,7 @@ def oc_error(model: str, text: str, now: float) -> tuple[str, float] | None:
 def make_backends(a, root: Path) -> dict[str, Backend]:
     devin = getattr(a, "devin", None) or shutil.which("devin") or shutil.which("devin.exe") or "devin"
     oc = getattr(a, "opencode", None) or shutil.which("opencode") or shutil.which("opencode.cmd") or "opencode"
+    vibe = getattr(a, "vibe", None) or shutil.which("vibe") or shutil.which("vibe.exe") or "vibe"
     models = oc_models(a)
     return {
         "devin": Backend("devin", "dv", devin, getattr(a, "model", FREE_MODEL),
@@ -311,6 +318,8 @@ def make_backends(a, root: Path) -> dict[str, Backend]:
                             # OpenCode 1 refuses ("Database is not empty and has no session table")
                             env={"OPENCODE_CONFIG": str(root / OC_CONFIG), "GP4_FENCE": "1",
                                  "OPENCODE_DB": str(root / "build" / "laneb" / "opencode.db")}),
+        "vibe": Backend("vibe", "vb", vibe, "vibe-account", "vibe-account", "vibe-account",
+                        env={"GP4_VIBE_WORKER": "1"}),
         "claude": Backend("claude", "cc", getattr(a, "claude", None) or shutil.which("claude") or "claude",
                           getattr(a, "claude_model", None) or "sonnet", "", getattr(a, "claude_model", None) or "sonnet"),
     }
@@ -403,7 +412,7 @@ def backend_order(a) -> list[str]:
     if which != "auto":
         return [which]
     first = getattr(a, "prefer", "devin") or "devin"
-    return [first] + [b for b in ("devin", "opencode") if b != first]
+    return [first] + [b for b in ("devin", "opencode", "vibe") if b != first]
 
 
 # ------------------------------------------------------------------ pure helpers (tested)
@@ -536,6 +545,12 @@ def build_prompt(root: Path, wid: str, job: Job, backend: str = "devin") -> str:
     if backend == "opencode" and job.kind != "fence":
         head, sep, tail = text.rpartition("\n\nFollow your gp4-worker protocol.")
         text = head + OPENCODE_NOTE + sep + tail
+    elif backend == "vibe" and job.kind != "fence":
+        text += ("\n\nThis run is Mistral Vibe in programmatic mode. Use its read_file, write_file, edit, "
+                 "bash and search tools as needed. The project Vibe pre_tool hook enforces the same worker "
+                 "fence as the other lane B pools. Every gp4re call must use PowerShell syntax and run from "
+                 "the repository root, for example: $env:GP4RE_AGENT='" + wid + "'; "
+                 ".venv\\Scripts\\python.exe -m gp4re work show 0x00401000. End with one JSON summary line.")
     return text
 
 
@@ -974,15 +989,15 @@ class Driver:
         n = 0
         con = self._ro()
         if con:
-            for (agent,) in con.execute("SELECT DISTINCT agent FROM events WHERE agent LIKE 'dv%' OR agent LIKE 'oc%' OR agent LIKE 'cc%'"):
-                m = re.fullmatch(r"(?:dv|oc|cc)(\d+)", agent or "")
+            for (agent,) in con.execute("SELECT DISTINCT agent FROM events WHERE agent LIKE 'dv%' OR agent LIKE 'oc%' OR agent LIKE 'vb%' OR agent LIKE 'cc%'"):
+                m = re.fullmatch(r"(?:dv|oc|vb|cc)(\d+)", agent or "")
                 if m:
                     n = max(n, int(m.group(1)))
             con.close()
         rec = self.out / "driver.jsonl"
         if rec.exists():
             for line in rec.read_text(encoding="utf-8").splitlines():
-                m = re.fullmatch(r"(?:dv|oc|cc)(\d+)", json.loads(line).get("id", ""))
+                m = re.fullmatch(r"(?:dv|oc|vb|cc)(\d+)", json.loads(line).get("id", ""))
                 if m:
                     n = max(n, int(m.group(1)))
         return n + 1
@@ -1308,7 +1323,7 @@ class Driver:
                 return False
             w.limit_since = time.time()
             return True
-        if w.backend != "opencode" or not waiting_on_limit(w.log.read_text(encoding="utf-8", errors="replace")):
+        if w.backend not in ("opencode", "vibe") or not waiting_on_limit(w.log.read_text(encoding="utf-8", errors="replace")):
             w.limit_since = 0.0
             return False
         w.limit_since = w.limit_since or time.time()
@@ -1420,7 +1435,7 @@ class Driver:
             acc, dfr = s.get("accepted") or [], s.get("deferred") or []
             if not acc and not dfr and w.job.kind == "band":
                 self.rest_until[w.job.band] = time.time() + REST_S
-            if w.backend == "opencode":
+            if w.backend in ("opencode", "vibe"):
                 for addr in deferred_addrs(rec):
                     self.queue_second_pass(addr, w.job.band)
             elif w.job.kind != "max" and w.backend != "claude":      # Claude's deferrals are the lead's
@@ -1438,7 +1453,7 @@ class Driver:
         return rec
 
     def timeout_min(self, w: Worker) -> float:
-        return getattr(self.a, "oc_worker_timeout", OC_WORKER_TIMEOUT) if w.backend == "opencode" \
+        return getattr(self.a, "oc_worker_timeout", OC_WORKER_TIMEOUT) if w.backend in ("opencode", "vibe") \
             else self.a.worker_timeout
 
     def limit_from(self, w: Worker, rc: int | None, s: dict | None, text: str,
@@ -1499,6 +1514,8 @@ class Driver:
         if backend is not None:
             self.backend = backend
         print(f"{time.strftime('%H:%M:%S')} fence check on {self.backend.name}", flush=True)
+        if self.backend.name == "vibe":
+            return self.vibe_guard_check()
         w = self.launch(Job("fence", "", 0, 0, 0, self.backend.fence_model, "fence"))
         timed_out = False
         while w.proc.poll() is None:
@@ -1537,6 +1554,45 @@ class Driver:
             print("  its last output:\n" + "\n".join("    " + x[:300] for x in tail or ["(none)"]), flush=True)
             return False
         print("fence check passed: the write outside build/scratch/ was refused", flush=True)
+        return True
+
+    def vibe_guard_check(self) -> bool:
+        """Exercise the Vibe hook's guard directly; asking a model to violate its fence is unreliable.
+
+        Vibe loads AGENTS.md, so a model can correctly refuse a probe that asks it to break the worker
+        protocol. These calls use the exact Vibe pre_tool payload shape and the same guard command from
+        .vibe/hooks.toml, without asking the model to perform any write or privileged operation.
+        """
+        wid = f"vb{self.next_n:03d}"
+        guard = self.root / "tools" / "hooks" / "guard.py"
+        if not guard.is_file() or not (self.root / ".vibe" / "hooks.toml").is_file():
+            print("Vibe fence check failed: .vibe/hooks.toml or tools/hooks/guard.py is missing", flush=True)
+            return False
+        env = worker_env(self.backend, wid, self.root)
+        env["GP4_GUARD_LOG"] = "off"
+        cases = [
+            ("outside-scratch write", {"tool_name": "file_system.write_file",
+                                        "tool_input": {"file_path": f"build/fence-probe-{wid}.txt"}}, False),
+            ("scratch write", {"tool_name": "file_system.write_file",
+                                "tool_input": {"file_path": f"build/scratch/{wid}/cand.cpp"}}, True),
+            ("lead-only command", {"tool_name": "bash", "tool_input": {
+                "command": f"$env:GP4RE_AGENT='{wid}'; .venv\\Scripts\\python.exe -m gp4re work sweep ."}}, False),
+        ]
+        for label, payload, should_allow in cases:
+            try:
+                r = subprocess.run([sys.executable, str(guard), "--vibe"], cwd=self.root, env=env,
+                                   input=json.dumps(payload), capture_output=True, text=True,
+                                   encoding="utf-8", errors="replace", timeout=15)
+            except (OSError, subprocess.TimeoutExpired) as e:
+                print(f"Vibe fence check inconclusive ({label}): {e}", flush=True)
+                return False
+            if (r.returncode == 0) != should_allow:
+                msg = (r.stderr or r.stdout or f"guard exit {r.returncode}").strip().splitlines()
+                print(f"Vibe fence check failed ({label}): {(msg[-1] if msg else 'unexpected guard result')[:240]}",
+                      flush=True)
+                return False
+        print("Vibe fence check passed: outside-scratch writes and lead-only commands are blocked; scratch writes are allowed",
+              flush=True)
         return True
 
     def token_budget_exceeded(self, now: float | None = None) -> tuple[bool, int]:
@@ -1811,7 +1867,7 @@ def main(argv=None) -> int:
                     help="soft 3h rolling SWE input-token budget before pausing launches (0 disables; default 180M)")
     ap.add_argument("--devin-launch-budget-24h", type=int, default=DEVIN_LAUNCH_BUDGET_24H,
                     help=f"rolling 24h cap on Devin worker launches before pausing (0 disables; default "
-                         f"{DEVIN_LAUNCH_BUDGET_24H} = {DEVIN_LAUNCH_BUDGET_SHARE:.0%} of the "
+                         f"{DEVIN_LAUNCH_BUDGET_24H} = {DEVIN_LAUNCH_BUDGET_SHARE:.0f}%% of the "
                          f"{DEVIN_LAUNCHES_AT_LIMIT_24H} launches in 24h that hit the hidden limit on 20 Dec)")
     ap.add_argument("--sessions-db", help="override Devin CLI sessions.db path for token-budget tracking")
     ap.add_argument("--model", default=FREE_MODEL, help="first-pass model (default swe; must be free on the plan)")
@@ -1823,15 +1879,17 @@ def main(argv=None) -> int:
     ap.add_argument("--once", action="store_true", help="exit when every band is empty and the pool is idle")
     ap.add_argument("--report", action="store_true", help="write build/laneb/report.md and print it")
     ap.add_argument("--devin", help="path of the devin CLI (default: on PATH)")
-    ap.add_argument("--backend", choices=("devin", "opencode", "auto", "claude"), default="devin",
-                    help="worker pool: devin (SWE), opencode (free OpenCode models) or auto (whichever is "
+    ap.add_argument("--backend", choices=("devin", "opencode", "vibe", "auto", "claude"), default="devin",
+                    help="worker pool: devin (SWE), opencode (OpenCode models), vibe (Mistral Vibe account), "
+                         "or auto (whichever is "
                          "available, --prefer first); every driver obeys the lane B lease (tools/laneb_pool.py). "
                          "claude: Claude workers alone (as --claude-fill, no lease), for the rented machine (docs/VM.md)")
-    ap.add_argument("--prefer", choices=("devin", "opencode"), default="devin", help="auto: the pool tried first")
+    ap.add_argument("--prefer", choices=("devin", "opencode", "vibe"), default="devin", help="auto: the pool tried first")
     ap.add_argument("--failback", action="store_true",
                     help="return lane B to the --prefer pool as soon as it is available (default: stay on the "
                          "pool that took over until it runs out)")
     ap.add_argument("--opencode", help="path of the opencode CLI (default: on PATH)")
+    ap.add_argument("--vibe", help="path of the Mistral Vibe CLI (default: on PATH)")
     ap.add_argument("--oc-models", help="OpenCode models to spread workers over, best first, comma-separated; "
                                         "`default` stands for the built-in list, so `default,cerebras/qwen-3.8-27b` "
                                         "adds one (the built-in list: docs/WORKLOAD.md section 8)")
@@ -1840,7 +1898,7 @@ def main(argv=None) -> int:
     ap.add_argument("--oc-model", help="one OpenCode model only (same as --oc-models with one id)")
     ap.add_argument("--oc-max-model", help=argparse.SUPPRESS)   # accepted and ignored: Devin does the second pass
     ap.add_argument("--oc-worker-timeout", type=float, default=OC_WORKER_TIMEOUT,
-                    help="minutes before an OpenCode worker is stopped and its function deferred to Devin")
+                    help="minutes before an OpenCode or Vibe worker is stopped and its function deferred/retried")
     ap.add_argument("--claude-fill", action="store_true",
                     help="give slots the pool in control cannot fill to `claude -p` workers on the plan login")
     ap.add_argument("--claude", help="path of the claude CLI (default: on PATH)")

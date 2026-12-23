@@ -4,14 +4,14 @@ src/gp4/asm/0040/00402db6.cpp	0x00402db6	seg (edi)	raw	0x4:const Unknown_00402db
 src/gp4/asm/0040/00402fcd.cpp	0x00402fcd	edi (edi)	member	0x0:int16_t:r; 0x2:int16_t:r	angleZ (2 B, confirmed); angleXChase (2 B, confirmed)		no
 src/gp4/asm/0040/00403b19.cpp	0x00403b19	block (edi)	member	0x60:uint16_t:r	widthLeft (2 B, confirmed)		no
 src/gp4/asm/0040/00403b3f.cpp	0x00403b3f	block (edi)	member	0x62:uint16_t:r	widthRight (2 B, confirmed)		no
-src/gp4/asm/0040/00405e19.cpp	0x00405e19	rec (edi)	member	0x4:int16_t:r; 0x8:int16_t:r; 0xc:int16_t:r; 0xe:int16_t:r	posX (2 B, confirmed); posY (2 B, confirmed); rightSideX (2 B, confirmed); rightSideY (2 B, confirmed)		no
+src/gp4/asm/0040/00405e19.cpp	0x00405e19	rec (edi)	member	0x4:uint16_t:r; 0x8:uint16_t:r; 0xc:uint16_t:r; 0xe:uint16_t:r	posX (2 B, confirmed); posY (2 B, confirmed); rightSideX (2 B, confirmed); rightSideY (2 B, confirmed)		no
 src/gp4/asm/0040/00405efa.cpp	0x00405efa	seg (edi)	member	0x60:int16_t:r; 0x62:int16_t:r	widthLeft (2 B, confirmed); widthRight (2 B, confirmed)		yes
 src/gp4/asm/0040/00409467.cpp	0x00409467	segment (edi)	raw	0x1a:uint16_t:r	nr (2 B, confirmed)		no
 src/gp4/asm/0040/0040b629.cpp	0x0040b629	rec (edi)	member	0x7a:uint16_t:r	tyreMarkIndex (2 B, confirmed)		no
 src/gp4/asm/0040/0040c680.cpp	0x0040c680	GP4_ARRAY(uint8_t,0x008943a0)	raw	0x7a:uint16_t:r	tyreMarkIndex (2 B, confirmed)		no
 src/gp4/asm/0040/0040c69b.cpp	0x0040c69b	GP4_ARRAY(uint8_t,0x008943a0)	raw	0x7a:uint16_t:r	tyreMarkIndex (2 B, confirmed)		no
 src/gp4/asm/0040/0040c6b6.cpp	0x0040c6b6	reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(GP4_GLOBAL(uint32_t,0x00866ecc)-0x160u))	raw	0x7a:uint16_t:r	tyreMarkIndex (2 B, confirmed)		no
-src/gp4/asm/0040/0040cee7.cpp	0x0040cee7	body (edi)	member	0xec:int32_t:r; 0xf0:int32_t:r; 0xf8:int32_t:r	absoluteAngleA (4 B, confirmed); absolutePosX (4 B, confirmed); absolutePosY (4 B, confirmed)		no
+src/gp4/asm/0040/0040cee7.cpp	0x0040cee7	body (edi)	member	0xec:uint32_t:r; 0xf0:uint32_t:r; 0xf8:uint32_t:r	absoluteAngleA (4 B, confirmed); absolutePosX (4 B, confirmed); absolutePosY (4 B, confirmed)		no
 src/gp4/asm/0040/0040cf40.cpp	0x0040cf40	body (edi)	member	0x60:uint16_t:r	widthLeft (2 B, confirmed)		no
 src/gp4/asm/0040/0040cf52.cpp	0x0040cf52	body (edi)	member	0x62:uint16_t:r	widthRight (2 B, confirmed)		no
 src/gp4/asm/0040/0040d106.cpp	0x0040d106	body (edi)	member	0x44:uint32_t:r	pSegPitlane (4 B, confirmed)		no
