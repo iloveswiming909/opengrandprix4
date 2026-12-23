@@ -48,7 +48,11 @@ Three pools (docs/WORKLOAD.md section 8):
 - `--claude-fill`: slots the pool in control cannot fill (its models are out, or Devin's cap) go to headless Claude
   workers (`claude -p --agent gp4-worker`, ids cc###) on the owner's plan. They need no lease, take the bands in
   Devin's order (large functions first), and stop at the plan's limit; a worker that would run on paid usage credits is
-  stopped at once. After a limit one worker tries again every 30 minutes, so a reset by hand is noticed.
+  stopped at once. Live utilisation events pace new launches without killing work: full width to 75%, then no fewer
+  than two workers, small one-function jobs only above 80%, no launches at 97%, and full width again in the last
+  20 minutes so allowance is not stranded. Small/medium band workers carry an integrated low-effort A/B arm and all
+  non-fence Claude workers have band-specific `--max-budget-usd` backstops. After a limit one worker probes at the
+  server's reset time when the stream provides it, otherwise every 30 minutes so a reset by hand is noticed.
 - Each pool gets its own fence check the first time it takes lane B. In auto mode a pool that fails it is
   marked out for 24 hours and the other pool carries on; a single-pool driver stops, as before.
 
@@ -61,7 +65,9 @@ from __future__ import annotations
 import argparse
 import ctypes
 import json
+import math
 import os
+import random
 import re
 import shlex
 import shutil
@@ -70,7 +76,7 @@ import sqlite3
 import subprocess
 import sys
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -98,6 +104,12 @@ DEVIN_MAX_WORKERS = 3
 CLAUDE_MAX_WORKERS = 5
 PROVEN_S = 150            # a worker that has run this long without a limit shows its model is back
 CLAUDE_RETRY_S = 1800     # after a plan limit: try again this often (the owner may use a reset)
+CLAUDE_WINDOW_S = 5 * 3600
+CLAUDE_MIN_WORKERS = 2    # utilisation pacing never stretches a window by dropping below this
+CLAUDE_PACE_UTIL = 0.75   # before this: run at full width; using the window matters more than stretching it
+CLAUDE_SMALL_ONLY_UTIL = 0.80
+CLAUDE_NO_LAUNCH_UTIL = 0.97
+CLAUDE_ENDGAME_S = 20 * 60  # this close to reset: full width again, so allowance is not stranded
 MIN_FREE_GB = 2.0         # under this: no launch, and one worker fewer at the next budget check
 MORE_FREE_GB = 3.0        # one worker more at a budget check needs this much free
 DAY_S = 24 * 3600
@@ -185,6 +197,8 @@ class Job:
     band: str
     addr: str | None = None
     pool: str = ""           # only this pool may run it ("" = either)
+    effort: str | None = None      # Claude only; None means the CLI default/control arm
+    budget_usd: float = 0.0        # Claude only; 0 means no --max-budget-usd
 
 
 @dataclass
@@ -220,14 +234,19 @@ class Backend:
             return self.fence_model
         return self.max_model if job.kind == "max" else self.model
 
-    def command(self, root: Path, prompt_file: Path, model: str) -> list[str]:
+    def command(self, root: Path, prompt_file: Path, model: str,
+                effort: str | None = None, budget_usd: float = 0.0) -> list[str]:
         if self.name == "claude":
             rel = prompt_file.resolve().relative_to(root.resolve()).as_posix()
             # dontAsk: only the listed tools run, and the agent's PreToolUse hook (guard.py) fences those
-            return [self.exe, "-p", "--agent", "gp4-worker", "--model", model, "--permission-mode", "dontAsk",
-                    "--allowedTools", "Read,Write,Edit,Glob,Grep,Bash", "--strict-mcp-config",
-                    "--no-session-persistence", "--output-format", "stream-json", "--verbose",
-                    f"Read the file {rel} and do exactly what it says. That file is your whole task."]
+            cmd = [self.exe, "-p", "--agent", "gp4-worker", "--model", model, "--permission-mode", "dontAsk",
+                   "--allowedTools", "Read,Write,Edit,Glob,Grep,Bash", "--strict-mcp-config",
+                   "--no-session-persistence", "--output-format", "stream-json", "--verbose"]
+            if effort:
+                cmd += ["--effort", effort]
+            if budget_usd > 0:
+                cmd += ["--max-budget-usd", f"{budget_usd:.2f}"]
+            return cmd + [f"Read the file {rel} and do exactly what it says. That file is your whole task."]
         if self.name == "opencode":
             rel = prompt_file.resolve().relative_to(root.resolve()).as_posix()
             # --title: without one, OpenCode spends a request on naming the session, on OpenRouter with a paid model
@@ -315,6 +334,18 @@ def worker_env(b: Backend, wid: str, root: Path) -> dict:
     return dict(env, **b.env, GP4RE_AGENT=wid, PWD=str(root))
 
 
+def read_tail(path: Path, max_bytes: int = 262144) -> str:
+    """The end of a worker log without putting the whole stream in memory every poll."""
+    try:
+        size = path.stat().st_size
+        with path.open("rb") as fh:
+            if size > max_bytes:
+                fh.seek(size - max_bytes)
+            return fh.read().decode("utf-8", errors="replace")
+    except OSError:
+        return ""
+
+
 def claude_log(text: str) -> tuple[str, dict, dict]:
     """(final text, last rate-limit info, result record) of a `claude -p --output-format stream-json` run."""
     final, limits, result = "", {}, {}
@@ -330,6 +361,50 @@ def claude_log(text: str) -> tuple[str, dict, dict]:
         elif isinstance(d, dict) and d.get("type") == "result":
             result, final = d, str(d.get("result") or "")
     return final, limits, result
+
+
+def usage_summary(usage: dict) -> dict:
+    """The token fields the lane-B cost analysis uses, from one Claude usage object."""
+    def num(key: str) -> int:
+        v = usage.get(key)
+        return int(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else 0
+    details = usage.get("output_tokens_details") or {}
+    thinking = details.get("thinking_tokens") if isinstance(details, dict) else 0
+    return {"input_tokens": num("input_tokens"), "output_tokens": num("output_tokens"),
+            "thinking_tokens": int(thinking) if isinstance(thinking, (int, float)) else 0,
+            "cache_creation_input_tokens": num("cache_creation_input_tokens"),
+            "cache_read_input_tokens": num("cache_read_input_tokens")}
+
+
+def claude_partial_usage(text: str) -> dict:
+    """Best-effort token totals before a Claude worker is killed and its final result row is lost.
+
+    Assistant stream rows carry one usage object per API message. Take the largest row for each message id
+    (the stream can repeat a message), then sum the messages. It is an approximation, not a bill.
+    """
+    messages: dict[str, dict] = {}
+    for line in text.splitlines():
+        if '"type":"assistant"' not in line:
+            continue
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        msg = d.get("message") if isinstance(d, dict) else None
+        usage = msg.get("usage") if isinstance(msg, dict) else None
+        if not isinstance(usage, dict):
+            continue
+        ident = str(msg.get("id") or d.get("uuid") or len(messages))
+        cur = usage_summary(usage)
+        old = messages.get(ident)
+        if old is None or sum(cur.values()) > sum(old.values()):
+            messages[ident] = cur
+    total = {k: 0 for k in ("input_tokens", "output_tokens", "thinking_tokens",
+                            "cache_creation_input_tokens", "cache_read_input_tokens")}
+    for u in messages.values():
+        for k in total:
+            total[k] += u.get(k, 0)
+    return total if any(total.values()) else {}
 
 
 def backend_order(a) -> list[str]:
@@ -448,11 +523,23 @@ OPENCODE_NOTE = (
     "prefix every gp4re command with it as the protocol says.")
 
 
+CLAUDE_HEADLESS_NOTE = (
+    "Headless Bash discipline (permission retries burn credits): use Bash for gp4re commands; use the Read, Glob "
+    "and Grep tools to inspect files. Never use Bash to create or edit files: no redirection, sed, copy/move, or "
+    "inline Python/Perl file rewrites. Write and Edit are the only file-writing tools. If a Bash command is denied, "
+    "do not retry the same operation with different spelling, quoting or a wrapper; switch to the permitted tool "
+    "or continue with the protocol."
+)
+
+
 def build_prompt(root: Path, wid: str, job: Job, backend: str = "devin") -> str:
     if backend == "claude" and job.kind != "fence":          # the protocol is its agent file, .claude/agents/gp4-worker.md
         filters = f"--addr {job.addr}" if job.addr else job.filters
+        budget = (f" This run has a hard list-cost budget of about ${job.budget_usd:.2f}; keep attempts focused, "
+                  "defer a blocker honestly rather than burning the whole budget, and never omit the final JSON. "
+                  if job.budget_usd else "")
         return ("You are running headless (claude -p): nobody reads anything but your final JSON line, so do the whole "
-                "run and end with it.\n\nFollow your gp4-worker protocol. "
+                f"run and end with it.{budget} {CLAUDE_HEADLESS_NOTE}\n\nFollow your gp4-worker protocol. "
                 f"ID={wid} FILTERS={filters} N={job.n} COUNT={job.count} CAP={job.cap}")
     text = _build_prompt(root, wid, job)
     if backend == "opencode" and job.kind != "fence":
@@ -697,6 +784,9 @@ class Driver:
         self.fenced: set[str] = set(self.backends) if getattr(a, "skip_fence_check", False) else set()
         self._standby_note = ""
         self.claude_probing = False           # after a plan limit: one Claude worker until the plan answers
+        self.claude_window: dict = {}          # newest five-hour utilisation/reset seen in live Claude streams
+        self._claude_cap_note = ""
+        self._claude_limit_key = None
         self.filler: Backend | None = None
         if getattr(a, "claude_fill", False) or self.backend.name == "claude":
             if shutil.which(self.backends["claude"].exe):
@@ -981,16 +1071,18 @@ class Driver:
             print(f"peek probe failed for {job.band} ({e}); launching without it", flush=True)
             return None
 
-    def pick(self, backend: Backend | None = None) -> Job | None:
+    def pick(self, backend: Backend | None = None, small_only: bool = False) -> Job | None:
         """Ladder and recovery passes first (at most a third of the slots), then the first band not resting."""
         backend = backend or self.backend
         ladder_running = sum(1 for w in self.running if w.job.kind in ("max", "recover"))
         if ladder_running < max(1, self.target // 3):
-            job = self.from_queue(backend)
+            job = self.from_queue(backend, small_only)
             if job:
                 return job
         now = time.time()
         for b in bands_for(backend.name, self.bands):
+            if small_only and not b.name.startswith("small"):
+                continue
             if self.rest_until.get(b.name, 0) > now:
                 continue
             job = Job("band", b.filters, b.n, b.count, b.cap, self.a.model, b.name)
@@ -1000,14 +1092,16 @@ class Driver:
                 print(f"{time.strftime('%H:%M:%S')} peek {b.name}: empty; resting 30 min", flush=True)
                 continue
             return job
-        return self.from_queue(backend)
+        return self.from_queue(backend, small_only)
 
     def waiting(self, backend: Backend | None = None) -> list[Job]:
         """Queued jobs the pool in control (or `backend`) may run."""
         return [j for j in self.queue if j.pool in ("", (backend or self.backend).name)]
 
-    def from_queue(self, backend: Backend | None = None) -> Job | None:
+    def from_queue(self, backend: Backend | None = None, small_only: bool = False) -> Job | None:
         for j in self.waiting(backend):
+            if small_only and not j.band.startswith("small"):
+                continue
             self.queue.remove(j)
             if j.addr in self.second and self.ledger_state(j.addr) not in (None, "deferred"):
                 continue                      # accepted, requeued or claimed since OpenCode deferred it
@@ -1017,13 +1111,145 @@ class Driver:
     def running_on(self, name: str) -> int:
         return sum(1 for w in self.running if w.backend == name)
 
+    # --- Claude plan-window pacing
+    def update_claude_window(self, now: float) -> None:
+        """Read the live five-hour utilisation emitted into running Claude streams.
+
+        Claude emits rate_limit_event rows before rejection, not only when the worker exits. Using them here
+        lets the driver shape new launches while existing workers finish; it never kills productive work.
+        """
+        best = {}
+        for w in self.running:
+            if w.backend != "claude":
+                continue
+            try:
+                _, info, _ = claude_log(read_tail(w.log))
+            except OSError:
+                continue
+            fw = (info.get("unifiedWindows") or {}).get("five_hour") or {}
+            try:
+                util = float(fw.get("utilization", 0) or 0)
+                reset = float(fw.get("resetsAt") or info.get("resetsAt") or 0)
+            except (TypeError, ValueError):
+                continue
+            if reset <= 0:
+                continue
+            row = {"utilization": util, "resets_at": reset,
+                   "status": fw.get("status") or info.get("status") or "",
+                   "is_using_overage": bool(info.get("isUsingOverage")), "worker": w.wid}
+            if reset > float(best.get("resets_at", 0)) or \
+                    (reset == float(best.get("resets_at", 0)) and util >= float(best.get("utilization", -1))):
+                best = row
+        if best:
+            self.claude_window = best
+        over = best.get("is_using_overage") or best.get("status") == "rejected" or \
+            float(best.get("utilization", 0) or 0) >= 1
+        reset = float(best.get("resets_at", 0) or 0)
+        if over and reset > now:
+            until = reset + RATE_LIMIT_PAD_S
+            if until > self.limited.get("claude", 0):
+                self.limited["claude"] = until
+            key = (best.get("worker"), int(reset), best.get("status"))
+            if key != self._claude_limit_key:
+                self._claude_limit_key = key
+                when = datetime.fromtimestamp(reset, tz=timezone.utc).strftime("%H:%M UTC")
+                print(f"{time.strftime('%H:%M:%S')} Claude five-hour window is exhausted in live stream "
+                      f"{best.get('worker')}; no new Claude launches until {when}", flush=True)
+
+    def claude_launch_cap(self, now: float) -> int:
+        """How many Claude workers may be in flight now, paced but never timid.
+
+        Full width is kept until 75%: the owner's instruction is to use the window, not merely stretch it.
+        Beyond that, estimate the worker count needed to reach 100% at reset, with a floor of two. In the last
+        20 minutes the cap returns to full width so a cautious estimate cannot strand allowance.
+        """
+        base = max(0, min(int(self.target), int(getattr(self.a, "claude_max_workers", CLAUDE_MAX_WORKERS))))
+        if not base:
+            return 0
+        util = float(self.claude_window.get("utilization", 0) or 0)
+        reset = float(self.claude_window.get("resets_at", 0) or 0)
+        if not util or reset <= now:
+            return base
+        remaining = reset - now
+        status = self.claude_window.get("status")
+        if status == "rejected" or util >= 1:
+            return 0
+        if remaining <= CLAUDE_ENDGAME_S:
+            return base
+        if util >= CLAUDE_NO_LAUNCH_UTIL:
+            return 0
+        if util < CLAUDE_PACE_UTIL:
+            return base
+        elapsed = max(60.0, CLAUDE_WINDOW_S - remaining)
+        full_width_rate = util / elapsed                 # fraction of the window per second at about base width
+        per_worker = full_width_rate / max(1, base)
+        needed_rate = max(0.0, 1.0 - util) / remaining
+        needed = int(math.ceil(needed_rate / per_worker)) if per_worker > 0 else base
+        floor = min(base, CLAUDE_MIN_WORKERS)
+        return max(floor, min(base, needed))
+
+    def claude_small_only(self, now: float) -> bool:
+        util = float(self.claude_window.get("utilization", 0) or 0)
+        reset = float(self.claude_window.get("resets_at", 0) or 0)
+        return bool(util and reset > now and reset - now > CLAUDE_ENDGAME_S and util >= CLAUDE_SMALL_ONLY_UTIL)
+
+    def shape_claude_job(self, job: Job, now: float) -> Job | None:
+        """Near the plan ceiling, spend new work only on short, high-probability small jobs.
+
+        Existing workers are never killed by this policy. A small band's normal three-function claim is cut to
+        one so a new worker cannot tie up several claims when rejection may be minutes away.
+        """
+        if not self.claude_small_only(now):
+            return job
+        util = float(self.claude_window.get("utilization", 0) or 0)
+        if util >= CLAUDE_NO_LAUNCH_UTIL or self.claude_window.get("status") == "rejected":
+            return None
+        if not job.band.startswith("small"):
+            return None
+        return replace(job, n=1, count=1) if job.n != 1 or job.count != 1 else job
+
+    def claude_effort(self, job: Job, wid: str) -> str | None:
+        """Integrated effort A/B arm: half of small/medium first-pass band workers run at low effort.
+
+        This uses production work as the experiment, so measuring it costs no extra credits. The control arm
+        omits --effort and keeps the Claude CLI's existing default. Big, recovery and ladder jobs are excluded:
+        their failures are more expensive than the thinking they might save.
+        """
+        share = float(getattr(self.a, "claude_effort_low_share", 0.5) or 0)
+        if share <= 0 or job.kind != "band" or not job.band.startswith(("small", "mid")):
+            return None
+        if share >= 1 or random.Random(wid).random() < share:
+            return "low"
+        return None
+
+    def claude_budget(self, job: Job) -> float:
+        if job.kind == "fence":
+            return 0.0
+        if job.band.startswith("small"):
+            return float(getattr(self.a, "claude_budget_small_usd", 0.75) or 0)
+        if job.band.startswith("mid"):
+            return float(getattr(self.a, "claude_budget_mid_usd", 0.75) or 0)
+        if job.band.startswith("big"):
+            return float(getattr(self.a, "claude_budget_big_usd", 1.25) or 0)
+        return float(getattr(self.a, "claude_budget_mid_usd", 0.75) or 0)
+
     def fill_with_claude(self) -> None:
         """Give the slots the pool in control could not fill to Claude workers (--claude-fill)."""
         b, now = self.filler, time.time()
-        if not b or now >= getattr(self.a, "claude_until", float("inf")) or self.limited.get("claude", 0) > now \
-                or (not self.in_control and self.pool.holder(now)):      # another driver has lane B
+        if not b:
             return
-        while len(self.running) < self.target and self.running_on("claude") < self.a.claude_max_workers \
+        self.update_claude_window(now)
+        claude_cap = self.claude_launch_cap(now)
+        cap_note = str(claude_cap)
+        if cap_note != self._claude_cap_note:
+            self._claude_cap_note = cap_note
+            util = float(self.claude_window.get("utilization", 0) or 0)
+            extra = f" at five-hour utilisation {util:.2f}" if util else ""
+            print(f"{time.strftime('%H:%M:%S')} Claude launch cap now {claude_cap}{extra}", flush=True)
+        if now >= getattr(self.a, "claude_until", float("inf")) or self.limited.get("claude", 0) > now \
+                or claude_cap <= 0 or (not self.in_control and self.pool.holder(now)):  # another driver has lane B
+            return
+        while len(self.running) < self.target and self.running_on("claude") < min(self.a.claude_max_workers, claude_cap) \
                 and free_gb() >= MIN_FREE_GB and not self.paused() and self.limited.get("claude", 0) <= time.time():
             if "claude" not in self.fenced:
                 prev = self.backend
@@ -1038,12 +1264,18 @@ class Driver:
                 self.fenced.add("claude")
             elif self.running_on("claude") and self.claude_probing:
                 return                        # after a limit: one worker shows whether the plan is back
-            job = self.pick(b)
+            raw = self.pick(b, small_only=self.claude_small_only(time.time()))
+            if raw is None:
+                return
+            job = self.shape_claude_job(raw, time.time())
             if job is None:
                 return
             self.launch(job, b)
             time.sleep(LAUNCH_GAP_S)
             self.reap()
+            now = time.time()
+            self.update_claude_window(now)
+            claude_cap = self.claude_launch_cap(now)
 
     def launch(self, job: Job, backend: Backend | None = None) -> Worker:
         b = backend or self.backend
@@ -1052,10 +1284,13 @@ class Driver:
         job.model = (self.next_model(b) or b.models[0]) if b.models else b.model_for(job)
         if b.models and provider(job.model) in KEYED:
             job.n = job.count = 1             # small allowances: never hold claims they cannot get to
+        if b.name == "claude":
+            job.effort = self.claude_effort(job, wid)
+            job.budget_usd = self.claude_budget(job)
         pf = self.root / "build" / "scratch" / f"{wid}-prompt.txt"
         pf.parent.mkdir(parents=True, exist_ok=True)
         pf.write_text(build_prompt(self.root, wid, job, b.name), encoding="utf-8")
-        cmd = b.command(self.root, pf, job.model)
+        cmd = b.command(self.root, pf, job.model, job.effort, job.budget_usd)
         env = worker_env(b, wid, self.root)
         log = self.out / "logs" / f"{wid}.log"
         fh = log.open("w", encoding="utf-8", errors="replace")
@@ -1069,8 +1304,9 @@ class Driver:
             # at launch, not finish: in-flight workers count toward the rolling 24h launch budget
             with (self.out / "launches.jsonl").open("a", encoding="utf-8") as jf:
                 jf.write(json.dumps({"id": wid, "backend": "devin", "kind": job.kind, "start": round(w.started)}) + "\n")
+        tuning = f" effort={job.effort or 'default'} budget=${job.budget_usd:.2f}" if b.name == "claude" else ""
         print(f"{time.strftime('%H:%M:%S')} launch {wid} [{b.name}] {job.kind} {job.band} {job.addr or job.filters} "
-              f"model={job.model} target={self.target}", flush=True)
+              f"model={job.model} target={self.target}{tuning}", flush=True)
         return w
 
     def kill(self, w: Worker) -> None:
@@ -1080,9 +1316,10 @@ class Driver:
         """An OpenCode worker that has shown only a usage limit for LIMIT_GRACE_S, or a Claude worker that has gone
         over the plan's limit onto paid usage credits."""
         if w.backend == "claude":
-            info = claude_log(w.log.read_text(encoding="utf-8", errors="replace"))[1]
+            info = claude_log(read_tail(w.log))[1]
             if not info.get("isUsingOverage"):
-                self.claude_probing = self.claude_probing and not info       # the plan answers again
+                if info.get("status") == "allowed" or (not info and time.time() - w.started > PROVEN_S):
+                    self.claude_probing = False      # normal utilisation events prove the plan answers again
                 return False
             w.limit_since = time.time()
             return True
@@ -1097,8 +1334,8 @@ class Driver:
             subprocess.run([self.py, "-m", "gp4re", "work", "release", addr, "--note", why], cwd=self.root,
                            env=dict(os.environ, GP4RE_AGENT=wid), capture_output=True)
 
-    def defer(self, wid: str, addr: str, why: str) -> bool:
-        r = subprocess.run([self.py, "-m", "gp4re", "work", "defer", addr, why, "--needs", "a second pass on Devin"],
+    def defer(self, wid: str, addr: str, why: str, needs: str = "a second pass on Devin") -> bool:
+        r = subprocess.run([self.py, "-m", "gp4re", "work", "defer", addr, why, "--needs", needs],
                            cwd=self.root, env=dict(os.environ, GP4RE_AGENT=wid), capture_output=True)
         return r.returncode == 0
 
@@ -1108,6 +1345,7 @@ class Driver:
         final, _, result = claude_log(text) if w.backend == "claude" else (text, {}, {})
         s = parse_summary(final)
         enrich_deferral_hotspots(s, self.db, w.wid)
+        budget_limited = w.backend == "claude" and result.get("subtype") == "error_max_budget_usd"
         rl_until = self.limit_from(w, rc, s, text, timed_out)
         limited = rl_until is not None        # this worker was cut short by a limit
         if limited and w.backend == "opencode":
@@ -1116,8 +1354,27 @@ class Driver:
                "filters": w.job.filters, "start": round(w.started), "wall_s": round(time.time() - w.started),
                "rc": rc, "timed_out": timed_out, "free_gb_start": w.free_gb, "free_gb_end": round(free_gb(), 2),
                "summary": s}
+        if w.job.effort:
+            rec["effort"] = w.job.effort
+        if w.job.budget_usd:
+            rec["budget_usd"] = round(w.job.budget_usd, 2)
+        usage = {}
         if result:
             rec["list_price_usd"] = round(result.get("total_cost_usd") or 0, 3)      # what the API would charge; on a plan nothing
+            if budget_limited:
+                rec["budget_limited"] = True
+            denials = result.get("permission_denials") or []
+            if isinstance(denials, list) and denials:
+                rec["permission_denials"] = len(denials)
+            usage = usage_summary(result.get("usage") or {})
+            if any(usage.values()):
+                rec["claude_usage"] = usage
+        if w.backend == "claude" and not any(usage.values()):
+            partial = claude_partial_usage(text)
+            if partial:
+                rec["claude_partial_usage"] = partial
+                if timed_out:
+                    rec["timeout_usage"] = partial
         if limited:
             rec["rate_limited"] = True
         if rl_until is not None:
@@ -1150,6 +1407,15 @@ class Driver:
                 left = [x for x in left if x not in done]
                 for x in done:
                     self.queue_second_pass(x, w.job.band)
+            if budget_limited and not limited:
+                # A budget stop is a diminishing-returns signal, not a crash: functions the worker actually
+                # tried become honest deferrals for the lead instead of burning the same cap again in recovery.
+                stuck = [x for x in left if self.tried_since(x, w.started)]
+                done = [x for x in stuck if self.defer(
+                    w.wid, x, f"Claude list-cost budget ${w.job.budget_usd:.2f} reached",
+                    "lead review after the Claude budget cap; retry only with a larger budget or better context")]
+                rec["budget_deferred"] = done
+                left = [x for x in left if x not in done]
             why = "lane B driver: rate limit reached" if limited else \
                   "lane B driver: worker ended without a summary"
             self.release(w.wid, left, why)
@@ -1158,6 +1424,8 @@ class Driver:
                 self.queue.append(w.job)      # the same pass again, once a model or the pool is back
                 left = [x for x in left if x != w.job.addr]
             for addr in left:
+                if budget_limited and not limited:
+                    continue                  # untried claims return to the normal bands; tried ones were deferred above
                 if limited:                   # not a failure of the function: its ladder is still to come
                     self.queue.append(Job("recover", "", 1, 1, 6, w.job.model, w.job.band, addr))
                 elif addr not in self.laddered:
@@ -1181,7 +1449,7 @@ class Driver:
         print(f"{time.strftime('%H:%M:%S')} done {w.wid} rc={rc} wall={rec['wall_s']}s "
               f"acc={len((s or {}).get('accepted') or [])} def={len((s or {}).get('deferred') or [])}"
               f"{' TIMEOUT' if timed_out else ''}{' RATE-LIMITED' if limited else ''}"
-              f"{' NO-SUMMARY' if s is None else ''}", flush=True)
+              f"{' BUDGET-LIMITED' if budget_limited else ''}{' NO-SUMMARY' if s is None else ''}", flush=True)
         return rec
 
     def timeout_min(self, w: Worker) -> float:
@@ -1531,10 +1799,17 @@ def report(root: Path) -> str:
     by: dict[str, dict] = {}
     names, needs, idioms, deferred = [], [], [], []
     for r in rows:
-        k = f"{r['kind']}:{r['band']}:{r['model']}"
-        b = by.setdefault(k, {"workers": 0, "acc": 0, "def": 0, "nosum": 0, "hours": 0.0})
+        effort = f":effort-{r.get('effort') or 'default'}" if r.get("backend") == "claude" else ""
+        k = f"{r['kind']}:{r['band']}:{r['model']}{effort}"
+        b = by.setdefault(k, {"workers": 0, "acc": 0, "def": 0, "nosum": 0, "hours": 0.0,
+                              "cost": 0.0, "out": 0, "think": 0, "denials": 0})
         b["workers"] += 1
         b["hours"] += r["wall_s"] / 3600
+        b["cost"] += float(r.get("list_price_usd") or 0)
+        b["denials"] += int(r.get("permission_denials") or 0)
+        usage = r.get("claude_usage") or r.get("claude_partial_usage") or {}
+        b["out"] += int(usage.get("output_tokens") or 0)
+        b["think"] += int(usage.get("thinking_tokens") or 0)
         s = r.get("summary")
         if not s:
             b["nosum"] += 1
@@ -1548,13 +1823,27 @@ def report(root: Path) -> str:
             deferred += [d for d in s.get("deferred") or [] if isinstance(d, dict)]
     L = ["# Lane B driver report", "", f"Generated {time.strftime('%Y-%m-%d %H:%M')} from build/laneb/driver.jsonl "
          f"({len(rows)} workers).", "", "## D11 measures", "",
-         "| Pass | Workers | Accepted | Deferred | No summary | Worker-hours | Accepts per worker-hour | Accept rate |",
-         "|---|---|---|---|---|---|---|---|"]
+         "| Pass | Workers | Accepted | Deferred | No summary | Worker-hours | Accepts/worker-hour | Accept rate | "
+         "List-cost proxy | Cost/accept | Output tokens | Thinking share | Permission denials |",
+         "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for k, b in sorted(by.items()):
         handled = b["acc"] + b["def"]
         L.append(f"| {k} | {b['workers']} | {b['acc']} | {b['def']} | {b['nosum']} | {b['hours']:.1f} | "
                  f"{b['acc'] / b['hours'] if b['hours'] else 0:.1f} | "
-                 f"{100 * b['acc'] / handled if handled else 0:.0f}% |")
+                 f"{100 * b['acc'] / handled if handled else 0:.0f}% | "
+                 f"${b['cost']:.2f} | ${b['cost'] / b['acc'] if b['acc'] else 0:.2f} | {b['out']} | "
+                 f"{100 * b['think'] / b['out'] if b['out'] else 0:.0f}% | {b['denials']} |")
+    timeouts = [r for r in rows if r.get("backend") == "claude" and r.get("timed_out")]
+    L += ["", "## Claude timeout token visibility", "",
+          "Approximate assistant-token totals reconstructed from stream rows when the final result row was lost."]
+    if timeouts:
+        for r in timeouts:
+            u = r.get("timeout_usage") or r.get("claude_partial_usage") or {}
+            L.append(f"- {r['id']} ({r.get('band')}, {r.get('wall_s', 0)}s): out {u.get('output_tokens', 0)}, "
+                     f"thinking {u.get('thinking_tokens', 0)}, cache-read {u.get('cache_read_input_tokens', 0)}, "
+                     f"cache-write {u.get('cache_creation_input_tokens', 0)}")
+    else:
+        L.append("- none")
     L += ["", "## For the lead", "", "### Deferred after the free ladder (Claude Opus retry, layout, model or ruling)", ""]
     L += [f"- {d.get('addr')}: {d.get('why', '')}{hotspot_suffix(d.get('timeout_hotspots'))}" for d in deferred] or ["- none"]
     L += ["", "### Deferred by OpenCode, waiting for Devin's second pass (not yet for the lead)", ""]
@@ -1615,6 +1904,15 @@ def main(argv=None) -> int:
     ap.add_argument("--claude", help="path of the claude CLI (default: on PATH)")
     ap.add_argument("--claude-model", default="sonnet")
     ap.add_argument("--claude-max-workers", type=int, default=CLAUDE_MAX_WORKERS)
+    ap.add_argument("--claude-budget-small-usd", type=float, default=0.75,
+                    help="per-worker --max-budget-usd for small Claude jobs (0 disables; list-price proxy)")
+    ap.add_argument("--claude-budget-mid-usd", type=float, default=0.75,
+                    help="per-worker --max-budget-usd for medium Claude jobs (0 disables; list-price proxy)")
+    ap.add_argument("--claude-budget-big-usd", type=float, default=1.25,
+                    help="per-worker --max-budget-usd for big Claude jobs (0 disables; list-price proxy)")
+    ap.add_argument("--claude-effort-low-share", type=float, default=0.5,
+                    help="share of small/medium first-pass Claude band workers run at --effort low as the "
+                         "production A/B arm (0 disables; the control arm keeps the CLI default)")
     ap.add_argument("--claude-until", type=lambda x: datetime.fromisoformat(x).astimezone().timestamp(), default=float("inf"),
                     help="no Claude workers from this local time on, e.g. 2027-01-04T00:00")
     ap.add_argument("--root", default=str(REPO))
