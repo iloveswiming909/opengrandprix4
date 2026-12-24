@@ -160,8 +160,9 @@ How they run at the same time:
 
 ### Lane B pools and the lease (from 2026-12-21)
 
-Lane B has three worker pools. Devin SWE stays the default; OpenCode and Vibe are alternative pools that use
-their own model accounts and obey the same lane lease.
+Lane B has three worker-pool implementations. Devin SWE and OpenCode are the automatic rotation; Vibe is a
+manual single pool only (owner, 2026-12-24: its rapid no-summary worker exits churned lane B). All obey the same
+lane lease.
 
 | Pool | Started as | Worker ids | Models | Fence |
 |---|---|---|---|---|
@@ -196,8 +197,8 @@ Rules, enforced by `tools/laneb_pool.py` (lease file `state/laneb-pool.json`, un
 How to run it on the desktop:
 
 ```
-# one driver, both pools (owner, 2026-12-22: OpenCode does the worker runs; Devin steps in only while no OpenCode
-# model can, and hands back; Claude and Devin's sessions do the engineering)
+# one driver, both automatic pools (owner, 2026-12-22: OpenCode does the worker runs; Devin steps in only while
+# no OpenCode model can, and hands back; Claude and Devin's sessions do the engineering; 2026-12-24: no Vibe here)
 .venv\Scripts\python.exe tools/laneb_driver.py --backend auto --prefer opencode --failback --workers 8 --max-workers 8
 
 # or two drivers side by side: one works, the other stands by
