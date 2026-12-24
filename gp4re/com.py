@@ -338,6 +338,37 @@ def lock_buffer(out_arg):
 
 
 # ---------------------------------------------------------------- interfaces
+def _guid(d1, d2, d3, *b):
+    return struct.pack("<IHH8B", d1, d2, d3, *b)
+
+
+D3D_IIDS = {
+    _guid(0xE4CDD575, 0x2866, 0x4F01, 0xB1, 0x2E, 0x7E, 0xEC, 0xE1, 0xEC, 0x93, 0x58): "IDirect3DTexture8",
+    _guid(0x3EE5B968, 0x2ACA, 0x4C34, 0x8B, 0xB5, 0x7E, 0x0C, 0x3D, 0x19, 0xB7, 0x50): "IDirect3DCubeTexture8",
+    _guid(0x4B8AAAFA, 0x140F, 0x42BA, 0x91, 0x31, 0x59, 0x7E, 0xAF, 0xAA, 0x2E, 0xAD): "IDirect3DVolumeTexture8",
+}
+
+
+def get_container(model, this, a, ok):
+    """IDirect3DSurface8/Volume8::GetContainer: surfaces handed out for a texture level know
+    their persistent parent object. The real call is a narrow QueryInterface of that container:
+    a matching IID returns the parent, another IID (or a stand-alone surface) is an invalid call."""
+    riid_p, out_p = a
+    if not riid_p or not out_p:
+        return D3DERR_INVALIDCALL
+    st = model.state(this)
+    parent = st.get("parent")
+    riid = model.read(riid_p, 16)
+    if not ok:
+        model.put(out_p, bytes(4))
+        return None
+    if parent is None or D3D_IIDS.get(riid) != model.state(parent[0])["iface"]:
+        model.put(out_p, bytes(4))
+        return D3DERR_INVALIDCALL
+    model.put(out_p, struct.pack("<I", parent[0]))
+    return None
+
+
 IUNKNOWN = [M("QueryInterface", 2, unsupported="QueryInterface results are not modelled"),
             M("AddRef", 0, ret="ulong"), M("Release", 0, ret="ulong")]
 
@@ -523,7 +554,7 @@ _SURF_COMMON = IUNKNOWN + [
     M("SetPrivateData", 4, ins=((0, 16), (1, lambda a: 0 if a[3] & 1 else a[2]))),
     M("GetPrivateData", 3, unsupported="private data reads are not modelled"),
     M("FreePrivateData", 1, ins=((0, 16),)),
-    M("GetContainer", 2, unsupported="GetContainer results are not modelled")]
+    M("GetContainer", 2, ins=((0, 16),), eff=get_container, fails=())]
 SURFACE = _SURF_COMMON + [
     M("GetDesc", 1, eff=put_bytes(0, lambda m, t, a: surface_desc(m.state(t), m.state(t)["w"], m.state(t)["h"]))),
     M("LockRect", 3, ins=((1, 16),), eff=lock_rect(None, 0, 1), fails=(D3DERR_INVALIDCALL, D3DERR_WASSTILLDRAWING)),
@@ -694,9 +725,10 @@ def vtable(name: str) -> int:
     return COM_VTABLES + NAMES.index(name) * STRIDE
 
 
-def parse_com_fill(fill: str) -> tuple[str, dict[str, int]]:
+def parse_com_fill(fill: str) -> tuple[str, dict[str, int | tuple[int, ...]]]:
     """A ptr fill ``com=<iface>`` or ``com=<iface>{key=value,...}``: the interface name plus the
-    state entries the layout pins on the seeded object (emu.py records them as ComModel.pinned)."""
+    state entries the layout pins on the seeded object (emu.py records them as ComModel.pinned).
+    ``value`` may be ``int|int|...`` for a per-case choice from a constrained set."""
     if not fill.startswith("com="):
         raise ValueError(f"expected a com=<Interface> fill, got {fill!r}")
     m = re.fullmatch(r"com=([A-Za-z0-9_]+)(?:\{([^}]*)\})?", fill)
@@ -705,7 +737,7 @@ def parse_com_fill(fill: str) -> tuple[str, dict[str, int]]:
     iface = m.group(1)
     if iface not in IFACES:
         raise ValueError(f"unknown COM interface {iface!r} (modelled: {', '.join(IFACES)})")
-    pin: dict[str, int] = {}
+    pin: dict[str, int | tuple[int, ...]] = {}
     body = m.group(2)
     if body is not None:
         if not body.strip():
@@ -713,11 +745,12 @@ def parse_com_fill(fill: str) -> tuple[str, dict[str, int]]:
         for item in body.split(","):
             key, sep, val = (p.strip() for p in item.partition("="))
             if not sep or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key):
-                raise ValueError(f"bad pinned state item {item!r} in {fill!r} (key=int)")
+                raise ValueError(f"bad pinned state item {item!r} in {fill!r} (key=int or key=int|int)")
             try:
-                pin[key] = int(val, 0)
+                vals = tuple(int(part, 0) for part in val.split("|"))
             except ValueError:
                 raise ValueError(f"bad pinned state value {val!r} in {fill!r}") from None
+            pin[key] = vals[0] if len(vals) == 1 else vals
     return iface, pin
 
 
@@ -907,7 +940,8 @@ class ComModel:
             raise Unsupported(f"{name} on a NULL object")
         hashes = tuple(self._hash_in(a, i, size) for i, size in m.ins)
         norm = self.stubs._norm
-        self.stubs.log.append((name, norm(this)) + tuple(norm(v) for v in a) + hashes)
+        logged = (norm(this),) + tuple(norm(v) for v in a) + hashes
+        self.stubs.log.append((name,) + logged)
         rng = self.rng
         if m.ret == "hr":
             inject = (self.failures if isinstance(self.failures, bool)
@@ -934,11 +968,13 @@ class ComModel:
         if m.eff is not None:
             override = m.eff(self, this, a, ok)
             if override is CALLBACK_PENDING:
+                self.stubs.trace_log.append((name, logged, None))
                 uc.reg_write(X.UC_X86_REG_ECX, 0)             # volatile registers: a fixed clobber
                 uc.reg_write(X.UC_X86_REG_EDX, 0)
                 return                                        # redirected into a callback frame
             if override is not None:
                 eax = override
+        self.stubs.trace_log.append((name, logged, eax & 0xFFFFFFFF))
         uc.reg_write(X.UC_X86_REG_EAX, eax & 0xFFFFFFFF)
         uc.reg_write(X.UC_X86_REG_ECX, 0)                     # volatile registers: a fixed clobber
         uc.reg_write(X.UC_X86_REG_EDX, 0)

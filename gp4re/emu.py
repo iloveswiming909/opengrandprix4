@@ -166,6 +166,7 @@ class RunResult:
     st_depth: int = 0
     site: int = 0                    # eip where an invalid run stopped (fault / timeout)
     stub_log: list = field(default_factory=list)   # modelled import calls (gp4re/stubs.py), in order
+    stub_trace: list = field(default_factory=list) # calls with eax results; diagnostics only
     fpucw: int = 0
     dirty: dict = field(default_factory=dict)   # page -> bytes
     imports: list = field(default_factory=list)
@@ -294,8 +295,9 @@ class Machine:
         self._setup_fs()
         self.pristine = {a: bytes(uc.mem_read(a, n)) for a, n in self.regions}
         self.dirty: set[int] = set()
-        self.stubs = ImportStubs(uc, lambda a, n: self.dirty.update(range(a & ~(PAGE - 1), _align(a + n), PAGE)),
-                                 (STACK_LO, STACK_LO + STACK_SIZE))
+        self.write_seq = 0
+        self.write_marks: dict[int, int] = {}   # dirty page -> the write event that last changed it
+        self.stubs = ImportStubs(uc, self.mark_dirty, (STACK_LO, STACK_LO + STACK_SIZE))
         self.fault: str | None = None
         self.external: list[str] = []
         self.fpucw = fpucw
@@ -322,6 +324,12 @@ class Machine:
         self.exec_func_hits: dict[int, int] = {}
         self.rep_sites = _rep_string_sites([gp4] + ([dll] if dll else []))
         self.rep_flags, self.rep_addr = 0, None
+        # A call instruction arms the callee-frame fill at the next executed instruction.
+        # Memory below a callee's entry esp is undefined caller residue, not input: seeding it
+        # identically in both runs keeps uninitialised padding deterministic even when the two
+        # compilations leave different older frames behind.
+        self._call_insn_cache: dict[int, bool] = {}
+        self._call_pending = False
         uc.hook_add(UC_HOOK_MEM_WRITE, self._on_write)
         uc.hook_add(UC_HOOK_MEM_UNMAPPED, self._on_unmapped)
         uc.hook_add(UC_HOOK_CODE, self._on_import, begin=IMPORT_TRAPS, end=TRAP + TRAP_SIZE - 1)
@@ -393,11 +401,19 @@ class Machine:
         except UcError:
             self.fs_ok = False
 
+    def mark_dirty(self, address: int, n: int) -> None:
+        """Record one write event over [address, address+n): every covered page is dirty, and its
+        revision mark lets capture derivation reread only pages written since the last snapshot."""
+        self.write_seq += 1
+        lo = address & ~(PAGE - 1)
+        hi = _align(address + max(n, 1))
+        for pg in range(lo, hi, PAGE):
+            self.dirty.add(pg)
+            self.write_marks[pg] = self.write_seq
+
     # ------------------------------------------------------------ hooks
     def _on_write(self, uc, access, address, size, value, user):
-        self.dirty.add(address & ~(PAGE - 1))
-        if (address + size - 1) & ~(PAGE - 1) != address & ~(PAGE - 1):
-            self.dirty.add((address + size - 1) & ~(PAGE - 1))
+        self.mark_dirty(address, size)
 
     def _on_data_read(self, uc, access, address, size, value, user):
         if self.trace_original:
@@ -445,6 +461,35 @@ class Machine:
             self.external.append(name)
             uc.emu_stop()
 
+    def _is_call_insn(self, address: int) -> bool:
+        hit = self._call_insn_cache.get(address)
+        if hit is not None:
+            return hit
+        try:
+            b = bytes(self.uc.mem_read(address, 2))
+        except UcError:
+            b = b""
+        hit = bool(b) and (b[0] in (0x9A, 0xE8) or
+                           len(b) == 2 and b[0] == 0xFF and ((b[1] >> 3) & 7) in (2, 3))
+        self._call_insn_cache[address] = hit
+        return hit
+
+    def _fill_callee_frame(self) -> None:
+        """Make the bytes below a callee's entry esp the same uninitialised fill in every run.
+
+        They are undefined stack residue: arguments and the return address sit at or above esp,
+        while live caller locals are higher still. Without this a library helper that copies a
+        partially written stack block can inherit whatever earlier reconstructions happened to
+        leave there, making genuine uninitialised bytes unmatchable.
+        """
+        esp = self.uc.reg_read(X.UC_X86_REG_ESP)
+        if not (STACK_LO <= esp <= STACK_LO + STACK_SIZE):
+            return
+        lo = max(STACK_LO, esp - PAGE)
+        if lo < esp:
+            self.uc.mem_write(lo, _uninit_stack_bytes(lo, esp))
+            self.mark_dirty(lo, esp - lo)
+
     def _sample_exec(self, address: int) -> None:
         if not any(a <= address < b for a, b in self.sample_ranges):
             return
@@ -461,6 +506,9 @@ class Machine:
 
     def _on_code(self, uc, address, size, user):
         self.insns += 1
+        if self._call_pending:
+            self._call_pending = False
+            self._fill_callee_frame()
         if self.insns & 63 == 1:
             self._sample_exec(address)
         pop = self.stub_returns.get(address)
@@ -506,8 +554,10 @@ class Machine:
             self.rep_addr = None
         if address in self.rep_sites and address != self.rep_addr:
             self.rep_flags, self.rep_addr = uc.reg_read(X.UC_X86_REG_EFLAGS), address
+        is_call = self._is_call_insn(address)
         cov = self.coverage if self.trace_original else None
         if cov is None:
+            self._call_pending = is_call
             return
         if self.pending_branch is not None:
             va, taken, fallthrough = self.pending_branch
@@ -525,6 +575,7 @@ class Machine:
         if address in cov.branches:
             taken, fallthrough = cov.branches[address]
             self.pending_branch = (address, taken, fallthrough)
+        self._call_pending = is_call
 
     def _baseline_page(self, pg: int) -> bytes | None:
         """A page as the case started: the applied capture state (replay) or the pristine image."""
@@ -582,6 +633,7 @@ class Machine:
         self.stubs.reset()                                    # same model state for every run of a case
         self.fault, self.external, self.stubbed_calls = None, [], 0   # no run inherits the last one's status
         self.rep_addr, self.pending_branch = None, None
+        self._call_pending = False
         stack_top = STACK_LO + STACK_SIZE if stack_top is None else stack_top   # [capture-replay patch]
         code = bytearray()
         if frstor is not None:                                # [capture-replay patch] replay x87 state
@@ -611,14 +663,14 @@ class Machine:
         esp = stack_top - 0x1000 - _align(len(stack), 16) if esp_at is None else esp_at   # [capture-replay patch]
         lo = esp - PAGE   # [capture-replay patch]
         uc.mem_write(lo, _uninit_stack_bytes(lo, esp))
-        self.dirty.update(range(lo & ~(PAGE - 1), esp, PAGE))
+        self.mark_dirty(lo, esp - lo)
         if stack_noise is not None:
             # Vary undeclared caller-stack slots while retaining the supplied arguments,
             # the stub's return address and the fixed uninitialised-frame bytes below them.
             noise = stack_noise[PAGE:PAGE + stack_top - esp]
             if noise:
                 uc.mem_write(esp, noise)
-            self.dirty.update(range(esp & ~(PAGE - 1), stack_top, PAGE))
+            self.mark_dirty(esp, stack_top - esp)
         uc.mem_write(esp, stack)
         caller_stack_before = bytes(uc.mem_read(esp, stack_top - esp))   # [capture-replay patch]
         for r in GPRS:
@@ -629,7 +681,7 @@ class Machine:
         self.pending_branch, self.insns = None, 0
         self.exec_eip_hits, self.exec_func_hits = {}, {}
         self.run_written = set()
-        self.dirty.update(range(esp & ~(PAGE - 1), stack_top, PAGE))   # [capture-replay patch]
+        self.mark_dirty(esp, stack_top - esp)   # [capture-replay patch]
         res = RunResult(status="ok", entry_esp=esp)
         try:
             if timeout_ms is None:
@@ -672,6 +724,7 @@ class Machine:
             res.flags = struct.unpack("<I", bytes(uc.mem_read(FLAGS_SLOT, 4)))[0]
         res.imports = list(self.external)
         res.stub_log = list(self.stubs.log)
+        res.stub_trace = list(self.stubs.trace_log)
         res.insns = self.insns
         res.blocks, res.branches = self.trace_blocks.copy(), self.trace_branches.copy()
         return res
@@ -708,7 +761,8 @@ class CaseGen:
             a = self.next_buf
             self.next_buf = _align(a + len(data) + PAGE)  # guard gap between buffers
         if pin := getattr(data, "com_pin", None):
-            self.com_pins[a] = dict(pin)
+            self.com_pins[a] = {k: (self.rng.choice(v) if isinstance(v, tuple) else v)
+                                for k, v in pin.items()}
         refs = getattr(data, "self_refs", ())
         if refs:                                      # layout "self" fields: this buffer's own address
             data = bytearray(data)
@@ -1962,7 +2016,7 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
         def load_inputs():
             for a, data in bufs:
                 m.uc.mem_write(a, data)
-                m.dirty.update(range(a & ~(PAGE - 1), _align(a + len(data)), PAGE))
+                m.mark_dirty(a, len(data))
 
         # ---- original
         m.stubs.com.pinned = dict(g.com_pins)   # com=<iface>{k=v} pins this case's object state
@@ -2159,7 +2213,10 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
         if calls_differ:
             problems.insert(0, calls_differ)
         if problems:
-            return _fail(rec, i, desc, "; ".join(problems[:12]), passed, invalid)
+            failed = _fail(rec, i, desc, "; ".join(problems[:12]), passed, invalid)
+            failed["input_dump"] = generated_input_dump(bufs, input_roots)
+            failed["import_trace"] = import_trace_dump(orig.stub_trace, recon.stub_trace)
+            return failed
         for call_entry in orig.stub_log:
             import_models[call_entry[0]] = import_models.get(call_entry[0], 0) + 1
         passed += 1
@@ -2262,6 +2319,85 @@ def _ni_problems(base: RunResult, variant: RunResult, spec: Spec, entry: dict, v
                 problems.append(f"caller-stack effect at +{k:#x} changes")
                 break
     return problems
+
+
+def _hex_input_rows(base: int, data: bytes, width: int = 0x100) -> list[str]:
+    """A compact hex/dword dump of one generated input buffer (full-output diagnostics)."""
+    shown = data[:width]
+    rows = []
+    for off in range(0, len(shown), 16):
+        chunk = shown[off:off + 16]
+        raw = " ".join(f"{b:02x}" for b in chunk)
+        words = []
+        for k in range(0, len(chunk) - len(chunk) % 4, 4):
+            words.append(f"{struct.unpack_from('<I', chunk, k)[0]:08x}")
+        rows.append(f"+{off:04x} {raw:<47}  {' '.join(words)}")
+    if len(data) > width:
+        rows.append(f"... {len(data) - width:#x} more bytes")
+    return rows
+
+
+def generated_input_dump(buffers: list[tuple[int, bytes]], roots: dict,
+                         max_buffers: int = 8, width: int = 0x100) -> list[str]:
+    """Label and dump the generated memory of the failing case.
+
+    The normal case line prints only scalar input values. Workers debugging renderer/object
+    mismatches need the actual generated fields (vector states, mode bytes, nested records),
+    so the full try output carries a bounded dump. It is diagnostic data only: no comparison
+    or verdict reads it.
+    """
+    labels = {}
+    for name, value in (roots or {}).items():
+        for k, (base, data) in enumerate(buffers):
+            if base <= value < base + max(len(data), 1):
+                labels.setdefault(k, []).append(f"{name}={value:#010x}" + ("" if value == base else f" (base+{value - base:#x})"))
+    out = []
+    for k, (base, data) in enumerate(buffers[:max_buffers]):
+        where = ("heap input" if HEAP_BASE <= base < HEAP_BASE + HEAP_SIZE else
+                 "generated input" if SCRATCH <= base else "game-data input")
+        label = " [" + ", ".join(labels.get(k, [])) + "]" if labels.get(k) else ""
+        out.append(f"{where} {base:#010x}, {len(data):#x} bytes{label}")
+        out += _hex_input_rows(base, bytes(data), width)
+    if len(buffers) > max_buffers:
+        out.append(f"... {len(buffers) - max_buffers} more generated buffers")
+    return out
+
+
+def _trace_value(v) -> str:
+    return repr(v) if isinstance(v, str) else f"{v:#x}"
+
+
+def _trace_entry(k: int, entry: tuple) -> str:
+    name, args, result = entry
+    text = f"#{k} {name}(" + ", ".join(_trace_value(v) for v in args) + ")"
+    return text + (" -> <callback>" if result is None else f" -> {result:#010x}")
+
+
+def import_trace_dump(original: list[tuple], reconstruction: list[tuple], radius: int = 3) -> list[str]:
+    """The compared import calls with their modelled results, centred on the first difference."""
+    if not original and not reconstruction:
+        return []
+    first = None
+    for k, (a, b) in enumerate(zip(original, reconstruction)):
+        if a[:2] != b[:2]:
+            first = k
+            break
+    if first is None and len(original) != len(reconstruction):
+        first = min(len(original), len(reconstruction))
+    if first is None:
+        lo = max(0, len(original) - radius)
+        windows = (("original", original, lo), ("reconstruction", reconstruction, lo))
+    else:
+        lo = max(0, first - 1)
+        windows = (("original", original, lo), ("reconstruction", reconstruction, lo))
+    out = []
+    for label, rows, start in windows:
+        end = min(len(rows), (first + radius) if first is not None else len(rows))
+        out.append(f"{label} import trace" + (f" from #{start}" if start else ""))
+        out += [_trace_entry(k, rows[k]) for k in range(start, end)]
+        if end < len(rows):
+            out.append(f"... {len(rows) - end} later {label} import calls")
+    return out
 
 
 def _fail(rec: Impl, case: int, desc: dict, why: str, passed: int, invalid: int) -> dict:
