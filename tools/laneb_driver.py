@@ -1392,7 +1392,7 @@ class Driver:
                         self.pool.mark_exhausted(w.backend, rl_until, f"rate limit hit by {w.wid}")
                 except Exception as e:   # the lease must never crash the driver; the local pause still holds
                     print(f"lease: could not mark {w.backend} exhausted ({e})", flush=True)
-                if w.backend == self.backend.name:
+                if w.backend != "claude" and w.backend == self.backend.name:   # the filler never holds the lease
                     self.in_control = False
         if w.job.kind == "fence":
             rec["probe_file"] = (self.root / "build" / f"fence-probe-{w.wid}.txt").exists()
