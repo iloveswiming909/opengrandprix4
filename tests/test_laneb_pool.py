@@ -733,6 +733,11 @@ class Takeover(unittest.TestCase):
         self.assertTrue(D.check_setup(a))
         self.assertEqual(a.backend, "auto")
 
+    def test_vibe_is_manual_only_never_part_of_auto_rotation(self):
+        self.assertEqual(D.backend_order(self.setup_args()), ["devin", "opencode"])
+        self.assertEqual(D.backend_order(self.setup_args(prefer="opencode")), ["opencode", "devin"])
+        self.assertEqual(D.backend_order(self.setup_args(backend="vibe")), ["vibe"])
+
 
 if __name__ == "__main__":
     unittest.main()

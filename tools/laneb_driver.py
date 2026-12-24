@@ -29,8 +29,8 @@ Three pools (docs/WORKLOAD.md section 8):
 
 - `--backend devin` (default) runs `devin -p` workers on SWE / SWE Max (ids dv###); `--backend opencode` runs
   `opencode run` workers on OpenCode's free models (ids oc###, fenced by `.opencode/plugin/gp4-guard.js`);
-  `--backend vibe` runs Vibe's programmatic mode on the signed-in Mistral Vibe allowance (ids vb###);
-  `--backend auto` runs whichever pool is available, `--prefer` first.
+  `--backend vibe` runs Vibe's programmatic mode on the signed-in Mistral Vibe allowance (ids vb###) as a manual
+  single pool only; `--backend auto` rotates only Devin and OpenCode, `--prefer` first.
 - Only one pool spends usage at a time: before every launch the driver must hold the lane B lease
   (`tools/laneb_pool.py`, `state/laneb-pool.json`). A driver that does not hold it stands by. Multiple pool drivers
   can be started; one works, the others wait.
@@ -412,7 +412,7 @@ def backend_order(a) -> list[str]:
     if which != "auto":
         return [which]
     first = getattr(a, "prefer", "devin") or "devin"
-    return [first] + [b for b in ("devin", "opencode", "vibe") if b != first]
+    return [first] + [b for b in ("devin", "opencode") if b != first]
 
 
 # ------------------------------------------------------------------ pure helpers (tested)
@@ -1880,11 +1880,11 @@ def main(argv=None) -> int:
     ap.add_argument("--report", action="store_true", help="write build/laneb/report.md and print it")
     ap.add_argument("--devin", help="path of the devin CLI (default: on PATH)")
     ap.add_argument("--backend", choices=("devin", "opencode", "vibe", "auto", "claude"), default="devin",
-                    help="worker pool: devin (SWE), opencode (OpenCode models), vibe (Mistral Vibe account), "
-                         "or auto (whichever is "
-                         "available, --prefer first); every driver obeys the lane B lease (tools/laneb_pool.py). "
-                         "claude: Claude workers alone (as --claude-fill, no lease), for the rented machine (docs/VM.md)")
-    ap.add_argument("--prefer", choices=("devin", "opencode", "vibe"), default="devin", help="auto: the pool tried first")
+                    help="worker pool: devin (SWE), opencode (OpenCode models), vibe (Mistral Vibe account, manual "
+                         "single pool only), or auto (whichever of devin/opencode is available, --prefer first); "
+                         "every driver obeys the lane B lease (tools/laneb_pool.py). claude: Claude workers alone "
+                         "(as --claude-fill, no lease), for the rented machine (docs/VM.md)")
+    ap.add_argument("--prefer", choices=("devin", "opencode"), default="devin", help="auto: the pool tried first")
     ap.add_argument("--failback", action="store_true",
                     help="return lane B to the --prefer pool as soon as it is available (default: stay on the "
                          "pool that took over until it runs out)")
