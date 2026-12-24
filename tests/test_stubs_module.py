@@ -154,6 +154,122 @@ class FileTimeModelTests(unittest.TestCase):
         self.assertEqual(self.uc.reg_read(X.UC_X86_REG_ESP), 0x8018)
 
 
+class TimeZoneAndDirectoryTests(unittest.TestCase):
+    def setUp(self):
+        self.uc = FakeUc()
+        self.s = ImportStubs(self.uc, lambda a, n: None, (0x8000, 0x10000))
+
+    def test_timezone_information_is_registered_fixed_utc(self):
+        self.assertEqual(STUBS["kernel32.dll!GetTimeZoneInformation"][0], 1)
+        result, logged = self.s.timezone_information(0x300)
+        self.assertEqual(result, 0)                    # TIME_ZONE_ID_UNKNOWN: UTC, no DST
+        self.assertEqual(logged, (0x300,))
+        raw = self.uc.mem_read(0x300, 172)
+        self.assertEqual(struct.unpack_from("<i", raw)[0], 0)
+        self.assertEqual(raw[4:], bytes(168))
+
+    def test_current_directory_varies_and_roots_end_in_backslash(self):
+        values = []
+        for seed in range(80):
+            self.s.reset(seed)
+            result, _ = self.s.current_directory(260, 0x400)
+            values.append(self.uc.mem_read(0x400, result).decode("latin1"))
+        self.assertTrue(any(v == "C:\\" or v == "D:\\" for v in values), values)
+        self.assertTrue(any(v == "C:\\Games\\GP4" for v in values), values)
+        for value in values:
+            self.assertEqual(value.endswith("\\"), len(value) == 3, value)
+
+    def test_current_directory_short_buffer_returns_the_required_size(self):
+        self.s.reset(0)
+        self.s.cwd = "C:\\Games\\GP4"
+        self.uc.mem_write(0x400, b"\xcc" * 32)
+        result, logged = self.s.current_directory(4, 0x400)
+        self.assertEqual(result, len("C:\\Games\\GP4") + 1)
+        self.assertEqual(logged, (4, 0x400))
+        self.assertEqual(self.uc.mem_read(0x400, 4), b"\xcc" * 4)
+
+    def test_set_current_directory_updates_absolute_paths(self):
+        self.uc.mem_write(0x100, b"D:\\")
+        for seed in range(40):
+            self.s.reset(seed)
+            if self.s.set_current_directory(0x100)[0]:
+                self.assertEqual(self.s.cwd, "D:\\")
+                break
+        else:
+            self.fail("SetCurrentDirectoryA never succeeded in 40 seeds")
+
+    def test_crt_rand_state_is_seeded_and_sometimes_default(self):
+        states = []
+        for seed in range(80):
+            self.s.reset(seed)
+            states.append(self.s.crt_rand_state)
+        self.assertIn(1, states)
+        self.assertGreater(len(set(states)), 20)
+
+
+class BinkModelTests(unittest.TestCase):
+    def setUp(self):
+        self.uc = FakeUc()
+        self.s = ImportStubs(self.uc, lambda a, n: None, (0x8000, 0x10000))
+        self.h = 0x2000
+        self.uc.mem_write(self.h, struct.pack("<7I", 4, 3, 20, 5, 4, 30, 1))
+
+    def test_registered_imports(self):
+        for name, nargs in (("_BinkOpen@8", 2), ("_BinkClose@4", 1), ("_BinkWait@4", 1),
+                            ("_BinkDoFrame@4", 1), ("_BinkNextFrame@4", 1), ("_BinkGoto@12", 3),
+                            ("_BinkCopyToBuffer@28", 7), ("_BinkSetVolume@12", 3),
+                            ("_BinkService@4", 1), ("_BinkSetSoundSystem@8", 2)):
+            self.assertEqual(STUBS[f"binkw32.dll!{name}"][0], nargs, name)
+
+    def test_frame_calls_update_the_public_handle_fields(self):
+        self.assertEqual(self.s.bink_do_frame(self.h)[0], 0)
+        self.assertEqual(struct.unpack_from("<2I", self.uc.mem_read(self.h + 0x0C, 8)), (5, 5))
+        self.s.bink_next_frame(self.h)
+        self.assertEqual(struct.unpack_from("<2I", self.uc.mem_read(self.h + 0x0C, 8)), (6, 5))
+        self.s.bink_goto(self.h, 11, 0)
+        self.assertEqual(struct.unpack_from("<2I", self.uc.mem_read(self.h + 0x0C, 8)), (11, 10))
+
+    def test_wait_covers_ready_and_not_ready_outcomes(self):
+        outcomes = set()
+        for seed in range(40):
+            self.s.reset(seed)
+            outcomes.add(self.s.bink_wait(self.h)[0])
+        self.assertEqual(outcomes, {0, 1})
+
+    def test_copy_to_buffer_writes_a_deterministic_clipped_frame(self):
+        dest = 0x4000
+        result, logged = self.s.bink_copy_to_buffer(self.h, dest, 8, 3, 0, 0, 10)
+        self.assertEqual(result, 0)
+        rows = [bytes(self.uc.mem_read(dest + y * 8, 8)) for y in range(3)]
+        self.assertTrue(all(rows), rows)
+        self.assertEqual(rows[0], rows[1])
+        self.assertNotEqual(rows[0], bytes(8))
+
+        before = bytes(self.uc.mem_read(dest, 24))
+        self.s.reset(0)                              # same Bink state, same oracle seed: same pixels
+        self.s.bink_copy_to_buffer(self.h, dest, 8, 3, 0, 0, 10)
+        self.assertEqual(bytes(self.uc.mem_read(dest, 24)), before)
+        self.assertEqual(logged, (self.h, dest, 8, 3, 0, 0, 10))
+
+    def test_open_returns_a_public_seeded_header(self):
+        self.uc.mem_write(0x100, b"intro.bik" + bytes(1))
+        for seed in range(40):
+            self.s.reset(seed)
+            self.s._alloc = lambda size, zero: 0x1800
+            h, logged = self.s.bink_open(0x100, 0)
+            if h:
+                break
+        else:
+            self.fail("BinkOpen never succeeded in 40 seeds")
+        self.assertEqual((h, logged), (0x1800, ("intro.bik", 0)))
+        width, height, frames, frame, last, rate, div = struct.unpack("<7I", self.uc.mem_read(h, 28))
+        self.assertGreater(width, 0)
+        self.assertGreater(height, 0)
+        self.assertGreater(frames, 0)
+        self.assertEqual((frame, last, div), (1, 0, 1))
+        self.assertGreater(rate, 0)
+
+
 class AsyncKeyStateTests(unittest.TestCase):
     def setUp(self):
         self.uc = FakeUc()

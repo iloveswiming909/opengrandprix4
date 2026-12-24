@@ -61,6 +61,17 @@ class CorrParseTests(unittest.TestCase):
         self.assertEqual(spec.corr[3].source.steps, ("#", "*", 0))
         self.assertEqual(spec.corr[3].scale, 0.5)
 
+    def test_parse_conditional_constants(self):
+        spec = parse(
+            "cdecl() -> i32; corr={"
+            "0x501024:const_if_zero[0x501020,-1],"
+            "0x501028:const_if_nonzero[0x501020,0x1ff,2]"
+            "}"
+        )
+        self.assertEqual([r.op for r in spec.corr], ["const_if_zero", "const_if_nonzero"])
+        self.assertEqual((spec.corr[0].value, spec.corr[0].width), (0xFFFFFFFF, 4))
+        self.assertEqual((spec.corr[1].value, spec.corr[1].width), (0x1FF, 2))
+
     def test_parse_rejects_bad_rules(self):
         bad = [
             "corr=0x501010:copy[0x501000]",
@@ -69,6 +80,9 @@ class CorrParseTests(unittest.TestCase):
             "corr={0x501010:copy[0x501000,3]}",
             "corr={0x501010:near[0x501000]}",
             "corr={0x501010:near_fixed[0x501000,1.0]}",
+            "corr={0x501010:const_if_zero[0x501000]}",
+            "corr={0x501010:const_if_zero[0x501000,0x100000000]}",
+            "corr={0x501010:const_if_nonzero[0x501000,1,3]}",
             "corr={0x501010#2/4:copy[0x501000#3/4]}",
             "corr={0x501010#2/4#2/4:copy[0x501000]}",
             "corr={0x501010+banana:copy[0x501000]}",
@@ -153,6 +167,28 @@ class CorrGenerationTests(unittest.TestCase):
                 shifted += anchor != base
         self.assertGreater(exact, 5)
         self.assertGreater(shifted, 20)
+
+    def test_conditional_constants_follow_the_source_zero_state(self):
+        spec_text = (
+            "cdecl() -> i32; gfields={0x501020:u32{=0,1},0x501024:u32{=0,1},0x501028:u32{=0,1}}; "
+            "corr={0x501024:const_if_zero[0x501020,-1],"
+            "0x501028:const_if_nonzero[0x501020,7]}"
+        )
+        zero = nonzero = 0
+        for seed in range(80):
+            g = generate_gfields(spec_text, seed)
+            fixed = dict(g.buffers)
+            source, minus_one, seven = (struct.unpack("<I", fixed[a])[0] for a in (0x501020, 0x501024, 0x501028))
+            if source == 0:
+                zero += 1
+                self.assertEqual(minus_one, 0xFFFFFFFF)
+                self.assertNotEqual(seven, 7)
+            else:
+                nonzero += 1
+                self.assertNotEqual(minus_one, 0xFFFFFFFF)
+                self.assertEqual(seven, 7)
+        self.assertGreater(zero, 10)
+        self.assertGreater(nonzero, 10)
 
     def test_rule_order_is_significant(self):
         # The lock rule reads 0x501010 after copy_always has overwritten it, so a non-null
