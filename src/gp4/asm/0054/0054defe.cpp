@@ -1,136 +1,138 @@
 #include <gp4/gp4.h>
 #include <gp4/flags.h>
 
-// Word-wraps the text of an edit record and trims it to at most five line breaks. edi is the text
-// record (+0 text start, +4 end pointer E at the terminator, +8 cursor). Pass 1 walks the text from
-// the start: each byte below 0x14 ends a line (0 ends the text); every other byte is a glyph code
-// (0x14 -> 0x20, 0x15 -> 0x2d, 0x16..0x1f -> +0x1a) looked up in the font table [0x833f90] (dword
-// offsets relative to the table, entry (code - [0x833f48])); the glyph's first byte is stored in
-// [0x833f78], 0x0054d6f1 (a bare ret) runs, and the line room ([0x838c20] - [0x838c18] - 6) drops
-// by width + glyph address + [0x833f6c]. When it goes below zero (signed), 0x0054e12a opens a
-// one-byte gap at the glyph, a 0x0a break is written there (the cursor moves on when it lies after
-// the gap) and a new line starts at the same glyph. [0x838c2a] counts the line ends.
-// Pass 2: while there are 6 or more, the first line (through its end byte) is removed with
-// 0x0054e13f and the cursor moves back by its length - unless the cursor lies inside that first line,
-// in which case the last line (from the last end byte below E, signed byte compare) is removed once.
-// The tail calls 0x0054e232 (a bare ret) inside pushal/popal when 6 or more remain; pushfd/popfd
-// leave the flags of 'cmp dword [0x838c2a], 6'.
-// FUNCTION: GP4 0x0054defe
-void __cdecl FUN_0054defe(gp4::Regs* r) {
-    uint8_t* const record = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(r->edi));
-    uint32_t eax = r->eax;
-    uint32_t ebx = r->ebx;
-    uint32_t edx = r->edx;
-    uint32_t esi = GP4_FIELD(uint32_t, record, 0);
+#define g_nFont_FirstCharCode GP4_GLOBAL(uint32_t, 0x00833f48)
+#define g_nFont_CharSpacing GP4_GLOBAL(uint32_t, 0x00833f6c)
+#define g_bMenuText_CursorMovedFlag GP4_GLOBAL(uint8_t, 0x00833f74)
+#define g_bFont_LastFittingCharCode GP4_GLOBAL(uint8_t, 0x00833f75)
+#define g_bFont_CurrentCharCode GP4_GLOBAL(uint8_t, 0x00833f76)
+#define g_nFont_GlyphWidth GP4_GLOBAL(uint32_t, 0x00833f78)
+#define g_dwFont_GlyphOffsetTablePtr GP4_GLOBAL(uint32_t, 0x00833f90)
+#define g_nXInput_BoxLeft GP4_GLOBAL(uint32_t, 0x00838c18)
+#define g_nXInput_BoxRight GP4_GLOBAL(uint32_t, 0x00838c20)
+#define g_nXInput_LineBreakCount GP4_GLOBAL(uint32_t, 0x00838c2a)
 
-    uint32_t& lines = GP4_GLOBAL(uint32_t, 0x00838c2a);
-    lines = 0u;
+// Breaks the text of the edit record at edi ([edi] = start, [edi+4] = terminator, [edi+8] = cursor)
+// into lines that fit the input box, inserting 0x0a before a character that does not fit, then drops
+// lines until fewer than 6 breaks remain (after gp4-decomp's note, deoka31).
+// FUNCTION: GP4 0x0054defe
+void __cdecl XInput_InsertSoftBreaksAndLimitLines_EDI(gp4::Regs* r) {
+    uint32_t* record = reinterpret_cast<uint32_t*>(static_cast<uintptr_t>(r->edi));
+    gp4::Regs c = *r;
+    c.st_in = 0;
+    c.st_out = 0;
+    c.st_xin_mask = 0;
+    c.st_xout_mask = 0;
+
+    g_nXInput_LineBreakCount = 0;
+    uint32_t pos = record[0];
+    uint32_t eax;
+    int32_t room;
     for (;;) {
-        GP4_GLOBAL(uint8_t, 0x00833f74) = 0xffu;
-        edx = GP4_GLOBAL(uint32_t, 0x00838c20) - GP4_GLOBAL(uint32_t, 0x00838c18) - 6u;
-        eax = GP4_GLOBAL(uint32_t, 0x00838c18);
+        g_bMenuText_CursorMovedFlag = 0xff;
+        eax = g_nXInput_BoxLeft;
+        room = static_cast<int32_t>(g_nXInput_BoxRight - eax - 6u);
         uint8_t ch;
         for (;;) {
-            ch = *reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(esi));
+            ch = *reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(pos));
             eax = (eax & 0xffffff00u) | ch;
-            if (ch < 0x14u) {
+            if (ch < 0x14) {
                 break;
             }
-            GP4_GLOBAL(uint8_t, 0x00833f76) = ch;
+            g_bFont_CurrentCharCode = ch;
             uint32_t code = ch;
-            if (code < 0x20u) {
-                if (ch == 0x14u) {
-                    code = 0x20u;
-                } else if (ch == 0x15u) {
-                    code = 0x2du;
+            if (code < 0x20) {
+                if (ch == 0x14) {
+                    code = 0x20;
+                } else if (ch == 0x15) {
+                    code = 0x2d;
                 } else {
-                    code += 0x1au;
+                    code += 0x1a;
                 }
             }
-            const uint32_t entry = (code - GP4_GLOBAL(uint32_t, 0x00833f48)) << 2;
-            const uint32_t table = GP4_GLOBAL(uint32_t, 0x00833f90);
-            ebx = table + *reinterpret_cast<const uint32_t*>(static_cast<uintptr_t>(entry + table));
-            const uint32_t width = *reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(ebx));
-            GP4_GLOBAL(uint32_t, 0x00833f78) = width;
-            gp4::cdecl_<0x0054d6f1, void>();
-            eax = width + ebx + GP4_GLOBAL(uint32_t, 0x00833f6c);
-            const bool overflow = static_cast<int32_t>(edx) < static_cast<int32_t>(eax);
-            edx -= eax;
-            if (overflow) {
-                gp4::Regs gap = *r;
-                gap.eax = 1u;
-                gap.ebx = ebx;
-                gap.edx = esi;
-                gap.esi = esi;
-                gp4::call_regs(0x0054e12a, gap);
-                if (esi < GP4_FIELD(uint32_t, record, 8)) {
-                    GP4_FIELD(uint32_t, record, 8) += 1u;
+            const uint32_t slot = (code - g_nFont_FirstCharCode) << 2;
+            uint32_t glyph = g_dwFont_GlyphOffsetTablePtr;
+            glyph += *reinterpret_cast<const uint32_t*>(static_cast<uintptr_t>(slot + glyph));
+            const uint32_t width = *reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(glyph));
+            g_nFont_GlyphWidth = width;
+            c.eax = width;
+            c.ebx = glyph;
+            c.edx = static_cast<uint32_t>(room);
+            c.esi = pos;
+            gp4::call_regs(0x0054d6f1, c);
+            eax = c.eax + glyph;
+            eax += g_nFont_CharSpacing;
+            r->ebx = glyph;
+            const bool fits = !(room < static_cast<int32_t>(eax));
+            room = static_cast<int32_t>(static_cast<uint32_t>(room) - eax);
+            if (!fits) {
+                c.eax = 1u;
+                c.edx = pos;
+                c.esi = pos;
+                gp4::call_regs(0x0054e12a, c);
+                room = static_cast<int32_t>(c.edx);
+                if (c.edx < record[2]) {
+                    record[2] += c.eax;
                 }
-                edx = esi;
-                eax = 0x0au;
-                ch = 0x0au;
-                *reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(esi)) = ch;
+                eax = (c.eax & 0xffffff00u) | 0x0au;
+                ch = 0x0a;
+                *reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(pos)) = ch;
                 break;
             }
-            GP4_GLOBAL(uint8_t, 0x00833f75) = GP4_GLOBAL(uint8_t, 0x00833f76);
-            ++esi;
+            eax = (eax & 0xffffff00u) | g_bFont_CurrentCharCode;
+            g_bFont_LastFittingCharCode = static_cast<uint8_t>(eax);
+            ++pos;
         }
-        if (ch == 0u) {
+        if (ch == 0) {
             break;
         }
-        ++esi;
-        ++lines;
+        ++pos;
+        g_nXInput_LineBreakCount += 1u;
     }
 
-    while (lines >= 6u) {
-        const uint32_t start = GP4_FIELD(uint32_t, record, 0);
-        uint32_t p = start;
-        uint8_t b;
+    uint32_t edx = static_cast<uint32_t>(room);
+    while (g_nXInput_LineBreakCount >= 6u) {
+        pos = record[0];
+        uint8_t ch;
         do {
-            b = *reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(p));
-            ++p;
-        } while (b >= 0x14u);
-        esi = p;
-        if (static_cast<int32_t>(esi) < GP4_FIELD(int32_t, record, 8)) {
-            const uint32_t length = esi - start;
-            GP4_FIELD(uint32_t, record, 8) -= length;
-            edx = start;
-            eax = length;
-            gp4::Regs cut = *r;
-            cut.eax = eax;
-            cut.ebx = ebx;
-            cut.edx = edx;
-            cut.esi = esi;
-            gp4::call_regs(0x0054e13f, cut);
-            --lines;
-            continue;
+            ch = *reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(pos));
+            ++pos;
+            eax = (eax & 0xffffff00u) | ch;
+        } while (ch >= 0x14);
+        if (!(static_cast<int32_t>(pos) < static_cast<int32_t>(record[2]))) {
+            pos = record[1];
+            do {
+                --pos;
+            } while (*reinterpret_cast<const int8_t*>(static_cast<uintptr_t>(pos)) >= 0x14);
+            c.edx = pos;
+            c.eax = record[1] - pos;
+            c.esi = pos;
+            gp4::call_regs(0x0054e13f, c);
+            eax = c.eax;
+            edx = c.edx;
+            g_nXInput_LineBreakCount -= 1u;
+            break;
         }
-        const uint32_t end = GP4_FIELD(uint32_t, record, 4);
-        esi = end;
-        do {
-            --esi;
-        } while (*reinterpret_cast<const int8_t*>(static_cast<uintptr_t>(esi)) >= 0x14);
-        edx = esi;
-        eax = end - esi;
-        gp4::Regs cut = *r;
-        cut.eax = eax;
-        cut.ebx = ebx;
-        cut.edx = edx;
-        cut.esi = esi;
-        gp4::call_regs(0x0054e13f, cut);
-        --lines;
-        break;
+        record[2] -= pos - record[0];
+        c.edx = record[0];
+        c.eax = pos - c.edx;
+        c.esi = pos;
+        gp4::call_regs(0x0054e13f, c);
+        eax = c.eax;
+        edx = c.edx;
+        g_nXInput_LineBreakCount -= 1u;
     }
 
-    const uint32_t count = lines;
-    const uint32_t flags = gp4::flags::sub32(count, 6u);
-    if (static_cast<int32_t>(count) >= 6) {
-        gp4::cdecl_<0x0054e232, void>();
+    const uint32_t breaks = g_nXInput_LineBreakCount;
+    const uint32_t flags = gp4::flags::sub32(breaks, 6u);
+    if (static_cast<int32_t>(breaks) >= 6) {
+        gp4::Regs d = c;
+        d.esi = 0x0054e004;
+        gp4::call_regs(0x0054e232, d);
     }
     r->eax = eax;
-    r->ebx = ebx;
     r->edx = edx;
-    r->esi = esi;
+    r->esi = pos;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0054defe, FUN_0054defe, "regs(edi:ptr[0x10]:layout=rec_0054defe, ebx:u32) -> (eax, ebx, edx, esi, cf, pf, af, zf, sf, of); globals=layout=text_0054defe")
+GP4_IMPL(0x0054defe, XInput_InsertSoftBreaksAndLimitLines_EDI, "regs(edi:ptr[0x10]:layout=rec_0054defe, eax:u32, ecx:u32, edx:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=layout=text_0054defe")
