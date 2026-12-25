@@ -1,15 +1,6 @@
 #include <gp4/gp4.h>
+#include <gp4/types/CarDynamicData.h>
 
-struct Unknown_00426a66 {
-    uint8_t Unknown00[0x98];
-    int32_t Unknown98;
-    uint8_t Unknown9C[0x28];
-    int16_t UnknownC4;
-    uint8_t UnknownC6[0x10];
-    uint16_t UnknownD6;
-    uint8_t UnknownD8[0x8];
-    int16_t UnknownE0;
-};
 
 static inline uint32_t parityFlag(uint32_t value) {
     value &= 0xffu;
@@ -19,21 +10,23 @@ static inline uint32_t parityFlag(uint32_t value) {
     return ((value & 1u) == 0u) ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nTrackCfg_AirDensityQ14.
 // FUNCTION: GP4 0x00426a66
-void __cdecl FUN_00426a66(gp4::Regs* r) {
-    const Unknown_00426a66* body = reinterpret_cast<const Unknown_00426a66*>(static_cast<uintptr_t>(r->esi));
+void __cdecl Car_CalcSpeedSquaredDrag(gp4::Regs* r) {
+    const CarDynamicData* body = reinterpret_cast<const CarDynamicData*>(static_cast<uintptr_t>(r->esi));
 
     // movsx eax, (word C4 - word E0) times the unsigned word D6, then >> 14 (shrd on edx:eax)
-    const int32_t delta = static_cast<int16_t>(static_cast<uint16_t>(body->UnknownC4) - static_cast<uint16_t>(body->UnknownE0));
-    const int64_t product1 = static_cast<int64_t>(delta) * static_cast<int64_t>(body->UnknownD6);
+    const int32_t delta = static_cast<int16_t>(static_cast<uint16_t>(static_cast<int16_t>(body->dragRelated_0x0C4)) - static_cast<uint16_t>(static_cast<int16_t>(body->unk_0e0)));
+    const int64_t product1 = static_cast<int64_t>(delta) * static_cast<int64_t>(body->weightFactor);
     const uint32_t scaled1 = static_cast<uint32_t>(static_cast<uint64_t>(product1) >> 14);
 
-    // times DAT_0062d28c, then >> 14 again
+    // times g_nTrackCfg_AirDensityQ14, then >> 14 again
     const int64_t product2 = static_cast<int64_t>(static_cast<int32_t>(scaled1)) * static_cast<int64_t>(GP4_GLOBAL(int32_t, 0x0062d28c));
     const uint32_t scaled2 = static_cast<uint32_t>(static_cast<uint64_t>(product2) >> 14);
 
     // high half of the square of the dword at +0x98
-    const int64_t square = static_cast<int64_t>(body->Unknown98) * static_cast<int64_t>(body->Unknown98);
+    const int64_t square = static_cast<int64_t>(body->speed) * static_cast<int64_t>(body->speed);
     const uint32_t squareHigh = static_cast<uint32_t>(static_cast<uint64_t>(square) >> 32);
 
     const int64_t product3 = static_cast<int64_t>(static_cast<int32_t>(scaled2)) * static_cast<int64_t>(static_cast<int32_t>(squareHigh));
@@ -56,4 +49,4 @@ void __cdecl FUN_00426a66(gp4::Regs* r) {
     r->edx = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00426a66, FUN_00426a66, "regs(esi:ptr[0xe8]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00426a66, Car_CalcSpeedSquaredDrag, "regs(esi:ptr[0xe8]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

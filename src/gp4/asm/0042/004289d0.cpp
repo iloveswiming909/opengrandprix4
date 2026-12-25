@@ -1,4 +1,5 @@
 #include <gp4/gp4.h>
+#include <gp4/types/CarDynamicData.h>
 
 static inline uint32_t parityFlag(uint32_t value) {
     value &= 0xffu;
@@ -24,25 +25,18 @@ static inline uint32_t cmpFlags(uint32_t left, uint32_t right) {
         | ((((left ^ right) & (left ^ result)) & 0x80000000u) != 0u ? 0x800u : 0u);
 }
 
-struct Unknown_004289d0 {
-    uint8_t Unknown00[0x179];
-    uint8_t Flags179;
-    uint8_t Unknown17A[0x0a];
-    int16_t Unknown184;
-    uint8_t Unknown186[0x284 - 0x186];
-    int32_t Unknown284;
-};
 
 // Hysteresis on a car record: |word +0x184| is compared with +0x284 scaled by 0x603854 (>> 24) and by
 // 0x603bd8 (bit 7 of +0x179 set) or 0x603bd4 (clear) (>> 14); bit 7 of +0x179 follows the result and
 // bit 3 takes the sign of the word when the limit is passed.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004289d0
-void __cdecl FUN_004289d0(gp4::Regs* r) {
-    Unknown_004289d0* car = reinterpret_cast<Unknown_004289d0*>(static_cast<uintptr_t>(r->esi));
+void __cdecl Car_UpdateRefHeadingFastTurnFlag179_ESI(gp4::Regs* r) {
+    CarDynamicData* car = reinterpret_cast<CarDynamicData*>(static_cast<uintptr_t>(r->esi));
 
-    const int64_t first = static_cast<int64_t>(car->Unknown284) * static_cast<int64_t>(GP4_GLOBAL(int32_t, 0x00603854));
+    const int64_t first = static_cast<int64_t>(static_cast<int32_t>(car->unk_284)) * static_cast<int64_t>(GP4_GLOBAL(int32_t, 0x00603854));
     const int32_t scaled = static_cast<int32_t>(static_cast<uint64_t>(first) >> 24);
-    const bool wasSet = (car->Flags179 & 0x80u) != 0u;
+    const bool wasSet = (car->flags_0x179 & 0x80u) != 0u;
 
     int64_t second;
     if (wasSet) {
@@ -52,7 +46,7 @@ void __cdecl FUN_004289d0(gp4::Regs* r) {
     }
     const int32_t limit = static_cast<int32_t>(static_cast<uint64_t>(second) >> 14);
 
-    int32_t magnitude = static_cast<int32_t>(car->Unknown184);
+    int32_t magnitude = static_cast<int32_t>(static_cast<int16_t>(car->unk_184));
     if (magnitude < 0) magnitude = -magnitude;
     r->eax = static_cast<uint32_t>(limit);
     r->edx = static_cast<uint32_t>(magnitude);
@@ -61,8 +55,8 @@ void __cdecl FUN_004289d0(gp4::Regs* r) {
     bool update = false;
     if (wasSet) {
         if (magnitude < limit) {
-            car->Flags179 = static_cast<uint8_t>(car->Flags179 & 0x7fu);
-            flags = logicFlags8(car->Flags179);
+            car->flags_0x179 = static_cast<uint8_t>(car->flags_0x179 & 0x7fu);
+            flags = logicFlags8(car->flags_0x179);
         } else {
             update = true;
         }
@@ -70,19 +64,19 @@ void __cdecl FUN_004289d0(gp4::Regs* r) {
         if (magnitude < limit) {
             flags = cmpFlags(static_cast<uint32_t>(magnitude), static_cast<uint32_t>(limit));
         } else {
-            car->Flags179 = static_cast<uint8_t>(car->Flags179 | 0x80u);
+            car->flags_0x179 = static_cast<uint8_t>(car->flags_0x179 | 0x80u);
             update = true;
         }
     }
     if (update) {
-        if (car->Unknown184 < 0) {
-            car->Flags179 = static_cast<uint8_t>(car->Flags179 | 0x08u);
+        if (static_cast<int16_t>(car->unk_184) < 0) {
+            car->flags_0x179 = static_cast<uint8_t>(car->flags_0x179 | 0x08u);
         } else {
-            car->Flags179 = static_cast<uint8_t>(car->Flags179 & 0xf7u);
+            car->flags_0x179 = static_cast<uint8_t>(car->flags_0x179 & 0xf7u);
         }
-        flags = logicFlags8(car->Flags179);
+        flags = logicFlags8(car->flags_0x179);
     }
 
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004289d0, FUN_004289d0, "regs(esi:ptr[0x28c]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004289d0, Car_UpdateRefHeadingFastTurnFlag179_ESI, "regs(esi:ptr[0x28c]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

@@ -1,15 +1,7 @@
 #include <gp4/gp4.h>
+#include <gp4/types/CarDynamicData.h>
 
 // Only the fields this routine reads.
-struct Unknown_00426031 {
-    uint8_t Unknown00[0xc4];
-    int16_t UnknownC4;
-    uint8_t UnknownC6[0x10];
-    uint16_t UnknownD6;
-    uint8_t UnknownD8[8];
-    int16_t UnknownE0;
-};
-static_assert(sizeof(Unknown_00426031) == 0xe2, "layout");
 
 static inline uint32_t parityFlag(uint32_t value) {
     value &= 0xffu;
@@ -25,12 +17,13 @@ static inline uint32_t shrdQ(int64_t product, unsigned count) {
 }
 
 // eax = a Q-format value (ebx); esi = body. Result eax; ebx, edx and edi are saved and restored.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00426031
-void __cdecl FUN_00426031(gp4::Regs* r) {
-    const Unknown_00426031* body = reinterpret_cast<const Unknown_00426031*>(static_cast<uintptr_t>(r->esi));
+void __cdecl AiBrake_CalcMaxDecelAtSpeed_EAX_ESI(gp4::Regs* r) {
+    const CarDynamicData* body = reinterpret_cast<const CarDynamicData*>(static_cast<uintptr_t>(r->esi));
     const int32_t value = static_cast<int32_t>(r->eax);
 
-    const int16_t difference = static_cast<int16_t>(body->UnknownC4 - body->UnknownE0);
+    const int16_t difference = static_cast<int16_t>(static_cast<int16_t>(body->dragRelated_0x0C4) - static_cast<int16_t>(body->unk_0e0));
     const int32_t scaled = static_cast<int32_t>(shrdQ(
         static_cast<int64_t>(difference) * static_cast<int64_t>(GP4_GLOBAL(int32_t, 0x0062d28c)), 14));
 
@@ -44,7 +37,7 @@ void __cdecl FUN_00426031(gp4::Regs* r) {
     const uint32_t base = shrdQ(static_cast<int64_t>(entry) * static_cast<int64_t>(GP4_GLOBAL(int32_t, 0x00603854)), 8);
 
     const int32_t delta = static_cast<int32_t>(base - correction);
-    const int64_t product = static_cast<int64_t>(delta) * static_cast<int64_t>(body->UnknownD6);
+    const int64_t product = static_cast<int64_t>(delta) * static_cast<int64_t>(body->weightFactor);
     const uint32_t result = shrdQ(product, 14);
 
     // Flags are those of the final `shrd eax, edx, 14` (pinned oracle model: AF = 0,
@@ -60,4 +53,4 @@ void __cdecl FUN_00426031(gp4::Regs* r) {
     r->eax = result;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00426031, FUN_00426031, "regs(eax:i32, esi:ptr[0xe8]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00426031, AiBrake_CalcMaxDecelAtSpeed_EAX_ESI, "regs(eax:i32, esi:ptr[0xe8]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

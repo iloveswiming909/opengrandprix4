@@ -45,4 +45,4 @@ void __cdecl D3DEngine_SetTextureStageState(gp4::Regs* r, int32_t group, int32_t
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | 0x44u;
 }
-GP4_IMPL(0x0044d310, D3DEngine_SetTextureStageState, "regs(ecx:ptr[0x2000]:{*bytes, 0xe78*256/4:u32{=0,1,2}, 0x1378*256/4:u32{=0xffffffff,0,1,2}}, eax:u32, edx:u32, arg0:i32[0..7], arg1:i32[0..31], arg2:i32{=0,1,2}) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); pop=12")
+GP4_IMPL(0x0044d310, D3DEngine_SetTextureStageState, "regs(ecx:ptr[0x2ba0]:layout=renderqueue_005f04b8, eax:u32, edx:u32, arg0:i32[0..7], arg1:i32[0..31], arg2:i32{=0,1,2,3,4,0xffffffff}) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); pop=12")

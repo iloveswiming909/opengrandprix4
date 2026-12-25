@@ -1,11 +1,6 @@
 #include <gp4/gp4.h>
+#include <gp4/types/Rec300_006380d8.h>
 
-struct Unknown_0041e156 {
-    uint8_t Unknown00[0x4c];
-    int32_t Unknown4C;
-    int32_t Unknown50;
-    int32_t Unknown54;
-};
 
 static inline uint32_t addFlags(uint32_t a, uint32_t b, uint32_t sum) {
     uint32_t parity = sum & 0xffu;
@@ -20,17 +15,19 @@ static inline uint32_t addFlags(uint32_t a, uint32_t b, uint32_t sum) {
         | ((((a ^ sum) & (b ^ sum)) & 0x80000000u) ? 0x800u : 0u);
 }
 
-// Loads the three dwords at +0x4c of the body in ebx into DAT_00623e18.., runs the Q14
+// Loads the three dwords at +0x4c of the body in ebx into g_nRotVec_Body_X.., runs the Q14
 // matrix steps 0x00401adc and 0x00401893, then adds the pair of dwords at esi to
-// DAT_00623e30 / DAT_00623e38.
+// g_nRotVec_World_X / g_nRotVec_World_Z.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
+// Globals named from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp): g_nRotVec_Body_X, g_nRotVec_World_X, g_nRotVec_World_Z.
 // FUNCTION: GP4 0x0041e156
-void __cdecl FUN_0041e156(gp4::Regs* r) {
-    const Unknown_0041e156* body = reinterpret_cast<const Unknown_0041e156*>(r->ebx);
+void __cdecl Wheel_CalcContactPointWorldXZ_EBX_ESI(gp4::Regs* r) {
+    const Rec300_006380d8* body = reinterpret_cast<const Rec300_006380d8*>(r->ebx);
     const int32_t* offset = reinterpret_cast<const int32_t*>(r->esi);
 
-    GP4_GLOBAL(int32_t, 0x00623e18) = body->Unknown4C;
-    GP4_GLOBAL(int32_t, 0x00623e1c) = body->Unknown50;
-    GP4_GLOBAL(int32_t, 0x00623e20) = body->Unknown54;
+    GP4_GLOBAL(int32_t, 0x00623e18) = static_cast<int32_t>(body->unk_04c);
+    GP4_GLOBAL(int32_t, 0x00623e1c) = static_cast<int32_t>(body->unk_050);
+    GP4_GLOBAL(int32_t, 0x00623e20) = static_cast<int32_t>(body->unk_054);
     gp4::call_regs(0x00401adc, *r);
     gp4::call_regs(0x00401893, *r);
 
@@ -45,4 +42,4 @@ void __cdecl FUN_0041e156(gp4::Regs* r) {
     r->eax = second;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(lhs, rhs, second);
 }
-GP4_IMPL(0x0041e156, FUN_0041e156, "regs(ebx:ptr[0x5c]:bytes, esi:ptr[8]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0041e156, Wheel_CalcContactPointWorldXZ_EBX_ESI, "regs(ebx:ptr[0x5c]:bytes, esi:ptr[8]:bytes) -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

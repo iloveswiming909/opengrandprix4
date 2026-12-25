@@ -285,6 +285,8 @@ class RealTsvTests(unittest.TestCase):
         judge = REPO / "docs" / "types" / "phase6-judgement.tsv"
         if not subs.exists() or not judge.exists():
             self.skipTest("phase-6 TSVs not present")
+        if {int(r["addr"], 16) for r in merge.read_tsv(subs)} & ITEM45_MERGED != ITEM45_MERGED:
+            self.skipTest("item-45 rows have left phase6-substitutions.tsv after re-acceptance")
         rows, stats = merge.merge_rows(merge.read_tsv(subs), merge.read_tsv(judge), only=ITEM45_MERGED)
         rows2, stats2 = merge.merge_rows(rows, merge.read_tsv(judge), only=ITEM45_MERGED)
         self.assertEqual(rows, rows2)

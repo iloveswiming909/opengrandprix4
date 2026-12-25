@@ -1,15 +1,7 @@
 #include <gp4/gp4.h>
+#include <gp4/types/CarDynamicData.h>
 #include <gp4/x87.h>
 
-struct Unknown_0041d22c {
-    int32_t Position00;
-    int32_t Position04;
-    int32_t Position08;
-    uint8_t Unknown0c[0x58 - 0x0c];
-    int16_t Offset58;
-    int16_t Offset5a;
-    int16_t Offset5c;
-};
 
 static inline uint32_t parityFlag(uint32_t value) {
     value &= 0xffu;
@@ -34,14 +26,15 @@ static inline uint32_t addFlags(uint32_t left, uint32_t right, uint32_t result) 
 // sign-extended word triple at esi+0x58 (scaled by 32) through the matrix of the body at
 // 0x00622e98 and adds the rounded result to those dwords. edx is left holding 0x00622e98, eax the
 // last rounded value; the flags are those of the final `add [0x00638048], eax`.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0041d22c
-void __cdecl FUN_0041d22c(gp4::Regs* r) {
-    Unknown_0041d22c* record = reinterpret_cast<Unknown_0041d22c*>(static_cast<uintptr_t>(r->esi));
+void __cdecl CarPhys_PosWorldToGround_ESI(gp4::Regs* r) {
+    CarDynamicData* record = reinterpret_cast<CarDynamicData*>(static_cast<uintptr_t>(r->esi));
     uint8_t* first = GP4_ARRAY(uint8_t, 0x00622cf8);
     uint8_t* second = GP4_ARRAY(uint8_t, 0x00622e98);
 
     GP4_GLOBAL(int32_t, 0x00623e30) = 0;
-    GP4_GLOBAL(int32_t, 0x00623e34) = static_cast<int32_t>(static_cast<uint32_t>(record->Position08) - GP4_GLOBAL(uint32_t, 0x00637fe4));
+    GP4_GLOBAL(int32_t, 0x00623e34) = static_cast<int32_t>(static_cast<uint32_t>(record->posZ) - GP4_GLOBAL(uint32_t, 0x00637fe4));
     GP4_GLOBAL(int32_t, 0x00623e38) = 0;
 
     GP4_FIELD(double, first, 0xa0) = static_cast<double>(GP4_GLOBAL(int32_t, 0x00623e30));
@@ -58,9 +51,9 @@ void __cdecl FUN_0041d22c(gp4::Regs* r) {
     GP4_GLOBAL(int32_t, 0x00638044) = gp4::x87::fistp32(GP4_FIELD(double, first, 0xc0));
     GP4_GLOBAL(int32_t, 0x00638048) = gp4::x87::fistp32(GP4_FIELD(double, first, 0xc8));
 
-    GP4_GLOBAL(int32_t, 0x00623e18) = static_cast<int32_t>(static_cast<uint32_t>(static_cast<int32_t>(record->Offset58)) << 5);
-    GP4_GLOBAL(int32_t, 0x00623e1c) = static_cast<int32_t>(static_cast<uint32_t>(static_cast<int32_t>(record->Offset5a)) << 5);
-    GP4_GLOBAL(int32_t, 0x00623e20) = static_cast<int32_t>(static_cast<uint32_t>(static_cast<int32_t>(record->Offset5c)) << 5);
+    GP4_GLOBAL(int32_t, 0x00623e18) = static_cast<int32_t>(static_cast<uint32_t>(static_cast<int32_t>(static_cast<int16_t>(record->massCentroidX))) << 5);
+    GP4_GLOBAL(int32_t, 0x00623e1c) = static_cast<int32_t>(static_cast<uint32_t>(static_cast<int32_t>(static_cast<int16_t>(record->massCentroidY))) << 5);
+    GP4_GLOBAL(int32_t, 0x00623e20) = static_cast<int32_t>(static_cast<uint32_t>(static_cast<int32_t>(static_cast<int16_t>(record->massCentroidZ))) << 5);
 
     GP4_FIELD(double, second, 0xb8) = static_cast<double>(GP4_GLOBAL(int32_t, 0x00623e18));
     GP4_FIELD(double, second, 0xc0) = static_cast<double>(GP4_GLOBAL(int32_t, 0x00623e1c));
@@ -88,4 +81,4 @@ void __cdecl FUN_0041d22c(gp4::Regs* r) {
     r->edx = 0x00622e98u;
     r->eflags = (r->eflags & ~0x8d5u) | addFlags(before, last, sum);
 }
-GP4_IMPL(0x0041d22c, FUN_0041d22c, "regs(esi:ptr[0x64]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=view_00609860")
+GP4_IMPL(0x0041d22c, CarPhys_PosWorldToGround_ESI, "regs(esi:ptr[0x64]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=view_00609860")
