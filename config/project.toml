@@ -32,7 +32,12 @@ fpu_cw = 0x037F
 # 0x5dec91 is the CRT's __inittime (the __xi entry after _initstdio): it stores the wall clock's
 # FT_BASE (frozen during init, gp4re/stubs.py) as start_tics 0xb477b0, so clock() 0x5dec4e returns
 # the per-case wall_ms (docs/laptop/models/wall-clock.md).
-init_calls = [0x527453, 0x527476, 0x5da8f7, 0x5daa8b, 0x5e42d1, 0x5dd62b, 0x5dec91]
+# 0x578fad is D3DX8's CPU-dispatch initialiser. Its first-use wrappers call it with argument 1;
+# under Unicorn's CPUID feature set it copies the default implementation table 0x9e8668..0x9e874b
+# into the active table 0x9e8580..0x9e8663, patches the SSE2 entries and leaves dispatch state
+# 0x9e8754 = 2. Doing that once here keeps the per-case start in the post-dispatch state instead
+# of rerunning excluded library initialisation inside the first target that uses a D3DX thunk.
+init_calls = [0x527453, 0x527476, {addr = 0x578fad, args = [1]}, 0x5da8f7, 0x5daa8b, 0x5e42d1, 0x5dd62b, 0x5dec91]
 cases = 200                  # phase 1: random cases from the spec
 max_cases = 1500             # phase 2: coverage-guided cases (budget)
 time_budget_s = 25           # phase 2 wall-clock budget per function

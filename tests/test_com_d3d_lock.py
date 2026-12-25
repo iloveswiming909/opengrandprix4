@@ -187,6 +187,30 @@ class GetDeviceCapsTests(unittest.TestCase):
                 self.assertEqual(self.r.uc.mem_read(caps, 212), writes[0][1])
 
 
+class SurfaceDescTests(unittest.TestCase):
+    def setUp(self):
+        self.r = Rig()
+        self.r.reset(7)          # generic COM failure injection stays enabled
+
+    def test_failed_surface_getdesc_still_writes_the_whole_struct(self):
+        surf = self.r.s.com.new("IDirect3DSurface8", w=4, h=2, fmt=21, usage=0, pool=2)
+        out = self.r.data(b"\xaa" * 32)
+        writes = []
+        original = self.r.s.com.put
+
+        def spy(addr, data):
+            writes.append((addr, bytes(data)))
+            original(addr, data)
+
+        self.r.s.com.put = spy
+        self.r.s.rng = ForceZeroRandom(self.r.s.rng)
+        hr = self.r.method(surf, "IDirect3DSurface8", "GetDesc", out)
+        self.assertEqual(hr, com.D3DERR_INVALIDCALL)
+        self.assertEqual([(addr, len(data)) for addr, data in writes], [(out, 32)])
+        self.assertEqual(struct.unpack_from("<2I", writes[0][1], 24), (4, 2))
+        self.assertEqual(self.r.uc.mem_read(out, 32), writes[0][1])
+
+
 class MeshAttributeTableTests(unittest.TestCase):
     def setUp(self):
         self.r = Rig()
@@ -255,6 +279,83 @@ class MeshAttributeTableTests(unittest.TestCase):
         self.assertNotEqual(p, 0)
         self.r.uc.mem_write(p, bytes([0xff]) * (8 * 4))
         self.assertEqual(self.r.method(self.mesh, "ID3DXMesh", "UnlockAttributeBuffer"), 0)
+
+
+class AdapterIdentifierTests(unittest.TestCase):
+    def setUp(self):
+        self.r = Rig()
+        self.d3d = None
+
+    def make(self, seed=7):
+        self.r.reset(seed)
+        self.r.s.com.failures = False
+        self.d3d = self.r.s.com.new("IDirect3D8")
+        self.out = self.r.data(bytes(1072))
+        return self.out
+
+    def get(self):
+        return self.r.method(self.d3d, "IDirect3D8", "GetAdapterIdentifier", 0, 0, self.out)
+
+    def row(self):
+        raw = self.r.uc.mem_read(self.out, 1068)
+        vendor, device, subsys, revision = struct.unpack_from("<4I", raw, 1032)
+        return raw, vendor, device, subsys, revision, raw[1048:1064]
+
+    def test_identifier_is_persistent_for_the_same_adapter(self):
+        self.make()
+        self.assertEqual(self.get(), 0)
+        first = self.r.uc.mem_read(self.out, 1068)
+        self.r.uc.mem_write(self.out, bytes(1072))
+        self.assertEqual(self.get(), 0)
+        self.assertEqual(self.r.uc.mem_read(self.out, 1068), first)
+        self.assertEqual(len(first), 1068)
+
+    def test_x86_identifier_write_is_1068_bytes_without_tail_padding(self):
+        self.make()
+        self.r.uc.mem_write(self.out, bytes([0xAA]) * 1072)
+        self.assertEqual(self.get(), 0)
+        self.assertEqual(bytes(self.r.uc.mem_read(self.out + 1068, 4)), bytes([0xAA]) * 4)
+
+    def test_seed_distribution_covers_gp4_vendor_device_switches(self):
+        rows = []
+        for seed in range(80):
+            self.make(seed)
+            self.assertEqual(self.get(), 0)
+            rows.append(self.row())
+        vendors = {row[1] for row in rows}
+        self.assertTrue({0x1002, 0x102B, 0x1033, 0x104C, 0x10DE, 0x121A,
+                         0x12D2, 0x3D3D, 0x5333} <= vendors, sorted(map(hex, vendors)))
+        pairs = {(row[1], row[2], row[5]) for row in rows}
+        self.assertIn((0x102B, 0x0525, com.GUID_MGA_G200_A), pairs)
+        self.assertIn((0x102B, 0x0525, com.GUID_MGA_G200_B), pairs)
+        self.assertTrue(any(row[1] == 0x1002 and row[5] == com.GUID_RAGE128 for row in rows))
+        for pair in ((0x10DE, 0x0018), (0x121A, 0x0001), (0x3D3D, 0x0007), (0x5333, 0x8A20)):
+            self.assertIn(pair, {(row[1], row[2]) for row in rows})
+
+    def test_pinned_vendor_device_and_guid_override_the_seeded_row(self):
+        self.make()
+        self.r.s.com.pinned[self.d3d] = {"vendor": 0x102B, "device": 0x0525,
+                                         "guid0": 0xD7B71ECB, "guid1": 0x11CF4665,
+                                         "guid2": 0x017877CD, "guid3": 0x35C9C2A0,
+                                         "revision": 9, "whql": 2}
+        self.assertEqual(self.get(), 0)
+        raw, vendor, device, subsys, revision, guid = self.row()
+        self.assertEqual((vendor, device, revision), (0x102B, 0x0525, 9))
+        self.assertEqual(guid, com.GUID_MGA_G200_A)
+        self.assertEqual(struct.unpack_from("<I", raw, 1064)[0], 2)
+
+
+class VertexBufferSeededLengthTests(unittest.TestCase):
+    def test_seeded_lengths_include_gp4s_0x60_and_0x240_locks(self):
+        r = Rig()
+        lengths = set()
+        for seed in range(80):
+            r.reset(seed)
+            obj = r.data(bytes(16))
+            r.uc.mem_write(obj, struct.pack("<I", com.vtable("IDirect3DVertexBuffer8")))
+            lengths.add(r.s.com.state(obj)["length"])
+        self.assertIn(0x60, lengths)
+        self.assertIn(0x240, lengths)
 
 
 class GetContainerTests(unittest.TestCase):

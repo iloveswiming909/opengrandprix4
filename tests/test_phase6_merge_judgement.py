@@ -121,6 +121,18 @@ ITEM23 = {0x00448e40, 0x00448fd0, 0x005a7b40, 0x005a7e50, 0x005b3b80, 0x005b7d80
           0x005cb080, 0x005cb150, 0x005cb440, 0x005cb940, 0x005cb970}
 ITEM43_BATCH1 = {0x0040489c, 0x00409416, 0x00409754, 0x0040f175, 0x0040f19d,
                  0x00405e19, 0x0040cee7}
+ITEM45_MERGED = {
+    0x00411109, 0x00412bd1, 0x00413666, 0x004161fb, 0x004165c9, 0x004168fd,
+    0x0041af84, 0x0041afb1, 0x0041bb36, 0x0041d22c, 0x0041e156, 0x0041e49e,
+    0x00426031, 0x00426261, 0x00426a66, 0x004289d0, 0x00429c7f, 0x00431018,
+    0x004320b2, 0x004322a6, 0x00433d52, 0x00434930, 0x00435893, 0x00435a4e,
+    0x0043883d, 0x0043c6fb, 0x0044e6f0, 0x00459810, 0x00459830, 0x00459880,
+    0x00459990, 0x0045a070, 0x0045a090, 0x0045a0e0, 0x0045afb0, 0x0045afc0,
+    0x0045afe0, 0x0045c120, 0x0045df90, 0x0045e0a0, 0x004cb7d0, 0x004d2b80,
+    0x004d3940, 0x004d3c50, 0x004d3cf0, 0x004d3d60, 0x004d4800, 0x004d4ec0,
+    0x004d4f20, 0x004d4f80, 0x004d6460, 0x004d87e0, 0x00553a5e, 0x005b2210,
+    0x005b2280, 0x005b4290, 0x005cb460, 0x005d4150,
+}
 
 
 class Item23IntegrationTests(unittest.TestCase):
@@ -218,6 +230,11 @@ class Item43Batch1IntegrationTests(unittest.TestCase):
                 failures = {}
                 for addr in sorted(ITEM43_BATCH1):
                     cand = outdir / f"{addr:08x}" / "cand.cpp"
+                    if not cand.exists():
+                        h = f"{addr:08x}"
+                        matches = sorted((REPO / "src" / "gp4").glob(f"*/{h[:4]}/{h}.cpp"))
+                        self.assertEqual(len(matches), 1, f"accepted source for {addr:#x}")
+                        cand = matches[0]
                     text = cand.read_text(encoding="utf-8")
                     if addr in names:
                         text = re.sub(rf"\bFUN_{addr:08x}\b", names[addr], text)
@@ -257,6 +274,24 @@ class RealTsvTests(unittest.TestCase):
         self.assertEqual(stats2["superseded"], 0)
         self.assertEqual(stats2["added"], 0)
         self.assertEqual(stats["judgement_rows"], 96)
+
+    def test_real_merge_is_idempotent_for_item45_files(self):
+        """The 58 object-identical item-45 fallback files stay merged as one batch.
+
+        0x004d2980 is deliberately outside the set: its judgement rows compile to the same
+        stores in a different order, so it needs a lead/gate decision rather than a blind merge.
+        """
+        subs = REPO / "docs" / "types" / "phase6-substitutions.tsv"
+        judge = REPO / "docs" / "types" / "phase6-judgement.tsv"
+        if not subs.exists() or not judge.exists():
+            self.skipTest("phase-6 TSVs not present")
+        rows, stats = merge.merge_rows(merge.read_tsv(subs), merge.read_tsv(judge), only=ITEM45_MERGED)
+        rows2, stats2 = merge.merge_rows(rows, merge.read_tsv(judge), only=ITEM45_MERGED)
+        self.assertEqual(rows, rows2)
+        self.assertEqual(stats["judgement_rows"], 1167)
+        self.assertEqual(stats2["already_merged"], 1167)
+        self.assertEqual(stats2["superseded"], 0)
+        self.assertEqual(stats2["added"], 0)
 
 
 if __name__ == "__main__":
