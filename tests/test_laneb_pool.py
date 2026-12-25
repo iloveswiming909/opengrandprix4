@@ -582,6 +582,14 @@ class Takeover(unittest.TestCase):
         finally:
             D.LAUNCH_GAP_S = gap
 
+    def test_a_claude_fence_limit_does_not_drop_lane_b_control(self):
+        drv = self.filler()
+        drv.backend = drv.backends["claude"]       # fence_check leaves the filler there while its probe runs
+        info = {"type": "rate_limit_event", "rate_limit_info": {"status": "rejected", "resetsAt": time.time() + 9e5}}
+        w = self.worker(drv, "sonnet", json.dumps(info), backend="claude", kind="fence", wid="cc303")
+        self.assertTrue(drv.finish(w, 1, False)["rate_limited"])
+        self.assertTrue(drv.in_control)
+
     def test_claude_alone_needs_no_other_pool_and_no_lease(self):
         gap, D.LAUNCH_GAP_S = D.LAUNCH_GAP_S, 0
         self.addCleanup(setattr, D, "LAUNCH_GAP_S", gap)
@@ -732,6 +740,11 @@ class Takeover(unittest.TestCase):
         a = self.setup_args()
         self.assertTrue(D.check_setup(a))
         self.assertEqual(a.backend, "auto")
+
+    def test_vibe_is_manual_only_never_part_of_auto_rotation(self):
+        self.assertEqual(D.backend_order(self.setup_args()), ["devin", "opencode"])
+        self.assertEqual(D.backend_order(self.setup_args(prefer="opencode")), ["opencode", "devin"])
+        self.assertEqual(D.backend_order(self.setup_args(backend="vibe")), ["vibe"])
 
 
 if __name__ == "__main__":
