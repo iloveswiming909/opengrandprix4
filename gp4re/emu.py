@@ -82,6 +82,21 @@ def _uninit_page(page: int) -> bytes:
     return fill
 
 
+def _callee_fill() -> bytes:
+    """The page of undefined bytes below a callee's entry esp, last byte nearest to esp. It is laid out
+    from esp, not from absolute addresses: a reconstruction's frame is rarely the original's size, so the
+    same library helper runs at another address in each run and must still find the same undefined bytes in
+    its locals. Every 16th byte is 0, so a string read from a buffer nothing wrote ends inside it."""
+    out = bytearray()
+    for k in range(PAGE // 32):
+        out += hashlib.sha256(b"gp4-callee-frame" + struct.pack("<I", k)).digest()
+    out[15::16] = bytes(PAGE // 16)
+    return bytes(out)
+
+
+_CALLEE_FILL = _callee_fill()
+
+
 def _uninit_stack_bytes(lo: int, end: int) -> bytes:
     out = bytearray()
     pos = lo
@@ -505,7 +520,7 @@ class Machine:
             return
         lo = max(STACK_LO, esp - PAGE)
         if lo < esp:
-            self.uc.mem_write(lo, _uninit_stack_bytes(lo, esp))
+            self.uc.mem_write(lo, _CALLEE_FILL[PAGE - (esp - lo):])
             self.mark_dirty(lo, esp - lo)
 
     def _sample_exec(self, address: int) -> None:
