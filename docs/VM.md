@@ -6,8 +6,8 @@ everything the agent that looks after it needs.
 
 ## How it fits together
 
-- **One ledger decides: the PC's.** 563 functions (412 of 256 bytes or less) are claimed there by `vm1` until
-  2027-01-04. These claims are deliberate: never release or requeue them by hand.
+- **One ledger decides: the PC's.** A batch is claimed there by `vm1` until 2027-01-04 (563 functions on 2026-12-22, 463
+  more on 2026-12-23; both are finished). These claims are deliberate: never release or requeue them by hand.
 - The machine works on a copy of the ledger in which only those functions are open. The PC never hands them out.
 - Its accepts come back as candidates. The PC runs every gate again (`work try --accept`, agents `vm1-cc###`) before
   `src/` changes. One that fails there goes back to the PC's queue. Deferrals come with their tries.
@@ -87,7 +87,7 @@ After 3 January: `pull`, `release`, then ask the owner whether to delete the mac
   `ssh -t ogp4-worker "powershell -File C:/setup/claude-auth.ps1 login"`. Never ask for a code or a key in chat.
 - **Paid credits.** The driver stops a worker that would run on them. Leave that as it is.
 
-## A new batch (not yet done once)
+## A new batch (first done on 2026-12-23)
 
 When few functions are left, or when changed gates or headers should reach the machine: stop the driver and wait for
 "pool empty, exiting" in its log, then on the PC
