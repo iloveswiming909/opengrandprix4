@@ -9,10 +9,10 @@ from unittest import mock
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "tools"))
-from gp4re import clusters, db as dbm, work  # noqa: E402
+from gp4re import capture, clusters, db as dbm, work  # noqa: E402
 import lane_split as S  # noqa: E402
 
-A, B, C, D = 0x401000, 0x402000, 0x403000, 0x404000      # open, open, reached by a capture, claimed by a PC worker
+A, B, C, D = 0x401000, 0x402000, 0x403000, 0x404000      # open, open, with captured states, claimed by a PC worker
 
 
 class Split(unittest.TestCase):
@@ -26,7 +26,7 @@ class Split(unittest.TestCase):
                              (a, a + 16, str(a)))
             self.con.execute("INSERT INTO ledger(addr, state, track, updated) VALUES(?,'todo','c',0)", (a,))
         self.con.execute("UPDATE ledger SET state='claimed', owner='oc001', lease_until=? WHERE addr=?", (time.time() + 999, D))
-        for p in (mock.patch.object(work, "capture_reach_rank", lambda con: {C: 1}),
+        for p in (mock.patch.object(capture, "states_by_function", lambda root: {C: {}}),
                   mock.patch.object(clusters, "order", lambda con, rows: rows)):
             p.start()
             self.addCleanup(p.stop)
@@ -53,6 +53,10 @@ class Split(unittest.TestCase):
                          [("claimed", "vm1"), ("claimed", "vm1"), ("todo", None), ("claimed", "oc001")])
         self.assertEqual(sorted(work.peek(vm, 9, goal="")), [A, B])
         self.assertEqual(work.peek(self.con, 9, goal=""), [C])
+
+    def test_every_nth_function_can_be_left_to_the_pc(self):
+        self.assertEqual(S.reserve(self.con, "vm1", time.time() + 999, leave_every=2), [A])
+        self.assertEqual(self.state(self.con, B), ("todo", None))
 
     def results(self, vm):
         (self.root / "a.cpp").write_text("source of A\n")

@@ -6,12 +6,14 @@ everything the agent that looks after it needs.
 
 ## How it fits together
 
-- **One ledger decides: the PC's.** 563 functions (412 of 256 bytes or less) are claimed there by `vm1` until
-  2027-01-04. These claims are deliberate: never release or requeue them by hand.
+- **One ledger decides: the PC's.** A batch is claimed there by `vm1` until 2027-01-04 (563 functions on 2026-12-22, 463
+  more on 2026-12-23; both are finished). These claims are deliberate: never release or requeue them by hand.
 - The machine works on a copy of the ledger in which only those functions are open. The PC never hands them out.
 - Its accepts come back as candidates. The PC runs every gate again (`work try --accept`, agents `vm1-cc###`) before
   `src/` changes. One that fails there goes back to the PC's queue. Deferrals come with their tries.
-- It has no captures (10 GB), so it only gets functions that no captured game state reaches.
+- It has no captures (10 GB), so it only gets functions without captured or derived entry states: the gates replay
+  nothing for those, on either machine. On 2026-12-23 that left out only 32 of 649 open functions, so the captures are
+  not worth sending (the upload takes about 50 minutes).
 - It has no GitHub access and pushes nothing.
 
 ## Everyday work
@@ -85,19 +87,19 @@ After 3 January: `pull`, `release`, then ask the owner whether to delete the mac
   `ssh -t ogp4-worker "powershell -File C:/setup/claude-auth.ps1 login"`. Never ask for a code or a key in chat.
 - **Paid credits.** The driver stops a worker that would run on them. Leave that as it is.
 
-## A new batch (not yet done once)
+## A new batch (first done on 2026-12-23)
 
 When few functions are left, or when changed gates or headers should reach the machine: stop the driver and wait for
 "pool empty, exiting" in its log, then on the PC
 
 ```
 python tools/lane_split.py pull
-python tools/lane_split.py reserve --until 2027-01-04T00:00
-python tools/lane_split.py snapshot build/vm/gp4re.sqlite
+python tools/lane_split.py reserve --until 2027-01-04T00:00 --leave-every 4
+python tools/lane_split.py snapshot
 git bundle create ../opengrandprix4/build/vm/repo.bundle <branch>
 ```
 
-(`build/vm` is in the main checkout.) Copy both files to `C:/setup/`, replace `C:\ogp4\state\gp4re.sqlite` with the new
+(Both files are in `build/vm` of the main checkout; a path given to `snapshot` is relative to where you run it.) Copy both files to `C:/setup/`, replace `C:\ogp4\state\gp4re.sqlite` with the new
 copy, fetch the bundle into `C:\ogp4`, and start the driver. Always `pull` before replacing the ledger copy: results not
 fetched by then are lost. 747 functions were left to the PC; those a capture reaches are not offered to the machine.
 

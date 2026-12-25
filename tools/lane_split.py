@@ -13,7 +13,8 @@ On the PC:
 On the other machine:
     python tools/lane_split.py results build/vm/results.json
 
-It always works on the main checkout, also when run from a linked worktree. `reserve` takes only functions no captured game state reaches: the captures (10 GB) stay on the PC.
+It always works on the main checkout, also when run from a linked worktree. `reserve` leaves out
+the functions with captured or derived entry states, which the gates replay: the captures (10 GB) stay on the PC.
 """
 from __future__ import annotations
 
@@ -41,7 +42,7 @@ def main_checkout() -> Path:
 ROOT = main_checkout()
 sys.path.insert(0, str(ROOT))
 
-from gp4re import db as dbm, work   # noqa: E402
+from gp4re import capture, db as dbm, work   # noqa: E402
 
 PC = "pc"
 FAR = 400 * 86400
@@ -53,13 +54,19 @@ def held(con, owner: str) -> list[int]:
     return [r[0] for r in con.execute("SELECT addr FROM ledger WHERE state='claimed' AND owner=? ORDER BY addr", (owner,))]
 
 
-def reserve(con, owner: str, until: float, limit: int | None = None) -> list[int]:
-    """Claim for `owner`, until `until`, the open functions that no captured state reaches."""
-    reach = work.capture_reach_rank(con)
+def reserve(con, owner: str, until: float, limit: int | None = None, leave_every: int | None = None) -> list[int]:
+    """Claim for `owner`, until `until`, the open functions without real entry states: the gates give those the same
+    inputs on both machines. `leave_every` N leaves each Nth of them, over all sizes, to the PC."""
+    states = capture.states_by_function(ROOT)
     ranked, now = work._claim_ranked(con, goal="")
+    free = [r for r in ranked if r["addr"] not in states]
+    if leave_every:
+        by_size = sorted(free, key=lambda r: (r["size"], r["addr"]))
+        kept = {r["addr"] for r in by_size[leave_every - 1::leave_every]}
+        free = [r for r in free if r["addr"] not in kept]
     got = []
     with dbm.tx(con):
-        for a in (r["addr"] for r in ranked if r["addr"] not in reach):
+        for a in (r["addr"] for r in free):
             if limit is not None and len(got) >= limit:
                 break
             if not work._claimable(con.execute("SELECT state, owner, lease_until FROM ledger WHERE addr=?", (a,)).fetchone(), now):
@@ -186,6 +193,7 @@ def main(argv=None) -> int:
     ap.add_argument("--until", type=lambda x: datetime.fromisoformat(x).astimezone().timestamp(),
                     help="reserve: local time after which unfinished functions go back to the PC's queue by themselves")
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--leave-every", type=int, help="reserve: leave each Nth function, over all sizes, to the PC (2 or more)")
     ap.add_argument("--host", default="ogp4-worker", help="pull: ssh host")
     ap.add_argument("--folder", default="C:/ogp4", help="pull: the repository on that host")
     a = ap.parse_args(argv)
@@ -200,7 +208,10 @@ def main(argv=None) -> int:
         if not a.until or a.until <= time.time():
             print("refused: reserve needs --until, a time still to come")
             return 2
-        got = reserve(con, a.owner, a.until, a.limit)
+        if a.leave_every is not None and a.leave_every < 2:
+            print("refused: --leave-every needs 2 or more")
+            return 2
+        got = reserve(con, a.owner, a.until, a.limit, a.leave_every)
         print(json.dumps({"reserved": len(got), "held": len(held(con, a.owner))}))
     elif a.action == "snapshot":
         print(json.dumps({"open_for": a.owner, "functions": snapshot(con, a.owner, path), "file": str(path)}))
