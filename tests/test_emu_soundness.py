@@ -536,6 +536,38 @@ class OracleSoundnessTests(unittest.TestCase):
         r = self.run_pair(code, code, "cdecl() -> u32")
         self.assertEqual(r["status"], "pass", r)
 
+    def test_nested_callee_uninitialised_bytes_do_not_inherit_caller_residue(self):
+        # target calls a polluter and then a reader at the same esp. The polluter writes
+        # below its own frame (dead caller residue); without the call-boundary fill the
+        # reader's unwritten local inherits that byte. Original and reconstruction pollute
+        # it differently, but both reader frames must start from the same deterministic fill.
+        def target(imm):
+            return (bytes.fromhex("e806000000" "e807000000" "c3")
+                    + bytes.fromhex("c64424c0") + bytes([imm]) + bytes.fromhex("c3")
+                    + bytes.fromhex("0fb64424c0c3"))
+
+        r = self.run_pair(target(0x11), target(0x22), "cdecl() -> u32")
+        self.assertEqual(r["status"], "pass", r)
+
+    def test_failure_carries_generated_input_dump(self):
+        original = bytes.fromhex("b801000000c3")     # mov eax,1; ret
+        recon = bytes.fromhex("31c0c3")              # xor eax,eax; ret
+        r = self.run_pair(original, recon, "cdecl(ptr[0x40]:bytes) -> u32")
+        self.assertEqual(r["status"], "fail", r)
+        text = chr(10).join(r["input_dump"])
+        self.assertIn("generated input", text)
+        self.assertIn("arg0=", text)
+        self.assertIn("+0000", text)
+
+    def test_failure_import_trace_includes_modelled_results(self):
+        original = self.alloc_code(0x10, 8, bytes.fromhex("b801000000c3"))
+        recon = self.alloc_code(0x10, 8, bytes.fromhex("31c0c3"))
+        r = self.run_with_imports(original, recon, "cdecl() -> u32", self.HEAP_IAT)
+        self.assertEqual(r["status"], "fail", r)
+        text = chr(10).join(r["import_trace"])
+        self.assertIn("HeapAlloc", text)
+        self.assertIn(" -> 0x", text)
+
     def test_uninitialised_fill_depends_on_absolute_addresses(self):
         from gp4re.emu import PAGE, _uninit_stack_bytes
         lo = 0x0E000123

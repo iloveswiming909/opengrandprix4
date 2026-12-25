@@ -578,6 +578,40 @@ class ReplayBookkeeping(unittest.TestCase):
 
 
 class LazyHeapFormatTests(unittest.TestCase):
+    def test_zlib_stream_paged_returns_page_objects_and_tail(self):
+        import io
+        raw = bytes([0x55]) * capture.PAGE + bytes([0x66]) * capture.PAGE + b"tail"
+        comp = capture.zlib.compress(raw, capture.BASE_ZLIB_LEVEL)
+        data = capture._zlib_stream_paged(io.BytesIO(comp), len(comp), "stream-test")
+        self.assertEqual(len(data), len(raw))
+        self.assertEqual(data.pages, [raw[:capture.PAGE], raw[capture.PAGE:2 * capture.PAGE]])
+        self.assertEqual(data.tail, b"tail")
+        self.assertEqual(data.contiguous(), raw)
+
+    def test_path_materializer_rereads_the_parent_capture(self):
+        va = 0x20000000
+        base_page = bytes([0x11]) * capture.PAGE
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            comp = capture.zlib.compress(base_page, capture.BASE_ZLIB_LEVEL)
+            (root / "heap_base_1.bin").write_bytes(
+                struct.pack("<III", va, capture.PAGE, len(comp)) + comp)
+            parent = capture.Capture(func=0x401000, seq=0,
+                                     regs={r: 0 for r in capture.REG_ORDER}, fnsave=bytes(108),
+                                     stack=bytes(4), heap=[(va, bytes(base_page))])
+            p = root / "00401000_000000.cap"
+            capture.write_capture(p, parent)
+            data = bytearray(p.read_bytes())
+            struct.pack_into("<I", data, 4, 2)
+            data += struct.pack("<II", 1, 1) + struct.pack("<II", va, capture.PAGE)
+            p.write_bytes(bytes(data))
+
+            regs = {r: 0 for r in capture.REG_ORDER}
+            dc = capture.Capture(func=0x402000, seq=0, regs=regs, fnsave=bytes(108))
+            patch = bytes([0x92]) * capture.PAGE
+            capture._materializer(dc, p, {va: patch}, {})()
+            self.assertEqual(dc.heap[0][1].materialize(), patch)
+
     def test_v2_capture_reads_lazy_heap_bytes_matching_the_eager_layout(self):
         va = 0x20000000
         base = [bytes([0x11]) * capture.PAGE, bytes([0x22]) * capture.PAGE,
@@ -660,6 +694,46 @@ class LazyHeapFormatTests(unittest.TestCase):
             a, b = max(pg, va), min(pg + capture.PAGE, va + size)
             expected[a - va:b - va] = patch[a - pg:b - pg]
         self.assertEqual(out.materialize(), bytes(expected))
+
+
+class DirtyPageCacheTests(unittest.TestCase):
+    class PageUc:
+        def __init__(self):
+            self.data = {}
+            self.reads = 0
+
+        def mem_read(self, addr, n):
+            self.reads += 1
+            pg = addr & ~(capture.PAGE - 1)
+            return bytes(self.data.setdefault(pg, bytearray(capture.PAGE)))[:n]
+
+    def test_snapshot_rereads_only_pages_whose_write_revision_changed(self):
+        from types import SimpleNamespace
+        uc = self.PageUc()
+        p, q = 0x20000000, 0x20001000
+        m = SimpleNamespace(dirty={p, q}, write_marks={p: 1, q: 1})
+        cache = capture._DirtyPageCache(uc, m)
+        first = cache.snapshot()
+        self.assertEqual(uc.reads, 2)
+        self.assertIs(first[p], cache.snapshot()[p])
+        self.assertEqual(uc.reads, 2, "an unchanged dirty page must not be read at every target hit")
+
+        uc.data[p][0] = 0x5A
+        m.write_marks[p] = 2
+        second = cache.snapshot()
+        self.assertEqual(uc.reads, 3)
+        self.assertEqual(second[p][0], 0x5A)
+        self.assertIs(first[q], second[q], "unchanged pages keep their canonical bytes object")
+
+    def test_machine_mark_dirty_covers_every_page_a_write_spans(self):
+        from gp4re.emu import Machine
+        m = object.__new__(Machine)
+        m.dirty = set()
+        m.write_seq = 0
+        m.write_marks = {}
+        Machine.mark_dirty(m, 0x20000ffe, 4)
+        self.assertEqual(m.dirty, {0x20000000, 0x20001000})
+        self.assertEqual(m.write_marks, {0x20000000: 1, 0x20001000: 1})
 
 
 class ApplyStateTests(unittest.TestCase):
