@@ -187,6 +187,11 @@
    "evidence": "57-dword default matrix/math implementation table copied (never written) by the CPU-dispatch initialiser 0x578fad with 'rep movsd' from 0x9e8668 to the active table 0x9e8580; the entries are image code pointers to the x87 implementations (entry +0x28 is 0x55e712). A byte-reference scan of 0x9e8668..0x9e874b followed by function-aware Capstone decoding found zero write operands (lane C, 2026-12-20)."
   },
   {
+   "lo": "0x009e874c",
+   "hi": "0x009e8750",
+   "evidence": "D3DX texture-format table end pointer (image value 0x005f163c, one past the 43 0x24-byte entries starting at 0x005f1030). It is read by format lookup 0x0055f41d at 0x0055f41d/0x0055f437 and by format selection 0x0055f4b6 at 0x0055f4fe/0x0055f56c. A function-aware Capstone scan of every ledger function found zero memory-write operands into 0x009e874c..0x009e874f (lane C, 2026-12-22)."
+  },
+  {
    "lo": "0x009ed72c",
    "hi": "0x009ed73b",
    "evidence": "NUL-terminated game format string \"Volume = %d - \" (14 characters plus its NUL). The two byte references in executable code are both reads/pushes of the string address as a sprintf-style argument: 0x005bc002 in 0x005bbf70 and 0x005bc0e5 in 0x005bc080. A byte-reference scan of 0x009ed72c..0x009ed73a followed by function-aware Capstone decoding found exactly those two non-write references and zero write operands (lane C, 2026-12-22)."
