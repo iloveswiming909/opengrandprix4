@@ -101,6 +101,43 @@ class OracleSoundnessTests(unittest.TestCase):
         self.assertEqual(constant["unvaried_inputs"], [], constant)
         self.assertFalse(any("unvaried data inputs" in w for w in constant["warnings"]), constant)
 
+    def test_crt_rand_srand_intercept_runs_the_msvc_lcg(self):
+        from gp4re.emu import CRT_RAND, CRT_SRAND
+
+        def emit_call(code, target):
+            pos = TARGET + len(code)
+            return code + bytes([0xE8]) + struct.pack("<i", target - (pos + 5))
+
+        # push 1; call srand; add esp,4; call rand; mov ebx,eax; call rand; ret
+        code = bytearray(bytes([0x6A, 0x01]))
+        code = bytearray(emit_call(code, CRT_SRAND))
+        code += bytes.fromhex("83c404")
+        code = bytearray(emit_call(code, CRT_RAND))
+        code += bytes.fromhex("8bd8")
+        code = bytearray(emit_call(code, CRT_RAND))
+        code += bytes([0xC3])
+
+        game = bytearray(0x1E0000)
+        game[TARGET - BASE:TARGET - BASE + len(code)] = code
+        text = Section(".text", TARGET, 0x1C8000, 0x1C8000, 0x60000020, 0, True)
+        data_sec = Section(".data", DATA, 0x1000, 0x1000, 0xC0000040, 0, True)
+        gp4 = Binary(Path("synthetic-gp4-crt.exe"), b"", BASE, TARGET, game, [text, data_sec])
+        machine = Machine(gp4, None)
+        r = machine.call(TARGET, regs={}, stack=b"", st_in=[], n_st_out=0,
+                         capture_flags=False, maxinsn=1000)
+        self.assertEqual(r.status, "ok", r.detail)
+        state1 = (1 * 214013 + 2531011) & 0xFFFFFFFF
+        state2 = (state1 * 214013 + 2531011) & 0xFFFFFFFF
+        self.assertEqual(r.regs["ebx"], (state1 >> 16) & 0x7FFF)   # first rand: 41 for seed 1
+        self.assertEqual(r.regs["eax"], (state2 >> 16) & 0x7FFF)
+        self.assertEqual(r.regs["ecx"], state2)
+        self.assertEqual(machine.stubs.crt_rand_state, state2)
+
+        again = machine.call(TARGET, regs={}, stack=b"", st_in=[], n_st_out=0,
+                             capture_flags=False, maxinsn=1000)
+        self.assertEqual((again.regs["eax"], again.regs["ebx"]), (r.regs["eax"], r.regs["ebx"]),
+                         "each case starts from the same seeded CRT state")
+
     def test_runtime_state_file_entries_load_with_evidence(self):
         import gp4re.emu as emu_mod
         with patch.object(emu_mod, "_RUNTIME_STATE", None):
@@ -623,6 +660,16 @@ class OracleSoundnessTests(unittest.TestCase):
         self.assertEqual(r["status"], "fail", r)
         self.assertEqual(r["reason"], "initialization failed")
 
+    def test_init_call_entries_can_supply_stdcall_arguments(self):
+        # mov eax,[esp+4]; mov [DATA],eax; ret 4
+        init = bytes.fromhex("8b442404a3") + struct.pack("<I", DATA) + bytes.fromhex("c20400")
+        gp4, _dll = images(b"\xc3", b"\xc3", {INIT: init})
+        machine = Machine(gp4, None)
+        problems = machine.run_init([{"addr": INIT, "args": [0x89ABCDEF]}])
+        self.assertEqual(problems, [])
+        self.assertEqual(struct.unpack("<I", bytes(machine.uc.mem_read(DATA, 4)))[0], 0x89ABCDEF)
+        self.assertEqual(machine.pristine[BASE][DATA - BASE:DATA - BASE + 4], struct.pack("<I", 0x89ABCDEF))
+
     def test_unrepresentable_extended_regs_output_is_inconclusive(self):
         # Exact x87 value 1 + 2^-63 rounds to binary64 1.0.
         data = {0x401300: struct.pack("<QH", 0x8000000000000001, 0x3FFF)}
@@ -730,6 +777,24 @@ class OracleSoundnessTests(unittest.TestCase):
         values = {generator.scalar(argument) for _ in range(200)}
         self.assertTrue({-32767, -1, 0, 1, 32767}.issubset(values))
         self.assertTrue(all(-32767 <= value <= 32767 for value in values))
+
+    def test_bink_fill_is_a_coherent_public_handle_prefix(self):
+        seen = set()
+        for seed in range(60):
+            generator = CaseGen(parse("cdecl() -> void"), seed)
+            raw = generator.fill(0x100, "bink")
+            self.assertEqual(len(raw), 0x100)
+            width, height, frames, frame, last, rate, div = struct.unpack_from("<7I", raw)
+            self.assertIn((width, height), ((320, 240), (640, 480), (512, 256), (256, 256)))
+            self.assertIn(frames, (1, 2, 15, 60, 300))
+            self.assertTrue(1 <= frame <= frames + 1)
+            self.assertEqual(last, frame - 1)
+            self.assertIn((rate, div), ((15, 1), (25, 1), (30, 1), (30000, 1000)))
+            self.assertEqual(raw[28:], bytes(0x100 - 28))
+            seen.add((width, height, frames, frame, rate))
+        self.assertGreater(len(seen), 8)
+        self.assertEqual(CaseGen(parse("cdecl() -> void"), 4).fill(0x100, "bink"),
+                         CaseGen(parse("cdecl() -> void"), 4).fill(0x100, "bink"))
 
     def test_buffer_layout_points_into_a_record_array(self):
         import json, tempfile

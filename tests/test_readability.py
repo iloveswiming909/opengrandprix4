@@ -59,11 +59,11 @@ class Lint(unittest.TestCase):
         self.assertTrue([p for p in readability.check(con(), 0x005bd9c0, bad) if "redeclares" in p])
 
     def test_gp4_field_on_shared_type(self):
-        # a named field of the adopted type fails; a padding offset (0x190) stays GP4_FIELD
+        # a named field of the adopted type fails; a padding offset (0x198) stays GP4_FIELD
         src = ("#include <gp4/types/Class_005fa138.h>\n"
                "uint32_t __fastcall FUN_005bd350(Class_005fa138* self, void*) {\n"
                "    GP4_FIELD(uint32_t, self, 0x14c) = 0;\n"
-               "    GP4_FIELD(uint32_t, self, 0x190) = 0;\n"
+               "    GP4_FIELD(uint32_t, self, 0x198) = 0;\n"
                "    return 0; }\n"
                'GP4_IMPL(0x005bd350, FUN_005bd350, "thiscall(ptr[0x5e0]:bytes) -> u32")\n')
         probs = readability.check(con(), 0x005bd350, src)

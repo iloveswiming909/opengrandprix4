@@ -1,4 +1,5 @@
 #include <gp4/gp4.h>
+#include <gp4/types/CarDynamicData.h>
 
 static inline uint32_t parityFlag(uint32_t value) {
     value &= 0xffu;
@@ -25,20 +26,15 @@ static inline uint32_t testFlags8(uint32_t result) {
     return parityFlag(result) | (result == 0u ? 0x40u : 0u) | (result & 0x80u);
 }
 
-struct Unknown_00412bd1 {
-    uint8_t Unknown00[0x90];
-    int16_t Unknown90;
-    uint8_t Unknown92[0xe5 - 0x92];
-    uint8_t UnknownE5;
-};
 
 // Stores into [0x00601c28] the scaled magnitude of the word at +0x90, clamped to the
 // range [0x00601c24, 0x00601c20], when bit 2 of the byte at +0xe5 is set and the byte
 // [0x00622424] is zero; otherwise stores 0. eax/edx are only touched on the scaled path.
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x00412bd1
-void __cdecl FUN_00412bd1(gp4::Regs* r) {
-    const Unknown_00412bd1* body = reinterpret_cast<const Unknown_00412bd1*>(static_cast<uintptr_t>(r->esi));
-    const uint8_t modeBits = static_cast<uint8_t>(body->UnknownE5 & 4u);
+void __cdecl SteerAI_CalcMinTargetDist_ESI(gp4::Regs* r) {
+    const CarDynamicData* body = reinterpret_cast<const CarDynamicData*>(static_cast<uintptr_t>(r->esi));
+    const uint8_t modeBits = static_cast<uint8_t>(body->flags_0x0E5 & 4u);
     uint32_t flags;
 
     if (modeBits == 0u) {
@@ -50,7 +46,7 @@ void __cdecl FUN_00412bd1(gp4::Regs* r) {
             flags = testFlags8(blocked);
             GP4_GLOBAL(int32_t, 0x00601c28) = 0;
         } else {
-            int32_t magnitude = static_cast<int32_t>(body->Unknown90);
+            int32_t magnitude = static_cast<int32_t>(static_cast<int16_t>(body->segPosX));
             if (magnitude < 0) {
                 magnitude = -magnitude;
             }
@@ -72,4 +68,4 @@ void __cdecl FUN_00412bd1(gp4::Regs* r) {
     }
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x00412bd1, FUN_00412bd1, "regs(eax:u32, edx:u32, esi:ptr[0xed]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00412bd1, SteerAI_CalcMinTargetDist_ESI, "regs(eax:u32, edx:u32, esi:ptr[0xed]:bytes) -> (eax, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

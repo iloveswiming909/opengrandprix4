@@ -133,6 +133,19 @@ def put_bytes(i, gen):
     return eff
 
 
+def put_bytes_always(i, gen):
+    """Write a fixed-size description even when the generic HRESULT failure draw fires.
+
+    Several DX8 GetDesc callers copy or consume the output without checking the HRESULT. If a
+    synthetic failure left it unwritten, the oracle would compare the original's and the
+    reconstruction's different stack residue rather than program behaviour. The result still
+    returns the injected failure; only the unspecified output bytes are made deterministic."""
+    def eff(model, this, a, ok):
+        if a[i]:
+            model.put(a[i], gen(model, this, a))
+    return eff
+
+
 def put_caps8(i):
     """Write a complete D3DCAPS8 even when the generic HRESULT failure draw fires.
 
@@ -213,14 +226,83 @@ def caps8(model, this, a):
     return data
 
 
+GUID_MGA_G200_A = bytes.fromhex("cb1eb7d76546cf11cd777801a0c2c935")   # compared at 0x5f0b08
+GUID_MGA_G200_B = bytes.fromhex("cb1eb7d76546cf11cd777801a7c2c935")   # compared at 0x5f0b18
+GUID_RAGE128 = bytes.fromhex("e21eb7d70611cf11de7b4924a4c2c935")      # compared at 0x5f0b28
+
+# (VendorId, DeviceId, SubSysId, Revision, DeviceGuid) combinations reaching the device-specific
+# branches of D3D_SetDeviceSpecificFeatures 0x004abc00. The rest of the space is still seeded.
+ADAPTER_SAMPLES = (
+    (0x1002, 0x4742, 0x1002, 1, GUID_RAGE128),                       # ATI Rage 128: exact-id branch
+    (0x1002, 0x5244, 0x1002, 2, GUID_RAGE128),
+    (0x1002, 0x5245, 0x1002, 2, GUID_RAGE128),
+    (0x1002, 0x5246, 0x1002, 2, GUID_RAGE128),
+    (0x102B, 0x0525, 0x102B, 1, GUID_MGA_G200_A),                    # Matrox G200, first compared GUID
+    (0x102B, 0x0525, 0x102B, 2, GUID_MGA_G200_B),                    # and second compared GUID
+    (0x102B, 0x1000, 0x102B, 1, GUID_MGA_G200_A),
+    (0x1033, 0x0067, 0x1033, 1, GUID_MGA_G200_A),
+    (0x104C, 0x3D07, 0x104C, 1, GUID_MGA_G200_A),
+    (0x10DE, 0x0018, 0x10DE, 1, GUID_MGA_G200_A),
+    (0x10DE, 0x0019, 0x10DE, 1, GUID_MGA_G200_A),
+    (0x10DE, 0x0020, 0x10DE, 1, GUID_MGA_G200_A),
+    (0x10DE, 0x0028, 0x10DE, 1, GUID_MGA_G200_A),
+    (0x10DE, 0x0029, 0x10DE, 1, GUID_MGA_G200_A),
+    (0x10DE, 0x0100, 0x10DE, 1, GUID_MGA_G200_A),
+    (0x10DE, 0x0150, 0x10DE, 1, GUID_MGA_G200_A),
+    (0x12D2, 0x0018, 0x12D2, 1, GUID_MGA_G200_A),
+    (0x12D2, 0x0028, 0x12D2, 1, GUID_MGA_G200_A),
+    (0x121A, 0x0001, 0x121A, 1, GUID_MGA_G200_A),
+    (0x121A, 0x0003, 0x121A, 1, GUID_MGA_G200_A),
+    (0x121A, 0x0005, 0x121A, 1, GUID_MGA_G200_A),
+    (0x3D3D, 0x0007, 0x3D3D, 1, GUID_MGA_G200_A),
+    (0x3D3D, 0x0009, 0x3D3D, 1, GUID_MGA_G200_A),
+    (0x3D3D, 0x000A, 0x3D3D, 1, GUID_MGA_G200_A),
+    (0x5333, 0x8A20, 0x5333, 1, GUID_MGA_G200_A),
+    (0x5333, 0x8A22, 0x5333, 1, GUID_MGA_G200_A),
+    (0x5333, 0x9100, 0x5333, 1, GUID_MGA_G200_A),
+    (0x1039, 0x0200, 0x1039, 1, GUID_MGA_G200_A),
+)
+
+
 def adapter_ident(model, this, a):
-    """D3DADAPTER_IDENTIFIER8 (1072 bytes) with short NUL-terminated strings."""
-    r = model.rng
-    drv = f"drv{r.randrange(256):02x}.dll".encode().ljust(512, b"\0")
-    desc = f"Display adapter {r.randrange(16)}".encode().ljust(512, b"\0")
-    return drv + desc + struct.pack("<Q4I", r.getrandbits(63), r.choice((0x10DE, 0x1002, 0x8086, 0x121A)),
-                                    r.getrandbits(16), r.getrandbits(32), r.randrange(16)) \
-        + r.randbytes(16) + struct.pack("<I", r.randrange(3)) + bytes(4)
+    """D3DADAPTER_IDENTIFIER8 (1068 bytes in GP4's 32-bit x86 ABI), persistent for one object/adapter/flags.
+
+    Vendor/device pairs are weighted towards the ids 0x004abc00 tests, including the exact
+    GUIDs at 0x5f0b08/18/28. A layout can pin any integer field on its IDirect3D8 object:
+    vendor, device, subsys, revision, driver_version, whql, guid (a 128-bit memory-order integer)
+    or the four little-endian dwords guid0..guid3."""
+    st = model.state(this)
+    key = f"adapter_ident:{a[0]}:{a[1]}"
+    if key not in st:
+        r = model.rng
+        if r.randrange(4):
+            vendor, device, subsys, revision, guid = r.choice(ADAPTER_SAMPLES)
+        else:
+            vendor, device, subsys, revision, guid = (r.choice((0x10DE, 0x1002, 0x102B, 0x1033, 0x1039,
+                                                                 0x104C, 0x121A, 0x12D2, 0x3D3D, 0x5333, 0x8086)),
+                                                       r.getrandbits(16), r.getrandbits(32), r.randrange(16), r.randbytes(16))
+        drv = f"drv{r.randrange(256):02x}.dll".encode().ljust(512, bytes(1))
+        desc = f"Display adapter {r.randrange(16)}".encode().ljust(512, bytes(1))
+        st[key] = (drv + desc + struct.pack("<Q4I", r.getrandbits(63), vendor, device, subsys, revision)
+                   + guid + struct.pack("<I", r.randrange(3)))
+    data = bytearray(st[key])
+    pins = model.pinned.get(this, {})
+    if "driver_version" in pins:
+        struct.pack_into("<Q", data, 1024, pins["driver_version"] & 0xFFFFFFFFFFFFFFFF)
+    for key, off in (("vendor", 1032), ("device", 1036), ("subsys", 1040), ("revision", 1044)):
+        if key in pins:
+            struct.pack_into("<I", data, off, pins[key] & 0xFFFFFFFF)
+    if "guid" in pins:
+        data[1048:1064] = pins["guid"].to_bytes(16, "little")
+    else:
+        raw = bytearray(data[1048:1064])
+        for k in range(4):
+            if f"guid{k}" in pins:
+                struct.pack_into("<I", raw, 4 * k, pins[f"guid{k}"] & 0xFFFFFFFF)
+        data[1048:1064] = raw
+    if "whql" in pins:
+        struct.pack_into("<I", data, 1064, pins["whql"] & 0xFFFFFFFF)
+    return bytes(data)
 
 
 # ---------------------------------------------------------------- object state
@@ -556,7 +638,7 @@ _SURF_COMMON = IUNKNOWN + [
     M("FreePrivateData", 1, ins=((0, 16),)),
     M("GetContainer", 2, ins=((0, 16),), eff=get_container, fails=())]
 SURFACE = _SURF_COMMON + [
-    M("GetDesc", 1, eff=put_bytes(0, lambda m, t, a: surface_desc(m.state(t), m.state(t)["w"], m.state(t)["h"]))),
+    M("GetDesc", 1, eff=put_bytes_always(0, lambda m, t, a: surface_desc(m.state(t), m.state(t)["w"], m.state(t)["h"]))),
     M("LockRect", 3, ins=((1, 16),), eff=lock_rect(None, 0, 1), fails=(D3DERR_INVALIDCALL, D3DERR_WASSTILLDRAWING)),
     M("UnlockRect", 0)]
 VOLUME = _SURF_COMMON + [
@@ -709,7 +791,6 @@ IFACES = {
     "IDirect3DVolume8": VOLUME,
     "IDirect3DVertexBuffer8": VERTEXBUFFER,
     "IDirect3DIndexBuffer8": INDEXBUFFER,
-    "ID3DXMesh": MESH,
 }
 assert len(DEVICE8) == 97 and len(DIRECT3D8) == 16 and len(TEXTURE) == 19 and len(VERTEXBUFFER) == 14
 assert len(SURFACE) == 11 and len(VOLUME) == 11 and len(SWAPCHAIN) == 5 and len(MESH) == 26
@@ -787,7 +868,7 @@ def _seeded_state(name: str, rng: random.Random) -> dict:
         return {"w": dim(), "h": dim(), "d": rng.choice((1, 2, 4)), "fmt": rng.choice((21, 22, 23)), "usage": 0,
                 "pool": pool}
     if name == "IDirect3DVertexBuffer8":
-        return {"length": rng.choice((32, 64, 256, 1024, 4096, 0x8000)), "usage": rng.choice((0, 8, 0x200, 0x208)),
+        return {"length": rng.choice((32, 64, 0x60, 0x240, 256, 1024, 4096, 0x8000)), "usage": rng.choice((0, 8, 0x200, 0x208)),
                 "fvf": rng.choice((0x002, 0x004, 0x102, 0x112, 0x142, 0x144, 0x152, 0x1C4, 0x252)), "pool": pool}
     if name == "IDirect3DIndexBuffer8":
         return {"length": rng.choice((32, 64, 256, 1024, 4096, 0x8000)), "usage": rng.choice((0, 8, 0x200, 0x208)),
@@ -897,13 +978,22 @@ class ComModel:
         return self.locks[k]
 
     # ------------------------------------------------------------ dispatch
+    @staticmethod
+    def _mem_tag(data: bytes) -> str:
+        tag = "mem:" + hashlib.sha1(data).hexdigest()[:16]
+        if data:
+            tag += f"@{len(data):#x}:" + data[:0x40].hex()
+            if len(data) > 0x40:
+                tag += "..."
+        return tag
+
     def _hash_in(self, a: list[int], index: int, size) -> str:
         p = a[index]
         if not p:
             return "null"
         n = (size(a) if size.__code__.co_argcount == 1 else size(a, self.read)) if callable(size) else size
         if isinstance(n, tuple) and n[0] == "bytes":          # a structure with nested parts, gathered by size()
-            return "mem:" + hashlib.sha1(n[1]).hexdigest()[:16]
+            return self._mem_tag(n[1])
         if isinstance(n, tuple):                               # shader token stream up to its end token
             _, start, end = n
             out, off = bytearray(), 0
@@ -920,7 +1010,7 @@ class ComModel:
             if n < 0 or n > MAX_IN:
                 raise Unsupported(f"input structure of {n} bytes")
             data = self.read(p, n) if n else b""
-        return "mem:" + hashlib.sha1(data).hexdigest()[:16]
+        return self._mem_tag(data)
 
     def call(self, address: int) -> None:
         found = method_at(address)
@@ -990,4 +1080,7 @@ SEEDED.update(_DX_SEEDED)
 from .com_dp import EXTRA as _DP_IFACES, SEEDED as _DP_SEEDED  # noqa: E402
 IFACES.update(_DP_IFACES)
 SEEDED.update(_DP_SEEDED)
+# ID3DXMesh joined after the first checkpoint's interfaces: append it too rather than
+# shifting every synthetic vtable after IDirect3DIndexBuffer8.
+IFACES["ID3DXMesh"] = MESH
 NAMES[:] = list(IFACES)

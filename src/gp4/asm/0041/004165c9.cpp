@@ -1,15 +1,6 @@
 #include <gp4/gp4.h>
+#include <gp4/types/CarDynamicData.h>
 
-struct Unknown_004165c9 {
-    uint8_t Unknown00[0xe];
-    int16_t Unknown0E;
-    uint8_t Unknown10[0x6f - 0x10];
-    uint8_t Flags6F;
-    uint8_t Unknown70[0xb4 - 0x70];
-    int16_t UnknownB4;
-    uint8_t UnknownB6[0xee - 0xb6];
-    int16_t UnknownEE;
-};
 
 static inline uint32_t parityFlag(uint32_t value) {
     uint32_t parity = value & 0xffu;
@@ -41,21 +32,22 @@ static inline uint16_t negate16(uint16_t value) {
     return (uint16_t)(0u - value);
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004165c9
 // Writes word +0xb4 of the record in esi: a magnitude derived from the word difference +0xe against
 // [edi] (limit [0x603920] when it is not below [0x603926], else |[0x63803c] >> 10| between
 // [0x603922] and [0x603920]), zero when [0x638d20] is zero and negated when it is negative.
-void __cdecl FUN_004165c9(gp4::Regs* r) {
-    Unknown_004165c9* self = reinterpret_cast<Unknown_004165c9*>(r->esi);
+void __cdecl Steer_TurnRoundLockAngle_ESI_EDI(gp4::Regs* r) {
+    CarDynamicData* self = reinterpret_cast<CarDynamicData*>(r->esi);
     const int16_t* other = reinterpret_cast<const int16_t*>(r->edi);
 
-    if ((self->Flags6F & 1u) != 0u) {
-        self->UnknownEE = 0x4000;
+    if ((self->digitalControl & 1u) != 0u) {
+        self->throttle = 0x4000;
     }
 
     uint16_t cx = (uint16_t)GP4_GLOBAL(int16_t, 0x00603922);
     uint32_t edx = r->edx;
-    uint16_t dx = (uint16_t)((uint16_t)self->Unknown0E - (uint16_t)*other);
+    uint16_t dx = (uint16_t)((uint16_t)self->unk_00e - (uint16_t)*other);
     if ((int16_t)dx < 0) dx = negate16(dx);
     dx = (uint16_t)(dx << 1);
     if ((int16_t)dx < 0) dx = negate16(dx);
@@ -89,11 +81,11 @@ void __cdecl FUN_004165c9(gp4::Regs* r) {
         flags = negFlags16(ax);
         ax = negate16(ax);
     }
-    self->UnknownB4 = (int16_t)ax;
+    self->steerAfterSH = (int16_t)ax;
 
     r->eax = (r->eax & 0xffff0000u) | ax;
     r->ecx = (r->ecx & 0xffff0000u) | cx;
     r->edx = edx;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x004165c9, FUN_004165c9, "regs(eax:u32, ecx:u32, edx:u32, esi:ptr[0xf8]:bytes, edi:ptr[8]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x004165c9, Steer_TurnRoundLockAngle_ESI_EDI, "regs(eax:u32, ecx:u32, edx:u32, esi:ptr[0xf8]:bytes, edi:ptr[8]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32")

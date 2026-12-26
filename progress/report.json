@@ -1,63 +1,60 @@
 {
-  "accepted_bytes": 838258,
+  "accepted_bytes": 1217618,
   "active_goal": "race",
   "by_region": {
     "R1": {
-      "accepted": 1873,
+      "accepted": 1875,
       "accepted-runtime": 3,
       "deferred": 16,
       "excluded": 3,
-      "todo": 4
+      "todo": 2
     },
     "R2": {
-      "accepted": 1166,
-      "accepted-runtime": 50,
-      "claimed": 4,
-      "deferred": 100,
+      "accepted": 1618,
+      "accepted-runtime": 101,
+      "deferred": 263,
       "excluded": 546,
-      "todo": 670
+      "todo": 8
     },
     "R3": {
-      "accepted": 2574,
-      "accepted-runtime": 251,
-      "deferred": 91,
+      "accepted": 2711,
+      "accepted-runtime": 279,
+      "deferred": 286,
       "excluded": 268,
-      "todo": 369
+      "todo": 9
     },
     "R5": {
-      "accepted": 1047,
-      "accepted-runtime": 16,
-      "deferred": 40,
+      "accepted": 1276,
+      "accepted-runtime": 25,
+      "deferred": 67,
       "excluded": 345,
-      "todo": 266
+      "todo": 1
     },
     "R6": {
       "excluded": 667
     }
   },
   "by_state": {
-    "accepted": 6660,
-    "accepted-runtime": 320,
-    "claimed": 4,
-    "deferred": 247,
+    "accepted": 7480,
+    "accepted-runtime": 408,
+    "deferred": 632,
     "excluded": 4324,
-    "todo": 1309
+    "todo": 20
   },
   "by_track": {
     "asm": {
-      "accepted": 1887,
-      "accepted-runtime": 48,
-      "deferred": 16,
+      "accepted": 1928,
+      "accepted-runtime": 54,
+      "deferred": 33,
       "excluded": 873,
-      "todo": 66
+      "todo": 2
     },
     "c": {
-      "accepted": 4773,
-      "accepted-runtime": 272,
-      "claimed": 4,
-      "deferred": 231,
+      "accepted": 5552,
+      "accepted-runtime": 354,
+      "deferred": 599,
       "excluded": 956,
-      "todo": 1243
+      "todo": 18
     }
   },
   "fence": [],
@@ -65,6 +62,6 @@
   "functions": 12864,
   "game_bytes": 1712439,
   "name_conflicts": 0,
-  "names": 11246,
-  "progress_pct": 48.951
+  "names": 11249,
+  "progress_pct": 71.104
 }

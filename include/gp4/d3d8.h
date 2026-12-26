@@ -48,6 +48,8 @@ struct D3DADAPTER_IDENTIFIER8 {
     GUID_ DeviceIdentifier;
     uint32_t WHQLLevel;
 };
+static_assert(sizeof(D3DADAPTER_IDENTIFIER8) == 1068, "x86 D3DADAPTER_IDENTIFIER8 is 1068 bytes");
+
 struct D3DCAPS8 {
     uint32_t DeviceType, AdapterOrdinal, Caps, Caps2, Caps3, PresentationIntervals, CursorCaps, DevCaps,
         PrimitiveMiscCaps, RasterCaps, ZCmpCaps, SrcBlendCaps, DestBlendCaps, AlphaCmpCaps, ShadeCaps, TextureCaps,

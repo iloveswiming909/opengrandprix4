@@ -1,10 +1,9 @@
-## Now (2026-12-22 night, branch desktop/production-9)
+## Now (2026-12-25, branch desktop/production-10)
 
-Note `docs/SESSION-2026-12-22-desktop-p9.md` (sections 7 and 8: checkpoints p9b and p9c). Open items: `docs/ITEMS.tsv`.
-PR #195 open (origin/main up to #196 merged). Lane B runs up to 8 workers incl. Claude Sonnet fill (`cc`), which share
-the plan limit (measures in `progress/laneb.md`). p9c: lanec-19's three re-accepted; gate mismatches 0x00507a20
-(accepted) and 0x0051d1a8 (accepted-runtime, nightly confirms); deferral sweep requeued 12 and ranked the rest
-(rows 47-52). Item 40 waits on lane A1's capture-read fix. Renamed files need about three nights of nightly regress.
+Note `docs/SESSION-2026-12-25-desktop-p10.md`. Open items: `docs/ITEMS.tsv`.
+Checkpoint p10a: lane A2's #206 merged, 141 local lane B accepts and both rented-machine batches are in. The queue was empty
+on 25 Dec: what is left is mostly deferred on layouts, models and unaccepted callees. Nightlies 23-25 Dec: no new output
+mismatch. Sunday 27 Dec 03:00 is the full regress: nothing touching `gp4re/` or `specs/constants.json` merges after that until it ends.
 
 ## Open decisions (owner)
 

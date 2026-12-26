@@ -15,4 +15,4 @@ void __cdecl Frame_PresentToScreen(gp4::Regs* r) {
         gp4::call_regs(0x00510037, c);
     }
 }
-GP4_IMPL(0x0051d1a8, Frame_PresentToScreen, "regs(eax:u32, ecx:u32, edx:u32) -> (eax, ecx, edx); globals=fuzz:i32; gfields={0x00a6c0fc:ptr[4]:com=IDirect3DDevice8}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0051d1a8, Frame_PresentToScreen, "regs(eax:u32, ecx:u32, edx:u32) -> (eax, ecx, edx); globals=fuzz:i32; gfields={0x00a6c0fc:ptr[4]:com=IDirect3DDevice8}")

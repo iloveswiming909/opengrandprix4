@@ -9,6 +9,7 @@ and the enumeration stub must not shift any existing draw.
 from __future__ import annotations
 
 import hashlib
+import re
 import struct
 import unittest
 
@@ -159,7 +160,8 @@ def legacy_sequence(r: Rig, seed: int) -> bytes:
     pp = r.out()
     trace.append(r.stub("dsound.dll!#11", 0, pp, 0))
     trace.append(r.s.rng.getrandbits(64))         # where the main stream ended up
-    return repr((trace, r.s.log)).encode()
+    # the log's memory tags gained a readable "@size:hex" tail (#206); only the hash is pinned here
+    return re.sub(r"(mem:[0-9a-f]{16})@0x[0-9a-f]+:[0-9a-f]*(?:\.\.\.)?", r"\1", repr((trace, r.s.log))).encode()
 
 
 def legacy_digest(seeds=range(48)) -> str:

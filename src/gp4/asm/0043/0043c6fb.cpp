@@ -1,11 +1,6 @@
 #include <gp4/gp4.h>
+#include <gp4/types/CarDynamicData.h>
 
-struct Unknown_0043c6fb {
-    uint8_t Unknown00[0x1c];
-    uint32_t Unknown1C;        // record address inside the 0x160-byte record array
-    uint8_t Unknown20[0xfd - 0x20];
-    uint8_t UnknownFD;         // count, capped at 10
-};
 
 static inline uint32_t parityFlag(uint32_t value) {
     value &= 0xffu;
@@ -15,16 +10,17 @@ static inline uint32_t parityFlag(uint32_t value) {
     return (value & 1u) == 0u ? 4u : 0u;
 }
 
+// Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x0043c6fb
 // Remaining slots = max(0, 3 * min(UnknownFD, 10) - (record count past the boundary 0x891500)),
 // result = remaining * (0xfa000 / 0x1280 = 216). edx = high dword of the product, ebp = 0x1280,
 // edi = the (clamped) offset from the boundary, or the record address itself below it; ebx is
 // preserved. The flags are those of the final one-operand "imul edx" (pinned oracle model:
 // CF = OF = product does not fit 32 bits, AF = 0, PF/ZF/SF from the low dword).
-void __cdecl FUN_0043c6fb(gp4::Regs* r) {
-    const Unknown_0043c6fb* rec = reinterpret_cast<const Unknown_0043c6fb*>(static_cast<uintptr_t>(r->esi));
+void __cdecl PitTime_EstimateFirstBoxToOwnBox_ESI_RetEAX(gp4::Regs* r) {
+    const CarDynamicData* rec = reinterpret_cast<const CarDynamicData*>(static_cast<uintptr_t>(r->esi));
 
-    uint32_t offset = rec->Unknown1C;
+    uint32_t offset = (*reinterpret_cast<uint32_t*>(const_cast<void*>(static_cast<const void*>(&rec->pSeg))));
     uint32_t pastBoundary = 0;
     if (offset >= GP4_GLOBAL(uint32_t, 0x00891500)) {
         offset -= GP4_GLOBAL(uint32_t, 0x00866f08);
@@ -35,7 +31,7 @@ void __cdecl FUN_0043c6fb(gp4::Regs* r) {
     }
     const uint32_t records = pastBoundary / 0x160u;
 
-    uint32_t level = rec->UnknownFD;
+    uint32_t level = rec->teamIndex_0x0FD;
     if (level > 10u) {
         level = 10u;
     }
@@ -58,4 +54,4 @@ void __cdecl FUN_0043c6fb(gp4::Regs* r) {
     r->edi = offset;
     r->eflags = (r->eflags & ~0x8d5u) | flags;
 }
-GP4_IMPL(0x0043c6fb, FUN_0043c6fb, "regs(esi:ptr[0x105]:bytes) -> (eax, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0043c6fb, PitTime_EstimateFirstBoxToOwnBox_ESI_RetEAX, "regs(esi:ptr[0x105]:bytes) -> (eax, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32")
