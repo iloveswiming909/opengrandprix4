@@ -1,0 +1,9 @@
+{
+  "_about": "Texture-slot record passed as ecx to 0x00463160 Texture_FillSphereMap. The sole caller 0x004a1f30 (inside 0x004a2a00) walks the 0x4c-byte texture records at [manager+0x24] and passes the manager object as the stack argument; the record's texture pointer is at +0x38 and the word whose bit 0x100 gates the fill is at +0x28.",
+  "size": "0x4c",
+  "fields": [
+    {"off": "0x28", "type": "u32", "values": ["0x2", "0x102"]},
+    {"off": "0x38", "type": "ptr", "size": 16, "fill": "com=IDirect3DTexture8{usage=0,pool=1,fmt=0x15|0x16|0x17|0x18|0x31545844|0x32545844|0x33545844|0x34545844|0x35545844}"}
+  ],
+  "_evidence": "At 0x00463160 the entry instruction tests only bit 0x100 of record +0x28 and returns before touching the texture when it is set. GetTextureIndex stores its texture-flags argument in that dword at 0x00450aea. The sole Texture_FillSphereMap caller passes 0x2; 0x102 is another evidenced GetTextureIndex request word and has the gate bit set. Those two words cover the body and early-return paths without inventing unrelated flag bits. At 0x0046317f it loads record +0x38 as an IDirect3DTexture8: the vtable slots used are GetLevelCount (+0x34) and GetSurfaceLevel (+0x3c), and the surface methods GetDesc/LockRect/UnlockRect/Release follow. The texture creation path used by the sole caller passes usage 0 and pool 1 (D3DPOOL_MANAGED in Direct3D 8), so those two seeded COM state keys are pinned. Width, height and level count intentionally remain the COM model's coherent positive-sized seeds, keeping the per-pixel emulation cost bounded while every generated object remains internally consistent. The format choices cover the function's explicit uncompressed/DXT dispatch (0x15/0x16/0x17 and DXT1-5, including the otherwise easy-to-miss DXT2/DXT4 compares) plus 0x18, another lockable uncompressed format the dispatch does not recognise, so its zero-width/no-write edge is covered too."
+}

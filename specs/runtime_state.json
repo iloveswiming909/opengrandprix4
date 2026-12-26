@@ -12,6 +12,11 @@
    "evidence": "D3DX vector-dispatch state. Initialiser 0x578fad writes 'mov dword ptr [0x9e8754],0xffff' at 0x578fc5 before copying the table, clears it with 'and dword ptr [0x9e8754],0' at 0x578fe6, and stores the selected runtime state with the direct writes at 0x57903b (1), 0x579055 (2) or 0x579073 (3). It is coherent CPU-dispatch state paired with the active table, not input shape."
   },
   {
+   "lo": "0x00b2d084",
+   "hi": "0x00b2d08c",
+   "evidence": "D3DX DebugSetMute function-pointer pair for d3d8d.dll (0x00b2d084) and d3d8.dll (0x00b2d088). Texture-format checking 0x0055f4b6 calls the debug-mute wrapper 0x0057908a before and after format selection; the wrapper lazily resolves DebugSetMute and stores the two pointers at 0x005790ed/0x005790cd, then dispatches through either one. In the oracle neither module is loaded, so both keep their image-zero state and no debug call occurs. They are mutable process/runtime state, not independently shapeable input (lane C, 2026-12-22)."
+  },
+  {
    "lo": "0x009ee120",
    "hi": "0x009ee124",
    "evidence": "CRT per-thread-data TLS index. The CRT initialiser 0x5dfe8c calls TlsAlloc at 0x5dfe92 and stores the result with 'mov dword ptr [0x9ee120],eax' at 0x5dfe9b; __getptd 0x5dfef3 passes that index to TlsGetValue/TlsSetValue. A write scan found no other direct writer. The image value -1 is only the pre-startup sentinel."
