@@ -21,8 +21,10 @@ Added when the function calls Win32 (or Bink) imports.
 - The oracle runs the CRT's `_cfltcvt_init` (0x5da8f7) before every case: sprintf %f/%g/%e work.
   Callers of the sprintf at 0x005db088 as `(buf, fmt, arg)` take the buffer as a stack argument:
   `ptr[0x100]:bytes`, not `i32`.
-- Not modelled (PeekMessageA/GetMessageA/DispatchMessageA, others): a case reaching one ends
-  "external". Add `; emu=skip:win32 <Api>` (several: `EndPage+PeekMessageA`; Bink and other
+- PeekMessageA is modelled as an empty queue (returns 0), so a loop waiting for a message never
+  ends: say so in the deferral. GetFullPathNameA and GetPrivateProfile* are not modelled.
+- Not modelled (GetMessageA/DispatchMessageA, others): a case reaching one ends
+  "external". Add `; emu=skip:win32 <Api>` (several: `EndPage+GetMessageA`; Bink and other
   decorated imports by their decorated name, e.g. `_BinkGoto@12`). Each must be an import the
   original's call graph reaches. A skip still compares up to 64 cases: a mismatch or hidden input
   on a case that never reaches the API FAILS; only cases that stop AT the API are left to the

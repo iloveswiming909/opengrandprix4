@@ -57,3 +57,78 @@ unnecessary. Without it the function passes 200/200 cases with full coverage: **
 | 0x0052d897 | not a waiver: the original faults at 0x0053cde1/0x0053cb31, so it needs a menu layout |
 | 0x005b6550 | open: PeekMessageA behind callee 0x005b51d0 |
 | 0x0051b814 | not a waiver: 1,024 palette searches exceed the wall budget |
+
+## 5. Deferral sweep (634 deferrals read)
+
+**Waivers.** 135 rows for 28 functions in `specs/coverage_waivers.tsv`, each checked by the lead against the
+disassembly (jump targets into the waived blocks, the value the branch rests on, or the faulting read). 20 functions
+accepted with their existing source, no model used:
+
+`0x004c3750` `0x00476320` `0x00476450` `0x00477bb0` `0x0047e500` `0x004df540` `0x004e4e90` `0x004e5600` `0x004ea4a0`
+`0x00503780` `0x0050aae4` `0x00516e5b` `0x00517105` `0x00526ac7` `0x005b7260` `0x005bd760` `0x00458850` `0x004c8e00`
+`0x004ca7f0` `0x005b2740`
+
+Refused: `0x005c5ab0` (a virtual call between the clear and the loop could refill the list; not proven) and `0x004fb120`
+(its uncovered blocks come from a shader file without an end token, not only from the dead one).
+
+**Requeued, blocker gone (42).** 33 whose named callee is accepted now, so its spec can be reused; `0x0046d500`,
+`0x004a2a00`, `0x004a9500`, `0x00509ee0` after registering the shared bodies they jump to (`tools/add_starts.py`:
+`0x0046c5b0`, `0x004a1f30`, `0x004a93d0`, `0x004cb7a0`); `0x004f9790`; `0x00475c10` and `0x00536a48` with their waivers in
+place; `0x00471e40` (an `std::string` method like its accepted siblings, so not excluded).
+
+**PeekMessageA is not what the menu functions wait for.** Its model has been in main since 20 December, and the
+machine's workers had it. The menu loop faults in the draw chain or spins in the pump: item 55.
+
+**Liveness (item 53).** Call sites that make ecx/edx live although the compiled caller reads nothing:
+
+| Function | Site | What is counted as a read |
+|---|---|---|
+| `0x00450710` | `0x004a22f3` | `or edx,-1` (the result does not depend on edx) |
+| `0x0044c4c0` | `0x004b09b1` | ecx at a COM stdcall `call [edx+0x18]` |
+| `0x004da6b0` | 19 sites in `0x004e64f0` | `edx & 0xffffff00`: old upper bytes under a byte load |
+
+`0x0046b1a0` is the same family (sites `0x00463606`, `0x00478e7c`) and holds 19 deferrals.
+
+**Blockers, by family** (573 deferrals, 341 KB, after this sweep; families overlap): items 53 and 55 to 60 in `docs/ITEMS.tsv`.
+
+| Family | Functions | Bytes | Item |
+|---|---|---|---|
+| menu loop, message boxes, file dialog | 120 | 20,525 | 55 (C, with A2) |
+| file contents (TGA, GP4MESH, .gpf, scripts) | 42 | 35,833 | 58 (A2) |
+| network link, timer, DirectPlay | 37 | 6,541 | 56 (A2) |
+| uninitialised stack | 27 | 27,352 | 51, 54 (A1) |
+| GetFullPathNameA, GetPrivateProfile* | 23 | 21,158 | 57 (A2) |
+| liveness | 20 | 13,085 | 53 (A1) |
+| dead argument slots | 9 | 10,272 | 59 (A1) |
+| texture-bin/render object layout | `0x00450710` holds 17 | | 60 (C) |
+
+**Item 52, left over:** `0x005b6550` and `0x0052d897` need item 55; `0x005a7740` and `0x005aa570` item 53 or 54;
+`0x0054bf98` a CPUID/AC/ID model (A1); `0x0051b814` a cheaper run; `0x005b18c0` the HeapAlloc index of its second null
+block (`allocfail` 2 to 33 with 4 cases gave nothing inside 60 s each).
+
+## 6. Callee stack fill (follow-up to #206)
+
+#206 filled the undefined bytes below a callee's entry esp by absolute address. A reconstruction's frame is rarely the
+original's size, so the same helper then found different bytes in its uninitialised locals, and correct code failed:
+`0x0047e180`, `0x004cc8b0` and `0x004ce340` had no known mismatch before #206 and failed after it. The fill is now laid
+out from entry esp, with a 0 at every 16th byte so that a string read from an unwritten buffer ends inside it
+(`_callee_fill`, `gp4re/emu.py`). A new test fails on the old fill and passes on the new one.
+
+| Function | Result with the new fill |
+|---|---|
+| `0x0047e180` | 200 of 200 cases pass |
+| `0x004ce340` | trial version: 162 valid cases and 35 captured game states pass, 38 generated cases invalid (allowed next to captured states) |
+| `0x004cc8b0` | trial version only: case 186 still differs |
+
+Sample regress of 80 random accepted C functions on the OLD fill, stopped at 72 when memory ran low: 69 pass;
+`0x005a7ab0` and `0x005aada0` fail on edx, both known since 10 December (`docs/c6/n8-rulings.tsv`, item 53's family);
+`0x0045a490` ran into the 300 s wall clock with other jobs running, no mismatch seen. The sample was not rerun on the
+new fill: Sunday's full regress does that.
+
+Existing candidates dry-run on the new fill, no model used: `0x00503870` and `0x004923d0` (2,106 bytes) pass 200 of 200
+cases. `0x004923d0` needed one spec field: its callee `0x004939e0` takes the device from `0x00a4dc28`, which the spec never
+set (67 cases faulted at `0x00493a8e`). Still a mismatch: `0x004b76b0`, `0x004a58f0`, `0x0049d010`, `0x004d17c0`,
+`0x004c9560`, `0x00490970`. Too little coverage in a run without captured states: `0x004d5140`, `0x0047e740`.
+
+Lane B was paused (`state/INGAME`) from 25 Dec 16:33 until this checkpoint on 26 Dec. #209 was merged without the fill
+fix, so the fix goes in with the next pull request. Accepted at the checkpoint: `0x00503870`, `0x004923d0`, `0x004ce340`.
