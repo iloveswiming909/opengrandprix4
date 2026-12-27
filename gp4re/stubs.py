@@ -16,7 +16,8 @@ modelled APIs have no effect outside memory the oracle already compares:
             CreateFileA, ReadFile, WriteFile, SetFilePointer, GetFileSize, CloseHandle,
             FindFirstFileA, FindNextFileA, FindClose, DeleteFileA, MoveFileA, GetFileAttributesA,
             CreateDirectoryA, SetCurrentDirectoryA, GetCurrentDirectoryA, GetLogicalDrives,
-            GetDriveTypeA
+            GetDriveTypeA, GetFullPathNameA (path arithmetic on the run's current directory),
+            GetPrivateProfileStringA (seeded per file, section and key; a quarter of the keys are missing)
   user32    GetKeyNameTextA, LoadCursorA, SetCursor, ShowCursor, MapVirtualKeyA, MessageBoxA, MessageBoxExA,
             PostMessageA (queued, no effect here), PeekMessageA (always an empty queue)
   gdi32     SelectObject, SetTextColor, SetBkColor, GetTextExtentPoint32A
@@ -137,6 +138,41 @@ class _File:
 
 
 from .com import ComModel, Unsupported, CALLBACK_PENDING   # noqa: E402  (Unsupported: the run is external)
+
+
+def _full_path(name: str, cwd: str) -> "str | None":
+    """The absolute path Win32 gives `name` when the current directory is `cwd` ("C:\\" or "C:\\dir")."""
+    s = name.replace("/", "\\")
+    if not s.strip(" "):
+        return None
+    if s.startswith("\\\\"):                          # UNC and device paths: GP4 has none
+        raise Unsupported(f"GetFullPathNameA of {name!r}")
+    if len(s) >= 2 and s[1] == ":":
+        drive, rest = s[0] + ":", s[2:]
+        if not rest.startswith("\\") and drive.upper() == cwd[:2].upper():
+            rest = cwd[2:].rstrip("\\") + "\\" + rest
+    else:
+        drive, rest = cwd[:2], s
+        if not rest.startswith("\\"):
+            rest = cwd[2:].rstrip("\\") + "\\" + rest
+    out: list[str] = []
+    for part in rest.split("\\"):
+        if part in ("", "."):
+            continue
+        if part == "..":
+            if out:
+                out.pop()
+            continue
+        part = part.rstrip(". ")
+        if part.split(".")[0].upper() in _DOS_DEVICES:
+            raise Unsupported(f"GetFullPathNameA of the device name {part!r}")
+        if part:
+            out.append(part)
+    tail = "\\" if out and rest.endswith("\\") else ""
+    return drive + "\\" + "\\".join(out) + tail
+
+
+_DOS_DEVICES = frozenset(["CON", "PRN", "AUX", "NUL"] + [f"{d}{i}" for d in ("COM", "LPT") for i in range(1, 10)])
 
 
 class ImportStubs:
@@ -713,6 +749,57 @@ class ImportStubs:
             return len(s), (n, self._norm(buf))
         return len(s) + 1, (n, self._norm(buf))
 
+    def full_path_name(self, name, n, buf, p_part):
+        """GetFullPathNameA: pure path arithmetic against the run's current directory, no file access.
+
+        It resolves relative, drive-relative (D:x) and rooted (\\x) names, '.', '..', repeated and forward
+        slashes, and drops the trailing dots and spaces of a component, as Win32 does. The result is the
+        length without the terminator when it fits, else the size needed with it and an untouched buffer.
+        The file part points at the last component, or is NULL when the path ends in a backslash."""
+        text = self._cstring(name)
+        logged = (text, n, self._norm(buf), self._norm(p_part))
+        full = _full_path(text, self.cwd)
+        if full is None:
+            self.last_error = 123                     # ERROR_INVALID_NAME
+            return 0, logged
+        raw = full.encode("latin1")
+        if len(raw) + 1 > n:
+            return len(raw) + 1, logged
+        self._write(buf, raw + b"\0")
+        if p_part:
+            at = raw.rfind(b"\\") + 1
+            self._write(p_part, struct.pack("<I", buf + at if at < len(raw) else 0))
+        return len(raw), logged
+
+    def _ini_value(self, file: str, section: str, key: str) -> "str | None":
+        """The value an .ini file holds for a key, None when it has none. A function of the case seed and
+        the three names (Win32 compares them without case), so a key read twice gives the same value and
+        no other random draw of the case moves."""
+        text = "|".join((str(self.seed), file.replace("/", "\\").lower(), section.strip().lower(), key.strip().lower()))
+        r = random.Random(int.from_bytes(hashlib.sha1(text.encode("latin1", "replace")).digest()[:8], "little"))
+        if r.randrange(4) == 0:
+            return None
+        return r.choice(("0", "1", "2", "3", "-1", "on", "off", "yes", "no", "true", "false", "", "none",
+                         str(r.randrange(1, 100)), str(r.randrange(100, 70_000))))
+
+    def private_profile_string(self, section, key, default, buf, n, file):
+        """GetPrivateProfileStringA for a named section and key. The default loses its trailing blanks, a
+        value that does not fit is cut at n-1 characters, and the result is the length copied."""
+        if not section or not key:
+            raise Unsupported("GetPrivateProfileStringA section or key enumeration is not modelled")
+        names = (self._cstring(section), self._cstring(key))
+        dflt = self._cstring(default) if default else ""
+        path = self._cstring(file)
+        logged = names + (dflt if default else 0, self._norm(buf), n, path)
+        value = self._ini_value(path, *names)
+        if value is None:
+            value = dflt.rstrip(" ")
+        if n == 0:
+            return 0, logged
+        raw = value.encode("latin1")[:n - 1]
+        self._write(buf, raw + b"\0")
+        return len(raw), logged
+
     # user32 / gdi32
     def map_virtual_key(self, code, kind):
         v = ((code * 2654435761 + kind * 40503) >> 9) & 0xFF      # a fixed function of the arguments
@@ -1288,6 +1375,8 @@ STUBS = {
     "kernel32.dll!CreateDirectoryA": (2, ImportStubs.create_directory),
     "kernel32.dll!GetFileAttributesA": (1, ImportStubs.file_attributes),
     "kernel32.dll!GetCurrentDirectoryA": (2, ImportStubs.current_directory),
+    "kernel32.dll!GetFullPathNameA": (4, ImportStubs.full_path_name),
+    "kernel32.dll!GetPrivateProfileStringA": (6, ImportStubs.private_profile_string),
     "user32.dll!MapVirtualKeyA": (2, ImportStubs.map_virtual_key),
     "user32.dll!MessageBoxA": (4, ImportStubs.message_box),
     "user32.dll!MessageBoxExA": (5, ImportStubs.message_box_ex),
