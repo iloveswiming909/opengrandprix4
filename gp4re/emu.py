@@ -2301,8 +2301,9 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
             live_recon = bytes(m.uc.mem_read(orig.esp, len(orig.caller_stack)))
         else:
             live_recon = recon.caller_stack
-        if orig.caller_stack != live_recon:
-            problems.append(caller_stack_difference(orig.esp, orig.caller_stack, live_recon))
+        dead = cmp_set.dead(spec)                    # its own incoming arguments, which no caller reads again
+        if orig.caller_stack[dead:] != live_recon[dead:]:
+            problems.append(caller_stack_difference(orig.esp + dead, orig.caller_stack[dead:], live_recon[dead:]))
         problems += compare_pages(orig.dirty, recon.dirty, pristine_of, spec.tol, frame_neutral=True)
         calls_differ = first_difference(orig.stub_log, recon.stub_log)
         if calls_differ:
@@ -2409,7 +2410,10 @@ def _ni_problems(base: RunResult, variant: RunResult, spec: Spec, entry: dict, v
     if base.st_depth != variant.st_depth or base.fpucw != variant.fpucw:
         problems.append("x87 state changes")
     if len(base.caller_stack) == len(variant.caller_stack):
+        dead = 0 if cmp_set is None else cmp_set.dead(spec)
         for k, (a, b) in enumerate(zip(base.caller_stack, variant.caller_stack)):
+            if k < dead:
+                continue
             changed = (a != base.caller_stack_before[k] or b != variant.caller_stack_before[k])
             if changed and a != b:
                 problems.append(f"caller-stack effect at +{k:#x} changes")
