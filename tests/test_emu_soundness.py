@@ -586,6 +586,25 @@ class OracleSoundnessTests(unittest.TestCase):
         r = self.run_pair(target(0x11), target(0x22), "cdecl() -> u32")
         self.assertEqual(r["status"], "pass", r)
 
+    def test_callee_uninitialised_bytes_do_not_depend_on_the_callers_frame_size(self):
+        # sub esp,N; call reader; add esp,N; ret -- reader: movzx eax, byte [esp-0x40]; ret. The reader
+        # runs 0x30 bytes lower in the reconstruction and must still see the same undefined byte.
+        def target(frame):
+            return (bytes([0x83, 0xEC, frame]) + bytes.fromhex("e804000000") + bytes([0x83, 0xC4, frame, 0xC3])
+                    + bytes.fromhex("0fb64424c0c3"))
+
+        r = self.run_pair(target(0x10), target(0x40), "cdecl() -> u32")
+        self.assertEqual(r["status"], "pass", r)
+
+    def test_callers_own_values_are_not_hidden_by_the_callee_fill(self):
+        # The same reader above its entry esp sees a caller local, which the fill must leave alone.
+        def target(imm):
+            return (bytes.fromhex("83ec10c60424") + bytes([imm]) + bytes.fromhex("e804000000" "83c410c3")
+                    + bytes.fromhex("0fb6442404c3"))
+
+        r = self.run_pair(target(0x11), target(0x22), "cdecl() -> u32")
+        self.assertEqual(r["status"], "fail", r)
+
     def test_failure_carries_generated_input_dump(self):
         original = bytes.fromhex("b801000000c3")     # mov eax,1; ret
         recon = bytes.fromhex("31c0c3")              # xor eax,eax; ret

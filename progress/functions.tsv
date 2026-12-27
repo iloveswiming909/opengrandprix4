@@ -2594,6 +2594,7 @@ addr	end	size	kind	region
 0x0046c36a	0x0046c370	6	game	R2-cpp-renderer
 0x0046c370	0x0046c3ea	122	game	R2-cpp-renderer
 0x0046c3f0	0x0046c59f	431	game	R2-cpp-renderer
+0x0046c5b0	0x0046c805	597	game	R2-cpp-renderer
 0x0046c805	0x0046c810	11	game	R2-cpp-renderer
 0x0046c810	0x0046c8da	202	game	R2-cpp-renderer
 0x0046c8e0	0x0046ca5a	378	game	R2-cpp-renderer
@@ -3137,6 +3138,7 @@ addr	end	size	kind	region
 0x004a19d0	0x004a1d4d	893	game	R2-cpp-renderer
 0x004a1d70	0x004a1e32	194	game	R2-cpp-renderer
 0x004a1e40	0x004a1f2d	237	game	R2-cpp-renderer
+0x004a1f30	0x004a29fe	2766	game	R2-cpp-renderer
 0x004a2a00	0x004a2a1a	2792	game	R2-cpp-renderer
 0x004a2a20	0x004a2a76	86	game	R2-cpp-renderer
 0x004a2a80	0x004a2a8d	13	game	R2-cpp-renderer
@@ -3213,6 +3215,7 @@ addr	end	size	kind	region
 0x004a92c0	0x004a937a	186	game	R2-cpp-renderer
 0x004a9380	0x004a93c7	71	game	R2-cpp-renderer
 0x004a93c7	0x004a93d0	9	game	R2-cpp-renderer
+0x004a93d0	0x004a946e	158	game	R2-cpp-renderer
 0x004a9470	0x004a9500	144	game	R2-cpp-renderer
 0x004a9500	0x004a969b	569	game	R2-cpp-renderer
 0x004a96a0	0x004a97be	286	game	R2-cpp-renderer
@@ -3537,6 +3540,7 @@ addr	end	size	kind	region
 0x004cb590	0x004cb6bd	301	game	R2-cpp-renderer
 0x004cb6c0	0x004cb78a	202	game	R2-cpp-renderer
 0x004cb790	0x004cb795	5	compiler	R2-cpp-renderer
+0x004cb7a0	0x004cb7b0	16	game	R2-cpp-renderer
 0x004cb7b0	0x004cb7b5	5	compiler	R2-cpp-renderer
 0x004cb7c0	0x004cb7c5	5	compiler	R2-cpp-renderer
 0x004cb7d0	0x004cb7ee	30	game	R2-cpp-renderer
