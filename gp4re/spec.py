@@ -36,6 +36,9 @@ Grammar (whitespace-insensitive)::
                # case returns 0, every other allocation succeeds (same stream as allocfail=<n>)
              | allocfail=@<k>,@<k>...  # list: in about half the cases one index of the list, chosen
                # uniformly from the case seed (same stream), is the one HeapAlloc that returns 0
+             | files={<glob>[!]:<content>, ...}   # contents of the files the function opens, instead of
+               # random bytes: buf[N]:{off:type,...} | text[lo..hi]{tok|tok} | empty | <name> of
+               # specs/files/<name>.json; `!`: opens and reads never fail (gp4re/filedata.py)
              | gfields={addr:type, addr*count/stride:type, ...}   # fixed-address game data, applied
                # after globals= (same field grammar as an inline buffer; addresses in writable data)
              | corr={path:op[path,...], ...}   # post-generation correlations between declared inputs;
@@ -137,6 +140,7 @@ class Spec:
     wall: int = 0                     # emu gate wall clock (s) for very heavy routines; 0 = config default
     seed: int = 0
     gfields: list = field(default_factory=list)   # [(addr, count, stride, ArgType)] from gfields={...}
+    files: list = field(default_factory=list)     # [(glob, sure, content)] from files={...} (gp4re/filedata.py)
     corr: list = field(default_factory=list)      # [CorrRule] from corr={...}, applied after generation
     comfail: object = True                        # True, False (comfail=off) or the set of methods that always succeed
     allocfail: int = 0                            # allocfail=<n>: one of the first n HeapAllocs fails in ~half the cases
@@ -634,6 +638,9 @@ def parse(text: str) -> Spec:
                 raise SpecError("allocfail=<n> (one of the first n HeapAlloc calls fails) needs 1 <= n <= 64")
         elif k == "corr":
             spec.corr = _corr_rules(v)
+        elif k == "files":
+            from .filedata import parse as parse_files
+            spec.files = parse_files(v)
         elif k == "gfields":
             if not (v.startswith("{") and v.endswith("}")):
                 raise SpecError("gfields={addr:type, ...} needs braces")

@@ -34,6 +34,7 @@ from unicorn import x86_const as X
 
 from .binary import Binary
 from .spec import FLAG_BITS, GPRS, Arg, ArgType, Spec
+from .filedata import FileRules
 from . import com
 from .stubs import (CALLBACK_TRAP, HEAP_BASE, HEAP_SIZE, VALLOC_BASE, VALLOC_SIZE,
                     ImportStubs, Unsupported, first_difference)
@@ -1832,6 +1833,7 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
         return {"gate": "emu", "status": "fail", "reason": "initialization failed", "problems": init_problems}
     m.stubs.alloc_fail = spec.allocfail
     m.stubs.alloc_fail_pin = spec.allocfail_at
+    m.stubs.file_rules = FileRules(spec.files) if spec.files else None
     if spec.emu_skip and not original_only:
         # A runtime-only exception still runs the comparison on every case that never reaches
         # the unmodelled API: a mismatch (or hidden input) there fails the function; cases the

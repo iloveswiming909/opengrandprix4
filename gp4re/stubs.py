@@ -93,7 +93,7 @@ REG_BASE = 0x00005000                              # handles of keys RegCreateKe
 PRINT_HANDLE_BASE = 0x00006000
 DEVMODEA_SIZE = 0x9C                               # the public Windows-2000 DEVMODEA, without driver data
 MAX_IO = 0x00400000
-CREATE_NEW, CREATE_ALWAYS, TRUNCATE_EXISTING = 1, 2, 5
+CREATE_NEW, CREATE_ALWAYS, OPEN_EXISTING, OPEN_ALWAYS, TRUNCATE_EXISTING = 1, 2, 3, 4, 5
 FT_BASE = 0x01C208FF45C4C000   # 2002-06-01 00:00 UTC as a FILETIME: the wall clock's zero and the CRT start time
 FILETIME_EPOCH_UNIX_DAYS = 134_774   # days from 1601-01-01 (the FILETIME epoch) to 1970-01-01
 
@@ -133,8 +133,9 @@ CALLBACK_TRAP = 0x7FF03800
 
 
 class _File:
-    def __init__(self, data: bytes):
+    def __init__(self, data: bytes, sure: bool = False):
         self.data, self.pos = bytearray(data), 0
+        self.sure = sure                             # files={<glob>!:...}: reads never fail
 
 
 from .com import ComModel, Unsupported, CALLBACK_PENDING   # noqa: E402  (Unsupported: the run is external)
@@ -185,6 +186,7 @@ class ImportStubs:
         self.floor, self.floor_blocks, self.floor_valloc = HEAP_BASE, {}, VALLOC_BASE
         self.com = ComModel(self)
         self.alloc_fail = 0      # spec allocfail=<n>; set after the oracle's init calls
+        self.file_rules = None   # spec files={...}: a filedata.FileRules
         self.alloc_fail_pin = 0  # spec allocfail=@<k>: exactly the k-th HeapAlloc fails (a tuple: one of them)
         self.wall_live = False   # set by Machine.run_init once the oracle's init calls ran (wall clock)
         self.input_blocks: dict[int, int] = {}   # CaseGen @heap inputs, present before the target starts
@@ -522,8 +524,22 @@ class ImportStubs:
         size = r.choice([0, r.randrange(1, 0x40), r.randrange(0x40, 0x1000), r.randrange(0x1000, 0x10000)])
         return r.randbytes(size)
 
+    def _file_rule(self, name: str) -> "tuple[bytes, bool] | None":
+        """(image, never fails) of the spec's files= rule for `name`."""
+        hit = self.file_rules.match(name) if self.file_rules else None
+        return None if hit is None else (self.file_rules.render(hit[0], name.replace("/", "\\").rsplit("\\", 1)[-1],
+                                                                self.seed), hit[1])
+
     def create_file(self, name, access, share, sec, creation, flags, template):
         logged = (self._cstring(name), access, share, self._norm(sec), creation, flags, template)
+        rule = self._file_rule(logged[0]) if creation in (OPEN_EXISTING, OPEN_ALWAYS) else None
+        if rule and (rule[1] or self.rng.randrange(5)):
+            h, self.next_file = self.next_file, self.next_file + 4
+            self.files[h] = _File(rule[0], sure=rule[1])
+            return h, logged
+        if rule:
+            self.last_error = 2                      # ERROR_FILE_NOT_FOUND
+            return INVALID_HANDLE, logged
         if self.rng.randrange(5) == 0:
             self.last_error = 2                      # ERROR_FILE_NOT_FOUND
             return INVALID_HANDLE, logged
@@ -542,7 +558,7 @@ class ImportStubs:
             return 0, logged
         if n > MAX_IO:
             raise Unsupported(f"ReadFile of {n:#x} bytes")
-        if n and self.read_rng.randrange(8) == 0:
+        if n and not f.sure and self.read_rng.randrange(8) == 0:
             self.last_error = ERROR_IO_DEVICE
             if p_read:
                 self._write(p_read, bytes(4))
@@ -690,16 +706,21 @@ class ImportStubs:
             self._write(p_output, self._devmode_for(name))
         return 1, logged
 
-    def _find_data(self, p, name: str) -> None:
+    def _find_data(self, p, name: str, size: "int | None" = None) -> None:
         r = self.rng
         attrs = r.choice([0x20, 0x20, 0x10, 0x01, 0x80])
         times = r.randbytes(24)
         raw = name.encode("latin1")[:259]
-        self._write(p, struct.pack("<I", attrs) + times + struct.pack("<IIII", 0, r.randrange(0x20000), 0, 0)
+        self._write(p, struct.pack("<I", attrs) + times + struct.pack("<IIII", 0, r.randrange(0x20000) if size is None else size, 0, 0)
                     + raw + bytes(260 - len(raw)) + bytes(14) + bytes(2))
 
     def find_first_file(self, pattern, p):
         pat = self._cstring(pattern)
+        if "*" not in pat and "?" not in pat and (rule := self._file_rule(pat)) and rule[1]:
+            h, self.next_find = self.next_find, self.next_find + 4     # one existing file, with its real size
+            self._find_data(p, pat.replace("/", "\\").rsplit("\\", 1)[-1], len(rule[0]))
+            self.finds[h] = []
+            return h, (pat, self._norm(p))
         if self.rng.randrange(5) < 2:
             return INVALID_HANDLE, (pat, self._norm(p))
         base = pat.replace("/", "\\").rsplit("\\", 1)[-1]
@@ -727,7 +748,11 @@ class ImportStubs:
         return (0 if self.rng.randrange(3) == 0 else 1), (self._cstring(path), self._norm(sec))
 
     def file_attributes(self, path):
-        return self.rng.choice([INVALID_HANDLE, 0x10, 0x20, 0x20, 0x80, 0x01]), (self._cstring(path),)
+        name = self._cstring(path)
+        hit = self.file_rules.match(name) if self.file_rules else None
+        if hit and hit[1]:
+            return 0x20, (name,)                     # FILE_ATTRIBUTE_ARCHIVE
+        return self.rng.choice([INVALID_HANDLE, 0x10, 0x20, 0x20, 0x80, 0x01]), (name,)
 
     def move_file(self, src, dst):
         # the fake file system does not track names (create_file gives every open its own seeded
