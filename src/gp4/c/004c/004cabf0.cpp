@@ -1,16 +1,11 @@
 #include <gp4/gp4.h>
+#include <gp4/types/Class_005f0cec.h>
 
-#pragma pack(push, 1)
-struct Unknown_004cabf0 {
-    uint8_t Unknown00[4];
-    void* Child04;
-};
-#pragma pack(pop)
-
-// Runs the empty routine 0x005ae990, then tail-calls 0x004d6c60 on the object at +4 and returns its result.
+// Runs the empty routine 0x005ae990, then tail-calls 0x004d6c60 on the object at +4 and returns
+// its result.
 // FUNCTION: GP4 0x004cabf0
-int __fastcall FUN_004cabf0(Unknown_004cabf0* self, void* /*edx*/) {
+int __fastcall FUN_004cabf0(Class_005f0cec* self, void* /*edx*/) {
     gp4::cdecl_<0x005ae990, void>();
-    return gp4::thiscall_<0x004d6c60, int>(self->Child04);
+    return gp4::thiscall_<0x004d6c60, int>(self->field_004);
 }
-GP4_IMPL(0x004cabf0, FUN_004cabf0, "thiscall(ptr[0x20]:{4:ptr[0x268]:{0:ptr[0x40]:{0xc:u32{=0x0046b3c0}}, 0x24c:u32{=0}}}) -> i32")
+GP4_IMPL(0x004cabf0, FUN_004cabf0, "thiscall(ptr[0x20]:{4:ptr[0x274]:{0:ptr[0x40]:{0xc:u32{=0x005cb680}}, 0x208:nptr[0x10]:{0:ptr[0x40]:{8:u32{=0x005cb680}}}, 0x20c*6/4:nptr[0x10]:{0:ptr[0x40]:{8:u32{=0x005cb680}}}, 0x224:nptr[0x10]:{0:ptr[0x40]:{8:u32{=0x005cb680}}}, 0x228:nptr[0x10]:{0:ptr[0x40]:{8:u32{=0x005cb680}}}, 0x22c:nptr[0x10]:{0:ptr[0x40]:{8:u32{=0x005cb680}}}, 0x238:ptr[0x10]:{0:ptr[0x40]:{0x1c:u32{=0x005a8270}}}, 0x248:nptr[0x10]:{0:ptr[0x40]:{0:u32{=0x005a8270}}}, 0x24c:nptr[0x10]:{0:ptr[0x40]:{0:u32{=0x005a8270}}}, 0x250:nptr[0x10]:{0:ptr[0x40]:{0:u32{=0x005a8270}}}, 0x254:nptr[0x10]:{0:ptr[0x40]:{0:u32{=0x005a8270}}}, 0x26c:u8[0..6]}}) -> i32")
