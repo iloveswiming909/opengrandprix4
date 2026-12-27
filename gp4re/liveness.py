@@ -261,6 +261,7 @@ class Program:
         self.fn = starts                      # start -> (end, kind, style, source)
         self.starts = sorted(starts)
         self.jt = jtables                     # function -> switch targets
+        self.jt_tables: dict[int, dict[int, list[int]]] = {}   # function -> table -> its targets (build() fills it)
         self.image_base, self.image = image
         self.iat = iat or set()                # import address table slots
         self.md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
@@ -542,7 +543,7 @@ class Program:
                     jumps.add(ins.target)
                     todo.append(ins.target)
                 elif ins.kind == "ijmp":
-                    tg = self.switch_targets(fn) or []
+                    tg = self.switch_targets(fn, pc) or []
                     jumps.update(tg)
                     todo += tg
                 if ins.kind in ("ret", "stop", "jmp", "ijmp", "ijmp_iat"):
@@ -664,7 +665,7 @@ class Program:
                     else:
                         return 0
                 if k == "ijmp":
-                    tg = self.switch_targets(fn)
+                    tg = self.switch_targets(fn, pc)
                     if not tg:
                         return 0
                     todo += [(t, lo, hi) for t in tg]
@@ -700,7 +701,16 @@ class Program:
         return f in self.fn and (self.fn[f][1] in LIB_KINDS or f in self.lib_rows or
                                  (in_lib(f) and self.fn[f][1] not in ("data", "compiler")))
 
-    def switch_targets(self, fn: int) -> list[int] | None:
+    def switch_targets(self, fn: int, pc: int) -> list[int] | None:
+        """Where the indirect jump at pc goes: the entries of the table it names (`jmp [reg*4 + table]`),
+        or of all of fn's tables when that one is not known. Mixing the tables would carry a register one
+        switch sets into the cases of another."""
+        own = self.jt_tables.get(fn)
+        if own:
+            i = next(self.md.disasm(self.read(pc, 16), pc), None)
+            m = i.operands[0].mem if i and i.operands and i.operands[0].type == X.X86_OP_MEM else None
+            if m and not m.base and m.index and m.scale == 4 and m.disp & 0xFFFFFFFF in own:
+                return own[m.disp & 0xFFFFFFFF]
         return self.jt.get(fn)
 
     # ---------------------------------------------------------------- per-function summaries
@@ -795,7 +805,7 @@ class Program:
                     result &= w
                     break
                 elif ins.kind == "ijmp":
-                    tg = self.switch_targets(h)
+                    tg = self.switch_targets(h, pc)
                     if not tg:
                         result &= w
                         break
@@ -953,7 +963,7 @@ class Program:
                     b |= ALL & ~w
                     break
                 elif k == "ijmp":
-                    tg = self.switch_targets(fn)
+                    tg = self.switch_targets(fn, pc)
                     if not tg:
                         self.exits["indirect jmp"] += 1
                         a |= ALL & ~w
@@ -999,7 +1009,7 @@ class Program:
                     elif ins.kind == "jcc":
                         todo.append(ins.target)
                     elif ins.kind == "ijmp":
-                        todo += self.switch_targets(f) or []
+                        todo += self.switch_targets(f, pc) or []
                         break
                     elif ins.kind == "ijmp_iat":
                         break
@@ -1153,9 +1163,11 @@ def build(con=None) -> dict:
     fn = {r[0]: (r[1], r[2], r[3] or "", r[4] or "") for r in
           con.execute("SELECT addr, end_addr, kind, style, source FROM functions")}
     jt: dict[int, list[int]] = {}
+    tables: dict[int, dict[int, list[int]]] = {}
     for f, table, n in con.execute("SELECT addr, table_addr, n FROM jtables"):
         try:
-            jt.setdefault(f, []).extend(struct.unpack("<%dI" % n, gb.read(table, 4 * n)))
+            tables.setdefault(f, {})[table] = list(struct.unpack("<%dI" % n, gb.read(table, 4 * n)))
+            jt.setdefault(f, []).extend(tables[f][table])
         except Exception:
             pass
     lo = min(s.va for s in gb.sections)
@@ -1169,6 +1181,7 @@ def build(con=None) -> dict:
     p = Program(gb.read, fn, jt, (lo, bytes(image)), set(gb.imports))
     p.ret_pop = {a: rp or 0 for a, rp in con.execute("SELECT addr, ret_pop FROM functions")}
     p.lib_rows, p.fragments = ledger_view(con, fn)
+    p.jt_tables = tables
     p.solve()
     p.second_pass()
     res = p.solve()

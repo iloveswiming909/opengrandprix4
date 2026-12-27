@@ -1283,6 +1283,7 @@ def replay_differential(gp4: Binary, dll: Binary, rec, spec, sessions, *, fpucw:
                 "replay_reasons": {"init failed": 1}, "coverage": None}
     m.stubs.alloc_fail = spec.allocfail
     m.stubs.alloc_fail_pin = spec.allocfail_at
+    m.stack_fill = spec.stackfill
     m.stubs.file_rules = FileRules(spec.files) if spec.files else None
 
     cov, cov_extra = _coverage(gp4, rec.addr, function_starts)
