@@ -18,7 +18,10 @@ a part is an object with one of these keys:
                       {"at": "<mark>"} (the file offset of a mark, also of a later one; "add": n shifts it);
                       "as": "<variable>" remembers the value, "n": <count> repeats the field
     "text": a string or a list of choices       "bytes": <count>, random        "zero": <count>
-    "mark": "<name>", this offset               "repeat": <count>, "parts": [...]
+    "dec": like an integer field, written in decimal ("real": with a fraction)
+    "cstr": <address of a string in GP4.exe>, with "stride" and "index" (a count): entry of a string table,
+                      so a script names the game's own keywords without a copy of them in the repository
+    "mark": "<name>", this offset               "repeat": <count>, "parts": [...], "as": the index
     "choice": [[parts], [parts], ...]           "pad": n, zeros up to a multiple of n
     "image": "tga" with "w", "h", "bpp" (counts), a top-left uncompressed TGA
 
@@ -36,7 +39,8 @@ from pathlib import Path
 NUM = {"u8": "<B", "i8": "<b", "u16": "<H", "i16": "<h", "u32": "<I", "i32": "<i", "f32": "<f"}
 MAX_FILE = 0x100000
 SPECS = Path(__file__).resolve().parent.parent / "specs" / "files"
-_PARTS = {"text", "bytes", "zero", "mark", "repeat", "choice", "pad", "image"} | set(NUM)
+_PARTS = {"text", "bytes", "zero", "mark", "repeat", "choice", "pad", "image", "dec", "real",
+          "cstr"} | set(NUM)
 
 
 def _int(v) -> int:
@@ -46,8 +50,9 @@ def _int(v) -> int:
 class _Image:
     """One rendering of a JSON image."""
 
-    def __init__(self, rng: random.Random):
+    def __init__(self, rng: random.Random, cstr=None):
         self.rng, self.out, self.vars, self.marks, self.later = rng, bytearray(), {}, {}, []
+        self.cstr = cstr                             # address -> string of the loaded image
 
     def count(self, v) -> int:
         if isinstance(v, list):
@@ -98,8 +103,17 @@ class _Image:
         elif k == "pad":
             self.out += bytes(-len(self.out) % _int(v))
         elif k == "repeat":
-            for _ in range(self.count(v)):
+            for i in range(self.count(v)):
+                if "as" in p:
+                    self.vars[p["as"]] = i
                 self.parts(p["parts"])
+        elif k in ("dec", "real"):
+            x = self.number(v, k == "real")
+            if "as" in p:
+                self.vars[p["as"]] = x
+            self.out += (f"{x:.4f}" if k == "real" else str(int(x))).encode()
+        elif k == "cstr":
+            self.out += self.cstr(_int(v) + _int(p.get("stride", 0)) * self.count(p.get("index", 0))).encode("latin1")
         elif k == "choice":
             self.parts(r.choice(v))
         else:
@@ -124,8 +138,8 @@ def _pack(kind: str, x) -> bytes:
     return (int(x) & ((1 << 8 * size) - 1)).to_bytes(size, "little")
 
 
-def render_json(d: dict, rng: random.Random) -> bytes:
-    im = _Image(rng)
+def render_json(d: dict, rng: random.Random, cstr=None) -> bytes:
+    im = _Image(rng, cstr)
     im.parts(d["parts"])
     out = im.finish()
     if (n := _int(d.get("truncate", 0))) and rng.randrange(n) == 0:
@@ -192,12 +206,12 @@ class FileRules:
                 return i, sure
         return None
 
-    def render(self, i: int, name: str, seed: int) -> bytes:
+    def render(self, i: int, name: str, seed: int, cstr=None) -> bytes:
         """The image of `name` under rule i: a stream of its own, so no other draw of the case moves."""
         rng = random.Random(f"{seed}|{i}|{name.lower()}")
         c = self.rules[i][2]
         if c[0] == "json":
-            return render_json(self.json[c[1]], rng)
+            return render_json(self.json[c[1]], rng, cstr)
         if c[0] == "text":
             return _text(c[1], c[2], c[3], rng)
         if c[0] == "buf":

@@ -96,7 +96,7 @@ ASM_REGIONS = ((0x401000, 0x446160), (0x510000, 0x560000))
 LIB_REGIONS = ((0x560000, 0x5A4000), (0x5DA800, 0x5F0000))
 D3DX_LO = 0x55B000      # D3DX vector, matrix and texture helpers at the end of R3 (rows the ledger excludes as library)
 LIB_KINDS = {"crt", "crt?", "lib?", "libpng", "libpng?", "zlib", "zlib?", "d3dx", "d3dx?"}
-BUDGET = 3000           # (pc, written) states per walk
+BUDGET = 12000          # (pc, written) states per walk
 DEAD_ARGS_MAX = 0x100   # bytes of incoming arguments dead_args looks at
 VERSION = 18
 
@@ -848,13 +848,16 @@ class Program:
         """(A, B) from `start` inside function `fn` [fn, end): read-before-write, and unwritten at a ret."""
         a = b = 0
         asm = not self.compiled(fn)
-        todo, seen, budget = [(start, 0)], set(), BUDGET
+        todo, budget = [(start, 0)], BUDGET
+        seen: dict[tuple[int, int], list[int]] = {}
         while todo:
             pc, w = todo.pop()
             while True:
-                if (pc, w) in seen:
+                # a visit with the same pushes and no more written than now found every read this one can
+                low, visits = w & ALL, seen.setdefault((pc, w & ~ALL), [])
+                if any(not v & ~low for v in visits):
                     break
-                seen.add((pc, w))
+                visits.append(low)
                 budget -= 1
                 if pc == end and pc in self.fn and budget >= 0:   # falls into the next start: a tail call
                     a |= self.live_in(pc) & ~w

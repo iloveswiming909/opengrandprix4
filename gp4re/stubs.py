@@ -528,7 +528,7 @@ class ImportStubs:
         """(image, never fails) of the spec's files= rule for `name`."""
         hit = self.file_rules.match(name) if self.file_rules else None
         return None if hit is None else (self.file_rules.render(hit[0], name.replace("/", "\\").rsplit("\\", 1)[-1],
-                                                                self.seed), hit[1])
+                                                                self.seed, self._cstring), hit[1])
 
     def create_file(self, name, access, share, sec, creation, flags, template):
         logged = (self._cstring(name), access, share, self._norm(sec), creation, flags, template)
