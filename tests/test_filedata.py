@@ -70,6 +70,12 @@ class Content(unittest.TestCase):
         with self.assertRaises(ValueError):
             F.render_json({"parts": [{"u8": 1, "text": "a"}]}, random.Random(0))
 
+    def test_script_parts(self):
+        d = {"parts": [{"text": "v "}, {"dec": 2}, {"repeat": 3, "as": "i", "parts": [
+            {"text": "\n"}, {"real": 0.5}, {"text": " ;"}, {"cstr": "0x100", "stride": 16, "index": "i"}]}]}
+        self.assertEqual(F.render_json(d, random.Random(0), lambda a: f"k{a:x}"),
+                         b"v 2\n0.5000 ;k100\n0.5000 ;k110\n0.5000 ;k120")
+
     def test_tga(self):
         b = F.render_json({"parts": [{"image": "tga", "w": 4, "h": 2, "bpp": 32}]}, random.Random(1))
         self.assertEqual((len(b), b[2], struct.unpack_from("<HH", b, 12), b[16]), (18 + 32, 2, (4, 2), 32))

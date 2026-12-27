@@ -866,7 +866,9 @@ class Program:
                 ins = self.insn(pc) if fn <= pc < end else None
                 if budget < 0 or ins is None:
                     self.exits["outside" if ins is None else "budget"] += 1
-                    return a | (ALL & ~w), b | (ALL & ~w)   # unknown continuation: everything unwritten
+                    a |= ALL & ~w                   # unknown continuation: everything unwritten on this path;
+                    b |= ALL & ~w                   # the other paths still count
+                    break
                 reads, writes, k = ins.reads, ins.writes, ins.kind
                 if not asm and ins.mn == "push":
                     reads = self._narrow_push(reads, w)
@@ -942,7 +944,8 @@ class Program:
                             b |= ALL & ~(w | self.must_write(t))
                         else:
                             self.exits["jump into a function"] += 1
-                            return a | (ALL & ~w), b | (ALL & ~w)
+                            a |= ALL & ~w
+                            b |= ALL & ~w
                         if k == "jmp":
                             break
                 elif k == "ijmp_iat":               # a Win32 import reads its stack args and saves
@@ -953,7 +956,9 @@ class Program:
                     tg = self.switch_targets(fn)
                     if not tg:
                         self.exits["indirect jmp"] += 1
-                        return a | (ALL & ~w), b | (ALL & ~w)
+                        a |= ALL & ~w
+                        b |= ALL & ~w
+                        break
                     todo += [(t, w) for t in tg]
                     break
                 pc += ins.size

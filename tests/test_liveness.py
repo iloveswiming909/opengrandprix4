@@ -353,6 +353,11 @@ class TestConstantLoadsAndCom(unittest.TestCase):
         p.lib_rows = frozenset({0x402000})
         self.assertFalse(p.live_in(0x402000) & L.BIT["ecx"])
 
+    def test_an_unknown_exit_keeps_the_other_paths(self):
+        # je +7: mov ecx, 1; jmp eax (unknown) | push ecx; pop ecx; mov [DATA], ecx: ecx is read on one path
+        self.assertIn("ecx", self.ecx_edx(b"\x74\x07", b"\xb9\x01\x00\x00\x00\xff\xe0", store(1), RET))
+        self.assertIn("ecx", self.ecx_edx(b"\x75\x07", b"\xb9\x01\x00\x00\x00\xff\xe0", store(1), RET))
+
     def test_com_method_call_reads_no_register(self):
         # mov eax,[esi+0x30]; push eax; mov edx,[eax]; call [edx+0x18]
         self.assertEqual(self.ecx_edx(b"\x8b\x46\x30\x50\x8b\x10\xff\x52\x18", RET), set())
