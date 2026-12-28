@@ -655,6 +655,33 @@ class OracleSoundnessTests(unittest.TestCase):
                               "cdecl() -> u32")
             self.assertEqual(r["status"], "fail", (imm, r))
 
+    def test_a_replay_fills_only_its_captured_stacks_dead_bytes(self):
+        from gp4re.emu import PAGE, STACK_LO, Machine
+        m = Machine.__new__(Machine)
+        esp = 0x001AE100
+        m.frame_floor = None                                        # not a replay case: captured bytes stay
+        self.assertEqual(m._fill_from(esp, PAGE), esp)
+        m.frame_floor = 0x001A0000
+        self.assertEqual(m._fill_from(esp, PAGE), esp - PAGE)
+        m.frame_floor = 0x001AE000                                  # captured memory may lie right under it
+        self.assertEqual(m._fill_from(esp, PAGE), 0x001AE000)
+        m.frame_floor = 0x001AF000
+        self.assertEqual(m._fill_from(esp, PAGE), esp)
+        self.assertEqual(m._fill_from(STACK_LO + 0x100, PAGE), STACK_LO)
+
+    def test_a_leftover_frame_pointer_in_ecx_or_edx_is_neutral_only_below_the_entry_esp(self):
+        from gp4re.emu import STACK_LO, RunResult, dead_frame_pair
+        a, b = RunResult("ok", entry_esp=STACK_LO + 0x1000), RunResult("ok", entry_esp=STACK_LO + 0xFFC)
+        dead, live = STACK_LO + 0xF00, STACK_LO + 0x1004
+        self.assertTrue(dead_frame_pair("edx", a, dead, b, dead - 0x40))
+        self.assertFalse(dead_frame_pair("eax", a, dead, b, dead - 0x40))
+        self.assertFalse(dead_frame_pair("edx", a, live, b, dead))             # an address of the caller's frame
+        self.assertFalse(dead_frame_pair("edx", a, dead, b, live))
+        self.assertFalse(dead_frame_pair("edx", a, dead, b, 0))
+        low = RunResult("ok", entry_esp=0x1AE000)                              # a replay
+        self.assertFalse(dead_frame_pair("edx", low, 0x1ADF56, low, 0x1ADE3E))
+        self.assertTrue(dead_frame_pair("edx", low, 0x1ADF56, low, 0x1ADE3E, 0x1A0000))
+
     def test_stackfill_pins_the_byte(self):
         code = bytes.fromhex("83ec100fb644240483c410c3")
         want = bytes.fromhex("b820000000c3")                        # mov eax, 0x20; ret

@@ -175,6 +175,12 @@ class SummaryRuleTests(unittest.TestCase):
         self.assertEqual(res["overall"], "fail", res)
         self.assertIn("emu-inconclusive", res["failed"])
 
+    def test_little_coverage_without_a_skip_fails(self):
+        few = {"reason": "insufficient target-body coverage", "coverage": {"blocks_hit": 3, "blocks_total": 132}}
+        self.assertEqual(self.summarize(self.emu(**few))["overall"], "fail")
+        half = {**few, "coverage": {"blocks_hit": 66, "blocks_total": 132}}
+        self.assertEqual(self.summarize(self.emu(**half))["overall"], "pass-pending-runtime")
+
     def test_unmodelled_import_with_coverage_is_pending(self):
         res = self.summarize(self.emu(coverage={"blocks_hit": 5, "blocks_total": 6}))
         self.assertEqual(res["overall"], "pass-pending-runtime", res)

@@ -1036,7 +1036,10 @@ class ComModel:
         if m.ret == "hr":
             inject = (self.failures if isinstance(self.failures, bool)
                       else name not in self.failures and m.name not in self.failures)
-            ok = not (m.fails and inject and rng.randrange(m.rate) == 0)
+            forced = not isinstance(self.failures, bool) and ("!" + name in self.failures or "!" + m.name in self.failures)
+            if forced and not m.fails:
+                raise Unsupported(f"comfail=fail:{m.name}: the model has no failure code for it")
+            ok = not (m.fails and (forced or inject and rng.randrange(m.rate) == 0))
             eax = S_OK if ok else rng.choice(m.fails)
         else:
             ok = True

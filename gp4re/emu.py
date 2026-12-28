@@ -331,6 +331,7 @@ class Machine:
         self.recon_code = [(s.va, s.end) for s in dll.sections if s.executable] if dll else []
         self.stack_fill: int | None = None        # spec stackfill=<byte>; None: a byte per case
         self.own_fill = 0
+        self.frame_floor: int | None = None       # a replay's captured stack: its frames may use [floor, esp)
         self.target = 0                           # the function under test in the current run
         if dll:
             self.sample_ranges += [(s.va, s.end) for s in dll.sections if s.executable]
@@ -501,6 +502,13 @@ class Machine:
         self._call_insn_cache[address] = hit
         return hit
 
+    def _fill_from(self, esp: int, n: int) -> int:
+        """Lowest address of the n dead bytes below esp that a fill may write (esp: none). On a captured
+        stack only what the replay leaves out of its comparison, never captured memory under it."""
+        if STACK_LO <= esp <= STACK_LO + STACK_SIZE:
+            return max(STACK_LO, esp - n)
+        return esp if self.frame_floor is None else min(esp, max(self.frame_floor, esp - n))
+
     def _fill_callee_frame(self, callee: int) -> None:
         """Make the bytes below a callee's entry esp the same uninitialised fill in every run.
 
@@ -511,9 +519,7 @@ class Machine:
         reconstruction holds part of the target's own frame, so it gets that frame's byte.
         """
         esp = self.uc.reg_read(X.UC_X86_REG_ESP)
-        if not (STACK_LO <= esp <= STACK_LO + STACK_SIZE):
-            return
-        lo = max(STACK_LO, esp - PAGE)
+        lo = self._fill_from(esp, PAGE)
         if lo < esp:
             own = callee == self.target or any(a <= callee < b for a, b in self.recon_code)
             self.uc.mem_write(lo, bytes([self.own_fill]) * (esp - lo) if own else _CALLEE_FILL[PAGE - (esp - lo):])
@@ -733,7 +739,7 @@ class Machine:
         for k, v in enumerate(st_in):
             uc.mem_write(ST_IN + 8 * k, struct.pack("<d", v))
         esp = stack_top - 0x1000 - _align(len(stack), 16) if esp_at is None else esp_at   # [capture-replay patch]
-        lo = max(STACK_LO, esp - OWN_FRAME_FILL)   # [capture-replay patch]
+        lo = self._fill_from(esp, OWN_FRAME_FILL)
         self.own_fill = _uninit_byte(self.stubs.seed) if self.stack_fill is None else self.stack_fill
         uc.mem_write(lo, bytes([self.own_fill]) * (esp - lo))
         self.mark_dirty(lo, esp - lo)
@@ -1483,6 +1489,14 @@ def _mask_stack_pointer_pair(pa: bytes, pb: bytes) -> tuple[bytes, bytes]:
     return bytes(outa), bytes(outb)
 
 
+def dead_frame_pair(r: str, orig: "RunResult", va: int, recon: "RunResult", vb: int, floor: int | None = None) -> bool:
+    """Both runs left an address of their own finished frames in ecx or edx (a C library routine's pointer
+    to one of its locals): below the entry esp, so nothing there outlives the call, and the two frames are
+    laid out differently. The register counterpart of _mask_stack_pointer_pair; eax is a return value."""
+    lo = STACK_LO if STACK_LO <= orig.entry_esp <= STACK_LO + STACK_SIZE else floor
+    return r in ("ecx", "edx") and lo is not None and lo <= va < orig.entry_esp and lo <= vb < recon.entry_esp
+
+
 def compare_pages(a: dict[int, bytes], b: dict[int, bytes], pristine_of, tol: float,
                   frame_neutral: bool = False) -> list[str]:
     diffs = []
@@ -2225,7 +2239,7 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
             for k, r in enumerate(GPRS):
                 rv = struct.unpack_from("<I", out_block, 4 * k)[0]
                 bits = cmp_set.regs.get(r, 0)        # live bits only: no caller reads the rest
-                if (rv ^ orig.regs[r]) & bits:
+                if (rv ^ orig.regs[r]) & bits and not dead_frame_pair(r, orig, orig.regs[r], recon, rv):
                     problems.append(f"{r}: original {orig.regs[r]:#010x} vs reconstruction {rv:#010x}"
                                     + ("" if bits == 0xFFFFFFFF else f" (live bits {bits:#010x})"))
             xout_mask = struct.unpack_from("<I", out_block, 0x10C)[0]
@@ -2279,7 +2293,7 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
                     problems.append(f"callee-saved {r}: original {orig.regs[r]:#010x} vs reconstruction {recon.regs[r]:#010x}")
             for r in ("eax", "ecx", "edx"):   # scratch bits some caller reads after the call (C6)
                 bits = cmp_set.regs.get(r, 0)
-                if (orig.regs[r] ^ recon.regs[r]) & bits:
+                if (orig.regs[r] ^ recon.regs[r]) & bits and not dead_frame_pair(r, orig, orig.regs[r], recon, recon.regs[r]):
                     problems.append(f"{r} (read by a caller, live bits {bits:#010x}"
                                     + (", restored by the hook" if r in cmp_set.restore else "")
                                     + f"): original {orig.regs[r]:#010x} vs reconstruction {recon.regs[r]:#010x}")

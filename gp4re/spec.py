@@ -29,6 +29,8 @@ Grammar (whitespace-insensitive)::
              | comfail=off[:<Method>[+<Method>...]]   # no injected COM failures (for the named methods
                # only, e.g. off:IDirect3DDevice8::CreateVertexBuffer or off:CreateVertexBuffer): for code that ignores an HRESULT and would
                # crash on a failed call (a failure is then outside the domain the original survives)
+             | comfail=fail:<Method>[+<Method>...]   # these always fail (both forms: off:A+B,fail:C): keeps a
+               # case out of an expensive or unmodelled path behind a successful creation
              | allocfail=<n>   # in about half the cases one of the first n HeapAlloc calls of the case
                # returns 0 (allocfail=1: the first), so null-allocation branches are reachable; off by
                # default (production 1, wave 1 checkpoint)
@@ -146,7 +148,8 @@ class Spec:
     stackfill: int | None = None                  # stackfill=<byte>: every case's uninitialised locals hold it
     files: list = field(default_factory=list)     # [(glob, sure, content)] from files={...} (gp4re/filedata.py)
     corr: list = field(default_factory=list)      # [CorrRule] from corr={...}, applied after generation
-    comfail: object = True                        # True, False (comfail=off) or the set of methods that always succeed
+    comfail: object = True                        # True, False (comfail=off) or the set of methods that always
+                                                  # succeed; `!<Method>` in the set always fails
     allocfail: int = 0                            # allocfail=<n>: one of the first n HeapAllocs fails in ~half the cases
     allocfail_at: object = 0                      # allocfail=@<k>: exactly the k-th HeapAlloc fails in ~half the cases;
                                                   # allocfail=@<k>,@<k>...: a tuple, one of them fails in ~half
@@ -620,10 +623,15 @@ def parse(text: str) -> Spec:
                 spec.comfail = True
             elif v == "off":
                 spec.comfail = False
-            elif v.startswith("off:") and re.fullmatch(r"[A-Za-z0-9_]+(::[A-Za-z0-9_]+)?(\+[A-Za-z0-9_]+(::[A-Za-z0-9_]+)?)*", v[4:]):
-                spec.comfail = frozenset(v[4:].split("+"))
             else:
-                raise SpecError("comfail=on|off|off:<Method>[+<Method>...]")
+                names: set[str] = set()
+                for part in v.split(","):
+                    kind, _, rest = part.strip().partition(":")
+                    if kind not in ("off", "fail") or not re.fullmatch(
+                            r"[A-Za-z0-9_]+(::[A-Za-z0-9_]+)?(\+[A-Za-z0-9_]+(::[A-Za-z0-9_]+)?)*", rest):
+                        raise SpecError("comfail=on|off|off:<Method>[+<Method>...]|fail:<Method>[+<Method>...]")
+                    names |= {n if kind == "off" else "!" + n for n in rest.split("+")}
+                spec.comfail = frozenset(names)
         elif k == "allocfail" and v.startswith("@"):
             parts = [p.strip() for p in v.split(",")]
             if not all(p.startswith("@") for p in parts):
