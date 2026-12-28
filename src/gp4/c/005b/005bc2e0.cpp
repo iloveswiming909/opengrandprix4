@@ -12,12 +12,15 @@ struct Unknown_005bc2e0 {
 #pragma pack(pop)
 
 // Clears the dwords at +0, +0x20, +0x24 and +0x28 and returns the object.
+// Callers can read more than eax after the call, so the outputs are the registers the original leaves.
 // FUNCTION: GP4 0x005bc2e0
-Unknown_005bc2e0* __fastcall FUN_005bc2e0(Unknown_005bc2e0* self, void* /*edx*/) {
+void __cdecl FUN_005bc2e0(gp4::Regs* r) {
+    Unknown_005bc2e0* self = reinterpret_cast<Unknown_005bc2e0*>(r->ecx);
     self->Field20 = 0;
     self->Field00 = 0;
     self->Field24 = 0;
     self->Field28 = 0;
-    return self;
+    r->eax = r->ecx;
+    r->ecx = 0;
 }
-GP4_IMPL(0x005bc2e0, FUN_005bc2e0, "thiscall(ptr[0x100]:bytes) -> i32")
+GP4_IMPL(0x005bc2e0, FUN_005bc2e0, "regs(ecx:ptr[0x100]:bytes) -> (eax, ecx)")
