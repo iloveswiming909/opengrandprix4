@@ -98,7 +98,7 @@ D3DX_LO = 0x55B000      # D3DX vector, matrix and texture helpers at the end of 
 LIB_KINDS = {"crt", "crt?", "lib?", "libpng", "libpng?", "zlib", "zlib?", "d3dx", "d3dx?"}
 BUDGET = 12000          # (pc, written) states per walk
 DEAD_ARGS_MAX = 0x100   # bytes of incoming arguments dead_args looks at
-VERSION = 19
+VERSION = 20
 # Arguments of the Win32 imports the hand-written code calls (all stdcall: the import removes them). The same
 # counts as gp4re/stubs.py where a model exists; an import that is not listed may consume every tracked slot.
 IMPORT_ARGS = {
@@ -644,24 +644,33 @@ class Program:
     def _first_stack_read(self, start: int, fn: int) -> int:
         """The lowest offset from esp at `start` (just after a call) that some path of compiled `fn` reads
         or takes the address of. esp is tracked as an interval: after an indirect call the callee may have
-        popped any of the slots pushed since."""
+        popped any of the slots pushed since (an import pops what IMPORT_ARGS says). A dword slot that this path
+        overwrote (`over`, one bit each) while esp was known exactly no longer holds the callee's leftovers, so
+        reading it is no read of them; taking an address always is."""
         end, low, budget = self.fn[fn][0], DEAD_ARGS_MAX, BUDGET
-        todo, seen = [(start, 0, 0)], set()
+        todo, seen = [(start, 0, 0, 0)], {}
         while todo:
-            pc, lo, hi = todo.pop()
-            while lo < DEAD_ARGS_MAX and (pc, lo, hi) not in seen:
-                seen.add((pc, lo, hi))
+            pc, lo, hi, over = todo.pop()
+            while lo < DEAD_ARGS_MAX and not any(m & over == m for m in seen.get((pc, lo, hi), ())):
+                seen.setdefault((pc, lo, hi), []).append(over)    # fewer overwritten slots cover more
                 budget -= 1
                 ins = self.insn(pc) if fn <= pc < end else None
                 if budget < 0 or ins is None or lo < -0x1000:
                     return 0
                 i = next(self.md.disasm(self.read(pc, 16), pc), None)
-                mn, k = ins.mn, ins.kind
+                mn, k, killed = ins.mn, ins.kind, 0
                 for n, o in enumerate(i.operands):
                     if o.type == X.X86_OP_MEM and X.X86_REG_ESP in (o.mem.base, o.mem.index):
                         if mn in ("mov", "fstp", "fst") and n == 0 and o.size == 4 and o.mem.base == X.X86_REG_ESP \
                                 and not o.mem.index:
+                            wrote = lo + o.mem.disp
+                            if lo == hi and 0 <= wrote < DEAD_ARGS_MAX and not wrote % 4:
+                                killed |= 1 << (wrote // 4)
                             continue                 # a whole dword overwritten
+                        at = lo + o.mem.disp
+                        if lo == hi and at >= 0 and mn != "lea" and not o.mem.index and at + o.size <= DEAD_ARGS_MAX \
+                                and all(over >> b & 1 for b in range(at // 4, (at + max(o.size, 1) - 1) // 4 + 1)):
+                            continue                 # only slots this path overwrote
                         if hi + o.mem.disp >= 0:
                             low = min(low, max(0, lo + o.mem.disp))
                     elif o.type == X.X86_OP_REG and o.reg == X.X86_REG_ESP and not ins.esp_adj:
@@ -671,13 +680,17 @@ class Program:
                             low = min(low, max(0, lo))
                 if not low:
                     return 0
+                over |= killed
                 if ins.esp_adj:
                     lo, hi = lo + ins.esp_adj, hi + ins.esp_adj
                 elif mn == "push":
                     lo, hi = lo - i.operands[0].size, hi - i.operands[0].size
+                    if lo == hi and 0 <= lo < DEAD_ARGS_MAX and not lo % 4 and i.operands[0].size == 4:
+                        over |= 1 << (lo // 4)
                 elif mn == "pop":
+                    fresh = lo == hi and 0 <= lo < DEAD_ARGS_MAX and not lo % 4 and over >> (lo // 4) & 1
                     if (i.operands[0].type != X.X86_OP_REG or i.operands[0].size != 4) or (
-                            hi >= 0 and i.operands[0].reg != X.X86_REG_ECX):
+                            hi >= 0 and not fresh and i.operands[0].reg != X.X86_REG_ECX):
                         low = min(low, max(0, lo))   # `pop ecx` is VC6's one-argument cleanup, not a read
                     lo, hi = lo + 4, hi + 4
                 elif mn in ("leave", "ret", "retf"):
@@ -686,6 +699,8 @@ class Program:
                     return 0
                 elif k == "call" and ins.target in self.ret_pop:
                     lo, hi = lo + self.ret_pop[ins.target], hi + self.ret_pop[ins.target]
+                elif k == "icall_iat" and ins.target in self.import_pop:
+                    lo, hi = lo + self.import_pop[ins.target], hi + self.import_pop[ins.target]
                 elif k in ("call", "icall", "icall_reg", "icall_iat"):
                     hi = max(hi, 0)
                 if k in ("stop", "ijmp_iat") or (k == "jmp" and not fn <= ins.target < end):
@@ -695,14 +710,14 @@ class Program:
                     continue
                 if k == "jcc":
                     if fn <= ins.target < end:
-                        todo.append((ins.target, lo, hi))
+                        todo.append((ins.target, lo, hi, over))
                     else:
                         return 0
                 if k == "ijmp":
                     tg = self.switch_targets(fn, pc)
                     if not tg:
                         return 0
-                    todo += [(t, lo, hi) for t in tg]
+                    todo += [(t, lo, hi, over) for t in tg]
                     break
                 pc += ins.size
         return low
