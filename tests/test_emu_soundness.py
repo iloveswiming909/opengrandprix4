@@ -74,6 +74,15 @@ class OracleSoundnessTests(unittest.TestCase):
         self.assertEqual(r["status"], "pass", r)
         self.assertEqual(set(r["import_models"]), {"GetProcessHeap", "HeapAlloc"})
 
+    def test_heap_validate_answers_for_the_whole_heap_only(self):
+        # push p; push 0; call [GetProcessHeap]; push eax; call [HeapValidate]; ret
+        code = lambda p: (b"\x68" + struct.pack("<I", p) + bytes.fromhex("6a00" "ff1500005100" "50" "ff1510005100" "c3"))
+        iat = dict(self.HEAP_IAT) | {0x510010: "kernel32.dll!HeapValidate"}
+        r = self.run_with_imports(code(0), code(0), "cdecl() -> u32", iat)
+        self.assertEqual(r["status"], "pass", r)
+        r = self.run_with_imports(code(0x20001000), code(0x20001000), "cdecl() -> u32", iat)
+        self.assertNotEqual(r["status"], "pass", r)
+
     def test_uninitialised_heap_bytes_are_identical_for_both_runs(self):
         code = self.alloc_code(0x10, 0, bytes.fromhex("8b00c3"))           # mov eax,[eax]; ret
         r = self.run_with_imports(code, code, "cdecl() -> u32", self.HEAP_IAT)

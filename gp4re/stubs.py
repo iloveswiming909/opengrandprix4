@@ -4,7 +4,7 @@ Without them every import call ends an emulated run as "external" (an invalid ca
 any function that allocates, frees, logs or reads a clock cannot be checked at T1. The
 modelled APIs have no effect outside memory the oracle already compares:
 
-  kernel32  GetProcessHeap, HeapAlloc, HeapFree, HeapReAlloc, HeapSize,
+  kernel32  GetProcessHeap, HeapAlloc, HeapFree, HeapReAlloc, HeapSize, HeapValidate,
             OutputDebugStringA, GetTickCount, QueryPerformanceCounter,
             QueryPerformanceFrequency, Sleep, GetSystemTimeAsFileTime (the wall clock behind the CRT's
             clock(): frozen at FT_BASE during the oracle's init calls, so __inittime 0x005dec91 stores
@@ -428,6 +428,13 @@ class ImportStubs:
 
     def heap_size(self, heap, flags, p):
         return self.blocks.get(p, 0xFFFFFFFF), (heap, flags, self._norm(p))
+
+    def heap_validate(self, heap, flags, p):
+        """The whole heap (p = 0, as D3DX's mesh code asks before each allocation) or a block of this run
+        is valid; an address the model does not know has no answer here."""
+        if p and p not in self.blocks:
+            raise Unsupported(f"HeapValidate of {p:#010x}, a block this run did not allocate")
+        return 1, (heap, flags, self._norm(p))
 
     def output_debug_string(self, s):
         return 0, (self._cstring(s),)
@@ -1370,6 +1377,7 @@ STUBS = {
     "kernel32.dll!HeapFree": (3, ImportStubs.heap_free),
     "kernel32.dll!HeapReAlloc": (4, ImportStubs.heap_realloc),
     "kernel32.dll!HeapSize": (3, ImportStubs.heap_size),
+    "kernel32.dll!HeapValidate": (3, ImportStubs.heap_validate),
     "kernel32.dll!OutputDebugStringA": (1, ImportStubs.output_debug_string),
     "kernel32.dll!GetTickCount": (0, ImportStubs.tick),
     "kernel32.dll!QueryPerformanceCounter": (1, ImportStubs.qpc_counter),
