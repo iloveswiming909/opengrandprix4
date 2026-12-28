@@ -98,7 +98,18 @@ D3DX_LO = 0x55B000      # D3DX vector, matrix and texture helpers at the end of 
 LIB_KINDS = {"crt", "crt?", "lib?", "libpng", "libpng?", "zlib", "zlib?", "d3dx", "d3dx?"}
 BUDGET = 12000          # (pc, written) states per walk
 DEAD_ARGS_MAX = 0x100   # bytes of incoming arguments dead_args looks at
-VERSION = 18
+VERSION = 19
+# Arguments of the Win32 imports the hand-written code calls (all stdcall: the import removes them). The same
+# counts as gp4re/stubs.py where a model exists; an import that is not listed may consume every tracked slot.
+IMPORT_ARGS = {
+    "CloseHandle": 1, "CharLowerA": 1, "CharUpperA": 1, "CreateDirectoryA": 2, "CreateFileA": 7, "DebugBreak": 0,
+    "DeleteFileA": 1, "FileTimeToDosDateTime": 3, "FindClose": 1, "FindFirstFileA": 2, "FindNextFileA": 2,
+    "GetCurrentDirectoryA": 2, "GetDriveTypeA": 1, "GetFileAttributesA": 1, "GetFileSize": 2, "GetFileTime": 4,
+    "GetKeyNameTextA": 3, "GetLastError": 0, "GetLocalTime": 1, "GetLogicalDrives": 0, "GetSystemInfo": 1,
+    "GetVersionExA": 1, "GetVolumeInformationA": 8, "GlobalAlloc": 2, "GlobalFree": 1, "GlobalHandle": 1,
+    "GlobalMemoryStatus": 1, "MapVirtualKeyA": 2, "MessageBoxExA": 5, "MoveFileA": 2,
+    "QueryPerformanceCounter": 1, "ReadFile": 5, "SelectObject": 2, "SetCurrentDirectoryA": 1,
+    "SetFilePointer": 4, "SetTextColor": 2, "Sleep": 1, "WriteFile": 5}
 
 _FAMILY: dict[int, int] = {}             # capstone register id -> the parts it covers
 for _name, _ids in (("eax", ("EAX", "AX", "AL", "AH")), ("ecx", ("ECX", "CX", "CL", "CH")),
@@ -271,6 +282,7 @@ class Program:
         self._popargs: dict[int, bool] = {}
         self._com: dict[int, set[int]] = {}
         self.ret_pop: dict[int, int] = {}            # callee -> bytes its ret pops (build() fills it)
+        self.import_pop: dict[int, int] = {}         # import slot -> bytes the import pops (build() fills it)
         self._tables: dict[int, list[int] | None] = {}
         self._stand_li: dict[int, int] = {}          # pass 2: pass 1's values stand in for cut cycles
         self._stand_mw: dict[int, int] = {}
@@ -382,12 +394,12 @@ class Program:
                 if o.type == X.X86_OP_REG:
                     kind = "icall_reg"
                 elif o.type == X.X86_OP_MEM and o.mem.base == 0 and o.mem.index == 0 and o.mem.disp in self.iat:
-                    kind = "icall_iat"
+                    kind, target = "icall_iat", o.mem.disp       # target: the import's slot
         elif mn == "jmp":
             kind, target = ("jmp", imm) if imm is not None else ("ijmp", None)
             if imm is None and i.operands and i.operands[0].type == X.X86_OP_MEM and not i.operands[0].mem.base \
                     and not i.operands[0].mem.index and i.operands[0].mem.disp in self.iat:
-                kind = "ijmp_iat"                    # import thunk: a tail call into Win32
+                kind, target = "ijmp_iat", i.operands[0].mem.disp    # import thunk: a tail call into Win32
         elif mn.startswith("j") or mn.startswith("loop"):
             kind, target = ("jcc", imm) if imm is not None else ("ijmp", None)
         elif mn in ("ret", "retf", "iret", "iretd"):
@@ -418,12 +430,12 @@ class Program:
                 if not ok:
                     return _sflush(w)
             return w, 0
-        if k == "call":
-            t = ins.target
-            if t in self.fn and not self.compiled(t) and not self.pops_args(t):
+        if k in ("call", "icall_iat"):
+            t, pops = ins.target, self.ret_pop if k == "call" else self.import_pop
+            if k == "call" and t in self.fn and not self.compiled(t) and not self.pops_args(t):
                 return w, 0                          # hand-written, plain ret: reads no stack slot
-            if t in self.ret_pop:
-                n = self.ret_pop[t] // 4             # stdcall: consumes its args; cdecl: add esp later
+            if t in pops:
+                n = pops[t] // 4                     # stdcall: consumes its args; cdecl: add esp later
                 if not n:
                     return w, 0
                 w, pend, ok = _sdrop(w, n)
@@ -436,7 +448,8 @@ class Program:
 
     def icall_table(self, pc: int, fn: int) -> list[int] | None:
         """Targets of a bounded call table: `cmp r, N; ja/jae skip; ... add r, TABLE; call [r]` or
-        `cmp r, N; ja skip; call [r*4 + TABLE]` (the 0x00531f9c dispatcher). None: not resolved.
+        `cmp r, N; ja skip; call [r*4 + TABLE]` (the 0x00531f9c dispatcher), or the same with the index
+        bounded by a mask, `and r, 7; shl r, 2; add r, TABLE; call [r]` (0x0054fd4d). None: not resolved.
         Entries outside the image are never reached (the bound is one past the real handlers);
         an entry inside the image that is not a function start leaves the call unresolved."""
         if pc in self._tables:
@@ -474,6 +487,8 @@ class Program:
                     and _FAMILY.get(b.operands[0].reg, 0) & fam and b.operands[1].type == X.X86_OP_IMM \
                     and nxt.mnemonic in ("ja", "jae"):
                 n = b.operands[1].imm + (1 if nxt.mnemonic == "ja" else 0)
+        if not n:
+            n = self._masked_bound(back, reg, table)
         if not n or n > 1024:
             return None
         lo, img = self.image_base, self.image
@@ -488,6 +503,25 @@ class Program:
         self._tables[pc] = out
         self._table_spans.add((table, table + 4 * n))
         return out
+
+    def _masked_bound(self, back: list, reg: int, table: int) -> int | None:
+        """Entries reachable through `and r, 2^k - 1`, with only the scaling and the table's address between
+        the mask and the call, in straight-line code."""
+        for k in range(len(back) - 1, -1, -1):
+            b, o = back[k], back[k].operands
+            if b.mnemonic != "and":
+                continue
+            m = o[1].imm & 0xFFFFFFFF if o[0].type == X.X86_OP_REG and o[0].reg == reg \
+                and o[1].type == X.X86_OP_IMM else 0
+            if not m or m & (m + 1):
+                return None
+            scale = [(i.mnemonic, i.operands[1].imm) if len(i.operands) == 2 and i.operands[0].type == X.X86_OP_REG
+                     and i.operands[0].reg == reg and i.operands[1].type == X.X86_OP_IMM else None
+                     for i in back[k + 1:]]
+            if [(a, v & 0xFFFFFFFF) for a, v in filter(None, scale)] != [("shl", 2), ("add", table)] or None in scale:
+                return None
+            return m + 1
+        return None
 
     def _table_call(self, targets: list[int], w: int, asm: bool) -> tuple[int, int, int]:
         """(reads, must-writes, w after the stack rule) of a resolved table call."""
@@ -672,6 +706,42 @@ class Program:
                     break
                 pc += ins.size
         return low
+
+    def resolve_pops(self, rows: dict[int, int | None]) -> None:
+        """Fill ret_pop from the listing's `ret N` (None: no ret of its own, -1: rets that differ). A function
+        that only leaves by a jump pops what its target pops, an import thunk what the import pops, one that
+        runs on into the next start what that one pops; one with no way out never returns (0). What stays
+        unknown has no entry: such a call may consume every tracked slot."""
+        self.ret_pop = {a: n for a, n in rows.items() if n is not None and n >= 0}
+        for _ in range(4):                           # chains of jumps
+            new = {}
+            for a, n in rows.items():
+                if n is not None or a in self.ret_pop or a not in self.fn:
+                    continue
+                pc, end, outs, last = a, self.fn[a][0], set(), ""
+                while pc < end:
+                    ins = self.insn(pc)
+                    if ins is None:
+                        outs.add(None)
+                        break
+                    if ins.kind == "ijmp_iat":
+                        outs.add(self.import_pop.get(ins.target))
+                    elif ins.kind == "ijmp" and not self.switch_targets(a, pc):
+                        outs.add(None)
+                    elif ins.kind in ("jmp", "jcc") and not a <= ins.target < end:
+                        outs.add(self.ret_pop.get(ins.target))
+                    pc, last = pc + ins.size, ins.kind
+                    if ins.kind in ("jmp", "ijmp", "ijmp_iat") and self.fn[a][1] != "game":
+                        break                        # a thunk: padding follows
+                if last not in ("jmp", "ijmp", "ijmp_iat", "stop", "ret"):
+                    outs.add(self.ret_pop.get(end))
+                if not outs:
+                    new[a] = 0
+                elif len(outs) == 1 and None not in outs:
+                    new[a] = outs.pop()
+            if not new:
+                break
+            self.ret_pop.update(new)
 
     def pops_args(self, t: int) -> bool:
         """t is compiled, or some `ret N` in its extent pops arguments: a call to it consumes stack
@@ -1179,7 +1249,9 @@ def build(con=None) -> dict:
         except Exception:
             pass
     p = Program(gb.read, fn, jt, (lo, bytes(image)), set(gb.imports))
-    p.ret_pop = {a: rp or 0 for a, rp in con.execute("SELECT addr, ret_pop FROM functions")}
+    p.import_pop = {slot: 4 * IMPORT_ARGS[n] for slot, name in gb.imports.items()
+                    if (n := name.split("!", 1)[-1]) in IMPORT_ARGS}
+    p.resolve_pops({a: rp for a, rp in con.execute("SELECT addr, ret_pop FROM functions")})
     p.lib_rows, p.fragments = ledger_view(con, fn)
     p.jt_tables = tables
     p.solve()

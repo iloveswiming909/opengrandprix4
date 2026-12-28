@@ -712,6 +712,9 @@ def _summary(addr: int, gates: list[dict]) -> dict:
     return {"addr": f"0x{addr:08x}", "overall": overall, "failed": failed, "gates": gates}
 
 
+PENDING_MIN_BLOCKS = 0.5        # of the target's blocks, for a pending verdict without an explicit emu=skip
+
+
 def _all_external(e: dict) -> bool:
     reasons = e.get("invalid_reasons", {})
     if not reasons or not all(k.startswith("external") for k in reasons):
@@ -723,7 +726,7 @@ def _all_external(e: dict) -> bool:
         if sym.lower() in modelled:
             return False          # external at a modelled import means the model itself broke a case
     cov = e.get("coverage") or {}
-    if e.get("reason") == "insufficient target-body coverage" and cov.get("blocks_hit", 0) == 0 \
-            and not e.get("replay_passed"):
-        return False              # nothing of the body ran: pending-runtime would attest to nothing
+    if e.get("reason") == "insufficient target-body coverage" and not e.get("replay_passed") \
+            and cov.get("blocks_hit", 0) < PENDING_MIN_BLOCKS * max(1, cov.get("blocks_total", 0)):
+        return False              # little of the body ran: pending-runtime would attest to next to nothing
     return True

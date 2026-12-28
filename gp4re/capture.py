@@ -1011,6 +1011,7 @@ def derive_captures(m, parent_caps, base_pages, target: int, *, maxinsn: int, pe
         try:
             for t in range(ticks):
                 tick[0], in_tick[0] = t, 0
+                m.frame_floor = None               # the parent runs on the captured bytes
                 r = m.call(pcap.func, regs={r: pcap.regs[r] for r in GPR_ID if r in pcap.regs}, stack=pcap.stack[4:],
                            st_in=[], n_st_out=0, capture_flags=False, maxinsn=maxinsn, input_flags=pcap.regs["eflags"],
                            esp_at=esp + 4, frstor=pcap.fnsave, stack_top=stack_top)
@@ -1416,6 +1417,7 @@ def replay_differential(gp4: Binary, dll: Binary, rec, spec, sessions, *, fpucw:
             exclude = harness_exclude + [(max(region_lo, run_lo or region_lo), stack_top)]
             m.digest_excl = exclude
             m.stubs.stack_lo, m.stubs.stack_hi = exclude[-1]
+            m.frame_floor = exclude[-1][0]         # both runs' unwritten locals hold one byte (item 54)
             regs_in = {r: cap.regs[r] for r in GPRS if r in cap.regs}
             flags = cap.regs["eflags"]
             cap_cw = _s.unpack_from("<H", cap.fnsave, 0)[0]
@@ -1731,7 +1733,7 @@ def _compare(spec, orig, recon, out_block, m, ignored_flags, ret_float, n_st_out
              cmp_set=None):
     import struct as _s
     from .emu import (REGS_ADDR, GPRS, _double_extended, _float_equal, compare_pages,
-                      first_difference, NARROW_RET, caller_stack_difference)
+                      first_difference, NARROW_RET, caller_stack_difference, dead_frame_pair)
     from .spec import FLAG_BITS
     if cmp_set is None:
         from . import liveness as _live
@@ -1741,7 +1743,7 @@ def _compare(spec, orig, recon, out_block, m, ignored_flags, ret_float, n_st_out
         for k, r in enumerate(GPRS):
             rv = _s.unpack_from("<I", out_block, 4 * k)[0]
             bits = cmp_set.regs.get(r, 0)            # live bits only (C6)
-            if (rv ^ orig.regs[r]) & bits:
+            if (rv ^ orig.regs[r]) & bits and not dead_frame_pair(r, orig, orig.regs[r], recon, rv, m.frame_floor):
                 problems.append(f"{r}: original {orig.regs[r]:#010x} vs reconstruction {rv:#010x}")
         xout_mask = _s.unpack_from("<I", out_block, 0x10C)[0]
         for k, o in enumerate(spec.st_outputs):
@@ -1786,7 +1788,8 @@ def _compare(spec, orig, recon, out_block, m, ignored_flags, ret_float, n_st_out
                 problems.append(f"callee-saved {r}: {orig.regs[r]:#010x} vs {recon.regs[r]:#010x}")
         for r in ("eax", "ecx", "edx"):              # scratch bits some caller reads (C6)
             bits = cmp_set.regs.get(r, 0)
-            if (orig.regs[r] ^ recon.regs[r]) & bits:
+            if (orig.regs[r] ^ recon.regs[r]) & bits and not dead_frame_pair(
+                    r, orig, orig.regs[r], recon, recon.regs[r], m.frame_floor):
                 problems.append(f"{r} (read by a caller, live bits {bits:#010x}): {orig.regs[r]:#010x} vs "
                                 f"{recon.regs[r]:#010x}")
         for o, bit in FLAG_BITS.items():
@@ -2034,6 +2037,7 @@ def derive_index(sess: Session, gp4: Binary, *, fpucw: int, function_starts: set
             h = m.uc.hook_add(UC_HOOK_BLOCK, on_block)
             try:
                 from .emu import GPR_ID
+                m.frame_floor = None
                 r = m.call(pcap.func, regs={k: pcap.regs[k] for k in GPR_ID if k in pcap.regs}, stack=pcap.stack[4:],
                            st_in=[], n_st_out=0, capture_flags=False, maxinsn=maxinsn,
                            input_flags=pcap.regs["eflags"], esp_at=esp + 4, frstor=pcap.fnsave, stack_top=stack_top)

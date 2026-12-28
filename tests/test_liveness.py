@@ -166,6 +166,50 @@ class TestLiveness(unittest.TestCase):
         p.ret_pop = {C: 0, self.F: 0, 0x450100: 0}
         self.assertTrue(p.solve()[self.F]["direct"] & L.BIT["edx"])
 
+    def thunk_caller(self, pops, *after):
+        """h: push edx; push 0; call THUNK (jmp [IMPORT]); then `after`. Does h read edx?"""
+        THUNK, SLOT, h = 0x460000, 0x5f0294, 0x402100
+        self.img.put(THUNK, b"\xff\x25" + struct.pack("<I", SLOT), kind="crt")
+        code = b"\x52" + b"\x6a\x00"
+        self.img.put(h, code, call(h + len(code), THUNK), *after, style="asm-like")
+        p = self.img.program()
+        p.iat, p.import_pop = {SLOT}, pops
+        p._insn.clear()
+        p.resolve_pops({THUNK: None, h: 0})
+        return bool(p.live_in(h) & L.BIT["edx"]), p.ret_pop.get(THUNK)
+
+    def test_an_import_thunk_pops_the_imports_arguments(self):
+        slot = 0x5f0294
+        self.assertEqual(self.thunk_caller({slot: 4}, b"\x5a", RET), (False, 4))        # pop edx: restored
+        self.assertEqual(self.thunk_caller({slot: 4}, b"\x59", RET), (True, 4))         # pop ecx: moved, a read
+        self.assertEqual(self.thunk_caller({slot: 8}, b"\x59", RET), (True, 8))         # edx is an argument
+        self.assertEqual(self.thunk_caller({}, b"\x5a", RET), (True, None))             # count unknown: may be read
+
+    def test_import_argument_counts_agree_with_the_models(self):
+        from gp4re.stubs import STUBS
+        n = 0
+        for name, (args, _fn) in STUBS.items():
+            short = name.split("!", 1)[-1]
+            if short in L.IMPORT_ARGS:
+                self.assertEqual(L.IMPORT_ARGS[short], args, name)
+                n += 1
+        self.assertGreater(n, 25)
+
+    def test_masked_call_table(self):
+        # and ecx, 1; shl ecx, 2; add ecx, TABLE; call cs:[ecx]
+        TABLE, H1, H2, D = 0x450800, 0x402200, 0x402300, 0x402000
+        for h in (H1, H2):
+            self.img.put(h, RET, style="asm-like")
+        self.img.mem[TABLE - BASE: TABLE - BASE + 8] = struct.pack("<2I", H1, H2)
+        tail = b"\xc1\xe1\x02" + b"\x81\xc1" + struct.pack("<I", TABLE)
+        for head, want in ((b"\x83\xe1\x01", [H1, H2]),                      # and ecx, 1
+                           (b"\x83\xe1\x02", None),                         # and ecx, 2: no plain bound
+                           (b"\x83\xe2\x01", None),                         # and edx, 1: another register
+                           (b"\x83\xe1\x01\x01\xc1", None)):                # add ecx, eax after the mask
+            code = head + tail
+            self.img.put(D, code, b"\x2e\xff\x11", RET, style="asm-like")
+            self.assertEqual(self.img.program().icall_table(D + len(code), D), want, head)
+
     def test_bounded_call_table_targets_have_known_callers(self):
         # dispatcher D: cmp eax, 1; ja skip; add eax, TABLE... here [eax*4 + TABLE] with 2 handlers
         TABLE = 0x450800

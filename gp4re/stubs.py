@@ -20,7 +20,11 @@ modelled APIs have no effect outside memory the oracle already compares:
             GetPrivateProfileStringA (seeded per file, section and key; a quarter of the keys are missing)
   user32    GetKeyNameTextA, LoadCursorA, SetCursor, ShowCursor, MapVirtualKeyA, MessageBoxA, MessageBoxExA,
             PostMessageA (queued, no effect here), PeekMessageA (always an empty queue)
-  gdi32     SelectObject, SetTextColor, SetBkColor, GetTextExtentPoint32A
+  gdi32     SelectObject, SetTextColor, SetBkColor, GetTextExtentPoint32A; fonts and off-screen bitmaps:
+            CreateScalableFontResourceA, AddFontResourceA, RemoveFontResourceA, CreateFontA (each fails now and
+            then), CreateCompatibleDC, CreateDIBSection (zeroed bits in the stub heap; does not fail), SetTextAlign,
+            SetMapMode, GetTextExtentPoint32W, ExtTextOutW (seeded pixels in the selected bitmap), DeleteObject,
+            DeleteDC
   winspool  EnumPrintersA (seeded local level-4 printers), OpenPrinterA,
             DocumentPropertiesA (a private DEVMODEA of seeded size), ClosePrinter
   winmm     timeGetTime
@@ -213,6 +217,12 @@ class ImportStubs:
         # random draw unchanged). Roots occur often enough to cover the CRT _getcwd's
         # ends-in-backslash special case; ordinary directories never end in one.
         self.key_rng = random.Random((self.seed * 0x9E3779B1 ^ 0xA57C4B59) & 0xFFFFFFFFFFFF)
+        self.gdi_rng = random.Random((self.seed * 0x9E3779B1 ^ 0x6D1F047) & 0xFFFFFFFFFFFF)
+        self.gdi_next = 0
+        self.fonts: dict[int, int] = {}              # font handle -> pixel height
+        self.dibs: dict[int, tuple[int, int, int, int]] = {}   # bitmap handle -> (bits, width, height, bits per pixel)
+        self.dc_font: dict[int, int] = {}            # device context -> the font selected into it
+        self.dc_dib: dict[int, int] = {}
         cwd_rng = random.Random((self.seed * 0x9E3779B1 ^ 0xC07D1A) & 0xFFFFFFFFFFFF)
         pick = cwd_rng.randrange(100)
         if pick < 12:
@@ -925,10 +935,102 @@ class ImportStubs:
         return 1, (hdc, raw.decode("latin1"), n, self._norm(p_size))
 
     def select_object(self, hdc, obj):
+        if obj in self.fonts:
+            self.dc_font[hdc] = obj
+        elif obj in self.dibs:
+            self.dc_dib[hdc] = obj
         return 0x01000000 | self.rng.randrange(1, 1 << 16), (hdc, obj)
 
     def set_color(self, hdc, color):
         return self.rng.randrange(1 << 24), (hdc, color)
+
+    # Fonts and off-screen bitmaps. A stream of their own (gdi_rng): modelling them shifts no other draw.
+    def _gdi_handle(self, kind: int) -> int:
+        self.gdi_next += 1
+        return kind | self.gdi_next << 4 | self.gdi_rng.randrange(16)
+
+    def create_font_resource(self, hidden, res, file, path):
+        return int(self.gdi_rng.randrange(8) != 0), (hidden, self._cstring(res), self._cstring(file),
+                                                     self._cstring(path) if path else 0)
+
+    def add_font_resource(self, name):
+        return int(self.gdi_rng.randrange(8) != 0), (self._cstring(name),)
+
+    def remove_font_resource(self, name):
+        return int(self.gdi_rng.randrange(8) != 0), (self._cstring(name),)
+
+    def create_font(self, height, *rest):
+        logged = (height,) + rest[:12] + (self._cstring(rest[12]) if rest[12] else 0,)
+        if self.gdi_rng.randrange(8) == 0:
+            return 0, logged
+        px = height - (1 << 32) if height >> 31 else height
+        h = self._gdi_handle(0x0A000000)
+        self.fonts[h] = min(abs(px), 0x400) or 16
+        return h, logged
+
+    def create_dc(self, hdc):
+        return self._gdi_handle(0x0B000000), (hdc,)
+
+    def create_dib(self, hdc, info, usage, pp_bits, section, offset):
+        """CreateDIBSection of an uncompressed bitmap: zeroed bits, as Windows gives them."""
+        size, w, h = self._ints(info, 3)
+        _planes, bpp = struct.unpack("<HH", bytes(self.uc.mem_read(info + 12, 4)))
+        comp = self._dword(info + 16)
+        if size != 40 or section or not pp_bits or w <= 0 or not h or bpp not in (16, 24, 32) or comp not in (0, 3):
+            raise Unsupported(f"CreateDIBSection of a {w}x{h} bitmap, {bpp} bits, compression {comp}")
+        bits = self._alloc((w * bpp + 31) // 32 * 4 * abs(h), True)
+        if not bits:
+            raise Unsupported(f"CreateDIBSection of a {w}x{h} bitmap: too large for the stub heap")
+        self._write(pp_bits, struct.pack("<I", bits))
+        b = self._gdi_handle(0x0C000000)
+        self.dibs[b] = (bits, w, h, bpp)
+        return b, (hdc, w, h, bpp, comp, usage, self._norm(pp_bits), offset)
+
+    def dc_setting(self, hdc, v):
+        return self.gdi_rng.randrange(1, 9), (hdc, v)
+
+    def delete_gdi(self, h):
+        for d in (self.fonts, self.dibs, self.dc_font, self.dc_dib):
+            d.pop(h, None)
+        return 1, (h,)
+
+    def _wide(self, text, n):
+        if n > 0x1000:
+            raise Unsupported(f"a text call with {n:#x} characters")
+        try:
+            return struct.unpack(f"<{n}H", bytes(self.uc.mem_read(text, 2 * n))) if n else ()
+        except UcError:
+            raise Unsupported(f"string at {text:#010x} is not mapped")
+
+    def _extent(self, hdc, chars) -> tuple[int, int]:
+        """Width and height of the text in the selected font: a fixed function of both."""
+        px = self.fonts.get(self.dc_font.get(hdc, 0), 16)
+        return sum(max(1, px * ((c * 40503 >> 4) % 9 + 3) // 12) for c in chars), px
+
+    def text_extent_w(self, hdc, text, n, p_size):
+        chars = self._wide(text, n)
+        self._write(p_size, struct.pack("<ii", *self._extent(hdc, chars)))
+        return 1, (hdc, chars, n, self._norm(p_size))
+
+    def ext_text_out_w(self, hdc, x, y, options, rect, text, n, dx):
+        """Seeded black, white and grey pixels in the text's cell, clipped to the selected bitmap."""
+        chars = self._wide(text, n)
+        logged = (hdc, x, y, options, self._ints(rect, 4) if rect else 0, chars, n, self._norm(dx))
+        dib = self.dibs.get(self.dc_dib.get(hdc, 0))
+        if dib is None:
+            return 1, logged
+        bits, w, h, bpp = dib
+        if bpp != 32:
+            raise Unsupported(f"ExtTextOutW into a {bpp}-bit bitmap")
+        x, y = (v - (1 << 32) if v >> 31 else v for v in (x, y))
+        tw, th = self._extent(hdc, chars)
+        x0, x1 = max(0, x), min(w, x + tw)
+        for row in range(max(0, y), min(abs(h), y + th)):
+            if x0 < x1:
+                at = row if h < 0 else h - 1 - row             # a positive height is stored bottom-up
+                line = b"".join(self.gdi_rng.choices((bytes(4), b"\xff\xff\xff\0", b"\x80\x80\x80\0"), (5, 4, 1), k=x1 - x0))
+                self._write(bits + 4 * (at * w + x0), line)
+        return 1, logged
 
     # CRT support: the runs are single-threaded, so locks never block and interlocked ops are plain
     def _dword(self, p):
@@ -1429,6 +1531,18 @@ STUBS = {
     "gdi32.dll!SetTextColor": (2, ImportStubs.set_color),
     "gdi32.dll!SetBkColor": (2, ImportStubs.set_color),
     "gdi32.dll!GetTextExtentPoint32A": (4, ImportStubs.text_extent),
+    "gdi32.dll!CreateScalableFontResourceA": (4, ImportStubs.create_font_resource),
+    "gdi32.dll!AddFontResourceA": (1, ImportStubs.add_font_resource),
+    "gdi32.dll!RemoveFontResourceA": (1, ImportStubs.remove_font_resource),
+    "gdi32.dll!CreateFontA": (14, ImportStubs.create_font),
+    "gdi32.dll!CreateCompatibleDC": (1, ImportStubs.create_dc),
+    "gdi32.dll!CreateDIBSection": (6, ImportStubs.create_dib),
+    "gdi32.dll!SetTextAlign": (2, ImportStubs.dc_setting),
+    "gdi32.dll!SetMapMode": (2, ImportStubs.dc_setting),
+    "gdi32.dll!GetTextExtentPoint32W": (4, ImportStubs.text_extent_w),
+    "gdi32.dll!ExtTextOutW": (8, ImportStubs.ext_text_out_w),
+    "gdi32.dll!DeleteObject": (1, ImportStubs.delete_gdi),
+    "gdi32.dll!DeleteDC": (1, ImportStubs.delete_gdi),
     "winspool.drv!EnumPrintersA": (7, ImportStubs.enum_printers),
     "winspool.drv!OpenPrinterA": (3, ImportStubs.open_printer),
     "winspool.drv!DocumentPropertiesA": (6, ImportStubs.document_properties),
