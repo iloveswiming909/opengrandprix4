@@ -1537,7 +1537,8 @@ def _ignored_flags(addr: int) -> set[str]:
 
 
 def epilogue_stack_flags(gp4: Binary, addr: int, function_starts: set[int] | None = None,
-                         max_insns: int = 20000) -> bool:
+                         max_insns: int = 20000, executed: "set[tuple[int, bool]] | frozenset | None" = None,
+                         decoded: "dict[int, object] | None" = None) -> bool:
     """True when, on every path from `addr` to a `ret`, the last instruction that writes EFLAGS is an
     `add esp, imm` / `sub esp, imm` (the epilogue's frame release; `lea esp`/`mov esp`/`pop`/`ret`
     write no flags and are looked through). The arithmetic flags then derive from the stack
@@ -1546,7 +1547,11 @@ def epilogue_stack_flags(gp4: Binary, addr: int, function_starts: set[int] | Non
     Conservative: any other flag writer, any call (the callee's flags), the caller's entry flags,
     a tail jump to another function, an indirect jump, or an undecodable byte on some path to a
     `ret` makes it False. Forward dataflow, state per instruction = "the flags come from an esp
-    adjustment", meet = AND."""
+    adjustment", meet = AND.
+
+    executed: the branch directions one run of the original took. Only those are followed, so the answer
+    is about that run; a conditional jump the run reached without a recorded direction makes it False.
+    decoded: an instruction cache to share between calls."""
     import capstone
     from capstone import x86_const as C
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
@@ -1554,7 +1559,7 @@ def epilogue_stack_flags(gp4: Binary, addr: int, function_starts: set[int] | Non
     starts = function_starts or set()
     state: dict[int, bool] = {}
     work = [(addr, False)]                 # entry: the flags are the caller's
-    decoded: dict[int, object] = {}
+    decoded = {} if decoded is None else decoded
     rets = 0
     while work:
         va, s = work.pop()
@@ -1595,7 +1600,10 @@ def epilogue_stack_flags(gp4: Binary, addr: int, function_starts: set[int] | Non
         elif mn.startswith("j") or mn.startswith("loop"):
             if imm is None:
                 return False
-            work += [(imm, s), (nxt, s)]
+            ways = [(d, t) for d, t in ((True, imm), (False, nxt)) if executed is None or (va, d) in executed]
+            if not ways:
+                return False
+            work += [(t, s) for _d, t in ways]
         elif mn in ("int3", "hlt", "ud2"):
             continue                       # the path never returns
         else:
@@ -1618,6 +1626,26 @@ def flags_not_compared(gp4: Binary, addr: int, compared: set[str] | frozenset,
         f"flags not compared ({', '.join(dropped)}): on every exit path the original's last flag "
         f"writer is the epilogue's esp adjustment (add/sub esp, imm), so they depend only on the "
         f"stack address")
+
+
+_PATH_FLAGS: dict[tuple, bool] = {}
+_PATH_DECODED: dict[tuple, dict] = {}
+
+
+def path_flags_ignored(gp4: Binary, addr: int, orig, compared, ignored: set[str],
+                       function_starts: set[int] | None = None) -> set[str]:
+    """The flags to skip for one case: `ignored`, plus all of them when on the path this run of the
+    original took the last flag writer is the epilogue's esp adjustment (epilogue_stack_flags with the
+    executed directions). For functions where only some exits end that way; every other path still
+    has its flags compared."""
+    if not (set(compared) - ignored):
+        return ignored
+    path = frozenset(orig.branches)
+    key = (id(gp4), addr, path)
+    if key not in _PATH_FLAGS:
+        _PATH_FLAGS[key] = epilogue_stack_flags(gp4, addr, function_starts, executed=path,
+                                                decoded=_PATH_DECODED.setdefault((id(gp4), addr), {}))
+    return ignored | set(FLAG_BITS) if _PATH_FLAGS[key] else ignored
 
 
 def _heavy(addr: int) -> dict | None:
@@ -2235,6 +2263,10 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
 
         # ---- compare
         problems = []
+        case_flags = path_flags_ignored(gp4, rec.addr, orig, cmp_set.flags, ignored_flags, function_starts)
+        if len(case_flags) > len(ignored_flags):
+            warnings.add("flags not compared in the cases whose exit path ends with the epilogue's esp adjustment "
+                         "(add/sub esp, imm): they depend only on the stack address there")
         if spec.conv == "regs":
             for k, r in enumerate(GPRS):
                 rv = struct.unpack_from("<I", out_block, 4 * k)[0]
@@ -2262,7 +2294,7 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
                     problems.append(f"{o}: original {orig.st[k]!r} vs reconstruction {rv!r}")
             rflags = struct.unpack_from("<I", out_block, 0x1C)[0]
             for o, bit in FLAG_BITS.items():
-                if o in ignored_flags or o not in cmp_set.flags:   # no caller reads it
+                if o in case_flags or o not in cmp_set.flags:   # no caller reads it
                     continue
                 if ((orig.flags >> bit) & 1) != ((rflags >> bit) & 1):
                     problems.append(f"{o}: original {(orig.flags >> bit) & 1} vs reconstruction {(rflags >> bit) & 1}")
@@ -2298,7 +2330,7 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
                                     + (", restored by the hook" if r in cmp_set.restore else "")
                                     + f"): original {orig.regs[r]:#010x} vs reconstruction {recon.regs[r]:#010x}")
             for o, bit in FLAG_BITS.items():
-                if o in cmp_set.flags and o not in ignored_flags and ((orig.flags ^ recon.flags) >> bit) & 1:
+                if o in cmp_set.flags and o not in case_flags and ((orig.flags ^ recon.flags) >> bit) & 1:
                     problems.append(f"{o} (read by a caller): original {(orig.flags >> bit) & 1} vs reconstruction "
                                     f"{(recon.flags >> bit) & 1}")
         if spec.conv == "regs" and (stack_o or spec.pop):

@@ -12,6 +12,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from gp4re import capture, emu  # noqa: E402
+from gp4re.liveness import Compared  # noqa: E402
 from test_shape_negated_imm import GP4_BASE, binary  # noqa: E402
 
 F = GP4_BASE + 0x1000
@@ -21,9 +22,9 @@ EPILOGUE = SUB_ESP_5C + MOV_EAX_ESP + ADD_ESP_5C + RET      # flags from `add es
 DATA_FLAGS = SUB_ESP_5C + ADD_ESP_5C + TEST_EAX + RET       # flags from `test eax, eax`
 
 ZF, CF = emu.FLAG_BITS["zf"], emu.FLAG_BITS["cf"]
-CMP_SET = SimpleNamespace(regs={}, flags=frozenset({"zf", "cf"}), restore=frozenset())
+CMP_SET = Compared(regs={}, flags=frozenset({"zf", "cf"}), restore=frozenset())
 SPEC = SimpleNamespace(conv="cdecl", ret="void", st_outputs=[], tol=0, pop=0, fpucw=None,
-                       comfail=0, allocfail=0, allocfail_at=0)
+                       comfail=0, allocfail=0, allocfail_at=0, files=None, stackfill=None, args=[])
 REC = SimpleNamespace(addr=F)
 
 

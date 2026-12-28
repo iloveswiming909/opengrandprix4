@@ -142,6 +142,7 @@ class _File:
         self.sure = sure                             # files={<glob>!:...}: reads never fail
 
 
+from .spec import SizeFail   # noqa: E402
 from .com import ComModel, Unsupported, CALLBACK_PENDING   # noqa: E402  (Unsupported: the run is external)
 
 
@@ -209,7 +210,11 @@ class ImportStubs:
         self.alloc_fail_at = (alloc_rng.randint(1, self.alloc_fail)
                               if self.alloc_fail and alloc_rng.random() < 0.5 else 0)
         pin = getattr(self, "alloc_fail_pin", 0)
-        if isinstance(pin, tuple):                    # allocfail=@<k>,@<k>...: same stream, one listed call
+        self.alloc_size_calls, self.alloc_fail_size = 0, 0
+        if isinstance(pin, SizeFail):                 # allocfail=<size>#<n>: same stream, counted by size
+            self.alloc_fail_size = pin.size
+            self.alloc_fail_at = alloc_rng.randint(1, pin.n) if alloc_rng.random() < 0.5 else 0
+        elif isinstance(pin, tuple):                  # allocfail=@<k>,@<k>...: same stream, one listed call
             self.alloc_fail_at = alloc_rng.choice(pin) if alloc_rng.random() < 0.5 else 0
         elif pin:                                     # allocfail=@<k>: same stream, fixed call
             self.alloc_fail_at = pin if alloc_rng.random() < 0.5 else 0
@@ -418,7 +423,12 @@ class ImportStubs:
 
     def heap_alloc(self, heap, flags, size):
         self.alloc_calls += 1
-        if self.alloc_calls == self.alloc_fail_at:
+        if self.alloc_fail_size:                      # allocfail=<size>#<n>: count only this size
+            self.alloc_size_calls += size == self.alloc_fail_size
+            fails = size == self.alloc_fail_size and self.alloc_size_calls == self.alloc_fail_at
+        else:
+            fails = self.alloc_calls == self.alloc_fail_at
+        if fails:
             return 0, (heap, flags, size)
         return self._alloc(size, bool(flags & HEAP_ZERO_MEMORY)), (heap, flags, size)
 
