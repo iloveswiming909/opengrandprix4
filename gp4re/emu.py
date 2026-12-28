@@ -34,6 +34,7 @@ from unicorn import x86_const as X
 
 from .binary import Binary
 from .spec import FLAG_BITS, GPRS, Arg, ArgType, Spec
+from .filedata import FileRules
 from . import com
 from .stubs import (CALLBACK_TRAP, HEAP_BASE, HEAP_SIZE, VALLOC_BASE, VALLOC_SIZE,
                     ImportStubs, Unsupported, first_difference)
@@ -69,17 +70,18 @@ GPR_ID = {"eax": X.UC_X86_REG_EAX, "ebx": X.UC_X86_REG_EBX, "ecx": X.UC_X86_REG_
 LAYOUT_DIR = Path(__file__).resolve().parent.parent / "specs" / "layouts"
 
 
-_UNINIT_PAGES: dict[int, bytes] = {}
+OWN_FRAME_FILL = 4 * PAGE    # bytes below the target's entry esp that hold its uninitialised byte
 
 
-def _uninit_page(page: int) -> bytes:
-    fill = _UNINIT_PAGES.get(page)
-    if fill is None:
-        out = bytearray()
-        for k in range(PAGE // 32):
-            out += hashlib.sha256(b"gp4-uninitialised-stack" + struct.pack("<II", page, k)).digest()
-        fill = _UNINIT_PAGES[page] = bytes(out)
-    return fill
+def _uninit_byte(seed: int) -> int:
+    """The byte a case's uninitialised locals hold: 0 in a quarter of the cases, else any other value.
+
+    The target's own frame, and those of the reconstruction's helper functions, hold this one byte
+    everywhere. A compiler places a local where it likes, so a local neither version writes sits at another
+    offset in each of them; one byte for the whole frame gives both the same undefined value. A local only
+    the reconstruction forgets still differs, because the original stores something else there."""
+    r = random.Random((seed * 0x9E3779B1 ^ 0x57AC) & 0xFFFFFFFFFFFF)
+    return 0 if r.randrange(4) == 0 else r.randrange(1, 256)
 
 
 def _callee_fill() -> bytes:
@@ -95,18 +97,6 @@ def _callee_fill() -> bytes:
 
 
 _CALLEE_FILL = _callee_fill()
-
-
-def _uninit_stack_bytes(lo: int, end: int) -> bytes:
-    out = bytearray()
-    pos = lo
-    while pos < end:
-        page = pos & ~(PAGE - 1)
-        off = pos - page
-        n = min(end - pos, PAGE - off)
-        out += _uninit_page(page)[off:off + n]
-        pos += n
-    return bytes(out)
 
 
 NARROW_RET = {"u8": (0xFF, "al"), "i8": (0xFF, "al"), "u16": (0xFFFF, "ax"), "i16": (0xFFFF, "ax")}
@@ -338,6 +328,10 @@ class Machine:
         self.excluded_code = [(s.va, s.end) for s in gp4.sections if s.executable and not s.in_scope]
         self.exec_ranges = [(s.va, s.end) for s in gp4.sections if s.executable]
         self.sample_ranges = list(self.exec_ranges)
+        self.recon_code = [(s.va, s.end) for s in dll.sections if s.executable] if dll else []
+        self.stack_fill: int | None = None        # spec stackfill=<byte>; None: a byte per case
+        self.own_fill = 0
+        self.target = 0                           # the function under test in the current run
         if dll:
             self.sample_ranges += [(s.va, s.end) for s in dll.sections if s.executable]
         self.function_starts = sorted(function_starts or ())
@@ -507,20 +501,22 @@ class Machine:
         self._call_insn_cache[address] = hit
         return hit
 
-    def _fill_callee_frame(self) -> None:
+    def _fill_callee_frame(self, callee: int) -> None:
         """Make the bytes below a callee's entry esp the same uninitialised fill in every run.
 
         They are undefined stack residue: arguments and the return address sit at or above esp,
         while live caller locals are higher still. Without this a library helper that copies a
         partially written stack block can inherit whatever earlier reconstructions happened to
-        leave there, making genuine uninitialised bytes unmatchable.
+        leave there, making genuine uninitialised bytes unmatchable. A helper function of the
+        reconstruction holds part of the target's own frame, so it gets that frame's byte.
         """
         esp = self.uc.reg_read(X.UC_X86_REG_ESP)
         if not (STACK_LO <= esp <= STACK_LO + STACK_SIZE):
             return
         lo = max(STACK_LO, esp - PAGE)
         if lo < esp:
-            self.uc.mem_write(lo, _CALLEE_FILL[PAGE - (esp - lo):])
+            own = callee == self.target or any(a <= callee < b for a, b in self.recon_code)
+            self.uc.mem_write(lo, bytes([self.own_fill]) * (esp - lo) if own else _CALLEE_FILL[PAGE - (esp - lo):])
             self.mark_dirty(lo, esp - lo)
 
     def _sample_exec(self, address: int) -> None:
@@ -581,7 +577,7 @@ class Machine:
         self.insns += 1
         if self._call_pending:
             self._call_pending = False
-            self._fill_callee_frame()
+            self._fill_callee_frame(address)
         if self._crt_intercept(uc, address):
             return
         if self.insns & 63 == 1:
@@ -709,6 +705,7 @@ class Machine:
         self.fault, self.external, self.stubbed_calls = None, [], 0   # no run inherits the last one's status
         self.rep_addr, self.pending_branch = None, None
         self._call_pending = False
+        self.target = target
         stack_top = STACK_LO + STACK_SIZE if stack_top is None else stack_top   # [capture-replay patch]
         code = bytearray()
         if frstor is not None:                                # [capture-replay patch] replay x87 state
@@ -736,8 +733,9 @@ class Machine:
         for k, v in enumerate(st_in):
             uc.mem_write(ST_IN + 8 * k, struct.pack("<d", v))
         esp = stack_top - 0x1000 - _align(len(stack), 16) if esp_at is None else esp_at   # [capture-replay patch]
-        lo = esp - PAGE   # [capture-replay patch]
-        uc.mem_write(lo, _uninit_stack_bytes(lo, esp))
+        lo = max(STACK_LO, esp - OWN_FRAME_FILL)   # [capture-replay patch]
+        self.own_fill = _uninit_byte(self.stubs.seed) if self.stack_fill is None else self.stack_fill
+        uc.mem_write(lo, bytes([self.own_fill]) * (esp - lo))
         self.mark_dirty(lo, esp - lo)
         if stack_noise is not None:
             # Vary undeclared caller-stack slots while retaining the supplied arguments,
@@ -1832,6 +1830,8 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
         return {"gate": "emu", "status": "fail", "reason": "initialization failed", "problems": init_problems}
     m.stubs.alloc_fail = spec.allocfail
     m.stubs.alloc_fail_pin = spec.allocfail_at
+    m.stack_fill = spec.stackfill
+    m.stubs.file_rules = FileRules(spec.files) if spec.files else None
     if spec.emu_skip and not original_only:
         # A runtime-only exception still runs the comparison on every case that never reaches
         # the unmodelled API: a mismatch (or hidden input) there fails the function; cases the
@@ -2301,8 +2301,9 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
             live_recon = bytes(m.uc.mem_read(orig.esp, len(orig.caller_stack)))
         else:
             live_recon = recon.caller_stack
-        if orig.caller_stack != live_recon:
-            problems.append(caller_stack_difference(orig.esp, orig.caller_stack, live_recon))
+        dead = cmp_set.dead(spec)                    # its own incoming arguments, which no caller reads again
+        if orig.caller_stack[dead:] != live_recon[dead:]:
+            problems.append(caller_stack_difference(orig.esp + dead, orig.caller_stack[dead:], live_recon[dead:]))
         problems += compare_pages(orig.dirty, recon.dirty, pristine_of, spec.tol, frame_neutral=True)
         calls_differ = first_difference(orig.stub_log, recon.stub_log)
         if calls_differ:
@@ -2409,7 +2410,10 @@ def _ni_problems(base: RunResult, variant: RunResult, spec: Spec, entry: dict, v
     if base.st_depth != variant.st_depth or base.fpucw != variant.fpucw:
         problems.append("x87 state changes")
     if len(base.caller_stack) == len(variant.caller_stack):
+        dead = 0 if cmp_set is None else cmp_set.dead(spec)
         for k, (a, b) in enumerate(zip(base.caller_stack, variant.caller_stack)):
+            if k < dead:
+                continue
             changed = (a != base.caller_stack_before[k] or b != variant.caller_stack_before[k])
             if changed and a != b:
                 problems.append(f"caller-stack effect at +{k:#x} changes")

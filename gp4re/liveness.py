@@ -35,6 +35,13 @@ the function to something that is not a start, or a path longer than the budget 
 every not-yet-written item counted as read (over-approximation is always the safe side: it can
 only make the gate compare more).
 
+An interface method (COM) is stdcall with `this` on the stack: `push R; mov V, [R]; call [V + disp]`
+in compiled code reads no register (``com_calls``). `or r, -1` and `and r, 0` load a constant and read
+nothing; `and edx, 0xff` after `mov dl, [x]` reads only the byte that was loaded.
+
+**Dead arguments.** A cdecl callee owns its incoming argument slots. Where every caller is compiled code
+that provably never reads them after the call (``dead_args``), the gate does not compare what is left in them.
+
 **Unknown callers.** A function whose address appears anywhere in the image as a 32-bit value (a
 vtable, a handler table, a pushed callback), that has no direct call or tail-jump site, whose
 source is ``data-ptr``/``imm-ptr``/``entry``, or that a call site outside every decoded function
@@ -87,9 +94,11 @@ CALLEE_SAVED = BIT["ebx"] | BIT["esi"] | BIT["edi"] | BIT["ebp"]
 # Hand-written code (R1 asm core; R3 GP3-heritage C/asm): same ranges as gp4re/emu.py ASM_REGIONS
 ASM_REGIONS = ((0x401000, 0x446160), (0x510000, 0x560000))
 LIB_REGIONS = ((0x560000, 0x5A4000), (0x5DA800, 0x5F0000))
+D3DX_LO = 0x55B000      # D3DX vector, matrix and texture helpers at the end of R3 (rows the ledger excludes as library)
 LIB_KINDS = {"crt", "crt?", "lib?", "libpng", "libpng?", "zlib", "zlib?", "d3dx", "d3dx?"}
-BUDGET = 3000           # (pc, written) states per walk
-VERSION = 17
+BUDGET = 12000          # (pc, written) states per walk
+DEAD_ARGS_MAX = 0x100   # bytes of incoming arguments dead_args looks at
+VERSION = 18
 
 _FAMILY: dict[int, int] = {}             # capstone register id -> the parts it covers
 for _name, _ids in (("eax", ("EAX", "AX", "AL", "AH")), ("ecx", ("ECX", "CX", "CL", "CH")),
@@ -252,11 +261,15 @@ class Program:
         self.fn = starts                      # start -> (end, kind, style, source)
         self.starts = sorted(starts)
         self.jt = jtables                     # function -> switch targets
+        self.jt_tables: dict[int, dict[int, list[int]]] = {}   # function -> table -> its targets (build() fills it)
         self.image_base, self.image = image
         self.iat = iat or set()                # import address table slots
         self.md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
         self.md.detail = True
+        self.lib_rows: frozenset = frozenset()       # library functions outside LIB_REGIONS (build() fills it)
+        self.fragments: dict[int, int] = {}          # false start -> the function around it (build() fills it)
         self._popargs: dict[int, bool] = {}
+        self._com: dict[int, set[int]] = {}
         self.ret_pop: dict[int, int] = {}            # callee -> bytes its ret pops (build() fills it)
         self._tables: dict[int, list[int] | None] = {}
         self._stand_li: dict[int, int] = {}          # pass 2: pass 1's values stand in for cut cycles
@@ -325,6 +338,18 @@ class Program:
         if mn in ("xor", "sub", "sbb") and len(i.operands) == 2 and i.operands[0].type == X.X86_OP_REG \
                 and i.operands[1].type == X.X86_OP_REG and i.operands[0].reg == i.operands[1].reg:
             reads &= ~_FAMILY.get(i.operands[0].reg, 0)      # zero idiom; sbb r, r = -CF (reads only CF)
+        if mn in ("or", "and") and len(i.operands) == 2 and i.operands[0].type == X.X86_OP_REG \
+                and i.operands[1].type == X.X86_OP_IMM \
+                and (i.operands[1].imm + 1 if mn == "or" else i.operands[1].imm) & ((1 << 8 * i.operands[0].size) - 1) == 0:
+            reads &= ~_FAMILY.get(i.operands[0].reg, 0)      # or r, -1 / and r, 0: VC6's short constant load
+        elif mn == "and" and len(i.operands) == 2 and i.operands[0].type == X.X86_OP_REG and i.operands[0].size == 4 \
+                and i.operands[1].type == X.X86_OP_IMM:      # and edx, 0xff: the cleared parts are not read
+            fam, imm = _FAMILY.get(i.operands[0].reg, 0), i.operands[1].imm & 0xFFFFFFFF
+            for q in range(3):
+                if not imm & PART_BITS[q]:
+                    for r in REGS:
+                        if fam == BIT[r]:
+                            reads &= ~PART[(r, q)]
         if mn in ("pushal", "pushad"):
             reads &= ~ALL_REGS                       # a save for the matching popal, not a use: of
                                                      # 1,438 pushal routines none reads the frame
@@ -497,6 +522,157 @@ class Program:
             pc += n.size
         return False
 
+    def com_calls(self, fn: int) -> set[int]:
+        """The `call [V + disp]` sites of compiled `fn` that call a COM method: the interface pointer R
+        is the last argument pushed and V was loaded from [R] (`push eax; mov ecx, [eax]; call [ecx + 8]`,
+        or the load first). A COM method is stdcall and takes `this` on the stack, so it reads no
+        register. A C++ thiscall loads ecx with `this` instead, and a vtable loaded from [ecx] reads ecx by
+        itself. The load, the push and the call must be in one run of code that no branch enters."""
+        if fn in self._com:
+            return self._com[fn]
+        end, jumps, runs, todo, seen = self.fn[fn][0], set(), [], [fn], set()
+        while todo:
+            pc, run = todo.pop(), []
+            while fn <= pc < end and pc not in seen:
+                seen.add(pc)
+                ins = self.insn(pc)
+                if ins is None:
+                    break
+                run.append(pc)
+                if ins.kind in ("jmp", "jcc") and fn <= ins.target < end:
+                    jumps.add(ins.target)
+                    todo.append(ins.target)
+                elif ins.kind == "ijmp":
+                    tg = self.switch_targets(fn, pc) or []
+                    jumps.update(tg)
+                    todo += tg
+                if ins.kind in ("ret", "stop", "jmp", "ijmp", "ijmp_iat"):
+                    break
+                pc += ins.size
+            runs.append(run)
+        out = set()
+        for run in runs:
+            for k, pc in enumerate(run):
+                if self.insn(pc).kind == "icall" and self._com_call(run[max(0, k - 12):k + 1], jumps):
+                    out.add(pc)
+        self._com[fn] = out
+        return out
+
+    def _com_call(self, run: list[int], jumps: set[int]) -> bool:
+        """`run` ends at a `call [V + disp]`: does it match the COM pattern of com_calls?"""
+        ops = [next(self.md.disasm(self.read(pc, 16), pc), None) for pc in run]
+        m = ops[-1].operands[0].mem
+        if not m.base or m.index:
+            return False
+        this = None                                  # R, once the vtable load or the push named it
+        load = push = False
+        for i in reversed(ops[:-1]):
+            if run[ops.index(i) + 1] in jumps:
+                return False                         # another path joins here
+            mn, o = i.mnemonic, i.operands
+            if not load and mn == "mov" and len(o) == 2 and o[0].type == X.X86_OP_REG and o[0].reg == m.base:
+                if o[1].type != X.X86_OP_MEM or o[1].mem.disp or o[1].mem.index or not o[1].mem.base \
+                        or this not in (None, o[1].mem.base):
+                    return False
+                this, load = o[1].mem.base, True
+            elif not push and mn == "push":
+                if o[0].type != X.X86_OP_REG or this not in (None, o[0].reg):
+                    return False
+                this, push = o[0].reg, True
+            elif mn in ("call", "pop") or mn.startswith("j"):
+                return False
+            else:
+                try:
+                    _rd, wr = i.regs_access()
+                except capstone.CsError:
+                    return False
+                fam = 0 if this is None else _FAMILY.get(this, 0)
+                if sum(_FAMILY.get(r, 0) for r in set(wr)) & (fam | (0 if load else _FAMILY.get(m.base, 0))):
+                    return False                     # R or V changes between its load, its push and the call
+            if load and push:
+                return True
+        return False
+
+    def dead_args(self, sites: list[tuple[int, int]]) -> int:
+        """How many bytes above a cdecl callee's return esp no caller reads after the call (at most
+        DEAD_ARGS_MAX): there lie the callee's own incoming arguments. The callee owns them, and VC6 reuses
+        them as scratch differently from the reconstruction's compiler, so the gate need not compare what is
+        left in them, but only where every caller is compiled code that provably drops or overwrites them."""
+        n = DEAD_ARGS_MAX
+        for caller, ret in sites:
+            if ret < 0 or not self.compiled(caller):
+                return 0
+            n = min(n, self._first_stack_read(ret, caller))
+            if not n:
+                return 0
+        return n if sites else 0
+
+    def _first_stack_read(self, start: int, fn: int) -> int:
+        """The lowest offset from esp at `start` (just after a call) that some path of compiled `fn` reads
+        or takes the address of. esp is tracked as an interval: after an indirect call the callee may have
+        popped any of the slots pushed since."""
+        end, low, budget = self.fn[fn][0], DEAD_ARGS_MAX, BUDGET
+        todo, seen = [(start, 0, 0)], set()
+        while todo:
+            pc, lo, hi = todo.pop()
+            while lo < DEAD_ARGS_MAX and (pc, lo, hi) not in seen:
+                seen.add((pc, lo, hi))
+                budget -= 1
+                ins = self.insn(pc) if fn <= pc < end else None
+                if budget < 0 or ins is None or lo < -0x1000:
+                    return 0
+                i = next(self.md.disasm(self.read(pc, 16), pc), None)
+                mn, k = ins.mn, ins.kind
+                for n, o in enumerate(i.operands):
+                    if o.type == X.X86_OP_MEM and X.X86_REG_ESP in (o.mem.base, o.mem.index):
+                        if mn in ("mov", "fstp", "fst") and n == 0 and o.size == 4 and o.mem.base == X.X86_REG_ESP \
+                                and not o.mem.index:
+                            continue                 # a whole dword overwritten
+                        if hi + o.mem.disp >= 0:
+                            low = min(low, max(0, lo + o.mem.disp))
+                    elif o.type == X.X86_OP_REG and o.reg == X.X86_REG_ESP and not ins.esp_adj:
+                        if mn == "mov" and n == 0:   # mov esp, ebp: the frame's end
+                            lo = hi = DEAD_ARGS_MAX
+                        elif hi >= 0:
+                            low = min(low, max(0, lo))
+                if not low:
+                    return 0
+                if ins.esp_adj:
+                    lo, hi = lo + ins.esp_adj, hi + ins.esp_adj
+                elif mn == "push":
+                    lo, hi = lo - i.operands[0].size, hi - i.operands[0].size
+                elif mn == "pop":
+                    if (i.operands[0].type != X.X86_OP_REG or i.operands[0].size != 4) or (
+                            hi >= 0 and i.operands[0].reg != X.X86_REG_ECX):
+                        low = min(low, max(0, lo))   # `pop ecx` is VC6's one-argument cleanup, not a read
+                    lo, hi = lo + 4, hi + 4
+                elif mn in ("leave", "ret", "retf"):
+                    break
+                elif mn.startswith(("pusha", "popa", "pushf", "popf")):
+                    return 0
+                elif k == "call" and ins.target in self.ret_pop:
+                    lo, hi = lo + self.ret_pop[ins.target], hi + self.ret_pop[ins.target]
+                elif k in ("call", "icall", "icall_reg", "icall_iat"):
+                    hi = max(hi, 0)
+                if k in ("stop", "ijmp_iat") or (k == "jmp" and not fn <= ins.target < end):
+                    break
+                if k == "jmp":
+                    pc = ins.target
+                    continue
+                if k == "jcc":
+                    if fn <= ins.target < end:
+                        todo.append((ins.target, lo, hi))
+                    else:
+                        return 0
+                if k == "ijmp":
+                    tg = self.switch_targets(fn, pc)
+                    if not tg:
+                        return 0
+                    todo += [(t, lo, hi) for t in tg]
+                    break
+                pc += ins.size
+        return low
+
     def pops_args(self, t: int) -> bool:
         """t is compiled, or some `ret N` in its extent pops arguments: a call to it consumes stack
         slots the caller pushed."""
@@ -519,13 +695,22 @@ class Program:
     def compiled(self, f: int) -> bool:
         """VC6 output: outside the hand-written regions, or library/compiler code anywhere (the
         `eh vector constructor iterator` sits in R3)."""
-        return not in_asm(f) or self.fn[f][1] not in ("game", "data")
+        return not in_asm(f) or self.fn[f][1] not in ("game", "data") or f in self.lib_rows
 
     def c_library(self, f: int) -> bool:
-        return f in self.fn and (self.fn[f][1] in LIB_KINDS or
+        return f in self.fn and (self.fn[f][1] in LIB_KINDS or f in self.lib_rows or
                                  (in_lib(f) and self.fn[f][1] not in ("data", "compiler")))
 
-    def switch_targets(self, fn: int) -> list[int] | None:
+    def switch_targets(self, fn: int, pc: int) -> list[int] | None:
+        """Where the indirect jump at pc goes: the entries of the table it names (`jmp [reg*4 + table]`),
+        or of all of fn's tables when that one is not known. Mixing the tables would carry a register one
+        switch sets into the cases of another."""
+        own = self.jt_tables.get(fn)
+        if own:
+            i = next(self.md.disasm(self.read(pc, 16), pc), None)
+            m = i.operands[0].mem if i and i.operands and i.operands[0].type == X.X86_OP_MEM else None
+            if m and not m.base and m.index and m.scale == 4 and m.disp & 0xFFFFFFFF in own:
+                return own[m.disp & 0xFFFFFFFF]
         return self.jt.get(fn)
 
     # ---------------------------------------------------------------- per-function summaries
@@ -620,7 +805,7 @@ class Program:
                     result &= w
                     break
                 elif ins.kind == "ijmp":
-                    tg = self.switch_targets(h)
+                    tg = self.switch_targets(h, pc)
                     if not tg:
                         result &= w
                         break
@@ -673,13 +858,16 @@ class Program:
         """(A, B) from `start` inside function `fn` [fn, end): read-before-write, and unwritten at a ret."""
         a = b = 0
         asm = not self.compiled(fn)
-        todo, seen, budget = [(start, 0)], set(), BUDGET
+        todo, budget = [(start, 0)], BUDGET
+        seen: dict[tuple[int, int], list[int]] = {}
         while todo:
             pc, w = todo.pop()
             while True:
-                if (pc, w) in seen:
+                # a visit with the same pushes and no more written than now found every read this one can
+                low, visits = w & ALL, seen.setdefault((pc, w & ~ALL), [])
+                if any(not v & ~low for v in visits):
                     break
-                seen.add((pc, w))
+                visits.append(low)
                 budget -= 1
                 if pc == end and pc in self.fn and budget >= 0:   # falls into the next start: a tail call
                     a |= self.live_in(pc) & ~w
@@ -688,7 +876,9 @@ class Program:
                 ins = self.insn(pc) if fn <= pc < end else None
                 if budget < 0 or ins is None:
                     self.exits["outside" if ins is None else "budget"] += 1
-                    return a | (ALL & ~w), b | (ALL & ~w)   # unknown continuation: everything unwritten
+                    a |= ALL & ~w                   # unknown continuation: everything unwritten on this path;
+                    b |= ALL & ~w                   # the other paths still count
+                    break
                 reads, writes, k = ins.reads, ins.writes, ins.kind
                 if not asm and ins.mn == "push":
                     reads = self._narrow_push(reads, w)
@@ -747,7 +937,8 @@ class Program:
                     else:
                         a |= (ALL_REGS if asm else BIT["ecx"]) & ~w
                 elif k == "icall":                  # call [reg + disp]: a vtable or table slot
-                    a |= (ALL_REGS if asm else BIT["ecx"]) & ~w
+                    if asm or pc not in self.com_calls(fn):
+                        a |= (ALL_REGS if asm else BIT["ecx"]) & ~w
                 elif k == "icall_reg":              # VC6: an import cached in a register
                     a |= (ALL_REGS if asm else 0) & ~w
                 elif k in ("jmp", "jcc"):
@@ -763,7 +954,8 @@ class Program:
                             b |= ALL & ~(w | self.must_write(t))
                         else:
                             self.exits["jump into a function"] += 1
-                            return a | (ALL & ~w), b | (ALL & ~w)
+                            a |= ALL & ~w
+                            b |= ALL & ~w
                         if k == "jmp":
                             break
                 elif k == "ijmp_iat":               # a Win32 import reads its stack args and saves
@@ -771,10 +963,12 @@ class Program:
                     b |= ALL & ~w
                     break
                 elif k == "ijmp":
-                    tg = self.switch_targets(fn)
+                    tg = self.switch_targets(fn, pc)
                     if not tg:
                         self.exits["indirect jmp"] += 1
-                        return a | (ALL & ~w), b | (ALL & ~w)
+                        a |= ALL & ~w
+                        b |= ALL & ~w
+                        break
                     todo += [(t, w) for t in tg]
                     break
                 pc += ins.size
@@ -815,13 +1009,18 @@ class Program:
                     elif ins.kind == "jcc":
                         todo.append(ins.target)
                     elif ins.kind == "ijmp":
-                        todo += self.switch_targets(f) or []
+                        todo += self.switch_targets(f, pc) or []
                         break
                     elif ins.kind == "ijmp_iat":
                         break
                     if ins.kind in ("ret", "stop"):
                         break
                     pc += ins.size
+        # a false start (a jump table's bytes read as code) repeats call sites of the function around it, which
+        # knows how they are reached: keep that function's row where it has the same site
+        for t, ss in out.items():
+            have = set(ss)
+            out[t] = [(f, r) for f, r in ss if (self.fragments.get(f), r) not in have or r < 0]
         stray: set[int] = set()
         base, img = self.image_base, self.image
         for op in (0xE8, 0xE9):
@@ -912,7 +1111,8 @@ class Program:
                     out[t] |= acc
                     changed = True
         return {f: {"live": out[f], "direct": direct[f], "unknown": f in unknown,
-                    "sites": len(sites.get(f, [])), "preserved": self.preserved(f)}
+                    "sites": len(sites.get(f, [])), "preserved": self.preserved(f),
+                    "dead_args": 0 if f in unknown else self.dead_args(sites.get(f, []))}
                 for f, (_e, kind, _s, _src) in self.fn.items() if kind != "data"}
 
 
@@ -922,11 +1122,36 @@ def _key(con, exe: Path) -> str:
     h.update(Path(__file__).read_bytes())
     h.update(Path(__file__).with_name("preserve.py").read_bytes())
     h.update(hashlib.sha1(exe.read_bytes()).digest())
+    fn = {}
     for row in con.execute("SELECT addr, end_addr, kind, style, source FROM functions ORDER BY addr"):
         h.update(repr(tuple(row)).encode())
+        fn[row[0]] = (row[1], row[2], row[3] or "", row[4] or "")
+    lib, frag = ledger_view(con, fn)
+    h.update(repr((sorted(lib), sorted(frag.items()))).encode())
     for row in con.execute("SELECT addr, table_addr, n FROM jtables ORDER BY addr, table_addr"):
         h.update(repr(tuple(row)).encode())
     return h.hexdigest()[:16]
+
+
+def fragments(fn: dict, excluded: set[int]) -> dict[int, int]:
+    """{false start: function}: excluded rows nobody calls that lie inside a game function's extent. They
+    come from data pointers and gaps in the listing: jump tables and the code after them."""
+    out, cur, end = {}, None, 0
+    for a in sorted(fn):
+        if a in excluded:
+            if cur is not None and a < end and fn[a][3] in ("data-ptr", "imm-ptr", "gap"):
+                out[a] = cur
+        elif fn[a][1] == "game" and a >= end:
+            cur, end = a, fn[a][0]
+    return out
+
+
+def ledger_view(con, fn: dict) -> tuple[frozenset, dict[int, int]]:
+    """(library rows outside LIB_REGIONS, fragments) from the ledger's exclusions."""
+    excluded = {r[0] for r in con.execute("SELECT addr FROM ledger WHERE state='excluded'")}
+    lib = frozenset(a for a in excluded & set(fn) if D3DX_LO <= a < 0x560000 and fn[a][1] in ("game", "compiler")
+                    and fn[a][2] in ("std", "thiscall", "thunk"))
+    return lib, fragments(fn, excluded)
 
 
 def build(con=None) -> dict:
@@ -938,9 +1163,11 @@ def build(con=None) -> dict:
     fn = {r[0]: (r[1], r[2], r[3] or "", r[4] or "") for r in
           con.execute("SELECT addr, end_addr, kind, style, source FROM functions")}
     jt: dict[int, list[int]] = {}
+    tables: dict[int, dict[int, list[int]]] = {}
     for f, table, n in con.execute("SELECT addr, table_addr, n FROM jtables"):
         try:
-            jt.setdefault(f, []).extend(struct.unpack("<%dI" % n, gb.read(table, 4 * n)))
+            tables.setdefault(f, {})[table] = list(struct.unpack("<%dI" % n, gb.read(table, 4 * n)))
+            jt.setdefault(f, []).extend(tables[f][table])
         except Exception:
             pass
     lo = min(s.va for s in gb.sections)
@@ -953,6 +1180,8 @@ def build(con=None) -> dict:
             pass
     p = Program(gb.read, fn, jt, (lo, bytes(image)), set(gb.imports))
     p.ret_pop = {a: rp or 0 for a, rp in con.execute("SELECT addr, ret_pop FROM functions")}
+    p.lib_rows, p.fragments = ledger_view(con, fn)
+    p.jt_tables = tables
     p.solve()
     p.second_pass()
     res = p.solve()
@@ -995,6 +1224,7 @@ class Outputs:
     unknown: bool      # indirect/unknown callers
     preserved: int     # ecx/edx the original provably keeps
     direct: int = ALL  # what its direct call / tail-jump sites read (propagated through their rets)
+    dead_args: int = 0  # bytes of its own incoming arguments that no caller reads after the call
 
 
 _ENSURED = False
@@ -1011,7 +1241,8 @@ def outputs(addr: int) -> Outputs:
     e = _load().get(f"0x{addr:08x}")
     if e is None:
         return Outputs(False, ALL, True, 0)
-    return Outputs(True, e["live"], e["unknown"], e["preserved"], e["direct"])
+    return Outputs(True, e["live"], e["unknown"], e["preserved"], e["direct"],
+                   e.get("dead_args", 0))
 
 
 _REAL: dict[int, bool] = {}
@@ -1034,7 +1265,7 @@ def gate_set(gp4, addr: int, spec) -> "Compared":
 def entry_key(addr: int) -> str:
     """What one function's comparison depends on in the liveness cache (fingerprints)."""
     o = outputs(addr)
-    return f"v{VERSION}:{int(o.known)}:{o.live:x}:{o.direct:x}:{int(o.unknown)}:{o.preserved:x}"
+    return f"v{VERSION}:{int(o.known)}:{o.live:x}:{o.direct:x}:{int(o.unknown)}:{o.preserved:x}:{o.dead_args:x}"
 
 
 RET_BITS = {"i32": 0xFFFFFFFF, "u32": 0xFFFFFFFF, "i64": 0xFFFFFFFF, "u8": 0xFF, "i8": 0xFF, "u16": 0xFFFF,
@@ -1046,6 +1277,13 @@ class Compared:
     regs: dict          # register -> bits of its 32-bit value the gate compares
     flags: frozenset    # flags compared
     restore: frozenset  # registers the hook restores (and the gate restores before comparing)
+    dead_args: int = 0  # bytes of a cdecl function's incoming arguments that no caller reads afterwards
+
+    def dead(self, spec) -> int:
+        """How many bytes at the return esp the caller-stack comparison leaves out: the declared stack
+        arguments of a cdecl function, as far as its callers provably never read them again."""
+        return min(self.dead_args, 4 * sum(2 if a.t.kind in ("f64", "i64", "u64") else 1 for a in spec.args)) \
+            if spec.conv == "cdecl" else 0
 
 
 def compared(conv: str, ret: str, o: Outputs) -> Compared:
@@ -1075,7 +1313,7 @@ def compared(conv: str, ret: str, o: Outputs) -> Compared:
     # eax only when nothing is returned in it: a void function whose original leaves eax alone
     restore = frozenset(r for r in (("eax",) if ret_bits == 0 else ()) + ("ecx", "edx")
                         if r in regs and o.preserved & BIT[r])
-    return Compared(regs, frozenset(names(live & ALL_FLAGS)), restore)
+    return Compared(regs, frozenset(names(live & ALL_FLAGS)), restore, o.dead_args)
 
 
 _IMPL = __import__("re").compile(r'GP4_IMPL\(\s*0x([0-9a-fA-F]+)\s*,\s*\w+\s*,\s*((?:"(?:[^"\\]|\\.)*"\s*)+)')

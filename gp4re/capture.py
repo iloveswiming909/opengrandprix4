@@ -31,6 +31,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .binary import Binary
+from .filedata import FileRules
 
 PAGE = 0x1000
 _ZERO_PAGE = bytes(PAGE)
@@ -1282,6 +1283,8 @@ def replay_differential(gp4: Binary, dll: Binary, rec, spec, sessions, *, fpucw:
                 "replay_reasons": {"init failed": 1}, "coverage": None}
     m.stubs.alloc_fail = spec.allocfail
     m.stubs.alloc_fail_pin = spec.allocfail_at
+    m.stack_fill = spec.stackfill
+    m.stubs.file_rules = FileRules(spec.files) if spec.files else None
 
     cov, cov_extra = _coverage(gp4, rec.addr, function_starts)
     if cov is None:
@@ -1802,8 +1805,9 @@ def _compare(spec, orig, recon, out_block, m, ignored_flags, ret_float, n_st_out
         live_recon = bytes(m.uc.mem_read(orig.esp, len(orig.caller_stack)))
     else:
         live_recon = recon.caller_stack
-    if orig.caller_stack != live_recon:
-        problems.append(caller_stack_difference(orig.esp, orig.caller_stack, live_recon))
+    dead = cmp_set.dead(spec)                        # its own incoming arguments, which no caller reads again
+    if orig.caller_stack[dead:] != live_recon[dead:]:
+        problems.append(caller_stack_difference(orig.esp + dead, orig.caller_stack[dead:], live_recon[dead:]))
     problems += compare_pages(orig.dirty, recon.dirty, pristine_of, spec.tol, frame_neutral=True)
     calls_differ = first_difference(orig.stub_log, recon.stub_log)
     if calls_differ:

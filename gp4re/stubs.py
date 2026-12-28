@@ -4,7 +4,7 @@ Without them every import call ends an emulated run as "external" (an invalid ca
 any function that allocates, frees, logs or reads a clock cannot be checked at T1. The
 modelled APIs have no effect outside memory the oracle already compares:
 
-  kernel32  GetProcessHeap, HeapAlloc, HeapFree, HeapReAlloc, HeapSize,
+  kernel32  GetProcessHeap, HeapAlloc, HeapFree, HeapReAlloc, HeapSize, HeapValidate,
             OutputDebugStringA, GetTickCount, QueryPerformanceCounter,
             QueryPerformanceFrequency, Sleep, GetSystemTimeAsFileTime (the wall clock behind the CRT's
             clock(): frozen at FT_BASE during the oracle's init calls, so __inittime 0x005dec91 stores
@@ -16,7 +16,8 @@ modelled APIs have no effect outside memory the oracle already compares:
             CreateFileA, ReadFile, WriteFile, SetFilePointer, GetFileSize, CloseHandle,
             FindFirstFileA, FindNextFileA, FindClose, DeleteFileA, MoveFileA, GetFileAttributesA,
             CreateDirectoryA, SetCurrentDirectoryA, GetCurrentDirectoryA, GetLogicalDrives,
-            GetDriveTypeA
+            GetDriveTypeA, GetFullPathNameA (path arithmetic on the run's current directory),
+            GetPrivateProfileStringA (seeded per file, section and key; a quarter of the keys are missing)
   user32    GetKeyNameTextA, LoadCursorA, SetCursor, ShowCursor, MapVirtualKeyA, MessageBoxA, MessageBoxExA,
             PostMessageA (queued, no effect here), PeekMessageA (always an empty queue)
   gdi32     SelectObject, SetTextColor, SetBkColor, GetTextExtentPoint32A
@@ -92,7 +93,7 @@ REG_BASE = 0x00005000                              # handles of keys RegCreateKe
 PRINT_HANDLE_BASE = 0x00006000
 DEVMODEA_SIZE = 0x9C                               # the public Windows-2000 DEVMODEA, without driver data
 MAX_IO = 0x00400000
-CREATE_NEW, CREATE_ALWAYS, TRUNCATE_EXISTING = 1, 2, 5
+CREATE_NEW, CREATE_ALWAYS, OPEN_EXISTING, OPEN_ALWAYS, TRUNCATE_EXISTING = 1, 2, 3, 4, 5
 FT_BASE = 0x01C208FF45C4C000   # 2002-06-01 00:00 UTC as a FILETIME: the wall clock's zero and the CRT start time
 FILETIME_EPOCH_UNIX_DAYS = 134_774   # days from 1601-01-01 (the FILETIME epoch) to 1970-01-01
 
@@ -132,11 +133,47 @@ CALLBACK_TRAP = 0x7FF03800
 
 
 class _File:
-    def __init__(self, data: bytes):
+    def __init__(self, data: bytes, sure: bool = False):
         self.data, self.pos = bytearray(data), 0
+        self.sure = sure                             # files={<glob>!:...}: reads never fail
 
 
 from .com import ComModel, Unsupported, CALLBACK_PENDING   # noqa: E402  (Unsupported: the run is external)
+
+
+def _full_path(name: str, cwd: str) -> "str | None":
+    """The absolute path Win32 gives `name` when the current directory is `cwd` ("C:\\" or "C:\\dir")."""
+    s = name.replace("/", "\\")
+    if not s.strip(" "):
+        return None
+    if s.startswith("\\\\"):                          # UNC and device paths: GP4 has none
+        raise Unsupported(f"GetFullPathNameA of {name!r}")
+    if len(s) >= 2 and s[1] == ":":
+        drive, rest = s[0] + ":", s[2:]
+        if not rest.startswith("\\") and drive.upper() == cwd[:2].upper():
+            rest = cwd[2:].rstrip("\\") + "\\" + rest
+    else:
+        drive, rest = cwd[:2], s
+        if not rest.startswith("\\"):
+            rest = cwd[2:].rstrip("\\") + "\\" + rest
+    out: list[str] = []
+    for part in rest.split("\\"):
+        if part in ("", "."):
+            continue
+        if part == "..":
+            if out:
+                out.pop()
+            continue
+        part = part.rstrip(". ")
+        if part.split(".")[0].upper() in _DOS_DEVICES:
+            raise Unsupported(f"GetFullPathNameA of the device name {part!r}")
+        if part:
+            out.append(part)
+    tail = "\\" if out and rest.endswith("\\") else ""
+    return drive + "\\" + "\\".join(out) + tail
+
+
+_DOS_DEVICES = frozenset(["CON", "PRN", "AUX", "NUL"] + [f"{d}{i}" for d in ("COM", "LPT") for i in range(1, 10)])
 
 
 class ImportStubs:
@@ -149,6 +186,7 @@ class ImportStubs:
         self.floor, self.floor_blocks, self.floor_valloc = HEAP_BASE, {}, VALLOC_BASE
         self.com = ComModel(self)
         self.alloc_fail = 0      # spec allocfail=<n>; set after the oracle's init calls
+        self.file_rules = None   # spec files={...}: a filedata.FileRules
         self.alloc_fail_pin = 0  # spec allocfail=@<k>: exactly the k-th HeapAlloc fails (a tuple: one of them)
         self.wall_live = False   # set by Machine.run_init once the oracle's init calls ran (wall clock)
         self.input_blocks: dict[int, int] = {}   # CaseGen @heap inputs, present before the target starts
@@ -391,6 +429,13 @@ class ImportStubs:
     def heap_size(self, heap, flags, p):
         return self.blocks.get(p, 0xFFFFFFFF), (heap, flags, self._norm(p))
 
+    def heap_validate(self, heap, flags, p):
+        """The whole heap (p = 0, as D3DX's mesh code asks before each allocation) or a block of this run
+        is valid; an address the model does not know has no answer here."""
+        if p and p not in self.blocks:
+            raise Unsupported(f"HeapValidate of {p:#010x}, a block this run did not allocate")
+        return 1, (heap, flags, self._norm(p))
+
     def output_debug_string(self, s):
         return 0, (self._cstring(s),)
 
@@ -486,8 +531,22 @@ class ImportStubs:
         size = r.choice([0, r.randrange(1, 0x40), r.randrange(0x40, 0x1000), r.randrange(0x1000, 0x10000)])
         return r.randbytes(size)
 
+    def _file_rule(self, name: str) -> "tuple[bytes, bool] | None":
+        """(image, never fails) of the spec's files= rule for `name`."""
+        hit = self.file_rules.match(name) if self.file_rules else None
+        return None if hit is None else (self.file_rules.render(hit[0], name.replace("/", "\\").rsplit("\\", 1)[-1],
+                                                                self.seed, self._cstring), hit[1])
+
     def create_file(self, name, access, share, sec, creation, flags, template):
         logged = (self._cstring(name), access, share, self._norm(sec), creation, flags, template)
+        rule = self._file_rule(logged[0]) if creation in (OPEN_EXISTING, OPEN_ALWAYS) else None
+        if rule and (rule[1] or self.rng.randrange(5)):
+            h, self.next_file = self.next_file, self.next_file + 4
+            self.files[h] = _File(rule[0], sure=rule[1])
+            return h, logged
+        if rule:
+            self.last_error = 2                      # ERROR_FILE_NOT_FOUND
+            return INVALID_HANDLE, logged
         if self.rng.randrange(5) == 0:
             self.last_error = 2                      # ERROR_FILE_NOT_FOUND
             return INVALID_HANDLE, logged
@@ -506,7 +565,7 @@ class ImportStubs:
             return 0, logged
         if n > MAX_IO:
             raise Unsupported(f"ReadFile of {n:#x} bytes")
-        if n and self.read_rng.randrange(8) == 0:
+        if n and not f.sure and self.read_rng.randrange(8) == 0:
             self.last_error = ERROR_IO_DEVICE
             if p_read:
                 self._write(p_read, bytes(4))
@@ -654,16 +713,21 @@ class ImportStubs:
             self._write(p_output, self._devmode_for(name))
         return 1, logged
 
-    def _find_data(self, p, name: str) -> None:
+    def _find_data(self, p, name: str, size: "int | None" = None) -> None:
         r = self.rng
         attrs = r.choice([0x20, 0x20, 0x10, 0x01, 0x80])
         times = r.randbytes(24)
         raw = name.encode("latin1")[:259]
-        self._write(p, struct.pack("<I", attrs) + times + struct.pack("<IIII", 0, r.randrange(0x20000), 0, 0)
+        self._write(p, struct.pack("<I", attrs) + times + struct.pack("<IIII", 0, r.randrange(0x20000) if size is None else size, 0, 0)
                     + raw + bytes(260 - len(raw)) + bytes(14) + bytes(2))
 
     def find_first_file(self, pattern, p):
         pat = self._cstring(pattern)
+        if "*" not in pat and "?" not in pat and (rule := self._file_rule(pat)) and rule[1]:
+            h, self.next_find = self.next_find, self.next_find + 4     # one existing file, with its real size
+            self._find_data(p, pat.replace("/", "\\").rsplit("\\", 1)[-1], len(rule[0]))
+            self.finds[h] = []
+            return h, (pat, self._norm(p))
         if self.rng.randrange(5) < 2:
             return INVALID_HANDLE, (pat, self._norm(p))
         base = pat.replace("/", "\\").rsplit("\\", 1)[-1]
@@ -691,7 +755,11 @@ class ImportStubs:
         return (0 if self.rng.randrange(3) == 0 else 1), (self._cstring(path), self._norm(sec))
 
     def file_attributes(self, path):
-        return self.rng.choice([INVALID_HANDLE, 0x10, 0x20, 0x20, 0x80, 0x01]), (self._cstring(path),)
+        name = self._cstring(path)
+        hit = self.file_rules.match(name) if self.file_rules else None
+        if hit and hit[1]:
+            return 0x20, (name,)                     # FILE_ATTRIBUTE_ARCHIVE
+        return self.rng.choice([INVALID_HANDLE, 0x10, 0x20, 0x20, 0x80, 0x01]), (name,)
 
     def move_file(self, src, dst):
         # the fake file system does not track names (create_file gives every open its own seeded
@@ -712,6 +780,57 @@ class ImportStubs:
             self._write(buf, s + b"\0")
             return len(s), (n, self._norm(buf))
         return len(s) + 1, (n, self._norm(buf))
+
+    def full_path_name(self, name, n, buf, p_part):
+        """GetFullPathNameA: pure path arithmetic against the run's current directory, no file access.
+
+        It resolves relative, drive-relative (D:x) and rooted (\\x) names, '.', '..', repeated and forward
+        slashes, and drops the trailing dots and spaces of a component, as Win32 does. The result is the
+        length without the terminator when it fits, else the size needed with it and an untouched buffer.
+        The file part points at the last component, or is NULL when the path ends in a backslash."""
+        text = self._cstring(name)
+        logged = (text, n, self._norm(buf), self._norm(p_part))
+        full = _full_path(text, self.cwd)
+        if full is None:
+            self.last_error = 123                     # ERROR_INVALID_NAME
+            return 0, logged
+        raw = full.encode("latin1")
+        if len(raw) + 1 > n:
+            return len(raw) + 1, logged
+        self._write(buf, raw + b"\0")
+        if p_part:
+            at = raw.rfind(b"\\") + 1
+            self._write(p_part, struct.pack("<I", buf + at if at < len(raw) else 0))
+        return len(raw), logged
+
+    def _ini_value(self, file: str, section: str, key: str) -> "str | None":
+        """The value an .ini file holds for a key, None when it has none. A function of the case seed and
+        the three names (Win32 compares them without case), so a key read twice gives the same value and
+        no other random draw of the case moves."""
+        text = "|".join((str(self.seed), file.replace("/", "\\").lower(), section.strip().lower(), key.strip().lower()))
+        r = random.Random(int.from_bytes(hashlib.sha1(text.encode("latin1", "replace")).digest()[:8], "little"))
+        if r.randrange(4) == 0:
+            return None
+        return r.choice(("0", "1", "2", "3", "-1", "on", "off", "yes", "no", "true", "false", "", "none",
+                         str(r.randrange(1, 100)), str(r.randrange(100, 70_000))))
+
+    def private_profile_string(self, section, key, default, buf, n, file):
+        """GetPrivateProfileStringA for a named section and key. The default loses its trailing blanks, a
+        value that does not fit is cut at n-1 characters, and the result is the length copied."""
+        if not section or not key:
+            raise Unsupported("GetPrivateProfileStringA section or key enumeration is not modelled")
+        names = (self._cstring(section), self._cstring(key))
+        dflt = self._cstring(default) if default else ""
+        path = self._cstring(file)
+        logged = names + (dflt if default else 0, self._norm(buf), n, path)
+        value = self._ini_value(path, *names)
+        if value is None:
+            value = dflt.rstrip(" ")
+        if n == 0:
+            return 0, logged
+        raw = value.encode("latin1")[:n - 1]
+        self._write(buf, raw + b"\0")
+        return len(raw), logged
 
     # user32 / gdi32
     def map_virtual_key(self, code, kind):
@@ -1258,6 +1377,7 @@ STUBS = {
     "kernel32.dll!HeapFree": (3, ImportStubs.heap_free),
     "kernel32.dll!HeapReAlloc": (4, ImportStubs.heap_realloc),
     "kernel32.dll!HeapSize": (3, ImportStubs.heap_size),
+    "kernel32.dll!HeapValidate": (3, ImportStubs.heap_validate),
     "kernel32.dll!OutputDebugStringA": (1, ImportStubs.output_debug_string),
     "kernel32.dll!GetTickCount": (0, ImportStubs.tick),
     "kernel32.dll!QueryPerformanceCounter": (1, ImportStubs.qpc_counter),
@@ -1288,6 +1408,8 @@ STUBS = {
     "kernel32.dll!CreateDirectoryA": (2, ImportStubs.create_directory),
     "kernel32.dll!GetFileAttributesA": (1, ImportStubs.file_attributes),
     "kernel32.dll!GetCurrentDirectoryA": (2, ImportStubs.current_directory),
+    "kernel32.dll!GetFullPathNameA": (4, ImportStubs.full_path_name),
+    "kernel32.dll!GetPrivateProfileStringA": (6, ImportStubs.private_profile_string),
     "user32.dll!MapVirtualKeyA": (2, ImportStubs.map_virtual_key),
     "user32.dll!MessageBoxA": (4, ImportStubs.message_box),
     "user32.dll!MessageBoxExA": (5, ImportStubs.message_box_ex),
