@@ -60,22 +60,10 @@ static __declspec(noinline) int32_t __fastcall UpdateAudioBridgeBody(F1AudioData
 // 0xa8-byte car-sound record table), copies the 16 sound-event records (0x2c bytes, stride 0x40 at
 // +0x1138) with their three integer fields scaled by the two float constants into floats, then runs
 // virtual slots 13 (0x34) and 3 (0x0c) of the object's F1AudioDataTransfer vtable. The 0x005ae990
-// calls are the empty base-slot routine. 0x004cb100 copies its partly written merge buffer, whose
-// unwritten tail is the caller stack fill at the original's [ebp-0x40] (entry esp - 0x6c): copy that
-// residue into the slot the callee will read (current esp - 0x48).
+// calls are the empty base-slot routine.
 // Name: provisional, from gp4-decomp by deoka31 (MIT, github.com/deoka31/gp4-decomp).
 // FUNCTION: GP4 0x004cae00
 int32_t __fastcall CF1AudioDataTransfer_UpdatePerFrame(F1AudioDataTransfer* self, void* /*edx*/) {
-    uint8_t residue[0x16];
-    {
-        const uintptr_t frame = static_cast<uintptr_t>(gp4_frame_base());
-        const uint8_t* src = reinterpret_cast<const uint8_t*>(frame - 0x68);
-        for (int k = 0; k < 0x16; ++k) residue[k] = src[k];
-        const uintptr_t esp = static_cast<uintptr_t>(gp4_current_esp());
-        uint8_t* dst = reinterpret_cast<uint8_t*>(esp - 0x48);
-        for (int k = 0; k < 0x16; ++k) dst[k] = residue[k];
-    }
-
     gp4::cdecl_<0x005ae990, void>();
     gp4::thiscall_<0x004cb100, int32_t>(self);
     gp4::cdecl_<0x005ae990, void>();

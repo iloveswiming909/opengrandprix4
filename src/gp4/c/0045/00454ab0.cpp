@@ -241,12 +241,6 @@ int __fastcall FUN_00454ab0(Unknown_00454ab0* self, void* /*edx*/) {
             applyColourMode(self->Mode230, rec.Ambient14);
             applyColourMode(self->Mode234, rec.Specular24);
             applyColourMode(self->Mode238, rec.Emissive34);
-            // The original's [esp+0x71..0x73] pad bytes are the top of its 0x64 local block -
-            // never written, so they carry fixed caller-stack residue at entry esp - 4 (this
-            // frame's saved-ebp slot - the value the harness leaves there each case).
-            rec.Pad51[0] = 0xc9;
-            rec.Pad51[1] = 0xfc;
-            rec.Pad51[2] = 0x8b;
             void* const bin = self->Owner1ac->Bin04;
             const uint32_t index = gp4::thiscall_<0x00450b20, uint32_t>(bin, &rec, 0);
             c.eax = index;

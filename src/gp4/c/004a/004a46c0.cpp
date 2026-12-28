@@ -42,7 +42,8 @@ struct MaterialDesc_004a46c0 {
     float Fifteen44;
     uint32_t Zero48;
     uint32_t Zero4c;
-    uint32_t Zero50;
+    uint8_t Flag50;
+    uint8_t Unknown51[3];
 };
 #pragma pack(pop)
 
@@ -62,7 +63,7 @@ int32_t __fastcall CFireManager_Ctor(CFireManager* self, void* /*edx*/, void* ow
     self->Vtable = 0x005f0ae4;
     self->Owner = owner;
     material.Zero4c = 0;
-    material.Zero50 = 0x73421a00u;
+    material.Flag50 = 0;
     material.One18 = 1.0f;
     material.One1c = 1.0f;
     material.Zero04 = 0;
@@ -75,10 +76,8 @@ int32_t __fastcall CFireManager_Ctor(CFireManager* self, void* /*edx*/, void* ow
     material.Zero38 = 0;
     material.Zero3c = 0;
     material.Fifteen44 = 15.0f;
-    material.Unknown10 = 0xe1031f15u;
-    material.Unknown20 = 0x83d53a9du;
-    material.Unknown30 = 0x53457319u;
-    material.Unknown40 = 0x699cc287u;
+    // As in the original, +0x00, +0x10, +0x20, +0x30, +0x40 and +0x51..0x53 are never set; the material bin
+    // copies them as they are.
 
     void* materialBin = *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(owner) + 4);
     self->Material10 = gp4::thiscall_<0x00450b20, uint32_t>(materialBin, &material, 0);

@@ -65,17 +65,11 @@ static gp4::Regs WithEsi(uintptr_t addr, uint32_t esi) {
 
 // Standings snapshot: walks the car-order list at 0x66fe3c backwards and forwards from the
 // selected car [0x679d30], collects the +0x202 id bytes into a 22-byte line split around the
-// [0x853efc]/[0x853f00] cars, then fills the display record. The original's 22-byte merge
-// buffer at [ebp-0x40] copies its unwritten tail too, so those bytes are the uninitialised
-// stack fill - snapshot the same addresses before this frame's locals reuse them.
+// [0x853efc]/[0x853f00] cars, then fills the display record. The whole 22-byte merge
+// buffer is copied, its unwritten tail included.
 // FUNCTION: GP4 0x004cb100
 int32_t __fastcall Hud_BuildCarOrderLine(Object_004cb100* self, void* /*edx*/) {
     uint8_t buf[0x16];
-    {
-        // buf is at [ebp-0x90]; the original's merge buffer is [ebp-0x40].
-        const uint8_t* residue = buf + 0x50;
-        for (int k = 0; k < 0x16; ++k) buf[k] = residue[k];
-    }
     self->Word44 = GP4_GLOBAL(uint16_t, 0x00853f8c);
     self->Word46 = GP4_GLOBAL(uint16_t, 0x00853f90);
     self->Word48 = GP4_GLOBAL(uint16_t, 0x00853f98);

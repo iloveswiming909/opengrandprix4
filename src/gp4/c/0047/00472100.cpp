@@ -41,6 +41,8 @@ struct FontCreateLocals {    // the original's stack locals E-0x154..E-0xc; alia
 };
 #pragma pack(pop)
 
+static __declspec(noinline) void CopyByte(uint8_t* to, const uint8_t* from) { *to = *from; }
+
 // FUNCTION: GP4 0x00472100
 // Font builder (GP4FONT.CPP): builds the font path from the current directory, registers a
 // scalable font resource, creates the per-size glyph textures and the record buffers.
@@ -59,15 +61,14 @@ void __cdecl FUN_00472100(gp4::Regs* r) {
     const uint32_t seh = gp4::seh_head();           // entry fs:[0]; the original leaves it in ecx
 
     FontCreateLocals L = {};
-    const uint8_t local_159 = 0;  // the original copies one uninitialised stack byte here;
-                                  // the emulator's stack slot is zero
+    uint8_t unwritten[4];  // the original copies a stack byte it never wrote into each string object
 
     L.This110 = (int32_t)(uintptr_t)self;
-    GP4_FIELD(uint8_t, self, 0x34) = local_159;
+    CopyByte(self + 0x34, unwritten);
     gp4::thiscall_<0x00471df0, int>(self + 0x34, 0);
-    GP4_FIELD(uint8_t, self, 0x44) = local_159;
+    CopyByte(self + 0x44, unwritten);
     gp4::thiscall_<0x00471df0, int>(self + 0x44, 0);
-    GP4_FIELD(uint8_t, self, 0x54) = local_159;
+    CopyByte(self + 0x54, unwritten);
     gp4::thiscall_<0x00471df0, int>(self + 0x54, 0);
 
     GP4_FIELD(uint8_t, self, 0x20) = 1;
@@ -90,7 +91,7 @@ void __cdecl FUN_00472100(gp4::Regs* r) {
     GP4_FIELD(uint8_t, self, 0x64) = (uint8_t)gp4::cdecl_<0x005dd19b, int>((int)(int8_t)(a6 & 0xff));
 
     GP4_IAT(GetCurrentDirectoryA_t, 0x5f0298)(0x100, (char*)L.Buf);
-    L.Obj154.Flags00 = (L.Obj154.Flags00 & 0xffffff00u) | local_159;
+    CopyByte(reinterpret_cast<uint8_t*>(&L.Obj154), unwritten);
     gp4::thiscall_<0x00471df0, int>(&L.Obj154, 0);
 
     uint32_t len = 0; while (L.Buf[len]) ++len;              // repne scasb
