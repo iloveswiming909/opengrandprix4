@@ -184,4 +184,4 @@ int __fastcall GlyphCache_RenderChars(Unknown_004727e0* self, void* /*edx*/, int
     GP4_IAT(SelectObject_004727e0, 0x5f0088)(hdc, oldFont);
     return GP4_IAT(DeleteDC_004727e0, 0x5f00b8)(hdc);
 }
-GP4_IMPL(0x004727e0, GlyphCache_RenderChars, "thiscall(ptr[0x490]:{0:ptr[16]:com=IDirect3DTexture8, 4:ptr[16]:com=IDirect3DTexture8, 0x480:u32}, i32, i32{=0,1}, i32{=255}, i32{=0x100}, i32{=0x100}, i32{=0x100}) -> i32; gfields={0x009fa994:u32{=0,1},0x009fa9e0:u32{=0,1,2}}; comfail=off; emu=skip:win32 CreateCompatibleDC+CreateDIBSection+GetTextExtentPoint32W+ExtTextOutW+SetTextAlign+SetMapMode+DeleteObject+DeleteDC")
+GP4_IMPL(0x004727e0, GlyphCache_RenderChars, "thiscall(ptr[0x490]:{0*23/4:ptr[16]:com=IDirect3DTexture8, 0x68*256/4:nptr[0x14]:bytes, 0x68*128/4:u32{=0}, 0x480:u32}, i32, i32[0..22], i32[1..40], i32{=0x100}, i32{=0x100}, i32{=0x100}) -> i32; gfields={0x009fa994:u32{=0,1},0x009fa9e0:u32{=0,1,2}}; comfail=off")

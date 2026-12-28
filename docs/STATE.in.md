@@ -1,9 +1,10 @@
-## Now (2026-12-25, branch desktop/production-10)
+## Now (2026-12-28, branch desktop/production-11)
 
-Note `docs/SESSION-2026-12-25-desktop-p10.md`. Open items: `docs/ITEMS.tsv`.
-Checkpoint p10a: lane A2's #206 merged, 141 local lane B accepts and both rented-machine batches are in. The queue was empty
-on 25 Dec: what is left is mostly deferred on layouts, models and unaccepted callees. Nightlies 23-25 Dec: no new output
-mismatch. Sunday 27 Dec 03:00 is the full regress: nothing touching `gp4re/` or `specs/constants.json` merges after that until it ends.
+Note `docs/SESSION-2026-12-27-desktop-p11.md`. Open items: `docs/ITEMS.tsv` (rows with lane `lead` are the lead's until the
+deferrals are cleared, owner 26 Dec). Checkpoint p11a: the 27 Dec full regress is triaged, liveness v20, file contents in specs
+(`files=`), the path, ini, heap and gdi32 models, the stack fill and per-path flags are merged. The deferrals went from
+341 KB to about 225 KB; the cause table is in section 3 of the note. Next: Opus workers on the large functions, largest first;
+layouts for items 50 and 60; the owner's 30-minute capture run (steps in section 5 of the note).
 
 ## Open decisions (owner)
 
