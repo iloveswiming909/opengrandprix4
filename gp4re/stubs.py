@@ -205,7 +205,7 @@ class ImportStubs:
         self.alloc_fail = 0      # spec allocfail=<n>; set after the oracle's init calls
         self.file_rules = None   # spec files={...}: a filedata.FileRules
         self.alloc_fail_pin = 0  # spec allocfail=@<k>: exactly the k-th HeapAlloc fails (a tuple: one of them)
-        self.env_pin = ""        # spec env=<machine-state pin> (currently only dsound:usable)
+        self.env_pin = ""        # spec env=<machine-state pins>, +-separated
         self.wall_live = False   # set by Machine.run_init once the oracle's init calls ran (wall clock)
         self.input_blocks: dict[int, int] = {}   # CaseGen @heap inputs, present before the target starts
         self.reset()
@@ -557,7 +557,12 @@ class ImportStubs:
         return 0, (self._cstring(s),)
 
     def tick(self):
-        self.clock = (self.clock + self.rng.randint(1, 16)) & 0xFFFFFFFF
+        if "tick:wide" in self.env_pin.split("+"):
+            lo, hi = ((4000, 8191), (0, 20), (20, 400), (400, 3200))[self.seed & 3]
+            step = self.rng.randint(lo, hi)
+        else:
+            step = self.rng.randint(1, 16)
+        self.clock = (self.clock + step) & 0xFFFFFFFF
         return self.clock, ()
 
     def qpc_counter(self, p):
@@ -1768,7 +1773,7 @@ class ImportStubs:
         never runs); otherwise 0..3 stub-heap devices - the primary driver first, then
         "Sound Device i" with a random GUID - each delivered through the callback."""
         logged = (cb, self._norm(ctx))
-        pinned = self.env_pin == "dsound:usable"
+        pinned = "dsound:usable" in self.env_pin.split("+")
         if not pinned and self.rng.randrange(8) == 0:
             self.dsound_usable = False
             return DSERR_NODRIVER, logged

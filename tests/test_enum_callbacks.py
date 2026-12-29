@@ -223,6 +223,18 @@ class DsoundEnumerateStubTests(unittest.TestCase):
         self.assertEqual(uc.mem_read(frame["items"][1][1], 15), b"Sound Device 1\0")
         self.assertEqual(parse("cdecl() -> void; env=dsound:usable").env, "dsound:usable")
 
+    def test_wide_tick_pin_combines_with_dsound_and_broadens_the_clock(self):
+        uc, s = fresh()
+        s.env_pin = "dsound:usable+tick:wide"
+        s.seed = 4
+        s.rng = SeqRng([0])
+        before = s.clock
+        self.assertEqual((s.tick()[0] - before) & 0xFFFFFFFF, 4000)
+        self.assertEqual(parse("cdecl() -> void; env=dsound:usable+tick:wide").env,
+                         "dsound:usable+tick:wide")
+        self.assertEqual(parse("cdecl() -> void; env=tick:wide+dsound:usable").env,
+                         "tick:wide+dsound:usable")
+
     def test_null_callback_is_an_immediate_success(self):
         uc, s = fresh()
         s.rng = SeqRng([7, 3])

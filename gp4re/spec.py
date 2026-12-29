@@ -25,7 +25,7 @@ Grammar (whitespace-insensitive)::
                # original reads eax beyond that width (gp4re/retwidth.py)
     out     := eax|ebx|ecx|edx|esi|edi|ebp|st0..st7|cf|pf|af|zf|sf|of
     opt     := tol=<float> | cases=<n> | fpucw=<hex> | globals=keep|fuzz:<f32|f64|i32>|[fuzz:<k>+]layout=<name>[+<name>...]
-             | emu=skip:<reason> | maxinsn=<n> | seed=<n> | env=dsound:usable
+             | emu=skip:<reason> | maxinsn=<n> | seed=<n> | env=dsound:usable[+tick:wide]
              | comfail=off[:<Method>[+<Method>...]]   # no injected COM failures (for the named methods
                # only, e.g. off:IDirect3DDevice8::CreateVertexBuffer or off:CreateVertexBuffer): for code that ignores an HRESULT and would
                # crash on a failed call (a failure is then outside the domain the original survives)
@@ -157,7 +157,7 @@ class Spec:
     stackfill: int | None = None                  # stackfill=<byte>: every case's uninitialised locals hold it
     files: list = field(default_factory=list)     # [(glob, sure, content)] from files={...} (gp4re/filedata.py)
     corr: list = field(default_factory=list)      # [CorrRule] from corr={...}, applied after generation
-    env: str = ""                               # env=<machine-state pin>, currently only dsound:usable
+    env: str = ""                               # env=<machine-state pins>, +-separated
     comfail: object = True                        # True, False (comfail=off) or the set of methods that always
                                                   # succeed; `!<Method>` in the set always fails
     allocfail: int = 0                            # allocfail=<n>: one of the first n HeapAllocs fails in ~half the cases
@@ -630,8 +630,9 @@ def parse(text: str) -> Spec:
             if conv != "regs" or not 0 <= spec.pop <= 0x400 or spec.pop % 4:
                 raise SpecError("pop=<bytes> (a multiple of 4, at most 0x400) is for the regs convention")
         elif k == "env":
-            if v != "dsound:usable":
-                raise SpecError("env= currently supports only dsound:usable")
+            pins = v.split("+")
+            if not v or any(pin not in ("dsound:usable", "tick:wide") for pin in pins) or len(set(pins)) != len(pins):
+                raise SpecError("env= supports dsound:usable and tick:wide, +-separated")
             spec.env = v
         elif k == "comfail":
             if v == "on":
