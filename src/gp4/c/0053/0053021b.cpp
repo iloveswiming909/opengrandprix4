@@ -20,4 +20,4 @@ void __cdecl GfxDetailMenu_ManualItem_Handler(gp4::Regs* r) {
     }
     r->edx = 0u;
 }
-GP4_IMPL(0x0053021b, GfxDetailMenu_ManualItem_Handler, "regs(eax:u32, edx:u32{1,2,5,6,0,1,2}, ebx:ptr[0x40]:u8{0,0,0,1,2}, esi:ptr[0x40]:u8{0,0,0,1,1,2,3,0x80}) -> (eax, ebx, ecx, edx, esi, edi, ebp); globals=fuzz:i32+layout=sel_00531859+rsrec_007ad638+flag_008270d7; wall=1800; emu=skip:win32 GetPrivateProfileStringA")
+GP4_IMPL(0x0053021b, GfxDetailMenu_ManualItem_Handler, "regs(eax:u32, edx:u32{1,2,5,6,0,1,2}, ebx:ptr[0x40]:u8{0,0,0,1,2}, esi:ptr[0x40]:u8{0,0,0,1,1,2,3,0x80}) -> (eax, ebx, ecx, edx, esi, edi, ebp); globals=fuzz:i32+layout=sel_00531859+rsrec_007ad638+flag_008270d7; wall=1800")

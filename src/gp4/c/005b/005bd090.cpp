@@ -12,4 +12,4 @@ int32_t __fastcall FUN_005bd090(void* self, void* /*edx*/) {
     w[0xc0 / 4] = 0;
     return reinterpret_cast<int32_t>(self);
 }
-GP4_IMPL(0x005bd090, FUN_005bd090, "thiscall(ptr[0x100]:bytes) -> i32; gfields={0x00b2e80c:ptr[16]:com=IDirectInput8A, 0x00ae6adc:u32{=0,0x1234}, 0x00b47728:nptr[16]:com=IDirectInputDevice8A, 0x00b2dd10:u32{=0,0x5678}}; emu=skip:win32 GetClientRect+ClientToScreen+SetCursorPos+CreateMutexA")
+GP4_IMPL(0x005bd090, FUN_005bd090, "thiscall(ptr[0x100]:bytes) -> i32; gfields={0x00b2e80c:ptr[16]:com=IDirectInput8A, 0x00ae6adc:u32{=0,0x1234}, 0x00b47728:nptr[16]:com=IDirectInputDevice8A, 0x00b2dd10:u32{=0,0x5678}}")
