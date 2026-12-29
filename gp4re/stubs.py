@@ -1086,6 +1086,66 @@ class ImportStubs:
     def dc_setting(self, hdc, v):
         return self.gdi_rng.randrange(1, 9), (hdc, v)
 
+    def create_printer_dc(self, driver, device, port, devmode):
+        logged = tuple(self._cstring(p) if p else 0 for p in (driver, device, port)) + (self._norm(devmode),)
+        return (0 if self.gdi_rng.randrange(8) == 0 else self._gdi_handle(0x0B000000)), logged
+
+    def start_doc(self, hdc, info):
+        """DOCINFOA {cbSize, name, output, datatype, type}: a job number, or SP_ERROR."""
+        size, name, output = self._ints(info, 3)
+        ok = self.gdi_rng.randrange(8) != 0
+        return (self.gdi_rng.randrange(1, 500) if ok else 0xFFFFFFFF), (
+            hdc, size, self._cstring(name & 0xFFFFFFFF) if name else 0, self._cstring(output & 0xFFFFFFFF) if output else 0)
+
+    def print_step(self, hdc):
+        """StartPage, EndPage, EndDoc: positive, or SP_ERROR."""
+        return (1 if self.gdi_rng.randrange(8) else 0xFFFFFFFF), (hdc,)
+
+    def text_out(self, hdc, x, y, text, n):
+        return 1, (hdc, x, y, n, bytes(self.uc.mem_read(text, n)).decode("latin1") if 0 < n < 0x2000 else 0)
+
+    def move_to(self, hdc, x, y, old):
+        if old:
+            raise Unsupported("MoveToEx that asks for the old position")
+        return 1, (hdc, x, y)
+
+    def line_to(self, hdc, x, y):
+        return 1, (hdc, x, y)
+
+    def create_pen(self, style, width, colour):
+        return self._gdi_handle(0x0D000000), (style, width, colour)
+
+    def create_font_indirect(self, p):
+        """LOGFONTA: 28 bytes and the face name."""
+        head = bytes(self.uc.mem_read(p, 28))
+        px = abs(struct.unpack_from("<i", head)[0])
+        h = self._gdi_handle(0x0A000000)
+        self.fonts[h] = min(px, 0x400) or 16
+        return h, (head.hex(), self._cstring(p + 28, 64))
+
+    def get_device_caps(self, hdc, index):
+        """A page or a screen: the same answer for the same question within a run."""
+        rng = random.Random(f"{self.seed}/{hdc}/{index}")
+        values = {8: (640, 1024, 2400, 4960), 10: (480, 768, 3300, 7016), 12: (1, 8, 16, 32), 24: (0xFFFFFFFF, 256, 20),
+                  88: (96, 300, 600), 90: (96, 300, 600)}.get(index)
+        if values is None:
+            raise Unsupported(f"GetDeviceCaps {index}")
+        return rng.choice(values), (hdc, index)
+
+    def get_text_metrics(self, hdc, p):
+        """TEXTMETRICA of the selected font: height, ascent, descent, average and widest character."""
+        px = self.fonts.get(self.dc_font.get(hdc), 16)
+        avg = max(1, px * self.gdi_rng.randrange(4, 8) // 10)
+        self._write(p, struct.pack("<11i", px, px * 4 // 5, px - px * 4 // 5, px // 8, 0, avg, 2 * avg, 400, 0, 96, 96)
+                    + bytes((0x20, 0xFF, 0x20, 0x20, 0, 0, 0, 0x26, 0)) + bytes(3))
+        return 1, (hdc, self._norm(p))
+
+    def create_rect_rgn(self, x0, y0, x1, y1):
+        return self._gdi_handle(0x0E000000), (x0, y0, x1, y1)
+
+    def select_clip_rgn(self, hdc, rgn):
+        return self.gdi_rng.randrange(1, 4), (hdc, rgn)
+
     def get_dc(self, hwnd):
         return self._gdi_handle(0x0B000000), (hwnd,)
 
@@ -1433,6 +1493,23 @@ class ImportStubs:
             self.mutex_names.add(name)
         return h, (self._norm(sa), initial_owner, name)
 
+    def create_sync_object(self, sa, a, b, name_ptr):
+        """CreateEventA(sa, manual, initial, name) and CreateSemaphoreA(sa, initial, maximum, name): a fresh handle."""
+        name = self._cstring(name_ptr) if name_ptr else ""
+        h, self.next_mutex = self.next_mutex, self.next_mutex + 4
+        self.last_error = 0
+        return h, (self._norm(sa), a, b, name)
+
+    def wait_for_single_object(self, h, ms):
+        """One thread runs, so an endless wait succeeds at once; one with a limit may also run out."""
+        if not h:
+            self.last_error = 6
+            return 0xFFFFFFFF, (h, ms)
+        return (0 if ms == 0xFFFFFFFF or self.gdi_rng.randrange(2) else 0x102), (h, ms)
+
+    def release_mutex(self, h):
+        return int(h != 0), (h,)
+
     def co_create_instance(self, clsid_p, outer, ctx, iid_p, pp):
         """CoCreateInstance for the two DirectPlay classes GP4 uses. Unknown classes or interfaces
         are outside the model; creation itself fails with E_OUTOFMEMORY in about one case in eight."""
@@ -1679,6 +1756,20 @@ STUBS = {
     "kernel32.dll!GetDriveTypeA": (1, ImportStubs.drive_type),
     "gdi32.dll!GetObjectA": (3, ImportStubs.get_object),
     "gdi32.dll!GetDIBits": (7, ImportStubs.get_di_bits),
+    "gdi32.dll!CreateDCA": (4, ImportStubs.create_printer_dc),
+    "gdi32.dll!StartDocA": (2, ImportStubs.start_doc),
+    "gdi32.dll!StartPage": (1, ImportStubs.print_step),
+    "gdi32.dll!EndPage": (1, ImportStubs.print_step),
+    "gdi32.dll!EndDoc": (1, ImportStubs.print_step),
+    "gdi32.dll!TextOutA": (5, ImportStubs.text_out),
+    "gdi32.dll!MoveToEx": (4, ImportStubs.move_to),
+    "gdi32.dll!LineTo": (3, ImportStubs.line_to),
+    "gdi32.dll!CreatePen": (3, ImportStubs.create_pen),
+    "gdi32.dll!CreateFontIndirectA": (1, ImportStubs.create_font_indirect),
+    "gdi32.dll!GetDeviceCaps": (2, ImportStubs.get_device_caps),
+    "gdi32.dll!GetTextMetricsA": (2, ImportStubs.get_text_metrics),
+    "gdi32.dll!CreateRectRgn": (4, ImportStubs.create_rect_rgn),
+    "gdi32.dll!SelectClipRgn": (2, ImportStubs.select_clip_rgn),
     "gdi32.dll!SelectObject": (2, ImportStubs.select_object),
     "gdi32.dll!SetTextColor": (2, ImportStubs.set_color),
     "gdi32.dll!SetBkColor": (2, ImportStubs.set_color),
@@ -1734,6 +1825,10 @@ STUBS = {
     "kernel32.dll!GetModuleHandleA": (1, ImportStubs.module_handle),
     "kernel32.dll!GetStartupInfoA": (1, ImportStubs.startup_info),
     "kernel32.dll!SetHandleCount": (1, ImportStubs.set_handle_count),
+    "kernel32.dll!CreateEventA": (4, ImportStubs.create_sync_object),
+    "kernel32.dll!CreateSemaphoreA": (4, ImportStubs.create_sync_object),
+    "kernel32.dll!WaitForSingleObject": (2, ImportStubs.wait_for_single_object),
+    "kernel32.dll!ReleaseMutex": (1, ImportStubs.release_mutex),
     "kernel32.dll!CreateMutexA": (3, ImportStubs.create_mutex),
     "ole32.dll!CoCreateInstance": (5, ImportStubs.co_create_instance),
     "d3d8.dll!Direct3DCreate8": (1, ImportStubs.direct3d_create),
