@@ -44,5 +44,10 @@
   "cases": 40,
   "ni_cases": 4,
   "evidence": "Ends with GfxCfg_SaveF1graphicsCfg 0x004b2cc0 in every case: a loop of exactly 0x11f rounds (immediate) of sprintf and fputs at their original addresses. A full gate of 200 cases took 45 minutes and passed 200/200 with every block and direction covered (28 Dec, worker p11o37). Inputs are the detail-level bytes 0x007ad824..0x007ad82e and the card's limits only."
+ },
+ "0x00483110": {
+  "cases": 4,
+  "ni_cases": 0,
+  "evidence": "Noise-map builder: five calls of the accepted heavy tile builder 0x00483660 with the immediates 1..5 (0x483179..0x4831c0), so tiles of exactly 32, 64, 128, 256 and 512 squared, then one sweep over the declared Rows (+0x80) by Cols (+0x84). One probe case ran longer than 100 s. Inputs are only the object fields: the output pointer, Rows, Cols and the seed at +0x88 that 0x00483660 reads; its accepted entry above skips the hidden-input runs for the same reason. Rows and Cols of 520 pass the largest modulo (512). Lead, 29 Dec."
  }
 }

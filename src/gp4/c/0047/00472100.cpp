@@ -56,7 +56,7 @@ void __cdecl FUN_00472100(gp4::Regs* r) {
     const uint32_t a5 = GP4_REGS_ARG(4, uint32_t);  // 0x00475850 arg0 and edx at the last call
     const int32_t  a6 = GP4_REGS_ARG(5, int32_t);   // char -> 0x005dd19b -> this+0x64
     const int32_t  a7 = GP4_REGS_ARG(6, int32_t);   // record buffer size (a7/4 on iteration 0)
-    const int32_t  a8 = GP4_REGS_ARG(7, int32_t);   // CreateFontA orientation
+    const int32_t  a8 = GP4_REGS_ARG(7, int32_t);   // CreateFontA weight (400 or 700)
     const uint32_t a9 = GP4_REGS_ARG(8, uint32_t);  // color -> this+0x480
     const uint32_t seh = gp4::seh_head();           // entry fs:[0]; the original leaves it in ecx
 
@@ -172,9 +172,10 @@ void __cdecl FUN_00472100(gp4::Regs* r) {
     const char* s2 = s2data ? (const char*)s2data : DAT_005f07d4;
     const char* s3 = s3data ? (const char*)s3data : DAT_005f07d4;
 
-    GP4_IAT(CreateScalableFontResourceA_t, 0x5f00a4)(0, s3, s2, 0);   // emu=skip
-    GP4_IAT(AddFontResourceA_t, 0x5f00a8)(s3);                        // emu=skip
+    GP4_IAT(CreateScalableFontResourceA_t, 0x5f00a4)(0, s3, s2, 0);
+    GP4_IAT(AddFontResourceA_t, 0x5f00a8)(s3);
 
+    GP4_FIELD(uint8_t, self, 0x47c) = 0;
     GP4_FIELD(uint32_t, self, 0x474) = a1;
     for (int32_t k = 0; k < count; ++k) *(uint32_t*)(self + 4 * k) = 0;
     GP4_FIELD(uint32_t, self, 0x470) = 0;
@@ -193,8 +194,8 @@ void __cdecl FUN_00472100(gp4::Regs* r) {
 
     uint8_t* s1data = *(uint8_t**)(self + 0x38);
     const char* str1 = s1data ? (const char*)s1data : DAT_005f07d4;
-    void* hfont = GP4_IAT(CreateFontA_t, 0x5f00ac)(a2 * 8, 0, 0, a8, 0, 0, 0, 0, 1, 8, 0, 0, 2, str1);
-    if (hfont == 0) goto done;                     // emu=skip: CreateFontA
+    void* hfont = GP4_IAT(CreateFontA_t, 0x5f00ac)(a2 * 8, 0, 0, 0, a8, 0, 0, 0, 1, 8, 0, 0, 2, str1);
+    if (hfont == 0) goto done;
 
     for (int32_t i = 0; i < count; ++i) {
         IDirect3DDevice8* dev = GP4_GLOBAL(IDirect3DDevice8*, 0x00a6c0fc);
@@ -222,8 +223,8 @@ void __cdecl FUN_00472100(gp4::Regs* r) {
         *(uint32_t*)(rec + 0x5dc) = (uint32_t)(uintptr_t)(ptr + (uint32_t)esi * 1296);
     }
 
-    GP4_IAT(DeleteObject_t, 0x5f00b0)(hfont);                          // emu=skip
-    GP4_IAT(RemoveFontResourceA_t, 0x5f00b4)(s3);                      // emu=skip
+    GP4_IAT(DeleteObject_t, 0x5f00b0)(hfont);
+    GP4_IAT(RemoveFontResourceA_t, 0x5f00b4)(s3);
 
     // max-accumulate over the (zeroed, hence null) pointer array at this+0x68, then divide
     GP4_FIELD(float, self, 0x2c) = 0.0f;
@@ -257,15 +258,19 @@ done:
     r->edx = 0;
 }
 GP4_IMPL(0x00472100, FUN_00472100,
-    "regs(ecx:ptr[0x1000]:{0:u32{=0}}, "
-    "arg0:ptr[0x10]:{4:ptr[0x100]:{0:u32{=0}}, 8:u32[0..0xff]}, "
-    "arg1:i32[1..0x100], "
-    "arg2:ptr[0x20]:{4:u32{=0}, 8:u32[0..0x30], 0xc:u32[0..0x30]}, "
-    "arg3:ptr[0x10]:{4:u32{=0}, 8:u32{=0,1,2,0x10,0x20,0x40,0xffffffff}}, "
-    "arg4:u32{=0x00a52000,0x00a52020}, "
+    "regs(ecx:ptr[0xb30]:bytes, "
+    "arg0:ptr[0x10]:{4:ptr[0xba0]:{4:ptr[0x10]:{8:ptr[16]:com=IDirect3DDevice8}, 0xb80:u32{=1,2,3}, "
+    "0xb90:ptr[0x80]:{0*4/12:u32{=0x0063e890,0x0063e31c}, 8*4/12:u32{=0,0x1111,0x2222}}@heap, "
+    "0xb98:u32{=0xffffffff,0xffffffff,0}}, 8:u32[0..0xff]}, "
+    "arg1:i32{=1,1,1,2}, "  // the callers pass 16 and 19; the time to draw the glyphs grows with the square
+    "arg2:ptr[0x10]:{0:u8{=0,1}, 4:ptr[0x40]+1:{0*1/1:u8{=0x66}, 1:u32{=0x73746e6f}}, 8:u32{=5}, 0xc:u32{=0x1f}}, "
+    "arg3:ptr[0x10]:{0:u8{=0,1}, 4:ptr[0x40]+1:{0:u32{=0x00756476}}, 8:u32{=0,2,3}, 0xc:u32{=0x1f}}, "
+    "arg4:ptr[0x10]:{0:u8{=0,1}, 4:ptr[0x40]+1:{0:u32{=0x69726141}, 4:u8{=0x6c}}, 8:u32{=0,3,5,5}, 0xc:u32{=0x1f}}, "
     "arg5:i32[0..0xff], "
     "arg6:i32{=100,0x2bc,0x7d0}, "
     "arg7:i32{=0x190,0x2bc}, "
     "arg8:i32{=0xff000000,0xffffae00,0xffffffff}) -> (eax, ecx); pop=36; "
-    "gfields={0x00a6c0fc:ptr[4]:com=IDirect3DDevice8, 0x009fa994:u32{=0,1}, 0x009fa9b0:u32{=0,1}}; "
-    "emu=skip:win32 CreateScalableFontResourceA+AddFontResourceA+CreateFontA+DeleteObject+RemoveFontResourceA")
+    "gfields={0x00a6c0fc:ptr[4]:com=IDirect3DDevice8, 0x009fa994:u32{=0,1}, 0x009fa9b0:u32{=0,1}, "
+    // the separator and the two extensions, sometimes empty: the path then shares the directory string's block
+    "0x0063e88c:u8{=0x5c,0}, 0x00642a5c:u8{=0x2e,0}, 0x00642a64:u8{=0x2e,0}}; "
+    "comfail=off:LockRect,off:GetLevelDesc; maxinsn=200000000; wall=1800")

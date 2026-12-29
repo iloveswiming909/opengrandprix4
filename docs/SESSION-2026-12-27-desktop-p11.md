@@ -1,7 +1,7 @@
-# Session 2026-12-27/28, desktop, production-11
+# Session 2026-12-27 to 29, desktop, production-11
 
 Branch `desktop/production-11` from `origin/main` (after #211). Gate changes were made in the side tree
-`../ogp4-p11` (`desktop/p11-oracle`) and merged on 28 December at 19:28 and about 20:15, after the regress ended.
+`../ogp4-p11` (`desktop/p11-oracle`) and merged on 28 December (19:28 and before midnight) and 29 December, after the regress ended.
 
 ## 1. Result
 
@@ -45,13 +45,16 @@ The first full check of the new callee stack fill: 7,961 functions, 7,444 pass, 
 
 @@CAUSES@@
 
-31 of these functions (34 KB) are queued or with a worker: their stated blocker no longer exists.
 "Body mismatch" is the newest candidate's verdict in the sweep of 28 December; functions without a candidate are
 sorted by their ledger entry, so "input" and "model" there are the last worker's reading, not a measurement.
 
 **Holders.** 0x0054acd3, 0x0046b1a0 and 0x00450710 held 58 functions between them. An unaccepted callee is not a blocker
 in itself, since callees run at their original address. The waiters whose original runs were requeued at once; the others
-stop on their own inputs. 0x0046b1a0 (File_OpenFromWadOrDisk) is accepted: 184 real states and 200 generated cases.
+stop on their own inputs. 0x0046b1a0 (File_OpenFromWadOrDisk, 184 real states and 200 generated cases) and 0x00450710
+(GetTextureIndex, 154 real states and 169 cases, in-game check pending) are accepted; 0x0054acd3 waits for the network link (item 56).
+
+**Outdated reasons.** 28 deferrals (12 KB) still named a blocker that had gone (file contents, GetFullPathNameA, allocation failures by
+size), and three had a waiver since 25 December that nobody had followed up with a try. All were requeued; most passed within a day.
 
 ## 4. What changed in the gates
 
@@ -62,13 +65,18 @@ stop on their own inputs. 0x0046b1a0 (File_OpenFromWadOrDisk) is accepted: 184 r
 | 57 | GetFullPathNameA, GetPrivateProfileStringA, HeapValidate and the gdi32 font and bitmap calls are modelled. |
 | 58, 48 | `files={<glob>[!]:<content>}` gives files real contents (`gp4re/filedata.py`, `specs/files/`). |
 | 60 | 0x0044f5f0 and its callers have specs. `comfail=fail:<Method>` makes one COM method always fail. |
+| 62 | `capture entries` lists the functions each snapshot enters; replays skip the others. |
 | - | A pending verdict without an explicit `emu=skip` needs half of the blocks. |
 | - | `allocfail=<size>#<n>` fails one of the first n allocations of one size. |
 | - | Flags left by `add esp, n` are skipped per case, only on paths that end that way; every other path compares them. |
 
 Liveness v20: the dead-argument walk uses import argument counts and skips
-overwritten slots: 141 functions gain dead slots, none loses any. 0x0047ba80, 0x004e7b00, 0x00456cb0, 0x004a9960 and
-0x00475cf0 still need the argument counts of virtual calls.
+overwritten slots: 141 functions gain dead slots, none loses any. 0x0047ba80, 0x004e7b00 and 0x00456cb0 still need the argument counts of virtual calls.
+
+**Waivers** (`specs/coverage_waivers.tsv`), each checked in the disassembly: 0x00472100 (font file names are never empty), 0x00475cf0
+(reference count never 0 or 0xff), 0x0047edb0 (two null allocations, one string that stays empty), 0x004e3760 (its callee always returns 0), 0x00483110 (loop counters never negative), 0x00482020 and 0x004a6560 (null pointer after a failed
+allocation), 0x004a9500 (the loop runs 22 times, so the parity is fixed), 0x005c5ab0 (its first callee empties the list),
+0x004cc8b0. Refused: 0x004525b0, whose block only looks dead because the emulated heap refuses 4.8 MB (`MAX_BLOCK`).
 
 **Tests.** After the merge of 28 December, 19:28, four tests of `test_capture_epilogue_flags` failed because their fakes lacked new
 fields; only part of the suite had been run then. The fakes are fixed and the whole suite was run before the second merge.
@@ -78,6 +86,10 @@ fields; only part of the suite had been run then. The fakes are fixed and the wh
 **Yes, they work.** Real renderer states replay validly with their D3D pointers: 0x0044f5f0 154 of 154, 0x004e64f0 43 of 43,
 0x004d2fb0 25 of 25. They reach few blocks alone (0x004e64f0: 17 of 181), so generated cases stay necessary; real states prove
 the common path and show what a layout must look like.
+
+**The AI tick.** Its 2,900 snapshots hold no heap, so nearly every run stopped at the first heap table after 75 to 100 functions. With
+the heap of the nearest snapshot in the session it runs to its end and enters 452 to 558. Only two open functions (102 bytes) are among
+them, so this strengthens the proof of the simulation core and does not help the deferrals: item 63.
 
 Steps for one 30-minute run, from the repository root in a Windows prompt, `python` = `.venv\Scripts\python.exe`.
 C: has 6.3 GB free, and the hook stops capturing below 7 GB, so the snapshots go to D: (230 GB free). No old capture moves.
@@ -102,17 +114,25 @@ Expect about 400 snapshots and 2.5 GB (the last run: 487 snapshots, 3.1 GB).
 
 ## 6. For the next checkpoint
 
-- **Item 61, large functions.** Opus, largest first: 0x0048e0b0, 0x00485c50, 0x0049dbb0, 0x005d09b0, 0x005b5bc0,
-  0x004dfe90, 0x004798b0.
-- **Slow derivation.** 0x004302e7 "never returned a verdict" because finding its 51 real states re-runs every parent capture of
-  six sessions (0x004362cd, a whole AI tick, hundreds of times). `derive=<n>` caps it per session. Better: `capture derive`
-  records which snapshots contain a state of each callee, and the replay runs only those (item 62).
+- **Item 64, runtime-level accepts.** The weakest part of the ledger: 410 functions, 62 KB. Two that were looked at again had real mistakes
+  hidden by `emu=skip`: 0x00472100 (CreateFontA's weight passed as its orientation, and a missing store) and 0x005b90e0 (number parse
+  not skipped for file versions below 0x420). 250 of the 410 skip an API that is modelled now: verify each without the skip.
+  Both are corrected and accepted again without the skip.
+- **Item 61, large functions.** Opus, largest first; the queue holds the retries.
 - **Virtual calls.** Pop counts for the dead-argument rule (four functions of item 59).
 - **Weak specs.** Vertex buffers fully compared; engine +0x20d8 pinned to 1 in 0x004f7450, 0x004a3300 and 0x00490fe0;
   HasRollSource pinned in 0x00490970 and 0x00490fe0; larger lock buffers; 0x005ac050's +0x260 is an IDirectSound3DBuffer (17
-  sources); 0x004da6b0 command 0x15; 0x004da0e0's event queue at 0x00a9ed00; 0x004be680's already-loaded texture path.
+  sources); 0x004da6b0 command 0x15; 0x004da0e0's event queue at 0x00a9ed00; 0x004be680's already-loaded texture path;
+  0x004ba5f0's archive stream; 0x004dc340 block 0x4dca04; 0x00450710's null slot table; 0x004781b0's 17,195 unvaried bytes; 0x0049a1a0's
+  4,587, and its inline spec is at the length limit: move it to `specs/layouts`.
+  0x00485c50 runs only the first car (0x00a4d688 pinned to 0) on a made-up mesh, with its part tables (0x00644538, 0x006444d0,
+  0x00644294) and keyword entry 0x32 of 0x0063ef90 set by the spec; its try takes 34 minutes. 0x0046d690 loads only empty textures
+  (15 minutes). 0x004ea7f0 never sees an animation whose mesh name is unknown (the original then uses index 999 of 300).
+- **Shared types due.** TvOverlay, the menu manager, JamFile and JamPicture, Mesh (declared per file in five sources), CarDynamicTexture
+  (0x99c8 bytes); CountedString's field_08 and field_0c are the length and the capacity.
 - **Unvaried data.** 0x009eb900+208, 0x00b491e0+64, 0x00b49180, 0x009ee164, 0x00b47e70, 0x009edc70, 0x009eb288.
-- **In-game checks.** 0x0044f5f0 and 0x0051d036 (LoadImageA).
+- **In-game checks.** 0x0049a1a0 (the car render pass, above all the driver picture loader 0x49be39..0x49bffc), 0x00450710, 0x0044f5f0
+  and 0x0051d036 (LoadImageA); 0x00485c50 with a full grid of cars.
 - **Runtime.** `call_regs_cdecl` stops at 6 stack arguments; 0x005036f0 needs 8.
 
 ## 7. Audit and tokens
