@@ -95,6 +95,9 @@ ERROR_IO_DEVICE = 1117
 FILE_HANDLE_BASE, FIND_HANDLE_BASE = 0x00001000, 0x00002000
 PREOPEN_LO, PREOPEN_HI = 0x00003000, 0x00004000   # handles a caller opened before this run
 REG_BASE = 0x00005000                              # handles of keys RegCreateKeyExA opens
+REG_SZ, REG_BINARY = 1, 3
+REG_ROOTS = {0x80000000: "HKEY_CLASSES_ROOT", 0x80000001: "HKEY_CURRENT_USER",
+             0x80000002: "HKEY_LOCAL_MACHINE", 0x80000003: "HKEY_USERS"}
 PRINT_HANDLE_BASE = 0x00006000
 DEVMODEA_SIZE = 0x9C                               # the public Windows-2000 DEVMODEA, without driver data
 MAX_IO = 0x00400000
@@ -269,6 +272,7 @@ class ImportStubs:
         self.closed: set[int] = set()
         self.next_reg = REG_BASE
         self.reg_keys: set[int] = set()
+        self._registry_reset()
         self.com.reset()
         self.last_error = 0
         self.tls: dict[int, int] = {}
@@ -279,6 +283,33 @@ class ImportStubs:
         self.next_mutex = MUTEX_BASE
         self.mutex_names: set[str] = set()
         self._printer_reset()
+
+    def _registry_reset(self) -> None:
+        """The machine registry behind the otherwise empty key model. A stream of its own
+        chooses which of GP4's audio settings and the DirectX SDK path exist, so adding the
+        model moves no other random draw of the case. String values include their terminating
+        NUL in the registry size, as REG_SZ does on Windows."""
+        r = random.Random((self.seed * 0x9E3779B1 ^ 0xE61E57A7) & 0xFFFFFFFFFFFF)
+        self.reg_paths: dict[int, str] = {}
+        self.reg_written: dict[tuple[str, str], tuple[int, bytes]] = {}
+        self.reg_machine: dict[tuple[str, str], tuple[int, bytes]] = {}
+        audio = "hkey_local_machine\\software\\infogrames\\grand prix 4\\audio"
+        if r.randrange(4):
+            self.reg_machine[(audio, "guid")] = (REG_BINARY, r.randbytes(16))
+        if r.randrange(4):
+            desc = r.choice((b"Primary Sound Driver", b"Creative SB Live!", b"Realtek AC97 Audio",
+                             b"SoundMAX Digital Audio"))
+            self.reg_machine[(audio, "desc")] = (REG_SZ, desc + b"\0")
+        if r.randrange(4):
+            module = r.choice((b"dsound.dll", b"ctsound.dll", b"a3d.dll", b"essm2e.dll"))
+            self.reg_machine[(audio, "module")] = (REG_SZ, module + b"\0")
+        if r.randrange(4):
+            self.reg_machine[(audio, "eax")] = (REG_BINARY, bytes((r.randrange(3),)))
+        directx = "hkey_local_machine\\software\\microsoft\\directx"
+        if r.randrange(2):
+            path = r.choice((b"C:\\DXSDK8\\Samples", b"C:\\Program Files\\Microsoft DirectX 8.1 SDK\\Samples",
+                             b"D:\\DX8SDK\\Samples"))
+            self.reg_machine[(directx, "dx8sdk samples path")] = (REG_SZ, path + b"\0")
 
     def _printer_reset(self) -> None:
         """The fake print spooler. A stream of its own chooses the machine's printers, so
@@ -1299,19 +1330,28 @@ class ImportStubs:
         self.tls.pop(i, None)
         return 1, (i,)
 
-    # ------------------------------------------------ registry: keys open empty and can be written
+    # ------------------------------------------------ registry: seeded machine values and values written by the run
     # A valid environment the game handles (D3DX's CPU-dispatch setup asks for an optional key,
     # GP4 for optional settings); the calls are logged and compared like every other import.
-    # Opens succeed half the time but the key is empty (values still return ERROR_FILE_NOT_FOUND);
-    # RegCreateKeyExA makes keys values can be written to (i01: GP4's settings path opens
-    # "Software" first and exits early when every open fails, never reaching create/set).
+    # Opens still succeed half the time. A successful open of GP4's Audio key can now find the
+    # seeded GUID/Desc/Module/EAX values, a DirectX open its SDK path, and any key the values the
+    # run itself wrote (i01's settings path). Missing values still return ERROR_FILE_NOT_FOUND.
+    def _reg_path(self, hkey: int, sub: str) -> str:
+        base = REG_ROOTS.get(hkey, self.reg_paths.get(hkey, ""))
+        parts = []
+        for text in (base, sub):
+            parts += [p for p in text.replace("/", "\\").split("\\") if p]
+        return "\\".join(parts).lower()
+
     def reg_open_key(self, hkey, sub, ph):
-        logged = (hkey, self._cstring(sub) if sub else None, self._norm(ph))
+        subname = self._cstring(sub) if sub else ""
+        logged = (hkey, subname if sub else None, self._norm(ph))
         if not ph:
             return 87, logged                        # ERROR_INVALID_PARAMETER
         if self.rng.randrange(2) == 0:
             h, self.next_reg = self.next_reg, self.next_reg + 4
             self.reg_keys.add(h)
+            self.reg_paths[h] = self._reg_path(hkey, subname)
             self._write(ph, struct.pack("<I", h))
             return 0, logged                         # ERROR_SUCCESS
         self._write(ph, b"\0\0\0\0")
@@ -1322,16 +1362,38 @@ class ImportStubs:
         return eax, logged + (options, sam)
 
     def reg_query_value_ex(self, hkey, name, reserved, ptype, data, pcb):
-        # an open key is empty: every value name is missing (ERROR_FILE_NOT_FOUND, 2);
-        # anything else is not a handle this run opened (ERROR_INVALID_HANDLE, 6)
-        return (2 if hkey in self.reg_keys else 6), \
-            (hkey, self._cstring(name) if name else None, self._norm(ptype), self._norm(data), self._norm(pcb))
+        value_name = self._cstring(name) if name else ""
+        logged = (hkey, value_name if name else None, self._norm(ptype), self._norm(data), self._norm(pcb))
+        if hkey not in self.reg_keys:
+            return 6, logged                         # ERROR_INVALID_HANDLE
+        key = (self.reg_paths.get(hkey, ""), value_name.lower())
+        found = self.reg_written.get(key) or self.reg_machine.get(key)
+        if found is None:
+            return 2, logged                         # ERROR_FILE_NOT_FOUND
+        dwtype, raw = found
+        if data and not pcb:
+            return 87, logged                        # ERROR_INVALID_PARAMETER
+        try:
+            capacity = struct.unpack("<I", bytes(self.uc.mem_read(pcb, 4)))[0] if pcb else len(raw)
+        except UcError:
+            raise Unsupported(f"size pointer {pcb:#010x} is not mapped")
+        if data and capacity < len(raw):
+            self._write(pcb, struct.pack("<I", len(raw)))
+            return 234, logged                       # ERROR_MORE_DATA
+        if ptype:
+            self._write(ptype, struct.pack("<I", dwtype))
+        if data:
+            self._write(data, raw)
+        if pcb:
+            self._write(pcb, struct.pack("<I", len(raw)))
+        return 0, logged                             # ERROR_SUCCESS
 
     def reg_create_key_ex(self, hkey, sub, reserved, cls, options, sam, sec, ph, pdisp):
         """A create that succeeds (4 of 5): the new key lives in reg_keys so values can be
         written to it and it can be closed (i01: GP4 stores its settings under a key it
         creates on first run)."""
-        logged = (hkey, self._cstring(sub) if sub else None, reserved,
+        subname = self._cstring(sub) if sub else ""
+        logged = (hkey, subname if sub else None, reserved,
                   self._cstring(cls) if cls else None, options, sam,
                   self._norm(sec), self._norm(ph), self._norm(pdisp))
         if not ph:
@@ -1341,6 +1403,7 @@ class ImportStubs:
             return 5, logged                         # ERROR_ACCESS_DENIED
         h, self.next_reg = self.next_reg, self.next_reg + 4
         self.reg_keys.add(h)
+        self.reg_paths[h] = self._reg_path(hkey, subname)
         self._write(ph, struct.pack("<I", h))
         if pdisp:
             self._write(pdisp, struct.pack("<I", self.rng.choice((1, 2))))   # REG_CREATED / REG_OPENED
@@ -1353,18 +1416,21 @@ class ImportStubs:
             raw = b"" if not data or cb == 0 else bytes(self.uc.mem_read(data, cb))
         except UcError:
             raise Unsupported(f"pointer {data:#010x} is not mapped")
+        value_name = self._cstring(name) if name else ""
         # log the value as text: _show() formats non-str args as hex ints, and bytes would crash it
-        logged = (hkey, self._cstring(name) if name else None, reserved, dwtype,
+        logged = (hkey, value_name if name else None, reserved, dwtype,
                   raw.hex() if len(raw) <= 32 else hashlib.sha256(raw).hexdigest()[:16], cb)
         if hkey not in self.reg_keys:
             return 6, logged                         # ERROR_INVALID_HANDLE
         if self.rng.randrange(8) == 0:
             return 5, logged                         # ERROR_ACCESS_DENIED
+        self.reg_written[(self.reg_paths.get(hkey, ""), value_name.lower())] = (dwtype, raw)
         return 0, logged                             # ERROR_SUCCESS
 
     def reg_close_key(self, hkey):
         if hkey in self.reg_keys:
             self.reg_keys.remove(hkey)
+            self.reg_paths.pop(hkey, None)
             return 0, (hkey,)                        # ERROR_SUCCESS
         return 6, (hkey,)                            # ERROR_INVALID_HANDLE
 
