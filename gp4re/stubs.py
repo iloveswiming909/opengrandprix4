@@ -272,6 +272,7 @@ class ImportStubs:
         self.closed: set[int] = set()
         self.next_reg = REG_BASE
         self.reg_keys: set[int] = set()
+        self.dsound_usable = None   # unknown until DirectSoundEnumerateA runs in this machine state
         self._registry_reset()
         self.com.reset()
         self.last_error = 0
@@ -282,7 +283,48 @@ class ImportStubs:
         self._cur_ret = self._cur_esp = 0            # the in-flight stub call's return address/esp-after
         self.next_mutex = MUTEX_BASE
         self.mutex_names: set[str] = set()
+        self._cpu_reset()
         self._printer_reset()
+
+    def _cpu_reset(self) -> None:
+        """The case's processor: sixteen valid CPUID/flag configurations cycling with the seed.
+
+        Types 0 and 1 cannot toggle AC / ID (the original's 386/486 detection paths); type 2 has
+        no CPUID leafs; the rest cycle the vendors, families and models 0x0054bf98 distinguishes.
+        Seed 0 starts at type 10, a modern Intel CPU, so the oracle's one-off initialisers do not
+        run on the oldest type before the per-case seeds begin."""
+        kind = (self.seed + 10) & 15
+        self.cpu_kind = kind
+        self.cpu_ac = kind != 0
+        self.cpu_id = kind not in (0, 1)
+        vendors = {
+            "intel": (0x756E6547, 0x49656E69, 0x6C65746E),
+            "amd": (0x68747541, 0x69746E65, 0x444D4163),
+            "cyrix": (0x69727943, 0x736E4978, 0x64616574),
+            "other": (0x6E6B6E55, 0x206E776F, 0x20555043),
+        }
+        table = (
+            ("intel", 6, 9), ("intel", 6, 9), ("intel", 6, 9),
+            ("intel", 3, 1), ("intel", 4, 2), ("intel", 5, 1),
+            ("intel", 6, 1), ("intel", 6, 3), ("intel", 6, 5), ("intel", 6, 7),
+            ("intel", 6, 9), ("intel", 15, 2),
+            ("amd", 5, 2), ("cyrix", 5, 2), ("other", 5, 2), ("intel", 6, 3),
+        )
+        vendor, family, model = table[kind]
+        self.cpu_leaf0_max = 0 if kind == 2 else 1
+        self.cpu_vendor = vendors[vendor]
+        stepping = 1
+        self.cpu_version = ((family & 0xF) << 8) | ((model & 0xF) << 4) | stepping
+        self.cpu_features = 0x00800000 if kind & 1 else 0   # MMX on alternating configurations
+
+    def cpuid(self, leaf: int) -> tuple[int, int, int, int]:
+        """eax, ebx, ecx, edx for the modelled processor."""
+        if leaf == 0:
+            ebx, edx, ecx = self.cpu_vendor
+            return self.cpu_leaf0_max, ebx, ecx, edx
+        if leaf == 1 and self.cpu_leaf0_max:
+            return self.cpu_version, 0, 0, self.cpu_features
+        return 0, 0, 0, 0
 
     def _registry_reset(self) -> None:
         """The machine registry behind the otherwise empty key model. A stream of its own
@@ -1348,10 +1390,15 @@ class ImportStubs:
         logged = (hkey, subname if sub else None, self._norm(ph))
         if not ph:
             return 87, logged                        # ERROR_INVALID_PARAMETER
-        if self.rng.randrange(2) == 0:
+        path = self._reg_path(hkey, subname)
+        can_open = self.rng.randrange(2) == 0
+        if (self.dsound_usable is False and
+                path == "hkey_local_machine\\software\\infogrames\\grand prix 4\\audio"):
+            can_open = False
+        if can_open:
             h, self.next_reg = self.next_reg, self.next_reg + 4
             self.reg_keys.add(h)
-            self.reg_paths[h] = self._reg_path(hkey, subname)
+            self.reg_paths[h] = path
             self._write(ph, struct.pack("<I", h))
             return 0, logged                         # ERROR_SUCCESS
         self._write(ph, b"\0\0\0\0")
@@ -1721,8 +1768,13 @@ class ImportStubs:
         "Sound Device i" with a random GUID - each delivered through the callback."""
         logged = (cb, self._norm(ctx))
         if self.rng.randrange(8) == 0:
+            self.dsound_usable = False
             return DSERR_NODRIVER, logged
         n_devs = self.rng.randrange(4)
+        if n_devs >= 2:
+            self.dsound_usable = True
+        elif self.dsound_usable is not True:
+            self.dsound_usable = False
         items = ([(0, self._alloc_cstr("Primary Sound Driver"), self._alloc_cstr(""), ctx)] if n_devs
                  else [])
         items += [(self._alloc_bytes(self.rng.randbytes(16)), self._alloc_cstr(f"Sound Device {i}"),

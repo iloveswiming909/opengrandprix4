@@ -28,8 +28,8 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from unicorn import (UC_ARCH_X86, UC_HOOK_CODE, UC_HOOK_MEM_READ, UC_HOOK_MEM_UNMAPPED, UC_HOOK_MEM_WRITE,
-                     UC_MODE_32, UC_PROT_ALL, Uc, UcError)
+from unicorn import (UC_ARCH_X86, UC_HOOK_CODE, UC_HOOK_INSN, UC_HOOK_MEM_READ, UC_HOOK_MEM_UNMAPPED,
+                     UC_HOOK_MEM_WRITE, UC_MODE_32, UC_PROT_ALL, Uc, UcError)
 from unicorn import x86_const as X
 
 from .binary import Binary
@@ -350,6 +350,17 @@ class Machine:
         uc.hook_add(UC_HOOK_MEM_UNMAPPED, self._on_unmapped)
         uc.hook_add(UC_HOOK_CODE, self._on_import, begin=IMPORT_TRAPS, end=TRAP + TRAP_SIZE - 1)
         self._code_hook = uc.hook_add(UC_HOOK_CODE, self._on_code)
+        uc.hook_add(UC_HOOK_INSN, self._on_cpuid, None, 1, 0, X.UC_X86_INS_CPUID)
+        for image in (gp4,) + ((dll,) if dll else ()):
+            for section in image.sections:
+                if not section.executable:
+                    continue
+                code = image.read(section.va, section.end - section.va)
+                pos = code.find(b"\x9d\x9c")          # popfd; pushfd: the CPU capability probe idiom
+                while pos >= 0:
+                    pushfd = section.va + pos + 1
+                    uc.hook_add(UC_HOOK_CODE, self._on_cpu_flags, begin=pushfd, end=pushfd)
+                    pos = code.find(b"\x9d\x9c", pos + 1)
         self._fast_hooks: list = []
         # Bytes of GP4's writable data the original reads before writing them:
         # its data inputs. Reported when no case varied them (static-image proof).
@@ -440,6 +451,23 @@ class Machine:
             self.write_marks[pg] = self.write_seq
 
     # ------------------------------------------------------------ hooks
+    def _on_cpuid(self, uc, user):
+        leaf = uc.reg_read(X.UC_X86_REG_EAX)
+        eax, ebx, ecx, edx = self.stubs.cpuid(leaf)
+        uc.reg_write(X.UC_X86_REG_EAX, eax)
+        uc.reg_write(X.UC_X86_REG_EBX, ebx)
+        uc.reg_write(X.UC_X86_REG_ECX, ecx)
+        uc.reg_write(X.UC_X86_REG_EDX, edx)
+        return 1
+
+    def _on_cpu_flags(self, uc, address, size, user):
+        flags = uc.reg_read(X.UC_X86_REG_EFLAGS)
+        if not self.stubs.cpu_ac:
+            flags &= ~0x00040000
+        if not self.stubs.cpu_id:
+            flags &= ~0x00200000
+        uc.reg_write(X.UC_X86_REG_EFLAGS, flags)
+
     def _on_write(self, uc, access, address, size, value, user):
         self.mark_dirty(address, size)
 

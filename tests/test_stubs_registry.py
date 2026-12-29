@@ -116,6 +116,21 @@ class RegistryStubTests(unittest.TestCase):
         self.assertEqual(self.uc.mem_read(0x1000, 3), b"on\0")
         self.assertEqual(struct.unpack("<I", self.uc.mem_read(0x1200, 4))[0], REG_SZ)
 
+    def test_audio_key_is_absent_after_enumeration_finds_no_usable_device(self):
+        h = self.open_key(0x80000002, "Software")
+        h = self.open_key(h, "Infogrames")
+        h = self.open_key(h, "Grand Prix 4")
+        self.put(0x100, "Audio")
+        self.s.dsound_usable = False
+        for _ in range(16):
+            eax, _ = self.s.reg_open_key_ex(h, 0x100, 0, 1, 0x700)
+            self.assertEqual(eax, 2)
+
+    def test_audio_key_can_open_after_a_usable_device_is_enumerated(self):
+        self.s.dsound_usable = True
+        h = self.audio_key()
+        self.assertIn(h, self.s.reg_keys)
+
     def test_invalid_handle_and_missing_output_size(self):
         self.put(0x180, "GUID")
         self.assertEqual(self.s.reg_query_value_ex(0xdead, 0x180, 0, 0, 0x1000, 0x1100)[0], 6)
