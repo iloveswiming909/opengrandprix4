@@ -1368,8 +1368,9 @@ def replay_differential(gp4: Binary, dll: Binary, rec, spec, sessions, *, fpucw:
         if parents:                                # derive the entry states from the parent snapshots
             import itertools
             own = list(caps)
+            entries = read_entries(sess) if spec.forward[0] == 1 else {}      # one run per snapshot only
             caps = itertools.chain(own, itertools.chain.from_iterable(
-                derive_captures(m, _spread(sess.caps_for(parent)), base_pages, rec.addr, limit=spec.derive or DERIVE_MAX,
+                derive_captures(m, entering_caps(_spread(sess.caps_for(parent)), entries, rec.addr), base_pages, rec.addr, limit=spec.derive or DERIVE_MAX,
                                 ticks=spec.forward[0], every=spec.forward[1],
                                 maxinsn=_replay_budget(spec) * 4, stack_regions=stack_regions,
                                 note=lambda why: reasons.__setitem__(f"derive: {why}", reasons.get(f"derive: {why}", 0) + 1))
@@ -1995,12 +1996,14 @@ DERIVE_INDEX_PARENTS = 24        # parent captures run per captured function and
 
 def derive_index(sess: Session, gp4: Binary, *, fpucw: int, function_starts: set[int],
                  parents_per_func: int = DERIVE_INDEX_PARENTS, maxinsn: int = 40_000_000,
-                 only: set[int] | None = None, log=None) -> dict:
+                 only: set[int] | None = None, log=None, skip: frozenset = frozenset(), record=None) -> dict:
     """Run captured parents through the ORIGINAL from their real state (the replay set-up: init
     calls, REPLAY_STUBS bridges stubbed) and count, for every game function entered on the way,
     how many entry states each parent capture gives it (at most DERIVE_PER_PARENT per parent run,
     DERIVE_MAX per function: the limits replay_differential's derivation uses). These are the
-    states replay derives on demand. Returns the derived.json document."""
+    states replay derives on demand. Returns the derived.json document.
+    skip: snapshot names not to run. record(name, functions entered): called for every run that ended by itself. A run that faults (most
+    snapshots hold no heap) does so at the same instruction when replay derives from it."""
     from unicorn import UC_HOOK_BLOCK
     from .emu import Machine
     from .config import oracle
@@ -2019,6 +2022,8 @@ def derive_index(sess: Session, gp4: Binary, *, fpucw: int, function_starts: set
             continue
         caps = _spread(sess.caps_for(parent))[:parents_per_func]
         for cap_path in caps:
+            if cap_path.name in skip:
+                continue
             try:
                 pcap = read_capture(cap_path)
             except CaptureError as e:
@@ -2049,6 +2054,8 @@ def derive_index(sess: Session, gp4: Binary, *, fpucw: int, function_starts: set
                 m.uc.hook_del(h)
                 m.applied_key = None
             parents_run.setdefault(f"0x{parent:08x}", []).append(cap_path.name)
+            if record and status in ("ok", "fault", "external"):
+                record(cap_path.name, sorted(seen))
             seen.pop(parent, None)                  # the parent's own entry is its capture
             for f, n in seen.items():
                 c = callees.setdefault(f, {"states": 0, "parents": set()})
@@ -2108,6 +2115,76 @@ def auto_replay(addr: int, repo: Path) -> str:
     with '+', for work try/probe to fold into the gate (T1r union coverage) without a --replay."""
     row = states_by_function(repo).get(addr)
     return "+".join(row["sessions"]) if row else ""
+
+
+ENTRIES_FILE = "entries.json"
+ENTRIES_VERSION = 1
+
+
+def read_entries(sess: Session) -> dict:
+    """entries.json as {"caps": [snapshot names whose original run was indexed], "entered": {function:
+    [positions in caps]}}, or {} when the session has none (or one of another version)."""
+    p = sess.path / ENTRIES_FILE
+    try:
+        doc = json.loads(p.read_text())
+    except (ValueError, OSError):
+        return {}
+    return doc if doc.get("version") == ENTRIES_VERSION else {}
+
+
+def entering_caps(caps: list, entries: dict, addr: int) -> list:
+    """The parent snapshots to run for the entry states of `addr`: all but those whose indexed run is known
+    not to enter it. A snapshot the index does not hold (its run hit the instruction limit, or it is newer than
+    the index) is kept, so the states found are the same as without the index. Raise ENTRIES_VERSION when a
+    change makes the original run further from a snapshot."""
+    if not entries:
+        return caps
+    known = {name: i for i, name in enumerate(entries["caps"])}
+    entered = set(entries["entered"].get(f"0x{addr:08x}", ()))
+    return [c for c in caps if known.get(c.name) is None or known[c.name] in entered]
+
+
+def cmd_entries(names: str, repo: Path, only: str | None = None) -> dict:
+    """gp4re capture entries [SESSIONS]: run every parent snapshot once through the original and write
+    which functions it entered (entries.json). Resumes: snapshots already in the file are not run again."""
+    from . import db as dbm
+    from .config import oracle
+    from .verify import gp4_binary
+    root = captures_root(repo)
+    sessions = resolve_sessions(names, repo) if names else [open_session(d) for d in sorted(root.iterdir())
+                                                              if (d / "session.json").exists()]
+    con = dbm.connect(readonly=True)
+    fpucw = dbm.meta_get(con, "fpucw") or oracle("fpu_cw")
+    starts = {r[0] for r in con.execute("SELECT addr FROM functions WHERE kind='game'")}
+    con.close()
+    gp4 = gp4_binary()
+    out = []
+    for sess in sessions:
+        t0 = time.time()
+        doc = read_entries(sess) or {"version": ENTRIES_VERSION, "session": sess.path.name, "caps": [], "entered": {}}
+        before = len(doc["caps"])
+
+        def save(doc=doc, sess=sess):
+            tmp = sess.path / (ENTRIES_FILE + ".tmp")
+            tmp.write_text(json.dumps(doc, separators=(",", ":")))
+            tmp.replace(sess.path / ENTRIES_FILE)
+
+        def record(cap_name: str, entered, doc=doc, save=save):
+            i = len(doc["caps"])
+            doc["caps"].append(cap_name)
+            for f in entered:
+                doc["entered"].setdefault(f"0x{f:08x}", []).append(i)
+            if (i + 1) % 10 == 0:
+                save()
+                print(f"  {sess.path.name}: {i + 1} snapshots, {time.time() - t0:.0f}s", flush=True)
+
+        derive_index(sess, gp4, fpucw=fpucw, function_starts=starts, parents_per_func=1 << 30,
+                     only={int(x, 16) for x in only.split(",")} if only else None,
+                     skip=frozenset(doc["caps"]), record=record)
+        save()
+        out.append({"session": sess.path.name, "snapshots": len(doc["caps"]), "new": len(doc["caps"]) - before,
+                    "functions": len(doc["entered"]), "seconds": round(time.time() - t0)})
+    return {"sessions": out}
 
 
 def cmd_derive(names: str, repo: Path, only: str | None = None) -> dict:
