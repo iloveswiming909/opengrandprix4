@@ -128,8 +128,7 @@ static void GrowSlots(TextureManager_00450710* self) {
 // Returns the slot index of the texture `name` (null: an unnamed texture or render target). With kShareByName a
 // slot in use under the same path (any case) only gains a reference. Otherwise a free slot, the slot freed last
 // or a new one at the end is filled and its Direct3D resource created.
-// The spec never has a null slot table (its first allocation is not exercised) and pins the back-buffer format
-// inputs (format -2, the flag at +0x20): they are only handed on, and the model cannot lock such file textures.
+// The spec never has a null slot table: its first allocation is not exercised.
 // FUNCTION: GP4 0x00450710
 int32_t __fastcall GetTextureIndex(TextureManager_00450710* self, void* /*edx*/, const char* name, uint32_t flags,
                                    uint32_t format, uint32_t depthFormat, uint32_t usage, uint32_t width,
@@ -189,7 +188,7 @@ int32_t __fastcall GetTextureIndex(TextureManager_00450710* self, void* /*edx*/,
     return static_cast<int32_t>(index);
 }
 GP4_IMPL(0x00450710, GetTextureIndex,
-         "thiscall(ptr[0x900]:{8:u32[0..7], 0x18:u32{=0,8,0x10,0x20}, 0x1c:u8{=0,1}, 0x1d:u8{=0,1}, 0x1e:u8{=0,1,8}, 0x1f:u8{=0,1}, 0x20:u8{=0}, 0x30:u32{=0xffffffff,0xffffffff,0,1,2,3,4,5,6,7}, 0x3c:u32{=1,3,0x1000}, "
+         "thiscall(ptr[0x900]:{8:u32[0..7], 0x18:u32{=0,8,0x10,0x20}, 0x1c:u8{=0,1}, 0x1d:u8{=0,1}, 0x1e:u8{=0,1,8}, 0x1f:u8{=0,1}, 0x20:u8{=0,1}, 0x30:u32{=0xffffffff,0xffffffff,0,1,2,3,4,5,6,7}, 0x3c:u32{=1,3,0x1000}, "
          "0x4b:u8{=0x43,0x63}, 0x4c:u8{=0x3a}, 0x4d:u8{=0x5c}, 0x4e:u8{=0x44,0x64}, 0x457:u8{=0,0,0,0x50,0x70}, 0x4d7:u8{=0,0,0,0x54,0x74},0x8ec:u8{=0,1,2}, 0x8f0:u32{=0,0x15,0x16}, 0x8f4:u32{=0x4b,0x50}, 0x8f8:u32{=1,2,3}, "
          "4:ptr[0x2ba0]:{0:u32{=0x005f04b8}, "
          "4:ptr[0x940]:{0x24:ptr[0x260]:{8*8/0x4c:u8{=0,1}, 0x28*8/0x4c:u32{=0}, 0x74:u32{=0x100}, 0x40*8/0x4c:ptr[16]:com=IDirect3DSurface8, "
@@ -205,7 +204,7 @@ GP4_IMPL(0x00450710, GetTextureIndex,
          "0x24:ptr[0x260]:{*bytes, 0*8/0x4c:u32{=0,1,3}, 4*8/0x4c:nptr[0x10]:{0:u32{=0x445c3a43,0x645c3a63}, 4:u32{=0x41,0x61,0x42,0x5a}}}@heap}, "
          "nptr[0x20]:{0:u8{=0x41,0x61,0x41,0x2e,0x5c}, 1:u8{=0,0,0x3a,0x5c}, 2:u8{=0x42,0x62}}, "
          "u32{=0,2,2,2,2,4,0x40,0x80,0xc2,0x102,0x142,0x402,0x42,8,0x48,0x10}, "
-         "u32{=0x15,0x16,0,0x7fffffff,0x7fffffff}, u32{=0x4b,0x50,0x7fffffff,0x7fffffff}, u32{=0}, u32{=0,16,32}, u32{=0,16,32}) -> i32; "
+         "u32{=0x15,0x16,0,0x7fffffff,0x7fffffff,0xfffffffe}, u32{=0x4b,0x50,0x7fffffff,0x7fffffff}, u32{=0}, u32{=0,16,32}, u32{=0,16,32}) -> i32; "
          "globals=layout=d3ddev_00b2e808; "
          "gfields={0x00a05c28:u32{=1}, 0x00a05c2c:u32{=0}, 0x00a05c30:u32{=0}, 0x00a05c38:u32{=0}, 0x00a03608:u32{=3}, 0x00a03a1c:u32{=32}, 0x00a05c3c:u32{=0}, "
          "0x00a03a20:ptr[0x1100]:{0x80*32/0x88:u32{=0}, 0x84*32/0x88:u32{=0x52}, "
