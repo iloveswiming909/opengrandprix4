@@ -465,6 +465,20 @@ class ImportStubs:
             raise Unsupported(f"HeapValidate of {p:#010x}, a block this run did not allocate")
         return 1, (heap, flags, self._norm(p))
 
+    def lstrcpy(self, dst, src):
+        if not dst or not src:
+            return 0, (self._norm(dst), self._norm(src))
+        text = self._cstring(src).encode("latin1")
+        self._write(dst, text + b"\0")
+        return dst, (self._norm(dst), self._norm(src), text.decode("latin1"))
+
+    def lstrcat(self, dst, src):
+        if not dst or not src:
+            return 0, (self._norm(dst), self._norm(src))
+        head, text = self._cstring(dst).encode("latin1"), self._cstring(src).encode("latin1")
+        self._write(dst + len(head), text + b"\0")
+        return dst, (self._norm(dst), self._norm(src), text.decode("latin1"))
+
     def output_debug_string(self, s):
         return 0, (self._cstring(s),)
 
@@ -964,6 +978,26 @@ class ImportStubs:
         trivial model for a pump whose next state is 'no message')."""
         return 0, (self._norm(msg), hwnd, filter_min, filter_max, remove)
 
+    def get_window_rect(self, hwnd, lp_rect):
+        """The window with its frame: near the corner, a little larger than a common resolution."""
+        if not lp_rect:
+            return 0, (hwnd, 0)
+        x, y = self.gdi_rng.randrange(0, 200), self.gdi_rng.randrange(0, 200)
+        w, h = self.gdi_rng.choice(((640, 480), (800, 600), (1024, 768)))
+        self._write(lp_rect, struct.pack("<4i", x, y, x + w + 8, y + h + 27))
+        return 1, (hwnd, self._norm(lp_rect))
+
+    def move_window(self, hwnd, x, y, w, h, repaint):
+        return 1, (hwnd, x, y, w, h, repaint)
+
+    def set_rect(self, p, left, top, right, bottom):
+        self._write(p, struct.pack("<4I", left, top, right, bottom))
+        return 1, (self._norm(p), left, top, right, bottom)
+
+    def get_class_long(self, hwnd, index):
+        """GCL_HCURSOR and the like: a handle, 0 for a class without one."""
+        return self.gdi_rng.choice((0, 0x00010003, 0x00010005, 0x0001002B)), (hwnd, index)
+
     def get_client_rect(self, hwnd, lp_rect):
         """A plausible windowed client area (the game's menu/frontend code sizes UI from it):
         top-left 0,0 and one of a few common resolutions."""
@@ -1051,6 +1085,48 @@ class ImportStubs:
 
     def dc_setting(self, hdc, v):
         return self.gdi_rng.randrange(1, 9), (hdc, v)
+
+    def get_dc(self, hwnd):
+        return self._gdi_handle(0x0B000000), (hwnd,)
+
+    def get_icon_info(self, icon, p):
+        """ICONINFO of a square cursor: a colour icon has a 1-bit mask and a 32-bit colour bitmap; a
+        black and white one has no colour bitmap and a mask of twice the height."""
+        if not icon or not p or self.gdi_rng.randrange(8) == 0:
+            return 0, (icon, self._norm(p))
+        n, colour = self.gdi_rng.choice((16, 32)), self.gdi_rng.randrange(2)
+        mask, picture = self._gdi_handle(0x0C000000), 0
+        self.dibs[mask] = (0, n, n if colour else 2 * n, 1)
+        if colour:
+            picture = self._gdi_handle(0x0C000000)
+            self.dibs[picture] = (0, n, n, 32)
+        self._write(p, struct.pack("<5I", 0, self.gdi_rng.randrange(n), self.gdi_rng.randrange(n), mask, picture))
+        return 1, (icon, self._norm(p))
+
+    def get_object(self, obj, size, p):
+        """BITMAP of a bitmap handle this run made."""
+        if obj not in self.dibs or size != 24 or not p:
+            raise Unsupported(f"GetObjectA of {obj:#010x}, {size} bytes: only bitmaps are modelled")
+        if self.gdi_rng.randrange(8) == 0:
+            return 0, (obj, size, self._norm(p))
+        bits, w, h, bpp = self.dibs[obj]
+        self._write(p, struct.pack("<4iHHI", 0, w, abs(h), (w * bpp + 15) // 16 * 2, 1, bpp, bits))
+        return 24, (obj, size, self._norm(p))
+
+    def get_di_bits(self, hdc, bitmap, start, lines, bits, info, usage):
+        """32-bit rows of an icon's bitmap (GetIconInfo): black or white for a mask, any colour otherwise."""
+        _size, w, h = self._ints(info, 3)
+        _planes, bpp = struct.unpack("<HH", bytes(self.uc.mem_read(info + 12, 4)))
+        have = self.dibs.get(bitmap)
+        if have is None or have[0] or not bits or bpp != 32 or self._dword(info + 16) or w != have[1] or h <= 0:
+            raise Unsupported(f"GetDIBits of {bitmap:#010x} as {w}x{h}, {bpp} bits")
+        rows = max(0, min(lines, have[2] - start))
+        if have[3] == 1:
+            px = self.gdi_rng.choices((bytes(4), b"\xff\xff\xff\0"), k=rows * w)
+            self._write(bits, b"".join(px))
+        else:
+            self._write(bits, b"".join(self.gdi_rng.randrange(1 << 24).to_bytes(4, "little") for _ in range(rows * w)))
+        return rows, (hdc, bitmap, start, lines, self._norm(bits), self._norm(info), usage)
 
     def delete_gdi(self, h):
         for d in (self.fonts, self.dibs, self.dc_font, self.dc_dib):
@@ -1543,6 +1619,8 @@ STUBS = {
     "kernel32.dll!HeapReAlloc": (4, ImportStubs.heap_realloc),
     "kernel32.dll!HeapSize": (3, ImportStubs.heap_size),
     "kernel32.dll!HeapValidate": (3, ImportStubs.heap_validate),
+    "kernel32.dll!lstrcatA": (2, ImportStubs.lstrcat),
+    "kernel32.dll!lstrcpyA": (2, ImportStubs.lstrcpy),
     "kernel32.dll!OutputDebugStringA": (1, ImportStubs.output_debug_string),
     "kernel32.dll!GetTickCount": (0, ImportStubs.tick),
     "kernel32.dll!QueryPerformanceCounter": (1, ImportStubs.qpc_counter),
@@ -1588,11 +1666,19 @@ STUBS = {
     "user32.dll!LoadCursorA": (2, ImportStubs.load_cursor),
     "user32.dll!SetCursor": (1, ImportStubs.set_cursor),
     "user32.dll!ShowCursor": (1, ImportStubs.show_cursor),
+    "user32.dll!GetWindowRect": (2, ImportStubs.get_window_rect),
+    "user32.dll!MoveWindow": (6, ImportStubs.move_window),
+    "user32.dll!SetRect": (5, ImportStubs.set_rect),
+    "user32.dll!GetClassLongA": (2, ImportStubs.get_class_long),
+    "user32.dll!GetDC": (1, ImportStubs.get_dc),
+    "user32.dll!GetIconInfo": (2, ImportStubs.get_icon_info),
     "user32.dll!GetClientRect": (2, ImportStubs.get_client_rect),
     "user32.dll!ClientToScreen": (2, ImportStubs.client_to_screen),
     "user32.dll!SetCursorPos": (2, ImportStubs.set_cursor_pos),
     "kernel32.dll!GetLogicalDrives": (0, ImportStubs.logical_drives),
     "kernel32.dll!GetDriveTypeA": (1, ImportStubs.drive_type),
+    "gdi32.dll!GetObjectA": (3, ImportStubs.get_object),
+    "gdi32.dll!GetDIBits": (7, ImportStubs.get_di_bits),
     "gdi32.dll!SelectObject": (2, ImportStubs.select_object),
     "gdi32.dll!SetTextColor": (2, ImportStubs.set_color),
     "gdi32.dll!SetBkColor": (2, ImportStubs.set_color),
