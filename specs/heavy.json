@@ -54,5 +54,10 @@
   "cases": 2,
   "ni_cases": 0,
   "evidence": "Noise-map builder: five calls of the accepted heavy tile builder 0x00483660 with the immediates 1..5 (0x483179..0x4831c0), so tiles of exactly 32, 64, 128, 256 and 512 squared, then one sweep over the declared Rows (+0x80) by Cols (+0x84). Four cases did not finish in 40 minutes on a loaded machine (29 Dec). Inputs are only the object fields: the output pointer, Rows, Cols and the seed at +0x88 that 0x00483660 reads; its accepted entry above skips the hidden-input runs for the same reason. Rows and Cols of 520 pass the largest modulo (512). Lead, 29 Dec."
+ },
+ "0x0051b814": {
+  "cases": 2,
+  "ni_cases": 0,
+  "evidence": "Haze-table builder: four fixed phases, each an exact 0x100-entry loop ('cmp word [0x933a62],0x100') calling the accepted 0x0051ba4c; that callee is itself an exact four-level loop ('mov ecx,4; loop') around the accepted fixed 254-entry nearest-colour scan 0x0051b645. One valid original run is therefore 4096 nearest-colour scans; even two probe cases whose later divisors were zero took 111 s on 29 Dec, so the default 200 cases cannot fit the 3600 s wall. The only entry register input is the declared edx (the body writes only dl); eax, ecx, ebx, ebp, esi and edi are immediate or memory loads before use, no entry flags or stack bytes are read, and every other input is declared varied data or constant palette image data. The divisor bytes 0x933a66/67/68 must be nonzero because 0x0051baa8 uses them in idiv; the candidate domain pins them to nonzero values. Lead, 29 Dec."
  }
 }
