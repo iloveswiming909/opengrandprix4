@@ -16,4 +16,4 @@ void __stdcall Print_DrawRectOutline_Stack(int x0, int y0, int x1, int y1) {
         lineTo(GP4_GLOBAL(void*, 0x00b1bfa4), x0, y0);
     }
 }
-GP4_IMPL(0x00508640, Print_DrawRectOutline_Stack, "stdcall(i32, i32, i32, i32) -> void; globals=fuzz:i32; gfields={0x007ab53c:u8{=0,1}}; emu=skip:win32 MoveToEx+LineTo")
+GP4_IMPL(0x00508640, Print_DrawRectOutline_Stack, "stdcall(i32, i32, i32, i32) -> void; globals=fuzz:i32; gfields={0x007ab53c:u8{=0,1}}")

@@ -455,3 +455,43 @@ function	block_start	faulting_address	kind	reason	date	by
 0x0047e740	0x0047e8a9	0x0047e8a7	dead	the label starts with a sprintf %d number, so it is never empty and 0x475990 stored its non-null buffer	2026-12-29	lead
 0x0047e740	0x0047e943	0x0047e941	dead	the line buffer comes only from 0x472030 (count 0 at 0x4720c3); 0x471b00 only lowers counts and nothing shares the line	2026-12-29	lead
 0x0047e740	0x0047e948	0x0047e941	dead	the line buffer comes only from 0x472030 (count 0 at 0x4720c3); 0x471b00 only lowers counts and nothing shares the line	2026-12-29	lead
+0x004798b0	0x0047997a	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x004799e1	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x00479a54	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x00479ad7	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x00479b46	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x00479b99	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x00479bf0	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x00479c3f	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x00479c8e	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x00479cdd	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x00479d2c	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x00479d7b	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x00479dca	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x00479e19	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x00479e68	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x00479eb7	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x00479f06	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x00479f75	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x00479fd3	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x0047a031	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x0047a08c	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x0047a112	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x0047a161	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x0047a1b0	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x0047a1ff	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x0047a24e	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x0047a29d	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x0047a2ec	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x0047a33b	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x0047a38a	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x0047a3d9	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x0047a428	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x0047a486	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x0047a4dc	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x0047a53a	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x0047a59f	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x0047a604	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x0047a6f1	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x0047a799	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004798b0	0x0047a7e8	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead

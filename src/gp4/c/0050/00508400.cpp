@@ -25,4 +25,4 @@ int __stdcall PrintGdi_TextOutCentred(int x, int y, const uint8_t* text) {
     return GP4_IAT(TextOutA_t, 0x005f0054)(GP4_GLOBAL(void*, 0x00b1bfa4), x - (size[0] >> 1), y,
                                            reinterpret_cast<const char*>(text), count);
 }
-GP4_IMPL(0x00508400, PrintGdi_TextOutCentred, "stdcall(i32, i32, ptr[0x100]:bytes) -> i32; globals=fuzz:i32; emu=skip:win32 TextOutA")
+GP4_IMPL(0x00508400, PrintGdi_TextOutCentred, "stdcall(i32, i32, ptr[0x100]:bytes) -> i32; globals=fuzz:i32")
