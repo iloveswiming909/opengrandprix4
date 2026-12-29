@@ -220,7 +220,13 @@ def device_state(model, this, a, ok):
     n = a[0]
     if n > 0x1000:
         return E_INVALIDARG
-    model.put(a[1], model.rng.randbytes(n))
+    data = bytearray(model.rng.randbytes(n))
+    if n == 0x50 and model.rng.randrange(2):   # DIJOYSTATE as a driver fills it: hats centred or at an angle, buttons up or down
+        for i in range(4):
+            angle = model.rng.choice((0xFFFFFFFF, 0xFFFFFFFF, 0, 4500, 9000, 13500, 18000, 22500, 27000, 31500))
+            data[0x20 + 4 * i:0x24 + 4 * i] = struct.pack("<I", angle)
+        data[0x30:0x50] = bytes(model.rng.choice((0, 0, 0x80)) for _ in range(32))
+    model.put(a[1], bytes(data))
 
 
 def device_data(model, this, a, ok):
