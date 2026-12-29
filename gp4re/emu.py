@@ -1900,6 +1900,7 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
         return {"gate": "emu", "status": "fail", "reason": "initialization failed", "problems": init_problems}
     m.stubs.alloc_fail = spec.allocfail
     m.stubs.alloc_fail_pin = spec.allocfail_at
+    m.stubs.env_pin = spec.env
     m.stack_fill = spec.stackfill
     m.stubs.file_rules = FileRules(spec.files) if spec.files else None
     if spec.emu_skip and not original_only:

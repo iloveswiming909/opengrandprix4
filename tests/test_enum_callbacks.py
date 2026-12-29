@@ -212,6 +212,17 @@ class DsoundEnumerateStubTests(unittest.TestCase):
         self.assertEqual(s.log, [("#2", CB, 0xC7C7)])
         self.assertFalse(s.dsound_usable)
 
+    def test_usable_pin_forces_a_real_device(self):
+        uc, s = fresh()
+        s.env_pin = "dsound:usable"
+        s.rng = SeqRng([0])                                  # primary + one device even on the failure draw
+        enum_via_call(s, "dsound.dll!#2", (CB, 0xC7C7))
+        frame = s._cb_stack[0]
+        self.assertEqual(len(frame["items"]), 2)
+        self.assertTrue(s.dsound_usable)
+        self.assertEqual(uc.mem_read(frame["items"][1][1], 15), b"Sound Device 1\0")
+        self.assertEqual(parse("cdecl() -> void; env=dsound:usable").env, "dsound:usable")
+
     def test_null_callback_is_an_immediate_success(self):
         uc, s = fresh()
         s.rng = SeqRng([7, 3])

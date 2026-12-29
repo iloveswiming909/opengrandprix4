@@ -205,6 +205,7 @@ class ImportStubs:
         self.alloc_fail = 0      # spec allocfail=<n>; set after the oracle's init calls
         self.file_rules = None   # spec files={...}: a filedata.FileRules
         self.alloc_fail_pin = 0  # spec allocfail=@<k>: exactly the k-th HeapAlloc fails (a tuple: one of them)
+        self.env_pin = ""        # spec env=<machine-state pin> (currently only dsound:usable)
         self.wall_live = False   # set by Machine.run_init once the oracle's init calls ran (wall clock)
         self.input_blocks: dict[int, int] = {}   # CaseGen @heap inputs, present before the target starts
         self.reset()
@@ -1767,10 +1768,14 @@ class ImportStubs:
         never runs); otherwise 0..3 stub-heap devices - the primary driver first, then
         "Sound Device i" with a random GUID - each delivered through the callback."""
         logged = (cb, self._norm(ctx))
-        if self.rng.randrange(8) == 0:
+        pinned = self.env_pin == "dsound:usable"
+        if not pinned and self.rng.randrange(8) == 0:
             self.dsound_usable = False
             return DSERR_NODRIVER, logged
-        n_devs = self.rng.randrange(4)
+        # env=dsound:usable is the lead-evidenced input-domain pin for code that
+        # assumes the machine's sound device exists: enumeration succeeds and,
+        # behind the primary-device entry, reports one or two real devices.
+        n_devs = 2 + self.rng.randrange(2) if pinned else self.rng.randrange(4)
         if n_devs >= 2:
             self.dsound_usable = True
         elif self.dsound_usable is not True:
