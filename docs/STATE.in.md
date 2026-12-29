@@ -1,10 +1,11 @@
-## Now (2026-12-28, branch desktop/production-11)
+## Now (2026-12-29, branch desktop/production-11)
 
 Note `docs/SESSION-2026-12-27-desktop-p11.md`. Open items: `docs/ITEMS.tsv` (rows with lane `lead` are the lead's until the
 deferrals are cleared, owner 26 Dec). Checkpoint p11a: the 27 Dec full regress is triaged, liveness v20, file contents in specs
-(`files=`), the path, ini, heap and gdi32 models, the stack fill and per-path flags are merged. The deferrals went from
-341 KB to about 225 KB; the cause table is in section 3 of the note. Next: Opus workers on the large functions, largest first;
-layouts for items 50 and 60; the owner's 30-minute capture run (steps in section 5 of the note).
+(`files=`), the path, ini, heap, gdi32 and file-mapping models, the stack fill and per-path flags are merged. The unfinished
+functions went from 341 KB to about @@LEFT@@ KB; the cause table is in section 3 of the note. Next: Opus workers on the rest of the
+large functions; item 64 (accepted-runtime sources verified again without their skip); the owner's 30-minute capture run (steps
+in section 5 of the note); the full recheck needs three more nightlies.
 
 ## Open decisions (owner)
 

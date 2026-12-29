@@ -29,6 +29,10 @@ The first full check of the new callee stack fill: 7,961 functions, 7,444 pass, 
 - 26 December nightly: 2,255 checked, 2,217 pass, 32 pending, 6 fail. 0x00451460 passes now; 0x0043bdf3, 0x0043bd97
   and 0x0043d4b1 are timeouts; 0x005da020 has a refused `emu=skip`.
 - 28 December nightly: the 347 functions whose dependencies had changed; no new failure.
+- 29 December nightly: 2,046 of 8,017 in its 4 hours, 2,034 pass, 3 pending, 9 fail; 5,971 left, so the full recheck takes three
+  more nights. 0x004569d0 has been accepted anew since. The other eight pass on earlier nights and
+  ran into the 300 s limit: 0x00434e54 repeats a loop of 2.7 million instructions, 12 s a time on a busy machine, with the gate of 26
+  December as with today's. The message "after instruction budget" also covers this wall limit. @@WALL@@
 - **Register group.** Liveness v19 cleared part of it (section 4). Of the rest, 53 were re-accepted with sources
   that return the register. 0x005ab4c0 and 0x005c43e0 leave the previous SEH handler in ecx: `gp4::seh_head()` returns it.
 - **Declared but not compared.** In the regs form an output is compared only if a caller reads it. Six conversions had
@@ -51,7 +55,7 @@ sorted by their ledger entry, so "input" and "model" there are the last worker's
 **Holders.** 0x0054acd3, 0x0046b1a0 and 0x00450710 held 58 functions between them. An unaccepted callee is not a blocker
 in itself, since callees run at their original address. The waiters whose original runs were requeued at once; the others
 stop on their own inputs. 0x0046b1a0 (File_OpenFromWadOrDisk, 184 real states and 200 generated cases) and 0x00450710
-(GetTextureIndex, 154 real states and 169 cases, in-game check pending) are accepted; 0x0054acd3 waits for the network link (item 56).
+(GetTextureIndex, 200 cases and 65 of 66 blocks) are accepted; 0x0054acd3 waits for the network link (item 56).
 
 **Outdated reasons.** 28 deferrals (12 KB) still named a blocker that had gone (file contents, GetFullPathNameA, allocation failures by
 size), and three had a waiver since 25 December that nobody had followed up with a try. All were requeued; most passed within a day.
@@ -62,7 +66,7 @@ size), and three had a waiver since 25 December that nobody had followed up with
 |---|---|
 | 53, 59 | Liveness v19: constant loads, masks, COM calls, masked call tables, argument counts of imports (a thunk pops what its import pops). A cdecl function's own argument slots are not compared where every caller drops them. |
 | 54 | The function's own unwritten frame holds one byte per case in both versions, in replays too. `stackfill=<byte>` pins it. Two pointers into the two finished frames compare as equal. |
-| 57 | GetFullPathNameA, GetPrivateProfileStringA, HeapValidate and the gdi32 font and bitmap calls are modelled. |
+| 57 | GetFullPathNameA, GetPrivateProfileStringA, HeapValidate, the gdi32 font and bitmap calls read-only file mappings (D3DX's ...FromFile loaders), lstrcpyA/lstrcatA, window rectangles and icon bitmaps are modelled. |
 | 58, 48 | `files={<glob>[!]:<content>}` gives files real contents (`gp4re/filedata.py`, `specs/files/`). |
 | 60 | 0x0044f5f0 and its callers have specs. `comfail=fail:<Method>` makes one COM method always fail. |
 | 62 | `capture entries` lists the functions each snapshot enters; replays skip the others. |
@@ -74,8 +78,9 @@ Liveness v20: the dead-argument walk uses import argument counts and skips
 overwritten slots: 141 functions gain dead slots, none loses any. 0x0047ba80, 0x004e7b00 and 0x00456cb0 still need the argument counts of virtual calls.
 
 **Waivers** (`specs/coverage_waivers.tsv`), each checked in the disassembly: 0x00472100 (font file names are never empty), 0x00475cf0
-(reference count never 0 or 0xff), 0x0047edb0 (two null allocations, one string that stays empty), 0x004e3760 (its callee always returns 0), 0x00483110 (loop counters never negative), 0x00482020 and 0x004a6560 (null pointer after a failed
-allocation), 0x004a9500 (the loop runs 22 times, so the parity is fixed), 0x005c5ab0 (its first callee empties the list),
+(reference count never 0 or 0xff), 0x0047edb0 (two null allocations, one string that stays empty), 0x004e3760 (its callee always returns 0), 0x00483110 (loop counters
+never negative), 0x0044b400 (its third inlined state flush finds every counter cleared), 0x00482020 and 0x004a6560 (null pointer after a
+failed allocation), 0x004a9500 (the loop runs 22 times, so the parity is fixed), 0x005c5ab0 (its first callee empties the list), 0x00508ea0 (its callee 0x004a60c0 always returns 0),
 0x004cc8b0. Refused: 0x004525b0, whose block only looks dead because the emulated heap refuses 4.8 MB (`MAX_BLOCK`).
 
 **Tests.** After the merge of 28 December, 19:28, four tests of `test_capture_epilogue_flags` failed because their fakes lacked new
@@ -127,11 +132,13 @@ Expect about 400 snapshots and 2.5 GB (the last run: 487 snapshots, 3.1 GB).
   4,587, and its inline spec is at the length limit: move it to `specs/layouts`.
   0x00485c50 runs only the first car (0x00a4d688 pinned to 0) on a made-up mesh, with its part tables (0x00644538, 0x006444d0,
   0x00644294) and keyword entry 0x32 of 0x0063ef90 set by the spec; its try takes 34 minutes. 0x0046d690 loads only empty textures
-  (15 minutes). 0x004ea7f0 never sees an animation whose mesh name is unknown (the original then uses index 999 of 300).
+  (15 minutes). 0x004ea7f0 never sees an animation whose mesh name is unknown (the original then uses index 999 of 300). 0x00498220 never gets a glyph texture
+  (CreateTexture always fails); 0x005053a0 misses three error texts, because CheckDeviceMultiSampleType fails with one code only
+  (more codes would change about 8% of all fingerprints: add them with the next COM change).
 - **Shared types due.** TvOverlay, the menu manager, JamFile and JamPicture, Mesh (declared per file in five sources), CarDynamicTexture
   (0x99c8 bytes); CountedString's field_08 and field_0c are the length and the capacity.
 - **Unvaried data.** 0x009eb900+208, 0x00b491e0+64, 0x00b49180, 0x009ee164, 0x00b47e70, 0x009edc70, 0x009eb288.
-- **In-game checks.** 0x0049a1a0 (the car render pass, above all the driver picture loader 0x49be39..0x49bffc), 0x00450710, 0x0044f5f0
+- **In-game checks.** Worth a look although the gate passes: 0x0049a1a0 (the car render pass), 0x0044f5f0
   and 0x0051d036 (LoadImageA); 0x00485c50 with a full grid of cars.
 - **Runtime.** `call_regs_cdecl` stops at 6 stack arguments; 0x005036f0 needs 8.
 
