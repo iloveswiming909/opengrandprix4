@@ -2,28 +2,28 @@
 #include <gp4/types/Class_005fa138.h>
 
 // Destructor body of Class_005fa138 (called by the deleting destructor 0x005bd450).
+// Callers can read edx after the call, so edx is passed along and returned with eax as the original leaves it.
 // FUNCTION: GP4 0x005bd470
-void __fastcall FUN_005bd470(Class_005fa138* self)
-{
+uint64_t __fastcall FUN_005bd470(Class_005fa138* self, uint32_t edx) {
     *(uint32_t*)self = 0x005fa138;
     uint8_t* node = (uint8_t*)self->field_174;
-    gp4::thiscall_<0x005be0e0, void>(self);
+    edx = static_cast<uint32_t>(reinterpret_cast<uint64_t(__fastcall*)(void*, uint32_t)>(0x005be0e0)(self, edx) >> 32);
     void*& owned = GP4_FIELD(void*, self, 0x158);
     if (owned != 0) {
         gp4::thiscall_<0x005cfd20, void>(owned);
-        gp4::cdecl_<0x00446a60, int>(owned);
+        edx = static_cast<uint32_t>(gp4::cdecl_<0x00446a60, uint64_t>(owned) >> 32);
         owned = 0;
     }
     while (node != 0) {
         uint8_t* cur = node;
         node = *(uint8_t**)(cur + 0x18);
         gp4::thiscall_<0x005cf810, void>(cur);
-        gp4::cdecl_<0x00446a60, int>(cur);
+        edx = static_cast<uint32_t>(gp4::cdecl_<0x00446a60, uint64_t>(cur) >> 32);
     }
     self->field_174 = 0;
-    gp4::thiscall_<0x005ceef0, void>(&self->member_0f4);
-    gp4::thiscall_<0x005ae990, void>(&self->member_0e0);
-    gp4::thiscall_<0x005ce1a0, void>(self);
+    edx = static_cast<uint32_t>(reinterpret_cast<uint64_t(__fastcall*)(void*, uint32_t)>(0x005ceef0)(&self->member_0f4, edx) >> 32);
+    edx = static_cast<uint32_t>(reinterpret_cast<uint64_t(__fastcall*)(void*, uint32_t)>(0x005ae990)(&self->member_0e0, edx) >> 32);
+    return reinterpret_cast<uint64_t(__fastcall*)(void*, uint32_t)>(0x005ce1a0)(self, edx);
 }
 #define V_ "ptr[0x40]:{0x1c:u32{=0x005cb680}}"
 #define H_ "nptr[0x20]:{0xc:nptr[0x180]+4:{0:u32[0..3]}}"

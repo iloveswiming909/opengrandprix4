@@ -22,16 +22,17 @@ struct Unknown_005ab390 {
 // owner at +0x1c with the word and the byte +0x3a and returns its result; otherwise returns 1. The method
 // receives the full registers the original pushes: edx with its low word replaced by the index, and `this`
 // with its low byte replaced by the byte.
+// Callers can read edx after the call, so edx is passed along and returned with eax as the original leaves it.
 // FUNCTION: GP4 0x005ab390
-int32_t __fastcall FUN_005ab390(Unknown_005ab390* self, void* edx) {
-    int16_t index = self->Index54;
+uint64_t __fastcall FUN_005ab390(Unknown_005ab390* self, uint32_t edx)  {
+    const int16_t index = self->Index54;
+    const uint32_t first = (edx & 0xffff0000u) | static_cast<uint16_t>(index);
     if (index != -1 && self->Active57 == 1) {
         Unknown_005ab390_Owner* owner = self->Owner1c;
-        const uint32_t first = (reinterpret_cast<uint32_t>(edx) & 0xffff0000u) | static_cast<uint16_t>(index);
         const uint32_t second = (reinterpret_cast<uint32_t>(self) & 0xffffff00u) | self->Byte3a;
-        Unknown_005ab390_Method method = reinterpret_cast<Unknown_005ab390_Method>(const_cast<uint32_t*>(owner->Vptr00)[0x24 / 4]);
-        return method(owner, first, second);
+        typedef uint64_t(__fastcall* Method)(Unknown_005ab390_Owner*, uint32_t, uint32_t, uint32_t);
+        return reinterpret_cast<Method>(owner->Vptr00[0x24 / 4])(owner, first, first, second);
     }
-    return 1;
+    return (static_cast<uint64_t>(first) << 32) | static_cast<uint32_t>(1u);
 }
 GP4_IMPL(0x005ab390, FUN_005ab390, "thiscall(ptr[0x60]:{0x1c:ptr[0x230]:{0:ptr[0x100]:{0x24:u32{=0x005a8310}}}, 0x3a:u8, 0x54:i16{=-1,0,1,2,0x7f,0x80,-2}, 0x57:u8{=0,1}}) -> i32")

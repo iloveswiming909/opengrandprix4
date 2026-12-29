@@ -1,0 +1,184 @@
+# Session 2026-12-27 to 29, desktop, production-11
+
+Branch `desktop/production-11` from `origin/main` (after #211). Gate changes were made in the side tree
+`../ogp4-p11` (`desktop/p11-oracle`) and merged on 28 December (19:28 and before midnight) and 29 December, after the regress ended.
+
+## 1. Result
+
+From 27 December to 14:00 on 29 December, against `origin/main` (#211):
+
+- 155 functions accepted for the first time, 203,715 bytes. 65 of them are over 1,024 bytes (172,538 bytes), among them the largest,
+  0x0049a1a0 (the car render pass).
+- 71 earlier accepts accepted again: the register group, the false matches (section 2) and two corrected sources (section 6).
+- GP4's code: 71.82% to 83.70% (1,436,281 of 1,715,976 bytes). 7,671 functions are verified, 406 wait for an in-game check.
+- Lane B's driver has not run since 27 December, 20:38: every accept since is Opus or the lead.
+
+Owner decision of 26 December, recorded in `docs/WORKLOAD.md` section 8: until the deferrals are cleared, the
+lead also does the lane A and lane C work that holds up accepts. The `ITEMS.tsv` rows taken over say `lead`.
+
+## 2. The regress of 27 December and the nightlies
+
+The first full check of the new callee stack fill: 7,961 functions, 7,444 pass, 176 pending, 341 fail. Of the
+341, 322 had failed before and 19 were new. By group:
+
+| Group | Functions |
+|---|---:|
+| `emu=skip`, but the original also faults | 154 |
+| A caller reads a register or flag the source does not return (edx 52, ecx 18, eax and flags few) | about 75 |
+| Coverage | 42 |
+| Shape | 19 |
+| Unvaried inputs | 13 |
+| Wall clock | 13 |
+| The reconstruction timed out | 12 |
+| The edx:eax pair | 4 |
+
+- 26 December nightly: 2,255 checked, 2,217 pass, 32 pending, 6 fail. 0x00451460 passes now; 0x0043bdf3, 0x0043bd97
+  and 0x0043d4b1 are timeouts; 0x005da020 has a refused `emu=skip`.
+- 28 December nightly: the 347 functions whose dependencies had changed; no new failure.
+- 29 December nightly: 2,046 of 8,017 in its 4 hours, 2,034 pass, 3 pending, 9 fail; 5,971 left, so the full recheck takes three
+  more nights. 0x004569d0 has been accepted anew since. The other eight pass on earlier nights and
+  ran into the 300 s limit: 0x00434e54 repeats a loop of 2.7 million instructions, 12 s a time on a busy machine, with the gate of 26
+  December as with today's. The message "after instruction budget" also covers this wall limit. All eight get their own limit (`wall=1500`); the re-accepts are running.
+- **Register group.** Liveness v19 cleared part of it (section 4). Of the rest, 53 were re-accepted with sources
+  that return the register. 0x005ab4c0 and 0x005c43e0 leave the previous SEH handler in ecx: `gp4::seh_head()` returns it.
+- **Declared but not compared.** In the regs form an output is compared only if a caller reads it. Six conversions had
+  such an output (0x005bc2e0, 0x00491c50, 0x00487530, 0x00507a10, 0x0053edd4, 0x005d9eb0), and so do the three wrappers
+  0x005d23c0, 0x005d2420 and 0x005d2480. All nine were verified again with every declared register compared and pass; a
+  control with an inverted edx fails.
+- **False matches.** 0x004a46c0, 0x00454ab0, 0x00472100, 0x004cae00, 0x004cb100 and 0x004d2150 had passed by writing
+  the stack residue that the old emulator happened to show. All six were rewritten and re-accepted under the merged gates.
+  0x005aa930 still computes a value from a stack address: check whether its edx is read.
+- Still open: 0x00510bf3 (its spec faults at 0x00494377), 0x0055176b (coverage), the 10 timeouts.
+  0x00453330, 0x005be0e0 and 0x004cb980 looked like naming errors; the first two also missed a register. All three accepted.
+
+## 3. Open functions by cause
+
+Unfinished functions at 14:00 on 29 December (467, 151,101 bytes; 341 KB were deferred at the start):
+
+| Cause | Functions | Bytes | Over 1,024 bytes | Their bytes |
+|---|---:|---:|---:|---:|
+| model | 116 | 37,599 | 9 | 20,963 |
+| coverage | 73 | 30,297 | 8 | 16,185 |
+| body mismatch | 33 | 23,331 | 6 | 13,999 |
+| queued or with a worker | 34 | 22,953 | 5 | 12,067 |
+| input | 161 | 22,582 | 1 | 2,164 |
+| verify too slow | 29 | 11,402 | 3 | 5,280 |
+| worker cap | 21 | 2,937 | 0 | 0 |
+
+"Body mismatch" is the newest candidate's verdict in the sweep of 28 December; functions without a candidate are
+sorted by their ledger entry, so "input" and "model" there are the last worker's reading, not a measurement.
+
+**Holders.** 0x0054acd3, 0x0046b1a0 and 0x00450710 held 58 functions between them. An unaccepted callee is not a blocker
+in itself, since callees run at their original address. The waiters whose original runs were requeued at once; the others
+stop on their own inputs. 0x0046b1a0 (File_OpenFromWadOrDisk, 184 real states and 200 generated cases) and 0x00450710
+(GetTextureIndex, 200 cases and 65 of 66 blocks) are accepted; 0x0054acd3 waits for the network link (item 56).
+
+**Outdated reasons.** 28 deferrals (12 KB) still named a blocker that had gone (file contents, GetFullPathNameA, allocation failures by
+size), and three had a waiver since 25 December that nobody had followed up with a try. All were requeued; most passed within a day.
+
+## 4. What changed in the gates
+
+| Item | Change |
+|---|---|
+| 53, 59 | Liveness v19: constant loads, masks, COM calls, masked call tables, argument counts of imports (a thunk pops what its import pops). A cdecl function's own argument slots are not compared where every caller drops them. |
+| 54 | The function's own unwritten frame holds one byte per case in both versions, in replays too. `stackfill=<byte>` pins it. Two pointers into the two finished frames compare as equal. |
+| 57 | GetFullPathNameA, GetPrivateProfileStringA, HeapValidate, the gdi32 font and bitmap calls read-only file mappings (D3DX's ...FromFile loaders), lstrcpyA/lstrcatA, window rectangles and icon bitmaps are modelled. |
+| 58, 48 | `files={<glob>[!]:<content>}` gives files real contents (`gp4re/filedata.py`, `specs/files/`). |
+| 60 | 0x0044f5f0 and its callers have specs. `comfail=fail:<Method>` makes one COM method always fail. |
+| 62 | `capture entries` lists the functions each snapshot enters; replays skip the others. |
+| - | A pending verdict without an explicit `emu=skip` needs half of the blocks. |
+| - | `allocfail=<size>#<n>` fails one of the first n allocations of one size. |
+| - | Flags left by `add esp, n` are skipped per case, only on paths that end that way; every other path compares them. |
+
+Liveness v20: the dead-argument walk uses import argument counts and skips
+overwritten slots: 141 functions gain dead slots, none loses any. 0x0047ba80, 0x004e7b00 and 0x00456cb0 still need the argument counts of virtual calls.
+
+**Waivers** (`specs/coverage_waivers.tsv`), each checked in the disassembly: 0x00472100 (font file names are never empty), 0x00475cf0
+(reference count never 0 or 0xff), 0x0047edb0 (two null allocations, one string that stays empty), 0x004e3760 (its callee always returns 0), 0x0047b920 (GetTextureIndex never returns -1), 0x00483110 (loop counters
+never negative), 0x0044b400 (its third inlined state flush finds every counter cleared), 0x00482020 and 0x004a6560 (null pointer after a
+failed allocation), 0x004a9500 (the loop runs 22 times, so the parity is fixed), 0x005c5ab0 (its first callee empties the list), 0x00508ea0 (its callee 0x004a60c0 always returns 0),
+0x004cc8b0. Refused: 0x004525b0, whose block only looks dead because the emulated heap refuses 4.8 MB (`MAX_BLOCK`).
+
+**Tests.** After the merge of 28 December, 19:28, four tests of `test_capture_epilogue_flags` failed because their fakes lacked new
+fields; only part of the suite had been run then. The fakes are fixed and the whole suite was run before the second merge.
+
+## 5. Captures instead of layouts
+
+**Yes, they work.** Real renderer states replay validly with their D3D pointers: 0x0044f5f0 154 of 154, 0x004e64f0 43 of 43,
+0x004d2fb0 25 of 25. They reach few blocks alone (0x004e64f0: 17 of 181), so generated cases stay necessary; real states prove
+the common path and show what a layout must look like.
+
+**The AI tick.** Its 2,900 snapshots hold no heap, so nearly every run stopped at the first heap table after 75 to 100 functions. With
+the heap of the nearest snapshot in the session it runs to its end and enters 452 to 558. Only two open functions (102 bytes) are among
+them, so this strengthens the proof of the simulation core and does not help the deferrals: item 63.
+
+Steps for one 30-minute run, from the repository root in a Windows prompt, `python` = `.venv\Scripts\python.exe`.
+C: has 6.3 GB free, and the hook stops capturing below 7 GB, so the snapshots go to D: (230 GB free). No old capture moves.
+
+1. Folders on D: and links to them:
+   `mkdir D:\gp4-captures\hook D:\gp4-captures\large1`
+   `mklink /J runtime\GP4\captures\large1 D:\gp4-captures\hook`
+   `mklink /J build\captures\large1 D:\gp4-captures\large1`
+2. `python -m gp4re runtime install --hooks off` (the installed hook is older than the last build), then
+   `python tools/pick_sites.py --large 800 --write` (80 sites, one per open function of 800 bytes or more).
+3. In `runtime\GP4\gp4hook.ini`, section `[snapshot]`: `enabled=1`, `session=large1`, `every=2000`. Leave the rest.
+4. `python -m gp4re runtime launch --no-sound --step capture`. It refuses to start if a check fails: send me the FAIL line.
+5. In the game, F9 at the main menu, then: open the options, the car setup and the replay menus once each; start a race
+   weekend; F9 when the session has loaded; F9 at the green light; drive or watch five laps with one pit stop, in rain if you can
+   choose it, and change the camera a few times; after the race watch the replay for a minute; quit to Windows.
+6. `runtime\GP4\gp4hook.log` must have a line `snapshot: session large1 range ...` and no `free disk` line.
+7. `python -m gp4re runtime verify capture`, then set `enabled=0` again. `python -m gp4re capture import runtime/GP4/captures/large1 --move`, then
+   `python -m gp4re capture derive large1`.
+8. Send me: any crash, the import line and the derive line.
+
+Expect about 400 snapshots and 2.5 GB (the last run: 487 snapshots, 3.1 GB).
+
+## 6. For the next checkpoint
+
+- **Item 64, runtime-level accepts.** The weakest part of the ledger: 410 functions, 62 KB. Two that were looked at again had real mistakes
+  hidden by `emu=skip`: 0x00472100 (CreateFontA's weight passed as its orientation, and a missing store) and 0x005b90e0 (number parse
+  not skipped for file versions below 0x420). 250 of the 410 skip an API that is modelled now: verify each without the skip.
+  Both are corrected and accepted again without the skip.
+- **Item 61, large functions.** Opus, largest first; the queue holds the retries.
+- **Virtual calls.** Pop counts for the dead-argument rule (four functions of item 59).
+- **Weak specs.** 0x00483110 passes on 2 cases (one takes minutes). Vertex buffers fully compared; engine +0x20d8 pinned to 1 in 0x004f7450, 0x004a3300 and 0x00490fe0;
+  HasRollSource pinned in 0x00490970 and 0x00490fe0; larger lock buffers; 0x005ac050's +0x260 is an IDirectSound3DBuffer (17
+  sources); 0x004da6b0 command 0x15; 0x004da0e0's event queue at 0x00a9ed00; 0x004be680's already-loaded texture path;
+  0x004ba5f0's archive stream; 0x004dc340 block 0x4dca04; 0x00450710's null slot table; 0x004781b0's 17,195 unvaried bytes; 0x0049a1a0's
+  4,587, and its inline spec is at the length limit: move it to `specs/layouts`.
+  0x00485c50 runs only the first car (0x00a4d688 pinned to 0) on a made-up mesh, with its part tables (0x00644538, 0x006444d0,
+  0x00644294) and keyword entry 0x32 of 0x0063ef90 set by the spec; its try takes 34 minutes. 0x0046d690 loads only empty textures
+  (15 minutes). 0x004ea7f0 never sees an animation whose mesh name is unknown (the original then uses index 999 of 300). 0x00498220 never gets a glyph texture
+  (CreateTexture always fails); 0x005053a0 misses three error texts, because CheckDeviceMultiSampleType fails with one code only
+  (more codes would change about 8% of all fingerprints: add them with the next COM change).
+- **Shared types due.** TvOverlay, the menu manager, JamFile and JamPicture, Mesh (declared per file in five sources), CarDynamicTexture
+  (0x99c8 bytes); CountedString's field_08 and field_0c are the length and the capacity.
+- **Unvaried data.** 0x009eb900+208, 0x00b491e0+64, 0x00b49180, 0x009ee164, 0x00b47e70, 0x009edc70, 0x009eb288.
+- **In-game checks.** Worth a look although the gate passes: 0x0049a1a0 (the car render pass), 0x0044f5f0
+  and 0x0051d036 (LoadImageA); 0x00485c50 with a full grid of cars.
+- **Runtime.** `call_regs_cdecl` stops at 6 stack arguments; 0x005036f0 needs 8.
+
+## 7. Audit and tokens
+
+One new accept in 20, chosen at random, plus three extra large ones: 0x004c4740, 0x004bd7e0, 0x004eff90, 0x005002d0,
+0x00466000, 0x00509ed0, 0x004dd7f0, 0x004ddbd0, 0x005c8c90, 0x004d22a0, 0x004a6560, 0x004d77e0, 0x0048cb30. None rejected. Two remarks: 0x004c4740 uses raw offsets
+where 0x004bd7e0 defines the overlay's structure (one shared type is due), and 0x004dd7f0 leaves its count in ecx through a
+helper kept out of line, which depends on the compiler: rewrite it with the regs form.
+
+The table counts an accept only when the worker's own closing summary names it, so its accepts are too low
+(section 1 has the real number) and its cost per accept too high.
+
+### Tokens: p11o
+
+Window 2026-12-27T00:00:00+00:00 to now (UTC). Counted from the transcripts by `tools/token_report.py` (one row per API response). Total = input + output + cache read + cache write. Priced = input-equivalent at API price weights (output x5, cache write x1.25 (5 min) / x2 (1 h), cache read x0.1). Compaction calls are not recorded with usage.
+
+| Line | Workers | Accepts | Defers | Input | Output | Cache read | Cache write | Total | Total/accept | Priced | Priced/accept |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| retry <synthetic> COUNT 1 | 1 | 0 | 0 | 0.0K | 40.2K | 2,017.3K | 157.8K | 2,215.4K | - | 600.2K | - |
+| retry opus COUNT 1 | 35 | 33 | 4 | 1.4K | 1,211.9K | 84,669.4K | 11,513.9K | 97,396.6K | 2,951.4K | 28,920.0K | 876.4K |
+| retry opus COUNT 1, | 6 | 21 | 17 | 0.5K | 302.3K | 31,396.3K | 4,424.1K | 36,123.3K | 1,720.2K | 10,181.9K | 484.9K |
+| **workers** | 42 | 54 | 21 | 1.9K | 1,554.4K | 118,083.1K | 16,095.9K | 135,735.3K | 2,513.6K | 39,702.1K | 735.2K |
+| **lead** | - | - | - | 1.2K | 686.1K | 135,583.0K | 3,634.0K | 139,904.3K | 2,590.8K | 24,258.0K | 449.2K |
+| **all** | | 54 | | | | | | 275,639.6K | 5,104.4K | 63,960.2K | 1,184.4K |
+
+Workers without a JSON summary (counted, 0 accepts): p11o08, p11o24.

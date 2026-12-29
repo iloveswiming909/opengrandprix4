@@ -52,6 +52,8 @@ the packet's "call sites" section).
   tail-call `jmp`, so the helper's frame overlaps the slots (suspected on 0x00446240 v10,
   unconfirmed): use a regs-adapter entry (`void Name(gp4::Regs* r)`) that calls the helper. The SEH-framed
   CRT `free` 0x5dc114 called through `call_regs_cdecl` also gives it: use `gp4::cdecl_` (0x0045bcc0).
+- **A regs output is compared only when a caller reads it** (the packet's "callers read" line). Never turn a
+  compared return into a regs output nobody reads just to pass: the difference is then only hidden.
 - **SEH prologue** (`mov eax, fs:[0]` ... `mov ecx, [esp+N]; mov fs:[0], ecx`): when callers read
   that eax/ecx, `const uint32_t seh = gp4::seh_head();` at entry and return it / set `r->ecx = seh`
   (regs + `pop=N` for ecx). Never `__readfsdword` or asm in the candidate.

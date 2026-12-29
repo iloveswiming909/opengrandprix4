@@ -34,6 +34,7 @@ from unicorn import x86_const as X
 
 from .binary import Binary
 from .spec import FLAG_BITS, GPRS, Arg, ArgType, Spec
+from .filedata import FileRules
 from . import com
 from .stubs import (CALLBACK_TRAP, HEAP_BASE, HEAP_SIZE, VALLOC_BASE, VALLOC_SIZE,
                     ImportStubs, Unsupported, first_difference)
@@ -69,17 +70,18 @@ GPR_ID = {"eax": X.UC_X86_REG_EAX, "ebx": X.UC_X86_REG_EBX, "ecx": X.UC_X86_REG_
 LAYOUT_DIR = Path(__file__).resolve().parent.parent / "specs" / "layouts"
 
 
-_UNINIT_PAGES: dict[int, bytes] = {}
+OWN_FRAME_FILL = 4 * PAGE    # bytes below the target's entry esp that hold its uninitialised byte
 
 
-def _uninit_page(page: int) -> bytes:
-    fill = _UNINIT_PAGES.get(page)
-    if fill is None:
-        out = bytearray()
-        for k in range(PAGE // 32):
-            out += hashlib.sha256(b"gp4-uninitialised-stack" + struct.pack("<II", page, k)).digest()
-        fill = _UNINIT_PAGES[page] = bytes(out)
-    return fill
+def _uninit_byte(seed: int) -> int:
+    """The byte a case's uninitialised locals hold: 0 in a quarter of the cases, else any other value.
+
+    The target's own frame, and those of the reconstruction's helper functions, hold this one byte
+    everywhere. A compiler places a local where it likes, so a local neither version writes sits at another
+    offset in each of them; one byte for the whole frame gives both the same undefined value. A local only
+    the reconstruction forgets still differs, because the original stores something else there."""
+    r = random.Random((seed * 0x9E3779B1 ^ 0x57AC) & 0xFFFFFFFFFFFF)
+    return 0 if r.randrange(4) == 0 else r.randrange(1, 256)
 
 
 def _callee_fill() -> bytes:
@@ -95,18 +97,6 @@ def _callee_fill() -> bytes:
 
 
 _CALLEE_FILL = _callee_fill()
-
-
-def _uninit_stack_bytes(lo: int, end: int) -> bytes:
-    out = bytearray()
-    pos = lo
-    while pos < end:
-        page = pos & ~(PAGE - 1)
-        off = pos - page
-        n = min(end - pos, PAGE - off)
-        out += _uninit_page(page)[off:off + n]
-        pos += n
-    return bytes(out)
 
 
 NARROW_RET = {"u8": (0xFF, "al"), "i8": (0xFF, "al"), "u16": (0xFFFF, "ax"), "i16": (0xFFFF, "ax")}
@@ -338,6 +328,11 @@ class Machine:
         self.excluded_code = [(s.va, s.end) for s in gp4.sections if s.executable and not s.in_scope]
         self.exec_ranges = [(s.va, s.end) for s in gp4.sections if s.executable]
         self.sample_ranges = list(self.exec_ranges)
+        self.recon_code = [(s.va, s.end) for s in dll.sections if s.executable] if dll else []
+        self.stack_fill: int | None = None        # spec stackfill=<byte>; None: a byte per case
+        self.own_fill = 0
+        self.frame_floor: int | None = None       # a replay's captured stack: its frames may use [floor, esp)
+        self.target = 0                           # the function under test in the current run
         if dll:
             self.sample_ranges += [(s.va, s.end) for s in dll.sections if s.executable]
         self.function_starts = sorted(function_starts or ())
@@ -507,20 +502,27 @@ class Machine:
         self._call_insn_cache[address] = hit
         return hit
 
-    def _fill_callee_frame(self) -> None:
+    def _fill_from(self, esp: int, n: int) -> int:
+        """Lowest address of the n dead bytes below esp that a fill may write (esp: none). On a captured
+        stack only what the replay leaves out of its comparison, never captured memory under it."""
+        if STACK_LO <= esp <= STACK_LO + STACK_SIZE:
+            return max(STACK_LO, esp - n)
+        return esp if self.frame_floor is None else min(esp, max(self.frame_floor, esp - n))
+
+    def _fill_callee_frame(self, callee: int) -> None:
         """Make the bytes below a callee's entry esp the same uninitialised fill in every run.
 
         They are undefined stack residue: arguments and the return address sit at or above esp,
         while live caller locals are higher still. Without this a library helper that copies a
         partially written stack block can inherit whatever earlier reconstructions happened to
-        leave there, making genuine uninitialised bytes unmatchable.
+        leave there, making genuine uninitialised bytes unmatchable. A helper function of the
+        reconstruction holds part of the target's own frame, so it gets that frame's byte.
         """
         esp = self.uc.reg_read(X.UC_X86_REG_ESP)
-        if not (STACK_LO <= esp <= STACK_LO + STACK_SIZE):
-            return
-        lo = max(STACK_LO, esp - PAGE)
+        lo = self._fill_from(esp, PAGE)
         if lo < esp:
-            self.uc.mem_write(lo, _CALLEE_FILL[PAGE - (esp - lo):])
+            own = callee == self.target or any(a <= callee < b for a, b in self.recon_code)
+            self.uc.mem_write(lo, bytes([self.own_fill]) * (esp - lo) if own else _CALLEE_FILL[PAGE - (esp - lo):])
             self.mark_dirty(lo, esp - lo)
 
     def _sample_exec(self, address: int) -> None:
@@ -581,7 +583,7 @@ class Machine:
         self.insns += 1
         if self._call_pending:
             self._call_pending = False
-            self._fill_callee_frame()
+            self._fill_callee_frame(address)
         if self._crt_intercept(uc, address):
             return
         if self.insns & 63 == 1:
@@ -709,6 +711,7 @@ class Machine:
         self.fault, self.external, self.stubbed_calls = None, [], 0   # no run inherits the last one's status
         self.rep_addr, self.pending_branch = None, None
         self._call_pending = False
+        self.target = target
         stack_top = STACK_LO + STACK_SIZE if stack_top is None else stack_top   # [capture-replay patch]
         code = bytearray()
         if frstor is not None:                                # [capture-replay patch] replay x87 state
@@ -736,8 +739,9 @@ class Machine:
         for k, v in enumerate(st_in):
             uc.mem_write(ST_IN + 8 * k, struct.pack("<d", v))
         esp = stack_top - 0x1000 - _align(len(stack), 16) if esp_at is None else esp_at   # [capture-replay patch]
-        lo = esp - PAGE   # [capture-replay patch]
-        uc.mem_write(lo, _uninit_stack_bytes(lo, esp))
+        lo = self._fill_from(esp, OWN_FRAME_FILL)
+        self.own_fill = _uninit_byte(self.stubs.seed) if self.stack_fill is None else self.stack_fill
+        uc.mem_write(lo, bytes([self.own_fill]) * (esp - lo))
         self.mark_dirty(lo, esp - lo)
         if stack_noise is not None:
             # Vary undeclared caller-stack slots while retaining the supplied arguments,
@@ -1485,6 +1489,14 @@ def _mask_stack_pointer_pair(pa: bytes, pb: bytes) -> tuple[bytes, bytes]:
     return bytes(outa), bytes(outb)
 
 
+def dead_frame_pair(r: str, orig: "RunResult", va: int, recon: "RunResult", vb: int, floor: int | None = None) -> bool:
+    """Both runs left an address of their own finished frames in ecx or edx (a C library routine's pointer
+    to one of its locals): below the entry esp, so nothing there outlives the call, and the two frames are
+    laid out differently. The register counterpart of _mask_stack_pointer_pair; eax is a return value."""
+    lo = STACK_LO if STACK_LO <= orig.entry_esp <= STACK_LO + STACK_SIZE else floor
+    return r in ("ecx", "edx") and lo is not None and lo <= va < orig.entry_esp and lo <= vb < recon.entry_esp
+
+
 def compare_pages(a: dict[int, bytes], b: dict[int, bytes], pristine_of, tol: float,
                   frame_neutral: bool = False) -> list[str]:
     diffs = []
@@ -1525,7 +1537,8 @@ def _ignored_flags(addr: int) -> set[str]:
 
 
 def epilogue_stack_flags(gp4: Binary, addr: int, function_starts: set[int] | None = None,
-                         max_insns: int = 20000) -> bool:
+                         max_insns: int = 20000, executed: "set[tuple[int, bool]] | frozenset | None" = None,
+                         decoded: "dict[int, object] | None" = None) -> bool:
     """True when, on every path from `addr` to a `ret`, the last instruction that writes EFLAGS is an
     `add esp, imm` / `sub esp, imm` (the epilogue's frame release; `lea esp`/`mov esp`/`pop`/`ret`
     write no flags and are looked through). The arithmetic flags then derive from the stack
@@ -1534,7 +1547,11 @@ def epilogue_stack_flags(gp4: Binary, addr: int, function_starts: set[int] | Non
     Conservative: any other flag writer, any call (the callee's flags), the caller's entry flags,
     a tail jump to another function, an indirect jump, or an undecodable byte on some path to a
     `ret` makes it False. Forward dataflow, state per instruction = "the flags come from an esp
-    adjustment", meet = AND."""
+    adjustment", meet = AND.
+
+    executed: the branch directions one run of the original took. Only those are followed, so the answer
+    is about that run; a conditional jump the run reached without a recorded direction makes it False.
+    decoded: an instruction cache to share between calls."""
     import capstone
     from capstone import x86_const as C
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
@@ -1542,7 +1559,7 @@ def epilogue_stack_flags(gp4: Binary, addr: int, function_starts: set[int] | Non
     starts = function_starts or set()
     state: dict[int, bool] = {}
     work = [(addr, False)]                 # entry: the flags are the caller's
-    decoded: dict[int, object] = {}
+    decoded = {} if decoded is None else decoded
     rets = 0
     while work:
         va, s = work.pop()
@@ -1583,7 +1600,10 @@ def epilogue_stack_flags(gp4: Binary, addr: int, function_starts: set[int] | Non
         elif mn.startswith("j") or mn.startswith("loop"):
             if imm is None:
                 return False
-            work += [(imm, s), (nxt, s)]
+            ways = [(d, t) for d, t in ((True, imm), (False, nxt)) if executed is None or (va, d) in executed]
+            if not ways:
+                return False
+            work += [(t, s) for _d, t in ways]
         elif mn in ("int3", "hlt", "ud2"):
             continue                       # the path never returns
         else:
@@ -1606,6 +1626,26 @@ def flags_not_compared(gp4: Binary, addr: int, compared: set[str] | frozenset,
         f"flags not compared ({', '.join(dropped)}): on every exit path the original's last flag "
         f"writer is the epilogue's esp adjustment (add/sub esp, imm), so they depend only on the "
         f"stack address")
+
+
+_PATH_FLAGS: dict[tuple, bool] = {}
+_PATH_DECODED: dict[tuple, dict] = {}
+
+
+def path_flags_ignored(gp4: Binary, addr: int, orig, compared, ignored: set[str],
+                       function_starts: set[int] | None = None) -> set[str]:
+    """The flags to skip for one case: `ignored`, plus all of them when on the path this run of the
+    original took the last flag writer is the epilogue's esp adjustment (epilogue_stack_flags with the
+    executed directions). For functions where only some exits end that way; every other path still
+    has its flags compared."""
+    if not (set(compared) - ignored):
+        return ignored
+    path = frozenset(orig.branches)
+    key = (id(gp4), addr, path)
+    if key not in _PATH_FLAGS:
+        _PATH_FLAGS[key] = epilogue_stack_flags(gp4, addr, function_starts, executed=path,
+                                                decoded=_PATH_DECODED.setdefault((id(gp4), addr), {}))
+    return ignored | set(FLAG_BITS) if _PATH_FLAGS[key] else ignored
 
 
 def _heavy(addr: int) -> dict | None:
@@ -1832,6 +1872,8 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
         return {"gate": "emu", "status": "fail", "reason": "initialization failed", "problems": init_problems}
     m.stubs.alloc_fail = spec.allocfail
     m.stubs.alloc_fail_pin = spec.allocfail_at
+    m.stack_fill = spec.stackfill
+    m.stubs.file_rules = FileRules(spec.files) if spec.files else None
     if spec.emu_skip and not original_only:
         # A runtime-only exception still runs the comparison on every case that never reaches
         # the unmodelled API: a mismatch (or hidden input) there fails the function; cases the
@@ -2221,11 +2263,15 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
 
         # ---- compare
         problems = []
+        case_flags = path_flags_ignored(gp4, rec.addr, orig, cmp_set.flags, ignored_flags, function_starts)
+        if len(case_flags) > len(ignored_flags):
+            warnings.add("flags not compared in the cases whose exit path ends with the epilogue's esp adjustment "
+                         "(add/sub esp, imm): they depend only on the stack address there")
         if spec.conv == "regs":
             for k, r in enumerate(GPRS):
                 rv = struct.unpack_from("<I", out_block, 4 * k)[0]
                 bits = cmp_set.regs.get(r, 0)        # live bits only: no caller reads the rest
-                if (rv ^ orig.regs[r]) & bits:
+                if (rv ^ orig.regs[r]) & bits and not dead_frame_pair(r, orig, orig.regs[r], recon, rv):
                     problems.append(f"{r}: original {orig.regs[r]:#010x} vs reconstruction {rv:#010x}"
                                     + ("" if bits == 0xFFFFFFFF else f" (live bits {bits:#010x})"))
             xout_mask = struct.unpack_from("<I", out_block, 0x10C)[0]
@@ -2248,7 +2294,7 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
                     problems.append(f"{o}: original {orig.st[k]!r} vs reconstruction {rv!r}")
             rflags = struct.unpack_from("<I", out_block, 0x1C)[0]
             for o, bit in FLAG_BITS.items():
-                if o in ignored_flags or o not in cmp_set.flags:   # no caller reads it
+                if o in case_flags or o not in cmp_set.flags:   # no caller reads it
                     continue
                 if ((orig.flags >> bit) & 1) != ((rflags >> bit) & 1):
                     problems.append(f"{o}: original {(orig.flags >> bit) & 1} vs reconstruction {(rflags >> bit) & 1}")
@@ -2279,12 +2325,12 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
                     problems.append(f"callee-saved {r}: original {orig.regs[r]:#010x} vs reconstruction {recon.regs[r]:#010x}")
             for r in ("eax", "ecx", "edx"):   # scratch bits some caller reads after the call (C6)
                 bits = cmp_set.regs.get(r, 0)
-                if (orig.regs[r] ^ recon.regs[r]) & bits:
+                if (orig.regs[r] ^ recon.regs[r]) & bits and not dead_frame_pair(r, orig, orig.regs[r], recon, recon.regs[r]):
                     problems.append(f"{r} (read by a caller, live bits {bits:#010x}"
                                     + (", restored by the hook" if r in cmp_set.restore else "")
                                     + f"): original {orig.regs[r]:#010x} vs reconstruction {recon.regs[r]:#010x}")
             for o, bit in FLAG_BITS.items():
-                if o in cmp_set.flags and o not in ignored_flags and ((orig.flags ^ recon.flags) >> bit) & 1:
+                if o in cmp_set.flags and o not in case_flags and ((orig.flags ^ recon.flags) >> bit) & 1:
                     problems.append(f"{o} (read by a caller): original {(orig.flags >> bit) & 1} vs reconstruction "
                                     f"{(recon.flags >> bit) & 1}")
         if spec.conv == "regs" and (stack_o or spec.pop):
@@ -2301,8 +2347,9 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
             live_recon = bytes(m.uc.mem_read(orig.esp, len(orig.caller_stack)))
         else:
             live_recon = recon.caller_stack
-        if orig.caller_stack != live_recon:
-            problems.append(caller_stack_difference(orig.esp, orig.caller_stack, live_recon))
+        dead = cmp_set.dead(spec)                    # its own incoming arguments, which no caller reads again
+        if orig.caller_stack[dead:] != live_recon[dead:]:
+            problems.append(caller_stack_difference(orig.esp + dead, orig.caller_stack[dead:], live_recon[dead:]))
         problems += compare_pages(orig.dirty, recon.dirty, pristine_of, spec.tol, frame_neutral=True)
         calls_differ = first_difference(orig.stub_log, recon.stub_log)
         if calls_differ:
@@ -2409,7 +2456,10 @@ def _ni_problems(base: RunResult, variant: RunResult, spec: Spec, entry: dict, v
     if base.st_depth != variant.st_depth or base.fpucw != variant.fpucw:
         problems.append("x87 state changes")
     if len(base.caller_stack) == len(variant.caller_stack):
+        dead = 0 if cmp_set is None else cmp_set.dead(spec)
         for k, (a, b) in enumerate(zip(base.caller_stack, variant.caller_stack)):
+            if k < dead:
+                continue
             changed = (a != base.caller_stack_before[k] or b != variant.caller_stack_before[k])
             if changed and a != b:
                 problems.append(f"caller-stack effect at +{k:#x} changes")

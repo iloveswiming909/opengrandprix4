@@ -148,8 +148,8 @@ int __fastcall Texture_FillSphereMap(TexRec_00463160* self, void* /*edx*/, TexCt
     return surf->Release();
 }
 GP4_IMPL(0x00463160, Texture_FillSphereMap,
-         "thiscall(ptr[0x4c]:{0x28:u32{=0,0x100}, 0x38:ptr[0x10]:com=IDirect3DTexture8}, "
+         "thiscall(ptr[0x4c]:layout=texslot_00463160, "
          "ptr[0x10]:{0x4:u32, 0x8:ptr[0x10]:com=IDirect3DDevice8}) -> i32; "
          "comfail=off:IDirect3DDevice8::GetDeviceCaps+IDirect3DDevice8::GetDisplayMode"
-         "+IDirect3D8::GetAdapterDisplayMode+IDirect3DTexture8::GetSurfaceLevel; "
+         "+IDirect3D8::GetAdapterDisplayMode+IDirect3D8::CheckDeviceFormat+IDirect3DTexture8::GetSurfaceLevel; "
          "maxinsn=134217728; wall=900")

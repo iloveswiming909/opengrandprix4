@@ -482,6 +482,8 @@ def cmd_capture(a):   # [capture-replay patch]
         _p(capture.cmd_list(parse_addr(a.addr), REPO), True)
     elif a.caction == "derive":
         _p(capture.cmd_derive(a.sessions or "", REPO, a.only), True)
+    elif a.caction == "entries":
+        _p(capture.cmd_entries(a.sessions or "", REPO, a.only), True)
     elif a.caction == "states":
         _p(capture.cmd_states(REPO, a.min), True)
 
@@ -589,6 +591,9 @@ def build_parser() -> argparse.ArgumentParser:
     cd = csub.add_parser("derive", help="entry states of every function a captured one calls (derived.json)")
     cd.add_argument("sessions", nargs="?", help="s1+s2 (default: every session)")
     cd.add_argument("--only", help="comma-separated parent functions to run")
+    ce = csub.add_parser("entries", help="which functions each snapshot's run enters (entries.json): replays skip the rest")
+    ce.add_argument("sessions", nargs="?", help="s1+s2 (default: every session)")
+    ce.add_argument("--only", help="comma-separated parent functions to run")
     cs = csub.add_parser("states", help="todo/deferred functions by number of real entry states")
     cs.add_argument("--min", type=int, default=8)
     s.set_defaults(fn=cmd_capture)

@@ -38,20 +38,15 @@ int32_t __fastcall Music_StartTrackStream(Music_004d2150* self) {
     }
     self->Stream6c = voice;
     if (voice != nullptr) {
-        // The original's frame around the path buffer (saved allocation below, exception record above): kept
-        // so the CD search in 0x004d17c0, which reads stale stack bytes, runs at the same depth.
-        struct {
-            char path[100];
-            uint32_t exceptionRecord[2];
-        } frame;
+        char path[100];
         gp4::thiscall_<0x005ab210, int32_t>(voice, 1);
         if (static_cast<uint8_t>(gp4::thiscall_<0x004d17c0, uint32_t>(self)) != 0) {
-            gp4::cdecl_<0x005db088, int>(frame.path, GP4_ARRAY(const char, 0x006602b8), (int)self->DriveLetter70,
+            gp4::cdecl_<0x005db088, int>(path, GP4_ARRAY(const char, 0x006602b8), (int)self->DriveLetter70,
                                          self->Track78 + 1);
         } else {
-            gp4::cdecl_<0x005db088, int>(frame.path, GP4_ARRAY(const char, 0x006602a4), self->Track78 + 1);
+            gp4::cdecl_<0x005db088, int>(path, GP4_ARRAY(const char, 0x006602a4), self->Track78 + 1);
         }
-        gp4::thiscall_<0x005ab250, int32_t>(self->Stream6c, 0, frame.path);
+        gp4::thiscall_<0x005ab250, int32_t>(self->Stream6c, 0, path);
         gp4::thiscall_<0x005aada0, int32_t>(self->Stream6c, 0x5622);
         self->Stream6c->Unknown4C = 2;
         gp4::thiscall_<0x005ab270, int32_t>(self->Stream6c, 0x15888);

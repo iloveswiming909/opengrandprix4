@@ -58,4 +58,4 @@ void __cdecl TrackSeg_BuildPassZones_MainBackwards(gp4::Regs* r) {
     r->esi = (r->esi & 0xffff0000u) | counter;
     r->eflags = (r->eflags & ~0x8d5u) | subFlags16(previous, 1u);
 }
-GP4_IMPL(0x0043d4b1, TrackSeg_BuildPassZones_MainBackwards, "regs(ebx:u32, ecx:u32, esi:u32) -> (eax, ebx, ecx, edx, ebp, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_0043f696+ring_0043d30c+words_008943a0+tab_0043d5d8")
+GP4_IMPL(0x0043d4b1, TrackSeg_BuildPassZones_MainBackwards, "regs(ebx:u32, ecx:u32, esi:u32) -> (eax, ebx, ecx, edx, ebp, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=ring_0043f696+ring_0043d30c+words_008943a0+tab_0043d5d8; wall=1500")

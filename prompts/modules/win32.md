@@ -22,7 +22,10 @@ Added when the function calls Win32 (or Bink) imports.
   Callers of the sprintf at 0x005db088 as `(buf, fmt, arg)` take the buffer as a stack argument:
   `ptr[0x100]:bytes`, not `i32`.
 - PeekMessageA is modelled as an empty queue (returns 0), so a loop waiting for a message never
-  ends: say so in the deferral. GetFullPathNameA and GetPrivateProfile* are not modelled.
+  ends: say so in the deferral. Modelled since p11: GetFullPathNameA,
+  GetPrivateProfileStringA, gdi32 fonts, DIB sections and icon bitmaps (GetIconInfo, GetObjectA, GetDIBits), read-only file
+  mappings (CreateFileMappingA, MapViewOfFile: D3DX ...FromFile loaders run on `files=`), lstrcpyA/lstrcatA, GetWindowRect,
+  MoveWindow, SetRect, GetClassLongA. A `pending in-game check` verdict means emulation was skipped or inconclusive: not a pass.
 - Not modelled (GetMessageA/DispatchMessageA, others): a case reaching one ends
   "external". Add `; emu=skip:win32 <Api>` (several: `EndPage+GetMessageA`; Bink and other
   decorated imports by their decorated name, e.g. `_BinkGoto@12`). Each must be an import the

@@ -227,16 +227,19 @@ void __cdecl HudMsgBridge_UpdateAndCopyToViewBlock(gp4::Regs* regs) {
         block->practiceOver = 0;
     }
 
+    uint32_t eax;
     if (GP4_GLOBAL(int, 0x00a4b374) != 0) {
         int64_t until = GP4_GLOBAL(int64_t, 0x00a53370) + 3000000;
         block->warmupOver = 1;
         block->warmupUntilLo = (uint32_t)until;
         block->warmupUntilHi = (int32_t)(until >> 32);
         edx = (uint32_t)until;
+        eax = (uint32_t)(until >> 32);
     } else {
         int32_t nowHi = GP4_GLOBAL(int32_t, 0x00a53374);
         int32_t untilHi = block->warmupUntilHi;
         edx = nowHi == untilHi ? block->warmupUntilLo : (uint32_t)nowHi;
+        eax = nowHi == untilHi ? GP4_GLOBAL(uint32_t, 0x00a53370) : (uint32_t)untilHi;
         if (nowHi > untilHi ||
             (nowHi == untilHi && GP4_GLOBAL(uint32_t, 0x00a53370) > block->warmupUntilLo)) {
             block->warmupOver = 0;
@@ -255,10 +258,12 @@ void __cdecl HudMsgBridge_UpdateAndCopyToViewBlock(gp4::Regs* regs) {
         uint32_t step = GP4_GLOBAL(uint32_t, 0x007ad8b8);
         block->perfPercent = scaled / step;
         edx = scaled % step;
+        eax = scaled / step;
     } else {
         block->perfOn = 0;
     }
+    regs->eax = eax;
     regs->ecx = (uint32_t)view * 0x218u;
     regs->edx = edx;
 }
-GP4_IMPL(0x00481020, HudMsgBridge_UpdateAndCopyToViewBlock, "regs() -> (ecx, edx, esi, edi);globals=fuzz:i32; gfields={0x007c2e82:u8{0xff,0,0,0,1}, 0x007ab020:u8{0,2}, 0x007aafd4:u8{0,1}, 0x0066d820:nptr[0x420]:{0x78:u8{0,0x80}}, 0x0066d828:nptr[0x420]:{0x78:u8{0,0x80}}, 0x00852d64:u32, 0x00852d68:u16{0,0x4000,0x6000,0x8000}, 0x0066d7a4:u8{0,1,2}, 0x007c2e75:u8{0xff,0}, 0x007c2ea9:u8{0x44,0,0x80,0x80,0xc0}, 0x00679d30:ptr[0x420]:{0x4c:u32{=5000,7000,100000}, 0x7b:u8{0,0,0,0x20}, 0x82:u8{0x0a,0x0a,0x0a,0}, 0x8d:u8{0,0,0,2}},0x00891520:u8{0,1}, 0x0066d854:u32{=0,1000}, 0x00852d48:u32{=0,0,1000}, 0x00852d44:u32{=0,0,1000,20000}, 0x0066d814:u32{=1000,6000,10000,20000}, 0x0066d84c:u32{=0,0,1000,20000}, 0x0066d850:u32{=0,0,1000,20000}, 0x0066d824:nptr[0x420]:bytes, 0x0066d870:u8{0,1}, 0x0066d818:ptr[0x420]:bytes,0x00852d38:u32{0,1}, 0x0066d8a1:u8{0,1}, 0x0066d8a6:u16{=0,0x41c,0x838,0x564c}, 0x0066d8a8:u16{=0,0x41c,0x838,0x564c}, 0x0066ff6a*22/1052:u8{0,0,0x20,0x80}, 0x0066ff73*22/1052:u8{0,8}, 0x0066ff7d*22/1052:u8{0,0,4,8},0x00645950:u32{=1,2}, 0x007c2e6c:u8{0,1}, 0x00a4df50:u32{=0,1}, 0x00891529:u8{0,1}, 0x007ad8b8:u32{=1,7,1000,65536}, 0x0066fd38:u32{=0,0,0,1000,7}, 0x00a53374:u32{=0,1}, 0x00a4b444:u32{=0,1}, 0x00a4b65c:u32{=0,1}}")
+GP4_IMPL(0x00481020, HudMsgBridge_UpdateAndCopyToViewBlock, "regs() -> (eax, ecx, edx, esi, edi);globals=fuzz:i32; gfields={0x007c2e82:u8{0xff,0,0,0,1}, 0x007ab020:u8{0,2}, 0x007aafd4:u8{0,1}, 0x0066d820:nptr[0x420]:{0x78:u8{0,0x80}}, 0x0066d828:nptr[0x420]:{0x78:u8{0,0x80}}, 0x00852d64:u32, 0x00852d68:u16{0,0x4000,0x6000,0x8000}, 0x0066d7a4:u8{0,1,2}, 0x007c2e75:u8{0xff,0}, 0x007c2ea9:u8{0x44,0,0x80,0x80,0xc0}, 0x00679d30:ptr[0x420]:{0x4c:u32{=5000,7000,100000}, 0x7b:u8{0,0,0,0x20}, 0x82:u8{0x0a,0x0a,0x0a,0}, 0x8d:u8{0,0,0,2}},0x00891520:u8{0,1}, 0x0066d854:u32{=0,1000}, 0x00852d48:u32{=0,0,1000}, 0x00852d44:u32{=0,0,1000,20000}, 0x0066d814:u32{=1000,6000,10000,20000}, 0x0066d84c:u32{=0,0,1000,20000}, 0x0066d850:u32{=0,0,1000,20000}, 0x0066d824:nptr[0x420]:bytes, 0x0066d870:u8{0,1}, 0x0066d818:ptr[0x420]:bytes,0x00852d38:u32{0,1}, 0x0066d8a1:u8{0,1}, 0x0066d8a6:u16{=0,0x41c,0x838,0x564c}, 0x0066d8a8:u16{=0,0x41c,0x838,0x564c}, 0x0066ff6a*22/1052:u8{0,0,0x20,0x80}, 0x0066ff73*22/1052:u8{0,8}, 0x0066ff7d*22/1052:u8{0,0,4,8},0x00645950:u32{=1,2}, 0x007c2e6c:u8{0,1}, 0x00a4df50:u32{=0,1}, 0x00891529:u8{0,1}, 0x007ad8b8:u32{=1,7,1000,65536}, 0x0066fd38:u32{=0,0,0,1000,7}, 0x00a53374:u32{=0,1}, 0x00a4b444:u32{=0,1}, 0x00a4b65c:u32{=0,1}}")

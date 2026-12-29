@@ -131,13 +131,17 @@ History:
   models) as a second lane B worker pool, and the Codex CLI (laptop, ChatGPT Free). Devin SWE's hidden rate limit
   locks lane B out for about 2 hours at a time (once 20). The lane B lease below makes sure only one pool spends
   its usage at a time and that the other takes over when it runs out.
+- On 2026-12-26 the owner decided that until the deferrals are cleared, the Claude lead also does the lane A and
+  lane C work that holds up accepts, with `gp4-layout` and Opus workers. Before it starts an item, the lead sets
+  that row's lane in `docs/ITEMS.tsv` to `lead`, so Devin does not take it too. Devin's lanes A1, A2 and C skip
+  rows marked `lead` and keep every other row.
 
 | Session | Budget | Owns | Does not do |
 |---|---|---|---|
 | Desktop, lane B: `tools/laneb_driver.py` | none (Devin SWE, SWE Max; or OpenCode's free models when Devin is out) | every function in the claim order; the free ladder; dead-worker recovery; `build/laneb/report.md`; the lane B lease | lead-only commands; paid models; two pools at once |
 | Desktop, Devin lanes A1, A2 (`docs/DEVIN-TASKS.md`) | none (SWE Max) | gate, harness, oracle (A1); COM and Win32 models, stubs, tools, lifter (A2); by pull request from worktrees `../ogp4-devin`, `../ogp4-devin2` | edits in the main checkout; Fusion |
 | Desktop, Devin lane C | none (SWE Max) | specs and layouts for strengthen requests and runtime-pending functions, by pull request from `../ogp4-devinc` | gate code |
-| Desktop, Claude lead (`prompts/lead.md`) | Claude | the ledger's lead-only commands; the daily checkpoint; rulings, waivers, names, audits, export; re-verify batches; Opus retries of the driver's deferrals; the in-game steps with the owner | worker waves; sub-agents for code fixes, models and layouts |
+| Desktop, Claude lead (`prompts/lead.md`) | Claude | the ledger's lead-only commands; the daily checkpoint; rulings, waivers, names, audits, export; re-verify batches; Opus retries of the driver's deferrals; until the deferrals are cleared, the lane A and C items marked `lead` (2026-12-26); the in-game steps with the owner | worker waves; items whose row in `docs/ITEMS.tsv` is not marked `lead` |
 | Laptop (`docs/LAPTOP-TASKS.md`) | none (Codex CLI on ChatGPT Free first; Devin CLI, SWE, when Codex is out) | L10, L12, L11 proposals by pull request | the ledger, builds, workers |
 
 How they run at the same time:

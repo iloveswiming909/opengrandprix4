@@ -1,17 +1,19 @@
-# STATE (generated 2026-12-26 23:00 by `tools/state.py`; edit `docs/STATE.in.md`)
+# STATE (generated 2026-12-29 13:54 by `tools/state.py`; edit `docs/STATE.in.md`)
 
-- Ledger: accepted 7,511, accepted-runtime 409, deferred 577, todo 47, excluded 4,324; 71.819% of game code bytes.
-- Active goal `race`: todo 29, deferred 249, accepted 4,185.
-- Todo by size: <=48 15, 49-128 9, 129-256 22, 257-512 1, >512 0 (size in bytes: count).
-- Names 11249 (135 confirmed); 0 proposals open.
-- Last regress verdicts: pass 7389, fail 347, pass-pending-runtime 183.
+- Ledger: accepted 7,671, accepted-runtime 406, deferred 433, todo 19, excluded 4,324; 83.701% of game code bytes.
+- Active goal `race`: todo 8, deferred 153, accepted 4,297.
+- Todo by size: <=48 1, 49-128 0, 129-256 7, 257-512 1, >512 10 (size in bytes: count).
+- Names 11278 (135 confirmed); 0 proposals open.
+- Last regress verdicts: pass 7492, fail 350, pass-pending-runtime 176.
 
-## Now (2026-12-25, branch desktop/production-10)
+## Now (2026-12-29, branch desktop/production-11)
 
-Note `docs/SESSION-2026-12-25-desktop-p10.md`. Open items: `docs/ITEMS.tsv`.
-Checkpoint p10a: lane A2's #206 merged, 141 local lane B accepts and both rented-machine batches are in. The queue was empty
-on 25 Dec: what is left is mostly deferred on layouts, models and unaccepted callees. Nightlies 23-25 Dec: no new output
-mismatch. Sunday 27 Dec 03:00 is the full regress: nothing touching `gp4re/` or `specs/constants.json` merges after that until it ends.
+Note `docs/SESSION-2026-12-27-desktop-p11.md`. Open items: `docs/ITEMS.tsv` (rows with lane `lead` are the lead's until the
+deferrals are cleared, owner 26 Dec). Checkpoint p11a: the 27 Dec full regress is triaged, liveness v20, file contents in specs
+(`files=`), the path, ini, heap, gdi32 and file-mapping models, the stack fill and per-path flags are merged. The unfinished
+functions went from 341 KB to about 151 KB; the cause table is in section 3 of the note. Next: Opus workers on the rest of the
+large functions; item 64 (accepted-runtime sources verified again without their skip); the owner's 30-minute capture run (steps
+in section 5 of the note); the full recheck needs three more nightlies.
 
 ## Open decisions (owner)
 

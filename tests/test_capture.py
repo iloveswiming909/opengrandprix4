@@ -27,6 +27,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -76,7 +77,7 @@ def patch_applied() -> bool:
 
 
 # Three accepted functions, one per flavour (verified 2026-10-22 in the ledger):
-CDECL = 0x005C29A0       # cdecl(i32[0..7]) -> i32; reads a byte table in .data
+CDECL = 0x0045EE70       # cdecl(i32[0..15]) -> u32; reads a table in .data
 DATA = 0x0040155B        # cdecl() -> void; copies three words between .data globals
 REGSX87 = 0x00411CC4     # regs(ecx, st0) -> (eax, edx, st0, flags); x87 in/out, touches the tyre array
 
@@ -134,6 +135,31 @@ class FormatRoundTripTests(unittest.TestCase):
         vals, _ = capture.st_inputs(img, 2)
         self.assertAlmostEqual(vals[0], 2.5)
         self.assertAlmostEqual(vals[1], -3.0)
+
+
+class EnteringCapsTests(unittest.TestCase):
+    """entries.json only leaves out snapshots whose indexed run did not enter the function."""
+    CAPS = [Path(f"004362cd_{i:06d}.cap") for i in range(5)]
+    DOC = {"version": 1, "caps": [c.name for c in CAPS[:4]], "entered": {"0x004302e7": [1, 3]}}
+
+    def test_known_misses_are_left_out_and_unknown_snapshots_kept(self):
+        got = capture.entering_caps(self.CAPS, self.DOC, 0x4302E7)
+        self.assertEqual(got, [self.CAPS[1], self.CAPS[3], self.CAPS[4]])        # order kept; 4 is not indexed
+
+    def test_function_never_entered(self):
+        self.assertEqual(capture.entering_caps(self.CAPS, self.DOC, 0x401D80), [self.CAPS[4]])
+
+    def test_no_index_keeps_everything(self):
+        self.assertEqual(capture.entering_caps(self.CAPS, {}, 0x4302E7), self.CAPS)
+
+    def test_other_version_is_ignored(self):
+        with tempfile.TemporaryDirectory() as d:
+            sess = mock.Mock(path=Path(d))
+            self.assertEqual(capture.read_entries(sess), {})
+            (Path(d) / capture.ENTRIES_FILE).write_text(json.dumps({**self.DOC, "version": 0}))
+            self.assertEqual(capture.read_entries(sess), {})
+            (Path(d) / capture.ENTRIES_FILE).write_text(json.dumps(self.DOC))
+            self.assertEqual(capture.read_entries(sess), self.DOC)
 
 
 class MalformedFileTests(unittest.TestCase):
@@ -222,8 +248,8 @@ def _build_recon_once():
 
 class _ReplayBase(unittest.TestCase):
     # These tests exercise the replay machinery with hypothetical specs on real functions. Caller
-    # liveness (C6) would add what GP4's callers read (0x5c29a0's dl reaches the 0x531f9c dispatch
-    # handlers), which a cdecl spec cannot reproduce: pin the pre-C6 fixed sets here.
+    # liveness (C6) would add what GP4's callers read (a scratch register that reaches a
+    # dispatch handler), which a cdecl spec cannot reproduce: pin the pre-C6 fixed sets here.
     @classmethod
     def setUpClass(cls):
         from gp4re import liveness
@@ -294,7 +320,8 @@ class ReplayPassTests(_ReplayBase):
         res = self._replay(addr, sess, spec)
         self.assertNotIn("replay_fail", res, res.get("replay_fail"))
         self.assertEqual(res["replay_invalid"], 0, res["replay_reasons"])
-        self.assertEqual(res["replay_passed"], n)
+        self.assertEqual(res["replay_passed"] + res["replay_duplicates"], n, res)   # a repeated state runs once
+        self.assertGreaterEqual(res["replay_passed"], n - 1)
         self.assertIn(res["status"], ("pass", "inconclusive"))
         if res["status"] == "inconclusive":
             self.assertIn("coverage", (res.get("reason") or "").lower(), res)

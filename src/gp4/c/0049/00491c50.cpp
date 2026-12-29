@@ -6,11 +6,17 @@ struct Triple_00491c50 { uint32_t Word00; uint32_t Word04; uint32_t Word08; };
 
 // Copy constructor of a 12-byte value: copies three dwords from the stack argument to the object
 // and returns the object (eax = ecx).
+// Callers can read more than eax after the call, so the outputs are the registers the original leaves.
 // FUNCTION: GP4 0x00491c50
-Triple_00491c50* __fastcall FUN_00491c50(Triple_00491c50* self, void* /*edx*/, const Triple_00491c50* src) {
+void __cdecl FUN_00491c50(gp4::Regs* r, const Triple_00491c50* src) {
+    Triple_00491c50* self = reinterpret_cast<Triple_00491c50*>(r->ecx);
     self->Word00 = src->Word00;
-    self->Word04 = src->Word04;
-    self->Word08 = src->Word08;
-    return self;
+    const uint32_t second = src->Word04;
+    self->Word04 = second;
+    const uint32_t third = src->Word08;
+    self->Word08 = third;
+    r->eax = reinterpret_cast<uint32_t>(self);
+    r->ecx = third;
+    r->edx = second;
 }
-GP4_IMPL(0x00491c50, FUN_00491c50, "thiscall(ptr[0x10]:bytes, ptr[0x10]:bytes) -> u32")
+GP4_IMPL(0x00491c50, FUN_00491c50, "regs(ecx:ptr[0x10]:bytes, arg0:ptr[0x10]:bytes) -> (eax, ecx, edx); pop=4")

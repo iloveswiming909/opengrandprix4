@@ -22,8 +22,9 @@ struct Unknown_005cd290 {
 
 // Resets the object: zeroes the dwords +0, +4, +8, +0xc, +0x10, +0x14, +0x1c, +0x28, +0x30, +0x3c and sets
 // the floats +0x20 and +0x24 to 1.0. Returns the object.
+// Callers can read edx after the call, so edx is passed along and returned with eax as the original leaves it.
 // FUNCTION: GP4 0x005cd290
-Unknown_005cd290* __fastcall FUN_005cd290(Unknown_005cd290* self, void* /*edx*/) {
+uint64_t __fastcall FUN_005cd290(Unknown_005cd290* self, uint32_t edx)  {
     self->Value00 = 0;
     self->Value04 = 0;
     self->Value08 = 0;
@@ -36,6 +37,6 @@ Unknown_005cd290* __fastcall FUN_005cd290(Unknown_005cd290* self, void* /*edx*/)
     self->One20 = 1.0f;
     self->One24 = 1.0f;
     self->Value30 = 0;
-    return self;
+    return (static_cast<uint64_t>(0x3f800000u) << 32) | static_cast<uint32_t>(reinterpret_cast<uint32_t>(self));
 }
 GP4_IMPL(0x005cd290, FUN_005cd290, "thiscall(ptr[0x40]:bytes) -> u32")

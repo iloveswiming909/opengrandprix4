@@ -58,8 +58,15 @@ Added when the function reads globals or takes pointers (this, pointer registers
   reaches the branch; a larger n also fails callees' allocations, which the original may not
   survive (invalid cases). `; allocfail=@<k>` fails exactly the k-th HeapAlloc of the case (count
   callees' allocations too, e.g. a base constructor's), all others succeed: use it when n would fail a
-  callee first. If the original faults on a null path anyway (coverage short only there), defer with
+  callee first. `; allocfail=<size>#<n>` fails one of the first n HeapAllocs of exactly <size> bytes: use it
+  when the path decides how many other allocations come first. If the original faults on a null path anyway (coverage short only there), defer with
   `--needs "coverage waiver: block X, original faults at Y"`: waivers are lead-only (specs/coverage_waivers.tsv).
+- **File contents.** A file the function opens holds random bytes unless the spec says
+  `; files={<glob>[!]:<content>}` (glob on the base name; `!`: it exists and opening and reading never fail).
+  Content: `buf[N]:{off:type,...}`, `text[lo..hi]{tok|tok|...}`, `empty`, or `<name>` of specs/files/<name>.json
+  (counts, repeats, choices, keyword tables of the exe, tga images; the top of gp4re/filedata.py lists the parts).
+  Only the lead writes specs/files/: put a JSON image in build/scratch/<addr>/ and name it in `--needs`. "Needs file
+  contents" alone is no longer a blocker. Examples: 0x004be680, 0x004c78d0, 0x005c27a0.
 - **A capacity truncated by a callee** (0x005ac700): a count or capacity argument that a callee
   truncates to a narrower counter needs a bound in the spec (`u32[0..40]`, the callee's own accepted
   bound) even though the full width is valid input: the truncation is what makes large values loop

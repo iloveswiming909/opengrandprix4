@@ -74,6 +74,15 @@ class OracleSoundnessTests(unittest.TestCase):
         self.assertEqual(r["status"], "pass", r)
         self.assertEqual(set(r["import_models"]), {"GetProcessHeap", "HeapAlloc"})
 
+    def test_heap_validate_answers_for_the_whole_heap_only(self):
+        # push p; push 0; call [GetProcessHeap]; push eax; call [HeapValidate]; ret
+        code = lambda p: (b"\x68" + struct.pack("<I", p) + bytes.fromhex("6a00" "ff1500005100" "50" "ff1510005100" "c3"))
+        iat = dict(self.HEAP_IAT) | {0x510010: "kernel32.dll!HeapValidate"}
+        r = self.run_with_imports(code(0), code(0), "cdecl() -> u32", iat)
+        self.assertEqual(r["status"], "pass", r)
+        r = self.run_with_imports(code(0x20001000), code(0x20001000), "cdecl() -> u32", iat)
+        self.assertNotEqual(r["status"], "pass", r)
+
     def test_uninitialised_heap_bytes_are_identical_for_both_runs(self):
         code = self.alloc_code(0x10, 0, bytes.fromhex("8b00c3"))           # mov eax,[eax]; ret
         r = self.run_with_imports(code, code, "cdecl() -> u32", self.HEAP_IAT)
@@ -583,7 +592,10 @@ class OracleSoundnessTests(unittest.TestCase):
                     + bytes.fromhex("c64424c0") + bytes([imm]) + bytes.fromhex("c3")
                     + bytes.fromhex("0fb64424c0c3"))
 
-        r = self.run_pair(target(0x11), target(0x22), "cdecl() -> u32")
+        # the reconstruction calls the original's reader at its own address, as reconstructions do
+        recon = (bytes.fromhex("e808000000" "b8") + struct.pack("<I", TARGET + 0x11) + bytes.fromhex("ffd0" "c3")
+                 + bytes.fromhex("c64424c022c3"))
+        r = self.run_pair(target(0x11), recon, "cdecl() -> u32")
         self.assertEqual(r["status"], "pass", r)
 
     def test_callee_uninitialised_bytes_do_not_depend_on_the_callers_frame_size(self):
@@ -593,7 +605,8 @@ class OracleSoundnessTests(unittest.TestCase):
             return (bytes([0x83, 0xEC, frame]) + bytes.fromhex("e804000000") + bytes([0x83, 0xC4, frame, 0xC3])
                     + bytes.fromhex("0fb64424c0c3"))
 
-        r = self.run_pair(target(0x10), target(0x40), "cdecl() -> u32")
+        recon = (bytes.fromhex("83ec40" "b8") + struct.pack("<I", TARGET + 0xC) + bytes.fromhex("ffd0" "83c440c3"))
+        r = self.run_pair(target(0x10), recon, "cdecl() -> u32")
         self.assertEqual(r["status"], "pass", r)
 
     def test_callers_own_values_are_not_hidden_by_the_callee_fill(self):
@@ -624,12 +637,56 @@ class OracleSoundnessTests(unittest.TestCase):
         self.assertIn("HeapAlloc", text)
         self.assertIn(" -> 0x", text)
 
-    def test_uninitialised_fill_depends_on_absolute_addresses(self):
-        from gp4re.emu import PAGE, _uninit_stack_bytes
-        lo = 0x0E000123
-        first = _uninit_stack_bytes(lo, lo + PAGE)
-        shifted = _uninit_stack_bytes(lo + 4, lo + 4 + PAGE)
-        self.assertEqual(first[4:], shifted[:-4])
+    def test_own_uninitialised_local_matches_at_any_offset(self):
+        # sub esp,F; movzx eax,[esp+F-K]; add esp,F; ret -- the local at entry esp-K is never written
+        def target(frame, off, *, helper=False):
+            body = bytes([0x83, 0xEC, frame, 0x0F, 0xB6, 0x44, 0x24, off, 0x83, 0xC4, frame, 0xC3])
+            return b"\xE8\x01\x00\x00\x00\xC3" + body if helper else body
+
+        self.assertEqual(self.run_pair(target(0x10, 4), target(0x40, 0x1C), "cdecl() -> u32")["status"], "pass")
+        # the same local inside a noinline helper of the reconstruction
+        self.assertEqual(self.run_pair(target(0x10, 4), target(0x20, 8, helper=True), "cdecl() -> u32")["status"], "pass")
+
+    def test_a_local_only_the_reconstruction_forgets_differs(self):
+        # sub esp,16; mov byte [esp+4],imm; movzx eax,[esp+4]; add esp,16; ret against no store, for a stored 0 too
+        load = bytes.fromhex("0fb6442404" "83c410c3")
+        for imm in (0, 0x11, 0xFF):
+            r = self.run_pair(bytes.fromhex("83ec10c6442404") + bytes([imm]) + load, bytes.fromhex("83ec10") + load,
+                              "cdecl() -> u32")
+            self.assertEqual(r["status"], "fail", (imm, r))
+
+    def test_a_replay_fills_only_its_captured_stacks_dead_bytes(self):
+        from gp4re.emu import PAGE, STACK_LO, Machine
+        m = Machine.__new__(Machine)
+        esp = 0x001AE100
+        m.frame_floor = None                                        # not a replay case: captured bytes stay
+        self.assertEqual(m._fill_from(esp, PAGE), esp)
+        m.frame_floor = 0x001A0000
+        self.assertEqual(m._fill_from(esp, PAGE), esp - PAGE)
+        m.frame_floor = 0x001AE000                                  # captured memory may lie right under it
+        self.assertEqual(m._fill_from(esp, PAGE), 0x001AE000)
+        m.frame_floor = 0x001AF000
+        self.assertEqual(m._fill_from(esp, PAGE), esp)
+        self.assertEqual(m._fill_from(STACK_LO + 0x100, PAGE), STACK_LO)
+
+    def test_a_leftover_frame_pointer_in_ecx_or_edx_is_neutral_only_below_the_entry_esp(self):
+        from gp4re.emu import STACK_LO, RunResult, dead_frame_pair
+        a, b = RunResult("ok", entry_esp=STACK_LO + 0x1000), RunResult("ok", entry_esp=STACK_LO + 0xFFC)
+        dead, live = STACK_LO + 0xF00, STACK_LO + 0x1004
+        self.assertTrue(dead_frame_pair("edx", a, dead, b, dead - 0x40))
+        self.assertFalse(dead_frame_pair("eax", a, dead, b, dead - 0x40))
+        self.assertFalse(dead_frame_pair("edx", a, live, b, dead))             # an address of the caller's frame
+        self.assertFalse(dead_frame_pair("edx", a, dead, b, live))
+        self.assertFalse(dead_frame_pair("edx", a, dead, b, 0))
+        low = RunResult("ok", entry_esp=0x1AE000)                              # a replay
+        self.assertFalse(dead_frame_pair("edx", low, 0x1ADF56, low, 0x1ADE3E))
+        self.assertTrue(dead_frame_pair("edx", low, 0x1ADF56, low, 0x1ADE3E, 0x1A0000))
+
+    def test_stackfill_pins_the_byte(self):
+        code = bytes.fromhex("83ec100fb644240483c410c3")
+        want = bytes.fromhex("b820000000c3")                        # mov eax, 0x20; ret
+        self.assertEqual(self.run_pair(code, want, "cdecl() -> u32; stackfill=0x20")["status"], "pass")
+        self.assertEqual(self.run_pair(code, want, "cdecl() -> u32")["status"], "fail")
 
     def test_uncovered_branch_cannot_pass(self):
         # Declared input is constrained to zero, so only one of the branch's

@@ -4,7 +4,7 @@ Without them every import call ends an emulated run as "external" (an invalid ca
 any function that allocates, frees, logs or reads a clock cannot be checked at T1. The
 modelled APIs have no effect outside memory the oracle already compares:
 
-  kernel32  GetProcessHeap, HeapAlloc, HeapFree, HeapReAlloc, HeapSize,
+  kernel32  GetProcessHeap, HeapAlloc, HeapFree, HeapReAlloc, HeapSize, HeapValidate,
             OutputDebugStringA, GetTickCount, QueryPerformanceCounter,
             QueryPerformanceFrequency, Sleep, GetSystemTimeAsFileTime (the wall clock behind the CRT's
             clock(): frozen at FT_BASE during the oracle's init calls, so __inittime 0x005dec91 stores
@@ -14,12 +14,18 @@ modelled APIs have no effect outside memory the oracle already compares:
             FileTimeToLocalFileTime (UTC-local identity) / FileTimeToSystemTime (pure conversion),
             GetTimeZoneInformation (fixed UTC, coherent with the identity conversion),
             CreateFileA, ReadFile, WriteFile, SetFilePointer, GetFileSize, CloseHandle,
+            CreateFileMappingA, MapViewOfFile, UnmapViewOfFile (whole file, read-only: D3DX file loads),
             FindFirstFileA, FindNextFileA, FindClose, DeleteFileA, MoveFileA, GetFileAttributesA,
             CreateDirectoryA, SetCurrentDirectoryA, GetCurrentDirectoryA, GetLogicalDrives,
-            GetDriveTypeA
+            GetDriveTypeA, GetFullPathNameA (path arithmetic on the run's current directory),
+            GetPrivateProfileStringA (seeded per file, section and key; a quarter of the keys are missing)
   user32    GetKeyNameTextA, LoadCursorA, SetCursor, ShowCursor, MapVirtualKeyA, MessageBoxA, MessageBoxExA,
             PostMessageA (queued, no effect here), PeekMessageA (always an empty queue)
-  gdi32     SelectObject, SetTextColor, SetBkColor, GetTextExtentPoint32A
+  gdi32     SelectObject, SetTextColor, SetBkColor, GetTextExtentPoint32A; fonts and off-screen bitmaps:
+            CreateScalableFontResourceA, AddFontResourceA, RemoveFontResourceA, CreateFontA (each fails now and
+            then), CreateCompatibleDC, CreateDIBSection (zeroed bits in the stub heap; does not fail), SetTextAlign,
+            SetMapMode, GetTextExtentPoint32W, ExtTextOutW (seeded pixels in the selected bitmap), DeleteObject,
+            DeleteDC
   winspool  EnumPrintersA (seeded local level-4 printers), OpenPrinterA,
             DocumentPropertiesA (a private DEVMODEA of seeded size), ClosePrinter
   winmm     timeGetTime
@@ -92,7 +98,7 @@ REG_BASE = 0x00005000                              # handles of keys RegCreateKe
 PRINT_HANDLE_BASE = 0x00006000
 DEVMODEA_SIZE = 0x9C                               # the public Windows-2000 DEVMODEA, without driver data
 MAX_IO = 0x00400000
-CREATE_NEW, CREATE_ALWAYS, TRUNCATE_EXISTING = 1, 2, 5
+CREATE_NEW, CREATE_ALWAYS, OPEN_EXISTING, OPEN_ALWAYS, TRUNCATE_EXISTING = 1, 2, 3, 4, 5
 FT_BASE = 0x01C208FF45C4C000   # 2002-06-01 00:00 UTC as a FILETIME: the wall clock's zero and the CRT start time
 FILETIME_EPOCH_UNIX_DAYS = 134_774   # days from 1601-01-01 (the FILETIME epoch) to 1970-01-01
 
@@ -132,11 +138,56 @@ CALLBACK_TRAP = 0x7FF03800
 
 
 class _File:
-    def __init__(self, data: bytes):
+    def __init__(self, data: bytes, sure: bool = False):
         self.data, self.pos = bytearray(data), 0
+        self.sure = sure                             # files={<glob>!:...}: reads never fail
 
 
+class _FileMap(_File):
+    """A CreateFileMappingA handle."""
+
+
+class _FileView(_File):
+    """A MapViewOfFile address, in the handle table under that address."""
+
+
+from .spec import SizeFail   # noqa: E402
 from .com import ComModel, Unsupported, CALLBACK_PENDING   # noqa: E402  (Unsupported: the run is external)
+
+
+def _full_path(name: str, cwd: str) -> "str | None":
+    """The absolute path Win32 gives `name` when the current directory is `cwd` ("C:\\" or "C:\\dir")."""
+    s = name.replace("/", "\\")
+    if not s.strip(" "):
+        return None
+    if s.startswith("\\\\"):                          # UNC and device paths: GP4 has none
+        raise Unsupported(f"GetFullPathNameA of {name!r}")
+    if len(s) >= 2 and s[1] == ":":
+        drive, rest = s[0] + ":", s[2:]
+        if not rest.startswith("\\") and drive.upper() == cwd[:2].upper():
+            rest = cwd[2:].rstrip("\\") + "\\" + rest
+    else:
+        drive, rest = cwd[:2], s
+        if not rest.startswith("\\"):
+            rest = cwd[2:].rstrip("\\") + "\\" + rest
+    out: list[str] = []
+    for part in rest.split("\\"):
+        if part in ("", "."):
+            continue
+        if part == "..":
+            if out:
+                out.pop()
+            continue
+        part = part.rstrip(". ")
+        if part.split(".")[0].upper() in _DOS_DEVICES:
+            raise Unsupported(f"GetFullPathNameA of the device name {part!r}")
+        if part:
+            out.append(part)
+    tail = "\\" if out and rest.endswith("\\") else ""
+    return drive + "\\" + "\\".join(out) + tail
+
+
+_DOS_DEVICES = frozenset(["CON", "PRN", "AUX", "NUL"] + [f"{d}{i}" for d in ("COM", "LPT") for i in range(1, 10)])
 
 
 class ImportStubs:
@@ -149,6 +200,7 @@ class ImportStubs:
         self.floor, self.floor_blocks, self.floor_valloc = HEAP_BASE, {}, VALLOC_BASE
         self.com = ComModel(self)
         self.alloc_fail = 0      # spec allocfail=<n>; set after the oracle's init calls
+        self.file_rules = None   # spec files={...}: a filedata.FileRules
         self.alloc_fail_pin = 0  # spec allocfail=@<k>: exactly the k-th HeapAlloc fails (a tuple: one of them)
         self.wall_live = False   # set by Machine.run_init once the oracle's init calls ran (wall clock)
         self.input_blocks: dict[int, int] = {}   # CaseGen @heap inputs, present before the target starts
@@ -167,7 +219,11 @@ class ImportStubs:
         self.alloc_fail_at = (alloc_rng.randint(1, self.alloc_fail)
                               if self.alloc_fail and alloc_rng.random() < 0.5 else 0)
         pin = getattr(self, "alloc_fail_pin", 0)
-        if isinstance(pin, tuple):                    # allocfail=@<k>,@<k>...: same stream, one listed call
+        self.alloc_size_calls, self.alloc_fail_size = 0, 0
+        if isinstance(pin, SizeFail):                 # allocfail=<size>#<n>: same stream, counted by size
+            self.alloc_fail_size = pin.size
+            self.alloc_fail_at = alloc_rng.randint(1, pin.n) if alloc_rng.random() < 0.5 else 0
+        elif isinstance(pin, tuple):                  # allocfail=@<k>,@<k>...: same stream, one listed call
             self.alloc_fail_at = alloc_rng.choice(pin) if alloc_rng.random() < 0.5 else 0
         elif pin:                                     # allocfail=@<k>: same stream, fixed call
             self.alloc_fail_at = pin if alloc_rng.random() < 0.5 else 0
@@ -175,6 +231,12 @@ class ImportStubs:
         # random draw unchanged). Roots occur often enough to cover the CRT _getcwd's
         # ends-in-backslash special case; ordinary directories never end in one.
         self.key_rng = random.Random((self.seed * 0x9E3779B1 ^ 0xA57C4B59) & 0xFFFFFFFFFFFF)
+        self.gdi_rng = random.Random((self.seed * 0x9E3779B1 ^ 0x6D1F047) & 0xFFFFFFFFFFFF)
+        self.gdi_next = 0
+        self.fonts: dict[int, int] = {}              # font handle -> pixel height
+        self.dibs: dict[int, tuple[int, int, int, int]] = {}   # bitmap handle -> (bits, width, height, bits per pixel)
+        self.dc_font: dict[int, int] = {}            # device context -> the font selected into it
+        self.dc_dib: dict[int, int] = {}
         cwd_rng = random.Random((self.seed * 0x9E3779B1 ^ 0xC07D1A) & 0xFFFFFFFFFFFF)
         pick = cwd_rng.randrange(100)
         if pick < 12:
@@ -370,7 +432,12 @@ class ImportStubs:
 
     def heap_alloc(self, heap, flags, size):
         self.alloc_calls += 1
-        if self.alloc_calls == self.alloc_fail_at:
+        if self.alloc_fail_size:                      # allocfail=<size>#<n>: count only this size
+            self.alloc_size_calls += size == self.alloc_fail_size
+            fails = size == self.alloc_fail_size and self.alloc_size_calls == self.alloc_fail_at
+        else:
+            fails = self.alloc_calls == self.alloc_fail_at
+        if fails:
             return 0, (heap, flags, size)
         return self._alloc(size, bool(flags & HEAP_ZERO_MEMORY)), (heap, flags, size)
 
@@ -390,6 +457,27 @@ class ImportStubs:
 
     def heap_size(self, heap, flags, p):
         return self.blocks.get(p, 0xFFFFFFFF), (heap, flags, self._norm(p))
+
+    def heap_validate(self, heap, flags, p):
+        """The whole heap (p = 0, as D3DX's mesh code asks before each allocation) or a block of this run
+        is valid; an address the model does not know has no answer here."""
+        if p and p not in self.blocks:
+            raise Unsupported(f"HeapValidate of {p:#010x}, a block this run did not allocate")
+        return 1, (heap, flags, self._norm(p))
+
+    def lstrcpy(self, dst, src):
+        if not dst or not src:
+            return 0, (self._norm(dst), self._norm(src))
+        text = self._cstring(src).encode("latin1")
+        self._write(dst, text + b"\0")
+        return dst, (self._norm(dst), self._norm(src), text.decode("latin1"))
+
+    def lstrcat(self, dst, src):
+        if not dst or not src:
+            return 0, (self._norm(dst), self._norm(src))
+        head, text = self._cstring(dst).encode("latin1"), self._cstring(src).encode("latin1")
+        self._write(dst + len(head), text + b"\0")
+        return dst, (self._norm(dst), self._norm(src), text.decode("latin1"))
 
     def output_debug_string(self, s):
         return 0, (self._cstring(s),)
@@ -486,8 +574,22 @@ class ImportStubs:
         size = r.choice([0, r.randrange(1, 0x40), r.randrange(0x40, 0x1000), r.randrange(0x1000, 0x10000)])
         return r.randbytes(size)
 
+    def _file_rule(self, name: str) -> "tuple[bytes, bool] | None":
+        """(image, never fails) of the spec's files= rule for `name`."""
+        hit = self.file_rules.match(name) if self.file_rules else None
+        return None if hit is None else (self.file_rules.render(hit[0], name.replace("/", "\\").rsplit("\\", 1)[-1],
+                                                                self.seed, self._cstring), hit[1])
+
     def create_file(self, name, access, share, sec, creation, flags, template):
         logged = (self._cstring(name), access, share, self._norm(sec), creation, flags, template)
+        rule = self._file_rule(logged[0]) if creation in (OPEN_EXISTING, OPEN_ALWAYS) else None
+        if rule and (rule[1] or self.rng.randrange(5)):
+            h, self.next_file = self.next_file, self.next_file + 4
+            self.files[h] = _File(rule[0], sure=rule[1])
+            return h, logged
+        if rule:
+            self.last_error = 2                      # ERROR_FILE_NOT_FOUND
+            return INVALID_HANDLE, logged
         if self.rng.randrange(5) == 0:
             self.last_error = 2                      # ERROR_FILE_NOT_FOUND
             return INVALID_HANDLE, logged
@@ -506,7 +608,7 @@ class ImportStubs:
             return 0, logged
         if n > MAX_IO:
             raise Unsupported(f"ReadFile of {n:#x} bytes")
-        if n and self.read_rng.randrange(8) == 0:
+        if n and not f.sure and self.read_rng.randrange(8) == 0:
             self.last_error = ERROR_IO_DEVICE
             if p_read:
                 self._write(p_read, bytes(4))
@@ -573,6 +675,50 @@ class ImportStubs:
         if p_high:
             self._write(p_high, bytes(4))
         return len(f.data), (h, self._norm(p_high))
+
+    def create_file_mapping(self, h, sec, protect, size_hi, size_lo, name):
+        """A read-only mapping of a whole file, as D3DX makes for its ...FromFile functions."""
+        logged = (h, self._norm(sec), protect, size_hi, size_lo, self._norm(name))
+        if protect != 2 or size_hi or size_lo or name:             # PAGE_READONLY, the file's size, unnamed
+            raise Unsupported(f"CreateFileMappingA protect {protect:#x} size {size_lo:#x} is not modelled")
+        f = self._file(h)
+        if f is None:
+            self.last_error = 6                      # ERROR_INVALID_HANDLE
+            return 0, logged
+        if not f.data:
+            self.last_error = 1006                   # ERROR_FILE_INVALID: an empty file cannot be mapped
+            return 0, logged
+        if not f.sure and self.read_rng.randrange(8) == 0:
+            self.last_error = 8                      # ERROR_NOT_ENOUGH_MEMORY
+            return 0, logged
+        m, self.next_file = self.next_file, self.next_file + 4
+        self.files[m] = _FileMap(f.data, f.sure)      # kept in the handle table, so CloseHandle takes it too
+        return m, logged
+
+    def map_view_of_file(self, m, access, offset_hi, offset_lo, size):
+        logged = (m, access, offset_hi, offset_lo, size)
+        if access != 4 or offset_hi or offset_lo or size:          # FILE_MAP_READ of all of it
+            raise Unsupported(f"MapViewOfFile access {access:#x} offset {offset_lo:#x} size {size:#x} is not modelled")
+        f = self.files.get(m)
+        if not isinstance(f, _FileMap):
+            self.last_error = 6
+            return 0, logged
+        p = 0 if not f.sure and self.read_rng.randrange(8) == 0 else self._alloc_bytes(bytes(f.data))
+        if not p:
+            self.last_error = 8
+            return 0, logged
+        del self.blocks[p]                           # not a heap block: HeapFree must not take it
+        self.files[p] = _FileView(f.data)            # valid until unmapped, whatever handles are closed
+        return p, logged
+
+    def unmap_view_of_file(self, p):
+        view = self.files.get(p)
+        if not isinstance(view, _FileView):
+            self.last_error = 487                    # ERROR_INVALID_ADDRESS
+            return 0, (self._norm(p),)
+        del self.files[p]
+        self._write(p, b"\xdd" * len(view.data))     # gone: whoever still reads it gets no file data
+        return 1, (self._norm(p),)
 
     def close_handle(self, h):
         if self._file(h) is not None:
@@ -654,16 +800,21 @@ class ImportStubs:
             self._write(p_output, self._devmode_for(name))
         return 1, logged
 
-    def _find_data(self, p, name: str) -> None:
+    def _find_data(self, p, name: str, size: "int | None" = None) -> None:
         r = self.rng
         attrs = r.choice([0x20, 0x20, 0x10, 0x01, 0x80])
         times = r.randbytes(24)
         raw = name.encode("latin1")[:259]
-        self._write(p, struct.pack("<I", attrs) + times + struct.pack("<IIII", 0, r.randrange(0x20000), 0, 0)
+        self._write(p, struct.pack("<I", attrs) + times + struct.pack("<IIII", 0, r.randrange(0x20000) if size is None else size, 0, 0)
                     + raw + bytes(260 - len(raw)) + bytes(14) + bytes(2))
 
     def find_first_file(self, pattern, p):
         pat = self._cstring(pattern)
+        if "*" not in pat and "?" not in pat and (rule := self._file_rule(pat)) and rule[1]:
+            h, self.next_find = self.next_find, self.next_find + 4     # one existing file, with its real size
+            self._find_data(p, pat.replace("/", "\\").rsplit("\\", 1)[-1], len(rule[0]))
+            self.finds[h] = []
+            return h, (pat, self._norm(p))
         if self.rng.randrange(5) < 2:
             return INVALID_HANDLE, (pat, self._norm(p))
         base = pat.replace("/", "\\").rsplit("\\", 1)[-1]
@@ -691,7 +842,11 @@ class ImportStubs:
         return (0 if self.rng.randrange(3) == 0 else 1), (self._cstring(path), self._norm(sec))
 
     def file_attributes(self, path):
-        return self.rng.choice([INVALID_HANDLE, 0x10, 0x20, 0x20, 0x80, 0x01]), (self._cstring(path),)
+        name = self._cstring(path)
+        hit = self.file_rules.match(name) if self.file_rules else None
+        if hit and hit[1]:
+            return 0x20, (name,)                     # FILE_ATTRIBUTE_ARCHIVE
+        return self.rng.choice([INVALID_HANDLE, 0x10, 0x20, 0x20, 0x80, 0x01]), (name,)
 
     def move_file(self, src, dst):
         # the fake file system does not track names (create_file gives every open its own seeded
@@ -712,6 +867,57 @@ class ImportStubs:
             self._write(buf, s + b"\0")
             return len(s), (n, self._norm(buf))
         return len(s) + 1, (n, self._norm(buf))
+
+    def full_path_name(self, name, n, buf, p_part):
+        """GetFullPathNameA: pure path arithmetic against the run's current directory, no file access.
+
+        It resolves relative, drive-relative (D:x) and rooted (\\x) names, '.', '..', repeated and forward
+        slashes, and drops the trailing dots and spaces of a component, as Win32 does. The result is the
+        length without the terminator when it fits, else the size needed with it and an untouched buffer.
+        The file part points at the last component, or is NULL when the path ends in a backslash."""
+        text = self._cstring(name)
+        logged = (text, n, self._norm(buf), self._norm(p_part))
+        full = _full_path(text, self.cwd)
+        if full is None:
+            self.last_error = 123                     # ERROR_INVALID_NAME
+            return 0, logged
+        raw = full.encode("latin1")
+        if len(raw) + 1 > n:
+            return len(raw) + 1, logged
+        self._write(buf, raw + b"\0")
+        if p_part:
+            at = raw.rfind(b"\\") + 1
+            self._write(p_part, struct.pack("<I", buf + at if at < len(raw) else 0))
+        return len(raw), logged
+
+    def _ini_value(self, file: str, section: str, key: str) -> "str | None":
+        """The value an .ini file holds for a key, None when it has none. A function of the case seed and
+        the three names (Win32 compares them without case), so a key read twice gives the same value and
+        no other random draw of the case moves."""
+        text = "|".join((str(self.seed), file.replace("/", "\\").lower(), section.strip().lower(), key.strip().lower()))
+        r = random.Random(int.from_bytes(hashlib.sha1(text.encode("latin1", "replace")).digest()[:8], "little"))
+        if r.randrange(4) == 0:
+            return None
+        return r.choice(("0", "1", "2", "3", "-1", "on", "off", "yes", "no", "true", "false", "", "none",
+                         str(r.randrange(1, 100)), str(r.randrange(100, 70_000))))
+
+    def private_profile_string(self, section, key, default, buf, n, file):
+        """GetPrivateProfileStringA for a named section and key. The default loses its trailing blanks, a
+        value that does not fit is cut at n-1 characters, and the result is the length copied."""
+        if not section or not key:
+            raise Unsupported("GetPrivateProfileStringA section or key enumeration is not modelled")
+        names = (self._cstring(section), self._cstring(key))
+        dflt = self._cstring(default) if default else ""
+        path = self._cstring(file)
+        logged = names + (dflt if default else 0, self._norm(buf), n, path)
+        value = self._ini_value(path, *names)
+        if value is None:
+            value = dflt.rstrip(" ")
+        if n == 0:
+            return 0, logged
+        raw = value.encode("latin1")[:n - 1]
+        self._write(buf, raw + b"\0")
+        return len(raw), logged
 
     # user32 / gdi32
     def map_virtual_key(self, code, kind):
@@ -772,6 +978,26 @@ class ImportStubs:
         trivial model for a pump whose next state is 'no message')."""
         return 0, (self._norm(msg), hwnd, filter_min, filter_max, remove)
 
+    def get_window_rect(self, hwnd, lp_rect):
+        """The window with its frame: near the corner, a little larger than a common resolution."""
+        if not lp_rect:
+            return 0, (hwnd, 0)
+        x, y = self.gdi_rng.randrange(0, 200), self.gdi_rng.randrange(0, 200)
+        w, h = self.gdi_rng.choice(((640, 480), (800, 600), (1024, 768)))
+        self._write(lp_rect, struct.pack("<4i", x, y, x + w + 8, y + h + 27))
+        return 1, (hwnd, self._norm(lp_rect))
+
+    def move_window(self, hwnd, x, y, w, h, repaint):
+        return 1, (hwnd, x, y, w, h, repaint)
+
+    def set_rect(self, p, left, top, right, bottom):
+        self._write(p, struct.pack("<4I", left, top, right, bottom))
+        return 1, (self._norm(p), left, top, right, bottom)
+
+    def get_class_long(self, hwnd, index):
+        """GCL_HCURSOR and the like: a handle, 0 for a class without one."""
+        return self.gdi_rng.choice((0, 0x00010003, 0x00010005, 0x0001002B)), (hwnd, index)
+
     def get_client_rect(self, hwnd, lp_rect):
         """A plausible windowed client area (the game's menu/frontend code sizes UI from it):
         top-left 0,0 and one of a few common resolutions."""
@@ -806,10 +1032,144 @@ class ImportStubs:
         return 1, (hdc, raw.decode("latin1"), n, self._norm(p_size))
 
     def select_object(self, hdc, obj):
+        if obj in self.fonts:
+            self.dc_font[hdc] = obj
+        elif obj in self.dibs:
+            self.dc_dib[hdc] = obj
         return 0x01000000 | self.rng.randrange(1, 1 << 16), (hdc, obj)
 
     def set_color(self, hdc, color):
         return self.rng.randrange(1 << 24), (hdc, color)
+
+    # Fonts and off-screen bitmaps. A stream of their own (gdi_rng): modelling them shifts no other draw.
+    def _gdi_handle(self, kind: int) -> int:
+        self.gdi_next += 1
+        return kind | self.gdi_next << 4 | self.gdi_rng.randrange(16)
+
+    def create_font_resource(self, hidden, res, file, path):
+        return int(self.gdi_rng.randrange(8) != 0), (hidden, self._cstring(res), self._cstring(file),
+                                                     self._cstring(path) if path else 0)
+
+    def add_font_resource(self, name):
+        return int(self.gdi_rng.randrange(8) != 0), (self._cstring(name),)
+
+    def remove_font_resource(self, name):
+        return int(self.gdi_rng.randrange(8) != 0), (self._cstring(name),)
+
+    def create_font(self, height, *rest):
+        logged = (height,) + rest[:12] + (self._cstring(rest[12]) if rest[12] else 0,)
+        if self.gdi_rng.randrange(8) == 0:
+            return 0, logged
+        px = height - (1 << 32) if height >> 31 else height
+        h = self._gdi_handle(0x0A000000)
+        self.fonts[h] = min(abs(px), 0x400) or 16
+        return h, logged
+
+    def create_dc(self, hdc):
+        return self._gdi_handle(0x0B000000), (hdc,)
+
+    def create_dib(self, hdc, info, usage, pp_bits, section, offset):
+        """CreateDIBSection of an uncompressed bitmap: zeroed bits, as Windows gives them."""
+        size, w, h = self._ints(info, 3)
+        _planes, bpp = struct.unpack("<HH", bytes(self.uc.mem_read(info + 12, 4)))
+        comp = self._dword(info + 16)
+        if size != 40 or section or not pp_bits or w <= 0 or not h or bpp not in (16, 24, 32) or comp not in (0, 3):
+            raise Unsupported(f"CreateDIBSection of a {w}x{h} bitmap, {bpp} bits, compression {comp}")
+        bits = self._alloc((w * bpp + 31) // 32 * 4 * abs(h), True)
+        if not bits:
+            raise Unsupported(f"CreateDIBSection of a {w}x{h} bitmap: too large for the stub heap")
+        self._write(pp_bits, struct.pack("<I", bits))
+        b = self._gdi_handle(0x0C000000)
+        self.dibs[b] = (bits, w, h, bpp)
+        return b, (hdc, w, h, bpp, comp, usage, self._norm(pp_bits), offset)
+
+    def dc_setting(self, hdc, v):
+        return self.gdi_rng.randrange(1, 9), (hdc, v)
+
+    def get_dc(self, hwnd):
+        return self._gdi_handle(0x0B000000), (hwnd,)
+
+    def get_icon_info(self, icon, p):
+        """ICONINFO of a square cursor: a colour icon has a 1-bit mask and a 32-bit colour bitmap; a
+        black and white one has no colour bitmap and a mask of twice the height."""
+        if not icon or not p or self.gdi_rng.randrange(8) == 0:
+            return 0, (icon, self._norm(p))
+        n, colour = self.gdi_rng.choice((16, 32)), self.gdi_rng.randrange(2)
+        mask, picture = self._gdi_handle(0x0C000000), 0
+        self.dibs[mask] = (0, n, n if colour else 2 * n, 1)
+        if colour:
+            picture = self._gdi_handle(0x0C000000)
+            self.dibs[picture] = (0, n, n, 32)
+        self._write(p, struct.pack("<5I", 0, self.gdi_rng.randrange(n), self.gdi_rng.randrange(n), mask, picture))
+        return 1, (icon, self._norm(p))
+
+    def get_object(self, obj, size, p):
+        """BITMAP of a bitmap handle this run made."""
+        if obj not in self.dibs or size != 24 or not p:
+            raise Unsupported(f"GetObjectA of {obj:#010x}, {size} bytes: only bitmaps are modelled")
+        if self.gdi_rng.randrange(8) == 0:
+            return 0, (obj, size, self._norm(p))
+        bits, w, h, bpp = self.dibs[obj]
+        self._write(p, struct.pack("<4iHHI", 0, w, abs(h), (w * bpp + 15) // 16 * 2, 1, bpp, bits))
+        return 24, (obj, size, self._norm(p))
+
+    def get_di_bits(self, hdc, bitmap, start, lines, bits, info, usage):
+        """32-bit rows of an icon's bitmap (GetIconInfo): black or white for a mask, any colour otherwise."""
+        _size, w, h = self._ints(info, 3)
+        _planes, bpp = struct.unpack("<HH", bytes(self.uc.mem_read(info + 12, 4)))
+        have = self.dibs.get(bitmap)
+        if have is None or have[0] or not bits or bpp != 32 or self._dword(info + 16) or w != have[1] or h <= 0:
+            raise Unsupported(f"GetDIBits of {bitmap:#010x} as {w}x{h}, {bpp} bits")
+        rows = max(0, min(lines, have[2] - start))
+        if have[3] == 1:
+            px = self.gdi_rng.choices((bytes(4), b"\xff\xff\xff\0"), k=rows * w)
+            self._write(bits, b"".join(px))
+        else:
+            self._write(bits, b"".join(self.gdi_rng.randrange(1 << 24).to_bytes(4, "little") for _ in range(rows * w)))
+        return rows, (hdc, bitmap, start, lines, self._norm(bits), self._norm(info), usage)
+
+    def delete_gdi(self, h):
+        for d in (self.fonts, self.dibs, self.dc_font, self.dc_dib):
+            d.pop(h, None)
+        return 1, (h,)
+
+    def _wide(self, text, n):
+        if n > 0x1000:
+            raise Unsupported(f"a text call with {n:#x} characters")
+        try:
+            return struct.unpack(f"<{n}H", bytes(self.uc.mem_read(text, 2 * n))) if n else ()
+        except UcError:
+            raise Unsupported(f"string at {text:#010x} is not mapped")
+
+    def _extent(self, hdc, chars) -> tuple[int, int]:
+        """Width and height of the text in the selected font: a fixed function of both."""
+        px = self.fonts.get(self.dc_font.get(hdc, 0), 16)
+        return sum(max(1, px * ((c * 40503 >> 4) % 9 + 3) // 12) for c in chars), px
+
+    def text_extent_w(self, hdc, text, n, p_size):
+        chars = self._wide(text, n)
+        self._write(p_size, struct.pack("<ii", *self._extent(hdc, chars)))
+        return 1, (hdc, chars, n, self._norm(p_size))
+
+    def ext_text_out_w(self, hdc, x, y, options, rect, text, n, dx):
+        """Seeded black, white and grey pixels in the text's cell, clipped to the selected bitmap."""
+        chars = self._wide(text, n)
+        logged = (hdc, x, y, options, self._ints(rect, 4) if rect else 0, chars, n, self._norm(dx))
+        dib = self.dibs.get(self.dc_dib.get(hdc, 0))
+        if dib is None:
+            return 1, logged
+        bits, w, h, bpp = dib
+        if bpp != 32:
+            raise Unsupported(f"ExtTextOutW into a {bpp}-bit bitmap")
+        x, y = (v - (1 << 32) if v >> 31 else v for v in (x, y))
+        tw, th = self._extent(hdc, chars)
+        x0, x1 = max(0, x), min(w, x + tw)
+        for row in range(max(0, y), min(abs(h), y + th)):
+            if x0 < x1:
+                at = row if h < 0 else h - 1 - row             # a positive height is stored bottom-up
+                line = b"".join(self.gdi_rng.choices((bytes(4), b"\xff\xff\xff\0", b"\x80\x80\x80\0"), (5, 4, 1), k=x1 - x0))
+                self._write(bits + 4 * (at * w + x0), line)
+        return 1, logged
 
     # CRT support: the runs are single-threaded, so locks never block and interlocked ops are plain
     def _dword(self, p):
@@ -1258,6 +1618,9 @@ STUBS = {
     "kernel32.dll!HeapFree": (3, ImportStubs.heap_free),
     "kernel32.dll!HeapReAlloc": (4, ImportStubs.heap_realloc),
     "kernel32.dll!HeapSize": (3, ImportStubs.heap_size),
+    "kernel32.dll!HeapValidate": (3, ImportStubs.heap_validate),
+    "kernel32.dll!lstrcatA": (2, ImportStubs.lstrcat),
+    "kernel32.dll!lstrcpyA": (2, ImportStubs.lstrcpy),
     "kernel32.dll!OutputDebugStringA": (1, ImportStubs.output_debug_string),
     "kernel32.dll!GetTickCount": (0, ImportStubs.tick),
     "kernel32.dll!QueryPerformanceCounter": (1, ImportStubs.qpc_counter),
@@ -1279,6 +1642,9 @@ STUBS = {
     "kernel32.dll!SetFilePointer": (4, ImportStubs.set_file_pointer),
     "kernel32.dll!GetFileSize": (2, ImportStubs.get_file_size),
     "kernel32.dll!CloseHandle": (1, ImportStubs.close_handle),
+    "kernel32.dll!CreateFileMappingA": (6, ImportStubs.create_file_mapping),
+    "kernel32.dll!MapViewOfFile": (5, ImportStubs.map_view_of_file),
+    "kernel32.dll!UnmapViewOfFile": (1, ImportStubs.unmap_view_of_file),
     "kernel32.dll!FindFirstFileA": (2, ImportStubs.find_first_file),
     "kernel32.dll!FindNextFileA": (2, ImportStubs.find_next_file),
     "kernel32.dll!FindClose": (1, ImportStubs.find_close),
@@ -1288,6 +1654,8 @@ STUBS = {
     "kernel32.dll!CreateDirectoryA": (2, ImportStubs.create_directory),
     "kernel32.dll!GetFileAttributesA": (1, ImportStubs.file_attributes),
     "kernel32.dll!GetCurrentDirectoryA": (2, ImportStubs.current_directory),
+    "kernel32.dll!GetFullPathNameA": (4, ImportStubs.full_path_name),
+    "kernel32.dll!GetPrivateProfileStringA": (6, ImportStubs.private_profile_string),
     "user32.dll!MapVirtualKeyA": (2, ImportStubs.map_virtual_key),
     "user32.dll!MessageBoxA": (4, ImportStubs.message_box),
     "user32.dll!MessageBoxExA": (5, ImportStubs.message_box_ex),
@@ -1298,15 +1666,35 @@ STUBS = {
     "user32.dll!LoadCursorA": (2, ImportStubs.load_cursor),
     "user32.dll!SetCursor": (1, ImportStubs.set_cursor),
     "user32.dll!ShowCursor": (1, ImportStubs.show_cursor),
+    "user32.dll!GetWindowRect": (2, ImportStubs.get_window_rect),
+    "user32.dll!MoveWindow": (6, ImportStubs.move_window),
+    "user32.dll!SetRect": (5, ImportStubs.set_rect),
+    "user32.dll!GetClassLongA": (2, ImportStubs.get_class_long),
+    "user32.dll!GetDC": (1, ImportStubs.get_dc),
+    "user32.dll!GetIconInfo": (2, ImportStubs.get_icon_info),
     "user32.dll!GetClientRect": (2, ImportStubs.get_client_rect),
     "user32.dll!ClientToScreen": (2, ImportStubs.client_to_screen),
     "user32.dll!SetCursorPos": (2, ImportStubs.set_cursor_pos),
     "kernel32.dll!GetLogicalDrives": (0, ImportStubs.logical_drives),
     "kernel32.dll!GetDriveTypeA": (1, ImportStubs.drive_type),
+    "gdi32.dll!GetObjectA": (3, ImportStubs.get_object),
+    "gdi32.dll!GetDIBits": (7, ImportStubs.get_di_bits),
     "gdi32.dll!SelectObject": (2, ImportStubs.select_object),
     "gdi32.dll!SetTextColor": (2, ImportStubs.set_color),
     "gdi32.dll!SetBkColor": (2, ImportStubs.set_color),
     "gdi32.dll!GetTextExtentPoint32A": (4, ImportStubs.text_extent),
+    "gdi32.dll!CreateScalableFontResourceA": (4, ImportStubs.create_font_resource),
+    "gdi32.dll!AddFontResourceA": (1, ImportStubs.add_font_resource),
+    "gdi32.dll!RemoveFontResourceA": (1, ImportStubs.remove_font_resource),
+    "gdi32.dll!CreateFontA": (14, ImportStubs.create_font),
+    "gdi32.dll!CreateCompatibleDC": (1, ImportStubs.create_dc),
+    "gdi32.dll!CreateDIBSection": (6, ImportStubs.create_dib),
+    "gdi32.dll!SetTextAlign": (2, ImportStubs.dc_setting),
+    "gdi32.dll!SetMapMode": (2, ImportStubs.dc_setting),
+    "gdi32.dll!GetTextExtentPoint32W": (4, ImportStubs.text_extent_w),
+    "gdi32.dll!ExtTextOutW": (8, ImportStubs.ext_text_out_w),
+    "gdi32.dll!DeleteObject": (1, ImportStubs.delete_gdi),
+    "gdi32.dll!DeleteDC": (1, ImportStubs.delete_gdi),
     "winspool.drv!EnumPrintersA": (7, ImportStubs.enum_printers),
     "winspool.drv!OpenPrinterA": (3, ImportStubs.open_printer),
     "winspool.drv!DocumentPropertiesA": (6, ImportStubs.document_properties),

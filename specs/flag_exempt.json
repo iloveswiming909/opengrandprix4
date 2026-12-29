@@ -202,5 +202,12 @@
    "af"
   ],
   "evidence": "pushal thunk over the 2-D overlay drawer chain ending in compiled 0x4a96a0, whose last flag writer is 'add esp,0x28', so PF/AF depend on the stack address. tools/flag_live.py (2026-10-22): 0 live reads, 0 unknown, 24 dead paths; the paths that return through handlers 0x515bf8/0x515eb2 (tables 0x817280/0x8172a4) reach the dispatcher 0x5141b8, whose 27 caller paths are dead (as the 0x51d1d0 entry); the rest end in functions with no call/jmp sites or data references (lead, s54)."
+ },
+ "0x0053240a": {
+  "flags": [
+   "pf",
+   "af"
+  ],
+  "evidence": "The last flag writer on the paths through 0x00527aad and 0x00527b0c is the stack release of 0x004fee30 (add esp,0x184) and 0x004ff070 (add esp,0x100), so PF/AF depend on the stack address. Its one caller, 0x00531f9c, passes them on; liveness finds one reader root, 0x00512ba8, whose callee 0x00510efb only loads ax and calls 0x00531f9c, which writes every flag at 0x00531fab (cmp ax, 0x8a) before reading any (lead trace 2026-12-28)."
  }
 }

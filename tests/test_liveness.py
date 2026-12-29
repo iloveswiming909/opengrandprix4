@@ -166,6 +166,50 @@ class TestLiveness(unittest.TestCase):
         p.ret_pop = {C: 0, self.F: 0, 0x450100: 0}
         self.assertTrue(p.solve()[self.F]["direct"] & L.BIT["edx"])
 
+    def thunk_caller(self, pops, *after):
+        """h: push edx; push 0; call THUNK (jmp [IMPORT]); then `after`. Does h read edx?"""
+        THUNK, SLOT, h = 0x460000, 0x5f0294, 0x402100
+        self.img.put(THUNK, b"\xff\x25" + struct.pack("<I", SLOT), kind="crt")
+        code = b"\x52" + b"\x6a\x00"
+        self.img.put(h, code, call(h + len(code), THUNK), *after, style="asm-like")
+        p = self.img.program()
+        p.iat, p.import_pop = {SLOT}, pops
+        p._insn.clear()
+        p.resolve_pops({THUNK: None, h: 0})
+        return bool(p.live_in(h) & L.BIT["edx"]), p.ret_pop.get(THUNK)
+
+    def test_an_import_thunk_pops_the_imports_arguments(self):
+        slot = 0x5f0294
+        self.assertEqual(self.thunk_caller({slot: 4}, b"\x5a", RET), (False, 4))        # pop edx: restored
+        self.assertEqual(self.thunk_caller({slot: 4}, b"\x59", RET), (True, 4))         # pop ecx: moved, a read
+        self.assertEqual(self.thunk_caller({slot: 8}, b"\x59", RET), (True, 8))         # edx is an argument
+        self.assertEqual(self.thunk_caller({}, b"\x5a", RET), (True, None))             # count unknown: may be read
+
+    def test_import_argument_counts_agree_with_the_models(self):
+        from gp4re.stubs import STUBS
+        n = 0
+        for name, (args, _fn) in STUBS.items():
+            short = name.split("!", 1)[-1]
+            if short in L.IMPORT_ARGS:
+                self.assertEqual(L.IMPORT_ARGS[short], args, name)
+                n += 1
+        self.assertGreater(n, 25)
+
+    def test_masked_call_table(self):
+        # and ecx, 1; shl ecx, 2; add ecx, TABLE; call cs:[ecx]
+        TABLE, H1, H2, D = 0x450800, 0x402200, 0x402300, 0x402000
+        for h in (H1, H2):
+            self.img.put(h, RET, style="asm-like")
+        self.img.mem[TABLE - BASE: TABLE - BASE + 8] = struct.pack("<2I", H1, H2)
+        tail = b"\xc1\xe1\x02" + b"\x81\xc1" + struct.pack("<I", TABLE)
+        for head, want in ((b"\x83\xe1\x01", [H1, H2]),                      # and ecx, 1
+                           (b"\x83\xe1\x02", None),                         # and ecx, 2: no plain bound
+                           (b"\x83\xe2\x01", None),                         # and edx, 1: another register
+                           (b"\x83\xe1\x01\x01\xc1", None)):                # add ecx, eax after the mask
+            code = head + tail
+            self.img.put(D, code, b"\x2e\xff\x11", RET, style="asm-like")
+            self.assertEqual(self.img.program().icall_table(D + len(code), D), want, head)
+
     def test_bounded_call_table_targets_have_known_callers(self):
         # dispatcher D: cmp eax, 1; ja skip; add eax, TABLE... here [eax*4 + TABLE] with 2 handlers
         TABLE = 0x450800
@@ -308,6 +352,155 @@ class TestCompared(unittest.TestCase):
         miss = L.Outputs(False, L.ALL, True, 0)
         self.assertEqual(set(L.compared("cdecl", "i32", miss).regs), {"ebx", "esi", "edi", "ebp"})
         self.assertEqual(set(L.compared("regs", "void", miss).regs), set(L.REGS))
+
+
+class TestConstantLoadsAndCom(unittest.TestCase):
+    """Item 53: reads that are none."""
+    F = 0x450000
+
+    def ecx_edx(self, *after, at=0x450100, **kw):
+        img = Image()
+        img.put(self.F, RET)
+        img.put(at, call(at, self.F), *after, **kw)
+        r, _through = img.program().walk(at + 5, img.fn[at][0], at)       # what this site itself reads
+        return {n for n in ("ecx", "edx") if r & L.BIT[n]}
+
+    def test_or_minus_one_and_and_zero_are_constant_loads(self):
+        self.assertEqual(self.ecx_edx(b"\x83\xca\xff", store(2), RET), set())              # or edx, -1
+        self.assertEqual(self.ecx_edx(b"\x83\xe1\x00", store(1), RET), set())              # and ecx, 0
+        self.assertEqual(self.ecx_edx(b"\x83\xca\x7f", store(2), RET), {"edx"})            # or edx, 0x7f
+        self.assertEqual(self.ecx_edx(b"\x80\xca\xff", store(2), RET), {"edx"})            # or dl, -1: the rest is read
+
+    def test_and_mask_reads_only_the_parts_it_keeps(self):
+        # mov dl,[esi]; and edx,0xff; mov [DATA],edx: the old upper bytes never matter
+        self.assertEqual(self.ecx_edx(b"\x8a\x16", b"\x81\xe2\xff\x00\x00\x00", store(2), RET), set())
+        self.assertEqual(self.ecx_edx(b"\x81\xe2\xff\x00\x00\x00", store(2), RET), {"edx"})      # dl is old
+        self.assertEqual(self.ecx_edx(b"\x8a\x16", b"\x81\xe2\xff\x0f\x00\x00", store(2), RET), {"edx"})  # so is dh
+
+    def test_a_false_start_adds_no_caller(self):
+        img = Image()
+        img.put(self.F, RET)
+        img.put(0x450100, b"\xb9\x05\x00\x00\x00", call(0x450105, self.F), b"\xb9\x01\x00\x00\x00", RET)
+        img.fn[0x450105] = (img.fn[0x450100][0], "game", "asm-like", "data-ptr")
+        p = img.program()
+        self.assertIn(0x450105, {f for f, _r in p.sites()[0][self.F]})
+        p.fragments = L.fragments(img.fn, {0x450105})
+        self.assertEqual(p.fragments, {0x450105: 0x450100})
+        self.assertEqual(p.sites()[0][self.F], [(0x450100, 0x45010A)])
+
+    def test_library_rows_in_the_hand_written_range_follow_the_c_abi(self):
+        img = Image()
+        img.put(0x402000, store(1), RET)                 # reads ecx: a register argument when hand-written
+        p = img.program()
+        self.assertTrue(p.live_in(0x402000) & L.BIT["ecx"])
+        p = img.program()
+        p.lib_rows = frozenset({0x402000})
+        self.assertFalse(p.live_in(0x402000) & L.BIT["ecx"])
+
+    def test_an_unknown_exit_keeps_the_other_paths(self):
+        # je +7: mov ecx, 1; jmp eax (unknown) | push ecx; pop ecx; mov [DATA], ecx: ecx is read on one path
+        self.assertIn("ecx", self.ecx_edx(b"\x74\x07", b"\xb9\x01\x00\x00\x00\xff\xe0", store(1), RET))
+        self.assertIn("ecx", self.ecx_edx(b"\x75\x07", b"\xb9\x01\x00\x00\x00\xff\xe0", store(1), RET))
+
+    def test_a_switch_goes_to_its_own_table_only(self):
+        # call F; jmp [eax*4+T1] -> A: ret | mov ecx,15; jmp [eax*4+T2] -> B: mov [DATA],ecx; ret
+        img, at, t1, t2 = Image(), 0x450100, 0x600100, 0x600200
+        img.put(self.F, RET)
+        jmp = lambda t: b"\xff\x24\x85" + struct.pack("<I", t)
+        img.put(at, call(at, self.F), jmp(t1), RET, b"\xb9\x0f\x00\x00\x00", jmp(t2), store(1), RET)
+        a, b = at + 12, at + 25
+        p = img.program()
+        p.jt = {at: [a, b]}
+        self.assertTrue(p.walk(at + 5, img.fn[at][0], at)[0] & L.BIT["ecx"])
+        p = img.program()
+        p.jt, p.jt_tables = {at: [a, b]}, {at: {t1: [a], t2: [b]}}
+        self.assertFalse(p.walk(at + 5, img.fn[at][0], at)[0] & L.BIT["ecx"])
+
+    def test_com_method_call_reads_no_register(self):
+        # mov eax,[esi+0x30]; push eax; mov edx,[eax]; call [edx+0x18]
+        self.assertEqual(self.ecx_edx(b"\x8b\x46\x30\x50\x8b\x10\xff\x52\x18", RET), set())
+        # mov edx,[eax]; push eax; call [edx+0x18]
+        self.assertEqual(self.ecx_edx(b"\x8b\x10\x50\xff\x52\x18", RET), set())
+
+    def test_other_vtable_calls_still_read_ecx(self):
+        self.assertEqual(self.ecx_edx(b"\x8b\x10\xff\x52\x18", RET), {"ecx"})             # no push of the object
+        self.assertEqual(self.ecx_edx(b"\x8b\x10\x50\x53\xff\x52\x18", RET), {"ecx"})     # another argument pushed last
+        self.assertEqual(self.ecx_edx(b"\x8b\x10\x8b\x46\x04\x50\xff\x52\x18", RET), {"ecx"})  # eax reloaded between
+        self.assertEqual(self.ecx_edx(b"\x8b\x50\x04\x50\xff\x52\x18", RET), {"ecx"})     # not the object's first dword
+        # a branch enters between the load and the call
+        self.assertEqual(self.ecx_edx(b"\x74\x02", b"\x8b\x10", b"\x50\xff\x52\x18", RET), {"ecx", "edx"})
+
+    def test_hand_written_code_keeps_reading_everything(self):
+        self.assertEqual(self.ecx_edx(b"\x8b\x10\x50\xff\x52\x18", RET, at=0x402000), {"ecx"})     # edx is loaded
+
+
+class TestDeadArgs(unittest.TestCase):
+    """Item 59: what a cdecl callee leaves in its own argument slots."""
+    F = 0x450000
+
+    def dead(self, *after, at=0x450100):
+        img = Image()
+        img.put(self.F, RET)
+        img.put(at, call(at, self.F), *after)
+        return img.program().solve()[self.F]["dead_args"]
+
+    def test_popped_arguments_are_dead(self):
+        self.assertEqual(self.dead(b"\x83\xc4\x08", RET), L.DEAD_ARGS_MAX)                 # add esp, 8
+        self.assertEqual(self.dead(b"\x59\xc3"), L.DEAD_ARGS_MAX)                          # pop ecx; ret
+
+    def test_a_read_before_the_cleanup_bounds_them(self):
+        self.assertEqual(self.dead(b"\x8b\x44\x24\x08", b"\x83\xc4\x08", RET), 8)         # mov eax,[esp+8]
+        self.assertEqual(self.dead(b"\x8b\x44\x24\x04", b"\x83\xc4\x08", RET), 4)
+        self.assertEqual(self.dead(b"\x8d\x04\x24", b"\x83\xc4\x08", RET), 0)              # lea eax,[esp]
+
+    def test_pushes_and_cleanup_move_the_offsets(self):
+        self.assertEqual(self.dead(b"\x50\x8b\x44\x24\x10", b"\x83\xc4\x0c", RET), 12)     # push eax; mov eax,[esp+16]
+        self.assertEqual(self.dead(b"\x83\xc4\x04\x8b\x04\x24", RET), 4)                   # add esp,4; mov eax,[esp]
+
+    def test_overwriting_a_slot_is_no_read(self):
+        self.assertEqual(self.dead(b"\x89\x04\x24", b"\x83\xc4\x08", RET), L.DEAD_ARGS_MAX)  # mov [esp],eax
+
+    def test_both_branches_count(self):
+        self.assertEqual(self.dead(b"\x74\x04", b"\x83\xc4\x08\xc3", b"\x8b\x44\x24\x04\xc3"), 4)
+
+    def test_an_indirect_call_may_pop_what_was_pushed(self):
+        # push eax; call esi; mov eax,[esp+4]: offset 0 (nothing popped) or 4 (one slot popped)
+        self.assertEqual(self.dead(b"\x50\xff\xd6\x8b\x44\x24\x04", b"\x83\xc4\x08", RET), 0)
+
+    def test_an_import_with_a_known_count_moves_esp_exactly(self):
+        # push eax; call [IAT]; mov eax,[esp+4]: offset 4 when the import pops its one argument, 0 when unknown
+        code = b"\x50" + b"\xff\x15" + struct.pack("<I", IAT) + b"\x8b\x44\x24\x04", b"\x83\xc4\x08", RET
+        for pops, want in (({IAT: 4}, 4), ({}, 0)):
+            img = Image()
+            img.put(self.F, RET)
+            img.put(0x450100, call(0x450100, self.F), *code)
+            p = img.program()
+            p.import_pop = pops
+            self.assertEqual(p.solve()[self.F]["dead_args"], want)
+
+    def test_a_slot_overwritten_by_a_push_or_store_is_no_longer_read(self):
+        top = L.DEAD_ARGS_MAX
+        self.assertEqual(self.dead(b"\x83\xc4\x04\x50\x8b\x04\x24", b"\x83\xc4\x08", RET), top)   # add esp,4; push eax; mov eax,[esp]
+        self.assertEqual(self.dead(b"\x89\x04\x24\x8b\x0c\x24", b"\x83\xc4\x08", RET), top)       # mov [esp],eax; mov ecx,[esp]
+        self.assertEqual(self.dead(b"\x89\x04\x24\x8b\x4c\x24\x04", b"\x83\xc4\x08", RET), 4)     # the next slot still counts
+        self.assertEqual(self.dead(b"\x89\x04\x24\x8d\x0c\x24", b"\x83\xc4\x08", RET), 0)         # its address: what lies above may be read
+        self.assertEqual(self.dead(b"\x88\x04\x24\x8b\x0c\x24", b"\x83\xc4\x08", RET), 0)         # a byte store leaves three bytes
+
+    def test_a_slot_overwritten_on_one_path_only_counts(self):
+        # jz +3 skips the store: mov [esp],eax; mov ecx,[esp]
+        self.assertEqual(self.dead(b"\x74\x03", b"\x89\x04\x24", b"\x8b\x0c\x24", b"\x83\xc4\x08", RET), 0)
+
+    def test_hand_written_or_unknown_callers_exempt_nothing(self):
+        self.assertEqual(self.dead(b"\x83\xc4\x08", RET, at=0x402000), 0)
+        img = Image()
+        img.put(self.F, RET)
+        self.assertEqual(img.program().solve()[self.F]["dead_args"], 0)
+
+    def test_the_gate_uses_it_for_cdecl_only(self):
+        from gp4re.spec import parse
+        c = L.compared("cdecl", "void", L.Outputs(True, 0, False, 0, 0, 0x40))
+        self.assertEqual(c.dead(parse("cdecl(i32, f64) -> void")), 12)
+        self.assertEqual(c.dead(parse("stdcall(i32) -> void")), 0)
 
 
 class TestPreserveCallee(unittest.TestCase):

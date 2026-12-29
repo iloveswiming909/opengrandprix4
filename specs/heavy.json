@@ -39,5 +39,20 @@
   "cases": 8,
   "ni_cases": 0,
   "evidence": "Lightmap texture upload: one fixed 0x10000-pixel sweep (the counter starts at the immediate 0x10000 and decrements to zero), each pixel converting one declared source byte and writing one u16 to the locked texture. The first eight deterministic cases include three null-this early exits and both the format-0x17 0x841 path (case 5) and ordinary 16-bit-format 0x421 paths; the com state is pinned to w=h=256, levels=1, fmt=23|24|25|26 so LockRect owns at least the 0x10000 u16 bytes the sweep writes. A full sweep is far too slow for 200 cases plus the default six hidden-input cases: each hidden-input variation is another fixed sweep. ni_cases 0 is sound because the cdecl arguments are exactly the declared texture, source table and scale; ebx/esi/edi are pushed then initialised, ebp/eax/ecx/edx are loaded or overwritten before use, no entry flags are tested, the only memory inputs are the declared COM object and byte table, and the caller-owned argument slots the original reuses are the declared slots themselves. Lane A2 item 49, 23 Dec."
+ },
+ "0x004781b0": {
+  "cases": 40,
+  "ni_cases": 4,
+  "evidence": "Ends with GfxCfg_SaveF1graphicsCfg 0x004b2cc0 in every case: a loop of exactly 0x11f rounds (immediate) of sprintf and fputs at their original addresses. A full gate of 200 cases took 45 minutes and passed 200/200 with every block and direction covered (28 Dec, worker p11o37). Inputs are the detail-level bytes 0x007ad824..0x007ad82e and the card's limits only."
+ },
+ "0x00501590": {
+  "cases": 20,
+  "ni_cases": 2,
+  "evidence": "One call of 0x004781b0 (its own entry above: a fixed 0x11f-round settings writer), then two calls of small accepted setters with a level from 0x00a662dc and 0x00a4a2a8; no loop of its own (0x00501590..0x005015d1). 29 Dec, lead."
+ },
+ "0x00483110": {
+  "cases": 2,
+  "ni_cases": 0,
+  "evidence": "Noise-map builder: five calls of the accepted heavy tile builder 0x00483660 with the immediates 1..5 (0x483179..0x4831c0), so tiles of exactly 32, 64, 128, 256 and 512 squared, then one sweep over the declared Rows (+0x80) by Cols (+0x84). Four cases did not finish in 40 minutes on a loaded machine (29 Dec). Inputs are only the object fields: the output pointer, Rows, Cols and the seed at +0x88 that 0x00483660 reads; its accepted entry above skips the hidden-input runs for the same reason. Rows and Cols of 520 pass the largest modulo (512). Lead, 29 Dec."
  }
 }

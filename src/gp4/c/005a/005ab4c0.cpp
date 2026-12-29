@@ -16,9 +16,12 @@ struct Unknown_005ab4c0 {
 // Constructor: runs the base constructor 0x005ac6b0 on the object (id, value), constructs the sub-object at
 // +0xc with 0x005a7360, stores the vtable pointers 0x005f9c14 (at +0) and 0x005f9c0c (at +0xc), runs the
 // record reset 0x005ab600 and clears +0x18, +0x1c and +0x20. Returns the object. The original wraps this
-// in a compiler exception frame.
+// in a compiler exception frame, so on return ecx holds the previous head of the exception chain (fs:[0]), which
+// a caller reads.
 // FUNCTION: GP4 0x005ab4c0
-Unknown_005ab4c0* __fastcall FUN_005ab4c0(Unknown_005ab4c0* self, void* /*edx*/, uint32_t id, uint32_t value) {
+void __cdecl FUN_005ab4c0(gp4::Regs* r, uint32_t id, uint32_t value) {
+    Unknown_005ab4c0* self = reinterpret_cast<Unknown_005ab4c0*>(r->ecx);
+    const uint32_t seh = gp4::seh_head();
     gp4::thiscall_<0x005ac6b0, void>(self, id, value);
     gp4::thiscall_<0x005a7360, void>(&self->Vptr0c);
     self->Vptr00 = GP4_ARRAY(const uint32_t, 0x005f9c14);
@@ -29,6 +32,7 @@ Unknown_005ab4c0* __fastcall FUN_005ab4c0(Unknown_005ab4c0* self, void* /*edx*/,
     self->Value1c = 0;
     self->Value18 = 0;
     self->Value20 = 0;
-    return self;
+    r->eax = reinterpret_cast<uint32_t>(self);
+    r->ecx = seh;
 }
-GP4_IMPL(0x005ab4c0, FUN_005ab4c0, "thiscall(ptr[0x100]:bytes, i32, i32) -> u32")
+GP4_IMPL(0x005ab4c0, FUN_005ab4c0, "regs(ecx:ptr[0x100]:bytes, arg0:i32, arg1:i32) -> (eax, ecx); pop=8")

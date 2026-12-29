@@ -18,6 +18,9 @@ that no earlier pick already covers, and picks greedily. Phases:
   renderer       the bridges replay stubs (0x51f391 sky, 0x51f849 pit crew, 0x51f299 renderer
                  chain, 0x51f1f7 sound) and 0x44a280 (CGP4Device::RenderBlit), with their callees
 
+--large N picks for the large open functions instead (item 61): one site per todo/deferred function of at
+least N bytes, a call of that function itself, largest first; --skip leaves out functions a worker holds.
+
 Each site is checked like `gp4re runtime install` checks patches (a decoded `call rel32`, not
 inside a hook's jmp). Nothing is written to the ledger.
 """
@@ -53,6 +56,8 @@ SCHEDULE = {
     "replay": "first=3 every=200 max=8 heap=8 wait=0",
     "renderer": "first=2 every=600 max=6 heap=6 wait=0",
 }
+# early snapshots plus a spread over the session; first=/every= count the calls of that site
+LARGE_SCHEDULE = "first=2 every=300 max=5 heap=5 wait=0"
 DEPTH = 5
 ORDER = ("race", "pit-stop", "renderer", "replay", "pre-race", "session-load", "front-end")
 
@@ -61,6 +66,8 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--per-phase", type=int, default=6)
     ap.add_argument("--write", action="store_true", help="replace [snapshot_sites] in runtime/GP4/gp4hook.ini")
+    ap.add_argument("--large", type=int, default=0, metavar="N", help="sites on the open functions of N bytes or more")
+    ap.add_argument("--skip", default="", help="with --large: comma-separated addresses to leave out")
     ap.add_argument("--out", default=str(REPO / "build" / "phase2" / "sites.json"))
     a = ap.parse_args()
 
@@ -127,6 +134,23 @@ def main() -> None:
 
     covered: set[int] = set()
     picks = []
+    if a.large:
+        skip = {int(x, 16) for x in a.skip.split(",") if x}
+        big = sorted((t for t in open_set - skip if ext.get(t, (0, ""))[1] == "game" and ext[t][0] - t >= a.large),
+                     key=lambda t: t - ext[t][0])
+        missed = []
+        for t in big:
+            site = site_for(t)
+            if site is None:
+                missed.append(t)
+                continue
+            gain = (closure(t) & open_set) - covered
+            covered |= gain
+            picks.append({"phase": f"large, {ext[t][0] - t} bytes", "site": site, "target": t, "state": state.get(t),
+                          "new_open_below": len(gain), "schedule": LARGE_SCHEDULE})
+        print(f"; {len(big)} open functions of {a.large}+ bytes; no patchable direct call: "
+              + (" ".join(f"0x{t:08x}" for t in missed) or "none"))
+        phases = {}
     used_targets: set[int] = set()
     for phase, members in phases.items():
         # the [telemetry] entry tap already snapshots the sim step at every step snapshot
