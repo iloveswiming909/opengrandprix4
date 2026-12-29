@@ -25,4 +25,4 @@ void __cdecl FUN_004a5f90() {
         GP4_GLOBAL(uint32_t, 0x00a5b45c) = 1;
     }
 }
-GP4_IMPL(0x004a5f90, FUN_004a5f90, "cdecl() -> void; gfields={0x00a6c0fc:ptr[16]:com=IDirect3DDevice8}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x004a5f90, FUN_004a5f90, "cdecl() -> void; gfields={0x00a6c0fc:ptr[16]:com=IDirect3DDevice8}")

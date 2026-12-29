@@ -495,3 +495,6 @@ function	block_start	faulting_address	kind	reason	date	by
 0x004798b0	0x0047a6f1	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
 0x004798b0	0x0047a799	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
 0x004798b0	0x0047a7e8	0x0047edf6	fault	a failed 0x68-byte allocation: eax = 0 is pushed as argument 0 of 0x47edb0, which reads [arg0+0x64] at 0x47edf6 before any branch	2026-12-29	lead
+0x004650e0	0x0046518e	0x0046518c	dead	the channel is one byte (and 0xff / byte load into a zeroed register), so 255.0 at 0x5f0448 (read-only data) is never below it	2026-12-29	lead
+0x004650e0	0x004651be	0x004651bc	dead	the channel is one byte (and 0xff / byte load into a zeroed register), so 255.0 at 0x5f0448 (read-only data) is never below it	2026-12-29	lead
+0x004650e0	0x004651f0	0x004651ee	dead	the channel is one byte (and 0xff / byte load into a zeroed register), so 255.0 at 0x5f0448 (read-only data) is never below it	2026-12-29	lead
