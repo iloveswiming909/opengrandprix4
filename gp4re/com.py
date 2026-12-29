@@ -55,7 +55,7 @@ CREATE_FAILS = (D3DERR_INVALIDCALL, D3DERR_OUTOFVIDEOMEMORY, E_OUTOFMEMORY)
 
 # D3DFORMAT -> bytes per pixel, or -block size for the 4x4-block DXT formats
 FOURCC = lambda s: int.from_bytes(s.encode(), "little")
-FORMATS = {20: 3, 21: 4, 22: 4, 23: 2, 24: 2, 25: 2, 26: 2, 27: 1, 28: 1, 29: 2, 30: 2, 41: 1, 50: 1, 51: 2,
+FORMATS = {20: 3, 21: 4, 22: 4, 23: 2, 24: 2, 25: 2, 26: 2, 27: 1, 28: 1, 29: 2, 30: 2, 31: 4, 34: 4, 41: 1, 50: 1, 51: 2,
            52: 1, 60: 2, 61: 2, 62: 4, 63: 4, 64: 4, 67: 4, 70: 2, 71: 4, 73: 2, 75: 4, 77: 4, 79: 4, 80: 2,
            FOURCC("DXT1"): -8, FOURCC("DXT2"): -16, FOURCC("DXT3"): -16, FOURCC("DXT4"): -16, FOURCC("DXT5"): -16}
 COMMON_FORMATS = (21, 22, 23, 24, 25, 26, 28, 50, 51, FOURCC("DXT1"), FOURCC("DXT3"), FOURCC("DXT5"))

@@ -27,6 +27,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -134,6 +135,31 @@ class FormatRoundTripTests(unittest.TestCase):
         vals, _ = capture.st_inputs(img, 2)
         self.assertAlmostEqual(vals[0], 2.5)
         self.assertAlmostEqual(vals[1], -3.0)
+
+
+class EnteringCapsTests(unittest.TestCase):
+    """entries.json only leaves out snapshots whose indexed run did not enter the function."""
+    CAPS = [Path(f"004362cd_{i:06d}.cap") for i in range(5)]
+    DOC = {"version": 1, "caps": [c.name for c in CAPS[:4]], "entered": {"0x004302e7": [1, 3]}}
+
+    def test_known_misses_are_left_out_and_unknown_snapshots_kept(self):
+        got = capture.entering_caps(self.CAPS, self.DOC, 0x4302E7)
+        self.assertEqual(got, [self.CAPS[1], self.CAPS[3], self.CAPS[4]])        # order kept; 4 is not indexed
+
+    def test_function_never_entered(self):
+        self.assertEqual(capture.entering_caps(self.CAPS, self.DOC, 0x401D80), [self.CAPS[4]])
+
+    def test_no_index_keeps_everything(self):
+        self.assertEqual(capture.entering_caps(self.CAPS, {}, 0x4302E7), self.CAPS)
+
+    def test_other_version_is_ignored(self):
+        with tempfile.TemporaryDirectory() as d:
+            sess = mock.Mock(path=Path(d))
+            self.assertEqual(capture.read_entries(sess), {})
+            (Path(d) / capture.ENTRIES_FILE).write_text(json.dumps({**self.DOC, "version": 0}))
+            self.assertEqual(capture.read_entries(sess), {})
+            (Path(d) / capture.ENTRIES_FILE).write_text(json.dumps(self.DOC))
+            self.assertEqual(capture.read_entries(sess), self.DOC)
 
 
 class MalformedFileTests(unittest.TestCase):
