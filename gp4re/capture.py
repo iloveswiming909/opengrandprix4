@@ -1304,7 +1304,7 @@ def replay_differential(gp4: Binary, dll: Binary, rec, spec, sessions, *, fpucw:
     from . import liveness as _live          # caller liveness (C6): the same set as differential
     cmp_set = _live.gate_set(gp4, rec.addr, spec)
     capture_flags = spec.conv == "regs" or bool(cmp_set.flags)
-    from .emu import flags_not_compared       # flag_exempt.json + the epilogue rule, as differential
+    from .emu import flags_not_compared, path_flags_ignored       # flag_exempt.json + the epilogue rule, as differential
     ignored_flags, epi_warning = flags_not_compared(gp4, rec.addr, cmp_set.flags, function_starts)
     exe_sha = hashlib.sha256(gp4.data).hexdigest()
 
@@ -1522,7 +1522,8 @@ def replay_differential(gp4: Binary, dll: Binary, rec, spec, sessions, *, fpucw:
             recon.dirty = m.snapshot_dirty(exclude)
 
             problems = _compare(spec, orig, recon, out_block if spec.conv == "regs" else None,
-                                m, ignored_flags, ret_float, n_st_out, pristine_of, window_args, cmp_set)
+                                m, path_flags_ignored(gp4, rec.addr, orig, cmp_set.flags, ignored_flags, function_starts),
+                                ret_float, n_st_out, pristine_of, window_args, cmp_set)
             if problems:
                 fail = {"case": label, "mismatch": "; ".join(problems[:10])}
                 break

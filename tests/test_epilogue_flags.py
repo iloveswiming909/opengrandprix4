@@ -4,7 +4,9 @@ still compared. Synthetic images only; no game files needed.
 """
 import unittest
 
-from gp4re.emu import epilogue_stack_flags
+from types import SimpleNamespace
+
+from gp4re.emu import FLAG_BITS, epilogue_stack_flags, path_flags_ignored
 
 from test_shape_negated_imm import GP4_BASE, binary
 
@@ -59,6 +61,19 @@ class EpilogueFlagsTests(unittest.TestCase):
         code = SUB_ESP_5C + ADD_ESP_5C + jmp
         code += b"\x90" * (0x20 - len(code)) + TEST_EAX + RET
         self.assertFalse(run(code, {F, other}))
+
+    def test_only_the_executed_path_counts(self):
+        # test eax,eax; je L; add esp,0x5c; ret; L: cmp eax,1; ret
+        img = binary(GP4_BASE, SUB_ESP_5C + TEST_EAX + b"\x74\x04" + ADD_ESP_5C + RET + CMP_EAX_1 + RET)
+        je = F + 5
+
+        def skipped(*dirs):
+            return path_flags_ignored(img, F, SimpleNamespace(branches=set(dirs)), {"zf", "pf"}, set(), {F})
+        self.assertEqual(skipped((je, False)), set(FLAG_BITS))      # this run ended with add esp
+        self.assertEqual(skipped((je, True)), set())                # this one with cmp eax, 1
+        self.assertEqual(skipped((je, True), (je, False)), set())   # both seen: ambiguous, compared
+        self.assertEqual(skipped(), set())                          # direction not recorded: compared
+        self.assertEqual(path_flags_ignored(img, F, SimpleNamespace(branches={(je, False)}), set(), set(), {F}), set())
 
 
 if __name__ == "__main__":

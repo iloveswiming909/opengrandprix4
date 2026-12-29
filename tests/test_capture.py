@@ -76,7 +76,7 @@ def patch_applied() -> bool:
 
 
 # Three accepted functions, one per flavour (verified 2026-10-22 in the ledger):
-CDECL = 0x005C29A0       # cdecl(i32[0..7]) -> i32; reads a byte table in .data
+CDECL = 0x0045EE70       # cdecl(i32[0..15]) -> u32; reads a table in .data
 DATA = 0x0040155B        # cdecl() -> void; copies three words between .data globals
 REGSX87 = 0x00411CC4     # regs(ecx, st0) -> (eax, edx, st0, flags); x87 in/out, touches the tyre array
 
@@ -222,8 +222,8 @@ def _build_recon_once():
 
 class _ReplayBase(unittest.TestCase):
     # These tests exercise the replay machinery with hypothetical specs on real functions. Caller
-    # liveness (C6) would add what GP4's callers read (0x5c29a0's dl reaches the 0x531f9c dispatch
-    # handlers), which a cdecl spec cannot reproduce: pin the pre-C6 fixed sets here.
+    # liveness (C6) would add what GP4's callers read (a scratch register that reaches a
+    # dispatch handler), which a cdecl spec cannot reproduce: pin the pre-C6 fixed sets here.
     @classmethod
     def setUpClass(cls):
         from gp4re import liveness
@@ -294,7 +294,8 @@ class ReplayPassTests(_ReplayBase):
         res = self._replay(addr, sess, spec)
         self.assertNotIn("replay_fail", res, res.get("replay_fail"))
         self.assertEqual(res["replay_invalid"], 0, res["replay_reasons"])
-        self.assertEqual(res["replay_passed"], n)
+        self.assertEqual(res["replay_passed"] + res["replay_duplicates"], n, res)   # a repeated state runs once
+        self.assertGreaterEqual(res["replay_passed"], n - 1)
         self.assertIn(res["status"], ("pass", "inconclusive"))
         if res["status"] == "inconclusive":
             self.assertIn("coverage", (res.get("reason") or "").lower(), res)

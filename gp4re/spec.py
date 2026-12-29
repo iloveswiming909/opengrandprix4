@@ -38,6 +38,8 @@ Grammar (whitespace-insensitive)::
                # case returns 0, every other allocation succeeds (same stream as allocfail=<n>)
              | allocfail=@<k>,@<k>...  # list: in about half the cases one index of the list, chosen
                # uniformly from the case seed (same stream), is the one HeapAlloc that returns 0
+             | allocfail=<size>#<n>  # by size: in about half the cases one of the first n HeapAlloc calls of
+               # exactly <size> bytes returns 0 (allocfail=0xb30#3), whatever else the path allocates before
              | stackfill=<byte>   # what uninitialised locals hold in every case (default: a byte per case,
                # 0 in a quarter of them). Only for a function that reads one as an unterminated string
                # or an index: say in the source comment which bytes the original never writes
@@ -63,6 +65,7 @@ from __future__ import annotations
 
 import re
 import math
+from typing import NamedTuple
 from dataclasses import dataclass, field
 
 GPRS = ("eax", "ebx", "ecx", "edx", "esi", "edi", "ebp")
@@ -130,6 +133,12 @@ class CorrRule:
     value: int = 0            # const_if_zero/nonzero constant, masked to width
 
 
+class SizeFail(NamedTuple):
+    """allocfail=<size>#<n>: one of the first n HeapAlloc calls of exactly `size` bytes returns 0."""
+    size: int
+    n: int
+
+
 @dataclass
 class Spec:
     conv: str
@@ -152,7 +161,8 @@ class Spec:
                                                   # succeed; `!<Method>` in the set always fails
     allocfail: int = 0                            # allocfail=<n>: one of the first n HeapAllocs fails in ~half the cases
     allocfail_at: object = 0                      # allocfail=@<k>: exactly the k-th HeapAlloc fails in ~half the cases;
-                                                  # allocfail=@<k>,@<k>...: a tuple, one of them fails in ~half
+                                                  # allocfail=@<k>,@<k>...: a tuple, one of them fails in ~half;
+                                                  # allocfail=<size>#<n>: a SizeFail
     pop: int = 0                                  # regs: bytes of stack arguments the routine pops (ret N)
     raw: str = ""
     replay: str = ""                              # [capture-replay patch] replay=<session>[+...]
@@ -644,6 +654,16 @@ def parse(text: str) -> Spec:
                 raise SpecError("allocfail=@<k>[,@<k>...] (exactly the k-th HeapAlloc call fails) needs "
                                 "distinct 1 <= k <= 64")
             spec.allocfail_at = ks[0] if len(ks) == 1 else tuple(ks)
+        elif k == "allocfail" and "#" in v:
+            try:
+                size, _, n = v.partition("#")
+                rule = SizeFail(int(size, 0), int(n, 0))
+            except ValueError:
+                raise SpecError("allocfail=<size>#<n> takes two integers")
+            if rule.size < 1 or not 1 <= rule.n <= 64:
+                raise SpecError("allocfail=<size>#<n> (one of the first n HeapAlloc calls of <size> bytes fails) "
+                                "needs size >= 1 and 1 <= n <= 64")
+            spec.allocfail_at = rule
         elif k == "allocfail":
             spec.allocfail = int(v, 0)
             if not 1 <= spec.allocfail <= 64:

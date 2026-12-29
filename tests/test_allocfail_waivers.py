@@ -4,7 +4,7 @@ import unittest
 from unittest import mock
 
 from gp4re import emu, verify
-from gp4re.spec import SpecError, parse
+from gp4re.spec import SizeFail, SpecError, parse
 from gp4re.stubs import ImportStubs
 
 SIG = "thiscall(ptr[0x100]:bytes, i32) -> i32"
@@ -33,6 +33,27 @@ class AllocfailSpec(unittest.TestCase):
         for bad in ("@8,10", "@0", "@65", "@8,@8", "@x"):
             with self.assertRaises(SpecError):
                 parse(f"{SIG}; allocfail={bad}")
+
+    def test_by_size(self):
+        self.assertEqual(parse(f"{SIG}; allocfail=0xb30#3").allocfail_at, SizeFail(0xb30, 3))
+        for bad in ("0xb30#0", "0xb30#65", "0#1", "0xb30#", "x#1"):
+            with self.assertRaises(SpecError):
+                parse(f"{SIG}; allocfail={bad}")
+
+    def test_by_size_fails_one_call_of_that_size_only(self):
+        failed = []
+        for seed in range(200):
+            s = ImportStubs.__new__(ImportStubs)
+            s.alloc_fail, s.alloc_fail_pin, s.seed = 0, SizeFail(0xb30, 3), seed
+            s.floor, s.floor_blocks, s.floor_valloc = 0, {}, 0
+            s.wall_live, s.input_blocks, s.com = False, {}, mock.Mock()
+            s.reset()
+            s._alloc = lambda size, zero: 0x1000
+            sizes = [0x10, 0xb30, 0x20, 0xb30, 0xb30, 0x10, 0xb30]
+            failed.append([i for i, n in enumerate(sizes) if s.heap_alloc(1, 0, n)[0] == 0])
+        self.assertTrue(all(len(f) <= 1 for f in failed))
+        self.assertEqual({f[0] for f in failed if f}, {1, 3, 4})      # the first three of 0xb30 bytes
+        self.assertTrue(60 < sum(map(bool, failed)) < 140)            # about half the cases
 
     def test_old_forms_unchanged(self):
         for seed in range(200):

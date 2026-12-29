@@ -467,6 +467,29 @@ class TestDeadArgs(unittest.TestCase):
         # push eax; call esi; mov eax,[esp+4]: offset 0 (nothing popped) or 4 (one slot popped)
         self.assertEqual(self.dead(b"\x50\xff\xd6\x8b\x44\x24\x04", b"\x83\xc4\x08", RET), 0)
 
+    def test_an_import_with_a_known_count_moves_esp_exactly(self):
+        # push eax; call [IAT]; mov eax,[esp+4]: offset 4 when the import pops its one argument, 0 when unknown
+        code = b"\x50" + b"\xff\x15" + struct.pack("<I", IAT) + b"\x8b\x44\x24\x04", b"\x83\xc4\x08", RET
+        for pops, want in (({IAT: 4}, 4), ({}, 0)):
+            img = Image()
+            img.put(self.F, RET)
+            img.put(0x450100, call(0x450100, self.F), *code)
+            p = img.program()
+            p.import_pop = pops
+            self.assertEqual(p.solve()[self.F]["dead_args"], want)
+
+    def test_a_slot_overwritten_by_a_push_or_store_is_no_longer_read(self):
+        top = L.DEAD_ARGS_MAX
+        self.assertEqual(self.dead(b"\x83\xc4\x04\x50\x8b\x04\x24", b"\x83\xc4\x08", RET), top)   # add esp,4; push eax; mov eax,[esp]
+        self.assertEqual(self.dead(b"\x89\x04\x24\x8b\x0c\x24", b"\x83\xc4\x08", RET), top)       # mov [esp],eax; mov ecx,[esp]
+        self.assertEqual(self.dead(b"\x89\x04\x24\x8b\x4c\x24\x04", b"\x83\xc4\x08", RET), 4)     # the next slot still counts
+        self.assertEqual(self.dead(b"\x89\x04\x24\x8d\x0c\x24", b"\x83\xc4\x08", RET), 0)         # its address: what lies above may be read
+        self.assertEqual(self.dead(b"\x88\x04\x24\x8b\x0c\x24", b"\x83\xc4\x08", RET), 0)         # a byte store leaves three bytes
+
+    def test_a_slot_overwritten_on_one_path_only_counts(self):
+        # jz +3 skips the store: mov [esp],eax; mov ecx,[esp]
+        self.assertEqual(self.dead(b"\x74\x03", b"\x89\x04\x24", b"\x8b\x0c\x24", b"\x83\xc4\x08", RET), 0)
+
     def test_hand_written_or_unknown_callers_exempt_nothing(self):
         self.assertEqual(self.dead(b"\x83\xc4\x08", RET, at=0x402000), 0)
         img = Image()
