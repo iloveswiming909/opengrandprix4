@@ -105,7 +105,8 @@ Expect about 400 snapshots and 2.5 GB (the last run: 487 snapshots, 3.1 GB).
 - **Item 61, large functions.** Opus, largest first: 0x0048e0b0, 0x00485c50, 0x0049dbb0, 0x005d09b0, 0x005b5bc0,
   0x004dfe90, 0x004798b0.
 - **Slow derivation.** 0x004302e7 "never returned a verdict" because finding its 51 real states re-runs every parent capture of
-  six sessions. `derive=<n>` caps it per session. Check the other "verify too slow" functions for the same cause.
+  six sessions (0x004362cd, a whole AI tick, hundreds of times). `derive=<n>` caps it per session. Better: `capture derive`
+  records which snapshots contain a state of each callee, and the replay runs only those (item 62).
 - **Virtual calls.** Pop counts for the dead-argument rule (four functions of item 59).
 - **Weak specs.** Vertex buffers fully compared; engine +0x20d8 pinned to 1 in 0x004f7450, 0x004a3300 and 0x00490fe0;
   HasRollSource pinned in 0x00490970 and 0x00490fe0; larger lock buffers; 0x005ac050's +0x260 is an IDirectSound3DBuffer (17
