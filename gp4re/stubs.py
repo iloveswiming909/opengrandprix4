@@ -143,6 +143,14 @@ class _File:
         self.sure = sure                             # files={<glob>!:...}: reads never fail
 
 
+class _FileMap(_File):
+    """A CreateFileMappingA handle."""
+
+
+class _FileView(_File):
+    """A MapViewOfFile address, in the handle table under that address."""
+
+
 from .spec import SizeFail   # noqa: E402
 from .com import ComModel, Unsupported, CALLBACK_PENDING   # noqa: E402  (Unsupported: the run is external)
 
@@ -256,8 +264,6 @@ class ImportStubs:
         self.clock = 0x01000000 + self.rng.randrange(1 << 24)
         self.qpc = (1 << 32) + self.rng.randrange(1 << 40)
         self.files: dict[int, _File] = {}
-        self.file_maps: dict[int, _File] = {}        # CreateFileMappingA handle -> the file
-        self.file_views: dict[int, int] = {}         # MapViewOfFile address -> size
         self.finds: dict[int, list[str]] = {}
         self.next_file, self.next_find = FILE_HANDLE_BASE, FIND_HANDLE_BASE
         self.closed: set[int] = set()
@@ -672,35 +678,35 @@ class ImportStubs:
             self.last_error = 8                      # ERROR_NOT_ENOUGH_MEMORY
             return 0, logged
         m, self.next_file = self.next_file, self.next_file + 4
-        self.file_maps[m] = f
+        self.files[m] = _FileMap(f.data, f.sure)      # kept in the handle table, so CloseHandle takes it too
         return m, logged
 
     def map_view_of_file(self, m, access, offset_hi, offset_lo, size):
         logged = (m, access, offset_hi, offset_lo, size)
         if access != 4 or offset_hi or offset_lo or size:          # FILE_MAP_READ of all of it
             raise Unsupported(f"MapViewOfFile access {access:#x} offset {offset_lo:#x} size {size:#x} is not modelled")
-        f = self.file_maps.get(m)
-        if f is None:
+        f = self.files.get(m)
+        if not isinstance(f, _FileMap):
             self.last_error = 6
             return 0, logged
         p = 0 if not f.sure and self.read_rng.randrange(8) == 0 else self._alloc_bytes(bytes(f.data))
         if not p:
             self.last_error = 8
             return 0, logged
-        self.file_views[p] = self.blocks.pop(p)      # not a heap block: HeapFree must not take it
+        del self.blocks[p]                           # not a heap block: HeapFree must not take it
+        self.files[p] = _FileView(f.data)            # valid until unmapped, whatever handles are closed
         return p, logged
 
     def unmap_view_of_file(self, p):
-        size = self.file_views.pop(p, None)
-        if size is None:
+        view = self.files.get(p)
+        if not isinstance(view, _FileView):
             self.last_error = 487                    # ERROR_INVALID_ADDRESS
             return 0, (self._norm(p),)
-        self._write(p, b"\xdd" * size)               # gone: whoever still reads it gets no file data
+        del self.files[p]
+        self._write(p, b"\xdd" * len(view.data))     # gone: whoever still reads it gets no file data
         return 1, (self._norm(p),)
 
     def close_handle(self, h):
-        if self.file_maps.pop(h, None) is not None:  # views stay valid until they are unmapped
-            return 1, (h,)
         if self._file(h) is not None:
             del self.files[h]
             self.closed.add(h)
