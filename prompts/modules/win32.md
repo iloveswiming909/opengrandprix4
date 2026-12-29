@@ -21,6 +21,10 @@ Added when the function calls Win32 (or Bink) imports.
 - The oracle runs the CRT's `_cfltcvt_init` (0x5da8f7) before every case: sprintf %f/%g/%e work.
   Callers of the sprintf at 0x005db088 as `(buf, fmt, arg)` take the buffer as a stack argument:
   `ptr[0x100]:bytes`, not `i32`.
+- Loaders: the first matching `files=` rule wins (narrow globs first; `?` and `*` only). Gfields 0x00a05c28 and 0x00a05c30 both 0
+  keep File_OpenFromWadOrDisk on disk files through any number of closes. A memory FILE for fscanf: `ptr[0x60]:{0:ptr[0x200]:{text
+  as dwords}, 4:count, 8:ptr, 0xc:9, 0x10:1, 0x18:0x1000}`. An object that points to itself: `u32{=<address>}` plus gfields there.
+  A GP4MESHBIN image: the spec of 0x004569d0.
 - PeekMessageA is modelled as an empty queue (returns 0), so a loop waiting for a message never
   ends: say so in the deferral. Modelled since p11: GetFullPathNameA,
   GetPrivateProfileStringA, gdi32 fonts, DIB sections and icon bitmaps (GetIconInfo, GetObjectA, GetDIBits), read-only file

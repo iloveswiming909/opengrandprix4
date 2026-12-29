@@ -151,7 +151,8 @@ Expect about 400 snapshots and 2.5 GB (the last run: 487 snapshots, 3.1 GB).
   (15 minutes). 0x004ea7f0 never sees an animation whose mesh name is unknown (the original then uses index 999 of 300). 0x00498220 never gets a glyph texture
   (CreateTexture always fails); 0x005053a0 misses three error texts, because CheckDeviceMultiSampleType fails with one code only
   (more codes would change about 8% of all fingerprints: add them with the next COM change).
-- **Shared types due.** TvOverlay, the menu manager, JamFile and JamPicture, Mesh (declared per file in five sources), CarDynamicTexture
+- **Shared types due.** CTweenSys at 0x00a539bc (seven sources, each with its own part), the 0x230-byte message box at 0x00a64f58
+  (0x004ac3d0, 0x004accc0, 0x004acb50), TvOverlay, the menu manager, JamFile and JamPicture, Mesh (declared per file in five sources), CarDynamicTexture
   (0x99c8 bytes); CountedString's field_08 and field_0c are the length and the capacity.
 - **Unvaried data.** 0x009eb900+208, 0x00b491e0+64, 0x00b49180, 0x009ee164, 0x00b47e70, 0x009edc70, 0x009eb288.
 - **In-game checks.** Worth a look although the gate passes: 0x0049a1a0 (the car render pass), 0x0044f5f0
