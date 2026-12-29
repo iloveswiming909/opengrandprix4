@@ -17,7 +17,7 @@ typedef int(__stdcall* SetRect_t)(RECT_*, int, int, int, int);
 
 // Loads the cloud bitmap "<base name><index + 1>.bmp" (two digits) and copies it into the top level of
 // `target`. Returns false when the file cannot be loaded; a failed copy is only reported.
-// Fetching the surfaces and the level description never fails in the spec: the original does not check them.
+// Fetching the surfaces and the level description never fails in the spec: the original does not check the results.
 // FUNCTION: GP4 0x00483ac0
 int32_t __fastcall FractalCloud_getBmpSurface(FractalCloud_00483ac0* self, void* /*edx*/, IDirect3DTexture8* target,
                                               int32_t index) {

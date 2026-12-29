@@ -45,6 +45,11 @@
   "ni_cases": 4,
   "evidence": "Ends with GfxCfg_SaveF1graphicsCfg 0x004b2cc0 in every case: a loop of exactly 0x11f rounds (immediate) of sprintf and fputs at their original addresses. A full gate of 200 cases took 45 minutes and passed 200/200 with every block and direction covered (28 Dec, worker p11o37). Inputs are the detail-level bytes 0x007ad824..0x007ad82e and the card's limits only."
  },
+ "0x00501590": {
+  "cases": 20,
+  "ni_cases": 2,
+  "evidence": "One call of 0x004781b0 (its own entry above: a fixed 0x11f-round settings writer), then two calls of small accepted setters with a level from 0x00a662dc and 0x00a4a2a8; no loop of its own (0x00501590..0x005015d1). 29 Dec, lead."
+ },
  "0x00483110": {
   "cases": 2,
   "ni_cases": 0,
