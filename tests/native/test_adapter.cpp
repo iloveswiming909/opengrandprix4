@@ -180,6 +180,70 @@ static __declspec(naked) void cdecl6_probe() {
     }
 }
 
+static __declspec(naked) void cdecl8_probe() {
+    __asm {
+        mov eax, [esp+4]
+        imul eax, eax, 3
+        add eax, [esp+8]
+        imul eax, eax, 3
+        add eax, [esp+12]
+        imul eax, eax, 3
+        add eax, [esp+16]
+        imul eax, eax, 3
+        add eax, [esp+20]
+        imul eax, eax, 3
+        add eax, [esp+24]
+        imul eax, eax, 3
+        add eax, [esp+28]
+        imul eax, eax, 3
+        add eax, [esp+32]
+        mov ecx, [esp+4]
+        xor ecx, 0x5a5a
+        mov edx, 0x1234
+        cmp edx, edx
+        ret
+    }
+}
+
+static __declspec(naked) void cdecl15_probe() {
+    __asm {
+        mov eax, [esp+4]
+        imul eax, eax, 3
+        add eax, [esp+8]
+        imul eax, eax, 3
+        add eax, [esp+12]
+        imul eax, eax, 3
+        add eax, [esp+16]
+        imul eax, eax, 3
+        add eax, [esp+20]
+        imul eax, eax, 3
+        add eax, [esp+24]
+        imul eax, eax, 3
+        add eax, [esp+28]
+        imul eax, eax, 3
+        add eax, [esp+32]
+        imul eax, eax, 3
+        add eax, [esp+36]
+        imul eax, eax, 3
+        add eax, [esp+40]
+        imul eax, eax, 3
+        add eax, [esp+44]
+        imul eax, eax, 3
+        add eax, [esp+48]
+        imul eax, eax, 3
+        add eax, [esp+52]
+        imul eax, eax, 3
+        add eax, [esp+56]
+        imul eax, eax, 3
+        add eax, [esp+60]
+        mov ecx, [esp+4]
+        xor ecx, 0x5a5a
+        mov edx, 0x1234
+        cmp edx, edx
+        ret
+    }
+}
+
 // Six-argument stdcall probe: a weighted ordering checksum, popped by the callee.
 static __declspec(naked) void stdcall6_probe() {
     __asm {
@@ -479,6 +543,29 @@ int main() {
     }
     {
         gp4::Regs r = {};
+        r.eax = 0x1000u; r.ebx = 0x11111111u; r.esi = 0x22222222u; r.edi = 0x33333333u; r.ebp = 0x44444444u;
+        r.eflags = 0x202;
+        const uint32_t eight[8] = {1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u};
+        gp4::call_regs_cdecl((uintptr_t)&cdecl8_probe, r, eight);
+        CHECK(r.eax == 0x1334u && r.ecx == (1u ^ 0x5a5au) && r.edx == 0x1234u,
+              "call_regs_cdecl8 eax %08x ecx %08x edx %08x", r.eax, r.ecx, r.edx);
+        CHECK(((r.eflags >> 6) & 1u) == 1u, "call_regs_cdecl8 output flags %03x", r.eflags & 0xfff);
+        CHECK(r.ebx == 0x11111111u && r.esi == 0x22222222u && r.edi == 0x33333333u && r.ebp == 0x44444444u,
+              "call_regs_cdecl8 preserved registers");
+
+        r = {};
+        r.eax = 0x1000u; r.ebx = 0x11111111u; r.esi = 0x22222222u; r.edi = 0x33333333u; r.ebp = 0x44444444u;
+        r.eflags = 0x202;
+        const uint32_t fifteen[15] = {1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u, 9u, 10u, 11u, 12u, 13u, 14u, 15u};
+        gp4::call_regs_cdecl((uintptr_t)&cdecl15_probe, r, fifteen);
+        CHECK(r.eax == 0xa435c8u && r.ecx == (1u ^ 0x5a5au) && r.edx == 0x1234u,
+              "call_regs_cdecl15 eax %08x ecx %08x edx %08x", r.eax, r.ecx, r.edx);
+        CHECK(((r.eflags >> 6) & 1u) == 1u, "call_regs_cdecl15 output flags %03x", r.eflags & 0xfff);
+        CHECK(r.ebx == 0x11111111u && r.esi == 0x22222222u && r.edi == 0x33333333u && r.ebp == 0x44444444u,
+              "call_regs_cdecl15 preserved registers");
+    }
+    {
+        gp4::Regs r = {};
         r.eax = 0; r.eflags = 0x202;
         const uint32_t six[6] = {1u, 2u, 3u, 4u, 5u, 6u};
         gp4::call_regs_stdcall((uintptr_t)&stdcall6_probe, r, six);
@@ -520,6 +607,6 @@ int main() {
     CHECK(mb.slots[0] == many_in[0] + 0x1111u && mb.slots[8] == many_in[8] + 0x2222u &&
           mb.slots[10] == many_in[10] + 0x3333u, "many args harness slot writes: %08x %08x %08x",
           mb.slots[0], mb.slots[8], mb.slots[10]);
-    printf(failures ? "%d FAILURES\n" : "ALL PASS (%d)\n", failures ? failures : 117);
+    printf(failures ? "%d FAILURES\n" : "ALL PASS (%d)\n", failures ? failures : 123);
     return failures ? 1 : 0;
 }

@@ -214,7 +214,7 @@ extern "C" __declspec(naked) uint32_t __cdecl gp4_frame_base() {
     }
 }
 
-// gp4_call_regs_cdecl<N>(uint32_t addr, gp4::Regs* r, uint32_t arg0, ...), N = 1..6
+// gp4_call_regs_cdecl<N>(uint32_t addr, gp4::Regs* r, uint32_t arg0, ...), N = 1..15
 // Like gp4_call_regs_stdcall, for a cdecl callee that leaves its N stack arguments for the caller
 // to remove ('ret', not 'ret 4*N'): the arguments are dropped with 'lea esp, [esp+4*N]', which
 // leaves the callee's EFLAGS intact. One stub per N so the count is an immediate (no register is
@@ -463,6 +463,465 @@ extern "C" __declspec(naked) void __cdecl gp4_call_regs_cdecl6(uint32_t, gp4::Re
         mov eax, [eax]
         call dword ptr [esp-4]
         lea esp, [esp+24]          // drop the 6 argument(s); flags untouched
+        pushfd                     // [esp] = flags, [esp+4] = r
+        xchg eax, [esp+4]          // eax = r, slot = callee's eax
+        pop dword ptr [eax+0x1C]
+        mov [eax+4], ebx
+        mov [eax+8], ecx
+        mov [eax+12], edx
+        mov [eax+16], esi
+        mov [eax+20], edi
+        mov [eax+24], ebp
+        pop ecx                    // callee's eax
+        mov [eax], ecx
+        pop edi
+        pop esi
+        pop ebx
+        pop ebp
+        ret
+    }
+}
+
+extern "C" __declspec(naked) void __cdecl gp4_call_regs_cdecl7(uint32_t, gp4::Regs*, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t) {
+    __asm {
+        push ebp
+        push ebx
+        push esi
+        push edi
+        mov eax, [esp+24]          // r
+        mov ebx, [esp+20]          // addr
+        push eax                   // [esp] = r: arg0 now at +32
+        push dword ptr [esp+56]
+        push dword ptr [esp+56]
+        push dword ptr [esp+56]
+        push dword ptr [esp+56]
+        push dword ptr [esp+56]
+        push dword ptr [esp+56]
+        push dword ptr [esp+56]
+        push dword ptr [eax+0x1C]
+        popfd                      // input EFLAGS; nothing below writes flags before the call
+        mov [esp-4], ebx           // target, just below the arguments
+        mov ebx, [eax+4]
+        mov ecx, [eax+8]
+        mov edx, [eax+12]
+        mov esi, [eax+16]
+        mov edi, [eax+20]
+        mov ebp, [eax+24]
+        mov eax, [eax]
+        call dword ptr [esp-4]
+        lea esp, [esp+28]          // drop the 7 argument(s); flags untouched
+        pushfd                     // [esp] = flags, [esp+4] = r
+        xchg eax, [esp+4]          // eax = r, slot = callee's eax
+        pop dword ptr [eax+0x1C]
+        mov [eax+4], ebx
+        mov [eax+8], ecx
+        mov [eax+12], edx
+        mov [eax+16], esi
+        mov [eax+20], edi
+        mov [eax+24], ebp
+        pop ecx                    // callee's eax
+        mov [eax], ecx
+        pop edi
+        pop esi
+        pop ebx
+        pop ebp
+        ret
+    }
+}
+
+extern "C" __declspec(naked) void __cdecl gp4_call_regs_cdecl8(uint32_t, gp4::Regs*, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t) {
+    __asm {
+        push ebp
+        push ebx
+        push esi
+        push edi
+        mov eax, [esp+24]          // r
+        mov ebx, [esp+20]          // addr
+        push eax                   // [esp] = r: arg0 now at +32
+        push dword ptr [esp+60]
+        push dword ptr [esp+60]
+        push dword ptr [esp+60]
+        push dword ptr [esp+60]
+        push dword ptr [esp+60]
+        push dword ptr [esp+60]
+        push dword ptr [esp+60]
+        push dword ptr [esp+60]
+        push dword ptr [eax+0x1C]
+        popfd                      // input EFLAGS; nothing below writes flags before the call
+        mov [esp-4], ebx           // target, just below the arguments
+        mov ebx, [eax+4]
+        mov ecx, [eax+8]
+        mov edx, [eax+12]
+        mov esi, [eax+16]
+        mov edi, [eax+20]
+        mov ebp, [eax+24]
+        mov eax, [eax]
+        call dword ptr [esp-4]
+        lea esp, [esp+32]          // drop the 8 argument(s); flags untouched
+        pushfd                     // [esp] = flags, [esp+4] = r
+        xchg eax, [esp+4]          // eax = r, slot = callee's eax
+        pop dword ptr [eax+0x1C]
+        mov [eax+4], ebx
+        mov [eax+8], ecx
+        mov [eax+12], edx
+        mov [eax+16], esi
+        mov [eax+20], edi
+        mov [eax+24], ebp
+        pop ecx                    // callee's eax
+        mov [eax], ecx
+        pop edi
+        pop esi
+        pop ebx
+        pop ebp
+        ret
+    }
+}
+
+extern "C" __declspec(naked) void __cdecl gp4_call_regs_cdecl9(uint32_t, gp4::Regs*, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t) {
+    __asm {
+        push ebp
+        push ebx
+        push esi
+        push edi
+        mov eax, [esp+24]          // r
+        mov ebx, [esp+20]          // addr
+        push eax                   // [esp] = r: arg0 now at +32
+        push dword ptr [esp+64]
+        push dword ptr [esp+64]
+        push dword ptr [esp+64]
+        push dword ptr [esp+64]
+        push dword ptr [esp+64]
+        push dword ptr [esp+64]
+        push dword ptr [esp+64]
+        push dword ptr [esp+64]
+        push dword ptr [esp+64]
+        push dword ptr [eax+0x1C]
+        popfd                      // input EFLAGS; nothing below writes flags before the call
+        mov [esp-4], ebx           // target, just below the arguments
+        mov ebx, [eax+4]
+        mov ecx, [eax+8]
+        mov edx, [eax+12]
+        mov esi, [eax+16]
+        mov edi, [eax+20]
+        mov ebp, [eax+24]
+        mov eax, [eax]
+        call dword ptr [esp-4]
+        lea esp, [esp+36]          // drop the 9 argument(s); flags untouched
+        pushfd                     // [esp] = flags, [esp+4] = r
+        xchg eax, [esp+4]          // eax = r, slot = callee's eax
+        pop dword ptr [eax+0x1C]
+        mov [eax+4], ebx
+        mov [eax+8], ecx
+        mov [eax+12], edx
+        mov [eax+16], esi
+        mov [eax+20], edi
+        mov [eax+24], ebp
+        pop ecx                    // callee's eax
+        mov [eax], ecx
+        pop edi
+        pop esi
+        pop ebx
+        pop ebp
+        ret
+    }
+}
+
+extern "C" __declspec(naked) void __cdecl gp4_call_regs_cdecl10(uint32_t, gp4::Regs*, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t) {
+    __asm {
+        push ebp
+        push ebx
+        push esi
+        push edi
+        mov eax, [esp+24]          // r
+        mov ebx, [esp+20]          // addr
+        push eax                   // [esp] = r: arg0 now at +32
+        push dword ptr [esp+68]
+        push dword ptr [esp+68]
+        push dword ptr [esp+68]
+        push dword ptr [esp+68]
+        push dword ptr [esp+68]
+        push dword ptr [esp+68]
+        push dword ptr [esp+68]
+        push dword ptr [esp+68]
+        push dword ptr [esp+68]
+        push dword ptr [esp+68]
+        push dword ptr [eax+0x1C]
+        popfd                      // input EFLAGS; nothing below writes flags before the call
+        mov [esp-4], ebx           // target, just below the arguments
+        mov ebx, [eax+4]
+        mov ecx, [eax+8]
+        mov edx, [eax+12]
+        mov esi, [eax+16]
+        mov edi, [eax+20]
+        mov ebp, [eax+24]
+        mov eax, [eax]
+        call dword ptr [esp-4]
+        lea esp, [esp+40]          // drop the 10 argument(s); flags untouched
+        pushfd                     // [esp] = flags, [esp+4] = r
+        xchg eax, [esp+4]          // eax = r, slot = callee's eax
+        pop dword ptr [eax+0x1C]
+        mov [eax+4], ebx
+        mov [eax+8], ecx
+        mov [eax+12], edx
+        mov [eax+16], esi
+        mov [eax+20], edi
+        mov [eax+24], ebp
+        pop ecx                    // callee's eax
+        mov [eax], ecx
+        pop edi
+        pop esi
+        pop ebx
+        pop ebp
+        ret
+    }
+}
+
+extern "C" __declspec(naked) void __cdecl gp4_call_regs_cdecl11(uint32_t, gp4::Regs*, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t) {
+    __asm {
+        push ebp
+        push ebx
+        push esi
+        push edi
+        mov eax, [esp+24]          // r
+        mov ebx, [esp+20]          // addr
+        push eax                   // [esp] = r: arg0 now at +32
+        push dword ptr [esp+72]
+        push dword ptr [esp+72]
+        push dword ptr [esp+72]
+        push dword ptr [esp+72]
+        push dword ptr [esp+72]
+        push dword ptr [esp+72]
+        push dword ptr [esp+72]
+        push dword ptr [esp+72]
+        push dword ptr [esp+72]
+        push dword ptr [esp+72]
+        push dword ptr [esp+72]
+        push dword ptr [eax+0x1C]
+        popfd                      // input EFLAGS; nothing below writes flags before the call
+        mov [esp-4], ebx           // target, just below the arguments
+        mov ebx, [eax+4]
+        mov ecx, [eax+8]
+        mov edx, [eax+12]
+        mov esi, [eax+16]
+        mov edi, [eax+20]
+        mov ebp, [eax+24]
+        mov eax, [eax]
+        call dword ptr [esp-4]
+        lea esp, [esp+44]          // drop the 11 argument(s); flags untouched
+        pushfd                     // [esp] = flags, [esp+4] = r
+        xchg eax, [esp+4]          // eax = r, slot = callee's eax
+        pop dword ptr [eax+0x1C]
+        mov [eax+4], ebx
+        mov [eax+8], ecx
+        mov [eax+12], edx
+        mov [eax+16], esi
+        mov [eax+20], edi
+        mov [eax+24], ebp
+        pop ecx                    // callee's eax
+        mov [eax], ecx
+        pop edi
+        pop esi
+        pop ebx
+        pop ebp
+        ret
+    }
+}
+
+extern "C" __declspec(naked) void __cdecl gp4_call_regs_cdecl12(uint32_t, gp4::Regs*, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t) {
+    __asm {
+        push ebp
+        push ebx
+        push esi
+        push edi
+        mov eax, [esp+24]          // r
+        mov ebx, [esp+20]          // addr
+        push eax                   // [esp] = r: arg0 now at +32
+        push dword ptr [esp+76]
+        push dword ptr [esp+76]
+        push dword ptr [esp+76]
+        push dword ptr [esp+76]
+        push dword ptr [esp+76]
+        push dword ptr [esp+76]
+        push dword ptr [esp+76]
+        push dword ptr [esp+76]
+        push dword ptr [esp+76]
+        push dword ptr [esp+76]
+        push dword ptr [esp+76]
+        push dword ptr [esp+76]
+        push dword ptr [eax+0x1C]
+        popfd                      // input EFLAGS; nothing below writes flags before the call
+        mov [esp-4], ebx           // target, just below the arguments
+        mov ebx, [eax+4]
+        mov ecx, [eax+8]
+        mov edx, [eax+12]
+        mov esi, [eax+16]
+        mov edi, [eax+20]
+        mov ebp, [eax+24]
+        mov eax, [eax]
+        call dword ptr [esp-4]
+        lea esp, [esp+48]          // drop the 12 argument(s); flags untouched
+        pushfd                     // [esp] = flags, [esp+4] = r
+        xchg eax, [esp+4]          // eax = r, slot = callee's eax
+        pop dword ptr [eax+0x1C]
+        mov [eax+4], ebx
+        mov [eax+8], ecx
+        mov [eax+12], edx
+        mov [eax+16], esi
+        mov [eax+20], edi
+        mov [eax+24], ebp
+        pop ecx                    // callee's eax
+        mov [eax], ecx
+        pop edi
+        pop esi
+        pop ebx
+        pop ebp
+        ret
+    }
+}
+
+extern "C" __declspec(naked) void __cdecl gp4_call_regs_cdecl13(uint32_t, gp4::Regs*, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t) {
+    __asm {
+        push ebp
+        push ebx
+        push esi
+        push edi
+        mov eax, [esp+24]          // r
+        mov ebx, [esp+20]          // addr
+        push eax                   // [esp] = r: arg0 now at +32
+        push dword ptr [esp+80]
+        push dword ptr [esp+80]
+        push dword ptr [esp+80]
+        push dword ptr [esp+80]
+        push dword ptr [esp+80]
+        push dword ptr [esp+80]
+        push dword ptr [esp+80]
+        push dword ptr [esp+80]
+        push dword ptr [esp+80]
+        push dword ptr [esp+80]
+        push dword ptr [esp+80]
+        push dword ptr [esp+80]
+        push dword ptr [esp+80]
+        push dword ptr [eax+0x1C]
+        popfd                      // input EFLAGS; nothing below writes flags before the call
+        mov [esp-4], ebx           // target, just below the arguments
+        mov ebx, [eax+4]
+        mov ecx, [eax+8]
+        mov edx, [eax+12]
+        mov esi, [eax+16]
+        mov edi, [eax+20]
+        mov ebp, [eax+24]
+        mov eax, [eax]
+        call dword ptr [esp-4]
+        lea esp, [esp+52]          // drop the 13 argument(s); flags untouched
+        pushfd                     // [esp] = flags, [esp+4] = r
+        xchg eax, [esp+4]          // eax = r, slot = callee's eax
+        pop dword ptr [eax+0x1C]
+        mov [eax+4], ebx
+        mov [eax+8], ecx
+        mov [eax+12], edx
+        mov [eax+16], esi
+        mov [eax+20], edi
+        mov [eax+24], ebp
+        pop ecx                    // callee's eax
+        mov [eax], ecx
+        pop edi
+        pop esi
+        pop ebx
+        pop ebp
+        ret
+    }
+}
+
+extern "C" __declspec(naked) void __cdecl gp4_call_regs_cdecl14(uint32_t, gp4::Regs*, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t) {
+    __asm {
+        push ebp
+        push ebx
+        push esi
+        push edi
+        mov eax, [esp+24]          // r
+        mov ebx, [esp+20]          // addr
+        push eax                   // [esp] = r: arg0 now at +32
+        push dword ptr [esp+84]
+        push dword ptr [esp+84]
+        push dword ptr [esp+84]
+        push dword ptr [esp+84]
+        push dword ptr [esp+84]
+        push dword ptr [esp+84]
+        push dword ptr [esp+84]
+        push dword ptr [esp+84]
+        push dword ptr [esp+84]
+        push dword ptr [esp+84]
+        push dword ptr [esp+84]
+        push dword ptr [esp+84]
+        push dword ptr [esp+84]
+        push dword ptr [esp+84]
+        push dword ptr [eax+0x1C]
+        popfd                      // input EFLAGS; nothing below writes flags before the call
+        mov [esp-4], ebx           // target, just below the arguments
+        mov ebx, [eax+4]
+        mov ecx, [eax+8]
+        mov edx, [eax+12]
+        mov esi, [eax+16]
+        mov edi, [eax+20]
+        mov ebp, [eax+24]
+        mov eax, [eax]
+        call dword ptr [esp-4]
+        lea esp, [esp+56]          // drop the 14 argument(s); flags untouched
+        pushfd                     // [esp] = flags, [esp+4] = r
+        xchg eax, [esp+4]          // eax = r, slot = callee's eax
+        pop dword ptr [eax+0x1C]
+        mov [eax+4], ebx
+        mov [eax+8], ecx
+        mov [eax+12], edx
+        mov [eax+16], esi
+        mov [eax+20], edi
+        mov [eax+24], ebp
+        pop ecx                    // callee's eax
+        mov [eax], ecx
+        pop edi
+        pop esi
+        pop ebx
+        pop ebp
+        ret
+    }
+}
+
+extern "C" __declspec(naked) void __cdecl gp4_call_regs_cdecl15(uint32_t, gp4::Regs*, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t) {
+    __asm {
+        push ebp
+        push ebx
+        push esi
+        push edi
+        mov eax, [esp+24]          // r
+        mov ebx, [esp+20]          // addr
+        push eax                   // [esp] = r: arg0 now at +32
+        push dword ptr [esp+88]
+        push dword ptr [esp+88]
+        push dword ptr [esp+88]
+        push dword ptr [esp+88]
+        push dword ptr [esp+88]
+        push dword ptr [esp+88]
+        push dword ptr [esp+88]
+        push dword ptr [esp+88]
+        push dword ptr [esp+88]
+        push dword ptr [esp+88]
+        push dword ptr [esp+88]
+        push dword ptr [esp+88]
+        push dword ptr [esp+88]
+        push dword ptr [esp+88]
+        push dword ptr [esp+88]
+        push dword ptr [eax+0x1C]
+        popfd                      // input EFLAGS; nothing below writes flags before the call
+        mov [esp-4], ebx           // target, just below the arguments
+        mov ebx, [eax+4]
+        mov ecx, [eax+8]
+        mov edx, [eax+12]
+        mov esi, [eax+16]
+        mov edi, [eax+20]
+        mov ebp, [eax+24]
+        mov eax, [eax]
+        call dword ptr [esp-4]
+        lea esp, [esp+60]          // drop the 15 argument(s); flags untouched
         pushfd                     // [esp] = flags, [esp+4] = r
         xchg eax, [esp+4]          // eax = r, slot = callee's eax
         pop dword ptr [eax+0x1C]

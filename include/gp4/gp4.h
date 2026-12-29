@@ -164,7 +164,7 @@ inline void call_regs_stdcall(uintptr_t addr, Regs& r, const uint32_t (&args)[N]
 
 // Same for a cdecl routine called with live registers: GPRs and EFLAGS from r, the N dwords of
 // args pushed (args[0] first, nearest the return address), the caller removes them after the call
-// ('ret' in the callee, not 'ret 4*N'); GPRs and EFLAGS come back in r (no x87). N = 1..6; with no
+// ('ret' in the callee, not 'ret 4*N'); GPRs and EFLAGS come back in r (no x87). N = 1..15; with no
 // stack arguments use call_regs. E.g. a routine whose callers read edx after 'push size; call
 // 0x00446a40; add esp, 4' (the allocator leaves edx as HeapAlloc left it).
 extern "C" void __cdecl gp4_call_regs_cdecl1(uint32_t addr, Regs* r, uint32_t arg0);
@@ -173,15 +173,33 @@ extern "C" void __cdecl gp4_call_regs_cdecl3(uint32_t addr, Regs* r, uint32_t ar
 extern "C" void __cdecl gp4_call_regs_cdecl4(uint32_t addr, Regs* r, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3);
 extern "C" void __cdecl gp4_call_regs_cdecl5(uint32_t addr, Regs* r, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4);
 extern "C" void __cdecl gp4_call_regs_cdecl6(uint32_t addr, Regs* r, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5);
+extern "C" void __cdecl gp4_call_regs_cdecl7(uint32_t addr, Regs* r, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6);
+extern "C" void __cdecl gp4_call_regs_cdecl8(uint32_t addr, Regs* r, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t arg7);
+extern "C" void __cdecl gp4_call_regs_cdecl9(uint32_t addr, Regs* r, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t arg7, uint32_t arg8);
+extern "C" void __cdecl gp4_call_regs_cdecl10(uint32_t addr, Regs* r, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t arg7, uint32_t arg8, uint32_t arg9);
+extern "C" void __cdecl gp4_call_regs_cdecl11(uint32_t addr, Regs* r, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t arg7, uint32_t arg8, uint32_t arg9, uint32_t arg10);
+extern "C" void __cdecl gp4_call_regs_cdecl12(uint32_t addr, Regs* r, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t arg7, uint32_t arg8, uint32_t arg9, uint32_t arg10, uint32_t arg11);
+extern "C" void __cdecl gp4_call_regs_cdecl13(uint32_t addr, Regs* r, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t arg7, uint32_t arg8, uint32_t arg9, uint32_t arg10, uint32_t arg11, uint32_t arg12);
+extern "C" void __cdecl gp4_call_regs_cdecl14(uint32_t addr, Regs* r, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t arg7, uint32_t arg8, uint32_t arg9, uint32_t arg10, uint32_t arg11, uint32_t arg12, uint32_t arg13);
+extern "C" void __cdecl gp4_call_regs_cdecl15(uint32_t addr, Regs* r, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t arg7, uint32_t arg8, uint32_t arg9, uint32_t arg10, uint32_t arg11, uint32_t arg12, uint32_t arg13, uint32_t arg14);
 template <int N>
 inline void call_regs_cdecl(uintptr_t addr, Regs& r, const uint32_t (&args)[N]) {
-    static_assert(N >= 1 && N <= 6, "call_regs_cdecl takes 1..6 stack arguments (none: call_regs)");
+    static_assert(N >= 1 && N <= 15, "call_regs_cdecl takes 1..15 stack arguments (none: call_regs)");
     const uint32_t a = static_cast<uint32_t>(addr);   // N is a constant: one branch survives
     if (N == 1) gp4_call_regs_cdecl1(a, &r, args[0]);
     else if (N == 2) gp4_call_regs_cdecl2(a, &r, args[0], args[1]);
     else if (N == 3) gp4_call_regs_cdecl3(a, &r, args[0], args[1], args[2]);
     else if (N == 4) gp4_call_regs_cdecl4(a, &r, args[0], args[1], args[2], args[3]);
     else if (N == 5) gp4_call_regs_cdecl5(a, &r, args[0], args[1], args[2], args[3], args[4]);
-    else gp4_call_regs_cdecl6(a, &r, args[0], args[1], args[2], args[3], args[4], args[5]);
+    else if (N == 6) gp4_call_regs_cdecl6(a, &r, args[0], args[1], args[2], args[3], args[4], args[5]);
+    else if (N == 7) gp4_call_regs_cdecl7(a, &r, args[0], args[1], args[2], args[3], args[4], args[5], args[6]);
+    else if (N == 8) gp4_call_regs_cdecl8(a, &r, args[0], args[1], args[2], args[3], args[4], args[5], args[6], args[7]);
+    else if (N == 9) gp4_call_regs_cdecl9(a, &r, args[0], args[1], args[2], args[3], args[4], args[5], args[6], args[7], args[8]);
+    else if (N == 10) gp4_call_regs_cdecl10(a, &r, args[0], args[1], args[2], args[3], args[4], args[5], args[6], args[7], args[8], args[9]);
+    else if (N == 11) gp4_call_regs_cdecl11(a, &r, args[0], args[1], args[2], args[3], args[4], args[5], args[6], args[7], args[8], args[9], args[10]);
+    else if (N == 12) gp4_call_regs_cdecl12(a, &r, args[0], args[1], args[2], args[3], args[4], args[5], args[6], args[7], args[8], args[9], args[10], args[11]);
+    else if (N == 13) gp4_call_regs_cdecl13(a, &r, args[0], args[1], args[2], args[3], args[4], args[5], args[6], args[7], args[8], args[9], args[10], args[11], args[12]);
+    else if (N == 14) gp4_call_regs_cdecl14(a, &r, args[0], args[1], args[2], args[3], args[4], args[5], args[6], args[7], args[8], args[9], args[10], args[11], args[12], args[13]);
+    else gp4_call_regs_cdecl15(a, &r, args[0], args[1], args[2], args[3], args[4], args[5], args[6], args[7], args[8], args[9], args[10], args[11], args[12], args[13], args[14]);
 }
 }  // namespace gp4
