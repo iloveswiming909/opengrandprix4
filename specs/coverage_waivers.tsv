@@ -451,3 +451,7 @@ function	block_start	faulting_address	kind	reason	date	by
 0x00508ea0	0x0050904f:fallthrough	0x0050904f	dead	the callee 0x004a60c0 is xor eax,eax; ret, so eax is never negative	2026-12-29	lead
 0x0047b920	0x0047b9ef	0x00450936	dead	GetTextureIndex 0x00450710 returns a slot below the count (loop bound 0x00450936), the free slot [mgr+0x30] tested against -1 at 0x00450959, or the count itself; -1 would need a count of 0xffffffff	2026-12-29	lead
 0x0047b920	0x0047b9ed:fallthrough	0x00450936	dead	GetTextureIndex 0x00450710 returns a slot below the count (loop bound 0x00450936), the free slot [mgr+0x30] tested against -1 at 0x00450959, or the count itself; -1 would need a count of 0xffffffff	2026-12-29	lead
+0x0047e740	0x0047e837	0x0047e82a	dead	the joined string is shared once (count 0 at 0x4720c3, raised at 0x4759a2 by the whole-string assign to self+0xa0), so its count is 1 here, neither 0 nor 0xff	2026-12-29	lead
+0x0047e740	0x0047e8a9	0x0047e8a7	dead	the label starts with a sprintf %d number, so it is never empty and 0x475990 stored its non-null buffer	2026-12-29	lead
+0x0047e740	0x0047e943	0x0047e941	dead	the line buffer comes only from 0x472030 (count 0 at 0x4720c3); 0x471b00 only lowers counts and nothing shares the line	2026-12-29	lead
+0x0047e740	0x0047e948	0x0047e941	dead	the line buffer comes only from 0x472030 (count 0 at 0x4720c3); 0x471b00 only lowers counts and nothing shares the line	2026-12-29	lead
