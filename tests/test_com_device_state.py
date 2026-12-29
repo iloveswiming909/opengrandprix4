@@ -3,6 +3,7 @@ import random
 import struct
 import unittest
 
+import gp4re.com  # noqa: F401  (com_dx is imported from there)
 from gp4re.com_dx import device_state
 
 
