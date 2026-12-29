@@ -14,6 +14,7 @@ modelled APIs have no effect outside memory the oracle already compares:
             FileTimeToLocalFileTime (UTC-local identity) / FileTimeToSystemTime (pure conversion),
             GetTimeZoneInformation (fixed UTC, coherent with the identity conversion),
             CreateFileA, ReadFile, WriteFile, SetFilePointer, GetFileSize, CloseHandle,
+            CreateFileMappingA, MapViewOfFile, UnmapViewOfFile (whole file, read-only: D3DX file loads),
             FindFirstFileA, FindNextFileA, FindClose, DeleteFileA, MoveFileA, GetFileAttributesA,
             CreateDirectoryA, SetCurrentDirectoryA, GetCurrentDirectoryA, GetLogicalDrives,
             GetDriveTypeA, GetFullPathNameA (path arithmetic on the run's current directory),
@@ -140,6 +141,14 @@ class _File:
     def __init__(self, data: bytes, sure: bool = False):
         self.data, self.pos = bytearray(data), 0
         self.sure = sure                             # files={<glob>!:...}: reads never fail
+
+
+class _FileMap(_File):
+    """A CreateFileMappingA handle."""
+
+
+class _FileView(_File):
+    """A MapViewOfFile address, in the handle table under that address."""
 
 
 from .spec import SizeFail   # noqa: E402
@@ -652,6 +661,50 @@ class ImportStubs:
         if p_high:
             self._write(p_high, bytes(4))
         return len(f.data), (h, self._norm(p_high))
+
+    def create_file_mapping(self, h, sec, protect, size_hi, size_lo, name):
+        """A read-only mapping of a whole file, as D3DX makes for its ...FromFile functions."""
+        logged = (h, self._norm(sec), protect, size_hi, size_lo, self._norm(name))
+        if protect != 2 or size_hi or size_lo or name:             # PAGE_READONLY, the file's size, unnamed
+            raise Unsupported(f"CreateFileMappingA protect {protect:#x} size {size_lo:#x} is not modelled")
+        f = self._file(h)
+        if f is None:
+            self.last_error = 6                      # ERROR_INVALID_HANDLE
+            return 0, logged
+        if not f.data:
+            self.last_error = 1006                   # ERROR_FILE_INVALID: an empty file cannot be mapped
+            return 0, logged
+        if not f.sure and self.read_rng.randrange(8) == 0:
+            self.last_error = 8                      # ERROR_NOT_ENOUGH_MEMORY
+            return 0, logged
+        m, self.next_file = self.next_file, self.next_file + 4
+        self.files[m] = _FileMap(f.data, f.sure)      # kept in the handle table, so CloseHandle takes it too
+        return m, logged
+
+    def map_view_of_file(self, m, access, offset_hi, offset_lo, size):
+        logged = (m, access, offset_hi, offset_lo, size)
+        if access != 4 or offset_hi or offset_lo or size:          # FILE_MAP_READ of all of it
+            raise Unsupported(f"MapViewOfFile access {access:#x} offset {offset_lo:#x} size {size:#x} is not modelled")
+        f = self.files.get(m)
+        if not isinstance(f, _FileMap):
+            self.last_error = 6
+            return 0, logged
+        p = 0 if not f.sure and self.read_rng.randrange(8) == 0 else self._alloc_bytes(bytes(f.data))
+        if not p:
+            self.last_error = 8
+            return 0, logged
+        del self.blocks[p]                           # not a heap block: HeapFree must not take it
+        self.files[p] = _FileView(f.data)            # valid until unmapped, whatever handles are closed
+        return p, logged
+
+    def unmap_view_of_file(self, p):
+        view = self.files.get(p)
+        if not isinstance(view, _FileView):
+            self.last_error = 487                    # ERROR_INVALID_ADDRESS
+            return 0, (self._norm(p),)
+        del self.files[p]
+        self._write(p, b"\xdd" * len(view.data))     # gone: whoever still reads it gets no file data
+        return 1, (self._norm(p),)
 
     def close_handle(self, h):
         if self._file(h) is not None:
@@ -1511,6 +1564,9 @@ STUBS = {
     "kernel32.dll!SetFilePointer": (4, ImportStubs.set_file_pointer),
     "kernel32.dll!GetFileSize": (2, ImportStubs.get_file_size),
     "kernel32.dll!CloseHandle": (1, ImportStubs.close_handle),
+    "kernel32.dll!CreateFileMappingA": (6, ImportStubs.create_file_mapping),
+    "kernel32.dll!MapViewOfFile": (5, ImportStubs.map_view_of_file),
+    "kernel32.dll!UnmapViewOfFile": (1, ImportStubs.unmap_view_of_file),
     "kernel32.dll!FindFirstFileA": (2, ImportStubs.find_first_file),
     "kernel32.dll!FindNextFileA": (2, ImportStubs.find_next_file),
     "kernel32.dll!FindClose": (1, ImportStubs.find_close),
