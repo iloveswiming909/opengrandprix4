@@ -25,4 +25,4 @@ void __cdecl ProgressWin_RefreshGuiAndBar(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0054fdde, ProgressWin_RefreshGuiAndBar, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9; gfields={0x0083e69e:nptr[16]:layout=box_0054fe11}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0054fdde, ProgressWin_RefreshGuiAndBar, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9; gfields={0x0083e69e:nptr[16]:layout=box_0054fe11}")

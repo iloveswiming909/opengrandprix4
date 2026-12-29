@@ -18,4 +18,4 @@ void __cdecl MenuHotkey_F12_ForceFullRedraw(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x0081e4fe) = 0u;
     *r = c;
 }
-GP4_IMPL(0x0053d6c8, MenuHotkey_F12_ForceFullRedraw, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_0054eaf7+links_0054eaf7; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0053d6c8, MenuHotkey_F12_ForceFullRedraw, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_0054eaf7+links_0054eaf7")

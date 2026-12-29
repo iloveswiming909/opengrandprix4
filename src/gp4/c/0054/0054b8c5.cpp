@@ -43,4 +43,4 @@ void __cdecl NetLink_KeepAliveIdle_Unreferenced(gp4::Regs* r) {
     GP4_GLOBAL(uint16_t, 0x007a9476) = 4u;
     *r = c;
 }
-GP4_IMPL(0x0054b8c5, NetLink_KeepAliveIdle_Unreferenced, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0054b978+mode_007aafd3; gfields={0x007aafd3:u8{=0,0xff,0xff,0xff}, 0x00b1bb4c:u32{=0}, 0x007a9476:u16{=0,0,1,4}, 0x00b1c8c8:u32{=1,2}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0054b8c5, NetLink_KeepAliveIdle_Unreferenced, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0054b978+mode_007aafd3; gfields={0x007aafd3:u8{=0,0xff,0xff,0xff}, 0x00b1bb4c:u32{=0}, 0x007a9476:u16{=0,0,1,4}, 0x00b1c8c8:u32{=1,2}}")

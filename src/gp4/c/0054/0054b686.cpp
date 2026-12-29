@@ -19,4 +19,4 @@ void __cdecl NetLink_SendBlock66d8be_HostToJoiner_CF(gp4::Regs* r) {
     gp4::call_regs(0x0054b10c, c);
     *r = c;
 }
-GP4_IMPL(0x0054b686, NetLink_SendBlock66d8be_HostToJoiner_CF, "regs(eax:u32, edx:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0054b686, NetLink_SendBlock66d8be_HostToJoiner_CF, "regs(eax:u32, edx:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

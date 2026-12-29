@@ -9,4 +9,4 @@ void __cdecl NetLink_SendHumanCarFlagsAndWait(gp4::Regs* r) {
     gp4::call_regs(0x0054ad8a, *r);
     gp4::call_regs(0x0054a2c3, *r);
 }
-GP4_IMPL(0x0054ad7f, NetLink_SendHumanCarFlagsAndWait, "regs(eax:u32, edx:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0043bcd4; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0054ad7f, NetLink_SendHumanCarFlagsAndWait, "regs(eax:u32, edx:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0043bcd4")

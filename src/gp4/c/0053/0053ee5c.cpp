@@ -13,4 +13,4 @@ void __cdecl MenuMouse_SetCursorGraphicCE_Normal(gp4::Regs* r) {
     gp4::call_regs(0x00549d12, c);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0053ee5c, MenuMouse_SetCursorGraphicCE_Normal, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0053ee5c, MenuMouse_SetCursorGraphicCE_Normal, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")

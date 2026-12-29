@@ -26,4 +26,4 @@ void __cdecl NetLink_SendSaveFileDescFromController(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x0054b6d5, NetLink_SendSaveFileDescFromController, "regs(eax:u32, edx:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0054b6d5, NetLink_SendSaveFileDescFromController, "regs(eax:u32, edx:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
