@@ -1,0 +1,40 @@
+{
+ "comment": "an animation script read by 0x004dfe90: item count, flag, one block per item with a keyword of the 15-entry table at 0x00662800 (stride 0x28), then count-1 tween integers. Keywords 0, 1, 2 and 12 do not use up an item, so they only appear in front of one that does. Names are single letters: A..J occur in the name tables of the spec, K..N never do",
+ "parts": [
+  {"dec": {"of": [0, 1, 1, 2, 3, 4, 5, 6]}, "as": "n"}, {"text": "\n"},
+  {"dec": [0, 1]}, {"text": "\n"},
+  {"repeat": "n", "parts": [
+   {"choice": [
+    [],
+    [],
+    [],
+    [{"cstr": "0x00662800", "stride": "0x28", "index": 0}, {"text": "\n"}, {"real": [-10, 300]}, {"text": " "}, {"real": [-10, 300]}, {"text": " "}, {"real": [-10, 300]}, {"text": " "}, {"real": [-10, 300]}, {"text": "\n"}],
+    [{"cstr": "0x00662800", "stride": "0x28", "index": 1}, {"text": "\n"}, {"text": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"]}, {"text": "\n"}],
+    [{"cstr": "0x00662800", "stride": "0x28", "index": 2}, {"text": "\n"}, {"text": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"]}, {"text": "\n"}],
+    [{"cstr": "0x00662800", "stride": "0x28", "index": 12}, {"text": "\n"}],
+    [{"choice": [[], [], [{"text": ["BOGUS", "NAME:", "AL_STARTS", "AL_"]}, {"text": "\n"}]]}]
+   ]},
+   {"choice": [
+    [{"cstr": "0x00662800", "stride": "0x28", "index": 3}, {"text": "\n"}, {"real": [-10, 300]}, {"text": " "}, {"real": [-10, 300]}, {"text": " "}, {"real": [-10, 300]}, {"text": " "}, {"real": [-10, 300]}, {"text": " "}, {"text": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N"]}],
+    [{"cstr": "0x00662800", "stride": "0x28", "index": 4}, {"text": "\n"}, {"real": [-10, 300]}, {"text": " "}, {"real": [-10, 300]}, {"text": " "}, {"real": [-10, 300]}, {"text": " "}, {"real": [-10, 300]}, {"text": " "}, {"text": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N"]}],
+    [{"cstr": "0x00662800", "stride": "0x28", "index": 5}, {"text": "\n"}, {"real": [-10, 300]}, {"text": " "}, {"real": [-10, 300]}, {"text": " "}, {"text": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N"]}, {"text": " "}, {"text": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N"]}, {"text": " "}, {"dec": [-5, 500]}],
+    [{"cstr": "0x00662800", "stride": "0x28", "index": 6}, {"text": "\n"}, {"text": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N"]}, {"text": " "}, {"text": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N"]}, {"text": " "}, {"dec": [-5, 500]}],
+    [{"cstr": "0x00662800", "stride": "0x28", "index": 7}, {"text": "\n"}, {"dec": {"of": [0, 7, 1000, 1065353216, 1078530011, -1055916032]}}, {"text": " "}, {"dec": [-5, 500]}, {"text": " "}, {"text": ["A", "B", "C", "K"]}, {"text": " "}, {"text": ["A", "B", "C", "K"]}, {"text": " "}, {"dec": [-5, 500]}],
+    [{"cstr": "0x00662800", "stride": "0x28", "index": 8}, {"text": "\n"}, {"text": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N"]}, {"text": " "}, {"text": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N"]}, {"text": " "}, {"dec": [-5, 500]}],
+    [{"cstr": "0x00662800", "stride": "0x28", "index": 9}, {"text": "\n"}, {"text": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N"]}, {"text": " "}, {"dec": [-5, 500]}],
+    [{"cstr": "0x00662800", "stride": "0x28", "index": 10}, {"text": "\n"}, {"real": [-10, 300]}, {"text": " "}, {"real": [-10, 300]}, {"text": " "}, {"real": [-10, 300]}, {"text": " "}, {"real": [-10, 300]}, {"text": " "}, {"text": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N"]}],
+    [{"cstr": "0x00662800", "stride": "0x28", "index": 11}, {"text": "\n"}, {"text": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N"]}],
+    [{"cstr": "0x00662800", "stride": "0x28", "index": 13}, {"text": "\n"}, {"real": [-10, 300]}, {"text": " "}, {"real": [-10, 300]}, {"text": " "}, {"real": [-10, 300]}, {"text": " "}, {"real": [-10, 300]}, {"text": " "}, {"text": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N"]}],
+    [{"cstr": "0x00662800", "stride": "0x28", "index": 14}, {"text": "\n"}, {"dec": [-5, 500]}, {"text": " "}, {"text": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N"]}]
+   ]},
+   {"text": ["\n", "\r\n"]}
+  ]},
+  {"choice": [
+   [{"repeat": "n", "parts": [{"dec": [0, 500]}, {"text": "\n"}]}],
+   [{"repeat": "n", "parts": [{"dec": [0, 500]}, {"text": "\n"}]}],
+   [{"repeat": "n", "parts": [{"dec": [0, 500]}, {"text": "\n"}]}],
+   [{"repeat": [0, 2], "parts": [{"dec": [0, 500]}, {"text": "\n"}]}],
+   [{"repeat": [0, 2], "parts": [{"dec": [0, 500]}, {"text": "\n"}]}, {"text": "END\n"}]
+  ]}
+ ]
+}
