@@ -10,8 +10,10 @@ From 27 December to 14:00 on 29 December, against `origin/main` (#211):
 - 155 functions accepted for the first time, 203,715 bytes. 65 of them are over 1,024 bytes (172,538 bytes), among them the largest,
   0x0049a1a0 (the car render pass).
 - 71 earlier accepts accepted again: the register group, the false matches (section 2) and two corrected sources (section 6).
-- GP4's code: 71.82% to 83.70% (1,436,281 of 1,715,976 bytes). 7,671 functions are verified, 406 wait for an in-game check.
-- Lane B's driver has not run since 27 December, 20:38: every accept since is Opus or the lead.
+- At the 29 December 14:00 snapshot GP4's code had gone from 71.82% to 83.70% (1,436,281 of 1,715,976 bytes). At the p11b checkpoint
+  (30 December, about 07:40) it is 85.61% (1,469,083 bytes): 7,731 functions are verified and 393 wait for an in-game check.
+- Lane B's driver had not run since 27 December, 20:38 at the 14:00 snapshot. It was restarted on 30 December after the stale
+  lease/duplicate-driver cleanup; the 30 December retry wave is recorded in section 3a.
 
 Owner decision of 26 December, recorded in `docs/WORKLOAD.md` section 8: until the deferrals are cleared, the
 lead also does the lane A and lane C work that holds up accepts. The `ITEMS.tsv` rows taken over say `lead`.
@@ -75,6 +77,39 @@ stop on their own inputs. 0x0046b1a0 (File_OpenFromWadOrDisk, 184 real states an
 
 **Outdated reasons.** 28 deferrals (12 KB) still named a blocker that had gone (file contents, GetFullPathNameA, allocation failures by
 size), and three had a waiver since 25 December that nobody had followed up with a try. All were requeued; most passed within a day.
+
+## 3a. Checkpoint p11b (30 December, about 08:00)
+
+The p11 side branches are together on `desktop/p11-cdecl15`; this is the merge checkpoint for `desktop/production-11`.
+
+- Ledger/export at the checkpoint: 7,731 accepted, 393 accepted-runtime, 415 deferred, 0 todo and five lane-B claims;
+  85.612% of game-code bytes. Since the 14:00 snapshot there are 47 distinct first-time accepts (28,774 bytes; seven
+  over 1,024 bytes, 14,672 bytes), plus the skip-sweep re-accepts. Ten of the first-time accepts came from lane B/OpenCode.
+- Items closed since the snapshot: 51 (all six stack-slot functions), 53 (liveness), 54 (uninitialised stack), 59 (dead argument
+  slots) and 60 (texture/render object graph). Item 57 has 21 of 23 accepted; only 0x0052fcbf and 0x00533765 remain. Item 52 has
+  12 of 14 accepted; 0x0052d897 and 0x005b6550 still wait for the menu state of item 55. Item 58's remaining real function is
+  0x00531cc2 (captured hot-lap save state/image).
+- Item 64's first sweep is complete: all 250 modelled-skip rechecks ran; 31 passed and no longer skip the API, 147 time out,
+  64 lack target-body coverage and 8 have another input/model verdict. The 219 non-passers are specs or in-game proof now, not
+  mechanical skip removal.
+- New oracle/runtime support after the snapshot: seeded registry values; a seeded CPUID/AC/ID processor environment; DirectSound
+  device enumeration with a usable device; composable environment pins (`env=`); live-register cdecl calls to 15 stack arguments;
+  and evidence-gated fixed-work callee bridges (`stubcall=` plus `specs/stubcalls.json`). The fixed-work bridge is narrow: it checks
+  the call sequence only and requires the spec to state the callee's register/memory effect.
+- Important accepts after the snapshot include 0x0044b400, 0x00489a10, 0x005c2b80, 0x004798b0, 0x005036f0, 0x004ffc90,
+  0x0054bf98, 0x00512f2a, 0x00456cb0, 0x0047ba80, 0x00509ca0, 0x00509d80, 0x004ff070 and 0x00500ec0. 0x00500ec0 is fully verified
+  (200/200 cases, 31/31 blocks, 23/24 directions); its accepted spec documents the supported-mode/menu-state correlation and the
+  fixed-work bridge over the core table rebuild, so it is a correct but deliberately narrow proof.
+- 0x005d09b0 was traced for item 61. The old "case 16 HeapAlloc" failure is resolver/input residue, not a case body: kinds
+  0x10-0x13, 0x16 and 0x17 jump straight to the exit. The best probe is 86/110 blocks and 57/80 branch directions; forced non-null
+  roots reach less, not more, because the generated control/screen/element/resource-cache graph is incoherent. Recorded cause:
+  input/model. Stop sites now named in the ledger: 0x005b7e53, 0x005b915e, 0x005bcd0b, 0x005cd063 and the 0x00b2e810 mesh-manager
+  path at 0x005d9473.
+- Lane B was restarted headless with the correct OpenCode and Devin CLI paths. Six callee-unblocked rows were requeued
+  (0x0053ed83, 0x0054beac, 0x00512fd1, 0x00512fe0, 0x00513c83 and 0x00512311). At the checkpoint 0x00512311 has been deferred again
+  on the menu dispatcher input (faults at 0x0053cde1); the other five are still with lane-B workers.
+- Verification for the checkpoint: the whole accepted set builds cleanly (8,126 objects, no warnings) and the unit suite passes
+  847 tests (8 skipped). One stale phase-6 substitution expectation was updated to the re-accepted nullptr form first.
 
 ## 4. What changed in the gates
 

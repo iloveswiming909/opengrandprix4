@@ -1,11 +1,11 @@
-## Now (2026-12-29, branch desktop/production-11)
+## Now (2026-12-30, branch desktop/production-11)
 
-Note `docs/SESSION-2026-12-27-desktop-p11.md`. Open items: `docs/ITEMS.tsv` (rows with lane `lead` are the lead's until the
-deferrals are cleared, owner 26 Dec). Checkpoint p11a: the 27 Dec full regress is triaged, liveness v20, file contents in specs
-(`files=`), the path, ini, heap, gdi32 and file-mapping models, the stack fill and per-path flags are merged. The unfinished
-functions went from 341 KB to about 151 KB; the cause table is in section 3 of the note. Next: Opus workers on the rest of the
-large functions; item 64 (accepted-runtime sources verified again without their skip); the owner's 30-minute capture run (steps
-in section 5 of the note); the full recheck needs three more nightlies.
+Note `docs/SESSION-2026-12-27-desktop-p11.md`; open items `docs/ITEMS.tsv`. Checkpoint p11b: the p11 side branches are together,
+85.61% of game-code bytes is verified, and items 51, 53, 54, 59 and 60 are closed. Item 57 has only 0x0052fcbf and 0x00533765 left;
+item 52 waits on the menu state (55); item 58 needs the hot-lap save state/image for 0x00531cc2. Item 64's mechanical skip sweep is
+done: 31 passes, 147 timeouts, 64 coverage inputs, 8 other input/model rows. Next: item 55/56 state models, item 61 large functions
+(0x005d09b0's cause is now input/model), item 63 AI-tick entry states, the owner's 30-minute capture run, and the lane-B retries of
+the six rows unblocked on 30 Dec.
 
 ## Open decisions (owner)
 

@@ -40,7 +40,7 @@ def counts(c: sqlite3.Connection) -> list[str]:
                                 sum(f.size between 257 and 512), sum(f.size>512)
                          from ledger l join functions f using(addr) where l.state='todo'""").fetchone()
     lines.append("- Todo by size: " + ", ".join(f"{n} {b}" for n, b in
-                 zip(["<=48", "49-128", "129-256", "257-512", ">512"], bands)) + " (size in bytes: count).")
+                 zip(["<=48", "49-128", "129-256", "257-512", ">512"], [n or 0 for n in bands])) + " (size in bytes: count).")
     names = c.execute("select count(*), sum(conf='confirmed') from names").fetchone()
     prop = c.execute("select count(*) from names_proposed where resolved=0").fetchone()[0]
     lines.append(f"- Names {names[0]} ({names[1] or 0} confirmed); {prop} proposals open.")

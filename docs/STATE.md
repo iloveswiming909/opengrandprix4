@@ -1,19 +1,19 @@
-# STATE (generated 2026-12-29 13:54 by `tools/state.py`; edit `docs/STATE.in.md`)
+# STATE (generated 2026-12-30 07:41 by `tools/state.py`; edit `docs/STATE.in.md`)
 
-- Ledger: accepted 7,671, accepted-runtime 406, deferred 433, todo 19, excluded 4,324; 83.701% of game code bytes.
-- Active goal `race`: todo 8, deferred 153, accepted 4,297.
-- Todo by size: <=48 1, 49-128 0, 129-256 7, 257-512 1, >512 10 (size in bytes: count).
-- Names 11278 (135 confirmed); 0 proposals open.
-- Last regress verdicts: pass 7492, fail 350, pass-pending-runtime 176.
+- Ledger: accepted 7,731, accepted-runtime 393, deferred 415, todo 0, excluded 4,324; 85.612% of game code bytes.
+- Active goal `race`: todo 0, deferred 141, accepted 4,320.
+- Todo by size: <=48 0, 49-128 0, 129-256 0, 257-512 0, >512 0 (size in bytes: count).
+- Names 11285 (135 confirmed); 0 proposals open.
+- Last regress verdicts: pass 7602, fail 378, pass-pending-runtime 143.
 
-## Now (2026-12-29, branch desktop/production-11)
+## Now (2026-12-30, branch desktop/production-11)
 
-Note `docs/SESSION-2026-12-27-desktop-p11.md`. Open items: `docs/ITEMS.tsv` (rows with lane `lead` are the lead's until the
-deferrals are cleared, owner 26 Dec). Checkpoint p11a: the 27 Dec full regress is triaged, liveness v20, file contents in specs
-(`files=`), the path, ini, heap, gdi32 and file-mapping models, the stack fill and per-path flags are merged. The unfinished
-functions went from 341 KB to about 151 KB; the cause table is in section 3 of the note. Next: Opus workers on the rest of the
-large functions; item 64 (accepted-runtime sources verified again without their skip); the owner's 30-minute capture run (steps
-in section 5 of the note); the full recheck needs three more nightlies.
+Note `docs/SESSION-2026-12-27-desktop-p11.md`; open items `docs/ITEMS.tsv`. Checkpoint p11b: the p11 side branches are together,
+85.61% of game-code bytes is verified, and items 51, 53, 54, 59 and 60 are closed. Item 57 has only 0x0052fcbf and 0x00533765 left;
+item 52 waits on the menu state (55); item 58 needs the hot-lap save state/image for 0x00531cc2. Item 64's mechanical skip sweep is
+done: 31 passes, 147 timeouts, 64 coverage inputs, 8 other input/model rows. Next: item 55/56 state models, item 61 large functions
+(0x005d09b0's cause is now input/model), item 63 AI-tick entry states, the owner's 30-minute capture run, and the lane-B retries of
+the six rows unblocked on 30 Dec.
 
 ## Open decisions (owner)
 

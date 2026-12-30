@@ -1,65 +1,56 @@
 {
-  "accepted_bytes": 1436281,
+  "accepted_bytes": 1469083,
   "active_goal": "race",
   "by_region": {
     "R1": {
       "accepted": 1876,
       "accepted-runtime": 3,
-      "deferred": 16,
-      "excluded": 3,
-      "todo": 1
+      "deferred": 17,
+      "excluded": 3
     },
     "R2": {
-      "accepted": 1775,
-      "accepted-runtime": 100,
-      "claimed": 10,
-      "deferred": 99,
-      "excluded": 546,
-      "todo": 10
+      "accepted": 1816,
+      "accepted-runtime": 87,
+      "deferred": 91,
+      "excluded": 546
     },
     "R3": {
-      "accepted": 2717,
+      "accepted": 2726,
       "accepted-runtime": 280,
-      "claimed": 3,
-      "deferred": 280,
-      "excluded": 268,
-      "todo": 5
+      "claimed": 5,
+      "deferred": 274,
+      "excluded": 268
     },
     "R5": {
-      "accepted": 1303,
+      "accepted": 1313,
       "accepted-runtime": 23,
-      "claimed": 2,
-      "deferred": 38,
-      "excluded": 345,
-      "todo": 3
+      "deferred": 33,
+      "excluded": 345
     },
     "R6": {
       "excluded": 667
     }
   },
   "by_state": {
-    "accepted": 7671,
-    "accepted-runtime": 406,
-    "claimed": 15,
-    "deferred": 433,
-    "excluded": 4324,
-    "todo": 19
+    "accepted": 7731,
+    "accepted-runtime": 393,
+    "claimed": 5,
+    "deferred": 415,
+    "excluded": 4324
   },
   "by_track": {
     "asm": {
-      "accepted": 1931,
+      "accepted": 1933,
       "accepted-runtime": 55,
-      "claimed": 1,
-      "deferred": 30,
+      "deferred": 29,
       "excluded": 873
     },
     "c": {
-      "accepted": 5740,
-      "accepted-runtime": 351,
-      "claimed": 14,
-      "deferred": 403,
-      "excluded": 956,
-      "todo": 19
+      "accepted": 5798,
+      "accepted-runtime": 338,
+      "claimed": 5,
+      "deferred": 386,
+      "excluded": 956
     }
   },
   "fence": [],
@@ -67,6 +58,6 @@
   "functions": 12868,
   "game_bytes": 1715976,
   "name_conflicts": 0,
-  "names": 11278,
-  "progress_pct": 83.701
+  "names": 11285,
+  "progress_pct": 85.612
 }
