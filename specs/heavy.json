@@ -59,10 +59,5 @@
   "cases": 2,
   "ni_cases": 0,
   "evidence": "Haze-table builder: four fixed phases, each an exact 0x100-entry loop ('cmp word [0x933a62],0x100') calling the accepted 0x0051ba4c; that callee is itself an exact four-level loop ('mov ecx,4; loop') around the accepted fixed 254-entry nearest-colour scan 0x0051b645. One valid original run is therefore 4096 nearest-colour scans; even two probe cases whose later divisors were zero took 111 s on 29 Dec, so the default 200 cases cannot fit the 3600 s wall. The only entry register input is the declared edx (the body writes only dl); eax, ecx, ebx, ebp, esi and edi are immediate or memory loads before use, no entry flags or stack bytes are read, and every other input is declared varied data or constant palette image data. The divisor bytes 0x933a66/67/68 must be nonzero because 0x0051baa8 uses them in idiv; the candidate domain pins them to nonzero values. Lead, 29 Dec."
- },
- "0x0052fcbf": {
-  "cases": 8,
-  "ni_cases": 1,
-  "evidence": "Advanced graphics-detail menu loop: every valid input runs the expensive graphics/menu frame pump twice (a loop-back selection, then the regenerated terminal selection) and the case-2/3 bodies call the calibration sweep. With rep-string acceleration one original run is about 1.1-1.4M instructions; the default 200 cases plus reconstruction runs would dominate a regression even though the first eight deterministic cases already reach 18/19 blocks and 11/12 branch directions (probe 30 Dec: 200/200 valid, same coverage; only the unreachable eax>=4 clamp 0x52fcee is missing because radio items write item_id-1, 0..3). All entry GPRs and arithmetic flags are declared and varied in the spec; the function has no stack arguments, so the single hidden-input check is the undeclared caller-stack probe. Input scripting is memory state, not extra hidden registers: the terminal/loop-back event pair, the persistent GUI control event at 0x00b2dd1c and the empty GUI channel table are declared gfields. Lead, 30 Dec."
  }
 }
