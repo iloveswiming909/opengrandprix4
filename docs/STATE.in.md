@@ -1,11 +1,14 @@
 ## Now (2026-12-30, branch desktop/production-11)
 
 Note `docs/SESSION-2026-12-27-desktop-p11.md`; open items `docs/ITEMS.tsv`. Checkpoint p11b: the p11 side branches are together,
-85.62% of game-code bytes is verified, and items 51, 53, 54, 59 and 60 are closed. Item 57 has only 0x0052fcbf and 0x00533765 left;
+85.62% of game-code bytes is verified, and items 51, 53, 54, 59 and 60 are closed. Item 57 is closed (0x0052fcbf, 30 Dec);
 item 52 waits on the menu state (55); item 58 needs the hot-lap save state/image for 0x00531cc2. Item 64's mechanical skip sweep is
 done: 31 passes, 147 timeouts, 64 coverage inputs, 8 other input/model rows. Next: item 55/56 state models, item 61 large functions
 (0x005d09b0's cause is now input/model), item 63 AI-tick entry states, the owner's 30-minute capture run, and the lane-B retries of
 the rows unblocked on 30 Dec (0x0054beac is now accepted; one remains claimed, two need second passes).
+
+Regress of 30 Dec: 28 failures in 1,624 run (note section 8); 12 spec repairs are left, first the seven functions that need the
+texture-manager state. Side branch desktop/p11-cdecl15 (emulator speed-up, item 57, five repairs) is ready to merge into production-11.
 
 ## Open decisions (owner)
 

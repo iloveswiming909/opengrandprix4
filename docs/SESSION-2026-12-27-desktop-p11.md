@@ -228,3 +228,26 @@ Window 2026-12-27T00:00:00+00:00 to now (UTC). Counted from the transcripts by `
 | **all** | | 54 | | | | | | 275,639.6K | 5,104.4K | 63,960.2K | 1,184.4K |
 
 Workers without a JSON summary (counted, 0 accepts): p11o08, p11o24.
+
+## 8. Regress of 30 December, and item 57
+
+The nightly ran 1,624 of 6,230 changed functions before its 4-hour limit: 1,560 pass, 36 pending in-game, 28 fail. No failure in the
+table below is a proven wrong reconstruction.
+
+| Failures | Cause | State |
+|---|---|---|
+| 0x00456cb0, 0x0047ba80, 0x004ff070, 0x004ffc90, 0x005036f0, 0x00509ca0, 0x00509d80, 0x00512f2a, 0x0051b814, 0x0054bf98 | "expected one source, found 0": accepted in the shared ledger, source not in the main tree yet | all ten pass on the side branch; 0x00509d80 took 1,714 s against its 1,800 s limit, so it may time out in a loaded nightly |
+| 0x00504da0 | stack-fill mismatch on uninitialised display modes; fixed by 52ea077d | passes |
+| 0x00478120, 0x00501260, 0x00500d30 | the settings writer needs more than the default instruction budget | repaired, 200/200 |
+| 0x00477cf0 | level tables and 0x00a662dc never varied | repaired, 200/200, full coverage |
+| 0x005069d0 | SetParameters is modelled now and needs a valid DIEFFECT at 0x00ae696c | repaired, 200/200, full coverage |
+| 0x00470c50, 0x0048d600, 0x00495d70, 0x004a7c00, 0x004accc0, 0x004bceb0, 0x004fcdb0 | GetFullPathNameA is modelled now, so the original runs on into the texture and buffer managers (0x0044f0a0, 0x0044f220, 0x0044f5f0, 0x00450370, 0x00450710) without their state | open: give them those functions' accepted manager inputs and remove the skip |
+| 0x0046ca60, 0x0046c3f0 | timeouts under 0x0045a2c0/0x0045a330 | open: bound the loop inputs |
+| 0x00458320 | faults in 0x004569d0 (0x00456a5d) | open: needs that function's file input |
+| 0x004623a0 | mip and size branches never reached | open: coverage |
+| 0x00506d30 | IDirectPlayLobby3A::CreateCompoundAddress is not modelled | open: model |
+
+Item 57 is closed. 0x0052fcbf passes 200/200, 18 of 19 blocks and 11 of 12 directions. Its inputs script two passes through the menu, so
+cases 2 and 3 run and the loop then leaves; the clamp for a selection above 3 is not reached. 6,163 bytes it reads are never varied.
+The emulator now runs `rep movs/stos/lods` as one operation (tests in `tests/test_emu_soundness.py`); being a gp4re change, it alters
+every fingerprint, so the next nightly will list all functions as changed.
