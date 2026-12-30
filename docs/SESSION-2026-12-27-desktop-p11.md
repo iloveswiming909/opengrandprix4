@@ -111,6 +111,16 @@ The p11 side branches are together on `desktop/p11-cdecl15`; this is the merge c
 - Verification for the checkpoint: the whole accepted set builds cleanly (8,126 objects, no warnings) and the unit suite passes
   847 tests (8 skipped). One stale phase-6 substitution expectation was updated to the re-accepted nullptr form first.
 
+### Post-checkpoint lane-B harvest (30 December, about 08:30)
+
+- 0x0054beac is accepted after all: the missing piece was only GetSystemInfo. The oracle now writes a fixed x86 SYSTEM_INFO,
+  the worker candidate was retried without its three Win32 skips, and it passes 200/200 cases with 4/4 blocks and 2/2 directions.
+- 0x00513c83 was deferred again on the save-stream input state (the packer fault at 0x00512c87). 0x00512fe0 and 0x0053ed83 hit
+  the free-model worker's 30-minute cap and need a second pass; 0x00512fd1 is still a lane-B claim. The save wrapper probes need
+  the accepted packer's input layouts, not ad hoc small output buffers: with those layouts composed, the lead's first probe case of
+  0x00512fe0 is valid and reaches its whole one-block body. A stale orphaned probe of 0x0053ed83 from the timed-out first worker
+  was killed.
+
 ## 4. What changed in the gates
 
 | Item | Change |
