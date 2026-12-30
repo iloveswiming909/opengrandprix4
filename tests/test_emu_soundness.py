@@ -427,6 +427,60 @@ class OracleSoundnessTests(unittest.TestCase):
         self.assertEqual(result.status, "ok")
         self.assertEqual(result.flags & 0x8D5, 0x010)   # AF set, CF/PF/ZF/SF/OF clear (0x10 = 0x0f + 1)
 
+    def test_rep_string_acceleration_keeps_copy_fill_load_semantics(self):
+        from gp4re.emu import SCRATCH
+
+        game, _ = images(bytes.fromhex("b904000000f3a5c3"), b"\xc3")
+        machine = Machine(game, None, fpucw=0x037F)
+        machine.reset()
+        machine.uc.mem_write(SCRATCH, bytes(range(16)))
+        result = machine.call(TARGET, regs={"esi": SCRATCH, "edi": SCRATCH + 0x100}, stack=b"", st_in=[],
+                              n_st_out=0, capture_flags=True, maxinsn=100)
+        self.assertEqual(result.status, "ok")
+        self.assertEqual(bytes(machine.uc.mem_read(SCRATCH + 0x100, 16)), bytes(range(16)))
+        self.assertEqual(result.regs["ecx"], 0)
+        self.assertEqual(result.regs["esi"], SCRATCH + 16)
+        self.assertEqual(result.regs["edi"], SCRATCH + 0x110)
+
+        game, _ = images(bytes.fromhex("b908000000fdf3a4c3"), b"\xc3")
+        machine = Machine(game, None, fpucw=0x037F)
+        machine.reset()
+        machine.uc.mem_write(SCRATCH, bytes(range(16)))
+        result = machine.call(TARGET, regs={"esi": SCRATCH + 7, "edi": SCRATCH + 0x107}, stack=b"", st_in=[],
+                              n_st_out=0, capture_flags=True, maxinsn=100)
+        self.assertEqual(result.status, "ok")
+        self.assertEqual(bytes(machine.uc.mem_read(SCRATCH + 0x100, 8)), bytes(range(8)))
+        self.assertEqual(result.regs["esi"], SCRATCH - 1)
+        self.assertEqual(result.regs["edi"], SCRATCH + 0xff)
+
+        game, _ = images(bytes.fromhex("b908000000f3a4c3"), b"\xc3")
+        machine = Machine(game, None, fpucw=0x037F)
+        machine.reset()
+        machine.uc.mem_write(SCRATCH, bytes(range(16)))
+        result = machine.call(TARGET, regs={"esi": SCRATCH, "edi": SCRATCH + 1}, stack=b"", st_in=[],
+                              n_st_out=0, capture_flags=True, maxinsn=100)
+        self.assertEqual(result.status, "ok")
+        self.assertEqual(bytes(machine.uc.mem_read(SCRATCH, 9)), bytes([0]) * 9)
+
+        game, _ = images(bytes.fromhex("b90300000066f3abc3"), b"\xc3")
+        machine = Machine(game, None, fpucw=0x037F)
+        machine.reset()
+        result = machine.call(TARGET, regs={"eax": 0x12345678, "edi": SCRATCH + 0x200}, stack=b"", st_in=[],
+                              n_st_out=0, capture_flags=True, maxinsn=100)
+        self.assertEqual(result.status, "ok")
+        self.assertEqual(bytes(machine.uc.mem_read(SCRATCH + 0x200, 6)), bytes.fromhex("785678567856"))
+        self.assertEqual(result.regs["edi"], SCRATCH + 0x206)
+
+        game, _ = images(bytes.fromhex("b903000000f3acc3"), b"\xc3")
+        machine = Machine(game, None, fpucw=0x037F)
+        machine.reset()
+        machine.uc.mem_write(SCRATCH, bytes([0x11, 0x22, 0x33]))
+        result = machine.call(TARGET, regs={"eax": 0x44556677, "esi": SCRATCH}, stack=b"", st_in=[],
+                              n_st_out=0, capture_flags=True, maxinsn=100)
+        self.assertEqual(result.status, "ok")
+        self.assertEqual(result.regs["eax"], 0x44556633)
+        self.assertEqual(result.regs["esi"], SCRATCH + 3)
+
     def test_original_operand_code_refs_are_function_starts_only(self):
         from gp4re.shape import original_code_refs
         # mov esi,0x402000; add esi,0x403000; mov edi,0x401800; ret

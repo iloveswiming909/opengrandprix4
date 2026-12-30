@@ -1,0 +1,11 @@
+{
+ "_evidence": "Backing store for the initialised 8 MiB GP4 handle heap used by the advanced graphics-detail menu probes. The handle-heap descriptor at 0x00829868 names this block as +0x10 size / +0x14 base. The final dword is a layout self-reference plus the capacity, letting corr copy base+size into the heap limit 0x0082fcb0; it is never part of the valid allocation range.",
+ "size": "0x800000",
+ "fields": [
+  {
+   "off": "0x7ffffc",
+   "type": "self",
+   "bias": "0x800000"
+  }
+ ]
+}

@@ -1,5 +1,5 @@
 {
- "_evidence": "Free-node pool of the sorted draw list, for callers that insert SEVERAL entries per call (0x52822a calls 0x549db9 once per live animation slot, up to 8 times). 0x549d81 builds the pool: 'mov edi,0x831d89; mov [0x831d85],edi' then 255 x 'mov [edi],edi+0x14; add edi,0x14' and a null last link, i.e. 256 linked 0x14-byte nodes at 0x831d89; 0x549db9 pops 'mov edi,[0x831d85]; mov edx,[edi]; mov [0x831d85],edx' whenever the count [0x831d7d] is below 0x100, so the free list always has 0x100-count valid nodes. list_00549db9 gives the head one random 0x14-byte buffer, whose random +0 link faults on the second pop (fault@0x549dfe). Here (compose AFTER list_00549db9; it keeps the count and the used-list head) the head points into the real pool at node 0..7 and nodes 0..15 carry their builder links (node k +0 = 0x831d89+(k+1)*0x14), so at least 9 distinct, acyclic free nodes follow the head: every pop of up to 8 inserts is valid. Nodes +4..+0x10 are written by the insert before the list walk reads +8. Values are the addresses 0x549d81 itself computes (not image bytes).",
+ "_evidence": "Free-node pool of the sorted draw list, for callers that insert many entries per call. 0x549d81 builds the pool: count [0x831d7d]=0, used head [0x831d81]=0, free head [0x831d85]=0x831d89, then node k's +0 link is 0x831d89+(k+1)*0x14 for k=0..254 and node 255's link is 0. 0x549db9 pops 'mov edi,[0x831d85]; mov edx,[edi]; mov [0x831d85],edx' whenever the count is below 0x100. Compose AFTER list_00549db9: it overrides the free-head scalar and supplies the full acyclic builder chain in the static 0x14-byte node array, so a menu draw can insert dozens of rectangles before the post-draw reset. The links are exactly the addresses 0x549d81 itself writes, not image bytes.",
  "globals": [
   {
    "addr": "0x00831d85",
@@ -121,6 +121,1686 @@
    "type": "u32",
    "values": [
     "0x831ec9"
+   ]
+  },
+  {
+   "addr": "0x831ec9",
+   "type": "u32",
+   "values": [
+    "0x831edd"
+   ]
+  },
+  {
+   "addr": "0x831edd",
+   "type": "u32",
+   "values": [
+    "0x831ef1"
+   ]
+  },
+  {
+   "addr": "0x831ef1",
+   "type": "u32",
+   "values": [
+    "0x831f05"
+   ]
+  },
+  {
+   "addr": "0x831f05",
+   "type": "u32",
+   "values": [
+    "0x831f19"
+   ]
+  },
+  {
+   "addr": "0x831f19",
+   "type": "u32",
+   "values": [
+    "0x831f2d"
+   ]
+  },
+  {
+   "addr": "0x831f2d",
+   "type": "u32",
+   "values": [
+    "0x831f41"
+   ]
+  },
+  {
+   "addr": "0x831f41",
+   "type": "u32",
+   "values": [
+    "0x831f55"
+   ]
+  },
+  {
+   "addr": "0x831f55",
+   "type": "u32",
+   "values": [
+    "0x831f69"
+   ]
+  },
+  {
+   "addr": "0x831f69",
+   "type": "u32",
+   "values": [
+    "0x831f7d"
+   ]
+  },
+  {
+   "addr": "0x831f7d",
+   "type": "u32",
+   "values": [
+    "0x831f91"
+   ]
+  },
+  {
+   "addr": "0x831f91",
+   "type": "u32",
+   "values": [
+    "0x831fa5"
+   ]
+  },
+  {
+   "addr": "0x831fa5",
+   "type": "u32",
+   "values": [
+    "0x831fb9"
+   ]
+  },
+  {
+   "addr": "0x831fb9",
+   "type": "u32",
+   "values": [
+    "0x831fcd"
+   ]
+  },
+  {
+   "addr": "0x831fcd",
+   "type": "u32",
+   "values": [
+    "0x831fe1"
+   ]
+  },
+  {
+   "addr": "0x831fe1",
+   "type": "u32",
+   "values": [
+    "0x831ff5"
+   ]
+  },
+  {
+   "addr": "0x831ff5",
+   "type": "u32",
+   "values": [
+    "0x832009"
+   ]
+  },
+  {
+   "addr": "0x832009",
+   "type": "u32",
+   "values": [
+    "0x83201d"
+   ]
+  },
+  {
+   "addr": "0x83201d",
+   "type": "u32",
+   "values": [
+    "0x832031"
+   ]
+  },
+  {
+   "addr": "0x832031",
+   "type": "u32",
+   "values": [
+    "0x832045"
+   ]
+  },
+  {
+   "addr": "0x832045",
+   "type": "u32",
+   "values": [
+    "0x832059"
+   ]
+  },
+  {
+   "addr": "0x832059",
+   "type": "u32",
+   "values": [
+    "0x83206d"
+   ]
+  },
+  {
+   "addr": "0x83206d",
+   "type": "u32",
+   "values": [
+    "0x832081"
+   ]
+  },
+  {
+   "addr": "0x832081",
+   "type": "u32",
+   "values": [
+    "0x832095"
+   ]
+  },
+  {
+   "addr": "0x832095",
+   "type": "u32",
+   "values": [
+    "0x8320a9"
+   ]
+  },
+  {
+   "addr": "0x8320a9",
+   "type": "u32",
+   "values": [
+    "0x8320bd"
+   ]
+  },
+  {
+   "addr": "0x8320bd",
+   "type": "u32",
+   "values": [
+    "0x8320d1"
+   ]
+  },
+  {
+   "addr": "0x8320d1",
+   "type": "u32",
+   "values": [
+    "0x8320e5"
+   ]
+  },
+  {
+   "addr": "0x8320e5",
+   "type": "u32",
+   "values": [
+    "0x8320f9"
+   ]
+  },
+  {
+   "addr": "0x8320f9",
+   "type": "u32",
+   "values": [
+    "0x83210d"
+   ]
+  },
+  {
+   "addr": "0x83210d",
+   "type": "u32",
+   "values": [
+    "0x832121"
+   ]
+  },
+  {
+   "addr": "0x832121",
+   "type": "u32",
+   "values": [
+    "0x832135"
+   ]
+  },
+  {
+   "addr": "0x832135",
+   "type": "u32",
+   "values": [
+    "0x832149"
+   ]
+  },
+  {
+   "addr": "0x832149",
+   "type": "u32",
+   "values": [
+    "0x83215d"
+   ]
+  },
+  {
+   "addr": "0x83215d",
+   "type": "u32",
+   "values": [
+    "0x832171"
+   ]
+  },
+  {
+   "addr": "0x832171",
+   "type": "u32",
+   "values": [
+    "0x832185"
+   ]
+  },
+  {
+   "addr": "0x832185",
+   "type": "u32",
+   "values": [
+    "0x832199"
+   ]
+  },
+  {
+   "addr": "0x832199",
+   "type": "u32",
+   "values": [
+    "0x8321ad"
+   ]
+  },
+  {
+   "addr": "0x8321ad",
+   "type": "u32",
+   "values": [
+    "0x8321c1"
+   ]
+  },
+  {
+   "addr": "0x8321c1",
+   "type": "u32",
+   "values": [
+    "0x8321d5"
+   ]
+  },
+  {
+   "addr": "0x8321d5",
+   "type": "u32",
+   "values": [
+    "0x8321e9"
+   ]
+  },
+  {
+   "addr": "0x8321e9",
+   "type": "u32",
+   "values": [
+    "0x8321fd"
+   ]
+  },
+  {
+   "addr": "0x8321fd",
+   "type": "u32",
+   "values": [
+    "0x832211"
+   ]
+  },
+  {
+   "addr": "0x832211",
+   "type": "u32",
+   "values": [
+    "0x832225"
+   ]
+  },
+  {
+   "addr": "0x832225",
+   "type": "u32",
+   "values": [
+    "0x832239"
+   ]
+  },
+  {
+   "addr": "0x832239",
+   "type": "u32",
+   "values": [
+    "0x83224d"
+   ]
+  },
+  {
+   "addr": "0x83224d",
+   "type": "u32",
+   "values": [
+    "0x832261"
+   ]
+  },
+  {
+   "addr": "0x832261",
+   "type": "u32",
+   "values": [
+    "0x832275"
+   ]
+  },
+  {
+   "addr": "0x832275",
+   "type": "u32",
+   "values": [
+    "0x832289"
+   ]
+  },
+  {
+   "addr": "0x832289",
+   "type": "u32",
+   "values": [
+    "0x83229d"
+   ]
+  },
+  {
+   "addr": "0x83229d",
+   "type": "u32",
+   "values": [
+    "0x8322b1"
+   ]
+  },
+  {
+   "addr": "0x8322b1",
+   "type": "u32",
+   "values": [
+    "0x8322c5"
+   ]
+  },
+  {
+   "addr": "0x8322c5",
+   "type": "u32",
+   "values": [
+    "0x8322d9"
+   ]
+  },
+  {
+   "addr": "0x8322d9",
+   "type": "u32",
+   "values": [
+    "0x8322ed"
+   ]
+  },
+  {
+   "addr": "0x8322ed",
+   "type": "u32",
+   "values": [
+    "0x832301"
+   ]
+  },
+  {
+   "addr": "0x832301",
+   "type": "u32",
+   "values": [
+    "0x832315"
+   ]
+  },
+  {
+   "addr": "0x832315",
+   "type": "u32",
+   "values": [
+    "0x832329"
+   ]
+  },
+  {
+   "addr": "0x832329",
+   "type": "u32",
+   "values": [
+    "0x83233d"
+   ]
+  },
+  {
+   "addr": "0x83233d",
+   "type": "u32",
+   "values": [
+    "0x832351"
+   ]
+  },
+  {
+   "addr": "0x832351",
+   "type": "u32",
+   "values": [
+    "0x832365"
+   ]
+  },
+  {
+   "addr": "0x832365",
+   "type": "u32",
+   "values": [
+    "0x832379"
+   ]
+  },
+  {
+   "addr": "0x832379",
+   "type": "u32",
+   "values": [
+    "0x83238d"
+   ]
+  },
+  {
+   "addr": "0x83238d",
+   "type": "u32",
+   "values": [
+    "0x8323a1"
+   ]
+  },
+  {
+   "addr": "0x8323a1",
+   "type": "u32",
+   "values": [
+    "0x8323b5"
+   ]
+  },
+  {
+   "addr": "0x8323b5",
+   "type": "u32",
+   "values": [
+    "0x8323c9"
+   ]
+  },
+  {
+   "addr": "0x8323c9",
+   "type": "u32",
+   "values": [
+    "0x8323dd"
+   ]
+  },
+  {
+   "addr": "0x8323dd",
+   "type": "u32",
+   "values": [
+    "0x8323f1"
+   ]
+  },
+  {
+   "addr": "0x8323f1",
+   "type": "u32",
+   "values": [
+    "0x832405"
+   ]
+  },
+  {
+   "addr": "0x832405",
+   "type": "u32",
+   "values": [
+    "0x832419"
+   ]
+  },
+  {
+   "addr": "0x832419",
+   "type": "u32",
+   "values": [
+    "0x83242d"
+   ]
+  },
+  {
+   "addr": "0x83242d",
+   "type": "u32",
+   "values": [
+    "0x832441"
+   ]
+  },
+  {
+   "addr": "0x832441",
+   "type": "u32",
+   "values": [
+    "0x832455"
+   ]
+  },
+  {
+   "addr": "0x832455",
+   "type": "u32",
+   "values": [
+    "0x832469"
+   ]
+  },
+  {
+   "addr": "0x832469",
+   "type": "u32",
+   "values": [
+    "0x83247d"
+   ]
+  },
+  {
+   "addr": "0x83247d",
+   "type": "u32",
+   "values": [
+    "0x832491"
+   ]
+  },
+  {
+   "addr": "0x832491",
+   "type": "u32",
+   "values": [
+    "0x8324a5"
+   ]
+  },
+  {
+   "addr": "0x8324a5",
+   "type": "u32",
+   "values": [
+    "0x8324b9"
+   ]
+  },
+  {
+   "addr": "0x8324b9",
+   "type": "u32",
+   "values": [
+    "0x8324cd"
+   ]
+  },
+  {
+   "addr": "0x8324cd",
+   "type": "u32",
+   "values": [
+    "0x8324e1"
+   ]
+  },
+  {
+   "addr": "0x8324e1",
+   "type": "u32",
+   "values": [
+    "0x8324f5"
+   ]
+  },
+  {
+   "addr": "0x8324f5",
+   "type": "u32",
+   "values": [
+    "0x832509"
+   ]
+  },
+  {
+   "addr": "0x832509",
+   "type": "u32",
+   "values": [
+    "0x83251d"
+   ]
+  },
+  {
+   "addr": "0x83251d",
+   "type": "u32",
+   "values": [
+    "0x832531"
+   ]
+  },
+  {
+   "addr": "0x832531",
+   "type": "u32",
+   "values": [
+    "0x832545"
+   ]
+  },
+  {
+   "addr": "0x832545",
+   "type": "u32",
+   "values": [
+    "0x832559"
+   ]
+  },
+  {
+   "addr": "0x832559",
+   "type": "u32",
+   "values": [
+    "0x83256d"
+   ]
+  },
+  {
+   "addr": "0x83256d",
+   "type": "u32",
+   "values": [
+    "0x832581"
+   ]
+  },
+  {
+   "addr": "0x832581",
+   "type": "u32",
+   "values": [
+    "0x832595"
+   ]
+  },
+  {
+   "addr": "0x832595",
+   "type": "u32",
+   "values": [
+    "0x8325a9"
+   ]
+  },
+  {
+   "addr": "0x8325a9",
+   "type": "u32",
+   "values": [
+    "0x8325bd"
+   ]
+  },
+  {
+   "addr": "0x8325bd",
+   "type": "u32",
+   "values": [
+    "0x8325d1"
+   ]
+  },
+  {
+   "addr": "0x8325d1",
+   "type": "u32",
+   "values": [
+    "0x8325e5"
+   ]
+  },
+  {
+   "addr": "0x8325e5",
+   "type": "u32",
+   "values": [
+    "0x8325f9"
+   ]
+  },
+  {
+   "addr": "0x8325f9",
+   "type": "u32",
+   "values": [
+    "0x83260d"
+   ]
+  },
+  {
+   "addr": "0x83260d",
+   "type": "u32",
+   "values": [
+    "0x832621"
+   ]
+  },
+  {
+   "addr": "0x832621",
+   "type": "u32",
+   "values": [
+    "0x832635"
+   ]
+  },
+  {
+   "addr": "0x832635",
+   "type": "u32",
+   "values": [
+    "0x832649"
+   ]
+  },
+  {
+   "addr": "0x832649",
+   "type": "u32",
+   "values": [
+    "0x83265d"
+   ]
+  },
+  {
+   "addr": "0x83265d",
+   "type": "u32",
+   "values": [
+    "0x832671"
+   ]
+  },
+  {
+   "addr": "0x832671",
+   "type": "u32",
+   "values": [
+    "0x832685"
+   ]
+  },
+  {
+   "addr": "0x832685",
+   "type": "u32",
+   "values": [
+    "0x832699"
+   ]
+  },
+  {
+   "addr": "0x832699",
+   "type": "u32",
+   "values": [
+    "0x8326ad"
+   ]
+  },
+  {
+   "addr": "0x8326ad",
+   "type": "u32",
+   "values": [
+    "0x8326c1"
+   ]
+  },
+  {
+   "addr": "0x8326c1",
+   "type": "u32",
+   "values": [
+    "0x8326d5"
+   ]
+  },
+  {
+   "addr": "0x8326d5",
+   "type": "u32",
+   "values": [
+    "0x8326e9"
+   ]
+  },
+  {
+   "addr": "0x8326e9",
+   "type": "u32",
+   "values": [
+    "0x8326fd"
+   ]
+  },
+  {
+   "addr": "0x8326fd",
+   "type": "u32",
+   "values": [
+    "0x832711"
+   ]
+  },
+  {
+   "addr": "0x832711",
+   "type": "u32",
+   "values": [
+    "0x832725"
+   ]
+  },
+  {
+   "addr": "0x832725",
+   "type": "u32",
+   "values": [
+    "0x832739"
+   ]
+  },
+  {
+   "addr": "0x832739",
+   "type": "u32",
+   "values": [
+    "0x83274d"
+   ]
+  },
+  {
+   "addr": "0x83274d",
+   "type": "u32",
+   "values": [
+    "0x832761"
+   ]
+  },
+  {
+   "addr": "0x832761",
+   "type": "u32",
+   "values": [
+    "0x832775"
+   ]
+  },
+  {
+   "addr": "0x832775",
+   "type": "u32",
+   "values": [
+    "0x832789"
+   ]
+  },
+  {
+   "addr": "0x832789",
+   "type": "u32",
+   "values": [
+    "0x83279d"
+   ]
+  },
+  {
+   "addr": "0x83279d",
+   "type": "u32",
+   "values": [
+    "0x8327b1"
+   ]
+  },
+  {
+   "addr": "0x8327b1",
+   "type": "u32",
+   "values": [
+    "0x8327c5"
+   ]
+  },
+  {
+   "addr": "0x8327c5",
+   "type": "u32",
+   "values": [
+    "0x8327d9"
+   ]
+  },
+  {
+   "addr": "0x8327d9",
+   "type": "u32",
+   "values": [
+    "0x8327ed"
+   ]
+  },
+  {
+   "addr": "0x8327ed",
+   "type": "u32",
+   "values": [
+    "0x832801"
+   ]
+  },
+  {
+   "addr": "0x832801",
+   "type": "u32",
+   "values": [
+    "0x832815"
+   ]
+  },
+  {
+   "addr": "0x832815",
+   "type": "u32",
+   "values": [
+    "0x832829"
+   ]
+  },
+  {
+   "addr": "0x832829",
+   "type": "u32",
+   "values": [
+    "0x83283d"
+   ]
+  },
+  {
+   "addr": "0x83283d",
+   "type": "u32",
+   "values": [
+    "0x832851"
+   ]
+  },
+  {
+   "addr": "0x832851",
+   "type": "u32",
+   "values": [
+    "0x832865"
+   ]
+  },
+  {
+   "addr": "0x832865",
+   "type": "u32",
+   "values": [
+    "0x832879"
+   ]
+  },
+  {
+   "addr": "0x832879",
+   "type": "u32",
+   "values": [
+    "0x83288d"
+   ]
+  },
+  {
+   "addr": "0x83288d",
+   "type": "u32",
+   "values": [
+    "0x8328a1"
+   ]
+  },
+  {
+   "addr": "0x8328a1",
+   "type": "u32",
+   "values": [
+    "0x8328b5"
+   ]
+  },
+  {
+   "addr": "0x8328b5",
+   "type": "u32",
+   "values": [
+    "0x8328c9"
+   ]
+  },
+  {
+   "addr": "0x8328c9",
+   "type": "u32",
+   "values": [
+    "0x8328dd"
+   ]
+  },
+  {
+   "addr": "0x8328dd",
+   "type": "u32",
+   "values": [
+    "0x8328f1"
+   ]
+  },
+  {
+   "addr": "0x8328f1",
+   "type": "u32",
+   "values": [
+    "0x832905"
+   ]
+  },
+  {
+   "addr": "0x832905",
+   "type": "u32",
+   "values": [
+    "0x832919"
+   ]
+  },
+  {
+   "addr": "0x832919",
+   "type": "u32",
+   "values": [
+    "0x83292d"
+   ]
+  },
+  {
+   "addr": "0x83292d",
+   "type": "u32",
+   "values": [
+    "0x832941"
+   ]
+  },
+  {
+   "addr": "0x832941",
+   "type": "u32",
+   "values": [
+    "0x832955"
+   ]
+  },
+  {
+   "addr": "0x832955",
+   "type": "u32",
+   "values": [
+    "0x832969"
+   ]
+  },
+  {
+   "addr": "0x832969",
+   "type": "u32",
+   "values": [
+    "0x83297d"
+   ]
+  },
+  {
+   "addr": "0x83297d",
+   "type": "u32",
+   "values": [
+    "0x832991"
+   ]
+  },
+  {
+   "addr": "0x832991",
+   "type": "u32",
+   "values": [
+    "0x8329a5"
+   ]
+  },
+  {
+   "addr": "0x8329a5",
+   "type": "u32",
+   "values": [
+    "0x8329b9"
+   ]
+  },
+  {
+   "addr": "0x8329b9",
+   "type": "u32",
+   "values": [
+    "0x8329cd"
+   ]
+  },
+  {
+   "addr": "0x8329cd",
+   "type": "u32",
+   "values": [
+    "0x8329e1"
+   ]
+  },
+  {
+   "addr": "0x8329e1",
+   "type": "u32",
+   "values": [
+    "0x8329f5"
+   ]
+  },
+  {
+   "addr": "0x8329f5",
+   "type": "u32",
+   "values": [
+    "0x832a09"
+   ]
+  },
+  {
+   "addr": "0x832a09",
+   "type": "u32",
+   "values": [
+    "0x832a1d"
+   ]
+  },
+  {
+   "addr": "0x832a1d",
+   "type": "u32",
+   "values": [
+    "0x832a31"
+   ]
+  },
+  {
+   "addr": "0x832a31",
+   "type": "u32",
+   "values": [
+    "0x832a45"
+   ]
+  },
+  {
+   "addr": "0x832a45",
+   "type": "u32",
+   "values": [
+    "0x832a59"
+   ]
+  },
+  {
+   "addr": "0x832a59",
+   "type": "u32",
+   "values": [
+    "0x832a6d"
+   ]
+  },
+  {
+   "addr": "0x832a6d",
+   "type": "u32",
+   "values": [
+    "0x832a81"
+   ]
+  },
+  {
+   "addr": "0x832a81",
+   "type": "u32",
+   "values": [
+    "0x832a95"
+   ]
+  },
+  {
+   "addr": "0x832a95",
+   "type": "u32",
+   "values": [
+    "0x832aa9"
+   ]
+  },
+  {
+   "addr": "0x832aa9",
+   "type": "u32",
+   "values": [
+    "0x832abd"
+   ]
+  },
+  {
+   "addr": "0x832abd",
+   "type": "u32",
+   "values": [
+    "0x832ad1"
+   ]
+  },
+  {
+   "addr": "0x832ad1",
+   "type": "u32",
+   "values": [
+    "0x832ae5"
+   ]
+  },
+  {
+   "addr": "0x832ae5",
+   "type": "u32",
+   "values": [
+    "0x832af9"
+   ]
+  },
+  {
+   "addr": "0x832af9",
+   "type": "u32",
+   "values": [
+    "0x832b0d"
+   ]
+  },
+  {
+   "addr": "0x832b0d",
+   "type": "u32",
+   "values": [
+    "0x832b21"
+   ]
+  },
+  {
+   "addr": "0x832b21",
+   "type": "u32",
+   "values": [
+    "0x832b35"
+   ]
+  },
+  {
+   "addr": "0x832b35",
+   "type": "u32",
+   "values": [
+    "0x832b49"
+   ]
+  },
+  {
+   "addr": "0x832b49",
+   "type": "u32",
+   "values": [
+    "0x832b5d"
+   ]
+  },
+  {
+   "addr": "0x832b5d",
+   "type": "u32",
+   "values": [
+    "0x832b71"
+   ]
+  },
+  {
+   "addr": "0x832b71",
+   "type": "u32",
+   "values": [
+    "0x832b85"
+   ]
+  },
+  {
+   "addr": "0x832b85",
+   "type": "u32",
+   "values": [
+    "0x832b99"
+   ]
+  },
+  {
+   "addr": "0x832b99",
+   "type": "u32",
+   "values": [
+    "0x832bad"
+   ]
+  },
+  {
+   "addr": "0x832bad",
+   "type": "u32",
+   "values": [
+    "0x832bc1"
+   ]
+  },
+  {
+   "addr": "0x832bc1",
+   "type": "u32",
+   "values": [
+    "0x832bd5"
+   ]
+  },
+  {
+   "addr": "0x832bd5",
+   "type": "u32",
+   "values": [
+    "0x832be9"
+   ]
+  },
+  {
+   "addr": "0x832be9",
+   "type": "u32",
+   "values": [
+    "0x832bfd"
+   ]
+  },
+  {
+   "addr": "0x832bfd",
+   "type": "u32",
+   "values": [
+    "0x832c11"
+   ]
+  },
+  {
+   "addr": "0x832c11",
+   "type": "u32",
+   "values": [
+    "0x832c25"
+   ]
+  },
+  {
+   "addr": "0x832c25",
+   "type": "u32",
+   "values": [
+    "0x832c39"
+   ]
+  },
+  {
+   "addr": "0x832c39",
+   "type": "u32",
+   "values": [
+    "0x832c4d"
+   ]
+  },
+  {
+   "addr": "0x832c4d",
+   "type": "u32",
+   "values": [
+    "0x832c61"
+   ]
+  },
+  {
+   "addr": "0x832c61",
+   "type": "u32",
+   "values": [
+    "0x832c75"
+   ]
+  },
+  {
+   "addr": "0x832c75",
+   "type": "u32",
+   "values": [
+    "0x832c89"
+   ]
+  },
+  {
+   "addr": "0x832c89",
+   "type": "u32",
+   "values": [
+    "0x832c9d"
+   ]
+  },
+  {
+   "addr": "0x832c9d",
+   "type": "u32",
+   "values": [
+    "0x832cb1"
+   ]
+  },
+  {
+   "addr": "0x832cb1",
+   "type": "u32",
+   "values": [
+    "0x832cc5"
+   ]
+  },
+  {
+   "addr": "0x832cc5",
+   "type": "u32",
+   "values": [
+    "0x832cd9"
+   ]
+  },
+  {
+   "addr": "0x832cd9",
+   "type": "u32",
+   "values": [
+    "0x832ced"
+   ]
+  },
+  {
+   "addr": "0x832ced",
+   "type": "u32",
+   "values": [
+    "0x832d01"
+   ]
+  },
+  {
+   "addr": "0x832d01",
+   "type": "u32",
+   "values": [
+    "0x832d15"
+   ]
+  },
+  {
+   "addr": "0x832d15",
+   "type": "u32",
+   "values": [
+    "0x832d29"
+   ]
+  },
+  {
+   "addr": "0x832d29",
+   "type": "u32",
+   "values": [
+    "0x832d3d"
+   ]
+  },
+  {
+   "addr": "0x832d3d",
+   "type": "u32",
+   "values": [
+    "0x832d51"
+   ]
+  },
+  {
+   "addr": "0x832d51",
+   "type": "u32",
+   "values": [
+    "0x832d65"
+   ]
+  },
+  {
+   "addr": "0x832d65",
+   "type": "u32",
+   "values": [
+    "0x832d79"
+   ]
+  },
+  {
+   "addr": "0x832d79",
+   "type": "u32",
+   "values": [
+    "0x832d8d"
+   ]
+  },
+  {
+   "addr": "0x832d8d",
+   "type": "u32",
+   "values": [
+    "0x832da1"
+   ]
+  },
+  {
+   "addr": "0x832da1",
+   "type": "u32",
+   "values": [
+    "0x832db5"
+   ]
+  },
+  {
+   "addr": "0x832db5",
+   "type": "u32",
+   "values": [
+    "0x832dc9"
+   ]
+  },
+  {
+   "addr": "0x832dc9",
+   "type": "u32",
+   "values": [
+    "0x832ddd"
+   ]
+  },
+  {
+   "addr": "0x832ddd",
+   "type": "u32",
+   "values": [
+    "0x832df1"
+   ]
+  },
+  {
+   "addr": "0x832df1",
+   "type": "u32",
+   "values": [
+    "0x832e05"
+   ]
+  },
+  {
+   "addr": "0x832e05",
+   "type": "u32",
+   "values": [
+    "0x832e19"
+   ]
+  },
+  {
+   "addr": "0x832e19",
+   "type": "u32",
+   "values": [
+    "0x832e2d"
+   ]
+  },
+  {
+   "addr": "0x832e2d",
+   "type": "u32",
+   "values": [
+    "0x832e41"
+   ]
+  },
+  {
+   "addr": "0x832e41",
+   "type": "u32",
+   "values": [
+    "0x832e55"
+   ]
+  },
+  {
+   "addr": "0x832e55",
+   "type": "u32",
+   "values": [
+    "0x832e69"
+   ]
+  },
+  {
+   "addr": "0x832e69",
+   "type": "u32",
+   "values": [
+    "0x832e7d"
+   ]
+  },
+  {
+   "addr": "0x832e7d",
+   "type": "u32",
+   "values": [
+    "0x832e91"
+   ]
+  },
+  {
+   "addr": "0x832e91",
+   "type": "u32",
+   "values": [
+    "0x832ea5"
+   ]
+  },
+  {
+   "addr": "0x832ea5",
+   "type": "u32",
+   "values": [
+    "0x832eb9"
+   ]
+  },
+  {
+   "addr": "0x832eb9",
+   "type": "u32",
+   "values": [
+    "0x832ecd"
+   ]
+  },
+  {
+   "addr": "0x832ecd",
+   "type": "u32",
+   "values": [
+    "0x832ee1"
+   ]
+  },
+  {
+   "addr": "0x832ee1",
+   "type": "u32",
+   "values": [
+    "0x832ef5"
+   ]
+  },
+  {
+   "addr": "0x832ef5",
+   "type": "u32",
+   "values": [
+    "0x832f09"
+   ]
+  },
+  {
+   "addr": "0x832f09",
+   "type": "u32",
+   "values": [
+    "0x832f1d"
+   ]
+  },
+  {
+   "addr": "0x832f1d",
+   "type": "u32",
+   "values": [
+    "0x832f31"
+   ]
+  },
+  {
+   "addr": "0x832f31",
+   "type": "u32",
+   "values": [
+    "0x832f45"
+   ]
+  },
+  {
+   "addr": "0x832f45",
+   "type": "u32",
+   "values": [
+    "0x832f59"
+   ]
+  },
+  {
+   "addr": "0x832f59",
+   "type": "u32",
+   "values": [
+    "0x832f6d"
+   ]
+  },
+  {
+   "addr": "0x832f6d",
+   "type": "u32",
+   "values": [
+    "0x832f81"
+   ]
+  },
+  {
+   "addr": "0x832f81",
+   "type": "u32",
+   "values": [
+    "0x832f95"
+   ]
+  },
+  {
+   "addr": "0x832f95",
+   "type": "u32",
+   "values": [
+    "0x832fa9"
+   ]
+  },
+  {
+   "addr": "0x832fa9",
+   "type": "u32",
+   "values": [
+    "0x832fbd"
+   ]
+  },
+  {
+   "addr": "0x832fbd",
+   "type": "u32",
+   "values": [
+    "0x832fd1"
+   ]
+  },
+  {
+   "addr": "0x832fd1",
+   "type": "u32",
+   "values": [
+    "0x832fe5"
+   ]
+  },
+  {
+   "addr": "0x832fe5",
+   "type": "u32",
+   "values": [
+    "0x832ff9"
+   ]
+  },
+  {
+   "addr": "0x832ff9",
+   "type": "u32",
+   "values": [
+    "0x83300d"
+   ]
+  },
+  {
+   "addr": "0x83300d",
+   "type": "u32",
+   "values": [
+    "0x833021"
+   ]
+  },
+  {
+   "addr": "0x833021",
+   "type": "u32",
+   "values": [
+    "0x833035"
+   ]
+  },
+  {
+   "addr": "0x833035",
+   "type": "u32",
+   "values": [
+    "0x833049"
+   ]
+  },
+  {
+   "addr": "0x833049",
+   "type": "u32",
+   "values": [
+    "0x83305d"
+   ]
+  },
+  {
+   "addr": "0x83305d",
+   "type": "u32",
+   "values": [
+    "0x833071"
+   ]
+  },
+  {
+   "addr": "0x833071",
+   "type": "u32",
+   "values": [
+    "0x833085"
+   ]
+  },
+  {
+   "addr": "0x833085",
+   "type": "u32",
+   "values": [
+    "0x833099"
+   ]
+  },
+  {
+   "addr": "0x833099",
+   "type": "u32",
+   "values": [
+    "0x8330ad"
+   ]
+  },
+  {
+   "addr": "0x8330ad",
+   "type": "u32",
+   "values": [
+    "0x8330c1"
+   ]
+  },
+  {
+   "addr": "0x8330c1",
+   "type": "u32",
+   "values": [
+    "0x8330d5"
+   ]
+  },
+  {
+   "addr": "0x8330d5",
+   "type": "u32",
+   "values": [
+    "0x8330e9"
+   ]
+  },
+  {
+   "addr": "0x8330e9",
+   "type": "u32",
+   "values": [
+    "0x8330fd"
+   ]
+  },
+  {
+   "addr": "0x8330fd",
+   "type": "u32",
+   "values": [
+    "0x833111"
+   ]
+  },
+  {
+   "addr": "0x833111",
+   "type": "u32",
+   "values": [
+    "0x833125"
+   ]
+  },
+  {
+   "addr": "0x833125",
+   "type": "u32",
+   "values": [
+    "0x833139"
+   ]
+  },
+  {
+   "addr": "0x833139",
+   "type": "u32",
+   "values": [
+    "0x83314d"
+   ]
+  },
+  {
+   "addr": "0x83314d",
+   "type": "u32",
+   "values": [
+    "0x833161"
+   ]
+  },
+  {
+   "addr": "0x833161",
+   "type": "u32",
+   "values": [
+    "0x833175"
+   ]
+  },
+  {
+   "addr": "0x833175",
+   "type": "u32",
+   "values": [
+    "0x0"
    ]
   }
  ]

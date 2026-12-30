@@ -367,6 +367,7 @@ class Machine:
         # its data inputs. Reported when no case varied them (static-image proof).
         self.data_reads: set[int] = set()
         self.run_written: set[int] = set()
+        self.data_ranges = [(s.va, s.end) for s in gp4.sections if s.writable and s.in_scope]
         self._data_hooks: list = []
         for s in gp4.sections:
             if s.writable and s.in_scope:
@@ -608,6 +609,82 @@ class Machine:
         uc.reg_write(X.UC_X86_REG_EIP, ret)
         return True
 
+    def _rep_string_fast(self, uc, address, size) -> bool:
+        raw = bytes(uc.mem_read(address, size))
+        if not raw or raw[-1] not in (0xA4, 0xA5, 0xAA, 0xAB, 0xAC, 0xAD):
+            return False
+        op = raw[-1]
+        width = 1 if op in (0xA4, 0xAA, 0xAC) else (2 if 0x66 in raw[:-1] else 4)
+        count = uc.reg_read(X.UC_X86_REG_ECX)
+        backward = bool(uc.reg_read(X.UC_X86_REG_EFLAGS) & 0x400)
+        esi = uc.reg_read(X.UC_X86_REG_ESI)
+        edi = uc.reg_read(X.UC_X86_REG_EDI)
+        if count:
+            self.insns += count - 1
+        try:
+            if op in (0xA4, 0xA5) and count:
+                total = count * width
+                step = -width if backward else width
+                src0 = esi + (count - 1) * step if backward else esi
+                dst0 = edi + (count - 1) * step if backward else edi
+                overlap = src0 < dst0 + total and dst0 < src0 + total
+                if overlap:
+                    for k in range(count):
+                        uc.mem_write(edi + k * step, bytes(uc.mem_read(esi + k * step, width)))
+                else:
+                    uc.mem_write(dst0, bytes(uc.mem_read(src0, total)))
+                self.mark_dirty(dst0, total)
+                if self.trace_original:
+                    for a, b in self.data_ranges:
+                        lo, hi = max(src0, a), min(src0 + total, b)
+                        if lo < hi:
+                            self.data_reads.update(x for x in range(lo, hi) if x not in self.run_written)
+                        lo, hi = max(dst0, a), min(dst0 + total, b)
+                        if lo < hi:
+                            self.run_written.update(range(lo, hi))
+                uc.reg_write(X.UC_X86_REG_ESI, (esi + count * step) & 0xFFFFFFFF)
+                uc.reg_write(X.UC_X86_REG_EDI, (edi + count * step) & 0xFFFFFFFF)
+            elif op in (0xAA, 0xAB) and count:
+                total = count * width
+                step = -width if backward else width
+                dst0 = edi + (count - 1) * step if backward else edi
+                value = uc.reg_read(X.UC_X86_REG_EAX) & ((1 << (8 * width)) - 1)
+                uc.mem_write(dst0, value.to_bytes(width, "little") * count)
+                self.mark_dirty(dst0, total)
+                if self.trace_original:
+                    for a, b in self.data_ranges:
+                        lo, hi = max(dst0, a), min(dst0 + total, b)
+                        if lo < hi:
+                            self.run_written.update(range(lo, hi))
+                uc.reg_write(X.UC_X86_REG_EDI, (edi + count * step) & 0xFFFFFFFF)
+            elif op in (0xAC, 0xAD) and count:
+                step = -width if backward else width
+                last = (esi + (count - 1) * step) & 0xFFFFFFFF
+                value = int.from_bytes(bytes(uc.mem_read(last, width)), "little")
+                eax = uc.reg_read(X.UC_X86_REG_EAX)
+                if width == 1:
+                    eax = (eax & 0xFFFFFF00) | value
+                elif width == 2:
+                    eax = (eax & 0xFFFF0000) | value
+                else:
+                    eax = value
+                uc.reg_write(X.UC_X86_REG_EAX, eax)
+                uc.reg_write(X.UC_X86_REG_ESI, (esi + count * step) & 0xFFFFFFFF)
+                if self.trace_original:
+                    total = count * width
+                    src0 = esi + (count - 1) * step if backward else esi
+                    for a, b in self.data_ranges:
+                        lo, hi = max(src0, a), min(src0 + total, b)
+                        if lo < hi:
+                            self.data_reads.update(x for x in range(lo, hi) if x not in self.run_written)
+        except UcError as e:
+            self.fault = f"unmapped access in rep string at {address:#010x}: {e}"
+            uc.emu_stop()
+            return True
+        uc.reg_write(X.UC_X86_REG_ECX, 0)
+        uc.reg_write(X.UC_X86_REG_EIP, address + size)
+        return True
+
     def _on_code(self, uc, address, size, user):
         self.insns += 1
         if self._call_pending:
@@ -653,6 +730,8 @@ class Machine:
         if any(a <= address < b for a, b in self.excluded_code):
             self.fault = f"out-of-scope executable section at {address:#010x}"
             uc.emu_stop()
+            return
+        if address in self.rep_sites and self._rep_string_fast(uc, address, size):
             return
         # rep movs/stos/lods never write flags, but Unicorn (2.1.x, with these hooks installed)
         # can return CF/AF corrupted after one: keep the flags from before the instruction.
