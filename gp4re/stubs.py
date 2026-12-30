@@ -10,7 +10,7 @@ modelled APIs have no effect outside memory the oracle already compares:
             clock(): frozen at FT_BASE during the oracle's init calls, so __inittime 0x005dec91 stores
             FT_BASE as the start time and clock() returns the per-case wall_ms; docs/laptop/models/wall-clock.md),
             GlobalAlloc (fixed memory), GlobalFree, GlobalHandle, GlobalMemoryStatus,
-            GetLocalTime, GetSystemTime, GetVersion/GetVersionExA (fixed Windows XP SP3),
+            GetLocalTime, GetSystemTime, GetSystemInfo, GetVersion/GetVersionExA (fixed Windows XP SP3),
             FileTimeToLocalFileTime (UTC-local identity) / FileTimeToSystemTime (pure conversion),
             GetTimeZoneInformation (fixed UTC, coherent with the identity conversion),
             CreateFileA, ReadFile, WriteFile, SetFilePointer, GetFileSize, CloseHandle,
@@ -1580,6 +1580,14 @@ class ImportStubs:
         self._write(p, struct.pack("<I", 68) + bytes(64))
         return 0, (self._norm(p),)
 
+    def system_info(self, p):
+        """A fixed single-processor x86 machine (SYSTEM_INFO, 36 bytes). GP4 reads only
+        dwProcessorType at +0x18 in its start-up probe; the rest is the ordinary 32-bit Windows XP
+        layout: 4 KiB pages, the usual user address range and 64 KiB allocation granularity."""
+        self._write(p, struct.pack("<HH7IHH", 0, 0, 0x1000, 0x00010000, 0x7FFEFFFF,
+                                   1, 1, 586, 0x00010000, 6, 0))
+        return 0, (self._norm(p),)
+
     def set_handle_count(self, n):
         return n, (n,)                               # Win32: no effect, returns the argument
 
@@ -1952,6 +1960,7 @@ STUBS = {
     "kernel32.dll!GetModuleFileNameA": (3, ImportStubs.module_file_name),
     "kernel32.dll!GetModuleHandleA": (1, ImportStubs.module_handle),
     "kernel32.dll!GetStartupInfoA": (1, ImportStubs.startup_info),
+    "kernel32.dll!GetSystemInfo": (1, ImportStubs.system_info),
     "kernel32.dll!SetHandleCount": (1, ImportStubs.set_handle_count),
     "kernel32.dll!CreateEventA": (4, ImportStubs.create_sync_object),
     "kernel32.dll!CreateSemaphoreA": (4, ImportStubs.create_sync_object),

@@ -38,7 +38,7 @@ class ModuleStubTests(unittest.TestCase):
         return self.s.module_handle(0x100)[0]
 
     def test_registered(self):
-        for n in ("GetModuleHandleA", "GetStartupInfoA", "SetHandleCount", "GetVersion"):
+        for n in ("GetModuleHandleA", "GetStartupInfoA", "GetSystemInfo", "SetHandleCount", "GetVersion"):
             self.assertIn(f"kernel32.dll!{n}", STUBS)
 
     def test_null_and_own_name(self):
@@ -61,6 +61,16 @@ class ModuleStubTests(unittest.TestCase):
         raw = self.uc.mem_read(0x200, 68)
         self.assertEqual(struct.unpack_from("<I", raw)[0], 68)
         self.assertEqual(raw[4:], bytes(64))          # cbReserved2 = 0, lpReserved2 = NULL
+
+    def test_system_info(self):
+        self.uc.mem.__setitem__(slice(0x200, 0x224), b"\xcc" * 0x24)
+        result, logged = self.s.system_info(0x200)
+        self.assertEqual(result, 0)
+        self.assertEqual(logged, (0x200,))
+        raw = self.uc.mem_read(0x200, 36)
+        self.assertEqual(struct.unpack("<HH7IHH", raw),
+                         (0, 0, 0x1000, 0x00010000, 0x7FFEFFFF, 1, 1, 586, 0x00010000, 6, 0))
+        self.assertEqual(struct.unpack_from("<I", raw, 0x18)[0], 586)
 
     def test_set_handle_count(self):
         self.assertEqual(self.s.set_handle_count(32)[0], 32)
