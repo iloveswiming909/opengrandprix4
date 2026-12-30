@@ -504,6 +504,24 @@ class OracleSoundnessTests(unittest.TestCase):
         r = self.run_pair(original, wrong, "regs(edi:u32, ebp:rel[edi,0x10,5..5]) -> (eax)")
         self.assertEqual(r["status"], "fail", r)
 
+    def test_related_stack_argument_input_is_generated(self):
+        # mov eax,[esp+8]; sub eax,[esp+4]; ret 8 -- arg1 = arg0 + k*0x10.
+        code = bytes.fromhex("8b4424082b442404c20800")
+        spec = "stdcall(u32, rel[arg0,0x10,2..3]) -> i32"
+        r = self.run_pair(code, code, spec)
+        self.assertEqual(r["status"], "pass", r)
+        # mov eax,0x10; ret 8 -- never the related difference when k is 2 or 3.
+        wrong = bytes.fromhex("b810000000c20800")
+        r = self.run_pair(code, wrong, spec)
+        self.assertEqual(r["status"], "fail", r)
+
+    def test_related_stack_argument_names_an_earlier_argument(self):
+        parse("stdcall(u32, rel[arg0,0xc,0..8], u32) -> void")
+        with self.assertRaises(SpecError):
+            parse("stdcall(u32, rel[arg1,0xc,0..8], u32) -> void")
+        with self.assertRaises(SpecError):
+            parse("stdcall(u32, rel[ecx,0xc,0..8], u32) -> void")
+
     def test_hidden_input_on_a_rare_path_is_detected(self):
         # cmp ecx,0x12345678; jne +3; mov eax,edx; ret; mov eax,1; ret -- edx matters only on the rare path
         original = bytes.fromhex("81f978563412" "7503" "89d0c3" "b801000000c3")

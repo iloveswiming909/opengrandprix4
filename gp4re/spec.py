@@ -92,7 +92,7 @@ class ArgType:
     nullable: bool = False   # nptr: null in about a quarter of the cases
     base: int = 0            # rec[base,stride,lo..hi]: value = base + k*stride
     stride: int = 0
-    ref: str = ""            # rel[reg,stride,lo..hi]: value = <earlier input reg> + k*stride
+    ref: str = ""            # rel[input,stride,lo..hi]: value = <earlier input reg/arg> + k*stride
     choices: tuple = ()      # u32{a,b,c}: drawn from the set in about 3/4 of the cases
     exclusive: bool = False  # u32{=a,b,c}: drawn only from the set (indexes, pointers)
     bias: int = 0            # ptr[N]+B: the value is buffer + B (a count kept at ptr-4, a biased base)
@@ -329,11 +329,11 @@ def _type(tok: str) -> ArgType:
             raise SpecError(f"value set {tok!r} must be nonempty and fit its type")
         return ArgType(m.group(1), choices=vals, exclusive=bool(m.group(2)))
     num = r"(-?0x[0-9a-fA-F]+|-?\d+)"
-    m = re.fullmatch(rf"rel\[(e[abcd]x|esi|edi|ebp),{num},{num}\.\.{num}\]", tok)
-    if m:   # a register tied to an earlier input register (e.g. ebp = edi + k*0x160)
+    m = re.fullmatch(rf"rel\[(arg\d+|e[abcd]x|esi|edi|ebp),{num},{num}\.\.{num}\]", tok)
+    if m:   # tied to an earlier input register or stack argument (ebp = edi + k*0x160)
         stride, lo, hi = int(m.group(2), 0), int(m.group(3), 0), int(m.group(4), 0)
         if stride == 0 or lo > hi or abs(stride) * max(abs(lo), abs(hi)) > 0xFFFFFFFF:
-            raise SpecError("rel[reg,stride,lo..hi] needs a nonzero stride, lo <= hi and a 32-bit range")
+            raise SpecError("rel[input,stride,lo..hi] needs a nonzero stride, lo <= hi and a 32-bit range")
         return ArgType("rel", float(lo), float(hi), stride=stride, ref=m.group(1))
     m = re.fullmatch(r"(i8|u8|i16|u16|i32|u32|f32|f64)(?:\[([-+0-9.eExXa-fA-F]+)\.\.([-+0-9.eExXa-fA-F]+)\])?", tok)
     if not m:
@@ -354,7 +354,7 @@ def _type(tok: str) -> ArgType:
 
 
 def _width(t: ArgType) -> int:
-    return {"f32": 4, "f64": 8, "ptr": 4, "rec": 4, "vecpos": 4}.get(t.kind) or INT_TYPES[t.kind]
+    return {"f32": 4, "f64": 8, "ptr": 4, "rec": 4, "rel": 4, "vecpos": 4}.get(t.kind) or INT_TYPES[t.kind]
 
 
 def struct_fill(fill: str) -> tuple[str, list[tuple[int, int, int, ArgType]]]:
@@ -559,7 +559,9 @@ def parse(text: str) -> Spec:
         else:
             t = _type(a)
             if t.kind == "rel":
-                raise SpecError("rel[...] ties registers: only the regs convention supports it")
+                mrel = re.fullmatch(r"arg(\d+)", t.ref)
+                if not mrel or int(mrel.group(1)) >= len(args):
+                    raise SpecError("rel[argN,stride,lo..hi] must name an earlier stack argument")
             if t.kind == "vecpos":
                 _resolve_vecpos(t, args, conv)
             args.append(Arg(t))

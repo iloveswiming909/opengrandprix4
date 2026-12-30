@@ -2153,7 +2153,13 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
         else:
             vals = []
             for k, a in enumerate(spec.args):
-                kind, v = _input_value(g, a, input_roots)
+                if a.t.kind == "rel":   # tied to an earlier argument: ref + k*stride
+                    if a.t.ref not in input_roots:
+                        return {"gate": "emu", "status": "inconclusive",
+                                "reason": f"invalid input relation: {a.t.ref!r} has not been generated"}
+                    kind, v = "int", (input_roots[a.t.ref] + g.rng.randint(int(a.t.lo), int(a.t.hi)) * a.t.stride) & 0xFFFFFFFF
+                else:
+                    kind, v = _input_value(g, a, input_roots)
                 vals.append((kind, v))
                 input_roots[f"arg{k}"] = (v & 0xFFFFFFFF) if kind == "int" else struct.unpack("<I", struct.pack("<f", v))[0]
             desc = {f"arg{k}": (hex(v) if kind == "int" else v) for k, (kind, v) in enumerate(vals)}

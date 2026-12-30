@@ -25,7 +25,9 @@ Added when the function reads globals or takes pointers (this, pointer registers
   `ptr[0x310]:i16[-32767..32767]`.
 - `rec[base,stride,lo..hi]`: a register holding a record-aligned address into a fixed array
   (`esi:rec[0x66fef0,0x41c,0..21]`). `rel[reg,stride,lo..hi]` ties a register to an earlier one
-  (`edi:rec[0x8943a0,0x160,0..11], ebp:rel[edi,0x160,1..12]`).
+  (`edi:rec[0x8943a0,0x160,0..11], ebp:rel[edi,0x160,1..12]`). In a cdecl/stdcall spec a later
+  stack argument can likewise be `rel[argN,stride,lo..hi]` (`arg1:rel[arg0,0xc,0..8]` is
+  `arg0 + k*0xc`, for a `[begin,end)` range of 12-byte records).
 - Lead layouts: `; globals=layout=<name>`, combined `layout=<a>+<b>` (later wins on overlap),
   `fuzz:i32+layout=<a>`; pointer arguments compose too (`esi:ptr[0x420]:layout=rec_a+rec_b`).
   Lead layouts are needed for aliasing (`alias`, `points_into`, cyclic `self` links: pointer
