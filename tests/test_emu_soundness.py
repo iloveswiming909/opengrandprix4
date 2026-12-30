@@ -384,10 +384,10 @@ class OracleSoundnessTests(unittest.TestCase):
             timeouts.append(kwargs.get("timeout"))
             return emu_start(*args, **kwargs)
         machine.uc.emu_start = timed_emu_start
-        start = time.monotonic()
+        start = time.perf_counter()
         result = machine.call(TARGET, regs={}, stack=b"", st_in=[], n_st_out=0,
                               capture_flags=False, maxinsn=100_000_000, timeout_ms=5)
-        elapsed = time.monotonic() - start
+        elapsed = time.perf_counter() - start
         self.assertEqual(result.status, "timeout")
         self.assertEqual(timeouts, [5000])
         self.assertGreaterEqual(elapsed, 0.005)
@@ -557,6 +557,19 @@ class OracleSoundnessTests(unittest.TestCase):
         wrong = bytes.fromhex("8b542404c70210000000c3")
         r = self.run_pair(original, wrong, "regs(edi:u32, ebp:rel[edi,0x10,5..5]) -> (eax)")
         self.assertEqual(r["status"], "fail", r)
+
+    def test_rep_string_with_a_wild_count_is_a_fault(self):
+        # ecx = 0xffffffff dwords: the real instruction walks off the mapping; the block copy must not try to
+        # allocate 16 GB, nor wrap around the address space.
+        from gp4re.emu import SCRATCH
+
+        for body in ("f3a5", "f3ab", "f3ad", "fdf3a5"):
+            game, _ = images(bytes.fromhex("b9ffffffff" + body + "c3"), b"\xc3")
+            machine = Machine(game, None, fpucw=0x037F)
+            machine.reset()
+            result = machine.call(TARGET, regs={"esi": SCRATCH, "edi": SCRATCH + 0x100}, stack=b"", st_in=[],
+                                  n_st_out=0, capture_flags=False, maxinsn=100)
+            self.assertEqual(result.status, "fault", body)
 
     def test_related_stack_argument_input_is_generated(self):
         # mov eax,[esp+8]; sub eax,[esp+4]; ret 8 -- arg1 = arg0 + k*0x10.

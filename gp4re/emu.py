@@ -281,6 +281,9 @@ def _format_hotspot_payload(payload: dict) -> str:
     return "hotspot samples: " + "; ".join(parts) if parts else ""
 
 
+REP_MAX = 0x10000000   # bytes one rep movs/stos/lods may cover (_rep_string_fast)
+
+
 class Machine:
     def __init__(self, gp4: Binary, dll: Binary | None, fpucw: int = 0x027F,
                  function_starts: set[int] | None = None):
@@ -619,6 +622,10 @@ class Machine:
         backward = bool(uc.reg_read(X.UC_X86_REG_EFLAGS) & 0x400)
         esi = uc.reg_read(X.UC_X86_REG_ESI)
         edi = uc.reg_read(X.UC_X86_REG_EDI)
+        if count * width > REP_MAX:        # more than any mapping holds: the instruction would run off its end
+            self.fault = f"unmapped access in rep string at {address:#010x}: {count:#x} elements"
+            uc.emu_stop()
+            return True
         if count:
             self.insns += count - 1
         try:
