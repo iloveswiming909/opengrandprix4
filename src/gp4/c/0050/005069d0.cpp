@@ -26,4 +26,4 @@ int __stdcall FF_SetEffect(int device, int a, int b, int c) {
     }
     return 0;
 }
-GP4_IMPL(0x005069d0, FF_SetEffect, "stdcall(i32[0..3], i32[-8000..8000], i32[-8000..8000], i32) -> i32; globals=fuzz:i32; gfields={0x00ae68b8*4/40:nptr[16]:com=IDirectInputEffect, 0x007a8e0c:u8{=0,1}, 0x00ae6acc*4/4:u32{=0,1,2}}")
+GP4_IMPL(0x005069d0, FF_SetEffect, "stdcall(i32[0..3], i32[-8000..8000], i32[-8000..8000], i32) -> i32; globals=fuzz:i32; gfields={0x00ae68b8*4/40:nptr[16]:com=IDirectInputEffect, 0x007a8e0c:u8{=0,1}, 0x00ae6acc*4/4:u32{=0,1,2}, 0x00ae696c:u32{=0x38}, 0x00ae6988:u32{=1,2}, 0x00ae698c:ptr[0x20]:bytes, 0x00ae6990:ptr[0x20]:bytes, 0x00ae6994:u32{=0}, 0x00ae6998:u32{=4}, 0x00ae699c:ptr[0x10]:bytes}")

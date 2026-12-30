@@ -30,4 +30,4 @@ int __cdecl GfxAuto_InitTargetFrameRateFromPerfLevel_Once() {
     }
     return g_dwGfxAuto_FrameRateInitDone;
 }
-GP4_IMPL(0x00477cf0, GfxAuto_InitTargetFrameRateFromPerfLevel_Once, "cdecl() -> i32; gfields={0x00a4a2dc:u32{=0,1}, 0x00a4a2a8:i32[-3..12]}")
+GP4_IMPL(0x00477cf0, GfxAuto_InitTargetFrameRateFromPerfLevel_Once, "cdecl() -> i32; gfields={0x00a4a2dc:u32{=0,1}, 0x00a4a2a8:i32[-3..12], 0x00a662dc:u32{=9,9,9,0,3,7,8,0x15,0xf}, 0x00a4a2e0*8/4:i32{=0,0,3,8,30,60,75}, 0x00642bf4*8/4:i32{=5,8,30,60,90}}; maxinsn=100000000; wall=3600")
