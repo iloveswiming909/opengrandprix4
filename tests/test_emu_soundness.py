@@ -14,7 +14,7 @@ from unittest.mock import patch
 from gp4re.binary import Binary, Section
 from gp4re.emu import (CaseGen, Impl, Machine, PAGE, STACK_LO, _float_equal, caller_stack_difference,
                        compare_pages, differential)
-from gp4re.spec import parse
+from gp4re.spec import SpecError, parse
 
 
 BASE, TARGET, INIT, DLL, IMPL = 0x400000, 0x401000, 0x527453, 0x10000000, 0x10001000
@@ -687,6 +687,35 @@ class OracleSoundnessTests(unittest.TestCase):
         want = bytes.fromhex("b820000000c3")                        # mov eax, 0x20; ret
         self.assertEqual(self.run_pair(code, want, "cdecl() -> u32; stackfill=0x20")["status"], "pass")
         self.assertEqual(self.run_pair(code, want, "cdecl() -> u32")["status"], "fail")
+
+    def test_stubcall_returns_before_an_output_only_callee(self):
+        callee = TARGET + 0x20
+
+        def code(entry):
+            # xor eax,eax; call the GP4 callee; mov eax,42; ret. At the callee:
+            # mov eax,[0]; ret, so executing it is invalid in both runs while skipping it is a pass.
+            out = bytearray(bytes.fromhex("31c0"))
+            out += bytes([0xE8]) + struct.pack("<i", callee - (entry + len(out) + 5))
+            out += bytes.fromhex("b82a000000c3")
+            out += bytes([0x90]) * (callee - (TARGET + len(out)))
+            out += bytes.fromhex("a100000000c3")
+            return bytes(out)
+
+        spec = f"cdecl() -> u32; stubcall={callee:#x}"
+        self.assertEqual(parse(spec).stubcalls, (callee,))
+        import gp4re.emu as emu_mod
+        with patch.object(emu_mod, "_stubcall_evidence", return_value={callee: "synthetic evidence"}):
+            r = self.run_pair(code(TARGET), code(IMPL), spec)
+        self.assertEqual(r["status"], "pass", r)
+        self.assertTrue(any("callee instructions are not run" in w for w in r["warnings"]), r)
+        unapproved = self.run_pair(code(TARGET), code(IMPL), spec)
+        self.assertEqual(unapproved["status"], "fail", unapproved)
+        self.assertIn("specs/stubcalls.json", unapproved["reason"], unapproved)
+        plain = self.run_pair(code(TARGET), code(IMPL), "cdecl() -> u32")
+        self.assertNotEqual(plain["status"], "pass", plain)
+        for bad in ("5", f"{callee:#x}+{callee:#x}", "0x20"):
+            with self.assertRaises(SpecError):
+                parse(f"cdecl() -> void; stubcall={bad}")
 
     def test_uncovered_branch_cannot_pass(self):
         # Declared input is constrained to zero, so only one of the branch's

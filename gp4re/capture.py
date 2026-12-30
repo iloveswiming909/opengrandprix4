@@ -1277,6 +1277,10 @@ def replay_differential(gp4: Binary, dll: Binary, rec, spec, sessions, *, fpucw:
                 function_starts=function_starts)
     m.drop_data_input_tracking()
     m.stub_returns = dict(REPLAY_STUBS)          # output-only bridges return at once (both runs)
+    spec_stubcalls = getattr(spec, "stubcalls", ())
+    if spec_stubcalls:
+        m.stub_returns.update((a, 0) for a in spec_stubcalls)
+        m.modelled_stubcalls.update(spec_stubcalls)
     m.stubs.com.failures = spec.comfail
     init_problems = m.run_init(list(oracle("init_calls")))
     if init_problems:

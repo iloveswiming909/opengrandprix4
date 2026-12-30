@@ -315,6 +315,7 @@ class Machine:
         self.coverage: Coverage | None = None
         self.trace_original = False
         self.stub_returns: dict[int, int] = {}    # address -> stack bytes its ret pops (replay stubs)
+        self.modelled_stubcalls: set[int] = set() # spec stubcall addresses: no register inputs by contract
         self.stubbed_calls = 0
         # left out of a bridge call's memory digest: stacks, the regs block, the harness (replay sets the case's)
         self.digest_excl = [(STACK_LO, STACK_LO + STACK_SIZE), (REGS_ADDR & ~0xFFFF, (REGS_ADDR & ~0xFFFF) + 0x10000),
@@ -624,7 +625,8 @@ class Machine:
             # An observed event like an import call: which bridge, its register inputs and arithmetic
             # flags, and the memory written so far outside the stack (what the real bridge would read),
             # so the original and the reconstruction must make the same bridge calls in the same order.
-            regs = tuple(uc.reg_read(GPR_ID[r]) for r in ("eax", "ecx", "edx", "ebx", "ebp", "esi", "edi"))
+            modelled = address in self.modelled_stubcalls
+            regs = () if modelled else tuple(uc.reg_read(GPR_ID[r]) for r in ("eax", "ecx", "edx", "ebx", "ebp", "esi", "edi"))
             mem = hashlib.sha1()
             for pg in sorted(self.dirty):
                 if not any(a <= pg < b for a, b in self.digest_excl):
@@ -632,7 +634,8 @@ class Machine:
                     if cur != self._baseline_page(pg):
                         mem.update(pg.to_bytes(4, "little") + cur)
             # entry flags are not an input: every stubbed bridge starts pushal + a flag writer
-            self.stubs.log.append(("bridge", address) + regs + (int(mem.hexdigest()[:15], 16),))
+            self.stubs.log.append(("stubcall" if modelled else "bridge", address) + regs +
+                                  (int(mem.hexdigest()[:15], 16),))
             # The real bridges (pushal; call ...; popal; ret) keep the registers but return the flags their
             # subsystem leaves: return fixed scrambled flags, so code that must take them from the call
             # (not keep its own) is told apart. Same value in both runs for the same call.
@@ -1301,7 +1304,7 @@ def _apply_correlations(g: CaseGen, spec: Spec, roots: dict) -> None:
                 if source_value == 0:
                     image.write(target, bytes(rule.width))
             elif rule.op in ("const_if_zero", "const_if_nonzero"):
-                source_value = struct.unpack("<I", image.read(source, 4))[0]
+                source_value = int.from_bytes(image.read(source, rule.width), "little")
                 if (source_value == 0) == (rule.op == "const_if_zero"):
                     image.write(target, rule.value.to_bytes(rule.width, "little"))
             elif rule.op == "near_fixed":
@@ -1693,6 +1696,24 @@ def _heavy(addr: int) -> dict | None:
     return entry
 
 
+def _stubcall_evidence(addr: int) -> dict[int, str]:
+    """specs/stubcalls.json: lead-approved callee stubs for one target. The model is strong -
+    the callee's instructions do not run - so a spec cannot use it without target/callee evidence."""
+    path = Path(__file__).resolve().parent.parent / "specs" / "stubcalls.json"
+    try:
+        entries = json.loads(path.read_text()).get(f"{addr:#010x}", {})
+    except (OSError, ValueError):
+        return {}
+    out = {}
+    for callee, entry in entries.items():
+        try:
+            ca = int(callee, 16)
+        except ValueError:
+            continue
+        if isinstance(entry, dict) and entry.get("evidence"):
+            out[ca] = entry["evidence"]
+    return out
+
 SKIP_PROBE_WALL = 120.0   # s: comparison run of an emu=skip spec (cases that avoid the skipped API)
 
 _CONSTANTS: list[tuple[int, int]] | None = None
@@ -1895,9 +1916,23 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
                 function_starts=function_starts)
     m.stubs.com.failures = spec.comfail
     from .config import oracle
+    if spec.stubcalls:
+        bad = [a for a in spec.stubcalls
+               if not any(sec.executable and sec.in_scope and sec.va <= a < sec.end for sec in gp4.sections)]
+        if bad:
+            return {"gate": "emu", "status": "fail",
+                    "reason": "stubcall addresses outside GP4's in-scope executable sections: " +
+                              ",".join(f"{a:#x}" for a in bad)}
+        unapproved = [a for a in spec.stubcalls if a not in _stubcall_evidence(rec.addr)]
+        if unapproved:
+            return {"gate": "emu", "status": "fail",
+                    "reason": "stubcall needs lead evidence in specs/stubcalls.json for this target/callee: " +
+                              ",".join(f"{a:#x}" for a in unapproved)}
     init_problems = m.run_init(list(oracle("init_calls")))
     if init_problems:
         return {"gate": "emu", "status": "fail", "reason": "initialization failed", "problems": init_problems}
+    m.stub_returns.update((a, 0) for a in spec.stubcalls)
+    m.modelled_stubcalls.update(spec.stubcalls)
     m.stubs.alloc_fail = spec.allocfail
     m.stubs.alloc_fail_pin = spec.allocfail_at
     m.stubs.env_pin = spec.env
@@ -2010,6 +2045,10 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
     if narrow_unchecked:
         warnings.add(f"return type {spec.ret}: {len(narrow_unchecked)} caller path(s) could not be checked statically "
                      f"(e.g. {narrow_unchecked[0]})")
+    if spec.stubcalls:
+        warnings.add("stubcall=" + "+".join(f"{a:#x}" for a in spec.stubcalls) +
+                     ": callee instructions are not run; the oracle checks the call sequence under the spec's "
+                     "register-preserving, no-memory-effect model")
     if heavy:
         if int(heavy.get("ni_cases", 1)) == 0:
             warnings.add(f"heavy fixed-work routine: {n} cases, hidden-input checks skipped (specs/heavy.json "

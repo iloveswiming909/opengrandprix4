@@ -1,0 +1,7 @@
+{
+  "0x00500ec0": {
+    "0x0052753b": {
+      "evidence": "2026-12-29 lead: Core_ReinitAfterGraphicsSwitch_FallsThrough is entered as a no-argument pushal bridge and the switch does not read its reinitialised tables before rebuilding only the menu/performance state; the graphics-switch layouts preload the deterministic post-init state. Stubbing it tests the caller's call sequence and tail without rerunning fixed whole-core table generation."
+    }
+  }
+}
