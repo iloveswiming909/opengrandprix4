@@ -498,3 +498,5 @@ function	block_start	faulting_address	kind	reason	date	by
 0x004650e0	0x0046518e	0x0046518c	dead	the channel is one byte (and 0xff / byte load into a zeroed register), so 255.0 at 0x5f0448 (read-only data) is never below it	2026-12-29	lead
 0x004650e0	0x004651be	0x004651bc	dead	the channel is one byte (and 0xff / byte load into a zeroed register), so 255.0 at 0x5f0448 (read-only data) is never below it	2026-12-29	lead
 0x004650e0	0x004651f0	0x004651ee	dead	the channel is one byte (and 0xff / byte load into a zeroed register), so 255.0 at 0x5f0448 (read-only data) is never below it	2026-12-29	lead
+0x00470c50	0x00470caf	0x00470cad	fault	cell texture index -1: eax = 0 and 0x00470cbf then reads [0+0x18]	2026-12-30	lead
+0x00470c50	0x00470cad:fallthrough	0x00470cad	fault	cell texture index -1: eax = 0 and 0x00470cbf then reads [0+0x18]	2026-12-30	lead
