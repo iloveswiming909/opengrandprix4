@@ -692,6 +692,20 @@ class Machine:
         uc.reg_write(X.UC_X86_REG_EIP, address + size)
         return True
 
+    def _note_reached(self, cov, address) -> None:
+        """Coverage of the instruction about to run: its block, and the branch direction that led to it."""
+        if self.pending_branch is not None:
+            va, taken, fallthrough = self.pending_branch
+            if address == taken:
+                self.trace_branches.add((va, True))
+                if taken == fallthrough:    # both directions land on the next insn: indistinguishable
+                    self.trace_branches.add((va, False))
+            elif address == fallthrough:
+                self.trace_branches.add((va, False))
+            self.pending_branch = None
+        if address in cov.blocks:
+            self.trace_blocks.add(address)
+
     def _on_code(self, uc, address, size, user):
         self.insns += 1
         if self._call_pending:
@@ -738,8 +752,11 @@ class Machine:
             self.fault = f"out-of-scope executable section at {address:#010x}"
             uc.emu_stop()
             return
-        if address in self.rep_sites and self._rep_string_fast(uc, address, size):
-            return
+        if address in self.rep_sites:
+            if self.coverage is not None and self.trace_original:
+                self._note_reached(self.coverage, address)    # the fast path returns before the recording below
+            if self._rep_string_fast(uc, address, size):
+                return
         # rep movs/stos/lods never write flags, but Unicorn (2.1.x, with these hooks installed)
         # can return CF/AF corrupted after one: keep the flags from before the instruction.
         if self.rep_addr is not None and address != self.rep_addr:
@@ -753,17 +770,7 @@ class Machine:
         if cov is None:
             self._call_pending = is_call
             return
-        if self.pending_branch is not None:
-            va, taken, fallthrough = self.pending_branch
-            if address == taken:
-                self.trace_branches.add((va, True))
-                if taken == fallthrough:    # both directions land on the next insn: indistinguishable
-                    self.trace_branches.add((va, False))
-            elif address == fallthrough:
-                self.trace_branches.add((va, False))
-            self.pending_branch = None
-        if address in cov.blocks:
-            self.trace_blocks.add(address)
+        self._note_reached(cov, address)
         if address in cov.conds:    # outcome of a setcc/cmovcc, from the flags it is about to read
             self.trace_branches.add((address, bool(_CC[cov.conds[address]](uc.reg_read(X.UC_X86_REG_EFLAGS)))))
         if address in cov.branches:

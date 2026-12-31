@@ -571,6 +571,14 @@ class OracleSoundnessTests(unittest.TestCase):
                                   n_st_out=0, capture_flags=False, maxinsn=100)
             self.assertEqual(result.status, "fault", body)
 
+    def test_a_block_that_starts_with_a_rep_string_counts_as_covered(self):
+        # push esi; push edi; esi, edi, ecx = args; test ecx,ecx; je L; rep movsb; L: pop edi; pop esi; ret 0xc --
+        # the copy is a block of its own, reached by the fall-through.
+        code = bytes.fromhex("56578b74240c8b7c24108b4c241485c97402f3a45f5ec20c00")
+        r = self.run_pair(code, code, "stdcall(ptr[0x10]:bytes, ptr[0x10]:bytes, u32{=0,1,4}) -> void")
+        self.assertEqual(r["status"], "pass", r)
+        self.assertEqual((r["coverage"]["blocks_hit"], r["coverage"]["branch_directions_hit"]), (3, 2), r["coverage"])
+
     def test_related_stack_argument_input_is_generated(self):
         # mov eax,[esp+8]; sub eax,[esp+4]; ret 8 -- arg1 = arg0 + k*0x10.
         code = bytes.fromhex("8b4424082b442404c20800")
