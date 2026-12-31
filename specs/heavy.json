@@ -64,5 +64,10 @@
   "cases": 2,
   "ni_cases": 0,
   "evidence": "Track-build clear: two byte loops with constant bounds, 0x866eb8..0x874e04 (0x553ecd cmp ebx,0x874e04) and 0x894240..0x9221c0 (0x553ede cmp ebx,0x9221c0), so every run writes exactly 638,668 zero bytes (about 2.5 million instructions). There is no branch on data, no call and no register, flag or stack input: ebx is loaded with a constant first. The declared input is only what the cleared memory held before."
+ },
+ "0x0048d600": {
+  "cases": 2,
+  "ni_cases": 1,
+  "evidence": "Car-model builder: the main loop runs for exactly 22 cars (0x48d80f cmp ebx,0x16 / 0x48d812 jb 0x48d743) and each car is one call of the accepted constructor 0x00485c50 (0x48d7d3), which loads its meshes and textures. The blocks after the loop are reached only when all 22 cars were built, so fewer cars cannot give the required coverage; one case takes about 12 minutes (2026-12-31)."
  }
 }
