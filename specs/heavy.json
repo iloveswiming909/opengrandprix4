@@ -74,5 +74,10 @@
   "cases": 4,
   "ni_cases": 0,
   "evidence": "Three calls of the accepted heavy texture upload 0x004a92c0 (0x4a9390, 0x4a93a6, 0x4a93bc), each a fixed 0x10000-pixel sweep, with no branch of its own. The two source tables and the three textures (format, or none) are the declared inputs."
+ },
+ "0x00497d10": {
+  "cases": 48,
+  "ni_cases": 1,
+  "evidence": "Race teardown: frees every object of the race in a fixed order; the loops run over fixed tables (cars, textures, drivers). One case takes about 9 seconds and the 200 cases half an hour (accepted 31 Dec with 200 of 200 valid cases); 48 cases keep the same coverage."
  }
 }

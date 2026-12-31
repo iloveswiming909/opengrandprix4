@@ -317,6 +317,41 @@
           ]
         }
       ]
+    },
+    "0x0054032a": {
+      "evidence": "Net_PollPerFrame: with the session state 0x007ab020 at 0 it returns at once; otherwise it receives and answers network packets. No register inputs (every callee's registers are set inside) and no result for its callers. What a packet changes is global session state, which a target's entry must list when the target reads it again."
+    },
+    "0x0054e061": {
+      "evidence": "XInput_RedrawBoxAndWaitFrame: loads its registers from the text-input record 0x00838c14..0x00838c24, draws the box and waits for the next frame (window messages, Sleep). No inputs, no result; it changes no input state."
+    },
+    "0x00541864": {
+      "evidence": "MemBlockXfer_SendNextChunk: with no bytes left it returns at once; otherwise sends min(left, 0x300) bytes of the block and lowers the bytes-left count 0x00830840 by them. No register inputs, no result. Its wait pumps window messages.",
+      "writes": [
+        {
+          "addr": "0x00830840",
+          "type": "u32",
+          "values": [
+            0,
+            0,
+            "0x300",
+            "0x1234"
+          ]
+        }
+      ]
+    },
+    "0x0054dd69": {
+      "evidence": "XInput_ProcessInputEvent: handles one key event of the text editor (record in 0x00838c14, loaded inside). Enter and Escape handlers set the finished flag 0x00838c28 to 0xff; the key bit of 0x0082fd6a is cleared (and byte [0x0082fd6a], 0xfe at 0x0054dd83). No register inputs, no result.",
+      "writes": [
+        {
+          "addr": "0x00838c28",
+          "type": "u8",
+          "values": [
+            0,
+            "0xff",
+            "0xff"
+          ]
+        }
+      ]
     }
   },
   "targets": {}

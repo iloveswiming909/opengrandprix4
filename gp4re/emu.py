@@ -527,20 +527,33 @@ class Machine:
         self.mark_dirty(address, size)
 
     def _on_data_read(self, uc, access, address, size, value, user):
+        self._note_data_read(uc.reg_read(X.UC_X86_REG_EIP) if self.model_calls else 0, address, address + size)
+
+    def _on_data_write(self, uc, access, address, size, value, user):
+        self._note_data_write(address, address + size)
+
+    def _note_data_read(self, eip: int, lo: int, hi: int) -> None:
         if self.model_calls:         # a global the body under test itself reads after a modelled call
-            eip = uc.reg_read(X.UC_X86_REG_EIP)
             if (eip in self.coverage.insns if self.trace_original and self.coverage is not None
                     else any(a <= eip < b for a, b in self.recon_code)):
                 self.model_reads.setdefault(sum(self.model_calls.values()), set()).update(
-                    a for a in range(address, address + size) if a not in self.model_epoch_written)
+                    a for a in range(lo, hi) if a not in self.model_epoch_written)
         if self.trace_original:
-            self.data_reads.update(a for a in range(address, address + size) if a not in self.run_written)
+            self.data_reads.update(a for a in range(lo, hi) if a not in self.run_written)
 
-    def _on_data_write(self, uc, access, address, size, value, user):
+    def _note_data_write(self, lo: int, hi: int) -> None:
         if self.model_calls:
-            self.model_epoch_written.update(range(address, address + size))
+            self.model_epoch_written.update(range(lo, hi))
         if self.trace_original:
-            self.run_written.update(range(address, address + size))
+            self.run_written.update(range(lo, hi))
+
+    def _note_string(self, eip: int, start: int, total: int, write: bool) -> None:
+        """The data-section part of a fast string operation, which runs without the memory hooks."""
+        if self.trace_original or self.model_calls:
+            for a, b in self.data_ranges:
+                lo, hi = max(start, a), min(start + total, b)
+                if lo < hi:
+                    self._note_data_write(lo, hi) if write else self._note_data_read(eip, lo, hi)
 
     def _on_unmapped(self, uc, access, address, size, value, user):
         self.fault = f"unmapped access at {address:#010x} (eip={uc.reg_read(X.UC_X86_REG_EIP):#010x})"
@@ -699,14 +712,8 @@ class Machine:
                 else:
                     uc.mem_write(dst0, bytes(uc.mem_read(src0, total)))
                 self.mark_dirty(dst0, total)
-                if self.trace_original:
-                    for a, b in self.data_ranges:
-                        lo, hi = max(src0, a), min(src0 + total, b)
-                        if lo < hi:
-                            self.data_reads.update(x for x in range(lo, hi) if x not in self.run_written)
-                        lo, hi = max(dst0, a), min(dst0 + total, b)
-                        if lo < hi:
-                            self.run_written.update(range(lo, hi))
+                self._note_string(address, src0, total, False)
+                self._note_string(address, dst0, total, True)
                 uc.reg_write(X.UC_X86_REG_ESI, (esi + count * step) & 0xFFFFFFFF)
                 uc.reg_write(X.UC_X86_REG_EDI, (edi + count * step) & 0xFFFFFFFF)
             elif op in (0xAA, 0xAB) and count:
@@ -716,11 +723,7 @@ class Machine:
                 value = uc.reg_read(X.UC_X86_REG_EAX) & ((1 << (8 * width)) - 1)
                 uc.mem_write(dst0, value.to_bytes(width, "little") * count)
                 self.mark_dirty(dst0, total)
-                if self.trace_original:
-                    for a, b in self.data_ranges:
-                        lo, hi = max(dst0, a), min(dst0 + total, b)
-                        if lo < hi:
-                            self.run_written.update(range(lo, hi))
+                self._note_string(address, dst0, total, True)
                 uc.reg_write(X.UC_X86_REG_EDI, (edi + count * step) & 0xFFFFFFFF)
             elif op in (0xAC, 0xAD) and count:
                 step = -width if backward else width
@@ -735,13 +738,8 @@ class Machine:
                     eax = value
                 uc.reg_write(X.UC_X86_REG_EAX, eax)
                 uc.reg_write(X.UC_X86_REG_ESI, (esi + count * step) & 0xFFFFFFFF)
-                if self.trace_original:
-                    total = count * width
-                    src0 = esi + (count - 1) * step if backward else esi
-                    for a, b in self.data_ranges:
-                        lo, hi = max(src0, a), min(src0 + total, b)
-                        if lo < hi:
-                            self.data_reads.update(x for x in range(lo, hi) if x not in self.run_written)
+                src0 = esi + (count - 1) * step if backward else esi
+                self._note_string(address, src0, count * width, False)
         except UcError as e:
             self.fault = f"unmapped access in rep string at {address:#010x}: {e}"
             uc.emu_stop()

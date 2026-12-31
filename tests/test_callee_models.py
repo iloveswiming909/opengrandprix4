@@ -147,6 +147,16 @@ class Gate(unittest.TestCase):
         self.assertEqual(self.pair(early, (b"", load_), **contract)["status"], "fail")
         self.assertEqual(self.pair(early, early, **contract)["status"], "pass")
 
+    def test_a_string_copy_after_the_call_counts_as_reads(self):
+        # rep movsb of 6 bytes (the emulator's fast path) against plain loads and stores
+        at = lambda x: struct.pack("<I", x)
+        copy = b"\x56\x57\xBE" + at(VAR) + b"\xBF" + at(VAR + 0x20) + b"\xB9\x06\0\0\0\xF3\xA4\x5F\x5E"
+        plain = (b"\xA1" + at(VAR) + b"\xA3" + at(VAR + 0x20) + b"\x66\xA1" + at(VAR + 4) + b"\x66\xA3" + at(VAR + 0x24))
+        contract = {"keeps": ["ebx", "esi", "edi", "ebp"]}
+        for ours, want in ((copy, "pass"), (plain, "pass"), (b"", "fail")):
+            r = self.pair((b"", copy), (b"", ours), "cdecl() -> void", **contract)
+            self.assertEqual(r["status"], want, r)
+
     def test_a_global_the_callee_changes_must_be_read_again(self):
         # movzx eax, word [VAR] after the call against before it (kept in ebx)
         load_ = b"\x0F\xB7\x05" + struct.pack("<I", VAR)
