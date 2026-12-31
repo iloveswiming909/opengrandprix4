@@ -75,6 +75,12 @@ class Contract(unittest.TestCase):
         self.assertEqual((got[1][0], len(got[1][1])), (0x1004, 3))
         self.assertEqual(got[2], (0x700000, b"\xff"))
 
+    def test_a_write_from_an_undeclared_register_takes_its_value_at_the_call(self):
+        m = cm.Model(CALLEE, entry(writes=[{"addr": hex(VAR), "type": "u32", "from": "esi"}]))
+        for invert in (False, True):
+            self.assertEqual(list(m.effects(None, {"esi": 0x81E504}, m.outcome(1, 0, invert))),
+                             [(VAR, (0x81E504).to_bytes(4, "little"))])
+
     def test_the_repository_file_is_valid(self):
         data = json.loads(cm.FILE.read_text(encoding="utf-8"))
         for a, e in data["callees"].items():

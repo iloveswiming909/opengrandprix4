@@ -37,6 +37,7 @@ Entry (``callees``; ``targets`` may override the outcomes and ``writes`` for one
       "writes": [{"addr": "0x007aafd8", "type": "u8", "values": [0, 1]},
                  {"base": "edi", "off": 4, "bytes": 16},          # random bytes at [edi+4]
                  {"addr": "0x0081e4f8", "type": "u8", "from": "eax"},   # the value returned in eax
+                                           # (from a register that is no output: its value at the call)
                  {"addr": "0x007a9476", "type": "u16", "op": "dec"}]
     }
 """
@@ -100,7 +101,7 @@ def _write(w: dict) -> dict:
         out["op"] = w["op"]
     elif "from" in w:
         if w["from"] not in REGS or w["type"] == "f32":
-            raise ModelError("from names a register the outcome sets, stored as an integer")
+            raise ModelError("from names a register, stored as an integer")
         out["from"] = w["from"]
     elif "values" in w:
         if not w["values"]:
@@ -143,7 +144,7 @@ class Model:
         self.out = _outputs(entry.get("out", {}), "out")
         self.outcomes = [(_outputs({k: v for k, v in o.items() if k != "writes"}, "outcomes"),
                           [_write(w) for w in o.get("writes", [])]) for o in entry.get("outcomes", [])]
-        declared = set(self.out) | {k for o, _ in self.outcomes for k in o}
+        declared = self.declared = set(self.out) | {k for o, _ in self.outcomes for k in o}
         if any(set(o) != declared for o, _ in self.outcomes):
             raise ModelError(f"{addr:#010x}: every outcome must set the same registers and flags")
         last = dict(entry.get("last", {}))
@@ -209,7 +210,7 @@ class Model:
                 v = v + 1 if w["op"] == "inc" else max(v - 1, 0)
                 yield at, (v & ((1 << (8 * n)) - 1)).to_bytes(n, "little")
             elif "from" in w:
-                yield at, ((after[w["from"]] if w["from"] in after else regs[w["from"]]) & ((1 << (8 * n)) - 1)).to_bytes(n, "little")
+                yield at, ((after[w["from"]] if w["from"] in self.declared else regs[w["from"]]) & ((1 << (8 * n)) - 1)).to_bytes(n, "little")
             elif w["type"] == "f32":
                 yield at, struct.pack("<f", r.choice(w["values"]))
             else:

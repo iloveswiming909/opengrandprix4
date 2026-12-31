@@ -123,7 +123,7 @@
       }
     },
     "0x0052e1bc": {
-      "evidence": "FileDlg_RunDialog: file descriptor in esi. Accepted: CF clear, eax = 0, error code 0x00824566 = 0, the chosen name copied to the descriptor (+0, 0x30 bytes) and the type mask to +0x58. Cancelled or no memory: CF set, error code 1.",
+      "evidence": "FileDlg_RunDialog: file descriptor in esi, stored in the current-descriptor pointer 0x00826d11 at entry (0x0052e1c8) on every path. Accepted: CF clear, eax = 0 = the menu result byte 0x0081e4f8, error code 0x00824566 = 0, the chosen name copied to the descriptor (+0, 0x30 bytes) and the type mask to +0x58. Cancelled or no memory: CF set, eax = the menu result byte, error code 1. The track index 0x007ad894 is saved and restored.",
       "in": [
         "esi"
       ],
@@ -132,6 +132,16 @@
           "eax": 0,
           "cf": 0,
           "writes": [
+            {
+              "addr": "0x00826d11",
+              "type": "u32",
+              "from": "esi"
+            },
+            {
+              "addr": "0x0081e4f8",
+              "type": "u8",
+              "from": "eax"
+            },
             {
               "addr": "0x00824566",
               "type": "u8",
@@ -168,6 +178,16 @@
           ],
           "cf": 1,
           "writes": [
+            {
+              "addr": "0x00826d11",
+              "type": "u32",
+              "from": "esi"
+            },
+            {
+              "addr": "0x0081e4f8",
+              "type": "u8",
+              "from": "eax"
+            },
             {
               "addr": "0x00824566",
               "type": "u8",
@@ -239,6 +259,63 @@
         "esi",
         "edi",
         "ebp"
+      ]
+    },
+    "0x0040ce6e": {
+      "evidence": "Track speed profile rebuild: pushal; call 0x0043e253; call 0x00440474; popal; ret, so every register survives and there are no register inputs. It divides by the segment speeds the reference lap 0x0040ce15 records, so it cannot run where that callee is modelled. Checked 31 Dec with tools/callee_model.py for 0x00553f72: that function refers to no global it writes.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0054b6be": {
+      "evidence": "NetLink_SendFileErrorCodeFromController: the machine that controls the link sends its file error code 0x00824566, the other one receives it, so the byte may change. ebx, ecx, eax and dl are set inside (ebx = 0x00824566, ecx = 1); the transfer keeps no register for its callers. Needs a link.",
+      "in": [],
+      "writes": [
+        {
+          "addr": "0x00824566",
+          "type": "u8",
+          "values": [
+            0,
+            0,
+            1,
+            "0x17"
+          ]
+        }
+      ]
+    },
+    "0x0054b6d5": {
+      "evidence": "NetLink_SendSaveFileDescFromController: as 0x0054b6be for the 0x30-byte file name at 0x0081e504; the machine without control also clears 0x00826d45. Registers are set inside.",
+      "in": [],
+      "writes": [
+        {
+          "addr": "0x0081e504",
+          "type": "u32",
+          "values": [
+            "0x4153",
+            "0x4c4f4f46"
+          ]
+        }
+      ]
+    },
+    "0x0054adb1": {
+      "evidence": "NetLink_PassControlToOtherMachine: swaps the control flag 0x007ab1a0 between the two machines, waits for the partner and shows a message. No register inputs of its own (its callees set or save theirs). Callers here use no result.",
+      "in": [],
+      "writes": [
+        {
+          "addr": "0x007ab1a0",
+          "type": "u8",
+          "values": [
+            0,
+            "0xff"
+          ]
+        }
       ]
     }
   },
