@@ -148,7 +148,7 @@ def read_registry(dll: Binary) -> list[Impl]:
     return uniq
 
 
-def _cstr(b: Binary, va: int, limit: int = 8192) -> str:
+def _cstr(b: Binary, va: int, limit: int = 32768) -> str:
     """NUL-terminated string from the DLL image (spec strings can be long layout compositions)."""
     size = 512
     while True:
@@ -1227,7 +1227,14 @@ class CaseGen:
                 raise ValueError(f"layout {name}: heap=true applies to ptr fields only")
             t = ArgType(ty, bound(f.get("lo")), bound(f.get("hi")), num(f.get("size", 0)), f.get("fill", "bytes"),
                         heap=bool(f.get("heap", False)))
-            choices = [num(v) for v in f["values"]] if "values" in f else None
+            if "values" not in f:
+                choices = None
+            elif ty in ("f32", "f64"):     # numbers are values; hex strings are bit patterns
+                fmt = ("<f", "<I") if ty == "f32" else ("<d", "<Q")
+                choices = [num(v) if isinstance(v, str) else struct.unpack(fmt[1], struct.pack(fmt[0], v))[0]
+                           for v in f["values"]]
+            else:
+                choices = [num(v) for v in f["values"]]
             into = f.get("points_into")   # a record address inside a fixed game array: base + k*stride
             if into is not None:
                 if ty not in ("u32", "i32"):

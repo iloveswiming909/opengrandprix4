@@ -994,6 +994,17 @@ class OracleSoundnessTests(unittest.TestCase):
         self.assertEqual(CaseGen(parse("cdecl() -> void"), 4).fill(0x100, "bink"),
                          CaseGen(parse("cdecl() -> void"), 4).fill(0x100, "bink"))
 
+    def test_buffer_layout_float_values_are_floats_and_hex_strings_bits(self):
+        import json, tempfile
+        from gp4re import emu as emu_mod
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "pi.json").write_text(json.dumps({"size": 16, "fields": [
+                {"off": 4, "type": "f32", "values": [0.5, 2, "0x7f800001"]}]}))
+            with patch.object(emu_mod, "LAYOUT_DIR", Path(d)):
+                generator = CaseGen(parse("cdecl() -> void"), 3)
+                seen = {struct.unpack_from("<I", generator.layout("pi", 16), 4)[0] for _ in range(80)}
+        self.assertEqual(seen, {0x3F000000, 0x40000000, 0x7F800001})
+
     def test_buffer_layout_points_into_a_record_array(self):
         import json, tempfile
         from gp4re import emu as emu_mod

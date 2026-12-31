@@ -251,3 +251,23 @@ Item 57 is closed. 0x0052fcbf passes 200/200, 18 of 19 blocks and 11 of 12 direc
 cases 2 and 3 run and the loop then leaves; the clamp for a selection above 3 is not reached. 6,163 bytes it reads are never varied.
 The emulator now runs `rep movs/stos/lods` as one operation (tests in `tests/test_emu_soundness.py`); being a gp4re change, it alters
 every fingerprint, so the next nightly will list all functions as changed.
+
+## Pause, 31 Dec 16:50 (usage limit)
+
+Ledger at 16:46: 87.93% of game bytes accepted, 359 deferred. Nothing is pushed since #212; no pull request is open.
+
+- **Accept logs to check first:** 17 menu functions of p11o72 (`build/scratch/<addr>/r1.cpp`: 005c44b0 005c61d0 005c6d90
+  005b77e0 005bb540 005c12c0 005b6ee0 005c5540 005c5630 005c64a0 005c64f0 005bcfc0 005ca260 005d1810 005d1e30 005d8e90
+  005d8f10), 0x0051f849 (`v11.cpp`) and 0x00499f80 (`l1.cpp`) were being accepted in the background. Commit the new `src/`
+  files; rerun `build/lead-20261227/acc.sh <addr> <file>` for any that is not accepted. Their layouts are committed.
+- **Workers stopped mid-work, claims still open:** p11o77 on 0x00495f00 (the original ran up to the font manager), p11o73 on
+  0x00553f72 (from `p3.cpp`/`p7`). Unreviewed: read their files before using them.
+- **Workers left waiting on their own runs:** p11o75 (0x0050ec37), p11o78 (0x004a2a00), p11o79 (0x004999c0).
+- **0x0054bb3d:** `r2.cpp` is unproven; read `build/scratch/0054bb3d/kv3.log`. It needs a `heavy.json` entry (cases 2-4) and
+  `maxinsn=200000000`.
+- **Next, callees all accepted now:** 0x0048f860, 0x004bd040, 0x004542f0, 0x004ffc30, 0x00464cb0, 0x00497d10, 0x005b6550 (the menu
+  layout exists). `build/lead-20261227/sp.py` takes accepted specs apart for composing a caller's.
+- **Tool changes today** (every accept is rechecked, about four nights): rep-string coverage, `CreateCompoundAddress`,
+  float `values` in buffer layouts, spec strings up to 32 KB.
+- **Checkpoint still to do:** export, README, STATE, ITEMS, cause table, laptop names file, the two idioms for `prompts/modules/`
+  (`globals=fuzz` overwrites string constants; `if (i == 0)` in a loop can fold to false), the 1-in-20 audit, push, pull request.
