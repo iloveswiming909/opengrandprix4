@@ -69,5 +69,10 @@
   "cases": 2,
   "ni_cases": 1,
   "evidence": "Car-model builder: the main loop runs for exactly 22 cars (0x48d80f cmp ebx,0x16 / 0x48d812 jb 0x48d743) and each car is one call of the accepted constructor 0x00485c50 (0x48d7d3), which loads its meshes and textures. The blocks after the loop are reached only when all 22 cars were built, so fewer cars cannot give the required coverage; one case takes about 12 minutes (2026-12-31)."
+ },
+ "0x004a9380": {
+  "cases": 4,
+  "ni_cases": 0,
+  "evidence": "Three calls of the accepted heavy texture upload 0x004a92c0 (0x4a9390, 0x4a93a6, 0x4a93bc), each a fixed 0x10000-pixel sweep, with no branch of its own. The two source tables and the three textures (format, or none) are the declared inputs."
  }
 }
