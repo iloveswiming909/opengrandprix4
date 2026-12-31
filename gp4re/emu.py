@@ -35,7 +35,7 @@ from unicorn import x86_const as X
 from .binary import Binary
 from .spec import FLAG_BITS, GPRS, Arg, ArgType, Spec
 from .filedata import FileRules
-from . import com
+from . import calleemodel, com
 from .stubs import (CALLBACK_TRAP, HEAP_BASE, HEAP_SIZE, VALLOC_BASE, VALLOC_SIZE,
                     ImportStubs, Unsupported, first_difference)
 
@@ -177,6 +177,8 @@ class RunResult:
     st_depth: int = 0
     site: int = 0                    # eip where an invalid run stopped (fault / timeout)
     stub_log: list = field(default_factory=list)   # modelled import calls (gp4re/stubs.py), in order
+    model_reads: dict = field(default_factory=dict)  # see Machine.model_reads
+    model_calls: dict = field(default_factory=dict)  # modelled callee -> times called
     stub_trace: list = field(default_factory=list) # calls with eax results; diagnostics only
     fpucw: int = 0
     dirty: dict = field(default_factory=dict)   # page -> bytes
@@ -218,6 +220,49 @@ _CC = {"o": lambda f: f >> 11 & 1, "no": lambda f: not f >> 11 & 1,
        "le": lambda f: (f >> 6 & 1) or (f >> 7 & 1) != (f >> 11 & 1), "ng": lambda f: (f >> 6 & 1) or (f >> 7 & 1) != (f >> 11 & 1),
        "g": lambda f: not (f >> 6 & 1) and (f >> 7 & 1) == (f >> 11 & 1),
        "nle": lambda f: not (f >> 6 & 1) and (f >> 7 & 1) == (f >> 11 & 1)}
+
+
+def contract_check(m, orig, run, exclude, pristine_of, cmp_set):
+    """After a run of the original that met a modelled callee: run it again with the callee's undeclared
+    registers and flags inverted. Returns (problem, comparison set): a problem when memory or a call
+    depends on them (the contract misses an output), else the set without the exit bits that do."""
+    from dataclasses import replace
+    if not orig.model_calls:
+        return None, cmp_set
+    m.model_invert = True
+    try:
+        other = run()
+    finally:
+        m.model_invert = False
+    if other.status != "ok":
+        return f"makes it {other.status}: {other.detail}", cmp_set
+    moved = compare_pages(orig.dirty, m.snapshot_dirty(exclude), pristine_of, 0)
+    calls = first_difference(orig.stub_log, other.stub_log)
+    if calls or moved:
+        return calls or "; ".join(moved[:4]), cmp_set
+    regs = {r: bits & ~(orig.regs[r] ^ other.regs[r]) for r, bits in cmp_set.regs.items()}
+    flags = frozenset(o for o in cmp_set.flags if not ((orig.flags ^ other.flags) >> FLAG_BITS[o]) & 1)
+    return None, replace(cmp_set, regs={r: b for r, b in regs.items() if b}, flags=flags)
+
+
+CONTRACT = ("the contract of a modelled callee misses an output (specs/callee_models.json): inverting the registers "
+            "and flags it leaves undeclared, in the original alone, ")
+
+
+def model_reads_difference(orig: dict, recon: dict) -> str | None:
+    """A modelled callee may change any global, but its model writes only the listed ones. So both
+    bodies must read the same globals again after each modelled call: a value kept from before the
+    call, or read again where the original kept it, would differ with the real callee."""
+    for n in sorted(set(orig) | set(recon)):
+        a, b = orig.get(n, set()), recon.get(n, set())
+        near = lambda x, s: any(x + d in s for d in range(-3, 4))     # another access width
+        for ours, only in ((False, a - b), (True, b - a)):
+            left = sorted(x for x in only if not near(x, a if ours else b))
+            if left:
+                return (f"after modelled call {n} the {'reconstruction' if ours else 'original'} reads "
+                        f"{left[0]:#010x} and the {'original' if ours else 'reconstruction'} does not: the callee may "
+                        "have changed it, so read it at the same side of the call as the original")
+    return None
 
 
 def target_coverage(gp4: Binary, addr: int, function_starts: set[int] | None = None) -> Coverage:
@@ -319,6 +364,11 @@ class Machine:
         self.trace_original = False
         self.stub_returns: dict[int, int] = {}    # address -> stack bytes its ret pops (replay stubs)
         self.modelled_stubcalls: set[int] = set() # spec stubcall addresses: no register inputs by contract
+        self.callee_models: dict[int, object] = {}   # spec model=0x<callee> (gp4re/calleemodel.py)
+        self.model_invert = False                    # contract_check's second run: undeclared outputs inverted
+        self.model_calls: dict[int, int] = {}
+        self.model_reads: dict[int, set[int]] = {}   # after the n-th modelled call: globals the body itself reads
+        self.model_epoch_written: set[int] = set()   # written since that call: no longer the callee's
         self.stubbed_calls = 0
         # left out of a bridge call's memory digest: stacks, the regs block, the harness (replay sets the case's)
         self.digest_excl = [(STACK_LO, STACK_LO + STACK_SIZE), (REGS_ADDR & ~0xFFFF, (REGS_ADDR & ~0xFFFF) + 0x10000),
@@ -477,10 +527,18 @@ class Machine:
         self.mark_dirty(address, size)
 
     def _on_data_read(self, uc, access, address, size, value, user):
+        if self.model_calls:         # a global the body under test itself reads after a modelled call
+            eip = uc.reg_read(X.UC_X86_REG_EIP)
+            if (eip in self.coverage.insns if self.trace_original and self.coverage is not None
+                    else any(a <= eip < b for a, b in self.recon_code)):
+                self.model_reads.setdefault(sum(self.model_calls.values()), set()).update(
+                    a for a in range(address, address + size) if a not in self.model_epoch_written)
         if self.trace_original:
             self.data_reads.update(a for a in range(address, address + size) if a not in self.run_written)
 
     def _on_data_write(self, uc, access, address, size, value, user):
+        if self.model_calls:
+            self.model_epoch_written.update(range(address, address + size))
         if self.trace_original:
             self.run_written.update(range(address, address + size))
 
@@ -706,6 +764,47 @@ class Machine:
         if address in cov.blocks:
             self.trace_blocks.add(address)
 
+    def _memory_digest(self) -> int:
+        """All memory changed so far outside the stacks and the harness: what a skipped callee could read."""
+        mem = hashlib.sha1()
+        for pg in sorted(self.dirty):
+            if not any(a <= pg < b for a, b in self.digest_excl):
+                cur = bytes(self.uc.mem_read(pg, PAGE))
+                if cur != self._baseline_page(pg):
+                    mem.update(pg.to_bytes(4, "little") + cur)
+        return int(mem.hexdigest()[:15], 16)
+
+    def _run_callee_model(self, uc, address, model) -> None:
+        """model=0x<callee>: log the call's declared inputs, give its seeded outcome and return."""
+        esp = uc.reg_read(X.UC_X86_REG_ESP)
+        regs = {r: uc.reg_read(GPR_ID[r]) for r in ("eax", "ecx", "edx", "ebx", "ebp", "esi", "edi")}
+        read = lambda a, n: bytes(uc.mem_read(a, n))
+        count = self.model_calls.get(address, 0)
+        self.model_calls[address] = count + 1
+        self.model_epoch_written = set()
+        try:
+            seen = model.observe(read, regs, esp, (STACK_LO, STACK_LO + STACK_SIZE))
+            self.stubs.log.append(("model", address) + seen + (self._memory_digest(),))
+            outcome = model.outcome(self.stubs.seed, count, self.model_invert)
+            out, flags = outcome[:2]
+            for at, data in list(model.effects(read, regs, outcome)):
+                uc.mem_write(at, data)
+                self.mark_dirty(at, len(data))
+            ret = struct.unpack("<I", read(esp, 4))[0]
+        except UcError:
+            self.fault = f"model of {address:#010x}: a pointer input or written address is not mapped"
+            uc.emu_stop()
+            return
+        for r, v in out.items():
+            uc.reg_write(GPR_ID[r], v)
+        eflags = uc.reg_read(X.UC_X86_REG_EFLAGS) & ~0x8D5
+        for f, bit in calleemodel.FLAG_BITS.items():
+            eflags |= bit if flags[f] else 0
+        uc.reg_write(X.UC_X86_REG_EFLAGS, eflags)
+        uc.reg_write(X.UC_X86_REG_ESP, esp + 4 + model.pop)
+        uc.reg_write(X.UC_X86_REG_EIP, ret)
+        self.stubbed_calls += 1
+
     def _on_code(self, uc, address, size, user):
         self.insns += 1
         if self._call_pending:
@@ -715,6 +814,10 @@ class Machine:
             return
         if self.insns & 63 == 1:
             self._sample_exec(address)
+        model = self.callee_models.get(address)
+        if model is not None:
+            self._run_callee_model(uc, address, model)
+            return
         pop = self.stub_returns.get(address)
         if pop is not None:      # replay: a bridge returns at once (ret N), both runs alike
             esp = uc.reg_read(X.UC_X86_REG_ESP)
@@ -725,15 +828,9 @@ class Machine:
             # so the original and the reconstruction must make the same bridge calls in the same order.
             modelled = address in self.modelled_stubcalls
             regs = () if modelled else tuple(uc.reg_read(GPR_ID[r]) for r in ("eax", "ecx", "edx", "ebx", "ebp", "esi", "edi"))
-            mem = hashlib.sha1()
-            for pg in sorted(self.dirty):
-                if not any(a <= pg < b for a, b in self.digest_excl):
-                    cur = bytes(uc.mem_read(pg, PAGE))
-                    if cur != self._baseline_page(pg):
-                        mem.update(pg.to_bytes(4, "little") + cur)
             # entry flags are not an input: every stubbed bridge starts pushal + a flag writer
             self.stubs.log.append(("stubcall" if modelled else "bridge", address) + regs +
-                                  (int(mem.hexdigest()[:15], 16),))
+                                  (self._memory_digest(),))
             # The real bridges (pushal; call ...; popal; ret) keep the registers but return the flags their
             # subsystem leaves: return fixed scrambled flags, so code that must take them from the call
             # (not keep its own) is told apart. Same value in both runs for the same call.
@@ -799,7 +896,7 @@ class Machine:
         if on and self._code_hook is not None:
             uc.hook_del(self._code_hook)
             self._code_hook = None
-            for a in self.stub_returns:
+            for a in [*self.stub_returns, *self.callee_models]:
                 self._fast_hooks.append(uc.hook_add(UC_HOOK_CODE, self._on_code, begin=a, end=a))
             for lo, hi in self.excluded_code:
                 self._fast_hooks.append(uc.hook_add(UC_HOOK_CODE, self._on_code, begin=lo, end=hi - 1))
@@ -832,6 +929,7 @@ class Machine:
         arguments sit at the same absolute addresses as the original's)."""
         uc = self.uc
         self.stubs.reset()                                    # same model state for every run of a case
+        self.model_calls, self.model_reads, self.model_epoch_written = {}, {}, set()
         self.fault, self.external, self.stubbed_calls = None, [], 0   # no run inherits the last one's status
         self.rep_addr, self.pending_branch = None, None
         self._call_pending = False
@@ -928,6 +1026,8 @@ class Machine:
         res.imports = list(self.external)
         res.stub_log = list(self.stubs.log)
         res.stub_trace = list(self.stubs.trace_log)
+        res.model_reads = self.model_reads
+        res.model_calls = dict(self.model_calls)
         res.insns = self.insns
         res.blocks, res.branches = self.trace_blocks.copy(), self.trace_branches.copy()
         return res
@@ -2028,11 +2128,16 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
             return {"gate": "emu", "status": "fail",
                     "reason": "stubcall needs lead evidence in specs/stubcalls.json for this target/callee: " +
                               ",".join(f"{a:#x}" for a in unapproved)}
+    try:
+        models = calleemodel.load(rec.addr, spec.models) if spec.models else {}
+    except calleemodel.ModelError as e:
+        return {"gate": "emu", "status": "fail", "reason": str(e)}
     init_problems = m.run_init(list(oracle("init_calls")))
     if init_problems:
         return {"gate": "emu", "status": "fail", "reason": "initialization failed", "problems": init_problems}
     m.stub_returns.update((a, 0) for a in spec.stubcalls)
     m.modelled_stubcalls.update(spec.stubcalls)
+    m.callee_models.update(models)
     m.stubs.alloc_fail = spec.allocfail
     m.stubs.alloc_fail_pin = spec.allocfail_at
     m.stubs.env_pin = spec.env
@@ -2149,6 +2254,10 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
         warnings.add("stubcall=" + "+".join(f"{a:#x}" for a in spec.stubcalls) +
                      ": callee instructions are not run; the oracle checks the call sequence under the spec's "
                      "register-preserving, no-memory-effect model")
+    if spec.models:
+        warnings.add("model=" + "+".join(f"{a:#x}" for a in spec.models) +
+                     ": these callees are not run; the oracle compares their declared inputs and all memory at each "
+                     "call and returns seeded outcomes (specs/callee_models.json)")
     if heavy:
         if int(heavy.get("ni_cases", 1)) == 0:
             warnings.add(f"heavy fixed-work routine: {n} cases, hidden-input checks skipped (specs/heavy.json "
@@ -2397,8 +2506,20 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
                 if dependencies:
                     return _fail(rec, i, desc, f"hidden input {label}: " + "; ".join(dependencies[:8]), passed, invalid)
             ni_checked += 1
+        all_set = cmp_set
+        if spec.models:
+            def again():
+                m.reset()
+                load_inputs()
+                return m.call(rec.addr, regs=regs, stack=stack_o, st_in=st_in, n_st_out=n_st_out,
+                              capture_flags=capture_flags, maxinsn=spec.maxinsn, input_flags=flags,
+                              timeout_ms=run_timeout_ms())
+            missed, cmp_set = contract_check(m, orig, again, exclude, pristine_of, cmp_set)
+            if missed:
+                return _fail(rec, i, desc, CONTRACT + missed, passed, invalid)
         if original_only:
             passed += 1
+            cmp_set = all_set
             continue
 
         # ---- reconstruction
@@ -2528,11 +2649,16 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
         calls_differ = first_difference(orig.stub_log, recon.stub_log)
         if calls_differ:
             problems.insert(0, calls_differ)
+        elif spec.models:
+            reads_differ = model_reads_difference(orig.model_reads, recon.model_reads)
+            if reads_differ:
+                problems.insert(0, reads_differ)
         if problems:
             failed = _fail(rec, i, desc, "; ".join(problems[:12]), passed, invalid)
             failed["input_dump"] = generated_input_dump(bufs, input_roots)
             failed["import_trace"] = import_trace_dump(orig.stub_trace, recon.stub_trace)
             return failed
+        cmp_set = all_set
         for call_entry in orig.stub_log:
             import_models[call_entry[0]] = import_models.get(call_entry[0], 0) + 1
         passed += 1

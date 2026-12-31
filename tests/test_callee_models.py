@@ -1,0 +1,163 @@
+"""Callee models (gp4re/calleemodel.py): inputs compared at the call, seeded outcomes, scrambled rest."""
+import json
+import struct
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from gp4re import calleemodel as cm
+from gp4re.spec import SpecError, parse
+from tests import test_emu_soundness as base
+
+IMPL, TARGET = base.IMPL, base.TARGET
+CALLEE = TARGET + 0x40
+VAR = base.DATA + 0x100
+
+
+def entry(**k):
+    return {"evidence": "synthetic", **k}
+
+
+class Contract(unittest.TestCase):
+    def test_outcomes_are_seeded_and_the_rest_is_scrambled(self):
+        m = cm.Model(CALLEE, entry(out={"eax": [0, 1, 2], "cf": [0, 1]}, keeps=["ebx"], last={"after": 3, "eax": 7}))
+        for seed in range(20):
+            a, b = m.outcome(seed, 0), m.outcome(seed, 0)
+            self.assertEqual(a[:2], b[:2])
+            regs, flags = a[:2]
+            self.assertIn(regs["eax"], (0, 1, 2, 7))
+            self.assertNotIn("ebx", regs)
+            self.assertEqual({r for r in regs if regs[r] >> 20 == 0xBAD}, {"ecx", "edx", "ebp", "esi", "edi"})
+            self.assertEqual(m.outcome(seed, 3)[0]["eax"], 7)           # the loop ends by the fourth call
+        self.assertEqual({m.outcome(s, 0)[1]["cf"] for s in range(30)}, {0, 1})
+
+    def test_bad_entries_are_refused(self):
+        for bad in ({}, {"evidence": " "}, entry(colour=1), entry(out={"cf": [2]}), entry(out={"st0": [1]}),
+                    entry(keeps=["eax"], out={"eax": [1]}), entry(last={"after": 1, "eax": 0}), entry(pop=3),
+                    entry(args=["ptr"]), entry(writes=[{"type": "u8", "values": [1]}]),
+                    entry(writes=[{"addr": "0x1", "type": "u8", "values": []}]),
+                    entry(writes=[{"addr": "0x1", "type": "u8", "op": "neg"}]),
+                    entry(outcomes=[{"eax": 0}, {"cf": 1}]), entry(out={"eax": 1}, outcomes=[{"eax": 0}])):
+            with self.assertRaises(cm.ModelError, msg=bad):
+                cm.Model(CALLEE, bad)
+
+    def test_targets_override_outcomes_only(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "m.json"
+            f.write_text(json.dumps({"callees": {hex(CALLEE): entry(out={"eax": [0]}, **{"in": ["eax"]})},
+                                     "targets": {f"{TARGET:#010x}": {hex(CALLEE): {"out": {"eax": [5]}}}}}))
+            self.assertEqual(cm.load(TARGET, [CALLEE], f)[CALLEE].out, {"eax": [5]})
+            self.assertEqual(cm.load(TARGET + 1, [CALLEE], f)[CALLEE].out, {"eax": [0]})
+            with self.assertRaises(cm.ModelError):
+                cm.load(TARGET, [CALLEE + 1], f)
+            f.write_text(json.dumps({"callees": {hex(CALLEE): entry(**{"in": ["al"]})},
+                                     "targets": {f"{TARGET:#010x}": {hex(CALLEE): {"in": []}}}}))
+            with self.assertRaises(cm.ModelError):                      # an input dropped
+                cm.load(TARGET, [CALLEE], f)
+
+    def test_outcomes_belong_together(self):
+        m = cm.Model(CALLEE, entry(outcomes=[
+            {"eax": 0, "cf": 0, "writes": [{"addr": "0x700000", "type": "u8", "from": "eax"}]}, {"eax": 1, "cf": 1}]))
+        seen = set()
+        for seed in range(30):
+            o = m.outcome(seed, 0)
+            seen.add((o[0]["eax"], o[1]["cf"], tuple(m.effects(None, {}, o))))
+        self.assertEqual(seen, {(0, 0, ((0x700000, b"\0"),)), (1, 1, ())})
+
+    def test_writes(self):
+        m = cm.Model(CALLEE, entry(writes=[{"addr": hex(VAR), "type": "u16", "op": "dec"},
+                                           {"base": "edi", "off": 4, "bytes": 3},
+                                           {"addr": "0x700000", "type": "i8", "values": [-1]}]))
+        mem = {VAR: b"\x05\x00"}
+        got = list(m.effects(lambda a, n: mem[a], {"edi": 0x1000}, m.outcome(1, 0)))
+        self.assertEqual(got[0], (VAR, b"\x04\x00"))
+        self.assertEqual((got[1][0], len(got[1][1])), (0x1004, 3))
+        self.assertEqual(got[2], (0x700000, b"\xff"))
+
+    def test_the_repository_file_is_valid(self):
+        data = json.loads(cm.FILE.read_text(encoding="utf-8"))
+        for a, e in data["callees"].items():
+            cm.Model(int(a, 16), e)
+        for t, over in data["targets"].items():
+            cm.load(int(t, 16), [int(a, 16) for a in over])
+
+
+class Gate(unittest.TestCase):
+    """Through the emulator gate: `mov eax, <n>; call callee; <tail>; ret` on both sides."""
+
+    run_pair = base.OracleSoundnessTests.run_pair
+
+    def pair(self, original, ours, spec="cdecl() -> u32", **model):
+        def code(entry_, body):
+            pre, tail = body
+            out = bytearray(pre)
+            out += b"\xE8" + struct.pack("<i", CALLEE - (entry_ + len(out) + 5)) + tail + b"\xC3"
+            if entry_ == TARGET:
+                out += b"\x90" * (CALLEE - TARGET - len(out)) + bytes.fromhex("a100000000c3")   # faults if it runs
+            return bytes(out)
+        models = {CALLEE: cm.Model(CALLEE, entry(**model))}
+        with patch.object(cm, "load", return_value=models):
+            return self.run_pair(code(TARGET, original), code(IMPL, ours), spec + f"; model={CALLEE:#x}")
+
+    MOV5, MOV6 = bytes.fromhex("b805000000"), bytes.fromhex("b806000000")
+
+    def test_same_call_passes_and_a_wrong_input_fails(self):
+        contract = {"in": ["eax"], "out": {"eax": [0, 1]}, "keeps": ["ebx", "esi", "edi", "ebp"]}
+        r = self.pair((self.MOV5, b""), (self.MOV5, b""), **contract)
+        self.assertEqual(r["status"], "pass", r)
+        self.assertTrue(any("these callees are not run" in w for w in r["warnings"]), r)
+        self.assertEqual(self.pair((self.MOV5, b""), (self.MOV6, b""), **contract)["status"], "fail")
+
+    def test_memory_at_the_call_is_an_input(self):
+        # the store before the call against the same store after it: equal in the end, not at the call
+        store = b"\x66\xC7\x05" + struct.pack("<I", VAR) + b"\x05\x00"
+        contract = {"out": {"eax": [0, 1]}, "keeps": ["ebx", "esi", "edi", "ebp"]}
+        self.assertEqual(self.pair((store, b""), (store, b""), **contract)["status"], "pass")
+        self.assertEqual(self.pair((store, b""), (b"", store), **contract)["status"], "fail")
+
+    def test_an_undeclared_output_that_matters_fails_the_contract(self):
+        # the original stores edx, which the contract does not give
+        store = b"\x89\x15" + struct.pack("<I", VAR)
+        contract = {"out": {"eax": [7]}, "keeps": ["ebx", "esi", "edi", "ebp"]}
+        r = self.pair((b"", store), (b"", store), **contract)
+        self.assertEqual(r["status"], "fail", r)
+        self.assertIn("misses an output", r["mismatch"], r)
+
+    def test_garbage_that_only_leaves_the_function_is_not_compared(self):
+        # original: eax as the callee left it (undeclared); ours: 0. With eax declared this must fail.
+        zero = b"\x31\xC0"
+        keeps = {"keeps": ["ebx", "esi", "edi", "ebp"]}
+        self.assertEqual(self.pair((b"", b""), (b"", b""), "cdecl() -> void", **keeps)["status"], "pass")
+        self.assertEqual(self.pair((b"", b""), (b"", zero), "cdecl() -> u32", out={"eax": [7]}, **keeps)["status"], "fail")
+
+    def test_a_value_kept_across_the_call_fails_even_if_the_model_does_not_change_it(self):
+        load_ = b"\x0F\xB7\x05" + struct.pack("<I", VAR)
+        early = b"\x53\x0F\xB7\x1D" + struct.pack("<I", VAR), b"\x89\xD8\x5B"
+        contract = {"keeps": ["ebx", "esi", "edi", "ebp"]}
+        r = self.pair((b"", load_), early, **contract)
+        self.assertEqual(r["status"], "fail", r)
+        self.assertIn("after modelled call 1", r["mismatch"], r)
+        self.assertEqual(self.pair(early, (b"", load_), **contract)["status"], "fail")
+        self.assertEqual(self.pair(early, early, **contract)["status"], "pass")
+
+    def test_a_global_the_callee_changes_must_be_read_again(self):
+        # movzx eax, word [VAR] after the call against before it (kept in ebx)
+        load_ = b"\x0F\xB7\x05" + struct.pack("<I", VAR)
+        early = b"\x53\x0F\xB7\x1D" + struct.pack("<I", VAR), b"\x89\xD8\x5B"
+        contract = {"keeps": ["ebx", "esi", "edi", "ebp"],
+                    "writes": [{"addr": hex(VAR), "type": "u16", "values": [1, 2, 3]}]}
+        self.assertEqual(self.pair((b"", load_), (b"", load_), **contract)["status"], "pass")
+        self.assertEqual(self.pair((b"", load_), early, **contract)["status"], "fail")
+
+
+class SpecOption(unittest.TestCase):
+    def test_parse(self):
+        self.assertEqual(parse("cdecl() -> void; model=0x53c8af+0x53c8c8").models, (0x53C8AF, 0x53C8C8))
+        for bad in ("5", "0x53c8af+0x53c8af", "0x20"):
+            with self.assertRaises(SpecError):
+                parse(f"cdecl() -> void; model={bad}")
+
+
+if __name__ == "__main__":
+    unittest.main()

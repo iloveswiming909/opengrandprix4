@@ -1,0 +1,18 @@
+{
+ "_evidence": "Text pointer table 0x00835846, indexed by text id (0x0054d1ad: shl esi,2; add esi,0x835846; mov esi,[esi]). The language loader fills it; it is zero in the image, so every text append faults at 0x0054d7c4 (lodsb). Each id points to one of five constant strings of the image: 0x005f0470 'PfE', 0x005f050b 'C', 0x005f0a71 'PCG', 0x005f0f38 'pIM' and 0x0063f624 'GP4VB.CPP': plain characters only (0x0054d7c0 copies codes >= 0x14; 0..0x13 are control codes, left out). 3,280 ids, up to the data at 0x00838b86. Use as globals=...+layout=texttable_00835846; a function that needs control codes or its own text for one id sets that entry with gfields.",
+ "globals": [
+  {
+   "addr": "0x00835846",
+   "type": "u32",
+   "count": 3280,
+   "stride": 4,
+   "values": [
+    "0x005f0470",
+    "0x005f050b",
+    "0x005f0a71",
+    "0x005f0f38",
+    "0x0063f624"
+   ]
+  }
+ ]
+}

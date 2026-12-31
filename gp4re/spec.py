@@ -30,6 +30,9 @@ Grammar (whitespace-insensitive)::
                # only with lead evidence in specs/stubcalls.json for this target/callee pair: an output-only
                # bridge/initialiser whose GPRs survive the call, with the memory effects the spec preloads
                # or the target never reads stated in the source comment
+             | model=0x<addr>[+0x<addr>...]      # callee(s) that cannot run in the emulator (menu runner,
+               # link wait): both runs get seeded outcomes of the contract in specs/callee_models.json and
+               # their inputs are compared at each call (gp4re/calleemodel.py)
              | comfail=off[:<Method>[+<Method>...]]   # no injected COM failures (for the named methods
                # only, e.g. off:IDirect3DDevice8::CreateVertexBuffer or off:CreateVertexBuffer): for code that ignores an HRESULT and would
                # crash on a failed call (a failure is then outside the domain the original survives)
@@ -175,6 +178,7 @@ class Spec:
     replay_maxinsn: int = 0                       # replay: instruction budget per run on real states (0 = maxinsn)
     forward: tuple = (1, 1)                       # replay: (ticks, every) the parent runs forward when deriving
     stubcalls: tuple[int, ...] = ()                 # stubcall=0x<addr>[+0x<addr>...]: no-argument callees
+    models: tuple[int, ...] = ()                    # model=0x<addr>[+0x<addr>...]: gp4re/calleemodel.py
                                                     # replaced by an immediate register-preserving return
 
     @property
@@ -690,6 +694,14 @@ def parse(text: str) -> Spec:
             if len(set(vals)) != len(vals) or any(not 0x400000 <= x < 0x10000000 for x in vals):
                 raise SpecError("stubcall addresses must be distinct image addresses")
             spec.stubcalls = vals
+        elif k == "model":
+            parts = v.split("+")
+            if not 1 <= len(parts) <= 32 or any(not re.fullmatch(r"0[xX][0-9a-fA-F]+", x) for x in parts):
+                raise SpecError("model=0x<addr>[+0x<addr>...] takes up to 32 hexadecimal addresses")
+            vals = tuple(int(x, 16) for x in parts)
+            if len(set(vals)) != len(vals) or any(not 0x400000 <= x < 0x10000000 for x in vals):
+                raise SpecError("model addresses must be distinct image addresses")
+            spec.models = vals
         elif k == "corr":
             spec.corr = _corr_rules(v)
         elif k == "stackfill":

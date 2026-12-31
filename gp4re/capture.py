@@ -1281,6 +1281,9 @@ def replay_differential(gp4: Binary, dll: Binary, rec, spec, sessions, *, fpucw:
     if spec_stubcalls:
         m.stub_returns.update((a, 0) for a in spec_stubcalls)
         m.modelled_stubcalls.update(spec_stubcalls)
+    if getattr(spec, "models", ()):
+        from . import calleemodel
+        m.callee_models.update(calleemodel.load(rec.addr, spec.models))
     m.stubs.com.failures = spec.comfail
     init_problems = m.run_init(list(oracle("init_calls")))
     if init_problems:
@@ -1487,6 +1490,20 @@ def replay_differential(gp4: Binary, dll: Binary, rec, spec, sessions, *, fpucw:
                     fail = {"case": label, "mismatch": f"hidden input: {hp}"}
                     break
 
+            case_set = cmp_set
+            if getattr(spec, "models", ()):
+                from .emu import CONTRACT, contract_check
+
+                def again():
+                    setup()
+                    return m.call(rec.addr, regs=regs_in, stack=window_args, st_in=[], n_st_out=n_st_out,
+                                  capture_flags=capture_flags, maxinsn=_replay_budget(spec), input_flags=flags,
+                                  esp_at=esp_at, frstor=cap.fnsave, stack_top=stack_top)
+                missed, case_set = contract_check(m, orig, again, exclude, pristine_of, cmp_set)
+                if missed:
+                    fail = {"case": label, "mismatch": CONTRACT + missed}
+                    break
+
             if probe:
                 replay_passed += 1
                 forward_passed += forward
@@ -1527,8 +1544,8 @@ def replay_differential(gp4: Binary, dll: Binary, rec, spec, sessions, *, fpucw:
             recon.dirty = m.snapshot_dirty(exclude)
 
             problems = _compare(spec, orig, recon, out_block if spec.conv == "regs" else None,
-                                m, path_flags_ignored(gp4, rec.addr, orig, cmp_set.flags, ignored_flags, function_starts),
-                                ret_float, n_st_out, pristine_of, window_args, cmp_set)
+                                m, path_flags_ignored(gp4, rec.addr, orig, case_set.flags, ignored_flags, function_starts),
+                                ret_float, n_st_out, pristine_of, window_args, case_set)
             if problems:
                 fail = {"case": label, "mismatch": "; ".join(problems[:10])}
                 break

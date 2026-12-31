@@ -262,6 +262,7 @@ _PER_ADDR_SPECS = ("coverage_exempt.json", "coverage_obligations.json", "flag_ex
                    "shape_exempt.json")
 _INCLUDE = re.compile(r'#\s*include\s*[<"](gp4/[^>"]+)[>"]')
 _WORD = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+_CALLEE_MODELS = re.compile(r"\bmodel=(0x[0-9a-fA-F]+(?:\+0x[0-9a-fA-F]+)*)")
 _COM_FILL = re.compile(r"\bcom=([A-Za-z0-9_]+)")
 _MODEL_FILES = {"stubs.py", "com.py", "com_dx.py", "com_dp.py"}
 
@@ -358,6 +359,8 @@ def dep_fingerprint(con, addr: int, src: Path, root: Path = REPO, _cache: dict |
             f = root / "specs" / name
             c["specs"][name] = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
         c["specs"]["coverage_waivers.tsv"] = _waiver_rows(root)   # per-address rows, like the JSON specs
+        f = root / "specs" / "callee_models.json"
+        c["callee_models"] = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
         c["files"] = {}
     def read(p: Path) -> bytes:
         if p not in c["files"]:
@@ -411,6 +414,11 @@ def dep_fingerprint(con, addr: int, src: Path, root: Path = REPO, _cache: dict |
     for name, d in c["specs"].items():
         if key in d:
             h.update(name.encode() + b"\0" + json.dumps(d[key], sort_keys=True).encode())
+    named = _CALLEE_MODELS.search(data.decode("utf-8", "replace"))
+    if named:                                         # the callee contracts its spec names, and its own overrides
+        cm = c["callee_models"]
+        used = {f"0x{int(x, 16):08x}": cm.get("callees", {}).get(f"0x{int(x, 16):08x}") for x in named[1].split("+")}
+        h.update(b"callee-models\0" + json.dumps([used, cm.get("targets", {}).get(key)], sort_keys=True).encode())
     for sql in ("SELECT end_addr, size, kind, region, style, regs_in, flags_in, fpu_in, ret_pop, n_insn, invalid, "
                 "indirect_calls, indirect_jumps FROM functions WHERE addr=?",
                 # the starts inside its extent (phase 1): a start added, excluded or absorbed there
