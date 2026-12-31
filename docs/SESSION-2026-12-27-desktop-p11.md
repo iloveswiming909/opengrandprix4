@@ -271,3 +271,7 @@ Ledger at 16:46: 87.93% of game bytes accepted, 359 deferred. Nothing is pushed 
   float `values` in buffer layouts, spec strings up to 32 KB.
 - **Checkpoint still to do:** export, README, STATE, ITEMS, cause table, laptop names file, the two idioms for `prompts/modules/`
   (`globals=fuzz` overwrites string constants; `if (i == 0)` in a loop can fold to false), the 1-in-20 audit, push, pull request.
+- **Update 16:55:** 0x004a2a00 and 0x004999c0 accepted (88.19% of bytes, before the deferral below). 0x0051f849 failed on a real
+  captured state (t1r2/derived-0@step2, fault at 0x004e5b76) and is deferred again. 0x004a2a00 is being re-accepted under its
+  new name `LoadEnvironmentMaps` (`build/scratch/004a2a00/named.cpp`); until that lands, its source has the old name and lint
+  will report it. p11o77 and p11o73 are paused again; p11o75 (0x0050ec37) has not reported.
