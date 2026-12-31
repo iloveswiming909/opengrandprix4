@@ -352,7 +352,3281 @@
           ]
         }
       ]
+    },
+    "0x0054aff0": {
+      "evidence": "NetLink_SyncBarrier_Cmd0D0E_CF: no register inputs (al is set to 0xd and 0xe before each 0x0054ac8b, which reads only al). Repeats commands 0xd and 0xe with the wait 0x0054a2c3 until the partner has answered both, and ends with 'cmp byte [0x007aafd3], 0xff; ret' (0x0054b04e): CF clear = the link is up (byte 0xff), CF set = it was lost (0x0054a3ba and 0x0054aec8 store 0). Its results are the carry and that byte; packets the wait dispatches may change more link state, which a target's entry must list when the target reads it again.",
+      "in": [],
+      "outcomes": [
+        {
+          "cf": 0,
+          "writes": [
+            {
+              "addr": "0x007aafd3",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            }
+          ]
+        },
+        {
+          "cf": 1,
+          "writes": [
+            {
+              "addr": "0x007aafd3",
+              "type": "u8",
+              "values": [
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "0x0054b10c": {
+      "evidence": "NetLink_TransferBlock_ALdir_EBX_ECX_CF: al = role of the sending machine (cmp al, [0x007aafdb] at 0x0054b12a), ebx = block (stored at 0x0054b10c), ecx = length (0x0054b112), dl = block command 0x1a..0x1d (0x0054b118); esi and edi are set inside before use. On the receiving machine the handler 0x0054a74c copies the bytes to the same block (ebx), on the sending one the block stays as it is; both results are possible for a caller, so the block's first byte is written. Ends with 'cmp byte [0x007aafd3], 0xff; ret' (0x0054b20a): CF clear = the link is up, CF set = it was lost, and then the control flag 0x007ab1a0 may be left swapped (0x0054b14b leaves before the swap back; on success 0x0054b205 restores it). A target that reads more of the block than one byte must list it.",
+      "in": [
+        "al",
+        "ebx",
+        "ecx",
+        "dl"
+      ],
+      "outcomes": [
+        {
+          "cf": 0,
+          "writes": [
+            {
+              "addr": "0x007aafd3",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            },
+            {
+              "base": "ebx",
+              "off": 0,
+              "type": "u8",
+              "range": [
+                0,
+                255
+              ]
+            }
+          ]
+        },
+        {
+          "cf": 1,
+          "writes": [
+            {
+              "addr": "0x007aafd3",
+              "type": "u8",
+              "values": [
+                0
+              ]
+            },
+            {
+              "addr": "0x007ab1a0",
+              "type": "u8",
+              "values": [
+                0,
+                "0xff"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "0x0052339e": {
+      "evidence": "Session_PrepareEntry_FreshOrResume: no register inputs of its own (it starts with call 0x522f14, whose first instructions are fninit and mov eax,0); 0x5238b3 uses no register or flag after it. Tail pushal; call 0x48caf0; popal. Writes read again by the main loop: 0x522f14 sets 0x88fdd6 = 0xff, 0x6f2bfc = 0, 0x8914e0 = 0, 0x7a93b7 = 0; 0x523060 (fresh start) sets 0x88fdd6 = 0, 0x7c2ead = 0, 0x66d7a4 = 0, resets the clock (0x51fc67), the masks (0x522435, 0x40857f), the snapshot tables (0x520584 = -1, 0x520ad0 = last index) and the step (0x412708). The resume paths take the clock from the loaded state and render a frame (0x4a6010 may set exit bit 0x10, 0x524dc7/0x52537b/0x525dc2 change 0x6f3adc); 0x44557c clears 0x7a8df9..0x7a8dff in a network session; 0x445423 sets 0x7aafd8 = 0xff, 0x8914e0 |= 0x20, 0x7c2ead |= 0x10 when the link is lost.",
+      "outcomes": [
+        {
+          "writes": []
+        },
+        {
+          "writes": []
+        },
+        {
+          "writes": []
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x007aafd8",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            },
+            {
+              "addr": "0x008914e0",
+              "type": "u8",
+              "values": [
+                "0x20"
+              ]
+            },
+            {
+              "addr": "0x007c2ead",
+              "type": "u8",
+              "values": [
+                "0x10"
+              ]
+            }
+          ]
+        }
+      ],
+      "writes": [
+        {
+          "addr": "0x0066d7a4",
+          "type": "u8",
+          "values": [
+            0,
+            1
+          ]
+        },
+        {
+          "addr": "0x0066d814",
+          "type": "u32",
+          "values": [
+            0,
+            1000,
+            "0xffff"
+          ]
+        },
+        {
+          "addr": "0x0066d8b4",
+          "type": "u16",
+          "values": [
+            "0x40",
+            "0x100",
+            "0x2ff"
+          ]
+        },
+        {
+          "addr": "0x007ad892",
+          "type": "u16",
+          "values": [
+            "0x40",
+            "0x100",
+            "0x3ff"
+          ]
+        },
+        {
+          "addr": "0x00679b10",
+          "type": "u32",
+          "values": [
+            10,
+            20
+          ]
+        },
+        {
+          "addr": "0x00679b24",
+          "type": "i32",
+          "values": [
+            -1,
+            0,
+            3
+          ]
+        },
+        {
+          "addr": "0x00679b2c",
+          "type": "i32",
+          "values": [
+            -1,
+            0,
+            0,
+            3
+          ]
+        },
+        {
+          "addr": "0x006f2bfc",
+          "type": "u32",
+          "values": [
+            0
+          ]
+        },
+        {
+          "addr": "0x006f3adc",
+          "type": "u32",
+          "values": [
+            0,
+            1,
+            4
+          ]
+        },
+        {
+          "addr": "0x007a8df9",
+          "type": "u8",
+          "values": [
+            0
+          ]
+        },
+        {
+          "addr": "0x007a8dfa",
+          "type": "u8",
+          "values": [
+            0
+          ]
+        },
+        {
+          "addr": "0x007a8dfc",
+          "type": "u8",
+          "values": [
+            0
+          ]
+        },
+        {
+          "addr": "0x007a8dff",
+          "type": "u8",
+          "values": [
+            0
+          ]
+        },
+        {
+          "addr": "0x007a93b7",
+          "type": "u8",
+          "values": [
+            0
+          ]
+        },
+        {
+          "addr": "0x007aafd8",
+          "type": "u8",
+          "values": [
+            0
+          ]
+        },
+        {
+          "addr": "0x008914e0",
+          "type": "u8",
+          "values": [
+            0
+          ]
+        },
+        {
+          "addr": "0x007c2ead",
+          "type": "u8",
+          "values": [
+            0,
+            0,
+            0,
+            "0x10"
+          ]
+        },
+        {
+          "addr": "0x0088fdd6",
+          "type": "u8",
+          "values": [
+            0,
+            "0xff"
+          ]
+        }
+      ]
+    },
+    "0x00523573": {
+      "evidence": "Session_FrameInputAndControls: calls 0x51d7e2, 0x520505, 0x5209e6, 0x51d509, 0x51d856, 0x52244b, 0x5207a9 and 0x520948; none takes a register from the caller (ecx and edx are only saved or passed on). CF of the last one is not used by 0x5238b3. Writes read again: the masks 0x7ad892/0x66d8b4, the pit display freeze 0x852d6a, the view mode 0x66d7a4 (0x51006c) and the snapshot index 0x679b2c (0x520ad0, 0x520584) from the key handling; when the pit display runs accelerated time (0x524273: 0x443393, 0x446121, 0x445a59) also the clock, exit bits 0x20/0x40, the fade time and the network end flags; 0x52342c clears 0x852da4. The link flags 0x8914e0 and 0x7aafd8 are not read again on the single-PC path that calls it.",
+      "outcomes": [
+        {
+          "writes": []
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x007ad892",
+              "type": "u16",
+              "values": [
+                "0x40",
+                "0x100",
+                "0x3ff"
+              ]
+            },
+            {
+              "addr": "0x0066d8b4",
+              "type": "u16",
+              "values": [
+                "0x40",
+                "0x100",
+                "0x2ff"
+              ]
+            },
+            {
+              "addr": "0x00852d6a",
+              "type": "u8",
+              "values": [
+                0,
+                "0x80"
+              ]
+            },
+            {
+              "addr": "0x0066d7a4",
+              "type": "u8",
+              "values": [
+                0,
+                1
+              ]
+            },
+            {
+              "addr": "0x00679b2c",
+              "type": "i32",
+              "values": [
+                -1,
+                0,
+                3
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x0066d814",
+              "type": "u32",
+              "values": [
+                1000,
+                5000,
+                100000
+              ]
+            },
+            {
+              "addr": "0x007c2ead",
+              "type": "u8",
+              "values": [
+                0,
+                "0x20",
+                "0x40"
+              ]
+            },
+            {
+              "addr": "0x0088f5ec",
+              "type": "u32",
+              "values": [
+                0,
+                2000
+              ]
+            },
+            {
+              "addr": "0x007a8dfc",
+              "type": "u8",
+              "values": [
+                0,
+                "0xff"
+              ]
+            },
+            {
+              "addr": "0x007a8dff",
+              "type": "u8",
+              "values": [
+                0,
+                "0xff"
+              ]
+            },
+            {
+              "addr": "0x00852da4",
+              "type": "u8",
+              "values": [
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "0x005212dd": {
+      "evidence": "Pause_HandleKeysWhileDriving: waits for keys (0x5086b0 pumps messages) while paused. Registers: only a push eax/pop eax around the timer; cl and esi are set inside; 0x5238b3 uses no result. Writes read again: 0x852d8e = 0 (0x521318, 0x521391) or 0x80 (0x521677, 0x52156f: replay wanted); 0x7c2ead |= 0x10 (0x5215ee, 0x4a5f90) or 0x80 (0x5215b4, garage); 0x88f5ec = 0 (0x521309, 0x521535); with a link (0x44535c) 0x8914e0 = the exchanged key flags, 0x7a93b7 through 0x4454ef, and 0x7aafd8 = 0xff, 0x8914e0 = 0x20, 0x7c2ead |= 0x10 when it is lost; 0x52342c clears 0x852da4. The window procedure 0x509250 changes the key bitmap 0x8245a0.",
+      "outcomes": [
+        {
+          "writes": []
+        },
+        {
+          "writes": []
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x00852d8e",
+              "type": "u8",
+              "values": [
+                "0x80"
+              ]
+            },
+            {
+              "addr": "0x00852da4",
+              "type": "u8",
+              "values": [
+                0
+              ]
+            },
+            {
+              "addr": "0x0088f5ec",
+              "type": "u32",
+              "values": [
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x00852d8e",
+              "type": "u8",
+              "values": [
+                "0x80"
+              ]
+            },
+            {
+              "addr": "0x008914e0",
+              "type": "u8",
+              "values": [
+                "0x10",
+                "0x10",
+                "0x30"
+              ]
+            },
+            {
+              "addr": "0x007a93b7",
+              "type": "u8",
+              "values": [
+                0,
+                0,
+                "0xff"
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x007c2ead",
+              "type": "u8",
+              "values": [
+                "0x10",
+                "0x10",
+                "0x80"
+              ]
+            },
+            {
+              "addr": "0x008914e0",
+              "type": "u8",
+              "values": [
+                0,
+                "0x20",
+                "0x21",
+                "0x40"
+              ]
+            },
+            {
+              "addr": "0x0088f5ec",
+              "type": "u32",
+              "values": [
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x007aafd8",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            },
+            {
+              "addr": "0x008914e0",
+              "type": "u8",
+              "values": [
+                "0x20"
+              ]
+            },
+            {
+              "addr": "0x007c2ead",
+              "type": "u8",
+              "values": [
+                "0x10"
+              ]
+            }
+          ]
+        }
+      ],
+      "writes": [
+        {
+          "addr": "0x00852d8e",
+          "type": "u8",
+          "values": [
+            0
+          ]
+        },
+        {
+          "addr": "0x008245a2",
+          "type": "u8",
+          "values": [
+            0,
+            1
+          ]
+        },
+        {
+          "addr": "0x008245a3",
+          "type": "u8",
+          "values": [
+            0,
+            8
+          ]
+        },
+        {
+          "addr": "0x008245a6",
+          "type": "u8",
+          "values": [
+            0,
+            2
+          ]
+        },
+        {
+          "addr": "0x008245a7",
+          "type": "u8",
+          "values": [
+            0,
+            2
+          ]
+        },
+        {
+          "addr": "0x008245aa",
+          "type": "u8",
+          "values": [
+            0,
+            "0x20"
+          ]
+        }
+      ]
+    },
+    "0x00521711": {
+      "evidence": "Pause_HandleKeysInReplayOrFrozen: as 0x5212dd for a replay; waits for keys while paused (0x5086b0 pumps messages). No register inputs (cl is set before each key test); 0x5238b3 uses no result. Writes read again: 0x852da4 = 0xff (0x52175d) or 0 (0x52342c, 0x51d607); 0x88f5ec = 0 (0x5218c3); with a link (0x44535c) 0x8914e0 = the exchanged key flags, 0x7c2ead |= 0x10 (0x51f0c7), 0x7a93b7 through 0x4454ef, and 0x7aafd8 = 0xff, 0x8914e0 = 0x20, 0x7c2ead |= 0x10 when it is lost. The window procedure 0x509250 changes the key bitmap.",
+      "outcomes": [
+        {
+          "writes": []
+        },
+        {
+          "writes": []
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x00852da4",
+              "type": "u8",
+              "values": [
+                0,
+                "0xff"
+              ]
+            },
+            {
+              "addr": "0x0088f5ec",
+              "type": "u32",
+              "values": [
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x008914e0",
+              "type": "u8",
+              "values": [
+                "0x40",
+                "0x60"
+              ]
+            },
+            {
+              "addr": "0x007c2ead",
+              "type": "u8",
+              "values": [
+                0,
+                "0x10"
+              ]
+            },
+            {
+              "addr": "0x007a93b7",
+              "type": "u8",
+              "values": [
+                0,
+                "0xff"
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x007aafd8",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            },
+            {
+              "addr": "0x008914e0",
+              "type": "u8",
+              "values": [
+                "0x20"
+              ]
+            },
+            {
+              "addr": "0x007c2ead",
+              "type": "u8",
+              "values": [
+                "0x10"
+              ]
+            }
+          ]
+        }
+      ],
+      "writes": [
+        {
+          "addr": "0x008245a3",
+          "type": "u8",
+          "values": [
+            0,
+            0,
+            8
+          ]
+        },
+        {
+          "addr": "0x008245a8",
+          "type": "u8",
+          "values": [
+            0,
+            "0x40"
+          ]
+        }
+      ]
+    },
+    "0x0040f943": {
+      "evidence": "Sim_Tick: pushal ... popal, no register inputs; the caller uses no flag. Writes read again by the main loop: the clock 0x66d814 (0x443393 in 0x4362cd); exit bits 0x7c2ead |= 0x20/0x40 (0x443393) or = 0x40 (0x446121); the fade time 0x88f5ec = clock + 1000 and the view mode (driver change, 0x4425e0, 0x442988); in a network session 0x7a8dfc and 0x7a8dff = 0xff (0x44587c, 0x445a59) and the removed-peer flag 0x62f8ee (0x445a2c in 0x446058).",
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "outcomes": [
+        {
+          "writes": []
+        },
+        {
+          "writes": []
+        },
+        {
+          "writes": []
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x007c2ead",
+              "type": "u8",
+              "values": [
+                "0x20",
+                "0x40"
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x0066d7a4",
+              "type": "u8",
+              "values": [
+                0,
+                1
+              ]
+            },
+            {
+              "addr": "0x0088f5ec",
+              "type": "u32",
+              "values": [
+                2000,
+                6000,
+                "0x10000"
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x007a8dfc",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x007a8dff",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            },
+            {
+              "addr": "0x007c2ead",
+              "type": "u8",
+              "values": [
+                "0x40"
+              ]
+            }
+          ]
+        }
+      ],
+      "writes": [
+        {
+          "addr": "0x0066d814",
+          "type": "u32",
+          "values": [
+            1000,
+            5000,
+            100000
+          ]
+        },
+        {
+          "addr": "0x0062f8ee",
+          "type": "u8",
+          "values": [
+            0,
+            "0xff"
+          ]
+        }
+      ]
+    },
+    "0x0040f970": {
+      "evidence": "NetLinkStep_SessionUpdateAndSendInput: pushal ... popal; the caller uses no flag. ecx is only passed on by 0x443833 (its callees set cx themselves, 0x4425ee, 0x4429dc). Writes read again: 0x8914e0 = the local key flags (0x51f0c7, bit 0x40 by 0x4454a4) with 0x7c2ead |= 0x10 for Escape; the fade time 0x88f5ec = clock + 1000 and the view mode (driver change, 0x4425e0, 0x442988).",
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "outcomes": [
+        {
+          "writes": []
+        },
+        {
+          "writes": []
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x008914e0",
+              "type": "u8",
+              "values": [
+                "0x20"
+              ]
+            },
+            {
+              "addr": "0x007c2ead",
+              "type": "u8",
+              "values": [
+                "0x10"
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x0066d7a4",
+              "type": "u8",
+              "values": [
+                0,
+                1
+              ]
+            },
+            {
+              "addr": "0x0088f5ec",
+              "type": "u32",
+              "values": [
+                2000,
+                6000,
+                "0x10000"
+              ]
+            }
+          ]
+        }
+      ],
+      "writes": [
+        {
+          "addr": "0x008914e0",
+          "type": "u8",
+          "values": [
+            0,
+            0,
+            "0x10",
+            "0x40"
+          ]
+        }
+      ]
+    },
+    "0x0040f984": {
+      "evidence": "NetLinkStep_ReceivePartnerInput: pushal; call 0x4452a0; popal; no register inputs of its own, the caller uses no flag. Writes read again: the message readers or the partner's key flags into 0x8914e0 (0x444b73, 0x444bad, 0x444ec2) and its status bits into 0x7c2ead (0x445248), and set 0x7a93b7 = 0xff on a checksum difference (0x4454ef); when the link is lost 0x445423 sets 0x7aafd8 = 0xff, 0x8914e0 |= 0x20, 0x7c2ead |= 0x10.",
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "outcomes": [
+        {
+          "writes": []
+        },
+        {
+          "writes": []
+        },
+        {
+          "writes": []
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x008914e0",
+              "type": "u8",
+              "values": [
+                0,
+                "0x10",
+                "0x20",
+                "0x40"
+              ]
+            },
+            {
+              "addr": "0x007c2ead",
+              "type": "u8",
+              "values": [
+                0,
+                "0x10",
+                "0x40"
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x007a93b7",
+              "type": "u8",
+              "values": [
+                0,
+                "0xff",
+                "0xff"
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x007aafd8",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            },
+            {
+              "addr": "0x008914e0",
+              "type": "u8",
+              "values": [
+                "0x20"
+              ]
+            },
+            {
+              "addr": "0x007c2ead",
+              "type": "u8",
+              "values": [
+                "0x10"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "0x0040f98c": {
+      "evidence": "NetLinkStep_CarsTickAndChecksum: pushal; 0x40fa3b, 0x4362cd (Sim_Step), 0x44552d; popal; no register inputs, no flag used. Writes read again: the clock 0x66d814 and exit bits 0x20/0x40 (0x443393 in Sim_Step). 0x44552d writes 0x8914e2, which the main loop does not read; the network flags are not read in a linked session.",
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "outcomes": [
+        {
+          "writes": []
+        },
+        {
+          "writes": []
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x007c2ead",
+              "type": "u8",
+              "values": [
+                "0x20",
+                "0x40"
+              ]
+            }
+          ]
+        }
+      ],
+      "writes": [
+        {
+          "addr": "0x0066d814",
+          "type": "u32",
+          "values": [
+            1000,
+            5000,
+            100000
+          ]
+        }
+      ]
+    },
+    "0x005236bb": {
+      "evidence": "Session_StepAllViewsAndRender: no register inputs (eax is set to the view number; ecx and edx are only saved or passed on, cl by 0x524568 as its key accumulator); 0x5238b3 uses no result. Writes read again: the view mode 0x66d7a4 (0x51006c, 0x524568), 0x6f3adc (0x525e0c sets bit 4, 0x5253cb clears it), the fade time 0x88f5ec = clock + 2000 or 0xffffffff (0x5244db), and exit bit 0x10 when the display was lost (0x4a6010, through the renderer's pump).",
+      "outcomes": [
+        {
+          "writes": []
+        },
+        {
+          "writes": []
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x0066d7a4",
+              "type": "u8",
+              "values": [
+                0,
+                1
+              ]
+            },
+            {
+              "addr": "0x006f3adc",
+              "type": "u32",
+              "values": [
+                0,
+                1,
+                4
+              ]
+            },
+            {
+              "addr": "0x0088f5ec",
+              "type": "u32",
+              "values": [
+                3000,
+                7000,
+                "0xffffffff"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "0x00523770": {
+      "evidence": "Replay_StepAllViewsAndRender_CF: no register inputs (eax is set to the view number). CF set (0x52386a) = the frame was not shown, CF clear (0x52383e, 0x523854) = shown; 0x523d0e branches on it. Writes read again: as 0x5236bb, and without a link 0x520c5b may load the snapshot of this time (0x520b65: the clock 0x66d814 and the masks 0x66d8b4, 0x7ad892).",
+      "outcomes": [
+        {
+          "cf": 0,
+          "writes": []
+        },
+        {
+          "cf": 1,
+          "writes": []
+        },
+        {
+          "cf": 0,
+          "writes": [
+            {
+              "addr": "0x0066d7a4",
+              "type": "u8",
+              "values": [
+                0,
+                1
+              ]
+            },
+            {
+              "addr": "0x006f3adc",
+              "type": "u32",
+              "values": [
+                0,
+                1,
+                4
+              ]
+            },
+            {
+              "addr": "0x0088f5ec",
+              "type": "u32",
+              "values": [
+                3000,
+                7000,
+                "0xffffffff"
+              ]
+            }
+          ]
+        },
+        {
+          "cf": [
+            0,
+            1
+          ],
+          "writes": [
+            {
+              "addr": "0x0066d814",
+              "type": "u32",
+              "values": [
+                0,
+                1000,
+                5000
+              ]
+            },
+            {
+              "addr": "0x0066d8b4",
+              "type": "u16",
+              "values": [
+                "0x40",
+                "0x100",
+                "0x2ff"
+              ]
+            },
+            {
+              "addr": "0x007ad892",
+              "type": "u16",
+              "values": [
+                "0x40",
+                "0x100",
+                "0x3ff"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "0x005232fb": {
+      "evidence": "View_UpdateAndRenderView1AfterReplay: straight-line calls (0x524568, 0x5249bb, 0x52718b, 0x552cd0, 0x50f609, 0x551732, 0x510309 with eax = 1, 0x55176b, 0x5235a2); no register inputs of its own (ecx and esi are only passed on); 0x5238b3 uses no result. Writes read again: 0x66d7a4, 0x6f3adc and 0x88f5ec as 0x5236bb.",
+      "outcomes": [
+        {
+          "writes": []
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x0066d7a4",
+              "type": "u8",
+              "values": [
+                0,
+                1
+              ]
+            },
+            {
+              "addr": "0x006f3adc",
+              "type": "u32",
+              "values": [
+                0,
+                1,
+                4
+              ]
+            },
+            {
+              "addr": "0x0088f5ec",
+              "type": "u32",
+              "values": [
+                3000,
+                7000,
+                "0xffffffff"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "0x0052244b": {
+      "evidence": "RaceKeys_HandleDrivingAidToggles: accepted, spec regs() (no register inputs); returns CF = the clock changed, which 0x5238b3 does not use. Writes read again: the masks (0x52249c..0x522707, 0x522435), the pit display freeze 0x852d6a (0x521de7, 0x5223da) and the view mode; when the pit display runs accelerated time (0x524273, 0x524470: 0x443393, 0x446121, 0x445a59, 0x520584, 0x520ad0) the clock, exit bits, the fade time, the snapshot index 0x679b2c and the network end flags; 0x521711 and 0x52342c change 0x852da4; with a link the key flags 0x8914e0, 0x7c2ead, 0x7a93b7 and 0x7aafd8 (0x51f0c7, 0x4452a0).",
+      "outcomes": [
+        {
+          "writes": []
+        },
+        {
+          "writes": []
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x007ad892",
+              "type": "u16",
+              "values": [
+                "0x40",
+                "0x100",
+                "0x3ff"
+              ]
+            },
+            {
+              "addr": "0x0066d8b4",
+              "type": "u16",
+              "values": [
+                "0x40",
+                "0x100",
+                "0x2ff"
+              ]
+            },
+            {
+              "addr": "0x00852d6a",
+              "type": "u8",
+              "values": [
+                0,
+                "0x80"
+              ]
+            },
+            {
+              "addr": "0x0066d7a4",
+              "type": "u8",
+              "values": [
+                0,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x0066d814",
+              "type": "u32",
+              "values": [
+                1000,
+                5000,
+                100000
+              ]
+            },
+            {
+              "addr": "0x007c2ead",
+              "type": "u8",
+              "values": [
+                0,
+                "0x20",
+                "0x40"
+              ]
+            },
+            {
+              "addr": "0x0088f5ec",
+              "type": "u32",
+              "values": [
+                0,
+                2000
+              ]
+            },
+            {
+              "addr": "0x00679b2c",
+              "type": "i32",
+              "values": [
+                -1,
+                0,
+                3
+              ]
+            },
+            {
+              "addr": "0x007a8dfc",
+              "type": "u8",
+              "values": [
+                0,
+                "0xff"
+              ]
+            },
+            {
+              "addr": "0x007a8dff",
+              "type": "u8",
+              "values": [
+                0,
+                "0xff"
+              ]
+            },
+            {
+              "addr": "0x00852da4",
+              "type": "u8",
+              "values": [
+                0,
+                "0xff"
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x008914e0",
+              "type": "u8",
+              "values": [
+                0,
+                "0x20",
+                "0x40"
+              ]
+            },
+            {
+              "addr": "0x007c2ead",
+              "type": "u8",
+              "values": [
+                0,
+                "0x10"
+              ]
+            },
+            {
+              "addr": "0x007a93b7",
+              "type": "u8",
+              "values": [
+                0,
+                "0xff"
+              ]
+            },
+            {
+              "addr": "0x007aafd8",
+              "type": "u8",
+              "values": [
+                0,
+                0,
+                "0xff"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "0x0052360a": {
+      "evidence": "Replay_PaceRewindSlowMotionAndJumps: waits on the timer (0x54e6af) while a rewind or slow motion key is held. eax and ebx are set inside; ecx, edx and edi are not read, only passed on to the display code (0x514dcf); 0x5238b3 uses no result. Writes read again: a rewind (0x520f3e) or jump (0x5210c0, 0x52109b, 0x520be3) loads a snapshot (0x520b65: the clock 0x66d814, the masks 0x66d8b4 and 0x7ad892) and sets bit 4 of 0x6f3adc; 0x520f2d sets 0x852da4 = 0xff.",
+      "outcomes": [
+        {
+          "writes": []
+        },
+        {
+          "writes": []
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x0066d814",
+              "type": "u32",
+              "values": [
+                0,
+                1000,
+                5000
+              ]
+            },
+            {
+              "addr": "0x0066d8b4",
+              "type": "u16",
+              "values": [
+                "0x40",
+                "0x100",
+                "0x2ff"
+              ]
+            },
+            {
+              "addr": "0x007ad892",
+              "type": "u16",
+              "values": [
+                "0x40",
+                "0x100",
+                "0x3ff"
+              ]
+            },
+            {
+              "addr": "0x006f3adc",
+              "type": "u32",
+              "values": [
+                4,
+                5
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x00852da4",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "0x00524131": {
+      "evidence": "Replay_StartFromLive_BackupLiveState: pushal ... popal, so every register survives; eax and edx are set inside, ecx and edi are only passed on to the display code (0x514dcf). Writes read again: 0x679b08 = the clock at entry; the loaded snapshot changes the clock 0x66d814 and the masks 0x66d8b4, 0x7ad892 (0x520b65, 0x5240e6); 0x520f3e and 0x5210d0 set bit 4 of 0x6f3adc. 0x679b08 is drawn from a set, because a write cannot copy a global.",
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "outcomes": [
+        {
+          "writes": []
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x006f3adc",
+              "type": "u32",
+              "values": [
+                4,
+                5
+              ]
+            }
+          ]
+        }
+      ],
+      "writes": [
+        {
+          "addr": "0x00679b08",
+          "type": "u32",
+          "values": [
+            1000,
+            1005,
+            5005,
+            200000,
+            200000
+          ]
+        },
+        {
+          "addr": "0x0066d814",
+          "type": "u32",
+          "values": [
+            0,
+            1000,
+            5000
+          ]
+        },
+        {
+          "addr": "0x0066d8b4",
+          "type": "u16",
+          "values": [
+            "0x40",
+            "0x100",
+            "0x2ff"
+          ]
+        },
+        {
+          "addr": "0x007ad892",
+          "type": "u16",
+          "values": [
+            "0x40",
+            "0x100",
+            "0x3ff"
+          ]
+        }
+      ]
+    },
+    "0x005241f6": {
+      "evidence": "Replay_StartFromSelectedCategory_NoLiveBackup: pushal ... popal, so every register survives; edi is only passed on to the state loader, which sets it itself (0x520bb2). Writes read again: 0x679b08 = the clock at entry; the loaded snapshot changes the clock 0x66d814 and the masks 0x66d8b4, 0x7ad892 (0x520be3 -> 0x520b65). 0x679b08 is drawn from a set, because a write cannot copy a global.",
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "writes": [
+        {
+          "addr": "0x00679b08",
+          "type": "u32",
+          "values": [
+            1000,
+            1005,
+            5005,
+            200000,
+            200000
+          ]
+        },
+        {
+          "addr": "0x0066d814",
+          "type": "u32",
+          "values": [
+            0,
+            1000,
+            5000
+          ]
+        },
+        {
+          "addr": "0x0066d8b4",
+          "type": "u16",
+          "values": [
+            "0x40",
+            "0x100",
+            "0x2ff"
+          ]
+        },
+        {
+          "addr": "0x007ad892",
+          "type": "u16",
+          "values": [
+            "0x40",
+            "0x100",
+            "0x3ff"
+          ]
+        }
+      ]
+    },
+    "0x00521229": {
+      "evidence": "Frame_PaceAndPresent: waits on the timer (0x521243) until the frame time is over, then presents; accepted-runtime. eax, edx and ebp are set inside; 0x5238b3 uses no result. Writes read again: 0x7c2ead |= 0x10 when the display was lost (0x4a6010); the present pumps messages (0x5086b0), so the window procedure 0x509250 changes the key bitmap 0x8245a0.",
+      "outcomes": [
+        {
+          "writes": []
+        },
+        {
+          "writes": []
+        },
+        {
+          "writes": []
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x007c2ead",
+              "type": "u8",
+              "values": [
+                "0x10"
+              ]
+            }
+          ]
+        }
+      ],
+      "writes": [
+        {
+          "addr": "0x008245a2",
+          "type": "u8",
+          "values": [
+            0,
+            1
+          ]
+        },
+        {
+          "addr": "0x008245a3",
+          "type": "u8",
+          "values": [
+            0,
+            0,
+            8
+          ]
+        },
+        {
+          "addr": "0x008245a6",
+          "type": "u8",
+          "values": [
+            0,
+            2
+          ]
+        },
+        {
+          "addr": "0x008245a7",
+          "type": "u8",
+          "values": [
+            0,
+            2
+          ]
+        },
+        {
+          "addr": "0x008245a8",
+          "type": "u8",
+          "values": [
+            0,
+            "0x40"
+          ]
+        },
+        {
+          "addr": "0x008245aa",
+          "type": "u8",
+          "values": [
+            0,
+            "0x20"
+          ]
+        }
+      ]
+    },
+    "0x00510efb": {
+      "evidence": "ScreenFade_FadeOutBlocking: mov ax,0x47; call 0x531f9c, which runs the fade to its end on the timer. Only the high half of eax comes from the caller and 0x531fb1 (movzx) drops it. 0x5238b3 calls it last and reads no global after it; it uses no result."
+    },
+    "0x0051d509": {
+      "evidence": "Input_BuildControlBits_KeysAndJoy: pushal ... popal, accepted with regs() (no register inputs); the caller uses no flag. Checked with tools/callee_model.py for 0x5238b3: it writes no global the main loop reads.",
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0051d607": {
+      "evidence": "Replay_HandleControlKeys_F1toF8: pushal ... popal, accepted with regs() (cx is set before each key test); returns CF, which 0x5238b3 does not use (0x521711 does, so CF is declared). The main loop reads 0x852da4 again, which 0x51d621 clears.",
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "outcomes": [
+        {
+          "cf": [
+            0,
+            1
+          ],
+          "writes": []
+        },
+        {
+          "cf": 1,
+          "writes": [
+            {
+              "addr": "0x00852da4",
+              "type": "u8",
+              "values": [
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "0x0051d856": {
+      "evidence": "Input_UpdatePlayerCarControls: accepted with regs() (no register inputs); esi and eax are set inside; 0x5238b3 uses no result. With the second view active 0x51006c loads the view mode 0x66d7a4.",
+      "outcomes": [
+        {
+          "writes": []
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x0066d7a4",
+              "type": "u8",
+              "values": [
+                0,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "0x0051d91d": {
+      "evidence": "NetLinkFrame_EndOfFrameJoyPoll: accepted with regs() (no register inputs); waits on the timer when a joystick is polled. It writes 0x7a93c0, which the main loop does not read; 0x5238b3 uses no result."
+    },
+    "0x0051d97c": {
+      "evidence": "NetLinkFrame_WaitStepAndJoyGap_HostRestartTimer: accepted with regs() (no register inputs); waits on the timer (0x51d9c8, 0x51d998). It writes no global the main loop reads and 0x5238b3 uses no result."
+    },
+    "0x0051d9b4": {
+      "evidence": "NetLinkFrame_WaitStep_HostRestartTimer: accepted with regs() (no register inputs); waits on the timer (0x51d9c8). It writes no global the main loop reads and 0x5238b3 uses no result."
+    },
+    "0x005209e6": {
+      "evidence": "ReplaySnap_UpdateSaveTriggers: accepted with regs() (no register inputs: edx, eax and esi are set inside); 0x5238b3 uses no result. Of the globals it writes the main loop reads only 0x679b2c again, the highest index of the periodic snapshots (0x520af8 in 0x520ad0).",
+      "outcomes": [
+        {
+          "writes": []
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x00679b2c",
+              "type": "i32",
+              "values": [
+                0,
+                3
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "0x00520cc1": {
+      "evidence": "ReplaySnap_RestoreCat3SlotIfCompleteAndResults: pushal ... popal, no register inputs, no flag used. When the backup slot is complete 0x520b65 loads it: the clock 0x66d814 and the masks 0x66d8b4, 0x7ad892 change; 0x520d28 restores results the main loop does not read.",
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "outcomes": [
+        {
+          "writes": []
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x0066d814",
+              "type": "u32",
+              "values": [
+                1000,
+                5000,
+                100000
+              ]
+            },
+            {
+              "addr": "0x0066d8b4",
+              "type": "u16",
+              "values": [
+                "0x40",
+                "0x100",
+                "0x2ff"
+              ]
+            },
+            {
+              "addr": "0x007ad892",
+              "type": "u16",
+              "values": [
+                "0x40",
+                "0x100",
+                "0x3ff"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "0x00520717": {
+      "evidence": "ReplayInput_PlaybackStep_CF: eax, ecx, edx, esi and edi are set inside before use (0x520735, 0x520815); the registers its accepted spec lists are only passed through. CF set (0x5208de) = the hot lap input ended, CF clear (0x52072c, 0x5208da) otherwise; 0x523c6e branches on it. It writes 0x66d834 and car fields, which the main loop does not read.",
+      "out": {
+        "cf": [
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    "0x0052353b": {
+      "evidence": "Session_ShutdownOnLeave: resets the network state, stops force feedback and sound and fades out (0x510efb, blocking). eax and edx of its accepted spec are only passed through. 0x5238b3 returns directly after it: it reads no global and uses no result."
+    },
+    "0x0040faab": {
+      "evidence": "Session_OnLeave_ResetNetAndRestoreLaunchCtrlBit: pushal ... popal, no register inputs, no flag used; with a link it waits for the partner (0x445303). After it the main loop reads only 0x7c2ea9 (0x523ebe), which it does not write.",
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0050ea5b": {
+      "evidence": "TyreMarks_RebuildAllSegRecordsAndResetWindows: pushal ... popal, accepted with regs() -> () (no register inputs, no flag used). It walks the loaded track's segments and surface records, so it needs a whole track (faults at 0x50d0bb without one). Checked with tools/callee_model.py for 0x5238b3: it writes no global the main loop refers to.",
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0052046a": {
+      "evidence": "Race_ClassifyResultsIfRaceFinished: accepted; eax and edx of its spec are only passed through. Needs the whole race state when it classifies (0x5202a4). After it 0x5238b3 only fades out and returns: it reads no global and uses no result."
+    },
+    "0x005111fc": {
+      "evidence": "Session_RunPreSessionWeatherMenu_CF: loads ax before each dispatcher call (0x00511228, 0x00511252, 0x00511278; the dispatcher uses ax only, 0x00531fab movzx 0x00531fb1), so no register input. CF clear = go on (clc at 0x005112a4 or the first table entry), CF set = left (stc after 0x005112a6 clears 0x007ad8ae). Its menus (opcodes 0x76..0x78) may lose the link (0x0054a3ba/0x0054aec8 store 0xff in 0x007aafd8) or end the network session (0x0053f6d6/0x00540035: 0x007ab020 = 5). Callers use the carry only.",
+      "in": [],
+      "outcomes": [
+        {
+          "cf": 0
+        },
+        {
+          "cf": 0
+        },
+        {
+          "cf": 0,
+          "writes": [
+            {
+              "addr": "0x007aafd8",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            }
+          ]
+        },
+        {
+          "cf": 1,
+          "writes": [
+            {
+              "addr": "0x007ad8ae",
+              "type": "u8",
+              "values": [
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "cf": 1,
+          "writes": [
+            {
+              "addr": "0x007ad8ae",
+              "type": "u8",
+              "values": [
+                0
+              ]
+            },
+            {
+              "addr": "0x007ab020",
+              "type": "u8",
+              "values": [
+                5
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "0x00512b26": {
+      "evidence": "GameFlow_EnterRaceFromMenus_CF: first instruction loads ax, esi comes from memory at 0x00512b74 before 0x0051ce57: no register input. CF clear at 0x00512bb9 (race entered; sets 0x0088fdd7 and 0x006975e8 to 0xff), CF set at 0x00512bec (file error and Abort chosen, or the retry failed). Opcode 3 exchanges data with the link partner and may lose the link (0x007aafd8 = 0xff).",
+      "in": [],
+      "outcomes": [
+        {
+          "cf": 0,
+          "writes": [
+            {
+              "addr": "0x006975e8",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            },
+            {
+              "addr": "0x0088fdd7",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            }
+          ]
+        },
+        {
+          "cf": 0,
+          "writes": [
+            {
+              "addr": "0x006975e8",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            },
+            {
+              "addr": "0x0088fdd7",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            }
+          ]
+        },
+        {
+          "cf": 0,
+          "writes": [
+            {
+              "addr": "0x006975e8",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            },
+            {
+              "addr": "0x0088fdd7",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            },
+            {
+              "addr": "0x007aafd8",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            }
+          ]
+        },
+        {
+          "cf": 0,
+          "writes": [
+            {
+              "addr": "0x006975e8",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            },
+            {
+              "addr": "0x0088fdd7",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            },
+            {
+              "addr": "0x007ab020",
+              "type": "u8",
+              "values": [
+                5
+              ]
+            }
+          ]
+        },
+        {
+          "cf": 1
+        }
+      ]
+    },
+    "0x005238b3": {
+      "evidence": "Session_MainLoop: starts with call 0x0052339e, which reads globals only; eax is loaded at 0x005238bf: no register input and no register result (callers go on with calls that load their own). 0x007c2ead is cleared at entry (0x00523067 / 0x005233b1) and holds the exit reasons at the end: 0x10 pause (0x0052131f, 0x00524094, 0x0044547a), 0x20/0x40 session or race over (0x004434d3, 0x004434dc), 0x80 pit garage (0x00522243, 0x005215b4); a byte received from the partner may be stored whole (0x00444c7c). 0x007a93b7 is cleared at entry (0x00522fb7) and set by the checksum compare (0x004454fe). 0x007a8dfc is cleared by 0x0044557c and set by 0x0044587c/0x00445a59. The link may be lost (0x0044546c: 0x007aafd8 = 0xff). 0x007c2eae = 0xff and 0x007c2e70 = 0 come from 0x00523060 on a fresh start. tools/callee_model.py also lists 0x0088f633, 0x007c2eab and 0x007a93bc: those are neighbours (0x0088f632/0x0088f635, 0x007c2ead, 0x007a93b8..), not stores to them.",
+      "in": [],
+      "outcomes": [
+        {},
+        {},
+        {},
+        {},
+        {
+          "writes": [
+            {
+              "addr": "0x007aafd8",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            }
+          ]
+        }
+      ],
+      "writes": [
+        {
+          "addr": "0x007c2ead",
+          "type": "u8",
+          "values": [
+            "0x10",
+            "0x10",
+            "0x10",
+            "0x20",
+            "0x40",
+            "0x80",
+            "0x80",
+            "0x90",
+            0
+          ]
+        },
+        {
+          "addr": "0x007a93b7",
+          "type": "u8",
+          "values": [
+            0,
+            "0xff",
+            "0xff"
+          ]
+        },
+        {
+          "addr": "0x007a8dfc",
+          "type": "u8",
+          "values": [
+            0,
+            "0xff"
+          ]
+        },
+        {
+          "addr": "0x007c2eae",
+          "type": "u8",
+          "values": [
+            "0xff"
+          ]
+        },
+        {
+          "addr": "0x007c2e70",
+          "type": "u16",
+          "values": [
+            0
+          ]
+        }
+      ]
+    },
+    "0x00511173": {
+      "evidence": "Session_RunPitGarageMenu: loads ax (0x00511173) and ecx (0x0051118e/0x0051119c) itself: no register input. It returns at 0x005111fb after 0x005204d0; its only caller 0x005112af uses no register. The menu may lose the link (0x007aafd8 = 0xff) or end the network session (0x007ab020 = 5), and the re-simulation 0x00511062 runs the race clock, which can add exit bits 0x20/0x40 to 0x007c2ead (0x004434d3, 0x004434dc); bit 0x80 is still set from the main loop.",
+      "in": [],
+      "outcomes": [
+        {},
+        {
+          "writes": [
+            {
+              "addr": "0x007c2ead",
+              "type": "u8",
+              "values": [
+                "0xa0",
+                "0xc0"
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x007aafd8",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x007aafd8",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            },
+            {
+              "addr": "0x007c2ead",
+              "type": "u8",
+              "values": [
+                "0x80",
+                "0xa0",
+                "0xc0"
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x007ab020",
+              "type": "u8",
+              "values": [
+                5
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "0x00513a58": {
+      "evidence": "NetLink_AskRecoverOrAbandonOnDataMismatch_CF: loads ax itself; 0x00513aa0 starts with calls that read globals: no register input. Recover (0x00513a80): 0x007a93b7 = 0 (0x00513b6c), CF clear. The machine without control also takes the partner's state image (0x0040b2a1 is the inverse of 0x0040b264, whose block 0x007c28bc..0x007c3ae4 holds 0x007c2e74, 0x007c2e75, 0x007c2ea9, 0x007c2eab and 0x007c2ead). Abandon (0x00513a87): 0x007c2ead = 0, 0x007c2e70 = 0, 0x007a93b6 = 0xff, CF set. The transfer (opcode 0x1f) may lose the link. No register result is used.",
+      "in": [],
+      "outcomes": [
+        {
+          "cf": 0,
+          "writes": [
+            {
+              "addr": "0x007a93b7",
+              "type": "u8",
+              "values": [
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "cf": 0,
+          "writes": [
+            {
+              "addr": "0x007a93b7",
+              "type": "u8",
+              "values": [
+                0
+              ]
+            },
+            {
+              "addr": "0x007c2ead",
+              "type": "u8",
+              "values": [
+                "0x10",
+                "0x40",
+                "0x80"
+              ]
+            },
+            {
+              "addr": "0x007c2e74",
+              "type": "u8",
+              "values": [
+                0,
+                "0x80"
+              ]
+            },
+            {
+              "addr": "0x007c2e75",
+              "type": "u8",
+              "values": [
+                0,
+                "0xff"
+              ]
+            },
+            {
+              "addr": "0x007c2ea9",
+              "type": "u8",
+              "values": [
+                0,
+                1,
+                2,
+                3,
+                "0x44",
+                "0x80"
+              ]
+            },
+            {
+              "addr": "0x007c2eab",
+              "type": "u8",
+              "values": [
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "cf": 0,
+          "writes": [
+            {
+              "addr": "0x007a93b7",
+              "type": "u8",
+              "values": [
+                0
+              ]
+            },
+            {
+              "addr": "0x007aafd8",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            }
+          ]
+        },
+        {
+          "cf": 1,
+          "writes": [
+            {
+              "addr": "0x007c2ead",
+              "type": "u8",
+              "values": [
+                0
+              ]
+            },
+            {
+              "addr": "0x007c2e70",
+              "type": "u16",
+              "values": [
+                0
+              ]
+            },
+            {
+              "addr": "0x007a93b6",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            }
+          ]
+        },
+        {
+          "cf": 1,
+          "writes": [
+            {
+              "addr": "0x007c2ead",
+              "type": "u8",
+              "values": [
+                0
+              ]
+            },
+            {
+              "addr": "0x007c2e70",
+              "type": "u16",
+              "values": [
+                0
+              ]
+            },
+            {
+              "addr": "0x007a93b6",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "0x00513b74": {
+      "evidence": "Menu_RunOptionsMenuLoop: pushal ... popal; ret (0x00513b74, 0x00513be5), so every register survives; ax is loaded at 0x00513b75 and the submenu calls start with their own loads: no register input. The menus may lose the link (0x007aafd8 = 0xff) or end the network session (0x007ab020 = 5). Saving a hot lap re-simulates it, but 0x00513cc5 saves and restores 0x007c2ead. A network poll while the menu is up may set 0x007a8dfc (0x00445ae1).",
+      "in": [],
+      "outcomes": [
+        {},
+        {
+          "writes": [
+            {
+              "addr": "0x007a8dfc",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x007aafd8",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x007ab020",
+              "type": "u8",
+              "values": [
+                5
+              ]
+            }
+          ]
+        }
+      ],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00524372": {
+      "evidence": "AccelTime_RunBatchOf50Ticks_Local: first call 0x0040fa01 is pushal ... popal and reads globals; the eax pushed at 0x0052437c only restores 0x0066d7a4 (al): no register input, and its only caller 0x005112af uses no register result. The 50 ticks may end the session or race (0x004434d3, 0x004434dc: 0x20/0x40 added to 0x007c2ead) and ask for a new positions screen (0x00443413, 0x0040f2d2, 0x0040f342: 0x00852d6e = 0x80). A network packet may set 0x007a8dfc (0x004458d3).",
+      "in": [],
+      "outcomes": [
+        {},
+        {},
+        {
+          "writes": [
+            {
+              "addr": "0x007c2ead",
+              "type": "u8",
+              "values": [
+                "0x30",
+                "0x50"
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x007a8dfc",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            }
+          ]
+        }
+      ],
+      "writes": [
+        {
+          "addr": "0x00852d6e",
+          "type": "u8",
+          "values": [
+            0,
+            "0x80"
+          ]
+        }
+      ]
+    },
+    "0x00524470": {
+      "evidence": "AccelTime_RunBatchOf50Ticks_Link: as 0x00524372 (0x0040fa01 keeps the registers and reads globals): no register input, no result used. 0x008914e0 is cleared at 0x0052447b and then holds the key flags of this step (0x20 = pause). As in the local batch, 0x20/0x40 may be added to 0x007c2ead and 0x00852d6e set. Packets from the partner may store 0x008914e0 and 0x007c2ead (0x00444c6e, 0x00444c7c); the checksum compare 0x004454ef (reached from the packet readers 0x00444b59 and 0x00444eb3) may set 0x007a93b7 = 0xff; a lost link sets 0x007aafd8 = 0xff, bit 0x20 of 0x008914e0 and bit 0x10 of 0x007c2ead (0x0044546c..0x0044547a).",
+      "in": [],
+      "outcomes": [
+        {
+          "writes": [
+            {
+              "addr": "0x008914e0",
+              "type": "u8",
+              "values": [
+                0,
+                1,
+                "0x40"
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x008914e0",
+              "type": "u8",
+              "values": [
+                0,
+                1,
+                "0x40"
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x008914e0",
+              "type": "u8",
+              "values": [
+                0,
+                1,
+                "0x40"
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x008914e0",
+              "type": "u8",
+              "values": [
+                0,
+                1,
+                "0x40"
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x008914e0",
+              "type": "u8",
+              "values": [
+                "0x20",
+                "0x60"
+              ]
+            },
+            {
+              "addr": "0x007c2ead",
+              "type": "u8",
+              "values": [
+                "0x10"
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x008914e0",
+              "type": "u8",
+              "values": [
+                0
+              ]
+            },
+            {
+              "addr": "0x007c2ead",
+              "type": "u8",
+              "values": [
+                "0x20",
+                "0x40"
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x008914e0",
+              "type": "u8",
+              "values": [
+                0
+              ]
+            },
+            {
+              "addr": "0x007a93b7",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x008914e0",
+              "type": "u8",
+              "values": [
+                "0x20"
+              ]
+            },
+            {
+              "addr": "0x007aafd8",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            },
+            {
+              "addr": "0x007c2ead",
+              "type": "u8",
+              "values": [
+                "0x10"
+              ]
+            }
+          ]
+        }
+      ],
+      "writes": [
+        {
+          "addr": "0x00852d6e",
+          "type": "u8",
+          "values": [
+            0,
+            "0x80"
+          ]
+        }
+      ]
+    },
+    "0x00532065": {
+      "evidence": "Menu_Op04_LeaveRaceReturnToMenus (handler of opcode 4): starts with four pushes of constants; eax is loaded at 0x005320c3 and ecx at 0x005320aa before use: no register input. Its caller 0x00512bee continues with stores of constants and a test of memory: no result. It pumps window messages. It sets 0x00824648 = 0xff and 0x007a9796 = 0. The link may be lost while it waits (0x007aafd8 = 0xff).",
+      "in": [],
+      "outcomes": [
+        {},
+        {},
+        {
+          "writes": [
+            {
+              "addr": "0x007aafd8",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x007ab020",
+              "type": "u8",
+              "values": [
+                5
+              ]
+            }
+          ]
+        }
+      ],
+      "writes": [
+        {
+          "addr": "0x00824648",
+          "type": "u8",
+          "values": [
+            "0xff"
+          ]
+        },
+        {
+          "addr": "0x007a9796",
+          "type": "u8",
+          "values": [
+            0
+          ]
+        }
+      ]
+    },
+    "0x005323e6": {
+      "evidence": "Opcode 0x14, shows the positions screen for accelerated time by session type: eax is loaded at 0x005323e6 and al at 0x005323f0; 0x00527a60 and 0x00527abf load their own registers: no register input. Ends in the message pump 0x00549d12. No caller of the opcode uses a result.",
+      "in": []
+    },
+    "0x0053240a": {
+      "evidence": "Opcode 0x15, fills the positions list of the accelerated time screen (0x00527aad race, 0x00527b0c qualifying; both only call the C++ bridge inside pushal ... popal): al is loaded at entry, no register input, no caller of the opcode uses a result; it writes screen state only.",
+      "in": []
+    },
+    "0x0054ba7a": {
+      "evidence": "NetLink_SendRaceBlockAndJoyMask (opcode 0x1d): sends two blocks to the link partner. No register input (0x0054b686 and 0x0054b6a0 set the block address and length themselves). It clears 0x0082fffc; the link may be lost (0x007aafd8 = 0xff). The callers of the opcode use no result.",
+      "in": [],
+      "outcomes": [
+        {},
+        {},
+        {
+          "writes": [
+            {
+              "addr": "0x007aafd8",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x007ab020",
+              "type": "u8",
+              "values": [
+                5
+              ]
+            }
+          ]
+        }
+      ],
+      "writes": [
+        {
+          "addr": "0x0082fffc",
+          "type": "u8",
+          "values": [
+            0
+          ]
+        }
+      ]
+    },
+    "0x00532567": {
+      "evidence": "Opcode 0x21, tells the player that the link is lost: eax loaded at entry, esi inside 0x0054a3ba: no register input; stores 0x007aafd3 = 0 and 0x007aafd8 = 0xff (0x0054a3ba, 0x0054aec8), shows message boxes. The callers of the opcode use no result.",
+      "in": [],
+      "outcomes": [
+        {},
+        {
+          "writes": [
+            {
+              "addr": "0x007ab020",
+              "type": "u8",
+              "values": [
+                5
+              ]
+            }
+          ]
+        }
+      ],
+      "writes": [
+        {
+          "addr": "0x007aafd3",
+          "type": "u8",
+          "values": [
+            0
+          ]
+        },
+        {
+          "addr": "0x007aafd8",
+          "type": "u8",
+          "values": [
+            "0xff"
+          ]
+        }
+      ]
+    },
+    "0x005489d7": {
+      "evidence": "ResultsMenu_Op2F_QualifyingResults (opcode 0x2f): no register inputs (sets eax and esi itself), sorts the results and runs a menu with an OK button. The callers at 0x00511b25 and 0x00511798 use no result. The menu may lose the link (0x007aafd8 = 0xff) or end the network session (0x007ab020 = 5), which 0x005112af reads again. Same callee as in build/scratch/00511810/models.json, with these writes added.",
+      "in": [],
+      "outcomes": [
+        {},
+        {
+          "writes": [
+            {
+              "addr": "0x007aafd8",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x007ab020",
+              "type": "u8",
+              "values": [
+                5
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "0x0054f0bb": {
+      "evidence": "TrackSelect_RunCurrentCircuitOnly_Op0B: loads ecx, eax, ebx and esi itself: no register input. It runs the track screen for the current circuit. The callers at 0x005117b4 and 0x00511978 use no result. The menu may lose the link (0x007aafd8 = 0xff) or end the network session (0x007ab020 = 5). It leaves 1 and 0x614 in the menu definition 0x008429b0 (+0xd, +0x14).",
+      "in": [],
+      "outcomes": [
+        {},
+        {
+          "writes": [
+            {
+              "addr": "0x007aafd8",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x007ab020",
+              "type": "u8",
+              "values": [
+                5
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "0x00533216": {
+      "evidence": "Menu_Op5B_RunQuickraceRaceMenu: eax and esi loaded at entry: no register input. Returns the chosen item 0..5 in eax, 5 (Leave) only after the question was answered with Leave or Save. The dispatcher pops ebx..ebp, so eax is the only result. The menu may lose the link (0x007aafd8 = 0xff).",
+      "in": [],
+      "outcomes": [
+        {
+          "eax": [
+            0,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "eax": [
+            0,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "eax": 5
+        },
+        {
+          "eax": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "writes": [
+            {
+              "addr": "0x007aafd8",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            }
+          ]
+        },
+        {
+          "eax": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "writes": [
+            {
+              "addr": "0x007ab020",
+              "type": "u8",
+              "values": [
+                5
+              ]
+            }
+          ]
+        }
+      ],
+      "last": {
+        "after": 5,
+        "eax": [
+          0,
+          5
+        ]
+      }
+    },
+    "0x00533386": {
+      "evidence": "Menu_Op61_RunQualifyingMenu: 0x00548b68 and 0x00548e9a read the results tables, eax and esi are loaded at 0x00533390: no register input. Returns the chosen item 0..5 in eax (5 after the warning at 0x005333e4). The dispatcher pops ebx..ebp, so eax is the only result. The menu may lose the link (0x007aafd8 = 0xff).",
+      "in": [],
+      "outcomes": [
+        {
+          "eax": [
+            0,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "eax": [
+            0,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "eax": 5
+        },
+        {
+          "eax": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "writes": [
+            {
+              "addr": "0x007aafd8",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            }
+          ]
+        },
+        {
+          "eax": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "writes": [
+            {
+              "addr": "0x007ab020",
+              "type": "u8",
+              "values": [
+                5
+              ]
+            }
+          ]
+        }
+      ],
+      "last": {
+        "after": 5,
+        "eax": [
+          0,
+          5
+        ]
+      }
+    },
+    "0x00533429": {
+      "evidence": "Menu_Op64_RunWeekendRaceMenu: 0x00548e66 reads globals, eax and esi are loaded at 0x0053342e: no register input. Returns the chosen item 0..5 in eax, 5 (Leave) only after the question was answered with Leave or Save. The dispatcher pops ebx..ebp, so eax is the only result. The menu may lose the link (0x007aafd8 = 0xff).",
+      "in": [],
+      "outcomes": [
+        {
+          "eax": [
+            0,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "eax": [
+            0,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "eax": 5
+        },
+        {
+          "eax": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "writes": [
+            {
+              "addr": "0x007aafd8",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            }
+          ]
+        },
+        {
+          "eax": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "writes": [
+            {
+              "addr": "0x007ab020",
+              "type": "u8",
+              "values": [
+                5
+              ]
+            }
+          ]
+        }
+      ],
+      "last": {
+        "after": 5,
+        "eax": [
+          0,
+          5
+        ]
+      }
+    },
+    "0x00540e8d": {
+      "evidence": "SessionMenu_Run_Op70: eax loaded at entry, esi before the menu: no register input. Race started: 0x007a8dfc = 0, 0x007a8dfd = 0, eax = the exit choice 0x00830029, set to 1 at 0x00540ea2 (0x0053fe36 is pushal ... popal and is reached with eax = 0, so the upper bits are 0). Session gone: eax = 0 and 0x007ab020 = 5 (0x0053f716). Both also store al in 0x0081e4f8.",
+      "in": [],
+      "outcomes": [
+        {
+          "eax": 1,
+          "writes": [
+            {
+              "addr": "0x007a8dfc",
+              "type": "u8",
+              "values": [
+                0
+              ]
+            },
+            {
+              "addr": "0x007a8dfd",
+              "type": "u8",
+              "values": [
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "eax": 0,
+          "writes": [
+            {
+              "addr": "0x007ab020",
+              "type": "u8",
+              "values": [
+                5
+              ]
+            }
+          ]
+        }
+      ],
+      "writes": [
+        {
+          "addr": "0x0081e4f8",
+          "type": "u8",
+          "from": "eax"
+        }
+      ]
+    },
+    "0x00540035": {
+      "evidence": "Net_LeaveSession_NotifyHost (opcode 0x7a): al, ebx and edx are loaded at 0x00540035..0x0054003d: no register input. Tells the host, sets 0x007ab020 = 4 and ends the session through 0x0053f6d6, which stores 5. No result is used after opcode 0x7a (0x005115d2).",
+      "in": [],
+      "writes": [
+        {
+          "addr": "0x007ab020",
+          "type": "u8",
+          "values": [
+            5
+          ]
+        }
+      ]
     }
   },
-  "targets": {}
+  "targets": {
+    "0x0054b212": {
+      "0x0054a2c3": {
+        "evidence": "The target reads the link byte 0x007aafd3 after each wait (0x0054b2d0, 0x0054b31a; also 0x0054b6b6 in 0x0054b6a0): 0 when the link was lost (0x0054a3ba). Command 0x19, which both machines have just sent, stores movzx word [0x007a97b2] in the dword 0x00822300 (0x0054a72b): the partner's replay length in seconds.",
+        "writes": [
+          {
+            "addr": "0x007aafd3",
+            "type": "u8",
+            "values": [
+              "0xff",
+              "0xff",
+              "0xff",
+              "0xff",
+              "0xff",
+              "0xff",
+              "0xff",
+              "0xff",
+              "0xff",
+              0
+            ]
+          },
+          {
+            "addr": "0x00822300",
+            "type": "u32",
+            "values": [
+              0,
+              "0x12",
+              "0x1e",
+              "0x3c",
+              "0x78"
+            ]
+          }
+        ]
+      },
+      "0x0054aff0": {
+        "evidence": "As the general contract, with the success outcome repeated so that most cases get past both barriers. The waits inside dispatch whatever arrives, command 0x19 included (0x0054a72b), and the target reads 0x00822300 after the second barrier (0x0054b33b), so the dword is listed.",
+        "outcomes": [
+          {
+            "cf": 0,
+            "writes": [
+              {
+                "addr": "0x007aafd3",
+                "type": "u8",
+                "values": [
+                  "0xff"
+                ]
+              }
+            ]
+          },
+          {
+            "cf": 0,
+            "writes": [
+              {
+                "addr": "0x007aafd3",
+                "type": "u8",
+                "values": [
+                  "0xff"
+                ]
+              }
+            ]
+          },
+          {
+            "cf": 0,
+            "writes": [
+              {
+                "addr": "0x007aafd3",
+                "type": "u8",
+                "values": [
+                  "0xff"
+                ]
+              }
+            ]
+          },
+          {
+            "cf": 0,
+            "writes": [
+              {
+                "addr": "0x007aafd3",
+                "type": "u8",
+                "values": [
+                  "0xff"
+                ]
+              }
+            ]
+          },
+          {
+            "cf": 0,
+            "writes": [
+              {
+                "addr": "0x007aafd3",
+                "type": "u8",
+                "values": [
+                  "0xff"
+                ]
+              },
+              {
+                "addr": "0x00822300",
+                "type": "u32",
+                "values": [
+                  0,
+                  "0x12",
+                  "0x1e",
+                  "0x3c",
+                  "0x78"
+                ]
+              }
+            ]
+          },
+          {
+            "cf": 1,
+            "writes": [
+              {
+                "addr": "0x007aafd3",
+                "type": "u8",
+                "values": [
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "0x0054b10c": {
+        "evidence": "Blocks of this target: 4 bytes at 0x00822300 and at 0x007ad810 (frame rate), 0x29 and 5 bytes at 0x00822300 (settings: version word, mask byte 0x007ab173, grid position, car, then 0x24 bytes), 8 bytes at 0x0066d8be in 0x0054b686 and 0x32e bytes at 0x007c2b3c in 0x0054b57c. All are at least 4 bytes long, so the first dword is written through ebx; the rest of the settings block is written at its fixed address in the transfer buffer, which every sender fills again before use. Values: plausible frame rates, and settings whose grid position (1, 0xa, 0x16) and car (1, 5, 0x28) can equal the local ones. The success outcome is repeated so that most cases reach the end.",
+        "outcomes": [
+          {
+            "cf": 0,
+            "writes": [
+              {
+                "addr": "0x007aafd3",
+                "type": "u8",
+                "values": [
+                  "0xff"
+                ]
+              },
+              {
+                "base": "ebx",
+                "off": 0,
+                "type": "u32",
+                "values": [
+                  1,
+                  "0x19",
+                  "0x1e",
+                  "0x3c"
+                ]
+              },
+              {
+                "addr": "0x00822304",
+                "type": "u8",
+                "values": [
+                  1,
+                  5,
+                  "0x28",
+                  2
+                ]
+              },
+              {
+                "addr": "0x00822305",
+                "bytes": 36
+              }
+            ]
+          },
+          {
+            "cf": 0,
+            "writes": [
+              {
+                "addr": "0x007aafd3",
+                "type": "u8",
+                "values": [
+                  "0xff"
+                ]
+              },
+              {
+                "base": "ebx",
+                "off": 0,
+                "type": "u32",
+                "values": [
+                  "0x01ff0104",
+                  "0x0a5a0104",
+                  "0x16a30102",
+                  "0x16018001"
+                ]
+              },
+              {
+                "addr": "0x00822304",
+                "type": "u8",
+                "values": [
+                  1,
+                  5,
+                  "0x28",
+                  2
+                ]
+              },
+              {
+                "addr": "0x00822305",
+                "bytes": 36
+              }
+            ]
+          },
+          {
+            "cf": 0,
+            "writes": [
+              {
+                "addr": "0x007aafd3",
+                "type": "u8",
+                "values": [
+                  "0xff"
+                ]
+              },
+              {
+                "base": "ebx",
+                "off": 0,
+                "type": "u32",
+                "values": [
+                  "0x013c0104",
+                  "0x0a0f0104",
+                  "0x16f00102",
+                  "0x05018001"
+                ]
+              },
+              {
+                "addr": "0x00822304",
+                "type": "u8",
+                "values": [
+                  1,
+                  5,
+                  "0x28",
+                  2
+                ]
+              },
+              {
+                "addr": "0x00822305",
+                "bytes": 36
+              }
+            ]
+          },
+          {
+            "cf": 0,
+            "writes": [
+              {
+                "addr": "0x007aafd3",
+                "type": "u8",
+                "values": [
+                  "0xff"
+                ]
+              },
+              {
+                "base": "ebx",
+                "off": 0,
+                "type": "u32",
+                "range": [
+                  0,
+                  "0xffffffff"
+                ]
+              },
+              {
+                "addr": "0x00822304",
+                "type": "u8",
+                "values": [
+                  1,
+                  5,
+                  "0x28",
+                  2
+                ]
+              },
+              {
+                "addr": "0x00822305",
+                "bytes": 36
+              }
+            ]
+          },
+          {
+            "cf": 0,
+            "writes": [
+              {
+                "addr": "0x007aafd3",
+                "type": "u8",
+                "values": [
+                  "0xff"
+                ]
+              },
+              {
+                "base": "ebx",
+                "off": 0,
+                "type": "u32",
+                "values": [
+                  "0x01ff0104",
+                  "0x0affffff",
+                  "0x16ff0102"
+                ]
+              },
+              {
+                "addr": "0x00822304",
+                "type": "u8",
+                "values": [
+                  1,
+                  5,
+                  "0x28"
+                ]
+              },
+              {
+                "addr": "0x00822305",
+                "bytes": 36
+              }
+            ]
+          },
+          {
+            "cf": 0,
+            "writes": [
+              {
+                "addr": "0x007aafd3",
+                "type": "u8",
+                "values": [
+                  "0xff"
+                ]
+              },
+              {
+                "base": "ebx",
+                "off": 0,
+                "type": "u32",
+                "values": [
+                  "0x0a000010",
+                  "0x16000010",
+                  0
+                ]
+              },
+              {
+                "addr": "0x00822304",
+                "type": "u8",
+                "values": [
+                  1,
+                  5,
+                  "0x28"
+                ]
+              },
+              {
+                "addr": "0x00822305",
+                "bytes": 36
+              }
+            ]
+          },
+          {
+            "cf": 1,
+            "writes": [
+              {
+                "addr": "0x007aafd3",
+                "type": "u8",
+                "values": [
+                  0
+                ]
+              },
+              {
+                "addr": "0x007ab1a0",
+                "type": "u8",
+                "values": [
+                  0,
+                  "0xff"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "0x005112af": {
+      "0x0053c8af": {
+        "evidence": "Menu_RunMenuDef as in the shared entry. 0x005112af reads 0x007aafd8 and 0x007ab020 again after its menus (0x00511443 loop, 0x00511580); tools/callee_model.py lists stores to both in the menu's call tree: link lost (0x0054a3ba, 0x0054aec8: 0xff) and network session ended (0x0053f716: 5).",
+        "outcomes": [
+          {
+            "eax": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          },
+          {
+            "eax": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          },
+          {
+            "eax": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "writes": [
+              {
+                "addr": "0x007aafd8",
+                "type": "u8",
+                "values": [
+                  "0xff"
+                ]
+              }
+            ]
+          },
+          {
+            "eax": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "writes": [
+              {
+                "addr": "0x007ab020",
+                "type": "u8",
+                "values": [
+                  5
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
 }
