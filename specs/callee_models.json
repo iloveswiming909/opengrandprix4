@@ -3197,6 +3197,125 @@
           ]
         }
       ]
+    },
+    "0x004fd1a0": {
+      "evidence": "Fills the front end's list control 0xb4 with the first arg+1 texts of the table 0x00835efa and selects the current value. One stack argument (mov eax, [esp+0x18] at 0x004fd1b9), ret 4; ebx, esi and edi are pushed and popped, ebp is not used. No result: its caller-visible effect is the GUI control only.",
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0052d617": {
+      "evidence": "MenuChoice_BeginForItem: stores the item (esi) at 0x0081e49c, redraws the menu inside pushal/popal, copies the item's value (variable in ebx, 0x00539944) and texts into the choice record and clears the cancelled flag 0x0081e4e7. Later code reads only the item pointer and the flag; the choice value 0x0081e4c0 is replaced by 0x0052d670 before use.",
+      "in": [
+        "ebx",
+        "esi"
+      ],
+      "writes": [
+        {
+          "addr": "0x0081e49c",
+          "type": "u32",
+          "from": "esi"
+        },
+        {
+          "addr": "0x0081e4e7",
+          "type": "u8",
+          "values": [
+            0
+          ]
+        }
+      ]
+    },
+    "0x0052d670": {
+      "evidence": "MenuChoice_TakeGuiValueAndSetVar: takes the value the player selected (0x00abc084) into the choice record and the variable of the item 0x0081e49c, and clears the cancelled flag 0x0081e4e7 (0x0052d6ba). No register inputs: esi and ebx are loaded at 0x0052d6c1. The item's variable is generated input of the target, so any selected value is covered.",
+      "writes": [
+        {
+          "addr": "0x0081e4e7",
+          "type": "u8",
+          "values": [
+            0
+          ]
+        }
+      ]
+    },
+    "0x0052d6d0": {
+      "evidence": "MenuChoice_End_RedrawAllWindows: one call of WinStack_RedrawAll; no inputs and no result."
+    },
+    "0x005348df": {
+      "evidence": "ControlsMenu_RunAxisOrButtonChooser: device in eax (stored at 0x005348df), prepares the chooser menu 0x008522a9 and returns its result, the chosen item (tail: call 0x0053c8af; ret). The chosen control code goes to 0x00828234, which the callers read when the result is 0.",
+      "in": [
+        "eax"
+      ],
+      "out": {
+        "eax": [
+          0,
+          1
+        ]
+      },
+      "writes": [
+        {
+          "addr": "0x0081e4f8",
+          "type": "u8",
+          "from": "eax"
+        },
+        {
+          "addr": "0x00828234",
+          "type": "u8",
+          "range": [
+            0,
+            63
+          ]
+        }
+      ]
+    },
+    "0x0052cb37": {
+      "evidence": "MenuWait: waits ax timer ticks (stored at 0x0052cb3d) while pumping messages and keeping the link alive; pushal ... popal; ret, so every register survives. The countdown 0x007a9470 has run out on return.",
+      "in": [
+        "ax"
+      ],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "writes": [
+        {
+          "addr": "0x007a9470",
+          "type": "u16",
+          "values": [
+            0
+          ]
+        }
+      ]
+    },
+    "0x00548a22": {
+      "evidence": "ResultsMenu_Op30_QuicklapsResults: sorts the entries and runs the results menu until it is left; returns eax = 1 (0x00548ab2) or 0 (0x00548ab8). No register inputs (tools/callee_model.py: reads none).",
+      "out": {
+        "eax": [
+          0,
+          1
+        ]
+      },
+      "writes": [
+        {
+          "addr": "0x0081e4f8",
+          "type": "u8",
+          "range": [
+            0,
+            4
+          ]
+        }
+      ]
     }
   },
   "targets": {

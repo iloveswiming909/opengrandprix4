@@ -783,7 +783,7 @@ class Machine:
         try:
             seen = model.observe(read, regs, esp, (STACK_LO, STACK_LO + STACK_SIZE))
             self.stubs.log.append(("model", address) + seen + (self._memory_digest(),))
-            outcome = model.outcome(self.stubs.seed, count, self.model_invert)
+            outcome = model.outcome(self.stubs.seed, count, self.model_invert, regs)
             out, flags = outcome[:2]
             for at, data in list(model.effects(read, regs, outcome)):
                 uc.mem_write(at, data)

@@ -29,7 +29,7 @@ Entry (``callees``; ``targets`` may override the outcomes and ``writes`` for one
       "in":     ["al", "esi:16"],          # register inputs (al/ax: that part); ":n" = a pointer, compare n bytes
       "args":   ["u32", "ptr:16"],         # stack dwords the callee reads, first argument first
       "pop":    0,                         # stack bytes its ret removes
-      "out":    {"eax": [0, 1, 2], "cf": [0, 1]},
+      "out":    {"eax": [0, 1, 2], "cf": [0, 1]},   # "eax": "ecx" returns ecx's value at the call (this)
       "outcomes": [{"eax": 0, "cf": 0, "writes": [...]}, {"eax": 1, "cf": 1}],   # instead of out: results that
                                            # belong together; one is picked per call
       "last":   {"after": 4, "eax": 0},    # after 0..4 calls (seeded) these values: ends menu loops
@@ -65,7 +65,10 @@ class ModelError(ValueError):
 
 
 def _int(v) -> int:
-    return int(v, 0) if isinstance(v, str) else int(v)
+    try:
+        return int(v, 0) if isinstance(v, str) else int(v)
+    except (TypeError, ValueError):
+        raise ModelError(f"{v!r} is not a number") from None
 
 
 def _pointer(item: str) -> tuple[str, int]:
@@ -115,12 +118,13 @@ def _write(w: dict) -> dict:
     return out
 
 
-def _outputs(d: dict, what: str) -> dict[str, list[int]]:
+def _outputs(d: dict, what: str) -> dict[str, list[int | str]]:
     out = {}
     for k, v in d.items():
         if k not in REGS and k not in FLAG_BITS:
             raise ModelError(f"{what}: {k!r} is neither a register nor a flag")
-        vals = [_int(x) for x in (v if isinstance(v, list) else [v])]
+        # a register's value may be the name of a register: its value at the call (a constructor returns this)
+        vals = [x if k in REGS and x in REGS else _int(x) for x in (v if isinstance(v, list) else [v])]
         if not vals or (k in FLAG_BITS and set(vals) - {0, 1}):
             raise ModelError(f"{what}: {k} needs at least one value (flags: 0 or 1)")
         out[k] = vals
@@ -177,8 +181,9 @@ class Model:
             seen.append(one(struct.unpack("<I", read(esp + 4 + 4 * k, 4))[0], n))
         return tuple(seen)
 
-    def outcome(self, seed: int, count: int, invert: bool = False) -> tuple[dict[str, int], dict[str, int], random.Random, list]:
-        """(registers, flags, the call's rng, writes) for call number ``count`` of this callee in the case.
+    def outcome(self, seed: int, count: int, invert: bool = False, at_call: dict | None = None) -> tuple[dict[str, int], dict[str, int], random.Random, list]:
+        """(registers, flags, the call's rng, writes) for call number ``count`` of this callee in the case;
+        ``at_call``: the registers at the call.
         ``invert``: the same outcome with every bit of the undeclared registers and flags inverted, to find what
         the original lets depend on them (gp4re/emu.py, contract_check)."""
         def rng(*what):
@@ -188,7 +193,7 @@ class Model:
         picked = {k: r.choice(v) for k, v in out.items()}
         if self.last and count >= rng("last").randint(0, self.after):
             picked.update({k: r.choice(v) for k, v in self.last.items()})
-        regs = {k: v & 0xFFFFFFFF for k, v in picked.items() if k in REGS}
+        regs = {k: (at_call[v] if isinstance(v, str) else v) & 0xFFFFFFFF for k, v in picked.items() if k in REGS}
         for k in REGS:
             if k not in regs and k not in self.keeps:
                 regs[k] = (0xBAD00000 | r.getrandbits(20)) ^ (0xFFFFFFFF if invert else 0)

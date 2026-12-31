@@ -81,6 +81,14 @@ class Contract(unittest.TestCase):
             self.assertEqual(list(m.effects(None, {"esi": 0x81E504}, m.outcome(1, 0, invert))),
                              [(VAR, (0x81E504).to_bytes(4, "little"))])
 
+    def test_an_output_can_be_a_register_at_the_call(self):
+        m = cm.Model(CALLEE, entry(out={"eax": "ecx"}, writes=[{"base": "ecx", "off": 0, "type": "u32", "from": "eax"}]))
+        o = m.outcome(1, 0, True, {"ecx": 0x20001000})
+        self.assertEqual(o[0]["eax"], 0x20001000)
+        self.assertEqual(list(m.effects(None, {"ecx": 0x20001000}, o)), [(0x20001000, struct.pack("<I", 0x20001000))])
+        with self.assertRaises(cm.ModelError):
+            cm.Model(CALLEE, entry(out={"cf": "ecx"}))
+
     def test_the_repository_file_is_valid(self):
         data = json.loads(cm.FILE.read_text(encoding="utf-8"))
         for a, e in data["callees"].items():
