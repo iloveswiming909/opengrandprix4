@@ -59,5 +59,10 @@
   "cases": 2,
   "ni_cases": 0,
   "evidence": "Haze-table builder: four fixed phases, each an exact 0x100-entry loop ('cmp word [0x933a62],0x100') calling the accepted 0x0051ba4c; that callee is itself an exact four-level loop ('mov ecx,4; loop') around the accepted fixed 254-entry nearest-colour scan 0x0051b645. One valid original run is therefore 4096 nearest-colour scans; even two probe cases whose later divisors were zero took 111 s on 29 Dec, so the default 200 cases cannot fit the 3600 s wall. The only entry register input is the declared edx (the body writes only dl); eax, ecx, ebx, ebp, esi and edi are immediate or memory loads before use, no entry flags or stack bytes are read, and every other input is declared varied data or constant palette image data. The divisor bytes 0x933a66/67/68 must be nonzero because 0x0051baa8 uses them in idiv; the candidate domain pins them to nonzero values. Lead, 29 Dec."
+ },
+ "0x00553ec4": {
+  "cases": 2,
+  "ni_cases": 0,
+  "evidence": "Track-build clear: two byte loops with constant bounds, 0x866eb8..0x874e04 (0x553ecd cmp ebx,0x874e04) and 0x894240..0x9221c0 (0x553ede cmp ebx,0x9221c0), so every run writes exactly 638,668 zero bytes (about 2.5 million instructions). There is no branch on data, no call and no register, flag or stack input: ebx is loaded with a constant first. The declared input is only what the cleared memory held before."
  }
 }

@@ -1,0 +1,20 @@
+{
+  "_evidence": "(u32 value lists on float fields are the f32 bit patterns: the loader takes integers only in \"values\".) A menu screen record (entries of 0x00b35afc) as 0x005c12c0, 0x005c20b0, 0x005c2010, 0x005b6ee0, 0x005d09b0 and 0x005c0a20 read it. +0xc nullable action list object (0x005d1da0): result byte +8 (0x005d1fa0 returns it; 0x005c12c0 tests al) and head +0xc in the accepted domain of 0x005d1fa0 (one record: kind +0x10 0x10..0x13 or 0x16, +0x1c, +0x79); +0x10 0/1/2; +0x14 the default gadget; +0x18 the gadget list (next at gadget +0xc; slot 17 0x005bd540 returns the height); +0x1c the current gadget; +0x20 the screen id (small: 0x005b6ee0 passes it on as a value); +0x24/+0x28 width and height as fractions, +0x2c placement mode, +0x30/+0x34 position; +0x48 the default control id (0x005c20b0 indexes 0x00b3d52c with it: 0..3 are text gadgets in menustate_00b3d52c); +0x6c auto-height flag.",
+  "size": 128,
+  "fields": [
+    {"off": "0x0c", "type": "ptr", "size": 64, "nullable": true, "fill": "{8:u8{=0,1}, 0xc:nptr[0x100]:{8:u32{=0}, 0x10:u32{=0x10,0x11,0x12,0x13,0x16}, 0x1c:u32{=0,1}, 0x79:u8{=0,1}}}"},
+    {"off": "0x10", "type": "u32", "values": [0, 0, 1, 2]},
+    {"off": "0x14", "type": "ptr", "size": 1504, "fill": "layout=textgadget_005be970", "nullable": true},
+    {"off": "0x18", "type": "ptr", "size": 1504, "fill": "layout=textgadget_005be970+textgadget_next_005be970", "nullable": true},
+    {"off": "0x1c", "type": "ptr", "size": 1504, "fill": "layout=textgadget_005be970", "nullable": true},
+    {"off": "0x20", "type": "u32", "lo": 0, "hi": 13},
+    {"off": "0x24", "type": "u32", "values": ["0x3e800000", "0x3f000000", "0x3f800000"]},
+    {"off": "0x28", "type": "u32", "values": ["0x00000000", "0x3e800000", "0x3f000000", "0x3f800000"]},
+    {"off": "0x2c", "type": "i32", "values": [0, 1, 2]},
+    {"off": "0x30", "type": "u32", "values": ["0x00000000", "0x3e800000", "0x3f000000"], "count": 2, "stride": 4},
+    {"off": "0x48", "type": "i32", "lo": 0, "hi": 3},
+    {"off": "0x4c", "type": "i32", "values": [0, 1, 2], "count": 2, "stride": 4},
+    {"off": "0x58", "type": "i32", "values": [0, 1, 2]},
+    {"off": "0x6c", "type": "u8", "values": [0, 1]}
+  ]
+}

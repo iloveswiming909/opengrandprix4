@@ -1,0 +1,7 @@
+{
+  "_evidence": "Overlay on graphnode_005c4450: +0x3c is a nullable further node, so the list walks of 0x005c53d0, 0x005c61d0, 0x005c64a0, 0x005c64f0, 0x005c5540 and 0x005c5630 (`mov edi,[edi+0x3c]; test edi,edi; jne`) run once or twice.",
+  "size": 64,
+  "fields": [
+    {"off": "0x3c", "type": "ptr", "size": 64, "fill": "layout=graphnode_005c4450", "nullable": true}
+  ]
+}

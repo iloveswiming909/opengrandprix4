@@ -1,0 +1,7 @@
+{
+  "_evidence": "Overlay on graphline_005c43c0: +0x30 is a nullable further line, so the list walks (0x005c5540 `mov edi,[edi+0x30]`, 0x005c69b0's release loop) run once or twice.",
+  "size": 52,
+  "fields": [
+    {"off": "0x30", "type": "ptr", "size": 52, "fill": "layout=graphline_005c43c0", "nullable": true}
+  ]
+}

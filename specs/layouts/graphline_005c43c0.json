@@ -1,0 +1,12 @@
+{
+  "_evidence": "One grid line of the graph window (lists at window +0x28c and +0x290, next at +0x30): the 0x34-byte record 0x005c69b0 allocates and 0x005c43c0 constructs: a line buffer Member_005bc2e0 at +0 (count +0, position +4/+8, vertex buffer +0x20, mode +0x24, material list +0x28 empty; 0x005bc880 draws it, 0x005c43e0 releases it) and the label gadget at +0x2c (null for horizontal lines; Class_005fa138 as 0x005bd350 constructs it with no text: slots 0, 2 and 7 run). +0x30 null: last line (graphline_next_005c43c0 overlays a following line).",
+  "size": 52,
+  "fields": [
+    {"off": 0, "type": "i32", "lo": -1, "hi": 4},
+    {"off": 4, "type": "f32", "lo": -100, "hi": 100},
+    {"off": 8, "type": "f32", "lo": -100, "hi": 100},
+    {"off": "0x20", "type": "ptr", "size": 16, "fill": "com=IDirect3DVertexBuffer8", "nullable": true},
+    {"off": "0x24", "type": "i32", "values": [0, 1]},
+    {"off": "0x2c", "type": "ptr", "size": 1504, "fill": "layout=labelgadget_005bd350", "nullable": true}
+  ]
+}

@@ -506,3 +506,5 @@ function	block_start	faulting_address	kind	reason	date	by
 0x0044bd00	0x0044bdc5:taken	0x0045b267	fault	index past the object count: ecx = 0 goes to 0x0045b260, which reads [0+0xc] at 0x0045b267	2026-12-31	lead
 0x0044bd00	0x0044beb1	0x0044beb3	fault	index past the object count: ecx = 0 and 0x0044beb3 reads [0+0xc] (the same index already faulted at 0x0045b267)	2026-12-31	lead
 0x0044bd00	0x0044be9c:taken	0x0044beb3	fault	index past the object count: ecx = 0 and 0x0044beb3 reads [0+0xc] (the same index already faulted at 0x0045b267)	2026-12-31	lead
+0x004e4e20	0x004e4e59	0x004e4e5b	fault	HeapAlloc failure: eax = 0 and 0x004e4e5b then writes [0]	2026-12-31	lead
+0x004e4e20	0x004e4e38:taken	0x004e4e5b	fault	HeapAlloc failure: eax = 0 and 0x004e4e5b then writes [0]	2026-12-31	lead

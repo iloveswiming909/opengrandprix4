@@ -1,0 +1,10 @@
+{
+  "_evidence": "The image cache (object 0x00b2e5b0) as the image setters 0x005cd650, 0x005cd6f0 and 0x005cd2c0 -> 0x005cd790 reach it, with the domain of 0x005cd650's accepted spec. 0x00b2e7c0 = buffer+0x80 is the record pointer; image id k has its record at buffer+0x58+0x2c*k: use count (byte, 9 or 0x20, so neither a load at 0 nor a release at 1 runs), +4/+8 size in pixels (0x005cd790 divides by them: 2..2048), +0x10 the texture-coordinate table, +0x24 loaded flag. Five records: image ids 0..4 are valid (an image id is a small integer; a random value indexes far outside the table: the fault at 0x005b7e18/0x005b7e53). 0x00b2e5b4 the list of loaded images (0x120-byte blocks: +4 next, +0x10c count, +0x114 image id) holds ids 1..4, so 0x005b7db0 finds every id and never loads a file (the load is its own proof), 0x00b2e594 the pixel format (0x1a or 0x15), 0x009ed5b8/0x009ed5bc the screen size (divisors). Compose after d3ddev_00b2e808 with comfail=off:IDirect3DVertexBuffer8::Lock or comfail=off.",
+  "globals": [
+    {"addr": "0x00b2e7c0", "type": "ptr", "size": 768, "bias": "0x80", "fill": "{0x58*5/0x2c:u8{=9,0x20}, 0x5c*5/0x2c:i32[2..2048], 0x60*5/0x2c:i32[2..2048], 0x68*5/0x2c:ptr[0x80]:f32[-4..4], 0x7c*5/0x2c:u8{=0,1}}"},
+    {"addr": "0x00b2e594", "type": "u32", "values": ["0x1a", "0x15"]},
+    {"addr": "0x00b2e5b4", "type": "ptr", "size": 288, "fill": "{0:u32, 8:u32{=0}, 0x10c:i32[2..9], 0x114:i32{=1}, 4:ptr[0x120]:{0:u32, 0x10c:i32[2..9], 0x114:i32{=2}, 4:ptr[0x120]:{0:u32, 0x10c:i32[2..9], 0x114:i32{=3}, 4:ptr[0x120]:{0:u32, 4:u32{=0}, 0x10c:i32[2..9], 0x114:i32{=4}}}}}"},
+    {"addr": "0x009ed5b8", "type": "i32", "values": [640, 800, 1024, 1280, 1600]},
+    {"addr": "0x009ed5bc", "type": "i32", "values": [480, 600, 768, 1024, 900]}
+  ]
+}
