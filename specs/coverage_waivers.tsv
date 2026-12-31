@@ -502,3 +502,7 @@ function	block_start	faulting_address	kind	reason	date	by
 0x00470c50	0x00470cad:fallthrough	0x00470cad	fault	cell texture index -1: eax = 0 and 0x00470cbf then reads [0+0x18]	2026-12-30	lead
 0x004fb120	0x004fb17d	0x004fb17b	dead	callee 0x004f2c20 returns only at 0x004f2cc8 and 0x004f2ce2, both after xor eax,eax (0x004f2cb7, 0x004f2cd5), so the je at 0x004fb17b is always taken	2026-12-31	lead
 0x004fb120	0x004fb17b:fallthrough	0x004fb17b	dead	callee 0x004f2c20 returns only at 0x004f2cc8 and 0x004f2ce2, both after xor eax,eax (0x004f2cb7, 0x004f2cd5), so the je at 0x004fb17b is always taken	2026-12-31	lead
+0x0044bd00	0x0044bdda	0x0045b267	fault	index past the object count: ecx = 0 goes to 0x0045b260, which reads [0+0xc] at 0x0045b267	2026-12-31	lead
+0x0044bd00	0x0044bdc5:taken	0x0045b267	fault	index past the object count: ecx = 0 goes to 0x0045b260, which reads [0+0xc] at 0x0045b267	2026-12-31	lead
+0x0044bd00	0x0044beb1	0x0044beb3	fault	index past the object count: ecx = 0 and 0x0044beb3 reads [0+0xc] (the same index already faulted at 0x0045b267)	2026-12-31	lead
+0x0044bd00	0x0044be9c:taken	0x0044beb3	fault	index past the object count: ecx = 0 and 0x0044beb3 reads [0+0xc] (the same index already faulted at 0x0045b267)	2026-12-31	lead

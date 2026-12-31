@@ -1,0 +1,10 @@
+{
+ "_evidence": "Scene draw queue (this of 0x0044bd00 and 0x0044bf00): count +0x24a8, capacity +0x24ac, 0x58-byte records at +0x24b0 and a parallel dword order array at +0x24b4. Both functions grow the two arrays together by 0x400 when count >= capacity (0x0044bd17, 0x0044bd35) through HeapAlloc when the pointer is null, else HeapReAlloc, so the pointers are heap-owned and present together. The view matrix at +0x2058 goes to D3DXVec3TransformCoord (0x0044bdeb).",
+ "size": 9400,
+ "fill": "bytes",
+ "fields": [
+  {"off": "0x2058", "type": "f32", "count": 16, "stride": 4},
+  {"off": "0x24b0", "type": "vec", "record": "0x58", "capacity_off": "0x24ac", "count_off": "0x24a8", "fill": "bytes",
+   "parallel": [{"off": "0x24b4", "record": 4}]}
+ ]
+}
