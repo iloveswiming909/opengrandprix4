@@ -7,9 +7,9 @@ import unittest
 from unicorn import x86_const as X
 
 from gp4re import com
-from gp4re.com_dp import (CLSID_DIRECTPLAY, CLSID_DIRECTPLAYLOBBY, DPAID_MODEM, DPAID_TOTALSIZE,
-                          DPERR_BUFFERTOOSMALL, DPERR_INVALIDPARAM, IID_DIRECTPLAY4A,
-                          IID_DIRECTPLAYLOBBY3A)
+from gp4re.com_dp import (CLSID_DIRECTPLAY, CLSID_DIRECTPLAYLOBBY, DPAID_MODEM,
+                          DPAID_SERVICE_PROVIDER, DPAID_TOTALSIZE, DPERR_BUFFERTOOSMALL,
+                          DPERR_INVALIDPARAM, DPSPGUID_MODEM, IID_DIRECTPLAY4A, IID_DIRECTPLAYLOBBY3A)
 from gp4re.stubs import CALLBACK_TRAP, STUBS, ImportStubs
 
 STACK_LO, STACK_HI = 0x00100000, 0x00110000
@@ -193,6 +193,44 @@ class DirectPlayModelTests(unittest.TestCase):
         hr = self.r.method(lobby, "IDirectPlayLobby3A", "EnumAddress", 0x5075F0,
                            self.r.data(b"abc"), 3, 0)
         self.assertEqual(hr, DPERR_INVALIDPARAM)
+
+    def compound(self, elements, address, size, count=None):
+        """CreateCompoundAddress on (guid, data) pairs, on a lobby whose calls do not fail."""
+        self.r.s.com.failures = False
+        lobby = self.r.s.com.new("IDirectPlayLobby3A")
+        rows = b"".join(g + struct.pack("<2I", len(d), self.r.data(d) if d else 0) for g, d in elements)
+        psize = self.r.data(struct.pack("<I", size))
+        hr = self.r.method(lobby, "IDirectPlayLobby3A", "CreateCompoundAddress", self.r.data(rows or bytes(4)),
+                           len(elements) if count is None else count, address, psize)
+        return hr, self.r.u32(psize)
+
+    def test_create_compound_address_sizes_then_writes_the_chunks(self):
+        self.r.reset(1)
+        elements = [(DPAID_SERVICE_PROVIDER, DPSPGUID_MODEM), (DPAID_MODEM, b"modem0"), (DPAID_MODEM, b"")]
+        want = 24 + 36 + 26 + 20
+        self.assertEqual(self.compound(elements, 0, 0), (DPERR_BUFFERTOOSMALL, want))
+        buf = self.r.data(b"\xcc" * (want + 4))
+        self.assertEqual(self.compound(elements, buf, want - 1), (DPERR_BUFFERTOOSMALL, want))
+        self.assertEqual(self.r.uc.mem_read(buf, 4), b"\xcc" * 4)
+        self.assertEqual(self.compound(elements, buf, want), (0, want))
+        self.assertEqual(bytes(self.r.uc.mem_read(buf, want + 4)),
+                         DPAID_TOTALSIZE + struct.pack("<2I", 4, want)
+                         + DPAID_SERVICE_PROVIDER + struct.pack("<I", 16) + DPSPGUID_MODEM
+                         + DPAID_MODEM + struct.pack("<I", 6) + b"modem0"
+                         + DPAID_MODEM + struct.pack("<I", 0) + b"\xcc" * 4)
+
+    def test_create_compound_address_without_elements_is_invalid(self):
+        self.r.reset(1)
+        self.assertEqual(self.compound([], 0, 7), (DPERR_INVALIDPARAM, 7))
+
+    def test_create_compound_address_logs_the_element_data(self):
+        logs = []
+        for text in (b"abc", b"abd"):
+            self.r.reset(1)
+            self.compound([(DPAID_MODEM, text)], 0, 0)
+            logs.append(self.r.s.log[-1])
+        self.assertEqual(logs[0][0], "IDirectPlayLobby3A::CreateCompoundAddress")
+        self.assertNotEqual(logs[0], logs[1])
 
 
 if __name__ == "__main__":
