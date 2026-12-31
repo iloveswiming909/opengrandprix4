@@ -13,7 +13,7 @@ static __forceinline void CopyString(char* to, const char* from) {
 // Stores the name of the track's environment file (D3D_MenuToGameInit builds it with "maps\%s%s\%s.env") and loads the
 // environment maps it lists (0x004a1f30, reached by a tail jump).
 // FUNCTION: GP4 0x004a2a00
-void __cdecl FUN_004a2a00(const char* path) {
+void __cdecl LoadEnvironmentMaps(const char* path) {
     CopyString(g_szEnvironmentFile, path);
     gp4::cdecl_<0x004a1f30, void>();
 }
@@ -22,7 +22,7 @@ void __cdecl FUN_004a2a00(const char* path) {
 // entry for both, over the same text. Both paths give the texture directories "\Games\" and "\" that the names of the
 // loaded pictures' slots use, one for each current directory of the emulated machine. The rest is the state of
 // 0x004a1f30, described at its GP4_IMPL.
-GP4_IMPL(0x004a2a00, FUN_004a2a00,
+GP4_IMPL(0x004a2a00, LoadEnvironmentMaps,
          "cdecl(ptr[0x20]:{*bytes, 0:u8{=0x2e,0x2e,0x2e,0}, 1:u8{=0x2e}, 2:u8{=0x5c}, 3:u8{=0x6d,0x4d}, "
          "4:u32{=0x766e652e,0x564e452e}, 8:u8{=0}}) -> void; "
          "gfields={0x00a4d5d3:u8{=0x5c}, 0x00a4d5d4:u32{=0x656d6147}, 0x00a4d5d8:u32{=0x45785c73},0x00a4d5dc:u32{=0x6146766e}, 0x00a4d5e0:u32{=0x73256563}, 0x00a4d5e4:u32{=0x4147542e}, "
