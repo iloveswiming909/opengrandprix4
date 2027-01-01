@@ -7414,6 +7414,469 @@
     "0x0052a090": {
       "evidence": "CarSetup_LoadTrackHeaderToWork: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x0054128a follows and no result is used.",
       "in": []
+    },
+    "0x00532892": {
+      "evidence": "FUN_00532892: (accepted, checked on its own): command 0x29, opens the progress window for ecx steps (0x0053289d).",
+      "in": [
+        "ecx"
+      ]
+    },
+    "0x00532a50": {
+      "evidence": "FUN_00532a50: (accepted, checked on its own): command 0x36: an empty function; takes its state from globals. The dispatcher 0x00531f9c restores every register but eax.",
+      "in": []
+    },
+    "0x005328a8": {
+      "evidence": "FUN_005328a8: (accepted, checked on its own): command 0x2a: one step of the progress window; takes its state from globals. The dispatcher 0x00531f9c restores every register but eax.",
+      "in": []
+    },
+    "0x005328eb": {
+      "evidence": "FUN_005328eb: (accepted, checked on its own): command 0x2b: closes the progress window; takes its state from globals. The dispatcher 0x00531f9c restores every register but eax.",
+      "in": []
+    },
+    "0x00532a51": {
+      "evidence": "FUN_00532a51: (accepted, checked on its own): command 0x37, eax = -1 when Esc is down, else 0.",
+      "in": [],
+      "out": {
+        "eax": [
+          0,
+          0,
+          0,
+          0,
+          "0xffffffff"
+        ]
+      }
+    },
+    "0x00533777": {
+      "evidence": "Menu_Op7F_ShowGuiScreenByEBX_1to3: (accepted, checked on its own): command 0x7f, shows the podium screen of place ebx (1 to 3).",
+      "in": [
+        "ebx"
+      ]
+    },
+    "0x00533653": {
+      "evidence": "Menu_Op74_TempMem_Alloc_EDX_RetEAX: (accepted, checked on its own): command 0x74, allocates edx bytes; eax = the block or 0.",
+      "in": [
+        "edx"
+      ],
+      "out": {
+        "eax": [
+          "0x00c00000",
+          "0x00c00000",
+          "0x00c10000",
+          0
+        ]
+      }
+    },
+    "0x0053367c": {
+      "evidence": "Menu_Op75_TempMem_Free_EDX: (accepted, checked on its own): command 0x75, frees the block edx.",
+      "in": [
+        "edx"
+      ]
+    },
+    "0x005243e2": {
+      "evidence": "ReplayRebuild_ResimulateFromInputLog_Batch50: runs up to 50 simulation ticks of the replay from the recorded input; takes its state from globals.",
+      "in": [],
+      "writes": [
+        {
+          "addr": "0x007c2ead",
+          "type": "u8",
+          "values": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            "0x20",
+            "0x40"
+          ]
+        },
+        {
+          "addr": "0x0066d834",
+          "type": "u32",
+          "values": [
+            10,
+            500,
+            900,
+            1000
+          ]
+        },
+        {
+          "addr": "0x0066d814",
+          "type": "u32",
+          "values": [
+            1000,
+            2000,
+            5000,
+            200000
+          ]
+        },
+        {
+          "addr": "0x007a9140",
+          "type": "u32",
+          "values": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ]
+    },
+    "0x00520d54": {
+      "evidence": "ReplaySnap_SaveAllSlotsToExtBuffer: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. No result is used.",
+      "in": []
+    },
+    "0x00520dd8": {
+      "evidence": "ReplaySnap_LoadAllSlotsFromExtBuffer: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. No result is used.",
+      "in": []
+    },
+    "0x00520d28": {
+      "evidence": "ReplaySnap_RestoreSessionResultsBackup: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. No result is used.",
+      "in": []
+    },
+    "0x0041a740": {
+      "evidence": "Datalog_EnableCapture: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. No result is used.",
+      "in": []
+    },
+    "0x0041a764": {
+      "evidence": "Datalog_DisableCapture: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. No result is used.",
+      "in": []
+    },
+    "0x0049f040": {
+      "evidence": "FUN_0049f040: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. No result is used.",
+      "in": []
+    },
+    "0x00513901": {
+      "evidence": "Savegame_RememberSnapCatBounds: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. No result is used.",
+      "in": []
+    },
+    "0x0051103b": {
+      "evidence": "GameFlow_InitEventTablesUnlessResumed: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. No result is used.",
+      "in": []
+    },
+    "0x004085f1": {
+      "evidence": "Calc622828_FromSegCount_SaveRegs: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. No result is used.",
+      "in": []
+    },
+    "0x00513261": {
+      "evidence": "TexLoad_LoadTrackJamsAfterCamSection: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. No result is used.",
+      "in": []
+    },
+    "0x0049eff0": {
+      "evidence": "FUN_0049eff0: (accepted, checked on its own): stdcall(track), ret 4; the caller keeps its registers with pushal/popal.",
+      "in": [],
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00410990": {
+      "evidence": "Race_CalcTotalLapsFromDistancePercent: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00511d87 uses no result.",
+      "in": []
+    },
+    "0x00522af6": {
+      "evidence": "Grid_CountHumansAndDropBeyondSlot22: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00511d87 uses no result.",
+      "in": []
+    },
+    "0x00522d39": {
+      "evidence": "QuickRace_PlaceHumansAtChosenGridPositions: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00511d87 uses no result.",
+      "in": []
+    },
+    "0x00520023": {
+      "evidence": "RaceOpt_IsPlayerCarsOnlyWithTwoHumans_CF: (accepted, checked on its own): CF set when only the players' cars race and there are two humans (0x00511e77: jb).",
+      "in": [],
+      "out": {
+        "cf": [
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    "0x00522da0": {
+      "evidence": "Entry_CountHumans_RetEAXlocal_EDXremote: (accepted, checked on its own): eax = local humans, edx = remote humans (compared at 0x00511e7e and 0x00511e83).",
+      "in": [],
+      "out": {
+        "eax": [
+          0,
+          1,
+          1,
+          1,
+          1,
+          2
+        ],
+        "edx": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    "0x0040fa01": {
+      "evidence": "Player_ClearInputsAndLinkGarageRequest: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. The cockpit loops load every register again after it.",
+      "in": []
+    },
+    "0x0052369a": {
+      "evidence": "View_LoadSecondViewIfActive: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x005244a3 uses no result of it.",
+      "in": []
+    },
+    "0x0051d4e5": {
+      "evidence": "Input_ResetControlBits: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. No result is used.",
+      "in": []
+    },
+    "0x00510f05": {
+      "evidence": "ScreenFade_StartFadeInFromSavedPalette: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00524310 uses no result.",
+      "in": []
+    },
+    "0x0051d801": {
+      "evidence": "Input_PollJoystickButtonsOnly: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x0052431a uses no result.",
+      "in": []
+    },
+    "0x00521eb0": {
+      "evidence": "PitLcd_ReadCursorKeysNoAutoRepeat: (accepted, checked on its own): reads the cursor keys for the pit display; takes its state from globals. 0x0052434f asks for 0x00852d70 after it. The target uses esi again (0x00524349), which it keeps (a pushal/popal routine).",
+      "in": [],
+      "keeps": [
+        "esi"
+      ],
+      "writes": [
+        {
+          "addr": "0x0066d8e4",
+          "type": "u8",
+          "values": [
+            0,
+            "0xff"
+          ]
+        },
+        {
+          "addr": "0x00852d70",
+          "type": "u8",
+          "values": [
+            0,
+            0,
+            0,
+            "0xff"
+          ]
+        }
+      ]
+    },
+    "0x005208f8": {
+      "evidence": "HotLapInput_WriteTimeMarker: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x0052436a uses no result.",
+      "in": []
+    },
+    "0x00520815": {
+      "evidence": "HotLapInput_ReadNextToPlayerCar_CF: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. CF and the registers are not used at 0x0052441a.",
+      "in": []
+    },
+    "0x0040fa3b": {
+      "evidence": "DrvAid_CopyMaskToAllCarsIfPending: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x0040f98c uses no result.",
+      "in": []
+    },
+    "0x004362cd": {
+      "evidence": "Sim_Step: Sim_Step (accepted, checked on its own): one simulation step; takes its state from globals; the registers in its own spec, if any, only pass through. The tick wrappers use no result.",
+      "in": []
+    },
+    "0x0044552d": {
+      "evidence": "NetLink_CalcCarSyncChecksum: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x0040f99e uses no result of it.",
+      "in": []
+    },
+    "0x004453bc": {
+      "evidence": "NetMsg_ResetSendBuffer: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x0040f99e uses no result of it.",
+      "in": []
+    },
+    "0x0044528b": {
+      "evidence": "NetMsg_SendStepPacket: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x0040f99e uses no result of it.",
+      "in": []
+    },
+    "0x004452a0": {
+      "evidence": "NetMsg_ReceiveAndProcessAll_CF: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x0040f99e uses no result of it.",
+      "in": []
+    },
+    "0x00443833": {
+      "evidence": "Session_UpdatePerStep_NetLink: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x0040f9b7 uses no result.",
+      "in": []
+    },
+    "0x00412772": {
+      "evidence": "CarPhys_InitAllForSession: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00440523 uses no register of it.",
+      "in": []
+    },
+    "0x0044054e": {
+      "evidence": "CarPerfTab_ResetRefCarAndBuildAll: resets the reference car and builds the performance tables; loads its registers itself. 0x0044053f uses no result.",
+      "in": []
+    },
+    "0x0050edb6": {
+      "evidence": "TyreMarks_SlideSlotWindowsForCurrentView: (accepted, checked on its own): pushal/popal around its work, so eax stays; CF = the windows have to be refreshed (0x0050f60e: rcl eax, 1).",
+      "in": [],
+      "out": {
+        "cf": [
+          0,
+          0,
+          1
+        ]
+      },
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0050fa26": {
+      "evidence": "TyreMarks_Pit_SlideSlotWindowsForCurrentView: (accepted, checked on its own): as 0x0050edb6, for the pit lane (0x0050f617: rcl eax, 1).",
+      "in": [],
+      "out": {
+        "cf": [
+          0,
+          0,
+          1
+        ]
+      },
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0050f626": {
+      "evidence": "TyreMarks_RefreshDirtySegs_MainAndPit: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x0050f625 returns after it.",
+      "in": []
+    },
+    "0x005270f5": {
+      "evidence": "View_UpdateCameraForViewMode: updates the camera for the view mode; takes its state from globals. 0x0052718b restores ebp and uses no result.",
+      "in": []
+    },
+    "0x0050adac": {
+      "evidence": "Light_CalcSunDirVector: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. No result is used.",
+      "in": []
+    },
+    "0x0050ae8a": {
+      "evidence": "Light_CalcToCameraDirVector: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. No result is used.",
+      "in": []
+    },
+    "0x0050b974": {
+      "evidence": "Light_CalcHalfVector_NoReader: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. No result is used.",
+      "in": []
+    },
+    "0x0050af6e": {
+      "evidence": "Light_CalcSunDirInViewSpace_NoReader: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. No result is used.",
+      "in": []
+    },
+    "0x0050b842": {
+      "evidence": "Light_BuildCos4Table_2048_NoReader: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. No result is used.",
+      "in": []
+    },
+    "0x0050b748": {
+      "evidence": "Light_BuildPowerAndSpecularTables: builds the light power and specular tables; takes its state from globals. No result is used.",
+      "in": []
+    },
+    "0x0050b27e": {
+      "evidence": "Light_BuildSpecularTables_256x256: (accepted, checked on its own): builds the specular tables from the three parameters in memory; takes its state from globals; the registers in its own spec, if any, only pass through. 0x0050b632 returns after it.",
+      "in": []
+    },
+    "0x00527476": {
+      "evidence": "Math_InitAngleConversionConsts: start-up routine Math_InitAngleConversionConsts; takes its state from globals. The start-up sequences 0x005274de and 0x0052753b keep their registers with pushal/popal and use no result.",
+      "in": []
+    },
+    "0x0051ddaa": {
+      "evidence": "Joy_BuildFuncToButtonMap: start-up routine Joy_BuildFuncToButtonMap; takes its state from globals. The start-up sequences 0x005274de and 0x0052753b keep their registers with pushal/popal and use no result.",
+      "in": []
+    },
+    "0x00551a70": {
+      "evidence": "CarColl_LoadCollisionMeshWithNeutralView: start-up routine CarColl_LoadCollisionMeshWithNeutralView; takes its state from globals. The start-up sequences 0x005274de and 0x0052753b keep their registers with pushal/popal and use no result.",
+      "in": []
+    },
+    "0x00408478": {
+      "evidence": "Core_InitRandSeedAndCarPhysicsTables: start-up routine Core_InitRandSeedAndCarPhysicsTables; takes its state from globals. The start-up sequences 0x005274de and 0x0052753b keep their registers with pushal/popal and use no result.",
+      "in": []
+    },
+    "0x00498220": {
+      "evidence": "D3D_Init: start-up routine D3D_Init; takes its state from globals. The start-up sequences 0x005274de and 0x0052753b keep their registers with pushal/popal and use no result.",
+      "in": []
+    },
+    "0x0051b458": {
+      "evidence": "Pal_BuildHsvPaletteFromRampRecords: start-up routine Pal_BuildHsvPaletteFromRampRecords; takes its state from globals. The start-up sequences 0x005274de and 0x0052753b keep their registers with pushal/popal and use no result.",
+      "in": []
+    },
+    "0x00527592": {
+      "evidence": "TyreMarkPal_BuildAllColourTables: start-up routine TyreMarkPal_BuildAllColourTables; takes its state from globals. The start-up sequences 0x005274de and 0x0052753b keep their registers with pushal/popal and use no result.",
+      "in": []
+    },
+    "0x0051ed84": {
+      "evidence": "Math_BuildByteProductTable_256x256: start-up routine Math_BuildByteProductTable_256x256; takes its state from globals. The start-up sequences 0x005274de and 0x0052753b keep their registers with pushal/popal and use no result.",
+      "in": []
+    },
+    "0x0051bfb6": {
+      "evidence": "TexId_ResetTablesAndTexBufAlloc: start-up routine TexId_ResetTablesAndTexBufAlloc; takes its state from globals. The start-up sequences 0x005274de and 0x0052753b keep their registers with pushal/popal and use no result.",
+      "in": []
+    },
+    "0x005279b3": {
+      "evidence": "Entry_BuildSlotByCarIdTable_NoReader: start-up routine Entry_BuildSlotByCarIdTable_NoReader; takes its state from globals. The start-up sequences 0x005274de and 0x0052753b keep their registers with pushal/popal and use no result.",
+      "in": []
+    },
+    "0x00550aab": {
+      "evidence": "TyreMarks_BuildShadeBlendTable_256x256: start-up routine TyreMarks_BuildShadeBlendTable_256x256; takes its state from globals. The start-up sequences 0x005274de and 0x0052753b keep their registers with pushal/popal and use no result.",
+      "in": []
+    },
+    "0x005279d8": {
+      "evidence": "Shapes_ScaleBuiltinShapes0And8_x200: start-up routine Shapes_ScaleBuiltinShapes0And8_x200; takes its state from globals. The start-up sequences 0x005274de and 0x0052753b keep their registers with pushal/popal and use no result.",
+      "in": []
+    },
+    "0x004084dc": {
+      "evidence": "CarAnimFb_InitPtrsStartLocal_SaveRegs: start-up routine CarAnimFb_InitPtrsStartLocal_SaveRegs; takes its state from globals. The start-up sequences 0x005274de and 0x0052753b keep their registers with pushal/popal and use no result.",
+      "in": []
+    },
+    "0x005367b9": {
+      "evidence": "Dir_SelectDrive: (accepted, checked on its own): selects the drive or folder; the input is in eax (al).",
+      "in": [
+        "al"
+      ]
+    },
+    "0x00536823": {
+      "evidence": "FileDir_SetCwdForDirCode_AL: (accepted, checked on its own): selects the drive or folder; the input is in eax (al).",
+      "in": [
+        "al"
+      ]
+    },
+    "0x00537508": {
+      "evidence": "ReplaySnap_ReallocBufferAndInitLayout: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. No result is used.",
+      "in": []
+    },
+    "0x0040f99e": {
+      "evidence": "NetLinkStep_AccelTimeBatchOf50: 50 simulation steps of a linked race; pushal/popal; takes its state from globals. The session type 0x007c2ea9 and the exit bits 0x007c2ead are read after it.",
+      "in": [],
+      "writes": [
+        {
+          "addr": "0x007c2ead",
+          "type": "u8",
+          "values": [
+            0,
+            0,
+            "0x20",
+            "0x40"
+          ]
+        }
+      ]
+    },
+    "0x00533283": {
+      "evidence": "Menu_Op5C_QuickraceResults: (accepted, checked on its own): command 0x5c, the results of the quick race; takes its state from globals; the registers in its own spec, if any, only pass through. The dispatcher restores every register but eax, which 0x00511ec4 loads again.",
+      "in": []
     }
   },
   "targets": {
@@ -9901,6 +10364,337 @@
             4,
             8,
             84
+          ]
+        }
+      }
+    },
+    "0x00511d87": {
+      "0x005331fb": {
+        "evidence": "Menu_Op59_RunFreeTrackChoice: eax = 1 leaves the quick race (0x00511de0: cmp eax, 1).",
+        "out": {
+          "eax": [
+            0,
+            0,
+            0,
+            1,
+            2
+          ]
+        }
+      },
+      "0x005112af": {
+        "evidence": "Session_RunWithPauseMenus_CF: CF set = the session could not run (0x00511e67); 0x007c2eab bit 7 = left through the pause menu (0x00511e69).",
+        "outcomes": [
+          {
+            "cf": 0,
+            "writes": [
+              {
+                "addr": "0x007c2eab",
+                "type": "u8",
+                "values": [
+                  0,
+                  0,
+                  0,
+                  "0x80"
+                ]
+              },
+              {
+                "addr": "0x007c31dc",
+                "type": "u8",
+                "values": [
+                  1,
+                  2,
+                  "0x81",
+                  "0x85"
+                ]
+              },
+              {
+                "addr": "0x007c31dd",
+                "type": "u8",
+                "values": [
+                  1,
+                  2,
+                  "0x81",
+                  "0x85"
+                ]
+              },
+              {
+                "addr": "0x007c31de",
+                "type": "u8",
+                "values": [
+                  1,
+                  2,
+                  "0x81",
+                  "0x85"
+                ]
+              }
+            ]
+          },
+          {
+            "cf": 0,
+            "writes": [
+              {
+                "addr": "0x007c2eab",
+                "type": "u8",
+                "values": [
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "cf": 0,
+            "writes": [
+              {
+                "addr": "0x007c2eab",
+                "type": "u8",
+                "values": [
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "cf": 1
+          }
+        ]
+      }
+    },
+    "0x00524273": {
+      "0x0040f943": {
+        "evidence": "Sim_Tick: the session can end (0x007c2ead bit 5, 0x00524324), the cockpit car can change (0x0052432d).",
+        "outcomes": [
+          {
+            "writes": [
+              {
+                "addr": "0x007c2ead",
+                "type": "u8",
+                "values": [
+                  0
+                ]
+              },
+              {
+                "addr": "0x0066ff5f",
+                "type": "u8",
+                "values": [
+                  0,
+                  "0x10"
+                ]
+              }
+            ]
+          },
+          {
+            "writes": [
+              {
+                "addr": "0x007c2ead",
+                "type": "u8",
+                "values": [
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "writes": [
+              {
+                "addr": "0x007c2ead",
+                "type": "u8",
+                "values": [
+                  0,
+                  0,
+                  "0x20"
+                ]
+              }
+            ]
+          },
+          {
+            "writes": [
+              {
+                "addr": "0x00679d2c",
+                "type": "u32",
+                "values": [
+                  "0x0067020c",
+                  "0x0066fef0"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "0x0040fa01": {
+        "evidence": "Player_ClearInputsAndLinkGarageRequest: the target reads the cockpit car again after it (0x00524292).",
+        "writes": [
+          {
+            "addr": "0x00679d2c",
+            "type": "u32",
+            "values": [
+              "0x0066fef0",
+              "0x0066fef0",
+              "0x0066fef0",
+              "0x0067020c"
+            ]
+          }
+        ]
+      }
+    },
+    "0x005243e2": {
+      "0x0040f943": {
+        "evidence": "Sim_Tick: the session can end (0x007c2ead bit 5), the player's car can cross the line (0x006f2f67), the clock goes on (0x0066d814).",
+        "writes": [
+          {
+            "addr": "0x007c2ead",
+            "type": "u8",
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              "0x20"
+            ]
+          },
+          {
+            "addr": "0x006f2f67",
+            "type": "u8",
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              "0xff"
+            ]
+          },
+          {
+            "addr": "0x0066d814",
+            "type": "u32",
+            "values": [
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              3000
+            ]
+          }
+        ]
+      }
+    },
+    "0x00524372": {
+      "0x0040f943": {
+        "evidence": "Sim_Tick: bits 5 and 6 of 0x007c2ead end the batch (0x005243ae, 0x005243b9).",
+        "writes": [
+          {
+            "addr": "0x007c2ead",
+            "type": "u8",
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              "0x20",
+              "0x40",
+              "0x60"
+            ]
+          }
+        ]
+      }
+    },
+    "0x005274de": {
+      "0x0051b458": {
+        "evidence": "Pal_BuildHsvPaletteFromRampRecords (accepted): edx and edi are declared because the next call, 0x0051b74c, lists them as inputs (they only pass through it); the target uses neither.",
+        "out": {
+          "edx": [
+            0,
+            5,
+            "0x12345678"
+          ],
+          "edi": [
+            0,
+            7,
+            "0x9abcdef0"
+          ]
+        }
+      }
+    },
+    "0x0052753b": {
+      "0x0051b458": {
+        "evidence": "Pal_BuildHsvPaletteFromRampRecords (accepted): edx and edi are declared because the next call, 0x0051b74c, lists them as inputs (they only pass through it); the target uses neither.",
+        "out": {
+          "edx": [
+            0,
+            5,
+            "0x12345678"
+          ],
+          "edi": [
+            0,
+            7,
+            "0x9abcdef0"
           ]
         }
       }
