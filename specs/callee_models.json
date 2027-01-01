@@ -5012,8 +5012,10 @@
       "in": []
     },
     "0x005118b5": {
-      "evidence": "The weekend menu loop, also entered by a jump from 0x0051184c and by falling through from 0x005118ae, 0x00511d4e, 0x0051195c and 0x00511974: runs menus and sessions until the weekend ends, so it does not finish in the emulator. eax is loaded at 0x005118cc and ecx (cl) at 0x005118bf before any use; no other register is read. Its exits are 0x00511d5c (leave event, clc), 0x00511d73 (clc) and 0x00511d85 (stc: back to the main menu). The callers continue nowhere after it: they return its carry.",
-      "in": [],
+      "evidence": "The weekend menu loop, also entered by a jump from 0x0051184c and by falling through from 0x005118ae, 0x00511d4e, 0x0051195c and 0x00511974: runs menus and sessions until the weekend ends, so it does not finish in the emulator. eax is loaded at 0x005118cc before any use. ecx is an input: 0x005118bf loads only cl, and 0x005332a3 (opcode 0x5e) uses cx for the lock mask of the menu, so bits 8 to 15 count. No other register is read. Its exits are 0x00511d5c (leave event, clc), 0x00511d73 (clc) and 0x00511d85 (stc: back to the main menu). The callers continue nowhere after it: they return its carry.",
+      "in": [
+        "ecx"
+      ],
       "out": {
         "cf": [
           0,
@@ -7824,7 +7826,16 @@
     },
     "0x0051bfb6": {
       "evidence": "TexId_ResetTablesAndTexBufAlloc: start-up routine TexId_ResetTablesAndTexBufAlloc; takes its state from globals. The start-up sequences 0x005274de and 0x0052753b keep their registers with pushal/popal and use no result.",
-      "in": []
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
     },
     "0x005279b3": {
       "evidence": "Entry_BuildSlotByCarIdTable_NoReader: start-up routine Entry_BuildSlotByCarIdTable_NoReader; takes its state from globals. The start-up sequences 0x005274de and 0x0052753b keep their registers with pushal/popal and use no result.",
@@ -7877,6 +7888,1159 @@
     "0x00533283": {
       "evidence": "Menu_Op5C_QuickraceResults: (accepted, checked on its own): command 0x5c, the results of the quick race; takes its state from globals; the registers in its own spec, if any, only pass through. The dispatcher restores every register but eax, which 0x00511ec4 loads again.",
       "in": []
+    },
+    "0x00507360": {
+      "evidence": "DPlay_ReceiveMessage_RetEAX: (accepted, checked on its own): receives the next packet into 0x007a97b0; eax = 0 when there is none; the caller saves ebx, ecx and edx.",
+      "in": [],
+      "out": {
+        "eax": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00507410": {
+      "evidence": "DPlay_SendPacketToAll: (accepted, checked on its own): sends the packet buffer to all players; stdcall with two arguments, ret 8; the caller saves ebx, ecx and edx.",
+      "in": [],
+      "args": [
+        "u32",
+        "u32"
+      ],
+      "pop": 8,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0054a3d3": {
+      "evidence": "NetLink_DispatchReceivedCommand_CF: (accepted, checked on its own): runs the received command (0x007a97ac length, 0x007a97b0 packet). CF set = wait for the next packet (0x0054a3b1: jae).",
+      "in": [],
+      "out": {
+        "cf": [
+          0,
+          1
+        ]
+      }
+    },
+    "0x005281fe": {
+      "evidence": "MenuAnim_TickEvery2Ticks: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x0054a319 uses no result.",
+      "in": []
+    },
+    "0x0054a894": {
+      "evidence": "NetLink_MenuFrame_SendInputOrIdle_CF: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. The link loops use no result of it.",
+      "in": []
+    },
+    "0x0054a3ba": {
+      "evidence": "NetLink_MarkLinkLostAndShowConnectionLost: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x0054a341 uses no result.",
+      "in": []
+    },
+    "0x0054ac83": {
+      "evidence": "NetLink_SendIdle_Cmd03: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x0052cba3 uses no result.",
+      "in": []
+    },
+    "0x0053c374": {
+      "evidence": "MenuInput_ResetEvents: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. No result is used.",
+      "in": []
+    },
+    "0x00538a77": {
+      "evidence": "ImmFixed_ReserveAtTop_OrShowError_CF: (accepted, checked on its own): reserves eax bytes at the top of the work memory; eax = the block, CF set (and its message shown) when there is no room.",
+      "in": [
+        "eax"
+      ],
+      "outcomes": [
+        {
+          "cf": 0,
+          "eax": "0x00a10000"
+        },
+        {
+          "cf": 0,
+          "eax": "0x00a10000"
+        },
+        {
+          "cf": 0,
+          "eax": "0x00a10000"
+        },
+        {
+          "cf": 1,
+          "eax": 0
+        }
+      ]
+    },
+    "0x00538a24": {
+      "evidence": "ImmFixed_ReleaseAtTop_EAXsize_CF: (accepted, checked on its own): releases eax bytes at the top of the work memory. 0x0052f899 restores the flags.",
+      "in": [
+        "eax"
+      ]
+    },
+    "0x00535d14": {
+      "evidence": "File_ReadIntoDescriptor: (accepted, checked on its own): reads the file of the current descriptor 0x00826d11 into its buffer; CF set on an error.",
+      "in": [],
+      "out": {
+        "cf": [
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    "0x0052f971": {
+      "evidence": "GState_ConvertOldFormat3A_ESI_EDI: (accepted, checked on its own): converts the options block at esi of an old file to edi.",
+      "in": [
+        "esi",
+        "edi"
+      ]
+    },
+    "0x0052beab": {
+      "evidence": "JoyCal_GetDevA_XYCalibrated_RetEAX: (accepted, checked on its own): cdecl() -> the joystick axes to poll.",
+      "in": [],
+      "out": {
+        "eax": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0054851d": {
+      "evidence": "Entry_CountActiveSlots: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. No result is used.",
+      "in": []
+    },
+    "0x005312b7": {
+      "evidence": "GfxCalib_GetReapplyFlag_RetEAX: (accepted, checked on its own): cdecl() -> the reapply flag.",
+      "in": [],
+      "out": {
+        "eax": [
+          0,
+          1
+        ]
+      },
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00531025": {
+      "evidence": "GfxCalib_ReplaceUnlistedChosenModes: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x0052f7ad uses no result.",
+      "in": []
+    },
+    "0x00530774": {
+      "evidence": "Gfx_GetCurrentResolutionMode_RetEAX: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x0052f7ad uses no result.",
+      "in": []
+    },
+    "0x00530012": {
+      "evidence": "Cfg_UpdateTimeStepFromFrameRate: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x0052f7ad uses no result.",
+      "in": []
+    },
+    "0x00532a1f": {
+      "evidence": "Menu_Op32_RunSaveLapChoiceMenu: (accepted, checked on its own): command 0x32, the menu of the laps to save; the target clamps eax to 1: 0 saves the lap 0x007a93ac, 1 ends.",
+      "in": [],
+      "out": {
+        "eax": [
+          0,
+          0,
+          1,
+          2,
+          7
+        ]
+      },
+      "last": {
+        "after": 6,
+        "eax": 1
+      },
+      "writes": [
+        {
+          "addr": "0x007a93ac",
+          "type": "u32",
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ]
+    },
+    "0x0052068a": {
+      "evidence": "HotLap_ResetLapMarkersAndCategory1: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x005131e7 uses no result.",
+      "in": []
+    },
+    "0x00513022": {
+      "evidence": "HotLap_ResimulateToSelectedLap_CF: runs the hot lap replay to the selected lap; takes its state from globals. CF set = the lap was not reached (0x005131ec: jae).",
+      "in": [],
+      "out": {
+        "cf": [
+          0,
+          1
+        ]
+      },
+      "writes": [
+        {
+          "addr": "0x007a9140",
+          "type": "u32",
+          "values": [
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ]
+    },
+    "0x00512fd1": {
+      "evidence": "HotLap_PackAndRunSaveDialog: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x005131fa uses no result.",
+      "in": []
+    },
+    "0x00506f70": {
+      "evidence": "DPlay_OpenJoinSessionAndPlayer: DPlay_OpenJoinSessionAndPlayer: compiler code without arguments; eax = 0 when it failed (compared with 0 by both callers); writes the id of the new player to 0x00b1bb40.",
+      "in": [],
+      "out": {
+        "eax": [
+          0,
+          1,
+          1
+        ]
+      },
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "writes": [
+        {
+          "addr": "0x00b1bb40",
+          "type": "u32",
+          "values": [
+            0,
+            1,
+            5
+          ]
+        }
+      ]
+    },
+    "0x00507650": {
+      "evidence": "DPlay_EnumAndPickSession_RetEAX: (accepted, checked on its own): looks for sessions; cdecl(); eax = 0 found, 2 or 3 failed for good, else look again.",
+      "in": [],
+      "out": {
+        "eax": [
+          0,
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0052d848": {
+      "evidence": "Key_PopEventIsEscape_RetEAX: (accepted, checked on its own): eax = 1 when the next key event is Esc.",
+      "in": [],
+      "out": {
+        "eax": [
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    "0x0052aca3": {
+      "evidence": "Clock_StoreLinkStartTime: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x005354b2 loads eax again.",
+      "in": []
+    },
+    "0x0054eb70": {
+      "evidence": "IconBar_UpdateLocksForPopupAndLink: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. its own spec returns only flags.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0054eb33": {
+      "evidence": "IconBar_SetItemsHiddenByMask_EAX: (accepted, checked on its own): hides the icon bar items of the mask eax.",
+      "in": [
+        "eax"
+      ]
+    },
+    "0x0054d798": {
+      "evidence": "Text_AppendTextById_ESI_EDI: (accepted, checked on its own): appends text esi at edi and moves edi behind it.",
+      "in": [
+        "esi",
+        "edi"
+      ],
+      "out": {
+        "edi": [
+          "0x00823308",
+          "0x00823310"
+        ]
+      }
+    },
+    "0x0054d7c0": {
+      "evidence": "Text_AppendStringWithCtrlCodes_ESI_EDI: (accepted, checked on its own): appends the string at esi at edi and moves edi behind it.",
+      "in": [
+        "esi",
+        "edi"
+      ],
+      "out": {
+        "edi": [
+          "0x00823318",
+          "0x00823320"
+        ]
+      }
+    },
+    "0x0052cb10": {
+      "evidence": "MenuWait_AXticks_PumpAndUpdate: (accepted, checked on its own): waits eax ticks; its own spec returns only flags.",
+      "in": [
+        "eax"
+      ],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0054ac8b": {
+      "evidence": "NetLink_SendCommand_AL: (accepted, checked on its own): sends the command al.",
+      "in": [
+        "al"
+      ]
+    },
+    "0x005401a2": {
+      "evidence": "Net_BuildJoinRequestBlock: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x0053f861 uses no result.",
+      "in": []
+    },
+    "0x00540be6": {
+      "evidence": "JoinMenu_LockJoinIfNoSessionSelected: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x0053f861 uses no result.",
+      "in": []
+    },
+    "0x00541dfe": {
+      "evidence": "TrackVars_RestoreFromTemp: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x0053f861 uses no result.",
+      "in": []
+    },
+    "0x00541974": {
+      "evidence": "Net_ShowVersionMismatchBox_EAXother: (accepted, checked on its own): shows the message about the other version eax.",
+      "in": [
+        "eax"
+      ]
+    },
+    "0x005403ca": {
+      "evidence": "Net_SendMenuPacket_ALtype_EBXto_DLflag: (accepted, checked on its own): sends packet type al with ebx to the player edx; pushal/popal.",
+      "in": [
+        "al",
+        "ebx",
+        "edx"
+      ],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0052d76e": {
+      "evidence": "Input_IsEscapeDown_ZF: (accepted, checked on its own): ZF clear when Esc is down (0x0053f945: jne).",
+      "in": [],
+      "out": {
+        "zf": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    "0x00541d06": {
+      "evidence": "Net_FindPlayerSlotById_EAX_RetPtr: (accepted, checked on its own): eax = the slot of player id eax, or 0.",
+      "in": [
+        "eax"
+      ],
+      "out": {
+        "eax": [
+          0,
+          0,
+          0,
+          "0x007aa000"
+        ]
+      }
+    },
+    "0x0054dcad": {
+      "evidence": "XInput_RunEditBox_EDI_EBX_EAX_EBP_ECX: (accepted, checked on its own): runs the text box edi at ebx, eax, width ebp, height ecx.",
+      "in": [
+        "edi",
+        "ebx",
+        "eax",
+        "ebp",
+        "ecx"
+      ]
+    },
+    "0x0054ae7c": {
+      "evidence": "NetLink_SwapControl_Cmd0A_CF: (accepted, checked on its own): asks for or gives up control of the link; CF set when that failed (0x0054ac3f: jb).",
+      "in": [],
+      "out": {
+        "cf": [
+          0,
+          0,
+          1
+        ]
+      },
+      "writes": [
+        {
+          "addr": "0x007ab1a0",
+          "type": "u8",
+          "values": [
+            0,
+            "0xff"
+          ]
+        }
+      ]
+    },
+    "0x0054fbfb": {
+      "evidence": "WinStack_RedrawAll: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x0054ac46 uses no result.",
+      "in": []
+    },
+    "0x0054cc96": {
+      "evidence": "MenuText_SetColour15_EAX: (accepted, checked on its own): sets the text colour eax; its own spec returns only flags.",
+      "in": [
+        "eax"
+      ],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0053c394": {
+      "evidence": "MenuInput_PollDevicesToEvent_CF: (accepted, checked on its own): CF set = no event (0x0054dd15: jb).",
+      "in": [],
+      "out": {
+        "cf": [
+          0,
+          1
+        ]
+      }
+    },
+    "0x005069d0": {
+      "evidence": "FF_SetEffect: (accepted, checked on its own): stdcall, four arguments, ret 16.",
+      "in": [],
+      "args": [
+        "u32",
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 16,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005374d0": {
+      "evidence": "MemBlocks_SwitchMode: (accepted, checked on its own): one argument, ret 4.",
+      "in": [],
+      "args": [
+        "u32"
+      ],
+      "pop": 4
+    },
+    "0x0053872f": {
+      "evidence": "MemBlk_ResetImmWorkspaceAllocator: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00532065 uses no result.",
+      "in": []
+    },
+    "0x0054e180": {
+      "evidence": "MenuScreen_Setup800x600x16: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00532065 uses no result.",
+      "in": []
+    },
+    "0x00530440": {
+      "evidence": "GfxDetail_StoreActiveCockpitAngleInProfile: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00532065 uses no result.",
+      "in": []
+    },
+    "0x0053e0e2": {
+      "evidence": "Input_WaitUntilAllInputsReleased: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00532065 uses no result.",
+      "in": []
+    },
+    "0x00504c00": {
+      "evidence": "GameFlow_PostMsg401_LeaveGame3DToMenu: (accepted, checked on its own): cdecl(); the result is not used.",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0054faf7": {
+      "evidence": "WinStack_ResetDepth: (accepted, checked on its own): cdecl().",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0054ba8e": {
+      "evidence": "Net_SetInMenusFlag: (accepted, checked on its own): cdecl().",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00541e4d": {
+      "evidence": "ScreenFade_FadeOutOrBlankPalette_ECX: (accepted, checked on its own): fades the palette out in ecx steps.",
+      "in": [
+        "ecx"
+      ]
+    },
+    "0x0053e626": {
+      "evidence": "MenuBg_SetBitmapNo_EAX: (accepted, checked on its own): selects the background picture eax.",
+      "in": [
+        "eax"
+      ]
+    },
+    "0x00541be7": {
+      "evidence": "Net_GetActivePlayerSlotMask_RetEAX: (accepted, checked on its own): eax = bit mask of the players.",
+      "in": [],
+      "out": {
+        "eax": [
+          1,
+          3,
+          5,
+          "0xffff"
+        ]
+      }
+    },
+    "0x004ac170": {
+      "evidence": "FUN_004ac170: (accepted, checked on its own): compiler code without arguments.",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0051c3af": {
+      "evidence": "TexId_RegisterBuiltinDescriptors: (accepted, checked on its own): registers the built-in textures; pushal/popal.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0051cedd": {
+      "evidence": "TexLoad_RunPostLoadSetupList: (accepted, checked on its own): the texture set-up that follows loading; pushal/popal.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0051cd93": {
+      "evidence": "Jam_LoadAndRegisterFile_ESIname_CF: (accepted, checked on its own): loads the texture file with the name at esi into the buffers eax and edx and moves esi behind the name. CF set with ZF clear = failed for good (0x0051ce8b, 0x0051ce8d).",
+      "in": [
+        "eax",
+        "edx",
+        "esi"
+      ],
+      "outcomes": [
+        {
+          "cf": 0,
+          "zf": 1,
+          "esi": "0x9e1601"
+        },
+        {
+          "cf": 0,
+          "zf": 0,
+          "esi": "0x9e1560"
+        },
+        {
+          "cf": 1,
+          "zf": 1,
+          "esi": "0x9e1601"
+        },
+        {
+          "cf": 0,
+          "zf": 1,
+          "esi": "0x9e1601"
+        },
+        {
+          "cf": 0,
+          "zf": 1,
+          "esi": "0x9e1601"
+        },
+        {
+          "cf": 1,
+          "zf": 0,
+          "esi": "0x9e1560"
+        }
+      ]
+    },
+    "0x005387d6": {
+      "evidence": "HandleHeap_Alloc_EAXsize_RetHandle: (accepted, checked on its own): allocates eax bytes; eax = a handle or 0.",
+      "in": [
+        "eax"
+      ],
+      "out": {
+        "eax": [
+          "0x401",
+          "0x802",
+          0
+        ]
+      }
+    },
+    "0x005388ba": {
+      "evidence": "HandleHeap_GetPtrAndTouch_EAXhandle: (accepted, checked on its own): eax = the memory of handle eax.",
+      "in": [
+        "eax"
+      ],
+      "out": {
+        "eax": [
+          "0x00a10000",
+          "0x00a20000"
+        ]
+      }
+    },
+    "0x0053886b": {
+      "evidence": "HandleHeap_Free_EAXhandle: (accepted, checked on its own): frees handle eax; 0x0054c471 returns after it.",
+      "in": [
+        "eax"
+      ]
+    },
+    "0x0054c5f6": {
+      "evidence": "Config_WriteSystemFile: (accepted, checked on its own): writes the text of the system file at edi and moves edi behind it.",
+      "in": [
+        "edi"
+      ],
+      "out": {
+        "edi": [
+          "0x00a20100",
+          "0x00a20200"
+        ]
+      }
+    },
+    "0x0053657e": {
+      "evidence": "File_DescFileExists_CF: (accepted, checked on its own): CF clear when the file of the current descriptor 0x00826d11 exists; pushal/popal.",
+      "in": [],
+      "out": {
+        "cf": [
+          0,
+          1
+        ]
+      },
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005373bf": {
+      "evidence": "DebugLog_WriteString_ESI: (accepted, checked on its own): writes the string at esi to the log; the caller keeps its registers with pushal/popal.",
+      "in": [
+        "esi"
+      ]
+    },
+    "0x0052a29c": {
+      "evidence": "FUN_0052a29c: (accepted, checked on its own): saves the track header; pushal/popal.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0052a2b0": {
+      "evidence": "FUN_0052a2b0: (accepted, checked on its own): restores the track header; pushal/popal.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00529ad4": {
+      "evidence": "CarSetupAdv_ApplyLevelLayout: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x005298d0 uses no result.",
+      "in": []
+    },
+    "0x0053daa6": {
+      "evidence": "MenuMouse_ResetRepeatDelay: (accepted, checked on its own): cdecl(); sets the repeat delay of the mouse; changes no register.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0054f54b": {
+      "evidence": "TrackMap_RebuildCornerHotspots_KeepEAX_EDI: (accepted, checked on its own): its own spec returns only flags; 0x0054f49c loads eax again.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0051195c": {
+      "evidence": "Weekend menu, Options: runs the options menu 0x00513b74 and jumps back to the weekend menu 0x005118b5, whose result it returns. 0x00513b74 loads eax itself. ecx is an input: its bits 8..15 reach the lock mask of the weekend menu when 0x005118b5 runs again (0x005118bf loads only cl, 0x005332a3 uses cx).",
+      "in": [
+        "ecx"
+      ],
+      "out": {
+        "cf": [
+          0,
+          1
+        ]
+      }
+    },
+    "0x00511974": {
+      "evidence": "Weekend menu, View Track: opcode 0x0b, then jumps back to the weekend menu 0x005118b5, whose result it returns. ax is loaded at 0x00511974. ecx is an input: the dispatcher keeps it (0x00531f9d, 0x00531fc3) and its bits 8..15 reach the lock mask of the weekend menu when 0x005118b5 runs again (0x005118bf loads only cl, 0x005332a3 uses cx).",
+      "in": [
+        "ecx"
+      ],
+      "out": {
+        "cf": [
+          0,
+          1
+        ]
+      }
+    },
+    "0x00511d2a": {
+      "evidence": "Podium screen, then the end of the race weekend: opcode 0x7f with ebx = place 1..3 (0x00533777), then falls into 0x00511d33. ecx is an input: the dispatcher keeps it and 0x00511d33 hands it on.",
+      "in": [
+        "ebx",
+        "ecx"
+      ],
+      "out": {
+        "cf": [
+          0,
+          1
+        ]
+      }
+    },
+    "0x00511d33": {
+      "evidence": "End of the race: main menu (stc through 0x00511d75), back to the weekend menu 0x005118b5 when the race was not started, or the end of the weekend (clc at 0x00511d73). Its own code reads globals only; ecx is an input because the jump back at 0x00511d4e hands bits 8..15 to the lock mask of the weekend menu (0x005118bf loads only cl, 0x005332a3 uses cx).",
+      "in": [
+        "ecx"
+      ],
+      "out": {
+        "cf": [
+          0,
+          1
+        ]
+      }
+    },
+    "0x0053644d": {
+      "evidence": "File_GetOpenFileSize: (accepted, checked on its own): asks Windows for the size of the open file; eax = the size, CF clear. The caller also handles CF set.",
+      "in": [],
+      "out": {
+        "eax": [
+          "0x40",
+          "0x1800",
+          "0x2000",
+          "0x2001",
+          "0x9000"
+        ],
+        "cf": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "writes": []
+    },
+    "0x005146e0": {
+      "evidence": "Lang3d_ParseBuffer_SaveRegs: (accepted, checked on its own): reads the language file 0x00891ce0 (0x00838bd0 bytes); pushal/popal.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0053646a": {
+      "evidence": "File_CloseIfOpen: (accepted, checked on its own): closes the file when one is open; the path that does so keeps its registers with pushal/popal.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0054d1ad": {
+      "evidence": "Text_GetPtrById_ESI: (accepted, checked on its own): esi = the text with number esi.",
+      "in": [
+        "esi"
+      ],
+      "out": {
+        "esi": [
+          "0x00820010",
+          "0x00820120"
+        ]
+      }
+    },
+    "0x0054c257": {
+      "evidence": "UI_ShowWarningMessageBox: UI_ShowWarningMessageBox: shows a Windows message box; stdcall(text, title), ret 8. 0x0054cb43 uses no result.",
+      "in": [],
+      "args": [
+        "u32",
+        "u32"
+      ],
+      "pop": 8
+    },
+    "0x0054fdde": {
+      "evidence": "ProgressWin_RefreshGuiAndBar: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through; pushal/popal, and it reads globals only.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005418b0": {
+      "evidence": "MemBlockXfer_PollSend_CFmore: (accepted, checked on its own): CF set while blocks are left to send (0x005417b8: jb).",
+      "in": [],
+      "out": {
+        "cf": [
+          1,
+          1,
+          0
+        ]
+      },
+      "last": {
+        "after": 5,
+        "cf": 0
+      },
+      "writes": [
+        {
+          "addr": "0x00830838",
+          "type": "u32",
+          "values": [
+            1,
+            5,
+            200
+          ]
+        }
+      ]
+    },
+    "0x005418dd": {
+      "evidence": "MemBlockXfer_PollReceive_CFmore: (accepted, checked on its own): CF set while blocks are missing (0x00541809: jb); push/pop eax.",
+      "in": [],
+      "out": {
+        "cf": [
+          1,
+          1,
+          0
+        ]
+      },
+      "last": {
+        "after": 5,
+        "cf": 0
+      },
+      "writes": [
+        {
+          "addr": "0x00830838",
+          "type": "u32",
+          "values": [
+            1,
+            5,
+            200
+          ]
+        }
+      ]
+    },
+    "0x00541d8d": {
+      "evidence": "Net_FindPlayerSlotIndexById_EAX: (accepted, checked on its own): eax = the slot number of player id eax, or -1.",
+      "in": [
+        "eax"
+      ],
+      "out": {
+        "eax": [
+          0,
+          1,
+          5,
+          21,
+          "0xffffffff"
+        ]
+      }
+    },
+    "0x0054166e": {
+      "evidence": "NetPkt_StripAndVerifyChecksum_ZF: (accepted, checked on its own): takes the checksum off the packet 0x007a97b0; ZF set when it is right (0x005404dc: jne).",
+      "in": [],
+      "out": {
+        "zf": [
+          1,
+          1,
+          0
+        ]
+      },
+      "writes": [
+        {
+          "addr": "0x007a97ac",
+          "type": "u32",
+          "values": [
+            4,
+            40
+          ]
+        }
+      ]
+    },
+    "0x0054052e": {
+      "evidence": "Net_OnRacePacket_HoldOffSenderTimeout: (accepted, checked on its own): takes its state from globals; pushal/popal.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00540554": {
+      "evidence": "Net_MarkSenderHeardNow: (accepted, checked on its own): takes its state from globals; pushal/popal.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00540574": {
+      "evidence": "Net_DispatchMenuPacketByType: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through: it loads the packet 0x007a97b0 itself (0x00540574). 0x0054050f uses no result.",
+      "in": []
+    },
+    "0x0050e321": {
+      "evidence": "TyreMarks_MidRow_AssignBuildUpload_EBX: (accepted, checked on its own): builds the marks of the middle row for the segment ebx; eax = the row; pushal/popal.",
+      "in": [
+        "eax",
+        "ebx"
+      ],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00541fad": {
+      "evidence": "Datalogging_FillWorkspaceWith01: (accepted, checked on its own): fills the work memory with 1; pushal/popal.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005426d3": {
+      "evidence": "DatalogGraph_SetZoomRectToPlotArea: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through: push/pop of the registers it uses first (0x005426d3); 0x00542628 loads dl next.",
+      "in": []
+    },
+    "0x00543c1f": {
+      "evidence": "PerfPrint_PrintGraphPage: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x0054268a loads eax again.",
+      "in": []
+    },
+    "0x00534056": {
+      "evidence": "JoyCal_ResetSmoothingAndMinMax_StdMask: (accepted, checked on its own): stdcall(mask), ret 4; no result is used.",
+      "in": [],
+      "args": [
+        "u32"
+      ],
+      "pop": 4
+    },
+    "0x005349aa": {
+      "evidence": "ControlsMenu_AxisChooser_PerFrameUpdate: (accepted, checked on its own): takes its state from globals; pushal/popal.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00500080": {
+      "evidence": "MenuBridge_PollGuiEvents: MenuBridge_PollGuiEvents: no arguments; the caller saves all registers.",
+      "in": []
+    },
+    "0x0053cda1": {
+      "evidence": "Menu_DrawTeamPanelAndTitle: (accepted, checked on its own): draws the team panel and the title of the menu esi.",
+      "in": [
+        "esi"
+      ]
+    },
+    "0x00549d55": {
+      "evidence": "MenuScreen_SaveToBuf1B: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x0053cd67 loads eax again.",
+      "in": []
+    },
+    "0x0052822a": {
+      "evidence": "MenuAnim_DrawSlots_ALforceAll: (accepted, checked on its own): draws the animations; al = -1 for all.",
+      "in": [
+        "al"
+      ]
+    },
+    "0x0053d214": {
+      "evidence": "Menu_SyncAndDrawAllItems: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x0053cd8a loads eax again.",
+      "in": []
+    },
+    "0x0053ddba": {
+      "evidence": "Menu_EmptyHook_Ret: The draw hook of the car set-up menu 0x0084f066 (+0x20); called without inputs at 0x0053cd3f with eax = the menu.",
+      "in": []
+    },
+    "0x004fe490": {
+      "evidence": "FUN_004fe490: Fills the graph page; compiler code without arguments; the caller saves all registers.",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x004fe2e0": {
+      "evidence": "FUN_004fe2e0: Leaves the graph page; compiler code without arguments; the caller saves all registers.",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x004fde20": {
+      "evidence": "FUN_004fde20: Gives the device number to the calibration page; stdcall(device), ret 4.",
+      "in": [],
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00503630": {
+      "evidence": "FUN_00503630: Selects the axis in the calibration page; stdcall(axis), ret 4.",
+      "in": [],
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
     }
   },
   "targets": {
@@ -8653,7 +9817,7 @@
     },
     "0x00511810": {
       "0x005112af": {
-        "evidence": "Session_RunWithPauseMenus_CF as in the shared entry, plus the globals 0x00511810 reads again after it (0x00511ac5..0x00511d28): 0x007c2eae becomes 0xff when the session starts (0x00523060) and is left alone before that; 0x007c2ea4 and 0x007c2e7f can come from a state image (0x0040b2a1 link resync); 0x00675958 (best lap order) and 0x007c31dc..de (result order) hold driver codes with bit 7 = human.",
+        "evidence": "Session_RunWithPauseMenus_CF as in the shared entry, plus the globals 0x00511810 reads again after it (0x00511ac5..0x00511d28): 0x007c2eae becomes 0xff when the session starts (0x00523060) and is left alone before that; 0x007c2ea4 and 0x007c2e7f can come from a state image (0x0040b2a1 link resync); 0x00675958 (best lap order) and 0x007c31dc..de (result order) hold driver codes with bit 7 = human. ecx is an output because the next weekend menu reads bits 8 to 15 of it (contract of 0x005118b5); the values are samples.",
         "outcomes": [
           {
             "cf": 0,
@@ -8693,6 +9857,12 @@
                   "0xff"
                 ]
               }
+            ],
+            "ecx": [
+              0,
+              "0x12f0016",
+              "0x7c2a00",
+              "0x66d8ff"
             ]
           },
           {
@@ -8720,6 +9890,12 @@
                   "0xff"
                 ]
               }
+            ],
+            "ecx": [
+              0,
+              "0x12f0016",
+              "0x7c2a00",
+              "0x66d8ff"
             ]
           },
           {
@@ -8757,6 +9933,12 @@
                   "0xff"
                 ]
               }
+            ],
+            "ecx": [
+              0,
+              "0x12f0016",
+              "0x7c2a00",
+              "0x66d8ff"
             ]
           },
           {
@@ -8777,6 +9959,12 @@
                   "0x10"
                 ]
               }
+            ],
+            "ecx": [
+              0,
+              "0x12f0016",
+              "0x7c2a00",
+              "0x66d8ff"
             ]
           },
           {
@@ -8817,6 +10005,10 @@
                   "0xff"
                 ]
               }
+            ],
+            "ecx": [
+              0,
+              "0x12f0016"
             ]
           }
         ],
@@ -10697,6 +11889,815 @@
             "0x9abcdef0"
           ]
         }
+      }
+    },
+    "0x0054a2c3": {
+      "0x00507360": {
+        "evidence": "DPlay_ReceiveMessage_RetEAX: eax = 1 with a packet in 0x007a97b0 (bits 0 to 2 the sequence number, bit 3 a repeat), 0 without one.",
+        "outcomes": [
+          {
+            "writes": [
+              {
+                "addr": "0x007a97b0",
+                "type": "u8",
+                "values": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  12,
+                  14,
+                  15
+                ]
+              }
+            ],
+            "eax": 1
+          },
+          {
+            "eax": 0
+          },
+          {
+            "eax": 0
+          }
+        ]
+      },
+      "0x00549e2c": {
+        "evidence": "Win_FrameSyncMsg407AndSleep4: the timer interrupt counts 0x007a9476 down meanwhile (0x0054a31e).",
+        "writes": [
+          {
+            "addr": "0x007a9476",
+            "type": "u16",
+            "values": [
+              0,
+              0,
+              5
+            ]
+          }
+        ]
+      },
+      "0x00509b50": {
+        "evidence": "Win_WaitWhileInactive_PumpMessages: eax is the active flag 0x00b1c8c8 or the result of its last Windows call; with a session kind of 1 the target takes it for the result of the receive (0x0054a2fc to 0x0054a30f).",
+        "out": {
+          "eax": [
+            1,
+            1,
+            0
+          ]
+        }
+      }
+    },
+    "0x0054b9a9": {
+      "0x00507360": {
+        "evidence": "DPlay_ReceiveMessage_RetEAX: eax = 1 with a packet in 0x007a97b0 (bits 0 to 2 the sequence number, bit 3 a repeat), 0 without one. The timer interrupt counts 0x007a9476 down meanwhile (0x0054b9d3).",
+        "outcomes": [
+          {
+            "writes": [
+              {
+                "addr": "0x007a97b0",
+                "type": "u8",
+                "values": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  12,
+                  14,
+                  15
+                ]
+              }
+            ],
+            "eax": 1
+          },
+          {
+            "writes": [
+              {
+                "addr": "0x007a9476",
+                "type": "u16",
+                "values": [
+                  0
+                ]
+              }
+            ],
+            "eax": 0
+          },
+          {
+            "writes": [
+              {
+                "addr": "0x007a9476",
+                "type": "u16",
+                "values": [
+                  0,
+                  5
+                ]
+              }
+            ],
+            "eax": 0
+          }
+        ]
+      }
+    },
+    "0x0054acd3": {
+      "0x0054a2c3": {
+        "evidence": "A packet of the partner ends the busy section (0x007aafda = 0, 0x0054ad1d) or the link is lost (0x007aafd3, 0x0054ad00).",
+        "writes": [
+          {
+            "addr": "0x007aafda",
+            "type": "u8",
+            "values": [
+              1,
+              1,
+              0,
+              2
+            ]
+          },
+          {
+            "addr": "0x007aafd3",
+            "type": "u8",
+            "values": [
+              "0xff",
+              "0xff",
+              "0xff",
+              "0xff",
+              "0xff",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "0x0052cb37": {
+      "0x00509b50": {
+        "evidence": "Win_WaitWhileInactive_PumpMessages: eax is the active flag 0x00b1c8c8 or the result of its last Windows call (the target stores ax as its tick count, 0x0052cb3d); the timer interrupt counts 0x007a9476 down meanwhile, and 0x007a9470 as well.",
+        "out": {
+          "eax": [
+            0,
+            1,
+            1,
+            3,
+            "0xfffe"
+          ]
+        },
+        "writes": [
+          {
+            "addr": "0x007a9470",
+            "type": "u16",
+            "values": [
+              0,
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "addr": "0x007a9476",
+            "type": "u16",
+            "values": [
+              0,
+              0,
+              3
+            ]
+          }
+        ]
+      },
+      "0x00549e2c": {
+        "evidence": "Win_FrameSyncMsg407AndSleep4: the timer interrupt counts 0x007a9470 down meanwhile (0x0052cb5b).",
+        "writes": [
+          {
+            "addr": "0x007a9470",
+            "type": "u16",
+            "values": [
+              0,
+              1,
+              2,
+              "0xffff"
+            ]
+          }
+        ]
+      }
+    },
+    "0x0052f7ad": {
+      "0x00535d14": {
+        "evidence": "File_ReadIntoDescriptor: the first word of the block is the version of the file (0x0052f7fc: cmp word [esi], 0x3a).",
+        "outcomes": [
+          {
+            "cf": 0,
+            "writes": [
+              {
+                "addr": "0x00a10000",
+                "type": "u16",
+                "values": [
+                  "0x3a",
+                  "0x44",
+                  "0x44"
+                ]
+              }
+            ]
+          },
+          {
+            "cf": 0,
+            "writes": [
+              {
+                "addr": "0x00a10000",
+                "type": "u16",
+                "values": [
+                  "0x3a",
+                  "0x44"
+                ]
+              }
+            ]
+          },
+          {
+            "cf": 1
+          }
+        ]
+      }
+    },
+    "0x00535461": {
+      "0x00507360": {
+        "evidence": "DPlay_ReceiveMessage_RetEAX: packet byte 0 (sequence number in bits 0 to 2), command in byte 1, length 0x007a97ac; the target waits for a hello of two bytes with command 1.",
+        "outcomes": [
+          {
+            "eax": 0
+          },
+          {
+            "writes": [
+              {
+                "addr": "0x007a97b0",
+                "type": "u8",
+                "values": [
+                  0,
+                  0,
+                  0,
+                  8,
+                  1
+                ]
+              },
+              {
+                "addr": "0x007a97b1",
+                "type": "u8",
+                "values": [
+                  1,
+                  1,
+                  1,
+                  "0x21",
+                  2
+                ]
+              },
+              {
+                "addr": "0x007a97ac",
+                "type": "u32",
+                "values": [
+                  2,
+                  2,
+                  2,
+                  3
+                ]
+              }
+            ],
+            "eax": 1
+          }
+        ]
+      }
+    },
+    "0x00535538": {
+      "0x00509b50": {
+        "evidence": "Win_WaitWhileInactive_PumpMessages: the timer interrupt counts 0x007a9476 down meanwhile (0x005355be).",
+        "writes": [
+          {
+            "addr": "0x007a9476",
+            "type": "u16",
+            "values": [
+              0,
+              0,
+              5
+            ]
+          }
+        ]
+      }
+    },
+    "0x0053f861": {
+      "0x0053c8af": {
+        "evidence": "The target clamps the chosen item to 1: 0 joins the session, 1 leaves the menu.",
+        "out": {
+          "eax": [
+            0,
+            0,
+            0,
+            1,
+            5
+          ]
+        },
+        "last": {
+          "after": 5,
+          "eax": 1
+        }
+      },
+      "0x0054032a": {
+        "evidence": "Net_PollPerFrame: packets of the host set the version 0x008307a4 and the timer counts 0x0083000c down meanwhile (0x0053f983).",
+        "writes": [
+          {
+            "addr": "0x0083000c",
+            "type": "u32",
+            "values": [
+              0,
+              0,
+              3
+            ]
+          },
+          {
+            "addr": "0x008307a4",
+            "type": "u32",
+            "values": [
+              "0x66",
+              "0x66",
+              "0x66",
+              "0x63",
+              "0x64",
+              "0x70",
+              "0x12c",
+              "0x200"
+            ]
+          }
+        ]
+      }
+    },
+    "0x0054dcfd": {
+      "0x0054a894": {
+        "evidence": "NetLink_MenuFrame_SendInputOrIdle_CF: the event bits 0x0082fd6a change with the input (0x0054dd2d).",
+        "writes": [
+          {
+            "addr": "0x0082fd6a",
+            "type": "u8",
+            "values": [
+              0,
+              1,
+              4,
+              8
+            ]
+          }
+        ]
+      }
+    },
+    "0x005118b5": {
+      "0x005112af": {
+        "evidence": "Session_RunWithPauseMenus_CF as in the shared entry, plus the globals 0x005118b5 reads again after it (0x00511ac5..0x00511d28): 0x007c2eae becomes 0xff when the session starts (0x00523060) and is left alone before that; 0x007c2ea4 and 0x007c2e7f can come from a state image (0x0040b2a1 link resync); 0x00675958 (best lap order) and 0x007c31dc..de (result order) hold driver codes with bit 7 = human. ecx is an output here: nothing between the call and the next weekend menu sets ch (0x005117d3 keeps ecx, 0x005118bf loads only cl), and 0x005332a3 puts bits 8..15 of ecx into the lock mask (bit 8 = the ninth item of the menu 0x0084cf36). The ecx values are samples: the session returns whatever its last callee left.",
+        "outcomes": [
+          {
+            "cf": 0,
+            "ecx": [
+              0,
+              "0x12f0016",
+              "0x7c2a00",
+              "0x66d8ff"
+            ],
+            "writes": [
+              {
+                "addr": "0x007c2eab",
+                "type": "u8",
+                "values": [
+                  0
+                ]
+              },
+              {
+                "addr": "0x007c2ead",
+                "type": "u8",
+                "values": [
+                  "0x20",
+                  "0x20",
+                  "0x40",
+                  "0x60",
+                  0
+                ]
+              },
+              {
+                "addr": "0x007c2eae",
+                "type": "u8",
+                "values": [
+                  "0xff"
+                ]
+              },
+              {
+                "addr": "0x007aafd8",
+                "type": "u8",
+                "values": [
+                  0,
+                  0,
+                  0,
+                  "0xff"
+                ]
+              }
+            ]
+          },
+          {
+            "cf": 0,
+            "ecx": [
+              0,
+              "0x12f0016",
+              "0x7c2a00",
+              "0x66d8ff"
+            ],
+            "writes": [
+              {
+                "addr": "0x007c2eab",
+                "type": "u8",
+                "values": [
+                  0
+                ]
+              },
+              {
+                "addr": "0x007c2ead",
+                "type": "u8",
+                "values": [
+                  "0x20",
+                  "0x60"
+                ]
+              },
+              {
+                "addr": "0x007c2eae",
+                "type": "u8",
+                "values": [
+                  "0xff"
+                ]
+              }
+            ]
+          },
+          {
+            "cf": 0,
+            "ecx": [
+              0,
+              "0x12f0016",
+              "0x7c2a00",
+              "0x66d8ff"
+            ],
+            "writes": [
+              {
+                "addr": "0x007c2eab",
+                "type": "u8",
+                "values": [
+                  "0x80"
+                ]
+              },
+              {
+                "addr": "0x007c2ead",
+                "type": "u8",
+                "values": [
+                  0,
+                  "0x10"
+                ]
+              },
+              {
+                "addr": "0x007c2eae",
+                "type": "u8",
+                "values": [
+                  "0xff"
+                ]
+              },
+              {
+                "addr": "0x007aafd8",
+                "type": "u8",
+                "values": [
+                  0,
+                  0,
+                  0,
+                  "0xff"
+                ]
+              }
+            ]
+          },
+          {
+            "cf": 0,
+            "ecx": [
+              0,
+              "0x12f0016",
+              "0x7c2a00",
+              "0x66d8ff"
+            ],
+            "writes": [
+              {
+                "addr": "0x007c2eab",
+                "type": "u8",
+                "values": [
+                  "0x80"
+                ]
+              },
+              {
+                "addr": "0x007c2ead",
+                "type": "u8",
+                "values": [
+                  0,
+                  "0x10"
+                ]
+              }
+            ]
+          },
+          {
+            "cf": 1,
+            "ecx": [
+              0,
+              "0x12f0016"
+            ],
+            "writes": [
+              {
+                "addr": "0x007c2eab",
+                "type": "u8",
+                "values": [
+                  0
+                ]
+              },
+              {
+                "addr": "0x007c2ead",
+                "type": "u8",
+                "values": [
+                  0
+                ]
+              },
+              {
+                "addr": "0x007c2eae",
+                "type": "u8",
+                "values": [
+                  "0xff"
+                ]
+              },
+              {
+                "addr": "0x007c2e70",
+                "type": "u16",
+                "values": [
+                  0
+                ]
+              },
+              {
+                "addr": "0x007a93b6",
+                "type": "u8",
+                "values": [
+                  "0xff"
+                ]
+              }
+            ]
+          }
+        ],
+        "writes": [
+          {
+            "addr": "0x007c2ea4",
+            "type": "u8",
+            "values": [
+              "0xff",
+              "0xff",
+              "0xfe",
+              "0xfc",
+              "0xf8",
+              "0xf0"
+            ]
+          },
+          {
+            "addr": "0x007c2e7f",
+            "type": "u8",
+            "values": [
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "addr": "0x00675958",
+            "type": "u8",
+            "values": [
+              "0x01",
+              "0x81",
+              "0x92"
+            ]
+          },
+          {
+            "addr": "0x007c31dc",
+            "type": "u8",
+            "values": [
+              "0x01",
+              "0x02",
+              "0x81"
+            ]
+          },
+          {
+            "addr": "0x007c31dd",
+            "type": "u8",
+            "values": [
+              "0x03",
+              "0x04",
+              "0x83"
+            ]
+          },
+          {
+            "addr": "0x007c31de",
+            "type": "u8",
+            "values": [
+              "0x05",
+              "0x85"
+            ]
+          }
+        ]
+      },
+      "0x0053c8af": {
+        "evidence": "Menu_RunMenuDef as in the shared entry. The weekend menu 0x0084cf36 (run by the opcode 0x5e handler 0x005332a3) returns the items 0..7 (its items 1..8 are the only ones with the exit bit 0x80 at +0x1e; their handler 0x00538e1a stores the item number - 1); item 7, Leave Event, ends the loop after the confirmation at 0x005332ff. The link partner can be lost while a menu is open (0x007aafd8 = 0xff at 0x0054a3ba and 0x0054aec8), which 0x005118b5 reads next at 0x005118e5.",
+        "out": {
+          "eax": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        "last": {
+          "after": 6,
+          "eax": [
+            7
+          ]
+        },
+        "writes": [
+          {
+            "addr": "0x0081e4f8",
+            "type": "u8",
+            "from": "eax"
+          },
+          {
+            "addr": "0x007aafd8",
+            "type": "u8",
+            "values": [
+              0,
+              0,
+              0,
+              "0xff"
+            ]
+          }
+        ]
+      }
+    },
+    "0x005404b6": {
+      "0x00507360": {
+        "evidence": "DPlay_ReceiveMessage_RetEAX: eax = 1 with a packet in 0x007a97b0 (bit 31 of its first dword = a menu packet, 0x005404f7) and the sender in 0x00ae6ca4.",
+        "outcomes": [
+          {
+            "writes": [
+              {
+                "addr": "0x007a97b0",
+                "type": "u32",
+                "values": [
+                  18,
+                  "0x80000003",
+                  "0x85000000",
+                  7
+                ]
+              },
+              {
+                "addr": "0x00ae6ca4",
+                "type": "u32",
+                "values": [
+                  1,
+                  2,
+                  "0x77"
+                ]
+              }
+            ],
+            "eax": 1
+          },
+          {
+            "writes": [
+              {
+                "addr": "0x007a97b0",
+                "type": "u32",
+                "values": [
+                  "0x80000003",
+                  7
+                ]
+              }
+            ],
+            "eax": 1
+          },
+          {
+            "eax": 0
+          }
+        ]
+      }
+    },
+    "0x005424e8": {
+      "0x0053c8af": {
+        "evidence": "Menu_RunMenuDef: the graph menu returns 1 (printer set-up), 2 (print) or 0 (leave); the target runs it again until it returns 0.",
+        "out": {
+          "eax": [
+            0,
+            1,
+            2,
+            2,
+            3
+          ]
+        },
+        "last": {
+          "after": 5,
+          "eax": 0
+        }
+      },
+      "0x00537fb6": {
+        "evidence": "Datalogging_LoadLapToWorkspace_EAX_CF: CF set when the lap cannot be loaded (0x0054253a, 0x00542591: jb).",
+        "out": {
+          "cf": [
+            0,
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      }
+    },
+    "0x00532d85": {
+      "0x00507360": {
+        "evidence": "DPlay_ReceiveMessage_RetEAX: eax = 1 with a packet in 0x007a97b0 (bits 0 to 2 the sequence number, bit 3 a repeat), 0 without one. The timer interrupt counts 0x007a9476 down meanwhile (0x0054b9d3).",
+        "outcomes": [
+          {
+            "writes": [
+              {
+                "addr": "0x007a97b0",
+                "type": "u8",
+                "values": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  12,
+                  14,
+                  15
+                ]
+              }
+            ],
+            "eax": 1
+          },
+          {
+            "writes": [
+              {
+                "addr": "0x007a9476",
+                "type": "u16",
+                "values": [
+                  0
+                ]
+              }
+            ],
+            "eax": 0
+          },
+          {
+            "writes": [
+              {
+                "addr": "0x007a9476",
+                "type": "u16",
+                "values": [
+                  0,
+                  5
+                ]
+              }
+            ],
+            "eax": 0
+          }
+        ]
+      },
+      "0x00509b50": {
+        "evidence": "Win_WaitWhileInactive_PumpMessages: the timer interrupt counts 0x007a9476 down meanwhile (0x00532db7).",
+        "writes": [
+          {
+            "addr": "0x007a9476",
+            "type": "u16",
+            "values": [
+              0,
+              0,
+              5
+            ]
+          }
+        ]
       }
     }
   }

@@ -4,7 +4,7 @@
 // After a session of the race weekend: ends the weekend, leaves it, or goes back to the weekend menu. Returns CF clear when
 // the weekend goes on with the next session.
 // FUNCTION: GP4 0x00511d33
-void __cdecl FUN_00511d33(gp4::Regs* r)
+void __cdecl GameFlow_AfterWeekendSession_CF(gp4::Regs* r)
 {
     // Both ways out of here return with the flags of a comparison of equal values.
     const uint32_t equalFlags = gp4::flags::merge(r->eflags, gp4::flags::sub8(0u, 0u));
@@ -27,4 +27,4 @@ void __cdecl FUN_00511d33(gp4::Regs* r)
     GP4_GLOBAL(uint16_t, 0x007c2e70) = 0;  // g_wGameFlow_ResumeStageFromSave
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(0u));
 }
-GP4_IMPL(0x00511d33, FUN_00511d33, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=texttable_00835846+surfcopy_00549d55; model=0x5118b5; gfields={0x007a93b6:u8{=0,0,0,0xff}, 0x007c2eae:u8{=0,0xff,0xff}, 0x007c2eab:u8{=0,0x80,0x7f}}")
+GP4_IMPL(0x00511d33, GameFlow_AfterWeekendSession_CF, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=texttable_00835846+surfcopy_00549d55; model=0x5118b5; gfields={0x007a93b6:u8{=0,0,0,0xff}, 0x007c2eae:u8{=0,0xff,0xff}, 0x007c2eab:u8{=0,0x80,0x7f}}")

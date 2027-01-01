@@ -287,4 +287,4 @@ void __cdecl GameFlow_RunRaceWeekend_CF(gp4::Regs* regs) {
         call(r, 0x00511d75);   // clears the menu and resume state, CF = 1
     }
 }
-GP4_IMPL(0x00511810, GameFlow_RunRaceWeekend_CF, "regs(eax:u32) -> (eax, cf); globals=fuzz:i32+layout=neg22_00520023+sort_00548b68+scan_00548e9a+walk_00522af6+codes_0043ba12; gfields={0x007c2e70:u16{=0,1,2,5,1,1,1,1}, 0x007c2ea9:u8{=0,1,2,3,1,2,3,0x44,0x44,0x44,0x44,0x80,0x80,0x80,0x80}, 0x007c2ea5:u8{=0,0,0,0,0xff}, 0x007a93b6:u8{=0}, 0x007c2eae:u8{=0,0xff}, 0x0066fe38:u8{=0}}; wall=3600; model=0x5112af+0x5118b5+0x528623+0x5489d7+0x53c8af")
+GP4_IMPL(0x00511810, GameFlow_RunRaceWeekend_CF, "regs(eax:u32, ecx:u32) -> (eax, cf); globals=fuzz:i32+layout=neg22_00520023+sort_00548b68+scan_00548e9a+walk_00522af6+codes_0043ba12; gfields={0x007c2e70:u16{=0,1,2,5,1,1,1,1}, 0x007c2ea9:u8{=0,1,2,3,1,2,3,0x44,0x44,0x44,0x44,0x80,0x80,0x80,0x80}, 0x007c2ea5:u8{=0,0,0,0,0xff}, 0x007a93b6:u8{=0}, 0x007c2eae:u8{=0,0xff}, 0x0066fe38:u8{=0}}; wall=3600; model=0x5112af+0x5118b5+0x528623+0x5489d7+0x53c8af")
