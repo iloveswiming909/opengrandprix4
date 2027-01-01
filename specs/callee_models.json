@@ -6009,8 +6009,17 @@
       ]
     },
     "0x0053118d": {
-      "evidence": "SaveGConfigTxt: (accepted, checked on its own) writes the file gconfig.txt; takes its state from globals; the registers in its own spec, if any, only pass through. No result is used.",
-      "in": []
+      "evidence": "SaveGConfigTxt (accepted, checked on its own): writes the file gconfig.txt; a pushal/popal bridge (0x0053118d, 0x005311f9) that takes its state from globals. No flag is used by its callers.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
     },
     "0x00530bd3": {
       "evidence": "GfxCalib_ResetAllRecordsAndFrameTimes: (accepted, checked on its own) resets the calibration records; no register changes (its own spec returns only flags).",
@@ -6394,6 +6403,739 @@
           "0x00b1bb24"
         ]
       }
+    },
+    "0x0054b910": {
+      "evidence": "NetLink_SendHistorySlot_AL_AHresend: (accepted, checked on its own) sends the packet al of the history again (ah = 0: a repeat); the whole eax is its input. 0x0054ab4e restores eax and ecx from the stack.",
+      "in": [
+        "eax"
+      ]
+    },
+    "0x005335c7": {
+      "evidence": "Menu_Op6F_LinkMenuUntilRaceStart: Menu command 0x6f (accepted, checked on its own): runs the link menu until a race starts; loads its registers itself. 0x0051246c clamps the result to 1: 1 starts the race.",
+      "in": [],
+      "out": {
+        "eax": [
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    "0x00512064": {
+      "evidence": "GameFlow_RunNetworkSessionRace: (accepted, checked on its own) runs the network race; takes its state from globals; the registers in its own spec, if any, only pass through. 0x005124aa reads the session state 0x007ab020 after it.",
+      "in": [],
+      "writes": [
+        {
+          "addr": "0x007ab020",
+          "type": "u8",
+          "values": [
+            0,
+            2,
+            2,
+            1
+          ]
+        }
+      ]
+    },
+    "0x00512311": {
+      "evidence": "GameFlow_RunMainMenuLoop: (accepted, checked on its own) the main menu loop; takes its state from globals. The target jumps to it as its last action.",
+      "in": []
+    },
+    "0x0051248c": {
+      "evidence": "FUN_0051248c: a network race and what follows it; takes its state from globals. The target jumps to it as its last action.",
+      "in": []
+    },
+    "0x0051245c": {
+      "evidence": "FUN_0051245c: the pre-race link menu and what follows it; takes its state from globals. The target jumps to it as its last action.",
+      "in": []
+    },
+    "0x00410abf": {
+      "evidence": "CarSetup_ReapplyPlayerCarsAfterGarage: (accepted, checked on its own) applies the car set-ups again after the garage; (accepted, checked on its own); a pushal/popal bridge that takes its state from globals. The caller uses no flag.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00524ef2": {
+      "evidence": "View_ReapplyForCurrentMode: (accepted, checked on its own) sets the view mode again; loads cl itself and takes its state from globals; the registers in its own spec, if any, only pass through. No result is used.",
+      "in": []
+    },
+    "0x005212a5": {
+      "evidence": "Sound_StopAllAndResume: (accepted, checked on its own) stops all sounds and allows them again; takes its state from globals; the registers in its own spec, if any, only pass through. No result is used.",
+      "in": []
+    },
+    "0x004e5050": {
+      "evidence": "FUN_004e5050: (accepted, checked on its own) resets the scripts of the scene: cdecl() without arguments; the caller keeps its registers with pushal/popal.",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00523247": {
+      "evidence": "Session_RunAllViewsAndRenderFirstFrame: runs all views once and draws the first frame; loads its registers itself. Its callers end after it.",
+      "in": []
+    },
+    "0x00522f14": {
+      "evidence": "Session_ResetFrameStateOnEntry: resets the state of the frame loop when a session starts; takes its state from globals. 0x005233a3 uses no result.",
+      "in": []
+    },
+    "0x005231b7": {
+      "evidence": "Session_ResumeLoadedSavegame: goes on with a loaded saved game; takes its state from globals. 0x005233f3 uses no result.",
+      "in": []
+    },
+    "0x00523202": {
+      "evidence": "Session_ResumeAfterEscMenu: goes on after the escape menu; takes its state from globals. 0x005233fa uses no result.",
+      "in": []
+    },
+    "0x0052332e": {
+      "evidence": "Session_ResumeAfterPitGarageMenu: goes on after the pit garage menu; takes its state from globals. 0x00523405 uses no result.",
+      "in": []
+    },
+    "0x00523060": {
+      "evidence": "Session_InitFreshStart: (accepted, checked on its own) starts a fresh session; takes its state from globals; the registers in its own spec, if any, only pass through. 0x0052340c uses no result.",
+      "in": []
+    },
+    "0x004085f9": {
+      "evidence": "NetSync_ResetIfSessionState2: (accepted, checked on its own) resets the network timing; takes its state from globals; the registers in its own spec, if any, only pass through. 0x00523422 uses no result.",
+      "in": []
+    },
+    "0x0048caf0": {
+      "evidence": "FUN_0048caf0: (accepted, checked on its own) finds the flag of the team: cdecl() without arguments; the caller keeps its registers with pushal/popal.",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00524568": {
+      "evidence": "View_UpdatePerFrame_KeysAndRequests: handles the view keys; takes its state from globals. Its caller 0x00523247 uses no result and loads eax from globals after it.",
+      "in": []
+    },
+    "0x005249bb": {
+      "evidence": "View_RunOneShotIfViewChanged: runs the once-only work of a new view; takes its state from globals. Its caller 0x00523247 uses no result and loads eax from globals after it.",
+      "in": []
+    },
+    "0x0052718b": {
+      "evidence": "View_UpdateCameraAndLightVectors: calculates the camera and the light; takes its state from globals. Its caller 0x00523247 uses no result and loads eax from globals after it.",
+      "in": []
+    },
+    "0x0050f609": {
+      "evidence": "TyreMarks_UpdateWindowsOrRefresh_PerView: moves the tyre mark windows; takes its state from globals. Its caller 0x00523247 uses no result and loads eax from globals after it.",
+      "in": []
+    },
+    "0x00551732": {
+      "evidence": "FUN_00551732: prepares the scene of the view; takes its state from globals. Its caller 0x00523247 uses no result and loads eax from globals after it.",
+      "in": []
+    },
+    "0x0055176b": {
+      "evidence": "Frame_RenderRaceFrameAndRain: draws the frame; takes its state from globals. Its caller 0x00523247 uses no result and loads eax from globals after it.",
+      "in": []
+    },
+    "0x004fd5f0": {
+      "evidence": "FUN_004fd5f0: (accepted, checked on its own) gives a line of text to the 3D menu scene: stdcall(u32), ret 4; the caller keeps its registers with pushal/popal.",
+      "in": [],
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0052b81a": {
+      "evidence": "JoyCal_RunCalibrationForAxisMask_EDX: (accepted, checked on its own) calibrates the joystick for the axes of edx; a pushal/popal bridge. It sets the axes that are calibrated in 0x007ab0ec.",
+      "in": [
+        "edx"
+      ],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "writes": [
+        {
+          "addr": "0x007ab0ec",
+          "type": "u32",
+          "values": [
+            "0xfff",
+            0,
+            "0xfff",
+            3
+          ]
+        }
+      ]
+    },
+    "0x0052e131": {
+      "evidence": "ControlSet_BuildKeyNameStrings_EAX: (accepted, checked on its own) builds the key names of the control set eax; a pushal/popal bridge. The caller uses no flag.",
+      "in": [
+        "eax"
+      ],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0052b8b8": {
+      "evidence": "ControlSet_NetExchangeActive_A: (accepted, checked on its own) exchanges the control set with the linked machine; takes its state from globals; the registers in its own spec, if any, only pass through. No result is used.",
+      "in": []
+    },
+    "0x004e50d0": {
+      "evidence": "FUN_004e50d0: a thunk that loads ecx from a global and jumps to Scripts_Reload 0x004f9840 (accepted, checked on its own), a loop over the script list; the caller keeps its registers with pushal/popal.",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0052b5db": {
+      "evidence": "Controls_RunAdvancedMenu: Controls_RunAdvancedMenu: sets its registers itself. 0x0052b547 goes back to the menu and uses no result.",
+      "in": []
+    },
+    "0x0052b4c3": {
+      "evidence": "Controls_RunControlsMenu: Controls_RunControlsMenu: the controls menu; loads its registers itself. The wrapper 0x005325b6 returns as it does.",
+      "in": []
+    },
+    "0x0051ae76": {
+      "evidence": "Cockpit_AdjustViewAngleByPlusMinusKeys: (accepted, checked on its own); takes its state from globals. The view loops 0x005236bb and 0x00523770 use no register of it.",
+      "in": []
+    },
+    "0x00552cd0": {
+      "evidence": "Particles_UpdateAndSpawn_PerFrame: (accepted, checked on its own); takes its state from globals. The view loops 0x005236bb and 0x00523770 use no register of it.",
+      "in": []
+    },
+    "0x00520c5b": {
+      "evidence": "ReplaySnap_SaveOrRestorePeriodicAtNow: (accepted, checked on its own); takes its state from globals. The view loops 0x005236bb and 0x00523770 use no register of it.",
+      "in": []
+    },
+    "0x00517393": {
+      "evidence": "HudMsg_UpdateViaCppBridge_Thunk: (accepted, checked on its own) a thunk for the message overlay; a pushal/popal bridge or compiler code without arguments; the view loops use no register of it.",
+      "in": []
+    },
+    "0x005234b7": {
+      "evidence": "View_LinkQualiPitWaitSkipsFrame_CF: View_LinkQualiPitWaitSkipsFrame_CF (accepted, checked on its own): takes its state from globals. CF clear = skip the frame (0x005236f3: jae).",
+      "in": [],
+      "out": {
+        "cf": [
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    "0x0052386c": {
+      "evidence": "Replay_ShouldSkipFrameDisplay_CF: Replay_ShouldSkipFrameDisplay_CF (accepted, checked on its own): takes its state from globals. CF set = skip the frame (0x005237d0: jb).",
+      "in": [],
+      "out": {
+        "cf": [
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    "0x005142b4": {
+      "evidence": "HudText_SetDefaultColours: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x005231b7 uses no result.",
+      "in": []
+    },
+    "0x00441a5c": {
+      "evidence": "SegMarks_RestoreFinishFlagAndFlagPosts_AfterStateLoad: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x005231b7 uses no result.",
+      "in": []
+    },
+    "0x00520190": {
+      "evidence": "DrvAid_ApplyBestLineRenderFlag: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x005231b7 uses no result.",
+      "in": []
+    },
+    "0x004e4ee0": {
+      "evidence": "FUN_004e4ee0: (accepted, checked on its own): cdecl() without arguments (0x004e4ee0 reads the session type 0x007c2ea9 itself); 0x005231d2 keeps its registers with pushal/popal.",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x004e50a0": {
+      "evidence": "FUN_004e50a0: (accepted, checked on its own): cdecl() without arguments (0x004e4ee0 reads the session type 0x007c2ea9 itself); 0x005231d2 keeps its registers with pushal/popal.",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0051d7e2": {
+      "evidence": "Input_ReapplyControlSetsAtSessionStartTime: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00523573 uses no result of it.",
+      "in": []
+    },
+    "0x00520505": {
+      "evidence": "ReplaySnap_StorePendingSessionStartSnapshot: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00523573 uses no result of it.",
+      "in": []
+    },
+    "0x00520948": {
+      "evidence": "HotLapInput_RecordPlayerCar_CF: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00523573 uses no result of it.",
+      "in": []
+    },
+    "0x005207a9": {
+      "evidence": "ReplayInput_RecordPlayerCarToRing: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00523591 saves and restores the flags around it and uses no register.",
+      "in": []
+    },
+    "0x0051fcc6": {
+      "evidence": "Sim_ApplyTimeStepAndAnimSteps: (accepted, checked on its own) applies the time step; takes its state from globals; the registers in its own spec, if any, only pass through. 0x00553efa uses no result.",
+      "in": []
+    },
+    "0x00408095": {
+      "evidence": "CarWall_SetUseSegLineAnglesFlag_AL: (accepted, checked on its own) stores al as the angle flag; the whole eax is set at 0x00553eee.",
+      "in": [
+        "eax"
+      ]
+    },
+    "0x00553ec4": {
+      "evidence": "TrackBuild_ClearSessionWorkAreas: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00553ee7 uses no result; it loads al from memory and restores eax from the stack.",
+      "in": []
+    },
+    "0x00401586": {
+      "evidence": "Rand_SaveStateToBackup: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00553ee7 uses no result; it loads al from memory and restores eax from the stack.",
+      "in": []
+    },
+    "0x00401530": {
+      "evidence": "Rand2_SeedFromFixedSeed: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00553ee7 uses no result; it loads al from memory and restores eax from the stack.",
+      "in": []
+    },
+    "0x004015b1": {
+      "evidence": "Rand_RestoreStateFromBackup: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00553ee7 uses no result; it loads al from memory and restores eax from the stack.",
+      "in": []
+    },
+    "0x00553db1": {
+      "evidence": "TrackData_UnpackFromRawFileBuffer: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00553ee7 uses no result; it loads al from memory and restores eax from the stack.",
+      "in": []
+    },
+    "0x00553f72": {
+      "evidence": "InitialiseRaceSession: InitialiseRaceSession: takes its state from globals (the session type 0x007c2ea9 set to 0x44 among them). 0x00553f25 restores eax from the stack and uses no result.",
+      "in": []
+    },
+    "0x005402cc": {
+      "evidence": "Net_SetLocalReadyState_AL: (accepted, checked on its own) stores the ready state al of this player; the whole eax is set at 0x0053fb94. No result is used.",
+      "in": [
+        "eax"
+      ]
+    },
+    "0x00541cdb": {
+      "evidence": "Net_CountPlayersNotInState_EAX: (accepted, checked on its own) counts the players that are not in state eax (set at 0x0053fbb4). 0x0053fbbe compares the result with 0.",
+      "in": [
+        "eax"
+      ],
+      "out": {
+        "eax": [
+          2,
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    "0x0053fe36": {
+      "evidence": "Net_Host_ResetReadyStatesAfterStart: (accepted, checked on its own) resets the ready states; takes its state from globals; the registers in its own spec, if any, only pass through. 0x0053fbd5 returns after it.",
+      "in": []
+    },
+    "0x0050ad28": {
+      "evidence": "Light_RebuildSunVectorAndTables: rebuilds the light tables; takes its state from globals. 0x00522ffe uses no result.",
+      "in": []
+    },
+    "0x0040857f": {
+      "evidence": "Session_OnEntry_LimitLaunchCtrlAndResetHudState: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00522f14 uses no result of it.",
+      "in": []
+    },
+    "0x0051ae07": {
+      "evidence": "Cockpit_SetDefaultViewTypeOnSessionEntry: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00522f14 uses no result of it.",
+      "in": []
+    },
+    "0x00553941": {
+      "evidence": "Particles_ResetAll: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00522f14 uses no result of it.",
+      "in": []
+    },
+    "0x00525270": {
+      "evidence": "TrackCam_ResetState: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00522f14 uses no result of it.",
+      "in": []
+    },
+    "0x0052342b": {
+      "evidence": "Session_EmptyHook_RetStub: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00522f14 uses no result of it.",
+      "in": []
+    },
+    "0x00518407": {
+      "evidence": "Sound_CalcVolumeScalesFromSettings: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00522f14 uses no result of it.",
+      "in": []
+    },
+    "0x00510f2e": {
+      "evidence": "ScreenFade_CalcStepCountFromTimeStep: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00522f14 uses no result of it.",
+      "in": []
+    },
+    "0x005515bc": {
+      "evidence": "GfxDetail_BuildActiveMasksFromSettings: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00522f14 uses no result of it.",
+      "in": []
+    },
+    "0x0051dbf1": {
+      "evidence": "ControlAxes_BindActiveSetToCalRecords: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00522f14 uses no result of it.",
+      "in": []
+    },
+    "0x005516a6": {
+      "evidence": "GfxDetail_SetSlotMasks_IfFlag7ab754_NoReader: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00522f14 uses no result of it.",
+      "in": []
+    },
+    "0x0051ff93": {
+      "evidence": "Cam_ResetMainTrackSegToFirstSeg: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00522f14 uses no result of it.",
+      "in": []
+    },
+    "0x00551848": {
+      "evidence": "TrackBuild_SetBufferPtrs_NoReader: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00522f14 uses no result of it.",
+      "in": []
+    },
+    "0x0051fedd": {
+      "evidence": "Session_ClearStateBlock852d2c: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00522f14 uses no result of it.",
+      "in": []
+    },
+    "0x0051ff02": {
+      "evidence": "JoyAxis_ResetCurrentToCenter: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00522f14 uses no result of it.",
+      "in": []
+    },
+    "0x00551988": {
+      "evidence": "TrackBuild_RemovedPrecalc_RetStub: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00522f14 uses no result of it.",
+      "in": []
+    },
+    "0x0055198c": {
+      "evidence": "TrackSideObj_PrecalcAllMarkedSegs: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00522f14 uses no result of it.",
+      "in": []
+    },
+    "0x00527453": {
+      "evidence": "Fpu_InitAndBuildRoundDownControlWord: Fpu_InitAndBuildRoundDownControlWord (accepted, checked on its own): fninit, then builds the round-down control word in memory; no general register is used by 0x00522f19.",
+      "in": []
+    },
+    "0x0053e4db": {
+      "evidence": "Menu_SetItemsLockedByMask32_ESI_EAX: Menu_SetItemsLockedByMask32_ESI_EAX (accepted, checked on its own): locks the items of the menu esi by the mask eax; its own spec returns only flags, so every register is kept (esi is used again at 0x00533457).",
+      "in": [
+        "eax",
+        "esi"
+      ],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00529408": {
+      "evidence": "CarSetupMain_UpdateItemStates: no register inputs (ecx, ebx, eax are loaded before use); pushal ... popal; ret, so every register survives. It changes the items of the menu 0x0084f066, the GUI controls, and with 'use qualifying setup for race' the setup type 0x0081d1d4 and the edit buffer; no caller's own code reads those again (tools/callee_model.py lists none).",
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00528e01": {
+      "evidence": "CarSetup_LoadSingleSetupFile: no register inputs (pushal first, then every register is loaded: 0x00528e01..0x00528e29), no result used by a caller. Cancelled or failed (jb at 0x00528e14, 0x00528e4f, 0x00528e56): the edit buffer stays. Loaded: 0x38 bytes, or 0x33 when opened from Last Minute Changes, go to the edit buffer 0x0081d1f0 (0x00528e7a); the first 0x33 are listed. The callers' own code reads none of it again (tools/callee_model.py).",
+      "outcomes": [
+        {
+          "writes": []
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x0081d1f0",
+              "bytes": 51
+            }
+          ]
+        }
+      ]
+    },
+    "0x00528ea7": {
+      "evidence": "CarSetup_SaveSingleSetupFile: no register inputs (pushal, then esi and eax are loaded), no result used by a caller. It writes the file, its own file descriptor 0x0081d23c and temporary memory; the edit buffer is converted for the file and back (0x00528f0c, 0x00528f24). Nothing the caller reads again changes."
+    },
+    "0x00528f34": {
+      "evidence": "CarSetup_LoadAllTracksFile: no register inputs (pushal, then eax and esi are loaded), no result used by a caller. Loaded: 0xf28 bytes replace the current driver's block in 0x007adb4c and the edit buffer 0x0081d1f0 is copied from it again (0x00528fa0, 0x00528fa7); else nothing changes. The callers' own code reads none of it again (tools/callee_model.py).",
+      "outcomes": [
+        {
+          "writes": []
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x0081d1f0",
+              "bytes": 51
+            }
+          ]
+        }
+      ]
+    },
+    "0x00528fc6": {
+      "evidence": "CarSetup_SaveAllTracksFile: no register inputs (pushal, then eax and esi are loaded), no result used by a caller. It stores the edit buffer in the driver's block (0x0052a1a0) and writes the file. Nothing the caller reads again changes."
+    },
+    "0x00528677": {
+      "evidence": "CarSetup_RunDifferentialMenu: no register inputs; splits the two differential bytes of the edit buffer into 0x0081e4ff..0x0081e502, runs the menu 0x008472a2 and packs them again into 0x0081d21f and 0x0081d21d (0x00528728..0x00528750). The chosen item (0x0081e4f8) is not used. No result.",
+      "writes": [
+        {
+          "addr": "0x0081d21d",
+          "type": "u8",
+          "range": [
+            0,
+            255
+          ]
+        },
+        {
+          "addr": "0x0081d21f",
+          "type": "u8",
+          "range": [
+            0,
+            255
+          ]
+        }
+      ]
+    },
+    "0x00528971": {
+      "evidence": "CarSetup_RunBasicScreen: no register inputs (the registers the tool lists only pass through callees that keep them); runs the menu 0x0084e9bb until item 0 or 2 is chosen and returns it in eax (push eax at 0x005289c5, pop eax at 0x00528a0b; items 1 and 3 and above load files and loop). It stores the working setup back; the callers' own code reads none of it.",
+      "out": {
+        "eax": [
+          0,
+          0,
+          0,
+          2
+        ]
+      },
+      "last": {
+        "after": 4,
+        "eax": 2
+      },
+      "writes": [
+        {
+          "addr": "0x0081e4f8",
+          "type": "u8",
+          "from": "eax"
+        }
+      ]
+    },
+    "0x00528a0d": {
+      "evidence": "CarSetup_RunBasicScreen_Quicklaps: as 0x00528971 for the menu 0x0084eebe: item 1 loads a file and loops, any other choice stores the working setup back and is returned in eax (push eax at 0x00528a4d, pop eax at 0x00528a87).",
+      "out": {
+        "eax": [
+          0,
+          0,
+          0,
+          2
+        ]
+      },
+      "last": {
+        "after": 4,
+        "eax": 2
+      },
+      "writes": [
+        {
+          "addr": "0x0081e4f8",
+          "type": "u8",
+          "from": "eax"
+        }
+      ]
+    },
+    "0x0052a36d": {
+      "evidence": "WeatherChanges_RunMenus_RetEAX: no register inputs (edi, ebx, ecx, edx and al are loaded first; the other bits of eax are masked or replaced); runs the weather and last minute changes menus and returns eax = 0 (0x0052a538) or 1 (0x0052a53f). The link byte 0x007aafd3, which 0x0052a30f reads again at 0x0052a337, becomes 0 when the link is lost in a menu (0x0054a3ba), else it stays.",
+      "outcomes": [
+        {
+          "eax": [
+            0,
+            1
+          ],
+          "writes": []
+        },
+        {
+          "eax": [
+            0,
+            1
+          ],
+          "writes": []
+        },
+        {
+          "eax": [
+            0,
+            1
+          ],
+          "writes": [
+            {
+              "addr": "0x007aafd3",
+              "type": "u8",
+              "values": [
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "0x004fe2f0": {
+      "evidence": "Options_RegisterEntries: clears the front end's list control 0x12d0 and adds one row per listed driver. Two stack arguments, the count (mov edi, [esp+0x10] at 0x004fe2fc) and the byte list (mov ebx, [esp+0x14] at 0x004fe30a; the first 16 bytes are compared, the list has one byte per driver), ret 8; ebx, esi and edi are pushed and popped, ebp is not used. No result: its caller-visible effect is the GUI control only. It cannot run without the front end's control objects (0x005b6d2c reads the object of control 0x12d0 without a null test).",
+      "args": [
+        "u32",
+        "ptr:16"
+      ],
+      "pop": 8,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0054b0ea": {
+      "evidence": "NetLink_SendLocalDialogState_Cmd12: no register inputs; without a link it returns at once (jb at 0x0054b0f1), else it sends the byte 0x007aafe0 (compared with the memory digest) as command 0x12 inside pushal/popal and waits for the partner's packet. Every register survives on both paths. The link byte 0x007aafd3 becomes 0 when that wait loses the link (0x0054a3ba), else it stays.",
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "outcomes": [
+        {
+          "writes": []
+        },
+        {
+          "writes": []
+        },
+        {
+          "writes": []
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x007aafd3",
+              "type": "u8",
+              "values": [
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "0x0052863f": {
+      "evidence": "NetLink_SignalDoneCmd0F: no register inputs (al is loaded at 0x0052864d); with a link it waits for the turn and sends command 0x0f. No result. The link byte 0x007aafd3 becomes 0 when a wait loses the link (0x0054a3ba), else it stays.",
+      "outcomes": [
+        {
+          "writes": []
+        },
+        {
+          "writes": []
+        },
+        {
+          "writes": []
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x007aafd3",
+              "type": "u8",
+              "values": [
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "0x0052865a": {
+      "evidence": "NetLink_WaitForOtherPcDoneCmd0F: no register inputs; loops until the partner's command 0x0f has set 0x007aafdf to 0xff or the link is lost (0x007aafd3 becomes 0, 0x0054a3ba), so one of the two holds on return. No result.",
+      "outcomes": [
+        {
+          "writes": [
+            {
+              "addr": "0x007aafdf",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x007aafdf",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x007aafd3",
+              "type": "u8",
+              "values": [
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "0x0054b0ab": {
+      "evidence": "NetLink_WaitUntilLocalDialogStatesMatch: no register inputs; loops until both machines have the same dialog state or the link is lost (0x007aafd3 becomes 0, 0x0054a3ba). No result: CF is clear or set by the link compare and no caller uses it.",
+      "outcomes": [
+        {
+          "writes": []
+        },
+        {
+          "writes": []
+        },
+        {
+          "writes": []
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x007aafd3",
+              "type": "u8",
+              "values": [
+                0
+              ]
+            }
+          ]
+        }
+      ]
     }
   },
   "targets": {
@@ -8515,6 +9257,335 @@
             "0x00b1bb24"
           ]
         }
+      }
+    },
+    "0x0052b4c3": {
+      "0x0053c8af": {
+        "evidence": "The target clamps the result to 4 (cmp eax, 5): 0 and 1 take the choice over, 2 opens the advanced menu, 3 calibrates, 4 sets the keys. The menu changes the chosen set 0x007ab544.",
+        "out": {
+          "eax": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        "last": {
+          "after": 7,
+          "eax": 1
+        },
+        "writes": [
+          {
+            "addr": "0x007ab544",
+            "type": "u8",
+            "values": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          }
+        ]
+      },
+      "0x0053c8c8": {
+        "evidence": "The target compares al with 1: 1 takes the first control set, anything else goes back to the menu.",
+        "out": {
+          "eax": [
+            1,
+            0,
+            2,
+            "0x101"
+          ]
+        },
+        "last": {
+          "after": 4,
+          "eax": 1
+        }
+      }
+    },
+    "0x00523247": {
+      "0x0055176b": {
+        "evidence": "Frame_RenderRaceFrameAndRain: as its contract. eax and ecx are declared because the next call, 0x005235a2, lists them as inputs (it passes them through on its path without work); 0x005232d9 uses neither.",
+        "out": {
+          "eax": [
+            0,
+            1,
+            "0x12345678"
+          ],
+          "ecx": [
+            0,
+            5,
+            "0x9abcdef0"
+          ]
+        }
+      }
+    },
+    "0x0054aff0": {
+      "0x0054a2c3": {
+        "evidence": "The target sends command 0x0d until the barrier phase 0x007aafde is 1, then 0x0e until it is 2; the partner's packets set the phase, and 0x007aafd3 becomes 0 when the link is lost.",
+        "writes": [
+          {
+            "addr": "0x007aafde",
+            "type": "u8",
+            "values": [
+              0,
+              1,
+              2,
+              1,
+              2
+            ]
+          },
+          {
+            "addr": "0x007aafd3",
+            "type": "u8",
+            "values": [
+              "0xff",
+              "0xff",
+              "0xff",
+              "0xff",
+              "0xff",
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "0x0053fb83": {
+      "0x0054032a": {
+        "evidence": "Net_PollPerFrame: packets can end the session (0x007ab020), and the timer interrupt advances the quarter tick count 0x0081e5bc meanwhile; the target sends its state again after 0x24 ticks.",
+        "writes": [
+          {
+            "addr": "0x0081e5bc",
+            "type": "u32",
+            "values": [
+              0,
+              1,
+              "0x23",
+              "0x24",
+              "0x30",
+              "0x100"
+            ]
+          },
+          {
+            "addr": "0x007ab020",
+            "type": "u8",
+            "values": [
+              1,
+              2,
+              2,
+              2,
+              2,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "0x00533429": {
+      "0x0053c8af": {
+        "evidence": "The target goes on only when eax is 5 (exit); every other item returns.",
+        "out": {
+          "eax": [
+            5,
+            5,
+            0,
+            1,
+            4,
+            6
+          ]
+        },
+        "last": {
+          "after": 4,
+          "eax": 2
+        }
+      },
+      "0x0053c8c8": {
+        "evidence": "The target clamps the answer to 2 (cmp eax, 3): 0 saves, 1 leaves, 2 goes back to the menu.",
+        "out": {
+          "eax": [
+            0,
+            0,
+            1,
+            2,
+            3,
+            7
+          ]
+        },
+        "last": {
+          "after": 5,
+          "eax": 1
+        }
+      }
+    },
+    "0x005332a3": {
+      "0x0053c8af": {
+        "evidence": "The target goes on only when eax is 7 (exit); every other item returns.",
+        "out": {
+          "eax": [
+            7,
+            7,
+            0,
+            1,
+            6,
+            8
+          ]
+        },
+        "last": {
+          "after": 4,
+          "eax": 2
+        }
+      },
+      "0x0053c8c8": {
+        "evidence": "The target clamps the answer to 2 (cmp eax, 3): 0 saves, 1 leaves, 2 goes back to the menu.",
+        "out": {
+          "eax": [
+            0,
+            0,
+            1,
+            2,
+            3,
+            7
+          ]
+        },
+        "last": {
+          "after": 5,
+          "eax": 1
+        }
+      }
+    },
+    "0x005232fb": {
+      "0x0055176b": {
+        "evidence": "Frame_RenderRaceFrameAndRain: as its contract. eax and ecx are declared because the next call, 0x005235a2, lists them as inputs (it passes them through on its path without work); 0x005232d9 uses neither.",
+        "out": {
+          "eax": [
+            0,
+            1,
+            "0x12345678"
+          ],
+          "ecx": [
+            0,
+            5,
+            "0x9abcdef0"
+          ]
+        }
+      }
+    },
+    "0x005236bb": {
+      "0x00517393": {
+        "evidence": "HudMsg_UpdateViaCppBridge_Thunk: as its contract. eax and ecx are declared because the next call, 0x005235a2, lists them as inputs (it passes them through on its path without work); the target uses neither.",
+        "out": {
+          "eax": [
+            0,
+            1,
+            "0x12345678"
+          ],
+          "ecx": [
+            0,
+            5,
+            "0x9abcdef0"
+          ]
+        }
+      }
+    },
+    "0x00523770": {
+      "0x00517393": {
+        "evidence": "HudMsg_UpdateViaCppBridge_Thunk: as its contract. eax and ecx are declared because the next call, 0x005235a2, lists them as inputs (it passes them through on its path without work); the target uses neither.",
+        "out": {
+          "eax": [
+            0,
+            1,
+            "0x12345678"
+          ],
+          "ecx": [
+            0,
+            5,
+            "0x9abcdef0"
+          ]
+        }
+      }
+    },
+    "0x00523573": {
+      "0x0052244b": {
+        "evidence": "RaceKeys_HandleDrivingAidToggles (accepted, checked on its own): the target keeps its flags over the next call and uses CF (0x0052359a: jb).",
+        "out": {
+          "cf": [
+            0,
+            0,
+            1
+          ]
+        }
+      }
+    },
+    "0x0052a36d": {
+      "0x00528b34": {
+        "evidence": "CarSetup_RunMenuForDriver as in the shared entry. 0x0052a36d reads the link byte 0x007aafd3 again when a weather screen follows (0x0052a419, 0x0052a47c); it becomes 0 when the link is lost in the car setup menus (0x0054a3ba), else it stays.",
+        "outcomes": [
+          {
+            "writes": []
+          },
+          {
+            "writes": []
+          },
+          {
+            "writes": [
+              {
+                "addr": "0x007aafd3",
+                "type": "u8",
+                "values": [
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "0x0053c8af": {
+        "evidence": "Menu_RunMenuDef as in the shared entry. 0x0052a36d reads the link byte 0x007aafd3 again when it shows the weather screen after another menu (0x0052a419, 0x0052a47c); it becomes 0 when the link is lost in the menu (0x0054a3ba), else it stays.",
+        "outcomes": [
+          {
+            "eax": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "writes": []
+          },
+          {
+            "eax": [
+              2,
+              3
+            ],
+            "writes": []
+          },
+          {
+            "eax": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "writes": [
+              {
+                "addr": "0x007aafd3",
+                "type": "u8",
+                "values": [
+                  0
+                ]
+              }
+            ]
+          }
+        ]
       }
     }
   }

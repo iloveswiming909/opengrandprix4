@@ -275,3 +275,46 @@ Ledger at 16:46: 87.93% of game bytes accepted, 359 deferred. Nothing is pushed 
   captured state (t1r2/derived-0@step2, fault at 0x004e5b76) and is deferred again. 0x004a2a00 is being re-accepted under its
   new name `LoadEnvironmentMaps` (`build/scratch/004a2a00/named.cpp`); until that lands, its source has the old name and lint
   will report it. p11o77 and p11o73 are paused again; p11o75 (0x0050ec37) has not reported.
+
+## 9. Callee models, 31 December evening to 1 January
+
+**Result.** The ledger stood at 88.19% at the pause; the checkpoint table below has the number now. Since #212: about 260 functions accepted
+for the first time, over 100 KB, 30 of them over 1,024 bytes.
+
+**How items 55 and 56 were solved.** The menu runner, message boxes, file dialogs, the link waits and whole-frame callees cannot run in the
+emulator. Their callers can: `model=0x<callee>` in a spec replaces a callee by its contract in `specs/callee_models.json` (evidence,
+inputs, stack arguments, results, kept registers, writes; overrides per target). At every such call the gate compares the callee, its
+declared inputs and all memory written so far, in both runs; everything undeclared is garbage afterwards, and the gate reports when
+the caller reads something that the contract does not give.
+
+*What such an accept proves:* the caller does the same as the original for every modelled outcome. *What it does not prove:* anything
+about the callee. Callees marked "accepted" in the evidence have their own proof; the others are still open in the ledger.
+
+**Corrected while doing this.** Replays no longer skip the function under test when it is itself a bridge of the harness
+(`capture.replay_stubs`; 0x0051f849 was skipped in the original only). 0x00497d10 and 0x0051f849 are in the queue again.
+
+**Waivers.** 19 `dead` rows for 0x00511810 (race weekend flow): the jump-table clamps and the stage values that its callees cannot return.
+
+**Cause table, 1 January, 02:30** (open functions, after the sweep):
+
+@@TABLE@@
+
+**Perhaps not functions.** 0x00536911 and 0x005ab766 look like tails of accepted functions, but each has a second caller to check first;
+
+**Next checkpoint (gate changes, together).**
+- A conditional jump whose taken side is a modelled callee is not counted as taken (`emu._note_reached` is not called for the model's
+  address): 0x0051248c passes every case and fails only coverage (`0x5124b1:taken`).
+- A target override may not add `keeps` or drop an input; both were worked around with the callee's own contract.
+- `model_reads_difference` reports the upper bytes of a masked dword read when the body itself wrote the low byte (0x0049738f).
+- An oracle rule for functions that never return (0x0051e4f4, 0x0051e4fb, 0x00407ffb, 0x00512240).
+
+**Weak proofs to strengthen:** 0x004999c0, 0x005b6550, 0x0049dbb0, 0x0054a894, 0x0053080f, 0x005bb540, 0x005c5540, 0x005d1e30, 0x0050c980,
+0x0050fa26, 0x0046cb30, 0x004dd490, 0x004c6e40, 0x004e64f0, 0x0050edb6, 0x00489a10, 0x00489620, 0x0051cd93, 0x00483110, 0x00500ec0, 0x005d09b0,
+0x00507000, 0x00497d10, 0x005238b3, 0x0054b212, 0x004c7430 (queue drawing path), 0x00511810 (0x0066fe38 pinned to 0).
+
+**Audit,** 12 of 247 at random: 0x0054facf, 0x00553ec4, 0x0054a7da, 0x005d8f10, 0x0054bae4, 0x00532424, 0x004e5050, 0x00533718, 0x0052faa1,
+0x00534b79, 0x00547a8b, 0x0050e321. None rejected. Remark: the menu accepts return jump-table addresses and flags in registers because a
+caller is unknown; that goes in the readability pass once liveness covers the dispatcher.
+
+**Names.** `docs/naming/laneb-2027-01-01.tsv`: 37 rows, all applied as provisional. The laptop can take the file as its name list; the sources
+still say `FUN_` for those functions.

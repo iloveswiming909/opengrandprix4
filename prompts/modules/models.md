@@ -33,3 +33,20 @@ Practical notes:
   `fontmgr_00b2ec28+fontstyles_00b36ab8+d3ddev_00b2e808+menustate_00b3d52c` with `comfail=off`.
 - "the contract of a modelled callee misses an output": the original uses a register or flag after the call that the
   contract does not give. Do not work around it: defer with the register, the address that reads it and the callee.
+
+Verified on 1 January 2027 (about 130 accepts):
+
+- **Repeated calls.** Write two calls of the same callee that the original makes once in a loop or branch as one
+  `static __declspec(noinline)` helper, and two calls that it makes separately as they are. The shape gate counts calls, and the compiler
+  merges equal `call_regs` at the ends of an `if/else`: give each its own `noinline` helper.
+- **Jump tables after a clamp** (`cmp eax, N; jb; mov eax, N-1; shl eax, 2; add eax, table; jmp [eax]`): the original leaves the
+  address of the entry in `eax` and the flags of the addition:
+  `r->eax = table + i * 4; r->eflags = gp4::flags::merge(r->eflags, gp4::flags::add32(i * 4, table));`
+- **A jump to another ledger function** is a call of that function as the last action.
+- **Empty compares before a return** still set flags that an unknown caller could read: write them to `r->eflags`.
+- **A target that re-enters itself** through a callee must have that callee modelled.
+- **Writers of files** need `model=0x536096`: the real packer runs out of budget. Paths for a failed reservation need `model=0x549d26`.
+- **`pushal` bridges**: copy `*r` to a local, call with the copy, take back only `eflags`.
+- **Spec forms**: `ptr[0x40]:bytes` (not `:u32`), field lists use `4:u32`; an empty `gfields={}` is an error; `wall=` is at most 3600;
+  `globals=fuzz:i32` overwrites string constants, so pin them or use layouts; register inputs stay inside `regs(...)`.
+- **`if (i == 0)` in a loop** can fold to false in the emulated build: write `i < 1`.
