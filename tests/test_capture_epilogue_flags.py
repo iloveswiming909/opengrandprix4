@@ -30,7 +30,7 @@ REC = SimpleNamespace(addr=F)
 
 def run_result(flags: int):
     regs = {r: 0 for r in ("eax", "ecx", "edx", "ebx", "esp", "ebp", "esi", "edi")}
-    return SimpleNamespace(regs=regs, flags=flags, st_depth=0, fpucw=0x37F, stack_delta=0,
+    return SimpleNamespace(regs=regs, flags=flags, stopped=False, st_depth=0, fpucw=0x37F, stack_delta=0,
                            caller_stack=b"", dirty={}, stub_log=[])
 
 

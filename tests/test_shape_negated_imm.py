@@ -117,6 +117,18 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(r["tier"], "C")
         self.assertEqual(r["missing_globals"], [hex(DATA)])
 
+    def test_an_import_slot_address_counts_as_the_import(self):
+        # 0x00465650: `mov edi, 0x5f02a8; call [edi]`, where the analysis recorded the import
+        call_slot, mov_slot = b"\xff\x15", b"\xbf"            # call [ADDR]; mov edi, ADDR
+        self.con.execute("INSERT INTO func_imports VALUES (?, 'kernel32.dll!Sleep')", (self.rec.addr,))
+        def run(original, recon):
+            gp4, dll = binary(GP4_BASE, original + b"\xc3"), binary(DLL_BASE, recon + b"\xc3")
+            gp4.imports = {DATA: "kernel32.dll!Sleep"}
+            return shape.audit(self.con, gp4, dll, self.rec, [self.rec])
+        slot = struct.pack("<I", DATA)
+        self.assertEqual(run(call_slot + slot, mov_slot + slot + b"\xff\x17")["status"], "pass")
+        self.assertEqual(run(call_slot + slot, b"\x90")["tier"], "C")
+
     def test_a_number_is_not_a_reference(self):
         r = self.audit(add_esi_1c(4), add_esi_1c(0xFFFFFFF0), set())
         self.assertEqual(r["extra_globals"], [])

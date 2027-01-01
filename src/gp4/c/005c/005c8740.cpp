@@ -27,4 +27,4 @@ int __fastcall FUN_005c8740(Obj_005c8740* self, void* /*edx*/, const uint32_t* s
     gp4::thiscall_<0x005c87a0, int>(self);
     return GP4_IAT(ReleaseMutex_t, 0x5f0288)(self->Mutex98);
 }
-GP4_IMPL(0x005c8740, FUN_005c8740, "thiscall(ptr[0x100]:{0x40:nptr[0x20]:bytes, 0x98:u32{=0x3001,0x3002}}, ptr[0x20]:bytes) -> i32; emu=skip:win32 WaitForSingleObject+ReleaseMutex")
+GP4_IMPL(0x005c8740, FUN_005c8740, "thiscall(ptr[0x100]:{0x40:nptr[0x20]:bytes, 0x98:u32{=0x3001,0x3002}}, ptr[0x20]:bytes) -> i32; model=0x446a60+0x446a40+0x5c87a0")

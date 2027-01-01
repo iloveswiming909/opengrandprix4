@@ -33,7 +33,7 @@ class Contract(unittest.TestCase):
         self.assertEqual({m.outcome(s, 0)[1]["cf"] for s in range(30)}, {0, 1})
 
     def test_bad_entries_are_refused(self):
-        for bad in ({}, {"evidence": " "}, entry(colour=1), entry(out={"cf": [2]}), entry(out={"st0": [1]}),
+        for bad in ({}, {"evidence": " "}, entry(colour=1), entry(out={"cf": [2]}), entry(out={"st1": [1]}),
                     entry(keeps=["eax"], out={"eax": [1]}), entry(last={"after": 1, "eax": 0}), entry(pop=3),
                     entry(args=["ptr"]), entry(writes=[{"type": "u8", "values": [1]}]),
                     entry(writes=[{"addr": "0x1", "type": "u8", "values": []}]),
@@ -84,6 +84,20 @@ class Contract(unittest.TestCase):
         stack[13] ^= 1
         self.assertNotEqual(look((0x1000, 0x2000)), first)
         self.assertEqual(look((0x8000, 0x9000))[1], 0x1010)
+
+    def test_the_carry_is_an_input(self):
+        m = cm.Model(CALLEE, entry(**{"in": ["cf"]}))
+        for flags in (0x246, 0x247):
+            self.assertEqual(m.observe(None, dict.fromkeys(cm.REGS, 0) | {"eflags": flags}, 0x1000, (0, 0)), (flags & 1,))
+
+    def test_a_null_pointer_argument_and_a_returned_argument(self):
+        stack = struct.pack("<III", 0x401234, 0, 0x500000)
+        read = lambda a, n: stack[a - 0x1000: a - 0x1000 + n] if 0x1000 <= a < 0x2000 else self.fail("read of a null pointer")
+        m = cm.Model(CALLEE, entry(args=["ptr:16", "u32"], out={"eax": ["arg2"]}))
+        self.assertEqual(m.observe(read, dict.fromkeys(cm.REGS, 0), 0x1000, (0x1000, 0x2000)), (0, 0x500000))
+        self.assertEqual(m.outcome(1, 0, arg=[0x401234, 0, 0x500000].__getitem__)[0]["eax"], 0x500000)
+        m = cm.Model(CALLEE, entry(out={"edi": ["edi+0x160"]}))
+        self.assertEqual(m.outcome(1, 0, at_call={"edi": 0x8943a0})[0]["edi"], 0x894500)
 
     def test_outcomes_belong_together(self):
         m = cm.Model(CALLEE, entry(outcomes=[
@@ -151,6 +165,13 @@ class Gate(unittest.TestCase):
         self.assertEqual(r["status"], "pass", r)
         self.assertTrue(any("these callees are not run" in w for w in r["warnings"]), r)
         self.assertEqual(self.pair((self.MOV5, b""), (self.MOV6, b""), **contract)["status"], "fail")
+
+    def test_a_float_result_is_on_the_fpu_stack(self):
+        store = b"\xD9\x1D" + struct.pack("<I", VAR)                         # fstp dword [VAR]
+        other = b"\xDD\xD8\xD9\xEE" + store                                 # fstp st0; fldz; fstp dword [VAR]
+        contract = {"out": {"eax": [0], "st0": [1.5, -2.25]}, "keeps": ["ebx", "esi", "edi", "ebp"]}
+        self.assertEqual(self.pair((b"", store), (b"", store), **contract)["status"], "pass")
+        self.assertEqual(self.pair((b"", store), (b"", other), **contract)["status"], "fail")
 
     def test_memory_at_the_call_is_an_input(self):
         # the store before the call against the same store after it: equal in the end, not at the call
@@ -220,6 +241,15 @@ class Gate(unittest.TestCase):
         contract = {"keeps": ["ebx", "esi", "edi", "ebp"]}
         self.assertEqual(self.pair((store(5), back), (store(5), back), spec, **contract)["status"], "pass")
         self.assertEqual(self.pair((store(5), back), (store(6), back), spec, **contract)["status"], "fail")
+        # one that returns after the same calls with the same memory is not the same body; the original's tail
+        # counts its rounds down in ebx, so that it returns in the cases that start with a small one
+        regs = "regs(ebx:u32[1..6]) -> (ebx); stop=3"
+        again, never = bytes.fromhex("4b75ee"), bytes.fromhex("4bebee")   # dec ebx; jnz / jmp back to the store
+        def ours(tail):     # push ebx; mov eax,[esp+8]; mov ebx,[eax+4]; push eax; <body>; pushfd; pop edx; pop eax; mov [eax+4],ebx; mov [eax+1c],edx; pop ebx
+            return (bytes.fromhex("538b4424088b580450") + store(5), tail + bytes.fromhex("9c5a5889580489501c5b"))
+        contract["keeps"] = ["eax", *contract["keeps"]]
+        self.assertEqual(self.pair((store(5), again), ours(again), regs, **contract)["status"], "pass", self.pair((store(5), again), ours(again), regs, **contract))
+        self.assertEqual(self.pair((store(5), again), ours(never), regs, **contract)["status"], "fail")
 
 
 class SpecOption(unittest.TestCase):

@@ -89,4 +89,4 @@ uint32_t __fastcall FUN_005bd1a0(Unknown_005bd1a0* self, void* /*edx*/, uint32_t
     }
     return reinterpret_cast<uint32_t>(out);
 }
-GP4_IMPL(0x005bd1a0, FUN_005bd1a0, "thiscall(ptr[0x100]:{0:u32{=0}, 4:u32{=0}, 8:i32{=1,2,3}, 0xc:u32, 0x14:i32{=0,1,2}, 0x18:i32[-1..5], 0xa4:nptr[0x20]:bytes, 0xbc:u32{=0,1,2,2,2,2,2,2}, 0xc0:nptr[0x20]:bytes}, ptr[0x20]:bytes) -> i32; emu=skip:win32 WaitForSingleObject+ReleaseMutex")
+GP4_IMPL(0x005bd1a0, FUN_005bd1a0, "thiscall(ptr[0x100]:{0xa4:nptr[0x20]:bytes, 0xbc:u32{=0,1,2}, 0xc0:nptr[0x20]:bytes}, ptr[0x20]:bytes) -> i32; model=0x5c8b70+0x5ae990+0x446a40+0x50a0a0+0x446a60")

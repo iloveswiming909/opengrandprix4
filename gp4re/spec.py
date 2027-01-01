@@ -697,8 +697,8 @@ def parse(text: str) -> Spec:
             spec.stubcalls = vals
         elif k == "model":
             parts = v.split("+")
-            if not 1 <= len(parts) <= 32 or any(not re.fullmatch(r"0[xX][0-9a-fA-F]+", x) for x in parts):
-                raise SpecError("model=0x<addr>[+0x<addr>...] takes up to 32 hexadecimal addresses")
+            if not 1 <= len(parts) <= 64 or any(not re.fullmatch(r"0[xX][0-9a-fA-F]+", x) for x in parts):
+                raise SpecError("model=0x<addr>[+0x<addr>...] takes up to 64 hexadecimal addresses")
             vals = tuple(int(x, 16) for x in parts)
             if len(set(vals)) != len(vals) or any(not 0x400000 <= x < 0x10000000 for x in vals):
                 raise SpecError("model addresses must be distinct image addresses")

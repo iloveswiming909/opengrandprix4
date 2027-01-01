@@ -79,5 +79,30 @@
   "cases": 48,
   "ni_cases": 1,
   "evidence": "Race teardown: frees every object of the race in a fixed order; the loops run over fixed tables (cars, textures, drivers). One case takes about 9 seconds and the 200 cases half an hour (accepted 31 Dec with 200 of 200 valid cases); 48 cases keep the same coverage."
+ },
+ "0x00510cfc": {
+  "cases": 3,
+  "ni_cases": 1,
+  "evidence": "Builds the 64K colour table 0x006e2968: one loop of exactly 0x10000 rounds (cmp ecx, 0x10000 at 0x00510d67), each calling the nearest-colour scan 0x0051b645 (a callee model here); pushal/popal, no register read. Every block runs in each case."
+ },
+ "0x00550aab": {
+  "cases": 3,
+  "ni_cases": 1,
+  "evidence": "Builds the 256x256 table 0x00937e08: two nested loops of exactly 0x100 rounds (0x00550bc6, 0x00550bd3), each round calling the nearest-colour scan 0x0051b645 (a callee model here); pushal/popal, no register read. Every block runs in each case."
+ },
+ "0x0054c815": {
+  "cases": 2,
+  "ni_cases": 0,
+  "evidence": "Calls the benchmark body 0x0054c82f (a callee model here) exactly 400,000 times (0x0054c81a) between two timer calls: eight instructions, one path. Its register inputs, which only pass through the body, are all declared."
+ },
+ "0x0051c9cb": {
+  "cases": 3,
+  "ni_cases": 1,
+  "evidence": "Fills a 256x256 picture: two nested loops of exactly 0x100 rounds (0x0051c9e6, 0x0051c9f3), each calling 0x0051c977 (a callee model here). Only edx, the number of the picture, is read."
+ },
+ "0x00512c8d": {
+  "cases": 4,
+  "ni_cases": 1,
+  "evidence": "Copies the race state 0x0066d7a4..0x006975bc (171,544 bytes, always) to edi: one loop with a fixed end and one call, 0x0049efc0 (a callee model here). Every block runs in each case."
  }
 }

@@ -393,6 +393,54 @@ class OracleSoundnessTests(unittest.TestCase):
         self.assertGreaterEqual(elapsed, 0.005)
         self.assertLess(elapsed, 1.0)
 
+    def test_skipping_plain_instructions_changes_no_result(self):
+        # _on_code returns early for instructions this run has found to need nothing. A loop whose late rounds
+        # branch, store and fill by rep: the result must be the one of a machine that never skips.
+        class Never(set):
+            def add(self, x):
+                pass
+        loop = bytes.fromhex("56 57 31c0 b9 0a000000"          # push esi; push edi; xor eax,eax; mov ecx,10
+                             "01c8 83f9 03 75 0c"              # L: add eax,ecx; cmp ecx,3; jne N
+                             "a3 00805200 c605 04805200 07"    # mov [0x528000],eax; mov byte [0x528004],7
+                             "49 75 ec"                        # N: dec ecx; jne L
+                             "51 bf 10805200 b9 04000000 f3ab 59 5f 5e c3".replace(" ", ""))
+        wrong = loop.replace(b"\x04\x80\x52\x00\x07", b"\x04\x80\x52\x00\x08")
+        for ours, status in ((loop, "pass"), (wrong, "fail")):
+            fast = self.run_pair(loop, ours, "cdecl() -> u32")
+            with patch.object(Machine, "_on_code", autospec=True, side_effect=self._never_skip(Machine._on_code, Never)):
+                slow = self.run_pair(loop, ours, "cdecl() -> u32")
+            self.assertEqual(fast["status"], status, fast)
+            drop = lambda r: {k: v for k, v in r.items() if "seconds" not in k and "time" not in k}
+            self.assertEqual(drop(fast), drop(slow))
+
+    @staticmethod
+    def _never_skip(on_code, empty):
+        def run(machine, *args):
+            machine.plain_insns = empty()
+            return on_code(machine, *args)
+        return run
+
+    def test_a_modelled_call_knows_the_captured_stack(self):
+        # replay runs on the captured stack: a buffer there is compared by its bytes, as on the gate's own stack
+        from gp4re import calleemodel
+        callee = 0x401100
+        def code(frame):      # sub esp,frame; mov dword [esp],5; push esp; call callee; add esp,frame+4; ret
+            out = bytes([0x83, 0xEC, frame]) + bytes.fromhex("c7042405000000 54".replace(" ", ""))
+            out += b"\xE8" + struct.pack("<i", callee - (TARGET + len(out) + 5))
+            return out + bytes([0x83, 0xC4, frame + 4, 0xC3])
+        seen = []
+        for frame in (8, 24):
+            machine = Machine(images(code(frame), b"\xC3")[0], None, fpucw=0x037F)
+            machine.reset()
+            machine.callee_models = {callee: calleemodel.Model(callee, {"evidence": "test", "args": ["ptr:4"]})}
+            machine._map(0x00190000, bytes(0x10000))
+            r = machine.call(TARGET, regs={}, stack=b"", st_in=[], n_st_out=0, capture_flags=False, maxinsn=100,
+                             esp_at=0x0019F004, stack_top=0x001A0000)
+            self.assertEqual(r.status, "ok", r.detail)
+            seen.append([x[:3] for x in machine.stubs.log if x[0] == "model"])
+        self.assertEqual(seen[0][0][2][0], "stack")
+        self.assertEqual(*seen)
+
     def test_timeout_reports_hotspot_function(self):
         callee = TARGET + 0x20
         call = bytes([0xE8]) + struct.pack("<i", callee - (TARGET + 5))

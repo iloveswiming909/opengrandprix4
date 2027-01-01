@@ -15,4 +15,4 @@ void __fastcall FUN_005d9680(uint8_t* self, void* /*edx*/) {
     *(int*)(self + 0x18) = gp4::thiscall_<0x00450710, int>(manager, 0, 0x102, 0x16, 0x7fffffff, 0, 0x100, 0x100);
     gp4::thiscall_<0x005d9540, void>(self);
 }
-GP4_IMPL(0x005d9680, FUN_005d9680, "thiscall(ptr[0x20]:bytes) -> void; gfields={0x00b2e810:ptr[0x10]:{4:ptr[0x1000]:{0x14b*260/1:u8{=0,0x41}, 0x24e:u8{=0}}}}; emu=skip:win32 GetFullPathNameA")
+GP4_IMPL(0x005d9680, FUN_005d9680, "thiscall(ptr[0x20]:bytes) -> void; gfields={0x00b2e810:ptr[0x10]:{4:ptr[0x1000]:bytes}}; model=0x44f5c0+0x44f4f0+0x450710+0x5d9540")

@@ -1358,7 +1358,12 @@ def replay_differential(gp4: Binary, dll: Binary, rec, spec, sessions, *, fpucw:
             # stubbed bridge adds nothing of its own (the states come through that parent, or never)
             cut = frozenset(REPLAY_STUBS)
             parents = [p for p in reaching if _reaches(p, rec.addr, avoid=(frozenset(reaching) - {p}) | cut)]
-        # no static path at all (an indirect call): every listed parent is tried
+        elif read_derived(sess):
+            # no static path, and the index (which ran up to DERIVE_INDEX_PARENTS snapshots of every captured
+            # function) saw no run enter it: its own captures are all there is. Trying every snapshot of the
+            # session again, 2,000 for a function of the menus, found nothing and took hours.
+            parents = []
+        # no static path at all (an indirect call) in a session without an index: every listed parent is tried
         if not caps and not parents:
             continue
         sess_sha = str(sess.meta.get("exe_sha256", "") or "")
@@ -1538,7 +1543,7 @@ def replay_differential(gp4: Binary, dll: Binary, rec, spec, sessions, *, fpucw:
                                st_in=[], n_st_out=0, capture_flags=False, maxinsn=_replay_budget(spec) * 16,
                                input_flags=flags, esp_at=esp_at - 4, stack_top=stack_top,
                                fpucw_override=cap_cw)
-                out_block = bytes(m.uc.mem_read(REGS_ADDR, REGS_SIZE))
+                out_block = bytes(block) if recon.stopped else bytes(m.uc.mem_read(REGS_ADDR, REGS_SIZE))
             else:
                 recon = m.call(rec.impl, regs=regs_in, stack=window_args, st_in=[], n_st_out=n_st_out,
                                capture_flags=bool(cmp_set.flags), maxinsn=_replay_budget(spec) * 16,
@@ -1762,13 +1767,13 @@ def _invalid_reason(orig, heap_problems, label) -> str:
 def _compare(spec, orig, recon, out_block, m, ignored_flags, ret_float, n_st_out, pristine_of, window_args,
              cmp_set=None):
     import struct as _s
-    from .emu import (REGS_ADDR, GPRS, _double_extended, _float_equal, compare_pages,
+    from .emu import (REGS_ADDR, GPRS, STOP_DIFFERS, _double_extended, _float_equal, compare_pages,
                       first_difference, NARROW_RET, caller_stack_difference, dead_frame_pair)
     from .spec import FLAG_BITS
     if cmp_set is None:
         from . import liveness as _live
         cmp_set = _live.compared(spec.conv, spec.ret, _live.Outputs(False, _live.ALL, True, 0))
-    problems = []
+    problems = [STOP_DIFFERS] if orig.stopped != recon.stopped else []
     if spec.conv == "regs":
         for k, r in enumerate(GPRS):
             rv = _s.unpack_from("<I", out_block, 4 * k)[0]

@@ -6716,6 +6716,15 @@
       "evidence": "CarWall_SetUseSegLineAnglesFlag_AL: (accepted, checked on its own) stores al as the angle flag; the whole eax is set at 0x00553eee.",
       "in": [
         "eax"
+      ],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
       ]
     },
     "0x00553ec4": {
@@ -12909,6 +12918,3233 @@
         "edi",
         "ebp"
       ]
+    },
+    "0x0043e26c": {
+      "evidence": "RefLap_StepCarOnRacingLine_ESI: RefLap_StepCarOnRacingLine_ESI: (accepted, checked on its own): moves the reference car esi on by one step.",
+      "in": [
+        "esi"
+      ],
+      "keeps": [
+        "esi"
+      ]
+    },
+    "0x0043e8bc": {
+      "evidence": "RefLap_CalcLineMarkLevels_Main: RefLap_CalcLineMarkLevels_Main: (accepted, checked on its own): works the line marks out from the recorded lap.",
+      "in": []
+    },
+    "0x0052f933": {
+      "evidence": "GState_SetFileDescSizes: GState_SetFileDescSizes: (accepted, checked on its own): one step of the start-up; 0x0054bb3d uses no result.",
+      "in": []
+    },
+    "0x0052ac8f": {
+      "evidence": "Clock_StoreStartupTime: Clock_StoreStartupTime: (accepted, checked on its own): one step of the start-up; 0x0054bb3d uses no result.",
+      "in": []
+    },
+    "0x0054beac": {
+      "evidence": "SysInfo_QueryCpuRamAndOsVersion: SysInfo_QueryCpuRamAndOsVersion: (accepted, checked on its own): one step of the start-up; 0x0054bb3d uses no result. The registers in its own specification only pass through.",
+      "in": []
+    },
+    "0x005372de": {
+      "evidence": "DebugLog_OpenGp3logTxt: DebugLog_OpenGp3logTxt: (accepted, checked on its own): one step of the start-up; 0x0054bb3d uses no result.",
+      "in": []
+    },
+    "0x0054bf31": {
+      "evidence": "DebugLog_WriteCmdLineAndProcessorType: DebugLog_WriteCmdLineAndProcessorType: (accepted, checked on its own): one step of the start-up; 0x0054bb3d uses no result. The registers in its own specification only pass through.",
+      "in": []
+    },
+    "0x0054c746": {
+      "evidence": "SpeedTest_MeasureMachineSpeedAtStartup: SpeedTest_MeasureMachineSpeedAtStartup: (accepted, checked on its own): one step of the start-up; 0x0054bb3d uses no result.",
+      "in": []
+    },
+    "0x00537470": {
+      "evidence": "MemBlocks_InitAtStartup: MemBlocks_InitAtStartup: (accepted, checked on its own): one step of the start-up; 0x0054bb3d uses no result. The registers in its own specification only pass through.",
+      "in": []
+    },
+    "0x00538282": {
+      "evidence": "Hotlap_SetupBuffers: Hotlap_SetupBuffers: (accepted, checked on its own): one step of the start-up; 0x0054bb3d uses no result.",
+      "in": []
+    },
+    "0x00537e90": {
+      "evidence": "DataLog_Setup: DataLog_Setup: (accepted, checked on its own): one step of the start-up; 0x0054bb3d uses no result.",
+      "in": []
+    },
+    "0x0053871d": {
+      "evidence": "HandleHeap_InitCounterAndReset: HandleHeap_InitCounterAndReset: (accepted, checked on its own): one step of the start-up; 0x0054bb3d uses no result.",
+      "in": []
+    },
+    "0x00549d81": {
+      "evidence": "CopyRects_ResetList: CopyRects_ResetList: (accepted, checked on its own): one step of the start-up; 0x0054bb3d uses no result.",
+      "in": []
+    },
+    "0x00531af3": {
+      "evidence": "Gfx2D_RemovedInitStub_531af3: Gfx2D_RemovedInitStub_531af3: (accepted, checked on its own): one step of the start-up; 0x0054bb3d uses no result.",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00539ecc": {
+      "evidence": "MenuDraw_StartupInit_RetStub: MenuDraw_StartupInit_RetStub: (accepted, checked on its own): one step of the start-up; 0x0054bb3d uses no result.",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00541e38": {
+      "evidence": "ScreenFade_InitAtStartup_RetStub: ScreenFade_InitAtStartup_RetStub: (accepted, checked on its own): one step of the start-up; 0x0054bb3d uses no result.",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00528114": {
+      "evidence": "MenuAnim_ResetAllSlots: MenuAnim_ResetAllSlots: (accepted, checked on its own): one step of the start-up; 0x0054bb3d uses no result.",
+      "in": []
+    },
+    "0x00534a9a": {
+      "evidence": "JoyCal_ClearPromptLines_Thunk: JoyCal_ClearPromptLines_Thunk: (accepted, checked on its own): one step of the start-up; 0x0054bb3d uses no result.",
+      "in": []
+    },
+    "0x0053edda": {
+      "evidence": "MenuMouse_SetMouseAvailable: MenuMouse_SetMouseAvailable: (accepted, checked on its own): one step of the start-up; 0x0054bb3d uses no result.",
+      "in": []
+    },
+    "0x00527cd7": {
+      "evidence": "BmpBank_Init_RemovedStub_RetCF: BmpBank_Init_RemovedStub_RetCF: (accepted, checked on its own): one step of the start-up; 0x0054bb3d uses no result.",
+      "in": []
+    },
+    "0x00527f80": {
+      "evidence": "MenuBg_RemovedLoadBitmapStub_EAX: MenuBg_RemovedLoadBitmapStub_EAX: (accepted, checked on its own): one step of the start-up; 0x0054bb3d uses no result.",
+      "in": []
+    },
+    "0x00518a9a": {
+      "evidence": "Sound_BuildVolumeToDsDbTable: Sound_BuildVolumeToDsDbTable: (accepted, checked on its own): one step of the start-up; 0x0054bb3d uses no result.",
+      "in": []
+    },
+    "0x00504760": {
+      "evidence": "Bink_InitDone: Bink_InitDone: (accepted, checked on its own): one step of the start-up; 0x0054bb3d uses no result.",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0052f5f1": {
+      "evidence": "GState_LoadF1gstateSavAtStartup: GState_LoadF1gstateSavAtStartup: (accepted, checked on its own): one step of the start-up; 0x0054bb3d uses no result.",
+      "in": []
+    },
+    "0x00478120": {
+      "evidence": "GfxCfg_ApplyMenuToggleBytesAndSave: GfxCfg_ApplyMenuToggleBytesAndSave: (accepted, checked on its own): one step of the start-up; 0x0054bb3d uses no result.",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0052f922": {
+      "evidence": "Music_ForceVolumeZeroIfNoMusicSwitch: Music_ForceVolumeZeroIfNoMusicSwitch: (accepted, checked on its own): one step of the start-up; 0x0054bb3d uses no result.",
+      "in": []
+    },
+    "0x0054c164": {
+      "evidence": "Lang_SetDefaultControlSetAndSessionNames: Lang_SetDefaultControlSetAndSessionNames: (accepted, checked on its own): one step of the start-up; 0x0054bb3d uses no result.",
+      "in": []
+    },
+    "0x00507a20": {
+      "evidence": "FUN_00507a20: FUN_00507a20: (accepted, checked on its own): one step of the start-up; 0x0054bb3d uses no result.",
+      "in": []
+    },
+    "0x0054481f": {
+      "evidence": "PrinterMenu_UpdateForPrinterCount: PrinterMenu_UpdateForPrinterCount: (accepted, checked on its own): one step of the start-up; 0x0054bb3d uses no result.",
+      "in": []
+    },
+    "0x0054c159": {
+      "evidence": "Startup_ShowCopyrightBoxInsteadOfIntro: Startup_ShowCopyrightBoxInsteadOfIntro: (accepted, checked on its own): one step of the start-up; 0x0054bb3d uses no result. The registers in its own specification only pass through.",
+      "in": []
+    },
+    "0x005347f9": {
+      "evidence": "JoyMenu_DisableIfJoystickStuck: JoyMenu_DisableIfJoystickStuck: (accepted, checked on its own): one step of the start-up; 0x0054bb3d uses no result.",
+      "in": []
+    },
+    "0x0054e59e": {
+      "evidence": "Timer_QPC_InitFrequency_CF: Timer_QPC_InitFrequency_CF: (accepted, checked on its own): carry set without a performance counter.",
+      "in": [],
+      "out": {
+        "cf": [
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    "0x005370bd": {
+      "evidence": "CdDrive_FindCdRomAndSetCdPathLetter: CdDrive_FindCdRomAndSetCdPathLetter: (accepted, checked on its own): eax = 1 with the CD drive found.",
+      "in": [],
+      "out": {
+        "eax": [
+          0,
+          1
+        ]
+      }
+    },
+    "0x005369ae": {
+      "evidence": "CdDrive_AskInsertCdRetryCancel_RetEAX: CdDrive_AskInsertCdRetryCancel_RetEAX: (accepted, checked on its own): eax = 0 to try again.",
+      "in": [],
+      "out": {
+        "eax": [
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    "0x00509f00": {
+      "evidence": "F1AudioData_CreateObjects: F1AudioData_CreateObjects: (accepted, checked on its own): eax = 1 with sound.",
+      "in": [],
+      "out": {
+        "eax": [
+          0,
+          1
+        ]
+      }
+    },
+    "0x005ae9a0": {
+      "evidence": "FUN_005ae9a0: FUN_005ae9a0: (accepted, checked on its own): eax = 0 when the sound could not be started.",
+      "in": [],
+      "out": {
+        "eax": [
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    "0x0054642c": {
+      "evidence": "Text_WriteDecimal_EAX_ToEDI: Text_WriteDecimal_EAX_ToEDI: (accepted, checked on its own): writes the number eax at edi and moves edi behind it.",
+      "in": [
+        "edi"
+      ],
+      "out": {
+        "edi": [
+          "0x00823318",
+          "0x00823320"
+        ]
+      }
+    },
+    "0x00546256": {
+      "evidence": "Text_WriteHexDword_EAX_ToEDI: Text_WriteHexDword_EAX_ToEDI: (accepted, checked on its own): writes the number eax in hexadecimal at edi and moves edi behind it.",
+      "in": [
+        "edi"
+      ],
+      "out": {
+        "edi": [
+          "0x00823318",
+          "0x00823320"
+        ]
+      }
+    },
+    "0x005c87a0": {
+      "evidence": "Input_NotifyKeyRecord: (accepted, checked on its own): thiscall(0 arguments), ret 0x0; tells the list of the object that its record changed.",
+      "in": [
+        "ecx"
+      ],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0,
+          1
+        ]
+      }
+    },
+    "0x005c8740": {
+      "evidence": "FUN_005c8740: (accepted, checked on its own): thiscall(1 arguments), ret 0x4; (record) replaces the record of the object; eax = the result of ReleaseMutex.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "ptr:28"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          1,
+          0
+        ]
+      }
+    },
+    "0x005bd310": {
+      "evidence": "FUN_005bd310: (accepted, checked on its own): thiscall(1 arguments), ret 0x4; (record) passes it on to 0x005c8740.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "ptr:28"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          1,
+          0
+        ]
+      }
+    },
+    "0x005b7900": {
+      "evidence": "FUN_005b7900: (accepted, checked on its own): thiscall(1 arguments), ret 0x4; (record) passes it on to 0x005bd310.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "ptr:28"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          1,
+          0
+        ]
+      }
+    },
+    "0x005c8b70": {
+      "evidence": "FUN_005c8b70: (accepted, checked on its own): thiscall(1 arguments), ret 0x4; (&event) writes the event, five words, and returns its address.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "out"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          "arg1"
+        ]
+      },
+      "writes": [
+        {
+          "base": "arg1",
+          "off": 0,
+          "type": "u32",
+          "values": [
+            0,
+            1,
+            "0x12345678"
+          ]
+        },
+        {
+          "base": "arg1",
+          "off": 4,
+          "type": "u32",
+          "values": [
+            0,
+            1,
+            "0x12345678"
+          ]
+        },
+        {
+          "base": "arg1",
+          "off": 8,
+          "type": "u32",
+          "values": [
+            0,
+            1,
+            "0x12345678"
+          ]
+        },
+        {
+          "base": "arg1",
+          "off": 12,
+          "type": "u32",
+          "values": [
+            0,
+            1,
+            "0x12345678"
+          ]
+        },
+        {
+          "base": "arg1",
+          "off": 16,
+          "type": "u32",
+          "values": [
+            0,
+            1,
+            "0x12345678"
+          ]
+        }
+      ]
+    },
+    "0x0050a0a0": {
+      "evidence": "FUN_0050a0a0: (accepted, checked on its own): thiscall(0 arguments), ret 0x0; the constructor returns this.",
+      "in": [
+        "ecx"
+      ],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          "ecx"
+        ]
+      }
+    },
+    "0x005d9540": {
+      "evidence": "FUN_005d9540: (accepted, checked on its own): thiscall(0 arguments), ret 0x0; sets the picture of the mirrors up.",
+      "in": [
+        "ecx"
+      ],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005560cc": {
+      "evidence": "TrackBuild_BuildSegmentArray_3Pass: (accepted, checked on its own): builds the track segments from the commands at esi into edi; returns both behind the last one. ecx, edx and ebp only pass through.",
+      "in": [
+        "esi",
+        "edi"
+      ],
+      "out": {
+        "eax": [
+          "0x1100cc",
+          0,
+          "0xffff0000"
+        ],
+        "ebx": [
+          "0x2200cc",
+          0,
+          "0xffff0007"
+        ],
+        "ecx": [
+          "0x3300cc",
+          0,
+          "0xffff000e"
+        ],
+        "edx": [
+          "0x4400cc",
+          0,
+          "0xffff0015"
+        ],
+        "esi": [
+          "0x00a20000",
+          "0x00a20400",
+          "0x00a21234"
+        ],
+        "edi": [
+          "edi+0x1080",
+          "edi+0x3700",
+          "edi+0x19c80"
+        ],
+        "ebp": [
+          "0x7700cc",
+          0,
+          "0xffff002a"
+        ]
+      },
+      "keeps": [],
+      "writes": [
+        {
+          "addr": "0x008705e8",
+          "type": "u16",
+          "values": [
+            12,
+            40,
+            300,
+            1600
+          ]
+        },
+        {
+          "addr": "0x00871c80",
+          "type": "u32",
+          "values": [
+            0,
+            3,
+            "0x40"
+          ]
+        }
+      ]
+    },
+    "0x00557587": {
+      "evidence": "TrackProfile_FillNextKeyIndices_CFring: (accepted, checked on its own): fills the numbers of the next keys; the carry selects the ring.",
+      "in": [
+        "cf"
+      ],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0055a4fc": {
+      "evidence": "TrackHdr_ReadList12_ESI: (accepted, checked on its own): reads the list behind the header at esi.",
+      "in": [
+        "esi"
+      ],
+      "out": {
+        "eax": [
+          "0x1104fc",
+          0,
+          "0xffff0000"
+        ],
+        "ebx": [
+          "0x2204fc",
+          0,
+          "0xffff0007"
+        ],
+        "ecx": [
+          "0x3304fc",
+          0,
+          "0xffff000e"
+        ],
+        "edx": [
+          "0x4404fc",
+          0,
+          "0xffff0015"
+        ],
+        "esi": [
+          "0x00a20000",
+          "0x00a20400",
+          "0x00a21234"
+        ]
+      },
+      "keeps": [
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0040abc1": {
+      "evidence": "RacingLine_BuildIntoSegments_FromTrackData_ESI: (accepted, checked on its own): builds the racing line from the commands at esi; eax = their end.",
+      "in": [
+        "esi"
+      ],
+      "out": {
+        "eax": [
+          "0x00a20000",
+          "0x00a20400",
+          "0x00a21234"
+        ]
+      },
+      "keeps": [
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0055ab0e": {
+      "evidence": "TrackCam_ParseCameraRecords_ESI: (accepted, checked on its own): reads the camera records at esi.",
+      "in": [
+        "esi"
+      ],
+      "out": {
+        "eax": [
+          "0x110b0e",
+          0,
+          "0xffff0000"
+        ],
+        "ebx": [
+          "0x220b0e",
+          0,
+          "0xffff0007"
+        ],
+        "edx": [
+          "0x330b0e",
+          0,
+          "0xffff000e"
+        ],
+        "esi": [
+          "0x00a20000",
+          "0x00a20400",
+          "0x00a21234"
+        ],
+        "edi": [
+          "0x550b0e",
+          0,
+          "0xffff001c"
+        ]
+      },
+      "keeps": [
+        "ecx",
+        "ebp"
+      ]
+    },
+    "0x0055acb9": {
+      "evidence": "TrackData_ReadBytes16TwiceToNoReaderTables_ESI: (accepted, checked on its own): reads bytes at esi.",
+      "in": [
+        "esi"
+      ],
+      "out": {
+        "eax": [
+          "0x110cb9",
+          0,
+          "0xffff0000"
+        ],
+        "ebx": [
+          "0x220cb9",
+          0,
+          "0xffff0007"
+        ],
+        "ecx": [
+          "0x330cb9",
+          0,
+          "0xffff000e"
+        ],
+        "esi": [
+          "0x00a20000",
+          "0x00a20400",
+          "0x00a21234"
+        ],
+        "edi": [
+          "0x550cb9",
+          0,
+          "0xffff001c"
+        ]
+      },
+      "keeps": [
+        "edx",
+        "ebp"
+      ]
+    },
+    "0x005596fd": {
+      "evidence": "PitLane_PrepareBuildFromEntryJoin: (accepted, checked on its own): prepares the pit lane from the join; moves the segment counters of the main track.",
+      "in": [],
+      "out": {
+        "eax": [
+          "0x1106fd",
+          0,
+          "0xffff0000"
+        ],
+        "ebx": [
+          "0x2206fd",
+          0,
+          "0xffff0007"
+        ],
+        "ecx": [
+          "0x3306fd",
+          0,
+          "0xffff000e"
+        ],
+        "edx": [
+          "0x4406fd",
+          0,
+          "0xffff0015"
+        ],
+        "esi": [
+          "0x5506fd",
+          0,
+          "0xffff001c"
+        ]
+      },
+      "keeps": [
+        "edi",
+        "ebp"
+      ],
+      "writes": [
+        {
+          "addr": "0x008705e8",
+          "type": "u16",
+          "values": [
+            0,
+            12,
+            1500
+          ]
+        },
+        {
+          "addr": "0x00866f04",
+          "type": "u32",
+          "values": [
+            "0x895420",
+            "0x897aa0",
+            "0x8ae020",
+            "0x915220"
+          ]
+        }
+      ]
+    },
+    "0x0055acf0": {
+      "evidence": "TrackFeatGen_ResetAllStates: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "out": {
+        "ebx": [
+          "0x110cf0",
+          0,
+          "0xffff0000"
+        ],
+        "ecx": [
+          "0x220cf0",
+          0,
+          "0xffff0007"
+        ]
+      },
+      "keeps": [
+        "eax",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00559008": {
+      "evidence": "TrackTex_CopyDefaultTexRecords: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00553f31": {
+      "evidence": "Light_RecalcSunVectorsIfAngleChanged: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "out": {
+        "eax": [
+          "0x110f31",
+          0,
+          "0xffff0000"
+        ],
+        "edx": [
+          "0x220f31",
+          0,
+          "0xffff0007"
+        ],
+        "ebp": [
+          "0x330f31",
+          0,
+          "0xffff000e"
+        ]
+      },
+      "keeps": [
+        "ebx",
+        "ecx",
+        "esi",
+        "edi"
+      ]
+    },
+    "0x0040cd8b": {
+      "evidence": "TrackCfg_LoadForCurrentTrack: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0055753f": {
+      "evidence": "TrackProfile_AddRingClosingKeyCopyOfKey0: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00557dc7": {
+      "evidence": "TrackSeg_CalcLastMainSegHorizLength: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "out": {
+        "eax": [
+          "0x110dc7",
+          0,
+          "0xffff0000"
+        ],
+        "ebx": [
+          "0x220dc7",
+          0,
+          "0xffff0007"
+        ],
+        "edx": [
+          "0x330dc7",
+          0,
+          "0xffff000e"
+        ],
+        "edi": [
+          "0x440dc7",
+          0,
+          "0xffff0015"
+        ]
+      },
+      "keeps": [
+        "ecx",
+        "esi",
+        "ebp"
+      ]
+    },
+    "0x00559411": {
+      "evidence": "TrackJoin_CalcClosingErrorEndToTarget: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "out": {
+        "eax": [
+          "0x110411",
+          0,
+          "0xffff0000"
+        ],
+        "ebx": [
+          "0x220411",
+          0,
+          "0xffff0007"
+        ],
+        "ecx": [
+          "0x330411",
+          0,
+          "0xffff000e"
+        ],
+        "edi": [
+          "0x440411",
+          0,
+          "0xffff0015"
+        ]
+      },
+      "keeps": [
+        "edx",
+        "esi",
+        "ebp"
+      ]
+    },
+    "0x00559560": {
+      "evidence": "TrackJoin_SpreadClosingErrorIfRelativeMode: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "out": {
+        "eax": [
+          "0x110560",
+          0,
+          "0xffff0000"
+        ],
+        "ebx": [
+          "0x220560",
+          0,
+          "0xffff0007"
+        ],
+        "ecx": [
+          "0x330560",
+          0,
+          "0xffff000e"
+        ],
+        "edx": [
+          "0x440560",
+          0,
+          "0xffff0015"
+        ],
+        "esi": [
+          "0x550560",
+          0,
+          "0xffff001c"
+        ],
+        "edi": [
+          "0x660560",
+          0,
+          "0xffff0023"
+        ],
+        "ebp": [
+          "0x770560",
+          0,
+          "0xffff002a"
+        ]
+      },
+      "keeps": []
+    },
+    "0x005593ae": {
+      "evidence": "TrackJoin_ClearBits80_40BeforeLastAndMarkTarget: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "out": {
+        "eax": [
+          "0x1103ae",
+          0,
+          "0xffff0000"
+        ],
+        "ebx": [
+          "0x2203ae",
+          0,
+          "0xffff0007"
+        ],
+        "edx": [
+          "0x3303ae",
+          0,
+          "0xffff000e"
+        ],
+        "edi": [
+          "0x4403ae",
+          0,
+          "0xffff0015"
+        ]
+      },
+      "keeps": [
+        "ecx",
+        "esi",
+        "ebp"
+      ]
+    },
+    "0x0055a889": {
+      "evidence": "TrackSeg20_SpreadSeg16From3C_Forward: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0055a91f": {
+      "evidence": "TrackSeg20_SpreadSeg17From3C_Backward: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0040afb2": {
+      "evidence": "Timing_PlaceLapAndSplitLines: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0055a9b5": {
+      "evidence": "TrackSeg_MarkMainFirstSegNodeFlag92_8: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "out": {
+        "ebx": [
+          "0x1109b5",
+          0,
+          "0xffff0000"
+        ]
+      },
+      "keeps": [
+        "eax",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0055482b": {
+      "evidence": "TrackSeg_CopyMainRingGuardSegs: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "out": {
+        "ecx": [
+          "0x11082b",
+          0,
+          "0xffff0000"
+        ],
+        "esi": [
+          "0x22082b",
+          0,
+          "0xffff0007"
+        ],
+        "edi": [
+          "0x33082b",
+          0,
+          "0xffff000e"
+        ]
+      },
+      "keeps": [
+        "eax",
+        "ebx",
+        "edx",
+        "ebp"
+      ]
+    },
+    "0x005561d3": {
+      "evidence": "PitLane_SetSeg48SideBitsByZoneAndMarks96_97: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00554817": {
+      "evidence": "TrackJoin_CopyTargetSegOverEndSeg: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "out": {
+        "ecx": [
+          "0x110817",
+          0,
+          "0xffff0000"
+        ],
+        "esi": [
+          "0x220817",
+          0,
+          "0xffff0007"
+        ],
+        "edi": [
+          "0x330817",
+          0,
+          "0xffff000e"
+        ]
+      },
+      "keeps": [
+        "eax",
+        "ebx",
+        "edx",
+        "ebp"
+      ]
+    },
+    "0x005593ef": {
+      "evidence": "PitLane_ClearBits80_40AtFirstSeg: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "out": {
+        "eax": [
+          "0x1103ef",
+          0,
+          "0xffff0000"
+        ],
+        "edx": [
+          "0x2203ef",
+          0,
+          "0xffff0007"
+        ]
+      },
+      "keeps": [
+        "ebx",
+        "ecx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0040b060": {
+      "evidence": "Timing_MarkPitLaneLapLineSegs: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0055a9c3": {
+      "evidence": "TrackSeg_MarkPitJunctionNodesFlag92_8: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "out": {
+        "ebx": [
+          "0x1109c3",
+          0,
+          "0xffff0000"
+        ]
+      },
+      "keeps": [
+        "eax",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00559571": {
+      "evidence": "PitLane_CopyMainSegBeforeEntryJoinToGuard: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "out": {
+        "ecx": [
+          "0x110571",
+          0,
+          "0xffff0000"
+        ],
+        "esi": [
+          "0x220571",
+          0,
+          "0xffff0007"
+        ],
+        "edi": [
+          "0x330571",
+          0,
+          "0xffff000e"
+        ]
+      },
+      "keeps": [
+        "eax",
+        "ebx",
+        "edx",
+        "ebp"
+      ]
+    },
+    "0x00559591": {
+      "evidence": "PitLane_MatchEndSegsToJoinSegs: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "out": {
+        "eax": [
+          "0x110591",
+          0,
+          "0xffff0000"
+        ],
+        "ebx": [
+          "0x220591",
+          0,
+          "0xffff0007"
+        ],
+        "edi": [
+          "0x330591",
+          0,
+          "0xffff000e"
+        ]
+      },
+      "keeps": [
+        "ecx",
+        "edx",
+        "esi",
+        "ebp"
+      ]
+    },
+    "0x0055a9f8": {
+      "evidence": "PitLane_CalcMainPerPitSegRatio: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "out": {
+        "eax": [
+          "0x1109f8",
+          0,
+          "0xffff0000"
+        ],
+        "ecx": [
+          "0x2209f8",
+          0,
+          "0xffff0007"
+        ],
+        "edx": [
+          "0x3309f8",
+          0,
+          "0xffff000e"
+        ],
+        "edi": [
+          "0x4409f8",
+          0,
+          "0xffff0015"
+        ]
+      },
+      "keeps": [
+        "ebx",
+        "esi",
+        "ebp"
+      ]
+    },
+    "0x005599c3": {
+      "evidence": "PitLink_BuildMainPitSeg44Links: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00559c37": {
+      "evidence": "PitLink_FindZoneMainSegsAndMarkPitRoadSegs: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0040adc2": {
+      "evidence": "PitLane_MarkPitJoinZoneSegFlags: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00559b91": {
+      "evidence": "PitBox_MarkBits8_9AtFirstBoxPlus27Segs: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "out": {
+        "eax": [
+          "0x110b91",
+          0,
+          "0xffff0000"
+        ],
+        "edi": [
+          "0x220b91",
+          0,
+          "0xffff0007"
+        ]
+      },
+      "keeps": [
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "ebp"
+      ]
+    },
+    "0x0055aa77": {
+      "evidence": "PitLane_SetBoxAreaFromMarks96_97Clamped: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "out": {
+        "eax": [
+          "0x110a77",
+          0,
+          "0xffff0000"
+        ]
+      },
+      "keeps": [
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0055aaa6": {
+      "evidence": "PitBox_MarkBoxSegObjectsAndRandomTeamValues: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00558cf6": {
+      "evidence": "PitMarks_SetDefaultsForUnreadSegPtrs: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "out": {
+        "eax": [
+          "0x110cf6",
+          0,
+          "0xffff0000"
+        ],
+        "edx": [
+          "0x220cf6",
+          0,
+          "0xffff0007"
+        ]
+      },
+      "keeps": [
+        "ebx",
+        "ecx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005560b5": {
+      "evidence": "FlagPost_ClearTable: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "out": {
+        "ebx": [
+          "0x1100b5",
+          0,
+          "0xffff0000"
+        ]
+      },
+      "keeps": [
+        "eax",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00555903": {
+      "evidence": "TrackSeg_CalcBoundaryAndCornerDataAllSegs: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00555b28": {
+      "evidence": "TrackSeg_CalcLineAnglesAllSegs: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0055652b": {
+      "evidence": "TrackFeat_SelectBits9_8_MainAndPitSegs: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005565bf": {
+      "evidence": "TrackFeat_AssertBitPairsExclusive_MainAndPitSegs: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005551e9": {
+      "evidence": "TrackShade_PrecalcMainTrackAndPitLane: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0051efa6": {
+      "evidence": "StartLights_SetLampTexturesByLitCount: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00550dbf": {
+      "evidence": "PitLine_CalcZoneEndPoints_NoReader: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005547e6": {
+      "evidence": "PitLane_MarkApproachSegsBeforePitEntry: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "out": {
+        "eax": [
+          "0x1107e6",
+          0,
+          "0xffff0000"
+        ],
+        "ecx": [
+          "0x2207e6",
+          0,
+          "0xffff0007"
+        ],
+        "edi": [
+          "0x3307e6",
+          0,
+          "0xffff000e"
+        ]
+      },
+      "keeps": [
+        "ebx",
+        "edx",
+        "esi",
+        "ebp"
+      ]
+    },
+    "0x0055b806": {
+      "evidence": "TrackTex_CalcTileRepeatBits_AllSegs: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x004bcb50": {
+      "evidence": "D3D_DesignateDryTrackAreas: D3D_DesignateDryTrackAreas: (accepted, checked on its own): cdecl().",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0040cdc3": {
+      "evidence": "TrackCfg_ApplySegDataAfterTrackBuild: (accepted, checked on its own): a step of the track set-up; no register input.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005b5050": {
+      "evidence": "FUN_005b5050: (accepted, checked on its own): thiscall(4 arguments), ret 0x10; (device, input, engine, software) keeps them and starts the input.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 16,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0,
+          1
+        ]
+      }
+    },
+    "0x005b57d0": {
+      "evidence": "FUN_005b57d0: (accepted, checked on its own): thiscall(3 arguments), ret 0xc; the constructor returns this.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 12,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          "ecx"
+        ]
+      }
+    },
+    "0x005b73b0": {
+      "evidence": "FUN_005b73b0: FUN_005b73b0: (accepted, checked on its own): stdcall(first, second) sets the sound volumes.",
+      "in": [],
+      "args": [
+        "u32",
+        "u32"
+      ],
+      "pop": 8,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005b7390": {
+      "evidence": "FUN_005b7390: (accepted, checked on its own): thiscall(2 arguments), ret 0x8; (first, second) sets the music volumes.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32"
+      ],
+      "pop": 8,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005b5bc0": {
+      "evidence": "Menu_Load: (accepted, checked on its own): thiscall(4 arguments), ret 0x10; Menu_Load(number, ...) loads the menu.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 16,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0,
+          1
+        ]
+      }
+    },
+    "0x005b6ee0": {
+      "evidence": "FUN_005b6ee0: (accepted, checked on its own): thiscall(4 arguments), ret 0x10; (menu, 0, 0, 0) opens it.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 16,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0,
+          1
+        ]
+      }
+    },
+    "0x0053257c": {
+      "evidence": "NetLink_CopyConnectedToLinkedGameFlag: (accepted, checked on its own): copies a flag; no register changes.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00530ba4": {
+      "evidence": "GfxCalib_IsRecord0Untested_RetEAX: (accepted, checked on its own): eax = 1 when the first record has no test yet.",
+      "in": [],
+      "out": {
+        "eax": [
+          0,
+          1,
+          1
+        ]
+      },
+      "keeps": [
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x004126bc": {
+      "evidence": "Math_Reciprocal16_Rounded_B: (accepted, checked on its own): eax = the reciprocal of eax.",
+      "in": [
+        "eax"
+      ],
+      "out": {
+        "eax": [
+          8,
+          "0x3c",
+          "0x10000"
+        ]
+      },
+      "keeps": [
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005b4650": {
+      "evidence": "FUN_005b4650: FUN_005b4650: (accepted, checked on its own): cdecl(list number) empties the list.",
+      "in": [],
+      "args": [
+        "u32"
+      ],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x004fe340": {
+      "evidence": "FUN_004fe340: FUN_004fe340: (accepted, checked on its own): stdcall(list, record, row) fills a row of the list.",
+      "in": [],
+      "args": [
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 12,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x004531d0": {
+      "evidence": "FUN_004531d0: FUN_004531d0: (accepted, checked on its own): cdecl(&corners, &a, &b, &c, &d) works the plane of a triangle out.",
+      "in": [],
+      "args": [
+        "ptr:8",
+        "u32",
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "writes": [
+        {
+          "base": "arg2",
+          "type": "f32",
+          "values": [
+            0.0,
+            1.0,
+            -0.5
+          ]
+        },
+        {
+          "base": "arg3",
+          "type": "f32",
+          "values": [
+            0.0,
+            1.0,
+            -0.5
+          ]
+        },
+        {
+          "base": "arg4",
+          "type": "f32",
+          "values": [
+            0.0,
+            1.0,
+            -0.5
+          ]
+        },
+        {
+          "base": "arg5",
+          "type": "f32",
+          "values": [
+            0.0,
+            1.0,
+            -0.5
+          ]
+        }
+      ]
+    },
+    "0x0054e615": {
+      "evidence": "Timer_QPC_StoreStartCount: (accepted, checked on its own): stores the start count; no register changes.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0054e6f7": {
+      "evidence": "Timer_QPC_ElapsedSinceStart_PitMicrosec_RetEAX: (accepted, checked on its own): eax = the time since the start count.",
+      "in": [],
+      "out": {
+        "eax": [
+          0,
+          1,
+          "0x12345"
+        ]
+      },
+      "keeps": [
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0054c82f": {
+      "evidence": "SpeedTest_CpuBenchBody: (accepted, checked on its own): a round of arithmetic on registers and on 0x00822300; esi and edi pass through it.",
+      "in": [
+        "esi",
+        "edi"
+      ],
+      "out": {
+        "eax": [
+          "0x11082f",
+          0,
+          "0xffff0000"
+        ],
+        "ebx": [
+          "0x22082f",
+          0,
+          "0xffff0007"
+        ],
+        "ecx": [
+          "0x33082f",
+          0,
+          "0xffff000e"
+        ],
+        "edx": [
+          "0x44082f",
+          0,
+          "0xffff0015"
+        ],
+        "esi": [
+          "0x55082f",
+          0,
+          "0xffff001c"
+        ]
+      },
+      "keeps": [
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005a48f4": {
+      "evidence": "jmp [0x005f0220]: kernel32 ReadFile (handle, buffer, size, &read, overlapped), stdcall. The header it delivers is the archive's: an identification of 0x1c bytes and the number of bitmaps.",
+      "in": [],
+      "args": [
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 20,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "outcomes": [
+        {
+          "eax": 1,
+          "writes": [
+            {
+              "base": "arg2",
+              "off": 0,
+              "type": "u32",
+              "values": [
+                "0x736148a9"
+              ]
+            },
+            {
+              "base": "arg2",
+              "off": 4,
+              "type": "u32",
+              "values": [
+                "0x206f7262"
+              ]
+            },
+            {
+              "base": "arg2",
+              "off": 8,
+              "type": "u32",
+              "values": [
+                "0x20746e49"
+              ]
+            },
+            {
+              "base": "arg2",
+              "off": 12,
+              "type": "u32",
+              "values": [
+                "0x65472026"
+              ]
+            },
+            {
+              "base": "arg2",
+              "off": 16,
+              "type": "u32",
+              "values": [
+                "0x2066666f"
+              ]
+            },
+            {
+              "base": "arg2",
+              "off": 20,
+              "type": "u32",
+              "values": [
+                "0x6d617243"
+              ]
+            },
+            {
+              "base": "arg2",
+              "off": 24,
+              "type": "u32",
+              "values": [
+                "0x646e6f6d"
+              ]
+            },
+            {
+              "base": "arg2",
+              "off": 28,
+              "type": "u32",
+              "values": [
+                2
+              ]
+            },
+            {
+              "base": "arg4",
+              "type": "u32",
+              "values": [
+                "0x20"
+              ]
+            }
+          ]
+        },
+        {
+          "eax": 1,
+          "writes": [
+            {
+              "base": "arg2",
+              "off": 0,
+              "type": "u32",
+              "values": [
+                "0x736148a9"
+              ]
+            },
+            {
+              "base": "arg2",
+              "off": 4,
+              "type": "u32",
+              "values": [
+                "0x206f7262"
+              ]
+            },
+            {
+              "base": "arg2",
+              "off": 8,
+              "type": "u32",
+              "values": [
+                "0x20746e49"
+              ]
+            },
+            {
+              "base": "arg2",
+              "off": 12,
+              "type": "u32",
+              "values": [
+                "0x65472026"
+              ]
+            },
+            {
+              "base": "arg2",
+              "off": 16,
+              "type": "u32",
+              "values": [
+                "0x2066666f"
+              ]
+            },
+            {
+              "base": "arg2",
+              "off": 20,
+              "type": "u32",
+              "values": [
+                "0x6d617243"
+              ]
+            },
+            {
+              "base": "arg2",
+              "off": 24,
+              "type": "u32",
+              "values": [
+                "0x646e6f6d"
+              ]
+            },
+            {
+              "base": "arg2",
+              "off": 28,
+              "type": "u32",
+              "values": [
+                2
+              ]
+            },
+            {
+              "base": "arg4",
+              "type": "u32",
+              "values": [
+                "0x20"
+              ]
+            }
+          ]
+        },
+        {
+          "eax": 1,
+          "writes": [
+            {
+              "base": "arg2",
+              "off": 0,
+              "type": "u32",
+              "values": [
+                "0x736148a9"
+              ]
+            },
+            {
+              "base": "arg2",
+              "off": 4,
+              "type": "u32",
+              "values": [
+                "0x206f7262"
+              ]
+            },
+            {
+              "base": "arg2",
+              "off": 8,
+              "type": "u32",
+              "values": [
+                "0x20746e49"
+              ]
+            },
+            {
+              "base": "arg2",
+              "off": 12,
+              "type": "u32",
+              "values": [
+                "0x65472026"
+              ]
+            },
+            {
+              "base": "arg2",
+              "off": 16,
+              "type": "u32",
+              "values": [
+                "0x2066666f"
+              ]
+            },
+            {
+              "base": "arg2",
+              "off": 20,
+              "type": "u32",
+              "values": [
+                "0x6d617243"
+              ]
+            },
+            {
+              "base": "arg2",
+              "off": 24,
+              "type": "u32",
+              "values": [
+                "0x646e6f6d"
+              ]
+            },
+            {
+              "base": "arg2",
+              "off": 28,
+              "type": "u32",
+              "values": [
+                2
+              ]
+            },
+            {
+              "base": "arg4",
+              "type": "u32",
+              "values": [
+                "0x30"
+              ]
+            }
+          ]
+        },
+        {
+          "eax": 1,
+          "writes": [
+            {
+              "base": "arg2",
+              "off": 0,
+              "type": "u32",
+              "values": [
+                "0x736148a9"
+              ]
+            },
+            {
+              "base": "arg2",
+              "off": 4,
+              "type": "u32",
+              "values": [
+                "0x206f7262"
+              ]
+            },
+            {
+              "base": "arg2",
+              "off": 8,
+              "type": "u32",
+              "values": [
+                "0x20746e49"
+              ]
+            },
+            {
+              "base": "arg2",
+              "off": 12,
+              "type": "u32",
+              "values": [
+                "0x65472026"
+              ]
+            },
+            {
+              "base": "arg2",
+              "off": 16,
+              "type": "u32",
+              "values": [
+                "0x2066666f"
+              ]
+            },
+            {
+              "base": "arg2",
+              "off": 20,
+              "type": "u32",
+              "values": [
+                "0x6d617243"
+              ]
+            },
+            {
+              "base": "arg2",
+              "off": 24,
+              "type": "u32",
+              "values": [
+                "0x646e6f6d"
+              ]
+            },
+            {
+              "base": "arg2",
+              "off": 28,
+              "type": "u32",
+              "values": [
+                2
+              ]
+            },
+            {
+              "base": "arg4",
+              "type": "u32",
+              "values": [
+                "0x30"
+              ]
+            }
+          ]
+        },
+        {
+          "eax": 1,
+          "writes": [
+            {
+              "base": "arg2",
+              "off": 0,
+              "type": "u32",
+              "values": [
+                "0x736148a9"
+              ]
+            },
+            {
+              "base": "arg2",
+              "off": 4,
+              "type": "u32",
+              "values": [
+                "0x206f7262"
+              ]
+            },
+            {
+              "base": "arg2",
+              "off": 8,
+              "type": "u32",
+              "values": [
+                "0x20746e49"
+              ]
+            },
+            {
+              "base": "arg2",
+              "off": 12,
+              "type": "u32",
+              "values": [
+                "0x65472026"
+              ]
+            },
+            {
+              "base": "arg2",
+              "off": 16,
+              "type": "u32",
+              "values": [
+                "0x2066666f"
+              ]
+            },
+            {
+              "base": "arg2",
+              "off": 20,
+              "type": "u32",
+              "values": [
+                "0x6d617243"
+              ]
+            },
+            {
+              "base": "arg2",
+              "off": 24,
+              "type": "u32",
+              "values": [
+                "0x656e6f6d"
+              ]
+            },
+            {
+              "base": "arg2",
+              "off": 28,
+              "type": "u32",
+              "values": [
+                2
+              ]
+            },
+            {
+              "base": "arg4",
+              "type": "u32",
+              "values": [
+                "0x20"
+              ]
+            }
+          ]
+        },
+        {
+          "eax": 0,
+          "writes": [
+            {
+              "base": "arg4",
+              "type": "u32",
+              "values": [
+                0,
+                "0x20"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "0x005a48b2": {
+      "evidence": "FUN_005a48b2: jmp to kernel32 GetLastError: eax = the error.",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0,
+          5,
+          "0x26"
+        ]
+      }
+    },
+    "0x005a4930": {
+      "evidence": "FUN_005a4930: jmp to kernel32 DebugBreak: an exception without a debugger; the code goes on behind it.",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0051c977": {
+      "evidence": "NoiseTex_CalcPixel_Unused: NoiseTex_CalcPixel_Unused: (accepted, checked on its own): one pixel from the line ebp, the column esi and the shade ecx; eax = the pixel. It saves edx.",
+      "in": [
+        "ebp"
+      ],
+      "keeps": [
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          "0x6f",
+          "0x87",
+          "0x7a"
+        ]
+      }
+    },
+    "0x005baee0": {
+      "evidence": "FUN_005baee0: (accepted, checked on its own): thiscall(1 arguments), ret 0x4; (number) tells whether the text may be shown: al, the rest of eax is not set.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          "0xbad100",
+          "0xbad101",
+          "0xbad1ff"
+        ]
+      }
+    },
+    "0x005be0e0": {
+      "evidence": "FUN_005be0e0: (accepted, checked on its own): thiscall(0 arguments), ret 0x0; releases the pictures of the text.",
+      "in": [
+        "ecx"
+      ],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005bd540": {
+      "evidence": "FUN_005bd540: (accepted, checked on its own): thiscall(0 arguments), ret 0x0; draws the text into its picture; st0 = a width.",
+      "in": [
+        "ecx"
+      ],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "st0": [
+          0.0,
+          12.5
+        ]
+      }
+    },
+    "0x005c3aa0": {
+      "evidence": "FUN_005c3aa0: (accepted, checked on its own): thiscall(2 arguments), ret 0x8; (item, flag) starts the effect on the item.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32"
+      ],
+      "pop": 8,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005be310": {
+      "evidence": "FUN_005be310: (accepted, checked on its own): thiscall(1 arguments), ret 0x4; (0) works the place of the text out.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005785cd": {
+      "evidence": "D3DXCleanMesh: library code (stdcall, 5 arguments, ret 0x14); (mesh, adjacency, &out, adjacency out, &errors). This build refuses a call without an adjacency out (0x005785f2 to 0x00578662 returns 0x8876086c), as 0x004685a0 makes it; the good outcomes, the same mesh or a new one, are modelled all the same so that the code behind it is compared.",
+      "args": [
+        "u32",
+        "u32",
+        "out",
+        "u32",
+        "u32"
+      ],
+      "pop": 20,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "outcomes": [
+        {
+          "eax": 0,
+          "writes": [
+            {
+              "base": "arg3",
+              "type": "u32",
+              "values": [
+                "0xa30040"
+              ]
+            }
+          ]
+        },
+        {
+          "eax": 0,
+          "writes": [
+            {
+              "base": "arg3",
+              "type": "u32",
+              "values": [
+                "0xa30000"
+              ]
+            }
+          ]
+        },
+        {
+          "eax": 0,
+          "writes": [
+            {
+              "base": "arg3",
+              "type": "u32",
+              "values": [
+                "0xa30040"
+              ]
+            }
+          ]
+        },
+        {
+          "eax": "0x8876086c"
+        }
+      ]
+    },
+    "0x0057484f": {
+      "evidence": "D3DXGeneratePMesh: library code (stdcall, 7 arguments, ret 0x1c); (mesh, adjacency, attribute weights, vertex weights, least size, options, &out).",
+      "args": [
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "out"
+      ],
+      "pop": 28,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "outcomes": [
+        {
+          "eax": 0,
+          "writes": [
+            {
+              "base": "arg7",
+              "type": "u32",
+              "values": [
+                "0xa30080"
+              ]
+            }
+          ]
+        },
+        {
+          "eax": 0,
+          "writes": [
+            {
+              "base": "arg7",
+              "type": "u32",
+              "values": [
+                "0xa30080"
+              ]
+            }
+          ]
+        },
+        {
+          "eax": "0x8876086c"
+        }
+      ]
+    },
+    "0x00568dc2": {
+      "evidence": "ID3DXMesh::Release: library code (stdcall, 1 arguments, ret 0x4); slot 0x08 of 0x005f1aa8.",
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0,
+          1
+        ]
+      }
+    },
+    "0x00560fdc": {
+      "evidence": "ID3DXMesh::LockAttributeBuffer: library code (stdcall, 3 arguments, ret 0xc); (mesh, flags, &data), slot 0x58 of 0x005f1aa8.",
+      "args": [
+        "u32",
+        "u32",
+        "out"
+      ],
+      "pop": 12,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0
+        ]
+      },
+      "writes": [
+        {
+          "base": "arg3",
+          "type": "u32",
+          "values": [
+            "0x00a30100",
+            "0x00a30200"
+          ]
+        }
+      ]
+    },
+    "0x005610ea": {
+      "evidence": "ID3DXMesh::UnlockAttributeBuffer: library code (stdcall, 1 arguments, ret 0x4); slot 0x5c of 0x005f1aa8.",
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0
+        ]
+      }
+    },
+    "0x005738ff": {
+      "evidence": "ID3DXPMesh::OptimizeBaseLOD: library code (stdcall, 3 arguments, ret 0xc); (mesh, flags, face remap), slot 0x80 of 0x005f1ba0.",
+      "args": [
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 12,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0
+        ]
+      }
+    },
+    "0x0056e479": {
+      "evidence": "ID3DXPMesh::SetNumFaces: library code (stdcall, 2 arguments, ret 0x8); slot 0x60 of 0x005f1ba0.",
+      "args": [
+        "u32",
+        "u32"
+      ],
+      "pop": 8,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0
+        ]
+      }
+    },
+    "0x0056f132": {
+      "evidence": "ID3DXPMesh::SetNumVertices: library code (stdcall, 2 arguments, ret 0x8); slot 0x64 of 0x005f1ba0.",
+      "args": [
+        "u32",
+        "u32"
+      ],
+      "pop": 8,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0
+        ]
+      }
+    },
+    "0x0056a83a": {
+      "evidence": "ID3DXPMesh::GetMaxFaces: library code (stdcall, 1 arguments, ret 0x4); slot 0x68 of 0x005f1ba0.",
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          900,
+          12
+        ]
+      }
+    },
+    "0x0056a847": {
+      "evidence": "ID3DXPMesh::GetMinFaces: library code (stdcall, 1 arguments, ret 0x4); slot 0x6c of 0x005f1ba0.",
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          40,
+          2
+        ]
+      }
+    },
+    "0x0056a854": {
+      "evidence": "ID3DXPMesh::GetMaxVertices: library code (stdcall, 1 arguments, ret 0x4); slot 0x70 of 0x005f1ba0.",
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          700,
+          24
+        ]
+      }
+    },
+    "0x0056b236": {
+      "evidence": "ID3DXPMesh::GetMinVertices: library code (stdcall, 1 arguments, ret 0x4); slot 0x74 of 0x005f1ba0.",
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          30,
+          4
+        ]
+      }
+    },
+    "0x0048d600": {
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "evidence": "CarModels_CreateAll22: cdecl, two stack arguments (plain ret), no register input. It counts the cars it builds in 0x00a53a94 (0x0048d675, 0x0048d753) and stores each object in arrCars (0x0048d7dc). The caller reads both again. The model writes the count; the objects are the ones the spec already built in arrCars. Every one of ebx, esi, edi and ebp that the body writes is pushed first and popped before the return or tail jump.",
+      "args": [
+        "u32",
+        "u32"
+      ],
+      "writes": [
+        {
+          "addr": "0x00a53a94",
+          "type": "u32",
+          "values": [
+            0,
+            1,
+            2,
+            22
+          ]
+        }
+      ]
+    },
+    "0x0045e2d0": {
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "evidence": "Creates a render texture: thiscall on the render texture manager, ret 0x14, five arguments (width, height, colour format, depth format, flag); returns the cell index in eax (0x0045e443..0x0045e498), -1 when none could be made (0x0045e49b). Reached only inside the haze manager constructor 0x004a6560 and the video wall setup 0x004c6820. It restores +0x8ec of the texture manager (0x0045e41f). Every one of ebx, esi, edi and ebp that the body writes is pushed first and popped before the return.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 20,
+      "out": {
+        "eax": [
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    "0x004a2a00": {
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "evidence": "LoadEnvironmentMaps: cdecl, one argument, the .env path (mov eax, [esp+4] at 0x004a2a00). The caller reads no result and none of the globals it changes. Every one of ebx, esi, edi and ebp that the body writes is pushed first and popped before the return or tail jump.",
+      "args": [
+        "ptr:32"
+      ]
+    },
+    "0x004c6950": {
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "evidence": "Sets up the video walls of the track model given as the only cdecl argument. The caller reads no result and none of the globals it changes. Every one of ebx, esi, edi and ebp that the body writes is pushed first and popped before the return or tail jump.",
+      "args": [
+        "u32"
+      ]
+    },
+    "0x004798b0": {
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "evidence": "CGP4Lcd_Ctor: thiscall, ret 0xc, three arguments (engine, font manager, wheel model); returns this (mov eax, esi at 0x0047a814, esi = ecx). The caller only stores the pointer. Every one of ebx, esi, edi and ebp that the body writes is pushed first and popped before the return or tail jump.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 12,
+      "out": {
+        "eax": "ecx"
+      }
+    },
+    "0x0047f430": {
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "evidence": "CGP4SkyText constructor: thiscall, ret 8, two arguments; returns this (mov eax, esi at 0x0047faa6, esi = ecx). The caller only stores the pointer. Every one of ebx, esi, edi and ebp that the body writes is pushed first and popped before the return or tail jump.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32"
+      ],
+      "pop": 8,
+      "out": {
+        "eax": "ecx"
+      }
+    },
+    "0x0046d690": {
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "evidence": "FlagManager constructor: thiscall, ret 4, one argument; returns this (mov eax, esi at 0x0046de3e, esi = ecx). The caller only stores the pointer. Every one of ebx, esi, edi and ebp that the body writes is pushed first and popped before the return or tail jump.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "out": {
+        "eax": "ecx"
+      }
+    },
+    "0x00481810": {
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "evidence": "CGP4Vdu constructor: thiscall, ret 0xc, three arguments; returns this (mov eax, esi at 0x00481904, esi = ecx). The caller stores the pointer and passes it to 0x00482020. Every one of ebx, esi, edi and ebp that the body writes is pushed first and popped before the return or tail jump.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 12,
+      "out": {
+        "eax": "ecx"
+      }
+    },
+    "0x00482020": {
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "evidence": "Creates the Vdu's render texture: thiscall without stack arguments, plain ret; changes the object only. The caller reads no result. Every one of ebx, esi, edi and ebp that the body writes is pushed first and popped before the return or tail jump.",
+      "in": [
+        "ecx"
+      ]
+    },
+    "0x0048e0b0": {
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "evidence": "CarDynamicTexture constructor: thiscall, ret 0x1c, seven arguments; returns this (mov eax, ebp at 0x0048ebe8, ebp = ecx). The caller only stores the pointer. Every one of ebx, esi, edi and ebp that the body writes is pushed first and popped before the return or tail jump.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 28,
+      "out": {
+        "eax": "ecx"
+      }
+    },
+    "0x004af130": {
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "evidence": "CReflectedScene constructor: thiscall, ret 0x14, five arguments; returns this (mov eax, esi at 0x004af6e4, esi = ecx). The caller only stores the pointer. Every one of ebx, esi, edi and ebp that the body writes is pushed first and popped before the return or tail jump.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 20,
+      "out": {
+        "eax": "ecx"
+      }
+    },
+    "0x004c7d70": {
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "evidence": "CWeatherManager_Ctor: thiscall, ret 0x18, six arguments, the last the .wdt path; returns this (mov eax, edi at 0x004c7fd3, edi = ecx). The caller stores the pointer and only passes it on. Every one of ebx, esi, edi and ebp that the body writes is pushed first and popped before the return or tail jump.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "ptr:32"
+      ],
+      "pop": 24,
+      "out": {
+        "eax": "ecx"
+      }
+    },
+    "0x004c8070": {
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "evidence": "CWeatherManager_ApplyLightingParams: thiscall, ret 8; the first argument points to nine floats, the second is a flag. The caller reads no result. Every one of ebx, esi, edi and ebp that the body writes is pushed first and popped before the return or tail jump.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "ptr:36",
+        "u32"
+      ],
+      "pop": 8
+    },
+    "0x00494f10": {
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "evidence": "Extracts the special objects of the track: cdecl without arguments, plain ret, reads the globals. It may write 0x0064594c and 0x00a53aae, which the caller does not read afterwards (0x004969c4 is before the call, 0x00497c86 a store). Every one of ebx, esi, edi and ebp that the body writes is pushed first and popped before the return or tail jump."
+    },
+    "0x0045c950": {
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "evidence": "Builds the quad tree in ecx: thiscall, ret 8; arguments the model (0x0045c954) and the depth (0x0045c95c). The caller reads no result and none of the globals 0x009fb31c..0x009fb340 it sets. Every one of ebx, esi, edi and ebp that the body writes is pushed first and popped before the return or tail jump.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32"
+      ],
+      "pop": 8
+    },
+    "0x00495cb0": {
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "evidence": "D3D_LoadCockpit: cdecl without arguments, plain ret. Stores the new cockpit in 0x00a4fcc8 (0x00495d2f), which the caller reads again; in the model that is the cockpit the spec built there. Every one of ebx, esi, edi and ebp that the body writes is pushed first and popped before the return or tail jump."
+    },
+    "0x004526a0": {
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "evidence": "Loads the collision mesh named by its only argument (0x004526bf), ret 4; this in ecx. The caller reads no result. Every one of ebx, esi, edi and ebp that the body writes is pushed first and popped before the return or tail jump.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "ptr:32"
+      ],
+      "pop": 4
+    },
+    "0x0046ca60": {
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "evidence": "CrowdManager constructor: thiscall, ret 8, two arguments; returns this (mov eax, esi at 0x0046cb13, esi = ecx). The caller only stores the pointer. Every one of ebx, esi, edi and ebp that the body writes is pushed first and popped before the return or tail jump.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32"
+      ],
+      "pop": 8,
+      "out": {
+        "eax": "ecx"
+      }
+    },
+    "0x0046e060": {
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "evidence": "Builds the sky dome in ecx: thiscall, ret 0x10, four arguments (engine, 1, 0.0f, height). The caller reads no result. Every one of ebx, esi, edi and ebp that the body writes is pushed first and popped before the return or tail jump.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 16
+    },
+    "0x0051f36f": {
+      "evidence": "RainMap_UpdateCloudSurface_Bridge: pushal/popal around 0x0040c4c3, 0x0040c536 and 0x004c8d40, no arguments, plain ret. Its accepted reconstruction lists ebx as the only register input; popal restores every register.",
+      "in": [
+        "ebx"
+      ],
+      "keeps": [
+        "eax",
+        "ecx",
+        "edx",
+        "ebx",
+        "ebp",
+        "esi",
+        "edi"
+      ]
+    },
+    "0x00495d70": {
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "evidence": "D3D_LoadTrackAnimations: cdecl, one argument (its low byte is read at 0x00495d9f). The caller reads no result and none of the globals it changes. Every one of ebx, esi, edi and ebp that the body writes is pushed first and popped before the return or tail jump.",
+      "args": [
+        "u32"
+      ]
+    },
+    "0x004b4cb0": {
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "evidence": "Initialises the track rendering: cdecl, one argument (the engine), plain ret. The caller reads no result and none of the globals it changes. Every one of ebx, esi, edi and ebp that the body writes is pushed first and popped before the return or tail jump.",
+      "args": [
+        "u32"
+      ]
+    },
+    "0x004c6820": {
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "evidence": "Video wall set-up: cdecl, four arguments (engine, render texture manager, enabled, size), plain ret at 0x004c68b5 and 0x004c6946; ebx, ebp, esi, edi are pushed at 0x004c6829..0x004c6830 and popped before both. It stores the manager and the flag in 0x00a717b0 and 0x00a717ac and, when enabled, two render texture indexes (0x00a717c4), 0x00a717c0 and the overlay quad 0x00a717cc. No result is returned, and only the TV screen functions read these globals: 0x004c6950 (modelled for this caller too), 0x004c6e40, 0x004c7430, 0x004c7720 and 0x004c7760; the caller reads none of them.",
+      "args": [
+        "u32",
+        "u32",
+        "u32",
+        "u32"
+      ]
+    },
+    "0x0045e770": {
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "evidence": "Six-instruction accessor of the render texture manager in ecx: returns the texture index that 0x0045e2d0 stored at +0x18 of cell [esp+4] of the table at +0xc (0x0045e780), ret 4. It belongs with the contract of 0x0045e2d0, which cannot write that cell because no register points to it. Writes only eax and edx, so the other registers keep their values. Reached only inside 0x004a6560 and 0x004c6820.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "out": {
+        "eax": [
+          0,
+          1,
+          5
+        ]
+      }
+    },
+    "0x00495c30": {
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "evidence": "D3D_InitRenderTextureManager: cdecl without arguments, plain ret; writes none of ebx, esi, edi, ebp. It stores a new render texture manager in 0x00a51f9c (0x00495c89), which the caller reads again; in the model that is the manager the spec built there. It cannot run for real beside other contracts: it installs an exception frame (0x00495c3e stores esp in fs:[0]), so the memory digest of a modelled call inside it holds a stack address."
+    },
+    "0x004762c0": {
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "evidence": "Font manager: loads the font set given as the only argument, thiscall, ret 4. The caller reads no result. Every one of ebx, esi, edi and ebp that the body writes is pushed first and popped before the return or tail jump.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32"
+      ],
+      "pop": 4
+    },
+    "0x004bceb0": {
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "evidence": "TV manager constructor: thiscall, ret 8, two arguments; returns this (mov eax, esi at 0x004bcfaa, esi = ecx). The caller stores the pointer and 0x004bcfd0 writes +0x1eec of it. Every one of ebx, esi, edi and ebp that the body writes is pushed first and popped before the return or tail jump.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32"
+      ],
+      "pop": 8,
+      "out": {
+        "eax": "ecx"
+      }
+    },
+    "0x004aa2c0": {
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "evidence": "D3D_DrawLoadProgress: cdecl without arguments, plain ret; draws the loading bar. The caller reads no result and none of the globals it changes. Every one of ebx, esi, edi and ebp that the body writes is pushed first and popped before the return or tail jump."
+    },
+    "0x005af3b0": {
+      "evidence": "FUN_005af3b0: (accepted, checked on its own): thiscall(4 arguments), ret 0x10; (rewind, key, digits, &number) reads a number after a key of the slider file: al = 0 without the key or without memory, 1 with the number written (0x005af3b0's accepted source).",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32",
+        "u32",
+        "out"
+      ],
+      "pop": 16,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "outcomes": [
+        {
+          "eax": "0xbad101",
+          "writes": [
+            {
+              "base": "arg4",
+              "type": "u16",
+              "values": [
+                0,
+                1,
+                1,
+                50,
+                999,
+                "0xfff6"
+              ]
+            }
+          ]
+        },
+        {
+          "eax": "0xbad101",
+          "writes": [
+            {
+              "base": "arg4",
+              "type": "u16",
+              "values": [
+                0,
+                1,
+                1,
+                50,
+                999,
+                "0xfff6"
+              ]
+            }
+          ]
+        },
+        {
+          "eax": "0xbad101",
+          "writes": [
+            {
+              "base": "arg4",
+              "type": "u16",
+              "values": [
+                0,
+                1,
+                1,
+                50,
+                999,
+                "0xfff6"
+              ]
+            }
+          ]
+        },
+        {
+          "eax": "0xbad100"
+        }
+      ]
     }
   },
   "targets": {
@@ -17587,6 +20823,215 @@
             "0xffffffff"
           ]
         }
+      }
+    },
+    "0x0043e488": {
+      "0x0043e26c": {
+        "evidence": "the step moves the car on (segment +0x1c, fraction +0x66, speed +0x9a, yaw +0xac, throttle +0xee, brake +0x24a, +0x284); the values stay in the ranges the divisions at 0x0043e59f and 0x0043e650 can take",
+        "writes": [
+          {
+            "base": "esi",
+            "off": 28,
+            "type": "u32",
+            "values": [
+              "0x89e8a0",
+              "0x89ea00",
+              "0x89eb60",
+              "0x89ecc0",
+              "0x89ee20"
+            ]
+          },
+          {
+            "base": "esi",
+            "off": 102,
+            "type": "u16",
+            "values": [
+              0,
+              1,
+              "0x1000",
+              "0x3fff"
+            ]
+          },
+          {
+            "base": "esi",
+            "off": 154,
+            "type": "u16",
+            "values": [
+              0,
+              "0x1234",
+              "0x7000",
+              "0xff00"
+            ]
+          },
+          {
+            "base": "esi",
+            "off": 238,
+            "type": "u16",
+            "values": [
+              0,
+              "0x2000",
+              "0x4000"
+            ]
+          },
+          {
+            "base": "esi",
+            "off": 586,
+            "type": "u16",
+            "values": [
+              0,
+              0,
+              "0x1000",
+              "0x4000"
+            ]
+          },
+          {
+            "base": "esi",
+            "off": 172,
+            "type": "u32",
+            "values": [
+              0,
+              "0x500",
+              "0xfffffa00",
+              "0x1ffff"
+            ]
+          },
+          {
+            "base": "esi",
+            "off": 644,
+            "type": "u32",
+            "values": [
+              0,
+              "0x4000",
+              "0x8001",
+              "0xffffc000"
+            ]
+          }
+        ]
+      }
+    },
+    "0x005c8740": {
+      "0x00446a40": {
+        "evidence": "the original writes the record through the pointer without a test (0x005c8780): it crashes without memory",
+        "out": {
+          "eax": [
+            "0x00a20000",
+            "0x00a20400"
+          ]
+        }
+      }
+    },
+    "0x005bd1a0": {
+      "0x00446a40": {
+        "evidence": "the original writes the node without a test (0x005bd26d): it crashes without memory",
+        "out": {
+          "eax": [
+            "0x00a20000",
+            "0x00a20400"
+          ]
+        }
+      }
+    },
+    "0x00553f72": {
+      "0x0051b74c": {
+        "evidence": "edx, edi and esi reach the callee only through its pushal",
+        "in": []
+      },
+      "0x0040ce15": {
+        "evidence": "edx, edi and esi reach the callee only through its pushal",
+        "in": []
+      },
+      "0x0051b458": {
+        "evidence": "pushal ... popal: every register survives",
+        "keeps": [
+          "eax",
+          "ebx",
+          "ecx",
+          "edx",
+          "esi",
+          "edi",
+          "ebp"
+        ]
+      }
+    },
+    "0x005336a6": {
+      "0x0053367c": {
+        "evidence": "0x0053367c ends with GlobalHandle and GlobalFree (0x00533696, 0x005336a0), which leave ecx as they like; edi is the slot it found",
+        "in": [
+          "edx"
+        ],
+        "keeps": [
+          "ebx",
+          "esi",
+          "ebp"
+        ],
+        "out": {
+          "eax": [
+            0,
+            "0x00a20000"
+          ],
+          "edx": [
+            0,
+            "0x7c90"
+          ],
+          "ecx": [
+            1,
+            2,
+            5
+          ],
+          "edi": [
+            "edi",
+            "edi+8"
+          ]
+        }
+      }
+    },
+    "0x00495f00": {
+      "0x00450710": {
+        "evidence": "0x00495f00 passes the number unchecked to 0x0045b920, which reads through a null pointer for -1 (0x0045baa7): the original crashes without the picture file, so only numbers of existing pictures are modelled here.",
+        "out": {
+          "eax": [
+            0,
+            1,
+            5
+          ]
+        }
+      },
+      "0x00450cb0": {
+        "evidence": "AllocateMesh: thiscall on the texture manager, ret 8; creates a mesh of the asked kind in a free slot of the table at +0x2c (0x00450e47) and returns the slot in eax (mov eax, ebx at 0x00450e67). The meshes of slots 0..3 are built by the spec. Every one of ebx, esi, edi and ebp that the body writes is pushed first and popped before the return or tail jump.",
+        "out": {
+          "eax": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "0x004569d0": {
+        "evidence": "LoadGP4MeshFile: thiscall, ret 8; loads the file named by the first argument (0x004569f0) into the mesh in ecx, second argument passed to the parser (0x00456a4c). It fills the mesh, of which the caller reads the light count +0x1d4 again; objects, names and materials are the ones the spec built. Every one of ebx, esi, edi and ebp that the body writes is pushed first and popped before the return or tail jump.",
+        "writes": [
+          {
+            "base": "ecx",
+            "off": "0x1d4",
+            "type": "u32",
+            "values": [
+              0,
+              1,
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "0x0046b080": {
+        "evidence": "InitStep_Enter: cdecl, the step's format string first (0x0046b090), plain ret. It raises the step depth 0x00a05c34 (0x0046b0f2, 0x0046b0ff) while that is below 0x20 and stores its OWN STACK POINTER in the step record (0x0046b0df..0x0046b0f3, +0x100 of 0x00a03a28 + 0x110 * depth), so with the real callee the memory digest depends on the caller's frame layout, which no recompilation reproduces. The record (text, stack pointer, 0x009fb034) is only read for crash reports; the caller reads neither it nor the depth. Only esi is changed, and it is pushed and popped.",
+        "writes": [
+          {
+            "addr": "0x00a05c34",
+            "type": "u32",
+            "op": "inc"
+          }
+        ]
       }
     }
   }

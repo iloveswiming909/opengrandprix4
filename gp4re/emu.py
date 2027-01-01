@@ -53,6 +53,7 @@ ST_OUT = TRAP + 0x0900
 ST_EXT_OUT = TRAP + 0x0B00
 FRSTOR_SLOT = TRAP + 0x0C00          # [capture-replay patch] replay: a captured 108-byte FNSAVE image
 FLAGS_SLOT = TRAP + 0x0A00
+FLOAT_RETURN = TRAP + 0x0D00         # a callee model's float result: fld qword [+0x40]; jmp dword [+0x48]
 IMPORT_TRAPS = TRAP + 0x1000
 GDT_ADDR, TIB_ADDR = 0x7FFC0000, 0x7FFD0000
 SEH_HEAD = TIB_ADDR + 0x800                      # fs:[0] at entry: see _setup_fs
@@ -175,6 +176,7 @@ class RunResult:
     caller_stack: bytes = b""
     caller_stack_before: bytes = b""
     st_depth: int = 0
+    stopped: bool = False            # ended by spec stop=<n>, not by its own return (Machine._leave)
     site: int = 0                    # eip where an invalid run stopped (fault / timeout)
     stub_log: list = field(default_factory=list)   # modelled import calls (gp4re/stubs.py), in order
     model_reads: dict = field(default_factory=dict)  # see Machine.model_reads
@@ -245,6 +247,7 @@ def contract_check(m, orig, run, exclude, pristine_of, cmp_set):
     return None, replace(cmp_set, regs={r: b for r, b in regs.items() if b}, flags=flags)
 
 
+STOP_DIFFERS = "one of the two returned, the other was still running at its last modelled call (stop=<n>)"
 CONTRACT = ("the contract of a modelled callee misses an output (specs/callee_models.json): inverting the registers "
             "and flags it leaves undeclared, in the original alone, ")
 
@@ -342,6 +345,8 @@ class Machine:
         self._map(SCRATCH, bytes(SCRATCH_SIZE))
         self._map(REGS_ADDR & ~0xFFFF, bytes(0x10000))
         self._map(TRAP, b"\xF4" * TRAP_SIZE)
+        self.uc.mem_write(FLOAT_RETURN, b"\xDD\x05" + struct.pack("<I", FLOAT_RETURN + 0x40) +
+                          b"\xFF\x25" + struct.pack("<I", FLOAT_RETURN + 0x48))
         for va, data in com.vtable_image():          # synthetic COM vtables (gp4re/com.py)
             uc.mem_write(va, data)
         self._map(HEAP_BASE, bytes(HEAP_SIZE))      # the modelled process heap (gp4re/stubs.py)
@@ -403,6 +408,7 @@ class Machine:
         # identically in both runs keeps uninitialised padding deterministic even when the two
         # compilations leave different older frames behind.
         self._call_insn_cache: dict[int, bool] = {}
+        self.plain_insns = set()
         self._call_pending = False
         uc.hook_add(UC_HOOK_MEM_WRITE, self._on_write)
         uc.hook_add(UC_HOOK_MEM_UNMAPPED, self._on_unmapped)
@@ -788,6 +794,7 @@ class Machine:
     def _leave(self, uc) -> None:
         """stop=<n>: the body never returns, so after its n-th modelled call the run ends as if it had returned
         with the registers it was entered with. What the two bodies did up to there is compared as usual."""
+        self.stopped = True
         for r, v in self.entry_regs.items():
             uc.reg_write(GPR_ID[r], v)
         uc.reg_write(X.UC_X86_REG_EFLAGS, self.entry_flags)
@@ -799,14 +806,18 @@ class Machine:
         """model=0x<callee>: log the call's declared inputs, give its seeded outcome and return."""
         esp = uc.reg_read(X.UC_X86_REG_ESP)
         regs = {r: uc.reg_read(GPR_ID[r]) for r in ("eax", "ecx", "edx", "ebx", "ebp", "esi", "edi")}
+        regs["eflags"] = uc.reg_read(X.UC_X86_REG_EFLAGS)
         read = lambda a, n: bytes(uc.mem_read(a, n))
         count = self.model_calls.get(address, 0)
         self.model_calls[address] = count + 1
         self.model_epoch_written = set()
         try:
-            seen = model.observe(read, regs, esp, (STACK_LO, STACK_LO + STACK_SIZE))
+            # a replay runs on the captured stack, at its own address
+            stack = ((STACK_LO, STACK_LO + STACK_SIZE) if STACK_LO <= esp < STACK_LO + STACK_SIZE else (esp, self.stack_top))
+            seen = model.observe(read, regs, esp, stack)
             self.stubs.log.append(("model", address) + seen + (self._memory_digest(),))
-            outcome = model.outcome(self.stubs.seed, count, self.model_invert, regs)
+            outcome = model.outcome(self.stubs.seed, count, self.model_invert, regs,
+                                    lambda n: struct.unpack("<I", uc.mem_read(esp + 4 * n, 4))[0])
             out, flags = outcome[:2]
             for at, data in list(model.effects(read, regs, outcome, esp)):
                 uc.mem_write(at, data)
@@ -826,11 +837,18 @@ class Machine:
             eflags |= bit if flags[f] else 0
         uc.reg_write(X.UC_X86_REG_EFLAGS, eflags)
         uc.reg_write(X.UC_X86_REG_ESP, esp + 4 + model.pop)
+        if model.st0 is not None:
+            uc.mem_write(FLOAT_RETURN + 0x40, struct.pack("<dI", model.st0, ret))
+            ret = FLOAT_RETURN
         uc.reg_write(X.UC_X86_REG_EIP, ret)
         self.stubbed_calls += 1
 
     def _on_code(self, uc, address, size, user):
         self.insns += 1
+        # an instruction this run has found to need nothing (see the end), with nothing pending before it
+        if (address in self.plain_insns and not self._call_pending and self.pending_branch is None
+                and self.rep_addr is None and self.insns & 63 != 1):
+            return
         if self._call_pending:
             self._call_pending = False
             self._fill_callee_frame(address)
@@ -890,9 +908,14 @@ class Machine:
             self.rep_flags, self.rep_addr = uc.reg_read(X.UC_X86_REG_EFLAGS), address
         is_call = self._is_call_insn(address)
         cov = self.coverage if self.trace_original else None
+        plain = not is_call and address != self.return_pc and address not in self.rep_sites
         if cov is None:
             self._call_pending = is_call
+            if plain:
+                self.plain_insns.add(address)
             return
+        if plain and address not in cov.blocks and address not in cov.conds and address not in cov.branches:
+            self.plain_insns.add(address)
         self._note_reached(cov, address)
         if address in cov.conds:    # outcome of a setcc/cmovcc, from the flags it is about to read
             self.trace_branches.add((address, bool(_CC[cov.conds[address]](uc.reg_read(X.UC_X86_REG_EFLAGS)))))
@@ -960,8 +983,10 @@ class Machine:
         self.fault, self.external, self.stubbed_calls = None, [], 0   # no run inherits the last one's status
         self.rep_addr, self.pending_branch = None, None
         self._call_pending = False
+        self.plain_insns: set[int] = set()      # per run: models, stubs, coverage and code may differ in the next
         self.target = target
         stack_top = STACK_LO + STACK_SIZE if stack_top is None else stack_top   # [capture-replay patch]
+        self.stack_top = stack_top
         code = bytearray()
         if frstor is not None:                                # [capture-replay patch] replay x87 state
             self.uc.mem_write(FRSTOR_SLOT, bytes(frstor))
@@ -1013,6 +1038,7 @@ class Machine:
         self.run_written = set()
         self.mark_dirty(esp, stack_top - esp)   # [capture-replay patch]
         res = RunResult(status="ok", entry_esp=esp)
+        self.stopped = False
         try:
             if timeout_ms is None:
                 uc.emu_start(STUB, SENTINEL, count=maxinsn)
@@ -1057,6 +1083,7 @@ class Machine:
         res.stub_trace = list(self.stubs.trace_log)
         res.model_reads = self.model_reads
         res.model_calls = dict(self.model_calls)
+        res.stopped = self.stopped
         res.insns = self.insns
         res.blocks, res.branches = self.trace_blocks.copy(), self.trace_branches.copy()
         return res
@@ -2572,7 +2599,8 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
             recon = m.call(rec.impl, regs={}, stack=struct.pack("<I", REGS_ADDR) + stack_o, st_in=[], n_st_out=0,
                            capture_flags=False, maxinsn=spec.maxinsn * 16, input_flags=flags,
                            esp_at=orig.entry_esp - 4 if stack_o else None, timeout_ms=run_timeout_ms())
-            out_block = bytes(m.uc.mem_read(REGS_ADDR, REGS_SIZE))
+            # a stopped run ends with its entry registers, whatever the body had put in Regs by then
+            out_block = bytes(block) if recon.stopped else bytes(m.uc.mem_read(REGS_ADDR, REGS_SIZE))
         else:
             recon = m.call(rec.impl, regs=regs, stack=stack_o, st_in=[], n_st_out=n_st_out,
                            capture_flags=bool(cmp_set.flags), maxinsn=spec.maxinsn * 16, input_flags=flags,
@@ -2587,7 +2615,7 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
         recon.dirty = m.snapshot_dirty(exclude)
 
         # ---- compare
-        problems = []
+        problems = [STOP_DIFFERS] if orig.stopped != recon.stopped else []
         case_flags = path_flags_ignored(gp4, rec.addr, orig, cmp_set.flags, ignored_flags, function_starts)
         if len(case_flags) > len(ignored_flags):
             warnings.add("flags not compared in the cases whose exit path ends with the epilogue's esp adjustment "

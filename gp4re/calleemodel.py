@@ -61,8 +61,9 @@ KEYS = {"evidence", "in", "args", "pop", "out", "outcomes", "last", "keeps", "wr
 OVERRIDES = {"evidence", "in", "out", "outcomes", "last", "keeps", "writes"}
 ARGS = {"u32": 0xFFFFFFFF, "u16": 0xFFFF, "u8": 0xFF, "ptr": 0xFFFFFFFF, "str": 0xFFFFFFFF, "out": 0xFFFFFFFF}
 TEXT_MAX = 260
+ARG = re.compile(r"arg([1-9]|[12]\d|3[0-2])")
 PARTS = {"al": ("eax", 0xFF), "ax": ("eax", 0xFFFF), "bl": ("ebx", 0xFF), "cl": ("ecx", 0xFF), "dl": ("edx", 0xFF),
-         "ah": ("eax", 0xFF00)}
+         "ah": ("eax", 0xFF00), "cf": ("eflags", 1)}        # cf: a carry the callee tests before setting it
 FILE = Path(__file__).resolve().parent.parent / "specs" / "callee_models.json"
 
 
@@ -91,7 +92,7 @@ def _write(w: dict) -> dict:
         raise ModelError(f"unknown write keys {sorted(extra)}")
     if ("addr" in w) == ("base" in w):
         raise ModelError("a write needs either addr or base")
-    if "base" in w and w["base"] not in REGS and not re.fullmatch(r"arg([1-9]|[12]\d|3[0-2])", str(w["base"])):
+    if "base" in w and w["base"] not in REGS and not ARG.fullmatch(str(w["base"])):
         raise ModelError(f"write base {w['base']!r} is neither a register nor arg<1..32>")
     out = {"addr": _int(w["addr"]) if "addr" in w else None, "base": w.get("base"), "off": _int(w.get("off", 0))}
     if "bytes" in w:
@@ -124,13 +125,21 @@ def _write(w: dict) -> dict:
     return out
 
 
+def _at_call(x) -> tuple[str, int] | None:
+    """(register or arg<n>, offset) of an output given by its value at the call; None for a number."""
+    name, _, off = str(x).partition("+")
+    return (name, _int(off or 0)) if name in REGS or ARG.fullmatch(name) else None
+
+
 def _outputs(d: dict, what: str) -> dict[str, list[int | str]]:
     out = {}
     for k, v in d.items():
-        if k not in REGS and k not in FLAG_BITS:
-            raise ModelError(f"{what}: {k!r} is neither a register nor a flag")
-        # a register's value may be the name of a register: its value at the call (a constructor returns this)
-        vals = [x if k in REGS and x in REGS else _int(x) for x in (v if isinstance(v, list) else [v])]
+        if k not in REGS and k not in FLAG_BITS and k != "st0":
+            raise ModelError(f"{what}: {k!r} is neither a register, a flag nor st0")
+        # a register's value may be the name of a register: its value at the call (a constructor returns this),
+        # or arg<n>: the n-th stack argument (a function that returns its output buffer); both with an offset if
+        # need be, "edi+0x160" (a function that returns the end of what it wrote)
+        vals = [float(x) if k == "st0" else x if k in REGS and _at_call(x) else _int(x) for x in (v if isinstance(v, list) else [v])]
         if not vals or (k in FLAG_BITS and set(vals) - {0, 1}):
             raise ModelError(f"{what}: {k} needs at least one value (flags: 0 or 1)")
         out[k] = vals
@@ -177,8 +186,8 @@ class Model:
     def observe(self, read, regs: dict[str, int], esp: int, stack: tuple[int, int]) -> tuple:
         """The call's declared inputs. A pointer into the stack is compared by its bytes only: the two
         builds lay their frames out differently."""
-        def one(value, n):
-            if not n:
+        def one(value, n, maybe_null=False):
+            if not n or (not value and maybe_null):
                 return value
             data = int.from_bytes(hashlib.sha1(read(value, n)).digest()[:8], "little")
             return ("stack", data) if stack[0] <= value < stack[1] else (value, data)
@@ -191,12 +200,12 @@ class Model:
                     n += 1
             elif kind == "out" and stack[0] <= value < stack[1]:
                 value = "stack"
-            seen.append(one(value, n))
+            seen.append(one(value, n, True))
         return tuple(seen)
 
-    def outcome(self, seed: int, count: int, invert: bool = False, at_call: dict | None = None) -> tuple[dict[str, int], dict[str, int], random.Random, list]:
+    def outcome(self, seed: int, count: int, invert: bool = False, at_call: dict | None = None, arg=None) -> tuple[dict[str, int], dict[str, int], random.Random, list]:
         """(registers, flags, the call's rng, writes) for call number ``count`` of this callee in the case;
-        ``at_call``: the registers at the call.
+        ``at_call``: the registers at the call, ``arg(n)``: its n-th stack argument.
         ``invert``: the same outcome with every bit of the undeclared registers and flags inverted, to find what
         the original lets depend on them (gp4re/emu.py, contract_check)."""
         def rng(*what):
@@ -206,7 +215,13 @@ class Model:
         picked = {k: r.choice(v) for k, v in out.items()}
         if self.last and count >= rng("last").randint(0, self.after):
             picked.update({k: r.choice(v) for k, v in self.last.items()})
-        regs = {k: (at_call[v] if isinstance(v, str) else v) & 0xFFFFFFFF for k, v in picked.items() if k in REGS}
+        def value(v):
+            if not isinstance(v, str):
+                return v
+            name, off = _at_call(v)
+            return (at_call[name] if name in REGS else arg(int(name[3:]))) + off
+        self.st0 = picked.get("st0")            # a float result, on the FPU stack; of the latest outcome
+        regs = {k: value(v) & 0xFFFFFFFF for k, v in picked.items() if k in REGS}
         for k in REGS:
             if k not in regs and k not in self.keeps:
                 regs[k] = (0xBAD00000 | r.getrandbits(20)) ^ (0xFFFFFFFF if invert else 0)
