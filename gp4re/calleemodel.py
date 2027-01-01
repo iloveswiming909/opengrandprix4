@@ -22,12 +22,14 @@ This proves the caller for every outcome in the model. It does not prove the cal
 see a global that the callee changes, the caller reads again and the model leaves out:
 ``python tools/callee_model.py <target> <callee>`` lists those, and the entry must cover them.
 
-Entry (``callees``; ``targets`` may override the outcomes and ``writes`` for one caller, and add inputs)::
+Entry (``callees``; ``targets`` may override the outcomes, ``keeps`` and ``writes`` for one caller, add inputs,
+and drop them if the override gives its own ``evidence``)::
 
     "0x0053c8af": {
       "evidence": "why the contract is right (required)",
       "in":     ["al", "esi:16"],          # register inputs (al/ax: that part); ":n" = a pointer, compare n bytes
-      "args":   ["u32", "ptr:16"],         # stack dwords the callee reads, first argument first
+      "args":   ["u32", "ptr:16", "u8"],   # stack dwords the callee reads, first argument first (u8/u16: that part;
+                                          # str: a text up to its 0; out: a buffer the callee only writes)
       "pop":    0,                         # stack bytes its ret removes
       "out":    {"eax": [0, 1, 2], "cf": [0, 1]},   # "eax": "ecx" returns ecx's value at the call (this)
       "outcomes": [{"eax": 0, "cf": 0, "writes": [...]}, {"eax": 1, "cf": 1}],   # instead of out: results that
@@ -36,6 +38,7 @@ Entry (``callees``; ``targets`` may override the outcomes and ``writes`` for one
       "keeps":  ["ebx", "ebp"],            # registers the callee provably preserves
       "writes": [{"addr": "0x007aafd8", "type": "u8", "values": [0, 1]},
                  {"base": "edi", "off": 4, "bytes": 16},          # random bytes at [edi+4]
+                 {"base": "arg2", "type": "u32", "values": [5]},  # through the second stack argument, if not null
                  {"addr": "0x0081e4f8", "type": "u8", "from": "eax"},   # the value returned in eax
                                            # (from a register that is no output: its value at the call)
                  {"addr": "0x007a9476", "type": "u16", "op": "dec"}]
@@ -46,6 +49,7 @@ from __future__ import annotations
 import hashlib
 import json
 import random
+import re
 import struct
 from pathlib import Path
 
@@ -54,7 +58,9 @@ FLAG_BITS = {"cf": 0x001, "pf": 0x004, "af": 0x010, "zf": 0x040, "sf": 0x080, "o
 ARITH = 0x8D5
 TYPES = {"u8": 1, "i8": 1, "u16": 2, "i16": 2, "u32": 4, "i32": 4, "f32": 4}
 KEYS = {"evidence", "in", "args", "pop", "out", "outcomes", "last", "keeps", "writes"}
-OVERRIDES = {"evidence", "in", "out", "outcomes", "last", "writes"}
+OVERRIDES = {"evidence", "in", "out", "outcomes", "last", "keeps", "writes"}
+ARGS = {"u32": 0xFFFFFFFF, "u16": 0xFFFF, "u8": 0xFF, "ptr": 0xFFFFFFFF, "str": 0xFFFFFFFF, "out": 0xFFFFFFFF}
+TEXT_MAX = 260
 PARTS = {"al": ("eax", 0xFF), "ax": ("eax", 0xFFFF), "bl": ("ebx", 0xFF), "cl": ("ecx", 0xFF), "dl": ("edx", 0xFF),
          "ah": ("eax", 0xFF00)}
 FILE = Path(__file__).resolve().parent.parent / "specs" / "callee_models.json"
@@ -85,8 +91,8 @@ def _write(w: dict) -> dict:
         raise ModelError(f"unknown write keys {sorted(extra)}")
     if ("addr" in w) == ("base" in w):
         raise ModelError("a write needs either addr or base")
-    if "base" in w and w["base"] not in REGS:
-        raise ModelError(f"write base {w['base']!r} is not a register")
+    if "base" in w and w["base"] not in REGS and not re.fullmatch(r"arg([1-9]|[12]\d|3[0-2])", str(w["base"])):
+        raise ModelError(f"write base {w['base']!r} is neither a register nor arg<1..32>")
     out = {"addr": _int(w["addr"]) if "addr" in w else None, "base": w.get("base"), "off": _int(w.get("off", 0))}
     if "bytes" in w:
         out["bytes"] = _int(w["bytes"])
@@ -156,8 +162,8 @@ class Model:
         self.last = _outputs(last, "last")
         self.keeps = tuple(entry.get("keeps", []))
         self.writes = [_write(w) for w in entry.get("writes", [])]
-        if any(r not in REGS and (n or r not in PARTS) for r, n in self.inputs) or any(k not in ("u32", "ptr") for k, _ in self.args):
-            raise ModelError(f"{addr:#010x}: in takes registers, args takes u32 or ptr:<n>")
+        if any(r not in REGS and (n or r not in PARTS) for r, n in self.inputs) or any(k not in ARGS for k, _ in self.args):
+            raise ModelError(f"{addr:#010x}: in takes registers, args takes u32, u16, u8, str, out or ptr:<n>")
         if any(k == "ptr" and not n for k, n in self.args):
             raise ModelError(f"{addr:#010x}: a ptr argument needs its size, ptr:<n>")
         if set(self.keeps) - set(REGS) or set(self.keeps) & declared:
@@ -177,8 +183,15 @@ class Model:
             data = int.from_bytes(hashlib.sha1(read(value, n)).digest()[:8], "little")
             return ("stack", data) if stack[0] <= value < stack[1] else (value, data)
         seen = [regs[PARTS[r][0]] & PARTS[r][1] if r in PARTS else one(regs[r], n) for r, n in self.inputs]
-        for k, (_, n) in enumerate(self.args):
-            seen.append(one(struct.unpack("<I", read(esp + 4 + 4 * k, 4))[0], n))
+        for k, (kind, n) in enumerate(self.args):
+            value = struct.unpack("<I", read(esp + 4 + 4 * k, 4))[0] & ARGS[kind]
+            if kind == "str":
+                n = 1
+                while n < TEXT_MAX and read(value + n - 1, 1) != b"\0":
+                    n += 1
+            elif kind == "out" and stack[0] <= value < stack[1]:
+                value = "stack"
+            seen.append(one(value, n))
         return tuple(seen)
 
     def outcome(self, seed: int, count: int, invert: bool = False, at_call: dict | None = None) -> tuple[dict[str, int], dict[str, int], random.Random, list]:
@@ -201,11 +214,18 @@ class Model:
         flags = {f: picked.get(f, junk[f]) for f in FLAG_BITS}
         return regs, flags, r, writes
 
-    def effects(self, read, regs: dict[str, int], outcome):
-        """(address, bytes) for each declared write; ``regs`` are the registers at the call."""
+    def effects(self, read, regs: dict[str, int], outcome, esp: int = 0):
+        """(address, bytes) for each declared write; ``regs`` and ``esp`` are the registers at the call."""
         after, _, r, writes = outcome
         for w in self.writes + writes:
-            at = ((regs[w["base"]] if w["base"] else w["addr"]) + w["off"]) & 0xFFFFFFFF
+            base = w["base"]
+            if base and base not in REGS:
+                base = struct.unpack("<I", read(esp + 4 * int(base[3:]), 4))[0]
+                if not base:        # an output the caller does not want
+                    continue
+            elif base:
+                base = regs[base]
+            at = ((w["addr"] if base is None else base) + w["off"]) & 0xFFFFFFFF
             if "bytes" in w:
                 yield at, r.randbytes(w["bytes"])
                 continue
@@ -239,8 +259,8 @@ def load(target: int, callees, path: Path | None = None) -> dict[int, Model]:
         over = special.get(a, {})
         if set(over) - OVERRIDES:
             raise ModelError(f"{target:#010x}/{a:#010x}: a target may override only {sorted(OVERRIDES)}")
-        if set(entry.get("in", [])) - set(over.get("in", entry.get("in", []))):
-            raise ModelError(f"{target:#010x}/{a:#010x}: a target may add inputs, not drop them")
+        if set(entry.get("in", [])) - set(over.get("in", entry.get("in", []))) and not str(over.get("evidence", "")).strip():
+            raise ModelError(f"{target:#010x}/{a:#010x}: a target may drop an input only with its own evidence")
         if "out" in over:
             entry.pop("outcomes", None)
         elif "outcomes" in over:

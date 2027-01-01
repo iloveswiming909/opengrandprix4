@@ -265,6 +265,14 @@ def obj_instance(model, this, a, size):
                                                                   0, 0, 1, r.randrange(0x40), 0, 0, 0))
 
 
+def effect_info(model, this, a, size):
+    """DIEFFECTINFOA without its size: guid, type, static and dynamic parameters, name. DIEP_DIRECTION (0x40)
+    and DIEP_TYPESPECIFICPARAMS (0x100) come and go: callers ask for them."""
+    r = model.rng
+    return (model.read(a[1], 16) + struct.pack("<3I", r.choice((1, 3, 0x601)), 0x3EF, r.choice((0, 0x3EF, 0x100, 0x2EF, 0x40)))
+            + _ascii(f"Effect {r.randrange(8)}", 260))
+
+
 def enum_devices(model, this, a, ok):
     """EnumDevices(dwDevType, lpCallback, pvRef, dwFlags): 0..3 DIDEVICEINSTANCE_A records
     (0x244 bytes: dwSize plus the same body GetDeviceInfo writes) on the stub heap, one
@@ -320,7 +328,7 @@ DIDEVICE8 = IUNKNOWN + [
     M("CreateEffect", 4, ins=((0, 16), (1, dieffect_size((1, None)))), eff=put_obj(2, "IDirectInputEffect"),
       fails=(E_INVALIDARG, DIERR_NOTEXCLUSIVEACQUIRED, E_OUTOFMEMORY)),
     M("EnumEffects", 3, unsupported=ENUM),
-    M("GetEffectInfo", 2, unsupported="GetEffectInfo results are not modelled"),
+    M("GetEffectInfo", 2, ins=((1, 16),), eff=put_sized(0, effect_info, 0x124, 0x124), fails=(DIERR_DEVICENOTREG, E_INVALIDARG), rate=3),
     M("GetForceFeedbackState", 1, eff=put_u32(0, lambda m, t, a: m.rng.getrandbits(32))),
     M("SendForceFeedbackCommand", 1),
     M("EnumCreatedEffectObjects", 3, unsupported=ENUM),

@@ -9041,6 +9041,3874 @@
         "edi",
         "ebp"
       ]
+    },
+    "0x00409162": {
+      "evidence": "Car_ClearAndSetDefaults: (accepted, checked on its own): clears the car record esi and sets its defaults; push/pop of the registers it uses.",
+      "in": [
+        "esi"
+      ],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x004094e3": {
+      "evidence": "Car_PlaceOnSegAndInitTrackState_ESI_EDI: (accepted, checked on its own): puts the car esi on the track segment edi at eax, ecx, edx. 0x0044109d loads its registers again.",
+      "in": [
+        "esi",
+        "edi",
+        "eax",
+        "ecx",
+        "edx"
+      ]
+    },
+    "0x0044109d": {
+      "evidence": "CarPerfTab_PrepareRefCar0_RetESI: (accepted, checked on its own): sets the reference car up; its first instruction loads esi with the first car record 0x0066fef0, which it returns (0x00440587 uses esi).",
+      "in": [],
+      "out": {
+        "esi": [
+          "0x0066fef0"
+        ]
+      }
+    },
+    "0x004405a4": {
+      "evidence": "CarPerfTab_BuildAccelTable_FullThrottle: Builds one table of the reference car (speed against acceleration or braking) with the full car model; pushal/popal, it loads edi itself (second instruction) and takes the car from esi.",
+      "in": [
+        "esi"
+      ],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x004407d3": {
+      "evidence": "CarPerfTab_BuildDecelTable_Braking: Builds one table of the reference car (speed against acceleration or braking) with the full car model; pushal/popal, it loads edi itself (second instruction) and takes the car from esi.",
+      "in": [
+        "esi"
+      ],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0044099f": {
+      "evidence": "CarPerfTab_BuildDecelTable_Coasting: Builds one table of the reference car (speed against acceleration or braking) with the full car model; pushal/popal, it loads edi itself (second instruction) and takes the car from esi.",
+      "in": [
+        "esi"
+      ],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00526787": {
+      "evidence": "CarCam_UpdateView_CockpitOrOnCar: (accepted, checked on its own): takes its state from globals; pushal/popal.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00527095": {
+      "evidence": "Cam_ResolveMainAndPitSegFromCamSeg: (accepted, checked on its own): edi = the segment of the camera 0x00679b78.",
+      "in": [],
+      "out": {
+        "edi": [
+          "0x008943a0",
+          "0x00894500",
+          "0x00895000"
+        ]
+      }
+    },
+    "0x00526f21": {
+      "evidence": "ViewDir_CalcVsTrackHeading_EDI: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x0052714f uses no result.",
+      "in": [
+        "edi"
+      ]
+    },
+    "0x00526ac7": {
+      "evidence": "ChaseCam_SetupViewBehindFocusCar: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x0052715f uses no result; the caller's pushal/popal keeps the registers.",
+      "in": [
+        "ebx"
+      ]
+    },
+    "0x005270d0": {
+      "evidence": "ChaseCam_FindCamSegFromCamPos: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00527164 uses no result.",
+      "in": []
+    },
+    "0x00526da3": {
+      "evidence": "TrackCam_SetupViewFromCurrentCamera: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00527175 uses no result.",
+      "in": [
+        "esi",
+        "ebp"
+      ]
+    },
+    "0x00526fae": {
+      "evidence": "ViewDir_CalcVsTrackForTrackCam: (accepted, checked on its own): takes its state from globals; pushal/popal.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0052702d": {
+      "evidence": "ViewDir_SelectUnusedOffset_NoReader: (accepted, checked on its own): takes its state from globals; pushal/popal.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00527329": {
+      "evidence": "Cam_CalcHorizonScreenY_NoReader: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00527189 uses no result.",
+      "in": []
+    },
+    "0x0051bb70": {
+      "evidence": "Pal_BuildBlendedHazeEntriesA8toEF: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x0051b761 loads esi and edi again; edi is only its work pointer.",
+      "in": [
+        "edi"
+      ]
+    },
+    "0x0051b1b5": {
+      "evidence": "Pal_Convert256_HsvToRgbWords_ESI_EDI: (accepted, checked on its own): converts 256 colours from esi to edi; the caller loads both again.",
+      "in": [
+        "esi",
+        "edi"
+      ]
+    },
+    "0x0051b1ca": {
+      "evidence": "Pal_Convert256_HsvTo8BitRgb_ESI_EDI: (accepted, checked on its own): converts 256 colours from esi to edi; the caller loads both again.",
+      "in": [
+        "esi",
+        "edi"
+      ]
+    },
+    "0x0051b1a0": {
+      "evidence": "Pal_Convert256_8BitRgbToHsv_ESI_EDI: (accepted, checked on its own): converts 256 colours from esi to edi; the caller loads both again.",
+      "in": [
+        "esi",
+        "edi"
+      ]
+    },
+    "0x0051b1e4": {
+      "evidence": "Pal_Convert256_8BitTo6BitRgb_ESI_EDI: (accepted, checked on its own): converts 256 colours from esi to edi; the caller loads both again.",
+      "in": [
+        "esi",
+        "edi"
+      ]
+    },
+    "0x0051b814": {
+      "evidence": "PalHaze_BuildAllHazeFadeTables: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x0051b77a uses no result.",
+      "in": []
+    },
+    "0x0051bd23": {
+      "evidence": "PalShade_BuildBrightnessShadeTable_32x256: (accepted, checked on its own): takes its state from globals; pushal/popal.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0051b7cd": {
+      "evidence": "PalShade_ApplyHazeLevelsToShadeTable: (accepted, checked on its own): takes its state from globals; pushal/popal.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00550a1e": {
+      "evidence": "Pal_BuildDarkenedRemapTable_NoReader: (accepted, checked on its own): takes its state from globals; pushal/popal.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00510cd5": {
+      "evidence": "Pal_BuildRgb565Palette256: (accepted, checked on its own): takes its state from globals; pushal/popal.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00510cfc": {
+      "evidence": "Pal_BuildRgb565ToPalIndexTable_64K: Builds the table from RGB 565 to the nearest palette colour (64K searches); takes its state from globals; pushal/popal.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0050b5f7": {
+      "evidence": "Light_BuildSpecTables_D3D_Sets3and2: (accepted, checked on its own): no arguments; the caller's pushal/popal keeps the registers.",
+      "in": []
+    },
+    "0x004a9380": {
+      "evidence": "D3D_UploadSpecularLightmaps: (accepted, checked on its own): no arguments; the caller's pushal/popal keeps the registers.",
+      "in": []
+    },
+    "0x0050b633": {
+      "evidence": "Light_BuildSpecTable_Soft_Set1Only: (accepted, checked on its own): no arguments; the caller's pushal/popal keeps the registers.",
+      "in": []
+    },
+    "0x0050b615": {
+      "evidence": "Light_BuildSpecTables_Soft_Sets1and0: (accepted, checked on its own): no arguments; the caller's pushal/popal keeps the registers.",
+      "in": []
+    },
+    "0x0053c16a": {
+      "evidence": "MenuDraw_PrintNumberTextBufLeftClipped: (accepted, checked on its own): draws the text 0x00823100 in the rectangle of the menu item esi; pushal/popal.",
+      "in": [
+        "esi"
+      ],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00539944": {
+      "evidence": "MenuItem_GetVarUnsigned_EBX_RetEAX: (accepted, checked on its own): eax = the variable at ebx, with the size from the item esi (+0xd); push/pop edx.",
+      "in": [
+        "ebx",
+        "esi"
+      ],
+      "out": {
+        "eax": [
+          0,
+          1,
+          "0x864",
+          "0x865",
+          "0x866",
+          "0x867",
+          "0xd70",
+          "0xd71",
+          "0x1000",
+          "0x1428",
+          "0x1429",
+          "0x1e3b",
+          "0x1e3c",
+          "0x1e3d",
+          "0x2198",
+          "0x2199",
+          "0x4000",
+          "0xffff"
+        ]
+      },
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp",
+        "ecx",
+        "edx"
+      ]
+    },
+    "0x0053bdcd": {
+      "evidence": "MenuDraw_VerticalGauge_EAXlevel_EBXcolour_DLside: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. Draws the gauge at level eax, colour ebx, on the side dl of the item esi; the callers return after it.",
+      "in": [
+        "eax",
+        "ebx",
+        "dl",
+        "esi"
+      ]
+    },
+    "0x00549db9": {
+      "evidence": "Screen_AddCopyRect_EBX_EAX_EBP_ECX: (accepted, checked on its own): notes the rectangle ebx, eax, ebp, ecx for the copy to the screen; pushal/popal.",
+      "in": [
+        "ebx",
+        "eax",
+        "ebp",
+        "ecx"
+      ],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0054cbd1": {
+      "evidence": "MenuText_SetCursorY_EAX: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. The callers load eax again.",
+      "in": [
+        "eax"
+      ],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp",
+        "ecx",
+        "edx"
+      ]
+    },
+    "0x0054d211": {
+      "evidence": "MenuText_PrintStringAtCursor_ESI: (accepted, checked on its own): prints the string esi at the cursor; pushal/popal.",
+      "in": [
+        "esi"
+      ],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x004fd620": {
+      "evidence": "FUN_004fd620: Compiler code without arguments; the caller's pushal/popal keeps the registers.",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0054402f": {
+      "evidence": "PerfPrint_DrawGridAndAxisLabels: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x005442e7 loads all registers it uses.",
+      "in": []
+    },
+    "0x00546654": {
+      "evidence": "Print_SelectPen_Stack: (accepted, checked on its own): stdcall(pen), ret 4.",
+      "in": [],
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00508640": {
+      "evidence": "Print_DrawRectOutline_Stack: (accepted, checked on its own): stdcall(left, top, right, bottom), ret 0x10.",
+      "in": [],
+      "args": [
+        "u32",
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 16,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00508550": {
+      "evidence": "FUN_00508550: (accepted, checked on its own): stdcall(left, top, right, bottom), ret 0x10.",
+      "in": [],
+      "args": [
+        "u32",
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 16,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005085a0": {
+      "evidence": "FUN_005085a0: (accepted, checked on its own): cdecl().",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005085c0": {
+      "evidence": "FUN_005085c0: (accepted, checked on its own): cdecl().",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00508580": {
+      "evidence": "FUN_00508580: (accepted, checked on its own): cdecl().",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005443a1": {
+      "evidence": "PerfPrint_DrawLapTraces_EAXpens_ESIlap: (accepted, checked on its own): draws the traces of the lap esi with the pens eax.",
+      "in": [
+        "eax",
+        "esi"
+      ],
+      "writes": []
+    },
+    "0x0040d106": {
+      "evidence": "PitAdj_ScanPitSegRangeForOverlap_ESI_EBX: (accepted, checked on its own): looks for pit segments from esi to ebx beside the main segment edi; results in 0x00627900 (lowest) and 0x00627904 (highest); pushal/popal.",
+      "in": [
+        "esi",
+        "ebx",
+        "edi"
+      ],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "writes": [
+        {
+          "addr": "0x00627900",
+          "type": "u32",
+          "values": [
+            "0x2710",
+            "0x2710",
+            0,
+            5,
+            "0xf",
+            "0x10",
+            "0xfffffff0",
+            "0xffffffef"
+          ]
+        },
+        {
+          "addr": "0x00627904",
+          "type": "u32",
+          "values": [
+            0,
+            5,
+            "0xf",
+            "0x10",
+            "0xfffffff0",
+            "0xffffffef"
+          ]
+        }
+      ]
+    },
+    "0x0040d389": {
+      "evidence": "PitAdj_CalcRunoffPitEdgeHeights_EDI: (accepted, checked on its own): works on the segment edi; pushal/popal.",
+      "in": [
+        "edi"
+      ],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0040d644": {
+      "evidence": "PitLane_BuildPitSegToMainTrackPosTable: (accepted, checked on its own): takes its state from globals; pushal/popal.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005379b7": {
+      "evidence": "MemBlocks_QueryFileSizeIntoDesc_EDX_CF: (accepted, checked on its own): puts the size of the file into the descriptor edx; CF set when that failed; pushal/popal.",
+      "in": [
+        "edx"
+      ],
+      "out": {
+        "cf": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00537a49": {
+      "evidence": "MemBlocks_LoadFileIntoBlock_EDX_CF: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. Loads the file of the descriptor edx into its block; CF set when that failed (0x00537879: jb).",
+      "in": [
+        "edx"
+      ],
+      "out": {
+        "cf": [
+          0,
+          1
+        ]
+      }
+    },
+    "0x0054c27d": {
+      "evidence": "WinMsgBox_RetryCancelWarning_TextCaption: WinMsgBox_RetryCancelWarning_TextCaption (accepted, checked on its own): stdcall(text, caption), ret 8; eax = 4 for Retry (0x005378a4). Cancel (2) leads to the fatal error handler, which does not return, so it is not generated.",
+      "in": [],
+      "args": [
+        "u32",
+        "u32"
+      ],
+      "pop": 8,
+      "out": {
+        "eax": [
+          4
+        ]
+      },
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0051ef67": {
+      "evidence": "Net_ReceivePacket_Op6E: (accepted, checked on its own): opcode 0x6e, receives a packet: 0x007ab024 = 1 with a packet in 0x007a97b0 (length 0x007a97ac). The caller keeps all registers with pushal/popal.",
+      "in": []
+    },
+    "0x0044580c": {
+      "evidence": "NetSync_UnpackCarRecord_ESI_CF: (accepted, checked on its own): unpacks a car record at esi and moves esi behind it; CF set when it does not fit (0x00445b5f: jb).",
+      "in": [
+        "esi"
+      ],
+      "out": {
+        "esi": [
+          "0x007a9860",
+          "0x007a98a0"
+        ],
+        "cf": [
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    "0x00445a59": {
+      "evidence": "NetSync_ReceiveAndParsePacket_CF: NetSync_ReceiveAndParsePacket_CF: CF set when it received a packet, whose fields it puts into globals; pushal/popal.",
+      "in": [],
+      "out": {
+        "cf": [
+          1,
+          1,
+          1,
+          0
+        ]
+      },
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x004459b7": {
+      "evidence": "NetSync_Master_AccumulatePeerStatus: (accepted, checked on its own): notes the state of the sender; push/pop eax.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0044587c": {
+      "evidence": "NetSync_BuildAndSendPacket: (accepted, checked on its own): sends a packet of type al with the car record esi; pushal/popal.",
+      "in": [
+        "eax",
+        "esi"
+      ],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00445e43": {
+      "evidence": "NetSync_Master_PickNextAiCarToSend: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00445d8f loads eax again.",
+      "in": [],
+      "writes": [
+        {
+          "addr": "0x0062f8b4",
+          "type": "u32",
+          "values": [
+            "0xffffffff",
+            "0x0066fef0",
+            "0x0067030c"
+          ]
+        }
+      ]
+    },
+    "0x00445b89": {
+      "evidence": "NetSync_SendTickPacket: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. Its callers use no result.",
+      "in": [
+        "esi"
+      ]
+    },
+    "0x00445b9a": {
+      "evidence": "NetSync_ReceiveLoopUntilPeersReported: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x00445def and 0x00445e27 use no result.",
+      "in": []
+    },
+    "0x00445d18": {
+      "evidence": "NetSync_Client_CompareTimeWithMaster: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. Compares the clock with the master's; the result is in globals.",
+      "in": [],
+      "writes": [
+        {
+          "addr": "0x0062f8f8",
+          "type": "u8",
+          "values": [
+            0,
+            0,
+            "0xff"
+          ]
+        }
+      ]
+    },
+    "0x00433d8d": {
+      "evidence": "CarAnimFb_BuildPitCarMasksPerFrame: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x0043646f loads eax again.",
+      "in": []
+    },
+    "0x0051f849": {
+      "evidence": "CrewSys_UpdatePerFrame_Thunk: CrewSys_UpdatePerFrame_Thunk: updates the pit crews; the crew code is compiler code without register arguments; pushal/popal.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00434594": {
+      "evidence": "CarAnimFb_ClearAllEventBits: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. It loads all registers it uses; 0x00436458 uses no result.",
+      "in": []
+    },
+    "0x00432dcf": {
+      "evidence": "CarAnimFb_ApplyEvt4ToAllCars_Flag25F_08: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. It loads all registers it uses; 0x00436458 uses no result.",
+      "in": []
+    },
+    "0x004340bd": {
+      "evidence": "CoreCarEvt_ClearAllRawEvents: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. It loads all registers it uses; 0x00436458 uses no result.",
+      "in": []
+    },
+    "0x004340d3": {
+      "evidence": "FlagPost_ClearEventMasks: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. It loads all registers it uses; 0x00436458 uses no result.",
+      "in": []
+    },
+    "0x004343f3": {
+      "evidence": "CarAnimFb_SimulateFeedbackByTimers: (accepted, checked on its own): takes its state from globals; pushal/popal.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0044226c": {
+      "evidence": "CarAnimFb_ReplayLog_PlayFrame: (accepted, checked on its own): takes its state from globals; pushal/popal.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x004420b2": {
+      "evidence": "CarAnimFb_ReplayLog_RecordFrame: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. It loads ebx, ecx, edx, eax itself; esi and edi are only passed on when no record is open.",
+      "in": []
+    },
+    "0x0055399f": {
+      "evidence": "ParticleEmitter_ClampNextTimesToNow: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. The caller loads the registers it uses again.",
+      "in": []
+    },
+    "0x004015e8": {
+      "evidence": "Rand2_CopyStateFromRand: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. The caller loads the registers it uses again.",
+      "in": []
+    },
+    "0x005538a0": {
+      "evidence": "Particles_AttachTrackersToNearLooseParts: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. The caller loads the registers it uses again.",
+      "in": []
+    },
+    "0x005539d1": {
+      "evidence": "ParticleEmitter_CommitLatestNextTimes: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. The caller loads the registers it uses again.",
+      "in": []
+    },
+    "0x0055379f": {
+      "evidence": "Particles_SpawnCarEffectsFromFlags86_ESI: (accepted, checked on its own): starts the effects of the car esi at the distance ebx; the caller's loop needs esi and edi after it (0x0055391f, 0x00553933).",
+      "in": [
+        "esi",
+        "ebx"
+      ],
+      "keeps": [
+        "esi",
+        "edi"
+      ]
+    },
+    "0x00553854": {
+      "evidence": "Particles_SpawnCarEffectsFromFlags87_ESI: (accepted, checked on its own): starts the effects of the car esi; the caller's loop needs edi after it (0x00553933).",
+      "in": [
+        "esi"
+      ],
+      "keeps": [
+        "esi",
+        "edi"
+      ]
+    },
+    "0x0053d23c": {
+      "evidence": "Menu_AdvanceItemAnimations: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x0053d4fe uses no result; push/pop of the registers.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0054ef46": {
+      "evidence": "Tooltip_RemoveBox_RestoreBackground: (accepted, checked on its own): takes the tooltip off the screen; the path that does something keeps the registers with pushal/popal.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0054efa4": {
+      "evidence": "Tooltip_DrawBoxIfShowing: (accepted, checked on its own): draws the tooltip when there is one; its state is in globals; pushal/popal.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0054ec64": {
+      "evidence": "Tooltip_FreeBackgroundBuffer: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x0053ca2e uses no result.",
+      "in": []
+    },
+    "0x004fddd0": {
+      "evidence": "MenuBridge_SyncLegacyItemEnabledToGuiControl: MenuBridge_SyncLegacyItemEnabledToGuiControl: stdcall(item), ret 4; the caller keeps all registers with pushal/popal.",
+      "in": [],
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0053ccc7": {
+      "evidence": "Menu_UnfocusFocusedItem: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. Takes the focus off the item 0x0082fd45; 0x0053ca8a uses no result.",
+      "in": []
+    },
+    "0x0053d4f9": {
+      "evidence": "Menu_UpdateFrame_RedrawDirtyItems: Menu_UpdateFrame_RedrawDirtyItems: redraws the items of the current menu that need it; takes its state from globals.",
+      "in": [],
+      "writes": []
+    },
+    "0x00539f53": {
+      "evidence": "MenuDraw_TextButton: Draw handler of a menu item (+0x16), called at 0x0053d567 with al = the item number, ebx = its variable, esi = the item; the caller keeps esi on the stack.",
+      "in": [
+        "al",
+        "ebx",
+        "esi"
+      ]
+    },
+    "0x0053aa05": {
+      "evidence": "MenuDraw_ChoiceFieldWithButton: Draw handler of a menu item (+0x16), called at 0x0053d567 with al = the item number, ebx = its variable, esi = the item; the caller keeps esi on the stack.",
+      "in": [
+        "al",
+        "ebx",
+        "esi"
+      ]
+    },
+    "0x0053a15d": {
+      "evidence": "MenuDraw_TickBoxLabelLeft: Draw handler of a menu item (+0x16), called at 0x0053d567 with al = the item number, ebx = its variable, esi = the item; the caller keeps esi on the stack.",
+      "in": [
+        "al",
+        "ebx",
+        "esi"
+      ]
+    },
+    "0x0053a27f": {
+      "evidence": "MenuDraw_TickBoxLabelLeft_TextMode0: Draw handler of a menu item (+0x16), called at 0x0053d567 with al = the item number, ebx = its variable, esi = the item; the caller keeps esi on the stack.",
+      "in": [
+        "al",
+        "ebx",
+        "esi"
+      ]
+    },
+    "0x0053aba9": {
+      "evidence": "MenuDraw_MinusButton: Draw handler of a menu item (+0x16), called at 0x0053d567 with al = the item number, ebx = its variable, esi = the item; the caller keeps esi on the stack.",
+      "in": [
+        "al",
+        "ebx",
+        "esi"
+      ]
+    },
+    "0x0052962d": {
+      "evidence": "CarSetupMain_StopLapSlider_Draw: Draw handler of a menu item (+0x16), called at 0x0053d567 with al = the item number, ebx = its variable, esi = the item; the caller keeps esi on the stack.",
+      "in": [
+        "al",
+        "ebx",
+        "esi"
+      ]
+    },
+    "0x0053abb6": {
+      "evidence": "MenuDraw_PlusButton: Draw handler of a menu item (+0x16), called at 0x0053d567 with al = the item number, ebx = its variable, esi = the item; the caller keeps esi on the stack.",
+      "in": [
+        "al",
+        "ebx",
+        "esi"
+      ]
+    },
+    "0x0053a393": {
+      "evidence": "MenuDraw_SliderWithNumber: Draw handler of a menu item (+0x16), called at 0x0053d567 with al = the item number, ebx = its variable, esi = the item; the caller keeps esi on the stack.",
+      "in": [
+        "al",
+        "ebx",
+        "esi"
+      ]
+    },
+    "0x005297e4": {
+      "evidence": "CarSetupMain_BrakeBalance_Draw: Draw handler of a menu item (+0x16), called at 0x0053d567 with al = the item number, ebx = its variable, esi = the item; the caller keeps esi on the stack.",
+      "in": [
+        "al",
+        "ebx",
+        "esi"
+      ]
+    },
+    "0x0053ae38": {
+      "evidence": "MenuDraw_BmpGraphicFromVar: Draw handler of a menu item (+0x16), called at 0x0053d567 with al = the item number, ebx = its variable, esi = the item; the caller keeps esi on the stack.",
+      "in": [
+        "al",
+        "ebx",
+        "esi"
+      ]
+    },
+    "0x0051cf63": {
+      "evidence": "File_LoadWholeFile_EAXname_EDXbuf_CF: (accepted, checked on its own): loads the file with the name at eax into the buffer edx; CF set on an error; pushal/popal.",
+      "in": [
+        "eax",
+        "edx"
+      ],
+      "out": {
+        "cf": [
+          0,
+          1
+        ]
+      },
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0054c472": {
+      "evidence": "SysCfg_ParseF1systemTxtLines_ESI: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. Reads the lines of the system file at esi; CF set on an error (0x0054c2e3: jb).",
+      "in": [
+        "esi"
+      ],
+      "out": {
+        "cf": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "eax": [
+          0,
+          1
+        ]
+      },
+      "writes": [
+        {
+          "addr": "0x008339b0",
+          "type": "u32",
+          "values": [
+            "0x64",
+            "0x65",
+            "0x66"
+          ]
+        },
+        {
+          "addr": "0x008339ac",
+          "type": "u8",
+          "values": [
+            0,
+            "0xff"
+          ]
+        }
+      ]
+    },
+    "0x0053728e": {
+      "evidence": "Locale_ApplyLocRecord: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x0054c303 loads eax again.",
+      "in": []
+    },
+    "0x00405552": {
+      "evidence": "CornerSpeed_FindBrakeShareForCurvature_ECX_RetEAX: (accepted, checked on its own): eax = the brake share for the curvature ecx, for the car esi on the segment edi.",
+      "in": [
+        "ecx",
+        "esi",
+        "edi"
+      ],
+      "out": {
+        "eax": [
+          0,
+          "0x3f",
+          "0x40",
+          "0x1234",
+          "0x3fff",
+          "0x4000",
+          "0x7000"
+        ]
+      },
+      "keeps": [
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi"
+      ]
+    },
+    "0x005ce020": {
+      "evidence": "FUN_005ce020: Fills the vertex buffer of the object with one colour; thiscall(colour), ret 4.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0,
+          1
+        ]
+      }
+    },
+    "0x005a48d0": {
+      "evidence": "FUN_005a48d0: Thunk of KERNEL32 GlobalAlloc: stdcall(flags, bytes), ret 8; eax = the handle, or 0 without memory (0x0053785b).",
+      "in": [],
+      "args": [
+        "u32",
+        "u32"
+      ],
+      "pop": 8,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          "0x3a0004",
+          "0x3a0010",
+          0
+        ]
+      }
+    },
+    "0x00539a13": {
+      "evidence": "MenuItem_SetVar_EBX_EAX: (accepted, checked on its own): stores eax in the variable at ebx, with the size from the item esi (+0xd); push/pop edx.",
+      "in": [
+        "eax",
+        "ebx",
+        "esi"
+      ],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "writes": []
+    },
+    "0x00418138": {
+      "evidence": "Car_PhysicsStep_FullModel_ESI: (accepted, checked on its own): one step of the full car model for the car esi; loads eax before its pushal and ends with popal, so every other register keeps its value. It leaves the force on the ground in 0x00637fd0, the drag in 0x00637fac and the length of the step in 0x0060384c (0x0041816f).",
+      "in": [
+        "esi",
+        "edi"
+      ],
+      "keeps": [
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "writes": [
+        {
+          "addr": "0x00637fd0",
+          "type": "i32",
+          "values": [
+            "-60000",
+            "-20000",
+            "-3000",
+            0,
+            "2500",
+            "9000",
+            "40000"
+          ]
+        },
+        {
+          "addr": "0x00637fac",
+          "type": "i32",
+          "values": [
+            0,
+            "-800",
+            "-4000",
+            "-9000"
+          ]
+        },
+        {
+          "addr": "0x0060384c",
+          "type": "i32",
+          "values": [
+            "0x440",
+            "0x580"
+          ]
+        }
+      ]
+    },
+    "0x0040489c": {
+      "evidence": "Car_CalcSpeedFromVelocityVector: (accepted, checked on its own): puts the speed of the car esi, the root of the sum of two squares (0x004048b6), into +0x98; saves ebx and ecx, uses eax, edx and ebp. Negative values cannot come from a root; they are in the list so that the end of the braking tables is reached.",
+      "in": [
+        "esi"
+      ],
+      "keeps": [
+        "ebx",
+        "ecx",
+        "esi",
+        "edi"
+      ],
+      "writes": [
+        {
+          "base": "esi",
+          "off": 152,
+          "type": "i32",
+          "values": [
+            "0x00800000",
+            "0x04000000",
+            "0x10000000",
+            "0x20000000",
+            "0x30000000",
+            "0x38000000",
+            "0x40000000",
+            "0x50000000",
+            "0x59c00000",
+            "0x60000000",
+            "-1"
+          ]
+        }
+      ]
+    },
+    "0x0051b645": {
+      "evidence": "Pal_FindNearestColourIndex_RetAL: (accepted, checked on its own): al = the palette entry nearest to the colour 0x00933a14 (3 words), with the palette 0x0096a3d4 points to; the upper half of eax is left over from the last product and its callers use al only; push/pop of the rest.",
+      "in": [],
+      "out": {
+        "eax": [
+          "0x12340000",
+          "0xffff0001",
+          "0x00000002",
+          "0x00000003",
+          "0x77770015",
+          "0x000000fe",
+          "0x0000007f",
+          "0x55550080"
+        ]
+      },
+      "keeps": [
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "writes": [
+        {
+          "addr": "0x00933a74",
+          "type": "u32",
+          "values": [
+            0,
+            "0x7fffffff"
+          ]
+        },
+        {
+          "addr": "0x00933a20",
+          "type": "u8",
+          "values": [
+            0,
+            1,
+            "0x15",
+            "0xfe"
+          ]
+        }
+      ]
+    },
+    "0x0051b701": {
+      "evidence": "PalSearch_AllowOnlyTyreMarkAltColours: (accepted, checked on its own): fills the table 0x00954060 of the entries the palette search may use; pushal/popal.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0051b6d4": {
+      "evidence": "PalSearch_AllowOnlyTyreMarkColours: (accepted, checked on its own): fills the table 0x00954060 of the entries the palette search may use; pushal/popal.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005278e5": {
+      "evidence": "TyreMarkPal_BuildBlurRgbAndLookupTables: (accepted, checked on its own): builds its table from globals; pushal/popal.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00527787": {
+      "evidence": "TyreMarkPal_BuildGroundDarkenTable_32x256: (accepted, checked on its own): builds its table from globals; pushal/popal.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00527853": {
+      "evidence": "TyreMarkPal_BuildStepTables_1And2: (accepted, checked on its own): builds its table from globals; pushal/popal.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0049efc0": {
+      "evidence": "FUN_0049efc0: (accepted, checked on its own): cdecl(); fills the renderer's part of the saved state. 0x00512c92 loads esi and edx again and needs edi.",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005a48c4": {
+      "evidence": "FUN_005a48c4: Thunk of KERNEL32 QueryPerformanceFrequency: stdcall(pointer), ret 4; the frequency goes to 0x00838c4c (the only caller passes that address, 0x0054e5d5).",
+      "in": [],
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "outcomes": [
+        {
+          "eax": 1,
+          "writes": [
+            {
+              "addr": "0x00838c4c",
+              "type": "u32",
+              "values": [
+                "3579545",
+                "10000000"
+              ]
+            },
+            {
+              "addr": "0x00838c50",
+              "type": "u32",
+              "values": [
+                0,
+                0,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "eax": 1,
+          "writes": [
+            {
+              "addr": "0x00838c4c",
+              "type": "u32",
+              "values": [
+                "10000000"
+              ]
+            },
+            {
+              "addr": "0x00838c50",
+              "type": "u32",
+              "values": [
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "eax": 0
+        }
+      ]
+    },
+    "0x005a4996": {
+      "evidence": "FUN_005a4996: Thunk of WINSPOOL OpenPrinterA: stdcall(name, handle pointer, defaults), ret 0xc; the callers pass 0x00b1bfa8 for the handle.",
+      "in": [],
+      "args": [
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 12,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "outcomes": [
+        {
+          "eax": 1,
+          "writes": [
+            {
+              "addr": "0x00b1bfa8",
+              "type": "u32",
+              "values": [
+                "0x3b0004",
+                "0x3b0010"
+              ]
+            }
+          ]
+        },
+        {
+          "eax": 0
+        }
+      ]
+    },
+    "0x005a49a2": {
+      "evidence": "FUN_005a49a2: Thunk of WINSPOOL PrinterProperties: stdcall(window, printer), ret 8.",
+      "in": [],
+      "args": [
+        "u32",
+        "u32"
+      ],
+      "pop": 8,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005a498a": {
+      "evidence": "FUN_005a498a: Thunk of WINSPOOL ClosePrinter: stdcall(printer), ret 4.",
+      "in": [],
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005a4990": {
+      "evidence": "FUN_005a4990: Thunk of WINSPOOL DocumentPropertiesA: stdcall(window, printer, name, out, in, mode), ret 0x18.",
+      "in": [],
+      "args": [
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 24,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005448eb": {
+      "evidence": "Printer_GetSelectedPrinterName_RetEAX: (accepted, checked on its own): cdecl(); eax = the name of the chosen printer.",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          "0x008314e0",
+          "0x00831500"
+        ]
+      }
+    },
+    "0x00507f50": {
+      "evidence": "PrintGdi_MeasurePageCreateFontsAndPens: (accepted, checked on its own): cdecl(orientation).",
+      "in": [],
+      "args": [
+        "u32"
+      ],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005a49c0": {
+      "evidence": "FUN_005a49c0: Thunk of WSOCK32 WSAStartup: stdcall(version, data), ret 8; the data is a local of the caller that nothing reads.",
+      "in": [],
+      "args": [
+        "u32"
+      ],
+      "pop": 8,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0,
+          0,
+          0,
+          "0x276b"
+        ]
+      }
+    },
+    "0x005a49ba": {
+      "evidence": "FUN_005a49ba: Thunk of WSOCK32 gethostname: stdcall(buffer, size), ret 8; the buffer is a local of the caller and only goes to gethostbyname.",
+      "in": [],
+      "args": [
+        "ptr:1",
+        "u32"
+      ],
+      "pop": 8,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0,
+          0,
+          0,
+          "0xffffffff"
+        ]
+      }
+    },
+    "0x005a49b4": {
+      "evidence": "FUN_005a49b4: Thunk of WSOCK32 gethostbyname: stdcall(name), ret 4; eax = a HOSTENT with the list of addresses at +0xc, or 0.",
+      "in": [],
+      "args": [
+        "ptr:1"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "outcomes": [
+        {
+          "eax": "0x00a10000",
+          "writes": [
+            {
+              "addr": "0x00a1000c",
+              "type": "u32",
+              "values": [
+                "0x00a10040"
+              ]
+            },
+            {
+              "addr": "0x00a10040",
+              "type": "u32",
+              "values": [
+                "0x00a10080",
+                "0x00a10084"
+              ]
+            }
+          ]
+        },
+        {
+          "eax": 0
+        }
+      ]
+    },
+    "0x005a49ae": {
+      "evidence": "FUN_005a49ae: Thunk of WSOCK32 WSACleanup: stdcall().",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00541da3": {
+      "evidence": "Net_FormatIpv4AddressText_Stdcall: (accepted, checked on its own): stdcall(address), ret 4; writes the text of the IPv4 address.",
+      "in": [],
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00482cb0": {
+      "evidence": "FUN_00482cb0: (accepted, checked on its own): thiscall(); ecx = the object.",
+      "in": [
+        "ecx"
+      ],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x004db820": {
+      "evidence": "FUN_004db820: (accepted, checked on its own): thiscall(); ecx = the object.",
+      "in": [
+        "ecx"
+      ],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x004db960": {
+      "evidence": "FUN_004db960: (accepted, checked on its own): thiscall(); ecx = the object.",
+      "in": [
+        "ecx"
+      ],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x004fab60": {
+      "evidence": "RenderObject_ReleaseAll: (accepted, checked on its own): thiscall(); ecx = the object.",
+      "in": [
+        "ecx"
+      ],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x004faac0": {
+      "evidence": "RenderObject_FreeRecord: (accepted, checked on its own): thiscall(); ecx = the object.",
+      "in": [
+        "ecx"
+      ],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x004f9790": {
+      "evidence": "FUN_004f9790: (accepted, checked on its own): thiscall(); ecx = the object.",
+      "in": [
+        "ecx"
+      ],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00476210": {
+      "evidence": "TextRecordGroup_Destroy: (accepted, checked on its own): thiscall(); ecx = the object.",
+      "in": [
+        "ecx"
+      ],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00451b20": {
+      "evidence": "CGP4Manager_DebugTextures: (accepted, checked on its own): thiscall(); ecx = the texture manager; writes a report.",
+      "in": [
+        "ecx"
+      ],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00451bb0": {
+      "evidence": "CGP4Manager_DebugBuffers: (accepted, checked on its own): thiscall(); ecx = the texture manager; writes a report.",
+      "in": [
+        "ecx"
+      ],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00451c90": {
+      "evidence": "CGP4Manager_DebugGenericEntities: (accepted, checked on its own): thiscall(); ecx = the texture manager; writes a report.",
+      "in": [
+        "ecx"
+      ],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x004ffc30": {
+      "evidence": "FUN_004ffc30: (accepted, checked on its own): cdecl(); closes the menu, which frees memory: 0x00a64c60 counts the blocks that are left.",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "writes": [
+        {
+          "addr": "0x00a64c60",
+          "type": "u32",
+          "values": [
+            0,
+            0,
+            3
+          ]
+        }
+      ]
+    },
+    "0x004acb10": {
+      "evidence": "FUN_004acb10: (accepted, checked on its own): cdecl().",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0044d190": {
+      "evidence": "DeviceDiagnosticsDump: (accepted, checked on its own): thiscall(text, flag), ret 8; eax = the report 0x009faa40 (0x0044d274).",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32"
+      ],
+      "pop": 8,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          "0x009faa40"
+        ]
+      },
+      "writes": [
+        {
+          "addr": "0x009faa40",
+          "bytes": 1384
+        }
+      ]
+    },
+    "0x0044a4c0": {
+      "evidence": "Class_005f04b8_DeletingDestructor: (accepted, checked on its own): thiscall(flags), ret 4; the deleting destructor of the engine (slot 0 of 0x005f04b8).",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0044d290": {
+      "evidence": "DeviceQueueRenderState: (accepted, checked on its own): thiscall(state, value), ret 8; queues a render state of the engine ecx; eax = 0.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32"
+      ],
+      "pop": 8,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0
+        ]
+      }
+    },
+    "0x00461af0": {
+      "evidence": "FUN_00461af0: (accepted, checked on its own): thiscall(5 arguments), ret 0x14; ecx = the texture record, 0 without one (0x005d9612).",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 20,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00462360": {
+      "evidence": "FUN_00462360: (accepted, checked on its own): thiscall(4 arguments), ret 0x10; ecx = the texture record, 0 without one (0x005d964e).",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 16,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00451d40": {
+      "evidence": "FUN_00451d40: (accepted, checked on its own): cdecl(path); al = 1 when the mesh file could be loaded.",
+      "in": [],
+      "args": [
+        "ptr:6"
+      ],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          "0x1200",
+          "1"
+        ]
+      }
+    },
+    "0x004521d0": {
+      "evidence": "CollisionMesh_FreeGrid: (accepted, checked on its own): cdecl(); frees the grid of the mesh.",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0051493c": {
+      "evidence": "LangPrefs_ApplyDefaultDriverAndTrack: (accepted, checked on its own): takes its state from globals; the caller's popal restores the registers.",
+      "in": []
+    },
+    "0x00453330": {
+      "evidence": "CollisionMesh_QueryPoint: (accepted, checked on its own): cdecl(x, y, z, normal); eax = the surface below the point, -1 without one. The fourth argument only receives the normal, when it is not 0.",
+      "in": [],
+      "args": [
+        "u32",
+        "u32",
+        "u32",
+        "out"
+      ],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          "0xffffffff",
+          0,
+          1,
+          2,
+          5
+        ]
+      }
+    },
+    "0x0050a1a0": {
+      "evidence": "Win_ShowSystemCursorForDialog: (accepted, checked on its own): cdecl(); shows the cursor for a dialog.",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "writes": [
+        {
+          "addr": "0x00b2cefc",
+          "type": "u32",
+          "values": [
+            1
+          ]
+        }
+      ]
+    },
+    "0x0050a230": {
+      "evidence": "Win_HideSystemCursorAfterDialog: (accepted, checked on its own): cdecl(); hides the cursor again.",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "writes": [
+        {
+          "addr": "0x00b2cefc",
+          "type": "u32",
+          "values": [
+            0
+          ]
+        }
+      ]
+    },
+    "0x00450710": {
+      "evidence": "GetTextureIndex: (accepted, checked on its own): thiscall(7 arguments), ret 0x1c; eax = the number of the texture whose file the first argument names.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "ptr:16",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 28,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          "0xffffffff",
+          0,
+          1,
+          7,
+          "0x123"
+        ]
+      }
+    },
+    "0x0044f5c0": {
+      "evidence": "BackupTextureBasePath: (accepted, checked on its own): thiscall(0 arguments), ret 0x0; keeps the folder of the textures.",
+      "in": [
+        "ecx"
+      ],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0044f4f0": {
+      "evidence": "SetTextureBasePath: (accepted, checked on its own): thiscall(1 arguments), ret 0x4; sets the folder of the textures.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0044f5e0": {
+      "evidence": "RestoreTextureBasePath: (accepted, checked on its own): thiscall(0 arguments), ret 0x0; restores the folder of the textures.",
+      "in": [
+        "ecx"
+      ],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0046b080": {
+      "evidence": "InitStep_Enter: (accepted, checked on its own): cdecl(name); pushes a step on the stack of start-up steps; it notes its own stack address, so it cannot be compared itself through a caller.",
+      "in": [],
+      "args": [
+        "ptr:8"
+      ],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0046b110": {
+      "evidence": "InitStep_Leave: (accepted, checked on its own): cdecl(); leaves the start-up step; its text is a local.",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0045df90": {
+      "evidence": "RenderTextureManager_Constructor: (accepted, checked on its own): thiscall(1 arguments), ret 0x4; the constructor returns this.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          "ecx"
+        ]
+      }
+    },
+    "0x0046f460": {
+      "evidence": "SessionRecord_Init: (accepted, checked on its own): thiscall(3 arguments), ret 0xc; the constructor returns this.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 12,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          "ecx"
+        ]
+      }
+    },
+    "0x00470d80": {
+      "evidence": "FUN_00470d80: (accepted, checked on its own): thiscall(2 arguments), ret 0x8; sets the size of the screen; ecx = the cockpit, 0 without memory.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32"
+      ],
+      "pop": 8,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00470c50": {
+      "evidence": "FUN_00470c50: (accepted, checked on its own): thiscall(0 arguments), ret 0x0; loads the parts of the cockpit.",
+      "in": [
+        "ecx"
+      ],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0046f850": {
+      "evidence": "CGP4Cockpit_LoadMesh: (accepted, checked on its own): thiscall(1 arguments), ret 0x4; loads the cockpit's mesh.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005ae990": {
+      "evidence": "FUN_005ae990: (accepted, checked on its own): cdecl(); notes the caller for a debugger, returns eax.",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005b18c0": {
+      "evidence": "FUN_005b18c0: (accepted, checked on its own): thiscall(4 arguments), ret 0x10; the constructor of the sound driver returns this, with the vtable 0x005f9e7c, the driver at +4 and two objects behind it (0x005b18f4 to 0x005b195d).",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 16,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          "ecx"
+        ]
+      },
+      "writes": [
+        {
+          "base": "ecx",
+          "off": 0,
+          "type": "u32",
+          "values": [
+            "0x005f9e7c"
+          ]
+        },
+        {
+          "base": "ecx",
+          "off": 4,
+          "type": "u32",
+          "values": [
+            "0x00a10000"
+          ]
+        },
+        {
+          "base": "ecx",
+          "off": 8,
+          "type": "u32",
+          "values": [
+            "0x00a10100",
+            0
+          ]
+        },
+        {
+          "base": "ecx",
+          "off": 12,
+          "type": "u32",
+          "values": [
+            "0x00a10200",
+            1
+          ]
+        }
+      ]
+    },
+    "0x005b42b0": {
+      "evidence": "FUN_005b42b0: (accepted, checked on its own): thiscall(0 arguments), ret 0x0; slot 1 of 0x005f9e7c: starts the driver; eax = 0 when that worked.",
+      "in": [
+        "ecx"
+      ],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0,
+          0,
+          1,
+          "0xffffffff"
+        ]
+      }
+    },
+    "0x005b1970": {
+      "evidence": "FUN_005b1970: (accepted, checked on its own): thiscall(1 arguments), ret 0x4; slot 0 of 0x005f9e7c: the deleting destructor.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x004d6cb0": {
+      "evidence": "FUN_004d6cb0: (accepted, checked on its own): thiscall(0 arguments), ret 0x0; creates the sound objects of the menu; not reconstructed yet (its disassembly ends with ret).",
+      "in": [
+        "ecx"
+      ],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005a7680": {
+      "evidence": "FUN_005a7680: (accepted, checked on its own): thiscall(2 arguments), ret 0x8; sets a property of the sound with the number in the first argument.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u16",
+        "u8"
+      ],
+      "pop": 8,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005a7420": {
+      "evidence": "FUN_005a7420: (accepted, checked on its own): thiscall(4 arguments), ret 0x10; sets a property of the sound with the number in the first argument.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u16",
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 16,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005a75c0": {
+      "evidence": "FUN_005a75c0: (accepted, checked on its own): thiscall(3 arguments), ret 0xc; sets a property of the sound with the number in the first argument.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u16",
+        "u32",
+        "u32"
+      ],
+      "pop": 12,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005a7540": {
+      "evidence": "FUN_005a7540: (accepted, checked on its own): thiscall(2 arguments), ret 0x8; sets a property of the sound with the number in the first argument.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u16",
+        "u32"
+      ],
+      "pop": 8,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005a7820": {
+      "evidence": "FUN_005a7820: (accepted, checked on its own): thiscall(2 arguments), ret 0x8; sets a property of the sound with the number in the first argument.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32"
+      ],
+      "pop": 8,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005a7460": {
+      "evidence": "FUN_005a7460: (accepted, checked on its own): thiscall(2 arguments), ret 0x8; sets a property of the sound with the number in the first argument.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u16",
+        "u16"
+      ],
+      "pop": 8,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005a77a0": {
+      "evidence": "FUN_005a77a0: (accepted, checked on its own): thiscall(1 arguments), ret 0x4; sets a property of the sound with the number in the first argument.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u16"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005a7770": {
+      "evidence": "FUN_005a7770: (accepted, checked on its own): thiscall(1 arguments), ret 0x4; sets a property of the sound with the number in the first argument.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u16"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005a7700": {
+      "evidence": "FUN_005a7700: (accepted, checked on its own): thiscall(number, pointer), ret 8; stores the frequency of the sound through the pointer, which its two callers also have in eax (0x004ca6d0, 0x004ca790).",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32"
+      ],
+      "pop": 8,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "writes": [
+        {
+          "base": "eax",
+          "off": 0,
+          "type": "u32",
+          "values": [
+            "22050",
+            "44100",
+            0
+          ]
+        }
+      ]
+    },
+    "0x005aa600": {
+      "evidence": "FUN_005aa600: (accepted, checked on its own): thiscall(0 arguments), ret 0x0; stops the effect of the voice.",
+      "in": [
+        "ecx"
+      ],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005aa570": {
+      "evidence": "FUN_005aa570: (accepted, checked on its own): thiscall(0 arguments), ret 0x0; starts the effect of the voice.",
+      "in": [
+        "ecx"
+      ],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x004d4690": {
+      "evidence": "SamplePath_Resolve: (accepted, checked on its own): cdecl(path, kind); eax = the open file, 0 without one.",
+      "in": [],
+      "args": [
+        "str",
+        "u32"
+      ],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          "0x009edc80",
+          "0x009edca0",
+          0
+        ]
+      }
+    },
+    "0x004d4720": {
+      "evidence": "FUN_004d4720: (accepted, checked on its own): cdecl(file, offset, origin); moves the file position.",
+      "in": [],
+      "args": [
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x004d4770": {
+      "evidence": "FUN_004d4770: (accepted, checked on its own): cdecl(file); eax = the file position.",
+      "in": [],
+      "args": [
+        "u32"
+      ],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          "0x40",
+          "0x1000",
+          0
+        ]
+      }
+    },
+    "0x004d4790": {
+      "evidence": "FUN_004d4790: (accepted, checked on its own): cdecl(file, buffer, size); reads the file; the caller only passes the buffer on.",
+      "in": [],
+      "args": [
+        "u32",
+        "out",
+        "u32"
+      ],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x004d4710": {
+      "evidence": "FUN_004d4710: (accepted, checked on its own): cdecl(file); closes it.",
+      "in": [],
+      "args": [
+        "u32"
+      ],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00446a40": {
+      "evidence": "Mem_HeapAlloc: (accepted, checked on its own): cdecl(size); eax = the new block, 0 without memory.",
+      "in": [],
+      "args": [
+        "u32"
+      ],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          "0x00a20000",
+          "0x00a20400",
+          0
+        ]
+      }
+    },
+    "0x00446a60": {
+      "evidence": "FUN_00446a60: (accepted, checked on its own): cdecl(block); frees it.",
+      "in": [],
+      "args": [
+        "u32"
+      ],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x004d2fb0": {
+      "evidence": "FUN_004d2fb0: (accepted, checked on its own): thiscall(2 arguments), ret 0x8; loads the samples from the block.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32"
+      ],
+      "pop": 8,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00483110": {
+      "evidence": "FUN_00483110: (accepted, checked on its own): thiscall(0 arguments), ret 0x0; loads the textures of the smoke.",
+      "in": [
+        "ecx"
+      ],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x004f9f00": {
+      "evidence": "RenderObject_FreeAll: (accepted, checked on its own): thiscall(0 arguments), ret 0x0; frees the buffers.",
+      "in": [
+        "ecx"
+      ],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x004f9aa0": {
+      "evidence": "RenderObject_AllocAll: (accepted, checked on its own): thiscall(0 arguments), ret 0x0; allocates the buffers.",
+      "in": [
+        "ecx"
+      ],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x004ddee0": {
+      "evidence": "RenderObject_FreeBuffers: (accepted, checked on its own): thiscall(0 arguments), ret 0x0; frees the buffers of the part.",
+      "in": [
+        "ecx"
+      ],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x004fc4b0": {
+      "evidence": "FUN_004fc4b0: (accepted, checked on its own): thiscall(0 arguments), ret 0x0; fills the vertex buffers.",
+      "in": [
+        "ecx"
+      ],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x004f45d0": {
+      "evidence": "FUN_004f45d0: (accepted, checked on its own): thiscall(0 arguments), ret 0x0; fills the index buffer.",
+      "in": [
+        "ecx"
+      ],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005c7eb0": {
+      "evidence": "MenuInput_PollMouse: (accepted, checked on its own): thiscall(); reads the mouse into the queue.",
+      "in": [
+        "ecx"
+      ],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005c8170": {
+      "evidence": "FUN_005c8170: (accepted, checked on its own): thiscall(0 arguments), ret 0x0; reads the keyboard into the queue.",
+      "in": [
+        "ecx"
+      ],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005c7ac0": {
+      "evidence": "FUN_005c7ac0: (accepted, checked on its own): thiscall(0 arguments), ret 0x0; eax = the oldest entry of the queue at ecx, 0 when it is empty.",
+      "in": [
+        "ecx"
+      ],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0,
+          "0x00a10000"
+        ]
+      },
+      "writes": [
+        {
+          "addr": "0x00a10004",
+          "type": "u32",
+          "values": [
+            1,
+            2,
+            "0x100"
+          ]
+        },
+        {
+          "addr": "0x00a10008",
+          "type": "u32",
+          "values": [
+            0,
+            "0x1f"
+          ]
+        },
+        {
+          "addr": "0x00a1000c",
+          "type": "u32",
+          "values": [
+            0,
+            77,
+            "0xffffffff"
+          ]
+        },
+        {
+          "addr": "0x00a10010",
+          "type": "u32",
+          "values": [
+            0,
+            "0x12340001"
+          ]
+        }
+      ]
+    },
+    "0x00506750": {
+      "evidence": "DInput_CreateConstantForceEffect: (accepted, checked on its own): cdecl(joystick); eax = 1 with the effect created, 0 without.",
+      "in": [],
+      "args": [
+        "u32"
+      ],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0,
+          1
+        ]
+      }
+    },
+    "0x00509c20": {
+      "evidence": "FUN_00509c20: (accepted, checked on its own): cdecl(); al = 1 when the address of this computer was found.",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0,
+          1,
+          "0x12345600"
+        ]
+      }
+    },
+    "0x005b4e10": {
+      "evidence": "FUN_005b4e10: (accepted, checked on its own): cdecl(flag); passes the flag on to the menu manager.",
+      "in": [],
+      "args": [
+        "u32"
+      ],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005b4bb0": {
+      "evidence": "GP2001Menu_GetControlValuePtr: (accepted, checked on its own): cdecl(control number); eax = where the control keeps its value.",
+      "in": [],
+      "args": [
+        "u32"
+      ],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          "0x00a70800",
+          "0x00a70804"
+        ]
+      }
+    },
+    "0x005b4da0": {
+      "evidence": "GP2001Menu_SetControlEnabled: (accepted, checked on its own): cdecl(control number, enabled).",
+      "in": [],
+      "args": [
+        "u32",
+        "u32"
+      ],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00502f20": {
+      "evidence": "FUN_00502f20: (accepted, checked on its own): cdecl(); describes every option of the data logging table.",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005427f9": {
+      "evidence": "DatalogGraph_DrawGraph_ItemDraw: (accepted, checked on its own): bridge(), no register input; draws the data logging graph.",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00503b30": {
+      "evidence": "MenuVarTbl_FindEntryByControlId: (accepted, checked on its own): stdcall(control number, table); eax = the entry of the table, -1 without one (0x00503b55).",
+      "in": [],
+      "args": [
+        "u32",
+        "u32"
+      ],
+      "pop": 8,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          "0x00a70810",
+          "0x00a70820",
+          "0xffffffff"
+        ]
+      }
+    },
+    "0x00503f70": {
+      "evidence": "Options_DescribeEntry: (accepted, checked on its own): stdcall(table entry); takes the option over from its control.",
+      "in": [],
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0053d2c1": {
+      "evidence": "MenuBridge_SendPointerEventToItem: (accepted, checked on its own): pushal bridge without register inputs: the item, its value and the event are in 0x00a69878 to 0x00a69880, which the comparison sees in memory.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ecx",
+        "edx",
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005ac5d0": {
+      "evidence": "FUN_005ac5d0: (accepted, checked on its own): cdecl(file); eax = the next four bytes of the file, high byte first.",
+      "in": [],
+      "args": [
+        "u32"
+      ],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0,
+          1,
+          2,
+          3,
+          5,
+          "0x15",
+          "0x16",
+          "0xffff",
+          "0x1234ffff",
+          "0x12345678"
+        ]
+      }
+    },
+    "0x005da240": {
+      "evidence": "BinkVideo_UpdateFrame: (accepted, checked on its own): thiscall(0 arguments), ret 0x0; al = 1 when a new frame of the video is ready.",
+      "in": [
+        "ecx"
+      ],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0,
+          1,
+          "0xabcd0001"
+        ]
+      }
+    },
+    "0x005a7e50": {
+      "evidence": "SlotTable_FindTag: (accepted, checked on its own): thiscall(2 arguments), ret 0x8; (key, &position); eax = 0 with the position written, 0x3ea without the key (0x005a7e7a).",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u16",
+        "out"
+      ],
+      "pop": 8,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0,
+          0,
+          0,
+          "0x3ea"
+        ]
+      },
+      "writes": [
+        {
+          "base": "arg2",
+          "type": "u16",
+          "values": [
+            0,
+            1,
+            2,
+            7
+          ]
+        }
+      ]
+    },
+    "0x005a7c10": {
+      "evidence": "SlotTable_GetAt: (accepted, checked on its own): thiscall(3 arguments), ret 0xc; (position, &value, &key); eax = 0 or 3; it always writes both (0x005a7c22, 0x005a7c45).",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u16",
+        "out",
+        "out"
+      ],
+      "pop": 12,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0,
+          0,
+          3
+        ]
+      },
+      "writes": [
+        {
+          "base": "arg2",
+          "type": "u32",
+          "values": [
+            "0xa70000",
+            0
+          ]
+        },
+        {
+          "base": "arg3",
+          "type": "u16",
+          "values": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    "0x005b1c50": {
+      "evidence": "FUN_005b1c50: (accepted, checked on its own): thiscall(2 arguments), ret 0x8; (position, &key); eax = 1 without a list.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u16",
+        "out"
+      ],
+      "pop": 8,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "writes": [
+        {
+          "base": "arg2",
+          "type": "u16",
+          "values": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    "0x005b1b70": {
+      "evidence": "FUN_005b1b70: (accepted, checked on its own): thiscall(1 arguments), ret 0x4; (key); eax = the sound or 0.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u16"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          "0xa70000",
+          "0xa70100",
+          "0xa70200",
+          0
+        ]
+      }
+    },
+    "0x005a85e0": {
+      "evidence": "FUN_005a85e0: (accepted, checked on its own): thiscall(0 arguments), ret 0x0; a step of the sound driver around the update.",
+      "in": [
+        "ecx"
+      ],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005a85d0": {
+      "evidence": "FUN_005a85d0: (accepted, checked on its own): thiscall(0 arguments), ret 0x0; a step of the sound driver around the update.",
+      "in": [
+        "ecx"
+      ],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005ad8b0": {
+      "evidence": "FUN_005ad8b0: (accepted, checked on its own): thiscall(2 arguments), ret 0x8; (voice, value) sets the pitch.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u16",
+        "u32"
+      ],
+      "pop": 8,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005ad730": {
+      "evidence": "FUN_005ad730: (accepted, checked on its own): thiscall(2 arguments), ret 0x8; (voice, value) sets the volume.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u16",
+        "u16"
+      ],
+      "pop": 8,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005a7580": {
+      "evidence": "FUN_005a7580: (accepted, checked on its own): thiscall(2 arguments), ret 0x8; sets a flag of a sound; eax = 0 or an error number.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u16",
+        "u8"
+      ],
+      "pop": 8,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0,
+          "0x1b58"
+        ]
+      }
+    },
+    "0x005a76c0": {
+      "evidence": "FUN_005a76c0: (accepted, checked on its own): thiscall(2 arguments), ret 0x8; sets a value of a sound; eax = 0 or an error number.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u16",
+        "u16"
+      ],
+      "pop": 8,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0,
+          "0x1b58"
+        ]
+      }
+    },
+    "0x005aad10": {
+      "evidence": "FUN_005aad10: (accepted, checked on its own): thiscall(1 arguments), ret 0x4; sets the volume of the music; eax = 0 or an error number.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u16"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0,
+          "0x1b58"
+        ]
+      }
+    },
+    "0x004d2150": {
+      "evidence": "Music_StartTrackStream: (accepted, checked on its own): thiscall(0 arguments), ret 0x0; starts the music; the stream is at +0x6c.",
+      "in": [
+        "ecx"
+      ],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "writes": [
+        {
+          "base": "ecx",
+          "off": 108,
+          "type": "u32",
+          "values": [
+            "0xa70000",
+            0
+          ]
+        }
+      ]
+    },
+    "0x005ab3c0": {
+      "evidence": "FUN_005ab3c0: (accepted, checked on its own): thiscall(0 arguments), ret 0x0; eax = the voice of the stream or 0.",
+      "in": [
+        "ecx"
+      ],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0,
+          "0x12345678"
+        ]
+      }
+    },
+    "0x005aa470": {
+      "evidence": "FUN_005aa470: (accepted, checked on its own): thiscall(1 arguments), ret 0x4; the deleting destructor of the stream.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0044f050": {
+      "evidence": "FUN_0044f050: (accepted, checked on its own): thiscall(1 arguments), ret 0x4; forgets a mesh.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0044ef50": {
+      "evidence": "FUN_0044ef50: (accepted, checked on its own): thiscall(3 arguments), ret 0xc; notes a mesh with its owner and source file.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 12,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00464bb0": {
+      "evidence": "FUN_00464bb0: (accepted, checked on its own): cdecl(device, file, 11 settings, &texture); writes the texture, 0 without one.",
+      "in": [],
+      "args": [
+        "u32",
+        "str",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "out"
+      ],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "writes": [
+        {
+          "base": "arg14",
+          "type": "u32",
+          "values": [
+            "0xa70000",
+            "0xa70000",
+            0
+          ]
+        }
+      ]
+    },
+    "0x0044d5e0": {
+      "evidence": "FUN_0044d5e0: (accepted, checked on its own): thiscall(11 arguments), ret 0x2c; draws a picture.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 44,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0044cad0": {
+      "evidence": "D3DEngine_SetViewport: (accepted, checked on its own): thiscall(1 arguments), ret 0x4; sets the viewport.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "ptr:24"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00450cb0": {
+      "evidence": "AllocateMesh: (accepted, checked on its own): thiscall(2 arguments), ret 0x8; makes an empty mesh; eax = its number.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32"
+      ],
+      "pop": 8,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0,
+          1
+        ]
+      }
+    },
+    "0x004569d0": {
+      "evidence": "LoadGP4MeshFile: (accepted, checked on its own): thiscall(2 arguments), ret 0x8; loads a mesh file.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "str",
+        "u32"
+      ],
+      "pop": 8,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005d9680": {
+      "evidence": "FUN_005d9680: (accepted, checked on its own): thiscall(0 arguments), ret 0x0; works out the lighting values of the object.",
+      "in": [
+        "ecx"
+      ],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005d9720": {
+      "evidence": "FUN_005d9720: (accepted, checked on its own): thiscall(1 arguments), ret 0x4; loads a menu mesh file.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "str"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0045ee70": {
+      "evidence": "GetShader: (accepted, checked on its own): cdecl(number); eax = the shader.",
+      "in": [],
+      "args": [
+        "u32"
+      ],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          "0x12345678",
+          0
+        ]
+      }
+    },
+    "0x00457260": {
+      "evidence": "ApplyShaderToObject: (accepted, checked on its own): thiscall(3 arguments), ret 0xc; gives parts of a mesh a shader.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 12,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005b1d70": {
+      "evidence": "FUN_005b1d70: (accepted, checked on its own): thiscall(1 arguments), ret 0x4; (time); moves the volume and the pitch on.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u16"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "writes": [
+        {
+          "base": "ecx",
+          "off": 56,
+          "type": "u32",
+          "values": [
+            0,
+            "0x12345",
+            "0xffff8000"
+          ]
+        },
+        {
+          "base": "ecx",
+          "off": 60,
+          "type": "u32",
+          "values": [
+            "0x3f800000",
+            "0xc2000000"
+          ]
+        }
+      ]
+    },
+    "0x005ad380": {
+      "evidence": "FUN_005ad380: (accepted, checked on its own): thiscall(0 arguments), ret 0x0; eax = the DirectSound object of the driver.",
+      "in": [
+        "ecx"
+      ],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          "0xa70700",
+          0
+        ]
+      }
+    },
+    "0x005b3b20": {
+      "evidence": "FUN_005b3b20: (accepted, checked on its own): thiscall(3 arguments), ret 0xc; places the listener.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 12,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00531f9c": {
+      "evidence": "DispatchCommand_ByOpcodeTable: (accepted, checked on its own): DispatchCommand_ByOpcodeTable: runs the command ax and returns its result in eax; it saves every other register (0x00531f9c to 0x00531fc4) and clears 0x007a93e4 first.",
+      "in": [
+        "ax"
+      ],
+      "keeps": [
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "writes": [
+        {
+          "addr": "0x007a93e4",
+          "type": "u16",
+          "values": [
+            0
+          ]
+        }
+      ]
+    },
+    "0x00512c27": {
+      "evidence": "Savegame_CalcBufferSizes: (accepted, checked on its own): works out the sizes of the saved game; no register input.",
+      "in": []
+    },
+    "0x005274de": {
+      "evidence": "Core_InitTablesAtGameStart: (accepted, checked on its own): builds the tables of the core; its registers only pass through; no register input.",
+      "in": []
+    },
+    "0x00510d90": {
+      "evidence": "Startup_InitCpuViewAndSoundState: (accepted, checked on its own): sets the views and the sound up; no register input.",
+      "in": []
+    },
+    "0x00510fcb": {
+      "evidence": "Rand_SeedFromQpcStamp: (accepted, checked on its own): seeds the random numbers from the timer; no register input.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00512240": {
+      "evidence": "GameFlow_MainMenuLoop: GameFlow_MainMenuLoop: the main menu loop never returns to its caller (checked on its own with stop=); the target spins behind the call.",
+      "in": []
+    },
+    "0x0051e4fb": {
+      "evidence": "GameFlow_RunMainMenuLoop_NoReturn: GameFlow_RunMainMenuLoop_NoReturn: calls the main menu loop, which never returns (checked on its own with stop=).",
+      "in": []
+    },
+    "0x00407ed5": {
+      "evidence": "TrackPos_QuadPointFromFractions_RetEAX_EDX_TestOnly: (accepted, checked on its own): regs() -> eax, edx; reads the fractions and the corners from memory.",
+      "in": [],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0,
+          "0x12345",
+          "0xffff8000"
+        ],
+        "edx": [
+          0,
+          "0x23456",
+          "0xfffe1234"
+        ]
+      }
+    },
+    "0x00407af6": {
+      "evidence": "TrackPos_SolveQuadFractions_Iterative: (accepted, checked on its own): regs(eax, edx) -> eax; ebp is lost.",
+      "in": [
+        "edx"
+      ],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi"
+      ],
+      "out": {
+        "eax": [
+          0,
+          "0x8000",
+          "0xffff0000"
+        ]
+      }
+    },
+    "0x004cc8b0": {
+      "evidence": "FUN_004cc8b0: (accepted, checked on its own): thiscall(5 arguments), ret 0x14; the constructor returns this.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 20,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          "ecx"
+        ]
+      }
+    },
+    "0x004d3af0": {
+      "evidence": "Class_005f0f08_Constructor: (accepted, checked on its own): thiscall(3 arguments), ret 0xc; the constructor returns this.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 12,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          "ecx"
+        ]
+      }
+    },
+    "0x004d1310": {
+      "evidence": "Class_005f0ebc_Constructor: (accepted, checked on its own): thiscall(3 arguments), ret 0xc; the constructor returns this.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 12,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          "ecx"
+        ]
+      }
+    },
+    "0x004ca200": {
+      "evidence": "FUN_004ca200: (accepted, checked on its own): thiscall(3 arguments), ret 0xc; the constructor returns this.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 12,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          "ecx"
+        ]
+      }
+    },
+    "0x005cebf0": {
+      "evidence": "FUN_005cebf0: (accepted, checked on its own): thiscall(0 arguments), ret 0x0; follows the picture of the menu item.",
+      "in": [
+        "ecx"
+      ],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005cee70": {
+      "evidence": "FUN_005cee70: (accepted, checked on its own): thiscall(1 arguments), ret 0x4; (state) passes it on to the parts of the item.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005c09f0": {
+      "evidence": "FUN_005c09f0: (accepted, checked on its own): thiscall(1 arguments), ret 0x4; (state) passes it on to the control.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00464cb0": {
+      "evidence": "FUN_00464cb0: FUN_00464cb0: (accepted, checked on its own): cdecl(object, &mesh, new adjacency, vertex remap); replaces the mesh.",
+      "in": [],
+      "args": [
+        "u32",
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00466ca0": {
+      "evidence": "FUN_00466ca0: (accepted, checked on its own): thiscall(0 arguments), ret 0x0; works the parts of the mesh out again.",
+      "in": [
+        "ecx"
+      ],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00448f80": {
+      "evidence": "FUN_00448f80: (accepted, checked on its own): thiscall(5 arguments), ret 0x14; (number, face, faces, &indices, fourth index) notes a face.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32",
+        "u32",
+        "ptr:12",
+        "u32"
+      ],
+      "pop": 20,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
     }
   },
   "targets": {
@@ -12698,6 +16566,1027 @@
             ]
           }
         ]
+      }
+    },
+    "0x00445a59": {
+      "0x0051ef67": {
+        "evidence": "Net_ReceivePacket_Op6E: 0x007ab024 = 0 nothing, 1 a packet, 2 a damaged one (0x005404bf to 0x005404e7); the packet starts with the order number, the exit bits, a byte, the header byte (bit 7 = short packet), node, type, flags, checksum and the mask of its contents (0x00445a8b to 0x00445afa).",
+        "outcomes": [
+          {
+            "writes": [
+              {
+                "addr": "0x007ab024",
+                "type": "u8",
+                "values": [
+                  1
+                ]
+              },
+              {
+                "addr": "0x007a97ac",
+                "type": "u32",
+                "values": [
+                  "0x20",
+                  "0x40",
+                  0,
+                  "0x80"
+                ]
+              },
+              {
+                "addr": "0x007a97b0",
+                "type": "u32",
+                "values": [
+                  "0x00000201",
+                  "0x12345678",
+                  "0x80000102"
+                ]
+              },
+              {
+                "addr": "0x007a97b4",
+                "type": "u32",
+                "values": [
+                  "0x11010203",
+                  "0x228c0201",
+                  "0x33880401",
+                  "0x44040100",
+                  "0x55000302",
+                  "0x66080101"
+                ]
+              },
+              {
+                "addr": "0x007a97b8",
+                "type": "u32",
+                "values": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  8,
+                  12,
+                  "0x20",
+                  "0x23",
+                  "0x2f",
+                  6,
+                  "0xe"
+                ]
+              },
+              {
+                "addr": "0x007a97bc",
+                "type": "u32",
+                "values": [
+                  5,
+                  77,
+                  "0x1234"
+                ]
+              },
+              {
+                "addr": "0x007a97c0",
+                "type": "u32",
+                "values": [
+                  5,
+                  78,
+                  "0x1235"
+                ]
+              },
+              {
+                "addr": "0x007a97c4",
+                "type": "u32",
+                "values": [
+                  5,
+                  79
+                ]
+              },
+              {
+                "addr": "0x007a97c8",
+                "type": "u32",
+                "values": [
+                  5,
+                  80
+                ]
+              }
+            ]
+          },
+          {
+            "writes": [
+              {
+                "addr": "0x007ab024",
+                "type": "u8",
+                "values": [
+                  1
+                ]
+              },
+              {
+                "addr": "0x007a97ac",
+                "type": "u32",
+                "values": [
+                  "0x20"
+                ]
+              },
+              {
+                "addr": "0x007a97b0",
+                "type": "u32",
+                "values": [
+                  "0x00000201"
+                ]
+              },
+              {
+                "addr": "0x007a97b4",
+                "type": "u32",
+                "values": [
+                  "0x118c0203",
+                  "0x22880201"
+                ]
+              },
+              {
+                "addr": "0x007a97b8",
+                "type": "u32",
+                "values": [
+                  4,
+                  8,
+                  12,
+                  2
+                ]
+              },
+              {
+                "addr": "0x007a97bc",
+                "type": "u32",
+                "values": [
+                  5,
+                  77
+                ]
+              }
+            ]
+          },
+          {
+            "writes": [
+              {
+                "addr": "0x007ab024",
+                "type": "u8",
+                "values": [
+                  0,
+                  2
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "0x00445b9a": {
+      "0x00445a59": {
+        "evidence": "A received packet fills type, node, flags, order number and time (0x00445a92 to 0x00445b36); while none comes the timer 0x0081e5bc runs on (0x00445c1c).",
+        "outcomes": [
+          {
+            "writes": [
+              {
+                "addr": "0x0062f8eb",
+                "type": "u8",
+                "values": [
+                  1,
+                  1,
+                  1,
+                  2
+                ]
+              },
+              {
+                "addr": "0x0062f8ea",
+                "type": "u8",
+                "values": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  "0x21"
+                ]
+              },
+              {
+                "addr": "0x0062f8ed",
+                "type": "u8",
+                "values": [
+                  0,
+                  "0x80",
+                  "0x40"
+                ]
+              },
+              {
+                "addr": "0x0062f8e9",
+                "type": "u8",
+                "values": [
+                  0,
+                  1,
+                  2,
+                  3
+                ]
+              },
+              {
+                "addr": "0x0062f92c",
+                "type": "u32",
+                "values": [
+                  5,
+                  77,
+                  "0x1234"
+                ]
+              }
+            ],
+            "cf": 1
+          },
+          {
+            "writes": [
+              {
+                "addr": "0x0062f8eb",
+                "type": "u8",
+                "values": [
+                  1
+                ]
+              },
+              {
+                "addr": "0x0062f8ea",
+                "type": "u8",
+                "values": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  "0x21"
+                ]
+              },
+              {
+                "addr": "0x0062f8ed",
+                "type": "u8",
+                "values": [
+                  0,
+                  "0x80",
+                  "0x40"
+                ]
+              },
+              {
+                "addr": "0x0062f8e9",
+                "type": "u8",
+                "values": [
+                  0,
+                  1,
+                  2,
+                  3
+                ]
+              },
+              {
+                "addr": "0x0062f92c",
+                "type": "u32",
+                "values": [
+                  5,
+                  77,
+                  "0x1234"
+                ]
+              }
+            ],
+            "cf": 1
+          },
+          {
+            "writes": [
+              {
+                "addr": "0x0081e5bc",
+                "type": "u32",
+                "values": [
+                  "0x10",
+                  "0x3f",
+                  "0x40",
+                  "0x90"
+                ]
+              }
+            ],
+            "cf": 0
+          }
+        ]
+      }
+    },
+    "0x00445c3c": {
+      "0x00445a59": {
+        "evidence": "A received packet fills type and node (0x00445a92 to 0x00445abe).",
+        "outcomes": [
+          {
+            "writes": [
+              {
+                "addr": "0x0062f8eb",
+                "type": "u8",
+                "values": [
+                  2,
+                  2,
+                  2,
+                  1,
+                  3
+                ]
+              },
+              {
+                "addr": "0x0062f8ea",
+                "type": "u8",
+                "values": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  "0x21"
+                ]
+              },
+              {
+                "addr": "0x0062f8ed",
+                "type": "u8",
+                "values": [
+                  0,
+                  "0x80",
+                  "0x40"
+                ]
+              },
+              {
+                "addr": "0x0062f8e9",
+                "type": "u8",
+                "values": [
+                  0,
+                  1,
+                  2,
+                  3
+                ]
+              },
+              {
+                "addr": "0x0062f92c",
+                "type": "u32",
+                "values": [
+                  5,
+                  77,
+                  "0x1234"
+                ]
+              }
+            ],
+            "cf": 1
+          },
+          {
+            "writes": [
+              {
+                "addr": "0x0062f8eb",
+                "type": "u8",
+                "values": [
+                  2,
+                  3,
+                  4
+                ]
+              },
+              {
+                "addr": "0x0062f8ea",
+                "type": "u8",
+                "values": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  "0x21"
+                ]
+              },
+              {
+                "addr": "0x0062f8ed",
+                "type": "u8",
+                "values": [
+                  0,
+                  "0x80",
+                  "0x40"
+                ]
+              },
+              {
+                "addr": "0x0062f8e9",
+                "type": "u8",
+                "values": [
+                  0,
+                  1,
+                  2,
+                  3
+                ]
+              },
+              {
+                "addr": "0x0062f92c",
+                "type": "u32",
+                "values": [
+                  5,
+                  77,
+                  "0x1234"
+                ]
+              }
+            ],
+            "cf": 1
+          },
+          {
+            "cf": 0
+          }
+        ]
+      }
+    },
+    "0x00445d60": {
+      "0x00445b9a": {
+        "evidence": "The receive loop leaves the contents mask of the last packet in 0x0062f8f4 and the time of the master in 0x0062f930 (0x00445bf0).",
+        "writes": [
+          {
+            "addr": "0x0062f8f4",
+            "type": "u32",
+            "values": [
+              0,
+              2,
+              6
+            ]
+          },
+          {
+            "addr": "0x0062f930",
+            "type": "u32",
+            "values": [
+              5,
+              77
+            ]
+          }
+        ]
+      }
+    },
+    "0x0054c2a3": {
+      "0x00535d14": {
+        "evidence": "File_ReadIntoDescriptor: CF set on an error (0x0054c2c2: jb); +0x40 of the descriptor is the size it read (0x0054c2cd).",
+        "outcomes": [
+          {
+            "writes": [
+              {
+                "addr": "0x00833b8a",
+                "type": "u32",
+                "values": [
+                  0,
+                  "0x40",
+                  "0x380"
+                ]
+              }
+            ],
+            "cf": 0
+          },
+          {
+            "cf": 1
+          }
+        ]
+      }
+    },
+    "0x0051cfa7": {
+      "0x0051cf63": {
+        "evidence": "Loads a PCX file: 0x80 bytes of header (planes at +0x41, corners at +4, bytes per line at +0x42), run-length pixels, the marker 0x0c and 0x300 bytes of palette; the size goes to 0x009e7d3c (0x0051cf88).",
+        "outcomes": [
+          {
+            "writes": [
+              {
+                "addr": "0x00a10004",
+                "type": "u16",
+                "values": [
+                  2
+                ]
+              },
+              {
+                "addr": "0x00a10006",
+                "type": "u16",
+                "values": [
+                  1
+                ]
+              },
+              {
+                "addr": "0x00a10008",
+                "type": "u16",
+                "values": [
+                  5
+                ]
+              },
+              {
+                "addr": "0x00a1000a",
+                "type": "u16",
+                "values": [
+                  3
+                ]
+              },
+              {
+                "addr": "0x00a10041",
+                "type": "u8",
+                "values": [
+                  1
+                ]
+              },
+              {
+                "addr": "0x00a10042",
+                "type": "u16",
+                "values": [
+                  4
+                ]
+              },
+              {
+                "addr": "0x00a10080",
+                "type": "u32",
+                "values": [
+                  "0x20107c4"
+                ]
+              },
+              {
+                "addr": "0x00a10084",
+                "type": "u32",
+                "values": [
+                  "0x9c20403"
+                ]
+              },
+              {
+                "addr": "0x00a10088",
+                "type": "u32",
+                "values": [
+                  "0xcd0c105"
+                ]
+              },
+              {
+                "addr": "0x009e7d3c",
+                "type": "u32",
+                "values": [
+                  "0x38c"
+                ]
+              }
+            ],
+            "cf": 0
+          },
+          {
+            "writes": [
+              {
+                "addr": "0x00a10004",
+                "type": "u16",
+                "values": [
+                  2
+                ]
+              },
+              {
+                "addr": "0x00a10006",
+                "type": "u16",
+                "values": [
+                  1
+                ]
+              },
+              {
+                "addr": "0x00a10008",
+                "type": "u16",
+                "values": [
+                  5
+                ]
+              },
+              {
+                "addr": "0x00a1000a",
+                "type": "u16",
+                "values": [
+                  3
+                ]
+              },
+              {
+                "addr": "0x00a10041",
+                "type": "u8",
+                "values": [
+                  1
+                ]
+              },
+              {
+                "addr": "0x00a10042",
+                "type": "u16",
+                "values": [
+                  4
+                ]
+              },
+              {
+                "addr": "0x00a10080",
+                "type": "u32",
+                "values": [
+                  "0x4030201"
+                ]
+              },
+              {
+                "addr": "0x00a10084",
+                "type": "u32",
+                "values": [
+                  "0x8070605"
+                ]
+              },
+              {
+                "addr": "0x00a10088",
+                "type": "u32",
+                "values": [
+                  "0xc0b0a09"
+                ]
+              },
+              {
+                "addr": "0x00a1008c",
+                "type": "u32",
+                "values": [
+                  "0xc"
+                ]
+              },
+              {
+                "addr": "0x009e7d3c",
+                "type": "u32",
+                "values": [
+                  "0x38e"
+                ]
+              }
+            ],
+            "cf": 0
+          },
+          {
+            "writes": [
+              {
+                "addr": "0x00a10004",
+                "type": "u16",
+                "values": [
+                  2
+                ]
+              },
+              {
+                "addr": "0x00a10006",
+                "type": "u16",
+                "values": [
+                  1
+                ]
+              },
+              {
+                "addr": "0x00a10008",
+                "type": "u16",
+                "values": [
+                  5
+                ]
+              },
+              {
+                "addr": "0x00a1000a",
+                "type": "u16",
+                "values": [
+                  3
+                ]
+              },
+              {
+                "addr": "0x00a10041",
+                "type": "u8",
+                "values": [
+                  1
+                ]
+              },
+              {
+                "addr": "0x00a10042",
+                "type": "u16",
+                "values": [
+                  4
+                ]
+              },
+              {
+                "addr": "0x00a10080",
+                "type": "u32",
+                "values": [
+                  "0x2c807c4"
+                ]
+              },
+              {
+                "addr": "0x00a10084",
+                "type": "u32",
+                "values": [
+                  "0xb"
+                ]
+              },
+              {
+                "addr": "0x009e7d3c",
+                "type": "u32",
+                "values": [
+                  "0x385"
+                ]
+              }
+            ],
+            "cf": 0
+          },
+          {
+            "writes": [
+              {
+                "addr": "0x00a10004",
+                "type": "u16",
+                "values": [
+                  2
+                ]
+              },
+              {
+                "addr": "0x00a10006",
+                "type": "u16",
+                "values": [
+                  1
+                ]
+              },
+              {
+                "addr": "0x00a10008",
+                "type": "u16",
+                "values": [
+                  5
+                ]
+              },
+              {
+                "addr": "0x00a1000a",
+                "type": "u16",
+                "values": [
+                  3
+                ]
+              },
+              {
+                "addr": "0x00a10041",
+                "type": "u8",
+                "values": [
+                  3
+                ]
+              },
+              {
+                "addr": "0x00a10042",
+                "type": "u16",
+                "values": [
+                  4
+                ]
+              },
+              {
+                "addr": "0x00a10080",
+                "type": "u32",
+                "values": [
+                  "0x7c4"
+                ]
+              },
+              {
+                "addr": "0x009e7d3c",
+                "type": "u32",
+                "values": [
+                  "0x382"
+                ]
+              }
+            ],
+            "cf": 0
+          },
+          {
+            "writes": [
+              {
+                "addr": "0x00a10004",
+                "type": "u16",
+                "values": [
+                  2
+                ]
+              },
+              {
+                "addr": "0x00a10006",
+                "type": "u16",
+                "values": [
+                  1
+                ]
+              },
+              {
+                "addr": "0x00a10008",
+                "type": "u16",
+                "values": [
+                  5
+                ]
+              },
+              {
+                "addr": "0x00a1000a",
+                "type": "u16",
+                "values": [
+                  3
+                ]
+              },
+              {
+                "addr": "0x00a10041",
+                "type": "u8",
+                "values": [
+                  1
+                ]
+              },
+              {
+                "addr": "0x00a10042",
+                "type": "u16",
+                "values": [
+                  4
+                ]
+              },
+              {
+                "addr": "0x00a10080",
+                "type": "u32",
+                "values": [
+                  "0x907c001"
+                ]
+              },
+              {
+                "addr": "0x009e7d3c",
+                "type": "u32",
+                "values": [
+                  "0x384"
+                ]
+              }
+            ],
+            "cf": 0
+          },
+          {
+            "cf": 1
+          },
+          {
+            "writes": [
+              {
+                "addr": "0x00a10004",
+                "type": "u16",
+                "values": [
+                  2
+                ]
+              },
+              {
+                "addr": "0x00a10006",
+                "type": "u16",
+                "values": [
+                  1
+                ]
+              },
+              {
+                "addr": "0x00a10008",
+                "type": "u16",
+                "values": [
+                  6
+                ]
+              },
+              {
+                "addr": "0x00a1000a",
+                "type": "u16",
+                "values": [
+                  2
+                ]
+              },
+              {
+                "addr": "0x00a10041",
+                "type": "u8",
+                "values": [
+                  1
+                ]
+              },
+              {
+                "addr": "0x00a10042",
+                "type": "u16",
+                "values": [
+                  6
+                ]
+              },
+              {
+                "addr": "0x00a10080",
+                "type": "u32",
+                "values": [
+                  "0x22c521c6"
+                ]
+              },
+              {
+                "addr": "0x00a10084",
+                "type": "u32",
+                "values": [
+                  "0xc"
+                ]
+              },
+              {
+                "addr": "0x009e7d3c",
+                "type": "u32",
+                "values": [
+                  "0x385"
+                ]
+              }
+            ],
+            "cf": 0
+          }
+        ]
+      }
+    },
+    "0x0053bd51": {
+      "0x00539944": {
+        "evidence": "MenuItem_GetVarUnsigned: a variable of four bytes can be negative (type 2, 0x0053997e).",
+        "out": {
+          "eax": [
+            0,
+            "0x864",
+            "0x865",
+            "0x866",
+            "0x867",
+            "0xd70",
+            "0xd71",
+            "0xffffff00",
+            "0x4000"
+          ]
+        }
+      }
+    },
+    "0x0053bd8f": {
+      "0x00539944": {
+        "evidence": "MenuItem_GetVarUnsigned: a variable of four bytes can be negative (type 2, 0x0053997e).",
+        "out": {
+          "eax": [
+            0,
+            "0x864",
+            "0x865",
+            "0x866",
+            "0x867",
+            "0xd70",
+            "0xd71",
+            "0xffffff00",
+            "0x4000"
+          ]
+        }
+      }
+    },
+    "0x00529cc9": {
+      "0x0054d798": {
+        "evidence": "Text_AppendTextById_ESI_EDI: no instruction of it or its two callees changes eax (0x00529d4e adds to it after the call); edi = behind the text.",
+        "out": {
+          "edi": [
+            "0x00823208",
+            "0x00823210"
+          ],
+          "eax": "eax"
+        }
+      },
+      "0x0054d1ad": {
+        "evidence": "Text_GetPtrById_ESI only changes esi (four instructions); edi goes on to 0x0054d7c0 (0x00529d67).",
+        "out": {
+          "esi": [
+            "0x00820010",
+            "0x00820120"
+          ],
+          "edi": "edi"
+        }
+      }
+    },
+    "0x00481ac0": {
+      "0x0050f609": {
+        "evidence": "TyreMarks_UpdateWindowsOrRefresh_PerView: compiler code calls it at 0x00481b77 with its object in esi and needs ebx, esi, edi and ebp afterwards.",
+        "out": {
+          "ebx": "ebx",
+          "esi": "esi",
+          "edi": "edi",
+          "ebp": "ebp"
+        }
+      }
+    },
+    "0x0053783e": {
+      "0x005a48d0": {
+        "evidence": "GlobalAlloc. 0 (no memory) is not generated: the original pushes the two texts as 16-bit values (0x00537890, 0x0053789d), 12 bytes in all, the message box 0x0054c27d removes 8 and edx is lost, so a retry faults at 0x0053783f (34 of 159 cases on 1 January 2027).",
+        "out": {
+          "eax": [
+            "0x3a0004",
+            "0x3a0010"
+          ]
+        }
+      }
+    },
+    "0x004d39d0": {
+      "0x004d4790": {
+        "evidence": "reads the file into the second argument: the four byte mark REVO (0x004d3a26 compares it with 0x0066047c) or the name of an entry",
+        "writes": [
+          {
+            "base": "arg2",
+            "type": "u32",
+            "values": [
+              "0x4f564552",
+              "0x4f564552",
+              "0x4f564552",
+              "0x00414141"
+            ]
+          }
+        ]
+      }
+    },
+    "0x004fcb60": {
+      "0x00453330": {
+        "evidence": "the height under the point is written through the fourth argument (0x00453611)",
+        "out": {
+          "eax": [
+            "0xffffffff",
+            0,
+            5,
+            23
+          ]
+        },
+        "writes": [
+          {
+            "base": "arg4",
+            "type": "u32",
+            "values": [
+              "0x3fc00000",
+              "0xc2c80000",
+              "0xc61c4000",
+              "0x7fc00000",
+              "0x7f800000"
+            ]
+          }
+        ]
+      }
+    },
+    "0x00512240": {
+      "0x00531f9c": {
+        "evidence": "command 0x1a, the main menu: 0x00512288 treats every result from 3 on as 2; the other commands' results are not used",
+        "out": {
+          "eax": [
+            0,
+            1,
+            2,
+            0,
+            2,
+            3,
+            "0xffffffff"
+          ]
+        }
       }
     }
   }

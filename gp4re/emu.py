@@ -354,6 +354,9 @@ class Machine:
         self._setup_fs()
         self.pristine = {a: bytes(uc.mem_read(a, n)) for a, n in self.regions}
         self.dirty: set[int] = set()
+        self.digest_pending: set[int] = set()       # pages written since the last memory digest
+        self.digest_pages: dict[int, int] = {}      # page -> its part of the digest
+        self.digest_sum = 0
         self.write_seq = 0
         self.write_marks: dict[int, int] = {}   # dirty page -> the write event that last changed it
         self.stubs = ImportStubs(uc, self.mark_dirty, (STACK_LO, STACK_LO + STACK_SIZE))
@@ -364,6 +367,7 @@ class Machine:
         self.trace_original = False
         self.stub_returns: dict[int, int] = {}    # address -> stack bytes its ret pops (replay stubs)
         self.modelled_stubcalls: set[int] = set() # spec stubcall addresses: no register inputs by contract
+        self.stop_calls = 0                         # spec stop=<n>: see _leave
         self.callee_models: dict[int, object] = {}   # spec model=0x<callee> (gp4re/calleemodel.py)
         self.model_invert = False                    # contract_check's second run: undeclared outputs inverted
         self.model_calls: dict[int, int] = {}
@@ -503,6 +507,7 @@ class Machine:
         hi = _align(address + max(n, 1))
         for pg in range(lo, hi, PAGE):
             self.dirty.add(pg)
+            self.digest_pending.add(pg)
             self.write_marks[pg] = self.write_seq
 
     # ------------------------------------------------------------ hooks
@@ -763,14 +768,32 @@ class Machine:
             self.trace_blocks.add(address)
 
     def _memory_digest(self) -> int:
-        """All memory changed so far outside the stacks and the harness: what a skipped callee could read."""
-        mem = hashlib.sha1()
-        for pg in sorted(self.dirty):
-            if not any(a <= pg < b for a, b in self.digest_excl):
-                cur = bytes(self.uc.mem_read(pg, PAGE))
-                if cur != self._baseline_page(pg):
-                    mem.update(pg.to_bytes(4, "little") + cur)
-        return int(mem.hexdigest()[:15], 16)
+        """All memory changed so far outside the stacks and the harness: what a skipped callee could read.
+        Not fs:[0]: a body with an SEH frame has its own head there until it returns, and the reconstructions
+        have no SEH frames (/EHs-c-). Only the pages written since the last digest of the run are read again."""
+        for pg in self.digest_pending:
+            if any(a <= pg < b for a, b in self.digest_excl):
+                continue
+            cur, base = bytes(self.uc.mem_read(pg, PAGE)), self._baseline_page(pg)
+            if pg == TIB_ADDR and base is not None:
+                cur = base[:4] + cur[4:]
+            if base is not None:
+                cur, base = _mask_exempt(pg, cur), _mask_exempt(pg, base)
+            part = 0 if cur == base else int(hashlib.sha1(pg.to_bytes(4, "little") + cur).hexdigest()[:15], 16)
+            self.digest_sum ^= self.digest_pages.get(pg, 0) ^ part
+            self.digest_pages[pg] = part
+        self.digest_pending.clear()
+        return self.digest_sum
+
+    def _leave(self, uc) -> None:
+        """stop=<n>: the body never returns, so after its n-th modelled call the run ends as if it had returned
+        with the registers it was entered with. What the two bodies did up to there is compared as usual."""
+        for r, v in self.entry_regs.items():
+            uc.reg_write(GPR_ID[r], v)
+        uc.reg_write(X.UC_X86_REG_EFLAGS, self.entry_flags)
+        uc.reg_write(X.UC_X86_REG_ESP, self.entry_esp + 4)
+        uc.reg_write(X.UC_X86_REG_EIP, self.return_pc)
+        self.stubbed_calls += 1
 
     def _run_callee_model(self, uc, address, model) -> None:
         """model=0x<callee>: log the call's declared inputs, give its seeded outcome and return."""
@@ -785,10 +808,13 @@ class Machine:
             self.stubs.log.append(("model", address) + seen + (self._memory_digest(),))
             outcome = model.outcome(self.stubs.seed, count, self.model_invert, regs)
             out, flags = outcome[:2]
-            for at, data in list(model.effects(read, regs, outcome)):
+            for at, data in list(model.effects(read, regs, outcome, esp)):
                 uc.mem_write(at, data)
                 self.mark_dirty(at, len(data))
             ret = struct.unpack("<I", read(esp, 4))[0]
+            if self.stop_calls and sum(self.model_calls.values()) >= self.stop_calls:
+                self._leave(uc)
+                return
         except UcError:
             self.fault = f"model of {address:#010x}: a pointer input or written address is not mapped"
             uc.emu_stop()
@@ -814,6 +840,8 @@ class Machine:
             self._sample_exec(address)
         model = self.callee_models.get(address)
         if model is not None:
+            if self.coverage is not None and self.trace_original:
+                self._note_reached(self.coverage, address)    # a conditional jump straight to the callee
             self._run_callee_model(uc, address, model)
             return
         pop = self.stub_returns.get(address)
@@ -927,6 +955,7 @@ class Machine:
         arguments sit at the same absolute addresses as the original's)."""
         uc = self.uc
         self.stubs.reset()                                    # same model state for every run of a case
+        self.digest_pending, self.digest_pages, self.digest_sum = set(self.dirty), {}, 0
         self.model_calls, self.model_reads, self.model_epoch_written = {}, {}, set()
         self.fault, self.external, self.stubbed_calls = None, [], 0   # no run inherits the last one's status
         self.rep_addr, self.pending_branch = None, None
@@ -972,8 +1001,10 @@ class Machine:
             self.mark_dirty(esp, stack_top - esp)
         uc.mem_write(esp, stack)
         caller_stack_before = bytes(uc.mem_read(esp, stack_top - esp))   # [capture-replay patch]
-        for r in GPRS:
-            uc.reg_write(GPR_ID[r], regs.get(r, CANARY[r]))
+        self.entry_regs = {r: regs.get(r, CANARY[r]) for r in GPRS}
+        self.entry_flags, self.entry_esp = input_flags, esp - 4     # the stub's call pushes the return address
+        for r, v in self.entry_regs.items():
+            uc.reg_write(GPR_ID[r], v)
         uc.reg_write(X.UC_X86_REG_ESP, esp)
         uc.reg_write(X.UC_X86_REG_EFLAGS, input_flags)
         self.trace_blocks, self.trace_branches = set(), set()
@@ -2136,6 +2167,7 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
     m.stub_returns.update((a, 0) for a in spec.stubcalls)
     m.modelled_stubcalls.update(spec.stubcalls)
     m.callee_models.update(models)
+    m.stop_calls = spec.stop
     m.stubs.alloc_fail = spec.allocfail
     m.stubs.alloc_fail_pin = spec.allocfail_at
     m.stubs.env_pin = spec.env

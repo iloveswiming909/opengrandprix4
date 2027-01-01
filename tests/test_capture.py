@@ -758,6 +758,7 @@ class DirtyPageCacheTests(unittest.TestCase):
         m.dirty = set()
         m.write_seq = 0
         m.write_marks = {}
+        m.digest_pending = set()
         Machine.mark_dirty(m, 0x20000ffe, 4)
         self.assertEqual(m.dirty, {0x20000000, 0x20001000})
         self.assertEqual(m.write_marks, {0x20000000: 1, 0x20001000: 1})

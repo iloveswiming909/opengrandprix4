@@ -1290,6 +1290,7 @@ def replay_differential(gp4: Binary, dll: Binary, rec, spec, sessions, *, fpucw:
     if getattr(spec, "models", ()):
         from . import calleemodel
         m.callee_models.update(calleemodel.load(rec.addr, spec.models))
+        m.stop_calls = spec.stop
     m.stubs.com.failures = spec.comfail
     init_problems = m.run_init(list(oracle("init_calls")))
     if init_problems:

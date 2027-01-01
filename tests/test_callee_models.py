@@ -53,8 +53,37 @@ class Contract(unittest.TestCase):
                 cm.load(TARGET, [CALLEE + 1], f)
             f.write_text(json.dumps({"callees": {hex(CALLEE): entry(**{"in": ["al"]})},
                                      "targets": {f"{TARGET:#010x}": {hex(CALLEE): {"in": []}}}}))
-            with self.assertRaises(cm.ModelError):                      # an input dropped
+            with self.assertRaises(cm.ModelError):                      # an input dropped without evidence
                 cm.load(TARGET, [CALLEE], f)
+            f.write_text(json.dumps({"callees": {hex(CALLEE): entry(**{"in": ["al"]})},
+                                     "targets": {f"{TARGET:#010x}": {hex(CALLEE): {
+                                         "in": [], "keeps": ["esi"], "evidence": "0x00401000 overwrites al first"}}}}))
+            m = cm.load(TARGET, [CALLEE], f)[CALLEE]
+            self.assertEqual((m.inputs, m.keeps), ([], ("esi",)))
+
+    def test_narrow_arguments_and_writes_through_an_argument(self):
+        stack = struct.pack("<IIII", 0x401234, 0xAABBCC05, 0x500000, 0)
+        read = lambda a, n: stack[a - 0x1000: a - 0x1000 + n]
+        m = cm.Model(CALLEE, entry(args=["u8", "u32"], writes=[{"base": "arg2", "off": 4, "type": "u32", "values": [7]},
+                                                                {"base": "arg3", "type": "u32", "values": [9]}]))
+        self.assertEqual(m.observe(read, dict.fromkeys(cm.REGS, 0), 0x1000, (0x1000, 0x2000)), (5, 0x500000))
+        got = list(m.effects(read, dict.fromkeys(cm.REGS, 0), m.outcome(1, 0), 0x1000))
+        self.assertEqual(got, [(0x500004, struct.pack("<I", 7))])           # the null pointer is left alone
+        with self.assertRaises(cm.ModelError):
+            cm.Model(CALLEE, entry(writes=[{"base": "arg0", "type": "u32", "values": [7]}]))
+
+    def test_texts_and_output_buffers(self):
+        stack = bytearray(struct.pack("<III", 0x401234, 0x100C, 0x1010) + b"ab\0xyyyy")
+        read = lambda a, n: bytes(stack[a - 0x1000: a - 0x1000 + n])
+        m = cm.Model(CALLEE, entry(args=["str", "out"]))
+        look = lambda stack_range: m.observe(read, dict.fromkeys(cm.REGS, 0), 0x1000, stack_range)
+        first = look((0x1000, 0x2000))
+        self.assertEqual(first[1], "stack")                                 # where the caller keeps it is its own
+        stack[15] ^= 1                                                      # behind the 0: not part of the text
+        self.assertEqual(look((0x1000, 0x2000)), first)
+        stack[13] ^= 1
+        self.assertNotEqual(look((0x1000, 0x2000)), first)
+        self.assertEqual(look((0x8000, 0x9000))[1], 0x1010)
 
     def test_outcomes_belong_together(self):
         m = cm.Model(CALLEE, entry(outcomes=[
@@ -175,7 +204,31 @@ class Gate(unittest.TestCase):
         self.assertEqual(self.pair((b"", load_), early, **contract)["status"], "fail")
 
 
+    SEH_ON = bytes.fromhex("64a1000000005064892500000000")            # push fs:[0]; mov fs:[0], esp
+    SEH_OFF = bytes.fromhex("59" "64890d00000000" "31c0")               # pop ecx; mov fs:[0], ecx; xor eax, eax
+
+    def test_an_seh_head_at_the_call_is_not_an_input(self):
+        contract = {"keeps": ["ebx", "esi", "edi", "ebp"]}
+        out = self.pair((self.SEH_ON, self.SEH_OFF), (b"", bytes.fromhex("31c0")), **contract)
+        self.assertEqual(out["status"], "pass", out)
+
+    def test_a_body_that_never_returns_is_compared_up_to_its_nth_call(self):
+        # mov [0x401800], n; call; jmp back to the store: only the value of the store differs
+        store = lambda n: bytes.fromhex("c70500184000") + struct.pack("<I", n)
+        back = bytes.fromhex("ebef")                                     # jmp -17: to the start of the store
+        spec = "cdecl() -> void; stop=3"
+        contract = {"keeps": ["ebx", "esi", "edi", "ebp"]}
+        self.assertEqual(self.pair((store(5), back), (store(5), back), spec, **contract)["status"], "pass")
+        self.assertEqual(self.pair((store(5), back), (store(6), back), spec, **contract)["status"], "fail")
+
+
 class SpecOption(unittest.TestCase):
+    def test_stop_needs_a_model(self):
+        self.assertEqual(parse("cdecl() -> void; model=0x53c8af; stop=4").stop, 4)
+        for bad in ("cdecl() -> void; stop=4", "cdecl() -> void; model=0x53c8af; stop=0"):
+            with self.assertRaises(SpecError):
+                parse(bad)
+
     def test_parse(self):
         self.assertEqual(parse("cdecl() -> void; model=0x53c8af+0x53c8c8").models, (0x53C8AF, 0x53C8C8))
         for bad in ("5", "0x53c8af+0x53c8af", "0x20"):

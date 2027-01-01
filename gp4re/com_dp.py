@@ -1,9 +1,9 @@
 """DirectPlay 4 and DirectPlayLobby 3 models for the COM oracle.
 
-The tables follow dplay.h / dplobby.h. Only what GP4's networking enumeration uses is
-modelled semantically: CoCreateInstance for CLSID_DirectPlay / CLSID_DirectPlayLobby,
-IDirectPlay4A::InitializeConnection and GetPlayerAddress, and IDirectPlayLobby3A::EnumAddress
-and CreateCompoundAddress.
+The tables follow dplay.h / dplobby.h. Only what GP4's networking uses is modelled semantically:
+CoCreateInstance for CLSID_DirectPlay / CLSID_DirectPlayLobby, IDirectPlay4A::EnumConnections,
+InitializeConnection, Open, CreatePlayer, GetCaps and GetPlayerAddress, and
+IDirectPlayLobby3A::EnumAddress and CreateCompoundAddress.
 Every other method is present at its real vtable slot and ends the run as external when called.
 
 GetPlayerAddress hands out a persistent seeded compound address per object and player. It is a
@@ -18,17 +18,23 @@ query, the DPAID_TotalSize chunk and the element chunks in order. Two points are
 an element's data is copied whole (Wine's lstrcpynA would cut the last character of a string whose
 size leaves out the terminator), and a count of 0 returns DPERR_INVALIDPARAMS as in Wine, which
 itself marks that result as unsure.
+
+EnumConnections calls the callback for zero to four of the standard service providers (IPX, TCP/IP,
+serial, modem) in seeded order, with a seeded connection of its own for each. Open answers
+DPERR_CONNECTING now and then (callers repeat it), CreatePlayer writes a seeded player number, and
+GetCaps fills a DPCAPS. Sessions and players are not tracked from one call to the next.
 """
 from __future__ import annotations
 
 import struct
 
 from .com import M, S_OK, Unsupported
-from .com_dx import IIDS, QI_FROM, IUNKNOWN, _guid
+from .com_dx import IIDS, QI_FROM, IUNKNOWN, _guid, put_sized, put_u32
 
 E_INVALIDARG = 0x80070057
 DPERR_BUFFERTOOSMALL, DPERR_INVALIDPARAM = 0x8877001E, E_INVALIDARG
 DPERR_NOCONNECTION, DPERR_UNINITIALIZED = 0x887700AA, 0x88770140
+DPERR_CONNECTING, DPERR_NOSESSIONS, DPERR_CANTCREATEPLAYER = 0x8877015E, 0x887700C8, 0x8877003C
 MAX_ADDRESS, MAX_ELEMENTS = 0x10000, 64
 
 CLSID_DIRECTPLAY = _guid(0xD1EB6D20, 0x8923, 0x11D0, 0x9D, 0x97, 0x00, 0xA0, 0xC9, 0x0A, 0x43, 0xCB)
@@ -40,6 +46,9 @@ DPAID_TOTALSIZE = _guid(0x1318F560, 0x912C, 0x11D0, 0x9D, 0xAA, 0x00, 0xA0, 0xC9
 DPAID_SERVICE_PROVIDER = _guid(0x07D916C0, 0xE0AF, 0x11CF, 0x9C, 0x4E, 0x00, 0xA0, 0xC9, 0x05, 0x42, 0x5E)
 DPAID_MODEM = _guid(0xF6DCC200, 0xA2FE, 0x11D0, 0x9C, 0x4F, 0x00, 0xA0, 0xC9, 0x05, 0x42, 0x5E)
 DPSPGUID_MODEM = _guid(0x44EAA760, 0xCB68, 0x11CF, 0x9C, 0x4E, 0x00, 0xA0, 0xC9, 0x05, 0x42, 0x5E)
+DPSPGUID_IPX = _guid(0x685BC400, 0x9D2C, 0x11CF, 0xA9, 0xCD, 0x00, 0xAA, 0x00, 0x68, 0x86, 0xE3)
+DPSPGUID_TCPIP = _guid(0x36E95EE0, 0x8577, 0x11CF, 0x96, 0x0C, 0x00, 0x80, 0xC7, 0x53, 0x4E, 0x82)
+DPSPGUID_SERIAL = _guid(0x0F1D6860, 0x88D9, 0x11CF, 0x9C, 0x4E, 0x00, 0xA0, 0xC9, 0x05, 0x42, 0x5E)
 
 IIDS[IID_DIRECTPLAY4A] = "IDirectPlay4A"
 IIDS[IID_DIRECTPLAYLOBBY3A] = "IDirectPlayLobby3A"
@@ -109,6 +118,30 @@ def get_player_address(model, this, a, ok):
     return S_OK
 
 
+def enum_connections(model, this, a, ok):
+    """EnumConnections(lpguidApplication, lpEnumCallback, lpContext, dwFlags): the callback gets the
+    provider's GUID, a connection, its size, a DPNAME, the flags and the context."""
+    if not ok:
+        return None
+    if not a[1]:
+        return DPERR_INVALIDPARAM
+    r, alloc, items = model.rng, model.stubs._alloc_bytes, []
+    for guid in r.sample((DPSPGUID_IPX, DPSPGUID_TCPIP, DPSPGUID_SERIAL, DPSPGUID_MODEM), r.randrange(5)):
+        connection = _chunk(DPAID_TOTALSIZE, struct.pack("<I", 24 + 36)) + _chunk(DPAID_SERVICE_PROVIDER, guid)
+        text = alloc(f"Service provider {r.randrange(8)}".encode() + b"\0")
+        items.append((alloc(guid), alloc(connection), len(connection),
+                      alloc(struct.pack("<4I", 16, 0, text, 0)), a[3], a[2]))
+    ret, caller_esp = model._cur_call
+    return model.stubs.start_callback_enum(ret, caller_esp, a[1], items, S_OK, "IDirectPlay4A::EnumConnections")
+
+
+def play_caps(model, this, a, size):
+    r = model.rng
+    return struct.pack("<9I", r.choice((0, 2, 0x40, 0x42)), r.choice((0x200, 0x598, 0xFFFF)), 0, r.choice((16, 64, 0x10000)),
+                       r.choice((288, 560, 100000)), r.choice((0, 50, 250)), r.choice((16, 64)), r.choice((0, 20)),
+                       r.choice((500, 5000)))
+
+
 def enum_address(model, this, a, ok):
     if not ok:
         return None
@@ -164,16 +197,18 @@ def create_compound_address(model, this, a, ok):
 
 
 DIRECTPLAY4A = IUNKNOWN + [
-    _u("AddPlayerToGroup", 2), _u("Close", 0), _u("CreateGroup", 5), _u("CreatePlayer", 6),
+    _u("AddPlayerToGroup", 2), _u("Close", 0), _u("CreateGroup", 5),
+    M("CreatePlayer", 6, eff=put_u32(0, lambda m, t, a: m.rng.choice((1, 2, 0x12345678))),
+      fails=(DPERR_CANTCREATEPLAYER, DPERR_INVALIDPARAM)),
     _u("DeletePlayerFromGroup", 2), _u("DestroyGroup", 1), _u("DestroyPlayer", 1),
     _u("EnumGroupPlayers", 5), _u("EnumGroups", 4), _u("EnumPlayers", 4), _u("EnumSessions", 5),
-    _u("GetCaps", 2), _u("GetGroupData", 4), _u("GetGroupName", 3), _u("GetMessageCount", 2),
+    M("GetCaps", 2, eff=put_sized(0, play_caps, 0x28, 0x28)), _u("GetGroupData", 4), _u("GetGroupName", 3), _u("GetMessageCount", 2),
     M("GetPlayerAddress", 3, eff=get_player_address, fails=()),
     _u("GetPlayerCaps", 3), _u("GetPlayerData", 4), _u("GetPlayerName", 3), _u("GetSessionDesc", 2),
-    _u("Initialize", 1), _u("Open", 2), _u("Receive", 5), _u("Send", 5), _u("SetGroupData", 4),
+    _u("Initialize", 1), M("Open", 2, ins=((0, 0x50),), fails=(DPERR_CONNECTING, DPERR_CONNECTING, DPERR_NOSESSIONS), rate=2), _u("Receive", 5), _u("Send", 5), _u("SetGroupData", 4),
     _u("SetGroupName", 3), _u("SetPlayerData", 4), _u("SetPlayerName", 3), _u("SetSessionDesc", 2),
     _u("AddGroupToGroup", 2), _u("CreateGroupInGroup", 6), _u("DeleteGroupFromGroup", 2),
-    _u("EnumConnections", 4), _u("EnumGroupsInGroup", 5), _u("GetGroupConnectionSettings", 4),
+    M("EnumConnections", 4, ins=((0, 16),), eff=enum_connections, fails=(DPERR_INVALIDPARAM,)), _u("EnumGroupsInGroup", 5), _u("GetGroupConnectionSettings", 4),
     M("InitializeConnection", 2, eff=initialize_connection, fails=(DPERR_NOCONNECTION, DPERR_INVALIDPARAM)),
     _u("SecureOpen", 4), _u("SendChatMessage", 4), _u("SetGroupConnectionSettings", 3),
     _u("StartSession", 2), _u("GetGroupFlags", 2), _u("GetGroupParent", 2), _u("GetPlayerAccount", 4),

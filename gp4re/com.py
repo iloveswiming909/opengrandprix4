@@ -606,6 +606,39 @@ def get_attribute_table(model, this, a, ok):
     return None
 
 
+def _adjacency(model, this, at) -> None:
+    faces = model.state(this)["faces"]
+    model.put(at, b"".join(struct.pack("<I", model.rng.choice((model.rng.randrange(faces), 0xFFFFFFFF)))
+                           for _ in range(3 * faces)))
+
+
+def generate_adjacency(model, this, a, ok):
+    """ID3DXBaseMesh::GenerateAdjacency(Epsilon, pAdjacency): three neighbour numbers a face, seeded."""
+    if not a[1]:
+        return D3DERR_INVALIDCALL
+    if ok:
+        _adjacency(model, this, a[1])
+
+
+def optimize(model, this, a, ok):
+    """ID3DXMesh::Optimize(Flags, pAdjacencyIn, pAdjacencyOut, pFaceRemap, ppVertexRemap, ppOptMesh): a new mesh of
+    the same size, whose seeded contents depend on the adjacency passed in."""
+    if not a[1] or not a[5]:
+        return D3DERR_INVALIDCALL
+    if a[3] or a[4]:
+        raise Unsupported("mesh remap tables are not modelled")
+    if not ok:
+        return None
+    st = dict(model.state(this))
+    st.pop("iface")
+    seed = sum(model.read(a[1], 12 * st["faces"]))
+    new = model.new("ID3DXMesh", **{k: v for k, v in st.items() if isinstance(v, int)})
+    model.state(new)["attr_seed"] = seed % 1000
+    if a[2]:
+        _adjacency(model, this, a[2])
+    model.put(a[5], struct.pack("<I", new))
+
+
 MESH = IUNKNOWN + [
     M("DrawSubset", 1),
     M("GetNumFaces", 0, ret="u32", eff=_state_u32("faces"), fails=()),
@@ -625,10 +658,10 @@ MESH = IUNKNOWN + [
     M("GetAttributeTable", 2, eff=get_attribute_table),
     M("ConvertPointRepsToAdjacency", 2, unsupported="mesh adjacency conversion is not modelled"),
     M("ConvertAdjacencyToPointReps", 2, unsupported="mesh adjacency conversion is not modelled"),
-    M("GenerateAdjacency", 2, unsupported="mesh adjacency generation is not modelled"),
+    M("GenerateAdjacency", 2, eff=generate_adjacency),
     M("LockAttributeBuffer", 2, eff=mesh_lock(1, "attrib_len")),
     M("UnlockAttributeBuffer", 0),
-    M("Optimize", 6, unsupported="mesh optimization is not modelled"),
+    M("Optimize", 6, eff=optimize),
     M("OptimizeInplace", 5, unsupported="mesh optimization is not modelled")]
 
 _SURF_COMMON = IUNKNOWN + [

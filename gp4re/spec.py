@@ -158,6 +158,7 @@ class Spec:
     globals: str = "keep"
     emu_skip: str | None = None
     maxinsn: int = 4_000_000          # per run; raise with maxinsn=<n> for long legitimate loops
+    stop: int = 0                     # a body that never returns: its run ends after this many modelled calls
     wall: int = 0                     # emu gate wall clock (s) for very heavy routines; 0 = config default
     seed: int = 0
     gfields: list = field(default_factory=list)   # [(addr, count, stride, ArgType)] from gfields={...}
@@ -702,6 +703,10 @@ def parse(text: str) -> Spec:
             if len(set(vals)) != len(vals) or any(not 0x400000 <= x < 0x10000000 for x in vals):
                 raise SpecError("model addresses must be distinct image addresses")
             spec.models = vals
+        elif k == "stop":
+            spec.stop = int(v)
+            if not 1 <= spec.stop <= 10000:
+                raise SpecError("stop=<n> (modelled calls after which a body that never returns is ended) must be 1..10000")
         elif k == "corr":
             spec.corr = _corr_rules(v)
         elif k == "stackfill":
@@ -721,6 +726,8 @@ def parse(text: str) -> Spec:
             raise SpecError(f"unknown option {k!r}")
     if not math.isfinite(spec.tol) or spec.tol < 0:
         raise SpecError("tolerance must be finite and nonnegative")
+    if spec.stop and not spec.models:
+        raise SpecError("stop=<n> counts modelled calls: it needs model=")
     if spec.cases <= 0 or spec.maxinsn <= 0:
         raise SpecError("case and instruction budgets must be positive")
     if spec.globals not in ("keep", "fuzz:f32", "fuzz:f64", "fuzz:i32") and             not re.fullmatch(r"(fuzz:(f32|f64|i32)\+)?layout=[A-Za-z0-9_-]+(\+[A-Za-z0-9_-]+)*", spec.globals):
