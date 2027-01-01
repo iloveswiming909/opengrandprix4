@@ -28,4 +28,4 @@ void __cdecl GameFlow_LeaveRaceToMenus(gp4::Regs* r) {
     r->eax = c.eax;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(masked));
 }
-GP4_IMPL(0x00512bee, GameFlow_LeaveRaceToMenus, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00512bee, GameFlow_LeaveRaceToMenus, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32; model=0x512b11+0x5204a9+0x531f9c")

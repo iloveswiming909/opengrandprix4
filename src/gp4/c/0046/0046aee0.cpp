@@ -27,4 +27,4 @@ char* __cdecl FUN_0046aee0(char* buffer, const char* path, uint32_t maxLength) {
     }
     return buffer;
 }
-GP4_IMPL(0x0046aee0, FUN_0046aee0, "cdecl(nptr[0x120]:bytes, ptr[0x20]:u8{0x41,0x61,0x5c,0x2e,0,0x3a}, u32[0..0x120]) -> i32; emu=skip:win32 GetFullPathNameA")
+GP4_IMPL(0x0046aee0, FUN_0046aee0, "cdecl(nptr[0x120]:bytes, ptr[0x20]:{0:u8{=0x41,0x61,0x2e,0}, 1*31/1:u8{=0x41,0x61,0x5c,0x2e,0,0x3a}}, u32[0..0x120]) -> i32")

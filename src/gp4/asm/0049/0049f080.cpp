@@ -122,11 +122,4 @@ void __cdecl CDropletManager_Ctor(gp4::Regs* r, void* arg0, int32_t arg1) {
     r->eax = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(self));
     r->edx = final_edx;
 }
-GP4_IMPL(0x0049f080, CDropletManager_Ctor,
-    "regs(ecx:ptr[0x300]:bytes, edx:u32, "
-    "arg0:ptr[0x10]:{4:ptr[0xbc0]:{4:ptr[0x10]:{8:ptr[16]:com=IDirect3DDevice8},"
-    "0xb80:u32{=0},0xb90:u32{=0},0xb98:u32{=0xffffffff},"
-    "0x14b:u8{=0x43},0x14c:u8{=0x3a},0x14d:u8{=0x5c},0x14e:u8{=0}}}, "
-    "arg1:i32[0..4]) -> (eax, edx); pop=8; "
-    "gfields={0x0064a7c4:i32[0..8],0x009fa978:u32{=0,1},0x00a56534:u32{=0,0x1234},"
-    "0x00a56594:u32[0..10]}; emu=skip:win32 GetFullPathNameA")
+GP4_IMPL(0x0049f080, CDropletManager_Ctor, "regs(ecx:ptr[0x300]:bytes, edx:u32, arg0:ptr[0x10]:{4:ptr[0xbc0]:{4:ptr[0x10]:{8:ptr[16]:com=IDirect3DDevice8},0xb80:u32{=0},0xb90:u32{=0},0xb98:u32{=0xffffffff},0x14b:u8{=0x43},0x14c:u8{=0x3a},0x14d:u8{=0x5c},0x14e:u8{=0}}}, arg1:i32[0..4]) -> (eax, edx); pop=8; model=0x450710; gfields={0x0064a7c4:i32[0..8],0x009fa978:u32{=0,1},0x00a56534:u32{=0,0x1234},0x00a56594:u32[0..10]}")

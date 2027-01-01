@@ -48,4 +48,4 @@ int32_t __fastcall FUN_004f6d90(Self_004f6d90* self, void* /*edx*/, uint32_t* ha
     }
     return 0;
 }
-GP4_IMPL(0x004f6d90, FUN_004f6d90, "thiscall(ptr[0x100]:{0xe8:ptr[0x10]:{8:ptr[16]:com=IDirect3DDevice8}}, ptr[0x10]:bytes) -> i32; allocfail=1")
+GP4_IMPL(0x004f6d90, FUN_004f6d90, "thiscall(ptr[0x100]:{0xe8:ptr[0x10]:{8:ptr[16]:com=IDirect3DDevice8}}, ptr[0x10]:bytes) -> i32; allocfail=1; files={*:buf[0x24]:{0:u32{=0xfffe0101}, 4:u32{=0x1}, 8:u32{=0x800f0000}, 0xc:u32{=0x90e40000}, 0x10*5/4:u32{=0xffff}}}")

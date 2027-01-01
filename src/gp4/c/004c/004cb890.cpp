@@ -17,4 +17,4 @@ void __fastcall FUN_004cb890(Unknown_004cb890* self, void* /*edx*/) {
         d->Vtable00[4](d);
     }
 }
-GP4_IMPL(0x004cb890, FUN_004cb890, "thiscall(ptr[0x17d8]:layout=owner_004cb890) -> void")
+GP4_IMPL(0x004cb890, FUN_004cb890, "thiscall(ptr[0x17d8]:layout=owner_004cb890) -> void; wall=1800")

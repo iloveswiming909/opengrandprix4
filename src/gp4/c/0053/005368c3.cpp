@@ -15,4 +15,4 @@ void __cdecl FileDir_SetCurrentDirectory_EAX_CF(gp4::Regs* r) {
     r->eax = static_cast<uint32_t>(result);
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x005368c3, FileDir_SetCurrentDirectory_EAX_CF, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x005368c3, FileDir_SetCurrentDirectory_EAX_CF, "regs(eax:ptr[0x40]:u8{0x41,0x5c,0x3a,0}) -> (eax, cf, pf, af, zf, sf, of)")

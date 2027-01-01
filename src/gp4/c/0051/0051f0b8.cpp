@@ -12,4 +12,4 @@ void __cdecl NetSync_ReceiveLinkPacket_Op4C_CF(gp4::Regs* r) {
     const uint32_t carry = (r->eflags & 1u) != 0u ? 0u : 1u;
     r->eflags = (r->eflags & ~1u) | carry;
 }
-GP4_IMPL(0x0051f0b8, NetSync_ReceiveLinkPacket_Op4C_CF, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=recv_00445423")
+GP4_IMPL(0x0051f0b8, NetSync_ReceiveLinkPacket_Op4C_CF, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=layout=recv_00445423; model=0x531f9c")

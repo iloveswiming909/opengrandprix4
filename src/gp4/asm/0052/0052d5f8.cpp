@@ -21,4 +21,4 @@ void __cdecl MenuChoice_RunGuiChoiceOnClick_EDX(gp4::Regs* r) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(event, 2u));
     }
 }
-GP4_IMPL(0x0052d5f8, MenuChoice_RunGuiChoiceOnClick_EDX, "regs(edx:u32{=2,2,0,1,3}, esi:ptr[0x40]:layout=mitem1_0052d5f8) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0052d5f8")
+GP4_IMPL(0x0052d5f8, MenuChoice_RunGuiChoiceOnClick_EDX, "regs(ebp:u32, edi:u32, ecx:u32, ebx:u32, eax:u32, edx:u32{=2,2,0,1,3}, esi:ptr[0x40]:layout=mitem1_0052d5f8) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0052d5f8; model=0x52d617+0x52d66f+0x52d670+0x52d6d0")

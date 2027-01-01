@@ -77,4 +77,4 @@ void __cdecl File_ReadWholeFileToBuffer_CF(gp4::Regs* r) {
     r->eax = c.eax;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags | gp4::CF);
 }
-GP4_IMPL(0x005364c5, File_ReadWholeFileToBuffer_CF, "regs(ecx:u32, edi:u32, esi:ptr[0x40]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x005364c5, File_ReadWholeFileToBuffer_CF, "regs(ecx:u32{=0,0x40,0x1000,0x4000,0x4000,0x4000}, edi:ptr[0x4000]:bytes, esi:ptr[0x40]:bytes) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")

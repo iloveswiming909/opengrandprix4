@@ -16,4 +16,4 @@ void __cdecl KeyName_BuildFromBridgeVars(gp4::Regs* r) {
     gp4::call_regs(0x0052dda1, c);
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x0052dd8e, KeyName_BuildFromBridgeVars, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0052dd8e, KeyName_BuildFromBridgeVars, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; model=0x52dda1")

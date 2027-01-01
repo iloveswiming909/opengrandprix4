@@ -96,4 +96,4 @@ void __cdecl Menu_SendMouseEventToCapturedItem(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic8(cleared));
 }
-GP4_IMPL(0x0053daae, Menu_SendMouseEventToCapturedItem, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=menu_0084300a+state_0053d9a6+items_0053dc57+sel_0053d8c5+sel_0053daae+script_all_00835846")
+GP4_IMPL(0x0053daae, Menu_SendMouseEventToCapturedItem, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=list_00549db9+menu_0084300a+state_0053d9a6+items_0053dc57+sel_0053d8c5+sel_0053daae+script_all_00835846; model=0x549d55+0x53c8af+0x53c8c8+0x53c8fa; stop=200; gfields={0x00b1c8c8:u32{=1}, 0x00831d85:ptr[0x14]:{0:ptr[0x14]:{0:ptr[0x14]:{0:ptr[0x14]:{0:ptr[0x14]:{0:ptr[0x14]:{0:ptr[0x14]:{0:ptr[0x14]:bytes}}}}}}}}")

@@ -8,4 +8,4 @@ int32_t __cdecl FUN_005c2910(int32_t a, int32_t b, int32_t c, int32_t handle) {
     }
     return 0;
 }
-GP4_IMPL(0x005c2910, FUN_005c2910, "cdecl(i32, i32, i32, i32[0..7]) -> i32")
+GP4_IMPL(0x005c2910, FUN_005c2910, "cdecl(i32, i32, i32, i32[0..7]) -> i32; gfields={0x00b4771c:u32{=0,0x00b47700}, 0x00b476f8*8/4:u32}; model=0x5dc5a9")

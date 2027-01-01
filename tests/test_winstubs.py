@@ -132,6 +132,26 @@ class WindowStubTests(unittest.TestCase):
             self.assertEqual(uc.mem_read(0x334, 4), b"\xcc" * 4)
             self.assertEqual(uc.mem_read(0x308, 44) == b"\xcc" * 44, code != 0)
 
+    def test_file_times(self):
+        uc, s = stubs()
+        ticks = 125911584000000000 + 10_000_000 * (((31 + 28 + 9) * 86400) + 13 * 3600 + 47 * 60 + 33)   # 2000-01-01 ...
+        uc.mem_write(0x300, struct.pack("<Q", ticks))
+        uc.mem_write(0x310, b"\xcc" * 8)
+        self.assertEqual(s.file_time_to_dos_date_time(0x300, 0x310, 0x314)[0], 1)
+        date, guard, time, _ = struct.unpack("<4H", uc.mem_read(0x310, 8))
+        self.assertEqual((date >> 9, date >> 5 & 15, date & 31), (20, 3, 9))          # 2000 was a leap year
+        self.assertEqual((time >> 11, time >> 5 & 63, time & 31, guard), (13, 47, 16, 0xCCCC))
+        uc.mem_write(0x300, bytes(8))                                                 # 1601
+        self.assertEqual(s.file_time_to_dos_date_time(0x300, 0x310, 0x314)[0], 0)
+        seen = set()
+        for seed in range(40):
+            uc, s = stubs(seed=seed)
+            uc.mem_write(0x320, b"\xcc" * 8)
+            ok = s.get_file_time(0x3000, 0, 0, 0x320)[0]
+            self.assertEqual(uc.mem_read(0x320, 8) == b"\xcc" * 8, not ok)
+            seen.add(ok)
+        self.assertEqual(seen, {0, 1})
+
     def test_dispatch_pops_the_arguments(self):
         uc, s = stubs()
         uc.mem_write(0x8000, struct.pack("<13I", 0x1234, *([0] * 12)))

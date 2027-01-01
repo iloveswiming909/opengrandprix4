@@ -930,6 +930,7 @@ class ComModel:
         self.locks: dict[tuple, tuple[int, int]] = {}
         self.next_handle = 0x00010000
         self.failures = getattr(self, "failures", True)   # spec comfail=off turns injected failures off
+        self.bad_shader = False
         self.pinned = getattr(self, "pinned", {})         # com=<iface>{k=v} fills: per-case state overrides
         self._cur_call = (0, 0)                           # in-flight call's (ret, esp after the frame)
 
@@ -1030,6 +1031,9 @@ class ComModel:
         if isinstance(n, tuple):                               # shader token stream up to its end token
             _, start, end = n
             out, off = bytearray(), 0
+            if end == 0x0000FFFF and struct.unpack("<I", self.read(start, 4))[0] >> 16 not in (0xFFFE, 0xFFFF):
+                self.bad_shader = True                         # no version token: Direct3D reads no further
+                return self._mem_tag(self.read(start, 4))
             while off < MAX_IN:
                 tok = self.read(start + off, 4)
                 out += tok
@@ -1074,6 +1078,8 @@ class ComModel:
                 raise Unsupported(f"comfail=fail:{m.name}: the model has no failure code for it")
             ok = not (m.fails and (forced or inject and rng.randrange(m.rate) == 0))
             eax = S_OK if ok else rng.choice(m.fails)
+            if self.bad_shader:
+                self.bad_shader, ok, eax = False, False, D3DERR_INVALIDCALL
         else:
             ok = True
             if m.ret == "ulong":

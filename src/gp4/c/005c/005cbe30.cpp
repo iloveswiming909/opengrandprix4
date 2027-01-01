@@ -11,4 +11,4 @@ uint32_t __fastcall FUN_005cbe30(Unknown_005cbe00* self, void* /*edx*/, int32_t 
     gp4::thiscall_<0x005cae10, void>(self, handle);
     return gp4::cdecl_<0x005c2910, uint32_t>(self->Member18, 1, 1, handle);
 }
-GP4_IMPL(0x005cbe30, FUN_005cbe30, "thiscall(ptr[0x100]:bytes, i32[0..7]) -> u32; gfields={0x00b2ec24:i32{=0,0x420,0x421,0x500}, 0x00b47670*32/4:ptr[0x100]:bytes, 0x00b476b0*32/4:i32{=4,5,8,16,40}, 0x00b476d0*32/4:i32{=0,1,2,3}, 0x00b4771b*8/1:u8{=0,0,1}}")
+GP4_IMPL(0x005cbe30, FUN_005cbe30, "thiscall(ptr[0x100]:bytes, i32[0..7]) -> u32; gfields={0x00b2ec24:i32{=0,0x420,0x421,0x500}, 0x00b47670*32/4:ptr[0x100]:bytes, 0x00b476b0*32/4:i32{=4,5,8,16,40}, 0x00b476d0*32/4:i32{=0,1,2,3}, 0x00b4771b*8/1:u8{=0,0,1}}; model=0x5c2910+0x5cae10")

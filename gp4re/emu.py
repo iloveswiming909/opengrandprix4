@@ -2690,7 +2690,9 @@ def differential(gp4: Binary, dll: Binary, rec: Impl, spec: Spec, *, fpucw: int,
                 if o in cmp_set.flags and o not in case_flags and ((orig.flags ^ recon.flags) >> bit) & 1:
                     problems.append(f"{o} (read by a caller): original {(orig.flags >> bit) & 1} vs reconstruction "
                                     f"{(recon.flags >> bit) & 1}")
-        if spec.conv == "regs" and (stack_o or spec.pop):
+        if orig.stopped:
+            pass                                      # no return, so nothing popped
+        elif spec.conv == "regs" and (stack_o or spec.pop):
             if orig.stack_delta != spec.pop:
                 problems.append(f"stack balance: the original pops {orig.stack_delta} bytes but the spec declares "
                                 f"pop={spec.pop}")
@@ -2793,7 +2795,7 @@ def _ni_problems(base: RunResult, variant: RunResult, spec: Spec, entry: dict, v
                 problems.append(f"return {r} changes")
         if spec.ret in NARROW_RET:
             mask, reg = NARROW_RET[spec.ret]
-            if base.regs["eax"] & mask != variant.regs["eax"] & mask:
+            if base.regs["eax"] & mask != variant.regs["eax"] & mask and not (base.stopped and variant.stopped):
                 problems.append(f"return {reg} changes")
         for r in ("ebx", "esi", "edi", "ebp"):
             if base.regs[r] == entry[r] and variant.regs[r] == ventry[r]:

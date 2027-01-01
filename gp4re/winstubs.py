@@ -127,6 +127,31 @@ class WindowStubs:
     def reply_message(self, result):
         return self._pick(0, 1), (result,)
 
+    # ---------------------------------------------------------------- file times
+    def get_file_time(self, handle, created, accessed, written):
+        """Seeded times between 1970 and 2049; one call in eight fails and leaves the buffers alone."""
+        logged = (handle, self._norm(created), self._norm(accessed), self._norm(written))
+        if self.win_rng.randrange(8) == 0:
+            self.last_error = 6                       # ERROR_INVALID_HANDLE
+            return 0, logged
+        for p in (created, accessed, written):
+            if p:
+                self._write(p, struct.pack("<Q", self.win_rng.randrange(0x019DB1DED53E8000, 0x01F8000000000000)))
+        return 1, logged
+
+    def file_time_to_dos_date_time(self, src, date, time):
+        """The DOS date and time words of a FILETIME; years outside 1980 to 2107 have none."""
+        from .stubs import _systemtime_fields
+        raw = self._bytes(src, 8)
+        year, month, _dow, day, hour, minute, second, _ms = _systemtime_fields(struct.unpack("<Q", raw)[0])
+        logged = (self._norm(src), raw.hex(), self._norm(date), self._norm(time))
+        if not 1980 <= year <= 2107:
+            self.last_error = 87                      # ERROR_INVALID_PARAMETER
+            return 0, logged
+        self._write(date, struct.pack("<H", (year - 1980) << 9 | month << 5 | day))
+        self._write(time, struct.pack("<H", hour << 11 | minute << 5 | second >> 1))
+        return 1, logged
+
     # ---------------------------------------------------------------- windows
     def find_window(self, cls, title):
         return self._pick(0, self._handle()), (self._text(cls), self._text(title) if title else 0)
@@ -314,6 +339,8 @@ class WindowStubs:
 
 W = WindowStubs
 WINDOW_STUBS = {
+    "kernel32.dll!FileTimeToDosDateTime": (3, W.file_time_to_dos_date_time),
+    "kernel32.dll!GetFileTime": (4, W.get_file_time),
     "kernel32.dll!GetVolumeInformationA": (8, W.volume_information),
     "kernel32.dll!RaiseException": (4, W.raise_exception),
     "kernel32.dll!SetErrorMode": (1, W.set_error_mode),

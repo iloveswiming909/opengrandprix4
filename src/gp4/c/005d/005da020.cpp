@@ -126,8 +126,4 @@ int __fastcall BinkVideo_Open(Unknown_005da020* self, void* /*edx*/,
     GP4_IAT(BinkSetVolume_t, 0x5f03e0)(self->Bink, 0, static_cast<int32_t>(regs.eax));
     return 0;
 }
-GP4_IMPL(0x005da020, BinkVideo_Open,
-    "thiscall(ptr[0x160]:{0x44:ptr[0x800]:bytes}, i32, i32, i32, i32, i32, i32, "
-    "nptr[0x100]:{0x40:u8{=0}}, f32) -> i32; globals=layout=d3ddev_00b2e808; "
-    "gfields={0x00b2e598:u32{=0x17,0x16}, 0x009ed5dc:u32{=0x009ed5e0,0x009edbb8}, "
-    "0x009ed5d4:u32{=0x009ed5e0}}; emu=skip:win32 _BinkOpen@8+_BinkSetVolume@12")
+GP4_IMPL(0x005da020, BinkVideo_Open, "thiscall(ptr[0x160]:{0x44:ptr[0x800]:bytes}, i32, i32, i32, i32, i32, i32, nptr[0x100]:{0x40:u8{=0}}, f32) -> i32; comfail=off:Lock; globals=layout=d3ddev_00b2e808; gfields={0x00b2e598:u32{=0x17,0x16}, 0x009ed5dc:u32{=0x009ed5e0,0x009edbb8}, 0x009ed5d4:u32{=0x009ed5e0}}")

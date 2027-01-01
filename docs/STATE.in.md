@@ -1,16 +1,18 @@
 ## Now (2027-01-01, branch desktop/production-11)
 
-Note `docs/SESSION-2026-12-27-desktop-p11.md` (section 9: callee models and the cause table of every open function); open items
-`docs/ITEMS.tsv`. Checkpoint p11c: 90.05% of game-code bytes verified, 167 functions (42,831 bytes) open. Items 51 to 54, 57, 59, 60
-and 62 are closed; 55 and 56 landed as callee models (`model=` in a spec, contracts in `specs/callee_models.json`).
+Checkpoint p11d: every queued function is accepted except 0x0053740d (62 bytes, owner's ruling). 99.996% of GP4's own code bytes. The
+denominator changed on 1 January: excluded rows (libraries, false starts, data) no longer count; the old figure would be 92.54%.
+Note: `docs/SESSION-2026-12-27-desktop-p11.md`, section 10. Open items: `docs/ITEMS.tsv` (63, 66, 71).
 
-Next: the remaining callers whose callees can be modelled (cause table, row "callee model possible"), the gate changes of items 65 to 68
-together at one checkpoint, the COM and Windows models the table names, the track builder 0x00553f72, and the race start-up 0x00495f00.
-An accept through callee models proves the caller for the modelled outcomes, not the callees.
+Next: let the nightlies recheck everything against the changed gate (about four nights); then stronger proof for the weak accepts
+(note sections 9 and 10; item 63, AI ticks as real states); then the later parts of the definition of done: names and
+structures, and the standalone exe. Many accepts prove a caller against modelled callees, not the callees together.
 
 ## Open decisions (owner)
 
-- Deleting anything in `build/captures/`.
+- 0x0053740d: how to express a function that saves esp and a landing address.
+- Item 71: recover ten dead functions, or leave them out.
+- Deleting anything in `build/captures/` (drive C: has about 5 GB free, which is what a nightly needs).
 - The 30-minute capture run (steps: p11 note, section 5).
 
 ## For weekly review (lead rulings)

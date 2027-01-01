@@ -106,5 +106,4 @@ void __cdecl NetMsg_ReceiveAndProcessAll_CF(gp4::Regs* r) {
     r->ebp = s.ebp;
     r->eflags = (r->eflags & ~kArithFlags) | (flags & kArithFlags & ~1u) | carry;
 }
-GP4_IMPL(0x004452a0, NetMsg_ReceiveAndProcessAll_CF, "regs(eax:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=recv_00445423")
-// v2: diagnostics
+GP4_IMPL(0x004452a0, NetMsg_ReceiveAndProcessAll_CF, "regs(ebp:u32, edi:u32, esi:u32, edx:u32, ecx:u32, ebx:u32, eax:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=recv_00445423; model=0x4452f1+0x445423; stop=60")

@@ -45,8 +45,10 @@ void __cdecl Win_WaitWhileInactive_PumpMessages(gp4::Regs* r) {
             }
             pending = PeekQueue(msg);
         }
-        SleepMs(0xfa);
+        // ecx and edx leave this function as Sleep leaves them.
+        const uint32_t ms[1] = {0xfa};
+        gp4::call_regs_stdcall(GP4_GLOBAL(uint32_t, 0x005f024c), *r, ms);
     }
     r->eax = (uint32_t)QUIT_FLAG;
 }
-GP4_IMPL(0x00509b50, Win_WaitWhileInactive_PumpMessages, "regs(ecx:u32, edx:u32) -> (eax, ecx, edx); globals=fuzz:i32; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x00509b50, Win_WaitWhileInactive_PumpMessages, "regs(ecx:u32, edx:u32) -> (eax, ecx, edx); globals=fuzz:i32; env=messages; gfields={0x00b1c7dc:u32{=0xc0a1}, 0x00b1c8c8:u32{=0,0,1}}")

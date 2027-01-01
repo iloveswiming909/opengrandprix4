@@ -39,4 +39,4 @@ void __cdecl FUN_005290ac(gp4::Regs* r) {
     r->edx = 0u;
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x005290ac, FUN_005290ac, "regs(eax:u32, edx:u32{1,2,2,2,0,5,6,3}, esi:ptr[0x40]:layout=mitem1_0052d5f8) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=session_004fd1a0+trk_007ad894+ramp_0081d1f2+menu_00529408+ent_0052a0ec+menu_0052d5f8")
+GP4_IMPL(0x005290ac, FUN_005290ac, "regs(eax:u32, edx:u32{1,2,2,2,0,5,6,3}, esi:ptr[0x40]:layout=mitem1_0052d5f8) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=session_004fd1a0+trk_007ad894+ramp_0081d1f2+menu_00529408+ent_0052a0ec+menu_0052d5f8; model=0x529408+0x52a12d+0x52a1a0+0x52a545+0x52d5f8+0x5413e9")

@@ -329,3 +329,74 @@ caller is unknown; that goes in the readability pass once liveness covers the di
 
 **Names.** `docs/naming/laneb-2027-01-01.tsv`: 37 rows, all applied as provisional. The laptop can take the file as its name list; the sources
 still say `FUN_` for those functions.
+
+## 10. Checkpoint p11d, 1 January: the queue is empty
+
+**Result.** 8,538 functions accepted, 1 deferred (0x0053740d, 62 bytes). No accepted source skips the comparison any
+more: `emu=skip` is gone from `src/gp4`, and the 117 accepted-runtime functions without a skip passed too.
+
+| Open function | Bytes | Cause | Needs |
+|---|---|---|---|
+| 0x0053740d `GameMain_InitRunMenuLoopAndClosedown` | 62 | saves esp and a landing address, which C++ cannot express | the owner's ruling |
+
+### The percentage was wrong: 92.5% is 99.996%
+
+The denominator held 1,829 excluded rows (127,913 bytes) that still had the kind "game"; 1,751 of them had lost their reason when
+the ledger was rebuilt from `progress/ledger.txt`. Each was classified by following every accepted function's flow through
+its jumps and jump tables (`build/lead-20261227/gaps.py`, `why.py`) and its reason written back (backup:
+`state/gp4re.20270101-before-reasons.sqlite`):
+
+| What it is | Rows | Bytes |
+|---|---|---|
+| C runtime and static libraries from 0x005da8e0 on | 593 | 57,072 |
+| false start: every byte belongs to an accepted function | 136 | 31,223 |
+| D3DXMath and helpers, 0x0055b895-0x00560000 | 132 | 18,261 |
+| jump tables, text, constants, instruction fragments | 835 | 12,075 |
+| false start, partly data or padding | 47 | 7,403 |
+| library region R4 | 3 | 506 |
+| dead code (below) | 3 | 270 |
+| padding | 3 | 8 |
+
+`gp4re status` now leaves excluded rows out of the denominator. The kinds were not changed, because caller liveness reads them.
+**Earlier percentages in this project are against the old denominator** (1,715,930 bytes) and compare only with each other.
+
+The same pass looked for GP4 functions missing from the ledger: none that live code reaches. It did find code nothing refers
+to. Whole functions: 0x0053966c (300 bytes), 0x0053dfe8 (250), 0x00540c93 (114), 0x0054a4a7 (110), 0x0053eb36 (76),
+0x00540bb1 (53), 0x005387b5 (33), 0x0054fdbd (33), 0x0054e1d5 (29), 0x00534d39 (26); and blocks inside accepted functions
+behind an unconditional jump, such as 0x00546342, 0x004301f8, 0x0052583f, 0x00556459, 0x005564c1 and 0x005264ed. They are not in
+the count. Whether to recover the dead functions is the owner's choice. The limit of the method: an address computed at run
+time would not be seen.
+
+### Faults that the skipped comparisons had hidden
+
+| Function | What the accepted source did |
+|---|---|
+| 0x00509250 (window procedure) | took Alt keys (0x104, 0x105) as ordinary keys |
+| 0x00508a90 | resolution presets one entry off against the jump table 0x00508e7c |
+| 0x005c7eb0 | mouse poll skipped an event after a wheel movement (the message of 22d4342c describes it wrongly) |
+| 0x0053e0e2 | emptied the key queue on every turn |
+| 0x00544fa6, 0x00544a3f | did not report registers they change |
+| 0x00509b50, 0x00509f00 | ecx and edx after import calls |
+
+### Checks
+
+- Test suite after the last gate change: 903 tests, all pass (8 skipped). Contract test passes.
+- Sample regress with the changed gate: 107 of 107 (70 random functions and those using the changed models, 60 cases each).
+- Not run: the full regress. `emu.py` and `com.py` changed, so every function needs a recheck, about four nights.
+  Until then the other accepts stand on the gate version they passed.
+- Hold the ledger claim while an Opus worker works on a function; lane B took one in between.
+
+### What the new accepts do not prove
+
+A caller accepted through callee models is proven for the modelled outcomes, not for the callees together. In addition to
+section 9's list:
+
+- Never-returning and endless functions are compared up to a fixed number of modelled calls (`stop=`): 0x0054a2c3 1,500,
+  0x00445b9a 600, menu loops 60 to 200.
+- Window calls never run a window procedure, and timers never fire by themselves.
+- Reduced cases: 0x0050b748 and 0x00527592 48, 0x0040563c 40, 0x00484050 64; `specs/heavy.json`: 0x00510cfc, 0x00550aab and
+  0x0051c9cb 3, 0x0054c815 2, 0x00512c8d 4, 0x004839d0 12.
+- Pinned state: 0x0054b9a9 session kind 0; 0x0053daae window active; 0x00495f00 its start-up globals.
+- Paths not run: no memory in 0x0053783e (waived), 0x005c8740 and 0x005bd1a0; the clamp in 0x0043e488; D3DXCleanMesh success in
+  0x004685a0; text meshes and meshes over 2 faces in 0x004658a0 and 0x00465650.
+- Every callee is modelled in 0x00553f72 and 0x0054bb3d; replay of 0x0051f849 and 0x004d6cb0 is cut at `derive=4`.

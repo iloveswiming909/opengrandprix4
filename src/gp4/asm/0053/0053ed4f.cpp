@@ -31,4 +31,4 @@ void __cdecl SoundMenu_Recalibrate_Handler(gp4::Regs* r) {
     gp4::call_regs(0x005327ec, c);
     *r = c;
 }
-GP4_IMPL(0x0053ed4f, SoundMenu_Recalibrate_Handler, "regs(edx:u32{2,3,0,1,4,5}) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=list_00549db9+tid_0053ed4f+sess_00b1d3d8")
+GP4_IMPL(0x0053ed4f, SoundMenu_Recalibrate_Handler, "regs(edx:u32{2,3,0,1,4,5}) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=list_00549db9+tid_0053ed4f+sess_00b1d3d8; model=0x5327ec+0x53edd4+0x54faff+0x54fb87")

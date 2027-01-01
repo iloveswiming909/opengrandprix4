@@ -1296,7 +1296,7 @@ addr	end	size	kind	region
 0x00431881	0x0043190d	140	game	R1-asm-core
 0x0043190d	0x004319d9	204	game	R1-asm-core
 0x004319d9	0x004319dd	4	game	R1-asm-core
-0x004319dd	0x004319e0	3	game	R1-asm-core
+0x004319dd	0x004319e0	3	compiler	R1-asm-core
 0x004319e0	0x004319eb	11	game	R1-asm-core
 0x004319eb	0x004319f6	11	game	R1-asm-core
 0x004319f6	0x00431a01	11	game	R1-asm-core
@@ -6321,7 +6321,7 @@ addr	end	size	kind	region
 0x005368d5	0x005368d6	1	data	R3-c-legacy
 0x005368d6	0x005368f2	28	game	R3-c-legacy
 0x005368f2	0x00536911	31	game	R3-c-legacy
-0x00536911	0x00536920	15	game	R3-c-legacy
+0x00536911	0x00536920	15	compiler	R3-c-legacy
 0x00536920	0x005369ae	142	game	R3-c-legacy
 0x005369ae	0x00536a24	118	game	R3-c-legacy
 0x00536a24	0x00536a48	36	game	R3-c-legacy
@@ -6709,7 +6709,7 @@ addr	end	size	kind	region
 0x0053df39	0x0053dfe8	129	game	R3-c-legacy
 0x0053dfbc	0x0053e0e2	155	data	R3-c-legacy
 0x0053dfe7	0x0053dfe8	1	data	R3-c-legacy
-0x0053e0d1	0x0053e0d3	2	game	R3-c-legacy
+0x0053e0d1	0x0053e0d3	2	compiler	R3-c-legacy
 0x0053e0d4	0x0053e0db	7	compiler	R3-c-legacy
 0x0053e0e2	0x0053e1f7	277	game	R3-c-legacy
 0x0053e1f7	0x0053e202	11	game	R3-c-legacy
@@ -7396,7 +7396,7 @@ addr	end	size	kind	region
 0x0054bb2d	0x0054bb3d	16	game	R3-c-legacy
 0x0054bb3d	0x0054bd3d	512	game	R3-c-legacy
 0x0054bd3d	0x0054bdcb	131	game	R3-c-legacy
-0x0054bdbe	0x0054bdcb	13	game	R3-c-legacy
+0x0054bdbe	0x0054bdcb	13	compiler	R3-c-legacy
 0x0054bdcb	0x0054beac	225	game	R3-c-legacy
 0x0054beac	0x0054bf31	133	game	R3-c-legacy
 0x0054bf31	0x0054bf98	103	game	R3-c-legacy
@@ -9669,7 +9669,7 @@ addr	end	size	kind	region
 0x005ab6f0	0x005ab748	88	game	R5-cpp-mixed
 0x005ab748	0x005ab750	8	game	R5-cpp-mixed
 0x005ab750	0x005ab766	22	game	R5-cpp-mixed
-0x005ab766	0x005ab773	13	game	R5-cpp-mixed
+0x005ab766	0x005ab773	13	compiler	R5-cpp-mixed
 0x005ab780	0x005ab798	24	game	R5-cpp-mixed
 0x005ab7a0	0x005ab7a8	8	compiler	R5-cpp-mixed
 0x005ab7b0	0x005ab7e9	57	game	R5-cpp-mixed
