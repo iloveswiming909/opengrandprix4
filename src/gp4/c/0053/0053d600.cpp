@@ -30,4 +30,4 @@ void __cdecl MenuHotkey_CtrlI_ShowSystemInfo(gp4::Regs* r) {
     gp4::call_regs(0x0054a78b, c);
     *r = c;
 }
-GP4_IMPL(0x0053d600, MenuHotkey_CtrlI_ShowSystemInfo, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); gfields={0x0082fd6c:u8{=0,0,1}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0053d600, MenuHotkey_CtrlI_ShowSystemInfo, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); gfields={0x0082fd6c:u8{=0,0,1}}; model=0x53c8af+0x54a78b")

@@ -37,5 +37,4 @@ void __cdecl InitCarSteeringWheels(Unknown_0048b2c0* self) {
     gp4::thiscall_<0x0044f5e0, void>(self->Renderer);
     self->Renderer->Flags18 = flags & 0x38;
 }
-GP4_IMPL(0x0048b2c0, InitCarSteeringWheels,
-         "cdecl(ptr[8]:{4:ptr[0x1000]:{4:ptr[0xc]:{8:ptr[0x10]:com=IDirect3DDevice8}, 0x18:u32, 0xb80:u32{=3}, 0xb84:u32{=2}, 0xb90:ptr[0x40]:{8:u32{=0}}@heap, 0xb94:ptr[0x18]:{8:u32{=0,1}, 0x14:u32{=0,1}}@heap, 0xb98:i32{=-1,0,1}, 0xb9c:i32{=-1,0,1}}}) -> void; gfields={0x00a4d698:u32{=0}, 0x00a4d69c:u32{=0}}; emu=skip:win32 GetFullPathNameA")
+GP4_IMPL(0x0048b2c0, InitCarSteeringWheels, "cdecl(ptr[8]:{4:ptr[0x1000]:{4:ptr[0xc]:{8:ptr[0x10]:com=IDirect3DDevice8}, 0x18:u32, 0xb80:u32{=3}, 0xb84:u32{=2}, 0xb90:ptr[0x40]:{8:u32{=0}}@heap, 0xb94:ptr[0x18]:{8:u32{=0,1}, 0x14:u32{=0,1}}@heap, 0xb98:i32{=-1,0,1}, 0xb9c:i32{=-1,0,1}}}) -> void; gfields={0x00a4d698:u32{=0}, 0x00a4d69c:u32{=0}}; model=0x44f4f0+0x44f5e0+0x450710")

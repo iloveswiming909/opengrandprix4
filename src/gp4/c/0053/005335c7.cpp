@@ -9,4 +9,4 @@
 void __cdecl Menu_Op6F_LinkMenuUntilRaceStart(gp4::Regs* r) {
     gp4::call_regs(0x0053fa27, *r);
 }
-GP4_IMPL(0x005335c7, Menu_Op6F_LinkMenuUntilRaceStart, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x005335c7, Menu_Op6F_LinkMenuUntilRaceStart, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; model=0x53fa27")

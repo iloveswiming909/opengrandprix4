@@ -12,4 +12,4 @@ int __stdcall MenuWait_TicksStdcall_LinkAware_Unref(int arg) {
     gp4::call_regs(0x0052cb37, c);
     return static_cast<int>(c.eax);
 }
-GP4_IMPL(0x0052cb01, MenuWait_TicksStdcall_LinkAware_Unref, "stdcall(i32) -> i32; globals=fuzz:i32; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0052cb01, MenuWait_TicksStdcall_LinkAware_Unref, "stdcall(i32) -> i32; globals=fuzz:i32; model=0x52cb37")

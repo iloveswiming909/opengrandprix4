@@ -17,4 +17,4 @@ void __cdecl Key_WaitForEvent_RetAX(gp4::Regs* r) {
     } while ((c.eflags & gp4::flags::CF) != 0u);
     *r = c;
 }
-GP4_IMPL(0x0052d70d, Key_WaitForEvent_RetAX, "regs(eax:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keyq_008245c0; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0052d70d, Key_WaitForEvent_RetAX, "regs(eax:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keyq_008245c0; model=0x509b50+0x52d729")

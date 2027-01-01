@@ -41,4 +41,4 @@ void __cdecl CarSetup_DeleteSingleSetupFilesDialog(gp4::Regs* r) {
     gp4::call_regs(0x0052f5d7, c);
     *r = c;
 }
-GP4_IMPL(0x00529f67, CarSetup_DeleteSingleSetupFilesDialog, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pool_005389b9+cell_00845192+rec_0052e42f+lower_00833e18+name_0082471a+surfcopy_00549d55; gfields={0x00a562e9:u8{=1,0xff}, 0x00835846*0x640/4:ptr[64]:layout=msgtxt_00536920}; emu=skip:win32 SetCurrentDirectoryA+PeekMessageA")
+GP4_IMPL(0x00529f67, CarSetup_DeleteSingleSetupFilesDialog, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pool_005389b9+cell_00845192+rec_0052e42f+lower_00833e18+name_0082471a+surfcopy_00549d55; gfields={0x00a562e9:u8{=1,0xff}, 0x00835846*0x640/4:ptr[64]:layout=msgtxt_00536920}; model=0x52e1bc+0x536679")

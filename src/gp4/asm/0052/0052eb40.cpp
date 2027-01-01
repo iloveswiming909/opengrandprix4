@@ -21,4 +21,4 @@ void __cdecl FileDlg_Item_TrackSelect_Handler(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(event, 2u));
 }
-GP4_IMPL(0x0052eb40, FileDlg_Item_TrackSelect_Handler, "regs(edx:u32{=2,2,0,1,3}, ebx:ptr[8]:bytes, esi:ptr[0x40]:layout=mitem1_0052d5f8) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0052d5f8; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0052eb40, FileDlg_Item_TrackSelect_Handler, "regs(edx:u32{=2,2,0,1,3}, ebx:ptr[8]:bytes, esi:ptr[0x40]:layout=mitem1_0052d5f8) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0052d5f8; model=0x52d5f8")

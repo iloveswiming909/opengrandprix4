@@ -10,4 +10,4 @@ void __cdecl MenuWait_19Ticks_KeepFlags_Unref(gp4::Regs* r) {
     c.eax = 0x13u;
     gp4::call_regs(0x0052cb10, c);
 }
-GP4_IMPL(0x0052cad8, MenuWait_19Ticks_KeepFlags_Unref, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0052cad8, MenuWait_19Ticks_KeepFlags_Unref, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; model=0x52cb10")

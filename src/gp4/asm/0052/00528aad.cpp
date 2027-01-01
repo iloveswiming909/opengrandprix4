@@ -49,4 +49,4 @@ void __cdecl FUN_00528aad(gp4::Regs* r) {
     c.edx = 0;
     *r = c;
 }
-GP4_IMPL(0x00528aad, FUN_00528aad, "regs(eax:u32, ebx:ptr[8]:u32{=0,1}, ecx:u32, edx:u32{0,1,2,5,6,7}, esi:ptr[0x40]:{0xd:u8{=0,1,2,3}, 0x1f:u8, 0x26:u32{=0,1}}, edi:ptr[8]:bytes, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=cnt_0081d22b+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70; gfields={0x0081d22b:u8{=0,1}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x00528aad, FUN_00528aad, "regs(eax:u32, ebx:ptr[8]:u32{=0,1}, ecx:u32, edx:u32{0,1,2,5,6,7}, esi:ptr[0x40]:{0xd:u8{=0,1,2,3}, 0x1f:u8, 0x26:u32{=0,1}}, edi:ptr[8]:bytes, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=cnt_0081d22b+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70; gfields={0x0081d22b:u8{=0,1}}; model=0x527f81+0x528b14+0x53cd0f+0x549d12")

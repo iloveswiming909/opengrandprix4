@@ -13,4 +13,4 @@ void __stdcall ViewBridge_SetProjectionFromSlot_Stdcall(int32_t index) {
     GP4_GLOBAL(uint32_t, 0x00a69884) = GP4_GLOBAL(uint32_t, 0x007ad818);
     gp4::cdecl_<0x00493aa0, void>();
 }
-GP4_IMPL(0x005105ad, ViewBridge_SetProjectionFromSlot_Stdcall, "stdcall(i32[0..2]) -> void; globals=fuzz:i32; gfields={0x00645950:u32{=0xffffffff,0xffffffff,0}}; emu=skip:win32 GetAsyncKeyState")
+GP4_IMPL(0x005105ad, ViewBridge_SetProjectionFromSlot_Stdcall, "stdcall(i32[0..2]) -> void; globals=fuzz:i32; gfields={0x00645950:u32{=0xffffffff,0xffffffff,0}}; model=0x493aa0")

@@ -38,4 +38,4 @@ void __cdecl Controls_MenuCalibrateJoystick(gp4::Regs* r) {
     gp4::call_regs(0x0052b81a, c);
     *r = c;
 }
-GP4_IMPL(0x0052b7d4, Controls_MenuCalibrateJoystick, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=captions_0052e131+presets_007ab5b4; gfields={0x00a562e9:u8{=0}, 0x00835846*0x400/4:ptr[64]:layout=msgtxt_00536920, 0x00b2cefc:u32{=0,1}, 0x00b2cf04:u32{=0,0x1234}, 0x007ab0f1:u8{=0,1,0xff}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0052b7d4, Controls_MenuCalibrateJoystick, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=captions_0052e131+presets_007ab5b4; gfields={0x00a562e9:u8{=0}, 0x00835846*0x400/4:ptr[64]:layout=msgtxt_00536920, 0x00b2cefc:u32{=0,1}, 0x00b2cf04:u32{=0,0x1234}, 0x007ab0f1:u8{=0,1,0xff}}; model=0x52b81a+0x53c8c8")
