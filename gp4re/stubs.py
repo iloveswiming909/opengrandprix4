@@ -2000,4 +2000,4 @@ def first_difference(a: list[tuple], b: list[tuple]) -> str | None:
 
 def _show(entry: tuple) -> str:
     name, *args = entry
-    return name + "(" + ", ".join(repr(v) if isinstance(v, str) else f"{v:#x}" for v in args) + ")"
+    return name + "(" + ", ".join(f"{v:#x}" if isinstance(v, int) else repr(v) for v in args) + ")"

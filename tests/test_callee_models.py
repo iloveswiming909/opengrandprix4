@@ -183,5 +183,15 @@ class SpecOption(unittest.TestCase):
                 parse(f"cdecl() -> void; model={bad}")
 
 
+class MismatchText(unittest.TestCase):
+    def test_a_pointer_argument_is_printed(self):
+        from gp4re.stubs import first_difference
+        a, b = ("model 0x1", 5, ("ptr", b"ab")), ("model 0x1", 6, ("ptr", b"ab"))
+        text = first_difference([a], [b])
+        self.assertIn("0x5", text)
+        self.assertIn("0x6", text)
+        self.assertIn("ptr", text)
+
+
 if __name__ == "__main__":
     unittest.main()

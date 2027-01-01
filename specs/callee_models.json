@@ -4021,6 +4021,464 @@
           ]
         }
       ]
+    },
+    "0x005086b0": {
+      "evidence": "Win_PumpPendingMessages: PeekMessageA/GetMessageA/DispatchMessageA until the queue is empty. ebx, ebp, esi and edi are only pushed and popped: no register inputs. 0x5212dd and 0x521711 call it between pushal and popal and use no result. DispatchMessageA runs the window procedure 0x509250, which sets (0x5094aa, key down) and clears (0x509531, key up) bits of the key bitmap 0x8245a0; tools/callee_model.py finds no other global of the two targets in its call tree. The bits are the keys the two pause loops test: VK 0x13 = 0x8245a2 bit 3 and VK 0x50 = 0x8245aa bit 0 (the pause key [0x852dec]), VK 0x1b = 0x8245a3 bit 3, VK 0x52 = 0x8245aa bit 2, VK 0x70 0x72 0x73 0x74 0x75 = 0x8245ae bits 0 2 3 4 5.",
+      "keeps": [
+        "ebx",
+        "ebp",
+        "esi",
+        "edi"
+      ],
+      "outcomes": [
+        {
+          "writes": []
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x008245a2",
+              "type": "u8",
+              "values": [
+                0
+              ]
+            },
+            {
+              "addr": "0x008245a3",
+              "type": "u8",
+              "values": [
+                0
+              ]
+            },
+            {
+              "addr": "0x008245aa",
+              "type": "u8",
+              "values": [
+                0
+              ]
+            },
+            {
+              "addr": "0x008245ae",
+              "type": "u8",
+              "values": [
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x008245a2",
+              "type": "u8",
+              "values": [
+                8
+              ]
+            },
+            {
+              "addr": "0x008245aa",
+              "type": "u8",
+              "values": [
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x008245a2",
+              "type": "u8",
+              "values": [
+                0
+              ]
+            },
+            {
+              "addr": "0x008245a3",
+              "type": "u8",
+              "values": [
+                0,
+                0,
+                0,
+                8
+              ]
+            },
+            {
+              "addr": "0x008245aa",
+              "type": "u8",
+              "values": [
+                0,
+                0,
+                0,
+                4
+              ]
+            },
+            {
+              "addr": "0x008245ae",
+              "type": "u8",
+              "values": [
+                0,
+                1,
+                4,
+                8,
+                "0x10",
+                "0x20"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "0x004a60b0": {
+      "evidence": "Calls 0x5086b0 (Win_PumpPendingMessages) and returns 0 (0x4a60b5 xor eax,eax). No register inputs, ebx, ebp, esi and edi are kept by 0x5086b0. Writes: those of the message pump, the key bitmap 0x8245a0 (see 0x5086b0).",
+      "out": {
+        "eax": 0
+      },
+      "keeps": [
+        "ebx",
+        "ebp",
+        "esi",
+        "edi"
+      ],
+      "writes": [
+        {
+          "addr": "0x008245a2",
+          "type": "u8",
+          "values": [
+            0,
+            8
+          ]
+        },
+        {
+          "addr": "0x008245aa",
+          "type": "u8",
+          "values": [
+            0,
+            0,
+            1,
+            4
+          ]
+        }
+      ]
+    },
+    "0x004a5f90": {
+      "evidence": "Waits while the Direct3D device is lost. TestCooperativeLevel (0x4a5f98) on [0xa6c0fc]; when it returns D3DERR_DEVICELOST it pumps messages and sleeps until D3DERR_DEVICENOTRESET, then sets [0x7c2ead] |= 0x10 (0x4a5fe7..0x4a5ff0, back to the menus). esi and edi are pushed and popped: no register inputs. 0x5212dd calls it between pushal and popal and uses no result. Writes read again: [0x7c2ead]; the pump changes the key bitmap only in the lost case, and then the caller leaves the pause without a key test (0x5214f4).",
+      "keeps": [
+        "ebx",
+        "ebp",
+        "esi",
+        "edi"
+      ],
+      "outcomes": [
+        {
+          "writes": []
+        },
+        {
+          "writes": []
+        },
+        {
+          "writes": []
+        },
+        {
+          "writes": []
+        },
+        {
+          "writes": []
+        },
+        {
+          "writes": []
+        },
+        {
+          "writes": []
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x007c2ead",
+              "type": "u8",
+              "values": [
+                "0x10",
+                "0x90"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "0x005178bc": {
+      "evidence": "ReplayBar_DrawControlButtons: pushal ... popal, all registers kept; edi, ebp, ebx, eax and edx are set inside before use (0x5178e4..0x517909), cl before each key test, and esi is only saved further down (0x51d26d is pushal/popal and passes its arguments to 0x4a96a0 in 0xa69878..0xa69880), so no register inputs. Its global inputs (0x852d9b..0x852da5, the key bitmap) are compared by the digest. It draws sprites and writes no global that 0x5212dd or 0x521711 reads (0x6f3b7c, through 0x51d26d, is only stored by them).",
+      "keeps": [
+        "eax",
+        "ecx",
+        "edx",
+        "ebx",
+        "ebp",
+        "esi",
+        "edi"
+      ]
+    },
+    "0x00517ab9": {
+      "evidence": "ReplayBar_DrawTimeBarAndJumpMarks: pushal ... popal, all registers kept; ebx, ebp, eax, edx, edi and ecx are set inside before use and esi is only saved further down (0x51d26d), so no register inputs. The clock, the replay times and the snapshot indexes it reads are compared by the digest. It draws sprites, writes the scratch 0x6e2474 and no global that 0x5212dd or 0x521711 reads (0x6f3b7c, through 0x51d26d, is only stored by them).",
+      "keeps": [
+        "eax",
+        "ecx",
+        "edx",
+        "ebx",
+        "ebp",
+        "esi",
+        "edi"
+      ]
+    },
+    "0x00480fb0": {
+      "evidence": "Renders the text and sprite queues of the engine [0xa4dc28]: ecx is loaded from the globals before each call, so no register inputs, and [0xa67860] = 1. eax, ecx and edx are garbage at the end, the C callees keep ebx, ebp, esi and edi. 0x5212dd and 0x521711 use no result. tools/callee_model.py: none of the 523 functions of its call tree writes a global the two targets refer to.",
+      "keeps": [
+        "ebx",
+        "ebp",
+        "esi",
+        "edi"
+      ]
+    },
+    "0x0051d1a8": {
+      "evidence": "Frame_PresentToScreen: pushal ... popal, all registers kept, none read. Presents through 0x510037 -> 0x4a6010, or posts message 0x408 and pumps the queue (0x46ae90). Writes read again: [0x7c2ead] |= 0x10 when the display was lost (0x4a6087..0x4a6090); 0x5086b0 (0x4a6010) changes the key bitmap 0x8245a0 (see 0x5086b0).",
+      "keeps": [
+        "eax",
+        "ecx",
+        "edx",
+        "ebx",
+        "ebp",
+        "esi",
+        "edi"
+      ],
+      "outcomes": [
+        {
+          "writes": []
+        },
+        {
+          "writes": []
+        },
+        {
+          "writes": []
+        },
+        {
+          "writes": []
+        },
+        {
+          "writes": []
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x007c2ead",
+              "type": "u8",
+              "values": [
+                "0x10"
+              ]
+            }
+          ]
+        }
+      ],
+      "writes": [
+        {
+          "addr": "0x008245a2",
+          "type": "u8",
+          "values": [
+            0,
+            8
+          ]
+        },
+        {
+          "addr": "0x008245aa",
+          "type": "u8",
+          "values": [
+            0,
+            0,
+            1,
+            4
+          ]
+        }
+      ]
+    },
+    "0x00510eea": {
+      "evidence": "ScreenFade_FadeInFromSavedPaletteBlocking: esi is saved and set, ax = 0x46, then the dispatcher 0x531f9c runs 0x541e8a. The upper half of eax is dropped by movzx (0x531fb1), 0x541e8a sets esi, eax and the rest itself: no register inputs. ebx, ecx, edx, esi, edi and ebp are saved by 0x531f9c (0x531f9c..0x531fc4); eax is the elapsed time or the step count, which 0x5212dd and 0x521711 do not use. 0x541e8a loops until [0x7a9780] = 0 (0x541eb0); the step that reaches 0 stores [0x7a9791] = not [0x7a9790] = 0xff (0x541f44..0x541f4b, [0x7a9790] = 0 from 0x541ec0); with a step count [0x7a9784] of 0 no step runs and [0x7a9791] stays. While the window is inactive 0x509b50 pumps messages (key bitmap, see 0x5086b0).",
+      "keeps": [
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "outcomes": [
+        {
+          "writes": []
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x007a9791",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x007a9791",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            },
+            {
+              "addr": "0x008245aa",
+              "type": "u8",
+              "values": [
+                0,
+                1
+              ]
+            }
+          ]
+        }
+      ],
+      "writes": [
+        {
+          "addr": "0x007a9780",
+          "type": "u32",
+          "values": [
+            0
+          ]
+        }
+      ]
+    },
+    "0x0044535c": {
+      "evidence": "NetMsg_ExchangePauseState: pushal ... popal, all registers kept, none read (0x51f0c7 is pushal/popal, 0x445483, 0x444c3c, 0x4453d1 and 0x4452a0 load theirs from globals); 0x5212dd and 0x521711 use no flag. Writes read again: [0x8914e0] = the local keys (0x51f0c7: 0x40 pause, 0x20 leave, 0x10 replay; 0x445483: 1 in the garage) or'ed with the partner's flags (all bits by message 2, 0x444c68; 0x60 by message 0, 0x444b73 and 0x444bad), or 0 when no message came (0x445390); [0x7c2ead] |= 0x10 with the Esc key (0x51f13c) and |= the partner's exit bits (0x444c76, 0x445260); a lost link gives [0x7aafd8] = 0xff, [0x8914e0] = 0x20, [0x7c2ead] |= 0x10 (0x4453a0, 0x4453a7). It pumps no messages itself.",
+      "keeps": [
+        "eax",
+        "ecx",
+        "edx",
+        "ebx",
+        "ebp",
+        "esi",
+        "edi"
+      ],
+      "outcomes": [
+        {
+          "writes": [
+            {
+              "addr": "0x008914e0",
+              "type": "u8",
+              "values": [
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x008914e0",
+              "type": "u8",
+              "values": [
+                0,
+                "0x40",
+                "0x41"
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x008914e0",
+              "type": "u8",
+              "values": [
+                "0x10",
+                "0x11",
+                "0x50",
+                "0x51"
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x008914e0",
+              "type": "u8",
+              "values": [
+                1,
+                "0x41"
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x008914e0",
+              "type": "u8",
+              "values": [
+                "0x20",
+                "0x60",
+                "0x31"
+              ]
+            },
+            {
+              "addr": "0x007c2ead",
+              "type": "u8",
+              "values": [
+                "0x10",
+                "0x80"
+              ]
+            }
+          ]
+        },
+        {
+          "writes": [
+            {
+              "addr": "0x007aafd8",
+              "type": "u8",
+              "values": [
+                "0xff"
+              ]
+            },
+            {
+              "addr": "0x008914e0",
+              "type": "u8",
+              "values": [
+                "0x20"
+              ]
+            },
+            {
+              "addr": "0x007c2ead",
+              "type": "u8",
+              "values": [
+                "0x10"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "0x0049a1a0": {
+      "evidence": "ProcessCarRenderPass: cdecl, plain ret at 0x0049c6a8 (the caller 0x004c7430 removes 0x18 bytes at 0x004c76fc). Six stack arguments, as in the accepted src/gp4/c/0049/0049a1a0.cpp: view type, settings block, view matrix and projection matrix (0x40 bytes each, only read), render-texture cell, view index. No register input (ecx is loaded at 0x0049a1a0, eax at 0x0049a1a4); ebx, ebp, esi and edi are pushed at 0x0049a1b5 and popped at 0x0049c69e. It returns void: 0x004c76f6 reloads ecx from 0x00a717b0 right after the call and no caller uses eax, edx or a flag. It draws one view into the given cell and changes renderer state; of the globals 0x004c7430 uses its call tree writes only 0x00a717c0 and 0x00a717e8 (tools/callee_model.py, through its nested call of 0x004c7430 at the end of a pass), and 0x004c7430 reads neither again after the call.",
+      "args": [
+        "u32",
+        "u32",
+        "ptr:64",
+        "ptr:64",
+        "u32",
+        "u32"
+      ],
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
     }
   },
   "targets": {
@@ -4445,6 +4903,117 @@
                 "type": "u8",
                 "values": [
                   5
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "0x00541828": {
+      "0x0054032a": {
+        "evidence": "The target waits until all chunks of a memory block have arrived (0x005418ea compares the chunks received 0x00830828 with the number expected 0x00830824); the packets that 0x0054032a handles raise the first and set the second.",
+        "writes": [
+          {
+            "addr": "0x00830828",
+            "type": "u32",
+            "values": [
+              0,
+              1,
+              1,
+              2
+            ]
+          },
+          {
+            "addr": "0x00830824",
+            "type": "u32",
+            "values": [
+              1,
+              1,
+              2
+            ]
+          }
+        ]
+      }
+    },
+    "0x00536a24": {
+      "0x0054032a": {
+        "evidence": "The target waits until all chunks of a memory block have arrived (0x005418ea compares the chunks received 0x00830828 with the number expected 0x00830824); the packets that 0x0054032a handles raise the first and set the second.",
+        "writes": [
+          {
+            "addr": "0x00830828",
+            "type": "u32",
+            "values": [
+              0,
+              1,
+              1,
+              2
+            ]
+          },
+          {
+            "addr": "0x00830824",
+            "type": "u32",
+            "values": [
+              1,
+              1,
+              2
+            ]
+          }
+        ]
+      }
+    },
+    "0x00521711": {
+      "0x0051d607": {
+        "evidence": "The target uses CF (0x0052191d) and reads 0x00852da3 again after the call (0x005218ff in the next round, 0x0052194f after the pause). 0x0051d607: F4 (VK 0x73) down stores 0x00852da3 = 1 and returns CF = 1 (0x0051d6ba, 0x0051d795 popal; stc); F4 up stores 0 when it was set (0x0051d6d4) and goes on to the other keys, so CF is 0 or 1; F3 newly pressed stores 0x00852da4 = 0 with CF = 1 (0x0051d621). The paths that leave before 0x0051d6aa write neither. The target clears both bytes just before the call (0x0052342c at 0x00521913), so 'unchanged' and 0 are the same there. 0x00852da1 and 0x00852da2 are written too, but the target only stores 0x00852da1 and 0x00852da2 (0x005217fe, 0x00521805) before its pause loop.",
+        "outcomes": [
+          {
+            "cf": 0,
+            "writes": [
+              {
+                "addr": "0x00852da3",
+                "type": "u8",
+                "values": [
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "cf": 0,
+            "writes": []
+          },
+          {
+            "cf": 1,
+            "writes": [
+              {
+                "addr": "0x00852da3",
+                "type": "u8",
+                "values": [
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "cf": 1,
+            "writes": [
+              {
+                "addr": "0x00852da3",
+                "type": "u8",
+                "values": [
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "cf": 1,
+            "writes": [
+              {
+                "addr": "0x00852da4",
+                "type": "u8",
+                "values": [
+                  0
                 ]
               }
             ]
