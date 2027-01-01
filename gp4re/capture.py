@@ -768,6 +768,12 @@ REPLAY_STUBS = {
 }
 
 
+def replay_stubs(target: int) -> dict[int, int]:
+    """The bridges a replay of ``target`` skips. A bridge under test is not one of them: the original is entered at
+    the stubbed address, so it would return at once while the reconstruction runs its body."""
+    return {a: pop for a, pop in REPLAY_STUBS.items() if a != target}
+
+
 def _ensure_stack(m, esp: int, n: int, stack_regions: list) -> tuple[int, str | None]:
     """Replay the captured window ``[esp, esp+n)`` at its REAL address, because ebp, arguments and
     locals hold real stack pointers that cannot be relocated. A synthetic capture's esp sits inside
@@ -1276,7 +1282,7 @@ def replay_differential(gp4: Binary, dll: Binary, rec, spec, sessions, *, fpucw:
     m = Machine(gp4, dll, fpucw=spec.fpucw if spec.fpucw is not None else fpucw,
                 function_starts=function_starts)
     m.drop_data_input_tracking()
-    m.stub_returns = dict(REPLAY_STUBS)          # output-only bridges return at once (both runs)
+    m.stub_returns = replay_stubs(rec.addr)      # output-only bridges return at once (both runs)
     spec_stubcalls = getattr(spec, "stubcalls", ())
     if spec_stubcalls:
         m.stub_returns.update((a, 0) for a in spec_stubcalls)
