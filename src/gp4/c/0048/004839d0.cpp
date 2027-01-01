@@ -57,4 +57,4 @@ int32_t __fastcall LoadCloudBitmapIntoD3DObject(CloudMap_004839d0* self, void* /
     }
     return 0;
 }
-GP4_IMPL(0x004839d0, LoadCloudBitmapIntoD3DObject, "thiscall(ptr[0x404a0]:{0x40490:u32{=0,0x1234}}, i32) -> i32; emu=skip:win32 DeleteObject+LoadImageA")
+GP4_IMPL(0x004839d0, LoadCloudBitmapIntoD3DObject, "thiscall(ptr[0x404a0]:{0x40490:u32{=0,0x1234}}, ptr[0x20]:{0*8/1:u8{=0x41,0x42,0x2e}, 8:u8{=0}}) -> i32; maxinsn=40000000; model=0x483830")

@@ -39,4 +39,4 @@ void __cdecl XInput_ItemHandler_CF_Unreferenced(gp4::Regs* r) {
     r->edi = c.edi;
     r->eflags = gp4::flags::merge(c.eflags, gp4::flags::logic8(marked));
 }
-GP4_IMPL(0x0054dc82, XInput_ItemHandler_CF_Unreferenced, "regs(esi:ptr[0x40]:bytes, cf:u32[0..1]) -> (eax, ebx, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0054dc82, XInput_ItemHandler_CF_Unreferenced, "regs(esi:ptr[0x40]:bytes, cf:u32[0..1]) -> (eax, ebx, ecx, edx, ebp, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32; model=0x54dcad")

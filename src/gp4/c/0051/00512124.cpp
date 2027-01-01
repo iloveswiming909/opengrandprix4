@@ -36,4 +36,4 @@ void __cdecl HotLapReview_RunViewSaveMenuLoop(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x00512124, HotLapReview_RunViewSaveMenuLoop, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x00512124, HotLapReview_RunViewSaveMenuLoop, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; model=0x512187+0x512fe0+0x531f9c; stop=60")

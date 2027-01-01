@@ -24,4 +24,4 @@ int __cdecl LoadWeatherPatternCloudMap() {
     gp4::thiscall_<0x004839d0, int>((void*)(uintptr_t)DAT_00a51fd0, local);
     return 1;
 }
-GP4_IMPL(0x004c8cd0, LoadWeatherPatternCloudMap, "cdecl() -> i32; gfields={0x00a69878:u32[0..2], 0x00a6987c:ptr[0x100]:bytes, 0x00a51fd0:ptr[0x40500]:{0x40490:u32{=0}}}; emu=skip:win32 LoadImageA")
+GP4_IMPL(0x004c8cd0, LoadWeatherPatternCloudMap, "cdecl() -> i32; gfields={0x00a69878:u32[0..2], 0x00a6987c:ptr[0x100]:bytes, 0x00a51fd0:ptr[0x40500]:{0x40490:u32{=0}}}; model=0x4839d0")

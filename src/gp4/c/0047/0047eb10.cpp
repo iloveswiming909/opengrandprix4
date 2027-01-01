@@ -113,4 +113,4 @@ uint32_t __cdecl AnsiStr_ConcatCharPtrPlusAnsiStr(CountedStrRec* out, const char
     }
     return (uint32_t)(uintptr_t)out;
 }
-GP4_IMPL(0x0047eb10, AnsiStr_ConcatCharPtrPlusAnsiStr, "cdecl(ptr[0x14]:bytes, ptr[0x100]:u8{=0,0x41}, ptr[0x10]:{4:nptr[0x40]:bytes, 8:u32{=0,1,2,3,4,5,6,7,0xffffffff}}) -> u32")
+GP4_IMPL(0x0047eb10, AnsiStr_ConcatCharPtrPlusAnsiStr, "cdecl(ptr[0x14]:bytes, ptr[0x100]:u8{=0,0x41}, ptr[0x10]:{4:nptr[0x40]:bytes, 8:u32{=0,1,2,3,4,5,6,7,0xffffffff}}) -> u32; env=throw")

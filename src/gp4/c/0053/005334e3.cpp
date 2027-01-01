@@ -28,4 +28,4 @@ void __cdecl Menu_Op66_RunRaceAgainMenu(gp4::Regs* r) {
     gp4::call_regs(0x0053c8af, c);
     *r = c;
 }
-GP4_IMPL(0x005334e3, Menu_Op66_RunRaceAgainMenu, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0044535c; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x005334e3, Menu_Op66_RunRaceAgainMenu, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=state_0044535c; model=0x53c8af+0x53e4db")

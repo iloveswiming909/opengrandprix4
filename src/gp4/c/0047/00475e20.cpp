@@ -97,5 +97,4 @@ void __cdecl FUN_00475e20(gp4::Regs* r) {
     AppendSpec* app = GP4_REGS_ARG(2, AppendSpec*);
     AssignAppendBody(r, out, src, app);
 }
-GP4_IMPL(0x00475e20, FUN_00475e20,
-         "regs(edx:u32, arg0:ptr[0x14]:bytes, arg1:ptr[0x40]:{*bytes, 0:u8[0..0xff], 4:nptr[0x80]+1:u8{=0,1,2,0xff,0x10}, 8:u32[0..0x40], 0xc:u32[0..0x40]}, arg2:ptr[0x10]:{*bytes, 4:nptr[0x80]:bytes, 8:u32{=0,1,2,0x10,0x20,0x40,0xffffffff}}) -> (eax); emu=skip:win32 RaiseException")
+GP4_IMPL(0x00475e20, FUN_00475e20, "regs(edx:u32, arg0:ptr[0x14]:bytes, arg1:ptr[0x40]:{*bytes, 0:u8[0..0xff], 4:nptr[0x80]+1:u8{=0,1,2,0xff,0x10}, 8:u32[0..0x40], 0xc:u32[0..0x40]}, arg2:ptr[0x10]:{*bytes, 4:nptr[0x80]:bytes, 8:u32{=0,1,2,0x10,0x20,0x40,0xffffffff}}) -> (eax); env=throw")

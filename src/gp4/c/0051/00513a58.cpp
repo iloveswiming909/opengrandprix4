@@ -40,4 +40,4 @@ void __cdecl NetLink_AskRecoverOrAbandonOnDataMismatch_CF(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x00513a58, NetLink_AskRecoverOrAbandonOnDataMismatch_CF, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x00513a58, NetLink_AskRecoverOrAbandonOnDataMismatch_CF, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; model=0x513aa0+0x531f9c")

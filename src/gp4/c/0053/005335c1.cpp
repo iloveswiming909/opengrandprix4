@@ -9,4 +9,4 @@
 void __cdecl Menu_Op6B_RacePositionsScreen(gp4::Regs* r) {
     gp4::call_regs(0x00548cd7, *r);
 }
-GP4_IMPL(0x005335c1, Menu_Op6B_RacePositionsScreen, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x005335c1, Menu_Op6B_RacePositionsScreen, "regs(edx:u32, ebx:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; model=0x548cd7")

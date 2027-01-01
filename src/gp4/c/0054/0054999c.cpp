@@ -29,4 +29,4 @@ void __cdecl LapChartPrint_PrintChart(gp4::Regs* r) {
     gp4::call_regs(0x00544993, c);
     gp4::call_regs(0x0054ad3c, c);
 }
-GP4_IMPL(0x0054999c, LapChartPrint_PrintChart, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ecx, edx); globals=fuzz:i32+layout=script_all_00835846; gfields={0x007ab53c:u8{=0,1}, 0x0083157c:u32{=0,1}, 0x00a562e9:u8{=0}, 0x00b1bb40:u32{=0,1}, 0x00ae6b64:u32{=0,1}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0054999c, LapChartPrint_PrintChart, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ecx, edx); globals=fuzz:i32+layout=script_all_00835846; gfields={0x007ab53c:u8{=0,1}, 0x0083157c:u32{=0,1}, 0x00a562e9:u8{=0}, 0x00b1bb40:u32{=0,1}, 0x00ae6b64:u32{=0,1}}; model=0x544911+0x544993+0x545afa+0x545b4e+0x5499eb+0x549a63+0x549b70+0x549beb+0x54acd3+0x54ad3c+0x545efe")

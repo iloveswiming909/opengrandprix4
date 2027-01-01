@@ -27,4 +27,4 @@ void __cdecl Text_EarlyInitBuiltinTextsAndMenuTextDefaults(gp4::Regs* r) {
     c.ebp = r->ebp;
     *r = c;
 }
-GP4_IMPL(0x0054c8e2, Text_EarlyInitBuiltinTextsAndMenuTextDefaults, "regs() -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 CharUpperA")
+GP4_IMPL(0x0054c8e2, Text_EarlyInitBuiltinTextsAndMenuTextDefaults, "regs() -> (eax, ebx, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32; model=0x54d70c")

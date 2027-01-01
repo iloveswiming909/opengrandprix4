@@ -35,4 +35,4 @@ int __fastcall GP4FileWrapper_OpenIfNeeded(GP4FileWrapper* self, void* /*edx*/) 
     }
     return static_cast<int>(handle & 0xffffff00u);
 }
-GP4_IMPL(0x004712c0, GP4FileWrapper_OpenIfNeeded, "thiscall(ptr[0x100]:{0:u8, 8:u32{=0,0x1000,0x2000,0x3000,0x4000}, 0xc:u32{=0,0x0064c2b0}, 0x10:u32{=0,0x00642dcc}}) -> i32; emu=skip:win32 SetFileAttributesA; seed=1")
+GP4_IMPL(0x004712c0, GP4FileWrapper_OpenIfNeeded, "thiscall(ptr[0x100]:{0:u8, 8:u32{=0,0x1000,0x2000,0x3000,0x4000}, 0xc:u32{=0,0x0064c2b0}, 0x10:u32{=0,0x00642dcc}}) -> i32; seed=1; files={*!:empty}; model=0x5dc713")

@@ -606,6 +606,39 @@ def get_attribute_table(model, this, a, ok):
     return None
 
 
+def _adjacency(model, this, at) -> None:
+    faces = model.state(this)["faces"]
+    model.put(at, b"".join(struct.pack("<I", model.rng.choice((model.rng.randrange(faces), 0xFFFFFFFF)))
+                           for _ in range(3 * faces)))
+
+
+def generate_adjacency(model, this, a, ok):
+    """ID3DXBaseMesh::GenerateAdjacency(Epsilon, pAdjacency): three neighbour numbers a face, seeded."""
+    if not a[1]:
+        return D3DERR_INVALIDCALL
+    if ok:
+        _adjacency(model, this, a[1])
+
+
+def optimize(model, this, a, ok):
+    """ID3DXMesh::Optimize(Flags, pAdjacencyIn, pAdjacencyOut, pFaceRemap, ppVertexRemap, ppOptMesh): a new mesh of
+    the same size, whose seeded contents depend on the adjacency passed in."""
+    if not a[1] or not a[5]:
+        return D3DERR_INVALIDCALL
+    if a[3] or a[4]:
+        raise Unsupported("mesh remap tables are not modelled")
+    if not ok:
+        return None
+    st = dict(model.state(this))
+    st.pop("iface")
+    seed = sum(model.read(a[1], 12 * st["faces"]))
+    new = model.new("ID3DXMesh", **{k: v for k, v in st.items() if isinstance(v, int)})
+    model.state(new)["attr_seed"] = seed % 1000
+    if a[2]:
+        _adjacency(model, this, a[2])
+    model.put(a[5], struct.pack("<I", new))
+
+
 MESH = IUNKNOWN + [
     M("DrawSubset", 1),
     M("GetNumFaces", 0, ret="u32", eff=_state_u32("faces"), fails=()),
@@ -625,10 +658,10 @@ MESH = IUNKNOWN + [
     M("GetAttributeTable", 2, eff=get_attribute_table),
     M("ConvertPointRepsToAdjacency", 2, unsupported="mesh adjacency conversion is not modelled"),
     M("ConvertAdjacencyToPointReps", 2, unsupported="mesh adjacency conversion is not modelled"),
-    M("GenerateAdjacency", 2, unsupported="mesh adjacency generation is not modelled"),
+    M("GenerateAdjacency", 2, eff=generate_adjacency),
     M("LockAttributeBuffer", 2, eff=mesh_lock(1, "attrib_len")),
     M("UnlockAttributeBuffer", 0),
-    M("Optimize", 6, unsupported="mesh optimization is not modelled"),
+    M("Optimize", 6, eff=optimize),
     M("OptimizeInplace", 5, unsupported="mesh optimization is not modelled")]
 
 _SURF_COMMON = IUNKNOWN + [
@@ -656,8 +689,8 @@ DIRECT3D8 = IUNKNOWN + [
     M("GetAdapterCount", 0, ret="u32:1,1,2"),
     M("GetAdapterIdentifier", 3, eff=put_bytes(2, adapter_ident)),
     M("GetAdapterModeCount", 1, ret="u32:0,1,4,12,24"),
-    M("EnumAdapterModes", 3, eff=put_bytes(2, display_mode)),
-    M("GetAdapterDisplayMode", 2, eff=put_bytes(1, display_mode)),
+    M("EnumAdapterModes", 3, eff=put_bytes_always(2, display_mode)),
+    M("GetAdapterDisplayMode", 2, eff=put_bytes_always(1, display_mode)),
     M("CheckDeviceType", 5, fails=(D3DERR_NOTAVAILABLE, D3DERR_INVALIDCALL), rate=3),
     M("CheckDeviceFormat", 6, fails=(D3DERR_NOTAVAILABLE,), rate=3),
     M("CheckDeviceMultiSampleType", 5, fails=(D3DERR_NOTAVAILABLE,), rate=3),
@@ -680,7 +713,7 @@ DEVICE8 = IUNKNOWN + [
     M("ResourceManagerDiscardBytes", 1),
     M("GetDirect3D", 1, eff=put_child(0, "IDirect3D8", lambda m, t, a: "d3d", shared=True), fails=()),
     M("GetDeviceCaps", 1, eff=put_caps8(0)),
-    M("GetDisplayMode", 1, eff=put_bytes(0, display_mode)),
+    M("GetDisplayMode", 1, eff=put_bytes_always(0, display_mode)),
     M("GetCreationParameters", 1, eff=put_bytes(0, lambda m, t, a: struct.pack(
         "<4I", 0, m.rng.choice((1, 2)), 0x10010, m.rng.choice((0x20, 0x40, 0x50))))),
     M("SetCursorProperties", 3),
@@ -897,6 +930,7 @@ class ComModel:
         self.locks: dict[tuple, tuple[int, int]] = {}
         self.next_handle = 0x00010000
         self.failures = getattr(self, "failures", True)   # spec comfail=off turns injected failures off
+        self.bad_shader = False
         self.pinned = getattr(self, "pinned", {})         # com=<iface>{k=v} fills: per-case state overrides
         self._cur_call = (0, 0)                           # in-flight call's (ret, esp after the frame)
 
@@ -997,6 +1031,9 @@ class ComModel:
         if isinstance(n, tuple):                               # shader token stream up to its end token
             _, start, end = n
             out, off = bytearray(), 0
+            if end == 0x0000FFFF and struct.unpack("<I", self.read(start, 4))[0] >> 16 not in (0xFFFE, 0xFFFF):
+                self.bad_shader = True                         # no version token: Direct3D reads no further
+                return self._mem_tag(self.read(start, 4))
             while off < MAX_IN:
                 tok = self.read(start + off, 4)
                 out += tok
@@ -1041,6 +1078,8 @@ class ComModel:
                 raise Unsupported(f"comfail=fail:{m.name}: the model has no failure code for it")
             ok = not (m.fails and (forced or inject and rng.randrange(m.rate) == 0))
             eax = S_OK if ok else rng.choice(m.fails)
+            if self.bad_shader:
+                self.bad_shader, ok, eax = False, False, D3DERR_INVALIDCALL
         else:
             ok = True
             if m.ret == "ulong":

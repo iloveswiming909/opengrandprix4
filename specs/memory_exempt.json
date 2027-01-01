@@ -5,6 +5,18 @@
    "lo": "0x009edc4c",
    "hi": "0x009edc58",
    "evidence": "CRT __NLG_Destination fields +4/+8/+0xc (base 0x9edc48): written by __NLG_Notify/__NLG_Notify1 (0x5daea2/0x5dae99: mov ebx,0x9edc48; mov [ebx+8],ecx; mov [ebx+4],eax; mov [ebx+0xc],ebp) on every local unwind for the debugger; the only references to 0x9edc48 in the image are those two writers, so nothing reads it. It holds a frame pointer, so it differs between the original's and the reconstruction's frames (L68, 0x464b50; lead check 2026-10-22)."
+  },
+  {
+   "lo": "0x00696fe9",
+   "hi": "0x00696fec",
+   "count": 22,
+   "stride": "0x18",
+   "evidence": "Save-state crew-record padding written by 0x004dd7f0: at 0x4dd8f5..0x4dd997 the function fills only local byte +0x14 and dwords +0x18..+0x28, then copies six dwords for each of the 22 records (ebp steps 0xa0 to 0xdc0); bytes +1..+3 of each 0x18 output record are never initialised. The only later use is the bulk state copy 0x00512c9c..0x00512ca1 and the matching restore, which copies the whole block bytewise; no field-level code reads the padding bytes. They are stack residue whose value depends on call depth, so the oracle cannot meaningfully compare them (lead, 29 Dec)."
+  },
+  {
+   "lo": "0x0088f5f4",
+   "hi": "0x0088f5f8",
+   "evidence": "The stack pointer at the start of the main menu loop 0x00512240 (mov [0x0088f5f4], esp at 0x00512241). The address occurs once in the whole file, in that store (file offset 0x112243), and no neighbouring field is read as a block: nothing reads it. It holds a stack address, which differs between the two builds' frames (lead, 1 January 2027)."
   }
  ]
 }

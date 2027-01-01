@@ -8,4 +8,4 @@ void __cdecl FUN_005123fd(gp4::Regs* r) {
     gp4::call_regs(0x00513b74, *r);
     gp4::call_regs(0x00512311, *r);
 }
-GP4_IMPL(0x005123fd, FUN_005123fd, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x005123fd, FUN_005123fd, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; model=0x512311+0x513b74")

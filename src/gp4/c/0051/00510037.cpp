@@ -15,4 +15,4 @@ void __cdecl Frame_PresentViaD3D_Bridge(gp4::Regs* r) {
     gp4::cdecl_<0x004a60c0, int>();
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::logic32(0u));
 }
-GP4_IMPL(0x00510037, Frame_PresentViaD3D_Bridge, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x00510037, Frame_PresentViaD3D_Bridge, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; model=0x4a6010")

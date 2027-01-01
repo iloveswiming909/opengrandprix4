@@ -758,6 +758,7 @@ class DirtyPageCacheTests(unittest.TestCase):
         m.dirty = set()
         m.write_seq = 0
         m.write_marks = {}
+        m.digest_pending = set()
         Machine.mark_dirty(m, 0x20000ffe, 4)
         self.assertEqual(m.dirty, {0x20000000, 0x20001000})
         self.assertEqual(m.write_marks, {0x20000000: 1, 0x20001000: 1})
@@ -844,6 +845,14 @@ class ApplyStateTests(unittest.TestCase):
         self.assertEqual(m.uc.mem_read(va, size), data)
         self.assertEqual(len(m.uc.writes), 2)
         self.assertEqual(m.dirty, {0x20000000, 0x20001000})
+
+
+class ReplayStubs(unittest.TestCase):
+    def test_a_bridge_under_test_runs(self):
+        from gp4re.capture import REPLAY_STUBS, replay_stubs
+        self.assertEqual(replay_stubs(0x401000), REPLAY_STUBS)
+        for bridge in REPLAY_STUBS:
+            self.assertEqual(set(replay_stubs(bridge)), set(REPLAY_STUBS) - {bridge})
 
 
 if __name__ == "__main__":

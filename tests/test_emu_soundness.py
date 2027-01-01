@@ -14,7 +14,7 @@ from unittest.mock import patch
 from gp4re.binary import Binary, Section
 from gp4re.emu import (CaseGen, Impl, Machine, PAGE, STACK_LO, _float_equal, caller_stack_difference,
                        compare_pages, differential)
-from gp4re.spec import parse
+from gp4re.spec import SpecError, parse
 
 
 BASE, TARGET, INIT, DLL, IMPL = 0x400000, 0x401000, 0x527453, 0x10000000, 0x10001000
@@ -384,14 +384,62 @@ class OracleSoundnessTests(unittest.TestCase):
             timeouts.append(kwargs.get("timeout"))
             return emu_start(*args, **kwargs)
         machine.uc.emu_start = timed_emu_start
-        start = time.monotonic()
+        start = time.perf_counter()
         result = machine.call(TARGET, regs={}, stack=b"", st_in=[], n_st_out=0,
                               capture_flags=False, maxinsn=100_000_000, timeout_ms=5)
-        elapsed = time.monotonic() - start
+        elapsed = time.perf_counter() - start
         self.assertEqual(result.status, "timeout")
         self.assertEqual(timeouts, [5000])
         self.assertGreaterEqual(elapsed, 0.005)
         self.assertLess(elapsed, 1.0)
+
+    def test_skipping_plain_instructions_changes_no_result(self):
+        # _on_code returns early for instructions this run has found to need nothing. A loop whose late rounds
+        # branch, store and fill by rep: the result must be the one of a machine that never skips.
+        class Never(set):
+            def add(self, x):
+                pass
+        loop = bytes.fromhex("56 57 31c0 b9 0a000000"          # push esi; push edi; xor eax,eax; mov ecx,10
+                             "01c8 83f9 03 75 0c"              # L: add eax,ecx; cmp ecx,3; jne N
+                             "a3 00805200 c605 04805200 07"    # mov [0x528000],eax; mov byte [0x528004],7
+                             "49 75 ec"                        # N: dec ecx; jne L
+                             "51 bf 10805200 b9 04000000 f3ab 59 5f 5e c3".replace(" ", ""))
+        wrong = loop.replace(b"\x04\x80\x52\x00\x07", b"\x04\x80\x52\x00\x08")
+        for ours, status in ((loop, "pass"), (wrong, "fail")):
+            fast = self.run_pair(loop, ours, "cdecl() -> u32")
+            with patch.object(Machine, "_on_code", autospec=True, side_effect=self._never_skip(Machine._on_code, Never)):
+                slow = self.run_pair(loop, ours, "cdecl() -> u32")
+            self.assertEqual(fast["status"], status, fast)
+            drop = lambda r: {k: v for k, v in r.items() if "seconds" not in k and "time" not in k}
+            self.assertEqual(drop(fast), drop(slow))
+
+    @staticmethod
+    def _never_skip(on_code, empty):
+        def run(machine, *args):
+            machine.plain_insns = empty()
+            return on_code(machine, *args)
+        return run
+
+    def test_a_modelled_call_knows_the_captured_stack(self):
+        # replay runs on the captured stack: a buffer there is compared by its bytes, as on the gate's own stack
+        from gp4re import calleemodel
+        callee = 0x401100
+        def code(frame):      # sub esp,frame; mov dword [esp],5; push esp; call callee; add esp,frame+4; ret
+            out = bytes([0x83, 0xEC, frame]) + bytes.fromhex("c7042405000000 54".replace(" ", ""))
+            out += b"\xE8" + struct.pack("<i", callee - (TARGET + len(out) + 5))
+            return out + bytes([0x83, 0xC4, frame + 4, 0xC3])
+        seen = []
+        for frame in (8, 24):
+            machine = Machine(images(code(frame), b"\xC3")[0], None, fpucw=0x037F)
+            machine.reset()
+            machine.callee_models = {callee: calleemodel.Model(callee, {"evidence": "test", "args": ["ptr:4"]})}
+            machine._map(0x00190000, bytes(0x10000))
+            r = machine.call(TARGET, regs={}, stack=b"", st_in=[], n_st_out=0, capture_flags=False, maxinsn=100,
+                             esp_at=0x0019F004, stack_top=0x001A0000)
+            self.assertEqual(r.status, "ok", r.detail)
+            seen.append([x[:3] for x in machine.stubs.log if x[0] == "model"])
+        self.assertEqual(seen[0][0][2][0], "stack")
+        self.assertEqual(*seen)
 
     def test_timeout_reports_hotspot_function(self):
         callee = TARGET + 0x20
@@ -426,6 +474,60 @@ class OracleSoundnessTests(unittest.TestCase):
                               n_st_out=0, capture_flags=True, maxinsn=100)
         self.assertEqual(result.status, "ok")
         self.assertEqual(result.flags & 0x8D5, 0x010)   # AF set, CF/PF/ZF/SF/OF clear (0x10 = 0x0f + 1)
+
+    def test_rep_string_acceleration_keeps_copy_fill_load_semantics(self):
+        from gp4re.emu import SCRATCH
+
+        game, _ = images(bytes.fromhex("b904000000f3a5c3"), b"\xc3")
+        machine = Machine(game, None, fpucw=0x037F)
+        machine.reset()
+        machine.uc.mem_write(SCRATCH, bytes(range(16)))
+        result = machine.call(TARGET, regs={"esi": SCRATCH, "edi": SCRATCH + 0x100}, stack=b"", st_in=[],
+                              n_st_out=0, capture_flags=True, maxinsn=100)
+        self.assertEqual(result.status, "ok")
+        self.assertEqual(bytes(machine.uc.mem_read(SCRATCH + 0x100, 16)), bytes(range(16)))
+        self.assertEqual(result.regs["ecx"], 0)
+        self.assertEqual(result.regs["esi"], SCRATCH + 16)
+        self.assertEqual(result.regs["edi"], SCRATCH + 0x110)
+
+        game, _ = images(bytes.fromhex("b908000000fdf3a4c3"), b"\xc3")
+        machine = Machine(game, None, fpucw=0x037F)
+        machine.reset()
+        machine.uc.mem_write(SCRATCH, bytes(range(16)))
+        result = machine.call(TARGET, regs={"esi": SCRATCH + 7, "edi": SCRATCH + 0x107}, stack=b"", st_in=[],
+                              n_st_out=0, capture_flags=True, maxinsn=100)
+        self.assertEqual(result.status, "ok")
+        self.assertEqual(bytes(machine.uc.mem_read(SCRATCH + 0x100, 8)), bytes(range(8)))
+        self.assertEqual(result.regs["esi"], SCRATCH - 1)
+        self.assertEqual(result.regs["edi"], SCRATCH + 0xff)
+
+        game, _ = images(bytes.fromhex("b908000000f3a4c3"), b"\xc3")
+        machine = Machine(game, None, fpucw=0x037F)
+        machine.reset()
+        machine.uc.mem_write(SCRATCH, bytes(range(16)))
+        result = machine.call(TARGET, regs={"esi": SCRATCH, "edi": SCRATCH + 1}, stack=b"", st_in=[],
+                              n_st_out=0, capture_flags=True, maxinsn=100)
+        self.assertEqual(result.status, "ok")
+        self.assertEqual(bytes(machine.uc.mem_read(SCRATCH, 9)), bytes([0]) * 9)
+
+        game, _ = images(bytes.fromhex("b90300000066f3abc3"), b"\xc3")
+        machine = Machine(game, None, fpucw=0x037F)
+        machine.reset()
+        result = machine.call(TARGET, regs={"eax": 0x12345678, "edi": SCRATCH + 0x200}, stack=b"", st_in=[],
+                              n_st_out=0, capture_flags=True, maxinsn=100)
+        self.assertEqual(result.status, "ok")
+        self.assertEqual(bytes(machine.uc.mem_read(SCRATCH + 0x200, 6)), bytes.fromhex("785678567856"))
+        self.assertEqual(result.regs["edi"], SCRATCH + 0x206)
+
+        game, _ = images(bytes.fromhex("b903000000f3acc3"), b"\xc3")
+        machine = Machine(game, None, fpucw=0x037F)
+        machine.reset()
+        machine.uc.mem_write(SCRATCH, bytes([0x11, 0x22, 0x33]))
+        result = machine.call(TARGET, regs={"eax": 0x44556677, "esi": SCRATCH}, stack=b"", st_in=[],
+                              n_st_out=0, capture_flags=True, maxinsn=100)
+        self.assertEqual(result.status, "ok")
+        self.assertEqual(result.regs["eax"], 0x44556633)
+        self.assertEqual(result.regs["esi"], SCRATCH + 3)
 
     def test_original_operand_code_refs_are_function_starts_only(self):
         from gp4re.shape import original_code_refs
@@ -503,6 +605,45 @@ class OracleSoundnessTests(unittest.TestCase):
         wrong = bytes.fromhex("8b542404c70210000000c3")
         r = self.run_pair(original, wrong, "regs(edi:u32, ebp:rel[edi,0x10,5..5]) -> (eax)")
         self.assertEqual(r["status"], "fail", r)
+
+    def test_rep_string_with_a_wild_count_is_a_fault(self):
+        # ecx = 0xffffffff dwords: the real instruction walks off the mapping; the block copy must not try to
+        # allocate 16 GB, nor wrap around the address space.
+        from gp4re.emu import SCRATCH
+
+        for body in ("f3a5", "f3ab", "f3ad", "fdf3a5"):
+            game, _ = images(bytes.fromhex("b9ffffffff" + body + "c3"), b"\xc3")
+            machine = Machine(game, None, fpucw=0x037F)
+            machine.reset()
+            result = machine.call(TARGET, regs={"esi": SCRATCH, "edi": SCRATCH + 0x100}, stack=b"", st_in=[],
+                                  n_st_out=0, capture_flags=False, maxinsn=100)
+            self.assertEqual(result.status, "fault", body)
+
+    def test_a_block_that_starts_with_a_rep_string_counts_as_covered(self):
+        # push esi; push edi; esi, edi, ecx = args; test ecx,ecx; je L; rep movsb; L: pop edi; pop esi; ret 0xc --
+        # the copy is a block of its own, reached by the fall-through.
+        code = bytes.fromhex("56578b74240c8b7c24108b4c241485c97402f3a45f5ec20c00")
+        r = self.run_pair(code, code, "stdcall(ptr[0x10]:bytes, ptr[0x10]:bytes, u32{=0,1,4}) -> void")
+        self.assertEqual(r["status"], "pass", r)
+        self.assertEqual((r["coverage"]["blocks_hit"], r["coverage"]["branch_directions_hit"]), (3, 2), r["coverage"])
+
+    def test_related_stack_argument_input_is_generated(self):
+        # mov eax,[esp+8]; sub eax,[esp+4]; ret 8 -- arg1 = arg0 + k*0x10.
+        code = bytes.fromhex("8b4424082b442404c20800")
+        spec = "stdcall(u32, rel[arg0,0x10,2..3]) -> i32"
+        r = self.run_pair(code, code, spec)
+        self.assertEqual(r["status"], "pass", r)
+        # mov eax,0x10; ret 8 -- never the related difference when k is 2 or 3.
+        wrong = bytes.fromhex("b810000000c20800")
+        r = self.run_pair(code, wrong, spec)
+        self.assertEqual(r["status"], "fail", r)
+
+    def test_related_stack_argument_names_an_earlier_argument(self):
+        parse("stdcall(u32, rel[arg0,0xc,0..8], u32) -> void")
+        with self.assertRaises(SpecError):
+            parse("stdcall(u32, rel[arg1,0xc,0..8], u32) -> void")
+        with self.assertRaises(SpecError):
+            parse("stdcall(u32, rel[ecx,0xc,0..8], u32) -> void")
 
     def test_hidden_input_on_a_rare_path_is_detected(self):
         # cmp ecx,0x12345678; jne +3; mov eax,edx; ret; mov eax,1; ret -- edx matters only on the rare path
@@ -688,6 +829,35 @@ class OracleSoundnessTests(unittest.TestCase):
         self.assertEqual(self.run_pair(code, want, "cdecl() -> u32; stackfill=0x20")["status"], "pass")
         self.assertEqual(self.run_pair(code, want, "cdecl() -> u32")["status"], "fail")
 
+    def test_stubcall_returns_before_an_output_only_callee(self):
+        callee = TARGET + 0x20
+
+        def code(entry):
+            # xor eax,eax; call the GP4 callee; mov eax,42; ret. At the callee:
+            # mov eax,[0]; ret, so executing it is invalid in both runs while skipping it is a pass.
+            out = bytearray(bytes.fromhex("31c0"))
+            out += bytes([0xE8]) + struct.pack("<i", callee - (entry + len(out) + 5))
+            out += bytes.fromhex("b82a000000c3")
+            out += bytes([0x90]) * (callee - (TARGET + len(out)))
+            out += bytes.fromhex("a100000000c3")
+            return bytes(out)
+
+        spec = f"cdecl() -> u32; stubcall={callee:#x}"
+        self.assertEqual(parse(spec).stubcalls, (callee,))
+        import gp4re.emu as emu_mod
+        with patch.object(emu_mod, "_stubcall_evidence", return_value={callee: "synthetic evidence"}):
+            r = self.run_pair(code(TARGET), code(IMPL), spec)
+        self.assertEqual(r["status"], "pass", r)
+        self.assertTrue(any("callee instructions are not run" in w for w in r["warnings"]), r)
+        unapproved = self.run_pair(code(TARGET), code(IMPL), spec)
+        self.assertEqual(unapproved["status"], "fail", unapproved)
+        self.assertIn("specs/stubcalls.json", unapproved["reason"], unapproved)
+        plain = self.run_pair(code(TARGET), code(IMPL), "cdecl() -> u32")
+        self.assertNotEqual(plain["status"], "pass", plain)
+        for bad in ("5", f"{callee:#x}+{callee:#x}", "0x20"):
+            with self.assertRaises(SpecError):
+                parse(f"cdecl() -> void; stubcall={bad}")
+
     def test_uncovered_branch_cannot_pass(self):
         # Declared input is constrained to zero, so only one of the branch's
         # two outcomes is reachable by this spec. Extra search cannot help.
@@ -871,6 +1041,17 @@ class OracleSoundnessTests(unittest.TestCase):
         self.assertGreater(len(seen), 8)
         self.assertEqual(CaseGen(parse("cdecl() -> void"), 4).fill(0x100, "bink"),
                          CaseGen(parse("cdecl() -> void"), 4).fill(0x100, "bink"))
+
+    def test_buffer_layout_float_values_are_floats_and_hex_strings_bits(self):
+        import json, tempfile
+        from gp4re import emu as emu_mod
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "pi.json").write_text(json.dumps({"size": 16, "fields": [
+                {"off": 4, "type": "f32", "values": [0.5, 2, "0x7f800001"]}]}))
+            with patch.object(emu_mod, "LAYOUT_DIR", Path(d)):
+                generator = CaseGen(parse("cdecl() -> void"), 3)
+                seen = {struct.unpack_from("<I", generator.layout("pi", 16), 4)[0] for _ in range(80)}
+        self.assertEqual(seen, {0x3F000000, 0x40000000, 0x7F800001})
 
     def test_buffer_layout_points_into_a_record_array(self):
         import json, tempfile

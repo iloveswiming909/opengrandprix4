@@ -37,4 +37,4 @@ void __cdecl Net_OnRemovedFromSessionByHost(gp4::Regs* r) {
     }
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x00540054, Net_OnRemovedFromSessionByHost, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_all_00835846; gfields={0x007ab020:u8{=0,1,2,2,1,3}, 0x00a562e9:u8{=0}, 0x00b1bb40:u32{=0,1}, 0x00ae6b64:u32{=0,1}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x00540054, Net_OnRemovedFromSessionByHost, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_all_00835846; gfields={0x007ab020:u8{=0,1,2,2,1,3}, 0x00a562e9:u8{=0}, 0x00b1bb40:u32{=0,1}, 0x00ae6b64:u32{=0,1}}")

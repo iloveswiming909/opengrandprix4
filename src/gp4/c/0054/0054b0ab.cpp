@@ -26,4 +26,4 @@ void __cdecl NetLink_WaitUntilLocalDialogStatesMatch(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x0054b0ab, NetLink_WaitUntilLocalDialogStatesMatch, "regs(eax:u32, edx:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0054b978+mode_007aafd3; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0054b0ab, NetLink_WaitUntilLocalDialogStatesMatch, "regs(eax:u32, edx:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0054b978+mode_007aafd3; model=0x54a2c3+0x54ac83+0x54b0c8")

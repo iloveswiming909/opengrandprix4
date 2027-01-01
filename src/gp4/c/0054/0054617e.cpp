@@ -11,4 +11,4 @@ void __cdecl Print_TextByIdVertical_ESI(gp4::Regs* r) {
     gp4::call_regs(0x0054d1ad, *r);
     gp4::call_regs(0x00546219, *r);
 }
-GP4_IMPL(0x0054617e, Print_TextByIdVertical_ESI, "regs(esi:u32[0..7]) -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+surf_0054654a; emu=skip:win32 TextOutA")
+GP4_IMPL(0x0054617e, Print_TextByIdVertical_ESI, "regs(esi:u32[0..7]) -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_0054d798+surf_0054654a; model=0x546219")

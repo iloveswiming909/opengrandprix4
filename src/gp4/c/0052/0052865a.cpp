@@ -26,4 +26,4 @@ void __cdecl NetLink_WaitForOtherPcDoneCmd0F(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x0052865a, NetLink_WaitForOtherPcDoneCmd0F, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=mode_007aafd3; gfields={0x007aafdf:u8{=0xff,0,1}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0052865a, NetLink_WaitForOtherPcDoneCmd0F, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=mode_007aafd3; gfields={0x007aafdf:u8{=0xff,0,1}}; model=0x54a894+0x54a2c3; stop=60")

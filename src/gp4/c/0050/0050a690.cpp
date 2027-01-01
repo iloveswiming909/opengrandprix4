@@ -71,4 +71,4 @@ int32_t __cdecl DXUtil_FindMediaFile(char* path, const char* filename) {
     return static_cast<int32_t>(0x80004005);
 }
 GP4_IMPL(0x0050a690, DXUtil_FindMediaFile,
-         "cdecl(nptr[0x240]:bytes, nptr[0x48]:{0*32/1:u8{=0x41,0x62,0x2e,0}}) -> i32; emu=skip:win32 RegOpenKeyExA")
+         "cdecl(nptr[0x240]:bytes, nptr[0x48]:{0*32/1:u8{=0x41,0x62,0x2e,0}}) -> i32")

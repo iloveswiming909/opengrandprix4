@@ -40,4 +40,4 @@ void __cdecl XInput_RunEditBox_EDI_EBX_EAX_EBP_ECX(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x0054dcad, XInput_RunEditBox_EDI_EBX_EAX_EBP_ECX, "regs(eax:u32, ebp:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:ptr[0x10]:u32{=0xa20000,0xa20004,0xa20010,0xa20020,0xa20030}) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=text_0054e12a+log_004fd730+list_00549db9; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0054dcad, XInput_RunEditBox_EDI_EBX_EAX_EBP_ECX, "regs(eax:u32, ebp:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:ptr[0x10]:u32{=0xa20000,0xa20004,0xa20010,0xa20020,0xa20030}) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=text_0054e12a+log_004fd730+list_00549db9; model=0x54dcfd+0x54e061")

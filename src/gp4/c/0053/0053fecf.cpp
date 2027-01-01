@@ -95,4 +95,4 @@ void __cdecl NetOptionsMenu_Run(gp4::Regs* r) {
         }
     }
 }
-GP4_IMPL(0x0053fecf, NetOptionsMenu_Run, "regs(ebx:u32, ecx:u32, edx:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0053fecf, NetOptionsMenu_Run, "regs(ebx:u32, ecx:u32, edx:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); model=0x527f80+0x531f9c+0x53c8af+0x53e4db+0x540269+0x541a0a; stop=60")

@@ -190,6 +190,27 @@ class CorrGenerationTests(unittest.TestCase):
         self.assertGreater(zero, 10)
         self.assertGreater(nonzero, 10)
 
+    def test_conditional_constant_width_is_also_the_source_width(self):
+        spec_text = (
+            "cdecl() -> i32; gfields={0x501020:u8{=0,1},0x501021:u8{=0},0x501022:u8{=0}}; "
+            "corr={0x501021:const_if_nonzero[0x501020,7,1],"
+            "0x501022:const_if_zero[0x501020,9,1]}"
+        )
+        zero = nonzero = 0
+        for seed in range(80):
+            fixed = dict(generate_gfields(spec_text, seed).buffers)
+            source = fixed[0x501020][0]
+            if source:
+                nonzero += 1
+                self.assertEqual(fixed[0x501021][0], 7)
+                self.assertEqual(fixed[0x501022][0], 0)
+            else:
+                zero += 1
+                self.assertEqual(fixed[0x501021][0], 0)
+                self.assertEqual(fixed[0x501022][0], 9)
+        self.assertGreater(zero, 10)
+        self.assertGreater(nonzero, 10)
+
     def test_rule_order_is_significant(self):
         # The lock rule reads 0x501010 after copy_always has overwritten it, so a non-null
         # aliased buffer is validly either locked or unlocked in this distribution.

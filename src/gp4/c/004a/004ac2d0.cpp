@@ -21,4 +21,4 @@ void __cdecl Log_AppendLine(const char* text) {
     gp4::cdecl_<0x005e35b5, int>(file);
 }
 
-GP4_IMPL(0x004ac2d0, Log_AppendLine, "cdecl(ptr[0x20]:{0:u8{=0x61,0x62,0}, 1:u8{=0x63,0x64,0}, 2:u8{=0x65,0}}) -> void; gfields={0x00a64f34:u32{=0,1}}; emu=skip:win32 GetFileType")
+GP4_IMPL(0x004ac2d0, Log_AppendLine, "cdecl(ptr[0x20]:{0:u8{=0x61,0x62,0}, 1:u8{=0x63,0x64,0}, 2:u8{=0x65,0}}) -> void; gfields={0x00a64f34:u32{=0,1}}")

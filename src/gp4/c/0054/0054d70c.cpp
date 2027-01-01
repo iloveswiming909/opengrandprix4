@@ -46,4 +46,4 @@ void __cdecl Str_InitUpperLowerCaseTables(gp4::Regs* r) {
     c.eflags = gp4::flags::merge(c.eflags, gp4::flags::sub32(index, 0x100u));
     *r = c;
 }
-GP4_IMPL(0x0054d70c, Str_InitUpperLowerCaseTables, "regs() -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of); emu=skip:win32 CharUpperA")
+GP4_IMPL(0x0054d70c, Str_InitUpperLowerCaseTables, "regs() -> (eax, ecx, edx, edi, cf, pf, af, zf, sf, of)")

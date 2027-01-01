@@ -18,4 +18,4 @@ void __cdecl TextInput_AddCopyRectAndFrameSync(gp4::Regs* r) {
     gp4::call_regs(0x00549e2c, c);
     *r = c;
 }
-GP4_IMPL(0x00533faa, TextInput_AddCopyRectAndFrameSync, "regs() -> (eax, ebx, ecx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x00533faa, TextInput_AddCopyRectAndFrameSync, "regs() -> (eax, ebx, ecx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+pool_00549db9")

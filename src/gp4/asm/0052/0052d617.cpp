@@ -44,4 +44,4 @@ void __cdecl MenuChoice_BeginForItem_ESI(gp4::Regs* r) {
     r->eax = (word & 0xffffff00u) | last;
     r->eflags = d.eflags;
 }
-GP4_IMPL(0x0052d617, MenuChoice_BeginForItem_ESI, "regs(eax:u32, ebx:ptr[8]:bytes, esi:ptr[0x40]:layout=mitem1_0052d5f8) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0052d5f8; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0052d617, MenuChoice_BeginForItem_ESI, "regs(eax:u32, ebx:ptr[8]:bytes, esi:ptr[0x40]:layout=mitem1_0052d5f8) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0052d5f8; model=0x53d4f9")

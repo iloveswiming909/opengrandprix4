@@ -10,7 +10,7 @@ modelled APIs have no effect outside memory the oracle already compares:
             clock(): frozen at FT_BASE during the oracle's init calls, so __inittime 0x005dec91 stores
             FT_BASE as the start time and clock() returns the per-case wall_ms; docs/laptop/models/wall-clock.md),
             GlobalAlloc (fixed memory), GlobalFree, GlobalHandle, GlobalMemoryStatus,
-            GetLocalTime, GetSystemTime, GetVersion/GetVersionExA (fixed Windows XP SP3),
+            GetLocalTime, GetSystemTime, GetSystemInfo, GetVersion/GetVersionExA (fixed Windows XP SP3),
             FileTimeToLocalFileTime (UTC-local identity) / FileTimeToSystemTime (pure conversion),
             GetTimeZoneInformation (fixed UTC, coherent with the identity conversion),
             CreateFileA, ReadFile, WriteFile, SetFilePointer, GetFileSize, CloseHandle,
@@ -20,7 +20,7 @@ modelled APIs have no effect outside memory the oracle already compares:
             GetDriveTypeA, GetFullPathNameA (path arithmetic on the run's current directory),
             GetPrivateProfileStringA (seeded per file, section and key; a quarter of the keys are missing)
   user32    GetKeyNameTextA, LoadCursorA, SetCursor, ShowCursor, MapVirtualKeyA, MessageBoxA, MessageBoxExA,
-            PostMessageA (queued, no effect here), PeekMessageA (always an empty queue)
+            PostMessageA (queued, no effect here), PeekMessageA (an empty queue unless env=messages)
   gdi32     SelectObject, SetTextColor, SetBkColor, GetTextExtentPoint32A; fonts and off-screen bitmaps:
             CreateScalableFontResourceA, AddFontResourceA, RemoveFontResourceA, CreateFontA (each fails now and
             then), CreateCompatibleDC, CreateDIBSection (zeroed bits in the stub heap; does not fail), SetTextAlign,
@@ -29,6 +29,7 @@ modelled APIs have no effect outside memory the oracle already compares:
   winspool  EnumPrintersA (seeded local level-4 printers), OpenPrinterA,
             DocumentPropertiesA (a private DEVMODEA of seeded size), ClosePrinter
   winmm     timeGetTime
+  windows, messages, timers, joysticks, process settings: gp4re/winstubs.py
   CRT support (single-threaded run): Initialize/Enter/Leave/DeleteCriticalSection (XP field
             semantics), InterlockedIncrement/Decrement/Exchange, GetCurrentThreadId/ProcessId,
             TlsAlloc/GetValue/SetValue/Free (per-run slots), GetLastError/SetLastError,
@@ -80,13 +81,15 @@ import struct
 from unicorn import UcError
 from unicorn import x86_const as X
 
+from .winstubs import WINDOW_STUBS, WindowStubs
+
 HEAP_BASE, HEAP_SIZE = 0x30000000, 0x01000000
 VALLOC_BASE, VALLOC_SIZE = 0x31000000, 0x01000000      # VirtualAlloc'd pages (CRT small-block heap)
 THREAD_ID, PROCESS_ID = 0x00000F00, 0x00000E00
 MODULE_PATH = "C:\\GP4\\GP4.exe"
 MODULE_BASE = 0x00400000
 HEAP_HANDLE = 0x00150000
-MAX_BLOCK = 0x00400000
+MAX_BLOCK = 0x00500000        # 0x004525b0 asks for 4,800,000 bytes
 QPC_FREQUENCY = 3579545
 HEAP_ZERO_MEMORY = 0x8
 GMEM_MOVEABLE, GMEM_ZEROINIT = 0x2, 0x40
@@ -95,6 +98,9 @@ ERROR_IO_DEVICE = 1117
 FILE_HANDLE_BASE, FIND_HANDLE_BASE = 0x00001000, 0x00002000
 PREOPEN_LO, PREOPEN_HI = 0x00003000, 0x00004000   # handles a caller opened before this run
 REG_BASE = 0x00005000                              # handles of keys RegCreateKeyExA opens
+REG_SZ, REG_BINARY = 1, 3
+REG_ROOTS = {0x80000000: "HKEY_CLASSES_ROOT", 0x80000001: "HKEY_CURRENT_USER",
+             0x80000002: "HKEY_LOCAL_MACHINE", 0x80000003: "HKEY_USERS"}
 PRINT_HANDLE_BASE = 0x00006000
 DEVMODEA_SIZE = 0x9C                               # the public Windows-2000 DEVMODEA, without driver data
 MAX_IO = 0x00400000
@@ -190,7 +196,7 @@ def _full_path(name: str, cwd: str) -> "str | None":
 _DOS_DEVICES = frozenset(["CON", "PRN", "AUX", "NUL"] + [f"{d}{i}" for d in ("COM", "LPT") for i in range(1, 10)])
 
 
-class ImportStubs:
+class ImportStubs(WindowStubs):
     def __init__(self, uc, mark_dirty, stack_range: tuple[int, int]):
         self.uc = uc
         self.mark_dirty = mark_dirty          # (addr, size) -> None: pages the stub wrote
@@ -202,6 +208,7 @@ class ImportStubs:
         self.alloc_fail = 0      # spec allocfail=<n>; set after the oracle's init calls
         self.file_rules = None   # spec files={...}: a filedata.FileRules
         self.alloc_fail_pin = 0  # spec allocfail=@<k>: exactly the k-th HeapAlloc fails (a tuple: one of them)
+        self.env_pin = ""        # spec env=<machine-state pins>, +-separated
         self.wall_live = False   # set by Machine.run_init once the oracle's init calls ran (wall clock)
         self.input_blocks: dict[int, int] = {}   # CaseGen @heap inputs, present before the target starts
         self.reset()
@@ -269,6 +276,8 @@ class ImportStubs:
         self.closed: set[int] = set()
         self.next_reg = REG_BASE
         self.reg_keys: set[int] = set()
+        self.dsound_usable = None   # unknown until DirectSoundEnumerateA runs in this machine state
+        self._registry_reset()
         self.com.reset()
         self.last_error = 0
         self.tls: dict[int, int] = {}
@@ -278,7 +287,76 @@ class ImportStubs:
         self._cur_ret = self._cur_esp = 0            # the in-flight stub call's return address/esp-after
         self.next_mutex = MUTEX_BASE
         self.mutex_names: set[str] = set()
+        self._cpu_reset()
         self._printer_reset()
+        self._win_reset()
+
+    def _cpu_reset(self) -> None:
+        """The case's processor: sixteen valid CPUID/flag configurations cycling with the seed.
+
+        Types 0 and 1 cannot toggle AC / ID (the original's 386/486 detection paths); type 2 has
+        no CPUID leafs; the rest cycle the vendors, families and models 0x0054bf98 distinguishes.
+        Seed 0 starts at type 10, a modern Intel CPU, so the oracle's one-off initialisers do not
+        run on the oldest type before the per-case seeds begin."""
+        kind = (self.seed + 10) & 15
+        self.cpu_kind = kind
+        self.cpu_ac = kind != 0
+        self.cpu_id = kind not in (0, 1)
+        vendors = {
+            "intel": (0x756E6547, 0x49656E69, 0x6C65746E),
+            "amd": (0x68747541, 0x69746E65, 0x444D4163),
+            "cyrix": (0x69727943, 0x736E4978, 0x64616574),
+            "other": (0x6E6B6E55, 0x206E776F, 0x20555043),
+        }
+        table = (
+            ("intel", 6, 9), ("intel", 6, 9), ("intel", 6, 9),
+            ("intel", 3, 1), ("intel", 4, 2), ("intel", 5, 1),
+            ("intel", 6, 1), ("intel", 6, 3), ("intel", 6, 5), ("intel", 6, 7),
+            ("intel", 6, 9), ("intel", 15, 2),
+            ("amd", 5, 2), ("cyrix", 5, 2), ("other", 5, 2), ("intel", 6, 3),
+        )
+        vendor, family, model = table[kind]
+        self.cpu_leaf0_max = 0 if kind == 2 else 1
+        self.cpu_vendor = vendors[vendor]
+        stepping = 1
+        self.cpu_version = ((family & 0xF) << 8) | ((model & 0xF) << 4) | stepping
+        self.cpu_features = 0x00800000 if kind & 1 else 0   # MMX on alternating configurations
+
+    def cpuid(self, leaf: int) -> tuple[int, int, int, int]:
+        """eax, ebx, ecx, edx for the modelled processor."""
+        if leaf == 0:
+            ebx, edx, ecx = self.cpu_vendor
+            return self.cpu_leaf0_max, ebx, ecx, edx
+        if leaf == 1 and self.cpu_leaf0_max:
+            return self.cpu_version, 0, 0, self.cpu_features
+        return 0, 0, 0, 0
+
+    def _registry_reset(self) -> None:
+        """The machine registry behind the otherwise empty key model. A stream of its own
+        chooses which of GP4's audio settings and the DirectX SDK path exist, so adding the
+        model moves no other random draw of the case. String values include their terminating
+        NUL in the registry size, as REG_SZ does on Windows."""
+        r = random.Random((self.seed * 0x9E3779B1 ^ 0xE61E57A7) & 0xFFFFFFFFFFFF)
+        self.reg_paths: dict[int, str] = {}
+        self.reg_written: dict[tuple[str, str], tuple[int, bytes]] = {}
+        self.reg_machine: dict[tuple[str, str], tuple[int, bytes]] = {}
+        audio = "hkey_local_machine\\software\\infogrames\\grand prix 4\\audio"
+        if r.randrange(4):
+            self.reg_machine[(audio, "guid")] = (REG_BINARY, r.randbytes(16))
+        if r.randrange(4):
+            desc = r.choice((b"Primary Sound Driver", b"Creative SB Live!", b"Realtek AC97 Audio",
+                             b"SoundMAX Digital Audio"))
+            self.reg_machine[(audio, "desc")] = (REG_SZ, desc + b"\0")
+        if r.randrange(4):
+            module = r.choice((b"dsound.dll", b"ctsound.dll", b"a3d.dll", b"essm2e.dll"))
+            self.reg_machine[(audio, "module")] = (REG_SZ, module + b"\0")
+        if r.randrange(4):
+            self.reg_machine[(audio, "eax")] = (REG_BINARY, bytes((r.randrange(3),)))
+        directx = "hkey_local_machine\\software\\microsoft\\directx"
+        if r.randrange(2):
+            path = r.choice((b"C:\\DXSDK8\\Samples", b"C:\\Program Files\\Microsoft DirectX 8.1 SDK\\Samples",
+                             b"D:\\DX8SDK\\Samples"))
+            self.reg_machine[(directx, "dx8sdk samples path")] = (REG_SZ, path + b"\0")
 
     def _printer_reset(self) -> None:
         """The fake print spooler. A stream of its own chooses the machine's printers, so
@@ -483,7 +561,12 @@ class ImportStubs:
         return 0, (self._cstring(s),)
 
     def tick(self):
-        self.clock = (self.clock + self.rng.randint(1, 16)) & 0xFFFFFFFF
+        if "tick:wide" in self.env_pin.split("+"):
+            lo, hi = ((4000, 8191), (0, 20), (20, 400), (400, 3200))[self.seed & 3]
+            step = self.rng.randint(lo, hi)
+        else:
+            step = self.rng.randint(1, 16)
+        self.clock = (self.clock + step) & 0xFFFFFFFF
         return self.clock, ()
 
     def qpc_counter(self, p):
@@ -492,10 +575,13 @@ class ImportStubs:
         return 1, (self._norm(p),)
 
     def qpc_frequency(self, p):
+        if self._pinned("noqpc") and self.win_rng.randrange(2):
+            return 0, (self._norm(p),)
         self._write(p, struct.pack("<Q", QPC_FREQUENCY))
         return 1, (self._norm(p),)
 
     def sleep(self, ms):
+        self._after_sleep()
         return 0, (ms,)
 
     def system_time_as_file_time(self, p):
@@ -973,11 +1059,6 @@ class ImportStubs:
     def post_message(self, hwnd, msg, wparam, lparam):
         return 1, (hwnd, msg, wparam, lparam)
 
-    def peek_message_no_message(self, msg, hwnd, filter_min, filter_max, remove):
-        """PeekMessageA with an empty queue: return FALSE without touching lpMsg (the honest
-        trivial model for a pump whose next state is 'no message')."""
-        return 0, (self._norm(msg), hwnd, filter_min, filter_max, remove)
-
     def get_window_rect(self, hwnd, lp_rect):
         """The window with its frame: near the corner, a little larger than a common resolution."""
         if not lp_rect:
@@ -1085,6 +1166,66 @@ class ImportStubs:
 
     def dc_setting(self, hdc, v):
         return self.gdi_rng.randrange(1, 9), (hdc, v)
+
+    def create_printer_dc(self, driver, device, port, devmode):
+        logged = tuple(self._cstring(p) if p else 0 for p in (driver, device, port)) + (self._norm(devmode),)
+        return (0 if self.gdi_rng.randrange(8) == 0 else self._gdi_handle(0x0B000000)), logged
+
+    def start_doc(self, hdc, info):
+        """DOCINFOA {cbSize, name, output, datatype, type}: a job number, or SP_ERROR."""
+        size, name, output = self._ints(info, 3)
+        ok = self.gdi_rng.randrange(8) != 0
+        return (self.gdi_rng.randrange(1, 500) if ok else 0xFFFFFFFF), (
+            hdc, size, self._cstring(name & 0xFFFFFFFF) if name else 0, self._cstring(output & 0xFFFFFFFF) if output else 0)
+
+    def print_step(self, hdc):
+        """StartPage, EndPage, EndDoc: positive, or SP_ERROR."""
+        return (1 if self.gdi_rng.randrange(8) else 0xFFFFFFFF), (hdc,)
+
+    def text_out(self, hdc, x, y, text, n):
+        return 1, (hdc, x, y, n, bytes(self.uc.mem_read(text, n)).decode("latin1") if 0 < n < 0x2000 else 0)
+
+    def move_to(self, hdc, x, y, old):
+        if old:
+            raise Unsupported("MoveToEx that asks for the old position")
+        return 1, (hdc, x, y)
+
+    def line_to(self, hdc, x, y):
+        return 1, (hdc, x, y)
+
+    def create_pen(self, style, width, colour):
+        return self._gdi_handle(0x0D000000), (style, width, colour)
+
+    def create_font_indirect(self, p):
+        """LOGFONTA: 28 bytes and the face name."""
+        head = bytes(self.uc.mem_read(p, 28))
+        px = abs(struct.unpack_from("<i", head)[0])
+        h = self._gdi_handle(0x0A000000)
+        self.fonts[h] = min(px, 0x400) or 16
+        return h, (head.hex(), self._cstring(p + 28, 64))
+
+    def get_device_caps(self, hdc, index):
+        """A page or a screen: the same answer for the same question within a run."""
+        rng = random.Random(f"{self.seed}/{hdc}/{index}")
+        values = {8: (640, 1024, 2400, 4960), 10: (480, 768, 3300, 7016), 12: (1, 8, 16, 32), 24: (0xFFFFFFFF, 256, 20),
+                  88: (96, 300, 600), 90: (96, 300, 600)}.get(index)
+        if values is None:
+            raise Unsupported(f"GetDeviceCaps {index}")
+        return rng.choice(values), (hdc, index)
+
+    def get_text_metrics(self, hdc, p):
+        """TEXTMETRICA of the selected font: height, ascent, descent, average and widest character."""
+        px = self.fonts.get(self.dc_font.get(hdc), 16)
+        avg = max(1, px * self.gdi_rng.randrange(4, 8) // 10)
+        self._write(p, struct.pack("<11i", px, px * 4 // 5, px - px * 4 // 5, px // 8, 0, avg, 2 * avg, 400, 0, 96, 96)
+                    + bytes((0x20, 0xFF, 0x20, 0x20, 0, 0, 0, 0x26, 0)) + bytes(3))
+        return 1, (hdc, self._norm(p))
+
+    def create_rect_rgn(self, x0, y0, x1, y1):
+        return self._gdi_handle(0x0E000000), (x0, y0, x1, y1)
+
+    def select_clip_rgn(self, hdc, rgn):
+        return self.gdi_rng.randrange(1, 4), (hdc, rgn)
 
     def get_dc(self, hwnd):
         return self._gdi_handle(0x0B000000), (hwnd,)
@@ -1239,19 +1380,33 @@ class ImportStubs:
         self.tls.pop(i, None)
         return 1, (i,)
 
-    # ------------------------------------------------ registry: keys open empty and can be written
+    # ------------------------------------------------ registry: seeded machine values and values written by the run
     # A valid environment the game handles (D3DX's CPU-dispatch setup asks for an optional key,
     # GP4 for optional settings); the calls are logged and compared like every other import.
-    # Opens succeed half the time but the key is empty (values still return ERROR_FILE_NOT_FOUND);
-    # RegCreateKeyExA makes keys values can be written to (i01: GP4's settings path opens
-    # "Software" first and exits early when every open fails, never reaching create/set).
+    # Opens still succeed half the time. A successful open of GP4's Audio key can now find the
+    # seeded GUID/Desc/Module/EAX values, a DirectX open its SDK path, and any key the values the
+    # run itself wrote (i01's settings path). Missing values still return ERROR_FILE_NOT_FOUND.
+    def _reg_path(self, hkey: int, sub: str) -> str:
+        base = REG_ROOTS.get(hkey, self.reg_paths.get(hkey, ""))
+        parts = []
+        for text in (base, sub):
+            parts += [p for p in text.replace("/", "\\").split("\\") if p]
+        return "\\".join(parts).lower()
+
     def reg_open_key(self, hkey, sub, ph):
-        logged = (hkey, self._cstring(sub) if sub else None, self._norm(ph))
+        subname = self._cstring(sub) if sub else ""
+        logged = (hkey, subname if sub else None, self._norm(ph))
         if not ph:
             return 87, logged                        # ERROR_INVALID_PARAMETER
-        if self.rng.randrange(2) == 0:
+        path = self._reg_path(hkey, subname)
+        can_open = self.rng.randrange(2) == 0
+        if (self.dsound_usable is False and
+                path == "hkey_local_machine\\software\\infogrames\\grand prix 4\\audio"):
+            can_open = False
+        if can_open:
             h, self.next_reg = self.next_reg, self.next_reg + 4
             self.reg_keys.add(h)
+            self.reg_paths[h] = path
             self._write(ph, struct.pack("<I", h))
             return 0, logged                         # ERROR_SUCCESS
         self._write(ph, b"\0\0\0\0")
@@ -1262,16 +1417,38 @@ class ImportStubs:
         return eax, logged + (options, sam)
 
     def reg_query_value_ex(self, hkey, name, reserved, ptype, data, pcb):
-        # an open key is empty: every value name is missing (ERROR_FILE_NOT_FOUND, 2);
-        # anything else is not a handle this run opened (ERROR_INVALID_HANDLE, 6)
-        return (2 if hkey in self.reg_keys else 6), \
-            (hkey, self._cstring(name) if name else None, self._norm(ptype), self._norm(data), self._norm(pcb))
+        value_name = self._cstring(name) if name else ""
+        logged = (hkey, value_name if name else None, self._norm(ptype), self._norm(data), self._norm(pcb))
+        if hkey not in self.reg_keys:
+            return 6, logged                         # ERROR_INVALID_HANDLE
+        key = (self.reg_paths.get(hkey, ""), value_name.lower())
+        found = self.reg_written.get(key) or self.reg_machine.get(key)
+        if found is None:
+            return 2, logged                         # ERROR_FILE_NOT_FOUND
+        dwtype, raw = found
+        if data and not pcb:
+            return 87, logged                        # ERROR_INVALID_PARAMETER
+        try:
+            capacity = struct.unpack("<I", bytes(self.uc.mem_read(pcb, 4)))[0] if pcb else len(raw)
+        except UcError:
+            raise Unsupported(f"size pointer {pcb:#010x} is not mapped")
+        if data and capacity < len(raw):
+            self._write(pcb, struct.pack("<I", len(raw)))
+            return 234, logged                       # ERROR_MORE_DATA
+        if ptype:
+            self._write(ptype, struct.pack("<I", dwtype))
+        if data:
+            self._write(data, raw)
+        if pcb:
+            self._write(pcb, struct.pack("<I", len(raw)))
+        return 0, logged                             # ERROR_SUCCESS
 
     def reg_create_key_ex(self, hkey, sub, reserved, cls, options, sam, sec, ph, pdisp):
         """A create that succeeds (4 of 5): the new key lives in reg_keys so values can be
         written to it and it can be closed (i01: GP4 stores its settings under a key it
         creates on first run)."""
-        logged = (hkey, self._cstring(sub) if sub else None, reserved,
+        subname = self._cstring(sub) if sub else ""
+        logged = (hkey, subname if sub else None, reserved,
                   self._cstring(cls) if cls else None, options, sam,
                   self._norm(sec), self._norm(ph), self._norm(pdisp))
         if not ph:
@@ -1281,6 +1458,7 @@ class ImportStubs:
             return 5, logged                         # ERROR_ACCESS_DENIED
         h, self.next_reg = self.next_reg, self.next_reg + 4
         self.reg_keys.add(h)
+        self.reg_paths[h] = self._reg_path(hkey, subname)
         self._write(ph, struct.pack("<I", h))
         if pdisp:
             self._write(pdisp, struct.pack("<I", self.rng.choice((1, 2))))   # REG_CREATED / REG_OPENED
@@ -1293,18 +1471,21 @@ class ImportStubs:
             raw = b"" if not data or cb == 0 else bytes(self.uc.mem_read(data, cb))
         except UcError:
             raise Unsupported(f"pointer {data:#010x} is not mapped")
+        value_name = self._cstring(name) if name else ""
         # log the value as text: _show() formats non-str args as hex ints, and bytes would crash it
-        logged = (hkey, self._cstring(name) if name else None, reserved, dwtype,
+        logged = (hkey, value_name if name else None, reserved, dwtype,
                   raw.hex() if len(raw) <= 32 else hashlib.sha256(raw).hexdigest()[:16], cb)
         if hkey not in self.reg_keys:
             return 6, logged                         # ERROR_INVALID_HANDLE
         if self.rng.randrange(8) == 0:
             return 5, logged                         # ERROR_ACCESS_DENIED
+        self.reg_written[(self.reg_paths.get(hkey, ""), value_name.lower())] = (dwtype, raw)
         return 0, logged                             # ERROR_SUCCESS
 
     def reg_close_key(self, hkey):
         if hkey in self.reg_keys:
             self.reg_keys.remove(hkey)
+            self.reg_paths.pop(hkey, None)
             return 0, (hkey,)                        # ERROR_SUCCESS
         return 6, (hkey,)                            # ERROR_INVALID_HANDLE
 
@@ -1401,6 +1582,14 @@ class ImportStubs:
         self._write(p, struct.pack("<I", 68) + bytes(64))
         return 0, (self._norm(p),)
 
+    def system_info(self, p):
+        """A fixed single-processor x86 machine (SYSTEM_INFO, 36 bytes). GP4 reads only
+        dwProcessorType at +0x18 in its start-up probe; the rest is the ordinary 32-bit Windows XP
+        layout: 4 KiB pages, the usual user address range and 64 KiB allocation granularity."""
+        self._write(p, struct.pack("<HH7IHH", 0, 0, 0x1000, 0x00010000, 0x7FFEFFFF,
+                                   1, 1, 586, 0x00010000, 6, 0))
+        return 0, (self._norm(p),)
+
     def set_handle_count(self, n):
         return n, (n,)                               # Win32: no effect, returns the argument
 
@@ -1432,6 +1621,23 @@ class ImportStubs:
         if name:
             self.mutex_names.add(name)
         return h, (self._norm(sa), initial_owner, name)
+
+    def create_sync_object(self, sa, a, b, name_ptr):
+        """CreateEventA(sa, manual, initial, name) and CreateSemaphoreA(sa, initial, maximum, name): a fresh handle."""
+        name = self._cstring(name_ptr) if name_ptr else ""
+        h, self.next_mutex = self.next_mutex, self.next_mutex + 4
+        self.last_error = 0
+        return h, (self._norm(sa), a, b, name)
+
+    def wait_for_single_object(self, h, ms):
+        """One thread runs, so an endless wait succeeds at once; one with a limit may also run out."""
+        if not h:
+            self.last_error = 6
+            return 0xFFFFFFFF, (h, ms)
+        return (0 if ms == 0xFFFFFFFF or self.gdi_rng.randrange(2) else 0x102), (h, ms)
+
+    def release_mutex(self, h):
+        return int(h != 0), (h,)
 
     def co_create_instance(self, clsid_p, outer, ctx, iid_p, pp):
         """CoCreateInstance for the two DirectPlay classes GP4 uses. Unknown classes or interfaces
@@ -1577,9 +1783,18 @@ class ImportStubs:
         never runs); otherwise 0..3 stub-heap devices - the primary driver first, then
         "Sound Device i" with a random GUID - each delivered through the callback."""
         logged = (cb, self._norm(ctx))
-        if self.rng.randrange(8) == 0:
+        pinned = "dsound:usable" in self.env_pin.split("+")
+        if not pinned and self.rng.randrange(8) == 0:
+            self.dsound_usable = False
             return DSERR_NODRIVER, logged
-        n_devs = self.rng.randrange(4)
+        # env=dsound:usable is the lead-evidenced input-domain pin for code that
+        # assumes the machine's sound device exists: enumeration succeeds and,
+        # behind the primary-device entry, reports one or two real devices.
+        n_devs = 2 + self.rng.randrange(2) if pinned else self.rng.randrange(4)
+        if n_devs >= 2:
+            self.dsound_usable = True
+        elif self.dsound_usable is not True:
+            self.dsound_usable = False
         items = ([(0, self._alloc_cstr("Primary Sound Driver"), self._alloc_cstr(""), ctx)] if n_devs
                  else [])
         items += [(self._alloc_bytes(self.rng.randbytes(16)), self._alloc_cstr(f"Sound Device {i}"),
@@ -1660,7 +1875,6 @@ STUBS = {
     "user32.dll!MessageBoxA": (4, ImportStubs.message_box),
     "user32.dll!MessageBoxExA": (5, ImportStubs.message_box_ex),
     "user32.dll!PostMessageA": (4, ImportStubs.post_message),
-    "user32.dll!PeekMessageA": (5, ImportStubs.peek_message_no_message),
     "user32.dll!GetAsyncKeyState": (1, ImportStubs.get_async_key_state),
     "user32.dll!GetKeyNameTextA": (3, ImportStubs.key_name),
     "user32.dll!LoadCursorA": (2, ImportStubs.load_cursor),
@@ -1679,6 +1893,20 @@ STUBS = {
     "kernel32.dll!GetDriveTypeA": (1, ImportStubs.drive_type),
     "gdi32.dll!GetObjectA": (3, ImportStubs.get_object),
     "gdi32.dll!GetDIBits": (7, ImportStubs.get_di_bits),
+    "gdi32.dll!CreateDCA": (4, ImportStubs.create_printer_dc),
+    "gdi32.dll!StartDocA": (2, ImportStubs.start_doc),
+    "gdi32.dll!StartPage": (1, ImportStubs.print_step),
+    "gdi32.dll!EndPage": (1, ImportStubs.print_step),
+    "gdi32.dll!EndDoc": (1, ImportStubs.print_step),
+    "gdi32.dll!TextOutA": (5, ImportStubs.text_out),
+    "gdi32.dll!MoveToEx": (4, ImportStubs.move_to),
+    "gdi32.dll!LineTo": (3, ImportStubs.line_to),
+    "gdi32.dll!CreatePen": (3, ImportStubs.create_pen),
+    "gdi32.dll!CreateFontIndirectA": (1, ImportStubs.create_font_indirect),
+    "gdi32.dll!GetDeviceCaps": (2, ImportStubs.get_device_caps),
+    "gdi32.dll!GetTextMetricsA": (2, ImportStubs.get_text_metrics),
+    "gdi32.dll!CreateRectRgn": (4, ImportStubs.create_rect_rgn),
+    "gdi32.dll!SelectClipRgn": (2, ImportStubs.select_clip_rgn),
     "gdi32.dll!SelectObject": (2, ImportStubs.select_object),
     "gdi32.dll!SetTextColor": (2, ImportStubs.set_color),
     "gdi32.dll!SetBkColor": (2, ImportStubs.set_color),
@@ -1733,7 +1961,12 @@ STUBS = {
     "kernel32.dll!GetModuleFileNameA": (3, ImportStubs.module_file_name),
     "kernel32.dll!GetModuleHandleA": (1, ImportStubs.module_handle),
     "kernel32.dll!GetStartupInfoA": (1, ImportStubs.startup_info),
+    "kernel32.dll!GetSystemInfo": (1, ImportStubs.system_info),
     "kernel32.dll!SetHandleCount": (1, ImportStubs.set_handle_count),
+    "kernel32.dll!CreateEventA": (4, ImportStubs.create_sync_object),
+    "kernel32.dll!CreateSemaphoreA": (4, ImportStubs.create_sync_object),
+    "kernel32.dll!WaitForSingleObject": (2, ImportStubs.wait_for_single_object),
+    "kernel32.dll!ReleaseMutex": (1, ImportStubs.release_mutex),
     "kernel32.dll!CreateMutexA": (3, ImportStubs.create_mutex),
     "ole32.dll!CoCreateInstance": (5, ImportStubs.co_create_instance),
     "d3d8.dll!Direct3DCreate8": (1, ImportStubs.direct3d_create),
@@ -1751,6 +1984,7 @@ STUBS = {
     "binkw32.dll!_BinkOpenDirectSound@4": (1, ImportStubs.bink_open_direct_sound),
     "dsound.dll!#2": (2, ImportStubs.direct_sound_enumerate),     # DirectSoundEnumerateA
     "dsound.dll!#11": (3, ImportStubs.direct_sound_create),       # DirectSoundCreate8
+    **WINDOW_STUBS,
 }
 
 
@@ -1768,4 +2002,4 @@ def first_difference(a: list[tuple], b: list[tuple]) -> str | None:
 
 def _show(entry: tuple) -> str:
     name, *args = entry
-    return name + "(" + ", ".join(repr(v) if isinstance(v, str) else f"{v:#x}" for v in args) + ")"
+    return name + "(" + ", ".join(f"{v:#x}" if isinstance(v, int) else repr(v) for v in args) + ")"

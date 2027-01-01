@@ -1,4 +1,5 @@
 #include <gp4/gp4.h>
+#include <gp4/flags.h>
 
 #define DAT_00b1c7f0 GP4_GLOBAL(uint32_t, 0x00b1c7f0)
 #define g_dwF1AudioDataReceiverPtr GP4_GLOBAL(uint32_t, 0x00b1d3d8)
@@ -25,7 +26,12 @@ void __cdecl F1AudioData_CreateObjects(gp4::Regs* r)
         g_dwF1AudioDataReceiverPtr = 0;
     }
     if (g_dwF1AudioDataReceiverPtr == 0) {
-        GP4_IAT(OutputDebugStringA_t, 0x5f0290)((const char*)0x0066d6d8);
+        c.eflags = gp4::flags::merge(c.eflags, gp4::flags::logic32(0));
+        const uint32_t text[1] = {0x0066d6d8};
+        gp4::call_regs_stdcall(GP4_GLOBAL(uint32_t, 0x005f0290), c, text);   // ecx and edx as it leaves them
+        r->ecx = c.ecx;
+        r->edx = c.edx;
+        r->eflags = c.eflags;
         r->eax = 1;
         return;
     }
@@ -48,4 +54,4 @@ void __cdecl F1AudioData_CreateObjects(gp4::Regs* r)
     r->eflags = c.eflags;
     r->eax = 1;
 }
-GP4_IMPL(0x00509f00, F1AudioData_CreateObjects, "regs() -> (eax, ecx, edx, cf, pf, af, zf, sf, of)")
+GP4_IMPL(0x00509f00, F1AudioData_CreateObjects, "regs() -> (eax, ecx, edx, cf, pf, af, zf, sf, of); model=0x4cac70+0x4cb7d0+0x4cb790; allocfail=2")

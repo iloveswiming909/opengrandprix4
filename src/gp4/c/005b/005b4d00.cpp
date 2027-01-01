@@ -20,4 +20,4 @@ void __cdecl FUN_005b4d00(gp4::Regs* r, void* arg0) {
         r->eflags = c.eflags;
     }
 }
-GP4_IMPL(0x005b4d00, FUN_005b4d00, "regs(eax:u32, arg0:ptr[0x1c]:bytes) -> (eax); gfields={0x00b2dd0c:nptr[0x2800]:{0x2710:nptr[0x20]:bytes, 0x2768:u32}}; emu=skip:win32 WaitForSingleObject+ReleaseMutex")
+GP4_IMPL(0x005b4d00, FUN_005b4d00, "regs(eax:u32, arg0:ptr[0x1c]:bytes) -> (eax); gfields={0x00b2dd0c:nptr[0x2800]:{0x2710:nptr[0x20]:bytes, 0x2768:u32}}; model=0x5b7900")

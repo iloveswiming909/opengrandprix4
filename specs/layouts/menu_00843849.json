@@ -1,0 +1,292 @@
+{
+ "_evidence": "Static advanced graphics-detail menu definition in .data: header 0x843849 (+0 = first item 0x8438ad, +0x28 the preservation table whose first entry is count 0x214 at 0x7ad638) and 40 items chained by +0 next pointers ending at 0. 0x00530022 walks five links from the header and then the rest of the chain while rewiring item value pointers; 0x0053d350/0x0053d4f9 walk the same chain. The links, rectangles, item numbers, draw/handler pointers and static preservation-table entries are part of the menu definition, not input: globals=fuzz otherwise overwrites the header link because the target references the header address, so this layout restores exactly the image links (a singleton values list is preservation, not replacement). Runtime bytes are deliberately not pinned here; the target spec controls the selected/exit bytes and the item runtime flags/types may be varied by a later overlay when menu-input scripting exists.",
+ "globals": [
+  {
+   "addr": "0x843849",
+   "type": "u32",
+   "values": [
+    "0x8438ad"
+   ]
+  },
+  {
+   "addr": "0x8438ad",
+   "type": "u32",
+   "values": [
+    "0x8438d3"
+   ]
+  },
+  {
+   "addr": "0x8438d3",
+   "type": "u32",
+   "values": [
+    "0x8438f9"
+   ]
+  },
+  {
+   "addr": "0x8438f9",
+   "type": "u32",
+   "values": [
+    "0x84391f"
+   ]
+  },
+  {
+   "addr": "0x84391f",
+   "type": "u32",
+   "values": [
+    "0x843945"
+   ]
+  },
+  {
+   "addr": "0x843945",
+   "type": "u32",
+   "values": [
+    "0x84396f"
+   ]
+  },
+  {
+   "addr": "0x84396f",
+   "type": "u32",
+   "values": [
+    "0x843999"
+   ]
+  },
+  {
+   "addr": "0x843999",
+   "type": "u32",
+   "values": [
+    "0x8439c3"
+   ]
+  },
+  {
+   "addr": "0x8439c3",
+   "type": "u32",
+   "values": [
+    "0x8439ed"
+   ]
+  },
+  {
+   "addr": "0x8439ed",
+   "type": "u32",
+   "values": [
+    "0x843a17"
+   ]
+  },
+  {
+   "addr": "0x843a17",
+   "type": "u32",
+   "values": [
+    "0x843a41"
+   ]
+  },
+  {
+   "addr": "0x843a41",
+   "type": "u32",
+   "values": [
+    "0x843a73"
+   ]
+  },
+  {
+   "addr": "0x843a73",
+   "type": "u32",
+   "values": [
+    "0x843a9d"
+   ]
+  },
+  {
+   "addr": "0x843a9d",
+   "type": "u32",
+   "values": [
+    "0x843ac7"
+   ]
+  },
+  {
+   "addr": "0x843ac7",
+   "type": "u32",
+   "values": [
+    "0x843af1"
+   ]
+  },
+  {
+   "addr": "0x843af1",
+   "type": "u32",
+   "values": [
+    "0x843b1b"
+   ]
+  },
+  {
+   "addr": "0x843b1b",
+   "type": "u32",
+   "values": [
+    "0x843b45"
+   ]
+  },
+  {
+   "addr": "0x843b45",
+   "type": "u32",
+   "values": [
+    "0x843b6f"
+   ]
+  },
+  {
+   "addr": "0x843b6f",
+   "type": "u32",
+   "values": [
+    "0x843b99"
+   ]
+  },
+  {
+   "addr": "0x843b99",
+   "type": "u32",
+   "values": [
+    "0x843bc3"
+   ]
+  },
+  {
+   "addr": "0x843bc3",
+   "type": "u32",
+   "values": [
+    "0x843bed"
+   ]
+  },
+  {
+   "addr": "0x843bed",
+   "type": "u32",
+   "values": [
+    "0x843c17"
+   ]
+  },
+  {
+   "addr": "0x843c17",
+   "type": "u32",
+   "values": [
+    "0x843c41"
+   ]
+  },
+  {
+   "addr": "0x843c41",
+   "type": "u32",
+   "values": [
+    "0x843c6b"
+   ]
+  },
+  {
+   "addr": "0x843c6b",
+   "type": "u32",
+   "values": [
+    "0x843c95"
+   ]
+  },
+  {
+   "addr": "0x843c95",
+   "type": "u32",
+   "values": [
+    "0x843cbf"
+   ]
+  },
+  {
+   "addr": "0x843cbf",
+   "type": "u32",
+   "values": [
+    "0x843ce9"
+   ]
+  },
+  {
+   "addr": "0x843ce9",
+   "type": "u32",
+   "values": [
+    "0x843d13"
+   ]
+  },
+  {
+   "addr": "0x843d13",
+   "type": "u32",
+   "values": [
+    "0x843d3d"
+   ]
+  },
+  {
+   "addr": "0x843d3d",
+   "type": "u32",
+   "values": [
+    "0x843d67"
+   ]
+  },
+  {
+   "addr": "0x843d67",
+   "type": "u32",
+   "values": [
+    "0x843d91"
+   ]
+  },
+  {
+   "addr": "0x843d91",
+   "type": "u32",
+   "values": [
+    "0x843dbb"
+   ]
+  },
+  {
+   "addr": "0x843dbb",
+   "type": "u32",
+   "values": [
+    "0x843de5"
+   ]
+  },
+  {
+   "addr": "0x843de5",
+   "type": "u32",
+   "values": [
+    "0x843e0f"
+   ]
+  },
+  {
+   "addr": "0x843e0f",
+   "type": "u32",
+   "values": [
+    "0x843e35"
+   ]
+  },
+  {
+   "addr": "0x843e35",
+   "type": "u32",
+   "values": [
+    "0x843e5f"
+   ]
+  },
+  {
+   "addr": "0x843e5f",
+   "type": "u32",
+   "values": [
+    "0x843e91"
+   ]
+  },
+  {
+   "addr": "0x843e91",
+   "type": "u32",
+   "values": [
+    "0x843ebb"
+   ]
+  },
+  {
+   "addr": "0x843ebb",
+   "type": "u32",
+   "values": [
+    "0x843ee5"
+   ]
+  },
+  {
+   "addr": "0x843ee5",
+   "type": "u32",
+   "values": [
+    "0x843f0f"
+   ]
+  },
+  {
+   "addr": "0x843f0f",
+   "type": "u32",
+   "values": [
+    "0x0"
+   ]
+  }
+ ]
+}

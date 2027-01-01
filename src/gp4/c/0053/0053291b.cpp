@@ -6,7 +6,7 @@
 // the event latches 0x0054b0ea / 0x0054b0ab run and the screen stack is popped by 0x0054fb87. Any other mode returns
 // at once. Registers and flags come back as the last callee leaves them.
 // FUNCTION: GP4 0x0053291b
-void __cdecl FUN_0053291b(gp4::Regs* r) {
+void __cdecl Menu_Op2E_LinkDialogCloseAndWait(gp4::Regs* r) {
     gp4::Regs c = *r;
     c.st_in = 0;
     c.st_out = 0;
@@ -29,4 +29,4 @@ void __cdecl FUN_0053291b(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x0053291b, FUN_0053291b, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0054b978+mode_007aafd3+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+case_0054fd4d+list_00549db9+tbl_0054fbfb+pop_005328eb; gfields={0x007aafdf:u8{=0xff,0,1}}; wall=3600; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0053291b, Menu_Op2E_LinkDialogCloseAndWait, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0054b978+mode_007aafd3+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+case_0054fd4d+list_00549db9+tbl_0054fbfb+pop_005328eb; gfields={0x007aafdf:u8{=0xff,0,1}}; wall=3600; model=0x52863f+0x52865a+0x54b0ab+0x54b0ea+0x54faff+0x54fb87")

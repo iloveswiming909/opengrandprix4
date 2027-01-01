@@ -44,4 +44,4 @@ void __cdecl PrintJob_Begin_StackOrientation_CF(gp4::Regs* r, int32_t orientatio
     r->edx = c.edx;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x00544911, PrintJob_Begin_StackOrientation_CF, "regs(eax:u32, ecx:u32, edx:u32, arg0:i32{=1,2}) -> (eax, ecx, edx, cf); pop=4; globals=fuzz:i32+layout=script_all_00835846; gfields={0x007ab53c:u8{=0,1}, 0x0083157c:u32{=0,1}, 0x00a562e9:u8{=0}, 0x00b1bb40:u32{=0,1}, 0x00ae6b64:u32{=0,1}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x00544911, PrintJob_Begin_StackOrientation_CF, "regs(eax:u32, ecx:u32, edx:u32, arg0:i32{=1,2}) -> (eax, ecx, edx, cf); pop=4; globals=fuzz:i32+layout=script_all_00835846; gfields={0x007ab53c:u8{=0,1}, 0x0083157c:u32{=0,1}, 0x00a562e9:u8{=0}, 0x00b1bb40:u32{=0,1}, 0x00ae6b64:u32{=0,1}}; model=0x507e50+0x53c8c8+0x54faff")

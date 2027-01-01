@@ -36,4 +36,4 @@ void __cdecl Unref_Call52cb10WithScaled7ab172(gp4::Regs* r) {
     gp4::call_regs(0x0053ee17, c);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0053d28d, Unref_Call52cb10WithScaled7ab172, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0053d28d, Unref_Call52cb10WithScaled7ab172, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; model=0x52cb10+0x53edec+0x53ee17")

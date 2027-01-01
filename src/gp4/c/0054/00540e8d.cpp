@@ -59,4 +59,4 @@ void __cdecl SessionMenu_Run_Op70(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x0081e4f8) = 0;
     *r = c;
 }
-GP4_IMPL(0x00540e8d, SessionMenu_Run_Op70, "regs(ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0052d5f8+menu_0084300a; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x00540e8d, SessionMenu_Run_Op70, "regs(ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0052d5f8+menu_0084300a; model=0x527f80+0x53c8af+0x53f6d6+0x53fb83+0x53feae+0x540014+0x5400c4+0x540269+0x54036e+0x5419d7+0x548cd7; stop=60")

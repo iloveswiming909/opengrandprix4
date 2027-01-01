@@ -34,4 +34,4 @@ void __cdecl QuicklapsDrvSel_PlayerCountMinus_Handler(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x00529e43, QuicklapsDrvSel_PlayerCountMinus_Handler, "regs(eax:u32, ebx:ptr[8]:u8{0,0,0,1,2}, ecx:u32, edx:u32{5,6,0,1,2,3,4}, esi:ptr[0x40]:u8{0,0,0,0,0,0,1,2,3,0x80}, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sel_00529bf5+surfcopy_00549d55+drv22_0052d402+cnt_0081d229+slots_005388ed+cells_00527eae+slot8_005388ba+anim_0052822a+list_00549db9+pool_00549db9; cases=40; wall=3600; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x00529e43, QuicklapsDrvSel_PlayerCountMinus_Handler, "regs(eax:u32, ebx:ptr[8]:u8{0,0,0,1,2}, ecx:u32, edx:u32{5,6,0,1,2,3,4}, esi:ptr[0x40]:u8{0,0,0,0,0,0,1,2,3,0x80}, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sel_00529bf5+surfcopy_00549d55+drv22_0052d402+cnt_0081d229+slots_005388ed+cells_00527eae+slot8_005388ba+anim_0052822a+list_00549db9+pool_00549db9; cases=40; wall=3600; model=0x527f81+0x53cd0f+0x549d12")

@@ -20,4 +20,4 @@ void __cdecl MenuMouse_ShowCursorIfMouse(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, arith);
 }
-GP4_IMPL(0x0053edec, MenuMouse_ShowCursorIfMouse, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0053edec, MenuMouse_ShowCursorIfMouse, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; model=0x549e2c")

@@ -104,7 +104,9 @@ def recon_facts(dll: Binary, gp4: Binary, rec: Impl, registry: list[Impl], start
                             continue    # a number that happens to fall in .text (e.g. 6000000), not a code address
                         vals.append(v)
                 for v in vals:
-                    if gp4_text.contains(v):
+                    if v in gp4.imports:        # the slot's address (`mov edi, 0x5f02a8; call [edi]`)
+                        imports.add(gp4.imports[v])
+                    elif gp4_text.contains(v):
                         # an immediate/displacement into .text is a code reference (call_regs target)
                         # only when it is a known function start; other values are plain numbers
                         if starts is None or v in starts:
@@ -135,11 +137,12 @@ def original_code_refs(gp4: Binary, addr: int, starts: set[int]) -> set[int]:
     return refs
 
 
-def original_register_imports(gp4: Binary, addr: int, starts: set[int]) -> set[str]:
+def original_register_imports(gp4: Binary, addr: int, starts: set[int]) -> tuple[set[str], set[str]]:
     """Imports the ORIGINAL calls through a register (`mov esi, [iat]` once at entry, `call esi` in
     later blocks). The analysis forgets IAT loads at each block boundary, so func_imports misses them:
     a register called (`call reg` / `jmp reg`) anywhere in the function carries every IAT slot the
-    function loads into that register."""
+    function loads into that register. Returns them and every import loaded at all: one that is only passed
+    on (`mov eax, [iat]; push eax`, 0x004d1690) is no call the reconstruction could add."""
     from .analyze import REG32
     a = Analyzer(gp4, log=lambda *x: None)
     a.starts = set(starts) - {addr}
@@ -153,7 +156,7 @@ def original_register_imports(gp4: Binary, addr: int, starts: set[int]) -> set[s
             base, index, _, disp = parse_mem(m.group(1))
             if base is None and index is None and disp in gp4.imports:
                 loads.setdefault(REG32[ops[0]], set()).add(gp4.imports[disp])
-    return set().union(*(loads.get(r, set()) for r in called)) if called else set()
+    return set().union(*(loads.get(r, set()) for r in called)), set().union(*loads.values())
 
 
 _SUBREG = {r: full for full, subs in {
@@ -250,8 +253,10 @@ def audit(con, gp4: Binary, dll: Binary, rec: Impl, registry: list[Impl]) -> dic
     o_callees -= COMPILER_IMPLIED            # stack probes the compiler inserts for big frames
     o_imports = {r[0] for r in con.execute("SELECT import FROM func_imports WHERE addr=?", (addr,))}
     starts = {row[0] for row in con.execute("SELECT addr FROM functions WHERE kind!='data'")}
+    o_loaded = set()
     if gp4 is not None:   # imports called through a register loaded in another block
-        o_imports |= original_register_imports(gp4, addr, starts)
+        by_register, o_loaded = original_register_imports(gp4, addr, starts)
+        o_imports |= by_register
     o_globals = {r[0] for r in con.execute("SELECT gaddr FROM func_globals WHERE addr=?", (addr,))}
     if gp4 is not None:
         o_globals |= original_negated_refs(gp4, addr, starts)
@@ -267,7 +272,7 @@ def audit(con, gp4: Binary, dll: Binary, rec: Impl, registry: list[Impl]) -> dic
     o_refs = original_code_refs(gp4, addr, starts) if gp4 is not None else set()
     extra_callees = sorted(r["callees"] - o_callees - o_refs)
     missing_imports = sorted(o_imports - r["imports"])
-    extra_imports = sorted(r["imports"] - o_imports)
+    extra_imports = sorted(r["imports"] - o_imports - o_loaded)
     # compilers fold "base + field offset" differently: an address within FOLD bytes
     # above the other side's address counts as the same object
     FOLD = 0x800

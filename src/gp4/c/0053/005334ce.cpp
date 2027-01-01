@@ -16,4 +16,4 @@ void __cdecl Menu_Op65_StoreAndShowWeekendResults(gp4::Regs* r) {
     gp4::call_regs(0x0054f8c2, c);
     *r = c;
 }
-GP4_IMPL(0x005334ce, Menu_Op65_StoreAndShowWeekendResults, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x005334ce, Menu_Op65_StoreAndShowWeekendResults, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; model=0x54684f")

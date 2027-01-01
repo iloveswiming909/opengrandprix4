@@ -37,4 +37,4 @@ void __cdecl FUN_00532bd3(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x00532bd3, FUN_00532bd3, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_007aafd3; gfields={0x007aafd3:u8{=0xff,0xff,0xff,0xff,0x10}, 0x00b1c8c8:u32{=1,2}, 0x00824566:u8{=0,0,1,2,0x17}, 0x00824567:u8{=0,0,1,2}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x00532bd3, FUN_00532bd3, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_007aafd3; gfields={0x007aafd3:u8{=0xff,0xff,0xff,0xff,0x10}, 0x00b1c8c8:u32{=1,2}, 0x00824566:u8{=0,0,1,2,0x17}, 0x00824567:u8{=0,0,1,2}}; model=0x54a268")

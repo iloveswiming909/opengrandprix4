@@ -9,4 +9,4 @@
 void __cdecl Menu_Op7A_NetLeaveSession(gp4::Regs* r) {
     gp4::call_regs(0x00540035, *r);
 }
-GP4_IMPL(0x0053372a, Menu_Op7A_NetLeaveSession, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0053372a, Menu_Op7A_NetLeaveSession, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

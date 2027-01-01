@@ -12,4 +12,4 @@ int __fastcall FUN_00471a80(Unknown_00471a80* self, void* /*edx*/, float value) 
     gp4::cdecl_<0x005dca51, int>(self->File08, (const char*)0x0064299c, (double)value);
     return (int)self;
 }
-GP4_IMPL(0x00471a80, FUN_00471a80, "thiscall(ptr[0x100]:bytes, f32) -> i32")
+GP4_IMPL(0x00471a80, FUN_00471a80, "thiscall(ptr[0x100]:bytes, f32) -> i32; model=0x5dcb47+0x5dca51")

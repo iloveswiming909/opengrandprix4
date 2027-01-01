@@ -21,4 +21,4 @@ void __cdecl NetLink_SendLocalDialogState_Cmd12(gp4::Regs* r) {
     gp4::call_regs(0x0054a2c3, c);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0054b0ea, NetLink_SendLocalDialogState_Cmd12, "regs(eax:u32, edx:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0054b978+mode_007aafd3; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0054b0ea, NetLink_SendLocalDialogState_Cmd12, "regs(eax:u32, edx:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0054b978+mode_007aafd3; model=0x54a2c3")

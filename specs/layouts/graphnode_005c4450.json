@@ -1,0 +1,19 @@
+{
+  "_evidence": "(u32 value lists on float fields are the f32 bit patterns: the loader takes integers only in \"values\".) One graph node of the graph window class 0x005fa228 (list head at window +0x104, next at +0x3c): the 0x40-byte record 0x005c6d90 allocates and 0x005c4450 constructs. +0 nullable curve object (0x54 bytes, 0x005c3eb0: colour +0, points list +8 with next at +8, label list +0xc empty, line buffer Member_005bc2e0 at +0x10 whose vertex buffer is +0x30, point count +0x3c kept within the three points given: 0x005c4260 walks count points). +4/+8 the x range and +0xc/+0x10 the y range (0x005c4760 passes +8,+4,+0x10,+0xc; 0x005c4260 divides by the y values, so they are nonzero), +0x14/+0x18 spans, +0x1c/+0x20 the two marker positions as fractions of the window: 0x005c5100 multiplies them by 0x5fa2a4 and indexes the nine 12-byte marker slots at window +0x2e4, so they stay in 0..1. +0x30 the unit name: 0x005c44b0 compares it with the strings at 0x009ed770 (' mph'), 0x009ed76c, 0x009ed768, 0x009ed764 and 0x009ed760 and 0x005c4920 with 0x009ed790 ('gear'); the values are those strings, tails of them and other short strings of the same table, so equal, unequal and partly equal names all occur. +0x34 decimals argument (0x005c4920's accepted domain 0..2). +0x3c null: last node (graphnode_next_005c4450 overlays a following node).",
+  "size": 64,
+  "fields": [
+    {"off": 0, "type": "ptr", "size": 84, "nullable": true, "fill": "{*bytes, 8:ptr[16]:{0:f32[-100..100], 4:f32[-100..100], 8:ptr[16]:{0:f32[-100..100], 4:f32[-100..100], 8:ptr[16]:{0:f32[-100..100], 4:f32[-100..100]}}}, 0xc:u32{=0}, 0x10:i32[-1..3], 0x30:nptr[16]:com=IDirect3DVertexBuffer8, 0x34:i32[0..3], 0x38:u32{=0}, 0x3c:i32[-1..3]}"},
+    {"off": "0x04", "type": "u32", "values": ["0x3f800000", "0x40200000", "0x41200000"]},
+    {"off": "0x08", "type": "u32", "values": ["0x00000000", "0xbf800000", "0x3f000000"]},
+    {"off": "0x0c", "type": "u32", "values": ["0x3f800000", "0x40200000", "0xc0400000"]},
+    {"off": "0x10", "type": "u32", "values": ["0x3f800000", "0x3f000000", "0x40e00000"]},
+    {"off": "0x14", "type": "u32", "values": ["0x3f800000", "0x40000000"]},
+    {"off": "0x18", "type": "u32", "values": ["0x3f800000", "0x40000000"]},
+    {"off": "0x1c", "type": "u32", "values": ["0x00000000", "0x3dcccccd", "0x3f000000", "0x3f400000", "0x3f800000"]},
+    {"off": "0x20", "type": "u32", "values": ["0x00000000", "0x3e800000", "0x3f19999a", "0x3f666666", "0x3f800000"]},
+    {"off": "0x24", "type": "u32", "values": ["0xffffffff"]},
+    {"off": "0x30", "type": "u32", "values": ["0x009ed770", "0x009ed770", "0x009ed76c", "0x009ed768", "0x009ed764", "0x009ed760", "0x009ed771", "0x009ed761", "0x009ed765", "0x009ed769", "0x009ed76d", "0x009ed790"]},
+    {"off": "0x34", "type": "i32", "lo": 0, "hi": 2},
+    {"off": "0x38", "type": "i32", "lo": 0, "hi": 9}
+  ]
+}

@@ -9,4 +9,4 @@ void __cdecl MenuWait_9Ticks_Unref(gp4::Regs* r) {
     r->eax = 9u;
     gp4::call_regs(0x0052cb10, *r);
 }
-GP4_IMPL(0x0052caeb, MenuWait_9Ticks_Unref, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0052caeb, MenuWait_9Ticks_Unref, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32; model=0x52cb10")

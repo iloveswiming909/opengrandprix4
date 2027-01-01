@@ -10,4 +10,4 @@ void __cdecl FUN_00508580() {
         GP4_GLOBAL(void*, 0x00b1bfb0) = 0;
     }
 }
-GP4_IMPL(0x00508580, FUN_00508580, "cdecl() -> void; globals=fuzz:i32; emu=skip:win32 DeleteObject")
+GP4_IMPL(0x00508580, FUN_00508580, "cdecl() -> void; globals=fuzz:i32")

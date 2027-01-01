@@ -142,4 +142,4 @@ int32_t __stdcall WinMain(int32_t instance, int32_t previousInstance, int32_t co
     outputDebugString(GP4_ARRAY(const char, 0x0066d138));
     return 0;
 }
-GP4_IMPL(0x00508740, WinMain, "stdcall(i32, i32, i32, i32) -> i32; emu=skip:win32 GetDC+GetDeviceCaps+GetSystemPaletteUse+GetSystemPaletteEntries+ReleaseDC+FindWindowA+SetErrorMode+CreateSemaphoreA+SystemParametersInfoA+ShowWindow+CoUninitialize")
+GP4_IMPL(0x00508740, WinMain, "stdcall(i32, i32, i32, i32) -> i32; model=0x5ae990+0x4b2a80+0x4b22c0+0x4b2cc0+0x5090a0+0x54c8e2+0x54bdcb+0x54c2a3+0x54c936+0x537192+0x54c1ed+0x54c1fd+0x50a1a0+0x46b480+0x508a90+0x53740d+0x50a130+0x4aa250+0x4985b0+0x4a60c0+0x5058f0+0x5052e0+0x5062d0+0x506c20+0x509fd0+0x46b490; gfields={0x00b1c8d8:u8{=0}, 0x00b1c8d9:u8{=0}}")

@@ -96,4 +96,4 @@ void __cdecl NetMsg_ReceiveIntoBuffer(gp4::Regs* r) {
 
     r->eflags = (r->eflags & ~kArithFlags) | (flags & kArithFlags);
 }
-GP4_IMPL(0x00445423, NetMsg_ReceiveIntoBuffer, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=recv_00445423")
+GP4_IMPL(0x00445423, NetMsg_ReceiveIntoBuffer, "regs(ebp:u32, edi:u32, esi:u32, edx:u32, ecx:u32, ebx:u32, eax:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=recv_00445423; model=0x51f0b8")

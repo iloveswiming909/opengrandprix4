@@ -55,4 +55,4 @@ void __cdecl Phonebook_RunMenu(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x0053f0d6, Phonebook_RunMenu, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=slots_007ab1a4+case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+state_0054b978+mode_007aafd3; gfields={0x007aafd3:u8{=0,1}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0053f0d6, Phonebook_RunMenu, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=slots_007ab1a4+case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+state_0054b978+mode_007aafd3; gfields={0x007aafd3:u8{=0,1}}; model=0x53c8af+0x53f178+0x53f20b+0x53f265+0x53f2f1+0x53f34c+0x53f3a7+0x54acd3+0x54ad3c")

@@ -26,4 +26,4 @@ void __cdecl InitTimers() {
     }
     GP4_GLOBAL(uint8_t, 0x00a66970) = 1;
 }
-GP4_IMPL(0x004b4c40, InitTimers, "cdecl() -> void; globals=fuzz:i32; emu=skip:win32 timeBeginPeriod")
+GP4_IMPL(0x004b4c40, InitTimers, "cdecl() -> void; globals=fuzz:i32; env=noqpc")

@@ -8,7 +8,7 @@ typedef int(__stdcall* GetClientRect_t)(void* window, void* rect);
 // reported through OutputDebugStringA), stores the window's client rectangle twice (0x00ae669c, 0x00a6e208)
 // and returns 0 when GetBackBuffer returned 0, otherwise logs "D3D_InitialiseBackBuffer() - ok" and returns 1.
 // FUNCTION: GP4 0x00505b60
-int32_t __cdecl FUN_00505b60() {
+int32_t __cdecl D3D_InitialiseBackBuffer() {
     IDirect3DDevice8* device = GP4_GLOBAL(IDirect3DDevice8*, 0x00a6c0fc);
     const int32_t backBuffer = device->GetBackBuffer(0, 0, &GP4_GLOBAL(IDirect3DSurface8*, 0x00a6e204));
     if (backBuffer < 0) {
@@ -26,4 +26,4 @@ int32_t __cdecl FUN_00505b60() {
     GP4_IAT(OutputDebugStringA_t, 0x005f0290)(GP4_ARRAY(const char, 0x0066c8d0));
     return 1;
 }
-GP4_IMPL(0x00505b60, FUN_00505b60, "cdecl() -> i32; gfields={0x00a6c0fc:ptr[16]:com=IDirect3DDevice8, 0x00a6e204:ptr[16]:com=IDirect3DSurface8}; emu=skip:win32 GetClientRect; comfail=off")
+GP4_IMPL(0x00505b60, D3D_InitialiseBackBuffer, "cdecl() -> i32; comfail=off:GetBackBuffer; gfields={0x00a6c0fc:ptr[16]:com=IDirect3DDevice8, 0x00a6e204:ptr[16]:com=IDirect3DSurface8}")

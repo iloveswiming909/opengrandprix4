@@ -41,7 +41,7 @@ int __cdecl D3D_IconSprites_Init_LoadIconPages(IconSpritesCtx_004a7c00* ctx) {
     gp4::thiscall_<0x0044f5e0, void>(state);
     state->Flag8ec = saved8ec;
     GP4_FIELD(uint32_t, state, 0x18) = saved18 & 0x38;
-    gp4::thiscall_<0x0044f0a0, int>(ctx, 0x1a40, 0x208, 0x144, 0, 0x00a60660, 0x0064ac9c);
+    gp4::thiscall_<0x0044f0a0, int>(ctx->State04, 0x1a40, 0x208, 0x144, 0, 0x00a60660, 0x0064ac9c);
     uint8_t* p = GP4_ARRAY(uint8_t, 0x00a5ec2c);
     while (reinterpret_cast<uintptr_t>(p) < 0x00a6066c) {
         GP4_FIELD(uint32_t, p, -4) = 0x3a83126f;
@@ -51,4 +51,13 @@ int __cdecl D3D_IconSprites_Init_LoadIconPages(IconSpritesCtx_004a7c00* ctx) {
     }
     return 0x00a6066c;
 }
-GP4_IMPL(0x004a7c00, D3D_IconSprites_Init_LoadIconPages, "cdecl(ptr[0x110]:{4:ptr[0x900]:{0x18:u32[0..63], 0x8ec:u8}}) -> i32; emu=skip:win32 GetFullPathNameA")
+// The texture files exist but are empty (the image loader has its own spec at 0x00450370).
+GP4_IMPL(0x004a7c00, D3D_IconSprites_Init_LoadIconPages,
+         "cdecl(ptr[0x110]:{4:ptr[0xba0]:{4:ptr[0x10]:{8:ptr[16]:com=IDirect3DDevice8}, "
+         "8:u32{=3}, 0x18:u32[0..63], 0x24:ptr[0x260]:{0*3/0x4c:u32{=0,1,2,3}, "
+         "0x004:ptr[0x10]:{0:u32{=0x415c3a43}, 4:u32{=0x31}}, 0x050:ptr[0x10]:{0:u32{=0x415c3a43}, 4:u32{=0x32}}, "
+         "0x09c:ptr[0x10]:{0:u32{=0x415c3a43}, 4:u32{=0x33}}}@heap, "
+         "0x28:ptr[0x300]:bytes@heap, 0x30:u32{=0xffffffff}, 0x34:u32{=0xffffffff,0xffffffff,0}, 0x3c:u32{=8}, 0x40:u32{=2,8}, "
+         "0x14b*8/1:u8{=0,0x41,0x42,0x5c,0x2e}, 0x14b:u8{=0,0x41,0x42}, 0x8ec:u8{=0,1,2,3}, 0x8f0:u32{=0x15,0x16}, 0x8f4:u32{=0x4b,0x50}, 0x8f8:u32{=1,2,3}, "
+         "0xb80:u32{=1,2,3}, 0xb90:ptr[0x80]:{0*4/12:u32{=0x0063e890,0x0063e31c}, 8*4/12:u32{=0,0x1111,0x2222}}@heap, 0xb98:u32{=0xffffffff,0xffffffff,0}}}) -> i32; "
+         "gfields={0x00a05c28:u32{=0}, 0x00a05c30:u32{=0}}; files={*!:empty}; wall=1800")

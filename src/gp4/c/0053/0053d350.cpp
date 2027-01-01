@@ -173,4 +173,4 @@ finish:
     r->ebp = c.ebp;
     r->eflags = c.eflags;
 }
-GP4_IMPL(0x0053d350, Menu_RunLoop, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x0053d350, Menu_RunLoop, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x0082fd34:ptr[0x40]:{0:nptr[0x40]:{0:nptr[0x40]:{0:u32{=0}, 0x1e:u8{=0,2,3,2}}, 0x1e:u8{=0,2,3,2}}, 0x14:u32, 0x24:u32{=0,0x0054e232}}, 0x007aafd3:u8{=0xff,0xff,0}, 0x007aafe0:u8{=0,0,0xff}, 0x007aafda:u8{=0,0,1}, 0x007ab020:u8{=0,1,2,3}, 0x0081e4f8:u8{=0,1,2}}; stop=150; model=0x500080+0x5016c0+0x53c374+0x53c4f0+0x53c8c8+0x53d4f9+0x53de6f+0x53df39+0x53e0e2+0x53edec+0x53ee17+0x54032a+0x54a2c3+0x54a7da+0x54a894+0x54ac83+0x54ac8b+0x54b056+0x54e232+0x5ae990")

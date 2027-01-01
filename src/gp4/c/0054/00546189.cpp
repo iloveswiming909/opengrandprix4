@@ -25,4 +25,4 @@ void __cdecl Print_SegmentLeft_ESI(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x00546189, Print_SegmentLeft_ESI, "regs(esi:ptr[0x200]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cursor_00545f09+surf_0054654a; emu=skip:win32 TextOutA")
+GP4_IMPL(0x00546189, Print_SegmentLeft_ESI, "regs(ebp:u32, edi:u32, edx:u32, ecx:u32, ebx:u32, eax:u32, esi:ptr[0x200]:bytes) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cursor_00545f09+surf_0054654a; model=0x5083c0+0x54654a; gfields={0x007ab53c:u8{=0,1}}")

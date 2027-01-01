@@ -64,4 +64,4 @@ void __cdecl Frame_PaceAndPresent(gp4::Regs* r) {
     r->ebp = 0x10000u;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x00521229, Frame_PaceAndPresent, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x007aafd4:u8{=0,1}, 0x007ab020:u8{=0,1,2}, 0x007a8df8:u8{=0xff,0,1}, 0x007ad869:u8{=0,1}, 0x007ad8b8:i32{=0,1,2,0x10,0x100,0x4000}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x00521229, Frame_PaceAndPresent, "regs() -> (eax, edx, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x007aafd4:u8{=0,1}, 0x007ab020:u8{=0,1,2}, 0x007a8df8:u8{=0xff,0,1}, 0x007ad869:u8{=0,1}, 0x007ad8b8:i32{=0,1,2,0x10,0x100,0x4000}}; model=0x510037+0x51d1a8")

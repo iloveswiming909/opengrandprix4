@@ -47,4 +47,4 @@ void __cdecl FUN_0052c3e6(gp4::Regs* r) {
     c.edx = 2u;
     *r = c;
 }
-GP4_IMPL(0x0052c3e6, FUN_0052c3e6, "regs(eax:u32, edx:u32{=2,2,0,1,3}, esi:ptr[0x40]:layout=mitem1_0052d5f8) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0052d5f8; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0052c3e6, FUN_0052c3e6, "regs(eax:u32, edx:u32{=2,2,0,1,3}, esi:ptr[0x40]:layout=mitem1_0052d5f8) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0052d5f8; model=0x52b96d+0x52bae5+0x52d5f8+0x52e131+0x53c8c8; gfields={0x0081d615:u8[0..2]}")

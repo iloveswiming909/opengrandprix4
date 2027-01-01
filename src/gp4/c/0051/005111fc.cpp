@@ -88,4 +88,4 @@ void __cdecl Session_RunPreSessionWeatherMenu_CF(gp4::Regs* r) {
     r->eax = eax;
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x005111fc, Session_RunPreSessionWeatherMenu_CF, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32")
+GP4_IMPL(0x005111fc, Session_RunPreSessionWeatherMenu_CF, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32; model=0x5112a6+0x531f9c")

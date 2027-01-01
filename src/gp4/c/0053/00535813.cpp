@@ -47,4 +47,4 @@ void __cdecl Savegame_MenuLoad_LocalOrLinked(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x00535813, Savegame_MenuLoad_LocalOrLinked, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x007aafd3:u8{=0,0xff}, 0x00a562e9:u8{=0}, 0x00835846*0x400/4:ptr[64]:layout=msgtxt_00536920, 0x00b2cefc:u32{=0,1}, 0x00b2cf04:u32{=0,0x1234}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x00535813, Savegame_MenuLoad_LocalOrLinked, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x007aafd3:u8{=0,0xff}, 0x00a562e9:u8{=0}, 0x00835846*0x400/4:ptr[64]:layout=msgtxt_00536920, 0x00b2cefc:u32{=0,1}, 0x00b2cf04:u32{=0,0x1234}}; model=0x53584b+0x5358c8")

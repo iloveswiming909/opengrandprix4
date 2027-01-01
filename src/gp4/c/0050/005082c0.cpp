@@ -34,4 +34,4 @@ int __cdecl FUN_005082c0() {
     GP4_IAT(DeleteDC_t, 0x005f00b8)(g_hPrint_DC);
     return ended;
 }
-GP4_IMPL(0x005082c0, FUN_005082c0, "cdecl() -> i32; globals=fuzz:i32; emu=skip:win32 EndPage+EndDoc+DeleteObject+DeleteDC")
+GP4_IMPL(0x005082c0, FUN_005082c0, "cdecl() -> i32; globals=fuzz:i32")

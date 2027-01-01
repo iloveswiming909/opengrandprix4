@@ -34,4 +34,4 @@ void __fastcall Video_Close(Unknown_005da520* self, void* /*edx*/) {
     }
     self->Texture08 = nullptr;
 }
-GP4_IMPL(0x005da520, Video_Close, "thiscall(ptr[0x100]:{0:u32{=0,1}, 4:nptr[16]:com=IDirect3DVertexBuffer8, 8:nptr[16]:com=IDirect3DTexture8}) -> void; globals=layout=d3ddev_00b2e808; emu=skip:win32 _BinkClose@4")
+GP4_IMPL(0x005da520, Video_Close, "thiscall(ptr[0x100]:{0:nptr[0x20]:{0:u32{=320,640}, 4:u32{=240,480}, 8:u32[1..400], 0xc:u32[1..40], 0x10:u32[0..40], 0x14:u32{=25}, 0x18:u32{=1}}, 4:nptr[16]:com=IDirect3DVertexBuffer8, 8:nptr[16]:com=IDirect3DTexture8}) -> void; globals=layout=d3ddev_00b2e808")

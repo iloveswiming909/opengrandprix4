@@ -25,4 +25,4 @@ void __fastcall FUN_00482cb0(Unknown_00482cb0* self, void* /*edx*/) {
         self->GdiObject40490 = nullptr;
     }
 }
-GP4_IMPL(0x00482cb0, FUN_00482cb0, "thiscall(ptr[0x404c0]:bytes) -> void; emu=skip:win32 DeleteObject")
+GP4_IMPL(0x00482cb0, FUN_00482cb0, "thiscall(ptr[0x404c0]:{*bytes, 0x40490:u32{=0,0x1234}}) -> void")

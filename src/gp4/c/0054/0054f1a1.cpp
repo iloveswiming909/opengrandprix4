@@ -54,4 +54,4 @@ restart:
     }
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub32(flag, 1u));
 }
-GP4_IMPL(0x0054f1a1, TrackSelect_RunMenuLoopWithTrackMap, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=layout=trk_007ad894; gfields={0x0066b2d8:u32{=0}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0054f1a1, TrackSelect_RunMenuLoopWithTrackMap, "regs() -> (eax, cf, pf, af, zf, sf, of); globals=layout=trk_007ad894; gfields={0x0066b2d8:u32{=0}}; model=0x53c8af+0x53d350+0x54faff+0x54fb87")

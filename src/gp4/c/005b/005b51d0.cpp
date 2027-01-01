@@ -18,4 +18,4 @@ void __cdecl FUN_005b51d0() {
         GP4_GLOBAL(uint8_t, 0x00b2dcf8) = 1;
     }
 }
-GP4_IMPL(0x005b51d0, FUN_005b51d0, "cdecl() -> void; globals=layout=d3ddev_00b2e808; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x005b51d0, FUN_005b51d0, "cdecl() -> void; globals=layout=d3ddev_00b2e808")

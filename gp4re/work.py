@@ -317,6 +317,25 @@ MODULES = REPO / "prompts" / "modules"
 _DX = re.compile(r"(?i)d3d|dinput|dsound|directinput|directsound")
 
 
+def modelled_callees(con, addr: int) -> list[int]:
+    """The callees with a contract in specs/callee_models.json that this function's call tree reaches
+    first: the ones its spec should name in model=."""
+    try:
+        from .calleemodel import FILE
+        known = {int(a, 16) for a in json.loads(FILE.read_text(encoding="utf-8"))["callees"]}
+    except (OSError, ValueError, KeyError):
+        return []
+    seen, todo, hit = {addr}, [addr], set()
+    while todo:
+        for (d,) in con.execute("SELECT dst FROM edges WHERE src=?", (todo.pop(),)):
+            if d in known:
+                hit.add(d)
+            elif d not in seen:
+                seen.add(d)
+                todo.append(d)
+    return sorted(hit - {addr})
+
+
 def modules_for(con, f) -> list[str]:
     """The protocol modules (prompts/modules/<name>.md) a function needs, from its traits. The
     worker core (.claude/agents/gp4-worker.md) covers everything else."""
@@ -342,6 +361,8 @@ def modules_for(con, f) -> list[str]:
         out.append("sim")
     if f["style"] == "thiscall" or region.startswith(("R2", "R5")):
         out.append("cpp")
+    if modelled_callees(con, addr):
+        out.append("models")
     if region.startswith("R3") or has_jt:
         out.append("r3")
     if region.startswith("R5"):
@@ -603,6 +624,15 @@ def packet(con, addr: int, full_asm: bool = False, seen: set | None = None) -> s
     seen = set() if seen is None else seen
     mods = modules_for(con, f)
     L.append("--- protocol modules for this function: " + (", ".join(mods) or "none (the core covers it)"))
+    if "models" in mods:
+        reach = modelled_callees(con, addr)
+        if len(reach) <= 32:
+            L.append("--- callees that cannot run in the emulator: add this to the spec: model=" +
+                     "+".join(f"{a:#x}" for a in reach))
+        state = REPO / "build" / "scratch" / f"{addr:08x}" / "state.cpp"
+        if state.exists() and (spec := _IMPL_SPEC.search(state.read_text(encoding="utf-8", errors="replace"))):
+            L.append(f"--- tested start state: the original runs with this spec (build/scratch/{addr:08x}/state.cpp); keep "
+                     "it and add what the body needs: " + " ".join(spec[2].split()))
     for m in mods:
         if m in seen:
             L.append(f"--- protocol module: {m} (printed above)")
@@ -981,7 +1011,9 @@ def status(con) -> dict:
         if r["kind"] == "game":
             by_track[r["track"]][r["state"]] += 1
             by_region[(r["region"] or "?").split("-")[0]][r["state"]] += 1
-    game_bytes = con.execute("SELECT SUM(size) FROM functions WHERE kind='game'").fetchone()[0] or 1
+    # excluded rows (libraries, false starts, data, funclets of accepted functions) are not GP4 functions to recover
+    game_bytes = con.execute("SELECT SUM(f.size) FROM functions f JOIN ledger l USING(addr) WHERE f.kind='game' "
+                             "AND l.state != 'excluded'").fetchone()[0] or 1
     done_bytes = sum(bytes_state[s] for s in DONE)
     return {
         "functions": sum(by_state.values()), "by_state": dict(by_state),
@@ -1059,4 +1091,9 @@ def export(con) -> list[str]:
     for r in con.execute("SELECT addr, end_addr, size, kind, region FROM functions ORDER BY addr"):
         fn.append(f"{hx(r['addr'])}\t{hx(r['end_addr'])}\t{r['size']}\t{r['kind'] or ''}\t{r['region'] or ''}")
     (pd / "functions.tsv").write_text("\n".join(fn) + "\n", newline="\n")
-    return ["progress/report.json", "progress/symbols.txt", "progress/ledger.txt", "progress/functions.tsv"]
+    # why each excluded row is left out: ledger.txt holds only states, and tools/seed_ledger.py needs the reasons
+    ex = ["addr\treason"] + [f"0x{a:08x}\t{' '.join((w or '').split())}" for a, w in con.execute(
+        "SELECT addr, why FROM ledger WHERE state='excluded' ORDER BY addr")]
+    (pd / "exclusions.tsv").write_text("\n".join(ex) + "\n", encoding="utf-8", newline="\n")
+    return ["progress/report.json", "progress/symbols.txt", "progress/ledger.txt", "progress/functions.tsv",
+            "progress/exclusions.tsv"]

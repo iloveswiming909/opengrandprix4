@@ -44,4 +44,4 @@ void __cdecl FileDlg_Item_DriveList_Handler(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, flags);
 }
-GP4_IMPL(0x0052f310, FileDlg_Item_DriveList_Handler, "regs(edx:u32{=2,5,6,0,1,3,7}, esi:ptr[0x40]:layout=mitem1_0052d5f8) -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0052d5f8+drives_0082474b+kind_0052f44d+letters_0052f429")
+GP4_IMPL(0x0052f310, FileDlg_Item_DriveList_Handler, "regs(edx:u32{=2,5,6,0,1,3,7}, esi:ptr[0x40]:layout=mitem1_0052d5f8) -> (edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0052d5f8+drives_0082474b+kind_0052f44d+letters_0052f429; model=0x52d5f8+0x52f408+0x52f44d+0x52f4b8")

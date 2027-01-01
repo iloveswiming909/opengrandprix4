@@ -42,4 +42,4 @@ void __cdecl NetMsg_ExchangePauseState(gp4::Regs* r) {
 // Spec: recv_00445423 (last) adds the link-session byte [0x7aafd3] = 0xff cases in which 0x00445423 enters the
 // DirectPlay receive (external): the clc return of 0x004452a0 and its CF=1 return with the link still up
 // (length 0) exist only there.
-GP4_IMPL(0x0044535c, NetMsg_ExchangePauseState, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0040fa01+stream_0062d1a0+state_0044535c+recv_00445423")
+GP4_IMPL(0x0044535c, NetMsg_ExchangePauseState, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0040fa01+stream_0062d1a0+state_0044535c+recv_00445423; model=0x444c3c+0x4452a0+0x4453d1+0x445483+0x51f0c7")

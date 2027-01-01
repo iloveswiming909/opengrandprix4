@@ -49,4 +49,4 @@ int __stdcall FUN_004d59a0(int, int, int, int, int, int, int) {
     }
     return 0;
 }
-GP4_IMPL(0x004d59a0, FUN_004d59a0, "stdcall(i32, i32, i32, i32, i32, i32, i32) -> i32; emu=skip:win32 RegOpenKeyExA")
+GP4_IMPL(0x004d59a0, FUN_004d59a0, "stdcall(i32, i32, i32, i32, i32, i32, i32) -> i32")

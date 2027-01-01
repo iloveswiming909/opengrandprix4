@@ -27,4 +27,4 @@ void __cdecl PrintCtrl_PlainTextLeft_ESI(gp4::Regs* r) {
     gp4::call_regs(0x00546154, c);
     *r = c;
 }
-GP4_IMPL(0x0054611f, PrintCtrl_PlainTextLeft_ESI, "regs(esi:ptr[0x200]:bytes) -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cursor_00545f09+surf_0054654a; emu=skip:win32 TextOutA")
+GP4_IMPL(0x0054611f, PrintCtrl_PlainTextLeft_ESI, "regs(esi:ptr[0x200]:bytes) -> (eax, ecx, edx, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cursor_00545f09+surf_0054654a; model=0x5083c0; gfields={0x007ab53c:u8{=0,0,1}}")

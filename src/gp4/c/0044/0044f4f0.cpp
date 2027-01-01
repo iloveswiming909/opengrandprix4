@@ -56,4 +56,4 @@ void __cdecl SetTextureBasePath(gp4::Regs* r, const char* path) {
         r->ecx = static_cast<uint32_t>(len);
     }
 }
-GP4_IMPL(0x0044f4f0, SetTextureBasePath, "regs(ecx:ptr[0x300]:bytes, edx:u32, arg0:ptr[0x20]:u8{0x41,0x61,0x5c,0x2e,0,0x3a}) -> (eax, ecx, edx); pop=4; emu=skip:win32 GetFullPathNameA")
+GP4_IMPL(0x0044f4f0, SetTextureBasePath, "regs(ecx:ptr[0x300]:bytes, edx:u32, arg0:ptr[0x20]:{0:u8{=0x41,0x41,0x2e,0x5c}, 1:u8{=0x3a,0x42,0x2e}, 2:u8{=0x5c,0x41,0}, 3*6/2:u8{=0x41,0x42,0x2e,0}, 4*6/2:u8{=0x41,0x5c,0x2e,0}, 15:u8{=0}}) -> (eax, ecx, edx); pop=4; model=0x46aee0")

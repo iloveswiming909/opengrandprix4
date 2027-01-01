@@ -28,4 +28,4 @@ void __cdecl NetLink_LeaveBusySection(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x0054ad3c, NetLink_LeaveBusySection, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0054b978+mode_007aafd3; gfields={0x007aafd3:u8{=0,0xff,0xff,0xff}, 0x007aafda:u8{=0,1,1,2}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0054ad3c, NetLink_LeaveBusySection, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_0054b978+mode_007aafd3; gfields={0x007aafd3:u8{=0,0xff,0xff,0xff}, 0x007aafda:u8{=0,1,1,2}}; model=0x54a2c3+0x54a848")

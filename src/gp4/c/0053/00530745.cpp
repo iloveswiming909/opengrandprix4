@@ -26,4 +26,4 @@ void __cdecl GfxLink_TransferFrameRateToPartner(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x00530745, GfxLink_TransferFrameRateToPartner, "regs(eax:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sel_00531859; gfields={0x007aafd3:u8{=0xff}, 0x007ab1a0:u8{=0xff,0,1,2}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x00530745, GfxLink_TransferFrameRateToPartner, "regs(eax:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=sel_00531859; gfields={0x007aafd3:u8{=0xff}, 0x007ab1a0:u8{=0xff,0,1,2}}; model=0x54b10c")

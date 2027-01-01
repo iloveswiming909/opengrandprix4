@@ -220,7 +220,13 @@ def device_state(model, this, a, ok):
     n = a[0]
     if n > 0x1000:
         return E_INVALIDARG
-    model.put(a[1], model.rng.randbytes(n))
+    data = bytearray(model.rng.randbytes(n))
+    if n == 0x50 and model.rng.randrange(2):   # DIJOYSTATE as a driver fills it: hats centred or at an angle, buttons up or down
+        for i in range(4):
+            angle = model.rng.choice((0xFFFFFFFF, 0xFFFFFFFF, 0, 4500, 9000, 13500, 18000, 22500, 27000, 31500))
+            data[0x20 + 4 * i:0x24 + 4 * i] = struct.pack("<I", angle)
+        data[0x30:0x50] = bytes(model.rng.choice((0, 0, 0x80)) for _ in range(32))
+    model.put(a[1], bytes(data))
 
 
 def device_data(model, this, a, ok):
@@ -233,7 +239,13 @@ def device_data(model, this, a, ok):
     if a[1] and n:
         if a[0] not in (16, 20) or n * a[0] > 0x1000:
             raise Unsupported("GetDeviceData with an unexpected object size")
-        model.put(a[1], model.rng.randbytes(n * a[0]))
+        raw = model.rng.randbytes(n * a[0])
+        if model.stubs._pinned("mouse"):       # DIMOFS_X, _Y, _Z, _BUTTON0.._2 with a movement or a button state
+            pick = model.stubs._pick
+            raw = b"".join(struct.pack("<Ii", ofs, pick(0, 0x80) if ofs >= 12 else pick(-240, -120, -3, 1, 7, 120, 360))
+                           + raw[i * a[0] + 8:(i + 1) * a[0]]
+                           for i, ofs in ((i, pick(0, 4, 8, 8, 8, 12, 13, 14)) for i in range(n)))
+        model.put(a[1], raw)
     model.put(a[2], struct.pack("<I", n))
     return DI_BUFFEROVERFLOW if model.rng.randrange(16) == 0 else None
 
@@ -257,6 +269,14 @@ def obj_instance(model, this, a, size):
     return (r.randbytes(16) + struct.pack("<3I", r.choice((0, 4, 8, 12, 0x30, 0x34)), r.getrandbits(32), r.getrandbits(32))
             + _ascii(f"Axis {r.randrange(8)}", 260) + struct.pack("<2I4HIHH", r.choice((0, 10000)), r.choice((0, 1, 100)),
                                                                   0, 0, 1, r.randrange(0x40), 0, 0, 0))
+
+
+def effect_info(model, this, a, size):
+    """DIEFFECTINFOA without its size: guid, type, static and dynamic parameters, name. DIEP_DIRECTION (0x40)
+    and DIEP_TYPESPECIFICPARAMS (0x100) come and go: callers ask for them."""
+    r = model.rng
+    return (model.read(a[1], 16) + struct.pack("<3I", r.choice((1, 3, 0x601)), 0x3EF, r.choice((0, 0x3EF, 0x100, 0x2EF, 0x40)))
+            + _ascii(f"Effect {r.randrange(8)}", 260))
 
 
 def enum_devices(model, this, a, ok):
@@ -286,6 +306,20 @@ def enum_objects(model, this, a, ok):
                                            "IDirectInputDevice8A::EnumObjects")
 
 
+def enum_effects(model, this, a, ok):
+    """EnumEffects(lpCallback, pvRef, dwEffType): 0..3 DIEFFECTINFOA records (0x124 bytes) with the names
+    drivers give their effects, one callback call each."""
+    if not ok:
+        return None
+    r = model.rng
+    ptrs = [model.stubs._alloc_bytes(
+        struct.pack("<I", 0x124) + r.randbytes(16) + struct.pack("<3I", r.choice((1, 3, 0x601)), 0x3EF, 0x3EF)
+        + _ascii(r.choice(("Raw Force", "Raw Force", "Constant", "Spring")), 260)) for _ in range(r.randrange(4))]
+    ret, caller_esp = model._cur_call
+    return model.stubs.start_callback_enum(ret, caller_esp, a[0], [(p, a[1]) for p in ptrs], S_OK,
+                                           "IDirectInputDevice8A::EnumEffects")
+
+
 DIRECTINPUT8 = IUNKNOWN + [
     M("CreateDevice", 3, ins=((0, 16),), eff=put_obj(1, "IDirectInputDevice8A"),
       fails=(DIERR_DEVICENOTREG, E_OUTOFMEMORY)),
@@ -313,8 +347,8 @@ DIDEVICE8 = IUNKNOWN + [
     M("RunControlPanel", 2), M("Initialize", 3, ins=((2, 16),)),
     M("CreateEffect", 4, ins=((0, 16), (1, dieffect_size((1, None)))), eff=put_obj(2, "IDirectInputEffect"),
       fails=(E_INVALIDARG, DIERR_NOTEXCLUSIVEACQUIRED, E_OUTOFMEMORY)),
-    M("EnumEffects", 3, unsupported=ENUM),
-    M("GetEffectInfo", 2, unsupported="GetEffectInfo results are not modelled"),
+    M("EnumEffects", 3, eff=enum_effects),
+    M("GetEffectInfo", 2, ins=((1, 16),), eff=put_sized(0, effect_info, 0x124, 0x124), fails=(DIERR_DEVICENOTREG, E_INVALIDARG), rate=3),
     M("GetForceFeedbackState", 1, eff=put_u32(0, lambda m, t, a: m.rng.getrandbits(32))),
     M("SendForceFeedbackCommand", 1),
     M("EnumCreatedEffectObjects", 3, unsupported=ENUM),

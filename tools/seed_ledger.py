@@ -11,12 +11,12 @@ snapshot it sets the ledger state through the gp4re db layer:
     ledger track follows the folder the source lives in (src/gp4/<track>/). A row the fresh
     analysis classified as library code and excluded is included again (kind 'game'), as
     `gp4re work include` does: the old ledger had it accepted, so it was GP4's own code.
-  - deferred / excluded: only rows that are todo now. Reasons were not exported, so `why`
-    names the snapshot. A row excluded now is left excluded.
+  - deferred / excluded: only rows that are todo now. An exclusion keeps its reason from
+    exclusions.tsv beside the snapshot; otherwise `why` names the snapshot. A row excluded now stays so.
 Rows that are not functions in the current analysis, and rows not in a todo/excluded state
 now, are reported and left alone. Nothing is re-verified: `gp4re regress` decides whether
 the seeded accepts still pass. What the snapshot cannot restore: names, goals, attempts,
-`best` (the replay sessions T1r verdicts ran on) and the reasons for deferring and excluding.
+`best` (the replay sessions T1r verdicts ran on) and the reasons for deferring.
 """
 import argparse
 import sqlite3
@@ -45,7 +45,16 @@ def read_snapshot(path: Path) -> list[tuple[int, str, str]]:
     return rows
 
 
-def plan(con, snap: list[tuple[int, str, str]], label: str) -> tuple[list[dict], Counter]:
+def read_reasons(path: Path) -> dict[int, str]:
+    """{addr: reason} from progress/exclusions.tsv, written by `gp4re export` beside the snapshot."""
+    if not path.exists():
+        return {}
+    rows = (ln.split("\t", 1) for ln in path.read_text(encoding="utf-8").splitlines()[1:])
+    return {int(r[0], 16): r[1] for r in rows if len(r) == 2 and r[1]}
+
+
+def plan(con, snap: list[tuple[int, str, str]], label: str,
+         reasons: dict[int, str] = {}) -> tuple[list[dict], Counter]:
     cur = {r["addr"]: r for r in con.execute(
         "SELECT l.addr, l.state, l.track, f.kind FROM ledger l JOIN functions f ON f.addr=l.addr")}
     changes, skipped = [], Counter()
@@ -77,7 +86,8 @@ def plan(con, snap: list[tuple[int, str, str]], label: str) -> tuple[list[dict],
                 skipped[f"{state}: now {now_state}, left alone"] += 1
             else:
                 changes.append({"addr": addr, "from": now_state, "to": state,
-                                "why": f"{state} in {label} (reason not exported)"})
+                                "why": (state == dbm.EXCLUDED and reasons.get(addr))
+                                or f"{state} in {label} (reason not exported)"})
         else:
             skipped[f"{state}: state not seeded"] += 1
     return changes, skipped
@@ -125,7 +135,7 @@ def main() -> None:
     label = Path(a.snapshot).as_posix()
     snap = read_snapshot(snap_path)
     con = dbm.connect()
-    changes, skipped = plan(con, snap, label)
+    changes, skipped = plan(con, snap, label, read_reasons(snap_path.parent / "exclusions.tsv"))
 
     print(f"snapshot {label}: {len(snap)} rows {dict(Counter(s for _, s, _ in snap))}")
     print(f"changes: {len(changes)}")

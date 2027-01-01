@@ -10,4 +10,4 @@ int32_t __stdcall FUN_005c7890(int32_t guidBase, int32_t unused) {
     int32_t hr = (int32_t)input->CreateDevice((const GUID_*)(guidBase + 4), (void*)0x00b47728, nullptr);
     return hr < 0 ? 1 : 0;
 }
-GP4_IMPL(0x005c7890, FUN_005c7890, "stdcall(i32, i32) -> i32; gfields={0x00b2e80c:ptr[16]:com=IDirectInput8A}")
+GP4_IMPL(0x005c7890, FUN_005c7890, "stdcall(ptr[0x20]:{4*4/4:u32}, i32) -> i32; gfields={0x00b2e80c:ptr[16]:com=IDirectInput8A}")

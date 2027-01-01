@@ -11,4 +11,4 @@ void __cdecl FUN_0051195c(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x007c2ea5) = 0u;
     gp4::call_regs(0x005118b5, *r);
 }
-GP4_IMPL(0x0051195c, FUN_0051195c, "regs(eax:u32, ecx:u32) -> (eax, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0051195c, FUN_0051195c, "regs(eax:u32, ecx:u32) -> (eax, ecx, cf, pf, af, zf, sf, of); globals=fuzz:i32; model=0x5118b5+0x513b74")

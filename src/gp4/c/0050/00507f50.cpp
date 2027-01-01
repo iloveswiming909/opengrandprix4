@@ -149,4 +149,4 @@ void __cdecl PrintGdi_MeasurePageCreateFontsAndPens(int mode) {
     }
     selectObject(g_hPrintDC, g_hPrint_PenBlack);
 }
-GP4_IMPL(0x00507f50, PrintGdi_MeasurePageCreateFontsAndPens, "cdecl(i32{=0,1,2}) -> void; gfields={0x00b1bfa4:u32{=0x1234,0x5678}, 0x00b1bfac:ptr[0x44]:{0x3c:u16{=1,2}}}; emu=skip:win32 GetDeviceCaps")
+GP4_IMPL(0x00507f50, PrintGdi_MeasurePageCreateFontsAndPens, "cdecl(i32{=0,1,2}) -> void; gfields={0x00b1bfa4:u32{=0x1234,0x5678}, 0x00b1bfac:ptr[0x44]:{0x3c:u16{=1,2}}}")

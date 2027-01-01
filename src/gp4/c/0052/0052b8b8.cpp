@@ -35,4 +35,4 @@ void __cdecl ControlSet_NetExchangeActive_A(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x0052b8b8, ControlSet_NetExchangeActive_A, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x007aafd3:u8{=0xff,0xff,0xfe,0}, 0x007ab1a0:u8{=0xff,0xff,0,1}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0052b8b8, ControlSet_NetExchangeActive_A, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x007aafd3:u8{=0xff,0xff,0xfe,0}, 0x007ab1a0:u8{=0xff,0xff,0,1}}; model=0x54b10c")

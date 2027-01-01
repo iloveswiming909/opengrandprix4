@@ -1,15 +1,19 @@
-## Now (2026-12-29, branch desktop/production-11)
+## Now (2027-01-01, branch desktop/production-11)
 
-Note `docs/SESSION-2026-12-27-desktop-p11.md`. Open items: `docs/ITEMS.tsv` (rows with lane `lead` are the lead's until the
-deferrals are cleared, owner 26 Dec). Checkpoint p11a: the 27 Dec full regress is triaged, liveness v20, file contents in specs
-(`files=`), the path, ini, heap, gdi32 and file-mapping models, the stack fill and per-path flags are merged. The unfinished
-functions went from 341 KB to about 151 KB; the cause table is in section 3 of the note. Next: Opus workers on the rest of the
-large functions; item 64 (accepted-runtime sources verified again without their skip); the owner's 30-minute capture run (steps
-in section 5 of the note); the full recheck needs three more nightlies.
+Checkpoint p11d: every queued function is accepted except 0x0053740d (62 bytes, owner's ruling). 99.996% of GP4's own code bytes. The
+denominator changed on 1 January: excluded rows (libraries, false starts, data) no longer count; the old figure would be 92.54%.
+Note: `docs/SESSION-2026-12-27-desktop-p11.md`, section 10. Open items: `docs/ITEMS.tsv` (63, 66, 71).
+
+Next: let the nightlies recheck everything against the changed gate (about four nights); then stronger proof for the weak accepts
+(note sections 9 and 10; item 63, AI ticks as real states); then the later parts of the definition of done: names and
+structures, and the standalone exe. Many accepts prove a caller against modelled callees, not the callees together.
 
 ## Open decisions (owner)
 
-- Deleting anything in `build/captures/`.
+- 0x0053740d: how to express a function that saves esp and a landing address.
+- Item 71: recover ten dead functions, or leave them out.
+- Deleting anything in `build/captures/` (drive C: has about 5 GB free, which is what a nightly needs).
+- The 30-minute capture run (steps: p11 note, section 5).
 
 ## For weekly review (lead rulings)
 

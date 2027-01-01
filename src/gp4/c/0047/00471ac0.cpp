@@ -17,4 +17,4 @@ int __fastcall FUN_00471ac0(Unknown_00471ac0* self, void* /*edx*/, void* out) {
     self->Failed00 = 1;
     return (int)self;
 }
-GP4_IMPL(0x00471ac0, FUN_00471ac0, "thiscall(ptr[0x100]:bytes, ptr[0x10]:bytes) -> i32")
+GP4_IMPL(0x00471ac0, FUN_00471ac0, "thiscall(ptr[0x100]:bytes, ptr[0x10]:bytes) -> i32; model=0x5dd16e")

@@ -226,4 +226,4 @@ int __fastcall FUN_004623a0(Unknown_004623a0* self, void* /*edx*/,
     } while (--remaining != 0);
     return 0;
 }
-GP4_IMPL(0x004623a0, FUN_004623a0, "thiscall(ptr[0x40]:{0x38:ptr[16]:com=IDirect3DCubeTexture8{w=4|8|16,h=4|8|16,fmt=0x31545844}}, ptr[0x14]:f32, i32, i32, f32{=0.5,1.0,0.0}, f32{=1.2,2.0,0.5}, f32{=0.7,0.0,1.0}, f32{=0.8,0.0,2.0}, f32{=0.2,0.0,1.0}, f32{=0.0,-1.0,0.5}, ptr[0x10]:{0x8:ptr[16]:com=IDirect3DDevice8}, i32{=0,1,2}) -> i32; maxinsn=1000000000; wall=3600; comfail=off:IDirect3DDevice8::GetDisplayMode")
+GP4_IMPL(0x004623a0, FUN_004623a0, "thiscall(ptr[0x40]:{0x38:ptr[16]:com=IDirect3DCubeTexture8{w=2|4|8,h=2|4|8,fmt=0x15|0x16|0x17|0x31545844|0x35545844}}, ptr[0x14]:f32, i32, i32, f32{=0.5,1.0,0.0}, f32{=1.2,2.0,0.5}, f32{=0.7,0.0,1.0}, f32{=0.8,0.0,2.0}, f32{=0.2,0.0,1.0}, f32{=0.0,-1.0,0.5}, ptr[0x10]:{0x8:ptr[16]:com=IDirect3DDevice8}, i32{=0,1,2}) -> i32; maxinsn=1000000000; wall=3600; comfail=off:IDirect3DDevice8::GetDisplayMode")

@@ -25,7 +25,14 @@ Grammar (whitespace-insensitive)::
                # original reads eax beyond that width (gp4re/retwidth.py)
     out     := eax|ebx|ecx|edx|esi|edi|ebp|st0..st7|cf|pf|af|zf|sf|of
     opt     := tol=<float> | cases=<n> | fpucw=<hex> | globals=keep|fuzz:<f32|f64|i32>|[fuzz:<k>+]layout=<name>[+<name>...]
-             | emu=skip:<reason> | maxinsn=<n> | seed=<n>
+             | emu=skip:<reason> | maxinsn=<n> | seed=<n> | env=<pin>[+<pin>] (dsound:usable, tick:wide; messages, mouse, noqpc, throw: gp4re/winstubs.py)
+             | stubcall=0x<addr>[+0x<addr>...]   # direct no-argument callee(s) return at once in both runs;
+               # only with lead evidence in specs/stubcalls.json for this target/callee pair: an output-only
+               # bridge/initialiser whose GPRs survive the call, with the memory effects the spec preloads
+               # or the target never reads stated in the source comment
+             | model=0x<addr>[+0x<addr>...]      # callee(s) that cannot run in the emulator (menu runner,
+               # link wait): both runs get seeded outcomes of the contract in specs/callee_models.json and
+               # their inputs are compared at each call (gp4re/calleemodel.py)
              | comfail=off[:<Method>[+<Method>...]]   # no injected COM failures (for the named methods
                # only, e.g. off:IDirect3DDevice8::CreateVertexBuffer or off:CreateVertexBuffer): for code that ignores an HRESULT and would
                # crash on a failed call (a failure is then outside the domain the original survives)
@@ -70,6 +77,7 @@ from dataclasses import dataclass, field
 
 GPRS = ("eax", "ebx", "ecx", "edx", "esi", "edi", "ebp")
 FLAG_BITS = {"cf": 0, "pf": 2, "af": 4, "zf": 6, "sf": 7, "of": 11}
+ENV_PINS = ("dsound:usable", "tick:wide", "messages", "mouse", "noqpc", "throw")
 INT_TYPES = {"i8": 1, "u8": 1, "i16": 2, "u16": 2, "i32": 4, "u32": 4}
 CONVS = ("cdecl", "stdcall", "thiscall", "fastcall", "regs")
 
@@ -88,7 +96,7 @@ class ArgType:
     nullable: bool = False   # nptr: null in about a quarter of the cases
     base: int = 0            # rec[base,stride,lo..hi]: value = base + k*stride
     stride: int = 0
-    ref: str = ""            # rel[reg,stride,lo..hi]: value = <earlier input reg> + k*stride
+    ref: str = ""            # rel[input,stride,lo..hi]: value = <earlier input reg/arg> + k*stride
     choices: tuple = ()      # u32{a,b,c}: drawn from the set in about 3/4 of the cases
     exclusive: bool = False  # u32{=a,b,c}: drawn only from the set (indexes, pointers)
     bias: int = 0            # ptr[N]+B: the value is buffer + B (a count kept at ptr-4, a biased base)
@@ -151,12 +159,14 @@ class Spec:
     globals: str = "keep"
     emu_skip: str | None = None
     maxinsn: int = 4_000_000          # per run; raise with maxinsn=<n> for long legitimate loops
+    stop: int = 0                     # a body that never returns: its run ends after this many modelled calls
     wall: int = 0                     # emu gate wall clock (s) for very heavy routines; 0 = config default
     seed: int = 0
     gfields: list = field(default_factory=list)   # [(addr, count, stride, ArgType)] from gfields={...}
     stackfill: int | None = None                  # stackfill=<byte>: every case's uninitialised locals hold it
     files: list = field(default_factory=list)     # [(glob, sure, content)] from files={...} (gp4re/filedata.py)
     corr: list = field(default_factory=list)      # [CorrRule] from corr={...}, applied after generation
+    env: str = ""                               # env=<machine-state pins>, +-separated
     comfail: object = True                        # True, False (comfail=off) or the set of methods that always
                                                   # succeed; `!<Method>` in the set always fails
     allocfail: int = 0                            # allocfail=<n>: one of the first n HeapAllocs fails in ~half the cases
@@ -169,6 +179,9 @@ class Spec:
     derive: int = 0                               # replay: derived entry states per session (0 = capture.DERIVE_MAX)
     replay_maxinsn: int = 0                       # replay: instruction budget per run on real states (0 = maxinsn)
     forward: tuple = (1, 1)                       # replay: (ticks, every) the parent runs forward when deriving
+    stubcalls: tuple[int, ...] = ()                 # stubcall=0x<addr>[+0x<addr>...]: no-argument callees
+    models: tuple[int, ...] = ()                    # model=0x<addr>[+0x<addr>...]: gp4re/calleemodel.py
+                                                    # replaced by an immediate register-preserving return
 
     @property
     def stack_args(self) -> list[Arg]:
@@ -322,11 +335,11 @@ def _type(tok: str) -> ArgType:
             raise SpecError(f"value set {tok!r} must be nonempty and fit its type")
         return ArgType(m.group(1), choices=vals, exclusive=bool(m.group(2)))
     num = r"(-?0x[0-9a-fA-F]+|-?\d+)"
-    m = re.fullmatch(rf"rel\[(e[abcd]x|esi|edi|ebp),{num},{num}\.\.{num}\]", tok)
-    if m:   # a register tied to an earlier input register (e.g. ebp = edi + k*0x160)
+    m = re.fullmatch(rf"rel\[(arg\d+|e[abcd]x|esi|edi|ebp),{num},{num}\.\.{num}\]", tok)
+    if m:   # tied to an earlier input register or stack argument (ebp = edi + k*0x160)
         stride, lo, hi = int(m.group(2), 0), int(m.group(3), 0), int(m.group(4), 0)
         if stride == 0 or lo > hi or abs(stride) * max(abs(lo), abs(hi)) > 0xFFFFFFFF:
-            raise SpecError("rel[reg,stride,lo..hi] needs a nonzero stride, lo <= hi and a 32-bit range")
+            raise SpecError("rel[input,stride,lo..hi] needs a nonzero stride, lo <= hi and a 32-bit range")
         return ArgType("rel", float(lo), float(hi), stride=stride, ref=m.group(1))
     m = re.fullmatch(r"(i8|u8|i16|u16|i32|u32|f32|f64)(?:\[([-+0-9.eExXa-fA-F]+)\.\.([-+0-9.eExXa-fA-F]+)\])?", tok)
     if not m:
@@ -347,7 +360,7 @@ def _type(tok: str) -> ArgType:
 
 
 def _width(t: ArgType) -> int:
-    return {"f32": 4, "f64": 8, "ptr": 4, "rec": 4, "vecpos": 4}.get(t.kind) or INT_TYPES[t.kind]
+    return {"f32": 4, "f64": 8, "ptr": 4, "rec": 4, "rel": 4, "vecpos": 4}.get(t.kind) or INT_TYPES[t.kind]
 
 
 def struct_fill(fill: str) -> tuple[str, list[tuple[int, int, int, ArgType]]]:
@@ -552,7 +565,9 @@ def parse(text: str) -> Spec:
         else:
             t = _type(a)
             if t.kind == "rel":
-                raise SpecError("rel[...] ties registers: only the regs convention supports it")
+                mrel = re.fullmatch(r"arg(\d+)", t.ref)
+                if not mrel or int(mrel.group(1)) >= len(args):
+                    raise SpecError("rel[argN,stride,lo..hi] must name an earlier stack argument")
             if t.kind == "vecpos":
                 _resolve_vecpos(t, args, conv)
             args.append(Arg(t))
@@ -628,6 +643,11 @@ def parse(text: str) -> Spec:
             spec.pop = int(v, 0)
             if conv != "regs" or not 0 <= spec.pop <= 0x400 or spec.pop % 4:
                 raise SpecError("pop=<bytes> (a multiple of 4, at most 0x400) is for the regs convention")
+        elif k == "env":
+            pins = v.split("+")
+            if not v or any(pin not in ENV_PINS for pin in pins) or len(set(pins)) != len(pins):
+                raise SpecError(f"env= supports {', '.join(ENV_PINS)}, +-separated")
+            spec.env = v
         elif k == "comfail":
             if v == "on":
                 spec.comfail = True
@@ -668,6 +688,26 @@ def parse(text: str) -> Spec:
             spec.allocfail = int(v, 0)
             if not 1 <= spec.allocfail <= 64:
                 raise SpecError("allocfail=<n> (one of the first n HeapAlloc calls fails) needs 1 <= n <= 64")
+        elif k == "stubcall":
+            parts = v.split("+")
+            if not 1 <= len(parts) <= 8 or any(not re.fullmatch(r"0[xX][0-9a-fA-F]+", x) for x in parts):
+                raise SpecError("stubcall=0x<addr>[+0x<addr>...] takes up to 8 hexadecimal addresses")
+            vals = tuple(int(x, 16) for x in parts)
+            if len(set(vals)) != len(vals) or any(not 0x400000 <= x < 0x10000000 for x in vals):
+                raise SpecError("stubcall addresses must be distinct image addresses")
+            spec.stubcalls = vals
+        elif k == "model":
+            parts = v.split("+")
+            if not 1 <= len(parts) <= 64 or any(not re.fullmatch(r"0[xX][0-9a-fA-F]+", x) for x in parts):
+                raise SpecError("model=0x<addr>[+0x<addr>...] takes up to 64 hexadecimal addresses")
+            vals = tuple(int(x, 16) for x in parts)
+            if len(set(vals)) != len(vals) or any(not 0x400000 <= x < 0x10000000 for x in vals):
+                raise SpecError("model addresses must be distinct image addresses")
+            spec.models = vals
+        elif k == "stop":
+            spec.stop = int(v)
+            if not 1 <= spec.stop <= 10000:
+                raise SpecError("stop=<n> (modelled calls after which a body that never returns is ended) must be 1..10000")
         elif k == "corr":
             spec.corr = _corr_rules(v)
         elif k == "stackfill":
@@ -687,6 +727,8 @@ def parse(text: str) -> Spec:
             raise SpecError(f"unknown option {k!r}")
     if not math.isfinite(spec.tol) or spec.tol < 0:
         raise SpecError("tolerance must be finite and nonnegative")
+    if spec.stop and not spec.models:
+        raise SpecError("stop=<n> counts modelled calls: it needs model=")
     if spec.cases <= 0 or spec.maxinsn <= 0:
         raise SpecError("case and instruction budgets must be positive")
     if spec.globals not in ("keep", "fuzz:f32", "fuzz:f64", "fuzz:i32") and             not re.fullmatch(r"(fuzz:(f32|f64|i32)\+)?layout=[A-Za-z0-9_-]+(\+[A-Za-z0-9_-]+)*", spec.globals):

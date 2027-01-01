@@ -16,4 +16,4 @@ void __cdecl Key_WaitForLowByte7Ah_Unreferenced(gp4::Regs* r) {
     r->eax = c.eax;
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(c.eax & 0xffu, 0x7au));
 }
-GP4_IMPL(0x0052d764, Key_WaitForLowByte7Ah_Unreferenced, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keyq_008245c0; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0052d764, Key_WaitForLowByte7Ah_Unreferenced, "regs(eax:u32) -> (eax, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=keyq_008245c0; model=0x52d70d; stop=200")

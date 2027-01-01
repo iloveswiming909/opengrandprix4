@@ -11,4 +11,4 @@ void __stdcall Print_MoveTo_Stack(int x, int y) {
         GP4_IAT(MoveToEx_t, 0x005f0044)(GP4_GLOBAL(void*, 0x00b1bfa4), x, y, nullptr);
     }
 }
-GP4_IMPL(0x005085e0, Print_MoveTo_Stack, "stdcall(i32, i32) -> void; globals=fuzz:i32; gfields={0x007ab53c:u8{=0,1}}; emu=skip:win32 MoveToEx")
+GP4_IMPL(0x005085e0, Print_MoveTo_Stack, "stdcall(i32, i32) -> void; globals=fuzz:i32; gfields={0x007ab53c:u8{=0,1}}")

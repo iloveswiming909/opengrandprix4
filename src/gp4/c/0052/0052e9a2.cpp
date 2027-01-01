@@ -67,4 +67,4 @@ void __cdecl FileInfo_ReadSelectedFileHeader(gp4::Regs* r) {
     gp4::call_regs(0x0053646a, c);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0052e9a2, FileInfo_ReadSelectedFileHeader, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=lower_00833e18+name_0082471a")
+GP4_IMPL(0x0052e9a2, FileInfo_ReadSelectedFileHeader, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=lower_00833e18+name_0082471a; model=0x52e976+0x52f578+0x53644d+0x53646a+0x5367a8+0x5a48f4")

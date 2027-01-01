@@ -47,4 +47,4 @@ void __cdecl WeatherMenu_RunForecastOnly_RetEAX(gp4::Regs* r) {
 
     *r = c;
 }
-GP4_IMPL(0x0052a2c4, WeatherMenu_RunForecastOnly_RetEAX, "regs(ebx:u32, ecx:u32, edx:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0052a2c4, WeatherMenu_RunForecastOnly_RetEAX, "regs(ebx:u32, ecx:u32, edx:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70; model=0x527f80+0x53c8af+0x53e4db; gfields={0x007ad898:u32{=0,1,2,3}, 0x007aafd3:u8{=0xff,0}}")

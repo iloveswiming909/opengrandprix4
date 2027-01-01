@@ -19,4 +19,4 @@ void __cdecl UI_ShowErrorBoxText_ESI_Unreferenced(gp4::Regs* r) {
     r->edi = saved;
     r->eax = (uint32_t)result;
 }
-GP4_IMPL(0x0054e233, UI_ShowErrorBoxText_ESI_Unreferenced, "regs(esi:u32) -> (eax, esi, edi); globals=fuzz:i32")
+GP4_IMPL(0x0054e233, UI_ShowErrorBoxText_ESI_Unreferenced, "regs(esi:u32) -> (eax, esi, edi); globals=fuzz:i32; model=0x54c257+0x54d1ad")

@@ -47,14 +47,15 @@ def main() -> None:
         regions[region or "?"][state][0] += n
         regions[region or "?"][state][1] += size or 0
     verified, pending = states.get("accepted", 0), states.get("accepted-runtime", 0)
+    pct = int(report["progress_pct"] * 100) / 100    # rounded down: 100% means nothing is open
     lines = [BEGIN, "",
-             " ".join([badge("code", f"{report['progress_pct']:.2f}%", "blue"),
+             " ".join([badge("code", f"{pct:.2f}%", "blue"),
                        badge("verified", f"{verified:,} functions", "brightgreen"),
                        badge("pending in-game", f"{pending:,}", "yellow"),
                        badge("deferred", f"{states.get('deferred', 0):,}", "orange"),
                        badge("todo", f"{states.get('todo', 0):,}", "lightgrey")]),
              "",
-             f"**{report['progress_pct']:.2f}%** of GP4.exe's game code ({report['accepted_bytes']:,} of "
+             f"**{pct:.2f}%** of GP4.exe's game code ({report['accepted_bytes']:,} of "
              f"{report['game_bytes']:,} bytes) is reconstructed and accepted: **{verified:,}** functions verified by "
              f"differential emulation, **{pending:,}** accepted pending the in-game check, "
              f"{states.get('deferred', 0):,} deferred with a recorded blocker, {states.get('todo', 0):,} still to do.",
@@ -79,7 +80,7 @@ def main() -> None:
     if start < 0 or end < 0:
         raise SystemExit(f"{readme} has no status markers")
     readme.write_text(text[:start] + "\n".join(lines) + text[end + len(END):], encoding="utf-8")
-    print(f"{readme.name} progress block updated: {report['progress_pct']:.2f}% code, "
+    print(f"{readme.name} progress block updated: {pct:.2f}% code, "
           f"{verified} verified, {pending} pending in-game")
 
 

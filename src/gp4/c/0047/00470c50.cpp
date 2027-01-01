@@ -70,11 +70,19 @@ int __fastcall FUN_00470c50(Unknown_00470c50* self, void* /*edx*/) {
     self->Field48 = result;
     return result;
 }
+// The engine (+0x4c), its texture manager and the owner of the render-texture atlas (+0x50) are one object
+// graph, as in the game: the corr rules tie the back links. The texture file exists but is empty.
 GP4_IMPL(0x00470c50, FUN_00470c50,
-         "thiscall(ptr[0xcc0]:{"
-         "0x4c:ptr[0x100]:{4:ptr[0x900]:{4:ptr[0x20]:{8:ptr[16]:com=IDirect3DDevice8}, 8:u32{=0}, "
-         "0x24:ptr[0x4000]:bytes, 0x30:u32{=0xffffffff}, 0x3c:u32{=0x1000}}}, "
-         "0x50:ptr[0x8f4]:{0xc:ptr[0x1000]:bytes, 4:ptr[0x20]:{4:ptr[0x900]:{4:ptr[0x20]:{8:ptr[16]:com=IDirect3DDevice8}, "
-         "8:u32{=0}, 0x24:ptr[0x4000]:bytes, 0x30:u32{=0xffffffff}, 0x3c:u32{=0x1000}}, "
-         "8:ptr[16]:com=IDirect3DDevice8}}}) -> i32; gfields={0x009fa95c:u32{=0,1}}; "
-         "emu=skip:win32 GetFullPathNameA")
+         "thiscall(ptr[0xcc0]:{0xcb4:u32{=32,64,100}, 0xcb8:u32{=32,64,100}, "
+         "0x4c:ptr[0x2500]:{8:ptr[16]:com=IDirect3DDevice8, 0x570:u32{=0xffffffff}, 4:ptr[0xba0]:{4:u32{=0}, "
+         "8:u32{=3}, 0x18:u32{=0,8}, 0x24:ptr[0x260]:{0*3/0x4c:u32{=0,1,2,3}, "
+         "0x004:ptr[0x10]:{0:u32{=0x415c3a43}, 4:u32{=0x31}}, 0x050:ptr[0x10]:{0:u32{=0x415c3a43}, 4:u32{=0x32}}, "
+         "0x09c:ptr[0x10]:{0:u32{=0x415c3a43}, 4:u32{=0x33}}}@heap, "
+         "0x28:ptr[0x300]:bytes@heap, 0x30:u32{=0xffffffff}, 0x34:u32{=0xffffffff,0xffffffff,0}, 0x3c:u32{=8}, 0x40:u32{=2,8}, "
+         "0x14b*8/1:u8{=0,0x41,0x42,0x5c,0x2e}, 0x14b:u8{=0,0x41,0x42}, 0x8ec:u8{=0,1,2,3}, 0x8f0:u32{=0x15,0x16}, 0x8f4:u32{=0x4b,0x50}, 0x8f8:u32{=1,2,3}, "
+         "0xb80:u32{=1,2,3}, 0xb90:ptr[0x80]:{0*4/12:u32{=0x0063e890,0x0063e31c}, 8*4/12:u32{=0,0x1111,0x2222}}@heap, 0xb98:u32{=0xffffffff,0xffffffff,0}}}, "
+         "0x50:ptr[0x118]:{4:u32{=0}, 8:u32[0..8], 0xc:ptr[0xe0]:bytes@heap, 0x10:u32{=1}, 0x14:ptr[0x20]:bytes@heap, "
+         "0x104:u8{=0,1}, 0x108:u32{=8}, 0x10c:u32{=8}, 0x110:ptr[0x100]:{0*16/1:u8{=0,0,0,1}}}}) -> i32; "
+         "corr={arg0+0x4c*+4*+4:copy_always[arg0+0x4c], arg0+0x50*+4:copy_always[arg0+0x4c]}; "
+         "gfields={0x009fa95c:u32{=0,1}, 0x00a05c28:u32{=0}, 0x00a05c30:u32{=0}}; "
+         "files={*!:empty}; comfail=off:IDirect3DVertexBuffer8::Lock+IDirect3DTexture8::GetSurfaceLevel; wall=1800")

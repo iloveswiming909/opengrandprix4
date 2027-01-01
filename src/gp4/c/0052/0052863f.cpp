@@ -22,4 +22,4 @@ void __cdecl NetLink_SignalDoneCmd0F(gp4::Regs* r) {
     gp4::call_regs(0x0054a2c3, c);
     *r = c;
 }
-GP4_IMPL(0x0052863f, NetLink_SignalDoneCmd0F, "regs(eax:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=mode_007aafd3; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0052863f, NetLink_SignalDoneCmd0F, "regs(eax:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=mode_007aafd3; model=0x54a2c3+0x54a848")

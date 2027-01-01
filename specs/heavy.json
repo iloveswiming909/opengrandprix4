@@ -54,5 +54,60 @@
   "cases": 2,
   "ni_cases": 0,
   "evidence": "Noise-map builder: five calls of the accepted heavy tile builder 0x00483660 with the immediates 1..5 (0x483179..0x4831c0), so tiles of exactly 32, 64, 128, 256 and 512 squared, then one sweep over the declared Rows (+0x80) by Cols (+0x84). Four cases did not finish in 40 minutes on a loaded machine (29 Dec). Inputs are only the object fields: the output pointer, Rows, Cols and the seed at +0x88 that 0x00483660 reads; its accepted entry above skips the hidden-input runs for the same reason. Rows and Cols of 520 pass the largest modulo (512). Lead, 29 Dec."
+ },
+ "0x0051b814": {
+  "cases": 2,
+  "ni_cases": 0,
+  "evidence": "Haze-table builder: four fixed phases, each an exact 0x100-entry loop ('cmp word [0x933a62],0x100') calling the accepted 0x0051ba4c; that callee is itself an exact four-level loop ('mov ecx,4; loop') around the accepted fixed 254-entry nearest-colour scan 0x0051b645. One valid original run is therefore 4096 nearest-colour scans; even two probe cases whose later divisors were zero took 111 s on 29 Dec, so the default 200 cases cannot fit the 3600 s wall. The only entry register input is the declared edx (the body writes only dl); eax, ecx, ebx, ebp, esi and edi are immediate or memory loads before use, no entry flags or stack bytes are read, and every other input is declared varied data or constant palette image data. The divisor bytes 0x933a66/67/68 must be nonzero because 0x0051baa8 uses them in idiv; the candidate domain pins them to nonzero values. Lead, 29 Dec."
+ },
+ "0x00553ec4": {
+  "cases": 2,
+  "ni_cases": 0,
+  "evidence": "Track-build clear: two byte loops with constant bounds, 0x866eb8..0x874e04 (0x553ecd cmp ebx,0x874e04) and 0x894240..0x9221c0 (0x553ede cmp ebx,0x9221c0), so every run writes exactly 638,668 zero bytes (about 2.5 million instructions). There is no branch on data, no call and no register, flag or stack input: ebx is loaded with a constant first. The declared input is only what the cleared memory held before."
+ },
+ "0x0048d600": {
+  "cases": 2,
+  "ni_cases": 1,
+  "evidence": "Car-model builder: the main loop runs for exactly 22 cars (0x48d80f cmp ebx,0x16 / 0x48d812 jb 0x48d743) and each car is one call of the accepted constructor 0x00485c50 (0x48d7d3), which loads its meshes and textures. The blocks after the loop are reached only when all 22 cars were built, so fewer cars cannot give the required coverage; one case takes about 12 minutes (2026-12-31)."
+ },
+ "0x004a9380": {
+  "cases": 4,
+  "ni_cases": 0,
+  "evidence": "Three calls of the accepted heavy texture upload 0x004a92c0 (0x4a9390, 0x4a93a6, 0x4a93bc), each a fixed 0x10000-pixel sweep, with no branch of its own. The two source tables and the three textures (format, or none) are the declared inputs."
+ },
+ "0x00497d10": {
+  "cases": 48,
+  "ni_cases": 1,
+  "evidence": "Race teardown: frees every object of the race in a fixed order; the loops run over fixed tables (cars, textures, drivers). One case takes about 9 seconds and the 200 cases half an hour (accepted 31 Dec with 200 of 200 valid cases); 48 cases keep the same coverage."
+ },
+ "0x00510cfc": {
+  "cases": 3,
+  "ni_cases": 1,
+  "evidence": "Builds the 64K colour table 0x006e2968: one loop of exactly 0x10000 rounds (cmp ecx, 0x10000 at 0x00510d67), each calling the nearest-colour scan 0x0051b645 (a callee model here); pushal/popal, no register read. Every block runs in each case."
+ },
+ "0x00550aab": {
+  "cases": 3,
+  "ni_cases": 1,
+  "evidence": "Builds the 256x256 table 0x00937e08: two nested loops of exactly 0x100 rounds (0x00550bc6, 0x00550bd3), each round calling the nearest-colour scan 0x0051b645 (a callee model here); pushal/popal, no register read. Every block runs in each case."
+ },
+ "0x0054c815": {
+  "cases": 2,
+  "ni_cases": 0,
+  "evidence": "Calls the benchmark body 0x0054c82f (a callee model here) exactly 400,000 times (0x0054c81a) between two timer calls: eight instructions, one path. Its register inputs, which only pass through the body, are all declared."
+ },
+ "0x0051c9cb": {
+  "cases": 3,
+  "ni_cases": 1,
+  "evidence": "Fills a 256x256 picture: two nested loops of exactly 0x100 rounds (0x0051c9e6, 0x0051c9f3), each calling 0x0051c977 (a callee model here). Only edx, the number of the picture, is read."
+ },
+ "0x00512c8d": {
+  "cases": 4,
+  "ni_cases": 1,
+  "evidence": "Copies the race state 0x0066d7a4..0x006975bc (171,544 bytes, always) to edi: one loop with a fixed end and one call, 0x0049efc0 (a callee model here). Every block runs in each case."
+ },
+ "0x004839d0": {
+  "cases": 12,
+  "ni_cases": 1,
+  "evidence": "Rescales a 512 x 512 bitmap byte by byte: both counts are immediates (mov ebx, 0x200; mov esi, 0x200), 262,144 rounds of 9 instructions, 2.4M instructions whenever the file is found with the right size and depth; 200 cases exceed the gate's time. The other paths (no file, another size or depth, a bitmap to delete first) are decided by the first four calls, and 12 seeds reach every block."
  }
 }

@@ -18,4 +18,4 @@ int __cdecl GfxCfg_ApplyMenuToggleBytesAndSave() {
     gp4::cdecl_<0x00478950, int>();
     return gp4::cdecl_<0x004b2cc0, int>(0, 0, 0);
 }
-GP4_IMPL(0x00478120, GfxCfg_ApplyMenuToggleBytesAndSave, "cdecl() -> i32; gfields={0x00a662b8:u32{=0,1}, 0x007ad835:u8{=0,1}, 0x007ad836:u8{=0,1}, 0x007ad837:u8{=0,1}, 0x007ad838:u8{=0,1}, 0x007ad839:u8{=0,1}, 0x007ad83a:u8{=0,1}}")
+GP4_IMPL(0x00478120, GfxCfg_ApplyMenuToggleBytesAndSave, "cdecl() -> i32; gfields={0x00a662b8:u32{=0,1}, 0x007ad835:u8{=0,1}, 0x007ad836:u8{=0,1}, 0x007ad837:u8{=0,1}, 0x007ad838:u8{=0,1}, 0x007ad839:u8{=0,1}, 0x007ad83a:u8{=0,1}}; maxinsn=100000000; wall=3600")

@@ -9,4 +9,4 @@
 void __cdecl Menu_Op69_SeasonComplete(gp4::Regs* r) {
     gp4::call_regs(0x00546a8c, *r);
 }
-GP4_IMPL(0x005335a6, Menu_Op69_SeasonComplete, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x005335a6, Menu_Op69_SeasonComplete, "regs(ebp:u32, edi:u32, esi:u32, edx:u32, ecx:u32, ebx:u32, eax:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; model=0x546a8c")

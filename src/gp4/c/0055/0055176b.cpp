@@ -20,4 +20,4 @@ void __cdecl Frame_RenderRaceFrameAndRain(gp4::Regs* r) {
     gp4::call_regs(0x005501ae, c);
     *r = c;
 }
-GP4_IMPL(0x0055176b, Frame_RenderRaceFrameAndRain, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=box_00550798")
+GP4_IMPL(0x0055176b, Frame_RenderRaceFrameAndRain, "regs(ebp:u32, edi:u32, esi:u32, edx:u32, ecx:u32, ebx:u32, eax:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=box_00550798; model=0x4a60c0+0x510bf3+0x5501ae")

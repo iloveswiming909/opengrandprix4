@@ -88,4 +88,4 @@ void __cdecl BmpBank_LoadBitmapToCache_EAX_CF(gp4::Regs* r) {
     r->edi = c.edi;
     r->eflags = gp4::flags::merge(r->eflags, (flags & ~1u) | carry);
 }
-GP4_IMPL(0x00527dee, BmpBank_LoadBitmapToCache_EAX_CF, "regs(eax:u32[0..16]) -> (esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=frames_008174f8+slots_005388ed+slot8_005388ba+cells_00527eae+pool_005387dc+serial_005387dc; emu=skip:win32 SetFilePointer")
+GP4_IMPL(0x00527dee, BmpBank_LoadBitmapToCache_EAX_CF, "regs(eax:u32[0..16]) -> (esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=frames_008174f8+slots_005388ed+slot8_005388ba+cells_00527eae+pool_005387dc+serial_005387dc; model=0x53888e+0x5387d6+0x5388ba; gfields={0x00817508*17/0x18:u32[1..128], 0x0081750c*17/0x18:u32[0..64], 0x0081ea28:u32{=0x3000,0x3004,0x3008}, 0x0081cd90:u8{=1,1,1,1,1,0}, 0x008174f4:u32{=17,17,17,5}, 0x0081c0b8*17/4:u32{=0,0,1,5}}")

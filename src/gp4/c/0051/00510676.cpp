@@ -19,4 +19,4 @@ void __cdecl ViewBridge_SetProjectionFromLive(gp4::Regs* r) {
     gp4::call_regs(0x00493aa0, c);
     *r = c;
 }
-GP4_IMPL(0x00510676, ViewBridge_SetProjectionFromLive, "regs(ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 GetAsyncKeyState")
+GP4_IMPL(0x00510676, ViewBridge_SetProjectionFromLive, "regs(ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; model=0x493aa0")

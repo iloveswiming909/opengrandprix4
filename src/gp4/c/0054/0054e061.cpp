@@ -22,4 +22,4 @@ void __cdecl XInput_RedrawBoxAndWaitFrame(gp4::Regs* r) {
     gp4::call_regs(0x00549e2c, c);
     *r = c;
 }
-GP4_IMPL(0x0054e061, XInput_RedrawBoxAndWaitFrame, "regs(edx:u32, esi:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=text_0054e12a+log_004fd730+list_00549db9; gfields={0x00838c14:ptr[0x10]:u32{=0xa20000,0xa20004,0xa20010,0xa20020,0xa20030}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0054e061, XInput_RedrawBoxAndWaitFrame, "regs(edx:u32, esi:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=text_0054e12a+log_004fd730+list_00549db9; gfields={0x00838c14:ptr[0x10]:u32{=0xa20000,0xa20004,0xa20010,0xa20020,0xa20030}}")

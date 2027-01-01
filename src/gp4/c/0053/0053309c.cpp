@@ -17,4 +17,4 @@ void __cdecl Menu_ReviewPerformance_RunInBusySection(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x0053309c, Menu_ReviewPerformance_RunInBusySection, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_007aafd3; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0053309c, Menu_ReviewPerformance_RunInBusySection, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_007aafd3; model=0x5330b0+0x54acd3+0x54ad3c")

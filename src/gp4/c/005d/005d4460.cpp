@@ -5,4 +5,4 @@
 void __fastcall FUN_005d4460(void* self, void* /*edx*/, int32_t value) {
     gp4::thiscall_<0x005da750, void>((uint8_t*)self + 0xe0, value);
 }
-GP4_IMPL(0x005d4460, FUN_005d4460, "thiscall(ptr[0x140]:bytes, i32) -> void")
+GP4_IMPL(0x005d4460, FUN_005d4460, "thiscall(ptr[0x140]:bytes, i32) -> void; model=0x5da750")

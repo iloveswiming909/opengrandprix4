@@ -188,6 +188,7 @@ class DsoundEnumerateStubTests(unittest.TestCase):
         self.assertEqual(ctx, 0xC7C7)
         self.assertEqual(uc.mem_read(desc, 21), b"Primary Sound Driver\0")
         self.assertEqual(uc.mem_read(module, 1), b"\0")
+        self.assertFalse(s.dsound_usable)
 
     def test_extra_devices_get_guid_and_module(self):
         uc, s = fresh()
@@ -199,6 +200,7 @@ class DsoundEnumerateStubTests(unittest.TestCase):
             self.assertGreaterEqual(guid, HEAP_BASE)         # a stub-heap GUID, stays mapped
             self.assertEqual(uc.mem_read(desc, 15), f"Sound Device {i}\0".encode())
             self.assertEqual(uc.mem_read(module, 11), f"dsdrv{i}.dll\0".encode())
+        self.assertTrue(s.dsound_usable)
 
     def test_no_driver_fails_without_callbacks(self):
         uc, s = fresh()
@@ -208,6 +210,30 @@ class DsoundEnumerateStubTests(unittest.TestCase):
         self.assertEqual(uc.regs[X.UC_X86_REG_EAX], DSERR_NODRIVER)
         self.assertEqual(uc.regs[X.UC_X86_REG_EIP], RET)
         self.assertEqual(s.log, [("#2", CB, 0xC7C7)])
+        self.assertFalse(s.dsound_usable)
+
+    def test_usable_pin_forces_a_real_device(self):
+        uc, s = fresh()
+        s.env_pin = "dsound:usable"
+        s.rng = SeqRng([0])                                  # primary + one device even on the failure draw
+        enum_via_call(s, "dsound.dll!#2", (CB, 0xC7C7))
+        frame = s._cb_stack[0]
+        self.assertEqual(len(frame["items"]), 2)
+        self.assertTrue(s.dsound_usable)
+        self.assertEqual(uc.mem_read(frame["items"][1][1], 15), b"Sound Device 1\0")
+        self.assertEqual(parse("cdecl() -> void; env=dsound:usable").env, "dsound:usable")
+
+    def test_wide_tick_pin_combines_with_dsound_and_broadens_the_clock(self):
+        uc, s = fresh()
+        s.env_pin = "dsound:usable+tick:wide"
+        s.seed = 4
+        s.rng = SeqRng([0])
+        before = s.clock
+        self.assertEqual((s.tick()[0] - before) & 0xFFFFFFFF, 4000)
+        self.assertEqual(parse("cdecl() -> void; env=dsound:usable+tick:wide").env,
+                         "dsound:usable+tick:wide")
+        self.assertEqual(parse("cdecl() -> void; env=tick:wide+dsound:usable").env,
+                         "tick:wide+dsound:usable")
 
     def test_null_callback_is_an_immediate_success(self):
         uc, s = fresh()

@@ -281,6 +281,29 @@ class MeshAttributeTableTests(unittest.TestCase):
         self.assertEqual(self.r.method(self.mesh, "ID3DXMesh", "UnlockAttributeBuffer"), 0)
 
 
+class DisplayModeTests(unittest.TestCase):
+    def setUp(self):
+        self.r = Rig()
+        self.r.reset(7)
+
+    def test_display_mode_outputs_are_deterministic_on_injected_failure(self):
+        cases = (
+            ("IDirect3D8", self.r.s.com.new("IDirect3D8"), "EnumAdapterModes", (0, 0), "!EnumAdapterModes"),
+            ("IDirect3D8", self.r.s.com.new("IDirect3D8"), "GetAdapterDisplayMode", (0,), "!GetAdapterDisplayMode"),
+            ("IDirect3DDevice8", self.r.s.com.new("IDirect3DDevice8"), "GetDisplayMode", (), "!GetDisplayMode"),
+        )
+        for iface, obj, name, args, forced in cases:
+            with self.subTest(name=name):
+                out = self.r.data(bytes([0x79]) * 16)
+                self.r.s.com.failures = {forced}
+                hr = self.r.method(obj, iface, name, *args, out)
+                self.assertNotEqual(hr, 0)
+                width, height, refresh, fmt = struct.unpack("<4I", self.r.uc.mem_read(out, 16))
+                self.assertIn((width, height), ((640, 480), (800, 600), (1024, 768), (1280, 1024), (1600, 1200)))
+                self.assertIn(refresh, (0, 60, 75, 85))
+                self.assertIn(fmt, (21, 22, 23, 24, 25))
+
+
 class AdapterIdentifierTests(unittest.TestCase):
     def setUp(self):
         self.r = Rig()

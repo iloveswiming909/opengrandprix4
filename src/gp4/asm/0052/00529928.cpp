@@ -47,4 +47,4 @@ void __cdecl CarSetupMain_CopySetup_Handler(gp4::Regs* r) {
     c.edx = command;
     *r = c;
 }
-GP4_IMPL(0x00529928, CarSetupMain_CopySetup_Handler, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32{=5,5,5,0,1,2,3,4,6,7}, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70; gfields={0x0081d1d4:u8, 0x0081d1d6:u8}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x00529928, CarSetupMain_CopySetup_Handler, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32{=5,5,5,0,1,2,3,4,6,7}, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70; gfields={0x0081d1d4:u8, 0x0081d1d6:u8}; model=0x529408+0x52a12d+0x53c8af")

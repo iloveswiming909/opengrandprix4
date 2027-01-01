@@ -47,4 +47,4 @@ void __cdecl TexLoad_LoadWeatherPatternRainMap_CF(gp4::Regs* r) {
     r->esi = in.esi; r->edi = in.edi; r->ebp = in.ebp;
     r->eflags = fail ? (c.eflags | gp4::CF) : (c.eflags & ~gp4::CF);
 }
-GP4_IMPL(0x0051d036, TexLoad_LoadWeatherPatternRainMap_CF, "regs() -> (eax, ecx, edx, cf); gfields={0x007c2e70:u16{=0,1}, 0x007ad8b3:u8[0..2], 0x00a51fd0:ptr[0x40500]:{0x40490:u32{=0}}, 0x009e1b1c:u8{=0,0,1}, 0x009e7d3c:u32{=0x20,0x100,0x8024,0x8025,0x9000}}; emu=skip:win32 LoadImageA")
+GP4_IMPL(0x0051d036, TexLoad_LoadWeatherPatternRainMap_CF, "regs() -> (eax, ecx, edx, cf); gfields={0x007c2e70:u16{=0,1}, 0x007ad8b3:u8[0..2], 0x00a51fd0:ptr[0x40500]:{0x40490:u32{=0}}, 0x009e1b1c:u8{=0,0,1}, 0x009e7d3c:u32{=0x20,0x100,0x8024,0x8025,0x9000}}; model=0x4c8cd0+0x51cf39+0x51cf63")

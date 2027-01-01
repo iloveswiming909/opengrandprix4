@@ -1,0 +1,54 @@
+#include <gp4/gp4.h>
+
+#pragma pack(push, 1)
+struct TextFontSet {
+    void* Fonts00[3];
+    void* Engine0C;
+    int32_t Language10;
+};
+#pragma pack(pop)
+
+typedef void*(__stdcall* GetProcessHeap_t)();
+typedef int(__stdcall* HeapFree_t)(void* heap, uint32_t flags, void* block);
+
+// Changes the font manager's language: frees the three fonts and creates them again.
+// FUNCTION: GP4 0x004762c0
+void __fastcall FUN_004762c0(TextFontSet* self, void* /*edx*/, int32_t language) {
+    self->Language10 = language;
+    for (int i = 0; i < 3; i++) {
+        void* font = self->Fonts00[i];
+        if (font) {
+            gp4::thiscall_<0x004726f0, void>(font);
+            GP4_IAT(HeapFree_t, 0x005f02a0)(GP4_IAT(GetProcessHeap_t, 0x005f02a4)(), 0, font);
+        }
+    }
+    gp4::thiscall_<0x00476580, void>(self, 0x43);
+}
+GP4_IMPL(0x004762c0, FUN_004762c0,
+         "thiscall(ptr[0x60]:{0*3/4:nptr[0x9f0]:{0x20:u8{=0,1}, 0x468:i32[-1..2],"
+         " 0*2/4:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0}}}, 0x10*2/4:i32{=-1,0,1}, 0x68*256/4:nptr[16]:bytes,"
+         " 0x5d8*3/0x154:nptr[16]:bytes, 0x470:u32{=0,0x00a80100,0x00a80200,0x00a80400},"
+         " 0x474:ptr[0x10]:{4:ptr[0xbc0]:{0x24:ptr[0xa0]:{0*2/0x4c:u32{=0,1,2}, 4*2/0x4c:nptr[0x10]:bytes,"
+         " 0x38*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}},"
+         " 0x40*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}},"
+         " 0x44*2/0x4c:nptr[0x10]:{0:ptr[0x10]:{8:u32{=0x005a82b0,0x005a8270}}}}, 0xb80:u32{=0,1,2,3},"
+         " 0xb90:ptr[0x40]:{0x8*3/0xc:u32{=0x00a80100,0x00a80200,0}}}}, 0x38:nptr[0x20]+1:u8{0,1,2,0xff},"
+         " 0x48:nptr[0x20]+1:u8{0,1,2,0xff}, 0x58:nptr[0x20]+1:u8{0,1,2,0xff}}@heap,"
+         " 0xc:ptr[0x10]:{4:ptr[0xba0]:{4:ptr[0x2500]:{8:ptr[16]:com=IDirect3DDevice8}, 8:u32{=0,1,3,3,3},"
+         " 0x18:u32, 0x20:u8{=0,1}, 0x24:ptr[0x260]:{0*3/0x4c:u32{=0,1,2,2}, 4:ptr[0x40]:{0:u32{=0x6e6f665c},"
+         " 4:u32{=0x645c7374}, 8:u32{=0x74696769}, 0xc:u32{=0x742e6c61}, 0x10:u32{=0x6167}},"
+         " 0x50:ptr[0x40]:{0:u32{=0x3450475c}, 4:u32{=0x6e6f665c}, 8:u32{=0x645c7374}, 0xc:u32{=0x74696769},"
+         " 0x10:u32{=0x742e6c61}, 0x14:u32{=0x6167}}, 0x9c:ptr[0x40]:{0:u32{=0x6d61475c}, 4:u32{=0x665c7365},"
+         " 8:u32{=0x73746e6f}, 0xc:u32{=0x6769645c}, 0x10:u32{=0x6c617469}, 0x14:u32{=0x6167742e}},"
+         " 0x18*3/0x4c:i32{=256,128,512,300}, 0x1c*3/0x4c:i32{=256,128,512,170},"
+         " 0x38*3/0x4c:nptr[16]:com=IDirect3DTexture8}, 0x30:u32{=0xffffffff}, 0x3c:u32{=8}, 0x14b*8/1:u8{=0,0x41,"
+         "0x42,0x5c,0x2e}, 0x14b:u8{=0,0x41,0x42}, 0x457*6/1:u8{=0x41,0x42,0}, 0x4d7*4/1:u8{=0x43,0},"
+         " 0x8e8:u32[0..2], 0x8ec:u8{=0,1}, 0x8f0:u32{=0xffffffff}, 0x8f4:u32{=0xffffffff}, 0x8f8:u32{=1,2},"
+         " 0xb80:u32{=1,2,3}, 0xb90:ptr[0x80]:{0*4/12:u32{=0x0063e890,0x0063e31c}, 8*4/12:u32{=0,0x1111,"
+         "0x2222}}@heap, 0xb98:u32{=0xffffffff,0xffffffff,0}}, 8:u32[0..0xff]}, 0x10:u32{=0,1,2,3,4,5,6},"
+         " 0x14:u8{=0,1}, 0x18:ptr[0x40]+1:{0*1/1:u8{=0x66}, 1:u32{=0x73746e6f}}, 0x1c:u32{=5}, 0x20:u32{=0x1f}},"
+         " i32{=0,1,2}) -> void; gfields={0x00a663b4:u32{=0,1,1}, 0x00ae6620:u32{=640,800,801,1024},"
+         " 0x00a6c0fc:ptr[4]:com=IDirect3DDevice8, 0x00642bd0:u8{=0x64,0x64,0x64,0}, 0x00642bd8:u8{=0x73,0x73,0x73,"
+         "0}, 0x00642be4:u8{=0x76,0x76,0x76,0}, 0x00642be8:u8{=0x41,0x41,0x41,0}, 0x009fa994:u32{=0,1},"
+         " 0x009fa9b0:u32{=0,1}, 0x009fb2d4*4/1:u8{=0,0,0,0x41,0x42}, 0x00a80000*0x500/1:u8,"
+         " 0x00a80100:u32{=0x00a80300}, 0x00a80200:u32{=0x00a80300}, 0x00a80308:u32{=0x0046b3c0}}; comfail=fail:CreateTexture; wall=1200")

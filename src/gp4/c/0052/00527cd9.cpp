@@ -33,4 +33,4 @@ void __cdecl BmpBank_OpenGp2000v1Bin_RetryLoop_DeadCode(gp4::Regs* r) {
     gp4::call_regs(0x0053646a, c);
     *r = c;
 }
-GP4_IMPL(0x00527cd9, BmpBank_OpenGp2000v1Bin_RetryLoop_DeadCode, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_all_00835846; gfields={0x00a562e9:u8{=0}, 0x0081ea40:u32{=0,0,0,1}, 0x008339ae:u8{0,1,2,3}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x00527cd9, BmpBank_OpenGp2000v1Bin_RetryLoop_DeadCode, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_all_00835846; gfields={0x00a562e9:u8{=0}, 0x0081ea40:u32{=0,0,0,1}, 0x008339ae:u8{0,1,2,3}}; model=0x527d03+0x527d63+0x527f12+0x53646a")

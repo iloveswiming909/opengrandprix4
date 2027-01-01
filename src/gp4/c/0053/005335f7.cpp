@@ -9,4 +9,4 @@
 void __cdecl Menu_Op71_NetResultsMenu(gp4::Regs* r) {
     gp4::call_regs(0x005410a7, *r);
 }
-GP4_IMPL(0x005335f7, Menu_Op71_NetResultsMenu, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x005335f7, Menu_Op71_NetResultsMenu, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32")

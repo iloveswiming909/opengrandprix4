@@ -43,4 +43,4 @@ int32_t __fastcall AnsiStr_CompareRange(Unknown_0047ec60* self, void* /*edx*/, u
     return result;
 }
 
-GP4_IMPL(0x0047ec60, AnsiStr_CompareRange, "thiscall(ptr[0x10]:{4:ptr[0x40]:u8{=0x61,0x61,0x62}, 8:u32{=3,4,5,8}}, u32{=0,1,2,3,3,4,9}, u32{=0,1,2,3,5,0x10}, ptr[0x40]:u8{=0x61,0x61,0x62}, u32{=0,1,2,3,4,5,8}) -> i32; emu=skip:win32 RaiseException")
+GP4_IMPL(0x0047ec60, AnsiStr_CompareRange, "thiscall(ptr[0x10]:{4:ptr[0x40]:u8{=0x61,0x61,0x62}, 8:u32{=3,4,5,8}}, u32{=0,1,2,3,3,4,9}, u32{=0,1,2,3,5,0x10}, ptr[0x40]:u8{=0x61,0x61,0x62}, u32{=0,1,2,3,4,5,8}) -> i32; env=throw")

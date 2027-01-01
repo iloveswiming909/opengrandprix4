@@ -1,0 +1,7 @@
+{
+  "_evidence": "Overlay on textgadget_005be970: +0xc is a nullable next gadget of the same screen (0x005c12c0 `mov edi,[edi+0xc]; test edi,edi; jne`), so the list walk runs once or twice.",
+  "size": 1504,
+  "fields": [
+    {"off": "0x0c", "type": "ptr", "size": 1504, "fill": "layout=textgadget_005be970", "nullable": true}
+  ]
+}

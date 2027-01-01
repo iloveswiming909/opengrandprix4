@@ -23,10 +23,10 @@ typedef uint32_t (*TimeGetTime_t)();
 // of a C parameter: MSVC otherwise reuses the dead parameter slot for a late
 // call's stack argument, and the emulator compares the caller-owned stack.
 //
-// Spec pins (strengthen if the wad/anim paths must be tested): 0x00a05c30 = 1
-// skips the wad-index lookup in File_OpenFromWadOrDisk (its records come from the
-// seeded fake file and fault); the anim-system fields read as strings
-// (0x240, 0x290) are empty.
+// Spec pins: the wad files are empty, so every asset is opened from disk (the wad
+// lookup has its own spec at 0x0046b5c0); the setup script names no event files; the
+// texture manager is at 0x00a80000 and its one slot's name is its own path buffer, so
+// every texture counts as loaded.
 // FUNCTION: GP4 0x00495d70
 int32_t __cdecl D3D_LoadTrackAnimations() {
     const uint32_t loadAnimations = *reinterpret_cast<const uint32_t*>(gp4_frame_base() + 8);
@@ -92,4 +92,42 @@ int32_t __cdecl D3D_LoadTrackAnimations() {
     gp4::call_regs(0x0046b110, regs);
     return static_cast<int32_t>(regs.eax);
 }
-GP4_IMPL(0x00495d70, D3D_LoadTrackAnimations, "cdecl(i32) -> i32; globals=fuzz:i32; gfields={0x00a05c30:u32{=0x1}, 0x007ad894:u32[0..21], 0x007c2ea9:u8{0x0,0x5,0x80,0xff}, 0x00a6643c:u32{=0x0,0x1,0x2}, 0x00a539bc:ptr[0x700]:{0x240:u8{=0}, 0x290:u8{=0}}, 0x00a539c0:ptr[0x100]:bytes, 0x00a512b4:ptr[0x100]:bytes, 0x00a4dc28:ptr[0x20]:{4:ptr[0x300]:bytes}}; emu=skip:win32 GetFullPathNameA")
+GP4_IMPL(0x00495d70, D3D_LoadTrackAnimations,
+    "cdecl(i32{=0,0,0,0x100,1,0xff}) -> i32; "
+    "gfields={0x00a05c28:u32{=0}, 0x00a05c2c:u32{=0}, 0x00a05c30:u32{=0,1}, 0x00a05c34:i32[0..31], 0x00a05c38:u32{=0}, 0x00a05c3c:u32{=0}, "
+    "0x00a03a18:u32{=0}, 0x00a03a1c:u32{=0}, 0x00a03a20:u32{=0}, 0x009fb034:u32, 0x00b1d3dc:u32{=0}, "
+    "0x007ad894:u32[0..16], 0x007ad827:u8{=0,1,2,3,4}, 0x007c2ea9:u8{0,1,5,0x80,0xff}, 0x00a6643c:u32{=0,1,2,3}, "
+    "0x00a512b4:u32, 0x00a539c0:ptr[0x100]:bytes, "
+    "0x00a539bc:ptr[0x700]:{*bytes, 4:i32[0..2], 8:i32[0..2], 0xc:i32[-1..2], 0x17c:i32{=0}}, "
+    "0x00a4dc28:ptr[0x20]:{4:u32{=0x00a80000}, 8:ptr[0x10]:com=IDirect3DDevice8}, "
+    "0x00a80004:ptr[0x10]:{8:ptr[0x10]:com=IDirect3DDevice8}, 0x00a80008:u32{=1}, "
+    "0x00a80024:ptr[0x4c]:{0:u32{=1,2}, 4:u32{=0x00a80353}}, 0x00a80030:u32{=0xffffffff}, 0x00a8003c:u32{=1}, "
+    "0x00a80b80:u32{=2}, 0x00a80b84:u32{=2}, 0x00a80b90:ptr[0x18]:{8:u32{=0,1}}@heap, "
+    "0x00a80b94:ptr[0x18]:{8:u32{=0,1}, 0x14:u32{=0,1}}@heap, 0x00a80b98:u32{=0xffffffff}, "
+    "0x00a80b9c:u32{=0xffffffff}}; "
+    // The setup script and its files are those of 0x004fb210: models "5" and "0", texture "2", paths, props, audio,
+    // a script and events. Any other file is a vertex shader.
+    "files={*.wad!:empty, *.anm:buf[4]:{0:u8{=0x30,0x31}, 1:u8{=0x20}, 2:u8{=0x30}, 3:u8{=0x20}}, "
+    "AnimSetup*.set!:buf[0xe8]:{0:u32{=0x20202031}, 4:u32{=0x20202035}, 8:u32{=0x20202031,0x20202031,0x20202031,0x20202032}, "
+    "12:u32{=0x20202030}, 16:u32{=0x20202031}, 20:u32{=0x20202032}, "
+    "24:u32{=0x20202031}, 28:u32{=0x72702e77}, 32:u32{=0x20202061}, 36:u32{=0x20202031}, 40:u32{=0x72702e75}, 44:u32{=0x2020206c}, "
+    "48:u32{=0x20202031}, 52:u32{=0x66722e78}, 56:u32{=0x20202062}, 60:u32{=0x20202032}, 64:u32{=0x72702e77}, "
+    "68:u32{=0x20372062}, 72:u32{=0x6c702e75}, 76:u32{=0x20382062}, 80:u32{=0x20202030}, "
+    "84:u32{=0x20202032}, 88:u32{=0x75612e64}, 92:u32{=0x20202064}, 96:u32{=0x75612e65}, 100:u32{=0x20202064}, "
+    "104:u32{=0x20202031}, 108:u32{=0x77742e73}, 112:u32{=0x20202074}, "
+    "116:u32{=0x20202030}, 120*28/4:u32{=0x20202020}}, "
+    "0!:buf[0xc]:{0*3/4:i32{=0}}, "
+    "5!:buf[0x54a]:{0:i32{=1}, 4:i32{=1}, 8:i32{=12}, 0xc*8/4:f32, 0x2c*3/2:u16{=0}, 0x32*192/4:f32, "
+    "0x332:i32{=1}, 0x336:i32{=0}, 0x33a:f32{=0.0,1.0,0.03,0.5}, 0x36a*84/4:f32}, "
+    "x.rfb!:buf[0x3c]:{0:i32{=2}, 4:u16{=0x616d}, 6:i32{=1}, 0xa:i32{=1,1,1,1,1,1,2}, 0xe:i32{=1}, "
+    "0x12:i32{=1}, 0x16*6/4:f32, 0x2e*3/2:u16{=0}, 0x34*2/4:f32}, "
+    "*.p?b!:buf[0x96]:{*bytes, 0:i32{=2}, 4:u16{=0x616d}, 6*16/4:f32, 0x46:i32{=2}, "
+    "0x4a:i32[1..5], 0x4e*7/4:f32, 0x6a:i32[6..10], 0x6e*7/4:f32}, "
+    "*.pr?!:buf[0xac]:{0:i32{=1,2}, 4:i32{=2}, 8*41/4:f32}, "
+    "*.aud!:buf[0x60]:{0*24/4:u32{=0x20202020}, 0:u32{=0x20352031,0x20372031,0x20352030}, "
+    "4:u32{=0x69647541}, 8:u32{=0x4d44496f}, 12:u32{=0x5f6e6961}, 16:u32{=0x656e6f4e}, "
+    "24:u32{=0x69647541}, 28:u32{=0x5344496f}, 32:u32{=0x4e5f6275}, 36:u32{=0x20656e6f}, "
+    "40:u32{=0x69647541}, 44:u32{=0x6174536f}, 48:u32{=0x5f737574}, 52:u32{=0x656e6f4e}}, "
+    "s.twt!:anim_script, "
+    "*!:buf[8]:{0:u32{=0xfffe0101}, 4:u32{=0x0000ffff}}}; "
+    "comfail=off; maxinsn=20000000; wall=1800")

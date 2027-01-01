@@ -10,4 +10,4 @@ void __cdecl Net_Host_CloseSessionForAll(gp4::Regs* r) {
     GP4_GLOBAL(uint8_t, 0x007ab020) = 3u;
     gp4::call_regs(0x005400fa, *r);
 }
-GP4_IMPL(0x005400f3, Net_Host_CloseSessionForAll, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x005400f3, Net_Host_CloseSessionForAll, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; model=0x5400fa")

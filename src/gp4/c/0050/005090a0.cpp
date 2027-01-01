@@ -42,9 +42,9 @@ typedef void* (__stdcall* SetCursor_t)(void* cursor);
 // for WS_POPUP|WS_CAPTION, otherwise it starts at (0, 0) as a WS_POPUP with WS_EX_TOPMOST. The
 // rectangle is copied to 0xae669c, the window handle stored in 0xb1c7f0 and the SetFocus result in
 // 0xb1c7d8; the arrow cursor is set and 0x50a230 runs. Returns 1.
-// FUNCTION: GP4 0x005090a0
-int __cdecl CreateMainWindow(uint32_t instance, int unused1, int unused2, const char* className,
-                             const char* windowName, int width, int height) {
+// The original keeps the extended style in the stack slot of its width argument.
+static __declspec(noinline) int CreateMainWindowBody(uint32_t instance, const char* className, const char* windowName,
+                                                     int width, int height, uint32_t* styleSlot) {
     CreateMainWindow_Rect& rect = GP4_GLOBAL(CreateMainWindow_Rect, 0x00a6c548);
     CreateMainWindow_WndClassEx& windowClass = GP4_GLOBAL(CreateMainWindow_WndClassEx, 0x00b1c814);
     int left;
@@ -86,6 +86,7 @@ int __cdecl CreateMainWindow(uint32_t instance, int unused1, int unused2, const 
         exStyle = 8;
         style = 0x80000000u;
     }
+    *styleSlot = exStyle;
     void* window = GP4_IAT(CreateWindowExA_t, 0x005f0344)(exStyle, className, windowName, style, rect.Left, rect.Top,
                                                           rect.Right - rect.Left, rect.Bottom - rect.Top, nullptr,
                                                           nullptr, instance, nullptr);
@@ -97,4 +98,13 @@ int __cdecl CreateMainWindow(uint32_t instance, int unused1, int unused2, const 
     gp4::cdecl_<0x0050a230, uint32_t>();
     return 1;
 }
-GP4_IMPL(0x005090a0, CreateMainWindow, "cdecl(u32, i32, i32, ptr[16]:bytes, ptr[16]:bytes, i32[0..2048], i32[0..2048]) -> i32; gfields={0x00a6fe68:u32{=0,1}}; emu=skip:win32 LoadIconA")
+
+// FUNCTION: GP4 0x005090a0
+void __cdecl CreateMainWindow(gp4::Regs* r) {
+    uint32_t slot;
+    r->eax = static_cast<uint32_t>(CreateMainWindowBody(GP4_REGS_ARG(0, uint32_t), GP4_REGS_ARG(3, const char*),
+                                                        GP4_REGS_ARG(4, const char*), GP4_REGS_ARG(5, int),
+                                                        GP4_REGS_ARG(6, int), &slot));
+    GP4_WRITE_REGS_ARG(5, uint32_t, slot);
+}
+GP4_IMPL(0x005090a0, CreateMainWindow, "regs(arg0:u32, arg1:i32, arg2:i32, arg3:ptr[16]:{0*8/1:u8{=0x41,0x42}, 8:u8{=0}}, arg4:ptr[16]:{0*8/1:u8{=0x41,0x42}, 8:u8{=0}}, arg5:i32[0..2048], arg6:i32[0..2048]) -> (eax); gfields={0x00a6fe68:u32{=0,1}}; model=0x50a230")

@@ -90,4 +90,4 @@ void __cdecl FileDir_InitGameAndSaveFoldersAndDriveTypes_RetOk(gp4::Regs* r) {
     c.ebp = entryEbp;
     *r = c;
 }
-GP4_IMPL(0x0054bdcb, FileDir_InitGameAndSaveFoldersAndDriveTypes_RetOk, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); emu=skip:win32 GetVolumeInformationA")
+GP4_IMPL(0x0054bdcb, FileDir_InitGameAndSaveFoldersAndDriveTypes_RetOk, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of)")

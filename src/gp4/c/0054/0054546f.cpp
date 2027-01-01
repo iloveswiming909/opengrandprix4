@@ -80,4 +80,4 @@ void __cdecl ResultPrint_DriverRacePoints(gp4::Regs* r) {
     r->ecx = c.ecx;
     r->edx = c.edx;
 }
-GP4_IMPL(0x0054546f, ResultPrint_DriverRacePoints, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ecx, edx); globals=fuzz:i32+layout=script_all_00835846+cursor_00545f09+surf_0054654a; gfields={0x007c31dc*10:u8{=0,1,2,3,22,23,0x41}, 0x007c3208*22:u32{=0,0x80000000,0xfffffc18,0xfffffc19,60000,0xffffffff}, 0x007c3bb2*11:u8{=0,1,2,6,10}, 0x007c3bbd:u8{=0}}; emu=skip:win32 TextOutA")
+GP4_IMPL(0x0054546f, ResultPrint_DriverRacePoints, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ecx, edx); globals=fuzz:i32+layout=script_all_00835846+cursor_00545f09+surf_0054654a; gfields={0x007c31dc*10:u8{=0,1,2,3,22,23,0x41}, 0x007c3208*22:u32{=0,0x80000000,0xfffffc18,0xfffffc19,60000,0xffffffff}, 0x007c3bb2*11:u8{=0,1,2,6,10}, 0x007c3bbd:u8{=0}}; model=0x544911+0x544993+0x545afa+0x545b4e+0x5461e9+0x54acd3+0x54ad3c")

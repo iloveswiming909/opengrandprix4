@@ -37,4 +37,4 @@ void __cdecl MemBlockXfer_SendNextChunk(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x00541864, MemBlockXfer_SendNextChunk, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pkt_00830010+blocks_0054045b+state_00541914; gfields={0x007ab014:u32, 0x0081e5bc:u32, 0x00830010:ptr[0x800]:bytes, 0x00830840:u32{=0,1,0x2ff,0x300,0x301,0x1000}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x00541864, MemBlockXfer_SendNextChunk, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32) -> (eax, ebx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=pkt_00830010+blocks_0054045b+state_00541914; gfields={0x007ab014:u32, 0x0081e5bc:u32, 0x00830010:ptr[0x800]:bytes, 0x00830840:u32{=0,1,0x2ff,0x300,0x301,0x1000}}; model=0x52cb10")

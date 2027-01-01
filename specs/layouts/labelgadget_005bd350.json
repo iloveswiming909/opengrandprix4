@@ -1,0 +1,9 @@
+{
+  "_evidence": "A text gadget (Class_005fa138, 0x5e0 bytes) in the state its constructor 0x005bd350 leaves: real vtable 0x005fa138, every link and owned object null, state +0x4c 0. 0x005c4920 calls slot 7 (0x005be0e0) and then 0x005bd760 on it, 0x005c4d00 slots 7 and 0, 0x005c4900 and 0x005c5540 slot 2 (0x005bdff0: slot 25, +0x154 null, member +0xf4 null; +0x158 is read only for the active control, 0x00b47650 == +0x28, so +0x28 is 0 as 0x005c4920 and 0x005c69b0 pass it).",
+  "size": 1504,
+  "fields": [
+    {"off": 0, "type": "u32", "values": ["0x005fa138"]},
+    {"off": "0xe4", "type": "f32", "lo": -10, "hi": 10},
+    {"off": "0xf0", "type": "u8", "values": [0, 1]}
+  ]
+}

@@ -60,4 +60,4 @@ Unknown_00475a60* __fastcall FUN_00475a60(Unknown_00475a60* self, void* /*edx*/,
     self->Data04[newLen] = 0;
     return self;
 }
-GP4_IMPL(0x00475a60, FUN_00475a60, "thiscall(ptr[0x20]:{4:nptr[0x100]+1:u8{=0,1,2,0xff,0x10}, 8:u32[0..0x30], 0xc:u32[0..0x30]}, ptr[0x20]:{4:nptr[0x100]:bytes, 8:u32[0..0x30]}, u32[0..0x32], u32{=0,1,5,0x10,0x20,0xffffffff}) -> i32")
+GP4_IMPL(0x00475a60, FUN_00475a60, "thiscall(ptr[0x20]:{4:nptr[0x100]+1:u8{=0,1,2,0xff,0x10}, 8:u32{=0,1,2,5,0x10,0x20,0x30,0xfffffffd}, 0xc:u32[0..0x30]}, ptr[0x20]:{4:nptr[0x100]:bytes, 8:u32[0..0x30]}, u32[0..0x32], u32{=0,1,5,0x10,0x20,0xffffffff}) -> i32; env=throw; corr={arg0+8:const_if_zero[arg0+4,0], arg0+0xc:const_if_zero[arg0+4,0]}")

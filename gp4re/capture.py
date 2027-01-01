@@ -768,6 +768,12 @@ REPLAY_STUBS = {
 }
 
 
+def replay_stubs(target: int) -> dict[int, int]:
+    """The bridges a replay of ``target`` skips. A bridge under test is not one of them: the original is entered at
+    the stubbed address, so it would return at once while the reconstruction runs its body."""
+    return {a: pop for a, pop in REPLAY_STUBS.items() if a != target}
+
+
 def _ensure_stack(m, esp: int, n: int, stack_regions: list) -> tuple[int, str | None]:
     """Replay the captured window ``[esp, esp+n)`` at its REAL address, because ebp, arguments and
     locals hold real stack pointers that cannot be relocated. A synthetic capture's esp sits inside
@@ -1276,7 +1282,15 @@ def replay_differential(gp4: Binary, dll: Binary, rec, spec, sessions, *, fpucw:
     m = Machine(gp4, dll, fpucw=spec.fpucw if spec.fpucw is not None else fpucw,
                 function_starts=function_starts)
     m.drop_data_input_tracking()
-    m.stub_returns = dict(REPLAY_STUBS)          # output-only bridges return at once (both runs)
+    m.stub_returns = replay_stubs(rec.addr)      # output-only bridges return at once (both runs)
+    spec_stubcalls = getattr(spec, "stubcalls", ())
+    if spec_stubcalls:
+        m.stub_returns.update((a, 0) for a in spec_stubcalls)
+        m.modelled_stubcalls.update(spec_stubcalls)
+    if getattr(spec, "models", ()):
+        from . import calleemodel
+        m.callee_models.update(calleemodel.load(rec.addr, spec.models))
+        m.stop_calls = spec.stop
     m.stubs.com.failures = spec.comfail
     init_problems = m.run_init(list(oracle("init_calls")))
     if init_problems:
@@ -1344,7 +1358,12 @@ def replay_differential(gp4: Binary, dll: Binary, rec, spec, sessions, *, fpucw:
             # stubbed bridge adds nothing of its own (the states come through that parent, or never)
             cut = frozenset(REPLAY_STUBS)
             parents = [p for p in reaching if _reaches(p, rec.addr, avoid=(frozenset(reaching) - {p}) | cut)]
-        # no static path at all (an indirect call): every listed parent is tried
+        elif read_derived(sess):
+            # no static path, and the index (which ran up to DERIVE_INDEX_PARENTS snapshots of every captured
+            # function) saw no run enter it: its own captures are all there is. Trying every snapshot of the
+            # session again, 2,000 for a function of the menus, found nothing and took hours.
+            parents = []
+        # no static path at all (an indirect call) in a session without an index: every listed parent is tried
         if not caps and not parents:
             continue
         sess_sha = str(sess.meta.get("exe_sha256", "") or "")
@@ -1483,6 +1502,20 @@ def replay_differential(gp4: Binary, dll: Binary, rec, spec, sessions, *, fpucw:
                     fail = {"case": label, "mismatch": f"hidden input: {hp}"}
                     break
 
+            case_set = cmp_set
+            if getattr(spec, "models", ()):
+                from .emu import CONTRACT, contract_check
+
+                def again():
+                    setup()
+                    return m.call(rec.addr, regs=regs_in, stack=window_args, st_in=[], n_st_out=n_st_out,
+                                  capture_flags=capture_flags, maxinsn=_replay_budget(spec), input_flags=flags,
+                                  esp_at=esp_at, frstor=cap.fnsave, stack_top=stack_top)
+                missed, case_set = contract_check(m, orig, again, exclude, pristine_of, cmp_set)
+                if missed:
+                    fail = {"case": label, "mismatch": CONTRACT + missed}
+                    break
+
             if probe:
                 replay_passed += 1
                 forward_passed += forward
@@ -1510,7 +1543,7 @@ def replay_differential(gp4: Binary, dll: Binary, rec, spec, sessions, *, fpucw:
                                st_in=[], n_st_out=0, capture_flags=False, maxinsn=_replay_budget(spec) * 16,
                                input_flags=flags, esp_at=esp_at - 4, stack_top=stack_top,
                                fpucw_override=cap_cw)
-                out_block = bytes(m.uc.mem_read(REGS_ADDR, REGS_SIZE))
+                out_block = bytes(block) if recon.stopped else bytes(m.uc.mem_read(REGS_ADDR, REGS_SIZE))
             else:
                 recon = m.call(rec.impl, regs=regs_in, stack=window_args, st_in=[], n_st_out=n_st_out,
                                capture_flags=bool(cmp_set.flags), maxinsn=_replay_budget(spec) * 16,
@@ -1523,8 +1556,8 @@ def replay_differential(gp4: Binary, dll: Binary, rec, spec, sessions, *, fpucw:
             recon.dirty = m.snapshot_dirty(exclude)
 
             problems = _compare(spec, orig, recon, out_block if spec.conv == "regs" else None,
-                                m, path_flags_ignored(gp4, rec.addr, orig, cmp_set.flags, ignored_flags, function_starts),
-                                ret_float, n_st_out, pristine_of, window_args, cmp_set)
+                                m, path_flags_ignored(gp4, rec.addr, orig, case_set.flags, ignored_flags, function_starts),
+                                ret_float, n_st_out, pristine_of, window_args, case_set)
             if problems:
                 fail = {"case": label, "mismatch": "; ".join(problems[:10])}
                 break
@@ -1734,13 +1767,13 @@ def _invalid_reason(orig, heap_problems, label) -> str:
 def _compare(spec, orig, recon, out_block, m, ignored_flags, ret_float, n_st_out, pristine_of, window_args,
              cmp_set=None):
     import struct as _s
-    from .emu import (REGS_ADDR, GPRS, _double_extended, _float_equal, compare_pages,
+    from .emu import (REGS_ADDR, GPRS, STOP_DIFFERS, _double_extended, _float_equal, compare_pages,
                       first_difference, NARROW_RET, caller_stack_difference, dead_frame_pair)
     from .spec import FLAG_BITS
     if cmp_set is None:
         from . import liveness as _live
         cmp_set = _live.compared(spec.conv, spec.ret, _live.Outputs(False, _live.ALL, True, 0))
-    problems = []
+    problems = [STOP_DIFFERS] if orig.stopped != recon.stopped else []
     if spec.conv == "regs":
         for k, r in enumerate(GPRS):
             rv = _s.unpack_from("<I", out_block, 4 * k)[0]

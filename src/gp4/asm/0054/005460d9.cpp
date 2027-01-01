@@ -58,4 +58,4 @@ void __cdecl FUN_005460d9(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x005460d9, FUN_005460d9, "regs(esi:ptr[0x200]:{*bytes, 1:u8{=0}, 2:u8[0..0x40]}) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cursor_00545f09+surf_0054654a; emu=skip:win32 TextOutA; gfields={0x007ab53c:u8{=0,1,0xff}}")
+GP4_IMPL(0x005460d9, FUN_005460d9, "regs(esi:ptr[0x200]:{*bytes, 1:u8{=0}, 2:u8[0..0x40]}) -> (eax, esi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cursor_00545f09+surf_0054654a; gfields={0x007ab53c:u8{=0,1,0xff}}; model=0x508470")

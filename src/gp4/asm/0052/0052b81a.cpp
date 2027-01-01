@@ -49,4 +49,4 @@ void __cdecl JoyCal_RunCalibrationForAxisMask_EDX(gp4::Regs* r) {
 
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x0052b81a, JoyCal_RunCalibrationForAxisMask_EDX, "regs(edx:u32{=0,0x1000,0x2000,0x40}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tab_00835846; gfields={0x007ab0f1:u8{=0,1,0xff}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0052b81a, JoyCal_RunCalibrationForAxisMask_EDX, "regs(ebx:u32, ebp:u32, eax:u32, edx:u32{=0,0x1000,0x2000,0x40}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=tab_00835846; gfields={0x007ab0f1:u8{=0,1,0xff}}; model=0x534b79+0x534b9a+0x534bbb")
