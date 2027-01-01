@@ -14,4 +14,4 @@ void __fastcall FUN_005da790(Unknown_005da790* self, void* /*edx*/) {
     self->Unknown38 = 0;
     GP4_IAT(BinkGoto_t, 0x005f03d0)(bink, 1, 0);
 }
-GP4_IMPL(0x005da790, FUN_005da790, "thiscall(ptr[0x100]:bytes) -> void; emu=skip:win32 _BinkGoto@12")
+GP4_IMPL(0x005da790, FUN_005da790, "thiscall(ptr[0x100]:{0:ptr[0x20]:{0:u32{=320,640}, 4:u32{=240,480}, 8:u32[1..400], 0xc:u32[1..40], 0x10:u32[0..40], 0x14:u32{=25}, 0x18:u32{=1}}}) -> void")

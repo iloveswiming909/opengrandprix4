@@ -1,7 +1,7 @@
 """Dependency slicing for the oracle's import and COM models.
 
-The regress fingerprint needs to know which source slice of stubs.py implements one
-modelled import. This module parses Python source without importing it, follows the
+The regress fingerprint needs to know which source slice of stubs.py, or of its mixin
+winstubs.py, implements one modelled import. This module parses Python source without importing it, follows the
 plain self.method/module-function references a model makes, and hashes that closure.
 Unparseable or dynamic input falls back to the whole file: extra re-verification is
 safe, a missed dependency is not.
@@ -11,6 +11,14 @@ from __future__ import annotations
 import ast
 import hashlib
 from collections import deque
+
+MIXINS = {"WindowStubs": "ImportStubs"}      # the methods of a mixin are found through self like the class's own
+WIN_STATE = {"win_rng", "win_origin", "win_cursor", "win_error_mode", "messages"}
+
+
+def stub_source(read_text) -> str:
+    """The import models as one text: stubs.py and its mixin. read_text(name) gives a module's source."""
+    return read_text("stubs.py") + "\n" + read_text("winstubs.py")
 
 
 class PySlice:
@@ -28,9 +36,10 @@ class PySlice:
                 self.nodes[node.name] = node
                 for sub in node.body:
                     if isinstance(sub, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                        qname = f"{node.name}.{sub.name}"
+                        owner = MIXINS.get(node.name, node.name)
+                        qname = f"{owner}.{sub.name}"
                         self.nodes[qname] = sub
-                        self.class_of[qname] = node.name
+                        self.class_of[qname] = owner
             elif isinstance(node, (ast.Assign, ast.AnnAssign)):
                 targets = node.targets if isinstance(node, ast.Assign) else [node.target]
                 for target in targets:
@@ -85,6 +94,9 @@ class PySlice:
         if attrs & {"wall_ms", "wall_rng", "wall_live"} and "ImportStubs._wall_reset" in self.nodes:
             more, _ = self.closure(["ImportStubs._wall_reset"])
             objs |= more
+        if attrs & WIN_STATE and "ImportStubs._win_reset" in self.nodes:
+            more, _ = self.closure(["ImportStubs._win_reset"])
+            objs |= more
         if "ImportStubs.start_callback_enum" in objs and "ImportStubs.continue_callback" in self.nodes:
             more, _ = self.closure(["ImportStubs.continue_callback"])
             objs |= more
@@ -101,21 +113,27 @@ class PySlice:
         return h.hexdigest()
 
 
-def _stub_entries(tree: ast.Module, text: str) -> dict[str, tuple[str | None, str]] | None:
+def _stub_entries(tree: ast.Module, text: str, table: str = "STUBS") -> dict[str, tuple[str | None, str]] | None:
     for node in tree.body:
-        if not isinstance(node, ast.Assign) or not any(isinstance(t, ast.Name) and t.id == "STUBS" for t in node.targets):
+        if not isinstance(node, ast.Assign) or not any(isinstance(t, ast.Name) and t.id == table for t in node.targets):
             continue
         if not isinstance(node.value, ast.Dict):
             return None
         out = {}
         for key, value in zip(node.value.keys, node.value.values):
+            if key is None and isinstance(value, ast.Name) and value.id != table:      # **WINDOW_STUBS
+                more = _stub_entries(tree, text, value.id)
+                if more is None:
+                    return None
+                out.update(more)
+                continue
             if not isinstance(key, ast.Constant) or not isinstance(key.value, str):
                 return None
             method = None
             if isinstance(value, ast.Tuple) and len(value.elts) >= 2:
                 target = value.elts[1]
                 if isinstance(target, ast.Attribute) and isinstance(target.value, ast.Name) \
-                        and target.value.id == "ImportStubs":
+                        and target.value.id in ("ImportStubs", "W"):
                     method = f"ImportStubs.{target.attr}"
             ktxt = ast.get_source_segment(text, key) or repr(key.value)
             vtxt = ast.get_source_segment(text, value) or ast.dump(value, annotate_fields=False)
@@ -125,14 +143,14 @@ def _stub_entries(tree: ast.Module, text: str) -> dict[str, tuple[str | None, st
 
 
 class StubModels:
-    """Per-import source hashes for one stubs.py text."""
+    """Per-import source hashes for one text of the import models (stub_source)."""
 
     COMMON = ("ImportStubs.__init__", "ImportStubs.reset", "ImportStubs.handles", "ImportStubs.call")
     COM_SUPPORT = (
         "ImportStubs._norm", "ImportStubs._write", "ImportStubs._next_block",
         "ImportStubs._alloc", "ImportStubs._alloc_bytes", "ImportStubs._alloc_cstr",
         "ImportStubs.start_callback_enum", "ImportStubs._dispatch_next_callback",
-        "ImportStubs.continue_callback",
+        "ImportStubs.continue_callback", "ImportStubs._pinned", "ImportStubs._pick",
     )
 
     def __init__(self, text: str):

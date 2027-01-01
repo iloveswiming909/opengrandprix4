@@ -30,4 +30,4 @@ void __cdecl ScreenFade_RunFadeOutLoopBlocking(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x00541ed2, ScreenFade_RunFadeOutLoopBlocking, "regs(eax:u32, ebx:u32, esi:ptr[0x304]:bytes) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00541f51+timer_00838c4c; gfields={0x007a9784:u32{=0,1,2,3}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x00541ed2, ScreenFade_RunFadeOutLoopBlocking, "regs(eax:u32, ebx:u32, esi:ptr[0x304]:bytes) -> (eax, ebx, ecx, edx, esi, edi, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=state_00541f51+timer_00838c4c; gfields={0x007a9784:u32{=0,1,2,3}}; model=0x509b50+0x541f02+0x541f14+0x54e615+0x54e628+0x5ae990")

@@ -78,4 +78,4 @@ void __cdecl LapChartPrint_FinishPositions(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x00549beb, LapChartPrint_FinishPositions, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_all_00835846+keys_00831d67+cur_00549849+tabs_00831d1c+cursor_00545f09+surf_0054654a; gfields={0x007c31dc*22/1:u8{=0,1,2,3,5,0x3f,0x41,0x7f,0xc1}, 0x007c3208*64/4:i32{=-2000,-1001,-1000,-999,0,5,1000}, 0x00831d65:u8{=0xff,0xff,0}}; emu=skip:win32 TextOutA")
+GP4_IMPL(0x00549beb, LapChartPrint_FinishPositions, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_all_00835846+keys_00831d67+cur_00549849+tabs_00831d1c+cursor_00545f09+surf_0054654a; gfields={0x007c31dc*22/1:u8{=0,1,2,3,5,0x3f,0x41,0x7f,0xc1}, 0x007c3208*64/4:i32{=-2000,-1001,-1000,-999,0,5,1000}, 0x00831d65:u8{=0xff,0xff,0}}; model=0x5461e9")

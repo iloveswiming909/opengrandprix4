@@ -93,8 +93,6 @@ void __cdecl ResultPrint_StartingGrid(gp4::Regs* r) {
             gp4::call_regs(0x0054ad3c, c);
         }
     }
-    r->eax = c.eax;
-    r->ecx = c.ecx;
-    r->edx = c.edx;
+    *r = c;
 }
-GP4_IMPL(0x00544a3f, ResultPrint_StartingGrid, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ecx, edx); globals=fuzz:i32+layout=script_all_00835846+cursor_00545f09+surf_0054654a; gfields={0x00831a61:u32{=1,2,3,4}, 0x007c31f2:u8{=1,2,3,0x41,0x82}, 0x007c31f3:u8{=1,2,3,0x41,0x82}, 0x007c31f4:u8{=4,5,0x45}, 0x007c31f5:u8{=6,0x16}, 0x007c2a48*24:u8{=0,1,0x40,0x80,0xc1}, 0x007c2e7f:u8{=0,1,2,0x80,0xff}, 0x007c2eba:u16{=0,1,0x8000,0x8001}, 0x00831a97:u8{=0,1}, 0x00831ad8:u8{=0,1,0xff}, 0x007c30d4*24:u32{=0,1000,60000,3600000,0xffffffff}}; emu=skip:win32 TextOutA")
+GP4_IMPL(0x00544a3f, ResultPrint_StartingGrid, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_all_00835846+cursor_00545f09+surf_0054654a; gfields={0x00831ad8:u8{=0,0xff}, 0x00831a97:u8{=0,0,1}, 0x007c2e7f:u8{=0,1,2}, 0x007c2a48*0x40/1:u8{=0,1,0x40,0x80,0xc0}, 0x00831a61:u32{=1,2,3,4}, 0x007c31f2:u8{=1,2,3,0x41,0x82}, 0x007c31f3:u8{=1,2,3,0x41,0x82}, 0x007c31f4:u8{=4,5,0x45}, 0x007c31f5:u8{=6,0x16}, 0x007c2a48*24:u8{=0,1,0x40,0x80,0xc1}, 0x007c2eba:u16{=0,1,0x8000,0x8001}, 0x007c30d4*24:u32{=0,1000,60000,3600000,0xffffffff}}; model=0x544911+0x544993+0x545afa+0x545b41+0x546168+0x5461b9+0x54acd3+0x54ad3c+0x545efe+0x546293+0x54642c")

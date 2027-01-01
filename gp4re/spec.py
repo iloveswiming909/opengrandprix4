@@ -25,7 +25,7 @@ Grammar (whitespace-insensitive)::
                # original reads eax beyond that width (gp4re/retwidth.py)
     out     := eax|ebx|ecx|edx|esi|edi|ebp|st0..st7|cf|pf|af|zf|sf|of
     opt     := tol=<float> | cases=<n> | fpucw=<hex> | globals=keep|fuzz:<f32|f64|i32>|[fuzz:<k>+]layout=<name>[+<name>...]
-             | emu=skip:<reason> | maxinsn=<n> | seed=<n> | env=dsound:usable[+tick:wide]
+             | emu=skip:<reason> | maxinsn=<n> | seed=<n> | env=<pin>[+<pin>] (dsound:usable, tick:wide; messages, mouse, noqpc, throw: gp4re/winstubs.py)
              | stubcall=0x<addr>[+0x<addr>...]   # direct no-argument callee(s) return at once in both runs;
                # only with lead evidence in specs/stubcalls.json for this target/callee pair: an output-only
                # bridge/initialiser whose GPRs survive the call, with the memory effects the spec preloads
@@ -77,6 +77,7 @@ from dataclasses import dataclass, field
 
 GPRS = ("eax", "ebx", "ecx", "edx", "esi", "edi", "ebp")
 FLAG_BITS = {"cf": 0, "pf": 2, "af": 4, "zf": 6, "sf": 7, "of": 11}
+ENV_PINS = ("dsound:usable", "tick:wide", "messages", "mouse", "noqpc", "throw")
 INT_TYPES = {"i8": 1, "u8": 1, "i16": 2, "u16": 2, "i32": 4, "u32": 4}
 CONVS = ("cdecl", "stdcall", "thiscall", "fastcall", "regs")
 
@@ -644,8 +645,8 @@ def parse(text: str) -> Spec:
                 raise SpecError("pop=<bytes> (a multiple of 4, at most 0x400) is for the regs convention")
         elif k == "env":
             pins = v.split("+")
-            if not v or any(pin not in ("dsound:usable", "tick:wide") for pin in pins) or len(set(pins)) != len(pins):
-                raise SpecError("env= supports dsound:usable and tick:wide, +-separated")
+            if not v or any(pin not in ENV_PINS for pin in pins) or len(set(pins)) != len(pins):
+                raise SpecError(f"env= supports {', '.join(ENV_PINS)}, +-separated")
             spec.env = v
         elif k == "comfail":
             if v == "on":

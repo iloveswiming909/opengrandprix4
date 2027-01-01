@@ -33,4 +33,4 @@ int __cdecl Joy_Enumerate() {
     }
     return 0;
 }
-GP4_IMPL(0x00507990, Joy_Enumerate, "cdecl() -> void; emu=skip:win32 joyGetNumDevs+joyGetPosEx+joyGetDevCapsA")
+GP4_IMPL(0x00507990, Joy_Enumerate, "cdecl() -> void")

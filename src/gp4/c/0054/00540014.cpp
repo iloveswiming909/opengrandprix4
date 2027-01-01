@@ -21,4 +21,4 @@ void __cdecl Net_LeaveSessionConfirm_RetEAX(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x00540014, Net_LeaveSessionConfirm_RetEAX, "regs(ebx:u32, edx:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x00a562e9:u8{=0,1}, 0x00830624:i32{=-1,0,1}, 0x0083062c:u32[0..7], 0x00830630:u32[0..7], 0x00835846*8/4:ptr[0x40]:u8{=0x41,0x20,0x11,0}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x00540014, Net_LeaveSessionConfirm_RetEAX, "regs(ebx:u32, edx:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; gfields={0x00a562e9:u8{=0,1}, 0x00830624:i32{=-1,0,1}, 0x0083062c:u32[0..7], 0x00830630:u32[0..7], 0x00835846*8/4:ptr[0x40]:u8{=0x41,0x20,0x11,0}}; model=0x53c8c8+0x540035")

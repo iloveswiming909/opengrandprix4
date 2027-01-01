@@ -59,4 +59,4 @@ void __cdecl IconBar_Handler2_Disconnect(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x0054ea81, IconBar_Handler2_Disconnect, "regs(edx:u32{=1,5,2}, esi:ptr[0x28]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70+mode_007aafd3+list_00549db9; maxinsn=40000000; seed=3; gfields={0x00a562e9:u8{=0,1}, 0x00835846*0x400/4:ptr[64]:layout=msgtxt_00536920, 0x00b2cefc:u32{=0,1}, 0x00b2cf04:u32{=0,0x1234},0x0082fd6c:u8{=0,1}, 0x0082fd34:u32{=0,0x008479ae}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0054ea81, IconBar_Handler2_Disconnect, "regs(edx:u32{=1,5,2}, esi:ptr[0x28]:bytes) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; maxinsn=40000000; seed=3; gfields={0x007aafd3:u8{=0,0xff,0xff,0xff}, 0x00a562e9:u8{=0,1}, 0x00835846*0x400/4:ptr[64]:layout=msgtxt_00536920, 0x00b2cefc:u32{=0,1}, 0x00b2cf04:u32{=0,0x1234},0x0082fd6c:u8{=0,1}, 0x0082fd34:u32{=0,0x008479ae}}; model=0x53c8c8+0x54a25d+0x54a2c3+0x54ab3b+0x54ac83+0x54eb70")

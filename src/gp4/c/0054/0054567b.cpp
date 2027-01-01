@@ -94,4 +94,4 @@ void __cdecl ResultPrint_DriversChampionship(gp4::Regs* r) {
     r->ecx = c.ecx;
     r->edx = c.edx;
 }
-GP4_IMPL(0x0054567b, ResultPrint_DriversChampionship, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ecx, edx); globals=fuzz:i32+layout=trk_007ad894+cnt_00548836+words_0054888e+idx_0054868c+script_all_00835846+cursor_00545f09+surf_0054654a; emu=skip:win32 TextOutA")
+GP4_IMPL(0x0054567b, ResultPrint_DriversChampionship, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ecx, edx); globals=fuzz:i32+layout=trk_007ad894+cnt_00548836+words_0054888e+idx_0054868c+script_all_00835846+cursor_00545f09+surf_0054654a; model=0x544911+0x544993+0x545e3f+0x5461e9+0x54acd3+0x54ad3c")

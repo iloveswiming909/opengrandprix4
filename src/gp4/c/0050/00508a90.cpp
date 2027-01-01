@@ -41,8 +41,8 @@ static __forceinline void SetBackBufferFormats(bool prefer32Bit) {
 // Start-up of the game's Windows side: applies the graphics options, lower-cases and parses the command line,
 // starts the timer, detects MMX, creates Direct3D, picks a default resolution when no configuration file was
 // loaded, then initialises the display and the input devices. Returns 1 on success.
-// FUNCTION: GP4 0x00508a90
-int32_t __cdecl Win95_Startup(int32_t instance, int32_t commandLine) {
+// The original keeps the 32-bit display choice in the low byte of its command line argument's stack slot.
+static __declspec(noinline) int32_t Win95_StartupBody(int32_t instance, int32_t commandLine, uint8_t* choiceSlot) {
     char message[0x80];
     int32_t rect[4];
     int32_t resX = g_nGfxCfg_ResX;
@@ -128,33 +128,33 @@ int32_t __cdecl Win95_Startup(int32_t instance, int32_t commandLine) {
         int32_t width;
         int32_t height;
         uint8_t use32Bit = 1;
-        *(uint8_t*)&commandLine = use32Bit;
+        *choiceSlot = use32Bit;
         switch (GP4_GLOBAL(uint32_t, 0x00a4a2ac)) {
         case 0:
             width = 640;
             height = 480;
             break;
-        case 1:
+        case 2:
             width = 1024;
             height = 768;
             break;
-        case 2:
+        case 3:
             width = 1280;
             height = 1024;
             break;
-        case 3:
+        case 4:
             width = 1600;
             height = 1200;
             break;
-        case 4:
+        case 5:
             use32Bit = 0;
             width = 640;
             height = 480;
-            *(uint8_t*)&commandLine = use32Bit;
+            *choiceSlot = use32Bit;
             break;
-        case 5:
+        case 6:
             use32Bit = 0;
-            *(uint8_t*)&commandLine = use32Bit;
+            *choiceSlot = use32Bit;
         default:
             width = 800;
             height = 600;
@@ -171,7 +171,7 @@ int32_t __cdecl Win95_Startup(int32_t instance, int32_t commandLine) {
         resY = height;
         g_nGfxCfg_ResX = width;
         g_nGfxCfg_ResY = height;
-        g_nGfxCfg_Enable32Bit = (uint8_t)commandLine;
+        g_nGfxCfg_Enable32Bit = *choiceSlot;
         gp4::cdecl_<0x004b2cc0, int>(0, 0, 0);
         DAT_0066d108 = 0;
         SetBackBufferFormats(use32Bit != 0);
@@ -190,5 +190,11 @@ int32_t __cdecl Win95_Startup(int32_t instance, int32_t commandLine) {
     gp4::cdecl_<0x00507990, int>();
     return 1;
 }
-GP4_IMPL(0x00508a90, Win95_Startup,
-         "cdecl(i32, i32{=0xb1c8da}) -> i32; globals=fuzz:i32; gfields={0x0066d0d8:u8{=0,1}, 0x0081d428:u8{=0,1}, 0x0081d429:u8{=0,1}, 0x00a4a2ac:u32[0..7], 0x00a662b8:u32{=0,1}, 0x00a662c4:u32{=0,1}, 0x00a662cc:u32{=0,1}, 0x00a6c100:ptr[4]:com=IDirect3D8}; emu=skip:win32 CoInitializeEx+GetWindowRect+MoveWindow")
+// FUNCTION: GP4 0x00508a90
+void __cdecl Win95_Startup(gp4::Regs* r) {
+    uint32_t slot = GP4_REGS_ARG(1, uint32_t);
+    r->eax = static_cast<uint32_t>(Win95_StartupBody(GP4_REGS_ARG(0, int32_t), GP4_REGS_ARG(1, int32_t),
+                                                     reinterpret_cast<uint8_t*>(&slot)));
+    GP4_WRITE_REGS_ARG(1, uint32_t, slot);
+}
+GP4_IMPL(0x00508a90, Win95_Startup, "regs(arg0:i32, arg1:i32{=0xb1c8da}) -> (eax); globals=fuzz:i32; gfields={0x0066d0d8:u8{=0,1}, 0x0081d428:u8{=0,1}, 0x0081d429:u8{=0,1}, 0x00a4a2ac:u32[0..7], 0x00a662b8:u32{=0,1}, 0x00a662c4:u32{=0,1}, 0x00a662cc:u32{=0,1}, 0x00a6c100:ptr[4]:com=IDirect3D8}; model=0x52b15c+0x50a0c0+0x506ad0+0x5074e0+0x505350+0x4497d0+0x504da0+0x5059b0+0x477cf0+0x478120+0x4b2cc0+0x508ea0+0x54cd93+0x505dc0+0x507990")

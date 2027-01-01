@@ -22,4 +22,4 @@ void __cdecl Menu_Op02_FadeOutAndQuitGame_NoReturn(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00531fc8, Menu_Op02_FadeOutAndQuitGame_NoReturn, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x00531fc8, Menu_Op02_FadeOutAndQuitGame_NoReturn, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; model=0x541e4d+0x53742d; gfields={0x008334d7:u32{=0x0053742d}}")

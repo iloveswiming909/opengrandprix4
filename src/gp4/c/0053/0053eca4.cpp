@@ -13,4 +13,4 @@ void __cdecl MenuSetup_LanguageChoice_Handler(gp4::Regs* r) {
     gp4::call_regs(0x0053ecaf, c);
     *r = c;
 }
-GP4_IMPL(0x0053eca4, MenuSetup_LanguageChoice_Handler, "regs(edx:u32{=2,2,0,1,3}, esi:ptr[0x40]:layout=mitem1_0052d5f8) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0052d5f8; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0053eca4, MenuSetup_LanguageChoice_Handler, "regs(edx:u32{=2,2,0,1,3}, esi:ptr[0x40]:layout=mitem1_0052d5f8) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0052d5f8; model=0x52d5f8+0x53ecaf")

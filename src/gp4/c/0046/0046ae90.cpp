@@ -12,4 +12,4 @@ int32_t __stdcall Win_PostMessageAndPump_RetResult(void* window, uint32_t messag
     gp4::cdecl_<0x005086b0, int32_t>();
     return GP4_GLOBAL(int32_t, 0x00a0360c);
 }
-GP4_IMPL(0x0046ae90, Win_PostMessageAndPump_RetResult, "stdcall(u32, u32, u32, u32) -> i32; globals=fuzz:i32; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0046ae90, Win_PostMessageAndPump_RetResult, "stdcall(u32, u32, u32, u32) -> i32; globals=fuzz:i32")

@@ -100,15 +100,4 @@ void __cdecl FUN_004a19d0(uint32_t* arg) {
         mgr, (int)(uint32_t)STR_DYNAMICBASE, 2, 0x7fffffff, 0x7fffffff, 0, 0, 0);
     gp4::thiscall_<0x0044f5e0, void>(mgr);
 }
-GP4_IMPL(0x004a19d0, FUN_004a19d0,
-    "cdecl(ptr[8]:{4:ptr[0x1000]:{4:ptr[0x24c0]:{4:ptr[0x28]:{0x24:ptr[0x200]:{0x44:u32{=0}}}, "
-    "8:ptr[16]:com=IDirect3DDevice8}, "
-    "8:u32{=0}, 0x24:u32{=0}, 0x30:u32{=0xffffffff}, 0x3c:u32{=0}, "
-    "0xb80:u32{=0}, 0xb90:u32{=0}, 0xb98:u32{=0xffffffff}}}) -> void; "
-    "globals=fuzz:i32; "
-    "gfields={0x00a4d5e8:u8{=0,1}, 0x00a6648c:u32{=0,1}, "
-    "0x00a66490:u32{=0,1,2,3,4,5,6,0x100,0x200,0x300}, "
-    "0x0064a908:i32{=0,0xffffffff}, "
-    "0x00a58b2c:u32{=0}}; "
-    "comfail=off; "
-    "emu=skip:win32 GetFullPathNameA")
+GP4_IMPL(0x004a19d0, FUN_004a19d0, "cdecl(ptr[8]:{4:ptr[0x1000]:{4:ptr[0x24c0]:{4:ptr[0x28]:{0x24:ptr[0x200]:{0x44:u32{=0}}}, 8:ptr[16]:com=IDirect3DDevice8}, 8:u32{=0}, 0x24:u32{=0}, 0x30:u32{=0xffffffff}, 0x3c:u32{=0}, 0xb80:u32{=0}, 0xb90:u32{=0}, 0xb98:u32{=0xffffffff}}}) -> void; globals=fuzz:f32; gfields={0x00a4d5e8:u8{=0,1}, 0x00a6648c:u32{=0,1}, 0x00a66490:u32{=0,1,2,3,4,5,6,0x100,0x200,0x300}, 0x0064a908:i32{=0,0xffffffff}, 0x00a58b2c:ptr[16]:com=IDirect3DVertexBuffer8}; comfail=off; model=0x44f4f0+0x44f5e0+0x450710+0x44f0a0")

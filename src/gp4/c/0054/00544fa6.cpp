@@ -90,8 +90,6 @@ void __cdecl ResultPrint_DriverBestLaps(gp4::Regs* r) {
             gp4::call_regs(0x0054ad3c, c);
         }
     }
-    r->eax = c.eax;
-    r->ecx = c.ecx;
-    r->edx = c.edx;
+    *r = c;
 }
-GP4_IMPL(0x00544fa6, ResultPrint_DriverBestLaps, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ecx, edx); globals=fuzz:i32+layout=script_all_00835846+cursor_00545f09+surf_0054654a; gfields={0x00831a61:u32{=1,2,3}, 0x00675958:u8{=0,1,2,3,4}, 0x00675959:u8{=0,1,2,3,4}, 0x0067595a:u8{=0,1,2,3,4}, 0x00675970*4:u32{=0,1000,60000,0x1fffffff,0x20000000,0xffffffff}, 0x008222ed:u8{=0,1,2,0xff}}; emu=skip:win32 TextOutA")
+GP4_IMPL(0x00544fa6, ResultPrint_DriverBestLaps, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_all_00835846+cursor_00545f09+surf_0054654a; gfields={0x00831a61:u32{=1,2,3}, 0x00675958:u8{=0,1,2,3,4}, 0x00675959:u8{=0,1,2,3,4}, 0x0067595a:u8{=0,1,2,3,4}, 0x00675970*4:u32{=0,1000,60000,0x1fffffff,0x20000000,0xffffffff}, 0x008222ed:u8{=0,1,2,0xff}}; model=0x544911+0x544993+0x5450f4+0x545147+0x545afa+0x545b4e+0x5461e9+0x54acd3+0x54ad3c")

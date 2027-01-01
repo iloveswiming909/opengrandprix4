@@ -13,4 +13,4 @@ void __cdecl NetLink_SwapControlThenBarrier_CF(gp4::Regs* r) {
     }
     r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub8(GP4_GLOBAL(uint8_t, 0x007aafd3), 0xffu));
 }
-GP4_IMPL(0x0054ae68, NetLink_SwapControlThenBarrier_CF, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_007aafd3; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0054ae68, NetLink_SwapControlThenBarrier_CF, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_007aafd3; model=0x54ae7c+0x54aff0")

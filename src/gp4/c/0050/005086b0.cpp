@@ -34,4 +34,4 @@ int32_t __cdecl Win_PumpPendingMessages() {
     }
     return 0;
 }
-GP4_IMPL(0x005086b0, Win_PumpPendingMessages, "cdecl() -> i32; globals=fuzz:i32; emu=skip:win32 PeekMessageA+GetMessageA+TranslateMessage+DispatchMessageA")
+GP4_IMPL(0x005086b0, Win_PumpPendingMessages, "cdecl() -> i32; globals=fuzz:i32; env=messages; gfields={0x00b1c7dc:u32{=0xc0a1}}")

@@ -24,7 +24,7 @@ from pathlib import Path
 from . import db as dbm
 from . import emu, msvc, shape
 from .analyze import Analyzer
-from .modeldeps import StubModels, import_reachability
+from .modeldeps import StubModels, import_reachability, stub_source
 from .binary import Binary
 from .paths import REPO, build_dir, find_exe
 from .spec import SpecError, parse
@@ -264,7 +264,7 @@ _INCLUDE = re.compile(r'#\s*include\s*[<"](gp4/[^>"]+)[>"]')
 _WORD = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 _CALLEE_MODELS = re.compile(r"\bmodel=(0x[0-9a-fA-F]+(?:\+0x[0-9a-fA-F]+)*)")
 _COM_FILL = re.compile(r"\bcom=([A-Za-z0-9_]+)")
-_MODEL_FILES = {"stubs.py", "com.py", "com_dx.py", "com_dp.py"}
+_MODEL_FILES = {"stubs.py", "winstubs.py", "com.py", "com_dx.py", "com_dp.py"}
 
 
 def _model_file(name: str) -> bool:
@@ -300,7 +300,7 @@ def _model_cache(root: Path, read) -> dict:
     versions = {}
     for name in sorted(names):
         versions[name] = hashlib.sha1(read(root / "gp4re" / name)).hexdigest()
-    stubs_text = read(root / "gp4re" / "stubs.py").decode("utf-8", "replace")
+    stubs_text = stub_source(lambda name: read(root / "gp4re" / name).decode("utf-8", "replace"))
     return {"files": versions, "stubs": StubModels(stubs_text)}
 
 

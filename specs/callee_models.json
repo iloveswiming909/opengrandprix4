@@ -19376,6 +19376,1048 @@
         ]
       },
       "keeps": []
+    },
+    "0x0046aee0": {
+      "evidence": "FUN_0046aee0: (accepted, checked on its own): cdecl(buffer, path, length): the full path in a new heap block.",
+      "in": [],
+      "args": [
+        "u32",
+        "str",
+        "u32"
+      ],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          "0x00822300"
+        ]
+      },
+      "writes": [
+        {
+          "addr": "0x00822300",
+          "type": "u32",
+          "values": [
+            "0x415c3a43",
+            "0x425c4241",
+            "0x41414141",
+            "0x2e413a44",
+            "0x5c3a4341"
+          ]
+        },
+        {
+          "addr": "0x00822304",
+          "type": "u32",
+          "values": [
+            "0x0041415c",
+            "0x00412e42",
+            "0x5c412e41",
+            "0x00005c41",
+            "0x2e415c41"
+          ]
+        },
+        {
+          "addr": "0x00822308",
+          "type": "u32",
+          "values": [
+            "0x00000000",
+            "0x0000412e",
+            "0x00002e5c"
+          ]
+        }
+      ]
+    },
+    "0x004596f0": {
+      "evidence": "FUN_004596f0: (accepted, checked on its own): reads the mesh file; al = success.",
+      "in": [
+        "ecx"
+      ],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0,
+          1
+        ]
+      }
+    },
+    "0x00560817": {
+      "evidence": "FUN_00560817: D3DX library function of the texture loaders: 15 arguments, ret 0x3c; eax = result.",
+      "in": [],
+      "args": [
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 60,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0,
+          0,
+          0,
+          "0x8876086a"
+        ]
+      }
+    },
+    "0x0046b1a0": {
+      "evidence": "File_OpenFromWadOrDisk: (accepted, checked on its own): stdcall(name, mode), ret 8: opens a file, packed or loose; eax = the file, or 0.",
+      "in": [],
+      "args": [
+        "str",
+        "str"
+      ],
+      "pop": 8,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0,
+          "0x00b47718",
+          "0x00b47718"
+        ]
+      }
+    },
+    "0x0046b740": {
+      "evidence": "Wad_GetEntrySizeByName: (accepted, checked on its own): stdcall(name), ret 4: eax = the size of a packed file.",
+      "in": [],
+      "args": [
+        "str"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          1,
+          "0x100",
+          "0x2345"
+        ]
+      }
+    },
+    "0x0046b3b0": {
+      "evidence": "FUN_0046b3b0: (accepted, checked on its own): stdcall(file), ret 4: eax = the file's number.",
+      "in": [],
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          3,
+          4
+        ]
+      }
+    },
+    "0x0046b3c0": {
+      "evidence": "FUN_0046b3c0: (accepted, checked on its own): stdcall(file number), ret 4: eax = the size of a loose file.",
+      "in": [],
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          1,
+          "0x80",
+          "0x1234"
+        ]
+      }
+    },
+    "0x0046b280": {
+      "evidence": "File_CloseWadOrDisk: (accepted, checked on its own): stdcall(file), ret 4: closes a file.",
+      "in": [],
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005dc726": {
+      "evidence": "FUN_005dc726: fread of the C runtime: cdecl(buffer, size, count, file); eax = the blocks read.",
+      "in": [],
+      "args": [
+        "u32",
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0,
+          1,
+          1
+        ]
+      }
+    },
+    "0x005dc713": {
+      "evidence": "FUN_005dc713: fopen of the C runtime: cdecl(name, mode); eax = the file, here the third entry of the runtime's file table 0x00b476d8. 0 is left out: the callers modelled with it read the file block without a test.",
+      "in": [],
+      "args": [
+        "str",
+        "str"
+      ],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          "0x00b47718"
+        ]
+      }
+    },
+    "0x00483830": {
+      "evidence": "SmoothCloudDensityMapToroidal: (accepted, checked on its own): thiscall(3 arguments): stores the cloud picture.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 12,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x004839d0": {
+      "evidence": "LoadCloudBitmapIntoD3DObject: (accepted, checked on its own): loads a cloud bitmap: ecx = the object, one string argument, ret 4; eax = success.",
+      "in": [
+        "ecx"
+      ],
+      "args": [
+        "str"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0,
+          1
+        ]
+      }
+    },
+    "0x004b2a80": {
+      "evidence": "LoadGraphicsCfg: (accepted, checked on its own): loads the graphics settings; al = a file was found.",
+      "in": [],
+      "args": [
+        "u32",
+        "u32"
+      ],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0,
+          1
+        ]
+      },
+      "writes": [
+        {
+          "addr": "0x00a662cc",
+          "type": "u32",
+          "values": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    "0x004b22c0": {
+      "evidence": "GfxCfg_SetDefaults: (accepted, checked on its own): sets the default graphics settings.",
+      "in": [],
+      "args": [
+        "u32"
+      ],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x004b2cc0": {
+      "evidence": "GfxCfg_SaveF1graphicsCfg: (accepted, checked on its own): saves the graphics settings.",
+      "in": [],
+      "args": [
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005090a0": {
+      "evidence": "CreateMainWindow: (accepted, checked on its own): creates the main window; its name and class are strings.",
+      "in": [],
+      "args": [
+        "u32",
+        "u32",
+        "u32",
+        "str",
+        "str",
+        "u32",
+        "u32"
+      ],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          1,
+          1,
+          1,
+          0
+        ]
+      },
+      "writes": [
+        {
+          "addr": "0x00b1c7f0",
+          "type": "u32",
+          "values": [
+            "0x20004"
+          ]
+        }
+      ]
+    },
+    "0x0054c8e2": {
+      "evidence": "Text_EarlyInitBuiltinTextsAndMenuTextDefaults: (accepted, checked on its own): prepares the built-in texts.",
+      "in": [],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0054bdcb": {
+      "evidence": "FileDir_InitGameAndSaveFoldersAndDriveTypes_RetOk: (accepted, checked on its own): finds the game folders; eax = success.",
+      "in": [],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          1,
+          1,
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    "0x0054c2a3": {
+      "evidence": "SysCfg_LoadF1systemTxtAtStartup: (accepted, checked on its own): reads the system settings; eax = success.",
+      "in": [],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          1,
+          1,
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    "0x00537192": {
+      "evidence": "Locale_LoadLocFileForLanguage_RetEAX: (accepted, checked on its own): reads the locale file; eax = success.",
+      "in": [],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          1,
+          1,
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    "0x0054c1ed": {
+      "evidence": "WinMsgBox_GP4AlreadyRunning: (accepted, checked on its own): message box: already running.",
+      "in": [],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0054c1fd": {
+      "evidence": "WinMsgBox_InstallerStillRunning: (accepted, checked on its own): message box: the installer is running.",
+      "in": [],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0046b480": {
+      "evidence": "GPOS_MemInit: (accepted, checked on its own): prepares the memory pools.",
+      "in": [],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00508a90": {
+      "evidence": "Win95_Startup: (accepted, checked on its own): starts Direct3D, the timer and the inputs; eax = success.",
+      "in": [],
+      "args": [
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          1,
+          1,
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    "0x0053740d": {
+      "evidence": "GameMain_InitRunMenuLoopAndClosedown: runs the game until it ends. This is the one deferred function; it leaves its frame through esp, and its caller WinMain relies only on ebx, esi, edi and ebp as it got them.",
+      "in": [],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0050a130": {
+      "evidence": "MMTimer_Stop: (accepted, checked on its own): stops the timer.",
+      "in": [],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x004aa250": {
+      "evidence": "FUN_004aa250: (accepted, checked on its own): close-down step.",
+      "in": [],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x004985b0": {
+      "evidence": "D3D_Uninit: (accepted, checked on its own): close-down step.",
+      "in": [],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x004a60c0": {
+      "evidence": "FUN_004a60c0: (accepted, checked on its own): close-down step.",
+      "in": [],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005058f0": {
+      "evidence": "D3D_Cleanup3DEnvironment: (accepted, checked on its own): close-down step.",
+      "in": [],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005052e0": {
+      "evidence": "D3D_DestroyD3DObject: (accepted, checked on its own): close-down step.",
+      "in": [],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005062d0": {
+      "evidence": "DInput_Shutdown: (accepted, checked on its own): closes DirectInput.",
+      "in": [],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00506c20": {
+      "evidence": "FUN_00506c20: (accepted, checked on its own): close-down step.",
+      "in": [],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00509fd0": {
+      "evidence": "FUN_00509fd0: (accepted, checked on its own): close-down step.",
+      "in": [],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0046b490": {
+      "evidence": "GPOS_MemShutdown: (accepted, checked on its own): frees the memory pools.",
+      "in": [],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0052b15c": {
+      "evidence": "CmdLine_ParseAllSwitches: (accepted, checked on its own): reads the command line; eax = carry on.",
+      "in": [],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          1,
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    "0x0050a0c0": {
+      "evidence": "MMTimer_Start: (accepted, checked on its own): starts the timer; eax = success.",
+      "in": [],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          1,
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    "0x00506ad0": {
+      "evidence": "DPlay_InitGuidsAndEnumConnections: (accepted, checked on its own): lists the network connections.",
+      "in": [],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005074e0": {
+      "evidence": "FUN_005074e0: (accepted, checked on its own): network set-up.",
+      "in": [],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00505350": {
+      "evidence": "D3D_CreateD3DObject: (accepted, checked on its own): makes the Direct3D object; eax = result.",
+      "in": [],
+      "args": [
+        "u32"
+      ],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0,
+          0,
+          0,
+          "0x82000001"
+        ]
+      }
+    },
+    "0x004497d0": {
+      "evidence": "D3D_ProbeAdapterCaps: (accepted, checked on its own): reads what the graphics card can do.",
+      "in": [],
+      "args": [
+        "u32"
+      ],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "writes": [
+        {
+          "addr": "0x009fa948",
+          "type": "u32",
+          "values": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    "0x00504da0": {
+      "evidence": "D3D_EnumerateDevice: (accepted, checked on its own): chooses the display device; eax = result.",
+      "in": [],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0,
+          0,
+          0,
+          "0x8876086a"
+        ]
+      }
+    },
+    "0x005059b0": {
+      "evidence": "D3D_DisplayErrorMsg: (accepted, checked on its own): shows an error.",
+      "in": [],
+      "args": [
+        "u32",
+        "u32"
+      ],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00477cf0": {
+      "evidence": "GfxAuto_InitTargetFrameRateFromPerfLevel_Once: (accepted, checked on its own): chooses a frame rate.",
+      "in": [],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00508ea0": {
+      "evidence": "win95_InitD3DEnvironment: (accepted, checked on its own): starts the 3D display; al = success.",
+      "in": [],
+      "args": [
+        "u32",
+        "u32"
+      ],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0,
+          1,
+          1
+        ]
+      }
+    },
+    "0x0054cd93": {
+      "evidence": "Text_BuildPtrTableFromStrFile: (accepted, checked on its own): builds the text table.",
+      "in": [],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00505dc0": {
+      "evidence": "DInput_Init: (accepted, checked on its own): starts DirectInput.",
+      "in": [],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00507990": {
+      "evidence": "Joy_Enumerate: (accepted, checked on its own): lists the joysticks.",
+      "in": [],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005cad90": {
+      "evidence": "FUN_005cad90: (accepted, checked on its own): stdcall(3 arguments): sets palette entries.",
+      "in": [],
+      "args": [
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "pop": 12,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00537453": {
+      "evidence": "Win_OnRestore_RescanFileDlgAndShowCursor: (accepted, checked on its own): the window is active again.",
+      "in": [],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0053744b": {
+      "evidence": "Win_OnMinimizeOrTaskList_FreeTooltipBg: (accepted, checked on its own): the window is minimised.",
+      "in": [],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005b4d00": {
+      "evidence": "FUN_005b4d00: (accepted, checked on its own): hands a key message to the menus.",
+      "in": [],
+      "args": [
+        "ptr:16"
+      ],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0052d777": {
+      "evidence": "KeyQueue_PushEventWord: (accepted, checked on its own): puts a key event into the queue; one stack argument.",
+      "in": [],
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00497d10": {
+      "evidence": "D3D_GameToMenuUnInit: (accepted, checked on its own): closes the 3D display of a race.",
+      "in": [],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00504a50": {
+      "evidence": "D3D_InitialiseGameFromMenus: (accepted, checked on its own): starts the 3D display for a race.",
+      "in": [],
+      "args": [
+        "u32"
+      ],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00505d50": {
+      "evidence": "ddraw_lock_from_main_thread: (accepted, checked on its own): locks the back buffer; eax = success.",
+      "in": [],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0,
+          1
+        ]
+      }
+    },
+    "0x0051d1cf": {
+      "evidence": "Frame_RemovedBackBufferBlit_RetStub: (accepted, checked on its own): does nothing.",
+      "in": [],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00505da0": {
+      "evidence": "D3DBackBuf_UnlockRect: (accepted, checked on its own): unlocks the back buffer.",
+      "in": [],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00506d30": {
+      "evidence": "FUN_00506d30: (accepted, checked on its own): al = result of the network start.",
+      "in": [],
+      "args": [],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ],
+      "out": {
+        "eax": [
+          0,
+          1,
+          "0x1ff"
+        ]
+      }
+    },
+    "0x0046aed0": {
+      "evidence": "Win_SetPostedMsgResult: (accepted, checked on its own): stores the answer to a posted message.",
+      "in": [],
+      "args": [
+        "u32"
+      ],
+      "pop": 0,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
     }
   },
   "targets": {
@@ -30452,6 +31494,26 @@
             5,
             255,
             8681902
+          ]
+        }
+      }
+    },
+    "0x00508740": {
+      "0x0054c936": {
+        "evidence": "loads the texts of the language; eax = success; ebx, esi, edi and ebp stay.",
+        "keeps": [
+          "ebx",
+          "esi",
+          "edi",
+          "ebp"
+        ],
+        "out": {
+          "eax": [
+            1,
+            1,
+            1,
+            1,
+            0
           ]
         }
       }

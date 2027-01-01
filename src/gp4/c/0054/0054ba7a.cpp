@@ -12,4 +12,4 @@ void __cdecl NetLink_SendRaceBlockAndJoyMask(gp4::Regs* r) {
         gp4::call_regs(0x0054b6a0, *r);
     }
 }
-GP4_IMPL(0x0054ba7a, NetLink_SendRaceBlockAndJoyMask, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_007aafd3; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0054ba7a, NetLink_SendRaceBlockAndJoyMask, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=mode_007aafd3; model=0x54b686+0x54b6a0")

@@ -20,7 +20,7 @@ modelled APIs have no effect outside memory the oracle already compares:
             GetDriveTypeA, GetFullPathNameA (path arithmetic on the run's current directory),
             GetPrivateProfileStringA (seeded per file, section and key; a quarter of the keys are missing)
   user32    GetKeyNameTextA, LoadCursorA, SetCursor, ShowCursor, MapVirtualKeyA, MessageBoxA, MessageBoxExA,
-            PostMessageA (queued, no effect here), PeekMessageA (always an empty queue)
+            PostMessageA (queued, no effect here), PeekMessageA (an empty queue unless env=messages)
   gdi32     SelectObject, SetTextColor, SetBkColor, GetTextExtentPoint32A; fonts and off-screen bitmaps:
             CreateScalableFontResourceA, AddFontResourceA, RemoveFontResourceA, CreateFontA (each fails now and
             then), CreateCompatibleDC, CreateDIBSection (zeroed bits in the stub heap; does not fail), SetTextAlign,
@@ -29,6 +29,7 @@ modelled APIs have no effect outside memory the oracle already compares:
   winspool  EnumPrintersA (seeded local level-4 printers), OpenPrinterA,
             DocumentPropertiesA (a private DEVMODEA of seeded size), ClosePrinter
   winmm     timeGetTime
+  windows, messages, timers, joysticks, process settings: gp4re/winstubs.py
   CRT support (single-threaded run): Initialize/Enter/Leave/DeleteCriticalSection (XP field
             semantics), InterlockedIncrement/Decrement/Exchange, GetCurrentThreadId/ProcessId,
             TlsAlloc/GetValue/SetValue/Free (per-run slots), GetLastError/SetLastError,
@@ -79,6 +80,8 @@ import struct
 
 from unicorn import UcError
 from unicorn import x86_const as X
+
+from .winstubs import WINDOW_STUBS, WindowStubs
 
 HEAP_BASE, HEAP_SIZE = 0x30000000, 0x01000000
 VALLOC_BASE, VALLOC_SIZE = 0x31000000, 0x01000000      # VirtualAlloc'd pages (CRT small-block heap)
@@ -193,7 +196,7 @@ def _full_path(name: str, cwd: str) -> "str | None":
 _DOS_DEVICES = frozenset(["CON", "PRN", "AUX", "NUL"] + [f"{d}{i}" for d in ("COM", "LPT") for i in range(1, 10)])
 
 
-class ImportStubs:
+class ImportStubs(WindowStubs):
     def __init__(self, uc, mark_dirty, stack_range: tuple[int, int]):
         self.uc = uc
         self.mark_dirty = mark_dirty          # (addr, size) -> None: pages the stub wrote
@@ -286,6 +289,7 @@ class ImportStubs:
         self.mutex_names: set[str] = set()
         self._cpu_reset()
         self._printer_reset()
+        self._win_reset()
 
     def _cpu_reset(self) -> None:
         """The case's processor: sixteen valid CPUID/flag configurations cycling with the seed.
@@ -571,10 +575,13 @@ class ImportStubs:
         return 1, (self._norm(p),)
 
     def qpc_frequency(self, p):
+        if self._pinned("noqpc") and self.win_rng.randrange(2):
+            return 0, (self._norm(p),)
         self._write(p, struct.pack("<Q", QPC_FREQUENCY))
         return 1, (self._norm(p),)
 
     def sleep(self, ms):
+        self._after_sleep()
         return 0, (ms,)
 
     def system_time_as_file_time(self, p):
@@ -1051,11 +1058,6 @@ class ImportStubs:
 
     def post_message(self, hwnd, msg, wparam, lparam):
         return 1, (hwnd, msg, wparam, lparam)
-
-    def peek_message_no_message(self, msg, hwnd, filter_min, filter_max, remove):
-        """PeekMessageA with an empty queue: return FALSE without touching lpMsg (the honest
-        trivial model for a pump whose next state is 'no message')."""
-        return 0, (self._norm(msg), hwnd, filter_min, filter_max, remove)
 
     def get_window_rect(self, hwnd, lp_rect):
         """The window with its frame: near the corner, a little larger than a common resolution."""
@@ -1873,7 +1875,6 @@ STUBS = {
     "user32.dll!MessageBoxA": (4, ImportStubs.message_box),
     "user32.dll!MessageBoxExA": (5, ImportStubs.message_box_ex),
     "user32.dll!PostMessageA": (4, ImportStubs.post_message),
-    "user32.dll!PeekMessageA": (5, ImportStubs.peek_message_no_message),
     "user32.dll!GetAsyncKeyState": (1, ImportStubs.get_async_key_state),
     "user32.dll!GetKeyNameTextA": (3, ImportStubs.key_name),
     "user32.dll!LoadCursorA": (2, ImportStubs.load_cursor),
@@ -1983,6 +1984,7 @@ STUBS = {
     "binkw32.dll!_BinkOpenDirectSound@4": (1, ImportStubs.bink_open_direct_sound),
     "dsound.dll!#2": (2, ImportStubs.direct_sound_enumerate),     # DirectSoundEnumerateA
     "dsound.dll!#11": (3, ImportStubs.direct_sound_create),       # DirectSoundCreate8
+    **WINDOW_STUBS,
 }
 
 

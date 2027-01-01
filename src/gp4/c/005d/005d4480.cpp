@@ -12,4 +12,4 @@ void __fastcall FUN_005d4480(void* self, void* /*edx*/, const char* text, uint8_
     strcpy(*(char**)(obj + 0x2c0), text);
     gp4::thiscall_<0x005da7f0, void>(obj + 0xe0, *(char**)(obj + 0x2c0));
 }
-GP4_IMPL(0x005d4480, FUN_005d4480, "thiscall(ptr[0x400]:{0x124:ptr[0x200]:bytes, 0x2bc:ptr[0x80]:bytes, 0x2c0:ptr[0x80]:bytes}, ptr[0x40]:{0*32/1:u8{=0,65,66}, 0x3f:u8{=0}}, u32{=0,1,0x100}) -> void; gfields={0x009ed5d4:ptr[0x40]:{0*16/1:u8{=0,65}, 0x3f:u8{=0}}}; emu=skip:win32 _BinkClose@4")
+GP4_IMPL(0x005d4480, FUN_005d4480, "thiscall(ptr[0x400]:{0x124:ptr[0x200]:bytes, 0x2bc:ptr[0x80]:bytes, 0x2c0:ptr[0x80]:bytes}, ptr[0x40]:{0*32/1:u8{=0,65,66}, 0x3f:u8{=0}}, u32{=0,1,0x100}) -> void; gfields={0x009ed5d4:ptr[0x40]:{0*16/1:u8{=0,65}, 0x3f:u8{=0}}}; model=0x5da7f0")

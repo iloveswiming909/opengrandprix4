@@ -21,4 +21,4 @@ void __cdecl MenuWait_AXticks_PumpAndUpdate(gp4::Regs* r) {
         r->eflags = gp4::flags::merge(r->eflags, gp4::flags::sub16(counter, 0u));
     } while (static_cast<int16_t>(counter) > 0);
 }
-GP4_IMPL(0x0052cb10, MenuWait_AXticks_PumpAndUpdate, "regs(eax:u32{=0,0xffff,0xfff0,0x8000}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0052cb10, MenuWait_AXticks_PumpAndUpdate, "regs(eax:u32{=0,0xffff,0xfff0,0x8000}) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; model=0x509b50+0x5281fe+0x549e2c+0x5ae990")

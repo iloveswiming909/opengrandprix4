@@ -26,4 +26,4 @@ void __cdecl MMTimer_Stop() {
         GP4_IAT(OutputDebugStringA_t, 0x005f0290)(GP4_ARRAY(const char, 0x0066d714));
     }
 }
-GP4_IMPL(0x0050a130, MMTimer_Stop, "cdecl() -> void; globals=fuzz:i32; gfields={0x00b2cf00:u8{0,1}}; emu=skip:win32 timeEndPeriod")
+GP4_IMPL(0x0050a130, MMTimer_Stop, "cdecl() -> void; globals=fuzz:i32; gfields={0x00b2cf00:u8{0,1}}")

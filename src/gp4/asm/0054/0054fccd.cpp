@@ -50,4 +50,4 @@ void __cdecl FUN_0054fccd(gp4::Regs* r) {
     gp4::call_regs(0x0053c8fa, c);
     *r = c;
 }
-GP4_IMPL(0x0054fccd, FUN_0054fccd, "regs(eax:u32, ebx:u32, edx:u32{0,1,2,0x101}, edi:ptr[0x40]:bytes, esi:ptr[0x40]:{0:i32{=-1,0,1,0xc3f}, 4:i32{=-1,2,0xc3e}, 8:i32{=-1,3}, 0xc:i32[0..0xc3f], 0x10:i32[0..0xc3f]}) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=script_all_00835846; gfields={0x00abc07c:u32{=0,1}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0054fccd, FUN_0054fccd, "regs(eax:u32, ebx:u32, edx:u32{0,1,2,0x101}, edi:ptr[0x40]:bytes, esi:ptr[0x40]:{0:i32{=-1,0,1,0xc3f}, 4:i32{=-1,2,0xc3e}, 8:i32{=-1,3}, 0xc:i32[0..0xc3f], 0x10:i32[0..0xc3f]}) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=script_all_00835846; gfields={0x00abc07c:u32{=0,1}}; model=0x4fdec0+0x53c8fa")

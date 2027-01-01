@@ -150,7 +150,7 @@ class FileTimeModelTests(unittest.TestCase):
 
     def test_peek_message_empty_queue_leaves_the_message_buffer_untouched(self):
         self.uc.mem_write(0x300, b"\xcc" * 28)
-        result, logged = self.s.peek_message_no_message(0x300, 0x1234, 0x10, 0x20, 1)
+        result, logged = self.s.peek_message(0x300, 0x1234, 0x10, 0x20, 1)
         self.assertEqual(result, 0)
         self.assertEqual(logged, (0x300, 0x1234, 0x10, 0x20, 1))
         self.assertEqual(self.uc.mem_read(0x300, 28), b"\xcc" * 28)

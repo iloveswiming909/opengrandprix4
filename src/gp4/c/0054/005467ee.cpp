@@ -41,4 +41,4 @@ void __cdecl ResultsMenu_Op5C_QuickraceResults(gp4::Regs* r) {
 
     *r = c;
 }
-GP4_IMPL(0x005467ee, ResultsMenu_Op5C_QuickraceResults, "regs(ebx:u32, ecx:u32, edx:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=drv_005117d3+tabs_0043ced2+trk_007ad894+order_00675958+time_0040ed93+circ_007c3ae8+case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x005467ee, ResultsMenu_Op5C_QuickraceResults, "regs(ebx:u32, ecx:u32, edx:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=drv_005117d3+tabs_0043ced2+trk_007ad894+order_00675958+time_0040ed93+circ_007c3ae8+case_0054fd4d+anim_0052822a+slots_005388ed+cells_00527eae+slot8_005388ba+surfcopy_00549d55+frame_0082fd70; model=0x527f80+0x53c8af+0x548cec+0x548e0b+0x548e66+0x546ae8+0x546eab+0x5471e2+0x5476b2+0x548c57; stop=60")

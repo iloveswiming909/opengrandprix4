@@ -104,5 +104,10 @@
   "cases": 4,
   "ni_cases": 1,
   "evidence": "Copies the race state 0x0066d7a4..0x006975bc (171,544 bytes, always) to edi: one loop with a fixed end and one call, 0x0049efc0 (a callee model here). Every block runs in each case."
+ },
+ "0x004839d0": {
+  "cases": 12,
+  "ni_cases": 1,
+  "evidence": "Rescales a 512 x 512 bitmap byte by byte: both counts are immediates (mov ebx, 0x200; mov esi, 0x200), 262,144 rounds of 9 instructions, 2.4M instructions whenever the file is found with the right size and depth; 200 cases exceed the gate's time. The other paths (no file, another size or depth, a bitmap to delete first) are decided by the first four calls, and 12 seeds reach every block."
  }
 }

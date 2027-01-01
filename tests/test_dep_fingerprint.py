@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from gp4re import db as dbm, liveness, verify  # noqa: E402
-from gp4re.modeldeps import StubModels, import_reachability  # noqa: E402
+from gp4re.modeldeps import StubModels, import_reachability, stub_source  # noqa: E402
 
 ADDR = 0x00401000
 
@@ -175,7 +175,7 @@ STUBS = {{
 
 class ModelDepsTests(unittest.TestCase):
     def test_real_stub_slices_follow_method_dependencies(self):
-        text = (ROOT / "gp4re/stubs.py").read_text(encoding="utf-8")
+        text = stub_source(lambda name: (ROOT / "gp4re" / name).read_text(encoding="utf-8"))
         base = StubModels(text)
         self.assertIn("kernel32.dll!ReadFile", base.units)
         self.assertIn("kernel32.dll!HeapAlloc", base.units)
@@ -207,6 +207,18 @@ class ModelDepsTests(unittest.TestCase):
         self.assertEqual(base.units["kernel32.dll!FileTimeToLocalFileTime"],
                          time_changed.units["kernel32.dll!FileTimeToLocalFileTime"])
         self.assertIn("user32.dll!PeekMessageA", base.units)
+        self.assertNotIn(base.whole, base.units.values())
+
+        timer_edit = "return self._pick(0, 0x10, 0x21), (delay,"          # a model of the mixin winstubs.py
+        self.assertEqual(text.count(timer_edit), 1)
+        timer_changed = StubModels(text.replace(timer_edit, timer_edit.replace("0x21", "0x22"), 1))
+        self.assertEqual([k for k in base.units if base.units[k] != timer_changed.units[k]], ["winmm.dll!timeSetEvent"])
+
+        stream_edit = "0x71D0CA11"                                        # the random stream those models share
+        self.assertEqual(text.count(stream_edit), 1)
+        stream_changed = StubModels(text.replace(stream_edit, "0x71D0CA12", 1))
+        self.assertNotEqual(base.units["winmm.dll!timeSetEvent"], stream_changed.units["winmm.dll!timeSetEvent"])
+        self.assertEqual(base.units["kernel32.dll!HeapAlloc"], stream_changed.units["kernel32.dll!HeapAlloc"])
 
     def test_import_reachability_union_crosses_cycles(self):
         reach = import_reachability({1: {2}, 2: {1, 3}, 3: set()}, {3: {"kernel32.dll!ReadFile"}})

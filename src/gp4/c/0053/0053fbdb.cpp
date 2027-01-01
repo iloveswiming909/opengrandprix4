@@ -38,4 +38,4 @@ void __cdecl Net_CheckTimeouts_Guarded(gp4::Regs* r) {
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
     GP4_GLOBAL(uint8_t, 0x00830000) = 0u;
 }
-GP4_IMPL(0x0053fbdb, Net_CheckTimeouts_Guarded, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0053fbdb, Net_CheckTimeouts_Guarded, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; model=0x53fc08+0x53fcdf+0x541a0a; stop=60")

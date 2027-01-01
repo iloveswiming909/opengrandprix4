@@ -39,4 +39,4 @@ void __cdecl Net_PollPerFrame(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x0054032a, Net_PollPerFrame, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a+pkt_00830010+blocks_0054045b+script_all_00835846; gfields={0x00833f1c:ptr[0x100]:bytes, 0x00b1bb40:u32{=0,1}, 0x00ae6b64:u32{=0,1}, 0x007ab014:u32, 0x0081e5bc:u32{=0,5,0x10,0x20,0x40}, 0x008305b4:u32{=0,5,0x10,0x20,0x40}, 0x00b1b8d8*22/0x1c:u32{=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0054032a, Net_PollPerFrame, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=slots_00541d5a+pkt_00830010+blocks_0054045b+script_all_00835846; gfields={0x00833f1c:ptr[0x100]:bytes, 0x00b1bb40:u32{=0,1}, 0x00ae6b64:u32{=0,1}, 0x007ab014:u32, 0x0081e5bc:u32{=0,5,0x10,0x20,0x40}, 0x008305b4:u32{=0,5,0x10,0x20,0x40}, 0x00b1b8d8*22/0x1c:u32{=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2}}; model=0x53fbdb+0x5404b6")

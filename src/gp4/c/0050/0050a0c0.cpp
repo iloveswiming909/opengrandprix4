@@ -31,5 +31,4 @@ uint32_t __cdecl MMTimer_Start() {
     }
     return GP4_GLOBAL(uint8_t, 0x00b2cf00);
 }
-GP4_IMPL(0x0050a0c0, MMTimer_Start,
-         "cdecl() -> u32; globals=fuzz:i32; gfields={0x00b2cf00:u8{=0,1}}; emu=skip:win32 timeGetDevCaps+timeBeginPeriod+timeSetEvent")
+GP4_IMPL(0x0050a0c0, MMTimer_Start, "cdecl() -> u32; globals=fuzz:i32; gfields={0x00b2cf00:u8{=0,1}}")

@@ -14,4 +14,4 @@ void __cdecl Menu_Op5C_QuickraceResults(gp4::Regs* r) {
     gp4::call_regs(0x005467ee, c);
     *r = c;
 }
-GP4_IMPL(0x00533283, Menu_Op5C_QuickraceResults, "regs(edx:u32, esi:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=order_00675958; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x00533283, Menu_Op5C_QuickraceResults, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=order_00675958; model=0x5467ee")

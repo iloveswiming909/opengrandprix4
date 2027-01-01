@@ -537,3 +537,5 @@ function	block_start	faulting_address	kind	reason	date	by
 0x00532bd3	0x00532c04	0x00532c02	dead	or al, al and je at 0x00532bf5..0x00532bf7 already left for al = 0, and the store at 0x00532bf9 does not change al; cmp al, 0 at 0x00532c00 is never equal	2027-01-01	lead
 0x005468bb	0x005468f1	0x005468ef	dead	jae at 0x005468ea already left the loop for eax >= 3; the second test against 3 at 0x005468ec is always below	2027-01-01	lead
 0x00546a8c	0x00546ac2	0x00546ac0	dead	jae at 0x00546abb already left the loop for eax >= 3; the second test against 3 at 0x00546abd is always below	2027-01-01	lead
+0x00505b60	0x00505b82	0x00505b94	fault	GetBackBuffer failed: Direct3D 8 leaves NULL in g_pBackBuffer, and 0x00505b94 reads its vtable right after the message	2027-01-01	lead
+0x00505b60	0x00505bd0	0x00505b94	fault	the same failed GetBackBuffer (esi != 0) faults at 0x00505b94 before it gets here; the method has no other success code than 0	2027-01-01	lead

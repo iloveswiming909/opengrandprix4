@@ -38,6 +38,7 @@ from .filedata import FileRules
 from . import calleemodel, com
 from .stubs import (CALLBACK_TRAP, HEAP_BASE, HEAP_SIZE, VALLOC_BASE, VALLOC_SIZE,
                     ImportStubs, Unsupported, first_difference)
+from .winstubs import RunEnds
 
 PAGE = 0x1000
 _ZERO_PAGE = bytes(PAGE)
@@ -598,6 +599,9 @@ class Machine:
             if self.stubs.handles(name):
                 try:
                     self.stubs.call(name)      # returns to the caller; the call is logged
+                    return
+                except RunEnds:                # an exception nobody here catches: the body never returns
+                    self._leave(uc)
                     return
                 except Unsupported as e:
                     name = f"{name} ({e})"
@@ -2785,7 +2789,7 @@ def _ni_problems(base: RunResult, variant: RunResult, spec: Spec, entry: dict, v
     else:
         ret_regs = ("eax", "edx") if spec.ret == "i64" else (("eax",) if spec.ret in ("i32", "u32") else ())
         for r in ret_regs:
-            if base.regs[r] != variant.regs[r]:
+            if base.regs[r] != variant.regs[r] and not (base.stopped and variant.stopped):   # stopped: no return value
                 problems.append(f"return {r} changes")
         if spec.ret in NARROW_RET:
             mask, reg = NARROW_RET[spec.ret]

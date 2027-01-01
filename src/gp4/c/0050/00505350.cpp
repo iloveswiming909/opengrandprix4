@@ -23,4 +23,4 @@ void __cdecl D3D_CreateD3DObject(gp4::Regs* r) {
     GP4_GLOBAL(int, 0x00ae6538) = getWindowLong(GP4_GLOBAL(void*, 0x00b1c7f0), -0x10);
     r->eax = 0;
 }
-GP4_IMPL(0x00505350, D3D_CreateD3DObject, "regs(eax:u32, ecx:u32, edx:u32) -> (eax, edx); pop=0; gfields={0x00b1c7f0:u32[1..0x1000]}; emu=skip:win32 GetWindowLongA")
+GP4_IMPL(0x00505350, D3D_CreateD3DObject, "regs(eax:u32, ecx:u32, edx:u32) -> (eax, edx); pop=0; gfields={0x00b1c7f0:u32[1..0x1000]}")

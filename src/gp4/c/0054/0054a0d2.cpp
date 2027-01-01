@@ -54,4 +54,4 @@ void __cdecl CopyRects_DebugShowAll_Unreferenced(gp4::Regs* r) {
     c.eflags = gp4::flags::merge(c.eflags, gp4::flags::logic32(node));
     *r = c;
 }
-GP4_IMPL(0x0054a0d2, CopyRects_DebugShowAll_Unreferenced, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=surfcopy_00549d55+keyq_008245c0; cases=40; wall=3600; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0054a0d2, CopyRects_DebugShowAll_Unreferenced, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=surfcopy_00549d55+keyq_008245c0; wall=3600; model=0x52d75a+0x531af4+0x531b3d+0x549d12+0x549d26; gfields={0x00831d81:ptr[0x14]:{*bytes, 0:ptr[0x14]:{*bytes, 0:ptr[0x14]:{*bytes, 0:ptr[0x14]:{*bytes, 0:ptr[0x14]:{*bytes, 0:ptr[0x14]:{*bytes, 0:ptr[0x14]:{*bytes, 0:ptr[0x14]:{*bytes, 0:ptr[0x14]:{*bytes, 0:ptr[0x14]:{*bytes, 0:ptr[0x14]:{*bytes, 0:ptr[0x14]:{*bytes, 0:ptr[0x14]:{*bytes, 0:ptr[0x14]:{*bytes, 0:ptr[0x14]:{*bytes, 0:ptr[0x14]:{*bytes, 0:ptr[0x14]:{*bytes, 0:ptr[0x14]:{*bytes, 0:u32{=0}}}}}}}}}}}}}}}}}}}}")

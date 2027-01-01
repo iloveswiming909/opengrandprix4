@@ -20,4 +20,4 @@ void __cdecl Print_CompletedLapsInBrackets(gp4::Regs* r) {
     gp4::call_regs(0x00545b6a, c);
     *r = c;
 }
-GP4_IMPL(0x00545b4e, Print_CompletedLapsInBrackets, "regs(ebx:u32, ecx:u32, edx:u32, esi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_all_00835846+surf_0054654a; emu=skip:win32 TextOutA")
+GP4_IMPL(0x00545b4e, Print_CompletedLapsInBrackets, "regs(ebx:u32, ecx:u32, edx:u32, esi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=script_all_00835846+surf_0054654a; model=0x545b6a")

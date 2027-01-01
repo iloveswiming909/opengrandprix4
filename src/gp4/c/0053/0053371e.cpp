@@ -9,4 +9,4 @@
 void __cdecl Menu_Op77_RunWeatherForecastMenu(gp4::Regs* r) {
     gp4::call_regs(0x0052a2c4, *r);
 }
-GP4_IMPL(0x0053371e, Menu_Op77_RunWeatherForecastMenu, "regs() -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0053371e, Menu_Op77_RunWeatherForecastMenu, "regs(ebp:u32, edi:u32, esi:u32, edx:u32, ecx:u32, ebx:u32, eax:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32; model=0x52a2c4")

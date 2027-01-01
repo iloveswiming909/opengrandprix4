@@ -27,4 +27,4 @@ void __cdecl Print_SegmentVertical_ESI(gp4::Regs* r) {
     }
     *r = c;
 }
-GP4_IMPL(0x00546219, Print_SegmentVertical_ESI, "regs(esi:ptr[0x200]:{*bytes, 0x10:u8{=0}}) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cursor_00545f09+surf_0054654a; gfields={0x00831560:i32[0..64], 0x00831564:i32[16..32]}; emu=skip:win32 TextOutA")
+GP4_IMPL(0x00546219, Print_SegmentVertical_ESI, "regs(esi:ptr[0x200]:{*bytes, 0x10:u8{=0}}) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=cursor_00545f09+surf_0054654a; gfields={0x007ab53c:u8{=0,0,1}, 0x00831560:i32[0..64], 0x00831564:i32[16..32]}; model=0x5084e0+0x5465f7")

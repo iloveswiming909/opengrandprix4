@@ -21,4 +21,4 @@ void __cdecl TextWin_SetTextId_ESI(gp4::Regs* r) {
         r->eflags = gp4::flags::merge(r->eflags, c.eflags);
     }
 }
-GP4_IMPL(0x0054fe80, TextWin_SetTextId_ESI, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32{=0xc11}, ebp:u32, edi:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+script_0054d798+log_004fd730+textout_0054d211+tbox2_0054fee0; gfields={0x0083e6a2:nptr[0x20]:{0x0:u32, 0x4:u16{=10}, 0x6:u16{=10}, 0x8:u16{=200}, 0xa:u16{=200}}}; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0054fe80, TextWin_SetTextId_ESI, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32{=0xc11}, ebp:u32, edi:u32) -> (eax, ecx, edx, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=list_00549db9+script_0054d798+log_004fd730+textout_0054d211+tbox2_0054fee0; gfields={0x0083e6a2:nptr[0x20]:{0x0:u32, 0x4:u16{=10}, 0x6:u16{=10}, 0x8:u16{=200}, 0xa:u16{=200}}}; model=0x549e2c+0x54fee0")

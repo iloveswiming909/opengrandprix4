@@ -74,4 +74,4 @@ void __cdecl GfxMenu_RenderDeviceItem_Handler(gp4::Regs* r) {
     r->ebp = c.ebp;
     r->eflags = gp4::flags::merge(r->eflags, d.eflags);
 }
-GP4_IMPL(0x0052fdd7, GfxMenu_RenderDeviceItem_Handler, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32{=2,2,0,1,3}, esi:ptr[0x40]:layout=mitem1_0052d5f8, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0052d5f8; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0052fdd7, GfxMenu_RenderDeviceItem_Handler, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32{=2,2,0,1,3}, esi:ptr[0x40]:layout=mitem1_0052d5f8, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=fuzz:i32+layout=menu_0052d5f8; model=0x527f81+0x52d5f8+0x52fe95+0x539944+0x539a13+0x53c8c8+0x53cd0f; gfields={0x00827165*3/0x3c:u8{=3,0}, 0x008270c7:u8{=0,0,0xff}}")

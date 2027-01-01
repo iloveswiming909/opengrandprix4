@@ -155,4 +155,4 @@ uint8_t __cdecl DInput_Init() {
     GP4_GLOBAL(IDirectInputDevice8A*, 0x00ae6adc) = g_joyDevices[0];
     return 1;
 }
-GP4_IMPL(0x00505dc0, DInput_Init, "cdecl() -> u8; gfields={0x00ae6af8:u32[0..2], 0x007a8e0c:u8{=0,255}, 0x00ae69a4*4/4:nptr[16]:com=IDirectInputDevice8A, 0x00ae68b8*40/4:nptr[16]:com=IDirectInputEffect, 0x00ae6898:ptr[16]:com=IDirectInput8A, 0x00ae6a1c:u32, 0x00ae6a48:u32, 0x00b1c7f0:u32, 0x00b1c888:u32}; emu=skip:win32 SetForegroundWindow")
+GP4_IMPL(0x00505dc0, DInput_Init, "cdecl() -> u8; gfields={0x00ae6af8:u32[0..2], 0x007a8e0c:u8{=0,255}, 0x00ae69a4*4/4:nptr[16]:com=IDirectInputDevice8A, 0x00ae68b8*40/4:nptr[16]:com=IDirectInputEffect, 0x00ae6898:ptr[16]:com=IDirectInput8A, 0x00ae6a1c:u32, 0x00ae6a48:u32, 0x00b1c7f0:u32, 0x00b1c888:u32}")

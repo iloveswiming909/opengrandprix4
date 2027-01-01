@@ -25,4 +25,4 @@ void __cdecl Frame_RenderRaceFrame_Bridge(gp4::Regs* r) {
     gp4::call_regs(0x0049dbb0, c);
     r->eflags = gp4::flags::merge(r->eflags, c.eflags);
 }
-GP4_IMPL(0x00510bf3, Frame_RenderRaceFrame_Bridge, "regs() -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; emu=skip:win32 GetAsyncKeyState+RegOpenKeyA")
+GP4_IMPL(0x00510bf3, Frame_RenderRaceFrame_Bridge, "regs(ebp:u32, edi:u32, esi:u32, edx:u32, ecx:u32, ebx:u32, eax:u32) -> (cf, pf, af, zf, sf, of); globals=fuzz:i32; model=0x49dbb0+0x510676+0x5106a4")

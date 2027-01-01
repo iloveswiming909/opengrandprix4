@@ -34,4 +34,4 @@ void __cdecl TrackSelect_RunCurrentCircuitOnly_Op0B(gp4::Regs* r) {
     c.eax = answer;
     *r = c;
 }
-GP4_IMPL(0x0054f0bb, TrackSelect_RunCurrentCircuitOnly_Op0B, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=case_0054fd4d+anim_0052822a+cells_00527eae+surfcopy_00549d55+frame_0082fd70+trk_007ad894+script_all_00835846+items_0054d7c0+textout_0054d211+pool_005389b9+pool_0054f5e9; emu=skip:win32 PeekMessageA")
+GP4_IMPL(0x0054f0bb, TrackSelect_RunCurrentCircuitOnly_Op0B, "regs(eax:u32, ebx:u32, ecx:u32, edx:u32, esi:u32, edi:u32, ebp:u32) -> (eax, ebx, ecx, edx, esi, edi, ebp, cf, pf, af, zf, sf, of); globals=layout=case_0054fd4d+anim_0052822a+cells_00527eae+surfcopy_00549d55+frame_0082fd70+trk_007ad894+script_all_00835846+items_0054d7c0+textout_0054d211+pool_005389b9+pool_0054f5e9; model=0x53e4db+0x54f1a1")
