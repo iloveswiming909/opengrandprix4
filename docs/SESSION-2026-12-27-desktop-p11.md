@@ -278,8 +278,8 @@ Ledger at 16:46: 87.93% of game bytes accepted, 359 deferred. Nothing is pushed 
 
 ## 9. Callee models, 31 December evening to 1 January
 
-**Result.** The ledger stood at 88.19% at the pause; the checkpoint table below has the number now. Since #212: about 260 functions accepted
-for the first time, over 100 KB, 30 of them over 1,024 bytes.
+**Result.** The ledger stood at 88.19% at the pause; it is 90.05% at this checkpoint. Since #212: 300 functions accepted
+for the first time.
 
 **How items 55 and 56 were solved.** The menu runner, message boxes, file dialogs, the link waits and whole-frame callees cannot run in the
 emulator. Their callers can: `model=0x<callee>` in a spec replaces a callee by its contract in `specs/callee_models.json` (evidence,
@@ -295,9 +295,20 @@ about the callee. Callees marked "accepted" in the evidence have their own proof
 
 **Waivers.** 19 `dead` rows for 0x00511810 (race weekend flow): the jump-table clamps and the stage values that its callees cannot return.
 
-**Cause table, 1 January, 02:30** (open functions, after the sweep):
+**Cause table, 1 January, 02:45** (open functions, after the sweep):
 
-@@TABLE@@
+| Cause | Functions | Bytes | Largest |
+|---|---|---|---|
+| with an Opus worker | 2 | 8,685 | 0x00495f00, 0x005118b5 |
+| callee model possible, candidate not written yet | 50 | 8,267 | 0x005424e8, 0x0053f861, 0x00535538 |
+| too slow to emulate (colour and light tables, per-car driver) | 14 | 6,478 | 0x00553f72, 0x0043e488, 0x004405a4 |
+| input: no layout that gives enough valid or covering cases | 30 | 5,976 | 0x005016c0, 0x00465650, 0x005d9320 |
+| model missing: D3DX mesh, DirectSound, DirectPlay, DirectInput, Bink | 17 | 4,801 | 0x004658a0, 0x004aa2c0, 0x004d1470 |
+| accept running or queued (comparison passes) | 25 | 4,697 | 0x005458f7, 0x00544cdb, 0x0052a36d |
+| model missing: Windows or C runtime (printer, sockets, heap, files, time zone) | 13 | 2,025 | 0x004d39d0, 0x00507e50, 0x00482d00 |
+| body: a register or flag differs (stack-derived flags, exception frame) | 7 | 1,360 | 0x004985b0, 0x005b4780, 0x00529cc9 |
+| not functions, or never return (ruling or gate rule needed) | 9 | 542 | 0x00512240, 0x00407ffb, 0x005c0050 |
+| **total** | **167** | **42,831** | |
 
 **Perhaps not functions.** 0x00536911 and 0x005ab766 look like tails of accepted functions, but each has a second caller to check first;
 

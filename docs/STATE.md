@@ -1,26 +1,25 @@
-# STATE (generated 2026-12-30 18:13 by `tools/state.py`; edit `docs/STATE.in.md`)
+# STATE (generated 2027-01-01 02:45 by `tools/state.py`; edit `docs/STATE.in.md`)
 
-- Ledger: accepted 7,742, accepted-runtime 388, deferred 414, todo 0, excluded 4,324; 85.646% of game code bytes.
-- Active goal `race`: todo 0, deferred 139, accepted 4,324.
-- Todo by size: <=48 0, 49-128 0, 129-256 0, 257-512 0, >512 0 (size in bytes: count).
-- Names 11285 (135 confirmed); 0 proposals open.
-- Last regress verdicts: pass 7602, fail 378, pass-pending-runtime 143.
+- Ledger: accepted 8,005, accepted-runtime 372, deferred 143, todo 3, excluded 4,324; 90.05% of game code bytes.
+- Active goal `race`: todo 0, deferred 68, accepted 4,388.
+- Todo by size: <=48 1, 49-128 1, 129-256 0, 257-512 0, >512 1 (size in bytes: count).
+- Names 11321 (135 confirmed); 0 proposals open.
+- Last regress verdicts: pass 7630, fail 392, pass-pending-runtime 115.
 
-## Now (2026-12-30, branch desktop/production-11)
+## Now (2027-01-01, branch desktop/production-11)
 
-Note `docs/SESSION-2026-12-27-desktop-p11.md`; open items `docs/ITEMS.tsv`. Checkpoint p11b: the p11 side branches are together,
-85.62% of game-code bytes is verified, and items 51, 53, 54, 59 and 60 are closed. Item 57 is closed (0x0052fcbf, 30 Dec);
-item 52 waits on the menu state (55); item 58 needs the hot-lap save state/image for 0x00531cc2. Item 64's mechanical skip sweep is
-done: 31 passes, 147 timeouts, 64 coverage inputs, 8 other input/model rows. Next: item 55/56 state models, item 61 large functions
-(0x005d09b0's cause is now input/model), item 63 AI-tick entry states, the owner's 30-minute capture run, and the lane-B retries of
-the rows unblocked on 30 Dec (0x0054beac is now accepted; one remains claimed, two need second passes).
+Note `docs/SESSION-2026-12-27-desktop-p11.md` (section 9: callee models and the cause table of every open function); open items
+`docs/ITEMS.tsv`. Checkpoint p11c: 90.05% of game-code bytes verified, 167 functions (42,831 bytes) open. Items 51 to 54, 57, 59, 60
+and 62 are closed; 55 and 56 landed as callee models (`model=` in a spec, contracts in `specs/callee_models.json`).
 
-Regress of 30 Dec: 28 failures in 1,624 run (note section 8); 12 spec repairs are left, first the seven functions that need the
-texture-manager state. Side branch desktop/p11-cdecl15 (emulator speed-up, item 57, five repairs) is ready to merge into production-11.
+Next: the remaining callers whose callees can be modelled (cause table, row "callee model possible"), the gate changes of items 65 to 68
+together at one checkpoint, the COM and Windows models the table names, the track builder 0x00553f72, and the race start-up 0x00495f00.
+An accept through callee models proves the caller for the modelled outcomes, not the callees.
 
 ## Open decisions (owner)
 
 - Deleting anything in `build/captures/`.
+- The 30-minute capture run (steps: p11 note, section 5).
 
 ## For weekly review (lead rulings)
 

@@ -7136,6 +7136,284 @@
           ]
         }
       ]
+    },
+    "0x00544911": {
+      "evidence": "PrintJob_Begin_StackOrientation_CF: (accepted, checked on its own): starts the print job; one stack argument (push at the call), ret 4; eax and esi are pushed and popped. CF set = no job.",
+      "in": [],
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "out": {
+        "cf": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "keeps": [
+        "eax",
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00544993": {
+      "evidence": "PrintJob_End_ECXlines: (accepted, checked on its own): ends the print job; ecx = number of text lines (read by 0x005449b3 when printing to a file).",
+      "in": [
+        "ecx"
+      ]
+    },
+    "0x00546293": {
+      "evidence": "Print_SetCursorColRow_Stack: (accepted, checked on its own): pushes and pops every register it uses, and its own spec returns only flags; two stack arguments (column, row), ret 8.",
+      "in": [],
+      "args": [
+        "u32",
+        "u32"
+      ],
+      "pop": 8,
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005462cb": {
+      "evidence": "Print_SetCursorCol_Stack: (accepted, checked on its own): pushes and pops every register it uses, and its own spec returns only flags; one stack argument (column), ret 4.",
+      "in": [],
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00546636": {
+      "evidence": "Print_SelectFont_Stack: (accepted, checked on its own): stdcall(font), ret 4; compiler code around SelectObject, so ebx, esi, edi and ebp stay.",
+      "in": [],
+      "args": [
+        "u32"
+      ],
+      "pop": 4,
+      "keeps": [
+        "ebx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00545efe": {
+      "evidence": "Print_TextById_ESI: (accepted, checked on its own): text number esi; prints at the cursor; the print functions of the result pages load every register again after it.",
+      "in": [
+        "esi"
+      ]
+    },
+    "0x0054617e": {
+      "evidence": "Print_TextByIdVertical_ESI: (accepted, checked on its own): text number esi; prints at the cursor; the print functions of the result pages load every register again after it.",
+      "in": [
+        "esi"
+      ]
+    },
+    "0x00546173": {
+      "evidence": "Print_TextByIdRight_ESI: (accepted, checked on its own): text number esi; prints at the cursor; the print functions of the result pages load every register again after it.",
+      "in": [
+        "esi"
+      ]
+    },
+    "0x005461b9": {
+      "evidence": "Print_SegmentCentred_ESI: (accepted, checked on its own): text at esi; prints at the cursor; the print functions of the result pages load every register again after it.",
+      "in": [
+        "esi"
+      ]
+    },
+    "0x00546189": {
+      "evidence": "Print_SegmentLeft_ESI: (accepted, checked on its own): text at esi; prints at the cursor; the print functions of the result pages load every register again after it.",
+      "in": [
+        "esi"
+      ]
+    },
+    "0x005461e9": {
+      "evidence": "Print_SegmentRight_ESI: (accepted, checked on its own): text at esi; prints at the cursor; the print functions of the result pages load every register again after it.",
+      "in": [
+        "esi"
+      ]
+    },
+    "0x00545f09": {
+      "evidence": "Print_TextWithCtrlCodes_ESI: (accepted, checked on its own): text at esi, with control codes; prints at the cursor; the print functions of the result pages load every register again after it.",
+      "in": [
+        "esi"
+      ]
+    },
+    "0x00545e3f": {
+      "evidence": "Print_SeasonRoundLine: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through; prints at the cursor; the print functions of the result pages load every register again after it.",
+      "in": []
+    },
+    "0x00545afa": {
+      "evidence": "Print_TrackTitleLine: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through; prints at the cursor; the print functions of the result pages load every register again after it.",
+      "in": []
+    },
+    "0x00545b4e": {
+      "evidence": "Print_CompletedLapsInBrackets: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through; prints at the cursor; the print functions of the result pages load every register again after it.",
+      "in": []
+    },
+    "0x00545ea5": {
+      "evidence": "Print_DriverName_EAX: (accepted, checked on its own): name of driver eax; prints at the cursor; the print functions of the result pages load every register again after it.",
+      "in": [
+        "eax"
+      ]
+    },
+    "0x00544ea8": {
+      "evidence": "ResultPrint_RaceTimeOrGapCell_EAX: (accepted, checked on its own): value eax; writes its text to 0x00823100 and prints it; prints at the cursor; the print functions of the result pages load every register again after it.",
+      "in": [
+        "eax"
+      ]
+    },
+    "0x00544ef9": {
+      "evidence": "ResultPrint_AvgSpeedOrDiffCell_EAX: (accepted, checked on its own): value eax; writes its text to 0x00823100 and prints it; prints at the cursor; the print functions of the result pages load every register again after it.",
+      "in": [
+        "eax"
+      ]
+    },
+    "0x005466ce": {
+      "evidence": "Print_DrawVLineInGrid_EBXcol_EAXrow_ECXlen: (accepted, checked on its own): pushal/popal bridge; column ebx, row eax, length ecx.",
+      "in": [
+        "eax",
+        "ebx",
+        "ecx"
+      ],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00546702": {
+      "evidence": "Print_DrawHLineInGrid_EBXcol_EAXrow_ECXlen: (accepted, checked on its own): pushal/popal bridge; column ebx, row eax, length ecx.",
+      "in": [
+        "eax",
+        "ebx",
+        "ecx"
+      ],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x00543c42": {
+      "evidence": "PerfPrint_CalcGraphRectOnPage: takes its state from globals; 0x00543c1f loads ecx again before the last call and uses no result.",
+      "in": []
+    },
+    "0x00543ca5": {
+      "evidence": "PerfPrint_DrawTitleLegendAndLapInfo: takes its state from globals; 0x00543c1f loads ecx again before the last call and uses no result.",
+      "in": []
+    },
+    "0x005442e1": {
+      "evidence": "PerfPrint_DrawGraphFrameAndTraces: takes its state from globals; 0x00543c1f loads ecx again before the last call and uses no result.",
+      "in": []
+    },
+    "0x0052a030": {
+      "evidence": "CarSetup_LoadDriverHeaderToWork: (accepted, checked on its own): takes its state from globals; its own spec returns only flags.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0052a545": {
+      "evidence": "LastMinuteChanges_UpdateItemStatesLocal: (accepted, checked on its own): takes its state from globals; its own spec returns only flags.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x005413e9": {
+      "evidence": "LastMinuteChanges_UpdateItemStates: (accepted, checked on its own): takes its state from globals; its own spec returns only flags.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0052a1a0": {
+      "evidence": "MenuSync_CheckEntry: (accepted, checked on its own): takes its state from globals; its own spec returns only flags.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0052a0ec": {
+      "evidence": "CarSetup_StoreTrackHeaderFromWork: (accepted, checked on its own): takes its state from globals; its own spec returns only flags.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0052a060": {
+      "evidence": "CarSetup_StoreDriverHeaderFromWork: (accepted, checked on its own): takes its state from globals; its own spec returns only flags.",
+      "in": [],
+      "keeps": [
+        "eax",
+        "ebx",
+        "ecx",
+        "edx",
+        "esi",
+        "edi",
+        "ebp"
+      ]
+    },
+    "0x0052a090": {
+      "evidence": "CarSetup_LoadTrackHeaderToWork: (accepted, checked on its own); takes its state from globals; the registers in its own spec, if any, only pass through. 0x0054128a follows and no result is used.",
+      "in": []
     }
   },
   "targets": {
@@ -9586,6 +9864,45 @@
             ]
           }
         ]
+      }
+    },
+    "0x005411b3": {
+      "0x0053c8af": {
+        "evidence": "The target clamps the chosen item to the last entry of its table (2, 4 or 3): start the session.",
+        "out": {
+          "eax": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            7
+          ]
+        },
+        "last": {
+          "after": 6,
+          "eax": 7
+        }
+      }
+    },
+    "0x00544bc6": {
+      "0x00544ea8": {
+        "evidence": "ResultPrint_RaceTimeOrGapCell_EAX (accepted): the target reads the lap time again through ecx after the first call (0x00544c9f), and on the first row it prints eax as the call left it (0x00544c9d: je; 0x00545d7f pops eax), and after 0x005462cb, which keeps it. ecx stays when printing to a text file (0x005465bb touches eax, esi and edi only, and pops them; 0x00545d7f pops ecx); when printing to a printer it is what TextOutA left. The target's spec therefore sets the text-file byte 0x007ab53c; a target override cannot add a kept register, so ecx is given as offsets of several drivers and the target reads the time of that driver.",
+        "out": {
+          "eax": [
+            0,
+            500,
+            60000,
+            3601000
+          ],
+          "ecx": [
+            0,
+            4,
+            8,
+            84
+          ]
+        }
       }
     }
   }
